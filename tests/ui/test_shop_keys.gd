@@ -128,6 +128,7 @@ static func frame_buyback(t: TestCase, root: Window) -> void:
 	t.check(screen.offer(inst.uid), "放上他的棋盘")
 	t.check(screen.pending(inst.uid), "染待成交色")
 	var gain := session.right_total()
+	t.eq(screen.scale_widget().plate, UiText.t("shop.net_receive") + CoinShort.coin(gain), "显示应收净额")
 	t.check(gain > 0, "右盘写收购价")
 	t.check(screen.deal(), "成交")
 	t.eq(run.wallet.balance, before + gain, "进账")
@@ -191,9 +192,9 @@ static func frame_scale_art(t: TestCase, root: Window) -> void:
 		UiTheme.set_text_size(tier)
 		for lang in ["zh", "en"]:
 			UiText.lang = lang
-			for key in ["shop.gap_short", "shop.gap_even", "shop.gap_change", "shop.gap_cant_pay"]:
+			for key in ["shop.gap_short", "shop.gap_even", "shop.gap_change", "shop.gap_cant_pay", "shop.net_pay", "shop.net_receive", "shop.merchant_short", "shop.net_even"]:
 				var words := UiText.t(key)
-				var num := "" if key == "shop.gap_even" else "1000"
+				var num := "" if key in ["shop.gap_even", "shop.net_even"] else "1000"
 				var fs := ShopScale.fit_size(f, words, num, UiTheme.sz(ShopScale.PLATE_FONT), max_w)
 				t.check(fs >= ShopScale.MIN_FONT + 1 and ShopScale.coin_text_width(f, words, num, fs) <= max_w,
 					"%s / %s：「%s」%d 号放得下" % [tier, lang, words, fs])
@@ -210,6 +211,28 @@ static func frame_scale_art(t: TestCase, root: Window) -> void:
 	UiTheme.asset_root = NOWHERE
 	t.eq(BalanceScale._v(ShopScale.layout()["pivot"]), Vector2(210, 28), "缺图：退回占位版式")
 	UiTheme.asset_root = keep
+
+
+static func frame_net_and_clear(t: TestCase, root: Window) -> void:
+	t.begin("商店 · 单买净额、多件撤回与余额")
+	var o := _open(root, 1)
+	var screen = o["screen"]
+	var session: ShopSession = o["session"]
+	var balance := flow_wallet(screen).balance
+	var stock := session.board.items()
+	var a: ItemInstance = stock[0]
+	var b: ItemInstance = stock[1]
+	t.check(screen.take(a.uid), "拿第一件")
+	t.eq(screen.scale_widget().plate, UiText.t("shop.net_pay") + CoinShort.coin(session.goods_left()), "显示应付净额")
+	t.check(not screen._clear_btn.visible, "单件隐藏全部撤回")
+	t.check(screen.take(b.uid), "拿第二件")
+	t.check(screen._clear_btn.visible, "显示全部撤回")
+	screen._clear_btn.pressed.emit()
+	t.check(session.table_empty() and session.active and not screen._clear_btn.visible, "撤回后仍在店内")
+	t.check(session.board.has_item(a.uid) and session.board.has_item(b.uid), "两件归还商店")
+	t.eq(flow_wallet(screen).balance, balance, "未扣款")
+	screen.free()
+	Support.cleanup(PREFIX)
 
 
 ## 309（v5.85 体验 E05）：头一回进店说一句怎么买，第二回不说。457：钱不够时「成交」变红按不下、店主说一句

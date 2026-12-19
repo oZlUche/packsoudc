@@ -9,6 +9,8 @@ var _frames := 0
 var _screen = null
 var _session: ShopSession = null
 var _refreshes := 0
+var _full := false
+var _ground: GroundLayer
 var _stage := SubViewport.new()
 
 
@@ -30,6 +32,13 @@ func run() -> void:
 	var c = Keys.NodeScreens._content()
 	var flow: GameFlow = Keys.Support.flow(c, "shop_layout_review")
 	flow.begin(c.chapter, Keys.NodeScreens._kit(c), 1)
+	_full = args.has("--full")
+	if _full:
+		_pack(flow.run)
+		_ground = GroundLayer.new()
+		_ground.fills_screen = true
+		_ground.stash = flow.run.storage
+		GroundLayer.set_current(_ground)
 	flow.run.wallet.earn(1000, &"test")
 	var econ := (load(ContentPaths.asset_file("economy_rules", "standard")) as EconomyRules).duplicate() as EconomyRules
 	econ.belt_picks = 2
@@ -44,12 +53,21 @@ func run() -> void:
 	_screen.font = UiPalette.cjk_font()
 	_stage.add_child(_screen)
 	_screen.open({"node": node, "session": _session})
+	if _full:
+		_stage.add_child(_ground)
+		_ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_session.home_board = _screen.flow.run.board     # 正式开店是 RunState 接上的
 	_session.home_ground = _screen.flow.run.storage
 
 
 func _shot(p_name: String) -> void:
 	print(p_name, " viewport ",_stage.get_visible_rect(), " merchant ",_screen._view.get_global_rect()," player ",_screen._inv.board_view.get_global_rect(), " scale ",_screen._scale.get_global_rect(), " pouches ", _screen._his_pouch.get_global_rect()," ",_screen._pouch.get_global_rect(), " status ", _session.status())
+	print("NET ", _screen._scale.plate)
+	var merchant: Rect2 = _screen._view.get_global_rect()
+	var player: Rect2 = _screen._inv.board_view.get_global_rect()
+	assert(merchant.position.y == player.position.y)
+	assert(absf(_screen._scale.get_global_rect().get_center().x - 889.0) <= 1)
+	assert(_screen._clear_btn.visible == (p_name in ["multi.png", "both.png", "ground.png"]))
 	var img := _stage.get_texture().get_image()
 	assert(img.get_size() == Vector2i(1920, 1080))
 	assert(img.save_png(_out.path_join(p_name)) == OK)
@@ -64,6 +82,8 @@ func tick(_delta: float) -> bool:
 		_screen.notice_layer().clear()
 		if _screen.npc != null:
 			_screen.npc.close()
+	if _full:
+		return _full_tick()
 	if _frames == 10:
 		if _refreshes == 0:
 			_shot("idle.png")
@@ -124,11 +144,72 @@ func _cheapest() -> ItemInstance:
 	var best: ItemInstance = null
 	for v in _session.board.items():
 		var inst := v as ItemInstance
+		if _session.given.has(inst.uid):
+			continue
 		if best == null or _session.tag_price(inst) < _session.tag_price(best):
 			best = inst
 	return best
 
 func _finish_review() -> void:
+	if _full:
+		GroundLayer.set_current(null)
 	_screen.free()
 	Keys.Support.cleanup("shop_layout_review")
 	finish(0)
+
+func _pack(run: RunState) -> void:
+	run.board = GridInventory.new(Vector2i(9,6),1,true)
+	var board := run.board
+	for entry in [["tool_roll",4,2],["war_pack",0,0],["lone_king_pack",4,0],["sack",7,0],["bag_leather",0,3],["treasure_satchel",3,3],["bag_long",3,5],["hunting_bag",7,3]]:
+		assert(board.place(ItemInstance.create(run.items.get_def(entry[0])),Vector2i(entry[1],entry[2])))
+	assert(board.place(ItemInstance.create(run.items.get_def("fanny_pack")),Vector2i(6,3),1))
+	var pool := ["steel_axe","plate_cuirass","ale","big_pumpkin","panacea","smoked_fish","brass_compass","healing_draught","star_astrolabe","blood_ruby","emerald","ration","blood_tusk","dried_fruit","dried_herbs","silver_brooch","fire_crystal","arc_coil_core","crystal_shards"]
+	for id in pool + pool + pool + pool:
+		var it := ItemInstance.create(run.items.get_def(id))
+		for pos in 54:
+			var at := Vector2i(pos%9,floori(pos/9.0))
+			if board.can_place_item(it,at,0):
+				assert(board.place(it,at))
+				break
+	for i in 54:
+		assert(board.cell_uid(Vector2i(i % 9, floori(i / 9.0))) != GridInventory.EMPTY_UID)
+
+func _full_tick() -> bool:
+	if _frames == 12:
+		_shot("full.png")
+		assert(_screen.take(_cheapest().uid))
+		assert(_screen.take(_cheapest().uid))
+		assert(_session.taken.size() == 2)
+		assert(_screen.flow.run.storage.items().size() >= 2)
+	if _frames == 84:
+		_shot("ground.png")
+		_clear_order()
+		assert(_session.table_empty())
+		assert(_screen.flow.run.storage.items().is_empty())
+	if _frames == 94:
+		for item in _screen.flow.run.board.items():
+			if _session.refuse_reason(item) == "" and _session.sell_price_of(item.def, item) <= 100 and item.def.shape.size_rotated(item.rotation) == Vector2i.ONE:
+				if _screen.offer(item.uid) and _session.given.size() == 2:
+					break
+		_screen.notice_layer().clear()
+		assert(_screen.take(_cheapest().uid))
+		assert(_screen.take(_cheapest().uid))
+	if _frames == 144:
+		assert(_session.taken.size() == 2 and _session.given.size() == 2)
+		assert(_session.can_deal())
+		print("MIXED ", _session.goods_left(), " ", _session.goods_right())
+		_shot("multi.png")
+		_clear_order()
+	if _frames == 162:
+		assert(_session.table_empty() and _session.active)
+		_shot("clear.png")
+		_finish_review()
+		return true
+	return false
+
+func _clear_order() -> void:
+	var coins: int = _screen.flow.run.wallet.balance
+	assert(_screen._clear_btn.visible)
+	_screen._clear_btn.pressed.emit()
+	assert(not _screen._clear_btn.visible and coins == _screen.flow.run.wallet.balance)
+	assert(_screen.flow.run.storage.items().is_empty())

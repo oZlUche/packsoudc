@@ -1759,6 +1759,11 @@ const TEXT := {
 	"shop.sell_hint": {"zh": "这里只收%s；带回基地能卖%s", "en": "Only %s here; take it back to base to get %s"},
 	"shop.leave": {"zh": "离开", "en": "Leave"},
 	"shop.leave_tip": {"zh": "离开；桌上没成交的各回各家（Esc）", "en": "Leave; anything on the table that wasn't traded goes back where it came from (Esc)"},
+	"shop.net_pay": {"zh": "你付", "en": "You pay"},
+	"shop.net_receive": {"zh": "你收", "en": "You get"},
+	"shop.net_even": {"zh": "等价交换", "en": "Even trade"},
+	"shop.merchant_short": {"zh": "商人差", "en": "Shop short"},
+	"shop.clear_order": {"zh": "全部撤回", "en": "Undo all"},
 	"shop.deal": {"zh": "成交", "en": "Deal"},     # 290 天秤座
 	"shop.take": {"zh": "拿上秤", "en": "Take"},
 	"shop.offer": {"zh": "放上秤", "en": "Offer"},
@@ -1774,7 +1779,7 @@ const TEXT := {
 	"shop.refresh_none": {"zh": "摆不出新货，没收钱", "en": "No new goods fit; nothing was charged"},
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
-	"shop.gap_short": {"zh": "还差", "en": "Short by"},
+	"shop.gap_short": {"zh": "你还差", "en": "Short by"},
 	"shop.first_visit": {"zh": "双击挑选商品，双方自动补差价。点【成交】确认交易。", "en": "Double-click to select goods. Coins balance the scales automatically. Select Deal to trade."},     # 309 E05；457 自动补差
 	"shop.gap_even": {"zh": "够了", "en": "Even"},
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
