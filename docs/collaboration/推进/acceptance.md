@@ -9,6 +9,19 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch526"></a>
+## 12 月 19 日 · 格阵选点与环图通行
+
+接 #2525、#2531。一线 2 → 3，补 MOD-529，排在存档卡 514、523 前。二线 3 → 3。三线 0 → 3，补 MOD-526、528、530。四线 1 → 3，补 MOD-531、532。独立储备 4 → 4（526、528 转指定，新增 533、534），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+三线[第六十九批续排](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7864957155)已接，先领 MOD-526。各卡从标注的 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 提交独立起步，次序不构成代码依赖。一线接线。存档类最后处理，优先顺序见[最新安排](#save-priority)。沿用现有线程，无新增报到或预留。
+
+- 一线 [#2524](https://github.com/oZlUche/packsoudc/pull/2524) 自测 9 场 81 件次，34 免、47 扣，与独立推算一致。同点同步的重复战斗沿用现行掷骰输入，未核真实参战名单，不增战斗序号。[#2534](https://github.com/oZlUche/packsoudc/pull/2534) 只核单次移动提交。
+- 二线 [#2523](https://github.com/oZlUche/packsoudc/pull/2523) 已推实现与证据，简报中的 FULL_RESULT 待补。删不存在的边暂按 A 记录现有版本变化。空门区与重复成员保留原始证据，按 B 的思路在核查结果提示空门，不静默去重。编号复用先按 C 检查旧路线残留引用，区分纯构造和真实编辑器可达。三项只作对照，暂不改版本策略、编号分配或宿主。原单补齐后按表领下一张。
+- 三线 [#2530](https://github.com/oZlUche/packsoudc/pull/2530)、[#2532](https://github.com/oZlUche/packsoudc/pull/2532) 先区分生成中途与最终成图。共用撤离点缺位要核最终校验能否拦下，休整点被改型要核最终步数覆盖。手搭图现象先作线索，不修改出图门槛。[#2526](https://github.com/oZlUche/packsoudc/pull/2526) 报告丢提示归存档类，保留证据，不追加范围。
+- 四线 [#2518](https://github.com/oZlUche/packsoudc/pull/2518) 的旧交叉对可能多拆一条边，320 张正式样本未自然触发。判读时剔除已失效的交叉对，拆边两端与入口至核心分别核，残余交叉记入明细，暂不新增拒图条件。[#2527](https://github.com/oZlUche/packsoudc/pull/2527) 保持每区抽取次数、首口和并列取小号。不可达单列，不能据大距离判为分布更好。[#2498](https://github.com/oZlUche/packsoudc/pull/2498)、[#2501](https://github.com/oZlUche/packsoudc/pull/2501) 已补快速层，保留键序与重试耗数。
+- 三线本批与四线 MOD-510、516 的快速层结果在原 PR 补记。以上为开发反馈和判读口径，未放行开发候选。修复线依 [#2528](https://github.com/oZlUche/packsoudc/pull/2528) 继续暂停。
+
 <a id="dispatch519"></a>
 ## 12 月 19 日 · 存档对账与环图路线
 
