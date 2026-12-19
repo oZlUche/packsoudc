@@ -96,9 +96,10 @@ static func result_of(replay: Dictionary, buff_defs: Dictionary = {}) -> BattleR
 	return BattleResult.from_dict(d, buff_defs) if d is Dictionary else null
 
 
-## 只留最近 [param keep] 场：多出来的（最旧的）三份文件一起删。返回删了几场
+## 只留最近 [param keep] 场：多出来的（最旧的）三份文件一起删。返回删了几场。
+## MOD-364：只数、只删认得出的归档（[method archives]：名字合格且三份齐全），按写入次序；目录里别的文件不碰
 static func prune(dir: String = DIR, keep: int = KEEP) -> int:
-	var all := stems(dir)
+	var all := archives(dir)
 	var drop := all.size() - keep
 	for i in maxi(0, drop):
 		for ext in EXTS:
@@ -108,18 +109,73 @@ static func prune(dir: String = DIR, keep: int = KEEP) -> int:
 	return maxi(0, drop)
 
 
-## 这场的文件主干：`<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>`；同名已有就加 `-2`、`-3`
+## MOD-364：认得出是这里写的归档的主干（名字是 `<yyyymmdd-hhmmss>_…` 且三份文件都在），**按写入次序**升序：
+## 先比时间，再比同一秒里的后缀数字（没后缀算 1；`-10` 在 `-9` 之后）。来源不明、缺件的不算场次
+static func archives(dir: String = DIR) -> Array[String]:
+	var out: Array[String] = []
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	var files := {}
+	for f in d.get_files():
+		files[f] = true
+	for stem in stems(dir):
+		if not _stamped.search(stem):
+			continue
+		var whole := true
+		for ext in EXTS:
+			if not files.has(stem + String(ext)):
+				whole = false
+				break
+		if whole:
+			out.append(stem)
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var ka := _order(a)
+		var kb := _order(b)
+		if ka[0] != kb[0]:
+			return ka[0] < kb[0]
+		if ka[1] != kb[1]:
+			return ka[1] < kb[1]
+		return a < b)
+	return out
+
+
+## 主干开头的 15 位时间：`yyyymmdd-hhmmss_`
+static var _stamped := RegEx.create_from_string("^\\d{8}-\\d{6}_")
+static var _suffix := RegEx.create_from_string("-(\\d+)$")
+
+
+## 排序键：[时间, 同一秒里的序号（没后缀 = 1）]
+static func _order(stem: String) -> Array:
+	var m := _suffix.search(stem)
+	return [stem.substr(0, 15), int(m.get_string(1)) if m != null else 1]
+
+
+## 这场的文件主干：`<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>`；同一秒里第 N 场加 `-N`。
+## MOD-364：序号接着这一秒已有归档里最大的往上数（腾空的名字不再复用，写入次序 = 排序次序）；三种后缀的同名文件、同名目录一律避开
 static func new_stem(dir: String, info: Dictionary) -> String:
 	var t := Time.get_datetime_dict_from_system()
 	var stem := "%04d%02d%02d-%02d%02d%02d_%s_n%s_%s_%s" % [int(t["year"]), int(t["month"]), int(t["day"]),
 		int(t["hour"]), int(t["minute"]), int(t["second"]), _safe(str(info.get("run_seed", 0))), _safe(str(info.get("node", -1))),
 		_safe(String(info.get("chapter", ""))), _safe(String(info.get("enemy", "")))]
-	var out := stem
-	var n := 2
-	while FileAccess.file_exists(dir.path_join(out + REPLAY_EXT)) or FileAccess.file_exists(dir.path_join(out + TRACE_EXT)):
-		out = "%s-%d" % [stem, n]
+	var n := 1
+	for done in archives(dir):
+		var k := _order(done)
+		if k[0] == stem.substr(0, 15):
+			n = maxi(n, int(k[1]) + 1)
+	var out := stem if n == 1 else "%s-%d" % [stem, n]
+	while _taken(dir, out):
 		n += 1
+		out = "%s-%d" % [stem, n]
 	return out
+
+
+static func _taken(dir: String, stem: String) -> bool:
+	for ext in EXTS:
+		var p := dir.path_join(stem + String(ext))
+		if FileAccess.file_exists(p) or DirAccess.dir_exists_absolute(p):
+			return true
+	return false
 
 
 ## 文件名里只留字母、数字、下划线、减号
