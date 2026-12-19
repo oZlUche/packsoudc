@@ -24,12 +24,12 @@ func run() -> void:
 	var bad := 0
 	for c in CASES:
 		var raw: Variant = c[1]
-		var tr := Mod386BindingCheck.trace(raw)
+		var tc := Mod386BindingCheck.trace(raw)
 		lines.append("### %s" % c[0])
 		lines.append("")
 		lines.append("| 动作 | 动作去向 | 原值 | 类型 | 键码 | 去向 | 截断 | 引擎 |")
 		lines.append("|---|---|---|---|---|---|---|---|")
-		for row in tr["actions"]:
+		for row in tc["actions"]:
 			if (row["keys"] as Array).is_empty():
 				lines.append("| `%s` | %s | — | %s | — | — | — | — |" % [row["action"], row["fate"], row["raw_type"]])
 			for e in row["keys"]:
@@ -48,7 +48,7 @@ func run() -> void:
 			lines.append("")
 			lines.append("两轮读回一样：%s；文件逐字一样：%s；第 0 轮 = 重建：%s；直接读 = 过 JSON 读：%s；跨动作同键：%s" % [
 				_yes(r["stable"]), _yes(r["file_same"]), _yes(r["matches_trace"]), _yes(direct_same),
-				JSON.stringify(tr["reuse"]) if not (tr["reuse"] as Dictionary).is_empty() else "无"])
+				JSON.stringify(tc["reuse"]) if not (tc["reuse"] as Dictionary).is_empty() else "无"])
 			bad += 0 if bool(r["stable"]) and bool(r["file_same"]) and bool(r["matches_trace"]) else 1
 		lines.append("")
 	if FileAccess.file_exists(TMP):

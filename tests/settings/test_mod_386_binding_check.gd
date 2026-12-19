@@ -37,26 +37,26 @@ static func _clean() -> void:
 static func run_mixed(t: TestCase) -> void:
 	t.begin("MOD-386 · 键名与数字同键：首项保留、后面的记重复；浮点截断；0 / 负数 / 认不出 / 类型不收各记去向")
 	var raw := {"confirm": ["Enter", 4194309, "enter", 65.9, "A", 0.5, 0, -3, "Nope", "65", true, null, [1], 32]}
-	var tr := B.trace(raw)
-	var ks := _keys(tr, "confirm")
+	var tc := B.trace(raw)
+	var ks := _keys(tc, "confirm")
 	t.eq(ks.map(func(e): return e["fate"]), [B.KEPT, B.DUP, B.DUP, B.KEPT, B.DUP, B.ZERO, B.ZERO, B.NONPOSITIVE, B.UNKNOWN_NAME, B.UNKNOWN_NAME,
 		B.BAD_TYPE, B.BAD_TYPE, B.BAD_TYPE, B.KEPT], "逐项去向")
-	t.eq(tr["out"]["confirm"], [4194309, 65, 32] as Array[int], "留下 Enter、A、Space，按首次出现的次序")
+	t.eq(tc["out"]["confirm"], [4194309, 65, 32] as Array[int], "留下 Enter、A、Space，按首次出现的次序")
 	t.eq([ks[1]["first"], ks[2]["first"], ks[4]["first"]], [0, 0, 1], "重复项指向首项下标")
 	t.check(bool(ks[3]["cast"]) and int(ks[3]["code"]) == 65, "65.9 截成 65（记截断）")
 	t.eq(ks[9]["fate"], B.UNKNOWN_NAME, "纯数字字符串 \"65\" 不认")
-	t.check(B.same(tr["out"], GameSettings.read_bindings(raw)), "重建 = read_bindings")
+	t.check(B.same(tc["out"], GameSettings.read_bindings(raw)), "重建 = read_bindings")
 
 
 static func run_actions(t: TestCase) -> void:
 	t.begin("MOD-386 · 动作层：空名、非数组、空数组、一个都没留下的都扔掉；跨动作复用同一个键各自保留")
 	var raw := {"": ["A"], "left": "A", "up": [], "down": [0, "Nope"], "map_zoom": ["F", "Space"], "skip": ["Space"], "n": {"a": 1}}
-	var tr := B.trace(raw)
-	t.eq([_row(tr, "")["fate"], _row(tr, "left")["fate"], _row(tr, "up")["fate"], _row(tr, "down")["fate"], _row(tr, "n")["fate"]],
+	var tc := B.trace(raw)
+	t.eq([_row(tc, "")["fate"], _row(tc, "left")["fate"], _row(tc, "up")["fate"], _row(tc, "down")["fate"], _row(tc, "n")["fate"]],
 		[B.EMPTY_NAME, B.NOT_ARRAY, B.NO_KEYS, B.NO_KEYS, B.NOT_ARRAY], "五种扔法")
-	t.eq(tr["out"].keys(), ["map_zoom", "skip"], "只剩两个动作")
-	t.eq(tr["reuse"], {32: ["map_zoom", "skip"]}, "Space 两个动作都用（不跨动作去重，只列出来）")
-	t.check(B.same(tr["out"], GameSettings.read_bindings(raw)), "重建 = read_bindings")
+	t.eq(tc["out"].keys(), ["map_zoom", "skip"], "只剩两个动作")
+	t.eq(tc["reuse"], {32: ["map_zoom", "skip"]}, "Space 两个动作都用（不跨动作去重，只列出来）")
+	t.check(B.same(tc["out"], GameSettings.read_bindings(raw)), "重建 = read_bindings")
 	t.eq(B.trace([1, 2])["not_dict"], true, "整个不是字典：全扔")
 	t.eq(GameSettings.read_bindings("x"), {}, "read_bindings 也返回空")
 
@@ -64,8 +64,8 @@ static func run_actions(t: TestCase) -> void:
 static func run_engine(t: TestCase) -> void:
 	t.begin("MOD-386 · 解析成功不等于引擎认得：带修饰位的 Shift+A、越界的大数字都留下了，但标出来")
 	var raw := {"a": ["Shift+A", 999999999, "Kp 1", 65]}
-	var tr := B.trace(raw)
-	var ks := _keys(tr, "a")
+	var tc := B.trace(raw)
+	var ks := _keys(tc, "a")
 	t.eq(ks.map(func(e): return e["fate"]), [B.KEPT, B.KEPT, B.KEPT, B.KEPT], "四个都留下")
 	t.eq(ks.map(func(e): return e["engine"]), ["modifier", "out_of_range", "ok", "ok"], "Shift+A 带修饰位、999999999 越界、Kp 1 和 A 认得")
 
