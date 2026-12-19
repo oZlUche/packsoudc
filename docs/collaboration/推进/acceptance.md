@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch471"></a>
+## 12 月 19 日 · 物品、规则估算与构件预览
+
+接 #2456。一线 2 → 3，补 MOD-474。二线 2 → 3，补 MOD-475。三线 0 → 3，补 MOD-471、472、473。四线认领 MOD-466 后 1 → 3，补 MOD-476、477。独立储备 3 → 2（471～473 转指定，新增 478、479），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2449](https://github.com/oZlUche/packsoudc/pull/2449) 按现行符号记账，基值 0 时比例项为正，不能据目标是对手就推断扣减，也不靠多扣 1 模拟纯比例扣减。若现有配置明确要求纯比例扣减，交检验线列实例。已交的独立 `core/battle/mod_441/` 保留，不挪件，不放宽后卡写入范围。[#2457](https://github.com/oZlUche/packsoudc/pull/2457) 已认领。
+- 二线 [#2454](https://github.com/oZlUche/packsoudc/pull/2454) 的实表读取一致。非文字、空白及重复表头应明确定位，不能静默覆盖。缺坐标按同行顺序核对，注音与正文分开，非法布尔、数值及超界转换应明确报错，先请检验线复现。原卡保持只读。[#2463](https://github.com/oZlUche/packsoudc/pull/2463) 已认领。
+- 三线接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)。[#2452](https://github.com/oZlUche/packsoudc/pull/2452) 两次独立启动、同档重读下一号均为 51，退出码均为 0，工具退出资源提示仍保留。[#2458](https://github.com/oZlUche/packsoudc/pull/2458) 同盘放回前归属已恢复与先清零再放分别记，读档临时序号不当新操作。[#2459](https://github.com/oZlUche/packsoudc/pull/2459) 重复禁用发信不等于格数改变。[#2460](https://github.com/oZlUche/packsoudc/pull/2460) 准入回调可能多次调用，须只读，恢复后依赖回调的容器先重新绑定再对外开放。
+- 四线 [#2461](https://github.com/oZlUche/packsoudc/pull/2461) 保持整包失败放回原处，散件退回来源可自动找位，核归属唯一和数量守恒，不承诺原格。[#2464](https://github.com/oZlUche/packsoudc/pull/2464) 已认领。各卡快速层未完的在原 PR 补记。
+- [#2462](https://github.com/oZlUche/packsoudc/pull/2462) 已独立验收，[#2433](https://github.com/oZlUche/packsoudc/pull/2433) 和 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 依次合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 原分支。[合并记录与两项 P2 裁定](../qa/未解决区/QA-Entrust-Coverage.md#main471)。本轮只核证据、差异、基线及发布表，未另跑游戏，未放行阶段整合。
+
 <a id="dispatch463"></a>
 ## 12 月 19 日 · 通用容器、物品与资产读取
 
