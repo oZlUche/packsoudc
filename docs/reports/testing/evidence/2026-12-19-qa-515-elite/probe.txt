@@ -1,0 +1,119 @@
+extends SceneTree
+const E=preload("res://tests/run/test_elite_chest_404.gd")
+const S=preload("res://tests/run/flow_support.gd")
+const N=preload("res://tests/ui/test_node_screens.gd")
+func _initialize():
+	go.call_deferred()
+func go():
+	var c=N._content()
+	var kit=N._kit(c)
+	var sel=N._seed_with(c,&"elite",kit.items)
+	print("selection ",sel)
+	for mode in ["plain","defer","forced","empty"]:
+		var f=S.flow(c,mode)
+		var node=E._elite_next_to_spawn(f,c,kit)
+		var r=f.run
+		r.events.battle_finished.connect(func(n,b,w):print("battle ",n.id," seconds ",b.duration_sec()," win ",w))
+		print(mode," seed ",r.run_seed," step ",r.travel.current_id," -> ",node.id," type ",node.type," scripted ",node.content.has("search_finds")," vit/time/coins ",[r.vitality.current,r.travel.clock.total,r.wallet.balance])
+		if not f.step_to(node.id):quit(2);return
+		E._to_chest(f,[])
+		if f.screen!=GameFlow.Screen.CHEST:quit(3);return
+		var p=ChestPlacer.prize_of(node)
+		if mode=="defer":print("leave ",f.leave_chest()," waiting ",ChestPlacer.waiting(node)," reopen ",f.reopen_node())
+		if mode=="forced":node.content["search_finds"]=[["knife" if p!=&"knife" else "steel_axe"]]
+		if mode=="empty":node.content["search_finds"]=[[]]
+		if not f.open_chest(node):quit(4);return
+		var s=r.events.current_search
+		print("prize ",p," fixed ",s.fixed_finds," found ",s.found," includes ",s.found.has(p)," opened ",ChestPlacer.is_opened(node)," screen ",f.screen," vit/time/coins ",[r.vitality.current,r.travel.clock.total,r.wallet.balance])
+		print("close ",f.close_search()," second ",f.open_chest(node))
+		BattleTraceWriter.flush()
+		await process_frame
+		await process_frame
+	quit()
+
+--- shell ---
+cd /dev/shm/qa515ffyL
+export TMPDIR=$PWD
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache
+timeout 110 /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD/iso" -s res://qa515.gd >log 2>&1
+echo exit=$? >>log
+head -22 log; tail -5 log
+--- valid ---
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+selection { "seed": 3, "entry": 1, "next": 9 }
+plain seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+battle 9 seconds 19.0 win true
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"steel_broadsword", &"brocade_tapestry", &"bandage_roll", &"studded_leather"] includes true opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+defer seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+battle 9 seconds 19.0 win true
+leave true waiting true reopen true
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"steel_broadsword", &"brocade_tapestry", &"bandage_roll", &"studded_leather"] includes true opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+forced seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+battle 9 seconds 19.0 win true
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"knife"] includes false opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+empty seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+battle 9 seconds 19.0 win true
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"steel_broadsword", &"brocade_tapestry", &"bandage_roll", &"studded_leather"] includes true opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+WARNING: 12964 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4200 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+INITIAL
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/interiors.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/hover_tip.gd:163)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/category_marks.webp" does not exist.
+          at: GDScript::reload (res://ui/inventory/hover_tip.gd:164)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/inventory/container_view.gd:0)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/clay.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/inscription_frame.gd:5)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/hide.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/inscription_frame.gd:6)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/mosaic.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/inscription_frame.gd:7)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/marble.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/inscription_frame.gd:8)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/laurel.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/inscription_frame.gd:9)
+SCRIPT ERROR: Parse Error: Preload file "res://assets/ui/tip/inscriptions/ribbon.png" does not exist.
+          at: GDScript::reload (res://ui/inventory/inscription_frame.gd:10)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/ui_theme.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://ui/inventory/inventory_view.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/ui/test_node_screens.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://tests/run/test_elite_chest_404.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://qa515.gd:0)
+ERROR: Failed to load script "res://qa515.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+selection { "seed": 3, "entry": 1, "next": 9 }
+plain seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"steel_broadsword", &"brocade_tapestry", &"bandage_roll", &"studded_leather"] includes true opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+defer seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+leave true waiting true reopen true
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"steel_broadsword", &"brocade_tapestry", &"bandage_roll", &"studded_leather"] includes true opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+forced seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"knife"] includes false opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+empty seed 3 step 1 -> 9 type elite scripted false vit/time/coins [5, 0, 0]
+prize bandage_roll fixed [&"bandage_roll", &"studded_leather"] found [&"steel_broadsword", &"brocade_tapestry", &"bandage_roll", &"studded_leather"] includes true opened true screen 5 vit/time/coins [5, 1, 20]
+close true second false
+WARNING: 12962 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4199 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
