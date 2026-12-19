@@ -1,0 +1,116 @@
+===== 首轮命令（仅在隔离副本执行）
+cat >iso/caps.gd <<'GD'
+extends SceneTree
+func _initialize():
+	var src=JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/reactions/fire_poison.json"))
+	for cap in [2,0,-1,null,"abc"]:
+		var d=src.duplicate(true)
+		if cap!=null:d.effects[0].amount.max=cap
+		var r=ImportReport.new()
+		var def=ContentImporter.import_of("reactions",d,ContentImporter.Context.new(),r)
+		var out=ContentExporter.dump(def)
+		var r2=ImportReport.new()
+		var back=ContentImporter.import_of("reactions",JSON.parse_string(ContentExporter.to_json(out)),ContentImporter.Context.new(),r2)
+		print("cap=",cap," ok=",r.ok()," diag=",r.to_text()," n3=",def.effects_for(3)[0].amount," exported=",out.effects[0].amount," reread=",back.effects_for(3)[0].amount," ok2=",r2.ok()," half=",def.effects_for(3)[1].stacks," half1 skipped=",def.effects_for(1)[1]==null)
+	for mode in ["seconds","missing","round"]:
+		var d=src.duplicate(true)
+		if mode=="round":d.effects[1].stacks={"per_stack":0.5}
+		else:
+			d.effects[1]={"type":"apply_status","buff":"marked","duration_sec":{"seconds":"n"}}
+			if mode=="seconds":d.effects[1].duration_sec.max=2
+		var r=ImportReport.new()
+		var def=ContentImporter.import_of("reactions",d,ContentImporter.Context.new(),r)
+		print(mode," ok=",r.ok()," diag=",r.to_text()," n3=",def.effects_for(3)[1].stacks if mode=="round" else def.effects_for(3)[1].buff.duration_sec)
+	quit()
+GD
+bash run iso caps.log res://caps.gd >/dev/null &
+python3 - <<'PY'
+from pathlib import Path
+import json,hashlib,re
+from collections import Counter
+src=Path("iso/data/authoring")
+counts=Counter()
+def visit(x):
+ if isinstance(x,list):
+  for v in x:visit(v)
+ elif isinstance(x,dict):
+  if x.get("type")=="apply_status":
+   counts["apply_status"]+=1
+   if x.get("per_stack"):counts["scaled_apply"]+=1
+  for v in x.values():visit(v)
+for p in src.rglob("*.json"):
+ counts["json"]+=1
+ visit(json.loads(p.read_text()))
+for p in Path("iso/data").rglob("*.tres"):
+ counts["tres"]+=1
+ t=p.read_text()
+ for id in re.findall(r'path="res://core/battle/effects/apply_status.gd" id="([^"]+)"',t):
+  for block in t.split("\n\n"):
+   if 'script = ExtResource("'+id+'")' in block:
+    counts["apply_resources"]+=1
+    if "per_stack = true" in block:counts["scaled_resources"]+=1
+print(counts)
+p=src/"reactions/fire_poison.json"
+d=json.loads(p.read_text())
+d["effects"][0]["amount"]["max"]="abc"
+p.write_text(json.dumps(d,ensure_ascii=False))
+PY
+file=iso/data/reactions/fire_poison.tres
+sha256sum "$file"
+bash run iso import.log res://tools/import_content.gd >/dev/null
+wait
+sha256sum "$file"
+grep -E 'scaling|^"max"|^"x"' "$file"
+cat caps.log
+grep -E 'fire_poison.json|导入|ERROR|exit=' import.log
+===== 首轮输出节选（缺省行受并行写入影响，废弃）
+Counter({'json': 1251, 'tres': 1234, 'apply_resources': 168, 'apply_status': 125})
+6f358a2d681d0b367593e48b8df21872abb6d373d0b55e70662cc121c0f91ef2  iso/data/reactions/fire_poison.tres
+90d2d9d35b3f6b0c999f2eb2430ab22dea412b1d882f80c0fc9fbdc630d06798  iso/data/reactions/fire_poison.tres
+scaling = [{
+"max": 0.0,
+"x": 3.0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+cap=2 ok=true diag=✓ 没有问题 n3=2.0 exported={ "per_stack": 3.0, "max": 2.0 } reread=2.0 ok2=true half=1 half1 skipped=true
+cap=0 ok=true diag=✓ 没有问题 n3=9.0 exported={ "per_stack": 3.0, "max": 0.0 } reread=9.0 ok2=true half=1 half1 skipped=true
+cap=-1 ok=true diag=✓ 没有问题 n3=9.0 exported={ "per_stack": 3.0, "max": -1.0 } reread=9.0 ok2=true half=1 half1 skipped=true
+cap=<null> ok=true diag=✓ 没有问题 n3=9.0 exported={ "per_stack": 3.0, "max": 0.0 } reread=9.0 ok2=true half=1 half1 skipped=true
+cap=abc ok=true diag=✓ 没有问题 n3=9.0 exported={ "per_stack": 3.0, "max": 0.0 } reread=9.0 ok2=true half=1 half1 skipped=true
+seconds ok=true diag=✓ 没有问题 n3=2.0
+missing ok=false diag=✗ effects[1].duration_sec：按 N 秒的得写 max（封顶几秒） n3=3.0
+round ok=true diag=✓ 没有问题 n3=2
+exit=0
+导入成功：1234 份资产，38 条警告
+exit=0
+
+===== 全新副本串行追加核对，沿用上方 caps.gd
+bash run iso caps.log res://caps.gd >/dev/null
+grep -E 'cap=<null>|exit=' caps.log
+file=iso/data/reactions/fire_poison.tres
+for k in 2 abc;do
+python3 - "$k" <<'PY'
+import sys,json,pathlib
+p=pathlib.Path("iso/data/authoring/reactions/fire_poison.json")
+d=json.loads(p.read_text())
+d["effects"][0]["amount"]["max"]=2 if sys.argv[1]=="2" else "abc"
+p.write_text(json.dumps(d,ensure_ascii=False))
+PY
+bash run iso "$k.log" res://tools/import_content.gd >/dev/null
+sha256sum "$file"
+grep -E '^"max"|^"x"' "$file"
+grep -E 'fire_poison.json|导入|ERROR|exit=' "$k.log"
+done
+===== 串行日志节选
+cap=<null> ok=true diag=✓ 没有问题 n3=9.0 exported={ "per_stack": 3.0 } reread=9.0 ok2=true half=1 half1 skipped=true
+exit=0
+6dc29e0d880d488c6f0bea01257a3f88e6f9a748c309612f66c911991c68372f  iso/data/reactions/fire_poison.tres
+"max": 2.0,
+"x": 3.0
+导入成功：1234 份资产，38 条警告
+exit=0
+90d2d9d35b3f6b0c999f2eb2430ab22dea412b1d882f80c0fc9fbdc630d06798  iso/data/reactions/fire_poison.tres
+"max": 0.0,
+"x": 3.0
+导入成功：1234 份资产，38 条警告
+exit=0
