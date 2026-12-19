@@ -84,7 +84,18 @@ static func responses(trace: BattleTrace) -> Dictionary:
 		if not d.has("parent"):
 			continue
 		(out.get_or_add(int(d["parent"]), []) as Array).append({"side": int(e["side"]), "order": int(d.get("order", -1)), "uid": int(d.get("uid", 0)),
-			"fired": kind == BattleTrace.RULE_FIRE})
+			"fired": kind == BattleTrace.RULE_FIRE, "reason": String(d.get("reason", ""))})
+	return out
+
+
+## 按冷却跳过的记录不带父事件：按「方 : 规则次序 : 时刻」计数，留给同一刻命中却没出手的那几行认领
+static func cadence_skips(trace: BattleTrace) -> Dictionary:
+	var out := {}
+	for e in trace.entries:
+		var d: Dictionary = e["data"]
+		if String(e["kind"]) == BattleTrace.RULE_SKIP and String(d.get("reason", "")) == "cadence" and not d.has("parent"):
+			var key := "%d:%d:%d" % [int(e["side"]), int(d.get("order", -1)), int(e["t"])]
+			out[key] = int(out.get(key, 0)) + 1
 	return out
 
 
@@ -95,6 +106,8 @@ static func table(ctx: BattleContext) -> Dictionary:
 	var subs: Array = ctx.subscribers_of(BattleEvent.ITEM_FIRED).duplicate()
 	var bad: Array = []
 	var why := {}
+	var cad := cadence_skips(ctx.trace)
+	var blocked := {}
 	for ev in fired_events(ctx.trace):
 		var got: Array = resp.get(ev.seq, [])
 		for s in subs:
@@ -104,16 +117,34 @@ static func table(ctx: BattleContext) -> Dictionary:
 			var x := expect(ctx, rt, ev)
 			var h := host(ctx, rt, ev) if rt.born <= ev.seq else false
 			var acted := false
+			var cost_skip := false
 			for g in got:
-				if int(g["side"]) == rt.owner_side and int(g["order"]) == rt.order and bool(g["fired"]):
-					acted = true
+				if int(g["side"]) == rt.owner_side and int(g["order"]) == rt.order:
+					if bool(g["fired"]):
+						acted = true
+					elif String(g["reason"]) == "cost":
+						cost_skip = true
+			# 命中却没出手：先认带父事件的消耗跳过，再认同一刻同一条规则的冷却跳过（每条只认一次）
+			var block := ""
+			if h and not acted:
+				var key := "%d:%d:%d" % [rt.owner_side, rt.order, ev.time]
+				if cost_skip:
+					block = "cost"
+				elif int(cad.get(key, 0)) > 0:
+					cad[key] = int(cad[key]) - 1
+					block = "cadence"
 			var row := {"seq": ev.seq, "from_side": ev.side, "from_uid": int(ev.payload.get("uid", 0)), "side": rt.owner_side,
-				"uid": rt.source_uid, "order": rt.order, "expect": x["hit"], "why": x["why"], "host": h, "acted": acted}
+				"uid": rt.source_uid, "order": rt.order, "expect": x["hit"], "why": x["why"], "host": h, "acted": acted, "blocked": block}
 			rows.append(row)
 			why[x["why"]] = int(why.get(x["why"], 0)) + 1
-			if x["hit"] != h or acted != h:
+			if block != "":
+				blocked[block] = int(blocked.get(block, 0)) + 1
+			if x["hit"] != h or (acted != h and block == ""):
 				bad.append(row)
-	return {"rows": rows, "bad": bad, "why": why}
+	var left := 0
+	for k in cad:
+		left += int(cad[k])
+	return {"rows": rows, "bad": bad, "why": why, "blocked": blocked, "cadence_unclaimed": left}
 
 
 ## 某条事件上真的响应的 [side, uid]，按日志顺序

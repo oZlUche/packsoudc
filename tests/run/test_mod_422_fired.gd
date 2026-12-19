@@ -250,3 +250,44 @@ static func run_board_swap(t: TestCase) -> void:
 	t.eq(why_x, {"tag": 6}, "X 只听 ranged：D、L 都是别的标签，6 次全挡在标签")
 	var again := _board("DLX")
 	t.eq(_named(again).map(func(x: Array) -> int: return x[0]), a.map(func(x: Array) -> int: return x[0]), "同摆法复跑：事件序号逐条相同")
+
+
+static func run_blocked(t: TestCase) -> void:
+	t.begin("MOD-422 · 实战冷却与消耗阻断：命中却没出手，按日志认出是冷却还是消耗挡下")
+	var drv := AbilityRule.new()
+	drv.trigger = OnSchedule.new()
+	var cd := CooldownCadence.new()
+	cd.seconds = 1.0
+	drv.cadence = cd
+	var hit := DealDamage.new()
+	hit.damage_stat = &""
+	hit.amount = 1.0
+	drv.effects.assign([hit])
+	var slow := _listen(true, OnItemFired.Source.ANY, [1])
+	var slow_cd := CooldownCadence.new()
+	slow_cd.seconds = 1.5
+	slow.cadence = slow_cd
+	var pricey := _listen(true, OnItemFired.Source.ANY, [1])
+	var cost := ResourceCost.new()
+	cost.amount = 6.0
+	pricey.costs.assign([cost])
+	var a := _spec([_item(1, "drv", [drv]), _item(2, "slow", [slow]), _item(3, "pricey", [pricey])])
+	a.baseline = StatSet.new()
+	a.baseline.set_base(BattleStats.MAX_STAMINA, StatMath.from_float(10.0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var ctx := BattleContext.create(CombatantRuntime.from_spec(a, 0), CombatantRuntime.from_spec(_spec([]), 1), rng)
+	ctx.trace = BattleTrace.new()
+	ctx.overtime = OvertimeRules.or_default(null)
+	BattleSim.run_context(ctx, 4.05)
+	var tb := F.table(ctx)
+	t.eq(tb["bad"], [], "三方一致（被挡下的单列，不算不一致）")
+	var by := {}
+	for r in tb["rows"]:
+		if int(r["from_uid"]) == 1 and r["host"]:
+			var k := "%d:%s" % [int(r["uid"]), "acted" if r["acted"] else String(r["blocked"])]
+			by[k] = int(by.get(k, 0)) + 1
+	t.eq([by.get("2:acted", 0) + by.get("2:cadence", 0), by.get("3:acted", 0) + by.get("3:cost", 0)], [4, 4], "驱动出手 4 次：两条监听每次都命中")
+	t.eq([by.get("2:acted", 0), by.get("2:cadence", 0), by.get("3:acted", 0), by.get("3:cost", 0)], [1, 3, 1, 3],
+		"冷却 1.5 秒的：出手 1、挡在冷却 3；每下 6 耐力（上限 10、不回）：出手 1、挡在消耗 3")
+	t.eq(tb["cadence_unclaimed"], 0, "冷却跳过记录全部认领到出手事件上")
