@@ -1,0 +1,84 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_base_five_264、test_battle_coach、test_codex_link_220、test_encyclopedia、test_english_ui_221、test_forge_coach_459、test_help_editor_467、test_help_pages、test_main_menu_197、test_no_bare_text_226、test_pantheon_377、test_qa_codex_search_395、test_reactions_ui_175、test_run_records_261、test_screens_157」的套件：15 个
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_backdrop_camera (res://tests/ui/test_main_menu_197.gd:105)
+         [1] _invoke (res://tests/run_tests.gd:101)
+         [2] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  14581.2 ms  226 项  res://tests/meta/test_pantheon_377.gd
+  6319.1 ms  89 项  res://tests/ui/test_battle_coach.gd
+  5119.1 ms  80 项  res://tests/ui/test_english_ui_221.gd
+  4534.4 ms  74 项  res://tests/ui/test_qa_codex_search_395.gd
+  4420.6 ms  300 项  res://tests/ui/test_screens_157.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  2623 项断言，15 个套件，耗时 59075 ms
+======================================================
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 194585 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5153 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: 52 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 208 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
