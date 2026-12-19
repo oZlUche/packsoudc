@@ -30,7 +30,7 @@ func _init() -> void:
 			str(fin), str(blk), str(g["reactions"]), str(g["applied"]), int(g["own"]["mod447_mark"]), "✓" if r["ok"] else "✗"])
 		if not r["ok"]:
 			bad += 1
-			L.append("| ↳ 预期 / 各项 | | %s | %s | %s | %s | | %s |" % [str(r["want"].get("final", {})), str(r["want"].get("blocked", {})), str(r["want"].get("reactions", [])), str(r["want"].get("applied", [])), str(r.get("checks", {}))])
+			L.append("| -> 预期 / 各项 | | %s | %s | %s | %s | | %s |" % [str(r["want"].get("final", {})), str(r["want"].get("blocked", {})), str(r["want"].get("reactions", [])), str(r["want"].get("applied", [])), str(r.get("checks", {}))])
 	L.append("")
 	L.append("## 逐次追踪（1 号：[id, 增层, 余层, 原因]）与 status_stacked")
 	L.append("")
