@@ -820,3 +820,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - MOD-336、338 沿原归属。战败保留首因，首次通知后抑制同一终局的重复通知。两组均仅结算一次。复用猎手事件时标签按当次加成刷新，人工改数仅证实显示可过期，不改概率或冷却。
 - MOD-347 跳过和拖动按起落点核观看区间，旧数据缺起点记未知。MOD-343、345、346 零有效样本不计胜率或参与推荐，等距并列保留原值和并列档。以上沿原线记录，不动战斗和结算。
 - 请检验线复核 #2313 木桩重编是否漏 axes、scoped，#2315 删编译件与移件后重编的邻接差异（无真实套装数据），#2317 非有限值和行数不齐时样本量与估计值是否同口径。以上为离线观察，未判定实战受影响。MOD-342 仍沿[原派单](#dispatch-supply342)仅归 fix-05。
+
+<a id="handoff-364"></a>
+## 12 月 19 日 · 战斗归档与校准反馈待独立核查
+
+仅移交观察，未判定真实用户文件受损，未派修复。以 [#1838 的 0c8123e0a](https://github.com/oZlUche/packsoudc/commit/0c8123e0a3aef9e40d1582c2c22afd79330cb4ed) 为对照，检验线优先核归档，使用新建临时目录和自造数据，不碰默认目录。
+
+- [MOD-364 #2321](https://github.com/oZlUche/packsoudc/pull/2321) · [工作记录](https://github.com/oZlUche/packsoudc/blob/a856e22d9fad246cb7b2af38bb040e990614f472/docs/collaboration/推进/工作中/claude-4/MOD-364.md) · [三场与同秒序号对照](https://github.com/oZlUche/packsoudc/blob/a856e22d9fad246cb7b2af38bb040e990614f472/docs/collaboration/推进/工作中/claude-4/MOD-364-evidence/family.md)。分别放入无关的 0000_notes.txt、与拟写主干同名的单独文本、真实格式的三件套。按小上限写入并 flush，核无关文件字节、路径与保留场次。另测同秒 10 场留 1，区分真实写入和模拟文件名。目录位置为文件时分开记录返回路径、写入结果与回调。预期负向警告单列。须区分专用目录里的人工混放与常规游戏流程。
+- [MOD-365 #2328](https://github.com/oZlUche/packsoudc/pull/2328) 用自造行核来源冲突与旧格式读回，核实际采集入口能否混记来源。 [MOD-360 #2322](https://github.com/oZlUche/packsoudc/pull/2322) 对照竖线格名造成的 Markdown 错列、档序和百分数显示精度，勿直接据显示舍入认定胜率计算有误。
+- [MOD-361 #2327](https://github.com/oZlUche/packsoudc/pull/2327) 对照 burst/2/1 漏件与保底武器替换。备用包留在棋盘但目标件仍未放下仅为代码路径推测，未在该样本复现。不要据此直接改配装规则。

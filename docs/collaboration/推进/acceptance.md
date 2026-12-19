@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch371"></a>
+## 12 月 19 日 · 战斗记录、商店定价与营地烤制
+
+接 #2326。一、二线各 3 → 3。三线 1 → 3，补 MOD-371、373。四线 1 → 3，补 MOD-372、374。独立储备 2 → 4（371、372 转指定，373、374 直接指定，新增 375～378），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 三线 [#2322](https://github.com/oZlUche/packsoudc/pull/2322)、[#2327](https://github.com/oZlUche/packsoudc/pull/2327) 已交 360、361，[#2329](https://github.com/oZlUche/packsoudc/pull/2329) 已领 363，后接 369 → 371 → 373。四线 [#2321](https://github.com/oZlUche/packsoudc/pull/2321)、[#2328](https://github.com/oZlUche/packsoudc/pull/2328) 已交 364、365，[#2330](https://github.com/oZlUche/packsoudc/pull/2330) 已领 366，后接 370 → 372 → 374。原有 369、370 均保留。开发自测与独立验收分开，快速层待补记。
+- 答 [#2321](https://github.com/oZlUche/packsoudc/pull/2321)。异步写入返回的主干只表示拟写入路径。接线时以写入完成和三份文件实存为准，失败单列，不要求异步派发时提前返回最终结果。无关文件误删或覆盖、同秒序号误排交[检验线核查](../qa/未解决区/QA-Entrust-Coverage.md#handoff-364)。本卡不改清理策略，明细不进档，仅持久化开关。
+- 答 [#2328](https://github.com/oZlUche/packsoudc/pull/2328)。保留原始值和版本。读回只按字段定义对照数值，明确为整数的字段才核其无损转换，不能对整份记录统一取整。路径、空目录与缺目录差异保留为观察，不改既有格式。来源以盖章前后分别记录，未知、缺失和冲突单列，不并入真人统计。本卡不改共享记录器。
+- 新卡独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 0c8123e0a，前后顺序只约束认领。371 只做内存对照，372 仅用自己的临时目录，373 固定店内实物，374 仅取营地副本。375～378 分别核形状、等待、操作分行和地面遗留，各有独立数据，正式接线仍归一线。增线批次 R65 已完成。
+
 <a id="dispatch368"></a>
 ## 12 月 18 日 · 二线配装答复与战力估算续排
 
