@@ -126,6 +126,8 @@ static func run_built(t: TestCase) -> void:
 	var bare := _ev(false, 1, {"buff": "m427_mark", "delta": -1})
 	t.eq([_whys(t, part, [[1, _removed("m427_mark", true)]], "部分"), _whys(t, bare, [[1, _removed("m427_mark", true)]], "无剩余层")],
 		[["left"], ["no_stacks"]], "还剩层不算清空；载荷缺剩余层按 1 算，不响应")
+	t.eq([S.facts(bare)["reason"], S.facts(_ev(false, 1, {"buff": "m427_mark", "delta": -1, "stacks": 0, "reason": "expired"}))["reason"]], ["unknown", "expired"],
+		"缺原因记未知，不猜是移除还是到期；带原因的照记。判定不看原因，语义不变")
 
 
 #region 实战
@@ -171,8 +173,8 @@ static func run_real(t: TestCase) -> void:
 	t.eq(tb["dup"], [], "一条通知每条规则最多发动一次")
 	var mark_b := S.flow(ctx, "m427_mark").filter(func(x: Array) -> bool: return int(x[2]) == 1 and x[1] != "status_stacked")
 	t.eq(mark_b.map(func(x: Array) -> Array: return [x[1], x[4], x[5], x[6]]), [
-		["status_applied", 2, 2, ""], ["status_unstacked", -1, 1, "removed"], ["status_applied", 2, 3, ""],
-		["status_unstacked", -3, 0, "removed"], ["status_applied", 2, 2, ""], ["status_unstacked", -1, 1, "removed"]],
+		["status_applied", 2, 2, "unknown"], ["status_unstacked", -1, 1, "removed"], ["status_applied", 2, 3, "unknown"],
+		["status_unstacked", -3, 0, "removed"], ["status_applied", 2, 2, "unknown"], ["status_unstacked", -1, 1, "removed"]],
 		"对手身上的印：+2 → 扣 1 剩 1 → +2 到 3 → 清空 → +2 → 同刻扣 1 剩 1")
 	var ward := S.flow(ctx, "m427_ward")
 	var refresh := ward.filter(func(x: Array) -> bool: return x[1] == "status_stacked" and int(x[4]) == 0)
@@ -200,8 +202,8 @@ static func run_expire(t: TestCase) -> void:
 	t.eq([tb["bad"], tb["dup"]], [[], []], "三方一致、无重复")
 	var f := S.flow(ctx, "m427_ward").filter(func(x: Array) -> bool: return x[1] != "status_stacked")
 	t.eq(f.map(func(x: Array) -> Array: return [x[1], x[4], x[5], x[6]]), [
-		["status_applied", 1, 1, ""], ["status_unstacked", -1, 0, "expired"], ["status_applied", 1, 1, ""],
-		["status_unstacked", -1, 0, "expired"], ["status_applied", 1, 1, ""]],
+		["status_applied", 1, 1, "unknown"], ["status_unstacked", -1, 0, "expired"], ["status_applied", 1, 1, "unknown"],
+		["status_unstacked", -1, 0, "expired"], ["status_applied", 1, 1, "unknown"]],
 		"1 秒挂、2 秒同一刻先到期再重挂、3 秒同样")
 	var acted := _acted(tb)
 	t.eq([acted.get(14, 0), acted.get(12, 0)], [2, 3], "到期监听 2 次，施加监听 3 次（重挂算新施加）")

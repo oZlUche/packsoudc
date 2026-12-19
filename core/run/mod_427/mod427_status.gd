@@ -11,7 +11,7 @@ const SUBS: Array[StringName] = [BattleEvent.STATUS_APPLIED, BattleEvent.STATUS_
 static func facts(ev: BattleEvent) -> Dictionary:
 	var p := ev.payload
 	var out := {"name": String(ev.name), "buff": String(p.get("buff", "")), "victim": ev.side, "delta": int(p.get("delta", 0)),
-		"stacks": null, "source": null, "reason": String(p.get("reason", ""))}
+		"stacks": null, "source": null, "reason": String(p["reason"]) if p.has("reason") else "unknown"}
 	if p.has("stacks"):
 		out["stacks"] = int(p["stacks"])
 	if p.has("source_side"):
