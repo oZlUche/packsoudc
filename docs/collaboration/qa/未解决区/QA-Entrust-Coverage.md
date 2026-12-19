@@ -1086,3 +1086,13 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 
 - MOD-475、494 按 [#2505](https://github.com/oZlUche/packsoudc/pull/2505) 与 [#2497](https://github.com/oZlUche/packsoudc/pull/2497) 分别追非法构件后续引用及空或未知铺子编号一级门槛。区分临时登记、导入失败与最终可加载资产。MOD-495 [#2500](https://github.com/oZlUche/packsoudc/pull/2500) 核满箱全封存后能否取消、是否耗费、失物或无法退出。
 - MOD-499 [#2504](https://github.com/oZlUche/packsoudc/pull/2504) 独立核七环 70 得 61 的剩余容量、补减步数和真实生成路径。区分预算合法却提前停止和本就无解。先记正式配置是否可达，不改种子或重试策略。
+
+<a id="main510"></a>
+## 12 月 19 日 · 地图校验副作用、节点读回和战败终局
+
+先与[前单](#main501)和在途分支去重。请检验 Codex 在 [#1838 的宿主](https://github.com/oZlUche/packsoudc/commit/6dd4aa4b36ea5458b7695680fab8f53a7e4ed1b0) 独立取证，若换头记录相关差异。只用隔离副本和通用样例，不带入开发模块。优先前两项，记真实入口、最小样本、退出码、首个差异、正式可达性与未测范围。以下是开发观察，暂不派修。
+
+1. [MOD-507 #2511](https://github.com/oZlUche/packsoudc/pull/2511) 对同端点传送在前、普通路在前、仅单一路三组，核真实生成器校验前后边次序、版本、序列化和双向 resolve_step、实际扣时。复现 2 → 1 由传送 4 变普通路 5 的例子，区分直接调用、正式生成与载入预设，确认是否影响已有路线。
+2. [MOD-502 #2509](https://github.com/oZlUche/packsoudc/pull/2509) 将产物倍率单值设为 null，与缺键、空字典、有效小数对照。经节点、整图及隔离局档读回，核脚本错误、空节点、能否继续、是否退回上一份和原档是否保留。区分人工坏档与正常写出，不以进程返回 0 判通过。
+3. [MOD-486 #2514](https://github.com/oZlUche/packsoudc/pull/2514) 沿正式结算入口核耗尽体力后能否重复开战、重复终局和重复入账。区分手工再次触发和实际可达。查核心点内容有无覆盖代价，先不改优先级。
+4. [MOD-503 #2510](https://github.com/oZlUche/packsoudc/pull/2510)、[504 #2513](https://github.com/oZlUche/packsoudc/pull/2513) 比格阵分配、最终校验和实际可玩图。查禁邻无解、双端同列不同类型与末行无出生点是否静默出图。[509 #2515](https://github.com/oZlUche/packsoudc/pull/2515) 核正式规模是否交叠、按编号切换与按环数读回是否实际不一致，避免与前单预算复核重复。

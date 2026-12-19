@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch510"></a>
+## 12 月 19 日 · 局档兼容、搜索收获与环图生成
+
+接 #2508。一线 2 → 3，补 MOD-514。二线 2 → 3，补 MOD-513。三线 0 → 3，补 MOD-511、515、517。四线 0 → 3，补 MOD-510、516、518。原储备登记 4 张，去重后可用 3 → 4（510、511、513 转指定，512 撤下，新增 519～522）。已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+一线 [#2507](https://github.com/oZlUche/packsoudc/pull/2507) 已交。缺键加值与默认基线差异先保留为构造用例，正式增益未发现使用缺键暴击或急速。[#2516](https://github.com/oZlUche/packsoudc/pull/2516) 已推代码。二线 [#2505](https://github.com/oZlUche/packsoudc/pull/2505) 已补全量，非法构件沿前单核最终写出。[#2514](https://github.com/oZlUche/packsoudc/pull/2514) 已有战败记录，全量待回填，余量应含 500、506。战败代价暂按开战取值，保留内容覆盖的现状，终局重复信号先核正式路径。
+
+三线[续排请求](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7864220699)对应 [#2509](https://github.com/oZlUche/packsoudc/pull/2509)、[#2511](https://github.com/oZlUche/packsoudc/pull/2511)、[#2512](https://github.com/oZlUche/packsoudc/pull/2512)。读档空值与校验改变移动方式交检验。扩散的七处调用均从等距零起步，不为不等初值改算法。四线[续排请求](https://github.com/oZlUche/packsoudc/pull/1916#issuecomment-7864317364)对应 [#2510](https://github.com/oZlUche/packsoudc/pull/2510)、[#2513](https://github.com/oZlUche/packsoudc/pull/2513)、[#2515](https://github.com/oZlUche/packsoudc/pull/2515)。成图应满足禁邻和配额，暂不指定重抽或换端策略。形状预检先区分漏诊和出图错误，规模重叠先核实表。保持现有存档格式、种子序列和显式撤离间距。各卡快速层仍在原 PR 补记。[#2338](https://github.com/oZlUche/packsoudc/pull/2338) 将构造报错移出套件，专项 36 项通过，等重跑结果。
+
+MOD-512 与已交 MOD-280 [#2207](https://github.com/oZlUche/packsoudc/pull/2207) 重复，撤下且不再领用。516 仅核生成期选择、保留与删边。四线按各卡固定版本独立取件，候选未合入。[检验交接](../qa/未解决区/QA-Entrust-Coverage.md#main510)与本节供两项巡检共用。
+
 <a id="dispatch501"></a>
 ## 12 月 19 日 · 地图通行与生成约束
 
