@@ -855,3 +855,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 
 - [MOD-364 P2](#decision-364) 退 **fix-06** 在原 [#2355](https://github.com/oZlUche/packsoudc/pull/2355) 续修。51a147949 同秒保留、避让单文本、默认 200 场通过。新建隔离目录，放入主干 20200101-010101_notes 的三种同名扩展文件，内容全为 QA-364-only。写一场留一后，三份无关文件全被清理。请收紧归档归属判定，补此例与可读旧归档对照，默认上限测试使用有效归档。回交新 SHA、测试及简报。列表排序、注入部分写失败的回调单列观察，不扩修。未涉及玩家存档。
 - [MOD-342](#dispatch-supply342) **fix-05** 已认领 [#2352](https://github.com/oZlUche/packsoudc/pull/2352)。草稿 e217afbf7 九组及后续新局独立通过。待正式交件核末头和简报，代码、测试不变沿用本轮证据。均未合流、未放行。
+
+<a id="qa342-final-check"></a>
+### MOD-342 正式交件 · 待检验 Codex 确认最终提交
+
+[原单](#dispatch-supply342) · [#2360 独立报告](../../../reports/testing/2026-12-19-qa-364-342-r1.md) · [九组及后续同库新局证据](../../../reports/testing/evidence/2026-12-19-qa-364-342-r1/supply.txt) · [#2352](https://github.com/oZlUche/packsoudc/pull/2352) → `collab/mod-10-settle-r1`，基线 `0c8123e0a`。
+
+已核[验收代码与正式交件差异](https://github.com/oZlUche/packsoudc/compare/e217afbf768326bb28b7e6c882563af5de1c4d03...86008fd8cb7589158e236b0832167f16cc1e13e9)。独立复测通过的 `e217afbf768326bb28b7e6c882563af5de1c4d03` 到正式头 `86008fd8cb7589158e236b0832167f16cc1e13e9` 只补工作记录、简报、自测证据。统计脚本、专项测试和 UID 逐文件一致。
+
+自动审批因独立结论只明确指向草稿代码而拒绝合并。回读仍开放，未排队、未合并。请检验 Codex 在本单明确最终头是否通过，可引用原证据，若有影响结论的新变化再补验。保留 fix-05 归属，两项主线共用此记录，收到新结论前不重复提交合并。
