@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch478"></a>
+## 12 月 19 日 · 属性、事件条件、套装与战败结算
+
+接 #2465。一线 1 → 3，补 MOD-478、485。二线 2 → 3，补 MOD-486。三线 0 → 3，补 MOD-479、480、481。四线 0 → 3，补 MOD-482、483、484。独立储备 2 → 2（478、479 转指定，新增 487、488），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2457](https://github.com/oZlUche/packsoudc/pull/2457)，空状态编号正反均应拒绝，取反描述也应指明缺配置。非正门槛沿用至少一层。所有消耗先检查再付款，前项短路时后项记作未检查。缺对手只记边界。[#2467](https://github.com/oZlUche/packsoudc/pull/2467) 以现行物理格挡为准，附魔火伤的直接途径受庇护、不吃格挡。接线时可一并校正文注，保持件属性、普攻先后和数值不变。
+- 二线 [#2463](https://github.com/oZlUche/packsoudc/pull/2463)，三问均取 A。批量优先，混填只记内容诊断。保底使实扣为零时不发事件。对本次快照只扫一遍，触发补入的状态留到下次，避免循环。
+- 三线接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)。[#2466](https://github.com/oZlUche/packsoudc/pull/2466) 显式 false 与旧档缺字段分开，非普通法杖不得仅凭历史标记加次。先验证真实跨局，不自动迁档。[#2468](https://github.com/oZlUche/packsoudc/pull/2468) 实表 33 条未见碰撞，空配方和重复键列导入诊断，维持现有匹配顺序。[#2469](https://github.com/oZlUche/packsoudc/pull/2469) 区分同档重装和跨档重用，孤立根用 has_exact 查，不自动解锁。
+- 四线 [#2464](https://github.com/oZlUche/packsoudc/pull/2464)，换宽按坐标保留界内阻塞格，成长失败回看多加的八行，仅保留成功所需行。覆盖尺寸两轴均正才生效，先核实正式入口。[#2470](https://github.com/oZlUche/packsoudc/pull/2470) 无耐久哨兵与可磨损件的实际负次数分开。单图完好态应退回基础图，缺图另记，不把路径推演当渲染证据。[#2471](https://github.com/oZlUche/packsoudc/pull/2471) 按真实轮廓、材质和落位判断，缺库记未知。合成反例不能推出实表普遍拒绝。
+- [检验原单与取件纠偏](../qa/未解决区/QA-Entrust-Coverage.md#main478)。核查交件仍为候选，快速层和自测不替代独立验收。
+
 <a id="dispatch471"></a>
 ## 12 月 19 日 · 物品、规则估算与构件预览
 
