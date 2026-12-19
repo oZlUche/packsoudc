@@ -1,0 +1,17 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_characters_149、test_gods_104、test_qa_xlsx_header_434、test_techs_table」的套件：4 个
+最慢套件（仅计方法执行时间）
+  5077.5 ms  73 项  res://tests/run/test_characters_149.gd
+  1403.6 ms  77 项  res://tests/meta/test_techs_table.gd
+  832.6 ms  103 项  res://tests/run/test_gods_104.gd
+  25.2 ms  40 项  res://tests/meta/test_qa_xlsx_header_434.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  293 项断言，4 个套件，耗时 8424 ms
+======================================================
+WARNING: 26882 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4384 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
