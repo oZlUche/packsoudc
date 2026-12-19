@@ -61,7 +61,7 @@ var _back: NinePatchRect = null
 enum Sidebar { STATS, BODY, BOTH }
 const PAGE := preload("res://assets/ui/board/journal_page.png")
 var sidebar := Sidebar.STATS
-var show_fold := false:
+var show_fold := true:
 	set(value):
 		show_fold = value
 		if _canvas != null:
@@ -131,8 +131,10 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	var ch := run.character
 	nameplate = Nameplate.new().setup(Names.of(ch) if ch != null else UiText.t("battle.me"), "", Nameplate.character_face(ch.id) if ch != null else null,
 		Nameplate.COMPACT_PORTRAIT, PLATE_FRAME)
-	nameplate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	nameplate.name_label.add_theme_color_override("font_color", Color("352113"))
+	var pad := StyleBoxEmpty.new()
+	pad.content_margin_left = 16
+	nameplate.add_theme_stylebox_override("panel", pad)
+	nameplate.name_label.add_theme_color_override("font_color", Color("fff0cc"))
 	nameplate.name_label.add_theme_font_override("font", UiPalette.cjk_font_bold())
 	nameplate.name_label.add_theme_font_size_override("font_size", 23)
 	nameplate.badge_slot.hide()
@@ -184,6 +186,8 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 
 	panel.board_view.resized.connect(_layout)
 	resized.connect(_clamp)
+	if not is_inside_tree():
+		tree_entered.connect(_layout, CONNECT_ONE_SHOT)
 	if body_board != null:
 		_build_sidebar()
 		set_sidebar(sidebar)
@@ -260,10 +264,38 @@ static func spec() -> Dictionary:
 
 
 ## 窗多大：精修稿是 8×6 棋盘的尺寸，按 [method board_slot] 比它多出的格子数 × 一格；388：有神恩栏再加它那么宽
+## 以 1920×1080 对应的 1778×1000 逻辑画布为参考，按可用空间分配格宽。
+func _fit_cells() -> void:
+	var area := _area() if is_inside_tree() else DESIGN
+	if area.x <= 0 or area.y <= 0:
+		area = DESIGN
+	var extra := body_width()
+	if favor != null and favor.visible:
+		extra += FavorPanel.W + FAVOR_GAP
+	var slot := board_slot()
+	var room := area - Vector2(532 + extra, 268)
+	var cell := clampf(floorf(minf(room.x / slot.x, room.y / slot.y)), 60, 96)
+	if panel.cell_px == cell:
+		return
+	panel.cell_px = cell
+	panel.board_view.cell_px = cell
+	panel.strip.set_width(panel.strip_width())
+
+
+func _info_scale() -> float:
+	return clampf(panel.cell_px / 72.0, 1.0, 1.25)
+
+
+func _info_extra() -> float:
+	return 272.0 * (_info_scale() - 1.0)
+
+
 func window_size() -> Vector2:
 	var cell := float(_spec["cell"])
 	var drawn: Vector2 = _vec(_spec["board"]) * cell
-	var w := _vec(_spec["window_size"]) + (Vector2(board_slot()) * cell - drawn)
+	var w := _vec(_spec["window_size"]) + (Vector2(board_slot()) * panel.cell_px - drawn)
+	w.x += _info_extra()
+	w.y = maxf(w.y, 620.0 * _info_scale())
 	w.x += body_width()
 	if favor != null and favor.visible:
 		w.x += FavorPanel.W + FAVOR_GAP
@@ -304,6 +336,7 @@ func board_cells_at() -> Vector2:
 func _layout() -> void:
 	if panel == null:
 		return
+	_fit_cells()
 	var want := window_size()
 	_canvas.custom_minimum_size = want
 	_layout_back(want)
@@ -311,34 +344,36 @@ func _layout() -> void:
 	_header.position = grip.position
 	_header.size = grip.size
 	var cells := board_cells_at()
-	var cells_size := Vector2(panel.board_view.inventory.size) * float(_spec["cell"])
+	var cells_size := Vector2(panel.board_view.inventory.size) * panel.cell_px
 	var off := float((_spec["board_frame"] as Dictionary).get("cells_offset", 24))
-	var shift := Vector2(BoardNine.offset_for(panel.board_view.inventory.size.x, float(_spec["cell"])), 0.0)     # 九格的位子里居中
+	var shift := Vector2(BoardNine.offset_for(panel.board_view.inventory.size.x, panel.cell_px), 0.0)     # 九格的位子里居中
 	frame.position = cells + shift - Vector2(off, off)
 	frame.size = cells_size + Vector2(off, off) * 2.0
 	panel.position = cells     # 棋盘的九格位子在面板左上
 	var grow := want - _vec(_spec["window_size"])     # 棋盘比精修稿大多出来的
 	if favor != null and favor.visible:
 		grow.x -= FavorPanel.W + FAVOR_GAP     # 神恩栏加的宽不挪右栏，只挪收起键
-	grow.x -= body_width()     # 465：身体棋盘加的宽也不挪右栏
+	grow.x -= body_width() + _info_extra()     # 465：身体棋盘加的宽也不挪右栏
 	var col: Dictionary = _spec["col"]
 	var col_x := float(col.get("x", 686)) + grow.x
 	var inset := body_width() * 0.5 if sidebar != Sidebar.BOTH else 0.0
+	var zoom := _info_scale()
 	if _tabs != null:
 		_tabs.position = Vector2(col_x, 23)
 	var plate: Dictionary = col.get("nameplate", {})
-	nameplate.position = Vector2(col_x + inset, 40.0 if body_board == null else 74.0)
+	nameplate.position = Vector2(col_x + inset, 70.0 if body_board == null else 86.0)
 	# 保持名牌和属性等宽，只缩减名牌高度。
 	var want_plate := _vec(plate.get("size", [272, 112]))
 	want_plate.y *= PLATE_SCALE
 	var k := minf(1.0, want_plate.y / maxf(1.0, nameplate.get_combined_minimum_size().y))
-	nameplate.scale = Vector2(k, k)
+	nameplate.scale = Vector2(k, k) * zoom
+	card.scale = Vector2.ONE * zoom
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
-	card.position = Vector2(col_x + inset, nameplate.position.y + want_plate.y + CARD_GAP)
-	var right_x := col_x + float(col.get("width", 272))
+	card.position = Vector2(col_x + inset, nameplate.position.y + want_plate.y * zoom + CARD_GAP)
+	var right_x := col_x + float(col.get("width", 272)) + _info_extra()
 	if body_board != null:
-		var compact_x := col_x + (272.0 + body_width() - body_board.frame.size.x) * 0.5
+		var compact_x := col_x + (272.0 + _info_extra() + body_width() - body_board.frame.size.x) * 0.5
 		body_board.position = Vector2(right_x + BODY_GAP if sidebar == Sidebar.BOTH else compact_x, 79)
 		body_board.size = body_board.custom_minimum_size
 		right_x += body_width()
@@ -398,6 +433,13 @@ func view_mode() -> StringName:
 
 ## 223：棋盘右边一条竖线（跟着棋盘右移、下端跟着窗长；232：标题行下那条横线不画，翻盖下沿就是分隔）
 func _draw_divider() -> void:
+	if card != null and card.visible:
+		var slate := StyleBoxFlat.new()
+		slate.bg_color = Color("352d28")
+		slate.set_corner_radius_all(8)
+		var top := nameplate.position - Vector2(0, 10)
+		var bottom := maxf(card.position.y + card.size.y * card.scale.y + 12, size.y - 28)
+		_canvas.draw_style_box(slate, Rect2(top, Vector2(card.size.x * card.scale.x, bottom - top.y)))
 	if show_fold:
 		var x := divider_v()[0].x
 		_canvas.draw_line(Vector2(x, 20), Vector2(x, size.y - 20), Color("733e2140"), 2)
@@ -410,7 +452,7 @@ func divider_v() -> Array[Vector2]:
 	var grow := window_size() - _vec(_spec["window_size"])
 	if favor != null and favor.visible:
 		grow.x -= FavorPanel.W + FAVOR_GAP     # 388：神恩栏加的宽不挪竖线
-	grow.x -= body_width()     # 465
+	grow.x -= body_width() + _info_extra()     # 465
 	var x := float(dv.get("x", 660)) + grow.x
 	return [Vector2(x, float(dv.get("y0", 66))), Vector2(x, float(dv.get("y1", 606)) + grow.y)] as Array[Vector2]
 

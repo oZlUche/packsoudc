@@ -19,12 +19,14 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	var clicks := [0]
 	win.setup_bag(run, UiPalette.cjk_font(), func(): clicks[0] += 1)
 	var w := win.window_size()
+	t.check(win.show_fold, "统一纸面使用细折痕")
+	t.check(win.panel.cell_px > 72.0 and w.x <= host.size.x and w.y <= host.size.y, "棋盘放大且不超出宿主")
 	var stone := win.get_node_or_null("Stone") as NinePatchRect
 	t.check(stone != null and stone.texture == BagWindow.PAGE, "单张羊皮纸")
 	if stone != null:
 		t.eq(Rect2(stone.position, stone.size), Rect2(Vector2.ZERO, w), "纸面跟窗一样大")
 		t.check(stone.get_index() < win._canvas.get_index(), "纸面在画布底下")
-	t.eq(UiTheme.tone_at(win.card), UiTheme.TONE_LIGHT, "属性沿用浅色纸面")
+	t.eq(UiTheme.tone_at(win.card), UiTheme.TONE_DARK, "属性面板深底浅字")
 	t.eq(UiTheme.tone_at(win), UiTheme.TONE_LIGHT, "窗里是浅底（墨字）")
 	t.eq(Rect2(win._header.position, win._header.size), Rect2(0, 0, w.x, 52), "拖动把手 = 窗顶标题行")
 	t.eq(win.outset, Rect2(), "不凸出窗外")

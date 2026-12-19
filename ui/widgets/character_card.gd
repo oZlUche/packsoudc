@@ -1,6 +1,6 @@
 ## 223（作者 2026-10-21 16:07 选蜡板、甲 角色卡）：背包窗右栏名牌下面那张角色卡 ——「这个人是谁」，开包时随时可看。
 ##
-## 羊皮纸上直接绘制三组属性，基础值用墨色，局内增益用赭红。悬浮提示仍为深底。
+## 深色面板上绘制三组属性，基础值用浅色，局内增益用金色。悬浮提示仍为深底。
 class_name CharacterCard
 extends Control
 
@@ -49,7 +49,7 @@ func _init() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	UiTheme.set_tone(self, UiTheme.TONE_LIGHT)
+	UiTheme.set_tone(self, UiTheme.TONE_DARK)
 	mouse_exited.connect(_unhover)
 
 
@@ -260,30 +260,30 @@ func passive_rect(i: int) -> Rect2:
 func _draw() -> void:
 	var regular := UiPalette.cjk_font()
 	var bold := UiPalette.cjk_font_bold()
-	var ink := Color("382419")
-	var accent := Color("87441d")
+	var ink := Color("fff4dc")
+	var accent := Color("edbf79")
 	for group in _groups:
 		var y := float(group["top"]) + 22
 		var title := String(group["label"])
 		draw_string(bold, Vector2(LABEL_X, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, accent)
 		var start := LABEL_X + bold.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 12
-		draw_line(Vector2(start, y - 6), Vector2(VALUE_RIGHT, y - 6), Color("88471c55"))
+		draw_line(Vector2(start, y - 6), Vector2(VALUE_RIGHT, y - 6), Color("deb27166"))
 	for i in _rows.size():
 		var r := _rows[i]
 		var y := float(r["top"])
 		if i == _hover or (striped and i % 2 == 1):
-			draw_rect(Rect2(LABEL_X - 6, y, VALUE_RIGHT - LABEL_X + 12, ROW_H), Color("753713", 0.15 if i == _hover else 0.055))
+			draw_rect(Rect2(LABEL_X - 6, y, VALUE_RIGHT - LABEL_X + 12, ROW_H), Color("ffe5b7", 0.15 if i == _hover else 0.055))
 		var value := String(r["value"])
 		var width := bold.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x
 		var label := String(r["label"])
 		var px := TextFit.size_for(regular, label, FONT_PX, VALUE_RIGHT - LABEL_X - width - 8, 11)
 		draw_string(regular, Vector2(LABEL_X, y + 18), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
-		draw_string(bold, Vector2(VALUE_RIGHT - width, y + 18), value, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX, Color("a13d16") if r["boosted"] else ink)
+		draw_string(bold, Vector2(VALUE_RIGHT - width, y + 18), value, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX, Color("ffcb58") if r["boosted"] else ink)
 	for i in _passives.size():
 		var p := _passives[i]
 		var rect: Rect2 = p["rect"]
 		var hot := i + _rows.size() == _hover
-		draw_rect(rect, Color("8a4418", 0.2 if hot else 0.10))
+		draw_rect(rect, Color("f9c777", 0.2 if hot else 0.10))
 		draw_string(bold, rect.position + Vector2(CHIP_PAD, 16), String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, GROUP_PX, accent)
 
 
@@ -362,7 +362,7 @@ func _gui_input(event: InputEvent) -> void:
 	if at < 0 or tip_text(at) == "":
 		tip.release()
 	else:
-		tip.show_text(tip_text(at), global_position + Vector2(size.x + 8.0, mm.position.y))
+		tip.show_text(tip_text(at), get_global_transform() * Vector2(size.x + 8.0, mm.position.y))
 
 
 func _unhover() -> void:

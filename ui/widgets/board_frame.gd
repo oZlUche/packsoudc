@@ -196,9 +196,28 @@ static func seams_of(p_kind: String) -> Dictionary:
 	d.merge(piece(p_kind, false).get("seams", {}), true)
 	return d
 
-## 整理窗和搜索屏共用同一张玩家棋盘。底布由九宫格提供，保留裸格的接缝。
+## 玩家棋盘：保留原来的 24 px 布局余量，边缘只画上暗下亮的凹槽。
+static var _recess: Texture2D
+
+
 static func player_frame() -> NinePatchRect:
-	var frame := UiTheme.nine_rect(preload("res://assets/ui/board/player_leather.png"), 34, NinePatchRect.AXIS_STRETCH_MODE_STRETCH)
+	if _recess == null:
+		var img := Image.create(80, 80, false, Image.FORMAT_RGBA8)
+		for y in 80:
+			for x in 80:
+				var p := Vector2(x, y) - Vector2(39.5, 39.5)
+				var d := (p.abs() - Vector2(28, 28)).max(Vector2.ZERO).length() - 6.0
+				var side := (p.abs() - Vector2(28, 28)).max(Vector2.ZERO) * p.sign()
+				var light := side.normalized().dot(Vector2(0.45, 0.89))
+				var c := Color("624732")
+				if d > -1.5:
+					c = Color("5a3822").lerp(Color("fff0ca"), (light + 1.0) * 0.5)
+				elif d > -6.0:
+					c = c.lerp(Color("261609"), (1.0 - light) * (d + 6.0) / 10.0)
+				c.a = clampf(0.5 - d, 0.0, 1.0)
+				img.set_pixel(x, y, c)
+		_recess = ImageTexture.create_from_image(img)
+	var frame := UiTheme.nine_rect(_recess, 30)
 	frame.name = "Frame_player"
 	return frame
 

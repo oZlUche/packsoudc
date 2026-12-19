@@ -3,6 +3,7 @@ extends SceneTree
 const Support := preload("res://tests/run/flow_support.gd")
 const Cases := preload("res://tests/ui/test_stats_strip_216.gd")
 const ContainerScreen := preload("res://ui/game/container_screen.gd")
+var stage := SubViewport.new()
 const PREFIX := "art_board_preview"
 var flow: GameFlow
 var target: String
@@ -11,19 +12,25 @@ var win: BagWindow
 func _initialize() -> void:
 	call_deferred("_start")
 
-func _capture(tag: String, node: Control = null) -> void:
+func _capture(tag: String) -> void:
 	for frame in 6:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	var pic := root.get_texture().get_image()
-	if node != null:
-		var area := Rect2i(node.get_global_rect())
-		print(tag, area)
-		pic = pic.get_region(area)
+	var pic := stage.get_texture().get_image()
+	assert(pic.get_size() == Vector2i(1920,1080))
 	assert(pic.save_png(target.path_join(tag+".png")) == OK)
 
 func _start() -> void:
 	target = OS.get_cmdline_user_args()[0]
+	stage.size = Vector2i(1920,1080)
+	stage.size_2d_override = Vector2i(1778,1000)
+	stage.size_2d_override_stretch = true
+	stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var host := SubViewportContainer.new()
+	host.size = root.get_visible_rect().size
+	root.add_child(host)
+	host.add_child(stage)
+	host.scale = root.get_visible_rect().size / Vector2(stage.size)
 	flow = Cases._flow(PREFIX)
 	var run := flow.run
 	var characters := TestSupport.load_content("free_mode", ["characters"])
@@ -32,13 +39,25 @@ func _start() -> void:
 			run.character = ch
 			break
 	assert(run.character != null)
+	var map = load("res://ui/game/map_screen.gd").new()
+	map.flow = flow
+	map.font = UiPalette.cjk_font()
+	stage.add_child(map)
+	map.open({})
+	# 测试局跳过开局选牌遮罩和教程，保留真实地图与 HUD。
+	for frame in 4:
+		await process_frame
+	if map._level_pick != null:
+		map._level_pick.hide()
+	if map.coach() != null:
+		map.coach().hide()
 	print("BOARD ",run.board.size)
 	win = BagWindow.new()
 	win.setup_bag(run, UiPalette.cjk_font(), quit)
-	root.add_child(win)
+	stage.add_child(win)
 	await process_frame
-	win.position = Vector2(32,32)
-	await _capture("start",win)
+	win.move_to(((Vector2(stage.size_2d_override) - win.size) * 0.5).floor())
+	await _capture("start")
 	win.free()
 	run.board = GridInventory.new(Vector2i(9,6),1,true)
 	var board := run.board
@@ -55,36 +74,32 @@ func _start() -> void:
 				break
 	win = BagWindow.new()
 	win.setup_bag(run, UiPalette.cjk_font(), quit)
-	root.add_child(win)
+	stage.add_child(win)
 	await process_frame
-	win.position = Vector2(32,32)
+	win.move_to(((Vector2(stage.size_2d_override) - win.size) * 0.5).floor())
 	for i in 54:
 		assert(board.cell_uid(Vector2i(i%9, floori(i/9.0))) != GridInventory.EMPTY_UID, str(i))
 	print("FULL_54")
 	var origin := win.panel.board_view.global_position
 	assert(win.body_board == null and win._tabs == null)
-	for fold in [false, true]:
-		win.show_fold = fold
-		for stripe in [false, true]:
-			win.card.striped = stripe
-			win.card.queue_redraw()
-			await _capture(("fold" if fold else "plain")+str(int(stripe)),win)
-			assert(win.panel.board_view.global_position == origin)
-			assert(win.get_global_rect().encloses(win.card.get_global_rect()))
-			assert(win.get_global_rect().encloses(win.panel.strip.get_global_rect()))
-	win.show_fold = false
+	await _capture("packed")
+	print("WIN ", win.get_global_rect(), " ", win.get_global_transform_with_canvas())
+	assert(win.panel.board_view.global_position == origin)
+	assert(win.get_global_rect().encloses(win.card.get_global_rect()))
+	assert(win.get_global_rect().encloses(win.panel.strip.get_global_rect()))
 	if OS.get_cmdline_user_args().has("--live"):
 		return
 	win.panel.board_view.set_footprints(true)
-	await _capture("drag",win)
+	await _capture("drag")
 	win.free()
+	map.free()
 	var screen = ContainerScreen.new()
 	screen.flow = flow
 	screen.font = UiPalette.cjk_font()
 	screen.screen = GameFlow.Screen.LOOT
-	root.add_child(screen)
+	stage.add_child(screen)
 	screen.open({"container":LootPacker.board_of([&"ale",&"brass_compass",&"steel_axe",&"panacea"] as Array[StringName],Vector2i(6,4),run.items)})
-	await _capture("loot",screen._overlay_frame)
+	await _capture("loot")
 	screen.free()
 	flow = null
 	Support.cleanup(PREFIX)

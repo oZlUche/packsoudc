@@ -257,7 +257,13 @@ func tag_rect(kind: StringName) -> Rect2:
 	return Rect2(t.position, t.size)
 
 
+func _roomy_row() -> bool:
+	return _player_row and _width >= 720.0
+
+
 func strip_height() -> float:
+	if _roomy_row():
+		return 72.0
 	return float(_strip().get("tag_top_in_strip", 6)) * 2.0 + paper_h() if _inlay == "" else float(_strip().get("height", 58))
 
 
@@ -353,7 +359,7 @@ func _relayout() -> void:
 		var tag := _tags[kind] as Control
 		tag.visible = true
 		tag.position = Vector2(x, top)
-		tag.size = Vector2(w, paper_h() if _inlay == "" else TAG_H)
+		tag.size = Vector2(w, paper_h() if _inlay == "" else (60.0 if _roomy_row() else TAG_H))
 		x += w + gap
 	custom_minimum_size = Vector2(span, strip_height())
 	size = custom_minimum_size
@@ -560,16 +566,21 @@ func _draw_player_tag(tag: Control, kind: StringName, block: Dictionary) -> void
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(6)
 	tag.draw_style_box(box, Rect2(Vector2.ZERO, tag.size))
+	var large := _roomy_row()
 	var seal := UiTheme.art_cached(ART + String(SEAL_ART[kind]))
 	if seal != null:
-		tag.draw_texture_rect(seal, Rect2(4, 3, 40, 40), false)
+		tag.draw_texture_rect(seal, Rect2(6, 5, 50, 50) if large else Rect2(4, 3, 40, 40), false)
 	var heading := UiText.t({STAMINA:"pack.stamina", DPS:"pack.damage", LOAD:"strip.load"}[kind])
 	var main := String(block["main"])
 	var sub := UiText.t("pack.sources") % int(block.get("sources", 0)) if kind == DPS else String(block["sub"])
-	var room := tag.size.x - 56.0
+	var left := 60.0 if large else 47.0
+	var room := tag.size.x - left - (14.0 if large else 9.0)
+	var px := 22 if large else 18
+	var sub_px := 17 if large else 15
+	var baseline := 25.0 if large else 20.0
 	var bold := text_font(main, true)
-	var value_w := minf(room * 0.60, ceilf(bold.get_string_size(main, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x))
+	var value_w := minf(room * 0.60, ceilf(bold.get_string_size(main, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x))
 	var label_w := room - value_w - 6.0
-	_draw_fit(tag, text_font(heading, false), Vector2(47,20), heading, 15, label_w, Color("f5dab0"))
-	_draw_fit(tag, bold, Vector2(47 + room - value_w,20), main, 18, value_w, block["main_color"])
-	_draw_fit(tag, text_font(sub, block["sub_bold"]), Vector2(47,39), sub, 15, room, block["sub_color"])
+	_draw_fit(tag, text_font(heading, false), Vector2(left, baseline), heading, sub_px, label_w, Color("f5dab0"))
+	_draw_fit(tag, bold, Vector2(left + room - value_w, baseline), main, px, value_w, block["sub_color"] if kind == LOAD and block["sub_bold"] else block["main_color"])
+	_draw_fit(tag, text_font(sub, block["sub_bold"]), Vector2(left, 50 if large else 39), sub, sub_px, room, block["sub_color"])
