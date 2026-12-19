@@ -186,10 +186,10 @@ static func run(sc: Dictionary) -> Dictionary:
 			if r["read_made"]:
 				bad.append("%s %s：读操作建了键" % [row["op"], side])
 			if r["keys"] != e["keys"]:
-				bad.append("%s %s：键序 %s ≠ %s" % [row["op"], side, r["keys"], e["keys"]])
+				bad.append("%s %s：键序 %s != %s" % [row["op"], side, r["keys"], e["keys"]])
 			for k: String in r["vals"]:
 				if str(r["vals"][k]) != str(e["vals"][k]):
-					bad.append("%s %s.%s：%s ≠ %s" % [row["op"], side, k, r["vals"][k], e["vals"][k]])
+					bad.append("%s %s.%s：%s != %s" % [row["op"], side, k, r["vals"][k], e["vals"][k]])
 		steps.append(row)
 	return {"name": sc["name"], "steps": steps, "bad": bad}
 
