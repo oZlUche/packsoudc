@@ -1004,3 +1004,14 @@ MOD-410 修复 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 已交到
 2. MOD-459，P2。查看数量或取消不得消耗正式 UID 或改变后续抽选。限容量试算路径，不回拨全局计数，不改成长算法和正式编号布局。核[隔离进程](../../../reports/testing/evidence/2026-12-19-qa-410-394-order/bags.txt)及[集市入口](../../../reports/testing/evidence/2026-12-19-qa-410-394-order/formal.txt)未买、限 3、末次失败、拒绝、重复查看及随后实购。试算与实放容量相同，下一正式号与同种子抽选同未查看组，实购按实际创建取号。人工预览件碰号另列边界，不扩为全局号段迁移。
 
 MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-434 [#2454](https://github.com/oZlUche/packsoudc/pull/2454)，用临时表核非文字表头的脚本错误、空或重复表头、缺坐标的顺排、注音段、布尔与非法数字及超界整数。分别列有效输入丢失、非法输入静默改值及实表可达性，禁止写回正式工作簿，本项先复现。
+
+<a id="main478"></a>
+## 12 月 19 日 · MOD-459 取件纠偏及通用核查
+
+接[原单](#main471)。[MOD-459 修复草稿 #2473](https://github.com/oZlUche/packsoudc/pull/2473) 在 517170499 时指向[开发核查 #2453](https://github.com/oZlUche/packsoudc/pull/2453)，[与宿主比较](https://github.com/oZlUche/packsoudc/compare/be986b0e518d1154f4498c5bd199c02eb9506401...517170499a9864588c98fc0ed04e22efb783bf69)会带入开发核查文件。请检验线通知原 fix-05 保留工作和归属，勿直接改投或合入核查分支。若尚未纠正，从[原宿主 #1838](https://github.com/oZlUche/packsoudc/pull/1838) 最新头单独起分支，只取容量试算修复、必要回归及本单证据，草稿回 `collab/mod-10-settle-r1`，新旧 PR 互链。按原单对干净交付头独立复测并写明 SHA，勿重复派人。[MOD-418 #2472](https://github.com/oZlUche/packsoudc/pull/2472) 与 [MOD-453 #2474](https://github.com/oZlUche/packsoudc/pull/2474) 沿原单跟踪，认领不作通过。
+
+以下请检验线去重后先复现，列实际可达性、对照与未覆盖项，不据合成样例直接派修。
+
+- [MOD-471 #2466](https://github.com/oZlUche/packsoudc/pull/2466) 用隔离旧档经 MetaState._adopt、RunState._seed_owned 和真实回存，核普通法杖 run_in 显式 false、缺字段、真值与非杖残留标记，跨 49 → 50 检查增次和实际收益。负值和 JSON 数字类型另列。
+- [MOD-449 #2457](https://github.com/oZlUche/packsoudc/pull/2457) 核空状态编号能否经真实导入，正反条件分别对照说明、放行及扣费。用合法编号无层作对照。
+- [MOD-466 #2464](https://github.com/oZlUche/packsoudc/pull/2464) 核正式调用可否换宽或试放失败后留下额外行，记录前后坐标、阻塞格和行数。[MOD-468 #2470](https://github.com/oZlUche/packsoudc/pull/2470) 用实际可磨损件和单图资产核负次数与完好态资源读取，分列无耐久与缺图。
