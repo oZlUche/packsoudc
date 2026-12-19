@@ -31,7 +31,12 @@ static func run_scenes(t: TestCase) -> void:
 	t.eq(int(one["rounds"][1]["best"]), X.FAR, "到不了记最远")
 	t.eq(one["gap"]["close"], [[3, 2, 1]], "3 → 2 只隔 1 步")
 	t.eq(one["gap"]["host_fail"], [], "原校验只量 2 → 3（到不了）：没拦下")
-	t.eq(String(by["低于目标但达到下限"]["kind"]), "少于目标、达到下限", "目标 4 放 2：仍返回 true")
+	t.eq(one["rounds"][0]["dirs"][0][4], "未选", "首轮：未选")
+	var d2: Array = (one["rounds"][1]["dirs"] as Array).filter(func(dv: Array) -> bool: return int(dv[0]) == 2)
+	t.eq(d2, [[2, X.FAR, 1, 1, "到不了"]], "第二轮 2：正向到不了、反向 1、较短 1")
+	t.eq(one["gap"]["pairs"], [[2, 3, X.FAR, 1, 1]], "成图 2-3：正向到不了、反向 1")
+	t.check(X.formal("塔·默认") and not X.formal("塔·双向"), "正式章节与加严配置分开")
+	t.eq(String(by["低于目标但达到下限"]["kind"]), "放下（提示：少于目标）", "目标 4 放 2：仍返回 true，只作提示")
 	t.eq(String(by["低于目标但达到下限"]["note"]), "", "无 note")
 	t.eq(String(by["低于下限"]["kind"]), "确实放不下", "枚举最多 2 个")
 	var blk: Dictionary = by["先选导致后续无位"]

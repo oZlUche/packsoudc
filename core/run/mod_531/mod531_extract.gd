@@ -40,6 +40,23 @@ static func to_others(g: MapGraph, id: int, others: Array) -> int:
 
 
 ## 固定点：出生点、终点、layout 里写了 fixed 的
+## 反向：从已选撤离点出发到候选的最近步数（到不了记 FAR）
+static func from_others(g: MapGraph, id: int, others: Array) -> int:
+	var best := FAR
+	for o in others:
+		best = mini(best, int(my_dist(g, int(o)).get(id, FAR)))
+	return best
+
+
+## 一个候选的两向：正向（候选 → 已选，原入口用的）、反向（已选 → 候选）、较短可达值、状态（未选 / 到得了 / 到不了）
+static func dirs_of(g: MapGraph, id: int, placed: Array) -> Array:
+	if placed.is_empty():
+		return [id, FAR, FAR, FAR, "未选"]
+	var f := to_others(g, id, placed)
+	var r := from_others(g, id, placed)
+	return [id, f, r, mini(f, r), "到不了" if f == FAR else "到得了"]
+
+
 static func fixed_of(g: MapGraph) -> Dictionary:
 	var out := {}
 	for id in g.entry_ids:
@@ -90,10 +107,12 @@ static func my_place(g: MapGraph, rules: LatticeTypeRules, rng: RandomNumberGene
 		var low: Array = []
 		var best := -1
 		var pool: Array = []
+		var dirs: Array = []
 		for r in rules.extract_rows:
 			for id in by.get(int(r), []):
 				if fixed.has(int(id)) or placed.has(int(id)):
 					continue
+				dirs.append(dirs_of(g, int(id), placed))
 				var d := to_others(g, int(id), placed)
 				if d < rules.extract_min_distance:
 					low.append([int(id), d])
@@ -104,7 +123,7 @@ static func my_place(g: MapGraph, rules: LatticeTypeRules, rng: RandomNumberGene
 					pool = [int(id)]
 				elif d == best:
 					pool.append(int(id))
-		var rd := {"k": k, "cands": cands, "low": low, "best": best, "pool": pool, "pick": -1}
+		var rd := {"k": k, "cands": cands, "low": low, "best": best, "pool": pool, "pick": -1, "dirs": dirs}
 		if pool.is_empty():
 			(row["rounds"] as Array).append(rd)
 			break
@@ -234,12 +253,17 @@ static func gap_check(g: MapGraph, rules: LatticeTypeRules, placed: Array) -> Di
 		if StringName(f.get("rule", &"")) in [&"extract_gap", &"extract_row"]:
 			host_fail.append(String(f.get("message", "")))
 	var close: Array = []
+	var pairs: Array = []
 	for a in placed:
 		var d := my_dist(g, int(a))
 		for b in placed:
 			if int(a) != int(b) and d.has(int(b)) and int(d[int(b)]) < rules.extract_min_distance:
 				close.append([int(a), int(b), int(d[int(b)])])
-	return {"host_fail": host_fail, "close": close}
+			if int(a) < int(b):
+				var f := int(d.get(int(b), FAR))
+				var r := int(my_dist(g, int(b)).get(int(a), FAR))
+				pairs.append([int(a), int(b), f, r, mini(f, r)])
+	return {"host_fail": host_fail, "close": close, "pairs": pairs}
 
 
 #region 情形
@@ -319,6 +343,7 @@ static func run_scene(s: Dictionary) -> Dictionary:
 	c["seed"] = s["seed"]
 	c["rules"] = s["rules"]
 	c["enum"] = enumerate(g, rules)
+	c["gap_min"] = rules.extract_min_distance
 	c["kind"] = judge(c, int(rules.extract_count.x))
 	return c
 
@@ -328,13 +353,18 @@ static func judge(c: Dictionary, lo: int) -> String:
 	if bool(c.get("skipped", false)):
 		return "不放"
 	if bool(c["ok"]):
-		return "放下" if (c["placed"] as Array).size() >= int(c["want"]) else "少于目标、达到下限"
+		return "放下" if (c["placed"] as Array).size() >= int(c["want"]) else "放下（提示：少于目标）"
 	return "先选导致后续无位" if int(c["enum"]["max"]) >= lo else "确实放不下"
 #endregion
 
 
 #region 正式格阵
 ## 塔与沙漏：原配置，以及把中途撤离点规则加到几层、要 2～3 个的副本
+## 正式章节配置与本卡加严的副本分开列：加严下的现象不推为正式章节故障
+static func formal(name: String) -> bool:
+	return name == "塔·默认" or name == "沙漏·章节原配置"
+
+
 static func setups() -> Array:
 	return ["塔·默认", "塔·中间三层要二到三个", "塔·双向", "沙漏·章节原配置", "沙漏·中间两层要二到三个"]
 
@@ -377,6 +407,7 @@ static func real(name: String, sd: int) -> Dictionary:
 		var c := compare(sn["graph"], sn["rules"], int(sn["rng"]["seed"]), int(sn["rng"]["state"]))
 		var cands := candidates(g, sn["rules"])
 		c["cands_n"] = cands.size()
+		c["gap_min"] = (sn["rules"] as LatticeTypeRules).extract_min_distance
 		c["enum"] = enumerate(g, sn["rules"]) if cands.size() <= 18 else {"max": -1, "cands": cands.size(), "by_size": {}, "example": [], "capped": true}
 		c["kind"] = judge(c, int((sn["rules"] as LatticeTypeRules).extract_count.x)) if int(c["enum"]["max"]) >= 0 or bool(c["ok"]) else "未枚举"
 		bad.append_array(c["bad"])
@@ -394,7 +425,7 @@ static func real(name: String, sd: int) -> Dictionary:
 
 static func scan(name: String, start: int, span: int) -> Dictionary:
 	var out := {"name": name, "maps": 0, "made": 0, "calls": 0, "skipped": 0, "placed": 0, "short_ok": 0, "fail_none": 0, "fail_order": 0,
-		"fail_unknown": 0, "unreach_pick": 0, "close": 0, "host_gap_fail": 0, "bad": 0, "order_at": []}
+		"fail_unknown": 0, "unreach_pick": 0, "unreach_near": 0, "close": 0, "host_gap_fail": 0, "bad": 0, "order_at": []}
 	for sd in range(start, start + span):
 		var r := real(name, sd)
 		out["maps"] += 1
@@ -408,7 +439,7 @@ static func scan(name: String, start: int, span: int) -> Dictionary:
 					out["skipped"] += 1
 				"放下":
 					out["placed"] += 1
-				"少于目标、达到下限":
+				"放下（提示：少于目标）":
 					out["short_ok"] += 1
 				"确实放不下":
 					out["fail_none"] += 1
@@ -421,6 +452,9 @@ static func scan(name: String, start: int, span: int) -> Dictionary:
 			for rd: Dictionary in c["rounds"]:
 				if int(rd["k"]) > 0 and int(rd["pick"]) >= 0 and int(rd["best"]) == FAR:
 					out["unreach_pick"] += 1
+					for dv: Array in rd["dirs"]:
+						if int(dv[0]) == int(rd["pick"]) and int(dv[3]) < int(c["gap_min"]):
+							out["unreach_near"] += 1
 			out["close"] += (c["gap"]["close"] as Array).size()
 			out["host_gap_fail"] += (c["gap"]["host_fail"] as Array).size()
 	return out
