@@ -252,6 +252,8 @@ static func run_archive_keeps_200(t: TestCase) -> void:
 	for i in BattleArchive.KEEP + 3:
 		for ext in BattleArchive.EXTS:
 			var f := FileAccess.open(LOG_DIR.path_join("20261022-%06d_1_n0_c_e%s" % [i, ext]), FileAccess.WRITE)
+			if ext == BattleArchive.REPLAY_EXT:
+				f.store_string("{\"result\":{},\"version\":%d,\"when\":\"x\"}" % BattleArchive.VERSION)     # MOD-364：清理只认本版回放格式的归档
 			f.close()
 	t.eq(BattleArchive.prune(LOG_DIR), 3, "删了最旧的 3 场")
 	var left := BattleArchive.stems(LOG_DIR)

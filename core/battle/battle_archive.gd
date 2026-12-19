@@ -109,8 +109,9 @@ static func prune(dir: String = DIR, keep: int = KEEP) -> int:
 	return maxi(0, drop)
 
 
-## MOD-364：认得出是这里写的归档的主干（名字是 `<yyyymmdd-hhmmss>_…` 且三份文件都在），**按写入次序**升序：
-## 先比时间，再比同一秒里的后缀数字（没后缀算 1；`-10` 在 `-9` 之后）。来源不明、缺件的不算场次
+## MOD-364：认得出是这里写的归档的主干，**按写入次序**升序：先比时间，再比同一秒里的后缀数字（没后缀算 1；`-10` 在 `-9` 之后）。
+## 认得出 = 名字是完整的 `<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>[-N]`、三份文件都在、回放存档开头是本版格式（[method _is_replay]）。
+## 来源不明、缺件、内容不对的不算场次
 static func archives(dir: String = DIR) -> Array[String]:
 	var out: Array[String] = []
 	var d := DirAccess.open(dir)
@@ -127,7 +128,7 @@ static func archives(dir: String = DIR) -> Array[String]:
 			if not files.has(stem + String(ext)):
 				whole = false
 				break
-		if whole:
+		if whole and _is_replay(dir.path_join(stem + REPLAY_EXT)):
 			out.append(stem)
 	out.sort_custom(func(a: String, b: String) -> bool:
 		var ka := _order(a)
@@ -140,8 +141,26 @@ static func archives(dir: String = DIR) -> Array[String]:
 	return out
 
 
-## 主干开头的 15 位时间：`yyyymmdd-hhmmss_`
-static var _stamped := RegEx.create_from_string("^\\d{8}-\\d{6}_")
+## 完整的归档主干：`yyyymmdd-hhmmss_<种子>_n<点>_<章节>_<对手>`（各段只有字母、数字、下划线、减号，见 [method _safe]）
+static var _stamped := RegEx.create_from_string("^\\d{8}-\\d{6}_[A-Za-z0-9-]+_n[A-Za-z0-9-]+_[A-Za-z0-9_-]+_[A-Za-z0-9_-]+$")
+
+
+## 回放存档是不是本版格式：[BattleTraceWriter] 用 JSON.stringify 写（键按字母排），最后两个键固定是
+## `"version":<本版>,"when":"<时间>"}`。只读末尾几十个字节核这一段，不整份解析（清理在工作线程上，目录里可能有两百份）
+static func _is_replay(path: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return false
+	var size := f.get_length()
+	f.seek(maxi(0, size - 64))
+	var tail := f.get_buffer(64).get_string_from_ascii()     # 末尾这段是纯 ASCII；截断处若落在多字节字里也不报错
+	f.close()
+	return _replay_tail.search(tail) != null
+
+
+static var _replay_tail := RegEx.create_from_string("\"version\":%d,\"when\":\"[^\"]*\"\\}$" % VERSION)
+
+
 static var _suffix := RegEx.create_from_string("-(\\d+)$")
 
 

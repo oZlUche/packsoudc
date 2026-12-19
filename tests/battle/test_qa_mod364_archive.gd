@@ -44,6 +44,23 @@ static func _battle(dir: String, i: int, keep: int) -> Array:
 	return [p, calls[0]]
 
 
+## 一份有效归档的样本：真实写一场到草稿目录，读出三份内容（[base] 路径不带扩展名）
+static func _sample() -> Dictionary:
+	var d := _dir("sample")
+	var w := _battle(d, 1, 1)
+	var out := {}
+	for ext in BattleArchive.EXTS:
+		out[ext] = FileAccess.get_file_as_string(String(w[0]) + String(ext))
+	_wipe(d)
+	return out
+
+
+## 用样本内容在 [param dir] 里摆一份有效归档，主干 [param stem]
+static func _valid(dir: String, stem: String, sample: Dictionary) -> void:
+	for ext in BattleArchive.EXTS:
+		_put(dir.path_join(stem + String(ext)), String(sample[ext]))
+
+
 static func _whole(p: String) -> bool:
 	if p == "":
 		return false
@@ -64,13 +81,17 @@ static func _kept(dir: String) -> Array:
 
 static func run_order_keys(t: TestCase) -> void:
 	t.begin("qa364_order_keys")
+	var sample := _sample()
 	var d := _dir("order")
 	for s in ["20261219-012027_7_n1_free_mode_raider", "20261219-012027_7_n1_free_mode_raider-9", "20261219-012027_7_n1_free_mode_raider-10",
 			"20261219-012026_7_n1_free_mode_raider-12", "20261219-012027_7_n1_free_mode_wolf-2"]:
-		for ext in BattleArchive.EXTS:
-			_put(d.path_join(s + String(ext)))
+		_valid(d, s, sample)
 	_put(d.path_join("20261219-012027_7_n1_free_mode_raider-11.txt"))     # 缺件：不算场次
 	_put(d.path_join("0000_notes.txt"))
+	for ext in BattleArchive.EXTS:
+		_put(d.path_join("20200101-010101_notes" + String(ext)))     # 时间开头但不是归档格式
+		_put(d.path_join("20261219-012027_7_n1_free_mode_raider-13" + String(ext)))     # 名字合格、三份齐，但回放不是本版格式
+	_valid(d, "20200101-010101_copy", sample)     # 内容是有效回放，但名字不是归档格式（另存的副本）
 	t.eq(BattleArchive.archives(d), ["20261219-012026_7_n1_free_mode_raider-12", "20261219-012027_7_n1_free_mode_raider",
 		"20261219-012027_7_n1_free_mode_wolf-2", "20261219-012027_7_n1_free_mode_raider-9", "20261219-012027_7_n1_free_mode_raider-10"],
 		"先比时间再比后缀数字，-10 在 -9 之后；缺件与笔记不算")
@@ -157,6 +178,50 @@ static func run_foreign_files(t: TestCase) -> void:
 	_wipe(d)
 
 
+## 检验线 r2 退回例：主干 20200101-010101_notes 的三种同名扩展文件，写一场留一后都在、字节不变
+static func run_notes_triple(t: TestCase) -> void:
+	t.begin("qa364_notes_triple")
+	var d := _dir("triple")
+	var hashes := {}
+	for ext in BattleArchive.EXTS:
+		hashes[ext] = _put(d.path_join("20200101-010101_notes" + String(ext)))
+	for i in range(1, 3):
+		var w := _battle(d, i, 1)
+		t.check(_whole(w[0]), "第 %d 场三件套齐" % i)
+		t.eq(_kept(d), [i], "第 %d 场后只留这一场" % i)
+		for ext in BattleArchive.EXTS:
+			var p := d.path_join("20200101-010101_notes" + String(ext))
+			t.eq(FileAccess.get_sha256(p) if FileAccess.file_exists(p) else "absent", hashes[ext], "第 %d 场后 notes%s 字节不变" % [i, ext])
+	t.eq(DirAccess.get_files_at(d).size(), 6, "三份笔记 + 一场归档")
+	# 名字合格、三份齐，但回放内容不是本版格式：不算、不删
+	var e := _dir("garbage")
+	var bad := "20200101-010101_7_n1_free_mode_raider"
+	for ext in BattleArchive.EXTS:
+		_put(e.path_join(bad + String(ext)))
+	_battle(e, 1, 1)
+	t.eq(_kept(e), [1], "内容不对的不算场次")
+	t.check(FileAccess.file_exists(e.path_join(bad + BattleArchive.REPLAY_EXT)), "内容不对的不删")
+	_wipe(d)
+	_wipe(e)
+
+
+## 可读旧归档对照：先前真实写出的归档（含跨秒的旧时间）照样算场次、按写入次序清理；读得回来
+static func run_readable_old(t: TestCase) -> void:
+	t.begin("qa364_readable_old")
+	var sample := _sample()
+	var d := _dir("old")
+	_valid(d, "20200101-010101_7_n1_free_mode_raider", sample)
+	_valid(d, "20200101-010101_7_n1_free_mode_raider-2", sample)
+	t.eq(BattleArchive.archives(d).size(), 2, "旧归档认得出")
+	t.check(not BattleArchive.load_replay(d.path_join("20200101-010101_7_n1_free_mode_raider-2" + BattleArchive.REPLAY_EXT)).is_empty(), "旧归档读得回来")
+	var w := _battle(d, 5, 2)
+	t.eq(BattleArchive.archives(d), ["20200101-010101_7_n1_free_mode_raider-2", String(w[0]).get_file()], "留二：旧的第二份 + 新写的")
+	_battle(d, 6, 2)
+	t.eq(_kept(d), [5, 6], "再写一场：旧归档按次序清掉")
+	t.eq(DirAccess.get_files_at(d).size(), 6, "只剩两场")
+	_wipe(d)
+
+
 static func run_failed_write_keeps_previous(t: TestCase) -> void:
 	t.begin("qa364_failed_write_keeps_previous")
 	var d := _dir("fail")
@@ -191,10 +256,10 @@ static func run_failed_write_keeps_previous(t: TestCase) -> void:
 static func run_default_cap(t: TestCase) -> void:
 	t.begin("qa364_default_cap_200")
 	t.eq(BattleArchive.KEEP, 200, "默认上限不变")
+	var sample := _sample()
 	var d := _dir("cap")
 	for i in BattleArchive.KEEP - 1:
-		for ext in BattleArchive.EXTS:
-			_put(d.path_join("20200101-%06d_1_n0_c_e%s" % [i, ext]))
+		_valid(d, "20200101-%06d_1_n0_c_e" % i, sample)
 	var note := d.path_join("readme.txt")
 	var h := _put(note)
 	var a := _battle(d, 1, BattleArchive.KEEP)
