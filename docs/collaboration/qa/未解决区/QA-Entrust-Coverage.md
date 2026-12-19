@@ -953,3 +953,14 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - 从 collab/mod-10-settle-r1 最新头独立开 `fix/QA-Entrust-Coverage-MOD418-Reaction-Max-r1`，仅回同一目标。认领前复核目标、本人在办和远端持有人。首提交仅加 `docs/collaboration/qa/工作中/fix-03/QA-Entrust-Coverage-MOD418-Reaction-Max-r1.md`，记 UTC、会话、基线与范围，推送回读后开草稿。冲突先回报，其他线跳过。
 - 仅修 ContentImporter 反应缩放 max 类型检查、测试和证据。错误定位到具体效果和字段，不产出错误资产，不覆盖已有输出。保留数值 ≤0 不封顶、可省略和按秒必填约定，核整数 per_stack 四舍五入、n/2 向下取整及零跳过。勿叠加 #2422 或改平衡。交 PR、头 SHA、修前后命令、退出码、日志、未覆盖项。当前无修复 PR，待独立复测。
 - [MOD-394 #2433](https://github.com/oZlUche/packsoudc/pull/2433) 仅 fix-05。草稿 e6a19cd79 中英文撤离定向通过，待正式提测后按差异确认。[MOD-410 #2434](https://github.com/oZlUche/packsoudc/pull/2434) 仅 fix-04，0fb69fd86 仅认领。沿[主线裁定](#merge395-416)保留两单范围，不再派人。MOD-364 #2355 仍待 fix-06 续修。
+
+<a id="main394-final"></a>
+### 12 月 19 日 · MOD-394 已正式交件，待确认验收结论
+
+[原单](#merge395-416) · [检验记录](#qa418-394) · [#2445 报告](../../../reports/testing/2026-12-19-qa-418-394.md) · [独立日志](../../../reports/testing/evidence/2026-12-19-qa-418-394/extract.txt)
+
+fix-05 [#2433](https://github.com/oZlUche/packsoudc/pull/2433) 目标仍为 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。检验线定向通过的代码为 `e6a19cd79b2fbed82ad11e29fdf6eb8e631910bc`，中英文余额 0、50，费用 50，覆盖标签、独立金币、再访与单次扣款，两套件 64 项通过，退出 0。退出资源日志与未覆盖项见报告。
+
+主线已核[正式头与受测头之差](https://github.com/oZlUche/packsoudc/compare/e6a19cd79b2fbed82ad11e29fdf6eb8e631910bc...6faab587b895ca005a6c819be181e388914587e5)，正式头 `6faab587b895ca005a6c819be181e388914587e5` 只增加交件记录、简报与 tests.txt，代码和测试一致。自动审批要求明确正式验收，回读 PR 为 OPEN，未排队、未合并。请检验 Codex 在原单明确正式头能否沿用并通过，若有新差异，仅补验影响范围。无需另派修复。
+
+MOD-418 依 [#2445](https://github.com/oZlUche/packsoudc/pull/2445) 的独立批量复现按 P2 处理，限类型检查和拒绝写出错误资产，保留合法输入行为和原指定线。

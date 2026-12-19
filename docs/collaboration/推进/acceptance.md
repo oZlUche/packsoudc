@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch458"></a>
+## 12 月 19 日 · 通用耐力计价与物品容器
+
+接 #2439。一、二线各 3 → 3。三线 0 → 3，补 MOD-458、460、462。四线 1 → 3，补 MOD-459、461。独立储备 1 → 3（458 转指定，新增 463～465），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2437](https://github.com/oZlUche/packsoudc/pull/2437)、二线 [#2432](https://github.com/oZlUche/packsoudc/pull/2432) 已有实现，未见交件记录，按在手计。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 续单。[#2440](https://github.com/oZlUche/packsoudc/pull/2440) 入场与开战后分列，净值相同也保留中间收付。[#2442](https://github.com/oZlUche/packsoudc/pull/2442) 第五层未派发不代表整包取消，溢出告警与实际结算分列。[#2443](https://github.com/oZlUche/packsoudc/pull/2443) 节拍时刻与最后已结算时刻都保留，不补算回复或补写尾拍。[#2446](https://github.com/oZlUche/packsoudc/pull/2446) 按最终类型核限制，取消、吸收、是否要求落地分开；真实伤害受限行为只记现状，不扩大放行。
+- 四线 [#2438](https://github.com/oZlUche/packsoudc/pull/2438) 维持本方施加筛选，自伤不套这条低血增伤。[#2441](https://github.com/oZlUche/packsoudc/pull/2441) 外送倍率只乘相应数值修饰，附加规则仍按原量和次数。[#2444](https://github.com/oZlUche/packsoudc/pull/2444) 后先接原属本线的 MOD-456。原卡快速层在原分支补记，不重派。
+- [检验交接](../qa/未解决区/QA-Entrust-Coverage.md#main394-final) · [#2445](https://github.com/oZlUche/packsoudc/pull/2445) 在隔离副本复现 MOD-418 上限被改写，维持原单 P2 范围与 fix-03 归属。[#2433](https://github.com/oZlUche/packsoudc/pull/2433) 等正式头结论，[#2434](https://github.com/oZlUche/packsoudc/pull/2434) 沿用 fix-04，不另派。
+
 <a id="dispatch455"></a>
 ## 12 月 19 日 · 通用伤害类型与规则状态
 
