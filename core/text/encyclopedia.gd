@@ -281,7 +281,7 @@ func search(query: String, ctx: Dictionary = {}) -> Array[String]:
 		var p: Dictionary = _pages[id]
 		if String(p["title"]).to_lower().contains(q):
 			by_title.append(id)
-		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(String(p["text"])), ctx)).to_lower().contains(q):
+		elif TextTemplate.strip_bbcode(TextTemplate.plain(HelpPageDef.strip_marks(_shown_text(id, p)), ctx)).to_lower().contains(q):     # MOD-395：搜的是玩家看得到的正文
 			by_text.append(id)
 	by_title.append_array(by_text)
 	return by_title
@@ -295,11 +295,7 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	var p: Dictionary = _pages.get(id, {})
 	if p.is_empty():
 		return ""
-	var text := String(p["text"])
-	if String(p["group"]) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
-		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
-		text = (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
-	var body := render_body(text, id, ctx)
+	var body := render_body(_shown_text(id, p), id, ctx)
 	if id == STATS_PAGE:     # 463：表格里名称、状态只链整词
 		body = StatTable.page_text(func(w: String) -> String:
 			var to := page_for(w)
@@ -328,6 +324,15 @@ func render(id: String, ctx: Dictionary = {}) -> String:
 	if tail.is_empty():
 		return body
 	return body + "\n\n" + "\n".join(tail)
+
+
+## 一页现在给玩家看的正文（未经占位符）：没引发过的反应页只写两种元素 + 未触发提示（175），其余原文。
+## MOD-395：[method search] 与 [method render] 共用 —— 隐藏的效果词搜不到
+func _shown_text(id: String, p: Dictionary) -> String:
+	if String(p.get("group", "")) == "reaction" and reaction_lit.is_valid() and not bool(reaction_lit.call(StringName(id.trim_prefix("reaction:")))):
+		var def := ReactionResolver.by_id(StringName(id.trim_prefix("reaction:")))     # 175：没引发过 —— 只写两种元素
+		return (pair_line(def) if def != null else "") + "\n" + UiText.t("codex.not_triggered")
+	return String(p.get("text", ""))
 
 
 ## 指向一页的链接（标题）
