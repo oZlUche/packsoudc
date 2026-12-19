@@ -1,5 +1,9 @@
 # QA-Entrust-Coverage · 来源断言与共用托付覆盖
 
+> **用户通知 · Claude 全部修复线即刻暂停，等待用户明确恢复。**
+> 暂停接单、派修、在做修复、返修、修复测试、交件及修复合并。请保存当前进度，保留原认领、分支和 PR，在原协作记录或 PR 回复线号与暂停位置。未认领项不要接取，其他线不要代接。
+> 本通知优先于下方全部修复安排，包括 MOD-502（P1 保留，暂不派发）、487、490/492、364、459 和 434。常规玩法巡查及风险报告继续，正常开发任务不受影响。
+
 [结晶消耗与再败](../../../reports/testing/2026-12-15-qa-entrust-stack.md)两路通过。65d63a944 验证整堆取出后消耗部分，尚未确认手动拆堆入口，保留原补验。托付格混合堆叠另见 [QA-Entrust-Stack](QA-Entrust-Stack.md)。
 
 #1503 的双槽交替加载与原请求边界已通过，见[独立复测](../../../reports/testing/2026-12-15-qa-held-recheck.md)。未覆盖跨章、真实拆堆及完整回归。
@@ -1122,7 +1126,7 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 
 ### MOD-434 合并状态
 
-[原范围](#main487) · [#2496](https://github.com/oZlUche/packsoudc/pull/2496) → `collab/mod-10-settle-r1`。[独立报告](../../../reports/testing/2026-12-19-qa-510-map.md)与[原始日志](../../../reports/testing/evidence/2026-12-19-qa-510-map/434.txt)明确通过头 `ba05acd514eb399ba53eef53f07be4fb730dc905`。40 项通过，六表映射不变，坏表拒绝写出，预期退出 1。主线核对差异仅表头映射、专项测试与证据，目标后续三项修复未改读表器。首次自动审批因旧待复测记录拒绝。用户确认允许后，主线复核检验线 [#2522](https://github.com/oZlUche/packsoudc/pull/2522) 和当前分支，绑定上述头提交合回原目标。GitHub 回读为已合并，合并提交 [32052fc55](https://github.com/oZlUche/packsoudc/commit/32052fc551aec37135c5f075f4ffaf86076a74be)，双亲为 `6dd4aa4b3` 和 `ba05acd51`。两项巡检据此结单，不重复合并。[#1838](https://github.com/oZlUche/packsoudc/pull/1838) 仍为开发候选，修复代码未进入 main。
+[原范围](#main487) · [#2496](https://github.com/oZlUche/packsoudc/pull/2496) → `collab/mod-10-settle-r1`。[独立报告](../../../reports/testing/2026-12-19-qa-510-map.md)与[原始日志](../../../reports/testing/evidence/2026-12-19-qa-510-map/434.txt)明确通过头 `ba05acd514eb399ba53eef53f07be4fb730dc905`。40 项通过，六表映射不变，坏表拒绝写出，预期退出 1。主线核对差异仅表头映射、专项测试与证据，目标后续三项修复未改读表器。首次自动审批因旧待复测记录拒绝。用户确认允许后，主线复核检验线 [#2522](https://github.com/oZlUche/packsoudc/pull/2522) 和当前分支，绑定上述头提交合回原目标。GitHub 回读为已合并，合并提交 [32052fc55](https://github.com/oZlUche/packsoudc/commit/32052fc551aec37135c5f075f4ffaf86076a74be)，双亲为 `6dd4aa4b3` 和 `ba05acd51`。该修复于 09:36:14 UTC 合入，早于[暂停通知 #2528](https://github.com/oZlUche/packsoudc/pull/2528)（09:36:57 UTC）。两项巡检据此结单，不重复合并，修复线继续暂停。[#1838](https://github.com/oZlUche/packsoudc/pull/1838) 仍为开发候选，修复代码未进入 main。
 
 ### 其他复核与后续
 
