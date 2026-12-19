@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch392"></a>
+## 12 月 19 日 · 通用提示、物品和记录核对
+
+接 #2351。一线 2 → 3，补 MOD-393。二线 2 → 3，补 MOD-394。三线 0 → 3，补 MOD-392、395、396。四线 1 → 3，补 MOD-397、398。独立储备 3 → 4（392～394 转指定，395～398 直接指定，新增 399～402），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2345](https://github.com/oZlUche/packsoudc/pull/2345) 保留大胜 ≤6 秒。耐力归零和首次因耐力不足跳过出手分开统计，不以一项代替另一项。无命中留作负对照，暂不入正式目录。[#2333](https://github.com/oZlUche/packsoudc/pull/2333) 与本次全量都出现反应名重叠，单套曾通过，请检验线留意顺序与随机偏移。[#2358](https://github.com/oZlUche/packsoudc/pull/2358) 已领。
+- 二线 [#2348](https://github.com/oZlUche/packsoudc/pull/2348) 内层空目录维持原行为并标注。同一顶层名有覆盖歧义，正式接入时应提前拒绝。空包提示无数据，读失败与真实零字节分开，失败不得报成功。真实桌面路径和读失败未实测。[#2361](https://github.com/oZlUche/packsoudc/pull/2361) 已领。
+- 三线接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)。[#2353](https://github.com/oZlUche/packsoudc/pull/2353) 授予来源同时查成就、章节和难度，不能把查不到成就当无来源。[#2354](https://github.com/oZlUche/packsoudc/pull/2354) 查看旧档摘要会生成升级前备份，原文件未改，缺库的零局数不能当实数。[#2356](https://github.com/oZlUche/packsoudc/pull/2356) 同序号的次序可能随存读变化，按 ID 核身份，临时账本用后须恢复活动引用。三单交件，快速层待补。
+- 四线 [#2350](https://github.com/oZlUche/packsoudc/pull/2350) 缺材料定义须标出报价依据不全，不改封顶算法。保留同库换定义的缓存观察，正式估价传库，暂不改签名。[#2357](https://github.com/oZlUche/packsoudc/pull/2357) 同一食材回填与逐锅选优两列并存，并列标明表序，审计用隔离编号。[#2359](https://github.com/oZlUche/packsoudc/pull/2359) 保留最近十句和各自历史，同 ID 重复列作数据冲突，不自行缩短窗口或重配权重。
+- [#2321](https://github.com/oZlUche/packsoudc/pull/2321) 返回路径只表派发，明细不入存档。依 [#2360](https://github.com/oZlUche/packsoudc/pull/2360) [独立结论](../qa/未解决区/QA-Entrust-Coverage.md#qa364-342-r1)，[#2355](https://github.com/oZlUche/packsoudc/pull/2355) 同名三件无关文件被清理，仍由 fix-06 原支续修。注入失败回调与列表顺序单列观察，不扩大修复。[#2352](https://github.com/oZlUche/packsoudc/pull/2352) 草稿代码通过定向复测，待正式交件核对末头。候选不作阶段放行。
+
 <a id="dispatch384"></a>
 ## 12 月 19 日 · 营地记录、抽取与设置核对
 
