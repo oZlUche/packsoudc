@@ -50,6 +50,7 @@ var _remaining := 0
 
 var _shelf := Rect2()
 var _wallet := Rect2()
+var _body := Rect2()
 var _arms_seen := {}
 
 func _audit(key: String) -> void:
@@ -64,9 +65,13 @@ func _audit(key: String) -> void:
 		var first := fixed.slot_rect(0)
 		var stage := fixed.stage
 		var grid: Dictionary = stage.layout().grid
-		var cabinet := stage.to_local_rect(grid)
+		var cabinet := stage.interior()
+		if not _body.has_area():
+			_body = cabinet
+		assert(cabinet == _body and cabinet.grow(1).encloses(stage.to_local_rect(grid)))
+		assert(fixed.scroll.visible == (fixed.page_count() > 1))
 		assert(cabinet.end.y + 40 * stage.scale_factor() <= stage.size.y + 1)
-		assert(views.size() == mini(fixed.per_page(), fixed._defs.size() - fixed.page * fixed.per_page()))
+		assert(views.size() == mini(fixed.per_page(), fixed._defs.size() - fixed.first_index()))
 		for i in fixed.per_page():
 			var slot := fixed.slot_rect(i)
 			assert(slot.size.is_equal_approx(first.size))
@@ -169,7 +174,7 @@ func tick(_delta: float) -> bool:
 		_shot("locked")
 	var order := [&"food", &"arms", &"armor", &"goods", &"remedy"]
 	for i in order.size():
-		if _frames == (90 if i == 2 else (97 if i == 3 else 43 + 14 * i)):
+		if _frames == (90 if i == 2 else (97 if i == 3 else (104 if i == 4 else 43 + 14 * i))):
 			_panel.show_stall(order[i])
 		if _frames == (96 if i == 2 else 56 + 14 * i):
 			_shot(order[i])
@@ -179,6 +184,16 @@ func tick(_delta: float) -> bool:
 	if _frames in [73, 76, 79, 82, 85, 88]:
 		assert(_panel.stall_id() == &"arms" and _panel.stall_view().page == 1 + floori((_frames - 73) / 3.0))
 		_shot("arms%d" % (_panel.stall_view().page + 1))
+	if _frames == 99:
+		var wheel := InputEventMouseButton.new()
+		wheel.pressed = true
+		wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+		_panel.stall_view().scroll.value = 2
+		_panel.stall_view().stage.gui_input.emit(wheel)
+	if _frames == 103:
+		assert(_panel.stall_view().first_index() == 5)
+		_shot("goods_scroll")
+		_panel.stall_view().show_page(0)
 	if _frames == 113:
 		for id in _panel.stall_view().ids():
 			if _flow.items.get_def(id).cell_count() == 1:

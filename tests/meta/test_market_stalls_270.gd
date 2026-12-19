@@ -267,6 +267,9 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.check(sv.filters.visible, "兵器铺显示筛选")
 	t.eq(StallView.weapon_group(f.items.get_def(&"pendulum_blade")), &"two", "无手数标签的重型钟摆刃归双手")
 	t.eq(StallView.weapon_group(f.items.get_def(&"arrows")), &"range", "弹药归远程")
+	sv.select_category(&"single")
+	t.eq(sv.first_row, 0, "从长货单末行切换到多页分类回顶")
+	sv.select_category(&"all")
 	var normal := sv.slot_rect(0).size
 	sv.select_category(&"pole")
 	var pole := sv.slot_rect(0).size
@@ -279,7 +282,7 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	for key in StallView.GROUPS.slice(1):
 		sv.select_category(key)
 		t.eq(sv.page, 0, "切换类别回第一页")
-		t.eq(sv.tabs.visible, sv.page_count() > 1, "单页隐藏页签")
+		t.eq(sv.scroll.visible, sv.page_count() > 1, "单页隐藏滚动条")
 		for i in sv.page_count():
 			sv.show_page(i)
 			filtered.append_array(sv.ids())
@@ -292,7 +295,11 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.check(not sv.filters.visible and sv.category == &"all", "离开兵器铺清除筛选")
 	t.eq(sv.per_page(), 10, "杂货铺统一五列两行")
 	var goods := Market.catalogue(f.market(), f.items, Market.stall(&"goods"), 3)
-	t.check(sv.tabs.visible and sv.tabs.get_child_count() == sv.page_count(), "页签在")
+	t.check(sv.scroll.visible, "多页显示滚动条")
+	sv.scroll.value = 1
+	t.eq(sv.ids(), goods.slice(5, 15), "逐行滚动后对应正确商品")
+	p.rebuild()
+	t.eq(sv.ids(), goods.slice(5, 15), "重建保留非整页滚动位置")
 	var shown_goods: Array[StringName] = []
 	for i in sv.page_count():
 		sv.show_page(i)
