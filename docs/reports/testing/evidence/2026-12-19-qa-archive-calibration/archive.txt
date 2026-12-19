@@ -1,0 +1,110 @@
+===== x0c/arch364.gd
+extends SceneTree
+var done=0
+var info={"run_seed":7,"node":1,"chapter":"free_mode","enemy":"raider"}
+func notice(_result,_head):done+=1
+func put(p):
+	var f=FileAccess.open(p,FileAccess.WRITE)
+	f.store_string("QA-364-only")
+	f.close()
+func check(p):
+	return FileAccess.get_sha256(p) if FileAccess.file_exists(p) else "absent"
+func battle(dir,i,cap):
+	var r=BattleResult.new()
+	r.duration=i*StatMath.ONE
+	r.winner=0
+	r.log.append(BattleEvent.make(BattleEvent.BATTLE_START,0,-1))
+	var pre=done
+	var p=BattleTraceWriter.write(BattleTrace.new(),r,info,dir,cap,notice)
+	BattleTraceWriter.flush()
+	print("n=",i," returned=",p," callback=",done-pre," stored=",BattleArchive.EXTS.map(func(e):return p!="" and FileAccess.file_exists(p+e)))
+	return p
+func _initialize():call_deferred("probe")
+func probe():
+	var rootdir="user://synthetic364"
+	for k in ["notes","clash","three","ten","every","fake","obstruct"]:
+		var d=rootdir+"/"+k
+		DirAccess.make_dir_recursive_absolute(d)
+		var p=d+"/0000_notes.txt" if k=="notes" else d+"/"+BattleArchive.new_stem(d,info)+".txt"
+		print("test=",k)
+		if k in ["notes","clash"]:
+			put(p)
+			print("before=",p," ",check(p))
+			battle(d,1,2)
+			print("after1=",check(p))
+			battle(d,2,2)
+			print("after2=",check(p))
+		if k=="three":
+			for i in range(1,4):battle(d,i,2)
+		if k in ["ten","every"]:
+			for i in range(1,11):battle(d,i,10 if k=="ten" else 1)
+			if k=="ten":print("pruned=",BattleArchive.prune(d,1))
+		if k=="fake":
+			for i in range(1,11):put(d+"/stamp"+("-"+str(i) if i>1 else "")+".txt")
+			print("pruned=",BattleArchive.prune(d,1))
+		if k=="obstruct":
+			put(d+"/file")
+			battle(d+"/file",1,1)
+			print("file=",check(d+"/file"))
+		print("files=",DirAccess.get_files_at(d)," kept=",BattleArchive.list(d).map(func(x):return x.duration))
+	quit()
+===== arch364.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+test=notes
+before=user://synthetic364/notes/0000_notes.txt 3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=1 returned=user://synthetic364/notes/20261219-012027_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+after1=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=2 returned=user://synthetic364/notes/20261219-012027_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+after2=absent
+files=["20261219-012027_7_n1_free_mode_raider-2.jsonl", "20261219-012027_7_n1_free_mode_raider-2.replay.json", "20261219-012027_7_n1_free_mode_raider-2.txt", "20261219-012027_7_n1_free_mode_raider.jsonl", "20261219-012027_7_n1_free_mode_raider.replay.json", "20261219-012027_7_n1_free_mode_raider.txt"] kept=[20000, 10000]
+test=clash
+before=user://synthetic364/clash/20261219-012027_7_n1_free_mode_raider.txt 3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=1 returned=user://synthetic364/clash/20261219-012027_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+after1=3cd6fd44e4088565bbabb2101341d524c19f298c283ecc2b42ff4af0c440eb6d
+n=2 returned=user://synthetic364/clash/20261219-012027_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+after2=3cd6fd44e4088565bbabb2101341d524c19f298c283ecc2b42ff4af0c440eb6d
+files=["20261219-012027_7_n1_free_mode_raider-2.jsonl", "20261219-012027_7_n1_free_mode_raider-2.replay.json", "20261219-012027_7_n1_free_mode_raider-2.txt", "20261219-012027_7_n1_free_mode_raider.jsonl", "20261219-012027_7_n1_free_mode_raider.replay.json", "20261219-012027_7_n1_free_mode_raider.txt"] kept=[20000, 10000]
+test=three
+n=1 returned=user://synthetic364/three/20261219-012027_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://synthetic364/three/20261219-012027_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=user://synthetic364/three/20261219-012027_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+files=["20261219-012027_7_n1_free_mode_raider-2.jsonl", "20261219-012027_7_n1_free_mode_raider-2.replay.json", "20261219-012027_7_n1_free_mode_raider-2.txt", "20261219-012027_7_n1_free_mode_raider-3.jsonl", "20261219-012027_7_n1_free_mode_raider-3.replay.json", "20261219-012027_7_n1_free_mode_raider-3.txt"] kept=[30000, 20000]
+test=ten
+n=1 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+n=4 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-4 callback=1 stored=[true, true, true]
+n=5 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-5 callback=1 stored=[true, true, true]
+n=6 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-6 callback=1 stored=[true, true, true]
+n=7 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-7 callback=1 stored=[true, true, true]
+n=8 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-8 callback=1 stored=[true, true, true]
+n=9 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-9 callback=1 stored=[true, true, true]
+n=10 returned=user://synthetic364/ten/20261219-012027_7_n1_free_mode_raider-10 callback=1 stored=[true, true, true]
+pruned=9
+files=["20261219-012027_7_n1_free_mode_raider-9.jsonl", "20261219-012027_7_n1_free_mode_raider-9.replay.json", "20261219-012027_7_n1_free_mode_raider-9.txt"] kept=[90000]
+test=every
+n=1 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=4 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=5 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=6 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=7 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=8 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=9 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+n=10 returned=user://synthetic364/every/20261219-012027_7_n1_free_mode_raider callback=1 stored=[false, false, false]
+files=["20261219-012027_7_n1_free_mode_raider-2.jsonl", "20261219-012027_7_n1_free_mode_raider-2.replay.json", "20261219-012027_7_n1_free_mode_raider-2.txt"] kept=[20000]
+test=fake
+pruned=9
+files=["stamp-9.txt"] kept=[]
+test=obstruct
+WARNING: BattleTraceWriter: 写不了 user://synthetic364/obstruct/file/20261219-012027_7_n1_free_mode_raider.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+n=1 returned=user://synthetic364/obstruct/file/20261219-012027_7_n1_free_mode_raider callback=0 stored=[false, false, false]
+file=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["file"] kept=[]
+exit=0

@@ -1,0 +1,258 @@
+===== x0c/board361.gd
+extends SceneTree
+const B=ArchetypeBuilder
+static func _items() -> ItemDatabase:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	return db
+
+
+static func _board(ids: Array, db: ItemDatabase) -> GridInventory:
+	var typed: Array[StringName] = []
+	for i in ids:
+		typed.append(StringName(i))
+	return LootPacker.board_of(typed, Vector2i(5, 5), db)
+
+
+static func _uid_of(board: GridInventory, id: String, nth: int = 0) -> int:
+	var hits: Array = []
+	for inst in board.items():
+		if String((inst as ItemInstance).def.id) == id:
+			hits.append((inst as ItemInstance).uid)
+	hits.sort()
+	return int(hits[nth]) if nth < hits.size() else -1
+
+
+
+func _initialize():call_deferred("probe")
+func stats(spec):
+	var a=[]
+	for i in spec.items:a.append([i.def_id,BattleInputCodec.stats_to(i.stats)])
+	return a
+func run(spec,db):
+	var opp=BattleCompiler.compile_board(_board(["longsword"],db),CombatantBaseline.with_hp(100.0))
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var r=BattleSim.run(spec,opp,rng,30.0)
+	return [r.winner,r.duration_sec(),r.final]
+func probe():
+	var db=_items()
+	var pool=ContentPaths.load_asset("enemy_pools","standard_ruins") as EnemyPool
+	var ch=ContentPaths.load_asset("characters",String(B.CHARACTER)) as CharacterDef
+	for config in [[&"burst",2,1],[&"shield",0,0],[&"nope",1,0]]:
+		var key=config[0]
+		var k=config[1]
+		var seed0=config[2]
+		var strength=pool.clamp_strength(k)
+		var tier=pool.tier_of(strength)
+		var rng=RandomNumberGenerator.new()
+		rng.seed=hash([String(key),k,seed0,"archetype"])
+		var count=rng.randi_range(tier.item_count.x,tier.item_count.y)
+		var rule=pool.loadout if pool.loadout!=null else EnemyLoadout.new()
+		var who=EnemyDef.new()
+		who.id=StringName("archetype_%s"%key)
+		who.schools=[key] as Array[StringName]
+		var cap=EnemyPlacer.rarity_cap_of(rule,tier)
+		var picks=EnemyPlacer.choose_items(who,rule,db,count,rng,cap,strength)
+		print("config=",config," picked=",picks)
+		B._arm(picks,key,rule.weapon_tag,db,cap,rng)
+		var v=B.one(key,k,seed0,pool,db,ch,k>=2)
+		var left=picks.duplicate()
+		for row in v.layout:left.erase(StringName(row.id))
+		print("armed=",picks," bags=",v.bags," remaining=",left," original=",v.left," board=",v.layout.map(func(r):return r.id))
+	var sun=ContentPaths.load_asset("faiths",String(B.SUN)) as FaithDef
+	for snap in B.build_variants(pool,db,[0,5] as Array[int],ch,sun,1).values():
+		if snap.bracket!=0:continue
+		snap.steps=0
+		var built=DummyBuilder.build([snap] as Array[Dictionary],db,5)["0"]
+		var orig=CalibrationRecorder.compile(snap,db)
+		var rebuilt=DummyBuilder.compile(built,db)
+		print("variant=",snap.archetype," scoped=",snap.get("scoped",[]).size(),"/",built.get("scoped",[]).size()," axes=",orig.axes,"/",rebuilt.axes," equal_stats=",stats(orig)==stats(rebuilt)," dps=",DummyBuilder.metrics(snap,db).dps,"/",DummyBuilder.metrics(built,db).dps)
+	for pair in [["longsword","shortsword"],["magic_staff","fire_crystal"]]:
+		var board=_board(pair,db)
+		var id=_uid_of(board,pair[1])
+		var base=CombatantBaseline.with_hp(100.0)
+		var spec=BattleCompiler.compile_board(board,base)
+		var cut=BattleFactor.without_item(spec,id)
+		board.remove(id)
+		var re=BattleCompiler.compile_board(board,base)
+		print("pair=",pair," same=",stats(cut.spec)==stats(re)," notes=",cut.collateral)
+		print("cut=",stats(cut.spec)," duel=",run(cut.spec,db))
+		print("re=",stats(re)," duel=",run(re,db))
+	quit()
+===== x0c/load361.gd
+extends SceneTree
+const B=preload("res://core/run/calibration/archetype_builder.gd")
+static func _items() -> ItemDatabase:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	return db
+
+
+static func _board(ids: Array, db: ItemDatabase) -> GridInventory:
+	var typed: Array[StringName] = []
+	for i in ids:
+		typed.append(StringName(i))
+	return LootPacker.board_of(typed, Vector2i(5, 5), db)
+
+
+static func _uid_of(board: GridInventory, id: String, nth: int = 0) -> int:
+	var hits: Array = []
+	for inst in board.items():
+		if String((inst as ItemInstance).def.id) == id:
+			hits.append((inst as ItemInstance).uid)
+	hits.sort()
+	return int(hits[nth]) if nth < hits.size() else -1
+
+
+
+func _initialize():call_deferred("probe")
+func stats(spec):
+	var a=[]
+	for i in spec.items:a.append([i.def_id,BattleInputCodec.stats_to(i.stats)])
+	return a
+func run(spec,db):
+	var opp=BattleCompiler.compile_board(_board(["longsword"],db),CombatantBaseline.with_hp(100.0))
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var r=BattleSim.run(spec,opp,rng,30.0)
+	return [r.winner,r.duration_sec(),r.final]
+func probe():
+	var db=_items()
+	var pool=ContentPaths.load_asset("enemy_pools","standard_ruins") as EnemyPool
+	var ch=ContentPaths.load_asset("characters",String(B.CHARACTER)) as CharacterDef
+	for config in [[&"burst",2,1],[&"shield",0,0],[&"nope",1,0]]:
+		var key=config[0]
+		var k=config[1]
+		var seed0=config[2]
+		var strength=pool.clamp_strength(k)
+		var tier=pool.tier_of(strength)
+		var rng=RandomNumberGenerator.new()
+		rng.seed=hash([String(key),k,seed0,"archetype"])
+		var count=rng.randi_range(tier.item_count.x,tier.item_count.y)
+		var rule=pool.loadout if pool.loadout!=null else EnemyLoadout.new()
+		var who=EnemyDef.new()
+		who.id=StringName("archetype_%s"%key)
+		who.schools=[key] as Array[StringName]
+		var cap=EnemyPlacer.rarity_cap_of(rule,tier)
+		var picks=EnemyPlacer.choose_items(who,rule,db,count,rng,cap,strength)
+		print("config=",config," picked=",picks)
+		B._arm(picks,key,rule.weapon_tag,db,cap,rng)
+		var v=B.one(key,k,seed0,pool,db,ch,k>=2)
+		var left=picks.duplicate()
+		for row in v.layout:left.erase(StringName(row.id))
+		print("armed=",picks," bags=",v.bags," remaining=",left," original=",v.left," board=",v.layout.map(func(r):return r.id))
+	var sun=ContentPaths.load_asset("faiths",String(B.SUN)) as FaithDef
+	for snap in B.build_variants(pool,db,[0,5] as Array[int],ch,sun,1).values():
+		if snap.bracket!=0:continue
+		snap.steps=0
+		var built=DummyBuilder.build([snap] as Array[Dictionary],db,5)["0"]
+		var orig=CalibrationRecorder.compile(snap,db)
+		var rebuilt=DummyBuilder.compile(built,db)
+		print("variant=",snap.archetype," scoped=",snap.get("scoped",[]).size(),"/",built.get("scoped",[]).size()," axes=",orig.axes,"/",rebuilt.axes," equal_stats=",stats(orig)==stats(rebuilt)," dps=",DummyBuilder.metrics(snap,db).dps,"/",DummyBuilder.metrics(built,db).dps)
+	for pair in [["longsword","shortsword"],["magic_staff","fire_crystal"]]:
+		var board=_board(pair,db)
+		var id=_uid_of(board,pair[1])
+		var base=CombatantBaseline.with_hp(100.0)
+		var spec=BattleCompiler.compile_board(board,base)
+		var cut=BattleFactor.without_item(spec,id)
+		board.remove(id)
+		var re=BattleCompiler.compile_board(board,base)
+		print("pair=",pair," same=",stats(cut.spec)==stats(re)," notes=",cut.collateral)
+		print("cut=",stats(cut.spec)," duel=",run(cut.spec,db))
+		print("re=",stats(re)," duel=",run(re,db))
+	quit()
+===== x0c/axes349.gd
+extends SceneTree
+const B=preload("res://core/run/calibration/archetype_builder.gd")
+static func _items() -> ItemDatabase:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	return db
+
+
+static func _board(ids: Array, db: ItemDatabase) -> GridInventory:
+	var typed: Array[StringName] = []
+	for i in ids:
+		typed.append(StringName(i))
+	return LootPacker.board_of(typed, Vector2i(5, 5), db)
+
+
+static func _uid_of(board: GridInventory, id: String, nth: int = 0) -> int:
+	var hits: Array = []
+	for inst in board.items():
+		if String((inst as ItemInstance).def.id) == id:
+			hits.append((inst as ItemInstance).uid)
+	hits.sort()
+	return int(hits[nth]) if nth < hits.size() else -1
+
+
+
+func _initialize():call_deferred("probe")
+func stats(spec):
+	var a=[]
+	for i in spec.items:a.append([i.def_id,BattleInputCodec.stats_to(i.stats)])
+	return a
+func run(spec,db):
+	var opp=BattleCompiler.compile_board(_board(["longsword"],db),CombatantBaseline.with_hp(100.0))
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var r=BattleSim.run(spec,opp,rng,30.0)
+	return [r.winner,r.duration_sec(),r.final]
+func probe():
+	var db=_items()
+	var pool=ContentPaths.load_asset("enemy_pools","standard_ruins") as EnemyPool
+	var ch=ContentPaths.load_asset("characters",String(B.CHARACTER)) as CharacterDef
+	var sun=ContentPaths.load_asset("faiths",String(B.SUN)) as FaithDef
+	for snap in B.build_variants(pool,db,[0,5] as Array[int],ch,sun,1).values():
+		if snap.bracket!=0 or snap.archetype!="blade":continue
+		snap.axes={String(StatAxes.ATTACK_SPEED):5}
+		snap.steps=0
+		var built=DummyBuilder.build([snap] as Array[Dictionary],db,5)["0"]
+		var orig=CalibrationRecorder.compile(snap,db)
+		var rebuilt=DummyBuilder.compile(built,db)
+		print("variant=",snap.archetype," scoped=",snap.get("scoped",[]).size(),"/",built.get("scoped",[]).size()," axes=",orig.axes,"/",rebuilt.axes," equal_stats=",stats(orig)==stats(rebuilt)," dps=",DummyBuilder.metrics(snap,db).dps,"/",DummyBuilder.metrics(built,db).dps)
+		print("original=",run(orig,db)," rebuilt=",run(rebuilt,db))
+	quit()
+===== board361.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Assigned value for constant "B" isn't a constant expression.
+          at: GDScript::reload (res://board361.gd:2)
+ERROR: Failed to load script "res://board361.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+exit=1
+===== load361.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+config=[&"burst", 2, 1] picked=[&"siege_hammer", &"bone_great_club", &"bonesteel_spear", &"strong_spirits", &"styptic_dressing", &"salted_meat"]
+armed=[&"siege_hammer", &"bone_great_club", &"bonesteel_spear", &"strong_spirits", &"styptic_dressing", &"salted_meat"] bags=["bag_leather", "bag_small", "bag_leather"] remaining=[&"bonesteel_spear"] original=["bonesteel_spear"] board=["bag_leather", "bag_small", "bag_leather", "bone_great_club", "siege_hammer", "styptic_dressing", "salted_meat", "strong_spirits"]
+config=[&"shield", 0, 0] picked=[&"brass_plating", &"bandage_roll"]
+armed=[&"brass_plating", &"twin_blades"] bags=["bag_leather", "bag_small"] remaining=[] original=[] board=["bag_leather", "bag_small", "twin_blades", "brass_plating"]
+config=[&"nope", 1, 0] picked=[&"strong_salve", &"brass_plating", &"steam_vent", &"salted_meat"]
+armed=[&"strong_salve", &"brass_plating", &"steam_vent", &"steel_axe"] bags=["bag_leather", "bag_small"] remaining=[] original=[] board=["bag_leather", "bag_small", "steel_axe", "brass_plating", "steam_vent", "strong_salve"]
+variant=blade scoped=0/0 axes={  }/{  } equal_stats=true dps=25.1666666666667/25.1666666666667
+variant=blade+drill scoped=1/0 axes={  }/{  } equal_stats=false dps=25.1666666666667/25.1666666666667
+variant=blade+drill+phalera scoped=1/0 axes={  }/{  } equal_stats=false dps=30.4516666666667/30.4516666666667
+variant=blade+sun scoped=0/0 axes={  }/{  } equal_stats=true dps=25.1666666666667/25.1666666666667
+pair=["longsword", "shortsword"] same=true notes=["相邻 / 包内加成按原来的棋盘算，没有重算"]
+cut=[[&"longsword", { &"damage": [190000, 0, 0], &"haste": [10000, 0, 0] }]] duel=[0, 8.0, { "time": 80000, "sides": [{ "side": 0, "resources": { &"hp": [15, 100], &"stamina": [89, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }]
+re=[[&"longsword", { &"damage": [190000, 0, 0], &"haste": [10000, 0, 0] }]] duel=[0, 8.0, { "time": 80000, "sides": [{ "side": 0, "resources": { &"hp": [15, 100], &"stamina": [89, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }] }]
+pair=["magic_staff", "fire_crystal"] same=false notes=["magic_staff 编译时连着它，连结带来的加成还在", "相邻 / 包内加成按原来的棋盘算，没有重算"]
+cut=[[&"magic_staff", { &"damage": [70000, 0, 0], &"haste": [10000, 0, 0], &"load_steps": [10000, 0, 0] }]] duel=[0, 6.0, { "time": 60000, "sides": [{ "side": 0, "resources": { &"hp": [43, 100], &"stamina": [100, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 100], &"stamina": [99, 100] }, "buffs": { "scorch": 4 }, "axes": {  } }] }]
+re=[[&"magic_staff", { &"damage": [70000, 0, 0], &"haste": [10000, 0, 0] }]] duel=[1, 9.6, { "time": 96000, "sides": [{ "side": 0, "resources": { &"hp": [0, 100], &"stamina": [94, 100] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [37, 100], &"stamina": [89, 100] }, "buffs": {  }, "axes": {  } }] }]
+WARNING: 86 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 83 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== axes349.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+variant=blade scoped=0/0 axes={ &"attack_speed": 5 }/{  } equal_stats=true dps=25.1666666666667/25.1666666666667
+original=[0, 3.1304, { "time": 31304, "sides": [{ "side": 0, "resources": { &"hp": [176, 195], &"stamina": [117, 130] }, "buffs": {  }, "axes": { "attack_speed": [0, 5] } }, { "side": 1, "resources": { &"hp": [0, 100], &"stamina": [100, 100] }, "buffs": { "bleed": 1 }, "axes": {  } }] }] rebuilt=[0, 3.6, { "time": 36000, "sides": [{ "side": 0, "resources": { &"hp": [148, 195], &"stamina": [121, 130] }, "buffs": {  }, "axes": {  } }, { "side": 1, "resources": { &"hp": [0, 100], &"stamina": [92, 100] }, "buffs": { "bleed": 1 }, "axes": {  } }] }]
+WARNING: 86 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 83 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
