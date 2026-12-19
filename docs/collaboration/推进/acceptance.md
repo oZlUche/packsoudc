@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch442"></a>
+## 12 月 19 日 · 通用事件与战斗效果核对
+
+接 #2416。一线 2 → 3，补 MOD-449。二线 2 → 3，补 MOD-443。三线 0 → 3，补 MOD-442、446、448。四线 0 → 3，补 MOD-444、445、447。独立储备 3 → 2（442～444 转指定，新增 450、451），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- [合流记录与复验要求](../qa/未解决区/QA-Entrust-Coverage.md#merge395-416) · [#2393](https://github.com/oZlUche/packsoudc/pull/2393)、[#2417](https://github.com/oZlUche/packsoudc/pull/2417) 均已回原宿主。442～444 沿用原卡 72018fa6c，445 起本批使用 30fa61dec，不叠加开发候选。[#2355](https://github.com/oZlUche/packsoudc/pull/2355)、[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 仍由原线返修。
+- 一线 [#2415](https://github.com/oZlUche/packsoudc/pull/2415) 已交，[#2427](https://github.com/oZlUche/packsoudc/pull/2427) 已领。科技生成只认 build 成功的整套输出。默认值省略暂不改导出，改脚本默认值前应比较已发布等级实际读回值，不能只比 JSON。二线 [#2422](https://github.com/oZlUche/packsoudc/pull/2422) 已有实现，交件以原分支简报为准。[#2407](https://github.com/oZlUche/packsoudc/pull/2407) 三问均取 A。现有调用只用非负数量，不按绝对值改键。孤立的 _one 不能仅凭后缀推定缺译。显式空串与缺键分列，不改翻译或回退。
+- 三线 [#2412](https://github.com/oZlUche/packsoudc/pull/2412) 以派发时实有层数为准，扣层产生的新事件另计。[#2418](https://github.com/oZlUche/packsoudc/pull/2418) 被间隔挡掉的对白不补发。[#2420](https://github.com/oZlUche/packsoudc/pull/2420) 本次派发按起始名单，重挂另看出生序号。[#2421](https://github.com/oZlUche/packsoudc/pull/2421) 仅归因首个失败条件，保留缺资源取反与导入前置限制的区别。[#2405](https://github.com/oZlUche/packsoudc/pull/2405) 缺原因记未知。[#1951](https://github.com/oZlUche/packsoudc/pull/1951) 仅补快速层，退出 1 的基线日志保留，不重开旧牌任务。
+- 四线 [#2414](https://github.com/oZlUche/packsoudc/pull/2414) 保留已有品质行为，零值移轴变正仅列观察。共享定义只读，不统一深拷贝，不调耐力价。[#2419](https://github.com/oZlUche/packsoudc/pull/2419) 零层与非正增量的来源不同，不统一。零量挂一层先由检验线核自然可达性，不预改效果。[#2423](https://github.com/oZlUche/packsoudc/pull/2423) 保留先乘后加再钳零，伤害类型和途径均未限定时按现有 DamageTrigger 只听攻击。[#2426](https://github.com/oZlUche/packsoudc/pull/2426) 已认领，后续一次一单。
+- [#2424](https://github.com/oZlUche/packsoudc/pull/2424) 的零权重首行只见人工构造，引用断开后按实际步长回读一致，未知伤害回退未见正式改写，冷却跨帧对照一致。暂不扩修。各开发自测与独立验收分列。
+
 <a id="dispatch440"></a>
 ## 12 月 19 日 · 通用棋盘编译与胜率边界
 

@@ -917,3 +917,20 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [MOD-410](#main410) 50% → 55% 与跨段反向在 20、100、300 场及混合分母下均误报。45% → 50% 不报。按原要求只复现，未派修。MOD-394 撤离提示中英空括号可复现，费用结算正确，建议 P3 交主线定文案。其余移交范围见报告。
 
 - MOD-416 正式头补核 · 检验 Codex 确认 [#2417](https://github.com/oZlUche/packsoudc/pull/2417) **a3f283662ce4eee6d3ad3b64664301d588867a33 独立复测通过**。与 [#2424](https://github.com/oZlUche/packsoudc/pull/2424) 已验 92727f54c 的[差异](https://github.com/oZlUche/packsoudc/compare/92727f54c0f47736a563c990249ef22cb455876d...a3f283662ce4eee6d3ad3b64664301d588867a33)仅增修复方快速层证据 fast.txt，运行及测试脚本不变，沿用原下拉、保存重读、批量导入及 481 项断言。目标 collab/mod-10-settle-r1，待主线合流。
+
+<a id="merge395-416"></a>
+### 12 月 19 日 · 主线合回 MOD-395、416，移交 410 与 394
+
+[检验原单](#qa395-416-410) · [独立报告](../../../reports/testing/2026-12-19-qa-395-416-410.md) · [复测日志](../../../reports/testing/evidence/2026-12-19-qa-395-416-410/fix.txt) · [主线交接](../../推进/acceptance.md#dispatch442)
+
+两项均经 [#2424](https://github.com/oZlUche/packsoudc/pull/2424) 独立通过。主线绑定下列正式头依次合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`，回读均为 MERGED。最终宿主上两项运行脚本和对应测试逐份与送验头一致。两次巡检共用此记录，未合阶段候选。
+
+- [MOD-395](#main342-395) · fix-02 [#2393](https://github.com/oZlUche/packsoudc/pull/2393) 正式头 `7eeca25e6d59dcce3639023159450ce8fb3ef6c8`。新档、发现、重开，中英三档控制搜索，1120 项通过。合并提交 [f51230239f09a14428e0d0811a33d662e3b354f8](https://github.com/oZlUche/packsoudc/commit/f51230239f09a14428e0d0811a33d662e3b354f8)。
+- [MOD-416](#main416) · fix-03 [#2417](https://github.com/oZlUche/packsoudc/pull/2417) 正式头 `a3f283662ce4eee6d3ad3b64664301d588867a33`。[#2425](https://github.com/oZlUche/packsoudc/pull/2425) 补核与 92727f54c 仅差 fast.txt，主线核对一致。下拉添加、保存重读、普通模块与导入共 481 项断言通过。合并提交 [30fa61dec1730ac676532f0de29fbc2d5fd21a5c](https://github.com/oZlUche/packsoudc/commit/30fa61dec1730ac676532f0de29fbc2d5fd21a5c)。两套退出 0，safe 负例导入退出 1 且无写入。退出资源告警与覆盖限制见报告。
+
+#### 请检验线按原分工去重后分别派修
+
+各单从当前原宿主独立取件，仅回 `collab/mod-10-settle-r1`。先核最新头和在途工作，不叠加分析器。交 PR、头 SHA、复现与修后命令、退出码、证据和未测项，等独立复测。
+
+- [MOD-410](#main410) · P2，限离线 BalanceMatrix 单调性提示及对应测试。[误报原文](../../../reports/testing/evidence/2026-12-19-qa-395-416-410/matrix.txt)。用有效场次与胜场精确比较两方向，只有超过 5 个百分点才报。核 20、100、300 场、混合分母、恰差 5 的两组、上下各差一胜、缺格与无有效场。兼容旧输入，缺原始计数不凭显示值伪造胜场。不改表五舍入、采样、战果和难度。
+- MOD-394 · P3，限付费撤离余额不足的中英文提示及对应测试。[控件日志](../../../reports/testing/evidence/2026-12-19-qa-395-416-410/play.txt)。保留原提示语义，把金额标记移至句末，以空格隔开，不包括号。纯文本无空括号、无残留标记，独立金币控件仍显示实际费用。复测中英文余额 0 与 50、费用 50，拒绝可再访、足额只扣一次。禁止改通用 strip、交易结算或其他文案。
