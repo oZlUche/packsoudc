@@ -1,0 +1,225 @@
+===== play.gd
+extends SceneTree
+const T=preload("res://tests/run/test_entrust_event_338.gd")
+func _initialize():call_deferred("check")
+func check():
+	var c=T.NodeScreens._content()
+	var kit=T.NodeScreens._kit(c)
+	for lang in ["zh","en"]:
+		for cover in [false,true]:
+			var f=T.Support.flow(c,"qa394"+lang+str(cover))
+			var run=f.begin(c.chapter,kit,1)
+			f.pick_spawn(run.map.entry_ids[0])
+			UiText.lang=lang
+			var n=T.Safe.extract_node(run,false)
+			if n==null:
+				print("no paid node")
+				continue
+			var fee=PaidExtracts.fee_of(n)
+			run.wallet.balance=fee if cover else 0
+			run.events.event_resolved.connect(func(_n,_o,d):
+				for line in d.get("log",[]):
+					var roll=NoticeScroll.make(line)
+					print("raw=",line," plain=",CoinShort.strip(line)," label=",roll.label().text," coin=",roll.coin().amount if roll.coin()!=null else -1)
+					roll.free())
+			var walk=T._walk_onto(f,run,n)
+			print(lang," fee=",fee," before=",run.wallet.balance," walked=",walk," event=",run.events.pending_event().id)
+			var ok=f.choose_event(0)
+			print("choose=",ok," after=",run.wallet.balance," over=",run.is_over()," revisit=",n.content.get("revisit_event",false))
+			run.dispose()
+	var pool=BagPool.standard()
+	var db=ItemDatabase.new()
+	db.load_dir()
+	var choices=pool.candidates(db)
+	print("pool=",choices.size()," first=",choices[0].weight," mult=",pool.own_bag_weight_mult," min=",choices.map(func(e):return e.weight).min())
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	rng.state=0
+	var copy=RandomNumberGenerator.new()
+	copy.seed=7
+	copy.state=0
+	print("injected u=",copy.randf()," expected first=",choices[0].bag," picked=",BagPool.pick(choices,rng,[choices[0].bag],0.0))
+	var a=DamageTypes.get_def(&"qa_unknown_a")
+	var before=ContentExporter.dump(a)
+	var b=DamagePacket.create(&"qa_unknown_b",10000,null).def()
+	print("same=",is_same(a,b)," unchanged=",before==ContentExporter.dump(b)," id=",b.id)
+	quit()
+===== play.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+zh fee=50 before=0 walked=true event=extract_default
+raw=付不起这个撤离点的费用（[coin=50]），先去挣点钱，或者找别的出口。 plain=付不起这个撤离点的费用（），先去挣点钱，或者找别的出口。 label=付不起这个撤离点的费用（），先去挣点钱，或者找别的出口。 coin=50
+choose=true after=0 over=false revisit=true
+zh fee=50 before=50 walked=true event=extract_default
+choose=true after=0 over=true revisit=false
+en fee=50 before=0 walked=true event=extract_default
+raw=You can't afford this extraction point's fee ([coin=50]). Earn some first, or find another way out. plain=You can't afford this extraction point's fee (). Earn some first, or find another way out. label=You can't afford this extraction point's fee (). Earn some first, or find another way out. coin=50
+choose=true after=0 over=false revisit=true
+en fee=50 before=50 walked=true event=extract_default
+choose=true after=0 over=true revisit=false
+pool=15 first=6.0 mult=2.0 min=0.15
+injected u=0.0 expected first=bag_small picked=bag_small
+WARNING: DamageTypes: 未登记的伤害类型 'qa_unknown_a'，按常规结算
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] get_def (res://core/battle/damage/damage_types.gd:122)
+         [1] check (res://play.gd:41)
+WARNING: DamageTypes: 未登记的伤害类型 'qa_unknown_b'，按常规结算
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] get_def (res://core/battle/damage/damage_types.gd:122)
+         [1] def (res://core/battle/damage/damage_packet.gd:122)
+         [2] check (res://play.gd:43)
+same=true unchanged=true id=?
+exit=0
+
+
+===== parts.gd
+extends SceneTree
+func _initialize():call_deferred("check")
+func check():
+	for detach in [false,true]:
+		var report=ImportReport.new()
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/items/shortsword.json"))
+		var item=ContentImporter.import_item(data,ContentImporter.Context.new(),report)
+		var rule=item.combat.rules[0]
+		var form=PropertyForm.create(rule,null)
+		root.add_child(form)
+		for b in form.find_children("*","Button",true,false):
+			if b.text=="断开" and b.get_parent().get_child(0).text.contains("1.0"):
+				print("button=",b.get_parent().get_child(0).text)
+				if detach:b.pressed.emit()
+				break
+		await process_frame
+		for sub in form.find_children("*","",true,false):
+			if sub is PropertyForm and sub._target==rule.cadence:
+				var sb=sub._rows["seconds"].find_children("*","SpinBox",true,false)[0]
+				print("detach=",detach," lock=",sub.locked," editable=",sb.editable," before=",rule.cadence.seconds)
+				if sb.editable:sb.value=1.75
+		var path="user://item.json"
+		var err=ContentExporter.save(ContentExporter.dump(item),path)
+		var read=JSON.parse_string(FileAccess.get_file_as_string(path))
+		var back=ContentImporter.import_item(read,ContentImporter.Context.new(),report)
+		print("edit=",rule.cadence.seconds," saved=",err," json=",read.combat.rules[0].cadence," reread=",back.combat.rules[0].cadence.seconds," ok=",report.ok())
+		form.free()
+	quit()
+===== parts.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+detach=false lock=true editable=false before=1.0
+edit=1.0 saved=0 json=@cooldown_1s reread=1.0 ok=true
+detach=true lock=true editable=false before=1.0
+edit=1.0 saved=0 json=@cooldown_1s reread=1.0 ok=true
+exit=0
+
+
+===== detach.gd
+extends SceneTree
+func _initialize():call_deferred("check")
+func check():
+	for detach in [true]:
+		var report=ImportReport.new()
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/items/shortsword.json"))
+		var item=ContentImporter.import_item(data,ContentImporter.Context.new(),report)
+		var rule=item.combat.rules[0]
+		var form=PropertyForm.create(rule,null)
+		root.add_child(form)
+		for b in form.find_children("*","Button",true,false):
+			if b.text=="断开" and b.get_parent().get_child(1).text.contains("1.0"):
+				print("button=",b.get_parent().get_child(1).text)
+				if detach:b.pressed.emit()
+				break
+		await process_frame
+		for sub in form.find_children("*","",true,false):
+			if sub is PropertyForm and sub._target==rule.cadence:
+				var sb=sub._rows["seconds"].find_children("*","SpinBox",true,false)[0]
+				print("detach=",detach," lock=",sub.locked," editable=",sb.editable," before=",rule.cadence.seconds)
+				if sb.editable:sb.value=1.75
+		var path="user://item.json"
+		var err=ContentExporter.save(ContentExporter.dump(item),path)
+		var read=JSON.parse_string(FileAccess.get_file_as_string(path))
+		var back=ContentImporter.import_item(read,ContentImporter.Context.new(),report)
+		print("edit=",rule.cadence.seconds," saved=",err," json=",read.combat.rules[0].cadence," reread=",back.combat.rules[0].cadence.seconds," ok=",report.ok())
+		form.free()
+	quit()
+===== detach.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+button=来自库：每 1.0 秒
+detach=true lock=false editable=true before=1.0
+edit=1.80000000000291 saved=0 json={ "type": "cooldown", "seconds": 1.80000000000291 } reread=1.80000000000291 ok=true
+exit=0
+
+
+===== mask.gd
+extends SceneTree
+const FX=preload("res://tests/battle/test_effect_system.gd")
+static func _cost(n: float) -> ResourceCost:
+	var c := ResourceCost.new()
+	c.amount = n
+	return c
+
+
+## 通用武器：7 冷却 2 秒、每下 1 耐力；8 冷却 1.5 秒、每下 6 耐力（耐力 10 不回 → 第二下起跳过，跳过也开新一轮）
+static func _result() -> BattleResult:
+	var s := FX._spec(100.0, [FX._compiled(7, "w7", {"damage": 1.0}, [FX._rule(OnSchedule.new(), FX._cooldown(2.0), [FX._damage()], [_cost(1.0)])]),
+		FX._compiled(8, "w8", {"damage": 1.0}, [FX._rule(OnSchedule.new(), FX._cooldown(1.5), [FX._damage()], [_cost(6.0)])])])
+	s.baseline = StatSet.new()
+	s.baseline.set_base(BattleStats.MAX_STAMINA, StatMath.from_float(10.0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	return BattleSim.run(s, FX._spec(1000.0, []), rng, 10.0)
+
+
+
+func _initialize():call_deferred("check")
+func check():
+	var v=BattleView.new()
+	v.label_font=UiPalette.cjk_font()
+	root.add_child(v)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.set_process(false)
+	var board=GridInventory.new(Vector2i(4,3))
+	var item=ItemInstance.create(load("res://data/items/shortsword.tres"))
+	item.uid=7
+	print("placed=",board.place(item,Vector2i.ZERO))
+	v.set_board(0,board)
+	v.play(_result(),["A","B"])
+	v.seek(0.0)
+	v.toggle_play()
+	await process_frame
+	for i in range(1,26):
+		v._process(0.17)
+		if i not in [11,12,23,24]:continue
+		var now=v.now()
+		var p=v.overlay(0).progress_of(7)
+		await RenderingServer.frame_post_draw
+		var img=root.get_texture().get_image()
+		var r=Rect2i(v.board_view(0).get_global_rect())
+		var a=img.get_region(r)
+		v.overlay(0).visible=false
+		await RenderingServer.frame_post_draw
+		var b=root.get_texture().get_image().get_region(r)
+		v.overlay(0).visible=true
+		var diff=0
+		for y in a.get_height():
+			for x in a.get_width():
+				if a.get_pixel(x,y)!=b.get_pixel(x,y):diff+=1
+		v.seek(now)
+		print("i=",i," now=",now," elapsed=",p," seek=",v.overlay(0).progress_of(7)," box=",r," diff_pixels=",diff)
+		v.toggle_play()
+	v.free()
+	quit()
+===== mask.log
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+placed=true
+i=11 now=1.87 elapsed=0.935 seek=0.935 box=[P: (0, 237), S: (240, 180)] diff_pixels=1660
+i=12 now=2.04 elapsed=0.02 seek=0.02 box=[P: (0, 237), S: (240, 180)] diff_pixels=10800
+i=23 now=3.91 elapsed=0.955 seek=0.955 box=[P: (0, 237), S: (240, 180)] diff_pixels=1177
+i=24 now=4.08 elapsed=0.04 seek=0.04 box=[P: (0, 237), S: (240, 180)] diff_pixels=10800
+

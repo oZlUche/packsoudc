@@ -1,0 +1,135 @@
+===== matrix.gd
+extends SceneTree
+func cell(w,n):return {"wins":w,"fights":n,"rate":float(w)/n,"duration":0.0,"hp_left":0.0}
+func _initialize():
+	var cases=[[10,20,11,20],[9,20,10,20],[50,100,55,100],[45,100,50,100],[150,300,165,300],[135,300,150,300],[10,20,55,100],[45,100,150,300],[150,300,164,300],[150,300,166,300],[9,20,12,20]]
+	var data={"tiers":[1,2,3,4],"brackets":[1,2,3,4],"steps":{},"cells":{},"archetypes":[],"groups":{"variant":"base"}}
+	for i in cases.size():
+		var x=cases[i]
+		var a="case"+str(i)
+		data.archetypes.append(a)
+		var low=cell(x[0],x[1])
+		var high=cell(x[2],x[3])
+		data.cells[a+"/1"]={1:low,2:high,4:cell(20,20)}
+		data.cells[a+"/2"]={2:low}
+		data.cells[a+"/4"]={2:cell(0,20)}
+	data.archetypes.append_array(["base","variant"])
+	data.cells["base/1"]={1:cell(150,300),2:cell(150,300)}
+	data.cells["variant/1"]={1:cell(164,300),2:cell(166,300)}
+	var md=BalanceMatrix.markdown(data,"QA410",[] as Array[String])
+	for i in cases.size():
+		var x=cases[i]
+		var diff=100*(x[2]*x[1]-x[0]*x[3])
+		var denom=x[1]*x[3]
+		print(i," ",x," points=",diff,"/",denom," expected=",diff>5*denom," tier=",md.contains("- case%d 段 1："%i)," bracket=",md.contains("- case%d 档 2："%i))
+	print(md.get_slice("## 二",0))
+	print("## 五",md.get_slice("## 五",1))
+	quit()
+===== matrix.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+0 [10, 20, 11, 20] points=2000/400 expected=false tier=true bracket=true
+1 [9, 20, 10, 20] points=2000/400 expected=false tier=false bracket=false
+2 [50, 100, 55, 100] points=50000/10000 expected=false tier=true bracket=true
+3 [45, 100, 50, 100] points=50000/10000 expected=false tier=false bracket=false
+4 [150, 300, 165, 300] points=450000/90000 expected=false tier=true bracket=true
+5 [135, 300, 150, 300] points=450000/90000 expected=false tier=false bracket=false
+6 [10, 20, 55, 100] points=10000/2000 expected=false tier=true bracket=true
+7 [45, 100, 150, 300] points=150000/30000 expected=false tier=false bracket=false
+8 [150, 300, 164, 300] points=420000/90000 expected=false tier=false bracket=false
+9 [150, 300, 166, 300] points=480000/90000 expected=true tier=true bracket=true
+10 [9, 20, 12, 20] points=6000/400 expected=true tier=true bracket=true
+# QA410
+
+
+每格：这一路这一段的木桩对池里这一档的敌人；★ = 同段同档（段 k 的木桩按第 k 档的件数与稀有度配，§3.3 的目标带看这一格）。
+
+## 一 胜率
+
+玩家赢的比例。随档应下降、随段应上升
+
+| 段 | 流派 | 档 1 | 档 2 | 档 3 | 档 4 |
+|---|---|---|---|---|---|
+| 1（0～∞ 步） | case0 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case1 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case2 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case3 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case4 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case5 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case6 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case7 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case8 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case9 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case10 | 45%★ | 60% | — | 100% |
+| 1（0～∞ 步） | base | 50%★ | 50% | — | — |
+| 1（0～∞ 步） | variant | 55%★ | 55% | — | — |
+| 2（0～∞ 步） | case0 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case1 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case2 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case3 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case4 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case5 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case6 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case7 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case8 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case9 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case10 | — | 45%★ | — | — |
+| 2（0～∞ 步） | base | — | — | — | — |
+| 2（0～∞ 步） | variant | — | — | — | — |
+| 3（0～∞ 步） | case0 | — | — | — | — |
+| 3（0～∞ 步） | case1 | — | — | — | — |
+| 3（0～∞ 步） | case2 | — | — | — | — |
+| 3（0～∞ 步） | case3 | — | — | — | — |
+| 3（0～∞ 步） | case4 | — | — | — | — |
+| 3（0～∞ 步） | case5 | — | — | — | — |
+| 3（0～∞ 步） | case6 | — | — | — | — |
+| 3（0～∞ 步） | case7 | — | — | — | — |
+| 3（0～∞ 步） | case8 | — | — | — | — |
+| 3（0～∞ 步） | case9 | — | — | — | — |
+| 3（0～∞ 步） | case10 | — | — | — | — |
+| 3（0～∞ 步） | base | — | — | — | — |
+| 3（0～∞ 步） | variant | — | — | — | — |
+| 4（0～∞ 步） | case0 | — | 0% | — | — |
+| 4（0～∞ 步） | case1 | — | 0% | — | — |
+| 4（0～∞ 步） | case2 | — | 0% | — | — |
+| 4（0～∞ 步） | case3 | — | 0% | — | — |
+| 4（0～∞ 步） | case4 | — | 0% | — | — |
+| 4（0～∞ 步） | case5 | — | 0% | — | — |
+| 4（0～∞ 步） | case6 | — | 0% | — | — |
+| 4（0～∞ 步） | case7 | — | 0% | — | — |
+| 4（0～∞ 步） | case8 | — | 0% | — | — |
+| 4（0～∞ 步） | case9 | — | 0% | — | — |
+| 4（0～∞ 步） | case10 | — | 0% | — | — |
+| 4（0～∞ 步） | base | — | — | — | — |
+| 4（0～∞ 步） | variant | — | — | — | — |
+
+
+## 五 兵刃变体
+
+同一份道具、同样的摆法，只差一局的加成；每格是这一路减兵刃（对照）的胜率，百分点。量写死耐力消耗吃打折之后的偏移
+
+| 段 | 变体 | 档 1 | 档 2 | 档 3 | 档 4 |
+|---|---|---|---|---|---|
+| 1（0～∞ 步） | variant | +5 | +5 | — | — |
+| 2（0～∞ 步） | variant | — | — | — | — |
+| 3（0～∞ 步） | variant | — | — | — | — |
+| 4（0～∞ 步） | variant | — | — | — | — |
+
+## 单调性检查
+
+- case0 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case0 档 2：段 1 → 段 2 胜率反降 55% → 50%
+- case2 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case2 档 2：段 1 → 段 2 胜率反降 55% → 50%
+- case4 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case4 档 2：段 1 → 段 2 胜率反降 55% → 50%
+- case6 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case6 档 2：段 1 → 段 2 胜率反降 55% → 50%
+- case9 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case9 档 2：段 1 → 段 2 胜率反降 55% → 50%
+- case10 段 1：档 1 → 档 2 胜率反升 45% → 60%
+- case10 档 2：段 1 → 段 2 胜率反降 60% → 45%
+
+
+exit=0
+
