@@ -139,6 +139,8 @@ func _start() -> void:
 	print("PLAYER_BOARD_OK")
 	quit()
 
+var _dual_cell := 0.0
+
 func _dual(tag: String, dims: Vector2i, ids: Array[StringName], kind := &"") -> void:
 	var screen = ContainerScreen.new()
 	screen.theme = UiTheme.build()
@@ -160,14 +162,22 @@ func _dual(tag: String, dims: Vector2i, ids: Array[StringName], kind := &"") -> 
 	await _capture(tag)
 	var left: Rect2 = screen._source_panel.get_global_rect()
 	var right: Rect2 = screen._pack_panel.get_global_rect()
-	assert(left.position.y == right.position.y and left.end.y == right.end.y)
+	if tag == "small":
+		assert(left.size.y < right.size.y and left.get_center().y == right.get_center().y)
+	else:
+		assert(left.position.y == right.position.y and left.end.y == right.end.y)
+	assert(left.encloses(screen._take_btn.get_global_rect()))
+	if _dual_cell == 0:
+		_dual_cell = screen._loot.cell_px
+	assert(screen._loot.cell_px == _dual_cell)
 	assert(Rect2(Vector2.ZERO, Vector2(stage.size_2d_override)).encloses(left.merge(right)))
 	assert(screen._loot.cell_px == screen._inv.board_view.cell_px)
 	assert(screen.find_children("*", "CharacterCard", true, false).is_empty())
 	if tag == "tall":
+		assert(screen._loot_box.size.y == flow.run.board.size.y * _dual_cell)
 		screen._loot_box.scroll_vertical = 9999
 		await _capture("scrolled")
-		assert(screen._loot_box.scroll_vertical > 0)
+		assert(screen._loot_box.scroll_vertical == (box.size.y - flow.run.board.size.y) * _dual_cell)
 		screen.take_all()
 		await _capture("empty")
 		assert(not screen._take_btn.visible)

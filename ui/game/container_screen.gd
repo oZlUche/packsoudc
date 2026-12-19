@@ -26,7 +26,8 @@ const TOP := 108.0
 const GAP := 22.0
 const FOOT := 166.0
 const LEFT_MIN := 364.0
-const VISIBLE_ROWS := 8
+## 双窗按两个满宽棋盘预留格径，容器变化只改变窗口和滚动范围。
+const SOURCE_COLS := CharacterDef.BOARD_MAX_W
 ## 给顶部拾取结果通知和下沿各留出空间。
 const SCREEN_GAP := 88.0
 var _source_panel: Panel
@@ -97,7 +98,7 @@ func open(payload: Dictionary) -> void:
 	if search_rules != null and not search_rules.reveal_seconds.is_empty():
 		_loot.rules = search_rules
 	_loot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_loot_box = ScrollBox.wrap(_loot, VISIBLE_ROWS)     # 反馈：容器太高时竖向滚动，不撑出窗口
+	_loot_box = ScrollBox.wrap(_loot, flow.run.board.size.y)     # 反馈：容器太高时竖向滚动，不撑出窗口
 	_stage.add_child(_loot_box)
 	# 090：长说明在悬浮提示里，按钮上只写动作（棋盘美术：字画在火漆签上）
 	_take_btn = IconButton.make_art(BRONZE_DIR, "take_all", UiText.t("loot.take_all"), UiText.t("loot.take_all_tip"), take_all)
@@ -229,19 +230,23 @@ func _window(key: String) -> Panel:
 func _fit_cells() -> void:
 	var area := size if size.x > 0 and size.y > 0 else Vector2(1778, 1000)
 	var board := _inv.board_view.inventory.size
-	var source := _container.size if _container != null else Vector2i.ZERO
 	var cols := maxi(CharacterDef.BOARD_MAX_W, board.x)
-	var rows := maxi(board.y, mini(source.y, VISIBLE_ROWS))
+	var rows := maxi(1, board.y)
 	var room := area.x - 64.0 - GAP - (EDGE + SOURCE_EDGE) * 2
-	var width_fit := minf(room / (cols + source.x), (room + 2 * SOURCE_EDGE - LEFT_MIN) / cols)
-	var height_fit := (area.y - HudHost.bar_height_in(get_tree()) - TOP - FOOT - SCREEN_GAP) / maxi(1, rows)
+	var width_fit := minf(room / (cols + SOURCE_COLS), (room + 2 * SOURCE_EDGE - LEFT_MIN) / cols)
+	var height_fit := (area.y - HudHost.bar_height_in(get_tree()) - TOP - FOOT - SCREEN_GAP) / rows
 	var cell := clampf(floorf(minf(width_fit, height_fit)), 36, 96)
 	if _loot.cell_px != cell or _inv.board_view.cell_px != cell:
 		_loot.cell_px = cell
 		_inv.cell_px = cell
 		_inv.board_view.cell_px = cell
-		_loot_box.reset_size()
 		_inv.reset_size()
+	ScrollBox.set_rows(_loot_box, _loot, rows)
+	var wide := _container != null and _container.size.x > SOURCE_COLS
+	_loot_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if wide else ScrollContainer.SCROLL_MODE_DISABLED
+	if wide:
+		_loot_box.custom_minimum_size = _loot_cells_size() + Vector2(14, _loot_box.get_h_scroll_bar().get_combined_minimum_size().y)
+	_loot_box.reset_size()
 
 
 func _source_width() -> float:
@@ -270,7 +275,7 @@ func _loot_cells_size() -> Vector2:
 	if _loot == null or _loot.inventory == null:
 		return Vector2.ZERO
 	var rows := mini(_loot.inventory.size.y, int(_loot_box.get_meta("max_rows", 10)) if _loot_box != null else 10)
-	return Vector2(_loot.inventory.size.x, rows) * _loot.cell_px
+	return Vector2(mini(SOURCE_COLS, _loot.inventory.size.x), rows) * _loot.cell_px
 
 
 ## 按面板左上角的设计像素摆：内容区在面板里的偏移是排版之后才知道的，摆的时候减掉
@@ -286,13 +291,15 @@ func _layout() -> void:
 	var lp := frame_pad(_kind)
 	var pp := frame_pad("player")
 	var split := _source_width()
-	_source_panel.position = -off
-	_source_panel.size = Vector2(split, want.y)
+	var loot_size := _loot_cells_size()
+	var slot := _player_slot()
+	# 至多半高的小容器单独收高，标题和拾取操作随左窗移动。
+	var inset := floorf((slot.y - loot_size.y) * 0.5) if loot_size.y <= slot.y * 0.5 else 0.0
+	_source_panel.position = Vector2(0, inset) - off
+	_source_panel.size = Vector2(split, want.y - inset * 2.0)
 	_pack_panel.position = Vector2(split + GAP, 0) - off
 	_pack_panel.size = Vector2(want.x - split - GAP, want.y)
-	var loot_size := _loot_cells_size()
 	var player_size := Vector2(_inv.board_view.inventory.size) * _inv.board_view.cell_px
-	var slot := _player_slot()
 	var center_y := TOP + maxf(slot.y, loot_size.y) * 0.5
 	var loot_cells := Vector2((split - loot_size.x) * 0.5, center_y - loot_size.y * 0.5).floor() - off
 	_loot_box.position = loot_cells
@@ -302,7 +309,7 @@ func _layout() -> void:
 	_inv.position = player_cells - _inv.board_view.position
 	_place_frame(_player_frame, player_cells, player_size, pp)
 	_place_extras(loot_cells - Vector2(lp, lp), loot_size + Vector2(lp, lp) * 2.0)
-	_take_btn.position = Vector2((split - _take_btn.get_combined_minimum_size().x) * 0.5, want.y - take_mid() - TAKE_INSET - TAKE_VISIBLE * 0.5).floor() - off
+	_take_btn.position = Vector2((split - _take_btn.get_combined_minimum_size().x) * 0.5, want.y - inset - take_mid() - TAKE_INSET - TAKE_VISIBLE * 0.5).floor() - off
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
 		_strip.set_width(slot.x)
 		var x := _pack_panel.position.x + (_pack_panel.size.x - _strip.span_for(slot.x)) * 0.5

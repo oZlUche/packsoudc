@@ -100,6 +100,25 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	screen.take_all()
 	t.eq(box.item_count(), 0, "全部拾取照旧拿完")
 	t.check(not screen._take_btn.visible, "空容器隐藏全部拾取")
+	for dims in [Vector2i(3, 2), Vector2i(9, 6), Vector2i(8, 12), Vector2i(11, 12)]:
+		var other = CS.new()
+		other.flow = f
+		other.font = screen.font
+		other.screen = GameFlow.Screen.LOOT
+		root.add_child(other)
+		other.open({"container": GridInventory.new(dims, 0, false)})
+		var src: Rect2 = other._source_panel.get_rect()
+		var dst: Rect2 = other._pack_panel.get_rect()
+		t.eq(other._loot.cell_px, screen._loot.cell_px, "切换 %s 容器不改变格径" % dims)
+		t.eq(other._inv.board_view.cell_px, screen._loot.cell_px, "玩家棋盘格径不变")
+		t.eq(src.get_center().y, dst.get_center().y, "双窗垂直居中")
+		if dims.y == 2:
+			t.check(src.size.y < dst.size.y, "小窗独立收高")
+		if dims.y == 12:
+			t.eq(other._loot_cells_size().y, board.size.y * screen._loot.cell_px, "长容器按玩家行数滚动")
+		if dims.x > CS.SOURCE_COLS:
+			t.eq(other._loot_box.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO, "超宽容器保留横向滚动")
+		other.queue_free()
 	screen.queue_free()
 	Support.cleanup("boardart")
 
