@@ -78,28 +78,28 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	t.eq(pp, 16.0, "背包外框比格子宽 16")
 	var bleed := lp + CS.FRAME_BLEED
 	t.eq(screen._loot_frame.position, screen._loot_box.position - Vector2(bleed, bleed), "容器外框围着格子")
-	t.eq(screen._loot_frame.size, Vector2(6, 4) * 60.0 + Vector2(bleed, bleed) * 2.0, "容器外框大小 = 格子 + 两边")
+	t.eq(screen._loot_frame.size, Vector2(6, 4) * screen._loot.cell_px + Vector2(bleed, bleed) * 2.0, "容器外框大小 = 格子 + 两边")
 	var board: GridInventory = f.run.board
 	var pb := pp + CS.FRAME_BLEED
-	t.eq(screen._player_frame.size, Vector2(board.size) * 60.0 + Vector2(pb, pb) * 2.0, "背包外框大小 = 格子 + 两边")
-	# 铜面板三屏：外框换 frames_dark（生皮 cells_offset 40、素皮带 24），面板四边 48、中缝 96（loot_v3）
+	t.eq(screen._player_frame.size, Vector2(board.size) * screen._inv.board_view.cell_px + Vector2(pb, pb) * 2.0, "背包外框大小 = 格子 + 两边")
 	t.check(screen._loot_frame.get_global_rect().end.x < screen._player_frame.global_position.x, "左右外框分离")
 	t.check(not screen._inv.board_view.idle_tint, "搜索屏沿用玩家棋盘底色")
-	var loot := Vector2(6, 4) * 60.0 + Vector2(lp, lp) * 2.0
-	var player := Vector2(maxi(CharacterDef.BOARD_MAX_W, board.size.x), board.size.y) * 60.0 + Vector2(pp, pp) * 2.0     # 255 补充一：背包那块位子按九格
-	var take_mid := -(CS.TAKE_AT.y + CS.TAKE_INSET + CS.TAKE_VISIBLE * 0.5)
-	var want := Vector2(CS.EDGE + loot.x + CS.MID + player.x + CS.EDGE,
-		ceilf(maxf(maxf(CS.TOP + loot.y + CS.ABOVE_TAKE + CS.TAKE_VISIBLE + CS.EDGE + 6.0, CS.TOP + player.y + CS.BELOW_PLAYER),
-			CS.TOP + player.y - pp + CS.STRIP_GAP + screen._strip.strip_height() * 0.5 + take_mid)))     # 216：数值栏中线对「全部拾取」
-	t.eq(screen.panel_size(), want, "面板宽高按格子算（%s）" % want)
-	if board.size == Vector2i(8, 6):
-		t.eq(want, Vector2(1188, 566), "255 补充一：背包位子九格 + 6 列容器 = 1188 × 566（七、八、九格的背包一样大）")
-	t.eq(screen.overlay_frame().custom_minimum_size, want, "铜面板按它定大小")
+	var left: Rect2 = screen._source_panel.get_rect()
+	var right: Rect2 = screen._pack_panel.get_rect()
+	t.eq(left.position.y, right.position.y, "双窗顶边对齐")
+	t.eq(left.end.y, right.end.y, "双窗底边对齐")
+	t.eq(right.position.x - left.end.x, CS.GAP, "双窗独立留缝")
+	t.eq(screen._loot.cell_px, screen._inv.board_view.cell_px, "左右同格径")
+	t.check(left.encloses(screen._loot_frame.get_rect()), "容器位于左窗")
+	t.check(right.encloses(screen._player_frame.get_rect()), "玩家棋盘位于右窗")
+	var want := Vector2(right.end.x - left.position.x, left.size.y)
+	t.eq(screen.overlay_frame().custom_minimum_size, want, "双窗按实际内容居中")
 	var side: Vector2 = screen._minimize_btn.custom_minimum_size
 	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position
 	t.eq(screen._minimize_btn.position, Vector2(want.x, 0.0) + CS.CLOSE_AT - side * 0.5 - off, "最小化钮在原关闭钮的位置（最右）")
 	screen.take_all()
 	t.eq(box.item_count(), 0, "全部拾取照旧拿完")
+	t.check(not screen._take_btn.visible, "空容器隐藏全部拾取")
 	screen.queue_free()
 	Support.cleanup("boardart")
 

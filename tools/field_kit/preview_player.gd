@@ -123,16 +123,53 @@ func _start() -> void:
 	win.panel.board_view.set_footprints(true)
 	await _capture("drag")
 	win.free()
+	var ids: Array[StringName] = [&"ale",&"brass_compass",&"steel_axe",&"panacea"]
+	await _dual("loot", Vector2i(6,4), ids)
+	if OS.get_cmdline_user_args().has("--dual"):
+		await _dual("small", Vector2i(3,2), [&"brass_compass",&"emerald",&"ration"], &"search")
+		await _dual("medium", Vector2i(6,4), ids + ([&"smoked_fish",&"emerald",&"silver_brooch",&"blood_ruby"] as Array[StringName]), &"chest")
+		var large: Array[StringName] = []
+		for id in pool:
+			large.append(StringName(id))
+		await _dual("large", Vector2i(9,6), large)
+		await _dual("tall", Vector2i(8,12), large + large, &"search")
 	map.free()
-	var screen = ContainerScreen.new()
-	screen.flow = flow
-	screen.font = UiPalette.cjk_font()
-	screen.screen = GameFlow.Screen.LOOT
-	stage.add_child(screen)
-	screen.open({"container":LootPacker.board_of([&"ale",&"brass_compass",&"steel_axe",&"panacea"] as Array[StringName],Vector2i(6,4),run.items)})
-	await _capture("loot")
-	screen.free()
 	flow = null
 	Support.cleanup(PREFIX)
 	print("PLAYER_BOARD_OK")
 	quit()
+
+func _dual(tag: String, dims: Vector2i, ids: Array[StringName], kind := &"") -> void:
+	var screen = ContainerScreen.new()
+	screen.theme = UiTheme.build()
+	screen.flow = flow
+	screen.font = UiPalette.cjk_font()
+	screen.screen = GameFlow.Screen.LOOT
+	stage.add_child(screen)
+	var box := LootPacker.board_of(ids, dims, flow.run.items)
+	var payload := {"container": box}
+	if kind != &"":
+		var node := MapNode.new()
+		node.type = kind
+		var session := SearchSession.new(node, flow.run.node_rules.search, flow.run.items, RandomNumberGenerator.new())
+		session.haul_box = box
+		payload = {"session": session}
+	screen.open(payload)
+	if tag != "loot":
+		screen._loot.reveal_all()
+	await _capture(tag)
+	var left: Rect2 = screen._source_panel.get_global_rect()
+	var right: Rect2 = screen._pack_panel.get_global_rect()
+	assert(left.position.y == right.position.y and left.end.y == right.end.y)
+	assert(Rect2(Vector2.ZERO, Vector2(stage.size_2d_override)).encloses(left.merge(right)))
+	assert(screen._loot.cell_px == screen._inv.board_view.cell_px)
+	assert(screen.find_children("*", "CharacterCard", true, false).is_empty())
+	if tag == "tall":
+		screen._loot_box.scroll_vertical = 9999
+		await _capture("scrolled")
+		assert(screen._loot_box.scroll_vertical > 0)
+		screen.take_all()
+		await _capture("empty")
+		assert(not screen._take_btn.visible)
+	print(tag, " ", box.size, " ", screen.frame_kind(), " ", screen._source_panel.get_global_rect(), " ", screen._pack_panel.get_global_rect(), " ", screen._loot.cell_px, " ", screen._loot_box.size)
+	screen.free()

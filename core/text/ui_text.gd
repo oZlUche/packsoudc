@@ -11,6 +11,8 @@ const LANGS: Array[String] = ["zh", "en"]
 static var lang: String = "zh"
 
 const TEXT := {
+	"loot.pack_title": {"zh":"我的背包", "en":"My pack"},
+	"loot.search_title": {"zh":"搜索所得", "en":"Search results"},
 	"pack.header_hint": {"zh":"拖动窗口 · 右键查看背包操作", "en":"Drag window · Right-click for pack actions"},
 	"pack.tab_stats": {"zh":"属性", "en":"Stats"},
 	"pack.tab_body": {"zh":"身体", "en":"Body"},

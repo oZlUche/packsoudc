@@ -9,8 +9,7 @@
 ##
 ## 棋盘美术（UI替换美术，作者 2026-10-19 19:02 定稿）：左边容器按种类换外框（搜索 藤编 / 宝箱 铁角或金角 / 敌人战利品 生皮 /
 ## BOSS 黑铁金钉 + 纹章），右边背包细皮带框；外框是九宫格（中段平铺），浅灰内垫在图里，格缝由棋盘视图画。
-## 标题不写字（标题分隔行还在），右上角圆钮：搜索屏两颗 最小化（原「回到地图」）、关闭（原「关闭」）；战利品屏只有一颗
-## 最小化（原「收起」，作者 21:16），在最右那个位置；「全部拾取」是火漆签；快速搜索、状态行、耐力行、火漆签旁的回话行都去掉了。摆位按 `assets/ui/board/layout.json` 的设计像素，见 [method _layout]
+## 两窗共享拖拽层和退出操作。左窗收获，右窗只显示棋盘与整理数据。
 extends GameScreen
 
 const BOARD_DIR := "res://assets/ui/board/"
@@ -21,21 +20,22 @@ const BRONZE_DIR := "res://assets/ui/bronze/"
 const FRAME_BLEED := 8.0
 ## 267：材料节点那枚段头签离收获框左沿多远
 const KIND_TAG_X := 24.0
-## 定稿摆位（面板左上角为原点，设计像素）：外框到面板左右边、外框上沿到面板上沿、两块外框之间。
-## 铜面板：边框 32 + 离内沿 16（作者 16:22「两边组件离边远一点」），没有标题条
-const EDGE := 48.0
-const TOP := 48.0
-const MID := 96.0
-## 背包外框下沿到面板下沿；容器外框下沿到「全部拾取」看得见的上沿；「全部拾取」切图的左上角离面板左下角
-const BELOW_PLAYER := 48.0
-const ABOVE_TAKE := 40.0
-const TAKE_AT := Vector2(43.0, -141.0)
+const EDGE := 40.0
+const SOURCE_EDGE := 56.0
+const TOP := 108.0
+const GAP := 22.0
+const FOOT := 166.0
+const LEFT_MIN := 364.0
+const VISIBLE_ROWS := 8
+## 给顶部拾取结果通知和下沿各留出空间。
+const SCREEN_GAP := 88.0
+var _source_panel: Panel
+var _pack_panel: Panel
+var _fitting := false
 ## 「全部拾取」切图里看得见的那块从切图上沿往下多少、多高（铜面板切图 307 × 104，放大 1.3；字由代码写）
 const TAKE_INSET := 8.0
 const TAKE_VISIBLE := 85.0
-## 右上角圆钮（铜面板 52 × 52）：钮心压在面板右上角的边框上（往里 29, 29）；两颗时最小化在关闭左边 58
-const CLOSE_AT := Vector2(-29.0, 29.0)
-const MINIMIZE_AT := Vector2(-87.0, 29.0)
+const CLOSE_AT := Vector2(-34.0, 34.0)
 ## 216：玩家棋盘下的数值栏，和「全部拾取」看得见的那块同一行（中线对齐）；上沿至少离棋盘格子下沿这么多
 const STRIP_GAP := 22.0
 
@@ -53,7 +53,7 @@ var _strip: StatsStrip = null
 ## 棋盘美术：左边容器的外框种类（`search` / `chest_iron` / `chest_gold` / `corpse` / `boss`）与摆位用的那几块
 var _kind := ""
 var _stage: Control
-var _loot_box: Control
+var _loot_box: ScrollContainer
 var _loot_frame: NinePatchRect
 var _player_frame: NinePatchRect
 var _extras: Array[TextureRect] = []
@@ -76,10 +76,14 @@ func open(payload: Dictionary) -> void:
 	_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.add_child(_stage)
+	_overlay_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
 	_boss = _session == null and flow.run != null and flow.run.boss_cleared
 	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
 	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
+	var title := "node.label.chest" if chest else ("loot.search_title" if _session != null else "trial.loot")
+	_source_panel = _window(title)
+	_pack_panel = _window("loot.pack_title")
 	_loot_frame = _nine(_kind)
 	_stage.add_child(_loot_frame)
 	_player_frame = BoardFrame.player_frame()
@@ -93,7 +97,7 @@ func open(payload: Dictionary) -> void:
 	if search_rules != null and not search_rules.reveal_seconds.is_empty():
 		_loot.rules = search_rules
 	_loot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_loot_box = ScrollBox.wrap(_loot)     # 反馈：容器太高时竖向滚动，不撑出窗口
+	_loot_box = ScrollBox.wrap(_loot, VISIBLE_ROWS)     # 反馈：容器太高时竖向滚动，不撑出窗口
 	_stage.add_child(_loot_box)
 	# 090：长说明在悬浮提示里，按钮上只写动作（棋盘美术：字画在火漆签上）
 	_take_btn = IconButton.make_art(BRONZE_DIR, "take_all", UiText.t("loot.take_all"), UiText.t("loot.take_all_tip"), take_all)
@@ -135,8 +139,11 @@ func open(payload: Dictionary) -> void:
 	if _session != null:
 		_session.searched.connect(_on_searched)
 		_session.haul_changed.connect(func(box: GridInventory):
-			_container = box
-			_loot.inventory = box
+			if _container != box:
+				_container.changed.disconnect(_refresh)
+				_container = box
+				box.changed.connect(_refresh)
+			_refresh()
 			if _inv != null:
 				_inv.quick_target = box
 			_layout())
@@ -152,6 +159,7 @@ func open(payload: Dictionary) -> void:
 		_loot.start_reveal()
 	if flow.run != null and flow.run.board != null:
 		flow.run.board.changed.connect(_refresh)     # 报告 428 第 3 条：背包里换了东西，容器里的淡色小锤跟着变
+	resized.connect(_layout)
 	_stage.item_rect_changed.connect(_layout)
 	_loot.resized.connect(_layout)
 	_inv.board_view.resized.connect(_layout)
@@ -202,19 +210,48 @@ func _corner(art: String, fallback: String, tip: String, on_press: Callable) -> 
 	return b
 
 
-## 这一屏的面板该多大：左右各 [constant EDGE]，中间 [constant MID]；高取两边要的较大的那个（8 列背包 + 6 列容器 = 1188 × 566）
+func _window(key: String) -> Panel:
+	var back := Panel.new()
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("efdbb6")
+	paper.set_corner_radius_all(8)
+	back.add_theme_stylebox_override("panel", paper)
+	_stage.add_child(back)
+	var heading := _label(UiText.t(key), 26, Color("432e21"))
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(heading)
+	heading.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	heading.position.y = 16.0
+	return back
+
+
+func _fit_cells() -> void:
+	var area := size if size.x > 0 and size.y > 0 else Vector2(1778, 1000)
+	var board := _inv.board_view.inventory.size
+	var source := _container.size if _container != null else Vector2i.ZERO
+	var cols := maxi(CharacterDef.BOARD_MAX_W, board.x)
+	var rows := maxi(board.y, mini(source.y, VISIBLE_ROWS))
+	var room := area.x - 64.0 - GAP - (EDGE + SOURCE_EDGE) * 2
+	var width_fit := minf(room / (cols + source.x), (room + 2 * SOURCE_EDGE - LEFT_MIN) / cols)
+	var height_fit := (area.y - HudHost.bar_height_in(get_tree()) - TOP - FOOT - SCREEN_GAP) / maxi(1, rows)
+	var cell := clampf(floorf(minf(width_fit, height_fit)), 36, 96)
+	if _loot.cell_px != cell or _inv.board_view.cell_px != cell:
+		_loot.cell_px = cell
+		_inv.cell_px = cell
+		_inv.board_view.cell_px = cell
+		_loot_box.reset_size()
+		_inv.reset_size()
+
+
+func _source_width() -> float:
+	return maxf(LEFT_MIN, _loot_cells_size().x + SOURCE_EDGE * 2)
+
+
 func panel_size() -> Vector2:
-	var lp := frame_pad(_kind)
-	var pp := frame_pad("player")
-	var loot := _loot_cells_size() + Vector2(lp, lp) * 2.0
-	var player := _player_slot() + Vector2(pp, pp) * 2.0 if _inv != null else Vector2.ZERO
-	var w := EDGE + loot.x + MID + player.x + EDGE
-	if _strip != null and _inv != null:     # 复测 v3.79：棋盘窄、三张签比它宽时面板跟着加宽，签不伸出铜板
-		w += maxf(0.0, _strip.span_for(player.x - pp * 2.0) - (player.x - pp))
-	var h := maxf(TOP + loot.y + ABOVE_TAKE + TAKE_VISIBLE + EDGE + 6.0, TOP + player.y + BELOW_PLAYER)
-	if _strip != null and _inv != null:     # 216：数值栏放得下（中线对齐「全部拾取」，上沿让开棋盘）
-		h = maxf(h, TOP + player.y - pp + STRIP_GAP + _strip.strip_height() * 0.5 + take_mid())
-	return Vector2(w, ceilf(h))     # 「全部拾取」中线是半像素：面板高取整
+	var slot := _player_slot()
+	var right := maxf(slot.x, _strip.span_for(slot.x)) + EDGE * 2
+	return Vector2(_source_width() + GAP + right, TOP + maxf(slot.y, _loot_cells_size().y) + FOOT)
 
 
 ## 255 补充一（作者 10:51）：背包那块位子的格子区 —— 宽永远九格（窄的棋盘在里面居中），高照棋盘
@@ -225,7 +262,7 @@ func _player_slot() -> Vector2:
 
 ## 「全部拾取」看得见那块的中线离面板下沿多高
 static func take_mid() -> float:
-	return -(TAKE_AT.y + TAKE_INSET + TAKE_VISIBLE * 0.5)
+	return 68.0
 
 
 ## 容器那块看得见的格子区（太高时是滚动窗口那么高）
@@ -238,35 +275,43 @@ func _loot_cells_size() -> Vector2:
 
 ## 按面板左上角的设计像素摆：内容区在面板里的偏移是排版之后才知道的，摆的时候减掉
 func _layout() -> void:
-	if _stage == null or _overlay_frame == null or _inv == null:
+	if _stage == null or _overlay_frame == null or _inv == null or _fitting:
 		return
+	_fitting = true
+	_fit_cells()
 	var want := panel_size()
 	if _overlay_frame.custom_minimum_size != want:
 		_overlay_frame.custom_minimum_size = want
 	var off := _stage.global_position - _overlay_frame.global_position
 	var lp := frame_pad(_kind)
 	var pp := frame_pad("player")
-	var loot_cells := Vector2(EDGE + lp, TOP + lp) - off
+	var split := _source_width()
+	_source_panel.position = -off
+	_source_panel.size = Vector2(split, want.y)
+	_pack_panel.position = Vector2(split + GAP, 0) - off
+	_pack_panel.size = Vector2(want.x - split - GAP, want.y)
 	var loot_size := _loot_cells_size()
-	_loot_box.position = loot_cells
-	_place_frame(_loot_frame, loot_cells, loot_size, lp)
 	var player_size := Vector2(_inv.board_view.inventory.size) * _inv.board_view.cell_px
 	var slot := _player_slot()
-	var slot_cells := Vector2(want.x - EDGE - pp - slot.x, TOP + pp) - off
+	var center_y := TOP + maxf(slot.y, loot_size.y) * 0.5
+	var loot_cells := Vector2((split - loot_size.x) * 0.5, center_y - loot_size.y * 0.5).floor() - off
+	_loot_box.position = loot_cells
+	_place_frame(_loot_frame, loot_cells, loot_size, lp)
+	var slot_cells := Vector2(want.x - (_pack_panel.size.x + slot.x) * 0.5, center_y - slot.y * 0.5).floor() - off
 	var player_cells := slot_cells + Vector2(BoardNine.offset_for(_inv.board_view.inventory.size.x, _inv.board_view.cell_px), 0.0)
 	_inv.position = player_cells - _inv.board_view.position
 	_place_frame(_player_frame, player_cells, player_size, pp)
 	_place_extras(loot_cells - Vector2(lp, lp), loot_size + Vector2(lp, lp) * 2.0)
-	_take_btn.position = Vector2(TAKE_AT.x, want.y + TAKE_AT.y) - off
+	_take_btn.position = Vector2((split - _take_btn.get_combined_minimum_size().x) * 0.5, want.y - take_mid() - TAKE_INSET - TAKE_VISIBLE * 0.5).floor() - off
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
 		_strip.set_width(slot.x)
-		var span := _strip.span_for(slot.x)     # 比位子宽：右沿对齐位子外框右沿，往左伸
-		var x := slot_cells.x if span <= slot.x else slot_cells.x + slot.x + pp - span
+		var x := _pack_panel.position.x + (_pack_panel.size.x - _strip.span_for(slot.x)) * 0.5
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
 	# 最右那个位置：搜索屏是【关闭】，战利品屏是【收起】（一屏只有一颗）
 	var right := _close_btn if _close_btn != null else _minimize_btn
 	var side := right.custom_minimum_size
 	right.position = Vector2(want.x, 0.0) + CLOSE_AT - side * 0.5 - off
+	_fitting = false
 
 
 func _place_frame(n: NinePatchRect, cells: Vector2, cells_size: Vector2, pad: float) -> void:
@@ -427,6 +472,8 @@ func _on_container_changed() -> void:
 
 ## 棋盘美术：状态行去掉了，揭示与拿走都画在棋盘上；容器长大了（搜索收获箱换大的）外框跟着摆
 func _refresh() -> void:
+	if _take_btn != null:
+		_take_btn.visible = _container != null and _container.item_count() > 0
 	if _loot != null and _container != null and _loot.inventory != _container:
 		_loot.inventory = _container
 	_sync_pickup_fuse()

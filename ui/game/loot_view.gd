@@ -271,22 +271,22 @@ func _label_visible(item: ItemInstance) -> bool:
 func _draw_silhouette(item: ItemInstance) -> void:
 	var cells := item.cells()
 	var anchor := cell_origin_px(item.origin)
-	ItemPainter.draw_item(self, cells, anchor, CELL, COLOR_SILHOUETTE, COLOR_SILHOUETTE_EDGE)
+	ItemPainter.draw_item(self, cells, anchor, cell_px, COLOR_SILHOUETTE, COLOR_SILHOUETTE_EDGE)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(item.uid)
 	for c in cells:
-		var p := anchor + Vector2(c) * CELL
+		var p := anchor + Vector2(c) * cell_px
 		for i in NOISE_PER_CELL:
-			var q := p + Vector2(rng.randf_range(3.0, CELL - 5.0), rng.randf_range(3.0, CELL - 5.0))
+			var q := p + Vector2(rng.randf_range(3.0, cell_px - 5.0), rng.randf_range(3.0, cell_px - 5.0))
 			draw_rect(Rect2(q, Vector2(2.0, 2.0)), COLOR_NOISE, true)
 	var font := label_font if label_font != null else get_theme_default_font()
-	ItemPainter.draw_label(self, cells, anchor, CELL, "?", font, 16, Color("6b7280"))
+	ItemPainter.draw_label(self, cells, anchor, cell_px, "?", font, 16, Color("6b7280"))
 
 
 ## 当前那件：一圈进度环
 func _draw_progress(item: ItemInstance) -> void:
-	var center := cell_origin_px(item.origin) + Vector2(item.def.shape.size_rotated(item.rotation)) * CELL * 0.5
-	var radius := CELL * 0.38
+	var center := cell_origin_px(item.origin) + Vector2(item.def.shape.size_rotated(item.rotation)) * cell_px * 0.5
+	var radius := cell_px * 0.38
 	UiDraw.ring(self, center, radius, _progress, COLOR_NEXT.darkened(0.4), COLOR_PROGRESS, 3.0, 2.0)
 
 
