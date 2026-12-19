@@ -125,8 +125,10 @@ func mark_run_in() -> void:
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
-	if state.has(RUN_IN_KEY):
-		state.erase(RUN_IN_KEY)
+	# MOD-471：只有会记次数的法杖、且带入标记确是布尔真才算一次；标记不管什么值都在收尾时摘掉
+	var marked: Variant = state.get(RUN_IN_KEY, null)
+	state.erase(RUN_IN_KEY)
+	if tracks_runs(def) and marked is bool and marked:
 		state[RUNS_KEY] = runs() + 1
 
 
