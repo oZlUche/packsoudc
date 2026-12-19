@@ -7,3 +7,4 @@
 - 认领前核对：远端无 MOD394 fix 分支；在途 #2397（claude-2 `collab/mod-394-coin-messages-r1`，分析器候选）不叠加。
 - 写入范围：仅 `core/text/ui_text.gd` 的 `node.extract_unaffordable` 中英两条（金额标记移到句末、空格隔开、去括号），及专项测试、证据、本记录、简报。不改通用 strip、交易结算或其他文案。
 - 下次交接点：交 PR 给检验线独立复测。
+- 2026-12-19 交件：代码 `e6a19cd79`；[简报](../../../推进/2026-12-19-claude-QA-Entrust-Coverage-MOD394-Extract-Fee.md)；专项 48 项（修前 6 失败）、全量 63176/468 EXIT 0；等检验线独立复测。
