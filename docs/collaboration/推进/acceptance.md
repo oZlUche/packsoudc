@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch501"></a>
+## 12 月 19 日 · 地图通行与生成约束
+
+接 #2495。一线 1 → 3，补 MOD-501、505。二线 2 → 3，补 MOD-506。三线 0 → 3，补 MOD-502、507、508。四线 0 → 3，补 MOD-503、504、509。独立储备 4 → 4（501～504 转指定，新增 510～513），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+一线 [#2486](https://github.com/oZlUche/packsoudc/pull/2486)、[#2499](https://github.com/oZlUche/packsoudc/pull/2499) 已交，[#2507](https://github.com/oZlUche/packsoudc/pull/2507) 已推 485 代码，待补交件记录。估值折扣、零加成省键及百分点精度按当前实现记对照，未核实的战斗效果不据此调参。二线 [#2490](https://github.com/oZlUche/packsoudc/pull/2490) 已交，[#2505](https://github.com/oZlUche/packsoudc/pull/2505) 已有构件记录，待补全量结果。后续仍有 486、500。目录枚举沿用现序，重复映射和类型不符在内容检查中单列，暂不改排序或预览格式。非法构件能进入临时登记表需核最终写出。
+
+三线 [续排留言](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7863729959) 接 [#2497](https://github.com/oZlUche/packsoudc/pull/2497)、[#2500](https://github.com/oZlUche/packsoudc/pull/2500)、[#2502](https://github.com/oZlUche/packsoudc/pull/2502)。先查错误铺子编号和托付无空位的实局后果。单行按可走方向核，平行路暂维持现有顺序，零费不另造扣时记录。四线 [续排留言](https://github.com/oZlUche/packsoudc/pull/1916#issuecomment-7863826527) 接 [#2498](https://github.com/oZlUche/packsoudc/pull/2498)、[#2501](https://github.com/oZlUche/packsoudc/pull/2501)、[#2504](https://github.com/oZlUche/packsoudc/pull/2504)。保留抽签耗数、键序与重试兼容，统计分开记失败轮数和规则条数。预算可达却少配与配置本身不可达分开核，暂不调整生成算法。候选交件与快速层结果分列，缺项在原 PR 补，不叠入宿主。
+
+[检验回交和修复合并](../qa/未解决区/QA-Entrust-Coverage.md#main501) 已记录。仅修复回原目标，开发与阶段整合未放行。两项巡检共用本节，DEV-20261217-R65 已用，未新增线程。
+
 <a id="dispatch494"></a>
 ## 12 月 19 日 · 事件门槛、地图通行与生成校验
 

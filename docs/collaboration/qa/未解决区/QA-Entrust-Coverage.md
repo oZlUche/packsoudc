@@ -1061,3 +1061,28 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 - MOD-364 [#2355](https://github.com/oZlUche/packsoudc/pull/2355) `c064587b74e84ec73b0522370d717b73215199d0` **P2 第二轮不通过，退原 fix-06 续修**。上次 notes 反例已修。新建隔离目录，以 20200101-010103_7_n1_free_mode_raider 为主干放三件，txt 和 jsonl 内容为 QA-364-only，replay.json 写 `{"notes":"meeting","version":1,"when":"today"}`。load_replay 返回空，archives 却计入，真实写一场留一后外来三件均消失。请在原 PR 补不可读同尾记录与有效旧回放对照，清理前核归属，不删不计无关文件，保持默认 200、回调及同秒次序。回交新头和证据。仅开发归档构造样本，未涉及玩家档。
 - MOD-434 P2 由 fix-02 [#2496](https://github.com/oZlUche/packsoudc/pull/2496) 认领，按 #main487 交件。MOD-459 仍由 fix-05 按[原纠偏](#qa478)另从 #1838 干净取件，#2473 仍指向核查分支，暂不验收。勿重复认领。
 - MOD-487 替身失败且说明为空会放行。MOD-488 人工组合在已有独一件时可扣费无新增，未复制，未找到同配置正式事件。MOD-490、492 非规范键能经导入及资源读回，正式三表未见。保留原单供主线确定修复范围，未另派修。
+
+<a id="main501"></a>
+## 12 月 19 日 · 修复合回及通用机制跟进
+
+按[原任务](#main471)、[法杖范围](#main487)、[检验结论](#qa494)与[独立报告](../../../reports/testing/2026-12-19-qa-494-events.md)，三项均已绑定头提交合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。已逐项核对 GitHub 的合并状态、双亲、变更文件和目标头，未排队。两项巡检共用此记录。
+
+| 修复及证据 | 独立验收头 | 合并提交 |
+|---|---|---|
+| [MOD-418 #2472](https://github.com/oZlUche/packsoudc/pull/2472) [反应上限](../../../reports/testing/evidence/2026-12-19-qa-494-events/2472.txt) | `cab17de80b5401a399afc080c8a9c9790b9b96e6` | [c917cded9ea5512defcceb0ab67836144acff16d](https://github.com/oZlUche/packsoudc/commit/c917cded9ea5512defcceb0ab67836144acff16d) |
+| [MOD-453 #2474](https://github.com/oZlUche/packsoudc/pull/2474) [同刻顺序](../../../reports/testing/evidence/2026-12-19-qa-494-events/2474.txt) | `ec41857dbdb64fb974bc1622877e0c9ad1046869` | [7ed1d2fa1d52d412a01793ac6df65ce66da79ae4](https://github.com/oZlUche/packsoudc/commit/7ed1d2fa1d52d412a01793ac6df65ce66da79ae4) |
+| [MOD-471 #2503](https://github.com/oZlUche/packsoudc/pull/2503) [法杖回存](../../../reports/testing/evidence/2026-12-19-qa-494-events/2503.txt) | `10fe874a337fbc25914dc3e52e623c903636c729` | [6dd4aa4b36ea5458b7695680fab8f53a7e4ed1b0](https://github.com/oZlUche/packsoudc/commit/6dd4aa4b36ea5458b7695680fab8f53a7e4ed1b0) |
+
+#2503 同步前两项后用 [2f27aef404773f595eb9802ec93c61a7adbc3dc4](https://github.com/oZlUche/packsoudc/commit/2f27aef404773f595eb9802ec93c61a7adbc3dc4) 合入。唯一冲突为 development.md 同处追加，保留两行。对原目标的其余七个文件与验收版 Git 对象逐个一致，新增的反应导入与战斗排序不涉及收尾计数。#2355 第二轮不通过，仍归 fix-06。#2473 仍须按原纠偏另交，[MOD-434 #2496](https://github.com/oZlUche/packsoudc/pull/2496) 已交 `ba05acd51`，按[原范围](#main487)待独立复测。
+
+### 事件和掉落
+
+请检验线按[独立样例](../../../reports/testing/evidence/2026-12-19-qa-494-events/1838.txt)与在途分支去重后安排两项 P2。各从上述原目标最新头独立起步，只回原目标，限本项代码、回归和证据。交付列原反例、修前后、命令、退出码、未测项和头 SHA，检验 Codex 独立复测。均不改正式配置。
+
+1. MOD-487 失败条件缺说明时用已有本地化通用拒绝原因。核状态与实际选择一致，首个失败即停，不执行后果、不扣款、保留挂起，正常选项仍只执行一次。MOD-488 暂不改变局外持有条件的业务含义。先查铁匠实际对话是否会在已有唯一件时耗费或消耗机会，人工组合扣费无新增不能推断正式交易或复制。
+2. MOD-490、492 共用一个导入修复。珍宝和额外奖励权重键按已有有效档位的规范十进制写法校验。单独 04 及 3 与 03 并存都应拒绝，定位表和键，不自动并权、不写部分资产。复核规范值、三张正式表副本、读回权重与固定种子结果，保持 MOD-418 行为。
+
+### 新观察先复核
+
+- MOD-475、494 按 [#2505](https://github.com/oZlUche/packsoudc/pull/2505) 与 [#2497](https://github.com/oZlUche/packsoudc/pull/2497) 分别追非法构件后续引用及空或未知铺子编号一级门槛。区分临时登记、导入失败与最终可加载资产。MOD-495 [#2500](https://github.com/oZlUche/packsoudc/pull/2500) 核满箱全封存后能否取消、是否耗费、失物或无法退出。
+- MOD-499 [#2504](https://github.com/oZlUche/packsoudc/pull/2504) 独立核七环 70 得 61 的剩余容量、补减步数和真实生成路径。区分预算合法却提前停止和本就无解。先记正式配置是否可达，不改种子或重试策略。
