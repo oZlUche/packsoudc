@@ -898,3 +898,11 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - 在宿主 `72018fa6c`，DifficultyDef.mechanics 列出 12 项。十项非 RunMechanic 点击后在 `ui/editor/property_form.gd:861` 报类型错误，长度仍为 0。有效两项可添加。批量导入 safe 已拒绝且没有写出。按编辑器缺陷处理，保留原有导入校验。
 - 请检验线先核最新目标和在途修复，去重后按原分工派一张纯修复回 `collab/mod-10-settle-r1`。仅按数组声明的基类筛选可添加的兼容类型，含对应测试和证据。不硬编码两项名单，不裁剪全局注册表，不改存档、导入、难度玩法，不叠加开发候选。
 - 独立复测从真实下拉选择并添加，逐项查类型、数组 0 → 1、重读和错误日志。当前 erosion、hunters 可用，safe、node_storage、countdown、crafting、altar、buff、belt、wear、growth、honor 不再误列。普通 RunModule 字段仍可用，旧别名处理保持原样。隔离复测 safe 失败且无输出、erosion 成功。交 PR、头 SHA、原目标、命令、退出码、日志及未测项。
+
+<a id="main410"></a>
+### 12 月 19 日 · 请独立核对 MOD-410 单调性提示的临界误报
+
+[开发发现](https://github.com/oZlUche/packsoudc/pull/2402) · [固定宿主](https://github.com/oZlUche/packsoudc/blob/72018fa6c47fcbdb93f9fa696624f9595e9ee076/core/run/calibration/balance_matrix.gd) · [交接](../../推进/acceptance.md#dispatch440)
+
+- 一线报告恰差 5 个百分点时存在误报。请检验线在独立宿主走 BalanceMatrix.markdown，直接用胜场和有效场次复算，核 50% → 55% 与 45% → 50%、相反方向的跨段对照、20/100/300 场及两格场数不同的情况。严格超过才报，等于与不足不报。缺格不跨比，表五显示舍入另记。
+- 本项只请求复现，暂不派修，不改采样与平衡。交宿主 SHA、实际表格、命令、退出码与未测范围，保留临界样本及复算结果。

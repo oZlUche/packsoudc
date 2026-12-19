@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch440"></a>
+## 12 月 19 日 · 通用棋盘编译与胜率边界
+
+接 #2413。一线 #2415 认领 MOD-412 后待接 2 → 3，补 MOD-441。四线 #2414 认领 MOD-432 后待接 2 → 3，补 MOD-440。二、三线各 3 → 3。独立储备 3 → 3（440、441 转指定，新增 443、444），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2402](https://github.com/oZlUche/packsoudc/pull/2402) 已交。校准矩阵严格超过 5 个百分点才报，选胜场与总场次的精确交叉比较，保留相邻格限定，不增加浮点容差。交[检验线定向复现](../qa/未解决区/QA-Entrust-Coverage.md#main410)，表五舍入单列。未授权在候选内改宿主。
+- 四线 [#2414](https://github.com/oZlUche/packsoudc/pull/2414) 已认领。[#2334](https://github.com/oZlUche/packsoudc/pull/2334) 的坏回放样例转入证据工具，原入口仍报错，57 项通过只覆盖保留的测试，不作坏档已修结论。
+
 <a id="dispatch439"></a>
 ## 12 月 19 日 · 通用战斗条件接续
 
