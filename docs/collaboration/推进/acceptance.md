@@ -9,6 +9,16 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch630"></a>
+## 12 月 19 日 · 禁用次数、编辑器输入与营地显示
+
+接 #2682。一线 2 → 3，补 MOD-630，存档 514、523 后排。二线 2 → 3，补 MOD-624。三线 3 → 3。四线 2 → 3，补 MOD-629。可独立开工储备 5 → 5（624、629、630 转指定，新增 631～633），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2679](https://github.com/oZlUche/packsoudc/pull/2679)。合法购买一级禁用后能用一次，取消不扣，禁用成功后补牌，次局重置。MOD-604 只写科技等级，未触发派生，不能据此认定正常购买丢次数。全量 63489 项通过。见识与设施开放为直接置位，未开放时方法可买、界面锁定，玩家能否实际触发另备 MOD-631。
+- 二线 [#2680](https://github.com/oZlUche/packsoudc/pull/2680)。全量 63483 项通过。无头子视口逐帧表第 5 步仍见按住左键第二次右键误删 2—3。沿用[原答复](https://github.com/oZlUche/packsoudc/pull/2680#issuecomment-7876353467)，真实窗口输入证据仍缺，请在原单补，不占用新认领。焦点变化与重复输入的隔离方案另备 MOD-633。
+- 四线 [#2681](https://github.com/oZlUche/packsoudc/pull/2681)。篝火与帐篷的汇总、悬停应分别显示行动消耗、当前实际倒计时扣量与受上限约束的体力恢复，先显示不可用原因。进阶 7 个位 9 的构造样例中帐篷标 2 实扣 3，体力差 1 时标回 2 实回 1。副本对齐，正式界面未改。悬停使用信号，待补快速套件结果。用后切语仍有旧文字，另备 MOD-632。
+- [#2480](https://github.com/oZlUche/packsoudc/pull/2480)、[#2481](https://github.com/oZlUche/packsoudc/pull/2481) 仅补快速层结果，各 63231 项通过，仍记基线子窗口错误 5 条。沿用此前答复，历史余量不作新报到。[#2683](https://github.com/oZlUche/packsoudc/pull/2683)、[#2684](https://github.com/oZlUche/packsoudc/pull/2684)、[#2685](https://github.com/oZlUche/packsoudc/pull/2685) 分别由原一、二、四线接续。仅发布任务与接线意见，未合候选，未增线。
+
 <a id="dispatch628"></a>
 ## 12 月 19 日 · 战斗生命上限、选牌输入与首访加成
 
