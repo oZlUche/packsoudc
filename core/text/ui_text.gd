@@ -1763,6 +1763,7 @@ const TEXT := {
 	"shop.net_receive": {"zh": "你收", "en": "You get"},
 	"shop.net_even": {"zh": "等价交换", "en": "Even trade"},
 	"shop.merchant_short": {"zh": "商人差", "en": "Shop short"},
+	"shop.tray": {"zh": "临时放置", "en": "On ground"},
 	"shop.clear_order": {"zh": "全部撤回", "en": "Undo all"},
 	"shop.deal": {"zh": "成交", "en": "Deal"},     # 290 天秤座
 	"shop.take": {"zh": "拿上秤", "en": "Take"},

@@ -1,9 +1,10 @@
 ## 局内商店排版审阅。默认留空桌，加 --refresh 可检查解锁换货及补差状态。
-## 使用独立临时档和 test_shop_keys 的固定货物种子。测试窗口不执行成交。
+## 使用独立临时档和 test_shop_keys 的固定货物种子。满载场景在截图后用临时档验证成交与取回。
 extends CliTool
 
 const Keys := preload("res://tests/ui/test_shop_keys.gd")
 
+var _fixed: Array = []
 var _out := "user://"
 var _frames := 0
 var _screen = null
@@ -36,6 +37,7 @@ func run() -> void:
 	if _full:
 		_pack(flow.run)
 		_ground = GroundLayer.new()
+		_ground.visible = false
 		_ground.fills_screen = true
 		_ground.stash = flow.run.storage
 		GroundLayer.set_current(_ground)
@@ -47,6 +49,10 @@ func run() -> void:
 	flow.run.events.economy = econ
 	flow.run.events._open_shop(node)
 	_session = flow.run.events.current_shop
+	if _full:
+		var keg := ItemInstance.create(flow.run.items.get_def("ale"))
+		assert(_session.board.try_add(keg))
+		_session._owned[keg.uid] = [keg.origin, keg.rotation, keg.def]
 	_session.refreshes = _refreshes
 	_screen = load("res://ui/game/shop_screen.gd").new()
 	_screen.flow = flow
@@ -67,7 +73,37 @@ func _shot(p_name: String) -> void:
 	var player: Rect2 = _screen._inv.board_view.get_global_rect()
 	assert(merchant.position.y == player.position.y)
 	assert(absf(_screen._scale.get_global_rect().get_center().x - 889.0) <= 1)
-	assert(_screen._clear_btn.visible == (p_name in ["multi.png", "both.png", "ground.png"]))
+	assert(_screen._clear_btn.visible == (p_name in ["multi.png", "both.png", "ground.png", "sizes.png", "overflow.png", "page1.png"]))
+	if _full:
+		var positions := [merchant, player, _screen._scale.get_global_rect()]
+		if _fixed.is_empty():
+			_fixed = positions
+		assert(_fixed == positions)
+		var tray = _screen._tray
+		assert(tray.visible == (not _screen.flow.run.storage.items().is_empty()))
+		if tray.visible:
+			assert(not tray.get_global_rect().intersects(_screen._clear_btn.get_global_rect()))
+			assert(not tray.get_global_rect().intersects(_screen._pouch.get_global_rect()))
+			if p_name == "sizes.png":
+				assert(tray.pages.size() == 1 and tray.pages[0].size() == 5)
+			var covered := {}
+			for sheet in tray.pages:
+				var areas: Array[Rect2] = []
+				for uid in sheet:
+					assert(not covered.has(uid))
+					covered[uid] = true
+					var rect: Rect2 = sheet[uid].rect
+					assert(Rect2(Vector2.ZERO, tray.size).encloses(rect))
+					for other in areas:
+						assert(not rect.intersects(other))
+					areas.append(rect)
+			assert(covered.size() == _screen.flow.run.storage.items().size())
+			for uid in tray.pages[tray.page]:
+				var center: Vector2 = tray.item_rect(uid).get_center()
+				assert(tray.uid_at_local(center) == uid)
+				var it: ItemInstance = tray.stash.get_item(uid)
+				assert(it.def.cells_rotated(it.rotation).has(tray.grab_cell_at(uid, center)))
+			print("TRAY ", tray.page + 1, "/", tray.pages.size(), " ", covered.size())
 	var img := _stage.get_texture().get_image()
 	assert(img.get_size() == Vector2i(1920, 1080))
 	assert(img.save_png(_out.path_join(p_name)) == OK)
@@ -183,10 +219,27 @@ func _full_tick() -> bool:
 		assert(_screen.flow.run.storage.items().size() >= 2)
 	if _frames == 84:
 		_shot("ground.png")
+		for inst in _session.board.items():
+			if inst.def.id in [&"ale", &"longsword", &"short_spear"]:
+				assert(_screen.take(inst.uid))
+		assert(_session.taken.size() == 5)
+	if _frames == 140:
+		_shot("sizes.png")
+		for inst in _session.board.items():
+			assert(_screen.take(inst.uid))
+	if _frames == 196:
+		assert(_screen._tray.pages.size() == 2)
+		if _screen._tray.page == 0:
+			_screen._tray.following.pressed.emit()
+	if _frames == 199:
+		_shot("overflow.png")
+		_screen._tray.previous.pressed.emit()
+	if _frames == 201:
+		_shot("page1.png")
 		_clear_order()
 		assert(_session.table_empty())
 		assert(_screen.flow.run.storage.items().is_empty())
-	if _frames == 94:
+	if _frames == 206:
 		for item in _screen.flow.run.board.items():
 			if _session.refuse_reason(item) == "" and _session.sell_price_of(item.def, item) <= 100 and item.def.shape.size_rotated(item.rotation) == Vector2i.ONE:
 				if _screen.offer(item.uid) and _session.given.size() == 2:
@@ -194,18 +247,43 @@ func _full_tick() -> bool:
 		_screen.notice_layer().clear()
 		assert(_screen.take(_cheapest().uid))
 		assert(_screen.take(_cheapest().uid))
-	if _frames == 144:
+	if _frames == 236:
 		assert(_session.taken.size() == 2 and _session.given.size() == 2)
 		assert(_session.can_deal())
 		print("MIXED ", _session.goods_left(), " ", _session.goods_right())
 		_shot("multi.png")
 		_clear_order()
-	if _frames == 162:
+	if _frames == 250:
 		assert(_session.table_empty() and _session.active)
 		_shot("clear.png")
+		_verify_pickup()
 		_finish_review()
 		return true
 	return false
+
+func _verify_pickup() -> void:
+	var run: RunState = _screen.flow.run
+	var tray = _screen._tray
+	var item := _cheapest()
+	assert(_screen.take(item.uid))
+	tray._repack()
+	assert(tray.visible and _screen.pending(item.uid))
+	tray.item_double_clicked.emit(tray, item.uid)
+	assert(_session.table_empty() and _session.board.has_item(item.uid))
+	var balance := run.wallet.balance
+	var price := _session.tag_price(item)
+	assert(_screen.take(item.uid))
+	assert(_screen.deal())
+	assert(run.wallet.balance == balance - price and run.storage.has_item(item.uid))
+	assert(not _screen.pending(item.uid))
+	for other in run.board.items():
+		if other.def.shape.size_rotated(other.rotation) == Vector2i.ONE and _screen.offer(other.uid):
+			break
+	tray._repack()
+	tray.item_double_clicked.emit(tray, item.uid)
+	assert(run.board.has_item(item.uid) and run.storage.items().is_empty())
+	print("PICKUP OK ", item.def.id, " ", price)
+
 
 func _clear_order() -> void:
 	var coins: int = _screen.flow.run.wallet.balance

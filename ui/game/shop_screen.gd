@@ -34,8 +34,8 @@ var _inv: InventoryPanelScript
 ## 282：店主
 var npc: NpcBadge = null
 var _sync_queued := false
-## 盖在地上那一层的待成交标记（地上那一层不归这一屏，走的时候摘掉）
-var _ground_marks: Control = null
+const INSET := 88
+var _tray: ShopTray
 ## 457：钱不够时「成交」染的红；上一次是哪一方不够（换了一方才再说一句）
 const SHORT_TINT := Color(1.0, 0.45, 0.4)
 var _short_said: StringName = &""
@@ -52,9 +52,9 @@ func open(payload: Dictionary) -> void:
 	col.add_child(row)
 	# 两侧各占一半，格子首行对齐。商人框内缩 16，玩家框内缩 24。
 	var left := _vbox(18)
-	left.custom_minimum_size.x = COLUMN_WIDTH
+	left.custom_minimum_size.x = COLUMN_WIDTH - INSET
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
+	_inset_column(row, left, "margin_left")
 	var shelf := MarginContainer.new()
 	shelf.add_theme_constant_override("margin_top", 8)
 	shelf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -78,9 +78,9 @@ func open(payload: Dictionary) -> void:
 	BoardFrame.wrap(_view, SHOP_BOARD)
 	# 右：自己的背包（棋盘 + 地上），和商人的棋盘共用一层拖拽；双击自己的东西 = 放上他的棋盘
 	var right := _vbox(0)
-	right.custom_minimum_size.x = COLUMN_WIDTH
+	right.custom_minimum_size.x = COLUMN_WIDTH - INSET
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(right)
+	_inset_column(row, right, "margin_right")
 	_inv = _mount_bag(right, _view, _session.board if _session != null else null)
 	_inv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_drag.drop_outside_to_stash = false     # 店里放到外面 = 放回原处
@@ -90,9 +90,6 @@ func open(payload: Dictionary) -> void:
 	_inv.extra_actions = func(_inst: ItemInstance) -> Array: return []
 	_mark(_view)
 	_mark(_inv.board_view)
-	var ground := GroundLayer.current()
-	if ground != null:
-		_ground_marks = _mark(ground)     # UI设计 11-07：地上的待成交道具也描金
 
 	# 两侧保留等宽空间，让成交和天秤固定在中央。
 	var bottom := _hbox(14)
@@ -132,9 +129,25 @@ func open(payload: Dictionary) -> void:
 		pcol.add_child(_refresh_btn)
 	_clear_btn = ScrollKey.make(UiText.t("shop.clear_order"), clear_order)
 	_clear_btn.name = "ClearOrder"
-	_clear_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 	_clear_btn.visible = false
-	rsec.add_child(_clear_btn)
+	_scale.add_child(_clear_btn)
+	_clear_btn.size = _clear_btn.get_combined_minimum_size()
+	_clear_btn.position = Vector2(_deal_btn.position.x + _deal_btn.size.x + 12, _deal_btn.position.y)
+	_tray = ShopTray.new()
+	pivot.add_child(_tray)
+	_tray.position = Vector2(410, -20)
+	_tray.setup(flow.run.storage, font)
+	_drag.register_view(_tray)
+	_tray.item_double_clicked.connect(func(view: ContainerView, uid: int):
+		if pending(uid):
+			withdraw(uid)
+		else:
+			_inv.quick_move(view, uid))
+	_tray.actions_for = func(uid: int) -> Array:
+		if pending(uid):
+			return [_offer_action(flow.run.storage.get_item(uid))]
+		return [ItemActions.make(&"quick", UiText.t("act.take"), func(): _inv.quick_move(_tray, uid))]
+	_mark(_tray)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
 
@@ -463,10 +476,12 @@ func _mark(view: ContainerView) -> Control:
 	return m
 
 
-func _exit_tree() -> void:
-	if _ground_marks != null and is_instance_valid(_ground_marks):
-		_ground_marks.queue_free()
-	_ground_marks = null
+func _inset_column(row: HBoxContainer, column: Control, side: String) -> void:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override(side, INSET)
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(margin)
+	margin.add_child(column)
 
 
 class PendingMarks extends Control:
@@ -612,3 +627,145 @@ func plate_text(st: Dictionary) -> String:
 	if net == 0:
 		return UiText.t("shop.net_even")
 	return UiText.t("shop.net_pay" if net > 0 else "shop.net_receive") + CoinShort.coin(absi(net))
+
+
+## 商店内按页展示同一份地面物品。横放只改变显示，不写回旋转、落点或背包。
+class ShopTray extends GroundLayer:
+	const CELL := 54.0
+	const GRID := Vector2i(6, 3)
+	const OFFSET := Vector2(10, 40)
+	var pages: Array[Dictionary] = []
+	var page := 0
+	var previous: Button
+	var following: Button
+	var title: Label
+	var last_count := 0
+
+	func setup(items: ItemStash, f: Font) -> void:
+		size = Vector2(344, 212)
+		title = Label.new()
+		title.position = Vector2(12, 5)
+		title.add_theme_font_override("font", f)
+		title.add_theme_font_size_override("font_size", 20)
+		title.add_theme_color_override("font_color", Color("50371e"))
+		add_child(title)
+		previous = _arrow("<", 262, -1)
+		following = _arrow(">", 301, 1)
+		stash = items
+		_repack()
+
+	func _arrow(caption: String, x: int, step: int) -> Button:
+		var b := Button.new()
+		b.text = caption
+		b.position = Vector2(x, 4)
+		b.size = Vector2(33, 32)
+		b.pressed.connect(func():
+			page = clampi(page + step, 0, pages.size() - 1)
+			_update_page())
+		add_child(b)
+		return b
+
+	# 地面模拟由导演持有的全屏层负责。此视图不重复模拟或修改地面坐标。
+	func _sync_norms() -> void:
+		pass
+
+	func wake_bumps(_landed: Array = []) -> void:
+		pass
+
+	func _on_stash_changed() -> void:
+		_repack.call_deferred()
+
+	func _repack() -> void:
+		pages = [{}]
+		var used: Array[Dictionary] = [{}]
+		var ordered := stash.items().duplicate()
+		# 先排大件和长件，空隙留给小物；不改地面清单的实际顺序。
+		ordered.sort_custom(func(a: ItemInstance, b: ItemInstance):
+			var x := a.def.shape.size_rotated(0)
+			var y := b.def.shape.size_rotated(0)
+			if x.x * x.y != y.x * y.y:
+				return x.x * x.y > y.x * y.y
+			if maxi(x.x, x.y) != maxi(y.x, y.y):
+				return maxi(x.x, x.y) > maxi(y.x, y.y)
+			return a.uid < b.uid)
+		for v in ordered:
+			var inst := v as ItemInstance
+			var rot := inst.rotation
+			var span := inst.def.shape.size_rotated(rot)
+			if span.y > span.x:
+				rot = (rot + 1) % 4
+				span = inst.def.shape.size_rotated(rot)
+			var box := Vector2i(mini(span.x, GRID.x), mini(span.y, GRID.y))
+			var index := 0
+			var origin := _space(used[index], box)
+			while origin.x < 0:
+				index += 1
+				if index == pages.size():
+					pages.append({})
+					used.append({})
+				origin = _space(used[index], box)
+			for y in box.y:
+				for x in box.x:
+					used[index][origin + Vector2i(x, y)] = true
+			var cell := CELL * minf(float(box.x) / span.x, float(box.y) / span.y)
+			var extent := Vector2(span) * cell
+			var pos := OFFSET + Vector2(origin) * CELL + (Vector2(box) * CELL - extent) * 0.5
+			pages[index][inst.uid] = {"rect": Rect2(pos, extent), "rot": rot, "cell": cell}
+		page = mini(page, pages.size() - 1)
+		if ordered.size() > last_count:
+			var newest: ItemInstance = stash.items().back()
+			for i in pages.size():
+				if pages[i].has(newest.uid):
+					page = i
+		last_count = ordered.size()
+		_update_page()
+
+	func _space(used: Dictionary, box: Vector2i) -> Vector2i:
+		for y in GRID.y - box.y + 1:
+			for x in GRID.x - box.x + 1:
+				var free := true
+				for dy in box.y:
+					for dx in box.x:
+						if used.has(Vector2i(x + dx, y + dy)):
+							free = false
+				if free:
+					return Vector2i(x, y)
+		return Vector2i(-1, -1)
+
+	func _update_page() -> void:
+		visible = last_count > 0
+		title.text = UiText.t("shop.tray") + "  " + str(last_count)
+		previous.visible = pages.size() > 1
+		following.visible = previous.visible
+		if previous.visible:
+			title.text += "     %d / %d" % [page + 1, pages.size()]
+		previous.disabled = page == 0
+		following.disabled = page == pages.size() - 1
+		queue_redraw()
+
+	func item_rect(uid: int) -> Rect2:
+		return pages[page][uid].rect if not pages.is_empty() and pages[page].has(uid) else Rect2()
+
+	func uid_at_local(p: Vector2) -> int:
+		for uid in pages[page]:
+			if item_rect(uid).has_point(p):
+				return uid
+		return -1
+
+	func grab_cell_at(uid: int, local: Vector2) -> Vector2i:
+		var slot: Dictionary = pages[page][uid]
+		var inst := stash.get_item(uid)
+		var point := Vector2i(((local - item_rect(uid).position) / float(slot.cell)).floor())
+		return inst.def.shape.transform_point(inst.def.shape.untransform_point(point, slot.rot), inst.rotation)
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("dcc192"))
+		draw_rect(Rect2(OFFSET, Vector2(GRID) * CELL), Color("9b724d"))
+		for uid in pages[page]:
+			var inst := stash.get_item(uid)
+			if inst == null:
+				continue
+			var slot: Dictionary = pages[page][uid]
+			var at := item_rect(uid).position
+			if not ItemPainter.draw_art(self, inst.def, slot.rot, at, slot.cell, ItemPainter.runs_tint(inst), Transform2D.IDENTITY, ItemPainter.variant_of(inst)):
+				ItemPainter.draw_item(self, inst.def.cells_rotated(slot.rot), at, slot.cell, ItemPainter.body_color(inst.def, inst.rarity()), ItemPainter.rarity_color(inst.def, inst.rarity()))
