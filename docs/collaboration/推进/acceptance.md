@@ -9,6 +9,18 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch576"></a>
+## 12 月 19 日 · 进图视角、开局选牌与撤离清单
+
+接 #2594。一线 2 → 3，补 MOD-576，存档 514、523 后排。二线 3 → 3。三线 3 → 3。四线 2 → 3，补 MOD-577。可独立开工储备 5 → 5（576、577 转指定，新增 579、580），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 四线 [#2593](https://github.com/oZlUche/packsoudc/pull/2593) [转场记录](https://github.com/oZlUche/packsoudc/blob/6fbc23dea56a13dc2b10088dcf26f274af9ee370/docs/collaboration/推进/工作中/claude-4/MOD-569-evidence/reveal-finish-seed23.md)。开局质变选择等转场结束或跳过后再开放一次，跳过的点击不得选牌，保留原候选和先选再教的顺序。开关动画均以排版稳定后的出生点视角为准，受纸边限位约束，玩家手动调整后不再强制回中。无头测得关闭动画偏离 237～265 像素，种子 31 安全区内无可点邻居，尚不能断定卡死。请检验线用 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 自由模式种子 31 实际渲染，对比自然结束、跳过和关动画的首击、教程遮挡和第一步。分次给宽高仅为构造风险，真实变窗另存 MOD-579。
+- 一线 [#2589](https://github.com/oZlUche/packsoudc/pull/2589) [缩放记录](https://github.com/oZlUche/packsoudc/blob/0581628c209384ccad82d3b04d153dbefcf3f418/docs/collaboration/推进/工作中/claude-1/MOD-568-evidence/a1_zoom_table.md)。73 行与现算法一致。限位优先于鼠标锚点，远端偏移上限在样本中为 166 像素，未误点。保留缩放下限与屏边棋子回中优先。抵达升级走 MOD-576，与开局选牌分开。
+- 二线 [#2592](https://github.com/oZlUche/packsoudc/pull/2592) [换乘记录](https://github.com/oZlUche/packsoudc/blob/39774a25d0e86fa6e1a41a18d189af57e8395803/docs/collaboration/推进/工作中/claude-2/MOD-548-evidence/table.md)。三问依次 A、A、C。三档各 40 种子，有标注的换乘未见保护边丢失。自由模式缺槽 32 次虽可走通，也不承诺保护，不补弧。仅在说明标明原有直连与候选捷径不一定记入换乘表。去保护后大型图种子 26 的兜底弧、去保护且断边概率 0.9 时种子 3 的直连与出口弧出现窗口外绕行，按两种对照分别记录。
+- 检验 [#2596](https://github.com/oZlUche/packsoudc/pull/2596) [撤离核查](../../reports/testing/2026-12-19-qa-564-extract.md)。进仓清单按实际可带出资格列，摞数与件数分开，估值计入数量和耐久。随身、委托、交易未成交和地面物品分别说明去向。金银可带回但搜刮计分为零，估价和成绩分列。余额不足显示差额，不能把预计零余额当成撤离成功。八组设置状态下未见误复制或丢失，商人组是人为并置，不推断自然可达。仅确定显示口径，保留原结算、归属和经济规则。
+
+本轮为静态复核与派单，未运行游戏。修复暂停，不合开发或整合候选。
+
 <a id="dispatch572"></a>
 ## 12 月 19 日 · 环图连边开销、抵达选牌与撤离清单
 
