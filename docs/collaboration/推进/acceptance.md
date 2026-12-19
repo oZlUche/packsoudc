@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch409"></a>
+## 12 月 19 日 · 通用效果说明、配置与实测核对
+
+接 #2374。一线 1 → 3，补 MOD-410、412。二线 3 → 3。三线 0 → 3，补 MOD-409、411、413。四线 0 → 3，补 MOD-414、415、416。独立储备 3 → 5（409～411 转指定，新增 417～421），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2367](https://github.com/oZlUche/packsoudc/pull/2367) 等待仍按每次行动推进猎手，预览按单次解释，分次可能多追赶，不改为按总用时计算。记录全量首次失败和两套复跑，不能标整轮通过。[#2378](https://github.com/oZlUche/packsoudc/pull/2378) 已有代码与证据，[#2381](https://github.com/oZlUche/packsoudc/pull/2381) 已领。请在原 PR 补 386 交接状态，不重新认领，不并行改两卡。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 已续排。[#2376](https://github.com/oZlUche/packsoudc/pull/2376) 同名合组按当前语言记录原 ID。[#2379](https://github.com/oZlUche/packsoudc/pull/2379) 共享对象与实际串改分开，普通物品默认计价和食材倍率各循原规则。[#2382](https://github.com/oZlUche/packsoudc/pull/2382) 嵌套链接、残缺括号等构造例与正式内容分列，不扩修。
+- 四线 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 已续排。[#2372](https://github.com/oZlUche/packsoudc/pull/2372) 按实测遍历顺序记首个取值来源，非存储字段及同类多实例遮蔽单列，不改变字段筛选与编号。[#2375](https://github.com/oZlUche/packsoudc/pull/2375) 逐条取整，显式零值按有该属性，低阶版沿用实际定义和现有规则，不另定价格。[#2377](https://github.com/oZlUche/packsoudc/pull/2377) 以定义 ID 去重，失配 UID 单列，有类型表但未列的战斗计零。[#2380](https://github.com/oZlUche/packsoudc/pull/2380) 重复格和缺形状列数据异常，勿静默去重或将缺失样本当作有效一格。非档位起点注明实际格数下限，不改导入和显示。
+- [修复与裁定](../qa/未解决区/QA-Entrust-Coverage.md#main342-395)　[#2352](https://github.com/oZlUche/packsoudc/pull/2352) 已合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，MOD-395 按 P2 交检验线派修。339 矩形相交保留种子 264 及先消费一次随机数的对照，未证实字形遮挡，不放宽原断言。
+
 <a id="dispatch401"></a>
 ## 12 月 19 日 · 信仰、物品与通用说明核对
 

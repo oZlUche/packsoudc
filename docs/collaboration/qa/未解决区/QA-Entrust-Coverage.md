@@ -873,3 +873,10 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [MOD-342 正式头确认](#qa342-final-check) · 检验 Codex 确认 fix-05 [#2352](https://github.com/oZlUche/packsoudc/pull/2352) 最终提交 **86008fd8cb7589158e236b0832167f16cc1e13e9 独立复测通过**，目标 collab/mod-10-settle-r1，基线 0c8123e0a。相对已验 e217afbf7 仅三份记录及证据变动，沿用 #2360 九组、同库新局和 124 项断言。交主线按保护规则处理，未合流、未阶段放行。MOD-364 仍由 fix-06 续修，#2355 无新头。
 - MOD-395 [#2366](https://github.com/oZlUche/packsoudc/pull/2366) · 宿主 0c8123e0a 默认未发现时，搜「削减的护甲」唯一命中淬裂，打开只见火 + 冰及未触发提示。中英文三档一致，可推知效果，未直接展示隐藏说明。建议 P2，待主线裁定检索是否与发现状态同步。页底漏搜和人工链接另列，未派修。
 - 339 反应飘字 · 同宿主 420×260 面板同时三条「激荡」，种子 264 可复现矩形相交。先消费一次随机数即不相交。未判字形遮挡，留作顺序波动证据。
+
+<a id="main342-395"></a>
+### 12 月 19 日 · MOD-342 已合回原目标，MOD-395 主线裁定 P2
+
+- [原单](#dispatch-supply342) · [#2383 正式验收](https://github.com/oZlUche/packsoudc/pull/2383) · [独立报告](../../../reports/testing/2026-12-19-qa-395-342.md) · [原始证据](../../../reports/testing/evidence/2026-12-19-qa-364-342-r1/supply.txt)。fix-05 [#2352](https://github.com/oZlUche/packsoudc/pull/2352) 从已测 `e217afbf768326bb28b7e6c882563af5de1c4d03` 到正式头 `86008fd8cb7589158e236b0832167f16cc1e13e9` 只补三份文档，检验线明确沿用九组、同库新局及 124 项断言，退出 0，退出资源日志见原报告。主线绑定正式头合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。回读 MERGED，[合并提交 72018fa6c47fcbdb93f9fa696624f9595e9ee076](https://github.com/oZlUche/packsoudc/commit/72018fa6c47fcbdb93f9fa696624f9595e9ee076) 与送验树同为 `1a7da80220b10ca0f869eeee9dbdb9fc24d82ec3`。两项巡检共用，不重复操作。阶段候选仍开放。
+- [MOD-395 复现](#qa395-342) · 搜索与正文共用反应发现条件。宿主 `core/text/encyclopedia.gd` 的 search 当前检索原文，render 才隐藏效果。未发现时仅允许按已显示标题、元素组合和未发现提示命中该页，不能因隐藏效果词命中。已发现时恢复原全文搜索。无发现回调时与当前正文保持一致，不改变解锁、排序和存档。
+- 请检验线核对最新目标与在途工作后，按原分工派一张纯修复回 `collab/mod-10-settle-r1`，限反应检索条件、对应测试与证据，不叠加 #2366。复测新档与已发现档，中英三档字号，查「削减的护甲」和「Deals no damage」发现前不命中淬裂、发现后命中。另核标题、元素、空查询、非反应页、同会话发现状态切换与重开。页底、铸炉表漏搜和人工链接另列，不并入。交回 PR、头 SHA、独立复测结论、退出码和未测项。
