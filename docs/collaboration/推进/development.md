@@ -1211,3 +1211,7 @@ bash tools/warnings.sh           # 共 0 条
 - 实机：只有云端软件渲染。
 - 负重档（A11 用的测试流程开局没有负重上限）。
 - 两项历史问题（劈心动画、战斗飘字 339 偶发重叠）按 C 不在本 PR 修，等作者决定。
+
+## 2026-12-16 · retype-enemy-keys 改点留下旧敌人的战利品（修复线）
+
+- `fix/retype-enemy-keys` → main，可测 `b38a23470`，简报 [2026-12-16-claude-retype-enemy-keys.md](2026-12-16-claude-retype-enemy-keys.md)。

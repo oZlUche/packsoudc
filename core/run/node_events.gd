@@ -270,7 +270,11 @@ func retype(node: MapNode, type: StringName) -> void:
 	node.content["resolved_type"] = String(type)
 	node.content.erase("event")
 	node.content.erase("outcome")
-	for key in ["enemy", "items", "strength", "bags", "bag", "board"]:
+	# retype-enemy-keys: drop every key the old enemy wrote (spoils, build and the beast flag too), the stamps and the
+	# old pre-084 bag keys; before, spoils / build / wild stayed and a new enemy without spoils dropped the old beast's
+	for key in EnemyPlacer.CONTENT_KEYS:
+		node.content.erase(key)
+	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, "bags", "bag"]:
 		node.content.erase(key)
 	if type in [&"battle", &"elite"]:
 		var built := _enemy_for(node, type, _rng_for(node, "retype"))
