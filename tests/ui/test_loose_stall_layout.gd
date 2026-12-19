@@ -51,6 +51,12 @@ static func frame_real_stall(t: TestCase, root: Window) -> void:
 			var b := Rect2((views[j] as Control).position, (views[j] as Control).size)
 			worst = maxf(worst, MP.overlap_share(a, b))
 	t.check(worst <= 0.02, "最大重叠 %.3f（取整误差内）" % worst)
+	var clear := true
+	for price in p.prices():
+		for view in views:
+			if price.get_global_rect().intersects(view.get_global_rect()):
+				clear = false
+	t.check(clear, "满级八个价签均避开全部商品")
 	var spots: Array = p.stage().spots()
 	var ratios: Array = range(views.size()).map(func(i: int) -> float: return (views[i] as InventoryView).cell_px / p.stage().cell_of(spots[p.spot_of(i)]))
 	t.check(ratios.all(func(r: float) -> bool: return absf(r - ratios[0]) < 0.03), "各件缩的比例一样（%s）" % str(ratios))

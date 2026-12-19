@@ -142,13 +142,18 @@ func cell_rect(slot: int) -> Rect2:
 	var c := slot % cols
 	@warning_ignore("integer_division")
 	var r := slot / cols
-	return Rect2(float(g.get("x", 40)) + c * cw + (cw - cell) * 0.5, float(g.get("y", 160)) + r * rh + float(g.get("cell_top", 14)), cell, cell)
+	# 价签尺寸受字体影响，按实际高度留位，商品与价签均落在本行内。
+	var top := float(g.get("cell_top", 14))
+	var tag_height := _prices[slot].size.y if slot < _prices.size() else 0.0
+	var gap := float(stage.layout().get("price_gap", 4))
+	var height := maxf(1, minf(cell, rh - top - gap - 6 - tag_height / maxf(stage.scale_factor(), 0.01)))
+	return Rect2(float(g.get("x", 40)) + c * cw + (cw - cell) * 0.5, float(g.get("y", 160)) + r * rh + top, cell, height)
 
 
 func _place() -> void:
 	if size.x <= 0.0:
 		return
-	var tab_w := TAB_W + TAB_GAP if tabs.visible else 0.0
+	var tab_w := TAB_W + TAB_GAP
 	stage.position = Vector2.ZERO
 	stage.size = Vector2(maxf(0.0, size.x - tab_w), size.y)
 	var k := stage.scale_factor()
@@ -163,14 +168,14 @@ func _place() -> void:
 		var box := Rect2(stage.at(cr.position), cr.size * k)
 		var view := _views[j]
 		var shape := view.inventory.size
-		view.cell_px = maxf(BoardFrame.MIN_SIDE, floorf(minf(box.size.x / shape.x, box.size.y / shape.y)))
+		view.cell_px = maxf(1.0, floorf(minf(box.size.x / shape.x, box.size.y / shape.y)))
 		view.size = view.get_combined_minimum_size()
 		view.position = Vector2(box.get_center().x - view.size.x * 0.5, box.end.y - view.size.y)
 		var price := _prices[j]
 		price.max_w = floorf(float((lay.get("grid", {}) as Dictionary).get("w", 1020)) / maxf(1.0, float((lay.get("grid", {}) as Dictionary).get("cols", 7))) * k) - 4.0
 		price.position = Vector2(box.get_center().x - price.size.x * 0.5, box.end.y + gap)
 	for p in _prices:
-		stage.move_child(p, -1)     # 价签压在货上（大件不挡价签）
+		stage.move_child(p, -1)
 	var d := stage.design_size() * k
 	tabs.position = stage.origin() + Vector2(d.x + TAB_GAP, float((lay.get("grid", {}) as Dictionary).get("y", 160)) * k)
 

@@ -1,5 +1,5 @@
 ## 集市固定摊「按数量买」（作者 2026-12-05）：右键 / 双击一件货弹出的小窗 —— 压暗底下、石板框、标题是货名；
-## 左边那件货，右边两道上限（仓库还放得下几件、金币够买几件，卡住的那道加粗）、数量条（石刻拖条 + 减 / 加 + 输入框 + 1 / 一半 / 最多），
+## 左边那件货，右边两道上限（仓库还放得下几件、金币够买几件，卡住的那道加粗）、数量条（石刻拖条 + 减 / 加 + 输入框 + 1 / 最多），
 ## 底下【买下】（币座键，写总价）和【取消】。Esc = 取消，回车 = 买下。
 ## 加在 [param anchor] 往上最近的 [GameScreen] 上（同 [NoticeModal]）；买不买由持有方的 [member on_buy]（`func(n: int)`）做
 class_name QtyBuyModal
@@ -81,6 +81,8 @@ func _build(def: ItemDef, limits: Dictionary, font: Font) -> void:
 	var side := UiTheme.vbox(8)
 	side.custom_minimum_size.x = SIDE_W
 	note.add_child(side)
+	if limits.has("capacity"):
+		side.add_child(UiTheme.rich_block(SIDE_W, 16, limits["capacity"]))
 	var room := int(limits.get("room", 0))
 	var afford := int(limits.get("afford", 0))
 	var room_binds := room >= 0 and (afford < 0 or room <= afford)
@@ -117,7 +119,6 @@ func _build(def: ItemDef, limits: Dictionary, font: Font) -> void:
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(chips)
 	chips.add_child(_chip("1", func() -> void: set_qty(1), CHIP_W))
-	chips.add_child(_chip(UiText.t("setup.cash_half"), func() -> void: set_qty(maxi(1, int(most / 2.0))), CHIP_W))
 	chips.add_child(_chip(UiText.t("market.qty_max"), func() -> void: set_qty(most), CHIP_W))
 	var keys := UiTheme.hbox(24)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER

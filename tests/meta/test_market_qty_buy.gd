@@ -79,6 +79,12 @@ static func frame_qty_modal(t: TestCase, root: Window) -> void:
 	m.confirm()
 	t.eq(f.meta.warehouse.item_count(), n + 3, "买下 3 件")
 	t.eq(f.meta.funds, price, "扣 3 件的钱")
+	var available := 0
+	var usable := 0
+	for page in f.meta.warehouse.pages:
+		available += page.free_cell_count()
+		usable += page.usable_cell_count()
+	t.eq(p._capacity_text.text, UiText.t("market.capacity") % [available, usable], "买完更新所有仓库页的剩余格数")
 	t.check(not is_instance_valid(m) or m.is_queued_for_deletion() or m.get_parent() == null, "买完关窗")
 	var act: ItemActions.Action = p._listed_action(id)
 	t.eq(act.label, UiText.t("act.buy_coin"), "右键菜单头一颗仍是「买下」（右键 = 它，300）")

@@ -45,7 +45,38 @@ var _id: StringName
 var _panel
 var _remaining := 0
 
+var _shelf := Rect2()
+var _wallet := Rect2()
+
+func _audit(key: String) -> void:
+	var fixed: StallView = _panel.stall_view()
+	var loose: bool = _panel.on_loose()
+	var views: Array = _panel.views() if loose else fixed.views()
+	var prices: Array = _panel.prices() if loose else fixed.prices()
+	var blocked: Array[Control] = [_panel._capacity, _panel.funds_label() if loose else fixed.funds]
+	if loose:
+		blocked.append_array([_panel.refresh_key(), _panel.restock_note(), _panel.npc])
+	else:
+		var bounds := fixed.stage.get_global_rect()
+		if not _shelf.has_area():
+			_shelf = bounds
+			_wallet = fixed.funds.get_global_rect()
+		assert(bounds == _shelf and fixed.funds.get_global_rect() == _wallet)
+	var seen: Array[Rect2] = []
+	for c in blocked + prices + views:
+		var rect: Rect2 = c.get_global_rect()
+		assert(rect.has_area())
+		for prior in seen:
+			assert(not prior.intersects(rect), "%s %s %s %s" % [key, c.name, prior, rect])
+		seen.append(rect)
+	var free := 0
+	for page in _flow.meta.warehouse.pages:
+		free += page.free_cell_count()
+	assert(_panel._capacity_text.text == UiText.t("market.capacity") % [free, 160])
+	print("AUDIT ", key, " ", _panel._capacity_text.text, " ", views.size())
+
 func _shot(key: String) -> void:
+	_audit(key)
 	var img := _stage.get_texture().get_image()
 	assert(img.get_size() == Vector2i(1920, 1080))
 	assert(img.save_png(_out.path_join(key + ".png")) == OK)
@@ -81,11 +112,16 @@ func tick(_delta: float) -> bool:
 		_shot("locked")
 	var order := [&"food", &"arms", &"armor", &"goods", &"remedy"]
 	for i in order.size():
-		if _frames == 43 + 14 * i:
+		if _frames == (80 if i == 2 else 43 + 14 * i):
 			_panel.show_stall(order[i])
 		if _frames == 56 + 14 * i:
 			_shot(order[i])
 			print("PAGES ", order[i], " ", _panel.stall_view().page_count())
+	if _frames in [71, 74, 77]:
+		_panel.stall_view().show_page(1 + floori((_frames - 71) / 3.0))
+	if _frames in [73, 76, 79]:
+		assert(_panel.stall_id() == &"arms" and _panel.stall_view().page == 1 + floori((_frames - 73) / 3.0))
+		_shot("arms%d" % (_panel.stall_view().page + 1))
 	if _frames == 113:
 		for id in _panel.stall_view().ids():
 			if _flow.items.get_def(id).cell_count() == 1:
@@ -98,31 +134,48 @@ func tick(_delta: float) -> bool:
 	if _frames == 128:
 		_shot("batch")
 		_panel.qty_modal.close()
-	if _frames == 132:
+	if _frames == 131:
+		_fill(6)
+	if _frames == 137:
+		var found := false
+		for id in _panel.stall_view().ids():
+			var def := _flow.items.get_def(id)
+			if def.cell_count() == 2:
+				var m: QtyBuyModal = _panel.ask_qty(id)
+				assert(m != null and m.most == 3)
+				m.set_qty(3)
+				found = true
+				print("LIMIT ", id, " ", m.most)
+				break
+		assert(found)
+	if _frames == 151:
+		_shot("six")
+		_panel.qty_modal.close()
+	if _frames == 160:
 		_fill(2)
-	if _frames == 142:
+	if _frames == 170:
 		var m: QtyBuyModal = _panel.ask_qty(_id)
 		assert(m != null and m.most == 2)
 		m.set_qty(2)
-	if _frames == 156:
+	if _frames == 184:
 		_shot("two")
 		_panel.qty_modal.confirm()
-	if _frames == 169:
+	if _frames == 197:
 		assert(_flow.meta.warehouse.room_for(_flow.items.get_def(_id), 1) == 0)
 		_shot("bought")
 		_screen.notice_layer().clear()
 		_remaining = _flow.meta.funds
-	if _frames == 175:
+	if _frames == 203:
 		_shot("full")
 		assert(_panel.ask_qty(_id) == null)
-	if _frames == 189:
+	if _frames == 217:
 		assert(_flow.meta.funds == _remaining)
 		_shot("blocked")
 		_screen.notice_layer().clear()
 		_panel.show_stall(Market.LOOSE)
-	if _frames == 201:
+	if _frames == 229:
 		assert(_panel.buy(2) == UiText.t("market.full"))
-	if _frames == 215:
+	if _frames == 243:
 		assert(_flow.meta.funds == _remaining)
 		_shot("loose_full")
 		MetaSave.remove(_flow.meta_path)
