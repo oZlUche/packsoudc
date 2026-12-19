@@ -4,6 +4,6 @@
 - 承载分支：#1838 `collab/mod-10-settle-r1`，起点 `0c8123e0a3aef9e40d1582c2c22afd79330cb4ed`（裁定指定）。
 - 线程：fix-06（修复线六）· 会话 011mv65c · 认领 2026-12-19T01:05Z
 - 基线：`0c8123e0a` → 唯一分支 `fix/QA-Entrust-Coverage-MOD364-Archive-r1` → PR 目标 `collab/mod-10-settle-r1`
-- 写入范围：BattleTraceWriter 用到的归档选名与保留（`BattleArchive.new_stem` / `prune`）、写入失败时不清理、对应测试与本单证据。保留异步调用约定；不改对局、存档、诊断固定目录、默认上限 200 与三件套格式。
-- 状态：已认领，回读确认后开工。
+- 写入范围：BattleTraceWriter 用到的归档选名与保留（`BattleArchive.new_stem` / `prune`）、对应测试与本单证据。保留异步调用约定；不改对局、存档、诊断固定目录、默认上限 200 与三件套格式。
+- 状态：已交付，代码 `6436ef0c8`，[简报](../../../推进/2026-12-19-claude-QA-Entrust-Coverage-MOD364-Archive.md)，待检验线复测；勿合并。
 - 下一交接点：三场留二、同秒十场留十再留一、逐场留一均留最新（后两组留第十场）；单独同名文本、混放笔记字节不变；写入失败不挤掉上一份；默认 200 上限前后。
