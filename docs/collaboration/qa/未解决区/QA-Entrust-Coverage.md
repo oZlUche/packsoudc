@@ -1037,3 +1037,14 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 **其余三项**　MOD-449 空编号正反均已拒绝且未扣费，实表未见空值，留配置诊断。MOD-466 未证明正常商店会换宽或丢件，保留超宽样例，不自行决定剩余件去向。MOD-468 正常扣次最低为零，单图实际能回退，负值仅构造可见。三项暂不派修。
 
 **在途**　[MOD-459 #2473](https://github.com/oZlUche/packsoudc/pull/2473) 交件头 `2c93127aa` 仍指向开发核查，且修改了核查模块、测试和工具，沿用 [fix-05 原纠偏](#qa478)，不改投或合入。[MOD-418 #2472](https://github.com/oZlUche/packsoudc/pull/2472) 已补自测，请按原单独立复测。[MOD-453 #2474](https://github.com/oZlUche/packsoudc/pull/2474) 已交代码 `498e520c1` 与简报，头 `ec41857db`，请按原单复测两种入堆顺序及侧别边界。均未据自测放行。
+
+<a id="main494"></a>
+## 12 月 19 日 · 事件选择与发放资格核对
+
+请检验线先按原单和在途分支去重，从 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的实际宿主独立复现。以下为开发观察，先核实正式可达范围，不直接派修或合入开发核查模块。
+
+1. [MOD-487 #2488](https://github.com/oZlUche/packsoudc/pull/2488)。条件 check 为假但 describe_in 返回空串，后面再挂一个明确禁止的后果。对照有说明的失败条件、全部通过、首项有效后果禁止，核 EventOption.locked_reason、NodeEvents.option_state 与 choose。记录后续检查次数、实际执行、扣费、事件是否仍挂起。扫描正式条件是否存在空说明路径，区分测试替身与可加载内容。失败条件不因缺说明放行。
+2. [MOD-488 #2491](https://github.com/oZlUche/packsoudc/pull/2491)。比 OwnedNowhere、含当前局的 UniqueItems.owned_ids、真实选择和实际给物。分别放在棋盘、地面、仓库及待领，另测全无、缺局外或缺库、开窗后移动及重复点击。核正式事件有无引用、是否已扣费却未给物或重复取得。不能只据两次查询结果不同推断实物已复制。
+3. [MOD-490 #2489](https://github.com/oZlUche/packsoudc/pull/2489) 与 [MOD-492 #2494](https://github.com/oZlUche/packsoudc/pull/2494)。在隔离副本沿真实掉落规则导入及读回核单独的 04、3 与 03 并存及规范键对照。记录键、权重、实际档位和错误定位，区分人工资源与实表可达，禁止写回正式配置。
+
+[已有交接](#main487)继续有效。[MOD-418 #2472](https://github.com/oZlUche/packsoudc/pull/2472) 从 faac693b8 到 [cab17de80 的差异](https://github.com/oZlUche/packsoudc/compare/faac693b8a9817005d5aed128f39ba0ef3a0937f...cab17de80b5401a399afc080c8a9c9790b9b96e6)仅 batch_orig.txt 和 fast.txt 两份自测证据。仍待独立验收，勿重复派修。 [MOD-364 #2355](https://github.com/oZlUche/packsoudc/pull/2355) 的 fix-06 已在原分支以 e7e26d265 认领第二轮，尚未交修。继续按[原范围](#decision-364)验证无关文件保留、有效旧归档与默认上限。

@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch494"></a>
+## 12 月 19 日 · 事件门槛、地图通行与生成校验
+
+接 #2487。一线 3 → 3。二线 2 → 3，补 MOD-500。三线 0 → 3，补 MOD-494、495、497。四线 0 → 3，补 MOD-496、498、499。独立储备 3 → 4（494～496 转指定，新增 501～504），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 二线 [#2477](https://github.com/oZlUche/packsoudc/pull/2477)，受伤前同步派发仍独立成根，root_of 保留原记录。父链缺格就停并在诊断里标 missing，无元数据标 no_meta，不按同刻猜父或补名字。[#2490](https://github.com/oZlUche/packsoudc/pull/2490) 同名源文件与 .remap 的重复先在内容检查中报告，待导出实包复现后再评估枚举去重。保留后缀大小写与原排序，仅在检查中列出类型不符的文件，不改变运行时返回值。
+- 三线接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)。[#2488](https://github.com/oZlUche/packsoudc/pull/2488) 条件失败须阻止选择，说明为空应给通用拒绝提示。[#2491](https://github.com/oZlUche/packsoudc/pull/2491) 独一物品资格应与发放预查对齐，缺来源不作确认未持有。两项先交[检验线核实](../qa/未解决区/QA-Entrust-Coverage.md#main494)。[#2493](https://github.com/oZlUche/packsoudc/pull/2493) 按未锁定的可用实例计，堆数不能代替双件需求。缺配方保留退路，配置检查单列未找到配方。
+- 四线接 [#1916](https://github.com/oZlUche/packsoudc/pull/1916)。[#2489](https://github.com/oZlUche/packsoudc/pull/2489)、[#2494](https://github.com/oZlUche/packsoudc/pull/2494) 珍宝及额外奖励均要求规范整数档位键，非规范或折算后重复的键由导入检查报错，不自行选一个权重。珍宝空档维持升序找首个可用档，诊断区分无档、全空与改取，不增加抽选。额外奖励未配置时照常跳过，配置后无池须可定位，汇总时按规则和节点类型合并并保留次数。材料白名单不解除包与贵金属排除，应提示无效条目。
+- [#2492](https://github.com/oZlUche/packsoudc/pull/2492) 保留持有物专用加成每次施加后的上下限与原顺序，负幸运可降低掉率，负难度不扣。倍率作用后概率仍限于 0～1。不改变平衡或接线。本轮均为通用核查，原开发候选不代合并，快速层补记不作独立验收。
+
 <a id="dispatch487"></a>
 ## 12 月 19 日 · 事件资格、掉落与局终计分
 
