@@ -221,6 +221,8 @@ const GO_BTN_W := 290.0
 const BACK_BTN_W := 96.0
 ## 右下两颗大键连键距、再空一道：落到键那么低的横条右端让出这么宽（作者 12-10 横条加高）
 const NAV_SIDE := BACK_BTN_W + 16.0 + GO_BTN_W + 16.0
+## QA-Departure-Funds：携款便条下沿离两颗键上沿至少留多少
+const NAV_CLEAR := 12.0
 const BACK_ARROW_R := 22
 ## 第三页的左右两列离屏边再让多少（地图纸的毛边）
 const PAPER_INSET := 36
@@ -726,8 +728,15 @@ func _refresh_cash() -> void:
 func _fit_warehouse() -> void:
 	var room := -1.0
 	if _area != null and _area.size.y > 0.0 and _title != null:
-		room = _area.size.y - PAGE_MARGIN - NAV_ROOM - _title.get_combined_minimum_size().y - PAGE_SEP
+		room = _area.size.y - PAGE_MARGIN - NAV_ROOM - _title.get_combined_minimum_size().y - PAGE_SEP - nav_cut()
 	fit_warehouse_to(room)
+
+
+## QA-Departure-Funds：右下两颗键（离屏边 36、高 [constant NAV_BTN_H]）比内容区底（留 [constant NAV_ROOM]）高出的那段，
+## 再加一道空 [constant NAV_CLEAR]。仓库框底下的携款便条正好在两颗键的正上方：框让出这么多，便条和快捷金额不被键压住（仓库照旧能滚）
+func nav_cut() -> float:
+	var key_h := maxf(NAV_BTN_H, _back_btn.size.y) if _back_btn != null else NAV_BTN_H
+	return maxf(0.0, 36.0 + key_h + NAV_CLEAR - NAV_ROOM)
 
 
 ## [param page_h]：这一页能占多高（负 = 不知道，按格子全高）
