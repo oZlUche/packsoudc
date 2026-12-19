@@ -220,7 +220,7 @@ static func run(sc: Dictionary) -> Dictionary:
 		if str(want) != str(got):
 			bad.append("%s：通知 预期 %s 实得 %s" % [row["op"], want, got])
 		if str(now) != str(row["expect_now"]):
-			bad.append("%s：读数 %s ≠ %s" % [row["op"], now, row["expect_now"]])
+			bad.append("%s：读数 %s != %s" % [row["op"], now, row["expect_now"]])
 		rows.append(row)
 	if tracker.activation_changed.get_connections().size() != 1:
 		bad.append("通知连接数 %d" % tracker.activation_changed.get_connections().size())
