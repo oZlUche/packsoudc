@@ -111,7 +111,7 @@ static func _rotations(def: ItemDef) -> Array:
 
 
 ## 自己的落点判断：盘内、非禁用、要包时每格都有包、没被占（自己记的占格）、准入标签手写
-static func _fits(sc: Dictionary, b: GridInventory, occ: Dictionary, cells: Array[Vector2i], at: Vector2i) -> bool:
+static func _fits(sc: Dictionary, _b: GridInventory, occ: Dictionary, cells: Array[Vector2i], at: Vector2i) -> bool:
 	var sz: Vector2i = sc["size"]
 	for c in cells:
 		var p := at + c
