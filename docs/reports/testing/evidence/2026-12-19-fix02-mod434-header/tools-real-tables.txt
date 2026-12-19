@@ -1,0 +1,2 @@
+tools/gods_xlsx_to_json.gd：神明总表 → JSON：7 位神，改了 0 份。exit 0
+tools/techs_xlsx_to_json.gd：科技表 → JSON：18 个科技、37 份文件，改了 0 份、删了 0 份。exit 0
