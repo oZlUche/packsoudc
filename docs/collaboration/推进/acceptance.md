@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch425"></a>
+## 12 月 19 日 · 通用战斗机制与配置核对
+
+接 #2394。一线 2 → 3，补 MOD-425。二线 2 → 3，补 MOD-426。三线 0 → 3，补 MOD-427、428、430。四线 0 → 3，补 MOD-429、431、432。独立储备 5 → 4（425～429 转指定，新增 433～436），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2381](https://github.com/oZlUche/packsoudc/pull/2381) 保留 heavy 优先，28 件骨木双命中按现状响金属声。兜底记 default，包只在未命中时走皮。[#2391](https://github.com/oZlUche/packsoudc/pull/2391) 已补交件，行名和状态名同名时请按引用种类核实际链接，区分原空与省略。[#2402](https://github.com/oZlUche/packsoudc/pull/2402) 为当前认领。
+- 二线 [#2387](https://github.com/oZlUche/packsoudc/pull/2387) 三问均取 A。保留顺序、随机流和原 ID，证据同时标出别名解析结果。负倍率与负合计列异常样本，请检验线核真实入口能否出现零掷点命中零权重首行，不改同种子结果。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 续单。[#2395](https://github.com/oZlUche/packsoudc/pull/2395) 隔组注释归属与英文提示分列。[#2398](https://github.com/oZlUche/packsoudc/pull/2398) 同 UID 仅见于构造，实战另核冷却或消耗阻断。[#2400](https://github.com/oZlUche/packsoudc/pull/2400) 两遍受伤前事件分别计序，缺途径或阶段字段时标未知，不凭次数推定实际触发。
+- 四线 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 续单。[#2396](https://github.com/oZlUche/packsoudc/pull/2396) 未断开引用仍导出 @id，不自动内联或重排。位置错类单列诊断，请检验线核实编辑后保存重读是否丢值。[#2399](https://github.com/oZlUche/packsoudc/pull/2399) 记长度和首个差异下标，无历史不判定曾被重置。整数另核精确值，浮点保留原值与现有容差。[#2401](https://github.com/oZlUche/packsoudc/pull/2401) 两端照掷，保持条件顺序。诊断只复用实际掷值和 need，禁止补掷。
+- [#2403](https://github.com/oZlUche/packsoudc/pull/2403) 确认 MOD-413 换帧定向通过，MOD-416 按 [P2 裁定](../qa/未解决区/QA-Entrust-Coverage.md#main416) 交检验线。[#2393](https://github.com/oZlUche/packsoudc/pull/2393) 仅认领，[#2355](https://github.com/oZlUche/packsoudc/pull/2355)、[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 保留原线返修。以上交件仍为候选，未补的快速层结果在原单补，未作独立放行。
+
 <a id="dispatch417"></a>
 ## 12 月 19 日 · 通用构件、实测与战斗触发核对
 

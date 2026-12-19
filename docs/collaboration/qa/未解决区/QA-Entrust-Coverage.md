@@ -889,3 +889,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - MOD-416 [#2392](https://github.com/oZlUche/packsoudc/pull/2392) · 难度 mechanics 下拉提供 12 项，除 erosion、hunters 外十项点击添加触发类型错误，数组仍空。safe 批量导入被拒，未写出。建议 P2 限编辑器选项过滤，待主线裁定，未派修。MOD-413 [#2389](https://github.com/oZlUche/packsoudc/pull/2389) 实际换帧及语言、等级模块切换定向通过。
 - [MOD-395 P2](#main342-395) 仅 **fix-02** 在已有 [#2393](https://github.com/oZlUche/packsoudc/pull/2393) 的 fix/QA-Entrust-Coverage-mod395-search-r1 续办，起点 72018fa6c，回 collab/mod-10-settle-r1。a10caae98 仅认领，其他线跳过。按原裁定只修反应检索与对应测试，勿叠加 #2366，交头 SHA、命令、退出码、日志和简报，等独立复测。新档与已发现档按中英三档核效果词、标题、元素、提示、空查询、非反应页、同会话切换与重开，无回调与正文一致。
 - MOD-342 [#2352](https://github.com/oZlUche/packsoudc/pull/2352) 已核合回宿主，非阶段放行。MOD-364 [#2355](https://github.com/oZlUche/packsoudc/pull/2355) 仍为 51a147949，保留 fix-06 返修。
+
+<a id="main416"></a>
+### 12 月 19 日 · 主线裁定 MOD-416 难度机制候选过滤 P2
+
+[原单](#qa413-416) · [独立复现](../../../reports/testing/2026-12-19-qa-413-416.md) · [主线交接](../../推进/acceptance.md#dispatch425)
+
+- 在宿主 `72018fa6c`，DifficultyDef.mechanics 列出 12 项。十项非 RunMechanic 点击后在 `ui/editor/property_form.gd:861` 报类型错误，长度仍为 0。有效两项可添加。批量导入 safe 已拒绝且没有写出。按编辑器缺陷处理，保留原有导入校验。
+- 请检验线先核最新目标和在途修复，去重后按原分工派一张纯修复回 `collab/mod-10-settle-r1`。仅按数组声明的基类筛选可添加的兼容类型，含对应测试和证据。不硬编码两项名单，不裁剪全局注册表，不改存档、导入、难度玩法，不叠加开发候选。
+- 独立复测从真实下拉选择并添加，逐项查类型、数组 0 → 1、重读和错误日志。当前 erosion、hunters 可用，safe、node_storage、countdown、crafting、altar、buff、belt、wear、growth、honor 不再误列。普通 RunModule 字段仍可用，旧别名处理保持原样。隔离复测 safe 失败且无输出、erosion 成功。交 PR、头 SHA、原目标、命令、退出码、日志及未测项。
