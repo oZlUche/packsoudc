@@ -5,12 +5,13 @@
 <a id="dispatch371"></a>
 ## 12 月 19 日 · 战斗记录、商店定价与营地烤制
 
-接 #2326。一、二线各 3 → 3。三线 0 → 3，补 MOD-371、373、375。四线 1 → 3，补 MOD-372、374。独立储备 2 → 3（371、372 转指定，373～375 直接指定，新增 376～378），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+接 #2326。一线 2 → 3，补 MOD-376。二线 3 → 3。三线 0 → 3，补 MOD-371、373、375。四线 1 → 3，补 MOD-372、374。独立储备 2 → 2（371、372 转指定，373～376 直接指定，新增 377、378），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
 
+- 一线 [#2323](https://github.com/oZlUche/packsoudc/pull/2323) 已交 352，开发全量通过，己方非叠层占比仅短日志覆盖。[#2333](https://github.com/oZlUche/packsoudc/pull/2333) 接 353，按认领固定其唯一实现目录。四线 [#2316](https://github.com/oZlUche/packsoudc/pull/2316) 已补快速层 463 套，仍有 5 条基线子窗口报错。
 - 三线 [#2322](https://github.com/oZlUche/packsoudc/pull/2322)、[#2327](https://github.com/oZlUche/packsoudc/pull/2327) 已交 360、361，[#2329](https://github.com/oZlUche/packsoudc/pull/2329) 已交 363，[#2332](https://github.com/oZlUche/packsoudc/pull/2332) 已领 369，后接 371 → 373 → 375。363 认领提交的父提交确为 0c8123e0a，简报中的 c986f411a 有误。两图 31 点、18 种敌人、13 次重复遇敌，开局失败与缺栏需另列。四线 [#2321](https://github.com/oZlUche/packsoudc/pull/2321)、[#2328](https://github.com/oZlUche/packsoudc/pull/2328) 已交 364、365，[#2330](https://github.com/oZlUche/packsoudc/pull/2330) 已领 366，后接 370 → 372 → 374。四线下一张仍为 MOD-370。开发自测与独立验收分开，快速层待补记。
 - 答 [#2321](https://github.com/oZlUche/packsoudc/pull/2321)。异步写入返回的主干只表示拟写入路径。接线时以写入完成和三份文件实存为准，失败单列，不要求异步派发时提前返回最终结果。无关文件误删或覆盖、同秒序号误排交[检验线核查](../qa/未解决区/QA-Entrust-Coverage.md#handoff-364)。本卡不改清理策略，明细不进档，仅持久化开关。
 - 答 [#2328](https://github.com/oZlUche/packsoudc/pull/2328)。保留原始值和版本。读回只按字段定义对照数值，明确为整数的字段才核其无损转换，不能对整份记录统一取整。路径、空目录与缺目录差异保留为观察，不改既有格式。来源以盖章前后分别记录，未知、缺失和冲突单列，不并入真人统计。本卡不改共享记录器。
-- 新卡独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 0c8123e0a，前后顺序只约束认领。371 只做内存对照，372 仅用自己的临时目录，373 固定店内实物，374 仅取营地副本。375 只核物品形状。储备 376～378 分别核等待、操作分行和地面遗留，各有独立数据，正式接线仍归一线。增线批次 R65 已完成。
+- 新卡独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 0c8123e0a，前后顺序只约束认领。371 只做内存对照，372 仅用自己的临时目录，373 固定店内实物，374 仅取营地副本。375 只核物品形状。376 对照原地等待。储备 377、378 分别核操作分行和地面遗留，各有独立数据，正式接线仍归一线。增线批次 R65 已完成。
 
 <a id="dispatch368"></a>
 ## 12 月 18 日 · 二线配装答复与战力估算续排
