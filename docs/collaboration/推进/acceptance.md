@@ -9,6 +9,17 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch578"></a>
+## 12 月 19 日 · 编辑器传送边、猎手浮窗与侵蚀预警
+
+接 #2598。一线 2 → 3，补 MOD-579，存档 514、523 后排。二线 2 → 3，补 MOD-578。三线 3 → 3。四线 2 → 3，补 MOD-580。可独立开工储备 5 → 5（578～580 转指定，新增 581～583），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 二线 [#2601](https://github.com/oZlUche/packsoudc/pull/2601) [改边记录](https://github.com/oZlUche/packsoudc/blob/7770363b764f52dbaee44dad851c850bcb288296/docs/collaboration/推进/工作中/claude-2/MOD-557-evidence/table.md)。传送口按 C 在诊断表分列普通口、传送口，同一点可兼有，两类总数按节点去重。保留现有区表格式，区分形态规则的普通口与公共可达性。危险不一按 C 提示混合成员，不自动升档。普通模式按 B 区分 Shift 连边开关的道路类型，普通模式不应误拆传送。右键明确点线另核。现有证据来自公开方法，请检验线独立核对鼠标改边前后传送方向及费用，暂不派修。MOD-581、582 分别备查点选歧义和混合区显示。[#2592](https://github.com/oZlUche/packsoudc/pull/2592) 类缓存两项调整后相关 879 项通过，未据此判全量重跑通过。
+- 四线 [#2597](https://github.com/oZlUche/packsoudc/pull/2597) [猎手记录](https://github.com/oZlUche/packsoudc/blob/a01574a11d5c59b3c1cc5ebd5ed4a00df413b5cf/docs/collaboration/推进/工作中/claude-4/MOD-571-evidence/presence-23-31.md)。种子 23 第 5 步猎手从 19 到 11，旧窗仍显示原信息。未钉住的浮窗在移动落定或服务开关变化时按当前悬停目标重算，无有效目标就收起。钉窗沿用 [#2575](https://github.com/oZlUche/packsoudc/pull/2575) 的快照约定。现有 fight 结束统一发 changed，保留一次刷新，不在 remove 中重复发。四组种子 28 次未见新浮窗泄露隐藏对象，单调 remove 的标记残留与正常战斗分列。无头数据不证明真实鼠标行为或画面通过。[#2380](https://github.com/oZlUche/packsoudc/pull/2380) 仅补旧卡结果，原答复与四线归属不变。
+- 一线 [#2595](https://github.com/oZlUche/packsoudc/pull/2595) [预警记录](https://github.com/oZlUche/packsoudc/blob/40177ecb01147dc084e72d6797653fe0823ff4e6/docs/collaboration/推进/工作中/claude-1/MOD-572-evidence/a1_erosion_table.md)。进阶二 29 行绘制输入相符。等待 25 点从时钟 18 到 43，连续推进两档，不补播已过期预警。停用时保留进度、清空地图带，恢复后按侵蚀时钟继续，终局不显示下次推进。MOD-583 备查操作前能否看清代价。等待时长由测试指定，未证明自然操作一定能跨两档。
+
+按 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 静态核对原入口。上述答复只确定核对标准，未改宿主、未运行游戏。修复仍暂停，开发和整合候选均不合并。
+
 <a id="dispatch576"></a>
 ## 12 月 19 日 · 进图视角、开局选牌与撤离清单
 
