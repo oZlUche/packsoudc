@@ -2,6 +2,13 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="save-priority"></a>
+## 12 月 19 日 · 存档类问题最后处理
+
+**存档类问题处理优先级最低。** 读写、续玩、备份、恢复、迁移和存档对账问题排在其他问题之后。保留原归属、复现证据和验收要求。 既有和新增问题均适用。风险照实报告，旧记录中的高优先级不再决定处理顺序。修复线继续暂停，恢复后也按此顺序执行。
+
+[MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
+
 <a id="dispatch519"></a>
 ## 12 月 19 日 · 存档对账与环图路线
 
@@ -11,7 +18,7 @@
 
 - 一线 [#2516](https://github.com/oZlUche/packsoudc/pull/2516) 实表对照未见偏差，维持合计后取整。二线 [#2514](https://github.com/oZlUche/packsoudc/pull/2514) 正式终局只入账一次，构造重复调用另记，不改结算。[#2524](https://github.com/oZlUche/packsoudc/pull/2524)、[#2523](https://github.com/oZlUche/packsoudc/pull/2523) 分别为两线新认领。
 - 三线 [#2519](https://github.com/oZlUche/packsoudc/pull/2519) 权重总量与相对比例分开核。[#2520](https://github.com/oZlUche/packsoudc/pull/2520) 首轮指定与保底、[#2521](https://github.com/oZlUche/packsoudc/pull/2521) 两档均失败时的报告归属交检验线核正式可达性。四线 [#2510](https://github.com/oZlUche/packsoudc/pull/2510) 已补测，[#2518](https://github.com/oZlUche/packsoudc/pull/2518) 已领。
-- 检验线 [#2522](https://github.com/oZlUche/packsoudc/pull/2522) 复现异常局档回存破坏可用备份，按 P1 优先处理。[#2496](https://github.com/oZlUche/packsoudc/pull/2496) 已通过同头独立复测并合回 `collab/mod-10-settle-r1`（[32052fc55](https://github.com/oZlUche/packsoudc/commit/32052fc551aec37135c5f075f4ffaf86076a74be)），未进入 main。见[检验交接](../qa/未解决区/QA-Entrust-Coverage.md#main519)。以上开发交件不代表验收通过。
+- 检验线 [#2522](https://github.com/oZlUche/packsoudc/pull/2522) 复现异常局档回存破坏可用备份，现按[存档类最低优先级](#save-priority)排期。[#2496](https://github.com/oZlUche/packsoudc/pull/2496) 已通过同头独立复测并合回 `collab/mod-10-settle-r1`（[32052fc55](https://github.com/oZlUche/packsoudc/commit/32052fc551aec37135c5f075f4ffaf86076a74be)），未进入 main。见[检验交接](../qa/未解决区/QA-Entrust-Coverage.md#main519)。以上开发交件不代表验收通过。
 
 <a id="dispatch510"></a>
 ## 12 月 19 日 · 局档兼容、搜索收获与环图生成
