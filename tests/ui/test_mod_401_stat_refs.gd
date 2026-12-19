@@ -57,12 +57,12 @@ static func run_page(t: TestCase) -> void:
 
 
 static func run_lang(t: TestCase) -> void:
-	t.begin("MOD-401 · 切到英文：分隔符换成逗号、表头和行名跟着换；走完语言换回原来的")
+	t.begin("MOD-401 · 切到英文：分隔符换成英文的「, 」、表头和行名跟着换；走完语言换回原来的")
 	UiText.lang = "zh"
 	var zh := M.walk_in("zh")
 	var en := M.walk_in("en")
 	t.eq(UiText.lang, "zh", "语言换回中文")
-	t.check(bool(en["cells_ok"]) and bool(en["sep_ok"]), "英文每格对上，多名用逗号")
+	t.check(bool(en["cells_ok"]) and bool(en["sep_ok"]), "英文每格对上，多名用「, 」分开")
 	t.check(String(en["page"]).contains("[b]Stat[/b]") and String(zh["page"]).contains("[b]属性[/b]"), "表头随语言")
 	t.check(not String(en["rows"][14]["cells"]["name"]).contains("伤害") and String(en["rows"][14]["cells"]["name"]).ends_with(" damage"), "物理那行英文名带 damage")
 	t.eq(en["rows"][11]["cells"]["name"], "Damage taken", "自带名字的行取英文")
