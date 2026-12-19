@@ -9,6 +9,17 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch545"></a>
+## 12 月 19 日 · 大型环图重试、成图份额与实际通路
+
+接 #2550。一线 2 → 3，补 MOD-549，先于存档 514、523。二线 2 → 3，补 MOD-548。三线 0 → 3，补 MOD-545、547、551。四线 1 → 3，补 MOD-546、550。可独立开工储备 3 → 4（545 转指定，新增 552、553），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 四线 [#2543](https://github.com/oZlUche/packsoudc/pull/2543) 的 large 档有 80 个根种子、273 次类型分配，其中 188 次因覆盖拒绝（68.9%）。不能据此计算最终失败率。高分点常被本环休息配额挡住，先由 MOD-546 按根种子查出图代价。暂保留记分方向、同分取小编号、现有配额、休息点位置和相邻修正。单向偏差和相邻改型破坏覆盖仅见于构造对照。[#2552](https://github.com/oZlUche/packsoudc/pull/2552) 只剩一个空位时留给尾段，允许合流共用尽头，仍须过原校验。等长沿用原顺序。
+- 二线 [#2546](https://github.com/oZlUche/packsoudc/pull/2546) 全量 473 套件、63436 项通过。[#2553](https://github.com/oZlUche/packsoudc/pull/2553) 三问均取 A。缺目标槽位时跳过这次换乘，已有直连只补保护也计成功，合流算完成但不伪造边或补写 pivot_links。诊断区分上述情况，实际能否通行交 MOD-548。
+- 三线 [#2549](https://github.com/oZlUche/packsoudc/pull/2549) 保留尽力校准，残差不新增拒图条件。[#2551](https://github.com/oZlUche/packsoudc/pull/2551) 在 985 张图中接回 28 条边，这一步未见入口可达范围缩小，单向反例单列。[#2554](https://github.com/oZlUche/packsoudc/pull/2554) 初配 16202 点中后续改型 1953 点，不能由改型数推断保底失守。MOD-547 按每个阶段的有效分母核算。全零权重越界仍属静态风险。
+- 一线 [#2548](https://github.com/oZlUche/packsoudc/pull/2548) 六组配置共 281 个落子环对照一致，全量 474 套件、63488 项通过。按 [#2558](https://github.com/oZlUche/packsoudc/pull/2558) 认领记录修正 MOD-543 卡片自指，承接 536。通用移动先于存档。[#2541](https://github.com/oZlUche/packsoudc/pull/2541) 对不可达的诊断与正式配置分列。
+- [#2556](https://github.com/oZlUche/packsoudc/pull/2556) 在正式地图未发现精英宝箱漏发，强行指定首轮收获的样例单列，不派修。开发交件仍待各线补齐测试证据，不等同独立验收。两项巡检共用本次发布，不另增线，不合开发候选。
+
 <a id="dispatch541"></a>
 ## 12 月 19 日 · 路线组成、实际横走与撤离点
 
