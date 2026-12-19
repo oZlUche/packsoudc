@@ -6,6 +6,7 @@
 ##
 ## 变体（`opts`）：
 ## - `hide`：这几件道具当作没有（[method ItemDatabase.set_locked]，搜索候选就不给）—— M1 的对照组「没有三件新材料」；
+##   统计期间锁定集合整个换成 hide，返回前（含零样本、开局失败）还原成调用前的锁定集合
 ## - `kind_share`：材料节点里「从这一类抽」的份额乘几（上限 1）—— M2「只改目标来源内的材料份额」，同时数被挤掉的别的东西
 class_name MaterialSupplySurvey
 extends RefCounted
@@ -69,6 +70,7 @@ static func haul_of(s: RunState, kind_share: float = 1.0) -> Array[StringName]:
 ## 一章 × 一个变体：{"maps", "failed", "slots": {格: {"maps_with": 几张图至少一件, "counts": [每张图几件]}}, "items": {id: 总件数}, "found": 总件数, "materials": 其中材料类}
 static func survey(chapter: ChapterDef, items: ItemDatabase, enemies: EnemyDatabase, seeds: Array, slot_list: Array, opts: Dictionary = {}) -> Dictionary:
 	var hide: Array = opts.get("hide", [])
+	var prior: Array = items._locked.keys()     # 342：调用方原有的锁定，返回前还原
 	items.set_locked(hide)
 	var out := {"maps": 0, "failed": 0, "slots": {}, "items": {}, "found": 0, "materials": 0}
 	var fits := {}
@@ -99,7 +101,7 @@ static func survey(chapter: ChapterDef, items: ItemDatabase, enemies: EnemyDatab
 			(out["slots"][key]["counts"] as Array).append(n)
 			if n > 0:
 				out["slots"][key]["maps_with"] = int(out["slots"][key]["maps_with"]) + 1
-	items.set_locked([])
+	items.set_locked(prior)
 	return out
 
 
