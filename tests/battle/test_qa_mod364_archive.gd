@@ -58,7 +58,7 @@ static func _kept(dir: String) -> Array:
 	var out := []
 	for stem in BattleArchive.archives(dir):
 		var r := BattleArchive.load_replay(dir.path_join(stem + BattleArchive.REPLAY_EXT))
-		out.append(int(r.get("result", {}).get("duration", 0)) / StatMath.ONE)
+		out.append(roundi(StatMath.to_float(int(r.get("result", {}).get("duration", 0)))))
 	return out
 
 
