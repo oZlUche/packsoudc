@@ -1,0 +1,35 @@
+# 起点 be986b0e5（#1838 collab/mod-10-settle-r1 最新头）+ 代码 96c41dcf7，Godot 4.7.1 headless，HOME=TMPDIR 独立目录
+
+## 新测试 tests/inventory/test_qa_mod471_staff_runs.gd（修复后）
+通过  111 项断言，1 个套件
+（标记缺失 / false / true / 1 / 0 / "true" / null / {} × 普通杖、长剑、寂灭本体；正常出发补真；重复收尾；基石照旧摘；单件存读；
+  棋盘 49 次杖 × 标记缺失 / 假 / 真 × 是否正常出发补记 → 回仓库 → 局外存读 → 再上棋盘，核次数、无残留标记、变黑、献祭）
+
+## 对照：撤回 close_run 改动（= 原缺陷）
+失败  43 / 111（假值与非布尔值让普通杖 49 → 50 并变黑；长剑、寂灭本体带标记也写次数键）
+## 变异 M1：去掉 tracks_runs 条件
+失败  4 / 111
+## 变异 M2：去掉「is bool」只看真假（1、"true" 会被当真）
+失败  4 / 111
+
+## 相关套件 bash tools/test.sh --related qa_mod471_staff_runs jimie p04_rules god_earth warehouse unique save_reliability
+通过  821 项断言，10 个套件；SCRIPT ERROR 0；EXIT=0
+## 静态警告：共 0 条
+
+## 检验线原探针 entry.txt 的 staff 段（前 89 行，未改，临时放根目录，不提交），修复后输出：
+magic_staff <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff <null> seed true before { "runs": 49.0, "run_in": true, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff false seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+ale <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale <null> seed true before { "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale false seed true before { "run_in": false, "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed true before { "run_in": true, "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff true seed false before { "run_in": true, "runs": -3.0 } adopted true after { "runs": 1.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff true seed false before { "run_in": true, "runs": 49.8 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+
+修前（检验线原日志）：magic_staff false seed false 与 ale 各带标记组 after runs 50；magic_staff false 组 black true craft true。修后上表：假标记不再计次，非杖不计；-3 / 49.8 两组为历史次数写法，按裁定不改。
