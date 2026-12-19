@@ -1734,7 +1734,7 @@ const TEXT := {
 	"run.load_step_cost": {"zh": "走一步" + Glossary.COUNTDOWN_WORD + " ×%d", "en": "Countdown ×%d per step"},
 	# —— 221 F5a：node events ——
 	"node.no_option": {"zh": "没有这个选项", "en": "No such option"},
-	"node.extract_unaffordable": {"zh": "付不起这个撤离点的费用（%s），先去挣点钱，或者找别的出口。", "en": "You can't afford this extraction point's fee (%s). Earn some first, or find another way out."},
+	"node.extract_unaffordable": {"zh": "付不起这个撤离点的费用，先去挣点钱，或者找别的出口。 %s", "en": "You can't afford this extraction point's fee. Earn some first, or find another way out. %s"},
 	# —— 221 F5a：hunters ——
 	"hunter.stares": {"zh": "它盯上了你。", "en": "It has its eyes on you."},
 	"hunter.loss_line": {"zh": "\n输了会怎样 —— %s", "en": "\nIf you lose: %s"},

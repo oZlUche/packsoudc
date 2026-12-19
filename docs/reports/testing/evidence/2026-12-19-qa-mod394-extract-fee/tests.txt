@@ -1,0 +1,21 @@
+MOD-394 付费撤离余额不足提示 r1 · fix-05 自测
+基线 collab/mod-10-settle-r1 @ 30fa61dec；代码 e6a19cd79（仅 core/text/ui_text.gd 一条中英文案 + 新测试）
+
+1. 专项测试
+godot --headless --path . --script res://tests/run_tests.gd -- /test_qa_mod394_extract_fee.gd
+→ 修后：通过 48 项断言，1 个套件；退出码 0
+→ 修前（基线文案）：失败 6 / 48（中英纯文本、标签各留空括号，标记不在句末）
+
+2. 变异（各自还原后再跑）
+M1 句末标记前不留空格                  → 2/48 失败
+M2 去掉金额标记                        → 4/48 失败（金币控件丢失）
+M3 中文标记放回句中                    → 1/48 失败
+
+3. 全量
+GODOT=/usr/local/bin/godot bash tools/test.sh --full
+→ 通过 63176 项断言，468 个套件，耗时 1413051 ms
+→ SCRIPT ERROR 数量 0；非预期 ERROR 数量 0；EXIT=0
+
+4. 交件核对
+目标 collab/mod-10-settle-r1 交件时为 30fa61dec。未叠加 #2397。
+未测：图形实窗、提示条排版截图。
