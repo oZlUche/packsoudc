@@ -829,3 +829,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [MOD-364 #2321](https://github.com/oZlUche/packsoudc/pull/2321) · [工作记录](https://github.com/oZlUche/packsoudc/blob/a856e22d9fad246cb7b2af38bb040e990614f472/docs/collaboration/推进/工作中/claude-4/MOD-364.md) · [三场与同秒序号对照](https://github.com/oZlUche/packsoudc/blob/a856e22d9fad246cb7b2af38bb040e990614f472/docs/collaboration/推进/工作中/claude-4/MOD-364-evidence/family.md)。分别放入无关的 0000_notes.txt、与拟写主干同名的单独文本、真实格式的三件套。按小上限写入并 flush，核无关文件字节、路径与保留场次。另测同秒 10 场留 1，区分真实写入和模拟文件名。目录位置为文件时分开记录返回路径、写入结果与回调。预期负向警告单列。须区分专用目录里的人工混放与常规游戏流程。
 - [MOD-365 #2328](https://github.com/oZlUche/packsoudc/pull/2328) 用自造行核来源冲突与旧格式读回，核实际采集入口能否混记来源。 [MOD-360 #2322](https://github.com/oZlUche/packsoudc/pull/2322) 对照竖线格名造成的 Markdown 错列、档序和百分数显示精度，勿直接据显示舍入认定胜率计算有误。
 - [MOD-361 #2327](https://github.com/oZlUche/packsoudc/pull/2327) 对照 burst/2/1 漏件与保底武器替换。备用包留在棋盘但目标件仍未放下仅为代码路径推测，未在该样本复现。不要据此直接改配装规则。
+
+<a id="qa-archive-calibration"></a>
+## 12 月 19 日 · 战斗归档与配装校准独立核查
+
+接[门禁与诊断](#merge-gate-diag)及[归档移交](#handoff-364)，见[报告、脚本与原始日志](../../../reports/testing/2026-12-19-qa-archive-calibration.md)。宿主 #1838 取 0c8123e0a。#2293、#2294 已按复测提交合入宿主，阶段未放行。
+
+- MOD-364 建议 P2，待主线裁定。自造目录同秒写 10 场留 1，统一清理留第 9 场，逐场清理留第 2 场。混放文本可能被删或覆盖。未触碰默认目录，未证实玩家存档受损。建议限定清理对象、避让已有文件并按写入次序保留。尚无修复 PR，修后按两种清理时机复测。
+- MOD-350 离线移件残留邻接效果可翻转胜负。MOD-349 重建丢失部分属性，MOD-361 指定样本漏放长矛，未复现额外备用包滞留。建议配装对照从棋盘重编并记录漏件。
+- MOD-356 非有限值影响区间，MOD-360 竖线破坏表格，MOD-365 手动覆盖来源可混写。建议校验样本、转义格名并按行区分来源。均留原移交，未派修、未作正式对局缺陷归档。
