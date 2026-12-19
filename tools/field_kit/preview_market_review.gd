@@ -4,6 +4,7 @@ extends CliTool
 var _frames := 0
 var _filter_step := 0
 var _goods_step := 0
+var _food_step := 0
 var _out := "user://market_review"
 var _funds := 3000
 var _flow: GameFlow = null
@@ -60,6 +61,20 @@ func _audit(key: String) -> void:
 	if loose:
 		blocked.append_array([_panel.refresh_key(), _panel.restock_note(), _panel.npc])
 	else:
+		var first := fixed.slot_rect(0)
+		var stage := fixed.stage
+		var grid: Dictionary = stage.layout().grid
+		var cabinet := stage.to_local_rect(grid)
+		assert(cabinet.end.y + 40 * stage.scale_factor() <= stage.size.y + 1)
+		assert(views.size() == mini(fixed.per_page(), fixed._defs.size() - fixed.page * fixed.per_page()))
+		for i in fixed.per_page():
+			var slot := fixed.slot_rect(i)
+			assert(slot.size.is_equal_approx(first.size))
+			if i < views.size():
+				var area := Rect2(stage.at(slot.position), slot.size * stage.scale_factor()).grow(1)
+				for c in [views[i], prices[i]]:
+					assert(area.encloses(Rect2(c.position, c.size * c.scale)), "%s %d exceeds %s" % [key, i, area])
+		print("GRID ", key, " ", first.size, " ", fixed.page_count())
 		var bounds := fixed.stage.get_global_rect()
 		if not _shelf.has_area():
 			_shelf = bounds
@@ -117,6 +132,14 @@ func _fill(left: int) -> void:
 	_flow.meta.changed.emit()
 
 func tick(_delta: float) -> bool:
+	if _frames == 56 and _food_step < _panel.stall_view().page_count() * 4:
+		var n := floori(_food_step / 4.0)
+		if _food_step % 4 == 0:
+			_panel.stall_view().show_page(n)
+		if _food_step % 4 == 3:
+			_shot("food%d" % (n + 1))
+		_food_step += 1
+		return false
 	if _frames == 88 and _filter_step < 44:
 		_filter_tick(_filter_step)
 		_filter_step += 1

@@ -1,5 +1,5 @@
 ## 270：集市的固定摊（药铺 / 粮铺 / 兵器铺 / 甲胄铺 / 杂货铺）—— UI替换美术 B 格子柜定稿：通用底图 `market/stall`（1100 × 760，浅面）
-## + `market/stall.json` 的货格（常规 7 列 × 3 行，大格 5 列 × 2 行，一格一件，非武器原尺寸居中、武器按比例适配，格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
+## + `market/stall.json` 的货格（同摊等宽等高，一格一件，非武器原尺寸居中、武器按比例适配，格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
 ## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。多于一页在底图右边外面竖排页签（同仓库的挂牌木签）。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
 ## 买法由持有方给：[member on_buy]（`func(id)`）双击买，[member actions_for]（`func(id) -> Array`）右键菜单
 class_name StallView
@@ -37,7 +37,7 @@ const GROUPS := [&"all", &"single", &"dual", &"two", &"pole", &"range", &"staff"
 var filters := HBoxContainer.new()
 var category: StringName = &"all"
 var _catalogue: Array[ItemDef] = []
-var _pages: Array[Array] = []
+var _stall_id: StringName
 
 static func weapon_group(def: ItemDef) -> StringName:
 	if def.tags.has(&"ammo") or def.tags.has(&"ranged"):
@@ -100,47 +100,10 @@ func _update_listing() -> void:
 		var key: StringName = GROUPS[i]
 		b.visible = key == &"all" or counts.has(key)
 		b.set_pressed_no_signal(key == category)
-	_plan_pages()
+	stage.configure(_stall_id, category, _catalogue)
 	page = clampi(page, 0, page_count() - 1)
 	_build_tabs()
 	_build_page()
-
-
-## 货架格与道具占格不同。原尺寸放不下的非武器合并相邻货位，不修改物品数据。
-func _plan_pages() -> void:
-	_pages = [[]]
-	var grid: Dictionary = stage.layout().get("grid", {"cols": 7})
-	var cols := int(grid.cols)
-	var used := {}
-	for def in _defs:
-		var span := Vector2i.ONE
-		if not def.tags.has(&"weapon") and def.shape != null:
-			var shape := def.shape.size_rotated(0)
-			span.x = 2 if shape.x > (3 if stage.large else 2) else 1
-			span.y = 2 if shape.y > (3 if stage.large else 2) else 1
-		var slot := _first_fit(used, span, cols)
-		if slot < 0:
-			_pages.append([])
-			used.clear()
-			slot = 0
-		for dy in span.y:
-			for dx in span.x:
-				used[slot + dx + dy * cols] = true
-		_pages.back().append({"def": def, "slot": slot, "span": span})
-
-
-func _first_fit(used: Dictionary, span: Vector2i, cols: int) -> int:
-	for slot in per_page():
-		if slot % cols + span.x > cols or slot + (span.y - 1) * cols >= per_page():
-			continue
-		var free := true
-		for dy in span.y:
-			for dx in span.x:
-				if used.has(slot + dx + dy * cols):
-					free = false
-		if free:
-			return slot
-	return -1
 
 
 func _init() -> void:
@@ -160,7 +123,7 @@ func _init() -> void:
 
 ## 摆一个摊：[param defs] 是货单（按顺序），[param price_of] = `func(def) -> int`；换了摊回第一页
 func show_stall(defs: Array[ItemDef], price_of: Callable, coins: int, keep_page: bool = false, stall_id: StringName = &"") -> void:
-	stage.set_large(stall_id == &"arms" or (stall_id in [&"armor", &"remedy"] and defs.size() <= 10))
+	_stall_id = stall_id
 	_catalogue = defs
 	filters.visible = stall_id == &"arms"
 	if not keep_page or not filters.visible:
@@ -178,7 +141,7 @@ func per_page() -> int:
 
 
 func page_count() -> int:
-	return maxi(1, _pages.size())
+	return maxi(1, ceili(float(_defs.size()) / per_page()))
 
 
 func show_page(i: int) -> void:
@@ -218,13 +181,9 @@ func _build_page() -> void:
 	_views.clear()
 	_prices.clear()
 	_ids.clear()
-	stage.merged.clear()
-	for entry in _pages[page]:
-		if entry.span != Vector2i.ONE:
-			stage.merged.append(entry)
-	stage.queue_redraw()
-	for entry in _pages[page]:
-		var def: ItemDef = entry.def
+	var first := page * per_page()
+	for i in range(first, mini(first + per_page(), _defs.size())):
+		var def := _defs[i]
 		var grid := GridInventory.new(def.shape.size_rotated(0) if def.shape != null else Vector2i.ONE, 0, false)
 		grid.place(ItemInstance.create(def, 0), Vector2i.ZERO, 0)
 		var view := InventoryView.make(grid, font)
@@ -248,31 +207,17 @@ func _build_page() -> void:
 	_place()
 
 
-## 一格的矩形（设计像素）：第 c 列 r 行
+## 每个货位都使用同一个步长，空位、翻页及商品尺寸不改变排版。
+func slot_rect(slot: int) -> Rect2:
+	var grid: Dictionary = stage.layout().grid
+	var step := Vector2(grid.w, grid.h) / Vector2(grid.cols, grid.rows)
+	var index := Vector2(slot % int(grid.cols), floorf(float(slot) / grid.cols))
+	return Rect2(Vector2(grid.x, grid.y) + index * step, step)
+
+
 func cell_rect(slot: int) -> Rect2:
-	var g: Dictionary = stage.layout().get("grid", {})
-	var cols := int(g.get("cols", 7))
-	var rows := int(g.get("rows", 3))
-	var cell := float(g.get("cell", 110))
-	var cw := float(g.get("w", 1020)) / cols
-	var rh := float(g.get("h", 560)) / rows
-	var entry: Dictionary = _pages[page][slot]
-	var span: Vector2i = entry.span
-	var index: int = entry.slot
-	var c := index % cols
-	@warning_ignore("integer_division")
-	var r := index / cols
-	# 价签尺寸受字体影响，按实际高度留位，商品与价签均落在本行内。
-	var top := float(g.get("cell_top", 14))
-	var tag_height := _prices[slot].size.y * _prices[slot].scale.y if slot < _prices.size() else 0.0
-	var gap := float(stage.layout().get("price_gap", 4))
-	var height := maxf(1, minf(cell, rh - top - gap - 6 - tag_height / maxf(stage.scale_factor(), 0.01)))
-	var width := minf(cell, cw - 20)
-	if not entry.def.tags.has(&"weapon"):
-		top = 5 if not stage.large else top
-		height = rh * span.y - top - gap - 5 - tag_height / maxf(stage.scale_factor(), 0.01)
-		width = cw * span.x - 10
-	return Rect2(float(g.get("x", 40)) + c * cw + (cw * span.x - width) * 0.5, float(g.get("y", 160)) + r * rh + top, width, height)
+	var rect := slot_rect(slot)
+	return Rect2(rect.position + Vector2(10, 12), rect.size - Vector2(20, 94))
 
 
 func _place() -> void:
@@ -294,20 +239,19 @@ func _place() -> void:
 		filters.scale = Vector2.ONE * minf(k, 575 * k / maxf(filters.size.x, 1))
 	for j in _views.size():
 		var price := _prices[j]
-		var compact := not stage.large
-		price.scale = Vector2.ONE * (minf(1, 54 * k / price.size.y) if compact else 1.0)
 		var cr := cell_rect(j)
+		price.max_w = floorf(slot_rect(j).size.x - 12)
+		price.scale = Vector2.ONE * minf(k, 70.0 * k / price.size.y)
 		var box := Rect2(stage.at(cr.position), cr.size * k)
 		var view := _views[j]
 		var shape := view.inventory.size
-		var def: ItemDef = _pages[page][j].def
+		var def := _defs[page * per_page() + j]
 		var weapon := def.tags.has(&"weapon")
 		view.cell_px = maxf(1.0, floorf(minf(box.size.x / shape.x, box.size.y / shape.y))) if weapon else InventoryView.CELL
 		view.size = view.get_combined_minimum_size()
 		view.position = Vector2(box.get_center().x - view.size.x * 0.5, box.end.y - view.size.y)
 		if not weapon:
 			view.position = (box.get_center() - view.size * 0.5).round()
-		price.max_w = floorf(float((lay.get("grid", {}) as Dictionary).get("w", 1020)) / maxf(1.0, float((lay.get("grid", {}) as Dictionary).get("cols", 7))) * k) - 4.0
 		price.position = Vector2(box.get_center().x - price.size.x * price.scale.x * 0.5, box.end.y + gap)
 	for p in _prices:
 		stage.move_child(p, -1)
@@ -330,47 +274,62 @@ func ids() -> Array[StringName]:
 
 ## 只重排内柜。复制布局，避免影响其他摊位或共享的美术元数据。
 class ShelfStage extends MarketStage:
-	var standard: Dictionary
-	var large := false
-	var merged: Array = []
-
 	func _init() -> void:
 		super("market/stall", "market/stall")
 		_layout = _layout.duplicate(true)
-		standard = _layout.get("grid", {}).duplicate()
 
-	func set_large(enabled: bool) -> void:
-		if enabled == large:
-			return
-		large = enabled
-		var grid := standard.duplicate()
-		if large:
-			grid.merge({"cols": 5, "rows": 2, "cell": 210}, true)
-		_layout["grid"] = grid
+
+	## 以最高的甲胄柜给所有固定摊统一预留底边，切换时不移动横梁和钱牌。
+	const ARMOR_ROW := 338.0
+
+	func origin() -> Vector2:
+		var base := super.origin()
+		var height := (160.0 + ARMOR_ROW * 2.0 + 40.0 + 16.0) * scale_factor()
+		base.y = clampf(size.y - height, 0.0, maxf(0, base.y))
+		return base
+
+
+	## 以全摊货单确定最小尺寸，不让本页的某件商品单独撑大一个货位。
+	func configure(stall_id: StringName, filter: StringName, catalogue: Array[ItemDef]) -> void:
+		var step := Vector2(204, 280)
+		match stall_id:
+			&"remedy": step = Vector2(156, 216)
+			&"armor": step.y = ARMOR_ROW
+			&"arms":
+				if filter == &"pole":
+					step.x = 168
+			&"food", &"goods": step.y = 216
+		for def in catalogue:
+			if not def.tags.has(&"weapon") and def.shape != null:
+				var span := Vector2(def.shape.size_rotated(0)) * InventoryView.CELL
+				step = step.max(span + Vector2(24, 96))
+		var rows := 3 if stall_id in [&"food", &"goods"] and step.y <= 220 else 2
+		var cols := 5
+		_layout.grid = {"cols": cols, "rows": rows, "x": (1100 - cols * step.x) * 0.5,
+			"y": 160, "w": cols * step.x, "h": rows * step.y}
 		queue_redraw()
 
+
 	func _draw() -> void:
-		super._draw()
-		if not large and merged.is_empty():
-			return
 		var texture := UiTheme.art_cached(_bg)
 		if texture == null:
 			return
-		var bounds := to_local_rect(standard)
 		var grid: Dictionary = _layout.grid
+		var bounds := to_local_rect(grid)
 		var step := bounds.size / Vector2(grid.cols, grid.rows)
 		var k := scale_factor()
-		# 取原柜格间的木色和单格纸面。上下分段绘制，价签下方的纸面高度保持不变。
-		if large:
-			draw_texture_rect_region(texture, bounds, Rect2(183, 166, 5, 170))
-			for y in grid.rows:
-				for x in grid.cols:
-					_draw_slot(texture, bounds.position + Vector2(x, y) * step, step, k)
-		for entry in merged:
-			var start := Vector2(int(entry.slot) % int(grid.cols), floorf(float(entry.slot) / grid.cols))
-			var area := Rect2(bounds.position + start * step, Vector2(entry.span) * step)
-			draw_texture_rect_region(texture, area, Rect2(183, 166, 5, 170))
-			_draw_slot(texture, area.position, area.size, k)
+		# 保留顶棚和横梁，柜体两侧与底座跟随整排尺寸。
+		draw_texture_rect_region(texture, Rect2(origin(), Vector2(1100, 140) * k), Rect2(0, 0, 1100, 140))
+		var start := bounds.position - Vector2(40, 20) * k
+		var h := bounds.size.y + 20 * k
+		draw_texture_rect_region(texture, Rect2(start, Vector2(40 * k, h)), Rect2(0, 140, 40, 580))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(bounds.size.x + 40 * k, 0), Vector2(40 * k, h)), Rect2(1060, 140, 40, 580))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(40 * k, 0), Vector2(bounds.size.x, h)), Rect2(183, 166, 5, 170))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(0, h), Vector2(bounds.size.x + 80 * k, 40 * k)), Rect2(0, 720, 1100, 40))
+		for y in grid.rows:
+			for x in grid.cols:
+				_draw_slot(texture, bounds.position + Vector2(x, y) * step, step, k)
+
 
 	func _draw_slot(texture: Texture2D, origin_px: Vector2, extent: Vector2, k: float) -> void:
 		var pos := origin_px + Vector2(4, 1) * k

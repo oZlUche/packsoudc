@@ -249,8 +249,14 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	var act: ItemActions.Action = p._listed_action(cat[0])
 	t.eq([act.label, act.coin], [UiText.t("act.buy_coin"), Market.price_of(f.market(), f.items.get_def(cat[0]))], "右键「买下」+ 金币价钱")
 	t.eq(sv.per_page(), 10, "药铺两行")
+	var remedy := sv.slot_rect(0).size
 	p.show_stall(&"armor")
 	t.eq(sv.per_page(), 10, "甲胄铺两行")
+	var armor := sv.slot_rect(0).size
+	t.check(armor.x > remedy.x and armor.y > remedy.y, "甲胄货位比药铺宽且高")
+	for i in sv.per_page():
+		t.eq(sv.slot_rect(i).size, armor, "塔盾与普通甲胄共用同一规格")
+	t.eq(sv.ids().size(), Market.catalogue(f.market(), f.items, Market.stall(&"armor"), 3).size(), "满级甲胄一件一格，同页展示")
 	p.show_stall(&"arms")
 	t.eq(sv.per_page(), 10, "兵器铺五列两行")
 	var all_arms: Array[StringName] = []
@@ -261,6 +267,12 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.check(sv.filters.visible, "兵器铺显示筛选")
 	t.eq(StallView.weapon_group(f.items.get_def(&"pendulum_blade")), &"two", "无手数标签的重型钟摆刃归双手")
 	t.eq(StallView.weapon_group(f.items.get_def(&"arrows")), &"range", "弹药归远程")
+	var normal := sv.slot_rect(0).size
+	sv.select_category(&"pole")
+	var pole := sv.slot_rect(0).size
+	t.check(pole.x < normal.x and pole.y == normal.y and sv.page_count() == 1, "长柄减宽不减高")
+	sv.select_category(&"all")
+	t.eq(sv.slot_rect(0).size, normal, "解除筛选恢复列宽")
 	var filtered: Array[StringName] = []
 	for key in StallView.GROUPS.slice(1):
 		sv.select_category(key)
@@ -276,7 +288,7 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 	t.eq(filtered, all_arms, "分类不漏货、不重复")
 	p.show_stall(&"goods")
 	t.check(not sv.filters.visible and sv.category == &"all", "离开兵器铺清除筛选")
-	t.eq(sv.per_page(), 21, "切回杂货铺恢复七列三行")
+	t.eq(sv.per_page(), 10, "杂货铺统一五列两行")
 	var goods := Market.catalogue(f.market(), f.items, Market.stall(&"goods"), 3)
 	t.check(sv.tabs.visible and sv.tabs.get_child_count() == sv.page_count(), "页签在")
 	var shown_goods: Array[StringName] = []
@@ -284,7 +296,7 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 		sv.show_page(i)
 		shown_goods.append_array(sv.ids())
 		t.check(sv.views().all(func(v: InventoryView): return v.cell_px == InventoryView.CELL), "杂货铺原尺寸")
-	t.eq(shown_goods, goods, "合并货位不改变货单和顺序")
+	t.eq(shown_goods, goods, "杂货铺一件一格，货单和顺序不变")
 	t.eq(Bare.audit(s, "market270_stall"), [] as Array[String], "固定摊没有裸字")
 	p.show_stall(Market.LOOSE)
 	t.check(p.stage().visible and not sv.visible, "散货摊：木凉棚")
