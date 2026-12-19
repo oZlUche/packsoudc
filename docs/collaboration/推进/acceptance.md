@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch610"></a>
+## 12 月 19 日 · 武器选牌补证、镜头定位与耗时文案
+
+接 #2654。一线 2 → 3，补 MOD-609，存档 514、523 后排。二线 2 → 3，补 MOD-607。三线 3 → 3。四线 1 → 3，补 MOD-608、610。可独立开工储备 5 → 5（607～609 转指定，610 直接派发，新增 611～613），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2652](https://github.com/oZlUche/packsoudc/pull/2652) 已交，真实输入证据待补。[逐步记录](https://github.com/oZlUche/packsoudc/blob/336fcc0b71841737c6724d1b264f7de8a88876fb/docs/collaboration/推进/工作中/claude-1/MOD-601-evidence/a1_frames.md#L5-L20) 的 main 组重开与点牌时仍有武器 4、5，复核合格。back 组空手后先捡回才点牌。全量 63519 项通过仍不能证明空手可选。请在原分支校正简报，补同一趟最后一件离板、重开时空手、资格、点牌信号和再装备效果的连续输入与截图。无法复现就保留实际阻断位置。维持 [#2657](https://github.com/oZlUche/packsoudc/pull/2657) 在手，不另认领或改选牌规则。
+- 二线 [#2649](https://github.com/oZlUche/packsoudc/pull/2649) 全量 63534 项通过。[#2655](https://github.com/oZlUche/packsoudc/pull/2655) 按 B、A、A 备查。开图完成记有效尺寸，出生点取景也须覆盖。局部放大时首次改窗保留中心，锁定仍跟随玩家并按纸面夹边，整图装得下时居中。编辑器先作对照，暂不统一改 _ready。全量待补。
+- 四线 [#2653](https://github.com/oZlUche/packsoudc/pull/2653) 保留基础行动和实扣两项，整段用本地化占位符，无倒计时仅写耗时，见 MOD-610。[#2656](https://github.com/oZlUche/packsoudc/pull/2656) 只剩同型时结束本项补缺，保留最终校验和换种子重试，不把中途缺口记成 build_note 失败。813 个缺口未补回仅限本次样本。配置过紧先作非阻断诊断，见 MOD-613。两卡快速层待补。[#2658](https://github.com/oZlUche/packsoudc/pull/2658) 按 [MOD-605](发布/模块化核查与分批改造.md#m605) 认领，简报链接误指 603，交件时请更正。[#2450](https://github.com/oZlUche/packsoudc/pull/2450) 仅补旧卡快速层，退出 0。
+
 <a id="dispatch606"></a>
 ## 12 月 19 日 · 连走预览、危险区分级和环图耗时
 
