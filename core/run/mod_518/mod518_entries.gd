@@ -287,7 +287,7 @@ static func real(sd: int, scale: String = "") -> Dictionary:
 	var mapping: Array = []
 	if made != null:
 		if str(Array(made.entry_ids)) != str(last["ids"]):
-			bad.append("成图入口 %s ≠ 最后所选 %s" % [Array(made.entry_ids), last["ids"]])
+			bad.append("成图入口 %s != 最后所选 %s" % [Array(made.entry_ids), last["ids"]])
 		var slot_of := {}
 		for s in last["map"]:
 			slot_of[int(last["map"][s])] = int(s)
@@ -304,7 +304,7 @@ static func real(sd: int, scale: String = "") -> Dictionary:
 				bad.append("入口 %d：所选槽 %s，成图在第 %d 环第 %d 槽" % [id, slot_of.get(id, -1), ring, order])
 			orders.append(order)
 		if RingSpec.slots_of(made, int(last["outer"]), 0) != int(last["slots"]):
-			bad.append("成图最外环槽数 %d ≠ %d" % [RingSpec.slots_of(made, int(last["outer"]), 0), last["slots"]])
+			bad.append("成图最外环槽数 %d != %d" % [RingSpec.slots_of(made, int(last["outer"]), 0), last["slots"]])
 		var v := MapValidation.new()
 		gen._validate_entry_gap(made, v, ring_of)
 		var host_ok := not v.rules().has(&"entry_gap")

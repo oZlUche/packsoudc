@@ -84,7 +84,7 @@ func _init() -> void:
 				int(c["count"]), int(c["effective"]), int(c["want"]), int(c["gap"]), int(c["first"]), int(c["starts"]), _list(c["picked"]), _list(c["ids"]),
 				_gap(int(c["min_gap"])), String(c["note"]) if String(c["note"]) != "" else "—", int(c["solutions"]),
 				("一致" if ok else "**不一致** %s" % [r["bad"]]) if i == 1 else ""])
-		L.append("| ↳ 成图入口 | | | %s | | | | | | | | | | |" % " ".join((r["mapping"] as Array).map(func(m: Dictionary) -> String:
+		L.append("| -> 成图入口 | | | %s | | | | | | | | | | |" % " ".join((r["mapping"] as Array).map(func(m: Dictionary) -> String:
 			return "%d=第 %d 环第 %d 槽" % [int(m["id"]), int(m["ring"]), int(m["order"])])))
 	L.append("")
 	L.append("扫描（每档 80 个种子 5101～5180；「次」= _choose_entries 调用次数，整图重试一次调一次）：")
