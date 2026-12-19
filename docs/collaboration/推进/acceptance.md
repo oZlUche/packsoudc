@@ -9,6 +9,19 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch581"></a>
+## 12 月 19 日 · 进点选牌、传送边复核与环图生成
+
+接 #2605。一线 2 → 3，补 MOD-584，存档 514、523 后排。二线 2 → 3，补 MOD-581。三线 3 → 3。四线 1 → 3，补 MOD-582、583。可独立开工储备 5 → 4（581～583 转指定，584 直接派发，新增储备 585、586），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2604](https://github.com/oZlUche/packsoudc/pull/2604) [真实帧记录](https://github.com/oZlUche/packsoudc/blob/edf8d3caac8e9e7d33fbe1197a06fbb7d7f8d758/docs/collaboration/推进/工作中/claude-1/MOD-576-evidence/a1_frames.md)。自由模式种子 1 走 2 → 10 → 18 → 24，最后一步新升。老玩家关闭动画后，点牌和 Esc 两组分别重叠 50、29 帧，事件先于选牌收起。工具直接收尾后均回到地图，不能据此认定玩家能自行解除。维持本步升级先选或收起，再开放抵达事件。请检验线在 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 用真实鼠标和键盘对比开关动画，核点牌、Esc、重开、事件次数和扣步，教学遮挡单列。教学期间不抢输入，教学结束后若仍在当前地图且本步待选未处理，再开放选牌，尊重手动收起。首次教学样例由脚本走步，不能据此认定玩家能穿过遮挡。474 套件自测通过，未覆盖多次待选的实操。
+- 检验 [#2610](https://github.com/oZlUche/packsoudc/pull/2610) [渲染与鼠标报告](../../reports/testing/2026-12-19-qa-569-map-input.md)。种子 31 关动画偏差在默认窗为 36、强制方窗为 251 像素。六组收起遮挡均能走一步，方窗仍可点 17，保留对齐要求。编辑器种子 7 人工单向传送 0 → 1 费用 4，普通模式 Shift 点击删除，再点变成双向普通路费用 1。[#2601](https://github.com/oZlUche/packsoudc/pull/2601) 全量自测通过未消除此问题。沿原单保留，MOD-581 核尚未覆盖的右键和重叠道路。
+- 二线 [#2608](https://github.com/oZlUche/packsoudc/pull/2608) [配额表](https://github.com/oZlUche/packsoudc/blob/064906b4356ffb6f02721c139673e04eae8c6549/docs/collaboration/推进/工作中/claude-2/MOD-567-evidence/table.md)。暂不据样例拦截导入，也不据冻结结果直接拒图。下限保持原配置 0，禁邻和路线比例按最终状态复核，仅列差异。三档共 800 环原配置无补缺需求，不能据此证明非零下限能终止。MOD-586 先在有界副本核没有可改点时的退出。
+- 四线 [#2602](https://github.com/oZlUche/packsoudc/pull/2602) [第一轮](https://github.com/oZlUche/packsoudc/blob/d3c6bbc5257745fb504c7254fc66558b1f0ecf18/docs/collaboration/推进/工作中/claude-4/MOD-575-evidence/link-profile-1.md)、[第二轮](https://github.com/oZlUche/packsoudc/blob/d3c6bbc5257745fb504c7254fc66558b1f0ecf18/docs/collaboration/推进/工作中/claude-4/MOD-575-evidence/link-profile-2.md)。大型环图 273 次尝试中邻接索引重建 39910 次，时间占比为推算。MOD-584 只在候选连边阶段对照局部查边与按环对筛选，保留四岔，不改全局索引。
+- [#2606](https://github.com/oZlUche/packsoudc/pull/2606) [赠物记录](https://github.com/oZlUche/packsoudc/blob/5c93497aebd1418926f1cc8ac07029e8d711de48/docs/collaboration/推进/工作中/claude-4/MOD-573-evidence/gifts-7-11.md)。同局未确认的赠物行应按到达顺序保留，旧窗替换不等于漏发。连续两批仅手推帧，仍需真实输入复核。对只有即时赠物效果且确认池空的候选，建议在选前排除，不静默换奖或扣掉选择。先用 MOD-585 核完整效果及空池原因，暂不更改抽取规则。[#2386](https://github.com/oZlUche/packsoudc/pull/2386) 是旧卡补记，沿用原答复。
+
+本轮仅静态复核与发布。修复仍暂停，开发及整合候选均不合并。
+
 <a id="dispatch578"></a>
 ## 12 月 19 日 · 编辑器传送边、猎手浮窗与侵蚀预警
 
