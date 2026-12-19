@@ -5,6 +5,7 @@ var _frames := 0
 var _filter_step := 0
 var _goods_step := 0
 var _food_step := 0
+var _arms_step := 4
 var _out := "user://market_review"
 var _funds := 3000
 var _flow: GameFlow = null
@@ -74,13 +75,14 @@ func _audit(key: String) -> void:
 		assert(views.size() == mini(fixed.per_page(), fixed._defs.size() - fixed.first_index()))
 		for i in fixed.per_page():
 			var slot := fixed.slot_rect(i)
-			assert(slot.size.is_equal_approx(first.size))
+			assert(is_equal_approx(slot.size.x, first.size.x))
+			assert(slot.size.y == stage.heights[fixed.first_row + floori(float(i) / grid.cols)])
 			if i < views.size():
 				var area := Rect2(stage.at(slot.position), slot.size * stage.scale_factor()).grow(1)
 				for c in [views[i], prices[i]]:
 					assert(area.encloses(Rect2(c.position, c.size * c.scale)), "%s %d exceeds %s" % [key, i, area])
 		assert(is_equal_approx(float(grid.w), 1020.0))
-		print("GRID ", key, " ", first.size, " ", fixed.page_count())
+		print("GRID ", key, " ", first.size, " ", fixed.page_count(), " ", stage.offsets, " ", fixed.first_index())
 		var bounds := fixed.stage.get_global_rect()
 		if not _shelf.has_area():
 			_shelf = bounds
@@ -93,7 +95,7 @@ func _audit(key: String) -> void:
 		if not def.tags.has(&"weapon"):
 			assert(views[i].cell_px == InventoryView.CELL)
 	if _panel.stall_id() == &"arms" and not key.begins_with("filter"):
-		assert(fixed.per_page() == 10 and fixed.page_count() == 7)
+		assert(fixed.first_index() == _arms_seen.size())
 		for i in fixed.ids().size():
 			var id := fixed.ids()[i]
 			assert(not _arms_seen.has(id))
@@ -146,6 +148,14 @@ func tick(_delta: float) -> bool:
 			_shot("food%d" % (n + 1))
 		_food_step += 1
 		return false
+	if _frames == 71 and _arms_step < _panel.stall_view().page_count() * 4:
+		var n := floori(_arms_step / 4.0)
+		if _arms_step % 4 == 0:
+			_panel.stall_view().show_page(n)
+		if _arms_step % 4 == 3:
+			_shot("arms%d" % (n + 1))
+		_arms_step += 1
+		return false
 	if _frames == 88 and _filter_step < 44:
 		_filter_tick(_filter_step)
 		_filter_step += 1
@@ -179,11 +189,6 @@ func tick(_delta: float) -> bool:
 		if _frames == (96 if i == 2 else 56 + 14 * i):
 			_shot(order[i])
 			print("PAGES ", order[i], " ", _panel.stall_view().page_count())
-	if _frames in [71, 74, 77, 80, 83, 86]:
-		_panel.stall_view().show_page(1 + floori((_frames - 71) / 3.0))
-	if _frames in [73, 76, 79, 82, 85, 88]:
-		assert(_panel.stall_id() == &"arms" and _panel.stall_view().page == 1 + floori((_frames - 73) / 3.0))
-		_shot("arms%d" % (_panel.stall_view().page + 1))
 	if _frames == 99:
 		var wheel := InputEventMouseButton.new()
 		wheel.pressed = true
@@ -191,7 +196,7 @@ func tick(_delta: float) -> bool:
 		_panel.stall_view().scroll.value = 2
 		_panel.stall_view().stage.gui_input.emit(wheel)
 	if _frames == 103:
-		assert(_panel.stall_view().first_index() == 5)
+		assert(_panel.stall_view().first_row == 1)
 		_shot("goods_scroll")
 		_panel.stall_view().show_page(0)
 	if _frames == 113:
