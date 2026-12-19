@@ -9,6 +9,20 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch552"></a>
+## 12 月 19 日 · 共用出口、路线保底与编辑器入口
+
+接 #2559。一线 2 → 3，补 MOD-558，先于存档 514、523。二线 2 → 3，补 MOD-557。三线 0 → 3，补 MOD-552、553、554。四线 1 → 3，补 MOD-555、556。可独立开工储备 4 → 4（552、553 转指定，新增 559、560），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2558](https://github.com/oZlUche/packsoudc/pull/2558) 全量 474 套件、63510 项通过。正常单步在提交时重新取价。回调注入删边或负费用时，二次拒绝不扣费、不移动，但原点实物已暂存，未证明正式监听会触发。保留 MOD-559、560 为未分配核查。按 [#2567](https://github.com/oZlUche/packsoudc/pull/2567) 接续。
+- 二线 [#2553](https://github.com/oZlUche/packsoudc/pull/2553) 已补全量，473 套件、63445 项通过，三问沿用[上轮答复](#dispatch545)。[#2566](https://github.com/oZlUche/packsoudc/pull/2566) 已领 MOD-537。编辑器门点核查只用独立副本，不与四线改写共享文件。
+- 三线 [#2561](https://github.com/oZlUche/packsoudc/pull/2561) [对照表](https://github.com/oZlUche/packsoudc/blob/e6d86229cd6c1f05c5ba606a2308fd647e5494c6/docs/collaboration/推进/工作中/claude-3/MOD-545-evidence/table.md) 取 200 张生成图、600 对相邻路线。214 对缺共用标注，全都仍有共同可达出口。表中步数分布涵盖全部路线对，不据此推断缺标子集的费用或按时撤离率。MOD-556 从固定宿主另核到达时限和余额，不收紧出图规则。
+- [#2562](https://github.com/oZlUche/packsoudc/pull/2562) [保底表](https://github.com/oZlUche/packsoudc/blob/1deded0e8b56c439e3e3908e1bc8c5440c320480/docs/collaboration/推进/工作中/claude-3/MOD-547-evidence/table.md) 取首个派生种子各试一次，15 次未建成、862 次通过、123 次被拒。985 张建成图未见搜索路线保底失守，3075 次保底判断对照一致。18 条终图分母为零，不能当作有有效样本的达标。扩大分母触发失守仅在构造序列复现，不外推其他章节。
+- [#2557](https://github.com/oZlUche/packsoudc/pull/2557) 删入口再补回同号，旧路线可以指向非入口。先由 MOD-555 分开核对实际选点和标注，不自动清路线或加阻断。三线接 [#2565](https://github.com/oZlUche/packsoudc/pull/2565) 后做预览、连走中断和地面提醒，均在隔离场景验证。
+- 四线 [#2555](https://github.com/oZlUche/packsoudc/pull/2555) 的实图中，缺直接内边的区外点仍可沿道路到核心。暂不试第二近点，不放宽偏移。借道按原方法记录返回值，另列本点有无直接内边和是否可达，借道样例仅见于构造图。
+- [#2560](https://github.com/oZlUche/packsoudc/pull/2560) 章节种子 5353 在副本撤保护后有 8 条同环边去留改变。保留现有保护标记和生长树记录，避免改变随机序列。共锚强制留口仅见于构造图，沿用原门数和连通校验，不放宽限制。首点后不加必连一步的前置条件。[#2564](https://github.com/oZlUche/packsoudc/pull/2564) 继续按根种子核大型图重试。
+- [#1968](https://github.com/oZlUche/packsoudc/pull/1968)、[#2392](https://github.com/oZlUche/packsoudc/pull/2392) 是旧卡补测。前者断言通过但基线警告与子窗口错误导致退出 1，后者退出 0，原答复与当前派单不变。以上为开发反馈和静态核对，未替代独立验收。两项巡检共用此次发布，不增线，不代合并开发候选。
+
 <a id="dispatch545"></a>
 ## 12 月 19 日 · 大型环图重试、成图份额与实际通路
 
