@@ -118,9 +118,9 @@ static func walk(whole_fmt: Callable = Callable(), body_fmt: Callable = Callable
 		want_whole.append_array(v["kept"]["good"])
 		want_whole.append_array(v["kept"]["bad"])
 		want_body.append(desc)
-		var wrap := func(n: String) -> String: return String(whole_fmt.call(n)) if whole_fmt.is_valid() else n
-		var expect := {"name": wrap.call(v["name"]), "desc": String(body_fmt.call(desc)) if body_fmt.is_valid() else desc,
-			"good": sep().join((v["kept"]["good"] as Array).map(wrap)), "bad": sep().join((v["kept"]["bad"] as Array).map(wrap))}
+		var wrap_name := func(n: String) -> String: return String(whole_fmt.call(n)) if whole_fmt.is_valid() else n
+		var expect := {"name": wrap_name.call(v["name"]), "desc": String(body_fmt.call(desc)) if body_fmt.is_valid() else desc,
+			"good": sep().join((v["kept"]["good"] as Array).map(wrap_name)), "bad": sep().join((v["kept"]["bad"] as Array).map(wrap_name))}
 		var at := {}
 		var got := {}
 		for c in 4:
