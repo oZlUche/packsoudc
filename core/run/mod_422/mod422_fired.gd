@@ -108,6 +108,7 @@ static func table(ctx: BattleContext) -> Dictionary:
 	var why := {}
 	var cad := cadence_skips(ctx.trace)
 	var blocked := {}
+	var pending := {}
 	for ev in fired_events(ctx.trace):
 		var got: Array = resp.get(ev.seq, [])
 		for s in subs:
@@ -124,27 +125,44 @@ static func table(ctx: BattleContext) -> Dictionary:
 						acted = true
 					elif String(g["reason"]) == "cost":
 						cost_skip = true
-			# 命中却没出手：先认带父事件的消耗跳过，再认同一刻同一条规则的冷却跳过（每条只认一次）
+			# 命中却没出手：先认带父事件的消耗跳过；冷却跳过不带父事件，留到第二遍按同一刻同一条规则认领
 			var block := ""
-			if h and not acted:
-				var key := "%d:%d:%d" % [rt.owner_side, rt.order, ev.time]
-				if cost_skip:
-					block = "cost"
-				elif int(cad.get(key, 0)) > 0:
-					cad[key] = int(cad[key]) - 1
-					block = "cadence"
+			var key := "%d:%d:%d" % [rt.owner_side, rt.order, ev.time]
+			if h and not acted and cost_skip:
+				block = "cost"
 			var row := {"seq": ev.seq, "from_side": ev.side, "from_uid": int(ev.payload.get("uid", 0)), "side": rt.owner_side,
 				"uid": rt.source_uid, "order": rt.order, "expect": x["hit"], "why": x["why"], "host": h, "acted": acted, "blocked": block}
 			rows.append(row)
 			why[x["why"]] = int(why.get(x["why"], 0)) + 1
-			if block != "":
-				blocked[block] = int(blocked.get(block, 0)) + 1
-			if x["hit"] != h or (acted != h and block == ""):
-				bad.append(row)
+			if h and not acted and block == "":
+				(pending.get_or_add(key, []) as Array).append(row)
+	# 第二遍：同一刻同一条规则只有一行待认领，且有冷却跳过 → 唯一归因；两行以上 → 不能唯一归因，只记合计（行标 cadence_shared）
+	var totals: Array = []
+	for key in pending:
+		var cands: Array = pending[key]
+		var have := int(cad.get(key, 0))
+		if have <= 0:
+			continue
+		if cands.size() == 1:
+			cands[0]["blocked"] = "cadence"
+			cad[key] = have - 1
+		else:
+			var used := mini(have, cands.size())
+			for r in cands:
+				r["blocked"] = "cadence_shared"
+			cad[key] = have - used
+			var parts: PackedStringArray = String(key).split(":")
+			totals.append({"side": int(parts[0]), "order": int(parts[1]), "t": int(parts[2]), "rows": cands.size(), "skips": have})
+	for row in rows:
+		var block := String(row["blocked"])
+		if block != "":
+			blocked[block] = int(blocked.get(block, 0)) + 1
+		if row["expect"] != row["host"] or (row["acted"] != row["host"] and block == ""):
+			bad.append(row)
 	var left := 0
 	for k in cad:
 		left += int(cad[k])
-	return {"rows": rows, "bad": bad, "why": why, "blocked": blocked, "cadence_unclaimed": left}
+	return {"rows": rows, "bad": bad, "why": why, "blocked": blocked, "cadence_unclaimed": left, "cadence_totals": totals}
 
 
 ## 某条事件上真的响应的 [side, uid]，按日志顺序

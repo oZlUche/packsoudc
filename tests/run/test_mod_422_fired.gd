@@ -291,3 +291,41 @@ static func run_blocked(t: TestCase) -> void:
 	t.eq([by.get("2:acted", 0), by.get("2:cadence", 0), by.get("3:acted", 0), by.get("3:cost", 0)], [1, 3, 1, 3],
 		"冷却 1.5 秒的：出手 1、挡在冷却 3；每下 6 耐力（上限 10、不回）：出手 1、挡在消耗 3")
 	t.eq(tb["cadence_unclaimed"], 0, "冷却跳过记录全部认领到出手事件上")
+
+
+static func run_shared(t: TestCase) -> void:
+	t.begin("MOD-422 · 同一刻多条出手撞上同一条规则的冷却：不能唯一归因时只记合计")
+	var drivers: Array = []
+	for uid in [1, 4, 5]:
+		var drv := AbilityRule.new()
+		drv.trigger = OnSchedule.new()
+		var cd := CooldownCadence.new()
+		cd.seconds = 1.0
+		drv.cadence = cd
+		var hit := DealDamage.new()
+		hit.damage_stat = &""
+		hit.amount = 1.0
+		drv.effects.assign([hit])
+		drivers.append(_item(uid, "drv%d" % uid, [drv]))
+	var slow := _listen(true, OnItemFired.Source.ANY, [1, 4, 5])
+	var slow_cd := CooldownCadence.new()
+	slow_cd.seconds = 1.5
+	slow.cadence = slow_cd
+	var a := _spec(drivers + [_item(2, "slow", [slow])])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var ctx := BattleContext.create(CombatantRuntime.from_spec(a, 0), CombatantRuntime.from_spec(_spec([]), 1), rng)
+	ctx.trace = BattleTrace.new()
+	ctx.overtime = OvertimeRules.or_default(null)
+	BattleSim.run_context(ctx, 4.05)
+	var tb := F.table(ctx)
+	t.eq(tb["bad"], [], "三方一致，被挡下的不算不一致")
+	var mine: Array = (tb["rows"] as Array).filter(func(r: Dictionary) -> bool: return int(r["uid"]) == 2 and r["host"])
+	var by := {}
+	for r in mine:
+		var k := "acted" if r["acted"] else String(r["blocked"])
+		by[k] = int(by.get(k, 0)) + 1
+	t.eq(by, {"acted": 1, "cadence_shared": 11}, "三件同刻出手 4 轮共 12 次命中：冷却 1.5 秒只在 3 秒那刻出手 1 次，其余 11 次挡在冷却但只能整体认领")
+	t.eq((tb["cadence_totals"] as Array).map(func(x: Dictionary) -> Array: return [StatMath.to_float(int(x["t"])), x["rows"], x["skips"]]),
+		[[1.0, 3, 3], [2.0, 3, 3], [3.0, 2, 2], [4.0, 3, 3]], "每刻只记合计：待认领行数与冷却跳过条数")
+	t.eq([tb["blocked"].get("cadence", 0), tb["cadence_unclaimed"]], [0, 0], "没有一行被单独记成冷却；跳过记录全部算进合计")
