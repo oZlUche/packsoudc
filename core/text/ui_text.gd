@@ -11,6 +11,7 @@ const LANGS: Array[String] = ["zh", "en"]
 static var lang: String = "zh"
 
 const TEXT := {
+	"pack.header_hint": {"zh":"拖动窗口 · 右键查看背包操作", "en":"Drag window · Right-click for pack actions"},
 	"pack.tab_stats": {"zh":"属性", "en":"Stats"},
 	"pack.tab_body": {"zh":"身体", "en":"Body"},
 	"pack.tab_all": {"zh":"全部展开", "en":"Both"},

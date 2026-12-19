@@ -20,6 +20,17 @@ func _capture(tag: String) -> void:
 	assert(pic.get_size() == Vector2i(1920,1080))
 	assert(pic.save_png(target.path_join(tag+".png")) == OK)
 
+func _open_tools() -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_RIGHT
+		event.pressed = down
+		event.button_mask = MOUSE_BUTTON_MASK_RIGHT if down else 0
+		event.position = win._header.get_global_rect().get_center()
+		event.global_position = event.position
+		stage.push_input(event, true)
+		await process_frame
+
 func _start() -> void:
 	target = OS.get_cmdline_user_args()[0]
 	stage.size = Vector2i(1920,1080)
@@ -83,6 +94,26 @@ func _start() -> void:
 	var origin := win.panel.board_view.global_position
 	assert(win.body_board == null and win._tabs == null)
 	await _capture("packed")
+	assert(not win.views.visible)
+	var edges := win.frame.get_rect().grow(-BoardFrame.RECESS_INSET)
+	var info := win.attribute_rect()
+	assert(info.position.y == edges.position.y and info.end.y == edges.end.y)
+	assert(info.encloses(win.card.get_rect()))
+	print("ALIGNED ", info.position.y, " ", info.end.y)
+	await _open_tools()
+	assert(win.views.visible and win._trial_button.visible)
+	await _capture("tools")
+	(win.views.get_child(1) as Button).pressed.emit()
+	assert(win.view_mode() == InventoryView.VIEW_LINKS and not win._trial_button.visible)
+	(win.views.get_child(0) as Button).pressed.emit()
+	assert(win.view_mode() == InventoryView.VIEW_NORMAL and not win.views.visible)
+	await _open_tools()
+	win._trial_button.pressed.emit()
+	var planner := win.get_child(-1)
+	assert(planner.get_script() == preload("res://ui/game/layout_trial_window.gd"))
+	planner.queue_free()
+	await process_frame
+	print("TOOLS_OK")
 	print("WIN ", win.get_global_rect(), " ", win.get_global_transform_with_canvas())
 	assert(win.panel.board_view.global_position == origin)
 	assert(win.get_global_rect().encloses(win.card.get_global_rect()))

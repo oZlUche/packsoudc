@@ -36,12 +36,14 @@ var card: CharacterCard = null
 ## 局内界面布局方案 §6：查看方式（普通 / 联动 / 侵蚀）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
 var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
+var _tools_open := false
+var _trial_button: Button
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
 ## 381：名牌与角色卡等宽，下面的角色卡列全属性；名牌和卡之间隔多远
-const PLATE_SCALE := 0.75
-const CARD_GAP := 10.0
+const PLATE_SCALE := 72.0 / 112.0
+const CARD_GAP := 4.0
 ## 388：神恩栏离角色卡那一栏多远
 const FAVOR_GAP := 20.0
 ## 385：名牌头像外圈黄铜
@@ -113,6 +115,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	var grip := Control.new()     # 标题行空着，整行都是把手
 	grip.name = "Grip"
 	_grip(grip)
+	grip.tooltip_text = UiText.t("pack.header_hint")
 	_canvas.add_child(grip)
 
 	frame = BoardFrame.player_frame()
@@ -162,10 +165,10 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 			_refresh_favor(run))
 
 	_build_views()
-	var try_button := StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
-	try_button.toggle_mode = false
-	try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
-	views.add_child(try_button)
+	_trial_button = StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
+	_trial_button.toggle_mode = false
+	_trial_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+	views.add_child(_trial_button)
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
@@ -174,6 +177,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_refresh_views(run)
 	run.board.changed.connect(_refresh_views.bind(run))
 	visibility_changed.connect(func():
+		_tools_open = false
 		if visible:
 			_refresh_views(run))
 
@@ -283,7 +287,9 @@ func _fit_cells() -> void:
 
 
 func _info_scale() -> float:
-	return clampf(panel.cell_px / 72.0, 1.0, 1.25)
+	var height := board_slot().y * panel.cell_px + 2.0 * (float(_spec["board_frame"]["cells_offset"]) - BoardFrame.RECESS_INSET)
+	var fit := (height - 18.0 - CARD_GAP) / (card.size.y + Nameplate.COMPACT_PORTRAIT)
+	return minf(fit, clampf(panel.cell_px / 72.0, 1.0, 1.25))
 
 
 func _info_extra() -> float:
@@ -361,7 +367,7 @@ func _layout() -> void:
 	if _tabs != null:
 		_tabs.position = Vector2(col_x, 23)
 	var plate: Dictionary = col.get("nameplate", {})
-	nameplate.position = Vector2(col_x + inset, 70.0 if body_board == null else 86.0)
+	nameplate.position = Vector2(col_x + inset, frame.position.y + BoardFrame.RECESS_INSET + 10.0)
 	# 保持名牌和属性等宽，只缩减名牌高度。
 	var want_plate := _vec(plate.get("size", [272, 112]))
 	want_plate.y *= PLATE_SCALE
@@ -390,7 +396,36 @@ func _layout() -> void:
 	reset_size()
 
 
-## §6：三种查看方式（一排小签，同一时间按下一个）。切换只改棋盘怎么画
+func _on_header_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT and not is_dragging() and not panel.drag_layer().is_dragging():
+		_tools_open = not _tools_open
+		_sync_tools()
+		_header.accept_event()
+		return
+	super._on_header_input(event)
+
+
+func _input(event: InputEvent) -> void:
+	if not _tools_open or not event is InputEventMouseButton or not event.pressed:
+		return
+	if not views.get_global_rect().has_point(event.position) and not (_header.get_global_rect().has_point(event.position) and event.button_index == MOUSE_BUTTON_RIGHT):
+		_tools_open = false
+		_sync_tools()
+
+
+func _sync_tools() -> void:
+	if _trial_button == null:
+		return
+	var links := view_mode() == InventoryView.VIEW_LINKS
+	views.visible = _tools_open or links or _view_btns[InventoryView.VIEW_EROSION].visible
+	_view_btns[InventoryView.VIEW_LINKS].visible = _tools_open or links
+	_trial_button.visible = _tools_open
+	if demo_button != null:
+		demo_button.visible = _tools_open
+	views.reset_size()
+
+
 func _build_views() -> void:
 	views = HBoxContainer.new()
 	views.name = "Views"
@@ -415,6 +450,8 @@ func set_view(mode: StringName) -> void:
 	panel.board_view.view_mode = mode
 	for m in _view_btns:
 		(_view_btns[m] as Button).set_pressed_no_signal(m == mode)
+	_tools_open = false
+	_sync_tools()
 
 
 ## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
@@ -425,21 +462,25 @@ func _refresh_views(run: RunState) -> void:
 	b.visible = ItemErosion.in_play(run)
 	if not b.visible and view_mode() == InventoryView.VIEW_EROSION:
 		set_view(InventoryView.VIEW_NORMAL)
+	_sync_tools()
 
 
 func view_mode() -> StringName:
 	return panel.board_view.view_mode if panel != null and panel.board_view != null else InventoryView.VIEW_NORMAL
 
 
-## 223：棋盘右边一条竖线（跟着棋盘右移、下端跟着窗长；232：标题行下那条横线不画，翻盖下沿就是分隔）
+## 属性底板跟随凹槽可见边缘，底部统计条单独布局。
+func attribute_rect() -> Rect2:
+	var board := frame.get_rect().grow(-BoardFrame.RECESS_INSET)
+	return Rect2(nameplate.position.x, board.position.y, card.size.x * card.scale.x, board.size.y)
+
+
 func _draw_divider() -> void:
 	if card != null and card.visible:
 		var slate := StyleBoxFlat.new()
 		slate.bg_color = Color("352d28")
 		slate.set_corner_radius_all(8)
-		var top := nameplate.position - Vector2(0, 10)
-		var bottom := maxf(card.position.y + card.size.y * card.scale.y + 12, size.y - 28)
-		_canvas.draw_style_box(slate, Rect2(top, Vector2(card.size.x * card.scale.x, bottom - top.y)))
+		_canvas.draw_style_box(slate, attribute_rect())
 	if show_fold:
 		var x := divider_v()[0].x
 		_canvas.draw_line(Vector2(x, 20), Vector2(x, size.y - 20), Color("733e2140"), 2)
@@ -461,12 +502,16 @@ static func _vec(a) -> Vector2:
 	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2.ZERO
 
 func _open_demo(run: RunState) -> void:
+	_tools_open = false
+	_sync_tools()
 	if panel.drag_layer().is_dragging():
 		return
 	EmptySlotOffer.open_demo(self, run, demo_flow, func(text: String): panel._hint_text(text))
 
 
 func _open_trial(run: RunState) -> void:
+	_tools_open = false
+	_sync_tools()
 	if panel.drag_layer().is_dragging() or run.is_over() or run.events.current_shop != null:
 		panel._hint_text(UiText.t("trial.stale"))
 		return

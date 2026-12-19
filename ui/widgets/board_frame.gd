@@ -197,17 +197,19 @@ static func seams_of(p_kind: String) -> Dictionary:
 	return d
 
 ## 玩家棋盘：保留原来的 24 px 布局余量，边缘只画上暗下亮的凹槽。
+const RECESS_INSET := 6.0
 static var _recess: Texture2D
 
 
 static func player_frame() -> NinePatchRect:
 	if _recess == null:
 		var img := Image.create(80, 80, false, Image.FORMAT_RGBA8)
+		var half_inner := Vector2.ONE * (40.0 - RECESS_INSET - 6.0)
 		for y in 80:
 			for x in 80:
 				var p := Vector2(x, y) - Vector2(39.5, 39.5)
-				var d := (p.abs() - Vector2(28, 28)).max(Vector2.ZERO).length() - 6.0
-				var side := (p.abs() - Vector2(28, 28)).max(Vector2.ZERO) * p.sign()
+				var side := (p.abs() - half_inner).max(Vector2.ZERO) * p.sign()
+				var d := side.length() - 6.0
 				var light := side.normalized().dot(Vector2(0.45, 0.89))
 				var c := Color("624732")
 				if d > -1.5:

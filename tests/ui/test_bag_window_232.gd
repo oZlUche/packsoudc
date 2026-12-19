@@ -33,6 +33,17 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	t.check(win.nameplate.get_theme_stylebox("panel") is StyleBoxEmpty, "名牌不叠框")
 	t.check(win.body_board == null and win._tabs == null, "普通难度直接显示属性")
 	t.check(win.card.visible and win.nameplate.visible, "普通难度显示角色信息")
+	t.check(not win.views.visible, "普通状态不常驻工具栏")
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	win._header.gui_input.emit(right)
+	t.check(win.views.visible and win._trial_button.visible, "右键顶栏打开试摆和联动")
+	win.set_view(InventoryView.VIEW_NORMAL)
+	t.check(not win.views.visible, "回到普通模式收起操作")
+	var edges := win.frame.get_rect().grow(-BoardFrame.RECESS_INSET)
+	t.eq(win.attribute_rect().position.y, edges.position.y, "属性面板与凹槽上沿对齐")
+	t.eq(win.attribute_rect().end.y, edges.end.y, "属性面板与凹槽下沿对齐")
 	var tab := win.views.get_child(0) as StoneChip
 	t.check(tab != null and (tab.get_theme_stylebox("normal") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_TAB)
 		and (tab.get_theme_stylebox("pressed") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_TAB_ON), "页签：浅石 / 选中深石板")
