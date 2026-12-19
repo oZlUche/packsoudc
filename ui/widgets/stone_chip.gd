@@ -165,27 +165,41 @@ func _state() -> String:
 	return UiDraw.button_state(self)
 
 
+## 当前这一态画字用的字体、起点 x、对齐与限宽（-1 = 不限）。
+## 宽按粗体留，平时用常规体画；常规体的数字、空格可能比粗体宽一两像素，签刚好最小宽时放不下：
+## 这时选项签整句居中往两边让、开关行不限宽，不让末尾的词被裁掉。目录条照旧限宽（长标题本来就裁）
+func text_layout() -> Dictionary:
+	var st := _state()
+	var f := UiPalette.cjk_font_bold() if st == "on" else UiPalette.cjk_font()
+	var left := get_theme_stylebox("normal").get_margin(SIDE_LEFT)
+	if is_entry:
+		return {"font": f, "x": left, "align": HORIZONTAL_ALIGNMENT_LEFT, "width": size.x - left - 8.0}
+	var w := size.x - left - PAD_X
+	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x
+	if check:
+		return {"font": f, "x": left, "align": HORIZONTAL_ALIGNMENT_LEFT, "width": w if tw <= w else -1.0}
+	if tw <= w:
+		return {"font": f, "x": left, "align": HORIZONTAL_ALIGNMENT_CENTER, "width": w}
+	return {"font": f, "x": left - ceilf((tw - w) * 0.5), "align": HORIZONTAL_ALIGNMENT_LEFT, "width": -1.0}
+
+
 func _draw() -> void:
 	if _boxes.is_empty():
 		return
 	var st := _state()
-	var bold := st == "on"
-	var f := UiPalette.cjk_font_bold() if bold else UiPalette.cjk_font()
-	var box := get_theme_stylebox("normal")
-	var left := box.get_margin(SIDE_LEFT)
+	var at := text_layout()
+	var f: Font = at["font"]
+	var align: HorizontalAlignment = at["align"]
 	var fs := _font_size()
 	var y := size.y * 0.5 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5
+	draw_string(f, Vector2(float(at["x"]), y), text, align, float(at["width"]), fs, _colors[st])
 	if is_entry:
-		draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - left - 8.0, fs, _colors[st])
 		return
 	if check:
-		draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - left - PAD_X, fs, _colors[st])
 		var tex := UiTheme.art_cached(CHECK_ART + ("on" if button_pressed else "off"))
 		if tex != null:
 			draw_texture(tex, Vector2(CHECK_X - 6.0, (size.y - tex.get_size().y) * 0.5))
 		return
-	var w := size.x - left - PAD_X
-	draw_string(f, Vector2(left, y), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, _colors[st])
 	if swatch.a > 0.0:
 		var r := Rect2(SWATCH_AT, Vector2(SWATCH, SWATCH))
 		draw_rect(r, swatch)
