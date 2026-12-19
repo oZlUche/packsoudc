@@ -1,0 +1,119 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mod471_staff_runs」的套件：1 个
+最慢套件（仅计方法执行时间）
+  795.1 ms  111 项  res://tests/inventory/test_qa_mod471_staff_runs.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  111 项断言，1 个套件，耗时 1094 ms
+======================================================
+exit=0
+
+=== r471 ===
+extends SceneTree
+const F=preload("res://tests/battle/test_effect_system.gd")
+var db=ItemDatabase.new()
+func _initialize():
+	print("defs ",db.load_dir())
+	for id in ["magic_staff","ale","jimie"]:
+		for flag in [null,false,true,1,"true"]:
+			for seed_owned in [false,true]:
+				staff(id,flag,seed_owned,49)
+	quit()
+func staff(id,flag,seed_owned,n):
+	var r=RunState.new()
+	r.board=GridInventory.new()
+	var state={"runs":n}
+	if flag!=null:state.run_in=flag
+	var a=ItemInstance.from_dict(JSON.parse_string(JSON.stringify({"uid":42,"def":id,"state":state})),db)
+	r.board.try_add(a)
+	if seed_owned:r._seed_owned()
+	var before=a.state.duplicate()
+	r.board.remove(a.uid)
+	var m=MetaState.new()
+	var ok=m._adopt(a)
+	a.close_run()
+	m.warehouse.try_add(a)
+	var restored=MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())),db)
+	var b=restored.warehouse.items()[0]
+	restored.warehouse.remove(b.uid)
+	r.board.try_add(b)
+	for core in JimiePath.CORES.values():r.board.try_add(ItemInstance.create(db.get_def(core)))
+	print(id," ",flag," seed ",seed_owned," before ",before," adopted ",ok," after ",b.state," black ",JimiePath.has_black_staff(r)," craft ",JimiePath.sacrifice(r.board,null,db)," now ",r.board.items().map(func(i):return i.def.id))
+
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+defs 892
+magic_staff <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff <null> seed true before { "runs": 49.0, "run_in": true, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff false seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff 1 seed false before { "run_in": 1.0, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff 1 seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed false before { "run_in": "true", "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff true seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+ale <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale <null> seed true before { "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale false seed true before { "run_in": false, "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed true before { "run_in": true, "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale 1 seed false before { "run_in": 1.0, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale 1 seed true before { "run_in": 1.0, "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed false before { "run_in": "true", "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed true before { "run_in": "true", "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie <null> seed true before { "runs": 49.0, "basis": 600 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie false seed true before { "run_in": false, "runs": 49.0, "basis": 600 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie true seed true before { "run_in": true, "runs": 49.0, "basis": 600 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie 1 seed false before { "run_in": 1.0, "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie 1 seed true before { "run_in": 1.0, "runs": 49.0, "basis": 600 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie true seed false before { "run_in": "true", "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+jimie true seed true before { "run_in": "true", "runs": 49.0, "basis": 600 } adopted true after { "runs": 49.0 } black false craft false now [&"jimie", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+exit=0
+
+
+=== r471b ===
+extends SceneTree
+var db=ItemDatabase.new()
+func _initialize():
+	db.load_dir()
+	for seed_owned in [false,true]:
+		for flag in [null,false,true]:
+			back(seed_owned,flag)
+	quit()
+func back(seed_owned,flag):
+	var run=RunState.new()
+	run.board=GridInventory.new()
+	var staff=ItemInstance.create(db.get_def(&"magic_staff"))
+	staff.state.runs=49
+	if flag!=null:staff.state.run_in=flag
+	run.board.try_add(staff)
+	if seed_owned:run._seed_owned()
+	var res=RunResult.new()
+	res.outcome=&"extracted"
+	res.run_seed=7
+	res.carried.append(ItemInstance.from_dict(JSON.parse_string(JSON.stringify(staff.to_dict())),db))
+	var m=MetaState.new()
+	var got=m.absorb(res)
+	var copy=MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())),db)
+	var b=copy.board.items()[0]
+	print("seed_owned ",seed_owned," input ",flag," got ",got," saved ",b.state," black ",b.is_black_staff())
+
+
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed_owned false input <null> got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 49.0 } black false
+seed_owned false input false got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 49.0 } black false
+seed_owned false input true got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned true input <null> got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned true input false got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned true input true got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+exit=0

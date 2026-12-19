@@ -1048,3 +1048,16 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 3. [MOD-490 #2489](https://github.com/oZlUche/packsoudc/pull/2489) 与 [MOD-492 #2494](https://github.com/oZlUche/packsoudc/pull/2494)。在隔离副本沿真实掉落规则导入及读回核单独的 04、3 与 03 并存及规范键对照。记录键、权重、实际档位和错误定位，区分人工资源与实表可达，禁止写回正式配置。
 
 [已有交接](#main487)继续有效。[MOD-418 #2472](https://github.com/oZlUche/packsoudc/pull/2472) 从 faac693b8 到 [cab17de80 的差异](https://github.com/oZlUche/packsoudc/compare/faac693b8a9817005d5aed128f39ba0ef3a0937f...cab17de80b5401a399afc080c8a9c9790b9b96e6)仅 batch_orig.txt 和 fast.txt 两份自测证据。仍待独立验收，勿重复派修。 [MOD-364 #2355](https://github.com/oZlUche/packsoudc/pull/2355) 的 fix-06 已在原分支以 e7e26d265 认领第二轮，尚未交修。继续按[原范围](#decision-364)验证无关文件保留、有效旧归档与默认上限。
+
+
+<a id="qa494"></a>
+### 12 月 19 日 · 三项通过，归档返修，事件及掉落复核
+
+[报告与独立证据](../../../reports/testing/2026-12-19-qa-494-events.md) · [修复范围](#main487) · [事件移交](#main494)。三项通过均待合入 #1838，未阶段放行，继续在总单跟踪。
+
+- MOD-418 [#2472](https://github.com/oZlUche/packsoudc/pull/2472) `cab17de80b5401a399afc080c8a9c9790b9b96e6` 独立通过。合法批量写出退出 0，错误类型退出 1，定位到 max 且未改原资产。
+- MOD-453 [#2474](https://github.com/oZlUche/packsoudc/pull/2474) `ec41857dbdb64fb974bc1622877e0c9ad1046869` 独立通过。交换入堆顺序均余 8 血，跨 100000 仍保持侧别顺序。
+- MOD-471 [#2503](https://github.com/oZlUche/packsoudc/pull/2503) `10fe874a337fbc25914dc3e52e623c903636c729` 独立通过。未补记的假值不再变黑，正常出发仍可变黑与献祭。
+- MOD-364 [#2355](https://github.com/oZlUche/packsoudc/pull/2355) `c064587b74e84ec73b0522370d717b73215199d0` **P2 第二轮不通过，退原 fix-06 续修**。上次 notes 反例已修。新建隔离目录，以 20200101-010103_7_n1_free_mode_raider 为主干放三件，txt 和 jsonl 内容为 QA-364-only，replay.json 写 `{"notes":"meeting","version":1,"when":"today"}`。load_replay 返回空，archives 却计入，真实写一场留一后外来三件均消失。请在原 PR 补不可读同尾记录与有效旧回放对照，清理前核归属，不删不计无关文件，保持默认 200、回调及同秒次序。回交新头和证据。仅开发归档构造样本，未涉及玩家档。
+- MOD-434 P2 由 fix-02 [#2496](https://github.com/oZlUche/packsoudc/pull/2496) 认领，按 #main487 交件。MOD-459 仍由 fix-05 按[原纠偏](#qa478)另从 #1838 干净取件，#2473 仍指向核查分支，暂不验收。勿重复认领。
+- MOD-487 替身失败且说明为空会放行。MOD-488 人工组合在已有独一件时可扣费无新增，未复制，未找到同配置正式事件。MOD-490、492 非规范键能经导入及资源读回，正式三表未见。保留原单供主线确定修复范围，未另派修。

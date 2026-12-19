@@ -1,0 +1,320 @@
+
+=== events7 ===
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+class Cond extends EventCondition:
+	var good=false
+	var why=""
+	var calls=0
+	func check(_ctx:EventContext)->bool:
+		calls+=1
+		return good
+	func describe()->String:return why
+class Result extends EventOutcome:
+	var why=""
+	var calls=0
+	var ran=0
+	func blocked_reason(_ctx:EventContext)->String:
+		calls+=1
+		return why
+	func apply(_ctx:EventContext)->void:ran+=1
+var content
+func _initialize():call_deferred("go")
+func go():
+	content=N._content()
+	for k in ["silent","reason","ok","blocked","none","board","ground","warehouse","pending","nometa","nodb","moved","movedhome"]:test(k)
+	quit()
+func test(k):
+	var f=S.flow(content,"qa"+k)
+	var run=f.begin(content.chapter,N._kit(content),7)
+	f.pick_spawn(run.map.entry_ids[0])
+	var e=run.events
+	var node=run.current_node()
+	run.wallet.earn(50,&"qa")
+	var d=EventDef.new()
+	d.id=&"probe"
+	var opt=EventOption.new()
+	d.options.append(opt)
+	var a=Cond.new()
+	var b=Result.new()
+	var c=Result.new()
+	var money=ChangeMoney.new()
+	money.amount=-7
+	var id=&"poxiao_token"
+	var item=ItemInstance.create(run.items.get_def(id))
+	var req=OwnedNowhere.new()
+	req.ids.append(id)
+	if k in ["silent","reason","ok","blocked"]:
+		a.good=k in ["ok","blocked"]
+		a.why="no" if k=="reason" else ""
+		b.why="" if k=="ok" else "forbidden"
+		opt.requires.append(a)
+		opt.outcomes.append(b)
+		opt.outcomes.append(c)
+	else:
+		opt.requires.append(req)
+		var reward=GiveItem.new()
+		reward.item=id
+		opt.outcomes.append(reward)
+		if k=="board":print("placed ",run.board.try_add(item))
+		if k=="ground":run.storage.insert(item)
+		if k=="warehouse":run.meta.warehouse.try_add(item)
+		if k=="pending":run.meta.reward_pending.append(item)
+		if k=="nometa":e.meta=null
+		if k=="nodb":e.items=null
+	opt.outcomes.append(money)
+	e.event_defs[d.id]=d
+	e.set_pending(node,d,&"event")
+	var ctx=e._event_ctx(node)
+	var why=opt.locked_reason(ctx)
+	var state=e.option_state(0)
+	if k=="moved":run.storage.insert(item)
+	if k=="movedhome":run.meta.warehouse.try_add(item)
+	var prior=UniqueItems.owned_ids(run.meta,run,run.items).has(id)
+	var before=run.wallet.balance
+	var first=e.choose(0)
+	var again=e.choose(0)
+	var allitems=run.board.items()+run.storage.items()+run.meta.warehouse.items()+run.meta.reward_pending
+	print(k," lock ",why," state ",state," pre ",prior," chose ",first," repeat ",again," paid ",before-run.wallet.balance," pending ",not e.pending.is_empty()," checks ",[a.calls,b.calls,c.calls]," ran ",[b.ran,c.ran]," tokens ",allitems.filter(func(i):return i.def.id==id).map(func(i):return i.uid))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+silent lock  state { "ok": true, "why": "" } pre false chose true repeat false paid 7 pending false checks [3, 0, 0] ran [1, 1] tokens []
+reason lock no state { "ok": false, "why": "no" } pre false chose false repeat false paid 0 pending true checks [4, 0, 0] ran [0, 0] tokens []
+ok lock  state { "ok": true, "why": "" } pre false chose true repeat false paid 7 pending false checks [3, 3, 3] ran [1, 1] tokens []
+blocked lock forbidden state { "ok": false, "why": "forbidden" } pre false chose false repeat false paid 0 pending true checks [4, 4, 0] ran [0, 0] tokens []
+none lock  state { "ok": true, "why": "" } pre false chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [8]
+placed true
+board lock  state { "ok": true, "why": "" } pre true chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [7]
+ground lock  state { "ok": true, "why": "" } pre true chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [7]
+warehouse lock 条件还没满足 state { "ok": false, "why": "条件还没满足" } pre true chose false repeat false paid 0 pending true checks [0, 0, 0] ran [0, 0] tokens [7]
+pending lock 条件还没满足 state { "ok": false, "why": "条件还没满足" } pre true chose false repeat false paid 0 pending true checks [0, 0, 0] ran [0, 0] tokens [7]
+nometa lock  state { "ok": true, "why": "" } pre false chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [8]
+nodb lock  state { "ok": true, "why": "" } pre false chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [8]
+moved lock  state { "ok": true, "why": "" } pre true chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [7]
+movedhome lock  state { "ok": true, "why": "" } pre true chose false repeat false paid 0 pending true checks [0, 0, 0] ran [0, 0] tokens [7]
+WARNING: 12053 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4260 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+
+=== conditions ===
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+class Cond extends EventCondition:
+	var good=false
+	var why=""
+	var calls=0
+	func check(_ctx:EventContext)->bool:
+		calls+=1
+		return good
+	func describe()->String:return why
+class Result extends EventOutcome:
+	var why=""
+	var calls=0
+	var ran=0
+	func blocked_reason(_ctx:EventContext)->String:
+		calls+=1
+		return why
+	func apply(_ctx:EventContext)->void:ran+=1
+var content
+func _initialize():call_deferred("go")
+func go():
+	content=N._content()
+	for k in ["loot","absentmeta","absentdb"]:test(k)
+	quit()
+func test(k):
+	var f=S.flow(content,"qa"+k)
+	var run=f.begin(content.chapter,N._kit(content),7)
+	f.pick_spawn(run.map.entry_ids[0])
+	var e=run.events
+	var node=run.current_node()
+	run.wallet.earn(50,&"qa")
+	var d=EventDef.new()
+	d.id=&"probe"
+	var opt=EventOption.new()
+	d.options.append(opt)
+	var a=Cond.new()
+	var b=Result.new()
+	var c=Result.new()
+	var money=ChangeMoney.new()
+	money.amount=-7
+	var id=&"poxiao_token"
+	var item=ItemInstance.create(run.items.get_def(id))
+	var req=OwnedNowhere.new()
+	req.ids.append(id)
+	if k in ["silent","reason","ok","blocked"]:
+		a.good=k in ["ok","blocked"]
+		a.why="no" if k=="reason" else ""
+		b.why="" if k=="ok" else "forbidden"
+		opt.requires.append(a)
+		opt.outcomes.append(b)
+		opt.outcomes.append(c)
+	else:
+		opt.requires.append(req)
+		var reward=GiveItem.new()
+		reward.item=id
+		opt.outcomes.append(reward)
+		if k=="board":print("placed ",run.board.try_add(item))
+		if k=="ground":run.storage.insert(item)
+		if k=="warehouse":run.meta.warehouse.try_add(item)
+		if k=="pending":run.meta.reward_pending.append(item)
+		if k=="loot":
+			run.pending_loot=GridInventory.new()
+			run.pending_loot.try_add(item)
+		if k=="absentmeta":
+			run.meta.warehouse.try_add(item)
+			e.meta=null
+		if k=="absentdb":
+			run.storage.insert(item)
+			e.items=null
+		if k=="nodb":e.items=null
+	opt.outcomes.append(money)
+	e.event_defs[d.id]=d
+	e.set_pending(node,d,&"event")
+	var ctx=e._event_ctx(node)
+	if k=="loot":
+		for lang in ["zh","en"]:
+			UiText.lang=lang
+			for key in RunRegistry.EVENT_CONDITIONS:
+				var gate=load(RunRegistry.EVENT_CONDITIONS[key]).new()
+				print(lang," ",key," ",gate.describe_in(ctx))
+	var why=opt.locked_reason(ctx)
+	var state=e.option_state(0)
+	if k=="moved":run.storage.insert(item)
+	if k=="movedhome":run.meta.warehouse.try_add(item)
+	var prior=UniqueItems.owned_ids(run.meta,run,run.items).has(id)
+	var before=run.wallet.balance
+	var first=e.choose(0)
+	var again=e.choose(0)
+	var allitems=run.board.items()+run.storage.items()+run.meta.warehouse.items()+run.meta.reward_pending
+	if k=="loot":allitems.append_array(run.pending_loot.items())
+	print(k," lock ",why," state ",state," pre ",prior," chose ",first," repeat ",again," paid ",before-run.wallet.balance," pending ",not e.pending.is_empty()," checks ",[a.calls,b.calls,c.calls]," ran ",[b.ran,c.ran]," tokens ",allitems.filter(func(i):return i.def.id==id).map(func(i):return i.uid))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+zh commission_ready 条件还没满足
+zh entrust_ready 条件还没满足
+zh extract_open 这个撤离点已经关闭了
+zh has_buff_tag 需要特定的状态
+zh has_map_buff 需要「数据缺失」
+zh can_afford 需要 10 币
+zh vitality_at_least 需要体力 ≥ 2
+zh steps_within 需要步数 ≥ 0
+zh bracket_within 需要段位 ≥ 0
+zh erosion_depth_within 需要这里已被侵蚀
+zh has_item 需要任何道具 ×1
+zh node_type_is 需要这是点
+zh has_flag 条件还没满足
+zh faith_active 需要激活信仰
+zh rest_part_unused 这里已经休息过了
+zh prayers_left 这座神坛祷告够了
+zh forge_unused 这座铸炉已经用过了
+zh jimie_ready 寂灭的献祭备齐了
+zh facility_at_least 条件还没满足
+zh owned_nowhere 条件还没满足
+zh skill_ready 这个技能现在用不了
+zh vitality_not_full 体力已满
+zh recipe_ready 原料还没凑齐
+zh ammo_to_refill 包里没有没满的箭
+en commission_ready Conditions not met yet
+en entrust_ready Conditions not met yet
+en extract_open This extraction point has closed
+en has_buff_tag Needs a particular state
+en has_map_buff Needs "Missing data"
+en can_afford Needs 10 coins
+en vitality_at_least Needs Vitality ≥ 2
+en steps_within Needs steps ≥ 0
+en bracket_within Needs bracket ≥ 0
+en erosion_depth_within Needs this spot to be eroded
+en has_item Needs any item ×1
+en node_type_is Only at a  spot
+en has_flag Conditions not met yet
+en faith_active Needs a Faith active
+en rest_part_unused You've already rested here
+en prayers_left You've prayed enough at this altar
+en forge_unused This Forge has already been used
+en jimie_ready 寂灭的献祭备齐了
+en facility_at_least Conditions not met yet
+en owned_nowhere Conditions not met yet
+en skill_ready That skill can't be used right now
+en vitality_not_full Vitality is already full
+en recipe_ready You don't have the ingredients yet
+en ammo_to_refill No unfilled arrows in the pack
+loot lock  state { "ok": true, "why": "" } pre true chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [7]
+absentmeta lock  state { "ok": true, "why": "" } pre true chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [7]
+absentdb lock  state { "ok": true, "why": "" } pre true chose true repeat false paid 7 pending false checks [0, 0, 0] ran [0, 0] tokens [7]
+WARNING: 9962 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4260 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+
+=== weights ===
+extends SceneTree
+func _initialize():
+	var db=ItemDatabase.new()
+	db.load_dir()
+	for name in ["standard","prologue","slice_ruins"]:
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/drop_rules/"+name+".json"))
+		print(name," ",data.treasure_weights," ",data.get("bounty_weights",{}))
+	for w in [{"04":7},{"4":7},{"3":1,"03":9,"4":2},{"3":10,"4":2},{"bad":1}]:
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/drop_rules/standard.json"))
+		data.treasure_weights=w
+		data.bounty_weights={"elite":w}
+		var rep=ImportReport.new()
+		var r=ContentImporter.import_of("drop_rules",data,ContentImporter.Context.new(),rep)
+		print("input ",w," ",rep.ok()," ",rep.to_text())
+		if not rep.ok():continue
+		var path="user://rule.tres"
+		print("save ",ResourceSaver.save(r,path))
+		var b=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
+		print("read ",b.treasure_weights," ",b.bounty_weights," tiers ",b.treasure_rarities()," ",b.bounty_rarities(&"elite")," weights ",[b.treasure_weight(3),b.treasure_weight(4),b.bounty_weight(&"elite",3),b.bounty_weight(&"elite",4)])
+		var t={}
+		var a={}
+		for i in (1 if w.has("04") else 30):
+			var rng=RandomNumberGenerator.new()
+			rng.seed=i+7
+			var tier=DropResolver._pick_rarity(b,null,rng)
+			t[tier]=t.get(tier,0)+1
+			rng.seed=i+7
+			var id=DropResolver.bounty_pick(b,db,&"elite",rng)
+			var rarity=-1 if id==&"" else db.get_def(id).rarity
+			a[rarity]=a.get(rarity,0)+1
+		print("picked ",t," bounty ",a)
+	quit()
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+standard { "4": 3.0, "5": 1.0 } { "core": { "3": 3.0, "4": 1.0 }, "elite": { "2": 6.0, "3": 3.0, "4": 1.0 } }
+prologue { "4": 3.0, "5": 1.0 } {  }
+slice_ruins { "4": 3.0, "5": 1.0 } {  }
+input { "04": 7 } true ✓ 没有问题
+save 0
+read { "04": 7 } { "elite": { "04": 7 } } tiers [4] [4] weights [0.0, 0.0, 0.0, 0.0]
+ERROR: DropResolver: 额外奖励池是空的（掉落规则 standard，点 elite）
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] bounty_pick (res://core/loot/drop_resolver.gd:270)
+       [1] _initialize (res://weights.gd:28)
+picked { 4: 1 } bounty { -1: 1 }
+input { "4": 7 } true ✓ 没有问题
+save 0
+read { "4": 7 } { "elite": { "4": 7 } } tiers [4] [4] weights [0.0, 7.0, 0.0, 7.0]
+picked { 4: 30 } bounty { 4: 30 }
+input { "3": 1, "03": 9, "4": 2 } true ✓ 没有问题
+save 0
+read { "03": 9, "3": 1, "4": 2 } { "elite": { "03": 9, "3": 1, "4": 2 } } tiers [3, 4] [3, 3, 4] weights [1.0, 2.0, 1.0, 2.0]
+picked { 4: 25, 3: 5 } bounty { 3: 9, 4: 21 }
+input { "3": 10, "4": 2 } true ✓ 没有问题
+save 0
+read { "3": 10, "4": 2 } { "elite": { "3": 10, "4": 2 } } tiers [3, 4] [3, 4] weights [10.0, 2.0, 10.0, 2.0]
+picked { 3: 22, 4: 8 } bounty { 3: 22, 4: 8 }
+input { "bad": 1 } false ✗ treasure_weights：键 'bad' 不是稀有度（应为非负整数的字符串）
+✗ bounty_weights.elite：键 'bad' 得是 0～4 的稀有度（首版不出神话）
+exit=0
