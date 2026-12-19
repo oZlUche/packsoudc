@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch384"></a>
+## 12 月 19 日 · 营地记录、抽取与设置核对
+
+接 #2342。一线 2 → 3，补 MOD-386。二线 2 → 3，补 MOD-385。三线 0 → 3，补 MOD-387、388、389。四线 0 → 3，补 MOD-384、390、391。独立储备 3 → 3（384～386 转指定，387～391 直接指定，新增 392～394），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2333](https://github.com/oZlUche/packsoudc/pull/2333) 的门槛通过、追加到活目标、造成伤害分列。击杀后才判过只记规则命中，不能计入有效处决。电系零出手的场次保留在全样本，另列衰竭及有出手子集。到时限须有终止依据，只有末事件时间时不反推超时。全量弹字重叠一项失败、单套重跑通过，保留波动记录。[#2345](https://github.com/oZlUche/packsoudc/pull/2345) 已认领。
+- 二线 [#2336](https://github.com/oZlUche/packsoudc/pull/2336) 的完整局统计取 B/C/A。相同标识同内容只计一次，内容冲突整组隔离，保留文件行号。战斗标识前缀只辅助定位，分母用明确的 run_id，跨构建局不入完整局分母。[#2348](https://github.com/oZlUche/packsoudc/pull/2348) 已认领。
+- 三线 [#2343](https://github.com/oZlUche/packsoudc/pull/2343) 的金币宽度尚缺实屏证据，长标签拆行和重复输入分别记录，不改按钮布局。[#2346](https://github.com/oZlUche/packsoudc/pull/2346) 的常备货仍参与排序和计数，排除优先，切片与普通规则分列。[#2349](https://github.com/oZlUche/packsoudc/pull/2349) 按最大可填数核对，换序才走到的换位另列，样本的最低稀有度合计不推广为规则。接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)，三单已交，快速层待补记。
+- 四线 [#2344](https://github.com/oZlUche/packsoudc/pull/2344) 原句按实例数、定义标价与定义稀有度复现。实际遗留价值另列堆内数量、实例价值与当前稀有度，可售价单列。破损降档不按原品级计算实物，模块缺席维持原行为，暂不改界面。[#2347](https://github.com/oZlUche/packsoudc/pull/2347) 正常扩容件数守恒。接线时延续置入计数，确保新序号高于所有保留件。换下的旧盘只记引用，避免清盘连带改变复用的实例。构造异常的余件交接前清除错误容器归属，按实际接收结果登记。[#2350](https://github.com/oZlUche/packsoudc/pull/2350) 已认领。
+- 候选交件不代替独立验收。沿用 [MOD-364 的 P2 范围](../qa/未解决区/QA-Entrust-Coverage.md#decision-364)，未见新修复 PR 或复测放行。
+
 <a id="dispatch377"></a>
 ## 12 月 19 日 · 营地设施、物品操作与实物核对
 
