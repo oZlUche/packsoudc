@@ -1,0 +1,30 @@
+MOD-459 容量试算不占正式编号 r1 · fix-05 自测
+基线 原宿主 collab/mod-459-quantity-fit-r1 @ 13288daee
+代码 517170499（core/inventory/grid_inventory.gd room_for 一行 + 新测试）
+     8ff371f54（宿主核查模块期望随修复改：Mod459Fit.one 一致条件、test_mod_459_fit 三处、工具隔离对比期望差 0）
+
+1. 专项测试
+godot --headless --path . --script res://tests/run_tests.gd -- /test_qa_mod459_fit_uid.gd
+→ 修后：通过 46 项断言；退出码 0
+→ 修前（基线 room_for）：失败 15 / 46
+
+2. 变异（各自还原后再跑）
+M1 试算件全用同一个号 ROOM_UID_BASE      → 10/46 失败
+M2 试算件用正式号段（_next_uid + n）但不推进计数 → 0/46（行为上等价，仅号段不同；号段由代码审查保证，未作为断言）
+
+3. 全量（517170499 上）
+GODOT=/usr/local/bin/godot bash tools/test.sh --full
+→ 失败 12 / 63211，SCRIPT ERROR 0，非预期 ERROR 0，EXIT=1
+→ 12 项全在宿主 tests/run/test_mod_459_fit.gd：它把「每试一件推进一个正式号」当作一致条件（即本缺陷）。
+→ 8ff371f54 改期望后重跑失败套件：
+  godot ... -- /test_mod_459_fit.gd /test_qa_mod459_fit_uid.gd → 通过 83 项断言，2 个套件；退出码 0
+  （其余套件未变，未重跑全量）
+
+4. 宿主工具
+godot --headless --path . --script res://tools/mod_459_quantity_fit.gd → 退出码 0，不符 0 项（输出 mod_459_quantity_fit-after.txt）
+修前同工具：不符 11 项（期望推进 = 试放次数）。
+隔离进程成对：上限 3 / 10 试算后下一正式号与不试算相同（差 0）。
+
+5. 交件核对
+原宿主 collab/mod-459-quantity-fit-r1 交件时为 13288daee。
+未测：集市实窗点按；buy_listed_n 正式摊货单。人工预览件碰号另列，未改。
