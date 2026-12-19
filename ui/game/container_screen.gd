@@ -84,8 +84,8 @@ func open(payload: Dictionary) -> void:
 	var chest := _session != null and not _session.detached and (NodeEvents.effective_type(_session.node) == &"chest" or ChestPlacer.is_elite(_session.node))     # 154：宝箱开锁后的那一次搜索（404：精英宝箱也是）
 	_kind = frame_kind_of(_session != null, chest, ChestPlacer.rarity_of(_session.node) if chest else 0, _boss)
 	var title := "node.label.chest" if chest else ("loot.search_title" if _session != null else "trial.loot")
-	_source_panel = _window(title)
-	_pack_panel = _window("loot.pack_title")
+	_source_panel = _window(title, false)
+	_pack_panel = _window("loot.pack_title", true)
 	_loot_frame = _nine(_kind)
 	_stage.add_child(_loot_frame)
 	_player_frame = BoardFrame.player_frame()
@@ -212,14 +212,20 @@ func _corner(art: String, fallback: String, tip: String, on_press: Callable) -> 
 	return b
 
 
-func _window(key: String) -> Control:
-	# 只用于标题与定位，棋盘自身的边框就是窗口边缘。
-	var back := Control.new()
+func _window(key: String, with_paper: bool) -> Control:
+	# 左侧沿用容器自带框底，右侧底板承载玩家棋盘与统计栏。
+	var back := Panel.new() if with_paper else Control.new()
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if with_paper:
+		var paper := StyleBoxFlat.new()
+		paper.bg_color = Color("efdbb6")
+		paper.set_corner_radius_all(8)
+		back.add_theme_stylebox_override("panel", paper)
 	_stage.add_child(back)
-	var heading := _label(UiText.t(key), 26, Color("fff1d2"))
-	heading.add_theme_color_override("font_outline_color", Color("352417"))
-	heading.add_theme_constant_override("outline_size", 5)
+	var heading := _label(UiText.t(key), 26, Color("432e21") if with_paper else Color("fff1d2"))
+	if not with_paper:
+		heading.add_theme_color_override("font_outline_color", Color("352417"))
+		heading.add_theme_constant_override("outline_size", 5)
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.add_child(heading)
 	heading.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
