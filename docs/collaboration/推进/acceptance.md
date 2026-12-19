@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch401"></a>
+## 12 月 19 日 · 信仰、物品与通用说明核对
+
+接 #2365。一线 2 → 3，补 MOD-401。二线 2 → 3，补 MOD-402。三线 0 → 3，补 MOD-403、405、407。四线 0 → 3，补 MOD-404、406、408。独立储备 2 → 3（401、402 转指定，403～408 直接指定，新增 409～411），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2358](https://github.com/oZlUche/packsoudc/pull/2358) 留白先加固定值，再对同一属性的合计应用比例。保留现行顺序，不另开计算路径。
+- 二线 [#2361](https://github.com/oZlUche/packsoudc/pull/2361) 三项均取 A，先保留估算器。分列暴击类 MULT 尺度偏差、元素与法力轴未估和零受击频率。零频率时每秒为零，每下的放大值标为无有效样本，不能当作实际战斗收益。不改权重、导入规则和战斗结算。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 已接续。[#2366](https://github.com/oZlUche/packsoudc/pull/2366) 请检验线优先复现未发现反应能否被效果词搜出。以 reaction:fire_ice 在发现前后对照实际搜索结果与打开页，分开记录能推知效果和直接显示文字。页底相关、铸炉表漏搜及构造链接按 ID 命中另列。[#2364](https://github.com/oZlUche/packsoudc/pull/2364) 的 42 宽度为模型边界，[#2368](https://github.com/oZlUche/packsoudc/pull/2368) 英文条件歧义、[#2370](https://github.com/oZlUche/packsoudc/pull/2370) 尾空格与叠词留作显示核对，不据此改文案。
+- 四线 [#2363](https://github.com/oZlUche/packsoudc/pull/2363) 先比声明类型、键和值，再列文本差异。整数键、资源值只按实测范围记录，不把键一律转字符串，不按任意 @script 还原对象。[#2369](https://github.com/oZlUche/packsoudc/pull/2369) 失效目标、链式别名各列风险，同一 ID 同时改名和退役计冲突。新增 98 件单列未冻结，不刷新基准。[#2371](https://github.com/oZlUche/packsoudc/pull/2371) 真人与木桩分表，保留原段号及来源，并列门槛与推算下标，标出冲突。分位数只算有效样本，另报缺测数。以上不追加开发范围，交件仍待独立检验。
+
 <a id="dispatch399"></a>
 ## 12 月 19 日 · 说明数值来源与物品实例名称核对
 
