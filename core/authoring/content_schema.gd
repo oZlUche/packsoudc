@@ -183,18 +183,34 @@ static func available_types(class_id: StringName) -> Array[StringName]:
 	if ABSTRACT_ROOTS.has(class_id):
 		for table in ABSTRACT_ROOTS[class_id]:
 			for n in ContentRegistries.type_names(table):
-				out.append(n)
+				if fits(table, n, class_id):
+					out.append(n)
 		out.sort()
 		return out
 	out.append(class_id)
 	return out
 
 
+## qa-416：注册表里 [param type_name] 这一种是不是 [param class_id] 或它的子类（按脚本继承链比全局类名）。
+## 一张表可能被几种声明共用（run_mechanic 是 run_module 的别名，表里也有不是 RunMechanic 的模块），往类型化数组里塞不兼容的会报错。
+## 声明类没有脚本（找不到基类）时不筛
+static func fits(table: StringName, type_name: StringName, class_id: StringName) -> bool:
+	if script_of(class_id) == null:
+		return true
+	var path = (ContentRegistries.tables().get(table, {}) as Dictionary).get(type_name, "")
+	var s := load(String(path)) as Script if String(path) != "" else null
+	while s != null:
+		if s.get_global_name() == class_id:
+			return true
+		s = s.get_base_script()
+	return false
+
+
 ## 按声明类型与具体类型名造一个空实例，字段全是默认值。
 static func make(class_id: StringName, type_name: StringName) -> Object:
 	if ABSTRACT_ROOTS.has(class_id):
 		for table in ABSTRACT_ROOTS[class_id]:
-			if ContentRegistries.has_type(table, type_name):
+			if ContentRegistries.has_type(table, type_name) and fits(table, type_name, class_id):     # qa-416：不兼容的不造
 				return ContentRegistries.instantiate(table, type_name)
 		return null
 	var script := script_of(class_id)
