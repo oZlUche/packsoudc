@@ -2,6 +2,14 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch439"></a>
+## 12 月 19 日 · 通用战斗条件接续
+
+接 #2411。三线 #2412 认领 MOD-433 后待接 2 → 3，补 MOD-439。一、二、四线各 3 → 3。独立储备 4 → 3（440～442），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 三线 [续单回复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7860487291) 后已有 [#2412](https://github.com/oZlUche/packsoudc/pull/2412) 认领，沿原序补末卡，不叠加候选。
+- 四线 [#2409](https://github.com/oZlUche/packsoudc/pull/2409) 已交，见[三项答复](https://github.com/oZlUche/packsoudc/pull/2409#issuecomment-7860490732)。保留两入口对零的独立判法、合计达标与内容层扣款，以及每条达标事件的响应。系统层直接构造与真实加时写入分开，后者未测，快速层待补。
+
 <a id="dispatch433"></a>
 ## 12 月 19 日 · 通用战斗规则、对白与配置读取
 
