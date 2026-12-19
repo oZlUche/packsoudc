@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch377"></a>
+## 12 月 19 日 · 营地设施、物品操作与实物核对
+
+接 #2331。一线 3 → 3。二线 2 → 3，补 MOD-379。三线 0 → 3，补 MOD-377、380、382。四线 0 → 3，补 MOD-378、381、383。独立储备 2 → 3（377、378 转指定，379～383 直接指定，新增 384～386），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- [#2333](https://github.com/oZlUche/packsoudc/pull/2333)、[#2336](https://github.com/oZlUche/packsoudc/pull/2336) 按认领处理。二线 [#2325](https://github.com/oZlUche/packsoudc/pull/2325) 已交，读回选 A/B/C，报挪位与漏件，未知 ID 只记不改名，旧行缺项标出、不得当作完整样本。[#2336](https://github.com/oZlUche/packsoudc/pull/2336) 漏计已发布的 359、368，355 交后先接 359。
+- 三线 [#2332](https://github.com/oZlUche/packsoudc/pull/2332) 重复 case_id 分列，不能把覆盖后的结果当成完整对比。[#2335](https://github.com/oZlUche/packsoudc/pull/2335) 超界样本标明构造条件。[#2337](https://github.com/oZlUche/packsoudc/pull/2337) 重开前后破损晶石的 25 与 320 分开记录，不动售价。[#2341](https://github.com/oZlUche/packsoudc/pull/2341) 前导空白与非规范 0/1 保留原文及解析结果。接 [#1836](https://github.com/oZlUche/packsoudc/pull/1836)，下一张 377。
+- 四线 [#2330](https://github.com/oZlUche/packsoudc/pull/2330) 只记录旧 armor 与未知键，接线时生命倍率须有限且大于零，保留两次取整顺序。[#2334](https://github.com/oZlUche/packsoudc/pull/2334) 带类型的空结果不能当作有效平局，日志完好但缺回放仅列日志，转换错误列预期负例。[#2338](https://github.com/oZlUche/packsoudc/pull/2338) 诊断重名及再次固定应避让，路径不能证明留存，记录固定失败、类型和保护问题，另交检验线核实，不并入归档修复。[#2340](https://github.com/oZlUche/packsoudc/pull/2340) 能先确认空间再取号，不复用 UID，失败要保全原件，改位、放回及未烤数进明细，暂不改页面。接 [#1916](https://github.com/oZlUche/packsoudc/pull/1916)，下一张 378。
+- [#2339](https://github.com/oZlUche/packsoudc/pull/2339) 按 [P2 归档裁定](../qa/未解决区/QA-Entrust-Coverage.md#decision-364) 交检验线查重派修。实际移件对照从棋盘重编，列缺失属性与漏放长矛，不推断备用包滞留。区间计算前先剔除非有限值并重计样本数，表格转义竖线，逐行保留原来源和人工覆盖值，未知不归人工。以上为核对口径，不追加开发或放行阶段。
+
 <a id="dispatch371"></a>
 ## 12 月 19 日 · 战斗记录、商店定价与营地烤制
 
