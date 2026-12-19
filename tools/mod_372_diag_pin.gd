@@ -1,4 +1,4 @@
-## MOD-372 证据表：隔离目录 user://mod372/tool，上限二连写三场（先固定第一场），再测重名覆盖、排前即清、固定无关文件、写到固定目录。
+## MOD-372 证据表：隔离目录 user://mod372/tool，上限二连写三场（先固定第一场），再测重名覆盖、排前即清、固定无关文件、写到固定目录、写入失败（后两种会让引擎报错，只在这里跑）。
 ## godot --headless --path . --script res://tools/mod_372_diag_pin.gd
 extends SceneTree
 
@@ -35,6 +35,10 @@ func _init() -> void:
 	log_step.call("固定缺失源", "回 \"%s\"" % String(pm["dst"]), pm["delta"])
 	var ws := X.write_one({"battles": dirs["pinned"], "viewing": dirs["viewing"]}, T._pack(6), {}, "zz_6", 1)
 	log_step.call("写入目录指到固定目录（上限 1）", String(ws["pack_path"]).get_file(), ws["delta"])
+	var c0 := D.failures
+	X.put(dirs["root"].path_join("blocked"), "file")
+	var wf := D.write(T._pack(10), "x", dirs["root"].path_join("blocked/sub"), 2)
+	log_step.call("写入目录被同名文件挡住", "回 \"%s\"" % wf, {"failures": D.failures - c0})
 	X.clear(dirs["root"])
 	print("\n".join(out))
 	quit(0)
