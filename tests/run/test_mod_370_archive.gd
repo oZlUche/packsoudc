@@ -21,7 +21,8 @@ const ALL := {"trace": true, "text": true, "replay": true}
 
 
 ## 一个目录摆齐各种残缺：主干按时间名排，方便核先后
-static func _mixed(dir: String) -> Dictionary:
+## noisy：连「回放里 result 是普通 JSON」那一份也摆（原 load_replay 对它会让引擎打 ERROR，只在证据工具里摆，测试不摆）
+static func _mixed(dir: String, noisy: bool = false) -> Dictionary:
 	var f := {}
 	var t := {}
 	for i in [1, 2, 3, 4]:
@@ -36,7 +37,8 @@ static func _mixed(dir: String) -> Dictionary:
 	X.lay(dir, "20261219-000007_5_n7_a_noresult", t[1], {"replay": JSON.stringify({"version": 1, "when": "x", "node": 7})})
 	X.lay(dir, "20261219-000008_5_n8_a_emptyresult", t[1], {"replay": JSON.stringify({"version": 1, "when": "x", "node": 8, "result": JSON.from_native({})})})
 	X.lay(dir, "20261219-000009_5_n9_a_resultlist", t[1], {"replay": JSON.stringify({"version": 1, "result": JSON.from_native([1, 2])})})
-	X.lay(dir, "20261219-000015_5_n15_a_plainresult", t[1], {"replay": JSON.stringify({"version": 1, "node": 15, "result": (f[1]["result"] as BattleResult).to_dict()})})
+	if noisy:
+		X.lay(dir, "20261219-000015_5_n15_a_plainresult", t[1], {"replay": JSON.stringify({"version": 1, "node": 15, "result": (f[1]["result"] as BattleResult).to_dict()})})
 	X.lay(dir, "20261219-000010_5_n10_a_emptytrace", t[2], {"trace": "", "replay": true})
 	X.lay(dir, "20261219-000011_5_n11_a_textonly", t[2], {"text": true})
 	X.lay(dir, "20261219-000012_5_n12_a_badline", t[3], {"trace": (t[3]["trace"] as String) + "{坏\n", "replay": true})
@@ -85,9 +87,10 @@ static func run_mixed(t: TestCase) -> void:
 	var dir := X.fresh_dir("mixed")
 	_mixed(dir)
 	var c := X.look(dir)
-	t.check(bool(c["same_bytes"]) and int(c["files"]) == 24, "读前读后 24 个文件字节全不变")
+	t.check(bool(c["same_bytes"]), "读前读后文件字节全不变")
+	t.eq(int(c["files"]), 23, "23 个文件（测试不摆普通 JSON 结果那一份）")
 	t.eq(c["unknown"], ["20261219-000013_x.replay.json.tmp", "20261219-000014_x.json", "readme.md"], "未知后缀三个，不算场次")
-	t.eq((c["stems"] as Array).size(), 13, "原 stems 只认三种后缀：12 个主干")
+	t.eq((c["stems"] as Array).size(), 12, "原 stems 只认三种后缀：12 个主干（测试不摆普通 JSON 结果那一份）")
 	t.check(bool(c["order_ok"]), "stems 按名字升序")
 	t.check(bool(c["newest_first"]), "list 新的在前")
 	var want := {

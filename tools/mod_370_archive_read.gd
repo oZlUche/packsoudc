@@ -8,7 +8,7 @@ const X := preload("res://core/run/mod_370/mod370_archive.gd")
 
 func _init() -> void:
 	var dir := X.fresh_dir("tool")
-	T._mixed(dir)
+	T._mixed(dir, true)
 	var c := X.look(dir)
 	var out: Array[String] = ["# MOD-370 残缺档案并列", "",
 		"文件 %d 个，读前读后字节相同：%s；原 stems %d 个，按名升序 %s；list %d 场，新的在前 %s。" % [int(c["files"]), str(c["same_bytes"]),
