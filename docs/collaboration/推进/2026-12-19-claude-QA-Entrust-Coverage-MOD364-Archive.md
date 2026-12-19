@@ -26,4 +26,4 @@ BattleTraceWriter 写完调 `BattleArchive.prune`，选名用 `BattleArchive.new
 - 仅无头、临时目录；未在默认目录或真实档上跑，未测自然对局频率。
 - `stems()` / `list()` 仍按字母序列出（同秒 `-10` 在 `-9` 前），只影响开发工具列表顺序，不在本单范围。
 - 敌人或章节 id 若以 `-数字` 结尾，同一秒内的排序会被误读成后缀，现有内容没有这种 id。
-- MOD-364 候选 #2321 同样改归档相关文件，合流时以本单的保留规则为准核对。
+- MOD-364 候选 #2321 只改 `core/run/mod_364/` 与自身测试、工具，不碰 `battle_archive.gd`，合流无文件冲突；它若按文件名字母序取最新场次，需改用 `BattleArchive.archives()`。
