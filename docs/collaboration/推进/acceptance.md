@@ -9,6 +9,20 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch533"></a>
+## 12 月 19 日 · 环图初排与最终通行
+
+接 #2535。一线 2 → 3，补 MOD-536，先于存档卡 514、523。二线 2 → 3，补 MOD-537。三线 0 → 3，补 MOD-535、533、534。四线 0 → 3，补 MOD-538、539、540。独立储备 4 → 4（533、534 转指定，新增 541、542），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+[三线续排请求](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7865359400) 里的成图对照独立为 [MOD-535](发布/模块化核查与分批改造.md#m535)，先领这张，后接 533、534。各线按卡内提交独立取件，一线接线。首推认领后才算在做。两项巡检共用本次发布，不重复增线。
+
+- 一线 [#2534](https://github.com/oZlUche/packsoudc/pull/2534) 的 15 组对照一致，但路价变化后旧意图仍按旧价扣。正式路径先核上层是否重取报价，区分解析、提交和挂起，传送另列。没有实局复现前不改扣费规则。[#2542](https://github.com/oZlUche/packsoudc/pull/2542) 已认领。
+- 二线 [#2523](https://github.com/oZlUche/packsoudc/pull/2523) 已补全量 470 套件、63229 项通过。版本、空门与编号复用沿用[上轮答复](#dispatch526)，保留旧路线指向新点的样本。[#2537](https://github.com/oZlUche/packsoudc/pull/2537) 的三问按现行结果留基线。核查明细单列自环、有效入口为零、可达集合里的悬空编号，分别与 B、C、B 比较口径对应。无有效起点时不拿连带的不可达数推断断路，不静默过滤原输出。无需改宿主，原单补全量结果。
+- 三线 [#2536](https://github.com/oZlUche/packsoudc/pull/2536)、[#2538](https://github.com/oZlUche/packsoudc/pull/2538)、[#2540](https://github.com/oZlUche/packsoudc/pull/2540) 已交，快速层待补。整片断开以最终拒图为准。作废片的保护边去留列入储备 541。区外门只见于构造图，正常生成需另列路线点被吸收后变搜索点的例子。保留既有证据，不改精英或搜索规则。
+- 四线 [#2518](https://github.com/oZlUche/packsoudc/pull/2518)、[#2527](https://github.com/oZlUche/packsoudc/pull/2527) 已补失效交叉与区内不可达的明细。[#2533](https://github.com/oZlUche/packsoudc/pull/2533) 维持整图重试，入口不足单列，单入口不加撤离间距。[#2539](https://github.com/oZlUche/packsoudc/pull/2539) 维持现有整步找锚、首环处理和浮点算法，半步及整数边界只作对照。[#2541](https://github.com/oZlUche/packsoudc/pull/2541) 区分未选和到不了。单向图分别看正反距离和较短可达值，目标未满但达到下限只作提示，保留现有校验和重试。加严配置下的现象分列，不能推为正式章节故障。四线接 [#2543](https://github.com/oZlUche/packsoudc/pull/2543)。
+
+以上记录开发交件和问题判读，不追加返修或视作独立验收。修复线按 [#2528](https://github.com/oZlUche/packsoudc/pull/2528) 继续暂停。
+
 <a id="dispatch526"></a>
 ## 12 月 19 日 · 格阵选点与环图通行
 
