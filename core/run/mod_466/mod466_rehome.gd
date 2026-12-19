@@ -286,7 +286,7 @@ static func actual(s: Dictionary, mode: String, data: ItemDatabase = null) -> Di
 static func compare(e: Dictionary, a: Dictionary) -> Array:
 	var bad: Array = []
 	if e["size"] != a["size"]:
-		bad.append("尺寸 %s ≠ %s" % [e["size"], a["size"]])
+		bad.append("尺寸 %s != %s" % [e["size"], a["size"]])
 	if not _same(e["occ"], a["occ"]):
 		bad.append("占格")
 	if not _same(e["cover"], a["cover"]):
@@ -294,11 +294,11 @@ static func compare(e: Dictionary, a: Dictionary) -> Array:
 	if not _same(e["at"], a["at"]):
 		bad.append("落点")
 	if e["handed"] != a["handed"]:
-		bad.append("交出 %s ≠ %s" % [e["handed"], a["handed"]])
+		bad.append("交出 %s != %s" % [e["handed"], a["handed"]])
 	if not _same(e["seqs"], a["seqs"]):
 		bad.append("序号")
 	if int(e["place_seq"]) != int(a["place_seq"]):
-		bad.append("计数 %d ≠ %d" % [int(e["place_seq"]), int(a["place_seq"])])
+		bad.append("计数 %d != %d" % [int(e["place_seq"]), int(a["place_seq"])])
 	if int(e["pre"]) != int(a["pre"]) or not bool(a["pre_first"]):
 		bad.append("已有元素")
 	if int(a["dup"]) != 0 or int(a["cross"]) != 0:
