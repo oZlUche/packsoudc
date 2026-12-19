@@ -1216,3 +1216,4 @@ bash tools/warnings.sh           # 共 0 条
 - QA-Entrust-Coverage MOD-295 网格文本往返 r1（fix-03）：竖向长边压点 / 弧进 [links]，导出前读回核对、表示不了的出生点报点位，代码 `a297814e9`，分支 `fix/QA-Entrust-Coverage-MOD10-Map-Text-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD10-Map-Text.md)。
 - QA-Entrust-Coverage MOD-244 回放上限 r1（fix-06）：上限单降记仅回放用 resource_max，代码 `efd9fbf3c`，分支 `fix/QA-Entrust-Coverage-MOD244-Replay-MaxHP-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-18-claude-QA-Entrust-Coverage-MOD244-Replay-MaxHP.md)。
 - QA-Entrust-Coverage MOD-364 战斗归档 r1（fix-06）：按写入次序保留、只认三件套齐的归档，代码 `6436ef0c8`，分支 `fix/QA-Entrust-Coverage-MOD364-Archive-r1` → `collab/mod-10-settle-r1`，[简报](2026-12-19-claude-QA-Entrust-Coverage-MOD364-Archive.md)。
+- QA-Entrust-Coverage MOD-364 战斗归档 r2（fix-06）：归属再收紧（完整主干 + 本版回放结尾），代码 `5b6c94074`，同分支 PR #2355，[简报 r2 节](2026-12-19-claude-QA-Entrust-Coverage-MOD364-Archive.md)。

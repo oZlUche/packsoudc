@@ -27,3 +27,10 @@ BattleTraceWriter 写完调 `BattleArchive.prune`，选名用 `BattleArchive.new
 - `stems()` / `list()` 仍按字母序列出（同秒 `-10` 在 `-9` 前），只影响开发工具列表顺序，不在本单范围。
 - 敌人或章节 id 若以 `-数字` 结尾，同一秒内的排序会被误读成后缀，现有内容没有这种 id。
 - MOD-364 候选 #2321 只改 `core/run/mod_364/` 与自身测试、工具，不碰 `battle_archive.gd`，合流无文件冲突；它若按文件名字母序取最新场次，需改用 `BattleArchive.archives()`。
+
+## r2 · 归属再收紧（检验线退回后续修，代码 `5b6c94074`）
+
+- 退回：隔离目录里主干 `20200101-010101_notes` 的三种同名扩展文件（内容 QA-364-only）在写一场留一后被清理。r1 只看「时间开头 + 三份齐」，这三份正好满足。
+- 改动（`core/battle/battle_archive.gd`）：归档 = 名字是完整的 `yyyymmdd-hhmmss_<种子>_n<点>_<章节>_<对手>[-N]`，三份齐，且回放文件以 `"version":1,"when":"…"}` 结尾（BattleTraceWriter 用 JSON.stringify 写、键按字母排，最后两个键固定；只读末尾 64 字节，不整份解析）。不符合的不计场次、不删、不覆盖。
+- 测试：新套件增至 127 项，补三份笔记例、内容不对的合格名、改名副本、可读旧归档对照；默认上限用例改用有效归档。`tests/battle/test_balance_242.gd` 的上限用例原用空文件当归档，改为回放文件写本版结尾（其余断言不变）。r1 代码对照 9/127 失败；两层判定分别去掉 2/127、1/127 失败。相关 6 套件 596 项通过，警告 0。日志见 [evidence r2](../../reports/testing/evidence/2026-12-19-qa-mod364-archive/tests-r2.txt)。
+- 不扩修：列表排序、注入部分写失败的回调。BattleTraceWriter 仍未改。
