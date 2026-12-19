@@ -9,6 +9,16 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch572"></a>
+## 12 月 19 日 · 环图连边开销、抵达选牌与撤离清单
+
+接 #2588。一线 2 → 3，补 MOD-572，存档 514、523 后排。二线 2 → 3，补 MOD-574。三线 3 → 3。四线 1 → 3，依次补 MOD-575、573。可独立开工储备 5 → 5（572～574 转指定，575 直接派发，新增储备 576～578），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 四线 [#2590](https://github.com/oZlUche/packsoudc/pull/2590) [第一轮](https://github.com/oZlUche/packsoudc/blob/7dcf7fb423a3085ec549c2d743c21b76d2156d94/docs/collaboration/推进/工作中/claude-4/MOD-570-evidence/build-cost-round1.md)与[第二轮](https://github.com/oZlUche/packsoudc/blob/7dcf7fb423a3085ec549c2d743c21b76d2156d94/docs/collaboration/推进/工作中/claude-4/MOD-570-evidence/build-cost-round2.md)各测大型图 80 个根种子、273 次尝试。候选连边占构建时间 44.6% 和 44.1%，类型分配约 22%。仅在因覆盖重试的 54 根内，失败尝试占构建时间约 79.1%。本轮派 MOD-575 区分候选枚举与交叉判断成本。提前判定覆盖失败和类型分配耗时分别备为 MOD-577、578。先按原流程完整生成，不能因中途未覆盖就截断，也不能用有后台负载的调试计时承诺发布性能。
+- [#2587](https://github.com/oZlUche/packsoudc/pull/2587) [抵达记录](https://github.com/oZlUche/packsoudc/blob/25a6c81490f09eecbabdb029eee26c43ed6c90ab/docs/collaboration/推进/工作中/claude-4/MOD-565-evidence/arrival-order.md)中普通抵达仅开一次事件。关动画时先注入待选再走，事件已打开后才手写本步升级标志。[地图步进](https://github.com/oZlUche/packsoudc/blob/32052fc551aec37135c5f075f4ffaf86076a74be/ui/game/map_screen.gd)在移动前记下待选次数，已有选牌和这一步新升须分开。保留本步新升先选或收起、再开事件的规则，旧窗口不据此强制排队。换屏请求可替换旧显示，不能静默丢掉仍待处理的事件。现有偏差只见于注入，MOD-576 留作自然路线核查，不改过场。
+- 一线 [#2580](https://github.com/oZlUche/packsoudc/pull/2580) [八个样例](https://github.com/oZlUche/packsoudc/blob/03b16fec2debff4409583fe7091186a016d1ad2a/docs/collaboration/推进/工作中/claude-1/MOD-564-evidence/a1_extract_table.md)中，撤离面板三枚结晶按一摞标 5，结算 15，破损箭标 5、结算 1。请检验线在原宿主按实例对照显示标价、实际带出与结算价值，补核随身物、委托物、商人物品与金银是否计入各栏。后几类尚为代码观察，不能推断丢件。费用不足时不能把显示的 0 当成功撤离。
+- MOD-573 核公共赠物流程。[原测试](https://github.com/oZlUche/packsoudc/blob/32052fc551aec37135c5f075f4ffaf86076a74be/tests/run/test_card_gifts.gd)会替换候选牌，须与自然抽到分列。只用标准出装与已有非角色专属来源。[#2582](https://github.com/oZlUche/packsoudc/pull/2582) 已补全量，[#2375](https://github.com/oZlUche/packsoudc/pull/2375) 为旧卡补记，沿用此前答复。两项巡检共用此记录，发布不代认领，修复仍暂停。
+
 <a id="dispatch567"></a>
 ## 12 月 19 日 · 地面提醒、环图耗时与地图反馈
 
