@@ -47,7 +47,14 @@ static func run_rows(t: TestCase) -> void:
 	t.eq(inner["rounds"][1]["dists"], [1, 4], "只按区内路量距离")
 	t.eq(inner["gates"], [1, 5], "留远的 5")
 	var cut: Dictionary = by["区内走不到"]["rows"][0]
-	t.eq(int(cut["rounds"][1]["pick"]), 3, "区内走不到的点被当最远")
+	t.eq(int(cut["rounds"][1]["pick"]), 3, "原实现选中区内走不到的 3")
+	t.eq(cut["rounds"][1]["unreach"], [3], "走不到的候选单列")
+	t.check(bool(cut["rounds"][1]["pick_unreach"]), "选中的是走不到的")
+	t.eq(cut["unreach_kept"], [3], "因走不到而留的口")
+	t.eq(String(cut["why"][3]), "区内走不到", "保留原因单列")
+	t.eq(String(cut["why"][1]), "首口取小号", "首口原因")
+	t.check(bool(cut["rounds"][0]["first"]) and (cut["rounds"][0]["unreach"] as Array).is_empty(), "首轮还没有口：不算走不到")
+	t.eq(by["内部绕行"]["rows"][0]["unreach_kept"], [], "可达的不单列")
 
 
 static func run_real(t: TestCase) -> void:

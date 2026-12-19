@@ -97,6 +97,7 @@ static func my_isolate(g: MapGraph, guard: Dictionary, rng: RandomNumberGenerato
 		var cap := cap_of(gates_by_size, members.size())
 		var want := rng.randi_range(1, maxi(1, cap))
 		var rounds: Array = []
+		var unreach_kept: Array = []
 		while keep.size() < want and not spare.is_empty():
 			var dists: Array = spare.map(func(s: int) -> int: return spread(g, s, keep, inside))
 			var best := 0
@@ -107,7 +108,16 @@ static func my_isolate(g: MapGraph, guard: Dictionary, rng: RandomNumberGenerato
 			for i in dists.size():
 				if int(dists[i]) == int(dists[best]):
 					tied.append(spare[i])
-			rounds.append({"cands": spare.duplicate(), "dists": dists, "pick": spare[best], "tied": tied})
+			# dispatch526：已有口时区内走不到的候选单列，不当作「分布更远」
+			var unreach: Array = []
+			if not keep.is_empty():
+				for i in dists.size():
+					if int(dists[i]) == FAR:
+						unreach.append(spare[i])
+			rounds.append({"cands": spare.duplicate(), "dists": dists, "pick": spare[best], "tied": tied, "first": keep.is_empty(),
+				"unreach": unreach, "pick_unreach": unreach.has(spare[best])})
+			if unreach.has(spare[best]):
+				unreach_kept.append(spare[best])
 			keep.append(spare[best])
 			spare.remove_at(best)
 		var removed: Array = []
@@ -117,7 +127,7 @@ static func my_isolate(g: MapGraph, guard: Dictionary, rng: RandomNumberGenerato
 				removed.append(key(e.from_id, e.to_id))
 		var why := {}
 		for gate in keep:
-			why[gate] = "保护边" if forced.has(gate) else "最远"
+			why[gate] = "保护边" if forced.has(gate) else ("区内走不到" if unreach_kept.has(gate) else ("首口取小号" if not rounds.is_empty() and int(rounds[0]["pick"]) == int(gate) and bool(rounds[0]["first"]) else "最远"))
 			for e: MapEdge in by_gate[gate]:
 				guard[key(e.from_id, e.to_id)] = true
 		var lanes := {}
@@ -128,7 +138,7 @@ static func my_isolate(g: MapGraph, guard: Dictionary, rng: RandomNumberGenerato
 		var gates := keep.duplicate()
 		gates.sort()
 		rows.append({"zone": zid, "size": members.size(), "cap": cap, "want": want, "forced": forced.keys(), "lanes": lanes,
-			"rounds": rounds, "keep": keep, "why": why, "dropped": spare, "removed": removed, "cut_between": cut_between, "gates": gates})
+			"rounds": rounds, "unreach_kept": unreach_kept, "keep": keep, "why": why, "dropped": spare, "removed": removed, "cut_between": cut_between, "gates": gates})
 	return rows
 #endregion
 
@@ -281,7 +291,7 @@ static func real(sd: int, scale: String = "") -> Dictionary:
 
 ## 每档扫 span 个种子：区数、口数、对照不一致、成图与本步口表不同的区（后续补边）
 static func scan(scale: String, start: int, span: int) -> Dictionary:
-	var out := {"scale": scale, "maps": 0, "zones": 0, "forced_over": 0, "ties": 0, "cut_between": 0, "later": 0, "bad": 0}
+	var out := {"scale": scale, "maps": 0, "zones": 0, "forced_over": 0, "ties": 0, "unreach_rounds": 0, "unreach_kept": 0, "cut_between": 0, "later": 0, "bad": 0}
 	for sd in range(start, start + span):
 		var r := real(sd, scale)
 		if not r.get("made", false):
@@ -294,9 +304,12 @@ static func scan(scale: String, start: int, span: int) -> Dictionary:
 			if (z["forced"] as Array).size() > int(z["want"]):
 				out["forced_over"] += 1
 			out["cut_between"] += (z["cut_between"] as Array).size()
+			out["unreach_kept"] += (z["unreach_kept"] as Array).size()
 			for rd: Dictionary in z["rounds"]:
-				if (rd["tied"] as Array).size() > 1 and int(rd["dists"][0]) != FAR:
+				if (rd["tied"] as Array).size() > 1 and not bool(rd["first"]) and not bool(rd["pick_unreach"]):
 					out["ties"] += 1
+				if not (rd["unreach"] as Array).is_empty():
+					out["unreach_rounds"] += 1
 	return out
 
 
