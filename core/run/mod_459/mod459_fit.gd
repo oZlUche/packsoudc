@@ -1,6 +1,6 @@
 ## MOD-459：批量购入前的容量试算与实放件数。
 ## 原 GridInventory.room_for(def, limit)：在一份格子副本上照 try_add（find_first_fit：行优先、每格先 rot0 再试其他朝向）一件件试放，
-## 数到放不下或到上限；每试一件先用 ItemInstance.create 取一个正式号，再改成试算号（ROOM_UID_BASE + n）。
+## 数到放不下或到上限；试算件直接用试算号（ROOM_UID_BASE + n），不取正式号（QA MOD-459 修复后：查看数量不推进正式计数）。
 ## 这里固定起始格表、物品与上限，另起一块同样的棋盘按自己的行列 / 朝向扫描逐件实放，记每件落点与第一件放不下的序号；
 ## 再在第三块同样的棋盘上用原 try_add 实放对照；原容器只看占格、件数、置入序号与信号有没有变；
 ## 正式号的推进在本进程里按试算前后差记，另由工具用两个隔离进程成对比。只读，不改宿主，不做交易。
@@ -204,7 +204,7 @@ static func one(sc: Dictionary) -> Dictionary:
 	var host := real(sc)
 	var ok: bool = n == int(mine["n"]) and host["n"] == mine["n"] and host["placed"] == mine["placed"] \
 		and host["first_miss"] == mine["first_miss"] and before == after and sig["placed"] == 0 and sig["changed"] == 0 \
-		and not temp_leak and advanced == int(mine["tries"])
+		and not temp_leak and advanced == 0
 	return {"name": sc["name"], "limit": sc["limit"], "room_for": n, "mine": mine, "host": host, "advanced": advanced,
 		"same_board": before == after, "signals": sig, "temp_leak": temp_leak, "ok": ok}
 

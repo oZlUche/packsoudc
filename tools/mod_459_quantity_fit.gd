@@ -33,9 +33,9 @@ func _init() -> void:
 	var bad := 0
 	L.append("# MOD-459 批量购入前的容量试算与实放件数（工具 tools/mod_459_quantity_fit.gd 生成）")
 	L.append("")
-	L.append("原 room_for 的件数、独立逐件扫描（行优先、每格先 rot0）、原 try_add 在另一块同样棋盘上的实放；落点写作 (列,行)r朝向。正式号推进 = 本进程试算前后的差。")
+	L.append("原 room_for 的件数、独立逐件扫描（行优先、每格先 rot0）、原 try_add 在另一块同样棋盘上的实放；落点写作 (列,行)r朝向。正式号推进 = 本进程试算前后的差，应为 0。")
 	L.append("")
-	L.append("| 情形 | 上限 | room_for | 扫描件数 / 落点 | try_add 实放 | 第一个放不下 扫描 / 实放 | 正式号推进 原 / 推算 | 原容器不变 | 信号 | 一致 |")
+	L.append("| 情形 | 上限 | room_for | 扫描件数 / 落点 | try_add 实放 | 第一个放不下 扫描 / 实放 | 正式号推进 / 试放次数 | 原容器不变 | 信号 | 一致 |")
 	L.append("|---|---|---|---|---|---|---|---|---|---|")
 	for r: Dictionary in res["rows"]:
 		L.append("| %s | %d | %d | %d / %s | %s | %d / %d | %d / %d | %s | %s | %s |" % [r["name"], int(r["limit"]), int(r["room_for"]), int(r["mine"]["n"]), _pl(r["mine"]["placed"]),
@@ -51,7 +51,7 @@ func _init() -> void:
 	for lim in [3, 10]:
 		var a := _child(false, lim)
 		var b := _child(true, lim)
-		var want: int = lim if int(lim) <= 6 else 7
+		var want: int = 0     # QA MOD-459 修复后：试算不取正式号，前后两进程的下一个正式号相同
 		var ok: bool = not a.is_empty() and not b.is_empty() and int(b["next_uid"]) - int(a["next_uid"]) == want
 		L.append("| 上限 %d | %s | %s | %s | %s | %d | %s |" % [lim, a.get("next_uid", "?"), b.get("room_for", "?"), b.get("next_uid", "?"),
 			str(int(b.get("next_uid", 0)) - int(a.get("next_uid", 0))), want, "✓" if ok else "✗"])
