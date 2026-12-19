@@ -1,0 +1,322 @@
+first
+QA qa_zhsmall zh small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA 布鲁图斯 [P: (36.0, 122.0), S: (116.0, 56.0)] andreus [1, 0, 0] pixel_hash=3920927598->3920927598 ok=false
+QA 马库斯 [P: (66.0, 380.0), S: (248.0, 56.0)] marcus [0, 0, 1] pixel_hash=3660438284->2502428776 ok=true
+QA 安德烈乌斯 [P: (66.0, 252.0), S: (248.0, 56.0)] andreus [1, 0, 0] pixel_hash=3503474316->150570052 ok=true
+QA qa_zhmedium zh medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA 布鲁图斯 [P: (36.0, 122.0), S: (128.0, 56.0)] andreus [1, 0, 0] pixel_hash=1860031844->1860031844 ok=false
+QA 马库斯 [P: (66.0, 380.0), S: (248.0, 56.0)] marcus [0, 0, 1] pixel_hash=3660438284->2502428776 ok=true
+QA 安德烈乌斯 [P: (66.0, 252.0), S: (248.0, 56.0)] andreus [1, 0, 0] pixel_hash=3281855447->4142843325 ok=true
+QA qa_zhlarge zh large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA 布鲁图斯 [P: (36.0, 122.0), S: (136.0, 56.0)] andreus [1, 0, 0] pixel_hash=2108296361->2108296361 ok=false
+QA 马库斯 [P: (66.0, 380.0), S: (248.0, 56.0)] marcus [0, 0, 1] pixel_hash=3660438284->2502428776 ok=true
+QA 安德烈乌斯 [P: (66.0, 252.0), S: (248.0, 56.0)] andreus [1, 0, 0] pixel_hash=3970299114->898040897 ok=true
+QA qa_ensmall en small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA Brutus [P: (36.0, 122.0), S: (103.0, 56.0)] andreus [1, 0, 0] pixel_hash=2982926265->2982926265 ok=false
+QA Marcus [P: (66.0, 380.0), S: (248.0, 56.0)] marcus [0, 0, 1] pixel_hash=3660438284->2502428776 ok=true
+QA Andreus [P: (66.0, 252.0), S: (248.0, 56.0)] andreus [1, 0, 0] pixel_hash=2162853377->2259479694 ok=true
+QA qa_enmedium en medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA Brutus [P: (36.0, 122.0), S: (113.0, 56.0)] andreus [1, 0, 0] pixel_hash=4120196809->4120196809 ok=false
+QA Marcus [P: (66.0, 380.0), S: (248.0, 56.0)] marcus [0, 0, 1] pixel_hash=3660438284->2502428776 ok=true
+QA Andreus [P: (66.0, 252.0), S: (248.0, 56.0)] andreus [1, 0, 0] pixel_hash=1579510102->4115692169 ok=true
+QA qa_enlarge en large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA Brutus [P: (36.0, 122.0), S: (119.0, 56.0)] andreus [1, 0, 0] pixel_hash=2671899233->2671899233 ok=false
+QA Marcus [P: (66.0, 380.0), S: (248.0, 56.0)] marcus [0, 0, 1] pixel_hash=3660438284->2502428776 ok=true
+QA Andreus [P: (66.0, 252.0), S: (248.0, 56.0)] andreus [1, 0, 0] pixel_hash=587387440->3194814317 ok=true
+QA failures=6
+SCRIPT ERROR count=0
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+second
+QA qa_zhsmall zh small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA 布鲁图斯 [P: (36.0, 122.0), S: (116.0, 56.0)] andreus [1, 0, 0] pixel_hash=3920927598->3920927598 ok=false
+QA qa_zhmedium zh medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA 布鲁图斯 [P: (36.0, 122.0), S: (128.0, 56.0)] andreus [1, 0, 0] pixel_hash=1860031844->1860031844 ok=false
+QA qa_zhlarge zh large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA 布鲁图斯 [P: (36.0, 122.0), S: (136.0, 56.0)] andreus [1, 0, 0] pixel_hash=2108296361->2108296361 ok=false
+QA qa_ensmall en small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA Brutus [P: (36.0, 122.0), S: (103.0, 56.0)] andreus [1, 0, 0] pixel_hash=2982926265->2982926265 ok=false
+QA qa_enmedium en medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA Brutus [P: (36.0, 122.0), S: (113.0, 56.0)] andreus [1, 0, 0] pixel_hash=4120196809->4120196809 ok=false
+QA qa_enlarge en large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA Brutus [P: (36.0, 122.0), S: (119.0, 56.0)] andreus [1, 0, 0] pixel_hash=2671899233->2671899233 ok=false
+QA failures=6
+SCRIPT ERROR count=0
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+out
+QA qa_zhsmall zh small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA frame 0 [P: (36.0, 122.0), S: (116.0, 56.0)] visible=false
+QA frame 6 [P: (36.0, 122.0), S: (116.0, 56.0)] visible=false
+QA frame 12 [P: (36.0, 122.0), S: (116.0, 56.0)] visible=false
+QA frame 23 [P: (36.0, 122.0), S: (116.0, 56.0)] visible=false
+QA hover Head:<PanelContainer#1520972086079>
+QA 布鲁图斯 [P: (36.0, 122.0), S: (116.0, 56.0)] andreus [1, 0, 0] pixel_hash=3920927598->3920927598 ok=false
+QA qa_zhmedium zh medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA frame 0 [P: (36.0, 122.0), S: (128.0, 56.0)] visible=false
+QA frame 6 [P: (36.0, 122.0), S: (128.0, 56.0)] visible=false
+QA frame 12 [P: (36.0, 122.0), S: (128.0, 56.0)] visible=false
+QA frame 23 [P: (36.0, 122.0), S: (128.0, 56.0)] visible=false
+QA hover Head:<PanelContainer#1775281131671>
+QA 布鲁图斯 [P: (36.0, 122.0), S: (128.0, 56.0)] andreus [1, 0, 0] pixel_hash=1860031844->1860031844 ok=false
+QA qa_zhlarge zh large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA frame 0 [P: (36.0, 122.0), S: (136.0, 56.0)] visible=false
+QA frame 6 [P: (36.0, 122.0), S: (136.0, 56.0)] visible=false
+QA frame 12 [P: (36.0, 122.0), S: (136.0, 56.0)] visible=false
+QA frame 23 [P: (36.0, 122.0), S: (136.0, 56.0)] visible=false
+QA hover Head:<PanelContainer#1989626832449>
+QA 布鲁图斯 [P: (36.0, 122.0), S: (136.0, 56.0)] andreus [1, 0, 0] pixel_hash=2108296361->2108296361 ok=false
+QA qa_ensmall en small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA frame 0 [P: (36.0, 122.0), S: (103.0, 56.0)] visible=false
+QA frame 6 [P: (36.0, 122.0), S: (103.0, 56.0)] visible=false
+QA frame 12 [P: (36.0, 122.0), S: (103.0, 56.0)] visible=false
+QA frame 23 [P: (36.0, 122.0), S: (103.0, 56.0)] visible=false
+QA hover Head:<PanelContainer#2199073604415>
+QA Brutus [P: (36.0, 122.0), S: (103.0, 56.0)] andreus [1, 0, 0] pixel_hash=2982926265->2982926265 ok=false
+QA qa_enmedium en medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA frame 0 [P: (36.0, 122.0), S: (113.0, 56.0)] visible=false
+QA frame 6 [P: (36.0, 122.0), S: (113.0, 56.0)] visible=false
+QA frame 12 [P: (36.0, 122.0), S: (113.0, 56.0)] visible=false
+QA frame 23 [P: (36.0, 122.0), S: (113.0, 56.0)] visible=false
+QA hover Head:<PanelContainer#2408268699824>
+QA Brutus [P: (36.0, 122.0), S: (113.0, 56.0)] andreus [1, 0, 0] pixel_hash=4120196809->4120196809 ok=false
+QA qa_enlarge en large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA frame 0 [P: (36.0, 122.0), S: (119.0, 56.0)] visible=false
+QA frame 6 [P: (36.0, 122.0), S: (119.0, 56.0)] visible=false
+QA frame 12 [P: (36.0, 122.0), S: (119.0, 56.0)] visible=false
+QA frame 23 [P: (36.0, 122.0), S: (119.0, 56.0)] visible=false
+QA hover Head:<PanelContainer#2617413483736>
+QA Brutus [P: (36.0, 122.0), S: (119.0, 56.0)] andreus [1, 0, 0] pixel_hash=2671899233->2671899233 ok=false
+QA failures=6
+SCRIPT ERROR count=0
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+finalrun
+QA qa_zhsmall zh small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA head [P: (36.0, 122.0), S: (1705.0, 96.0)] open=false
+QA 布鲁图斯 [P: (66.0, 316.0), S: (248.0, 56.0)] brutus [0, 1, 0] pixel_hash=3774644851->2558517359 ok=true
+QA qa_zhmedium zh medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA head [P: (36.0, 122.0), S: (1705.0, 96.0)] open=false
+QA 布鲁图斯 [P: (66.0, 316.0), S: (248.0, 56.0)] brutus [0, 1, 0] pixel_hash=2377052749->1817922428 ok=true
+QA qa_zhlarge zh large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA head [P: (36.0, 122.0), S: (1705.0, 96.0)] open=false
+QA 布鲁图斯 [P: (66.0, 316.0), S: (248.0, 56.0)] brutus [0, 1, 0] pixel_hash=3731326162->2161079393 ok=true
+QA qa_ensmall en small slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA head [P: (36.0, 122.0), S: (1705.0, 96.0)] open=false
+QA Brutus [P: (66.0, 316.0), S: (248.0, 56.0)] brutus [0, 1, 0] pixel_hash=2828324835->305454678 ok=true
+QA qa_enmedium en medium slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA head [P: (36.0, 122.0), S: (1705.0, 96.0)] open=false
+QA Brutus [P: (66.0, 316.0), S: (248.0, 56.0)] brutus [0, 1, 0] pixel_hash=1193032749->1914027700 ok=true
+QA qa_enlarge en large slice_ruins [P: (0.0, 0.0), S: (1777.0, 1000.0)]
+QA head [P: (36.0, 122.0), S: (1705.0, 96.0)] open=false
+QA Brutus [P: (66.0, 316.0), S: (248.0, 56.0)] brutus [0, 1, 0] pixel_hash=12930669->952546370 ok=true
+QA failures=0
+SCRIPT ERROR count=0
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+
+临时场景 probe.tscn 或 fixed.tscn 使用 Node 根节点挂对应脚本。first 用 probe.gd，second 将循环换为 [1] 并在取坐标前等 5 次 RenderingServer.frame_post_draw，out 用逐帧版。
+first
+extends Node
+const Support = preload("res://tests/run/flow_support.gd")
+var bad = 0
+func _ready():
+	for lang in ["zh","en"]:
+		for tier in ["small","medium","large"]:
+			await check(lang,tier)
+	print("QA failures=",bad)
+	get_tree().quit(int(bad>0))
+func check(lang,tier):
+	var key = "qa_"+lang+tier
+	var paths = Support.paths(key)
+	Support.cleanup(key)
+	var game = load("res://ui/game/game.tscn").instantiate()
+	game.save_path = paths.run
+	game.meta_path = paths.meta
+	game.settings_path = paths.settings
+	var settings = GameSettings.new()
+	settings.language = lang
+	settings.text_size = tier
+	assert(settings.save_to(paths.settings)==OK)
+	SliceProfile.forced = SliceProfile.SLICE
+	add_child(game)
+	SliceProfile.forced = null
+	var f = game.flow
+	f.slots = SaveSlots.new("user://slots_"+key)
+	f.slots.remove(1)
+	f.use_slot(1)
+	assert(f.start_new_game())
+	f.choose_event(0)
+	game.base().decline_tutorial()
+	f.use_slot(1)
+	f.new_run()
+	var s = game.base()
+	await get_tree().create_timer(0.6).timeout
+	var vp = get_viewport()
+	print("QA ",key," ",UiText.lang," ",UiTheme.text_size," ",s.chapter().id," ",vp.get_visible_rect())
+	assert(s._character_btns.size()==3 and s.chapter().id==&"slice_ruins")
+	for i in [1,2,0]:
+		var b = s._character_btns[i]
+		var rect = b.get_global_rect()
+		await RenderingServer.frame_post_draw
+		var before = hash(vp.get_texture().get_image().get_region(Rect2i(rect)).get_data())
+		var motion = InputEventMouseMotion.new()
+		motion.position = rect.get_center()
+		vp.push_input(motion,true)
+		for down in [true,false]:
+			var e = InputEventMouseButton.new()
+			e.position = motion.position
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			vp.push_input(e,true)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var flags = []
+		for btn in s._character_btns:
+			flags.append(int(btn.button_pressed))
+		var pic = vp.get_texture().get_image().get_region(Rect2i(rect))
+		var ok = s.character().id==s._characters[i].id and flags.count(1)==1 and flags[i]==1 and b.is_visible_in_tree() and vp.get_visible_rect().encloses(rect) and not b.disabled
+		if not ok: bad+=1
+		print("QA ",b.text," ",rect," ",s.character().id," ",flags," pixel_hash=",before,"->",hash(pic.get_data())," ok=",ok)
+	game.queue_free()
+	await get_tree().process_frame
+
+out
+extends Node
+const Support = preload("res://tests/run/flow_support.gd")
+var bad = 0
+func _ready():
+	for lang in ["zh","en"]:
+		for tier in ["small","medium","large"]:
+			await check(lang,tier)
+	print("QA failures=",bad)
+	get_tree().quit(int(bad>0))
+func check(lang,tier):
+	var key = "qa_"+lang+tier
+	var paths = Support.paths(key)
+	Support.cleanup(key)
+	var game = load("res://ui/game/game.tscn").instantiate()
+	game.save_path = paths.run
+	game.meta_path = paths.meta
+	game.settings_path = paths.settings
+	var settings = GameSettings.new()
+	settings.language = lang
+	settings.text_size = tier
+	assert(settings.save_to(paths.settings)==OK)
+	SliceProfile.forced = SliceProfile.SLICE
+	add_child(game)
+	SliceProfile.forced = null
+	var f = game.flow
+	f.slots = SaveSlots.new("user://slots_"+key)
+	f.slots.remove(1)
+	f.use_slot(1)
+	assert(f.start_new_game())
+	f.choose_event(0)
+	game.base().decline_tutorial()
+	f.use_slot(1)
+	f.new_run()
+	var s = game.base()
+	await get_tree().create_timer(0.6).timeout
+	var vp = get_viewport()
+	print("QA ",key," ",UiText.lang," ",UiTheme.text_size," ",s.chapter().id," ",vp.get_visible_rect())
+	assert(s._character_btns.size()==3 and s.chapter().id==&"slice_ruins")
+	for i in [1]:
+		for frame in 24:
+			await get_tree().process_frame
+			if frame in [0,6,12,23]: print("QA frame ",frame," ",s._character_btns[1].get_global_rect()," visible=",s._character_btns[1].is_visible_in_tree())
+		var b = s._character_btns[i]
+		var rect = b.get_global_rect()
+		await RenderingServer.frame_post_draw
+		var before = hash(vp.get_texture().get_image().get_region(Rect2i(rect)).get_data())
+		var motion = InputEventMouseMotion.new()
+		motion.position = rect.get_center()
+		vp.push_input(motion,true)
+		print("QA hover ",vp.gui_get_hovered_control())
+		for down in [true,false]:
+			var e = InputEventMouseButton.new()
+			e.position = motion.position
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			vp.push_input(e,true)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var flags = []
+		for btn in s._character_btns:
+			flags.append(int(btn.button_pressed))
+		var pic = vp.get_texture().get_image().get_region(Rect2i(rect))
+		var ok = s.character().id==s._characters[i].id and flags.count(1)==1 and flags[i]==1 and b.is_visible_in_tree() and vp.get_visible_rect().encloses(rect) and not b.disabled
+		if not ok: bad+=1
+		print("QA ",b.text," ",rect," ",s.character().id," ",flags," pixel_hash=",before,"->",hash(pic.get_data())," ok=",ok)
+	game.queue_free()
+	await get_tree().process_frame
+
+fixed.gd
+extends Node
+const Support = preload("res://tests/run/flow_support.gd")
+var bad = 0
+func _ready():
+	for lang in ["zh","en"]:
+		for tier in ["small","medium","large"]:
+			await check(lang,tier)
+	print("QA failures=",bad)
+	get_tree().quit(int(bad>0))
+func check(lang,tier):
+	var key = "qa_"+lang+tier
+	var paths = Support.paths(key)
+	Support.cleanup(key)
+	var game = load("res://ui/game/game.tscn").instantiate()
+	game.save_path = paths.run
+	game.meta_path = paths.meta
+	game.settings_path = paths.settings
+	var settings = GameSettings.new()
+	settings.language = lang
+	settings.text_size = tier
+	assert(settings.save_to(paths.settings)==OK)
+	SliceProfile.forced = SliceProfile.SLICE
+	add_child(game)
+	SliceProfile.forced = null
+	var f = game.flow
+	f.slots = SaveSlots.new("user://slots_"+key)
+	f.slots.remove(1)
+	f.use_slot(1)
+	assert(f.start_new_game())
+	f.choose_event(0)
+	game.base().decline_tutorial()
+	f.use_slot(1)
+	f.new_run()
+	var s = game.base()
+	await get_tree().create_timer(0.6).timeout
+	var vp = get_viewport()
+	print("QA ",key," ",UiText.lang," ",UiTheme.text_size," ",s.chapter().id," ",vp.get_visible_rect())
+	assert(s._character_btns.size()==3 and s.chapter().id==&"slice_ruins")
+	var head = s.bar(&"character").head
+	print("QA head ",head.get_global_rect()," open=",s.bar(&"character").open)
+	for down in [true,false]:
+		var click = InputEventMouseButton.new()
+		click.position = head.get_global_rect().get_center()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		vp.push_input(click,true)
+		await get_tree().process_frame
+	for frame in 4: await get_tree().process_frame
+	for i in [1]:
+		var b = s._character_btns[i]
+		var rect = b.get_global_rect()
+		await RenderingServer.frame_post_draw
+		var before = hash(vp.get_texture().get_image().get_region(Rect2i(rect)).get_data())
+		var motion = InputEventMouseMotion.new()
+		motion.position = rect.get_center()
+		vp.push_input(motion,true)
+		for down in [true,false]:
+			var e = InputEventMouseButton.new()
+			e.position = motion.position
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = down
+			vp.push_input(e,true)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var flags = []
+		for btn in s._character_btns:
+			flags.append(int(btn.button_pressed))
+		var pic = vp.get_texture().get_image().get_region(Rect2i(rect))
+		var ok = s.character().id==s._characters[i].id and flags.count(1)==1 and flags[i]==1 and b.is_visible_in_tree() and vp.get_visible_rect().encloses(rect) and not b.disabled
+		if not ok: bad+=1
+		print("QA ",b.text," ",rect," ",s.character().id," ",flags," pixel_hash=",before,"->",hash(pic.get_data())," ok=",ok)
+	game.queue_free()
+	await get_tree().process_frame
