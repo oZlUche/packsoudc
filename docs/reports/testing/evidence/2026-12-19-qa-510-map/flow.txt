@@ -1,0 +1,328 @@
+--- match7 ---
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("go")
+func go():
+	var c=N._content()
+	for seed_value in [7,19,37]:
+		var found=false
+		for more in [false,true]:
+			var f=S.flow(c,"match"+str(seed_value)+str(more),0)
+			var r=f.begin(c.chapter,N._kit(c),seed_value)
+			f.pick_spawn(r.map.entry_ids[0])
+			var route=plan(r)
+			if route.is_empty():break
+			print("seed ",seed_value," route ",route," extra ",more," initial ",[r.wallet.balance,r.vitality.current,r.board.items().size()])
+			r.events.battle_finished.connect(func(n,res,won):print("battle ",n.id," ",StatMath.to_float(res.duration),"s ",won))
+			for id in route:
+				if r.is_over():break
+				if not f.step_to(id):
+					print("refused ",id," screen ",f.screen)
+					break
+				var searched=false
+				for j in 15:
+					if not GameFlow.is_overlay(f.screen):break
+					var s=r.events.current_search
+					if f.screen==GameFlow.Screen.SEARCH and s and s.can_search() and (not s.can_leave() or (more and not searched)):
+						searched=true
+						s.search()
+					else:S.settle_one(f)
+				if not r.is_over():
+					for i in r.storage.items().duplicate():
+						if r.equip(i.uid):print("equip ",i.def.id)
+				print(id," ",r.map.get_node(id).type," ",r.travel.clock.total," screen ",f.screen)
+			print("end ",r.end_reason," vit ",r.vitality.current," coins ",r.wallet.balance," tally ",r.tally," result ",f.last_absorbed)
+			found=r.is_over()
+			BattleTraceWriter.flush()
+		if found:break
+	quit()
+func plan(r):
+	var q=[[r.travel.current_id,[],0]]
+	var seen={}
+	while not q.is_empty():
+		var rec=q.pop_front()
+		var key=[rec[0],rec[2]]
+		if seen.has(key):continue
+		seen[key]=true
+		for id in r.map.neighbors(rec[0]):
+			if rec[1].has(id) or id==r.travel.current_id:continue
+			var n=r.map.get_node(id)
+			var t=n.type
+			var path=rec[1]+[id]
+			if t==&"extract" and rec[2]==3 and PaidExtracts.fee_of(n)==0:return path
+			if t not in [&"battle",&"search",&"rest",&"fork",&"shop"]:continue
+			var mask=rec[2]
+			if t==&"search":mask=mask|1
+			if t==&"battle" and mask==1:mask=3
+			q.append([id,path,mask])
+	return []
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed 7 route [2, 1, 12, 31, 38, 39, 32, 22] extra false initial [0, 5, 6]
+battle 2 2.0s false
+2 battle 1 screen 2
+1 rest 3 screen 2
+12 search 5 screen 2
+31 search 7 screen 2
+38 search 9 screen 2
+39 rest 11 screen 2
+battle 32 1.6s false
+32 battle 12 screen 2
+22 extract 13 screen 8
+end extract vit 4 coins 0 tally { "battles_won": 0, "battles_lost": 2, "elite_won": 0, "boss_won": 0, "searches": 3, "crafts": 0 } result { "items": 6, "value": 127, "funds": 0, "lit": 5, "safe": 0, "score": 248, "insight": 0 }
+seed 7 route [2, 1, 12, 31, 38, 39, 32, 22] extra true initial [0, 5, 6]
+battle 2 2.0s false
+2 battle 1 screen 2
+1 rest 3 screen 2
+battle 12 4.8s false
+12 search 5 screen 2
+battle 31 2.5s false
+31 search 7 screen 2
+38 search 9 screen 2
+39 rest 11 screen 2
+battle 32 1.6s false
+32 battle 12 screen 2
+22 extract 13 screen 8
+end extract vit 4 coins 0 tally { "battles_won": 0, "battles_lost": 4, "elite_won": 0, "boss_won": 0, "searches": 3, "crafts": 0 } result { "items": 6, "value": 127, "funds": 0, "lit": 5, "safe": 0, "score": 248, "insight": 0 }
+WARNING: 9844 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4267 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+
+--- route ---
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("go")
+const E=preload("res://tests/run/test_entrust_event_338.gd")
+const Safe=preload("res://tests/run/test_safe.gd")
+var c
+func go():
+	c=N._content()
+	for fill in [0,9]:depart(fill)
+	for place in ["none","warehouse","board","ground"]:talk(place)
+	quit()
+func depart(fill):
+	var f=S.flow(c,"entrust"+str(fill))
+	var r=f.begin(c.chapter,N._kit(c),1)
+	f.pick_spawn(r.map.entry_ids[0])
+	var safe=SafeModule.of(r)
+	for j in fill:safe.inventory.try_add(ItemInstance.create(r.items.get_def(&"ale")))
+	safe.lock()
+	var free=Safe.extract_node(r,true)
+	var walk=E._walk_onto(f,r,free)
+	var idx=E._entrust_index(r.events.pending_event())
+	var before=[safe.inventory.to_dict(),r.wallet.balance,r.travel.clock.total,r.vitality.current]
+	print("full ",fill," walk ",walk," state ",r.events.option_state(idx)," sealed ",safe.sealed.size()," before ",before.slice(1))
+	print("choose ",f.choose_event(idx)," safe ",f.screen==GameFlow.Screen.SAFE," close ",f.close_safe()," map ",f.screen==GameFlow.Screen.MAP," same ",before==[safe.inventory.to_dict(),r.wallet.balance,r.travel.clock.total,r.vitality.current])
+	print("reopen ",f.reopen_node()," extract ",f.choose_event(0)," over ",r.is_over()," tally ",f.last_absorbed," safe ",f.result.safe_items.size() if f.result else -1)
+func talk(place):
+	var f=S.flow(c,"smith"+place)
+	var r=f.begin(c.chapter,N._kit(c),7)
+	f.pick_spawn(r.map.entry_ids[0])
+	var m=r.meta
+	m.facility_levels["smithy"]=3
+	var a=ItemInstance.create(r.items.get_def(&"poxiao_token"))
+	if place=="warehouse":m.warehouse.try_add(a)
+	if place=="board":print("placed ",r.board.try_add(a))
+	if place=="ground":r.storage.insert(a)
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var funds=m.funds
+	var balance=r.wallet.balance
+	var v=NpcChatter.talk(NpcDef.BLACKSMITH,m,r.items,rng,r if place in ["board","ground"] else null)
+	var again=NpcChatter.talk(NpcDef.BLACKSMITH,m,r.items,rng,r if place in ["board","ground"] else null)
+	print(place," result ",v.get("special")," given ",v.get("given")," done ",NpcChatter.done(m,&"poxiao_start")," again ",again.get("special")," spent ",[funds-m.funds,balance-r.wallet.balance])
+	if place=="none":
+		for id in ["","bad_facility","smithy"]:
+			var gate=FacilityAtLeast.new()
+			gate.facility=id
+			print("gate ",id," ",gate.check(NpcChatter.context(m,r,r.items))," ",gate.describe())
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+full 0 walk true state { "ok": true, "why": "" } sealed 0 before [0, 1, 5]
+choose true safe true close false map true same true
+reopen true extract true over true tally { "items": 6, "value": 127, "funds": 0, "lit": 5, "safe": 0, "score": 159, "insight": 0 } safe 0
+full 9 walk true state { "ok": true, "why": "" } sealed 9 before [0, 1, 5]
+choose true safe true close false map true same true
+reopen true extract true over true tally { "items": 15, "value": 172, "funds": 0, "lit": 6, "safe": 9, "score": 229, "insight": 0 } safe 9
+none result poxiao_start given poxiao_token done true again  spent [0, 0]
+gate  true 条件还没满足
+gate bad_facility true 条件还没满足
+gate smithy true 条件还没满足
+warehouse result  given  done false again  spent [0, 0]
+placed true
+board result poxiao_start given  done true again  spent [0, 0]
+ground result poxiao_start given  done true again  spent [0, 0]
+WARNING: 10557 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4262 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+
+--- loss ---
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("go")
+var count=0
+func go():
+	var c=N._content()
+	var f=S.flow(c,"defeat",1.0)
+	var r=f.begin(c.chapter,N._kit(c),7)
+	f.pick_spawn(r.map.entry_ids[0])
+	var e=r.events
+	e.defeated.connect(func(_s):count+=1)
+	e.battle_finished.connect(func(_n,res,won):print("won ",won," seconds ",StatMath.to_float(res.duration)))
+	r.vitality.current=1
+	var target
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type==&"core":print("core ",n.content.get("loss_cost")," cost ",e.loss_cost_for(n.type,n.content)," synthetic ",e.loss_cost_for(n.type,{"loss_cost":0}))
+		if n.type==&"battle" and e._can_fight(n.content):target=n
+	if target:play(f,r,e,target)
+	quit()
+func play(f,r,e,n):
+	print("id ",n.id," cost ",e.loss_cost_for(n.type,n.content))
+	e._battle_at(n,n.type,n.content,"node")
+	print("start ",f.start_battle()," depleted ",r.vitality.current," over ",r.is_over()," reason ",r.end_reason," signals ",count)
+	print("again ",f.start_battle()," pending ",e.start_pending_battle()," steps ",f.step_to(n.id))
+	S.settle(f)
+	print("after ",r.tally," runs ",f.meta.runs," signals ",count)
+	if r.is_over():
+		f._settle_run()
+		print("settle again ",f.meta.runs)
+		e.fight_content(n,n.type,n.content)
+		print("forced ",r.tally," signals ",count," runs ",f.meta.runs)
+
+run: line 5: 155499 Aborted                 timeout 110 /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD/$p" -s "$@" > "$log" 2>&1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+core <null> cost -2 synthetic 0
+id 45 cost 1
+won false seconds 0.0
+start true depleted 0 over true reason vitality_depleted signals 1
+again false pending false steps false
+after { "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } runs 1 signals 1
+settle again 1
+won false seconds 0.0
+forced { "battles_won": 0, "battles_lost": 2, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } signals 2 runs 1
+exit=134
+
+
+--- flush486 ---
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("go")
+var count=0
+func go():
+	var c=N._content()
+	var f=S.flow(c,"defeat",1.0)
+	var r=f.begin(c.chapter,N._kit(c),7)
+	f.pick_spawn(r.map.entry_ids[0])
+	var e=r.events
+	e.defeated.connect(func(_s):count+=1)
+	e.battle_finished.connect(func(_n,res,won):print("won ",won," seconds ",StatMath.to_float(res.duration)))
+	r.vitality.current=1
+	var target
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type==&"core":print("core ",n.content.get("loss_cost")," cost ",e.loss_cost_for(n.type,n.content)," synthetic ",e.loss_cost_for(n.type,{"loss_cost":0}))
+		if n.type==&"battle" and e._can_fight(n.content):target=n
+	if target:play(f,r,e,target)
+	BattleTraceWriter.flush()
+	await process_frame
+	await process_frame
+	quit()
+func play(f,r,e,n):
+	print("id ",n.id," cost ",e.loss_cost_for(n.type,n.content))
+	e._battle_at(n,n.type,n.content,"node")
+	print("start ",f.start_battle()," depleted ",r.vitality.current," over ",r.is_over()," reason ",r.end_reason," signals ",count)
+	print("again ",f.start_battle()," pending ",e.start_pending_battle()," steps ",f.step_to(n.id))
+	S.settle(f)
+	print("after ",r.tally," runs ",f.meta.runs," signals ",count)
+	if r.is_over():
+		f._settle_run()
+		print("settle again ",f.meta.runs)
+		e.fight_content(n,n.type,n.content)
+		print("forced ",r.tally," signals ",count," runs ",f.meta.runs)
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+core <null> cost -2 synthetic 0
+id 45 cost 1
+won false seconds 0.0
+start true depleted 0 over true reason vitality_depleted signals 1
+again false pending false steps false
+after { "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } runs 1 signals 1
+settle again 1
+won false seconds 0.0
+forced { "battles_won": 0, "battles_lost": 2, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } signals 2 runs 1
+WARNING: 9542 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4205 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+
+--- defeat ---
+extends SceneTree
+const N=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("go")
+var count=0
+func go():
+	var c=N._content()
+	var f=S.flow(c,"defeat",5.0)
+	var r=f.begin(c.chapter,N._kit(c),7)
+	f.pick_spawn(r.map.entry_ids[0])
+	var e=r.events
+	e.defeated.connect(func(_s):count+=1)
+	e.battle_finished.connect(func(_n,res,won):print("won ",won," seconds ",StatMath.to_float(res.duration)))
+	r.vitality.current=1
+	var target
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type==&"core":print("core ",n.content.get("loss_cost")," cost ",e.loss_cost_for(n.type,n.content)," synthetic ",e.loss_cost_for(n.type,{"loss_cost":0}))
+		if n.type==&"battle" and e._can_fight(n.content):target=n
+	if target:play(f,r,e,target)
+	BattleTraceWriter.flush()
+	await process_frame
+	await process_frame
+	quit()
+func play(f,r,e,n):
+	print("id ",n.id," cost ",e.loss_cost_for(n.type,n.content))
+	e._battle_at(n,n.type,n.content,"node")
+	print("start ",f.start_battle()," depleted ",r.vitality.current," over ",r.is_over()," reason ",r.end_reason," signals ",count)
+	print("again ",f.start_battle()," pending ",e.start_pending_battle()," steps ",f.step_to(n.id))
+	S.settle(f)
+	print("after ",r.tally," runs ",f.meta.runs," signals ",count)
+	if r.is_over():
+		f._settle_run()
+		print("settle again ",f.meta.runs)
+		e.fight_content(n,n.type,n.content)
+		print("forced ",r.tally," signals ",count," runs ",f.meta.runs)
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+core <null> cost -2 synthetic 0
+id 45 cost 1
+won false seconds 0.0
+start true depleted 0 over true reason vitality_depleted signals 1
+again false pending false steps false
+after { "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } runs 1 signals 1
+settle again 1
+won false seconds 0.0
+forced { "battles_won": 0, "battles_lost": 2, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } signals 2 runs 1
+WARNING: 9542 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4205 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

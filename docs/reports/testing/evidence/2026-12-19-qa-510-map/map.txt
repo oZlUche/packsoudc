@@ -1,0 +1,357 @@
+--- edge507 ---
+extends SceneTree
+func _initialize():
+	for k in ["portal","road","onlyroad","onlyportal"]:
+		for how in ["direct","validate","load"]:
+			test(k,how)
+	quit()
+func step(g,a,b):
+	var m=MapNavigator.resolve_step(g,a,b)
+	if m==null:return []
+	var tr=MapTravel.new(g,ActionClock.new(),a)
+	var ok=tr.step_to(b)
+	return [m.kind,m.action_cost,ok,tr.clock.total]
+func snap(g):
+	return [g.edges.map(func(e):return e.action_cost),g.version,step(g,1,2),step(g,2,1)]
+func test(k,how):
+	var g=MapGraph.new()
+	for id in [1,2,3]:
+		var n=MapNode.new()
+		n.id=id
+		n.type=&"battle"
+		n.layout={"row":id-1,"col":0}
+		g.add_node(n)
+	g.layout_meta={"rows":3,"cols":1}
+	g.entry_ids.append(1)
+	g.goal_ids.append(3)
+	if k in ["portal","onlyportal"]:g.connect_nodes(2,1,&"portal",4).directed=true
+	if k!="onlyportal":
+		if k!="onlyroad":g.connect_nodes(1,2,&"",2).directed=true
+		g.connect_nodes(2,1,&"",5)
+	if k=="road":g.connect_nodes(2,1,&"portal",4).directed=true
+	g.connect_nodes(2,3,&"",1).directed=true
+	var before=snap(g)
+	var data=g.to_dict()
+	var v=MapValidation.new()
+	if how=="direct":MapGenerator.run_without_portals(g,func():pass)
+	if how=="validate":LatticeMapGenerator.new().validate(g,v)
+	if how=="load":g=MapGraph.from_dict(data)
+	print(k," ",how," ",before," -> ",snap(g)," same ",data==g.to_dict()," issues ",v.rules())
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot construct abstract class "LatticeMapGenerator".
+          at: GDScript::reload (res://edge507.gd:36)
+ERROR: Failed to load script "res://edge507.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+exit=1
+
+
+--- roads ---
+extends SceneTree
+func _initialize():
+	for k in ["portal","road","onlyroad","onlyportal"]:
+		for how in ["direct","validate","load"]:
+			test(k,how)
+	quit()
+func step(g,a,b):
+	var m=MapNavigator.resolve_step(g,a,b)
+	if m==null:return []
+	var tr=MapTravel.new(g,ActionClock.new(),a)
+	var ok=tr.step_to(b)
+	return [m.kind,m.action_cost,ok,tr.clock.total]
+func snap(g):
+	return [g.edges.map(func(e):return e.action_cost),g.version,step(g,1,2),step(g,2,1)]
+func test(k,how):
+	var g=MapGraph.new()
+	for id in [1,2,3]:
+		var n=MapNode.new()
+		n.id=id
+		n.type=&"battle"
+		n.layout={"row":id-1,"col":0}
+		g.add_node(n)
+	g.layout_meta={"rows":3,"cols":1}
+	g.entry_ids.append(1)
+	g.goal_ids.append(3)
+	if k in ["portal","onlyportal"]:g.connect_nodes(2,1,&"portal",4).directed=true
+	if k!="onlyportal":
+		if k!="onlyroad":g.connect_nodes(1,2,&"",2).directed=true
+		g.connect_nodes(2,1,&"",5)
+	if k=="road":g.connect_nodes(2,1,&"portal",4).directed=true
+	g.connect_nodes(2,3,&"",1).directed=true
+	var before=snap(g)
+	var data=g.to_dict()
+	var v=MapValidation.new()
+	if how=="direct":MapGenerator.run_without_portals(g,func():pass)
+	if how=="validate":TowerMapGenerator.new().validate(g,v)
+	if how=="load":g=MapGraph.from_dict(data)
+	print(k," ",how," ",before," -> ",snap(g)," same ",data==g.to_dict()," issues ",v.rules())
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+portal direct [[4, 2, 5, 1], 7, [&"step", 2, true, 2], [&"teleport", 4, true, 4]] -> [[2, 5, 1, 4], 9, [&"step", 2, true, 2], [&"step", 5, true, 5]] same false issues []
+portal validate [[4, 2, 5, 1], 7, [&"step", 2, true, 2], [&"teleport", 4, true, 4]] -> [[2, 5, 1, 4], 9, [&"step", 2, true, 2], [&"step", 5, true, 5]] same false issues [&"bands", &"one_way"]
+portal load [[4, 2, 5, 1], 7, [&"step", 2, true, 2], [&"teleport", 4, true, 4]] -> [[4, 2, 5, 1], 7, [&"step", 2, true, 2], [&"teleport", 4, true, 4]] same true issues []
+road direct [[2, 5, 4, 1], 7, [&"step", 2, true, 2], [&"step", 5, true, 5]] -> [[2, 5, 1, 4], 9, [&"step", 2, true, 2], [&"step", 5, true, 5]] same false issues []
+road validate [[2, 5, 4, 1], 7, [&"step", 2, true, 2], [&"step", 5, true, 5]] -> [[2, 5, 1, 4], 9, [&"step", 2, true, 2], [&"step", 5, true, 5]] same false issues [&"bands", &"one_way"]
+road load [[2, 5, 4, 1], 7, [&"step", 2, true, 2], [&"step", 5, true, 5]] -> [[2, 5, 4, 1], 7, [&"step", 2, true, 2], [&"step", 5, true, 5]] same true issues []
+onlyroad direct [[5, 1], 5, [&"step", 5, true, 5], [&"step", 5, true, 5]] -> [[5, 1], 5, [&"step", 5, true, 5], [&"step", 5, true, 5]] same true issues []
+onlyroad validate [[5, 1], 5, [&"step", 5, true, 5], [&"step", 5, true, 5]] -> [[5, 1], 5, [&"step", 5, true, 5], [&"step", 5, true, 5]] same true issues [&"bands", &"one_way"]
+onlyroad load [[5, 1], 5, [&"step", 5, true, 5], [&"step", 5, true, 5]] -> [[5, 1], 5, [&"step", 5, true, 5], [&"step", 5, true, 5]] same true issues []
+onlyportal direct [[4, 1], 5, [], [&"teleport", 4, true, 4]] -> [[1, 4], 7, [], [&"teleport", 4, true, 4]] same false issues []
+onlyportal validate [[4, 1], 5, [], [&"teleport", 4, true, 4]] -> [[1, 4], 7, [], [&"teleport", 4, true, 4]] same false issues [&"isolated", &"reachable", &"goal_reachable", &"bands", &"one_way"]
+onlyportal load [[4, 1], 5, [], [&"teleport", 4, true, 4]] -> [[4, 1], 5, [], [&"teleport", 4, true, 4]] same true issues []
+exit=0
+
+
+--- preset ---
+extends SceneTree
+func _initialize():
+	for k in ["portal","road"]:
+		for how in ["preset"]:
+			test(k,how)
+	quit()
+func step(g,a,b):
+	var m=MapNavigator.resolve_step(g,a,b)
+	if m==null:return []
+	var tr=MapTravel.new(g,ActionClock.new(),a)
+	var ok=tr.step_to(b)
+	return [m.kind,m.action_cost,ok,tr.clock.total]
+func snap(g):
+	return [g.edges.map(func(e):return e.action_cost),g.version,step(g,1,2),step(g,2,1)]
+func test(k,how):
+	var g=MapGraph.new()
+	for id in [1,2,3]:
+		var n=MapNode.new()
+		n.id=id
+		n.type=&"battle"
+		n.layout={"row":id-1,"col":0}
+		g.add_node(n)
+	g.layout_meta={"rows":3,"cols":1}
+	g.entry_ids.append(1)
+	g.goal_ids.append(3)
+	if k in ["portal","onlyportal"]:g.connect_nodes(2,1,&"portal",4).directed=true
+	if k!="onlyportal":
+		if k!="onlyroad":g.connect_nodes(1,2,&"",2).directed=true
+		g.connect_nodes(2,1,&"",5)
+	if k=="road":g.connect_nodes(2,1,&"portal",4).directed=true
+	g.connect_nodes(2,3,&"",1).directed=true
+	var before=snap(g)
+	var data=g.to_dict()
+	var v=MapValidation.new()
+	if how=="direct":MapGenerator.run_without_portals(g,func():pass)
+	if how=="validate":TowerMapGenerator.new().validate(g,v)
+	var src=MapSource.new()
+	src.mode=MapSource.Mode.PRESET
+	src.preset_path="user://check.json"
+	src.reroll_content_seeds=false
+	print("saved ",MapPreset.save(g,src.preset_path))
+	g=src.resolve(7)
+	if g==null:
+		print(src.last_error)
+		return
+	print(k," ",how," ",before," -> ",snap(g)," same ",data==g.to_dict()," issues ",v.rules())
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+saved 0
+portal preset [[4, 2, 5, 1], 7, [&"step", 2, true, 2], [&"teleport", 4, true, 4]] -> [[4, 2, 5, 1], 7, [&"step", 2, true, 2], [&"teleport", 4, true, 4]] same true issues []
+saved 0
+road preset [[2, 5, 4, 1], 7, [&"step", 2, true, 2], [&"step", 5, true, 5]] -> [[2, 5, 4, 1], 7, [&"step", 2, true, 2], [&"step", 5, true, 5]] same true issues []
+exit=0
+
+
+--- mapcheck ---
+extends SceneTree
+class ShapeGen extends LatticeMapGenerator:
+	func shape(cfg:Resource)->LatticeShape:return cfg as LatticeShape
+func _initialize():
+	var source=load("res://data/chapters/free_mode.tres").map_source
+	var cfg=source.generator_config.duplicate(true)
+	for profile in cfg.scales:
+		print(profile.id," ",profile.rings)
+		for i in range(profile.rings.x,profile.rings.y+1):
+			var c=cfg.duplicate(true)
+			c.apply_scale(profile.id,i)
+			var lim=c.node_range()
+			var bad=[]
+			for j in range(lim.x,lim.y+1):
+				if c.counts_for_total(j-1).reduce(func(a,b):return a+b,0)!=j-1:bad.append(j)
+			print(i," ",c.scale().id," ",lim," mismatch ",bad)
+	var mid=cfg.scales[1].id
+	var overlap=cfg.duplicate(true)
+	overlap.scales[1].rings=Vector2i(5,8)
+	overlap.apply_scale(mid,5)
+	print("overlap ",mid," read ",overlap.scale().id," entries ",overlap.effective_entry_count()," zones ",overlap.zone_count_range())
+	var seven=cfg.duplicate(true)
+	seven.apply_scale(mid,7)
+	for i in 7:seven.rings[i].node_count=100 if i==0 else 1
+	print("skew ",seven.node_range()," caps ",range(7).map(func(i):return seven.fill_count(seven.slots_for_ring(7-i),1.0))," 70 ",seven.counts_for_total(70)," 60 ",seven.counts_for_total(60))
+	for k in ["free","portal","skew"]:
+		var c=cfg.duplicate(true) if k!="skew" else seven
+		if k=="portal":c.portal_count=2
+		var gen=RingMapGenerator.new()
+		var g=gen.generate(c,7)
+		if g==null:
+			print(k," failed ",gen.failure_tally)
+			continue
+		var raw=g.to_dict()
+		var v=MapValidation.new()
+		var ver=g.version
+		gen.validate(g,v)
+		print(k," count ",g.node_count()," portals ",g.edges.filter(func(e):return e.is_portal()).size()," same ",raw==g.to_dict()," ver ",g.version-ver," issues ",v.rules())
+	for k in ["base","same","full","adj"]:lattice(k)
+	quit()
+func lattice(k):
+	var s=LatticeShape.new()
+	s.kind=&"tower"
+	s.cols=5
+	for i in 5:s.add_row([0,1,2,3,4] as Array[int])
+	s.two_sided=true
+	s.goals={2:"core"}
+	s.goals_first={2:"extract"} if k=="same" else {1:"core"}
+	if k=="full":s.goals={0:"core",1:"core",2:"core",3:"core",4:"core"}
+	s.rules=LatticeTypeRules.new()
+	s.rules.quota={}
+	s.rules.coverage={}
+	s.rules.mandatory_types.clear()
+	if k=="adj":
+		s.rules.type_weights={"battle":1}
+		s.rules.no_adjacent=[["battle","battle"]]
+	var gen=ShapeGen.new()
+	var rng=RandomNumberGenerator.new()
+	rng.seed=5041
+	print(k," pre ",s.problem())
+	var g=gen.build(s,rng)
+	if g==null:
+		print("no graph ",gen.build_note)
+		return
+	var v=MapValidation.new()
+	gen.validate(g,v)
+	var clash=g.edges.filter(func(e):return g.get_node(e.from_id).type==&"battle" and g.get_node(e.to_id).type==&"battle")
+	print(k," goals ",g.goal_ids.map(func(i):return g.get_node(i).type)," entries ",g.entry_ids," battle pairs ",clash.size()," validation ",v.rules()," generated ",gen.generate(s,5041,2)!=null)
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Invalid cast. Cannot convert from "Resource" to "LatticeShape".
+          at: GDScript::reload (res://mapcheck.gd:3)
+ERROR: Failed to load script "res://mapcheck.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+exit=1
+
+
+--- maps ---
+extends SceneTree
+class ShapeGen extends LatticeMapGenerator:
+	var sample:LatticeShape
+	func shape(_cfg:Resource)->LatticeShape:return sample
+func _initialize():
+	var source=load("res://data/chapters/free_mode.tres").map_source
+	var cfg=source.generator_config.duplicate(true)
+	for profile in cfg.scales:
+		print(profile.id," ",profile.rings)
+		for i in range(profile.rings.x,profile.rings.y+1):
+			var c=cfg.duplicate(true)
+			c.apply_scale(profile.id,i)
+			var lim=c.node_range()
+			var bad=[]
+			for j in range(lim.x,lim.y+1):
+				if c.counts_for_total(j-1).reduce(func(a,b):return a+b,0)!=j-1:bad.append(j)
+			print(i," ",c.scale().id," ",lim," mismatch ",bad)
+	var mid=cfg.scales[1].id
+	var overlap=cfg.duplicate(true)
+	overlap.scales[1].rings=Vector2i(5,8)
+	overlap.apply_scale(mid,5)
+	print("overlap ",mid," read ",overlap.scale().id," entries ",overlap.effective_entry_count()," zones ",overlap.zone_count_range())
+	var seven=cfg.duplicate(true)
+	seven.apply_scale(mid,7)
+	for i in 7:seven.rings[i].node_count=100 if i==0 else 1
+	print("skew ",seven.node_range()," caps ",range(7).map(func(i):return seven.fill_count(seven.slots_for_ring(7-i),1.0))," 70 ",seven.counts_for_total(70)," 60 ",seven.counts_for_total(60))
+	for k in ["free","portal","skew"]:
+		var c=cfg.duplicate(true) if k!="skew" else seven
+		if k=="portal":c.portal_count=2
+		var gen=RingMapGenerator.new()
+		var g=gen.generate(c,7)
+		if g==null:
+			print(k," failed ",gen.failure_tally)
+			continue
+		var raw=g.to_dict()
+		var v=MapValidation.new()
+		var ver=g.version
+		gen.validate(g,v)
+		print(k," count ",g.node_count()," portals ",g.edges.filter(func(e):return e.is_portal()).size()," same ",raw==g.to_dict()," ver ",g.version-ver," issues ",v.rules())
+	for k in ["base","same","full","adj"]:lattice(k)
+	quit()
+func lattice(k):
+	var s=LatticeShape.new()
+	s.kind=&"tower"
+	s.cols=5
+	for i in 5:s.add_row([0,1,2,3,4] as Array[int])
+	s.two_sided=true
+	s.goals={2:"core"}
+	s.goals_first={2:"extract"} if k=="same" else {1:"core"}
+	if k=="full":s.goals={0:"core",1:"core",2:"core",3:"core",4:"core"}
+	s.rules=LatticeTypeRules.new()
+	s.rules.quota={}
+	s.rules.coverage={}
+	s.rules.mandatory_types.clear()
+	if k=="adj":
+		s.rules.type_weights={"battle":1}
+		s.rules.no_adjacent=[["battle","battle"]]
+	var gen=ShapeGen.new()
+	gen.sample=s
+	var rng=RandomNumberGenerator.new()
+	rng.seed=5041
+	print(k," pre ",s.problem())
+	var g=gen.build(Resource.new(),rng)
+	if g==null:
+		print("no graph ",gen.build_note)
+		return
+	var v=MapValidation.new()
+	gen.validate(g,v)
+	var clash=g.edges.filter(func(e):return g.get_node(e.from_id).type==&"battle" and g.get_node(e.to_id).type==&"battle")
+	print(k," goals ",g.goal_ids.map(func(i):return g.get_node(i).type)," entries ",g.entry_ids," battle pairs ",clash.size()," validation ",v.rules()," generated ",gen.generate(Resource.new(),5041,2)!=null)
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+small (4, 5)
+4 small (25, 30) mismatch []
+5 small (35, 40) mismatch []
+medium (6, 8)
+6 medium (45, 50) mismatch []
+7 medium (58, 66) mismatch []
+8 medium (74, 84) mismatch []
+large (9, 12)
+9 large (86, 100) mismatch []
+10 large (105, 122) mismatch []
+11 large (124, 144) mismatch []
+12 large (149, 174) mismatch []
+overlap medium read small entries 3 zones (1, 1)
+skew (58, 66) caps [19, 17, 14, 14, 8, 5, 5] 70 [19, 14, 11, 11, 4, 1, 1] 60 [19, 14, 11, 10, 4, 1, 1]
+free count 49 portals 0 same true ver 0 issues []
+portal count 49 portals 2 same true ver 4 issues []
+skew count 59 portals 0 same true ver 0 issues []
+base pre 
+base goals [&"core", &"core"] entries [3, 22] battle pairs 1 validation [] generated true
+same pre 
+same goals [&"core", &"core"] entries [2, 22] battle pairs 1 validation [] generated true
+full pre 
+no graph 第 4 层除了终点没地方放出生点
+adj pre 
+ERROR: MapGenerator: 种子 5041 连试 2 次都没生成出合法地图，返回 null。
+各条规则失败次数：adjacent × 80
+最后一次：
+✗ [adjacent] 1（battle）与 6（battle）挨着
+✗ [adjacent] 1（battle）与 7（battle）挨着
+✗ [adjacent] 4（battle）与 8（battle）挨着
+✗ [adjacent] 4（battle）与 9（battle）挨着
+✗ [adjacent] 4（battle）与 10（battle）挨着
+✗ [adjacent] 5（battle）与 9（battle）挨着
+…… 另有 34 条
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] generate (res://core/map/map_generator.gd:77)
+       [1] lattice (res://maps.gd:70)
+       [2] _initialize (res://maps.gd:40)
+adj goals [&"core", &"core"] entries [3, 22] battle pairs 42 validation [&"adjacent"] generated false
+exit=0
