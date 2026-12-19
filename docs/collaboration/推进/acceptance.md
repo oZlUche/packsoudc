@@ -9,6 +9,19 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch559"></a>
+## 12 月 19 日 · 连走时序与大型环图重试
+
+接 #2568。一线 3 → 3，二线 3 → 3。三线 0 → 3，依次补 MOD-561、559、560。四线 1 → 3，补 MOD-562、563。可独立开工储备 4 → 5（559、560 转指定，新增 564～566），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- [三线续单留言](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7867066700) 沿用原线程。先接 561，再接 559、560。三卡各自从固定提交取件，发布不代认领。上批快速层待补。
+- [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 地面提醒按实例计件、按定义单价合计，堆叠样例显示 2 件约 10，逐个计算为 4 个约 20。目标不可达时勾选后确认仍可能保存偏好。请检验线用原游戏分别核对数量口径与拒走后的设置，区分估价和实物损失。同帧重开改名只见于代码调用，不派修。
+- 三线 [#2570](https://github.com/oZlUche/packsoudc/pull/2570) 的[时间表](https://github.com/oZlUche/packsoudc/blob/41e95ca835c032c772fef92dda0611d57fda749f/docs/collaboration/推进/工作中/claude-3/MOD-553-evidence/table.md)中，正常四步约 4.7 秒，停走后立即重新起步约 1.6 秒，两组均走四步、扣四点。[工具](https://github.com/oZlUche/packsoudc/blob/41e95ca835c032c772fef92dda0611d57fda749f/tools/mod_553_walk_interruption.gd) 直接停止后再调 walk_to，目标仍是原终点。旧回调可推进新队列，尚不能断定鼠标重选不同终点也会触发。MOD-561 走视口输入，检验线可独立复核旧回调到期时的落地状态，暂不派修。
+- [#2569](https://github.com/oZlUche/packsoudc/pull/2569) 保留邻点直达和连走选路时每条边至少按 1 点计算的现行行为。路径估算与实际扣费分列，不承诺最省行动点。[#2565](https://github.com/oZlUche/packsoudc/pull/2565) 的到过地点、事件首访和探索分别记账，挂起时已扣时，完成进点才登记探索，取消不推断已回退。退出残留随基线对照保留。
+- 四线 [#2564](https://github.com/oZlUche/packsoudc/pull/2564) 的[逐根对照](https://github.com/oZlUche/packsoudc/blob/07e5a290afbfd80fdde836eaa2f3f2449832bfa2/docs/collaboration/推进/工作中/claude-4/MOD-546-evidence/haven-retries.md)核清 [#2543](https://github.com/oZlUche/packsoudc/pull/2543) 的 188 次覆盖拒绝。大型图 80 根全部成功，26 根一次通过，54 根重试后通过，合计 273 次尝试。5377 共试 18 次。上限改为 8 的副本有 5 根耗尽，保留 32 次上限和原布点顺序。MOD-562 量实际时长后再评估开销。
+- [#2571](https://github.com/oZlUche/packsoudc/pull/2571) 手绘图缺 ring_slots 或 ring 时，诊断统一标明布局不完整，保留原各规则实际返回，不能据此断定长度合法。缺跨弧上限时分别列宿主默认 0 和配置 3，不自动替换。校验后传送边的顺序和版本变化保留证据，不手动回写版本。MOD-563 核实显示影响。章节原图无传送，缺 order 未实跑。
+- [#1971](https://github.com/oZlUche/packsoudc/pull/1971)、[#2363](https://github.com/oZlUche/packsoudc/pull/2363) 是旧卡补测，前者基线告警导致退出 1，后者退出 0，沿用原答复。以上均为开发交件与静态核对，未代独立验收。两项巡检共享本次发布，原修复线暂停，不增线。
+
 <a id="dispatch552"></a>
 ## 12 月 19 日 · 共用出口、路线保底与编辑器入口
 
