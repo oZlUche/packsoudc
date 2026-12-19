@@ -13,6 +13,8 @@ var base: StatSet = null
 var buffs: Array[BuffInstance] = []
 var resources: ResourcePool = null
 var rules: Array[RuleRuntime] = []
+## MOD-453：本方已登记过的规则条数（只增不减），用作次序键里的登记序号
+var _order_seq: int = 0
 
 ## uid -> 该物品的编译期属性（不可变）。
 ## **必须按物品保留粒度** —— 「磨刀石只给旁边那把武器加伤害」是这个品类的核心，
@@ -665,8 +667,12 @@ func _drop_buff(inst: BuffInstance) -> void:
 
 
 ## 登记一条规则并写入次序键。
+##
+## MOD-453：序号取本方只增不减的登记计数，不取规则表长度 —— 移除规则后表变短，
+## 新规则若按表长取号，会与仍在场的规则同键，同刻先后就只看入堆历史。
 func _register(rt: RuleRuntime) -> void:
-	rt.order = side * 100000 + rules.size()
+	rt.order = side * RuleRuntime.SIDE_STRIDE + _order_seq
+	_order_seq += 1
 	rules.append(rt)
 
 
