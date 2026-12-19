@@ -69,7 +69,7 @@ func _build(def: ItemDef, limits: Dictionary, font: Font) -> void:
 	grid.place(ItemInstance.create(def, 0), Vector2i.ZERO, 0)
 	var pic := InventoryView.make(grid, font)
 	pic.idle_tint = false
-	pic.cell_px = PIC_CELL
+	pic.cell_px = PIC_CELL if def.tags.has(&"weapon") else InventoryView.CELL
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	BoardFrame.mark(pic, frame, {"seam_alpha": 0.0, "hi_alpha": 0.0, "empty_alpha": 0.0})     # 同集市货格：透明

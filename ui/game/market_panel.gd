@@ -398,12 +398,36 @@ func _place() -> void:
 		tag_h = maxf(tag_h, price.size.y)
 	for i in _views.size():
 		var spot: Dictionary = spots[_slot_spot[i]]
-		feet.append(_stage.foot_of(spot))
+		var foot := _stage.foot_of(spot)
+		var def := Market.def_at(flow.meta, flow.items, i)
+		if def != null and not def.tags.has(&"weapon"):
+			cells.append(InventoryView.CELL)
+			feet.append(foot)
+			continue
+		feet.append(foot)
 		# 每件只受自身货位约束，单格小物保留所在排的原始格径。
 		var shape := _views[i].inventory.size
 		var available := 207 * scale_k - tag_h - TAG_GAP - 12.0
 		var limit := minf((LIE_MAX_W - 12) * scale_k / shape.x, available / shape.y)
 		cells.append(maxf(CELL_MIN, floorf(minf(_stage.cell_of(spot), limit))))
+	# 后排先给大件留足净高，前排的物品顶部避开所有后排价签。
+	# 同排四格宽的大件相邻时，只平移货位，不压缩道具。
+	var sorted := range(feet.size())
+	sorted.sort_custom(func(a: int, b: int): return feet[a].x < feet[b].x)
+	var edges := [0.0, 0.0]
+	for i in sorted:
+		var row := 0 if spots[_slot_spot[i]].foot[1] < 600 else 1
+		var half: float = maxf(cells[i] * _views[i].inventory.size.x, _prices[i].size.x) * 0.5
+		feet[i].x = maxf(feet[i].x, edges[row] + half + 4)
+		edges[row] = feet[i].x + half
+	var front_top := 0.0
+	for i in feet.size():
+		if spots[_slot_spot[i]].foot[1] < 600:
+			feet[i].y = maxf(feet[i].y, _stage.at(Vector2(0, 320)).y + cells[i] * _views[i].inventory.size.y)
+			front_top = maxf(front_top, feet[i].y + TAG_GAP + tag_h + 8)
+	for i in feet.size():
+		if spots[_slot_spot[i]].foot[1] >= 600:
+			feet[i].y = maxf(feet[i].y, front_top + cells[i] * _views[i].inventory.size.y)
 	var order: Array = []
 	for i in _views.size():
 		var foot := feet[i]

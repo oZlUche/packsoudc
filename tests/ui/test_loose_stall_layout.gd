@@ -63,9 +63,9 @@ static func frame_real_stall(t: TestCase, root: Window) -> void:
 	for i in views.size():
 		var view := views[i] as InventoryView
 		var cell := floorf(p.stage().cell_of(spots[p.spot_of(i)]))
-		if view.inventory.size == Vector2i.ONE:
+		if not Market.def_at(f.meta, f.items, i).tags.has(&"weapon"):
 			small = true
-			t.eq(view.cell_px, cell, "小件不跟随长武器缩小")
+			t.eq(view.cell_px, InventoryView.CELL, "非武器始终使用背包格径")
 		elif view.cell_px < cell:
 			shrunk = true
 	t.check(small and shrunk, "同摊同时有原尺寸小件和缩小的大件")

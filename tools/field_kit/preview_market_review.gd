@@ -2,6 +2,8 @@
 extends CliTool
 
 var _frames := 0
+var _filter_step := 0
+var _goods_step := 0
 var _out := "user://market_review"
 var _funds := 3000
 var _flow: GameFlow = null
@@ -63,7 +65,13 @@ func _audit(key: String) -> void:
 			_shelf = bounds
 			_wallet = fixed.funds.get_global_rect()
 		assert(bounds == _shelf and fixed.funds.get_global_rect() == _wallet)
-	if _panel.stall_id() == &"arms":
+	if fixed.filters.visible and not loose:
+		blocked.append(fixed.filters)
+	for i in views.size():
+		var def := Market.def_at(_flow.meta, _flow.items, i) if loose else _flow.items.get_def(fixed.ids()[i])
+		if not def.tags.has(&"weapon"):
+			assert(views[i].cell_px == InventoryView.CELL)
+	if _panel.stall_id() == &"arms" and not key.begins_with("filter"):
 		assert(fixed.per_page() == 10 and fixed.page_count() == 7)
 		for i in fixed.ids().size():
 			var id := fixed.ids()[i]
@@ -109,6 +117,18 @@ func _fill(left: int) -> void:
 	_flow.meta.changed.emit()
 
 func tick(_delta: float) -> bool:
+	if _frames == 88 and _filter_step < 44:
+		_filter_tick(_filter_step)
+		_filter_step += 1
+		return false
+	if _frames == 98 and _goods_step < _panel.stall_view().page_count() * 4:
+		var n := floori(_goods_step / 4.0)
+		if _goods_step % 4 == 0:
+			_panel.stall_view().show_page(n)
+		if _goods_step % 4 == 3:
+			_shot("goods%d" % (n + 1))
+		_goods_step += 1
+		return false
 	_frames += 1
 	if _frames == 3:
 		_screen.show_tab("market")
@@ -191,8 +211,29 @@ func tick(_delta: float) -> bool:
 	if _frames == 243:
 		assert(_flow.meta.funds == _remaining)
 		_shot("loose_full")
-		MetaSave.remove(_flow.meta_path)
-		GameSettings.remove(_flow.settings_path)
-		finish(0)
+		_finish()
 		return true
 	return false
+
+
+func _filter_tick(step: int) -> void:
+	var sv: StallView = _panel.stall_view()
+	var sequence := ["all", "single", "single_last", "dual", "two", "two_last", "pole", "range", "range_last", "staff", "reset"]
+	var key: String = sequence[floori(step / 4.0)]
+	match step % 4:
+		0:
+			if key == "all" or key.ends_with("last"):
+				sv.show_page(sv.page_count() - 1)
+			else:
+				var cat := StringName("all" if key == "reset" else key)
+				(sv.filters.get_child(sv.GROUPS.find(cat)) as Button).pressed.emit()
+				assert(sv.category == cat and sv.page == 0)
+		3:
+			print("CATEGORY ", key, " ", sv.page + 1, "/", sv.page_count(), " ", sv._defs.size())
+			_shot("filter_" + key)
+
+
+func _finish() -> void:
+	MetaSave.remove(_flow.meta_path)
+	GameSettings.remove(_flow.settings_path)
+	finish(0)
