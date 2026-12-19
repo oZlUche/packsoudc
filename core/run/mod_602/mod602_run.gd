@@ -315,7 +315,7 @@ func hidden_entries(rows: Array[Dictionary]) -> Array[Dictionary]:
 		if shown.has(i):
 			continue
 		var opt := def.options[i] as EventOption
-		var why := String(run.events.option_state(i)["why"]) if run.events.pending_event() != null else "营地两份用完，这一屏只列路标与铁炉"
+		var why := String(run.events.option_state(i)["why"]) if run.events.pending_event() != null else "营地已用过一份、这一屏不列"
 		out.append({"i": i, "label": opt.label_for("zh"), "base": int(Mod602Text.parts(opt)["base"]), "why": why, "hide_when_locked": opt.hide_when_locked})
 	return out
 
