@@ -47,7 +47,7 @@ func _init() -> void:
 		L.append("| %s | %d | ×%s / +%d | %s | %s | %s | %s |" % [r["name"], r["uid"], r["mult"], r["extra"], _stats(r["got"].get("stats", {})), _rules(r["got"].get("rules", [])), live, "✓" if r["ok"] else "✗"])
 		if not r["ok"]:
 			bad += 1
-			L.append("| ↳ 预期 | | | %s | %s | %s | |" % [_stats(r["want"]["stats"]), _rules(r["want"]["rules"]), str(r.get("live_want", "—"))])
+			L.append("| -> 预期 | | | %s | %s | %s | |" % [_stats(r["want"]["stats"]), _rules(r["want"]["rules"]), str(r.get("live_want", "—"))])
 	L.append("")
 	L.append("## 副本与原件")
 	L.append("")
