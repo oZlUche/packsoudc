@@ -161,7 +161,7 @@ static func row(s: Dictionary) -> Dictionary:
 	if str(guarded["out"]) != str(free["out"]):
 		notes.append("步数上限 %d 先用完：分配 %s（合计 %d），不设上限可到 %s（合计 %d）" % [4 * n + 8, guarded["out"], _sum(guarded["out"]), free["out"], _sum(free["out"])])
 	if total > 0 and _sum(got) != total:
-		notes.append("合计 %d ≠ 预算 %d（%s）" % [_sum(got), total, guarded["why"]])
+		notes.append("合计 %d != 预算 %d（%s）" % [_sum(got), total, guarded["why"]])
 	return {"name": s["name"], "rings": n, "range": b["range"], "with_core": b["with_core"], "budget": total, "got": got,
 		"mine": guarded, "free": free, "bad": bad, "notes": notes}
 
