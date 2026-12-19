@@ -51,7 +51,7 @@
 | `godot --headless --path . --script res://tools/mod_80_garden_replay.gd -- --out …` | 前后表 8 行 + 撤销 / 重做 15 行 | 0 |
 | 警告收集（手动跑收集端 + `check_scripts.gd`） | 只有基线 3 条 `bake.gd`，本卡 0 | — |
 | 字集核对 | 无缺字 | — |
-| `bash tools/test.sh`（快速层，`33f1b234c` 独立工作树） | 见补记 | — |
+| `bash tools/test.sh`（快速层，`33f1b234c` 独立工作树） | 通过 62925 项断言、448 个套件；实际退出码 1，只来自基线（3 条 `bake.gd` + 5 条「child window exclusive」错误） | 1（基线） |
 
 ### 未覆盖 / 待验
 
