@@ -8,4 +8,4 @@
 - 分支：fix/QA-Entrust-Coverage-MOD418-Reaction-Max-r1，仅回 collab/mod-10-settle-r1；不叠加 #2422，不改平衡
 - 范围：ContentImporter 反应缩放 max 类型检查（定位到效果与字段、不产出错误资产、不覆盖已有输出）、测试、证据；保留 ≤0 不封顶、可省略、按秒必填、per_stack 四舍五入、n/2 向下取整与零跳过
 - 交接点：草稿 PR → 自测 → 待检验线独立复测；不合并
-- 状态：已认领
+- 状态：已交修（代码 0cb8a3ab5 + d717d53d7，测试 0248a8d0c），[简报](../../../推进/2026-12-19-claude-QA-Entrust-Coverage-MOD418-Reaction-Max.md)，待检验线独立复测

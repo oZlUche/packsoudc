@@ -1,0 +1,18 @@
+# 代码头 0248a8d0c，各自独立运行
+test_qa_reaction_max_418: 通过  51 项断言
+test_battle_coach: 通过  89 项断言，1 个套件，耗时 7813 ms
+test_beasts_212: 通过  142 项断言，1 个套件，耗时 5232 ms
+test_clockwork_210: 通过  172 项断言，1 个套件，耗时 3250 ms
+test_damage_meter_435: 通过  55 项断言，1 个套件，耗时 302 ms
+test_effect_text_288: 通过  48 项断言，1 个套件，耗时 801 ms
+test_element_apply_175: 通过  72 项断言，1 个套件，耗时 1950 ms
+test_element_body_426: 通过  57 项断言，1 个套件，耗时 731 ms
+test_faith_brute: 通过  56 项断言，1 个套件，耗时 948 ms
+test_prologue: 通过  318 项断言，1 个套件，耗时 2031 ms
+test_qa_codex_search_395: 通过  74 项断言，1 个套件，耗时 5354 ms
+test_reaction_log_301: 通过  19 项断言，1 个套件，耗时 922 ms
+test_reactions_175: 通过  173 项断言，1 个套件，耗时 749 ms
+test_reactions_ui_175: 通过  27 项断言，1 个套件，耗时 2058 ms
+test_wording_455: 通过  2 项断言，1 个套件，耗时 200 ms
+test_content_pipeline: 通过  169 项断言，1 个套件，耗时 5095 ms
+test_author_087: 通过  3533 项断言，1 个套件，耗时 20519 ms
