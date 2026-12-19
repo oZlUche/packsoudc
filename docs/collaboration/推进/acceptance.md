@@ -9,6 +9,17 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch564"></a>
+## 12 月 19 日 · 环图最低配额、入口和限时撤离
+
+接 #2574。一线 2 → 3，补 MOD-564，先于存档 514、523。二线和三线各 3 → 3。四线 1 → 3，先补 MOD-566 再接 MOD-565。可独立开工储备 5 → 5（564～566 转指定，新增 567～569），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 二线 [#2566](https://github.com/oZlUche/packsoudc/pull/2566) 的[配额实测](https://github.com/oZlUche/packsoudc/blob/7e77263fd34488ff4c923e4a0b7c7f952c94dbb7/docs/collaboration/推进/工作中/claude-2/MOD-537-evidence/table.md)中，三档各 40 个种子均成图。把五环样例每环精英上下限都改为 3 后，种子 1、2 分别在第 5、4 环只剩两个本来就是精英的候选，两个子进程均在 15 秒被终止。[原循环](https://github.com/oZlUche/packsoudc/blob/32052fc551aec37135c5f075f4ffaf86076a74be/core/map/generators/ring_type_assigner.gd)会把原类型再写一遍，数量不增。正式配置下限为 0，未见正式局触发。
+- 三问均选 A。请检验线用隔离且限时的子进程独立复核。若证实，建议补缺排除已是目标类型的点，候选耗尽就退出该轮补缺交验图，不加任意次数上限。保留原边序和优先改终点的规则，改不动留给校验拒图，原因只进诊断明细。MOD-567 只读核各类能否同时满足，不改生成。
+- 四线 [#2573](https://github.com/oZlUche/packsoudc/pull/2573) 的[入口对照](https://github.com/oZlUche/packsoudc/blob/cb36f7baf4c56e7c35eb7f03db1128e83a4236ab/docs/collaboration/推进/工作中/claude-4/MOD-555-evidence/entry-selection.md)按 entry_ids 判断可选。手改成战斗类型时有敌人，选点不自动开战。保留当前加载和撤销入口时改为 battle 的行为，不猜旧类型、不强制重写。路线指向非入口可列编辑器诊断建议，不新增阻断。
+- [#2576](https://github.com/oZlUche/packsoudc/pull/2576) 的[撤离实测](https://github.com/oZlUche/packsoudc/blob/f88e06b9846717c5fc55a752decaa2aee9ce1f15/docs/collaboration/推进/工作中/claude-4/MOD-556-evidence/exit-arrival-budget.md)中，排除沿途事件且余额为 0 时，共用出口只有限时免费点付得起。原样回放 43 条最少行动点路线中 14 条被战斗拦下，不能推断全图无解或收费意图。保留费用 50 和剩余不超过门槛即关闭的规则，剩 31 可用、30 已关。允许走到已关节点且照扣行动点，撤离资格另判。先由 MOD-566 核图标和提示，暂不改移动预览。
+- 一线 MOD-564 接 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 的堆叠计数问题，核撤离面板与实物。发布不代认领，快速层以各分支补记为准。两项巡检共用此记录，修复线仍暂停，不增线。
+
 <a id="dispatch559"></a>
 ## 12 月 19 日 · 连走时序与大型环图重试
 
