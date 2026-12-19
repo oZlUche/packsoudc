@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch463"></a>
+## 12 月 19 日 · 通用容器、物品与资产读取
+
+接 #2447。一线 2 → 3，补 MOD-469。二线 2 → 3，补 MOD-470。三线 0 → 3，补 MOD-463、465、467。四线 0 → 3，补 MOD-464、466、468。独立储备 3 → 3（463～465 转指定，新增 471～473），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2437](https://github.com/oZlUche/packsoudc/pull/2437) 按施加当步的规则筛选，保留修饰顺序，固定 UID 与种子再比换位。重建实例导致 UID 改变须另列。[#2449](https://github.com/oZlUche/packsoudc/pull/2449) 待交件记录。
+- 二线 [#2432](https://github.com/oZlUche/packsoudc/pull/2432) 本卡三问按 A、A、A 保留实测行为。非正层数补成一层，缺状态编译跳过，护甲全吸收仍算未取消的命中。缺字段与查无定义分列，不在核查卡改导入。[#2454](https://github.com/oZlUche/packsoudc/pull/2454) 已认领。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 续单。[#2448](https://github.com/oZlUche/packsoudc/pull/2448) 区分缺属性回退、只有乘算与显式零，面板不能代替实扣，零价减半先记现状。[#2451](https://github.com/oZlUche/packsoudc/pull/2451) 源端回滚仍可能发信，按真实归属核结果，保留目标先通知。[#2452](https://github.com/oZlUche/packsoudc/pull/2452) 已交，独立进程未测，请在原分支补两次独立启动与同档重读的下一号、命令和退出码，不能只在进程内还原计数。跳过旧号尚不能证明同档碰撞，不改号也不阻挡独立后续卡。
+- 四线 [#2444](https://github.com/oZlUche/packsoudc/pull/2444) 暂不改成单调登记号，先核实同刻重号对实战的影响。[#2450](https://github.com/oZlUche/packsoudc/pull/2450) 保留次数耗尽后的排程与跳过记录，不做停排优化。[#2453](https://github.com/oZlUche/packsoudc/pull/2453) 试算消耗正式号需验证是否影响后续选择，预览号同段先核实际入口，暂不拆号段。[#2455](https://github.com/oZlUche/packsoudc/pull/2455) 已交，接 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 续单。同盘移除再放算一次新置入，副本序号可独立前进，试摆不回写原盘，确认时以真实放置为准。各线未完快速层在原 PR 补记。
+- [检验原单](../qa/未解决区/QA-Entrust-Coverage.md#main453-459) 已列待复核事项。[#2434](https://github.com/oZlUche/packsoudc/pull/2434) 已交，[#2433](https://github.com/oZlUche/packsoudc/pull/2433) 等正式头结论。开发候选保留原分支。本轮为资料和代码静态核对，未运行游戏。
+
 <a id="dispatch458"></a>
 ## 12 月 19 日 · 通用耐力计价与物品容器
 

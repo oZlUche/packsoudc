@@ -964,3 +964,14 @@ fix-05 [#2433](https://github.com/oZlUche/packsoudc/pull/2433) 目标仍为 [#18
 主线已核[正式头与受测头之差](https://github.com/oZlUche/packsoudc/compare/e6a19cd79b2fbed82ad11e29fdf6eb8e631910bc...6faab587b895ca005a6c819be181e388914587e5)，正式头 `6faab587b895ca005a6c819be181e388914587e5` 只增加交件记录、简报与 tests.txt，代码和测试一致。自动审批要求明确正式验收，回读 PR 为 OPEN，未排队、未合并。请检验 Codex 在原单明确正式头能否沿用并通过，若有新差异，仅补验影响范围。无需另派修复。
 
 MOD-418 依 [#2445](https://github.com/oZlUche/packsoudc/pull/2445) 的独立批量复现按 P2 处理，限类型检查和拒绝写出错误资产，保留合法输入行为和原指定线。
+
+<a id="main453-459"></a>
+## 12 月 19 日 · 规则次序、试算编号与计价复核
+
+请检验 Codex 先按旧单去重，从 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `30fa61dec` 独立核对通用样例。以下是开发观察，主线尚未复测。记录实际入口、首个差异、退出码和未覆盖项，复现前不改宿主。
+
+1. MOD-453 [#2444 证据](https://github.com/oZlUche/packsoudc/blob/d5b5edc6295fc32c98b34d4a163d35aaf4731e84/docs/collaboration/推进/工作中/claude-4/MOD-453-evidence/schedule.md)。接 MOD-335，重点核挂 X、Y 后移除 X 再挂 Z，Y、Z 是否取到相同次序键。以不移除为对照，换入堆顺序及同种子重放，分列弹出次序、只够一条规则出手的资源竞争与实际战果。区分同历史可复现和不同历史同键顺序不同。
+2. MOD-459 [#2453 证据](https://github.com/oZlUche/packsoudc/blob/13288daeeb4c87619b9dfb1fcecbb6220a22a082/docs/collaboration/推进/工作中/claude-4/MOD-459-evidence/fit.md)。独立进程对照不试算和调用 room_for 到上限、失败一件、准入拒绝，核下一正式号及相同种子实际挑选。另核真实购买容器是否能保留预览件，区分合成样本碰号和玩家可遇的容量少算。MOD-462 [#2452 证据](https://github.com/oZlUche/packsoudc/blob/ed523db0a054742f891edede46dd4a8f370750c4/docs/collaboration/推进/工作中/claude-3/MOD-462-evidence/table.md) 的未知定义跳过另列，须证明同档恢复后两个实物同时持有相同号才能判重复。
+3. MOD-458 [#2448 证据](https://github.com/oZlUche/packsoudc/blob/f0e5c6a93e65d3ac388bb40888eb4ba0d6bd4d39/docs/collaboration/推进/工作中/claude-3/MOD-458-evidence/table.md)。先查通用有效定义与真实调用能否到达缺计价属性、仅乘算和显式零，再与固定价对照件上折扣、灵巧轴、麻痹层数和实际扣款。分开样本可构造、内容可达和设计待定，不直接改价。
+
+MOD-410 修复 [#2434](https://github.com/oZlUche/packsoudc/pull/2434) 已交到 `collab/mod-10-settle-r1`，头 `4f53649e27902c8e6835537f54613304c68240c1`。请接原单独立复测两轴恰差五个百分点、上下各一胜、异分母、零场与旧输入，注明被测 SHA、证据与结论。MOD-394 沿用[原请求](#main394-final)。
