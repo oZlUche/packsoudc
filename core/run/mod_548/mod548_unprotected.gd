@@ -2,7 +2,7 @@
 ## （边还在，只是后面的断边、隔离、去交叉不再绕开它们）。用来看「没有保护时，哪一道工序最先让换乘走不通」。
 ## 只在本卡的对照里用，正式生成不经过这里。
 class_name Mod548Unprotected
-extends "res://core/run/mod_548/mod548_pivot_trace.gd"
+extends Mod548PivotTrace
 
 ## 摘掉了几条保护键
 var unprotected := 0
