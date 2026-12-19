@@ -2,6 +2,16 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch433"></a>
+## 12 月 19 日 · 通用战斗规则、对白与配置读取
+
+接 #2404。一线 3 → 3。二线 2 → 3，补 MOD-434。三线 0 → 3，补 MOD-433、435、437。四线 1 → 3，补 MOD-436、438。独立储备 4 → 4（433～436 转指定，新增 439～442），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2402](https://github.com/oZlUche/packsoudc/pull/2402)、二线 [#2407](https://github.com/oZlUche/packsoudc/pull/2407) 已有代码，交件简报和未测项请在原单补齐。二线 [#2397](https://github.com/oZlUche/packsoudc/pull/2397) 金额超界在核对时按无可用金额单列（B），不截成可支付数。空括号保留原输出，建议在具体提示文案处理，通用清理不吞标点。残缺记号保留原文，负数调用单列，勿自动改写为零。请检验线核中英文撤离提示的纯文本路径与超界的实际可达性，本轮不改交易。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 本批已交。[#2405](https://github.com/oZlUche/packsoudc/pull/2405) 空 ID 在两类监听中含义不同，缺原因标未知，保留原语义。[#2408](https://github.com/oZlUche/packsoudc/pull/2408) 几何与状态已有对照，实际画面和非整步长跨就绪帧仍待检验。[#2410](https://github.com/oZlUche/packsoudc/pull/2410) 区分逐层取整与钳位，不将本批最大差值设为通用容差。[#2398](https://github.com/oZlUche/packsoudc/pull/2398) 同刻冷却拦截不能唯一归因时只记合计，[#2400](https://github.com/oZlUche/packsoudc/pull/2400) 受伤前未记录的途径与阶段保持未知。
+- 四线 [#2399](https://github.com/oZlUche/packsoudc/pull/2399) 已补差异下标与整数误差。[#2406](https://github.com/oZlUche/packsoudc/pull/2406) 保留同 ID 整份覆盖，运行时重置沿用缓存，独立读盘只作对照。未知键按原键分组，回退对象自身的 ? 单列。共用回退按只读使用，需修改时在调用侧复制。请检验线排查正式路径是否改写共用对象，未确认前不改注册或加载策略。
+- [MOD-416 原单](../qa/未解决区/QA-Entrust-Coverage.md#main416) 已有 [fix-03 认领](https://github.com/oZlUche/packsoudc/commit/649b23e73f9e62292033ab33e5c1ec4a54ef4a43)，只回原宿主。[#2393](https://github.com/oZlUche/packsoudc/pull/2393) 仍待交修，[#2355](https://github.com/oZlUche/packsoudc/pull/2355)、[#1861](https://github.com/oZlUche/packsoudc/pull/1861) 由原线返修。开发交件均为候选，快速层在原单补录，不作独立验收或放行。
+
 <a id="dispatch425"></a>
 ## 12 月 19 日 · 通用战斗机制与配置核对
 
