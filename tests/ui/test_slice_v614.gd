@@ -127,6 +127,7 @@ static func frame_setup_supply(t: TestCase, root: Window) -> void:
 	var Setup := preload("res://tests/ui/test_setup_180.gd")
 	var game = Setup._game(root, "slice_v614_setup")
 	var flow: GameFlow = game.flow
+	flow.playtest_all_characters = false     # 验证关闭测试版开关后仍按切片原名单出征
 	var setup = game.base()
 	var ch := _slice()
 	setup._chapters.append(ch)

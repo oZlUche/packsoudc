@@ -100,6 +100,8 @@ var chapters: Array[ChapterDef] = []
 var loadouts: Array[LoadoutDef] = []
 ## 全部角色（067）。开局屏列出来挑；空 = 老路（按开局装备开）
 var characters: Array[CharacterDef] = []
+## 测试版只放开出征选人。不写进存档，也不打开设置中的「全部解锁」。
+var playtest_all_characters: bool = ProjectSettings.get_setting("playtest/unlock_all_characters", false)
 ## 全部进阶难度（069），按档位排；空 = 只有普通
 var difficulties: Array[DifficultyDef] = []
 ## 180：调试台指定的下一局种子（-1 = 开局屏第三页随机取）；出发一次就还原，不进存档
@@ -913,11 +915,13 @@ func available_chapters() -> Array[ChapterDef]:
 	return out
 
 
-## 这一章能选的角色（083）：章节列了就只列那些，没列就全部
+## 测试版的选人页列出所有已加载角色。直接开局的教学章仍取剧情指定角色。
 func characters_for(chapter: ChapterDef) -> Array[CharacterDef]:
+	if chapter == null or (playtest_all_characters and not chapter.skip_setup and chapter.hidden_by_unlock == &""):
+		return characters.duplicate()
 	var out: Array[CharacterDef] = []
 	for ch in characters:
-		if chapter == null or chapter.allows_character(ch.id):
+		if chapter.allows_character(ch.id):
 			out.append(ch)
 	return out
 
