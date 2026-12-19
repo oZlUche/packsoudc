@@ -1,6 +1,6 @@
 ## MOD-522：不同环槽数下内环投影与实际填点。
 ## 独立推导：锚点按整数算（内环槽 s 与本环槽 t 的距离 = |t × 内环槽数 − s × 本环槽数| 折成环，
-## 有锚 ⇔ 2 × 距离 ≤ (2 × edge_max_slot_offset + 1) × 内环槽数），按同一随机状态重放理想位置、逐步找锚、避重和退回理想槽，
+## 有锚 <=> 2 × 距离 ≤ (2 × edge_max_slot_offset + 1) × 内环槽数），按同一随机状态重放理想位置、逐步找锚、避重和退回理想槽，
 ## 与原 _choose_filled_slots / _anchored 的所选槽、随机状态逐项比；浮点与整数在半槽临界处不一致的另列。
 ## 实图再按选中的槽核「可接」（有锚）与候选、成图里的实际向内连边。只读，不改宿主。
 class_name Mod522Fill
@@ -313,7 +313,7 @@ static func real(sd: int, scale: String = "") -> Dictionary:
 			var keys: Array = chosen.keys()
 			keys.sort()
 			if str(keys) != str(c["out"]):
-				bad.append("第 %d 环成图槽 %s ≠ 选槽 %s" % [r, keys, c["out"]])
+				bad.append("第 %d 环成图槽 %s != 选槽 %s" % [r, keys, c["out"]])
 			for t in keys:
 				var id := int(chosen[t])
 				var reach: Array = reach_of(int(t), c["inner"], int(c["slots"]), maxi(1, int(c["inner_slots"])), ms)

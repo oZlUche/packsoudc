@@ -70,7 +70,7 @@ static func run_fuzz(t: TestCase) -> void:
 
 
 static func run_real(t: TestCase) -> void:
-	t.begin("正式环图：每环选槽一致；可接 ⊇ 候选向内连边；成图另列")
+	t.begin("正式环图：每环选槽一致；可接 包含 候选向内连边；成图另列")
 	for r: Dictionary in X.look()["real"]:
 		var tag := "%s 种子 %d" % [r["scale"], r["seed"]]
 		t.eq(r["bad"], [], tag)
