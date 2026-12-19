@@ -1,0 +1,57 @@
+extends SceneTree
+var db=ItemDatabase.new()
+func _initialize():
+	db.load_dir()
+	for seed_owned in [false,true]:
+		for flag in [null,false,true]:
+			back(seed_owned,flag)
+	var n=MapNode.new()
+	var g=GridInventory.new(Vector2i(8,6))
+	for j in 48:
+		g.try_add(ItemInstance.create(db.get_def(&"ale")))
+	print("full ",g.items().size()," extra ",g.try_add(ItemInstance.create(db.get_def(&"ale"))))
+	n.content.shop={"v":ShopSession.SAVE_VERSION,"board":g.to_dict()}
+	var shop=ShopSession.new(n,null,db,null)
+	print("full restore ",shop.board.items().size()," ",shop.board.size," same ",g.to_dict()==shop.board.to_dict())
+	var raw=g.to_dict()
+	raw.items.append({"uid":999999,"def":"ale","origin":[0,0]})
+	n.content.shop.board=raw
+	var ext=ShopSession.new(n,null,db,null)
+	print("over ",ext.board.items().size()," ",ext.board.size," last ",ext.board.get_item(999999).origin)
+	quit()
+func back(seed_owned,flag):
+	var run=RunState.new()
+	run.board=GridInventory.new()
+	var staff=ItemInstance.create(db.get_def(&"magic_staff"))
+	staff.state.runs=49
+	if flag!=null:staff.state.run_in=flag
+	run.board.try_add(staff)
+	if seed_owned:run._seed_owned()
+	var res=RunResult.new()
+	res.outcome=&"extracted"
+	res.run_seed=7
+	res.carried.append(ItemInstance.from_dict(JSON.parse_string(JSON.stringify(staff.to_dict())),db))
+	var m=MetaState.new()
+	var got=m.absorb(res)
+	var copy=MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())),db)
+	var b=copy.board.items()[0]
+	print("seed_owned ",seed_owned," input ",flag," got ",got," saved ",b.state," black ",b.is_black_staff())
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed_owned false input <null> got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 49.0 } black false
+seed_owned false input false got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned false input true got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned true input <null> got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned true input false got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+seed_owned true input true got { "items": 1, "value": 0, "funds": 0, "lit": 1, "safe": 0, "score": 25, "insight": 0 } saved { "runs": 50.0 } black true
+full 48 extra false
+full restore 48 (8, 6) same true
+WARNING: GridInventory.from_dict: uid 999999 在算出的 (8, 6) 里放不下，临时加了 1 行（东西不丢；之后有空行时科技重算会收回）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_dict (res://core/inventory/grid_inventory.gd:1133)
+         [1] _init (res://core/run/shop_session.gd:91)
+         [2] _initialize (res://returns478.gd:19)
+over 49 (8, 7) last (0, 6)
+exit=0

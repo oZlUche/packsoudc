@@ -1015,3 +1015,13 @@ MOD-458、462 沿用本次独立结论，不另派修。另请独立核查 MOD-4
 - [MOD-471 #2466](https://github.com/oZlUche/packsoudc/pull/2466) 用隔离旧档经 MetaState._adopt、RunState._seed_owned 和真实回存，核普通法杖 run_in 显式 false、缺字段、真值与非杖残留标记，跨 49 → 50 检查增次和实际收益。负值和 JSON 数字类型另列。
 - [MOD-449 #2457](https://github.com/oZlUche/packsoudc/pull/2457) 核空状态编号能否经真实导入，正反条件分别对照说明、放行及扣费。用合法编号无层作对照。
 - [MOD-466 #2464](https://github.com/oZlUche/packsoudc/pull/2464) 核正式调用可否换宽或试放失败后留下额外行，记录前后坐标、阻塞格和行数。[MOD-468 #2470](https://github.com/oZlUche/packsoudc/pull/2470) 用实际可磨损件和单图资产核负次数与完好态资源读取，分列无耐久与缺图。
+
+
+<a id="qa478"></a>
+### 12 月 19 日 · 修复分工与五项移交复核
+
+[原裁定](#main471) · [纠偏请求](#main478) · [定向报告与日志](../../../reports/testing/2026-12-19-qa-478-return.md)。MOD-394、410 已合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `be986b0e518d1154f4498c5bd199c02eb9506401`，留总单跟踪，尚未进入 main 或阶段放行。
+
+- **fix-05 专属 · MOD-459 P2 交件纠偏**。[#2473](https://github.com/oZlUche/packsoudc/pull/2473) `517170499` 仍指向开发核查 #2453。保留原工作与归属，勿直接改投或合入核查分支。请从 #1838 最新头另开干净分支，仅取容量试算修复、必要回归和本单证据，向 `collab/mod-10-settle-r1` 提草稿，新旧 PR 互链。交件写明新头 SHA，按 #main471 验证未购买、取消、重复查看、实购和同种子抽选。检验线收到干净交件后独立复测。
+- **fix-04 专属 · MOD-453 P2** [#2474](https://github.com/oZlUche/packsoudc/pull/2474) `498e520c1`，沿用同刻两种入堆顺序、同 ID 重挂及跨侧边界。**fix-03 专属 · MOD-418 P2** [#2472](https://github.com/oZlUche/packsoudc/pull/2472) `faac693b8`，沿用原类型与写出检查。三件均为草稿，不重复认领，未验收。MOD-364 #2355 仍待原线返修。
+- MOD-471 显式假值能越过 49 → 50 并献祭，正常出发会写真。MOD-449 空编号可导入，取反说明不符，扣费符合裁定。MOD-466 换宽阻塞格错位及失败留行可复现，合成超宽件会丢弃，正式满盘未复现。MOD-468 负次数显示与破损判定不一致。MOD-434 两类表头触发脚本错误。详见报告，均按原移交先复现，不以构造输入另派单。
