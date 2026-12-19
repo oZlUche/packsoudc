@@ -1,0 +1,347 @@
+===== 首轮命令（临时副本）
+set -e
+cd "$(mktemp -d /dev/shm/qaXXXX)"
+export TMPDIR=$PWD
+base=/tmp/retestku8Jkj/2352
+cp /tmp/retestku8Jkj/run .
+for p in valid invalid probe; do mkdir "$p";ln -s "$base"/{assets,core,ui,tools,tests,.godot} "$p"/;cp -L "$base/project.godot" "$p"/;cp -RL "$base/data" "$p"/;done
+cat >batch.py <<'PY'
+from pathlib import Path
+import json,hashlib,subprocess
+for name in ('invalid','valid'):
+ d=Path(name)/'data'
+ f=d/'authoring/difficulties/ascension_1.json'
+ j=json.loads(f.read_text())
+ assert not j.get('mechanics')
+ j['mechanics']=[{'type':'safe' if name=='invalid' else 'erosion'}]
+ f.write_text(json.dumps(j,ensure_ascii=False))
+ def snap():return {str(p):(p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest()) for p in d.rglob('*') if p.is_file() and 'authoring' not in p.parts}
+ a=snap()
+ subprocess.run(['bash','run',name,name+'.log','res://tools/import_content.gd'])
+ b=snap()
+ print(name,j['mechanics'],len(a),len(b),'writes',sum(a.get(k)!=b.get(k) for k in a.keys()|b.keys()),'byte_changes',sum(a.get(k,[0,0])[1]!=b.get(k,[0,0])[1] for k in a.keys()|b.keys()))
+PY
+cat >probe/check.gd <<'GD'
+extends SceneTree
+const Cards=preload("res://tests/ui/test_card_terms.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var r=Cards._run_with_level()
+	var lv=LevelModule.of(r)
+	for state in [["zh",null],["zh",lv],["en",lv],["en",null],["zh",null]]:
+		UiText.lang=state[0]
+		var m=state[1]
+		var start=Engine.get_process_frames()
+		var a=CardTerms.known(m)
+		var same=is_same(a,CardTerms.known(m))
+		await process_frame
+		var b=CardTerms.known(m)
+		var cards=[]
+		for k in b:
+			if b[k].id.begins_with("card:"):cards.append([k,b[k].id])
+		print("frames=",start,"->",Engine.get_process_frames()," lang=",state[0]," level=",m!=null," same_frame=",same," rebuilt=",not is_same(a,b)," equal=",a==b," size=",b.size()," rage=",b.get("怒气",{}).get("id","-"),"/",b.get("Rage",{}).get("id","-")," cards=",cards.size()," sample=",cards.slice(0,1))
+	r.dispose()
+	UiText.lang="zh"
+	for choice in ["safe","erosion"]:
+		var diff=DifficultyDef.new()
+		var form=PropertyForm.create(diff,UiPalette.cjk_font())
+		root.add_child(form)
+		var found=false
+		for ob in form.find_children("*","OptionButton",true,false):
+			for i in ob.item_count:
+				if ob.get_item_tooltip(i)!=choice:continue
+				ob.select(i)
+				ob.item_selected.emit(i)
+				var add=ob.get_parent().get_child(-1)
+				print("picked=",choice," label=",ob.get_item_text(i)," action=",add.text," pre=",diff.mechanics.size())
+				add.pressed.emit()
+				print("after=",diff.mechanics.size()," value=",diff.mechanics)
+				found=true
+				break
+			if found:break
+		print("found=",found)
+		form.free()
+	quit()
+GD
+bash run probe probe.log res://check.gd > /dev/null &
+python3 batch.py >batch.log
+wait
+for f in batch.log valid.log invalid.log probe.log;do echo "===== $f";head -40 "$f";done
+===== run
+set -u
+p=$1; log=$2; shift 2
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache
+timeout 110 /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD/$p" -s "$@" >"$log" 2>&1
+echo exit=$? >>"$log"
+tail -5 "$log"
+
+===== 首轮批量导入结果节选（省略重复警告）
+===== batch.log
+! enemy_pools/standard_ruins.json　entries[28].enemy：executioner 的套路 headsman 在档位 2 带了 'chain_mail'（稀有度 2 > 上限 1）：照样带
+! enemy_pools/standard_ruins.json　entries[28].enemy：executioner 的套路 headsman 在档位 3 带了 'chain_mail'（稀有度 2 > 上限 1）：照样带
+! techs　techs/sinew：和 hauling 撞位（第 1 列、深度 1）：按 order 左右排
+! techs　techs/undaunted：和 board_cols 撞位（第 1 列、深度 2）：按 order 左右排
+exit=1
+! enemy_pools/standard_ruins.json　entries[28].enemy：executioner 的套路 headsman 在档位 3 带了 'chain_mail'（稀有度 2 > 上限 1）：照样带
+! techs　techs/sinew：和 hauling 撞位（第 1 列、深度 1）：按 order 左右排
+! techs　techs/undaunted：和 board_cols 撞位（第 1 列、深度 2）：按 order 左右排
+导入成功：1234 份资产，38 条警告
+exit=0
+invalid [{'type': 'safe'}] 1261 1261 writes 0 byte_changes 0
+valid [{'type': 'erosion'}] 1261 1261 writes 1234 byte_changes 1
+===== probe.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+frames=0->0 lang=zh level=false same_frame=true rebuilt=false equal=true size=31 rage=mech:rage/- cards=0 sample=[]
+frames=0->1 lang=zh level=true same_frame=true rebuilt=true equal=true size=157 rage=mech:rage/- cards=126 sample=[["血甲", "card:god_brute_armor"]]
+frames=1->2 lang=en level=true same_frame=true rebuilt=true equal=true size=159 rage=-/mech:rage cards=128 sample=[["Blood Armor", "card:god_brute_armor"]]
+frames=2->3 lang=en level=false same_frame=true rebuilt=true equal=true size=31 rage=-/mech:rage cards=0 sample=[]
+frames=3->4 lang=zh level=false same_frame=true rebuilt=true equal=true size=31 rage=mech:rage/- cards=0 sample=[]
+picked=safe label=托付（免费撤离点） action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:33)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:33)
+after=0 value=[]
+found=true
+picked=erosion label=侵蚀 action=+ 添加 pre=0
+after=1 value=[():<Resource#-9223371038996287076>]
+found=true
+exit=0
+
+===== 补充换帧、其余选项及错误行核对
+set -e
+cd "$(mktemp -d /dev/shm/qaXXXX)"
+export TMPDIR=$PWD
+base=/tmp/retestku8Jkj/2352
+cp /tmp/retestku8Jkj/run .
+for p in invalid probe; do mkdir "$p";ln -s "$base"/{assets,core,ui,tools,tests,.godot} "$p"/;cp -L "$base/project.godot" "$p"/;cp -RL "$base/data" "$p"/;done
+cat >batch.py <<'PY'
+from pathlib import Path
+import json,hashlib,subprocess
+for name in ('invalid',):
+ d=Path(name)/'data'
+ f=d/'authoring/difficulties/ascension_1.json'
+ j=json.loads(f.read_text())
+ assert not j.get('mechanics')
+ j['mechanics']=[{'type':'safe' if name=='invalid' else 'erosion'}]
+ f.write_text(json.dumps(j,ensure_ascii=False))
+ def snap():return {str(p):(p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).hexdigest()) for p in d.rglob('*') if p.is_file() and 'authoring' not in p.parts}
+ a=snap()
+ subprocess.run(['bash','run',name,name+'.log','res://tools/import_content.gd'])
+ b=snap()
+ print(name,j['mechanics'],len(a),len(b),'writes',sum(a.get(k)!=b.get(k) for k in a.keys()|b.keys()),'byte_changes',sum(a.get(k,[0,0])[1]!=b.get(k,[0,0])[1] for k in a.keys()|b.keys()))
+PY
+cat >probe/check.gd <<'GD'
+extends SceneTree
+const Cards=preload("res://tests/ui/test_card_terms.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	await process_frame
+	await process_frame
+	var r=Cards._run_with_level()
+	var lv=LevelModule.of(r)
+	for state in [["zh",null],["en",null],["en",lv],["zh",lv]]:
+		UiText.lang=state[0]
+		var m=state[1]
+		var start=Engine.get_process_frames()
+		var a=CardTerms.known(m)
+		var same=is_same(a,CardTerms.known(m))
+		await process_frame
+		var b=CardTerms.known(m)
+		var cards=[]
+		for k in b:
+			if b[k].id.begins_with("card:"):cards.append([k,b[k].id])
+		print("frames=",start,"->",Engine.get_process_frames()," lang=",state[0]," level=",m!=null," same_frame=",same," rebuilt=",not is_same(a,b)," equal=",a==b," size=",b.size()," rage=",b.get("怒气",{}).get("id","-"),"/",b.get("Rage",{}).get("id","-")," cards=",cards.size()," sample=",cards.slice(0,1))
+	r.dispose()
+	UiText.lang="zh"
+	for choice in ["hunters","node_storage","countdown","crafting","altar","buff","belt","wear","growth","honor"]:
+		var diff=DifficultyDef.new()
+		var form=PropertyForm.create(diff,UiPalette.cjk_font())
+		root.add_child(form)
+		var found=false
+		for ob in form.find_children("*","OptionButton",true,false):
+			for i in ob.item_count:
+				if ob.get_item_tooltip(i)!=choice:continue
+				ob.select(i)
+				ob.item_selected.emit(i)
+				var add=ob.get_parent().get_child(-1)
+				print("picked=",choice," label=",ob.get_item_text(i)," action=",add.text," pre=",diff.mechanics.size())
+				add.pressed.emit()
+				print("after=",diff.mechanics.size()," value=",diff.mechanics)
+				found=true
+				break
+			if found:break
+		print("found=",found)
+		form.free()
+	quit()
+GD
+bash run probe probe.log res://check.gd > /dev/null &
+python3 batch.py >batch.log
+wait
+cat batch.log;grep -E "ascension_1.json|导入失败|exit=" invalid.log;cat probe.log
+===== 补充输出
+! enemy_pools/standard_ruins.json　entries[28].enemy：executioner 的套路 headsman 在档位 2 带了 'chain_mail'（稀有度 2 > 上限 1）：照样带
+! enemy_pools/standard_ruins.json　entries[28].enemy：executioner 的套路 headsman 在档位 3 带了 'chain_mail'（稀有度 2 > 上限 1）：照样带
+! techs　techs/sinew：和 hauling 撞位（第 1 列、深度 1）：按 order 左右排
+! techs　techs/undaunted：和 board_cols 撞位（第 1 列、深度 2）：按 order 左右排
+exit=1
+invalid [{'type': 'safe'}] 1261 1261 writes 0 byte_changes 0
+✗ difficulties/ascension_1.json　mechanics[0]：'safe' 不是 RunMechanic
+导入失败，1 条错误，38 条警告 —— 未产出任何资产
+✗ difficulties/ascension_1.json　mechanics[0]：'safe' 不是 RunMechanic
+exit=1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+frames=1->2 lang=zh level=false same_frame=true rebuilt=true equal=true size=31 rage=mech:rage/- cards=0 sample=[]
+frames=2->3 lang=en level=false same_frame=true rebuilt=true equal=true size=31 rage=-/mech:rage cards=0 sample=[]
+frames=3->4 lang=en level=true same_frame=true rebuilt=true equal=true size=159 rage=-/mech:rage cards=128 sample=[["Blood Armor", "card:god_brute_armor"]]
+frames=4->5 lang=zh level=true same_frame=true rebuilt=true equal=true size=157 rage=mech:rage/- cards=126 sample=[["血甲", "card:god_brute_armor"]]
+picked=hunters label=猎手 action=+ 添加 pre=0
+after=1 value=[():<Resource#-9223371087750877252>]
+found=true
+picked=node_storage label=按点暂存 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=countdown label=全局倒计时 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=crafting label=合成 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=altar label=神坛 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=buff label=一局的 buff action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=belt label=腰带 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=wear label=道具耐久 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=growth label=生长 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+picked=honor label=军功 action=+ 添加 pre=0
+ERROR: Attempted to push_back an object into a TypedArray, that does not inherit from 'GDScript'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:137)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+ERROR: Condition "!_p->typed.validate(value, "push_back")" is true.
+   at: push_back (core/variant/array.cpp:285)
+   GDScript backtrace (most recent call first):
+       [0] <anonymous lambda> (res://ui/editor/property_form.gd:861)
+       [1] <anonymous lambda> (res://ui/editor/property_form.gd:1186)
+       [2] probe (res://check.gd:35)
+after=0 value=[]
+found=true
+exit=0

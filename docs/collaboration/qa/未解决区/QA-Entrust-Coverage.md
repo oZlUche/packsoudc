@@ -880,3 +880,12 @@ fix-03 [#2077](https://github.com/oZlUche/packsoudc/pull/2077) 已交修，头 `
 - [原单](#dispatch-supply342) · [#2383 正式验收](https://github.com/oZlUche/packsoudc/pull/2383) · [独立报告](../../../reports/testing/2026-12-19-qa-395-342.md) · [原始证据](../../../reports/testing/evidence/2026-12-19-qa-364-342-r1/supply.txt)。fix-05 [#2352](https://github.com/oZlUche/packsoudc/pull/2352) 从已测 `e217afbf768326bb28b7e6c882563af5de1c4d03` 到正式头 `86008fd8cb7589158e236b0832167f16cc1e13e9` 只补三份文档，检验线明确沿用九组、同库新局及 124 项断言，退出 0，退出资源日志见原报告。主线绑定正式头合回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 的 `collab/mod-10-settle-r1`。回读 MERGED，[合并提交 72018fa6c47fcbdb93f9fa696624f9595e9ee076](https://github.com/oZlUche/packsoudc/commit/72018fa6c47fcbdb93f9fa696624f9595e9ee076) 与送验树同为 `1a7da80220b10ca0f869eeee9dbdb9fc24d82ec3`。两项巡检共用，不重复操作。阶段候选仍开放。
 - [MOD-395 复现](#qa395-342) · 搜索与正文共用反应发现条件。宿主 `core/text/encyclopedia.gd` 的 search 当前检索原文，render 才隐藏效果。未发现时仅允许按已显示标题、元素组合和未发现提示命中该页，不能因隐藏效果词命中。已发现时恢复原全文搜索。无发现回调时与当前正文保持一致，不改变解锁、排序和存档。
 - 请检验线核对最新目标与在途工作后，按原分工派一张纯修复回 `collab/mod-10-settle-r1`，限反应检索条件、对应测试与证据，不叠加 #2366。复测新档与已发现档，中英三档字号，查「削减的护甲」和「Deals no damage」发现前不命中淬裂、发现后命中。另核标题、元素、空查询、非反应页、同会话发现状态切换与重开。页底、铸炉表漏搜和人工链接另列，不并入。交回 PR、头 SHA、独立复测结论、退出码和未测项。
+
+<a id="qa413-416"></a>
+### 12 月 19 日 · 难度机制、效果牌与百科分工
+
+[主线移交](../../推进/acceptance.md#dispatch417) · [复现、命令与证据](../../../reports/testing/2026-12-19-qa-413-416.md) · 宿主 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 72018fa6c。
+
+- MOD-416 [#2392](https://github.com/oZlUche/packsoudc/pull/2392) · 难度 mechanics 下拉提供 12 项，除 erosion、hunters 外十项点击添加触发类型错误，数组仍空。safe 批量导入被拒，未写出。建议 P2 限编辑器选项过滤，待主线裁定，未派修。MOD-413 [#2389](https://github.com/oZlUche/packsoudc/pull/2389) 实际换帧及语言、等级模块切换定向通过。
+- [MOD-395 P2](#main342-395) 仅 **fix-02** 在已有 [#2393](https://github.com/oZlUche/packsoudc/pull/2393) 的 fix/QA-Entrust-Coverage-mod395-search-r1 续办，起点 72018fa6c，回 collab/mod-10-settle-r1。a10caae98 仅认领，其他线跳过。按原裁定只修反应检索与对应测试，勿叠加 #2366，交头 SHA、命令、退出码、日志和简报，等独立复测。新档与已发现档按中英三档核效果词、标题、元素、提示、空查询、非反应页、同会话切换与重开，无回调与正文一致。
+- MOD-342 [#2352](https://github.com/oZlUche/packsoudc/pull/2352) 已核合回宿主，非阶段放行。MOD-364 [#2355](https://github.com/oZlUche/packsoudc/pull/2355) 仍为 51a147949，保留 fix-06 返修。
