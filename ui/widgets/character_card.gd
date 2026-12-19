@@ -1,16 +1,9 @@
 ## 223（作者 2026-10-21 16:07 选蜡板、甲 角色卡）：背包窗右栏名牌下面那张角色卡 ——「这个人是谁」，开包时随时可看。
 ##
-## 381（作者 21:27「5~6 先按推荐」）：列全部属性，分生存、攻击、探索三组，每组一个小组名；没有加成的照样列（白字）。
-## 数是这一局此刻的有效值（局外加成、信仰、难度、角色被动、这一局的牌都算进去）。基础的写纯白，这一局拿到的（地图 buff、升级的牌）
-## 抬过的写金黄。停在一行上：第一行写属性说明，第二行写「基础 + 加算 + 百分比」，基础白字、加成黄字。
-## 两条被动缩成卡底的小签，停上去看说明。画法读 `assets/ui/stats_panel/`（`card_wax` 九宫底板）。
-## 385（作者定局内石刻）：底换深石板（`stone/slate`），被动小签换浅石小格（顶端栏那种凹槽）墨字
+## 羊皮纸上直接绘制三组属性，基础值用墨色，局内增益用赭红。悬浮提示仍为深底。
 class_name CharacterCard
 extends Control
 
-const ART := "stats_panel/"
-const LAYOUT := ART + "layout"
-const STYLE := "wax"
 ## 三组：组名的键、这一组的属性（顺序就是排的顺序）
 const GROUPS := [
 	["card.group_survive", [&"max_hp", &"regen_hp", &"max_stamina", &"regen_stamina"]],
@@ -26,20 +19,19 @@ const PERCENT: Array[StringName] = [&"crit_chance", &"crit_damage"]
 const BASE_COLOR := Color("ffffff")
 const BOOST_COLOR := Color("ffc928")
 const SIZE := Vector2(272, 228)
-const PAD_TOP := 10.0
-const GROUP_H := 24.0
-const ROW_H := 20.0
+const PAD_TOP := 3.0
+const GROUP_H := 30.0
+const ROW_H := 25.0
 const LABEL_X := 16.0
 const VALUE_RIGHT := 256.0
-const RULE_X := Vector2(14, 258)
-const FONT_PX := 14
-const GROUP_PX := 13
+const FONT_PX := 16
+const GROUP_PX := 15
 ## 卡底的被动小签
 const CHIP_H := 22.0
 const CHIP_GAP := 8.0
 const CHIP_PAD := 8.0
-const CHIP_TOP_GAP := 8.0
-const BOTTOM_PAD := 10.0
+const CHIP_TOP_GAP := 7.0
+const BOTTOM_PAD := 3.0
 
 ## 悬浮窗（宿主给；没有就不开）
 var tip: HoverTip = null
@@ -49,16 +41,15 @@ var _rows: Array[Dictionary] = []
 var _groups: Array[Dictionary] = []
 ## 被动小签：{"name", "text", "rect"}
 var _passives: Array[Dictionary] = []
-var _style: Dictionary = {}
 var _hover := -1
+var striped := true
 
 
 func _init() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_style = (((UiTheme.art_meta(LAYOUT).get("styles", {}) as Dictionary).get(STYLE, {})) as Dictionary)
-	UiTheme.set_tone(self, StringName(String(_style.get("tone", "dark"))))
+	UiTheme.set_tone(self, UiTheme.TONE_LIGHT)
 	mouse_exited.connect(_unhover)
 
 
@@ -266,59 +257,34 @@ func passive_rect(i: int) -> Rect2:
 	return _passives[i]["rect"] if i >= 0 and i < _passives.size() else Rect2()
 
 
-func _color(key: String, fallback: Color) -> Color:
-	return Color(String(_style[key])) if _style.has(key) else fallback
-
-
 func _draw() -> void:
-	var slate := UiTheme.art_box(UiTheme.ART_STONE_SLATE)     # 385：深石板；没图退回蜡板
-	var bg := UiTheme.art_cached(ART + "card_" + STYLE)
-	if slate != null:
-		draw_style_box(slate, Rect2(Vector2.ZERO, size))
-	elif bg != null:
-		draw_style_box(UiTheme.nine_box(bg, [16, 16, 16, 16]), Rect2(Vector2.ZERO, size))
-	var well := UiTheme.art_box(UiTheme.ART_HUD_WELL)
 	var regular := UiPalette.cjk_font()
 	var bold := UiPalette.cjk_font_bold()
-	var label := _color("label", UiTheme.INK)
-	var dim := Color("efc986")
-	for g in _groups:
-		var top := float(g["top"])
-		draw_string(bold, Vector2(LABEL_X, top + 16.0), String(g["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, GROUP_PX, dim)
-		_rule(top + GROUP_H - 3.0)
+	var ink := Color("382419")
+	var accent := Color("87441d")
+	for group in _groups:
+		var y := float(group["top"]) + 22
+		var title := String(group["label"])
+		draw_string(bold, Vector2(LABEL_X, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, accent)
+		var start := LABEL_X + bold.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 12
+		draw_line(Vector2(start, y - 6), Vector2(VALUE_RIGHT, y - 6), Color("88471c55"))
 	for i in _rows.size():
-		var r: Dictionary = _rows[i]
-		var top := float(r["top"])
-		if i % 2 == 1:
-			draw_rect(Rect2(RULE_X.x, top, RULE_X.y - RULE_X.x, ROW_H), Color(1, 0.91, 0.76, 0.045))
-		if i == _hover:
-			draw_rect(Rect2(RULE_X.x, top, RULE_X.y - RULE_X.x, ROW_H), Color(1, 1, 1, 0.08))
-		var base_y := top + 15.0
-		draw_string(regular, Vector2(LABEL_X, base_y), String(r["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX, label)
-		var vs := String(r["value"])
-		var x := VALUE_RIGHT - bold.get_string_size(vs, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x
-		draw_string(bold, Vector2(x, base_y), vs, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX, BOOST_COLOR if bool(r["boosted"]) else BASE_COLOR)
+		var r := _rows[i]
+		var y := float(r["top"])
+		if i == _hover or (striped and i % 2 == 1):
+			draw_rect(Rect2(LABEL_X - 6, y, VALUE_RIGHT - LABEL_X + 12, ROW_H), Color("753713", 0.15 if i == _hover else 0.055))
+		var value := String(r["value"])
+		var width := bold.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x
+		var label := String(r["label"])
+		var px := TextFit.size_for(regular, label, FONT_PX, VALUE_RIGHT - LABEL_X - width - 8, 11)
+		draw_string(regular, Vector2(LABEL_X, y + 18), label, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+		draw_string(bold, Vector2(VALUE_RIGHT - width, y + 18), value, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX, Color("a13d16") if r["boosted"] else ink)
 	for i in _passives.size():
-		var p: Dictionary = _passives[i]
+		var p := _passives[i]
 		var rect: Rect2 = p["rect"]
 		var hot := i + _rows.size() == _hover
-		if well != null:     # 385：浅石小格、墨字；停上去提亮一点
-			draw_style_box(well, rect)
-			if hot:
-				draw_rect(rect.grow(-2.0), Color(1, 1, 1, 0.18))
-			draw_string(bold, rect.position + Vector2(CHIP_PAD, 16.0), String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, GROUP_PX, UiTheme.STONE_INK)
-			continue
-		draw_rect(rect, Color(1, 1, 1, 0.12 if hot else 0.06))
-		draw_rect(rect, Color(BASE_COLOR, 0.55), false, 1.0)
-		draw_string(bold, rect.position + Vector2(CHIP_PAD, 16.0), String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, GROUP_PX, BASE_COLOR)
-
-
-## 行间刻线：`styles.<材质>.rule` 的几条 1 px 横线叠出来
-func _rule(y: float) -> void:
-	for r in (_style.get("rule", [{"color": "#0e0a08", "alpha": 0.7, "dy": 0}]) as Array):
-		var c := Color(String(r.get("color", "#000000")), float(r.get("alpha", 1.0)))
-		var yy := y + float(r.get("dy", 0)) + 0.5
-		draw_line(Vector2(RULE_X.x, yy), Vector2(RULE_X.y, yy), c, 1.0)
+		draw_rect(rect, Color("8a4418", 0.2 if hot else 0.10))
+		draw_string(bold, rect.position + Vector2(CHIP_PAD, 16), String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, GROUP_PX, accent)
 
 
 ## 不能落在行首的标点（避头）

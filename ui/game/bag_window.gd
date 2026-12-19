@@ -1,14 +1,5 @@
-## 背包浮窗（216 补充，作者 2026-10-20 选乙：一格 72）：地图 / 事件 / 休息屏按 B 开的那一块。
-##
-## 定尺寸的石板窗，全按 `assets/ui/stats_strip/layout.json` 的 `bag_window`（窗左上起的设计像素）摆：
-## 标题行不写字、整行是拖动把手，右上用毛笔叉收起；标题行下一条分隔线（左右各缩 `gap`）；
-## 皮带外框（九宫格）里 72 一格的棋盘，道具图取 @2x 缩到 72；棋盘下居中一条数值栏（[StatsStrip]）。
-## 包把棋盘撑大时窗跟着长（左、右、下边距不变）。
-## 223（作者 16:07 选蜡板、甲 角色卡）：窗加宽到 984，原来整扇 660 一字不动；x 660 一条竖分隔线，右栏（`col`）放名牌和 [CharacterCard]，
-## 棋盘变宽时竖线和右栏整体右移同样的量。
-## 232（作者 19:23 选 2）：石板窗换成一只背包 —— 四件皮料（包身九宫格、翻盖、提手徽、两只侧环，`assets/ui/bag/layout.json`）
-## 垫在画布底下（[member _back]）。385（作者定局内石刻）：背包皮换成一整块浅石框（`assets/ui/hud/topbar2/ivory`，里面浅石底），
-## 窗顶标题行是拖动把手，不再凸出窗外；名牌、角色卡换深石板，查看方式换石页签，收起键与其他局内叠层共用毛笔叉
+## 同一张羊皮纸承载玩家棋盘和属性。进阶难度额外提供身体页签。
+## 棋盘一格 72 px，至少预留九列，名牌和属性随棋盘宽度右移。
 class_name BagWindow
 extends FloatingWindow
 
@@ -17,9 +8,6 @@ const ART_DIR := "res://assets/ui/stats_strip/"
 const LAYOUT := ART_DIR + "layout.json"
 ## 收起键的点击范围沿用原布局，按 `minimize.scale` 缩放
 const MINIMIZE_SIDE := 56.0
-## 232：背包皮的图与摆位
-const DIVIDER_COLOR := Color("786e64")
-const DIVIDER_W := 1.2
 ## 没有 `layout.json` 时的摆位（和精修稿同一份）
 const DEFAULTS := {
 	"cell": 72, "board": [8, 6], "window_size": [984, 620], "window_center": [800, 510], "gap": 26, "header_h": 52,
@@ -52,7 +40,7 @@ var _view_btns: Dictionary = {}
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
 ## 381：名牌与角色卡等宽，下面的角色卡列全属性；名牌和卡之间隔多远
-const PLATE_SCALE := 1.0
+const PLATE_SCALE := 0.75
 const CARD_GAP := 10.0
 ## 388：神恩栏离角色卡那一栏多远
 const FAVOR_GAP := 20.0
@@ -67,24 +55,23 @@ var demo_button: StoneChip = null
 var _canvas: Control
 var _font: Font = null
 var _spec: Dictionary = {}
-## 385：石框（画在 [member _canvas] 底下）；没图 null
+## 窗口唯一的纸面底图
 var _back: NinePatchRect = null
 
 enum Sidebar { STATS, BODY, BOTH }
 const PAGE := preload("res://assets/ui/board/journal_page.png")
-const COVER := preload("res://assets/ui/board/journal_cover.png")
-var sidebar := Sidebar.BOTH
-var _leaf: NinePatchRect
+var sidebar := Sidebar.STATS
+var show_fold := false:
+	set(value):
+		show_fold = value
+		if _canvas != null:
+			_canvas.queue_redraw()
 var _tabs: HBoxContainer
 
 
-func set_cover(leather: bool) -> void:
-	_back.texture = COVER if leather else PAGE
-	_leaf.visible = leather
-	_canvas.queue_redraw()
-
-
 func set_sidebar(mode: Sidebar) -> void:
+	if body_board == null:
+		return
 	sidebar = mode
 	card.visible = mode != Sidebar.BODY
 	nameplate.visible = card.visible
@@ -123,7 +110,6 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_divider)
 	add_child(_canvas)
-	_canvas.add_child(_leaf)
 	var grip := Control.new()     # 标题行空着，整行都是把手
 	grip.name = "Grip"
 	_grip(grip)
@@ -144,16 +130,21 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 
 	var ch := run.character
 	nameplate = Nameplate.new().setup(Names.of(ch) if ch != null else UiText.t("battle.me"), "", Nameplate.character_face(ch.id) if ch != null else null,
-		Nameplate.PORTRAIT_SIZE, PLATE_FRAME)
-	UiTheme.stone(nameplate, UiTheme.ART_STONE_SLATE)     # 385：深石板、头像外圈黄铜
+		Nameplate.COMPACT_PORTRAIT, PLATE_FRAME)
+	nameplate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	nameplate.name_label.add_theme_color_override("font_color", Color("352113"))
+	nameplate.name_label.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	nameplate.name_label.add_theme_font_size_override("font_size", 23)
+	nameplate.badge_slot.hide()
 	_canvas.add_child(nameplate)
 	card = CharacterCard.new()
 	card.tip = panel.tip
 	_canvas.add_child(card)
 	card.refresh(run)
 	run.board.changed.connect(card.refresh.bind(run))     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
-	body_board = BodyPanel.new().setup(font)     # 465 试做
-	_canvas.add_child(body_board)
+	if run.difficulty != null and run.difficulty.level > 0:
+		body_board = BodyPanel.new().setup(font)
+		_canvas.add_child(body_board)
 	favor = FavorPanel.new()     # 388：奉神时右边加一栏神恩
 	favor.name = "Favor"
 	favor.tip = panel.tip
@@ -193,8 +184,11 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 
 	panel.board_view.resized.connect(_layout)
 	resized.connect(_clamp)
-	_build_sidebar()
-	set_sidebar(sidebar)
+	if body_board != null:
+		_build_sidebar()
+		set_sidebar(sidebar)
+	else:
+		_layout()
 	return panel
 
 
@@ -240,8 +234,6 @@ func _build_back() -> void:
 	_back = UiTheme.nine_rect(PAGE, 36)
 	_back.name = "Stone"
 	add_child(_back)
-	_leaf = UiTheme.nine_rect(PAGE, 36)
-	_leaf.visible = false
 	UiTheme.set_tone(self, UiTheme.art_tone(UiTheme.ART_STONE_FRAME))
 
 
@@ -332,18 +324,18 @@ func _layout() -> void:
 	var col: Dictionary = _spec["col"]
 	var col_x := float(col.get("x", 686)) + grow.x
 	var inset := body_width() * 0.5 if sidebar != Sidebar.BOTH else 0.0
-	_tabs.position = Vector2(col_x, 23)
-	_leaf.position = Vector2(col_x - 17, 14)
-	_leaf.size = Vector2(want.x - _leaf.position.x - 14, want.y - 28)
+	if _tabs != null:
+		_tabs.position = Vector2(col_x, 23)
 	var plate: Dictionary = col.get("nameplate", {})
-	nameplate.position = Vector2(col_x + inset, float(plate.get("y", 78)))
-	# 名牌自己最矮是 96 肖像 + 上下边；精修稿要 272×112 —— 整块等比缩到那么高，宽按缩后撑到 272
-	var want_plate := _vec(plate.get("size", [272, 112])) * PLATE_SCALE
+	nameplate.position = Vector2(col_x + inset, 40.0 if body_board == null else 74.0)
+	# 保持名牌和属性等宽，只缩减名牌高度。
+	var want_plate := _vec(plate.get("size", [272, 112]))
+	want_plate.y *= PLATE_SCALE
 	var k := minf(1.0, want_plate.y / maxf(1.0, nameplate.get_combined_minimum_size().y))
 	nameplate.scale = Vector2(k, k)
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
-	card.position = Vector2(col_x + inset, float(plate.get("y", 78)) + want_plate.y + CARD_GAP)
+	card.position = Vector2(col_x + inset, nameplate.position.y + want_plate.y + CARD_GAP)
 	var right_x := col_x + float(col.get("width", 272))
 	if body_board != null:
 		var compact_x := col_x + (272.0 + body_width() - body_board.frame.size.x) * 0.5
@@ -406,18 +398,10 @@ func view_mode() -> StringName:
 
 ## 223：棋盘右边一条竖线（跟着棋盘右移、下端跟着窗长；232：标题行下那条横线不画，翻盖下沿就是分隔）
 func _draw_divider() -> void:
-	var v := divider_v()
-	var ink := Color("cf9863") if _leaf.visible else Color("895834")
-	var x := v[0].x
-	_canvas.draw_line(Vector2(x, 20), Vector2(x, size.y - 20), Color("421e1260"), 9)
-	for i in 6:
-		var y := lerpf(83, size.y - 55, i / 5.0)
-		var a := Vector2(x - 9, y)
-		var b := Vector2(x + 9, y)
-		for p in [a,b]:
-			_canvas.draw_circle(p, 5, Color("392215"), true, -1, true)
-		_canvas.draw_line(a, b, ink, 5, true)
-		_canvas.draw_line(a + Vector2.UP, b + Vector2.UP, Color("ffdca5"), 1, true)
+	if show_fold:
+		var x := divider_v()[0].x
+		_canvas.draw_line(Vector2(x, 20), Vector2(x, size.y - 20), Color("733e2140"), 2)
+		_canvas.draw_line(Vector2(x + 2, 20), Vector2(x + 2, size.y - 20), Color("fff7dc99"), 2)
 
 
 ## 223：竖分隔线的两端（窗里的设计像素）

@@ -1,11 +1,11 @@
-## 232（作者 19:23 选 2、6）：背包窗换成一只背包（385 又换成浅石框），腰带 1–6 格换弯皮带（圆心读表，超过 6 格退回直圆槽）
+## 232（作者 19:23 选 2、6）：背包窗换成一只背包（385 又换成浅纸面），腰带 1–6 格换弯皮带（圆心读表，超过 6 格退回直圆槽）
 extends RefCounted
 
 const CS := preload("res://tests/run/test_character_skills.gd")
 
 
 static func frame_satchel(t: TestCase, root: Window) -> void:
-	t.begin("385 · 背包窗换石刻：一整块浅石框跟窗一样大、在画布底下；标题行是拖动把手；不凸出窗外；名牌深石板、页签石页签、收起键毛笔叉")
+	t.begin("背包窗 · 统一羊皮纸，普通难度只排属性，进阶难度可切换身体和双栏")
 	var c := CS._content()
 	var run := CS._start(c, CS._character(c, &"marcus"))
 	if run == null:
@@ -20,16 +20,17 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	win.setup_bag(run, UiPalette.cjk_font(), func(): clicks[0] += 1)
 	var w := win.window_size()
 	var stone := win.get_node_or_null("Stone") as NinePatchRect
-	t.check(stone != null and stone.texture != null, "换上了浅石框")
+	t.check(stone != null and stone.texture == BagWindow.PAGE, "单张羊皮纸")
 	if stone != null:
-		t.eq(Rect2(stone.position, stone.size), Rect2(Vector2.ZERO, w), "石框跟窗一样大")
-		t.check(stone.get_index() < win._canvas.get_index(), "石框在画布底下")
-	t.eq(UiTheme.tone_at(win.card), UiTheme.TONE_DARK, "角色卡是深底（白字）")
+		t.eq(Rect2(stone.position, stone.size), Rect2(Vector2.ZERO, w), "纸面跟窗一样大")
+		t.check(stone.get_index() < win._canvas.get_index(), "纸面在画布底下")
+	t.eq(UiTheme.tone_at(win.card), UiTheme.TONE_LIGHT, "属性沿用浅色纸面")
 	t.eq(UiTheme.tone_at(win), UiTheme.TONE_LIGHT, "窗里是浅底（墨字）")
 	t.eq(Rect2(win._header.position, win._header.size), Rect2(0, 0, w.x, 52), "拖动把手 = 窗顶标题行")
 	t.eq(win.outset, Rect2(), "不凸出窗外")
-	var plate_box := win.nameplate.get_theme_stylebox("panel") as StyleBoxTexture
-	t.check(plate_box != null and plate_box.texture == UiTheme.art_cached(UiTheme.ART_STONE_SLATE), "名牌底是深石板")
+	t.check(win.nameplate.get_theme_stylebox("panel") is StyleBoxEmpty, "名牌不叠框")
+	t.check(win.body_board == null and win._tabs == null, "普通难度直接显示属性")
+	t.check(win.card.visible and win.nameplate.visible, "普通难度显示角色信息")
 	var tab := win.views.get_child(0) as StoneChip
 	t.check(tab != null and (tab.get_theme_stylebox("normal") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_TAB)
 		and (tab.get_theme_stylebox("pressed") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_TAB_ON), "页签：浅石 / 选中深石板")
@@ -40,6 +41,20 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	t.eq(clicks[0], 1, "点击毛笔叉触发一次收起")
 	win.move_to(Vector2(-500, -500))
 	t.eq(win.position, Vector2.ZERO, "往左上拖出屏：贴屏边")
+	t.check(win.card.get_rect().end.y < w.y, "属性和技能都在纸面内")
+	win.free()
+	var advanced := DifficultyDef.new()
+	advanced.level = 1
+	var advanced_run := CS._start(c, CS._character(c, &"marcus"), advanced)
+	var journal := BagWindow.new()
+	host.add_child(journal)
+	journal.setup_bag(advanced_run, UiPalette.cjk_font(), func(): pass)
+	t.check(journal.body_board != null and journal._tabs != null, "进阶难度保留部位入口")
+	t.eq(journal.sidebar, BagWindow.Sidebar.STATS, "默认查看属性")
+	for mode in [BagWindow.Sidebar.BODY, BagWindow.Sidebar.BOTH, BagWindow.Sidebar.STATS]:
+		(journal._tabs.get_child(mode) as Button).pressed.emit()
+		t.eq(journal.body_board.visible, mode != BagWindow.Sidebar.STATS, "身体显示状态")
+		t.eq(journal.card.visible, mode != BagWindow.Sidebar.BODY, "属性显示状态")
 	host.free()
 
 

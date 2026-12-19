@@ -62,23 +62,17 @@ func _start() -> void:
 		assert(board.cell_uid(Vector2i(i%9, floori(i/9.0))) != GridInventory.EMPTY_UID, str(i))
 	print("FULL_54")
 	var origin := win.panel.board_view.global_position
-	for cover in [false,true]:
-		win.set_cover(cover)
-		for mode in 3:
-			var tab := win._tabs.get_child(mode) as Button
-			tab.pressed.emit()
-			await _capture(("cover" if cover else "page")+str(mode),win)
-			assert(win.sidebar == mode)
-			assert(not cover or win._leaf.position.x > win.frame.get_rect().end.x)
-			for i in 3:
-				assert((win._tabs.get_child(i) as Button).button_pressed == (mode == i))
-			assert(win.card.visible == (mode != BagWindow.Sidebar.BODY))
-			assert(win.body_board.visible == (mode != BagWindow.Sidebar.STATS))
+	assert(win.body_board == null and win._tabs == null)
+	for fold in [false, true]:
+		win.show_fold = fold
+		for stripe in [false, true]:
+			win.card.striped = stripe
+			win.card.queue_redraw()
+			await _capture(("fold" if fold else "plain")+str(int(stripe)),win)
 			assert(win.panel.board_view.global_position == origin)
-			assert(win._tabs.get_global_rect().end.x < win.close_button.global_position.x)
+			assert(win.get_global_rect().encloses(win.card.get_global_rect()))
 			assert(win.get_global_rect().encloses(win.panel.strip.get_global_rect()))
-	win.set_cover(false)
-	win.set_sidebar(BagWindow.Sidebar.STATS)
+	win.show_fold = false
 	if OS.get_cmdline_user_args().has("--live"):
 		return
 	win.panel.board_view.set_footprints(true)
