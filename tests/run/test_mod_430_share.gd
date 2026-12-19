@@ -51,8 +51,8 @@ static func run_factor(t: TestCase) -> void:
 			if not c["ok"]:
 				bad.append([axis, n, c])
 	t.eq(bad, [], "2 条轴 × 7 个层数：定点逐层复刻与宿主逐位相等（不设容差）")
-	var clamp := S.factor_check(StatAxes.DAMAGE_DEALT, -40)
-	t.eq([clamp["host"], clamp["clamped"], S.factor_fixed(StatAxes.DAMAGE_DEALT, -40)["raw"] < 0, S.factor_check(StatAxes.DAMAGE_DEALT, -5)["clamped"]], [0.0, true, true, false],
+	var clamp_row := S.factor_check(StatAxes.DAMAGE_DEALT, -40)
+	t.eq([clamp_row["host"], clamp_row["clamped"], S.factor_fixed(StatAxes.DAMAGE_DEALT, -40)["raw"] < 0, S.factor_check(StatAxes.DAMAGE_DEALT, -5)["clamped"]], [0.0, true, true, false],
 		"百分比轴 −40 层（−120%）是钳位到 0，单列；−5 层未钳")
 	var gaps: Array = []
 	for n in [-10, -5, -1, 1, 3, 10]:
