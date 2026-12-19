@@ -1,0 +1,123 @@
+--- s434 ---
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_xlsx_header_434」的套件：1 个
+最慢套件（仅计方法执行时间）
+  21.7 ms  40 项  res://tests/meta/test_qa_xlsx_header_434.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  40 项断言，1 个套件，耗时 711 ms
+======================================================
+exit=0
+
+
+--- py ---
+import zipfile
+with zipfile.ZipFile('iso/tmp.xlsx','w') as z:
+    z.writestr('xl/sharedStrings.xml','<sst><si><t>火</t><rPh sb="0" eb="1"><t>huo</t></rPh></si></sst>')
+    book=rels=''
+    for n,(key,rows) in enumerate({
+      'keys':['<c r="A1" t="str"><v>name</v></c><c r="B1" t="str"><v>name</v></c><c r="C1" t="inlineStr"><is><t></t></is></c><c r="E1" t="str"><v>end</v></c>','<c r="A2"><v>1</v></c><c r="B2"><v>2</v></c><c r="C2"><v>3</v></c><c r="D2"><v>4</v></c><c r="E2"><v>5</v></c>'],
+      'vals':['<c r="A1" t="s"><v>0</v></c><c><v>42</v></c><c r="C1" t="b"><v>true</v></c><c r="D1" t="b"><v>1</v></c><c r="E1" t="b"><v>bad</v></c><c r="F1"><v>abc</v></c><c r="G1"><v>9223372036854775808</v></c><c r="H1" t="inlineStr"><is><t>月</t><rPh sb="0" eb="1"><t>yue</t></rPh></is></c>'],
+      'number':['<c r="A1"><v>9</v></c>','<c r="A2"><v>1</v></c>'],
+      'bool':['<c r="A1" t="b"><v>1</v></c>','<c r="A2"><v>2</v></c>']
+    }.items(),1):
+        book+=f'<sheet name="{key}" r:id="r{n}"/>'
+        rels+=f'<Relationship Id="r{n}" Target="worksheets/sheet{n}.xml"/>'
+        z.writestr(f'xl/worksheets/sheet{n}.xml','<worksheet><sheetData>'+''.join(f'<row r="{j}">{r}</row>' for j,r in enumerate(rows,1))+'</sheetData></worksheet>')
+    z.writestr('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+book+'</sheets></workbook>')
+    z.writestr('xl/_rels/workbook.xml.rels','<Relationships>'+rels+'</Relationships>')
+
+
+
+--- header ---
+extends SceneTree
+func _initialize():
+	for n in ["gods","techs"]:
+		var p="res://docs/"+n+".xlsx"
+		var h=FileAccess.get_sha256(p)
+		var sheets=XlsxReader.read(p)
+		for name in (["神明总表","信力行为","献祭","神赐效果"] if n=="gods" else ["节点","等级"]):
+			var errors:Array[String]=[]
+			var rows=XlsxReader.rows_as_dicts(sheets,name,p,errors)
+			print(name," ",rows.size()," ",JSON.stringify(rows).sha256_text()," ",errors)
+		print(n," ",h," same ",h==FileAccess.get_sha256(p))
+	if OS.get_cmdline_user_args().has("candidate"):
+		var s=XlsxReader.read("res://tmp.xlsx")
+		var h=["id"]
+		h.resize(27)
+		h[26]="title"
+		var line=[1]
+		line.resize(27)
+		line[26]="first"
+		s["short"]=[h,line,[2]]
+		s["dup"]=[h.duplicate(),line,[2]]
+		s["dup"][0][26]="id"
+		s["beyond"]=[["id"],[1],line]
+		for k in ["keys","number","bool","short","dup","beyond"]:
+			var errors:Array[String]=[]
+			print(k," ",XlsxReader.rows_as_dicts(s,k,"tmp.xlsx",errors)," ",errors)
+	quit()
+
+--- head99 ---
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+神明总表 10 e86121fb06ee0ab4f6d05adf955d1f6a3d6b8c825bebd6a50e3d026b5c749e62 []
+信力行为 15 ed5734350d2d693c753193ad83c26f8f7361a8940f24406271575dfaeb101bea []
+献祭 19 8db71144d2e6d0cfa963be1c3cc8bb433c6a6e0c8affdcfc5079a8c37fca1195 []
+神赐效果 22 616c002ba593e430aba932a5e0c6f1d74e48154c014feec74da49236fb4f4f00 []
+gods 1e963d7819b8ba16e63c25bca4d3ea46d1a35612803742bac5345c632f7ecb28 same true
+节点 18 2347b41b392113d912946ccc5436e2244deb69dd6c6528e93242265d84650a6d []
+等级 39 4cd6b17f3df55d50b067039b7c4c1d21cd96aa0053ca935308ad5284d6271c3b []
+techs 5e3d22660af349f71de855cf3bf1f9b70afb8b9de8b29a2e2d5e330e026e8a20 same true
+exit=0
+
+
+--- head2496 ---
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+神明总表 10 e86121fb06ee0ab4f6d05adf955d1f6a3d6b8c825bebd6a50e3d026b5c749e62 []
+信力行为 15 ed5734350d2d693c753193ad83c26f8f7361a8940f24406271575dfaeb101bea []
+献祭 19 8db71144d2e6d0cfa963be1c3cc8bb433c6a6e0c8affdcfc5079a8c37fca1195 []
+神赐效果 22 616c002ba593e430aba932a5e0c6f1d74e48154c014feec74da49236fb4f4f00 []
+gods 1e963d7819b8ba16e63c25bca4d3ea46d1a35612803742bac5345c632f7ecb28 same true
+节点 18 2347b41b392113d912946ccc5436e2244deb69dd6c6528e93242265d84650a6d []
+等级 39 4cd6b17f3df55d50b067039b7c4c1d21cd96aa0053ca935308ad5284d6271c3b []
+techs 5e3d22660af349f71de855cf3bf1f9b70afb8b9de8b29a2e2d5e330e026e8a20 same true
+keys [] ["tmp.xlsx 表「keys」B 列 表头「name」和 A 列重名", "tmp.xlsx 表「keys」C 列 有数据但没有列名", "tmp.xlsx 表「keys」D 列 有数据但没有列名"]
+number [] ["tmp.xlsx 表「number」A 列 表头不是文字：9"]
+bool [] ["tmp.xlsx 表「bool」A 列 表头不是文字：true"]
+short [{ "id": 1, "title": "first" }, { "id": 2 }] []
+dup [] ["tmp.xlsx 表「dup」AA 列 表头「id」和 A 列重名"]
+beyond [] ["tmp.xlsx 表「beyond」AA 列 有数据但没有列名"]
+exit=0
+
+
+--- fail434src ---
+python3 <<'PY'
+from zipfile import ZipFile
+import re
+p='iso/docs/techs.xlsx'
+with ZipFile(p) as z: files={n:z.read(n) for n in z.namelist()}
+for k in files:
+ if k.startswith("xl/worksheets/sheet") and k.endswith(".xml"):
+  files[k]=re.sub(b'<c r="A1"[^>]*>.*?</c>',b'<c r="A1"><v>17</v></c>',files[k],count=1)
+with ZipFile(p,'w') as z:
+ for k,v in files.items(): z.writestr(k,v)
+PY
+find iso/data/authoring -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum
+bash run iso log res://tools/techs_xlsx_to_json.gd >/dev/null
+head -7 log; tail -1 log
+find iso/data/authoring -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum
+
+--- fail434 ---
+055270201dea29e6cccfd7ded867ab66b00a2890f729c2743076efc81e0b02bd  -
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+科技表有 2 处问题，一份都没写：
+  ✗ res://docs/techs.xlsx 表「节点」A 列 表头不是文字：17
+  ✗ res://docs/techs.xlsx 表「等级」A 列 表头不是文字：17
+exit=1
+exit=1
+055270201dea29e6cccfd7ded867ab66b00a2890f729c2743076efc81e0b02bd  -
