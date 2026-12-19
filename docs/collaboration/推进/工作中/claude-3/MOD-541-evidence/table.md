@@ -1,0 +1,27 @@
+# MOD-541 独立进程对照
+
+单图逐路线：候选（筛掉的共用 / 锁定 / 区内点）、min_share 保底、余数补的类型、各类型份额、实落、挤掉的类型；这一步类型与随机数状态 = 宿主、随机数用量；实图另列之后被哪一步改走、重跑 = 真实生成与整图校验。扫描：配下去的点数、之后被改走数（按步骤）、挤掉数、跳过的路线数与不一致的种子。
+
+| 参数 | 退出 | 逐路线 | 这一步 = 宿主 | 之后 | 实图 |
+|---|---|---|---|---|---|
+| `--small=base` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 份额{"battle": 5, "elite": 1, "event": 1} 实落{"battle": 5, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[13] 余数补['event'] 份额{"event": 3, "search": 2} 实落{"event": 3, "search": 2} | True（随机数 20 次） |  |  |
+| `--small=base --seed=3` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 份额{"battle": 5, "elite": 1, "event": 1} 实落{"battle": 5, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[13] 余数补['event'] 份额{"event": 3, "search": 2} 实落{"event": 3, "search": 2} | True（随机数 20 次） |  |  |
+| `--small=remainder` | 0 | 路线0 候选[1, 2, 3, 4, 5] 共用[13] 锁定[6, 7] 余数补['elite', 'event'] 份额{"battle": 3, "elite": 1, "event": 1} 实落{"battle": 3, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[13] 余数补['battle'] 份额{"battle": 2, "elite": 1, "event": 1, "search": 1} 实落{"battle": 2, "elite": 1, "event": 1, "search": 1} | True（随机数 16 次） |  |  |
+| `--small=zone_shared` | 0 | 路线0 候选[1, 2, 5, 6, 7] 共用[4, 13] 区内[3] 余数补['elite', 'event'] 份额{"battle": 3, "elite": 1, "event": 1} 实落{"battle": 3, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[4, 13] 余数补['event'] 份额{"event": 3, "search": 2} 实落{"event": 3, "search": 2} | True（随机数 16 次） |  |  |
+| `--small=share_absent` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 份额{"battle": 5, "elite": 1, "event": 1} 实落{"battle": 5, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[13] 保底{"elite": 2} 余数补['event'] 份额{"elite": 2, "event": 2, "search": 1} 实落{"elite": 2, "event": 2, "search": 1} | True（随机数 20 次） |  |  |
+| `--small=share_over` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 保底{"battle": 5, "event": 5} 份额{"battle": 5, "elite": 0, "event": 5} 实落{"battle": 4, "event": 3} 挤掉['event', 'battle', 'event']；路线1 候选[8, 9, 10, 11, 12] 共用[13] 余数补['event'] 份额{"event": 3, "search": 2} 实落{"event": 3, "search": 2} | True（随机数 23 次） |  |  |
+| `--small=share_over --seed=2` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 保底{"battle": 5, "event": 5} 份额{"battle": 5, "elite": 0, "event": 5} 实落{"battle": 2, "event": 5} 挤掉['battle', 'battle', 'battle']；路线1 候选[8, 9, 10, 11, 12] 共用[13] 余数补['event'] 份额{"event": 3, "search": 2} 实落{"event": 3, "search": 2} | True（随机数 23 次） |  |  |
+| `--small=no_candidates` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 份额{"battle": 5, "elite": 1, "event": 1} 实落{"battle": 5, "elite": 1, "event": 1}；路线1 候选[] 共用[13] 锁定[8, 9, 10, 11, 12] 跳过（no_candidates） | True（随机数 12 次） |  |  |
+| `--small=all_fixed` | 0 | 路线0 候选[] 共用[13] 锁定[1, 2, 3, 4, 5, 6, 7] 跳过（no_candidates）；路线1 候选[] 共用[13] 锁定[8, 9, 10, 11, 12] 跳过（no_candidates） | True（随机数 0 次） |  |  |
+| `--small=no_mix` | 0 | 路线0 候选[1, 2, 3, 4, 5, 6, 7] 共用[13] 份额{"battle": 5, "elite": 1, "event": 1} 实落{"battle": 5, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[13] 跳过（no_mix） | True（随机数 12 次） |  |  |
+| `--small=dup` | 0 | 路线0 候选[1, 2, 3, 2, 4] 共用[13] 余数补['elite', 'event'] 份额{"battle": 3, "elite": 1, "event": 1} 实落{"battle": 3, "elite": 1, "event": 1}；路线1 候选[8, 9, 10, 11, 12] 共用[13] 余数补['event'] 份额{"event": 3, "search": 2} 实落{"event": 3, "search": 2} | False（随机数 16 次） |  |  |
+| `--real=1` | 0 | 路线0 候选[10, 18, 26, 34, 33] 共用[0] 锁定[1, 27, 28] 余数补['elite', 'event'] 份额{"battle": 3, "elite": 1, "event": 1} 实落{"battle": 3, "elite": 1, "event": 1}；路线1 候选[5, 14, 12, 21] 锁定[4, 13, 22] 保底{"search": 4} 份额{"event": 0, "search": 4} 实落{"search": 4}；路线2 候选[6, 16, 24, 31, 35] 共用[0] 锁定[7, 25, 36] 余数补['battle', 'event'] 份额{"battle": 2, "event": 2, "search": 1} 实落{"battle": 2, "event": 2, "search": 1} | True（随机数 22 次） | {"by_stage": {"calibrate": 1, "extracts": 1}, "lost": 2, "total": 14} | 重跑 = 真实 True，整图 通过 |
+| `--real=2 --rings=7` | 0 | 路线0 候选[5, 19, 30, 40, 39, 54, 59, 58] 共用[0] 锁定[6, 41, 48] 余数补['battle'] 份额{"battle": 6, "elite": 1, "event": 1} 实落{"battle": 6, "elite": 1, "event": 1}；路线1 候选[7, 20, 32, 33, 34, 44] 锁定[8, 31, 43] 保底{"search": 5} 余数补['search'] 份额{"event": 0, "search": 6} 实落{"search": 6}；路线2 候选[14, 26, 45, 51, 50, 60, 61, 57] 共用[0] 锁定[13, 46, 55] 余数补['battle', 'event'] 份额{"battle": 3, "event": 3, "search": 2} 实落{"battle": 3, "event": 3, "search": 2} | True（随机数 38 次） | {"by_stage": {"adjacency": 1, "calibrate": 2}, "lost": 3, "total": 22} | 重跑 = 真实 True，整图 通过 |
+| `--scan=1-200 --rings=4` | 0 | 生成 195 张；{"lost": 225, "put": 1433, "skip": 16, "squeezed": 0} | 不一致 [] | 改走 {"adjacency": 22, "calibrate": 103, "extracts": 99, "quota": 1} | |
+| `--scan=1-200 --rings=5` | 0 | 生成 199 张；{"lost": 310, "put": 2603, "skip": 2, "squeezed": 0} | 不一致 [] | 改走 {"adjacency": 34, "calibrate": 172, "coverage": 2, "extracts": 100, "quota": 2} | |
+| `--scan=1-200 --rings=6` | 0 | 生成 195 张；{"lost": 326, "put": 3033, "skip": 0, "squeezed": 0} | 不一致 [] | 改走 {"adjacency": 32, "calibrate": 204, "coverage": 17, "extracts": 67, "quota": 6} | |
+| `--scan=1-200 --rings=7` | 0 | 生成 197 张；{"lost": 498, "put": 4233, "skip": 0, "squeezed": 0} | 不一致 [] | 改走 {"adjacency": 42, "calibrate": 283, "coverage": 73, "extracts": 93, "quota": 7} | |
+| `--scan=1-200 --rings=8` | 0 | 生成 199 张；{"lost": 594, "put": 4900, "skip": 0, "squeezed": 0} | 不一致 [] | 改走 {"adjacency": 33, "calibrate": 294, "coverage": 164, "extracts": 95, "quota": 8} | |
+| `--small=base --off` | 0 | 关 | | | |
+| `--small=nope` | 2 | bad_arg | | | |
+| `--real=1 --small=base` | 2 | bad_arg | | | |
