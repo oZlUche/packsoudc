@@ -1,0 +1,220 @@
+extends SceneTree
+func cell(w,n):return {"wins":w,"fights":n,"rate":float(w)/n,"duration":0.0,"hp_left":0.0}
+func _initialize():
+	var cases=[[10,20,11,20],[9,20,10,20],[50,100,55,100],[45,100,50,100],[150,300,165,300],[135,300,150,300],[10,20,55,100],[45,100,150,300],[150,300,164,300],[150,300,166,300],[9,20,12,20]]
+	for n in [20,100,300]:
+		for delta in [-1,1]:
+			cases.append([int(0.5*n),n,int(0.55*n)+delta,n])
+	var data={"tiers":[1,2,3,4],"brackets":[1,2,3,4],"steps":{},"cells":{},"archetypes":[],"groups":{"variant":"base"}}
+	for i in cases.size():
+		var x=cases[i]
+		var a="case"+str(i)
+		data.archetypes.append(a)
+		var low=cell(x[0],x[1])
+		var high=cell(x[2],x[3])
+		data.cells[a+"/1"]={1:low,2:high,4:cell(20,20)}
+		data.cells[a+"/2"]={2:low}
+		data.cells[a+"/4"]={2:cell(0,20)}
+	data.archetypes.append_array(["base","variant"])
+	data.cells["base/1"]={1:cell(150,300),2:cell(150,300)}
+	data.cells["variant/1"]={1:cell(164,300),2:cell(166,300)}
+	var md=BalanceMatrix.markdown(data,"QA410",[] as Array[String])
+	for i in cases.size():
+		var x=cases[i]
+		var diff=100*(x[2]*x[1]-x[0]*x[3])
+		var denom=x[1]*x[3]
+		print(i," ",x," points=",diff,"/",denom," expected=",diff>5*denom," tier=",md.contains("- case%d 段 1："%i)," bracket=",md.contains("- case%d 档 2："%i))
+	print(md.get_slice("## 二",0))
+	print("## 五",md.get_slice("## 五",1))
+	for mode in ["old","mixed","zero"]:
+		for rate in [0.55,0.56]:
+			var lo=cell(50,100)
+			var hi=cell(roundi(rate*100),100)
+			if mode=="zero":lo=cell(0,1);lo.fights=0
+			else:
+				hi.erase("fights")
+				if mode=="old":lo.erase("fights")
+			data.archetypes=["edge"]
+			data.cells={"edge/1":{1:lo,2:hi},"edge/2":{2:lo}}
+			var output=BalanceMatrix.markdown(data,"edge",[] as Array[String])
+			print(mode,rate," ",output.get_slice("## 单调性检查",1))
+	quit()
+
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mod410_monotony」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2.8 ms  25 项  res://tests/battle/test_qa_mod410_monotony.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  25 项断言，1 个套件，耗时 390 ms
+======================================================
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+0 [10, 20, 11, 20] points=2000/400 expected=false tier=false bracket=false
+1 [9, 20, 10, 20] points=2000/400 expected=false tier=false bracket=false
+2 [50, 100, 55, 100] points=50000/10000 expected=false tier=false bracket=false
+3 [45, 100, 50, 100] points=50000/10000 expected=false tier=false bracket=false
+4 [150, 300, 165, 300] points=450000/90000 expected=false tier=false bracket=false
+5 [135, 300, 150, 300] points=450000/90000 expected=false tier=false bracket=false
+6 [10, 20, 55, 100] points=10000/2000 expected=false tier=false bracket=false
+7 [45, 100, 150, 300] points=150000/30000 expected=false tier=false bracket=false
+8 [150, 300, 164, 300] points=420000/90000 expected=false tier=false bracket=false
+9 [150, 300, 166, 300] points=480000/90000 expected=true tier=true bracket=true
+10 [9, 20, 12, 20] points=6000/400 expected=true tier=true bracket=true
+11 [10, 20, 10, 20] points=0/400 expected=false tier=false bracket=false
+12 [10, 20, 12, 20] points=4000/400 expected=true tier=true bracket=true
+13 [50, 100, 54, 100] points=40000/10000 expected=false tier=false bracket=false
+14 [50, 100, 56, 100] points=60000/10000 expected=true tier=true bracket=true
+15 [150, 300, 164, 300] points=420000/90000 expected=false tier=false bracket=false
+16 [150, 300, 166, 300] points=480000/90000 expected=true tier=true bracket=true
+# QA410
+
+
+每格：这一路这一段的木桩对池里这一档的敌人；★ = 同段同档（段 k 的木桩按第 k 档的件数与稀有度配，§3.3 的目标带看这一格）。
+
+## 一 胜率
+
+玩家赢的比例。随档应下降、随段应上升
+
+| 段 | 流派 | 档 1 | 档 2 | 档 3 | 档 4 |
+|---|---|---|---|---|---|
+| 1（0～∞ 步） | case0 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case1 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case2 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case3 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case4 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case5 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case6 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case7 | 45%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case8 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case9 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case10 | 45%★ | 60% | — | 100% |
+| 1（0～∞ 步） | case11 | 50%★ | 50% | — | 100% |
+| 1（0～∞ 步） | case12 | 50%★ | 60% | — | 100% |
+| 1（0～∞ 步） | case13 | 50%★ | 54% | — | 100% |
+| 1（0～∞ 步） | case14 | 50%★ | 56% | — | 100% |
+| 1（0～∞ 步） | case15 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | case16 | 50%★ | 55% | — | 100% |
+| 1（0～∞ 步） | base | 50%★ | 50% | — | — |
+| 1（0～∞ 步） | variant | 55%★ | 55% | — | — |
+| 2（0～∞ 步） | case0 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case1 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case2 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case3 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case4 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case5 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case6 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case7 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case8 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case9 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case10 | — | 45%★ | — | — |
+| 2（0～∞ 步） | case11 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case12 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case13 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case14 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case15 | — | 50%★ | — | — |
+| 2（0～∞ 步） | case16 | — | 50%★ | — | — |
+| 2（0～∞ 步） | base | — | — | — | — |
+| 2（0～∞ 步） | variant | — | — | — | — |
+| 3（0～∞ 步） | case0 | — | — | — | — |
+| 3（0～∞ 步） | case1 | — | — | — | — |
+| 3（0～∞ 步） | case2 | — | — | — | — |
+| 3（0～∞ 步） | case3 | — | — | — | — |
+| 3（0～∞ 步） | case4 | — | — | — | — |
+| 3（0～∞ 步） | case5 | — | — | — | — |
+| 3（0～∞ 步） | case6 | — | — | — | — |
+| 3（0～∞ 步） | case7 | — | — | — | — |
+| 3（0～∞ 步） | case8 | — | — | — | — |
+| 3（0～∞ 步） | case9 | — | — | — | — |
+| 3（0～∞ 步） | case10 | — | — | — | — |
+| 3（0～∞ 步） | case11 | — | — | — | — |
+| 3（0～∞ 步） | case12 | — | — | — | — |
+| 3（0～∞ 步） | case13 | — | — | — | — |
+| 3（0～∞ 步） | case14 | — | — | — | — |
+| 3（0～∞ 步） | case15 | — | — | — | — |
+| 3（0～∞ 步） | case16 | — | — | — | — |
+| 3（0～∞ 步） | base | — | — | — | — |
+| 3（0～∞ 步） | variant | — | — | — | — |
+| 4（0～∞ 步） | case0 | — | 0% | — | — |
+| 4（0～∞ 步） | case1 | — | 0% | — | — |
+| 4（0～∞ 步） | case2 | — | 0% | — | — |
+| 4（0～∞ 步） | case3 | — | 0% | — | — |
+| 4（0～∞ 步） | case4 | — | 0% | — | — |
+| 4（0～∞ 步） | case5 | — | 0% | — | — |
+| 4（0～∞ 步） | case6 | — | 0% | — | — |
+| 4（0～∞ 步） | case7 | — | 0% | — | — |
+| 4（0～∞ 步） | case8 | — | 0% | — | — |
+| 4（0～∞ 步） | case9 | — | 0% | — | — |
+| 4（0～∞ 步） | case10 | — | 0% | — | — |
+| 4（0～∞ 步） | case11 | — | 0% | — | — |
+| 4（0～∞ 步） | case12 | — | 0% | — | — |
+| 4（0～∞ 步） | case13 | — | 0% | — | — |
+| 4（0～∞ 步） | case14 | — | 0% | — | — |
+| 4（0～∞ 步） | case15 | — | 0% | — | — |
+| 4（0～∞ 步） | case16 | — | 0% | — | — |
+| 4（0～∞ 步） | base | — | — | — | — |
+| 4（0～∞ 步） | variant | — | — | — | — |
+
+
+## 五 兵刃变体
+
+同一份道具、同样的摆法，只差一局的加成；每格是这一路减兵刃（对照）的胜率，百分点。量写死耐力消耗吃打折之后的偏移
+
+| 段 | 变体 | 档 1 | 档 2 | 档 3 | 档 4 |
+|---|---|---|---|---|---|
+| 1（0～∞ 步） | variant | +5 | +5 | — | — |
+| 2（0～∞ 步） | variant | — | — | — | — |
+| 3（0～∞ 步） | variant | — | — | — | — |
+| 4（0～∞ 步） | variant | — | — | — | — |
+
+## 单调性检查
+
+- case9 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case9 档 2：段 1 → 段 2 胜率反降 55% → 50%
+- case10 段 1：档 1 → 档 2 胜率反升 45% → 60%
+- case10 档 2：段 1 → 段 2 胜率反降 60% → 45%
+- case12 段 1：档 1 → 档 2 胜率反升 50% → 60%
+- case12 档 2：段 1 → 段 2 胜率反降 60% → 50%
+- case14 段 1：档 1 → 档 2 胜率反升 50% → 56%
+- case14 档 2：段 1 → 段 2 胜率反降 56% → 50%
+- case16 段 1：档 1 → 档 2 胜率反升 50% → 55%
+- case16 档 2：段 1 → 段 2 胜率反降 55% → 50%
+
+
+old0.55 
+
+没有反着走超过 5 个百分点的格子。
+
+
+old0.56 
+
+- edge 段 1：档 1 → 档 2 胜率反升 50% → 56%
+- edge 档 2：段 1 → 段 2 胜率反降 56% → 50%
+
+
+mixed0.55 
+
+没有反着走超过 5 个百分点的格子。
+
+
+mixed0.56 
+
+- edge 段 1：档 1 → 档 2 胜率反升 50% → 56%
+- edge 档 2：段 1 → 段 2 胜率反降 56% → 50%
+
+
+zero0.55 
+
+没有反着走超过 5 个百分点的格子。
+
+
+zero0.56 
+
+没有反着走超过 5 个百分点的格子。
+
+
+exit=0
