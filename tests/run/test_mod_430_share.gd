@@ -50,8 +50,16 @@ static func run_factor(t: TestCase) -> void:
 			var c := S.factor_check(axis, n)
 			if not c["ok"]:
 				bad.append([axis, n, c])
-	t.eq(bad, [], "2 条轴 × 7 个层数一致")
-	t.eq(S.factor_check(StatAxes.DAMAGE_DEALT, -40)["host"], 0.0, "百分比轴 −40 层（−120%）钳在 0")
+	t.eq(bad, [], "2 条轴 × 7 个层数：定点逐层复刻与宿主逐位相等（不设容差）")
+	var clamp := S.factor_check(StatAxes.DAMAGE_DEALT, -40)
+	t.eq([clamp["host"], clamp["clamped"], S.factor_fixed(StatAxes.DAMAGE_DEALT, -40)["raw"] < 0, S.factor_check(StatAxes.DAMAGE_DEALT, -5)["clamped"]], [0.0, true, true, false],
+		"百分比轴 −40 层（−120%）是钳位到 0，单列；−5 层未钳")
+	var gaps: Array = []
+	for n in [-10, -5, -1, 1, 3, 10]:
+		gaps.append([n, S.factor_check(StatAxes.STAMINA_COST, n)["round_gap"], S.factor_check(StatAxes.STAMINA_COST, n)["clamped"]])
+	t.eq(gaps.filter(func(g: Array) -> bool: return g[2]), [], "复合轴从不钳位：与浮点理论值的差全部来自逐层取整")
+	t.eq([gaps[2][1], gaps[3][1]], [0, 0], "复合轴 ±1 层：一次取整，与浮点理论值无差")
+	t.eq(S.factor_check(StatAxes.DAMAGE_DEALT, 3)["round_gap"], 0, "百分比轴不逐层取整，未钳位时与浮点理论值无差")
 
 
 static func run_percent(t: TestCase) -> void:
@@ -108,6 +116,7 @@ static func run_compound(t: TestCase) -> void:
 	rt.remove_buff_stacks(&"m430_nimble", 99)
 	c = S.final_check(rt, 7, &"stamina_cost", StatAxes.STAMINA_COST, 5.0)
 	t.check(c["total"] == -3 and c["ok"], "净化灵巧：只剩直接 −1 与笨拙 −2，消耗 = 5 ÷ 0.97³（%s）" % str(c))
+	t.eq([c["got_fp"] == c["want_fp"], c["clamped"]], [true, false], "最终消耗与定点复刻逐位相等；浮点理论值的定点差 %d 只记，不作容差" % int(c["float_gap"]))
 	t.eq([S.def_snapshot([nimble, clumsy]), rt.axes[StatAxes.STAMINA_COST]], [defs_before, [-1, 0]], "定义与直接层不变")
 
 
