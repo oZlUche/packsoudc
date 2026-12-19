@@ -25,7 +25,7 @@ func run() -> void:
 			if first == "" and String(r["first_fail"]) != "":
 				first = "种子 %d %s" % [p_seed, r["first_fail"]]
 			if first == "" and not r["built"]:
-				first = "种子 %d 落子后失败：%s" % [p_seed, r["note"]]
+				first = "种子 %d 整图失败：%s" % [p_seed, r["note"]]
 		var tl := T.tally(res)
 		bad += int(tl["diffs"])
 		var cells: Array = []
