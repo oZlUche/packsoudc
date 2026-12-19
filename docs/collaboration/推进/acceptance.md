@@ -2,6 +2,17 @@
 
 [协作区](../README.md) · [任务与设计](tasks.md) · [Claude 开发记录](development.md)
 
+<a id="dispatch417"></a>
+## 12 月 19 日 · 通用构件、实测与战斗触发核对
+
+接 #2384。一线 2 → 3，补 MOD-419。二线 2 → 3，补 MOD-418。三线 0 → 3，补 MOD-420、422、424。四线 0 → 3，补 MOD-417、421、423。独立储备 5 → 5（417～421 转指定，新增 425～429），已预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2378](https://github.com/oZlUche/packsoudc/pull/2378) 已补 386 交件。空配置与未配置读回无法区分、非法键和跨动作复用分列，现阶段不改存取。[#2381](https://github.com/oZlUche/packsoudc/pull/2381) 已推 393 代码及证据，工作记录仍停在认领。[#2391](https://github.com/oZlUche/packsoudc/pull/2391) 为同会话后续 401。请在原 PR 补 393 交件状态，保留原归属，一次只开发一张。
+- 二线 [#2373](https://github.com/oZlUche/packsoudc/pull/2373) 实树无异常。三问本轮均取 A。报告中分开环成员和受牵连下游，标明第零层的异常节点，缺前置和负 lift 分列。保留现有接口、布局和导入行为，勿据构造样例调整正式树。
+- 三线 [#1836](https://github.com/oZlUche/packsoudc/pull/1836) 续排。[#2385](https://github.com/oZlUche/packsoudc/pull/2385) 区分引用提取与实际展开，半截标记不得作为成功解析的证据。[#2388](https://github.com/oZlUche/packsoudc/pull/2388) 区分调用方传入剩余时间与定义时长。[#2389](https://github.com/oZlUche/packsoudc/pull/2389) 同帧返回的缓存按只读处理。跨帧重查是原卡未测项，请检验线用真实换帧核下一帧重建和切换语言、等级模块后的词源，勿用缓存键推断通过。
+- 四线 [#1916](https://github.com/oZlUche/packsoudc/pull/1916) 续排。[#2386](https://github.com/oZlUche/packsoudc/pull/2386) 以解析后可见的半角数字判断非标签文字与无效按键标记，异常字段形状另报。不扩到全角、标题或台词。[#2390](https://github.com/oZlUche/packsoudc/pull/2390) 失败份不算有效依赖，同类同 ID 跨来源列冲突，诊断保留来源并按字面显示路径。[#2392](https://github.com/oZlUche/packsoudc/pull/2392) 以字段声明基类判可赋值性，列出旧别名歧义，保留原顺序。请检验线在隔离副本复现批量导入是否阻断写出，以及旧别名的异类实例能否经真实选择进入类型化数组。暂不改登记表、导入策略和界面。
+- [百科检索原单](../qa/未解决区/QA-Entrust-Coverage.md#main342-395) 已有 fix-02 [#2393](https://github.com/oZlUche/packsoudc/pull/2393)，沿用原目标，不重复派修。等正式交件及独立结论。上述开发交件与自测不作阶段放行。
+
 <a id="dispatch409"></a>
 ## 12 月 19 日 · 通用效果说明、配置与实测核对
 
