@@ -138,7 +138,11 @@ func _round() -> void:
 	_expect(knife.uid in _sel(), "预选刀失败")
 	_act(ip, MOUSE_BUTTON_LEFT, true, false, true, false, MOUSE_BUTTON_MASK_LEFT)
 	var mv := _motion(_px(outer), MOUSE_BUTTON_MASK_LEFT, true)
+	var distance: float = _px(inner).distance_to(mv.position)
 	var mr: Dictionary = _send(mv, "move")
+	mr["distance"] = distance
+	mr["threshold"] = InventoryView.BOX_START_PX
+	_expect(distance >= InventoryView.BOX_START_PX and mr.box_pending, "达到阈值后仍保留起点")
 	_expect(mr.boxing == true, "拖动中应仍在框选")
 	_act(op, MOUSE_BUTTON_RIGHT, true, false, true, false, MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT)
 	_act(op, MOUSE_BUTTON_RIGHT, false, false, true, false, MOUSE_BUTTON_MASK_LEFT)
@@ -215,8 +219,9 @@ func _act(p: Array, btn: MouseButton, down: bool, ctrl: bool, shift: bool, dbl: 
 	var right: bool = btn == MOUSE_BUTTON_RIGHT
 	var f0: int = _focus()
 	var b0: bool = _boxing()
+	var pending: bool = _view._box_from.x >= 0.0
 	var row: Dictionary = _send(e, "%s%s%s" % ["R" if right else "L", "dbl" if dbl else "", "down" if down else "up"])
-	var r: Dictionary = _m.click(p[2], p[3], ctrl, _view.select_mode, right, dbl, down, _view.box_select, shift, b0)
+	var r: Dictionary = _m.click(p[2], p[3], ctrl, _view.select_mode, right, dbl, down, _view.box_select, shift, pending)
 	row["expected"] = r
 	row["cell"] = p[0]
 	var want: Array = [] if r.signal_name == "" else [[r.signal_name, r.uid]]
@@ -225,9 +230,11 @@ func _act(p: Array, btn: MouseButton, down: bool, ctrl: bool, shift: bool, dbl: 
 	_expect(row.focus == wf, "焦点 %d 期望 %d" % [row.focus, wf])
 	var wb: bool = b0
 	if r.box_action == "start":
-		wb = true
+		wb = false
+		_expect(row.box_pending and _view._box_from.is_equal_approx(e.position), "按下只登记框选起点")
 	elif r.box_action in ["release", "cancel"]:
 		wb = false
+		_expect(not row.box_pending, "撤框或放开后起点应清除")
 	_expect(row.boxing == wb, "框选 %s 期望 %s" % [row.boxing, wb])
 
 func _send(ev: InputEventMouse, kind: String) -> Dictionary:
@@ -250,7 +257,7 @@ func _row(kind: String, ev: InputEvent) -> Dictionary:
 		r.shift = (ev as InputEventWithModifiers).shift_pressed
 	r.merge({"key": InventoryView.whole_bag_key(), "held": Input.is_key_pressed(KEY_CTRL),
 		"focus": _focus(), "tip": _showing(), "tip_uid": _u(_tip.get("_uid")),
-		"sel": _sel(), "boxing": _boxing(), "sig": _sigs.duplicate(true)})
+		"sel": _sel(), "box_pending": _view._box_from.x >= 0.0, "box_start": str(_view._box_from), "boxing": _boxing(), "sig": _sigs.duplicate(true)})
 	_rows.append(r)
 	return r
 
