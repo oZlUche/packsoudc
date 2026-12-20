@@ -9,6 +9,16 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="hold-five-655"></a>
+## 12 月 20 日 · 五线首单实测与本地暂停
+
+接 #2726。[#2725](https://github.com/oZlUche/packsoudc/pull/2725) 同一会话 `6af515ed0d` 在 [#2727](https://github.com/oZlUche/packsoudc/pull/2727) 交 MOD-656，随后在 [#2728](https://github.com/oZlUche/packsoudc/pull/2728) 认领 MOD-655（`8f97b2085`）。两张均回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，保留候选。
+
+MOD-656 的 56 项定向断言通过。初始余步 `[3,5]`，一次等 3 点后宿主剩 `[2,4]`，分三次各等 1 点后剩 `[2]`，前者多保留一份口粮及 80 点编译耐力。免费步误扣、负重步少扣。采集工具输出完整 JSON 后退出 134，待查收尾，不能据此放行。 [云端复跑与证据](../../reports/testing/2026-12-20-mod-656-food-clock.md)。原单保留差异，独立检验与修复分开，不改公共接线。
+
+- [#2728](https://github.com/oZlUche/packsoudc/pull/2728) 15:38 UTC 更新简报，本地实现调用超时，明确暂停。当前只有认领记录，无可测代码。MOD-655 在手不转派，MOD-654 暂停领取，待本地明确恢复后先续 655。五线从 3 降到 1 后暂停，不补单，不占储备。
+- [发布表](发布/README.md#mod-batches)一线、四线各 3，二线、三线仍暂停，在岗合计 9 → 7 → 6。[独立储备](发布/任务储备.md#reserve65) 3 → 5，新增 [MOD-658](发布/任务储备.md#m658) 事件耗时与增益顺序、[MOD-659](发布/任务储备.md#m659) 果酒开战属性轴。两张独立取件，未指定线程。未派草案 1（T33 暂停），预留 0，原增线批次已完成。
+
 <a id="dispatch-five-656"></a>
 ## 12 月 20 日 · 本地 claude-5 首单和交接方式
 
