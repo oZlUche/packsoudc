@@ -6,7 +6,7 @@ extends RefCounted
 const T := preload("res://tools/mod_616_walk_item_depth.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 map.walk_item_loss_detail：缺省开；关了 / 非布尔只停明细；未知键原样留；存读一致")
 	t.eq(Mod616Config.from({}).why(), "", "缺省开")
 	t.eq(Mod616Config.from({Mod616Config.KEY: false}).why(), "off", "关")
@@ -18,7 +18,7 @@ static func test_config(t: TestCase) -> void:
 	t.eq(String(Mod616Run.look(Mod616Config.from({Mod616Config.KEY: 1}), null, [] as Array[int])["why"]), "invalid", "坏值 look 只回原因、不读局面")
 
 
-static func test_verdict(t: TestCase) -> void:
+static func run_verdict(t: TestCase) -> void:
 	t.begin("判毁规则：一定 = 次数超过各件（差层 − 1）之和；可能 = 最少差层 ≤ 次数；没有道具 / 没有侵蚀 = 不说")
 	t.eq(Mod616Loss.verdict([], 3), Mod616Loss.NONE, "空背包")
 	t.eq(Mod616Loss.verdict([2], 0), Mod616Loss.NONE, "不侵蚀")
@@ -30,7 +30,7 @@ static func test_verdict(t: TestCase) -> void:
 	t.eq(Mod616Loss.verdict([3], 1, 2), Mod616Loss.MAYBE, "可能再多的次数也算进最坏")
 	var e := Mod616Loss.enumerate([1, 3], 2)
 	t.eq(int(e["seqs"]), 3, "[1,3] 两次：合法序列 3（先挑差 1 的毁掉后只剩一件）")
-	t.check(absf(float(e["p_any"]) - 0.5) < 0.0001, "[1,3] 两次至少毁一件的概率 0.5")
+	t.check(absf(float(e["p_any"]) - 0.75) < 0.0001, "[1,3] 两次至少毁一件的概率 0.75（先挑差 1 的 1/2，先挑差 3 再挑差 1 的 1/4）")
 	var bad := 0
 	for x: Dictionary in T.enum_table():
 		if not bool(x["ok"]):
