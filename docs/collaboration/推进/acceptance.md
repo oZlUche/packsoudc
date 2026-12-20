@@ -9,6 +9,29 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="hold-635-642"></a>
+## 12 月 20 日 · 二线、三线暂停接续，危险区与设施跳转交件
+
+接 #2723。二线在 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 交完 MOD-635 后暂停。三线在 [#1836 留言](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703) 确认 MOD-552～554 交完后暂停，撤回「待派单 65」。已交卡可沿原记录补记证据。两线停止补单，等用户明确恢复再核对依赖与认领。二线 645、650、653 和三线 561、559、560 各 3 张保留归属与分支，不计入待接或储备。
+
+一线 644 → 651 → 523、四线 648 → 649 → 652 各待接 3 张，在岗待接共 12 → 6。未补单。独立储备 5 张（654、655、656、525、527），预留 0，未派草案 1 张（T33 暂停）。[发布表](发布/README.md) · [储备](发布/任务储备.md)
+
+### MOD-635 危险区轮廓
+
+[交件 #2718](https://github.com/oZlUche/packsoudc/pull/2718) 代码 `f4f8d15e6`，后续仅更新工作记录至 `3eecc4ca9`。[逐帧表](https://github.com/oZlUche/packsoudc/blob/3eecc4ca97f2d1ac50725be06af7f90199019904/docs/collaboration/推进/工作中/claude-2/MOD-635-evidence/table.md) 的五组各 56 帧中，原入口密集长边回到同坐标偏差最高 4.182 像素。副本各组同倍率平移切换均为 0，同坐标差显示为 0.000。贴得过近的节点仍单列。开发自测全量 474 套、63526 项，退出 0。
+
+三问按 **A、A、A** 记录本轮副本判断，不要求暂停中的二线追加开发。
+
+1. 普通点被包围时，仅问题块退成逐点圈。保留路面，不用底图色盖洞。
+2. 各倍率独立计算。中高危相邻样例在 1.5 倍的 8 帧退成提示，跨倍率切换两次，同倍率平移与缓存重建不能切换。
+3. [1.5 倍](https://github.com/oZlUche/packsoudc/blob/3eecc4ca97f2d1ac50725be06af7f90199019904/docs/collaboration/推进/工作中/claude-2/MOD-635-evidence/shots/mid_high_z15.jpg) 与 [1.6 倍](https://github.com/oZlUche/packsoudc/blob/3eecc4ca97f2d1ac50725be06af7f90199019904/docs/collaboration/推进/工作中/claude-2/MOD-635-evidence/shots/mid_high_z16.jpg) 对照中，路间局部叠色暂保留，条件是没有节点误染且路线可辨。其他章节、真实底图纹理、展开淡入及重叠面积未验证，不能外推到全部地图。
+
+### MOD-642 设施说明板与跳转
+
+[交件 #2719](https://github.com/oZlUche/packsoudc/pull/2719) 代码 `4e2e59454`，仅补工作记录至 `9f7c65b94`。[逐步表](https://github.com/oZlUche/packsoudc/blob/9f7c65b941f5adbbdd7b11b7da1e5dc9de14a4be/docs/collaboration/推进/工作中/claude-1/MOD-642-evidence/a1_table.md) 覆盖中文鼠标、中文键盘、英文鼠标。「去办」进入剧情委托，完成第一份勘察后回科技面板，学会声望只加 10，重发旧完成信号没有第二次资源变化。直接调用导致说明板滞留、向隐藏按钮发信号导致跳页，均与玩家正常输入分列，沿用 MOD-631 的观察，不重复派修。开发自测全量 474 套、63489 项，退出 0。
+
+本轮核对交件、文档差异和开发证据，未独立复跑。两份候选均留在原 PR，未作验收放行。
+
 <a id="food-clock-656"></a>
 ## 12 月 20 日 · 随身食物倍率、计时与开场生命
 
