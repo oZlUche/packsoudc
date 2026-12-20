@@ -24,7 +24,7 @@ static func _fight(t: TestCase, f: Dictionary, tag: String) -> void:
 	t.eq(int(f["after_max"]), int(pv["without"]), "%s：再编一份不含攒值" % tag)
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 faith.near_detail：缺省开；关了 / 非布尔只停明细；未知键原样留；判法的边界")
 	t.eq(Mod606Config.from({}).why(), "", "缺省开")
 	t.eq(Mod606Config.from({"faith.near_detail": false}).why(), "off", "关")
