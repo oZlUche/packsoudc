@@ -19,7 +19,7 @@ static func _row(rows: Array, stage: String) -> Dictionary:
 	return {}
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 faith.talk_detail：缺省开；关了 / 非布尔只停明细；未知键原样留")
 	t.eq(Mod605Config.from({}).why(), "", "缺省开")
 	t.eq(Mod605Config.from({"faith.talk_detail": false}).why(), "off", "关")
