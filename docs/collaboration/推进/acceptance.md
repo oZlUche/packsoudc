@@ -9,6 +9,16 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-662"></a>
+## 12 月 20 日 · 五线两张交件，地图采集器补交
+
+接 [#2735](https://github.com/oZlUche/packsoudc/pull/2735)。同会话 `6af515ed0d` 交 [#2734](https://github.com/oZlUche/packsoudc/pull/2734) 饱食明细后，原分支 [#2732](https://github.com/oZlUche/packsoudc/pull/2732) 补齐 `_lost_motion` 声明和初始化，再以 [500a3df46](https://github.com/oZlUche/packsoudc/commit/500a3df468ae688ff9cbd8ebf98b2c3463df5e90) 认领并交 [#2736](https://github.com/oZlUche/packsoudc/pull/2736) 事件增益。随后在 [#2737](https://github.com/oZlUche/packsoudc/pull/2737) 以 [bbc511e8e](https://github.com/oZlUche/packsoudc/commit/bbc511e8e21fd8cefdacc70c54246714a844c7cf) 认领 MOD-659，在手开发中。四单均回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，仅记录候选结果。
+
+云端按 654、657、658 的可测代码 [699358e52](https://github.com/oZlUche/packsoudc/commit/699358e52738dfaeb172b37aa0fd83d35df38883)、[360406eb6](https://github.com/oZlUche/packsoudc/commit/360406eb68125fdf81612cf0daf7aa809e9ca1b7)、[4e2728a7d](https://github.com/oZlUche/packsoudc/commit/4e2728a7d281085e9e625f2ab2dc680c0a2a5cd7) 分开复跑，结论另记。
+
+- 五线领 659 后剩 660，补 MOD-661、662 后 **1 → 3**。按 [MOD-660](发布/模块化核查与分批改造.md#m660) → [MOD-661](发布/模块化核查与分批改造.md#m661) → [MOD-662](发布/模块化核查与分批改造.md#m662) 接续。661 核道具关键词窗，662 核共用地面的输入归属，独立取件，公共接线归一线。
+- 一线、四线各 3，二、三线暂停。在岗合计 7 → 9。[独立储备](发布/任务储备.md#reserve65) 3 → 3，661 转五线，662 直接派五线，新增 [MOD-663](发布/任务储备.md#m663)，525、527 后排。草案 1（T33 暂停），预留 0，不重发增线请求。
+
 <a id="dispatch-five-660"></a>
 ## 12 月 20 日 · 五线认领饱食明细，地图采集待补
 
