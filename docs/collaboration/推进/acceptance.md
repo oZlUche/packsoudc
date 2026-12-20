@@ -9,6 +9,14 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-664"></a>
+## 12 月 20 日 · 五线交付满盘撤单，接手道具词条窗
+
+接 [#2739](https://github.com/oZlUche/packsoudc/pull/2739)。五线会话 `6af515ed0d` 交 [#2740](https://github.com/oZlUche/packsoudc/pull/2740) MOD-660 [f66092a6c](https://github.com/oZlUche/packsoudc/commit/f66092a6cd96dc942bc7d268eaea3d6112ec3c9b)，随后在 [#2732](https://github.com/oZlUche/packsoudc/pull/2732) 原单补交 [65c7ff26c](https://github.com/oZlUche/packsoudc/commit/65c7ff26c2292405fd358ecf589495260c41a04d)，区分脚本移镜和空格回正。两项按各自代码隔离复跑，实测另记。[#2741](https://github.com/oZlUche/packsoudc/pull/2741) 首推 [3247ed9a1](https://github.com/oZlUche/packsoudc/commit/3247ed9a1d05387bb25b5573b644da86331781d8) 仅认领 MOD-661，仍属同一线程。
+
+- 五线剩 662，补 **MOD-663、664**，待接 **1 → 3**。顺序 [MOD-662](发布/模块化核查与分批改造.md#m662) → [MOD-663](发布/模块化核查与分批改造.md#m663) → [MOD-664](发布/模块化核查与分批改造.md#m664)。合成确认的显隐、整包修饰键命中分别核查，不依赖关键词窗的实现，公共接线归一线。
+- 一线、四线各 3，二、三线暂停。在岗合计 7 → 9。[独立储备](发布/任务储备.md#reserve65) 3 → 3，663 转五线，664 直接指定，新增 [MOD-665](发布/任务储备.md#m665) 滚动仓库的拖拽落点，存档 525、527 后排。草案 1（T33 暂停），预留 0，无新增线请求。
+
 <a id="replay-five-659"></a>
 ## 12 月 20 日 · 五线云端复跑
 
