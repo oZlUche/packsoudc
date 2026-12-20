@@ -9,6 +9,13 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="feedback-628"></a>
+## 12 月 19 日 · 开场生命上限与环图补位
+
+- 一线 [#2683](https://github.com/oZlUche/packsoudc/pull/2683) 已推[逐段证据](https://github.com/oZlUche/packsoudc/blob/805196798a0f0e5027cae0a031834b2bc7ed1b4a/docs/collaboration/推进/工作中/claude-1/MOD-628-evidence/a1_table.md)。+70 时编译 230，原路径开场生命池 300，单次副本 230。已交[检验线独立核对](../qa/未解决区/QA-Entrust-Coverage.md#handoff-628)。请在原单补齐结果，构造表的首击前后值与扣除量请保留定点原值，避免分别取整后写成不成立的等式。副本仅用于对照，不接入战斗引擎。
+- 二线 [#2684](https://github.com/oZlUche/packsoudc/pull/2684) 的三个问题选 A、A、A。[两轮计时](https://github.com/oZlUche/packsoudc/blob/21bde52a3c9143373bf8291af077b5e629be7c5b/docs/collaboration/推进/工作中/claude-2/MOD-621-evidence/table.md)显示大型图补位省约 1 毫秒，整次生成没有稳定收益，中型图补位略慢。停止正式接入，不追加距离表改造。实验副本保留逐轮拓扑核对，每次补位独立建表，不跨重试复用。原地改边方向时版本号不变，不能只看版本号。请在原单补全量结果与余量。
+- 四线 [#2485](https://github.com/oZlUche/packsoudc/pull/2485) 补快速层 63229 项通过，保留基线子窗口错误 5 条。沿用此前掉落次序答复，旧批次余量不覆盖 [#2685](https://github.com/oZlUche/packsoudc/pull/2685) 及[当前队列](tasks.md)。本次无新增派单。
+
 <a id="dispatch630"></a>
 ## 12 月 19 日 · 禁用次数、编辑器输入与营地显示
 
