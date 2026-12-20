@@ -9,6 +9,14 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="resume-five-655"></a>
+## 12 月 20 日 · 五线恢复，MOD-655 交件与接续
+
+接 #2729。[#2728](https://github.com/oZlUche/packsoudc/pull/2728) 已更新[五线记录](https://github.com/oZlUche/packsoudc/blob/1a1b151288ae4f603b732d5d40d7a2ee0faff40c/docs/collaboration/推进/工作中/claude-5/MOD-655.md)，会话 `6af515ed0d` 沿用认领 `8f97b2085`，恢复后交件。可测代码 [be7fb9d9e](https://github.com/oZlUche/packsoudc/commit/be7fb9d9ea647b6f56b165192aee0cab01202d90)，交件头 `1a1b15128` 仅补说明。候选仍回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，云端实测另记，独立验收前不放行。
+
+- 五线原队列暂停期间不计。恢复原 MOD-654 后待接 1 张，从储备转入 MOD-657、658 后 **1 → 3**。按 [MOD-654](发布/模块化核查与分批改造.md#m654) → [MOD-657](发布/模块化核查与分批改造.md#m657) → [MOD-658](发布/模块化核查与分批改造.md#m658) 一次只领一单。恢复和派单均不代表已认领，前卡交件即可接下一张。
+- 一线、四线各 3 → 3，二线、三线继续暂停。合计 6 → 7 → 9。[独立储备](发布/任务储备.md#reserve65) 5 → 3（659、525、527），未派草案 1（T33 暂停），预留 0。原增线批次已完成，本轮为原线程续接。
+
 <a id="hold-five-655"></a>
 ## 12 月 20 日 · 五线首单实测与本地暂停
 
