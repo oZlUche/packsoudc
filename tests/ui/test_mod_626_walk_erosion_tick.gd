@@ -5,7 +5,7 @@ extends RefCounted
 const T := preload("res://tools/mod_626_walk_erosion_tick.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 map.erosion_tick_detail：缺省开；关了 / 非布尔只停明细；未知键原样留；存读一致")
 	t.eq(Mod626Config.from({}).why(), "", "缺省开")
 	t.eq(Mod626Config.from({Mod626Config.KEY: false}).why(), "off", "关")
@@ -30,7 +30,7 @@ static func _sp(bands: Array, eroded: int, next_at: int, extra: Array = [], vit:
 		"vit": vit, "resist": 0, "money": 100, "cd": false, "cd_left": -1, "cd_spent": [], "lefts": lefts}
 
 
-static func test_ticks(t: TestCase) -> void:
+static func run_ticks(t: TestCase) -> void:
 	t.begin("推进前一拍 / 同拍 / 后一拍：推进在结算之前，同拍算落脚前扩散，后一拍下一步才深")
 	var bands := [1, 2, 3]
 	var b := Mod626Tick.walk(_sp(bands, 2, 0))
@@ -50,7 +50,7 @@ static func test_ticks(t: TestCase) -> void:
 	t.eq(int(s["rows"][0]["next_after"]), 13, "同拍后下一推进点 = 1 + 12")
 
 
-static func test_final(t: TestCase) -> void:
+static func run_final(t: TestCase) -> void:
 	t.begin("最终档：推进到 4 之后不再推进，「仅终局」从那一刻生效；冻结起始档漏报")
 	var money := {"kind": "money", "enabled": true, "from_depth": 0, "only_total": true, "chance": 1.0, "amount": 10, "per_depth": 0}
 	var q := Mod626Tick.walk(_sp([1, 2, 3], 3, 1, [money]))
@@ -65,7 +65,7 @@ static func test_final(t: TestCase) -> void:
 	t.check(en.contains("final band") and en.contains("coins −10"), "英文逐步一行说最终档与金币")
 
 
-static func test_stops(t: TestCase) -> void:
+static func run_stops(t: TestCase) -> void:
 	t.begin("停点：体力一定扣光就截断；只有「可能」扣光时之后的路未知、只算可能；倒计时；道具耗尽")
 	var q := Mod626Tick.walk(_sp([2, 1, 0], 2, 1, [], 5))
 	t.eq(int(q["stop"]), 2, "逐步：第 2 步体力扣光")
