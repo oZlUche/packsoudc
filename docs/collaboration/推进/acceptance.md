@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch634"></a>
+## 12 月 20 日 · 开战生命、危险区与战后续搜
+
+接 #2689。一线 2 → 3，补 MOD-631，存档 514、523 后排。二线 2 → 3，补 MOD-633。三线 3 → 3。四线 2 → 3，补 MOD-634。可独立开工储备 5 → 5（631、633、634 转指定，新增 635～637），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- [检验报告](../../reports/testing/2026-12-20-qa-628-hp.md) [#2693](https://github.com/oZlUche/packsoudc/pull/2693) 在 main 26a22e2c5 和 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 均独立复现。种子 4 脚本指定自然信仰，正常抽选「亲近自然」，首访加 35，编译 195、实际开场 230、首击后 219。纯物品正常，未证明胜负翻转。按[原单](../qa/未解决区/QA-Entrust-Coverage.md#handoff-628)保留 P1，修复仍暂停。[#2683](https://github.com/oZlUche/packsoudc/pull/2683) 全量 63530 项通过，候选断言验证了偏差，不能视为修好。[#2691](https://github.com/oZlUche/packsoudc/pull/2691) 种子 1 收起开局质变后升二级，外窗应随当前待选批次显示，继续核中英、切批及重开。
+- 二线 [#2684](https://github.com/oZlUche/packsoudc/pull/2684) 全量 63488 项通过。[#2690](https://github.com/oZlUche/packsoudc/pull/2690) 三项按 C、B、C 做副本对照。包围普通点或退让引入自交时只把该块退成逐点提示，不用底图色覆盖道路；先收紧长条中段半径，再处理并块残留。平移引发切换仍待解决，另备 MOD-635。请原单补全量和余量。
+- 四线 [#2688](https://github.com/oZlUche/packsoudc/pull/2688) 战胜续搜沿用同一会话，按离开时累计一次。三份现行规则逃跑失败不扣体力、不加虚弱，保持现状。构造扣 3 耗尽后直接调用 start_battle 仍开战并掉落，未见玩家按钮，另备 MOD-636。请补快速套件结果。[#2489](https://github.com/oZlUche/packsoudc/pull/2489) 仅补快速层 63233 项，仍记基线子窗口错误 5 条，沿用原答复和当前队列。
+
 <a id="dispatch632"></a>
 ## 12 月 20 日 · 商店提示与营地切语
 
