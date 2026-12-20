@@ -9,6 +9,13 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-666"></a>
+## 12 月 20 日 · 五线交付地面输入与合成取消，补发 MOD-666
+
+接 [#2746](https://github.com/oZlUche/packsoudc/pull/2746)。五线会话 `6af515ed0d` 先交 MOD-662 [#2745](https://github.com/oZlUche/packsoudc/pull/2745) [5e7099145](https://github.com/oZlUche/packsoudc/commit/5e7099145a0760594b058f32e5f30f42cc8f1b3d)，再[认领](https://github.com/oZlUche/packsoudc/commit/331dbdf0c263c1106e5143d4c979fb64a3b6d966)并交 MOD-663 [#2747](https://github.com/oZlUche/packsoudc/pull/2747) [fc4757116](https://github.com/oZlUche/packsoudc/commit/fc4757116b02a30407ccc7dcd31d108f5659b06e)。各自仅追加交件记录，均回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)。云端按上述提交复跑，交件不代表通过。
+
+五线待接 2 → 3。按 [MOD-664](发布/模块化核查与分批改造.md#m664) → [MOD-665](发布/模块化核查与分批改造.md#m665) → [MOD-666](发布/模块化核查与分批改造.md#m666) 接续，前卡交件即可接下张。新增 666 取独立基线，核无包格落地和拒收，公共接线归一线。一、四线各 3，二、三线暂停。独立储备 3 → 3，666 转指定，新备 [667](发布/任务储备.md#m667) 核实物被接收后的落地初速，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="replay-five-probes"></a>
 ## 12 月 20 日 · 五线补证 · 地图退出引用与词条窗命中
 
