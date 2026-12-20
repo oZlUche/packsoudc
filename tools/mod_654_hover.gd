@@ -428,9 +428,25 @@ func _natural_return() -> void:
 	await _step("space_out", "viewport", _motion.bind(Vector2(4, 4)), true)
 
 # 释放夹具：断开自身信号、释放场景、销毁运行状态并清理临时数据（退出时调用一次）
+# 可选 --via-menu：丢弃自身引用后、queue_free 之前调用 flow.to_main_menu()，等待 3 帧（flow._reset_run 负责调度 dispose）
+# GameDirector._exit_tree 已负责 dispose 活动局，这里不手动 dispose
 func _release_fixture() -> void:
+	var via_menu: bool = OS.get_cmdline_user_args().has("--via-menu")
 	var game_ref: WeakRef = weakref(_game) if is_instance_valid(_game) else null
 	var run_ref: WeakRef = weakref(_run) if _run != null else null
+	var flow_ref: WeakRef = _fixture_flow_ref()
+	var map_ref: WeakRef = weakref(_map) if is_instance_valid(_map) else null
+	var view_ref: WeakRef = weakref(_view) if is_instance_valid(_view) else null
+	# 只保存弱引用，跨 await 不持有任何强引用局部变量
+	var refs: Dictionary = {
+		"game": game_ref,
+		"flow": flow_ref,
+		"map": map_ref,
+		"view": view_ref,
+		"run": run_ref,
+	}
+	var diag: Array[Dictionary] = []
+	diag.append(_fixture_snapshot("baseline", refs, ""))
 	if is_instance_valid(_view):
 		if _view.gui_input.is_connected(_on_gui):
 			_view.gui_input.disconnect(_on_gui)
@@ -441,13 +457,89 @@ func _release_fixture() -> void:
 	_view = null
 	_map = null
 	_run = null
+	diag.append(_fixture_snapshot("after_drop_refs", refs, ""))
+	if via_menu:
+		# 经主菜单路径：由 flow 自行重置局并调度 dispose
+		var menu_note: String = _fixture_call_menu(flow_ref)
+		await _frames(3)
+		diag.append(_fixture_snapshot("after_menu", refs, menu_note))
 	if is_instance_valid(_game):
 		_game.queue_free()
 	_game = null
 	await _frames(4)
+	diag.append(_fixture_snapshot("after_queue_free_4", refs, ""))
 	Support.cleanup(PREFIX)
 	await _frames(2)
+	# 判定保持在原始时间点（cleanup+2 帧），之后即使对象消失也不改写
 	_cleanup = {"game_alive": game_ref != null and game_ref.get_ref() != null,
 		"run_alive": run_ref != null and run_ref.get_ref() != null}
 	if _cleanup["game_alive"] or _cleanup["run_alive"]:
 		_errors.append("收尾后仍有场景或局引用")
+	diag.append(_fixture_snapshot("after_cleanup_2", refs, ""))
+	_cleanup["via_menu"] = via_menu
+	_cleanup["diagnostics"] = diag
+	await _frames(12)
+	# 延迟快照仅作诊断，不影响上面的判定
+	diag.append(_fixture_snapshot("later_12", refs, "仅诊断，不改变 game_alive/run_alive 判定"))
+
+
+# 从 _game.get("flow") 取得 GameFlow 的弱引用（无效时返回 null）
+func _fixture_flow_ref() -> WeakRef:
+	if not is_instance_valid(_game):
+		return null
+	var flow_v: Variant = _game.get("flow")
+	if flow_v is GameFlow:
+		var flow_obj: GameFlow = flow_v as GameFlow
+		return weakref(flow_obj)
+	return null
+
+
+# 通过弱引用调用 flow.to_main_menu()，强引用只存在于本函数内（无 await）
+func _fixture_call_menu(flow_ref: WeakRef) -> String:
+	if flow_ref == null:
+		return "via-menu: 无 flow 引用，未调用 to_main_menu"
+	var flow_v: Variant = flow_ref.get_ref()
+	if not (flow_v is GameFlow):
+		return "via-menu: flow 已释放，未调用 to_main_menu"
+	var flow: GameFlow = flow_v as GameFlow
+	flow.to_main_menu()
+	return "via-menu: 已调用 to_main_menu"
+
+
+# 采集一次诊断快照；内部临时强引用在函数返回时释放
+func _fixture_snapshot(stage: String, refs: Dictionary, note: String) -> Dictionary:
+	var snap: Dictionary = {
+		"stage": stage,
+		"weight_probe_set": not ItemTooltip.weight_probe.is_null(),
+		"weight_probe_valid": ItemTooltip.weight_probe.is_valid(),
+		"faith_probe_valid": ItemTooltip.faith_probe.is_valid(),
+		"player_spec_probe_valid": ItemTooltip.player_spec_probe.is_valid(),
+		"frame": Engine.get_process_frames(),
+	}
+	if note != "":
+		snap["note"] = note
+	for key_v: Variant in refs.keys():
+		var key: String = str(key_v)
+		var ref_v: Variant = refs[key_v]
+		var obj: Object = null
+		if ref_v is WeakRef:
+			var ref: WeakRef = ref_v as WeakRef
+			var got: Variant = ref.get_ref()
+			if got is Object:
+				obj = got as Object
+		var alive: bool = obj != null and is_instance_valid(obj)
+		snap[key + "_alive"] = alive
+		snap[key + "_incoming"] = obj.get_incoming_connections().size() if alive else -1
+		if key == "run":
+			if alive and obj is RefCounted:
+				var rc: RefCounted = obj as RefCounted
+				snap["run_refcount"] = rc.get_reference_count()
+				snap["run_refcount_note"] = "计数包含快照函数中 get_ref() 产生的临时强引用"
+			else:
+				snap["run_refcount"] = -1
+			snap["run_modules"] = (obj as RunState).modules.size() if obj is RunState else -1
+		obj = null
+	snap["resource_count"] = int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	snap["object_count"] = int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	snap["node_count"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	return snap
