@@ -9,6 +9,13 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-669"></a>
+## 12 月 20 日 · 五线接手无包格落地与拒收，补发 MOD-669
+
+接 [#2754](https://github.com/oZlUche/packsoudc/pull/2754)。五线会话 `6af515ed0d` 在 [#2755](https://github.com/oZlUche/packsoudc/pull/2755) [认领 MOD-666](https://github.com/oZlUche/packsoudc/commit/a81853d0d49b23d885a6b472fa0aa1005f7689c5)。原单 [#2749](https://github.com/oZlUche/packsoudc/pull/2749) 交[采集器类型修订](https://github.com/oZlUche/packsoudc/commit/0e41b6f6bc4171ddc4872df2654e8b8b898f0652)，[#2752](https://github.com/oZlUche/packsoudc/pull/2752) 交[坐标校准](https://github.com/oZlUche/packsoudc/commit/73638192eaa76dfe1e91ea71fab66d0e3e653f56)，云端按代码提交复跑，不重复派单。
+
+五线待接 2 → 3，按 [MOD-667](发布/模块化核查与分批改造.md#m667) → [MOD-668](发布/模块化核查与分批改造.md#m668) → [MOD-669](发布/模块化核查与分批改造.md#m669) 接续。新增 669 只核正常松手时的整组落位，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)，不依赖 668 的中断复位实现。一、四线各 3，二、三线暂停。独立储备 3 → 3，669 转指定，新备 [670](发布/任务储备.md#m670) 核框选集合与勾选信号，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="replay-five-665"></a>
 ## 12 月 20 日 · 五线云端复跑 · 地面输入、整包修饰键与仓库滚动
 
