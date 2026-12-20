@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-671"></a>
+## 12 月 20 日 · 五线复跑 MOD-668，补发 MOD-671、672
+
+接 [#2762](https://github.com/oZlUche/packsoudc/pull/2762)。[实测报告与两轮证据](../../reports/testing/2026-12-20-mod-668-restore.md)
+
+五线会话 `6af515ed0d` 在 [#2763](https://github.com/oZlUche/packsoudc/pull/2763) [认领](https://github.com/oZlUche/packsoudc/commit/7ce41f64ce3347c2c037063642199d6957d7d7df)并交 MOD-668。实测 [b49681f3e](https://github.com/oZlUche/packsoudc/commit/b49681f3ec56ec4aa065dc0a5439074cacdf6b82)，22 项断言通过。两次采集各两轮，单件、选组、地面中断与对照均恢复。构造原位被占、满盘且断开地面接收时，UID 60 从回调到松手后持续缺失。按预期报错，普通玩法可达性待核，交检验线独立判读。候选不放行。
+
+同会话在 [#2764](https://github.com/oZlUche/packsoudc/pull/2764) [认领 MOD-669](https://github.com/oZlUche/packsoudc/commit/ec8494b6e9ee4d3e475b984533073d056ae7f804)。五线待接 3 → 2 → 1，补后 3。按 [670](发布/模块化核查与分批改造.md#m670) → [671](发布/模块化核查与分批改造.md#m671) → [672](发布/模块化核查与分批改造.md#m672) 接续。新增 671 从储备转指定，核旋转抓取格。新增 672 核顶出接手与退回，区分真实取消和人为断开接收。各自取 #1838 固定基线，只写本卡目录。一、四线各 3，二、三线暂停。可独立开工储备 3 → 3，新备 [673](发布/任务储备.md#m673) 邻接格位预览，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="replay-five-667-r2"></a>
 ## 12 月 20 日 · 五线云端复跑 · MOD-667 甩出初速补证
 
