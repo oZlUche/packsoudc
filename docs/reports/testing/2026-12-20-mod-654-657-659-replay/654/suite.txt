@@ -1,0 +1,12 @@
+Fontconfig error: Cannot load default config file: No such file: (null)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+Fontconfig error: Cannot load default config file: No such file: (null)
+只跑含「mod_654」的套件：1 个
+最慢套件（仅计方法执行时间）
+  0.1 ms  53 项  res://tests/ui/test_mod_654_hover.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  53 项断言，1 个套件，耗时 104 ms
+======================================================
