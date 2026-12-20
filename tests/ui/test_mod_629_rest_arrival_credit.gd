@@ -5,7 +5,7 @@ extends RefCounted
 const T := preload("res://tools/mod_629_rest_arrival_credit.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 faith.near_arrival_credit：缺省开；关了 / 非布尔只停明细；未知键原样留；存读一致")
 	t.eq(Mod629Config.from({}).why(), "", "缺省开")
 	t.eq(Mod629Config.from({Mod629Config.KEY: false}).why(), "off", "关")
@@ -21,7 +21,7 @@ static func _row(run: String, node: int, give: bool, hp: float = 35.0, cleared: 
 	return {"run": run, "node": node, "gate": {"give": give, "hp": hp if give else 0.0, "why": "" if give else Mod629Credit.WHY_NOT_FIRST}, "cleared_before": cleared}
 
 
-static func test_replay(t: TestCase) -> void:
+static func run_replay(t: TestCase) -> void:
 	t.begin("副本：同一局同一地点只奖一次；换点照奖；新局重算；战后清零后同点不再奖")
 	var q := Mod629Credit.replay([_row("a", 5, true), _row("a", 4, false), _row("a", 5, true), _row("a", 5, true)])
 	t.eq((q["rows"] as Array).map(func(x: Dictionary) -> float: return float(x["copy_near"])), [35.0, 35.0, 35.0, 35.0], "折返：35 → 35 → 35")
