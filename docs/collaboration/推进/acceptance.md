@@ -9,6 +9,13 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-668"></a>
+## 12 月 20 日 · 五线接手仓库滚动，补发 MOD-668
+
+接 [#2750](https://github.com/oZlUche/packsoudc/pull/2750)。五线 `6af515ed0d` 交 MOD-664 [#2749](https://github.com/oZlUche/packsoudc/pull/2749) [a332fd76c](https://github.com/oZlUche/packsoudc/commit/a332fd76c0b6877fed2e5d4588385901b399cb93)，补 MOD-662 [#2745](https://github.com/oZlUche/packsoudc/pull/2745) [792c244d0](https://github.com/oZlUche/packsoudc/commit/792c244d009b074f7996c422635aeac42dcb3c1c) 的观察回调、实际落点和满盘隔离。均由云端按代码提交复跑，仍为候选。检验线 [#2751](https://github.com/oZlUche/packsoudc/pull/2751) 在 MOD-654 两次点击中均未见错走或多扣，原提示问题保留，修复暂停。
+
+同会话 [#2752](https://github.com/oZlUche/packsoudc/pull/2752) [认领 MOD-665](https://github.com/oZlUche/packsoudc/commit/998a7bbb042623dd12814443b6bd131f1445b663)。待接 2 → 3，依次 [MOD-666](发布/模块化核查与分批改造.md#m666) → [MOD-667](发布/模块化核查与分批改造.md#m667) → [MOD-668](发布/模块化核查与分批改造.md#m668)，新增 668 核面板隐藏或离树时的持物复位，每卡独立从 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 取件。一、四线各 3，二、三线暂停。独立储备 3 → 3，668 转指定，新备 [669](发布/任务储备.md#m669) 核正常松手时多选组跨盘落位，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="replay-five-663"></a>
 ## 12 月 20 日 · 五线云端复跑 · 地面输入归属与合成取消
 
