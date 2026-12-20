@@ -21,6 +21,7 @@ var _tip_target := -1
 var _tip_builds := 0
 var _gui_motions := 0
 var _visited_fixture: Array[int] = []
+var _lost_motion: Array[String] = []
 var _first_by_mode := {}
 var _valid_signals: int = 0
 var _point: Vector2 = Vector2.ZERO
@@ -30,6 +31,7 @@ var _clock0: String = ""
 
 
 func _initialize() -> void:
+	_lost_motion.clear()
 	_mb.immediate = true
 	var wd: SceneTreeTimer = create_timer(TIMEOUT, true, false, true)
 	wd.timeout.connect(_on_watchdog)   # 看门狗：超时强制退出
