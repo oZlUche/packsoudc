@@ -7,7 +7,7 @@ const T := preload("res://tools/mod_612_shop_notice_lifetime.gd")
 const H := Mod612Run.HINT
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 ui.shop_notice_trace：缺省开；关了 / 非布尔只停明细；未知键原样留；快照与交叠的边界")
 	t.eq(Mod612Config.from({}).why(), "", "缺省开")
 	t.eq(Mod612Config.from({"ui.shop_notice_trace": false}).why(), "off", "关")
