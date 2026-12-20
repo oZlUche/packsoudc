@@ -1,0 +1,146 @@
+26a22e2c58bbad3fbb3ebb261cbb3a3adafe249c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+ONE 10000
+OBS [0, 0, 0] compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[5000, &"hp", 1600000, -192500, 1407500, &"damage"]] win=1 duration=40000 match=true
+OBS [0, 0, 30] compiled=1900000 stat=1900000 pool=[1900000, 1900000] opening=[190, 190] hit=[[5000, &"hp", 1900000, -192500, 1707500, &"damage"]] win=1 duration=50000 match=true
+OBS [70, 0, 0] compiled=2300000 stat=3000000 pool=[3000000, 3000000] opening=[300, 300] hit=[[5000, &"hp", 3000000, -192500, 2807500, &"damage"]] win=1 duration=80000 match=true
+OBS [-30, 0, 0] compiled=1300000 stat=1000000 pool=[1000000, 1000000] opening=[100, 100] hit=[[5000, &"hp", 1000000, -192500, 807500, &"damage"]] win=1 duration=25000 match=true
+OBS [0, 50, 0] compiled=2400000 stat=3600000 pool=[3600000, 3600000] opening=[360, 360] hit=[[5000, &"hp", 3600000, -192500, 3407500, &"damage"]] win=1 duration=95000 match=true
+OBS [70, 50, 0] compiled=3100000 stat=5350000 pool=[5350000, 5350000] opening=[535, 535] hit=[[5000, &"hp", 5350000, -192500, 5157500, &"damage"]] win=1 duration=135000 match=true
+OBS [70, 50, 30] compiled=3400000 stat=5800000 pool=[5800000, 5800000] opening=[580, 580] hit=[[5000, &"hp", 5800000, -192500, 5607500, &"damage"]] win=1 duration=145000 match=true
+RUN 9 near=0 offer=[&"god_nature_decay", &"god_nature_guard", &"god_nature_seed"]
+OBS 0 node=11 round=1 compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[10000, &"hp", 1600000, -195000, 1405000, &"damage"]] win=1 duration=120000 match=true
+RUN 9 near=70 offer=[&"god_nature_decay", &"god_nature_guard", &"god_nature_seed"]
+OBS 70 node=11 round=1 compiled=2300000 stat=3000000 pool=[3000000, 3000000] opening=[300, 300] hit=[[10000, &"hp", 3000000, -195000, 2805000, &"damage"]] win=1 duration=220000 match=true
+OBS 70 node=11 round=2 compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[10000, &"hp", 1600000, -195000, 1405000, &"damage"]] win=1 duration=120000 match=true
+RUN 9 near=140 offer=[&"god_nature_decay", &"god_nature_guard", &"god_nature_seed"]
+OBS 140 node=11 round=1 compiled=3000000 stat=4400000 pool=[4400000, 4400000] opening=[440, 440] hit=[[10000, &"hp", 4400000, -195000, 4205000, &"damage"]] win=1 duration=310000 match=true
+OBS 140 node=11 round=2 compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[10000, &"hp", 1600000, -195000, 1405000, &"damage"]] win=1 duration=120000 match=true
+OFFER 4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] picked=god_nature_near
+shop fixture 17 亲近自然：下一场临时生命上限 +35（共 35）
+OBS offer node=2 round=1 compiled=1950000 stat=2300000 pool=[2300000, 2300000] opening=[230, 230] hit=[[6000, &"hp", 2300000, -40000, 2260000, &"damage"]] win=1 duration=150000 match=true
+END 6
+WARNING: 43172 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4390 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+26a22e2c58bbad3fbb3ebb261cbb3a3adafe249c.route
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+OFFER [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] picked=god_nature_near
+route 3 -> 13 elite true clock=0->1 near=0->0 cash=0->0 pending_before=false
+OBS route compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[12000, &"hp", 1600000, -140000, 1460000, &"damage"]] win=1 duration=102000 match=true
+route 13 -> 12 event true clock=1->2 near=0->35.0 cash=0->0 pending_before=false
+route 12 -> 21 battle true clock=2->3 near=35.0->0 cash=0->0 pending_before=false
+OBS route compiled=1950000 stat=2300000 pool=[2300000, 2300000] opening=[230, 230] hit=[[12000, &"hp", 2300000, -110000, 2190000, &"damage"]] win=1 duration=96000 match=true
+end 2
+WARNING: 9938 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4386 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+26a22e2c58bbad3fbb3ebb261cbb3a3adafe249c.control
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+OFFER [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] picked=god_nature_wane
+route 3 -> 13 elite true clock=0->1 near=0->0 cash=0->0 pending_before=false
+OBS route compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[12000, &"hp", 1600000, -140000, 1460000, &"damage"]] win=1 duration=102000 match=true
+route 13 -> 12 event true clock=1->2 near=0->0 cash=0->0 pending_before=false
+route 12 -> 21 battle true clock=2->3 near=0->0 cash=0->0 pending_before=false
+OBS route compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[12000, &"hp", 1600000, -110000, 1490000, &"damage"]] win=1 duration=72000 match=true
+end 2
+WARNING: 9909 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4386 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+26a22e2c58bbad3fbb3ebb261cbb3a3adafe249c.walk
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+TRY 4 god_nature_near 3
+TRY 7 god_nature_near 3
+TRY 8 god_nature_near 2
+TRY 11 god_nature_near 3
+TRY 18 god_nature_near 2
+TRY 22 god_nature_near 2
+TRY 31 god_nature_near 2
+TRY 32 god_nature_near 1
+TRY 34 god_nature_near 3
+TRY 37 god_nature_near 2
+no route
+WARNING: 198448 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4367 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+32052fc551aec37135c5f075f4ffaf86076a74be.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+ONE 10000
+OBS [0, 0, 0] compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[5000, &"hp", 1600000, -192500, 1407500, &"damage"]] win=1 duration=40000 match=true
+OBS [0, 0, 30] compiled=1900000 stat=1900000 pool=[1900000, 1900000] opening=[190, 190] hit=[[5000, &"hp", 1900000, -192500, 1707500, &"damage"]] win=1 duration=50000 match=true
+OBS [70, 0, 0] compiled=2300000 stat=3000000 pool=[3000000, 3000000] opening=[300, 300] hit=[[5000, &"hp", 3000000, -192500, 2807500, &"damage"]] win=1 duration=80000 match=true
+OBS [-30, 0, 0] compiled=1300000 stat=1000000 pool=[1000000, 1000000] opening=[100, 100] hit=[[5000, &"hp", 1000000, -192500, 807500, &"damage"]] win=1 duration=25000 match=true
+OBS [0, 50, 0] compiled=2400000 stat=3600000 pool=[3600000, 3600000] opening=[360, 360] hit=[[5000, &"hp", 3600000, -192500, 3407500, &"damage"]] win=1 duration=95000 match=true
+OBS [70, 50, 0] compiled=3100000 stat=5350000 pool=[5350000, 5350000] opening=[535, 535] hit=[[5000, &"hp", 5350000, -192500, 5157500, &"damage"]] win=1 duration=135000 match=true
+OBS [70, 50, 30] compiled=3400000 stat=5800000 pool=[5800000, 5800000] opening=[580, 580] hit=[[5000, &"hp", 5800000, -192500, 5607500, &"damage"]] win=1 duration=145000 match=true
+RUN 9 near=0 offer=[&"god_nature_decay", &"god_nature_guard", &"god_nature_seed"]
+OBS 0 node=11 round=1 compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[10000, &"hp", 1600000, -195000, 1405000, &"damage"]] win=1 duration=120000 match=true
+RUN 9 near=70 offer=[&"god_nature_decay", &"god_nature_guard", &"god_nature_seed"]
+OBS 70 node=11 round=1 compiled=2300000 stat=3000000 pool=[3000000, 3000000] opening=[300, 300] hit=[[10000, &"hp", 3000000, -195000, 2805000, &"damage"]] win=1 duration=220000 match=true
+OBS 70 node=11 round=2 compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[10000, &"hp", 1600000, -195000, 1405000, &"damage"]] win=1 duration=120000 match=true
+RUN 9 near=140 offer=[&"god_nature_decay", &"god_nature_guard", &"god_nature_seed"]
+OBS 140 node=11 round=1 compiled=3000000 stat=4400000 pool=[4400000, 4400000] opening=[440, 440] hit=[[10000, &"hp", 4400000, -195000, 4205000, &"damage"]] win=1 duration=310000 match=true
+OBS 140 node=11 round=2 compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[10000, &"hp", 1600000, -195000, 1405000, &"damage"]] win=1 duration=120000 match=true
+OFFER 4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] picked=god_nature_near
+shop fixture 17 亲近自然：下一场临时生命上限 +35（共 35）
+OBS offer node=2 round=1 compiled=1950000 stat=2300000 pool=[2300000, 2300000] opening=[230, 230] hit=[[6000, &"hp", 2300000, -40000, 2260000, &"damage"]] win=1 duration=150000 match=true
+END 6
+WARNING: 43188 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4393 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+32052fc551aec37135c5f075f4ffaf86076a74be.route
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+OFFER [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] picked=god_nature_near
+route 3 -> 13 elite true clock=0->1 near=0->0 cash=0->0 pending_before=false
+OBS route compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[12000, &"hp", 1600000, -140000, 1460000, &"damage"]] win=1 duration=102000 match=true
+route 13 -> 12 event true clock=1->2 near=0->35.0 cash=0->0 pending_before=false
+route 12 -> 21 battle true clock=2->3 near=35.0->0 cash=0->0 pending_before=false
+OBS route compiled=1950000 stat=2300000 pool=[2300000, 2300000] opening=[230, 230] hit=[[12000, &"hp", 2300000, -110000, 2190000, &"damage"]] win=1 duration=96000 match=true
+end 2
+WARNING: 9944 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4389 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+32052fc551aec37135c5f075f4ffaf86076a74be.control
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+OFFER [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] picked=god_nature_wane
+route 3 -> 13 elite true clock=0->1 near=0->0 cash=0->0 pending_before=false
+OBS route compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[12000, &"hp", 1600000, -140000, 1460000, &"damage"]] win=1 duration=102000 match=true
+route 13 -> 12 event true clock=1->2 near=0->0 cash=0->0 pending_before=false
+route 12 -> 21 battle true clock=2->3 near=0->0 cash=0->0 pending_before=false
+OBS route compiled=1600000 stat=1600000 pool=[1600000, 1600000] opening=[160, 160] hit=[[12000, &"hp", 1600000, -110000, 1490000, &"damage"]] win=1 duration=72000 match=true
+end 2
+WARNING: 9915 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4389 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+32052fc551aec37135c5f075f4ffaf86076a74be.walk
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+TRY 4 god_nature_near 3
+TRY 7 god_nature_near 3
+TRY 8 god_nature_near 2
+TRY 11 god_nature_near 3
+TRY 18 god_nature_near 2
+TRY 22 god_nature_near 2
+TRY 31 god_nature_near 2
+TRY 32 god_nature_near 1
+TRY 34 god_nature_near 3
+TRY 37 god_nature_near 2
+no route
+WARNING: 198562 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4370 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
