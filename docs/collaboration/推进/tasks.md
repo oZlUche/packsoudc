@@ -11,7 +11,7 @@
 
 ## 当前派单 · 玩法模块化分三批推进
 
-[代码依据与 MOD-04～89、93～524、526、528～647 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
+[代码依据与 MOD-04～89、93～524、526、528～650 任务卡](发布/模块化核查与分批改造.md) · [发布表](发布/README.md#mod-batches) · [本轮决定与 T24、T27 答复](acceptance.md#mod-batches)
 
 [T31 交件与本轮接续](acceptance.md#redraw-31) · [模块开关代码 #1782](https://github.com/oZlUche/packsoudc/pull/1782)。[三线 T34 已交，接 MOD-06](acceptance.md#waymark-34) · [二线 MOD-02 预设答复](acceptance.md#bag-plan-02)。[MOD-02 交件与实局答复](acceptance.md#bag-to-run) · [16 项开关接线修订](发布/模块化核查与分批改造.md#switch-follow)。[本轮交件与接线裁决](acceptance.md#camp-map-progress)。05、06、09 的独立候选保留原基线，04、07、08、10 用 df2d6ca13。
 
@@ -41,12 +41,12 @@
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | MOD-639 [#2710](https://github.com/oZlUche/packsoudc/pull/2710) 已认领 | [MOD-642](发布/模块化核查与分批改造.md#m642) → [MOD-644](发布/模块化核查与分批改造.md#m644) → [MOD-523](发布/模块化核查与分批改造.md#m523) | 3 |
-| claude-2 | MOD-624 [#2708](https://github.com/oZlUche/packsoudc/pull/2708) 已推代码，待补结果 | [MOD-633](发布/模块化核查与分批改造.md#m633) → [MOD-635](发布/模块化核查与分批改造.md#m635) → [MOD-645](发布/模块化核查与分批改造.md#m645) | 3 |
+| claude-1 | MOD-639 [#2710](https://github.com/oZlUche/packsoudc/pull/2710) 已推 A1，待交件 | [MOD-642](发布/模块化核查与分批改造.md#m642) → [MOD-644](发布/模块化核查与分批改造.md#m644) → [MOD-523](发布/模块化核查与分批改造.md#m523) | 3 |
+| claude-2 | MOD-633 [#2714](https://github.com/oZlUche/packsoudc/pull/2714) 已认领 | [MOD-635](发布/模块化核查与分批改造.md#m635) → [MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) | 3 |
 | claude-3 | MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交 | [MOD-561](发布/模块化核查与分批改造.md#m561) → [MOD-559](发布/模块化核查与分批改造.md#m559) → [MOD-560](发布/模块化核查与分批改造.md#m560) | 3 |
-| claude-4 | MOD-641 [#2711](https://github.com/oZlUche/packsoudc/pull/2711) 已认领 | [MOD-643](发布/模块化核查与分批改造.md#m643) → [MOD-646](发布/模块化核查与分批改造.md#m646) → [MOD-647](发布/模块化核查与分批改造.md#m647) | 3 |
+| claude-4 | MOD-646 [#2716](https://github.com/oZlUche/packsoudc/pull/2716) 已认领 | [MOD-647](发布/模块化核查与分批改造.md#m647) → [MOD-648](发布/模块化核查与分批改造.md#m648) → [MOD-649](发布/模块化核查与分批改造.md#m649) | 3 |
 
-T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24 → 25 → 30 → 31 → 32](发布/README.md#mod-batches) 接续。T33 暂停，[可独立开工 5 张，预留 0 张](发布/任务储备.md#reserve65)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
+T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24 → 25 → 30 → 31 → 32](发布/README.md#mod-batches) 接续。T33 暂停，[可独立开工 4 张，预留 0 张](发布/任务储备.md#reserve65)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
