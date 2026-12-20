@@ -9,6 +9,13 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch640"></a>
+## 12 月 20 日 · 营地结果与科技投料
+
+接 #2700。一、二、三线各 3 → 3。四线 2 → 3，补 MOD-640。可独立开工储备 5 → 4（525、527、641、642），预留 0，未派草案 1 张（T33 暂停）。
+
+四线 [#2698](https://github.com/oZlUche/packsoudc/pull/2698) 交件，20 组对照未见重复消耗。局内直接切语残留旧文只在构造路径观察到。[原单答复](https://github.com/oZlUche/packsoudc/pull/2698#issuecomment-7878026546)采用消息键与当次值重绘，离开后不恢复，待补快速层。[#2701](https://github.com/oZlUche/packsoudc/pull/2701) 已领商店按键，后续 636 → 638 → 640，独立取件。
+
 <a id="dispatch639"></a>
 ## 12 月 20 日 · 危险区、待战与进点消耗
 
