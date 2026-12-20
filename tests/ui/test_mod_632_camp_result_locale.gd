@@ -5,7 +5,7 @@ extends RefCounted
 const T := preload("res://tools/mod_632_camp_result_locale.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 camp.result_redraw：缺省开；关了 / 非布尔只停副本；未知键原样留；存读一致")
 	t.eq(Mod632Config.from({}).why(), "", "缺省开")
 	t.eq(Mod632Config.from({Mod632Config.KEY: false}).why(), "off", "关")
@@ -20,7 +20,7 @@ static func test_config(t: TestCase) -> void:
 	t.eq(((Mod632Run.restore({})["cfg"]) as Mod632Config).why(), "", "没存过 = 缺省")
 
 
-static func test_result(t: TestCase) -> void:
+static func run_result(t: TestCase) -> void:
 	t.begin("副本：按键 + 参数重绘；四种情况；同一 id 只收一次；判读")
 	var a := Mod632Result.capture("r@5@1", 5, {"restored": 2}, 2, 3, 2)
 	t.eq([a["case"], a["key"], a["args"]], ["partial", Mod632Result.REST_KEY, [2, 2, 3]], "体力未满")
