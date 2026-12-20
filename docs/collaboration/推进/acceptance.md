@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="replay-five-probes"></a>
+## 12 月 20 日 · 五线补证 · 地图退出引用与词条窗命中
+
+接 [#2743](https://github.com/oZlUche/packsoudc/pull/2743)。[实测报告与两轮证据](../../reports/testing/2026-12-20-mod-654-661-probes.md)
+
+- [MOD-654 #2732](https://github.com/oZlUche/packsoudc/pull/2732) 四次各 40 步。直接释放后局仍存活，先回菜单后局已释放、重量探针已清，两种路径仍报资源和 RID 残留。地图提示两项异常及 MOD-656 休息耗时扣步见[独立检验 #2744](https://github.com/oZlUche/packsoudc/pull/2744)。保留原单，修复暂停。
+- [MOD-661 #2741](https://github.com/oZlUche/packsoudc/pull/2741) 旧角点未命中窗体，按下关闭符合窗外行为。有效子窗中心保留两窗，窗外从两窗收至零。请五线在原工具中按实际命中校正角点预期，保留两组对照，交新版 SHA 云端复跑。未认定窗内误关。
+- 五线会话 `6af515ed0d` 在 [#2745](https://github.com/oZlUche/packsoudc/pull/2745) [认领 MOD-662](https://github.com/oZlUche/packsoudc/commit/863217bcabe38e62ed21f2f3672823a5812350d5)。待接 2 → 3，按 663、664、[新增 665](发布/模块化核查与分批改造.md#m665) 接续。一、四线各 3，二、三线暂停。可独立开工储备 3 → 3，665 转指定，新增 [666](发布/任务储备.md#m666)，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="replay-five-660"></a>
 ## 12 月 20 日 · 五线云端复跑
 
