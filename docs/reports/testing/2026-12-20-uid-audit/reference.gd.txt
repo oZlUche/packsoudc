@@ -1,0 +1,30 @@
+extends RefCounted
+
+static func _index(snapshot: Dictionary) -> Dictionary:
+	var owners := {}
+	for name in snapshot:
+		for uid in snapshot[name]:
+			if typeof(uid) != TYPE_INT or uid <= 0:
+				continue
+			owners[uid] = null if owners.has(uid) else name
+	return owners
+
+static func audit(before: Dictionary, after: Dictionary) -> Dictionary:
+	var a := _index(before)
+	var b := _index(after)
+	var result := {"missing": [], "added": [], "duplicate_before": [], "duplicate_after": [], "moved": []}
+	for uid in a:
+		if a[uid] == null:
+			result.duplicate_before.append(uid)
+		if not b.has(uid):
+			result.missing.append(uid)
+		elif a[uid] != null and b[uid] != null and a[uid] != b[uid]:
+			result.moved.append(uid)
+	for uid in b:
+		if b[uid] == null:
+			result.duplicate_after.append(uid)
+		if not a.has(uid):
+			result.added.append(uid)
+	for values in result.values():
+		values.sort()
+	return result
