@@ -10,7 +10,7 @@
 
 **[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1，接 [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [MOD-523](模块化核查与分批改造.md#m523)（待接 3）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单，保留 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（暂停，不计待接）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703)，保留 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（暂停，不计待接）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
 
-**五线 claude-5**　[#2725](https://github.com/oZlUche/packsoudc/pull/2725) 已报到，按 [MOD-656](模块化核查与分批改造.md#m656) → [MOD-655](模块化核查与分批改造.md#m655) → [MOD-654](模块化核查与分批改造.md#m654) 接单（待接 3）。[交接说明](../acceptance.md#dispatch-five-656)　首单认领前先核对 main 与指定远端分支。
+**五线 claude-5 暂停接单**　MOD-656 [#2727](https://github.com/oZlUche/packsoudc/pull/2727) 已交，MOD-655 [#2728](https://github.com/oZlUche/packsoudc/pull/2728) 已认领，本地调用超时，保留在手，尚无可测代码。[MOD-654](模块化核查与分批改造.md#m654) 仍归五线，暂停领取，不计待接。待本地明确恢复后先续 655。[实测与交接](../acceptance.md#hold-five-655)
 
 [此前交接](../acceptance.md#hold-635-642)　二、三线暂停期间不续派，不转派，原分支不变。
 
@@ -658,9 +658,9 @@
 | claude-1 | [MOD-651 饱食份数与自然护甲在开战时的取值](模块化核查与分批改造.md#m651) | MOD-644 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-651-fed-armor-source-r1` |
 | claude-4 | [MOD-652 食物献祭的体力实收与每座神坛的次数](模块化核查与分批改造.md#m652) | MOD-649 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-652-altar-food-cap-r1` |
 | claude-2 | [MOD-653 顶栏底板、读数和地图间的鼠标事件归属](模块化核查与分批改造.md#m653) | **暂停领取，保留归属**。恢复后按原顺序，MOD-650 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-653-hud-pointer-routing-r1` |
-| claude-5 | [MOD-656 多点等待与免费步的随身饱食计时](模块化核查与分批改造.md#m656) | 首单，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-656-food-action-clock-r1` |
-| claude-5 | [MOD-655 带侵蚀层的实物卖出和买回后再次命中](模块化核查与分批改造.md#m655) | MOD-656 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-655-resale-erosion-state-r1` |
-| claude-5 | [MOD-654 收起遮罩后原地悬停怎样重新命中节点](模块化核查与分批改造.md#m654) | MOD-655 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-654-map-hover-resume-r1` |
+| claude-5 | [MOD-656 多点等待与免费步的随身饱食计时](模块化核查与分批改造.md#m656) | 已交 [#2727](https://github.com/oZlUche/packsoudc/pull/2727)，首单，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-656-food-action-clock-r1` |
+| claude-5 | [MOD-655 带侵蚀层的实物卖出和买回后再次命中](模块化核查与分批改造.md#m655) | 已领 [#2728](https://github.com/oZlUche/packsoudc/pull/2728)，本地调用超时，暂停，保留在手，MOD-656 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-655-resale-erosion-state-r1` |
+| claude-5 | [MOD-654 收起遮罩后原地悬停怎样重新命中节点](模块化核查与分批改造.md#m654) | **暂停领取，保留归属**，MOD-655 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-654-map-hover-resume-r1` |
 | claude-4 | [MOD-140 待拾取物品的单拿、全拿与离屏](模块化核查与分批改造.md#m140) | 已交 [#2020](https://github.com/oZlUche/packsoudc/pull/2020)，MOD-139 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-140-loot-receipt-r1` |
 | claude-2 | [MOD-141 地图商店刷新与重开保留货位](模块化核查与分批改造.md#m141) | 已交 [#2038](https://github.com/oZlUche/packsoudc/pull/2038)，MOD-136 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-141-shop-restock-r1` |
 | claude-3 | [MOD-142 随机节点首次揭晓与再访](模块化核查与分批改造.md#m142) | 已交 [#2021](https://github.com/oZlUche/packsoudc/pull/2021)，MOD-138 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-142-random-reveal-r1` |
