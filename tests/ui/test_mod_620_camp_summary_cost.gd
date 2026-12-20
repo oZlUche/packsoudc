@@ -5,7 +5,7 @@ extends RefCounted
 const T := preload("res://tools/mod_620_camp_summary_cost.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 camp.cost_sync：缺省开；关了 / 非布尔只停本项；未知键原样留；存读一致")
 	t.eq(Mod620Config.from({}).why(), "", "缺省开")
 	t.eq(Mod620Config.from({Mod620Config.KEY: false}).why(), "off", "关")
@@ -17,7 +17,7 @@ static func test_config(t: TestCase) -> void:
 	t.eq(String(Mod620Run.look(Mod620Config.from({Mod620Config.KEY: "on"}), null, 0)["why"]), "invalid", "坏值只回原因、不读局面")
 
 
-static func test_parse(t: TestCase) -> void:
+static func run_parse(t: TestCase) -> void:
 	t.begin("原文里读扣时、回体力（中英）；本卡一行：禁用先写原因、满了写截断、暂停 / 没有倒计时单写")
 	t.eq(Mod620Cost.label_countdown("倒计时 −2，回 2 点体力"), 2, "中文扣时")
 	t.eq(Mod620Cost.label_restore("倒计时 −2，回 2 点体力"), 2, "中文回体力")
