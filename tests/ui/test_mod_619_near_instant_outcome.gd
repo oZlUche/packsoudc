@@ -5,7 +5,7 @@ extends RefCounted
 const T := preload("res://tools/mod_619_near_instant_outcome.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 faith.near_trace：缺省开；关了 / 非布尔只停明细；未知键原样留；存读一致")
 	t.eq(Mod619Config.from({}).why(), "", "缺省开")
 	t.eq(Mod619Config.from({Mod619Config.KEY: false}).why(), "off", "关")
