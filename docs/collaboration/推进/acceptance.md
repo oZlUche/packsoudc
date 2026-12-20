@@ -9,6 +9,13 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-670"></a>
+## 12 月 20 日 · 五线接手甩出初速，补发 MOD-670
+
+接 [#2757](https://github.com/oZlUche/packsoudc/pull/2757)、[#2758](https://github.com/oZlUche/packsoudc/pull/2758)。五线 `6af515ed0d` 交 MOD-666 [#2755](https://github.com/oZlUche/packsoudc/pull/2755) [eb231ac72](https://github.com/oZlUche/packsoudc/commit/eb231ac7225518ff1d771dc42b0201a83a74ba76)，原单 MOD-664 [#2749](https://github.com/oZlUche/packsoudc/pull/2749) 补[框选起点与激活时机](https://github.com/oZlUche/packsoudc/commit/a2f2aa70a69857c5eff55f16e274e85b2c92e96a)。两项按代码提交隔离复跑。检验线[独立补证](../../reports/testing/2026-12-20-qa-662-665.md)确认结算仓库静止下滚后预览高一行，实物落格正确。地图关包当帧及延后双击均入包，未见物品重复或丢失。其他叠层与换仓仍未定，修复继续暂停。
+
+同会话在 [#2759](https://github.com/oZlUche/packsoudc/pull/2759) [认领 MOD-667](https://github.com/oZlUche/packsoudc/commit/5950eb364fd972fd872444da6d3939efdf3dcbd1)。五线待接 2 → 3，按 [MOD-668](发布/模块化核查与分批改造.md#m668) → [MOD-669](发布/模块化核查与分批改造.md#m669) → [MOD-670](发布/模块化核查与分批改造.md#m670) 接续。新增 670 独立从 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 核框选集合和快速出售勾选，不改共享入口。一、四线各 3，二、三线暂停。可开工储备 3 → 3，670 转指定，新备 [671](发布/任务储备.md#m671) 核单件旋转后的抓取格与落位，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="replay-five-664-665"></a>
 ## 12 月 20 日 · 五线云端复跑 · 整包输入与仓库滚动补证
 
