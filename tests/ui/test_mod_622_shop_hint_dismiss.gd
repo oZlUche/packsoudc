@@ -6,7 +6,7 @@ const T := preload("res://tools/mod_622_shop_hint_dismiss.gd")
 const KEYS := ["esc", "bag", "arrows", "invalid", "idle", "urgent_shown", "normal_shown", "urgent_queued", "normal_queued", "reenter"]
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 shop.hint_scope：缺省开；关了 / 非布尔只停本项；未知键原样留；存读一致")
 	t.eq(Mod622Config.from({}).why(), "", "缺省开")
 	t.eq(Mod622Config.from({Mod622Config.KEY: false}).why(), "off", "关")
@@ -17,7 +17,7 @@ static func test_config(t: TestCase) -> void:
 	t.eq(Mod622Run.restore({}).why(), "", "没存过 = 缺省")
 
 
-static func test_classify(t: TestCase) -> void:
+static func run_classify(t: TestCase) -> void:
 	t.begin("有效操作：店里有东西变了；只换焦点不算")
 	var a := {"screen": "shop", "focus": "", "table": "1", "wallet": 0}
 	t.check(not bool(Mod622Hint.classify(a, a.duplicate())["valid"]), "什么都没变 = 无效")
