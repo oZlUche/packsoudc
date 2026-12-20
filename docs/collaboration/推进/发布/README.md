@@ -10,7 +10,7 @@
 
 **[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1，接 [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [MOD-523](模块化核查与分批改造.md#m523)（待接 3）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单，保留 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（暂停，不计待接）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703)，保留 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（暂停，不计待接）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
 
-**五线 claude-5**　MOD-665 [#2752](https://github.com/oZlUche/packsoudc/pull/2752) 已交。按 [MOD-666](模块化核查与分批改造.md#m666) → [MOD-667](模块化核查与分批改造.md#m667) → [MOD-668](模块化核查与分批改造.md#m668) 接续（待接 3）。[复跑反馈](../acceptance.md#replay-five-665)
+**五线 claude-5**　MOD-666 [#2755](https://github.com/oZlUche/packsoudc/pull/2755) 已认领。按 [MOD-667](模块化核查与分批改造.md#m667) → [MOD-668](模块化核查与分批改造.md#m668) → [MOD-669](模块化核查与分批改造.md#m669) 接续（待接 3）。[认领与补单](../acceptance.md#dispatch-five-669)
 
 [此前交接](../acceptance.md#hold-635-642)　二、三线暂停期间不续派，不转派，原分支不变。
 
@@ -668,11 +668,12 @@
 | claude-5 | [MOD-661 道具窗的多级关键词预览、钉住和回收](模块化核查与分批改造.md#m661) | 已交 [#2741](https://github.com/oZlUche/packsoudc/pull/2741)，MOD-660 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-661-item-term-stack-r1` |
 | claude-5 | [MOD-662 背包与叠层共用地面时的抓取和双击归属](模块化核查与分批改造.md#m662) | 已补交工具 [#2745](https://github.com/oZlUche/packsoudc/pull/2745)，MOD-661 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-662-ground-input-owner-r1` |
 | claude-5 | [MOD-663 合成确认取消后原物显隐与悬停恢复](模块化核查与分批改造.md#m663) | 已交 [#2747](https://github.com/oZlUche/packsoudc/pull/2747)，MOD-662 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-663-fuse-cancel-veil-r1` |
-| claude-5 | [MOD-664 整包修饰键切换时的悬停、抓取和勾选目标](模块化核查与分批改造.md#m664) | 已交 [#2749](https://github.com/oZlUche/packsoudc/pull/2749)，MOD-663 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-664-whole-bag-target-r1` |
-| claude-5 | [MOD-665 仓库滚动期间拖拽旋转与裁剪后的落点](模块化核查与分批改造.md#m665) | 已交 [#2752](https://github.com/oZlUche/packsoudc/pull/2752)，MOD-664 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-665-scroll-drag-hit-r1` |
-| claude-5 | [MOD-666 拖到无包棋盘格时的落地与拒收](模块化核查与分批改造.md#m666) | MOD-665 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-666-bagless-ground-drop-r1` |
+| claude-5 | [MOD-664 整包修饰键切换时的悬停、抓取和勾选目标](模块化核查与分批改造.md#m664) | 已补交工具 [#2749](https://github.com/oZlUche/packsoudc/pull/2749)，MOD-663 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-664-whole-bag-target-r1` |
+| claude-5 | [MOD-665 仓库滚动期间拖拽旋转与裁剪后的落点](模块化核查与分批改造.md#m665) | 已补交工具 [#2752](https://github.com/oZlUche/packsoudc/pull/2752)，MOD-664 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-665-scroll-drag-hit-r1` |
+| claude-5 | [MOD-666 拖到无包棋盘格时的落地与拒收](模块化核查与分批改造.md#m666) | 已认领 [#2755](https://github.com/oZlUche/packsoudc/pull/2755)，MOD-665 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-666-bagless-ground-drop-r1` |
 | claude-5 | [MOD-667 甩出物品时从鼠标采样到落地初速](模块化核查与分批改造.md#m667) | MOD-666 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-667-ground-throw-velocity-r1` |
 | claude-5 | [MOD-668 拿着物品时隐藏面板或离树的复位](模块化核查与分批改造.md#m668) | MOD-667 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-668-drag-interrupt-restore-r1` |
+| claude-5 | [MOD-669 多选物品跨棋盘落位与选中集合](模块化核查与分批改造.md#m669) | MOD-668 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-669-grid-group-placement-r1` |
 | claude-4 | [MOD-140 待拾取物品的单拿、全拿与离屏](模块化核查与分批改造.md#m140) | 已交 [#2020](https://github.com/oZlUche/packsoudc/pull/2020)，MOD-139 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-140-loot-receipt-r1` |
 | claude-2 | [MOD-141 地图商店刷新与重开保留货位](模块化核查与分批改造.md#m141) | 已交 [#2038](https://github.com/oZlUche/packsoudc/pull/2038)，MOD-136 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-141-shop-restock-r1` |
 | claude-3 | [MOD-142 随机节点首次揭晓与再访](模块化核查与分批改造.md#m142) | 已交 [#2021](https://github.com/oZlUche/packsoudc/pull/2021)，MOD-138 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-142-random-reveal-r1` |
