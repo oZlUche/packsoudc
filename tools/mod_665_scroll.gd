@@ -19,6 +19,8 @@ const CASES: Array = [
 ]
 var _model: Model
 var _db: ItemDatabase
+var _to_input := Transform2D.IDENTITY
+var _calibration: Dictionary = {}
 var _elapsed: float = 0.0
 var _finished: bool = false
 var _first_error: Dictionary = {}
@@ -46,23 +48,51 @@ func _frames() -> void:
 	await process_frame
 	await process_frame
 
-func _btn(p: Vector2, idx: MouseButton, down: bool) -> InputEventMouseButton:
+# 运动和按钮均由同一输入队列投递。采样时尚未创建拖拽视图。
+func _inject(event: InputEventMouse, local: Vector2) -> void:
+	event.position = _to_input * local
+	event.global_position = event.position
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func _motion(p: Vector2, held: bool = true) -> void:
+	var e := InputEventMouseMotion.new()
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	_inject(e, p)
+
+func _btn(p: Vector2, idx: MouseButton, down: bool) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = idx
 	e.pressed = down
-	e.position = p
-	e.global_position = p
-	e.button_mask = MOUSE_BUTTON_MASK_LEFT if (idx == MOUSE_BUTTON_LEFT and down) else 0
-	return e
+	if idx == MOUSE_BUTTON_RIGHT:
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT | (MOUSE_BUTTON_MASK_RIGHT if down else 0)
+	else:
+		e.button_mask = 0 if idx == MOUSE_BUTTON_LEFT and not down else MOUSE_BUTTON_MASK_LEFT
+	_inject(e, p)
 
-# push 模式指针移动：经 Input 缓冲并立即刷新
-func _motion(p: Vector2, held: bool = true) -> void:
-	var e := InputEventMouseMotion.new()
-	e.position = p
-	e.global_position = p
-	e.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
-	Input.parse_input_event(e)
-	Input.flush_buffered_events()
+func _calibrate() -> bool:
+	_calibration = {"window": str(root.size), "viewport": str(root.get_visible_rect()),
+		"screen": str(root.get_screen_transform()), "final": str(root.get_final_transform()),
+		"canvas": str(root.get_canvas_transform())}
+	var base := Vector2(4, 4)
+	_motion(base, false)
+	var origin := root.get_mouse_position()
+	_motion(base + Vector2(16, 0), false)
+	var x := (root.get_mouse_position() - origin) / 16.0
+	_motion(base + Vector2(0, 16), false)
+	var y := (root.get_mouse_position() - origin) / 16.0
+	var measured := Transform2D(x, y, origin - x * base.x - y * base.y)
+	_calibration["input_to_viewport"] = str(measured)
+	if is_zero_approx(measured.determinant()):
+		return false
+	_to_input = measured.affine_inverse()
+	var first := Vector2(180, 180) + Vector2(3.5, 1.5) * PX
+	_motion(first, false)
+	await _frames()
+	var observed := root.get_mouse_position()
+	_calibration.merge({"viewport_to_input": str(_to_input), "expected": str(first),
+		"injected": str(_to_input * first), "observed": str(observed)})
+	return observed.distance_to(first) <= 1.0
 
 func _move(push: bool, drag: DragLayer, p: Vector2) -> void:
 	if push:
@@ -181,12 +211,12 @@ func _case(mode: String, cfg: Dictionary, rnd: int) -> Dictionary:
 	var grab: Vector2 = view.get_global_rect().position + local
 	if push:
 		_motion(grab, false)
-		root.push_input(_btn(grab, MOUSE_BUTTON_LEFT, true), true)
+		_btn(grab, MOUSE_BUTTON_LEFT, true)
 	else:
 		view.grab_requested.emit(view, knife.uid, local)
 	await _frames()
 	if push and drag._inst != knife:
-		root.push_input(_btn(grab, MOUSE_BUTTON_LEFT, false), true)
+		_btn(grab, MOUSE_BUTTON_LEFT, false)
 	if drag._inst != knife:
 		_err(row, "grab_failed")
 		await _cleanup(drag, sc)
@@ -211,8 +241,8 @@ func _case(mode: String, cfg: Dictionary, rnd: int) -> Dictionary:
 		var over: bool = drag._over_scroller(p)
 		if push:
 			var idx: MouseButton = MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
-			root.push_input(_btn(p, idx, true), true)
-			root.push_input(_btn(p, idx, false), true)
+			_btn(p, idx, true)
+			_btn(p, idx, false)
 		else:
 			if over:
 				sc.scroll_vertical += -48 if up else 48
@@ -246,11 +276,11 @@ func _case(mode: String, cfg: Dictionary, rnd: int) -> Dictionary:
 	var cancel: bool = cfg.get("cancel", false)
 	if push:
 		if cancel:
-			root.push_input(_btn(p, MOUSE_BUTTON_RIGHT, true), true)
-			root.push_input(_btn(p, MOUSE_BUTTON_RIGHT, false), true)
-			root.push_input(_btn(p, MOUSE_BUTTON_LEFT, false), true)
+			_btn(p, MOUSE_BUTTON_RIGHT, true)
+			_btn(p, MOUSE_BUTTON_RIGHT, false)
+			_btn(p, MOUSE_BUTTON_LEFT, false)
 		else:
-			root.push_input(_btn(p, MOUSE_BUTTON_LEFT, false), true)
+			_btn(p, MOUSE_BUTTON_LEFT, false)
 	elif cancel:
 		drag.cancel()
 	else:
@@ -285,12 +315,20 @@ func _strip(r: Dictionary) -> String:
 	return JSON.stringify(d)
 
 func _main() -> void:
+	await _frames()
+	var calibrated: bool = await _calibrate()
+	_calibration["ok"] = calibrated
+	if not calibrated:
+		_ok = false
+		_first_error = {"msg": "coordinate_calibration_failed"}
 	_model = Model.new()
 	_db = TestSupport.load_content().items
 	var saved: ItemInstance = InventoryView.focused
 	var all: Array = []
 	var diffs: Dictionary = {}
 	for mode in ["push", "direct"]:
+		if mode == "push" and not calibrated:
+			continue
 		var rounds: Array = []
 		for r in 2:
 			ItemInstance.reset_uid_counter()
@@ -307,5 +345,5 @@ func _main() -> void:
 				break
 	InventoryView.set_focused(saved, self)
 	_finished = true
-	print(JSON.stringify({"ok": _ok, "first_error": _first_error, "first_diff": diffs, "rows": all}))
+	print(JSON.stringify({"ok": _ok, "calibration": _calibration, "first_error": _first_error, "first_diff": diffs, "rows": all}))
 	quit(0 if _ok else 1)
