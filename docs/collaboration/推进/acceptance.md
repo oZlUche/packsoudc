@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="replay-five-663"></a>
+## 12 月 20 日 · 五线云端复跑 · 地面输入归属与合成取消
+
+接 [#2748](https://github.com/oZlUche/packsoudc/pull/2748)。[实测报告与两轮证据](../../reports/testing/2026-12-20-mod-662-663-ground-fuse.md)
+
+- [MOD-662 #2745](https://github.com/oZlUche/packsoudc/pull/2745) 44 项定向通过，两次采集退出 1。请五线原单补证，分离双击观察回调，核松手视图，隔离满盘双击并查占位物。保留父面板排队与换仓的处理者差异，交新 SHA 再复跑。暂不判游戏缺陷。
+- [MOD-663 #2747](https://github.com/oZlUche/packsoudc/pull/2747) 328 项定向通过，两进程各两轮，四组取消、复显及离场同步对照通过。未验屏幕绘制与跨帧动画。
+- 五线会话 `6af515ed0d` 在 [#2749](https://github.com/oZlUche/packsoudc/pull/2749) [认领 MOD-664](https://github.com/oZlUche/packsoudc/commit/e2988ea038cf7cd2b9fdbfcdcf017c9c249aa51a)。待接 2 → 3，接 665、666、[新增 667](发布/模块化核查与分批改造.md#m667)。一、四线各 3，二、三线暂停。独立储备 3 → 3，667 转指定，新备 [668](发布/任务储备.md#m668)，525、527 后排。未派草案 1（T33 暂停），预留 0。
+
 <a id="dispatch-five-666"></a>
 ## 12 月 20 日 · 五线交付地面输入与合成取消，补发 MOD-666
 
