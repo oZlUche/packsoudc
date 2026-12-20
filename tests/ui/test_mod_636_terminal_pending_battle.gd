@@ -6,7 +6,7 @@ extends RefCounted
 const T := preload("res://tools/mod_636_terminal_pending_battle.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 battle.terminal_refuse：缺省开；关了 / 非布尔只停副本；未知键原样留；存读一致")
 	t.eq(Mod636Config.from({}).why(), "", "缺省开")
 	t.eq(Mod636Config.from({Mod636Config.KEY: false}).why(), "off", "关")
@@ -17,7 +17,7 @@ static func test_config(t: TestCase) -> void:
 	t.eq(Mod636Config.from(null).why(), "", "没存过 = 缺省")
 
 
-static func test_verdict(t: TestCase) -> void:
+static func run_verdict(t: TestCase) -> void:
 	t.begin("闸门纯判断：没局 / 局已结束 / 没有待战 / 放行")
 	t.eq(Mod636Gate.verdict(null), Mod636Gate.WHY_NO_RUN, "没局")
 	var g := Mod636Gate.new()
