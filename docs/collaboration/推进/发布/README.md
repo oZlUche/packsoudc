@@ -10,7 +10,7 @@
 
 **[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1，接 [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [MOD-523](模块化核查与分批改造.md#m523)（待接 3）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单，保留 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（暂停，不计待接）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703)，保留 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（暂停，不计待接）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
 
-**五线 claude-5**　MOD-661 [#2741](https://github.com/oZlUche/packsoudc/pull/2741) 已领。按 [MOD-662](模块化核查与分批改造.md#m662) → [MOD-663](模块化核查与分批改造.md#m663) → [MOD-664](模块化核查与分批改造.md#m664) 接续（待接 3）。[交接与补单](../acceptance.md#dispatch-five-664)
+**五线 claude-5**　MOD-661 [#2741](https://github.com/oZlUche/packsoudc/pull/2741) 已交。按 [MOD-662](模块化核查与分批改造.md#m662) → [MOD-663](模块化核查与分批改造.md#m663) → [MOD-664](模块化核查与分批改造.md#m664) 接续（待接 3）。[复跑反馈](../acceptance.md#replay-five-660)
 
 [此前交接](../acceptance.md#hold-635-642)　二、三线暂停期间不续派，不转派，原分支不变。
 
@@ -665,7 +665,7 @@
 | claude-5 | [MOD-658 同一事件中地图增益刷新与合并耗时的结算顺序](模块化核查与分批改造.md#m658) | 已交 [#2736](https://github.com/oZlUche/packsoudc/pull/2736)，MOD-657 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-658-event-buff-order-r1` |
 | claude-5 | [MOD-659 饮用果酒后两条属性轴的开战结算](模块化核查与分批改造.md#m659) | 已交 [#2737](https://github.com/oZlUche/packsoudc/pull/2737)，MOD-658 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-659-wine-opening-axes-r1` |
 | claude-5 | [MOD-660 满背包撤销交换后的落地物品与下一笔交易](模块化核查与分批改造.md#m660) | 已交 [#2740](https://github.com/oZlUche/packsoudc/pull/2740)，MOD-659 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-660-shop-cancel-ground-r1` |
-| claude-5 | [MOD-661 道具窗的多级关键词预览、钉住和回收](模块化核查与分批改造.md#m661) | 已领 [#2741](https://github.com/oZlUche/packsoudc/pull/2741)，MOD-660 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-661-item-term-stack-r1` |
+| claude-5 | [MOD-661 道具窗的多级关键词预览、钉住和回收](模块化核查与分批改造.md#m661) | 已交 [#2741](https://github.com/oZlUche/packsoudc/pull/2741)，MOD-660 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-661-item-term-stack-r1` |
 | claude-5 | [MOD-662 背包与叠层共用地面时的抓取和双击归属](模块化核查与分批改造.md#m662) | MOD-661 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-662-ground-input-owner-r1` |
 | claude-5 | [MOD-663 合成确认取消后原物显隐与悬停恢复](模块化核查与分批改造.md#m663) | MOD-662 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-663-fuse-cancel-veil-r1` |
 | claude-5 | [MOD-664 整包修饰键切换时的悬停、抓取和勾选目标](模块化核查与分批改造.md#m664) | MOD-663 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-664-whole-bag-target-r1` |
