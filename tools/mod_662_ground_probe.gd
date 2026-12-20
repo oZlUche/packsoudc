@@ -51,7 +51,7 @@ func watch(label: String, panel: Control) -> void:
 		drag.drag_started.connect(dcb)
 		cb["drag"] = dcb
 	# 观察者在该面板处理函数之后连接,保证信号顺序
-	var ocb: Callable = _on_double_after.bind(label)
+	var ocb: Callable = _after_upper if label == "upper" else _after_bag
 	_g.item_double_clicked.connect(ocb)
 	cb["dbl"] = ocb
 	var ecb: Callable = _on_exit.bind(label)
@@ -117,8 +117,10 @@ func frame(stage: String, kind: String, hit: int) -> Dictionary:
 			errs.append("top_mismatch:" + model_top + "!=" + top_label)
 	elif locs.size() != 1:
 		errs.append("location_count:" + str(locs.size()))
-	if kind == "return" and _signals.has("grab") and not locs.has("stash"):
-		errs.append("not_returned")
+	if kind == "double":
+		for label: String in _drags:
+			if _signals.get("observer:" + label, 0) != 1:
+				errs.append("observer_count:" + label)
 	return {
 		"grab_connections": grabs, "double_connections": doubles, "model_top": model_top,
 		"stage": stage, "kind": kind, "hit": hit, "uid": _uid,
@@ -151,6 +153,30 @@ func _on_drag_started(uid: int, label: String) -> void:
 	_handlers.append("drag:" + label)
 	if uid != _uid:
 		_errors.append("drag_uid:" + label + ":" + str(uid))
+
+# 同一对象同一方法仅改变 bind 参数，不能作为两条独立的信号连接。
+func _after_upper(view: ContainerView, uid: int) -> void:
+	_bump("observer:upper")
+	_on_double_after(view, uid, "upper")
+
+func _after_bag(view: ContainerView, uid: int) -> void:
+	_bump("observer:bag")
+	_on_double_after(view, uid, "bag")
+
+func release_target() -> Dictionary:
+	for label: String in _drags:
+		var drag: DragLayer = _drags[label]
+		if not is_instance_valid(drag) or not drag.is_dragging():
+			continue
+		var point := drag.get_global_mouse_position()
+		var target := drag.drop_view_at(point)
+		var where := "outside"
+		if target == _g:
+			where = "ground"
+		elif target != null:
+			where = "board" if target.container() == _run.board else "other"
+		return {"owner": label, "mouse": str(point), "view": where}
+	return {"owner": "", "view": "none"}
 
 func _on_double_after(_view: ContainerView, uid: int, label: String) -> void:
 	if _credited != "" or _run == null or _board_before:

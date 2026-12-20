@@ -27,6 +27,8 @@ var map_host: Node = null
 var upper: Control = null
 var inst: ItemInstance = null
 var rows: Array = []
+var _filler: ItemInstance
+var _release: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("_main")
@@ -143,12 +145,9 @@ func _round(idx: int) -> Dictionary:
 	_stage("reopened_upper")
 
 	# 棋盘放满：另一颗浆果填充 1x1 棋盘
-	var filler := ItemInstance.create(run.items.get_def(&"wild_berry"))
-	if not run.board.place(filler, Vector2i.ZERO):
-		_err("full fixture")
-	_stage("full")
-	if run.board.remove(filler.uid) != filler:
-		_err("full fixture removal")
+	# 逐项重建满盘，禁止抓取落盘顶掉下一次双击的占位物。
+	for mode in ["input_grab", "direct_grab", "input_double", "direct_double"]:
+		_full_case(mode)
 
 	var stash2 := ItemStash.new()
 	var keep := inst
@@ -202,6 +201,29 @@ func _round(idx: int) -> Dictionary:
 	inst = null
 	return {"round": idx, "rows": out_rows, "rng_unchanged": unchanged}
 
+func _full_case(mode: String) -> void:
+	if run.board.item_count() != 0 or run.board.free_cell_count() != 1 or g.stash.get_item(inst.uid) != inst:
+		_err("dirty full fixture " + mode)
+		return
+	_filler = ItemInstance.create(run.items.get_def(&"wild_berry"))
+	if not run.board.place(_filler, Vector2i.ZERO) or not _full_intact():
+		_err("invalid full fixture " + mode)
+		_filler = null
+		return
+	match mode:
+		"input_grab": _input_grab("full")
+		"direct_grab": _direct_grab("full")
+		"input_double": _input_double("full")
+		"direct_double": _direct_double("full")
+	if not _full_intact():
+		_err("filler displaced " + mode)
+	if run.board.remove(_filler.uid) != _filler or run.board.free_cell_count() != 1:
+		_err("full cleanup " + mode)
+	_filler = null
+
+func _full_intact() -> bool:
+	return run.board.get_item(_filler.uid) == _filler and run.board.free_cell_count() == 0 and run.board.item_count() == 1 and not g.stash.has_item(_filler.uid)
+
 func _make_upper() -> Control:
 	var p: UpperPanel = UpperPanel.new()
 	p.tool_probe = probe
@@ -238,6 +260,21 @@ func _row(stage: String, phase: String, mode: String, local: Vector2) -> void:
 	d["phase"] = phase
 	d["mode"] = mode
 	var errs: Array = d["errors"] as Array
+	if _filler != null:
+		d["filler_uid"] = _filler.uid
+		d["filler_board"] = run.board.get_item(_filler.uid) == _filler
+		d["filler_stash"] = g.stash.has_item(_filler.uid)
+		d["free_cells"] = run.board.free_cell_count()
+		if not _full_intact():
+			errs.append("full_fixture_changed")
+	if phase == "return" and mode.ends_with("grab"):
+		var cancel := mode == "direct_grab" or stage == "full"
+		d["release"] = {"view": "cancel"} if mode == "direct_grab" else _release.duplicate()
+		d["cancel"] = cancel
+		var expected := "board" if not cancel and _release.get("view") == "board" else "stash"
+		d["release_expected"] = expected
+		if not d["locations"].has(expected):
+			errs.append("release_destination:" + expected)
 	if errs.size() > 0 and _first_error == "":
 		_first_error = "%s/%s/%s: %s" % [stage, mode, phase, str(errs[0])]
 	rows.append(d)
@@ -259,6 +296,10 @@ func _input_grab(stage: String) -> void:
 	_row(stage, "before", "input_grab", local)
 	_push(local, true, false)
 	_row(stage, "grab", "input_grab", local)
+	_release = probe.release_target()
+	_release["event"] = str(g.get_global_transform_with_canvas() * local)
+	if stage == "full":
+		probe.cancel_drags()
 	_push(local, false, false)
 	_row(stage, "return", "input_grab", local)
 	_reset()
@@ -304,13 +345,13 @@ func _reset() -> void:
 		g.stash.set_spot(inst.uid, Vector2(0.85, 0.8))
 	g.advance_landing(10.0)
 
-# 仅归一化 uid/hit（进程内 id）
+# 仅归一化 uid/hit/filler_uid（进程内 id）
 func _normalize(src: Array) -> Array:
 	var ids: Dictionary = {}
 	var out: Array = []
 	for r: Variant in src:
 		var d: Dictionary = (r as Dictionary).duplicate(true)
-		for k: String in ["uid", "hit"]:
+		for k: String in ["uid", "hit", "filler_uid"]:
 			var v: Variant = d.get(k)
 			if (v is int or v is float) and int(v) > 0:
 				var key: int = int(v)
