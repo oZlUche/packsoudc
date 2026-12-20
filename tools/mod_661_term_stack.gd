@@ -197,10 +197,32 @@ func _round(db: ItemDatabase) -> Array:
 	await _rec("stale_click", [] if _wins().size() == 2 else ["陈旧点击产生下级窗"])
 	# —— 内外收窗、重开、点击、Escape、未钉重开 ——
 	_source = "viewport"
-	await _press(_tip._panel.global_rect().position + Vector2(6, 6))
+	await _press(_tip._panel.global_rect().position + Vector2(6, 6), "corner_probe")
 	_m.dismiss(true)
 	await _rec("dismiss_inside", [] if _wins().size() == 2 else ["窗内收窗"])
-	await _press(OUT)
+	# 旧样例保持原有失败条件，另外取子窗内不靠边的有效点。
+	if not await _fresh_pair(meta):
+		await _rec("inside_setup", ["未重建两扇钉住窗"])
+		return await _finish(host)
+	var second: HoverTip.TipWindow = _wins()[1]
+	var inside := second.global_rect().get_center()
+	if not second.contains_global(inside):
+		await _rec("inside_hit", ["子窗中心未命中"])
+	else:
+		_source = "viewport"
+		await _press(inside, "confirmed_inside")
+		_m.dismiss(true)
+		await _rec("confirmed_keep", [] if _wins().size() == 2 else ["有效点收窗"])
+	# 无论先前点击如何，窗外对照必须重新建链。
+	if not await _fresh_pair(meta):
+		await _rec("outside_setup", ["不能从空窗验证关闭"])
+		return await _finish(host)
+	for w: HoverTip.TipWindow in _wins():
+		if w.contains_global(OUT):
+			await _rec("outside_hit", ["窗外坐标落在窗内"])
+			return await _finish(host)
+	_source = "viewport"
+	await _press(OUT, "confirmed_outside")
 	_m.dismiss(false)
 	await _rec("dismiss_outside", [] if _wins().is_empty() else ["窗外未全收"])
 	_synthetic = false
@@ -282,16 +304,62 @@ func _motion(p: Vector2) -> void:
 	root.push_input(mm, true)
 	_pointer = p
 
-func _press(p: Vector2) -> void:
+# 诊断辅助:在 _snap 基础上补充目标点与每个可见 TipWindow 的命中信息
+func _diag(tag: String, phase: String, p: Vector2) -> Dictionary:
+	var row: Dictionary = _snap(tag, phase, [])
+	row["target"] = [p.x, p.y]
+	# 诊断行不参与比较,最终由外部 _rec 校验模型
+	row["compare"] = null
+	row["first_diff"] = ""
+	var wins: Array = []
+	for w: HoverTip.TipWindow in _wins():
+		var rect := w.global_rect()
+		var local := w.get_global_transform().affine_inverse() * p
+		wins.append({"depth": w.depth, "term": w.origin_term, "pinned": w.pinned,
+			"position": [rect.position.x, rect.position.y], "size": [rect.size.x, rect.size.y],
+			"rect_has_point": rect.has_point(p), "contains_global": w.contains_global(p),
+			"cursor_local": [local.x, local.y], "pointer_hit": w.contains_global(_pointer)})
+	row["hit_windows"] = wins
+	var hovered: Control = root.gui_get_hovered_control()
+	row["hovered_class"] = hovered.get_class() if hovered != null else ""
+	return row
+
+# 替换后的 _press:保持经由视口投递输入,并在各阶段记录诊断快照
+func _press(p: Vector2, tag: String) -> void:
+	_trace.append(_diag(tag, "before_motion", p))
 	_motion(p)
+	_trace.append(_diag(tag, "after_motion", p))
 	await process_frame
+	_trace.append(_diag(tag, "after_frame", p))
 	for down: bool in [true, false]:
+		var name: String = "down" if down else "release"
+		_trace.append(_diag(tag, "before_" + name, p))
 		var mb := InputEventMouseButton.new()
 		mb.button_index = MOUSE_BUTTON_LEFT
 		mb.pressed = down
 		mb.position = p
 		mb.global_position = p
 		root.push_input(mb, true)
+		_trace.append(_diag(tag, "after_" + name, p))
+	await process_frame
+	_trace.append(_diag(tag, "next_frame", p))
+
+# 重新建立一对固定窗口:隐藏、移出、移回源点、固定面板、开始模型并点击术语
+func _fresh_pair(meta: String) -> bool:
+	_source = "direct"
+	_synthetic = false
+	_in_model = true
+	_tip.hide_tip()
+	_motion(OUT)
+	_motion(SRC)
+	if not _tip.is_showing() or not _tip._panel.terms.has(meta.trim_prefix("term:")):
+		return false
+	_tip.pin(_tip._panel)
+	_m.start()
+	_click(_tip._panel, 0, meta)
+	await process_frame
+	var pair := _wins()
+	return pair.size() == 2 and pair[0].pinned and pair[1].pinned and pair[1].origin_term == meta
 
 func _escape() -> void:
 	for down: bool in [true, false]:
