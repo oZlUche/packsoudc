@@ -1,0 +1,84 @@
+extends SceneTree
+func _initialize():
+	call_deferred("go")
+func go():
+	for pair in [[0,"roast_meat_0"],[1,"roast_meat_0"]]:
+		var loops=pair[0]
+		var r=preload("res://tests/run/test_level_372.gd")._start(4)
+		r.event_defs=EventPlacer.load_all()
+		r.selected_faith=&"nature"
+		var lv=LevelModule.of(r)
+		var cards=lv.offer()
+		print("CASE ",loops," seed=",r.run_seed," ",cards," pick=",lv.pick(0))
+		var m=MealModule.of(r)
+		m.meal=Canteen.meal_of([ItemInstance.create(r.items.get_def(&"sour_wheat")),ItemInstance.create(r.items.get_def(&"wild_berry"))])
+		m.satiety=m.meal.satiety
+		var fm=FoodModule.of(r)
+		print("POT ",m.meal," BASE ",r.compile_player().max_hp)
+		if pair[1]!="":
+			var bag=ItemInstance.create(r.items.get_def(&"bag_leather"))
+			r.board.place(bag,Vector2i.ZERO)
+			var it=preload("res://tests/run/test_food_eat_458.gd")._add(r,StringName(pair[1]))
+			print("CARRY ",pair[1]," ",r.board.has_item(it.uid)," hp=",r.compile_player().max_hp)
+			if not FoodModule.can_eat(r,it): quit(5); return
+			print("EAT ",fm.eat(it)," remains=",r.board.has_item(it.uid)," hp=",r.compile_player().max_hp)
+		var ev=r.events
+		ev.battle_finished.connect(func(n,res,won):
+			print("BATTLE sat=",m.satiety," food=",fm.entries," node=",n.id," compiled=",ev.last_battle.player.max_hp," hp=",res.initial.sides[0].resources.hp," duration=",res.duration," won=",won))
+		var path=[13,12,11]
+		
+		path.append(21)
+		for id in path:
+			if ev.pending_event()!=null: print("BLOCK"); quit(2); return
+			var n=r.map.get_node(id)
+			var pos=r.travel.current_id
+			if not r.step_to(id): print("STOP ",id); quit(3); return
+			if not ev.pending_battle.is_empty(): ev.start_pending_battle()
+			print("STEP ",pos,"->",id," ",n.type," clock=",r.travel.clock.total," sat=",m.satiety," fed=",m.is_fed()," food=",fm.entries," hp=",r.compile_player().max_hp," cash=",r.wallet.balance," vit=",r.vitality.current," visited=",n.is_visited())
+			var e=ev.pending_event()
+			if e!=null:
+				for i in e.options.size():
+					var opt=e.options[i]
+					pass
+					if i==(loops if id==11 else e.options.size()-1) and ev.option_state(i).ok:
+						print("CHOOSE ",opt.label,i," ",ev.choose(i)," visited=",n.is_visited())
+						print("POST clock=",r.travel.clock.total," food=",fm.entries," vit=",r.vitality.current)
+						break
+		r.dispose()
+	print("DONE")
+	quit()
+
+
+
+===== exit 0 =====
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+CASE 0 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_wane
+POT { "flat": { "carry": 1.0, "regen_hp": 1.0 }, "pct": {  }, "satiety": 5, "count": 2, "ids": { "sour_wheat": 1, "wild_berry": 1 } } BASE 1600000
+CARRY roast_meat_0 true hp=1600000
+EAT { "steps": 5, "stats": { &"max_hp": 15.0, &"max_stamina": 40.0 } } remains=false hp=1750000
+BATTLE sat=5 food=[{ "id": "roast_meat_0", "left": 5, "steps": 5, "mult": 1.0, "fruit": false }] node=13 compiled=1750000 hp=[190, 190] duration=126000 won=false
+STEP 3->13 elite clock=1 sat=4 fed=true food=[{ "id": "roast_meat_0", "left": 4, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 sat=3 fed=true food=[{ "id": "roast_meat_0", "left": 3, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+CHOOSE 不拆2 true visited=true
+POST clock=2 food=[{ "id": "roast_meat_0", "left": 3, "steps": 5, "mult": 1.0, "fruit": false }] vit=1
+STEP 12->11 rest clock=3 sat=2 fed=true food=[{ "id": "roast_meat_0", "left": 2, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+CHOOSE 倒计时 −{pass_time_actions}，回 {rest_restore} 点体力0 true visited=false
+POST clock=4 food=[{ "id": "roast_meat_0", "left": 1, "steps": 5, "mult": 1.0, "fruit": false }] vit=2
+BATTLE sat=2 food=[{ "id": "roast_meat_0", "left": 1, "steps": 5, "mult": 1.0, "fruit": false }] node=21 compiled=1750000 hp=[190, 190] duration=80000 won=false
+STEP 11->21 battle clock=5 sat=1 fed=true food=[] hp=1600000 cash=0 vit=1 visited=true
+CASE 1 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_wane
+POT { "flat": { "carry": 1.0, "regen_hp": 1.0 }, "pct": {  }, "satiety": 5, "count": 2, "ids": { "sour_wheat": 1, "wild_berry": 1 } } BASE 1600000
+CARRY roast_meat_0 true hp=1600000
+EAT { "steps": 5, "stats": { &"max_hp": 15.0, &"max_stamina": 40.0 } } remains=false hp=1750000
+BATTLE sat=5 food=[{ "id": "roast_meat_0", "left": 5, "steps": 5, "mult": 1.0, "fruit": false }] node=13 compiled=1750000 hp=[190, 190] duration=126000 won=false
+STEP 3->13 elite clock=1 sat=4 fed=true food=[{ "id": "roast_meat_0", "left": 4, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 sat=3 fed=true food=[{ "id": "roast_meat_0", "left": 3, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+CHOOSE 不拆2 true visited=true
+POST clock=2 food=[{ "id": "roast_meat_0", "left": 3, "steps": 5, "mult": 1.0, "fruit": false }] vit=1
+STEP 12->11 rest clock=3 sat=2 fed=true food=[{ "id": "roast_meat_0", "left": 2, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+CHOOSE 倒计时 −{pass_time_actions}，回 {rest_total} 点体力1 true visited=false
+POST clock=5 food=[{ "id": "roast_meat_0", "left": 1, "steps": 5, "mult": 1.0, "fruit": false }] vit=3
+BATTLE sat=2 food=[{ "id": "roast_meat_0", "left": 1, "steps": 5, "mult": 1.0, "fruit": false }] node=21 compiled=1750000 hp=[190, 190] duration=80000 won=false
+STEP 11->21 battle clock=6 sat=1 fed=true food=[] hp=1600000 cash=0 vit=2 visited=true
+DONE
