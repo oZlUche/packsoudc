@@ -1,0 +1,148 @@
+extends SceneTree
+var drag
+var f
+var origin_item
+var old
+var w
+func _initialize(): call_deferred("go")
+func wait_frames(n):
+	for i in n: await process_frame
+func point(v):
+	var p=v.get_global_transform_with_canvas()*(Vector2(1.5,1.5)*v.cell_px)
+	Input.warp_mouse(root.get_screen_transform()*p)
+	await wait_frames(8)
+	print("target=",p," mouse=",root.get_mouse_position()," hit=",v.cell_at_global(root.get_mouse_position()))
+func button(idx,down):
+	var e=InputEventMouseButton.new()
+	e.position=root.get_mouse_position()
+	e.global_position=e.position
+	e.button_index=idx
+	e.pressed=down
+	root.push_input(e,true)
+	await wait_frames(5)
+func snap(tag):
+	print(tag," held=",drag._inst.uid if drag._inst else -1," source=",drag.source()==w," warehouse=",w.items().size()," board=",f.meta.board.items().size()," old_wh=",f.meta.warehouse.has_item(old.uid)," old_board=",f.meta.board.has_item(old.uid)," new_wh=",f.meta.warehouse.has_item(origin_item.uid)," new_board=",f.meta.board.has_item(origin_item.uid))
+func go():
+	var c=preload("res://tests/ui/test_node_screens.gd")._content()
+	f=preload("res://tests/run/flow_support.gd").flow(c,"qa668",10000.0)
+	var def=c.items.get_def(&"ale")
+	f.meta.board=GridInventory.new(Vector2i(8,6),901,true)
+	var bag=ItemInstance.create(c.items.get_def(&"bag_leather"))
+	print("bag=",f.meta.board.place(bag,Vector2i.ONE))
+	origin_item=ItemInstance.create(c.items.get_def(&"wild_berry"))
+	print("place=",f.meta.board.place(origin_item,Vector2i.ONE))
+	w=f.meta.warehouse.page(0)
+	for y in w.size.y:
+		for x in w.size.x:
+			if x==0 and y==0 and OS.get_cmdline_user_args().has("space"): continue
+			var it=ItemInstance.create(def)
+			if not w.place(it,Vector2i(x,y)): quit(5);return
+			if x==1 and y==1: old=it
+	print("page=",w.size," pages=",f.meta.warehouse.page_count()," berry=",origin_item.uid," ale=",old.uid)
+	var r=preload("res://tests/ui/test_result_steps_177.gd")._extracted_result(def)
+	f.last_absorbed={"lit":0}
+	var screen=load("res://ui/game/result_screen.gd").new()
+	screen.flow=f
+	screen.font=UiPalette.cjk_font()
+	screen.screen=GameFlow.Screen.RESULT
+	screen.size=Vector2(1600,900)
+	root.add_child(screen)
+	screen.open({"result":r})
+	screen.ledger().reveal_all()
+	screen.to_step(2)
+	await wait_frames(30)
+	var panel=screen._wh
+	drag=panel._drag
+	print("ground=",drag.stash," seed=",r.run_seed)
+	snap("before")
+	await point(panel.board_view())
+	await button(MOUSE_BUTTON_LEFT,true)
+	snap("pick")
+	await point(panel.warehouse_view())
+	await button(MOUSE_BUTTON_LEFT,false)
+	snap("displace")
+	if drag._inst!=old: quit(6);return
+	await button(MOUSE_BUTTON_RIGHT,true)
+	await button(MOUSE_BUTTON_RIGHT,false)
+	snap("cancel")
+	await wait_frames(12)
+	snap("later")
+	quit()
+
+===== logs: full (invalid fixture) 6 / full2 0 / space 0 =====
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+bag=true
+place=false
+page=(10, 8) pages=1 berry=2 ale=14
+ground=<null> seed=87326
+before held=-1 source=false warehouse=80 board=1 old_wh=true old_board=false new_wh=false new_board=false
+target=(318.0, 288.0) mouse=(317.6388, 287.7778) hit=(1, 1)
+pick held=1 source=false warehouse=80 board=0 old_wh=true old_board=false new_wh=false new_board=false
+target=(1063.5, 284.5) mouse=(1062.868, 284.4445) hit=(1, 1)
+displace held=-1 source=false warehouse=80 board=1 old_wh=true old_board=false new_wh=false new_board=false
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+bag=true
+place=true
+page=(10, 8) pages=1 berry=2 ale=14
+ground=<null> seed=87326
+before held=-1 source=false warehouse=80 board=2 old_wh=true old_board=false new_wh=false new_board=true
+target=(318.0, 288.0) mouse=(317.6388, 287.7778) hit=(1, 1)
+pick held=2 source=false warehouse=80 board=1 old_wh=true old_board=false new_wh=false new_board=false
+target=(1063.5, 284.5) mouse=(1062.868, 284.4445) hit=(1, 1)
+displace held=14 source=true warehouse=80 board=1 old_wh=false old_board=false new_wh=true new_board=false
+WARNING: DragLayer: uid 14 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] button (res://qa668.gd:21)
+         [4] go (res://qa668.gd:65)
+         [5] button (res://qa668.gd:22)
+         [6] wait_frames (res://qa668.gd:9)
+ERROR: DragLayer: uid 14 放不回源容器，物品已丢失
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _restore (res://ui/inventory/drag_layer.gd:1397)
+       [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+       [2] _input (res://ui/inventory/drag_layer.gd:341)
+       [3] button (res://qa668.gd:21)
+       [4] go (res://qa668.gd:65)
+       [5] button (res://qa668.gd:22)
+       [6] wait_frames (res://qa668.gd:9)
+cancel held=-1 source=false warehouse=80 board=1 old_wh=false old_board=false new_wh=true new_board=false
+later held=-1 source=false warehouse=80 board=1 old_wh=false old_board=false new_wh=true new_board=false
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+bag=true
+place=true
+page=(10, 8) pages=1 berry=2 ale=13
+ground=<null> seed=87326
+before held=-1 source=false warehouse=79 board=2 old_wh=true old_board=false new_wh=false new_board=true
+target=(318.0, 288.0) mouse=(317.6388, 287.7778) hit=(1, 1)
+pick held=2 source=false warehouse=79 board=1 old_wh=true old_board=false new_wh=false new_board=false
+target=(1063.5, 284.5) mouse=(1062.868, 284.4445) hit=(1, 1)
+displace held=13 source=true warehouse=79 board=1 old_wh=false old_board=false new_wh=true new_board=false
+WARNING: DragLayer: uid 13 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] button (res://qa668.gd:21)
+         [4] go (res://qa668.gd:65)
+         [5] button (res://qa668.gd:22)
+         [6] wait_frames (res://qa668.gd:9)
+cancel held=-1 source=false warehouse=80 board=1 old_wh=true old_board=false new_wh=true new_board=false
+later held=-1 source=false warehouse=80 board=1 old_wh=true old_board=false new_wh=true new_board=false
