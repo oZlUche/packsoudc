@@ -6,7 +6,7 @@ extends RefCounted
 const T := preload("res://tools/mod_614_search_talk_settlement.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 search.talk_trace：缺省开；关了 / 非布尔只停明细；未知键原样留；存读一致")
 	t.eq(Mod614Config.from({}).why(), "", "缺省开")
 	t.eq(Mod614Config.from({"search.talk_trace": false}).why(), "off", "关")
