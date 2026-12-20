@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-660"></a>
+## 12 月 20 日 · 五线认领饱食明细，地图采集待补
+
+接 [#2733](https://github.com/oZlUche/packsoudc/pull/2733)。五线会话 `6af515ed0d` 在 [#2734](https://github.com/oZlUche/packsoudc/pull/2734) 首推 [8ecb0868c](https://github.com/oZlUche/packsoudc/commit/8ecb0868cec7cba1bd2667b85b9dc2d54a2ee21e) 认领 MOD-657。保留当前在手单。
+
+- [#2732](https://github.com/oZlUche/packsoudc/pull/2732) 的 [MOD-654 云端复跑](../../reports/testing/2026-12-20-mod-654-hover.md) 通过 53 项逻辑断言。两轮采集均在脚本加载时因 `_lost_motion` 未声明退出 1，未投递输入，游戏表现待测。五线交完 657 后在 654 原分支补声明及每轮初始化，保留丢失标签，回传新 SHA 供云端复跑。原单补证不另发卡，不并行领单，不等复验即可接续。
+- 五线剩 658、659，补 MOD-660 后 **2 → 3**。按 [MOD-658](发布/模块化核查与分批改造.md#m658) → [MOD-659](发布/模块化核查与分批改造.md#m659) → [MOD-660](发布/模块化核查与分批改造.md#m660) 接续。660 从固定宿主独立核满盘交换撤单与下笔交易。
+- 一线、四线各 3 → 3，二、三线暂停。在岗合计 8 → 9。[独立储备](发布/任务储备.md#reserve65) 3 → 3，660 转五线，新增 [MOD-661](发布/任务储备.md#m661)，525、527 后排。未派草案 1（T33 暂停），预留 0，原增线批次不重开。
+
 <a id="dispatch-five-659"></a>
 ## 12 月 20 日 · 地图悬停交件与五线补单
 
