@@ -6,7 +6,7 @@ extends RefCounted
 const T := preload("res://tools/mod_625_search_win_resume.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 search.win_resume_trace：缺省开；关了 / 非布尔只停明细；未知键原样留；存读一致")
 	t.eq(Mod625Config.from({}).why(), "", "缺省开")
 	t.eq(Mod625Config.from({"search.win_resume_trace": false}).why(), "off", "关")
