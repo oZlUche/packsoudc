@@ -1,0 +1,35 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+ERROR: Signal 'item_double_clicked' is already connected to given callable 'RefCounted(mod_662_ground_probe.gd)::_on_double_after' in that object.
+   at: connect (core/object/object.cpp:1562)
+   GDScript backtrace (most recent call first):
+       [0] watch (res://tools/mod_662_ground_probe.gd:55)
+       [1] _make_upper (res://tools/mod_662_ground_input.gd:210)
+       [2] _round (res://tools/mod_662_ground_input.gd:125)
+WARNING: DragLayer: uid 2 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] cancel_drags (res://tools/mod_662_ground_probe.gd:79)
+         [3] _reset (res://tools/mod_662_ground_input.gd:297)
+         [4] _input_grab (res://tools/mod_662_ground_input.gd:264)
+         [5] _stage (res://tools/mod_662_ground_input.gd:219)
+         [6] _round (res://tools/mod_662_ground_input.gd:149)
+ERROR: Signal 'item_double_clicked' is already connected to given callable 'RefCounted(mod_662_ground_probe.gd)::_on_double_after' in that object.
+   at: connect (core/object/object.cpp:1562)
+   GDScript backtrace (most recent call first):
+       [0] watch (res://tools/mod_662_ground_probe.gd:55)
+       [1] _make_upper (res://tools/mod_662_ground_input.gd:210)
+       [2] _round (res://tools/mod_662_ground_input.gd:125)
+WARNING: DragLayer: uid 2 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] cancel_drags (res://tools/mod_662_ground_probe.gd:79)
+         [3] _reset (res://tools/mod_662_ground_input.gd:297)
+         [4] _input_grab (res://tools/mod_662_ground_input.gd:264)
+         [5] _stage (res://tools/mod_662_ground_input.gd:219)
+         [6] _round (res://tools/mod_662_ground_input.gd:149)
+[JSON → second.json]
