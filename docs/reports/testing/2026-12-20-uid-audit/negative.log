@@ -1,0 +1,11 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+FAIL full_cancel
+FAIL within
+FAIL non_uid
+FAIL order
+FAIL int64
+FAIL mixed
+FAIL old_dupes
+RESULT 15 7
+exit 1
