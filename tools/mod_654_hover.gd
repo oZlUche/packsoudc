@@ -7,6 +7,8 @@ const GAME := "res://ui/game/game.tscn"
 const PREFIX := "mod_654"
 const TIMEOUT := 60.0
 
+var _stale: Array[Dictionary] = []
+var _cleanup: Dictionary = {}
 var _done: bool = false
 var _game: Node = null
 var _map: Variant = null
@@ -225,7 +227,7 @@ func _snap() -> Dictionary:
 	var hc: Control = root.gui_get_hovered_control()
 	var fo: Control = root.gui_get_focus_owner()
 	return {
-		"frame": Engine.get_process_frames(), "gui_motions": _gui_motions,
+		"frame": Engine.get_process_frames(), "hit": int(_hit(_point)), "pan": [_view.pan.x, _view.pan.y], "gui_motions": _gui_motions,
 		"tip_target": _tip_target if _tip_count() > 0 else -1, "tip_builds": _tip_builds,
 		"hovered": str(hc.get_path()) if hc != null else "",
 		"focus": str(fo.get_path()) if fo != null else "",
@@ -269,6 +271,7 @@ func _step(tag: String, kind: String, action: Callable, motion: bool) -> Diction
 	if root.gui_get_focus_owner() != focus_before:
 		_errors.append("副本改变焦点 " + tag)
 	var host: int = int(after["hover"])
+	var stale_frames: Array[int] = []
 	for frame: Dictionary in [direct, next_frame, after]:
 		if int(frame["tips"]) > 1:
 			_errors.append("double tips @ " + tag)
@@ -276,8 +279,11 @@ func _step(tag: String, kind: String, action: Callable, motion: bool) -> Diction
 			_errors.append("walk/clock change @ " + tag)
 		if blocked and int(frame["tips"]) > 0:
 			_errors.append("遮罩下显示地图提示 " + tag)
-		if int(frame["tips"]) > 0 and int(frame["tip_target"]) != int(_hit(_point)):
-			_errors.append("旧目标闪现 " + tag)
+		if int(frame["tips"]) > 0 and int(frame["tip_target"]) != int(frame["hit"]):
+			stale_frames.append(int(frame["frame"]))
+	if not stale_frames.is_empty():
+		_stale.append({"step": tag, "kind": kind, "motion": motion, "routed": routed, "frames": stale_frames})
+		_errors.append("旧目标闪现 " + kind + "/" + tag)
 	if blocked and (a["target"] != -1 or b["target"] != -1):
 		_errors.append("遮罩下重建 " + tag)
 	for pair: Array in [["model_delay", a], ["model_immediate", b]]:
@@ -362,11 +368,12 @@ func _scenario() -> void:
 	await _step("nest_same_spot_slight", "viewport", _motion.bind(_point + Vector2(-1.0, 0.0)), true)
 	await _step("nest_move_out", "viewport", _motion.bind(Vector2(4.0, 4.0)), true)
 	await _step("nest_move_back", "viewport", _motion.bind(_vp(_node1)), true)
+	await _natural_return()
 
 
 func _report(ok: bool) -> String:
 	return JSON.stringify({"ok": ok, "prefix": PREFIX, "seed": 654, "node0": _node0, "node1": _node1,
-		"lost_motion": _lost_motion, "visited_fixture": _visited_fixture, "first_by_mode": _first_by_mode, "errors": _errors, "first_diff": _first_diff, "valid_signals": _valid_signals,
+		"stale_steps": _stale, "cleanup": _cleanup, "lost_motion": _lost_motion, "visited_fixture": _visited_fixture, "first_by_mode": _first_by_mode, "errors": _errors, "first_diff": _first_diff, "valid_signals": _valid_signals,
 		"model_rebuilds": [_ma.rebuilds, _mb.rebuilds], "rows": _rows})
 
 
@@ -374,11 +381,8 @@ func _finish(ok: bool) -> void:
 	if _done:
 		return
 	_done = true
-	if is_instance_valid(_game):
-		_game.queue_free()
-	await _frames(2)   # 等关闭与释放完成
-	_run = null
-	Support.cleanup(PREFIX)
+	await _release_fixture()
+	ok = ok and _errors.is_empty()
 	print(_report(ok))
 	quit(0 if ok else 1)
 
@@ -388,8 +392,62 @@ func _on_watchdog() -> void:
 		return
 	_done = true
 	_errors.append("watchdog timeout")
-	if _game != null and is_instance_valid(_game):
-		_game.queue_free()
-	Support.cleanup(PREFIX)
+	await _release_fixture()
 	print(_report(false))
 	quit(2)
+
+
+# 模拟空格键：先按下再松开，与 _key_b 一致
+func _key_space() -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_SPACE
+		ev.physical_keycode = KEY_SPACE
+		ev.pressed = down
+		root.push_input(ev, true)
+
+# 自然回归流程：空格居中 → 等待跟随结束 → 静置 / 同点 / 微移 / 移出
+func _natural_return() -> void:
+	# 空格触发视图居中
+	var expected := _view.focus_pan(_node0)
+	await _step("space_recenter", "viewport", _key_space, false)
+	# 等待视图停止跟随，最多 180 帧
+	var waited: int = 0
+	while _view != null and is_instance_valid(_view) and _view.following() and waited < 180:
+		await process_frame
+		waited += 1
+	# 静置采集：不产生任何输入
+	if _view.following() or _view.pan.distance_to(expected) > 1.0:
+		_errors.append("空格回正未到达玩家位置")
+	await _step("space_settled", "none", Callable(), false)
+	# 同一位置移动
+	await _step("space_same", "viewport", _motion.bind(_point), true)
+	# 向右微移一个像素
+	await _step("space_slight", "viewport", _motion.bind(_point + Vector2.RIGHT), true)
+	# 移出到角落
+	await _step("space_out", "viewport", _motion.bind(Vector2(4, 4)), true)
+
+# 释放夹具：断开自身信号、释放场景、销毁运行状态并清理临时数据（退出时调用一次）
+func _release_fixture() -> void:
+	var game_ref: WeakRef = weakref(_game) if is_instance_valid(_game) else null
+	var run_ref: WeakRef = weakref(_run) if _run != null else null
+	if is_instance_valid(_view):
+		if _view.gui_input.is_connected(_on_gui):
+			_view.gui_input.disconnect(_on_gui)
+		if _view.node_hovered.is_connected(_on_hovered):
+			_view.node_hovered.disconnect(_on_hovered)
+		_view.stop_follow()
+	# GameDirector._exit_tree 负责解环和 dispose，采集器只释放自己的引用。
+	_view = null
+	_map = null
+	_run = null
+	if is_instance_valid(_game):
+		_game.queue_free()
+	_game = null
+	await _frames(4)
+	Support.cleanup(PREFIX)
+	await _frames(2)
+	_cleanup = {"game_alive": game_ref != null and game_ref.get_ref() != null,
+		"run_alive": run_ref != null and run_ref.get_ref() != null}
+	if _cleanup["game_alive"] or _cleanup["run_alive"]:
+		_errors.append("收尾后仍有场景或局引用")
