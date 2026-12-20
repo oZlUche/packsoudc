@@ -9,6 +9,14 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch-five-659"></a>
+## 12 月 20 日 · 地图悬停交件与五线补单
+
+接 #2731。五线 [#2732](https://github.com/oZlUche/packsoudc/pull/2732) 同会话 `6af515ed0d` 认领 `a4d06cb6c` 后交 MOD-654。可测代码 [56c34b1af](https://github.com/oZlUche/packsoudc/commit/56c34b1af9d98204f299f2ce6079954a0a1e5906)，交件头 [4098a4780](https://github.com/oZlUche/packsoudc/commit/4098a47807be117a8980f0c672e8135d52fbda73) 仅补交接记录，仍回 [#1838](https://github.com/oZlUche/packsoudc/pull/1838)。云端复跑另记，候选不放行。
+
+- 五线剩 657、658，补 MOD-659 后 **2 → 3**。按 [MOD-657](发布/模块化核查与分批改造.md#m657) → [MOD-658](发布/模块化核查与分批改造.md#m658) → [MOD-659](发布/模块化核查与分批改造.md#m659) 一次只领一单。659 核饮用果酒后的开战属性轴，独立从固定基线取件，不等其他分支验收。
+- 一线、四线各 3 → 3，二、三线暂停。在岗合计 8 → 9。[独立储备](发布/任务储备.md#reserve65) 3 → 3，659 转五线，新增 [MOD-660](发布/任务储备.md#m660)，525、527 后排。草案 1（T33 暂停），预留 0，原增线批次不重开。
+
 <a id="resume-five-655"></a>
 ## 12 月 20 日 · 五线恢复，MOD-655 交件与接续
 
