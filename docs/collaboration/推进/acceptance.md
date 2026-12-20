@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="replay-five-664-665"></a>
+## 12 月 20 日 · 五线云端复跑 · 整包输入与仓库滚动补证
+
+接 [#2756](https://github.com/oZlUche/packsoudc/pull/2756)。[实测报告与两轮证据](../../reports/testing/2026-12-20-mod-664-665-replay.md)
+
+- [MOD-664 #2749](https://github.com/oZlUche/packsoudc/pull/2749) 解析恢复。两路每轮 86 步逐行相同，首差在第 72 步（从 0 计）。请五线原单区分按下记起点与移动满 6 像素激活，保留移动激活、右键撤框及预选保留断言，交新 SHA。仅补工具证据。
+- [MOD-665 #2752](https://github.com/oZlUche/packsoudc/pull/2752) 坐标校准通过。静止下滚后预览 (3,1)，实物落在当前格 (3,2)，同点再移动则一致。请检验线在 #1838 正常仓库界面独立复核可见轮廓和落点，暂不派修。
+- 五线在手 [MOD-666 #2755](https://github.com/oZlUche/packsoudc/pull/2755)，待接 667、668、669。一、四线各 3，二、三线暂停。独立储备 3，未派草案 1（T33 暂停），预留 0。
+
 <a id="dispatch-five-669"></a>
 ## 12 月 20 日 · 五线接手无包格落地与拒收，补发 MOD-669
 
