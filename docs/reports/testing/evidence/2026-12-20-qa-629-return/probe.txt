@@ -1,0 +1,105 @@
+extends SceneTree
+func _initialize():
+	call_deferred("go")
+func go():
+	for loops in [0,2]:
+		var r=preload("res://tests/run/test_level_372.gd")._start(4)
+		r.event_defs=EventPlacer.load_all()
+		r.selected_faith=&"nature"
+		var lv=LevelModule.of(r)
+		var cards=lv.offer()
+		print("CASE ",loops," seed=",r.run_seed," ",cards," pick=",lv.pick(cards.find(&"god_nature_near")))
+		var ev=r.events
+		ev.battle_finished.connect(func(n,res,won):
+			print("BATTLE ",n.id," compiled=",ev.last_battle.player.max_hp," hp=",res.initial.sides[0].resources.hp," duration=",res.duration," won=",won))
+		var path=[13,12,11]
+		for j in loops: path.append_array([12,11])
+		path.append(21)
+		for id in path:
+			if ev.pending_event()!=null: print("BLOCK"); quit(2); return
+			var n=r.map.get_node(id)
+			var pos=r.travel.current_id
+			if not r.step_to(id): print("STOP ",id); quit(3); return
+			if not ev.pending_battle.is_empty(): ev.start_pending_battle()
+			print("STEP ",pos,"->",id," ",n.type," clock=",r.travel.clock.total," near=",lv.god_state.get(NatureCyclePerk.NEAR_KEY,0)," cash=",r.wallet.balance," vit=",r.vitality.current," visited=",n.is_visited())
+			var e=ev.pending_event()
+			if e!=null:
+				for i in e.options.size():
+					var opt=e.options[i]
+					print("OPTION ",i," ",opt.label," ",opt.outcomes.size())
+					if i==e.options.size()-1 and ev.option_state(i).ok:
+						print("CHOOSE ",i," ",ev.choose(i)," visited=",n.is_visited())
+						break
+	print("DONE")
+	quit()
+
+===== exit 0 =====
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+CASE 0 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_near
+BATTLE 13 compiled=1600000 hp=[160, 160] duration=102000 won=false
+STEP 3->13 elite clock=1 near=0 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 near=35.0 cash=0 vit=1 visited=false
+OPTION 0 撬出金属余料（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}） 3
+OPTION 1 拆取结实木料（倒计时 −{pass_time_actions}，木材料 ×{give_pool_item_count}） 3
+OPTION 2 不拆 0
+CHOOSE 2 true visited=true
+STEP 12->11 rest clock=3 near=70.0 cash=0 vit=1 visited=false
+OPTION 0 倒计时 −{pass_time_actions}，回 {rest_restore} 点体力 2
+OPTION 1 倒计时 −{pass_time_actions}，回 {rest_total} 点体力 3
+OPTION 2 倒计时 −{pass_time_actions}，削箭：没满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}% 2
+OPTION 3 献祭或特殊操作，二选一 1
+OPTION 4 倒计时 −{pass_time_actions}，在神坛前祷告，得一点经验值 2
+OPTION 5 献祭 2
+OPTION 6 三件道具熔成一枚铸牌 1
+OPTION 7 不算用掉 0
+CHOOSE 7 true visited=false
+BATTLE 21 compiled=2300000 hp=[300, 300] duration=120000 won=false
+STEP 11->21 battle clock=4 near=0 cash=0 vit=0 visited=true
+CASE 2 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_near
+BATTLE 13 compiled=1600000 hp=[160, 160] duration=102000 won=false
+STEP 3->13 elite clock=1 near=0 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 near=35.0 cash=0 vit=1 visited=false
+OPTION 0 撬出金属余料（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}） 3
+OPTION 1 拆取结实木料（倒计时 −{pass_time_actions}，木材料 ×{give_pool_item_count}） 3
+OPTION 2 不拆 0
+CHOOSE 2 true visited=true
+STEP 12->11 rest clock=3 near=70.0 cash=0 vit=1 visited=false
+OPTION 0 倒计时 −{pass_time_actions}，回 {rest_restore} 点体力 2
+OPTION 1 倒计时 −{pass_time_actions}，回 {rest_total} 点体力 3
+OPTION 2 倒计时 −{pass_time_actions}，削箭：没满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}% 2
+OPTION 3 献祭或特殊操作，二选一 1
+OPTION 4 倒计时 −{pass_time_actions}，在神坛前祷告，得一点经验值 2
+OPTION 5 献祭 2
+OPTION 6 三件道具熔成一枚铸牌 1
+OPTION 7 不算用掉 0
+CHOOSE 7 true visited=false
+STEP 11->12 event clock=4 near=70.0 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=5 near=105.0 cash=0 vit=1 visited=false
+OPTION 0 倒计时 −{pass_time_actions}，回 {rest_restore} 点体力 2
+OPTION 1 倒计时 −{pass_time_actions}，回 {rest_total} 点体力 3
+OPTION 2 倒计时 −{pass_time_actions}，削箭：没满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}% 2
+OPTION 3 献祭或特殊操作，二选一 1
+OPTION 4 倒计时 −{pass_time_actions}，在神坛前祷告，得一点经验值 2
+OPTION 5 献祭 2
+OPTION 6 三件道具熔成一枚铸牌 1
+OPTION 7 不算用掉 0
+CHOOSE 7 true visited=false
+STEP 11->12 event clock=6 near=105.0 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=7 near=140.0 cash=0 vit=1 visited=false
+OPTION 0 倒计时 −{pass_time_actions}，回 {rest_restore} 点体力 2
+OPTION 1 倒计时 −{pass_time_actions}，回 {rest_total} 点体力 3
+OPTION 2 倒计时 −{pass_time_actions}，削箭：没满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}% 2
+OPTION 3 献祭或特殊操作，二选一 1
+OPTION 4 倒计时 −{pass_time_actions}，在神坛前祷告，得一点经验值 2
+OPTION 5 献祭 2
+OPTION 6 三件道具熔成一枚铸牌 1
+OPTION 7 不算用掉 0
+CHOOSE 7 true visited=false
+BATTLE 21 compiled=3000000 hp=[440, 440] duration=180000 won=false
+STEP 11->21 battle clock=8 near=0 cash=0 vit=0 visited=true
+DONE
+WARNING: 15433 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4836 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
