@@ -21,6 +21,7 @@ var adjust: Array[String] = []
 var notes: Array[String] = []
 var item_uid := -1
 var _fades_before := true
+var _size_before := Vector2i.ZERO
 ## 截图目录（空 = 不截）；只在有显示服务时有画面
 var shot_dir := ""
 var shot_tag := ""
@@ -48,6 +49,7 @@ static func make_game(r: Window, prefix: String) -> Object:
 static func open(r: Window, prefix: String, lang: String, with_item: bool) -> Object:
 	var d = new()
 	d.root = r
+	d._size_before = r.size
 	d.game = make_game(r, prefix)
 	d.flow = d.game.get("flow")
 	if d.flow.settings != null:
@@ -103,6 +105,8 @@ static func open(r: Window, prefix: String, lang: String, with_item: bool) -> Ob
 
 
 func close() -> void:
+	if _size_before != Vector2i.ZERO:
+		root.size = _size_before     # 别把窗口尺寸留给后面的套件
 	if game != null and is_instance_valid(game):
 		game.get_script().set("fades_allowed", _fades_before)
 		game.call("queue_free")
