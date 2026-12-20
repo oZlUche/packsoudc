@@ -53,7 +53,7 @@ func _main() -> void:
 		traces[mode] = rounds
 		diffs[mode] = _diff(rounds[0], rounds[1])
 	var cross := _diff(traces["push"][0], traces["direct"][0])
-	var ok := _fail == "" and cross == "" and diffs["push"] == "" and diffs["direct"] == ""
+	var ok: bool = _fail == "" and cross == "" and diffs["push"] == "" and diffs["direct"] == ""
 	_finish({"ok": ok, "first_error": _fail, "mode_diff": cross, "round_diff": diffs, "traces": traces})
 
 func _diff(a: Array, b: Array) -> String:
