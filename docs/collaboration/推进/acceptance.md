@@ -9,6 +9,15 @@
 
 [MOD-502](../qa/未解决区/QA-Entrust-Coverage.md#main519) 的异常主档覆盖有效备份已有隔离复现，尚未证明正常游戏会写出该值。取消优先派修，保留原单。无关玩法继续推进。
 
+<a id="dispatch639"></a>
+## 12 月 20 日 · 危险区、待战与进点消耗
+
+接 #2694。一线 1 → 3，补 MOD-637、639，保留已领 514，存档 523 后排。二线 2 → 3，补 MOD-635。三线 3 → 3。四线 1 → 3，补 MOD-636、638。可独立开工储备 5 → 5（635～637 转指定，638、639 直接指定，新增储备 640～642），预留 0，未派草案 1 张（T33 暂停）。 [发布表](发布/README.md#mod-batches) · [储备](发布/任务储备.md#reserve65)。
+
+- 一线 [#2691](https://github.com/oZlUche/packsoudc/pull/2691) 已交，开局质变收起再升级时外窗沿用开窗等级。副本标题随批次走，抽牌与选择一致，全量 63513 项通过。[#2696](https://github.com/oZlUche/packsoudc/pull/2696) 全量 63488 项通过。设施未开放时直接调用 upgrade_tech 仍扣 2 见识并升级，说明板没有玩家升级键。办理委托后旧页仍留说明板，切回恢复。方法与旧页显示分记，待核真实输入和旧「去办」按钮，不作已修结论。二线 [#2690](https://github.com/oZlUche/packsoudc/pull/2690) 补齐全量 63491 项，按上轮答复接续 MOD-635。[#2697](https://github.com/oZlUche/packsoudc/pull/2697) 已领出生点提示。
+- 四线 [#2692](https://github.com/oZlUche/packsoudc/pull/2692) 取实际可走停点，保留停下当步已结算的侵蚀，后段不报。合格物品确定耗尽后撤去命中提示，不确定时只说可能。显示有效行动点，落脚前后时序放明细，勿折成步数。
+- [#2695](https://github.com/oZlUche/packsoudc/pull/2695) 种子 9 直接置牌，未结休息点折返 35 → 70 → 105。副本按同局同点仅奖一次，战后不重发，升级不补差，保留未结事件入口。正式规则暂不改。空腹和该点信仰未涨不足以判断其他效果，另由 MOD-638 对账。与 [#2693](https://github.com/oZlUche/packsoudc/pull/2693) 同一来源开战时多计分开追踪。两单请原处补快速层。[#2698](https://github.com/oZlUche/packsoudc/pull/2698) 已领营地结果切语。[#2492](https://github.com/oZlUche/packsoudc/pull/2492)、[#2494](https://github.com/oZlUche/packsoudc/pull/2494) 仅补快速层，仍见基线子窗口错误 5 条，沿用原答复。
+
 <a id="dispatch634"></a>
 ## 12 月 20 日 · 开战生命、危险区与战后续搜
 
