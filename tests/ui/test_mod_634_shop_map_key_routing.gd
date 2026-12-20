@@ -6,7 +6,7 @@ extends RefCounted
 const T := preload("res://tools/mod_634_shop_map_key_routing.gd")
 
 
-static func test_config(t: TestCase) -> void:
+static func run_config(t: TestCase) -> void:
 	t.begin("开关 shop.map_key_guard：缺省开；关了 / 非布尔只停副本；未知键原样留；存读一致")
 	t.eq(Mod634Config.from({}).why(), "", "缺省开")
 	t.eq(Mod634Config.from({Mod634Config.KEY: false}).why(), "off", "关")
@@ -25,7 +25,7 @@ static func _k(code: int, down: bool = true, echo: bool = false) -> InputEventKe
 	return k
 
 
-static func test_guard(t: TestCase) -> void:
+static func run_guard(t: TestCase) -> void:
 	t.begin("副本判断：店屏在顶层才拦；只拦按下与长按重复；松开、别的键、Esc 放过")
 	var shop := [true]
 	var g := Mod634Guard.make(func() -> bool: return shop[0], [KEY_B, KEY_SPACE, KEY_F])
