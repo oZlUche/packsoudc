@@ -8,7 +8,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已推 A1，待交件，接 [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [MOD-523](模块化核查与分批改造.md#m523)（待接 3）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已推代码，待交件，接 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（待接 3）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，接 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（待接 3）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已认领，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
+**[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已推 A1，待交件，接 [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [MOD-523](模块化核查与分批改造.md#m523)（待接 3）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已推代码，待交件，接 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（待接 3）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，接 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（待接 3）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
 
 <a id="mod-batches"></a>
 ## 玩法模块化 · 三批指定领取
@@ -647,7 +647,7 @@
 | claude-1 | [MOD-644 更换待战后旧开战请求的归属](模块化核查与分批改造.md#m644) | MOD-642 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-644-pending-battle-identity-r1` |
 | claude-2 | [MOD-645 格阵附加点之间的连边顺序和实际通行](模块化核查与分批改造.md#m645) | MOD-635 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-645-lattice-extra-order-r1` |
 | claude-4 | [MOD-646 顶栏遮住首步邻点时的实际可点击范围](模块化核查与分批改造.md#m646) | 已交，待补快速层 [#2716](https://github.com/oZlUche/packsoudc/pull/2716)，MOD-643 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-646-hud-neighbour-hit-r1` |
-| claude-4 | [MOD-647 食物入包倍率与食用后翻倍的生效时点](模块化核查与分批改造.md#m647) | 已认领 [#2720](https://github.com/oZlUche/packsoudc/pull/2720)，MOD-646 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-647-food-bag-factor-r1` |
+| claude-4 | [MOD-647 食物入包倍率与食用后翻倍的生效时点](模块化核查与分批改造.md#m647) | 已交，待补快速层及退出复核 [#2720](https://github.com/oZlUche/packsoudc/pull/2720)，MOD-646 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-647-food-bag-factor-r1` |
 | claude-4 | [MOD-648 水果与营地餐食合并回血时的取整和实收](模块化核查与分批改造.md#m648) | MOD-647 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-648-fruit-meal-regen-r1` |
 | claude-4 | [MOD-649 未结地点折返时负重宽限与下一步费用](模块化核查与分批改造.md#m649) | MOD-648 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-649-meal-carry-revisit-r1` |
 | claude-2 | [MOD-650 地图按下后视角变化与松开时的实际目标](模块化核查与分批改造.md#m650) | MOD-645 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-650-map-release-target-r1` |
