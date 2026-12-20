@@ -3,8 +3,8 @@ extends SceneTree
 const Model = preload("res://core/run/mod_667/throw_velocity.gd")
 const RELEASE: Vector2 = Vector2(800.0, 320.0)
 const NOW: float = 5.0
-const ITEMS: Array[StringName] = [&"knife", &"brass_plating"]
-const WEIGHTS: Dictionary = {&"knife": 2, &"brass_plating": 6}
+const ITEMS: Array[StringName] = [&"knife", &"ironwood_branch"]
+const WEIGHTS: Dictionary = {&"knife": 6, &"ironwood_branch": 4}
 const CASES: Array[String] = ["dt_9ms", "dt_10ms", "dt_90ms", "dt_91ms", "samples_10", "stop", "reverse", "below_015h", "exact_015h", "diagonal_cap"]
 
 # 可控时间的拖拽层：固定模式强制时间，实时模式取真实时钟
@@ -63,6 +63,8 @@ func _btn(point: Vector2, button: MouseButton, down: bool) -> void:
 
 # 用空视口测量输入变换，再用独立的棋盘内坐标复核。
 func _calibrate() -> bool:
+	# 两轮均以原始窗口坐标测量，避免叠加上轮逆变换。
+	_input_map = Transform2D.IDENTITY
 	await _frames()
 	var points: Array[Vector2] = []
 	for p: Vector2 in [Vector2(4,4), Vector2(20,4), Vector2(4,20)]:
@@ -252,7 +254,7 @@ func _cancel_case(h: float, uids: Dictionary) -> Dictionary:
 	var view: InventoryView = rig["view"]
 	var drag: TimedDrag = rig["drag"]
 	var a: ItemInstance = _new_item(&"knife", uids, diffs)
-	var b: ItemInstance = _new_item(&"brass_plating", uids, diffs)
+	var b: ItemInstance = _new_item(&"ironwood_branch", uids, diffs)
 	board.place(a, Vector2i.ZERO)
 	board.place(b, Vector2i(1, 0))
 	view.grab_requested.emit(view, a.uid, Vector2.ONE * InventoryView.CELL * 0.5)
@@ -261,7 +263,7 @@ func _cancel_case(h: float, uids: Dictionary) -> Dictionary:
 	drag.cancel()
 	if board.get_item(a.uid) != a or a.origin != Vector2i.ZERO or not drag._motion.is_empty():
 		diffs.append("cancel_not_restored")
-	var row: Dictionary = {"mode": "fixed", "case": "cancel_then_other", "item": "brass_plating", "h": h, "uid": b.uid, "cancel_uid": a.uid}
+	var row: Dictionary = {"mode": "fixed", "case": "cancel_then_other", "item": "ironwood_branch", "h": h, "uid": b.uid, "cancel_uid": a.uid}
 	row["cancel_samples"] = _j(prior)
 	row["motion_after_cancel"] = (drag._motion as Array).size()
 	view.grab_requested.emit(view, b.uid, Vector2(1.5, 0.5) * InventoryView.CELL)
@@ -272,7 +274,7 @@ func _cancel_case(h: float, uids: Dictionary) -> Dictionary:
 	var samples: Array = (drag._motion as Array).duplicate(true)
 	if not drag.drop_at(RELEASE) or board.get_item(a.uid) != a:
 		diffs.append("swap_identity")
-	_collect(row, rig, b, _db.get_def(&"brass_plating"), samples, RELEASE, h, false, diffs)
+	_collect(row, rig, b, _db.get_def(&"ironwood_branch"), samples, RELEASE, h, false, diffs)
 	_free_rig(rig)
 	return row
 
