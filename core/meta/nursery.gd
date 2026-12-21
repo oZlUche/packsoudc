@@ -333,6 +333,11 @@ static func advance(meta: MetaState, run_id: String) -> bool:
 ## 收获第 [param i] 片熟了的全部：都放进仓库才算，放不下整体退回、地里照旧。
 ## 返回 {"why": 原因（空 = 收了）, "crop": 收的第一种作物, "crops": {作物: 几株}, "items": 几件}
 static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
+	return _harvest(meta, i, items, [] as Array[ItemInstance])
+
+
+## 普通收获与复种共用一个生成顺序。单独保留普通产物实物，额外收成不能用作种苗。
+static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Array[ItemInstance]) -> Dictionary:
 	var out := {"why": "", "crop": "", "crops": {}, "items": 0}
 	if meta == null or items == null or meta.nursery.field(i) == null:
 		out["why"] = WHY_UNKNOWN
@@ -345,6 +350,7 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 	var rng := RandomNumberGenerator.new()     # 355：少量额外收成，按流水号定（同一档读回来收一样多）
 	rng.seed = hash([n.seq, i, "bonus"])
 	var defs: Array[ItemDef] = []
+	var extras := {}
 	var crops := {}
 	var first := ""
 	for unit in ripe:
@@ -358,6 +364,7 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 		var bonus: Dictionary = spec.get("bonus", {})
 		var bd := items.get_def(StringName(bonus.get("id", &""))) if not bonus.is_empty() else null
 		if bd != null and rng.randf() < float(bonus.get("chance", 0.0)):
+			extras[defs.size()] = true
 			defs.append(bd)
 	var added: Array[ItemInstance] = []
 	for d in defs:
@@ -371,6 +378,8 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 					meta.warehouse.remove(a.uid)
 			out["why"] = WHY_FULL
 			return out
+		if not extras.has(added.size()):
+			regular.append(inst)
 		added.append(inst)
 	var g := n.field(i)
 	for unit in ripe:
@@ -382,6 +391,99 @@ static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
 	out["items"] = added.size()
 	meta.changed.emit()
 	return out
+
+
+## 预览只读，不分配 UID，不抽额外奖励。成熟株的身份、位置及朝向构成提交凭据。
+static func replant_quote(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
+	if meta == null or items == null or meta.nursery.field(i) == null:
+		return {"why": WHY_UNKNOWN}
+	var n := meta.nursery
+	var rows: Array[Dictionary] = []
+	var net := 0
+	var seeds := 0
+	for unit in n.ripe_units(i):
+		var crop := n.crop_of(unit.uid)
+		var spec: Dictionary = CROPS.get(crop, {})
+		if spec.is_empty() or unit.def == null or unit.def != _product(crop, items):
+			return {"why": WHY_UNKNOWN}
+		if spec.has("food") and not meta.canteen_open():
+			return {"why": WHY_CANTEEN}
+		var need: Dictionary = spec["seed"]
+		var keep := int(need.get(unit.def.id, 0))
+		var amount := int(spec["yield"])
+		if amount < 1 or int(spec["runs"]) < 1 or keep > amount or (not need.is_empty() and (keep < 1 or need.size() != 1)):
+			return {"why": WHY_SEED}
+		seeds += keep
+		net += amount - keep
+		rows.append({"uid": unit.uid, "crop": crop, "at": unit.origin, "rot": unit.rotation, "keep": keep})
+	if rows.is_empty():
+		return {"why": WHY_UNRIPE}
+	return {"why": "", "plot": i, "seq": n.seq, "rows": rows, "net": net, "seeds": seeds}
+
+
+## 仅在副本上执行。先装下全部收成，再从本批普通实物扣种，免费作物也要复种。
+static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected: Dictionary) -> Dictionary:
+	var quote: Dictionary = replant_quote(meta, i, items)
+	if String(quote.get("why", "")) != "" or quote != expected:
+		return {"why": "stale"}
+	var rows: Array = quote.get("rows", [])
+	var regular: Array[ItemInstance] = []
+	var got: Dictionary = _harvest(meta, i, items, regular)
+	if String(got.get("why", "")) != "":
+		return got
+	var cursor: int = 0
+	var seeds_total: int = 0
+	for row: Dictionary in rows:
+		var crop: StringName = row["crop"]
+		var spec: Dictionary = CROPS[crop]
+		var keep: int = row["keep"]
+		var yield_count := int(spec["yield"])
+		if cursor + yield_count > regular.size():
+			return {"why": WHY_SEED}
+		var product_id: StringName = StringName(spec["product"])
+		for k: int in range(cursor, cursor + yield_count):
+			var produced: ItemInstance = regular[k]
+			if produced == null or produced.def == null or StringName(produced.def.id) != product_id:
+				return {"why": WHY_SEED}
+		for k: int in range(cursor, cursor + keep):
+			var target: ItemInstance = regular[k]
+			if target.is_locked_by_player():
+				return {"why": WHY_SEED}
+			var removed: ItemInstance = null
+			if meta.canteen.store.has_item(target.uid):
+				removed = meta.canteen.store.remove(target.uid)
+			elif meta.warehouse.has_item(target.uid):
+				removed = meta.warehouse.remove(target.uid)
+			if removed == null or not is_same(removed, target):
+				return {"why": WHY_SEED}
+		cursor += yield_count
+		seeds_total += keep
+	if cursor != regular.size():
+		return {"why": WHY_SEED}
+	if seeds_total != int(quote.get("seeds", -1)) or regular.size() - seeds_total != int(quote.get("net", -1)):
+		return {"why": WHY_SEED}
+	for entry: Dictionary in rows:
+		var crop: StringName = entry["crop"]
+		var def := _product(crop, items)
+		var spec: Dictionary = CROPS[crop]
+		var at: Vector2i = entry["at"]
+		var rot: int = entry["rot"]
+		var inst: ItemInstance = ItemInstance.create(def, rot)
+		if inst == null:
+			return {"why": WHY_SEED}
+		inst.uid = meta.allocate_uid()
+		if not meta.nursery.field(i).place(inst, at, rot):
+			return {"why": WHY_ROOM}
+		meta.nursery.growth[inst.uid] = {"crop": String(crop), "left": int(spec["runs"])}
+	var gross: int = int(got.get("items", 0))
+	var bonus: int = gross - regular.size()
+	if bonus < 0:
+		return {"why": WHY_SEED}
+	got["items"] = gross - seeds_total
+	got["bonus"] = bonus
+	got["seeds"] = seeds_total
+	got["plants"] = rows.size()
+	return got
 
 
 #region 存档
@@ -454,3 +556,16 @@ func adopt_legacy(meta: MetaState, items: ItemDatabase) -> void:
 func legacy_count() -> int:
 	return _legacy.size()
 #endregion
+
+
+## 保留后勤页绑定的网格、原有物品引用与信号。仅收种可改变占格和实例表。
+static func publish_grid(target: GridInventory, source: GridInventory) -> void:
+	for item in target.items():
+		if source.has_item(item.uid):
+			source._items[item.uid] = item
+		else:
+			item.container_id = 0
+	target._items = source._items
+	target._occ = source._occ
+	target._bag_owner = source._bag_owner
+	target.place_seq = source.place_seq
