@@ -663,7 +663,7 @@ const TEXT := {
 	"card.desc_weapon_cost": {"zh": "武器每次出手消耗的耐力。", "en": "Stamina spent per weapon attack."},
 	"card.desc_crit_chance": {"zh": "一次伤害打出暴击的机会。", "en": "Chance for a hit to crit."},
 	"card.desc_crit_damage": {"zh": "暴击时伤害乘这么多。", "en": "Damage multiplier on a crit."},
-	"card.desc_carry": {"zh": "负重上限越高，能背的东西越多。进入吃力状态后，出手和耐力回复都会变慢。", "en": "A higher Load limit lets you carry more. Becoming Burdened slows attacks and Stamina recovery."},
+	"card.desc_carry": {"zh": "负重上限越高，能背的东西越多。进入吃力状态后，耐力回复会变慢。", "en": "A higher Load limit lets you carry more. Becoming Burdened slows Stamina recovery."},
 	"card.desc_vitality": {"zh": "体力在各场战斗之间保留。战斗失利可能损失体力，体力耗尽就会战败。", "en": "Vitality carries over between battles. Losing a fight can cost Vitality. If it runs out, your run ends in defeat."},
 	# ui/game/level_up_panel.gd、ui/hud/widgets/level_widget.gd（372）
 	"level.title": {"zh": "升到 %d 级", "en": "Level %d"},
