@@ -1,6 +1,7 @@
 ## 固定试摆桌。使用独立试件，不授予角色、配方或局内物品。
 extends CenterContainer
 
+const Duel := preload("res://core/battle/star_duel.gd")
 const Board := preload("res://core/inventory/star_board.gd")
 const Trial := preload("res://core/inventory/star_trial.gd")
 const SYMBOL := {"A":"地", "B":"水", "C":"火", "D":"风", "":"·"}
@@ -12,6 +13,7 @@ var calibration := 0
 var rank_button: Button
 var board := Board.new()
 var trial := Trial.new()
+var opening_armor := 0.0
 var selected := "A"
 var serial := 0
 var grid := GridContainer.new()
@@ -68,7 +70,7 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.button_pressed = true
 		toggles.add_child(b)
-	box.add_child(UiTheme.make_button("试战    ·    负重 36 / 48    ·    治疗 5    ·    直击 100    ·    耗耐 5", simulate))
+	box.add_child(UiTheme.make_button("试战    ·    负重 36 / 48    ·    受击 75    ·    治疗 5    ·    直击 100    ·    耗耐 5", simulate))
 	box.add_child(result)
 	select_tool("A", "地")
 	demo()
@@ -186,7 +188,13 @@ func refresh() -> void:
 
 func simulate() -> void:
 	var lines := board.lines()
-	trial.start(effective(lines, trial.resolve(lines), true), 36, 48)
+	var hits := effective(lines, trial.resolve(lines), true)
+	var duel := Duel.new(hits, 36, 48, db.get_def(&"shortsword"))
+	opening_armor = StatMath.to_float(duel.opening)
+	var guard := duel.receive(75 * StatMath.ONE)
+	var healed := duel.effects.heal(5 * StatMath.ONE)
+	var strike := duel.attack(5 * StatMath.ONE, 100 * StatMath.ONE)
 	refresh()
-	result.text = "开场护甲 %.1f    ·    实回 %d    ·    直击 %.1f    ·    返耐 %d" % [
-		trial.armor, trial.heal(5, 50), trial.weapon_hit(100), trial.paid_weapon(5)]
+	result.text = "开场护甲 %.1f    ·    硬撑 %.2f    ·    实回 %.1f    ·    直击 %.1f    ·    返耐 %.1f" % [
+		StatMath.to_float(duel.opening), StatMath.to_float(guard), StatMath.to_float(healed),
+		StatMath.to_float(strike.get("damage", 0)), StatMath.to_float(strike.get("refund", 0))]

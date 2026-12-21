@@ -2,7 +2,7 @@
 extends RefCounted
 
 const Matcher := preload("res://core/inventory/star_match.gd")
-const NAMES := {"AA": "石座", "BB": "细流", "CC": "蓄燃", "DD": "顺风", "ABA": "负重前行"}
+const NAMES := {"AA": "石座", "BB": "细流", "CC": "蓄燃", "DD": "顺风", "ABA": "负重前行", "BAB": "硬撑"}
 var disabled := {}
 var armor := 0.0
 var heal_bonus := 0
