@@ -47,7 +47,7 @@
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1 | [MOD-644](发布/模块化核查与分批改造.md#m644) → [MOD-651](发布/模块化核查与分批改造.md#m651) → [MOD-523](发布/模块化核查与分批改造.md#m523) | 3 |
+| claude-1 | MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1 | [MOD-644](发布/模块化核查与分批改造.md#m644) → [MOD-651](发布/模块化核查与分批改造.md#m651) → [RUN-STAR-09](发布/RUN-STAR-09.md) → [MOD-523](发布/模块化核查与分批改造.md#m523) | 4 |
 | claude-2 | MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单 | 保留原归属，暂停领取。[MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) → [MOD-653](发布/模块化核查与分批改造.md#m653) | 暂停，不计 |
 | claude-3 | MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703) | 保留原归属，暂停领取。[MOD-561](发布/模块化核查与分批改造.md#m561) → [MOD-559](发布/模块化核查与分批改造.md#m559) → [MOD-560](发布/模块化核查与分批改造.md#m560) | 暂停，不计 |
 | claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | [MOD-648](发布/模块化核查与分批改造.md#m648) → [MOD-649](发布/模块化核查与分批改造.md#m649) → [MOD-652](发布/模块化核查与分批改造.md#m652) | 3 |
