@@ -1,6 +1,11 @@
 ## 固定试摆桌。使用独立试件，不授予角色、配方或局内物品。
 extends CenterContainer
 
+const Move := preload("res://core/inventory/star_move.gd")
+const Forecast := preload("res://core/inventory/star_forecast.gd")
+const NO_CELL := Vector2i(-1, -1)
+var source := NO_CELL
+
 const Snapshot := preload("res://core/inventory/star_snapshot.gd")
 const Layout := preload("res://core/battle/star_layout.gd")
 const Loadout := preload("res://core/battle/star_loadout.gd")
@@ -40,6 +45,8 @@ func _ready() -> void:
 		var key: String = layouts[model]
 		models.add_child(UiTheme.make_button(model, reset.bind(key)))
 	models.add_child(UiTheme.make_button("一键试摆", demo))
+	models.add_child(UiTheme.make_button("移动整件", select_tool.bind("move", "移动整件")))
+	models.add_child(UiTheme.make_button("取消移动", cancel_move))
 	var tools := HBoxContainer.new()
 	box.add_child(tools)
 	var modes := {"地":"A", "水":"B", "火":"C", "风":"D", "地 / 水":"AB", "风长件":"DD", "旋转":"turn", "移除":"erase"}
@@ -98,11 +105,13 @@ func _read(text: String) -> String:
 
 
 func select_tool(mode: String, title: String) -> void:
+	cancel_move()
 	selected = mode
 	choice.text = "当前工具  " + title + "    ·    点击格子操作，同编号为同一件。下方按键可停用配方。"
 
 
 func reset(model: String) -> void:
+	source = NO_CELL
 	board = Board.new(model)
 	identities.clear()
 	serial = 0
@@ -114,6 +123,8 @@ func reset(model: String) -> void:
 		for x in board.size.x:
 			var b := UiTheme.make_button("", edit.bind(Vector2i(x, y)))
 			b.custom_minimum_size = Vector2(92, 72)
+			b.mouse_entered.connect(preview_move.bind(Vector2i(x, y)))
+			b.mouse_exited.connect(clear_preview)
 			grid.add_child(b)
 	refresh()
 
@@ -128,10 +139,64 @@ func demo() -> void:
 	refresh()
 
 
+func cancel_move() -> void:
+	if source != NO_CELL:
+		source = NO_CELL
+		refresh()
+
+
+func clear_preview() -> void:
+	if source != NO_CELL:
+		refresh()
+
+
+func preview_move(target: Vector2i) -> void:
+	if source == NO_CELL:
+		return
+	var projected := Move.project(board, source, target)
+	if projected == null:
+		refresh()
+		result.text = "此处放不下，请另选落点或取消移动。"
+		return
+	var lines := projected.lines()
+	var prediction := Forecast.forecast(lines, trial, distance, calibration)
+	var moved := board.uid_at(source)
+	for i in grid.get_child_count():
+		var cell := Vector2i(i % grid.columns, floori(float(i) / grid.columns))
+		var button := grid.get_child(i) as Button
+		button.modulate = Color.AQUAMARINE if projected.uid_at(cell) == moved else Color.GRAY
+	status.text = "落点预览    /    下次试战"
+	for i in lines.size():
+		var hit: Dictionary = prediction.hits[i]
+		var steps: int = prediction.remaining[i]
+		var name := "休眠" if steps > 0 else "未连成"
+		if not hit.is_empty():
+			name = Trial.NAMES[hit.id]
+			for key in hit.extra:
+				name += "  %s +%d" % [SYMBOL[key], hit.extra[key]]
+		if steps > 0:
+			name += "  余 %d 步" % steps
+		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
+	result.text = "点击确认移位。取消移动将保留原盘面。"
+
+
 func edit(cell: Vector2i) -> void:
 	var uid := board.uid_at(cell)
 	var ok := true
 	match selected:
+		"move":
+			if source == NO_CELL:
+				if uid == 0:
+					result.text = "请先点选一件物品。"
+					return
+				source = cell
+			else:
+				var projected := Move.project(board, source, cell)
+				if projected == null:
+					preview_move(cell)
+					return
+				board = projected
+				source = NO_CELL
 		"turn": ok = board.rotate(uid)
 		"erase":
 			board.remove(uid)
@@ -189,6 +254,8 @@ func refresh() -> void:
 		b.tooltip_text = Names.of(db.get_def(identities[uid])) if identities.has(uid) else ""
 		var on_line := cell.y == (0 if board.size.y == 2 else 1) or (board.size.y > 2 and cell.x == 1) or (board.size.y == 4 and cell.x == cell.y)
 		b.modulate = Color.WHITE if on_line else Color(0.6, 0.6, 0.6)
+		if source != NO_CELL and uid == board.uid_at(source):
+			b.modulate = Color.GOLD
 	var lines := board.lines()
 	var hits := trial.resolve(lines)
 	var active := effective(lines, hits, false)
@@ -204,9 +271,12 @@ func refresh() -> void:
 			name += "  /  当前%s，余 %d 步" % [current, distance.remaining(i)]
 		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
 	result.text = "盘面对战按实物计重，匕首、短剑与磨刀石按位置生效。远置开关仅影响固定对战。"
+	if source != NO_CELL:
+		result.text = "选中 %d 号，悬停预览，点击落点确认。" % board.uid_at(source)
 
 
 func simulate() -> void:
+	cancel_move()
 	var lines := board.lines()
 	var hits := effective(lines, trial.resolve(lines), true)
 	var duel := Duel.new(hits, 36, 48, db.get_def(&"shortsword"))
@@ -226,11 +296,13 @@ func toggle_stone() -> void:
 
 
 func battle(weapon: StringName) -> BattleResult:
+	cancel_move()
 	var player := Loadout.compile_side(db, 0, weapon, true, stone_button.button_pressed, false)
 	return _fight(player, 36)
 
 
 func battle_layout() -> BattleResult:
+	cancel_move()
 	var snapshot := Snapshot.capture(board, identities, db)
 	if snapshot.is_empty():
 		result.text = "装备与盘面不一致，请重新摆放。"
