@@ -10,9 +10,11 @@ var hit_percent := 0
 var refund := 0
 
 
-func resolve(lines: Array) -> Array:
+func resolve(lines: Array, only: String = "") -> Array:
 	var recipes := []
 	for pattern in NAMES:
+		if only != "" and pattern != only:
+			continue
 		recipes.append({"id": pattern, "pattern": pattern, "boost": pattern,
 			"learned": true, "available": true, "enabled": not disabled.has(pattern)})
 	return Matcher.resolve(lines, recipes)
