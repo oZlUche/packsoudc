@@ -48,16 +48,22 @@ aside{gap:5px}aside button{padding:7px 8px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;min-height:0}
 .rows,.detail{overflow:auto;scrollbar-color:#81988c #e4e9e3}
 .rows{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:calc((100% - 14px)/2);gap:14px 12px;scroll-snap-type:y proximity;scrollbar-gutter:stable;padding-right:6px;align-content:start}
-.book .tile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;text-align:left;background:#fffefa;border:1px solid #acbfb3;border-radius:8px;padding:8px 10px;scroll-snap-align:start}
-.tile.selected{border-color:#175949;box-shadow:inset 0 0 0 2px #175949}
-.tile.locked{background:#eff1ed;color:#56665d;border-style:dashed}
-.tile.unused::after{content:"";position:absolute;inset:0;background:rgba(21,37,35,.28);border-radius:7px;pointer-events:none}
-.tile strong{font-size:21px;text-align:center;line-height:30px}
-.art{position:relative;flex:0 0 calc(50% + 9px);background:#e1e9e2;border-radius:4px;display:grid;place-items:center}
-.art img{width:68px;height:68px;opacity:.8;object-fit:contain}
-.art small{position:absolute;top:6px;left:8px;color:#31493f;font-size:15px}
-.locked .art{background:#e0e3de;color:#748177}
-.locked .art svg{width:42px;height:42px}
+.book .tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;min-width:0;text-align:left;background:#24363d;color:#fffdf4;border:0;border-radius:8px;overflow:hidden;padding:0 12px 12px;scroll-snap-align:start;isolation:isolate}
+.tile>*{pointer-events:none}
+.tile.selected,.tile:focus-visible{outline:3px solid #d7963a;outline-offset:-3px}
+.tile::before,.tile.unused::after{content:"";position:absolute;inset:0;pointer-events:none}
+.tile::before{background:linear-gradient(transparent 27%,rgba(10,21,30,.12) 40%,rgba(10,21,30,.82) 65%,rgba(10,21,30,.96));z-index:-1}
+.tile.unused::after{background:rgba(9,19,24,.33)}
+.tile strong{font-size:22px;line-height:30px;text-shadow:0 1px 3px #162323}
+.art{position:absolute;inset:0;z-index:-2}
+.art svg{width:100%;height:100%;display:block}
+.art img{position:absolute;top:17%;left:30%;width:40%;height:33%;object-fit:contain}
+.tile .badge{position:absolute;top:9px;left:10px;font-size:15px;line-height:24px;padding:0 8px;border-radius:4px;background:#101f2ad9;color:white}
+.tile.up .badge{background:#ffe5a0;color:#422e19}
+.tile.locked .art{background:linear-gradient(155deg,#637477,#263541);color:#edece2;display:grid;place-items:center}
+.tile.locked .art svg{width:45px;height:45px;margin-bottom:77px}
+.tile .snippet{min-height:63px}
+.tile .metrics{height:63px}
 .book:not(.showStats) .metrics,.book:not(.showStats) .stats,.book:not(.showStats) [data-sort],.detail[hidden],.showStats .tile:not(.locked) .snippet{display:none}
 #statsToggle[aria-pressed=true]{background:#21574e;color:white}
 .detail{position:absolute;width:420px;max-height:650px;z-index:9;box-shadow:0 6px 26px #162b2840}
@@ -65,7 +71,7 @@ aside{gap:5px}aside button{padding:7px 8px}
 .detail details[open]{min-height:110px}
 
 .tile .snippet{font-size:16px;line-height:21px;flex-shrink:0;display:-webkit-box;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.tile .metrics{display:flex;justify-content:space-between;margin-top:auto;text-align:center;padding:9px 0 6px;border-top:1px solid #cdd7cf;font-size:16px;font-variant-numeric:tabular-nums}
+.tile .metrics{display:flex;justify-content:space-between;text-align:center;padding:9px 0 6px;border-top:1px solid #ffffff50;font-size:16px;font-variant-numeric:tabular-nums}
 .metrics b{display:block;margin-top:3px}
 .book .switch{display:flex;gap:8px}
 .switch button{flex:1}
@@ -148,7 +154,7 @@ function cardsFor(i){
 function showBook(){
  statsOn=false;library=cardsFor(pick);filter=0;type='全部';bookOpen=true;sortKey='';asc=false;
  for(const el of $('ui').children)el.inert=true;
- $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><small id="groupCount"></small><i></i><button id="statsToggle" aria-pressed="false">显示战绩</button><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="rows" id="rows"></div><div class="detail" id="detail" hidden></div></div><small id="guide">阴影表示已解锁但未选择，锁形图标表示未解锁。悬浮查看详情，点击固定。↑ 可切换升级版。</small></div></div>');
+ $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><small id="groupCount"></small><i></i><button id="statsToggle" aria-pressed="false">显示战绩</button><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="rows" id="rows"></div><div class="detail" id="detail" hidden></div></div><small id="guide">悬浮查看详情。左键点击带 ↑ 或 ↓ 的牌切换版本。阴影表示尚未选择，锁形图标表示未解锁。</small></div></div>');
  listen();drawBook();$('closeBook').focus()
 }
 function closeBook(){hideDetail();
@@ -166,13 +172,35 @@ function condition(c){
  if(c.pre)return '本局先选「'+label(c.pre)+'」';
  return '奉'+gods[pick][1]+'出征，进入'+(c.kind==='质变'?'质变':'普通')+'选牌';
 }
+// 仅供布局检查的矢量占位场景，按母牌保持构图。
+function art(c){
+ const k=baseId(c),id='sky_'+k,up=c.kind==='升级',sun=pick===2;
+ let seed=[...k].reduce((s,t)=>(s*31+t.charCodeAt(0))>>>0,13);
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const moon=sun&&/moon|lunar|_dawn$|night|shift|stars|veil|frost/.test(k);
+ const dusk=/dusk|_rest|eternal_day/.test(k);
+ const [top,low,far,mid,ink]=moon?['#172342','#75b4cc','#475f84','#2b4369','#142844']:dusk?['#742f50','#ffbd6a','#ae5150','#73344a','#331c37']:sun?['#b95d38','#ffe497','#d68c4e','#985034','#462f32']:[
+ ['#61263c','#ffa36a','#b1554a','#7f3538','#34202d'],['#164e55','#c7e9a1','#609474','#346f60','#132f39'],[],['#4b446d','#efbc91','#886371','#574461','#292a40'],[],['#4a554b','#efd297','#ac8854','#72533b','#362e32']][pick];
+ const x=67+Math.round(rnd()*68),y=dusk?110:76+Math.round(rnd()*19),r=dusk?48:moon?32:38;
+ const light=moon?'#e1f8ff':'#fff4bf';
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const ridge=(h,fill)=>'<path fill="'+fill+'" d="M-5 280 '+repeat(11,i=>'L'+(i*21-5)+' '+Math.round(h+rnd()*44-22))+' V280Z"/>';
+ const stars=repeat(moon?30:8,i=>'<path transform="translate('+Math.round(rnd()*200)+' '+Math.round(rnd()*110)+') scale('+(i%6?.4:1)+')" fill="'+light+'" d="M0 -5L1 -1L4 0L1 1L0 5L-1 1L-4 0L-1 -1Z"/>');
+ const trees=repeat(24,()=>{
+  const tx=rnd()*200,ty=166-28*Math.abs(tx-100)/100+rnd()*27;
+  return '<path transform="translate('+tx+' '+ty+') scale('+(rnd()*.85+.28)+')" fill="'+ink+'" d="M0 -46L-8 -22L-4 -24L-13 -6L-7 -8L-16 7H-2V30H2V7H16L7 -8L13 -6L4 -24L8 -22Z"/>'
+ });
+ const rays=repeat(up?24:16,i=>'<path transform="rotate('+i*360/(up?24:16)+')" d="M-3 -'+(r+4)+'L0 -'+(r+(i%2?17:31))+'L3 -'+(r+4)+'Z"/>');
+ const disk='<g transform="translate('+x+' '+y+')" fill="'+light+'"><circle r="'+(r+12)+'" opacity=".16"/><circle r="'+r+'"/>'+(moon?(/lunar|fullmoon/.test(k)?'<circle r="26" fill="#30435f"/>':'<circle cx="12" cy="-7" r="28" fill="#354d70"/>'):'<g opacity=".55">'+rays+'</g>')+(up?'<circle r="55" fill="none" stroke="#ffe0a2" stroke-width="2"/>':'')+'</g>';
+ return '<svg viewBox="0 0 200 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+top+'"/><stop offset=".48" stop-color="'+low+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient></defs><rect width="200" height="270" fill="url(#'+id+')"/>'+stars+(sun?disk:'')+ridge(131,far)+ridge(150,mid)+ridge(177,ink)+trees+'</svg>'+(sun?'':'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">')
+}
 function tile(c){
  const locked=c.state===3,paired=family(c).length>1;
- const badge=c.kind+(paired&&c.kind!=='升级'?' ↑':'');
+ const badge=paired?(c.kind==='升级'?'升级版 ↓':c.kind+' ↑'):c.kind;
  const metric=(s,v)=>'<span>'+s+'<b>'+v+'</b></span>';
- const image=locked?'<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="7" y="17" width="26" height="19" rx="3"/><path d="M12 17V12a8 8 0 0 1 16 0v5M20 24v6"/></svg>':'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">';
+ const image=locked?'<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="7" y="17" width="26" height="19" rx="3"/><path d="M12 17V12a8 8 0 0 1 16 0v5M20 24v6"/></svg>':art(c);
  const metrics=locked?'':'<span class="metrics">'+metric('选择',c.picks)+metric('胜率',rate(c.win,c.runs))+metric('通关',rate(c.clear,c.runs))+'</span>';
- return '<button class="tile '+(locked?'locked':c.state===2?'unused':'')+'" data-key="'+c.k+'" aria-label="'+c.name+' '+statusNames[c.state]+'"><span class="art"><small>'+badge+'</small>'+image+'</span><strong>'+shortName(c)+'</strong><span class="snippet">'+(locked?condition(c):c.text)+'</span>'+metrics+'</button>'
+ return '<button class="tile '+(locked?'locked':c.state===2?'unused':'')+(c.kind==='升级'?' up':'')+'" data-key="'+c.k+'" aria-label="'+c.name+' '+statusNames[c.state]+'"><span class="art">'+image+'</span><small class="badge">'+badge+'</small><strong>'+shortName(c)+'</strong><span class="snippet">'+(locked?condition(c):c.text)+'</span>'+metrics+'</button>'
 }
 let statsOn=false,anchor=null,pinned=false,overTimer,exitTimer;
 function hideDetail(){
@@ -191,6 +219,20 @@ function reveal(b,pin=false,id=b.dataset.key){
  hideDetail();anchor=b;pinned=pin;
  $('detail').hidden=false;detail(id);placeDetail()
 }
+function flip(b,target){
+ const c=library.find(r=>r.k===b.dataset.key),pair=family(c);
+ if(pair.length<2)return pinned&&anchor===b?hideDetail():reveal(b,true);
+ const next=target?pair.find(a=>a.k===target):pair.find(a=>a.k!==c.k);
+ if(!next)return;
+ const hover=anchor===b,wasPinned=pinned;
+ hideDetail();
+ const node=document.createElement('template');node.innerHTML=tile(next);
+ const face=node.content.firstElementChild;
+ b.dataset.key=next.k;b.className=face.className;
+ b.setAttribute('aria-label',face.getAttribute('aria-label'));
+ b.replaceChildren(...face.childNodes);
+ if(hover||target)reveal(b,wasPinned||!!target)
+}
 function listen(){
  const rows=$('rows'),d=$('detail');
  rows.onpointerover=e=>{
@@ -208,9 +250,13 @@ function listen(){
  d.addEventListener('toggle',placeDetail,true);
  rows.addEventListener('scroll',()=>{
   clearTimeout(overTimer);
-  if(!anchor)return;
+  if(!pinned){
+   hideDetail();
+   overTimer=setTimeout(()=>{const b=rows.querySelector('.tile:hover');if(b&&bookOpen&&!pinned)reveal(b)},200);
+   return
+  }
   const r=anchor.getBoundingClientRect(),v=rows.getBoundingClientRect();
-  if(!pinned||r.bottom<=v.top||r.top>=v.bottom)hideDetail();else placeDetail()
+  if(r.bottom<=v.top||r.top>=v.bottom)hideDetail();else placeDetail()
  });
  rows.onfocusin=e=>{if(e.target.matches('.tile:focus-visible'))reveal(e.target)};
  $('statsToggle').onclick=()=>{
@@ -218,7 +264,7 @@ function listen(){
   const book=document.querySelector('.book');book.classList.toggle('showStats',statsOn);
   $('statsToggle').setAttribute('aria-pressed',String(statsOn));
   $('statsToggle').textContent=statsOn?'隐藏战绩':'显示战绩';
-  $('guide').textContent=statsOn?'战绩示例　·　胜率按成功撤离计算，通关率只计通过 Boss 胜利撤离。按选过此牌的已结算局数统计，同局重复选牌只增加选择次数。':'阴影表示已解锁但未选择，锁形图标表示未解锁。悬浮查看详情，点击固定。↑ 可切换升级版。'
+  $('guide').textContent=statsOn?'战绩示例　·　胜率按成功撤离计算，通关率只计通过 Boss 胜利撤离。按选过此牌的已结算局数统计，同局重复选牌只增加选择次数。':'悬浮查看详情。左键点击带 ↑ 或 ↓ 的牌切换版本。阴影表示尚未选择，锁形图标表示未解锁。'
  }
 }
 function drawBook(){hideDetail();
@@ -241,7 +287,7 @@ function drawBook(){hideDetail();
  $('groupCount').textContent=shown.length+' 组 · '+subset.filter(c=>!filter||c.state===filter).length+' 张';
 
  $('rows').innerHTML=shown.map(tile).join('')||'<p style="grid-column:1/-1">暂无符合条件的卡牌</p>';
- $('rows').scrollTop=top
+ $('rows').scrollTop=0
 }
 function detail(id){
  const c=library.find(a=>a.k===id),d=$('detail');d.scrollTop=0;
@@ -297,9 +343,9 @@ document.onclick=e=>{
  if(b.dataset.sort!=null){asc=sortKey===b.dataset.sort?!asc:false;sortKey=b.dataset.sort;drawBook();return}
  if(b.dataset.version){
   const c=library.find(r=>r.k===b.dataset.version);
-  return reveal(anchor,true,c.k)
+  return flip(anchor,c.k)
  }
- if(b.dataset.key)return pinned&&anchor===b?hideDetail():reveal(b,true);
+ if(b.dataset.key)return flip(b);
  if(b.id==='next'||b.id==='prev')return shift(b.id==='next'?1:-1);
  if(b.dataset.id!=null)pick=+b.dataset.id;
  else if(b.id==='visit'){pending=current=pick;visits--}
