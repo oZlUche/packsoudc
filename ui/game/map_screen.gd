@@ -1112,6 +1112,9 @@ func _update_tooltip(id: int) -> void:
 		return
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
+	var intel := preload("res://ui/game/core_intel_preview.gd").describe(_run, node)
+	if intel != "":
+		text += "\n" + intel
 	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图
 
 
