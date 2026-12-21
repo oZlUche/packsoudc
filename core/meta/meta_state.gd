@@ -97,6 +97,7 @@ var market_stock: Array[Dictionary] = []
 var market_seed: int = 0
 ## 270：散货摊这次在家花钱换了几次货（换货价跟着涨，回一局归零）与集市页上次看的摊（[member StallDef.id]，空 = 第一个）
 var market_refreshes: int = 0
+var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
 var npc_said: Dictionary = {}
@@ -994,7 +995,7 @@ func to_dict() -> Dictionary:
 	var board_dict: Variant = null     # 搬空了留着显示的空棋盘不存（读回来也是没有）
 	if has_pending_board():
 		board_dict = board.to_dict()
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"warehouse": warehouse.to_dict(),
 		"board": board_dict,
@@ -1051,6 +1052,9 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if not market_wishes.is_empty():
+		out["market_wishes"] = market_wishes.duplicate()
+	return out
 
 
 static func _names_of(ids: Array[StringName]) -> Array:
@@ -1154,6 +1158,12 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
+	var wishes: Variant = d.get("market_wishes", {})
+	if wishes is Dictionary:
+		for key in wishes:
+			var qty: Variant = wishes[key]
+			if key is String and not key.is_empty() and (qty is int or qty is float) and qty >= 1 and qty <= Market.QTY_OPEN and qty == int(qty):
+				m.market_wishes[key] = int(qty)
 	for raw in d.get("favorites", []):     # 265：改了名的按新名（173），退役的丢掉
 		var fid := IdAliases.item(StringName(String(raw)))
 		if (items == null or items.get_def(fid) != null) and not m.favorites.has(fid):
