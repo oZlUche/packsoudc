@@ -370,6 +370,7 @@ func pick_spawn(id: int) -> bool:
 	travel.start_at(id)
 	if _new_departure:
 		CaravanStop.register(self)
+		DisasterEve.offer(self)
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
