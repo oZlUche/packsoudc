@@ -104,6 +104,7 @@ func _init_caravan() -> void:
 	if _run == null or _run.travel == null:
 		return
 	_view.library = _run.library
+	_view.race_run = weakref(_run)
 	_view.caravan_clock = _run.travel.clock
 	for node: MapNode in _run.map.nodes.values():
 		if node.content.has("caravan_until"):
@@ -1194,6 +1195,8 @@ func _update_tooltip(id: int) -> void:
 	if eroding != "":
 		stash = eroding if stash == "" else stash + "\n" + eroding
 	var library := preload("res://ui/game/inverted_library_view.gd").label(_run.library, id, true)
+	if library == "":
+		library = preload("res://ui/game/supply_race_view.gd").label(_run,id,true)
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var hunt := _hunter_tip(id)     # 134：站在这个点上、看得见的猎手输了会怎样（感知之后才说）
