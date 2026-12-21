@@ -46,16 +46,22 @@ aside{gap:5px}aside button{padding:7px 8px}
 .book select{font:inherit;background:white;padding:8px;border:1px solid #9faea6;border-radius:4px;color:inherit}
 .book .line{gap:9px}
 .layout{display:grid;grid-template-columns:826px 1fr;gap:22px;min-height:0}
-.table{display:grid;grid-template-rows:44px 1fr;min-height:0}
 .rows,.detail{overflow:auto;scrollbar-color:#81988c #e4e9e3}
-.rows{scroll-snap-type:y proximity;scrollbar-gutter:stable;background:#fffefa}
-.book .tr{display:grid;grid-template-columns:2fr 84px 118px 94px 94px 94px;text-align:right;align-items:center;width:100%;height:51px;border-radius:0;border:0;border-bottom:1px solid #dde4db;padding:0 16px;font-variant-numeric:tabular-nums}
-.rows .tr{scroll-snap-align:start}.tr span:nth-child(-n+3){text-align:left}
-.book .th{height:44px;background:#e6ece3;font-size:16px;padding-right:31px}
-.tr.selected{background:#dcece4;box-shadow:inset 4px 0 #246454;font-weight:bold}
-.tr.locked{color:#768079;background:#f1f3ef}
-.tr.locked.selected{background:#e5ebe6;color:#41534c}
-.tr .fresh{color:#95501b}
+.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc((100% - 14px)/2);gap:14px 12px;scroll-snap-type:y proximity;scrollbar-gutter:stable;padding-right:6px;align-content:start}
+.book .tile{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;text-align:left;background:#fffefa;border:1px solid #b7c5bc;border-radius:9px;padding:13px;scroll-snap-align:start}
+.tile.selected{border-color:#175949;box-shadow:inset 0 0 0 2px #175949;background:#eef6ef}
+.tile.locked{background:#e8ebe6;color:#54635d;border-style:dashed}
+.tile .fresh{color:#95501b}
+.tile strong{font-size:21px;text-align:center;line-height:30px}
+.tile img{width:26px;height:26px;object-fit:contain}
+.tile .snippet{font-size:16px;line-height:23px;display:-webkit-box;overflow:hidden;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.tile .metrics{display:flex;justify-content:space-between;margin-top:auto;text-align:center;padding-top:9px;border-top:1px solid #cdd7cf;font-size:16px;font-variant-numeric:tabular-nums}
+.metrics b{display:block;margin-top:3px}
+.tile .line,.tile .line small{font-size:15px}
+.tile.locked .metrics{justify-content:center}
+.book .switch{display:flex;gap:8px}
+.switch button{flex:1}
+.book [data-sort]{padding:9px 10px;font-size:17px}
 .detail{display:flex;flex-direction:column;gap:14px;background:#fffefa;border:1px solid #c8d4c9;border-radius:6px;padding:22px}
 .detail p{line-height:1.55}.detail small{line-height:1.5}
 .detail .stats{background:#233e37;color:white;padding:14px 18px;border-radius:5px;margin-top:auto}
@@ -132,9 +138,9 @@ function cardsFor(i){
  })
 }
 function showBook(){
- library=cardsFor(pick);filter=0;type='全部';bookOpen=true;
+ library=cardsFor(pick);filter=0;type='全部';bookOpen=true;sortKey='';asc=false;representatives.clear();
  for(const el of $('ui').children)el.inert=true;
- $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><i></i><small>战绩示例</small><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="table"><div class="tr th"><span>卡牌名称</span><span>类型</span><span>状态</span><span>选择次数</span><span>胜率</span><span>通关率</span></div><div class="rows" id="rows"></div></div><div class="detail" id="detail"></div></div><small>胜率按成功撤离计算，通关率仅计击败 Boss 后通过该胜利撤离的局。分母为选过该牌的已结算局数，同局重复选牌只增加选择次数。</small></div></div>');
+ $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><small id="groupCount"></small><i></i><small>↑ 可查看升级版　·　战绩示例</small><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="rows" id="rows"></div><div class="detail" id="detail"></div></div><small>胜率按成功撤离计算，通关率仅计击败 Boss 后通过该胜利撤离的局。分母为选过该牌的已结算局数，同局重复选牌只增加选择次数。</small></div></div>');
  drawBook();$('closeBook').focus()
 }
 function closeBook(){
@@ -142,22 +148,54 @@ function closeBook(){
  for(const el of $('ui').children)el.inert=false;
  $('deck')?.focus({preventScroll:true})
 }
-function drawBook(){
+let sortKey='',asc=false,shown=[],representatives=new Map();
+const baseId=c=>c.kind==='升级'?c.pre:c.k;
+const shortName=c=>c.name.replace(/（升级）$/,'');
+const family=c=>library.filter(r=>baseId(r)===baseId(c));
+const label=k=>library.find(r=>r.k===k)?.name||'未知卡牌';
+function condition(c){
+ if(!available(pick))return '先拜访这座神殿';
+ if(c.pre)return '本局先选「'+label(c.pre)+'」';
+ return '奉'+gods[pick][1]+'出征，进入'+(c.kind==='质变'?'质变':'普通')+'选牌';
+}
+function tile(c){
+ const locked=c.state===3,paired=family(c).length>1;
+ const badge=c.kind+(paired&&c.kind!=='升级'?' ↑':'');
+ const metric=(s,v)=>'<span>'+s+'<b>'+v+'</b></span>';
+ return '<button class="tile '+(locked?'locked':'')+'" data-key="'+c.k+'" aria-label="'+c.name+' '+statusNames[c.state]+'"><span class="line">'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">':'')+badge+'<i></i><small class="'+(c.state===2?'fresh':'')+'">'+(c.state===2?'未使用':statusNames[c.state])+'</small></span><strong>'+shortName(c)+'</strong><span class="snippet">'+(locked?condition(c):c.text)+'</span><span class="metrics">'+(locked?'效果尚未公开':metric('选择',c.picks)+metric('胜率',rate(c.win,c.runs))+metric('通关',rate(c.clear,c.runs)))+'</span></button>'
+}
+function drawBook(keep=false){
  const subset=library.filter(c=>type==='全部'||c.kind===type);
- const rows=subset.filter(c=>!filter||c.state===filter);
- $('filters').innerHTML=statusNames.map((s,i)=>'<button data-state="'+i+'" class="'+(filter===i?'active':'')+'">'+s+'　'+subset.filter(c=>!i||c.state===i).length+'</button>').join('')+'<i></i><select id="type" aria-label="卡牌类型">'+['全部','基础','质变','升级'].map(t=>'<option value="'+t+'" '+(type===t?'selected':'')+'>'+(t==='全部'?'全部类型':t+'牌')+'</option>').join('')+'</select>';
+ const groups=new Map();
+ for(const c of subset){
+  if(filter&&c.state!==filter)continue;
+  const key=baseId(c);
+  if(!groups.has(key)||representatives.get(key)===c.k)groups.set(key,c)
+ }
+ shown=[...groups.values()];
+ const value=c=>sortKey==='picks'?c.picks:c[sortKey]/c.runs;
+ if(sortKey)shown.sort((a,b)=>{
+  const empty=c=>c.state===3||(!c.runs&&sortKey!=='picks');
+  if(empty(a)||empty(b))return Number(empty(a))-Number(empty(b));
+  return (value(a)-value(b))*(asc?1:-1)
+ });
+ $('filters').innerHTML=statusNames.map((s,i)=>'<button data-state="'+i+'" class="'+(filter===i?'active':'')+'">'+s+'　'+subset.filter(c=>!i||c.state===i).length+'</button>').join('')+'<i></i><select id="type" aria-label="卡牌类型">'+['全部','基础','质变','升级'].map(t=>'<option value="'+t+'" '+(type===t?'selected':'')+'>'+(t==='全部'?'全部类型':t+'牌')+'</option>').join('')+'</select>'+[['','默认'],['picks','选择次数'],['win','胜率'],['clear','通关率']].map(([key,title])=>'<button data-sort="'+key+'" class="'+(sortKey===key?'active':'')+'">'+title+(key&&key===sortKey?(asc?' ↑':' ↓'):'')+'</button>').join('');
  $('type').onchange=e=>{type=e.target.value;drawBook()};
- $('rows').innerHTML=rows.map(c=>'<button class="tr '+(c.state===3?'locked':'')+'" data-key="'+c.k+'"><span>'+(c.state===3?'？？？？':c.name)+'</span><span>'+c.kind+'</span><span class="'+(c.state===2?'fresh':'')+'">'+(c.state===2?'未使用':statusNames[c.state])+'</span><span>'+(c.state===3?'—':c.picks)+'</span><span>'+rate(c.win,c.runs)+'</span><span>'+rate(c.clear,c.runs)+'</span></button>').join('')||'<p style="padding:30px">暂无符合条件的卡牌</p>';
- $('rows').scrollTop=0;detail(rows[0]?.k)
+ $('groupCount').textContent=shown.length+' 组 · '+subset.filter(c=>!filter||c.state===filter).length+' 张';
+ const top=keep?$('rows').scrollTop:0;
+ $('rows').innerHTML=shown.map(tile).join('')||'<p style="grid-column:1/-1">暂无符合条件的卡牌</p>';
+ $('rows').scrollTop=top;detail(shown[0]?.k)
 }
 function detail(id){
-
- document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('selected',b.dataset.key===id));
  const c=library.find(a=>a.k===id),d=$('detail');d.scrollTop=0;
  if(!c){d.textContent='更换筛选条件可查看其他卡牌。';return}
- const label=k=>{const a=library.find(r=>r.k===k);return a&&a.state!==3?a.name:'？？？？'};
- const head='<small>'+c.kind+'牌　/　'+statusNames[c.state]+'</small><h2>'+label(c.k)+'</h2><hr>';
- if(c.state===3){d.innerHTML=head+'<p>'+(available(pick)?'解锁后可查看完整牌面和使用记录。':'拜访神殿后可查看已开放的神牌。')+'</p>';return}
+ document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('selected',baseId(library.find(a=>a.k===b.dataset.key))===baseId(c)));
+ const pair=family(c);
+ const toggle=pair.length>1?'<div class="switch">'+pair.map(a=>'<button data-version="'+a.k+'" class="'+(id===a.k?'active':'')+'">'+(a.kind==='升级'?'升级版':'原牌')+' · '+(a.state===2?'未使用':statusNames[a.state])+'</button>').join('')+'</div>':'';
+ const head='<small>'+c.kind+'牌　/　'+statusNames[c.state]+'</small><h2>'+shortName(c)+'</h2>'+toggle+'<hr>';
+ if(c.state===3){
+  d.innerHTML=head+'<h3>出现条件</h3><p>'+condition(c)+'</p>'+(c.exclude.length?'<small>互斥　'+c.exclude.map(label).join('、')+'</small>':'')+'<small>解锁后可查看完整效果。</small>';return
+ }
  let more=c.pre?'<small>前置　'+label(c.pre)+'</small>':'';
  if(c.exclude.length)more+='<small>互斥　'+c.exclude.map(label).join('、')+'</small>';
  if(c.k==='god_nature_seed')more+='<details><summary>查看培育阶段和分支</summary>'+data.nature.filter(a=>hidden(a[0])).map(a=>'<p><b>'+a[1]+'</b>　'+a[5]+'</p>').join('')+'</details>';
@@ -198,6 +236,15 @@ document.onclick=e=>{
  if(b.id==='deck')return showBook();
  if(b.id==='closeBook')return closeBook();
  if(b.dataset.state!=null){filter=+b.dataset.state;drawBook();return}
+ if(b.dataset.sort!=null){asc=sortKey===b.dataset.sort?!asc:false;sortKey=b.dataset.sort;drawBook();return}
+ if(b.dataset.version){
+  const c=library.find(r=>r.k===b.dataset.version);
+  if(!filter&&type==='全部'){
+   representatives.set(baseId(c),c.k);drawBook(true);
+   $('rows').querySelector('[data-key="'+c.k+'"]').scrollIntoView({block:'nearest'})
+  }
+  return detail(c.k)
+ }
  if(b.dataset.key)return detail(b.dataset.key);
  if(b.id==='next'||b.id==='prev')return shift(b.id==='next'?1:-1);
  if(b.dataset.id!=null)pick=+b.dataset.id;
