@@ -1,0 +1,14 @@
+{"asked":[[1,2]],"board":2,"case":"single","drop":false,"expected":{"hint":"","target":2},"grab":0,"green":true,"held":0,"hint":"","ok":true,"said":[],"stash":0}
+{"asked":[[3,4]],"board":2,"case":"single","drop":false,"expected":{"hint":"","target":4},"grab":1,"green":true,"held":0,"hint":"","ok":true,"said":[],"stash":0}
+{"asked":[[5,6]],"board":2,"case":"single","drop":false,"expected":{"hint":"","target":6},"grab":2,"green":true,"held":0,"hint":"","ok":true,"said":[],"stash":0}
+{"asked":[],"board":3,"case":"mix","drop":false,"expected":{"hint":"fuse.overlap","target":0},"grab":0,"green":false,"held":0,"hint":"还压到其他物品，请换一侧或反向拖动","ok":true,"said":["还压到其他物品，请换一侧或反向拖动"],"stash":0}
+{"asked":[],"board":1,"case":"mix","drop":true,"expected":{"hint":"","target":0},"grab":1,"green":true,"held":0,"hint":"","ok":true,"said":[],"stash":2}
+{"asked":[],"board":1,"case":"mix","drop":true,"expected":{"hint":"","target":0},"grab":2,"green":true,"held":0,"hint":"","ok":true,"said":[],"stash":2}
+{"asked":[],"board":3,"case":"double","drop":false,"expected":{"hint":"fuse.two_partners","target":0},"grab":0,"green":false,"held":0,"hint":"压到两件能合的道具，请只对准一件","ok":true,"said":["压到两件能合的道具，请只对准一件"],"stash":0}
+{"asked":[],"board":3,"case":"double","drop":false,"expected":{"hint":"fuse.two_partners","target":0},"grab":1,"green":false,"held":0,"hint":"压到两件能合的道具，请只对准一件","ok":true,"said":["压到两件能合的道具，请只对准一件"],"stash":0}
+{"asked":[],"board":1,"case":"double","drop":true,"expected":{"hint":"","target":0},"grab":2,"green":true,"held":0,"hint":"","ok":true,"said":[],"stash":2}
+{"asked":[],"board":3,"case":"multi","drop":false,"expected":{"hint":"fuse.overlap","target":0},"grab":0,"green":false,"held":0,"hint":"还压到其他物品，请换一侧或反向拖动","ok":true,"said":["还压到其他物品，请换一侧或反向拖动"],"stash":0}
+{"asked":[],"board":3,"case":"edge","drop":false,"expected":{"hint":"fuse.overlap","target":0},"grab":0,"green":false,"held":0,"hint":"还压到其他物品，请换一侧或反向拖动","ok":true,"said":["还压到其他物品，请换一侧或反向拖动"],"stash":0}
+{"asked":[],"board":1,"case":"no_query","drop":true,"expected":{"hint":"","target":0},"grab":0,"green":true,"held":32,"hint":"","ok":true,"said":[],"stash":0}
+{"asked":[],"board":1,"case":"no_drop","drop":true,"expected":{"hint":"","target":0},"grab":0,"green":true,"held":34,"hint":"","ok":true,"said":[],"stash":0}
+{"asked":[],"board":1,"case":"neither","drop":true,"expected":{"hint":"","target":0},"grab":0,"green":true,"held":36,"hint":"","ok":true,"said":[],"stash":0}
