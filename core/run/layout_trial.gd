@@ -234,3 +234,37 @@ func confirm() -> bool:
 	for inst in entering:
 		live.placed.emit(inst)
 	return true
+
+
+## 本次出征的一份布局。只记位置和身份，不复制装备状态，不写入存档。
+func remember_layout() -> bool:
+	if sandbox or _closed or board.item_count() == 0:
+		return false
+	var slots := []
+	for inst: ItemInstance in board.items():
+		slots.append({"uid": inst.uid, "kind": inst.def.id, "at": inst.origin, "rot": inst.rotation})
+	_run.set_meta(&"trial_blueprint", slots)
+	return true
+
+
+func recall_layout(allow_same: bool) -> bool:
+	reason = "trial.stale"
+	if sandbox or _closed or _run.is_over() or _run.events.current_shop != null or _run.to_dict() != _checkpoint:
+		return false
+	var slots: Array = _run.get_meta(&"trial_blueprint", [])
+	var catalog := {}
+	for inst: ItemInstance in _items.values():
+		catalog[inst.uid] = inst.def.id
+	var matched := preload("res://core/run/blueprint_match.gd").match_slots(slots, catalog, allow_same)
+	reason = "trial.invalid"
+	if matched.is_empty():
+		return false
+	var next := preload("res://core/run/blueprint_grid.gd").rebuild(board, _items, slots, matched, _run.storage.capacity)
+	if next == null:
+		return false
+	reason = ""
+	if next.to_dict() != board.to_dict():
+		_history.append(board)
+		board = next
+		changed_once = true
+	return true
