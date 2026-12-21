@@ -1,0 +1,175 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q31_journal、test_q31_core、test_p01_first_clear、test_codex_link_220、test_favorites_265」的套件：6 个
+WARNING: 首胜局外写入失败，保留局内胜利档等待重试
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _checkpoint_core_clear (res://core/run/game_flow.gd:2803)
+         [1] run_recovery (res://tests/run/test_p01_first_clear.gd:143)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a299ffbdeb-fb8c7946 已经结算过（局外存档写好了、这一局的档没删掉），删档不再继续
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:546)
+         [1] run_recovery (res://tests/run/test_p01_first_clear.gd:166)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+Q31 free_mode ascension_11 zh core_guardian 开场格挡：每次物理攻击最多减免 8.75 点
+Q31 free_mode ascension_11 en core_guardian Opening block: up to 8.75 per physical hit
+Q31 free_mode ascension_12 zh core_guardian 开场格挡：每次物理攻击最多减免 8.75 点
+首领生命≤50% 时最多回复 108.0 点生命一次。先击败守卫可取消。
+Q31 free_mode ascension_12 en core_guardian Opening block: up to 8.75 per physical hit
+Boss at ≤50% HP: heals up to 108.0 HP once. Defeat the guard first to prevent it.
+Q31 clockwork_hourglass ascension_11 zh great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 clockwork_hourglass ascension_11 en great_clock Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+Q31 clockwork_hourglass ascension_12 zh great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+首领生命≤50% 时护甲上限 +60.0，持续 8.0 秒，仅一次。先击败守卫可取消。
+Q31 clockwork_hourglass ascension_12 en great_clock Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+Boss at ≤50% HP: +60.0 max armor for 8.0s once. Defeat the guard first to prevent it.
+Q31 free_mode seed=5 detour=false guard=13 core=0 spawn=2
+Q31 winner=0 block=8.75 triggers=1 events=145 phase=1
+Q31 free_mode seed=5 detour=false guard=13 core=0 spawn=2
+before core 43 screen=2 intel=开场格挡：每次物理攻击最多减免 8.75 点
+首领生命≤50% 时最多回复 108.0 点生命一次。先击败守卫可取消。
+Q31 winner=0 block=8.75 triggers=1 events=145 phase=1
+Q31 free_mode seed=5 detour=true guard=13 core=0 spawn=2
+after guard <null> screen=2 at=13
+Q31 winner=0 block=8.75 triggers=0 events=145 phase=1
+Q31 free_mode seed=5 detour=true guard=13 core=0 spawn=2
+after guard <null> screen=2 at=13
+before core 43 screen=2 intel=开场格挡：每次物理攻击最多减免 8.75 点
+Q31 winner=0 block=8.75 triggers=0 events=145 phase=1
+Q31 clockwork_hourglass seed=5 detour=false guard=14 core=34 spawn=3
+Q31 winner=0 block=10.5 triggers=1 events=250 phase=1
+Q31 clockwork_hourglass seed=5 detour=false guard=14 core=34 spawn=3
+before core 17 screen=2 intel=开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+首领生命≤50% 时护甲上限 +60.0，持续 8.0 秒，仅一次。先击败守卫可取消。
+Q31 winner=0 block=10.5 triggers=1 events=250 phase=1
+Q31 clockwork_hourglass seed=5 detour=true guard=14 core=34 spawn=3
+after guard <null> screen=2 at=14
+Q31 winner=0 block=10.5 triggers=0 events=238 phase=1
+Q31 clockwork_hourglass seed=5 detour=true guard=14 core=34 spawn=3
+after guard <null> screen=2 at=14
+before core 18 screen=2 intel=开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 winner=0 block=10.5 triggers=0 events=238 phase=1
+Q31 UI zh [color=#fa8a86]看守[/color]
+生命 384
+带着 15 件：皮革包、粗麻袋、粗麻袋、长条包、小背包、腰包、圆盾、长剑、长剑、制式短剑、鸢盾、伤药、蛇胆、麻绳卷、致密玄武岩
+开场格挡：每次物理攻击最多减免 9.0 点
+Q31 UI en [color=#fa8a86]Warden[/color]
+Health 384
+Carrying 15 items: Leather Bag, Burlap Sack, Burlap Sack, Long Bag, Small Bag, Fanny Pack, Round Shield, Longsword, Longsword, Issue Shortsword, Kite Shield, Salve, Viper Gall, Rope Coil, Dense Basalt
+Opening block: up to 9.0 per physical hit
+Q31 UI zh [color=#fa8a86]大钟[/color]
+生命 1176
+带着 10 件：钟摆刃、钟摆刃、铆接护板、铆接护板、铆接护板、主发条、主发条、蒸汽阀、蒸汽阀、黄铜齿轮
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 UI en [color=#fa8a86]Great Clock[/color]
+Health 1176
+Carrying 10 items: Pendulum Blade, Pendulum Blade, Riveted Plating, Riveted Plating, Riveted Plating, Mainspring, Mainspring, Steam Vent, Steam Vent, Brass Gear
+Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+J25 clockwork_hourglass ascension_12 spawn=3 core=25 items=[&"bag_leather", &"bag_leather"]
+J25 step 7 search
+J25 step 7 search
+J25 step 10 shop
+J25 step 12 rest
+J25 step 12 rest
+J25 step 25 core
+J25 winner=1 facts={ "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } actual block=105000 actions=6
+J25 after 8 { "clockwork_hourglass": { "great_clock": { "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } } } false
+J25 outcome clockwork_hourglass skip=true coins=0 first=[] cargo=["bag_leather", "bag_leather", "chana", "shortsword"] events=21
+J25 journal ["机关沙漏 · 大钟 · 免疫中毒 · 免疫流血 · 本场单次物理格挡最高 10.5 点"] funds=0 clear=[]
+WARNING: MetaState.absorb: run-1a29a0005e5-46d2444d 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2290)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+J25 clockwork_hourglass ascension_12 spawn=3 core=25 items=[&"bag_leather", &"bag_leather"]
+J25 step 7 search
+J25 step 7 search
+J25 step 10 shop
+J25 step 12 rest
+J25 step 12 rest
+J25 step 25 core
+J25 winner=1 facts={ "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } actual block=105000 actions=6
+J25 after 8 { "clockwork_hourglass": { "great_clock": { "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } } } false
+J25 outcome clockwork_hourglass skip=false coins=0 first=[] cargo=["bag_leather", "bag_leather", "chana", "shortsword"] events=21
+J25 journal ["机关沙漏 · 大钟 · 免疫中毒 · 免疫流血 · 本场单次物理格挡最高 10.5 点"] funds=0 clear=[]
+WARNING: MetaState.absorb: run-1a29a001081-a0deb594 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2290)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+J25 free_mode normal spawn=1 core=0 items=[&"bag_leather", &"bag_leather"]
+J25 step 8 battle
+J25 step 15 battle
+J25 step 16 rest
+J25 step 16 rest
+J25 step 22 elite
+J25 step 0 core
+J25 winner=0 facts={ "chapter": "free_mode", "enemy": "warden", "block": 90000 } actual block=90000 actions=6
+J25 after 8 { "free_mode": { "warden": { "chapter": "free_mode", "enemy": "warden", "block": 90000 } } } true
+J25 outcome free_mode skip=true coins=200 first=[&"free_mode"] cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "belt_potion", "bonesplit_claw", "chana", "clay_bowls", "dense_basalt", "duelist_rapier", "flint", "hand_axe", "hand_axe", "knife", "knife", "poison_vial", "rope_coil", "rope_coil", "salve", "salve", "shortsword", "shortsword", "viper_gall"] events=8
+J25 journal ["魔法废墟 · 看守 · 本场单次物理格挡最高 9.0 点"] funds=200 clear=[&"free_mode"]
+WARNING: MetaState.absorb: run-1a29a001a45-b4501185 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2290)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+J25 free_mode normal spawn=1 core=0 items=[&"bag_leather", &"bag_leather"]
+J25 step 8 battle
+J25 step 15 battle
+J25 step 16 rest
+J25 step 16 rest
+J25 step 22 elite
+J25 step 0 core
+J25 winner=0 facts={ "chapter": "free_mode", "enemy": "warden", "block": 90000 } actual block=90000 actions=6
+J25 after 8 { "free_mode": { "warden": { "chapter": "free_mode", "enemy": "warden", "block": 90000 } } } true
+J25 outcome free_mode skip=false coins=200 first=[&"free_mode"] cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "belt_potion", "bonesplit_claw", "chana", "clay_bowls", "dense_basalt", "duelist_rapier", "flint", "hand_axe", "hand_axe", "knife", "knife", "poison_vial", "rope_coil", "rope_coil", "salve", "salve", "shortsword", "shortsword", "viper_gall"] events=8
+J25 journal ["魔法废墟 · 看守 · 本场单次物理格挡最高 9.0 点"] funds=200 clear=[&"free_mode"]
+WARNING: MetaState.absorb: run-1a29a002640-cb9ef3cc 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2290)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  27520.2 ms  990 项  res://tests/run/test_p01_first_clear.gd
+  12158.8 ms  108 项  res://tests/ui/test_q31_journal.gd
+  7509.2 ms  198 项  res://tests/run/test_q31_core.gd
+  1594.4 ms  30 项  res://tests/ui/test_q31_core_ui.gd
+  831.8 ms  60 项  res://tests/ui/test_favorites_265.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1401 项断言，6 个套件，耗时 51839 ms
+======================================================
+WARNING: 46972 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5199 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

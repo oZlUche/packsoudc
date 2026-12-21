@@ -2292,6 +2292,8 @@ func _settle_run() -> void:
 			if writable():
 				RunSave.remove(save_path)
 			return
+		if run != null and not run.core_encounter.is_empty():
+			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():
