@@ -89,6 +89,7 @@ func open(payload: Dictionary) -> void:
 	_build()
 	_adopt()
 	_init_caravan()
+	_init_station()
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
@@ -98,6 +99,7 @@ func open(payload: Dictionary) -> void:
 
 
 var _trade_button: Button
+var _station_button: Button
 
 
 func _init_caravan() -> void:
@@ -122,10 +124,61 @@ const Signs := preload("res://ui/game/core_signs.gd")
 var _sign_text := ""
 
 
+func _init_station() -> void:
+	if _station_button != null:
+		return
+	if _run == null or _run.hourglass_station_node < 0:
+		return
+	_station_button = _button(HourglassStation.action_text(), use_hourglass_station, 20)
+	_station_button.name = "HourglassStation"
+	add_child(_station_button)
+	_station_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_station_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_station_button.offset_top = -196
+	_station_button.offset_bottom = -142
+	_station_button.hide()
+
+
+func _sync_station() -> void:
+	if not HourglassStation.visible_to_player(_run):
+		_view.hourglass_station = {}
+		return
+	var label := UiText.pick({"zh":"校时台 · 可改为先反摆，4 秒转正", "en":"Station · optional reverse start, forward at 4s"})
+	if _run.hourglass_station_used:
+		label = HourglassStation.used_text()
+	_view.hourglass_station = {"id": _run.hourglass_station_node, "used": _run.hourglass_station_used, "label": label}
+
+
+func _station_ready() -> bool:
+	if _run == null or _station_button == null:
+		return false
+	if _run.hourglass_station_node < 0 or _run.hourglass_station_used:
+		return false
+	if not _map_available() or _view.hopping() or _coach != null or not HourglassStation.can_activate(_run):
+		return false
+	return true
+
+
+func use_hourglass_station() -> bool:
+	if not _station_ready():
+		return false
+	if not flow.use_hourglass_station():
+		return false
+	_hud_host.notice(HourglassStation.used_text())
+	_say(HourglassStation.used_text())
+	_station_button.hide()
+	_sync_station()
+	return true
+
+
 func _process(_delta: float) -> void:
 	_show_sign()
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
+	if _station_button != null:
+		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
+			_sync_station()
+		_station_button.visible = _station_ready()
 
 
 func _dismiss_sign() -> void:
@@ -212,6 +265,8 @@ func pick_spawn(id: int) -> bool:
 		return false
 	if _trade_button == null:
 		_init_caravan()
+	if _station_button == null:
+		_init_station()
 	_view.current_id = id
 	_view.bold_route = _route_index_of_entry(id)
 	_after_move()
@@ -831,6 +886,7 @@ func _adopt() -> void:
 	_view.reachable = {}
 	_view.bold_route = -1
 	_view.spawn_mask = _run.phase == RunState.Phase.PICK_SPAWN     # 096：挑出生点时全图蒙灰，只露出生点
+	_sync_station()
 	_run.travel.moved.connect(_on_moved)
 	_run.travel.waited.connect(func(actions: int):
 		_note("　原地等待：%s −%d" % [Glossary.COUNTDOWN_WORD, actions])
@@ -1067,6 +1123,7 @@ func _refresh_hunter_marks() -> void:
 func _after_move() -> void:
 	if _run == null or _view == null:
 		return
+	_sync_station()
 	var reach := {}
 	var cost := {}
 	var teleport := {}

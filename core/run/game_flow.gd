@@ -2493,6 +2493,14 @@ func use_skill(id: StringName) -> String:
 	return run.use_skill(id)
 
 
+## Q115 沙漏校时台：点一次生效并写档。不弹窗、不要求确认；同一局不能重访再翻。
+func use_hourglass_station() -> bool:
+	if screen != Screen.MAP or run == null or not HourglassStation.activate(run):
+		return false
+	save()
+	return true
+
+
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
 func choose_event(i: int) -> bool:
 	if run != null and bool(run.events.pending.get("search_stage", false)):
