@@ -117,7 +117,7 @@ function rep(){
  (i===5?'':'<p>赠礼　'+(i===0&&gift?'有 1 份可领取，':'')+'下一份在 '+(n-n%25+25)+' 声望</p>')+
  '<b class="good">已解锁效果</b><ul>'+unlocked+'</ul></div>';
  const ticks=steps.filter(s=>s>0&&s<end).map(s=>'<span style="left:'+s/end*100+'%"></span>').join('');
- return '<div class="rep"><b>'+f+'</b><div class="gauge"><div class="meter" tabindex="0" role="progressbar" aria-label="'+f+'声望" aria-valuenow="'+Math.min(n,end)+'" aria-valuemax="'+end+'" aria-valuetext="'+n+' 声望" aria-describedby="'+id+'"><div class="rail"><i style="width:'+Math.min(100,n/end*100)+'%"></i>'+ticks+'</div></div>'+hint+'</div><b>'+summary+'</b>'+(i===5?'<small>—</small>':i===0&&gift?B('查看赠礼','gift'):'<small>未到领取条件</small>')+'</div>';
+ return '<div class="rep"><b>'+f+'</b><div class="gauge"><div class="meter" tabindex="0" role="progressbar" aria-label="'+f+'声望" aria-valuenow="'+Math.min(n,end)+'" aria-valuemax="'+end+'" aria-valuetext="'+n+' 声望" aria-describedby="'+id+'"><div class="rail"><i style="width:'+Math.min(100,n/end*100)+'%"></i>'+ticks+'</div></div>'+hint+'</div><b>'+summary+'</b>'+(i===0&&gift?B('查看赠礼','gift'):'')+'</div>';
  }).join('')+'</section>'
 }
 const remaining=()=>modal==='story'?3-(paid.story||0):2-(paid.reg||0);
