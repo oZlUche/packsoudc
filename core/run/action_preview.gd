@@ -137,6 +137,7 @@ static func load_room(run: RunState) -> Array:
 ## 走进一个被侵蚀了 [param depth] 层的点：各效果构件（[ErosionEffect] 的四道门里不抽随机的那三道 + 概率）
 static func _erosion_at(run: RunState, field: ErosionField, depth: int, total_now: bool, balance: int, vit_left: int) -> Dictionary:
 	var hit := {VITALITY: 0, VITALITY_MAYBE: 0, MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0}
+	var legacy_no_layer := ItemErosion.retired(run)
 	for e in field.mechanic.effects:
 		var effect := e as ErosionEffect
 		if effect == null or not effect.enabled or depth < effect.from_depth or (effect.only_total and not total_now) or effect.chance <= 0.0:
@@ -151,6 +152,8 @@ static func _erosion_at(run: RunState, field: ErosionField, depth: int, total_no
 			var n := mini(maxi(0, m.amount + m.per_depth * depth), maxi(0, balance))
 			hit[MONEY if sure else MONEY_MAYBE] = int(hit[MONEY if sure else MONEY_MAYBE]) + n
 		elif effect is ErodeItemLayer:
+			if legacy_no_layer:
+				continue
 			hit[ITEM_LAYER] = maxi(int(hit[ITEM_LAYER]), 2 if sure else 1)
 		elif effect is ErodeDamageItem:
 			hit[ITEM_LOSS] = maxi(int(hit[ITEM_LOSS]), 2 if sure else 1)
