@@ -147,7 +147,16 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	apply_reinforce(spec, content)
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
+		spec.pendulum_reverse = _pendulum_reverse_of(content)
 	return spec
+
+
+## 校时台只允许写布尔真值；缺省与非法值都保持正摆。
+static func _pendulum_reverse_of(content: Dictionary) -> bool:
+	var reverse: Variant = content.get("pendulum_reverse", false)
+	if typeof(reverse) == TYPE_BOOL:
+		return reverse == true
+	return false
 
 
 ## 360 A12：守卫还活着，首领带着增援 —— 那份一局的 buff 的战斗规则并到首领身上（和套装规则同一条路）。打赢守卫时内容里的这一条就撤了

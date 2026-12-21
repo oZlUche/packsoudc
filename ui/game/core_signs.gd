@@ -135,6 +135,11 @@ static func _fact(run: RunState, spec: CombatantSpec) -> Dictionary:
 			var cut: int = spec.pendulum_cut
 			if cut < 2 or cut > 4:
 				return {}
+			if spec.pendulum_reverse:
+				return {
+					"zh": "逆摆监工：每4秒换向，开场反摆，4秒后转正摆，非真伤直击各减%d" % cut,
+					"en": "Pendulum Foreman: 4s swings. Opens reverse; forward after 4s: non-true direct hits −%d" % cut,
+				}
 			return {
 				"zh": "逆摆监工：每4秒换向，起始正摆，非真伤直击各减%d" % cut,
 				"en": "Pendulum Foreman: 4s swings. First: non-true direct hits −%d" % cut,

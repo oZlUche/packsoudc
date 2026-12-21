@@ -12,6 +12,8 @@ var undying_sec: float = 0.0
 var taken_pct: float = 0.0
 ## 逆摆监工正摆固定减伤（整点生命），零表示未启用。
 var pendulum_cut: int = 0
+## 校时台：本局逆摆监工开场先反摆（默认正摆）。
+var pendulum_reverse: bool = false
 ## 210：免疫的状态 id —— [method CombatantRuntime.apply_buff] 直接不叠（机关不流血不中毒）
 var immune_buffs: Array[StringName] = []
 ## 281：只受这一种伤害（[DamageResolver] 第 3 步之后判）；空 = 不限

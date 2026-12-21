@@ -2,8 +2,8 @@ class_name PendulumPhase
 extends RefCounted
 
 ## 钟摆相位：每 4 秒在正向/反向窗口间交替
-## 正向 [0,4)：每次合格攻击 flat -= cut
-## 反向 [4,8)：仅首个合格攻击 flat += 6（之后被格挡也算已消耗）
+## 默认正向 [0,4)：每次合格攻击 flat -= cut；反向 [4,8)：仅首个合格攻击 flat += 6（之后被格挡也算已消耗）
+## 校时台把本场奇偶窗口互换：开场反摆 [0,4)，4 秒后转正摆
 
 const WINDOW_SECONDS: int = 4
 const REVERSE_BONUS: int = 6
@@ -47,11 +47,12 @@ static func apply(now: int, packet: DamagePacket, pure: bool) -> int:
 
 	var period: int = WINDOW_SECONDS * StatMath.ONE
 
-	# 整数窗口索引：偶数为正向，奇数为反向
+	# 整数窗口索引：默认偶数为正向、奇数为反向；校时后整组互换
 	var window: int = now / period
+	var reverse_window: bool = (window % 2 == 1) != victim.pendulum_reverse
 	var delta: int = 0
 
-	if window % 2 == 0:
+	if not reverse_window:
 		# 正向窗口：每次合格攻击都减
 		delta = -cut
 	else:

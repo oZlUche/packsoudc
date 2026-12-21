@@ -48,6 +48,8 @@ var aegis_layers: Array[Dictionary] = []
 ## 逆摆监工正摆固定减伤（整点生命），零表示未启用。
 var pendulum_cut: int = 0
 var pendulum_window: int = -1
+## 校时台：本场开场先反摆（只在 [member pendulum_cut] 有效时生效）。
+var pendulum_reverse: bool = false
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
@@ -121,6 +123,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.undying_sec = StatMath.from_float(spec.undying_sec)     # 093：蛮神 4 级
 	rt.taken_pct = spec.taken_pct     # 395
 	rt.pendulum_cut = spec.pendulum_cut
+	rt.pendulum_reverse = spec.pendulum_reverse
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
 	rt.meal_regen_hp = StatMath.from_float(spec.meal_regen_hp)     # 355：水果的每秒回血（独立一项）
 	rt.meal_regen_hp_pct = StatMath.from_float(spec.meal_regen_hp_pct / 100.0)
