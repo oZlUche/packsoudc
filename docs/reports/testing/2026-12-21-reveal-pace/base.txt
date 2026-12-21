@@ -1,0 +1,17 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_search_reveal、test_audio_206」的套件：2 个
+最慢套件（仅计方法执行时间）
+  1778.8 ms  69 项  res://tests/run/test_search_reveal.gd
+  978.3 ms  66 项  res://tests/ui/test_audio_206.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  135 项断言，2 个套件，耗时 3588 ms
+======================================================
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 14715 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4194 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

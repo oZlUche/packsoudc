@@ -4,7 +4,7 @@
 ## 揭示**一件一件来**：当前这件按它的稀有度耗时（[method SearchRules.reveal_time]，和体积无关），到点亮出来，
 ## 再按栏位顺序（先上后下、先左后右）挑下一件 —— 只知道「当前搜谁」和「下一个搜谁」。
 ## 没揭示的东西**可以拖**（挪一挪就换了「下一个」是谁），但只能在容器内挪（容器屏用 [DragLayer.drop_filter] 圈住）；
-## **当前正在搜的那件锁住**，抓不起来。「快速搜索」把没亮的全亮。
+## **当前正在搜的那件锁住**，抓不起来。点击它切换本批揭示速度，逐件解锁。
 ## **揭示只是表现**：容器里的东西一开始就在那儿，揭不揭示都一样 —— 这也是为什么它不在 core 里。
 ##
 ## 时间用 [method advance] 推进（`_process` 每帧调它），测试直接调，不必等真的几秒。
@@ -13,6 +13,10 @@ extends InventoryView
 
 signal item_revealed(uid: int)
 signal reveal_finished
+
+const RevealClock := preload("res://ui/game/reveal_clock.gd")
+var _fast := false
+var _advancing := false
 
 const COLOR_SILHOUETTE := Color("2a2e36")
 const COLOR_SILHOUETTE_EDGE := Color("3c424d")
@@ -155,29 +159,35 @@ func current_seconds() -> float:
 
 ## 时间推进。一次推进可以跨过好几件（比如卡了一帧）
 func advance(delta: float) -> void:
-	if not _running:
+	if not _running or _advancing or not is_finite(delta) or delta <= 0.0:
 		return
-	var left := maxf(0.0, delta)
+	_advancing = true
+	var left := delta
 	while _running and left > 0.0:
-		var inst := inventory.get_item(_current) if inventory != null else null
+		var inv := inventory
+		var inst := inv.get_item(_current) if inv != null else null
 		if inst == null:
 			# 正在搜的那件不在了（不该发生：它锁着）—— 换下一件
 			if not _pick_current():
 				_finish()
+				break
 			continue
-		var need := _seconds_for(inst)
-		var remain := maxf(0.0, (1.0 - _progress) * need)
-		if left < remain and need > 0.0:
-			_progress += left / need
-			left = 0.0
+		var r: Vector2 = RevealClock.step(_progress, _seconds_for(inst), left, inst.def.rarity, _fast)
+		_progress = r.x
+		left = r.y
+		if _progress < 1.0:
 			break
-		left -= remain
-		_revealed[_current] = true
+		var uid := _current
+		_revealed[uid] = true
 		_flips += 1
 		AudioHub.play(flip_cue(inst.def))     # 206：逐张翻按稀有度响
-		item_revealed.emit(_current)
+		item_revealed.emit(uid)
+		if not _running or _current != uid or inventory != inv:
+			break
 		if not _pick_current():
 			_finish()
+			break
+	_advancing = false
 	queue_redraw()
 
 
@@ -215,6 +225,7 @@ static func flip_cue(def: ItemDef) -> StringName:
 
 
 func _stop() -> void:
+	_fast = false
 	_running = false
 	_current = GridInventory.EMPTY_UID
 	_progress = 0.0
@@ -287,6 +298,10 @@ func _draw_silhouette(item: ItemInstance) -> void:
 func _draw_progress(item: ItemInstance) -> void:
 	var center := cell_origin_px(item.origin) + Vector2(item.def.shape.size_rotated(item.rotation)) * CELL * 0.5
 	var radius := CELL * 0.38
+	var font := label_font if label_font != null else get_theme_default_font()
+	var hint := ("还原" if _fast else "加速") if UiText.lang == "zh" else ("1×" if _fast else "Fast")
+	var anchor := cell_origin_px(item.origin + item.cells()[0])
+	draw_string(font, anchor + Vector2(3, 13), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COLOR_PROGRESS)
 	UiDraw.ring(self, center, radius, _progress, COLOR_NEXT.darkened(0.4), COLOR_PROGRESS, 3.0, 2.0)
 
 
@@ -307,6 +322,8 @@ func _gui_input(event: InputEvent) -> void:
 			if uid == GridInventory.EMPTY_UID:
 				uid = inventory.bag_at(c)
 			if uid != GridInventory.EMPTY_UID and uid == _current:
+				_fast = not _fast
+				queue_redraw()
 				accept_event()
 				return
 	super._gui_input(event)
