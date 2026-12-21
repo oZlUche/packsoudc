@@ -23,6 +23,9 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 		ItemInstance._next_uid = next
 		if not chosen.is_empty():
 			n.content = chosen
+			if gear != null and gear.intel_range <= 0:
+				run.sign_node = n.id
+				run.sign_enemy = String(chosen.enemy)
 		return
 
 

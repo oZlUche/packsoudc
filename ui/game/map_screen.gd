@@ -84,6 +84,8 @@ var _demo_offer: EmptySlotOffer = null
 
 func open(payload: Dictionary) -> void:
 	_run = flow.run
+	if _run.sign_node >= 0:
+		tree_exiting.connect(_dismiss_sign)
 	_build()
 	_adopt()
 	_init_caravan()
@@ -114,19 +116,64 @@ func _init_caravan() -> void:
 			return
 
 
+const Signs := preload("res://ui/game/core_signs.gd")
+var _sign_text := ""
+
+
 func _process(_delta: float) -> void:
+	_show_sign()
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
 
 
+func _dismiss_sign() -> void:
+	if _sign_text != "":
+		var layer := NoticeLayer.current()
+		if layer != null:
+			layer.dismiss(_sign_text)
+		_sign_text = ""
+
+
+func _show_sign() -> void:
+	if _run == null or _run.sign_node < 0 or not is_visible_in_tree():
+		return
+	if flow.run != _run or _run.boss_cleared or _run.is_over():
+		_dismiss_sign()
+		return
+	if _run.sign_shown >= 2 or not _map_available() or _coach != null or _view.hopping():
+		return
+	if _run.has_pending_arrival() or not _run.map.has_node(_run.sign_node):
+		return
+	_run.settle_sign_arrival()
+	if _run.sign_shown == 1 and _run.sign_done < 0:
+		return
+	var layer := notice_layer()
+	if not layer.lines().is_empty() or not layer.pending().is_empty():
+		return
+	var node := _run.map.get_node(_run.sign_node)
+	var next := Signs.pending(_run, node)
+	if next == 0:
+		return
+	var text := Signs.message(_run, node, next)
+	if text != "":
+		_hud_host.notice(text)
+		if text in layer.lines() or text in layer.pending():
+			_sign_text = text
+			_run.sign_shown = next
+
+
 func _trade_ready() -> bool:
+	return _map_available() and CaravanStop.can_trade(_run.events, _run.current_node())
+
+
+func _map_available() -> bool:
 	if not is_inside_tree() or flow.screen != GameFlow.Screen.MAP or flow.run != _run or _run.phase != RunState.Phase.ON_MAP:
 		return false
 	if _bag != null or _confirm != null or _pause != null or _ask != null or _rules != null or _gift_popup != null:
 		return false
 	if _run.pending_loot != null or _level_pick != null or _arrival_pick != null or revealing() or walking() or _view.settling() or ground_warn_open():
 		return false
-	return CaravanStop.can_trade(_run.events, _run.current_node())
+	return true
 
 
 func trade_caravan() -> bool:

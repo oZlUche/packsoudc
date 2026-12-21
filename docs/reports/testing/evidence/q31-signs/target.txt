@@ -1,0 +1,43 @@
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q31_core_signs、test_q30_ruins、test_q30_hourglass、test_q31_core.gd、test_q31_journal、test_q39_caravan、test_retreat_flee_248」的套件：7 个
+Q30 block=0 fired=[&"ice"] cycle=[{ "uid": 69, "id": &"ice_crystal_high", "type": &"ice", "damage": 140000, "applies": { "buff": &"chill", "stacks": 2 }, "true": 0 }, { "uid": 73, "id": &"quartz_cluster", "type": &"physical", "damage": 90000, "applies": {  }, "true": 0 }, { "uid": 72, "id": &"lightning_crystal_low", "type": &"lightning", "damage": 70000, "applies": { "buff": &"numb", "stacks": 1 }, "true": 0 }] winner=1
+Q30 block=87500 fired=[] cycle=[] winner=0
+sign zh core_guardian [2] done=-1 stage=1 lines=["核心迹象：新铆钉"] ready=true coach=false
+first 11 battle visited=true pending=11 entries=[2]
+sign zh core_guardian [2, 11] done=11 stage=2 lines=["核心守卫：开场物理格挡 8.75"] ready=true coach=false
+battle [2, 11, 19, 25, 0] core_guardian block=87500 immune=[] cut=0 crystals=[] winner=0
+sign en grand_magus [1] done=-1 stage=1 lines=["Core sign: Lamps going out one by one"] ready=true coach=false
+first 8 battle visited=true pending=8 entries=[1]
+sign en grand_magus [1, 8] done=8 stage=2 lines=["Grand Magus: staff\'s first crystal is Ice"] ready=true coach=false
+battle [1, 8, 15, 16, 22, 0] grand_magus block=0 immune=[] cut=0 crystals=[{ "uid": 68, "id": &"ice_crystal_high", "type": &"ice", "damage": 140000, "applies": { "buff": &"chill", "stacks": 2 }, "true": 0 }, { "uid": 72, "id": &"quartz_cluster", "type": &"physical", "damage": 90000, "applies": {  }, "true": 0 }, { "uid": 71, "id": &"lightning_crystal_low", "type": &"lightning", "damage": 70000, "applies": { "buff": &"numb", "stacks": 1 }, "true": 0 }] winner=0
+sign zh pendulum_foreman [3] done=-1 stage=1 lines=["核心迹象：倒走的刻痕"] ready=true coach=false
+first 7 random visited=false pending=7 entries=[3]
+sign zh pendulum_foreman [3, 7, 10] done=10 stage=2 lines=["逆摆监工：每4秒换向，起始正摆，非真伤直击各减2"] ready=true coach=false
+battle [3, 7, 10, 12, 25] pendulum_foreman block=105000 immune=[&"bleed", &"poison", &"fungal_blood", &"scorched_blood"] cut=2 crystals=[] winner=0
+sign en great_clock [3] done=-1 stage=1 lines=["Core sign: Steam between the chimes"] ready=true coach=false
+first 7 search visited=true pending=7 entries=[3]
+sign en great_clock [3, 7] done=7 stage=2 lines=["Great Clock: immune to Poison and Bleed"] ready=true coach=false
+battle [3, 7, 10, 12, 25] great_clock block=105000 immune=[&"bleed", &"poison", &"fungal_blood", &"scorched_blood"] cut=0 crystals=[] winner=0
+sign zh pendulum_foreman [3] done=-1 stage=1 lines=["核心迹象：倒走的刻痕"] ready=true coach=false
+bypass [3, 9, 11, 13, 15, 19, 24] result=true
+WARNING: MetaState.absorb: run-1a29a6d3efa-38585189 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29a6d47e2-4a674d5c 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29a6d50f4-e2ae5cbc 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29a6d5f8f-e04f32ae 已经结算过，不再发
+最慢套件（仅计方法执行时间）
+  14669.4 ms  67 项  res://tests/ui/test_q30_ruins.gd
+  12663.3 ms  108 项  res://tests/ui/test_q31_journal.gd
+  10853.2 ms  74 项  res://tests/ui/test_q30_hourglass.gd
+  9914.9 ms  137 项  res://tests/ui/test_q31_core_signs.gd
+  7374.3 ms  198 项  res://tests/run/test_q31_core.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  702 项断言，7 个套件，耗时 68063 ms
+======================================================
+WARNING: 106318 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4826 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
