@@ -90,6 +90,8 @@ var hourglass_station_node := -1
 var hourglass_station_core := -1
 var hourglass_station_used := false
 var hourglass_station_reason := ""
+## Q44：本章原地休整已用。新局 false；老档没有这个字段 = true（旧局不补送次数）。
+var field_rest_used := false
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
 var hourglass_station_invalid_save := false
 var station_destination := false
@@ -522,6 +524,14 @@ func relocate(intent: MoveIntent) -> bool:
 
 
 ## 玩家空下来了（叠层看完、会话关了）问一声猎手够不够得着；够得着就开打前的事件屏已经排上。
+## Q44：原地耗时沿用移动等待的结算顺序：行动钟与侵蚀由 MapTravel.wait 结算，再给猎手一个回合并通知时效。
+func wait_in_place(actions: int, reason: StringName = &"wait") -> void:
+	if travel == null or travel.graph == null or actions <= 0:
+		return
+	travel.wait(actions, reason)
+	events.waited.emit(current_node(), actions)
+
+
 ## 134：没有猎手要打、又有挂起的进点（猎手那一场了结了）就接着进那个点。返回有没有事发生
 func poke_hunters() -> bool:
 	_sync_hunter_prompt()
@@ -2018,6 +2028,7 @@ func to_dict() -> Dictionary:
 		"character": String(character_id),
 		"map_scale": String(map_scale),
 		"resource_pick": resource_pick,
+		"field_rest_used": field_rest_used,
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
@@ -2211,6 +2222,8 @@ static func from_dict(
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
+	var field_rest_raw: Variant = d.get("field_rest_used", null)
+	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
