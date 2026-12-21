@@ -15,9 +15,9 @@ text = "负重只计算{zone:棋盘}上的道具，包本身不计重量。{zone
 
 角色的负重上限各不相同，科技【扛重】可以提高上限。负重不直接降低单次伤害。
 
-超过上限的 {load:1} 倍进入{b}吃力{/b}，出手和耐力回复变慢。
+超过上限的 {load:1} 倍进入{b}吃力{/b}，耐力回复降低 10%。
 
-超过 {load:2} 倍进入{b}超重{/b}，出手和回复更慢，耐力上限也会下降。
+超过 {load:2} 倍进入{b}超重{/b}，耐力回复改为降低 25%。
 
 超过 {load:3} 倍进入{b}寸步难行{/b}。除超重惩罚外，每步倒计时消耗 ×{load:step}。传送也算，原地等待不受影响。"
 texts = {
@@ -25,10 +25,10 @@ texts = {
 
 Each character has a different limit. Hauling raises it. Load doesn't directly reduce damage per hit.
 
-Above {load:1} times your limit, you become {b}Burdened{/b}. Attacks and Stamina recovery slow down.
+Above {load:1} times your limit, you become {b}Burdened{/b}. Stamina recovery falls by 10%.
 
-Above {load:2} times your limit, you're {b}Overloaded{/b}. Both slow further and maximum Stamina drops.
+Above {load:2} times your limit, you're {b}Overloaded{/b}. Stamina recovery falls by 25% instead.
 
-Above {load:3} times your limit, you're {b}Immobile{/b}. All Overloaded penalties apply. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
+Above {load:3} times your limit, you're {b}Immobile{/b}. The 25% recovery penalty still applies. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
 }
 related = Array[String](["bags", "staging_zone", "stamina_and_cooldown", "haste", "tech_tree"])

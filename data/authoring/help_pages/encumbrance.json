@@ -6,9 +6,9 @@
   },
   "category": "bag",
   "order": 7,
-  "text": "负重只计算{zone:棋盘}上的道具，包本身不计重量。{zone:地上}、仓库里和已托付的东西都不算。悬停查看单件重量，背包下方的火漆签显示总负重和上限。\n\n角色的负重上限各不相同，科技【扛重】可以提高上限。负重不直接降低单次伤害。\n\n超过上限的 {load:1} 倍进入{b}吃力{/b}，出手和耐力回复变慢。\n\n超过 {load:2} 倍进入{b}超重{/b}，出手和回复更慢，耐力上限也会下降。\n\n超过 {load:3} 倍进入{b}寸步难行{/b}。除超重惩罚外，每步倒计时消耗 ×{load:step}。传送也算，原地等待不受影响。",
+  "text": "负重只计算{zone:棋盘}上的道具，包本身不计重量。{zone:地上}、仓库里和已托付的东西都不算。悬停查看单件重量，背包下方的火漆签显示总负重和上限。\n\n角色的负重上限各不相同，科技【扛重】可以提高上限。负重不直接降低单次伤害。\n\n超过上限的 {load:1} 倍进入{b}吃力{/b}，耐力回复降低 10%。\n\n超过 {load:2} 倍进入{b}超重{/b}，耐力回复改为降低 25%。\n\n超过 {load:3} 倍进入{b}寸步难行{/b}。除超重惩罚外，每步倒计时消耗 ×{load:step}。传送也算，原地等待不受影响。",
   "texts": {
-    "en": "Load counts items on your {zone:棋盘}. Bags, items on the {zone:地上}, stored goods and entrusted items add no weight. Hover for an item's weight. The seal below your Pack shows total Load and your limit.\n\nEach character has a different limit. Hauling raises it. Load doesn't directly reduce damage per hit.\n\nAbove {load:1} times your limit, you become {b}Burdened{/b}. Attacks and Stamina recovery slow down.\n\nAbove {load:2} times your limit, you're {b}Overloaded{/b}. Both slow further and maximum Stamina drops.\n\nAbove {load:3} times your limit, you're {b}Immobile{/b}. All Overloaded penalties apply. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
+    "en": "Load counts items on your {zone:棋盘}. Bags, items on the {zone:地上}, stored goods and entrusted items add no weight. Hover for an item's weight. The seal below your Pack shows total Load and your limit.\n\nEach character has a different limit. Hauling raises it. Load doesn't directly reduce damage per hit.\n\nAbove {load:1} times your limit, you become {b}Burdened{/b}. Stamina recovery falls by 10%.\n\nAbove {load:2} times your limit, you're {b}Overloaded{/b}. Stamina recovery falls by 25% instead.\n\nAbove {load:3} times your limit, you're {b}Immobile{/b}. The 25% recovery penalty still applies. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
   },
   "related": [
     "bags",
