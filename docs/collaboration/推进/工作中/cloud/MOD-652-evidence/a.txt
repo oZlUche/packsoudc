@@ -1,0 +1,36 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+["zh", "one", [&"dried_fruit"], [7], [false], 1, 2, false, true, 1, { "points": 10, "xp": 10, "log": ["献祭 1 件，自然之神：经验值 +10", "献祭食物：体力 +1"], "count": 1 }, [""]]
+["zh", "five", [&"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit"], [7, 8, 9, 10, 11], [false, false, false, false, false], 1, 4, false, true, 3, { "points": 50, "xp": 20, "log": ["献祭 5 件，自然之神：经验值 +20", "献祭食物：体力 +3"], "count": 5 }, [""]]
+["zh", "mixed", [&"dried_fruit", &"blessed_shield"], [7, 8], [false, false], 1, 2, false, true, 1, { "points": 50, "xp": 20, "log": ["献祭 2 件，自然之神：经验值 +20", "献祭食物：体力 +1"], "count": 2 }, [""]]
+["zh", "cap", [&"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit"], [7, 8, 9, 10, 11], [false, false, false, false, false], 4, 5, false, true, 1, { "points": 50, "xp": 20, "log": ["献祭 5 件，自然之神：经验值 +20", "献祭食物：体力 +1"], "count": 5 }, [""]]
+["zh", "full", [&"dried_fruit"], [7], [false], 5, 5, false, true, 0, { "points": 10, "xp": 10, "log": ["献祭 1 件，自然之神：经验值 +10", "献祭食物：体力 +0"], "count": 1 }, []]
+["zh", "score", [&"blessed_shield"], [7], [false], 1, 1, false, false, 0, { "points": 40, "xp": 20, "log": ["献祭 1 件，自然之神：经验值 +20"], "count": 1 }, []]
+["zh", "cancel", [&"dried_fruit"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["zh", "reject", [&"shortsword"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["zh", "marked", [&"dried_fruit"], [7], [false], 1, 1, true, true, 0, { "points": 10, "xp": 10, "log": ["献祭 1 件，自然之神：经验值 +10"], "count": 1 }, []]
+["zh", "missing", [&"dried_fruit"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["zh", "paused", [&"dried_fruit"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["zh", "double", [&"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit"], [7, 8, 9, 10, 11], [false, false, false, false, false], 1, 5, false, true, 4, { "points": 50, "xp": 20, "log": ["献祭 5 件，自然之神：经验值 +20", "献祭食物：体力 +4"], "count": 5 }, [""]]
+["zh", "off", [&"dried_fruit"], [7], [false], 1, 1, false, false, 0, { "points": 10, "xp": 10, "log": ["献祭 1 件，自然之神：经验值 +10"], "count": 1 }, []]
+["zh", "both", [&"dried_fruit"], [7], [false], 1, 1, false, false, 0, { "points": 10, "xp": 10, "log": ["献祭 1 件，自然之神：经验值 +10"], "count": 1 }, []]
+["en", "one", [&"dried_fruit"], [7], [false], 1, 2, false, true, 1, { "points": 10, "xp": 10, "log": ["Offered 1 item to God of Nature: XP +10", "Offered food: Vitality +1"], "count": 1 }, [""]]
+["en", "five", [&"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit"], [7, 8, 9, 10, 11], [false, false, false, false, false], 1, 4, false, true, 3, { "points": 50, "xp": 20, "log": ["Offered 5 items to God of Nature: XP +20", "Offered food: Vitality +3"], "count": 5 }, [""]]
+["en", "mixed", [&"dried_fruit", &"blessed_shield"], [7, 8], [false, false], 1, 2, false, true, 1, { "points": 50, "xp": 20, "log": ["Offered 2 items to God of Nature: XP +20", "Offered food: Vitality +1"], "count": 2 }, [""]]
+["en", "cap", [&"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit"], [7, 8, 9, 10, 11], [false, false, false, false, false], 4, 5, false, true, 1, { "points": 50, "xp": 20, "log": ["Offered 5 items to God of Nature: XP +20", "Offered food: Vitality +1"], "count": 5 }, [""]]
+["en", "full", [&"dried_fruit"], [7], [false], 5, 5, false, true, 0, { "points": 10, "xp": 10, "log": ["Offered 1 item to God of Nature: XP +10", "Offered food: Vitality +0"], "count": 1 }, []]
+["en", "score", [&"blessed_shield"], [7], [false], 1, 1, false, false, 0, { "points": 40, "xp": 20, "log": ["Offered 1 item to God of Nature: XP +20"], "count": 1 }, []]
+["en", "cancel", [&"dried_fruit"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["en", "reject", [&"shortsword"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["en", "marked", [&"dried_fruit"], [7], [false], 1, 1, true, true, 0, { "points": 10, "xp": 10, "log": ["Offered 1 item to God of Nature: XP +10"], "count": 1 }, []]
+["en", "missing", [&"dried_fruit"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["en", "paused", [&"dried_fruit"], [7], [true], 1, 1, false, false, 0, { "points": 0, "count": 0 }, []]
+["en", "double", [&"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit", &"dried_fruit"], [7, 8, 9, 10, 11], [false, false, false, false, false], 1, 5, false, true, 4, { "points": 50, "xp": 20, "log": ["Offered 5 items to God of Nature: XP +20", "Offered food: Vitality +4"], "count": 5 }, [""]]
+["en", "off", [&"dried_fruit"], [7], [false], 1, 1, false, false, 0, { "points": 10, "xp": 10, "log": ["Offered 1 item to God of Nature: XP +10"], "count": 1 }, []]
+["en", "both", [&"dried_fruit"], [7], [false], 1, 1, false, false, 0, { "points": 10, "xp": 10, "log": ["Offered 1 item to God of Nature: XP +10"], "count": 1 }, []]
+rows=28 hash=6a2bafd2a851807a02791c336d106ed5212646b5896aa6c303c41cbe17f5a9e1 errors=[]
+WARNING: 9735 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4291 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
