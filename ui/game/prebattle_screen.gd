@@ -43,6 +43,9 @@ var _retreat_btn: IconButton = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
+const RemedyPolicy := preload("res://core/run/skills/remedy_policy.gd")
+var _remedy: Button
+var _threshold := 0
 var _belt_row: HBoxContainer = null
 var _inv: Control
 ## 157：两边的名牌
@@ -114,6 +117,9 @@ func open(payload: Dictionary) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_belt_row = _hbox(10)     # 147：腰带里能在战前用的（160：名字后面带数量）
 	buttons.add_child(_belt_row)
+	_remedy = _button("", _cycle_remedy, 14)
+	_remedy.name = "RemedyPolicy"
+	buttons.add_child(_remedy)
 	var flag := IconButton.make_art(FIGHT_ART, "fight" if UiText.lang == "zh" else "fight_en", UiText.t("pre.fight"), "", start_battle)
 	flag.hit_rect = FIGHT_HIT
 	_start_btn = flag
@@ -201,7 +207,11 @@ func start_battle() -> bool:
 	if can_start() != "":
 		return false
 	HudHost.hold_in(get_tree())     # 231 补充二：结算是同步算完的，顶栏等回放看完再变
-	return flow.start_battle()
+	var skills := flow.run.skills
+	skills.remedy_percent = _threshold
+	var started := flow.start_battle()
+	skills.remedy_percent = 0
+	return started
 
 
 ## 2026-10-22（作者）：战前屏正中那枚双剑铜章看着像能按，就让它真是按键 —— 点它等于按「开战」。
@@ -272,7 +282,10 @@ func ambush() -> String:
 	if why != "":
 		return why
 	HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
+	var skills := flow.run.skills
+	skills.remedy_percent = _threshold
 	why = flow.ambush_battle()
+	skills.remedy_percent = 0
 	if why != "":
 		HudHost.release_in(get_tree(), false)
 	return why
@@ -348,7 +361,25 @@ func _refresh_belt() -> void:
 		_belt_row.add_child(b)
 
 
+func _cycle_remedy() -> void:
+	_threshold = 60 if _threshold == 0 else (25 if _threshold == 60 else 0)
+	_show_remedy()
+
+
+func _show_remedy() -> void:
+	var zh := UiText.lang == "zh"
+	var value := ("默认" if zh else "Auto") if _threshold == 0 else "≤%d%%" % _threshold
+	_remedy.text = ("用药 " if zh else "Heal ") + value
+	_remedy.tooltip_text = ("本场自用治疗药的生命触发线。点击切换默认、60%、25%。药效和次数不变。" if zh
+			else "This fight only. Cycle self-healing remedies between default, 60% and 25% HP. Same strength and uses.")
+
+
 func _refresh() -> void:
+	_remedy.visible = flow.run != null and RemedyPolicy.available(flow.run.compile_player(true))
+	if not _remedy.visible:
+		_threshold = 0
+	else:
+		_show_remedy()
 	var bv: Variant = _inv.get("board_view") if _inv != null and flow.run != null else null
 	if bv is InventoryView:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变

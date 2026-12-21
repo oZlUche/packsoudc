@@ -11,6 +11,8 @@ const ACTIVE_HIDDEN := true
 
 signal changed()
 
+## 战前屏只在同步开战时传入本场策略，不计入角色技能次数或存档。
+var remedy_percent := 0
 var run: RunState = null
 var defs: Array[RunSkill] = []
 ## id → 还能用几次（-1 = 不限）
@@ -153,6 +155,10 @@ func on_rest() -> void:
 
 ## 开打前：立了旗的技能依次改双方的战斗单位，旗子撤掉
 func prepare_battle(me: CombatantSpec, enemy: CombatantSpec) -> void:
+	var threshold := remedy_percent
+	remedy_percent = 0
+	if threshold != 0:
+		preload("res://core/run/skills/remedy_policy.gd").apply_to(me, threshold)
 	if armed.is_empty():
 		return
 	for id in armed:
