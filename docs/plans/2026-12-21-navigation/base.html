@@ -221,6 +221,7 @@ if(['step','group','home','site'].includes(a)||a==='recipe'&&recipe!==b)resetPic
 if(a==='stock'&&b)last=-1;
 if(['fold','stock','close','nav'].includes(a))mode='pick';
 if(a==='step'){home=b==='0';overlay=['','','','nav','stock'][+b];group='all';recipe=+b>=2?demo:'';remembered=offset=0;anchor=recipe;marked=-1;notice='';undo=null;if(b==='4'){line=2;picks=[[],[],[1]]}}
+if(a==='site'&&b==='苗圃'){location.href='nursery.html';return}
 if(a==='site'&&b==='委托'){location.href='commission.html';return}
 if(a==='site'&&b==='科技'){location.href='tech.html';return}
 if(a==='site'&&b==='仓库'){location.href='warehouse.html';return}
