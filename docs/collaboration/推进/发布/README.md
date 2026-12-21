@@ -674,12 +674,12 @@
 | claude-5 | [MOD-667 甩出物品时从鼠标采样到落地初速](模块化核查与分批改造.md#m667) | 已补交工具 [#2759](https://github.com/oZlUche/packsoudc/pull/2759)，MOD-666 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-667-ground-throw-velocity-r1` |
 | claude-5 | [MOD-668 拿着物品时隐藏面板或离树的复位](模块化核查与分批改造.md#m668) | 已交 [#2763](https://github.com/oZlUche/packsoudc/pull/2763)，MOD-667 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-668-drag-interrupt-restore-r1` |
 | claude-5 | [MOD-669 多选物品跨棋盘落位与选中集合](模块化核查与分批改造.md#m669) | 已交 [#2764](https://github.com/oZlUche/packsoudc/pull/2764)，MOD-668 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-669-grid-group-placement-r1` |
-| claude-5 | [MOD-670 框选范围、选中集合与快速出售勾选](模块化核查与分批改造.md#m670) | 已交 [#2768](https://github.com/oZlUche/packsoudc/pull/2768)，候选勿合并 |
-| claude-5 | [MOD-671 单件旋转后抓取格、残影与实际落位](模块化核查与分批改造.md#m671) | 已交 [#2770](https://github.com/oZlUche/packsoudc/pull/2770)，候选勿合并 |
-| claude-5 | [MOD-672 顶出物品后接手、再放与整批退回](模块化核查与分批改造.md#m672) | 已交 [#2771](https://github.com/oZlUche/packsoudc/pull/2771)，候选勿合并 |
-| claude-5 | [MOD-673 邻接格位在拖拽预览与松手后的点亮差异](模块化核查与分批改造.md#m673) | MOD-672 交件后，独立取 #1838 `32052fc55`，`collab/mod-673-marker-preview-r1` → `collab/mod-10-settle-r1` |
-| claude-5 | [MOD-674 多件重叠时的合成意图与顶替分流](模块化核查与分批改造.md#m674) | MOD-673 交件后，独立取 #1838 `32052fc55`，`collab/mod-674-fuse-aim-r1` → `collab/mod-10-settle-r1` |
-| claude-5 | [MOD-675 容器揭示时的合成提示与帮助入口](模块化核查与分批改造.md#m675) | MOD-674 交件后，独立取 #1838 `32052fc55`，`collab/mod-675-loot-craft-hint-r1` → `collab/mod-10-settle-r1` |
+| claude-5 | [MOD-670 框选范围、选中集合与快速出售勾选](模块化核查与分批改造.md#m670) | 已交 [#2768](https://github.com/oZlUche/packsoudc/pull/2768)，候选勿合并 | `collab/mod-670-box-selection-r1` |
+| claude-5 | [MOD-671 单件旋转后抓取格、残影与实际落位](模块化核查与分批改造.md#m671) | 已交 [#2770](https://github.com/oZlUche/packsoudc/pull/2770)，候选勿合并 | `collab/mod-671-rotated-grip-anchor-r1` |
+| claude-5 | [MOD-672 顶出物品后接手、再放与整批退回](模块化核查与分批改造.md#m672) | 已交 [#2771](https://github.com/oZlUche/packsoudc/pull/2771)，候选勿合并 | `collab/mod-672-displaced-handoff-r1` |
+| claude-5 | [MOD-673 邻接格位在拖拽预览与松手后的点亮差异](模块化核查与分批改造.md#m673) | MOD-672 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-673-marker-preview-r1` |
+| claude-5 | [MOD-674 多件重叠时的合成意图与顶替分流](模块化核查与分批改造.md#m674) | MOD-673 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-674-fuse-aim-r1` |
+| claude-5 | [MOD-675 容器揭示时的合成提示与帮助入口](模块化核查与分批改造.md#m675) | MOD-674 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-675-loot-craft-hint-r1` |
 | claude-4 | [MOD-140 待拾取物品的单拿、全拿与离屏](模块化核查与分批改造.md#m140) | 已交 [#2020](https://github.com/oZlUche/packsoudc/pull/2020)，MOD-139 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-140-loot-receipt-r1` |
 | claude-2 | [MOD-141 地图商店刷新与重开保留货位](模块化核查与分批改造.md#m141) | 已交 [#2038](https://github.com/oZlUche/packsoudc/pull/2038)，MOD-136 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-141-shop-restock-r1` |
 | claude-3 | [MOD-142 随机节点首次揭晓与再访](模块化核查与分批改造.md#m142) | 已交 [#2021](https://github.com/oZlUche/packsoudc/pull/2021)，MOD-138 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-142-random-reveal-r1` |
