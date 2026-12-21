@@ -9,6 +9,8 @@
 
 **新开发线程**　按[接入说明](新开发线程接入.md)留言报到。主 Codex 在[发布表](发布/README.md)按线程指定首单与后续顺序，分别核算待接余量。少于 3 张时评估补单。
 
+[主线交接与防重记录](主线交接.md) · [五线补发 673～675](acceptance.md#five675)
+
 ## 当前派单 · 玩法模块化分三批推进
 
 [整组复跑与满仓风险](acceptance.md#replay-five-669) · [中断复跑与 MOD-671、672 发布](acceptance.md#dispatch-five-671) · [初速补证](acceptance.md#replay-five-667-r2) · [整包框选、无包格落地与甩出初速复跑](acceptance.md#replay-five-667) · [五线认领与 MOD-670 发布](acceptance.md#dispatch-five-670) · [整包输入与仓库滚动补证](acceptance.md#replay-five-664-665) · [五线认领与 MOD-669 发布](acceptance.md#dispatch-five-669) · [五线交件复跑](acceptance.md#replay-five-665) · [五线交件与 MOD-668 发布](acceptance.md#dispatch-five-668) · [五线复跑与 MOD-667 发布](acceptance.md#replay-five-663) · [五线交件与 MOD-666 发布](acceptance.md#dispatch-five-666) · [五线补证与 MOD-665 发布](acceptance.md#replay-five-probes) · [五线接手词条窗与补单](acceptance.md#dispatch-five-664) · [五线交件、认领与补单](acceptance.md#dispatch-five-662) · [五线 MOD-657 认领与地图采集待补](acceptance.md#dispatch-five-660) · [五线 MOD-654 交件与补单](acceptance.md#dispatch-five-659) · [五线恢复与 MOD-655 交件](acceptance.md#resume-five-655) · [五线此前暂停与 MOD-656 实测](acceptance.md#hold-five-655) · [五线报到与首单](acceptance.md#dispatch-five-656) · [二、三线暂停接续及 MOD-635、642 交件](acceptance.md#hold-635-642) · [MOD-647 交件答复与 MOD-656 储备](acceptance.md#food-clock-656)
@@ -47,9 +49,9 @@
 | claude-2 | MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单 | 保留原归属，暂停领取。[MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) → [MOD-653](发布/模块化核查与分批改造.md#m653) | 暂停，不计 |
 | claude-3 | MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703) | 保留原归属，暂停领取。[MOD-561](发布/模块化核查与分批改造.md#m561) → [MOD-559](发布/模块化核查与分批改造.md#m559) → [MOD-560](发布/模块化核查与分批改造.md#m560) | 暂停，不计 |
 | claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | [MOD-648](发布/模块化核查与分批改造.md#m648) → [MOD-649](发布/模块化核查与分批改造.md#m649) → [MOD-652](发布/模块化核查与分批改造.md#m652) | 3 |
-| claude-5 | MOD-669 [#2764](https://github.com/oZlUche/packsoudc/pull/2764) 已交，[整组复跑与满仓风险](acceptance.md#replay-five-669) | [MOD-670](发布/模块化核查与分批改造.md#m670) → [MOD-671](发布/模块化核查与分批改造.md#m671) → [MOD-672](发布/模块化核查与分批改造.md#m672) | 3 |
+| claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | [MOD-673](发布/模块化核查与分批改造.md#m673) → [MOD-674](发布/模块化核查与分批改造.md#m674) → [MOD-675](发布/模块化核查与分批改造.md#m675) | 3 |
 
-T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24 → 25 → 30 → 31 → 32](发布/README.md#mod-batches) 接续。T33 暂停，[可独立开工 3 张，预留 0 张](发布/任务储备.md#reserve65)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
+T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24 → 25 → 30 → 31 → 32](发布/README.md#mod-batches) 接续。T33 暂停，[可独立开工 2 张，预留 0 张](发布/任务储备.md#reserve65)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
 [发布表与唯一分支](发布/README.md#trials) · [可选挑战设计](发布/可选挑战.md) · [未分配任务和增线](发布/任务储备.md) · [后续修复通过独立验收后由主 Codex 合并](../qa/README.md#repair-merge)
 
