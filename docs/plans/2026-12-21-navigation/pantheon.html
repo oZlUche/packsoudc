@@ -45,17 +45,28 @@ aside{gap:5px}aside button{padding:7px 8px}
 .book h2{font-size:24px}.book button{padding:8px 14px}
 .book select{font:inherit;background:white;padding:8px;border:1px solid #9faea6;border-radius:4px;color:inherit}
 .book .line{gap:9px}
-.layout{display:grid;grid-template-columns:826px 1fr;gap:22px;min-height:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;min-height:0}
 .rows,.detail{overflow:auto;scrollbar-color:#81988c #e4e9e3}
-.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:calc((100% - 14px)/2);gap:14px 12px;scroll-snap-type:y proximity;scrollbar-gutter:stable;padding-right:6px;align-content:start}
-.book .tile{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;text-align:left;background:#fffefa;border:1px solid #b7c5bc;border-radius:9px;padding:13px;scroll-snap-align:start}
+.rows{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:calc((100% - 14px)/2);gap:14px 12px;scroll-snap-type:y proximity;scrollbar-gutter:stable;padding-right:6px;align-content:start}
+.book .tile{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;text-align:left;background:#fffefa;border:1px solid #b7c5bc;border-radius:9px;padding:10px 12px;scroll-snap-align:start}
 .tile.selected{border-color:#175949;box-shadow:inset 0 0 0 2px #175949;background:#eef6ef}
 .tile.locked{background:#e8ebe6;color:#54635d;border-style:dashed}
 .tile .fresh{color:#95501b}
 .tile strong{font-size:21px;text-align:center;line-height:30px}
-.tile img{width:26px;height:26px;object-fit:contain}
-.tile .snippet{font-size:16px;line-height:23px;display:-webkit-box;overflow:hidden;-webkit-line-clamp:4;-webkit-box-orient:vertical}
-.tile .metrics{display:flex;justify-content:space-between;margin-top:auto;text-align:center;padding-top:9px;border-top:1px solid #cdd7cf;font-size:16px;font-variant-numeric:tabular-nums}
+.art{flex:0 0 90px;background:#e1e9e2;border-radius:4px;display:grid;place-items:center}
+.art img{width:56px;height:56px;opacity:.72;object-fit:contain}
+.locked .art{background:#d7ddd7;filter:grayscale(1)}
+.locked .art img{opacity:.28}
+.tile .line{height:20px}
+.book:not(.showStats) .metrics,.book:not(.showStats) .stats,.detail[hidden]{display:none}
+.showStats .tile .snippet{-webkit-line-clamp:1}
+#statsToggle[aria-pressed=true]{background:#21574e;color:white}
+.detail{position:absolute;width:420px;max-height:650px;z-index:9;box-shadow:0 6px 26px #162b2840}
+.detail .line button{padding:3px 9px}
+.detail details[open]{min-height:110px}
+
+.tile .snippet{font-size:16px;line-height:21px;flex-shrink:0;display:-webkit-box;overflow:hidden;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.tile .metrics{display:flex;justify-content:space-between;margin-top:auto;text-align:center;padding-top:4px;border-top:1px solid #cdd7cf;font-size:16px;font-variant-numeric:tabular-nums}
 .metrics b{display:block;margin-top:3px}
 .tile .line,.tile .line small{font-size:15px}
 .tile.locked .metrics{justify-content:center}
@@ -138,17 +149,17 @@ function cardsFor(i){
  })
 }
 function showBook(){
- library=cardsFor(pick);filter=0;type='全部';bookOpen=true;sortKey='';asc=false;representatives.clear();
+ statsOn=false;library=cardsFor(pick);filter=0;type='全部';bookOpen=true;sortKey='';asc=false;
  for(const el of $('ui').children)el.inert=true;
- $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><small id="groupCount"></small><i></i><small>↑ 可查看升级版　·　战绩示例</small><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="rows" id="rows"></div><div class="detail" id="detail"></div></div><small>胜率按成功撤离计算，通关率仅计击败 Boss 后通过该胜利撤离的局。分母为选过该牌的已结算局数，同局重复选牌只增加选择次数。</small></div></div>');
- drawBook();$('closeBook').focus()
+ $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><small id="groupCount"></small><i></i><button id="statsToggle" aria-pressed="false">显示战绩</button><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="rows" id="rows"></div><div class="detail" id="detail" hidden></div></div><small id="guide">悬浮查看详情，点击固定。↑ 表示可切换升级版。插画区暂用神徽占位。</small></div></div>');
+ listen();drawBook();$('closeBook').focus()
 }
-function closeBook(){
+function closeBook(){hideDetail();
  document.querySelector('.shade')?.remove();bookOpen=false;
  for(const el of $('ui').children)el.inert=false;
  $('deck')?.focus({preventScroll:true})
 }
-let sortKey='',asc=false,shown=[],representatives=new Map();
+let sortKey='',asc=false,shown=[];
 const baseId=c=>c.kind==='升级'?c.pre:c.k;
 const shortName=c=>c.name.replace(/（升级）$/,'');
 const family=c=>library.filter(r=>baseId(r)===baseId(c));
@@ -162,15 +173,62 @@ function tile(c){
  const locked=c.state===3,paired=family(c).length>1;
  const badge=c.kind+(paired&&c.kind!=='升级'?' ↑':'');
  const metric=(s,v)=>'<span>'+s+'<b>'+v+'</b></span>';
- return '<button class="tile '+(locked?'locked':'')+'" data-key="'+c.k+'" aria-label="'+c.name+' '+statusNames[c.state]+'"><span class="line">'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">':'')+badge+'<i></i><small class="'+(c.state===2?'fresh':'')+'">'+(c.state===2?'未使用':statusNames[c.state])+'</small></span><strong>'+shortName(c)+'</strong><span class="snippet">'+(locked?condition(c):c.text)+'</span><span class="metrics">'+(locked?'效果尚未公开':metric('选择',c.picks)+metric('胜率',rate(c.win,c.runs))+metric('通关',rate(c.clear,c.runs)))+'</span></button>'
+ return '<button class="tile '+(locked?'locked':'')+'" data-key="'+c.k+'" aria-label="'+c.name+' '+statusNames[c.state]+'"><span class="line">'+badge+'<i></i><small class="'+(c.state===2?'fresh':'')+'">'+(c.state===2?'未使用':statusNames[c.state])+'</small></span><span class="art">'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">':'？')+'</span><strong>'+shortName(c)+'</strong><span class="snippet">'+(locked?condition(c):c.text)+'</span><span class="metrics">'+(locked?'效果尚未公开':metric('选择',c.picks)+metric('胜率',rate(c.win,c.runs))+metric('通关',rate(c.clear,c.runs)))+'</span></button>'
 }
-function drawBook(keep=false){
+let statsOn=false,anchor=null,pinned=false,overTimer,exitTimer;
+function hideDetail(){
+ clearTimeout(overTimer);clearTimeout(exitTimer);
+ anchor?.classList.remove('selected');anchor=null;pinned=false;
+ if($('detail')){$('detail').hidden=true;$('detail').replaceChildren()}
+}
+function placeDetail(){
+ if(!anchor||!anchor.isConnected)return;
+ const d=$('detail'),frame=$('ui').getBoundingClientRect(),r=anchor.getBoundingClientRect(),s=frame.width/1440;
+ const x=(r.left-frame.left)/s,y=(r.top-frame.top)/s;
+ d.style.left=(x<720?x+r.width/s+6:x-d.offsetWidth-6)+'px';
+ d.style.top=Math.max(42,Math.min(y,716-d.offsetHeight))+'px'
+}
+function reveal(b,pin=false,id=b.dataset.key){
+ hideDetail();anchor=b;pinned=pin;
+ $('detail').hidden=false;detail(id);placeDetail()
+}
+function listen(){
+ const rows=$('rows'),d=$('detail');
+ rows.onpointerover=e=>{
+  const b=e.target.closest('.tile');if(!b||pinned||e.pointerType==='touch'||b.contains(e.relatedTarget))return;
+  clearTimeout(exitTimer);clearTimeout(overTimer);
+  if(anchor===b)return;
+  overTimer=setTimeout(()=>reveal(b),200)
+ };
+ rows.onpointerout=e=>{
+  const b=e.target.closest('.tile');if(!b||pinned||b.contains(e.relatedTarget))return;
+  clearTimeout(overTimer);exitTimer=setTimeout(hideDetail,180)
+ };
+ d.onpointerenter=()=>{clearTimeout(exitTimer);clearTimeout(overTimer)};
+ d.onpointerleave=()=>{if(!pinned)exitTimer=setTimeout(hideDetail,160)};
+ d.addEventListener('toggle',placeDetail,true);
+ rows.addEventListener('scroll',()=>{
+  clearTimeout(overTimer);
+  if(!anchor)return;
+  const r=anchor.getBoundingClientRect(),v=rows.getBoundingClientRect();
+  if(!pinned||r.bottom<=v.top||r.top>=v.bottom)hideDetail();else placeDetail()
+ });
+ rows.onfocusin=e=>{if(e.target.matches('.tile:focus-visible'))reveal(e.target)};
+ $('statsToggle').onclick=()=>{
+  hideDetail();statsOn=!statsOn;
+  const book=document.querySelector('.book');book.classList.toggle('showStats',statsOn);
+  $('statsToggle').setAttribute('aria-pressed',String(statsOn));
+  $('statsToggle').textContent=statsOn?'隐藏战绩':'显示战绩';
+  $('guide').textContent=statsOn?'战绩示例　·　胜率按成功撤离计算，通关率只计通过 Boss 胜利撤离。按选过此牌的已结算局数统计，同局重复选牌只增加选择次数。':'悬浮查看详情，点击固定。↑ 表示可切换升级版。插画区暂用神徽占位。'
+ }
+}
+function drawBook(){hideDetail();
  const subset=library.filter(c=>type==='全部'||c.kind===type);
  const groups=new Map();
  for(const c of subset){
   if(filter&&c.state!==filter)continue;
   const key=baseId(c);
-  if(!groups.has(key)||representatives.get(key)===c.k)groups.set(key,c)
+  if(!groups.has(key))groups.set(key,c)
  }
  shown=[...groups.values()];
  const value=c=>sortKey==='picks'?c.picks:c[sortKey]/c.runs;
@@ -182,9 +240,9 @@ function drawBook(keep=false){
  $('filters').innerHTML=statusNames.map((s,i)=>'<button data-state="'+i+'" class="'+(filter===i?'active':'')+'">'+s+'　'+subset.filter(c=>!i||c.state===i).length+'</button>').join('')+'<i></i><select id="type" aria-label="卡牌类型">'+['全部','基础','质变','升级'].map(t=>'<option value="'+t+'" '+(type===t?'selected':'')+'>'+(t==='全部'?'全部类型':t+'牌')+'</option>').join('')+'</select>'+[['','默认'],['picks','选择次数'],['win','胜率'],['clear','通关率']].map(([key,title])=>'<button data-sort="'+key+'" class="'+(sortKey===key?'active':'')+'">'+title+(key&&key===sortKey?(asc?' ↑':' ↓'):'')+'</button>').join('');
  $('type').onchange=e=>{type=e.target.value;drawBook()};
  $('groupCount').textContent=shown.length+' 组 · '+subset.filter(c=>!filter||c.state===filter).length+' 张';
- const top=keep?$('rows').scrollTop:0;
+
  $('rows').innerHTML=shown.map(tile).join('')||'<p style="grid-column:1/-1">暂无符合条件的卡牌</p>';
- $('rows').scrollTop=top;detail(shown[0]?.k)
+ $('rows').scrollTop=top
 }
 function detail(id){
  const c=library.find(a=>a.k===id),d=$('detail');d.scrollTop=0;
@@ -192,7 +250,7 @@ function detail(id){
  document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('selected',baseId(library.find(a=>a.k===b.dataset.key))===baseId(c)));
  const pair=family(c);
  const toggle=pair.length>1?'<div class="switch">'+pair.map(a=>'<button data-version="'+a.k+'" class="'+(id===a.k?'active':'')+'">'+(a.kind==='升级'?'升级版':'原牌')+' · '+(a.state===2?'未使用':statusNames[a.state])+'</button>').join('')+'</div>':'';
- const head='<small>'+c.kind+'牌　/　'+statusNames[c.state]+'</small><h2>'+shortName(c)+'</h2>'+toggle+'<hr>';
+ const head='<div class="line"><small>'+c.kind+'牌　/　'+statusNames[c.state]+'</small><i></i><button id="unpin" aria-label="关闭详情">×</button></div><h2>'+shortName(c)+'</h2>'+toggle+'<hr>';
  if(c.state===3){
   d.innerHTML=head+'<h3>出现条件</h3><p>'+condition(c)+'</p>'+(c.exclude.length?'<small>互斥　'+c.exclude.map(label).join('、')+'</small>':'')+'<small>解锁后可查看完整效果。</small>';return
  }
@@ -232,20 +290,17 @@ document.onclick=e=>{
  if(suppress&&e.detail){suppress=false;return}
  if(e.target.matches('.shade'))return closeBook();
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.s!=null)return reset(+b.dataset.s);
+ if(b.dataset.s!=null){if(bookOpen)closeBook();return reset(+b.dataset.s)}
  if(b.id==='deck')return showBook();
+ if(b.id==='unpin')return hideDetail();
  if(b.id==='closeBook')return closeBook();
  if(b.dataset.state!=null){filter=+b.dataset.state;drawBook();return}
  if(b.dataset.sort!=null){asc=sortKey===b.dataset.sort?!asc:false;sortKey=b.dataset.sort;drawBook();return}
  if(b.dataset.version){
   const c=library.find(r=>r.k===b.dataset.version);
-  if(!filter&&type==='全部'){
-   representatives.set(baseId(c),c.k);drawBook(true);
-   $('rows').querySelector('[data-key="'+c.k+'"]').scrollIntoView({block:'nearest'})
-  }
-  return detail(c.k)
+  return reveal(anchor,true,c.k)
  }
- if(b.dataset.key)return detail(b.dataset.key);
+ if(b.dataset.key)return pinned&&anchor===b?hideDetail():reveal(b,true);
  if(b.id==='next'||b.id==='prev')return shift(b.id==='next'?1:-1);
  if(b.dataset.id!=null)pick=+b.dataset.id;
  else if(b.id==='visit'){pending=current=pick;visits--}
@@ -256,7 +311,7 @@ document.onclick=e=>{
  else return;
  render()
 };
-onkeydown=e=>{if(e.key==='Escape'){if(bookOpen)closeBook();else if(departure)$('back').click();else location.href='base.html'}};
+onkeydown=e=>{if(e.key==='Escape'){if(bookOpen&&anchor)hideDetail();else if(bookOpen)closeBook();else if(departure)$('back').click();else location.href='base.html'}};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
 reset(7);onresize=fit;fit();
 </script></html>
