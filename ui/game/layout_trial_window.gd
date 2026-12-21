@@ -92,6 +92,8 @@ func start(run: RunState) -> void:
 		bar.add_child(UiTheme.make_stone_button(_bp("记布局", "Remember"), _remember))
 		bar.add_child(UiTheme.make_stone_button(_bp("复原", "Recall"), _recall.bind(false)))
 		bar.add_child(UiTheme.make_stone_button(_bp("允许同款", "Allow same type"), _recall.bind(true)))
+		if OS.get_cmdline_user_args().has("--bp-gap-71"):
+			_setup_gap(bg, scroll)
 	close_requested.connect(_close)
 	window_input.connect(_handle)
 	_refresh()
@@ -110,6 +112,7 @@ func _label(parent_node: Node, pos: Vector2, box: Vector2, px: int) -> Label:
 
 
 func _refresh() -> void:
+	_refresh_gap()
 	grid.inventory = trial.board
 	grid.clear_preview()
 	_hint.text = UiText.t("trial.hint")
@@ -381,6 +384,9 @@ func _remember() -> void:
 	if _uid != 0:
 		return
 	if trial.remember_layout():
+		if _gap_list != null:
+			_run.remove_meta(&"bp_gap_71")
+			_refresh_gap()
 		_hint.text = _bp("已记住布局，读档或结束出征后清除。", "Layout saved until reload or expedition end.")
 	else:
 		_hint.text = _bp("不能记录空布局。", "Cannot remember an empty layout.")
@@ -396,3 +402,85 @@ func _recall(allow_same: bool) -> void:
 		_hint.text = _bp("布局已试摆，确认后生效。", "Preview ready. Apply to commit.")
 	else:
 		_hint.text = _bp("缺件或无法放置，布局未改。", "Missing items or invalid placement. No changes.")
+
+
+var _gap_list: OptionButton
+var _gap_mode: CheckButton
+var _gap_note: Label
+var _ghost: Control
+var _rows: Array[Dictionary] = []
+
+
+func _setup_gap(bg: Control, scroll: ScrollContainer) -> void:
+	scroll.position.y += 142
+	scroll.size.y -= 142
+	_gap_mode = CheckButton.new()
+	_gap_mode.text = _bp("缺位追踪 · 同款", "Track gaps · same type")
+	_gap_mode.position = Vector2(682, 70)
+	bg.add_child(_gap_mode)
+	_gap_mode.toggled.connect(func(_on): _track_gap(_gap_list.selected))
+	_gap_list = OptionButton.new()
+	_gap_list.position = Vector2(682, 112)
+	_gap_list.size = Vector2(465, 36)
+	_gap_list.fit_to_longest_item = false
+	bg.add_child(_gap_list)
+	_gap_list.item_selected.connect(_track_gap)
+	_gap_note = _label(bg, Vector2(682, 153), Vector2(465, 58), 17)
+	_ghost = Control.new()
+	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grid.add_child(_ghost)
+	_ghost.draw.connect(_draw_gap)
+
+
+func _track_gap(index: int) -> void:
+	if index >= 0 and index < _rows.size():
+		_run.set_meta(&"bp_gap_71", {"uid": _rows[index].uid, "same": _gap_mode.button_pressed})
+	_refresh_gap()
+
+
+func _refresh_gap() -> void:
+	if _gap_list == null:
+		return
+	var marker: Dictionary = _run.get_meta(&"bp_gap_71", {})
+	_gap_mode.set_pressed_no_signal(marker.get("same", false))
+	var stock := {}
+	for inst in trial.board.items():
+		stock[inst.uid] = inst
+	for uid in trial.bench():
+		stock[uid] = trial.item(uid)
+	_rows = preload("res://core/run/blueprint_gap.gd").inspect_slots(
+		_run.get_meta(&"trial_blueprint", []), stock, trial.board, _gap_mode.button_pressed)
+	_gap_list.clear()
+	_ghost.queue_redraw()
+	_gap_mode.disabled = _rows.is_empty()
+	_gap_note.text = _bp("请先记住布局。", "Remember a layout first.")
+	var selected := -1
+	var missing := {}
+	for i in _rows.size():
+		var row := _rows[i]
+		var def := _run.items.get_def(row.kind)
+		var status := _bp("已就位", "In place")
+		if row.status == "missing":
+			status = _bp("缺件", "Missing")
+			missing[row.kind] = missing.get(row.kind, 0) + 1
+		elif row.status == "ready":
+			status = _bp("可补", "Ready") if trial.board.can_place_def(def, row.at, row.rot, row.actual) else _bp("位置冲突", "Blocked")
+		if row.uid == marker.get("uid", 0) or (selected < 0 and row.status != "placed"):
+			selected = i
+		_gap_list.add_item("%s · %s (%d,%d) %d°" % [status, Names.of(def), row.at.x+1, row.at.y+1, row.rot*90])
+	if not _rows.is_empty():
+		_gap_list.select(maxi(0, selected))
+		var amount: int = missing.get(_rows[_gap_list.selected].kind, 0)
+		_gap_note.text = _bp("此款缺 %d 件 · 将实物摆到虚影处，再确认。", "Missing %d of this type · Place on outline, then apply.") % amount
+
+
+func _draw_gap() -> void:
+	if _gap_list.selected < 0:
+		return
+	var row := _rows[_gap_list.selected]
+	if row.status == "placed":
+		return
+	for cell in _run.items.get_def(row.kind).cells_rotated(row.rot):
+		var rect := Rect2(grid.cell_origin_px(row.at + cell), Vector2.ONE * grid.cell_px).grow(-3)
+		_ghost.draw_rect(rect, Color("72ebf344"))
+		_ghost.draw_rect(rect, Color("8efcff"), false, 3)
