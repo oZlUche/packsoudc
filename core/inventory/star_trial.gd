@@ -1,0 +1,61 @@
+## 星轨试摆专用的战斗快照。只读线路结果，不修改出征或存档。
+extends RefCounted
+
+const Matcher := preload("res://core/inventory/star_match.gd")
+const NAMES := {"AA": "石座", "BB": "细流", "CC": "蓄燃", "DD": "顺风", "ABA": "负重前行"}
+var disabled := {}
+var armor := 0.0
+var heal_bonus := 0
+var hit_percent := 0
+var refund := 0
+
+
+func resolve(lines: Array) -> Array:
+	var recipes := []
+	for pattern in NAMES:
+		recipes.append({"id": pattern, "pattern": pattern, "boost": pattern,
+			"learned": true, "available": true, "enabled": not disabled.has(pattern)})
+	return Matcher.resolve(lines, recipes)
+
+
+func start(hits: Array, weight: float, limit: float) -> void:
+	armor = 0.0
+	heal_bonus = 0
+	hit_percent = 0
+	refund = 0
+	for hit in hits:
+		if hit.is_empty():
+			continue
+		var extra: Dictionary = hit.extra
+		match hit.id:
+			"AA": armor += 8 + 4 * extra.get("A", 0)
+			"BB": heal_bonus += 3 + 2 * extra.get("B", 0)
+			"CC": hit_percent += 20 + 10 * extra.get("C", 0)
+			"DD": refund += 1 + extra.get("D", 0)
+			"ABA":
+				var percent: int = 30 + 10 * extra.get("A", 0) + 5 * extra.get("B", 0)
+				armor += maxf(0.0, minf(weight, limit)) * percent / 100.0
+
+
+func heal(amount: int, missing: int) -> int:
+	if amount <= 0 or missing <= 0:
+		return 0
+	var actual := mini(missing, amount + heal_bonus)
+	heal_bonus = 0
+	return actual
+
+
+func weapon_hit(damage: float) -> float:
+	if damage <= 0.0:
+		return 0.0
+	var result := damage * (100 + hit_percent) / 100.0
+	hit_percent = 0
+	return result
+
+
+func paid_weapon(cost: int) -> int:
+	if cost <= 0:
+		return 0
+	var gain := refund
+	refund = 0
+	return gain
