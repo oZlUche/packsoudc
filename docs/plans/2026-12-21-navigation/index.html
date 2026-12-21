@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>导航研究 · 第一轮布局</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#222727;color:#eee;font:15px "Microsoft YaHei",sans-serif}aside{display:flex;align-items:center;gap:12px;padding:12px 3%;flex-wrap:wrap}select,button{font:inherit;cursor:pointer;background:#fffefa;color:#273334;border:1px solid #879291;padding:10px 15px;border-radius:4px}aside button,select{font-size:14px;padding:8px}button:hover,button:focus-visible{outline:3px solid #d59857;outline-offset:-3px}aside strong{margin-right:auto}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1280px;height:720px;overflow:hidden;color:#243333;background:#f4f3ed;padding:32px 40px;display:flex;flex-direction:column;gap:18px;font-size:20px}header,footer,.line,nav{display:flex;gap:14px;align-items:center}header{height:54px;border-bottom:2px solid #485451;padding-bottom:14px}header b{font-size:25px}small{font-size:16px;color:#586462}i{flex:1}article,section,.stack{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}article{flex:1}section{border:1.5px solid #7d8986;background:#fffefa;padding:20px}h1,h2,p{margin:0}h1{font-size:42px}h2{font-size:24px}p{line-height:1.55;font-size:18px}nav{gap:7px}nav button{flex:1;white-space:nowrap}button.on,.go{background:#264847;color:white;border-color:#264847}.go{padding:14px 30px;font-weight:bold}.cols{display:grid;min-height:0;flex:1;gap:18px}.rail{width:172px;display:flex;flex-direction:column;gap:10px;align-items:stretch}.rail button{padding:15px 0}.sub button{font-size:17px;padding:8px 13px}.space{flex:1;min-height:0;display:grid;place-items:center;position:relative;background:repeating-linear-gradient(135deg,#e2e5df 0 1px,#edf0ea 1px 14px);border:1px solid #93a09c;color:#48605b}.space span{padding:9px 16px;background:#f4f3ed}.board{display:grid;gap:4px;flex:1;min-height:0;grid-auto-rows:1fr}.board span{border:1px solid #96a39d;background:#edf0eb}.board .item{background:#bdcdc7}.row{display:flex;align-items:center;padding:12px;border-bottom:1px solid #b2bdb8;font-size:18px;gap:8px}.box{padding:15px;background:#e4eae6;border-left:4px solid #506e64}.big{font-size:31px}.low{color:#c3ceca;max-width:1280px;margin:12px auto;padding:0 12px;font-size:14px}footer{justify-content:flex-end}footer:empty{display:none}.entry{height:100%;display:flex;justify-content:center;flex-direction:column;gap:17px;padding:30px}.entry button{text-align:left}.menu{height:100%;padding:35px 0}.scene{position:relative;display:grid;align-content:center;justify-items:center;gap:12px}.scene:before{content:"";position:absolute;inset:4%;border:1px dashed #82948d}.scene>*{position:relative}.scene button{min-width:155px}.scene .line{gap:40px}.scene h1{padding:28px}.scene .go{font-size:24px}#hint{color:#cad6d0}a{color:inherit}
+</style>
+<aside><strong>01　导航与布局草图</strong><select id="jump" aria-label="页面"></select><button id="a">A　固定侧栏</button><button id="b">B　基地总览</button><select id="state" aria-label="状态"><option>常规回营</option><option>新存档</option><option>局内存档</option><option>待入库</option><option>解锁引导</option></select><button id="back">← 返回</button></aside>
+<div id="wrap"><main id="ui"></main></div><div class="low" id="hint"></div>
+<script>
+const $=s=>document.getElementById(s),groups={
+'主菜单':['主菜单','读取存档','设置','百科'],
+'基地':['出征','仓库','科技','剧情委托','日常委托','声望','集市','铁匠铺','苗圃','炼金','食堂','万神院','图鉴','记录','纪念品','成就','系统菜单'],
+'准备与探索':['开局准备','角色','难度','出生点','地图','背包','搜索','容器','宝箱','战利品','保险箱','地面','局内商店','升级','教程'],
+'节点与战斗':['事件','祭坛','休息','锻造','老虎机','赎回','战前','战斗','撤离','结算','账本','回放']};
+const tabs=['出征','仓库','科技','委托','后勤','书架'],sub={委托:['剧情委托','日常委托','声望'],后勤:['集市','铁匠铺','苗圃','炼金','食堂','万神院'],书架:['图鉴','记录','纪念品','成就','百科']};
+let page='主菜单',mode='A',hist=[],baseBook=false;
+const btn=(t,d=t,c='')=>'<button class="'+c+'" data-to="'+d+'">'+t+'</button>',go=(t,d)=>btn(t,d,'go'),space=t=>'<div class="space"><span>'+t+'</span></div>',section=(t,body)=>'<section><h2>'+t+'</h2>'+body+'</section>',cols=(w,...s)=>'<div class="cols" style="grid-template-columns:'+w+'">'+s.join('')+'</div>',rows=s=>s.split('|').map(t=>'<div class="row">'+t+'</div>').join(''),board=(x=6,y=4)=>'<div class="board" style="grid-template-columns:repeat('+x+',1fr)">'+Array.from({length:x*y},(_,i)=>'<span class="'+(i%7<4?'item':'')+'"></span>').join('')+'</div>',line=s=>'<div class="line">'+s+'</div>',nav=(list,current,cl='')=>'<nav class="'+cl+'">'+list.map(t=>btn(t,sub[t]?.[0]||t,t===current?'on':'')).join('')+'</nav>',panel=(t,s)=>section(t,rows(s)),box=t=>'<p class="box">'+t+'</p>';
+$('jump').innerHTML=Object.entries(groups).map(([g,l])=>'<optgroup label="'+g+'">'+l.map(t=>'<option>'+t+'</option>').join('')+'</optgroup>').join('');
+function openPage(p,save=true){if(p==='返回'){let prev=hist.pop();if(prev)[page,baseBook]=prev;else page='主菜单'}else{if(p===page)return;if(p==='主菜单'){hist=[];save=false;}if(save)hist.push([page,baseBook]);baseBook=p==='百科'&&groups.基地.includes(page);page=p}render()}
+function layout(){
+let st=$('state').selectedIndex,atBase=groups.基地.includes(page)||baseBook;
+let target=['出征','地图','地图','仓库','剧情委托'][st],title=['进入基地','新的游戏','继续探索','进入仓库','查看剧情委托'][st];
+if(page==='主菜单')return cols('1fr 2fr','<div class="entry"><h1>游戏标题</h1><p>'+['存档一　·　已回营','首次进入　·　序章','存档一　·　林地探索中','存档一　·　有战利品待入库','存档一　·　设施待解锁'][st]+'</p>'+go(title+'　→',target)+(st===1?'':btn('读取存档'))+btn('百科')+btn('设置')+line('<small>语言　　退出游戏</small>')+'</div>',space('标题场景留白'));
+let parent=Object.keys(sub).find(k=>sub[k].includes(page))||page;
+let body='',foot='',top='',label=page;
+if(page==='系统菜单')return cols('1fr 380px 1fr','', '<div class="entry"><h2>系统菜单</h2>'+btn('继续','返回')+btn('设置')+btn('回主菜单','主菜单')+'</div>','');
+if(page==='出征'){
+let prep='<div class="stack">'+section('出征准备',rows('当前章节　　林地|上次配置　　可复用')+go('准备出征','开局准备'))+(st===3?section('待入库',btn('整理战利品','仓库')):st===4?section('设施待解锁',btn('查看委托','剧情委托')):section('当前委托',box('商队补给　　1 / 3')+btn('查看进度','剧情委托')))+'</div>';
+let scene='<div class="space scene">'+line(btn('科技')+btn('委托','剧情委托'))+'<h1>营地</h1>'+line(btn('仓库')+btn('后勤','集市')+btn('书架','图鉴'))+'</div>';
+body=cols('1fr 320px',mode==='A'?section('林地',space('章节场景')+line('<small>章节目标</small><i></i><b>探索进度　2 / 5</b>')):scene,prep)
+}else if(page==='仓库')body=cols('0.76fr 1.4fr',section(st===3||hist.at(-1)?.[0]==='结算'?'待入库':'选中物品',st===3||hist.at(-1)?.[0]==='结算'?board(5,4):space('物品详情')+line('<small>选中物品　·　重量与占格</small>')),section('仓库　　剩余 38 格',line('<small>全部　　装备　　材料　　消耗品</small><i></i><small>整理</small>')+board(10,6)+line('<small>第 1 / 3 页</small><i></i>'+btn('去集市','集市'))))
+else if(page==='集市')body=cols('145px 1fr','<div class="stack">'+rows('药铺|粮铺|兵器铺|甲胄铺|杂货铺|散货摊')+'</div>',section('杂货铺',line('<small>仓库剩余 38 格</small><i></i>'+btn('查看仓库','仓库'))+board(5,3)+line('<small>商品与价签　·　柜内滚动</small>')))
+else if(page==='科技')body=cols('2fr 1fr',section('科技路线',space('分支与前置关系')),panel('选中科技','当前等级|下一级效果|升级材料　　2 / 3|还缺一份材料'))
+else if(parent==='委托')body=cols('1fr 1.7fr',panel('委托列表','进行中　　2|商队补给|修复铁砧|已完成　　6'),section(page,rows('委托方与目标|已提交　　1 / 3|奖励与设施解锁')+box('铁匠铺　·　查看开放条件')+btn('查看铁匠铺','铁匠铺')))
+else if(['铁匠铺','苗圃','炼金','食堂','万神院'].includes(page)){
+let d={铁匠铺:['装备','材料与工序','锻造结果'],苗圃:['种子','种植区与剩余时间','仓库'],炼金:['配方','原料与配比','仓库'],食堂:['食材','烹饪区','成品与效果'],万神院:['神祇','信仰与进度','祝福效果']}[page];
+body=cols('1fr 1.6fr 1fr',panel(d[0],'已拥有|可用|暂不可用'),section(d[1],board(4,3)+box('所需资源与操作条件')),section(d[2],d[2]==='仓库'?board(5,5):rows('当前效果|变化预览|代价')))}
+else if(parent==='书架'||['读取存档','设置','账本'].includes(page)){
+let d={读取存档:['存档一|存档二|空位','章节与时间|局内进度|版本状态'],设置:['显示|声音|操作|语言','选项与当前值|预览|恢复默认'],记录:['最近一局|上一局|更早记录','角色与路线|撤离结果|战斗统计'],图鉴:['道具|敌人|套装','名称与占格|词条|发现来源'],百科:['操作|战斗|基地','条目标题|规则说明|相关条目'],纪念品:['已收集|尚未获得','来源|携带效果'],成就:['已达成|进行中','条件|完成进度'],账本:['收入|支出','物品明细|净收益']}[page];
+body=cols('1fr 2fr',panel('分类与列表',d[0]),section(page,rows(d[1])+(page==='记录'?line(btn('账本')+btn('回放')):page==='读取存档'?go('读取示例',target):'')))}
+else if(['角色','难度','出生点','开局准备'].includes(page)){
+top=nav(['角色','难度','出生点','开局准备'],page);body=page==='开局准备'?cols('1fr 1fr 0.8fr',section('仓库',board()),section('随身背包',board()),panel('本次出征','角色与难度|出生点|携带金币|负重　　12 / 20')):cols('1fr 2fr',panel(page+'选择','当前选项|可选项|未解锁项'),section('选择预览',space(page+'示意')+rows('能力变化与条件')));foot=go(page==='开局准备'?'出征':'确认选择',page==='开局准备'?'地图':'开局准备')}
+else if(page==='地图'){body=cols('1fr 310px',section('探索路线',space('当前位置　—　可达节点　—　撤离点')+line(btn('背包')+btn('教程')+btn('撤离'))),section('当前节点',rows('剩余时间|体力与负重|行动代价')+btn('搜索')+btn('事件')+btn('战前')+btn('局内商店')))}
+else if(page==='背包')body=cols('2fr 1fr',section('背包',board(9,6)),panel('角色属性','生命与耐力|负重|攻击与防御|状态效果|进阶难度　·　身体'))
+else if(['搜索','容器','宝箱','地面','战利品','保险箱','局内商店'].includes(page)){
+let trade=page==='局内商店';body=cols('1fr 1fr',section(page,board(6,4)),section('玩家背包',board(6,4)));foot=trade?box('交易净额　−35　　满载时展开临时区')+btn('确认交易','地图'):btn('拾取并返回','地图')}
+else if(['战前','战斗','回放'].includes(page)){body=cols('1fr 1.3fr 1fr',section('我方',board()),section('行动顺序',space('当前行动')+rows('战斗记录')),section('敌方',board()));foot=page==='回放'?btn('返回记录','记录'):go(page==='战前'?'开战':'查看战利品',page==='战前'?'战斗':'战利品')}
+else if(['撤离','结算'].includes(page)){body=cols('1fr 1fr',panel('本次探索','路线与用时|战斗结果|得失统计'),section('带回物品',board()));foot=page==='撤离'?go('确认撤离','结算'):btn('账本')+go('返回基地','仓库')}
+else {let d={事件:['事件场景','行动选项','条件与代价'],祭坛:['供品','祝福选择','代价与效果'],休息:['角色状态','休息时长','恢复与风险'],锻造:['当前装备','工序与材料','锻造预览'],老虎机:['转轮与结果','投入数量','消耗与奖励'],赎回:['可赎回物品','选中物品','价格与余额'],升级:['当前属性','升级选项','变化对比'],教程:['操作演示','当前步骤','按键提示']}[page];body=cols('1.7fr 1fr',space(d[0]),section(d[1],box(d[2])+rows('选项一|选项二')));foot=go('返回地图','地图')}
+if(atBase){
+label=page==='出征'?'基地':parent;
+if(sub[parent])top=nav(sub[parent],page,'sub');
+let content='<article>'+top+body+'</article>';top='';
+body=mode==='A'?cols('164px 1fr','<div class="rail">'+tabs.map(t=>btn(t,sub[t]?.[0]||t,t===parent?'on':'')).join('')+'</div>',content):content}
+return '<header>'+(atBase?(mode==='B'&&page!=='出征'?btn('← 基地','出征'):''):'')+'<b>'+label+'</b><i></i>'+(atBase?'<small>金币　2,850</small>'+btn('系统','系统菜单'):btn('返回','返回'))+'</header>'+top+body+(foot?'<footer>'+foot+'</footer>':'')}
+function render(){$('jump').value=page;$('a').className=mode==='A'?'on':'';$('b').className=mode==='B'?'on':'';$('ui').innerHTML=layout();$('hint').textContent='讨论稿　/　示例数据　·　上方控件仅用于评审。点击有边框的入口可试走路径，Esc 在基地内先回首页，再开系统菜单。灰块表示内容占位。'}
+function fit(){let k=Math.min(innerWidth*.97/1280,(innerHeight-115)/720);$('wrap').style.cssText='width:'+1280*k+'px;height:'+720*k+'px';$('ui').style.transform='scale('+k+')'}
+$('a').onclick=()=>{mode='A';render()};$('b').onclick=()=>{mode='B';render()};$('state').onchange=()=>{page='主菜单';hist=[];render()};$('back').onclick=()=>openPage('返回');$('jump').onchange=e=>openPage(e.target.value);$('ui').onclick=e=>{if(e.target.dataset.to)openPage(e.target.dataset.to)};onkeydown=e=>{if(e.key==='Escape'&&page!=='主菜单')openPage(page==='出征'?'系统菜单':page!=='系统菜单'&&(groups.基地.includes(page)||baseBook)?'出征':'返回')};onresize=fit;render();fit()
+</script></html>
