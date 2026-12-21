@@ -4,7 +4,7 @@
 
 ## 领取与界面
 
-- 一线交 MOD-651 后、MOD-523 前接，只约束顺序，不取两卡代码，不等待验收。由一线独占共享入口。以 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 的 `70eca07d53fa5fa772e94d8a831e3e50cdf0360e` 独立起步，已含 [#2783](https://github.com/oZlUche/packsoudc/pull/2783)。唯一开发分支 `collab/run-star-09-r1`，草稿只回 `collab/run-star-09-base`，保留候选，勿合并。
+- 一线 MOD-642 已交，首接本卡，交件后接 MOD-644，只约束顺序，不取两卡代码，不等待验收。由一线独占共享入口。以 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 的 `70eca07d53fa5fa772e94d8a831e3e50cdf0360e` 独立起步，已含 [#2783](https://github.com/oZlUche/packsoudc/pull/2783)。唯一开发分支 `collab/run-star-09-r1`，草稿只回 `collab/run-star-09-base`，保留候选，勿合并。
 - 首推仅 `docs/collaboration/推进/工作中/claude-1/RUN-STAR-09.md`，写清线程、会话、时间、基线和范围。核实远端后开工。占位 `codex/scope-af52d4c8c6dce9b6` 对应 [Q54](../../../plans/2026-12-13-game-design-roadmap.md)，不代替认领。复用云端 07、09 已交的盘面规则与护甲，不再派实现。
 - 依据 Q54、Q101 和 [P08 第 1、3 节](../../../plans/2026-12-15-p08-packs.md)。候选开关开时，在非教学出征准备页提供「试借经尺」和归还。沿用现有基础角色与行装，玩家确认合法落点才借一只蓝色 4×2 `bag_star_ruler`，首行从左读。它是新包定义，贵重品 `star_astrolabe` 不变。用自有物品布阵，不赠试摆物品，不自动挪走原包，空间或预算不足给出原因且状态不变。关闭时旧流程不变。不开新角色、商队池、制作或永久解锁。
 - [#1707](https://github.com/oZlUche/packsoudc/pull/1707) 是三人推荐借包候选，只读其借件边界，不取件、不改卡、不叠发推荐整套。借件按实例标记，不能入库、卖拆、交付或带出获利。归还前处理包内物，撤离或失败回收包，物品按原结算规则走。不得吞掉自有物品或把同名自有包当借件。

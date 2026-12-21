@@ -10,9 +10,9 @@
 
 **接续顺序以[当前队列](../tasks.md#current-queues)为准。MOD-523 旧卡的前置顺序由本表更新，基线、分支和工作范围不变。**
 
-**[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1，接 [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [RUN-STAR-09 经尺出征接线](RUN-STAR-09.md) → [MOD-523](模块化核查与分批改造.md#m523)（待接 4）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单，保留 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（暂停，不计待接）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703)，保留 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（暂停，不计待接）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
+**[任务储备与增线](任务储备.md)**　一线 MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1，接 [RUN-STAR-09 经尺出征接线](RUN-STAR-09.md) → [MOD-644](模块化核查与分批改造.md#m644) → [MOD-651](模块化核查与分批改造.md#m651) → [MOD-523](模块化核查与分批改造.md#m523)（待接 4）。二线 MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单，保留 [MOD-645](模块化核查与分批改造.md#m645) → [MOD-650](模块化核查与分批改造.md#m650) → [MOD-653](模块化核查与分批改造.md#m653)（暂停，不计待接）。三线 MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703)，保留 [MOD-561](模块化核查与分批改造.md#m561) → [MOD-559](模块化核查与分批改造.md#m559) → [MOD-560](模块化核查与分批改造.md#m560)（暂停，不计待接）。四线 MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核，接 [MOD-648](模块化核查与分批改造.md#m648) → [MOD-649](模块化核查与分批改造.md#m649) → [MOD-652](模块化核查与分批改造.md#m652)（待接 3）。
 
-**五线 claude-5**　[MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选，接 [MOD-673](模块化核查与分批改造.md#m673) → [MOD-674](模块化核查与分批改造.md#m674) → [MOD-675](模块化核查与分批改造.md#m675)（待接 3）。
+**五线 claude-5**　MOD-673 后置到第二阶段，保留归属、不计待接。　[MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选，接 [BP-GAP-71](BP-GAP-71.md) → [MOD-674](模块化核查与分批改造.md#m674) → [MOD-675](模块化核查与分批改造.md#m675)（待接 3）。
 
 [此前交接](../acceptance.md#hold-635-642)　二、三线暂停期间不续派，不转派，原分支不变。
 
@@ -531,7 +531,7 @@
 | claude-3 | [MOD-520 相邻路线的共用撤离点与最少数量](模块化核查与分批改造.md#m520) | 已交 [#2530](https://github.com/oZlUche/packsoudc/pull/2530)，MOD-519 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-520-shared-extracts-r1` |
 | claude-3 | [MOD-521 路线休整点与出口商店的占位](模块化核查与分批改造.md#m521) | 已交 [#2532](https://github.com/oZlUche/packsoudc/pull/2532)，MOD-520 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-521-route-havens-r1` |
 | claude-4 | [MOD-522 不同环槽数下的内环投影与实际填点](模块化核查与分批改造.md#m522) | 已交 [#2539](https://github.com/oZlUche/packsoudc/pull/2539)，MOD-518 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-522-ring-slot-anchors-r1` |
-| claude-1 | [MOD-523 存档对账的持有范围与退款去向](模块化核查与分批改造.md#m523) | RUN-STAR-09 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-523-owned-refund-roots-r1` |
+| claude-1 | [MOD-523 存档对账的持有范围与退款去向](模块化核查与分批改造.md#m523) | MOD-651 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-523-owned-refund-roots-r1` |
 | claude-2 | [MOD-524 环图路线换道窗口和受保护弧段](模块化核查与分批改造.md#m524) | 已交 [#2553](https://github.com/oZlUche/packsoudc/pull/2553)，MOD-513 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-524-pivot-windows-r1` |
 | claude-3 | [MOD-526 环图孤点收留与断开分量回接](模块化核查与分批改造.md#m526) | 已交 [#2536](https://github.com/oZlUche/packsoudc/pull/2536)，MOD-521 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-526-stranded-reconnect-r1` |
 | claude-3 | [MOD-528 环图区块生长的候选争用与停止条件](模块化核查与分批改造.md#m528) | 已交 [#2538](https://github.com/oZlUche/packsoudc/pull/2538)，MOD-526 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 6dd4aa4b3 | `collab/mod-528-zone-growth-r1` |
@@ -650,7 +650,7 @@
 | claude-4 | [MOD-641 选牌词条固定窗在刷新与换批后的输入归属](模块化核查与分批改造.md#m641) | 已交，待补快速层 [#2711](https://github.com/oZlUche/packsoudc/pull/2711)，MOD-640 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-641-pick-term-pin-r1` |
 | claude-1 | [MOD-642 委托开放设施时说明板与跳转按钮的实际去向](模块化核查与分批改造.md#m642) | 已交 A1 [#2719](https://github.com/oZlUche/packsoudc/pull/2719)，MOD-639 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-642-facility-unlock-route-r1` |
 | claude-4 | [MOD-643 顶层窗口打开时的节点重入与地图视角记忆](模块化核查与分批改造.md#m643) | 已交，待补快速层 [#2715](https://github.com/oZlUche/packsoudc/pull/2715)，MOD-641 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-643-overlay-reopen-view-r1` |
-| claude-1 | [MOD-644 更换待战后旧开战请求的归属](模块化核查与分批改造.md#m644) | MOD-642 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-644-pending-battle-identity-r1` |
+| claude-1 | [MOD-644 更换待战后旧开战请求的归属](模块化核查与分批改造.md#m644) | RUN-STAR-09 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-644-pending-battle-identity-r1` |
 | claude-2 | [MOD-645 格阵附加点之间的连边顺序和实际通行](模块化核查与分批改造.md#m645) | **暂停领取，保留归属**。恢复后按原顺序，MOD-635 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-645-lattice-extra-order-r1` |
 | claude-4 | [MOD-646 顶栏遮住首步邻点时的实际可点击范围](模块化核查与分批改造.md#m646) | 已交，待补快速层 [#2716](https://github.com/oZlUche/packsoudc/pull/2716)，MOD-643 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-646-hud-neighbour-hit-r1` |
 | claude-4 | [MOD-647 食物入包倍率与食用后翻倍的生效时点](模块化核查与分批改造.md#m647) | 已交，待补快速层及退出复核 [#2720](https://github.com/oZlUche/packsoudc/pull/2720)，MOD-646 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-647-food-bag-factor-r1` |
@@ -658,7 +658,7 @@
 | claude-4 | [MOD-649 未结地点折返时负重宽限与下一步费用](模块化核查与分批改造.md#m649) | MOD-648 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-649-meal-carry-revisit-r1` |
 | claude-2 | [MOD-650 地图按下后视角变化与松开时的实际目标](模块化核查与分批改造.md#m650) | **暂停领取，保留归属**。恢复后按原顺序，MOD-645 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-650-map-release-target-r1` |
 | claude-1 | [MOD-651 饱食份数与自然护甲在开战时的取值](模块化核查与分批改造.md#m651) | MOD-644 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-651-fed-armor-source-r1` |
-| claude-1 | [RUN-STAR-09 经尺出征与开战护甲](RUN-STAR-09.md) | MOD-651 交件后，独立取 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 70eca07d5，草稿回 `collab/run-star-09-base` | `collab/run-star-09-r1` |
+| claude-1 | [RUN-STAR-09 经尺出征与开战护甲](RUN-STAR-09.md) | MOD-642 已交，首接，独立取 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 70eca07d5，草稿回 `collab/run-star-09-base` | `collab/run-star-09-r1` |
 | claude-4 | [MOD-652 食物献祭的体力实收与每座神坛的次数](模块化核查与分批改造.md#m652) | MOD-649 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-652-altar-food-cap-r1` |
 | claude-2 | [MOD-653 顶栏底板、读数和地图间的鼠标事件归属](模块化核查与分批改造.md#m653) | **暂停领取，保留归属**。恢复后按原顺序，MOD-650 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-653-hud-pointer-routing-r1` |
 | claude-5 | [MOD-656 多点等待与免费步的随身饱食计时](模块化核查与分批改造.md#m656) | 已交 [#2727](https://github.com/oZlUche/packsoudc/pull/2727)，首单，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-656-food-action-clock-r1` |
@@ -680,8 +680,9 @@
 | claude-5 | [MOD-670 框选范围、选中集合与快速出售勾选](模块化核查与分批改造.md#m670) | 已交 [#2768](https://github.com/oZlUche/packsoudc/pull/2768)，候选勿合并 | `collab/mod-670-box-selection-r1` |
 | claude-5 | [MOD-671 单件旋转后抓取格、残影与实际落位](模块化核查与分批改造.md#m671) | 已交 [#2770](https://github.com/oZlUche/packsoudc/pull/2770)，候选勿合并 | `collab/mod-671-rotated-grip-anchor-r1` |
 | claude-5 | [MOD-672 顶出物品后接手、再放与整批退回](模块化核查与分批改造.md#m672) | 已交 [#2771](https://github.com/oZlUche/packsoudc/pull/2771)，候选勿合并 | `collab/mod-672-displaced-handoff-r1` |
-| claude-5 | [MOD-673 邻接格位在拖拽预览与松手后的点亮差异](模块化核查与分批改造.md#m673) | MOD-672 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-673-marker-preview-r1` |
-| claude-5 | [MOD-674 多件重叠时的合成意图与顶替分流](模块化核查与分批改造.md#m674) | MOD-673 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-674-fuse-aim-r1` |
+| claude-5 | [BP-GAP-71 缺件定位和实物补位](BP-GAP-71.md) | MOD-672 已交，首接。#2789 83d31be39，草稿回 `collab/bp-gap-71-base` | `collab/bp-gap-71-r1` |
+| claude-5 | [MOD-673 邻接格位在拖拽预览与松手后的点亮差异](模块化核查与分批改造.md#m673) | 第二阶段再接，当前暂停，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-673-marker-preview-r1` |
+| claude-5 | [MOD-674 多件重叠时的合成意图与顶替分流](模块化核查与分批改造.md#m674) | BP-GAP-71 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-674-fuse-aim-r1` |
 | claude-5 | [MOD-675 容器揭示时的合成提示与帮助入口](模块化核查与分批改造.md#m675) | MOD-674 交件后，独立取 #1838 `32052fc55`，草稿回 `collab/mod-10-settle-r1` | `collab/mod-675-loot-craft-hint-r1` |
 | claude-4 | [MOD-140 待拾取物品的单拿、全拿与离屏](模块化核查与分批改造.md#m140) | 已交 [#2020](https://github.com/oZlUche/packsoudc/pull/2020)，MOD-139 后，独立取 [#1825](https://github.com/oZlUche/packsoudc/pull/1825) c1a17b51e | `collab/mod-140-loot-receipt-r1` |
 | claude-2 | [MOD-141 地图商店刷新与重开保留货位](模块化核查与分批改造.md#m141) | 已交 [#2038](https://github.com/oZlUche/packsoudc/pull/2038)，MOD-136 后，独立取 [#1790](https://github.com/oZlUche/packsoudc/pull/1790) b858c92e9 | `collab/mod-141-shop-restock-r1` |
