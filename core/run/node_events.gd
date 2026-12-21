@@ -631,7 +631,7 @@ func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: Stri
 		pending_battle = {"node": node.id, "type": String(type), "content": content.duplicate(true), "kind": kind, "loss_cost": loss_cost}
 		battle_pending.emit(node, type, content)
 		return
-	var won := _fight(node, type, content, null, loss_cost)
+	var won := _fight(node, type, content, null, loss_cost, kind == "node")
 	_after_battle(node, kind, won)
 
 
@@ -691,7 +691,7 @@ func start_pending_battle() -> bool:
 	var kind := String(pending_battle.get("kind", "node"))
 	var loss_cost := int(pending_battle.get("loss_cost", LOSS_DEFAULT))
 	pending_battle = {}
-	var won := _fight(node, type, content, null, loss_cost)
+	var won := _fight(node, type, content, null, loss_cost, kind == "node")
 	_after_battle(node, kind, won)
 	return true
 #endregion
@@ -712,7 +712,7 @@ func smite_pending_battle() -> bool:
 	result.winner = 0
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type), "smite": true}     # 148：秒杀不算打了一场（魔晶石不耗）
 	battle_finished.emit(node, result, true)
-	_settle_won(node, type, content)
+	_settle_won(node, type, content, null, kind == "node")
 	_after_battle(node, kind, true)
 	return true
 
@@ -918,7 +918,7 @@ func loss_cost_for(type: StringName, content: Dictionary, loss_cost: int = LOSS_
 	return rules.loss_cost_of(type) if rules != null else 1
 
 
-func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT) -> bool:
+func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
 	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
@@ -942,7 +942,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		"battle_id": battle_id_of(rng_seed), "before": before}
 	battle_finished.emit(node, result, won)
 	if won:
-		_settle_won(node, type, content, loot_ctx)
+		_settle_won(node, type, content, loot_ctx, from_node)
 	else:
 		var cost := loss_cost_for(type, content, loss_cost)
 		if cost == LOSS_DEATH:
@@ -1070,7 +1070,7 @@ func refuse_ransom() -> bool:
 
 ## 打赢了之后（节点的一场、搜索遭遇、猎手、秒杀都走这里）：掉落 → 赐福替换 → 尸体容器交出去 → 进账 → 核心点的 BOSS 倒下。
 ## [param loot_ctx] 没给就问 hook（猎手系统给自己的那份）
-func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null) -> void:
+func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, from_node: bool = false) -> void:
 	var ctx := loot_ctx if loot_ctx != null else _loot_ctx()
 	# 087：核心点的 BOSS 保底一件金色（DropRule.boss_rarity）
 	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type)) \
@@ -1092,7 +1092,10 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 		_strip_faith(rolled)
 	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
 	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
-	loot_ready.emit(node, DropResolver.corpse_of(content, rolled, items))
+	var corpse := DropResolver.corpse_of(content, rolled, items)
+	if from_node and type == &"battle" and content.get("enemy") == node.content.get("enemy"):
+		DisasterEve.pay(node, travel, items, corpse)
+	loot_ready.emit(node, corpse)
 	_leave_elite_chest(node, type, content, ctx, bonus if bonus_in_chest else &"")     # 404：战利品屏之后接宝箱
 	_pay_battle_reward(node, content)
 	if type == &"core":

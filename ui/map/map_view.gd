@@ -1028,7 +1028,20 @@ func caravan_label(n: MapNode) -> String:
 	return UiText.pick({"zh":"商队 · 剩 %d 行动点", "en":"Caravan · %d AP left"}) % left if left > 0 else ""
 
 
+func eve_label(n: MapNode) -> String:
+	var left := DisasterEve.remaining(n, caravan_clock)
+	if left <= 0 or spawn_mask or n.erosion_band <= int(erosion.get("eroded", -1)):
+		return ""
+	var names: Dictionary = DisasterEve.MATERIALS.get(n.content.eve.get("item"), {})
+	if names.is_empty():
+		return ""
+	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 行动点", "en":"Disaster Eve · Win %s · %d AP left"}) % [UiText.pick(names), left]
+
+
 func _draw_node(n: MapNode, p: Vector2) -> void:
+	var eve := eve_label(n)
+	if eve != "":
+		_tag_queue.append([eve, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.GOOD.darkened(0.55)])
 	var caravan := caravan_label(n)
 	if caravan != "":
 		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
