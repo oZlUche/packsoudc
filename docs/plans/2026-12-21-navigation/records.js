@@ -25,7 +25,7 @@ function records(){
   const [id,name,t]=items[idx];
   return '<div class="entry" data-index="'+idx+'" data-quantity="'+n+'" tabindex="0">'+image(id)+(n>1?'<b class="qty">×'+n+'</b>':'')+'<span class="name" style="color:'+colors[t]+'">'+name+'</span></div>'
  }).join('');
- const cargo=`<section class="cargo"><div class="line"><button data-layout="0" class="${layout?'':'active'}">道具列表</button><button data-layout="1" class="${layout?'active':''}">背包布局</button><small>带出 ${r.loot.length} 种 · ${count} 件</small><small id="range"></small><i></i>道具价值 <b>${r.value}</b>　剩余金币 <b>${r.coins}</b></div>
+ const cargo=`<section class="cargo"><div class="line"><button data-layout="0" class="${layout?'':'active'}">道具列表</button><button data-layout="1" class="${layout?'active':''}">背包布局</button><small>${layout?(r.failed?'战败前':'撤离时')+' '+r.pack.length+' 件 · '+r.cells+'/60 格　带出 '+count+' 件':'带出 '+r.loot.length+' 种 · '+count+' 件'}</small><small id="range"></small><i></i>道具价值 <b>${r.value}</b>　剩余金币 <b>${r.coins}</b></div>
  ${layout?snapshot(r):'<div class="contents scroll">'+(tiles||'<div class="empty">背包道具全部遗失，可切换至「背包布局」查看战败前快照。</div>')+'</div>'}
  <div class="line result"><b>保险箱</b><span>${r.safe} 件</span><i></i>保险箱价值 <b>${r.safeValue}</b></div></section>`;
  return '<article class="history">'+left+'<div class="report">'+intro+numbers+cargo+'</div></article>'
@@ -68,7 +68,7 @@ function snapshot(r){
   const html='<div class="pack" style="'+pos(x,i<4?0:3,w,3)+'">'+image(id)+'</div>';x=(x+w)%10;return html
  }).join('');
  const objects=r.pack.map(({idx,x,y,w,h})=>`<div class="entry" data-index="${idx}" data-snap tabindex="0" style="${pos(x,y,w,h)}">${image(items[idx][0])}</div>`).join('');
- return `<div class="snapshot"><div class="board">${base+objects}</div><div class="caption"><h2 class="${r.failed?'loss':'win'}">${r.failed?'战败前':'撤离时'}的背包</h2><p>装有 ${r.pack.length} 件　·　占用 ${r.cells} / 60 格</p><p>${r.failed?'背包内道具均已遗失。<br>仅保留保险箱内的物品。':'重复道具按原位置分别显示。'}</p></div></div>`
+ return `<div class="snapshot scroll" role="region" aria-label="背包快照" tabindex="0"><div class="board">${base+objects}</div></div>`
 }
 function combat(r){
  const n=r.won+Number(r.failed),total=n*320;

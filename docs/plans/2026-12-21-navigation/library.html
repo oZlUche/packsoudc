@@ -225,7 +225,7 @@ document.addEventListener('input',e=>{
  $('tip')?.remove()
 });
 function stateKey(){return view===0?[0,size,group,rarity,litState,favorites,oddDemo,query].join(':'):[view,view===3?category:view===1?pinnedOnly:0].join(':')}
-function remember(){scrolls.set(stateKey(),[...document.querySelectorAll('.scroll')].map(e=>e.scrollTop))}
+function remember(){scrolls.set(stateKey(),[...document.querySelectorAll('.scroll')].map(e=>e.scrollTop).concat(view===1?[scrolls.get(stateKey())?.[2]||0]:[]))}
 function render(){
  const top=view<0;
  const tabs=top?'':'<nav class="tabs" aria-label="图书馆分区">'+names.map((s,i)=>'<button data-view="'+i+'" '+(view===i?'aria-current="page"':'')+'>'+s+'</button>').join('')+'</nav>';
@@ -234,6 +234,8 @@ function render(){
  if(view===0)$('search').value=query;
  $('empty').classList.toggle('active',empty);
  document.querySelectorAll('.scroll').forEach((el,i)=>el.scrollTop=scrolls.get(stateKey())?.[i]||0)
+ const snapshotPane=document.querySelector('.snapshot');
+ if(snapshotPane)snapshotPane.onscroll=()=>$('tip')?.remove();
  const grid=document.querySelector('.contents');
  if(grid&&grid.children.length>24){
   const range=()=>{
@@ -251,7 +253,11 @@ document.onclick=e=>{
  if(m.inspect){inspectRun(m.inspect,b);return}
  if(b.hasAttribute('data-dismiss')){closeRun();return}
  remember();
- if(m.layout!=null){layout=+m.layout;render();return}
+ if(m.layout!=null){if(layout!==+m.layout){
+   const offsets=scrolls.get(stateKey());
+   [offsets[1],offsets[2]]=[offsets[2],offsets[1]];
+   layout=+m.layout;render()
+  }return}
  if(m.size!=null){
   if(size===+m.size)return;
   const g=document.querySelector('.gallery'),first=g.querySelector('.entry');
@@ -277,7 +283,7 @@ document.onclick=e=>{
  else if(m.fav!=null){favorites=!favorites}
  else if(m.run!=null||m.topic!=null){
   if(m.run!=null)record=+m.run;else topic=+m.topic;
-  scrolls.get(stateKey())[1]=0
+  scrolls.get(stateKey()).fill(0,1)
  }else return;
  render()
 };

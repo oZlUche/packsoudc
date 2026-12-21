@@ -2,16 +2,13 @@
 .intro .line+div{margin-top:5px}
 .numbers h3 button{float:right;background:none;border:0;color:white;line-height:16px}
 .cargo>.line{gap:9px}
-.snapshot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:46px;background:#edf0e9;border-radius:4px}
-.board{position:relative;height:96%;aspect-ratio:10/6;background:#634328;border-radius:6px}
+.snapshot{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:#45665d #e1e9e3;border-radius:4px}
+.board{position:relative;width:100%;aspect-ratio:10/6;background:#634328;border-radius:6px}
 .pack,.board .entry{position:absolute;background:transparent;display:block;padding:0}
 .board img{width:100%;height:100%;object-fit:contain;display:block}
 .pack img{object-fit:fill}
 .board .entry img{padding:2px;filter:drop-shadow(0 1px 2px #321b12aa)}
 .board .entry:hover{outline:2px solid #fff9d4}
-.caption{width:280px;line-height:1.75}
-.caption p{margin-top:10px;font-size:17px}
-.caption p+p{border-top:1px solid #bac9c1;padding-top:12px;color:#51655c}
 #detail{position:absolute;inset:0;background:#11272299;display:grid;place-items:center;z-index:20}
 #detail [role=dialog]{width:1110px;background:#f6f7f2;border-radius:9px;padding:26px 32px;box-shadow:0 12px 45px #17282444}
 #modalName{font-size:26px;margin-right:15px}
