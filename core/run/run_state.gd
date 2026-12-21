@@ -34,6 +34,7 @@ signal loot_cleared()
 signal encumbrance_changed(level: int)
 
 var run_seed: int = 0
+var race := {}
 var library := {}
 var library_destination := -1
 var library_enabled := false
@@ -388,6 +389,7 @@ func pick_spawn(id: int) -> bool:
 		DisasterEve.offer(self)
 		if library_enabled:
 			library = InvertedLibrary.offer(self, library_learned)
+		race = SupplyRace.offer(self)
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
@@ -417,7 +419,7 @@ func step_to(id: int, passing := false) -> bool:
 		return travel.step_to(id)     # 让旅程自己拒绝、发 refused；走不成就不该清东西
 	var was_visited := _leave_current(id)
 	# 134：猎手的回合在进点之前（旅程的闸门 _arrival_gate 里）：够得着就先上猎手的事件屏、这个点的事挂起
-	if not passing and not library.is_empty() and id in library.nodes:
+	if not passing and ((not library.is_empty() and id in library.nodes) or id == race.get("target",-1)):
 		library_destination = id
 	var ok := travel.step_to(id)
 	if ok:
@@ -532,7 +534,9 @@ func _forget_handled() -> void:
 
 ## 原会话、战利品及猎手全部处理后，才确认这次主动到达。
 func finish_library_visit() -> bool:
-	if library.is_empty() or phase != Phase.ON_MAP or library_destination != travel.current_id:
+	if not race.is_empty() and hunters != null:
+		hunters.sync_race()
+	if (library.is_empty() and race.is_empty()) or phase != Phase.ON_MAP or library_destination != travel.current_id:
 		return false
 	if not events.pending.is_empty() or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty():
 		return false
@@ -541,6 +545,16 @@ func finish_library_visit() -> bool:
 	var here := current_node()
 	if not here.is_visited() or here.content.get("revisit_event", false):
 		return false
+	if not race.is_empty():
+		library_destination = -1
+		if here.id != race.target or not SupplyRace.claim(race):
+			return false
+		var crate := GridInventory.new(Vector2i(6,4),0,false)
+		SupplyRace.add_to(crate, items, race)
+		if hunters != null:
+			hunters.sync_race()
+		_offer_loot(crate)
+		return true
 	InvertedLibrary.settle(library, here.id)
 	library_destination = -1
 	var item := InvertedLibrary.reward(library)
@@ -2042,6 +2056,11 @@ func to_dict() -> Dictionary:
 	if not library.is_empty():
 		out["library"] = library.duplicate(true)
 		out["library_destination"] = library_destination
+	if not race.is_empty():
+		var payload := race.duplicate(true)
+		payload["destination"] = library_destination
+		out["supply"] = payload
+		out["supply_check"] = JSON.stringify(JSON.parse_string(JSON.stringify(payload))).sha256_text()
 	if sign_node >= 0 and not is_over() and not boss_cleared:
 		out["core_sign"] = [sign_node, sign_enemy, sign_shown, sign_done, _sign_arrival]
 	if not core_encounter.is_empty():
@@ -2321,6 +2340,9 @@ static func from_dict(
 			s.owned_uids[int(k)] = true
 	else:
 		s._seed_owned()
+	if d.has("supply") and s.travel != null:
+		s.race = SupplyRace.read(s,d)
+		s.library_destination = s.race.get("destination",-1)
 	if d.has("library") and s.travel != null:
 		s.library = InvertedLibrary.read(s, d.library)
 		var dest: Variant = d.get("library_destination")

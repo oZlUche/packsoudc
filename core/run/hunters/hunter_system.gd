@@ -211,6 +211,10 @@ func on_player_step() -> void:
 		spawn()
 		fresh = true     # 320 A10：出现的那一步不追击
 	for h in alive():
+		if h.uid == run.race.get("uid",-1):
+			h.cooldown = maxi(0,h.cooldown-1)
+			sync_race()
+			continue
 		if h.cooldown > 0:
 			h.cooldown -= 1
 			continue
@@ -236,6 +240,10 @@ func spawn() -> void:
 		if def == null:
 			continue
 		var home := _farthest_node(taken, config.spawn_min_distance)
+		if i == 0 and not run.race.is_empty():
+			home = run.race.route[0]
+			run.race.uid = _next_uid
+			run.race.next = step_count()+4
 		if home < 0:
 			break
 		var h := Hunter.new()
@@ -335,7 +343,23 @@ func _update_sense() -> void:
 
 
 ## 有猎手够得着玩家就开打前过事件屏。玩家正忙（等着选的事件、开着的会话）时不打扰，等空了再问（[RunState.poke_hunters]）
+func sync_race() -> void:
+	if paused() or run == null or run.race.is_empty():
+		return
+	var s := run.race
+	var h := by_uid(s.uid)
+	if h == null or not h.alive:
+		return
+	SupplyRace.advance(s,step_count(),run.library_destination == s.target and player_node() == s.target)
+	if s.phase == "gone":
+		h.node_id = s.escape.back()
+		h.alive = false
+	else:
+		h.node_id = SupplyRace.location(s)
+
+
 func check_engagement() -> bool:
+	sync_race()
 	if paused():
 		return false
 	if run == null or run.is_over() or run.events == null or player_node() < 0:
@@ -428,7 +452,13 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 	loot_ctx.drop_mult *= def.drop_mult
 	last_loss_id = &""
 	last_fought = def.id
+	var racing: bool = uid == run.race.get("uid",-1)
+	if racing:
+		run.events.race_wounded = false
+		run.events.race_cargo = run.race
 	var won := run.events.fight_content(node, TYPE, content, loot_ctx, loss_cost_of(def))
+	if racing:
+		run.events.race_cargo = {}
 	if won:
 		h.alive = false
 	else:
@@ -440,6 +470,8 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 			var outcome := o as HunterLossOutcome
 			if outcome != null:
 				outcome.apply(h, self)
+		if racing and not run.is_over():
+			SupplyRace.after_loss(run,h,run.events.race_wounded,step_count())
 	changed.emit()
 	return won
 

@@ -155,6 +155,8 @@ var _default_chest_rules: ChestRules = null
 var current_shop: ShopSession = null
 ## 最近一场的双方战斗单位：{"player": CombatantSpec, "enemy": CombatantSpec, "node": id}。
 ## 回放要把日志里的 uid 写成名字（4.8：名字是表现层的事，不进日志），从这里查
+var race_cargo := {}
+var race_wounded := false
 var last_battle: Dictionary = {}
 ## 最近一次「发生过事」的点（打了、搜了、开了店、休息了、出了事件）：走出它时地上清空（3.4 / 058）。
 ## 只是路过的点、出生点、岔路、撤离点不算。跟着存档走；离开后由 RunState 清回 -1
@@ -938,6 +940,9 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		diag.expected = BattleDiagPack.summary(result)
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
 	var won := result.winner == 0
+	if not race_cargo.is_empty():
+		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
+		race_wounded = ratio != null and ratio > 0 and ratio <= 0.5
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
 		"battle_id": battle_id_of(rng_seed), "before": before}
 	battle_finished.emit(node, result, won)
@@ -1095,6 +1100,8 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	var corpse := DropResolver.corpse_of(content, rolled, items)
 	if from_node and type == &"battle" and content.get("enemy") == node.content.get("enemy"):
 		DisasterEve.pay(node, travel, items, corpse)
+	if type == &"hunter" and not race_cargo.is_empty() and SupplyRace.defeat(race_cargo):
+		SupplyRace.add_to(corpse,items,race_cargo)
 	loot_ready.emit(node, corpse)
 	_leave_elite_chest(node, type, content, ctx, bonus if bonus_in_chest else &"")     # 404：战利品屏之后接宝箱
 	_pay_battle_reward(node, content)

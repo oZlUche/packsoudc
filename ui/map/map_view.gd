@@ -782,6 +782,8 @@ func _draw() -> void:
 		if f > 0.0:
 			_draw_junction(clique, pos, route_of_edge, f)
 
+	if race_run != null:
+		preload("res://ui/game/supply_race_view.gd").arrows(self,race_run.get_ref(),pos)
 	var guards := guard_pairs()
 	for pair in guards:     # 360 A12（报告 385 第三节）：守卫到首领一条直的红虚线，不沿路走
 		var gid := int(pair[0])
@@ -1019,6 +1021,7 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 
 var library: Dictionary = {}
+var race_run: WeakRef
 var caravan_clock: ActionClock
 
 
@@ -1041,6 +1044,8 @@ func eve_label(n: MapNode) -> String:
 
 func _draw_node(n: MapNode, p: Vector2) -> void:
 	var mark := preload("res://ui/game/inverted_library_view.gd").label(library, n.id)
+	if race_run != null and mark == "":
+		mark = preload("res://ui/game/supply_race_view.gd").label(race_run.get_ref(),n.id)
 	if mark != "":
 		_tag_queue.append([mark, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), Color("493681")])
 	var eve := eve_label(n)
