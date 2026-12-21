@@ -61,6 +61,7 @@ var _body: Control = null
 var _stall_id: StringName = &""
 ## 开着的「按数量买」小窗（测试看）
 var qty_modal: QtyBuyModal = null
+var wish_list := preload("res://ui/widgets/market_wish_list.gd").new()
 var _tracked: Dictionary = {}
 
 
@@ -98,7 +99,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stall.font = font
 	_stall.on_buy = func(id: StringName): ask_qty(id)     # 作者 12-05：双击 / 右键弹「按数量买」
-	_stall.actions_for = func(id: StringName) -> Array: return [_listed_action(id)]
+	_stall.actions_for = _listed_actions
 	_body.add_child(_stall)
 	_funds = CoinLabel.make(0, 18)
 	_funds.centered = true
@@ -125,6 +126,8 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	npc = NpcBadge.make(NpcDef.STALL_KEEPER, flow.meta, flow.items)
 	npc.note_above = true
 	_stage.add_child(npc)
+	add_child(wish_list)
+	wish_list.edit_requested.connect(set_wish)
 	flow.meta.changed.connect(rebuild)
 	var last := flow.meta.market_stall
 	_stall_id = last if _stall_keys.has(last) else (Market.stalls()[0].id if not Market.stalls().is_empty() else Market.LOOSE)
@@ -155,6 +158,7 @@ func on_loose() -> bool:
 func rebuild(keep_page: bool = true) -> void:
 	if _stage == null:
 		return
+	_refresh_wishes()
 	for id in _stall_keys:
 		var key := _stall_keys[id] as Button
 		key.set_pressed_no_signal(id == _stall_id)
@@ -527,3 +531,54 @@ func refresh_key() -> RefreshKey:
 
 func stall_key(id: StringName) -> Button:
 	return _stall_keys.get(id, null)
+
+
+func _listed_actions(id: StringName) -> Array:
+	var actions := [_listed_action(id)]
+	if Market.level(flow.meta) > 0 and MarketWishes.supports(flow.items.get_def(id)):
+		var exists := flow.meta.market_wishes.has(String(id))
+		var title := UiText.pick({"zh":"调整心愿", "en":"Edit wish"}) if exists else UiText.pick({"zh":"加入心愿", "en":"Add wish"})
+		actions.append(ItemActions.make(&"wish", title, _focus_wish.bind(id)))
+	return actions
+
+
+func _focus_wish(id: StringName) -> void:
+	if not flow.meta.market_wishes.has(String(id)) and not set_wish(id, 1):
+		return
+	_scroll_to_wish.call_deferred(id)
+
+
+func _scroll_to_wish(id: StringName) -> void:
+	var index := flow.meta.market_wishes.keys().find(String(id))
+	if index >= 0 and index < wish_list.rows.get_child_count():
+		wish_list.scroll.ensure_control_visible(wish_list.rows.get_child(index))
+
+
+func _refresh_wishes() -> void:
+	wish_list.show_plan(MarketWishes.plan(flow.meta, flow.market(), flow.items))
+
+
+func set_wish(id: StringName, target: int) -> bool:
+	var m := flow.meta
+	var key := String(id)
+	if not flow.writable() or Market.level(m) <= 0:
+		NoticeLayer.post(self, UiText.pick({"zh":"无法修改心愿", "en":"Cannot edit wishes"}))
+		return false
+	if target < 0 or target > Market.QTY_OPEN:
+		return false
+	if not m.market_wishes.has(key):
+		if target == 0 or not MarketWishes.supports(flow.items.get_def(id)):
+			return false
+		if not Market.catalogue(flow.market(), flow.items, Market.stall(_stall_id), Market.level(m)).has(id):
+			return false
+	var previous := m.market_wishes.duplicate()
+	if target == 0:
+		m.market_wishes.erase(key)
+	else:
+		m.market_wishes[key] = target
+	if not flow.save_meta():
+		m.market_wishes = previous
+		NoticeLayer.post(self, UiText.pick({"zh":"心愿未保存，已恢复", "en":"Save failed. Wishes restored."}))
+		return false
+	_refresh_wishes()
+	return true
