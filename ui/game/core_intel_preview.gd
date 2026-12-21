@@ -16,6 +16,15 @@ static func describe(run: RunState, node: MapNode) -> String:
 	for line in [defenses(spec), reinforcement(run, node, spec)]:
 		if line != "":
 			lines.append(line)
+	if run.chapter.id == &"free_mode" and node.content.get("enemy") == "grand_magus":
+		var cycle: Array[String] = []
+		for entry in RuinsCore.crystals(spec, run.items):
+			var crystal := run.items.get_def(entry.id)
+			if crystal != null:
+				var title := UiText.pick(crystal.display_names, crystal.display_name)
+				cycle.append("%s → %s" % [title, DamageTypes.name_of(entry.type)])
+		if not cycle.is_empty():
+			lines.append(UiText.pick({"zh":"大魔导杖依次发动：", "en":"Grand Magus Staff cycles: "}) + " · ".join(cycle))
 	return "\n".join(lines)
 
 
