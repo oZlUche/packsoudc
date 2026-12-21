@@ -11,18 +11,27 @@ h2{font-size:23px}h3{font-size:21px}small,.muted{color:#5d7169;font-size:16px}
 .reward,.good{color:#196455;font-weight:bold}.warn{color:#925523}
 .held,.ready{background:#e6efe9;border-color:#95b9a8}.label{height:36px}
 .label button{padding:5px 12px}
-.point:nth-child(n+9) .bubble{left:auto;right:0;transform:none}
 .story{grid-auto-rows:248px;gap:14px;min-height:0;overflow-y:auto;scrollbar-color:#819c93 #e3e7e1;align-content:start}
 .story .card{height:100%;padding:19px 22px;gap:10px}
 .story h3{font-size:25px}.story p{line-height:1.55}
 .pay{border-top:1px solid #c5d5cd;padding-top:14px;min-height:65px}
 .facility{display:block;margin-top:6px;color:#86511e}
 .history{overflow:auto;max-height:400px}.history p{padding:12px 0;border-bottom:1px solid #ced9d1}
-.rep{display:grid;grid-template-columns:162px 62px 1fr 268px 140px;gap:16px;align-items:center;height:87px;border-bottom:1px solid #cdd8d0}
-.track{display:flex;gap:14px}
-.point+.point:before{content:"";position:absolute;top:50%;left:-14px;width:14px;height:2px;background:#c5cec7}
-.point:has(.met)+.point:has(.met):before{background:#386c62}
-.point:has(.met)+.point:has(.upcoming):before{background:linear-gradient(to right,#386c62 var(--progress),#c5cec7 var(--progress))}
+.rep{display:grid;grid-template-columns:170px 1fr 268px 140px;gap:26px;align-items:center;height:87px;border-bottom:1px solid #cdd8d0}
+.gauge{position:relative}
+.meter{height:52px;display:flex;align-items:center;cursor:help;outline-offset:3px}
+.rail{position:relative;width:100%;height:14px;border-radius:4px;background:#dfe6e1;overflow:hidden}
+.rail i{display:block;height:100%;background:#326f60}
+.rail span{position:absolute;top:0;width:2px;height:100%;background:#fffefa}
+.pop{display:none;pointer-events:none;position:absolute;bottom:100%;left:0;right:0;z-index:3;padding:13px 20px;background:#fffefa;border:1px solid #78968a;box-shadow:0 6px 24px #142f2729;border-radius:6px}
+.pop.down{top:100%;bottom:auto}
+.meter:hover+.pop,.meter:focus-visible+.pop{display:block}
+.pop h3{font-size:20px}.pop p{margin:8px 0;font-size:16px;line-height:1.45}
+.pop .line{padding-bottom:10px;border-bottom:1px solid #ccd7d1}
+.pop ul{padding:0;margin:6px 0 0;list-style:none}
+.pop li{display:grid;grid-template-columns:42px 1fr;gap:8px;font-size:16px;line-height:1.4;padding:3px 0;border-top:1px solid #edf1ec}
+.pop li b{color:#226253}
+.pop .good{display:block;margin-top:12px;font-size:16px}
 .story.dense{grid-auto-rows:196px;gap:12px}
 .dense .card{padding:13px 18px;gap:6px}
 .dense .pay{min-height:46px;padding-top:7px}
@@ -30,14 +39,7 @@ h2{font-size:23px}h3{font-size:21px}small,.muted{color:#5d7169;font-size:16px}
 .story::-webkit-scrollbar{width:9px}.story::-webkit-scrollbar-thumb{background:#819c93;border-radius:5px}
 .story .pay{flex-shrink:0}
 .story .empty{grid-column:1/-1;text-align:center;padding:70px}
-.point{position:relative}
-.point button{width:41px;height:40px;padding:0;background:#edf0eb;font-size:17px;border-color:transparent;cursor:help}
-.point .met{color:white;background:#386c62}.point .upcoming{border:2px solid #276554;color:#205748;font-weight:bold}
-.gap{display:block;margin-top:6px}
-.bubble{display:none;pointer-events:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:375px;z-index:3;padding:18px;background:#fffefa;border:1px solid #78968a;box-shadow:0 6px 24px #142f2729;border-radius:6px}
-.below{top:calc(100% + 10px);bottom:auto}.bubble p{line-height:1.5;margin-top:10px;font-size:17px}
-.bubble .line{border-bottom:1px solid #ccd7d1;padding-bottom:10px}
-.point button:hover+.bubble,.point button:focus-visible+.bubble{display:block}
+
 .shade{position:absolute;inset:0;display:grid;place-items:center;background:#14262080}.dialog{width:685px;padding:27px 32px;position:relative}.dialog p{margin:14px 0}
 footer{margin-top:22px;gap:14px}footer button{min-width:105px}
 .row{display:grid;grid-template-columns:190px 100px 100px 1fr;align-items:center;height:62px;border-bottom:1px solid #cad6ce;text-align:center}.row>div{justify-content:center}
@@ -51,7 +53,7 @@ footer{margin-top:22px;gap:14px}footer button{min-width:105px}
 .tip small{display:block;margin-top:8px}
 
 </style>
-<aside><strong>08　委托草图</strong><i></i><button data-a="early">初期解锁</button><button data-a="reset">九份 · 标准</button><button data-a="dense">九份 · 紧凑</button></aside>
+<aside><strong>08　委托草图</strong><i></i><button data-a="early">初期解锁</button><button data-a="reset">九份剧情</button><button data-a="late">后期声望</button></aside>
 <div id="wrap"><main id="ui"></main></div>
 <div class="dim">评审工具　·　完成「第一片地」后切页再返回，查看「试种」补位。切换顶部示例将重置进度。各页使用独立示例进度，未接入存档。</div>
 <script src="materials.js"></script><script>
@@ -70,9 +72,9 @@ const stories=[
 ['两条回路','查验两处不同的撤离点','出征 · 1 / 2','',5,null,4],
 ['新殿立基','拜访一座神殿，下一局奉这位神出征。胜负都算。','出征 · 0 / 1','',5,null,5]];
 const notes=[[0,'巡路','赢得 2 场普通战斗',20,1],[1,'勘察','到访 1 处搜索点',15,3],[2,'护送','赢得 1 场普通战斗',10,2],[3,'护田','赢得 2 场普通战斗',20,2],[4,'勘点','到访 1 处搜索点',15,1],[5,'献祭','在 1 座神坛献祭',12,3],[0,'收金属','交 2 件金属材料',16],[2,'探望','到访 1 处休息点',15]];
-let dense,archived,scrollYStory,early,gift,confirming,tab,held,pins,done,own,sel,modal,receipts,notice,paid;
-function reset(first=false,compact=false){early=first;dense=compact;archived=[];scrollYStory=0;
- gift=true;confirming=false;tab=0;held=[6,7];pins=[0,1,2,3,4,5];done=[];own={copper_ingot:2,rivet_box:3,steel_ingot:2,mithril_ingot:1};sel={};modal='';notice='';paid={};
+let late,archived,scrollYStory,early,gift,confirming,tab,held,pins,done,own,sel,modal,receipts,notice,paid;
+function reset(first=false,endgame=false){early=first;late=endgame;archived=[];scrollYStory=0;
+ gift=true;confirming=false;tab=late?2:0;held=[6,7];pins=[0,1,2,3,4,5];done=[];own={copper_ingot:2,rivet_box:3,steel_ingot:2,mithril_ingot:1};sel={};modal='';notice='';paid={};
  receipts=early?[]:['领炉牌　·　铁匠铺已开放','第一份勘察记录　·　科技已开放'];render()
 }
 const count=()=>Object.values(sel).reduce((a,b)=>a+b,0);
@@ -85,7 +87,8 @@ function story(){
  const group=[...(early?opening:stories)];
  if(!early&&archived.includes(3))group[3]=['试种','在苗圃种下一株作物','基地 · 苗圃','',5];
  const visible=group.map((entry,i)=>[entry,i]).filter(([,i])=>!archived.includes(i)||(!early&&i===3));
- return '<div class="line label"><h2>剧情委托　'+visible.length+' 份</h2><small>自动接取，不占常规名额</small><i></i>'+B('委托记录','history')+'</div><div class="story grid'+(dense?' dense':'')+'">'+(visible.length?visible.map(([[title,text,place,act,rep,facility,faction],i])=>{
+ visible.sort(([a,i],[b,j])=>Number(!!b[3])-Number(!!a[3])||(a[6]??i)-(b[6]??j));
+ return '<div class="line label"><h2>剧情委托　'+visible.length+' 份</h2><small>自动接取，不占常规名额</small><i></i>'+B('委托记录','history')+'</div><div class="story grid dense">'+(visible.length?visible.map(([[title,text,place,act,rep,facility,faction],i])=>{
  const finished=done.includes(i)&&!archived.includes(i);
  const button=finished?'✓ 已办结':act?B(act+(act==='交货'?'　'+(paid.story||0)+'/3':''),act==='交货'?'pick:story':'finish:'+i,'primary'):'';
  return '<div class="card '+(act&&!finished?'ready':'')+'"><div class="line"><small>'+names[faction??i]+'</small><i></i><small>'+(finished?'已完成':place)+'</small></div><h3>'+title+'</h3><p>'+text+'</p><i></i><div class="line pay"><div><span class="reward">声望 +'+rep+'</span>'+(facility?'<b class="facility">'+(finished?'已开放':'解锁')+' · '+facility+'</b>':'')+'</div><i></i>'+button+'</div></div>'
@@ -103,12 +106,18 @@ const milestones=[basic,{...basic,50:['开放委托《万物可分》'],100:['�
  {...basic,10:[...basic[10],'苗圃增加一片地'],50:['苗圃增加一片地'],100:['苗圃增加一片地']},basic,
  {0:['增加一次解锁神殿的机会','开放委托《初次奉神》'],25:['开放万神院常规委托','开放委托《新殿立基》'],40:['开启重选，每局 1 次'],50:['开放委托《新殿开光》','每局可在神坛改信一次，保留等级并重选新神的牌'],60:['开启跳过，每局 1 次'],70:['每局重选次数 +1','每局跳过次数 +1'],75:['神坛增加「赐福」选项'],90:['每局重选次数 +2','每局跳过次数 +2'],100:['开放委托《新殿立像》'],125:['开放委托《新殿迎神》'],150:['开放委托《新殿落成》']}];
 function rep(){
- return '<div class="line label"><h2>阵营声望</h2><i></i><small>深色为已达成，描边为下一节点。悬停查看全部效果。</small></div><section><div class="rep" style="height:40px"><b>阵营</b><b>声望</b><b>声望节点</b><b>下一节点</b><b>赠礼</b></div>'+names.map((f,i)=>{
- const n=[28,18,42,42,16,55][i],rewards=milestones[i],steps=Object.keys(rewards).map(Number),next=steps.find(s=>s>n);
- return '<div class="rep"><b>'+f+'</b><strong>'+n+'</strong><div class="track">'+steps.map(s=>{
- const id='r'+i+'-'+s;
- return '<div class="point" style="--progress:'+(s===next?100*(n-steps[steps.indexOf(s)-1])/(s-steps[steps.indexOf(s)-1]):0)+'%"><button type="button" aria-describedby="'+id+'" class="'+(s<=n?'met':s===next?'upcoming':'')+'">'+s+'</button><div role="tooltip" class="bubble '+(i<3?'below':'')+'" id="'+id+'"><div class="line"><b>'+f+' · '+s+' 声望</b><i></i><small>'+(s<=n?'已达成':'还差 '+(s-n)+' 声望')+'</small></div>'+rewards[s].map(t=>'<p>'+t+'</p>').join('')+'</div></div>'
- }).join('')+'</div><div>'+(next?'<b>'+rewards[next][0]+(rewards[next].length>1?'　+'+(rewards[next].length-1)+' 项':'')+'</b><small class="gap">还差 '+(next-n)+' 声望</small>':'全部达成')+'</div>'+(i===5?'<small>—</small>':i===0&&gift?B('查看赠礼','gift'):'<small>'+25*(1+Math.floor(n/25))+' 声望可领</small>')+'</div>'
+ const scores=late?[28,78,100,64,16,150]:[28,18,42,42,16,55];
+ const summaries=['全部达成','开放结案委托','扩建食堂锅与食材仓库','苗圃增加一片地','开放结案委托','开启跳过'];
+ return '<div class="line label"><h2>阵营声望</h2><i></i><small>悬停进度条查看声望与已解锁效果</small></div><section><div class="rep" style="height:40px"><b>阵营</b><b>声望进度</b><b>下一节点</b><b>赠礼</b></div>'+names.map((f,i)=>{
+ const n=scores[i],rewards=milestones[i],steps=Object.keys(rewards).map(Number),next=steps.find(s=>s>n),end=steps.at(-1),id='rep'+i;
+ const summary=!next?'全部达成':late&&i===1?'降低炼尘折损':summaries[i];
+ const unlocked=steps.filter(s=>s<=n).map(s=>'<li><b>'+s+'</b><span>'+rewards[s].join('<br>')+'</span></li>').join('');
+ const hint='<div role="tooltip" class="pop '+(i<2?'down':'')+'" id="'+id+'"><div class="line"><h3>'+f+'</h3><i></i><b>当前声望 '+n+'　/　末档 '+end+'</b></div>'+
+ (next?'<p>距 '+next+' 声望还差 '+(next-n)+'　·　'+rewards[next].join('、')+'</p>':'<p>已解锁全部声望节点</p>')+
+ (i===5?'':'<p>赠礼　'+(i===0&&gift?'有 1 份可领取，':'')+'下一份在 '+(n-n%25+25)+' 声望</p>')+
+ '<b class="good">已解锁效果</b><ul>'+unlocked+'</ul></div>';
+ const ticks=steps.filter(s=>s>0&&s<end).map(s=>'<span style="left:'+s/end*100+'%"></span>').join('');
+ return '<div class="rep"><b>'+f+'</b><div class="gauge"><div class="meter" tabindex="0" role="progressbar" aria-label="'+f+'声望" aria-valuenow="'+Math.min(n,end)+'" aria-valuemax="'+end+'" aria-valuetext="'+n+' 声望" aria-describedby="'+id+'"><div class="rail"><i style="width:'+Math.min(100,n/end*100)+'%"></i>'+ticks+'</div></div>'+hint+'</div><b>'+summary+'</b>'+(i===5?'<small>—</small>':i===0&&gift?B('查看赠礼','gift'):'<small>未到领取条件</small>')+'</div>';
  }).join('')+'</section>'
 }
 const remaining=()=>modal==='story'?3-(paid.story||0):2-(paid.reg||0);
@@ -125,11 +134,11 @@ function overlay(){
 function render(){
  $('ui').innerHTML='<header '+(modal?'inert':'')+'><a href="base.html">← 基地</a><h1>委托</h1><nav>'+['剧情','常规','声望'].map((s,i)=>B(s,'tab:'+i,i===tab?'active':'')).join('')+'</nav><i></i><span class="good">'+notice+'</span></header><article '+(modal?'inert':'')+'>'+[story,regular,rep][tab]()+'</article>'+overlay()
  if(!tab)document.querySelector('.story').scrollTop=scrollYStory;
- for(const b of document.querySelectorAll('aside button'))b.classList.toggle('active',b.dataset.a===(early?'early':dense?'dense':'reset'));
+ for(const b of document.querySelectorAll('aside button'))b.classList.toggle('active',b.dataset.a===(early?'early':late?'late':'reset'));
 }
 function action(cmd){
  const [a,k]=cmd.split(':');notice='';
- if(['early','reset','dense'].includes(a))return reset(a==='early',a==='dense');
+ if(['early','reset','late'].includes(a))return reset(a==='early',a==='late');
  if(!tab)scrollYStory=document.querySelector('.story').scrollTop;
  if(a==='history')modal=a;
  if(a==='tab'){if(tab!==0&&+k===0){archived=[...done];scrollYStory=0}tab=+k;}
