@@ -69,7 +69,7 @@ const paths={blade:'M32 4L38 13 36 45H28L26 13Z M32 15V42M19 48H45M32 48V61M28 6
 let home=true,overlay='',group='all',recipe='',offset=0,stock=1,marked=-1,notice='',undo=null;
 const icon=k=>'<svg class="item" viewBox="0 0 64 66" aria-hidden="true"><path d="'+paths[k]+'"/></svg>',btn=(t,d,c='')=>'<button class="'+c+'" data-act="'+d+'">'+t+'</button>',cap=(t,s='')=>'<div class="line"><h2>'+t+'</h2><i></i>'+s+'</div>',stat=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>',close=()=>btn('关闭','close','small');
 function map(){
-let locations=[['科技',18,24],['委托',48,21],['书架',79,23],['苗圃',14,54],['集市',36,49],['铁匠铺',60,49],['仓库',84,51],['炼金',19,82],['食堂',45,78],['万神院',76,81]];
+let locations=[['科技',18,24],['委托',48,21],['图书馆',79,23],['苗圃',14,54],['集市',36,49],['铁匠铺',60,49],['仓库',84,51],['炼金',19,82],['食堂',45,78],['万神院',76,81]];
 let houses=locations.map(([t,x,y],j)=>'<g transform="translate('+x*10+' '+(y*6.6-22)+')" stroke="#778c83" stroke-width="2" fill="#fafaf3">'+(j===5?'<path d="M12 -35V-65H26V-22"/>':'')+(j===4?'<path d="M-40 0V-28H40V0 M-48 -28L-35 -49H35L48 -28Z M-25 -48L-30 -28M-10 -48L-12 -28M10 -48L12 -28M25 -48L30 -28"/>':j===9?'<path d="M-43 0V-34H43V0M-52 -34L0 -58L52 -34ZM-22 0V-33M0 0V-33M22 0V-33"/>':'<path d="M-32 0V-28L0 -51L32 -28V0 M-41 -25L0 -56L41 -25M-7 0V-20H7V0 M-24 -20H-15V-10H-24ZM16 -20H25V-10H16Z"/>')+'</g>').join('');
 return '<article class="home"><div class="map"><svg viewBox="0 0 1000 660"><g fill="none" stroke="#cdd6ce" stroke-width="2"><path d="M0 65Q180 80 265 15T600 15T1000 25M0 88Q180 103 265 38T600 38T1000 48M0 575Q220 665 366 623T774 598T1000 600M0 599Q220 689 366 647T774 622T1000 624"/></g><path d="M500 675L480 410L480 185M110 390L480 410L905 380M140 183L480 185L819 172M183 181L127 390L194 571L480 557L790 570L858 380L790 170M360 320L360 403M595 312L600 404" stroke="#d2dbd2" fill="none" stroke-width="28" stroke-linejoin="round"/><circle cx="480" cy="410" r="44" fill="#f3f5ef" stroke="#99aaa1" stroke-width="2"/><circle cx="480" cy="410" r="24" fill="#c6d5cb"/>'+houses+'</svg><div class="district">营地设施</div>'+locations.map(([t,x,y])=>btn(t,'site:'+t,t==='铁匠铺'?'primary':'').replace('<button','<button style="left:'+x+'%;top:'+y+'%"')).join('')+'<span class="road">营地入口</span></div><div class="stack"><section>'+cap('准备出征')+'<hr><small>下一章</small><h2>林地</h2>'+stat('上次配置','可复用')+'<i></i>'+btn('准备出征　→','site:开局准备','cta')+'</section><section>'+cap('回营事项','<span class="tag">1 项待办</span>')+'<div class="status"><b>战利品待入库</b><p>还有 6 件物品待整理</p></div>'+btn('整理战利品','site:仓库')+'<hr>'+stat('商队补给','1 / 3')+'</section></div></article>'}
 function left(){
@@ -226,6 +226,7 @@ if(a==='step'){home=b==='0';overlay=['','','','nav','stock'][+b];group='all';rec
 if(a==='site'&&b==='炼金'){location.href='alchemy.html';return}
 if(a==='site'&&b==='食堂'){location.href='canteen.html';return}
 if(a==='site'&&b==='万神院'){location.href='pantheon.html';return}
+if(a==='site'&&b==='图书馆'){location.href='library.html';return}
 if(a==='site'&&b==='苗圃'){location.href='nursery.html';return}
 if(a==='site'&&b==='委托'){location.href='commission.html';return}
 if(a==='site'&&b==='科技'){location.href='tech.html';return}
@@ -243,7 +244,7 @@ if(a==='item')marked=+b;
 if(a==='system')notice='系统菜单';
 if(a==='craft')notice='选料确认'
 if(a==='dismiss')notice='';
-if(a==='open'){window.open('index.html#'+encodeURIComponent(notice==='委托'?'剧情委托':notice==='书架'?'图鉴':notice),'_blank','noopener');return}
+if(a==='open'){window.open('index.html#'+encodeURIComponent(notice==='委托'?'剧情委托':notice),'_blank','noopener');return}
 render()}
 document.onclick=e=>{let k=e.target.closest('button');if(k)choose(k.dataset.act)};
 onkeydown=e=>{if(e.key==='Escape')choose(notice?'dismiss':mode==='review'?'edit':overlay?'close':home?'system':recipe?'fold':'home')};

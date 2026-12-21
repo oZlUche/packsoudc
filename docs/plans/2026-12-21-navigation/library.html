@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>13 · 图书馆布局草图</title>
+<link rel="stylesheet" href="quick-nav.css"><style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:9px 14px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #c38a43;outline-offset:-2px}button:disabled{cursor:default;color:#62726b;background:#e4e9e5;border-color:#d6ded9}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line,nav{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:78px 1fr;gap:18px}header{border-bottom:1px solid #6c857b}h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:21px}small,.muted{color:#60736b;font-size:16px}
+section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;padding:18px 22px;min-height:0}
+
+
+
+
+article{min-height:0}
+.hall{display:grid;grid-template-columns:repeat(5,1fr);align-content:center;gap:18px}
+.portal{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;min-width:0;height:436px;padding:24px 12px;border-radius:8px}
+.portal:hover{background:#fffcf1}
+.portal strong{font-size:27px}
+.portal span{color:#466258;font-variant-numeric:tabular-nums}
+.art{width:100%;height:230px;display:grid;place-items:center;position:relative}
+.art img{position:absolute;width:90%;height:90%;object-fit:contain}
+.art img.relic{width:42%;height:42%;top:9%}
+.portal .art .column{height:55%;bottom:3%}
+.proportional{grid-template-columns:repeat(6,1fr);grid-template-rows:1.13fr 1fr}
+.proportional .portal{grid-column:span 2;height:auto;gap:12px}
+.proportional .portal:nth-child(-n+2){grid-column:span 3}
+.proportional .art{height:160px}
+.proportional .portal:nth-child(-n+2) .art{height:202px}
+header .tabs{gap:4px;padding-left:22px;border-left:1px solid #bec9bf;margin-left:12px}
+.tabs button{border-color:transparent;background:transparent;padding:10px 19px}
+.tabs [aria-current]{background:#21574e;color:white}
+.panel{display:flex;flex-direction:column;gap:18px;min-height:0}
+.panel>section{flex:1}
+section{min-width:0}
+.scroll{overflow:auto;scrollbar-color:#879e95 #f1f3ed}
+.split{display:grid;grid-template-columns:365px 1fr;gap:18px}
+.list{display:flex;flex-direction:column;gap:6px;padding:12px}
+.list button{display:flex;align-items:center;text-align:left;padding:16px}
+.active small{color:#e2eee7}
+.page{padding:32px 42px}
+.page h2{font-size:28px;margin-bottom:24px}
+.page p{white-space:pre-line;line-height:1.85;max-width:780px}
+.gallery{display:grid;grid-template-columns:repeat(10,1fr);gap:10px;align-content:start}
+.gallery button{min-width:0;height:127px;display:grid;grid-template-rows:82px 22px;gap:4px;justify-items:center;align-items:center;padding:6px;background:#edf1e9;border-color:transparent}
+.gallery img{width:92px;height:80px;object-fit:contain}
+.gallery span{font-size:15px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dim{filter:grayscale(1);opacity:.42}
+.trophy{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.trophy .item{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+.trophy .art{height:290px}
+.row{padding:24px 12px;border-bottom:1px solid #d5ded2;display:grid;grid-template-columns:210px 1fr 132px;gap:20px;align-items:center}
+.row:last-child{border:0}.row strong{font-size:21px}
+.row b{text-align:right}
+.page .line{padding:18px 0;border-bottom:1px solid #dce1db}
+.loot{display:flex;gap:16px;margin-top:24px}
+.loot img{height:88px;width:88px;object-fit:contain}
+.empty{margin:auto;padding:50px}
+</style><aside>13　图书馆草图<i></i><button data-mode="0">A　五列并排</button><button data-mode="1">B　上二下三</button><button id="empty">新档</button><i></i></aside>
+<div id="wrap"><main id="ui"></main></div><script src="quick-nav.js"></script><script>
+const {items,awards,help}={"items":[["ale","麦酒",0],["arrows","木箭",0],["bag_leather","皮革包",0],["bag_long","长条包",0],["bag_small","小背包",0],["bandage","纱布",0],["barbarian_necklace","蛮族的项链",0],["beast_haunch","大块兽肉",0],["beast_ribs","兽肋排",0],["big_pumpkin","大南瓜",0],["bitter_endive","苦苣",0],["black_bean","黑豆",0],["boar_belly","野猪腩",0],["cabbage","卷心菜",0],["clay_bowls","陶碗一摞",0],["clay_pot","陶罐",0],["club","棍棒",0],["coarse_wheat_bundle","粗麦捆",0],["commission_letter","未署名的信",0],["copper_ore","铜矿石",0],["crude_bow","粗制弓",0],["crystal_shards","碎晶",0],["dried_fruit","果干",0],["dried_herbs","干草药束",0],["earth_crystal","大地结晶",0],["felling_axe","伐木斧",0],["flint","燧石",0],["fowl_leg","禽腿",0],["fowl_wing","禽翅",0],["fragrant_root","香根",0],["game_meat","兽肉",0],["gravestone_shard","墓碑碎块",0],["hand_axe","手斧",0],["hand_crossbow","手弩",0],["honeydew","蜜瓜",0],["honey_pomelo","蜜柚",0],["knife","匕首",0],["linen_bolt","亚麻布卷",0],["long_scallion","长葱",0],["meat_scrap","小块兽肉",0],["mint_bundle","薄荷叶束",0],["mountain_pear","山梨",0],["mountain_yam","山薯",0],["oak_log","橡木原木",0],["pine_resin","松脂块",0],["ration","口粮",0],["raw_salt","粗盐块",0],["red_berry_cluster","红果串",0],["rice_sack","糙米袋",0],["roast_meat_0","烤肉块",0],["rope_coil","麻绳卷",0],["sack","粗麻袋",0],["shortsword","制式短剑",0],["smoked_fish","熏鱼",0],["sour_wheat","酸麦",0],["toad_leg","蟾腿",0],["turnip","大头菜",0],["vegetable_soup","野菜汤",0],["viper_cut","蛇段",0],["whole_fowl","整禽",0],["wild_berry","野莓",0],["wild_scallion","野葱",0],["wolf_shank","狼腿肉",0],["wooden_stick","木棍",0],["antidote_kit","解毒包",1],["antler","鹿角",1],["bandage_roll","绷带卷",1],["battle_axe","战斧",1],["beast_fang","兽牙",1],["beast_hide","生兽皮",1],["beast_tail","兽尾",1],["beeswax","蜂蜡块",1],["belt_potion","药水带",1],["bitter_root","苦艮根",1],["brass_plating","铆接护板",1],["broadsword","阔剑",1],["candied_fruit","蜜饯",1],["cleaver","剁刀",1],["copper_ingot","铜锭",1],["dense_basalt","致密玄武岩",1],["eel_cut","鳗段",1],["fanny_pack","腰包",1],["fat_fowl","肥禽",1],["fat_fowl_leg","肥禽腿",1],["forge_token","铸牌",1],["gear_arm","齿轮臂",1],["golden_wheat","金穗麦",1],["granite_mortar","花岗石臼",1],["greatsword","双手剑",1],["great_axe","巨斧",1],["great_club","大棒",1],["herb_pouch","药草囊",1],["honey_jar","蜂蜜罐",1],["iron_arrows","铁箭",1],["iron_ore","铁矿石",1],["jade_yam","白玉薯",1],["leather_armor","皮甲",1],["legion_phalera","军功牌",1],["light_crossbow","轻弩",1],["longsword","长剑",1],["long_spear","长枪",1],["magic_staff","魔法杖",1],["mead","蜜酒",1],["meat_stew","炖肉",1],["mist_crystal","雾晶",1],["nail_keg","铁钉桶",1],["oil_lamp","铜油灯",1],["poison_arrows","毒箭",1],["poison_vial","毒药瓶",1],["pole_axe","长柄斧",1],["prime_beast_leg","上等兽腿",1],["prime_game_meat","上等兽肉",1],["quenched_dagger","淬火匕首",1],["quiver","箭囊",1],["roast_meat_1","烤肉排",1],["round_shield","圆盾",1],["salted_meat","腌肉干",1],["salve","伤药",1],["scimitar","弯刀",1],["sealed_wine_jar","封泥酒坛",1],["seasoned_timber","风干木料",1],["serrated_arrows","锯齿箭",1],["shortbow","短弓",1],["short_spear","短矛",1],["silver_nugget","银块",1],["smoky_crystal","烟晶",1],["stone_maul","石锤",1],["straight_ash_branch","直纹梣木枝",1],["tanned_leather","熟皮革",1],["thorn_seed","荆棘种子",1],["tibia_violence","胫骨大棒",1],["tool_roll","工具卷",1],["tower_shield","塔盾",1],["twin_axes","双斧",1],["twin_blades","双刀",1],["viper_gall","蛇胆",1],["warhammer","战锤",1],["whetstone","磨刀石",1],["wool_cloth","羊毛呢",1],["wound_salt","创口盐",1],["antidote_satchel","解毒药囊",2],["arc_coil_core","电弧线圈芯",2],["barbarian_scimitar","蛮族大弯刀",2],["bear_liver","熊肝",2],["bear_paw","熊掌",2],["beast_claw","兽爪",2],["beast_tusk_root","巨兽獠牙根",2],["blight_censer","腐蚀香炉",2],["bloodhound_sigil","猎血者的符号",2],["bloodletter","放血刀",2],["bloodlust_bracer","嗜血护腕",2],["blood_tusk","血獠牙",2],["bonefang_dagger","骨牙匕首",2],["bonefang_twin_blades","骨牙双刀",2],["bone_battle_axe","兽骨战斧",2],["bone_broadsword","骨柄阔剑",2],["bone_charm_bits","碎骨串",2],["bone_greatsword","骨柄双手剑",2],["bone_great_axe","兽骨巨斧",2],["bone_great_club","兽骨大棒",2],["bone_pole_axe","骨柄长柄斧",2],["bone_spear","骨矛",2],["bone_twin_axes","兽骨双斧",2],["brass_gear","黄铜齿轮",2],["chain_mail","锁子甲",2],["clay_figure","陶俑",2],["condenser_tube","冷凝管",2],["datura_flower","曼陀罗花",2],["decapitator_blade","斩首巨刃",2],["envenomed_gauntlet","毒匠手套",2],["etched_rune_bag","刻符布袋",2],["field_rations","行军军粮",2],["fine_fur","细毛皮",2],["fire_arrows","火箭",2],["fire_crystal_low","火焰晶石",2],["fire_gland","火焰腺",2],["frost_gland","霜腺",2],["fruit_wine","果酒",2],["glazed_vase","彩釉瓷瓶",2],["gold_nugget","金块",2],["granite_maul","花岗石锤",2],["halberd","戟",2],["hardwood_plank","硬木板",2],["hardwood_spear","硬木长枪",2],["horn_bow","角弓",2],["hunting_bag","猎囊",2],["ice_crystal_low","冰霜晶石",2],["ironwood_branch","铁木枝",2],["ironwood_broadsword","铁木阔剑",2],["ironwood_sapling","铁木苗",2],["iron_spear","铁矛",2],["kite_shield","鸢盾",2],["lightning_crystal_low","闪电晶石",2],["lizard_tail","蜥尾肉",2],["lone_king_pack","孤王行囊",2],["longbow","长弓",2],["mage_staff","法师杖",2],["mainspring","主发条",2],["mane_loin","鬃兽脊肉",2],["ooze_sludge","毒泥",2],["pendulum_blade","钟摆刃",2],["plate_cuirass","板甲",2],["prism_crystal","棱晶",2],["rivet_box","铆钉盒",2],["roast_meat_2","香烤肉排",2],["shock_sac","电囊",2],["siege_hammer","破城锤",2],["siege_spear","破城矛",2],["silver_bar","银条",2],["silver_ingot","银锭",2],["silver_ingot_large","大银锭",2],["silver_ore","银矿石",2],["spider_leg_meat","蛛腿肉",2],["spiked_club","钉头大棒",2],["spyglass","望远镜",2],["steam_vent","蒸汽阀",2],["steel_axe","钢斧",2],["steel_broadsword","钢阔剑",2],["steel_crossbow","钢弩",2],["steel_greatsword","钢双手剑",2],["steel_great_axe","钢巨斧",2],["steel_ingot","钢锭",2],["steel_round_shield","钢圆盾",2],["steel_spear","钢枪",2],["steel_stiletto","钢刺",2],["steel_twin_axes","钢双斧",2],["steel_twin_blades","钢双刀",2],["stone_figurine","石雕小像",2],["strong_salve","浓缩伤药",2],["studded_leather","镶钉皮甲",2],["studded_satchel","铆钉挎包",2],["styptic_dressing","止血敷料",2],["ticket_standard","制式券",2],["viper_gland","蝰蛇毒腺",2],["vulture_breast","鹫胸肉",2],["warding_charm","护身符",2],["wolf_heart","狼心",2],["wooden_idol","木雕神像",2],["amethyst_geode","紫晶洞",3],["amethyst_pillar","紫晶柱",3],["armor_piercer","穿甲锥",3],["beast_king_pact","兽王之契",3],["beast_king_pact_spent","兽王之契（失效）",3],["berserker_twin_axes","狂战双斧",3],["blessed_longbow","狩猎之神赐福的长弓",3],["blessed_shield","技巧之神赐福的盾牌",3],["bloodbone_spike","噬血骨刺",3],["bloodoath_axe","血誓斧",3],["bloodoath_scimitar","血誓弯刀",3],["bloodsipper_scimitar","饮血弯刀",3],["bloodthirst_twin_blades","噬血双刀",3],["bonecrusher_maul","碎骨重锤",3],["boneiron_club","骨铁大棒",3],["bonesplit_claw","裂骨爪",3],["bonesteel_broadsword","骨钢阔剑",3],["bonesteel_greatsword","骨钢双手剑",3],["bonesteel_spear","骨钢矛",3],["bone_dice","骨骰子",3],["brass_compass","罗盘",3],["brocade_tapestry","织锦挂毯",3],["bronze_censer","青铜香炉",3],["bronze_lamp_stand","青铜灯架",3],["bronze_mirror","青铜镜",3],["bronze_official_seal","青铜官印",3],["bronze_ritual_vessel","青铜祭器",3],["composite_bow","复合弓",3],["dragonbone_siege_spear","龙骨破城矛",3],["dragonscale_armor","龙鳞甲",3],["dragoon_lance","龙骑枪",3],["duelist_rapier","决斗细剑",3],["executioner_axe","刽子手巨斧",3],["execution_blade","处刑巨刃",3],["festering_blade","溃烂之刃",3],["fire_crystal","火焰魔晶石",3],["flaying_hooks","剥皮双钩",3],["gilded_goblet","鎏金酒杯",3],["glazed_inkstone","釉彩砚",3],["gold_bar","金条",3],["gold_ingot","金锭",3],["healing_draught","治愈药剂",3],["heavy_crossbow","重弩",3],["hierophant_staff","祭司权杖",3],["hook_glaive","钩镰枪",3],["horse_halberd","斩马戟",3],["ice_crystal","冰霜魔晶石",3],["inlaid_slab","镶嵌石板",3],["ironwood_steel_sword","铁木钢剑",3],["ivory_carving","象牙骨雕",3],["ivory_chessboard","象牙棋盘",3],["jade_branch","玉雕树枝",3],["jade_cicada","玉蝉",3],["jade_lattice","玉雕花窗",3],["jade_ring_disc","玉环",3],["knight_plate","骑士板甲",3],["lacquer_box","漆盒",3],["legion_silver_banner","军团银旗",3],["legion_tower_shield","军团塔盾",3],["lightning_crystal","闪电魔晶石",3],["magus_staff","魔导杖",3],["marble_head","大理石头像",3],["meteor_maul","陨铁大锤",3],["miasma_sac","瘴毒囊",3],["mithril_ingot","秘银锭",3],["mithril_sword","秘银附魔长剑",3],["molten_scale","熔火鳞",3],["monster_hunter_spear","猎魔长矛",3],["moonherb_seed","月光草籽",3],["oathkeeper_sword","守誓长剑",3],["painted_jar","彩绘陶罐",3],["panacea","万灵药",3],["pearl_pendant","珍珠坠子",3],["pearl_string","珍珠串",3],["permafrost_marrow","永冻髓",3],["piercing_arrows","破甲箭",3],["poisoned_knife","涂毒匕首",3],["quartz_cluster","清明魔晶石",3],["quickcast_wand","疾咒短杖",3],["rally_horn","求援号角",3],["rally_horn_spent","求援号角（失效）",3],["raw_amber","琥珀魔晶",3],["repeating_crossbow","连珠弩",3],["riposte_buckler","反击小盾",3],["roast_meat_3","秘制烤肉",3],["serpent_armlet","蛇形银环",3],["serpent_fang_bow","蛇牙弓",3],["silent_blade","无声短刃",3],["silk_bolt","丝绸卷",3],["silk_scroll","丝绸画卷",3],["silver_brooch","银质胸针",3],["silver_cane","银手杖",3],["silver_goblet","银酒杯",3],["silver_harness","镶银马具",3],["silver_mask","银面具",3],["silver_oil_lamp","银油灯",3],["silver_platter","银盘",3],["spare_mainspring","备用发条",3],["spare_mainspring_spent","备用发条（失效）",3],["steel_bow","钢弓",3],["strong_spirits","烈酒",3],["tapestry","挂毯",3],["throat_cutter","割喉刀",3],["thunder_plume","雷纹羽",3],["ticket_elite","精锐券",3],["treasure_satchel","百宝囊",3],["vanguard_greatsword","压阵巨剑",3],["veteran_twin_blades","百战双刃",3],["viper_twin_stingers","蛇信双刺",3],["warding_staff","守心杖",3],["warped_obsidian","异化黑曜石",3],["emerald","祖母绿",4],["fire_crystal_high","火焰魔晶核",4],["flame_berserker_twin_axes","焰纹狂战双斧",4],["flame_bonesteel_broadsword","焰纹骨钢阔剑",4],["flame_bonesteel_spear","焰纹骨钢矛",4],["flame_composite_bow","焰纹复合弓",4],["flame_executioner_axe","焰纹刽子手巨斧",4],["flame_execution_blade","焰纹处刑巨刃",4],["flame_fang","焰牙",4],["flame_meteor_maul","焰纹陨铁大锤",4],["frigid_tear","极寒之泪",4],["frost_bloodoath_axe","霜纹血誓斧",4],["frost_bonesteel_greatsword","霜纹骨钢双手剑",4],["frost_dragoon_lance","霜纹龙骑枪",4],["frost_fang","霜牙",4],["gilded_bust","鎏金胸像",4],["gilded_palace_lamp","鎏金宫灯",4],["gilded_phiale","鎏金祭碗",4],["gilded_relief","鎏金浮雕",4],["gilded_ring","鎏金指环",4],["golden_cicada","金蝉",4],["golden_horn","黄金号角",4],["golden_horse","金马像",4],["golden_laurel","黄金桂冠",4],["golden_peacock","黄金孔雀",4],["golden_serpent","金蛇",4],["gold_torque","金项圈",4],["grand_magus_staff","大魔导杖",4],["ice_crystal_high","冰霜魔晶核",4],["imperial_sword","帝国佩剑",4],["insect_amber","虫珀",4],["ivory_casket","象牙雕匣",4],["jeweled_crown","宝石王冠",4],["lightning_crystal_high","闪电魔晶核",4],["malachite_mosaic","孔雀石镶嵌板",4],["miasma_source","万瘴之源",4],["pale_shard","灰白色的金属碎片",4],["roast_meat_4","御膳烤肉",4],["rune_pouch","符文囊",4],["thunder_bloodthirst_twin_blades","雷纹噬血双刀",4],["thunder_boneiron_club","雷纹骨铁大棒",4],["thunder_heavy_crossbow","雷纹重弩",4],["thunder_horse_halberd","雷纹斩马戟",4],["thunder_marrow","惊雷之髓",4],["thunder_siege_spear","雷纹破城矛",4],["unclotting_blood","不凝之血",4],["undying_ember","不熄余烬",4],["war_pack","军用行囊",4],["bengshan","崩山",5],["bengshan_lesser","崩山",5],["blood_ruby","血色红宝石",5],["chana","刹那",5],["chana_lesser","刹那",5],["douxing","都行",5],["duanshui","断水",5],["duanshui_lesser","断水",5],["golden_chariot","黄金战车",5],["golden_colossus","黄金神像",5],["guanri","贯日",5],["guanri_lesser","贯日",5],["heart_of_guoguo","果果之心",5],["imperial_scepter","帝王权杖",5],["imperial_seal","帝国金印",5],["jimie","寂灭",5],["jimie_core_fire","火之核",5],["jimie_core_ice","冰之核",5],["jimie_core_lightning","雷之核",5],["jimie_core_poison","毒之核",5],["jimie_lesser","寂灭",5],["poxiao","破晓",5],["poxiao_lesser","破晓",5],["poxiao_token","破晓的信物",5],["shuangsheng","双生",5],["shuangsheng_lesser","双生",5],["star_astrolabe","星盘",5],["zhuixing","坠星",5],["zhuixing_lesser","坠星",5]],"awards":[["第一次回来","成功撤离一次。","first_extract"],["老手","撤离三次。","extract_3"],["满载而归","一局带出总价值至少 300 币的物品，解锁进阶难度。","big_haul"],["直捣核心","击败一次核心首领。","boss_slayer"],["收藏家","在图鉴中点亮 10 种不同的道具。","collector_10"],["看得更远","获得望远镜。","spyglass_bearer"],["屡败屡战","战败三次。","fallen_thrice"]],"help":[["成就","成就记录你跨局达成的目标，例如成功撤离、击败核心、收集特殊道具，或在一局内带出足够高的价值。部分成就还会解锁道具、地图或进阶难度。\n\n在成就页查看条件和进度。可以按全部、已解锁或未解锁筛选。隐藏成就在达成前只显示问号。开启【全部解锁】时不计成就。"],["神坛献祭","在休息点的神坛上，你可以献出道具换取经验值。每位神对祭品的标签、大小或属性各有偏好。无信者不能献祭，但可以祷告获得少量经验值。\n\n一件祭品满足多项条件时，每项都会贡献经验值。收益取决于稀有度和对应倍率。确认前先看预览，查看能获得多少经验值、能否升级。每座神坛都有经验值上限，超出的祭品仍会消耗。\n\n点【返回】可取回尚未献出的道具。献祭和特殊操作共用一次机会，不影响歇脚。"],["护甲","护甲能替你承受伤害。开战时护甲全满。战斗中护甲不会自行恢复，但有些道具能增加护甲。\n\n先结算「受伤前」的效果，再由护甲吸收伤害。护甲挡不住的部分会扣除生命。火焰伤害和反伤通常会消耗护甲，中毒和流血则无视护甲，直接扣除生命。\n\n剩余护甲不会带到下一场战斗。"],["自动战斗","战斗自动进行。开战时，角色的基础属性会加上参战道具、包、增益槽与受益槽、套装和赐福提供的加成。\n\n自发道具按冷却周期尝试出手，其他效果在满足触发条件时生效。查看道具说明，了解触发时机、间隔、消耗和效果。同一时刻，先移除到期的状态，再处理出手。\n\n战斗持续过久会进入鏖战。双方受到的伤害逐渐增加，随后生命上限也会逐渐降低。若双方同时倒下，先比倒下前的生命，再比本场造成的总伤害，数值高的一方获胜。两项都相同则你获胜。"],["进阶难度","选好角色与装备后，在地图页点【开启挑战】。用加减切换已解锁的档位，调回普通即可关闭挑战。\n\n卷轴列出当前档位累计生效的规则，包括敌人生命和耐力的总加成。以当前最高档成功撤离，即可解锁下一档，直到最后一档。"],["图鉴","图鉴记录你带回过哪些道具。成功撤离时，棋盘上的每件道具各记一次，赐福版和已托付的道具也算。右上角显示累计带回的件数，和仓库当前的库存无关。\n\n道具按稀有度排列。尚未收集的道具呈灰色，悬停可查看属性。望远镜等特殊道具单独列出，获得时就会点亮。\n\n部分成就需要点亮指定道具，或收集足够多种道具。"],["委托与阵营","完成序章后，在基地打开【委托】。符合条件的剧情委托会自动接下。常规委托可从【告示栏】领取，接下的纸条会放到手头。\n\n卡片上列有目标和办理地点。交货时，选好要交的道具再确认。其他委托达成目标后，点【完成】结算。\n\n打开【阵营】可查看声望、下一阶段的奖励和已开放的设施，也可以领取赠礼。"],["万神院与选神","万神院在营地落脚后，前往后勤的万神院，选一座神殿并点【确认拜访】。下一局会自动奉这位神出征。无论撤离还是战败，本局结束后都能永久解锁祂。\n\n提升万神院声望可以获得更多拜访机会。每次只能拜访一座神殿。没有拜访安排时，出征前可以选择已解锁的神，也可以选【无信者】。\n\n奉神无需携带信物。升级时可能抽到祂的牌，也能在休息点的神坛献祭。"]]};
+const names=['道具图鉴','出征记录','纪念品','成就','百科'];
+const $=id=>document.getElementById(id);
+const artPath='../../../assets/ui/home/shelf/',itemPath='../../../assets/items/';
+const pic=(name,cls='',path=artPath)=>'<img alt="" class="'+cls+'" src="'+path+name+'.png">';
+const image=(k,cls='')=>pic(k,cls,itemPath);
+const pedestal=(k,cls='')=>'<div class="art">'+pic('keepsake_column','column')+image(k,'relic '+cls)+'</div>';
+let mode=0,view=-1,empty=false,record=0,topic=5,category=0,favorites=false;
+const scrolls=new Map();
+const tally=()=>empty?[0,0,0,0]:[186,12,1,5];
+const earned=id=>!empty&&!['boss_slayer','big_haul'].includes(id);
+function portal(i){
+ const n=tally(),file=['codex_t'+(empty?0:2),'records','','achievements_t'+(empty?0:3),'encyclopedia'][i];
+ const art=i===2?pedestal('spyglass',empty?'dim':''):'<div class="art">'+pic(file)+'</div>';
+ const progress=['已点亮　'+n[0]+' / '+items.length,'已留存　'+n[1]+' 场','已收集　'+n[2]+' / 2','已解锁　'+n[3]+' / '+awards.length,'玩法与规则'][i];
+ return '<button class="portal" data-view="'+i+'">'+art+'<strong>'+names[i]+'</strong><span>'+progress+'</span></button>'
+}
+function heading(t,controls=''){return '<div class="line"><h2>'+t+'</h2><i></i>'+controls+'</div>'}
+function codex(){
+ const list=items.map(([id,n],i)=>({id,n,lit:i<tally()[0],fav:!empty&&i<168&&i%13===0})).filter(a=>!favorites||a.fav);
+ return '<article class="panel">'+heading('已点亮　'+tally()[0]+' / '+items.length,['全部','收藏'].map((s,i)=>'<button data-fav="'+i+'" class="'+(+favorites===i?'active':'')+'">'+s+'</button>').join(''))+'<section class="gallery scroll">'+(list.map(({id,n,lit})=>'<button title="'+(lit?n:'未点亮')+'">'+image(id,lit?'':'dim')+'<span>'+(lit?n:'？？？')+'</span></button>').join('')||'<small>还没有收藏道具</small>')+'</section></article>'
+}
+const runs=Array.from({length:12},(_,i)=>[12-i,['林地','荒原','林地'][i%3],i%4===1?'战败':'成功撤离',12+i*3,246-i*12]);
+function split(list,body){return '<article class="split"><section class="list scroll">'+list+'</section><section class="page scroll">'+body+'</section></article>'}
+function records(){
+ if(empty)return '<article class="panel"><div class="empty">暂无出征记录</div></article>';
+ const [n,map,result,days,value]=runs[record];
+ const row=(k,v)=>'<div class="line">'+k+'<i></i><b>'+v+'</b></div>';
+ return split(runs.map(([no,,state],j)=>'<button data-run="'+j+'" class="'+(j===record?'active':'')+'">第 '+no+' 次出征<i></i><small>'+state+'</small></button>').join(''),
+ '<h2>第 '+n+' 次出征　·　'+map+'</h2>'+row('出征结果',result)+row('经过节点',days)+row('带出价值',(result==='战败'?0:value)+' 金币')+'<h3>带出道具</h3><div class="loot">'+(result==='战败'?'无':items.slice(record*7,record*7+6).map(a=>image(a[0])).join(''))+'</div>')
+}
+function keepsakes(){
+ return '<article class="trophy">'+[['spyglass','望远镜'],['douxing','都行']].map(([id,n],i)=>'<section class="item">'+pedestal(id,i||empty?'dim':'')+'<h2>'+(i||empty?'？？？':n)+'</h2><small>'+(i||empty?'尚未获得':'已收集')+'</small></section>').join('')+'</article>'
+}
+function achievements(){
+ const list=awards.filter(a=>!category||earned(a[2])===(category===1));
+ return '<article class="panel">'+heading('已解锁　'+tally()[3]+' / '+awards.length,['全部','已解锁','未解锁'].map((s,i)=>'<button data-filter="'+i+'" class="'+(category===i?'active':'')+'">'+s+'</button>').join(''))+'<section class="scroll">'+(list.map(([name,desc,id])=>'<div class="row"><strong>'+name+'</strong><span>'+desc+'</span><b>'+(earned(id)?'已解锁':'未解锁')+'</b></div>').join('')||'暂无符合条件的成就')+'</section></article>'
+}
+function encyclopedia(){
+ return split(help.map(([name],i)=>'<button data-topic="'+i+'" class="'+(i===topic?'active':'')+'">'+name+'</button>').join(''),'<h2>'+help[topic][0]+'</h2><p>'+help[topic][1]+'</p>')
+}
+
+function stateKey(){return [view,favorites&&view===0,view===3?category:0].join(':')}
+function remember(){scrolls.set(stateKey(),[...document.querySelectorAll('.scroll')].map(e=>e.scrollTop))}
+function render(){
+ const top=view<0;
+ const tabs=top?'':'<nav class="tabs" aria-label="图书馆分区">'+names.map((s,i)=>'<button data-view="'+i+'" '+(view===i?'aria-current="page"':'')+'>'+s+'</button>').join('')+'</nav>';
+ $('ui').innerHTML='<header>'+(top?'<a href="base.html">← 基地</a>':'<button data-view="-1">← 总览</button>')+quickNav.trigger+tabs+'<i></i><h1>图书馆</h1></header>'+
+ (top?'<article class="hall '+(mode?'proportional':'')+'">'+names.map((_,i)=>portal(i)).join('')+'</article>':[codex,records,keepsakes,achievements,encyclopedia][view]());
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',+b.dataset.mode===mode));
+ $('empty').classList.toggle('active',empty);
+ document.querySelectorAll('.scroll').forEach((el,i)=>el.scrollTop=scrolls.get(stateKey())?.[i]||0)
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const m=b.dataset;remember();
+ if(m.mode!=null){view=-1;mode=+m.mode}
+ else if(b.id==='empty'){empty=!empty;scrolls.clear();view=-1;category=record=0;favorites=false}
+ else if(m.view!=null)view=+m.view;
+ else if(m.filter!=null)category=+m.filter;
+ else if(m.fav!=null)favorites=!!+m.fav;
+ else if(m.run!=null||m.topic!=null){
+  if(m.run!=null)record=+m.run;else topic=+m.topic;
+  scrolls.get(stateKey())[1]=0
+ }else return;
+ render()
+};
+onkeydown=e=>{if(e.key==='Escape'){if(view<0)location.href='base.html';else{remember();view=-1;render()}}};
+function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
+render();onresize=fit;fit();
+</script></html>
