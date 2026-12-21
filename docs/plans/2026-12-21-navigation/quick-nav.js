@@ -3,7 +3,7 @@ const quickNav = (() => {
  const ui=document.getElementById('ui');
  const paths={'集市':'','铁匠铺':'base.html?smith#blade','苗圃':'nursery.html','炼金':'','食堂':'','万神院':'','科技':'tech.html','委托':'commission.html','书架':'','仓库':'warehouse.html'};
  const trigger='<button type="button" data-quick aria-expanded="false">☰　快捷导航</button>';
- let vertical=location.search.includes('vertical');
+ let vertical=!new URLSearchParams(location.search).has('horizontal');
  const toolbar=document.querySelector('aside');
  toolbar.insertAdjacentHTML('beforeend','<div class="directions"><button data-dir="h">横向</button><button data-dir="v">纵向</button></div>');
  function mark(){toolbar.querySelectorAll('[data-dir]').forEach(b=>b.classList.toggle('picked',vertical===(b.dataset.dir==='v')))}
@@ -23,7 +23,9 @@ const quickNav = (() => {
    const url=paths[name],current=title===name||title==='科技树'&&name==='科技';
    if(current)return '<button data-quick aria-current="page">'+name+'</button>';
    if(!url)return '<button disabled>'+name+'</button>';
-   return '<a href="'+(vertical?url.replace('.html?smith','.html').replace('.html','.html?vertical'+(name==='铁匠铺'?'&smith':'')):url)+'">'+name+'</a>'
+   const target=new URL(url,location.href);
+   target.searchParams.set(vertical?'vertical':'horizontal','1');
+   return '<a href="'+target.href+'">'+name+'</a>'
   };
   for(const item of ui.children)if(item.tagName!=='HEADER'&&!item.inert){item.inert=true;item.dataset.blocked=''}
   b.textContent='收起导航';b.setAttribute('aria-expanded','true');

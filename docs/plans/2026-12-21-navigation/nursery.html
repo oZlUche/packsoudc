@@ -11,7 +11,12 @@ article{display:grid;grid-template-columns:556px 1fr;gap:20px;min-height:0}
 .crop img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;opacity:.72}.crop.rot img{transform:translate(-50%,-50%) rotate(90deg);top:50%;left:50%}
 .crop b{position:absolute;right:3px;bottom:3px;font-size:16px;background:#324d46;color:white;padding:2px 6px;border-radius:3px}
 .ripe{box-shadow:inset 0 0 0 3px #be8830;background:#fff2cf}.ripe b{background:#886022}.ripe img{opacity:1}
-.cell.hit{background:#acd5c3}.cell.miss{background:#efc5ae}.good{color:#216651}.warn{color:#9e4d24}
+
+.cell.hit{background:#b4ddcb;box-shadow:inset 0 0 0 2px #38775f}
+.cell.miss{background:#d853364d;box-shadow:inset 0 0 0 3px #bf4328;z-index:3}
+.preview{pointer-events:none;position:relative;z-index:2;min-height:0;min-width:0}
+.preview img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;opacity:.72}
+.good{color:#216651}.warn{color:#9e4d24}
 .row{display:grid;grid-template-columns:163px 98px 80px 75px 1fr 98px;align-items:center;text-align:center;gap:5px;height:66px;border-bottom:1px solid #e1e6df}
 .row .item,.row>span:first-child{text-align:left}.row.head{height:35px;font-size:16px;color:#60736b}
 .item{display:flex;align-items:center;gap:10px}.item img{width:55px;height:50px;object-fit:contain}
@@ -151,12 +156,56 @@ document.addEventListener('wheel',e=>{
  lastWheel=e.timeStamp;
  p=Math.max(0,Math.min(fields.length-1,p+Math.sign(e.deltaY)));msg='';render()
 },{passive:false});
-document.ondragstart=e=>{drag=e.target.closest('.row,.seed')?.querySelector('button').dataset.a.split(':')[1];if(drag)e.dataTransfer.setData('text/plain',drag)};
-document.ondragover=e=>{const el=e.target.closest('.cell');if(!el||!drag)return;e.preventDefault();el.classList.add(locationFor(drag,+el.dataset.i,+el.dataset.at)?'hit':'miss')};
-document.ondragleave=e=>e.target.classList.remove('hit','miss');
-document.ondrop=e=>{e.preventDefault();let el=e.target.closest('.cell');if(el&&drag)sow(drag,+el.dataset.i,+el.dataset.at);drag=null};
-document.ondragend=()=>{drag=null;document.querySelectorAll('.cell').forEach(e=>e.classList.remove('hit','miss'))};
-onkeydown=e=>{if(e.key==='Escape')location.href='base.html'};
+let previewAt=null;
+function clearPreview(){
+ previewAt=null;
+ document.querySelectorAll('.cell.hit,.cell.miss').forEach(cell=>cell.classList.remove('hit','miss'));
+ document.querySelector('.preview')?.remove();
+}
+function endDrag(){clearPreview();drag=null}
+document.ondragstart=e=>{
+ const source=e.target.closest('.item[draggable=true]');
+ if(!source)return;
+ drag=source.closest('.row').querySelector('button').dataset.a.split(':')[1];
+ e.dataTransfer.setData('text/plain',drag);
+ const icon=source.querySelector('img'),box=icon.getBoundingClientRect();
+ e.dataTransfer.setDragImage(icon,Math.ceil(box.width)+12,Math.ceil(box.height)+12);
+};
+document.ondragover=e=>{
+ if(!drag)return;
+ const cell=e.target.closest('.cell');
+ if(!cell){clearPreview();return}
+ e.preventDefault();
+ if(previewAt===cell)return;
+ clearPreview();
+ previewAt=cell;
+ const at=Number(cell.dataset.at),i=Number(cell.dataset.i),plot=cell.parentElement;
+ const pos=locationFor(drag,i,at),{w,h,id}=db[drag];
+ const x=at%8,y=Math.floor(at/8);
+ for(let row=y;row<Math.min(8,y+h);row++){
+  for(let col=x;col<Math.min(8,x+w);col++){
+   plot.querySelector('[data-at="'+(row*8+col)+'"]').classList.add(pos?'hit':'miss');
+  }
+ }
+ if(pos){
+  const preview=document.createElement('div');
+  preview.className='preview';
+  preview.style.gridArea=(pos.y+1)+' / '+(pos.x+1)+' / span '+pos.h+' / span '+pos.w;
+  const image=new Image();
+  image.src='../../../assets/items/'+id+'.png';image.alt='';
+  preview.append(image);plot.append(preview)
+ }
+};
+document.ondragleave=e=>{if(e.target===previewAt)clearPreview()};
+document.ondrop=e=>{
+ if(!drag)return;
+ e.preventDefault();
+ const cell=e.target.closest('.cell'),k=drag;
+ endDrag();
+ if(cell)sow(k,Number(cell.dataset.i),Number(cell.dataset.at))
+};
+document.ondragend=endDrag;
+onkeydown=e=>{if(e.key==='Escape'){if(drag)endDrag();else location.href='base.html'}};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
 reset(1);onresize=fit;fit()
 </script></html>
