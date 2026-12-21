@@ -74,6 +74,8 @@ var difficulty: DifficultyDef = null
 ## 320（方案 §7）：开局那一刻这一档难度的完整规则（[ResourceSnapshot]，序列化成一行字串存档）。读档按它重建，
 ## 改了难度数据也不影响进行中的这一局；旧档没有 = 空，读档时按 id 用现在的
 var difficulty_rules: String = ""
+## 本局实战记录，局终去重后才写入图鉴。
+var core_encounter: Dictionary = {}
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
 var intel_seen: Dictionary = {}
 var _intel_at := -2
@@ -1676,7 +1678,12 @@ func _wire_events() -> void:
 		if hunters != null:
 			hunters.on_player_step()
 		stepped.emit(travel.current_id, &"wait"))
-	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, won: bool): _tally_battle(won))
+	events.battle_finished.connect(func(n: MapNode, r: BattleResult, won: bool):
+		_tally_battle(won)
+		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
+			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
+			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
+				core_encounter = record)
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -1968,6 +1975,8 @@ func to_dict() -> Dictionary:
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if build_sample:
 		out["build_sample"] = build_sample_version
+	if not core_encounter.is_empty():
+		out["core_encounter"] = core_encounter.duplicate()
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
 	return out
@@ -2060,6 +2069,9 @@ static func from_dict(
 		s.run_id = ExperimentManifest.new_id("run")     # 老存档没有：读档这一刻起有，之前的记录照旧没有
 	s.departed = bool(d.get("departed", false))
 	s.chapter = p_chapter
+	var record := CoreEncounter.clean(d.get("core_encounter"))
+	if not record.is_empty() and p_chapter != null and record.chapter == String(p_chapter.id):
+		s.core_encounter = record
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机

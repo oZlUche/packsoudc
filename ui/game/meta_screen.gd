@@ -124,7 +124,9 @@ var _variant_tiles: Array[CodexTile] = []
 var _codex_tip: HoverTip = null
 ## 091：成就页的筛选（"all" / "done" / "todo"）、列表与现在列着的行
 var _ach_filter: String = "all"
-## 265：图鉴「全部 / 收藏」
+## 图鉴「全部 / 收藏 / 核心见闻」
+var _journal_page: Control
+var _item_page: Control
 var _codex_filter: String = "all"
 var _codex_filter_btns: Dictionary = {}
 var _ach_filter_btns: Dictionary = {}
@@ -1734,7 +1736,17 @@ func _build_codex(root: Control) -> Control:
 		b.toggle_mode = true
 		_codex_filter_btns[key] = b
 		head.add_child(b)
-	var scroll := UiTheme.vscroll()     # 139：按宽度定列数，不横向滚
+	var title := UiText.pick({"zh":"核心见闻", "en":"Core encounters"})
+	var journal := UiTheme.make_stone_button(title, show_codex_filter.bind("cores"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	journal.toggle_mode = true
+	head.add_child(journal)
+	_codex_filter_btns["cores"] = journal
+	var view := preload("res://ui/widgets/core_journal.gd").new()
+	view.setup(flow)
+	_journal_page = view
+	page_.add_child(view)
+	var scroll := UiTheme.vscroll()
+	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
 	page_.add_child(scroll)
 	var inner := _vbox(10)
@@ -1762,6 +1774,8 @@ func show_codex_filter(key: String) -> void:
 	_fill_shelf("codex")
 	if not _codex_filter_btns.has(key):
 		key = "all"
+	_journal_page.visible = key == "cores"
+	_item_page.visible = key != "cores"
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
