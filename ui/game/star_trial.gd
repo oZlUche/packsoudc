@@ -1,6 +1,8 @@
 ## 固定试摆桌。使用独立试件，不授予角色、配方或局内物品。
 extends CenterContainer
 
+const Snapshot := preload("res://core/inventory/star_snapshot.gd")
+const Layout := preload("res://core/battle/star_layout.gd")
 const Loadout := preload("res://core/battle/star_loadout.gd")
 const Schedule := preload("res://core/battle/star_schedule.gd")
 const Duel := preload("res://core/battle/star_duel.gd")
@@ -18,6 +20,7 @@ var board := Board.new()
 var trial := Trial.new()
 var opening_armor := 0.0
 var selected := "A"
+var identities := {}
 var serial := 0
 var grid := GridContainer.new()
 var status := Label.new()
@@ -81,6 +84,7 @@ func _ready() -> void:
 	stone_button = UiTheme.make_button("磨刀石：远置", toggle_stone)
 	stone_button.toggle_mode = true
 	fights.add_child(stone_button)
+	fights.add_child(UiTheme.make_button("按盘面装备对战", battle_layout))
 	box.add_child(result)
 	select_tool("A", "地")
 	demo()
@@ -100,6 +104,7 @@ func select_tool(mode: String, title: String) -> void:
 
 func reset(model: String) -> void:
 	board = Board.new(model)
+	identities.clear()
 	serial = 0
 	for child in grid.get_children():
 		grid.remove_child(child)
@@ -128,10 +133,14 @@ func edit(cell: Vector2i) -> void:
 	var ok := true
 	match selected:
 		"turn": ok = board.rotate(uid)
-		"erase": board.remove(uid)
+		"erase":
+			board.remove(uid)
+			identities.erase(uid)
 		_:
 			if Items.ELEMENTS.has(StringName(selected)):
 				ok = Items.place(board, serial + 1, cell, db.get_def(StringName(selected)))
+				if ok:
+					identities[serial + 1] = StringName(selected)
 			else:
 				var shape := [Vector2i.ZERO]
 				if selected == "DD":
@@ -177,6 +186,7 @@ func refresh() -> void:
 		var uid := board.uid_at(cell)
 		var b := grid.get_child(i) as Button
 		b.text = "%s %d" % [SYMBOL[board.symbol(uid)], uid] if uid else "·"
+		b.tooltip_text = Names.of(db.get_def(identities[uid])) if identities.has(uid) else ""
 		var on_line := cell.y == (0 if board.size.y == 2 else 1) or (board.size.y > 2 and cell.x == 1) or (board.size.y == 4 and cell.x == cell.y)
 		b.modulate = Color.WHITE if on_line else Color(0.6, 0.6, 0.6)
 	var lines := board.lines()
@@ -193,7 +203,7 @@ func refresh() -> void:
 			var current: String = "休眠" if active[i].is_empty() else Trial.NAMES[active[i].id]
 			name += "  /  当前%s，余 %d 步" % [current, distance.remaining(i)]
 		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
-	result.text = "试战时锁定组合，换名后按实走距离冷却。"
+	result.text = "盘面对战按实物计重，匕首、短剑与磨刀石按位置生效。远置开关仅影响固定对战。"
 
 
 func simulate() -> void:
@@ -217,17 +227,38 @@ func toggle_stone() -> void:
 
 func battle(weapon: StringName) -> BattleResult:
 	var player := Loadout.compile_side(db, 0, weapon, true, stone_button.button_pressed, false)
+	return _fight(player, 36)
+
+
+func battle_layout() -> BattleResult:
+	var snapshot := Snapshot.capture(board, identities, db)
+	if snapshot.is_empty():
+		result.text = "装备与盘面不一致，请重新摆放。"
+		return null
+	var player := Layout.compile_layout(db, board.size, snapshot.entries)
+	if player == null:
+		result.text = "请先在盘面放置实物匕首或短剑。"
+		return null
+	var fight := _fight(player, snapshot.weight)
+	if fight != null:
+		result.text = "盘面负重 %d / 48    ·    " % snapshot.weight + result.text
+	return fight
+
+
+func _fight(player: CombatantSpec, weight: int) -> BattleResult:
 	var enemy := Loadout.compile_side(db, 1, &"shortsword", false, false, false)
 	if player == null or enemy == null:
 		result.text = "试战装备无法编译。"
 		return null
 	var lines := board.lines()
-	var hits := effective(lines, trial.resolve(lines), true)
-	var fight := Schedule.run(player, enemy, hits, 36, 48)
-	refresh()
+	var candidates := trial.resolve(lines)
+	var hits := effective(lines, candidates, false)
+	var fight := Schedule.run(player, enemy, hits, weight, 48)
 	if fight == null:
 		result.text = "试战未能启动。"
 		return null
+	effective(lines, candidates, true)
+	refresh()
 	var counts := [0, 0]
 	for event in fight.log:
 		if event.name == BattleEvent.ITEM_FIRED and event.side in [0, 1]:
