@@ -1,0 +1,74 @@
+extends RefCounted
+
+
+static func audit(before: Dictionary, after: Dictionary) -> Dictionary:
+	var scan_before: Dictionary = _scan(before)
+	var scan_after: Dictionary = _scan(after)
+	var count_before: Dictionary = scan_before["count"]
+	var count_after: Dictionary = scan_after["count"]
+	var loc_before: Dictionary = scan_before["loc"]
+	var loc_after: Dictionary = scan_after["loc"]
+
+	var missing: Array = []
+	var added: Array = []
+	var duplicate_before: Array = []
+	var duplicate_after: Array = []
+	var moved: Array = []
+
+	for uid_variant in count_before.keys():
+		var n_before: int = count_before[uid_variant]
+		if n_before >= 2:
+			duplicate_before.append(uid_variant)
+		if not count_after.has(uid_variant):
+			missing.append(uid_variant)
+		elif n_before == 1:
+			var n_after_same: int = count_after[uid_variant]
+			if n_after_same == 1:
+				var name_before: Variant = loc_before[uid_variant]
+				var name_after: Variant = loc_after[uid_variant]
+				if typeof(name_before) != typeof(name_after) or name_before != name_after:
+					moved.append(uid_variant)
+
+	for uid_variant in count_after.keys():
+		var n_after: int = count_after[uid_variant]
+		if n_after >= 2:
+			duplicate_after.append(uid_variant)
+		if not count_before.has(uid_variant):
+			added.append(uid_variant)
+
+	missing.sort()
+	added.sort()
+	duplicate_before.sort()
+	duplicate_after.sort()
+	moved.sort()
+
+	return {
+		"missing": missing,
+		"added": added,
+		"duplicate_before": duplicate_before,
+		"duplicate_after": duplicate_after,
+		"moved": moved,
+	}
+
+
+static func _scan(snapshot: Dictionary) -> Dictionary:
+	var counts: Dictionary = {}
+	var locations: Dictionary = {}
+	for container_name in snapshot.keys():
+		var container: Variant = snapshot[container_name]
+		if typeof(container) != TYPE_ARRAY:
+			continue
+		var items: Array = container
+		for item in items:
+			if typeof(item) != TYPE_INT:
+				continue
+			var uid: int = item
+			if uid <= 0:
+				continue
+			if counts.has(uid):
+				var c: int = counts[uid]
+				counts[uid] = c + 1
+			else:
+				counts[uid] = 1
+				locations[uid] = container_name
+	return {"count": counts, "loc": locations}
