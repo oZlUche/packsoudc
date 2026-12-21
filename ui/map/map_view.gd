@@ -1018,7 +1018,20 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 		_tag_queue.append([label, p + Vector2(0.0, -NODE_RADIUS - 8.0 - TAG_H * 0.5), UiPalette.HP.darkened(0.2)])
 
 
+var caravan_clock: ActionClock
+
+
+func caravan_label(n: MapNode) -> String:
+	if caravan_clock == null or not n.content.has("caravan_until") or not CaravanStop.ordinary(n):
+		return ""
+	var left := CaravanStop.time_left(n, caravan_clock)
+	return UiText.pick({"zh":"商队 · 剩 %d 行动点", "en":"Caravan · %d AP left"}) % left if left > 0 else ""
+
+
 func _draw_node(n: MapNode, p: Vector2) -> void:
+	var caravan := caravan_label(n)
+	if caravan != "":
+		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type

@@ -86,12 +86,54 @@ func open(payload: Dictionary) -> void:
 	_run = flow.run
 	_build()
 	_adopt()
+	_init_caravan()
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
 		begin_reveal(reveal)     # 180：规则卡、教程等转场完再放
 		return
 	_after_open()
+
+
+var _trade_button: Button
+
+
+func _init_caravan() -> void:
+	if _run == null or _run.travel == null:
+		return
+	_view.caravan_clock = _run.travel.clock
+	for node: MapNode in _run.map.nodes.values():
+		if node.content.has("caravan_until"):
+			_trade_button = _button(UiText.pick({"zh":"与商队交易", "en":"Trade with caravan"}), trade_caravan, 20)
+			add_child(_trade_button)
+			_trade_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+			_trade_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			_trade_button.offset_top = -130
+			_trade_button.offset_bottom = -76
+			_trade_button.hide()
+			return
+
+
+func _process(_delta: float) -> void:
+	if _trade_button != null:
+		_trade_button.visible = _trade_ready()
+
+
+func _trade_ready() -> bool:
+	if not is_inside_tree() or flow.screen != GameFlow.Screen.MAP or flow.run != _run or _run.phase != RunState.Phase.ON_MAP:
+		return false
+	if _bag != null or _confirm != null or _pause != null or _ask != null or _rules != null or _gift_popup != null:
+		return false
+	if _run.pending_loot != null or _level_pick != null or _arrival_pick != null or revealing() or walking() or _view.settling() or ground_warn_open():
+		return false
+	return CaravanStop.can_trade(_run.events, _run.current_node())
+
+
+func trade_caravan() -> bool:
+	if not _trade_ready() or not _run.events.trade_caravan(_run.current_node()):
+		return false
+	flow.resume()
+	return true
 
 
 func _after_open() -> void:
@@ -119,6 +161,8 @@ func set_overlaid(on: bool) -> void:
 func pick_spawn(id: int) -> bool:
 	if not flow.pick_spawn(id):
 		return false
+	if _trade_button == null:
+		_init_caravan()
 	_view.current_id = id
 	_view.bold_route = _route_index_of_entry(id)
 	_after_move()
