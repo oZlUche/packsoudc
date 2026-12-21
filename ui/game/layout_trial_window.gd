@@ -9,7 +9,7 @@ var _run: RunState
 var _list := VBoxContainer.new()
 var _tray := ScrollContainer.new()
 var _report: Label
-var _hint := Label.new()
+var _hint: Label
 var _details: Button
 var _expanded := false
 var _uid := 0
@@ -85,6 +85,13 @@ func start(run: RunState) -> void:
 	else:
 		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.cancel"), _close))
 		controls.add_child(UiTheme.make_stone_button(UiText.t("trial.apply"), _apply, true))
+		var bar := UiTheme.hbox(10)
+		_hint.size.x = 635
+		bar.position = Vector2(682, 14)
+		bg.add_child(bar)
+		bar.add_child(UiTheme.make_stone_button(_bp("记布局", "Remember"), _remember))
+		bar.add_child(UiTheme.make_stone_button(_bp("复原", "Recall"), _recall.bind(false)))
+		bar.add_child(UiTheme.make_stone_button(_bp("允许同款", "Allow same type"), _recall.bind(true)))
 	close_requested.connect(_close)
 	window_input.connect(_handle)
 	_refresh()
@@ -364,3 +371,28 @@ func describe(target: GridInventory) -> String:
 			if inst.def.growth != null:
 				lines.append(ItemTooltip.growth_lines(inst, target)[0])
 	return "\n".join(lines)
+
+
+func _bp(zh: String, en: String) -> String:
+	return en if UiText.lang == "en" else zh
+
+
+func _remember() -> void:
+	if _uid != 0:
+		return
+	if trial.remember_layout():
+		_hint.text = _bp("已记住布局，读档或结束出征后清除。", "Layout saved until reload or expedition end.")
+	else:
+		_hint.text = _bp("不能记录空布局。", "Cannot remember an empty layout.")
+
+
+func _recall(allow_same: bool) -> void:
+	if _uid != 0:
+		return
+	if not _run.has_meta(&"trial_blueprint"):
+		_hint.text = _bp("请先记住布局。", "Remember a layout first.")
+	elif trial.recall_layout(allow_same):
+		_refresh()
+		_hint.text = _bp("布局已试摆，确认后生效。", "Preview ready. Apply to commit.")
+	else:
+		_hint.text = _bp("缺件或无法放置，布局未改。", "Missing items or invalid placement. No changes.")
