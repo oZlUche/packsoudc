@@ -3,13 +3,18 @@
 *{box-sizing:border-box}body{margin:0;background:#202927;color:#253b39;font:18px "Microsoft YaHei",sans-serif}button,a,select{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:10px 15px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #b48043;outline-offset:-2px}button:disabled{opacity:.48;cursor:default}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:92px 1fr;gap:24px}header{border-bottom:2px solid #627573}h1,h2,h3,p{margin:0}h1{font-size:28px}h2{font-size:23px}small{color:#57706a;font-size:16px}article{display:grid;grid-template-columns:536px 148px 644px;gap:20px;min-height:0}section{border:1px solid #a9b9b3;background:#fffefa;border-radius:6px;padding:21px;display:flex;flex-direction:column;gap:14px;min-height:0}section>.line{height:48px;flex-shrink:0}.grid{display:grid;position:relative;background:#eef0e9 repeating-linear-gradient(90deg,#c1cdc5 0 1px,transparent 1px 60px);box-shadow:inset -1px -1px #bccac4;grid-template-columns:repeat(10,60px);grid-template-rows:repeat(8,60px);width:600px;height:480px;flex-shrink:0}
 .grid:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#c1cdc5 0 1px,transparent 1px 60px);pointer-events:none}
 .carry{width:480px;height:360px;grid-template-columns:repeat(8,60px);grid-template-rows:repeat(6,60px);background-color:#e1e9e3;outline:4px solid #a8b8b0;margin:4px auto}.piece{position:relative;margin:3px;padding:0;display:grid;place-items:center;min-width:0;background:#dae3dd;border:1px solid #a6b8ae;border-radius:4px;font-size:16px}.piece svg{width:36px;height:36px;stroke:#506860;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.piece.large svg{width:75%;height:72%}.carry .piece,.recent{background:#fffdf6;border-color:#6f9388}.piece.hot{background:#f8e6ca;border:2px solid #bf8742}.piece.hot svg{stroke:#704718}.piece.match{background:#c9e6d9;border:2px solid #397763}.piece.faded{opacity:.25}.can{position:relative;background:#b9daca;border:2px dashed #33785c;pointer-events:none;z-index:1}
-.rack{padding-inline:13px}.rack .bags{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}.bag{display:grid;justify-items:center;gap:7px;padding:12px 0;font-size:16px;background:#f0f1eb}.bag svg{width:48px;height:46px;fill:none;stroke:#59726a;stroke-width:2}.bag.new{background:#d6e8df}.badge{background:#e5eee7;padding:6px 10px;font-size:16px;border-radius:4px}.badge.warn,.warn{background:#f7ecd8;color:#82511f}.note{border-left:4px solid #508374;background:#e9f1ea;padding:11px 14px;line-height:1.55;min-height:79px}.note.warn{border-color:#ad7532;background:#fbefda}.note p{font-size:16px;margin-top:3px}.small{padding:7px 12px;font-size:16px}.tools{margin-top:auto;justify-content:space-between}.tools button{padding:11px 18px}.tabs{display:flex;gap:6px}.tabs button{padding:8px 11px;font-size:16px}.light{background:#f4f4ef;padding:9px 13px;font-size:16px}.dim{font-size:14px;color:#cad6cf;margin:10px 2%}.counter{font-size:24px}.bar{height:24px;width:1px;background:#b6c3bb}.row{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+.rack{padding-inline:13px}.rack .bags{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;user-select:none;touch-action:pan-y}
+.bags::-webkit-scrollbar{display:none}
+.bags .bag{flex:none}
+.bags.movable{cursor:grab}
+.bags.dragging{cursor:grabbing}
+.bags:focus-visible{outline:2px solid #52776f}.bag{display:grid;justify-items:center;gap:7px;padding:12px 0;font-size:16px;background:#f0f1eb}.bag svg{width:48px;height:46px;fill:none;stroke:#59726a;stroke-width:2}.bag.new{background:#d6e8df}.badge{background:#e5eee7;padding:6px 10px;font-size:16px;border-radius:4px}.badge.warn,.warn{background:#f7ecd8;color:#82511f}.note{border-left:4px solid #508374;background:#e9f1ea;padding:11px 14px;line-height:1.55;min-height:79px}.note.warn{border-color:#ad7532;background:#fbefda}.note p{font-size:16px;margin-top:3px}.small{padding:7px 12px;font-size:16px}.tools{margin-top:auto;justify-content:space-between}.tools button{padding:11px 18px}.tabs{display:flex;gap:6px}.tabs button{padding:8px 11px;font-size:16px}.light{background:#f4f4ef;padding:9px 13px;font-size:16px}.dim{font-size:14px;color:#cad6cf;margin:10px 2%}.counter{font-size:24px}.bar{height:24px;width:1px;background:#b6c3bb}.row{display:flex;justify-content:space-between;align-items:center;min-height:30px}
 .dual{grid-template-columns:624px 96px 624px;gap:12px}.dual section{padding-inline:11px}.dual .rack{padding-inline:6px}.dual .rack .line{justify-content:center;gap:5px}.dual .rack h2{font-size:19px}.dual .rack small{font-size:14px;text-align:center}.dual .bag{font-size:15px}.dual .tools{gap:12px}.dual .tools select{font-size:16px}.dual .line{padding-inline:5px}
 #popup{position:fixed;z-index:10;pointer-events:none;background:#203c37;color:white;padding:11px 15px;border-radius:4px;box-shadow:0 3px 8px #0002;font-size:16px}
 </style>
 <aside><strong>06　仓库布局</strong><i></i><div id="steps"></div><i></i><button data-a="reset">重置演示</button></aside>
 <div id="popup" role="tooltip" hidden></div><div id="wrap"><main id="ui"></main></div>
-<div class="dim">布局草图　·　悬停查看物品信息。双击可单件入库，双页模式下双击可跨页移动。灰绿图标为库存示意，所有操作仅影响本页。</div>
+<div class="dim">布局草图　·　包架可用滚轮或按住左键拖动。悬停查看物品信息。双击可单件入库，双页模式下双击可跨页移动。灰绿图标为库存示意，所有操作仅影响本页。</div>
 <script>
 const $=id=>document.getElementById(id),B=(t,k,c='',off=false)=>'<button data-a="'+k+'" class="'+c+'" '+(off?'disabled':'')+'>'+t+'</button>';
 const icons=[
@@ -30,10 +35,13 @@ function cells(t,pos=t.pos,cols=10){return Array.from({length:t.w*t.h},(_,i)=>po
 function empty(p){return 80-pages[p].reduce((n,t)=>n+t.w*t.h,0)}
 function find(t,arr){let taken=new Set(arr.flatMap(v=>cells(v)));for(let pos=0;pos<80;pos++)if(pos%10+t.w<=10&&Math.floor(pos/10)+t.h<=8&&cells(t,pos).every(i=>!taken.has(i)))return pos;return -1}
 function fit(t){for(let p of [page,1-page]){let pos=find(t,pages[p]);if(pos>=0)return [p,pos]}return null}
+let rackTop=0;
 function reset(n){
+ rackTop=0;
  mode=n;page=0;sort=0;filter='全部';note='';bad=false;recent=[];clean=false;bag=n!==3;
  left=bag?[make(5,2,2,0),make(6,1,4,4),make(0,2,1,9+8),make(1,1,1,14),make(2,1,1,30),make(7,2,2,35)]:[];
  sel=left[0]||null;rack=['粗麻袋','百宝囊','孤王行囊'];
+ if(n===3)rack.push('皮革包','长条包','小背包','药水带','刻符布袋','腰包','药草囊','猎囊','箭囊','符文囊','铆钉挎包','工具卷','军用行囊');
  pages=[[],[]];for(let p=0;p<2;p++){
  const holes=n===1?[2,9,21,34,47,50,66,78]:[];
  if(n===0||n===3){for(let k of [6,7,5,7,0,0,3,3,5,6,0,3]){let t=make(k,...({6:[1,4],7:[2,2],5:[2,2]}[k]||[2,1]));t.pos=find(t,pages[p]);pages[p].push(t)}}
@@ -65,11 +73,33 @@ function render(){
  $('steps').innerHTML=states.map((s,i)=>B('0'+(i+1)+'　'+s,'s'+i,mode===i?'active':'')).join(' ');
  let incoming='<div class="grid carry">'+board(left,8)+'</div>';
  let ghost=room&&room[0]===page?'<span class="can" style="'+rect({...sel,pos:room[1]},10)+'"></span>':'';
- const rackView='<section class="rack"><div class="line"><h2>包架</h2><i></i><small>'+rack.length+'</small></div><div class="bags">'+rack.map((s,i)=>'<div class="bag '+(i===3?'new':'')+'">'+svg(8)+s+'</div>').join('')+'</div><i></i><small>存放空包</small></section>',filterView='<select id="filter" aria-label="高亮分类">'+['全部','材料','装备','消耗品'].map(t=>'<option '+(filter===t?'selected':'')+'>'+t+'</option>').join('')+'</select>',sortView='<select id="sort" aria-label="整理顺序">'+['按类型','按大小','按稀有度'].map((t,j)=>'<option '+(sort===j?'selected':'')+'>'+t+'</option>').join('')+'</select>'+B('整理全部分页','tidy');
+ const rackView='<section class="rack"><div class="line"><h2>包架</h2><i></i><small>'+rack.length+'</small></div><div class="bags" role="region" aria-label="包架">'+rack.map((s,i)=>'<div class="bag '+(i===3&&mode!==3?'new':'')+'">'+svg(8)+s+'</div>').join('')+'</div><small>存放空包</small></section>',filterView='<select id="filter" aria-label="高亮分类">'+['全部','材料','装备','消耗品'].map(t=>'<option '+(filter===t?'selected':'')+'>'+t+'</option>').join('')+'</select>',sortView='<select id="sort" aria-label="整理顺序">'+['按类型','按大小','按稀有度'].map((t,j)=>'<option '+(sort===j?'selected':'')+'>'+t+'</option>').join('')+'</select>'+B('整理全部分页','tidy');
  const shelf=n=>'<section><div class="line"><h2>第 '+(n+1)+' 页</h2><i></i><span class="badge">剩余 '+empty(n)+' / 80 格</span></div><div class="grid" data-page="'+n+'">'+board(pages[n],10)+'</div><footer class="tools">'+(n===0?filterView+'<small role="status">'+(note||'双击物品可移到另一页')+'</small>':sortView)+'</footer></section>';
  $('popup').hidden=true;
   $('ui').innerHTML='<header><a href="base.html">← 基地</a><h1>仓库</h1><i></i><span>全部分页剩余</span><b class="counter">'+free+' / 160 格</b><span class="bar"></span><b>金币　2,850</b></header>'+(!bag?'<article class="dual">'+shelf(0)+rackView+shelf(1)+'</article>':'<article><section><div class="line"><h2>待入库</h2><i></i>'+(bag?'<span class="badge">'+left.length+' 件物品　·　1 个背包</span>':'')+'</div>'+incoming+'<div class="note '+(bad||blocked?'warn':'')+'"><b>'+(note||info)+'</b><p>'+tip+'</p></div><i></i><footer class="tools">'+(bag?B('置入选中','single','',!pending||!room)+B('一键置入','all','primary',!left.some(t=>fit(t))):'<small>包架独立存放，不占仓库格数。</small>')+'</footer></section>'+rackView+'<section><div class="line"><h2>库存</h2><div class="tabs">'+[0,1].map(n=>B('第 '+(n+1)+' 页 · 余 '+empty(n)+' 格','p'+n,page===n?'active':'')).join('')+'</div><i></i>'+filterView+'</div><div class="grid">'+board(pages[page],10)+ghost+'</div><footer class="tools"><small>10 × 8 格</small><i></i>'+sortView+'</footer></section></article>')
 
+ bindRack(document.querySelector('.bags'))
+}
+
+function bindRack(list){
+ list.scrollTop=rackTop;
+ if(list.scrollHeight<=list.clientHeight)return;
+ list.tabIndex=0;
+ list.classList.add('movable');
+ let drag=null;
+ list.onscroll=()=>{if(list.isConnected)rackTop=list.scrollTop};
+ list.onpointerdown=e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  list.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,y:e.clientY,top:list.scrollTop,scale:list.getBoundingClientRect().height/list.offsetHeight};
+  list.classList.add('dragging')
+ };
+ list.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  list.scrollTop=drag.top+(drag.y-e.clientY)/drag.scale;
+  rackTop=list.scrollTop
+ };
+ list.onlostpointercapture=()=>{drag=null;list.classList.remove('dragging')};
 }
 document.onclick=e=>{let k=e.target.closest('button')?.dataset.a;if(!k)return;let n=Number(k.slice(1));if(k==='reset')reset(mode);else if(k==='single')place([sel]);else if(k==='all')place([...left].sort((a,b)=>a.pos-b.pos));else if(k==='tidy')tidy();else if(k[0]==='s')reset(n);else if(k[0]==='p'){page=n;if(!left.includes(sel))sel=null;note='';bad=false;render()}else if(!bag){
  const from=k[0]==='q'?1:0,t=pages[from][n];if(!t)return;
