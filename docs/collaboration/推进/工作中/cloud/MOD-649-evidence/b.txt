@@ -1,0 +1,5 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+first={ "mode": "open", "start": 1, "mask": 0, "step": 3, "row": [2, 3, 0, true, 4, 0, true, 4, 1, 1, 1, 0, false, 1, 0, true, 0, { 3: true, 2: true }, [2, 4, 0]] } rows=48 errors=[]
+sha256=79f6441eed4aa00c92640a2ce73a9a30e2af1a1afa3c24921e4de39705177e91
+exit=0
