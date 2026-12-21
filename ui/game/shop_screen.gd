@@ -409,6 +409,12 @@ func _offer_action(inst: ItemInstance) -> ItemActions.Action:
 	if why != "":
 		a.coin = -1
 		return ItemActions.disable(a, why)
+	# 仅预览新增一件后的整桌差额，保持按钮上的单件收购价。
+	if _session.active and not _session.board.has_item(inst.uid):
+		var quote := preload("res://core/run/shop_quote.gd").preview(
+			_session.goods_left(), _session.goods_right(), a.coin,
+			_session.wallet.balance if _session.wallet != null else 0, _session.purse)
+		a.reason = preload("res://ui/widgets/shop_quote_hint.gd").describe(quote, UiText.lang == "en")
 	return a
 
 
