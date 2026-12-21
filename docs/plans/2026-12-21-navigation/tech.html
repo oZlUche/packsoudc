@@ -1,10 +1,28 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>07 · 科技树布局</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:9px 14px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #c38a43;outline-offset:-2px}button:disabled{cursor:default;color:#62726b;background:#e4e9e5;border-color:#d6ded9}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line,nav{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:92px 1fr;gap:24px}header{border-bottom:2px solid #627573}h1,h2,h3,p{margin:0}h1{font-size:28px}h2{font-size:25px}h3{font-size:18px}small{color:#576e67;font-size:16px}article{display:grid;grid-template-columns:796px 552px;gap:20px;min-height:0}section{border:1px solid #aab9b5;background:#fffefa;border-radius:6px;min-height:0}nav{padding:16px 21px;border-bottom:1px solid #ccd5d0}nav button{min-width:132px}.canvas{height:516px;position:relative;background:#f9faf6}.canvas svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.node{position:absolute;width:168px;height:84px;transform:translate(-50%,-50%);display:flex;align-items:stretch;flex-direction:column;justify-content:center;gap:8px;text-align:left;padding:10px 13px;border:1.5px solid #77938b;background:#fffefa}.node b{font-size:19px}.node .line{font-size:15px;justify-content:space-between;gap:4px}.node.max{background:#e2eee8;border-color:#83a69a}.node.ready{border:2px solid #387a64}.node.lock{border-style:dashed;background:#eef0ec;color:#6b7872}.node.selected{background:#22584e;color:white;border:2px solid #22584e;outline:2px solid #508376;outline-offset:3px}.node .mark{font-size:14px}.node.ready:not(.selected) .mark,.ok{color:#1d6b52}.head{position:absolute;top:18px;transform:translateX(-50%);letter-spacing:3px;color:#647b73;font-size:17px}.treefoot{padding:18px 22px;border-top:1px solid #cdd7d1;height:64px}.treefoot button{border:none;background:none;padding:0;font-size:16px;color:#236250}.details{display:flex;flex-direction:column;padding:17px 23px;gap:9px}.details>.line:first-child{min-height:39px}.tag{padding:5px 9px;background:#e4ede8;color:#25564d;border-radius:4px;font-size:16px}.small{font-size:16px;padding:7px 11px}.compare{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;background:#edf2ed;padding:15px;gap:9px;min-height:88px}.compare strong{display:block;font-size:22px;line-height:1.4;margin-top:3px}.compare span{font-size:24px;color:#60867a}.next{color:#1d6452}.conditions{display:grid;gap:8px}.condition{display:flex;align-items:center;justify-content:space-between;font-size:17px;min-height:24px}.condition button{padding:2px 6px;border:0;text-decoration:underline;color:#895316}.cost{padding-block:9px;border-block:1px solid #d3dad4;display:grid;gap:9px}.row{display:grid;grid-template-columns:1.4fr 95px 66px 68px 83px;align-items:center;height:39px;gap:2px;font-size:17px}.row>*:not(:first-child){text-align:center}.labels{height:32px;color:#566c63;font-size:15px}.row button{font-size:16px;padding:5px 4px;color:#21574e;border-color:#90b3a5}.need{color:#945517;font-weight:bold}.rows{margin-top:-6px}.quiet{color:#81908a}.bottom{border-top:1px solid #c5d0ca;margin-top:auto;padding-top:13px;min-height:68px;display:flex;align-items:center;gap:10px}.bottom button{min-width:165px;font-size:19px;padding:12px 14px;font-weight:bold}.fine{font-size:15px;color:#63786e;line-height:1.6}.message{font-size:17px;line-height:1.5}.explain{line-height:1.7;background:#f2f4ef;padding:17px;border-left:3px solid #8da49a}.dim{font-size:14px;color:#c4d2cc;margin:11px 2%}.spacer{width:1px;height:26px;background:#b8c5bd;margin:0 6px}.divider{padding:6px 0}.tlabel{font-size:16px}.eye{font-size:15px;color:#58726a}
+
+.details{position:relative}
+.tag{border-bottom:1px dashed #507b6d;cursor:help}
+.levels{display:none;position:absolute;right:calc(100% + 10px);top:0;width:374px;border-radius:6px;border:1px solid #799389;background:#fffefa;box-shadow:0 6px 24px #142f2729;padding:18px;pointer-events:none;z-index:2}
+.tag:hover+.levels,.tag:focus-visible+.levels{display:block}
+.tier{display:grid;grid-template-columns:58px 1fr 54px;gap:8px;align-items:center;font-size:17px;border-top:1px solid #dee5df;padding:11px 9px}
+.levels .line{margin-bottom:14px}
+.tier.now{background:#21574e;color:white}
+.tier.up{background:#e2eee8;color:#175748;font-weight:bold}
+.row{grid-template-columns:1fr 95px 57px 58px 118px}
+.labels{height:39px}
+.row button{justify-self:center;min-width:76px}
+.labels button{width:100%;font-size:15px;font-weight:bold}
+.labels button:not(:disabled){background:#e1eee7}
+.labels button:disabled{color:#697971}
+.row.paid{background:#f0f5f0}
+.fine{display:flex;justify-content:space-between;font-size:14px}
+.node .mark{font-weight:bold;font-size:18px}
 </style>
 <aside><strong>07　科技树草图</strong><i></i><div id="steps"></div><i></i><button data-a="reset">重置演示</button></aside>
 <div id="wrap"><main id="ui"></main></div>
-<div class="dim">评审工具　·　顶部为独立情景。点击节点、前置条件或追踪项可跳转。上交与升级只影响当前草图，数值来自项目，持有量为示例。</div>
+<div class="dim">评审工具　·　顶部为独立情景。悬停右侧等级查看成长，节点标记可悬停查看状态。上交与升级只影响当前草图，数值来自项目，持有量为示例。</div>
 <script>
 const {db,items,list}={"db":{"bargain":["讨价",1,"",[{"insight":1}]],"board_cols":["加宽背架",0,"hauling",[{"funds":1500,"items":{"tanned_leather":2,"rope_coil":2,"permafrost_marrow":1}},{"funds":3000,"items":{"tanned_leather":3,"hardwood_plank":2,"rivet_box":2,"tapestry":1,"miasma_source":1}}]],"board_rows":["加高背架",0,"safe_box",[{"funds":1500,"items":{"tanned_leather":2,"rope_coil":2,"molten_scale":1}},{"funds":3000,"items":{"tanned_leather":3,"hardwood_plank":2,"rivet_box":2,"tapestry":1,"unclotting_blood":1}}]],"endurance":["耐久",0,"",[{"funds":200},{"funds":500}]],"hauling":["扛重",0,"endurance",[{"funds":300},{"funds":700,"items":{"beast_hide":1,"rope_coil":2}},{"funds":1200,"items":{"tanned_leather":2,"hardwood_plank":1,"thunder_plume":2}}]],"level_remove":["禁用",1,"",[{"insight":2},{"insight":3}]],"market":["高级货物",1,"bargain",[{"insight":2},{"insight":3}]],"mithril_smelting":["秘银冶炼",1,"smithy",[{"insight":2}]],"pack":["行囊",1,"",[{"insight":1},{"insight":2},{"insight":3}]],"safe_box":["接应队的背囊",0,"warehouse",[{"funds":300},{"funds":600,"items":{"nail_keg":1,"steel_ingot":1,"silk_bolt":1}}]],"scouting":["侦察",1,"thorough_search",[{"insight":2}]],"shop_refresh":["换货",1,"bargain",[{"insight":2}]],"sinew":["筋骨",0,"endurance",[{"funds":300},{"funds":700},{"funds":1200,"items":{"copper_ingot":2,"bonesplit_claw":1}}]],"smithy":["高级配方",1,"",[{"insight":1},{"insight":3}]],"staffcraft":["法杖工艺",1,"smithy",[{"insight":1},{"insight":2},{"insight":3}]],"thorough_search":["细搜",1,"",[{"insight":1},{"insight":2}]],"undaunted":["不屈",0,"sinew",[{"funds":800,"items":{"hardwood_plank":2,"steel_ingot":2,"bone_dice":1}}]],"warehouse":["仓库扩建",0,"",[{"funds":100},{"funds":200},{"funds":400},{"funds":600,"items":{"steel_ingot":2}},{"funds":900,"items":{"hardwood_plank":2,"steel_ingot":3,"nail_keg":1}},{"funds":1300,"items":{"hardwood_plank":3,"rivet_box":2,"steel_ingot":4,"mithril_ingot":2}}]]},"items":{"tanned_leather":"熟皮革","rope_coil":"麻绳卷","permafrost_marrow":"永冻髓","hardwood_plank":"硬木板","rivet_box":"铆钉盒","tapestry":"挂毯","miasma_source":"万瘴之源","molten_scale":"熔火鳞","unclotting_blood":"不凝之血","beast_hide":"生兽皮","thunder_plume":"雷纹羽","nail_keg":"铁钉桶","steel_ingot":"钢锭","silk_bolt":"丝绸卷","copper_ingot":"铜锭","bonesplit_claw":"裂骨爪","bone_dice":"骨骰子","mithril_ingot":"秘银锭"},"list":{"staffcraft_3":["大魔导杖","魔导杖"],"staffcraft_2":["法师杖"],"staffcraft_1":["魔法杖"],"mithril_smelting_1":["秘银锭","秘银附魔长剑"]}};
 const $=id=>document.getElementById(id),B=(t,a,c='',off=false)=>'<button data-a="'+a+'" class="'+c+'" '+(off?'disabled':'')+'>'+t+'</button>',num=v=>v.toLocaleString('en-US');
@@ -39,16 +57,24 @@ function drawTree(tree){
  return '<path d="M'+a+' '+(b-42)+' V'+(b-y>200?((b-84)+' H'+(x+97)+' V'+(y+84)):c)+' H'+x+' V'+(y+48)+'" fill="none" stroke="'+(on?'#729589':'#acb8b2')+'" stroke-width="2.5" '+(on?'':'stroke-dasharray="6 5"')+'/><path d="M'+(x-5)+' '+(y+53)+'l5 -7 5 7" fill="none" stroke="#799386" stroke-width="2"/>'
  }).join('');
  let nodes=keys.map(k=>{let x=info(k),[a,b]=layout[k],state=!x.t?'max':!x.ok?'lock':x.ready?'ready':'',tag={max:'已满级',lock:'未解锁',ready:x.n?'可升级':'可点亮'}[state]||(x.rows.some(r=>r.due)?'待交料':'缺资源');
- return B('<b>'+x.name+'</b><span class="line"><span>'+x.n+' / '+x.max+'</span><span class="mark">'+(k===tracked?'★ ':'')+tag+'</span></span>','node:'+k,'node '+state+(k===key?' selected':'')).replace('<button','<button style="left:'+a+'px;top:'+b+'px"')}).join('');
+ return B('<b>'+x.name+'</b><span class="line"><span>'+x.n+' / '+x.max+'</span><span class="mark" title="'+tag+'" aria-label="'+tag+'">'+(k===tracked?'★ ':'')+({'已满级':'✓','未解锁':'◇','可升级':'↑','可点亮':'＋','待交料':'▤','缺资源':'!'})[tag]+'</span></span>','node:'+k,'node '+state+(k===key?' selected':'')).replace('<button','<button style="left:'+a+'px;top:'+b+'px"')}).join('');
  return '<section><nav>'+B('数值成长','tab:0',!tree?'active':'')+B('机制成长','tab:1',tree?'active':'')+'<i></i><small>由下向上解锁　↑</small></nav><div class="canvas"><svg viewBox="0 0 794 516">'+links+'</svg>'+heads.map(([x,t])=>'<b class="head" style="left:'+x+'px">'+t+'</b>').join('')+nodes+'</div><div class="line treefoot"><small>前置科技达到 1 级即可解锁</small><i></i>'+(tracked?B('★ 追踪中　'+db[tracked][0],'node:'+tracked):'<small>未追踪科技</small>')+'</div></section>'
+}
+function levels(name,n,max){
+ const rows=Array.from({length:max+1},(_,j)=>{
+  const state=j===n?'now':j===n+1?'up':'';
+  return '<div class="tier '+state+'"><span>'+j+' 级</span><span>'+effect(key,j)+'</span><b>'+(state==='now'?'当前':state==='up'?'下级':'')+'</b></div>'
+ });
+ return '<span tabindex="0" aria-describedby="tiers" class="tag">'+n+' / '+max+' 级　ⓘ</span><div class="levels" id="tiers" role="tooltip"><div class="line"><b>'+name+'</b><i></i><small>'+captions[key]+'</small></div>'+rows.join('')+'</div>'
 }
 function details(){
  const {name,tree,pre,n,t,max,ok,bank,price,rows,ready}=info(key),money=tree?'见识':'金币',later=!['warehouse','market','smithy','mithril_smelting','staffcraft'].includes(key);
- let html='<section class="details"><div class="line"><h2>'+name+'</h2><span class="tag">'+n+' / '+max+' 级</span><i></i>'+(t?B(tracked===key?'取消追踪':'☆ 追踪','track','small'):'<b class="ok">已满级</b>')+'</div><div class="line"><h3>'+captions[key]+'</h3><i></i><small>'+(later?'下次出征生效':'基地立即生效')+'</small></div>';
+ let html='<section class="details"><div class="line"><h2>'+name+'</h2>'+levels(name,n,max)+'<i></i>'+(t?B(tracked===key?'取消追踪':'☆ 追踪','track','small'):'<b class="ok">已满级</b>')+'</div><div class="line"><h3>'+captions[key]+'</h3><i></i><small>'+(later?'下次出征生效':'基地立即生效')+'</small></div>';
  html+='<div class="compare"><div><small>当前 · '+n+' 级</small><strong>'+effect(key,n)+'</strong></div>'+(t?'<span>→</span><div class="next"><small>升级后 · '+(n+1)+' 级</small><strong>'+effect(key,n+1)+'</strong></div>':'')+'</div>';
  if(!t){let next=Object.keys(db).filter(k=>db[k][2]===key);return html+'<p class="explain">'+(key==='warehouse'?'仓库每页 80 格，已解锁全部 7 页。':'这项科技已达到最高等级。')+'</p>'+next.map(k=>B('查看后续科技　'+db[k][0],'node:'+k)).join('')+'<div class="bottom">'+(log||'无需继续投入材料或费用。')+'</div></section>'}
  html+='<div class="cost"><h3>升级条件</h3><div class="condition"><span>前置科技</span>'+(pre?B(db[pre][0]+' ≥ 1 级　'+(ok?'✓ 已满足':'前往点亮 ›'),'node:'+pre):'<span class="ok">无前置要求</span>')+'</div><div class="condition"><span>'+money+'　持有 '+num(bank)+'</span><b class="'+(bank>=price?'ok':'need')+'">需要 '+num(price)+(bank>=price?'　✓':'　缺 '+num(price-bank))+'</b></div></div>';
- if(rows.length)html+='<div class="rows"><div class="row labels"><b>所需材料</b><span>已交 / 需要</span><span>库存</span><span>缺口</span><span>操作</span></div>'+rows.map(a=>'<div class="row"><b>'+items[a.id]+'</b><span>'+a.paid+' / '+a.q+'</span><span>'+a.stock+'</span><span class="'+(a.missing?'need':'quiet')+'">'+(a.missing||'—')+'</span>'+(a.due?(a.give&&ok?B('交 '+a.give,'give:'+a.id):'<span class="quiet">—</span>'):'<span class="ok">✓ 交齐</span>')+'</div>').join('')+'</div><div class="fine">材料交出即消耗，不能退回。金币在升级时扣除。</div>';
+ const count=ok?rows.reduce((s,a)=>s+a.give,0):0;
+ if(rows.length)html+='<div class="rows"><div class="row labels"><b>所需材料</b><span>已交 / 需要</span><span>库存</span><span>缺口</span>'+B(count?'一键交付 '+count+' 件':'一键交付','all','',!count)+'</div>'+rows.map(a=>'<div class="row'+(!a.due?' paid':'')+'"><b>'+items[a.id]+'</b><span>'+a.paid+' / '+a.q+'</span><span>'+a.stock+'</span><span class="'+(a.missing?'need':'quiet')+'">'+(a.missing||'—')+'</span>'+(a.due?(a.give&&ok?B('交 '+a.give+' 件','give:'+a.id):'<span class="quiet">—</span>'):'<span class="ok">✓ 交齐</span>')+'</div>').join('')+'</div><div class="fine"><span>交付后不可退回，升级时扣金币。</span><b class="ok" role="status">'+log+'</b></div>';
  else html+='<div class="explain">'+(tree?'本级只消耗见识。结算时达到积分档位即可获得见识，撤离失败也可获得。':'本级无需上交材料。')+'</div>';
  let miss=rows.filter(a=>a.missing),why=!ok?'先点亮「'+db[pre][0]+'」':miss.length?'尚缺 '+miss.map(a=>items[a.id]+' ×'+a.missing).join('、'):rows.some(a=>a.due)?'请先交齐材料':price>bank?money+'不足':'升级后剩余 '+num(bank-price)+' '+money;
  return html+'<footer class="bottom"><div class="message" role="status">'+why+'</div><i></i>'+B(n?'升级至 '+(n+1)+' 级':'点亮科技','upgrade','primary',!ready)+'</footer></section>'
@@ -63,11 +89,20 @@ function action(cmd){let [a,b]=cmd.split(':'),x=info(key);log='';
  if(a==='node')key=b;
  if(a==='tab')key=last[+b];
  if(a==='track')tracked=tracked===key?'':key;
- if(a==='give'&&x.ok){let r=x.rows.find(a=>a.id===b);if(r?.give){own[b]-=r.give;(dep[key]??={})[b]=r.paid+r.give}}
+ if((a==='give'||a==='all')&&x.ok){
+  let total=0;
+  for(const r of x.rows){
+   if(!r.give||(a==='give'&&r.id!==b))continue;
+   own[r.id]-=r.give;
+   (dep[key]??={})[r.id]=r.paid+r.give;
+   total+=r.give;
+  }
+  if(total)log='本次已交付 '+total+' 件';
+ }
  if(a==='upgrade'&&x.ready){if(x.tree)insight-=x.price;else gold-=x.price;lv[key]=x.n+1;dep[key]={};log='已升级至 '+lv[key]+' 级';if(!info(key).t&&tracked===key)tracked=''}
  render()
 }
-document.onclick=e=>{let b=e.target.closest('button');if(b)action(b.dataset.a)};
+document.onclick=e=>{let b=e.target.closest('button');if(b&&!b.disabled)action(b.dataset.a)};
 onkeydown=e=>{if(e.key==='Escape')location.href='base.html'};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
 reset(0);onresize=fit;fit()
