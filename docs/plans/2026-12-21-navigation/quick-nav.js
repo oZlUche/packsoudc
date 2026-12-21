@@ -1,7 +1,7 @@
 // Shared by the detailed base wireframes. The layout switch belongs to the review toolbar.
 const quickNav = (() => {
  const ui=document.getElementById('ui');
- const paths={'集市':'','铁匠铺':'base.html?smith#blade','苗圃':'nursery.html','炼金':'','食堂':'','万神院':'','科技':'tech.html','委托':'commission.html','书架':'','仓库':'warehouse.html'};
+ const paths={'集市':'','铁匠铺':'base.html?smith#blade','苗圃':'nursery.html','炼金':'alchemy.html','食堂':'','万神院':'','科技':'tech.html','委托':'commission.html','书架':'','仓库':'warehouse.html'};
  const trigger='<button type="button" data-quick aria-expanded="false">☰　快捷导航</button>';
  let vertical=!new URLSearchParams(location.search).has('horizontal');
  const toolbar=document.querySelector('aside');
