@@ -323,7 +323,7 @@ static func _deepen(run: RunState, node: MapNode, depth: int) -> void:
 
 
 static func run_item_erosion_layers(t: TestCase) -> void:
-	t.begin("320 A9 · 道具侵蚀：走进够深的点一件 +1，第 3 层永久损毁；待着不算；不够深不算；包、随身之物不算")
+	t.begin("320 A9 · 道具侵蚀：深层侵蚀只耗体力，保护实物；不够深不算；包、随身之物不算")
 	var c = NodeScreens._content()
 	var run := _a9_run(c, 7)
 	if run == null or run.travel.erosion == null:
@@ -346,25 +346,21 @@ static func run_item_erosion_layers(t: TestCase) -> void:
 	run.travel.erosion.settle(node, false)
 	t.eq(ItemErosion.count(sword), 0, "待着（原地耗时）不算")
 	run.travel.erosion.settle(node, true)
-	t.eq(ItemErosion.count(sword), 1, "走进深 2 层：0 → 1")
-	t.eq(ItemErosion.line(sword), UiText.t("erosion.item_line") % [1, 3], "浮窗：侵蚀1/3")
-	run.travel.erosion.settle(node, true)
-	t.eq(ItemErosion.count(sword), 2, "1 → 2，还在")
-	t.check(run.board.has_item(sword.uid), "第 2 层还在棋盘上")
-	var gone := [false]
-	run.item_destroyed.connect(func(inst: ItemInstance, _why: StringName): gone[0] = inst == sword)
-	run.travel.erosion.settle(node, true)
-	t.check(not run.board.has_item(sword.uid) and gone[0], "第 3 层永久损毁（不是第 4 次）")
+	for i in 3:
+		run.travel.erosion.settle(node, true)
+	t.eq(ItemErosion.count(sword), 0, "深层不再累层")
+	t.check(run.board.has_item(sword.uid), "超过旧上限仍保留同一件")
+	run.board.remove(sword.uid)
 	var left := run.board.items().size()
 	run.travel.erosion.settle(node, true)
-	t.eq(run.board.items().size(), left, "只剩包（不合格）：什么也不做")
+	t.eq(run.board.items().size(), left, "无合格物时不扣物")
 	t.check(not ItemErosion.eligible(null), "空的不算")
 	for inst in run.board.items():
 		t.check(ItemErosion.eligible(inst) or inst.def.is_bag or inst.is_pinned(), "合格规则")
 
 
 static func run_item_erosion_lifecycle(t: TestCase) -> void:
-	t.begin("320 A9 · 层数跟着实例走：存读档保留、合成继承最高值（满了合完损毁）、正常撤离清零、战败不清")
+	t.begin("320 A9 · 层数跟着实例走：存读档保留、旧层数工具保留、正常撤离清零、战败不清")
 	var c = NodeScreens._content()
 	var d := _plain_def(c)
 	var a := ItemInstance.create(d, 0)
@@ -384,7 +380,7 @@ static func run_item_erosion_lifecycle(t: TestCase) -> void:
 	ItemErosion.add(a)
 	var full := ItemInstance.create(d, 0)
 	ItemErosion.carry(full, [a])
-	t.check(ItemErosion.is_full(full), "输入已满 → 成品满了（合完损毁）")
+	t.check(ItemErosion.is_full(full), "输入已满 → 成品满了（仅旧数据）")
 	var old := ItemInstance.from_dict({"uid": 999001, "def": String(d.id), "rot": 0, "origin": [0, 0], "seq": 0, "state": {}}, c.items)
 	t.eq(ItemErosion.count(old), 0, "旧档没有字段 = 0")
 	var run := _a9_run(c, 9)
@@ -426,7 +422,7 @@ static func run_rule_snapshot(t: TestCase) -> void:
 	var snap := run.difficulty_from_snapshot()
 	t.check(snap != null and snap.id == nine.id and snap.level == 9, "按快照重建出来")
 	t.eq([snap.enemy_hp_percent, snap.hunter_damage_percent, snap.countdown_percent], [nine.enemy_hp_percent, nine.hunter_damage_percent, nine.countdown_percent], "数一样")
-	t.check(not snap.mechanics.filter(func(m: RunMechanic) -> bool: return m is ErosionMechanic and (m as ErosionMechanic).effects.any(func(e: ErosionEffect) -> bool: return e is ErodeItemLayer)).is_empty(), "道具侵蚀也在")
+	t.check(snap.mechanics.filter(func(m: RunMechanic) -> bool: return m is ErosionMechanic and (m as ErosionMechanic).effects.any(func(e: ErosionEffect) -> bool: return e is ErodeItemLayer)).is_empty(), "道具侵蚀已移除")
 	var data: Dictionary = JSON.parse_string(run.difficulty_rules)
 	data["enemy_hp_percent"] = 99
 	run.difficulty_rules = JSON.stringify(data)

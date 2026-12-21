@@ -139,7 +139,8 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	var names := [Names.of(a.def), Names.of(b.def), Names.of(out_def)]
 	var out := ItemInstance.create(out_def, b.rotation)
 	carry_basis(out, [a, b])     # 319：成品接着两件的本金
-	ItemErosion.carry(out, [a, b])     # 320 A9：成品继承最高的侵蚀层数（确认窗写明；满了合完就损毁）
+	if not ItemErosion.retired(_run):
+		ItemErosion.carry(out, [a, b])
 	var where := ""
 	if b_home == _run.board:
 		where = "board" if _land_on_board(a, a_home, b, out) else ""
@@ -156,7 +157,7 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	_run.record_source(b, "found")
 	_run.record_source(out, "craft", [a.uid, b.uid])
 	var lines: Array = [UiText.t("craft.done") % names]
-	if ItemErosion.is_full(out):
+	if not ItemErosion.retired(_run) and ItemErosion.is_full(out):
 		var home: ItemContainer = _run.board
 		if where != "board":
 			home = _run.storage

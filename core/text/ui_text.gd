@@ -1371,8 +1371,8 @@ const TEXT := {
 	"enemy.summary_one": {"zh": "%s　生命 %d　%d 件：%s", "en": "%s · Health %d · %d item: %s"},
 	"enemy.carried": {"zh": "　携带 %d 件", "en": " · carrying %d"},
 	# —— 221 F3 顺带（游戏测试 2026-10-21 第 4 条）——
-	"erosion.item_line": {"zh": "侵蚀%d/%d：达到满值时损毁", "en": "Erosion %d/%d: destroyed when full"},
-	"erosion.item_help": {"zh": "正常撤离后，未损毁道具的侵蚀清零。损毁无法恢复。", "en": "Extracting normally clears erosion on surviving items. Destroyed items cannot be recovered."},
+	"erosion.item_line": {"zh": "侵蚀%d/%d", "en": "Erosion %d/%d"},
+	"erosion.item_help": {"zh": "正常撤离后，带回道具的侵蚀清零。", "en": "Normal extraction clears erosion on items you bring back."},
 	"erosion.entry_warning": {"zh": "进入后随机侵蚀一件随身道具。", "en": "Entering erodes a random carried item."},
 	# 局内界面布局方案 §4.2：地图行动代价预览（[ActionPreview]）
 	"preview.ledger": {"zh": "耗时 %d · 距离 %d · 新地点 %d · 探索步 %d", "en": "Time %d · Distance %d · New sites %d · Exploration %d"},

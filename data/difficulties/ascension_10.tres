@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://core/run/erosion/erosion_effect.gd" id="3_v7ewb"]
 [ext_resource type="Script" path="res://core/run/erosion/effects/erode_spend_vitality.gd" id="4_y8vnx"]
 [ext_resource type="Script" path="res://core/run/erosion/effects/erode_drain_money.gd" id="5_mxbpn"]
-[ext_resource type="Script" path="res://core/run/erosion/effects/erode_item_layer.gd" id="6_cassh"]
 [ext_resource type="Script" path="res://core/run/mechanics/erosion_mechanic.gd" id="7_6npml"]
 [ext_resource type="Script" path="res://core/run/mechanics/hunter_mechanic.gd" id="8_78qv8"]
 [ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="9_cajuh"]
@@ -20,13 +19,9 @@ amount = 10
 enabled = false
 only_total = true
 
-[sub_resource type="Resource" id="Resource_y17ok"]
-script = ExtResource("6_cassh")
-from_depth = 2
-
 [sub_resource type="Resource" id="Resource_r34a6"]
 script = ExtResource("7_6npml")
-effects = Array[ExtResource("3_v7ewb")]([SubResource("Resource_c7cx0"), SubResource("Resource_pt6oh"), SubResource("Resource_y17ok")])
+effects = Array[ExtResource("3_v7ewb")]([SubResource("Resource_c7cx0"), SubResource("Resource_pt6oh")])
 
 [sub_resource type="Resource" id="Resource_78u3u"]
 script = ExtResource("8_78qv8")

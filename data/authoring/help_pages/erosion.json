@@ -6,9 +6,9 @@
   },
   "category": "map",
   "order": 7,
-  "text": "部分进阶难度下，侵蚀会从地图最外圈逐层向内推进。地图显示距离下次推进还有几步，即将被侵蚀的区域会闪红光。\n\n仍能进入受侵蚀的地点，但会损失体力。侵蚀越深，代价越高。最内圈也受到侵蚀后，惩罚会加重。\n\n从进阶九起，进入侵蚀较深的地点还可能随机侵蚀一件随身道具。侵蚀满时道具永久损毁。正常撤离后，幸存道具的侵蚀清零。",
+  "text": "部分进阶难度下，侵蚀会从地图最外圈逐层向内推进。地图显示距离下次推进还有几步，即将被侵蚀的区域会闪红光。\n\n仍能进入受侵蚀的地点，但会损失体力。侵蚀越深，代价越高。最内圈也受到侵蚀后，惩罚会加重。\n\n查看路线预告可了解体力消耗。侵蚀抗性会降低消耗，最低为零。侵蚀不会损毁随身道具。",
   "texts": {
-    "en": "On certain Ascension tiers, Erosion spreads inward from the outer ring. The map shows how many steps remain before it advances. Threatened areas flash red.\n\nYou can enter eroded locations at the cost of Vitality. Deeper Erosion costs more. Penalties worsen once it reaches the innermost ring.\n\nFrom Ascension IX onward, entering a heavily eroded location can also erode a random item you carry. Fully eroded items are destroyed permanently. A normal extraction clears Erosion from surviving items."
+    "en": "On certain Ascension tiers, Erosion spreads inward from the outer ring. The map shows how many steps remain before it advances. Threatened areas flash red.\n\nYou can enter eroded locations at the cost of Vitality. Deeper Erosion costs more. Penalties worsen once it reaches the innermost ring.\n\nCheck the route preview for the Vitality cost. Erosion resistance reduces this cost to a minimum of zero. Erosion does not destroy carried items."
   },
   "related": [
     "vitality",

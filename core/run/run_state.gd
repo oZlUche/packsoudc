@@ -1509,7 +1509,16 @@ func difficulty_from_snapshot() -> DifficultyDef:
 	if not (data is Dictionary):
 		return null
 	var def := ResourceSnapshot.build(data) as DifficultyDef
-	return def if def != null and def.id == difficulty_id else null
+	if def == null or def.id != difficulty_id:
+		return null
+	if ItemErosion.retired(self):
+		for mech in def.mechanics:
+			if mech is ErosionMechanic:
+				var erosion_mech := mech as ErosionMechanic
+				for i in range(erosion_mech.effects.size() - 1, -1, -1):
+					if erosion_mech.effects[i] is ErodeItemLayer:
+						erosion_mech.effects.remove_at(i)
+	return def
 
 
 ## 360 A11：这个点的敌人具体是谁现在看不看得见。没开这一条（或有档案的章）一律看得见；
