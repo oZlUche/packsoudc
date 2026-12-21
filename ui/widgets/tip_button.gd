@@ -33,6 +33,8 @@ static func make(a: ItemActions.Action, width: float) -> TipButton:
 	b.disabled = not a.enabled
 	var short := CoinShort.has(a.reason)     # 「金币不够」不写字：价钱那枚金币变红、斜划一道
 	b.tooltip_text = CoinShort.strip(a.reason) if short else a.reason
+	if a.enabled and a.reason.is_empty() and not a.sale_rates.is_empty():
+		b.tooltip_text = preload("res://ui/widgets/sale_hint.gd").describe(a.sale_rates, UiText.lang == "en")
 	b.custom_minimum_size = Vector2(width, HEIGHT)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_override("font", UiPalette.cjk_font_bold())

@@ -1,0 +1,24 @@
+{
+  "provider": "claude",
+  "requested": "claude-sonnet-5-5",
+  "task_hash": "4c69d8022d7535d2c0afd2b40b9b9e5059e19b36bb2216c8d7b23b6291eb3ec0",
+  "model": "claude-sonnet-5-5",
+  "stop": "end_turn",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 164,
+    "output_tokens": 112,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "seconds": 1.349
+}
