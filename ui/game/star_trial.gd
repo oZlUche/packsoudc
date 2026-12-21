@@ -1,0 +1,141 @@
+## 固定试摆桌。使用独立试件，不授予角色、配方或局内物品。
+extends CenterContainer
+
+const Board := preload("res://core/inventory/star_board.gd")
+const Trial := preload("res://core/inventory/star_trial.gd")
+const SYMBOL := {"A":"地", "B":"水", "C":"火", "D":"风", "":"·"}
+var board := Board.new()
+var trial := Trial.new()
+var selected := "A"
+var serial := 0
+var grid := GridContainer.new()
+var status := Label.new()
+var result := Label.new()
+var choice := Label.new()
+
+
+func _ready() -> void:
+	var box := VBoxContainer.new()
+	add_child(box)
+	box.add_theme_constant_override("separation", 12)
+	box.add_child(UiTheme.make_label("星轨仪    /    固定试摆桌", 32))
+	var models := HBoxContainer.new()
+	box.add_child(models)
+	var layouts := {"经尺":"ruler", "十字盘":"cross", "三岔盘":"fork"}
+	for model in layouts:
+		var key: String = layouts[model]
+		models.add_child(UiTheme.make_button(model, reset.bind(key)))
+	models.add_child(UiTheme.make_button("一键试摆", demo))
+	var tools := HBoxContainer.new()
+	box.add_child(tools)
+	var modes := {"地":"A", "水":"B", "火":"C", "风":"D", "地 / 水":"AB", "风长件":"DD", "旋转":"turn", "移除":"erase"}
+	for title in modes:
+		tools.add_child(UiTheme.make_button(title, select_tool.bind(modes[title], title)))
+	for label in [choice, status, result]:
+		label.add_theme_font_override("font", UiPalette.cjk_font())
+		label.add_theme_font_size_override("font_size", 20)
+	box.add_child(choice)
+	var center := HBoxContainer.new()
+	center.add_theme_constant_override("separation", 32)
+	box.add_child(center)
+	center.add_child(grid)
+	center.add_child(status)
+	var toggles := HBoxContainer.new()
+	box.add_child(toggles)
+	for pattern in Trial.NAMES:
+		var b := UiTheme.make_button(_read(pattern) + " " + Trial.NAMES[pattern], toggle.bind(pattern))
+		b.toggle_mode = true
+		b.button_pressed = true
+		toggles.add_child(b)
+	box.add_child(UiTheme.make_button("试战    ·    负重 36 / 48    ·    治疗 5    ·    直击 100    ·    耗耐 5", simulate))
+	box.add_child(result)
+	select_tool("A", "地")
+	demo()
+
+
+func _read(text: String) -> String:
+	var out := ""
+	for ch in text:
+		out += SYMBOL[ch]
+	return out
+
+
+func select_tool(mode: String, title: String) -> void:
+	selected = mode
+	choice.text = "当前工具  " + title + "    ·    点击格子操作，同编号为同一件。下方按键可停用配方。"
+
+
+func reset(model: String) -> void:
+	board = Board.new(model)
+	serial = 0
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
+	grid.columns = board.size.x
+	for y in board.size.y:
+		for x in board.size.x:
+			var b := UiTheme.make_button("", edit.bind(Vector2i(x, y)))
+			b.custom_minimum_size = Vector2(92, 72)
+			grid.add_child(b)
+	refresh()
+
+
+func demo() -> void:
+	reset("fork")
+	for pos in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, 0), Vector2i(2, 1)]:
+		serial += 1
+		board.place(serial, pos, [Vector2i.ZERO], "A")
+	serial += 1
+	board.place(serial, Vector2i.ONE, [Vector2i.ZERO], "AB")
+	refresh()
+
+
+func edit(cell: Vector2i) -> void:
+	var uid := board.uid_at(cell)
+	var ok := true
+	match selected:
+		"turn": ok = board.rotate(uid)
+		"erase": board.remove(uid)
+		_:
+			var shape := [Vector2i.ZERO]
+			if selected == "DD":
+				shape.append(Vector2i.RIGHT)
+			ok = board.place(serial + 1, cell, shape, selected)
+			if ok:
+				serial += 1
+	refresh()
+	if not ok:
+		result.text = "不能这样放置或旋转，原摆法保留。"
+
+
+func toggle(pattern: String) -> void:
+	if not trial.disabled.erase(pattern):
+		trial.disabled[pattern] = true
+	refresh()
+
+
+func refresh() -> void:
+	for i in grid.get_child_count():
+		var cell := Vector2i(i % grid.columns, floori(float(i) / grid.columns))
+		var uid := board.uid_at(cell)
+		var b := grid.get_child(i) as Button
+		b.text = "%s %d" % [SYMBOL[board.symbol(uid)], uid] if uid else "·"
+		var on_line := cell.y == (0 if board.size.y == 2 else 1) or (board.size.y > 2 and cell.x == 1) or (board.size.y == 4 and cell.x == cell.y)
+		b.modulate = Color.WHITE if on_line else Color(0.6, 0.6, 0.6)
+	var lines := board.lines()
+	var hits := trial.resolve(lines)
+	status.text = "线路    /    从左、从上、从左上读取\n"
+	for i in lines.size():
+		var name := "未连成"
+		if not hits[i].is_empty():
+			name = Trial.NAMES[hits[i].id]
+			for key in hits[i].extra:
+				name += "  %s +%d" % [SYMBOL[key], hits[i].extra[key]]
+		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
+	result.text = "旋转试摆中心的地水件，观察三条线路同时变化。"
+
+
+func simulate() -> void:
+	trial.start(trial.resolve(board.lines()), 36, 48)
+	result.text = "开场护甲 %.1f    ·    实回 %d    ·    直击 %.1f    ·    返耐 %d" % [
+		trial.armor, trial.heal(5, 50), trial.weapon_hit(100), trial.paid_weapon(5)]
