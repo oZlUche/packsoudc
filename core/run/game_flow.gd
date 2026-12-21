@@ -1253,18 +1253,85 @@ func harvest_crop(plot: int) -> Dictionary:
 	return got
 
 
+## Q15 只在副本上收种。写成前不发布容器信号，失败时不碰原档或已绑定的棋盘。
+func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
+	if not writable():
+		return {"why": "readonly"}
+	if meta == null or not facility_open(&"nursery") or meta.nursery.field(plot) == null:
+		return {"why": Nursery.WHY_UNKNOWN}
+	var draft := MetaState.new(meta.rules)
+	draft._next_uid = meta._next_uid
+	draft.commissions = CommissionBook.from_dict(meta.commissions.to_dict().duplicate(true))
+	draft.commissions.entries = meta.commissions.entries.duplicate(true)
+	draft.commissions.receipts = meta.commissions.receipts.duplicate(true)
+	draft.nursery.fields = meta.nursery.fields.duplicate()
+	draft.nursery.fields[plot] = meta.nursery.field(plot).layout_copy()
+	draft.nursery.growth = meta.nursery.growth.duplicate(true)
+	draft.nursery.seq = meta.nursery.seq
+	draft.nursery.last_run = meta.nursery.last_run
+	draft.warehouse.pages.clear()
+	for page in meta.warehouse.pages:
+		draft.warehouse.pages.append(page.layout_copy())
+	draft.canteen.store = meta.canteen.store.layout_copy()
+	var got := Nursery.apply_replant(draft, plot, items, expected)
+	if got["why"] != "":
+		return got
+	# 与普通收获一次、再依次播种的流水号相同。
+	draft.nursery.seq = meta.nursery.seq + 1
+	for crop in got["crops"]:
+		_credit_nursery(&"nursery_harvest", StringName(crop), draft)
+	for row in expected["rows"]:
+		draft.nursery.seq += 1
+		_credit_nursery(&"nursery_plant", row["crop"], draft)
+	# 同一批只写一次，序列化时保留其他局外状态和原容器设置。
+	var pages := meta.warehouse.pages
+	var store := meta.canteen.store
+	var nursery := meta.nursery
+	var book := meta.commissions
+	var next_uid := meta._next_uid
+	meta.warehouse.pages = draft.warehouse.pages
+	meta.canteen.store = draft.canteen.store
+	meta.nursery = draft.nursery
+	meta.commissions = draft.commissions
+	meta._next_uid = draft._next_uid
+	var saved := save_meta()
+	meta.warehouse.pages = pages
+	meta.canteen.store = store
+	meta.nursery = nursery
+	meta.commissions = book
+	if not saved:
+		meta._next_uid = next_uid
+		return {"why": "save"}
+	book.entries = draft.commissions.entries
+	book.receipts = draft.commissions.receipts
+	nursery.growth = draft.nursery.growth
+	nursery.seq = draft.nursery.seq
+	var targets := pages.duplicate()
+	targets.append_array([store, nursery.field(plot)])
+	var sources := draft.warehouse.pages.duplicate()
+	sources.append_array([draft.canteen.store, draft.nursery.field(plot)])
+	for k in targets.size():
+		Nursery.publish_grid(targets[k], sources[k])
+	for grid in targets:
+		grid.touch()
+	meta.changed.emit()
+	return got
+
+
 ## 342 B3：苗圃里种了 / 收了一畦 —— 正停在这一步的剧情记一次（流水号去重）
-func _credit_nursery(goal: StringName, crop: StringName) -> void:
-	for cid in meta.commissions.taken():
+func _credit_nursery(goal: StringName, crop: StringName, draft: MetaState = null) -> void:
+	var target := draft if draft != null else meta
+	for cid in target.commissions.taken():
 		var d := Commissions.def(cid)
-		var s := Commissions.current_stage(meta.commissions, cid)
+		var s := Commissions.current_stage(target.commissions, cid)
 		if d == null or s < 0 or s >= d.stages.size() or d.stages[s].goal != goal:
 			continue
 		var want := String(d.stages[s].params.get("crop", ""))
 		if want != "" and want != String(crop):
 			continue
-		Commissions.credit(meta, d, s, "nursery:%d" % meta.nursery.seq, items)
-	sync_commissions()
+		Commissions.credit(target, d, s, "nursery:%d" % target.nursery.seq, items)
+	if draft == null:
+		sync_commissions()
 
 
 ## 355：苗圃按垦户社的声望节点补地（只加不减）。返回动没动（动了存档）

@@ -202,6 +202,47 @@ func _add_field(i: int) -> void:
 	b.disabled = ripe == 0
 	b.tooltip_text = UiText.t("nursery.ripe_n") % ripe if ripe > 0 else UiText.t("nursery.why_unripe")
 	side.add_child(b)
+	if ripe > 0:
+		var quote := Nursery.replant_quote(flow.meta, i, flow.items)
+		var btn := UiTheme.make_stone_button(UiText.pick({"zh": "收获并复种", "en": "Harvest & replant"}), func():
+			if shown_plot != i or not b.is_inside_tree():
+				return
+			_replant(i, quote), true, Vector2(190, 44), 17)
+		btn.name = "Replant_%d" % i
+		btn.disabled = quote["why"] != "" or not flow.writable()
+		side.add_child(btn)
+		var note := UiText.pick({"zh": "只读存档", "en": "Read-only save"})
+		if flow.writable():
+			if quote["why"] == "":
+				note = UiText.pick({"zh": "留种 %d 件 · 净入库 %d 件\n额外收成另计", "en": "Keep %d · Store %d\nBonuses extra"}) % [quote.seeds, quote.net]
+			else:
+				note = UiText.t("nursery.why_" + String(quote.why))
+		var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 8, 10, 8)
+		side.add_child(paper)
+		var label := UiTheme.make_label(note, 15, INK)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.name = "ReplantQuote"
+		paper.add_child(label)
+
+
+func _replant(i: int, quote: Dictionary) -> void:
+	var got := flow.harvest_replant(i, quote)
+	var why := String(got.why)
+	var message := ""
+	match why:
+		"":
+			message = UiText.pick({"zh": "入库共 %d 件（含额外 %d 件），留种 %d 件，复种 %d 株", "en": "Stored %d (including %d bonus), kept %d for seed, replanted %d"}) % [got["items"], got.bonus, got.seeds, got.plants]
+		"save", "readonly":
+			message = UiText.pick({"zh": "无法保存，作物仍在地里", "en": "Could not save. Crops remain in the field."})
+		"stale":
+			message = UiText.pick({"zh": "地块已变化，请重新查看", "en": "Field changed. Check the new harvest."})
+		"seed":
+			message = UiText.pick({"zh": "本批普通收成不够留种", "en": "Not enough regular produce for seed."})
+		_:
+			message = UiText.t("nursery.why_" + why)
+	refresh()
+	changed.emit()
+	said.emit(message, why != "")
 
 
 ## 每株：没熟的压暗、右下角写还差几局；熟了的描金边
