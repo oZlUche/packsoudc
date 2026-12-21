@@ -126,6 +126,11 @@ var closing: Dictionary = {}:
 	set(v):
 		closing = v
 		queue_redraw()
+## Q115 沙漏校时台：{"id": 点 id, "used": 已校时}
+var hourglass_station: Dictionary = {}:
+	set(v):
+		hourglass_station = v
+		queue_redraw()
 var reachable: Dictionary = {}:
 	set(v):
 		reachable = v
@@ -1054,6 +1059,14 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	var caravan := caravan_label(n)
 	if caravan != "":
 		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if not hourglass_station.is_empty() and int(hourglass_station.get("id", -1)) == n.id:
+		var station_used := bool(hourglass_station.get("used", false))
+		var station_text := String(hourglass_station.get("label", ""))
+		if station_text == "":
+			station_text = UiText.pick({"zh":"已校时 · 开场反摆", "en":"Set · opens reversed"}) if station_used else UiText.pick({"zh":"校时台", "en":"Hourglass Station"})
+		var station_color := UiPalette.GOOD.darkened(0.28) if station_used else UiPalette.GOOD
+		_tag_queue.append([station_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), station_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if station_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(station_color, 0.55 if station_used else 0.9), 2.0, true)
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type

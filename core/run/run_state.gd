@@ -85,6 +85,14 @@ var sign_enemy := ""
 var sign_shown := 0
 var sign_done := -1
 var _sign_arrival := -1
+## Q115 沙漏校时台：本局唯一校时点 / 对应核心 / 已用；没有合法点保持 -1。
+var hourglass_station_node := -1
+var hourglass_station_core := -1
+var hourglass_station_used := false
+var hourglass_station_reason := ""
+## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
+var hourglass_station_invalid_save := false
+var station_destination := false
 ## 本局实战记录，局终去重后才写入图鉴。
 var core_encounter: Dictionary = {}
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
@@ -390,6 +398,7 @@ func pick_spawn(id: int) -> bool:
 		if library_enabled:
 			library = InvertedLibrary.offer(self, library_learned)
 		race = SupplyRace.offer(self)
+		HourglassStation.choose(self)
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
@@ -421,6 +430,7 @@ func step_to(id: int, passing := false) -> bool:
 	# 134：猎手的回合在进点之前（旅程的闸门 _arrival_gate 里）：够得着就先上猎手的事件屏、这个点的事挂起
 	if not passing and ((not library.is_empty() and id in library.nodes) or id == race.get("target",-1)):
 		library_destination = id
+	station_destination = not passing and id == hourglass_station_node
 	var ok := travel.step_to(id)
 	if ok:
 		_after_move(was_visited, &"step")
@@ -431,6 +441,7 @@ func step_to(id: int, passing := false) -> bool:
 ## 顺序不能动：leaving 必须在 _forget_handled 之后、真正动身之前。返回目的地 [param to_id] 走过没有
 func _leave_current(to_id: int) -> bool:
 	library_destination = -1
+	station_destination = false
 	settle_sign_arrival()
 	_sign_arrival = -1
 	reconcile_owned()     # 104：地上留下之前对账，这个点上拿到的都算获得
@@ -1700,7 +1711,9 @@ func _read_faith_access(raw: Variant) -> void:
 
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
-	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool): library_destination = -1)
+	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool):
+		library_destination = -1
+		station_destination = false)
 	events.battle_skipped.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_retreated.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_skipped.connect(func(_n: MapNode): _sign_arrival = -1)
@@ -2063,6 +2076,10 @@ func to_dict() -> Dictionary:
 		out["supply_check"] = JSON.stringify(JSON.parse_string(JSON.stringify(payload))).sha256_text()
 	if sign_node >= 0 and not is_over() and not boss_cleared:
 		out["core_sign"] = [sign_node, sign_enemy, sign_shown, sign_done, _sign_arrival]
+	if hourglass_station_node >= 0 and not is_over() and not boss_cleared:
+		if station_destination:
+			out["station_destination"] = true
+		out["hourglass_station"] = [hourglass_station_node, hourglass_station_core, 1 if hourglass_station_used else 0]
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
 	if loot_commits > 0:
@@ -2172,6 +2189,25 @@ static func from_dict(
 	var record := CoreEncounter.clean(d.get("core_encounter"))
 	if not record.is_empty() and p_chapter != null and record.chapter == String(p_chapter.id):
 		s.core_encounter = record
+	if d.has("hourglass_station"):
+		var hourglass_station_raw: Variant = d.get("hourglass_station")
+		if hourglass_station_raw is Array and (hourglass_station_raw as Array).size() == 3:
+			var hourglass_station_ok := true
+			var hourglass_station_vals: Array[int] = []
+			for i in 3:
+				var v: Variant = (hourglass_station_raw as Array)[i]
+				if typeof(v) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(v)) or float(v) != floorf(float(v)):
+					hourglass_station_ok = false
+					break
+				hourglass_station_vals.append(int(v))
+			if not hourglass_station_ok or hourglass_station_vals[2] not in [0, 1]:
+				s.hourglass_station_invalid_save = true
+			else:
+				s.hourglass_station_node = hourglass_station_vals[0]
+				s.hourglass_station_core = hourglass_station_vals[1]
+				s.hourglass_station_used = hourglass_station_vals[2] != 0
+		else:
+			s.hourglass_station_invalid_save = true
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
@@ -2193,6 +2229,9 @@ static func from_dict(
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号
 	s.travel = MapTravel.from_dict(d.get("travel", {}), s.map)
+	HourglassStation.sanitize(s)
+	if s.hourglass_station_node >= 0 and s.hourglass_station_node == s.travel.current_id:
+		s.station_destination = d.get("station_destination") is bool and d.station_destination
 	if d.get("module_skipped") is Dictionary:
 		for key in d.module_skipped:
 			s._skipped[String(key)] = clampi(int(d.module_skipped[key]), 0, s._clock_total())
@@ -2262,6 +2301,7 @@ static func from_dict(
 		s.events.pending_battle = {"node": int(pb["node"]), "type": String(pb.get("type", "battle")),
 			"content": (content as Dictionary).duplicate(true) if content is Dictionary else {}, "kind": String(pb.get("kind", "node")),
 			"loss_cost": int(pb.get("loss_cost", NodeEvents.LOSS_DEFAULT))}     # 审查 B1：搜索遇敌无代价（0）读档后不能变回默认
+		HourglassStation.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 	var pr = ev.get("pending_ransom", {})
 	if pr is Dictionary and not (pr as Dictionary).is_empty() and pr.has("node"):
 		var rc = pr.get("content", {})
