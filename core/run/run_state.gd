@@ -34,6 +34,7 @@ signal loot_cleared()
 signal encumbrance_changed(level: int)
 
 var run_seed: int = 0
+var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
 var run_id: String = ""
@@ -333,6 +334,7 @@ static func start(
 	# 084：章节说了「默认已经站在出生点上」（序章只有一个出生点，没什么可挑的）就直接站上去
 	if not bool(s.map.layout_meta.get("two_sided", false)):
 		s._trim_extracts()     # 360 A5（两头出生的图挑定出生点后在 _remark_extracts 里做）
+	s._new_departure = true
 	if p_chapter.auto_spawn and not s.map.entry_ids.is_empty():
 		s.pick_spawn(s.map.entry_ids[0])
 	return s
@@ -364,6 +366,9 @@ func pick_spawn(id: int) -> bool:
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
+	if _new_departure:
+		CaravanStop.register(self)
+		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
 

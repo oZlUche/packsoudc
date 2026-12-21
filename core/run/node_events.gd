@@ -1370,7 +1370,14 @@ func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchS
 
 
 ## 商店：开一个会话，玩家买、刷新、走；走了才算用过
-func _open_shop(node: MapNode) -> void:
+func trade_caravan(node: MapNode) -> bool:
+	if not CaravanStop.can_trade(self, node):
+		return false
+	_open_shop(node, true)
+	return true
+
+
+func _open_shop(node: MapNode, caravan: bool = false) -> void:
 	if economy == null or wallet == null or items == null:
 		shop_opened.emit(node, null)
 		_visited(node)
@@ -1385,7 +1392,8 @@ func _open_shop(node: MapNode) -> void:
 	session.closed.connect(func():
 		current_shop = null
 		shop_closed.emit(node)
-		_visited(node))
+		if not caravan:
+			_visited(node))
 	current_shop = session
 	shop_opened.emit(node, session)
 
