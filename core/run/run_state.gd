@@ -34,6 +34,10 @@ signal loot_cleared()
 signal encumbrance_changed(level: int)
 
 var run_seed: int = 0
+var library := {}
+var library_destination := -1
+var library_enabled := false
+var library_learned := false
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -382,6 +386,8 @@ func pick_spawn(id: int) -> bool:
 	if _new_departure:
 		CaravanStop.register(self)
 		DisasterEve.offer(self)
+		if library_enabled:
+			library = InvertedLibrary.offer(self, library_learned)
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
@@ -404,13 +410,15 @@ func _remark_extracts() -> void:
 
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
 ## 等着开打的一场没打不能走；不在图上走不了
-func step_to(id: int) -> bool:
+func step_to(id: int, passing := false) -> bool:
 	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty():
 		return false
 	if not travel.accepts(MapNavigator.resolve_step(map, travel.current_id, id)):
 		return travel.step_to(id)     # 让旅程自己拒绝、发 refused；走不成就不该清东西
 	var was_visited := _leave_current(id)
 	# 134：猎手的回合在进点之前（旅程的闸门 _arrival_gate 里）：够得着就先上猎手的事件屏、这个点的事挂起
+	if not passing and not library.is_empty() and id in library.nodes:
+		library_destination = id
 	var ok := travel.step_to(id)
 	if ok:
 		_after_move(was_visited, &"step")
@@ -420,6 +428,7 @@ func step_to(id: int) -> bool:
 ## 要离开现在这个点了（走一步 / 被事件挪走同一条路）：对账、关会话、丢待拾取、忘掉「发生过事的点」、发 [signal leaving]。
 ## 顺序不能动：leaving 必须在 _forget_handled 之后、真正动身之前。返回目的地 [param to_id] 走过没有
 func _leave_current(to_id: int) -> bool:
+	library_destination = -1
 	settle_sign_arrival()
 	_sign_arrival = -1
 	reconcile_owned()     # 104：地上留下之前对账，这个点上拿到的都算获得
@@ -519,6 +528,30 @@ func pool_by_id(id: StringName) -> EnemyPool:
 func _forget_handled() -> void:
 	if events != null and travel != null and events.last_handled_id == travel.current_id:
 		events.last_handled_id = -1
+
+
+## 原会话、战利品及猎手全部处理后，才确认这次主动到达。
+func finish_library_visit() -> bool:
+	if library.is_empty() or phase != Phase.ON_MAP or library_destination != travel.current_id:
+		return false
+	if not events.pending.is_empty() or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty():
+		return false
+	if has_held_after_hunter() or pending_loot != null or events.current_search != null or events.current_shop != null:
+		return false
+	var here := current_node()
+	if not here.is_visited() or here.content.get("revisit_event", false):
+		return false
+	InvertedLibrary.settle(library, here.id)
+	library_destination = -1
+	var item := InvertedLibrary.reward(library)
+	if item.is_empty():
+		return false
+	var box := GridInventory.new(Vector2i(6, 4), 0, false)
+	if not box.try_add(ItemInstance.create(items.get_def(StringName(item)), 0), true):
+		return false
+	library.stage = 4
+	_offer_loot(box)
+	return true
 
 
 func settle_sign_arrival() -> void:
@@ -1653,6 +1686,9 @@ func _read_faith_access(raw: Variant) -> void:
 
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
+	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool): library_destination = -1)
+	events.battle_skipped.connect(func(_n: MapNode): library_destination = -1)
+	events.battle_retreated.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_skipped.connect(func(_n: MapNode): _sign_arrival = -1)
 	events.battle_retreated.connect(func(_n: MapNode): _sign_arrival = -1)
 	events.faith_enabled = faith_enabled     # 377
@@ -2003,6 +2039,9 @@ func to_dict() -> Dictionary:
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if build_sample:
 		out["build_sample"] = build_sample_version
+	if not library.is_empty():
+		out["library"] = library.duplicate(true)
+		out["library_destination"] = library_destination
 	if sign_node >= 0 and not is_over() and not boss_cleared:
 		out["core_sign"] = [sign_node, sign_enemy, sign_shown, sign_done, _sign_arrival]
 	if not core_encounter.is_empty():
@@ -2282,6 +2321,11 @@ static func from_dict(
 			s.owned_uids[int(k)] = true
 	else:
 		s._seed_owned()
+	if d.has("library") and s.travel != null:
+		s.library = InvertedLibrary.read(s, d.library)
+		var dest: Variant = d.get("library_destination")
+		if not s.library.is_empty() and (dest is int or dest is float) and dest == s.travel.current_id and int(dest) in s.library.nodes:
+			s.library_destination = int(dest)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

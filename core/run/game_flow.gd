@@ -1858,6 +1858,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
 	if spawn_id >= 0 and state.phase == RunState.Phase.PICK_SPAWN:
+		state.library_enabled = preset == null and loadout == null and character != null and meta != null
+		state.library_learned = meta != null and meta.library_learned
 		state.pick_spawn(spawn_id)
 	var before := meta.to_dict()
 	var note_count := _notes.size()
@@ -2296,6 +2298,8 @@ func _settle_run() -> void:
 			if writable():
 				RunSave.remove(save_path)
 			return
+		if run != null and run.library.get("stage", 0) >= 2:
+			meta.library_learned = true
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
@@ -2338,8 +2342,8 @@ func pick_spawn(id: int) -> bool:
 
 
 ## 走一步。这一步引发的事件都排进了队，走完按顺序给玩家看
-func step_to(id: int) -> bool:
-	if run == null or not run.step_to(id):
+func step_to(id: int, passing := false) -> bool:
+	if run == null or not run.step_to(id, passing):
 		return false
 	if recorder != null:
 		recorder.record(run)
@@ -2863,6 +2867,10 @@ func _flush() -> void:
 	if run != null and run.pending_loot != null:
 		# 084：没拿完的战利品还在这个点上就接着给看（只有「收起」走 hide_overlay 才回地图不看它）
 		_go(Screen.LOOT, {"container": run.pending_loot})
+		return
+	if run != null and run.finish_library_visit():
+		save()
+		_flush()
 		return
 	if run != null and _boss_extracts() and run.extract_after_boss():
 		# 087（作者定）：BOSS 倒下、战利品收完 → 直接撤离结算

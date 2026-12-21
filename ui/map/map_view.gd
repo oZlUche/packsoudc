@@ -1018,6 +1018,7 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 		_tag_queue.append([label, p + Vector2(0.0, -NODE_RADIUS - 8.0 - TAG_H * 0.5), UiPalette.HP.darkened(0.2)])
 
 
+var library: Dictionary = {}
 var caravan_clock: ActionClock
 
 
@@ -1039,6 +1040,9 @@ func eve_label(n: MapNode) -> String:
 
 
 func _draw_node(n: MapNode, p: Vector2) -> void:
+	var mark := preload("res://ui/game/inverted_library_view.gd").label(library, n.id)
+	if mark != "":
+		_tag_queue.append([mark, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), Color("493681")])
 	var eve := eve_label(n)
 	if eve != "":
 		_tag_queue.append([eve, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.GOOD.darkened(0.55)])

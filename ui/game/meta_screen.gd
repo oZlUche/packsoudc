@@ -1743,6 +1743,12 @@ func _build_codex(root: Control) -> Control:
 	_codex_filter_btns["cores"] = journal
 	var view := preload("res://ui/widgets/core_journal.gd").new()
 	view.setup(flow)
+	if flow.meta.library_learned:
+		var knowledge := Label.new()
+		knowledge.name = "LibraryKnowledge"
+		knowledge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		knowledge.text = preload("res://ui/game/inverted_library_view.gd").journal()
+		view.get_child(0).add_child(knowledge)
 	_journal_page = view
 	page_.add_child(view)
 	var scroll := UiTheme.vscroll()
