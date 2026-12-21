@@ -19,12 +19,37 @@
 .row.paid{background:#f0f5f0}
 .fine{display:flex;justify-content:space-between;font-size:14px}
 .node .mark{font-weight:bold;font-size:18px}
+
+.material{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.material img{width:46px;height:34px;object-fit:contain}
+.material[tabindex]{cursor:help}
+.material:hover+.tip,.material:focus-visible+.tip{display:grid}
+.tip{display:none;pointer-events:none;position:absolute;right:calc(100% + 10px);bottom:90px;grid-template-columns:125px 1fr;width:340px;gap:16px;align-items:center;padding:18px;background:#fffefa;border:1px solid #799389;border-radius:6px;box-shadow:0 6px 24px #142f2729;z-index:3}
+.tip img{width:125px;height:106px;object-fit:contain}
+.tip small{display:block;margin-top:8px}
+.shade{position:absolute;inset:0;background:#11201e80;display:grid;place-items:center;z-index:5}
+.dialog{width:610px;padding:26px 30px;background:#fffefa;border-radius:7px;box-shadow:0 10px 24px #142f2729}
+.dialog p{margin:8px 0 16px}
+.delivery{display:grid;grid-template-columns:1fr 94px 82px 122px;align-items:center;text-align:center;min-height:54px;border-bottom:1px solid #d5dad6}
+.delivery small:first-child{text-align:left;padding-left:9px}
+.delivery .material img{width:56px;height:44px}
+.delivery.rare{background:#fbf0df}
+.delivery:first-of-type{min-height:34px}
+.dialog footer{justify-content:flex-end;margin-top:22px}
+.dialog footer button{min-width:120px}
+.dialog .notice{font-size:17px;margin-top:16px;line-height:1.55}
 </style>
 <aside><strong>07　科技树草图</strong><i></i><div id="steps"></div><i></i><button data-a="reset">重置演示</button></aside>
 <div id="wrap"><main id="ui"></main></div>
 <div class="dim">评审工具　·　顶部为独立情景。悬停右侧等级查看成长，节点标记可悬停查看状态。上交与升级只影响当前草图，数值来自项目，持有量为示例。</div>
 <script>
-const {db,items,list}={"db":{"bargain":["讨价",1,"",[{"insight":1}]],"board_cols":["加宽背架",0,"hauling",[{"funds":1500,"items":{"tanned_leather":2,"rope_coil":2,"permafrost_marrow":1}},{"funds":3000,"items":{"tanned_leather":3,"hardwood_plank":2,"rivet_box":2,"tapestry":1,"miasma_source":1}}]],"board_rows":["加高背架",0,"safe_box",[{"funds":1500,"items":{"tanned_leather":2,"rope_coil":2,"molten_scale":1}},{"funds":3000,"items":{"tanned_leather":3,"hardwood_plank":2,"rivet_box":2,"tapestry":1,"unclotting_blood":1}}]],"endurance":["耐久",0,"",[{"funds":200},{"funds":500}]],"hauling":["扛重",0,"endurance",[{"funds":300},{"funds":700,"items":{"beast_hide":1,"rope_coil":2}},{"funds":1200,"items":{"tanned_leather":2,"hardwood_plank":1,"thunder_plume":2}}]],"level_remove":["禁用",1,"",[{"insight":2},{"insight":3}]],"market":["高级货物",1,"bargain",[{"insight":2},{"insight":3}]],"mithril_smelting":["秘银冶炼",1,"smithy",[{"insight":2}]],"pack":["行囊",1,"",[{"insight":1},{"insight":2},{"insight":3}]],"safe_box":["接应队的背囊",0,"warehouse",[{"funds":300},{"funds":600,"items":{"nail_keg":1,"steel_ingot":1,"silk_bolt":1}}]],"scouting":["侦察",1,"thorough_search",[{"insight":2}]],"shop_refresh":["换货",1,"bargain",[{"insight":2}]],"sinew":["筋骨",0,"endurance",[{"funds":300},{"funds":700},{"funds":1200,"items":{"copper_ingot":2,"bonesplit_claw":1}}]],"smithy":["高级配方",1,"",[{"insight":1},{"insight":3}]],"staffcraft":["法杖工艺",1,"smithy",[{"insight":1},{"insight":2},{"insight":3}]],"thorough_search":["细搜",1,"",[{"insight":1},{"insight":2}]],"undaunted":["不屈",0,"sinew",[{"funds":800,"items":{"hardwood_plank":2,"steel_ingot":2,"bone_dice":1}}]],"warehouse":["仓库扩建",0,"",[{"funds":100},{"funds":200},{"funds":400},{"funds":600,"items":{"steel_ingot":2}},{"funds":900,"items":{"hardwood_plank":2,"steel_ingot":3,"nail_keg":1}},{"funds":1300,"items":{"hardwood_plank":3,"rivet_box":2,"steel_ingot":4,"mithril_ingot":2}}]]},"items":{"tanned_leather":"熟皮革","rope_coil":"麻绳卷","permafrost_marrow":"永冻髓","hardwood_plank":"硬木板","rivet_box":"铆钉盒","tapestry":"挂毯","miasma_source":"万瘴之源","molten_scale":"熔火鳞","unclotting_blood":"不凝之血","beast_hide":"生兽皮","thunder_plume":"雷纹羽","nail_keg":"铁钉桶","steel_ingot":"钢锭","silk_bolt":"丝绸卷","copper_ingot":"铜锭","bonesplit_claw":"裂骨爪","bone_dice":"骨骰子","mithril_ingot":"秘银锭"},"list":{"staffcraft_3":["大魔导杖","魔导杖"],"staffcraft_2":["法师杖"],"staffcraft_1":["魔法杖"],"mithril_smelting_1":["秘银锭","秘银附魔长剑"]}};
+const {db,items,list,meta}={"db":{"bargain":["讨价",1,"",[{"insight":1}]],"board_cols":["加宽背架",0,"hauling",[{"funds":1500,"items":{"tanned_leather":2,"rope_coil":2,"permafrost_marrow":1}},{"funds":3000,"items":{"tanned_leather":3,"hardwood_plank":2,"rivet_box":2,"tapestry":1,"miasma_source":1}}]],"board_rows":["加高背架",0,"safe_box",[{"funds":1500,"items":{"tanned_leather":2,"rope_coil":2,"molten_scale":1}},{"funds":3000,"items":{"tanned_leather":3,"hardwood_plank":2,"rivet_box":2,"tapestry":1,"unclotting_blood":1}}]],"endurance":["耐久",0,"",[{"funds":200},{"funds":500}]],"hauling":["扛重",0,"endurance",[{"funds":300},{"funds":700,"items":{"beast_hide":1,"rope_coil":2}},{"funds":1200,"items":{"tanned_leather":2,"hardwood_plank":1,"thunder_plume":2}}]],"level_remove":["禁用",1,"",[{"insight":2},{"insight":3}]],"market":["高级货物",1,"bargain",[{"insight":2},{"insight":3}]],"mithril_smelting":["秘银冶炼",1,"smithy",[{"insight":2}]],"pack":["行囊",1,"",[{"insight":1},{"insight":2},{"insight":3}]],"safe_box":["接应队的背囊",0,"warehouse",[{"funds":300},{"funds":600,"items":{"nail_keg":1,"steel_ingot":1,"silk_bolt":1}}]],"scouting":["侦察",1,"thorough_search",[{"insight":2}]],"shop_refresh":["换货",1,"bargain",[{"insight":2}]],"sinew":["筋骨",0,"endurance",[{"funds":300},{"funds":700},{"funds":1200,"items":{"copper_ingot":2,"bonesplit_claw":1}}]],"smithy":["高级配方",1,"",[{"insight":1},{"insight":3}]],"staffcraft":["法杖工艺",1,"smithy",[{"insight":1},{"insight":2},{"insight":3}]],"thorough_search":["细搜",1,"",[{"insight":1},{"insight":2}]],"undaunted":["不屈",0,"sinew",[{"funds":800,"items":{"hardwood_plank":2,"steel_ingot":2,"bone_dice":1}}]],"warehouse":["仓库扩建",0,"",[{"funds":100},{"funds":200},{"funds":400},{"funds":600,"items":{"steel_ingot":2}},{"funds":900,"items":{"hardwood_plank":2,"steel_ingot":3,"nail_keg":1}},{"funds":1300,"items":{"hardwood_plank":3,"rivet_box":2,"steel_ingot":4,"mithril_ingot":2}}]]},"items":{"tanned_leather":"熟皮革","rope_coil":"麻绳卷","permafrost_marrow":"永冻髓","hardwood_plank":"硬木板","rivet_box":"铆钉盒","tapestry":"挂毯","miasma_source":"万瘴之源","molten_scale":"熔火鳞","unclotting_blood":"不凝之血","beast_hide":"生兽皮","thunder_plume":"雷纹羽","nail_keg":"铁钉桶","steel_ingot":"钢锭","silk_bolt":"丝绸卷","copper_ingot":"铜锭","bonesplit_claw":"裂骨爪","bone_dice":"骨骰子","mithril_ingot":"秘银锭"},"list":{"staffcraft_3":["大魔导杖","魔导杖"],"staffcraft_2":["法师杖"],"staffcraft_1":["魔法杖"],"mithril_smelting_1":["秘银锭","秘银附魔长剑"]},"meta":{"tanned_leather":[1,"2 × 1"],"rope_coil":[0,"1 × 1"],"permafrost_marrow":[3,"1 × 1"],"hardwood_plank":[2,"2 × 1"],"rivet_box":[2,"1 × 1"],"tapestry":[3,"3 × 2"],"miasma_source":[4,"1 × 1"],"molten_scale":[3,"1 × 1"],"unclotting_blood":[4,"1 × 1"],"beast_hide":[1,"3 × 2"],"thunder_plume":[3,"1 × 2"],"nail_keg":[1,"2 × 2"],"steel_ingot":[2,"2 × 1"],"silk_bolt":[3,"3 × 1"],"copper_ingot":[1,"2 × 1"],"bonesplit_claw":[3,"1 × 2"],"bone_dice":[3,"1 × 1"],"mithril_ingot":[3,"2 × 1"]}};
+const rank=id=>['普通','优良','稀有','史诗','传说','神话'][meta[id][0]];
+function material(id,tip=false){
+ const img='<img alt="" src="../../../assets/items/'+id+'.png">';
+ const title='<b class="material" '+(tip?'tabindex="0" aria-describedby="tip-'+id+'"':'')+'>'+img+items[id]+'</b>';
+ return tip?title+'<div role="tooltip" class="tip" id="tip-'+id+'">'+img+'<div><b>'+items[id]+'</b><small>'+rank(id)+'　'+meta[id][1]+' 格</small><small>库存　'+own[id]+' 件</small></div></div>':title
+}
 const $=id=>document.getElementById(id),B=(t,a,c='',off=false)=>'<button data-a="'+a+'" class="'+c+'" '+(off?'disabled':'')+'>'+t+'</button>',num=v=>v.toLocaleString('en-US');
 const layout={warehouse:[148,438],safe_box:[148,270],board_rows:[148,102],endurance:[535,438],sinew:[418,270],hauling:[652,270],undaunted:[418,102],board_cols:[652,102],
 thorough_search:[105,438],scouting:[105,270],pack:[105,102],bargain:[300,438],market:[300,270],shop_refresh:[300,102],smithy:[495,438],mithril_smelting:[495,270],staffcraft:[495,102],level_remove:[690,438]};
@@ -35,14 +60,15 @@ function effect(k,n){
  if(!n)return '未点亮';
  if(k==='staffcraft'||k==='mithril_smelting')return list[k+'_'+n].join('、');
  return {safe_box:'+'+n+' 行、+'+n+' 列',board_rows:'增加 '+n+' 行',board_cols:'增加 '+n+' 列',endurance:'+'+n+' 点',sinew:'+'+n*10+'%',hauling:'+'+[0,15,30,50][n]+'%',undaunted:'减少 1 点',thorough_search:'+'+n+' 次',scouting:'3 格',pack:[0,20,30,50][n]+'%',bargain:'九折',shop_refresh:'1 次',level_remove:n+' 次'}[k]}
-const samples=['仓库扩建','五种材料','前置未满足','见识升级','已满级'];
+const samples=['仓库扩建','五种材料','前置未满足','见识升级','已满级','珍贵材料'];
 let lv,own,dep,gold,insight,key,tracked,stage,log,last;
 function reset(i){
  stage=i;lv={warehouse:5,safe_box:1,board_rows:1,endurance:1,sinew:2,thorough_search:1,bargain:1,smithy:1};gold=3250;insight=2;
  own=Object.fromEntries(Object.keys(items).map(k=>[k,3]));Object.assign(own,{hardwood_plank:2,steel_ingot:2,mithril_ingot:1,tapestry:0,unclotting_blood:0});
  dep={warehouse:{hardwood_plank:1,steel_ingot:2,rivet_box:2},board_rows:{tanned_leather:2,hardwood_plank:2}};
  if(i===4){lv.warehouse=6;dep.warehouse={}}
- key=['warehouse','board_rows','board_cols','staffcraft','warehouse'][i];tracked='';log='';last=['warehouse','staffcraft'];render()
+ if(i===5){own.tapestry=1;own.unclotting_blood=1;dep.board_rows={}}
+ key=['warehouse','board_rows','board_cols','staffcraft','warehouse','board_rows'][i];tracked='';log='';last=['warehouse','staffcraft'];render()
 }
 function info(k){
  const [name,tree,pre,tiers]=db[k],n=lv[k]||0,t=tiers[n],ok=!pre||lv[pre]>=1,bank=tree?insight:gold,price=t?.funds||t?.insight||0;
@@ -74,7 +100,7 @@ function details(){
  if(!t){let next=Object.keys(db).filter(k=>db[k][2]===key);return html+'<p class="explain">'+(key==='warehouse'?'仓库每页 80 格，已解锁全部 7 页。':'这项科技已达到最高等级。')+'</p>'+next.map(k=>B('查看后续科技　'+db[k][0],'node:'+k)).join('')+'<div class="bottom">'+(log||'无需继续投入材料或费用。')+'</div></section>'}
  html+='<div class="cost"><h3>升级条件</h3><div class="condition"><span>前置科技</span>'+(pre?B(db[pre][0]+' ≥ 1 级　'+(ok?'✓ 已满足':'前往点亮 ›'),'node:'+pre):'<span class="ok">无前置要求</span>')+'</div><div class="condition"><span>'+money+'　持有 '+num(bank)+'</span><b class="'+(bank>=price?'ok':'need')+'">需要 '+num(price)+(bank>=price?'　✓':'　缺 '+num(price-bank))+'</b></div></div>';
  const count=ok?rows.reduce((s,a)=>s+a.give,0):0;
- if(rows.length)html+='<div class="rows"><div class="row labels"><b>所需材料</b><span>已交 / 需要</span><span>库存</span><span>缺口</span>'+B(count?'一键交付 '+count+' 件':'一键交付','all','',!count)+'</div>'+rows.map(a=>'<div class="row'+(!a.due?' paid':'')+'"><b>'+items[a.id]+'</b><span>'+a.paid+' / '+a.q+'</span><span>'+a.stock+'</span><span class="'+(a.missing?'need':'quiet')+'">'+(a.missing||'—')+'</span>'+(a.due?(a.give&&ok?B('交 '+a.give+' 件','give:'+a.id):'<span class="quiet">—</span>'):'<span class="ok">✓ 交齐</span>')+'</div>').join('')+'</div><div class="fine"><span>交付后不可退回，升级时扣金币。</span><b class="ok" role="status">'+log+'</b></div>';
+ if(rows.length)html+='<div class="rows"><div class="row labels"><b>所需材料</b><span>已交 / 需要</span><span>库存</span><span>缺口</span>'+B(count?'一键交付 '+count+' 件':'一键交付','all','',!count)+'</div>'+rows.map(a=>'<div class="row'+(!a.due?' paid':'')+'">'+material(a.id,true)+'<span>'+a.paid+' / '+a.q+'</span><span>'+a.stock+'</span><span class="'+(a.missing?'need':'quiet')+'">'+(a.missing||'—')+'</span>'+(a.due?(a.give&&ok?B('交 '+a.give+' 件','give:'+a.id):'<span class="quiet">—</span>'):'<span class="ok">✓ 交齐</span>')+'</div>').join('')+'</div><div class="fine"><span>交付后不可退回，升级时扣金币。</span><b class="ok" role="status">'+log+'</b></div>';
  else html+='<div class="explain">'+(tree?'本级只消耗见识。结算时达到积分档位即可获得见识，撤离失败也可获得。':'本级无需上交材料。')+'</div>';
  let miss=rows.filter(a=>a.missing),why=!ok?'先点亮「'+db[pre][0]+'」':miss.length?'尚缺 '+miss.map(a=>items[a.id]+' ×'+a.missing).join('、'):rows.some(a=>a.due)?'请先交齐材料':price>bank?money+'不足':'升级后剩余 '+num(bank-price)+' '+money;
  return html+'<footer class="bottom"><div class="message" role="status">'+why+'</div><i></i>'+B(n?'升级至 '+(n+1)+' 级':'点亮科技','upgrade','primary',!ready)+'</footer></section>'
@@ -84,15 +110,37 @@ function render(){
  $('steps').innerHTML=samples.map((t,i)=>B('0'+(i+1)+'　'+t,'sample:'+i,i===stage?'active':'')).join(' ');
  $('ui').innerHTML='<header><a href="base.html">← 基地</a><h1>科技树</h1><i></i><span>金币　<b>'+num(gold)+'</b></span><span class="spacer"></span><span>见识　<b>'+insight+'</b></span></header><article>'+drawTree(tree)+details()+'</article>'
 }
-function action(cmd){let [a,b]=cmd.split(':'),x=info(key);log='';
+let pending=null;
+function confirmation(cmd,x,rows){
+ const total=rows.reduce((s,r)=>s+r.give,0);
+ const precious=rows.filter(r=>meta[r.id][0]>=3);
+ pending={cmd,trigger:document.activeElement};
+ for(const e of document.querySelectorAll('aside,header,article'))e.inert=true;
+ const table=rows.map(r=>{
+  const rare=meta[r.id][0]>=3;
+  return '<div class="delivery '+(rare?'rare':'')+'">'+material(r.id)+'<b class="'+(rare?'need':'quiet')+'">'+rank(r.id)+'</b><b>× '+r.give+'</b><span>'+r.stock+' → '+(r.stock-r.give)+'</span></div>'
+ }).join('');
+ $('ui').insertAdjacentHTML('beforeend','<div class="shade" id="shade"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="warning"><h2 id="confirm-title">确认交付珍贵材料？</h2><p>'+x.name+' · '+(x.n+1)+' 级　共 '+rows.length+' 种材料，'+total+' 件</p><div class="delivery"><small>本次交付</small><small>稀有度</small><small>数量</small><small>库存变化</small></div>'+table+'<div class="notice" id="warning"><b class="need">含 '+precious.length+' 种史诗及以上材料，交付后不可退回。</b><br>本次只交付材料，升级时再扣金币。</div><footer>'+B('取消','cancel')+B('确认交付 '+total+' 件','confirm','primary')+'</footer></div></div>');
+ document.querySelector('[data-a=cancel]').focus()
+}
+function dismiss(accept){
+ const {cmd,trigger}=pending;
+ pending=null;$('shade').remove();
+ for(const e of document.querySelectorAll('aside,header,article'))e.inert=false;
+ if(accept)action(cmd,true);else trigger.focus()
+}
+function action(cmd,confirmed=false){
+ if(pending)return dismiss(cmd==='confirm');
+ let [a,b]=cmd.split(':'),x=info(key);log='';
  if(a==='sample'||a==='reset')return reset(a==='reset'?stage:+b);
  if(a==='node')key=b;
  if(a==='tab')key=last[+b];
  if(a==='track')tracked=tracked===key?'':key;
  if((a==='give'||a==='all')&&x.ok){
+  const batch=x.rows.filter(r=>r.give&&(a==='all'||r.id===b));
+  if(!confirmed&&batch.some(r=>meta[r.id][0]>=3))return confirmation(cmd,x,batch);
   let total=0;
-  for(const r of x.rows){
-   if(!r.give||(a==='give'&&r.id!==b))continue;
+  for(const r of batch){
    own[r.id]-=r.give;
    (dep[key]??={})[r.id]=r.paid+r.give;
    total+=r.give;
@@ -103,7 +151,8 @@ function action(cmd){let [a,b]=cmd.split(':'),x=info(key);log='';
  render()
 }
 document.onclick=e=>{let b=e.target.closest('button');if(b&&!b.disabled)action(b.dataset.a)};
-onkeydown=e=>{if(e.key==='Escape')location.href='base.html'};
+onkeydown=e=>{if(e.key==='Escape'){if(pending)dismiss(false);else location.href='base.html'}
+ if(pending&&e.key==='Tab'){e.preventDefault();document.querySelector('[data-a='+(document.activeElement.dataset.a==='cancel'?'confirm':'cancel')+']').focus()}};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
 reset(0);onresize=fit;fit()
 </script></html>
