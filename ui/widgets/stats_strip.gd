@@ -1,7 +1,7 @@
 ## 216（作者 2026-10-20 选定丁 火漆签）：背包窗与战利品 / 搜索屏右棋盘下面那条数值栏 —— 三张羊皮纸签，从左到右
 ## 耐力 / DPS / 负重；每张 = 签底 + 大字 + 小字 + 左头一枚火漆。三张总在（作者 2026-10-20 16:20：负重签任何章节都显示）。
 ##
-## 数据一个入口 [method refresh]（和战前屏同一套算法：`StaminaEstimate.of`、`rough_dps`、`encumbrance_*`）；纯读数，点了没动作。
+## 数据一个入口 [method refresh]（和战前屏同一套算法：`StaminaEstimate.of`、`rough_dps`、`encumbrance_*`）；出征中点击 DPS 可固定或清除换装基准。
 ## 三张签各自停上去开悬浮窗（[member tip]）。
 ##
 ## 画法读 `assets/ui/stats_strip/`（`tag` 签底、`seal_<stamina|dps|load>` 火漆、`layout.json` 尺寸与字位，UI替换美术 出）。浅底墨字（tone light）
@@ -74,6 +74,7 @@ var _stone := false
 var _bronze: Dictionary = {}
 var _row: Dictionary = {}
 ## 上一次 [method refresh] 的参数（换嵌槽后按新字色重算）
+var _comparison := preload("res://ui/widgets/equipment_comparison.gd").new()
 var _spec: CombatantSpec = null
 var _run: RunState = null
 
@@ -89,6 +90,8 @@ func _init() -> void:
 		tag.name = String(kind)
 		tag.mouse_filter = Control.MOUSE_FILTER_STOP
 		tag.draw.connect(_draw_tag.bind(tag, kind))
+		if kind == DPS:
+			tag.gui_input.connect(_compare_input.bind(tag))
 		tag.mouse_entered.connect(_hover.bind(tag, kind))
 		tag.mouse_exited.connect(func():
 			if tip != null:
@@ -151,6 +154,8 @@ func span_for(px: float) -> float:
 ## 重算各张签的字。负重那张：算负重的章「当前 / 上限」+ 档名；不算负重的章有上限照样写「当前 / 上限」、小字空着，
 ## 没有上限（没角色、角色没配）只写当前重量。[param run] 为 null 时负重那张不显示
 func refresh(spec: CombatantSpec, run: RunState) -> void:
+	if _run != run or run == null or spec.board != run.board:
+		_comparison.baseline.clear()
 	_spec = spec
 	_run = run
 	var e := StaminaEstimate.of(spec)
@@ -236,7 +241,21 @@ func texts(kind: StringName) -> Array[String]:
 
 
 func tip_text(kind: StringName) -> String:
-	return String((_blocks[kind] as Dictionary)["tip"])
+	var text := String((_blocks[kind] as Dictionary)["tip"])
+	if kind == DPS and _run != null and _spec != null and _spec.board == _run.board:
+		var comparison := _comparison.describe(_spec, _run)
+		return comparison + "\n\n" + text
+	return text
+
+
+func _compare_input(event: InputEvent, tag: Control) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	if _run == null or _spec == null or _spec.board != _run.board:
+		return
+	_comparison.toggle(_spec, _run)
+	tag.accept_event()
+	_hover(tag, DPS)
 
 
 func tag_rect(kind: StringName) -> Rect2:
