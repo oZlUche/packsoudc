@@ -33,8 +33,27 @@
 .withstock .pay .cta,.withstock .pay b{font-size:16px}
 .bench [hidden]{display:none}
 .catalog .viewport{max-height:554px}.catalog.open .viewport{max-height:366px}
+.bench.picking{grid-template-columns:198px minmax(0,1fr)}
+.picking .workbench{display:grid;grid-template-columns:minmax(0,1fr) 602px;grid-template-rows:466px 180px;column-gap:14px;row-gap:14px}
+.picking .catalog{padding-inline:13px}.picking .lattice{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.picking .tile strong{font-size:16px}.picking .tile small{font-size:14px}
+.picking .tile .item{height:74px}.picking .lattice.scrolls{padding-right:21px}
+.bench .drawer{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:41% minmax(0,1fr) 19%;padding:13px 18px;gap:15px}
+.drawer .attrs{display:flex;flex-direction:column;gap:8px;min-width:0}.attrs h3{font-size:21px}.attrs .line{gap:10px}.attrs .tag{font-size:15px;padding:3px 7px}.stats{display:flex;gap:14px;font-size:17px;font-weight:bold;border-bottom:1px solid #d5dfd9;padding-bottom:7px}.effects{display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.35}.fx b{color:#35685f;margin-right:10px}
+.drawer .bill{padding-inline:13px}.bill .ing{display:grid;grid-template-columns:1fr 52px 82px;align-items:center;text-align:left;width:100%;padding:2px 8px;min-height:30px;font-size:16px;background:transparent;border:1px solid transparent}
+.ing span:nth-child(n+2){text-align:right}.ing.chosen{border-color:#6a9488;background:#e6f0eb}.ing .met{color:#17624e;font-weight:bold}.ing.labels{color:#5d716b;font-size:15px;border-bottom:1px solid #ced8d2;border-radius:0}
+.drawer .pay{gap:4px}.pay .line{gap:4px}.pay .small{padding:4px 8px}.live{font-size:18px;font-weight:bold}.meter{height:5px;background:#d7e1dc;border-radius:3px}.meter div{height:100%;background:#286d5c}
+.picker{padding:15px 16px;gap:10px;background:#fafbf7;border-color:#78998f}.picker h2{font-size:21px}.pickbody{display:grid;grid-template-columns:1fr 209px;min-height:0;gap:16px;flex:1}
+.picker .candidates{min-height:0;display:flex;flex-direction:column;gap:4px}.options{overflow:auto;scrollbar-color:#65887c #e0e9e3;scrollbar-width:thin;padding-right:4px;display:flex;flex-direction:column;gap:4px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 42px 44px 53px 24px;align-items:center;text-align:left;width:100%;min-height:38px;font-size:15px;padding:5px 6px;gap:3px}.opt span:nth-child(n+2){text-align:center}.opt.mark{background:#deeee7;border-color:#4b8676;font-weight:bold}.opt:disabled{opacity:1;color:#74817e;background:#f0f1ed}.opt.top{font-size:14px;min-height:26px;color:#51665f;padding-right:14px}.opt .text{word-break:break-all}.rar3{color:#78508a}.rar4{color:#975707}.rar2{color:#275e89}
+.wboard{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(8,1fr);height:166px;gap:2px}.wboard>*{padding:0;background:#fdfefa;border:1px solid #bfccc7;border-radius:2px;min-width:0;display:grid;place-items:center;font-size:13px}.wboard .occupied{background:#c9d4ce}.wboard button{border:1px solid #286454;background:#e2eee8;font-weight:bold}.wboard .taken{color:white;background:#22574f}.wboard button:disabled{opacity:1;background:#d8deda;border-color:#81978e}.side{display:flex;flex-direction:column;gap:10px}.side .line{gap:6px}.side small{line-height:1.45;font-size:15px}.side .small{flex:1}.picker .footnote{font-size:15px;line-height:1.35;color:#3b625b}.reviewline{display:grid;grid-template-columns:1fr 95px 112px 60px;padding:6px 0;border-bottom:1px solid #d2dcd7;font-size:16px}.reviewline span:last-child{text-align:right}.caution{color:#8a5016;background:#fbf0d9;padding:9px 10px;font-size:16px}.reviewline:last-child{border:0}.picker .cta{font-size:17px;padding:10px 20px}
+
+.pickbody{grid-template-rows:minmax(0,1fr)}.picker .side{gap:7px;min-height:0}.picker .side small{line-height:1.28}.picker .side .small{flex:none;padding:5px 10px}.picker .side .line button{flex:1}
+.picker .options{min-height:0;overscroll-behavior:contain}.picker .wboard{flex-shrink:0}.picker .opt{min-height:34px}.picker .opt.top{min-height:23px}
+.picker .footnote{background:#e7efe9;padding:5px 8px;border-radius:4px}
+.bill .ing{grid-template-columns:1fr 54px 100px}.ing.labels{font-size:15px}.ing.labels span:nth-child(2){padding-right:2px}.attrs .fx b{font-weight:600}.picking .tile strong{font-size:15px}
+
 </style>
-<aside><strong>04　基地与铁匠铺</strong><i></i><div id="steps"></div><i></i><a href="index.html">第一轮全图 ↗</a><a href="forge.html">03　选料流程 ↗</a></aside>
+<aside><strong>05　铁匠铺选料</strong><i></i><div id="steps"></div><i></i><a href="index.html">第一轮全图 ↗</a><a href="forge.html">旧版选料 ↗</a></aside>
 <div id="wrap"><main id="ui"></main></div><div id="hint"></div>
 <script>
 const data=[["铜锭","smelt",10,[["铜矿石",2]],2,1],["银锭","smelt",20,[["银矿石",2]],2,1],["剁刀","blade",30,[["铜锭",1],["铁矿石",1]],2,2],["魔法杖","staff",30,[["碎晶",2],["木棍",1]],1,3],["短弓","bow",30,[["铁木枝",1],["麻绳卷",1]],2,3],["皮甲","armor",40,[["熟皮革",2],["皮革 · 优良以上",1]],3,2],["圆盾","shield",40,[["铜锭",1],["木材 · 优良以上",1]],2,2],["制式短剑","blade",40,[["硬木板",1],["铁矿石",2]],1,3],["战锤","hammer",50,[["铁矿石",2],["橡木原木",1]],3,5],["长弓","bow",60,[["细毛皮",1],["铁木枝",2],["麻绳卷",1]],2,4],["长剑","blade",60,[["钢锭",1],["熟皮革",1]],1,4],["放血刀","blade",90,[["碎骨串",1],["钢锭",1],["石料 · 优良以上",1]],1,3],["法师杖","staff",90,[["银锭",1],["木棍",1],["宝石 · 优良以上",2]],1,3],["钟摆刃","hammer",100,[["黄铜齿轮",1],["主发条",1],["钢锭",1]],1,5],["板甲","armor",120,[["铆钉盒",1],["钢锭",2],["熟皮革",1]],3,3],["溃烂之刃","blade",150,[["钢锭",1],["蝰蛇毒腺",1],["创口盐",1]],1,3],["秘银锭","smelt",150,[["银锭",3]],2,1],["魔导杖","staff",200,[["铁木枝",1],["秘银锭",1],["宝石 · 稀有以上",2]],1,3],["秘银附魔长剑","blade",200,[["火焰腺",1],["秘银锭",2],["宝石 · 稀有以上",1],["金属 · 优良以上",1]],1,4],["焰纹狂战双斧","hammer",300,[["火焰腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],2,4],["焰纹骨钢阔剑","blade",300,[["火焰腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],1,4],["焰纹骨钢矛","blade",300,[["火焰腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],1,7],["焰纹复合弓","bow",300,[["火焰腺",2],["宝石 · 史诗以上",1],["骨材 · 稀有以上",2]],2,4],["霜纹血誓斧","hammer",300,[["霜腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],1,4],["霜纹龙骑枪","blade",300,[["霜腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],1,8],["帝国佩剑","blade",300,[["金属 · 传说以上",1],["金属 · 史诗以上",1]],1,4],["雷纹噬血双刀","blade",300,[["电囊",2],["宝石 · 史诗以上",1],["骨材 · 稀有以上",2]],2,3],["雷纹斩马戟","hammer",300,[["电囊",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],1,7],["雷纹破城矛","blade",300,[["电囊",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],1,8],["大魔导杖","staff",400,[["秘银锭",2],["木材 · 稀有以上",2],["宝石 · 史诗以上",1]],1,3],["焰纹刽子手巨斧","hammer",750,[["火焰腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],3,6],["焰纹处刑巨刃","blade",750,[["火焰腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],2,6],["焰纹陨铁大锤","hammer",750,[["火焰腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],3,6],["霜纹骨钢双手剑","blade",750,[["霜腺",2],["宝石 · 史诗以上",1],["金属 · 稀有以上",2]],3,6],["雷纹骨铁大棒","hammer",750,[["电囊",2],["宝石 · 史诗以上",1],["骨材 · 稀有以上",2]],1,6]];
@@ -57,13 +76,87 @@ for(let i=0;used.size<61;i++)used.add((i*37+stock*17)%80);
 for(let n=0;n<80;n++){if(tail.has(n))continue;let j=cells.indexOf(n);grid+=j>=0&&j<names.length?btn('料'+(j+1),'item:'+j,(j===sel?'picked ':'')+(tail.has(n+1)?'wide':'')):'<span class="'+(used.has(n)?'used':'')+'"></span>'}
 return '<section class="accent">'+cap('仓库速查',close())+'<div class="line"><small>仓库剩余 38 / 160 格</small><i></i>'+[1,2].map(n=>btn('第'+n+'页','stock:'+n,stock===n?'active small':'small')).join('')+'</div><div class="store">'+grid+'</div><small>深色标记对应当前配方的材料</small><hr>'+stat(names.length?'料'+(sel+1):'配方',names[sel]||'尚未选择配方')+'<p>查看库存，不消耗材料。</p><i></i>'+btn('进入仓库管理　→','site:仓库')+'</section>'}
 let remembered=0,anchor='',focusTile=false,opening=false;
+const {catalog,stock:inventory}={"catalog":{"焰纹狂战双斧":[["伤害 7","间隔 0.9 秒","耐力 5"],[["开战","3 层灼伤"],["攻击","1 层灼伤"]],[["fire_gland",2],["gem",1,3],["metal",2,2]],4],"焰纹骨钢阔剑":[["伤害 31","间隔 1 秒","暴击 18%","耐力 6"],[["开战","3 层灼伤"],["其他道具出手","下次伤害 +2，不叠加"],["攻击","附加 6 真实伤害，1 层灼伤"]],[["fire_gland",2],["gem",1,3],["metal",2,2]],4],"焰纹骨钢矛":[["伤害 66","间隔 1.3 秒","耐力 7"],[["开战","3 层灼伤"],["攻击","流血，1 层灼伤"]],[["fire_gland",2],["gem",1,3],["metal",2,2]],4],"焰纹复合弓":[["伤害 23","间隔 0.8 秒","耐力 6"],[["开战","3 层灼伤"],["攻击","流血，1 层灼伤"],["攻击","发射装填的箭矢"]],[["fire_gland",2],["gem",1,3],["bone",2,2]],4],"焰纹刽子手巨斧":[["伤害 132","间隔 2.2 秒","耐力 13"],[["开战","3 层灼伤"],["攻击","3 层流血，1 层灼伤"]],[["fire_gland",2],["gem",1,3],["metal",2,2]],4],"焰纹处刑巨刃":[["伤害 300","间隔 4.8 秒","耐力 60"],[["攻击","附加 18 真实伤害，3 层灼伤"]],[["fire_gland",2],["gem",1,3],["metal",2,2]],4],"焰纹陨铁大锤":[["伤害 146","间隔 2.8 秒","耐力 18"],[["开战","敌方攻速-3，6 层灼伤"],["攻击","1 层灼伤"]],[["fire_gland",2],["gem",1,3],["metal",2,2]],4],"霜纹血誓斧":[["伤害 25","间隔 0.9 秒","耐力 5"],[["开战","3 层寒冷"],["攻击","1 层血怒"],["攻击","2 层流血，1 层寒冷"]],[["frost_gland",2],["gem",1,3],["metal",2,2]],4],"霜纹骨钢双手剑":[["伤害 108","暴击 18%","耐力 12"],[["开战","3 层寒冷"],["攻击","附加 7 真实伤害，1 层寒冷"]],[["frost_gland",2],["gem",1,3],["metal",2,2]],4],"霜纹龙骑枪":[["伤害 41","间隔 1.4 秒","耐力 8"],[["开战","3 层寒冷"],["攻击","敌方承伤+2，1 层寒冷"]],[["frost_gland",2],["gem",1,3],["metal",2,2]],4],"帝国佩剑":[["伤害 89","间隔 1.4 秒"],[["开战","2 层坚韧"]],[["metal",1,4],["metal",1,3]],4],"雷纹噬血双刀":[["伤害 19","间隔 0.8 秒","耐力 5"],[["开战","3 层麻痹"],["攻击","附加 2 真实伤害，流血，1 层麻痹"]],[["shock_sac",2],["gem",1,3],["bone",2,2]],4],"雷纹骨铁大棒":[["伤害 138","间隔 2.4 秒","耐力 13"],[["开战","3 层麻痹"],["攻击","附加 7 真实伤害，敌方攻速-1，2 层流血，1 层麻痹"]],[["shock_sac",2],["gem",1,3],["bone",2,2]],4],"雷纹斩马戟":[["伤害 71","间隔 1.4 秒","耐力 8"],[["开战","敌方承伤+2，3 层麻痹"],["攻击","2 层流血，1 层麻痹"]],[["shock_sac",2],["gem",1,3],["metal",2,2]],4],"雷纹破城矛":[["伤害 288","间隔 4.6 秒","耐力 60"],[["攻击","附加 14 真实伤害，敌方攻速-3，1 层麻痹"]],[["shock_sac",2],["gem",1,3],["metal",2,2]],4],"放血刀":[["伤害 11","间隔 1.1 秒","耐力 6"],[["追击","目标流血达 6 层时，每层附加 4 伤害"],["攻击","流血"]],[["bone_charm_bits",1],["steel_ingot",1],["stone",1,1]],2],"剁刀":[["伤害 10","耐力 5"],[["攻击","流血"]],[["copper_ingot",1],["iron_ore",1]],1],"铜锭":[[],[],[["copper_ore",2]],1],"溃烂之刃":[["伤害 11","间隔 1.4 秒","耐力 8"],[["攻击","流血"]],[["steel_ingot",1],["viper_gland",1],["wound_salt",1]],3],"大魔导杖":[["伤害 14","间隔 0.9 秒","耐力 6"],[["攻击","释放装填的法术"]],[["mithril_ingot",2],["wood",2,2],["gem",1,3]],4],"皮甲":[["护甲上限 +105"],[],[["tanned_leather",2],["leather",1,1]],1],"长弓":[["伤害 14","间隔 0.9 秒","耐力 6"],[["攻击","发射装填的箭矢"]],[["fine_fur",1],["ironwood_branch",2],["rope_coil",1]],2],"长剑":[["伤害 19","间隔 1.6 秒","耐力 11"],[],[["steel_ingot",1],["tanned_leather",1]],1],"法师杖":[["伤害 10","间隔 1.1 秒","耐力 6"],[["攻击","释放装填的法术"]],[["silver_ingot",1],["wooden_stick",1],["gem",2,1]],2],"魔法杖":[["伤害 7","间隔 1.2 秒","耐力 6"],[["攻击","释放装填的法术"]],[["crystal_shards",2],["wooden_stick",1]],1],"魔导杖":[["伤害 12","间隔 1 秒","耐力 6"],[["攻击","释放装填的法术"]],[["ironwood_branch",1],["mithril_ingot",1],["gem",2,2]],3],"秘银锭":[[],[],[["silver_ingot",3]],3],"秘银附魔长剑":[["伤害 38","间隔 1.4 秒","耐力 8"],[],[["fire_gland",1],["mithril_ingot",2],["gem",1,2],["metal",1,1]],3],"钟摆刃":[["伤害 36","间隔 2.6 秒","耐力 11"],[],[["brass_gear",1],["mainspring",1],["steel_ingot",1]],2],"板甲":[["护甲上限 +175"],[],[["rivet_box",1],["steel_ingot",2],["tanned_leather",1]],2],"圆盾":[["格挡 5"],[],[["copper_ingot",1],["wood",1,1]],1],"短弓":[["伤害 7","间隔 1 秒","耐力 5"],[["攻击","发射装填的箭矢"]],[["ironwood_branch",1],["rope_coil",1]],1],"制式短剑":[["伤害 8","耐力 5"],[],[["hardwood_plank",1],["iron_ore",2]],0],"银锭":[[],[],[["silver_ore",2]],2],"战锤":[["伤害 43","间隔 2.5 秒","耐力 14"],[["攻击","敌方攻速-1"]],[["iron_ore",2],["oak_log",1]],1]},"stock":[["银矿石","silver_ore","metal",2,30,11,1,1,0],["钢锭","steel_ingot","metal",2,60,23,2,1,0],["钢锭","steel_ingot","metal",2,60,132,2,1,0],["秘银锭","mithril_ingot","metal",3,150,45,2,1,0],["灰白色的金属碎片","pale_shard","metal",4,800,97,1,1,0],["银锭","silver_ingot","metal",2,60,61,2,1,1],["铜锭","copper_ingot","metal",1,24,6,2,1,0],["火焰腺","fire_gland","flesh",2,30,40,1,1,0],["火焰腺","fire_gland","flesh",2,30,104,1,1,0],["火焰腺","fire_gland","flesh",2,30,139,1,1,0],["紫晶柱","amethyst_pillar","gem",3,150,19,1,2,0],["紫晶柱","amethyst_pillar","gem",3,150,90,1,2,0],["兽爪","beast_claw","bone",2,60,0,1,2,0],["血獠牙","blood_tusk","bone",2,30,1,1,1,0],["致密玄武岩","dense_basalt","stone",1,24,2,1,2,0],["熟皮革","tanned_leather","leather",1,24,3,2,1,0],["硬木板","hardwood_plank","wood",2,60,8,2,1,0],["铁木枝","ironwood_branch","wood",2,60,5,1,2,0],["雾晶","mist_crystal","gem",1,12,13,1,1,0],["棱晶","prism_crystal","gem",2,30,14,1,1,0],["霜腺","frost_gland","flesh",2,30,16,1,1,0],["霜腺","frost_gland","flesh",2,30,17,1,1,0],["电囊","shock_sac","flesh",2,30,18,1,1,0],["电囊","shock_sac","flesh",2,30,20,1,1,0],["碎骨串","bone_charm_bits","bone",2,30,21,1,1,0],["铁矿石","iron_ore","metal",1,24,22,1,2,0],["铁矿石","iron_ore","metal",1,24,25,1,2,0],["铜矿石","copper_ore","metal",0,5,26,1,1,0],["铜矿石","copper_ore","metal",0,5,27,1,1,0],["蝰蛇毒腺","viper_gland","flesh",2,30,28,1,1,0],["创口盐","wound_salt","stone",1,12,30,1,1,0],["秘银锭","mithril_ingot","metal",3,150,33,2,1,0],["熟皮革","tanned_leather","leather",1,24,36,2,1,0],["细毛皮","fine_fur","leather",2,60,38,2,1,0],["铁木枝","ironwood_branch","wood",2,60,31,1,2,0],["麻绳卷","rope_coil","cloth",0,5,42,1,1,0],["银锭","silver_ingot","metal",2,60,43,2,1,0],["银锭","silver_ingot","metal",2,60,47,2,1,0],["银锭","silver_ingot","metal",2,60,50,2,1,0],["木棍","wooden_stick","wood",0,10,49,1,2,0],["碎晶","crystal_shards","gem",0,5,52,1,1,0],["碎晶","crystal_shards","gem",0,5,53,1,1,0],["黄铜齿轮","brass_gear","",2,30,54,1,1,0],["主发条","mainspring","",2,30,55,1,1,0],["铆钉盒","rivet_box","",2,30,56,1,1,0],["银矿石","silver_ore","metal",2,30,57,1,1,0],["橡木原木","oak_log","wood",0,15,58,1,3,0]]};
+const tiers=['普通','优良','稀有','史诗','传说','神话'];
+const demo='焰纹骨钢阔剑';
+let picks=[],line=0,mode='pick',hint='',last=-1;
+function resetPick(){picks=[];line=0;mode='pick';hint='';stock=1;last=-1}
+const where=x=>[1+Math.floor(x[5]/80),String.fromCharCode(65+x[5]%10)+(1+Math.floor(x[5]%80/10))];
+function build(r){
+ const spec=catalog[r[0]],req=spec[2];
+ return req.map(([key,count,min],i)=>{
+ const entries=inventory.map((x,j)=>({x,j})).filter(({x})=>min==null?x[1]===key:x[2]===key&&!req.some(t=>t[0]===x[1]&&t[2]==null));
+ for(let e of entries)e.reason=e.x[8]?'锁':e.x[3]<min?'低':picks.some((a,k)=>i!==k&&a?.includes(e.j))?'占':'';
+ entries.sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||a.x[4]-b.x[4]||a.x[3]-b.x[3]||a.j-b.j);
+ return {label:r[3][i][0],count,min,entries,valid:entries.filter(e=>!e.reason),picked:picks[i]||[]}
+ })
+}
+function attributes(r){
+ let [stats,effects,,rarity]=catalog[r[0]];
+ return '<div class="attrs"><div class="line"><h3>'+r[0]+'</h3><span class="tag">'+tiers[rarity]+'</span><i></i><small>'+groups[r[1]]+'　'+r[4]+' × '+r[5]+'</small></div><div class="stats">'+(stats.length?stats:['冶炼产物','金属材料']).map(t=>'<span>'+t+'</span>').join('')+'</div><div class="effects">'+effects.map(([k,t])=>'<div class="fx"><b>'+k+'</b>'+t+'</div>').join('')+'</div></div>'
+}
+function bottom(r){
+ const rows=build(r),have=picks.flat().length,need=rows.reduce((n,x)=>n+x.count,0),open=overlay==='stock',review=mode==='review'&&open;
+ let bill=rows.map(({label,count,picked,valid},i)=>btn('<span>'+label+'</span><span>'+valid.length+'</span><span class="'+(picked.length===count?'met':'')+'">'+(picked.length===count?'✓ ':'')+picked.length+' / '+count+'</span>','line:'+i,'ing '+(open&&!review&&line===i?'chosen':''))).join('');
+ let action=review?btn('确认打造','commit','cta'):!open?btn(have?'继续选料':'仓库选料　→','craft','cta'):have===need?btn('核对用料　→','review','cta'):btn('补齐缺料','fill','cta');
+ return '<section class="drawer">'+attributes(r)+'<div class="bill"><div class="ing labels"><span>材料需求</span><span>可用</span><span>已选 / 所需</span></div>'+bill+'</div><div class="pay"><div class="line"><b>工钱　'+r[2]+' 金币</b>'+btn('收起','fold','small')+'</div><div class="live" aria-live="polite">已选 '+have+' / '+need+' 件</div><div class="meter"><div style="width:'+100*have/need+'%"></div></div>'+action+'</div></section>'
+}
+function pickPanel(r){
+ let rows=build(r),sel=rows[line],{entries,valid,picked,count,label}=sel;
+ if(mode==='review'){
+ let ids=picks.flat(),cost=ids.reduce((n,j)=>n+inventory[j][4],0),warn=rows.some(row=>row.picked.some(j=>row.valid.some(e=>!ids.includes(e.j)&&e.x[4]<inventory[j][4])));
+ let list=ids.map(j=>{let x=inventory[j];return '<div class="reviewline"><b>'+x[0]+'</b><span>'+tiers[x[3]]+'</span><span>'+where(x).join(' · ')+'</span><span>'+x[4]+'</span></div>'}).join('');
+ return '<section class="picker">'+cap('核对用料',btn('返回选料','edit','small'))+'<div style="overflow:auto"><div class="reviewline muted"><span>将消耗</span><span>稀有度</span><span>页 · 库位</span><span>价值</span></div>'+list+'</div><i></i>'+(warn?'<div class="caution">仓库中有价值更低的合格替代品，换料不影响成品。</div>':'')+stat('材料总价值（不另扣金币）',cost)+stat('扣除工钱后','2,850 → '+(2850-r[2]).toLocaleString()+' 金币')+'</section>'
+ }
+ let options=entries.map(({x,j,reason})=>btn('<span class="text">'+x[0]+'</span><span class="rar'+x[3]+'">'+tiers[x[3]]+'</span><span>'+x[4]+'</span><span>'+where(x).join('·')+'</span><span>'+(reason||(picked.includes(j)?'✓':'+'))+'</span>','take:'+j,'opt '+(picked.includes(j)?'mark':'')).replace('<button',reason?'<button disabled':'<button')).join('');
+ let grid=inventory.map((x,j)=>{
+ if(where(x)[0]!==stock)return '';
+ const pos=x[5]%80,style=' style="grid-area:'+(1+Math.floor(pos/10))+' / '+(pos%10+1)+' / span '+x[7]+' / span '+x[6]+'" title="'+x[0]+' '+where(x)[1]+'"';
+ let e=entries.find(a=>a.j===j);
+ if(!e)return '<span class="occupied"'+style+'></span>';
+ return btn(e.reason||(picked.includes(j)?'✓':'+'),'take:'+j,picked.includes(j)?'taken':'').replace('<button','<button'+style+(e.reason?' disabled':''))
+ }).join('');
+ let free=80-inventory.filter(x=>where(x)[0]===stock).reduce((n,x)=>n+x[6]*x[7],0);
+ return '<section class="picker">'+cap('仓库选料', '<span class="tag">'+label+'　'+picked.length+' / '+count+'</span>')+'<hr><div class="pickbody"><div class="candidates"><div class="opt top"><span>物品</span><span>品质</span><span>价值↑</span><span>页·位</span><span></span></div><div class="options">'+options+'</div></div><div class="side"><div class="line">'+[1,2].map(n=>btn('第 '+n+' 页','stock:'+n,stock===n?'active small':'small')).join('')+'</div><div class="wboard">'+grid+'<span></span>'.repeat(free)+'</div><small>＋ 可选　✓ 已选　锁 已锁定<br>低 低于要求　占 已用于其他项</small><hr><small>'+(last<0?'点物品定位至对应库位':inventory[last][0]+'　'+where(inventory[last]).join(' · '))+'</small><i></i>'+btn('清空本项','clear','small')+'</div></div><div class="footnote">'+(hint||'点已选物品可撤销。补齐会保留手选，优先使用低价值材料。')+'</div></section>'
+}
+function pickAction(a,b){
+ let r=data.find(x=>x[0]===recipe);
+ if(!r||!catalog[recipe])return false;
+ const rows=build(r);
+ if(a==='line'||a==='craft'){
+ line=a==='line'?Number(b):line;
+ overlay='stock';anchor=recipe;mode='pick';hint='';last=-1;undo=null
+ }else if(a==='take'){
+ let j=Number(b),row=rows[line];if(!row.valid.some(e=>e.j===j))return true;
+ let ids=picks[line]??=[];last=j;stock=where(inventory[j])[0];hint='';
+ if(ids.includes(j))ids.splice(ids.indexOf(j),1);
+ else if(ids.length<row.count)ids.push(j);
+ else hint='这一项已选满。先取消一件，再替换。'
+ }else if(a==='clear'){picks[line]=[];last=-1;hint=''}
+ else if(a==='fill'){
+ const order=rows.map((r,i)=>i).sort((a,b)=>(rows[b].min??99)-(rows[a].min??99));
+ for(let k of order){
+ const row=build(r)[k],sel=picks[k]??=[];
+ for(let e of row.valid)if(sel.length<row.count&&!sel.includes(e.j))sel.push(e.j)
+ }
+ let missing=build(r).findIndex(row=>row.count!==row.picked.length);
+ hint=missing<0?'已保留手选并补齐其余用料。核对前仍可更换。':'材料不足或已被其他项占用，请调整选择。';
+ if(missing>=0)line=missing;
+ }else if(a==='review'&&rows.every(row=>row.count===row.picked.length)){mode='review'}
+ else if(a==='edit'){mode='pick'}
+ else if(a==='commit'&&mode==='review'){notice='模拟打造完成';mode='pick';resetPick()}
+ else return false;
+ return true
+}
+
 function smith(){
 const list=data.filter(a=>group==='all'?a[1]!=='arrow':a[1]===group);
 const r=list.find(a=>a[0]===recipe);
 const cards=list.map(a=>btn(icon(a[1])+'<strong>'+a[0]+'</strong><small>'+groups[a[1]]+'　·　'+a[2]+' 金币</small>','recipe:'+a[0],'tile'+(a===r?' selected':''))).join('');
 const materials=r?r[3].map(([n,q],i)=>'<div class="mat"><span>'+(overlay==='stock'?'料'+(i+1)+'　':'')+n+'</span><b>'+[6,3,5,4][i]+'</b><b>'+q+'</b></div>').join(''):'';
-const drawer=!r?'':'<section class="drawer"><div class="product">'+icon(r[1])+'<div><h3>'+r[0]+'</h3><small>'+groups[r[1]]+'　'+r[4]+' × '+r[5]+'</small><small>成品入库</small></div></div><div class="bill"><div class="mat muted"><span>材料</span><span>持有</span><span>需要</span></div>'+materials+'</div><div class="pay"><div class="line"><small>工钱</small>'+btn('收起 ↓','fold','small')+'</div><b>'+r[2]+' 金币</b>'+btn(group==='arrow'?'补满':'选料打造　→','craft','cta')+'</div></section>';
-return '<article class="bench '+(overlay==='stock'?'withstock':'')+'">'+left()+'<div class="workbench"><section class="catalog '+(r?'open':'')+'">'+cap(groups[group]+'　<small>'+list.length+' 项</small>','<small id="range"></small>')+'<div class="viewport"><div class="lattice" tabindex="0" aria-label="配方列表">'+cards+'</div><div class="track" hidden><div class="thumb"></div></div></div></section>'+drawer+'</div>'+(overlay==='stock'?warehouse(r||['',group,0,[]]):'')+'</article>'}
+const live=r&&catalog[r[0]],picking=live&&overlay==='stock';
+const drawer=!r?'':live?bottom(r):'<section class="drawer"><div class="product"><div><h3>'+r[0]+'</h3><small>'+groups[r[1]]+'　'+r[4]+' × '+r[5]+'</small><small>成品入库</small></div></div><div class="bill"><div class="mat muted"><span>材料</span><span>持有</span><span>需要</span></div>'+materials+'</div><div class="pay"><div class="line"><small>工钱</small>'+btn('收起 ↓','fold','small')+'</div><b>'+r[2]+' 金币</b>'+btn(group==='arrow'?'补满':'选料打造　→','craft','cta')+'</div></section>';
+return '<article class="bench '+(picking?'picking':overlay==='stock'?'withstock':'')+'">'+left()+'<div class="workbench"><section class="catalog '+(r?'open':'')+'">'+cap(groups[group]+'　<small>'+list.length+' 项</small>','<small id="range"></small>')+'<div class="viewport"><div class="lattice" tabindex="0" aria-label="配方列表">'+cards+'</div><div class="track" hidden><div class="thumb"></div></div></div></section>'+(picking?pickPanel(r):'')+drawer+'</div>'+(!picking&&overlay==='stock'?warehouse(r||['',group,0,[]]):'')+'</article>'}
 function setupScroll(){
 const sc=document.querySelector('.lattice');if(!sc)return;
 const track=document.querySelector('.track'),thumb=document.querySelector('.thumb'),cols=overlay==='stock'?3:5;
@@ -86,16 +179,22 @@ sc.scrollTop=offset;
 if(anchor){const target=Array.from(sc.children).find(c=>c.dataset.act==='recipe:'+anchor);if(target){const y=target.offsetTop-sc.offsetTop;if(y<sc.scrollTop)sc.scrollTop=y;else if(y+178>sc.scrollTop+sc.clientHeight)sc.scrollTop=y+178-sc.clientHeight;if(focusTile)target.focus({preventScroll:true})}}
 anchor='';focusTile=false;paint()
 }
-const names=['基地总览','浏览配方','底部展开','展开导航','呼出仓库'];
+const names=['基地总览','浏览配方','底部展开','展开导航','实时选料'];
 function render(){
 let code=home?0:overlay==='nav'?3:overlay==='stock'?4:recipe?2:1;
 $('steps').innerHTML=names.map((n,j)=>btn('0'+(j+1)+'　'+n,'step:'+j,j===code?'active':'')).join(' ');
-$('ui').innerHTML='<header>'+(home?'<h1>基地总览</h1>':btn('← 基地','home')+btn(overlay==='nav'?'收起导航':'☰　快捷导航','nav',overlay==='nav'?'active':'')+'<h1>铁匠铺</h1>')+'<i></i><b>金币　2,850</b>'+(home?'':btn(overlay==='stock'?'收起仓库':'仓库','stock',overlay==='stock'?'active':''))+btn('系统','system')+'</header>'+(home?map():smith())+(notice?'<div class="veil"><section>'+cap(notice)+'<p>本轮只预演入口与返回，不修改存档。</p>'+(['选料确认','系统菜单'].includes(notice)?'':btn('查看第一轮分区稿','open'))+btn('返回当前画面','dismiss','cta')+'</section></div>':'');
-setupScroll();if(opening){document.querySelector('.drawer')?.classList.add('rising');opening=false}$('hint').textContent='布局草图　·　顶部为评审切换栏。滚轮或拖动右侧滑块浏览，点击配方展开底栏，再次点击或 Esc 收起。配方来自项目，库存、待办及轮廓为示例。';
+$('ui').innerHTML='<header>'+(home?'<h1>基地总览</h1>':btn('← 基地','home')+btn(overlay==='nav'?'收起导航':'☰　快捷导航','nav',overlay==='nav'?'active':'')+'<h1>铁匠铺</h1>')+'<i></i><b>金币　2,850</b>'+(home?'':btn(overlay==='stock'?'收起仓库':'仓库','stock',overlay==='stock'?'active':''))+btn('系统','system')+'</header>'+(home?map():smith())+(notice?'<div class="veil"><section>'+cap(notice)+'<p>'+(notice==='模拟打造完成'?recipe+' 已模拟入库，演示已重置，未改动存档。':'本轮只预演入口与返回，不修改存档。')+'</p>'+(['选料确认','系统菜单','模拟打造完成'].includes(notice)?'':btn('查看第一轮分区稿','open'))+btn('返回当前画面','dismiss','cta')+'</section></div>':'');
+setupScroll();if(opening){document.querySelector('.drawer')?.classList.add('rising');opening=false}$('hint').textContent='布局草图　·　顶部为评审切换栏。点底栏材料行切换候选，点击物品可选中或撤销。属性与效果摘自项目基础数据，库存为示例，确认仅模拟。';
 }
 function choose(t){
 const sc=document.querySelector('.lattice');if(sc)offset=sc.scrollTop;
-let [a,b]=t.split(':');if(a==='step'){home=b==='0';overlay=['','','','nav','stock'][+b];group='all';recipe=+b>=2?'长剑':'';remembered=offset=0;anchor=recipe;marked=-1;notice='';undo=null}
+let [a,b]=t.split(':');
+const listY=document.querySelector('.options')?.scrollTop||0;
+if(pickAction(a,b)){render();const pane=document.querySelector('.options');if(pane&&['take','clear','fill'].includes(a))pane.scrollTop=listY;return}
+if(['step','group','home','site'].includes(a)||a==='recipe'&&recipe!==b)resetPick();
+if(a==='stock'&&b)last=-1;
+if(['fold','stock','close','nav'].includes(a))mode='pick';
+if(a==='step'){home=b==='0';overlay=['','','','nav','stock'][+b];group='all';recipe=+b>=2?demo:'';remembered=offset=0;anchor=recipe;marked=-1;notice='';undo=null;if(b==='4'){line=2;picks=[[],[],[1]]}}
 if(a==='site'){if(b==='铁匠铺'){home=false;overlay='';group='all';recipe='';offset=0}else notice=b}
 if(a==='nav'||a==='stock'&&!b){if(overlay===a){overlay=undo||'';undo=null}else{undo=a==='stock'&&overlay==='nav'?'nav':null;overlay=a}}
 if(a==='stock'&&b)stock=+b;
@@ -107,12 +206,12 @@ if((a==='stock'&&!b)||a==='close'||a==='nav')anchor=recipe;
 if(a==='home'){home=true;overlay='';undo=null}
 if(a==='item')marked=+b;
 if(a==='system')notice='系统菜单';
-if(a==='craft'){if(recipe===nameForDemo){location.href='forge.html#pick';return}notice='选料确认'}
+if(a==='craft')notice='选料确认'
 if(a==='dismiss')notice='';
 if(a==='open'){window.open('index.html#'+encodeURIComponent(notice==='委托'?'剧情委托':notice==='书架'?'图鉴':notice),'_blank','noopener');return}
 render()}
 document.onclick=e=>{let k=e.target.closest('button');if(k)choose(k.dataset.act)};
-onkeydown=e=>{if(e.key==='Escape')choose(notice?'dismiss':overlay?'close':home?'system':recipe?'fold':'home')};
+onkeydown=e=>{if(e.key==='Escape')choose(notice?'dismiss':mode==='review'?'edit':overlay?'close':home?'system':recipe?'fold':'home')};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
-data.push(['未满箭捆','arrow',0,[['箭矢',3]],1,2]);const nameForDemo='焰纹骨钢阔剑',entry=decodeURIComponent(location.hash.slice(1));if(entry){home=false;if(entry==='nav')overlay='nav';if(groups[entry]){group=entry;recipe=''}let target=data.find(x=>x[0]===entry);if(target){group=target[1];recipe=target[0];anchor=recipe;remembered=Math.max(0,Math.floor(data.filter(x=>x[1]===group).indexOf(target)/5)-2)*188}}render();onresize=fit;fit()
+data.push(['未满箭捆','arrow',0,[['箭矢',3]],1,2]);const entry=decodeURIComponent(location.hash.slice(1));if(entry==='live'){home=false;group='blade';recipe=demo;overlay='stock';line=2;picks=[[],[],[1]];anchor=recipe}else if(entry){home=false;if(entry==='nav')overlay='nav';if(groups[entry]){group=entry;recipe=''}let target=data.find(x=>x[0]===entry);if(target){group=target[1];recipe=target[0];anchor=recipe;remembered=Math.max(0,Math.floor(data.filter(x=>x[1]===group).indexOf(target)/5)-2)*188}}render();onresize=fit;fit()
 </script></html>
