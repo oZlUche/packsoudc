@@ -22,6 +22,7 @@ const SUB_FONT := 15
 signal skip_asked()
 
 var flow: GameFlow = null
+var quick_btn: Button
 var start_btn: Button = null
 var last_plate: PanelContainer = null
 ## 教程木牌（教程还没全通才有，顶替「上回出征」）
@@ -42,6 +43,9 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 	else:
 		last_plate = _plate(LAST_H, "meta.last_expedition")
 		_fill_last(_col(last_plate))
+		if _can_repeat():
+			quick_btn = UiTheme.make_stone_button(UiText.pick({"zh":"再来一局", "en":"Play again"}), _quick, false, Vector2(260, 68), 24)
+			add_child(quick_btn)
 		if flow.legacy_tutorial() != null:
 			_fill_try(_col(last_plate))
 	start_btn = UiTheme.make_stone_button(UiText.t("meta.new_run"), flow.new_run, true, START, START_FONT)
@@ -56,6 +60,19 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 	start_btn.offset_right = -START_INSET
 	start_btn.offset_bottom = -START_INSET
 	return self
+
+
+func _can_repeat() -> bool:
+	if flow.meta.history.is_empty() or flow.meta.last_character == &"" or flow.new_run_target() != null or flow.has_save():
+		return false
+	var row: Dictionary = flow.meta.history[0]
+	return row.get("outcome", "") in ["extracted", "defeated"] and row.get("character", "") != "" and row.get("chapter", "") != "" and row.has("scale") and row.has("difficulty")
+
+
+func _quick() -> void:
+	if is_inside_tree() and flow.screen == GameFlow.Screen.META and not quick_btn.disabled and _can_repeat():
+		quick_btn.disabled = true
+		flow.new_run(true)
 
 
 ## 浅石框：左上一枚浅石小签，下面一块深石板卡；返回框，[method _col] 取卡里那一列

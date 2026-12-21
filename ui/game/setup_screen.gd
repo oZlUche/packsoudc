@@ -291,6 +291,12 @@ const LOCKED_ALPHA := 0.6
 const PAGE_ART: Array[String] = [UiTheme.ART_SETUP_BG, UiTheme.ART_SETUP_KIT_BG, UiTheme.ART_SETUP_MAP_BG]
 
 
+const Quick := preload("res://ui/game/quick_departure.gd")
+var _quick_note := Label.new()
+var _quick_start := false
+var _starting := false
+
+
 func open(_payload: Dictionary) -> void:
 	_backdrop()
 	_reroll_seed()
@@ -324,6 +330,10 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_sync_bars()
 	show_page(0)
+	if _payload.get("quick_depart", false):
+		_payload.erase("quick_depart")
+		_prepare_quick()
+		return
 	if not (bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH)):
 		_role_hint()
 	show_map_notice()
@@ -789,6 +799,9 @@ func _build_map_page() -> Control:
 	var lines := _vbox(2)
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_child(_summary)
+	_quick_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quick_note.hide()
+	lines.add_child(_quick_note)
 	lines.add_child(_build_summary_preset())
 	note.add_child(lines)
 	right.add_child(note)
@@ -1393,6 +1406,8 @@ func preset_hint_box() -> Control:
 
 ## 换到第 [param i] 页（0..2）：只显示那一页，标题与右下角按钮跟着变
 func show_page(i: int) -> void:
+	if i != PAGE_MAP:
+		_quick_note.hide()
 	var was := _page
 	_page = clampi(i, 0, last_page())
 	if was != _page:
@@ -1566,6 +1581,8 @@ func _mark_choice(btns: Array, index: int) -> void:
 func choose_chapter(i: int) -> void:
 	if _chapters.is_empty():
 		return
+	if chapter_index != i:
+		_quick_note.hide()
 	chapter_index = clampi(i, 0, _chapters.size() - 1)
 	GameDirector.warm_backdrop(chapter())     # 203：挑了这张图，底图先在后台读着
 	# 083：这一章能选的角色、能不能从仓库带东西，都跟着章节变。
@@ -2448,13 +2465,79 @@ func _set_status(text: String) -> void:
 		_enter_btn.tooltip_text = text
 
 
+func _review(page: int, why: String) -> void:
+	show_page(page)
+	warn(why)
+
+
+func _matches_last() -> bool:
+	var m := flow.meta
+	var c := chapter()
+	var ch := character()
+	if c == null or ch == null or m.history.is_empty() or lock_reason(ch) != "":
+		return false
+	var row: Dictionary = m.history[0]
+	for key in ["character", "chapter", "scale", "difficulty"]:
+		if not (row.get(key) is String or row.get(key) is StringName):
+			return false
+	var opts := scale_options_of(c)
+	var index := m.flag(FLAG_LAST_SCALE) - 1
+	if not opts.is_empty() and (index < 0 or index >= opts.size() or opts[index].id != scale_id):
+		return false
+	var d := difficulty()
+	return ch.id == m.last_character and row.character == ch.id and row.chapter == c.id and m.flag(FLAG_LAST_MAP) == c.order + 1 \
+		and row.scale == scale_id and row.difficulty == (d.id if d != null else &"") and m.flag(FLAG_LAST_DIFFICULTY) == (d.level if d != null else 0)
+
+
+func _prepare_quick() -> void:
+	var m := flow.meta
+	if not _matches_last():
+		_review(0, UiText.pick({"zh":"上回角色、地图、规模或难度已变化，请重新选择", "en":"Review changed character, map, size or difficulty"}))
+		return
+	if meal_unconfirmed():
+		_review(0, UiText.pick({"zh":"请先确认本次餐食", "en":"Confirm this meal first"}))
+		return
+	if not _pending.is_empty() or (stash != null and stash.item_count() > 0) or not m.reward_pending.is_empty():
+		_review(1, UiText.pick({"zh":"请先处理地上或待入库的物品", "en":"Review ground or unstored items first"}))
+		return
+	if preset() != null or carry_funds != 0 or not carried().is_empty() or (not chapter().allow_carry_in and not m.last_carry.is_empty()):
+		_review(1, UiText.pick({"zh":"请核对本次配装与携带限制", "en":"Check loadout and carry restrictions"}))
+		return
+	var plan := Quick.match_cargo(m, board, character())
+	if plan.error != "":
+		_review(1, plan.error)
+		return
+	var names := PackedStringArray()
+	var value := 0
+	for row in plan.rows:
+		names.append(Names.of(row.item.def))
+		value += ItemValue.of(row.item.def)
+	if CountdownModule.over_for(chapter(), scale_id, value) > 0:
+		_review(1, UiText.pick({"zh":"携带超出预算，请调整", "en":"Over budget. Review loadout"}))
+		return
+	_hold_refresh += 1
+	var ok := Quick.stage(m, board, plan.rows)
+	_hold_refresh -= 1
+	if not ok:
+		_review(1, UiText.pick({"zh":"仓库或摆放发生变化，请核对", "en":"Check changed storage or layout"}))
+		return
+	_quick_start = true
+	var meal := meal_head_text() if bar_shown(BAR_MEAL) else UiText.pick({"zh":"无餐食","en":"No meal"})
+	_quick_note.text = UiText.pick({"zh":"仓库同款 %d 件（价值 %d）%s\n现金 0 · 无预设费用或用券 · %s", "en":"Storage matches ×%d (value %d) %s\nCash 0 · No preset fees or tickets · %s"}) % [names.size(), value, ", ".join(names), meal]
+	_quick_note.show()
+	show_page(PAGE_MAP)
+
+
 ## 出发。开不了（生成不出图、超上限）返回 false，留在这一屏说明原因。
 ## 218 补充一（作者定）：这一章配了出发前的交代、这个存档没看过 —— 先叠一层事件屏弹它，「知道了」之后才真出发（返回 true：交代弹出来了）
 func depart() -> bool:
+	if _quick_start and (_starting or flow.screen != GameFlow.Screen.SETUP):
+		return false
 	var why := can_depart()
 	if why != "":
 		warn(why)
 		return false
+	_starting = true
 	var brief := flow.departure_briefing(chapter())
 	if brief != null:
 		flow.show_briefing(brief, func(): _go_now())
@@ -2469,6 +2552,7 @@ func _go_now() -> bool:
 	var c := chapter()
 	var ch := character()
 	flow.map_reveal = reveal_payload()
+	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
 	var sources := {}
@@ -2483,6 +2567,14 @@ func _go_now() -> bool:
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:
+		_starting = false
+		if _quick_start:
+			flow.meta.last_carry = before[0]
+			flow.meta.last_carry_funds = before[1]
+			flow.meal_cells = before[2]
+			flow.meal_mode = before[3]
+			flow.meal_menu = before[4]
+			show_page(1)
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
 		return false
 	flow.next_run_seed = -1     # 180：调试台指定的种子只管一局
