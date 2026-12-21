@@ -32,8 +32,39 @@ footer button{color:#203a36;min-width:150px}
 footer .action{background:#f9dfae;border-color:#f9dfae}
 footer strong{color:#ffe2ae}
 aside{gap:7px}aside button{padding:7px 10px}
+
+aside{gap:5px}aside button{padding:7px 8px}
+.rail{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:6px;min-height:0}
+.rail>button{padding:0;height:62px;font-size:30px}
+.rail .cards{height:322px;user-select:none;touch-action:pan-y}
+.rail .cards button{min-width:0}
+.rail .cards img{pointer-events:none}
+#deck{font-size:17px;padding:6px 15px}
+.shade{position:absolute;inset:0;background:#142b2780;display:grid;place-items:center;z-index:6}
+.book{width:1344px;height:754px;background:#fafbf6;border-radius:8px;display:grid;grid-template-rows:48px 46px 1fr 30px;padding:20px 26px;gap:14px}
+.book h2{font-size:24px}.book button{padding:8px 14px}
+.book select{font:inherit;background:white;padding:8px;border:1px solid #9faea6;border-radius:4px;color:inherit}
+.book .line{gap:9px}
+.layout{display:grid;grid-template-columns:826px 1fr;gap:22px;min-height:0}
+.table{display:grid;grid-template-rows:44px 1fr;min-height:0}
+.rows,.detail{overflow:auto;scrollbar-color:#81988c #e4e9e3}
+.rows{scroll-snap-type:y proximity;scrollbar-gutter:stable;background:#fffefa}
+.book .tr{display:grid;grid-template-columns:2fr 84px 118px 94px 94px 94px;text-align:right;align-items:center;width:100%;height:51px;border-radius:0;border:0;border-bottom:1px solid #dde4db;padding:0 16px;font-variant-numeric:tabular-nums}
+.rows .tr{scroll-snap-align:start}.tr span:nth-child(-n+3){text-align:left}
+.book .th{height:44px;background:#e6ece3;font-size:16px;padding-right:31px}
+.tr.selected{background:#dcece4;box-shadow:inset 4px 0 #246454;font-weight:bold}
+.tr.locked{color:#768079;background:#f1f3ef}
+.tr.locked.selected{background:#e5ebe6;color:#41534c}
+.tr .fresh{color:#95501b}
+.detail{display:flex;flex-direction:column;gap:14px;background:#fffefa;border:1px solid #c8d4c9;border-radius:6px;padding:22px}
+.detail p{line-height:1.55}.detail small{line-height:1.5}
+.detail .stats{background:#233e37;color:white;padding:14px 18px;border-radius:5px;margin-top:auto}
+.stats .line{height:34px}.stats b{color:#ffe0a6}
+.detail h3{margin:0;font-size:19px}
+.detail details{line-height:1.6;overflow:auto;min-height:32px;scrollbar-color:#81988c #e4e9e3}.detail .stats{flex-shrink:0}.detail summary{cursor:pointer;color:#266450}
+.detail hr{width:100%;border:0;border-top:1px solid #dae1d9;margin:0}
 </style><aside>12　万神院草图<i></i>
-<button data-s="0">首次拜访</button><button data-s="1">部分解锁</button><button data-s="2">已安排拜访</button><button data-s="3">出征选神</button><button data-s="4">声望不足</button><button data-s="5">尚未落成</button><i></i></aside>
+<button data-s="0">首次拜访</button><button data-s="1">部分解锁</button><button data-s="2">已安排拜访</button><button data-s="3">出征选神</button><button data-s="4">声望不足</button><button data-s="5">尚未落成</button><button data-s="6">十座扩展</button><button data-s="7">神牌图鉴</button><i></i></aside>
 <div id="wrap"><main id="ui"></main></div><script src="quick-nav.js"></script><script>
 const $=id=>document.getElementById(id);
 const gods=[
@@ -46,9 +77,11 @@ const gods=[
 ];
 let mode,rep,open,visits,pending,pick,departure,current;
 function reset(s){
- mode=s;rep=[5,82,82,150,30,125][s];
+ expanded=s===6;start=0;mode=s;bookOpen=false;
+ const preview=s===7;if(expanded||preview)s=3;
+ rep=[5,82,82,150,30,125][s];
  open=[[],[0,1],[0,1],[0,1,2,3,5],[0],[0,1,2,3,5]][s];
- visits=[1,1,0,1,0,1][s];pending=s===2?2:null;pick=[0,2,2,1,0,4][s];departure=s===3;current=pending??-1;render()
+ visits=[1,1,0,1,0,1][s];pending=s===2?2:null;pick=[0,2,2,1,0,4][s];departure=mode===3;current=pending??-1;if(preview)pick=2;if(expanded)pick=5;render();if(preview)showBook()
 }
 const available=i=>open.includes(i)||pending===i;
 function reputation(){
@@ -58,7 +91,7 @@ function reputation(){
 }
 function card([id,name,hint],i){
  const known=available(i),off=departure&&(!known||pending!=null&&pending!==i);
- const status=pending===i?'拜访中':known?(departure&&current===i?'本局已选':'已解锁'):i===4?'尚未落成':pending==null&&visits?'可拜访':'未解锁';
+ const status=pending===i?'拜访中':known?(departure&&current===i?'本局已选':'&nbsp;'):i===4?'尚未落成':pending==null&&visits?'可拜访':'未解锁';
  return '<button data-id="'+i+'" title="'+hint+'" class="'+(pick===i?'marked':'')+'" aria-pressed="'+(pick===i)+'" '+(off?'disabled':'')+'><img alt="" class="temple '+(known?'':'unknown')+'" src="../../../assets/ui/pantheon/temple_'+id+(known?'':'_sil')+'.png">'+(known?'<img alt="" class="icon" src="../../../assets/ui/faith/'+id+'.png">':'')+'<b>'+(known?name:'？？？？')+'</b><small class="'+(status==='可拜访'||pending===i?'gold':'')+'">'+status+'</small></button>'
 }
 function info(){
@@ -75,13 +108,98 @@ function actions(){
  return (pick===4?'神殿尚未落成。':visits?'本次拜访将锁定下一局的信仰。':'提升万神院声望，完成对应的神殿委托可获得拜访机会。')+'<i></i><button id="visit" '+(ok?'class="action"':'disabled')+'>确认拜访</button>'
 }
 function render(){
- const bar=departure?'<h2>选择本局信仰</h2><i></i><small>'+(pending!=null?'本局已安排拜访':'选中神祇查看效果，确认后生效')+'</small>':'<b>万神院声望</b>'+reputation()+'<i></i>已解锁　<b>'+open.length+' / 6</b>　剩余拜访机会　<b>'+visits+'</b>';
- $('ui').innerHTML='<header>'+(departure?'<button id="back">← 万神院</button>':'<a href="base.html">← 基地</a>'+quickNav.trigger)+'<i></i><h1>'+(departure?'出征准备 · 选神':'万神院')+'</h1></header><article><div class="line bar">'+bar+'</div><div class="cards">'+gods.map(card).join('')+'</div><section>'+info()+'</section><footer>'+actions()+'</footer></article>';
+ const bar=departure?'<h2>选择本局信仰</h2><i></i><small>'+(pending!=null?'本局已安排拜访':'选中神祇查看效果，确认后生效')+'</small>':'<b>万神院声望</b>'+reputation()+'<i></i>已解锁　<b>'+open.length+' / '+(gods.length+(expanded?extraCount:0))+'</b>　剩余拜访机会　<b>'+visits+'</b>';
+ $('ui').innerHTML='<header>'+(departure?'<button id="back">← 万神院</button>':'<a href="base.html">← 基地</a>'+quickNav.trigger)+'<i></i><h1>'+(departure?'出征准备 · 选神':'万神院')+'</h1></header><article><div class="line bar">'+bar+'</div>'+rail()+'<section>'+info()+'</section><footer>'+(pick>=0&&pick!==4?'<button id="deck">查看神牌</button>':'')+actions()+'</footer></article>';
  document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('active',mode===+b.dataset.s))
 }
+
+// 神牌数据来自项目快照。使用情况和结算为布局样例，不写入档案。
+const data={"brute":[["god_brute_break","破甲","质变","",[],"每层怒气使伤害对护甲额外增效 2%，每层造成的伤害 +1%"],["god_brute_break_up","破甲（升级）","升级","god_brute_break",[],"每层怒气使伤害对护甲额外增效 4%，每层造成的伤害 +2%"],["god_brute_cornered","困兽","质变","",[],"每失去 1% 生命，所有属性 +0.5%"],["god_brute_cornered_up","困兽（升级）","升级","god_brute_cornered",[],"每失去 1% 生命，所有属性 +1%"],["god_brute_deathfight","死斗","质变","",[],"一场一次，生命首次归零后再撑 3 秒"],["god_brute_deathfight_up","死斗（升级）","升级","god_brute_deathfight",[],"死斗持续时间 +3 秒"],["god_brute_smite","神罚","质变","",[],"战前直接击败普通敌人，一局 2 次"],["god_brute_smite_up","神罚（升级）","升级","god_brute_smite",[],"现在可以在战前消耗 2 次使用次数直接击败非首领敌人，使用次数 +2"],["god_brute_burn","怒火中烧","质变","",[],"每 10 层怒气使攻击施加 1 层【灼伤】"],["god_brute_burn_up","怒火中烧（升级）","升级","god_brute_burn",[],"每 10 层怒气使攻击施加 2 层【灼伤】"],["god_brute_pain","痛觉残留","质变","",[],"受到的直接伤害的 50% 改为在 5 秒内持续生效"],["god_brute_pain_up","痛觉残留（升级）","升级","god_brute_pain",[],"受到的直接伤害的 90% 改为在 6 秒内持续生效"],["god_brute_blood","以血还血","质变","",[],"每累积获得 30 层怒气，随机一把武器立即发动一次攻击（不消耗耐力，不影响冷却）"],["god_brute_blood_up","以血还血（升级）","升级","god_brute_blood",[],"每累积获得 15 层怒气，随机一把武器立即发动一次攻击（不消耗耐力，不影响冷却）"],["god_brute_hate","恨意","质变","",[],"被施加负面效果时，立刻获得 1 层怒气"],["god_brute_hate_up","恨意（升级）","升级","god_brute_hate",[],"被施加负面效果时，以及负面效果触发时，立刻获得 1 层怒气"],["god_brute_armor","血甲","质变","",[],"受到伤害后，记录 3 秒内受到的所有伤害，时间结束后获得等于 50% 的护甲，有 10 秒冷却"],["god_brute_armor_up","血甲（升级）","升级","god_brute_armor",[],"现在还会记录造成的伤害；此技能获得的护甲被打穿后，恢复其 50% 的生命"],["god_brute_eat","啖肉吮血","质变","",[],"吞噬【血肉】获得本局有效的增益"],["god_brute_eat_up","啖肉吮血（升级）","升级","god_brute_eat",[],"可以进食【血肉】，按稀有度和格子获得本局有效的额外生命上限（每格 8 ×（稀有度 + 1）），以及一半的耐力上限"],["god_brute_persist","怒意延绵","基础","",[],"你的怒气持续时间减半，但每次受到伤害都会重置"],["god_brute_duration","记仇","基础","",[],"怒气持续时间 +0.5 秒"],["god_brute_haste","狂热","基础","",[],"每层怒气额外 +0.5% 急速"],["god_brute_damage","急躁","基础","",[],"每层怒气额外 +0.5% 伤害"],["god_brute_smite_more","神罚再现","基础","god_brute_smite",[],"神罚使用次数 +1"],["god_brute_regen","不灭","基础","",[],"每 10 层怒气生命回复 +1.8"],["god_brute_undying","不屈","基础","god_brute_deathfight",[],"死斗持续时间 +0.5 秒"],["god_brute_lifesteal","嗜血","基础","",[],"生命偷取 +2.5%（按攻击造成伤害的这一比例恢复生命）"],["god_brute_linger","余怒","基础","",[],"怒气消散后，重新施加原本层数 33% 的怒气"],["god_brute_laurel","血色桂冠","基础","",[],"战斗胜利后，你的生命上限或耐力上限 +10%"],["god_brute_exert","竭力","基础","",[],"耐力不足时消耗等量生命"],["god_brute_cornered_more","困兽犹斗","基础","god_brute_cornered",[],"【困兽】的叠加加成 +25%"],["god_brute_irate","易怒症","基础","",[],"获得的怒气 +10%"],["god_brute_sacrifice","献祭","基础","",[],"失去 2 点体力，立刻获得一张质变牌"]],"skill":[["god_skill_gap","寻隙","质变","",[],"每累积 5 层连击，下一次攻击无视护甲，造成的伤害 +30%"],["god_skill_gap_up","寻隙（升级）","升级","god_skill_gap",[],"每累积 4 层连击，下一次攻击无视护甲，造成的伤害 +50%"],["god_skill_stance","架势","质变","",[],"护甲完全挡下伤害时，获得 1 层连击"],["god_skill_stance_up","架势（升级）","升级","god_skill_stance",[],"护甲完全挡下伤害时，获得 2 层连击"],["god_skill_zanshin","残心","质变","",[],"连击清零时，随机 1 件武器额外攻击一次（不消耗耐力，不重置冷却）"],["god_skill_zanshin_up","残心（升级）","升级","god_skill_zanshin",[],"连击清零时，随机 2 件武器额外攻击一次（不消耗耐力，不重置冷却）"],["god_skill_press","破势","质变","",[],"攻击附带等同于连击层数 15% 的固定伤害"],["god_skill_press_up","破势（升级）","升级","god_skill_press",[],"攻击附带等同于连击层数 30% 的固定伤害"],["god_skill_fist","徒手大师","质变","",[],"若你的背包里没有任何武器，视为拥有【拳头】（伤害 6，耐力消耗 1，每 1 秒一次，受效果加成影响）"],["god_skill_fist_up","徒手大师（升级）","升级","god_skill_fist",[],"【拳头】的攻击变为两连击"],["god_skill_guard","以攻待守","质变","",[],"拥有至少 30 层连击时，获得 10 点格挡"],["god_skill_guard_up","以攻待守（升级）","升级","god_skill_guard",[],"拥有至少 30 层连击时，获得 20 点格挡"],["god_skill_qigong","气功","质变","",[],"每 7 次攻击，下一次攻击施加 1 层随机元素效果"],["god_skill_qigong_up","气功（升级）","升级","god_skill_qigong",[],"每 5 次攻击，下一次攻击施加 2 层随机元素效果"],["god_skill_edge","锋芒","质变","",[],"每层连击使暴击率 +0.5%"],["god_skill_edge_up","锋芒（升级）","升级","god_skill_edge",[],"每层连击使暴击率 +0.7%，暴击伤害 +1%"],["god_skill_carry","一气呵成","质变","",[],"战斗结束时，保留 33% 连击层数"],["god_skill_carry_up","一气呵成（升级）","升级","god_skill_carry",[],"战斗结束时，保留 66% 连击层数"],["god_skill_clumsy","大巧若拙","质变","",[],"连击清零时，对对手造成等同于连击层数 50% 的固定真实伤害"],["god_skill_clumsy_up","大巧若拙（升级）","升级","god_skill_clumsy",[],"连击清零时，对对手造成等同于连击层数 100% 的固定真实伤害，并使连击中断的武器立即额外攻击一次"],["god_skill_soft","化刚为巧","质变","",[],"暴击时不再造成额外伤害，而是额外攻击一次，造成 33% 的原本伤害"],["god_skill_soft_up","化刚为巧（升级）","升级","god_skill_soft",[],"暴击时不再造成额外伤害，而是额外攻击一次，造成 66% 的原本伤害"],["god_skill_steady","稳手","基础","",[],"层数清零时，保留至多 2 层"],["god_skill_ready","预备","基础","",[],"开战时，立即获得 3 层连击"],["god_skill_stream","流水","基础","",[],"每层额外急速 +0.5%"],["god_skill_cloud","行云","基础","",[],"至少拥有 10 层连击时，武器的耐力消耗 -5%"],["god_skill_parry","招架","基础","",[],"每累积 10 层连击，恢复 5 点护甲"],["god_skill_breath","回气","基础","",[],"清零时，每层恢复 1.8 点耐力"],["god_skill_vigor","气血","基础","",[],"清零时，每层恢复 1.8 点生命"],["god_skill_finish","收式","基础","",[],"每过 10 秒，下次攻击视为清零了连击层数"],["god_skill_poise","蓄势","基础","",[],"每过 3 秒，暴击率提升 5%，暴击后清零"],["god_skill_see","识破","基础","",[],"每层连击无视 1 点格挡与固定减伤"],["god_skill_fist_edge","拳锋","基础","god_skill_fist",[],"拳头基础伤害 +1"],["god_skill_fist_shadow","拳影","基础","god_skill_fist",[],"拳头每秒多攻击 0.1 次"],["god_skill_fist_flow","拳势","基础","god_skill_fist",[],"拳头每次攻击有 20% 概率获得一层额外的连击"],["god_skill_fist_intent","拳意","基础","god_skill_fist",[],"拳头的暴击率 +2%，暴击伤害 +4%"]],"sun":[["god_sun_sunbath","日光浴","质变","",["god_sun_moonbath"],"每在白昼经过一秒，获得 1 层【日光】（造成的伤害 +2%，生命回复 +1），非白昼时每秒失去 1 层"],["god_sun_sunbath_up","日光浴（升级）","升级","god_sun_sunbath",[],"每在白昼经过一秒，获得 2 层【日光】（造成的伤害 +2%，生命回复 +1），非白昼时每秒失去 1 层"],["god_sun_moonbath","月光浴","质变","",["god_sun_sunbath"],"每在黑夜经过一秒，获得 1 层【月光】（急速 +2%，耐力回复 +2），非黑夜时每秒失去 1 层"],["god_sun_moonbath_up","月光浴（升级）","升级","god_sun_moonbath",[],"每在黑夜经过一秒，获得 2 层【月光】（急速 +2%，耐力回复 +2），非黑夜时每秒失去 1 层"],["god_sun_eclipse","日蚀","质变","",["god_sun_lunar"],"现在白昼会被同时视为黑夜"],["god_sun_eclipse_up","日蚀（升级）","升级","god_sun_eclipse",[],"现在白昼会被同时视为黑夜，黑夜状态下急速再 +15%"],["god_sun_lunar","月蚀","质变","",["god_sun_eclipse"],"现在黑夜会被同时视为白昼"],["god_sun_lunar_up","月蚀（升级）","升级","god_sun_lunar",[],"现在黑夜会被同时视为白昼，白昼时造成的伤害再 +15%"],["god_sun_dusk","残阳","质变","",[],"进入黑夜后的前 1 秒也会被视为白昼"],["god_sun_dusk_up","残阳（升级）","升级","god_sun_dusk",[],"进入黑夜后的前 2 秒也会被视为白昼，此时白昼的加成每秒再增效 5%（保留到下一次继续累积）"],["god_sun_dawn","斜月","质变","",[],"进入白昼后的前 1 秒也会被视为黑夜"],["god_sun_dawn_up","斜月（升级）","升级","god_sun_dawn",[],"进入白昼后的前 2 秒也会被视为黑夜，此时黑夜的加成每秒再增效 5%（保留到下一次继续累积）"],["god_sun_shift","星移斗转","质变","",[],"每转变一次，你的所有属性 +1%，本局有效"],["god_sun_shift_up","星移斗转（升级）","升级","god_sun_shift",[],"每转变一次，你的所有属性 +1%，日夜时长缩短 1%，本局有效"],["god_sun_blaze","大日炎炎","质变","",[],"白昼时，对手每秒获得 1 层【灼伤】"],["god_sun_blaze_up","大日炎炎（升级）","升级","god_sun_blaze",[],"白昼时，对手每秒获得 2 层【灼伤】"],["god_sun_frost","微月澹澹","质变","",[],"黑夜时，对手每秒获得 1 层【寒冷】"],["god_sun_frost_up","微月澹澹（升级）","升级","god_sun_frost",[],"黑夜时，对手每秒获得 2 层【寒冷】"],["god_sun_contrast","非黑即白","质变","",[],"白昼时每秒急速 +3%，黑夜时每秒造成的伤害 +3%，直到变换"],["god_sun_contrast_up","非黑即白（升级）","升级","god_sun_contrast",[],"白昼时每秒急速 +6%，黑夜时每秒造成的伤害 +6%，直到变换"],["god_sun_rise","日出当作","质变","",[],"进入白昼时，获得 90 点生命上限和 50 点耐力上限（当前值同量增加），本场内可无限叠加"],["god_sun_rise_up","日出当作（升级）","升级","god_sun_rise",[],"进入白昼时，获得 175 点生命上限和 100 点耐力上限（当前值同量增加），本场内可无限叠加"],["god_sun_rest","日落当息","质变","",[],"黑夜时，你的所有冷却暂停，每秒恢复生命上限的 2%"],["god_sun_rest_up","日落当息（升级）","升级","god_sun_rest",[],"黑夜时，你的所有冷却暂停，每秒恢复生命上限的 3%，且受【加速】影响"],["god_sun_eternal_day","永日不落","质变","",[],"白昼状态下，你的所有属性 +100%，战斗双方每秒获得 5 层【灼伤】；你的下一张质变牌必定是此牌的升级"],["god_sun_eternal_day_up","永日不落（升级）","升级","god_sun_eternal_day",[],"白昼状态下，你的所有属性 +1000%，战斗双方每秒获得 20 层【灼伤】；你的其他质变牌失效且无法获得其他质变牌"],["god_sun_eternal_night","永夜难明","质变","",[],"黑夜时，对手的所有属性 −50%，战斗双方每秒失去 3.5 点生命上限；你的下一张质变牌必定是此牌的升级"],["god_sun_eternal_night_up","永夜难明（升级）","升级","god_sun_eternal_night",[],"黑夜时，对手的所有属性 −99%，战斗双方每秒失去 35 点生命上限；你的其他质变牌失效且无法获得其他质变牌"],["god_sun_longday","日长夜短","基础","",[],"白昼时长 +20%，黑夜时长 -20%（按原本的时长算，可以降到 0）"],["god_sun_longnight","长夜促昼","基础","",[],"黑夜时长 +20%，白昼时长 -20%（按原本的时长算，可以降到 0）"],["god_sun_faster","更迭","基础","",[],"转换速度 +20%（白昼、黑夜时长 ×0.8）"],["god_sun_slower","永恒","基础","",[],"转换速度 -20%（白昼、黑夜时长 ×1.25）"],["god_sun_fullmoon","满月","基础","",[],"黑夜急速 +5%"],["god_sun_dawnlight","黎明","基础","",[],"进入白昼时，恢复生命上限 20% 的生命"],["god_sun_dusklight","黄昏","基础","",[],"进入黑夜时，恢复耐力上限 20% 的耐力"],["god_sun_stars","众星","基础","",[],"每经过一次变换，点亮一颗【星辰】，本局结算时每颗换 2 枚钱"],["god_sun_noon","正午","基础","",[],"白昼时造成的伤害 +5%"],["god_sun_veil","夜幕","基础","",[],"黑夜状态下，盾的格挡值 +20%（多张连乘）"],["god_sun_humble","谦恭","基础","",[],"受到和造成的伤害 -3%"],["god_sun_miracle","奇迹","基础","",[],"拿到时，背包里随机一件素材变成同类更高稀有度的随机素材（传说的不变）"]],"nature":[["god_nature_decay","凋零","质变","",[],"对手获得枯萎时，失去层数 33% 的生命上限"],["god_nature_decay_up","凋零（升级）","升级","god_nature_decay",[],"对手获得枯萎时，失去层数 66% 的生命上限"],["god_nature_grow","生长","质变","",[],"战斗结束时，获得你新生层数 10% 的生命上限（本局有效）"],["god_nature_grow_up","生长（升级）","升级","god_nature_grow",[],"战斗结束时，获得你新生层数 25% 的生命上限（本局有效）"],["god_nature_guard","护佑","质变","",[],"每 10 秒，移除你的所有新生，获得等同于层数 50% 的护甲"],["god_nature_guard_up","护佑（升级）","升级","god_nature_guard",[],"每 8 秒，消耗你一半的新生，每消耗 1 层获得 2 点护甲"],["god_nature_reap","收割","质变","",[],"10 秒后，对手获得枯萎 50% 层数的【收割】，对手生命降至【收割】层数以下时立即被击败"],["god_nature_reap_up","收割（升级）","升级","god_nature_reap",[],"10 秒后，对手获得枯萎 100% 层数的【收割】，对手生命降至【收割】层数以下时立即被击败"],["god_nature_bounty","丰饶","质变","",[],"战斗中溢出的恢复量会提升等量的临时生命上限"],["god_nature_bounty_up","丰饶（升级）","升级","god_nature_bounty",[],"战斗中溢出的恢复量会提升等量的临时生命上限，其中 50% 变为本局有效"],["god_nature_cycle","轮回","质变","",[],"你每获得 5 层新生，使对手获得 1 层枯萎；对手每获得 5 层枯萎，使你获得 1 层新生"],["god_nature_cycle_up","轮回（升级）","升级","god_nature_cycle",[],"你每获得 5 层新生，使对手获得 2 层枯萎；对手每获得 5 层枯萎，使你获得 2 层新生"],["god_nature_rejuv","回春","基础","",[],"战斗中，每 2 秒获得 1 层【回春】。背包里每有 4 格药品或药材，额外获得 1 层。"],["god_nature_poison","毒气","基础","",[],"战斗中，每 2 秒对对手施加 1 层中毒"],["god_nature_food","食补","基础","",[],"开战时，棋盘上的食材每格增加 3.5 点生命上限。吃下后仍在生效的食物也按原来的格数计算。"],["god_nature_herb","药补","基础","",[],"开战时，每格药品或药材提供 2 点耐力上限"],["god_nature_survive","求生本能","基础","",[],"首次生命低于生命上限的 50% 时，立即恢复生命上限 30% 的生命"],["god_nature_wane","枯荣","质变","",[],"战斗结束时，获得对手枯萎层数 10% 的随机增益（每 20 点 1 层，至少 1 层；本局有效）"],["god_nature_wane_up","枯荣","升级","god_nature_wane",[],"战斗结束时，获得对手枯萎层数 25% 的随机增益（本局有效）"],["god_nature_seed","初种","质变","",[],"累积获得 100 点新生后进化（可以跨多场战斗累积，战斗结算后进化）"],["god_nature_near","亲近自然","质变","",[],"进入非战斗节点时，下次开战时获得 35 点临时生命上限，可叠加"],["god_nature_near_up","亲近自然","升级","god_nature_near",[],"进入非战斗节点时，下次开战时获得 70 点临时生命上限，可叠加"],["god_nature_breed","育种","质变","",[],"背包内的种子道具生长速度翻倍"],["god_nature_breed_up","育种","升级","god_nature_breed",[],"背包内的种子道具生长速度翻倍，长成的种子道具急速 +50%"],["god_nature_talk","动物交谈","基础","",[],"遭遇野兽时可以不战斗，改为获得一件随机自然系道具"],["god_nature_harvest","收获","质变","",[],"战斗结束时，你每有 40 层新生，地上随机掉落一个自然系道具"],["god_nature_harvest_up","收获","升级","god_nature_harvest",[],"战斗结束时，你每有 30 层新生，地上随机掉落一个自然系道具，稀有度更高"],["god_nature_seed_2","幼芽","基础","",[],"可以选择继续培育或者采摘：采摘获得一件稀有自然道具，初种放回质变牌池；继续培育累积 200 点新生后进化"],["god_nature_seed_3","新蕊","基础","",[],"可以选择继续培育或者采摘：采摘获得一件史诗自然道具，初种放回质变牌池；继续培育累积 500 点新生后进化"],["god_nature_seed_4","硕果","基础","",[],"获得一件传说自然道具，初种放回质变牌池"],["god_nature_seed_keep","继续培育","基础","",[],"继续积累新生，长到下一阶"],["god_nature_seed_pick","采摘","基础","",[],"现在摘下，得一件自然道具，初种放回质变牌池"],["god_nature_herb_sense","药材感知","基础","",[],"获得一个随机药材，下次通过此牌获得的药材稀有度可能更高"],["god_nature_food_sense","食材感知","基础","",[],"获得一个随机食材，下次通过此牌获得的食材稀有度可能更高"],["god_nature_tough","坚韧","基础","",[],"恢复 1 点体力，若已满增加 1 点上限"],["god_nature_sow","培育","基础","",[],"获得一颗随机种子"]],"earth":[["god_earth_toil","苦劳","质变","",[],"每进入一个新节点，获得等同于负重的金钱"],["god_earth_toil_up","苦劳（升级）","升级","god_earth_toil",[],"每进入一个新节点，获得等同于负重200%的金钱"],["god_earth_train","锻炼","质变","",[],"每进入一个新节点，耐力或生命上限增加等同于【大地】数量50%的数值"],["god_earth_train_up","锻炼（升级）","升级","god_earth_train",[],"每进入一个新节点，耐力或生命上限增加等同于【大地】数量100%的数值"],["god_earth_rock","磐石","质变","",[],"每件【大地】开战时提供 格子数 × 8 的护甲，同时重量 +50%"],["god_earth_rock_up","磐石（升级）","升级","god_earth_rock",[],"每件【大地】开战时提供 格子数 × 16 的护甲，同时重量 +50%"],["god_earth_sky","天光","质变","",[],"每件【穹顶】开战时造成 格子数 × 5 的真实伤害"],["god_earth_sky_up","天光（升级）","升级","god_earth_sky",[],"每件【穹顶】开战时造成 格子数 × 10 的真实伤害"],["god_earth_pillar","支柱","质变","",[],"每件非【穹顶】且非【大地】道具成为【支柱】，每件【支柱】在开战时提供 5 层随机增益"],["god_earth_pillar_up","支柱（升级）","升级","god_earth_pillar",[],"每件【支柱】提供10层随机增益"],["god_earth_light","举重若轻","质变","",[],"所有武器重量越重，耐力消耗越低"],["god_earth_light_up","举重若轻（升级）","升级","god_earth_light",[],"所有武器重量越重，耐力消耗越低，并获得额外的急速"],["god_earth_practice","修行","质变","",[],"每进入一个新节点，获得等同于负重盈余的经验值"],["god_earth_practice_up","修行（升级）","升级","god_earth_practice",[],"每进入一个新节点，获得等同于负重盈余200%的经验值，满级时，此牌变为一次选择质变牌的机会"],["god_earth_myriad","万象","质变","",[],"本局每进入过一个不同类型的节点，获得的经验+10%，获得的金钱+10%"],["god_earth_myriad_up","万象（升级）","升级","god_earth_myriad",[],"增益翻倍，满级时经验增益的一半变为金钱增益"],["god_earth_grounded","脚踏实地","基础","",[],"每有一件【大地】，开战时获得 1 层随机增益"],["god_earth_vital","生机","基础","",[],"获得等同于【大地】数量 90% 的生命回复"],["god_earth_strive","自强不息","基础","",[],"每有一件【穹顶】，开战时造成的伤害 +1%"],["god_earth_ram","冲撞","基础","",[],"开战时，造成等同于道具数的固定伤害"],["god_earth_heavy","万钧","基础","",[],"开战时，造成等同于负重的固定伤害"],["god_earth_thick","厚实","基础","",[],"开战时，获得等同于最大道具格子数的格挡"],["god_earth_quake","反震","基础","",[],"受到攻击时，对对手造成等同于【大地】数量的真实伤害，有 6 秒冷却"],["god_earth_jade","玉石俱焚","基础","",[],"开战时，消耗最高价的道具并造成等同于其价值的伤害；若该道具为堆叠的大地结晶，则消耗一半堆叠数量"],["god_earth_pillar_sky","擎天一柱","基础","god_earth_pillar",[],"开战时，每有一件【支柱】，对对手施加 1 层随机元素"],["god_earth_ranges","层峦","基础","",[],"开战时，每有一对【穹顶】和【大地】，你抵挡一次接下来的攻击"],["god_earth_sisyphus","西西弗斯","基础","",[],"进入旧节点时，所有属性在局内+1%"],["god_earth_stone","基石","质变","",[],"进入新节点时，随机一个【大地】成为【基石】，【基石】无法被移动、丢弃或合成，每件【基石】根据类型和稀有度提供增益"],["god_earth_stone_up","基石（升级）","升级","god_earth_stone",[],"每件【基石】提供的增益翻倍"],["god_earth_echo","大地共鸣","质变","",[],"每次在材料节点搜索时，额外掉落一件道具，并根据稀有度获得经验值"],["god_earth_echo_up","大地共鸣（升级）","升级","god_earth_echo",[],"每次在材料节点搜索时，额外掉落两件道具，并根据稀有度获得经验值"],["god_earth_dig","发掘","基础","",[],"立刻进行一次符合当前地图材料倾向的搜索"],["god_earth_select","甄选","基础","",[],"三选一获得一件稀有度至少为【稀有】的材料道具"],["god_earth_gem","宝石化","基础","",[],"随机使一件道具价值和重量翻倍，优先选择【大地】【穹顶】以外的道具"],["god_earth_select_0","甄选","基础","",[],""],["god_earth_select_1","甄选","基础","",[],""],["god_earth_select_2","甄选","基础","",[],""],["god_earth_tunnel","密道","基础","",[],"获得一次【穿行】"],["god_earth_camp","驻扎","基础","",[],"获得一次【扎营】"],["god_earth_compress","压缩","基础","",[],"可以在祭坛将道具压缩为【大地结晶】，数量取决于道具原本价值"],["god_earth_refine","提炼","基础","god_earth_compress",[],"使【大地结晶】的价值和重量+1"]]};
+const hidden=k=>/^god_(earth_select_[012]|nature_seed_(2|3|4|keep|pick))$/.test(k);
+const statusNames=['全部','使用过','已解锁未使用','未解锁'];
+const rate=(n,d)=>d?(100*n/d).toFixed(1).replace(/\.0$/,'')+'%':'—';
+let library=[],filter=0,type='全部',bookOpen=false;
+function cardsFor(i){
+ const deck=data[gods[i][0]]||[];
+ return deck.filter(a=>!hidden(a[0])).map(([k,name,kind,pre,exclude,text],j)=>{
+  const sample=(id,n)=>!available(i)?3:id==='god_nature_seed'?1:n%10===3||n%10===9?3:[2,6,7].includes(n%10)?2:1;
+  const parent=kind==='升级'?deck.filter(a=>!hidden(a[0])).findIndex(a=>a[0]===pre):-1;
+  const state=Math.max(sample(k,j),parent<0?1:sample(pre,parent));
+  const runs=state===1?(j===0?20:kind==='升级'?2:3+(j*17)%37):0;
+  const picks=runs+(runs&&kind==='基础'?j%7:0);
+  const win=Math.floor(runs*(j===0 ? 0.7 :(35+j*9%59)/100)),clear=Math.floor(win*(j===0 ? 0.36 :(j*13%80)/100));
+  return {k,name,kind,pre,exclude,text,state,runs,picks,win,clear}
+ })
+}
+function showBook(){
+ library=cardsFor(pick);filter=0;type='全部';bookOpen=true;
+ for(const el of $('ui').children)el.inert=true;
+ $('ui').insertAdjacentHTML('beforeend','<div class="shade"><div class="book" role="dialog" aria-modal="true" aria-label="神牌图鉴"><div class="line"><h2>'+(available(pick)?'<img alt="" src="../../../assets/ui/faith/'+gods[pick][0]+'.png">'+gods[pick][1]:'未解锁神殿')+'　·　神牌图鉴</h2><i></i><small>战绩示例</small><button id="closeBook">关闭　×</button></div><div class="line" id="filters"></div><div class="layout"><div class="table"><div class="tr th"><span>卡牌名称</span><span>类型</span><span>状态</span><span>选择次数</span><span>胜率</span><span>通关率</span></div><div class="rows" id="rows"></div></div><div class="detail" id="detail"></div></div><small>胜率按成功撤离计算，通关率仅计击败 Boss 后通过该胜利撤离的局。分母为选过该牌的已结算局数，同局重复选牌只增加选择次数。</small></div></div>');
+ drawBook();$('closeBook').focus()
+}
+function closeBook(){
+ document.querySelector('.shade')?.remove();bookOpen=false;
+ for(const el of $('ui').children)el.inert=false;
+ $('deck')?.focus({preventScroll:true})
+}
+function drawBook(){
+ const subset=library.filter(c=>type==='全部'||c.kind===type);
+ const rows=subset.filter(c=>!filter||c.state===filter);
+ $('filters').innerHTML=statusNames.map((s,i)=>'<button data-state="'+i+'" class="'+(filter===i?'active':'')+'">'+s+'　'+subset.filter(c=>!i||c.state===i).length+'</button>').join('')+'<i></i><select id="type" aria-label="卡牌类型">'+['全部','基础','质变','升级'].map(t=>'<option value="'+t+'" '+(type===t?'selected':'')+'>'+(t==='全部'?'全部类型':t+'牌')+'</option>').join('')+'</select>';
+ $('type').onchange=e=>{type=e.target.value;drawBook()};
+ $('rows').innerHTML=rows.map(c=>'<button class="tr '+(c.state===3?'locked':'')+'" data-key="'+c.k+'"><span>'+(c.state===3?'？？？？':c.name)+'</span><span>'+c.kind+'</span><span class="'+(c.state===2?'fresh':'')+'">'+(c.state===2?'未使用':statusNames[c.state])+'</span><span>'+(c.state===3?'—':c.picks)+'</span><span>'+rate(c.win,c.runs)+'</span><span>'+rate(c.clear,c.runs)+'</span></button>').join('')||'<p style="padding:30px">暂无符合条件的卡牌</p>';
+ $('rows').scrollTop=0;detail(rows[0]?.k)
+}
+function detail(id){
+
+ document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('selected',b.dataset.key===id));
+ const c=library.find(a=>a.k===id),d=$('detail');d.scrollTop=0;
+ if(!c){d.textContent='更换筛选条件可查看其他卡牌。';return}
+ const label=k=>{const a=library.find(r=>r.k===k);return a&&a.state!==3?a.name:'？？？？'};
+ const head='<small>'+c.kind+'牌　/　'+statusNames[c.state]+'</small><h2>'+label(c.k)+'</h2><hr>';
+ if(c.state===3){d.innerHTML=head+'<p>'+(available(pick)?'解锁后可查看完整牌面和使用记录。':'拜访神殿后可查看已开放的神牌。')+'</p>';return}
+ let more=c.pre?'<small>前置　'+label(c.pre)+'</small>':'';
+ if(c.exclude.length)more+='<small>互斥　'+c.exclude.map(label).join('、')+'</small>';
+ if(c.k==='god_nature_seed')more+='<details><summary>查看培育阶段和分支</summary>'+data.nature.filter(a=>hidden(a[0])).map(a=>'<p><b>'+a[1]+'</b>　'+a[5]+'</p>').join('')+'</details>';
+ if(c.k==='god_earth_select')more+='<small>三张候选材料牌按当局生成，合并展示在「甄选」下。</small>';
+ const stat=(l,v)=>'<div class="line">'+l+'<i></i><b>'+v+'</b></div>';
+ d.innerHTML=head+'<p>'+c.text+'</p>'+more+'<div class="stats">'+stat('选择次数',c.picks+' 次')+stat('选过此牌的对局',c.runs+' 局')+stat('成功撤离',c.runs?c.win+' 局　'+rate(c.win,c.runs):'—')+stat('Boss 胜利撤离',c.runs?c.clear+' 局　'+rate(c.clear,c.runs):'—')+'</div>'
+}
+
+let start=0,expanded=false;
+const extraCount=4,visible=6;
+const limit=()=>gods.length+extraCount-visible;
+function rail(){
+ const list=expanded?gods.concat(Array.from({length:extraCount},(_,j)=>['mock','预留神殿 '+(7+j)])):gods;
+ if(!expanded&&gods.length<=visible)return '<div class="cards">'+gods.map(card).join('')+'</div>';
+ return '<div class="rail"><button id="prev" aria-label="上一座" '+(!start?'disabled':'')+'>‹</button><div class="cards">'+list.map((g,i)=>i<6?card(g,i):'<button disabled><img class="temple unknown" alt="" src="../../../assets/ui/pantheon/temple_'+gods[i-6][0]+'_sil.png"><b>'+g[1]+'</b><small>扩展示意</small></button>').slice(start,start+visible).join('')+'</div><button id="next" aria-label="下一座" '+(start>=limit()?'disabled':'')+'>›</button></div>'
+}
+function shift(n){const x=Math.min(limit(),Math.max(0,start+n));if(x!==start){start=x;render()}}
+let drag=null,suppress=false;
+document.addEventListener('wheel',e=>{
+ if(!e.target.closest('.rail .cards')||e.ctrlKey)return;
+ e.preventDefault();shift(Math.sign(e.deltaY||e.deltaX))
+},{passive:false});
+document.addEventListener('pointerdown',e=>{
+ suppress=false;
+ if(e.button===0&&e.target.closest('.rail .cards'))drag=e.clientX
+});
+document.addEventListener('pointermove',e=>{
+ if(drag==null||!(e.buttons&1))return;
+ const dist=drag-e.clientX;if(Math.abs(dist)>$('ui').getBoundingClientRect().width/12){suppress=true;shift(Math.sign(dist));drag=e.clientX}
+});
+document.addEventListener('pointerup',()=>drag=null);
+document.addEventListener('pointercancel',()=>drag=null);
 document.onclick=e=>{
+ if(suppress&&e.detail){suppress=false;return}
+ if(e.target.matches('.shade'))return closeBook();
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s!=null)return reset(+b.dataset.s);
+ if(b.id==='deck')return showBook();
+ if(b.id==='closeBook')return closeBook();
+ if(b.dataset.state!=null){filter=+b.dataset.state;drawBook();return}
+ if(b.dataset.key)return detail(b.dataset.key);
+ if(b.id==='next'||b.id==='prev')return shift(b.id==='next'?1:-1);
  if(b.dataset.id!=null)pick=+b.dataset.id;
  else if(b.id==='visit'){pending=current=pick;visits--}
  else if(b.id==='leave'){departure=true;pick=pending??pick}
@@ -91,7 +209,7 @@ document.onclick=e=>{
  else return;
  render()
 };
-onkeydown=e=>{if(e.key==='Escape'){if(departure)$('back').click();else location.href='base.html'}};
+onkeydown=e=>{if(e.key==='Escape'){if(bookOpen)closeBook();else if(departure)$('back').click();else location.href='base.html'}};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
-reset(1);onresize=fit;fit();
+reset(7);onresize=fit;fit();
 </script></html>
