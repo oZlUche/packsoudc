@@ -98,6 +98,14 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.percent = StatMath.mul(packet.percent, StatMath.from_percent(maxi(0, 100 - packet.ignore_reduction)))     # 388 破甲升级：减伤少算几成
 	if packet.percent != 0:
 		amount = StatMath.mul(amount, StatMath.ONE + packet.percent)
+	if victim.pendulum_cut > 0:
+		packet.pendulum = PendulumPhase.apply(ctx.now, packet, pure)
+		if packet.pendulum != 0:
+			# 对照同击不含换向时的固定减伤，识破和零下限均按原规则。
+			var base_flat := packet.flat - packet.pendulum
+			if base_flat < 0 and packet.ignore_flat > 0:
+				base_flat += mini(packet.ignore_flat, -base_flat)
+			packet.pendulum_before = maxi(0, amount + base_flat)
 	var see := packet.ignore_flat
 	if see > 0 and packet.flat < 0:
 		var cut := mini(see, -packet.flat)
@@ -106,6 +114,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	amount += packet.flat
 	# 减伤减到头就是 0：固定减伤（塔盾 -4 挨一把 3 点的匕首）不能把伤害减成治疗 —— 变治疗只有 invert 一条路（作者反馈 085）
 	amount = maxi(0, amount)
+	if packet.pendulum != 0:
+		packet.pendulum_after = amount
 	if packet.inverted:
 		amount = -amount
 	# 格挡只动伤害，不动治疗。106 第八节（作者定）：**只减直接伤害**（武器造成的），
@@ -276,6 +286,10 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		payload[COUNTER] = true     # P04-4（A9）：这一下是「挨打后」连带出手打的（反击）
 	if packet.element_immune:
 		payload["immune"] = true     # 426：元素之躯免疫的（战斗画面飘「免疫」）
+	if packet.pendulum != 0:
+		payload["pendulum"] = packet.pendulum
+		payload["pendulum_before"] = packet.pendulum_before
+		payload["pendulum_after"] = packet.pendulum_after
 	ctx.emit(BattleEvent.DAMAGE, packet.victim_side(), payload)
 
 

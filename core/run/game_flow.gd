@@ -1849,11 +1849,11 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ticket_used and (meta == null or meta.ticket_count(preset_ticket) <= 0):
 		return null
 	var cash := clampi(carry_funds, 0, (meta.funds - cost) if meta != null else 0)
-	var ruins_seen: Variant = null
-	if chapter.id == &"free_mode" and spawn_id >= 0 and character != null and difficulty != null \
+	var core_seen: Variant = null
+	if chapter.id in [&"free_mode", &"clockwork_hourglass"] and spawn_id >= 0 and character != null and difficulty != null \
 			and preset == null and loadout == null and meta != null and meta.core_clears.has(chapter.id):
-		ruins_seen = CoreEncounter.journal(meta.core_journal).get("free_mode", {})
-	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken, ruins_seen)
+		core_seen = CoreEncounter.journal(meta.core_journal).get(String(chapter.id), {})
+	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken, core_seen)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
