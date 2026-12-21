@@ -1,0 +1,235 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q31_core、test_q31_journal、test_q39_caravan、test_q41_eve」的套件：5 个
+Q31 free_mode ascension_11 zh core_guardian 开场格挡：每次物理攻击最多减免 8.75 点
+Q31 free_mode ascension_11 en core_guardian Opening block: up to 8.75 per physical hit
+Q31 free_mode ascension_12 zh core_guardian 开场格挡：每次物理攻击最多减免 8.75 点
+首领生命≤50% 时最多回复 108.0 点生命一次。先击败守卫可取消。
+Q31 free_mode ascension_12 en core_guardian Opening block: up to 8.75 per physical hit
+Boss at ≤50% HP: heals up to 108.0 HP once. Defeat the guard first to prevent it.
+Q31 clockwork_hourglass ascension_11 zh great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 clockwork_hourglass ascension_11 en great_clock Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+Q31 clockwork_hourglass ascension_12 zh great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+首领生命≤50% 时护甲上限 +60.0，持续 8.0 秒，仅一次。先击败守卫可取消。
+Q31 clockwork_hourglass ascension_12 en great_clock Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+Boss at ≤50% HP: +60.0 max armor for 8.0s once. Defeat the guard first to prevent it.
+Q31 free_mode seed=5 detour=false guard=13 core=0 spawn=2
+Q31 winner=0 block=8.75 triggers=1 events=145 phase=1
+Q31 free_mode seed=5 detour=false guard=13 core=0 spawn=2
+before core 43 screen=2 intel=开场格挡：每次物理攻击最多减免 8.75 点
+首领生命≤50% 时最多回复 108.0 点生命一次。先击败守卫可取消。
+Q31 winner=0 block=8.75 triggers=1 events=145 phase=1
+Q31 free_mode seed=5 detour=true guard=13 core=0 spawn=2
+after guard <null> screen=2 at=13
+Q31 winner=0 block=8.75 triggers=0 events=145 phase=1
+Q31 free_mode seed=5 detour=true guard=13 core=0 spawn=2
+after guard <null> screen=2 at=13
+before core 43 screen=2 intel=开场格挡：每次物理攻击最多减免 8.75 点
+Q31 winner=0 block=8.75 triggers=0 events=145 phase=1
+Q31 clockwork_hourglass seed=5 detour=false guard=14 core=34 spawn=3
+Q31 winner=0 block=10.5 triggers=1 events=250 phase=1
+Q31 clockwork_hourglass seed=5 detour=false guard=14 core=34 spawn=3
+before core 17 screen=2 intel=开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+首领生命≤50% 时护甲上限 +60.0，持续 8.0 秒，仅一次。先击败守卫可取消。
+Q31 winner=0 block=10.5 triggers=1 events=250 phase=1
+Q31 clockwork_hourglass seed=5 detour=true guard=14 core=34 spawn=3
+after guard <null> screen=2 at=14
+Q31 winner=0 block=10.5 triggers=0 events=238 phase=1
+Q31 clockwork_hourglass seed=5 detour=true guard=14 core=34 spawn=3
+after guard <null> screen=2 at=14
+before core 18 screen=2 intel=开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 winner=0 block=10.5 triggers=0 events=238 phase=1
+Q39 free_mode seed=6 spawn=4 stop=24 deadline=4 visit=false
+Q39 bypass [4, 3, 13, 23, 22] actions=4 extracted=true
+Q39 free_mode seed=6 spawn=4 stop=24 deadline=4 visit=true
+Q39 arrival [4, 14, 24] actions=3 screen=2 pending=[]
+Q39 buy ration uid=12 price=5 wallet=500 -> 495 source={ "source": "shop", "def": "ration" }
+Q39 exit [4, 14, 24, 23, 22] actions=6 extracted=true
+Q39 returned [&"shortsword", &"salve", &"bandage", &"ration", &"ration", &"rope_coil", &"blood_tusk"]
+Q39 clockwork_hourglass seed=1 spawn=3 stop=11 deadline=5 visit=false
+Q39 bypass [3, 7, 10, 13, 15, 17, 19, 22, 24, 27, 31, 32] actions=13 extracted=true
+Q39 clockwork_hourglass seed=1 spawn=3 stop=11 deadline=5 visit=true
+Q39 arrival [3, 7, 10, 11] actions=3 screen=2 pending=[]
+Q39 buy smoky_crystal uid=21 price=12 wallet=512 -> 500 source={ "source": "shop", "def": "smoky_crystal" }
+Q39 exit [3, 7, 10, 11, 14, 16, 18, 20, 24, 27, 31, 32] actions=16 extracted=true
+Q39 returned [&"shortsword", &"salve", &"bandage", &"ration", &"brass_plating", &"brass_gear", &"smoky_crystal", &"brass_plating", &"mainspring", &"brass_gear"]
+Q31 UI zh [color=#fa8a86]看守[/color]
+生命 384
+带着 15 件：皮革包、粗麻袋、粗麻袋、长条包、小背包、腰包、圆盾、长剑、长剑、制式短剑、鸢盾、伤药、蛇胆、麻绳卷、致密玄武岩
+开场格挡：每次物理攻击最多减免 9.0 点
+Q31 UI en [color=#fa8a86]Warden[/color]
+Health 384
+Carrying 15 items: Leather Bag, Burlap Sack, Burlap Sack, Long Bag, Small Bag, Fanny Pack, Round Shield, Longsword, Longsword, Issue Shortsword, Kite Shield, Salve, Viper Gall, Rope Coil, Dense Basalt
+Opening block: up to 9.0 per physical hit
+Q31 UI zh [color=#fa8a86]大钟[/color]
+生命 1176
+带着 10 件：钟摆刃、钟摆刃、铆接护板、铆接护板、铆接护板、主发条、主发条、蒸汽阀、蒸汽阀、黄铜齿轮
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 UI en [color=#fa8a86]Great Clock[/color]
+Health 1176
+Carrying 10 items: Pendulum Blade, Pendulum Blade, Riveted Plating, Riveted Plating, Riveted Plating, Mainspring, Mainspring, Steam Vent, Steam Vent, Brass Gear
+Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+J25 clockwork_hourglass ascension_12 spawn=3 core=25 items=[&"bag_leather", &"bag_leather"]
+J25 step 7 search
+J25 step 7 search
+J25 step 10 shop
+J25 step 12 rest
+J25 step 12 rest
+J25 step 25 core
+J25 winner=1 facts={ "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } actual block=105000 actions=6
+J25 after 8 { "clockwork_hourglass": { "great_clock": { "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } } } false
+J25 outcome clockwork_hourglass skip=true coins=0 first=[] cargo=["bag_leather", "bag_leather", "chana", "shortsword"] events=21
+J25 journal ["机关沙漏 · 大钟 · 免疫中毒 · 免疫流血 · 本场单次物理格挡最高 10.5 点"] funds=0 clear=[]
+WARNING: MetaState.absorb: run-ID 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2294)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+J25 clockwork_hourglass ascension_12 spawn=3 core=25 items=[&"bag_leather", &"bag_leather"]
+J25 step 7 search
+J25 step 7 search
+J25 step 10 shop
+J25 step 12 rest
+J25 step 12 rest
+J25 step 25 core
+J25 winner=1 facts={ "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } actual block=105000 actions=6
+J25 after 8 { "clockwork_hourglass": { "great_clock": { "chapter": "clockwork_hourglass", "enemy": "great_clock", "poison": true, "bleed": true, "block": 105000 } } } false
+J25 outcome clockwork_hourglass skip=false coins=0 first=[] cargo=["bag_leather", "bag_leather", "chana", "shortsword"] events=21
+J25 journal ["机关沙漏 · 大钟 · 免疫中毒 · 免疫流血 · 本场单次物理格挡最高 10.5 点"] funds=0 clear=[]
+WARNING: MetaState.absorb: run-ID 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2294)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+J25 free_mode normal spawn=1 core=0 items=[&"bag_leather", &"bag_leather"]
+J25 step 8 battle
+J25 step 15 battle
+J25 step 16 rest
+J25 step 16 rest
+J25 step 22 elite
+J25 step 0 core
+J25 winner=0 facts={ "chapter": "free_mode", "enemy": "warden", "block": 90000 } actual block=90000 actions=6
+J25 after 8 { "free_mode": { "warden": { "chapter": "free_mode", "enemy": "warden", "block": 90000 } } } true
+J25 outcome free_mode skip=true coins=200 first=[&"free_mode"] cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "belt_potion", "bonesplit_claw", "chana", "clay_bowls", "dense_basalt", "duelist_rapier", "flint", "hand_axe", "hand_axe", "knife", "knife", "poison_vial", "rope_coil", "rope_coil", "salve", "salve", "shortsword", "shortsword", "viper_gall"] events=8
+J25 journal ["魔法废墟 · 看守 · 本场单次物理格挡最高 9.0 点"] funds=200 clear=[&"free_mode"]
+WARNING: MetaState.absorb: run-ID 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2294)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+J25 free_mode normal spawn=1 core=0 items=[&"bag_leather", &"bag_leather"]
+J25 step 8 battle
+J25 step 15 battle
+J25 step 16 rest
+J25 step 16 rest
+J25 step 22 elite
+J25 step 0 core
+J25 winner=0 facts={ "chapter": "free_mode", "enemy": "warden", "block": 90000 } actual block=90000 actions=6
+J25 after 8 { "free_mode": { "warden": { "chapter": "free_mode", "enemy": "warden", "block": 90000 } } } true
+J25 outcome free_mode skip=false coins=200 first=[&"free_mode"] cargo=["antler", "bag_leather", "bag_leather", "bag_leather", "bag_leather", "bandage", "belt_potion", "belt_potion", "bonesplit_claw", "chana", "clay_bowls", "dense_basalt", "duelist_rapier", "flint", "hand_axe", "hand_axe", "knife", "knife", "poison_vial", "rope_coil", "rope_coil", "salve", "salve", "shortsword", "shortsword", "viper_gall"] events=8
+J25 journal ["魔法废墟 · 看守 · 本场单次物理格挡最高 9.0 点"] funds=200 clear=[&"free_mode"]
+WARNING: MetaState.absorb: run-ID 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:391)
+         [1] _settle_run (res://core/run/game_flow.gd:2294)
+         [2] _trip (res://tests/ui/test_q31_journal.gd:121)
+         [3] frame_journal (res://tests/ui/test_q31_journal.gd:14)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+Q41 free_mode seed=17 take spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0], [&"beast_fang", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 return [1, 8, 16, 8, 15] extracted=true
+Q41 carried beast_fang board=1 returned=1
+Q41 warehouse +1
+Q41 free_mode seed=17 off spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid=<null>
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0]] eve=<null>
+Q41 free_mode seed=17 bypass spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 bypass [1, 15] spent=1 exit=true
+Q41 free_mode seed=17 leave spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0], [&"beast_fang", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 free_mode seed=17 late spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 free_mode seed=17 loss spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 clockwork_hourglass seed=10 take spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"antler", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 return [3, 7, 10, 12, 14, 17, 20] extracted=true
+Q41 carried antler board=1 returned=1
+Q41 warehouse +1
+Q41 clockwork_hourglass seed=10 off spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid=<null>
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0]] eve=<null>
+Q41 clockwork_hourglass seed=10 bypass spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 bypass [3, 9, 11, 13, 15, 19, 18, 17, 20] spent=10 exit=true
+Q41 clockwork_hourglass seed=10 leave spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"antler", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 clockwork_hourglass seed=10 late spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": false }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": false }
+Q41 clockwork_hourglass seed=10 loss spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=0 paid={ "node": 10, "item": "antler", "until": 4, "paid": false }
+最慢套件（仅计方法执行时间）
+  19927.6 ms  70 项  res://tests/ui/test_q41_eve.gd
+  17155.9 ms  108 项  res://tests/ui/test_q31_journal.gd
+  7525.0 ms  198 项  res://tests/run/test_q31_core.gd
+  5603.3 ms  55 项  res://tests/run/test_q39_caravan.gd
+  2324.3 ms  30 项  res://tests/ui/test_q31_core_ui.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  461 项断言，5 个套件，耗时 54865 ms
+======================================================
+WARNING: 89659 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4809 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit 0
