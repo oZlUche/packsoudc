@@ -1,6 +1,8 @@
 ## 固定试摆桌。使用独立试件，不授予角色、配方或局内物品。
 extends CenterContainer
 
+const Loadout := preload("res://core/battle/star_loadout.gd")
+const Schedule := preload("res://core/battle/star_schedule.gd")
 const Duel := preload("res://core/battle/star_duel.gd")
 const Board := preload("res://core/inventory/star_board.gd")
 const Trial := preload("res://core/inventory/star_trial.gd")
@@ -10,6 +12,7 @@ const Distance := preload("res://core/inventory/star_distance.gd")
 var distance := Distance.new()
 var db := ItemDatabase.new()
 var calibration := 0
+var stone_button: Button
 var rank_button: Button
 var board := Board.new()
 var trial := Trial.new()
@@ -71,6 +74,13 @@ func _ready() -> void:
 		b.button_pressed = true
 		toggles.add_child(b)
 	box.add_child(UiTheme.make_button("试战    ·    负重 36 / 48    ·    受击 75    ·    治疗 5    ·    直击 100    ·    耗耐 5", simulate))
+	var fights := HBoxContainer.new()
+	box.add_child(fights)
+	fights.add_child(UiTheme.make_button("短剑对短剑", battle.bind(&"shortsword")))
+	fights.add_child(UiTheme.make_button("匕首对短剑", battle.bind(&"knife")))
+	stone_button = UiTheme.make_button("磨刀石：远置", toggle_stone)
+	stone_button.toggle_mode = true
+	fights.add_child(stone_button)
 	box.add_child(result)
 	select_tool("A", "地")
 	demo()
@@ -198,3 +208,32 @@ func simulate() -> void:
 	result.text = "开场护甲 %.1f    ·    硬撑 %.2f    ·    实回 %.1f    ·    直击 %.1f    ·    返耐 %.1f" % [
 		StatMath.to_float(duel.opening), StatMath.to_float(guard), StatMath.to_float(healed),
 		StatMath.to_float(strike.get("damage", 0)), StatMath.to_float(strike.get("refund", 0))]
+
+
+func toggle_stone() -> void:
+	stone_button.text = "磨刀石：邻接" if stone_button.button_pressed else "磨刀石：远置"
+	refresh()
+
+
+func battle(weapon: StringName) -> BattleResult:
+	var player := Loadout.compile_side(db, 0, weapon, true, stone_button.button_pressed, false)
+	var enemy := Loadout.compile_side(db, 1, &"shortsword", false, false, false)
+	if player == null or enemy == null:
+		result.text = "试战装备无法编译。"
+		return null
+	var lines := board.lines()
+	var hits := effective(lines, trial.resolve(lines), true)
+	var fight := Schedule.run(player, enemy, hits, 36, 48)
+	refresh()
+	if fight == null:
+		result.text = "试战未能启动。"
+		return null
+	var counts := [0, 0]
+	for event in fight.log:
+		if event.name == BattleEvent.ITEM_FIRED and event.side in [0, 1]:
+			counts[event.side] += 1
+	var outcome := "平局" if fight.is_draw() else ("胜利" if fight.winner == 0 else "落败")
+	result.text = "%s    %.2f 秒    ·    我方 / 对手    出手 %d / %d    剩余生命 %d / %d" % [
+		outcome, fight.duration_sec(), counts[0], counts[1],
+		fight.final.sides[0].resources.hp[0], fight.final.sides[1].resources.hp[0]]
+	return fight
