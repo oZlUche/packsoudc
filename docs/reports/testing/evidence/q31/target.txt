@@ -1,0 +1,94 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q31_core、test_difficulty_a11_360、test_difficulty_a12_360、test_clockwork_210、test_p01_first_clear、test_run_ui_layout」的套件：7 个
+WARNING: 首胜局外写入失败，保留局内胜利档等待重试
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _checkpoint_core_clear (res://core/run/game_flow.gd:2801)
+         [1] run_recovery (res://tests/run/test_p01_first_clear.gd:143)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a29991c862-16346382 已经结算过（局外存档写好了、这一局的档没删掉），删档不再继续
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:546)
+         [1] run_recovery (res://tests/run/test_p01_first_clear.gd:166)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+Q31 free_mode ascension_11 zh core_guardian 开场格挡：每次物理攻击最多减免 8.75 点
+Q31 free_mode ascension_11 en core_guardian Opening block: up to 8.75 per physical hit
+Q31 free_mode ascension_12 zh core_guardian 开场格挡：每次物理攻击最多减免 8.75 点
+首领生命≤50% 时最多回复 108.0 点生命一次。先击败守卫可取消。
+Q31 free_mode ascension_12 en core_guardian Opening block: up to 8.75 per physical hit
+Boss at ≤50% HP: heals up to 108.0 HP once. Defeat the guard first to prevent it.
+Q31 clockwork_hourglass ascension_11 zh great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 clockwork_hourglass ascension_11 en great_clock Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+Q31 clockwork_hourglass ascension_12 zh great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+首领生命≤50% 时护甲上限 +60.0，持续 8.0 秒，仅一次。先击败守卫可取消。
+Q31 clockwork_hourglass ascension_12 en great_clock Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+Boss at ≤50% HP: +60.0 max armor for 8.0s once. Defeat the guard first to prevent it.
+Q31 free_mode seed=5 detour=false guard=13 core=0 spawn=2
+Q31 winner=0 block=8.75 triggers=1 events=145 phase=1
+Q31 free_mode seed=5 detour=false guard=13 core=0 spawn=2
+before core 43 screen=2 intel=开场格挡：每次物理攻击最多减免 8.75 点
+首领生命≤50% 时最多回复 108.0 点生命一次。先击败守卫可取消。
+Q31 winner=0 block=8.75 triggers=1 events=145 phase=1
+Q31 free_mode seed=5 detour=true guard=13 core=0 spawn=2
+after guard <null> screen=2 at=13
+Q31 winner=0 block=8.75 triggers=0 events=145 phase=1
+Q31 free_mode seed=5 detour=true guard=13 core=0 spawn=2
+after guard <null> screen=2 at=13
+before core 43 screen=2 intel=开场格挡：每次物理攻击最多减免 8.75 点
+Q31 winner=0 block=8.75 triggers=0 events=145 phase=1
+Q31 clockwork_hourglass seed=5 detour=false guard=14 core=34 spawn=3
+Q31 winner=0 block=10.5 triggers=1 events=250 phase=1
+Q31 clockwork_hourglass seed=5 detour=false guard=14 core=34 spawn=3
+before core 17 screen=2 intel=开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+首领生命≤50% 时护甲上限 +60.0，持续 8.0 秒，仅一次。先击败守卫可取消。
+Q31 winner=0 block=10.5 triggers=1 events=250 phase=1
+Q31 clockwork_hourglass seed=5 detour=true guard=14 core=34 spawn=3
+after guard <null> screen=2 at=14
+Q31 winner=0 block=10.5 triggers=0 events=238 phase=1
+Q31 clockwork_hourglass seed=5 detour=true guard=14 core=34 spawn=3
+after guard <null> screen=2 at=14
+before core 18 screen=2 intel=开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 winner=0 block=10.5 triggers=0 events=238 phase=1
+Q31 UI zh [color=#fa8a86]看守[/color]
+生命 384
+带着 15 件：皮革包、粗麻袋、粗麻袋、长条包、小背包、腰包、圆盾、长剑、长剑、制式短剑、鸢盾、伤药、蛇胆、麻绳卷、致密玄武岩
+开场格挡：每次物理攻击最多减免 9.0 点
+Q31 UI en [color=#fa8a86]Warden[/color]
+Health 384
+Carrying 15 items: Leather Bag, Burlap Sack, Burlap Sack, Long Bag, Small Bag, Fanny Pack, Round Shield, Longsword, Longsword, Issue Shortsword, Kite Shield, Salve, Viper Gall, Rope Coil, Dense Basalt
+Opening block: up to 9.0 per physical hit
+Q31 UI zh [color=#fa8a86]大钟[/color]
+生命 1176
+带着 10 件：钟摆刃、钟摆刃、铆接护板、铆接护板、铆接护板、主发条、主发条、蒸汽阀、蒸汽阀、黄铜齿轮
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+Q31 UI en [color=#fa8a86]Great Clock[/color]
+Health 1176
+Carrying 10 items: Pendulum Blade, Pendulum Blade, Riveted Plating, Riveted Plating, Riveted Plating, Mainspring, Mainspring, Steam Vent, Steam Vent, Brass Gear
+Opening block: up to 10.5 per physical hit
+Status immunity: Poison, Bleed
+最慢套件（仅计方法执行时间）
+  27000.6 ms  990 项  res://tests/run/test_p01_first_clear.gd
+  7744.4 ms  198 项  res://tests/run/test_q31_core.gd
+  3192.5 ms  62 项  res://tests/ui/test_run_ui_layout.gd
+  2858.1 ms  56 项  res://tests/run/test_difficulty_a12_360.gd
+  1902.2 ms  172 项  res://tests/enemies/test_clockwork_210.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1521 项断言，7 个套件，耗时 48404 ms
+======================================================
+WARNING: 52609 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

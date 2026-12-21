@@ -1,0 +1,82 @@
+extends RefCounted
+
+
+## 仅在 NodeTooltip.text_for 后调用。读取原浮窗已经揭示的情报，不能再次触发侦察。
+static func describe(run: RunState, node: MapNode) -> String:
+	if run == null or node == null or node.type != &"core" or node.is_visited():
+		return ""
+	if not EnemyKit.has_enemy(node.content) or run.chapter == null or run.items == null:
+		return ""
+	if run.difficulty != null and run.difficulty.intel_range > 0 and run.chapter.profile == &"" and not run.intel_seen.has(node.id):
+		return ""
+	var spec := EnemyKit.spec_of(node.content, run.enemies, run.pool, run.items, true)
+	if spec == null:
+		return ""
+	var lines: Array[String] = []
+	for line in [defenses(spec), reinforcement(run, node, spec)]:
+		if line != "":
+			lines.append(line)
+	return "\n".join(lines)
+
+
+static func defenses(spec: CombatantSpec) -> String:
+	if spec == null:
+		return ""
+	var lines: Array[String] = []
+	var runtime := CombatantRuntime.from_spec(spec, 1)
+	var block := runtime.stat(BattleStats.BLOCK)
+	if block > 0:
+		lines.append(UiText.pick({"zh": "开场格挡：每次物理攻击最多减免 %s 点", "en": "Opening block: up to %s per physical hit"}) % str(StatMath.to_float(block)))
+	var immune: Array[String] = []
+	if spec.immune_buffs.has(&"poison"):
+		immune.append(UiText.pick({"zh": "中毒", "en": "Poison"}))
+	if spec.immune_buffs.has(&"bleed"):
+		immune.append(UiText.pick({"zh": "流血", "en": "Bleed"}))
+	if not immune.is_empty():
+		lines.append(UiText.pick({"zh": "状态免疫：", "en": "Status immunity: "}) + UiText.pick({"zh": "、", "en": ", "}).join(immune))
+	return "\n".join(lines)
+
+
+static func reinforcement(run: RunState, node: MapNode, spec: CombatantSpec) -> String:
+	if not DifficultyMap.reinforced(run.map, node.content):
+		return ""
+	var buff := EnemyKit.reinforce_buff(node.content[EnemyKit.REINFORCE_KEY])
+	if buff == null or buff.rules.size() != 1:
+		return ""
+	var rule := buff.rules[0]
+	if rule == null or not spec.set_rules.has(rule) or rule.effects.size() != 1:
+		return ""
+	var trig := rule.trigger as OnResourceBelow
+	if trig == null or not trig.on_self or trig.resource_key != BattleStats.RES_HP:
+		return ""
+	if trig.direction != OnResourceBelow.Direction.BELOW or trig.full or trig.percent != 50 or trig.absolute != 0:
+		return ""
+	var cost := rule.costs[0] as UsesCost if rule.costs.size() == 1 else null
+	if cost == null or cost.max_uses != 1:
+		return ""
+	var effect := rule.effects[0]
+	if buff.id == &"guard_horn" and effect is ChangeResource:
+		var heal := effect as ChangeResource
+		if heal.target != CombatEffect.Target.SELF or heal.resource_key != BattleStats.RES_HP:
+			return ""
+		if heal.amount <= 0 or heal.amount_stat != &"" or heal.per_stack or heal.percent_of_damage != 0:
+			return ""
+		return UiText.pick({
+			"zh": "首领生命≤50%% 时最多回复 %s 点生命一次。先击败守卫可取消。",
+			"en": "Boss at ≤50%% HP: heals up to %s HP once. Defeat the guard first to prevent it."
+		}) % str(heal.amount)
+	if buff.id == &"guard_mainspring" and effect is ApplyStatus:
+		var apply := effect as ApplyStatus
+		var status := apply.buff
+		if apply.target != CombatEffect.Target.SELF or status == null or status.id != &"guard_aegis":
+			return ""
+		if status.duration_sec <= 0 or status.mods.size() != 1:
+			return ""
+		var mod := status.mods[0]
+		if mod == null or mod.stat != BattleStats.MAX_ARMOR or mod.is_mult() or mod.amount <= 0:
+			return ""
+		return UiText.pick({
+			"zh": "首领生命≤50%% 时护甲上限 +%s，持续 %s 秒，仅一次。先击败守卫可取消。",
+			"en": "Boss at ≤50%% HP: +%s max armor for %ss once. Defeat the guard first to prevent it."
+		}) % [str(mod.amount), str(status.duration_sec)]
+	return ""
