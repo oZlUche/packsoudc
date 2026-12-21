@@ -1,0 +1,44 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+meal { "flat": { "carry": 3.0, "regen_hp": 1.0 }, "pct": {  }, "satiety": 11, "count": 2, "ids": { "mountain_yam": 1, "wild_berry": 1 } }
+meal parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+fruit [{ "id": "wild_berry", "left": 3, "steps": 4, "mult": 1.0, "fruit": true }, { "id": "honey_pomelo", "left": 2, "steps": 2, "mult": 1.0, "fruit": true }]
+both parts=[(1.0, 0.0), (1.0, 0.0), (0.0, 5.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+cap parts=[(1.0, 0.0), (1.0, 0.0), (0.0, 5.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=99990000 hp10000=100000000 gain=10000 rate=5020000
+closed1 parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+closed2 parts=[(0.0, 0.0), (1.0, 0.0), (0.0, 5.0)] sum=(1.0, 5.0) separate=(1.0, 5.0) axes=(1, 5) hp0=100000000 hurt0=90000000 hp10000=95010000 gain=5010000 rate=5010000
+closed3 parts=[(0.0, 0.0)] sum=(0.0, 0.0) separate=(0.0, 0.0) axes=(0, 0) hp0=100000000 hurt0=90000000 hp10000=90000000 gain=0 rate=0
+closed0 parts=[(1.0, 0.0), (1.0, 0.0), (0.0, 5.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+missing meal parts=[(0.0, 0.0), (1.0, 0.0), (0.0, 5.0)] sum=(1.0, 5.0) separate=(1.0, 5.0) axes=(1, 5) hp0=100000000 hurt0=90000000 hp10000=95010000 gain=5010000 rate=5010000
+missing food parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+fixture0.49+0.49 parts=[(1.0, 0.0), (0.49, 0.0), (0.0, 5.0), (0.49, 0.0)] sum=(1.98, 5.0) separate=(1.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+fixture0.49+0.01 parts=[(1.0, 0.0), (0.49, 0.0), (0.0, 5.0), (0.01, 0.0)] sum=(1.5, 5.0) separate=(1.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+tick1 parts=[(1.0, 0.0), (1.0, 0.0), (0.0, 5.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+tick2 parts=[(1.0, 0.0), (1.0, 0.0)] sum=(2.0, 0.0) separate=(2.0, 0.0) axes=(2, 0) hp0=100000000 hurt0=90000000 hp10000=90020000 gain=20000 rate=20000
+tick3 parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+tick4 parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+tick5 parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+meal { "flat": { "carry": 3.0, "regen_hp": 1.0 }, "pct": {  }, "satiety": 11, "count": 2, "ids": { "mountain_yam": 1, "wild_berry": 1 } }
+meal parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+fruit [{ "id": "honey_pomelo", "left": 3, "steps": 4, "mult": 1.0, "fruit": true }, { "id": "wild_berry", "left": 2, "steps": 2, "mult": 1.0, "fruit": true }]
+both parts=[(1.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+cap parts=[(1.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=99990000 hp10000=100000000 gain=10000 rate=5020000
+closed1 parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+closed2 parts=[(0.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(1.0, 5.0) separate=(1.0, 5.0) axes=(1, 5) hp0=100000000 hurt0=90000000 hp10000=95010000 gain=5010000 rate=5010000
+closed3 parts=[(0.0, 0.0)] sum=(0.0, 0.0) separate=(0.0, 0.0) axes=(0, 0) hp0=100000000 hurt0=90000000 hp10000=90000000 gain=0 rate=0
+closed0 parts=[(1.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(2.0, 5.0) separate=(2.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+missing meal parts=[(0.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(1.0, 5.0) separate=(1.0, 5.0) axes=(1, 5) hp0=100000000 hurt0=90000000 hp10000=95010000 gain=5010000 rate=5010000
+missing food parts=[(1.0, 0.0)] sum=(1.0, 0.0) separate=(1.0, 0.0) axes=(1, 0) hp0=100000000 hurt0=90000000 hp10000=90010000 gain=10000 rate=10000
+fixture0.49+0.49 parts=[(1.0, 0.0), (0.0, 5.0), (0.49, 0.0), (0.49, 0.0)] sum=(1.98, 5.0) separate=(1.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+fixture0.49+0.01 parts=[(1.0, 0.0), (0.0, 5.0), (0.49, 0.0), (0.01, 0.0)] sum=(1.5, 5.0) separate=(1.0, 5.0) axes=(2, 5) hp0=100000000 hurt0=90000000 hp10000=95020000 gain=5020000 rate=5020000
+hungry parts=[(0.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(1.0, 5.0) separate=(1.0, 5.0) axes=(1, 5) hp0=100000000 hurt0=90000000 hp10000=95010000 gain=5010000 rate=5010000
+tick1 parts=[(0.0, 0.0), (0.0, 5.0), (1.0, 0.0)] sum=(1.0, 5.0) separate=(1.0, 5.0) axes=(1, 5) hp0=100000000 hurt0=90000000 hp10000=95010000 gain=5010000 rate=5010000
+tick2 parts=[(0.0, 0.0), (0.0, 5.0)] sum=(0.0, 5.0) separate=(0.0, 5.0) axes=(0, 5) hp0=100000000 hurt0=90000000 hp10000=95000000 gain=5000000 rate=5000000
+tick3 parts=[(0.0, 0.0)] sum=(0.0, 0.0) separate=(0.0, 0.0) axes=(0, 0) hp0=100000000 hurt0=90000000 hp10000=90000000 gain=0 rate=0
+tick4 parts=[(0.0, 0.0)] sum=(0.0, 0.0) separate=(0.0, 0.0) axes=(0, 0) hp0=100000000 hurt0=90000000 hp10000=90000000 gain=0 rate=0
+tick5 parts=[(0.0, 0.0)] sum=(0.0, 0.0) separate=(0.0, 0.0) axes=(0, 0) hp0=100000000 hurt0=90000000 hp10000=90000000 gain=0 rate=0
+samples=33 first_difference=none
+WARNING: 9674 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4194 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
