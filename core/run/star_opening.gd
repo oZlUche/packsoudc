@@ -1,0 +1,41 @@
+## 出征方提供当前激活的包、已开放型号和配方。禁止按外形猜测核心。
+extends RefCounted
+
+const Grid := preload("res://core/run/star_grid.gd")
+const Armor := preload("res://core/run/star_armor.gd")
+const Matcher := preload("res://core/inventory/star_match.gd")
+const Distance := preload("res://core/inventory/star_distance.gd")
+
+var distance := Distance.new()
+var active_uid := 0
+var models := {}
+var elements := {}
+var sealed := {}
+var recipes: Array = []
+var calibration := 0
+
+
+## 每份新编译输入调用一次。仅确认开战时提交，拖动、预估不提交。
+## native_armor 仅指已由角色本体计入的负重前行，不含其他护甲。
+func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor: float) -> float:
+	if input == null or run == null or run.board == null or active_uid <= 0 or sealed.has(active_uid):
+		return 0.0
+	var bag := run.board.get_item(active_uid)
+	if bag == null or bag.def == null or not models.has(bag.def.id):
+		return 0.0
+	var lines := Grid.read(run.board, active_uid, models[bag.def.id], elements, sealed)
+	if lines.is_empty():
+		return 0.0
+	var hits := distance.evaluate(Matcher.resolve(lines, recipes), commit, calibration)
+	for i in hits.size():
+		var locked := distance.locked_id(i)
+		if hits[i].is_empty() and not locked.is_empty():
+			var allowed := recipes.filter(func(r): return r is Dictionary and r.get("id") == locked)
+			hits[i] = Matcher.resolve([lines[i]], allowed)[0]
+	var amount := Armor.bonus(hits, run.carry_weight(), run.carry_capacity(), native_armor)
+	if amount > 0.0:
+		var mod := StatModifier.new()
+		mod.stat = BattleStats.MAX_ARMOR
+		mod.amount = amount
+		input.baseline_mods.append(mod)
+	return amount
