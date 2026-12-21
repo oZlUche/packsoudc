@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>06 · 基地仓库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#253b39;font:18px "Microsoft YaHei",sans-serif}button,a,select{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:10px 15px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #b48043;outline-offset:-2px}button:disabled{opacity:.48;cursor:default}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:92px 1fr;gap:24px}header{border-bottom:2px solid #627573}h1,h2,h3,p{margin:0}h1{font-size:28px}h2{font-size:23px}small{color:#57706a;font-size:16px}article{display:grid;grid-template-columns:536px 148px 644px;gap:20px;min-height:0}section{border:1px solid #a9b9b3;background:#fffefa;border-radius:6px;padding:21px;display:flex;flex-direction:column;gap:14px;min-height:0}section>.line{height:48px;flex-shrink:0}.grid{display:grid;position:relative;background:#eef0e9 repeating-linear-gradient(90deg,#c1cdc5 0 1px,transparent 1px 60px);box-shadow:inset -1px -1px #bccac4;grid-template-columns:repeat(10,60px);grid-template-rows:repeat(8,60px);width:600px;height:480px;flex-shrink:0}
+.grid:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#c1cdc5 0 1px,transparent 1px 60px);pointer-events:none}
+.carry{width:480px;height:360px;grid-template-columns:repeat(8,60px);grid-template-rows:repeat(6,60px);background-color:#e1e9e3;outline:4px solid #a8b8b0;margin:4px auto}.piece{position:relative;margin:3px;padding:0;display:grid;place-items:center;min-width:0;background:#dae3dd;border:1px solid #a6b8ae;border-radius:4px;font-size:16px}.piece svg{width:36px;height:36px;stroke:#506860;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.piece.large svg{width:75%;height:72%}.carry .piece,.recent{background:#fffdf6;border-color:#6f9388}.piece.hot{background:#f8e6ca;border:2px solid #bf8742}.piece.hot svg{stroke:#704718}.piece.match{background:#c9e6d9;border:2px solid #397763}.piece.faded{opacity:.25}.can{position:relative;background:#b9daca;border:2px dashed #33785c;pointer-events:none;z-index:1}
+.rack{padding-inline:13px}.rack .bags{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}.bag{display:grid;justify-items:center;gap:7px;padding:12px 0;font-size:16px;background:#f0f1eb}.bag svg{width:48px;height:46px;fill:none;stroke:#59726a;stroke-width:2}.bag.new{background:#d6e8df}.badge{background:#e5eee7;padding:6px 10px;font-size:16px;border-radius:4px}.badge.warn,.warn{background:#f7ecd8;color:#82511f}.note{border-left:4px solid #508374;background:#e9f1ea;padding:11px 14px;line-height:1.55;min-height:79px}.note.warn{border-color:#ad7532;background:#fbefda}.note p{font-size:16px;margin-top:3px}.small{padding:7px 12px;font-size:16px}.tools{margin-top:auto;justify-content:space-between}.tools button{padding:11px 18px}.tabs{display:flex;gap:6px}.tabs button{padding:8px 11px;font-size:16px}.empty{height:360px;border:1px dashed #a6b9b0;background:#f2f4ee;display:grid;align-content:center;justify-items:center;gap:16px;margin:4px 0}.empty svg{stroke:#45665d;stroke-width:1.6;fill:none;width:86px;height:92px}.light{background:#f4f4ef;padding:9px 13px;font-size:16px}.dim{font-size:14px;color:#cad6cf;margin:10px 2%}.counter{font-size:24px}.bar{height:24px;width:1px;background:#b6c3bb}.row{display:flex;justify-content:space-between;align-items:center;min-height:30px}
+</style>
+<aside><strong>06　仓库布局</strong><i></i><div id="steps"></div><i></i><button data-a="reset">重置演示</button></aside>
+<div id="wrap"><main id="ui"></main></div>
+<div class="dim">布局草图　·　单击查看占格，双击待入库物品可单件置入。灰绿图标为库存示意，所有操作仅影响本页。</div>
+<script>
+const $=id=>document.getElementById(id),B=(t,k,c='',off=false)=>'<button data-a="'+k+'" class="'+c+'" '+(off?'disabled':'')+'>'+t+'</button>';
+const icons=[
+'M7 22L12 12H35L40 22Z M7 22L14 29H35L40 22 M12 12L18 19H40',
+'M23 4L36 14 29 35 17 35 10 14Z M10 14H36 M23 4L17 14 23 35 29 14Z',
+'M17 6H29V12H26V18Q43 30 31 37H15Q3 30 20 18V12H17Z M13 27H33',
+'M6 27L27 6Q38 3 39 15L19 36Q8 40 6 27Z M7 26Q19 22 20 35 M20 13L31 24',
+'M8 12H39V32H8Z M8 21H39M24 12V32 M24 12Q18 1 14 9L24 12 33 8Q29 2 24 12',
+'M12 10Q23 3 34 10L37 35Q23 42 9 35Z M10 17H36M10 29H36M18 10V36M28 10V36',
+'M23 2L30 10 27 31H19L16 10Z M10 32H36M23 32V42M18 42H28',
+'M6 12L16 5 23 12 30 5 40 12 35 23 31 19 34 38H12L15 19 11 23Z',
+'M7 35V15Q7 7 15 7H31Q39 7 39 15V35Q39 40 31 40H15Q7 40 7 35Z M16 7V3H30V7 M7 18Q23 26 39 18M19 19V26H27V19'];
+const svg=k=>'<svg viewBox="0 0 46 46"><path d="'+icons[k]+'"/></svg>';
+const states=['回营入库','空格分散','仓库满载','日常管理'],names=['钢锭','银矿石','药剂','布卷','材料包','麦酒','长剑','皮甲'],kind=['材料','材料','消耗品','材料','材料','消耗品','装备','装备'];
+let last=null,at=0,mode=0,page=0,left=[],pages=[],rack=[],sel=null,sort=0,filter='全部',note='',bad=false,clean=false,bag=false,recent=[];
+function make(k,w=1,h=1,pos=0){return {k,w,h,pos}}
+function cells(t,pos=t.pos,cols=10){return Array.from({length:t.w*t.h},(_,i)=>pos+Math.floor(i/t.w)*cols+i%t.w)}
+function empty(p){return 80-pages[p].reduce((n,t)=>n+t.w*t.h,0)}
+function find(t,arr){let taken=new Set(arr.flatMap(v=>cells(v)));for(let pos=0;pos<80;pos++)if(pos%10+t.w<=10&&Math.floor(pos/10)+t.h<=8&&cells(t,pos).every(i=>!taken.has(i)))return pos;return -1}
+function fit(t){for(let p of [page,1-page]){let pos=find(t,pages[p]);if(pos>=0)return [p,pos]}return null}
+function reset(n){
+ mode=n;page=0;sort=0;filter='全部';note='';bad=false;recent=[];clean=false;bag=n!==3;
+ left=bag?[make(5,2,2,0),make(6,1,4,4),make(0,2,1,9+8),make(1,1,1,14),make(2,1,1,30),make(7,2,2,35)]:[];
+ sel=left[0]||null;rack=['粗麻袋','百宝囊','孤王行囊'];
+ pages=[[],[]];for(let p=0;p<2;p++){
+ const holes=n===1?[2,9,21,34,47,50,66,78]:[];
+ if(n===0||n===3){for(let k of [6,7,5,7,0,0,3,3,5,6,0,3]){let t=make(k,...({6:[1,4],7:[2,2],5:[2,2]}[k]||[2,1]));t.pos=find(t,pages[p]);pages[p].push(t)}}
+ let count=n===2?80:n===1?72:p?49:65;
+ for(let j=0;j<80&&empty(p)>80-count;j++)if(!holes.includes(j)&&!pages[p].some(x=>cells(x).includes(j)))pages[p].push(make([1,2,4][(j+p+Math.floor(j/10))%3],1,1,j))
+ }
+ render()
+}
+function place(ts){
+ let moved=0;recent=[];filter='全部';let missed=[];
+ for(let t of ts){let room=fit(t);if(!room){missed.push(names[t.k]);continue}let [p,pos]=room;page=p;t.pos=pos;pages[p].push(t);left.splice(left.indexOf(t),1);moved++;recent.push(t)}
+ sel=left[0]||recent[0]||null;bad=!!missed.length;
+ note='已入库 '+moved+' 件'+(bad?'　·　未放下 '+missed.join('、'):'');
+ if(!left.length&&bag){rack.push('普通背包');bag=false;note+='　·　空包已上架'}
+ render()
+}
+function tidy(){
+ let temp=[[],[]],all=pages.flat(),key=t=>sort===1?t.w*t.h:sort===2?[2,2,1,1,0,1,1,1][t.k]:kind[t.k]==='装备'?3:kind[t.k]==='材料'?2:1;
+ all.sort((a,b)=>key(b)-key(a)||b.w*b.h-a.w*a.h);
+ for(let t of all){let p=0,pos=find(t,temp[0]);if(pos<0){p=1;pos=find(t,temp[1])}if(pos<0){note='整理未完成，原布局已保留';bad=true;render();return}temp[p].push({...t,pos})}
+ pages=temp;clean=true;bad=false;recent=[];note='已整理全部 2 页　·　仍停留在第 '+(page+1)+' 页';if(!left.includes(sel))sel=left[0]||null;render()
+}
+function rect(t,c){return 'grid-area:'+(Math.floor(t.pos/c)+1)+' / '+(t.pos%c+1)+' / span '+t.h+' / span '+t.w}
+function board(arr,c){return arr.map((t,j)=>'<button aria-label="'+names[t.k]+'" title="'+names[t.k]+'　'+t.w+' × '+t.h+'" data-a="'+(c===8?'l':'r')+j+'" class="piece '+(t.w*t.h>=4?'large ':'')+(sel===t?'hot ':recent.includes(t)?'recent ':'')+(c===10&&filter!=='全部'&&kind[t.k]!==filter?'faded':c===10&&filter!=='全部'?'match':'')+'" style="'+rect(t,c)+'">'+svg(t.k)+'</button>').join('')}
+function render(){
+ const free=empty(0)+empty(1),pending=left.includes(sel),room=pending&&fit(sel),blocked=pending&&!room,full=free===0;
+ let info=sel?names[sel.k]+'　'+sel.w+' × '+sel.h+(pending?room?'　·　第 '+(room[0]+1)+' 页可放':'　·　暂无合适位置':'　·　'+kind[sel.k]):'选择仓库中的物品查看详情';
+ let tip=blocked?(full?'两页都已满。待入库物品和背包将保留。':'余 '+free+' 格，缺少 '+sel.w+' × '+sel.h+' 连续空间。'+(clean?'':'可尝试整理全部分页。')):(pending?room[0]===page?'虚线框为当前物品的落点。':('第 '+(room[0]+1)+' 页可放，置入后自动切换。'):'分类筛选只做高亮，保留原来的摆放位置。');
+ $('steps').innerHTML=states.map((s,i)=>B('0'+(i+1)+'　'+s,'s'+i,mode===i?'active':'')).join(' ');
+ let incoming=bag?'<div class="grid carry">'+board(left,8)+'</div>':'<div class="empty">'+(sel?svg(sel.k)+'<h2>'+names[sel.k]+'</h2><p>'+kind[sel.k]+'　·　占格 '+sel.w+' × '+sel.h+'</p>':'<h2>没有待入库物品</h2><small>选择右侧物品查看详情</small>')+'</div>';
+ let ghost=room&&room[0]===page?'<span class="can" style="'+rect({...sel,pos:room[1]},10)+'"></span>':'';
+ $('ui').innerHTML='<header><a href="base.html">← 基地</a><h1>仓库</h1><i></i><span>全部分页剩余</span><b class="counter">'+free+' / 160 格</b><span class="bar"></span><b>金币　2,850</b></header><article><section><div class="line"><h2>'+(bag?'待入库':'物品详情')+'</h2><i></i>'+(bag?'<span class="badge">'+left.length+' 件物品　·　1 个背包</span>':'')+'</div>'+incoming+'<div class="note '+(bad||blocked?'warn':'')+'"><b>'+(note||(!bag&&sel?'第 '+(page+1)+' 页　·　'+String.fromCharCode(65+sel.pos%10)+(Math.floor(sel.pos/10)+1)+'　·　'+sel.w*sel.h+' 格':info))+'</b><p>'+tip+'</p></div><i></i><footer class="tools">'+(bag?B('置入选中','single','',!pending||!room)+B('一键置入','all','primary',!left.some(t=>fit(t))):'<small>包架独立存放，不占仓库格数。</small>')+'</footer></section><section class="rack"><div class="line"><h2>包架</h2><i></i><small>'+rack.length+'</small></div><div class="bags">'+rack.map((s,i)=>'<div class="bag '+(i===3?'new':'')+'">'+svg(8)+s+'</div>').join('')+'</div><i></i><small>空包收在这里</small></section><section><div class="line"><h2>库存</h2><div class="tabs">'+[0,1].map(n=>B('第 '+(n+1)+' 页 · 余 '+empty(n)+' 格','p'+n,page===n?'active':'')).join('')+'</div><i></i><select id="filter" aria-label="高亮分类">'+['全部','材料','装备','消耗品'].map(t=>'<option '+(filter===t?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div class="grid">'+board(pages[page],10)+ghost+'</div><footer class="tools"><small>10 × 8 格</small><i></i><select id="sort" aria-label="整理顺序">'+['按类型','按大小','按稀有度'].map((t,j)=>'<option '+(sort===j?'selected':'')+'>'+t+'</option>').join('')+'</select>'+B('整理全部分页','tidy')+'</footer></section></article>'
+}
+document.onclick=e=>{let k=e.target.closest('button')?.dataset.a;if(!k)return;let n=Number(k.slice(1));if(k==='reset')reset(mode);else if(k==='single')place([sel]);else if(k==='all')place([...left].sort((a,b)=>a.pos-b.pos));else if(k==='tidy')tidy();else if(k[0]==='s')reset(n);else if(k[0]==='p'){page=n;if(!left.includes(sel))sel=null;note='';bad=false;render()}else{sel=(k[0]==='l'?left:pages[page])[n];if(k[0]==='l'&&last===sel&&performance.now()-at<380){last=null;place([sel]);return}last=sel;at=performance.now();note='';bad=false;render()}};
+
+document.onchange=e=>{if(e.target.id==='sort'){sort=e.target.selectedIndex;tidy()}else{filter=e.target.value;render()}};
+onkeydown=e=>{if(e.key==='Escape')location.href='base.html'};
+function fitSize(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
+reset(0);onresize=fitSize;fitSize()
+</script></html>
