@@ -4,6 +4,12 @@ extends CenterContainer
 const Board := preload("res://core/inventory/star_board.gd")
 const Trial := preload("res://core/inventory/star_trial.gd")
 const SYMBOL := {"A":"地", "B":"水", "C":"火", "D":"风", "":"·"}
+const Items := preload("res://core/inventory/star_items.gd")
+const Distance := preload("res://core/inventory/star_distance.gd")
+var distance := Distance.new()
+var db := ItemDatabase.new()
+var calibration := 0
+var rank_button: Button
 var board := Board.new()
 var trial := Trial.new()
 var selected := "A"
@@ -31,6 +37,21 @@ func _ready() -> void:
 	var modes := {"地":"A", "水":"B", "火":"C", "风":"D", "地 / 水":"AB", "风长件":"DD", "旋转":"turn", "移除":"erase"}
 	for title in modes:
 		tools.add_child(UiTheme.make_button(title, select_tool.bind(modes[title], title)))
+	db.load_dir()
+	var real := HBoxContainer.new()
+	box.add_child(real)
+	for key in Items.ELEMENTS:
+		var def := db.get_def(key)
+		if def != null:
+			var title := Names.of(def)
+			real.add_child(UiTheme.make_button(title, select_tool.bind(String(key), title)))
+	var actions := HBoxContainer.new()
+	box.add_child(actions)
+	actions.add_child(UiTheme.make_button("行走 1 步", walk.bind(1)))
+	actions.add_child(UiTheme.make_button("免费行走 1 步", walk.bind(1)))
+	actions.add_child(UiTheme.make_button("原地等待", walk.bind(0)))
+	rank_button = UiTheme.make_button("校准 0 级", cycle_rank)
+	actions.add_child(rank_button)
 	for label in [choice, status, result]:
 		label.add_theme_font_override("font", UiPalette.cjk_font())
 		label.add_theme_font_size_override("font_size", 20)
@@ -97,10 +118,13 @@ func edit(cell: Vector2i) -> void:
 		"turn": ok = board.rotate(uid)
 		"erase": board.remove(uid)
 		_:
-			var shape := [Vector2i.ZERO]
-			if selected == "DD":
-				shape.append(Vector2i.RIGHT)
-			ok = board.place(serial + 1, cell, shape, selected)
+			if Items.ELEMENTS.has(StringName(selected)):
+				ok = Items.place(board, serial + 1, cell, db.get_def(StringName(selected)))
+			else:
+				var shape := [Vector2i.ZERO]
+				if selected == "DD":
+					shape.append(Vector2i.RIGHT)
+				ok = board.place(serial + 1, cell, shape, selected)
 			if ok:
 				serial += 1
 	refresh()
@@ -114,6 +138,27 @@ func toggle(pattern: String) -> void:
 	refresh()
 
 
+func walk(steps: int) -> void:
+	distance.travel(steps)
+	refresh()
+
+
+func cycle_rank() -> void:
+	calibration = (calibration + 1) % 4
+	rank_button.text = "校准 %d 级" % calibration
+	refresh()
+
+
+func effective(lines: Array, candidates: Array, commit: bool) -> Array:
+	var hits := distance.evaluate(candidates, commit, calibration)
+	# 冷却期仍能维持原配方时，按当前摆法重算它的强化。
+	for i in hits.size():
+		var locked := distance.locked_id(i)
+		if hits[i].is_empty() and not locked.is_empty():
+			hits[i] = trial.resolve([lines[i]], locked)[0]
+	return hits
+
+
 func refresh() -> void:
 	for i in grid.get_child_count():
 		var cell := Vector2i(i % grid.columns, floori(float(i) / grid.columns))
@@ -124,6 +169,7 @@ func refresh() -> void:
 		b.modulate = Color.WHITE if on_line else Color(0.6, 0.6, 0.6)
 	var lines := board.lines()
 	var hits := trial.resolve(lines)
+	var active := effective(lines, hits, false)
 	status.text = "线路    /    从左、从上、从左上读取\n"
 	for i in lines.size():
 		var name := "未连成"
@@ -131,11 +177,16 @@ func refresh() -> void:
 			name = Trial.NAMES[hits[i].id]
 			for key in hits[i].extra:
 				name += "  %s +%d" % [SYMBOL[key], hits[i].extra[key]]
+		if distance.remaining(i) > 0:
+			var current: String = "休眠" if active[i].is_empty() else Trial.NAMES[active[i].id]
+			name += "  /  当前%s，余 %d 步" % [current, distance.remaining(i)]
 		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
-	result.text = "旋转试摆中心的地水件，观察三条线路同时变化。"
+	result.text = "试战时锁定组合，换名后按实走距离冷却。"
 
 
 func simulate() -> void:
-	trial.start(trial.resolve(board.lines()), 36, 48)
+	var lines := board.lines()
+	trial.start(effective(lines, trial.resolve(lines), true), 36, 48)
+	refresh()
 	result.text = "开场护甲 %.1f    ·    实回 %d    ·    直击 %.1f    ·    返耐 %d" % [
 		trial.armor, trial.heal(5, 50), trial.weapon_hit(100), trial.paid_weapon(5)]
