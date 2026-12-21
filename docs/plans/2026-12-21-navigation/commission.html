@@ -54,8 +54,10 @@ footer{margin-top:22px;gap:14px}footer button{min-width:105px}
 .tip small{display:block;margin-top:8px}
 
 </style>
+<link rel="stylesheet" href="quick-nav.css">
 <aside><strong>08　委托草图</strong><i></i><button data-a="early">初期解锁</button><button data-a="reset">九份剧情</button><button data-a="late">后期声望</button></aside>
 <div id="wrap"><main id="ui"></main></div>
+<script src="quick-nav.js"></script>
 <div class="dim">评审工具　·　完成「第一片地」后切页再返回，查看「试种」补位。切换顶部示例将重置进度。各页使用独立示例进度，未接入存档。</div>
 <script src="materials.js"></script><script>
 const items={copper_ingot:'铜锭',rivet_box:'铆钉盒',steel_ingot:'钢锭',mithril_ingot:'秘银锭'},meta={copper_ingot:[1,'2 × 1'],rivet_box:[2,'1 × 1'],steel_ingot:[2,'2 × 1'],mithril_ingot:[3,'2 × 1']};
@@ -133,7 +135,7 @@ function overlay(){
  return '<div class="shade"><section class="dialog" role="dialog" aria-modal="true">'+html+'</section></div>'
 }
 function render(){
- $('ui').innerHTML='<header '+(modal?'inert':'')+'><a href="base.html">← 基地</a><h1>委托</h1><nav>'+['剧情','常规','声望'].map((s,i)=>B(s,'tab:'+i,i===tab?'active':'')).join('')+'</nav><i></i><span class="good">'+notice+'</span></header><article '+(modal?'inert':'')+'>'+[story,regular,rep][tab]()+'</article>'+overlay()
+ $('ui').innerHTML='<header '+(modal?'inert':'')+'><a href="base.html">← 基地</a>'+quickNav.trigger+'<nav>'+['剧情','常规','声望'].map((s,i)=>B(s,'tab:'+i,i===tab?'active':'')).join('')+'</nav><i></i><span class="good">'+notice+'</span><h1>委托</h1></header><article '+(modal?'inert':'')+'>'+[story,regular,rep][tab]()+'</article>'+overlay()
  if(!tab)document.querySelector('.story').scrollTop=scrollYStory;
  for(const b of document.querySelectorAll('aside button'))b.classList.toggle('active',b.dataset.a===(early?'early':late?'late':'reset'));
 }

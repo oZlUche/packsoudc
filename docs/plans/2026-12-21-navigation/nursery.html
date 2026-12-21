@@ -23,26 +23,28 @@ article{display:grid;grid-template-columns:556px 1fr;gap:20px;min-height:0}
 .local em{font-size:13px;font-style:normal;color:#bb801d}.active em{color:#ffdc91}
 .field footer{margin-top:0;gap:8px}.field footer button{font-size:16px;padding:10px}
 main{position:relative}
-.routes{position:absolute;top:88px;left:36px;right:36px;z-index:5;height:76px;padding:12px 18px;display:flex;align-items:center;gap:18px;background:#fffefa;border:1px solid #79988d;border-radius:6px;box-shadow:0 6px 16px #16392f30}
-.links{display:flex;gap:9px;flex:1}.links>*{text-align:center;flex:1;padding:10px 6px}
-.links:nth-child(2){flex:6}.links:nth-child(4){flex:4}
-.routes b{font-size:16px;color:#536c62}.routes b:nth-child(3){border-left:1px solid #bdcbc3;padding-left:18px}
+
+
+
+
 .plot{width:508px;height:508px;gap:2px;padding:2px}
 .crop b{font-size:13px;padding:1px 4px;bottom:1px;right:1px}
 .field{gap:10px}.local button{flex:1}
 .dim{color:#cedad3;font-size:14px;padding:8px 2%}
 </style>
+<link rel="stylesheet" href="quick-nav.css">
 <aside><strong>09　苗圃草图</strong><i></i><button data-a="reset:0">初期</button><button data-a="reset:1">三片地</button><button data-a="reset:2">满仓</button><button data-a="advance">模拟出征结算</button></aside>
 <div id="wrap"><main id="ui"></main></div>
+<script src="quick-nav.js"></script>
 <div class="dim">评审工具　·　滚轮切换田地，Esc 收起快捷导航。顶部情景会重置数据。仓储与收成采用示例，未接入游戏存档。</div>
 <script>
 const db={"bitter_leaf":{"id":"dried_herbs","name":"苦叶草","out":"干草药束","g":"herb","w":1,"h":1,"y":2,"r":2,"s":true},"rope_hemp":{"id":"rope_coil","name":"绳麻","out":"麻绳卷","g":"herb","w":1,"h":1,"y":1,"r":3,"s":false},"datura_flower":{"id":"datura_flower","name":"曼陀罗花","out":"曼陀罗花","g":"herb","w":1,"h":1,"y":2,"r":4,"s":true},"sour_wheat":{"id":"sour_wheat","name":"酸麦","out":"酸麦","g":"staple","w":1,"h":1,"y":1,"r":2,"s":false},"black_bean":{"id":"black_bean","name":"黑豆","out":"黑豆","g":"staple","w":1,"h":1,"y":2,"r":3,"s":true},"mountain_yam":{"id":"mountain_yam","name":"山薯","out":"山薯","g":"staple","w":1,"h":2,"y":2,"r":3,"s":true},"rice_sack":{"id":"rice_sack","name":"糙米袋","out":"糙米袋","g":"staple","w":1,"h":2,"y":2,"r":4,"s":true},"big_pumpkin":{"id":"big_pumpkin","name":"大南瓜","out":"大南瓜","g":"staple","w":2,"h":2,"y":2,"r":5,"s":true},"coarse_wheat_bundle":{"id":"coarse_wheat_bundle","name":"粗麦捆","out":"粗麦捆","g":"staple","w":2,"h":2,"y":2,"r":4,"s":true},"wild_scallion":{"id":"wild_scallion","name":"野葱","out":"野葱","g":"veg","w":1,"h":1,"y":1,"r":1,"s":false},"fragrant_root":{"id":"fragrant_root","name":"香根","out":"香根","g":"veg","w":1,"h":2,"y":2,"r":2,"s":true},"long_scallion":{"id":"long_scallion","name":"长葱","out":"长葱","g":"veg","w":1,"h":3,"y":2,"r":3,"s":true},"turnip":{"id":"turnip","name":"大头菜","out":"大头菜","g":"veg","w":2,"h":2,"y":2,"r":4,"s":true},"bitter_endive":{"id":"bitter_endive","name":"苦苣","out":"苦苣","g":"veg","w":1,"h":2,"y":2,"r":2,"s":true},"cabbage":{"id":"cabbage","name":"卷心菜","out":"卷心菜","g":"veg","w":2,"h":2,"y":2,"r":5,"s":true},"mint_bundle":{"id":"mint_bundle","name":"薄荷叶束","out":"薄荷叶束","g":"veg","w":1,"h":1,"y":2,"r":3,"s":true},"wild_berry":{"id":"wild_berry","name":"野莓","out":"野莓","g":"fruit","w":1,"h":1,"y":1,"r":2,"s":false},"mountain_pear":{"id":"mountain_pear","name":"山梨","out":"山梨","g":"fruit","w":1,"h":2,"y":2,"r":3,"s":true},"honeydew":{"id":"honeydew","name":"蜜瓜","out":"蜜瓜","g":"fruit","w":2,"h":2,"y":2,"r":5,"s":true},"red_berry_cluster":{"id":"red_berry_cluster","name":"红果串","out":"红果串","g":"fruit","w":1,"h":2,"y":2,"r":3,"s":true},"honey_pomelo":{"id":"honey_pomelo","name":"蜜柚","out":"蜜柚","g":"fruit","w":2,"h":2,"y":2,"r":6,"s":true}}, groups={herb:'药材',staple:'主食',veg:'蔬菜',fruit:'水果'};
 const $=id=>document.getElementById(id),B=(s,a,on=false,off=false)=>'<button data-a="'+a+'" class="'+(on?'active':'')+'" '+(off?'disabled':'')+'>'+s+'</button>';
-let navOpen=false,scene,fields,p,g,stock,msg,drag;
+let scene,fields,p,g,stock,msg,drag;
 const ripe=i=>fields[i].filter(u=>!u.left).length,free=i=>64-fields[i].reduce((n,u)=>n+u.w*u.h,0);
 function add(k,x,y,left){let {w,h}=db[k];return {k,x,y,w,h,left}}
 function reset(i){
- navOpen=false;scene=i;p=0;g=i?'veg':'herb';msg='';stock=Object.fromEntries(Object.keys(db).map(k=>[k,2]));Object.assign(stock,{turnip:0,bitter_leaf:4,datura_flower:0,fragrant_root:3,cabbage:1});
+ scene=i;p=0;g=i?'veg':'herb';msg='';stock=Object.fromEntries(Object.keys(db).map(k=>[k,2]));Object.assign(stock,{turnip:0,bitter_leaf:4,datura_flower:0,fragrant_root:3,cabbage:1});
  fields=i?[
  [add('big_pumpkin',0,0,0),add('long_scallion',2,0,1),add('wild_berry',3,0,0),add('mountain_pear',3,1,2),add('sour_wheat',0,2,1),add('black_bean',1,2,0)],
  [add('honeydew',0,0,3),add('cabbage',2,0,0),add('coarse_wheat_bundle',0,2,1),add('turnip',2,2,2)],
@@ -77,7 +79,7 @@ function sow(k,i=p,at=null){
  render()
 }
 function harvest(i){
- navOpen=false;
+
  p=i;
  if(scene===2)msg='仓储空间不足，本片成熟作物全部保留';
  else{let n=0;for(let u of fields[i])if(!u.left){let c=db[u.k];n+=c.y;if(c.s)stock[u.k]+=c.y}
@@ -101,13 +103,6 @@ function land(){
  const tabs=fields.length===1?'<h2>第一片地</h2>':fields.map((_,i)=>B(title(i)+(ripe(i)?' <em>●</em> '+ripe(i):''),'field:'+i,i===p)).join('');
  return '<section class="field"><nav class="line local">'+tabs+'</nav>'+plot(p)+'<footer><small>空余 '+free(p)+' / 64 格</small><i></i>'+collect(p)+all+'</footer></section>'
 }
-function shortcuts(){
- return '<nav class="routes" aria-label="基地快捷导航">'+[
- ['设施',['集市','铁匠铺','苗圃','炼金','食堂','万神院']],['管理',['科技','委托','书架','仓库']]].map(([label,links])=>'<b>'+label+'</b><div class="links">'+links.map(name=>{
- const url={'铁匠铺':'base.html#live','委托':'commission.html','科技':'tech.html','仓库':'warehouse.html'}[name];
- return url?'<a href="'+url+'">'+name+'</a>':B(name,name==='苗圃'?'nav':'none',name==='苗圃',name!=='苗圃')
- }).join('')+'</div>').join('')+'</nav>'
-}
 function seed(k){
  const c=db[k],reason=why(k),cost=c.s?stock[k]+' 件':'免种苗',size=c.w+' × '+c.h,button=B(reason||'种下','sow:'+k,false,!!reason);
  const icon='<div class="item" draggable="'+(c.s&&stock[k]>0)+'" title="'+c.name+' · '+(c.s?'消耗 '+c.out+' × 1':'免种苗')+' · 收获 '+c.out+' × '+c.y+'"><img draggable="false" alt="" src="../../../assets/items/'+c.id+'.png">';
@@ -118,15 +113,14 @@ function render(){
  const crops=Object.keys(db).filter(k=>db[k].g===g).sort((a,b)=>Number(db[a].s)-Number(db[b].s));
  const tabs=scene?Object.keys(groups).map(k=>B(groups[k],'group:'+k,k===g)).join(''):'<h2>药材</h2>';
  let seedList='<section class="seeds"><div class="line tabs">'+tabs+'<i></i><small>种到'+title(p)+'</small></div><div class="list">'+('<div class="row head"><span>作物</span><span>种苗库存</span><span>占格</span><span>成熟</span><span>每株收成</span><span>操作</span></div>')+crops.map(seed).join('')+'</div><footer><small class="'+(msg.includes('不足')?'warn':'good')+'" role="status">'+(msg||'点击种下自动找空位，也可拖动库存种苗指定位置。')+'</small></footer></section>';
- $('ui').innerHTML='<header><a href="base.html">← 基地</a>'+B(navOpen?'收起导航':'☰　快捷导航','nav',navOpen)+'<h1>苗圃</h1><i></i><small>每次有效出征结算推进一局　·　种下后不可移动</small></header><article '+(navOpen?'inert':'')+'>'+land()+seedList+'</article>'+(navOpen?shortcuts():'');
+ $('ui').innerHTML='<header><a href="base.html">← 基地</a>'+quickNav.trigger+'<i></i><h1>苗圃</h1></header><article>'+land()+seedList+'</article>';
  for(let b of document.querySelectorAll('aside button'))b.classList.toggle('active',['reset:'+scene].includes(b.dataset.a))
 }
 document.onclick=e=>{
  const b=e.target.closest('button');
- if(navOpen&&!e.target.closest('header,.routes,aside')){navOpen=false;render();return}
  if(!b||b.disabled)return;
  const [a,k]=b.dataset.a.split(':');
- if(a==='nav'){navOpen=!navOpen;render();return}
+
  msg='';
  if(a==='all'){
   if(scene===2)msg='仓储空间不足，全部成熟作物保留';
@@ -138,7 +132,7 @@ document.onclick=e=>{
    }));
    msg='已收获全部田地，共 '+n+' 件，已入库'
   }
-  navOpen=false
+
  }
 
  if(a==='reset')return reset(+k);
@@ -151,7 +145,7 @@ document.onclick=e=>{
 }
 let lastWheel=-Infinity;
 document.addEventListener('wheel',e=>{
- if(navOpen||drag||!e.target.closest('.field')||!e.deltaY||fields.length<2)return;
+ if(quickNav.active()||drag||!e.target.closest('.field')||!e.deltaY||fields.length<2)return;
  e.preventDefault();
  if(e.timeStamp-lastWheel<220)return;
  lastWheel=e.timeStamp;
@@ -162,7 +156,7 @@ document.ondragover=e=>{const el=e.target.closest('.cell');if(!el||!drag)return;
 document.ondragleave=e=>e.target.classList.remove('hit','miss');
 document.ondrop=e=>{e.preventDefault();let el=e.target.closest('.cell');if(el&&drag)sow(drag,+el.dataset.i,+el.dataset.at);drag=null};
 document.ondragend=()=>{drag=null;document.querySelectorAll('.cell').forEach(e=>e.classList.remove('hit','miss'))};
-onkeydown=e=>{if(e.key==='Escape'){if(navOpen){navOpen=false;render()}else location.href='base.html'}};
+onkeydown=e=>{if(e.key==='Escape')location.href='base.html'};
 function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
 reset(1);onresize=fit;fit()
 </script></html>
