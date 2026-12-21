@@ -1,0 +1,90 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q41_eve、test_q39_caravan」的套件：2 个
+Q39 free_mode seed=6 spawn=4 stop=24 deadline=4 visit=false
+Q39 bypass [4, 3, 13, 23, 22] actions=4 extracted=true
+Q39 free_mode seed=6 spawn=4 stop=24 deadline=4 visit=true
+Q39 arrival [4, 14, 24] actions=3 screen=2 pending=[]
+Q39 buy ration uid=12 price=5 wallet=500 -> 495 source={ "source": "shop", "def": "ration" }
+Q39 exit [4, 14, 24, 23, 22] actions=6 extracted=true
+Q39 returned [&"shortsword", &"salve", &"bandage", &"ration", &"ration", &"rope_coil", &"blood_tusk"]
+Q39 clockwork_hourglass seed=1 spawn=3 stop=11 deadline=5 visit=false
+Q39 bypass [3, 7, 10, 13, 15, 17, 19, 22, 24, 27, 31, 32] actions=13 extracted=true
+Q39 clockwork_hourglass seed=1 spawn=3 stop=11 deadline=5 visit=true
+Q39 arrival [3, 7, 10, 11] actions=3 screen=2 pending=[]
+Q39 buy smoky_crystal uid=21 price=12 wallet=512 -> 500 source={ "source": "shop", "def": "smoky_crystal" }
+Q39 exit [3, 7, 10, 11, 14, 16, 18, 20, 24, 27, 31, 32] actions=16 extracted=true
+Q39 returned [&"shortsword", &"salve", &"bandage", &"ration", &"brass_plating", &"brass_gear", &"smoky_crystal", &"brass_plating", &"mainspring", &"brass_gear"]
+Q41 free_mode seed=17 take spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0], [&"beast_fang", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 return [1, 8, 16, 8, 15] extracted=true
+Q41 carried beast_fang board=1 returned=1
+Q41 warehouse +1
+Q41 free_mode seed=17 off spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid=<null>
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0]] eve=<null>
+Q41 free_mode seed=17 bypass spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 bypass [1, 15] spent=1 exit=true
+Q41 free_mode seed=17 leave spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0], [&"beast_fang", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 free_mode seed=17 late spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 free_mode seed=17 loss spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 clockwork_hourglass seed=10 take spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"antler", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 return [3, 7, 10, 12, 14, 17, 20] extracted=true
+Q41 carried antler board=1 returned=1
+Q41 warehouse +1
+Q41 clockwork_hourglass seed=10 off spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid=<null>
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0]] eve=<null>
+Q41 clockwork_hourglass seed=10 bypass spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 bypass [3, 9, 11, 13, 15, 19, 18, 17, 20] spent=10 exit=true
+Q41 clockwork_hourglass seed=10 leave spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"antler", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 clockwork_hourglass seed=10 late spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": false }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": false }
+Q41 clockwork_hourglass seed=10 loss spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=0 paid={ "node": 10, "item": "antler", "until": 4, "paid": false }
+最慢套件（仅计方法执行时间）
+  20315.4 ms  70 项  res://tests/ui/test_q41_eve.gd
+  6706.8 ms  55 项  res://tests/run/test_q39_caravan.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  125 项断言，2 个套件，耗时 28318 ms
+======================================================
+WARNING: 52444 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4276 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit 0
