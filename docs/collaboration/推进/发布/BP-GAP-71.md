@@ -1,12 +1,12 @@
 # BP-GAP-71 · 照着缺件位置补回一件实物
 
-**claude-5 指定领取，r1，尚未认领。** 玩家在出征中记住一套布局，缺件后仍能看出要找什么、补在哪里。找到实物后可以自己摆回并确认，其余布局由玩家决定。
+**[API调动分配](../主线交接.md#api-145)，r1，已移交。** 玩家在出征中记住一套布局，缺件后仍能看出要找什么、补在哪里。找到实物后可以自己摆回并确认，其余布局由玩家决定。
 
 ## 起点和归属
 
 - [总体设计 Q71](../../../plans/2026-12-13-game-design-roadmap.md) 的缺件虚影与局内标记，参见 [P08 蓝图三种还原方式](../../../plans/2026-12-15-p08-packs.md)。[占位](https://github.com/oZlUche/packsoudc/commit/cf2864ece24da3637e3cbabb7edef1e0f7273f6f) 为 `codex/scope-422eb6dc9b89de7f`。[云端 11](../../../reports/testing/2026-12-21-blueprint.md) 已交 Q114 原件及同款复原。其匹配、整盘重建和失败原子性沿用原实现。当前 [试摆窗](../../../../ui/game/layout_trial_window.gd) 只提示缺件或无法放置，无法跟踪一个缺位。
-- #2771 已交，可直接接。基线 [#2789](https://github.com/oZlUche/packsoudc/pull/2789) `83d31be39773c1c751d42b9abe043afd467a0d42` 含 #2787。自冻结分支 `collab/bp-gap-71-base` 开唯一分支 `collab/bp-gap-71-r1`，首推只新增 `docs/collaboration/推进/工作中/claude-5/BP-GAP-71.md`，写线程、会话、UTC、基线、范围，回读确认再开发。草稿 PR 仅回上述冻结分支，标候选勿合并。
-- 五线接试摆窗内入口、缺位状态、撤销及确认后的刷新。只写 `ui/game/layout_trial_window.gd`、新增 `ui/game/blueprint_gap*.gd`、`core/run/blueprint_gap*.gd`、`tests/{run,ui}/test_bp_gap_71*.gd` 和对应 UID、个人记录及专属报告证据。中文和英文沿用窗内 _bp。复用原 [LayoutTrial](../../../../core/run/layout_trial.gd) 的 move、undo、confirm 和真实物品来源。公共接线归一线，本卡不改 BagWindow、RunState、拖拽层、图鉴、共享注册或云端匹配与提交代码。若需要改公共文件，先列明调用点。
+- 基线 [#2789](https://github.com/oZlUche/packsoudc/pull/2789) `83d31be39773c1c751d42b9abe043afd467a0d42` 含 #2787。自冻结分支 `collab/bp-gap-71-base` 开唯一分支 `collab/bp-gap-71-r1`，首推只新增 `docs/collaboration/推进/工作中/cloud/BP-GAP-71.md`，写云端批次、执行会话、UTC、基线、范围，回读确认再开发。草稿 PR 仅回上述冻结分支，标候选勿合并。
+- 云端开发会话接试摆窗内入口、缺位状态、撤销及确认后的刷新。只写 `ui/game/layout_trial_window.gd`、新增 `ui/game/blueprint_gap*.gd`、`core/run/blueprint_gap*.gd`、`tests/{run,ui}/test_bp_gap_71*.gd` 和对应 UID、个人记录及专属报告证据。中文和英文沿用窗内 _bp。复用原 [LayoutTrial](../../../../core/run/layout_trial.gd) 的 move、undo、confirm 和真实物品来源。仅接试摆窗，本卡不改 BagWindow、RunState、拖拽层、图鉴、共享注册或云端匹配与提交代码。若需要改公共文件，先列明调用点。
 
 ## 玩家路径与验收
 

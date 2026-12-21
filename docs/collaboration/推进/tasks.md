@@ -1,5 +1,7 @@
 # Codex · 任务与设计
 
+**[API-145-20261221](主线交接.md#api-145)**　原一、四、五线待接 4、3、3 张已全部移交「API调动分配」，停止原线领取和补单。保留正式编号、唯一分支、基线、写域和候选目标，取消原线接续顺序，云端按真实依赖自主分配。MOD-673 第二阶段再议。二、三线继续暂停。
+
 **[存档类问题最后处理](acceptance.md#save-priority)**　同线有其他可接工作时先做其他工作。已认领任务保留原归属，不因调整顺序重复派单。
 
 **派单范围更新**　04 占星师按最新版定稿。06 园丁及之后的角色在用户确认前不派单。08 鉴宝师已废止，相关记录仅归档，不再派单，其他尚未定稿的角色也先跳过。优先完善通用机制。旧卡、复审稿及候选实现均不解除限制。 [调整与交接](./acceptance.md#role-scope)
@@ -45,15 +47,23 @@
 
 <a id="current-queues"></a>
 
-**第一阶段**　正式入口优先。五线 MOD-673 只核界面点亮，保留原归属，后置到第二阶段，不计待接。674 核物品归属，675 核未揭示信息保护。见[机制进度](主线交接.md)。
+**第一阶段**　云端先落实正式入口，原线只跟进已有交件。以下为本地待接，已移交的卡另列，不能由原线认领。
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1 | [RUN-STAR-09](发布/RUN-STAR-09.md) → [MOD-644](发布/模块化核查与分批改造.md#m644) → [MOD-651](发布/模块化核查与分批改造.md#m651) → [MOD-523](发布/模块化核查与分批改造.md#m523) | 4 |
+| claude-1 | MOD-642 [#2719](https://github.com/oZlUche/packsoudc/pull/2719) 已交 A1 | 已转云端，停止续派 | 0 |
 | claude-2 | MOD-635 [#2718](https://github.com/oZlUche/packsoudc/pull/2718) 已交，暂停接单 | 保留原归属，暂停领取。[MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) → [MOD-653](发布/模块化核查与分批改造.md#m653) | 暂停，不计 |
 | claude-3 | MOD-554 [#2572](https://github.com/oZlUche/packsoudc/pull/2572) 已交，[暂停接单](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7887327703) | 保留原归属，暂停领取。[MOD-561](发布/模块化核查与分批改造.md#m561) → [MOD-559](发布/模块化核查与分批改造.md#m559) → [MOD-560](发布/模块化核查与分批改造.md#m560) | 暂停，不计 |
-| claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | [MOD-648](发布/模块化核查与分批改造.md#m648) → [MOD-649](发布/模块化核查与分批改造.md#m649) → [MOD-652](发布/模块化核查与分批改造.md#m652) | 3 |
-| claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | [BP-GAP-71](发布/BP-GAP-71.md) → [MOD-674](发布/模块化核查与分批改造.md#m674) → [MOD-675](发布/模块化核查与分批改造.md#m675) | 3 |
+| claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | 已转云端，停止续派 | 0 |
+| claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | 已转云端，停止续派 | 0 |
+
+**云端移交清单（共 10 张）**　批次及实际进度见[主线交接](主线交接.md#api-145)。
+
+| 原线程 | API调动分配自主安排 |
+|---|---|
+| claude-1 | [RUN-STAR-09](发布/RUN-STAR-09.md)、[MOD-644](发布/模块化核查与分批改造.md#m644)、[MOD-651](发布/模块化核查与分批改造.md#m651)、[MOD-523](发布/模块化核查与分批改造.md#m523) |
+| claude-4 | [MOD-648](发布/模块化核查与分批改造.md#m648)、[MOD-649](发布/模块化核查与分批改造.md#m649)、[MOD-652](发布/模块化核查与分批改造.md#m652) |
+| claude-5 | [BP-GAP-71](发布/BP-GAP-71.md)、[MOD-674](发布/模块化核查与分批改造.md#m674)、[MOD-675](发布/模块化核查与分批改造.md#m675) |
 
 T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24 → 25 → 30 → 31 → 32](发布/README.md#mod-batches) 接续。T33 暂停，[可独立开工 2 张，预留 0 张](发布/任务储备.md#reserve65)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
