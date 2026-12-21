@@ -462,14 +462,14 @@ func _reset_run() -> void:
 	seen_loot.clear()     # 237：局没了，「亮过」的记录也没意义（uid 是一局一排的）
 
 
-func new_run() -> void:
+func new_run(quick_depart: bool = false) -> void:
 	grant_first_kit()
 	save_meta()
 	# 084（作者：序章不要开局页面）：教程直接开、不经开局屏 —— 角色取它列的第一个、种子随机；教程全通了才是开局屏（随机一局）
 	var target := new_run_target()
 	if target != null and begin_direct(target) != null:
 		return
-	_go(Screen.SETUP)
+	_go(Screen.SETUP, {"quick_depart": true} if quick_depart else {})
 
 
 ## 「新的一局」会直接开哪一章（不经开局屏）；会走开局屏时返回 null。
