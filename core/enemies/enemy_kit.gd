@@ -145,6 +145,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_damage(spec, content)
 	scale_speed(spec, content)
 	apply_reinforce(spec, content)
+	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
+		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 	return spec
 
 

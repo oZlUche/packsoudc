@@ -16,6 +16,8 @@ static func describe(run: RunState, node: MapNode) -> String:
 	for line in [defenses(spec), reinforcement(run, node, spec)]:
 		if line != "":
 			lines.append(line)
+	if spec.pendulum_cut > 0:
+		lines.append(UiText.pick({"zh":"每 4 秒换向。先正摆，每次直击减 %d。反摆每段首次直击加 6。均在格挡前结算，真实伤害除外。", "en":"Switches every 4s. Starts forward: −%d per direct hit. Reverse: +6 on the first direct hit of each window. Before block, excluding true damage."}) % spec.pendulum_cut)
 	if run.chapter.id == &"free_mode" and node.content.get("enemy") == "grand_magus":
 		var cycle: Array[String] = []
 		for entry in RuinsCore.crystals(spec, run.items):

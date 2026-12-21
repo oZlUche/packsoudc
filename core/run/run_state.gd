@@ -244,7 +244,7 @@ static func start(
 	p_buff_defs: Dictionary = {}, p_meta_buffs: Array[StringName] = [] as Array[StringName],
 	p_character: CharacterDef = null, p_layout: Array = [], p_difficulty: DifficultyDef = null, p_hunter_defs: Dictionary = {},
 	p_scale: StringName = &"", p_module_inputs: Dictionary = {}, p_carry_funds: int = 0,
-	warehouse_items: Array[ItemInstance] = [], ruins_seen: Variant = null
+	warehouse_items: Array[ItemInstance] = [], core_seen: Variant = null
 ) -> RunState:
 	if p_chapter == null or p_chapter.map_source == null:
 		return null
@@ -271,8 +271,11 @@ static func start(
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
 			p_difficulty if p_chapter.profile == &"" else null)     # 360 第二批：A1 / A4 / A8 配装变好（有档案的章不吃）
-		if ruins_seen is Dictionary:
-			RuinsCore.apply(s, p_difficulty, ruins_seen)
+		if core_seen is Dictionary:
+			if p_chapter.id == &"clockwork_hourglass":
+				HourglassCore.apply(s, p_difficulty, core_seen)
+			else:
+				RuinsCore.apply(s, p_difficulty, core_seen)
 		if p_chapter.profile == &"":
 			DifficultyMap.upgrade_bosses(s.map, p_difficulty, p_items)     # 360 A10：首领强化版
 		s.advanced_report = s.place_advanced(p_difficulty)     # 320 A4：在事件、宝箱之前，换的点只有敌人内容

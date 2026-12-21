@@ -228,7 +228,8 @@ class _Narration:
 		var cancelled := e.get_bool(&"cancelled")
 		var absorbed := maxi(0, e.get_int(&"absorbed"))
 		var block := maxi(0, e.get_int(&"block"))
-		if amount == 0 and absorbed == 0 and block == 0 and not cancelled:
+		var swing := e.get_int(&"pendulum")
+		if swing == 0 and amount == 0 and absorbed == 0 and block == 0 and not cancelled:
 			return
 		var src := e.get_int(&"source_side", -1)
 		var uid := e.get_int(&"uid")
@@ -269,6 +270,9 @@ class _Narration:
 			# 309（E02，对齐 305）：格挡、护甲各写各的 —— 格挡在易伤前抵掉，护甲在最后当血的延伸吸收；
 			# 数字全取伤害事件（[method DamageResolver._notify]），这里不重算减伤。生命只写这一下真扣的
 			var parts: Array[String] = []
+			if swing != 0:
+				var phase := UiText.pick({"zh":"正摆", "en":"Forward"}) if swing < 0 else UiText.pick({"zh":"反摆首击", "en":"Reverse opener"})
+				parts.append("%s %s → %s" % [phase, StatMath.to_float(e.get_int(&"pendulum_before")), StatMath.to_float(e.get_int(&"pendulum_after"))])
 			if block > 0:
 				parts.append(UiText.t("log.part_block") % str(StatMath.to_int(block)))
 			if absorbed > 0:
