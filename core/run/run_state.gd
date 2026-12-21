@@ -74,6 +74,12 @@ var difficulty: DifficultyDef = null
 ## 320（方案 §7）：开局那一刻这一档难度的完整规则（[ResourceSnapshot]，序列化成一行字串存档）。读档按它重建，
 ## 改了难度数据也不影响进行中的这一局；旧档没有 = 空，读档时按 id 用现在的
 var difficulty_rules: String = ""
+# 只有首胜后独立抽选成功才登记。旧档不从图鉴或敌名追认。
+var sign_node := -1
+var sign_enemy := ""
+var sign_shown := 0
+var sign_done := -1
+var _sign_arrival := -1
 ## 本局实战记录，局终去重后才写入图鉴。
 var core_encounter: Dictionary = {}
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
@@ -414,6 +420,8 @@ func step_to(id: int) -> bool:
 ## 要离开现在这个点了（走一步 / 被事件挪走同一条路）：对账、关会话、丢待拾取、忘掉「发生过事的点」、发 [signal leaving]。
 ## 顺序不能动：leaving 必须在 _forget_handled 之后、真正动身之前。返回目的地 [param to_id] 走过没有
 func _leave_current(to_id: int) -> bool:
+	settle_sign_arrival()
+	_sign_arrival = -1
 	reconcile_owned()     # 104：地上留下之前对账，这个点上拿到的都算获得
 	_abandon_sessions()
 	_forget_handled()
@@ -513,9 +521,21 @@ func _forget_handled() -> void:
 		events.last_handled_id = -1
 
 
+func settle_sign_arrival() -> void:
+	if sign_node < 0 or _sign_arrival < 0 or sign_done >= 0 or not map.has_node(_sign_arrival):
+		return
+	var n := map.get_node(_sign_arrival)
+	if n.is_visited() and n.id == travel.current_id and not travel.is_holding() and n.id not in map.entry_ids and n.type not in [&"core", &"extract"]:
+		sign_done = n.id
+		_sign_arrival = -1
+
+
 ## 头一回踩上一个点：先发「到了」（按点暂存的东西回到地上），再结等着的合成（产物放不下就到地上），
 ## 再让那个点的事发生 —— 顺序不能反，不然合成的产物没地方去、事件给的东西看不见
 func _on_arrive(node: MapNode) -> void:
+	# 只有真正进点才到这里。等事件结算把节点标为已访问后才升级。
+	if sign_node >= 0 and sign_done < 0 and node != null and node.id not in map.entry_ids and node.type not in [&"core", &"extract"]:
+		_sign_arrival = node.id
 	if node != null:
 		arrived.emit(node.id, true)     # 按点暂存先还回来，再合成（模块按清单顺序接线）—— 顺序不能反
 	events.handle(node)
@@ -1633,6 +1653,8 @@ func _read_faith_access(raw: Variant) -> void:
 
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
+	events.battle_skipped.connect(func(_n: MapNode): _sign_arrival = -1)
+	events.battle_retreated.connect(func(_n: MapNode): _sign_arrival = -1)
 	events.faith_enabled = faith_enabled     # 377
 	events.vitality = vitality
 	events.rules = node_rules
@@ -1981,6 +2003,8 @@ func to_dict() -> Dictionary:
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if build_sample:
 		out["build_sample"] = build_sample_version
+	if sign_node >= 0 and not is_over() and not boss_cleared:
+		out["core_sign"] = [sign_node, sign_enemy, sign_shown, sign_done, _sign_arrival]
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
 	if loot_commits > 0:
@@ -2075,6 +2099,18 @@ static func from_dict(
 		s.run_id = ExperimentManifest.new_id("run")     # 老存档没有：读档这一刻起有，之前的记录照旧没有
 	s.departed = bool(d.get("departed", false))
 	s.chapter = p_chapter
+	var signs: Variant = d.get("core_sign")
+	if signs is Array and signs.size() == 5 and signs[1] is String:
+		var valid := true
+		for i in [0,2,3,4]:
+			if typeof(signs[i]) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(signs[i])) or float(signs[i]) != floorf(float(signs[i])):
+				valid = false
+		if valid and signs[0] >= 0 and signs[2] >= 0 and signs[2] <= 2:
+			s.sign_node = int(signs[0])
+			s.sign_enemy = signs[1]
+			s.sign_shown = int(signs[2])
+			s.sign_done = int(signs[3])
+			s._sign_arrival = int(signs[4])
 	var record := CoreEncounter.clean(d.get("core_encounter"))
 	if not record.is_empty() and p_chapter != null and record.chapter == String(p_chapter.id):
 		s.core_encounter = record

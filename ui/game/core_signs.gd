@@ -1,0 +1,142 @@
+extends RefCounted
+
+
+static func stage(run: RunState, node: MapNode) -> int:
+	if run == null or node == null:
+		return 0
+	if run.is_over() or run.boss_cleared:
+		return 0
+	if run.map == null or run.chapter == null or run.difficulty == null:
+		return 0
+	if str(run.chapter.profile) != "":
+		return 0
+	if run.difficulty.intel_range > 0:
+		return 0
+	if run.sign_shown < 0 or run.sign_shown > 2:
+		return 0
+	if run.sign_node < 0 or not run.map.has_node(run.sign_node):
+		return 0
+	var sign_node: MapNode = run.map.get_node(run.sign_node)
+	if sign_node != node:
+		return 0
+	if sign_node.type != &"core" or sign_node.is_visited():
+		return 0
+	var enemy_from_node: String = str(sign_node.content.get("enemy", ""))
+	if enemy_from_node != run.sign_enemy:
+		return 0
+	var chapter_id: StringName = run.chapter.id
+	var enemy: String = run.sign_enemy
+	if chapter_id == &"free_mode":
+		if enemy != "core_guardian" and enemy != "grand_magus":
+			return 0
+	elif chapter_id == &"clockwork_hourglass":
+		if enemy != "great_clock" and enemy != "pendulum_foreman":
+			return 0
+	else:
+		return 0
+	if run.sign_done != -1:
+		if not run.map.has_node(run.sign_done):
+			return 0
+		var done_node: MapNode = run.map.get_node(run.sign_done)
+		if not done_node.is_visited():
+			return 0
+		if run.sign_done in run.map.entry_ids:
+			return 0
+		if done_node.type == &"core" or done_node.type == &"extract":
+			return 0
+		return 2
+	else:
+		if run.sign_shown == 2:
+			return 0
+		return 1
+
+
+static func pending(run: RunState, node: MapNode) -> int:
+	var current := stage(run, node)
+	return current if current > 0 and current > run.sign_shown else 0
+
+
+static func message(run: RunState, node: MapNode, phase: int, spec: CombatantSpec = null) -> String:
+	# 仅处理阶段 1 与 2
+	if phase != 1 and phase != 2:
+		return ""
+	# 无论哪个阶段都先从真实配置取规格，取不到则不显示
+	if spec == null:
+		spec = EnemyKit.spec_of(node.content, run.enemies, run.pool, run.items, true)
+	if spec == null:
+		return ""
+	# 先取事实；缺失事实时两个阶段都不显示
+	var fact: Dictionary = _fact(run, spec)
+	if fact.is_empty():
+		return ""
+	if phase == 1:
+		var clue: Dictionary = _clue(run.sign_enemy)
+		if clue.is_empty():
+			return ""
+		return UiText.pick({"zh":"核心迹象：","en":"Core sign: "}) + UiText.pick(clue)
+	return UiText.pick(fact)
+
+
+# 阶段 1：只给地图氛围线索，不暴露身份
+static func _clue(sign: String) -> Dictionary:
+	match sign:
+		"core_guardian":
+			return {"zh": "新铆钉", "en": "Fresh rivets"}
+		"grand_magus":
+			return {"zh": "逐盏熄灭的灯", "en": "Lamps going out one by one"}
+		"great_clock":
+			return {"zh": "钟声间的蒸汽", "en": "Steam between the chimes"}
+		"pendulum_foreman":
+			return {"zh": "倒走的刻痕", "en": "Reversed tick marks"}
+	return {}
+
+
+# 阶段 2：对手名 + 单条战术事实；缺失则返回空字典
+static func _fact(run: RunState, spec: CombatantSpec) -> Dictionary:
+	match run.sign_enemy:
+		"core_guardian":
+			# 开场物理格挡，必须为正数
+			var block: float = StatMath.to_float(CombatantRuntime.from_spec(spec, 1).stat(BattleStats.BLOCK))
+			if not (block > 0.0):
+				return {}
+			var n: String = str(block)
+			return {
+				"zh": "核心守卫：开场物理格挡 %s" % n,
+				"en": "Core Guardian: opens with %s physical block" % n,
+			}
+		"grand_magus":
+			# 法杖按循环顺序的第一枚晶石元素
+			var crystals: Array[Dictionary] = RuinsCore.crystals(spec, run.items)
+			if crystals.is_empty():
+				return {}
+			var first: Dictionary = crystals[0]
+			if typeof(first.get("type")) not in [TYPE_STRING_NAME, TYPE_STRING]:
+				return {}
+			var element: String = DamageTypes.name_of(first["type"])
+			if element == "":
+				return {}
+			return {
+				"zh": "大魔导师：法杖首枚晶石为%s" % element,
+				"en": "Grand Magus: staff's first crystal is %s" % element,
+			}
+		"great_clock":
+			# 仅显示真实存在的中毒/流血免疫
+			var poison: bool = &"poison" in spec.immune_buffs
+			var bleed: bool = &"bleed" in spec.immune_buffs
+			if poison and bleed:
+				return {"zh": "大钟：免疫中毒与流血", "en": "Great Clock: immune to Poison and Bleed"}
+			if poison:
+				return {"zh": "大钟：免疫中毒", "en": "Great Clock: immune to Poison"}
+			if bleed:
+				return {"zh": "大钟：免疫流血", "en": "Great Clock: immune to Bleed"}
+			return {}
+		"pendulum_foreman":
+			# 减伤值须在 2..4 之间
+			var cut: int = spec.pendulum_cut
+			if cut < 2 or cut > 4:
+				return {}
+			return {
+				"zh": "逆摆监工：每4秒换向，起始正摆，非真伤直击各减%d" % cut,
+				"en": "Pendulum Foreman: 4s swings. First: non-true direct hits −%d" % cut,
+			}
+	return {}

@@ -13,6 +13,12 @@ static func describe(run: RunState, node: MapNode) -> String:
 	if spec == null:
 		return ""
 	var lines: Array[String] = []
+	const Signs := preload("res://ui/game/core_signs.gd")
+	var stage := Signs.stage(run, node)
+	if stage > 0:
+		var clue := Signs.message(run, node, stage, spec)
+		if clue != "":
+			lines.append(clue)
 	for line in [defenses(spec), reinforcement(run, node, spec)]:
 		if line != "":
 			lines.append(line)
