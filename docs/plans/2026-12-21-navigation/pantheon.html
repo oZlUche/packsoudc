@@ -52,13 +52,13 @@ aside{gap:5px}aside button{padding:7px 8px}
 .tile>*{pointer-events:none}
 .tile.selected,.tile:focus-visible{outline:3px solid #d7963a;outline-offset:-3px}
 .tile::before,.tile.unused::after{content:"";position:absolute;inset:0;pointer-events:none}
-.tile::before{background:linear-gradient(transparent 27%,rgba(10,21,30,.12) 40%,rgba(10,21,30,.82) 65%,rgba(10,21,30,.96));z-index:-1}
+.tile::before{background:linear-gradient(rgba(10,21,30,.84),rgba(10,21,30,.42) 13%,transparent 25%,rgba(10,21,30,.12) 40%,rgba(10,21,30,.82) 65%,rgba(10,21,30,.96));z-index:-1}
 .tile.unused::after{background:rgba(9,19,24,.33)}
-.tile strong{font-size:22px;line-height:30px;text-shadow:0 1px 3px #162323}
+.tile strong{position:absolute;top:7px;left:6px;right:6px;text-align:center;font-size:22px;line-height:30px;text-shadow:0 1px 3px #162323}
 .art{position:absolute;inset:0;z-index:-2}
 .art svg{width:100%;height:100%;display:block}
 .art img{position:absolute;top:17%;left:30%;width:40%;height:33%;object-fit:contain}
-.tile .badge{position:absolute;top:9px;left:10px;font-size:15px;line-height:24px;padding:0 8px;border-radius:4px;background:#101f2ad9;color:white}
+.tile .badge{position:absolute;bottom:82px;left:12px;font-size:15px;line-height:24px;padding:0 8px;border-radius:4px;background:#101f2ad9;color:white}
 .tile.up .badge{background:#ffe5a0;color:#422e19}
 .tile.locked .art{background:linear-gradient(155deg,#637477,#263541);color:#edece2;display:grid;place-items:center}
 .tile.locked .art svg{width:45px;height:45px;margin-bottom:77px}
