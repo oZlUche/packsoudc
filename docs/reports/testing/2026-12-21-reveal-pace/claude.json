@@ -1,0 +1,24 @@
+{
+  "provider": "claude",
+  "requested": "claude-opus-5-5",
+  "task_hash": "bf00e8d81783c54728e48973c7664985a1961bed0b445566db1d0f18ba6fd7db",
+  "model": "claude-opus-5-5",
+  "stop": "end_turn",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 620,
+    "output_tokens": 2011,
+    "output_tokens_details": {
+      "thinking_tokens": 1628
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "seconds": 18.648
+}
