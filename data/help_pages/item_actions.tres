@@ -15,7 +15,7 @@ text = "右键点击道具，或把鼠标停在上面片刻，就能固定说明
 
 出现【再点一次】时，在两秒内再次点击即可确认。点右键可取消。
 
-锁定的道具仍能移动和带出，但不能出售、丢到地上、献祭或投入铸炉。锁定只能防止误操作，事件和侵蚀仍可能让你失去道具。
+锁定的道具仍能移动和带出，但不能出售、丢到地上、献祭或投入铸炉。锁定只能防止误操作，事件仍可能让你失去道具。
 
 【锁定同类】和【出售同类】只影响同一容器里的同名道具。"
 texts = {
@@ -23,7 +23,7 @@ texts = {
 
 If you see Click again, click within two seconds to confirm or right-click to cancel.
 
-Locked items can move and extract with you. You can't sell, drop, offer or melt them in a Forge. A lock prevents mistakes, but events and Erosion can still take the item.
+Locked items can move and extract with you. You can't sell, drop, offer or melt them in a Forge. A lock prevents mistakes, but events can still take the item.
 
 Locking or selling matching items affects only items of the same name in that container."
 }
