@@ -14,7 +14,7 @@ section>.line{min-height:37px}
 .food:disabled{background:transparent}
 .food img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
 .food:hover:not(:disabled){background:#d9e7da}
-.gap,.warn{color:#9e3b17}.gap{background:#ffdfcd;outline:2px dashed #bb694b;outline-offset:-3px;font-size:15px}
+.gap,.warn{color:#9e3b17}.gap{background:#ffdfcd;font-size:15px}
 footer{border-top:1px solid #d5dcd5;padding-top:16px;min-height:63px}
 footer .primary{flex:1}
 .effects{background:#243e38;color:#fffefa;padding:16px 19px;border-radius:4px}
@@ -28,7 +28,6 @@ article>section{padding:16px;gap:8px}
 article>section:last-child{gap:12px}
 .gap{position:relative;background:#fae6d9;padding:3px}
 .gap img{opacity:.42;object-fit:contain;min-height:0;width:100%;height:100%}
-.gap b{position:absolute;bottom:2px;right:2px;background:#a94924;color:white;padding:2px 4px;font-size:14px}
 .shade{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#11272260}
 .shade.pop{background:transparent;display:block}
 .pop section{position:absolute;width:168px;padding:8px;gap:3px;box-shadow:0 6px 24px #13271933}
@@ -38,9 +37,9 @@ article>section:last-child{gap:12px}
 .dialog{width:472px;padding:26px;gap:22px}
 .dialog footer{justify-content:flex-end}
 .dialog input{font:inherit;padding:10px;border:1px solid #83998c;color:inherit;border-radius:4px}
-.roaster{width:760px;padding:24px;gap:14px}
+.roaster{width:570px;padding:24px;gap:14px}
 .stocklist{max-height:348px;overflow:auto;scrollbar-color:#879e95 transparent}
-.raw{display:grid;grid-template-columns:2fr 72px 174px 1.6fr;align-items:center;text-align:center;height:58px;border-bottom:1px solid #d8dfd8}
+.raw{display:grid;grid-template-columns:1fr 90px 174px;align-items:center;text-align:center;height:58px;border-bottom:1px solid #d8dfd8}
 .raw>span,.result{display:flex;align-items:center;gap:10px;text-align:left}
 .raw img,.result img{width:46px;height:46px;object-fit:contain}
 .raw input{width:54px;text-align:center;padding:6px 0;margin:0 4px}
@@ -94,7 +93,7 @@ function board(b,id){
  const pos=(x,y,w=1,h=1)=>'style="--pos:'+(y+1)+'/'+(x+1)+'/span '+h+'/span '+w+'"';
  return '<div class="board" id="'+id+'" style="--cell:'+(mode===0?80:60)+'px;grid-template-columns:repeat('+b.w+',var(--cell))">'+
  Array.from({length:b.w*b.h},(_,i)=>'<div class="cell" '+pos(i%b.w,Math.floor(i/b.w))+'></div>').join('')+
- b.items.map(({x,y,w,h,k,name,gap},i)=>gap?'<div class="gap" '+pos(x,y,w,h)+' title="缺少'+name+'"><img alt="缺少'+name+'" src="../../../assets/items/'+k+'.png"><b>缺</b></div>':'<button class="food" '+pos(x,y,w,h)+' title="'+name+'" data-'+id+'="'+i+'" '+(locked?'disabled':'')+'><img alt="'+name+'" src="../../../assets/items/'+k+'.png"></button>').join('')+'</div>'
+ b.items.map(({x,y,w,h,k,name,gap},i)=>gap?'<div class="gap" '+pos(x,y,w,h)+' title="缺少'+name+'"><img alt="缺少'+name+'" src="../../../assets/items/'+k+'.png"></div>':'<button class="food" '+pos(x,y,w,h)+' title="'+name+'" data-'+id+'="'+i+'" '+(locked?'disabled':'')+'><img alt="'+name+'" src="../../../assets/items/'+k+'.png"></button>').join('')+'</div>'
 }
 
 function effects(){
@@ -113,7 +112,7 @@ function render(){
  const head=(name,b)=>'<div class="line"><h2>'+name+'</h2><i></i><small>'+used(b)+' / '+b.w*b.h+' 格</small></div>';
  const btn=(id,label,off)=>'<button id="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
  $('ui').innerHTML='<header><a href="base.html">← 基地</a>'+quickNav.trigger+'<i></i><h1>食堂</h1></header><article>'+
- '<section>'+head('食材仓库',store)+board(store,'stock')+'<div class="note"><small>'+(note||'点击食材下锅，点击锅中食材放回仓库')+'</small></div><footer><small>'+store.w+' × '+store.h+'</small><i></i>'+btn('roast','烤制生肉',locked||!raw().length)+'</footer></section>'+
+ '<section>'+head('食材仓库',store)+board(store,'stock')+'<div class="note"><small>'+(note||'点击食材下锅，点击锅中食材放回仓库')+'</small></div><footer><i></i>'+btn('roast','烤制生肉',locked||!raw().length)+'</footer></section>'+
  '<section>'+head('这一锅',pot)+board(pot,'pan')+'<div class="note">'+safe(chosen?.[0]||'自由搭配')+(gaps?'<span class="warn">　缺 '+gaps+' 件</span>':'')+'</div><footer>'+btn('save','记为配方',locked||!used(pot)||menus.length>=8||gaps)+'<button class="primary" id="eat" '+(locked||!used(pot)?'disabled':'')+'>'+(locked?'已开饭 · 待出征':'开饭')+'</button></footer></section>'+
  '<section><div class="line"><h2>出征效果</h2></div><div class="effects">'+effects()+'</div><div class="line"><h2>收藏配方</h2><small>右键管理</small><i></i><small>'+menus.length+' / 8'+'</small></div><div class="recipes">'+menus.map((m,i)=>{
  const n=missing(m).length;return '<button title="右键管理配方" data-menu="'+i+'" class="'+(chosen===m?'chosen':'')+'" '+(locked?'disabled':'')+'>'+safe(m[0])+'<i></i><small class="'+(n?'warn':'')+'">'+(n?'缺 '+n+' 件':chosen===m?'使用中':'应用')+'</small></button>'
@@ -165,7 +164,7 @@ function roast(){
  const list=[...new Set(raw().map(a=>a.k))].map(k=>({k,max:raw().filter(a=>a.k===k).length,n:0}));
  const icon=k=>'<img alt="" src="../../../assets/items/'+k+'.png">';
  const result=t=>icon('roast_meat_'+t)+['烤肉块','烤肉排'][t];
- const layer=box('<section class="dialog roaster" role="dialog"><div class="line"><h2>烤制生肉</h2><i></i><button id="all">全部选中</button></div><div class="raw labels"><span>食材仓库</span>库存<div>烤制数量</div><span>成品</span></div><div class="stocklist">'+list.map(({k,max},i)=>'<div class="raw"><span>'+icon(k)+db[k][0]+'</span>'+max+'<div><button data-dec="'+i+'">−</button><input inputmode="numeric" aria-label="'+db[k][0]+'数量" value="0"><button data-inc="'+i+'">＋</button></div><span>'+result(tiers[k])+'</span></div>').join('')+'</div><div class="result" id="result"></div><footer><small>成品送至主仓库</small><i></i><button data-close>取消</button><button class="primary" id="cook"></button></footer></section>');
+ const layer=box('<section class="dialog roaster" role="dialog"><div class="line"><h2>烤制生肉</h2><i></i><button id="all">全部选中</button></div><div class="raw labels"><span>食材仓库</span>库存<div>烤制数量</div></div><div class="stocklist">'+list.map(({k,max},i)=>'<div class="raw"><span>'+icon(k)+db[k][0]+'</span>'+max+'<div><button data-dec="'+i+'">−</button><input inputmode="numeric" aria-label="'+db[k][0]+'数量" value="0"><button data-inc="'+i+'">＋</button></div></div>').join('')+'</div><div class="result" id="result"></div><footer><small>成品送至主仓库</small><i></i><button data-close>取消</button><button class="primary" id="cook"></button></footer></section>');
  const fields=[...layer.querySelectorAll('input')];
  function update(){
   const out=[0,0];let total=0;

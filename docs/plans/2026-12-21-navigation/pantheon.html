@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>12 · 万神院布局草图</title>
+<link rel="stylesheet" href="quick-nav.css"><style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:9px 14px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #c38a43;outline-offset:-2px}button:disabled{cursor:default;color:#62726b;background:#e4e9e5;border-color:#d6ded9}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line,nav{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:78px 1fr;gap:18px}header{border-bottom:1px solid #6c857b}h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:21px}small,.muted{color:#60736b;font-size:16px}
+section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;padding:18px 22px;min-height:0}
+
+
+
+article{display:grid;grid-template-rows:58px 322px 190px 68px;gap:14px;min-height:0}
+.bar,footer{padding:0 20px}
+.bar{background:#e2e8de;border-radius:6px;gap:24px}
+.track{width:372px;height:7px;background:#c2cec5;position:relative;cursor:help;margin:14px}
+.track div{height:100%;background:#286858}
+.track em{position:absolute;top:-3px;width:13px;height:13px;transform:translateX(-50%);border-radius:50%;background:#fffefa;border:2px solid #879a90}
+.track em.on{background:#286858;border-color:#286858}
+.track span{display:none;position:absolute;top:20px;left:0;z-index:4;padding:16px;background:#203d36;color:white;border-radius:4px;line-height:1.75;width:420px}
+.track:hover span,.track:focus span{display:block}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.cards button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;border:1px solid transparent;background:transparent}
+.cards .marked{background:#fffefa;border-color:#286858;box-shadow:inset 0 0 0 2px #286858}
+.cards .temple{width:174px;height:229px;object-fit:contain}
+.cards .icon{position:absolute;top:73px;width:26px;height:26px;object-fit:contain}
+.cards .unknown{opacity:.57}
+.cards b{font-size:21px}
+.gold{color:#99571b}
+section{display:grid;grid-template-columns:1fr 1fr;padding:22px 28px;gap:32px}
+section>div+div{border-left:1px solid #ccd5ce;padding-left:34px}
+section p{line-height:1.6;margin:11px 0 7px;max-width:575px}
+section h2{display:flex;align-items:center;gap:12px}
+h2 img{height:32px;width:32px;object-fit:contain}
+footer{background:#223f38;color:#fffefa;border-radius:6px}
+footer button{color:#203a36;min-width:150px}
+footer .action{background:#f9dfae;border-color:#f9dfae}
+footer strong{color:#ffe2ae}
+aside{gap:7px}aside button{padding:7px 10px}
+</style><aside>12　万神院草图<i></i>
+<button data-s="0">首次拜访</button><button data-s="1">部分解锁</button><button data-s="2">已安排拜访</button><button data-s="3">出征选神</button><button data-s="4">声望不足</button><button data-s="5">尚未落成</button><i></i></aside>
+<div id="wrap"><main id="ui"></main></div><script src="quick-nav.js"></script><script>
+const $=id=>document.getElementById(id);
+const gods=[
+ ['brute','蛮神','热衷战斗、牺牲与鲜血之神','怒气','受到伤害时，按失去的生命获得怒气。每批怒气持续 4 秒，层数无上限。','武器','伤害 +10%，另加 6 点伤害。'],
+ ['nature','自然之神','万物生于祂，也终将归于祂','枯萎与新生','对手每失去 1 点生命，获得 1 层枯萎。你每恢复 1 点生命，获得 1 层新生。持续伤害和恢复也会累计。','盾牌、护甲与自然类道具','盾牌　生命上限 +3，格挡 +5<br>护甲或自然类道具　生命上限 +3，护甲上限 +20'],
+ ['sun','日神','祂掌管昼与夜，构筑天地的秩序','日月','开战时为白昼，每 6 秒交替一次。<br>白昼造成的伤害 +15%，黑夜急速 +15%。','武器、护甲、盾牌','急速 +5%，耐力消耗 −10%。'],
+ ['skill','技巧之神','执掌锻造、技艺与一切手艺之神','连击','每攻击一次获得 1 层连击，每层急速 +1%。因耐力不足未能出手时，连击清零。','','当前没有可供预览的道具赐福。'],
+ ['hunt','','祂看穿万物的差异，再将其拆解'],
+ ['earth','大地之神','沉默而厚重，承载万物之神','天地','贴近棋盘边界的道具属于大地。其余道具中，靠近中央的属于穹顶，中间的属于支柱。','至少占 5 格的道具','盾牌　耐力上限 +5，格挡 +5<br>其他道具　耐力上限 +5，护甲上限 +20']
+];
+let mode,rep,open,visits,pending,pick,departure,current;
+function reset(s){
+ mode=s;rep=[5,82,82,150,30,125][s];
+ open=[[],[0,1],[0,1],[0,1,2,3,5],[0],[0,1,2,3,5]][s];
+ visits=[1,1,0,1,0,1][s];pending=s===2?2:null;pick=[0,2,2,1,0,4][s];departure=s===3;current=pending??-1;render()
+}
+const available=i=>open.includes(i)||pending===i;
+function reputation(){
+ const points=[0,25,40,50,60,70,75,90,100,125,150];
+ const perks=['拜访神殿',rep>=25?'日常委托':'',rep>=40?'重选':'',rep>=50?'改信':'',rep>=60?'跳过':'',rep>=75?'神坛赐福':''].filter(Boolean);
+ return '<div class="track" tabindex="0"><div style="width:'+rep/1.5+'%"></div>'+points.map(n=>'<em style="left:'+n/1.5+'%" class="'+(rep>=n?'on':'')+'"></em>').join('')+'<span>万神院声望　'+rep+' / 150<br>已开放　'+perks.join('、')+'</span></div>'
+}
+function card([id,name,hint],i){
+ const known=available(i),off=departure&&(!known||pending!=null&&pending!==i);
+ const status=pending===i?'拜访中':known?(departure&&current===i?'本局已选':'已解锁'):i===4?'尚未落成':pending==null&&visits?'可拜访':'未解锁';
+ return '<button data-id="'+i+'" title="'+hint+'" class="'+(pick===i?'marked':'')+'" aria-pressed="'+(pick===i)+'" '+(off?'disabled':'')+'><img alt="" class="temple '+(known?'':'unknown')+'" src="../../../assets/ui/pantheon/temple_'+id+(known?'':'_sil')+'.png">'+(known?'<img alt="" class="icon" src="../../../assets/ui/faith/'+id+'.png">':'')+'<b>'+(known?name:'？？？？')+'</b><small class="'+(status==='可拜访'||pending===i?'gold':'')+'">'+status+'</small></button>'
+}
+function info(){
+ if(pick===-1)return '<div><h2>无信者</h2><p>本局不奉神。</p></div><div><h2>神坛赐福</h2><p>未选择神祇，无法祈求赐福。</p></div>';
+ const [id,name,hint,core,text,target,bonus]=gods[pick];
+ if(!available(pick))return '<div><h2>神殿线索</h2><p>'+hint+'。</p><small>'+(pick===4?'神殿尚未落成，暂时无法拜访。':'确认拜访后揭晓神名与信仰效果。')+'</small></div><div><h2>如何解锁</h2><p>消耗 1 次拜访机会，下一局自动奉这位神出征。<br>无论撤离还是战败，该局结束后永久解锁。</p></div>';
+ return '<div><h2><img alt="" src="../../../assets/ui/faith/'+id+'.png">'+name+'　·　'+core+'</h2><p>'+text+'</p></div><div><h2>神坛赐福<i></i><small>'+(target?(rep>=75?'声望 75 · 已开放':'需要万神院声望 75'):'')+'</small></h2><p>'+bonus+'</p><small>'+(target?'适用　'+target+'　·　奉祂时生效':'')+'</small></div>'
+}
+function actions(){
+ if(pending!=null)return '<strong>下一局奉祀　'+gods[pending][1]+'</strong><i></i>拜访已确定，该局结束后永久解锁。'+(departure?'':'<button id="leave">查看出征选择</button>');
+ if(departure)return '<button id="none" class="'+(pick===-1?'action':'')+'">无信者</button><i></i>本局已选　<strong>'+(current===-1?'无信者':gods[current][1])+'</strong><button id="choose" '+(current===pick?'disabled':'class="action"')+'>'+(current===pick?'已选择':pick===-1?'选择无信者':'确认奉神')+'</button>';
+ if(available(pick))return '已永久解锁，可在出征时选择。<i></i><button id="leave">查看出征选择</button>';
+ const ok=visits>0&&pick!==4;
+ return (pick===4?'神殿尚未落成。':visits?'本次拜访将锁定下一局的信仰。':'提升万神院声望，完成对应的神殿委托可获得拜访机会。')+'<i></i><button id="visit" '+(ok?'class="action"':'disabled')+'>确认拜访</button>'
+}
+function render(){
+ const bar=departure?'<h2>选择本局信仰</h2><i></i><small>'+(pending!=null?'本局已安排拜访':'选中神祇查看效果，确认后生效')+'</small>':'<b>万神院声望</b>'+reputation()+'<i></i>已解锁　<b>'+open.length+' / 6</b>　剩余拜访机会　<b>'+visits+'</b>';
+ $('ui').innerHTML='<header>'+(departure?'<button id="back">← 万神院</button>':'<a href="base.html">← 基地</a>'+quickNav.trigger)+'<i></i><h1>'+(departure?'出征准备 · 选神':'万神院')+'</h1></header><article><div class="line bar">'+bar+'</div><div class="cards">'+gods.map(card).join('')+'</div><section>'+info()+'</section><footer>'+actions()+'</footer></article>';
+ document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('active',mode===+b.dataset.s))
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.s!=null)return reset(+b.dataset.s);
+ if(b.dataset.id!=null)pick=+b.dataset.id;
+ else if(b.id==='visit'){pending=current=pick;visits--}
+ else if(b.id==='leave'){departure=true;pick=pending??pick}
+ else if(b.id==='none')pick=-1;
+ else if(b.id==='choose')current=pick;
+ else if(b.id==='back'){departure=false;pick=pending??(pick===-1?open[0]:pick)}
+ else return;
+ render()
+};
+onkeydown=e=>{if(e.key==='Escape'){if(departure)$('back').click();else location.href='base.html'}};
+function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
+reset(1);onresize=fit;fit();
+</script></html>
