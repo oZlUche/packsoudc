@@ -1924,6 +1924,8 @@ func _wire_events() -> void:
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
 			preload("res://core/run/brutus_road.gd").consume(self)
+			if me.brutus_grit_open > 0:
+				preload("res://core/run/brutus_grit_road.gd").consume(map.layout_meta)
 		elif character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
 			if me.orion:
@@ -1970,6 +1972,10 @@ func _wire_faith_power() -> void:
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool):
 		var n := map.get_node(i.to_id) if map != null and map.has_node(i.to_id) else null
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
+	if character_id == &"brutus":
+		vitality.spent_actual.connect(func(delta: int, reason: StringName):
+			if map != null:
+				preload("res://core/run/brutus_grit_road.gd").lost(map.layout_meta, delta, reason, preload("res://core/run/role_rules.gd").rank(self, "grit")))
 	vitality.changed.connect(func(_c: int, _m: int, delta: int, _r: StringName):
 		if character_id == &"brutus" and delta > 0:
 			preload("res://core/run/brutus_road.gd").restored(self, delta, _r)

@@ -40,6 +40,8 @@ var fired: Array[int] = []
 var brutus_recover := false
 var brutus_burn := false
 var brutus_ember := 0
+var brutus_grit := 0
+var brutus_grit_state: Dictionary = {}
 var brutus_paid := false
 var brutus_recovered := false
 var brutus_last := false
@@ -214,6 +216,9 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
+	rt.brutus_grit = spec.brutus_grit
+	if spec.brutus_grit_open > 0:
+		preload("res://core/battle/brutus_grit_effect.gd").apply(rt, spec.brutus_grit_open)
 	return rt
 
 

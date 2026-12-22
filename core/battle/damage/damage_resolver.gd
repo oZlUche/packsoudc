@@ -260,6 +260,11 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		var burn_hp := StatMath.mul(burn_max_hp, StatMath.from_percent(40))
 		if burn_hp > 0:
 			victim.resources.change(BattleStats.RES_HP, burn_hp, BattleEvent.REASON_REGEN)
+		_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
+		if victim.brutus_grit > 0:
+			preload("res://core/battle/brutus_grit_effect.gd").apply(victim, 5 * victim.brutus_grit)
+			burn_max_hp = victim.resources.maximum(BattleStats.RES_HP)
+			burn_hp = victim.resources.current(BattleStats.RES_HP)
 		var ember_armor := 0
 		if victim.brutus_ember > 0:
 			ember_armor = StatMath.mul(burn_max_hp, StatMath.from_percent(5 * victim.brutus_ember))
@@ -267,6 +272,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		# 回放需要明确的触发时刻事件：不能只有一条 regen 记录（参考 undying 的 EFFECT_RESOLVED）。
 		ctx.emit(BattleEvent.EFFECT_RESOLVED, victim.side, {
 			"effect": "brutus_burn",
+			"grit_pct": 5 * victim.brutus_grit,
 			"uid": 0,
 			"hp": burn_hp,
 			"ember_armor": ember_armor,
@@ -274,7 +280,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		})
 
 	# 非致命伤先记录破釜沉舟，再进入受伤后效果
-	_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
+	if not brutus_burn_triggered:
+		_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
 
 	# 布鲁图斯破甲回生：每战首次护甲被敌方伤害从正数打空且仍存活，把本次实际损失护甲转为生命回复。
 	# 燃命触发的那一击不再触发本技能；治疗按已损失生命截断。
@@ -304,14 +311,14 @@ static func _expand_resource(victim: CombatantRuntime, key: StringName, amount: 
 		return
 	var resources := victim.resources
 	if not resources.has(key):
-		resources.set_max(key, amount)
+		victim.add_max(key, amount)
 		return
 	var cur := resources.current(key)
 	var actual := resources.change(key, amount, reason)
 	if actual == amount:
 		return
 	var want := cur + amount
-	resources.set_max(key, want)
+	victim.add_max(key, want - resources.maximum(key))
 	# set_max 会按扩容差值自动补上普通池子没给到的部分；万一仍不足再补差（理论上不会）。
 	var after := resources.current(key)
 	if after < want:
