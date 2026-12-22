@@ -64,8 +64,15 @@ static func _send_plain(cards: Dictionary, graph: Dictionary, sources: Array[int
 		if done.has(uid):
 			continue
 		done[uid] = true
+		if cards.has("preview"):
+			cards.preview[uid] = {"from": path.from, "power": path.power, "left": path.left}
 		var entry: Dictionary = graph[uid]
-		if not sources.has(uid):
+		if entry.relay > 0 and cards.get("materials", {}).has(uid):
+			if not sources.has(uid):
+				fire.call(uid, path.power * gain)
+			path.power *= entry.relay
+			path.parts += 1
+		elif not sources.has(uid):
 			if entry.relay > 0:
 				path.power *= entry.relay
 				path.parts += 1
@@ -97,7 +104,12 @@ static func _send_series(cards: Dictionary, graph: Dictionary, sources: Array[in
 			trace[uid] = {"from": path.from, "power": path.power, "left": path.left, "inputs": {path.from: path.power}}
 
 		var entry: Dictionary = graph[uid]
-		if not sources.has(uid):
+		if entry.relay > 0 and cards.get("materials", {}).has(uid):
+			if not sources.has(uid):
+				fire.call(uid, path.power * gain * (1.0 + 0.5 * int(path.parts)))
+			path.power *= entry.relay
+			path.parts += 1
+		elif not sources.has(uid):
 			if entry.relay > 0:
 				path.power *= entry.relay
 				path.parts += 1
@@ -141,7 +153,12 @@ static func _send_parallel(cards: Dictionary, graph: Dictionary, sources: Array[
 					trace[uid].inputs[other.from] = other.power * 0.5
 
 		var entry: Dictionary = graph[uid]
-		if not sources.has(uid):
+		if entry.relay > 0 and cards.get("materials", {}).has(uid):
+			if not sources.has(uid):
+				fire.call(uid, total * gain)
+			path.power *= entry.relay
+			path.parts += 1
+		elif not sources.has(uid):
 			if entry.relay > 0:
 				path.power *= entry.relay
 				path.parts += 1

@@ -403,6 +403,13 @@ cards = {
 "qual": false,
 "role_text": "同轮第二件起，从动武器调用伤害每级提高百分之八。"
 },
+"card_mechanist_retrofit": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "从动区的材料受驱时，黄铜齿轮加攻速、金属增伤、毒料施毒、火料灼烧、草药回血。传动可带动匣外材料，不消耗材料。"
+},
 "card_mechanist_series": {
 "after": "card_mechanist_train",
 "character": "mechanist",

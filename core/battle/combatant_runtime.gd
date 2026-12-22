@@ -52,6 +52,7 @@ var steady_uids := {}
 var marcus_team := {}
 var orion := false
 var libra := false
+var gear_material_state: Dictionary = {}
 var gear_cards := {}
 var gear_used := {}
 var gear_pending := {}  # 从动件 UID → 原驱动快照，不持有战场引用
