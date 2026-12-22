@@ -20,31 +20,31 @@ const faithChoices=[
  {"name": "技巧之神", "faith": "skill", "description": "技巧之神（尺度、变形、结构）", "effect": "连击：每攻击一次获得 1 层，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零"}
 ];
 const inventory=[
- {"id": "shortsword", "name": "制式短剑", "shape": ["1", "1", "1"], "weight": 9, "weapon": true},
- {"id": "battle_axe", "name": "战斧", "shape": ["1", "1", "1"], "weight": 9, "weapon": true},
- {"id": "ale", "name": "麦酒", "shape": ["11", "11"], "weight": 2, "weapon": false},
- {"id": "healing_draught", "name": "治愈药剂", "shape": ["1", "1"], "weight": 1, "weapon": false},
- {"id": "roast_meat_0", "name": "烤肉块", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "bandage", "name": "纱布", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "copper_ingot", "name": "铜锭", "shape": ["11"], "weight": 6, "weapon": false},
- {"id": "honey_jar", "name": "蜂蜜罐", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "club", "name": "棍棒", "shape": ["1", "1", "1", "1", "1"], "weight": 25, "weapon": true},
- {"id": "iron_ore", "name": "铁矿石", "shape": ["1", "1"], "weight": 6, "weapon": false},
- {"id": "ration", "name": "口粮", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "barbarian_necklace", "name": "蛮族的项链", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "boar_belly", "name": "野猪腩", "shape": ["1", "1"], "weight": 2, "weapon": false},
- {"id": "clay_bowls", "name": "陶碗一摞", "shape": ["1", "1"], "weight": 2, "weapon": false},
- {"id": "copper_ore", "name": "铜矿石", "shape": ["1"], "weight": 3, "weapon": false},
- {"id": "crystal_shards", "name": "碎晶", "shape": ["1"], "weight": 2, "weapon": false},
- {"id": "dried_fruit", "name": "果干", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "dried_herbs", "name": "干草药束", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "flint", "name": "燧石", "shape": ["1"], "weight": 2, "weapon": false},
- {"id": "fowl_leg", "name": "禽腿", "shape": ["1", "1"], "weight": 2, "weapon": false},
- {"id": "linen_bolt", "name": "亚麻布卷", "shape": ["111"], "weight": 2, "weapon": false},
- {"id": "mountain_pear", "name": "山梨", "shape": ["1", "1"], "weight": 2, "weapon": false},
- {"id": "rice_sack", "name": "糙米袋", "shape": ["1", "1"], "weight": 2, "weapon": false},
- {"id": "antidote_kit", "name": "解毒包", "shape": ["1"], "weight": 1, "weapon": false},
- {"id": "rope_coil", "name": "麻绳卷", "shape": ["1"], "weight": 1, "weapon": false}
+ {"id": "shortsword", "name": "制式短剑", "shape": ["1", "1", "1"], "weight": 9, "weapon": true, "category": "装备"},
+ {"id": "battle_axe", "name": "战斧", "shape": ["1", "1", "1"], "weight": 9, "weapon": true, "category": "装备"},
+ {"id": "ale", "name": "麦酒", "shape": ["11", "11"], "weight": 2, "weapon": false, "category": "消耗品"},
+ {"id": "healing_draught", "name": "治愈药剂", "shape": ["1", "1"], "weight": 1, "weapon": false, "category": "消耗品"},
+ {"id": "roast_meat_0", "name": "烤肉块", "shape": ["1"], "weight": 1, "weapon": false, "category": "消耗品"},
+ {"id": "bandage", "name": "纱布", "shape": ["1"], "weight": 1, "weapon": false, "category": "消耗品"},
+ {"id": "copper_ingot", "name": "铜锭", "shape": ["11"], "weight": 6, "weapon": false, "category": "消耗品"},
+ {"id": "honey_jar", "name": "蜂蜜罐", "shape": ["1"], "weight": 1, "weapon": false, "category": "材料"},
+ {"id": "club", "name": "棍棒", "shape": ["1", "1", "1", "1", "1"], "weight": 25, "weapon": true, "category": "装备"},
+ {"id": "iron_ore", "name": "铁矿石", "shape": ["1", "1"], "weight": 6, "weapon": false, "category": "材料"},
+ {"id": "ration", "name": "口粮", "shape": ["1"], "weight": 1, "weapon": false, "category": "消耗品"},
+ {"id": "barbarian_necklace", "name": "蛮族的项链", "shape": ["1"], "weight": 1, "weapon": false, "category": "材料"},
+ {"id": "boar_belly", "name": "野猪腩", "shape": ["1", "1"], "weight": 2, "weapon": false, "category": "材料"},
+ {"id": "clay_bowls", "name": "陶碗一摞", "shape": ["1", "1"], "weight": 2, "weapon": false, "category": "消耗品"},
+ {"id": "copper_ore", "name": "铜矿石", "shape": ["1"], "weight": 3, "weapon": false, "category": "材料"},
+ {"id": "crystal_shards", "name": "碎晶", "shape": ["1"], "weight": 2, "weapon": false, "category": "材料"},
+ {"id": "dried_fruit", "name": "果干", "shape": ["1"], "weight": 1, "weapon": false, "category": "消耗品"},
+ {"id": "dried_herbs", "name": "干草药束", "shape": ["1"], "weight": 1, "weapon": false, "category": "材料"},
+ {"id": "flint", "name": "燧石", "shape": ["1"], "weight": 2, "weapon": false, "category": "材料"},
+ {"id": "fowl_leg", "name": "禽腿", "shape": ["1", "1"], "weight": 2, "weapon": false, "category": "材料"},
+ {"id": "linen_bolt", "name": "亚麻布卷", "shape": ["111"], "weight": 2, "weapon": false, "category": "消耗品"},
+ {"id": "mountain_pear", "name": "山梨", "shape": ["1", "1"], "weight": 2, "weapon": false, "category": "材料"},
+ {"id": "rice_sack", "name": "糙米袋", "shape": ["1", "1"], "weight": 2, "weapon": false, "category": "材料"},
+ {"id": "antidote_kit", "name": "解毒包", "shape": ["1"], "weight": 1, "weapon": false, "category": "消耗品"},
+ {"id": "rope_coil", "name": "麻绳卷", "shape": ["1"], "weight": 1, "weapon": false, "category": "材料"}
 ];
 const maps=[
  {name:'魔法废墟',labels:['西侧入口','东侧入口','南侧入口'],
@@ -59,7 +59,10 @@ const steps=['角色与开局选择','配置随身道具','地图、难度与出
 const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,level:0,spawn:null};
 let page=0,visited=0,holding=null,returned=[],feedback='',prepPanel='role';
 const stockSize={width:10,height:8};
-let stockScrollTop=0;
+const stockPages=2;
+const stockFilters=['全部','装备','消耗品','材料'];
+let stockPage=0,stockFilter='全部';
+const stockScroll=new Map();
 const currentRole=()=>roles[draft.role];
 const currentMap=()=>maps[draft.map];
 const sprite=(id,description='')=>`<img src="${itemPath+id}.png" alt="${description}">`;
@@ -153,43 +156,58 @@ function packWeight(){
  },0));
 }
 function layoutStock(){
- const result=[], used=new Set();
+ const result=[];
+ const occupancy=Array.from({length:stockPages},()=>new Set());
  inventory.forEach((item,index)=>{
+  const page=index<18?0:1;
+  const used=occupancy[page];
   const lastRow=stockSize.height-item.shape.length;
-  const rows=Array.from({length:lastRow+1},(_,y)=>index<inventory.length-5?y:lastRow-y);
+  const rows=Array.from({length:lastRow+1},(_,y)=>index%18<13?y:lastRow-y);
   for(const y of rows)for(let x=0;x<=stockSize.width-item.shape[0].length;x++){
    const cells=occupied(item,x,y).map(([cx,cy])=>cy*stockSize.width+cx);
    if(cells.some(cell=>used.has(cell)))continue;
    cells.forEach(cell=>used.add(cell));
-   result.push({index,x,y});return;
+   result.push({index,x,y,page});return;
   }
  });
  return result;
 }
 const stockLayout=layoutStock();
+function stockAvailable(page){
+ return stockLayout.filter(entry=>entry.page===page&&!draft.gear.some(item=>item.item===entry.index));
+}
+function stockToolbar(){
+ const filters=stockFilters.map(filter=>`<button data-stock-filter="${filter}" aria-pressed="${stockFilter===filter}" class="${stockFilter===filter?'active':''}">${filter}</button>`).join('');
+ const pages=Array.from({length:stockPages},(_,i)=>`<button data-stock-page="${i}" aria-label="仓库第 ${i+1} 页" ${stockPage===i?'aria-current="page" class="active"':''}>${i+1} 页</button>`).join('');
+ return `<div class="line stock-toolbar"><div class="line stock-filters" role="group" aria-label="仓库分类筛选">${filters}</div><i></i><nav class="line stock-pages" aria-label="仓库页码">${pages}</nav></div>`;
+}
 function warehouseBoard(){
  const cells=Array.from({length:stockSize.width*stockSize.height},(_,i)=>`<span class="stock-cell" style="${rectStyle(i%stockSize.width,Math.floor(i/stockSize.width))}"></span>`).join('');
- const objects=stockLayout.map(({index,x,y})=>{
-  if(draft.gear.some(entry=>entry.item===index))return '';
+ const objects=stockAvailable(stockPage).map(({index,x,y})=>{
   const item=inventory[index],back=returned.includes(item.name);
-  return `<button data-pick="${index}" aria-pressed="${holding===index}" class="gear-object stock-object ${holding===index?'picked':''} ${back?'back-in-stock':''}" style="${rectStyle(x,y,item.shape[0].length,item.shape.length)}" aria-label="${item.name}${back?'，已退回仓库':''}" title="${item.name} · ${item.shape[0].length}×${item.shape.length}${back?' · 已退回':''}">${sprite(item.id,item.name)}${back?'<span class="stock-mark" aria-hidden="true">退</span>':''}</button>`;
+  const match=stockFilter==='全部'||stockFilter===item.category;
+  return `<button data-pick="${index}" aria-pressed="${holding===index}" class="gear-object stock-object ${holding===index?'picked':''} ${back?'back-in-stock':''} ${match?'':'filtered-out'}" ${match?'':'disabled'} style="${rectStyle(x,y,item.shape[0].length,item.shape.length)}" aria-label="${item.name}${back?'，已退回仓库':''}" title="${item.name} · ${item.shape[0].length}×${item.shape.length}${back?' · 已退回':''}">${sprite(item.id,item.name)}${back?'<span class="stock-mark" aria-hidden="true">退</span>':''}</button>`;
  }).join('');
  return `<div class="board stock-board" style="--w:${stockSize.width};--h:${stockSize.height}" aria-label="仓库棋盘">${cells+objects}</div>`;
 }
 function gearPage(){
  const role=currentRole(),used=packUsed(),capacity=packCapacity(),free=capacity-used;
  const proposed=holding!=null?inventory[holding]:null;
+ const available=stockAvailable(stockPage);
+ const matchCount=available.filter(({index})=>stockFilter==='全部'||stockFilter===inventory[index].category).length;
+ const countLabel=stockFilter==='全部'?available.length+' 件可选':matchCount+' 件匹配';
  const canFit=proposed&&Array.from({length:role.w*role.h},(_,i)=>fits(proposed,i%role.w,Math.floor(i/role.w),role,draft.gear)).some(Boolean);
  const message=proposed?(canFit?'选择高亮格子放入 '+proposed.name:'当前摆法放不下 '+proposed.name+'（'+proposed.shape[0].length+'×'+proposed.shape.length+'）'):'选中仓库道具，再点击随身棋盘。';
  return `<article class="layout gear">
- <section class="warehouse gear-panel"><div class="line panel-heading"><h2>仓库</h2><i></i><small>${stockSize.width} × ${stockSize.height}　·　${inventory.length-draft.gear.length} 件可选</small></div>
- <div class="gear-board-area stock-scroll" tabindex="0" role="region" aria-label="滚动浏览仓库">${warehouseBoard()}</div>
+ <section class="warehouse gear-panel"><div class="line panel-heading"><h2>仓库</h2><i></i><small>${stockSize.width} × ${stockSize.height}　·　${countLabel}</small></div>
+ ${stockToolbar()}
+ <div class="gear-board-area stock-scroll" data-page="${stockPage}" tabindex="0" role="region" aria-label="滚动浏览仓库">${warehouseBoard()}</div>
  <div class="gear-foot"><div class="line"><label for="cash">携带金币</label><input type="number" id="cash" min="0" max="200" value="${draft.cash}"><small>上限 200</small></div>${returned.length?`<p class="return-stock-note">已标出 ${returned.length} 件退回道具</p>`:'<small>已装入的道具会腾出仓库原位</small>'}</div>
  </section>
  <section class="pack-panel gear-panel"><div class="line panel-heading"><h2>随身棋盘</h2><i></i><small>${role.name} · ${role.w} × ${role.h}</small></div>
+ <div class="line gear-metrics"><span>占格 <b>${used} / ${capacity}</b></span><strong class="${free<=1?'near-full':''}">剩余 ${free} 格</strong><i></i><span>负重 <b>${packWeight()} / ${role.capacity}</b></span></div>
  <div class="gear-board-area">${board(role,true)}</div>
  <div class="gear-foot">
-  <div class="line gear-metrics"><span>占格 <b>${used} / ${capacity}</b></span><strong class="${free<=1?'near-full':''}">剩余 ${free} 格</strong><i></i><span>负重 <b>${packWeight()} / ${role.capacity}</b></span></div>
   ${returned.length?`<p class="revalidate">换角色后已退回仓库　${returned.join('、')}</p>`:''}
   <p class="hint ${proposed&&!canFit?'no-fit':''}" role="status">${feedback||message}</p>
  </div></section></article>`;
@@ -253,7 +271,7 @@ function drawLines(){
 }
 function render(){
  const outgoingStock=app.querySelector('.stock-scroll');
- if(outgoingStock)stockScrollTop=outgoingStock.scrollTop;
+ if(outgoingStock)stockScroll.set(Number(outgoingStock.dataset.page),outgoingStock.scrollTop);
  const summary=[currentRole().name,draft.gear.length+' 件',draft.spawn==null?currentMap().name:currentMap().labels[draft.spawn]];
  app.innerHTML=`<header><a href="base.html">← 基地</a><i></i><h1>出征准备</h1></header>
  <nav class="steps" aria-label="出征准备步骤">${steps.map((label,i)=>`<button data-step="${i}" ${i>visited?'disabled':''} ${i===page?'class="active" aria-current="step"':''}"><span>${i+1}　${label}</span>${visited>=i?'<small>'+summary[i]+'</small>':''}</button>`).join('')}</nav>
@@ -261,7 +279,7 @@ function render(){
  <footer>${page>0&&page<3?'<button data-prev>上一步</button>':''}<small>${page===1?'角色　'+currentRole().name:page===2?currentRole().name+'　·　'+draft.gear.length+' 件随身道具　·　'+draft.cash+' 金币':''}</small><i></i>
  ${page<2?'<button class="primary" data-next>下一步</button>':page===2?`<button class="primary" data-depart ${draft.spawn==null?'disabled':''}>出发</button>`:'<small>流程示例</small>'}</footer>`;
  const stockPane=app.querySelector('.stock-scroll');
- if(stockPane)stockPane.scrollTop=stockScrollTop;
+ if(stockPane)stockPane.scrollTop=stockScroll.get(stockPage)||0;
  drawLines();
 }
 function go(next){
@@ -272,6 +290,14 @@ app.addEventListener('click',event=>{
  const button=event.target.closest('button');
  if(!button)return;
  const data=button.dataset;
+ if(data.stockPage!=null||data.stockFilter){
+  if(data.stockPage!=null)stockPage=Number(data.stockPage);
+  else stockFilter=data.stockFilter;
+  render();
+  const selector=data.stockPage!=null?`[data-stock-page="${stockPage}"]`:`[data-stock-filter="${stockFilter}"]`;
+  app.querySelector(selector)?.focus({preventScroll:true});
+  return;
+ }
  if(data.step!=null){go(Number(data.step));return;}
  if(button.hasAttribute('data-next')){go(page+1);return;}
  if(button.hasAttribute('data-prev')){go(page-1);return;}
