@@ -82,6 +82,11 @@ func open(payload: Dictionary) -> void:
 	if ground != null:
 		_ground_marks = _mark(ground)     # UI设计 11-07：地上的待成交道具也描金
 
+	if _session != null and _session.stall_active:
+		_stall_row = HFlowContainer.new()
+		col.add_child(_stall_row)
+		_show_stall()
+
 	# 底：商人钱袋 | 天秤（站在「成交」上）| 自己钱袋
 	var bottom := _hbox(14)
 	col.add_child(bottom)
@@ -582,3 +587,98 @@ func plate_text(st: Dictionary) -> String:
 	if key == "":
 		return UiText.t("shop.gap_even")
 	return UiText.t(key) + CoinShort.coin(int(st["n"]))
+
+
+## 破烂摊不占用天秤或普通商人的格子。只有选中后按购买键才扣钱。
+var _stall_row: HFlowContainer
+var _stall_id: StringName = &""
+var _stall_qty := 1
+
+
+func _show_stall() -> void:
+	if _stall_row == null or _session == null:
+		return
+	UiTheme.clear_children(_stall_row)
+	_stall_row.add_child(_label("破烂摊", 14, Color.WHITE))
+	var selected: Dictionary = {}
+	for offer: Dictionary in _session.stall_offer_list():
+		if offer.count <= 0:
+			continue
+		var key := StringName(offer.id)
+		if _stall_id == &"":
+			_stall_id = key
+		if _stall_id == key:
+			selected = offer
+		var btn := _button("%s ×%d" % [Names.of(offer.def), offer.count], _select_stall.bind(key), 13)
+		btn.tooltip_text = "单价 %d · 全部 %d" % [offer.price_each, offer.price_total]
+		btn.disabled = _stall_id == key
+		_stall_row.add_child(btn)
+	if selected.is_empty():
+		_stall_row.add_child(_label("已售罄", 14, Color.WHITE))
+		return
+	var goods: ItemDef = selected.def
+	_stall_qty = clampi(_stall_qty, 1, int(selected.count))
+	if selected.count > 1:
+		var less := _button("−", _adjust_stall.bind(-1), 14)
+		less.disabled = _stall_qty <= 1
+		_stall_row.add_child(less)
+		var more := _button("+", _adjust_stall.bind(1), 14)
+		more.disabled = _stall_qty >= selected.count
+		_stall_row.add_child(more)
+	var buy := _button("买 %d 件 · %d 金" % [_stall_qty, selected.price_each * _stall_qty], _buy_stall, 14)
+	buy.name = "BuyStall"
+	_stall_row.add_child(buy)
+	var info := "单价 %d · 放入前需 %d 格 · 重 %d" % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
+	const Roles := preload("res://core/run/role_rules.gd")
+	if Roles.SALVAGE.has(goods.id):
+		var parts: Array[String] = []
+		for id in Roles.SALVAGE[goods.id]:
+			var owned := 0
+			for it: ItemInstance in flow.run.board.items():
+				if it.def.id == id:
+					owned += it.stack_count()
+			parts.append("%s(有%d)" % [Names.of(flow.run.items.get_def(id)), owned])
+		info += " · 每件可拆 " + "、".join(parts)
+	buy.tooltip_text = info
+	_stall_row.add_child(_label(info, 12, Color.WHITE))
+
+
+func _select_stall(key: StringName) -> void:
+	_stall_id = key
+	_stall_qty = 1
+	_show_stall()
+
+
+func _adjust_stall(delta: int) -> void:
+	_stall_qty += delta
+	_show_stall()
+
+
+func _buy_stall() -> void:
+	if _session == null or not _session.active or flow.run == null:
+		return
+	var reason := _session.stall_buy_reason(_stall_id, _stall_qty)
+	if not reason.is_empty():
+		say(reason)
+		return
+	var board: GridInventory = flow.run.board
+	var previous := {}
+	for prior: ItemInstance in board.items():
+		previous[prior.uid] = true
+	if not _session.buy_stall_item(_stall_id, _stall_qty, board):
+		say("背包放不下，请先腾出空间。")
+		return
+	const Bundle := preload("res://core/run/scavenger_bundle.gd")
+	for it: ItemInstance in board.items().duplicate():
+		if previous.has(it.uid) or it.def.id != _stall_id or not it.def.has_tag(&"component"):
+			continue
+		for dest: ItemInstance in board.items():
+			if previous.has(dest.uid) and Bundle.join(flow.run, it, board, dest, board):
+				break
+		if board.has_item(it.uid):
+			previous[it.uid] = true
+	if _session.stall_count(_stall_id) == 0:
+		_stall_id = &""
+	_stall_qty = 1
+	_show_stall()
+	_refresh()

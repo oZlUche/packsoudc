@@ -522,6 +522,8 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 	if character_id == &"brutus":
 		preload("res://core/run/brutus_road.gd").arrive(self, intent, fresh)
 	elif character_id == &"astrologer":
+		if first_visit:
+			preload("res://core/run/role_rules.gd").route_arrive(self, intent)
 		preload("res://core/run/star_visits.gd").arrive(self, intent, first_visit)
 
 
@@ -649,7 +651,7 @@ func settle_sign_arrival() -> void:
 ## 头一回踩上一个点：先发「到了」（按点暂存的东西回到地上），再结等着的合成（产物放不下就到地上），
 ## 再让那个点的事发生 —— 顺序不能反，不然合成的产物没地方去、事件给的东西看不见
 func _on_arrive(node: MapNode) -> void:
-	if node != null and node.content.get("recharted", false) and preload("res://core/run/role_rules.gd").rank(self, "ward") > 0:
+	if node != null and node.content.get("recharted", false) and not node.content.get("route_free", false) and preload("res://core/run/role_rules.gd").rank(self, "ward") > 0:
 		map.layout_meta["ward_due"] = true
 	if sign_node >= 0 and sign_done < 0 and node != null and node.id not in map.entry_ids and node.type not in [&"core", &"extract"]:
 		_sign_arrival = node.id
@@ -819,6 +821,7 @@ func active_buff_defs() -> Array:
 func buff_context() -> RunContext:
 	var ctx := RunBuffs.context(active_buff_defs())
 	if character_id == &"scavenger":
+		ctx.scrap_stall = preload("res://core/run/role_rules.gd").rank(self, "stall") > 0
 		ctx.bundle_rank = preload("res://core/run/role_rules.gd").rank(self, "bundle")
 	# 进阶难度的数值修饰、角色的被动技能走同一条路（069 / 072）
 	if difficulty != null:
@@ -1208,9 +1211,12 @@ func set_character(ch: CharacterDef) -> void:
 ## 负重：作战棋盘上每件（含包本身）的重量之和。地上、保险箱、仓库不算。派生，不存档
 func carry_weight() -> int:
 	var discount := 0
-	if character_id == &"scavenger" and board != null:
+	var rules := buff_context().weight_pct
+	if character_id == &"brutus" and board != null:
+		discount = preload("res://core/run/brutus_road.gd").discount(self, rules)
+	elif character_id == &"scavenger" and board != null:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
-	return maxi(0, ItemWeight.total_scaled(board, buff_context().weight_pct) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
+	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
 
 ## 负重上限 = 角色的 ×（1 + 科技的百分比）+ 加算（[method RunContext.carry_capacity_of]，149）。0 = 不算负重（没角色、角色没配）
@@ -1232,7 +1238,10 @@ func encumbrance_line() -> String:
 	if encumbrance == null or carry_capacity() <= 0:
 		return ""
 	var lv := encumbrance_level()
-	return UiText.t("log.load_line") % [carry_weight(), carry_capacity(), encumbrance.name_of(lv)]
+	var line := UiText.t("log.load_line") % [carry_weight(), carry_capacity(), encumbrance.name_of(lv)]
+	if character_id == &"brutus":
+		line += " · 负重前行 +%s 甲" % str(StatMath.to_float(preload("res://core/run/brutus_road.gd").load_armor(self)))
+	return line
 
 
 ## 重算级数：写进走路的倍数，级数真变了才发 [signal encumbrance_changed]。棋盘变了、换了角色、开局 / 读档后调
