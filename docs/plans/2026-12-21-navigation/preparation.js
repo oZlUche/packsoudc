@@ -20,13 +20,31 @@ const faithChoices=[
  {"name": "技巧之神", "faith": "skill", "description": "技巧之神（尺度、变形、结构）", "effect": "连击：每攻击一次获得 1 层，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零"}
 ];
 const inventory=[
- {id:'shortsword',name:'制式短剑',shape:['1','1','1']},
- {id:'battle_axe',name:'战斧',shape:['1','1','1']},
- {id:'ale',name:'麦酒',shape:['11','11']},
- {id:'healing_draught',name:'治愈药剂',shape:['1','1']},
- {id:'roast_meat_0',name:'烤肉块',shape:['1']},
- {id:'bandage',name:'纱布',shape:['1']},
- {id:'copper_ingot',name:'铜锭',shape:['11']}
+ {"id": "shortsword", "name": "制式短剑", "shape": ["1", "1", "1"], "weight": 9, "weapon": true},
+ {"id": "battle_axe", "name": "战斧", "shape": ["1", "1", "1"], "weight": 9, "weapon": true},
+ {"id": "ale", "name": "麦酒", "shape": ["11", "11"], "weight": 2, "weapon": false},
+ {"id": "healing_draught", "name": "治愈药剂", "shape": ["1", "1"], "weight": 1, "weapon": false},
+ {"id": "roast_meat_0", "name": "烤肉块", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "bandage", "name": "纱布", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "copper_ingot", "name": "铜锭", "shape": ["11"], "weight": 6, "weapon": false},
+ {"id": "honey_jar", "name": "蜂蜜罐", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "club", "name": "棍棒", "shape": ["1", "1", "1", "1", "1"], "weight": 25, "weapon": true},
+ {"id": "iron_ore", "name": "铁矿石", "shape": ["1", "1"], "weight": 6, "weapon": false},
+ {"id": "ration", "name": "口粮", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "barbarian_necklace", "name": "蛮族的项链", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "boar_belly", "name": "野猪腩", "shape": ["1", "1"], "weight": 2, "weapon": false},
+ {"id": "clay_bowls", "name": "陶碗一摞", "shape": ["1", "1"], "weight": 2, "weapon": false},
+ {"id": "copper_ore", "name": "铜矿石", "shape": ["1"], "weight": 3, "weapon": false},
+ {"id": "crystal_shards", "name": "碎晶", "shape": ["1"], "weight": 2, "weapon": false},
+ {"id": "dried_fruit", "name": "果干", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "dried_herbs", "name": "干草药束", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "flint", "name": "燧石", "shape": ["1"], "weight": 2, "weapon": false},
+ {"id": "fowl_leg", "name": "禽腿", "shape": ["1", "1"], "weight": 2, "weapon": false},
+ {"id": "linen_bolt", "name": "亚麻布卷", "shape": ["111"], "weight": 2, "weapon": false},
+ {"id": "mountain_pear", "name": "山梨", "shape": ["1", "1"], "weight": 2, "weapon": false},
+ {"id": "rice_sack", "name": "糙米袋", "shape": ["1", "1"], "weight": 2, "weapon": false},
+ {"id": "antidote_kit", "name": "解毒包", "shape": ["1"], "weight": 1, "weapon": false},
+ {"id": "rope_coil", "name": "麻绳卷", "shape": ["1"], "weight": 1, "weapon": false}
 ];
 const maps=[
  {name:'魔法废墟',labels:['西侧入口','东侧入口','南侧入口'],
@@ -119,19 +137,79 @@ function rolePage(){
  ${prepSection('faith','信仰',faithChoices,draft.faith,faithDetails)}
  </article>`;
 }
-function gearPage(){
- const role=currentRole();
- const list=inventory.map((item,i)=>{
-  const equipped=draft.gear.some(entry=>entry.item===i);
-  return `<div class="item-line">${sprite(item.id)}<div><b>${item.name}</b> <small>${item.shape[0].length}×${item.shape.length}</small></div><button data-pick="${i}" ${equipped?'disabled':''} class="${holding===i?'active':''}">${equipped?'已装入':holding===i?'取消':'选取'}</button></div>`;
- }).join('');
- return `<article class="layout gear">
- <section class="warehouse"><div class="line panel-heading"><h2>仓库</h2><i></i><small>${inventory.length-draft.gear.length} 件可选</small></div><div class="inventory">${list}</div></section>
- <section class="pack-panel"><div class="line panel-heading"><h2>随身棋盘</h2><i></i><small>${role.name} · ${role.w} × ${role.h}　已装入 ${draft.gear.length} 件</small></div>
- <div class="pack-content">${board(role,true)}<div class="pack-help"><label for="cash">携带金币</label><br><input type="number" id="cash" min="0" max="200" value="${draft.cash}"><p><small>示例上限 200</small></p><small>选取仓库道具，再点击棋盘落点。点击已放置道具可将其放回仓库。</small></div></div>
- ${returned.length?`<p class="revalidate">换角色后放不下，已放回仓库　${returned.join('、')}</p>`:`<p class="hint" role="status">${feedback||(holding!=null?'正在摆放 '+inventory[holding].name:'')}</p>`}
- </section></article>`;
+function rectStyle(x,y,w=1,h=1){return `grid-area:${y+1}/${x+1}/span ${h}/span ${w}`;}
+function packCapacity(){
+ return bags(currentRole()).reduce((sum,bag)=>sum+bag.w*bag.h,0);
 }
+function packUsed(){
+ return draft.gear.reduce((sum,{item})=>sum+occupied(inventory[item],0,0).length,0);
+}
+function packWeight(){
+ return Math.round(draft.gear.reduce((sum,{item})=>{
+  const gear=inventory[item];
+  return sum+gear.weight*(draft.role===2&&gear.weapon ? .8 : 1);
+ },0));
+}
+function layoutStock(){
+ const result=[], used=new Set();
+ inventory.forEach((item,index)=>{
+  for(let y=0;y<=6-item.shape.length;y++)for(let x=0;x<=10-item.shape[0].length;x++){
+   const cells=occupied(item,x,y).map(([cx,cy])=>cy*10+cx);
+   if(cells.some(cell=>used.has(cell)))continue;
+   cells.forEach(cell=>used.add(cell));
+   result.push({index,x,y});return;
+  }
+ });
+ return result;
+}
+const stockLayout=layoutStock();
+function warehouseBoard(){
+ const cells=Array.from({length:60},(_,i)=>`<span class="stock-cell" style="${rectStyle(i%10,Math.floor(i/10))}"></span>`).join('');
+ const objects=stockLayout.map(({index,x,y})=>{
+  if(draft.gear.some(entry=>entry.item===index))return '';
+  const item=inventory[index],back=returned.includes(item.name);
+  return `<button data-pick="${index}" aria-pressed="${holding===index}" class="gear-object stock-object ${holding===index?'picked':''} ${back?'back-in-stock':''}" style="${rectStyle(x,y,item.shape[0].length,item.shape.length)}" aria-label="${item.name}${back?'，已退回仓库':''}" title="${item.name} · ${item.shape[0].length}×${item.shape.length}${back?' · 已退回':''}">${sprite(item.id,item.name)}${back?'<span class="stock-mark" aria-hidden="true">退</span>':''}</button>`;
+ }).join('');
+ return `<div class="board stock-board" style="--w:10;--h:6" aria-label="仓库棋盘">${cells+objects}</div>`;
+}
+function gearPage(){
+ const role=currentRole(),used=packUsed(),capacity=packCapacity(),free=capacity-used;
+ const proposed=holding!=null?inventory[holding]:null;
+ const canFit=proposed&&Array.from({length:role.w*role.h},(_,i)=>fits(proposed,i%role.w,Math.floor(i/role.w),role,draft.gear)).some(Boolean);
+ const message=proposed?(canFit?'选择高亮格子放入 '+proposed.name:'当前摆法放不下 '+proposed.name+'（'+proposed.shape[0].length+'×'+proposed.shape.length+'）'):'选中仓库道具，再点击随身棋盘。';
+ return `<article class="layout gear">
+ <section class="warehouse gear-panel"><div class="line panel-heading"><h2>仓库</h2><i></i><small>${inventory.length-draft.gear.length} 件可选</small></div>
+ <div class="gear-board-area">${warehouseBoard()}</div>
+ <div class="gear-foot"><div class="line"><label for="cash">携带金币</label><input type="number" id="cash" min="0" max="200" value="${draft.cash}"><small>上限 200</small></div>${returned.length?`<p class="return-stock-note">已标出 ${returned.length} 件退回道具</p>`:'<small>已装入的道具会腾出仓库原位</small>'}</div>
+ </section>
+ <section class="pack-panel gear-panel"><div class="line panel-heading"><h2>随身棋盘</h2><i></i><small>${role.name} · ${role.w} × ${role.h}</small></div>
+ <div class="gear-board-area">${board(role,true)}</div>
+ <div class="gear-foot">
+  <div class="line gear-metrics"><span>占格 <b>${used} / ${capacity}</b></span><strong class="${free<=1?'near-full':''}">剩余 ${free} 格</strong><i></i><span>负重 <b>${packWeight()} / ${role.capacity}</b></span></div>
+  ${returned.length?`<p class="revalidate">换角色后已退回仓库　${returned.join('、')}</p>`:''}
+  <p class="hint ${proposed&&!canFit?'no-fit':''}" role="status">${feedback||message}</p>
+ </div></section></article>`;
+}
+function showGearExample(scenario){
+ draft.role=1;
+ draft.gear=[{item:2,x:1,y:1},{item:1,x:3,y:1},{item:5,x:1,y:3},{item:4,x:2,y:3},{item:0,x:6,y:1},{item:3,x:4,y:1},{item:6,x:4,y:3},{item:7,x:5,y:1}];
+ draft.cash=45;
+ returned=[];
+ if(scenario==='returned')changeCharacter(2);
+ go(1);
+}
+function changeCharacter(index){
+ if(index===draft.role)return;
+ draft.role=index;
+ returned=[];
+ const keep=[];
+ for(const entry of draft.gear){
+  if(fits(inventory[entry.item],entry.x,entry.y,currentRole(),keep))keep.push(entry);
+  else returned.push(inventory[entry.item].name);
+ }
+ draft.gear=keep;
+}
+
 function miniature(map){
  const pos=(x,y)=>`left:${x}%;top:${y}%`;
  const nodes=map.positions.map(([x,y],i)=>{
@@ -204,20 +282,15 @@ app.addEventListener('click',event=>{
   else draft[key]=Number(index);
  }
  if(data.role!=null&&draft.role!==Number(data.role)){
-  draft.role=Number(data.role);
-  returned=[];
-  const keep=[];
-  draft.gear.forEach(entry=>{
-   if(fits(inventory[entry.item],entry.x,entry.y,currentRole(),keep))keep.push(entry);
-   else returned.push(inventory[entry.item].name);
-  });
-  draft.gear=keep;
+  changeCharacter(Number(data.role));
  }else if(data.pick!=null){
   holding=holding===Number(data.pick)?null:Number(data.pick);feedback='';
  }else if(data.place&&holding!=null){
   const [x,y]=data.place.split(',').map(Number);
   if(!fits(inventory[holding],x,y,currentRole(),draft.gear))return;
-  draft.gear.push({item:holding,x,y});holding=null;returned=[];
+  draft.gear.push({item:holding,x,y});
+  returned=returned.filter(name=>name!==inventory[holding].name);
+  holding=null;
  }else if(data.remove!=null){
   draft.gear=draft.gear.filter(entry=>entry.item!==Number(data.remove));
  }else if(data.spawn!=null){
@@ -249,4 +322,7 @@ function fit(){
  const k=Math.min(innerWidth*.97/1440,(innerHeight-32)/810);
  const wrap=document.querySelector('#wrap');wrap.style.width=1440*k+'px';wrap.style.height=810*k+'px';app.style.transform='scale('+k+')';
 }
-render();fit();addEventListener('resize',fit);
+const gearExample=new URLSearchParams(location.search).get('gear');
+if(gearExample==='near-full'||gearExample==='returned')showGearExample(gearExample);
+else render();
+fit();addEventListener('resize',fit);
