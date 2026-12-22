@@ -1,0 +1,1296 @@
+extends RefCounted
+
+## Q9：再搜一回会不会错过限时出口。
+## 只从正式出征入口起局；不改生命、曲线、时钟、出口或掉落；
+## 正常生成不能形成可复验对照时，记录筛选统计与首个分歧并停在未验证。
+const Support := preload("res://tests/run/flow_support.gd")
+const GAME := "res://ui/game/game.tscn"
+const MAX_SEEDS := 9
+const MAX_FORMAL_ATTEMPTS := 24
+const MAX_BOUNCE := 80
+const SCAN_BUDGET_MS := 60000
+const TOTAL_BUDGET_MS := 240000
+const MAX_SCREEN_TEXTS := 24
+
+
+static func frame_q9_search_exit(t: TestCase, root: Window) -> void:
+	t.begin("Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）")
+	var started_ms: int = Time.get_ticks_msec()
+	GameDirector.fades_allowed = false
+	GameDirector.preloads_allowed = false
+	var c: TestSupport.Content = TestSupport.load_content("free_mode", ["loadouts", "events"])
+	if c == null or c.chapter == null:
+		print("Q9 unresolved: free_mode content missing")
+		t.uncovered("缺少 free_mode 内容，不能从正式准备页验证")
+		return
+	var scale_id: StringName = &"medium"
+	var stats: Dictionary = {
+		"seeds_checked": 0, "base_candidates": 0, "formal_attempts": 0,
+		"calib_ok": 0, "calib_fail": 0, "control_ok": 0, "control_fail": 0,
+		"second_ok": 0, "second_fail": 0, "violations": 0,
+	}
+	var first_divergence := ""
+	var final_found: Dictionary = {}
+	var stopped := false
+	var seed_i := 9
+	print("Q9 scan begin scale=", String(scale_id), " max_seeds=", MAX_SEEDS, " scan_budget_ms=", SCAN_BUDGET_MS)
+	while seed_i <= MAX_SEEDS:
+		var elapsed: int = Time.get_ticks_msec() - started_ms
+		if elapsed > SCAN_BUDGET_MS or elapsed > TOTAL_BUDGET_MS:
+			print("Q9 scan budget reached elapsed_ms=", elapsed, " next_seed=", seed_i)
+			break
+		stats["seeds_checked"] = int(stats["seeds_checked"]) + 1
+		var cand: Dictionary = _scan_candidate(c, seed_i, scale_id)
+		if not bool(cand.get("ok", false)):
+			var why: String = String(cand.get("why", "rejected"))
+			stats[why] = int(stats.get(why, 0)) + 1
+			if seed_i <= 3 or seed_i % 50 == 0:
+				print("Q9 seed=", seed_i, " rejected=", why)
+			seed_i += 1
+			continue
+		stats["base_candidates"] = int(stats["base_candidates"]) + 1
+		print("Q9 candidate seed=", seed_i, " entry=", int(cand["entry"]), " search=", int(cand["search_id"]), " bounce=", int(cand["bounce"]))
+		if int(stats["formal_attempts"]) >= MAX_FORMAL_ATTEMPTS:
+			print("Q9 formal attempt cap reached=", MAX_FORMAL_ATTEMPTS)
+			break
+		stats["formal_attempts"] = int(stats["formal_attempts"]) + 1
+		var cal: Dictionary = _formal_calibrate(root, c, seed_i, cand, scale_id)
+		if not bool(cal.get("ok", false)):
+			stats["calib_fail"] = int(stats["calib_fail"]) + 1
+			var cal_why: String = String(cal.get("why", "calibration failed"))
+			print("Q9 seed=", seed_i, " calibration failed status=", String(cal.get("status", "")), " why=", cal_why)
+			if first_divergence == "":
+				first_divergence = "seed %d calibration: %s" % [seed_i, cal_why]
+			if String(cal.get("status", "")) == "violation":
+				stats["violations"] = int(stats["violations"]) + 1
+				stopped = true
+				break
+			seed_i += 1
+			continue
+		stats["calib_ok"] = int(stats["calib_ok"]) + 1
+		print("Q9 seed=", seed_i, " calibration ok first_search_actions=", int(cal["first_search_actions"]), " first_uid=", int(cal["first_pick_uid"]), " def=", String(cal["first_def"]), " mult=", int(cal["mult_after"]), " at=", int(cal["at"]))
+		var control: Dictionary = _run_formal_branch(root, c, seed_i, cand, scale_id, cal, "control")
+		if not bool(control.get("ok", false)):
+			stats["control_fail"] = int(stats["control_fail"]) + 1
+			var control_why: String = String(control.get("why", "control failed"))
+			print("Q9 seed=", seed_i, " control failed status=", String(control.get("status", "")), " why=", control_why)
+			if first_divergence == "":
+				first_divergence = "seed %d control: %s" % [seed_i, control_why]
+			if String(control.get("status", "")) == "violation":
+				stats["violations"] = int(stats["violations"]) + 1
+				stopped = true
+				break
+			seed_i += 1
+			continue
+		stats["control_ok"] = int(stats["control_ok"]) + 1
+		var second: Dictionary = _run_formal_branch(root, c, seed_i, cand, scale_id, cal, "second")
+		if not bool(second.get("ok", false)):
+			stats["second_fail"] = int(stats["second_fail"]) + 1
+			var second_why: String = String(second.get("why", "second failed"))
+			print("Q9 seed=", seed_i, " second failed status=", String(second.get("status", "")), " why=", second_why)
+			if first_divergence == "":
+				first_divergence = "seed %d second: %s" % [seed_i, second_why]
+			if String(second.get("status", "")) == "violation":
+				stats["violations"] = int(stats["violations"]) + 1
+				stopped = true
+				break
+			seed_i += 1
+			continue
+		stats["second_ok"] = int(stats["second_ok"]) + 1
+		final_found = {"seed": seed_i, "control": control, "second": second}
+		break
+	stats["elapsed_ms"] = Time.get_ticks_msec() - started_ms
+	print("Q9 filter stats=", str(stats), " stopped=", stopped)
+	if final_found.is_empty():
+		if first_divergence == "":
+			first_divergence = "正常生成范围内没有形成可复验的正式对照"
+		print("Q9 unresolved first_divergence=", first_divergence)
+		t.uncovered("Q9 未形成可复验对照，停止于未验证：" + first_divergence)
+		return
+	var seed_ok: int = int(final_found["seed"])
+	var control_r: Dictionary = final_found["control"] as Dictionary
+	var second_r: Dictionary = final_found["second"] as Dictionary
+	print("Q9 control report=", str(control_r))
+	print("Q9 second report=", str(second_r))
+	t.check(bool(control_r.get("formal_entry", false)) and bool(second_r.get("formal_entry", false)), "两路均从正式准备页出征")
+	t.eq(int(second_r["bounces"]), int(control_r["bounces"]), "两路临界前态的绕行次数一致")
+	t.eq(int(second_r["pre_total"]), int(control_r["pre_total"]), "两路行动钟一致")
+	t.eq(int(second_r["pre_paid"]), int(control_r["pre_paid"]), "两路付费步计数一致")
+	t.eq(int(second_r["pre_left"]), int(control_r["pre_left"]), "两路选择前倒计时一致")
+	t.eq(int(second_r["pre_mult"]), int(control_r["pre_mult"]), "两路选择前负重移动倍数一致")
+	t.eq(second_r["pre_weight"], control_r["pre_weight"], "两路选择前负重读数一致")
+	t.eq(second_r["pre_marker"], control_r["pre_marker"], "两路选择前出口标记一致")
+	t.eq(second_r["pre_event_text"], control_r["pre_event_text"], "两路选择前事件屏文字一致")
+	t.eq(second_r["available_moves"], control_r["available_moves"], "两路选择前候选邻接一致")
+	t.eq(int(second_r["route_actions"]), int(control_r["route_actions"]), "两路沿原路线的实际移动耗时一致")
+	t.eq(int(second_r["first_uid"]), int(control_r["first_uid"]), "两路首件局内编号一致")
+	t.eq(String(second_r["first_def"]), String(control_r["first_def"]), "两路首件定义一致")
+	t.check(bool(control_r["first_in_meta"]), "对照组首件回营并保留同一实例")
+	t.check(bool(second_r["first_in_meta"]), "再搜组首件回营并保留同一实例")
+	t.check(int(control_r["first_codex_delta"]) > 0 and int(second_r["first_codex_delta"]) > 0, "首件各只计入一次图鉴")
+	t.check(int(control_r["meta_next_uid"]) > int(control_r["first_meta_uid"]), "对照组回营已分配局外编号")
+	t.check(int(second_r["meta_next_uid"]) > int(second_r["first_meta_uid"]), "再搜组回营已分配局外编号")
+	t.check(int(control_r["arrival_left"]) > int(control_r["at"]), "对照组沿原路线到达时出口仍开放")
+	t.check(not bool(control_r["arrival_closed"]), "对照组到点未被判定关闭")
+	t.check(int(second_r["arrival_left"]) <= int(second_r["at"]), "再搜组沿同路线到达时已越过关门线")
+	t.check(int(second_r["arrival_left"]) > 0, "再搜组只触发出口关闭，不是整局超时")
+	t.check(bool(second_r["arrival_closed"]), "再搜组到点出口关闭")
+	t.check(int(second_r["second_search_actions"]) > 0, "第二搜实际消耗了原地时间")
+	t.check(bool(second_r["negative_extract_refused"]), "再搜组在关闭出口的撤离被拒绝")
+	t.check(bool(second_r["run_still_active"]), "关闭出口拒绝撤离后整局仍在进行")
+	t.check(int(control_r["exit_used"]) == int(control_r["closing_exit"]), "对照组从原限时出口撤离")
+	t.check(int(second_r["exit_used"]) == int(second_r["alt_exit"]) and int(second_r["exit_used"]) != int(second_r["closing_exit"]), "再搜组改走另一合法出口")
+	t.check(bool(control_r["extracted"]) and bool(second_r["extracted"]), "两路均完成正式撤离结算")
+	t.check(bool(control_r["settled_once"]) and bool(second_r["settled_once"]), "两路均只结算一次")
+	t.check(bool(control_r["settle_idempotent"]) and bool(second_r["settle_idempotent"]), "重复结算不再发资产")
+	t.check(int(control_r["extractions_delta"]) == 1 and int(second_r["extractions_delta"]) == 1, "两路撤离局数各只加一次")
+	t.check(int(control_r["runs_delta"]) == 1 and int(second_r["runs_delta"]) == 1, "两路总局数各只加一次")
+	t.check(bool(control_r["ground_not_absorbed"]), "对照组放弃的地面物未回营")
+	t.check(bool(second_r["ground_not_absorbed"]), "再搜组放弃的地面物未回营")
+	t.check(bool(second_r["battle_drops_not_absorbed"]), "再搜组放弃的战斗掉落未混入回营资产")
+	t.check(bool(control_r["same_def_unique_uids"]) and bool(second_r["same_def_unique_uids"]), "同种拾取仍按实例编号区分")
+	t.check(int(second_r["search_new_board_count"]) == int(second_r["second_picked_rows"].size()), "第二搜实际进包件数与编号记录一致")
+	if bool(second_r["encounter"]):
+		t.eq(int(second_r["search_new_board_count"]), 0, "遇敌当次不发搜索货")
+		print("Q9 encounter verified; battle_drops=", str(second_r["battle_drops"]))
+	else:
+		print("Q9 encounter branch uncovered: second search did not meet an encounter")
+		t.uncovered("本次第二搜未遇敌，未声称验证遭遇分支")
+	if bool(second_r["second_take_requested"]) and int(second_r["search_new_board_count"]) == 0:
+		t.uncovered("第二搜有新增物但未进入棋盘，已按实际放弃记录")
+	print("Q9 verified seed=", seed_ok, " control_exit=", int(control_r["exit_used"]), " second_exit=", int(second_r["exit_used"]), " elapsed_ms=", int(stats["elapsed_ms"]))
+
+
+static func _scale_for(c: TestSupport.Content) -> StringName:
+	if c == null or c.chapter == null or c.chapter.map_source == null:
+		return &""
+	var raw: Variant = c.chapter.map_source.call("scale_options")
+	if not (raw is Array) or (raw as Array).is_empty():
+		return &""
+	var first: Variant = (raw as Array)[0]
+	if first is Dictionary and (first as Dictionary).has("id"):
+		return StringName(String((first as Dictionary)["id"]))
+	return &""
+
+
+static func _scan_candidate(c: TestSupport.Content, seed_i: int, scale_id: StringName) -> Dictionary:
+	if c.chapter.map_source == null:
+		return {"ok": false, "why": "no_map_source"}
+	var graph: MapGraph = c.chapter.map_source.resolve(seed_i, scale_id) as MapGraph
+	if graph == null:
+		return {"ok": false, "why": "no_graph"}
+	var exits: Array[int] = []
+	for raw in graph.node_ids():
+		var id: int = int(raw)
+		var node: MapNode = graph.get_node(id)
+		if node != null and NodeEvents.effective_type(node) == &"extract":
+			exits.append(id)
+	if exits.size() < 2:
+		return {"ok": false, "why": "exits_less_2"}
+	for raw_entry in graph.entry_ids:
+		var entry: int = int(raw_entry)
+		var nbs: Array = graph.neighbors(entry)
+		for raw_n in nbs:
+			var nid: int = int(raw_n)
+			var sn: MapNode = graph.get_node(nid)
+			if sn == null or NodeEvents.effective_type(sn) != &"search":
+				continue
+			if MapNodeStyle.kind_key(sn) != &"" or sn.content.has("search_finds"):
+				continue
+			var bounce: int = _find_bounce(graph, entry, nid)
+			if bounce < 0:
+				continue
+			for raw_closing in exits:
+				var closing: int = int(raw_closing)
+				var route: Array[int] = _path_in_map(graph, nid, closing, _ban_excluding(graph, closing))
+				if route.is_empty() or route.size() > 6 or not _safe_path(graph, route):
+					continue
+				for raw_alt in exits:
+					var alt: int = int(raw_alt)
+					if alt == closing:
+						continue
+					var palt: Array[int] = _path_in_map(graph, closing, alt, _ban_excluding(graph, alt))
+					if palt.is_empty() or palt.size() > 10 or not _safe_path(graph, palt):
+						continue
+					return {"ok": true, "entry": entry, "search_id": nid, "bounce": bounce}
+	return {"ok": false, "why": "no_reachable_pair"}
+
+
+static func _find_bounce(map: MapGraph, entry: int, search_id: int) -> int:
+	var nbs: Array = map.neighbors(entry)
+	for raw in nbs:
+		var id: int = int(raw)
+		if id == search_id:
+			continue
+		var node: MapNode = map.get_node(id)
+		if node == null:
+			continue
+		var et: StringName = NodeEvents.effective_type(node)
+		if et == &"battle" or et == &"elite" or et == &"core" or et == &"extract" or et == &"safe" or et == &"search":
+			continue
+		return id
+	return -1
+
+
+static func _ban_excluding(map: MapGraph, target: int) -> Dictionary:
+	var ban: Dictionary = {}
+	for raw in map.node_ids():
+		var id: int = int(raw)
+		if id == target:
+			continue
+		var node: MapNode = map.get_node(id)
+		if node == null:
+			continue
+		var et: StringName = NodeEvents.effective_type(node)
+		if et == &"battle" or et == &"elite" or et == &"core" or et == &"extract" or et == &"safe":
+			ban[id] = true
+	return ban
+
+
+static func _safe_path(map: MapGraph, path: Array) -> bool:
+	for i in path.size():
+		var id: int = int(path[i])
+		var node: MapNode = map.get_node(id)
+		if node == null:
+			return false
+		var et: StringName = NodeEvents.effective_type(node)
+		if i == path.size() - 1 and et == &"extract":
+			continue
+		if et == &"battle" or et == &"elite" or et == &"core" or et == &"extract" or et == &"safe":
+			return false
+	return true
+
+
+static func _path_in_map(map: MapGraph, from_id: int, to_id: int, banned: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	if map == null or from_id == to_id:
+		return out
+	var prev: Dictionary = {from_id: -1}
+	var queue: Array[int] = [from_id]
+	var head := 0
+	while head < queue.size():
+		var at: int = queue[head]
+		head += 1
+		if at == to_id:
+			break
+		var moves: Array = MapNavigator.available_moves(map, at)
+		for raw in moves:
+			var nb: int = int(raw)
+			if prev.has(nb) or banned.has(nb):
+				continue
+			prev[nb] = at
+			queue.append(nb)
+	if not prev.has(to_id):
+		return out
+	var cur: int = to_id
+	while cur != from_id:
+		out.push_front(cur)
+		cur = int(prev[cur])
+	return out
+
+
+static func _open_formal(root: Window, c: TestSupport.Content, prefix: String, seed_i: int, entry_id: int, scale_id: StringName) -> Dictionary:
+	Support.cleanup(prefix)
+	ItemInstance.reset_uid_counter()
+	var scene: PackedScene = load(GAME) as PackedScene
+	if scene == null:
+		return {"why": "game scene missing"}
+	var game: Node = scene.instantiate()
+	var paths: Dictionary = Support.paths(prefix)
+	game.set("save_path", String(paths["run"]))
+	game.set("meta_path", String(paths["meta"]))
+	game.set("settings_path", String(paths["settings"]))
+	root.add_child(game)
+	var f: GameFlow = game.get("flow") as GameFlow
+	if f == null:
+		return _open_fail(game, prefix, "flow missing")
+	Support.pass_tutorials(f)
+	if c.chapter.requires_unlock != &"":
+		f.meta.grant_unlock(c.chapter.requires_unlock)
+	var coach_id: StringName = c.chapter.coach_for(&"map")
+	if coach_id != &"" and not f.meta.coach_seen.has(String(coach_id)):
+		f.meta.coach_seen.append(String(coach_id))
+	f.next_run_seed = seed_i
+	f.new_run()
+	if f.screen != GameFlow.Screen.SETUP:
+		return _open_fail(game, prefix, "setup screen not reached")
+	var setup: Variant = game.call("base")
+	if setup == null:
+		return _open_fail(game, prefix, "setup base missing")
+	var chs_raw: Variant = setup.get("_chapters")
+	if not (chs_raw is Array):
+		return _open_fail(game, prefix, "setup chapters missing")
+	var chs: Array = chs_raw as Array
+	var idx := -1
+	for i in chs.size():
+		var ch: ChapterDef = chs[i] as ChapterDef
+		if ch != null and ch.id == c.chapter.id:
+			idx = i
+			break
+	if idx < 0:
+		return _open_fail(game, prefix, "free_mode not listed in setup")
+	setup.call("choose_chapter", idx)
+	if scale_id != &"":
+		setup.call("choose_scale", scale_id)
+		if StringName(String(setup.get("scale_id"))) != scale_id:
+			return _open_fail(game, prefix, "requested scale not selected")
+	setup.call("choose_character", 0)
+	setup.call("choose_preset", -1)
+	print("Q9 cash_cap=", setup.call("cash_cap"))
+	setup.call("set_carry_funds", setup.call("cash_cap"))
+	setup.call("show_page", 2)
+	var pv: Variant = setup.call("preview")
+	if pv == null:
+		return _open_fail(game, prefix, "setup preview missing")
+	var entries_raw: Variant = pv.call("entry_ids")
+	if not (entries_raw is Array) or not (entries_raw as Array).has(entry_id):
+		return _open_fail(game, prefix, "candidate spawn not in setup preview")
+	if not bool(setup.call("pick_spawn", entry_id)):
+		return _open_fail(game, prefix, "setup pick_spawn failed")
+	if not Support.depart(setup):
+		return _open_fail(game, prefix, "formal depart failed: " + String(setup.call("status_text")))
+	if f.run == null or f.screen != GameFlow.Screen.MAP:
+		return _open_fail(game, prefix, "formal depart did not reach map")
+	var map: Variant = game.call("base")
+	if map != null and bool(map.call("rules_open")):
+		map.call("close_rules")
+	return {"game": game, "flow": f, "map": game.call("base")}
+
+
+static func _open_fail(game: Node, prefix: String, why: String) -> Dictionary:
+	_cleanup_game(game, prefix)
+	return {"why": why}
+
+
+static func _plan_actual(f: GameFlow, cand: Dictionary) -> Dictionary:
+	if f == null or f.run == null or f.run.map == null:
+		return {"ok": false, "why": "no run"}
+	var run: RunState = f.run
+	var map: MapGraph = run.map
+	var entry: int = int(cand.get("entry", -1))
+	var search_id: int = int(cand.get("search_id", -1))
+	if run.travel.current_id != entry:
+		return {"ok": false, "why": "not standing on candidate entry"}
+	var sn: MapNode = map.get_node(search_id)
+	if sn == null or NodeEvents.effective_type(sn) != &"search" or MapNodeStyle.kind_key(sn) != &"" or sn.content.has("search_finds"):
+		return {"ok": false, "why": "candidate search is not ordinary"}
+	var bounce: int = int(cand.get("bounce", -1))
+	if bounce < 0 or not map.neighbors(entry).has(bounce) or bounce == search_id:
+		return {"ok": false, "why": "candidate bounce invalid"}
+	var bn: MapNode = map.get_node(bounce)
+	if bn == null:
+		return {"ok": false, "why": "bounce node missing"}
+	var bet: StringName = NodeEvents.effective_type(bn)
+	if bet == &"battle" or bet == &"elite" or bet == &"core" or bet == &"extract" or bet == &"safe" or bet == &"search":
+		return {"ok": false, "why": "bounce type unsafe"}
+	var exits: Array[int] = []
+	var closing := -1
+	for raw in map.node_ids():
+		var id: int = int(raw)
+		var node: MapNode = map.get_node(id)
+		if node == null or NodeEvents.effective_type(node) != &"extract":
+			continue
+		exits.append(id)
+		if PaidExtracts.closes_at(node) >= 0 and closing < 0:
+			closing = id
+	if closing < 0 or exits.size() < 2:
+		return {"ok": false, "why": "timed or second exit missing"}
+	var at: int = PaidExtracts.closes_at(map.get_node(closing))
+	if at <= 0:
+		return {"ok": false, "why": "closing line not positive"}
+	var route: Array[int] = _path_in_map(map, search_id, closing, _ban_excluding(map, closing))
+	if route.is_empty() or route.size() > 6 or not _safe_path(map, route):
+		return {"ok": false, "why": "safe route to closing exit missing"}
+	print("Q9 actual search=", search_id, " closing=", closing, " route=", route, " exits=", exits, " fees=", exits.map(func(e): return run.events.extract_fee(map.get_node(e))), " wallet=",run.wallet.balance, " at=",at)
+	var alt := -1
+	var alt_route: Array[int] = []
+	for raw in exits:
+		var eid: int = int(raw)
+		if eid == closing:
+			continue
+		var en: MapNode = map.get_node(eid)
+		if en == null or PaidExtracts.closes_at(en) >= 0:
+			continue
+		if run.events.extract_fee(en) > run.wallet.balance:
+			continue
+		var p: Array[int] = _path_in_map(map, closing, eid, _ban_excluding(map, eid))
+		if p.is_empty() or p.size() > 10 or not _safe_path(map, p):
+			continue
+		if alt < 0 or p.size() < alt_route.size():
+			alt = eid
+			alt_route = p
+	if alt < 0:
+		return {"ok": false, "why": "alternate open exit route missing"}
+	return {"ok": true, "closing": closing, "alt": alt, "route": route, "alt_route": alt_route,
+		"at": at, "bounce": bounce, "search_id": search_id, "entry": entry}
+
+
+static func _formal_calibrate(root: Window, c: TestSupport.Content, seed_i: int, cand: Dictionary, scale_id: StringName) -> Dictionary:
+	var prefix := "q9cal"
+	var opened: Dictionary = _open_formal(root, c, prefix, seed_i, int(cand["entry"]), scale_id)
+	if not opened.has("game"):
+		return {"ok": false, "status": "violation", "why": "formal entry: " + String(opened.get("why", ""))}
+	var game: Node = opened["game"] as Node
+	var f: GameFlow = opened["flow"] as GameFlow
+	var plan: Dictionary = _plan_actual(f, cand)
+	if not bool(plan.get("ok", false)):
+		return _fail_branch(game, prefix, "unsuitable", String(plan.get("why", "plan failed")))
+	if not _bounce_once(f, plan):
+		return _fail_branch(game, prefix, "unsuitable", "bounce pair interrupted")
+	var search_id: int = int(plan["search_id"])
+	if not f.step_to(search_id) or f.screen != GameFlow.Screen.EVENT:
+		return _fail_branch(game, prefix, "unsuitable", "first search node did not open event")
+	var before_search: int = f.run.travel.clock.total
+	if not _choose_search_option(f):
+		return _fail_branch(game, prefix, "unsuitable", "search option missing")
+	if f.screen != GameFlow.Screen.SEARCH:
+		return _fail_branch(game, prefix, "unsuitable", "first search did not open search screen")
+	var search_actions: int = f.run.travel.clock.total - before_search
+	if search_actions <= 0:
+		return _fail_branch(game, prefix, "unsuitable", "first search used no clock time")
+	var ses: SearchSession = f.run.events.current_search
+	if ses == null or not ses.encounter.is_empty() or ses.searches_done != 1:
+		return _fail_branch(game, prefix, "unsuitable", "first search state invalid")
+	var ov: Variant = game.call("overlay")
+	if ov == null:
+		return _fail_branch(game, prefix, "violation", "first search overlay missing")
+	ov.call("skip_reveal")
+	var pick_uid: int = _pick_first_carryable(ov, f.run, ses.haul_box)
+	if pick_uid < 0:
+		return _fail_branch(game, prefix, "unsuitable", "no carryable item fit first board")
+	var picked: ItemInstance = f.run.board.get_item(pick_uid)
+	if picked == null or picked.def == null:
+		return _fail_branch(game, prefix, "violation", "first picked item missing after quick_take")
+	var mult_after: int = f.run.travel.action_cost_mult
+	if not bool(ov.call("close_search")) or not _is_search_again(f):
+		return _fail_branch(game, prefix, "unsuitable", "first search did not return to search_again")
+	var out: Dictionary = plan.duplicate(true)
+	out["ok"] = true
+	out["first_search_actions"] = search_actions
+	out["first_pick_uid"] = pick_uid
+	out["first_def"] = String(picked.def.id)
+	out["mult_after"] = mult_after
+	_cleanup_game(game, prefix)
+	return out
+
+
+static func _run_formal_branch(root: Window, c: TestSupport.Content, seed_i: int, cand: Dictionary, scale_id: StringName, cal: Dictionary, branch: String) -> Dictionary:
+	var prefix := "q9_" + branch
+	var opened: Dictionary = _open_formal(root, c, prefix, seed_i, int(cand["entry"]), scale_id)
+	if not opened.has("game"):
+		return {"ok": false, "status": "violation", "why": "formal entry: " + String(opened.get("why", ""))}
+	var game: Node = opened["game"] as Node
+	var f: GameFlow = opened["flow"] as GameFlow
+	var plan: Dictionary = _plan_actual(f, cand)
+	if not bool(plan.get("ok", false)):
+		return _fail_branch(game, prefix, "unsuitable", String(plan.get("why", "plan failed")))
+	if int(plan["closing"]) != int(cal["closing"]) or int(plan["alt"]) != int(cal["alt"]) or int(plan["at"]) != int(cal["at"]):
+		return _fail_branch(game, prefix, "violation", "actual exit plan diverged from calibration")
+	if plan.get("route") != cal.get("route") or plan.get("alt_route") != cal.get("alt_route"):
+		return _fail_branch(game, prefix, "violation", "actual route diverged from calibration")
+	if not _bounce_once(f, plan):
+		return _fail_branch(game, prefix, "unsuitable", "bounce pair interrupted")
+	var drive: Dictionary = _drive_exact(f, plan, int(cal["first_search_actions"]), int(cal["mult_after"]))
+	if not bool(drive.get("ok", false)):
+		return _fail_branch(game, prefix, "unsuitable", String(drive.get("why", "cannot align critical pre-state")))
+	var bounces: int = int(drive.get("extra_bounces", 0)) + 1
+	var search_id: int = int(plan["search_id"])
+	if not f.step_to(search_id) or f.screen != GameFlow.Screen.EVENT:
+		return _fail_branch(game, prefix, "unsuitable", "search node event missing")
+	var before_search: int = f.run.travel.clock.total
+	if not _choose_search_option(f):
+		return _fail_branch(game, prefix, "unsuitable", "search option missing")
+	if f.screen != GameFlow.Screen.SEARCH:
+		return _fail_branch(game, prefix, "unsuitable", "first search screen missing")
+	var actual_search_actions: int = f.run.travel.clock.total - before_search
+	if actual_search_actions != int(cal["first_search_actions"]):
+		return _fail_branch(game, prefix, "violation", "first search clock time diverged from calibration")
+	var ses: SearchSession = f.run.events.current_search
+	if ses == null or not ses.encounter.is_empty() or ses.searches_done != 1:
+		return _fail_branch(game, prefix, "violation", "first search state diverged")
+	var ov: Variant = game.call("overlay")
+	if ov == null:
+		return _fail_branch(game, prefix, "violation", "first search overlay missing")
+	ov.call("skip_reveal")
+	var first_uid: int = _pick_first_carryable(ov, f.run, ses.haul_box)
+	if first_uid != int(cal["first_pick_uid"]):
+		return _fail_branch(game, prefix, "violation", "first pickup uid diverged from calibration")
+	if first_uid < 0:
+		return _fail_branch(game, prefix, "unsuitable", "first pickup failed")
+	var first_inst: ItemInstance = f.run.board.get_item(first_uid)
+	if first_inst == null or first_inst.def == null:
+		return _fail_branch(game, prefix, "violation", "first item not on board")
+	if String(first_inst.def.id) != String(cal["first_def"]):
+		return _fail_branch(game, prefix, "violation", "first item definition diverged")
+	if f.run.travel.action_cost_mult != int(cal["mult_after"]):
+		return _fail_branch(game, prefix, "violation", "post-pick movement multiplier diverged")
+	if not bool(ov.call("close_search")) or not _is_search_again(f):
+		return _fail_branch(game, prefix, "violation", "first close did not return to search_again")
+	var snap_before: Dictionary = _snapshot_state(f, search_id)
+	if not f.save_and_quit() or not f.continue_run():
+		return _fail_branch(game, prefix, "violation", "save_and_quit/continue failed")
+	if not _ensure_pending_event(f) or not _is_search_again(f):
+		return _fail_branch(game, prefix, "violation", "search_again did not survive save/continue")
+	var snap_after: Dictionary = _snapshot_state(f, search_id)
+	if snap_after != snap_before:
+		return _fail_branch(game, prefix, "violation", "critical pre-state changed across save/continue")
+	var run: RunState = f.run
+	if run == null:
+		return _fail_branch(game, prefix, "violation", "run missing after continue")
+	first_inst = run.board.get_item(first_uid)
+	if first_inst == null or first_inst.def == null:
+		return _fail_branch(game, prefix, "violation", "first item missing after continue")
+	var first_def: ItemDef = first_inst.def
+	var pre_weight: Dictionary = _weight_state(f)
+	var pre_marker: Dictionary = _closing_marker(game.call("base"))
+	if pre_marker.is_empty() or int(pre_marker.get("id", -1)) != int(plan["closing"]):
+		return _fail_branch(game, prefix, "violation", "pre-choice closing-exit marker missing")
+	if bool(pre_marker.get("closed", false)):
+		return _fail_branch(game, prefix, "violation", "pre-choice closing exit already marked closed")
+	var pre_text: Dictionary = _event_text(game, f)
+	var pre_screen_texts: Array[String] = _collect_screen_texts(game)
+	var pre_notices: Array[String] = _notice_lines(game.call("base"))
+	var pre_avail: Array[int] = run.travel.available_moves()
+	var route: Array = plan["route"] as Array
+	var alt_route: Array = plan["alt_route"] as Array
+	var closing_id: int = int(plan["closing"])
+	var alt_id: int = int(plan["alt"])
+	var at: int = int(plan["at"])
+	var exit_used: int = closing_id
+	var arrival_left := -1
+	var arrival_closed := false
+	var arrival_marker: Dictionary = {}
+	var route_actions := 0
+	var second_search_actions := 0
+	var negative_refused := true
+	var negative_tested := false
+	var run_still_active := true
+	var negative_before: Array[String] = []
+	var negative_after: Array[String] = []
+	var encounter := false
+	var second_take_requested := false
+	var second_new_board_count := 0
+	var second_picked_refs: Array[ItemInstance] = []
+	var second_picked_old_uids: Array[int] = []
+	var second_abandoned_defs: Array[String] = []
+	var second_found_defs: Array[String] = []
+	var battle_drop_refs: Array[ItemInstance] = []
+	var battle_drops: Array = []
+	if branch == "control":
+		if not _choose_leave_option(f):
+			return _fail_branch(game, prefix, "violation", "leave option missing at search_again")
+		if not _drain_to_map(f):
+			return _fail_branch(game, prefix, "unsuitable", "leave did not settle to map")
+		var rstart: int = f.run.travel.clock.total
+		if not _walk_route_drain(f, route):
+			return _fail_branch(game, prefix, "unsuitable", "control route interrupted")
+		route_actions = f.run.travel.clock.total - rstart
+		run = f.run
+		var cd: CountdownModule = CountdownModule.of(run)
+		if cd == null or run.is_over() or run.phase != RunState.Phase.ON_MAP:
+			return _fail_branch(game, prefix, "unsuitable", "control run ended before exit check")
+		arrival_left = cd.left()
+		arrival_closed = cd.extract_closed(run.current_node())
+		if arrival_left <= 0:
+			return _fail_branch(game, prefix, "unsuitable", "control reached exit after timeout")
+		if arrival_left <= at:
+			return _fail_branch(game, prefix, "violation", "control arrived at or past closing line")
+		if arrival_closed:
+			return _fail_branch(game, prefix, "violation", "control open exit reported closed")
+		arrival_marker = _closing_marker(game.call("base"))
+		if not arrival_marker.is_empty() and bool(arrival_marker.get("closed", false)):
+			return _fail_branch(game, prefix, "violation", "control marker says closed")
+		run_still_active = run.phase == RunState.Phase.ON_MAP and not run.is_over()
+	else:
+		var before_second: int = f.run.travel.clock.total
+		if not _choose_search_option(f):
+			return _fail_branch(game, prefix, "violation", "search-again option missing")
+		second_search_actions = f.run.travel.clock.total - before_second
+		if f.screen == GameFlow.Screen.SEARCH:
+			var ses2: SearchSession = f.run.events.current_search
+			var ov2: Variant = game.call("overlay")
+			if ses2 == null or ov2 == null:
+				return _fail_branch(game, prefix, "violation", "second search screen state missing")
+			ov2.call("skip_reveal")
+			var raw_new: Array = ses2.last_new.duplicate()
+			var last_new_refs: Array[ItemInstance] = []
+			for raw in raw_new:
+				var inst_new: ItemInstance = raw as ItemInstance
+				if inst_new != null:
+					last_new_refs.append(inst_new)
+					second_found_defs.append(String(inst_new.def.id))
+			var fresh: Array[ItemInstance] = _carry_from(raw_new)
+			var mult_before_second: int = f.run.travel.action_cost_mult
+			for inst_f in fresh:
+				if f.run.board.has_item(inst_f.uid):
+					continue
+				second_take_requested = true
+				ov2.call("quick_take", inst_f.uid)
+				if f.run.board.has_item(inst_f.uid):
+					second_picked_refs.append(inst_f)
+					second_picked_old_uids.append(inst_f.uid)
+					break
+			if not second_picked_refs.is_empty() and f.run.travel.action_cost_mult != mult_before_second:
+				return _fail_branch(game, prefix, "unsuitable", "second pickup changed movement multiplier")
+			for inst_ref in last_new_refs:
+				if not f.run.board.has_item(inst_ref.uid):
+					second_abandoned_defs.append(String(inst_ref.def.id))
+			second_new_board_count = second_picked_refs.size()
+			if not bool(ov2.call("close_search")):
+				return _fail_branch(game, prefix, "violation", "second close_search failed")
+			if not _is_search_again_or_done(f):
+				return _fail_branch(game, prefix, "violation", "second close did not return to search decision")
+		elif f.screen == GameFlow.Screen.EVENT and f.run.events.pending_event() != null and f.run.events.pending_event().id == &"search_encounter":
+			encounter = true
+			var ses_e: SearchSession = f.run.events.current_search
+			if ses_e != null and not ses_e.last_new.is_empty():
+				return _fail_branch(game, prefix, "violation", "encounter search produced search goods")
+			if not _choose_event(f, ["迎战", "Fight"], ["逃跑", "Flee", "撤离", "Extract"]):
+				return _fail_branch(game, prefix, "unsuitable", "encounter fight option unavailable")
+			var enc: Dictionary = _run_encounter_to_search_again(f)
+			if not bool(enc.get("ok", false)):
+				return _fail_branch(game, prefix, String(enc.get("status", "unsuitable")), String(enc.get("why", "encounter failed")))
+			var raw_refs: Array = enc.get("refs", []) as Array
+			for raw in raw_refs:
+				var inst_b: ItemInstance = raw as ItemInstance
+				if inst_b != null:
+					battle_drop_refs.append(inst_b)
+			var raw_rows: Array = enc.get("rows", []) as Array
+			for row in raw_rows:
+				if row is Dictionary:
+					battle_drops.append((row as Dictionary).duplicate(true))
+			second_new_board_count = 0
+		else:
+			return _fail_branch(game, prefix, "violation", "second search reached unknown screen")
+		if not _is_search_again_or_done(f):
+			return _fail_branch(game, prefix, "violation", "second decision screen missing")
+		if not _choose_leave_option(f):
+			return _fail_branch(game, prefix, "violation", "leave after second search unavailable")
+		if not _drain_to_map(f):
+			return _fail_branch(game, prefix, "unsuitable", "leave after second search did not settle")
+		var rstart2: int = f.run.travel.clock.total
+		if not _walk_route_drain(f, route):
+			return _fail_branch(game, prefix, "unsuitable", "second route to closing exit interrupted")
+		route_actions = f.run.travel.clock.total - rstart2
+		run = f.run
+		var cd2: CountdownModule = CountdownModule.of(run)
+		if cd2 == null or run.is_over() or run.phase != RunState.Phase.ON_MAP:
+			return _fail_branch(game, prefix, "unsuitable", "second run ended before closing exit")
+		arrival_left = cd2.left()
+		if arrival_left <= 0:
+			return _fail_branch(game, prefix, "unsuitable", "second air arrived after whole-run timeout")
+		if arrival_left > at:
+			return _fail_branch(game, prefix, "violation", "second search did not reach closing line")
+		arrival_closed = cd2.extract_closed(run.current_node())
+		if not arrival_closed:
+			return _fail_branch(game, prefix, "violation", "closing exit not reported closed at line")
+		var map2: Variant = game.call("base")
+		arrival_marker = _closing_marker(map2)
+		run_still_active = run.phase == RunState.Phase.ON_MAP and not run.is_over() and arrival_left > 0
+		if not run_still_active:
+			return _fail_branch(game, prefix, "violation", "run not active after closing exit arrival")
+		negative_tested = true
+		negative_before = _notice_lines(map2)
+		var opened_confirm: bool = bool(map2.call("extract"))
+		negative_after = _notice_lines(map2)
+		negative_refused = not opened_confirm
+		if not negative_refused:
+			return _fail_branch(game, prefix, "violation", "closed exit accepted extract action")
+		if not _walk_route_drain(f, alt_route):
+			return _fail_branch(game, prefix, "unsuitable", "alternate exit route interrupted")
+		run = f.run
+		var cd3: CountdownModule = CountdownModule.of(run)
+		if cd3 == null or run.is_over() or run.phase != RunState.Phase.ON_MAP or cd3.left() <= 0:
+			return _fail_branch(game, prefix, "unsuitable", "timeout on alternate route")
+		if cd3.extract_closed(run.current_node()):
+			return _fail_branch(game, prefix, "unsuitable", "alternate exit unexpectedly closed")
+		if run.events.extract_fee(run.current_node()) > run.wallet.balance:
+			return _fail_branch(game, prefix, "unsuitable", "alternate exit fee unaffordable")
+		exit_used = alt_id
+	var exit_node: MapNode = run.current_node()
+	if exit_node == null:
+		return _fail_branch(game, prefix, "violation", "current exit node missing")
+	var ground_refs: Array = run.storage.items().duplicate()
+	var ground_defs: Array[String] = []
+	var ground_uids: Array[int] = []
+	for raw in ground_refs:
+		var gi: ItemInstance = raw as ItemInstance
+		if gi != null and gi.def != null:
+			ground_defs.append(String(gi.def.id))
+			ground_uids.append(gi.uid)
+	var meta: MetaState = f.meta
+	var ext_before: int = meta.extractions
+	var runs_before: int = meta.runs
+	var funds_before: int = meta.funds
+	var codex_before: int = meta.codex_count(first_def.id)
+	var wallet_at_extract: int = run.wallet.balance
+	var vitality_at_extract: String = str(run.to_dict().get("vitality", null))
+	var extract_weight: Dictionary = _weight_state(f)
+	var final_map: Variant = game.call("base")
+	if final_map == null or not bool(final_map.call("extract")):
+		return _fail_branch(game, prefix, "violation", "final extract action refused")
+	if not bool(final_map.call("confirm_open")) or not bool(final_map.call("confirm_extract")):
+		return _fail_branch(game, prefix, "violation", "final extract confirm failed")
+	if f.screen != GameFlow.Screen.RESULT or f.result == null:
+		return _fail_branch(game, prefix, "violation", "formal extraction did not settle to result")
+	var meta_items: Array[ItemInstance] = _meta_items(meta)
+	var first_count_meta: int = _identity_count(meta_items, first_inst)
+	if first_count_meta != 1:
+		return _fail_branch(game, prefix, "violation", "first item not present exactly once in meta")
+	var second_meta_ok := true
+	for inst_s in second_picked_refs:
+		if _identity_count(meta_items, inst_s) != 1:
+			second_meta_ok = false
+			break
+	if not second_meta_ok:
+		return _fail_branch(game, prefix, "violation", "second picked item not present exactly once in meta")
+	var ground_ok := true
+	for raw in ground_refs:
+		var gi2: ItemInstance = raw as ItemInstance
+		if gi2 != null and _identity_count(meta_items, gi2) != 0:
+			ground_ok = false
+			break
+	if not ground_ok:
+		return _fail_branch(game, prefix, "violation", "ground item was absorbed")
+	var battle_ok := true
+	for inst_d in battle_drop_refs:
+		if _identity_count(meta_items, inst_d) != 0:
+			battle_ok = false
+			break
+	if not battle_ok:
+		return _fail_branch(game, prefix, "violation", "discarded battle drop was absorbed")
+	var picked_rows: Array = []
+	picked_rows.append({"old_uid": first_uid, "new_uid": first_inst.uid, "def": String(first_def.id)})
+	for i in second_picked_refs.size():
+		var inst_p: ItemInstance = second_picked_refs[i]
+		picked_rows.append({"old_uid": int(second_picked_old_uids[i]), "new_uid": inst_p.uid, "def": String(inst_p.def.id)})
+	var unique_uids := true
+	var seen_old: Dictionary = {}
+	var seen_new: Dictionary = {}
+	var def_counts: Dictionary = {}
+	for raw_row in picked_rows:
+		var row: Dictionary = raw_row as Dictionary
+		var old_uid: int = int(row["old_uid"])
+		var new_uid: int = int(row["new_uid"])
+		var def_id: String = String(row["def"])
+		if seen_old.has(old_uid) or seen_new.has(new_uid):
+			unique_uids = false
+		seen_old[old_uid] = true
+		seen_new[new_uid] = true
+		def_counts[def_id] = int(def_counts.get(def_id, 0)) + 1
+	var same_def_unique := unique_uids
+	var settled_count: int = _count_str(meta.settled_runs, run.run_id)
+	if settled_count != 1:
+		return _fail_branch(game, prefix, "violation", "settled_runs count is not one")
+	var after_ext: int = meta.extractions
+	var after_runs: int = meta.runs
+	var after_funds: int = meta.funds
+	var after_codex: int = meta.codex_count(first_def.id)
+	var meta_dict: Dictionary = meta.to_dict()
+	var meta_next_uid: int = int(meta_dict.get("next_uid", 0))
+	var before_dup: Dictionary = meta.to_dict().duplicate(true)
+	var dup_result: Dictionary = meta.absorb(f.result)
+	f._settle_run()
+	var after_dup: Dictionary = meta.to_dict()
+	var settle_idempotent: bool = bool(dup_result.get("duplicate", false)) and before_dup == after_dup
+	if not settle_idempotent:
+		return _fail_branch(game, prefix, "violation", "duplicate settlement changed meta assets")
+	var result_texts: Array[String] = _collect_screen_texts(game)
+	var report: Dictionary = {
+		"ok": true, "formal_entry": true, "branch": branch,
+		"closing_exit": closing_id, "alt_exit": alt_id, "exit_used": exit_used, "at": at,
+		"bounces": bounces, "pre_total": int(snap_before["total"]), "pre_paid": int(snap_before["paid"]),
+		"pre_left": int(snap_before["left"]), "pre_mult": int(snap_before["mult"]),
+		"pre_weight": pre_weight, "pre_marker": pre_marker, "pre_event_text": pre_text,
+		"pre_screen_texts": pre_screen_texts, "pre_notices": pre_notices, "available_moves": pre_avail,
+		"route": route, "alt_route": alt_route, "route_actions": route_actions,
+		"first_uid": first_uid, "first_def": String(first_def.id), "first_meta_uid": first_inst.uid,
+		"first_in_meta": first_count_meta == 1, "meta_next_uid": meta_next_uid,
+		"first_codex_delta": after_codex - codex_before, "funds_delta": after_funds - funds_before,
+		"arrival_left": arrival_left, "arrival_closed": arrival_closed, "arrival_marker": arrival_marker,
+		"negative_tested": negative_tested, "negative_extract_refused": negative_refused,
+		"run_still_active": run_still_active, "negative_notices_before": negative_before,
+		"negative_notices_after": negative_after, "second_search_actions": second_search_actions,
+		"encounter": encounter, "second_take_requested": second_take_requested,
+		"search_new_board_count": second_new_board_count, "second_picked_rows": picked_rows,
+		"second_found_defs": second_found_defs, "second_abandoned_defs": second_abandoned_defs,
+		"battle_drops": battle_drops, "battle_drops_not_absorbed": battle_ok,
+		"ground_defs": ground_defs, "ground_uids": ground_uids, "ground_not_absorbed": ground_ok,
+		"same_def_unique_uids": same_def_unique, "picked_def_counts": def_counts,
+		"extracted": true, "extractions_delta": after_ext - ext_before, "runs_delta": after_runs - runs_before,
+		"settled_once": settled_count == 1, "settle_idempotent": settle_idempotent,
+		"wallet_at_extract": wallet_at_extract, "vitality_at_extract": vitality_at_extract,
+		"extract_weight": extract_weight, "result_screen_texts": result_texts,
+	}
+	_cleanup_game(game, prefix)
+	return report
+
+
+static func _bounce_once(f: GameFlow, plan: Dictionary) -> bool:
+	if f == null or f.run == null:
+		return false
+	var entry: int = int(plan["entry"])
+	var bounce: int = int(plan["bounce"])
+	if f.run.travel.current_id != entry or not f.run.map.neighbors(entry).has(bounce):
+		return false
+	if not _step_drain(f, bounce):
+		return false
+	if not _step_drain(f, entry):
+		return false
+	return f.screen == GameFlow.Screen.MAP and f.run.travel.current_id == entry
+
+
+static func _drive_exact(f: GameFlow, plan: Dictionary, first_search_actions: int, mult_after: int) -> Dictionary:
+	if f == null or f.run == null:
+		return {"ok": false, "why": "no run"}
+	var target: int = int(plan["at"]) + 1
+	var guard := 0
+	while guard <= MAX_BOUNCE:
+		var projected: int = _project_arrival_left(f.run, int(plan["search_id"]), plan["route"] as Array, mult_after, first_search_actions)
+		if projected == target:
+			return {"ok": true, "extra_bounces": guard, "projected": projected}
+		if projected < target:
+			return {"ok": false, "why": "already past target; projected=%d target=%d" % [projected, target]}
+		if guard == MAX_BOUNCE:
+			return {"ok": false, "why": "bounce cap reached projected=%d target=%d" % [projected, target]}
+		var bounce: int = int(plan["bounce"])
+		var entry: int = int(plan["entry"])
+		if not _step_drain(f, bounce) or not _step_drain(f, entry):
+			return {"ok": false, "why": "bounce pair interrupted"}
+		guard += 1
+	return {"ok": false, "why": "bounce loop exhausted"}
+
+
+static func _project_arrival_left(run: RunState, search_id: int, route: Array, mult_after: int, search_actions: int) -> int:
+	if run == null or run.travel == null or run.map == null:
+		return -9999
+	var travel: MapTravel = run.travel
+	var cd: CountdownModule = CountdownModule.of(run)
+	if cd == null:
+		return -9999
+	var intent: MoveIntent = MapNavigator.resolve_step(run.map, travel.current_id, search_id)
+	if intent == null:
+		return -9999
+	var bill: Dictionary = travel.quote(intent, travel.paid_steps)
+	var total: int = travel.clock.total + int(bill["actions"])
+	var paid: int = int(bill["paid"])
+	total += search_actions
+	var acts: Dictionary = _route_actions(run.map, search_id, route, paid, mult_after, travel.free_step_every)
+	if not bool(acts.get("ok", false)):
+		return -9999
+	total += int(acts["actions"])
+	return cd.limit() - cd.spent_at(total)
+
+
+static func _route_actions(map: MapGraph, start_id: int, route: Array, paid0: int, mult: int, free_every: int) -> Dictionary:
+	var cur: int = start_id
+	var paid: int = paid0
+	var total_actions := 0
+	for raw in route:
+		var to_id: int = int(raw)
+		var intent: MoveIntent = MapNavigator.resolve_step(map, cur, to_id)
+		if intent == null:
+			return {"ok": false, "actions": 0, "paid": paid}
+		var free_step: bool = free_every > 0 and paid >= free_every
+		if free_step:
+			paid = 0
+		else:
+			total_actions += intent.action_cost * maxi(1, mult)
+			paid += 1
+		cur = to_id
+	return {"ok": true, "actions": total_actions, "paid": paid}
+
+
+static func _step_drain(f: GameFlow, to_id: int) -> bool:
+	if f == null or f.run == null or not f.step_to(to_id):
+		return false
+	return _drain_to_map(f)
+
+
+static func _walk_route_drain(f: GameFlow, route: Array) -> bool:
+	for raw in route:
+		if not _step_drain(f, int(raw)):
+			return false
+	return f.screen == GameFlow.Screen.MAP
+
+
+static func _drain_to_map(f: GameFlow) -> bool:
+	var guard := 0
+	while guard < 80:
+		guard += 1
+		if f == null or f.run == null or f.run.is_over():
+			return false
+		if f.screen == GameFlow.Screen.MAP:
+			return true
+		match f.screen:
+			GameFlow.Screen.LOOT:
+				f.discard_loot()
+			GameFlow.Screen.SEARCH:
+				if not f.close_search():
+					return false
+			GameFlow.Screen.SHOP:
+				var shop: Variant = f.run.events.current_shop
+				if shop == null:
+					return false
+				shop.call("leave")
+			GameFlow.Screen.RANSOM:
+				f.refuse_ransom()
+			GameFlow.Screen.EVENT:
+				if f.run.events.pending_event() == null:
+					f.resume()
+				elif not _choose_safe(f):
+					return false
+			GameFlow.Screen.CHEST:
+				if not f.leave_chest():
+					return false
+			GameFlow.Screen.FORGE:
+				if not f.leave_forge():
+					return false
+			GameFlow.Screen.ALTAR:
+				f.close_altar()
+			GameFlow.Screen.PREBATTLE, GameFlow.Screen.BATTLE, GameFlow.Screen.SAFE:
+				return false
+			_:
+				return false
+	return f.screen == GameFlow.Screen.MAP
+
+
+static func _run_encounter_to_search_again(f: GameFlow) -> Dictionary:
+	var drops_refs: Array[ItemInstance] = []
+	var drops_rows: Array = []
+	var guard := 0
+	while guard < 80:
+		guard += 1
+		if f == null or f.run == null or f.run.is_over():
+			return {"ok": false, "status": "unsuitable", "why": "encounter battle ended run"}
+		var run: RunState = f.run
+		if f.screen == GameFlow.Screen.EVENT:
+			var pe: EventDef = run.events.pending_event()
+			if pe != null and (pe.id == &"search_again" or pe.id == &"search_done"):
+				return {"ok": true, "refs": drops_refs, "rows": drops_rows}
+			if pe == null:
+				f.resume()
+			elif not _choose_safe(f):
+				return {"ok": false, "status": "unsuitable", "why": "encounter return event has no safe option"}
+			continue
+		match f.screen:
+			GameFlow.Screen.PREBATTLE:
+				if not f.start_battle():
+					return {"ok": false, "status": "unsuitable", "why": "encounter battle could not start"}
+			GameFlow.Screen.BATTLE:
+				f.resume()
+			GameFlow.Screen.RANSOM:
+				f.refuse_ransom()
+			GameFlow.Screen.LOOT:
+				if run.pending_loot != null:
+					for raw in run.pending_loot.items():
+						var inst: ItemInstance = raw as ItemInstance
+						if inst != null:
+							drops_refs.append(inst)
+							drops_rows.append({"uid": inst.uid, "def": String(inst.def.id)})
+				f.discard_loot()
+			GameFlow.Screen.MAP:
+				return {"ok": false, "status": "unsuitable", "why": "encounter returned to map without search decision"}
+			_:
+				return {"ok": false, "status": "unsuitable", "why": "encounter entered unsupported screen %d" % f.screen}
+	return {"ok": false, "status": "unsuitable", "why": "encounter screen loop exhausted"}
+
+
+static func _pick_first_carryable(ov: Variant, run: RunState, box: GridInventory) -> int:
+	if ov == null or run == null or box == null:
+		return -1
+	var items: Array[ItemInstance] = _carry_items(box)
+	for inst in items:
+		if inst == null or box.get_item(inst.uid) == null:
+			continue
+		ov.call("quick_take", inst.uid)
+		if run.board.has_item(inst.uid):
+			return inst.uid
+	return -1
+
+
+static func _carry_items(box: GridInventory) -> Array[ItemInstance]:
+	return _carry_from(box.items()) if box != null else ([] as Array[ItemInstance])
+
+
+static func _carry_from(raw_items: Array) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for raw in raw_items:
+		var inst: ItemInstance = raw as ItemInstance
+		if inst == null or inst.def == null:
+			continue
+		var d: ItemDef = inst.def
+		if d.is_bag or d.is_unique() or d.is_bullion() or d.has_tag(&"ticket"):
+			continue
+		out.append(inst)
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	return out
+
+
+static func _choose_search_option(f: GameFlow) -> bool:
+	if f == null or f.run == null:
+		return false
+	var def: EventDef = f.run.events.pending_event()
+	if def == null:
+		return false
+	for i in def.options.size():
+		var state: Dictionary = f.run.events.option_state(i)
+		if not bool(state.get("ok", true)):
+			continue
+		var opt: EventOption = def.options[i] as EventOption
+		if opt == null:
+			continue
+		var has_open := false
+		for o in opt.outcomes:
+			if o is OpenSearch:
+				has_open = true
+				break
+		if has_open:
+			return f.choose_event(i)
+	return false
+
+
+static func _choose_leave_option(f: GameFlow) -> bool:
+	return _choose_event(f, ["离开", "Leave"], ["再搜", "Search again", "撤离", "Extract"])
+
+
+static func _choose_safe(f: GameFlow) -> bool:
+	return _choose_event(f,
+		["再整理", "先回地图", "返回", "离开", "不了", "知道了", "继续", "Leave", "Back"],
+		["撤离", "Extract", "迎战", "Fight", "再搜", "Search again", "搜索", "Search"])
+
+
+static func _choose_event(f: GameFlow, prefs: Array[String], excludes: Array[String]) -> bool:
+	if f == null or f.run == null:
+		return false
+	var def: EventDef = f.run.events.pending_event()
+	if def == null:
+		return false
+	for raw_p in prefs:
+		var pref: String = String(raw_p)
+		for i in def.options.size():
+			var state: Dictionary = f.run.events.option_state(i)
+			if not bool(state.get("ok", true)):
+				continue
+			var opt: EventOption = def.options[i] as EventOption
+			if opt == null:
+				continue
+			var label: String = String(opt.label_for())
+			if label.contains(pref) and not _contains_any(label, excludes):
+				return f.choose_event(i)
+	for i in def.options.size():
+		var state2: Dictionary = f.run.events.option_state(i)
+		if not bool(state2.get("ok", true)):
+			continue
+		var opt2: EventOption = def.options[i] as EventOption
+		if opt2 == null:
+			continue
+		var label2: String = String(opt2.label_for())
+		if not _contains_any(label2, excludes):
+			return f.choose_event(i)
+	return false
+
+
+static func _contains_any(text: String, words: Array[String]) -> bool:
+	for raw in words:
+		if text.contains(String(raw)):
+			return true
+	return false
+
+
+static func _ensure_pending_event(f: GameFlow) -> bool:
+	var guard := 0
+	while guard < 8:
+		guard += 1
+		if f.screen == GameFlow.Screen.EVENT and f.run.events.pending_event() != null:
+			return true
+		if f.screen == GameFlow.Screen.MAP and f.run.events.pending_event() != null:
+			if not f.reopen_node():
+				return false
+			continue
+		return false
+	return false
+
+
+static func _is_search_again(f: GameFlow) -> bool:
+	var def: EventDef = f.run.events.pending_event() if f != null and f.run != null else null
+	return f != null and f.screen == GameFlow.Screen.EVENT and def != null and def.id == &"search_again"
+
+
+static func _is_search_again_or_done(f: GameFlow) -> bool:
+	var def: EventDef = f.run.events.pending_event() if f != null and f.run != null else null
+	return f != null and f.screen == GameFlow.Screen.EVENT and def != null and (def.id == &"search_again" or def.id == &"search_done")
+
+
+static func _snapshot_state(f: GameFlow, search_id: int) -> Dictionary:
+	var run: RunState = f.run
+	var cd: CountdownModule = CountdownModule.of(run)
+	var pend: EventDef = run.events.pending_event()
+	var weight: Dictionary = _weight_state(f)
+	return {
+		"current": run.travel.current_id, "total": run.travel.clock.total, "paid": run.travel.paid_steps,
+		"left": cd.left() if cd != null else -1, "mult": run.travel.action_cost_mult,
+		"search_count": int(run.map.get_node(search_id).content.get("searches", 0)),
+		"board": _sorted_uids(run.board.items()), "ground": _sorted_uids(run.storage.items()),
+		"pending": String(pend.id) if pend != null else "", "weight": float(weight.get("weight", 0.0)),
+	}
+
+
+static func _sorted_uids(items: Array) -> Array[int]:
+	var out: Array[int] = []
+	for raw in items:
+		var inst: ItemInstance = raw as ItemInstance
+		if inst != null:
+			out.append(inst.uid)
+	out.sort()
+	return out
+
+
+static func _weight_state(f: GameFlow) -> Dictionary:
+	if f == null or f.run == null or f.run.board == null:
+		return {}
+	var run: RunState = f.run
+	var ctx: RunContext = run.buff_context()
+	var total: float = ItemWeight.total_scaled(run.board, ctx.weight_pct)
+	var cap := -1
+	var ch: CharacterDef = f.character_of(run.character_id)
+	if ch != null and ch.weight_capacity > 0:
+		cap = ctx.carry_capacity_of(ch.weight_capacity)
+	return {"weight": total, "cap": cap, "pct": ctx.weight_pct,
+		"mult": run.travel.action_cost_mult, "free_step_every": run.travel.free_step_every}
+
+
+static func _closing_marker(map: Variant) -> Dictionary:
+	if map == null:
+		return {}
+	if map.has_method("_refresh_countdown"):
+		map.call("_refresh_countdown")
+	var view_obj: Variant = map.get("_view")
+	if view_obj == null:
+		return {}
+	var raw: Variant = view_obj.get("closing")
+	if raw is Dictionary:
+		return (raw as Dictionary).duplicate(true)
+	return {}
+
+
+static func _event_text(game: Node, f: GameFlow) -> Dictionary:
+	var out: Dictionary = {"screen": f.screen}
+	if f.run != null and f.run.events.pending_event() != null:
+		out["event"] = String(f.run.events.pending_event().id)
+	var ov: Variant = game.call("overlay")
+	if ov == null:
+		return out
+	var def: Variant = ov.get("_def")
+	if def is EventDef:
+		var ed: EventDef = def as EventDef
+		out["title"] = String(ed.title_for())
+		out["body"] = String(ed.text_for())
+	var raw_btns: Variant = ov.get("_option_btns")
+	if raw_btns is Array:
+		var texts: Array[String] = []
+		for raw in raw_btns as Array:
+			if raw is Button:
+				var b: Button = raw as Button
+				texts.append(("[x]" if b.disabled else "[ ]") + b.text)
+		out["options"] = texts
+	return out
+
+
+static func _collect_screen_texts(game: Node) -> Array[String]:
+	var out: Array[String] = []
+	if game == null:
+		return out
+	var nodes: Array = game.find_children("*", "Control", true, false)
+	for raw in nodes:
+		var ctrl: Control = raw as Control
+		if ctrl == null or not ctrl.is_visible_in_tree():
+			continue
+		var text := ""
+		if ctrl is Label:
+			text = (ctrl as Label).text
+		elif ctrl is Button:
+			text = (ctrl as Button).text
+		elif ctrl is RichTextLabel:
+			text = (ctrl as RichTextLabel).text
+		text = text.strip_edges()
+		if text == "" or out.has(text):
+			continue
+		if text.length() > 220:
+			text = text.substr(0, 220) + "..."
+		out.append(text)
+		if out.size() >= MAX_SCREEN_TEXTS:
+			break
+	return out
+
+
+static func _notice_lines(map: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if map == null:
+		return out
+	var layer: Variant = map.call("notice_widget")
+	if layer == null:
+		return out
+	var raw: Variant = layer.call("lines")
+	if raw is Array:
+		for line in raw as Array:
+			out.append(String(line))
+	elif raw is PackedStringArray:
+		for line2 in raw as PackedStringArray:
+			out.append(String(line2))
+	return out
+
+
+static func _meta_items(meta: MetaState) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	if meta == null:
+		return out
+	if meta.board != null:
+		for raw in meta.board.items():
+			var inst: ItemInstance = raw as ItemInstance
+			if inst != null:
+				out.append(inst)
+	if meta.warehouse != null:
+		for raw in meta.warehouse.items():
+			var inst2: ItemInstance = raw as ItemInstance
+			if inst2 != null:
+				out.append(inst2)
+	if meta.rack != null:
+		for raw in meta.rack.items():
+			var inst3: ItemInstance = raw as ItemInstance
+			if inst3 != null:
+				out.append(inst3)
+	for raw in meta.reward_pending:
+		var inst4: ItemInstance = raw as ItemInstance
+		if inst4 != null:
+			out.append(inst4)
+	return out
+
+
+static func _identity_count(items: Array[ItemInstance], target: ItemInstance) -> int:
+	var n := 0
+	if target == null:
+		return 0
+	for inst in items:
+		if inst != null and inst == target:
+			n += 1
+	return n
+
+
+static func _count_str(list: Array[String], value: String) -> int:
+	var n := 0
+	for raw in list:
+		if String(raw) == value:
+			n += 1
+	return n
+
+
+static func _fail_branch(game: Node, prefix: String, status: String, why: String) -> Dictionary:
+	_cleanup_game(game, prefix)
+	return {"ok": false, "status": status, "why": why}
+
+
+static func _cleanup_game(game: Node, prefix: String) -> void:
+	if game != null and is_instance_valid(game):
+		game.free()
+	Support.cleanup(prefix)
