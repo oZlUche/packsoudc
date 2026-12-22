@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_swap",
+  "display_name": "换命",
+  "display_names": {
+    "en": "Fate Exchange"
+  },
+  "tags": [
+    "card_astrologer_swap"
+  ]
+}

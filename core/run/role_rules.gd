@@ -608,3 +608,48 @@ static func train_hint(run: RunState) -> String:
 		lines.append("%s → %s ×%.3f（%s）" % [via.join(inputs), name_of.call(uid), power, suffix])
 		return true)
 	return "当前没有可传动的匣外道具。" if lines.size() == 1 else "\n".join(lines)
+
+
+static func swap_pairs(run: RunState) -> Dictionary:
+	if run == null or run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or rank(run, "swap") <= 0:
+		return {}
+	if run.map == null or run.travel == null or run.chapter == null or run.chapter.map_source == null or run.chapter.map_source.mode == MapSource.Mode.PRESET:
+		return {}
+	if stars(run) <= 0 and not route_free(run):
+		return {}
+	var excluded := {}
+	var stored := NodeStorageModule.of(run)
+	for node: MapNode in run.map.nodes.values():
+		if node.id in run.map.entry_ids or node.id in run.map.goal_ids or (stored != null and not stored.stored_at(node.id).is_empty()):
+			excluded[node.id] = true
+		for key in ["task", "quest", "mission", "fixed", "resolved_type", "outcome", "recharted"]:
+			if node.content.has(key):
+				excluded[node.id] = true
+	return preload("res://core/run/star_pair_graph.gd").pairs(run.map, run.travel.current_id, 2 + rank(run, "reach"), excluded)
+
+
+static func swap_sites(run: RunState, first: int, second: int, save: Callable) -> bool:
+	if second not in swap_pairs(run).get(first, []) or not save.is_valid():
+		return false
+	var a := run.map.get_node(first)
+	var b := run.map.get_node(second)
+	var meta := run.map.layout_meta
+	var prior := [a.type, b.type, a.content_seed, b.content_seed, a.content.duplicate(true), b.content.duplicate(true)]
+	var charges := {}
+	for key in ["stars_used", "route_ready", "star_credit"]:
+		if meta.has(key):
+			charges[key] = meta[key]
+	if not preload("res://core/run/star_swap.gd").exchange(a, b, meta, route_free(run), stars(run)):
+		return false
+	if save.call():
+		return true
+	a.type = prior[0]
+	b.type = prior[1]
+	a.content_seed = prior[2]
+	b.content_seed = prior[3]
+	a.content = prior[4]
+	b.content = prior[5]
+	for key in ["stars_used", "route_ready", "star_credit"]:
+		meta.erase(key)
+	meta.merge(charges)
+	return false

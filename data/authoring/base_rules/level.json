@@ -15,6 +15,13 @@
     30
   ],
   "cards": {
+    "card_astrologer_swap": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "交换近处与同图另一处未访、异类的普通地点内容。双方须同危险、同奖励档，共用改星次数，成功后两点锁定。"
+    },
     "card_brutus_grit": {
       "kind": "explore",
       "character": "brutus",
