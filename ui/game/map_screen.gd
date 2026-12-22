@@ -1688,6 +1688,8 @@ func _refresh_skills() -> void:
 		return
 	UiTheme.clear_children(_skills_box)
 	if _run.character_id == &"brutus" and _run.map != null:
+		if not _haul_mode().is_empty():
+			_skills_box.add_child(_button("取货", _haul_menu, 14))
 		var light := RoleRules.rank(_run, "light") > 0
 		var home := RoleRules.rank(_run, "home") > 0
 		if light or home:
@@ -2556,3 +2558,157 @@ func _swap_confirm(first: int, second: int) -> void:
 		_say("已交换地点 %d 和 %d，本章不能再次改动" % [first, second])
 	else:
 		_say("地点已变化或保存失败，未交换")
+
+
+const Haul := preload("res://core/run/remote_haul.gd")
+
+
+func _haul_mode() -> String:
+	if _run.character_id != &"brutus" or _run.has_pending_arrival():
+		return ""
+	if RoleRules.rank(_run, "roads") > 0:
+		return "all"
+	if RoleRules.rank(_run, "haul") > 0 and int(_run.map.layout_meta.get("haul_left", 0)) > 0:
+		return "near"
+	return ""
+
+
+func _haul_menu() -> void:
+	var mode := _haul_mode()
+	if mode.is_empty() or not _map_available():
+		return
+	var rows := Haul.options(_run, mode)
+	var limit := rows.size() if mode == "all" else int(_run.map.layout_meta.haul_left)
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel("取货 · 只移到脚下，装包才能带走", 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	var filters := _hbox(5)
+	col.add_child(filters)
+	var place := OptionButton.new()
+	place.add_item("全部地点")
+	var category := OptionButton.new()
+	category.add_item("全部类别")
+	var order := OptionButton.new()
+	for title in ["原顺序", "价值", "稀有度", "负重", "格数", "每格价值", "每重价值"]:
+		order.add_item(title)
+	var descending := CheckBox.new()
+	descending.text = "降序"
+	var selected := CheckBox.new()
+	selected.text = "仅已选"
+	for control in [place, category, order, descending, selected]:
+		filters.add_child(control)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(510, 280)
+	col.add_child(scroll)
+	var list := _vbox(5)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var tip := HoverTip.new()
+	_confirm.add_child(tip)
+	scroll.get_v_scroll_bar().value_changed.connect(func(_v): tip.hide_tip())
+	var places_list := [-1]
+	var tags := [""]
+	var boxes: Array[CheckBox] = []
+	var chosen: Array = []
+	var info := _label("", 14, UiPalette.DIM)
+	var accept := _button("取到脚下", _haul_take.bind(mode, chosen, _confirm), 14)
+	var update := func() -> void:
+		var places := {}
+		for row in chosen:
+			places[row.node] = true
+		var amount := str(chosen.size()) if mode == "all" else "%d/%d" % [chosen.size(), limit]
+		info.text = "已选 %s 件 · 来自 %d 处" % [amount, places.size()]
+		accept.disabled = chosen.is_empty()
+		var hidden := 0
+		var sorted := boxes.duplicate()
+		for box: CheckBox in boxes:
+			var index := int(box.get_meta("index"))
+			var row: Dictionary = rows[index]
+			var it: ItemInstance = row.item
+			box.visible = (place.selected == 0 or row.node == places_list[place.selected]) and (category.selected == 0 or it.def.has_tag(tags[category.selected])) and (not selected.button_pressed or box.button_pressed)
+			if not box.visible and box.button_pressed:
+				hidden += 1
+		if hidden > 0:
+			info.text += " · 筛选外 %d 件" % hidden
+		sorted.sort_custom(func(a: CheckBox, b: CheckBox) -> bool:
+			var x: float = a.get_meta("values")[order.selected]
+			var y: float = b.get_meta("values")[order.selected]
+			if x == y:
+				return int(a.get_meta("index")) < int(b.get_meta("index"))
+			if is_inf(x) or is_inf(y):
+				return is_inf(y)
+			return x > y if descending.button_pressed else x < y)
+		for i in sorted.size():
+			list.move_child(sorted[i], i)
+		tip.hide_tip()
+	for row in rows:
+		var it: ItemInstance = row.item
+		var box := CheckBox.new()
+		var weight := ItemWeight.of_in(it, null)
+		var cells := it.def.cell_count()
+		var price := it.def.value * it.stack_count()
+		box.set_meta("index", boxes.size())
+		box.set_meta("values", [0, price, it.def.rarity, weight, cells, float(price) / cells if cells > 0 else INF, float(price) / weight if weight > 0 else INF])
+		boxes.append(box)
+		if not places_list.has(row.node):
+			places_list.append(row.node)
+			place.add_item("地点 %d" % row.node)
+		for tag in it.def.tags:
+			if not tags.has(tag):
+				tags.append(tag)
+				category.add_item(String(tag))
+		box.mouse_entered.connect(func():
+			if flow.tooltips_enabled():
+				tip.show_item(ItemTooltip.describe_full(it), get_global_mouse_position(), box.get_global_rect(), it.def))
+		box.mouse_exited.connect(tip.hide_tip)
+		box.text = "地点 %d　%s ×%d　价值 %d　重 %d　%d 格" % [row.node, Names.of(it.def), it.stack_count(),
+			price, weight, cells]
+		box.toggled.connect(func(on: bool) -> void:
+			if on and chosen.size() >= limit:
+				box.set_pressed_no_signal(false)
+				return
+			if on:
+				chosen.append(row)
+			else:
+				chosen.erase(row)
+			update.call())
+		list.add_child(box)
+	for menu in [place, category, order]:
+		menu.item_selected.connect(func(_i): update.call())
+	descending.toggled.connect(func(_on): update.call())
+	selected.toggled.connect(func(_on): update.call())
+	if rows.is_empty():
+		list.add_child(_label("已到访的可取地点没有遗留物品", 14, UiPalette.DIM))
+	if mode == "all" and not rows.is_empty():
+		var tools := _hbox(6)
+		col.add_child(tools)
+		for caption in ["全选", "取消选择", "反选"]:
+			tools.add_child(_button(caption, func() -> void:
+				for box: CheckBox in boxes:
+					if not box.visible:
+						continue
+					box.set_pressed_no_signal(not box.button_pressed if caption == "反选" else caption == "全选")
+				chosen.clear()
+				for i in boxes.size():
+					if boxes[i].button_pressed:
+						chosen.append(rows[i])
+				update.call()))
+	col.add_child(info)
+	col.add_child(accept)
+	col.add_child(_button("取消", cancel_extract, 14))
+	update.call()
+
+
+func _haul_take(mode: String, chosen: Array, owner_panel: Control) -> void:
+	if _confirm != owner_panel:
+		return
+	cancel_extract()
+	if not _map_available() or mode != _haul_mode() or not Haul.commit(_run, mode, chosen):
+		_say("来源或额度已变化，请重新选择")
+		return
+	_say("已将 %d 件物品移到脚下" % chosen.size())
+	if not flow.save():
+		_say("取货后尚未保存，请重试保存")
+	refresh()

@@ -603,3 +603,17 @@ func _build_rest_summary() -> void:
 	panel.add_child(scroll)
 	scroll.add_child(UiTheme.make_wrapped("\n".join(lines), 20, UiPalette.FG, 540))
 	add_child(panel)
+
+
+## 只读预留，不转移原件。发放成品与离场还原接通前没有制作按钮。
+static func assembly_preview(run: RunState, node: MapNode, slots: Array) -> Dictionary:
+	if run == null or run.character_id != &"scavenger" or node == null or run.travel == null:
+		return {}
+	if run.travel.is_holding() or run.map.get_node(run.travel.current_id) != node or NodeEvents.effective_type(node) != &"rest":
+		return {}
+	const Rules := preload("res://core/run/role_rules.gd")
+	if run.active_faith_id() != &"" or Rules.rank(run, "assemble") == 0:
+		return {}
+	const Blue := preload("res://core/run/scavenger_blue.gd")
+	return {"known": Blue.known(run.run_seed, Rules.rank(run, "book")),
+		"units": Blue.units(run), "valid": Blue.valid(run, slots)}
