@@ -431,6 +431,16 @@ func pick(i: int) -> StringName:
 		picked.emit(cid)
 		level_changed.emit()
 		return cid
+	if cid == &"card_scavenger_launcher":
+		if _run == null or _run.items == null or _run.storage == null or not eligible(cid):
+			return &""
+		var bag_def := _run.items.get_def(&"scrap_launcher")
+		if bag_def == null or not _run.storage.can_admit(bag_def):
+			return &""
+		var pack := ItemInstance.create(bag_def)
+		if not _run.storage.admit(pack):
+			return &""
+		_run.record_source(pack, "launcher")
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()

@@ -15,6 +15,43 @@
     30
   ],
   "cards": {
+    "card_scavenger_guard": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "不再定时发射。受到直接攻击时消耗一件材料，抵挡至多单发伤害并按实际抵挡量反击。",
+      "after": "card_scavenger_launcher",
+      "excludes": [
+        "card_scavenger_salvo"
+      ]
+    },
+    "card_scavenger_salvo": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "每3秒从每摞各取一件，依次打出单发伤害的75%。目标倒下即停。",
+      "after": "card_scavenger_launcher",
+      "excludes": [
+        "card_scavenger_guard"
+      ]
+    },
+    "card_scavenger_pressure": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 3,
+      "role_text": "单发伤害或护身弹抵挡上限提高15%／30%／45%。",
+      "after": "card_scavenger_launcher"
+    },
+    "card_scavenger_launcher": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "脚下获得本趟投射背包。装上后每3秒自动消耗包内一件材料，按从上到下、从左到右的顺序攻击。"
+    },
     "card_brutus_last": {
       "kind": "explore",
       "character": "brutus",

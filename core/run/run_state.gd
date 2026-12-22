@@ -1869,6 +1869,10 @@ func _wire_events() -> void:
 			hunters.on_player_step()
 		stepped.emit(travel.current_id, &"wait"))
 	events.battle_finished.connect(func(n: MapNode, r: BattleResult, won: bool):
+		if character_id == &"scavenger" and not r.fired.is_empty():
+			var player: CombatantSpec = events.last_battle.get("player")
+			if not preload("res://core/run/scrap_ammo.gd").settle(self, player, r.fired):
+				push_error("投射材料清单与战前不符，未扣除物品")
 		_tally_battle(won)
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)

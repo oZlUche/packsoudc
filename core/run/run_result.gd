@@ -157,7 +157,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		for contents in stored.nodes.values():
 			actual.append_array(contents)
 	for inst: ItemInstance in actual:
-		if inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
+		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
 		if safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):

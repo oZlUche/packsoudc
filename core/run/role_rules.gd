@@ -67,6 +67,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	if run.character_id == &"astrologer" and rank(run, "ward") > 0:
 		var ratio := stars(run) * 0.05 + (0.15 if run.map.layout_meta.get("ward_due", false) else 0.0)
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * ratio)
+	if run.character_id == &"scavenger" and rank(run, "launcher") > 0:
+		preload("res://core/run/scrap_ammo.gd").compile(run, spec)
 	if run.character_id == &"scavenger" and rank(run, "ballast") > 0 and run.carry_capacity() > 0:
 		var w := preload("res://core/run/scavenger_bundle.gd").weight(run, true)
 		var armor := floori(spec.max_hp_int() * 0.5 * w / run.carry_capacity())

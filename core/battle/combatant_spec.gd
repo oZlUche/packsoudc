@@ -56,6 +56,7 @@ var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
 var brutus_weight: Dictionary = {}
+var launcher: Dictionary = {}
 var brutus_last := false
 var brutus_fury := 0
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
