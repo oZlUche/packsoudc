@@ -107,6 +107,7 @@ static func _plate(label: Label) -> PanelContainer:
 
 
 func rebuild() -> void:
+	_keys.show()
 	_hover_term = ""
 	_hover_card = null
 	if tip != null and is_instance_valid(tip):
@@ -595,6 +596,71 @@ func _select_page(i: int) -> void:
 	rebuild()
 
 
+func _expand_options(i: int, cid: StringName) -> void:
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_keys.hide()
+	_title.text = "确认方向后立即拓展机关匣"
+	_note.text = "蓝色为新匣范围，橙色标出会落地的包和道具"
+	for vertical in [false, true]:
+		var column := VBoxContainer.new()
+		_cards.add_child(column)
+		var button := Button.new()
+		button.name = "Vertical" if vertical else "Horizontal"
+		button.text = "纵向增加一行" if vertical else "横向增加一列"
+		column.add_child(button)
+		var plan := level.expansion_plan(cid, vertical)
+		button.disabled = plan.is_empty()
+		if button.disabled:
+			column.add_child(UiTheme.make_label("空间不足或有固定物", 16))
+			continue
+		_preview(column, cid, vertical, plan)
+		button.pressed.connect(_confirm_expand.bind(i, cid, vertical, plan))
+	var back := Button.new()
+	back.text = "返回选牌"
+	back.pressed.connect(rebuild)
+	_cards.add_child(back)
+
+
+func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dictionary) -> void:
+	var run := level.run_state()
+	var board := run.board
+	var box := LevelModule.GearRole.bag(run, &"gear_case").layout_copy()
+	box.container_id = 0
+	var geometry := preload("res://core/inventory/bag_geometry.gd")
+	geometry.apply(box, geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], vertical))
+	var cells := box.def.cells_rotated(box.rotation)
+	var grid := GridContainer.new()
+	grid.columns = board.size.x
+	column.add_child(grid)
+	for y in board.size.y:
+		for x in board.size.x:
+			var p := Vector2i(x, y)
+			var tile := ColorRect.new()
+			tile.custom_minimum_size = Vector2.ONE * 16
+			tile.color = Color("4086ad") if p - plan.origin in cells else Color("313440")
+			if board.bag_at(p) in plan.drops or board.cell_uid(p) in plan.drops:
+				tile.color = Color("ed8643")
+			grid.add_child(tile)
+	var names := PackedStringArray()
+	for uid in plan.drops:
+		names.append(Names.of(board.get_item(uid).def))
+	var label := UiTheme.make_label("无物件落地" if names.is_empty() else "落地 · " + "、".join(names), 16)
+	label.custom_minimum_size.x = 220
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(label)
+
+
+func _confirm_expand(i: int, cid: StringName, vertical: bool, plan: Dictionary) -> void:
+	if i >= level.offer().size() or level.offer()[i] != cid or level.expansion_plan(cid, vertical) != plan:
+		rebuild()
+		return
+	level.pick(i, int(vertical))
+	_keys.show()
+	_after()
+
+
 func choose(i: int) -> void:
 	_advance_open = false
 	_page = 0
@@ -603,6 +669,9 @@ func choose(i: int) -> void:
 	if removing:
 		removing = false
 		level.remove(i)
+	elif i >= 0 and i < level.offer().size() and level.offer()[i] in LevelModule.EXPANSIONS:
+		_expand_options(i, level.offer()[i])
+		return
 	else:
 		level.pick(i)
 	_after()

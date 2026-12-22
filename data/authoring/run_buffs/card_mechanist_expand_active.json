@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_expand_active",
+  "display_name": "拓展主动区",
+  "display_names": {
+    "en": "Expand Active Zone"
+  },
+  "tags": [
+    "card_mechanist_expand_active"
+  ]
+}

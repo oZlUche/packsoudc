@@ -56,6 +56,7 @@ var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
 var brutus_weight: Dictionary = {}
+var toss: Dictionary = {}
 var launcher: Dictionary = {}
 var brutus_recover := false
 var brutus_burn := false

@@ -194,7 +194,7 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	packet.final = amount
 
 	# 拾荒者 07B02 护身弹：敌方直接攻击命中、扣护甲前，消耗下一件材料抵挡至多原单发伤害，按实际抵挡量反击
-	if amount > 0 and packet.is_attack() and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
+	if amount > 0 and packet.origin != "brutus_toss" and packet.is_attack() and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
 		var guard := ScrapFire.guard_reduce(victim, amount)
 		amount = maxi(0, int(guard.get("amount", amount)))
 		packet.final = amount
@@ -408,7 +408,7 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		"block": packet.block,
 		"aegis": packet.aegis,     # 411
 		"amount": -packet.applied,
-		"provokes": td.provokes,
+		"provokes": td.provokes and packet.origin != "brutus_toss",
 		"source_side": packet.source_side,
 		"uid": packet.source_uid,
 		"crit": packet.crit,     # 104

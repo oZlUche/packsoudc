@@ -15,6 +15,35 @@
     30
   ],
   "cards": {
+    "card_brutus_double_toss": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "投掷时每层增加20%概率，额外投出下一件货物。额外投掷不再触发连抛。",
+      "after": "card_brutus_toss"
+    },
+    "card_brutus_toss": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "每4秒从重到轻投掷一件货物，造成单份重量200%的物理伤害。每件每战一次，不消耗实物或耐力。"
+    },
+    "card_mechanist_expand_driven": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": false,
+      "max": 0,
+      "role_text": "机关匣左区向左增加一列或向下增加一行，可放更多从动件。"
+    },
+    "card_mechanist_expand_active": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": false,
+      "max": 0,
+      "role_text": "机关匣右区向右增加一列或向下增加一行，立即重算填充率。"
+    },
     "card_astrologer_swap": {
       "kind": "explore",
       "character": "astrologer",

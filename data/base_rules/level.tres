@@ -125,6 +125,14 @@ cards = {
 "qual": true,
 "role_text": "每战首次致命伤时，若至少还有两心，自动消耗一心将生命置为40%。无代价战斗不扣心、不触发。"
 },
+"card_brutus_double_toss": {
+"after": "card_brutus_toss",
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "投掷时每层增加20%概率，额外投出下一件货物。额外投掷不再触发连抛。"
+},
 "card_brutus_ember": {
 "after": "card_brutus_burn",
 "character": "brutus",
@@ -209,6 +217,13 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "占至少四格的武器自主发动时，每层返还实付耐力的百分之八，最多五层。"
+},
+"card_brutus_toss": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每4秒从重到轻投掷一件货物，造成单份重量200%的物理伤害。每件每战一次，不消耗实物或耐力。"
 },
 "card_brutus_unload": {
 "character": "brutus",
@@ -351,6 +366,20 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "换挡每个定时来源前1／2／3次跳拍后，下次等待缩短25%，蓄力仍按原计划。"
+},
+"card_mechanist_expand_active": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "机关匣右区向右增加一列或向下增加一行，立即重算填充率。"
+},
+"card_mechanist_expand_driven": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "机关匣左区向左增加一列或向下增加一行，可放更多从动件。"
 },
 "card_mechanist_flywheel": {
 "character": "mechanist",

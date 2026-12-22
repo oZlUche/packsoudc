@@ -13,6 +13,7 @@
 class_name BattleSim
 extends RefCounted
 
+const Toss = preload("res://core/battle/brutus_toss.gd")
 const ScrapFire = preload("res://core/battle/scrap_fire.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
@@ -99,6 +100,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var sys := _next_system_instant(ctx)
 	if sys >= 0 and (best < 0 or sys < best):
 		best = sys
+	var toss_due := Toss.next_due(ctx)
+	if toss_due >= 0 and (best < 0 or toss_due < best):
+		best = toss_due
 	var scrap_due := ScrapFire.next_due(ctx)
 	if scrap_due >= 0 and (best < 0 or scrap_due < best):
 		best = scrap_due
@@ -157,6 +161,13 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		if reserve_due >= 0 and reserve_due <= ctx.now and _both_alive(ctx):
 			reserve_owner.settle_guardian_reserve(ctx)
 			ctx.drain()
+
+	if _both_alive(ctx):
+		Toss.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
+			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, "brutus_toss")
+			ctx.drain()
+		)
+		ctx.drain()
 
 	if _both_alive(ctx):
 		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):

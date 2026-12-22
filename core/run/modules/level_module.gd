@@ -411,7 +411,24 @@ func offer() -> Array[StringName]:
 
 
 ## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
-func pick(i: int) -> StringName:
+const EXPANSIONS := [&"card_mechanist_expand_active", &"card_mechanist_expand_driven"]
+const Expand := preload("res://core/run/gear_expand.gd")
+const GearRole := preload("res://core/run/role_rules.gd")
+
+
+func expansion_plan(cid: StringName, vertical: bool) -> Dictionary:
+	if cid not in EXPANSIONS or _run == null or _run.board == null or _run.storage == null:
+		return {}
+	var box := GearRole.bag(_run, &"gear_case")
+	if box == null:
+		return {}
+	var plan := Expand.plan(_run.board, box, cid == EXPANSIONS[1], vertical)
+	if plan.is_empty() or not _run.storage.room_for(plan.drops.size()):
+		return {}
+	return plan
+
+
+func pick(i: int, direction := -1) -> StringName:
 	if paused:
 		return &""
 	var cards := offer()
@@ -431,6 +448,14 @@ func pick(i: int) -> StringName:
 		picked.emit(cid)
 		level_changed.emit()
 		return cid
+	if cid in EXPANSIONS:
+		if not eligible(cid):
+			return &""
+		var vertical := direction == 1 or (direction == -1 and expansion_plan(cid, false).is_empty())
+		if expansion_plan(cid, vertical).is_empty():
+			return &""
+		if not Expand.commit(_run.board, _run.storage, GearRole.bag(_run, &"gear_case"), cid == EXPANSIONS[1], vertical):
+			return &""
 	if cid == &"card_scavenger_launcher":
 		if _run == null or _run.items == null or _run.storage == null or not eligible(cid):
 			return &""
@@ -579,6 +604,8 @@ func eligible(card_id: StringName) -> bool:
 		return false     # 拳势：叠到 100% 就不再出
 	var g := r.god_of(card_id)
 	if g != &"" and g != god():
+		return false
+	if card_id in EXPANSIONS and expansion_plan(card_id, false).is_empty() and expansion_plan(card_id, true).is_empty():
 		return false
 	if card_id == &"card_mechanist_amplify" and count_of(&"card_mechanist_shift") + count_of(&"card_mechanist_charge") == 0:
 		return false
