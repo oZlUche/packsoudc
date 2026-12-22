@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>读取存档布局草图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a{font:inherit;color:inherit;background:#fffefa;border:1px solid #aeb9b5;border-radius:4px;padding:8px 14px}button,a{cursor:pointer}a{text-decoration:none}button:hover:not(:disabled),button:focus-visible,a:focus-visible{outline:2px solid #b67a38;outline-offset:-2px}button:disabled{color:#64736c;background:#e6ebe5;cursor:default}.primary,.active{color:#fff;background:#21574e;border-color:#21574e}h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:22px}small{font-size:16px;color:#5d7167}aside{padding:10px 2%;font-size:14px;color:#e3eae6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}aside button{background:#283631;border-color:#75867b;padding:6px 12px;color:#e3eae6}aside button.active{background:#e8eee8;color:#234039}i{flex:1}
+#wrap{margin:auto;position:relative;overflow:hidden}#ui{position:relative;transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 32px;display:grid;grid-template-rows:77px minmax(0,1fr);gap:18px}header,.line{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #6c857b}
+main article{min-height:0;display:grid;grid-template-rows:48px minmax(0,1fr);gap:16px}
+.summary{display:flex;align-items:center;gap:15px;padding:0 6px}
+.summary .notice{color:#794b26}
+.slots{min-height:0;display:grid;gap:14px;grid-template-rows:repeat(3,minmax(0,1fr))}
+.slot{min-width:0;background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;padding:20px 24px;display:grid;grid-template-columns:220px minmax(0,1fr) 250px;align-items:center;gap:25px}
+.slot.current{border-left:4px solid #34735f;padding-left:21px}
+.slot.empty{background:#f4f6ef;border-style:dashed}
+.ident h2{margin-bottom:9px}
+.status{background:#e9eee7;color:#416052;font-size:15px;padding:4px 9px;border-radius:4px;display:inline-block}
+.status.live{background:#dcece3;color:#235a46}
+.status.compat{background:#f3e7d2;color:#7a4e21}
+.save-meta{display:grid;gap:12px;min-width:0}
+.metrics{display:flex;align-items:center;gap:25px;flex-wrap:wrap}
+.metrics span{white-space:nowrap}
+.metrics b{font-variant-numeric:tabular-nums;margin-left:4px}
+.slot-actions{display:flex;gap:9px;justify-content:flex-end;align-items:center}
+.slot-actions .primary,.slot-actions button:disabled{min-width:131px}
+.remove{color:#88452d;border-color:#d6b8a7}
+.cards .slots{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.cards .slot{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;align-items:start;gap:24px;padding-top:26px}
+.cards .save-meta{align-content:start;margin-top:30px}
+.cards .metrics{display:grid;gap:15px}
+.cards .metrics span{display:flex;justify-content:space-between}
+.cards .slot-actions{justify-content:flex-start;border-top:1px solid #d5ded2;padding-top:15px}
+.shade{position:absolute;inset:0;background:#122822a0;display:grid;place-items:center;z-index:5}
+.dialog{width:580px;background:#fffefa;border:1px solid #a5b8ab;border-radius:8px;padding:28px}
+.dialog p{margin:15px 0 24px;line-height:1.6}
+.dialog .line{justify-content:flex-end}
+.danger{background:#87442e;color:white;border-color:#87442e}
+.destination{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;min-height:0;display:grid;place-content:center;justify-items:center;gap:18px}
+</style>
+<aside aria-label="存档草图评审控件">
+ <button data-layout="rows">A · 横向列表</button><button data-layout="cards">B · 并排卡片</button><i></i>
+ <button data-scene="mixed">普通读档</button><button data-scene="full">新游戏但存档已满</button><button data-scene="compat">版本不兼容</button>
+</aside>
+<div id="wrap"><main id="ui"></main></div>
+<script>
+const ui=document.querySelector('#ui');
+const params=new URLSearchParams(location.search);
+let pattern=params.get('layout')==='cards'?'cards':'rows';
+const slotExamples={
+ mixed:[
+  {run:'进行中',runs:23,extractions:16,deaths:7,modified:'12 月 21 日 21:48'},
+  {run:'已回基地',runs:8,extractions:5,deaths:3,modified:'12 月 20 日 17:20'},
+  null
+ ],
+ full:[
+  {run:'进行中',runs:23,extractions:16,deaths:7,modified:'12 月 21 日 21:48'},
+  {run:'已回基地',runs:8,extractions:5,deaths:3,modified:'12 月 20 日 17:20'},
+  {run:'已回基地',runs:2,extractions:1,deaths:1,modified:'12 月 19 日 19:29'}
+ ],
+ compat:[
+  {run:'进行中',runs:23,extractions:16,deaths:7,modified:'12 月 21 日 21:48'},
+  {newer:true,modified:'12 月 21 日 19:52'},
+  null
+ ]
+};
+let sample='mixed',slots=[...slotExamples[sample]],current=0,armed=-1,destination=null;
+function tile(save,index){
+ const label='存档位 '+(index+1);
+ const live=save?.run==='进行中';
+ const newer=save?.newer;
+ const isCurrent=!!save&&index===current;
+ const state=!save?'空位':newer?'版本不兼容':save.run;
+ const title=`<div class="ident"><h2>${label} ${isCurrent?'<small>当前</small>':''}</h2><span class="status ${live?'live':newer?'compat':''}">${state}</span></div>`;
+ const details=!save?'<div class="save-meta"><p>可在此新建存档</p></div>':newer?
+  `<div class="save-meta"><p>请换回较新的游戏版本读取。</p><small>最近保存　${save.modified}</small></div>`:
+  `<div class="save-meta"><div class="metrics"><span>出征 <b>${save.runs}</b></span><span>撤离 <b>${save.extractions}</b></span><span>战败 <b>${save.deaths}</b></span></div><small>最近保存　${save.modified}</small></div>`;
+ const actions=!save?`<button class="primary" data-new="${index}">新建游戏</button>`:`
+  <button class="primary" data-load="${index}" ${newer?'disabled':''}>${newer?'无法读取':live?'继续探索':'进入基地'}</button>
+  <button class="remove" data-delete="${index}" aria-label="删除${label}">删除</button>`;
+ return `<section class="slot ${isCurrent?'current':''} ${!save?'empty':''}" aria-label="${label}">${title}${details}<div class="slot-actions">${actions}</div></section>`;
+}
+function render(){
+ document.querySelectorAll('aside button').forEach(button=>button.classList.toggle('active',button.dataset.scene===sample||button.dataset.layout===pattern));
+ if(destination){
+  ui.innerHTML=`<header><button data-review>← 读取存档</button><i></i><h1>${destination.title}</h1></header><section class="destination"><h2>${destination.label}</h2><p>${destination.description}</p></section>`;
+  return;
+ }
+ const available=slots.filter(save=>save===null).length;
+ const full=sample==='full'&&!available;
+ ui.innerHTML=`<header ${armed>=0?'inert':''}><button data-menu>← 主菜单</button><i></i><h1>读取存档</h1></header>
+ <article class="${pattern==='cards'?'cards':''}" ${armed>=0?'inert':''}><div class="summary"><b>空位 ${available} / 3</b>${full?'<span class="notice">存档位已满。腾出一个空位后即可开始新游戏。</span>':sample==='full'?'<span>选择空位开始新游戏。</span>':''}</div>
+ <div class="slots">${slots.map(tile).join('')}</div></article>
+ ${armed<0?'':`<div class="shade"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><h2 id="title">删除存档位 ${armed+1}？</h2><p>该存档的基地进度${slots[armed]?.run==='进行中'?'和进行中的出征':''}将被删除，无法撤销。</p><div class="line"><button data-cancel>取消</button><button class="danger" data-confirm>删除存档</button></div></section></div>`}`;
+ if(armed>=0)ui.querySelector('[data-cancel]').focus();
+}
+function dismiss(remove){
+ const old=armed;
+ if(remove){slots[old]=null;if(current===old)current=-1;}
+ armed=-1;render();
+ ui.querySelector(remove?`[data-new="${old}"]`:`[data-delete="${old}"]`)?.focus();
+}
+function openDestination(title,label,description){destination={title,label,description};render();}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const data=button.dataset;
+ if(data.scene){sample=data.scene;slots=[...slotExamples[sample]];current=0;armed=-1;destination=null;render();}
+ else if(data.layout){pattern=data.layout;render();}
+ else if(data.delete!=null){armed=Number(data.delete);render();}
+ else if(button.hasAttribute('data-cancel'))dismiss(false);
+ else if(button.hasAttribute('data-confirm'))dismiss(true);
+ else if(data.load!=null){
+  current=Number(data.load);
+  const title=slots[current].run==='进行中'?'继续探索':'进入基地';
+  openDestination(title,'存档位 '+(current+1),slots[current].run==='进行中'?'恢复该存档上次中断的出征。':'返回该存档的基地。');
+ }else if(data.new!=null){
+  current=Number(data.new);
+  slots[current]={run:'进行中',runs:1,extractions:0,deaths:0,modified:'刚刚'};
+  openDestination('新建游戏','存档位 '+(current+1),'从序章开始。');
+ }else if(button.hasAttribute('data-menu'))openDestination('主菜单','主菜单','');
+ else if(button.hasAttribute('data-review')){destination=null;render();}
+});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ if(armed>=0)dismiss(false);
+ else if(!destination)ui.querySelector('[data-menu]').click();
+});
+function fit(){const scale=Math.min(innerWidth*.97/1440,(innerHeight-document.querySelector('aside').offsetHeight-24)/810);const wrap=document.querySelector('#wrap');wrap.style.width=1440*scale+'px';wrap.style.height=810*scale+'px';ui.style.transform='scale('+scale+')';}
+render();fit();addEventListener('resize',fit);
+</script>
+</html>
