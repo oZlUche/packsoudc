@@ -85,6 +85,7 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	result.final = ctx.snapshot()
 	var player_rt := ctx.sides[0] as CombatantRuntime
 	result.fired = player_rt.fired.duplicate()
+	result.brutus_paid = player_rt.brutus_paid
 	if ctx.trace != null:
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "结束", "state": result.final, "winner": result.winner})
 	ctx.emit(BattleEvent.BATTLE_END, -1, {"winner": result.winner})

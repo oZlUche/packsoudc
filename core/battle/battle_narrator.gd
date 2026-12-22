@@ -180,6 +180,11 @@ class _Narration:
 					var els: Array = e.payload.get("elements", [])
 					var c := _dmg(StringName(String(els[0]))) if not els.is_empty() else "crit"
 					_react = _alone(i, e, UiText.t("log.reaction") % [_who(e.side), _paint(label, c)])
+				elif effect == "brutus_burn":
+					var burn := UiText.pick({"zh":"%s发动【燃命】，消耗一心，生命回到40%%", "en":"%s spent 1 heart on Burn for Life and returned to 40%% HP."}) % _who(e.side)
+					if e.get_int(&"ember_armor") > 0:
+						burn += UiText.pick({"zh":"，余烬获得 %s 护甲", "en":" Embers granted %s armor."}) % StatMath.to_float(e.get_int(&"ember_armor"))
+					_alone(i, e, burn)
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
 				elif effect == MagusMirror.EFFECT:

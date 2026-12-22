@@ -15,6 +15,28 @@
     30
   ],
   "cards": {
+    "card_brutus_ember": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "燃命触发后立即获得最大生命5%／10%／15%／20%／25%的临时护甲。",
+      "after": "card_brutus_burn"
+    },
+    "card_brutus_burn": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "每战首次致命伤时，若至少还有两心，自动消耗一心将生命置为40%。无代价战斗不扣心、不触发。"
+    },
+    "card_brutus_recover": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "每战首次被敌人打空护甲且存活时，恢复等同本次实损护甲的生命。"
+    },
     "card_scavenger_guard": {
       "kind": "explore",
       "character": "scavenger",
