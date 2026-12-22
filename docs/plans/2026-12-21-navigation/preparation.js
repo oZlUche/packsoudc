@@ -58,6 +58,8 @@ const difficulties=[{name:'普通',detail:'使用普通挑战规则。'},{name:'
 const steps=['角色与开局选择','配置随身道具','地图、难度与出生点'];
 const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,level:0,spawn:null};
 let page=0,visited=0,holding=null,returned=[],feedback='',prepPanel='role';
+const stockSize={width:10,height:8};
+let stockScrollTop=0;
 const currentRole=()=>roles[draft.role];
 const currentMap=()=>maps[draft.map];
 const sprite=(id,description='')=>`<img src="${itemPath+id}.png" alt="${description}">`;
@@ -153,8 +155,10 @@ function packWeight(){
 function layoutStock(){
  const result=[], used=new Set();
  inventory.forEach((item,index)=>{
-  for(let y=0;y<=6-item.shape.length;y++)for(let x=0;x<=10-item.shape[0].length;x++){
-   const cells=occupied(item,x,y).map(([cx,cy])=>cy*10+cx);
+  const lastRow=stockSize.height-item.shape.length;
+  const rows=Array.from({length:lastRow+1},(_,y)=>index<inventory.length-5?y:lastRow-y);
+  for(const y of rows)for(let x=0;x<=stockSize.width-item.shape[0].length;x++){
+   const cells=occupied(item,x,y).map(([cx,cy])=>cy*stockSize.width+cx);
    if(cells.some(cell=>used.has(cell)))continue;
    cells.forEach(cell=>used.add(cell));
    result.push({index,x,y});return;
@@ -164,13 +168,13 @@ function layoutStock(){
 }
 const stockLayout=layoutStock();
 function warehouseBoard(){
- const cells=Array.from({length:60},(_,i)=>`<span class="stock-cell" style="${rectStyle(i%10,Math.floor(i/10))}"></span>`).join('');
+ const cells=Array.from({length:stockSize.width*stockSize.height},(_,i)=>`<span class="stock-cell" style="${rectStyle(i%stockSize.width,Math.floor(i/stockSize.width))}"></span>`).join('');
  const objects=stockLayout.map(({index,x,y})=>{
   if(draft.gear.some(entry=>entry.item===index))return '';
   const item=inventory[index],back=returned.includes(item.name);
   return `<button data-pick="${index}" aria-pressed="${holding===index}" class="gear-object stock-object ${holding===index?'picked':''} ${back?'back-in-stock':''}" style="${rectStyle(x,y,item.shape[0].length,item.shape.length)}" aria-label="${item.name}${back?'，已退回仓库':''}" title="${item.name} · ${item.shape[0].length}×${item.shape.length}${back?' · 已退回':''}">${sprite(item.id,item.name)}${back?'<span class="stock-mark" aria-hidden="true">退</span>':''}</button>`;
  }).join('');
- return `<div class="board stock-board" style="--w:10;--h:6" aria-label="仓库棋盘">${cells+objects}</div>`;
+ return `<div class="board stock-board" style="--w:${stockSize.width};--h:${stockSize.height}" aria-label="仓库棋盘">${cells+objects}</div>`;
 }
 function gearPage(){
  const role=currentRole(),used=packUsed(),capacity=packCapacity(),free=capacity-used;
@@ -178,8 +182,8 @@ function gearPage(){
  const canFit=proposed&&Array.from({length:role.w*role.h},(_,i)=>fits(proposed,i%role.w,Math.floor(i/role.w),role,draft.gear)).some(Boolean);
  const message=proposed?(canFit?'选择高亮格子放入 '+proposed.name:'当前摆法放不下 '+proposed.name+'（'+proposed.shape[0].length+'×'+proposed.shape.length+'）'):'选中仓库道具，再点击随身棋盘。';
  return `<article class="layout gear">
- <section class="warehouse gear-panel"><div class="line panel-heading"><h2>仓库</h2><i></i><small>${inventory.length-draft.gear.length} 件可选</small></div>
- <div class="gear-board-area">${warehouseBoard()}</div>
+ <section class="warehouse gear-panel"><div class="line panel-heading"><h2>仓库</h2><i></i><small>${stockSize.width} × ${stockSize.height}　·　${inventory.length-draft.gear.length} 件可选</small></div>
+ <div class="gear-board-area stock-scroll" tabindex="0" role="region" aria-label="滚动浏览仓库">${warehouseBoard()}</div>
  <div class="gear-foot"><div class="line"><label for="cash">携带金币</label><input type="number" id="cash" min="0" max="200" value="${draft.cash}"><small>上限 200</small></div>${returned.length?`<p class="return-stock-note">已标出 ${returned.length} 件退回道具</p>`:'<small>已装入的道具会腾出仓库原位</small>'}</div>
  </section>
  <section class="pack-panel gear-panel"><div class="line panel-heading"><h2>随身棋盘</h2><i></i><small>${role.name} · ${role.w} × ${role.h}</small></div>
@@ -248,12 +252,16 @@ function drawLines(){
  });
 }
 function render(){
+ const outgoingStock=app.querySelector('.stock-scroll');
+ if(outgoingStock)stockScrollTop=outgoingStock.scrollTop;
  const summary=[currentRole().name,draft.gear.length+' 件',draft.spawn==null?currentMap().name:currentMap().labels[draft.spawn]];
  app.innerHTML=`<header><a href="base.html">← 基地</a><i></i><h1>出征准备</h1></header>
  <nav class="steps" aria-label="出征准备步骤">${steps.map((label,i)=>`<button data-step="${i}" ${i>visited?'disabled':''} ${i===page?'class="active" aria-current="step"':''}"><span>${i+1}　${label}</span>${visited>=i?'<small>'+summary[i]+'</small>':''}</button>`).join('')}</nav>
  ${[rolePage,gearPage,routePage,donePage][page]()}
  <footer>${page>0&&page<3?'<button data-prev>上一步</button>':''}<small>${page===1?'角色　'+currentRole().name:page===2?currentRole().name+'　·　'+draft.gear.length+' 件随身道具　·　'+draft.cash+' 金币':''}</small><i></i>
  ${page<2?'<button class="primary" data-next>下一步</button>':page===2?`<button class="primary" data-depart ${draft.spawn==null?'disabled':''}>出发</button>`:'<small>流程示例</small>'}</footer>`;
+ const stockPane=app.querySelector('.stock-scroll');
+ if(stockPane)stockPane.scrollTop=stockScrollTop;
  drawLines();
 }
 function go(next){
