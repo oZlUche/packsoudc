@@ -1,81 +1,145 @@
-// Three layouts on library.html?variant=A#keepsakes. The scenario controls are for this prototype.
-const keepsakeLayouts=['A','B','C'];
-const keepMode=new URLSearchParams(location.search).get('variant');
-let keepsakeVariant=keepsakeLayouts.includes(keepMode)?keepMode:'A';
-let keepsakeSample=empty?'new':'current';
-let selectedKeep=0;
-let keepDetail=false;
-const keepsakeNames={A:'陈列柜',B:'目录与详情',C:'按收集状态分区'};
-const spyglass={image:'spyglass',name:'望远镜',owned:true,source:'序章二 · 岔路',ability:'悬浮地图节点可查看该节点的情报。'};
-const lockedKeep={name:'未收集的纪念品',owned:false};
-function keepEntries(){
- const base=[{...spyglass,owned:keepsakeSample!=='new'},lockedKeep];
- if(keepsakeSample!=='expanded')return base;
- return base.concat(Array.from({length:14},(_,i)=>({
-  name:'陈列样本 '+(i+1),owned:i<8,sample:true
- })));
+// The exhibit is a read-only record of collected items, with an editable selection of display slots.
+const exhibits=[
+ {key:'featured', label:'我的陈列'},
+ {key:'mythic', label:'神话藏品'},
+ {key:'weapons', label:'武器'},
+ {key:'special', label:'特殊道具'}
+];
+const specialItems=[
+ {id:'spyglass', source:'序章二 · 岔路', use:'悬浮地图节点可查看该节点的情报。'}
+];
+const sampleFeatured=['blood_ruby','bengshan','golden_chariot','spyglass',null,null];
+let exhibitTab='featured';
+let featured=[...sampleFeatured];
+let newFeatured=Array(sampleFeatured.length).fill(null);
+let exhibitSlot=null;
+let exhibitDetail=null;
+let exhibitFilter='all';
+const exhibitItems=new Map(items.map(item=>[item[0],item]));
+for(const id of [...sampleFeatured,'golden_colossus','star_astrolabe'])if(id)seen.add(id);
+const galleryCollection=items.filter(([id,,,tags])=>seen.has(id)&&!tags.includes('keepsake'));
+function exhibitCollection(filter){
+ if(empty)return [];
+ const special=specialItems.map(({id})=>exhibitItems.get(id));
+ if(filter==='special')return special;
+ if(filter==='mythic')return galleryCollection.filter(item=>item[2]===5);
+ if(filter==='weapons')return galleryCollection.filter(item=>item[3].includes('weapon'));
+ return special.concat(galleryCollection).sort((a,b)=>b[2]-a[2]);
 }
-function keepArt(entry){
- if(!entry.owned)return '<span class="keep-mark" aria-hidden="true">？</span>';
- return entry.image?image(entry.image):'<span class="keep-mark sample" aria-hidden="true">样本</span>';
+function exhibitSlots(){return empty?newFeatured:featured;}
+function exhibitName(item){return item[1]+(item[3].includes('lesser')?'（弱化版）':'');}
+function exhibitLabel(item){
+ return item[3].includes('keepsake')?'特殊道具':rarities[item[2]];
 }
-function keepName(entry){return entry.owned?entry.name:'未收集';}
-function keepTile(entry,index){
- return `<button class="keep-tile ${entry.owned?'owned':'locked'}" data-keep="${index}" aria-label="${keepName(entry)}${entry.owned?'':'，展位 '+(index+1)}" aria-pressed="${selectedKeep===index}"><span class="keep-art">${keepArt(entry)}</span><strong>${keepName(entry)}</strong></button>`;
+function exhibitTabs(){
+ return exhibits.map(({key,label})=>`<button data-ex-tab="${key}" aria-pressed="${exhibitTab===key}" class="${exhibitTab===key?'active':''}">${label}</button>`).join('');
 }
-function keepFacts(entry){
- if(!entry.owned)return `<div class="keep-facts"><h2>未收集</h2>${entry.image?'<dl><dt>获得线索</dt><dd>序章二 · 岔路</dd></dl>':''}</div>`;
- return `<div class="keep-facts"><h2>${entry.name}</h2>${entry.sample?'<p>扩容排版用的示例展位</p>':`<dl><dt>获得来源</dt><dd>${entry.source}</dd><dt>解锁能力</dt><dd>${entry.ability}</dd></dl>`}</div>`;
+function exhibitTile(item,slot){
+ const numbered=slot!=null;
+ if(!item)return `<button class="ex-open-slot" data-ex-slot="${slot}"><span aria-hidden="true">＋</span><strong>添加展品</strong></button>`;
+ const [id,,rarity]=item;
+ const name=exhibitName(item);
+ const rarityColor=colors[rarity];
+ return `<div class="ex-case">
+  <button class="ex-tile" data-ex-item="${id}" aria-label="查看${name}"><span class="ex-object">${image(id)}</span><strong>${name}</strong><small style="color:${rarityColor}">${exhibitLabel(item)}</small></button>
+  ${numbered?`<button class="ex-adjust" data-ex-slot="${slot}" aria-label="更换或撤下${name}">更换</button>`:''}
+ </div>`;
+}
+function exhibitPicker(){
+ const slots=exhibitSlots(),picked=slots[exhibitSlot];
+ const options=[{key:'all',label:'全部'},...exhibits.slice(1)];
+ const list=exhibitCollection(exhibitFilter);
+ return `<section class="ex-picker"><div class="line"><h2>${picked?'更换展品':'选择展品'}</h2><i></i><button data-ex-close>关闭</button></div>
+  <div class="ex-filters">${options.map(({key,label})=>`<button data-ex-filter="${key}" aria-pressed="${exhibitFilter===key}" class="${exhibitFilter===key?'active':''}">${key==='mythic'?'神话':label}</button>`).join('')}</div>
+  <input type="search" id="ex-search" aria-label="搜索藏品" placeholder="搜索藏品名称"><div class="ex-results scroll">${list.map(item=>{
+   const [id]=item,shown=slots.includes(id);
+   const name=exhibitName(item);
+   return `<div class="ex-option">${image(id)}<div><b>${name}</b><small>${exhibitLabel(item)}</small></div><i></i><button data-ex-add="${id}" ${shown?'disabled':''}>${id===picked?'本展位':shown?'已陈列':'陈列'}</button></div>`;
+  }).join('')||'<p class="ex-empty">还没有可陈列的藏品</p>'}</div>
+  ${picked?`<div class="ex-remove"><button data-ex-remove>撤下${exhibitName(exhibitItems.get(picked))}</button></div>`:''}
+ </section>`;
+}
+function exhibitDialog(item){
+ const [id]=item;
+ const name=exhibitName(item);
+ const special=specialItems.find(entry=>entry.id===id);
+ const category=item[3].includes('weapon')?'武器':item[3].includes('valuable')?'贵重品':'道具';
+ const onDisplay=exhibitSlots().includes(id);
+ return `<div class="shade ex-shade"><section class="ex-dialog" role="dialog" aria-modal="true" aria-label="${name}">
+  <button class="ex-dismiss" data-ex-dismiss>关闭　Esc</button><div class="ex-preview">${image(id)}</div>
+  <div><h2>${name}</h2><p>${special?'特殊道具':exhibitLabel(item)+' · '+category}</p>
+  ${special?`<dl><dt>获得来源</dt><dd>${special.source}</dd><dt>解锁能力</dt><dd>${special.use}</dd></dl>`:''}
+  <button class="ex-place" data-ex-feature="${id}" ${onDisplay?'disabled':''}>${onDisplay?'已在我的陈列':'放入我的陈列'}</button></div>
+ </section></div>`;
 }
 function keepsakes(){
- const entries=keepEntries(),entry=entries[selectedKeep]||entries[0];
- const tiles=entries.map(keepTile).join('');
- const totalOwned=entries.filter(item=>item.owned).length;
- const heading=`<div class="line keep-heading"><h2>已收集 ${totalOwned} / ${entries.length}</h2>${keepsakeSample==='expanded'?'<small>扩展示例</small>':''}</div>`;
- if(keepsakeVariant==='B'){
-  const rows=entries.map((item,index)=>`<button class="keep-row" data-keep="${index}" aria-pressed="${selectedKeep===index}">${keepArt(item)}<b>${keepName(item)}</b>${item.owned?'<small>已收集</small>':''}</button>`).join('');
-  return `<article class="keeps keep-index">${heading}<section class="keep-list scroll" aria-label="纪念品目录">${rows}</section><section class="keep-inspect"><div class="keep-preview">${keepArt(entry)}</div>${keepFacts(entry)}</section></article>`;
- }
- if(keepsakeVariant==='C'){
-  const group=(title,owned)=>`<div class="keep-group"><h2>${title}</h2><div class="keep-tray">${entries.map((item,index)=>item.owned===owned?keepTile(item,index):'').join('')||(owned?'<p>尚未收集纪念品</p>':'<p>已收集全部纪念品</p>')}</div></div>`;
-  return `<article class="keeps">${heading}<section class="keep-groups scroll">${group('已收集',true)}${group('未收集',false)}</section><section class="keep-inline">${keepFacts(entry)}</section></article>`;
- }
- return `<article class="keeps">${heading}<section class="keep-grid scroll" aria-label="纪念品陈列柜">${tiles}</section>${keepDetail?`<div class="shade keep-shade"><section class="keep-dialog" role="dialog" aria-modal="true" aria-label="纪念品详情"><button data-keep-close>关闭　Esc</button><div class="keep-preview">${keepArt(entry)}</div>${keepFacts(entry)}</section></div>`:''}</article>`;
+ const slots=exhibitSlots();
+ const personal=exhibitTab==='featured';
+ const picker=personal&&exhibitSlot!=null;
+ const list=personal?slots.map(id=>id?exhibitItems.get(id):null):exhibitCollection(exhibitTab);
+ return `<article class="exhibit ${pendingExhibit?'replacing':''}"><div class="line ex-head"><nav aria-label="陈列柜分类">${exhibitTabs()}</nav><i></i><small>${personal?slots.filter(Boolean).length+' / '+slots.length+' 件展品':list.length+' 件已收集'}</small></div>
+ ${pendingExhibit?'<div class="line ex-pending"><b>选择要替换的展品</b><span>将展出 '+exhibitName(exhibitItems.get(pendingExhibit))+'</span><i></i><button data-ex-cancel>取消</button></div>':''}
+ <div class="ex-body ${picker?'choosing':''}"><section class="ex-display scroll" aria-label="展品"><div class="ex-grid ${personal?'personal':''}">${list.map((item,index)=>exhibitTile(item,personal?index:null)).join('')||(exhibitTab==='special'?'<p class="ex-empty">尚未获得特殊道具</p>':'<p class="ex-empty">尚未收集这类道具</p>')}</div>
+ ${personal&&!slots.some(Boolean)?'<p class="ex-empty ex-hint">从已收集的藏品中挑选展品</p>':''}</section>${picker?exhibitPicker():''}</div>
+ ${exhibitDetail?exhibitDialog(exhibitItems.get(exhibitDetail)):''}</article>`;
 }
+function resetExhibitView(){
+ exhibitTab='featured';exhibitSlot=null;exhibitDetail=null;pendingExhibit=null;
+}
+let pendingExhibit=null;
+let exhibitOpener=null;
 function keepActions(data,button){
- if(data.variant!=null){
-  keepsakeVariant=keepsakeLayouts[(keepsakeLayouts.indexOf(keepsakeVariant)+Number(data.variant)+keepsakeLayouts.length)%keepsakeLayouts.length];
-  const address=new URL(location.href);
-  address.searchParams.set('variant',keepsakeVariant);
-  address.hash='keepsakes';
-  // File previews cannot always rewrite their query with history.replaceState.
-  try{history.replaceState(null,'',address);}catch{}
- }else if(data.keepsample){
-  keepsakeSample=data.keepsample;
-  selectedKeep=0;
-  scrolls.delete(stateKey());
- }else if(data.keep!=null){
-  selectedKeep=Number(data.keep);
-  keepDetail=keepsakeVariant==='A';
- }else if(button.hasAttribute('data-keep-close')){
-  keepDetail=false;
+ const slots=exhibitSlots();
+ let focus=null;
+ if(data.exTab){
+  exhibitTab=data.exTab;exhibitSlot=null;pendingExhibit=null;
+ }else if(data.exSlot!=null){
+  const next=Number(data.exSlot);
+  if(pendingExhibit){
+   slots[next]=pendingExhibit;pendingExhibit=null;exhibitSlot=null;
+   focus=`[data-ex-slot="${next}"]`;
+  }else{
+   exhibitSlot=next;exhibitFilter='all';focus='[data-ex-close]';
+  }
+ }else if(button.hasAttribute('data-ex-close')){
+  focus=`[data-ex-slot="${exhibitSlot}"]`;
+  exhibitSlot=null;
+ }else if(data.exFilter){
+  exhibitFilter=data.exFilter;
+  focus=`[data-ex-filter="${exhibitFilter}"]`;
+ }else if(data.exAdd){
+  const target=exhibitSlot;
+  if(!slots.includes(data.exAdd))slots[target]=data.exAdd;
+  exhibitSlot=null;focus=`[data-ex-slot="${target}"]`;
+ }else if(button.hasAttribute('data-ex-remove')){
+  const target=exhibitSlot;
+  slots[target]=null;exhibitSlot=null;focus=`[data-ex-slot="${target}"]`;
+ }else if(data.exItem){
+  exhibitOpener=data.exItem;exhibitDetail=data.exItem;focus='[data-ex-dismiss]';
+ }else if(button.hasAttribute('data-ex-dismiss')){
+  exhibitDetail=null;focus=`[data-ex-item="${exhibitOpener}"]`;
+ }else if(data.exFeature){
+  const free=slots.indexOf(null);
+  exhibitTab='featured';exhibitDetail=null;exhibitSlot=null;
+  if(free>=0){slots[free]=data.exFeature;focus=`[data-ex-item="${data.exFeature}"]`;}
+  else{pendingExhibit=data.exFeature;focus='[data-ex-slot="0"]';}
+ }else if(button.hasAttribute('data-ex-cancel')){
+  pendingExhibit=null;
  }else return false;
  render();
- const focus=keepDetail?'[data-keep-close]':button.hasAttribute('data-keep-close')?`[data-keep="${selectedKeep}"]`:null;
  if(focus)document.querySelector(focus)?.focus();
  return true;
 }
-function updateKeepControls(){
- const controls=$('keep-controls');
- controls.hidden=view!==2;
- if(controls.hidden)return;
- controls.querySelector('output').textContent=keepsakeVariant+' · '+keepsakeNames[keepsakeVariant];
- controls.querySelectorAll('[data-keepsample]').forEach(button=>{
-  button.classList.toggle('active',button.dataset.keepsample===keepsakeSample);
- });
- if(keepDetail){
-  document.querySelectorAll('header,.keep-heading,.keep-grid,aside,#keep-controls').forEach(element=>element.inert=true);
- }else{
-  document.querySelectorAll('aside,#keep-controls').forEach(element=>element.inert=false);
- }
+function updateExhibit(){
+ const open=view===2&&!!exhibitDetail;
+ document.querySelectorAll('aside,header,.ex-head,.ex-body').forEach(element=>element.inert=open);
 }
+
+document.addEventListener('input',event=>{
+ if(event.target.id!=='ex-search')return;
+ const query=event.target.value.trim();
+ document.querySelectorAll('.ex-option').forEach(row=>{
+  row.hidden=!row.querySelector('b').textContent.includes(query);
+ });
+ document.querySelector('.ex-results').scrollTop=0;
+});
