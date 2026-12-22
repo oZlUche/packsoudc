@@ -758,6 +758,8 @@ func _open_confirm(node: MapNode) -> void:
 	# 226 批三：三句说明换成小号账目行（撤离费 / 背出去进仓库 / 带出的钱 / 留在地上）
 	var ledger := LedgerRows.new()
 	ledger.name = "ExtractLedger"
+	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
+		col.add_child(_button("归航 · 取回一件遗留物，再整理撤离", _recover_star.bind(_confirm), 14))
 	col.add_child(ledger)
 	if fee > 0:
 		ledger.add_row(UiText.t("map.row_fee"), UiText.t("map.row_fee_value") % fee + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
@@ -1469,6 +1471,10 @@ func _after_move() -> void:
 	_view.queue_redraw()
 	_refresh_hud()
 	_refresh_hunter_marks()
+	if _run.character_id == &"astrologer":
+		if _has_guide() and _map_available() and GuideRoute.on_map(_run) and not flow.save():
+			_say("路线尚未保存，请重试保存")
+		_refresh_skills()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 
@@ -1699,6 +1705,7 @@ func _refresh_skills() -> void:
 			status.custom_minimum_size.x = 150
 			_skills_box.add_child(status)
 	if _run.character_id == &"astrologer":
+		_guide_controls()
 		var hint := RoleRules.sequence_hint(_run)
 		if not hint.is_empty():
 			var progress := Label.new()
@@ -2563,7 +2570,56 @@ func _swap_confirm(first: int, second: int) -> void:
 const Haul := preload("res://core/run/remote_haul.gd")
 
 
+const GuideRoute := preload("res://core/run/guide_route.gd")
+
+
+func _has_guide() -> bool:
+	return _run.character_id == &"astrologer" and _run.active_faith_id() == &"" and RoleRules.rank(_run, "guide") > 0 and not _run.has_pending_arrival()
+
+
+func _guide_controls() -> void:
+	if not _has_guide() or _run.travel.is_holding():
+		return
+	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
+		_skills_box.add_child(_button("归航 · 撤离前整理", extract, 14))
+	var state: Dictionary = _run.map.layout_meta.get("star_guide", {})
+	var line := preload("res://core/run/star_guide.gd").hint(state)
+	if not line.is_empty():
+		_skills_box.add_child(UiTheme.make_wrapped(line, 14, UiPalette.FG, 150))
+	if (state.get("locked", false) and not state.get("switch_ready", false)) or state.get("arrived", false):
+		return
+	var choices := GuideRoute.choices(_run)
+	for kind in ["extract", "core"]:
+		if choices.has(kind):
+			var plan: Dictionary = choices[kind]
+			var title := "归航" if kind == "extract" else "征途"
+			_skills_box.add_child(_button("%s · %d步费 · 收费%d" % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan), 14))
+
+
+func _select_guide(kind: String, quote: Dictionary) -> void:
+	if not _map_available() or not _has_guide():
+		return
+	if GuideRoute.choices(_run).get(kind, {}) != quote or not GuideRoute.choose(_run, kind):
+		_say("路线已变化，请重新选择")
+	elif not flow.save():
+		_say("路线尚未保存，请重试保存")
+	refresh()
+
+
+func _recover_star(panel: Control) -> void:
+	if _confirm != panel or _haul_mode() != "star":
+		return
+	cancel_extract()
+	_haul_menu()
+
+
 func _haul_mode() -> String:
+	if _has_guide():
+		var state: Dictionary = _run.map.layout_meta.get("star_guide", {})
+		var node := _run.current_node()
+		if node != null and NodeEvents.effective_type(node) == &"extract" and not _countdown_closed(node) and state.get("kind") == "extract" and state.get("arrived", false) and not state.get("taken", false) and int(state.get("target", -1)) == _run.travel.current_id:
+			return "star"
+		return ""
 	if _run.character_id != &"brutus" or _run.has_pending_arrival():
 		return ""
 	if RoleRules.rank(_run, "roads") > 0:
@@ -2578,7 +2634,7 @@ func _haul_menu() -> void:
 	if mode.is_empty() or not _map_available():
 		return
 	var rows := Haul.options(_run, mode)
-	var limit := rows.size() if mode == "all" else int(_run.map.layout_meta.haul_left)
+	var limit := rows.size() if mode == "all" else (1 if mode == "star" else int(_run.map.layout_meta.haul_left))
 	_confirm = _shade(0.7, true)
 	var panel := _modal_panel("取货 · 只移到脚下，装包才能带走", 20)
 	_confirm.get_child(0).add_child(panel)
