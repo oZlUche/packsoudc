@@ -58,25 +58,100 @@ function graph(){
  const legend=['search_mine','shop','battle','rest','extract','core'].map(type=>`<span>${icon(type)}${types[type]}</span>`).join('');
  return `<section class="map-panel"><div class="line map-title"><h1>魔法废墟</h1><i></i><small>当前位置　${nodes[current].name}</small></div>
  <div class="graph" aria-label="探索路线示意">${links+points}</div>
- <div class="map-legend" aria-label="地图图例">${legend}<span class="route-key"><b></b>悬浮路线</span><span class="route-key chosen"><b></b>已选路线</span></div></section>`;
+ <div class="map-dock"><div class="map-legend" aria-label="地图图例">${legend}<span class="route-key"><b></b>悬浮路线</span><span class="route-key chosen"><b></b>已选路线</span></div><div class="action-panel" aria-label="已选节点操作" hidden></div></div></section>`;
 }
 function costLine(route){
  if(!route||!route.cost)return '';
  return `<div class="node-meta"><span>倒计时 <b>−${route.cost}</b></span><span>到达后 <b>${Math.max(0,time-route.cost)}</b></span></div>`;
 }
-function hoverMarkup(){
- if(hover==null)return '<h2>节点预览</h2><p><small>悬浮节点可查看到达代价与路线。</small></p>';
- const node=nodes[hover],route=routeTo(hover);
- return `<h2>节点预览</h2><p class="node-label">${node.name}<small> · ${types[node.type]}</small></p>
-  ${route?route.cost?costLine(route):'<small>当前位置</small>':'<small>当前没有可走路线</small>'}`;
+function hoverMarkup(node,route){
+ const reached=route?.cost===0;
+ const known=visited.has(node.id);
+ const cost=route&&route.cost>0;
+ const risks=[];
+ if(cost&&route.cost>=time)risks.push('倒计时不足，无法到达');
+ if(scene==='urgent'&&cost&&[8,11,13].includes(node.id)){
+  risks.push('侵蚀预计消耗 1 点体力');
+  risks.push('可见猎手可能在抵达后追上');
+ }
+ const routeLine=cost?`<div class="node-tip-cost"><span>倒计时 <b>−${route.cost}</b></span><span>到达后 <b>${Math.max(0,time-route.cost)}</b></span>${route.points.length>2?`<span>${route.points.length-1} 步</span>`:''}</div>`:
+  `<p class="node-tip-context">${reached?'当前位置':'当前没有可走路线'}</p>`;
+ const warning=risks.length?`<div class="node-tip-risks">${layout==='bottom'?'<h3>风险</h3>':''}${risks.map(text=>'<p>'+text+'</p>').join('')}</div>`:'';
+ return `<div class="node-tip-title">${icon(node.type)}<div><b>${node.name}</b><small>${types[node.type]}${known?' · 已走过':''}</small></div></div>
+ ${layout==='bottom'&&cost?'<h3 class="node-tip-heading">前往代价</h3>':''}${routeLine}${warning}`;
 }
+function clearTooltip(){
+ app.querySelector('.node-tip')?.remove();
+ app.querySelector('[aria-describedby="node-tooltip"]')?.removeAttribute('aria-describedby');
+}
+function placeTooltip(tip,target){
+ const area=app.querySelector('.graph');
+ const frame=app.getBoundingClientRect();
+ const scale=frame.width/app.offsetWidth;
+ const bounds=area.getBoundingClientRect();
+ const canvas={left:(bounds.left-frame.left)/scale,top:(bounds.top-frame.top)/scale,right:(bounds.right-frame.left)/scale,bottom:(bounds.bottom-frame.top)/scale};
+ const rect=element=>{
+  const box=element.getBoundingClientRect();
+  return {left:(box.left-frame.left)/scale,top:(box.top-frame.top)/scale,right:(box.right-frame.left)/scale,bottom:(box.bottom-frame.top)/scale};
+ };
+ const anchor=rect(target);
+ const w=tip.offsetWidth,h=tip.offsetHeight,gap=12;
+ const cx=(anchor.left+anchor.right)/2,cy=(anchor.top+anchor.bottom)/2;
+ const clamp=(value,min,max)=>Math.max(min,Math.min(value,max));
+ const positions=[];
+ for(const offset of [0,-42,42,-84,84]){
+  positions.push([anchor.right+gap,cy-h/2+offset],[anchor.left-gap-w,cy-h/2+offset],[cx-w/2+offset,anchor.bottom+gap],[cx-w/2+offset,anchor.top-gap-h]);
+ }
+ const nodes=Array.from(area.querySelectorAll('.graph-node'),node=>({rect:rect(node),weight:node===target?3000:node.classList.contains('current')||node.classList.contains('selected')?1800:220}));
+ const routes=Array.from(area.querySelectorAll('.graph-edge.selected,.graph-edge.hovered'),element=>{
+  const [a,b]=element.dataset.edge.split(',').map(Number);
+  return [a,b].map(id=>{
+   const r=rect(area.querySelector('[data-node="'+id+'"]'));
+   return [(r.left+r.right)/2,(r.top+r.bottom)/2];
+  });
+ });
+ const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+ function hitsRoute(box,segments){
+  const [[ax,ay],[bx,by]]=segments;
+  const samples=Math.ceil(Math.hypot(bx-ax,by-ay)/8);
+  for(let i=0;i<=samples;i++){
+   const k=i/(samples||1),x=ax+(bx-ax)*k,y=ay+(by-ay)*k;
+   if(x>box.left&&x<box.right&&y>box.top&&y<box.bottom)return true;
+  }
+  return false;
+ }
+ const candidates=positions.map(([left,top])=>{
+  left=clamp(left,canvas.left+8,canvas.right-w-8);top=clamp(top,canvas.top+8,canvas.bottom-h-8);
+  const box={left,top,right:left+w,bottom:top+h};
+  const cover=nodes.reduce((sum,node)=>sum+(intersects(box,node.rect)?node.weight:0),0);
+  const routePenalty=routes.filter(route=>hitsRoute(box,route)).length*45;
+  const distance=Math.hypot(clamp(cx,box.left,box.right)-cx,clamp(cy,box.top,box.bottom)-cy);
+  return {box,score:cover+routePenalty+distance};
+ }).sort((a,b)=>a.score-b.score);
+ tip.style.left=candidates[0].box.left+'px';
+ tip.style.top=candidates[0].box.top+'px';
+}
+function updateTooltip(){
+ clearTooltip();
+ if(hover==null||modal)return;
+ const target=app.querySelector('[data-node="'+hover+'"]');
+ const tip=document.createElement('div');
+ tip.className='node-tip '+(layout==='bottom'?'grouped':'compact');
+ tip.id='node-tooltip';
+ tip.setAttribute('role','tooltip');
+ tip.innerHTML=hoverMarkup(nodes[hover],routeTo(hover));
+ app.append(tip);
+ target.setAttribute('aria-describedby',tip.id);
+ placeTooltip(tip,target);
+}
+
 function actionMarkup(){
- if(selected==null)return '<div><h2>节点操作</h2><small>选中节点后显示可执行操作。</small></div>';
+ if(selected==null)return '';
  const node=nodes[selected],route=routeTo(selected);
  const available=route&&(route.cost===0?!!actions[node.type]:route.cost<time);
  const label=route?.cost===0?actions[node.type]||'无可用操作':route?.points.length>2?'沿路线前往':'前往';
  const warning=route&&route.cost>=time&&route.cost>0?'倒计时不足，无法到达。':!route?'当前没有可走路线。':'';
- return `<div><h2>已选节点</h2><p class="node-label">${node.name}<small> · ${types[node.type]}</small></p>${costLine(route)}${warning?`<small class="node-warn">${warning}</small>`:''}</div>
+ return `<div><p class="node-label">${node.name}<small> · ${types[node.type]}</small></p>${costLine(route)}${warning?`<small class="node-warn">${warning}</small>`:''}</div>
  <div class="line"><button data-clear>取消</button><button class="primary" data-act ${available?'':'disabled'}>${label}</button></div>`;
 }
 function updateNodes(){
@@ -93,8 +168,11 @@ function updateNodes(){
   edge.classList.toggle('selected',active);
   edge.classList.toggle('hovered',!active&&routeHas(hoverRoute,a,b));
  });
- app.querySelector('.readout').innerHTML=hoverMarkup();
- app.querySelector('.action-panel').innerHTML=actionMarkup();
+ const action=app.querySelector('.action-panel');
+ action.hidden=selected==null;
+ app.querySelector('.map-legend').hidden=selected!=null;
+ action.innerHTML=actionMarkup();
+ updateTooltip();
 }
 function drawGraph(){
  const graph=app.querySelector('.graph');
@@ -106,7 +184,7 @@ function drawGraph(){
 }
 function render(){
  document.querySelectorAll('aside button').forEach(button=>button.classList.toggle('active',button.dataset.scene===scene||button.dataset.layout===layout));
- app.innerHTML=status()+`<article class="style-${layout}">${graph()}<div class="rail" ${modal?'inert':''}><section class="readout" aria-label="悬浮预览"></section><section class="action-panel" aria-label="已选节点操作"></section></div></article>`
+ app.innerHTML=status()+`<article>${graph()}</article>`
  + (modal?`<div class="dialog"><section role="dialog" aria-modal="true" aria-label="${modal}"><h2>${modal}</h2><p>此入口为流程示意。</p><div class="line"><button data-dismiss>返回地图</button></div></section></div>`:'');
  if(modal){app.querySelector('header').inert=true;app.querySelector('article').inert=true;app.querySelector('[data-dismiss]').focus();}
  drawGraph();updateNodes();
@@ -114,8 +192,6 @@ function render(){
 function setHover(next){
  if(modal||next===hover)return;
  hover=next;
- const panel=app.querySelector('.readout');
- panel.innerHTML=hoverMarkup();
  const hoverRoute=hover==null?null:routeTo(hover);
  app.querySelectorAll('[data-node]').forEach(button=>{
   const id=Number(button.dataset.node);
@@ -125,6 +201,7 @@ function setHover(next){
   const [a,b]=edge.dataset.edge.split(',').map(Number);
   edge.classList.toggle('hovered',!edge.classList.contains('selected')&&routeHas(hoverRoute,a,b));
  });
+ updateTooltip();
 }
 app.addEventListener('pointerover',event=>{
  const button=event.target.closest('[data-node]');
@@ -169,4 +246,4 @@ document.addEventListener('keydown',event=>{
  else{modal='暂停菜单';hover=null;render();}
 });
 function fit(){const scale=Math.min(innerWidth*.97/1440,(innerHeight-document.querySelector('aside').offsetHeight-24)/810);const wrap=document.querySelector('#wrap');wrap.style.width=1440*scale+'px';wrap.style.height=810*scale+'px';app.style.transform='scale('+scale+')';}
-reset(scene);fit();addEventListener('resize',fit);
+reset(scene);fit();addEventListener('resize',()=>{fit();updateTooltip();});
