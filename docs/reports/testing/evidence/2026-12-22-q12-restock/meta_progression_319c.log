@@ -1,0 +1,17 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「meta_progression_319c」的套件：1 个
+ERROR: DropResolver: 额外奖励池是空的（掉落规则 t_empty，点 elite）
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] bounty_pick (res://core/loot/drop_resolver.gd:290)
+       [1] run_bounty_pick (res://tests/meta/test_meta_progression_319c.gd:77)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  2944.1 ms  50 项  res://tests/meta/test_meta_progression_319c.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  50 项断言，1 个套件，耗时 3275 ms
+======================================================
