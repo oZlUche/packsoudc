@@ -43,11 +43,20 @@ static func send(cards: Dictionary, sources: Array[int], boost: float, fire: Cal
 	if graph.is_empty() or sources.is_empty():
 		return
 	var gain := 1.0 + 0.25 * int(cards.get("amplify", 0)) * (boost - 1.0)
+	if int(cards.get("parallel", 0)) == 1:
+		_send_parallel(cards, graph, sources, gain, fire)
+	elif int(cards.get("series", 0)) == 1:
+		_send_series(cards, graph, sources, gain, fire)
+	else:
+		_send_plain(cards, graph, sources, gain, fire)
+
+
+static func _send_plain(cards: Dictionary, graph: Dictionary, sources: Array[int], gain: float, fire: Callable) -> void:
 	var open: Array[Dictionary] = []
 	var done := {}
 	for uid in sources:
 		if graph.has(uid):
-			open.append({"id": uid, "power": 1.0, "parts": 0, "left": int(cards.get("cogs", 0)), "pos": graph[uid].pos})
+			open.append({"id": uid, "power": 1.0, "parts": 0, "left": int(cards.get("cogs", 0)), "pos": graph[uid].pos, "from": -1})
 	while not open.is_empty():
 		open.sort_custom(_earlier)
 		var path: Dictionary = open.pop_front()
@@ -67,4 +76,80 @@ static func send(cards: Dictionary, sources: Array[int], boost: float, fire: Cal
 				path.power *= 0.8
 		for next: int in entry.edges:
 			if not done.has(next):
-				open.append({"id": next, "power": path.power, "parts": path.parts, "left": path.left, "pos": graph[next].pos})
+				open.append({"id": next, "power": path.power, "parts": path.parts, "left": path.left, "pos": graph[next].pos, "from": uid})
+
+
+static func _send_series(cards: Dictionary, graph: Dictionary, sources: Array[int], gain: float, fire: Callable) -> void:
+	var open: Array[Dictionary] = []
+	var done := {}
+	var trace: Dictionary = cards.get("preview", {})
+	for uid in sources:
+		if graph.has(uid):
+			open.append({"id": uid, "power": 1.0, "parts": 0, "left": int(cards.get("cogs", 0)), "pos": graph[uid].pos, "from": -1})
+	while not open.is_empty():
+		open.sort_custom(_earlier)
+		var path: Dictionary = open.pop_front()
+		var uid: int = path.id
+		if done.has(uid):
+			continue
+		done[uid] = true
+		if cards.has("preview"):
+			trace[uid] = {"from": path.from, "power": path.power, "left": path.left, "inputs": {path.from: path.power}}
+
+		var entry: Dictionary = graph[uid]
+		if not sources.has(uid):
+			if entry.relay > 0:
+				path.power *= entry.relay
+				path.parts += 1
+			else:
+				var series_bonus := 1.0 + 0.5 * int(path.parts)
+				if not fire.call(uid, path.power * series_bonus * gain) or path.left <= 0:
+					continue
+				path.left -= 1
+				path.power *= 0.8
+		for next: int in entry.edges:
+			if not done.has(next):
+				open.append({"id": next, "power": path.power, "parts": path.parts, "left": path.left, "pos": graph[next].pos, "from": uid})
+
+
+static func _send_parallel(cards: Dictionary, graph: Dictionary, sources: Array[int], gain: float, fire: Callable) -> void:
+	var open: Array[Dictionary] = []
+	var done := {}
+	var trace: Dictionary = cards.get("preview", {})
+	for uid in sources:
+		if graph.has(uid):
+			open.append({"id": uid, "power": 1.0, "parts": 0, "left": int(cards.get("cogs", 0)), "pos": graph[uid].pos, "from": -1})
+	while not open.is_empty():
+		open.sort_custom(_earlier)
+		var path: Dictionary = open.pop_front()
+		var uid: int = path.id
+		if done.has(uid):
+			continue
+		var total: float = path.power
+		var seen_from := {path.from: true}
+		for queued in open:
+			if queued.id == uid:
+				var from: int = queued.get("from", -1)
+				if not seen_from.has(from):
+					seen_from[from] = true
+					total += queued.power * 0.5
+		done[uid] = true
+		if cards.has("preview"):
+			trace[uid] = {"from": path.from, "power": path.power, "left": path.left, "inputs": {path.from: path.power}}
+			for other in open:
+				if other.id == uid and other.from != path.from:
+					trace[uid].inputs[other.from] = other.power * 0.5
+
+		var entry: Dictionary = graph[uid]
+		if not sources.has(uid):
+			if entry.relay > 0:
+				path.power *= entry.relay
+				path.parts += 1
+			else:
+				if not fire.call(uid, total * gain) or path.left <= 0:
+					continue
+				path.left -= 1
+				path.power *= 0.8
+		for next: int in entry.edges:
+			if not done.has(next):
+				open.append({"id": next, "power": path.power, "parts": path.parts, "left": path.left, "pos": graph[next].pos, "from": uid})

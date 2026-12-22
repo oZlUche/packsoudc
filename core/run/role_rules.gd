@@ -110,6 +110,9 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	for key in ["timing", "shift", "escape", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
 	spec.gear_cards.train = rank(run, "train")
+	if spec.gear_cards.train > 0:
+		for branch in ["parallel", "series"]:
+			spec.gear_cards[branch] = rank(run, branch)
 	spec.gear_cards.cogs = rank(run, "cogs")
 	spec.gear_cards.amplify = rank(run, "amplify") if spec.gear_cards.shift > 0 or spec.gear_cards.charge > 0 else 0
 	preload("res://core/battle/gear_train.gd").prepare(board, board.contents_of(box.uid), spec)
@@ -550,3 +553,35 @@ static func _mark_adjacent(board: GridInventory, spec: CombatantSpec, layers: in
 				if border.has(it.origin + cell):
 					spec.steady_uids[it.uid] = layers
 					break
+
+
+## 用同一传动器预览全员成功时的拓扑，不模拟耐力、蓄力与换挡。
+static func train_hint(run: RunState) -> String:
+	var spec := run.compile_player(true)
+	if spec.gear_drives.is_empty():
+		return "请在机关匣右侧放入驱动件。"
+	var sources: Array[int] = []
+	sources.assign(spec.gear_drives.values()[0])
+	var cards := spec.gear_cards.duplicate()
+	var trace := {}
+	cards["preview"] = trace
+	var lines: Array[String] = ["假设各件均发动成功，不含换挡与蓄力。"]
+	var name_of := func(id: int) -> String:
+		var it := run.board.get_item(id)
+		return "%s%s" % [it.def.display_name, it.origin + Vector2i.ONE]
+	preload("res://core/battle/gear_train.gd").send(cards, sources, 1.0, func(uid: int, power: float) -> bool:
+		var row: Dictionary = trace[uid]
+		var inputs: Array[String] = []
+		if int(cards.get("parallel", 0)) > 0:
+			for parent: int in row.inputs:
+				inputs.append("%s %.1f%%" % [name_of.call(parent), row.inputs[parent] * 100.0])
+		else:
+			var prev: int = row.from
+			while trace.has(prev):
+				inputs.push_front(name_of.call(prev))
+				prev = trace[prev].from
+		var via := " + " if int(cards.get("parallel", 0)) > 0 else " → "
+		var suffix := "转出 %.1f%%" % (row.power * 80.0) if int(row.left) > 0 else "到此为止"
+		lines.append("%s → %s ×%.3f（%s）" % [via.join(inputs), name_of.call(uid), power, suffix])
+		return true)
+	return "当前没有可传动的匣外道具。" if lines.size() == 1 else "\n".join(lines)

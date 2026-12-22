@@ -23,6 +23,9 @@ const BODY_MIN := 12
 ## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
 const WRAP_SLACK := 4.0
 const LAYER_BOTTOM := 12.0
+const ADVANCE_PARALLEL := &"card_mechanist_parallel"
+const ADVANCE_SERIES := &"card_mechanist_series"
+const ADVANCE_TRAIN := &"card_mechanist_train"
 const LAYER_INK := Color("7a5a30")
 const KEY_SIZE := Vector2(120, 40)
 const KEY_LINE := Color("b89a6a")
@@ -31,6 +34,10 @@ const KEY_HOVER := Color("7a5a30")
 var level: LevelModule = null
 ## 点了「删除」，等玩家点一张
 var removing := false
+var _advance_back: Button
+var _advance_dirs: Array[int] = []
+var _advance_entry := -1
+var _advance_open := false
 
 var _title: Label
 var _pages: HBoxContainer
@@ -77,6 +84,9 @@ func _init(p_level: LevelModule) -> void:
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
 	_keys.add_child(_skip)
+	_advance_back = _key(_close_advance)
+	_advance_back.name = "AdvanceBack"
+	_keys.add_child(_advance_back)
 	rebuild()
 
 
@@ -101,8 +111,13 @@ func rebuild() -> void:
 		_cards.remove_child(c)
 		c.queue_free()
 	if level == null or level.pending() <= 0:
+		_advance_dirs.clear()
+		_advance_entry = -1
+		_advance_open = false
 		return
 	var cur := level.current_pick()
+	var ids := level.offer()
+	_resolve_advance(ids)
 	var lv := int(cur.get("level", level.level()))
 	var qual := bool(cur.get("qual", false))
 	var seed_pick := bool(cur.get("seed", false))
@@ -122,15 +137,34 @@ func rebuild() -> void:
 		notes.append(UiText.t("level.left") % left)
 	if bool(cur.get("generic", false)):
 		notes.append(UiText.t("level.qual_faithless") if level.is_humanist() else UiText.t("level.qual_none"))
+	var train_hint := train_upgrade_hint(level, lv, ids)
+	if train_hint != "":
+		notes.append(train_hint)
 	if removing:
 		notes.append(UiText.t("level.remove_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
-	var ids := level.offer()
+	if _advance_open:
+		_title.text = UiText.pick({"zh":"传动进阶 · 并联 / 串联", "en":"Transmission Upgrade · Parallel / Series"})
+		_title.visible = true
+		UiTheme.clear_children(_pages)
+		_pages.visible = false
+		for idx in _advance_dirs:
+			_cards.add_child(_card(idx, ids[idx]))
+		_reroll.visible = false
+		_remove.visible = false
+		_skip.visible = false
+		_advance_back.text = UiText.pick({"zh":"返回", "en":"Back"})
+		_advance_back.disabled = false
+		_advance_back.visible = true
+		_keys.visible = true
+		return
 	UiTheme.clear_children(_pages)
 	var ordinary: Array[int] = []
 	var specific: Array[int] = []
 	for i in ids.size():
+		if _advance_entry >= 0 and i != _advance_entry and _advance_dirs.has(i):
+			continue
 		if level.rules().card(ids[i]).has("character"):
 			specific.append(i)
 		else:
@@ -155,7 +189,10 @@ func rebuild() -> void:
 		_pages.add_child(tab)
 	if not pages.is_empty():
 		for i in pages[_page]:
-			_cards.add_child(_card(i, ids[i]))
+			if i == _advance_entry:
+				_cards.add_child(_advance_card(i, ids))
+			else:
+				_cards.add_child(_card(i, ids[i]))
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
@@ -169,6 +206,7 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_advance_back.visible = false
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 
 
@@ -215,7 +253,69 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 			layer.position.y = CARD_H + extra - LAYER_BOTTOM - 18.0
 
 
-func _card(i: int, cid: StringName) -> Control:
+func _resolve_advance(ids: Array[StringName]) -> void:
+	_advance_dirs.clear()
+	_advance_entry = -1
+	var pi := ids.find(ADVANCE_PARALLEL)
+	var si := ids.find(ADVANCE_SERIES)
+	if pi >= 0 and si >= 0:
+		_advance_dirs.append(pi)
+		_advance_dirs.append(si)
+		_advance_entry = mini(pi, si)
+	else:
+		_advance_open = false
+
+
+## 30 级才首次拿传动：本趟后面没有质变位可再选进阶
+static func train_upgrade_hint(p_level: LevelModule, pick_level: int, ids: Array[StringName]) -> String:
+	if p_level == null or pick_level < 30 or not ids.has(ADVANCE_TRAIN):
+		return ""
+	if p_level.count_of(ADVANCE_TRAIN) > 0:
+		return ""
+	return UiText.pick({"zh":"30 级首次取得传动：本趟已无后续升级位。", "en":"First Transmission at level 30: no later upgrade slot remains this run."})
+
+
+func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
+	var btn := _card(entry_index, ids[_advance_dirs[0]], _open_advance)
+	btn.name = "AdvanceEntry"
+	btn.set_meta(&"offer_index", entry_index)
+	btn.set_meta(&"advance_indices", _advance_dirs.duplicate())
+	btn.tooltip_text = UiText.pick({"zh":"点开并排预览并联与串联两个方向", "en":"Open a side-by-side preview of Parallel and Series"})
+	var body := btn.find_child("Body", true, false) as RichTextLabel
+	if body != null:
+		var raw := UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
+		body.set_meta(&"card_text", raw)
+		body.set_meta(&"card_terms", [])
+		UiTheme.set_rich(body, body_bbcode(raw, []))
+	var title := btn.find_child("Title", true, false) as Label
+	if title != null:
+		title.text = UiText.pick({"zh":"传动进阶", "en":"Transmission Upgrade"})
+	var ribbon := btn.get_node_or_null("Ribbon") as Control
+	if ribbon != null and ribbon.get_child_count() > 0:
+		var tag := ribbon.get_child(0) as Label
+		if tag != null:
+			tag.text = UiText.pick({"zh":"传动进阶", "en":"Advance"})
+	var layer := btn.get_node_or_null("Layer") as Label
+	if layer != null:
+		layer.text = UiText.pick({"zh":"点开预览", "en":"Open preview"})
+	return btn
+
+
+func _open_advance() -> void:
+	if _advance_dirs.size() < 2:
+		return
+	_advance_open = true
+	rebuild()
+
+
+func _close_advance() -> void:
+	if not _advance_open:
+		return
+	_advance_open = false
+	rebuild()
+
+
+func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var btn := Button.new()
 	btn.name = "Card%d" % i
 	btn.custom_minimum_size = Vector2(CARD_W, CARD_H)
@@ -225,7 +325,10 @@ func _card(i: int, cid: StringName) -> Control:
 	btn.button_down.connect(func(): _term_click = false)
 	btn.pressed.connect(func():
 		if not _term_click:
-			choose(i)
+			if handler.is_valid():
+				handler.call()
+			else:
+				choose(i)
 	)
 	var godly := level.rules().god_of(cid) != &""
 	var face := PanelContainer.new()
@@ -264,6 +367,7 @@ func _card(i: int, cid: StringName) -> Control:
 	UiTheme.set_tone(col, UiTheme.TONE_LIGHT)
 	var def: RunBuffDef = level.run_state().buff_defs.get(cid, null) if level.run_state() != null else null
 	var title := UiTheme.make_display(Names.of(def) if def != null else String(cid), 22)
+	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试报告 v8.87：英文大字号的长牌名折行，不把这一栏撑出卡边
 	title.custom_minimum_size.x = CARD_W - 28
@@ -456,11 +560,13 @@ func _key(handler: Callable) -> Button:
 
 ## 点第 [param i] 张：删除模式下删掉它，否则拿它
 func _select_page(i: int) -> void:
+	_advance_open = false
 	_page = i
 	rebuild()
 
 
 func choose(i: int) -> void:
+	_advance_open = false
 	_page = 0
 	if level == null:
 		return
@@ -474,12 +580,14 @@ func choose(i: int) -> void:
 
 func reroll() -> void:
 	if level != null and level.reroll():
+		_advance_open = false
 		removing = false
 		_after()
 
 
 func skip() -> void:
 	if level != null and level.skip():
+		_advance_open = false
 		removing = false
 		_after()
 

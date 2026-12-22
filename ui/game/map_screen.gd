@@ -1696,6 +1696,8 @@ func _refresh_skills() -> void:
 			progress.custom_minimum_size.x = 150
 			_skills_box.add_child(progress)
 		_skills_box.add_child(_button("改星 · 择路免费" if RoleRules.route_free(_run) else "改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
+	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
+		_skills_box.add_child(_button("传动预览", func() -> void: _note(RoleRules.train_hint(_run)), 14))
 	elif _run.character_id == &"scavenger":
 		_skills_box.add_child(_button("拆分", _role_menu, 14))
 	if _run.skills == null:
