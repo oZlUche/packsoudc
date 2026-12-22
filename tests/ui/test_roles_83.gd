@@ -75,6 +75,15 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.check(target >= 0, "地图有后备候选")
 	if target < 0:
 		return
+	# 只留一个合法类型，扩大覆盖到不持观星时的单项情况。
+	var original_weights := r.events.rules.random_weights
+	var solo := String(Rules.star_pool(r, r.map.get_node(target))[0])
+	r.events.rules.random_weights = {solo: 1.0}
+	t.eq(Rules.options(r, r.map.get_node(target)).size(), 1, "只有一张合法候选")
+	m._role_menu()
+	t.check(m._view.star_forecast.is_empty(), "单项三解仍须确认后揭晓")
+	m.cancel_extract()
+	r.events.rules.random_weights = original_weights
 	var charges := Rules.stars(r)
 	var pool := Rules.star_pool(r, r.map.get_node(target))
 	var prefix := "地点 %d　" % target

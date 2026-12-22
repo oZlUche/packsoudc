@@ -72,6 +72,7 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+var marcus_opening_directions := {}
 var orion := false
 var libra := false
 var gear_cards := {}

@@ -128,9 +128,53 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
-		for rule_rt in owner.rules:
-			ctx.schedule_rule(owner, rule_rt as RuleRuntime)
+		ctx._schedule_opening(owner)
 	return ctx
+
+
+func _schedule_opening(owner: CombatantRuntime) -> void:
+	var directions := owner.marcus_opening_directions
+	var by_weapon := {}
+	if directions.size() > 1:
+		for rule_rt: RuleRuntime in owner.rules:
+			var uid := rule_rt.source_uid
+			if not directions.has(uid) or owner.stopped_uids.has(uid) or rule_rt.buff != null:
+				continue
+			if not rule_rt.rule.is_valid() or not rule_rt.rule.trigger.is_self_driven():
+				continue
+			var cadence := rule_rt.rule.cadence as CooldownCadence
+			if cadence == null:
+				continue
+			var at := cadence.next_time(RuleContext.create(self, owner, rule_rt), now)
+			if at == Cadence.NEVER:
+				continue
+			if not by_weapon.has(uid) or at < int(by_weapon[uid].at):
+				by_weapon[uid] = {"at": at, "rule": rule_rt}
+
+	var opening_orders := {}
+	if by_weapon.size() > 1:
+		var team: Array = by_weapon.values()
+		var earliest := int(team[0].at)
+		var orders: Array[int] = []
+		for pick: Dictionary in team:
+			earliest = mini(earliest, int(pick.at))
+			orders.append(pick.rule.order)
+		orders.sort()
+		team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var da := int(directions[a.rule.source_uid])
+			var db := int(directions[b.rule.source_uid])
+			return da < db or (da == db and a.rule.order < b.rule.order)
+		)
+		for i in team.size():
+			var rule_rt: RuleRuntime = team[i].rule
+			rule_rt.state[CooldownCadence.READY_AT] = earliest
+			opening_orders[rule_rt] = orders[i]
+
+	for rule_rt: RuleRuntime in owner.rules:
+		var original_order := rule_rt.order
+		rule_rt.order = int(opening_orders.get(rule_rt, original_order))
+		schedule_rule(owner, rule_rt)
+		rule_rt.order = original_order
 
 
 func opponent_of(rt: CombatantRuntime) -> CombatantRuntime:

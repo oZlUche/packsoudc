@@ -367,6 +367,13 @@ cards = {
 "qual": false,
 "role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
 },
+"card_marcus_opening": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
+},
 "card_marcus_steady": {
 "character": "marcus",
 "kind": "explore",

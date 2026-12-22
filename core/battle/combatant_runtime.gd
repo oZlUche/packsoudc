@@ -53,6 +53,7 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+var marcus_opening_directions := {}
 var orion := false
 var libra := false
 var gear_material_state: Dictionary = {}
@@ -137,6 +138,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.hold_rank = spec.hold_rank
 	rt.steady_uids = spec.steady_uids.duplicate()
 	rt.marcus_team = spec.marcus_team.duplicate(true)
+	rt.marcus_opening_directions = spec.marcus_opening_directions.duplicate()
 	rt.orion = spec.orion
 	rt.libra = spec.libra
 	rt.gear_cards = spec.gear_cards
