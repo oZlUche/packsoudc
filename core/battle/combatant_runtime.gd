@@ -50,6 +50,10 @@ var pendulum_cut: int = 0
 var pendulum_window: int = -1
 ## 校时台：本场开场先反摆（只在 [member pendulum_cut] 有效时生效）。
 var pendulum_reverse: bool = false
+## Q115：待补回预留护甲、到期时刻与是否已结算。
+var guardian_reserve: int = 0
+var guardian_reserve_due: int = -1
+var guardian_reserve_paid: bool = false
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
@@ -124,6 +128,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.taken_pct = spec.taken_pct     # 395
 	rt.pendulum_cut = spec.pendulum_cut
 	rt.pendulum_reverse = spec.pendulum_reverse
+	rt.guardian_reserve = spec.guardian_reserve
+	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
 	rt.meal_regen_hp = StatMath.from_float(spec.meal_regen_hp)     # 355：水果的每秒回血（独立一项）
 	rt.meal_regen_hp_pct = StatMath.from_float(spec.meal_regen_hp_pct / 100.0)
@@ -143,6 +149,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt._register(RuleRuntime.create(rule, 0, null, p_side))
 
 	rt._rebuild()
+	rt._apply_guardian_reserve_opening()
 	return rt
 
 
@@ -255,6 +262,45 @@ func aegis_value() -> int:
 ## 153：生效的那层格挡（最高；没有层 = 0）
 func block_effective_layer() -> int:
 	return maxi(0, int(block_layers[0]["value"])) if not block_layers.is_empty() else 0
+
+
+## Q115：开战前直接从当前护甲扣出预留部分；此时尚未绑定 BattleContext，不产生受伤、破甲或治疗触发。
+func _apply_guardian_reserve_opening() -> void:
+	if guardian_reserve <= 0:
+		return
+	var key: StringName = BattleStats.resource_of_max(BattleStats.MAX_ARMOR)
+	if key == &"" or not resources.has(key):
+		return
+	var current: int = resources.current(key)
+	var amount: int = mini(guardian_reserve, current)
+	if amount > 0:
+		resources.change(key, -amount, GuardianReserve.OPEN_REASON)
+
+
+## Q115：下一次要结算预留补甲的时刻；未启用、已结算或已死亡返回 -1。
+func next_guardian_reserve() -> int:
+	if guardian_reserve <= 0 or guardian_reserve_paid or dead or guardian_reserve_due < 0:
+		return -1
+	return guardian_reserve_due
+
+
+## Q115：到期一次补回预留量，按当时上限截断、溢出作废；实际变动走资源事实。
+func settle_guardian_reserve(ctx: BattleContext = null) -> int:
+	if guardian_reserve <= 0 or guardian_reserve_paid:
+		return 0
+	if ctx != null and ctx.now < guardian_reserve_due:
+		return 0
+	guardian_reserve_paid = true
+	if dead or not is_alive():
+		return 0
+	var key: StringName = BattleStats.resource_of_max(BattleStats.MAX_ARMOR)
+	if key == &"" or not resources.has(key):
+		return 0
+	var room: int = maxi(0, resources.maximum(key) - resources.current(key))
+	var amount: int = mini(guardian_reserve, room)
+	if amount <= 0:
+		return 0
+	return resources.change(key, amount, GuardianReserve.SETTLE_REASON)
 
 
 #region 标准轴

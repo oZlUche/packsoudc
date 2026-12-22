@@ -131,6 +131,11 @@ var hourglass_station: Dictionary = {}:
 	set(v):
 		hourglass_station = v
 		queue_redraw()
+## Q115 废墟铆钉架：{"id": 点 id, "used": 已卸扣, "label": 实值说明}
+var guardian_rack: Dictionary = {}:
+	set(v):
+		guardian_rack = v
+		queue_redraw()
 var reachable: Dictionary = {}:
 	set(v):
 		reachable = v
@@ -1067,6 +1072,14 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var station_color := UiPalette.GOOD.darkened(0.28) if station_used else UiPalette.GOOD
 		_tag_queue.append([station_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), station_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if station_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(station_color, 0.55 if station_used else 0.9), 2.0, true)
+	if not guardian_rack.is_empty() and int(guardian_rack.get("id", -1)) == n.id:
+		var rack_used: bool = bool(guardian_rack.get("used", false))
+		var rack_text: String = String(guardian_rack.get("label", ""))
+		if rack_text == "":
+			rack_text = UiText.pick({"zh": "已卸扣 · 补甲改在第 10 秒", "en": "Unlatched · armor at second 10"}) if rack_used else UiText.pick({"zh": "卸扣点", "en": "Guardian Rack"})
+		var rack_color: Color = UiPalette.STAMINA.darkened(0.28) if rack_used else UiPalette.STAMINA
+		_tag_queue.append([rack_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), rack_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if rack_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(rack_color, 0.55 if rack_used else 0.9), 2.0, true)
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type

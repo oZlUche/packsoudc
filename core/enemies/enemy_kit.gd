@@ -145,6 +145,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_damage(spec, content)
 	scale_speed(spec, content)
 	apply_reinforce(spec, content)
+	GuardianReserve.configure_spec(spec, content)
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)
@@ -292,4 +293,7 @@ static func summary(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	# 126：身上带的非战斗道具（必掉）
 	if carried > 0:
 		line += UiText.t("enemy.carried") % carried
+	var reserve_line: String = GuardianReserve.display_text(spec, content)
+	if reserve_line != "":
+		line += "\n" + reserve_line
 	return line

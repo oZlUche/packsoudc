@@ -66,7 +66,7 @@ static func message(run: RunState, node: MapNode, phase: int, spec: CombatantSpe
 	if spec == null:
 		return ""
 	# 先取事实；缺失事实时两个阶段都不显示
-	var fact: Dictionary = _fact(run, spec)
+	var fact: Dictionary = _fact(run, spec, node)
 	if fact.is_empty():
 		return ""
 	if phase == 1:
@@ -91,8 +91,8 @@ static func _clue(sign: String) -> Dictionary:
 	return {}
 
 
-# 阶段 2：对手名 + 单条战术事实；缺失则返回空字典
-static func _fact(run: RunState, spec: CombatantSpec) -> Dictionary:
+# 阶段 2：对手名 + 分开的战术事实；缺失则返回空字典
+static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> Dictionary:
 	match run.sign_enemy:
 		"core_guardian":
 			# 开场物理格挡，必须为正数
@@ -100,10 +100,13 @@ static func _fact(run: RunState, spec: CombatantSpec) -> Dictionary:
 			if not (block > 0.0):
 				return {}
 			var n: String = str(block)
-			return {
-				"zh": "核心守卫：开场物理格挡 %s" % n,
-				"en": "Core Guardian: opens with %s physical block" % n,
-			}
+			var zh: String = "核心守卫：开场物理格挡 %s" % n
+			var en: String = "Core Guardian: opens with %s physical block" % n
+			var reserve_text: String = GuardianReserve.display_text(spec, node.content) if node != null else ""
+			if reserve_text != "":
+				zh += " · " + reserve_text
+				en += " · " + reserve_text
+			return {"zh": zh, "en": en}
 		"grand_magus":
 			# 法杖按循环顺序的第一枚晶石元素
 			var crystals: Array[Dictionary] = RuinsCore.crystals(spec, run.items)
