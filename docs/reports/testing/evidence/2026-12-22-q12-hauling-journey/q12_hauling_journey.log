@@ -1,0 +1,20 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q12_hauling_journey」的套件：1 个
+Q12 false funds=1300 insight=7 mats=[9, 10, 11] gear=[12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+Q12 prep andreus { "weight": 68, "cap": 55, "level": 1, "rules": (res://data/encumbrance_rules/standard.tres):<Resource#-9223370658589680465> } funds=1300
+Q12 map 5 gear=[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] regen=7.2 cap=55 weight=68
+Q12 route 1 -> 20
+Q12 stored { "moved": 19, "left": 0, "stuck": "", "stuck_names": [] } funds=1300 gear=[31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+Q12 true funds=1300 insight=7 mats=[9, 10, 11] gear=[12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+Q12 prep andreus { "weight": 68, "cap": 62, "level": 0, "rules": (res://data/encumbrance_rules/standard.tres):<Resource#-9223370658589680465> } funds=600
+Q12 map 5 gear=[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] regen=8.0 cap=62 weight=68
+Q12 route 1 -> 20
+Q12 stored { "moved": 19, "left": 0, "stuck": "", "stuck_names": [] } funds=600 gear=[31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+最慢套件（仅计方法执行时间）
+  9913.3 ms  72 项  res://tests/ui/test_q12_hauling_journey.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  72 项断言，1 个套件，耗时 10542 ms
+======================================================
