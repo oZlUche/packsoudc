@@ -72,15 +72,25 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var out := {COUNTDOWN: -1, ACTIONS: 0, STEPS: intents.size(), DISTANCE: 0, DISCOVERIES: 0, EXPLORATION: 0, LOAD_MULT: maxi(1, travel.action_cost_mult), VITALITY: 0, VITALITY_MAYBE: 0,
 		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String]}
 	var start_total := total
+	var cd := CountdownModule.of(run)
+	var appointment_used := travel.appointment_used
+	var appointment_refund := 0
 	total += wait_cost
 	for i in path.size():
 		var to := path[i]
 		var stops: Array[int] = []
 		if wait_cost == 0:
 			var intent := intents[i]
+			var dest_node := run.map.get_node(to)
+			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
+			var step_start := total
 			var bill := travel.quote(intent, paid)
 			paid = bill.paid
 			total += int(bill.actions)
+			var step_end := total
+			if cd != null and cd.has_countdown() and dest_node != null and intent.kind == MoveIntent.STEP and first_visit and dest_node.content != null and dest_node.content.get("recharted", false) == true and int(bill.actions) > 0 and appointment_used < cd.appointment_rank():
+				appointment_refund += int(cd.spent_delta(step_start, step_end))
+				appointment_used += 1
 			out[DISTANCE] += int(bill.distance)
 			out[EXPLORATION] += MapTravel.register_arrival(intent, seen)
 			stops.append_array(intent.passes_through)
@@ -105,9 +115,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 		out[ITEM_LAYER] = 0
 		out[LOAD_MULT] = 1
 	out[ACTIONS] = total - start_total
-	var cd := CountdownModule.of(run)
 	if cd != null and cd.has_countdown():
-		out[COUNTDOWN] = cd.spent_at(total) - cd.spent_at(start_total)
+		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - appointment_refund)
 	out[HUNTERS] = _hunters_near(run, path)
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]

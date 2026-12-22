@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_appointment",
+  "display_name": "赴约",
+  "display_names": {
+    "en": "Rendezvous"
+  },
+  "tags": [
+    "card_astrologer_appointment"
+  ]
+}

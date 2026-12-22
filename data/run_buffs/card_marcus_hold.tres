@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_p7q02"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_8chq4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_lib4h"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_0f0uu"]
+
+[resource]
+script = ExtResource("4_0f0uu")
+id = &"card_marcus_hold"
+display_name = "坚守"
+display_names = {
+"en": "Stand Firm"
+}
+tags = Array[StringName]([&"card_marcus_hold"])

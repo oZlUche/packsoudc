@@ -13,6 +13,13 @@ battle = {
 "hunter": 20
 }
 cards = {
+"card_astrologer_appointment": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每图每层可返还一次徒步首访自己改星地点的移动倒计时费用。免费步不占次数。"
+},
 "card_astrologer_colors": {
 "character": "astrologer",
 "kind": "explore",
@@ -104,6 +111,13 @@ cards = {
 "qual": false,
 "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
 },
+"card_brutus_reserve": {
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "开战时每颗剩余探索体力提供最大生命0.5%的临时护甲，每层分别计算。"
+},
 "card_brutus_return_guard": {
 "character": "brutus",
 "kind": "explore",
@@ -117,6 +131,13 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "占至少四格的武器自主发动时，每层返还实付耐力的百分之八，最多五层。"
+},
+"card_brutus_unload": {
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "每战首次武器自主出手实付耐力后，每层恢复开战负重20%的耐力。负重最多计至额定。"
 },
 "card_carry": {
 "kind": "explore"
@@ -173,6 +194,13 @@ cards = {
 "qual": false,
 "role_text": "连续自主发动不同武器，后者每层返还实付耐力的5%。"
 },
+"card_marcus_hold": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "每次实际格挡后，每层恢复格挡量10%的耐力。庇护不计。"
+},
 "card_marcus_march": {
 "character": "marcus",
 "kind": "explore",
@@ -187,12 +215,26 @@ cards = {
 "qual": false,
 "role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
 },
+"card_marcus_steady": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "与军功牌共边的每件武器，本战首次直接攻击每层提高10%伤害。"
+},
 "card_mechanist_bidirectional": {
 "character": "mechanist",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "从动件受驱时也能按自身节奏发动。"
+},
+"card_mechanist_charge": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "主动件计划间隔超过0.6秒后，每多1.2秒，从动件主属性翻倍。换挡合计两拍，缺耐等待不计。"
 },
 "card_mechanist_clutch": {
 "character": "mechanist",
@@ -235,6 +277,13 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "本轮从动件缺耐时，轮末每级返还主动件实付耐力的百分之二十五，每轮一次。"
+},
+"card_mechanist_relay": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本轮从动件全部调用成功，发起调用的主动件下一次自主间隔缩短10%。不累乘。"
 },
 "card_mechanist_repeat": {
 "character": "mechanist",

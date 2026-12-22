@@ -15,6 +15,55 @@
     30
   ],
   "cards": {
+    "card_marcus_steady": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 0,
+      "role_text": "与军功牌共边的每件武器，本战首次直接攻击每层提高10%伤害。"
+    },
+    "card_marcus_hold": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 0,
+      "role_text": "每次实际格挡后，每层恢复格挡量10%的耐力。庇护不计。"
+    },
+    "card_astrologer_appointment": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": false,
+      "max": 3,
+      "role_text": "每图每层可返还一次徒步首访自己改星地点的移动倒计时费用。免费步不占次数。"
+    },
+    "card_mechanist_charge": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": true,
+      "max": 0,
+      "role_text": "主动件计划间隔超过0.6秒后，每多1.2秒，从动件主属性翻倍。换挡合计两拍，缺耐等待不计。"
+    },
+    "card_mechanist_relay": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": true,
+      "max": 0,
+      "role_text": "本轮从动件全部调用成功，发起调用的主动件下一次自主间隔缩短10%。不累乘。"
+    },
+    "card_brutus_unload": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "每战首次武器自主出手实付耐力后，每层恢复开战负重20%的耐力。负重最多计至额定。"
+    },
+    "card_brutus_reserve": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "开战时每颗剩余探索体力提供最大生命0.5%的临时护甲，每层分别计算。"
+    },
     "card_scavenger_again": {
       "kind": "explore",
       "character": "scavenger",

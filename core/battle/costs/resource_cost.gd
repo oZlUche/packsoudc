@@ -98,6 +98,12 @@ func pay(ctx: RuleContext) -> void:
 			if pct > 0:
 				var refund := StatMath.mul(paid_stamina, StatMath.from_percent(pct))
 				ctx.owner.resources.change(resource_key, refund, &"brutus_swing")
+		if ctx.kind == RuleEngine.KIND_AUTO and paid_stamina > 0 and ctx.owner.unload_fp > 0 and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon"):
+			var unload_gain := ctx.owner.unload_fp
+			ctx.owner.unload_fp = 0
+			var room := maxi(0, ctx.owner.resources.maximum(resource_key) - ctx.owner.resources.current(resource_key))
+			if room > 0:
+				ctx.owner.resources.change(resource_key, mini(unload_gain, room), &"brutus_road_unload")
 
 
 func trace_info(ctx: RuleContext) -> Dictionary:
