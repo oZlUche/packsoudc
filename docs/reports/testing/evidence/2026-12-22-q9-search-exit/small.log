@@ -1,0 +1,34 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q9_search_exit」的套件：1 个
+Q9 scan begin scale=small max_seeds=900 scan_budget_ms=60000
+Q9 seed=1 rejected=no_reachable_pair
+Q9 seed=2 rejected=no_reachable_pair
+Q9 seed=3 rejected=no_reachable_pair
+Q9 candidate seed=6 entry=9 search=1 bounce=16
+Q9 seed=6 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=14 entry=4 search=3 bounce=12
+Q9 seed=14 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=29 entry=6 search=14 bounce=5
+Q9 seed=29 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 seed=50 rejected=no_reachable_pair
+Q9 candidate seed=54 entry=5 search=13 bounce=6
+Q9 seed=54 calibration failed status=unsuitable why=bounce type unsafe
+Q9 candidate seed=64 entry=2 search=3 bounce=11
+Q9 seed=64 calibration failed status=unsuitable why=safe route to closing exit missing
+Q9 candidate seed=65 entry=4 search=3 bounce=12
+Q9 seed=65 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 candidate seed=73 entry=8 search=17 bounce=9
+Q9 formal attempt cap reached=6
+Q9 filter stats={ "seeds_checked": 73, "base_candidates": 7, "formal_attempts": 6, "calib_ok": 0, "calib_fail": 6, "control_ok": 0, "control_fail": 0, "second_ok": 0, "second_fail": 0, "violations": 0, "no_reachable_pair": 66, "elapsed_ms": 10307 } stopped=false
+Q9 unresolved first_divergence=seed 6 calibration: alternate open exit route missing
+最慢套件（仅计方法执行时间）
+  10316.4 ms  0 项  res://tests/ui/test_q9_search_exit.gd
+跳过 0，未覆盖 2
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] Q9 未形成可复验对照，停止于未验证：seed 6 calibration: alternate open exit route missing
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+======================================================
