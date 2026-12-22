@@ -90,6 +90,16 @@ var hourglass_station_node := -1
 var hourglass_station_core := -1
 var hourglass_station_used := false
 var hourglass_station_reason := ""
+## Q115 废墟铆钉架：本局唯一卸扣点 / 对应核心 / 已用 / 到达事实；没有合法点保持 -1。
+var guardian_rack_node := -1
+var guardian_rack_core := -1
+var guardian_rack_used := false
+var guardian_rack_reason := ""
+var rack_destination := false
+var guardian_rack_invalid_save := false
+## 仅供选出生点时校验战前最终配装，随即丢弃。
+var guardian_original := {}
+var guardian_reserve_reason := ""
 ## Q44：本章原地休整已用。新局 false；老档没有这个字段 = true（旧局不补送次数）。
 var field_rest_used := false
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
@@ -401,6 +411,8 @@ func pick_spawn(id: int) -> bool:
 			library = InvertedLibrary.offer(self, library_learned)
 		race = SupplyRace.offer(self)
 		HourglassStation.choose(self)
+		GuardianRack.choose(self)
+		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
 	return true
@@ -433,6 +445,7 @@ func step_to(id: int, passing := false) -> bool:
 	if not passing and ((not library.is_empty() and id in library.nodes) or id == race.get("target",-1)):
 		library_destination = id
 	station_destination = not passing and id == hourglass_station_node
+	rack_destination = not passing and id == guardian_rack_node
 	var ok := travel.step_to(id)
 	if ok:
 		_after_move(was_visited, &"step")
@@ -443,6 +456,7 @@ func step_to(id: int, passing := false) -> bool:
 ## 顺序不能动：leaving 必须在 _forget_handled 之后、真正动身之前。返回目的地 [param to_id] 走过没有
 func _leave_current(to_id: int) -> bool:
 	library_destination = -1
+	rack_destination = false
 	station_destination = false
 	settle_sign_arrival()
 	_sign_arrival = -1
@@ -1723,6 +1737,7 @@ func _wire_events() -> void:
 	events = NodeEvents.new(map)
 	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool):
 		library_destination = -1
+		rack_destination = false
 		station_destination = false)
 	events.battle_skipped.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_retreated.connect(func(_n: MapNode): library_destination = -1)
@@ -2091,6 +2106,10 @@ func to_dict() -> Dictionary:
 		if station_destination:
 			out["station_destination"] = true
 		out["hourglass_station"] = [hourglass_station_node, hourglass_station_core, 1 if hourglass_station_used else 0]
+	if guardian_rack_node >= 0 and not is_over() and not boss_cleared:
+		if rack_destination:
+			out["rack_destination"] = true
+		out["guardian_rack"] = [guardian_rack_node, guardian_rack_core, 1 if guardian_rack_used else 0]
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
 	if loot_commits > 0:
@@ -2219,6 +2238,25 @@ static func from_dict(
 				s.hourglass_station_used = hourglass_station_vals[2] != 0
 		else:
 			s.hourglass_station_invalid_save = true
+	if d.has("guardian_rack"):
+		var guardian_rack_raw: Variant = d.get("guardian_rack")
+		if guardian_rack_raw is Array and (guardian_rack_raw as Array).size() == 3:
+			var guardian_rack_ok: bool = true
+			var guardian_rack_vals: Array[int] = []
+			for i in 3:
+				var value: Variant = (guardian_rack_raw as Array)[i]
+				if typeof(value) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(value)) or float(value) != floorf(float(value)):
+					guardian_rack_ok = false
+					break
+				guardian_rack_vals.append(int(value))
+			if not guardian_rack_ok or guardian_rack_vals[2] not in [0, 1]:
+				s.guardian_rack_invalid_save = true
+			else:
+				s.guardian_rack_node = guardian_rack_vals[0]
+				s.guardian_rack_core = guardian_rack_vals[1]
+				s.guardian_rack_used = guardian_rack_vals[2] != 0
+		else:
+			s.guardian_rack_invalid_save = true
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
@@ -2245,6 +2283,9 @@ static func from_dict(
 	HourglassStation.sanitize(s)
 	if s.hourglass_station_node >= 0 and s.hourglass_station_node == s.travel.current_id:
 		s.station_destination = d.get("station_destination") is bool and d.station_destination
+	GuardianRack.sanitize(s)
+	if s.guardian_rack_node >= 0 and s.guardian_rack_node == s.travel.current_id:
+		s.rack_destination = d.get("rack_destination") is bool and d.rack_destination and GuardianRack.is_at_station(s)
 	if d.get("module_skipped") is Dictionary:
 		for key in d.module_skipped:
 			s._skipped[String(key)] = clampi(int(d.module_skipped[key]), 0, s._clock_total())
@@ -2315,6 +2356,7 @@ static func from_dict(
 			"content": (content as Dictionary).duplicate(true) if content is Dictionary else {}, "kind": String(pb.get("kind", "node")),
 			"loss_cost": int(pb.get("loss_cost", NodeEvents.LOSS_DEFAULT))}     # 审查 B1：搜索遇敌无代价（0）读档后不能变回默认
 		HourglassStation.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
+		GuardianRack.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 	var pr = ev.get("pending_ransom", {})
 	if pr is Dictionary and not (pr as Dictionary).is_empty() and pr.has("node"):
 		var rc = pr.get("content", {})

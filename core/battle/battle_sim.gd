@@ -95,9 +95,13 @@ static func _next_instant(ctx: BattleContext) -> int:
 	if sys >= 0 and (best < 0 or sys < best):
 		best = sys
 	for rt in ctx.sides:
-		var expiry := (rt as CombatantRuntime).next_expiry()
+		var owner: CombatantRuntime = rt as CombatantRuntime
+		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
+		var reserve_due: int = owner.next_guardian_reserve()
+		if reserve_due >= 0 and (best < 0 or reserve_due < best):
+			best = reserve_due
 	return best
 
 
@@ -129,6 +133,14 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 					ctx, owner, RuleRuntime.create(null, 0, buff, owner.side)
 				))
 	ctx.drain()
+
+	# Q115：同刻原有系统与到期结算之后、任何出手之前结算预留补甲。
+	for rt in ctx.sides:
+		var reserve_owner: CombatantRuntime = rt as CombatantRuntime
+		var reserve_due: int = reserve_owner.next_guardian_reserve()
+		if reserve_due >= 0 and reserve_due <= ctx.now and _both_alive(ctx):
+			reserve_owner.settle_guardian_reserve(ctx)
+			ctx.drain()
 
 	# 弹出所有已到时刻的自发型规则。
 	#

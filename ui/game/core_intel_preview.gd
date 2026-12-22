@@ -19,8 +19,8 @@ static func describe(run: RunState, node: MapNode) -> String:
 		var clue := Signs.message(run, node, stage, spec)
 		if clue != "":
 			lines.append(clue)
-	for line in [defenses(spec), reinforcement(run, node, spec)]:
-		if line != "":
+	for line in [defenses(spec), GuardianReserve.display_text(spec, node.content), reinforcement(run, node, spec)]:
+		if line != "" and not "\n".join(lines).contains(line):
 			lines.append(line)
 	var pendulum := pendulum_rule(spec)
 	if pendulum != "":

@@ -14,6 +14,10 @@ var taken_pct: float = 0.0
 var pendulum_cut: int = 0
 ## 校时台：本局逆摆监工开场先反摆（默认正摆）。
 var pendulum_reverse: bool = false
+## Q115：开战时从护甲资源中预留的固定点量；到期补回，至多补回这份且不超上限。
+var guardian_reserve: int = 0
+## 到期时刻（固定点时间）；-1 = 未启用。
+var guardian_reserve_due: int = -1
 ## 210：免疫的状态 id —— [method CombatantRuntime.apply_buff] 直接不叠（机关不流血不中毒）
 var immune_buffs: Array[StringName] = []
 ## 281：只受这一种伤害（[DamageResolver] 第 3 步之后判）；空 = 不限
