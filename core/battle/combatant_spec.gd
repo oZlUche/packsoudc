@@ -52,6 +52,14 @@ var axes: Dictionary = {}
 var baseline: StatSet = null
 ## 按 source_uid 升序，顺序稳定
 var items: Array[CompiledItem] = []
+var star_discount := {}
+var stream_heal := 0
+var gear_cards := {}
+var gear_drives: Dictionary = {}
+var gear_period: Dictionary = {}
+var gear_bonus: Dictionary = {}
+var gear_preload := false
+var gear_discount := 0
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []

@@ -173,7 +173,12 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":
 				continue
-			r.carried.append(item)
+			for unit in preload("res://core/run/scavenger_bundle.gd").unpack(item):
+				r.carried.append(unit)
+				if unit.uid != item.uid:
+					var source: Dictionary = state.item_sources.get(str(unit.uid), {"source": "found"}).duplicate(true)
+					source["target"] = "carried"
+					r.destinations[unit.uid] = source
 			if not item.def.is_bullion():     # 244：金银是花钱买的，不算搜刮成绩（钱照样回仓库）
 				r.value += ItemValue.of_in(item, state.board)     # 209：百宝囊里的按倍率
 				r.loot_net += ItemValue.net_in(item, state.board)     # 319：扣掉本金
@@ -183,9 +188,9 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "entrusted":
 				continue
-			r.safe_items.append(item)
+			r.safe_items.append_array(preload("res://core/run/scavenger_bundle.gd").unpack(item))
 			if not item.def.is_bullion():     # 244：同上
-				r.safe_value += ItemValue.of(item.def)
+				r.safe_value += ItemValue.of(item.def) * (item.stack_count() if item.state.has("bundle_members") else 1)
 				r.safe_net += ItemValue.net_in(item, null)     # 319
 			r.safe_layout.append({"def": item.def, "origin": item.origin, "rotation": item.rotation})
 	return r

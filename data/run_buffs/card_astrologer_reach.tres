@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_hoigc"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_8v4ft"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_l20hs"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_qcw4k"]
+
+[resource]
+script = ExtResource("4_qcw4k")
+id = &"card_astrologer_reach"
+display_name = "远引"
+display_names = {
+"en": "Far Reach"
+}
+tags = Array[StringName]([&"card_astrologer_reach"])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_2sshb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_a7x3c"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_3wbro"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_cedwi"]
+
+[resource]
+script = ExtResource("4_cedwi")
+id = &"card_astrologer_triad"
+display_name = "三解"
+display_names = {
+"en": "Three Fates"
+}
+tags = Array[StringName]([&"card_astrologer_triad"])

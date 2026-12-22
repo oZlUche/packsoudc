@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_gkl8e"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ixgj4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_82ika"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_hwiqw"]
+
+[resource]
+script = ExtResource("4_hwiqw")
+id = &"card_mechanist_pawl"
+display_name = "棘爪"
+display_names = {
+"en": "Pawl"
+}
+tags = Array[StringName]([&"card_mechanist_pawl"])

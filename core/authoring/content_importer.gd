@@ -1908,7 +1908,16 @@ static func import_character(data: Dictionary, ctx: Context, report: ImportRepor
 	_check_character_board(def, ctx, report)
 	if def.carry_max_items < -1 or def.carry_rarity_cap < -1:
 		report.error("carry_max_items", "上限只能是 -1（不限）或非负数")
-	if def.starting_bags.is_empty():
+	if not def.loan_kit.is_empty() and not ctx.items.is_empty():
+		var grid := GridInventory.new(def.board_size, 0, true)
+		for entry in def.loan_kit:
+			var item: ItemDef = ctx.items.get(StringName(entry.get("id", "")))
+			var at := Vector2i(entry.get("x", -1), entry.get("y", -1))
+			if item == null or item.is_sealed() or not grid.place(ItemInstance.create(item), at):
+				report.error("loan_kit", "配发不存在、已封存或无法按顺序摆入")
+		if not def.fixed_items.is_empty() or not def.board_mask.is_empty():
+			report.error("loan_kit", "配发不能和固定物或缺格混用")
+	if def.starting_bags.is_empty() and def.loan_kit.is_empty():
 		report.error("starting_bags", "至少一个初始包：棋盘上只有包里的东西参战（3.2），没有包一格都用不了")
 	for key in def.base_stats:
 		if not (def.base_stats[key] is float or def.base_stats[key] is int):

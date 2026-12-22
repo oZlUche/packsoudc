@@ -335,8 +335,6 @@ func god() -> StringName:
 
 ## 388：奉的神此刻有没有能出的质变牌（没写牌、都拿完了 = 质变位改为多选一张通用牌）
 func has_qual_pool() -> bool:
-	if god() == &"":
-		return false
 	var r := rules()
 	for cid in r.card_ids():
 		if r.is_qual(cid) and eligible(cid):
@@ -463,7 +461,8 @@ func reroll() -> bool:
 		return false
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
-	offer_ids = _draw(offer_ids.size(), avoid, offer_qual, _repick_mode() == REPICK_BASE)
+	var n := offer_ids.filter(func(id: String) -> bool: return not rules().card(StringName(id)).has("character")).size()
+	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE)
 	level_changed.emit()
 	return true
 
@@ -478,9 +477,15 @@ func remove(i: int) -> bool:
 	removals_used += 1
 	var gone := offer_ids[i]
 	removed.append(gone)
+	if rules().card(StringName(gone)).has("character"):
+		offer_ids.remove_at(i)
+		if offer_ids.is_empty():
+			offer_ids = _draw(_choices_for(offer_qual), [], offer_qual)
+		level_changed.emit()
+		return true
 	var keep: Array[String] = offer_ids.duplicate()
 	keep.remove_at(i)
-	var fill := _draw(1, keep, offer_qual, _repick_mode() == REPICK_BASE)
+	var fill := _draw(1, keep, offer_qual, _repick_mode() == REPICK_BASE, true)
 	if fill.is_empty() or keep.has(fill[0]):     # 池里没别的了：空着，不和留下的重样
 		offer_ids.remove_at(i)
 	else:
@@ -545,6 +550,11 @@ func taken_list() -> Array[Dictionary]:
 func eligible(card_id: StringName) -> bool:
 	var r := rules()
 	var row := r.card(card_id)
+	if row.has("character"):
+		if _run == null or _run.character_id != StringName(row.character):
+			return false
+		if (r.is_qual(card_id) or row.has("after")) and god() != &"":
+			return false
 	if row.is_empty() or removed.has(String(card_id)) or bool(row.get("hidden", false)):
 		return false     # hidden：不进牌池（初种的后几阶、继续培育 / 采摘）
 	if _run != null and not _run.buff_defs.is_empty() and not _run.buff_defs.has(card_id):
@@ -600,7 +610,7 @@ func _requires_met(req: StringName) -> bool:
 ## 抽 [param n] 张不重样的（不抽 [param avoid] 里的；能出的不够就有几张给几张，避开的也拿来补）。
 ## [param qual] 质变位：奉的神有质变牌就只从它的质变牌里抽，否则当普通选牌（只出通用牌）。
 ## 普通选牌奉神时通用牌 + 这位神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22）
-func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false) -> Array[String]:
+func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, filling: bool = false) -> Array[String]:
 	var r := rules()
 	if god_only and not qual:
 		var got := _draw_god_bases(n, avoid)
@@ -614,8 +624,13 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	var pool: Array[String] = []
 	var spare: Array[String] = []
 	var gods: Array[String] = []
+	var role: Array[String] = []
 	for cid in r.card_ids():
 		if not eligible(cid) or r.is_qual(cid) != use_quals:
+			continue
+		if r.card(cid).has("character"):
+			if not generic_only and not god_only:
+				role.append(String(cid))
 			continue
 		var godly := r.god_of(cid) != &""
 		if generic_only and godly:
@@ -642,6 +657,8 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 			out[out.size() - 1] = left_gods[_weighted(left_gods, rng)]
 	if not use_quals and not generic_only and not out.is_empty():
 		_ensure_guaranteed(out, pool, rng)
+	if not filling:
+		out.append_array(role)
 	return out
 
 
@@ -750,6 +767,8 @@ func defs() -> Array:
 
 ## 牌面上的那一行：普通牌照 buff 的效果说明；元素回响和一次性的牌效果在这里拼，文案写在代码里
 func card_text(card_id: StringName) -> String:
+	if rules().card(card_id).has("role_text"):
+		return rules().card(card_id).role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
 	var r := rules()
@@ -973,6 +992,10 @@ func pause_changed() -> void:
 func _on_moved(intent: MoveIntent, _first: bool) -> void:
 	if paused or _run == null or _run.map == null or not _run.map.has_node(intent.to_id):
 		return
+	if _first:
+		preload("res://core/run/role_rules.gd").first_step(_run, intent)
+	else:
+		preload("res://core/run/role_rules.gd").revisit(_run, intent)
 	var tier := _run.map.get_node(intent.to_id).tier
 	if tier > depth_reached:
 		var rings := tier - maxi(0, depth_reached)
@@ -983,6 +1006,8 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 	if paused:
 		return
+	if session != null and not session.detached and _run.character_id == &"scavenger":
+		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
 	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点
 		session.extra_searches += pending_searches

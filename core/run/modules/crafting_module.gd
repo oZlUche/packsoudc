@@ -69,6 +69,8 @@ func partner_ok(a: ItemInstance, b: ItemInstance) -> bool:
 		return false
 	if a == null or b == null or a == b or a.def == null or b.def == null or _run == null:
 		return false
+	if a.state.has("bundle_members") or b.state.has("bundle_members"):
+		return false # 先拆摞，避免把整摞当单件消耗。
 	if a.def.is_commission() or b.def.is_commission():     # 336：委托物不参与合成
 		return false
 	if not Fusion.spendable(_run.board, a) or not Fusion.spendable(_run.board, b):

@@ -1687,6 +1687,10 @@ func _refresh_skills() -> void:
 	if _skills_box == null or _run == null:
 		return
 	UiTheme.clear_children(_skills_box)
+	if _run.character_id == &"astrologer":
+		_skills_box.add_child(_button("改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
+	elif _run.character_id == &"scavenger":
+		_skills_box.add_child(_button("拆分", _role_menu, 14))
 	if _run.skills == null:
 		return
 	for s in _run.skills.active_skills():
@@ -2418,3 +2422,58 @@ func replay_coach(kind: StringName) -> void:
 func _on_refused(_intent: MoveIntent, why: String, code: StringName) -> void:
 	_say("走不了：" + why)
 	_hud_host.notice(UiText.t("notice.not_adjacent" if code == MapTravel.NOT_ADJACENT else "notice.cannot_move"))
+
+
+const RoleRules = preload("res://core/run/role_rules.gd")
+const ROLE_TYPES := {&"battle": "战斗", &"shop": "商店", &"search": "搜索", &"rest": "休息", &"event": "事件"}
+
+
+func _role_menu() -> void:
+	if not _map_available():
+		return
+	var star := _run.character_id == &"astrologer"
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel("改星 · 选择前路" if star else "拆分 · 零件留在脚下", 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(430, 280)
+	col.add_child(scroll)
+	var list := _vbox(6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	if star:
+		for id in RoleRules.targets(_run):
+			var node := _run.map.get_node(id)
+			var options := RoleRules.options(_run, node)
+			for i in options.size():
+				var target := String(ROLE_TYPES[options[i]]) if RoleRules.rank(_run, "oracle") > 0 or options.size() > 1 else "随机替换"
+				var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], target]
+				list.add_child(_button(caption, _role_apply.bind(true, id, i), 14))
+	else:
+		list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
+		for it: ItemInstance in _run.board.items():
+			if RoleRules.can_salvage(_run, it):
+				var parts: Array[String] = []
+				for id in RoleRules.products(_run, it):
+					parts.append(Names.of(_run.items.get_def(id)))
+				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
+				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
+	if list.get_child_count() == (0 if star else 1):
+		list.add_child(_label("没有可改的地点或次数已用完" if star else "背包内没有可拆分的自有物品", 14, UiPalette.DIM))
+	col.add_child(_button("取消", cancel_extract, 14))
+
+
+func _role_apply(star: bool, id: int, index: int) -> void:
+	cancel_extract()
+	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
+		return
+	var ok := RoleRules.rechart(_run, id, index) if star else RoleRules.salvage(_run, id)
+	if ok:
+		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(_run.map.get_node(id))]] if star else "拆分完成，零件已放在脚下")
+		if not flow.save():
+			_say("本次操作尚未保存，请重试保存")
+		refresh()
+	else:
+		_say("当前无法操作")

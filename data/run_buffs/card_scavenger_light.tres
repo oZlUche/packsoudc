@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_s8ck6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_25gws"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_055nm"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_xmje6"]
+
+[resource]
+script = ExtResource("4_xmje6")
+id = &"card_scavenger_light"
+display_name = "轻装打包"
+display_names = {
+"en": "Light Packing"
+}
+tags = Array[StringName]([&"card_scavenger_light"])

@@ -25,6 +25,7 @@ var depth: float = 0.0
 ## 遭遇时造敌人内容：`Callable() -> Dictionary`。没设 = 这一章没有敌人池，遭遇掷中也只是空手而归
 var encounter_builder: Callable = Callable()
 
+var sample_owner: WeakRef
 var searches_done: int = 0
 ## 这个会话里找到过的全部（拿走了也还在这里记着）
 var found: Array[StringName] = []
@@ -146,7 +147,7 @@ func search() -> Dictionary:
 		if got.is_empty():
 			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow)
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, sample_owner.get_ref() if sample_owner != null else null)
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -307,7 +308,7 @@ static func floor_text(p_floor: Array[int]) -> String:
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = []
+	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = [], owner: RunState = null
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
@@ -323,6 +324,9 @@ static func draw_items(
 			if in_kind(p_items.get_def(cands[j]), p_only):
 				kind_c.append(cands[j])
 	var kind_w := item_weights(kind_c, p_rules, p_items, p_depth, danger, p_produce)
+	if owner != null:
+		preload("res://core/run/role_rules.gd").adjust(owner, cands, weights, p_only.is_empty())
+		preload("res://core/run/role_rules.gd").adjust(owner, kind_c, kind_w, false)
 	var n := p_rng.randi_range(p_rules.items_per_search.x, p_rules.items_per_search.y)
 	if not p_floor.is_empty():
 		n = maxi(n, p_floor.size())

@@ -26,6 +26,8 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 	var from_stats := ctx.item_stat(key, -1)
 	var period := from_stats if from_stats > 0 else StatMath.from_float(base)
 	period = maxi(MIN_PERIOD, period)
+	if ctx.owner.gear_period.has(ctx.source_uid()):
+		period = maxi(1, roundi(period * float(ctx.owner.gear_period[ctx.source_uid()])))
 	if not use_haste:
 		return period
 	var rate := maxi(1, ctx.item_stat(BattleStats.HASTE, StatMath.ONE))
@@ -37,7 +39,10 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 func next_time(ctx: RuleContext, now: int) -> int:
 	var st := ctx.state()
 	if not st.has(READY_AT):
-		st[READY_AT] = now + _duration(ctx)
+		var first := _duration(ctx)
+		if ctx.owner.gear_preload and ctx.owner.gear_period.has(ctx.source_uid()):
+			first = maxi(1, roundi(first * 0.5))
+		st[READY_AT] = now + first
 	return int(st[READY_AT])
 
 

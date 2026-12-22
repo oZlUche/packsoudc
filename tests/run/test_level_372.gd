@@ -38,7 +38,7 @@ static func run_table(t: TestCase) -> void:
 	var generic := 0
 	for cid in r.card_ids():
 		kinds[r.kind_of(cid)] = true
-		if r.god_of(cid) == &"":
+		if r.god_of(cid) == &"" and not r.card(cid).has("character"):
 			generic += 1
 	t.eq(generic, 17, "通用牌 17 张（372 补加精准、狠辣；神的牌另算，388）")
 	t.eq(kinds.size(), 4, "三类通用 + 神的牌")

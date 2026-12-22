@@ -1,0 +1,21 @@
+{
+  "id": "gear_case",
+  "display_name": "机关匣",
+  "display_names": {
+    "en": "Gear Case"
+  },
+  "description": "右两列驱动左一列。",
+  "descriptions": {
+    "en": "The two right columns drive the left column."
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "material": "metal",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_preload",
+  "display_name": "预紧",
+  "display_names": {
+    "en": "Preload"
+  },
+  "tags": [
+    "card_mechanist_preload"
+  ]
+}

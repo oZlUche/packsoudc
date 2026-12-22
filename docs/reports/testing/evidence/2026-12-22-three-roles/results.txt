@@ -1,0 +1,48 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「three_roles、level_372」的套件：2 个
+astrologer loans=[&"star_ruler", &"bag_leather", &"bandage", &"salve", &"whetstone", &"shortsword"]
+astrologer cards=[&"card_astrologer_oracle", &"card_astrologer_triad", &"card_astrologer_ward"]
+extract astrologer items=[]
+mechanist loans=[&"gear_case", &"bag_leather", &"ratchet_hammer", &"knife", &"salve"]
+mechanist cards=[&"card_mechanist_bidirectional", &"card_mechanist_preload", &"card_mechanist_shift", &"card_mechanist_timing"]
+calls 6
+extract mechanist items=[]
+scavenger loans=[&"rag_bag"]
+scavenger cards=[&"card_scavenger_ballast", &"card_scavenger_return"]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+最慢套件（仅计方法执行时间）
+  8852.3 ms  341 项  res://tests/ui/test_three_roles.gd
+  8372.1 ms  318 项  res://tests/run/test_level_372.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  659 项断言，2 个套件，耗时 24605 ms
+======================================================
+exit=0
+--- three_roles character_select_255 setup_179 (exit=1) ---
+最慢套件（仅计方法执行时间）
+  8060.5 ms  341 项  res://tests/ui/test_three_roles.gd
+  3506.5 ms  180 项  res://tests/run/test_character_select_255.gd
+  1051.2 ms  146 项  res://tests/ui/test_setup_179.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  1 / 667 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [179 · 「行动点」一词退役：core / ui 脚本的字符串、data 下的内容与帮助页里都没有] 还有：["res://ui/game/map_screen.gd:185", "res://ui/game/supply_race_view.gd:17", "res://ui/game/supply_race_view.gd:19", "res://ui/map/map_view.gd:1057", "res://ui/map/map_view.gd:1067"]
+======================================================
+WARNING: 14686 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3799 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+--- a95ff2f4d ---
+a95ff2f4d:ui/game/map_screen.gd:185:	var text: String = UiText.pick({"zh": "原地休整 · 消耗 2 行动点，体力 +1", "en": "Rest here · Spend 2 action points, Vitality +1"})
+a95ff2f4d:ui/game/supply_race_view.gd:17:			tag += UiText.pick({"zh":" · %d 行动点","en":" · %d AP"}) % left
+a95ff2f4d:ui/game/supply_race_view.gd:19:			tag += UiText.pick({"zh":"\n结清此处后取物。猎手每 4 行动点走一步，到点再等 4 点取货。同刻你先取，也可绕行。","en":"\nResolve this stop for loot. Hunter moves every 4 AP and waits 4 AP to collect. You win ties. Optional."})
+a95ff2f4d:ui/map/map_view.gd:1057:	return UiText.pick({"zh":"商队 · 剩 %d 行动点", "en":"Caravan · %d AP left"}) % left if left > 0 else ""
+a95ff2f4d:ui/map/map_view.gd:1067:	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 行动点", "en":"Disaster Eve · Win %s · %d AP left"}) % [UiText.pick(names), left]
+--- import ---
+✗ help_pages/encumbrance.json　text：说明文本里有写死的数字「负重只计算{zone:棋盘}上的道具，包本身不计重量。{zone:地上}、仓库里和已托付的东西都不算。悬停查看单件重量，背包下方的火漆签显示总负重和上限。
+✗ help_pages/encumbrance.json　texts.en：说明文本里有写死的数字「Load counts items on your {zone:棋盘}. Bags, items on the {zone:地上}, stored goods and entrusted items add no weight. Hover for an item's weight. The seal below your Pack shows total Load and your limit.
+导入成功：1270 份资产，38 条警告

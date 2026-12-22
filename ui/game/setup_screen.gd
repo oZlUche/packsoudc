@@ -930,7 +930,7 @@ func _fill_character_head() -> void:
 	for e in ch.skill_entries():
 		var sk := e.get("skill", null) as RunSkill
 		var icon := TextureRect.new()
-		icon.texture = EntryIcon.texture_for(sk) if sk != null else null
+		icon.texture = EntryIcon.texture_for(sk) if sk != null else LevelPickPanel.role_icon(ch.id)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2.ONE * HEAD_BADGE
@@ -1544,6 +1544,8 @@ func on_ground_page() -> bool:
 ## 090：落点规则。仓库的东西进不了地上（进去就等于出发时丢掉）；地上的东西上棋盘要这一章允许带入
 func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	if inst == null:
+		return false
+	if inst.is_pinned() and target != board:
 		return false
 	if target == stash:
 		return _pending.has(inst.uid)
@@ -2234,6 +2236,8 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 			ok = carry_in(uid)
 			why = "" if ok else UiText.t("setup.no_room_bag") % Names.of(inst.def)
 	elif from == board:
+		if inst.state.has("role_loan"):
+			return return_loan(uid)
 		if _preset_uids.has(uid):
 			why = UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays")
 		elif BagRack.holds(inst.def):     # 225：包 → 包架（空包才行）
@@ -2275,6 +2279,11 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		out.append(ItemActions.make(&"store", UiText.t("act.store"), func(): store(uid)))
 		out.append(ItemActions.lock(inst, from, save))
 	elif from == board:
+		if inst.state.has("role_loan"):
+			quick.label = UiText.pick({"zh":"归还借件", "en":"Return loan"})
+			if inst.def.id == &"gear_case" or board.is_bag_with_contents(uid):
+				ItemActions.disable(quick, UiText.pick({"zh":"机关匣不可卸，其他包须先清空", "en":"Keep the gear case. Empty other bags first."}))
+			return out
 		quick.label = UiText.t("act.to_rack" if BagRack.holds(inst.def) else "act.to_warehouse")
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
@@ -2302,12 +2311,38 @@ func store(uid: int) -> bool:
 	return ok
 
 
-## 225：棋盘上的一只包收回包架（上面还有东西的不行）
+## 归还本趟借件不增加库存或包架。
+func return_loan(uid: int) -> bool:
+	var it := board.get_item(uid) if board != null else null
+	if it == null or not it.state.has("role_loan") or it.def.id == &"gear_case" or board.is_bag_with_contents(uid):
+		return false
+	if board.remove(uid) == null:
+		return false
+	_refresh()
+	return true
+
+
+## 只在本次出发的角色副本上裁掉已退借件，原定义下次出发仍完整。
+func _departure_character() -> CharacterDef:
+	var ch := character()
+	if ch == null or ch.loan_kit.is_empty():
+		return ch
+	var chosen := ch.duplicate() as CharacterDef
+	var kept: Array[Dictionary] = []
+	for row in ch.loan_kit:
+		for it: ItemInstance in board.items():
+			if it.state.has("role_loan") and it.def.id == StringName(row.id) and it.origin == Vector2i(row.x, row.y):
+				kept.append(row)
+				break
+	chosen.loan_kit = kept
+	return chosen
+
+
 func rack_bag(uid: int) -> bool:
 	if board == null or _preset_uids.has(uid):
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or not BagRack.holds(inst.def) or board.is_bag_with_contents(uid):
+	if inst == null or inst.is_pinned() or not BagRack.holds(inst.def) or board.is_bag_with_contents(uid):
 		return false
 	board.remove(uid)
 	var ok := flow.meta.put_bag(inst)
@@ -2322,7 +2357,7 @@ func carry_out(uid: int) -> bool:
 	if board == null:
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or not MetaState.keeps(inst.def) or _preset_uids.has(uid):
+	if inst == null or inst.is_pinned() or not MetaState.keeps(inst.def) or _preset_uids.has(uid):
 		return false     # 096：预设套的不进仓库
 	var ok := InventoryService.transfer_auto(board, uid, flow.meta.warehouse)
 	if ok and _warehouse_pages != null:
@@ -2336,6 +2371,10 @@ func carry_value() -> int:
 	var v := flow.preset_value(preset())     # 285：收费预设也是带进去的东西（免费的照旧不算）
 	for inst in carried():
 		v += ItemValue.of(inst.def)
+	if board != null:
+		for it: ItemInstance in board.items():
+			if it.state.has("role_loan") and not it.def.is_bag:
+				v += ItemValue.of(it.def)
 	return v
 
 
@@ -2550,7 +2589,7 @@ func _go_now() -> bool:
 	if not is_inside_tree():
 		return false
 	var c := chapter()
-	var ch := character()
+	var ch := _departure_character()
 	flow.map_reveal = reveal_payload()
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
@@ -2732,7 +2771,7 @@ func _return_bags() -> void:
 	_clear_preset()
 	for inst in board.items():
 		var it := inst as ItemInstance
-		if BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
+		if not it.is_pinned() and BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
 			board.remove(it.uid)
 			flow.meta.put_bag(it)
 
@@ -2888,7 +2927,10 @@ func _rebuild_card() -> void:
 	var rows := _vbox(ENTRY_GAP)
 	_card.add_child(rows)
 	for e in ch.skill_entries():
-		var row := _entry_row(EntryIcon.skill(e.get("skill", null) as RunSkill), String(e["name"]), String(e["text"]), "", false)
+		var icon := EntryIcon.skill(e.get("skill", null) as RunSkill)
+		if not e.has("skill"):
+			icon.texture = LevelPickPanel.role_icon(ch.id)
+		var row := _entry_row(icon, String(e["name"]), String(e["text"]), "", false)
 		rows.add_child(row)
 		_skill_names.append(row.get_meta(&"name_label"))
 	for f in ch.fixed_items:
