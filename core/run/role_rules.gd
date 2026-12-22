@@ -91,6 +91,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	var driven: Array[int] = []
 	var drivers: Array[int] = []
 	var largest := 0
+	var dims := preload("res://core/inventory/bag_geometry.gd").dims(box)
 	var occupied := 0
 	var size := {}
 	for uid in board.contents_of(box.uid):
@@ -99,7 +100,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		var cells := it.def.cells_rotated(local.rot)
 		var right := 0
 		for c in cells:
-			if c.x + local.origin.x > 0:
+			if c.x + local.origin.x >= dims.x:
 				right += 1
 		if materials.has(uid):
 			driven.append(uid)
@@ -114,8 +115,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			part.stopped = rank(run, "bidirectional") == 0
 		elif right == cells.size():
 			drivers.append(uid)
-	for y in 2:
-		for x in [1, 2]:
+	for y in dims.w:
+		for x in range(dims.x, dims.x + dims.z):
 			var p := box.def.shape.transform_point(Vector2i(x, y), box.rotation)
 			if board.cell_uid(box.origin + p) != GridInventory.EMPTY_UID:
 				occupied += 1
@@ -126,7 +127,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			largest = uid
 	for uid in drivers:
 		spec.gear_drives[uid] = driven
-		spec.gear_period[uid] = (0.6 + 0.2 * occupied) * (0.8 + 0.1 * size[uid])
+		spec.gear_period[uid] = (0.6 + 0.8 * occupied / (dims.z * dims.w)) * (0.8 + 0.1 * size[uid])
 	for key in ["timing", "shift", "escape", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
 	spec.gear_cards.train = rank(run, "train")
