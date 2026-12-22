@@ -90,6 +90,13 @@ cards = {
 "qual": true,
 "role_text": "每三次徒步首访普通点自动成座。同类下战追加武器，两同护甲与回血，三异搜索二选一。"
 },
+"card_astrologer_swap": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "交换近处与同图另一处未访、异类的普通地点内容。双方须同危险、同奖励档，共用改星次数，成功后两点锁定。"
+},
 "card_astrologer_triad": {
 "character": "astrologer",
 "kind": "explore",

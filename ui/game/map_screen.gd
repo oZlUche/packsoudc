@@ -1696,6 +1696,8 @@ func _refresh_skills() -> void:
 			progress.custom_minimum_size.x = 150
 			_skills_box.add_child(progress)
 		_skills_box.add_child(_button("改星 · 择路免费" if RoleRules.route_free(_run) else "改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
+		if RoleRules.rank(_run, "swap") > 0:
+			_skills_box.add_child(_button("换命", _swap_menu, 14))
 	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
 		_skills_box.add_child(_button("传动预览", func() -> void: _note(RoleRules.train_hint(_run)), 14))
 	elif _run.character_id == &"scavenger":
@@ -2486,3 +2488,62 @@ func _role_apply(star: bool, id: int, index: int) -> void:
 		refresh()
 	else:
 		_say("当前无法操作")
+
+
+func _swap_menu(first := -1, second := -1) -> void:
+	if first >= 0:
+		cancel_extract()
+	if not _map_available():
+		return
+	var pairs := RoleRules.swap_pairs(_run)
+	if pairs.is_empty() or (first >= 0 and not pairs.has(first)) or (second >= 0 and second not in pairs[first]):
+		_say("换命需要剩余次数及两处同档、不同类型的未访普通地点")
+		return
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel("换命 · " + ("选择近处地点" if first < 0 else ("选择交换地点" if second < 0 else "确认交换")), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(470, 270)
+	col.add_child(scroll)
+	var list := _vbox(6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	if first >= 0:
+		list.add_child(_label(_swap_caption(first), 16, UiPalette.DIM))
+	if second < 0:
+		var ids: Array = pairs.keys() if first < 0 else pairs[first]
+		for id: int in ids:
+			var action := _swap_menu.bind(id) if first < 0 else _swap_menu.bind(first, id)
+			list.add_child(_button(_swap_caption(id), action, 14))
+	else:
+		list.add_child(_label("↕  " + _swap_caption(second), 16, UiPalette.DIM))
+		for dest in [first, second]:
+			var path := preload("res://core/run/star_pair_graph.gd").path(_run.map, _run.travel.current_id, dest)
+			var steps := PackedStringArray()
+			for id in path.slice(1):
+				steps.append("%d（危险%d）" % [id, _run.map.get_node(id).danger])
+			var line := _label("前往 %d，下一站起  %s" % [dest, " → ".join(steps)], 14, UiPalette.DIM)
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.custom_minimum_size.x = 415
+			list.add_child(line)
+		var free := RoleRules.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
+		col.add_child(_button("确认交换并锁定两点 · " + ("使用免费机会" if free else "消耗 1 次改星"), _swap_confirm.bind(first, second), 14))
+	col.add_child(_button("取消", cancel_extract, 14))
+
+
+func _swap_caption(id: int) -> String:
+	var node := _run.map.get_node(id)
+	return "地点 %d　%s　危险 %d　奖励档 %d" % [id, ROLE_TYPES[node.type], node.danger, node.tier]
+
+
+func _swap_confirm(first: int, second: int) -> void:
+	cancel_extract()
+	if not _map_available():
+		return
+	if RoleRules.swap_sites(_run, first, second, flow.save):
+		refresh()
+		_say("已交换地点 %d 和 %d，本章不能再次改动" % [first, second])
+	else:
+		_say("地点已变化或保存失败，未交换")
