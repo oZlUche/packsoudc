@@ -10,6 +10,8 @@ class_name CooldownCadence
 extends Cadence
 
 const READY_AT := &"cd_ready_at"
+const PLAN_CUR := &"cd_plan_cur"
+const PLAN_PREV := &"cd_plan_prev"
 
 ## 冷却下限，防止 period 被改到 0 造成同一时刻无限触发
 @warning_ignore("integer_division")
@@ -40,6 +42,8 @@ func next_time(ctx: RuleContext, now: int) -> int:
 	var st := ctx.state()
 	if not st.has(READY_AT):
 		var first := _duration(ctx)
+		if ctx.owner.gear_drives.has(ctx.source_uid()):
+			st[PLAN_CUR] = StatMath.to_float(first)
 		if ctx.owner.gear_preload and ctx.owner.gear_period.has(ctx.source_uid()):
 			first = maxi(1, roundi(first * 0.5))
 		st[READY_AT] = now + first
@@ -53,7 +57,12 @@ func can_fire(ctx: RuleContext, now: int) -> bool:
 func commit(ctx: RuleContext, now: int) -> void:
 	# 从此刻起算新的一轮。不是「上次就绪时刻 + 周期」——
 	# 那样在被消耗挡住多次后会积欠一串补偿性触发
-	ctx.state()[READY_AT] = now + chilled(ctx, _duration(ctx))
+	var st := ctx.state()
+	var period: int = chilled(ctx, _duration(ctx))
+	if ctx.owner.gear_drives.has(ctx.source_uid()):
+		st[PLAN_PREV] = st.get(PLAN_CUR, StatMath.to_float(period))
+		st[PLAN_CUR] = StatMath.to_float(period)
+	st[READY_AT] = now + period
 
 
 ## 175 补充四：寒冷 —— 武器出手时，这一次排定的冷却 × (1 + 层数 × 每层%)（[member BuffDef.decay_halve_on] = `weapon_fired` 的状态），

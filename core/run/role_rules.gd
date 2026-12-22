@@ -23,6 +23,10 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	if run.character_id == &"marcus":
 		var lv := LevelModule.of(run)
 		if lv != null and not lv.paused:
+			spec.hold_rank = rank(run, "hold")
+			var steady := rank(run, "steady")
+			if steady > 0 and run.board != null:
+				_mark_adjacent(run.board, spec, steady)
 			var fit := rank(run, "fit")
 			var combined := rank(run, "combined")
 			var rotation := rank(run, "rotation")
@@ -98,7 +102,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	for uid in drivers:
 		spec.gear_drives[uid] = driven
 		spec.gear_period[uid] = (0.6 + 0.2 * occupied) * (0.8 + 0.1 * size[uid])
-	for key in ["timing", "shift", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
+	for key in ["timing", "shift", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
 	spec.gear_preload = rank(run, "preload") > 0
 	spec.gear_discount = rank(run, "tune") * 8
@@ -374,3 +378,18 @@ static func salvage(run: RunState, uid: int) -> bool:
 	for part in added:
 		run.record_source(part, "salvage", [uid])
 	return true
+
+
+static func _mark_adjacent(board: GridInventory, spec: CombatantSpec, layers: int) -> void:
+	var border := {}
+	for badge: ItemInstance in board.items():
+		if badge.def.id == &"legion_phalera":
+			for cell in badge.cells():
+				for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					border[badge.origin + cell + direction] = true
+	for it: ItemInstance in board.items():
+		if it.def.has_tag(&"weapon") and spec.item_of(it.uid) != null:
+			for cell in it.cells():
+				if border.has(it.origin + cell):
+					spec.steady_uids[it.uid] = layers
+					break

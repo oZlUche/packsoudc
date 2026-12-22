@@ -22,6 +22,17 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		spec.ration_pct = 5 * mini(5, Roles.rank(run, "ration"))
 	if meta.get("return_guard", false):
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * Roles.rank(run, "return_guard"))
+	var reserve_rank := clampi(Roles.rank(run, "reserve"), 0, 5)
+	if reserve_rank > 0:
+		var hearts := maxi(0, int(run.vitality.current))
+		if hearts > 0:
+			spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.005 * hearts * reserve_rank)
+	var unload_rank := clampi(Roles.rank(run, "unload"), 0, 5)
+	if unload_rank > 0:
+		var capacity := maxi(0, run.carry_capacity())
+		var weight := clampi(run.carry_weight(), 0, capacity)
+		if weight > 0:
+			spec.unload_fp += roundi(float(weight * StatMath.ONE) * 0.2 * unload_rank)
 
 
 static func consume(run: RunState) -> void:

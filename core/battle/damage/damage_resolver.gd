@@ -97,6 +97,15 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		_notify(ctx, packet, td)
 		return 0
 
+	# 稳手：贴牌武器本战首次有效直接攻击包 +10% × 层数；取消、非直接、纯伤不触发也不消耗
+	if not pure and packet.raw > 0 and packet.route == DamagePacket.Route.ATTACK and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
+		var steady_attacker := _side_of(ctx, packet.source_side)
+		if steady_attacker != null and not steady_attacker.steady_uids.is_empty():
+			var steady_layers := int(steady_attacker.steady_uids.get(packet.source_uid, 0))
+			if steady_layers > 0:
+				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(10 * steady_layers)))
+				steady_attacker.steady_uids[packet.source_uid] = 0
+
 	# --- 3. 计算受伤量 ---
 	var amount := packet.pending()
 	if pure:
@@ -218,10 +227,29 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if ctx.trace != null:
 		_trace(ctx, packet, raw_in, hp_before, taken_factor)
 	_notify(ctx, packet, td)
+	_recover_hold(victim, packet)
 	if packet.mirror_before > 0:
 		victim.mirror._note(ctx,victim.side,"hit",packet)
 	victim.settle_death(ctx)
 	return -packet.applied
+
+
+## 坚守：每包按实际格挡量恢复一次耐力；庇护、无格挡、破绽不返，且不超过耐力上限。
+static func _recover_hold(victim: CombatantRuntime, packet: DamagePacket) -> void:
+	if victim == null or packet == null or victim.hold_rank <= 0:
+		return
+	if packet.block <= 0 or packet.aegis > 0:
+		return
+	if not victim.resources.has(BattleStats.RES_STAMINA):
+		return
+	var gain := StatMath.mul(packet.block, StatMath.from_percent(10 * victim.hold_rank))
+	if gain <= 0:
+		return
+	var cur := victim.resources.current(BattleStats.RES_STAMINA)
+	var max_v := victim.resources.maximum(BattleStats.RES_STAMINA)
+	gain = mini(gain, maxi(0, max_v - cur))
+	if gain > 0:
+		victim.resources.change(BattleStats.RES_STAMINA, gain, &"hold_guard")
 
 
 ## 出手的那一方（source_side 没填 / 不在场则 null）。自伤、环境伤害都没有攻方

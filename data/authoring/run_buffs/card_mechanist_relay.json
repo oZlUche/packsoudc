@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_relay",
+  "display_name": "接续",
+  "display_names": {
+    "en": "Follow Through"
+  },
+  "tags": [
+    "card_mechanist_relay"
+  ]
+}

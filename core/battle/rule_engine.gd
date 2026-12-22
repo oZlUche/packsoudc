@@ -41,10 +41,10 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence"})
 		return false
 	rule.cadence.commit(rc, ctx.now)
-	_reschedule(ctx, owner, rt, rc)
 	var fired := _settle(ctx, owner, rt, rc, null)
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
+	_reschedule(ctx, owner, rt, rc)
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）
 	if fired and rt.buff != null and rt.buff.def.decay_halve_on == BuffDef.HALVE_TICK and rt.rule != rt.buff.def.decay_rule():
 		@warning_ignore("integer_division")
@@ -267,25 +267,29 @@ static func _drive(driver: RuleContext, targets: Array) -> void:
 	var owner := driver.owner
 	var cards := owner.gear_cards
 	var state := driver.state()
-	if cards.shift > 0:
+	var shift := int(cards.get("shift", 0))
+	if shift > 0:
 		state["half"] = not state.get("half", false)
 		if state.half:
+			state["half_period"] = state.get(CooldownCadence.PLAN_PREV, 0.0)
 			return
 	var turn := int(state.get("rounds", 0)) + 1
 	state["rounds"] = turn
 	var success: Array[int] = []
 	var multipliers := {}
 	var paid := 0
+	var charge_factor := _charge_multiplier(driver, cards, shift, turn)
 	for uid in targets:
 		if owner.gear_pending.has(uid):
 			continue
-		var factor := 1.6 if cards.shift > 0 else 1.0
+		var factor := 1.6 if shift > 0 else 1.0
+		factor *= charge_factor
 		if not owner.gear_used.has(uid):
-			factor *= 1.0 + 0.15 * cards.pressure
+			factor *= 1.0 + 0.15 * int(cards.get("pressure", 0))
 		if not success.is_empty():
-			factor *= 1.0 + 0.08 * cards.resonance
+			factor *= 1.0 + 0.08 * int(cards.get("resonance", 0))
 		elif turn % 3 == 0:
-			factor *= 1.0 + 0.20 * cards.pawl
+			factor *= 1.0 + 0.20 * int(cards.get("pawl", 0))
 		var idx := driver.battle.calls.size()
 		if _call_target(driver, uid, factor):
 			var record := driver.battle.calls[idx]
@@ -293,21 +297,50 @@ static func _drive(driver: RuleContext, targets: Array) -> void:
 			success.append(uid)
 			multipliers[uid] = factor
 			owner.gear_used[uid] = true
-	if cards.timing > 0:
-		var complete := success.size() == targets.size()
+	var complete := success.size() == targets.size()
+	if int(cards.get("timing", 0)) > 0:
 		state["streak"] = int(state.get("streak", 0)) + 1 if complete else 0
 		state["cost"] = int(state.get("cost", 0)) + paid if complete else 0
 		if state.streak == 3:
 			owner.resources.change(BattleStats.RES_STAMINA, roundi(state.cost * 0.25), &"gear_timing")
 			state.streak = 0
 			state.cost = 0
-	if not success.is_empty() and cards.repeat > 0 and driver.roll("gear_repeat", 1, 100) <= cards.repeat * 10:
+	if int(cards.get("relay", 0)) > 0 and complete and driver.kind == RuleEngine.KIND_AUTO:
+		_apply_relay(driver, state)
+	if not success.is_empty() and int(cards.get("repeat", 0)) > 0 and driver.roll("gear_repeat", 1, 100) <= int(cards.get("repeat", 0)) * 10:
 		for uid in success:
 			_call_target(driver, uid, multipliers[uid])
 	if driver.drive_short and driver.drive_paid > 0:
 		var refund := roundi(driver.drive_paid * 0.25 * int(cards.get("recycle", 0)))
 		if refund > 0:
 			owner.resources.change(BattleStats.RES_STAMINA, refund, &"gear_recycle")
+
+
+## 蓄力：按发出本轮的来源计划间隔放大左件。换挡取实际排程两拍之和，预紧首拍仍按完整冷却。
+static func _charge_multiplier(driver: RuleContext, cards: Dictionary, shift: int, _turn: int) -> float:
+	if int(cards.get("charge", 0)) <= 0 or driver.kind != RuleEngine.KIND_AUTO:
+		return 1.0
+	if not (driver.runtime.rule.cadence is CooldownCadence):
+		return 1.0
+	var state := driver.state()
+	var t_seconds := float(state.get(CooldownCadence.PLAN_PREV, 0.0))
+	if shift > 0:
+		t_seconds += float(state.get("half_period", 0.0))
+	if t_seconds <= 0.0:
+		return 1.0
+	return pow(2.0, maxf(0.0, t_seconds - 0.6) / 1.2)
+
+
+## 接续：仅在完整成功轮后把该来源下一次自主间隔缩短 10%。只改下一拍，不累乘。
+static func _apply_relay(driver: RuleContext, state: Dictionary) -> void:
+	if not (driver.runtime.rule.cadence is CooldownCadence):
+		return
+	var next := int(state.get(CooldownCadence.READY_AT, -1))
+	var now := driver.battle.now
+	if next <= now:
+		return
+	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.9))
+	state[CooldownCadence.PLAN_CUR] = StatMath.to_float(int(state[CooldownCadence.READY_AT]) - now)
 
 
 ## 按首次挂起顺序结算。同一调用不重复积攒次数或触发驱动。
