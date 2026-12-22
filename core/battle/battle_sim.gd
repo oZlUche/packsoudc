@@ -96,6 +96,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 		best = sys
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
+		var clutch := RuleEngine.next_clutch(owner, ctx.now)
+		if clutch >= 0 and (best < 0 or clutch < best):
+			best = clutch
 		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
@@ -153,6 +156,12 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 	# 不需要「同一时刻每条只试一次」那种额外记账。
 	var steps := 0
 	while steps < MAX_STEPS_PER_INSTANT:
+		for actor: CombatantRuntime in ctx.sides:
+			if not actor.gear_pending.is_empty() and _both_alive(ctx):
+				RuleEngine.resume_clutch(ctx, actor)
+				ctx.drain()
+		if not _both_alive(ctx):
+			break
 		var t := ctx.schedule.peek_time()
 		if t < 0 or t > ctx.now:
 			break

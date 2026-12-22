@@ -145,6 +145,13 @@ cards = {
 "qual": true,
 "role_text": "从动件受驱时也能按自身节奏发动。"
 },
+"card_mechanist_clutch": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "从动件仅因缺耐错过调用时自动挂起，耐力足够时付费补发。每件最多挂起一次，补发后可再挂起。"
+},
 "card_mechanist_flywheel": {
 "character": "mechanist",
 "kind": "explore",
@@ -172,6 +179,13 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "每战每件从动武器首次成功调用伤害每级提高百分之十五。"
+},
+"card_mechanist_recycle": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "本轮从动件缺耐时，轮末每级返还主动件实付耐力的百分之二十五，每轮一次。"
 },
 "card_mechanist_repeat": {
 "character": "mechanist",
@@ -231,6 +245,13 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "每级增加白色每摞上限两件、绿色一件。"
+},
+"card_scavenger_bundle": {
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "局内商店同一摞一次卖出至少两件，整摞卖价每级增加百分之十。"
 },
 "card_scavenger_clean": {
 "character": "scavenger",

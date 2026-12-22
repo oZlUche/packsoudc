@@ -91,7 +91,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	for uid in drivers:
 		spec.gear_drives[uid] = driven
 		spec.gear_period[uid] = (0.6 + 0.2 * occupied) * (0.8 + 0.1 * size[uid])
-	for key in ["timing", "shift", "repeat", "pawl", "pressure", "resonance"]:
+	for key in ["timing", "shift", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
 	spec.gear_preload = rank(run, "preload") > 0
 	spec.gear_discount = rank(run, "tune") * 8

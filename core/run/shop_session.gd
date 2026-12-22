@@ -37,6 +37,8 @@ var wallet: Wallet = null
 var depth: float = 0.0
 ## buff 给的买价倍数（[RunContext.shop_price_mult]），乘在规则的倍数之上；319：卖价不吃
 var price_mult: float = 1.0
+## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）
+var bundle_rank: int = 0
 ## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
 var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
@@ -117,7 +119,13 @@ static func price_for(def: ItemDef, p_rules: EconomyRules, p_mult: float = 1.0) 
 ## 卖给店里得多少：定价 × 出售比例。246 补充二：给了 [param inst] 且它碎了，定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
-	return sell_price_for(def, inst, rules)
+	var base := sell_price_for(def, inst, rules)
+	if bundle_rank <= 0 or inst == null:
+		return base
+	if not inst.state.has("bundle_members") or inst.stack_count() < 2:
+		return base
+	var pct := clampi(bundle_rank, 0, 3) * 10
+	return floori(float(base) * (100 + pct) / 100.0)
 
 
 static func sell_price_for(def: ItemDef, inst: ItemInstance, p_rules: EconomyRules) -> int:

@@ -1429,6 +1429,7 @@ func _open_shop(node: MapNode, caravan: bool = false) -> void:
 		return
 	var session := ShopSession.new(node, economy, items, wallet, _depth_of(node), hooks.run_context().shop_price_mult, bag_pool)
 	session.refreshes = hooks.run_context().shop_refreshes     # 319
+	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
 	session.restocked.connect(func(price: int) -> void:
 		counted.emit("shop_refresh", 1)
 		counted.emit("shop_refresh_coins", price))

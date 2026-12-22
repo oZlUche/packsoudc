@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_bundle",
+  "display_name": "按捆卖",
+  "display_names": {
+    "en": "Bulk sale"
+  },
+  "tags": [
+    "card_scavenger_bundle"
+  ]
+}

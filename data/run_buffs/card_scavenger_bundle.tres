@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ajuni"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4tdg7"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_4ja2e"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_c6tke"]
+
+[resource]
+script = ExtResource("4_c6tke")
+id = &"card_scavenger_bundle"
+display_name = "按捆卖"
+display_names = {
+"en": "Bulk sale"
+}
+tags = Array[StringName]([&"card_scavenger_bundle"])

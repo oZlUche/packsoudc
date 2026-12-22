@@ -36,6 +36,7 @@ var brutus_fury := 0
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var gear_cards := {}
 var gear_used := {}
+var gear_pending := {}  # 从动件 UID → 原驱动快照，不持有战场引用
 var gear_drives: Dictionary = {}
 var gear_period: Dictionary = {}
 var gear_bonus: Dictionary = {}
