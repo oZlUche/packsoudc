@@ -127,8 +127,6 @@ func open(payload: Dictionary) -> void:
 	_why_note = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)     # 上边给图钉留地方（同熔炉的便条）
 	UiTheme.apply_tone(_why_note, UiTheme.PANEL_SUMMARY_NOTE)
 	_why_note.name = "WhyNote"
-	if _why.text == "":
-		_why.text = burn_hint(flow.run, _type, _content)
 	_why_note.visible = false
 	_why = _wrapped("", 13, UiTheme.INK_WARN, WHY_W)
 	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -163,6 +163,13 @@ cards = {
 "qual": false,
 "role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
 },
+"card_brutus_haul": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每次徒步抵达后，可从相邻已到访地点取回最多3件地面物品。后续质变旧路识物可解除距离和件数限制。"
+},
 "card_brutus_home": {
 "character": "brutus",
 "kind": "explore",
@@ -225,6 +232,14 @@ cards = {
 "max": 0,
 "qual": false,
 "role_text": "徒步回访后，下一战每层获得最大生命3%的临时护甲。再次移动会覆盖。"
+},
+"card_brutus_roads": {
+"after": "card_brutus_haul",
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "升级顺手牵回。可取回本图所有已到访地点的地面物品，不限件数，仍需装包才能带走。"
 },
 "card_brutus_straps": {
 "character": "brutus",

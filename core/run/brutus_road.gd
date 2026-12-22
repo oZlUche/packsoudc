@@ -6,6 +6,8 @@ const Roles := preload("res://core/run/role_rules.gd")
 static func arrive(run: RunState, intent: MoveIntent, fresh: bool) -> void:
 	var meta := run.map.layout_meta
 	var walk := intent.kind == MoveIntent.STEP
+	if Roles.rank(run, "haul") > 0:
+		meta["haul_left"] = 3 if walk else 0
 	meta["return_guard"] = walk and not fresh and Roles.rank(run, "return_guard") > 0
 	if walk and fresh and Roles.rank(run, "ration") > 0:
 		var count := int(meta.get("ration_steps", 0)) + 1

@@ -15,6 +15,21 @@
     30
   ],
   "cards": {
+    "card_brutus_roads": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "升级顺手牵回。可取回本图所有已到访地点的地面物品，不限件数，仍需装包才能带走。",
+      "after": "card_brutus_haul"
+    },
+    "card_brutus_haul": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "每次徒步抵达后，可从相邻已到访地点取回最多3件地面物品。后续质变旧路识物可解除距离和件数限制。"
+    },
     "card_brutus_home": {
       "kind": "explore",
       "character": "brutus",
