@@ -17,6 +17,8 @@ var loot_auto_close: bool = false
 var node_tooltips_preview: bool = false
 ## P06-1 试验开关（开发区）：开着时新局发一只信使背囊到地上，背包里右键它可以远程托付。默认关；关着时原来的托付、已交出去的、待领照旧
 var p06_entrust: bool = false
+## MOD-01：P06 保护各项的独立开关（[P06Switches] 的 id → 值）；认不得的键原样保留。旧文件只有 [member p06_entrust] 时迁移一次
+var p06_switches: Dictionary = {}
 ## 085：界面语言 "zh" / "en"。主菜单点一下切，[UiText] 跟着读；不认识的值回落中文
 var language: String = "zh"
 ## 089：当前用的存档位（1～3）
@@ -113,6 +115,7 @@ func to_dict() -> Dictionary:
 		"loot_auto_close": loot_auto_close,
 		"node_tooltips_preview": node_tooltips_preview,
 		"p06_entrust": p06_entrust,
+		"p06_switches": p06_switches.duplicate(true),
 		"language": language,
 		"save_slot": save_slot,
 		"unlock_all": unlock_all,
@@ -150,6 +153,11 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		return s
 	for k in BOOLS:
 		s.set(k, bool(d.get(k, s.get(k))))
+	var sw: Variant = d.get("p06_switches", null)
+	if sw is Dictionary:
+		s.p06_switches = (sw as Dictionary).duplicate(true)     # MOD-01：独立键优先，旧总开关不再管
+	elif d.has("p06_entrust"):
+		s.p06_switches = P06Switches.migrate(bool(d["p06_entrust"]))     # MOD-01：旧总开关按旧含义迁移一次
 	if not s.stele_numeral_picked:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))

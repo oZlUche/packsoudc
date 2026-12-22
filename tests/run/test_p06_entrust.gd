@@ -190,7 +190,7 @@ static func run_reject(t: TestCase) -> void:
 	t.check(run.board.has_item(moved.uid) and not sm.is_sealed(moved.uid) and sm.remote_used == 0, "一格不动、没记次")
 	f.settings.p06_entrust = false
 	plan = f.remote_entrust_plan(moved.uid)
-	t.eq([plan["why"], f.remote_entrust(moved.uid, "x")], [GameFlow.WHY_OFF, GameFlow.WHY_OFF], "试验开关关掉：预览和确认都不开")
+	t.eq([plan["why"], f.remote_entrust(moved.uid, "x")], ["", SafeModule.WHY_STALE], "试验开关中途关掉：MOD-01 起这一局按出发快照照旧（下趟生效），旧凭据照样不认")
 	Support.cleanup(PREFIX)
 
 

@@ -1,0 +1,20 @@
+Godot 4.7.1 无头，HOME/TMPDIR=/tmp/gec/hA；三轮同进程（mkloop.py 生成的运行器副本，同检验线 repeat.py），每轮末等五帧读 Performance
+== 修前 fc04b16e4 筛选 /test_mod01_protection.gd
+round=1 checks=38 objects=40263.0 resources=4647.0 nodes=12.0
+round=2 checks=76 objects=73982.0 resources=4647.0 nodes=12.0
+round=3 checks=114 objects=107701.0 resources=4647.0 nodes=12.0
+通过  114 项断言，1 个套件，耗时 46081 ms
+WARNING: 105359 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4200 resources still in use at exit (run with --verbose for details).
+== 修后 3bfbfb146 同筛选
+round=1 checks=38 objects=2545.0 resources=647.0 nodes=12.0
+round=2 checks=76 objects=2545.0 resources=647.0 nodes=12.0
+round=3 checks=114 objects=2545.0 resources=647.0 nodes=12.0
+通过  114 项断言，1 个套件，耗时 48377 ms
+(退出无 ObjectDB / 资源残留行)
+== 修后原运行器单轮 /test_mod01_protection.gd：通过 38 项，退出无残留行
+== 修后原运行器宽筛选 test_mod01（含不在本单的 test_p06_parcel_trip.gd）
+通过  125 项断言，2 个套件，耗时 30309 ms
+WARNING: 42138 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4201 resources still in use at exit (run with --verbose for details).
+   修前检验线同筛选：125 项，退出 ObjectDB 75857、资源 4201

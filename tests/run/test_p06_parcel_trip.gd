@@ -115,14 +115,13 @@ static func run_six_trips(t: TestCase) -> void:
 
 
 static func run_reload_and_cancel(t: TestCase) -> void:
-	t.begin("P06-4 r2 · 同趟读档不换点；不在落点、没到过不能开；不开、看确认、取消都不动；开关关了照样能开；不露内容")
+	t.begin("P06-4 r2 · 同趟读档不换点；不在落点、没到过不能开；不开、看确认、取消都不动；不露内容（MOD-01 起遗失包裹关着时旧包冻结，另见 test_mod01_protection）")
 	var c = NodeScreens._content()
 	var f := _flow(c)
 	var parcel := _seed_parcel(t, f, c)
-	f.settings.p06_entrust = false
 	var run := _go(f, c, 30)
 	var node := P06ParcelTrip.node_of(run)
-	t.check(node >= 0, "开关关了照样放")
+	t.check(node >= 0, "放下")
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())), c.chapter, c.items, c.enemies, c.sets)
 	t.check(back != null and P06ParcelTrip.node_of(back) == node, "存读：同一个点")
 	t.eq(P06ParcelTrip.place(back), P06ParcelLocation.RESTORED, "再放一次：恢复原点、不重抽")
@@ -137,7 +136,7 @@ static func run_reload_and_cancel(t: TestCase) -> void:
 	f.parcel_visible()
 	t.eq([f.meta.to_dict(), run.to_dict()], [before, run_before], "查看能不能开、露出操作：什么都不动")
 	t.eq(P06MapParcels.of(f.meta, c.chapter.id), parcel, "包原样")
-	t.eq(f.open_parcel(), "", "开关关着也能开")
+	t.eq(f.open_parcel(), "", "能开")
 	Support.cleanup(PREFIX)
 
 

@@ -155,6 +155,8 @@ var build_sample: bool = false
 var build_sample_version: int = 0
 ## P06-3 r2：出发时 P06 试验开着（结算按出发状态收尾：中途关了照样按真实失败覆盖同图包裹）。没开不写键
 var p06_parcel: bool = false
+## MOD-01：出发时拍下的 P06 保护各项开关（[P06Switches] id → 实际开没开）。和旧 `p06_parcel` 推得出的一样就不写键（旧档逐字节不变）
+var p06_switches: Dictionary = {}
 ## P06-4 r2：这一趟的遗失包裹（落点、是否已开，[P06ParcelTrip]）。出发时这张图没包为空、不写键
 var parcel_trip: Dictionary = {}
 ## P06-4 r2：开过的包裹在这一局里的容器（不算玩家的东西：取出来的才是；离开本局余物清掉）。没开为 null、不写键
@@ -697,6 +699,11 @@ func install_module(m: RunModule) -> bool:
 ## 这一局装着的某个模块（没装返回 null）
 func module(mid: StringName) -> RunModule:
 	return modules.get(mid, null)
+
+
+## MOD-01：这一局 P06 保护的 [param id] 开没开（按出发快照；没拍快照 = 默认值）
+func p06_on(id: String) -> bool:
+	return P06Switches.on_in(p06_switches if not p06_switches.is_empty() else P06Switches.read_snapshot({}, p06_parcel), id)
 
 
 ## 外面给某个模块的运行时输入（没有就是空字典）
@@ -1798,6 +1805,8 @@ func to_dict() -> Dictionary:
 		out["build_sample"] = build_sample_version
 	if p06_parcel:
 		out["p06_parcel"] = true     # P06-3 r2
+	if not p06_switches.is_empty() and p06_switches != P06Switches.read_snapshot({}, p06_parcel):
+		out["p06_switches"] = p06_switches.duplicate()     # MOD-01
 	P06ParcelTrip.to_save(self, out)     # P06-4 r2
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
@@ -2020,6 +2029,7 @@ static func from_dict(
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true
+	s.p06_switches = P06Switches.read_snapshot(d.get("p06_switches", {}), s.p06_parcel)     # MOD-01：旧档按出发时的总开关补
 	P06ParcelTrip.from_save(s, d, p_items)     # P06-4 r2
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))

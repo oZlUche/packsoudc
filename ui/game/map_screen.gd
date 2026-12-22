@@ -396,7 +396,7 @@ func toggle_bag() -> void:
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
 	var panel := bag_panel() as InventoryPanelScript
-	if panel != null and flow.settings != null and flow.settings.p06_entrust:     # P06-1：右键生效的信使背囊 →「远程托付」
+	if panel != null and flow.remote_on():     # P06-1：右键生效的信使背囊 →「远程托付」（MOD-01：按这一局的快照）
 		panel.remote_entrust_why = flow.remote_entrust_why
 		panel.remote_entrust = func() -> void:
 			if _bag != null:

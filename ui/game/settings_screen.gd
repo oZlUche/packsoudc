@@ -3,7 +3,10 @@ extends GameScreen
 
 var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
-var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
+## MOD-01：P06 保护各项的独立开关（开发区；id → 键）
+var _p06_keys: Dictionary = {}
+const P06_NAMES := {P06Switches.FREE: "免费点托付", P06Switches.REMOTE: "信使远程托付", P06Switches.CAPACITY: "托付扩容",
+	P06Switches.BOX: "牺牲匣", P06Switches.HOMING: "旧包归架", P06Switches.PARCEL: "遗失包裹", P06Switches.TRIAL: "试发"}
 var _pace_btn: Button = null
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
@@ -117,9 +120,11 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
-		dev.add_child(_wrapped("P06 托付试验：新局发一只信使背囊到地上，背包里右键它可以远程托付一件。关掉后原来的托付和已交出的照旧。", 12, UiPalette.DIM, 500))
-		_p06_btn = StoneChip.toggle("P06 托付试验", _flip.bind(&"p06_entrust"))
-		dev.add_child(_p06_btn)
+		dev.add_child(_wrapped("P06 保护各项分开开关，下一趟出发才生效；已交出的、待领的照旧。每行写配的值、实际值和原因。", 12, UiPalette.DIM, 500))
+		for id in P06Switches.IDS:
+			var key := StoneChip.toggle(String(P06_NAMES[id]), flip_p06.bind(id))
+			_p06_keys[id] = key
+			dev.add_child(key)
 		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与战斗记录写进 user://battle_logs，只留最近 %d 场。可在开发工具的「战斗播放」中查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
 		var row := _hbox(8)
 		_trace_btn = StoneChip.toggle("战斗日志", toggle_battle_trace)
@@ -241,6 +246,15 @@ func _flip(field: StringName) -> void:
 	if flow.settings == null:
 		return
 	flow.settings.set(field, not flow.settings.get(field))
+	flow.save_settings()
+	_refresh()
+
+
+## MOD-01：翻一项 P06 保护的独立开关（写独立键，存设置；下一趟出发生效）
+func flip_p06(id: String) -> void:
+	if flow.settings == null:
+		return
+	P06Switches.inject(flow.settings, id, not bool(P06Switches.configured(flow.settings, id)["value"]))
 	flow.save_settings()
 	_refresh()
 
@@ -371,9 +385,12 @@ func _refresh() -> void:
 	refresh_display()
 	if _sfx != null:
 		_sfx.set_text(UiText.t("settings.sfx_volume") % roundi(flow.settings.sfx_volume * 100.0))
-	if _p06_btn != null:
-		_p06_btn.set_pressed_no_signal(flow.settings.p06_entrust)
-		_p06_btn.text = "P06 托付试验：%s" % ("开" if flow.settings.p06_entrust else "关")
+	if not _p06_keys.is_empty():
+		for row in P06Switches.report(flow.settings, {}, flow.p06_services()):
+			var key: Button = _p06_keys.get(row[0], null)
+			if key != null:
+				key.set_pressed_no_signal(bool(row[1]))
+				key.text = "%s：%s（实际%s · %s）" % [P06_NAMES[row[0]], "开" if row[1] else "关", "开" if row[2] else "关", row[3]]
 	if _tooltip_btn != null:
 		_tooltip_btn.set_pressed_no_signal(flow.settings.node_tooltips_preview)
 		_tooltip_btn.text = "节点浮窗预览：%s" % ("开（不管章节）" if flow.settings.node_tooltips_preview else "关（按章节：第二章开）")

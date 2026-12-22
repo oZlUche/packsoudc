@@ -73,6 +73,8 @@ func install(run: RunState) -> void:
 func entrust_at(node: MapNode) -> bool:
 	if _run == null or node == null or NodeEvents.effective_type(node) != &"extract" or PaidExtracts.fee_of(node) > 0:
 		return false
+	if not _run.p06_on(P06Switches.FREE):
+		return false     # MOD-01：免费点托付关着（远程托付不受影响）
 	var cd := CountdownModule.of(_run)
 	return (cd == null or not cd.extract_closed(node)) and is_open()
 

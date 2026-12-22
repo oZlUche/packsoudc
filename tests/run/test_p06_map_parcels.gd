@@ -389,13 +389,13 @@ static func run_switch(t: TestCase) -> void:
 	var it := Entrust._on_ground(run3, d)
 	var id3 := run3.run_id
 	var r3 := _fail(f, run3)
-	t.check(r3 != null and r3.parcel_done == P06MapParcels.DONE_REPLACED and _keys(P06MapParcels.of(f.meta, a_map.id)).has(P06MapParcels.key_of(id3, it.uid)), "关着但同图有包：照真实失败覆盖")
+	t.check(r3 != null and r3.parcel_plan.is_empty() and P06MapParcels.of(f.meta, a_map.id) == snap and not _keys(snap).has(P06MapParcels.key_of(id3, it.uid)), "关着但同图有包：MOD-01 起旧包冻结，不被这次失败覆盖")
 	f.meta.map_parcels.clear()
 	var run4 := _go(f, c, a_map, 4)
 	f.settings.p06_entrust = true
 	Entrust._on_ground(run4, d)
 	var r4 := _fail(f, run4)
-	t.check(r4 != null and r4.parcel_done == P06MapParcels.DONE_CREATED, "出发关着、结算时开着：也算")
+	t.check(r4 != null and r4.parcel_plan.is_empty() and f.meta.map_parcels.is_empty(), "出发关着、结算时开着：MOD-01 起按出发快照，不算（下趟生效）")
 	Support.cleanup(PREFIX)
 
 
