@@ -163,12 +163,26 @@ cards = {
 "qual": false,
 "role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
 },
+"card_brutus_home": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每徒步抵达2次已到访地点返还1点倒计时。免费步攒满后下次同类付费步兑现。"
+},
 "card_brutus_last": {
 "character": "brutus",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "每战首次降至半血或以下，直接伤害独立提高当时已损生命比例的一半，治疗后保留。"
+},
+"card_brutus_light": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "出发时负重低于一半，每徒步初访3个地点返还1点倒计时。免费步攒满后下次同类付费步兑现。"
 },
 "card_brutus_mend": {
 "character": "brutus",

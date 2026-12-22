@@ -15,6 +15,20 @@
     30
   ],
   "cards": {
+    "card_brutus_home": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "每徒步抵达2次已到访地点返还1点倒计时。免费步攒满后下次同类付费步兑现。"
+    },
+    "card_brutus_light": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "出发时负重低于一半，每徒步初访3个地点返还1点倒计时。免费步攒满后下次同类付费步兑现。"
+    },
     "card_scavenger_stitch": {
       "kind": "explore",
       "character": "scavenger",

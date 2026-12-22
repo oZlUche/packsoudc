@@ -1687,6 +1687,15 @@ func _refresh_skills() -> void:
 	if _skills_box == null or _run == null:
 		return
 	UiTheme.clear_children(_skills_box)
+	if _run.character_id == &"brutus" and _run.map != null:
+		var light := RoleRules.rank(_run, "light") > 0
+		var home := RoleRules.rank(_run, "home") > 0
+		if light or home:
+			var status := Label.new()
+			status.text = preload("res://core/run/brutus_refund.gd").hint(_run.map.layout_meta.get("brutus_refund", {}), light, home)
+			status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			status.custom_minimum_size.x = 150
+			_skills_box.add_child(status)
 	if _run.character_id == &"astrologer":
 		var hint := RoleRules.sequence_hint(_run)
 		if not hint.is_empty():

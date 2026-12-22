@@ -74,7 +74,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var start_total := total
 	var cd := CountdownModule.of(run)
 	var appointment_used := travel.appointment_used
-	var appointment_refund := 0
+	var road: Dictionary = travel.graph.layout_meta.get("brutus_refund", {}).duplicate(true)
+	var arrival_refund := 0
 	total += wait_cost
 	for i in path.size():
 		var to := path[i]
@@ -88,8 +89,12 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			paid = bill.paid
 			total += int(bill.actions)
 			var step_end := total
+			if cd != null and run.character_id == &"brutus":
+				var ticket := cd.road_quote(intent, not seen.has(to), step_start, step_end, road)
+				if not ticket.is_empty() and preload("res://core/run/brutus_refund.gd").commit(road, ticket):
+					arrival_refund += int(ticket.refund)
 			if cd != null and cd.has_countdown() and dest_node != null and intent.kind == MoveIntent.STEP and first_visit and dest_node.content != null and dest_node.content.get("recharted", false) == true and int(bill.actions) > 0 and appointment_used < cd.appointment_rank():
-				appointment_refund += int(cd.spent_delta(step_start, step_end))
+				arrival_refund += int(cd.spent_delta(step_start, step_end))
 				appointment_used += 1
 			out[DISTANCE] += int(bill.distance)
 			out[EXPLORATION] += MapTravel.register_arrival(intent, seen)
@@ -116,7 +121,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 		out[LOAD_MULT] = 1
 	out[ACTIONS] = total - start_total
 	if cd != null and cd.has_countdown():
-		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - appointment_refund)
+		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - arrival_refund)
 	out[HUNTERS] = _hunters_near(run, path)
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]

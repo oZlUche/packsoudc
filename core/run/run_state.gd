@@ -525,6 +525,8 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 		if first_visit:
 			preload("res://core/run/role_rules.gd").route_arrive(self, intent)
 		preload("res://core/run/star_visits.gd").arrive(self, intent, first_visit)
+		if map.layout_meta.has("star_guide") and active_faith_id() == &"":
+			preload("res://core/run/star_guide.gd").arrive(map.layout_meta.star_guide, intent)
 
 
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
