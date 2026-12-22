@@ -33,17 +33,61 @@ static func holdings(m: MetaState, id: StringName) -> Dictionary:
 	return out
 
 
+## 当前固定摊货单：道具 id → 按摊序排列的摊位 id。
+static func fixed_listings(m: MetaState, rules: MarketRules, db: ItemDatabase) -> Dictionary:
+	var out: Dictionary = {}
+	if m == null or rules == null or db == null or Market.level(m) <= 0:
+		return out
+	for st: StallDef in Market.stalls():
+		if st.fixed:
+			for id: StringName in Market.catalogue(rules, db, st, Market.level(m)):
+				if not out.has(id):
+					out[id] = []
+				(out[id] as Array).append(st.id)
+	return out
+
+
+## 当前未售、匹配该道具的散货格下标；[param used] 供批次计划避免同一格重复使用。
+static func loose_slots(m: MetaState, db: ItemDatabase, id: StringName, used: Dictionary = {}) -> Array[int]:
+	var out: Array[int] = []
+	if m == null or db == null:
+		return out
+	for i: int in m.market_stock.size():
+		if used.has(i) or Market.is_sold(m, i):
+			continue
+		var d: ItemDef = Market.def_at(m, db, i)
+		if d != null and d.id == id:
+			out.append(i)
+	return out
+
+
+## 只读克隆仓库页布局，不分配编号、不动玩家布局。
+static func warehouse_copy(m: MetaState) -> Array[GridInventory]:
+	var out: Array[GridInventory] = []
+	if m == null or m.warehouse == null:
+		return out
+	for page: GridInventory in m.warehouse.pages:
+		if page != null:
+			out.append(page.layout_copy())
+	return out
+
+
+## 在传入的独立布局副本上按页序、允许旋转试放一件预览物。
+static func place_preview(pages: Array[GridInventory], def: ItemDef, serial: int) -> bool:
+	if def == null or serial <= 0:
+		return false
+	var inst: ItemInstance = ItemInstance.create_preview(def, 0, serial)
+	for page: GridInventory in pages:
+		if page != null and page.try_add(inst, true):
+			return true
+	return false
+
+
 static func plan(m: MetaState, rules: MarketRules, db: ItemDatabase) -> Array:
 	var rows: Array = []
 	if m.market_wishes.is_empty() or Market.level(m) <= 0:
 		return rows
-	var listings: Dictionary = {}
-	for st in Market.stalls():
-		if st.fixed:
-			for id in Market.catalogue(rules, db, st, Market.level(m)):
-				if not listings.has(id):
-					listings[id] = []
-				(listings[id] as Array).append(st.id)
+	var listings: Dictionary = fixed_listings(m, rules, db)
 	var harvested: Dictionary = WishHarvestPlan.build(m, db)
 	var harvest_on: bool = bool(harvested.get("enabled", false))
 	var harvest_space: Dictionary = harvested.get("space", {}) as Dictionary
@@ -82,6 +126,8 @@ static func plan(m: MetaState, rules: MarketRules, db: ItemDatabase) -> Array:
 static func _room(m: MetaState, def: ItemDef, gap: int) -> int:
 	var count := 0
 	for page in m.warehouse.pages:
+		if page == null:
+			continue
 		var copy := page.layout_copy()
 		while count < gap and copy.try_add(ItemInstance.create_preview(def, 0, count + 1), true):
 			count += 1
@@ -104,13 +150,7 @@ static func quote(m: MetaState, rules: MarketRules, db: ItemDatabase, id: String
 		var sid: StringName = StringName(s)
 		if not stalls.has(sid):
 			stalls.append(sid)
-	var loose: int = 0
-	for i: int in m.market_stock.size():
-		if Market.is_sold(m, i):
-			continue
-		var d: ItemDef = Market.def_at(m, db, i)
-		if d != null and d.id == id:
-			loose += 1
+	var loose: int = loose_slots(m, db, id).size()
 	if loose > 0:
 		stalls.append(Market.LOOSE)
 	if stalls.is_empty():

@@ -8,6 +8,41 @@
 ## 货的右键菜单多「锁定 / 解锁」，锁着的货左上一枚小锁（230 那枚）
 extends VBoxContainer
 
+## StallView 只读；这里只替换其建页实例来源为预览编号，避免陈列或定位分配真实编号。
+class PreviewStallView extends StallView:
+	func _build_page() -> void:
+		for v in _views:
+			v.queue_free()
+		for p in _prices:
+			p.queue_free()
+		_views.clear()
+		_prices.clear()
+		_ids.clear()
+		var from := page * per_page()
+		for j in range(from, mini(_defs.size(), from + per_page())):
+			var def := _defs[j]
+			var grid := GridInventory.new(def.shape.size_rotated(0) if def.shape != null else Vector2i.ONE, 0, false)
+			grid.place(ItemInstance.create_preview(def, 0, j - from + 1), Vector2i.ZERO, 0)
+			var view := InventoryView.make(grid, font)
+			var id := def.id
+			view.item_double_clicked.connect(func(_v: ContainerView, _uid: int): if on_buy.is_valid(): on_buy.call(id))
+			view.actions_for = func(_uid: int) -> Array: return actions_for.call(id) if actions_for.is_valid() else []
+			stage.add_child(view)
+			view.idle_tint = true
+			BoardFrame.mark(view, stage, StallView.CLEAR_SEAMS)
+			var price_n: int = _price_of.call(def) if _price_of.is_valid() else 0
+			var price := PriceTag.coins(price_n)
+			price.title = Names.of(def)
+			price.poor = funds.amount < price_n
+			view.tracked_ids = tracked
+			stage.add_child(price)
+			_views.append(view)
+			_prices.append(price)
+			_ids.append(id)
+			if tip != null:
+				tip.watch(view)
+		_place()
+
 signal changed()
 signal nursery_requested(plot: int)
 
@@ -64,6 +99,9 @@ var _stall_id: StringName = &""
 var qty_modal: QtyBuyModal = null
 var wish_list := preload("res://ui/widgets/market_wish_list.gd").new()
 var _tracked: Dictionary = {}
+var _slot_shown_ids: Array[StringName] = []
+var _shown_market_seed: int = 0
+var _located_view: InventoryView = null
 
 
 func setup(p_flow: GameFlow, p_font: Font) -> void:
@@ -96,7 +134,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stage.sign_text = Names.of(Market.stall(Market.LOOSE))
 	_stage.resized.connect(_place)
 	_body.add_child(_stage)
-	_stall = StallView.new()
+	_stall = PreviewStallView.new()
 	_stall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stall.font = font
 	_stall.on_buy = func(id: StringName): ask_qty(id)     # 作者 12-05：双击 / 右键弹「按数量买」
@@ -130,6 +168,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	add_child(wish_list)
 	wish_list.edit_requested.connect(set_wish)
 	wish_list.plot_requested.connect(_on_plot_requested)
+	wish_list.locate_requested.connect(_on_wish_locate)
 	flow.meta.changed.connect(rebuild)
 	var last := flow.meta.market_stall
 	_stall_id = last if _stall_keys.has(last) else (Market.stalls()[0].id if not Market.stalls().is_empty() else Market.LOOSE)
@@ -188,6 +227,9 @@ func rebuild(keep_page: bool = true) -> void:
 	_views.clear()
 	_frames.clear()
 	_prices.clear()
+	_slot_shown_ids.clear()
+	_located_view = null
+	_shown_market_seed = int(flow.meta.market_seed)
 	_stage.tooltip_text = UiText.t("market.restock_tip")
 	_funds.amount = flow.meta.funds
 	_refresh.price = Market.refresh_cost(flow.meta, flow.market())
@@ -205,16 +247,19 @@ func rebuild(keep_page: bool = true) -> void:
 
 func _add_spot(i: int) -> void:
 	var def := Market.def_at(flow.meta, flow.items, i)
+	var shown_id: StringName = def.id if def != null else &""
+	var round_seed: int = _shown_market_seed
+	_slot_shown_ids.append(shown_id)
 	var rot := lie_flat_rot(def)
 	var size_ := def.shape.size_rotated(rot) if def != null and def.shape != null else Vector2i.ONE
 	var grid := GridInventory.new(size_, 0, false)
 	var sold := Market.is_sold(flow.meta, i)
 	if def != null:
-		var shown := ItemInstance.create(def, 0)
+		var shown := ItemInstance.create_preview(def, 0, i + 1)
 		shown.set_locked(Market.is_locked(flow.meta, i))     # 270：锁着的货左上画 230 那枚小锁
 		grid.place(shown, Vector2i.ZERO, rot)     # 卖掉的也摆着（压灰），「已售」章盖在价签上
 	var view := InventoryView.make(grid, font)
-	view.item_double_clicked.connect(func(_v: ContainerView, _uid: int): buy(i))
+	view.item_double_clicked.connect(func(_v: ContainerView, _uid: int): _buy_spot(i, shown_id, round_seed))
 	view.actions_for = func(_uid: int) -> Array: return [_buy_action(i), _lock_action(i)]
 	if sold:
 		view.modulate = SOLD_TINT
@@ -413,7 +458,9 @@ func restock_note() -> Control:
 
 func _buy_action(i: int) -> ItemActions.Action:
 	var def := Market.def_at(flow.meta, flow.items, i)
-	var a := ItemActions.make(&"buy", UiText.t("act.buy_coin"), func(): buy(i))
+	var shown_id: StringName = _slot_shown_ids[i] if i >= 0 and i < _slot_shown_ids.size() else &""
+	var round_seed: int = _shown_market_seed
+	var a := ItemActions.make(&"buy", UiText.t("act.buy_coin"), func(): _buy_spot(i, shown_id, round_seed))
 	a.coin = Market.price_of(flow.market(), def)     # 补充一：价钱是金币 + 数字
 	var why := Market.can_buy(flow.meta, flow.market(), flow.items, i)
 	return a if why == "" else ItemActions.disable(a, why)
@@ -491,8 +538,24 @@ func _say_bought(def: ItemDef, why: String) -> void:
 
 ## 买散货摊第 i 格；返回空串 = 买了，否则是原因（说一句）
 func buy(i: int) -> String:
-	var def := Market.def_at(flow.meta, flow.items, i)
-	var why := flow.buy_market(i)
+	var shown_id: StringName = _slot_shown_ids[i] if i >= 0 and i < _slot_shown_ids.size() else &""
+	return _buy_spot(i, shown_id, _shown_market_seed)
+
+
+## 旧按钮必须按创建时看到的货与轮次成交；同格换货或同品换轮次都拒绝。
+func _buy_spot(i: int, shown_id: StringName, round_seed: int) -> String:
+	var def: ItemDef = Market.def_at(flow.meta, flow.items, i)
+	var current_shown: StringName = _slot_shown_ids[i] if i >= 0 and i < _slot_shown_ids.size() else &""
+	var stale: bool = i < 0 or i >= _slot_shown_ids.size() \
+			or round_seed != int(flow.meta.market_seed) or round_seed != _shown_market_seed \
+			or current_shown != shown_id or def == null or def.id != shown_id or Market.is_sold(flow.meta, i)
+	if stale:
+		var why_stale: String = UiText.t("market.sold_out")
+		_say_bought(flow.items.get_def(shown_id), why_stale)
+		rebuild()
+		changed.emit()
+		return why_stale
+	var why: String = flow.buy_market(i)
 	_say_bought(def, why)
 	changed.emit()
 	return why
@@ -527,6 +590,10 @@ func stall_view() -> StallView:
 	return _stall
 
 
+func located_view() -> InventoryView:
+	return _located_view
+
+
 func refresh_key() -> RefreshKey:
 	return _refresh
 
@@ -557,7 +624,53 @@ func _scroll_to_wish(id: StringName) -> void:
 
 
 func _refresh_wishes() -> void:
-	wish_list.show_plan(MarketWishes.plan(flow.meta, flow.market(), flow.items))
+	var rows: Array = MarketWishes.plan(flow.meta, flow.market(), flow.items)
+	var batch: Dictionary = WishBatchPlan.build(flow.meta, flow.market(), flow.items, rows)
+	wish_list.show_plan(rows, batch)
+
+
+func _on_wish_locate(stall_id: StringName, item_id: StringName, slot: int, expected_seed: int = -1) -> void:
+	if not _stall_keys.has(stall_id):
+		return
+	var valid: bool = false
+	if stall_id == Market.LOOSE:
+		var def: ItemDef = Market.def_at(flow.meta, flow.items, slot) if slot >= 0 else null
+		valid = (expected_seed < 0 or expected_seed == int(flow.meta.market_seed)) \
+			and slot >= 0 and slot < flow.meta.market_stock.size() \
+			and not Market.is_sold(flow.meta, slot) and def != null and def.id == item_id
+	else:
+		var stall: StallDef = Market.stall(stall_id)
+		valid = stall != null and stall.fixed \
+			and Market.catalogue(flow.market(), flow.items, stall, Market.level(flow.meta)).has(item_id)
+	if not valid:
+		_refresh_wishes()
+		NoticeLayer.post(self, UiText.pick({"zh": "货源已变化，请按最新摘要确认", "en": "Stock changed. Confirm with the updated estimate."}))
+		return
+	_located_view = null
+	show_stall(stall_id)
+	if stall_id == Market.LOOSE:
+		if slot >= 0 and slot < _views.size():
+			_mark_located(_views[slot])
+	else:
+		var stall: StallDef = Market.stall(stall_id)
+		var catalogue: Array[StringName] = Market.catalogue(flow.market(), flow.items, stall, Market.level(flow.meta))
+		var index: int = catalogue.find(item_id)
+		if index >= 0:
+			var per: int = maxi(1, _stall.per_page())
+			var target_page: int = int(floor(float(index) / float(per)))
+			_stall.show_page(target_page)
+			var local: int = index - target_page * per
+			var target_views: Array[InventoryView] = _stall.views()
+			if local >= 0 and local < target_views.size():
+				_mark_located(target_views[local])
+
+
+func _mark_located(view: InventoryView) -> void:
+	if view == null:
+		return
+	_located_view = view
+	view.set_meta(&"q119_located", true)
+	view.modulate = Color(1.0, 0.94, 0.62, 1.0)
 
 
 func _on_plot_requested(plot: int) -> void:
