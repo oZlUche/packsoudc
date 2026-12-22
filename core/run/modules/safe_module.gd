@@ -61,6 +61,9 @@ func install(run: RunState) -> void:
 				sealed[(inst as ItemInstance).uid] = true
 			locked = false
 	# 作者定：走开 = 关上（里面有东西才算关）。走一步、被事件挪走都在真正动之前发 leaving
+	var previous := inventory.accept_filter
+	inventory.accept_filter = func(def: ItemDef) -> bool:
+		return def.id != &"scrap_launcher" and (not previous.is_valid() or bool(previous.call(def)))
 	if not run.leaving.is_connected(_on_leaving):
 		run.leaving.connect(_on_leaving)
 	run.hooks.register(&"safe_open", is_open)     # 092：锁上的保险箱再踩上去不开

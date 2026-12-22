@@ -13,6 +13,8 @@
 class_name BattleSim
 extends RefCounted
 
+const ScrapFire = preload("res://core/battle/scrap_fire.gd")
+
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
 const DEFAULT_TIME_LIMIT := 600.0
@@ -81,6 +83,8 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	result.log = ctx.log
 	result.buffs = ctx.seen_buffs
 	result.final = ctx.snapshot()
+	var player_rt := ctx.sides[0] as CombatantRuntime
+	result.fired = player_rt.fired.duplicate()
 	if ctx.trace != null:
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "结束", "state": result.final, "winner": result.winner})
 	ctx.emit(BattleEvent.BATTLE_END, -1, {"winner": result.winner})
@@ -94,6 +98,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var sys := _next_system_instant(ctx)
 	if sys >= 0 and (best < 0 or sys < best):
 		best = sys
+	var scrap_due := ScrapFire.next_due(ctx)
+	if scrap_due >= 0 and (best < 0 or scrap_due < best):
+		best = scrap_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
 		var clutch := RuleEngine.next_clutch(owner, ctx.now)
@@ -149,6 +156,13 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		if reserve_due >= 0 and reserve_due <= ctx.now and _both_alive(ctx):
 			reserve_owner.settle_guardian_reserve(ctx)
 			ctx.drain()
+
+	if _both_alive(ctx):
+		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
+			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_launcher")
+			ctx.drain()
+		)
+		ctx.drain()
 
 	# 弹出所有已到时刻的自发型规则。
 	#

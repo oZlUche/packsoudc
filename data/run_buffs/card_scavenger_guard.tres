@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_8xsh1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_lkjkl"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_kvicn"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_loyvx"]
+
+[resource]
+script = ExtResource("4_loyvx")
+id = &"card_scavenger_guard"
+display_name = "护身弹"
+display_names = {
+"en": "Reactive Shell"
+}
+tags = Array[StringName]([&"card_scavenger_guard"])

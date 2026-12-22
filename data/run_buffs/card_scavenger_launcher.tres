@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ry2nb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_j0mix"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vwigg"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_d40w1"]
+
+[resource]
+script = ExtResource("4_d40w1")
+id = &"card_scavenger_launcher"
+display_name = "废料投射"
+display_names = {
+"en": "Scrap Launcher"
+}
+tags = Array[StringName]([&"card_scavenger_launcher"])

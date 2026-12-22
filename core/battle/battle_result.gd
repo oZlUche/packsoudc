@@ -3,6 +3,8 @@ class_name BattleResult
 extends RefCounted
 
 ## 0 / 1 为获胜方，-1 为平局
+## 仅现场结算使用，回放不再次消耗材料。
+var fired: Array[int] = []
 var winner: int = -1
 ## 战斗时长，定点秒
 var duration: int = 0

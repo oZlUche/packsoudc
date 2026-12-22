@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_guard",
+  "display_name": "护身弹",
+  "display_names": {
+    "en": "Reactive Shell"
+  },
+  "tags": [
+    "card_scavenger_guard"
+  ]
+}

@@ -26,6 +26,9 @@ const LAYER_BOTTOM := 12.0
 const ADVANCE_PARALLEL := &"card_mechanist_parallel"
 const ADVANCE_SERIES := &"card_mechanist_series"
 const ADVANCE_TRAIN := &"card_mechanist_train"
+const SCAVENGER_LAUNCHER := &"card_scavenger_launcher"
+const SCAVENGER_SALVO := &"card_scavenger_salvo"
+const SCAVENGER_GUARD := &"card_scavenger_guard"
 const LAYER_INK := Color("7a5a30")
 const KEY_SIZE := Vector2(120, 40)
 const KEY_LINE := Color("b89a6a")
@@ -37,6 +40,7 @@ var removing := false
 var _advance_back: Button
 var _advance_dirs: Array[int] = []
 var _advance_entry := -1
+var _advance_kind := &""
 var _advance_open := false
 
 var _title: Label
@@ -113,6 +117,7 @@ func rebuild() -> void:
 	if level == null or level.pending() <= 0:
 		_advance_dirs.clear()
 		_advance_entry = -1
+		_advance_kind = &""
 		_advance_open = false
 		return
 	var cur := level.current_pick()
@@ -145,7 +150,10 @@ func rebuild() -> void:
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	if _advance_open:
-		_title.text = UiText.pick({"zh":"传动进阶 · 并联 / 串联", "en":"Transmission Upgrade · Parallel / Series"})
+		if _advance_kind == &"scavenger":
+			_title.text = UiText.pick({"zh":"废料投射进阶 · 散装齐射 / 护身弹", "en":"Scrap Projectile Upgrade · Salvo / Guard"})
+		else:
+			_title.text = UiText.pick({"zh":"传动进阶 · 并联 / 串联", "en":"Transmission Upgrade · Parallel / Series"})
 		_title.visible = true
 		UiTheme.clear_children(_pages)
 		_pages.visible = false
@@ -256,14 +264,24 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 func _resolve_advance(ids: Array[StringName]) -> void:
 	_advance_dirs.clear()
 	_advance_entry = -1
+	_advance_kind = &""
 	var pi := ids.find(ADVANCE_PARALLEL)
 	var si := ids.find(ADVANCE_SERIES)
 	if pi >= 0 and si >= 0:
 		_advance_dirs.append(pi)
 		_advance_dirs.append(si)
 		_advance_entry = mini(pi, si)
-	else:
-		_advance_open = false
+		_advance_kind = &"mechanist"
+		return
+	var vi := ids.find(SCAVENGER_SALVO)
+	var gi := ids.find(SCAVENGER_GUARD)
+	if vi >= 0 and gi >= 0 and level != null and level.count_of(SCAVENGER_LAUNCHER) > 0 and level.count_of(SCAVENGER_SALVO) == 0 and level.count_of(SCAVENGER_GUARD) == 0:
+		_advance_dirs.append(vi)
+		_advance_dirs.append(gi)
+		_advance_entry = mini(vi, gi)
+		_advance_kind = &"scavenger"
+		return
+	_advance_open = false
 
 
 ## 30 级才首次拿传动：本趟后面没有质变位可再选进阶
@@ -276,25 +294,37 @@ static func train_upgrade_hint(p_level: LevelModule, pick_level: int, ids: Array
 
 
 func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
+	var scavenger := _advance_kind == &"scavenger"
 	var btn := _card(entry_index, ids[_advance_dirs[0]], _open_advance)
 	btn.name = "AdvanceEntry"
 	btn.set_meta(&"offer_index", entry_index)
 	btn.set_meta(&"advance_indices", _advance_dirs.duplicate())
-	btn.tooltip_text = UiText.pick({"zh":"点开并排预览并联与串联两个方向", "en":"Open a side-by-side preview of Parallel and Series"})
+	if scavenger:
+		btn.tooltip_text = UiText.pick({"zh":"点开并排预览散装齐射与护身弹两个方向", "en":"Open a side-by-side preview of Salvo and Guard"})
+	else:
+		btn.tooltip_text = UiText.pick({"zh":"点开并排预览并联与串联两个方向", "en":"Open a side-by-side preview of Parallel and Series"})
 	var body := btn.find_child("Body", true, false) as RichTextLabel
 	if body != null:
-		var raw := UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
+		var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
+		if not scavenger:
+			raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
 		body.set_meta(&"card_text", raw)
 		body.set_meta(&"card_terms", [])
 		UiTheme.set_rich(body, body_bbcode(raw, []))
 	var title := btn.find_child("Title", true, false) as Label
 	if title != null:
-		title.text = UiText.pick({"zh":"传动进阶", "en":"Transmission Upgrade"})
+		if scavenger:
+			title.text = UiText.pick({"zh":"废料投射进阶", "en":"Scrap Projectile Upgrade"})
+		else:
+			title.text = UiText.pick({"zh":"传动进阶", "en":"Transmission Upgrade"})
 	var ribbon := btn.get_node_or_null("Ribbon") as Control
 	if ribbon != null and ribbon.get_child_count() > 0:
 		var tag := ribbon.get_child(0) as Label
 		if tag != null:
-			tag.text = UiText.pick({"zh":"传动进阶", "en":"Advance"})
+			if scavenger:
+				tag.text = UiText.pick({"zh":"投射进阶", "en":"Projectile"})
+			else:
+				tag.text = UiText.pick({"zh":"传动进阶", "en":"Advance"})
 	var layer := btn.get_node_or_null("Layer") as Label
 	if layer != null:
 		layer.text = UiText.pick({"zh":"点开预览", "en":"Open preview"})

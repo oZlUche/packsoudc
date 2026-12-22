@@ -20,6 +20,8 @@
 class_name DamageResolver
 extends RefCounted
 
+const ScrapFire = preload("res://core/battle/scrap_fire.gd")
+
 
 ## 结算一包伤害，返回实际扣掉的血量（正数；治疗则为负）。
 static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
@@ -190,6 +192,16 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		if element_body_hits(victim, packet.type):
 			amount = maxi(0, StatMath.mul(amount, victim.element_body_factor))
 	packet.final = amount
+
+	# 拾荒者 07B02 护身弹：敌方直接攻击命中、扣护甲前，消耗下一件材料抵挡至多原单发伤害，按实际抵挡量反击
+	if amount > 0 and packet.is_attack() and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
+		var guard := ScrapFire.guard_reduce(victim, amount)
+		amount = maxi(0, int(guard.get("amount", amount)))
+		packet.final = amount
+		if int(guard.get("counter", 0)) > 0:
+			var guard_attacker := _side_of(ctx, packet.source_side)
+			if guard_attacker != null and guard_attacker.is_alive():
+				deal(ctx, guard_attacker, int(guard["counter"]), DamageTypes.PHYSICAL, victim.side, 0, DamagePacket.Route.EFFECT, &"scrap_guard")
 
 	# --- 4. 护甲吸收（305）：最终伤害先扣护甲，扣到见底；治疗、不吃护甲的类型、真实伤害、穿透都不碰 ---
 	if amount > 0 and td.armor_absorbable and not pure and not packet.penetration and victim.resources.has(BattleStats.RES_ARMOR):
