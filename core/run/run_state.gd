@@ -34,6 +34,8 @@ signal loot_cleared()
 signal encumbrance_changed(level: int)
 
 var run_seed: int = 0
+var locked_store := {}
+var store_enabled := false
 var race := {}
 var library := {}
 var library_destination := -1
@@ -429,6 +431,8 @@ func pick_spawn(id: int) -> bool:
 		GuardianRack.choose(self)
 		ClockVentStation.choose(self)
 		MagusLamp.choose(self)
+		if store_enabled:
+			locked_store = LockedStore.offer(self)
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -465,6 +469,7 @@ func step_to(id: int, passing := false) -> bool:
 	rack_destination = not passing and id == guardian_rack_node
 	clock_vent_destination = not passing and id == clock_vent_node
 	magus_lamp_destination = not passing and id == magus_lamp_node
+	LockedStore.departing(self,locked_store,id,passing)
 	var ok := travel.step_to(id)
 	if ok:
 		_after_move(was_visited, &"step")
@@ -551,6 +556,7 @@ func resume_arrival() -> bool:
 func relocate(intent: MoveIntent) -> bool:
 	if phase != Phase.ON_MAP or travel == null or not travel.accepts(intent):
 		return false
+	LockedStore.cancel(self,locked_store)
 	var was_visited := _leave_current(intent.to_id)     # 101：事件把人挪走也算走开
 	var ok := travel.apply(intent)     # 134：猎手的回合在闸门里，先于落地那个点的事
 	if ok:
@@ -1755,7 +1761,11 @@ func _read_faith_access(raw: Variant) -> void:
 
 func _wire_events() -> void:
 	events = NodeEvents.new(map)
+	travel.moved.connect(func(intent: MoveIntent, _first: bool): LockedStore.arrived(self,locked_store,intent))
+	events.battle_skipped.connect(func(_n: MapNode): LockedStore.cancel(self,locked_store))
+	events.battle_retreated.connect(func(_n: MapNode): LockedStore.cancel(self,locked_store))
 	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool):
+		LockedStore.cancel(self,locked_store)
 		library_destination = -1
 		rack_destination = false
 		station_destination = false
@@ -2054,6 +2064,7 @@ func _set_phase(p: int, reason: StringName) -> void:
 
 #region 存档
 func to_dict() -> Dictionary:
+	var store_data := LockedStore.snapshot(self,locked_store)
 	# 审查 B1：开着的搜索会话不进存档（存档那一刻视为离开），离开时收获本来就交到待拾取 —— 存档这里照做，搜到的不丢
 	var search_haul: Variant = null
 	if events.current_search != null and events.current_search.haul() != null and events.current_search.haul().item_count() > 0:
@@ -2141,6 +2152,8 @@ func to_dict() -> Dictionary:
 		if clock_vent_destination:
 			out["clock_vent_destination"] = true
 		out["clock_vent"] = [clock_vent_node, clock_vent_core, 1 if clock_vent_used else 0]
+	if not store_data.is_empty():
+		out["locked_store"] = store_data
 	if magus_lamp_node >= 0 and not is_over() and not boss_cleared:
 		if magus_lamp_destination:
 			out["magus_lamp_destination"] = true
@@ -2528,6 +2541,7 @@ static func from_dict(
 		var dest: Variant = d.get("library_destination")
 		if not s.library.is_empty() and (dest is int or dest is float) and dest == s.travel.current_id and int(dest) in s.library.nodes:
 			s.library_destination = int(dest)
+	s.locked_store = LockedStore.read(s,d)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
