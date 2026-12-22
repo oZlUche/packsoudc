@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_twtrn"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qharw"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_s6wg3"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_qquec"]
+
+[resource]
+script = ExtResource("4_qquec")
+id = &"card_brutus_double_toss"
+display_name = "连抛"
+display_names = {
+"en": "Double Toss"
+}
+tags = Array[StringName]([&"card_brutus_double_toss"])

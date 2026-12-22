@@ -47,6 +47,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			if fury_layers > 0:
 				spec.brutus_fury = fury_layers
 			var swing_layers := lv.count_of(&"card_brutus_swing")
+			if rank(run, "toss") > 0:
+				spec.toss = preload("res://core/battle/brutus_toss.gd").compile(run, rank(run, "double_toss"))
 			spec.brutus_grit = rank(run, "grit")
 			if spec.brutus_grit > 0 and run.map != null:
 				spec.brutus_grit_open = preload("res://core/run/brutus_grit_road.gd").pending(run.map.layout_meta)

@@ -35,6 +35,7 @@ var brutus_mend := 0
 var brutus_fury := 0
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var brutus_weight: Dictionary = {}  # 武器 uid → 开战时实际整数重量（仅压舱合格件）
+var toss: Dictionary = {}
 var launcher: Dictionary = {}
 var fired: Array[int] = []
 var brutus_recover := false
@@ -124,6 +125,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.brutus_fury = spec.brutus_fury
 	rt.brutus_swing = spec.brutus_swing
 	rt.brutus_weight = spec.brutus_weight.duplicate()
+	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.brutus_recover = spec.brutus_recover
 	rt.brutus_burn = spec.brutus_burn
