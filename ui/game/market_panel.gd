@@ -45,6 +45,7 @@ class PreviewStallView extends StallView:
 
 signal changed()
 signal nursery_requested(plot: int)
+signal expedition_requested()
 
 ## 货位格子边长至少这么大（像素；面板太窄时）—— 不小于框能套的最窄一格（[constant BoardFrame.MIN_SIDE]，再窄框会被裁）
 const CELL_MIN := BoardFrame.MIN_SIDE
@@ -98,6 +99,8 @@ var _stall_id: StringName = &""
 ## 开着的「按数量买」小窗（测试看）
 var qty_modal: QtyBuyModal = null
 var wish_list := preload("res://ui/widgets/market_wish_list.gd").new()
+var carry_list: CarrySupplyList = preload("res://ui/widgets/carry_supply_list.gd").new()
+var _supply_active: bool = false
 var _tracked: Dictionary = {}
 var _slot_shown_ids: Array[StringName] = []
 var _shown_market_seed: int = 0
@@ -165,11 +168,20 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	npc = NpcBadge.make(NpcDef.STALL_KEEPER, flow.meta, flow.items)
 	npc.note_above = true
 	_stage.add_child(npc)
+	carry_list.locate_requested.connect(_on_wish_locate)
+	carry_list.plot_requested.connect(_on_plot_requested)
+	carry_list.close_requested.connect(close_carry_supply)
+	carry_list.return_requested.connect(_return_from_supply)
+	add_child(carry_list)
 	add_child(wish_list)
 	wish_list.edit_requested.connect(set_wish)
 	wish_list.plot_requested.connect(_on_plot_requested)
 	wish_list.locate_requested.connect(_on_wish_locate)
 	flow.meta.changed.connect(rebuild)
+	if not flow.run_changed.is_connected(_on_run_changed):
+		flow.run_changed.connect(_on_run_changed)
+	if not visibility_changed.is_connected(_on_visibility_changed):
+		visibility_changed.connect(_on_visibility_changed)
 	var last := flow.meta.market_stall
 	_stall_id = last if _stall_keys.has(last) else (Market.stalls()[0].id if not Market.stalls().is_empty() else Market.LOOSE)
 	rebuild()
@@ -187,6 +199,48 @@ func show_stall(id: StringName) -> void:
 
 func stall_id() -> StringName:
 	return _stall_id
+
+
+func open_carry_supply() -> void:
+	_supply_active = true
+	wish_list.hide()
+	carry_list.visible = true
+	_refresh_carry_supply()
+
+
+func close_carry_supply() -> void:
+	_supply_active = false
+	carry_list.visible = false
+	wish_list.visible = not flow.meta.market_wishes.is_empty()
+
+
+func supply_active() -> bool:
+	return _supply_active
+
+
+func carry_supply_plan() -> Dictionary:
+	return carry_list.shown_plan()
+
+
+func _return_from_supply() -> void:
+	close_carry_supply()
+	expedition_requested.emit()
+
+
+func _on_run_changed(_run: RunState) -> void:
+	if _supply_active:
+		close_carry_supply()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree() and _supply_active:
+		close_carry_supply()
+
+
+func _refresh_carry_supply() -> void:
+	if _supply_active:
+		wish_list.hide()
+		carry_list.show_plan(CarrySupplyPlan.current(flow))
 
 
 ## 现在看的是不是散货摊
@@ -627,6 +681,7 @@ func _refresh_wishes() -> void:
 	var rows: Array = MarketWishes.plan(flow.meta, flow.market(), flow.items)
 	var batch: Dictionary = WishBatchPlan.build(flow.meta, flow.market(), flow.items, rows)
 	wish_list.show_plan(rows, batch)
+	_refresh_carry_supply()
 
 
 func _on_wish_locate(stall_id: StringName, item_id: StringName, slot: int, expected_seed: int = -1) -> void:

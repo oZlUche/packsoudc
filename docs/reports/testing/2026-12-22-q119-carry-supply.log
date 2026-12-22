@@ -1,0 +1,39 @@
+Godot 4.7.1 stable a13da4feb · bwrap --unshare-net
+首稿 test_q119_carry_supply exit=1
+SCRIPT ERROR: Parse Error: Too many arguments for "build()" call. Expected at most 4 but received 5.
+  ✗ [Q119 正式补给 · 出征回营成缺口、定位手买、存退与不买离开] 上回出征缺口提供查看补给入口
+R1 test_q119_carry_supply exit=1
+失败  2 / 76 项断言未通过，另有 0 项未覆盖
+  ✗ [Q119 正式补给 · 无心愿手买带出、真实缺口、返回与不买换轮] 初建与资产变化后重建查看补给入口
+  ✗ [Q119 正式补给 · 无心愿手买带出、真实缺口、返回与不买换轮] 恢复可用性后入口重建可点
+test_q119 exit=0
+只跑含「test_q119」的套件：9 个
+Q119 rope funds=100002->99997 uid=15 warehouse=[13, 15] wishes={  }
+Q119 skip [&"rope_coil", &"steel_round_shield"] wishes={ "rope_coil": 5 }
+Q119 shield first funds=100000->99880 uid=[1]
+WARNING: GameFlow.begin：章节 free_mode 不许带入，开局棋盘上多了 ration
+跳过 0，未覆盖 0
+通过  510 项断言，9 个套件，耗时 89589 ms
+WARNING: 46776 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4343 resources still in use at exit (run with --verbose for details).
+test_q119_carry_supply exit=0
+只跑含「test_q119_carry_supply」的套件：2 个
+Q119 rope funds=100002->99997 uid=15 warehouse=[13, 15] wishes={  }
+Q119 skip [&"rope_coil", &"steel_round_shield"] wishes={ "rope_coil": 5 }
+Q119 shield first funds=100000->99880 uid=[1]
+跳过 0，未覆盖 0
+通过  131 项断言，2 个套件，耗时 9805 ms
+test_market_qty_buy exit=0
+只跑含「test_market_qty_buy」的套件：1 个
+跳过 0，未覆盖 0
+通过  34 项断言，1 个套件，耗时 2651 ms
+test_market_stalls_270 exit=0
+只跑含「test_market_stalls_270」的套件：1 个
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+跳过 0，未覆盖 0
+通过  147 项断言，1 个套件，耗时 6227 ms
+test_base_market_251 exit=0
+只跑含「test_base_market_251」的套件：1 个
+跳过 0，未覆盖 0
+通过  39 项断言，1 个套件，耗时 1535 ms

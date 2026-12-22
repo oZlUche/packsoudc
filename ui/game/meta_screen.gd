@@ -288,6 +288,7 @@ func open(payload: Dictionary) -> void:
 	_expedition = ExpeditionBoard.new()
 	board_col.add_child(_expedition)
 	_expedition.setup(flow)
+	_expedition.supply_requested.connect(open_carry_supply)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
 	_new_run_btn = _expedition.start_btn
 	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
@@ -573,6 +574,7 @@ func _rebuild_home() -> void:
 	_expedition.queue_free()
 	_expedition = board
 	_expedition.setup(flow)
+	_expedition.supply_requested.connect(open_carry_supply)
 	_expedition.skip_asked.connect(show_skip_tutorial)
 	_new_run_btn = _expedition.start_btn
 
@@ -1431,6 +1433,7 @@ func _build_market(root: Control) -> Control:
 	_market.setup(flow, font)
 	_market.changed.connect(_refresh)
 	_market.nursery_requested.connect(open_nursery_plot)
+	_market.expedition_requested.connect(_return_from_carry_supply)
 	root.add_child(_market)
 	return _market
 
@@ -1441,6 +1444,22 @@ func open_nursery_plot(plot: int) -> void:
 	var panel: Object = nursery_panel() as Object
 	if panel != null:
 		panel.call("show_plot", plot)
+
+
+## Q119：从出征页直接打开集市本次补给清单。
+func open_carry_supply() -> void:
+	if _expedition == null or not _expedition.can_offer_carry_supply():
+		return
+	show_tab("market")
+	if _market != null:
+		_market.open_carry_supply()
+
+
+## Q119：从本次补给返回后切换回出征页，并按最新状态重建入口。
+func _return_from_carry_supply() -> void:
+	show_tab("expedition")
+	if _expedition != null:
+		_expedition.refresh_supply_entry()
 
 
 func _build_smithy(root: Control) -> Control:
@@ -2453,6 +2472,8 @@ func _on_meta_changed() -> void:
 
 func _refresh() -> void:
 	_refresh_shelf_labels()
+	if _expedition != null:
+		_expedition.refresh_supply_entry()
 	_fit_wh_cloth()
 	# 090：带回来的没清不再拦，只提示（开局屏里到地上，出发就没了）
 	if _tab_btns.has("warehouse"):
