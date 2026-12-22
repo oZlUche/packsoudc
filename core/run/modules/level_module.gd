@@ -245,7 +245,11 @@ func convert_faith(old_god: StringName, _new_god: StringName) -> void:
 		else:
 			bases_n += count_of(cid)
 		taken.erase(k)
+	# 喘息属于角色本趟的恢复记录，改信只暂停兑现。
+	var breath := int(god_state.get("brutus_breath", 0))
 	god_state = {}
+	if breath > 0 and _run != null and _run.character_id == &"brutus":
+		god_state["brutus_breath"] = breath
 	if quals_n > 0:
 		god_state[REPICK_QUAL] = quals_n
 	if bases_n > 0:

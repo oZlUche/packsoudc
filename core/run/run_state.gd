@@ -1967,6 +1967,8 @@ func _wire_faith_power() -> void:
 		var n := map.get_node(i.to_id) if map != null and map.has_node(i.to_id) else null
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
 	vitality.changed.connect(func(_c: int, _m: int, delta: int, _r: StringName):
+		if character_id == &"brutus" and delta > 0:
+			preload("res://core/run/brutus_road.gd").restored(self, delta, _r)
 		if delta < 0:
 			faith_power.credit(&"vitality_change", {"delta": delta}))
 	events.search_opened.connect(func(_n: MapNode, session: SearchSession):

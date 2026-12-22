@@ -47,10 +47,15 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			if fury_layers > 0:
 				spec.brutus_fury = fury_layers
 			var swing_layers := lv.count_of(&"card_brutus_swing")
-			if swing_layers > 0 and run.board != null:
+			spec.brutus_last = rank(run, "last") > 0
+			var heavy := rank(run, "weight") > 0
+			if (swing_layers > 0 or heavy) and run.board != null:
 				for it: ItemInstance in run.board.items():
 					if it.def.has_tag(&"weapon") and it.def.cell_count() >= 4:
-						spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
+						if heavy:
+							spec.brutus_weight[it.uid] = ItemWeight.of_in(it, run.board)
+						if swing_layers > 0:
+							spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		spec.orion = sequence_ready(run, "orion")
