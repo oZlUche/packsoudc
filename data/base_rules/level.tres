@@ -13,6 +13,62 @@ battle = {
 "hunter": 20
 }
 cards = {
+"card_astrologer_colors": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "开战时，棋盘上每种不同元素每级提供生命上限百分之一的护甲。"
+},
+"card_astrologer_fulfill": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "徒步首访普通节点每八站恢复一次改星，升级后改为七站、六站。满额时保留一次。"
+},
+"card_astrologer_glow": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "武器自主出手时，每件同元素的其他物品降低百分之二耐力消耗。每级再降百分之二，最多计五件。"
+},
+"card_astrologer_oracle": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "改星前看到将出现的类型。"
+},
+"card_astrologer_reach": {
+"character": "astrologer",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "改星范围增加一条边。"
+},
+"card_astrologer_renew": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "改星上限和剩余次数各增加一次。"
+},
+"card_astrologer_triad": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "改星可从至多三种不同结果中选择。"
+},
+"card_astrologer_ward": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每次未用改星提供生命上限百分之五的开场护甲，抵达改星点后下一战额外获得百分之十五。"
+},
 "card_carry": {
 "kind": "explore"
 },
@@ -47,6 +103,76 @@ cards = {
 "card_hp_pct": {
 "kind": "stat"
 },
+"card_mechanist_bidirectional": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "从动件受驱时也能按自身节奏发动。"
+},
+"card_mechanist_flywheel": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级提高最大从动武器的调用伤害百分之十二。"
+},
+"card_mechanist_pawl": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每第三轮首件成功从动武器的调用伤害每级提高百分之二十。"
+},
+"card_mechanist_preload": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "主动区定时道具的首次等待减半。"
+},
+"card_mechanist_pressure": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每战每件从动武器首次成功调用伤害每级提高百分之十五。"
+},
+"card_mechanist_repeat": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级增加百分之十概率，使成功的从动件按原顺序再付费发动一次。"
+},
+"card_mechanist_resonance": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "同轮第二件起，从动武器调用伤害每级提高百分之八。"
+},
+"card_mechanist_shift": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "主动件每成功发动两次才驱动一次。从动武器调用伤害提高百分之六十。"
+},
+"card_mechanist_timing": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "同一主动件连续三轮全部成功，返还这三轮从动件实付耐力的四分之一。"
+},
+"card_mechanist_tune": {
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级降低从动件调用耐力消耗百分之八。"
+},
 "card_next_search": {
 "kind": "explore",
 "oneshot": "search"
@@ -56,6 +182,63 @@ cards = {
 },
 "card_rest": {
 "kind": "explore"
+},
+"card_scavenger_ballast": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "白绿零件基础堆叠翻倍，入战按零件重量占负重上限的比例获得半数生命对应的护甲。"
+},
+"card_scavenger_bind": {
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级增加白色每摞上限两件、绿色一件。"
+},
+"card_scavenger_clean": {
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "拆分有机会多回收一件零件。概率依次为百分之二十、三十五和五十。"
+},
+"card_scavenger_eye": {
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级增加可拆出零件的旧货在同档搜索中的相对权重百分之二十五。"
+},
+"card_scavenger_light": {
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级降低可打捆物品总重量百分之十。"
+},
+"card_scavenger_return": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "徒步重返搜过的搜索点时，从原池再捡一件材料，放在当地。"
+},
+"card_scavenger_sample": {
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级提升破袋样品匹配倍率半倍。"
+},
+"card_scavenger_sort": {
+"after": "card_scavenger_ballast",
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每级增加白色零件上限十件、绿色五件，其他品质分别增加少量上限。"
 },
 "card_stamina_flat": {
 "kind": "stat"

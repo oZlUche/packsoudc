@@ -43,6 +43,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	rule.cadence.commit(rc, ctx.now)
 	_reschedule(ctx, owner, rt, rc)
 	var fired := _settle(ctx, owner, rt, rc, null)
+	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
+		_drive(rc, owner.gear_drives[rt.source_uid])
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）
 	if fired and rt.buff != null and rt.buff.def.decay_halve_on == BuffDef.HALVE_TICK and rt.rule != rt.buff.def.decay_rule():
 		@warning_ignore("integer_division")
@@ -247,9 +249,57 @@ static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRunti
 ## 耐力、次数、充能和必要条件照查，全过才一次扣完（原子）；拒绝不扣左、也不退右。被调用算一次「轮到」（[method Cost.on_attempt]）。
 ## 只有自主发动能驱动 —— 连带、附魔、额外、调用、复制来的都不行（调用不能递归）。成功和拒绝都记进 [member BattleContext.calls]
 static func call_linked(driver: RuleContext) -> bool:
+	var callee := int(driver.owner.item_calls.get(driver.source_uid(), 0))
+	return _call_target(driver, callee, 1.0, true)
+
+
+## 只有自主动作发起一轮，复动不参与计拍。顺序由机关匣局部坐标决定。
+static func _drive(driver: RuleContext, targets: Array) -> void:
+	if targets.is_empty():
+		return
+	var owner := driver.owner
+	var cards := owner.gear_cards
+	var state := driver.state()
+	if cards.shift > 0:
+		state["half"] = not state.get("half", false)
+		if state.half:
+			return
+	var turn := int(state.get("rounds", 0)) + 1
+	state["rounds"] = turn
+	var success: Array[int] = []
+	var multipliers := {}
+	var paid := 0
+	for uid in targets:
+		var factor := 1.6 if cards.shift > 0 else 1.0
+		if not owner.gear_used.has(uid):
+			factor *= 1.0 + 0.15 * cards.pressure
+		if not success.is_empty():
+			factor *= 1.0 + 0.08 * cards.resonance
+		elif turn % 3 == 0:
+			factor *= 1.0 + 0.20 * cards.pawl
+		var idx := driver.battle.calls.size()
+		if _call_target(driver, uid, factor):
+			var record := driver.battle.calls[idx]
+			paid += int(record.spent.get(String(BattleStats.RES_STAMINA), 0))
+			success.append(uid)
+			multipliers[uid] = factor
+			owner.gear_used[uid] = true
+	if cards.timing > 0:
+		var complete := success.size() == targets.size()
+		state["streak"] = int(state.get("streak", 0)) + 1 if complete else 0
+		state["cost"] = int(state.get("cost", 0)) + paid if complete else 0
+		if state.streak == 3:
+			owner.resources.change(BattleStats.RES_STAMINA, roundi(state.cost * 0.25), &"gear_timing")
+			state.streak = 0
+			state.cost = 0
+	if not success.is_empty() and cards.repeat > 0 and driver.roll("gear_repeat", 1, 100) <= cards.repeat * 10:
+		for uid in success:
+			_call_target(driver, uid, multipliers[uid])
+
+
+static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false) -> bool:
 	var ctx := driver.battle
 	var owner := driver.owner
-	var callee := int(owner.item_calls.get(driver.source_uid(), 0))
 	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
 		"parent": driver.fire_seq if driver.fire_seq >= 0 else driver.parent, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
 	# P04-5 返修（A8）：附魔类不发自己的出手事件（fire_seq 为 -1），父事件记触发它的那一条（宿主那一下），父链才接得上
@@ -268,8 +318,10 @@ static func call_linked(driver: RuleContext) -> bool:
 			rec["reason"] = "no_rule"
 	if rt == null:
 		return _record_call(ctx, owner, rec)
-	driver.call_done = true
+	if linked:
+		driver.call_done = true
 	var rc := RuleContext.create(ctx, owner, rt)
+	rc.drive_mult = factor
 	rc.kind = KIND_CALL
 	rc.parent = driver.fire_seq
 	rc.root = driver.root

@@ -1,0 +1,21 @@
+{
+  "id": "star_ruler",
+  "display_name": "星轨仪·经尺",
+  "display_names": {
+    "en": "Star Chart"
+  },
+  "description": "上排为供能线。",
+  "descriptions": {
+    "en": "The top row powers the chart."
+  },
+  "shape": [
+    "1111",
+    "1111"
+  ],
+  "rarity": 2,
+  "material": "metal",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

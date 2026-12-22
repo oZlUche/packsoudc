@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_light",
+  "display_name": "轻装打包",
+  "display_names": {
+    "en": "Light Packing"
+  },
+  "tags": [
+    "card_scavenger_light"
+  ]
+}

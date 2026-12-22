@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_shift",
+  "display_name": "换挡",
+  "display_names": {
+    "en": "Shift"
+  },
+  "tags": [
+    "card_mechanist_shift"
+  ]
+}

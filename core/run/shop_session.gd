@@ -126,7 +126,8 @@ static func sell_price_for(def: ItemDef, inst: ItemInstance, p_rules: EconomyRul
 	var price := float(price_for(def, p_rules))
 	if inst != null and inst.is_broken():
 		price = maxf(1.0, roundf(price * def.wear.broken_value_ratio))
-	return maxi(0, floori(price * (p_rules.shop_sell_ratio if p_rules != null else 0.5)))
+	var count := inst.stack_count() if inst != null and inst.state.has("bundle_members") else 1
+	return count * maxi(0, floori(price * (p_rules.shop_sell_ratio if p_rules != null else 0.5)))
 
 
 ## 商人这件货挂多少（这次卖给他的按你拿到的价）

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_eweon"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_vbtqf"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_uc88f"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_eyp10"]
+
+[resource]
+script = ExtResource("4_eyp10")
+id = &"card_mechanist_preload"
+display_name = "预紧"
+display_names = {
+"en": "Preload"
+}
+tags = Array[StringName]([&"card_mechanist_preload"])

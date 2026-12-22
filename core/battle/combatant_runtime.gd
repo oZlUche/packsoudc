@@ -29,6 +29,15 @@ var item_loaded: Dictionary = {}
 var item_power: Dictionary = {}
 ## P04-4（Q66/67）：驱动 uid → 被调用 uid（[member CompiledItem.calls]）
 var item_calls: Dictionary = {}
+var star_discount := {}
+var stream_heal := 0
+var gear_cards := {}
+var gear_used := {}
+var gear_drives: Dictionary = {}
+var gear_period: Dictionary = {}
+var gear_bonus: Dictionary = {}
+var gear_preload := false
+var gear_discount := 0
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
 var stopped_uids: Dictionary = {}
 ## 247：装载格上站着还在供给的东西的件（uid → true；[member CombatantSpec.loads] 的宿主）—— [member AbilityRule.free_when_loaded] 查它
@@ -84,6 +93,14 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.side = p_side
 	rt.base = spec.baseline.clone() if spec.baseline != null else StatSet.new()
 	rt.resources = ResourcePool.new()
+	rt.star_discount = spec.star_discount
+	rt.stream_heal = spec.stream_heal
+	rt.gear_cards = spec.gear_cards
+	rt.gear_drives = spec.gear_drives
+	rt.gear_period = spec.gear_period
+	rt.gear_bonus = spec.gear_bonus
+	rt.gear_preload = spec.gear_preload
+	rt.gear_discount = spec.gear_discount
 
 	# 把各物品的属性并成一份单位级属性表。
 	# 物品级的乘区已在编译期结算完毕，这里只汇总终值，不再二次相乘。
@@ -674,6 +691,10 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		for c in cuts:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": HEAL_CUT_EFFECT, "uid": 0, "buff": c[0], "amount": c[1]})
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
+	if actual > 0 and stream_heal > 0:
+		var extra := stream_heal
+		stream_heal = 0
+		actual += resources.change(BattleStats.RES_HP, extra, reason)
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
 		for b in buffs:

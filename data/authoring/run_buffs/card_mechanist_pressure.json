@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_pressure",
+  "display_name": "试压",
+  "display_names": {
+    "en": "Pressure Test"
+  },
+  "tags": [
+    "card_mechanist_pressure"
+  ]
+}

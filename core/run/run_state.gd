@@ -642,6 +642,8 @@ func settle_sign_arrival() -> void:
 ## 头一回踩上一个点：先发「到了」（按点暂存的东西回到地上），再结等着的合成（产物放不下就到地上），
 ## 再让那个点的事发生 —— 顺序不能反，不然合成的产物没地方去、事件给的东西看不见
 func _on_arrive(node: MapNode) -> void:
+	if node != null and node.content.get("recharted", false) and preload("res://core/run/role_rules.gd").rank(self, "ward") > 0:
+		map.layout_meta["ward_due"] = true
 	if sign_node >= 0 and sign_done < 0 and node != null and node.id not in map.entry_ids and node.type not in [&"core", &"extract"]:
 		_sign_arrival = node.id
 	if node != null:
@@ -1057,6 +1059,7 @@ func compile_player(preview := false) -> CombatantSpec:
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
+	preload("res://core/run/role_rules.gd").before_battle(self, spec)
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
 	return spec
 
@@ -1184,7 +1187,10 @@ func set_character(ch: CharacterDef) -> void:
 #region 负重（129）
 ## 负重：作战棋盘上每件（含包本身）的重量之和。地上、保险箱、仓库不算。派生，不存档
 func carry_weight() -> int:
-	return ItemWeight.total_scaled(board, buff_context().weight_pct) + EarthHeavenPerk.extra_weight(self)     # 256：操练的武器减重；大地之神【磐石】大地加重
+	var discount := 0
+	if character_id == &"scavenger" and board != null:
+		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
+	return maxi(0, ItemWeight.total_scaled(board, buff_context().weight_pct) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
 
 ## 负重上限 = 角色的 ×（1 + 科技的百分比）+ 加算（[method RunContext.carry_capacity_of]，149）。0 = 不算负重（没角色、角色没配）
@@ -1380,8 +1386,15 @@ func take_loot(uid: int) -> bool:
 func take_all_loot() -> int:
 	if pending_loot == null:
 		return 0
+	var bundled := 0
+	if character_id == &"scavenger":
+		for it: ItemInstance in pending_loot.items().duplicate():
+			for target: ItemInstance in board.items():
+				if preload("res://core/run/scavenger_bundle.gd").join(self, it, pending_loot, target, board) and not pending_loot.has_item(it.uid):
+					bundled += 1
+					break
 	var got := InventoryService.transfer_all_prefer(pending_loot, board, storage)
-	var n: int = got["board"] + got["storage"]
+	var n: int = got["board"] + got["storage"] + bundled
 	discard_loot()
 	return n
 
@@ -1874,6 +1887,7 @@ func _wire_events() -> void:
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
+		map.layout_meta.erase("ward_due")
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()

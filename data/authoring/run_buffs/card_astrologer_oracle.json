@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_oracle",
+  "display_name": "观星",
+  "display_names": {
+    "en": "Foresight"
+  },
+  "tags": [
+    "card_astrologer_oracle"
+  ]
+}

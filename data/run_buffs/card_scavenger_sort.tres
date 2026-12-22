@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_b6jlc"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rq1d2"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_doxpn"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_e7e8k"]
+
+[resource]
+script = ExtResource("4_e7e8k")
+id = &"card_scavenger_sort"
+display_name = "分拣装箱"
+display_names = {
+"en": "Sort and Pack"
+}
+tags = Array[StringName]([&"card_scavenger_sort"])

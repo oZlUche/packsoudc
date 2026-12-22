@@ -33,6 +33,8 @@ var level: LevelModule = null
 var removing := false
 
 var _title: Label
+var _pages: HBoxContainer
+var _page := 0
 var _cards: HBoxContainer
 var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
@@ -57,6 +59,9 @@ func _init(p_level: LevelModule) -> void:
 	_note = UiTheme.make_label("", 15, UiTheme.INK_SOFT)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_plate(_note))
+	_pages = UiTheme.hbox(8)
+	_pages.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_pages)
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
@@ -122,11 +127,38 @@ func rebuild() -> void:
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	var ids := level.offer()
+	UiTheme.clear_children(_pages)
+	var ordinary: Array[int] = []
+	var specific: Array[int] = []
 	for i in ids.size():
-		_cards.add_child(_card(i, ids[i]))
+		if level.rules().card(ids[i]).has("character"):
+			specific.append(i)
+		else:
+			ordinary.append(i)
+	var pages := []
+	var labels := []
+	if not ordinary.is_empty():
+		pages.append(ordinary)
+		labels.append(UiText.pick({"zh":"通用与信仰", "en":"General & Faith"}))
+	for start in range(0, specific.size(), 4):
+		pages.append(specific.slice(start, start + 4))
+		var label := UiText.pick({"zh":"角色专属", "en":"Character"})
+		if specific.size() > 4:
+			label += " %d" % (1 + floori(start / 4.0))
+		labels.append(label)
+	_page = clampi(_page, 0, maxi(0, pages.size() - 1))
+	_pages.visible = pages.size() > 1
+	for i in pages.size():
+		var tab := _key(_select_page.bind(i))
+		tab.text = labels[i]
+		tab.disabled = _page == i
+		_pages.add_child(tab)
+	if not pages.is_empty():
+		for i in pages[_page]:
+			_cards.add_child(_card(i, ids[i]))
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
-	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
+	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
 	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
 	_remove.text = UiText.t("level.remove") % level.removals_left()
@@ -345,6 +377,8 @@ func hover_tick(delta: float, mouse: Vector2) -> void:
 ## 类别条上的字：通用牌写类别；388 神的基础牌写神名，质变牌写「质变」
 static func ribbon_text(p_level: LevelModule, cid: StringName) -> String:
 	var r := p_level.rules()
+	if r.card(cid).has("character"):
+		return UiText.pick({"zh":"专属质变" if r.is_qual(cid) else "角色专属", "en":"Mutation" if r.is_qual(cid) else "Character"})
 	if r.is_qual(cid):
 		return UiText.t("level.kind_qual")
 	var g := r.god_of(cid)
@@ -388,10 +422,18 @@ func _icon_of(cid: StringName) -> Texture2D:
 
 
 ## 388：一张牌的图标（神恩区、顶端栏小图标也用）—— 自己的图 / 属性轴的图；神的牌都没有就用这位神的徽记（`faith/<神>`）
+static func role_icon(role: String) -> Texture2D:
+	var icon := String({"astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search"}.get(role, ""))
+	return UiTheme.art_cached("level/" + icon) if icon != "" else null
+
+
 static func card_icon(p_level: LevelModule, cid: StringName) -> Texture2D:
 	var run := p_level.run_state() if p_level != null else null
 	var tex := _icon_of_def(run.buff_defs.get(cid, null) if run != null else null)
 	if tex == null and p_level != null:
+		var role := String(p_level.rules().card(cid).get("character", ""))
+		if role != "":
+			return role_icon(role)
 		var g := p_level.rules().god_of(cid)
 		if g != &"" and UiTheme.has_art("faith/" + String(g)):
 			tex = UiTheme.art_cached("faith/" + String(g))
@@ -413,7 +455,13 @@ func _key(handler: Callable) -> Button:
 
 
 ## 点第 [param i] 张：删除模式下删掉它，否则拿它
+func _select_page(i: int) -> void:
+	_page = i
+	rebuild()
+
+
 func choose(i: int) -> void:
+	_page = 0
 	if level == null:
 		return
 	if removing:

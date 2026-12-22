@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ck4sx"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_kob6x"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_v3irl"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ygdgw"]
+
+[resource]
+script = ExtResource("4_ygdgw")
+id = &"card_mechanist_timing"
+display_name = "校时"
+display_names = {
+"en": "Timekeeper"
+}
+tags = Array[StringName]([&"card_mechanist_timing"])

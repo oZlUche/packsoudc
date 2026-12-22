@@ -1,0 +1,17 @@
+{
+  "id": "link_pin",
+  "display_name": "连接销",
+  "display_names": {
+    "en": "Link Pin"
+  },
+  "shape": [
+    "1"
+  ],
+  "material": "metal",
+  "weight": 1,
+  "value": 1,
+  "tags": [
+    "component",
+    "no_random_source"
+  ]
+}

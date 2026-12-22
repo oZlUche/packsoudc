@@ -1,0 +1,21 @@
+{
+  "id": "rag_bag",
+  "display_name": "拾荒者的破袋",
+  "display_names": {
+    "en": "Rag Bag"
+  },
+  "description": "提高同档同种材料的搜索权重。",
+  "descriptions": {
+    "en": "Increases search weight for matching materials within their tier."
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "material": "cloth",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

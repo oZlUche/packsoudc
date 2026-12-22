@@ -1,0 +1,324 @@
+## 出征角色的局内规则。仅在自己的棋盘上读配发实物，临时战斗数值不写回定义。
+extends RefCounted
+
+
+static func rank(run: RunState, key: String) -> int:
+	var lv := LevelModule.of(run)
+	if lv == null or lv.paused:
+		return 0
+	var id := StringName("card_%s_%s" % [run.character_id, key])
+	if run.active_faith_id() != &"" and (lv.rules().is_qual(id) or lv.rules().card(id).has("after")):
+		return 0
+	return lv.count_of(id)
+
+
+static func bag(run: RunState, id: StringName) -> ItemInstance:
+	for it: ItemInstance in run.board.bags():
+		if it.is_pinned() and it.def.id == id:
+			return it
+	return null
+
+
+static func before_battle(run: RunState, spec: CombatantSpec) -> void:
+	if run.character_id == &"astrologer":
+		_chart(run, spec)
+		_elements(run, spec)
+	if run.character_id == &"astrologer" and rank(run, "ward") > 0:
+		var ratio := stars(run) * 0.05 + (0.15 if run.map.layout_meta.get("ward_due", false) else 0.0)
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * ratio)
+	if run.character_id == &"scavenger" and rank(run, "ballast") > 0 and run.carry_capacity() > 0:
+		var w := preload("res://core/run/scavenger_bundle.gd").weight(run, true)
+		var armor := floori(spec.max_hp_int() * 0.5 * w / run.carry_capacity())
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += armor * StatMath.ONE
+	if run.character_id != &"mechanist":
+		return
+	var box := bag(run, &"gear_case")
+	if box == null:
+		return
+	var board := run.board
+	var driven: Array[int] = []
+	var drivers: Array[int] = []
+	var largest := 0
+	var occupied := 0
+	var size := {}
+	for uid in board.contents_of(box.uid):
+		var it := board.get_item(uid)
+		var local := GridInventory.to_local(box, it)
+		var cells := it.def.cells_rotated(local.rot)
+		var right := 0
+		for c in cells:
+			if c.x + local.origin.x > 0:
+				right += 1
+		var part := spec.item_of(uid)
+		if part == null or not part.rules.any(func(r: AbilityRule) -> bool: return r.trigger.is_self_driven()):
+			continue
+		size[uid] = cells.size()
+		if right == 0:
+			driven.append(uid)
+			part.stopped = rank(run, "bidirectional") == 0
+		elif right == cells.size():
+			drivers.append(uid)
+	for y in 2:
+		for x in [1, 2]:
+			var p := box.def.shape.transform_point(Vector2i(x, y), box.rotation)
+			if board.cell_uid(box.origin + p) != GridInventory.EMPTY_UID:
+				occupied += 1
+	driven.sort_custom(func(a: int, b: int) -> bool:
+		return GridInventory.to_local(box, board.get_item(a)).origin.y < GridInventory.to_local(box, board.get_item(b)).origin.y)
+	for uid in driven:
+		if largest == 0 or size[uid] > size[largest]:
+			largest = uid
+	for uid in drivers:
+		spec.gear_drives[uid] = driven
+		spec.gear_period[uid] = (0.6 + 0.2 * occupied) * (0.8 + 0.1 * size[uid])
+	for key in ["timing", "shift", "repeat", "pawl", "pressure", "resonance"]:
+		spec.gear_cards[key] = rank(run, key)
+	spec.gear_preload = rank(run, "preload") > 0
+	spec.gear_discount = rank(run, "tune") * 8
+	spec.gear_bonus[largest] = rank(run, "flywheel") * 12
+
+
+## 经尺按包内局部坐标读取首行，每件只记一次。首个匹配占用蓝色名额。
+static func _chart(run: RunState, spec: CombatantSpec) -> void:
+	var chart := bag(run, &"star_ruler")
+	if chart == null:
+		return
+	var seen := {}
+	var line := ""
+	for x in 4:
+		var pos := chart.origin + chart.def.shape.transform_point(Vector2i(x, 0), chart.rotation)
+		var uid := run.board.cell_uid(pos)
+		if seen.has(uid) or run.board.bag_of(uid) != chart.uid:
+			continue
+		seen[uid] = true
+		var it := run.board.get_item(uid)
+		if it.def.has_tag(&"remedy"):
+			line += "B"
+		elif it.def.id == &"whetstone" or it.def.has_tag(&"shield"):
+			line += "A"
+		else:
+			line += "-"
+	if line.begins_with("BB"):
+		spec.stream_heal = (3 + 2 * (line.count("B") - 2)) * StatMath.ONE
+	elif line.begins_with("AA"):
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += (8 + 4 * (line.count("A") - 2)) * StatMath.ONE
+
+
+static func _elements(run: RunState, spec: CombatantSpec) -> void:
+	var glow := rank(run, "glow")
+	var colors := rank(run, "colors")
+	if glow + colors == 0:
+		return
+	var sources := {}
+	for item in spec.items:
+		if run.board.get_item(item.source_uid) == null:
+			continue
+		for element in ReactionResolver.elements_of_item(item):
+			if not sources.has(element):
+				sources[element] = {}
+			sources[element][item.source_uid] = true
+	if colors > 0:
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * sources.size() * colors / 100.0)
+	if glow == 0:
+		return
+	for item in spec.items:
+		var inst := run.board.get_item(item.source_uid)
+		if inst == null or not inst.def.has_tag(&"weapon"):
+			continue
+		var shared := {}
+		for element in ReactionResolver.elements_of_item(item):
+			shared.merge(sources[element])
+		shared.erase(item.source_uid)
+		spec.star_discount[item.source_uid] = 2 * glow * mini(5, shared.size())
+
+
+static func first_step(run: RunState, intent: MoveIntent) -> void:
+	if run.character_id != &"astrologer" or intent.kind != MoveIntent.STEP or intent.to_id in run.map.goal_ids:
+		return
+	var level := rank(run, "fulfill")
+	var node := run.map.get_node(intent.to_id)
+	if level == 0 or NodeEvents.effective_type(node) not in COMMON + [&"chest"]:
+		return
+	var meta := run.map.layout_meta
+	var visits := int(meta.get("star_visits", 0)) + 1
+	if visits >= 9 - level:
+		visits -= 9 - level
+		var used := int(meta.get("stars_used", 0))
+		if used > 0:
+			meta["stars_used"] = used - 1
+		else:
+			meta["star_credit"] = true
+	meta["star_visits"] = visits
+
+
+static func stars(run: RunState) -> int:
+	return maxi(0, 2 + rank(run, "renew") - int(run.map.layout_meta.get("stars_used", 0)))
+
+
+const COMMON := [&"battle", &"search", &"event", &"shop", &"rest"]
+const SALVAGE := {
+	&"brass_plating": [&"metal_clasp", &"metal_clasp"],
+	&"shortsword": [&"metal_clasp", &"link_pin"],
+	&"bronze_lamp_stand": [&"metal_clasp", &"metal_clasp", &"metal_clasp"],
+}
+
+
+static func targets(run: RunState) -> Array[int]:
+	var out: Array[int] = []
+	if run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or run.map == null or run.chapter == null or run.chapter.map_source == null or stars(run) <= 0 or run.chapter.map_source.mode == MapSource.Mode.PRESET:
+		return out
+	var queue := [run.travel.current_id]
+	var seen := {run.travel.current_id: true}
+	var stored := NodeStorageModule.of(run)
+	for depth in 2 + rank(run, "reach"):
+		var layer := []
+		for id in queue:
+			for edge in run.map.edges_of(id):
+				var to := edge.other(id)
+				if seen.has(to) or not edge.passable_from(id) or edge.is_portal():
+					continue
+				seen[to] = true
+				layer.append(to)
+				var node := run.map.get_node(to)
+				if node.state != MapNode.State.UNVISITED or node.type not in COMMON or node.id in run.map.goal_ids:
+					continue
+				if node.content.has("recharted") or node.content.has("outcome") or node.content.has("fixed") or node.content.has("resolved_type"):
+					continue
+				if stored != null and not stored.stored_at(to).is_empty():
+					continue
+				if node.type in [&"shop", &"rest"] and run.map.nodes.values().filter(func(n: MapNode) -> bool: return NodeEvents.effective_type(n) == node.type).size() <= 1:
+					continue
+				if not options(run, node).is_empty():
+					out.append(to)
+		queue = layer
+	return out
+
+
+static func options(run: RunState, node: MapNode) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var excluded := run.events._reveal_exclude(node)
+	excluded.append_array([node.type, &"chest"])
+	var rng := run.events._rng_for(node, "rechart")
+	for i in (3 if rank(run, "triad") > 0 else 1):
+		var next := run.events.rules.random_pick(rng, excluded)
+		if next in excluded or next not in COMMON:
+			break
+		out.append(next)
+		excluded.append(next)
+	return out
+
+
+static func rechart(run: RunState, id: int, index: int) -> bool:
+	if id not in targets(run):
+		return false
+	var node := run.map.get_node(id)
+	var choices := options(run, node)
+	if index < 0 or index >= choices.size():
+		return false
+	var old := node.content.duplicate(true)
+	run.events.retype(node, choices[index])
+	if choices[index] == &"battle" and not EnemyKit.has_enemy(node.content):
+		node.content = old
+		return false
+	node.content["recharted"] = true
+	if not run.map.layout_meta.erase("star_credit"):
+		run.map.layout_meta["stars_used"] = int(run.map.layout_meta.get("stars_used", 0)) + 1
+	return true
+
+
+static func samples(run: RunState) -> Dictionary:
+	var result := {}
+	var sack := bag(run, &"rag_bag")
+	if sack != null:
+		for uid in run.board.contents_of(sack.uid):
+			var def := run.board.get_item(uid).def
+			if def.has_tag(&"material"):
+				result[def.id] = true
+			elif def.has_tag(&"component") and rank(run, "sample") > 0:
+				result[def.id] = true
+				for key in SALVAGE:
+					if def.id in SALVAGE[key]:
+						result[key] = true
+	return result
+
+
+static func adjust(run: RunState, ids: Array[StringName], weights: Array[float], ordinary: bool) -> void:
+	if run == null or run.character_id != &"scavenger" or ids.is_empty():
+		return
+	var match_ids := samples(run)
+	var multiplier := 2.0 + 0.5 * rank(run, "sample")
+	var eye := 0.25 * rank(run, "eye") if ordinary else 0.0
+	var before := {}
+	var after := {}
+	for i in ids.size():
+		var tier := run.items.get_def(ids[i]).rarity
+		before[tier] = float(before.get(tier, 0.0)) + weights[i]
+		if match_ids.has(ids[i]):
+			weights[i] *= multiplier
+		if SALVAGE.has(ids[i]) or run.items.get_def(ids[i]).has_tag(&"component"):
+			weights[i] *= 1.0 + eye
+		after[tier] = float(after.get(tier, 0.0)) + weights[i]
+	for i in ids.size():
+		var tier := run.items.get_def(ids[i]).rarity
+		if after[tier] > 0.0:
+			weights[i] *= float(before[tier]) / float(after[tier])
+
+
+static func revisit(run: RunState, intent: MoveIntent) -> void:
+	if run.character_id != &"scavenger" or intent.kind != MoveIntent.STEP or not run.searched_nodes.has(intent.to_id) or rank(run, "return") == 0:
+		return
+	var node := run.map.get_node(intent.to_id)
+	if NodeEvents.effective_type(node) != &"search":
+		return
+	var rules := run.events.rules.search
+	var pool := SearchSession.candidates(rules, run.items).filter(func(id: StringName) -> bool: return run.items.get_def(id).has_any_tag([&"material", &"component"]))
+	if pool.is_empty():
+		return
+	var weights := SearchSession.item_weights(pool, rules, run.items, run.events._depth_of(node), node.danger, node.produce)
+	adjust(run, pool, weights, false)
+	var rng := run.events._rng_for(node, "return_%d" % run.travel.history.size())
+	var it := ItemInstance.create(run.items.get_def(SearchSession._pick(pool, weights, rng)))
+	if run.storage.admit(it):
+		run.record_source(it, "revisit")
+		LevelModule.of(run).note_gift(it, true)
+
+
+static func can_salvage(run: RunState, it: ItemInstance) -> bool:
+	return run.character_id == &"scavenger" and run.phase == RunState.Phase.ON_MAP and it != null \
+		and run.board.get_item(it.uid) == it and SALVAGE.has(it.def.id) and not it.is_pinned() \
+		and not it.is_locked_by_player() and not run.board.is_locked(it.uid) and not run._merchant_owns(it.uid)
+
+
+static func products(run: RunState, it: ItemInstance) -> Array:
+	var result: Array = SALVAGE[it.def.id].duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:salvage:%d" % [run.run_seed, it.uid])
+	if rng.randi_range(1, 100) <= [0, 20, 35, 50][rank(run, "clean")]:
+		result.append(result[rng.randi_range(0, result.size() - 1)])
+	return result
+
+
+static func salvage(run: RunState, uid: int) -> bool:
+	var original := run.board.get_item(uid)
+	if not can_salvage(run, original):
+		return false
+	var created: Array[ItemInstance] = []
+	for id in products(run, original):
+		var def := run.items.get_def(id)
+		if def == null or not run.storage.can_admit(def):
+			return false
+		created.append(ItemInstance.create(def))
+	var added: Array[ItemInstance] = []
+	for part in created:
+		if not run.storage.admit(part):
+			for previous in added:
+				run.storage.remove(previous.uid)
+			return false
+		added.append(part)
+	if run.board.remove(uid) == null:
+		for part in added:
+			run.storage.remove(part.uid)
+		return false
+	for part in added:
+		run.record_source(part, "salvage", [uid])
+	return true

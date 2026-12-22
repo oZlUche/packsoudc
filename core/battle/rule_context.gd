@@ -21,6 +21,7 @@ var parent: int = -1
 var root: int = -1
 var fire_seq: int = -1
 ## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
+var drive_mult := 1.0
 var call_done: bool = false
 
 
@@ -49,7 +50,10 @@ func event_on(p_event: BattleEvent, on_self: bool) -> bool:
 ## 取属性值。规则来自物品时按该物品的粒度取（伤害、冷却、消耗都属于单件物品）；
 ## 规则来自 buff 或套装时 uid 是 0、不是任何物品，[method CombatantRuntime.item_stat] 自己退回单位级
 func item_stat(key: StringName, fallback: int = 0) -> int:
-	return owner.item_stat(runtime.source_uid, key, fallback)
+	var value := owner.item_stat(runtime.source_uid, key, fallback)
+	if kind == RuleEngine.KIND_CALL and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * drive_mult * (100 + int(owner.gear_bonus.get(runtime.source_uid, 0))) / 100.0)
+	return value
 
 
 ## 117：取随机数并记进内部日志（[method BattleContext.roll]）。战斗里的掷骰都走它

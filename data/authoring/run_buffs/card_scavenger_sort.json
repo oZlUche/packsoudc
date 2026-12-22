@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_sort",
+  "display_name": "分拣装箱",
+  "display_names": {
+    "en": "Sort and Pack"
+  },
+  "tags": [
+    "card_scavenger_sort"
+  ]
+}

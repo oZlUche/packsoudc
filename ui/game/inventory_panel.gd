@@ -154,8 +154,11 @@ func _try_fuse_hint() -> bool:
 	return true
 
 
+const Bundle = preload("res://core/run/scavenger_bundle.gd")
+
+
 func _fuse_partner(held: ItemInstance, other: ItemInstance) -> bool:
-	if ItemStack.can_merge(held, other):
+	if Bundle.can_join(_run, held, other) or ItemStack.can_merge(held, other):
 		return true     # 大地结晶：同种的拖到一起叠成一摞
 	var crafting := CraftingModule.of(_run)
 	return crafting != null and crafting.home_of(other.uid) != null and _fusable(held) and _fusable(other) and crafting.partner_ok(held, other)
@@ -201,6 +204,8 @@ func _build() -> void:
 		_drag.fuse_partner = _fuse_partner
 		_drag.fuse_refused.connect(_hint_text)     # 317 U01
 		_drag.fuse_drop = func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void:
+			if Bundle.join(_run, held, home, target, target_home):
+				return
 			if ItemStack.can_merge(held, target):
 				ItemStack.merge(held, home, target, target_home)     # 叠上就完，不用确认
 				return
@@ -290,6 +295,8 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
+	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:
+		out.append(ItemActions.make(&"split_bundle", "拆出一件到地上", func(): Bundle.split(_run, inst)))
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）

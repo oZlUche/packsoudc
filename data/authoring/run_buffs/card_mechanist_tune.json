@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_tune",
+  "display_name": "精调",
+  "display_names": {
+    "en": "Fine Tuning"
+  },
+  "tags": [
+    "card_mechanist_tune"
+  ]
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_3uv73"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_80qcs"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_22icv"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_sj6op"]
+
+[resource]
+script = ExtResource("4_sj6op")
+id = &"card_scavenger_ballast"
+display_name = "压舱货"
+display_names = {
+"en": "Ballast"
+}
+tags = Array[StringName]([&"card_scavenger_ballast"])
