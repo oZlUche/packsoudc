@@ -33,6 +33,7 @@ var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
 var brutus_fury := 0
+var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var gear_cards := {}
 var gear_used := {}
 var gear_drives: Dictionary = {}
@@ -99,6 +100,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.stream_heal = spec.stream_heal
 	rt.brutus_mend = spec.brutus_mend
 	rt.brutus_fury = spec.brutus_fury
+	rt.brutus_swing = spec.brutus_swing
 	rt.gear_cards = spec.gear_cards
 	rt.gear_drives = spec.gear_drives
 	rt.gear_period = spec.gear_period

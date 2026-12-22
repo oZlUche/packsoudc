@@ -1208,12 +1208,26 @@
       "max": 0,
       "role_text": "生命不高于一半时，每选一次使对敌直接伤害增加百分之八。"
     },
+    "card_brutus_swing": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "占至少四格的武器自主发动时，每层返还实付耐力的百分之八，最多五层。"
+    },
     "card_brutus_mend": {
       "kind": "explore",
       "character": "brutus",
       "qual": false,
       "max": 0,
       "role_text": "生命低于一半时，每选一次使战斗中受到的治疗增加百分之十。"
+    },
+    "card_marcus_march": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 5,
+      "role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
     },
     "card_marcus_armor": {
       "kind": "explore",

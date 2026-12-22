@@ -74,20 +74,26 @@ func _from_hp(ctx: RuleContext, v: int) -> bool:
 
 func pay(ctx: RuleContext) -> void:
 	var v := _amount_fp(ctx)
+	var paid_stamina := 0
 	if not ctx.owner.resources.can_afford(resource_key, v) and _from_hp(ctx, v):
 		# 剩下的耐力先用光，差额用生命补。失去的生命，不是受到的伤害：不过护甲、格挡、痛觉残留；怒气由 [BruteRage] 听这一条去攒。
 		# 作者 11-28 确认台 122 选 B：这一下照样算「付了耐力」（麻痹照常减半），剩 0 耐力、整笔用生命补的也算
 		var gap := _shortfall(ctx, v)
 		var have := v - gap
 		if have > 0:
-			ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
+			paid_stamina = -ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
 		ctx.owner.resources.change(BattleStats.RES_HP, -gap, BattleEvent.REASON_COST)
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
 			"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
 	else:
-		ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
+		paid_stamina = -ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
 	if resource_key == BattleStats.RES_STAMINA:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
+		if ctx.kind == RuleEngine.KIND_AUTO and paid_stamina > 0 and not ctx.owner.brutus_swing.is_empty():
+			var pct := int(ctx.owner.brutus_swing.get(ctx.source_uid(), 0))
+			if pct > 0:
+				var refund := StatMath.mul(paid_stamina, StatMath.from_percent(pct))
+				ctx.owner.resources.change(resource_key, refund, &"brutus_swing")
 
 
 func trace_info(ctx: RuleContext) -> Dictionary:
