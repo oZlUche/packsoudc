@@ -1,0 +1,141 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「brutus_fury、brutus_mend、marcus_armor、three_roles、level_372、damage_pipeline、damage_route_411、damage_meter_435、true_damage_396」的套件：12 个
+WARNING: DamageTypes: 未登记的伤害类型 'typo_here'，按常规结算
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] get_def (res://core/battle/damage/damage_types.gd:122)
+         [1] run (res://tests/battle/test_damage_pipeline.gd:97)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleContext: 伤害结算嵌套超过 4 层，本层不再派发受伤前效果
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dispatch_before_damage (res://core/battle/battle_context.gd:283)
+         [1] resolve (res://core/battle/damage/damage_resolver.gd:48)
+         [2] deal (res://core/battle/effects/deal_damage.gd:102)
+         [3] apply (res://core/battle/effects/deal_damage.gd:47)
+         [4] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [5] _settle (res://core/battle/rule_engine.gd:151)
+         [6] evaluate (res://core/battle/rule_engine.gd:106)
+         [7] dispatch (res://core/battle/rule_engine.gd:69)
+         [8] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [9] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [10] deal (res://core/battle/effects/deal_damage.gd:102)
+         [11] apply (res://core/battle/effects/deal_damage.gd:47)
+         [12] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [13] _settle (res://core/battle/rule_engine.gd:151)
+         [14] evaluate (res://core/battle/rule_engine.gd:106)
+         [15] dispatch (res://core/battle/rule_engine.gd:69)
+         [16] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [17] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [18] deal (res://core/battle/effects/deal_damage.gd:102)
+         [19] apply (res://core/battle/effects/deal_damage.gd:47)
+         [20] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [21] _settle (res://core/battle/rule_engine.gd:151)
+         [22] evaluate (res://core/battle/rule_engine.gd:106)
+         [23] dispatch (res://core/battle/rule_engine.gd:69)
+         [24] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [25] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [26] deal (res://core/battle/effects/deal_damage.gd:102)
+         [27] apply (res://core/battle/effects/deal_damage.gd:47)
+         [28] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [29] _settle (res://core/battle/rule_engine.gd:151)
+         [30] evaluate (res://core/battle/rule_engine.gd:106)
+         [31] dispatch (res://core/battle/rule_engine.gd:69)
+         [32] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [33] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [34] deal (res://core/battle/effects/deal_damage.gd:102)
+         [35] apply (res://core/battle/effects/deal_damage.gd:47)
+         [36] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [37] _settle (res://core/battle/rule_engine.gd:151)
+         [38] evaluate (res://core/battle/rule_engine.gd:106)
+         [39] dispatch (res://core/battle/rule_engine.gd:69)
+         [40] drain (res://core/battle/battle_context.gd:247)
+         [41] _start (res://tests/battle/test_damage_pipeline.gd:10)
+         [42] run_nesting_guard (res://tests/battle/test_damage_pipeline.gd:332)
+         [43] _invoke (res://tests/run_tests.gd:103)
+         [44] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleContext: 伤害结算嵌套超过 4 层，本层不再派发受伤前效果
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dispatch_before_damage (res://core/battle/battle_context.gd:283)
+         [1] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [2] deal (res://core/battle/effects/deal_damage.gd:102)
+         [3] apply (res://core/battle/effects/deal_damage.gd:47)
+         [4] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [5] _settle (res://core/battle/rule_engine.gd:151)
+         [6] evaluate (res://core/battle/rule_engine.gd:106)
+         [7] dispatch (res://core/battle/rule_engine.gd:69)
+         [8] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [9] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [10] deal (res://core/battle/effects/deal_damage.gd:102)
+         [11] apply (res://core/battle/effects/deal_damage.gd:47)
+         [12] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [13] _settle (res://core/battle/rule_engine.gd:151)
+         [14] evaluate (res://core/battle/rule_engine.gd:106)
+         [15] dispatch (res://core/battle/rule_engine.gd:69)
+         [16] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [17] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [18] deal (res://core/battle/effects/deal_damage.gd:102)
+         [19] apply (res://core/battle/effects/deal_damage.gd:47)
+         [20] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [21] _settle (res://core/battle/rule_engine.gd:151)
+         [22] evaluate (res://core/battle/rule_engine.gd:106)
+         [23] dispatch (res://core/battle/rule_engine.gd:69)
+         [24] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [25] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [26] deal (res://core/battle/effects/deal_damage.gd:102)
+         [27] apply (res://core/battle/effects/deal_damage.gd:47)
+         [28] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [29] _settle (res://core/battle/rule_engine.gd:151)
+         [30] evaluate (res://core/battle/rule_engine.gd:106)
+         [31] dispatch (res://core/battle/rule_engine.gd:69)
+         [32] dispatch_before_damage (res://core/battle/battle_context.gd:300)
+         [33] resolve (res://core/battle/damage/damage_resolver.gd:79)
+         [34] deal (res://core/battle/effects/deal_damage.gd:102)
+         [35] apply (res://core/battle/effects/deal_damage.gd:47)
+         [36] _apply_effects (res://core/battle/rule_engine.gd:177)
+         [37] _settle (res://core/battle/rule_engine.gd:151)
+         [38] evaluate (res://core/battle/rule_engine.gd:106)
+         [39] dispatch (res://core/battle/rule_engine.gd:69)
+         [40] drain (res://core/battle/battle_context.gd:247)
+         [41] _start (res://tests/battle/test_damage_pipeline.gd:10)
+         [42] run_nesting_guard (res://tests/battle/test_damage_pipeline.gd:332)
+         [43] _invoke (res://tests/run_tests.gd:103)
+         [44] _initialize (res://tests/run_tests.gd:166)
+offer [&"card_hp_flat", &"card_next_search", &"card_regen", &"card_brutus_fury", &"card_brutus_mend"]
+half hp hit 1000000
+half hp hit 1080000
+half hp hit 1080000
+extract brutus items=[&"bag_leather", &"bag_leather"]
+offer [&"card_hp_flat", &"card_next_search", &"card_regen", &"card_brutus_fury", &"card_brutus_mend"]
+heal below half 100000
+heal below half 110000
+heal below half 110000
+extract brutus items=[&"bag_leather", &"bag_leather"]
+offer [&"card_hp_flat", &"card_next_search", &"card_regen", &"card_marcus_armor"]
+hp=1950000 armor=0 -> 58500
+resume hp=1950000 armor=58500
+extract marcus items=[&"bag_leather", &"bag_small"]
+astrologer loans=[&"star_ruler", &"bag_leather", &"bandage", &"salve", &"whetstone", &"shortsword"]
+astrologer cards=[&"card_astrologer_oracle", &"card_astrologer_triad", &"card_astrologer_ward"]
+extract astrologer items=[]
+mechanist loans=[&"gear_case", &"bag_leather", &"ratchet_hammer", &"knife", &"salve"]
+mechanist cards=[&"card_mechanist_bidirectional", &"card_mechanist_preload", &"card_mechanist_shift", &"card_mechanist_timing"]
+calls 6
+extract mechanist items=[]
+scavenger loans=[&"rag_bag"]
+scavenger cards=[&"card_scavenger_ballast", &"card_scavenger_return"]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+最慢套件（仅计方法执行时间）
+  8492.0 ms  321 项  res://tests/run/test_level_372.gd
+  6393.7 ms  350 项  res://tests/ui/test_three_roles.gd
+  5550.8 ms  28 项  res://tests/ui/test_brutus_fury_journey.gd
+  2251.4 ms  19 项  res://tests/ui/test_brutus_mend_journey.gd
+  2156.3 ms  13 项  res://tests/ui/test_marcus_armor_journey.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  917 项断言，12 个套件，耗时 33837 ms
+======================================================

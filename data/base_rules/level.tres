@@ -69,6 +69,13 @@ cards = {
 "qual": true,
 "role_text": "每次未用改星提供生命上限百分之五的开场护甲，抵达改星点后下一战额外获得百分之十五。"
 },
+"card_brutus_fury": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "生命不高于一半时，每选一次使对敌直接伤害增加百分之八。"
+},
 "card_brutus_mend": {
 "character": "brutus",
 "kind": "explore",

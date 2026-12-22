@@ -61,6 +61,16 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			if boost != StatMath.ONE:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, boost))
 
+	# 布鲁图斯困兽之力：自身生命不高于一半时对敌直接伤害 +8% 每层
+	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
+		var fury_attacker := _side_of(ctx, packet.source_side)
+		if fury_attacker != null and fury_attacker.brutus_fury > 0:
+			var hp := fury_attacker.resources.current(BattleStats.RES_HP)
+			var max_hp := fury_attacker.resources.maximum(BattleStats.RES_HP)
+			if max_hp > 0 and hp * 2 <= max_hp:
+				var fury_factor := StatMath.ONE + fury_attacker.brutus_fury * 800
+				packet.raw = maxi(0, StatMath.mul(packet.raw, fury_factor))
+
 	var gated := victim.only_damage_type != &""     # 281：只受一种伤害的（寂灭的试炼）
 
 	# --- 2. 受伤前效果。同步派发，不入队 —— 排队就赶不上这次结算了 ---

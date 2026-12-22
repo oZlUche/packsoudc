@@ -32,6 +32,7 @@ var item_calls: Dictionary = {}
 var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
+var brutus_fury := 0
 var gear_cards := {}
 var gear_used := {}
 var gear_drives: Dictionary = {}
@@ -97,6 +98,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.star_discount = spec.star_discount
 	rt.stream_heal = spec.stream_heal
 	rt.brutus_mend = spec.brutus_mend
+	rt.brutus_fury = spec.brutus_fury
 	rt.gear_cards = spec.gear_cards
 	rt.gear_drives = spec.gear_drives
 	rt.gear_period = spec.gear_period
