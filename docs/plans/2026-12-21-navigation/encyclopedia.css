@@ -1,0 +1,38 @@
+#wiki-controls{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;color:#e3eae6;font-size:14px}
+#wiki-controls[hidden]{display:none}
+#wiki-controls button{padding:5px 11px;color:#e3eae6;background:#2c3b35;border-color:#789087}
+#wiki-controls output{min-width:132px;text-align:center}
+.wiki{display:grid;grid-template-rows:48px minmax(0,1fr);gap:14px;min-height:0}
+.wiki-heading{padding:0 3px}
+.wiki-heading label{font-weight:600}
+#wiki-search{width:440px;padding:9px 13px;border:1px solid #9cad9f;border-radius:4px;background:#fffefa;color:inherit;font:inherit}
+.wiki-heading span{font-size:16px;color:#5c7168;margin-left:auto}
+.wiki-layout{display:grid;gap:14px;min-height:0;grid-template-columns:202px 300px minmax(0,1fr)}
+.wiki-categories,.wiki-index{padding:12px;background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;min-height:0}
+.wiki-index{scrollbar-gutter:stable}
+.wiki-categories{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.wiki-categories button,.wiki-index button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;text-align:left;font-size:16px}
+.wiki-categories button{min-height:43px}
+.wiki-categories button.active small,.wiki-index button[aria-current] small{color:inherit}
+.wiki-index button:not([aria-expanded]){border-color:transparent;background:transparent;min-height:44px}
+.wiki-index button[aria-current=page]{background:#dcece3;color:#214f41;font-weight:650;box-shadow:inset 3px 0 #34735f}
+.wiki-index button small{flex-shrink:0;font-size:14px}
+.wiki-index button span{overflow-wrap:anywhere}
+.wiki-results-label{font-size:16px;padding:2px 9px 10px}
+.wiki-empty{padding:8px;color:#60736b;line-height:1.55}
+.wiki-page{padding:24px 32px 32px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.wiki-title,.wiki-text{max-width:740px;margin-inline:auto}
+.wiki-title{display:block;border-bottom:1px solid #becdc2;padding-bottom:15px;margin-bottom:19px}
+.wiki-title h2{font-size:33px;margin-top:8px}
+.wiki-text h3{margin:19px 0 7px;font-size:20px}
+.wiki-text p{line-height:1.7;white-space:pre-line;margin:0 0 13px}
+.wiki-related{border-top:1px solid #ccd9cf;margin-top:21px;padding-top:1px}
+.wiki-related button{font-size:16px;margin:0 8px 8px 0;padding:7px 10px}
+.wiki-variant-1 .wiki-layout{grid-template-columns:345px minmax(0,1fr)}
+.wiki-group+.wiki-group{margin-top:7px}
+.wiki-group>button[aria-expanded=true]{background:#e8efe7;border-color:#b3c9ba;font-weight:650}
+.wiki-branches{padding-left:12px}
+.wiki-variant-2{grid-template-rows:48px 45px minmax(0,1fr)}
+.wiki-variant-2 .wiki-layout{grid-template-columns:310px minmax(0,1fr)}
+.wiki-variant-2 .wiki-categories{flex-direction:row;border:0;padding:0;background:transparent}
+.wiki-variant-2 .wiki-categories button{width:auto;min-width:120px}
