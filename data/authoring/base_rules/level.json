@@ -15,6 +15,13 @@
     30
   ],
   "cards": {
+    "card_brutus_grit": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 3,
+      "role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
+    },
     "card_mechanist_retrofit": {
       "kind": "explore",
       "character": "mechanist",

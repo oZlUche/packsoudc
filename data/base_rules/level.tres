@@ -133,6 +133,13 @@ cards = {
 "qual": false,
 "role_text": "生命不高于一半时，每选一次使对敌直接伤害增加百分之八。"
 },
+"card_brutus_grit": {
+"character": "brutus",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
+},
 "card_brutus_last": {
 "character": "brutus",
 "kind": "explore",
