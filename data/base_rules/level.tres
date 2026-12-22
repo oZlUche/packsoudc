@@ -20,6 +20,14 @@ cards = {
 "qual": false,
 "role_text": "每图每层可返还一次徒步首访自己改星地点的移动倒计时费用。免费步不占次数。"
 },
+"card_astrologer_avoid": {
+"after": "card_astrologer_triad",
+"character": "astrologer",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "确认三解后，可单独刷新一张候选，每级一次。仅出现本轮未见类型，没有后备时不可刷新。"
+},
 "card_astrologer_colors": {
 "character": "astrologer",
 "kind": "explore",

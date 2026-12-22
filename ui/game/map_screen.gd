@@ -460,6 +460,8 @@ func use_magus_lamp() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if _run != null and _run.map != null and _run.map.layout_meta.has(RoleRules.REVEALED) and _map_available():
+		_triad_panel()
 	_show_sign()
 	if _run != null and _run.clock_vent_node >= 0 and _view != null:
 		if ClockVentStation.visible_to_player(_run) == _view.clock_vent_station.is_empty():
@@ -736,6 +738,9 @@ func confirm_extract() -> bool:
 
 
 func cancel_extract() -> void:
+	if _view != null and not _view.star_forecast.is_empty():
+		_view.star_forecast.clear()
+		_view.queue_redraw()
 	if _confirm != null:
 		_confirm.queue_free()
 		_confirm = null
@@ -915,7 +920,8 @@ func escape() -> bool:
 		toggle_pause()
 		return true
 	if _confirm != null:
-		cancel_extract()
+		if not _confirm.has_meta("triad"):
+			cancel_extract()
 		return true
 	if _bag != null:
 		toggle_bag()
@@ -2473,7 +2479,7 @@ func _on_refused(_intent: MoveIntent, why: String, code: StringName) -> void:
 
 
 const RoleRules = preload("res://core/run/role_rules.gd")
-const ROLE_TYPES := {&"battle": "战斗", &"shop": "商店", &"search": "搜索", &"rest": "休息", &"event": "事件"}
+const ROLE_TYPES := {&"chest": "宝箱", &"battle": "战斗", &"shop": "商店", &"search": "搜索", &"rest": "休息", &"event": "事件"}
 
 
 func _role_menu() -> void:
@@ -2492,13 +2498,22 @@ func _role_menu() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	if star:
-		for id in RoleRules.targets(_run):
+		for id in RoleRules.targets(_run, true):
 			var node := _run.map.get_node(id)
 			var options := RoleRules.options(_run, node)
-			for i in options.size():
-				var target := String(ROLE_TYPES[options[i]]) if RoleRules.rank(_run, "oracle") > 0 or options.size() > 1 else "随机替换"
-				var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], target]
-				list.add_child(_button(caption, _role_apply.bind(true, id, i), 14))
+			var labels: Array[String] = []
+			if RoleRules.rank(_run, "oracle") > 0 or (options.size() == 1 and RoleRules.rank(_run, "triad") > 0):
+				for kind in options:
+					labels.append(ROLE_TYPES[kind])
+			var result := "／".join(labels) if not labels.is_empty() else ("三解 · 确认后选一" if options.size() > 1 else "随机替换")
+			var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], result]
+			var button := _button(caption, _star_confirm.bind(id, options), 14)
+			button.disabled = RoleRules.stars(_run) <= 0 and not RoleRules.route_free(_run)
+			if not labels.is_empty():
+				button.tooltip_text = caption
+				_view.star_forecast[id] = options
+				_view.queue_redraw()
+			list.add_child(button)
 	else:
 		list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
 		for it: ItemInstance in _run.board.items():
@@ -2508,9 +2523,109 @@ func _role_menu() -> void:
 					parts.append(Names.of(_run.items.get_def(id)))
 				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
 				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
+				if RoleRules.rank(_run, "transfer") > 0:
+					for target: ItemInstance in _run.board.items():
+						for option in RoleRules.transfer_options(_run, it, target):
+							var old := String(option.covered.get("text", "空槽"))
+							var tip := "拆东补西预览 · %s %s：%s → %s，保留零件概率 %d%%" % [Names.of(target.def), target.origin, old, option.gain.text, option.chance]
+							list.add_child(_label(tip, 14, UiPalette.DIM))
 	if list.get_child_count() == (0 if star else 1):
 		list.add_child(_label("没有可改的地点或次数已用完" if star else "背包内没有可拆分的自有物品", 14, UiPalette.DIM))
 	col.add_child(_button("取消", cancel_extract, 14))
+
+
+func _star_confirm(id: int, quote: Array) -> void:
+	if _confirm == null or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(RoleRules.REVEALED):
+		return
+	if id not in RoleRules.targets(_run) or RoleRules.options(_run, _run.map.get_node(id)) != quote:
+		cancel_extract()
+		say("改星目标已变化，请重新选择")
+		return
+	if RoleRules.rank(_run, "triad") == 0:
+		_role_apply(true, id, 0)
+		return
+	var pool := RoleRules.star_pool(_run, _run.map.get_node(id))
+	var row := RoleRules.Redraw.start(pool, RoleRules.rank(_run, "avoid"))
+	if row.is_empty():
+		return
+	cancel_extract()
+	_run.map.layout_meta[RoleRules.REVEALED] = {"id": id, "row": row}
+	if not flow.save():
+		_run.map.layout_meta.erase(RoleRules.REVEALED)
+		say("未能保存，未揭晓或扣次")
+		return
+	_triad_panel()
+
+
+func _triad_panel() -> void:
+	var meta := _run.map.layout_meta
+	var pending: Dictionary = meta.get(RoleRules.REVEALED, {})
+	var id := int(pending.get("id", -1))
+	var row: Dictionary = pending.get("row", {})
+	if id not in RoleRules.targets(_run) or not RoleRules.Redraw.valid(RoleRules.star_pool(_run, _run.map.get_node(id)), row, RoleRules.rank(_run, "avoid")):
+		meta.erase(RoleRules.REVEALED)
+		say("改星条件已变化，未扣次数")
+		return
+	_confirm = _shade(0.6, true)
+	_confirm.set_meta("triad", true)
+	var price := "免费机会" if RoleRules.route_free(_run) else "改星 1 次"
+	var panel := _modal_panel("三解 · 地点 %d %s · %s" % [id, ROLE_TYPES[_run.map.get_node(id).type], price], 18)
+	_confirm.get_child(0).add_child(panel)
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.content.add_child(line)
+	for i in row.cards.size():
+		var col := _vbox(10)
+		line.add_child(col)
+		var kind := StringName(row.cards[i])
+		var label := String(ROLE_TYPES[kind])
+		var visits: Array = meta.get("sequence", {}).get("visits", [])
+		if RoleRules.rank(_run, "sequence") > 0 and visits.size() == 2:
+			var pair := String(visits[0]) == String(visits[1])
+			var same := String(kind) in visits
+			label += "\n" + ("猎户座" if pair and same else ("天秤座" if pair or same else "旅人座"))
+		var pick := _button(label, _triad_action.bind(_confirm, id, i, false), 16)
+		pick.icon = MapNodeStyle.icon(kind)
+		pick.expand_icon = true
+		pick.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pick.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		pick.custom_minimum_size = Vector2(142, 86)
+		pick.set_meta("pick", i)
+		col.add_child(pick)
+		if RoleRules.rank(_run, "avoid") > 0:
+			var roll := _button("刷新 · 余 %d" % int(row.left), _triad_action.bind(_confirm, id, i, true), 14)
+			roll.disabled = int(row.left) <= 0
+			roll.set_meta("roll", i)
+			col.add_child(roll)
+
+
+func _triad_action(panel: Control, id: int, index: int, redraw: bool) -> void:
+	if _confirm != panel or flow.run != _run or flow.screen != GameFlow.Screen.MAP:
+		return
+	var meta := _run.map.layout_meta
+	var node := _run.map.get_node(id)
+	var prior := meta.duplicate(true)
+	var content := node.content.duplicate(true)
+	if redraw:
+		var pending: Dictionary = meta[RoleRules.REVEALED]
+		var row := RoleRules.Redraw.replace_one(RoleRules.star_pool(_run, node), pending.row, index)
+		if row.is_empty():
+			return
+		pending.row = row
+	elif not RoleRules.rechart(_run, id, index):
+		return
+	if not flow.save():
+		meta.clear()
+		meta.merge(prior)
+		node.content = content
+		say("保存失败，已恢复候选和额度")
+		return
+	cancel_extract()
+	if redraw:
+		_triad_panel()
+	else:
+		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(node)]])
+		refresh()
 
 
 func _role_apply(star: bool, id: int, index: int) -> void:

@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_avoid",
+  "display_name": "避忌",
+  "display_names": {
+    "en": "Avert"
+  },
+  "tags": [
+    "card_astrologer_avoid"
+  ]
+}

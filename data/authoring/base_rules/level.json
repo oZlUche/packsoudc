@@ -15,6 +15,14 @@
     30
   ],
   "cards": {
+    "card_astrologer_avoid": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": false,
+      "max": 2,
+      "role_text": "确认三解后，可单独刷新一张候选，每级一次。仅出现本轮未见类型，没有后备时不可刷新。",
+      "after": "card_astrologer_triad"
+    },
     "card_astrologer_guide": {
       "kind": "explore",
       "character": "astrologer",
