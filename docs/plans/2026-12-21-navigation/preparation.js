@@ -2,9 +2,22 @@ const app=document.querySelector('#ui');
 const itemPath='../../../assets/items/';
 const portraits='../../../assets/portraits/characters/';
 const roles=[
- {id:'andreus',name:'安德烈乌斯',w:7,h:6,vitality:3,bag:3},
- {id:'brutus',name:'布鲁图斯',w:9,h:6,vitality:8,bag:3},
- {id:'marcus',name:'马库斯',w:8,h:6,vitality:5,bag:2}
+ {"id": "andreus", "name": "安德烈乌斯", "w": 7, "h": 6, "vitality": 3, "bag": 3, "hp": 160, "stamina": 110, "regen": 8, "capacity": 48, "description": "安德烈乌斯是个懂得避战的奴隶探索者。能偷袭就抢占先机，打输了还可以拿钱物换命。生命 160、体力 3，两项都是最低的。", "skills": [{"name": "偷袭", "type": "战前主动", "text": "开战时对手先失去三成生命。能用 3 次，每到休息点补 1 次。"}, {"name": "求饶", "type": "被动", "text": "打输了，可以用金币和道具抵掉体力损失。核心点不能。"}], "signature": false},
+ {"id": "brutus", "name": "布鲁图斯", "w": 9, "h": 6, "vitality": 8, "bag": 3, "hp": 300, "stamina": 130, "regen": 8, "capacity": 64, "description": "布鲁图斯是个命硬的奴隶探索者。生命 300、体力 8，棋盘最宽，负重上限也最高。别人扛不住的，他还能再撑一阵。", "skills": [], "signature": false},
+ {"id": "marcus", "name": "马库斯", "w": 8, "h": 6, "vitality": 5, "bag": 2, "hp": 195, "stamina": 130, "regen": 10, "capacity": 48, "description": "军团士兵马库斯胸前的军功牌记着每一场胜仗。军功越高，牌边的武器就越强。他有 130 点耐力，耐力回复也最快。", "skills": [{"name": "操练", "type": "被动", "text": "所有武器的耐力消耗和重量降低两成。"}], "signature": true}
+];
+const meals=[
+ {"name": "不进食", "foods": []},
+ {"name": "麦肉餐", "foods": [{"id": "coarse_wheat_bundle", "name": "粗麦捆"}, {"id": "beast_ribs", "name": "兽肋排"}], "icon": "beast_ribs", "changes": {"capacity": [0, 12], "stamina": [5, 0]}, "satiety": 25},
+ {"name": "南瓜蔬食", "foods": [{"id": "big_pumpkin", "name": "大南瓜"}, {"id": "cabbage", "name": "卷心菜"}], "icon": "cabbage", "changes": {"capacity": [7, 0], "regen": [0, 13]}, "satiety": 24}
+];
+const faithChoices=[
+ {"name": "无信者", "description": "以无信者身份出征。", "effect": "不获得神祇的起始效果。"},
+ {"name": "日神", "faith": "sun", "description": "日神（太阳、火、周期性重复）", "effect": "日月：开战时为白昼，6 秒后换成黑夜，之后每 6 秒一换；白昼造成的伤害 +15%，黑夜急速 +15%"},
+ {"name": "自然之神", "faith": "nature", "description": "自然之神（回归、容纳、变化）", "effect": "枯萎 / 新生：对手每失去 1 点生命获得 1 层枯萎，你每恢复 1 点生命获得 1 层新生，持续伤害、持续恢复也算"},
+ {"name": "蛮神", "faith": "brute", "description": "蛮神（暴力与杀戮：力 / 冲撞）", "effect": "怒气：受到伤害时按失去的生命获得层数，每一笔各自持续 4 秒，不设上限"},
+ {"name": "大地之神", "faith": "earth", "description": "大地之神（体积、空间）", "effect": "天地：边缘贴近棋盘边界的道具成为【大地】，非【大地】道具中贴近棋盘中央的道具成为【穹顶】"},
+ {"name": "技巧之神", "faith": "skill", "description": "技巧之神（尺度、变形、结构）", "effect": "连击：每攻击一次获得 1 层，每层急速 +1%；有一次攻击因耐力不足未能出手，连击清零"}
 ];
 const inventory=[
  {id:'shortsword',name:'制式短剑',shape:['1','1','1']},
@@ -26,7 +39,7 @@ const maps=[
 const difficulties=[{name:'普通',detail:'使用普通挑战规则。'},{name:'进阶一',detail:'普通敌人的装备档次上限提高一档。'}];
 const steps=['角色与开局选择','配置随身道具','地图、难度与出生点'];
 const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,level:0,spawn:null};
-let page=0,visited=0,holding=null,returned=[],feedback='';
+let page=0,visited=0,holding=null,returned=[],feedback='',prepPanel='role';
 const currentRole=()=>roles[draft.role];
 const currentMap=()=>maps[draft.map];
 const sprite=(id,description='')=>`<img src="${itemPath+id}.png" alt="${description}">`;
@@ -55,16 +68,53 @@ function board(role,editable){
 function select(label,id,values,picked){
  return `<label for="${id}">${label}</label><select id="${id}">${values.map((name,i)=>`<option value="${i}" ${i===picked?'selected':''}>${name}</option>`).join('')}</select>`;
 }
-function rolePage(){
- const role=currentRole();
- return `<article class="layout roles">
- <section class="role-list"><h2 class="panel-heading">角色</h2>${roles.map((entry,i)=>`<button data-role="${i}" class="${i===draft.role?'active':''}" aria-pressed="${i===draft.role}"><img src="${portraits+entry.id}.png" alt="">${entry.name}</button>`).join('')}</section>
- <section class="role-card"><div class="portrait"><img src="${portraits+role.id}.png" alt=""><h2>${role.name}</h2></div><div class="role-stats"><p>体力上限　<b>${role.vitality}</b></p><p>初始棋盘　<b>${role.w} × ${role.h}</b></p><small>初始包位示意</small>${board(role,false)}</div></section>
- <section class="optional"><h2 class="panel-heading">可选准备</h2>
-  <div class="block">${select('出发前用餐','meal',['未选择','烤肉'],draft.meal)}</div>
-  <div class="block">${select('信仰','faith',['无信者','日神','自然之神'],draft.faith)}</div>
- </section></article>`;
+function prepVisual(choice){
+ if(choice.portrait)return `<img src="${portraits+choice.portrait}.png" alt="">`;
+ if(choice.icon)return sprite(choice.icon);
+ if(choice.faith)return `<img src="../../../assets/ui/faith/${choice.faith}.png" alt="">`;
+ return '<span class="prep-none" aria-hidden="true">—</span>';
 }
+function prepSection(key,label,choices,picked){
+ const opened=prepPanel===key;
+ const options=opened?`<div class="prep-options" id="prep-options-${key}">${choices.map((choice,i)=>`<button data-prep-choice="${key},${i}" aria-pressed="${picked===i}" class="${picked===i?'active':''}">${prepVisual(choice)}<span>${choice.name}</span></button>`).join('')}</div>`:'';
+ return `<div class="prep-section ${opened?'open':''}"><button class="prep-fold" data-panel="${key}" aria-expanded="${opened}" aria-controls="prep-options-${key}"><span>${opened?'▾':'▸'}　${label}</span><small>${choices[picked].name}</small></button>${options}</div>`;
+}
+function roleDetails(){
+ const role=currentRole();
+ const stats=[['生命上限',role.hp],['体力上限',role.vitality],['耐力上限',role.stamina],['耐力回复',role.regen+' / 秒'],['负重上限',role.capacity],['初始棋盘',role.w+' × '+role.h]];
+ const skills=role.skills.map(skill=>`<div class="skill"><div class="line"><strong>${skill.name}</strong><small>${skill.type}</small></div><p>${skill.text}</p></div>`).join('');
+ const signature=role.signature?`<div class="skill signature">${sprite('legion_phalera','军功牌')}<div><div class="line"><strong>军功牌</strong><small>初始道具</small></div><p>胜利可积累军功。军功牌升级后，为相邻武器提供增益。</p></div></div>`:'';
+ return `<section class="prep-detail" aria-label="角色详情">
+ <div class="prep-intro"><img src="${portraits+role.id}.png" alt=""><div><h2>${role.name}</h2><p>${role.description}</p></div></div>
+ <div class="role-detail-grid"><div><h3>基础属性</h3><dl class="role-values">${stats.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl></div>
+ <div class="role-skill-list"><h3>初始技能</h3>${skills||'<p class="prep-muted">无初始技能</p>'}${signature}<small class="bag-names">初始背包　${role.bag===2?'皮革包、小背包':'皮革包 ×2'}</small></div></div></section>`;
+}
+function mealDetails(){
+ const meal=meals[draft.meal],role=currentRole();
+ if(!meal.foods.length)return `<section class="prep-detail" aria-label="食物详情"><h2>不进食</h2><p class="prep-muted">本次出征不附加餐食效果。</p></section>`;
+ const display={stamina:['耐力上限',role.stamina],regen:['耐力回复',role.regen],capacity:['负重上限',role.capacity]};
+ const changes=Object.entries(meal.changes).map(([key,[flat,pct]])=>{
+  const [name,base]=display[key];
+  const final=Number((base*(1+pct/100)+flat).toFixed(2));
+  return `<div class="meal-change"><span>${name}</span><b>${base} → ${final}</b></div>`;
+ }).join('');
+ const ingredients=meal.foods.map(food=>`<div>${sprite(food.id,'')}<span>${food.name} ×1</span></div>`).join('');
+ return `<section class="prep-detail" aria-label="食物详情"><div class="line panel-heading"><h2>${meal.name}</h2><i></i><small>饱腹度 ${meal.satiety}</small></div>
+  <div class="prep-info-grid"><div><h3>食材</h3><div class="prep-ingredients">${ingredients}</div></div><div><h3>本次出征效果 <small> · ${role.name}</small></h3>${changes}</div></div></section>`;
+}
+function faithDetails(){
+ const faith=faithChoices[draft.faith];
+ return `<section class="prep-detail" aria-label="信仰详情"><div class="prep-intro faith-intro">${prepVisual(faith)}<div><h2>${faith.name}</h2><p>${faith.description}</p></div></div>
+ <div class="skill faith-effect"><h3>起始效果</h3><p>${faith.effect}</p></div></section>`;
+}
+function rolePage(){
+ return `<article class="layout prep-choices"><nav class="prep-nav" aria-label="开局选择">
+ ${prepSection('role','角色',roles.map(role=>({...role,portrait:role.id})),draft.role)}
+ ${prepSection('meal','食物',meals,draft.meal)}
+ ${prepSection('faith','信仰',faithChoices,draft.faith)}
+ </nav>${prepPanel==='role'?roleDetails():prepPanel==='meal'?mealDetails():prepPanel==='faith'?faithDetails():'<section class="prep-detail"><p class="prep-muted">展开角色、食物或信仰查看详情。</p></section>'}</article>`;
+}
+
 function gearPage(){
  const role=currentRole();
  const list=inventory.map((item,i)=>{
@@ -136,6 +186,19 @@ app.addEventListener('click',event=>{
  if(button.hasAttribute('data-next')){go(page+1);return;}
  if(button.hasAttribute('data-prev')){go(page-1);return;}
  if(button.hasAttribute('data-depart')&&draft.spawn!=null){page=3;render();return;}
+ let choiceFocus=null;
+ if(data.panel){
+  prepPanel=prepPanel===data.panel?null:data.panel;
+  render();
+  app.querySelector('[data-panel="'+data.panel+'"]')?.focus({preventScroll:true});
+  return;
+ }
+ if(data.prepChoice){
+  const [key,index]=data.prepChoice.split(',');
+  choiceFocus='[data-prep-choice="'+data.prepChoice+'"]';
+  if(key==='role')data.role=index;
+  else draft[key]=Number(index);
+ }
  if(data.role!=null&&draft.role!==Number(data.role)){
   draft.role=Number(data.role);
   returned=[];
@@ -155,9 +218,9 @@ app.addEventListener('click',event=>{
   draft.gear=draft.gear.filter(entry=>entry.item!==Number(data.remove));
  }else if(data.spawn!=null){
   draft.spawn=Number(data.spawn);feedback='';
- }else return;
+ }else if(!choiceFocus)return;
  render();
- const match=data.pick!=null?`[data-pick="${data.pick}"]`:data.role!=null?`[data-role="${data.role}"]`:data.spawn!=null?`[data-spawn="${data.spawn}"]`:null;
+ const match=choiceFocus||(data.pick!=null?`[data-pick="${data.pick}"]`:data.role!=null?`[data-role="${data.role}"]`:data.spawn!=null?`[data-spawn="${data.spawn}"]`:null);
  if(match)app.querySelector(match)?.focus({preventScroll:true});
 });
 app.addEventListener('change',event=>{
@@ -167,7 +230,7 @@ app.addEventListener('change',event=>{
   event.target.value=draft.cash;
   return;
  }
- if(!['meal','faith','map','level'].includes(id))return;
+ if(!['map','level'].includes(id))return;
  if(id==='map'&&draft.map!==Number(value)){
   draft.spawn=null;feedback='地图已更换，请重新选择出生点。';
  }
