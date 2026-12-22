@@ -111,6 +111,21 @@ cards = {
 "qual": true,
 "role_text": "休息或扎营每实际恢复一颗探索体力，下一战开场获得最大生命10%的护甲。可累计。"
 },
+"card_brutus_burn": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次致命伤时，若至少还有两心，自动消耗一心将生命置为40%。无代价战斗不扣心、不触发。"
+},
+"card_brutus_ember": {
+"after": "card_brutus_burn",
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "燃命触发后立即获得最大生命5%／10%／15%／20%／25%的临时护甲。"
+},
 "card_brutus_fury": {
 "character": "brutus",
 "kind": "explore",
@@ -145,6 +160,13 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
+},
+"card_brutus_recover": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次被敌人打空护甲且存活时，恢复等同本次实损护甲的生命。"
 },
 "card_brutus_reserve": {
 "character": "brutus",

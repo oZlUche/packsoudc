@@ -946,6 +946,8 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	var me: CombatantSpec = hooks.player_spec()
 	hooks.before_battle(me, enemy, type)
+	if me.brutus_burn:
+		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
 	var rng_seed := rng.seed
@@ -954,6 +956,9 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var overtime := rules.overtime if rules != null else null
 	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, content, type) if BattleDiagnostics.on() else null
 	var result := BattleSim.run(me, enemy, rng, limit, overtime, trace)
+	if result.brutus_paid:
+		if not preload("res://core/run/brutus_payment.gd").settle(result, vitality):
+			push_error("燃命未能按战前资格支付体力")
 	if trace != null:
 		_write_trace(trace, result, node, content, me, enemy, limit, rng_seed)
 	if diag != null:

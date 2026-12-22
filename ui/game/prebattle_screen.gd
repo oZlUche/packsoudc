@@ -127,6 +127,8 @@ func open(payload: Dictionary) -> void:
 	_why_note = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)     # 上边给图钉留地方（同熔炉的便条）
 	UiTheme.apply_tone(_why_note, UiTheme.PANEL_SUMMARY_NOTE)
 	_why_note.name = "WhyNote"
+	if _why.text == "":
+		_why.text = burn_hint(flow.run, _type, _content)
 	_why_note.visible = false
 	_why = _wrapped("", 13, UiTheme.INK_WARN, WHY_W)
 	_why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -393,6 +395,8 @@ func _refresh() -> void:
 		_lane.set_enabled(why == "")     # 2026-10-22：铜章跟着「开战」一起灰、一起亮
 	(_start_btn as IconButton).sync_art()
 	_why.text = why if why != "" else (UiText.t("pre.no_attacker") if unarmed() else "")
+	if _why.text == "":
+		_why.text = burn_hint(flow.run, _type, _content)
 	_why_note.visible = _why.text != ""     # 空着不占地方
 	if _slip_btn != null:
 		var slip := flow.slip_skill()
@@ -495,3 +499,13 @@ static func _union(parts: Array) -> Rect2:
 		out = r if out.size == Vector2.ZERO else out.merge(r)
 	return out
 #endregion
+
+static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> String:
+	if run == null or run.character_id != &"brutus" or preload("res://core/run/role_rules.gd").rank(run, "burn") == 0:
+		return ""
+	var cost := int(run.events.pending_battle.get("loss_cost", NodeEvents.LOSS_DEFAULT))
+	if run.events.loss_cost_for(kind, content, cost) == 0:
+		return UiText.pick({"zh":"本战无代价，燃命不触发", "en":"No loss cost. Burn for Life is off."})
+	if run.vitality == null or run.vitality.current < 2:
+		return UiText.pick({"zh":"不足两心，燃命不触发", "en":"Burn for Life needs 2 hearts."})
+	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到40%", "en":"First lethal hit costs 1 heart and sets HP to 40%."})

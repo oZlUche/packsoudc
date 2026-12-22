@@ -48,6 +48,9 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 				spec.brutus_fury = fury_layers
 			var swing_layers := lv.count_of(&"card_brutus_swing")
 			spec.brutus_last = rank(run, "last") > 0
+			spec.brutus_recover = rank(run, "recover") > 0
+			spec.brutus_burn = rank(run, "burn") > 0 and run.vitality != null and run.vitality.current >= 2
+			spec.brutus_ember = rank(run, "ember") if spec.brutus_burn else 0
 			var heavy := rank(run, "weight") > 0
 			if (swing_layers > 0 or heavy) and run.board != null:
 				for it: ItemInstance in run.board.items():
