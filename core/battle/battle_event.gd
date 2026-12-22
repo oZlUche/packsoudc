@@ -51,6 +51,8 @@ const REASON_REGEN := &"regen"
 const REASON_MAX_CHANGED := &"max_changed"
 ## 护甲替血量挡下的那部分
 const REASON_ABSORBED := &"absorbed"
+## Q115：effect_resolved 的 effect 名——大钟蒸汽阀暂存、溢出、合并释放。
+const EFFECT_CLOCK_VENT: String = "clock_vent"
 #endregion
 
 ## 回放视图需要的事件。日志只收这些，因此**日志内容与事件掩码无关** ——

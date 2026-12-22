@@ -14,6 +14,10 @@ var taken_pct: float = 0.0
 var pendulum_cut: int = 0
 ## 校时台：本局逆摆监工开场先反摆（默认正摆）。
 var pendulum_reverse: bool = false
+## Q115：大钟蒸汽阀的真实道具 uid（按编译顺序）；空 = 本场没有可计数的原规则施加。
+var clock_vent_valves: Array[int] = []
+## Q115：本局已排汽——蒸汽阀的灼伤逐次立即生效。
+var clock_vent_vented: bool = false
 ## Q115：开战时从护甲资源中预留的固定点量；到期补回，至多补回这份且不超上限。
 var guardian_reserve: int = 0
 ## 到期时刻（固定点时间）；-1 = 未启用。

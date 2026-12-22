@@ -2515,6 +2515,14 @@ func use_guardian_rack() -> bool:
 	return true
 
 
+## Q115：地图上排汽一次。只在正式入口的同一次显式调用中生效并立刻存档。
+func use_clock_vent_station() -> bool:
+	if screen != Screen.MAP or run == null or not ClockVentStation.activate(run):
+		return false
+	save()
+	return true
+
+
 ## Q44：原地休整的当前预览。界面按它显示倒计时变化、时间耗尽与将关闭的出口。
 func field_rest_preview() -> Dictionary:
 	return FieldRest.preview(run) if run != null else {"visible": false, "enabled": false, "reason": &"not_on_map"}

@@ -1,0 +1,111 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q115_clock_vent」的套件：1 个
+route first 0 great_clock -1 not_after_first_clear <null>
+route fast 0 great_clock 7  true
+graph [3] [7, 10, 12, 25]
+Q115 fast 核心迹象：钟声间的蒸汽
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+station 7 start 3 time 0
+path [3, 7, 10, 12, 25]
+vents [25, 26] false
+held [[15000, 25, 1], [15000, 26, 2]] applied [] ticks [] final { &"hp": [9920, 10000], &"stamina": [68, 100] }
+outcome 0 30000
+camp 80 [&"clockwork_hourglass"]
+route control 0 great_clock 7  true
+graph [3] [7, 10, 12, 25]
+Q115 control 核心迹象：钟声间的蒸汽
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+station 7 start 3 time 0
+station route [3, 7] time 2 sign 2 marker { "id": 7, "used": false, "label": "排汽点" }
+station resume 2 大钟：免疫中毒与流血 · 大钟蒸汽阀：前两次灼伤暂存（合计最多 4 层），第 3 次合并送入；之后逐次生效。到排汽点可改为每次立即生效。
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+path [3, 7, 10, 12, 25]
+vents [27, 28] false
+held [[15000, 27, 1], [15000, 28, 2], [30000, 27, 0]] applied [[30000, 3], [30000, 1], [45000, 1], [45000, 1]] ticks [[40000, 40000], [50000, 60000], [60000, 60000], [70000, 80000], [80000, 100000], [90000, 100000], [100000, 120000], [110000, 140000], [120000, 140000], [130000, 160000], [140000, 180000], [150000, 180000], [160000, 200000], [170000, 220000], [180000, 220000], [190000, 240000], [200000, 260000], [210000, 260000], [220000, 280000], [230000, 300000], [240000, 300000], [250000, 320000], [260000, 340000], [270000, 340000], [280000, 360000], [290000, 380000], [300000, 456000], [310000, 480000], [320000, 504000], [330000, 504000], [340000, 528000], [350000, 644000], [360000, 644000], [370000, 672000], [380000, 700000], [390000, 700000], [400000, 832000], [410000, 864000], [420000, 864000], [430000, 896000], [440000, 928000], [450000, 1044000], [460000, 1080000], [470000, 1116000], [480000, 1116000]] final { &"hp": [6402, 10000], &"stamina": [92, 100] }
+outcome 0 490000
+camp 80 [&"clockwork_hourglass"]
+route reverse 0 great_clock 7  true
+graph [3] [7, 10, 12, 25]
+Q115 reverse 核心迹象：钟声间的蒸汽
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+station 7 start 3 time 0
+station route [3, 7] time 2 sign 2 marker { "id": 7, "used": false, "label": "排汽点" }
+WARNING: ClockVentStation: 读档排汽记录非法，已剔除伪造字段
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] sanitize (res://core/run/clock_vent_station.gd:176)
+         [1] from_dict (res://core/run/run_state.gd:2332)
+         [2] _trip (res://tests/ui/test_q115_clock_vent.gd:114)
+         [3] frame_station (res://tests/ui/test_q115_clock_vent.gd:12)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+station resume 2 大钟：免疫中毒与流血 · 大钟蒸汽阀：本局已排汽，灼伤改为每次立即生效（仍照常结算伤害，不减免）。
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+path [3, 7, 10, 12, 25]
+vents [27, 28] true
+held [] applied [[15000, 1], [15000, 1], [30000, 1], [30000, 1]] ticks [[25000, 20000], [35000, 40000], [45000, 40000], [55000, 60000], [65000, 80000], [75000, 80000], [85000, 100000], [95000, 120000], [105000, 120000], [115000, 140000], [125000, 160000], [135000, 160000], [145000, 180000], [155000, 200000], [165000, 200000], [175000, 220000], [185000, 240000], [195000, 240000], [205000, 260000], [215000, 280000], [225000, 280000], [235000, 300000], [245000, 320000], [255000, 320000], [265000, 340000], [275000, 360000], [285000, 360000], [295000, 380000], [305000, 480000], [315000, 480000], [325000, 504000], [335000, 528000], [345000, 528000], [355000, 644000], [365000, 672000], [375000, 672000], [385000, 700000], [395000, 728000], [405000, 832000], [415000, 864000], [425000, 896000], [435000, 896000], [445000, 928000], [455000, 1080000], [465000, 1080000], [475000, 1116000], [485000, 1152000]] final { &"hp": [6359, 10000], &"stamina": [92, 100] }
+outcome 0 490000
+camp 80 [&"clockwork_hourglass"]
+route leave 0 great_clock 7  true
+graph [3] [7, 10, 12, 25]
+Q115 leave 核心迹象：钟声间的蒸汽
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+station 7 start 3 time 0
+station route [3, 7] time 2 sign 2 marker { "id": 7, "used": false, "label": "排汽点" }
+WARNING: ClockVentStation: 读档排汽记录非法，已剔除伪造字段
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] sanitize (res://core/run/clock_vent_station.gd:176)
+         [1] from_dict (res://core/run/run_state.gd:2332)
+         [2] _trip (res://tests/ui/test_q115_clock_vent.gd:114)
+         [3] frame_station (res://tests/ui/test_q115_clock_vent.gd:12)
+         [4] _invoke (res://tests/run_tests.gd:101)
+         [5] _process (res://tests/run_tests.gd:194)
+station resume 2 大钟：免疫中毒与流血 · 大钟蒸汽阀：本局已排汽，灼伤改为每次立即生效（仍照常结算伤害，不减免）。
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+leave [3, 7, 3, 9, 11, 13, 15, 19, 24]
+route passing 0 great_clock 7  true
+graph [3] [7, 10, 12, 25]
+Q115 passing 核心迹象：钟声间的蒸汽
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+station 7 start 3 time 0
+route cancel 0 great_clock 7  true
+graph [3] [7, 10, 12, 25]
+Q115 cancel 核心迹象：钟声间的蒸汽
+开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+station 7 start 3 time 0
+route clock 0 great_clock 7  true
+最慢套件（仅计方法执行时间）
+  12859.5 ms  143 项  res://tests/ui/test_q115_clock_vent.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  143 项断言，1 个套件，耗时 14397 ms
+======================================================
+test_q115_hourglass_station exit=0
+      5 WARNING: HourglassStation: 读档校时记录非法，已剔除伪造字段
+      1 通过  503 项断言，3 个套件，耗时 17222 ms
+test_q30 exit=0
+      4 WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+      1 通过  603 项断言，5 个套件，耗时 39922 ms
+test_q30_hourglass exit=0
+      1 通过  74 项断言，1 个套件，耗时 13317 ms
+test_q31 exit=0
+      1 WARNING: RuinsCore: 核心守卫无合法可分护甲配装（no_legal_armored_loadout），保留原配装
+      1 WARNING: MetaState.absorb: run-1a29bdbc489-3470a277 已经结算过，不再发
+      1 WARNING: MetaState.absorb: run-1a29bdbcf80-b2a19709 已经结算过，不再发
+      1 WARNING: MetaState.absorb: run-1a29bdbd828-4f0822ba 已经结算过，不再发
+      1 WARNING: MetaState.absorb: run-1a29bdbe6fb-8a5fc03b 已经结算过，不再发
+      1 通过  473 项断言，4 个套件，耗时 36737 ms
+      1 WARNING: 52209 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+      1 ERROR: 4805 resources still in use at exit (run with --verbose for details).

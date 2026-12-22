@@ -97,6 +97,13 @@ var guardian_rack_used := false
 var guardian_rack_reason := ""
 var rack_destination := false
 var guardian_rack_invalid_save := false
+## Q115 大钟排汽点：本局唯一排汽点 / 对应核心 / 已用 / 到达事实；没有合法点保持 -1。
+var clock_vent_node := -1
+var clock_vent_core := -1
+var clock_vent_used := false
+var clock_vent_reason := ""
+var clock_vent_destination := false
+var clock_vent_invalid_save := false
 ## 仅供选出生点时校验战前最终配装，随即丢弃。
 var guardian_original := {}
 var guardian_reserve_reason := ""
@@ -414,6 +421,7 @@ func pick_spawn(id: int) -> bool:
 		race = SupplyRace.offer(self)
 		HourglassStation.choose(self)
 		GuardianRack.choose(self)
+		ClockVentStation.choose(self)
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -448,6 +456,7 @@ func step_to(id: int, passing := false) -> bool:
 		library_destination = id
 	station_destination = not passing and id == hourglass_station_node
 	rack_destination = not passing and id == guardian_rack_node
+	clock_vent_destination = not passing and id == clock_vent_node
 	var ok := travel.step_to(id)
 	if ok:
 		_after_move(was_visited, &"step")
@@ -459,6 +468,7 @@ func step_to(id: int, passing := false) -> bool:
 func _leave_current(to_id: int) -> bool:
 	library_destination = -1
 	rack_destination = false
+	clock_vent_destination = false
 	station_destination = false
 	settle_sign_arrival()
 	_sign_arrival = -1
@@ -617,7 +627,6 @@ func settle_sign_arrival() -> void:
 ## 头一回踩上一个点：先发「到了」（按点暂存的东西回到地上），再结等着的合成（产物放不下就到地上），
 ## 再让那个点的事发生 —— 顺序不能反，不然合成的产物没地方去、事件给的东西看不见
 func _on_arrive(node: MapNode) -> void:
-	# 只有真正进点才到这里。等事件结算把节点标为已访问后才升级。
 	if sign_node >= 0 and sign_done < 0 and node != null and node.id not in map.entry_ids and node.type not in [&"core", &"extract"]:
 		_sign_arrival = node.id
 	if node != null:
@@ -1740,7 +1749,8 @@ func _wire_events() -> void:
 	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool):
 		library_destination = -1
 		rack_destination = false
-		station_destination = false)
+		station_destination = false
+		clock_vent_destination = false)
 	events.battle_skipped.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_retreated.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_skipped.connect(func(_n: MapNode): _sign_arrival = -1)
@@ -2117,6 +2127,10 @@ func to_dict() -> Dictionary:
 		if rack_destination:
 			out["rack_destination"] = true
 		out["guardian_rack"] = [guardian_rack_node, guardian_rack_core, 1 if guardian_rack_used else 0]
+	if clock_vent_node >= 0 and not is_over() and not boss_cleared:
+		if clock_vent_destination:
+			out["clock_vent_destination"] = true
+		out["clock_vent"] = [clock_vent_node, clock_vent_core, 1 if clock_vent_used else 0]
 	if not core_reward.is_empty():
 		out["core_reward"] = core_reward.duplicate(true)
 		out.core_reward.pending = pending_loot != null and pending_loot == core_reward_box
@@ -2267,6 +2281,25 @@ static func from_dict(
 				s.guardian_rack_used = guardian_rack_vals[2] != 0
 		else:
 			s.guardian_rack_invalid_save = true
+	if d.has("clock_vent"):
+		var clock_vent_raw: Variant = d.get("clock_vent")
+		if clock_vent_raw is Array and (clock_vent_raw as Array).size() == 3:
+			var clock_vent_ok: bool = true
+			var clock_vent_vals: Array[int] = []
+			for i in 3:
+				var value: Variant = (clock_vent_raw as Array)[i]
+				if typeof(value) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(value)) or float(value) != floorf(float(value)):
+					clock_vent_ok = false
+					break
+				clock_vent_vals.append(int(value))
+			if not clock_vent_ok or clock_vent_vals[2] not in [0, 1]:
+				s.clock_vent_invalid_save = true
+			else:
+				s.clock_vent_node = clock_vent_vals[0]
+				s.clock_vent_core = clock_vent_vals[1]
+				s.clock_vent_used = clock_vent_vals[2] != 0
+		else:
+			s.clock_vent_invalid_save = true
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
@@ -2296,6 +2329,9 @@ static func from_dict(
 	GuardianRack.sanitize(s)
 	if s.guardian_rack_node >= 0 and s.guardian_rack_node == s.travel.current_id:
 		s.rack_destination = d.get("rack_destination") is bool and d.rack_destination and GuardianRack.is_at_station(s)
+	ClockVentStation.sanitize(s, d.get("core_reward"))
+	if s.clock_vent_node >= 0 and s.clock_vent_node == s.travel.current_id:
+		s.clock_vent_destination = d.get("clock_vent_destination") is bool and d.clock_vent_destination and ClockVentStation.is_at_station(s)
 	if d.get("module_skipped") is Dictionary:
 		for key in d.module_skipped:
 			s._skipped[String(key)] = clampi(int(d.module_skipped[key]), 0, s._clock_total())
@@ -2367,6 +2403,7 @@ static func from_dict(
 			"loss_cost": int(pb.get("loss_cost", NodeEvents.LOSS_DEFAULT))}     # 审查 B1：搜索遇敌无代价（0）读档后不能变回默认
 		HourglassStation.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 		GuardianRack.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
+		ClockVentStation.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 	var pr = ev.get("pending_ransom", {})
 	if pr is Dictionary and not (pr as Dictionary).is_empty() and pr.has("node"):
 		var rc = pr.get("content", {})

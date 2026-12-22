@@ -24,6 +24,8 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 		if not chosen.is_empty():
 			if chosen.enemy == "pendulum_foreman":
 				chosen["pendulum_cut"] = PendulumPhase.reduction(gear.level)
+			elif chosen.enemy == "great_clock" and gear.level == 0:
+				chosen["clock_vent_active"] = true
 			n.content = chosen
 			run.core_reward = CoreRewards.selected(run, n)
 			if gear != null and gear.intel_range <= 0:

@@ -35,6 +35,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 	if spec.guardian_reserve > 0:
 		out["guardian_reserve"] = spec.guardian_reserve
 		out["guardian_reserve_due"] = spec.guardian_reserve_due
+	if not spec.clock_vent_valves.is_empty():
+		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
+		if spec.clock_vent_vented:
+			out["clock_vent_vented"] = true
 	return out
 
 
@@ -48,6 +52,9 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.taken_pct = float(d.get("taken_pct", 0.0))     # 395
 	spec.guardian_reserve = int(d.get("guardian_reserve", 0))
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
+	for u in d.get("clock_vent_valves", []):
+		spec.clock_vent_valves.append(int(u))
+	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))
 	for b in d.get("immune_buffs", []):
 		spec.immune_buffs.append(StringName(b))
 	spec.only_damage_type = StringName(d.get("only_damage_type", &""))
