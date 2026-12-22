@@ -1,0 +1,58 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「brutus_mend、marcus_armor、three_roles、level_372、damage_meter_435」的套件：7 个
+offer [&"card_hp_flat", &"card_next_search", &"card_regen", &"card_brutus_mend"]
+heal below half 100000
+heal below half 110000
+heal below half 110000
+extract brutus items=[&"bag_leather", &"bag_leather"]
+offer [&"card_hp_flat", &"card_next_search", &"card_regen", &"card_marcus_armor"]
+hp=1950000 armor=0 -> 58500
+resume hp=1950000 armor=58500
+extract marcus items=[&"bag_leather", &"bag_small"]
+astrologer loans=[&"star_ruler", &"bag_leather", &"bandage", &"salve", &"whetstone", &"shortsword"]
+astrologer cards=[&"card_astrologer_oracle", &"card_astrologer_triad", &"card_astrologer_ward"]
+extract astrologer items=[]
+mechanist loans=[&"gear_case", &"bag_leather", &"ratchet_hammer", &"knife", &"salve"]
+mechanist cards=[&"card_mechanist_bidirectional", &"card_mechanist_preload", &"card_mechanist_shift", &"card_mechanist_timing"]
+calls 6
+extract mechanist items=[]
+scavenger loans=[&"rag_bag"]
+scavenger cards=[&"card_scavenger_ballast", &"card_scavenger_return"]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+最慢套件（仅计方法执行时间）
+  8382.6 ms  320 项  res://tests/run/test_level_372.gd
+  6175.4 ms  347 项  res://tests/ui/test_three_roles.gd
+  5532.7 ms  19 项  res://tests/ui/test_brutus_mend_journey.gd
+  2196.8 ms  13 项  res://tests/ui/test_marcus_armor_journey.gd
+  20.8 ms  7 项  res://tests/run/test_marcus_armor.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  8 / 771 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 没有养伤牌时不增疗
+      期望: 1000000
+      实际: 1000
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 生命恰好一半时不增疗
+      期望: 1000000
+      实际: 1000
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 严格低于一半时一张牌增疗10%
+      期望: 1100000
+      实际: 1000
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 治疗后回到半血以上则实时停止增疗
+      期望: 1000000
+      实际: 0
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 三张牌线性叠加为30%
+      期望: 1300000
+      实际: 1000
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 十二张牌120%无上限
+      期望: 2200000
+      实际: 1000
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 增疗后仍按生命上限溢出截断
+      期望: 5010000
+      实际: 1000
+  ✗ [布鲁图斯养伤：半血增疗、线性叠层与实时边界] 其他角色不获得养伤增疗
+      期望: 1000000
+      实际: 1000
+======================================================
