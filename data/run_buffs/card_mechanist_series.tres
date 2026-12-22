@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_mmg0l"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2oxnj"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_k53uw"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_hcjv7"]
+
+[resource]
+script = ExtResource("4_hcjv7")
+id = &"card_mechanist_series"
+display_name = "串联"
+display_names = {
+"en": "Series"
+}
+tags = Array[StringName]([&"card_mechanist_series"])

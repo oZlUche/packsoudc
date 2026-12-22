@@ -15,6 +15,28 @@
     30
   ],
   "cards": {
+    "card_mechanist_series": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": true,
+      "max": 0,
+      "role_text": "最强路线每经过一件中继零件，末端主属性额外提高50%。普通件不计，损耗照常。",
+      "after": "card_mechanist_train",
+      "excludes": [
+        "card_mechanist_parallel"
+      ]
+    },
+    "card_mechanist_parallel": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": true,
+      "max": 0,
+      "role_text": "不同实物传入时，最强一路全额，其他各加一半。本件只发动一次，额外增益不向后传。",
+      "after": "card_mechanist_train",
+      "excludes": [
+        "card_mechanist_series"
+      ]
+    },
     "card_mechanist_amplify": {
       "kind": "explore",
       "character": "mechanist",

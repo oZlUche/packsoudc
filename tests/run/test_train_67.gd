@@ -30,7 +30,7 @@ static func run_card(t: TestCase) -> void:
 	t.check(is_equal_approx(results.get(5, 0.0), 0.648), "按胜出路径继续")
 
 
-static func _fight(level: int, cogs: int, stamina := 20, active := true) -> Dictionary:
+static func _fight(level: int, cogs: int, stamina := 20, active := true, branch := "") -> Dictionary:
 	var gear := A._def(&"brass_gear", [])
 	gear.rarity = 0
 	var weapon := D._dmg_callee([A._stamina(4.0)], 20.0)
@@ -42,6 +42,8 @@ static func _fight(level: int, cogs: int, stamina := 20, active := true) -> Dict
 	var foe := ctx.sides[1] as CombatantRuntime
 	var spec := CombatantSpec.new()
 	spec.gear_cards = {"train": int(active), "shift": 1, "cogs": cogs, "amplify": level}
+	if not branch.is_empty():
+		spec.gear_cards[branch] = 1
 	Train.prepare(row.board, [row.uids[0], row.uids[1]] as Array[int], spec)
 	me.gear_cards = spec.gear_cards
 	me.gear_discount = 24

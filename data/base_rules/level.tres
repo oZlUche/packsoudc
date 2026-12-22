@@ -302,6 +302,15 @@ cards = {
 "qual": false,
 "role_text": "每级提高最大从动武器的调用伤害百分之十二。"
 },
+"card_mechanist_parallel": {
+"after": "card_mechanist_train",
+"character": "mechanist",
+"excludes": ["card_mechanist_series"],
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "不同实物传入时，最强一路全额，其他各加一半。本件只发动一次，额外增益不向后传。"
+},
 "card_mechanist_pawl": {
 "character": "mechanist",
 "kind": "explore",
@@ -350,6 +359,15 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "同轮第二件起，从动武器调用伤害每级提高百分之八。"
+},
+"card_mechanist_series": {
+"after": "card_mechanist_train",
+"character": "mechanist",
+"excludes": ["card_mechanist_parallel"],
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "最强路线每经过一件中继零件，末端主属性额外提高50%。普通件不计，损耗照常。"
 },
 "card_mechanist_shift": {
 "character": "mechanist",
