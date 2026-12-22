@@ -116,6 +116,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	amount = maxi(0, amount)
 	if packet.pendulum != 0:
 		packet.pendulum_after = amount
+	if victim.mirror != null:
+		amount = victim.mirror.resolve(ctx,packet,amount,pure)
 	if packet.inverted:
 		amount = -amount
 	# 格挡只动伤害，不动治疗。106 第八节（作者定）：**只减直接伤害**（武器造成的），
@@ -206,6 +208,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if ctx.trace != null:
 		_trace(ctx, packet, raw_in, hp_before, taken_factor)
 	_notify(ctx, packet, td)
+	if packet.mirror_before > 0:
+		victim.mirror._note(ctx,victim.side,"hit",packet)
 	victim.settle_death(ctx)
 	return -packet.applied
 

@@ -104,6 +104,12 @@ var clock_vent_used := false
 var clock_vent_reason := ""
 var clock_vent_destination := false
 var clock_vent_invalid_save := false
+var magus_lamp_node := -1
+var magus_lamp_core := -1
+var magus_lamp_used := false
+var magus_lamp_reason := ""
+var magus_lamp_destination := false
+var magus_lamp_invalid_save := false
 ## 仅供选出生点时校验战前最终配装，随即丢弃。
 var guardian_original := {}
 var guardian_reserve_reason := ""
@@ -422,6 +428,7 @@ func pick_spawn(id: int) -> bool:
 		HourglassStation.choose(self)
 		GuardianRack.choose(self)
 		ClockVentStation.choose(self)
+		MagusLamp.choose(self)
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -457,6 +464,7 @@ func step_to(id: int, passing := false) -> bool:
 	station_destination = not passing and id == hourglass_station_node
 	rack_destination = not passing and id == guardian_rack_node
 	clock_vent_destination = not passing and id == clock_vent_node
+	magus_lamp_destination = not passing and id == magus_lamp_node
 	var ok := travel.step_to(id)
 	if ok:
 		_after_move(was_visited, &"step")
@@ -469,6 +477,7 @@ func _leave_current(to_id: int) -> bool:
 	library_destination = -1
 	rack_destination = false
 	clock_vent_destination = false
+	magus_lamp_destination = false
 	station_destination = false
 	settle_sign_arrival()
 	_sign_arrival = -1
@@ -1750,7 +1759,8 @@ func _wire_events() -> void:
 		library_destination = -1
 		rack_destination = false
 		station_destination = false
-		clock_vent_destination = false)
+		clock_vent_destination = false
+		magus_lamp_destination = false)
 	events.battle_skipped.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_retreated.connect(func(_n: MapNode): library_destination = -1)
 	events.battle_skipped.connect(func(_n: MapNode): _sign_arrival = -1)
@@ -2131,6 +2141,10 @@ func to_dict() -> Dictionary:
 		if clock_vent_destination:
 			out["clock_vent_destination"] = true
 		out["clock_vent"] = [clock_vent_node, clock_vent_core, 1 if clock_vent_used else 0]
+	if magus_lamp_node >= 0 and not is_over() and not boss_cleared:
+		if magus_lamp_destination:
+			out["magus_lamp_destination"] = true
+		out["magus_lamp"] = [magus_lamp_node, magus_lamp_core, 1 if magus_lamp_used else 0]
 	if not core_reward.is_empty():
 		out["core_reward"] = core_reward.duplicate(true)
 		out.core_reward.pending = pending_loot != null and pending_loot == core_reward_box
@@ -2300,6 +2314,25 @@ static func from_dict(
 				s.clock_vent_used = clock_vent_vals[2] != 0
 		else:
 			s.clock_vent_invalid_save = true
+	if d.has("magus_lamp"):
+		var magus_lamp_raw: Variant = d.get("magus_lamp")
+		if magus_lamp_raw is Array and (magus_lamp_raw as Array).size() == 3:
+			var magus_lamp_ok: bool = true
+			var magus_lamp_vals: Array[int] = []
+			for i in 3:
+				var value: Variant = (magus_lamp_raw as Array)[i]
+				if typeof(value) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(value)) or float(value) != floorf(float(value)):
+					magus_lamp_ok = false
+					break
+				magus_lamp_vals.append(int(value))
+			if not magus_lamp_ok or magus_lamp_vals[2] not in [0, 1]:
+				s.magus_lamp_invalid_save = true
+			else:
+				s.magus_lamp_node = magus_lamp_vals[0]
+				s.magus_lamp_core = magus_lamp_vals[1]
+				s.magus_lamp_used = magus_lamp_vals[2] != 0
+		else:
+			s.magus_lamp_invalid_save = true
 	s.character_id = StringName(String(d.get("character", "")))
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
@@ -2332,6 +2365,9 @@ static func from_dict(
 	ClockVentStation.sanitize(s, d.get("core_reward"))
 	if s.clock_vent_node >= 0 and s.clock_vent_node == s.travel.current_id:
 		s.clock_vent_destination = d.get("clock_vent_destination") is bool and d.clock_vent_destination and ClockVentStation.is_at_station(s)
+	MagusLamp.sanitize(s, d.get("core_reward"))
+	if s.magus_lamp_node >= 0 and s.magus_lamp_node == s.travel.current_id:
+		s.magus_lamp_destination = d.get("magus_lamp_destination") is bool and d.magus_lamp_destination and MagusLamp.is_at_station(s)
 	if d.get("module_skipped") is Dictionary:
 		for key in d.module_skipped:
 			s._skipped[String(key)] = clampi(int(d.module_skipped[key]), 0, s._clock_total())
@@ -2404,6 +2440,7 @@ static func from_dict(
 		HourglassStation.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 		GuardianRack.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 		ClockVentStation.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
+		MagusLamp.sync_held_content(s, int(pb["node"]), s.events.pending_battle.content)
 	var pr = ev.get("pending_ransom", {})
 	if pr is Dictionary and not (pr as Dictionary).is_empty() and pr.has("node"):
 		var rc = pr.get("content", {})

@@ -22,6 +22,8 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 		var chosen := build(run, n, gear, seen)
 		ItemInstance._next_uid = next
 		if not chosen.is_empty():
+			if chosen.enemy == "grand_magus" and gear != null and gear.id == &"normal":
+				chosen["mirror_active"] = true
 			n.content = chosen
 			run.core_reward = CoreRewards.selected(run, n)
 			if gear != null and gear.intel_range <= 0:

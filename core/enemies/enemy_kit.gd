@@ -149,6 +149,9 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)
+	if def.id == &"grand_magus" and pool != null and pool.id == &"standard_ruins" and MagusLamp.active(content):
+		spec.magus_mirror = true
+		spec.magus_short = content.get("lamp_used") is bool and content.lamp_used
 	if content.get("clock_vent_active") is bool and content.clock_vent_active and def.id == &"great_clock" and pool != null and pool.id == &"clockwork":
 		spec.clock_vent_valves = ClockVent.valid_valve_uids(spec)
 		if not spec.clock_vent_valves.is_empty():

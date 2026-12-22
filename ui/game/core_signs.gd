@@ -118,9 +118,10 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			var element: String = DamageTypes.name_of(first["type"])
 			if element == "":
 				return {}
+			var extra := " · " + MagusLamp.intel(spec) if spec.magus_mirror else ""
 			return {
-				"zh": "大魔导师：法杖首枚晶石为%s" % element,
-				"en": "Grand Magus: staff's first crystal is %s" % element,
+				"zh": "大魔导师：法杖首枚晶石为%s" % element + extra,
+				"en": "Grand Magus: staff's first crystal is %s" % element + extra,
 			}
 		"great_clock":
 			# 仅显示真实存在的中毒/流血免疫；有效蒸汽阀存在时才补充暂存/泄压事实。

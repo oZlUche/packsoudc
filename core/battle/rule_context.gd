@@ -5,6 +5,8 @@
 class_name RuleContext
 extends RefCounted
 
+var paid_positive := false
+
 var battle: BattleContext
 var owner: CombatantRuntime
 var runtime: RuleRuntime
