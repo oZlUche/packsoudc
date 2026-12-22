@@ -205,7 +205,9 @@ func rebuild() -> void:
 	if _page == 0 and not removing and level.can_evolve():
 		var button := Button.new()
 		button.name = "Evolve"
-		button.text = "机关匣进化\n蓝 → 紫 · 活扣\n待选 %d" % floori(float(level.current_pick().level) / 5.0)
+		var stage := level.evolution_stage()
+		var caption: String = ["蓝 → 紫 · 活扣", "紫 → 金 · 伸缩架", "金 → 红 · 双轨", "红 · 续改"][mini(stage, 3)]
+		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
 		button.pressed.connect(_evolve_menu)
 		_cards.add_child(button)
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
@@ -611,6 +613,9 @@ func _evolve_menu() -> void:
 		child.queue_free()
 	_keys.hide()
 	_pages.hide()
+	if level.evolution_stage() > 0:
+		_upgrade_menu()
+		return
 	_title.text = "活扣 · 原匣升紫，可扩展一个区域"
 	_note.text = "扩展与升品共用本次选择，取消不会消耗"
 	for idx in 2:
@@ -680,7 +685,7 @@ func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dict
 		for x in range(old.x, old.x + old.z):
 			if board.cell_uid(box.origin + box.def.shape.transform_point(Vector2i(x, y), box.rotation)) != GridInventory.EMPTY_UID:
 				filled += 1
-	var dims := geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], vertical)
+	var dims: Vector4i = plan.get("dims", geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], vertical))
 	geometry.apply(box, dims)
 	column.add_child(UiTheme.make_label("从动 %d×%d  主动 %d×%d" % [dims.x,dims.y,dims.z,dims.w], 15))
 	column.add_child(UiTheme.make_label("填充间隔倍率 %.2f → %.2f" % [0.6 + 0.8 * filled / (old.z * old.w), 0.6 + 0.8 * filled / (dims.z * dims.w)], 15))
@@ -790,3 +795,49 @@ func coach_shown(id: StringName) -> bool:
 
 func offered() -> Array[StringName]:
 	return level.offer() if level != null else ([] as Array[StringName])
+
+
+func _upgrade_menu() -> void:
+	var stage := level.evolution_stage()
+	_title.text = ["伸缩架 · 升金", "双轨 · 升红", "续改 · 扩容或改造"][mini(stage, 3) - 1]
+	_note.text = "选择方案预览，确认后占用一次普通选牌"
+	var choices := VBoxContainer.new()
+	var preview := VBoxContainer.new()
+	_cards.add_child(choices)
+	_cards.add_child(preview)
+	var labels := ["仅升品","主动横向","主动纵向","从动横向","从动纵向",
+		"主动横向两列","主动纵向两行","从动横向两列","从动纵向两行",
+		"主动横 + 从动横","主动纵 + 从动横","主动横 + 从动纵","主动纵 + 从动纵",
+		"节能 · 从动耐力 ×90%", "减损 · 传动损失 ×80%"]
+	for choice in range(-1, 14):
+		var plan := level.evolution_plan(choice)
+		if plan.is_empty():
+			continue
+		var button := Button.new()
+		button.name = "Option%d" % choice
+		button.text = labels[choice + 1]
+		button.pressed.connect(_upgrade_preview.bind(preview, choice, plan, button.text))
+		choices.add_child(button)
+	var back := Button.new()
+	back.text = "返回选牌"
+	back.pressed.connect(rebuild)
+	choices.add_child(back)
+
+
+func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, caption: String) -> void:
+	for child in column.get_children():
+		column.remove_child(child)
+		child.queue_free()
+	if choice == 13 and LevelModule.GearRole.rank(level.run_state(), "train") == 0:
+		column.add_child(UiTheme.make_label("传动未激活，减损暂不生效", 16))
+	if choice >= 0 and choice < 12:
+		_preview(column, &"", false, plan)
+	var confirm := Button.new()
+	confirm.name = "ConfirmUpgrade"
+	confirm.text = "确认 · " + caption
+	confirm.pressed.connect(func():
+		if level.evolution_plan(choice) == plan:
+			_finish_evolve(choice)
+		else:
+			rebuild())
+	column.add_child(confirm)

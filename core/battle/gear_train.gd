@@ -17,6 +17,8 @@ static func prepare(board: GridInventory, inside: Array[int], spec: CombatantSpe
 		var relay := it.def.id == &"brass_gear"
 		var pct := [50, 60, 70, 80, 90, 96][clampi(it.rarity(), 0, 5)] as int
 		var efficiency := mini(99, pct + 4 * (mini(4, it.cells().size()) - 1)) / 100.0
+		if int(spec.gear_cards.get("loss", 0)) > 0:
+			efficiency = 1.0 - (1.0 - efficiency) * pow(0.8, int(spec.gear_cards.loss))
 		graph[it.uid] = {"pos": pos, "edges": [], "relay": efficiency if relay else 0.0}
 	for p: Vector2i in occupied:
 		var uid: int = occupied[p]

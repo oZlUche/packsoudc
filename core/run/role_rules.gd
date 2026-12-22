@@ -132,6 +132,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		spec.gear_period[uid] = (0.6 + 0.8 * occupied / (dims.z * dims.w)) * (0.8 + 0.1 * size[uid])
 	for key in ["timing", "shift", "escape", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
+	spec.gear_cards.energy = int(box.state.get("gear_energy", 0))
+	spec.gear_cards.loss = int(box.state.get("gear_loss", 0))
 	spec.gear_cards.train = rank(run, "train")
 	if spec.gear_cards.train > 0:
 		for branch in ["parallel", "series"]:

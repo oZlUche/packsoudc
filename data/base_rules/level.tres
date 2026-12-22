@@ -574,6 +574,13 @@ cards = {
 "qual": false,
 "role_text": "每级降低可打捆物品总重量百分之十。"
 },
+"card_scavenger_patch": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "整理时消耗亚麻布卷、羊毛呢或熟皮革，在包边缝一格。本趟有效。"
+},
 "card_scavenger_pressure": {
 "after": "card_scavenger_launcher",
 "character": "scavenger",
@@ -619,6 +626,14 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "商人另售两件可拆分的廉价废品装备与本地零件。"
+},
+"card_scavenger_stitch": {
+"after": "card_scavenger_patch",
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "已开放堆叠的物品覆盖补丁格时上限增加1／2／3。移出时超额落地。"
 },
 "card_stamina_flat": {
 "kind": "stat"

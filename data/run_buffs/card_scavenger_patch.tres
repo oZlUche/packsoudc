@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_omxyf"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_e27k1"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_qdtij"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_2f4sc"]
+
+[resource]
+script = ExtResource("4_2f4sc")
+id = &"card_scavenger_patch"
+display_name = "补丁"
+display_names = {
+"en": "Patch"
+}
+tags = Array[StringName]([&"card_scavenger_patch"])

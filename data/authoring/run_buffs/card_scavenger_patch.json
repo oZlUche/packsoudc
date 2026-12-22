@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_patch",
+  "display_name": "补丁",
+  "display_names": {
+    "en": "Patch"
+  },
+  "tags": [
+    "card_scavenger_patch"
+  ]
+}
