@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_retrofit",
+  "display_name": "改装",
+  "display_names": {
+    "en": "Retrofit"
+  },
+  "tags": [
+    "card_mechanist_retrofit"
+  ]
+}

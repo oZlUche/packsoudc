@@ -430,6 +430,12 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 		rec["reason"] = "no_callee"
 	elif owner.dead:
 		rec["reason"] = "dead"
+	elif not linked and owner.gear_cards.get("materials", {}).has(callee):
+		var kind: String = owner.gear_cards.materials[callee]
+		rec["material"] = kind
+		rec["spent"] = {}
+		rec["ok"] = preload("res://core/battle/gear_material_effect.gd").fire(ctx, owner, callee, kind, factor)
+		return _record_call(ctx, owner, rec)
 	else:
 		rt = _own_rule(owner, callee)
 		if rt == null:

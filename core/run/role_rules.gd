@@ -82,6 +82,9 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	if box == null:
 		return
 	var board := run.board
+	var materials := preload("res://core/run/gear_material_map.gd").compile(board, box, rank(run, "retrofit") > 0, rank(run, "train") > 0)
+	if not materials.is_empty():
+		spec.gear_cards["materials"] = materials
 	var driven: Array[int] = []
 	var drivers: Array[int] = []
 	var largest := 0
@@ -95,6 +98,10 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		for c in cells:
 			if c.x + local.origin.x > 0:
 				right += 1
+		if materials.has(uid):
+			driven.append(uid)
+			size[uid] = cells.size()
+			continue
 		var part := spec.item_of(uid)
 		if part == null or not part.rules.any(func(r: AbilityRule) -> bool: return r.trigger.is_self_driven()):
 			continue
@@ -592,6 +599,9 @@ static func train_hint(run: RunState) -> String:
 				prev = trace[prev].from
 		var via := " + " if int(cards.get("parallel", 0)) > 0 else " → "
 		var suffix := "转出 %.1f%%" % (row.power * 80.0) if int(row.left) > 0 else "到此为止"
+		var relay := float(cards.network[uid].relay)
+		if relay > 0:
+			suffix = "中继转出 %.1f%%" % (row.power * relay * 100.0)
 		lines.append("%s → %s ×%.3f（%s）" % [via.join(inputs), name_of.call(uid), power, suffix])
 		return true)
 	return "当前没有可传动的匣外道具。" if lines.size() == 1 else "\n".join(lines)
