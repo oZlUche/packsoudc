@@ -330,6 +330,8 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	inst.origin = Vector2i(int(o[0]), int(o[1]))
 	inst.placed_seq = int(d.get("seq", 0))
 	inst.state = (d.get("state", {}) as Dictionary).duplicate(true)
+	if inst.state.has("gear_dims") and found.id == &"gear_case":
+		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):
 		reserve_uid_above(int(member))
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）

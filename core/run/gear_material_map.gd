@@ -72,9 +72,10 @@ static func _left_column_only(box: ItemInstance, it: ItemInstance) -> bool:
 	var cells := it.def.cells_rotated(int(local.rot))
 	if cells.is_empty():
 		return false
+	var width := maxi(1, preload("res://core/inventory/bag_geometry.gd").dims(box).x)
 	var ox: int = int(local.origin.x)
 	for c in cells:
-		if c.x + ox != 0:
+		if c.x + ox < 0 or c.x + ox >= width:
 			return false
 	return true
 
