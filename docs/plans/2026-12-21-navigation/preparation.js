@@ -74,10 +74,15 @@ function prepVisual(choice){
  if(choice.faith)return `<img src="../../../assets/ui/faith/${choice.faith}.png" alt="">`;
  return '<span class="prep-none" aria-hidden="true">—</span>';
 }
-function prepSection(key,label,choices,picked){
+function prepSection(key,label,choices,picked,details){
  const opened=prepPanel===key;
- const options=opened?`<div class="prep-options" id="prep-options-${key}">${choices.map((choice,i)=>`<button data-prep-choice="${key},${i}" aria-pressed="${picked===i}" class="${picked===i?'active':''}">${prepVisual(choice)}<span>${choice.name}</span></button>`).join('')}</div>`:'';
- return `<div class="prep-section ${opened?'open':''}"><button class="prep-fold" data-panel="${key}" aria-expanded="${opened}" aria-controls="prep-options-${key}"><span>${opened?'▾':'▸'}　${label}</span><small>${choices[picked].name}</small></button>${options}</div>`;
+ const chosen=choices[picked];
+ const options=opened?`<div class="prep-options" aria-label="${label}选项">${choices.map((choice,i)=>`<button data-prep-choice="${key},${i}" aria-pressed="${picked===i}" class="${picked===i?'active':''}">${prepVisual(choice)}<span>${choice.name}</span></button>`).join('')}</div>`:'';
+ return `<section class="prep-section ${opened?'open':''}" aria-label="${label}">
+  <button class="prep-fold" data-panel="${key}" aria-expanded="${opened}" aria-controls="prep-card-${key}"><strong>${label}</strong><span aria-hidden="true">${opened?'−':'＋'}</span></button>
+  <div class="prep-card-body" id="prep-card-${key}" ${opened?'':'hidden'}>${options}${opened?details():''}</div>
+  ${opened?'':`<button class="prep-summary" data-panel="${key}" aria-label="展开${label}，当前选择${chosen.name}">${prepVisual(chosen)}<b>${chosen.name}</b></button>`}
+ </section>`;
 }
 function roleDetails(){
  const role=currentRole();
@@ -108,13 +113,12 @@ function faithDetails(){
  <div class="skill faith-effect"><h3>起始效果</h3><p>${faith.effect}</p></div></section>`;
 }
 function rolePage(){
- return `<article class="layout prep-choices"><nav class="prep-nav" aria-label="开局选择">
- ${prepSection('role','角色',roles.map(role=>({...role,portrait:role.id})),draft.role)}
- ${prepSection('meal','食物',meals,draft.meal)}
- ${prepSection('faith','信仰',faithChoices,draft.faith)}
- </nav>${prepPanel==='role'?roleDetails():prepPanel==='meal'?mealDetails():prepPanel==='faith'?faithDetails():'<section class="prep-detail"><p class="prep-muted">展开角色、食物或信仰查看详情。</p></section>'}</article>`;
+ return `<article class="prep-choices ${prepPanel?'active-'+prepPanel:''}" aria-label="开局选择">
+ ${prepSection('role','角色',roles.map(role=>({...role,portrait:role.id})),draft.role,roleDetails)}
+ ${prepSection('meal','食物',meals,draft.meal,mealDetails)}
+ ${prepSection('faith','信仰',faithChoices,draft.faith,faithDetails)}
+ </article>`;
 }
-
 function gearPage(){
  const role=currentRole();
  const list=inventory.map((item,i)=>{
