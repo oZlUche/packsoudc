@@ -268,8 +268,8 @@ function difficultyPanel(){
  return `<div class="challenge-summary"><div><h2>难度分</h2><small>${count?'已激活 '+count+' 项挑战':'普通 · 未激活挑战'}</small></div><output aria-live="polite">${score}<small> 分</small></output></div>
  <div class="challenge-options" aria-label="自选挑战">${challengeOptions.map(entry=>{
   const active=draft.challenges.includes(entry.id);
-  return `<label class="challenge-option ${active?'selected':''}"><input type="checkbox" data-challenge="${entry.id}" ${active?'checked':''} aria-label="${entry.name}，加${entry.points}分">
-   <span><b>${entry.name}</b><small>${entry.detail}</small></span><strong>+${entry.points}</strong></label>`;
+  return `<label class="challenge-option ${active?'selected':''}"><input type="checkbox" data-challenge="${entry.id}" ${active?'checked':''} aria-label="${entry.name}，加${entry.points}分" aria-describedby="challenge-detail-${entry.id}">
+   <b>${entry.name}</b><strong>+${entry.points}</strong><span id="challenge-detail-${entry.id}" hidden>${entry.detail}</span></label>`;
  }).join('')}</div>`;
 }
 function routePage(){
@@ -303,6 +303,7 @@ function drawLines(){
  });
 }
 function render(){
+ app.dataset.step=page;
  const challengeScroll=app.querySelector('.challenge-options')?.scrollTop||0;
  const outgoingStock=app.querySelector('.stock-scroll');
  if(outgoingStock)stockScroll.set(Number(outgoingStock.dataset.page),outgoingStock.scrollTop);
@@ -310,7 +311,7 @@ function render(){
  app.innerHTML=`<header><a href="base.html">← 基地</a><i></i><h1>出征准备</h1></header>
  <nav class="steps" aria-label="出征准备步骤">${steps.map((label,i)=>`<button data-step="${i}" ${i>visited?'disabled':''} ${i===page?'class="active" aria-current="step"':''}"><span>${i+1}　${label}</span>${visited>=i?'<small>'+summary[i]+'</small>':''}</button>`).join('')}</nav>
  ${[rolePage,gearPage,routePage,donePage][page]()}
- <footer>${page>0&&page<3?'<button data-prev>上一步</button>':''}<small>${page===1?'角色　'+currentRole().name:page===2?currentRole().name+'　·　'+draft.gear.length+' 件随身道具　·　'+draft.cash+' 金币':''}</small><i></i>
+ <footer>${page>0&&page<3?`<button data-prev>${page===2?'返回':'上一步'}</button>`:''}<small>${page===1?'角色　'+currentRole().name:page===2?currentRole().name+'　·　'+draft.gear.length+' 件随身道具　·　'+draft.cash+' 金币':''}</small><i></i>
  ${page<2?'<button class="primary" data-next>下一步</button>':page===2?`<button class="primary" data-depart ${draft.spawn==null?'disabled':''}>出发</button>`:'<small>流程示例</small>'}</footer>`;
  const stockPane=app.querySelector('.stock-scroll');
  if(stockPane)stockPane.scrollTop=stockScroll.get(stockPage)||0;
@@ -393,8 +394,52 @@ app.addEventListener('change',event=>{
   return;
  }
 });
+function hideChallengeTip(){app.querySelector('.challenge-tip')?.remove();}
+function showChallengeTip(row){
+ if(!row)return;
+ const input=row.querySelector('input');
+ const text=row.querySelector('[hidden]')?.textContent;
+ if(!input||!text)return;
+ hideChallengeTip();
+ const tip=document.createElement('div');
+ tip.className='challenge-tip';
+ tip.setAttribute('role','tooltip');
+ const title=document.createElement('b');
+ title.textContent=row.querySelector('b').textContent;
+ const description=document.createElement('p');
+ description.textContent=text;
+ tip.append(title,description);
+ app.append(tip);
+ const frame=app.getBoundingClientRect();
+ const source=row.getBoundingClientRect();
+ const scale=frame.width/app.offsetWidth;
+ const list=row.closest('.challenge-options').getBoundingClientRect();
+ const panel=row.closest('.difficulty-panel').getBoundingClientRect();
+ const roomBelow=(panel.bottom-list.bottom)/scale;
+ const below=roomBelow>=tip.offsetHeight+12;
+ tip.style.left=((source.left-frame.left)/scale-(below?0:tip.offsetWidth+12))+'px';
+ tip.style.top=(below?(list.bottom-frame.top)/scale+8:Math.max(0,Math.min((source.top-frame.top)/scale,app.offsetHeight-tip.offsetHeight-16)))+'px';
+}
+app.addEventListener('pointerover',event=>{
+ const row=event.target.closest('.challenge-option');
+ if(row&&!row.contains(event.relatedTarget))showChallengeTip(row);
+});
+app.addEventListener('pointerout',event=>{
+ const row=event.target.closest('.challenge-option');
+ if(row&&!row.contains(event.relatedTarget))hideChallengeTip();
+});
+app.addEventListener('focusin',event=>{
+ if(event.target.matches('[data-challenge]:focus-visible'))showChallengeTip(event.target.closest('.challenge-option'));
+});
+app.addEventListener('focusout',event=>{
+ if(event.target.matches('[data-challenge]'))hideChallengeTip();
+});
+app.addEventListener('scroll',event=>{
+ if(event.target.matches('.challenge-options'))hideChallengeTip();
+},true);
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return;
+ if(app.querySelector('.challenge-tip')){hideChallengeTip();return;}
  if(holding!=null){holding=null;render();}
  else if(page>0&&page<3)go(page-1);
 });

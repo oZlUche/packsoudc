@@ -91,10 +91,11 @@ section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;min-height
 .challenge-summary small{display:block;margin-top:4px}
 .challenge-summary output{display:flex;align-items:baseline;gap:6px;color:#234e41;font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .challenge-options{display:grid;align-content:start;min-height:0;gap:7px;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
-.challenge-option{display:grid;grid-template-columns:20px minmax(0,1fr) 32px;align-items:start;gap:7px;padding:9px 8px;border:1px solid #c5d3c7;border-radius:4px;background:#f8faf3;cursor:pointer}
+.challenge-option{display:grid;grid-template-columns:20px minmax(0,1fr) 32px;align-items:center;gap:7px;padding:6px 8px;border:1px solid #c5d3c7;border-radius:4px;background:#f8faf3;cursor:pointer}
 .challenge-option.selected{background:#e2eee5;border-color:#94b3a5}
-.challenge-option input{appearance:auto;width:17px;height:17px;margin:3px 0 0;padding:0;accent-color:#286052}
-.challenge-option span small{display:block;margin-top:3px;font-size:14px;line-height:1.45}
+.challenge-option input{appearance:auto;width:17px;height:17px;margin:0;padding:0;accent-color:#286052}
+.challenge-option b{font-size:16px;line-height:1.4}
+.challenge-option:hover{border-color:#86a497}
 .challenge-option strong{color:#2e6951;text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
 .map-panel{display:grid;grid-template-rows:46px minmax(0,1fr) 64px;gap:8px}
 .map-panel .panel-heading{margin:0;padding-bottom:7px}
@@ -120,3 +121,9 @@ section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;min-height
 .map-legend{display:flex;align-items:center;gap:10px;justify-content:flex-end}
 .map-legend span{display:flex;align-items:center;gap:3px;font-size:14px;white-space:nowrap}
 .map-legend b{min-width:22px;height:22px;font-size:12px}
+
+#ui[data-step="2"]{grid-template-rows:77px 52px minmax(0,1fr) 96px}
+#ui[data-step="2"] footer [data-prev],#ui[data-step="2"] footer [data-depart]{min-width:174px;height:62px;font-size:21px;font-weight:650}
+.challenge-tip{position:absolute;z-index:5;width:322px;padding:12px 15px;border-radius:5px;background:#233e35;color:#fffefa;pointer-events:none}
+.challenge-tip b{font-size:16px}
+.challenge-tip p{font-size:15px;line-height:1.55;margin-top:5px;color:#e3eee6}
