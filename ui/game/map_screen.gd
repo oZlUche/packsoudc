@@ -1688,6 +1688,13 @@ func _refresh_skills() -> void:
 		return
 	UiTheme.clear_children(_skills_box)
 	if _run.character_id == &"astrologer":
+		var hint := RoleRules.sequence_hint(_run)
+		if not hint.is_empty():
+			var progress := Label.new()
+			progress.text = hint
+			progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			progress.custom_minimum_size.x = 150
+			_skills_box.add_child(progress)
 		_skills_box.add_child(_button("改星 · 择路免费" if RoleRules.route_free(_run) else "改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
 	elif _run.character_id == &"scavenger":
 		_skills_box.add_child(_button("拆分", _role_menu, 14))

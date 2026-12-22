@@ -61,6 +61,7 @@ var kind: StringName = KIND_SEARCH
 var last_new: Array[ItemInstance] = []
 var encounter: Dictionary = {}
 var active: bool = true
+var traveler_options: Array[StringName] = []
 ## 095：翻到的东西按概率换成赐福版 `func(ids) -> ids`（NodeEvents 接）
 var substitute: Callable = Callable()
 ## 127：每次搜的逐件稀有度下限（[method floor_for]，开会话时由 NodeEvents 设）；空 = 不保底
@@ -125,7 +126,7 @@ func encounter_chance_at(k: int) -> float:
 
 
 func can_search() -> bool:
-	return active and rules != null and searches_done < max_total()
+	return active and traveler_options.is_empty() and rules != null and searches_done < max_total()
 
 
 ## 搜一次。返回 {"found": [...], "encounter": {}}；不能搜时返回空字典
@@ -179,6 +180,8 @@ func search() -> Dictionary:
 		var extra_star: Array[StringName] = []
 		var owner: RunState = sample_owner.get_ref() as RunState if sample_owner != null else null
 		if owner != null and owner.character_id == &"astrologer" and owner.map != null and normal_drew and not detached and node != null and NodeEvents.effective_type(node) == &"search" and only_tags.is_empty():
+			if kind == KIND_SEARCH and preload("res://core/run/role_rules.gd").sequence_ready(owner, "traveler"):
+				_offer_traveler()
 			var meta := owner.map.layout_meta
 			if meta.get("star_constellation_ready", false) and not meta.get("star_constellation_done", false):
 				var rank_val := preload("res://core/run/role_rules.gd").rank(owner, "constellation")
@@ -496,3 +499,37 @@ static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: 
 			out.append(id)
 	Ids.sort(out)
 	return out
+
+
+func _offer_traveler() -> void:
+	var pool := candidates(rules, items, -1, extra_ids)
+	var weights := item_weights(pool, rules, items, depth, node.danger, produce, extra_ids)
+	for i in range(pool.size() - 1, -1, -1):
+		if items.get_def(pool[i]).is_unique() or fixed_finds.has(pool[i]) or weights[i] <= 0:
+			pool.remove_at(i)
+			weights.remove_at(i)
+	if pool.size() < 2:
+		return
+	var draw := RandomNumberGenerator.new()
+	draw.seed = hash([rng.state, searches_done, "traveler"])
+	for i in 2:
+		var idx := MapRng.pick_index(weights, draw)
+		traveler_options.append(pool[idx])
+		pool.remove_at(idx)
+		weights.remove_at(idx)
+
+
+func take_traveler(id: StringName) -> bool:
+	if not active or not traveler_options.has(id) or sample_owner == null:
+		return false
+	var owner := sample_owner.get_ref() as RunState
+	if owner == null or not preload("res://core/run/role_rules.gd").sequence_spend(owner, "traveler"):
+		return false
+	traveler_options.clear()
+	var extra: Array[StringName] = [id]
+	var packed := LootPacker.add(haul_box, extra, items, _haul_size().y)
+	found.append(id)
+	if packed.board != haul_box:
+		haul_box = packed.board
+		haul_changed.emit(haul_box)
+	return true

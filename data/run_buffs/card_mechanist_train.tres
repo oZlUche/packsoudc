@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_m3a4c"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ycgvs"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_2ahla"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_gpuv4"]
+
+[resource]
+script = ExtResource("4_gpuv4")
+id = &"card_mechanist_train"
+display_name = "传动"
+display_names = {
+"en": "Transmission"
+}
+tags = Array[StringName]([&"card_mechanist_train"])

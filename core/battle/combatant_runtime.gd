@@ -40,6 +40,8 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+var orion := false
+var libra := false
 var gear_cards := {}
 var gear_used := {}
 var gear_pending := {}  # 从动件 UID → 原驱动快照，不持有战场引用
@@ -114,6 +116,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.hold_rank = spec.hold_rank
 	rt.steady_uids = spec.steady_uids.duplicate()
 	rt.marcus_team = spec.marcus_team.duplicate(true)
+	rt.orion = spec.orion
+	rt.libra = spec.libra
 	rt.gear_cards = spec.gear_cards
 	rt.gear_drives = spec.gear_drives
 	rt.gear_period = spec.gear_period

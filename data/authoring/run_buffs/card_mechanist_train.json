@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_train",
+  "display_name": "传动",
+  "display_names": {
+    "en": "Transmission"
+  },
+  "tags": [
+    "card_mechanist_train"
+  ]
+}

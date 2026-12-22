@@ -219,10 +219,16 @@ static func _check_pool(t: TestCase, r: RunState, lv: LevelModule) -> void:
 		if row.has("after"):
 			t.check(not lv.eligible(cid), "次生牌需前置")
 			lv.taken[String(row.after)] = 1
+		if cid == &"card_mechanist_amplify":
+			t.check(not lv.eligible(cid), "只有传动不足以增幅")
+			lv.taken["card_mechanist_charge"] = 1
+			t.check(lv.eligible(cid), "传动加蓄力允许增幅")
+			lv.taken.erase("card_mechanist_charge")
+			lv.taken["card_mechanist_shift"] = 1
 		t.check(lv.eligible(cid), "满足条件可选 %s" % cid)
 		lv.taken[String(cid)] = maxi(1, int(row.max))
 		t.check(not lv.eligible(cid), "满级退出 %s" % cid)
 		lv.taken = original.duplicate()
-	t.eq(local, {&"mechanist": 15, &"astrologer": 12, &"scavenger": 11}[r.character_id], "角色独立牌数")
+	t.eq(local, {&"mechanist": 18, &"astrologer": 13, &"scavenger": 11}[r.character_id], "角色独立牌数")
 	for key in [&"gear_case", &"star_ruler", &"rag_bag", &"ratchet_hammer", &"metal_clasp", &"link_pin"]:
 		t.check(key not in r.items.ids(), "专属物不进通用随机库 %s" % key)

@@ -15,6 +15,36 @@
     30
   ],
   "cards": {
+    "card_mechanist_amplify": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": false,
+      "max": 4,
+      "role_text": "传动继承换挡与蓄力额外倍率的25%／50%／75%／100%。",
+      "after": "card_mechanist_train"
+    },
+    "card_mechanist_cogs": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": false,
+      "max": 3,
+      "role_text": "每层允许传动再经过一件成功发动的普通件，转出保留80%。",
+      "after": "card_mechanist_train"
+    },
+    "card_mechanist_train": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": true,
+      "max": 0,
+      "role_text": "成功从动件驱动匣外共边道具，黄铜齿轮可中继，同轮每件只发动一次。"
+    },
+    "card_astrologer_sequence": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "每三次徒步首访普通点自动成座。同类下战追加武器，两同护甲与回血，三异搜索二选一。"
+    },
     "card_scavenger_stall": {
       "kind": "explore",
       "character": "scavenger",
