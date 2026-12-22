@@ -41,6 +41,9 @@ func _open_options() -> void:
 	var title := TextTemplate.plain(_def.title_for() if _def.title_for() != "" else String(_def.id), ctx)
 	# 101 第 5 刀：文本层只产出带颜色名的样式码；169：颜色名由富文本块按所在的底换（浅石板暗字）
 	var body := CoinLabel.inline_bbcode(TextTemplate.render(_def.text_for(), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))     # 336 修：正文里的钱画金币（撤离费）
+	if _def.id == &"extract_default" and flow.run != null and flow.run.character_id == &"astrologer" and preload("res://core/run/role_rules.gd").rank(flow.run, "guide") > 0:
+		if not preload("res://core/run/remote_haul.gd").options(flow.run, "star").is_empty():
+			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption

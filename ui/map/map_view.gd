@@ -840,6 +840,8 @@ func _draw() -> void:
 	if not erosion.is_empty() and grow.is_empty():
 		_draw_erosion(pos, rect)
 	_draw_player_layer(pos, grow, rect)
+	if grow.is_empty():
+		_draw_guide(pos, rect)
 	for q in _tag_queue:
 		_draw_tag(String(q[0]), q[1], _node_tags, q[2])
 	if spawn_mask:
@@ -1046,6 +1048,7 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 
 var library: Dictionary = {}
+var guide_path: Array[int] = []
 var race_run: WeakRef
 var caravan_clock: ActionClock
 
@@ -1602,3 +1605,36 @@ static func _trim(pts: PackedVector2Array, head: float, tail: float) -> PackedVe
 		return PackedVector2Array()
 	return _sub_line(pts, head, total - tail)
 #endregion
+
+
+## 跟随原路绘制，不改节点命中区或移动命令。
+func _draw_guide(pos: Dictionary, rect: Rect2) -> void:
+	if guide_path.size() < 2:
+		return
+	var next := guide_path[1]
+	var goal := guide_path[-1]
+	var hot := _hover_id == next or _hover_id == goal
+	var gold := Color("ffc858")
+	for i in range(1, guide_path.size()):
+		var a := guide_path[i - 1]
+		var b := guide_path[i]
+		if not pos.has(a) or not pos.has(b):
+			continue
+		var points := PackedVector2Array()
+		for q in trail_step_points(a, b, pos, rect):
+			points.append(to_screen(q))
+		var length := _length(points)
+		var d := NODE_RADIUS + 10.0
+		while d < length - NODE_RADIUS - 6.0:
+			draw_circle(_point_at(points, d), 3.0 if hot else 2.0, Color(gold, 1.0 if hot else 0.55))
+			d += 13.0
+		if i == 1 and length > 2 * NODE_RADIUS + 18.0:
+			var tip := _point_at(points, length - NODE_RADIUS - 6.0)
+			var dir := tip.direction_to(_point_at(points, length - NODE_RADIUS - 17.0))
+			draw_polyline(PackedVector2Array([tip + dir.rotated(0.55) * 11.0, tip, tip + dir.rotated(-0.55) * 11.0]), gold, 3.0, true)
+	if pos.has(next):
+		draw_arc(to_screen(pos[next]), NODE_RADIUS + 5.0, 0, TAU, 48, gold, 3.0, true)
+	if pos.has(goal):
+		var pole := to_screen(pos[goal]) + Vector2(-16, -39)
+		draw_line(pole, pole + Vector2.DOWN * 21, gold, 2.5, true)
+		draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(16, 5), pole + Vector2(0, 10)]), gold)

@@ -96,6 +96,8 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			continue
 		if ctx.marcus_bonus > 0 and not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
 			dmg += roundi(dmg * ctx.marcus_bonus / 100.0)
+		if not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
+			dmg = preload("res://core/run/guide_rewards.gd").damage(ctx.owner, dmg)
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure

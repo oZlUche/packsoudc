@@ -606,7 +606,7 @@ func _build_rest_summary() -> void:
 
 
 ## 只读预留，不转移原件。发放成品与离场还原接通前没有制作按钮。
-static func assembly_preview(run: RunState, node: MapNode, slots: Array) -> Dictionary:
+static func assembly_preview(run: RunState, node: MapNode, slots: Array, blueprint: String = "") -> Dictionary:
 	if run == null or run.character_id != &"scavenger" or node == null or run.travel == null:
 		return {}
 	if run.travel.is_holding() or run.map.get_node(run.travel.current_id) != node or NodeEvents.effective_type(node) != &"rest":
@@ -616,4 +616,5 @@ static func assembly_preview(run: RunState, node: MapNode, slots: Array) -> Dict
 		return {}
 	const Blue := preload("res://core/run/scavenger_blue.gd")
 	return {"known": Blue.known(run.run_seed, Rules.rank(run, "book")),
-		"units": Blue.units(run), "valid": Blue.valid(run, slots)}
+		"units": Blue.units(run), "valid": Blue.valid(run, slots),
+		"quote": {} if blueprint.is_empty() else preload("res://core/run/assembly_quality.gd").preview(run, slots, blueprint)}

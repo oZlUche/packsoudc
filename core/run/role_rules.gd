@@ -66,6 +66,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 							spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
+		if rank(run, "guide") > 0:
+			preload("res://core/run/guide_rewards.gd").compile(run, spec)
 		spec.orion = sequence_ready(run, "orion")
 		spec.libra = sequence_ready(run, "libra")
 		if spec.libra:
