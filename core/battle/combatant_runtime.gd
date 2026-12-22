@@ -39,6 +39,8 @@ var toss: Dictionary = {}
 var launcher: Dictionary = {}
 var fired: Array[int] = []
 var brutus_recover := false
+var brutus_harden := false
+var brutus_harden_spent := false
 var brutus_burn := false
 var brutus_ember := 0
 var brutus_grit := 0
@@ -128,6 +130,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.brutus_recover = spec.brutus_recover
+	rt.brutus_harden = spec.brutus_harden
 	rt.brutus_burn = spec.brutus_burn
 	rt.brutus_ember = spec.brutus_ember
 	rt.brutus_last = spec.brutus_last
