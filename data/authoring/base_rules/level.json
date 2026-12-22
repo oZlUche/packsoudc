@@ -15,6 +15,21 @@
     30
   ],
   "cards": {
+    "card_scavenger_stitch": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 3,
+      "role_text": "已开放堆叠的物品覆盖补丁格时上限增加1／2／3。移出时超额落地。",
+      "after": "card_scavenger_patch"
+    },
+    "card_scavenger_patch": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "整理时消耗亚麻布卷、羊毛呢或熟皮革，在包边缝一格。本趟有效。"
+    },
     "card_astrologer_echo": {
       "kind": "explore",
       "character": "astrologer",

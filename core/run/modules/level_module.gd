@@ -419,20 +419,39 @@ const GearRole := preload("res://core/run/role_rules.gd")
 const Buckle := preload("res://core/run/gear_buckle.gd")
 
 
+const Evolution := preload("res://core/run/gear_evolution.gd")
+
+
+func evolution_stage() -> int:
+	return Evolution.taken(GearRole.bag(_run, &"gear_case"))
+
+
+func evolution_plan(choice: int) -> Dictionary:
+	if not can_evolve() or evolution_stage() == 0:
+		return {}
+	var box := GearRole.bag(_run, &"gear_case")
+	return Evolution.plan(_run.board, box, int(current_pick().level), choice)
+
+
 func can_evolve() -> bool:
 	if paused or _run == null or _run.character_id != &"mechanist" or _run.board == null:
 		return false
 	var cur := current_pick()
 	if cur.is_empty() or cur.qual or cur.has("seed") or cur.has("convert"):
 		return false
-	return Buckle.available(GearRole.bag(_run, &"gear_case"), int(cur.level))
+	var box := GearRole.bag(_run, &"gear_case")
+	return box != null and (Buckle.available(box, int(cur.level)) or (
+		Evolution.taken(box) > 0 and int(cur.level) >= 5 * (Evolution.taken(box) + 1)))
 
 
 func evolve(choice: int) -> bool:
-	if not can_evolve() or choice < -1 or choice > 3:
+	if not can_evolve():
 		return false
 	var box := GearRole.bag(_run, &"gear_case")
-	if not Buckle.commit(_run.board, _run.storage, box, int(current_pick().level), choice):
+	if evolution_stage() > 0:
+		if not Evolution.commit(_run.board, _run.storage, box, int(current_pick().level), choice):
+			return false
+	elif not Buckle.commit(_run.board, _run.storage, box, int(current_pick().level), choice):
 		return false
 	if not box.state.has("gear_dims"):
 		box.state["gear_dims"] = [1, 2, 2, 2]

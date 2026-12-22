@@ -1938,6 +1938,9 @@ func _wire_events() -> void:
 	faith_power.setup(self)
 	_wire_faith_power()
 	board.changed.connect(refresh_encumbrance)     # 129
+	if character_id == &"scavenger":
+		board.changed.connect(_check_stitches)
+		storage.changed.connect(_check_stitches)
 	_encumbrance_level = encumbrance_level()
 	refresh_encumbrance()
 
@@ -1989,6 +1992,25 @@ func _wire_faith_power() -> void:
 		for t in option.tags:
 			tags.append(String(t))
 		faith_power.credit(&"event_choice", {"tags": tags}))
+
+
+var _splitting_stitches := false
+
+
+func _check_stitches() -> void:
+	const Bundle := preload("res://core/run/scavenger_bundle.gd")
+	if _splitting_stitches or LevelModule.of(self) == null or LevelModule.of(self).count_of(&"card_scavenger_stitch") == 0:
+		return
+	_splitting_stitches = true
+	for it: ItemInstance in board.items() + storage.items():
+		if not it.state.has(Bundle.KEY) or (board.has_item(it.uid) and Bundle.Patch.covered(board, it)):
+			continue
+		var cap := Bundle.capacity(self, it.def)
+		if cap > 1 and it.stack_count() > cap:
+			storage.begin_batch()
+			Bundle.Patch.trim(self, it, cap)
+			storage.end_batch()
+	_splitting_stitches = false
 
 
 func _placed(inst: ItemInstance) -> void:

@@ -53,6 +53,7 @@ static func restore(bag: ItemInstance) -> bool:
 	bag.state["gear_dims"] = [int(d.x), int(d.y), int(d.z), int(d.w)]
 	if bag.state.get("gear_buckle", false) == true:
 		preload("res://core/run/gear_buckle.gd").restore(bag)
+		preload("res://core/run/gear_evolution.gd").restore(bag)
 	return true
 
 static func _install(bag: ItemInstance, d: Vector4i) -> void:

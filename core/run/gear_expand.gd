@@ -39,71 +39,72 @@ static func _prepare(board: GridInventory, bag: ItemInstance, left: bool, vertic
 	for uid in drops:
 		if board.is_locked(uid) or board.get_item(uid).is_pinned():
 			return {}
-	var draft := board.layout_copy()
-	# 先摘单件再摘外包，跨包物只摘一次。
-	for bags in [false, true]:
-		for uid in drops:
-			if board.acts_as_bag(board.get_item(uid).def) == bags:
-				if draft.remove(uid) == null:
-					return {}
-	var payload := draft.detach_bag(bag.uid)
-	if payload.is_empty():
-		return {}
-	var box: ItemInstance = payload.bag
-	if not BagGeometry.apply(box, new_dims) or not draft.place(box, origin, bag.rotation):
-		return {}
-	for i in payload.contents.size():
-		var local: Dictionary = payload.locals[i]
-		# 只在本地左侧加列时移动旧坐标，旋转由 to_global 统一处理。
-		if left and not vertical:
-			local.origin += Vector2i.RIGHT
-		var item: ItemInstance = payload.contents[i]
-		var pos := GridInventory.to_global(box, local, item, origin, bag.rotation)
-		if not draft.place(item, pos.origin, pos.rot):
-			return {}
-	for entry in payload.straddlers:
-		if not draft.place(entry.inst, entry.origin, entry.rot):
-			return {}
-	return {"drops": drops, "origin": origin, "draft": draft}
+	var local_shift: Vector2i = Vector2i.RIGHT if left and not vertical else Vector2i.ZERO
+	return _build_draft(board, bag, new_dims, origin, drops, local_shift)
 
 
 static func plan(board: GridInventory, bag: ItemInstance, left: bool, vertical: bool) -> Dictionary:
-	var p := _prepare(board, bag, left, vertical)
+	var p: Dictionary = _prepare(board, bag, left, vertical)
 	p.erase("draft")
 	return p
 
 
 static func commit(board: GridInventory, ground: ItemStash, bag: ItemInstance, left: bool, vertical: bool) -> bool:
-	var p := _prepare(board, bag, left, vertical)
-	if p.is_empty() or ground == null or not ground.room_for(p.drops.size()):
+	var p: Dictionary = _prepare(board, bag, left, vertical)
+	return _commit_prepared(board, ground, bag, p)
+
+
+static func plan_shape(board: GridInventory, bag: ItemInstance, new_dims: Vector4i) -> Dictionary:
+	var p: Dictionary = _prepare_dims(board, bag, new_dims)
+	if p.is_empty():
+		return {}
+	var drops: Array = p["drops"]
+	var origin: Vector2i = p["origin"]
+	return {"drops": drops, "origin": origin, "dims": new_dims}
+
+
+static func commit_shape(board: GridInventory, ground: ItemStash, bag: ItemInstance, new_dims: Vector4i) -> bool:
+	var p: Dictionary = _prepare_dims(board, bag, new_dims)
+	return _commit_prepared(board, ground, bag, p)
+
+
+static func _commit_prepared(board: GridInventory, ground: ItemStash, bag: ItemInstance, p: Dictionary) -> bool:
+	if p.is_empty() or ground == null:
 		return false
-	var draft: GridInventory = p.draft
-	for uid in p.drops:
-		if ground.has_item(uid) or not ground.accepts(board.get_item(uid).def):
+	var drops: Array = p["drops"]
+	if not ground.room_for(drops.size()):
+		return false
+	var draft: GridInventory = p["draft"]
+	for uid_value in drops:
+		var uid: int = int(uid_value)
+		var drop_inst: ItemInstance = board.get_item(uid)
+		if drop_inst == null or ground.has_item(uid) or not ground.accepts(drop_inst.def):
 			return false
 
 	# 地面全部接收后才发布新布局。保持原实例和 placed_seq，不重发 placed。
 	var moved: Array[ItemInstance] = []
 	ground.begin_batch()
-	for uid in p.drops:
-		var inst := board.get_item(uid)
+	for uid_value in drops:
+		var uid: int = int(uid_value)
+		var inst: ItemInstance = board.get_item(uid)
 		moved.append(inst.layout_copy())
 		if not ground.insert(inst):
-			for old in moved:
+			for old: ItemInstance in moved:
 				if ground.has_item(old.uid):
 					ground.remove(old.uid)
-				var original := board.get_item(old.uid)
+				var original: ItemInstance = board.get_item(old.uid)
 				original.origin = old.origin
 				original.container_id = old.container_id
 			ground.end_batch()
 			return false
-	for uid in p.drops:
+	for uid_value in drops:
+		var uid: int = int(uid_value)
 		board._items.erase(uid)
 	for it: ItemInstance in draft.items():
 		board.get_item(it.uid).origin = it.origin
-	var box := draft.get_item(bag.uid)
+	var box: ItemInstance = draft.get_item(bag.uid)
 	bag.def = box.def
-	bag.state["gear_dims"] = box.state.gear_dims
+	bag.state["gear_dims"] = box.state["gear_dims"]
 	board._occ = draft._occ
 	board._bag_owner = draft._bag_owner
 	board.touch()
@@ -198,3 +199,150 @@ static func _collect_drops(board: GridInventory, bag_uid: int, cells: Array, ori
 		out.append(int(uid))
 	out.sort()
 	return out
+
+
+static func _prepare_dims(board: GridInventory, bag: ItemInstance, new_dims: Vector4i) -> Dictionary:
+	if board == null or bag == null or bag.def == null:
+		return {}
+	if board.get_item(bag.uid) != bag:
+		return {}
+	var old_dims: Vector4i = BagGeometry.dims(bag)
+	if old_dims == Vector4i.ZERO:
+		return {}
+	if new_dims.x < old_dims.x or new_dims.y < old_dims.y or new_dims.z < old_dims.z or new_dims.w < old_dims.w:
+		return {}
+	if new_dims.x <= 0 or new_dims.y <= 0 or new_dims.z <= 0 or new_dims.w <= 0:
+		return {}
+
+	var final_cells: Array[Vector2i] = _shape_cells(bag, new_dims)
+	if final_cells.is_empty():
+		return {}
+
+	var left_delta: int = new_dims.x - old_dims.x
+	var preview: ItemInstance = _preview_bag(bag)
+	if not BagGeometry.apply(preview, new_dims):
+		return {}
+	var old_shape: ItemShape = bag.def.shape
+	var new_shape: ItemShape = preview.def.shape
+	var old_anchor_offset: Vector2i = old_shape.transform_point(Vector2i.ZERO, bag.rotation)
+	var new_anchor_offset: Vector2i = new_shape.transform_point(Vector2i(left_delta, 0), bag.rotation)
+	var anchor: Vector2i = bag.origin + old_anchor_offset - new_anchor_offset
+	var candidate: Vector2i = anchor
+
+	var min_cell: Vector2i = final_cells[0]
+	var max_cell: Vector2i = final_cells[0]
+	for i in range(1, final_cells.size()):
+		var cell: Vector2i = final_cells[i]
+		min_cell.x = mini(min_cell.x, cell.x)
+		min_cell.y = mini(min_cell.y, cell.y)
+		max_cell.x = maxi(max_cell.x, cell.x)
+		max_cell.y = maxi(max_cell.y, cell.y)
+
+	var min_x: int = -min_cell.x
+	var max_x: int = board.size.x - 1 - max_cell.x
+	var min_y: int = -min_cell.y
+	var max_y: int = board.size.y - 1 - max_cell.y
+	if min_x > max_x or min_y > max_y:
+		return {}
+
+	var found: bool = false
+	var best_score: int = 0
+	var origin: Vector2i = Vector2i.ZERO
+	for y in range(min_y, max_y + 1):
+		for x in range(min_x, max_x + 1):
+			var candidate_origin: Vector2i = Vector2i(x, y)
+			if not _cells_in_board(board, final_cells, candidate_origin):
+				continue
+			var score: int = absi(candidate_origin.x - candidate.x) + absi(candidate_origin.y - candidate.y)
+			if not found or score < best_score:
+				found = true
+				best_score = score
+				origin = candidate_origin
+	if not found:
+		return {}
+
+	if _has_blocking_pin(board, bag.uid, final_cells, origin):
+		return {}
+
+	var drops: Array = _collect_drops_all(board, bag.uid, final_cells, origin)
+	for uid_value in drops:
+		var uid: int = int(uid_value)
+		var drop_inst: ItemInstance = board.get_item(uid)
+		if drop_inst == null or board.is_locked(uid) or drop_inst.is_pinned():
+			return {}
+
+	var local_shift: Vector2i = Vector2i(left_delta, 0)
+	var straddler_shift: Vector2i = origin - anchor
+	return _build_draft(board, bag, new_dims, origin, drops, local_shift, straddler_shift)
+
+
+static func _collect_drops_all(board: GridInventory, bag_uid: int, cells: Array, origin: Vector2i) -> Array:
+	var excluded: Dictionary = {}
+	for uid_value in board.contents_of(bag_uid):
+		excluded[int(uid_value)] = true
+	for uid_value in board.straddlers_of(bag_uid):
+		excluded[int(uid_value)] = true
+
+	var drops: Dictionary = {}
+	for inst: ItemInstance in board.items():
+		if inst.uid == bag_uid or excluded.has(inst.uid):
+			continue
+		var inst_cells: Array = inst.def.cells_rotated(inst.rotation)
+		if not _cells_overlap(cells, origin, inst_cells, inst.origin):
+			continue
+		drops[inst.uid] = true
+		if board.acts_as_bag(inst.def):
+			for content_uid in board.contents_of(inst.uid):
+				drops[int(content_uid)] = true
+			for strad_uid in board.straddlers_of(inst.uid):
+				drops[int(strad_uid)] = true
+
+	var out: Array = []
+	for uid_value in drops:
+		out.append(int(uid_value))
+	out.sort()
+	return out
+
+
+static func _build_draft(board: GridInventory, bag: ItemInstance, new_dims: Vector4i, origin: Vector2i, drops: Array, local_shift: Vector2i, straddler_shift: Vector2i = Vector2i.ZERO) -> Dictionary:
+	var draft: GridInventory = board.layout_copy()
+	# 先摘单件再摘外包，跨包物只摘一次。
+	for flag_value in [false, true]:
+		var flag: bool = bool(flag_value)
+		for uid_value in drops:
+			var uid: int = int(uid_value)
+			var inst: ItemInstance = board.get_item(uid)
+			if inst == null:
+				return {}
+			if board.acts_as_bag(inst.def) == flag:
+				if draft.remove(uid) == null:
+					return {}
+
+	var payload: Dictionary = draft.detach_bag(bag.uid)
+	if payload.is_empty():
+		return {}
+	var box: ItemInstance = payload["bag"]
+	if not BagGeometry.apply(box, new_dims) or not draft.place(box, origin, bag.rotation):
+		return {}
+
+	var contents: Array = payload["contents"]
+	var locals: Array = payload["locals"]
+	for i in range(contents.size()):
+		var local: Dictionary = locals[i]
+		local["origin"] = Vector2i(local["origin"]) + local_shift
+		var item: ItemInstance = contents[i]
+		var pos: Dictionary = GridInventory.to_global(box, local, item, origin, bag.rotation)
+		var item_origin: Vector2i = pos["origin"]
+		var item_rot: int = int(pos["rot"])
+		if not draft.place(item, item_origin, item_rot):
+			return {}
+
+	var straddlers: Array = payload["straddlers"]
+	for entry in straddlers:
+		var entry_origin: Vector2i = entry.origin
+		var entry_rot: int = int(entry.rot)
+		var strad_inst: ItemInstance = entry.inst
+		if not draft.place(strad_inst, entry_origin + straddler_shift, entry_rot):
+			return {}
+
+	return {"drops": drops, "origin": origin, "draft": draft}

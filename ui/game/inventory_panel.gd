@@ -178,6 +178,15 @@ func _build() -> void:
 	board_view.cell_px = cell_px
 	board_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(board_view)
+	if _run.character_id == &"scavenger":
+		_patch_bar = HFlowContainer.new()
+		left.add_child(_patch_bar)
+		visibility_changed.connect(_patch_reset)
+		var lv := LevelModule.of(_run)
+		if lv != null:
+			lv.level_changed.connect(_patch_reset)
+			lv.god_state_changed.connect(_patch_reset)
+			lv.picked.connect(func(_id): _patch_reset())
 	# 216：耐力 / DPS / 负重三张火漆签（原耐力行、负重行）；各自停上去看细节
 	_strip_box = MarginContainer.new()
 	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8)     # 竖排本身隔 8
@@ -192,6 +201,8 @@ func _build() -> void:
 		_drag.label_font = _font
 		add_child(_drag)     # 容器把它铺到和 row 一样大，盖在上面
 	_drag.register_view(board_view)
+	if _patch_bar != null:
+		_patch_reset()
 	_drag.stash = _run.storage
 	_drag.drop_outside_to_stash = true     # 084 / 128：棋盘外的空间全都是地上
 	_attach_ground()
@@ -295,6 +306,8 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
+	if _patch_enabled() and _run.board.acts_as_bag(inst.def):
+		out.append(ItemActions.make(&"sew", "缝补", _patch_select.bind(inst)))
 	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:
 		out.append(ItemActions.make(&"split_bundle", "拆出一件到地上", func(): Bundle.split(_run, inst)))
 	if BruteRagePerk.can_eat(_run, inst):
@@ -612,3 +625,92 @@ func _refresh_earth() -> void:
 
 func _on_displaced(instances: Array, grabbed: bool) -> void:
 	_hint_text(DragLayer.displaced_text(instances, grabbed))     # 188：原来写在面板的提示行上，现在交给宿主
+
+
+const Patch := preload("res://core/run/scavenger_patch.gd")
+var _patch_bar: HFlowContainer
+var _patch_mask: ColorRect
+var _patch_material: ItemInstance
+
+
+func _patch_enabled() -> bool:
+	return _patch_bar != null and ground_exit_notice == "" and not _drag.is_dragging() and LevelModule.GearRole.rank(_run, "patch") > 0
+
+
+func _patch_button(caption: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.pressed.connect(action)
+	_patch_bar.add_child(button)
+	return button
+
+
+func _patch_reset() -> void:
+	_patch_material = null
+	if _patch_mask != null:
+		board_view.remove_child(_patch_mask)
+		_patch_mask.queue_free()
+		_patch_mask = null
+	for child in _patch_bar.get_children():
+		_patch_bar.remove_child(child)
+		child.queue_free()
+	var lv := LevelModule.of(_run)
+	if lv != null and lv.count_of(&"card_scavenger_patch") > 0:
+		var open := _patch_button("补丁", _patch_select.bind(null))
+		open.disabled = not _patch_enabled()
+		open.tooltip_text = "改信或禁止整理时暂停" if open.disabled else "选包后消耗一份材料扩展一格"
+
+
+func _patch_select(bag: ItemInstance) -> void:
+	_patch_reset()
+	if not _patch_enabled():
+		return
+	_patch_bar.get_child(0).hide()
+	_patch_button("取消", _patch_reset)
+	_patch_mask = ColorRect.new()
+	_patch_mask.color = Color(0, 0, 0, 0.55)
+	board_view.add_child(_patch_mask)
+	_patch_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if bag == null:
+		for box: ItemInstance in _run.board.bags():
+			for offset in box.cells():
+				_patch_cell(box.origin + offset, "◇", _patch_select.bind(box))
+		return
+	var materials := Patch.materials(_run.board)
+	var edges := Patch.edges(_run.board, bag)
+	if materials.is_empty() or edges.is_empty():
+		_hint_text("缺少布卷、羊毛呢或熟皮革" if materials.is_empty() else "包边没有空格")
+		_patch_reset()
+		return
+	var group := ButtonGroup.new()
+	for it in materials:
+		var button := _patch_button("%s ×%d #%d" % [Names.of(it.def), it.stack_count(), it.uid], _choose_material.bind(it))
+		button.toggle_mode = true
+		button.button_group = group
+		if materials.size() == 1:
+			button.button_pressed = true
+			_choose_material(it)
+	for cell in edges:
+		_patch_cell(cell, "+", _patch_confirm.bind(bag, cell))
+
+
+func _choose_material(it: ItemInstance) -> void:
+	_patch_material = it
+
+
+func _patch_cell(cell: Vector2i, caption: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size = Vector2.ONE * board_view.cell_px
+	button.position = board_view.cell_origin_px(cell)
+	button.pressed.connect(action)
+	_patch_mask.add_child(button)
+
+
+func _patch_confirm(bag: ItemInstance, cell: Vector2i) -> void:
+	if _patch_material == null:
+		_hint_text("请先选择材料")
+		return
+	if not _patch_enabled() or not Patch.commit(_run.board, bag, cell, _patch_material):
+		_hint_text("材料或位置已失效")
+	_patch_reset()

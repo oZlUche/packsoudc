@@ -1,6 +1,7 @@
 ## 打捆保留每件的 UID，来源仍由 RunState.item_sources 持有。拆摞和结算不重新掷词条。
 extends RefCounted
 
+const Patch := preload("res://core/run/scavenger_patch.gd")
 const KEY := "bundle_members"
 
 
@@ -13,7 +14,10 @@ static func limit(run: RunState, it: ItemInstance) -> int:
 		return 0
 	if it.stack_count() != it.state.get(KEY, []).size() + 1:
 		return 0
-	return capacity(run, it.def)
+	var cap := capacity(run, it.def)
+	if cap > 1 and run.board.get_item(it.uid) == it and Patch.covered(run.board, it):
+		cap += preload("res://core/run/role_rules.gd").rank(run, "stitch")
+	return cap
 
 
 static func capacity(run: RunState, def: ItemDef) -> int:
@@ -117,6 +121,10 @@ static func split(run: RunState, it: ItemInstance) -> bool:
 
 static func unpack(it: ItemInstance) -> Array[ItemInstance]:
 	if not it.state.has(KEY):
+		if it.def.is_bag and it.state.has(Patch.PATCH_KEY):
+			var bag := it.layout_copy()
+			Patch.clear_bag(bag)
+			return [bag]
 		return [it]
 	var out: Array[ItemInstance] = [single(it, it.uid)]
 	for uid in it.state[KEY]:
