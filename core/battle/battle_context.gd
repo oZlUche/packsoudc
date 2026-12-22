@@ -122,6 +122,9 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 				var reduced := maxi(0, roundi(float(best_t) * (100.0 - float(pct)) / 100.0))
 				best_rt.state[CooldownCadence.READY_AT] = reduced
 
+	for side in ctx.sides:
+		preload("res://core/run/guide_rewards.gd").haste(ctx, side)
+
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime

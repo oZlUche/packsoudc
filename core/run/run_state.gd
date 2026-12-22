@@ -526,7 +526,13 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 			preload("res://core/run/role_rules.gd").route_arrive(self, intent)
 		preload("res://core/run/star_visits.gd").arrive(self, intent, first_visit)
 		if map.layout_meta.has("star_guide") and active_faith_id() == &"":
-			preload("res://core/run/star_guide.gd").arrive(map.layout_meta.star_guide, intent)
+			var progress := preload("res://core/run/star_guide.gd").arrive(map.layout_meta.star_guide, intent)
+			if int(progress.get("milestone", 0)) > 0 and preload("res://core/run/role_rules.gd").rank(self, "guide") > 0:
+				# entering 先于节点地面还原，给原物预留位置。
+				var ns := NodeStorageModule.of(self)
+				var waiting := ns.stored_at(intent.to_id).size() if ns != null else 0
+				if storage != null and storage.room_for(waiting + 1):
+					preload("res://core/run/guide_rewards.gd").award(self, progress)
 
 
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
@@ -1930,6 +1936,14 @@ func _wire_events() -> void:
 				preload("res://core/run/brutus_grit_road.gd").consume(map.layout_meta)
 		elif character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
+			# 编译也用于预览。只有真正进入指引目标的核心战才消费额外首攻。
+			var guide: Dictionary = map.layout_meta.get("star_guide", {})
+			const Opening := preload("res://core/run/guide_rewards.gd").KEY_CORE_OPENING_ARMOR_PCT
+			if me.baseline != null and me.baseline.total_of(Opening) > 0:
+				if _type == &"core" and int(guide.get("target", -1)) == travel.current_id and not guide.get("opening_used", false):
+					guide.opening_used = true
+				else:
+					me.baseline.ensure(Opening).base = 0
 			if me.orion:
 				preload("res://core/run/role_rules.gd").sequence_spend(self, "orion")
 			if me.libra:

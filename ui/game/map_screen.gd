@@ -1571,6 +1571,25 @@ func _update_tooltip(id: int) -> void:
 	var stash := NodeTooltip.stash_text(_run, node)     # 反馈：每个点的地上悬停就能看，不受「节点浮窗」开关管
 	# 局内界面布局方案 §4.2：这一步（连走就是这一串）实际扣几倒计时、进去会受什么侵蚀、看得见的猎手够不够得着 ——
 	# 和真走一步同一套算法（[ActionPreview]）；不受「节点浮窗」开关管。走不过去（脚下、到不了）退回 320 A9 的侵蚀预告
+	var path := _view.guide_path
+	if path.size() > 1 and id != path[1] and id in _run.map.neighbors(_run.travel.current_id):
+		if not MapGenerator.reachable_from(_run.map, [id]).has(path[0]):
+			stash = "单向路无法回到星路断点，本图指引将终止。" + ("\n" + stash if not stash.is_empty() else "")
+	if path.size() > 1 and id in [path[1], path[-1]]:
+		var state: Dictionary = _run.map.layout_meta.star_guide
+		var preview := ActionPreview.of(_run, path.slice(1))
+		var target := _run.map.get_node(path[-1])
+		var step := int(state.get("stars", 0)) + 1
+		var home: bool = state.kind == "extract"
+		var reward := "护甲 +%d%%，末站取回一件" % (mini(step, 6) * 3) if home else "直伤 +%d%%，核心额外出手" % (mini(step, 6) * 5)
+		var tip := "下一站累计%s · 余程步费 %d" % [reward, preview.get(ActionPreview.ACTIONS, 0)]
+		if home and target != null:
+			tip += " · 撤离费 %d" % _run.events.extract_fee(target)
+			var cd := CountdownModule.of(_run)
+			var left := int(preview.get(ActionPreview.COUNTDOWN, -1))
+			if cd != null and left >= 0:
+				tip += " · 到达余量 %d" % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
+		stash = tip if stash.is_empty() else tip + "\n" + stash
 	var eroding := CoinLabel.inline_bbcode(ActionPreview.lines(ActionPreview.of(_run, preview_path(id))), PREVIEW_COIN_PX)
 	if eroding == "":
 		eroding = ItemErosion.entry_warning(_run, node)     # 320 A9：进去会侵蚀一件随身道具
@@ -2578,12 +2597,18 @@ func _has_guide() -> bool:
 
 
 func _guide_controls() -> void:
+	if _view != null:
+		_view.guide_path.clear()
+		_view.queue_redraw()
 	if not _has_guide() or _run.travel.is_holding():
 		return
 	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
 		_skills_box.add_child(_button("归航 · 撤离前整理", extract, 14))
 	var state: Dictionary = _run.map.layout_meta.get("star_guide", {})
-	var line := preload("res://core/run/star_guide.gd").hint(state)
+	if _view != null and not state.is_empty() and not state.get("deviation", false) and not state.get("switch_ready", false):
+		var path: Array = state.get("path", [])
+		_view.guide_path.assign(path.slice(int(state.get("lit", 0))))
+	var line := preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else "选择星路，首步后锁定"
 	if not line.is_empty():
 		_skills_box.add_child(UiTheme.make_wrapped(line, 14, UiPalette.FG, 150))
 	if (state.get("locked", false) and not state.get("switch_ready", false)) or state.get("arrived", false):

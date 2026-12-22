@@ -63,6 +63,13 @@ cards = {
 "qual": false,
 "role_text": "武器自主出手时，每件同元素的其他物品降低百分之二耐力消耗。每级再降百分之二，最多计五件。"
 },
+"card_astrologer_guide": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每图选择归航或征途，沿星路每步叠加3%生命护甲或5%直伤，最多六步。第3、6星归航有机会获得材料，征途加快首次出手。归航终点可取回一件沿路遗物，征途核心开场额外出手。偏航暂停。"
+},
 "card_astrologer_oracle": {
 "character": "astrologer",
 "kind": "explore",

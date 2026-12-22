@@ -15,6 +15,13 @@
     30
   ],
   "cards": {
+    "card_astrologer_guide": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "每图选择归航或征途，沿星路每步叠加3%生命护甲或5%直伤，最多六步。第3、6星归航有机会获得材料，征途加快首次出手。归航终点可取回一件沿路遗物，征途核心开场额外出手。偏航暂停。"
+    },
     "card_brutus_roads": {
       "kind": "explore",
       "character": "brutus",

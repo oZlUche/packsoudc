@@ -264,8 +264,8 @@ static func arrive(state: Dictionary, intent: MoveIntent) -> Dictionary:
 		state['deviation'] = true
 		deviation = true
 	elif intent.kind == MoveIntent.STEP:
-		state['deviation'] = false
-		deviation = false
+		deviation = to != int(path.back())
+		state['deviation'] = deviation
 	var lit_after: int = int(state.get('lit', 0))
 	var break_node: int = int(path[lit_after]) if lit_after < path.size() else int(path.back())
 	var next_node: int = -1
@@ -306,6 +306,8 @@ static func hint(state: Dictionary) -> String:
 		if pos == break_node:
 			return '%s下一站 %d；断点 %d；已点亮 %d 星（%s）' % [prefix, next_node, break_node, stars, kind_name]
 		return '偏航：回到 %d；下一站 %d；已点亮 %d 星（%s）' % [break_node, next_node, stars, kind_name]
+	if state.get('deviation', false):
+		return '已离开终点 %d，星路加成暂停' % break_node
 	return '已抵达终点 %d；已点亮 %d 星（%s）' % [break_node, stars, kind_name]
 
 

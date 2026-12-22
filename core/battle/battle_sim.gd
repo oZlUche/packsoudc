@@ -61,6 +61,10 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
 	ctx.drain()
+	for side in ctx.sides:
+		if _both_alive(ctx):
+			preload("res://core/run/guide_rewards.gd").opening(ctx, side)
+			ctx.drain()
 
 	while _both_alive(ctx) and ctx.now < limit:
 		var next := _next_instant(ctx)
