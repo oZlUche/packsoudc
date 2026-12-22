@@ -291,7 +291,7 @@ function routePage(){
 
 function donePage(){
  const map=currentMap(),role=currentRole();
- return `<section class="review"><h2>本次出征</h2><p>${role.name}　·　${draft.gear.length} 件随身道具　·　${draft.cash} 金币</p><p>${map.name}　·　${difficultyPoints()} 难度分　·　${map.labels[draft.spawn]}</p><button data-step="2">返回修改</button></section>`;
+ return `<section class="review"><h2>本次出征</h2><p>${role.name}　·　${draft.gear.length} 件随身道具　·　${draft.cash} 金币</p><p>${map.name}　·　${difficultyPoints()} 难度分　·　${map.labels[draft.spawn]}</p><div class="line"><button data-step="2">返回修改</button><a class="primary" href="exploration.html">查看探索地图草图</a></div></section>`;
 }
 function drawLines(){
  const map=app.querySelector('.map');
