@@ -15,6 +15,27 @@
     30
   ],
   "cards": {
+    "card_brutus_last": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "每战首次降至半血或以下，直接伤害独立提高当时已损生命比例的一半，治疗后保留。"
+    },
+    "card_brutus_breath": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "休息或扎营每实际恢复一颗探索体力，下一战开场获得最大生命10%的护甲。可累计。"
+    },
+    "card_brutus_weight": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": true,
+      "max": 0,
+      "role_text": "开战时实际占至少四格的武器，每点自身重量使该武器直接伤害提高2%。"
+    },
     "card_mechanist_series": {
       "kind": "explore",
       "character": "mechanist",

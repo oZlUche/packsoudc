@@ -71,6 +71,14 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 				var fury_factor := StatMath.ONE + fury_attacker.brutus_fury * 800
 				packet.raw = maxi(0, StatMath.mul(packet.raw, fury_factor))
 
+	# 布鲁图斯压舱：按开战时记录的来源武器实际重量，每点令其直接伤害 +2%
+	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
+		var ballast_attacker := _side_of(ctx, packet.source_side)
+		if ballast_attacker != null:
+			var weight := int(ballast_attacker.brutus_weight.get(packet.source_uid, 0))
+			if weight > 0:
+				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(2 * weight)))
+
 	var gated := victim.only_damage_type != &""     # 281：只受一种伤害的（寂灭的试炼）
 
 	# --- 2. 受伤前效果。同步派发，不入队 —— 排队就赶不上这次结算了 ---
@@ -105,6 +113,12 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			if steady_layers > 0:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(10 * steady_layers)))
 				steady_attacker.steady_uids[packet.source_uid] = 0
+
+	# 布鲁图斯破釜沉舟：越线时锁定的独立倍率，在常规直接增伤之后乘一次
+	if packet.direct and not pure and packet.raw > 0 and packet.source_side >= 0 and packet.source_side != victim.side:
+		var last_attacker := _side_of(ctx, packet.source_side)
+		if last_attacker != null and last_attacker.brutus_last and last_attacker.brutus_last_factor > 0:
+			packet.raw = maxi(0, StatMath.mul(packet.raw, last_attacker.brutus_last_factor))
 
 	# --- 3. 计算受伤量 ---
 	var amount := packet.pending()
@@ -213,6 +227,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		to_hp -= packet.deferred
 
 	# --- 5. 落血 ---
+	var hp_before_land := victim.resources.current(BattleStats.RES_HP)
 	if to_hp > 0:
 		packet.applied = victim.resources.change(
 			BattleStats.RES_HP, -to_hp, BattleEvent.REASON_DAMAGE
@@ -222,6 +237,9 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 			packet.applied = -to_hp
 	elif amount < 0:
 		packet.applied = victim.heal(ctx, -amount)     # 175：反转成的治疗也走治疗入口
+
+	# 非致命伤先记录破釜沉舟，再进入受伤后效果
+	_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:
@@ -237,6 +255,20 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 			victim.heal(ctx, roundi(missing * 0.2))
 	victim.settle_death(ctx)
 	return -packet.applied
+
+
+## 破釜沉舟：首次由半血以上跌破半血（含恰好半血）时锁定倍率；治疗不撤销。
+static func _note_brutus_last(victim: CombatantRuntime, hp_before: int, hp_after: int) -> void:
+	if victim == null or not victim.brutus_last or victim.brutus_last_factor > 0:
+		return
+	if hp_after >= hp_before:
+		return
+	var max_hp := victim.resources.maximum(BattleStats.RES_HP)
+	if max_hp <= 0:
+		return
+	if hp_before * 2 > max_hp and hp_after * 2 <= max_hp:
+		var missing := clampi(max_hp - hp_after, 0, max_hp)
+		victim.brutus_last_factor = StatMath.ONE + (missing * StatMath.ONE) / (max_hp * 2)
 
 
 ## 坚守：每包按实际格挡量恢复一次耐力；庇护、无格挡、破绽不返，且不超过耐力上限。

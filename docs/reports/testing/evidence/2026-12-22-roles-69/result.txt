@@ -1,0 +1,56 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「roles_69」的套件：1 个
+extract brutus items=[&"bag_leather", &"bag_leather"]
+  5459.4 ms  31 项  res://tests/ui/test_roles_69.gd
+跳过 0，未覆盖 0
+失败  3 / 31 项断言未通过，另有 0 项未覆盖
+  ✗ [压舱、喘息、破釜沉舟 brutus] 改信保留已攒喘息
+  ✗ [压舱、喘息、破釜沉舟 brutus] 恢复无信不重发也不清空
+  ✗ [压舱、喘息、破釜沉舟 brutus] 多次预览不扣
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「rest_69、strike_69、roles_69」的套件：3 个
+extract brutus items=[&"bag_leather", &"bag_leather"]
+  5659.0 ms  31 项  res://tests/ui/test_roles_69.gd
+  3.7 ms  26 项  res://tests/run/test_strike_69.gd
+  0.9 ms  24 项  res://tests/run/test_rest_69.gd
+跳过 0，未覆盖 0
+通过  81 项断言，3 个套件，耗时 7435 ms
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「rest_69、strike_69、roles_69、brutus_fury、brutus_mend、brutus_swing、field_rest、graph_68、roles_68、pick_68、train_67、roles_67、stars_67、roles_66、cargo_66、route_66、stall_66、escape_66、shop_barter_290、q32_shop_gear、pace_65、guard_65、drive_65、date_65、pack_65、roles_65、roles_64、arrival_64、army_64、star_64、again_64、roles_63、gear_63、bundle_63、roles_62、three_roles、p04_call、p02_ledger、level_372、countdown、node_screens、god_cards_388」的套件：45 个
+WARNING: MetaState.absorb: run-1a26fc12d47-0ce720a6 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a26fc12d47-0ce720a6 已经结算过，不再发
+extract brutus items=[&"bag_leather", &"bag_leather"]
+extract brutus items=[&"bag_leather", &"bag_leather"]
+extract marcus items=[&"bag_leather", &"bag_small", &"berserker_twin_axes"]
+extract brutus items=[&"bag_leather", &"bag_leather", &"berserker_twin_axes"]
+extract mechanist items=[]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+extract marcus items=[&"bag_leather", &"bag_small"]
+extract brutus items=[&"bag_leather", &"bag_leather"]
+extract astrologer items=[]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+extract mechanist items=[]
+extract brutus items=[&"bag_leather", &"bag_leather"]
+extract astrologer items=[]
+extract marcus items=[&"bag_leather", &"bag_small"]
+extract mechanist items=[]
+extract brutus items=[&"bag_leather", &"bag_leather"]
+extract astrologer items=[]
+extract astrologer items=[]
+extract mechanist items=[]
+extract mechanist items=[]
+extract mechanist items=[]
+extract brutus items=[&"bag_leather", &"bag_leather"]
+extract astrologer items=[]
+extract mechanist items=[]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+  9322.7 ms  63 项  res://tests/ui/test_roles_65.gd
+  9034.3 ms  84 项  res://tests/ui/test_roles_66.gd
+  8926.4 ms  120 项  res://tests/ui/test_roles_64.gd
+  8211.9 ms  237 项  res://tests/run/test_god_cards_388.gd
+  6963.0 ms  551 项  res://tests/ui/test_three_roles.gd
+跳过 0，未覆盖 0
+通过  3061 项断言，45 个套件，耗时 125090 ms
+WARNING: 6 RIDs of type "CanvasItem" were leaked.
+WARNING: 119889 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5125 resources still in use at exit (run with --verbose for details).

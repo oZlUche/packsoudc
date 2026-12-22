@@ -104,12 +104,26 @@ cards = {
 "qual": true,
 "role_text": "每次未用改星提供生命上限百分之五的开场护甲，抵达改星点后下一战额外获得百分之十五。"
 },
+"card_brutus_breath": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "休息或扎营每实际恢复一颗探索体力，下一战开场获得最大生命10%的护甲。可累计。"
+},
 "card_brutus_fury": {
 "character": "brutus",
 "kind": "explore",
 "max": 0,
 "qual": false,
 "role_text": "生命不高于一半时，每选一次使对敌直接伤害增加百分之八。"
+},
+"card_brutus_last": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次降至半血或以下，直接伤害独立提高当时已损生命比例的一半，治疗后保留。"
 },
 "card_brutus_mend": {
 "character": "brutus",
@@ -166,6 +180,13 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "每战首次武器自主出手实付耐力后，每层恢复开战负重20%的耐力。负重最多计至额定。"
+},
+"card_brutus_weight": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "开战时实际占至少四格的武器，每点自身重量使该武器直接伤害提高2%。"
 },
 "card_carry": {
 "kind": "explore"

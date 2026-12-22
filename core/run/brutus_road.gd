@@ -15,6 +15,12 @@ static func arrive(run: RunState, intent: MoveIntent, fresh: bool) -> void:
 
 
 static func compile(run: RunState, spec: CombatantSpec) -> void:
+	if run == null:
+		return
+	if _breath_active(run):
+		var breath := _breath(run)
+		if breath > 0:
+			spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.1 * breath)
 	if run.map == null:
 		return
 	var meta := run.map.layout_meta
@@ -36,8 +42,42 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 
 
 static func consume(run: RunState) -> void:
-	run.map.layout_meta.erase("ration_ready")
-	run.map.layout_meta.erase("return_guard")
+	if run == null:
+		return
+	if run.map != null:
+		run.map.layout_meta.erase("ration_ready")
+		run.map.layout_meta.erase("return_guard")
+	if _breath_active(run):
+		var lv := LevelModule.of(run)
+		if lv != null:
+			lv.god_state.erase("brutus_breath")
+
+
+static func restored(run: RunState, delta: int, reason: StringName) -> void:
+	if run == null or delta <= 0:
+		return
+	if reason != &"rest" and reason != &"field_rest":
+		return
+	if not _breath_active(run):
+		return
+	var lv := LevelModule.of(run)
+	if lv == null:
+		return
+	var count := maxi(0, int(lv.god_state.get("brutus_breath", 0))) + delta
+	lv.god_state["brutus_breath"] = count
+
+
+static func _breath(run: RunState) -> int:
+	if run == null:
+		return 0
+	var lv := LevelModule.of(run)
+	if lv == null:
+		return 0
+	return maxi(0, int(lv.god_state.get("brutus_breath", 0)))
+
+
+static func _breath_active(run: RunState) -> bool:
+	return run != null and Roles.rank(run, "breath") > 0
 
 
 static func discount(run: RunState, rules: Array) -> int:
