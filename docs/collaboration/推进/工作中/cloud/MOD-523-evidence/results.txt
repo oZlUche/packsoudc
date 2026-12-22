@@ -1,0 +1,10 @@
+round a exit=0
+8113e7e8714c588091eafd0b9da10a95e98a405ec7657791452ac467e3a75d1e
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  484 项断言，1 个套件，耗时 777 ms
+round b exit=0
+8113e7e8714c588091eafd0b9da10a95e98a405ec7657791452ac467e3a75d1e
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  484 项断言，1 个套件，耗时 664 ms
