@@ -45,6 +45,9 @@ var _gap_layer: Control = null
 ## 正在改名的那一份（-1 = 没在改）
 var _renaming := -1
 var _dirty := false
+const HarvestPlan := preload("res://core/meta/menu_harvest_plan.gd")
+var _harvesting := false
+var _menu_version := 0
 
 
 func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
@@ -179,6 +182,8 @@ func _board(box: VBoxContainer, grid: GridInventory, head: String, view_name: St
 
 
 func _on_grid_changed() -> void:
+	if _harvesting:     # harvest_replant 已在发布仓格前保存整批
+		return
 	_dirty = true
 	_fill_note()
 	if drag == null or not drag.is_dragging():
@@ -188,9 +193,9 @@ func _on_grid_changed() -> void:
 func _save_if_dirty() -> void:
 	if not _dirty:
 		return
-	_dirty = false
-	flow.save_meta()
+	_dirty = not flow.save_meta()
 	changed.emit()
+	_fill_menus()
 
 
 ## 右边纸条：每条属性一行（固定值、百分比分开），饱腹度一行。锅是空的只留饱腹 0
@@ -224,6 +229,7 @@ func _fill_note() -> void:
 #region 收藏夹
 ## 锅的名字（照收藏的 = 那份的名字，缺几样跟在后面）、【收藏】、一排菜单牌
 func _fill_menus() -> void:
+	_menu_version += 1
 	var c := flow.meta.canteen
 	var n := c.menu_name()
 	var miss := c.gaps().size()
@@ -244,6 +250,10 @@ func _fill_menus() -> void:
 		ch.queue_free()
 	for i in c.menus.size():
 		_menu_box.add_child(_menu_row(i, String(c.menus[i].get("name", "")), i == c.active))
+		if _harvest_ready():
+			var plan := HarvestPlan.offer(flow, i)
+			if not plan.is_empty():
+				_add_harvest(plan)
 	_menu_scroll.custom_minimum_size.y = minf(_menu_box.get_minimum_size().y, MENUS_MAX_H)
 	_menus_card.visible = not c.menus.is_empty()
 
@@ -381,3 +391,41 @@ func _draw_gaps() -> void:
 			_gap_layer.draw_rect(r, GAP_FILL, true)
 			_gap_layer.draw_rect(r, GAP_LINE, false, 2.0)
 #endregion
+
+
+func _harvest_ready() -> bool:
+	return not _harvesting and not _dirty and _renaming < 0 and (drag == null or not drag.is_dragging())
+
+
+func _add_harvest(plan: Dictionary) -> void:
+	var q: Dictionary = plan.quote
+	var caption := UiText.pick({"zh": "第 %d 片整片收获并复种 %d 株", "en": "Harvest plot %d & replant %d crops"}) % [q.plot + 1, q.rows.size()]
+	var detail := UiText.pick({"zh": "食材仓净入 %s · 留种 %s", "en": "To pantry %s · Seeds %s"}) % [
+		HarvestPlan.labels(flow.items, plan.net), HarvestPlan.labels(flow.items, plan.kept)]
+	var version := _menu_version
+	var btn := UiTheme.make_stone_button(caption, func():
+		if version == _menu_version:
+			_collect_menu(plan)
+	, false, Vector2(0, 38), 16)
+	btn.name = "Harvest%d" % plan.index
+	_menu_box.add_child(btn)
+	var note := UiTheme.make_label(detail, 15, StoneKit.TEXT)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_box.add_child(note)
+
+
+func _collect_menu(plan: Dictionary) -> void:
+	if not _harvest_ready() or not is_visible_in_tree():
+		return
+	var fresh := HarvestPlan.offer(flow, plan.index)
+	if fresh.is_empty() or not is_same(fresh.menu, plan.menu) or fresh != plan:
+		refresh()
+		return
+	_harvesting = true
+	var got := flow.harvest_replant(plan.quote.plot, plan.quote)
+	_harvesting = false
+	refresh()
+	if got.why == "":
+		changed.emit()
+	else:
+		short_notice = NoticeModal.open(self, UiText.t("canteen.short_title"), UiText.pick({"zh": "未能收种，作物仍在地里", "en": "Harvest failed. Crops remain in the field."}), [[UiText.t("coach.ok"), Callable(), true]])
