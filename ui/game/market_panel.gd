@@ -9,6 +9,7 @@
 extends VBoxContainer
 
 signal changed()
+signal nursery_requested(plot: int)
 
 ## 货位格子边长至少这么大（像素；面板太窄时）—— 不小于框能套的最窄一格（[constant BoardFrame.MIN_SIDE]，再窄框会被裁）
 const CELL_MIN := BoardFrame.MIN_SIDE
@@ -128,6 +129,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stage.add_child(npc)
 	add_child(wish_list)
 	wish_list.edit_requested.connect(set_wish)
+	wish_list.plot_requested.connect(_on_plot_requested)
 	flow.meta.changed.connect(rebuild)
 	var last := flow.meta.market_stall
 	_stall_id = last if _stall_keys.has(last) else (Market.stalls()[0].id if not Market.stalls().is_empty() else Market.LOOSE)
@@ -556,6 +558,10 @@ func _scroll_to_wish(id: StringName) -> void:
 
 func _refresh_wishes() -> void:
 	wish_list.show_plan(MarketWishes.plan(flow.meta, flow.market(), flow.items))
+
+
+func _on_plot_requested(plot: int) -> void:
+	nursery_requested.emit(plot)
 
 
 func set_wish(id: StringName, target: int) -> bool:

@@ -1430,8 +1430,17 @@ func _build_market(root: Control) -> Control:
 	_market = MarketPanelScript.new()
 	_market.setup(flow, font)
 	_market.changed.connect(_refresh)
+	_market.nursery_requested.connect(open_nursery_plot)
 	root.add_child(_market)
 	return _market
+
+
+## Q119：从集市心愿的来源地块进入原后勤苗圃页，并选中对应地块。
+func open_nursery_plot(plot: int) -> void:
+	show_tab("nursery")
+	var panel: Object = nursery_panel() as Object
+	if panel != null:
+		panel.call("show_plot", plot)
 
 
 func _build_smithy(root: Control) -> Control:
