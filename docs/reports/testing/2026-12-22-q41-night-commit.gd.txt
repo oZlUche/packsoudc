@@ -1,0 +1,86 @@
+extends RefCounted
+
+const Setup := preload("res://tests/ui/test_setup_180.gd")
+const S := preload("res://tests/run/flow_support.gd")
+
+
+## 交易前置探针。只观察当前服务，不把下列操作顺序接入玩法。
+static func frame_commit(t: TestCase, root: Window) -> void:
+	t.begin("Q41 夜行原服务提交边界")
+	for first in ["wallet", "board"]:
+		var game = Setup._game(root, "night_probe")
+		_observe(t, game, first)
+		game.free()
+		S.cleanup("night_probe")
+
+
+static func _observe(t: TestCase, game, first: String) -> void:
+	var f: GameFlow = game.flow
+	var setup = game.base()
+	for i in setup._chapters.size():
+		if setup._chapters[i].id == &"clockwork_hourglass":
+			setup.choose_chapter(i)
+	setup.next_page()
+	setup.next_page()
+	setup.choose_difficulty(0)
+	setup.set_run_seed(10)
+	setup.pick_spawn(setup.preview().entry_ids()[0])
+	if not S.depart(setup):
+		t.check(false, "未出发")
+		return
+	var r := f.run
+	S.skip_opening_pick(game.base(),r)
+	var pool := InvertedLibrary._materials(r)
+	t.eq(r.difficulty_id,&"normal","普通难度")
+	var opportunity := -1
+	for node in r.map.nodes.values():
+		if node.content.has("eve"):
+			opportunity = node.id
+	print("pool=",pool," difficulty=",r.difficulty_id," eve=",opportunity)
+	t.check(opportunity>=0,"原灾变机会")
+	if pool.size()<2:
+		t.check(false,"材料不足")
+		return
+	var item := ItemInstance.create(r.items.get_def(pool[0]))
+	var price := ShopSession.price_for(item.def,r.events.economy,r.hooks.run_context().shop_price_mult)
+	r.wallet.earn(100,&"fixture")
+	var before := r.wallet.balance
+	var seq := r.trades.size()
+	var path := f.save_path
+	t.check(f.save() and price>0,"基线可写")
+	var during := "user://night_callback_"+first+".json"
+	var seen := []
+	var inspect := func():
+		seen.append(RunSave.write(r,during))
+	if first=="wallet":
+		r.wallet.changed.connect(func(_b,_d,_reason): inspect.call(),CONNECT_ONE_SHOT)
+		t.check(r.wallet.spend(price,&"shop") and r.board.try_add(item,true),"先付款")
+	else:
+		r.board.placed.connect(func(_item): inspect.call(),CONNECT_ONE_SHOT)
+		t.check(r.board.try_add(item,true) and r.wallet.spend(price,&"shop"),"先落格")
+	r._trade_committed([item],[],price,0,r.travel.current_id)
+	t.check(seen==[OK],"回调写档结果")
+	var mid := RunSave.read(r.items,r.enemies,r.sets,during)
+	if mid==null:
+		t.check(false,"回调档读回")
+		return
+	print(first," uid=",item.uid," price=",price," before=",before," mid=",mid.wallet.balance," on_board=",mid.board.has_item(item.uid)," trades=",mid.trades.size())
+	t.check(mid.trades.size()==seq and mid.board.has_item(item.uid)==(first=="board") and mid.wallet.balance==before-(price if first=="wallet" else 0),"复现回调可见部分结果")
+	mid.dispose()
+	f.save_path = "user://night_absent_dir/run.json"
+	var saved := f.save()
+	f.save_path = path
+	var disk := RunSave.read(r.items,r.enemies,r.sets,path)
+	if disk==null:
+		t.check(false,"原档读回")
+		return
+	print(first," save=",saved," live=",r.wallet.balance,"/",r.board.has_item(item.uid),"/",r.trades.size()," disk=",disk.wallet.balance,"/",disk.board.has_item(item.uid),"/",disk.trades.size())
+	t.check(not saved and r.wallet.balance==before-price and r.board.has_item(item.uid) and r.trades.size()==seq+1,"拒写未回滚内存")
+	t.check(disk.wallet.balance==before and not disk.board.has_item(item.uid) and disk.trades.size()==seq,"旧档未提交")
+	disk.dispose()
+	RunSave.remove(during)
+	t.check(f.save(),"恢复可写后正常提交")
+	var final := RunSave.read(r.items,r.enemies,r.sets,path)
+	t.check(final!=null and final.wallet.balance==before-price and final.board.has_item(item.uid) and final.trades.size()==seq+1 and final.item_sources.get(str(item.uid),{}).get("source")=="shop","正常提交读回原物、扣款与来源")
+	if final!=null:
+		final.dispose()
