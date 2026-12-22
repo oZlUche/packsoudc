@@ -1,0 +1,45 @@
+#award-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 10px;color:#e3eae6;font-size:14px}
+#award-controls[hidden]{display:none}
+#award-controls button{padding:5px 11px;color:#e3eae6;background:#2c3b35;border-color:#789087}
+#award-controls button.active{background:#e8eee8;color:#234039}
+#award-controls output{min-width:132px;text-align:center}
+#award-controls [data-aw-sample="live"]{margin-left:18px}
+.awards{display:grid;grid-template-rows:44px minmax(0,1fr);gap:14px;min-height:0;font-variant-numeric:tabular-nums}
+.awards button{font-size:16px;padding:8px 12px}
+.awards nav{gap:8px}
+.aw-heading{grid-column:1/-1}
+.aw-table{grid-template-columns:230px minmax(0,1fr)}
+.aw-menu{padding:16px 12px}
+.aw-menu h2{padding:0 6px 12px}
+.aw-menu button,.aw-category-strip button{display:inline-flex;justify-content:space-between;align-items:center;gap:13px}
+.aw-menu button{display:flex;width:100%;margin-bottom:8px}
+.aw-menu span,.aw-category-strip span{opacity:.83}
+.aw-table-main{display:grid;grid-template-rows:auto minmax(0,1fr);padding:0 13px}
+.aw-table-list,.aw-group-list,.aw-lane .scroll{scrollbar-gutter:stable}
+.aw-row{display:grid;grid-template-columns:minmax(0,1fr) 215px 235px;gap:16px;align-items:center;min-height:76px;padding:10px 13px;border-bottom:1px solid #dce5db}
+.aw-table-title{min-height:51px;background:#e8efe7;margin-right:15px}
+.aw-goal b,.aw-goal small,.aw-reward b,.aw-reward small{display:block}
+.aw-goal b{font-size:18px}
+.aw-goal small,.aw-reward small{margin-top:5px;line-height:1.35}
+.aw-progress{font-size:16px}
+.aw-progress-head{display:flex;justify-content:space-between;gap:8px}
+.aw-progress-head b{font-size:16px}
+.aw-progress progress{width:100%;height:8px;display:block;margin-top:8px;accent-color:#478775}
+.aw-state-0 .aw-progress b{color:#8b5813}
+.aw-state-1 .aw-progress b,.aw-muted{color:#63776d}
+.aw-state-2 .aw-progress b{color:#236a51}
+.aw-reward{display:flex;gap:10px;align-items:center;font-size:16px}
+.aw-reward img{width:42px;height:40px;object-fit:contain}
+.aw-groups,.aw-columns{grid-template-rows:44px 40px minmax(0,1fr)}
+.aw-group-list{padding:4px 16px}
+.aw-block h3{margin:0;padding:16px 13px 10px;background:#eef2eb;font-size:18px}
+.aw-block+.aw-block{margin-top:15px}
+.aw-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-height:0}
+.aw-lane{display:grid;grid-template-rows:34px minmax(0,1fr);padding:14px 12px}
+.aw-lane h2{padding-left:6px}
+.aw-row.aw-compact{grid-template-columns:minmax(0,1fr);gap:9px;padding:11px 8px;align-items:start}
+.aw-compact .aw-reward{padding-top:2px}
+.aw-compact .aw-reward img{width:30px;height:28px}
+.aw-compact .aw-reward b,.aw-compact .aw-reward small{display:inline;font-size:15px}
+.aw-compact .aw-reward small{margin-left:7px}
+.aw-none{padding:20px 12px;color:#63776d}
