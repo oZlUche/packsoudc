@@ -1,0 +1,78 @@
+extends RefCounted
+
+const W := preload("res://tests/ui/test_base_warehouse_178.gd")
+
+
+static func _state(m: MetaState) -> Array:
+	var rows := []
+	for box in [m.board, m.warehouse, m.canteen.store]:
+		var row := []
+		if box != null:
+			for i in box.items():
+				row.append([i.uid, String(i.def.id), i.origin.x, i.origin.y, i.rotation])
+		rows.append(row)
+	rows.append(m.coach_done.has(String(GameFlow.ACTION_STORE)))
+	return rows
+
+
+static func run_boundary(t: TestCase) -> void:
+	t.begin("Q14 原收好提交边界")
+	var f := W._flow()
+	for mode in ["readonly", "deny", "reenter", "pantry"]:
+		f.meta = MetaState.new(GameFlow.load_meta_rules())
+		f.meta_path = "user://q14_" + mode + ".json"
+		var m := f.meta
+		m.board = GridInventory.new(Vector2i(8, 8), MetaState.BOARD_ID, false)
+		var pantry: bool = mode == "pantry"
+		if pantry:
+			m.commissions.grants[String(Canteen.ID)] = true
+			m.canteen.fit(Canteen.sizes(m))
+		for id in [&"mint_bundle" if pantry else &"ration", &"rope_coil", &"rope_coil"]:
+			var it := ItemInstance.create(f.items.get_def(id))
+			it.uid = m.allocate_uid()
+			t.check(m.board.try_add(it, true), "独立实物落板")
+		var initial := _state(m)
+		t.check(f.save_meta(), "写入前态")
+		var actions := []
+		var observe := func(id: StringName): actions.append(String(id))
+		f.tutorial_action.connect(observe)
+		var snapshots := []
+		var tmp := ProjectSettings.globalize_path(AtomicFile.tmp_path(f.meta_path))
+		if mode == "readonly":
+			f.newer_slot = 1
+		elif mode == "deny":
+			t.eq(DirAccess.make_dir_absolute(tmp), OK, "仅在隔离用户目录阻断临时文件")
+			t.check(not f.save_meta(), "实际拒写")
+		else:
+			var snap := "user://q14_middle.json"
+			var callback := func(_it: ItemInstance):
+				if not snapshots.is_empty():
+					return
+				snapshots.append(_state(m))
+				snapshots.append(MetaSave.write(m, snap))
+				snapshots.append(_state(MetaSave.read(f.items, snap)))
+				snapshots.append(f.store_all().moved)
+			var first := m.canteen.store if pantry else m.warehouse.page(0)
+			first.placed.connect(callback, CONNECT_ONE_SHOT)
+		var result := f.store_all()
+		var a := _state(MetaSave.read(f.items, f.meta_path))
+		var b := _state(MetaSave.read(f.items, f.meta_path))
+		print(mode, " before=", initial, " mem=", _state(m), " disk=", a, " moved=", result.moved, " actions=", actions, " callback=", snapshots)
+		t.eq(a, b, "双读一致")
+		if mode == "reenter" or pantry:
+			t.check(snapshots.size() == 4 and snapshots[1] == OK and snapshots[0] == snapshots[2], "可写出中间态")
+			t.check(snapshots[0][0].size() == 2 and snapshots[0][2 if pantry else 1].size() == 1 and not snapshots[0][3], "首件已收而两卷未动")
+			if pantry:
+				t.check(snapshots[0][1].is_empty() and snapshots[0][2][0][1] == "mint_bundle", "主仓尚空时食材仓已对外发出置入")
+			t.check(snapshots[3] == 2 and actions.size() == 2, "同一批重入可搬后两件且通知两次")
+		else:
+			t.check(result.moved == 3 and m.warehouse.item_count() == 3 and actions.size() == 1, "未提交仍通知成功")
+			t.eq(a, initial, "盘上保留前态")
+			f.newer_slot = 0
+			if mode == "deny":
+				t.eq(DirAccess.remove_absolute(tmp), OK, "解除夹具")
+			var again := f.store_all()
+			var retried := _state(MetaSave.read(f.items, f.meta_path))
+			print(mode," retry moved=",again.moved," actions=",actions," disk=",retried)
+			t.check(again.moved == 0 and retried == _state(m) and actions.size() == 1, "空重试写入上次内存后态")
+		f.tutorial_action.disconnect(observe)
