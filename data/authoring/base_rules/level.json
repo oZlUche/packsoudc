@@ -15,6 +15,42 @@
     30
   ],
   "cards": {
+    "card_scavenger_stall": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "商人另售两件可拆分的廉价废品装备与本地零件。"
+    },
+    "card_astrologer_route": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "每章一次，徒步连续首访两个同类普通节点后，下次改星免费。免费改星不给守成存甲。"
+    },
+    "card_mechanist_escape": {
+      "kind": "explore",
+      "character": "mechanist",
+      "qual": false,
+      "max": 3,
+      "role_text": "换挡每个定时来源前1／2／3次跳拍后，下次等待缩短25%，蓄力仍按原计划。",
+      "after": "card_mechanist_shift"
+    },
+    "card_brutus_packer": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "每级减少货物重量10%，相应降低负重转甲收益。"
+    },
+    "card_brutus_straps": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "负重前行的转甲率每级加10个百分点，最多按额定负重计算。"
+    },
     "card_marcus_steady": {
       "kind": "explore",
       "character": "marcus",

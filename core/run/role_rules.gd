@@ -37,6 +37,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
 	if run.character_id == &"brutus":
 		preload("res://core/run/brutus_road.gd").compile(run, spec)
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += preload("res://core/run/brutus_road.gd").load_armor(run)
 		var lv := LevelModule.of(run)
 		if lv != null and not lv.paused:
 			var layers := lv.count_of(&"card_brutus_mend")
@@ -102,7 +103,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	for uid in drivers:
 		spec.gear_drives[uid] = driven
 		spec.gear_period[uid] = (0.6 + 0.2 * occupied) * (0.8 + 0.1 * size[uid])
-	for key in ["timing", "shift", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
+	for key in ["timing", "shift", "escape", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
 	spec.gear_preload = rank(run, "preload") > 0
 	spec.gear_discount = rank(run, "tune") * 8
@@ -163,6 +164,32 @@ static func _elements(run: RunState, spec: CombatantSpec) -> void:
 		spec.star_discount[item.source_uid] = 2 * glow * mini(5, shared.size())
 
 
+static func route_arrive(run: RunState, intent: MoveIntent) -> void:
+	if run == null or intent == null or run.character_id != &"astrologer" or run.map == null:
+		return
+	if intent.kind != MoveIntent.STEP or intent.to_id in run.map.goal_ids:
+		return
+	if rank(run, "route") <= 0:
+		return
+	var node := run.map.get_node(intent.to_id)
+	if node == null:
+		return
+	var kind := NodeEvents.effective_type(node)
+	if kind not in COMMON + [&"chest"]:
+		return
+	var meta := run.map.layout_meta
+	if bool(meta.get("route_earned", false)):
+		return
+	var current := String(kind)
+	var previous := String(meta.get("route_last_type", ""))
+	if previous != "" and previous == current:
+		meta["route_ready"] = true
+		meta["route_earned"] = true
+		meta.erase("route_last_type")
+	else:
+		meta["route_last_type"] = current
+
+
 static func first_step(run: RunState, intent: MoveIntent) -> void:
 	if run.character_id != &"astrologer" or intent.kind != MoveIntent.STEP or intent.to_id in run.map.goal_ids:
 		return
@@ -182,12 +209,19 @@ static func first_step(run: RunState, intent: MoveIntent) -> void:
 	meta["star_visits"] = visits
 
 
+static func route_free(run: RunState) -> bool:
+	return run != null and run.character_id == &"astrologer" and run.map != null and rank(run, "route") > 0 and bool(run.map.layout_meta.get("route_ready", false))
+
+
 static func stars(run: RunState) -> int:
 	return maxi(0, 2 + rank(run, "renew") - int(run.map.layout_meta.get("stars_used", 0)))
 
 
 const COMMON := [&"battle", &"search", &"event", &"shop", &"rest"]
 const SALVAGE := {
+	&"scrap_sword": [&"metal_clasp", &"link_pin"],
+	&"scrap_shield": [&"nail_keg"],
+	&"scrap_armor": [&"tanned_leather", &"metal_clasp"],
 	&"brass_plating": [&"metal_clasp", &"metal_clasp"],
 	&"shortsword": [&"metal_clasp", &"link_pin"],
 	&"bronze_lamp_stand": [&"metal_clasp", &"metal_clasp", &"metal_clasp"],
@@ -196,7 +230,7 @@ const SALVAGE := {
 
 static func targets(run: RunState) -> Array[int]:
 	var out: Array[int] = []
-	if run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or run.map == null or run.chapter == null or run.chapter.map_source == null or stars(run) <= 0 or run.chapter.map_source.mode == MapSource.Mode.PRESET:
+	if run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or run.map == null or run.chapter == null or run.chapter.map_source == null or (stars(run) <= 0 and not route_free(run)) or run.chapter.map_source.mode == MapSource.Mode.PRESET:
 		return out
 	var queue := [run.travel.current_id]
 	var seen := {run.travel.current_id: true}
@@ -252,7 +286,10 @@ static func rechart(run: RunState, id: int, index: int) -> bool:
 		node.content = old
 		return false
 	node.content["recharted"] = true
-	if not run.map.layout_meta.erase("star_credit"):
+	if route_free(run):
+		run.map.layout_meta["route_ready"] = false
+		node.content["route_free"] = true
+	elif not run.map.layout_meta.erase("star_credit"):
 		run.map.layout_meta["stars_used"] = int(run.map.layout_meta.get("stars_used", 0)) + 1
 	return true
 

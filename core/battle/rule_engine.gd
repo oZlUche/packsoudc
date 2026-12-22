@@ -272,6 +272,7 @@ static func _drive(driver: RuleContext, targets: Array) -> void:
 		state["half"] = not state.get("half", false)
 		if state.half:
 			state["half_period"] = state.get(CooldownCadence.PLAN_PREV, 0.0)
+			_apply_escape(driver, cards, state)
 			return
 	var turn := int(state.get("rounds", 0)) + 1
 	state["rounds"] = turn
@@ -341,6 +342,25 @@ static func _apply_relay(driver: RuleContext, state: Dictionary) -> void:
 		return
 	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.9))
 	state[CooldownCadence.PLAN_CUR] = StatMath.to_float(int(state[CooldownCadence.READY_AT]) - now)
+
+
+## 擒纵：每个定时来源前 N 次成功换挡跳拍后，把下一次自主等待缩短 25%。
+## 只改就绪时刻，不改计划间隔 —— 蓄力仍按原定两拍计算。
+static func _apply_escape(driver: RuleContext, cards: Dictionary, state: Dictionary) -> void:
+	if driver.kind != KIND_AUTO or not (driver.runtime.rule.cadence is CooldownCadence):
+		return
+	var layers := clampi(int(cards.get("escape", 0)), 0, 3)
+	if layers <= 0:
+		return
+	var used := int(state.get(&"escape_jumps", 0))
+	if used >= layers:
+		return
+	var next := int(state.get(CooldownCadence.READY_AT, -1))
+	var now := driver.battle.now
+	if next <= now:
+		return
+	state[&"escape_jumps"] = used + 1
+	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.75))
 
 
 ## 按首次挂起顺序结算。同一调用不重复积攒次数或触发驱动。

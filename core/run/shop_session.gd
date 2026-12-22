@@ -19,6 +19,22 @@ extends RefCounted
 const BOARD_SIZE := Vector2i(8, 6)
 ## 存档格式：v2 = 整块棋盘 + 钱袋（老档只记刷新次数与卖掉的格，读到就按种子重摆一次）
 const SAVE_VERSION := 2
+## 07M06：破烂摊的存档版本
+const STALL_SAVE_VERSION := 1
+## 07M06：三种废品 id -> 完好品 id（主程序提供这些 id，这里只按同类完好品正常报价贴现）
+const SCRAP_TO_INTACT := {
+	"scrap_sword": "shortsword",
+	"scrap_shield": "round_shield",
+	"scrap_armor": "leather_armor",
+}
+## 07M06：两件废品的相对权重（每格独立抽，允许同款）
+const STALL_SCRAP_WEIGHTS := {
+	"scrap_sword": 45.0,
+	"scrap_shield": 30.0,
+	"scrap_armor": 25.0,
+}
+## 07M06：普通零件堆的白/绿/蓝相对权重；缺档由 _roll_stall_part 归一
+const STALL_PART_RARITY_WEIGHTS: Array[float] = [50.0, 35.0, 15.0]
 
 ## 桌上的东西变了（[method sync] 之后、钱袋点过之后）
 signal table_changed()
@@ -51,6 +67,10 @@ var active: bool = true
 var returning := false
 ## 商人的棋盘
 var board: GridInventory = GridInventory.new(BOARD_SIZE, 0, false)
+## 07M06：是否开破烂摊（仅学牌时主程序传 true）
+var stall_active: bool = false
+## 07M06：独立货摊库存。key: StringName id -> {"def": ItemDef, "count": int, "price": int}；count 0 表示售罄条目仍保留给 UI
+var stall_offers: Dictionary = {}
 ## 商人钱袋里的钱
 var purse: int = 0
 ## 160 补一：「随身」那两格，每格 {"id": 随身技能 id, "price": int}；卖掉的下标在 [member belt_sold]
@@ -79,7 +99,7 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null
+	p_bag_pool: BagPool = null, p_stall: bool = false
 ) -> void:
 	bag_pool = p_bag_pool
 	node = p_node
@@ -88,6 +108,7 @@ func _init(
 	wallet = p_wallet
 	depth = p_depth
 	price_mult = maxf(0.0, p_price_mult)
+	stall_active = p_stall
 	var saved: Dictionary = node.content.get("shop", {}) if node != null else {}
 	if int(saved.get("v", 0)) >= SAVE_VERSION and saved.get("board", null) is Dictionary and items != null:
 		board = GridInventory.from_dict(saved["board"], items, BOARD_SIZE)
@@ -100,12 +121,16 @@ func _init(
 		purse = rules.purse_at(depth) if rules != null else 0
 		_stock()
 		_roll_belt()
+	if stall_active:
+		_setup_stall()
 	_commit_owned()
 	_persist()
 
 
 #region 价钱
 func price_of(def: ItemDef) -> int:
+	if def != null and SCRAP_TO_INTACT.has(String(def.id)):
+		return _scrap_price(def)
 	return price_for(def, rules, price_mult)
 
 
@@ -119,6 +144,8 @@ static func price_for(def: ItemDef, p_rules: EconomyRules, p_mult: float = 1.0) 
 ## 卖给店里得多少：定价 × 出售比例。246 补充二：给了 [param inst] 且它碎了，定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
+	if def != null and SCRAP_TO_INTACT.has(String(def.id)):
+		return _sell_price_of_scrap(def, inst)
 	var base := sell_price_for(def, inst, rules)
 	if bundle_rank <= 0 or inst == null:
 		return base
@@ -597,6 +624,273 @@ static func candidates(p_rules: EconomyRules, p_items: ItemDatabase) -> Array[St
 #endregion
 
 
+#region 07M06 破烂摊（独立货摊）
+## 学牌后开店时调用。若节点已有破烂摊存档，只读入、不补货；否则按种子生成一次。
+func _setup_stall() -> void:
+	if not stall_active or items == null:
+		return
+	if _load_stall():
+		return
+	_roll_stall()
+	_persist_stall()
+
+
+## 读入 node.content["stall"]；已有存档时返回 true，即使条目为空（避免无候选时每次重开都重抽）。
+func _load_stall() -> bool:
+	if node == null or not node.content.has("stall"):
+		return false
+	var saved: Dictionary = node.content.get("stall", {})
+	if int(saved.get("v", 0)) < STALL_SAVE_VERSION:
+		return false
+	stall_offers.clear()
+	for id_str in saved.get("offers", {}):
+		var id := StringName(String(id_str))
+		var def := items.get_def(id) if items != null else null
+		if def == null:
+			continue
+		var e: Dictionary = saved["offers"][id_str]
+		stall_offers[id] = {"def": def, "count": int(e.get("count", 0)), "price": price_of(def)}
+	return true
+
+
+## 生成两个废品格 + 一摞纯零件（可无纯零件）。
+func _roll_stall() -> void:
+	stall_offers.clear()
+	if items == null or rules == null:
+		return
+	var seed_ := node.content_seed if node != null else 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:shop_stall" % seed_)
+	for _i in 2:
+		var scrap := _roll_scrap(rng)
+		if scrap != null:
+			_stall_add(scrap.id, 1)
+	var part := _roll_stall_part(rng)
+	if not part.is_empty():
+		var def: ItemDef = part.get("def", null)
+		if def != null:
+			_stall_add(def.id, int(part.get("count", 0)))
+
+
+## 每格独立抽一件废品。只做表内三件；紫色移植候选尚无接口，本组不做。
+func _roll_scrap(rng: RandomNumberGenerator) -> ItemDef:
+	if items == null:
+		return null
+	var ids: Array[StringName] = [&"scrap_sword", &"scrap_shield", &"scrap_armor"]
+	var weights: Array[float] = []
+	for id in ids:
+		var def := items.get_def(id)
+		if def != null and not items.is_locked(id):
+			weights.append(float(STALL_SCRAP_WEIGHTS.get(String(id), 0.0)))
+		else:
+			weights.append(0.0)
+	var total := 0.0
+	for w in weights:
+		total += w
+	if total <= 0.0:
+		return null
+	var k := _weighted(rng, weights)
+	return items.get_def(ids[k])
+
+
+## 可售纯零件：正常可上架池中的 component、非 material、无战斗/使用效果、非废品、白绿蓝。
+func _stall_part_candidates() -> Array:
+	var out: Array = []
+	if items == null or rules == null:
+		return out
+	for id in items.ids():
+		var def := items.get_def(id)
+		if def == null or SCRAP_TO_INTACT.has(String(id)):
+			continue
+		if def.is_bag or def.is_bullion():
+			continue
+		if not def.has_tag(&"component") or def.has_tag(&"material"):
+			continue
+		if def.has_effect():
+			continue
+		if def.rarity < 0 or def.rarity > 2:
+			continue
+		if def.has_any_tag(rules.shop_exclude_tags):
+			continue
+		out.append(def)
+	out.sort_custom(func(a: ItemDef, b: ItemDef) -> bool: return String(a.id) < String(b.id))
+	return out
+
+
+## 从当地可售纯零件中按白/绿/蓝权重 50/35/15 抽一个品种；缺档归一，无候选不生成。
+func _roll_stall_part(rng: RandomNumberGenerator) -> Dictionary:
+	var cands := _stall_part_candidates()
+	if cands.is_empty():
+		return {}
+	var by_rarity: Array = [[], [], []]
+	for def in cands:
+		var r := int((def as ItemDef).rarity)
+		if r < 0 or r > 2:
+			r = 0
+		(by_rarity[r] as Array).append(def)
+	var weights: Array[float] = STALL_PART_RARITY_WEIGHTS.duplicate()
+	for i in 3:
+		if (by_rarity[i] as Array).is_empty():
+			weights[i] = 0.0
+	var total_w := 0.0
+	for w in weights:
+		total_w += w
+	if total_w <= 0.0:
+		return {}
+	var pick := _weighted(rng, weights)
+	if pick < 0 or pick >= by_rarity.size():
+		return {}
+	var bucket: Array = by_rarity[pick]
+	if bucket.is_empty():
+		return {}
+	var def: ItemDef = bucket[rng.randi_range(0, bucket.size() - 1)]
+	var qty := _stall_qty_for_rarity(def.rarity, rng)
+	return {"def": def, "count": qty}
+
+
+func _stall_qty_for_rarity(rarity: int, rng: RandomNumberGenerator) -> int:
+	match rarity:
+		0:
+			return rng.randi_range(5, 10)
+		1:
+			return rng.randi_range(3, 5)
+		2:
+			return rng.randi_range(1, 3)
+	return 0
+
+
+func _stall_add(id: StringName, count: int) -> void:
+	if count <= 0:
+		return
+	var def := items.get_def(id)
+	if def == null:
+		return
+	if not stall_offers.has(id):
+		stall_offers[id] = {"def": def, "count": count, "price": price_of(def)}
+	else:
+		stall_offers[id]["count"] = int(stall_offers[id]["count"]) + count
+
+
+## 报废品按同类完好品正常报价的 25% 向上取整；普通零件按本地正常单价。
+func _scrap_price(def: ItemDef) -> int:
+	if def == null:
+		return 0
+	var intact_id_str := String(SCRAP_TO_INTACT.get(String(def.id), ""))
+	var intact: ItemDef = items.get_def(StringName(intact_id_str)) if items != null and intact_id_str != "" else null
+	if intact != null:
+		return maxi(1, ceili(float(price_for(intact, rules, price_mult)) * 0.25))
+	return maxi(1, roundi(float(ItemValue.of(def)) * (rules.shop_price_mult if rules != null else 1.0) * price_mult))
+
+
+## 卖废品回铺也按废品价值计价，避免买入贴现值再按完好品套利。
+func _sell_price_of_scrap(def: ItemDef, inst: ItemInstance) -> int:
+	var base := _scrap_price(def)
+	if base <= 0:
+		return 0
+	var count := 1
+	if inst != null and inst.state.has("bundle_members"):
+		count = inst.stack_count()
+	var total := count * maxi(0, floori(float(base) * (rules.shop_sell_ratio if rules != null else 0.5)))
+	if bundle_rank > 0 and inst != null and inst.state.has("bundle_members") and inst.stack_count() >= 2:
+		var pct := clampi(bundle_rank, 0, 3) * 10
+		total = floori(float(total) * (100 + pct) / 100.0)
+	return total
+
+
+## UI：货摊展示用条目。同种实物直接显示单价、数量和合计。
+func stall_offer_list() -> Array:
+	var out: Array = []
+	for id in stall_offers:
+		var e: Dictionary = stall_offers[id]
+		var def: ItemDef = e["def"]
+		var count: int = int(e["count"])
+		var price: int = int(e["price"])
+		out.append({"id": id, "def": def, "count": count, "price_each": price, "price_total": price * count})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
+	return out
+
+
+func stall_count(id: StringName) -> int:
+	return int(stall_offers.get(id, {}).get("count", 0))
+
+
+func stall_unit_price(id: StringName) -> int:
+	return int(stall_offers.get(id, {}).get("price", 0))
+
+
+func stall_price_total(id: StringName) -> int:
+	return stall_unit_price(id) * stall_count(id)
+
+
+## 买卖前的校验：空串 = 能买，否则是原因。"交易未清" 指秤上有东西。
+func stall_buy_reason(id: StringName, count: int) -> String:
+	if not stall_active:
+		return UiText.t("shop.refresh_locked")
+	if not active or not table_empty() or my_coins > 0 or his_coins > 0:
+		return UiText.t("shop.refresh_table")
+	if count <= 0:
+		return UiText.t("shop.refresh_used")
+	if items != null and items.is_locked(id):
+		return UiText.t("shop.refresh_locked")
+	if not stall_offers.has(id):
+		return UiText.t("shop.refresh_used")
+	if stall_count(id) < count:
+		return UiText.t("shop.refresh_used")
+	if wallet == null or not wallet.can_afford(stall_unit_price(id) * count):
+		return UiText.t("shop.refresh_poor")
+	return ""
+
+
+## 按数量买入货摊的货到玩家指定的 [param into] 网格容器。
+## 成功扣款、减库存、商人钱袋收钱并发 dealt；任何一步失败（含钱包、空间不足）都回滚，不扣钱、不减库存、不复制。
+func buy_stall_item(id: StringName, count: int, into: GridInventory) -> bool:
+	if stall_buy_reason(id, count) != "":
+		return false
+	if into == null or into == board:
+		return false
+	var entry: Dictionary = stall_offers[id]
+	var def: ItemDef = entry["def"]
+	var unit: int = int(entry["price"])
+	var total: int = unit * count
+	var placed: Array = []
+	var placed_uids: Array[int] = []
+	for _i in count:
+		var inst := ItemInstance.create(def, 0)
+		inst.set_basis(ItemValue.of_instance(inst))
+		if not into.try_add(inst, true):
+			for pid in placed_uids:
+				into.remove(pid)
+			return false
+		placed.append(inst)
+		placed_uids.append(inst.uid)
+	if wallet == null or not wallet.spend(total, &"shop_stall"):
+		for pid in placed_uids:
+			into.remove(pid)
+		return false
+	purse += total
+	entry["count"] = int(entry["count"]) - count
+	if entry["count"] < 0:
+		entry["count"] = 0
+	_persist()
+	dealt.emit(placed, [], total, 0)
+	table_changed.emit()
+	return true
+
+
+func _stall_save() -> Dictionary:
+	var offers := {}
+	for id in stall_offers:
+		var e: Dictionary = stall_offers[id]
+		offers[String(id)] = {"count": int(e["count"])}
+	return {"v": STALL_SAVE_VERSION, "offers": offers}
+
+
+func _persist_stall() -> void:
+	if node != null and stall_active:
+		node.content["stall"] = _stall_save()
+#endregion
+
+
 ## 成交之后（与开张时）：他棋盘上的东西都是他的，记下原位
 func _commit_owned() -> void:
 	_owned.clear()
@@ -627,3 +921,5 @@ func _persist() -> void:
 		node.content["shop"] = {"v": SAVE_VERSION, "board": board.to_dict(), "purse": purse, "belt_sold": belt_sold.duplicate()}
 		if refreshed > 0:
 			node.content["shop"]["refreshed"] = refreshed     # 319：没刷过不写键（老档逐字节不变）
+		if stall_active:
+			node.content["stall"] = _stall_save()

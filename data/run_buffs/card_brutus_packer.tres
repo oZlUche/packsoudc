@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_yiusy"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_n145o"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_32mov"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_p5ev1"]
+
+[resource]
+script = ExtResource("4_p5ev1")
+id = &"card_brutus_packer"
+display_name = "打包巧手"
+display_names = {
+"en": "Expert Packing"
+}
+tags = Array[StringName]([&"card_brutus_packer"])

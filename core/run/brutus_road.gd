@@ -38,3 +38,106 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 static func consume(run: RunState) -> void:
 	run.map.layout_meta.erase("ration_ready")
 	run.map.layout_meta.erase("return_guard")
+
+
+static func discount(run: RunState, rules: Array) -> int:
+	if run == null or run.board == null:
+		return 0
+	var packer_rank := clampi(Roles.rank(run, "packer"), 0, 5)
+	if packer_rank <= 0:
+		return 0
+	var board := run.board
+	var packer_pct := -10 * packer_rank
+	var before := 0.0
+	var after := 0.0
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		if inst == null or inst.def == null:
+			continue
+		var weight := ItemWeight.of_in(inst, board)
+		if weight == 0:
+			continue
+		var base_factor := _weight_factor(inst.def, rules, 0)
+		before += float(weight) * base_factor
+		if _is_cargo(run, inst):
+			after += float(weight) * _weight_factor(inst.def, rules, packer_pct)
+		else:
+			after += float(weight) * base_factor
+	return maxi(0, roundi(before) - roundi(after))
+
+
+static func load_armor(run: RunState) -> int:
+	if run == null:
+		return 0
+	var capacity := maxi(0, run.carry_capacity())
+	var weight := maxi(0, run.carry_weight())
+	weight = mini(weight, capacity)
+	if weight <= 0:
+		return 0
+	var straps_rank := clampi(Roles.rank(run, "straps"), 0, 5)
+	var pct := 50 + 10 * straps_rank
+	return roundi(float(weight) * float(pct) * 0.01 * float(StatMath.ONE))
+
+
+static func _is_cargo(run: RunState, inst: ItemInstance) -> bool:
+	if run == null or inst == null or inst.def == null:
+		return false
+	var def := inst.def
+	if inst.is_locked_by_player() or inst.is_pinned():
+		return false
+	if run.board != null and run.board.is_locked(inst.uid):
+		return false
+	if def.is_bag or def.is_commission() or def.is_signature() or def.is_keepsake() or def.is_ticket():
+		return false
+	if not (def.has_tag(&"material") or def.is_valuable() or def.is_bullion()):
+		return false
+	if _has_effect(def):
+		return false
+	if not ItemAffixes.of(inst).is_empty():
+		return false
+	if inst.state.has(TempLayers.MARK_KEY):
+		return false
+	return true
+
+
+static func _has_effect(def: ItemDef) -> bool:
+	if def == null:
+		return false
+	if def.has_effect() or def.combat != null or def.adjacency != null:
+		return true
+	if def.growth != null or def.enchant != null or def.wild != null:
+		return true
+	if not def.effects.is_empty() or not def.applies.is_empty() or not def.wild_applies.is_empty():
+		return true
+	if not def.faith_bonuses.is_empty() or not def.bag_mods.is_empty() or not def.eat_trait.is_empty():
+		return true
+	if def.eat_steps > 0:
+		return true
+	return false
+
+
+static func _weight_factor(def: ItemDef, rules: Array, extra_pct: int) -> float:
+	var additive := extra_pct
+	var multiplier := 1.0
+	if def == null:
+		return multiplier
+	for raw_rule in rules:
+		if not (raw_rule is Dictionary):
+			continue
+		var rule := raw_rule as Dictionary
+		var tags_value: Variant = rule.get("tags", [])
+		if not (tags_value is Array):
+			continue
+		var matched := false
+		for raw_tag in (tags_value as Array):
+			if def.has_tag(StringName(raw_tag)):
+				matched = true
+				break
+		if not matched:
+			continue
+		var pct := int(rule.get("percent", 0))
+		if bool(rule.get("multiply", false)):
+			multiplier *= (100.0 + float(pct)) / 100.0
+		else:
+			additive += pct
+	return (100.0 + float(additive)) / 100.0 * multiplier

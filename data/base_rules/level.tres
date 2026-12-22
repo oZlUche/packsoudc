@@ -76,6 +76,13 @@ cards = {
 "qual": false,
 "role_text": "改星上限和剩余次数各增加一次。"
 },
+"card_astrologer_route": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每章一次，徒步连续首访两个同类普通节点后，下次改星免费。免费改星不给守成存甲。"
+},
 "card_astrologer_triad": {
 "character": "astrologer",
 "kind": "explore",
@@ -104,6 +111,13 @@ cards = {
 "qual": false,
 "role_text": "生命低于一半时，每选一次使战斗中受到的治疗增加百分之十。"
 },
+"card_brutus_packer": {
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "每级减少货物重量10%，相应降低负重转甲收益。"
+},
 "card_brutus_ration": {
 "character": "brutus",
 "kind": "explore",
@@ -124,6 +138,13 @@ cards = {
 "max": 0,
 "qual": false,
 "role_text": "徒步回访后，下一战每层获得最大生命3%的临时护甲。再次移动会覆盖。"
+},
+"card_brutus_straps": {
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "负重前行的转甲率每级加10个百分点，最多按额定负重计算。"
 },
 "card_brutus_swing": {
 "character": "brutus",
@@ -242,6 +263,14 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "从动件仅因缺耐错过调用时自动挂起，耐力足够时付费补发。每件最多挂起一次，补发后可再挂起。"
+},
+"card_mechanist_escape": {
+"after": "card_mechanist_shift",
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "换挡每个定时来源前1／2／3次跳拍后，下次等待缩短25%，蓄力仍按原计划。"
 },
 "card_mechanist_flywheel": {
 "character": "mechanist",
@@ -401,6 +430,13 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "每级增加白色零件上限十件、绿色五件，其他品质分别增加少量上限。"
+},
+"card_scavenger_stall": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "商人另售两件可拆分的廉价废品装备与本地零件。"
 },
 "card_stamina_flat": {
 "kind": "stat"

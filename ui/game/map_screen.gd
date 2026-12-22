@@ -1688,7 +1688,7 @@ func _refresh_skills() -> void:
 		return
 	UiTheme.clear_children(_skills_box)
 	if _run.character_id == &"astrologer":
-		_skills_box.add_child(_button("改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
+		_skills_box.add_child(_button("改星 · 择路免费" if RoleRules.route_free(_run) else "改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
 	elif _run.character_id == &"scavenger":
 		_skills_box.add_child(_button("拆分", _role_menu, 14))
 	if _run.skills == null:
