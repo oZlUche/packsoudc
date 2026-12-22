@@ -1856,6 +1856,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 			and preset == null and loadout == null and meta != null and meta.core_clears.has(chapter.id):
 		core_seen = CoreEncounter.journal(meta.core_journal).get(String(chapter.id), {})
 	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken, core_seen)
+	if state != null and not state.core_reward.is_empty():
+		state.core_reward.known = meta.core_clues.has(CoreRewards.clue_key(state.core_reward))
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
@@ -2304,6 +2306,8 @@ func _settle_run() -> void:
 			meta.library_learned = true
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
+			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
+				meta.core_clues[CoreRewards.clue_key(run.core_reward)] = true
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		_merge_commissions()     # 336：委托进度和这一局同一次结算
 		if formal_run():
