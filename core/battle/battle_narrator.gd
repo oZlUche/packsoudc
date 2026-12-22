@@ -182,6 +182,10 @@ class _Narration:
 					_react = _alone(i, e, UiText.t("log.reaction") % [_who(e.side), _paint(label, c)])
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == BattleEvent.EFFECT_CLOCK_VENT:
+					var vent_line: String = _clock_vent(e)
+					if vent_line != "":
+						_alone(i, e, vent_line)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
@@ -211,6 +215,43 @@ class _Narration:
 				_alone(i, e, UiText.t("log.decay"))
 			BattleEvent.DISPATCH_OVERFLOW:
 				_alone(i, e, UiText.t("log.overflow"))
+
+	## Q115：大钟排汽机制的战记——时刻由行首给，正文写清来源阀、暂存、释放与实际层数。
+	func _clock_vent(e: BattleEvent) -> String:
+		var src: int = e.get_int(&"source_side", -1)
+		var uid: int = e.get_int(&"uid", 0)
+		var actor: String = _who(src)
+		var item: String = _item(src, uid, -1)
+		var target: String = _who(e.side)
+		var phase: String = String(e.payload.get("phase", ""))
+		var requested: int = e.get_int(&"requested", 0)
+		var added: int = e.get_int(&"added", 0)
+		var total: int = e.get_int(&"total", 0)
+		match phase:
+			"hold":
+				var stored: int = e.get_int(&"stored", 0)
+				var held: int = e.get_int(&"held", 0)
+				return UiText.pick({
+					"zh": "%s 的%s本次为%s暂存 %d 层灼伤（保留 %d，累计 %d/4）；第 3 次命中时合并泄压。",
+					"en": "%s's %s for %s stores %d Scorch this hit (kept %d, total %d/4); combines on the 3rd hit.",
+				}) % [actor, item, target, requested, stored, held]
+			"overflow":
+				var held_over: int = e.get_int(&"held", 0)
+				return UiText.pick({
+					"zh": "%s 的%s为%s立即溢出 %d 层灼伤（实际 +%d，当前 %d 层）；暂存仍为 %d/4。",
+					"en": "%s's %s for %s applies %d overflow Scorch immediately (actual +%d, now %d); stored remains %d/4.",
+				}) % [actor, item, target, requested, added, total, held_over]
+			"release":
+				return UiText.pick({
+					"zh": "%s 的%s为%s合并泄压：送出 %d 层灼伤（实际 +%d，当前 %d 层）。",
+					"en": "%s's %s for %s releases %d combined Scorch (actual +%d, now %d).",
+				}) % [actor, item, target, requested, added, total]
+			"release_extra":
+				return UiText.pick({
+					"zh": "%s 的%s为%s第 3 次另有 %d 层溢出，立即施加（实际 +%d，当前 %d 层）。",
+					"en": "%s's %s for %s has %d extra overflow on the 3rd hit, applied immediately (actual +%d, now %d).",
+				}) % [actor, item, target, requested, added, total]
+		return ""
 
 	## 新开一组（出手，或没有出手事件的规则打出了东西）
 	func _open(side: int, uid: int, step: int = -1) -> Dictionary:

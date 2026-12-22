@@ -123,16 +123,31 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 				"en": "Grand Magus: staff's first crystal is %s" % element,
 			}
 		"great_clock":
-			# 仅显示真实存在的中毒/流血免疫
+			# 仅显示真实存在的中毒/流血免疫；有效蒸汽阀存在时才补充暂存/泄压事实。
 			var poison: bool = &"poison" in spec.immune_buffs
 			var bleed: bool = &"bleed" in spec.immune_buffs
+			var zh_bits: Array[String] = []
+			var en_bits: Array[String] = []
 			if poison and bleed:
-				return {"zh": "大钟：免疫中毒与流血", "en": "Great Clock: immune to Poison and Bleed"}
-			if poison:
-				return {"zh": "大钟：免疫中毒", "en": "Great Clock: immune to Poison"}
-			if bleed:
-				return {"zh": "大钟：免疫流血", "en": "Great Clock: immune to Bleed"}
-			return {}
+				zh_bits.append("大钟：免疫中毒与流血")
+				en_bits.append("Great Clock: immune to Poison and Bleed")
+			elif poison:
+				zh_bits.append("大钟：免疫中毒")
+				en_bits.append("Great Clock: immune to Poison")
+			elif bleed:
+				zh_bits.append("大钟：免疫流血")
+				en_bits.append("Great Clock: immune to Bleed")
+			var vent_parts: Dictionary = ClockVentStation.intel_parts(run, node)
+			if not vent_parts.is_empty():
+				var vent_zh: String = String(vent_parts.get("zh", ""))
+				var vent_en: String = String(vent_parts.get("en", ""))
+				if vent_zh != "":
+					zh_bits.append(vent_zh)
+				if vent_en != "":
+					en_bits.append(vent_en)
+			if zh_bits.is_empty():
+				return {}
+			return {"zh": " · ".join(zh_bits), "en": " · ".join(en_bits)}
 		"pendulum_foreman":
 			# 减伤值须在 2..4 之间
 			var cut: int = spec.pendulum_cut

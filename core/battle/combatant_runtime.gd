@@ -50,6 +50,8 @@ var pendulum_cut: int = 0
 var pendulum_window: int = -1
 ## 校时台：本场开场先反摆（只在 [member pendulum_cut] 有效时生效）。
 var pendulum_reverse: bool = false
+## Q115：大钟蒸汽阀的本场施加计次与暂存状态；非大钟或无可计数阀为空。
+var clock_vent: ClockVent = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
@@ -128,6 +130,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.taken_pct = spec.taken_pct     # 395
 	rt.pendulum_cut = spec.pendulum_cut
 	rt.pendulum_reverse = spec.pendulum_reverse
+	rt.clock_vent = ClockVent.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
