@@ -1201,6 +1201,13 @@
       "max": 3,
       "role_text": "开战时，棋盘上每种不同元素每级提供生命上限百分之一的护甲。"
     },
+    "card_brutus_fury": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 0,
+      "role_text": "生命不高于一半时，每选一次使对敌直接伤害增加百分之八。"
+    },
     "card_brutus_mend": {
       "kind": "explore",
       "character": "brutus",

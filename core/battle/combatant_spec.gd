@@ -55,6 +55,7 @@ var items: Array[CompiledItem] = []
 var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
+var brutus_fury := 0
 var gear_cards := {}
 var gear_drives: Dictionary = {}
 var gear_period: Dictionary = {}

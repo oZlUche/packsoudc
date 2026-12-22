@@ -32,6 +32,9 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var layers := lv.count_of(&"card_brutus_mend")
 			if layers > 0:
 				spec.brutus_mend = layers
+			var fury_layers := lv.count_of(&"card_brutus_fury")
+			if fury_layers > 0:
+				spec.brutus_fury = fury_layers
 	if run.character_id == &"astrologer":
 		_chart(run, spec)
 		_elements(run, spec)
