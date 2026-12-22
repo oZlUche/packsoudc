@@ -225,6 +225,9 @@ static func route_arrive(run: RunState, intent: MoveIntent) -> void:
 		meta["route_last_type"] = current
 
 
+const Echo := preload("res://core/run/star_echo.gd")
+
+
 static func _sequence_arrive(run: RunState, intent: MoveIntent, node: MapNode, kind: StringName) -> void:
 	if intent.from_id == intent.to_id:
 		return
@@ -251,8 +254,7 @@ static func _sequence_arrive(run: RunState, intent: MoveIntent, node: MapNode, k
 		reward = "libra"
 	else:
 		reward = "traveler"
-	var ready: Dictionary = seq["ready"]
-	ready[reward] = true
+	Echo.award(seq, reward, rank(run, "echo"))
 
 
 static func _sequence_state(run: RunState, create: bool) -> Dictionary:
@@ -287,17 +289,14 @@ static func sequence_ready(run: RunState, key: String) -> bool:
 	var seq := _sequence_state(run, false)
 	if seq.is_empty():
 		return false
-	var ready: Dictionary = seq["ready"]
-	return bool(ready.get(key, false))
+	return Echo.remaining(seq, key) > 0
 
 
 static func sequence_spend(run: RunState, key: String) -> bool:
 	if not sequence_ready(run, key):
 		return false
 	var seq := _sequence_state(run, false)
-	var ready: Dictionary = seq["ready"]
-	ready.erase(key)
-	return true
+	return Echo.spend(seq, key)
 
 
 static func sequence_hint(run: RunState) -> String:
@@ -306,17 +305,18 @@ static func sequence_hint(run: RunState) -> String:
 	var enabled := rank(run, "sequence") > 0
 	var seq := _sequence_state(run, false)
 	var visits: Array = []
-	var rewards: Dictionary = {}
 	if not seq.is_empty():
 		visits = seq["visits"]
-		rewards = seq["ready"]
 	var reward_labels := {"orion": "猎户座", "libra": "天秤座", "traveler": "旅人座"}
 	var pending := ""
 	for key in ["orion", "libra", "traveler"]:
-		if bool(rewards.get(key, false)):
+		var remaining := Echo.remaining(seq, key)
+		if remaining > 0:
 			if pending != "":
 				pending += "、"
 			pending += String(reward_labels[key])
+			if remaining > 1:
+				pending += "×%d" % remaining
 	if not enabled and visits.is_empty() and pending == "":
 		return ""
 	var progress := "0/3"

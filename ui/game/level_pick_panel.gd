@@ -202,6 +202,12 @@ func rebuild() -> void:
 				_cards.add_child(_advance_card(i, ids))
 			else:
 				_cards.add_child(_card(i, ids[i]))
+	if _page == 0 and not removing and level.can_evolve():
+		var button := Button.new()
+		button.name = "Evolve"
+		button.text = "机关匣进化\n蓝 → 紫 · 活扣\n待选 %d" % floori(float(level.current_pick().level) / 5.0)
+		button.pressed.connect(_evolve_menu)
+		_cards.add_child(button)
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
@@ -596,12 +602,51 @@ func _select_page(i: int) -> void:
 	rebuild()
 
 
+func _evolve_menu() -> void:
+	if not level.can_evolve():
+		rebuild()
+		return
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_keys.hide()
+	_pages.hide()
+	_title.text = "活扣 · 原匣升紫，可扩展一个区域"
+	_note.text = "扩展与升品共用本次选择，取消不会消耗"
+	for idx in 2:
+		var cid: StringName = LevelModule.EXPANSIONS[idx]
+		var button := Button.new()
+		button.text = "主动区" if idx == 0 else "从动区"
+		button.name = "Active" if idx == 0 else "Driven"
+		button.disabled = level.expansion_plan(cid, false).is_empty() and level.expansion_plan(cid, true).is_empty()
+		button.pressed.connect(_expand_options.bind(-1, cid))
+		_cards.add_child(button)
+	var only := Button.new()
+	only.text = "仅升品"
+	only.pressed.connect(_finish_evolve.bind(-1))
+	_cards.add_child(only)
+	var back := Button.new()
+	back.name = "CancelEvolution"
+	back.text = "返回选牌"
+	back.pressed.connect(rebuild)
+	_cards.add_child(back)
+
+
+func _finish_evolve(choice: int) -> void:
+	if not level.evolve(choice):
+		rebuild()
+		return
+	_keys.show()
+	_after()
+
+
 func _expand_options(i: int, cid: StringName) -> void:
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
 	_keys.hide()
-	_title.text = "确认方向后立即拓展机关匣"
+	_pages.hide()
+	_title.text = "确认方向后立即拓展机关匣" if i >= 0 else "活扣 · 确认后升紫并拓展"
 	_note.text = "蓝色为新匣范围，橙色标出会落地的包和道具"
 	for vertical in [false, true]:
 		var column := VBoxContainer.new()
@@ -629,7 +674,16 @@ func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dict
 	var box := LevelModule.GearRole.bag(run, &"gear_case").layout_copy()
 	box.container_id = 0
 	var geometry := preload("res://core/inventory/bag_geometry.gd")
-	geometry.apply(box, geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], vertical))
+	var old := geometry.dims(box)
+	var filled := 0
+	for y in old.w:
+		for x in range(old.x, old.x + old.z):
+			if board.cell_uid(box.origin + box.def.shape.transform_point(Vector2i(x, y), box.rotation)) != GridInventory.EMPTY_UID:
+				filled += 1
+	var dims := geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], vertical)
+	geometry.apply(box, dims)
+	column.add_child(UiTheme.make_label("从动 %d×%d  主动 %d×%d" % [dims.x,dims.y,dims.z,dims.w], 15))
+	column.add_child(UiTheme.make_label("填充间隔倍率 %.2f → %.2f" % [0.6 + 0.8 * filled / (old.z * old.w), 0.6 + 0.8 * filled / (dims.z * dims.w)], 15))
 	var cells := box.def.cells_rotated(box.rotation)
 	var grid := GridContainer.new()
 	grid.columns = board.size.x
@@ -653,6 +707,12 @@ func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dict
 
 
 func _confirm_expand(i: int, cid: StringName, vertical: bool, plan: Dictionary) -> void:
+	if i == -1:
+		if level.expansion_plan(cid, vertical) != plan:
+			rebuild()
+			return
+		_finish_evolve(2 * LevelModule.EXPANSIONS.find(cid) + int(vertical))
+		return
 	if i >= level.offer().size() or level.offer()[i] != cid or level.expansion_plan(cid, vertical) != plan:
 		rebuild()
 		return
