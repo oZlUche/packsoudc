@@ -1,0 +1,54 @@
+extends RefCounted
+const S := preload("res://tests/run/flow_support.gd")
+const N := preload("res://tests/ui/test_node_screens.gd")
+
+
+static func run_observe(t: TestCase) -> void:
+	t.begin("Q39 原容器同步存档观察")
+	var c := TestSupport.load_content("free_mode",["loadouts","events","difficulties"])
+	var f := S.flow(c,"rp49")
+	var r := f.begin(c.chapter,N._kit(c),13,[],null,[],c.difficulties[0])
+	f.pick_spawn(r.map.entry_ids[0])
+	var def := ItemDef.new()
+	def.id = &"probe_parcel_49"
+	def.tags = [&"commission",&"crafted"]
+	def.shape = ItemShape.new()
+	def.shape.cells = [Vector2i.ZERO,Vector2i.DOWN]
+	t.check(r.items.register(def) and def.cells_rotated(0).size()==2,"独立两格夹具")
+	var item := ItemInstance.create(def)
+	var log_rows := []
+	var during_take := "user://rp49_take.json"
+	var during_drop := "user://rp49_drop.json"
+	var observe := func(inst: ItemInstance):
+		log_rows.append([inst.uid, r.board.has_item(inst.uid), r.item_sources.has(str(inst.uid)),RunSave.write(r,during_take)])
+	r.board.placed.connect(observe,CONNECT_ONE_SHOT)
+	r.board.begin_batch()
+	var ok := r.board.try_add(item,true)
+	print("take inside batch ",ok," ",log_rows)
+	t.check(ok and log_rows==[[item.uid,true,false,OK]],"批内可写出未登记的实物")
+	r.record_source(item,"probe_carry")
+	r.board.end_batch()
+	t.check(f.save(),"完整携带对照")
+	var drop := func():
+		log_rows.append([r.board.has_item(item.uid),r.item_sources.has(str(item.uid)),r.pending_loot!=null,RunSave.write(r,during_drop)])
+	r.board.changed.connect(drop,CONNECT_ONE_SHOT)
+	t.check(r.board.remove(item.uid)==item,"移除原物")
+	print("remove ",log_rows.back())
+	t.check(log_rows.back()==[false,true,false,OK],"移除后奖励前可写档")
+	var path := f.save_path
+	f.save_path="user://absent_rp49/run.json"
+	t.check(not f.save() and not r.board.has_item(item.uid),"拒写不复原容器")
+	f.save_path=path
+	for tag in [during_take,during_drop,path]:
+		for i in 2:
+			var copy := RunSave.read(r.items,r.enemies,r.sets,tag)
+			if copy==null:
+				t.check(false,"读回")
+				continue
+			var got := [copy.board.has_item(item.uid),copy.item_sources.has(str(item.uid)),copy.pending_loot!=null]
+			print(tag," read ",i+1," board/source/loot ",got)
+			t.check(got==[tag!=during_drop,tag!=during_take,false],"读回观察 "+tag)
+			copy.dispose()
+		RunSave.remove(tag)
+	r.dispose()
+	S.cleanup("rp49")
