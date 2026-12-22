@@ -20,6 +20,12 @@ static func bag(run: RunState, id: StringName) -> ItemInstance:
 
 
 static func before_battle(run: RunState, spec: CombatantSpec) -> void:
+	if run.character_id == &"marcus":
+		var lv := LevelModule.of(run)
+		if lv != null and not lv.paused:
+			var layers := lv.count_of(&"card_marcus_armor")
+			if layers > 0:
+				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
 	if run.character_id == &"astrologer":
 		_chart(run, spec)
 		_elements(run, spec)
