@@ -1,0 +1,10 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「meta_progression_319d」的套件：1 个
+最慢套件（仅计方法执行时间）
+  3467.7 ms  26 项  res://tests/meta/test_meta_progression_319d.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  26 项断言，1 个套件，耗时 4149 ms
+======================================================

@@ -1,0 +1,22 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q12_restock_journey」的套件：1 个
+Q12 research=false insight=4 funds=200 wallet=100 spawn=5
+Q12 shop=14 before=[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"] price=40 key=false
+Q12 after=[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"] refreshed=0 wallet=100
+Q12 revisit 14 via 5 refreshed=0 wallet=100
+Q12 exit 21 fee=50
+Q12 result=0 cost=0 balance=50 home=250
+Q12 research=true insight=2 funds=200 wallet=100 spawn=5
+Q12 shop=14 before=[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"] price=40 key=true
+Q12 after=[&"bag_long", &"felling_axe", &"veteran_twin_blades", &"bone_twin_axes", &"hand_axe", &"battle_axe", &"fire_crystal_low", &"ice_crystal_high", &"arrows", &"salted_meat", &"shock_sac"] refreshed=1 wallet=60
+Q12 revisit 14 via 5 refreshed=1 wallet=60
+Q12 exit 21 fee=50
+Q12 result=1 cost=40 balance=10 home=210
+最慢套件（仅计方法执行时间）
+  6689.4 ms  38 项  res://tests/ui/test_q12_restock_journey.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  38 项断言，1 个套件，耗时 7337 ms
+======================================================
