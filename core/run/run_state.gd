@@ -107,6 +107,8 @@ var hourglass_station_invalid_save := false
 var station_destination := false
 ## 本局实战记录，局终去重后才写入图鉴。
 var core_encounter: Dictionary = {}
+var core_reward := {}
+var core_reward_box: GridInventory
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
 var intel_seen: Dictionary = {}
 var _intel_at := -2
@@ -1799,7 +1801,9 @@ func _wire_events() -> void:
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
-				core_encounter = record)
+				core_encounter = record
+				if won and CoreRewards.valid(self, core_reward) and not core_reward.spent and core_reward.node == n.id and core_reward.enemy == record.enemy:
+					events.last_battle["core_reward"] = core_reward)
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -1809,7 +1813,10 @@ func _wire_events() -> void:
 				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
-	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory): _offer_loot(corpse))
+	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
+		if events.last_battle.erase("core_reward_settled"):
+			core_reward_box = corpse
+		_offer_loot(corpse))
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
@@ -2110,6 +2117,9 @@ func to_dict() -> Dictionary:
 		if rack_destination:
 			out["rack_destination"] = true
 		out["guardian_rack"] = [guardian_rack_node, guardian_rack_core, 1 if guardian_rack_used else 0]
+	if not core_reward.is_empty():
+		out["core_reward"] = core_reward.duplicate(true)
+		out.core_reward.pending = pending_loot != null and pending_loot == core_reward_box
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
 	if loot_commits > 0:
@@ -2396,6 +2406,7 @@ static func from_dict(
 	s.phase = int(d.get("phase", Phase.PICK_SPAWN))
 	s.end_reason = StringName(String(d.get("end_reason", "")))
 	s.boss_cleared = bool(d.get("boss_cleared", false))
+	CoreRewards.restore(s, d.get("core_reward"))
 	# 101：模块（本体那一层）现在就装上，读回来的一局立刻能用；难度机制要等持有方按 id 找回难度，
 	# 它会再调一次 install_modules（模块幂等）
 	if d.get("held_hunter") is Dictionary:

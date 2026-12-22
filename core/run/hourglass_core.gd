@@ -25,6 +25,7 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 			if chosen.enemy == "pendulum_foreman":
 				chosen["pendulum_cut"] = PendulumPhase.reduction(gear.level)
 			n.content = chosen
+			run.core_reward = CoreRewards.selected(run, n)
 			if gear != null and gear.intel_range <= 0:
 				run.sign_node = n.id
 				run.sign_enemy = String(chosen.enemy)

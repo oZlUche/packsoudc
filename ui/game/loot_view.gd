@@ -328,3 +328,37 @@ func _gui_input(event: InputEvent) -> void:
 				return
 	super._gui_input(event)
 #endregion
+
+
+## 只显示本次结算事实。待本箱全部揭示后再说名称，不按同名物品猜测是否已带回。
+func show_core_reward(run: RunState, frame: Control, face: Font) -> void:
+	var state := run.core_reward
+	if not CoreRewards.valid(run, state) or not state.spent or run.travel.current_id != state.node:
+		return
+	var label := Label.new()
+	label.name = "CoreReward"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", face)
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color("ffe7a1"))
+	label.add_theme_constant_override("outline_size", 5)
+	label.position = Vector2(0, 40)
+	label.size.x = 176
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frame.add_child(label)
+	label.set_anchor(SIDE_LEFT, 1.0, false)
+	label.set_anchor(SIDE_RIGHT, 1.0, false)
+	var title := Names.of(run.enemies.enemy(StringName(state.enemy)))
+	var detail := UiText.pick({"zh": "原战利品", "en": "Standard loot"})
+	match state.result.get("kind", ""):
+		"clue":
+			detail = CoreRewards.clue_text(StringName(state.enemy))
+		"item":
+			var item := run.items.get_def(StringName(state.result.item))
+			if item == null:
+				return
+			detail = UiText.pick({"zh": "已掉落 %s\n拾取并撤离才带回", "en": "%s dropped\nTake it and extract to keep it"}) % Names.of(item)
+	label.text = title + "\n" + detail
+	label.visible = unrevealed_count() == 0
+	reveal_finished.connect(label.show)

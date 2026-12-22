@@ -99,6 +99,7 @@ var market_seed: int = 0
 var market_refreshes: int = 0
 var library_learned := false
 var core_journal: Dictionary = {}
+var core_clues := {}
 var market_wishes: Dictionary = {}
 var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
@@ -1056,6 +1057,8 @@ func to_dict() -> Dictionary:
 	}
 	if library_learned:
 		out["library_learned"] = true
+	if not core_clues.is_empty():
+		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
 		out["core_journal"] = core_journal.duplicate(true)
 	if not market_wishes.is_empty():
@@ -1165,6 +1168,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
+	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	var wishes: Variant = d.get("market_wishes", {})
 	if wishes is Dictionary:

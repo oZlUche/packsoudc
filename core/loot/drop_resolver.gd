@@ -78,7 +78,7 @@ static func treasure_candidates(rule: DropRule, items: ItemDatabase, rarity: int
 ## 掷：返回 {"dropped": [敌人自己掉的 id], "treasure": [珍宝 id], "treasure_missing": 中了却没有可掉的珍宝的次数}
 static func roll(
 	content: Dictionary, rule: DropRule, ctx: LootContext, items: ItemDatabase, rng: RandomNumberGenerator, boss: bool = false, _elite: bool = false,
-	regular: bool = false
+	regular: bool = false, trace_core: bool = false
 ) -> Dictionary:
 	var out := {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName], "treasure_missing": 0}
 	if rule == null or items == null:
@@ -97,7 +97,11 @@ static func roll(
 		if extra != &"":
 			(out["treasure"] as Array[StringName]).append(extra)
 	var forced := 0     # 126：必掉的携带品件数，不占保底名额
+	# 仅本次核心掉落保留逐份来源。未明确掷中的位置一律保护。
+	var sources: Array[Dictionary] = []
+	var ordinal := -1
 	for e in carried_entries(content):
+		ordinal += 1
 		var id: StringName = e["id"]
 		var def := items.get_def(id)
 		if def == null or def.is_unique() or def.is_lesser() or def.is_ticket() or def.is_commission():     # 281：红武与劣化版只按 [RedSources] 的掉落率掉
@@ -112,6 +116,10 @@ static func roll(
 				(out["dropped"] as Array[StringName]).append(id)
 			continue
 		if rng.randf() < owned_chance(rule, ctx, def):
+			if trace_core:
+				while sources.size() < out.dropped.size():
+					sources.append({})
+				sources.append({"slot": ordinal, "id": id, "value": ItemValue.of(def)})
 			(out["dropped"] as Array[StringName]).append(id)
 	# 395 第六节：魔兽的战利品（肉、器官）另记在 `spoils`，不在它的棋盘上，掷中了就掉，不占保底名额
 	for raw in content.get("spoils", []):
@@ -119,8 +127,16 @@ static func roll(
 			(out["dropped"] as Array[StringName]).append(StringName(String(raw)))
 			forced += 1
 	# 084：节点内容 `guaranteed_drops` 一定掉（教程：遭遇的敌人必掉一个包）。**只能是它身上有的**（作者：敌人不能掉没有的东西）
+	var protected := {}
 	for raw in content.get("guaranteed_drops", []):
 		var gid := StringName(String(raw))
+		if trace_core:
+			# 与赐福前 rest.erase 的逐份顺序一致。即使不追加也已抵数。
+			var index: int = out.dropped.find(gid, protected.get(gid, 0))
+			if index >= 0:
+				protected[gid] = index + 1
+				if index < sources.size():
+					sources[index] = {}
 		if carried.has(gid) and items.get_def(gid) != null and not items.get_def(gid).is_unique() and not items.get_def(gid).is_lesser() and not items.get_def(gid).is_ticket() and not items.get_def(gid).is_commission() and not (out["dropped"] as Array[StringName]).has(gid):
 			(out["dropped"] as Array[StringName]).append(gid)
 	# 084：至少掉 min_drops 件身上有的（包不算数）—— 掷完不够，从没掉的非包里随机补
@@ -138,6 +154,10 @@ static func roll(
 	# 360 第一批：普通敌人持有物的最低掉落占比 —— 第二轮补足（另行发放的奖励、包不算）
 	if regular:
 		top_up(carried, dropped_list, held_floor_of(rule, ctx), rule, items, rng)
+	if trace_core:
+		while sources.size() < dropped_list.size():
+			sources.append({})
+		out["core_sources"] = sources
 	var tries := ctx.rolls if ctx != null else 1
 	for i in maxi(0, tries):
 		if rng.randf() >= treasure_chance(rule, ctx):

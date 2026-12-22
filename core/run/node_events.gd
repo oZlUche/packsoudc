@@ -874,16 +874,29 @@ func _bless_rolled(node: MapNode, rolled: Dictionary) -> void:
 		return
 	# 309（v5.85 体验 E01）：节点写死的必掉（`guaranteed_drops`，序章的教学供给）原样给，不换赐福版 ——
 	# 换成赐福匕首就和后面教的配方对不上了。随机掉的照旧按概率换
+	var sources: Array = rolled.get("core_sources", [])
+	var tracing := rolled.has("core_sources")
 	var keep: Array[StringName] = []
 	var rest: Array[StringName] = dropped.duplicate()
 	for raw in node.content.get("guaranteed_drops", []) if node != null else []:
 		var gid := StringName(String(raw))
 		if rest.has(gid):
+			if tracing:
+				sources.remove_at(rest.find(gid))
 			rest.erase(gid)
 			keep.append(gid)
 	var out: Array[StringName] = []
 	if not rest.is_empty():
 		out.assign(hooks.bless_substitute(rest, drop_rule.bless_chance, drop_rule.bless_chance_active, _rng_for(node, "bless")))
+	if tracing:
+		if rest.size() != out.size():
+			rolled.erase("core_sources")
+		else:
+			for i in out.size():
+				if out[i] != rest[i]:
+					sources[i] = {}
+			for ignored in keep:
+				sources.append({})
 	out.append_array(keep)     # 必掉的本来就排在最后（[method DropResolver.roll]）
 	rolled["dropped"] = out
 
@@ -896,10 +909,17 @@ func _strip_faith(rolled: Dictionary) -> void:
 		if not rolled.has(key):
 			continue
 		var kept: Array[StringName] = []
-		for id in rolled.get(key, []):
+		var tracking: bool = key == "dropped" and rolled.has("core_sources")
+		var sources: Array[Dictionary] = []
+		for i in rolled[key].size():
+			var id: Variant = rolled[key][i]
 			var d := items.get_def(StringName(String(id)))
 			if d == null or not d.has_faith():
 				kept.append(StringName(String(id)))
+				if tracking:
+					sources.append(rolled.core_sources[i])
+		if tracking:
+			rolled.core_sources = sources
 		rolled[key] = kept
 
 
@@ -1078,9 +1098,17 @@ func refuse_ransom() -> bool:
 func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, from_node: bool = false) -> void:
 	var ctx := loot_ctx if loot_ctx != null else _loot_ctx()
 	# 087：核心点的 BOSS 保底一件金色（DropRule.boss_rarity）
-	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type)) \
+	var reward: Dictionary = last_battle.get("core_reward", {})
+	last_battle.erase("core_reward")
+	var eligible: bool = from_node and type == &"core" and not reward.is_empty() and not reward.spent and reward.node == node.id and reward.enemy == content.get("enemy")
+	if eligible:
+		reward.spent = true
+	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type), eligible) \
 		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
-	hooks.red_drop(node, content, rolled)     # 281
+	var before_red: Array = rolled.dropped.duplicate() if eligible else []
+	hooks.red_drop(node, content, rolled)
+	if rolled.has("core_sources"):
+		CoreRewards.align(rolled, before_red)     # 281
 	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
 	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
 	var bonus := bounty_drop(node, type)
@@ -1095,9 +1123,16 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	_bless_rolled(node, rolled)
 	if not faith_enabled:
 		_strip_faith(rolled)
+	var decision := {}
+	if eligible:
+		var level := difficulty_def.level if difficulty_def != null else 0
+		decision = CoreRewards.resolve(StringName(reward.enemy), level, reward.known, content, rolled, items, _rng_for(node, "core_reward"))
 	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
 	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
-	var corpse := DropResolver.corpse_of(content, rolled, items)
+	var corpse := CoreRewards.pack(content, rolled, items, decision)
+	if eligible:
+		reward.result = decision
+		last_battle["core_reward_settled"] = true
 	if from_node and type == &"battle" and content.get("enemy") == node.content.get("enemy"):
 		DisasterEve.pay(node, travel, items, corpse)
 	if type == &"hunter" and not race_cargo.is_empty() and SupplyRace.defeat(race_cargo):

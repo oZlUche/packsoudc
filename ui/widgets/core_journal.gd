@@ -39,5 +39,7 @@ static func entries(flow: GameFlow) -> Array[String]:
 				parts.append(UiText.pick({"zh":"免疫流血", "en":"Bleed immunity"}))
 			if record.has("block"):
 				parts.append(UiText.pick({"zh":"本场单次物理格挡最高 %s 点", "en":"Highest physical block observed: %s"}) % str(StatMath.to_float(record.block)))
+			if flow.meta.core_clues.has(String(key) + "/" + String(id)):
+				parts.append(CoreRewards.clue_text(StringName(id)))
 			lines.append(" · ".join(parts))
 	return lines
