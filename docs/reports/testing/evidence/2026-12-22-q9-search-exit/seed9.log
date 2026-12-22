@@ -1,0 +1,20 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q9_search_exit」的套件：1 个
+Q9 scan begin scale=medium max_seeds=9 scan_budget_ms=60000
+Q9 candidate seed=9 entry=4 search=13 bounce=3
+Q9 cash_cap=0
+Q9 actual search=13 closing=22 route=[22] exits=[22, 35] fees=[0, 50] wallet=0 at=30
+Q9 seed=9 calibration failed status=unsuitable why=alternate open exit route missing
+Q9 filter stats={ "seeds_checked": 1, "base_candidates": 1, "formal_attempts": 1, "calib_ok": 0, "calib_fail": 1, "control_ok": 0, "control_fail": 0, "second_ok": 0, "second_fail": 0, "violations": 0, "elapsed_ms": 3424 } stopped=false
+Q9 unresolved first_divergence=seed 9 calibration: alternate open exit route missing
+最慢套件（仅计方法执行时间）
+  3435.6 ms  0 项  res://tests/ui/test_q9_search_exit.gd
+跳过 0，未覆盖 2
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] Q9 未形成可复验对照，停止于未验证：seed 9 calibration: alternate open exit route missing
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+======================================================
