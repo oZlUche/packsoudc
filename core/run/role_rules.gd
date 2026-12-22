@@ -26,6 +26,12 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var layers := lv.count_of(&"card_marcus_armor")
 			if layers > 0:
 				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
+	if run.character_id == &"brutus":
+		var lv := LevelModule.of(run)
+		if lv != null and not lv.paused:
+			var layers := lv.count_of(&"card_brutus_mend")
+			if layers > 0:
+				spec.brutus_mend = layers
 	if run.character_id == &"astrologer":
 		_chart(run, spec)
 		_elements(run, spec)

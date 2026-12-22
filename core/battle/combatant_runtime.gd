@@ -31,6 +31,7 @@ var item_power: Dictionary = {}
 var item_calls: Dictionary = {}
 var star_discount := {}
 var stream_heal := 0
+var brutus_mend := 0
 var gear_cards := {}
 var gear_used := {}
 var gear_drives: Dictionary = {}
@@ -95,6 +96,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.resources = ResourcePool.new()
 	rt.star_discount = spec.star_discount
 	rt.stream_heal = spec.stream_heal
+	rt.brutus_mend = spec.brutus_mend
 	rt.gear_cards = spec.gear_cards
 	rt.gear_drives = spec.gear_drives
 	rt.gear_period = spec.gear_period
@@ -690,6 +692,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 	if ctx != null:
 		for c in cuts:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": HEAL_CUT_EFFECT, "uid": 0, "buff": c[0], "amount": c[1]})
+	if brutus_mend > 0 and resources.current(BattleStats.RES_HP) * 2 < resources.maximum(BattleStats.RES_HP):
+		amount += StatMath.mul(amount, StatMath.from_percent(10 * brutus_mend))
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
 	if actual > 0 and stream_heal > 0:
 		var extra := stream_heal
