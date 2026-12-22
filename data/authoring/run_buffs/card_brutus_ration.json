@@ -1,0 +1,10 @@
+{
+  "id": "card_brutus_ration",
+  "display_name": "探路口粮",
+  "display_names": {
+    "en": "Trail Rations"
+  },
+  "tags": [
+    "card_brutus_ration"
+  ]
+}

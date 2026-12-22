@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_5bbot"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_r8g5t"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_odrph"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_chtjm"]
+
+[resource]
+script = ExtResource("4_chtjm")
+id = &"card_brutus_return_guard"
+display_name = "回程整备"
+display_names = {
+"en": "Return Guard"
+}
+tags = Array[StringName]([&"card_brutus_return_guard"])

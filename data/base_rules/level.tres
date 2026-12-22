@@ -20,12 +20,26 @@ cards = {
 "qual": false,
 "role_text": "开战时，棋盘上每种不同元素每级提供生命上限百分之一的护甲。"
 },
+"card_astrologer_constellation": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "徒步首访三种普通地点后，下一个有普通随机掉落的搜索点每层额外掉落一件，每图一次。"
+},
 "card_astrologer_fulfill": {
 "character": "astrologer",
 "kind": "explore",
 "max": 3,
 "qual": false,
 "role_text": "徒步首访普通节点每八站恢复一次改星，升级后改为七站、六站。满额时保留一次。"
+},
+"card_astrologer_glimmer": {
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每图徒步首访新种类的普通地点，下一战首件自主武器首次等待每类缩短4%、6%或8%。"
 },
 "card_astrologer_glow": {
 "character": "astrologer",
@@ -83,6 +97,20 @@ cards = {
 "qual": false,
 "role_text": "生命低于一半时，每选一次使战斗中受到的治疗增加百分之十。"
 },
+"card_brutus_ration": {
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
+},
+"card_brutus_return_guard": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "徒步回访后，下一战每层获得最大生命3%的临时护甲。再次移动会覆盖。"
+},
 "card_brutus_swing": {
 "character": "brutus",
 "kind": "explore",
@@ -131,12 +159,33 @@ cards = {
 "qual": false,
 "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
 },
+"card_marcus_combined": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
+},
+"card_marcus_fit": {
+"character": "marcus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "连续自主发动不同武器，后者每层返还实付耐力的5%。"
+},
 "card_marcus_march": {
 "character": "marcus",
 "kind": "explore",
 "max": 5,
 "qual": false,
 "role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
+},
+"card_marcus_rotation": {
+"character": "marcus",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
 },
 "card_mechanist_bidirectional": {
 "character": "mechanist",
@@ -231,6 +280,14 @@ cards = {
 },
 "card_rest": {
 "kind": "explore"
+},
+"card_scavenger_again": {
+"after": "card_scavenger_return",
+"character": "scavenger",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "持有回头捡时，每次有效回访有25%、50%或75%概率再捡一件同池材料或零件。"
 },
 "card_scavenger_ballast": {
 "character": "scavenger",

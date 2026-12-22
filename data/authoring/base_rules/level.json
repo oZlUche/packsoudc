@@ -15,6 +15,63 @@
     30
   ],
   "cards": {
+    "card_scavenger_again": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 3,
+      "after": "card_scavenger_return",
+      "role_text": "持有回头捡时，每次有效回访有25%、50%或75%概率再捡一件同池材料或零件。"
+    },
+    "card_astrologer_glimmer": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": false,
+      "max": 3,
+      "role_text": "每图徒步首访新种类的普通地点，下一战首件自主武器首次等待每类缩短4%、6%或8%。"
+    },
+    "card_astrologer_constellation": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": false,
+      "max": 3,
+      "role_text": "徒步首访三种普通地点后，下一个有普通随机掉落的搜索点每层额外掉落一件，每图一次。"
+    },
+    "card_marcus_rotation": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 3,
+      "role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
+    },
+    "card_marcus_combined": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 0,
+      "role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
+    },
+    "card_marcus_fit": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 5,
+      "role_text": "连续自主发动不同武器，后者每层返还实付耐力的5%。"
+    },
+    "card_brutus_return_guard": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 0,
+      "role_text": "徒步回访后，下一战每层获得最大生命3%的临时护甲。再次移动会覆盖。"
+    },
+    "card_brutus_ration": {
+      "kind": "explore",
+      "character": "brutus",
+      "qual": false,
+      "max": 5,
+      "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
+    },
     "card_scavenger_bundle": {
       "kind": "explore",
       "character": "scavenger",

@@ -16,6 +16,7 @@ var event: BattleEvent = null
 var reaction_stacks: int = 0
 ## P04-4（Q108）：这次发动的类型（[constant RuleEngine.KIND_AUTO] 自主 / chain 连带 / enchant 附魔 / extra 额外 / call 调用）、
 ## 父事件、根事件、自己这一下出手事件的 seq（没发出手事件 = -1）
+var marcus_bonus := 0
 var kind: StringName = &"auto"
 var parent: int = -1
 var root: int = -1

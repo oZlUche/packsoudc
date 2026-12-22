@@ -89,6 +89,10 @@ func pay(ctx: RuleContext) -> void:
 		paid_stamina = -ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
 	if resource_key == BattleStats.RES_STAMINA:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
+		if paid_stamina > 0 and ctx.owner.ration_pct > 0 and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon"):
+			var gain := StatMath.mul(ctx.owner.resources.maximum(resource_key), StatMath.from_percent(ctx.owner.ration_pct))
+			ctx.owner.ration_pct = 0
+			ctx.owner.resources.change(resource_key, gain, &"brutus_road_ration")
 		if ctx.kind == RuleEngine.KIND_AUTO and paid_stamina > 0 and not ctx.owner.brutus_swing.is_empty():
 			var pct := int(ctx.owner.brutus_swing.get(ctx.source_uid(), 0))
 			if pct > 0:

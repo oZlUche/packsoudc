@@ -139,6 +139,7 @@ func search() -> Dictionary:
 		if built is Dictionary and not (built as Dictionary).is_empty():
 			met = built
 	var got: Array[StringName] = []
+	var normal_drew := false
 	last_new.clear()
 	if met.is_empty():
 		got = _scripted_finds(k)
@@ -148,6 +149,7 @@ func search() -> Dictionary:
 			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, sample_owner.get_ref() if sample_owner != null else null)
+			normal_drew = not got.is_empty()
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -173,6 +175,60 @@ func search() -> Dictionary:
 				last_new.append(inst)
 		if crng != null:
 			CrystalRoll.roll_charges_of(haul_box.items().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)), crng)
+		# 星罗：本图累计三种首访后，普通随机掉落的搜索点额外生成同池道具
+		var extra_star: Array[StringName] = []
+		var owner: RunState = sample_owner.get_ref() as RunState if sample_owner != null else null
+		if owner != null and owner.character_id == &"astrologer" and owner.map != null and normal_drew and not detached and node != null and NodeEvents.effective_type(node) == &"search" and only_tags.is_empty():
+			var meta := owner.map.layout_meta
+			if meta.get("star_constellation_ready", false) and not meta.get("star_constellation_done", false):
+				var rank_val := preload("res://core/run/role_rules.gd").rank(owner, "constellation")
+				if rank_val > 0:
+					var extra_rng := RandomNumberGenerator.new()
+					extra_rng.seed = hash([rng.state, searches_done, "star_constellation"])
+					var allow_star: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
+					var pool := SearchSession.candidates(rules, items, -1, allow_star)
+					var weights := SearchSession.item_weights(pool, rules, items, depth, node.danger if node != null else 0, produce, allow_star)
+					var blocked := {}
+					for fid in fixed_finds:
+						blocked[fid] = true
+					for gid in got:
+						var gdef := items.get_def(gid)
+						if gdef != null and gdef.is_unique():
+							blocked[gid] = true
+					var filtered_pool: Array[StringName] = []
+					var filtered_w: Array[float] = []
+					for i in pool.size():
+						var pid: StringName = pool[i]
+						if blocked.has(pid):
+							continue
+						var pdef := items.get_def(pid)
+						if pdef != null and pdef.is_unique():
+							continue
+						filtered_pool.append(pid)
+						filtered_w.append(weights[i])
+					for _k in range(rank_val):
+						if filtered_pool.is_empty():
+							break
+						var idx := MapRng.pick_index(filtered_w, extra_rng)
+						if idx < 0:
+							idx = extra_rng.randi_range(0, filtered_pool.size() - 1)
+						var chosen: StringName = filtered_pool[idx]
+						extra_star.append(chosen)
+			if not extra_star.is_empty():
+				found.append_array(extra_star)
+				got.append_array(extra_star)
+				var before_extra := {}
+				for inst in haul_box.items():
+					before_extra[(inst as ItemInstance).uid] = true
+				var packed_extra := LootPacker.add(haul_box, extra_star, items, _haul_size().y)
+				if packed_extra["board"] != haul_box:
+					haul_box = packed_extra["board"]
+					haul_changed.emit(haul_box)
+				for inst in haul_box.items():
+					if not before_extra.has((inst as ItemInstance).uid):
+						last_new.append(inst)
+				owner.map.layout_meta["star_constellation_done"] = true
+				owner.map.layout_meta["star_constellation_ready"] = false
 	searches_done += 1
 	if node != null and not detached:
 		node.content["searches"] = searches_done

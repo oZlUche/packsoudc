@@ -123,7 +123,8 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 		return false
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 else {}
+	var team_auto := not owner.marcus_team.is_empty() and rc.kind == KIND_AUTO and event == null and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon")
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	if recycle > 0:
@@ -133,6 +134,9 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 	if ctx.trace != null:
 		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),
 			"kind": String(rc.kind), "parent": rc.parent, "spent": _spent(before, _resources_of(owner))})
+
+	if team_auto:
+		preload("res://core/battle/marcus_team.gd").fire(owner, rc, rt.source_uid, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
 
 	# 物品出手。连带触发靠监听这条事件，不需要任何特例。
 	# 108：**听自己出手的规则不算再出手一次** —— 附加规则（毒箭挂给弓的、日神附魔）以宿主身份跑、听的就是宿主的出手；

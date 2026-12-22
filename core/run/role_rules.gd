@@ -23,10 +23,16 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	if run.character_id == &"marcus":
 		var lv := LevelModule.of(run)
 		if lv != null and not lv.paused:
+			var fit := rank(run, "fit")
+			var combined := rank(run, "combined")
+			var rotation := rank(run, "rotation")
+			if fit + combined + rotation > 0:
+				spec.marcus_team = {"fit": fit, "combined": combined, "rotation": rotation}
 			var layers := lv.count_of(&"card_marcus_armor")
 			if layers > 0:
 				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
 	if run.character_id == &"brutus":
+		preload("res://core/run/brutus_road.gd").compile(run, spec)
 		var lv := LevelModule.of(run)
 		if lv != null and not lv.paused:
 			var layers := lv.count_of(&"card_brutus_mend")
@@ -41,6 +47,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 					if it.def.has_tag(&"weapon") and it.def.cell_count() >= 4:
 						spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
 	if run.character_id == &"astrologer":
+		preload("res://core/run/star_visits.gd").compile(run, spec)
 		_chart(run, spec)
 		_elements(run, spec)
 	if run.character_id == &"astrologer" and rank(run, "ward") > 0:
@@ -285,10 +292,10 @@ static func adjust(run: RunState, ids: Array[StringName], weights: Array[float],
 
 
 static func revisit(run: RunState, intent: MoveIntent) -> void:
-	if run.character_id != &"scavenger" or intent.kind != MoveIntent.STEP or not run.searched_nodes.has(intent.to_id) or rank(run, "return") == 0:
+	if run == null or intent == null or run.character_id != &"scavenger" or intent.kind != MoveIntent.STEP or intent.from_id == intent.to_id or not run.searched_nodes.has(intent.to_id) or rank(run, "return") == 0:
 		return
 	var node := run.map.get_node(intent.to_id)
-	if NodeEvents.effective_type(node) != &"search":
+	if node == null or NodeEvents.effective_type(node) != &"search":
 		return
 	var rules := run.events.rules.search
 	var pool := SearchSession.candidates(rules, run.items).filter(func(id: StringName) -> bool: return run.items.get_def(id).has_any_tag([&"material", &"component"]))
@@ -297,10 +304,35 @@ static func revisit(run: RunState, intent: MoveIntent) -> void:
 	var weights := SearchSession.item_weights(pool, rules, run.items, run.events._depth_of(node), node.danger, node.produce)
 	adjust(run, pool, weights, false)
 	var rng := run.events._rng_for(node, "return_%d" % run.travel.history.size())
-	var it := ItemInstance.create(run.items.get_def(SearchSession._pick(pool, weights, rng)))
-	if run.storage.admit(it):
+	var picked: Array[StringName] = [SearchSession._pick(pool, weights, rng)]
+	var again := rank(run, "again")
+	if again > 0 and rng.randf() < minf(float(again) * 0.25, 0.75):
+		picked.append(SearchSession._pick(pool, weights, rng))
+	var added := _revisit_admit(run, picked)
+	if added.is_empty():
+		return
+	var level := LevelModule.of(run)
+	for it in added:
 		run.record_source(it, "revisit")
-		LevelModule.of(run).note_gift(it, true)
+		if level != null:
+			level.note_gift(it, true)
+
+
+static func _revisit_admit(run: RunState, ids: Array[StringName]) -> Array[ItemInstance]:
+	var added: Array[ItemInstance] = []
+	for id in ids:
+		var def := run.items.get_def(id)
+		if def == null or not run.storage.can_admit(def):
+			return added
+	for id in ids:
+		var it := ItemInstance.create(run.items.get_def(id))
+		if not run.storage.admit(it):
+			for previous in added:
+				run.storage.remove(previous.uid)
+			added.clear()
+			return added
+		added.append(it)
+	return added
 
 
 static func can_salvage(run: RunState, it: ItemInstance) -> bool:
