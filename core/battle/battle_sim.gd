@@ -99,6 +99,8 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
+		if owner.mirror != null and owner.mirror.due >= 0 and (best < 0 or owner.mirror.due < best):
+			best = owner.mirror.due
 		var reserve_due: int = owner.next_guardian_reserve()
 		if reserve_due >= 0 and (best < 0 or reserve_due < best):
 			best = reserve_due
@@ -111,6 +113,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 ## 一个正好在此刻到期的增益不应该再为这一刻的出手加成 —— 否则「buff 还剩 0 秒」
 ## 这种边界会变成玩家无法预期的运气。
 static func _resolve_instant(ctx: BattleContext) -> void:
+	for side in ctx.sides:
+		if side.mirror != null:
+			side.mirror.advance(ctx,side.side)
 	# 回复先补：这一段时间里 buff 还在，速率就该按它算。
 	# 放到到期之后补，等于让最后这一段用上了 buff 消失后的速率。
 	for rt in ctx.sides:

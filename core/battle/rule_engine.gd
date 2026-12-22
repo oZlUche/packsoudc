@@ -119,9 +119,12 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
 		_emit_skipped(ctx, owner, rt, rc, short)
 		return false
-	var before := _resources_of(owner) if ctx.trace != null else {}
+	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
+	var before := _resources_of(owner) if ctx.trace != null or track_payment else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
+	if track_payment:
+		rc.paid_positive = _spent(before, _resources_of(owner)).values().any(func(v): return v > 0)
 	if ctx.trace != null:
 		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),
 			"kind": String(rc.kind), "parent": rc.parent, "spent": _spent(before, _resources_of(owner))})
@@ -159,6 +162,8 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid, "side": owner.side}
 	ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
 	rc.fire_seq = seq
+	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
+		rc.opponent().mirror.register(rc)
 
 
 ## P04-4：效果在这一下的因果里放（效果发出的事件都挂在它下面）。没发出手事件的（buff、套装规则、被 292 拦下的）挂在父事件下；都没有就不挂
@@ -168,6 +173,8 @@ static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) 
 		ctx.push_cause(at, rc.root if rc.root >= 0 else at)
 	for effect in effects:
 		(effect as Effect).apply(rc)
+	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
+		rc.opponent().mirror.paid.erase(rc.fire_seq)
 	if at >= 0:
 		ctx.pop_cause()
 
@@ -292,6 +299,7 @@ static func call_linked(driver: RuleContext) -> bool:
 		(cost as Cost).pay(rc)
 	rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
 	rec["spent"] = _spent(before, _resources_of(owner))
+	rc.paid_positive = rec["spent"].values().any(func(v): return v > 0)
 	rec["paid_state"] = _state_delta(state1, rt.state)
 	if ctx.trace != null:
 		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),

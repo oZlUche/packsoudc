@@ -10,6 +10,10 @@
 class_name DamagePacket
 extends RefCounted
 
+var fire_seq := -1
+var mirror_before := 0
+var mirror_after := 0
+
 #region 输入，创建后不再改
 var type: StringName = DamageTypes.PHYSICAL
 ## 原始值，尚未经过任何削减

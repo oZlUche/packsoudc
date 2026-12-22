@@ -791,6 +791,10 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("steps") and e.side < _overlays.size():
 					_overlays[e.side].note_step(e.get_int(&"uid"), e.get_int(&"next"), e.get_int(&"steps"))     # 175：法杖轮读到第几颗
 		BattleEvent.EFFECT_RESOLVED:
+			if e.get_name(&"effect") == MagusMirror.EFFECT:
+				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
+					_panels[e.side].popup_text(MagusMirror.message(e), Color.SKY_BLUE, _popup_scale())
+				return
 			if e.get_name(&"effect") == BattleEvent.EFFECT_CLOCK_VENT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					if e.get_name(&"phase") == &"hold" and e.get_int(&"request") == 2:

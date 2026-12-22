@@ -2,6 +2,9 @@
 class_name CombatantSpec
 extends RefCounted
 
+var magus_mirror := false
+var magus_short := false
+
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
 ##

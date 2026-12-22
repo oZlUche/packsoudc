@@ -128,6 +128,7 @@ const Signs := preload("res://ui/game/core_signs.gd")
 var _sign_text := ""
 var _rack_button: Button = null
 var _clock_vent_button: Button = null
+var _magus_lamp_button: Button = null
 
 
 func _init_station() -> void:
@@ -148,6 +149,7 @@ func _init_station() -> void:
 func _sync_station() -> void:
 	_sync_rack()
 	_sync_clock_vent()
+	_sync_magus_lamp()
 	if not HourglassStation.visible_to_player(_run):
 		_view.hourglass_station = {}
 		return
@@ -394,6 +396,67 @@ func use_clock_vent() -> bool:
 	return true
 
 
+func _init_magus_lamp() -> void:
+	if _magus_lamp_button != null:
+		return
+	_magus_lamp_button = _button(MagusLamp.action_text(), use_magus_lamp, 20)
+	_magus_lamp_button.name = "MagusLamp"
+	add_child(_magus_lamp_button)
+	_magus_lamp_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_magus_lamp_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_magus_lamp_button.offset_top = -366.0
+	_magus_lamp_button.offset_bottom = -312.0
+	_magus_lamp_button.hide()
+
+
+func _sync_magus_lamp() -> void:
+	if _run == null or _view == null:
+		return
+	if _magus_lamp_button == null:
+		_init_magus_lamp()
+	if not MagusLamp.visible_to_player(_run):
+		_view.magus_lamp = {}
+		if _magus_lamp_button != null:
+			_magus_lamp_button.hide()
+		return
+	var used: bool = _run.magus_lamp_used
+	var label := UiText.pick({"zh": "已改接", "en": "Patched"}) if used else UiText.pick({"zh": "失明灯架", "en": "Lamp"})
+	_view.magus_lamp = {"id": _run.magus_lamp_node, "used": used, "label": label}
+	if _magus_lamp_button == null:
+		return
+	_magus_lamp_button.text = MagusLamp.used_text() if used else MagusLamp.action_text()
+	var here: MapNode = _run.current_node()
+	var show_button: bool = false
+	if here != null and not used and here.id == _run.magus_lamp_node:
+		show_button = MagusLamp.can_activate(_run) and not _view.hopping() and _map_available()
+	_magus_lamp_button.visible = show_button
+	if show_button:
+		_magus_lamp_button.disabled = not flow.writable()
+
+
+func _magus_lamp_ready() -> bool:
+	if _run == null or _magus_lamp_button == null:
+		return false
+	if _run.magus_lamp_node < 0 or _run.magus_lamp_used:
+		return false
+	if not _map_available() or _view.hopping() or _coach != null:
+		return false
+	return MagusLamp.can_activate(_run)
+
+
+func use_magus_lamp() -> bool:
+	if not _magus_lamp_ready():
+		return false
+	if not flow.use_magus_lamp():
+		return false
+	_hud_host.notice(MagusLamp.used_text())
+	_say(MagusLamp.used_text())
+	if _magus_lamp_button != null:
+		_magus_lamp_button.hide()
+	_sync_station()
+	return true
+
+
 func _process(_delta: float) -> void:
 	_show_sign()
 	if _run != null and _run.clock_vent_node >= 0 and _view != null:
@@ -401,6 +464,11 @@ func _process(_delta: float) -> void:
 			_sync_clock_vent()
 		if _clock_vent_button != null:
 			_clock_vent_button.visible = _clock_vent_ready()
+	if _run != null and _run.magus_lamp_node >= 0 and _view != null:
+		if MagusLamp.visible_to_player(_run) == _view.magus_lamp.is_empty():
+			_sync_magus_lamp()
+		if _magus_lamp_button != null:
+			_magus_lamp_button.visible = _magus_lamp_ready()
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
 	if _station_button != null:

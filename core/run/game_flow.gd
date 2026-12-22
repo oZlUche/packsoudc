@@ -2523,6 +2523,13 @@ func use_clock_vent_station() -> bool:
 	return true
 
 
+func use_magus_lamp() -> bool:
+	if screen != Screen.MAP or run == null or not MagusLamp.activate(run):
+		return false
+	save()
+	return true
+
+
 ## Q44：原地休整的当前预览。界面按它显示倒计时变化、时间耗尽与将关闭的出口。
 func field_rest_preview() -> Dictionary:
 	return FieldRest.preview(run) if run != null else {"visible": false, "enabled": false, "reason": &"not_on_map"}

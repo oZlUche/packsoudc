@@ -98,6 +98,7 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 		packet.crit = crit
 		packet.pure = pure
 		packet.origin = origin_of(ctx)     # 435
+		packet.fire_seq = ctx.fire_seq
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true
@@ -111,6 +112,7 @@ static func true_hit(ctx: RuleContext, raw: int) -> void:
 		return
 	var packet := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, ctx.owner.side, ctx.source_uid(), route_of(ctx))
 	packet.pure = true
+	packet.fire_seq = ctx.fire_seq
 	DamageResolver.resolve(ctx.battle, packet)
 
 
