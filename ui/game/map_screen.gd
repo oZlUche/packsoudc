@@ -126,6 +126,7 @@ func _init_caravan() -> void:
 
 const Signs := preload("res://ui/game/core_signs.gd")
 var _sign_text := ""
+var _rack_button: Button = null
 
 
 func _init_station() -> void:
@@ -144,6 +145,7 @@ func _init_station() -> void:
 
 
 func _sync_station() -> void:
+	_sync_rack()
 	if not HourglassStation.visible_to_player(_run):
 		_view.hourglass_station = {}
 		return
@@ -268,6 +270,67 @@ func use_hourglass_station() -> bool:
 	return true
 
 
+func _init_rack() -> void:
+	if _rack_button != null:
+		return
+	_rack_button = _button(GuardianRack.action_text(), use_guardian_rack, 20)
+	_rack_button.name = "GuardianRack"
+	add_child(_rack_button)
+	_rack_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_rack_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_rack_button.offset_top = -366.0
+	_rack_button.offset_bottom = -312.0
+	_rack_button.hide()
+
+
+func _sync_rack() -> void:
+	if _run == null or _view == null:
+		return
+	if _rack_button == null:
+		_init_rack()
+	if not GuardianRack.visible_to_player(_run):
+		_view.guardian_rack = {}
+		if _rack_button != null:
+			_rack_button.hide()
+		return
+	var used: bool = _run.guardian_rack_used
+	var label := UiText.pick({"zh": "已卸扣", "en": "Unlatched"}) if used else UiText.pick({"zh": "铆钉架", "en": "Rivet rack"})
+	_view.guardian_rack = {"id": _run.guardian_rack_node, "used": used, "label": label}
+	if _rack_button == null:
+		return
+	_rack_button.text = GuardianRack.used_text() if used else GuardianRack.action_text()
+	var here: MapNode = _run.current_node()
+	var show_button: bool = false
+	if here != null and not used and here.id == _run.guardian_rack_node:
+		show_button = GuardianRack.can_activate(_run) and not _view.hopping() and _map_available()
+	_rack_button.visible = show_button
+	if show_button:
+		_rack_button.disabled = not flow.writable()
+
+
+func _rack_ready() -> bool:
+	if _run == null or _rack_button == null:
+		return false
+	if _run.guardian_rack_node < 0 or _run.guardian_rack_used:
+		return false
+	if not _map_available() or _view.hopping() or _coach != null:
+		return false
+	return GuardianRack.can_activate(_run)
+
+
+func use_guardian_rack() -> bool:
+	if not _rack_ready():
+		return false
+	if not flow.use_guardian_rack():
+		return false
+	_hud_host.notice(GuardianRack.used_text())
+	_say(GuardianRack.used_text())
+	if _rack_button != null:
+		_rack_button.hide()
+	_sync_station()
+	return true
+
+
 func _process(_delta: float) -> void:
 	_show_sign()
 	if _trade_button != null:
@@ -316,6 +379,7 @@ func _show_sign() -> void:
 		if text in layer.lines() or text in layer.pending():
 			_sign_text = text
 			_run.sign_shown = next
+			_sync_station()
 
 
 func _trade_ready() -> bool:
@@ -376,6 +440,8 @@ func pick_spawn(id: int) -> bool:
 		_init_caravan()
 	if _station_button == null:
 		_init_station()
+	if _rack_button == null:
+		_init_rack()
 	if _field_rest_button == null:
 		_init_field_rest()
 	_view.current_id = id

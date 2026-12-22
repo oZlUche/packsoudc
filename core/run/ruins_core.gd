@@ -105,15 +105,103 @@ static func build(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictiona
 	elif guardian_content.is_empty():
 		return magus_content
 	elif magus_content.is_empty():
-		return guardian_content
+		return _with_guardian_reserve(run, n, guardian_content, gear)
 
 	var select_rng := RandomNumberGenerator.new()
 	select_rng.seed = hash("ruins:%d:%d:select" % [run.run_seed, n.id])
 	var weight: int = guardian_weight(seen)
 	var roll: int = select_rng.randi_range(1, 100)
 	if roll <= weight:
-		return guardian_content
+		return _with_guardian_reserve(run, n, guardian_content, gear)
 	return magus_content
+
+
+const GUARDIAN_ARMOR_ATTEMPTS := 2
+
+
+static func _with_guardian_reserve(run: RunState, n: MapNode, content: Dictionary, gear: DifficultyDef) -> Dictionary:
+	if content.is_empty() or String(content.get("enemy", "")) != "core_guardian":
+		return content
+	if gear == null or gear.level != 0:
+		return content
+	var spec: CombatantSpec = EnemyKit.spec_of(content, run.enemies, run.pool, run.items, true)
+	if spec == null:
+		run.guardian_reserve_reason = "compile_failed"
+		return content
+	var armor: int = GuardianReserve.opening_armor_points(spec)
+	if GuardianReserve.reserve_points_for(armor) > 0:
+		run.guardian_reserve_reason = ""
+		return GuardianReserve.attach_plan(content, armor)
+	return _try_armored_guardian(run, n, content, gear, armor)
+
+
+static func _try_armored_guardian(
+	run: RunState, n: MapNode, original: Dictionary, gear: DifficultyDef, original_armor: int
+) -> Dictionary:
+	if run.pool == null or run.enemies == null or run.items == null:
+		run.guardian_reserve_reason = "missing_content"
+		return original
+	var matching_entry: EnemyPoolEntry = null
+	for entry in run.pool.entries:
+		if entry != null and entry.weight > 0.0 and entry.enemy == &"core_guardian" and (&"core" in entry.node_types):
+			matching_entry = entry
+			break
+	if matching_entry == null:
+		run.guardian_reserve_reason = "no_guardian_pool_entry"
+		return original
+	var entry_copy: EnemyPoolEntry = matching_entry.duplicate(true) as EnemyPoolEntry
+	var local_pool: EnemyPool = run.pool.duplicate() as EnemyPool
+	var entries: Array[EnemyPoolEntry] = [entry_copy]
+	local_pool.entries = entries
+	var depth: float = float(EnemyPlacer.depths_of(run.map).get(n.id, 0.0))
+	var original_strength: int = int(original.get("strength", 0))
+	var original_count: int = _combat_item_count(original, run.items)
+	for attempt in GUARDIAN_ARMOR_ATTEMPTS:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash("ruins:q115:guardian:%d:%d:%d" % [run.run_seed, n.id, attempt])
+		var result: Dictionary = EnemyPlacer.place_one(
+			n, local_pool, run.enemies, run.items, depth, run.chapter.difficulty, run.scale_id(),
+			rng, {}, run.carry_rule, run.bag_pool, gear
+		)
+		var raw_content: Variant = result.get("content", null)
+		if not (raw_content is Dictionary):
+			continue
+		var candidate: Dictionary = raw_content as Dictionary
+		if String(candidate.get("enemy", "")) != "core_guardian":
+			continue
+		if int(candidate.get("strength", 0)) != original_strength:
+			continue
+		if not valid(run, candidate):
+			continue
+		if _combat_item_count(candidate, run.items) != original_count:
+			continue
+		var candidate_spec: CombatantSpec = EnemyKit.spec_of(candidate, run.enemies, run.pool, run.items, true)
+		if candidate_spec == null:
+			continue
+		var armor: int = GuardianReserve.opening_armor_points(candidate_spec)
+		if GuardianReserve.reserve_points_for(armor) <= 0:
+			continue
+		run.guardian_reserve_reason = ""
+		run.guardian_original = original
+		return GuardianReserve.attach_plan(candidate, armor)
+	run.guardian_reserve_reason = "no_legal_armored_loadout" if original_armor <= 0 else "no_divisible_armor_loadout"
+	push_warning("RuinsCore: 核心守卫无合法可分护甲配装（%s），保留原配装" % run.guardian_reserve_reason)
+	return original
+
+
+static func _combat_item_count(content: Dictionary, items: ItemDatabase) -> int:
+	var count: int = 0
+	for raw in content.get("items", []):
+		if not (raw is Dictionary):
+			continue
+		var entry: Dictionary = raw as Dictionary
+		if bool(entry.get("carried", false)):
+			continue
+		var def: ItemDef = items.get_def(StringName(String(entry.get("id", ""))))
+		if def == null or def.is_bag:
+			continue
+		count += 1
+	return count
 
 
 static func valid(run: RunState, content: Dictionary) -> bool:
