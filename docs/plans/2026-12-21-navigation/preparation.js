@@ -47,16 +47,27 @@ const inventory=[
  {"id": "rope_coil", "name": "麻绳卷", "shape": ["1"], "weight": 1, "weapon": false, "category": "材料"}
 ];
 const maps=[
- {name:'魔法废墟',labels:['西侧入口','东侧入口','南侧入口'],
- positions:[[17,38],[83,38],[50,84],[34,23],[66,23],[34,58],[66,58],[50,68],[50,33],[50,51]],
- links:[[0,3],[0,5],[1,4],[1,6],[2,7],[3,8],[4,8],[5,7],[6,7],[5,9],[6,9],[7,9],[8,9]]},
- {name:'机关沙漏',labels:['西北入口','东北入口','南侧入口'],
- positions:[[18,19],[82,19],[50,86],[37,28],[63,28],[31,67],[69,67],[50,72],[50,35],[50,54]],
- links:[[0,3],[1,4],[2,7],[3,8],[4,8],[5,7],[6,7],[7,9],[8,9]]}
+ {name:'魔法废墟',form:'环形路线',labels:['西侧入口','东侧入口','南侧入口'],entryHint:['首个节点：搜索','首个节点：商店','首个节点：战斗'],
+ positions:[[17,38],[83,38],[50,87],[31,26],[69,26],[28,60],[72,60],[50,70],[50,29],[50,49],[39,42],[61,42],[38,58],[62,58],[50,14],[24,75],[76,75]],
+ types:['entry','entry','entry','search','shop','fight','rest','fight','search','core','fight','search','shop','fight','rest','search','fight'],
+ links:[[0,3],[0,5],[1,4],[1,6],[2,7],[3,8],[4,8],[5,7],[6,7],[3,10],[4,11],[5,12],[6,13],[7,12],[7,13],[8,10],[8,11],[10,9],[11,9],[12,9],[13,9],[3,14],[14,4],[5,15],[15,7],[7,16],[16,6]]},
+ {name:'机关沙漏',form:'两端汇入中央',labels:['西北入口','东北入口','南侧入口'],entryHint:['首个节点：战斗','首个节点：搜索','首个节点：休息'],
+ positions:[[17,17],[83,17],[50,88],[31,29],[69,29],[26,68],[74,68],[50,75],[50,37],[50,54],[18,44],[82,44],[39,68],[61,68],[31,86],[69,86],[50,15]],
+ types:['entry','entry','entry','fight','search','shop','fight','rest','fight','core','search','shop','fight','search','fight','rest','search'],
+ links:[[0,3],[1,4],[2,7],[3,8],[4,8],[3,10],[4,11],[10,8],[11,8],[8,9],[9,12],[9,13],[5,12],[6,13],[5,7],[6,7],[12,7],[13,7],[5,14],[14,7],[7,15],[15,6],[3,16],[16,4]]}
 ];
-const difficulties=[{name:'普通',detail:'使用普通挑战规则。'},{name:'进阶一',detail:'普通敌人的装备档次上限提高一档。'}];
+const sizes=['小型','中型','大型'];
+const difficulties=[
+ {name:'普通',detail:'使用普通挑战规则。'},
+ {name:'进阶一',title:'敌人装备更好',detail:'普通敌人的装备档次上限提高一档。'},
+ {name:'进阶二',title:'越深侵蚀越重',detail:'侵蚀开始蔓延。进入侵蚀越深的地点，损失的体力越多。'},
+ {name:'进阶三',title:'猎手循迹追来',detail:'猎手会循迹追来。走得越久，遇到的猎手可能越强。',unlock:'在进阶二成功撤离后开放。'}
+];
+const mapSymbols={search:'搜',shop:'商',fight:'战',rest:'休',core:'核心'};
+let reviewLevel=null;
+
 const steps=['角色与开局选择','配置随身道具','地图、难度与出生点'];
-const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,level:0,spawn:null};
+const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,size:1,level:0,spawn:null};
 let page=0,visited=0,holding=null,returned=[],feedback='',prepPanel='role';
 const stockSize={width:10,height:8};
 const stockPages=2;
@@ -232,30 +243,51 @@ function changeCharacter(index){
  draft.gear=keep;
 }
 
+function mapLimit(){return [11,14,17][draft.size];}
 function miniature(map){
  const pos=(x,y)=>`left:${x}%;top:${y}%`;
- const nodes=map.positions.map(([x,y],i)=>{
-  if(i<map.labels.length)return `<button class="flag ${draft.spawn===i?'active':''}" data-spawn="${i}" aria-pressed="${draft.spawn===i}" style="${pos(x,y)}">${map.labels[i]}</button>`;
-  return i===map.positions.length-1?`<span class="map-core" style="${pos(x,y)}">核心</span>`:`<span class="map-node" style="${pos(x,y)}" aria-hidden="true"></span>`;
+ const limit=mapLimit();
+ const nodes=map.positions.slice(0,limit).map(([x,y],i)=>{
+  if(i<map.labels.length)return `<button class="flag ${draft.spawn===i?'active':''}" data-spawn="${i}" aria-label="选择${map.labels[i]}" aria-pressed="${draft.spawn===i}" style="${pos(x,y)}">${map.labels[i]}</button>`;
+  const kind=map.types[i];
+  return `<span class="map-node node-${kind}" style="${pos(x,y)}" aria-hidden="true">${mapSymbols[kind]}</span>`;
  }).join('');
- const paths=map.links.map(([from,to])=>{
+ const paths=map.links.filter(([from,to])=>from<limit&&to<limit).map(([from,to])=>{
   const [x,y]=map.positions[from], [tx,ty]=map.positions[to];
-  return `<span class="path" data-line="${[x,y,tx,ty]}" style="${pos(x,y)}" aria-hidden="true"></span>`;
+  const chosen=from===draft.spawn||to===draft.spawn;
+  return `<span class="path ${chosen?'chosen':''}" data-line="${[x,y,tx,ty]}" style="${pos(x,y)}" aria-hidden="true"></span>`;
  }).join('');
- return `<div class="map" aria-label="地图节点示意">${paths+nodes}</div>`;
+ return `<div class="map map-${draft.map}" aria-label="${map.name}路线示意">${paths+nodes}</div>`;
+}
+function difficultyPanel(){
+ const inspecting=reviewLevel??draft.level;
+ const current=difficulties[inspecting];
+ const options=difficulties.map((entry,i)=>`<button class="${i===draft.level?'active':i===reviewLevel?'reviewing':''}" data-level="${i}" aria-pressed="${i===draft.level}">${entry.name}${entry.unlock?'<small>未解锁</small>':''}</button>`).join('');
+ const activeRules=difficulties.slice(1,inspecting);
+ return `<div class="difficulty-options" role="group" aria-label="难度">${options}</div>
+ <div class="difficulty-details" aria-live="polite">
+  <small>${current.unlock?'预览 · '+current.name:inspecting?'本级新增':'普通难度'}</small>
+  <h3>${current.title||'基础规则'}</h3><p>${current.detail}</p>
+  ${activeRules.length?`<small class="inherited-label">同时保留</small><ul>${activeRules.map(rule=>'<li>'+rule.title+'</li>').join('')}</ul>`:''}
+  ${current.unlock?`<p class="locked-note">${current.unlock} 本次仍选 ${difficulties[draft.level].name}。</p>`:''}
+ </div>`;
 }
 function routePage(){
  const map=currentMap();
+ const spawn=draft.spawn==null?null:map.labels[draft.spawn];
+ const mapOptions=maps.map((entry,i)=>`<button data-map="${i}" aria-pressed="${i===draft.map}" class="${i===draft.map?'active':''}"><b>${entry.name}</b><small>${entry.form}</small></button>`).join('');
+ const sizesBar=sizes.map((size,i)=>`<button data-size="${i}" aria-pressed="${i===draft.size}" class="${i===draft.size?'active':''}">${size}</button>`).join('');
  return `<article class="layout route">
- <section class="route-side"><h2 class="panel-heading">出征路线</h2>
- ${select('地图','map',maps.map(entry=>entry.name),draft.map)}
- ${select('难度','level',difficulties.map(entry=>entry.name),draft.level)}
- <small>${difficulties[draft.level].detail}</small>
- <small>进阶二需在进阶一成功撤离后开放。</small>
- ${feedback?`<p class="revalidate">${feedback}</p>`:''}</section>
- <section class="map-panel"><div class="line panel-heading"><h2>${map.name}</h2><i></i><small>路线示意</small></div>${miniature(map)}<div class="map-footer"><b>出生点</b><span>${draft.spawn==null?'在地图上选择一个入口':map.labels[draft.spawn]}</span></div></section>
- </article>`;
+ <section class="route-side"><h2 class="panel-heading">地图</h2><div class="map-options" role="group" aria-label="地图">${mapOptions}</div>
+ <h2 class="difficulty-heading">难度</h2>${difficultyPanel()}</section>
+ <section class="map-panel">
+ <div class="line panel-heading"><h2>${map.name}</h2><small>路线示意</small><i></i><div class="line map-sizes" role="group" aria-label="地图规模">${sizesBar}</div></div>
+ ${miniature(map)}
+ <div class="map-footer"><div class="spawn-readout" role="status"><small>出生点</small><b>${spawn||'尚未选择'}</b><span>${spawn?map.entryHint[draft.spawn]:feedback||'点击地图上的入口'}</span></div>
+ <div class="map-legend" aria-label="预览图例">${Object.entries(mapSymbols).filter(([key])=>key!=='core').map(([key,mark])=>`<span><b class="node-${key}">${mark}</b>${{search:'搜索',shop:'商店',fight:'战斗',rest:'休息'}[key]}</span>`).join('')}</div></div>
+ </section></article>`;
 }
+
 function donePage(){
  const map=currentMap(),role=currentRole();
  return `<section class="review"><h2>本次出征</h2><p>${role.name}　·　${draft.gear.length} 件随身道具　·　${draft.cash} 金币</p><p>${map.name}　·　${difficulties[draft.level].name}　·　${map.labels[draft.spawn]}</p><button data-step="2">返回修改</button></section>`;
@@ -327,6 +359,18 @@ app.addEventListener('click',event=>{
   holding=null;
  }else if(data.remove!=null){
   draft.gear=draft.gear.filter(entry=>entry.item!==Number(data.remove));
+ }else if(data.map!=null||data.size!=null){
+  const field=data.map!=null?'map':'size';
+  const value=Number(data[field]);
+  if(draft[field]===value)return;
+  draft[field]=value;draft.spawn=null;
+  feedback=field==='map'?'地图已更换，请重新选入口。':'地图规模已更换，请重新选入口。';
+  choiceFocus=`[data-${field}="${value}"]`;
+ }else if(data.level!=null){
+  const level=Number(data.level);
+  if(difficulties[level].unlock)reviewLevel=level;
+  else{draft.level=level;reviewLevel=null;}
+  choiceFocus=`[data-level="${level}"]`;
  }else if(data.spawn!=null){
   draft.spawn=Number(data.spawn);feedback='';
  }else if(!choiceFocus)return;
@@ -341,11 +385,6 @@ app.addEventListener('change',event=>{
   event.target.value=draft.cash;
   return;
  }
- if(!['map','level'].includes(id))return;
- if(id==='map'&&draft.map!==Number(value)){
-  draft.spawn=null;feedback='地图已更换，请重新选择出生点。';
- }
- draft[id]=Number(value);render();app.querySelector('#'+id)?.focus({preventScroll:true});
 });
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return;
@@ -357,6 +396,10 @@ function fit(){
  const wrap=document.querySelector('#wrap');wrap.style.width=1440*k+'px';wrap.style.height=810*k+'px';app.style.transform='scale('+k+')';
 }
 const gearExample=new URLSearchParams(location.search).get('gear');
-if(gearExample==='near-full'||gearExample==='returned')showGearExample(gearExample);
+const routeExample=new URLSearchParams(location.search).get('route');
+if(routeExample==='ruins'||routeExample==='hourglass'){
+ showGearExample('near-full');
+ draft.map=routeExample==='hourglass'?1:0;draft.level=1;go(2);
+}else if(gearExample==='near-full'||gearExample==='returned')showGearExample(gearExample);
 else render();
 fit();addEventListener('resize',fit);
