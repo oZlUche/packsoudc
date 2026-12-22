@@ -2,23 +2,31 @@ extends VBoxContainer
 
 signal edit_requested(id: StringName, target: int)
 signal plot_requested(plot: int)
+signal locate_requested(stall_id: StringName, id: StringName, slot: int, market_seed: int)
 
 var rows := UiTheme.vbox(4)
 var scroll := ScrollContainer.new()
+var summary: WishBatchSummary = null
 
 
 func _init() -> void:
 	var title := UiTheme.label(Label.new(), 15)
 	title.text = UiText.pick({"zh":"心愿 · 各项独立估算，不预留金币或仓位", "en":"Wishes · Separate estimates, no coins or space reserved"})
 	add_child(title)
+	summary = WishBatchSummary.new()
+	summary.locate_requested.connect(_relay_locate)
+	var content := UiTheme.vbox(4)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(summary)
 	scroll.custom_minimum_size.y = 94
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(rows)
+	content.add_child(rows)
+	scroll.add_child(content)
 
 
-func show_plan(plan: Array) -> void:
+func show_plan(plan: Array, batch: Dictionary = {}) -> void:
 	for child in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
@@ -64,6 +72,7 @@ func show_plan(plan: Array) -> void:
 			go.name = "PlotLink_%d" % plot
 			go.tooltip_text = UiText.pick({"zh":"前往这片苗圃", "en":"Open this nursery plot"})
 			row.add_child(go)
+	summary.show_batch(batch)
 
 
 static func describe(e: Dictionary) -> String:
@@ -122,6 +131,14 @@ static func _append_offer(text: String, q: Dictionary) -> String:
 	if q.funds:
 		text += UiText.pick({"zh":" · 金币不足", "en":" · Insufficient coins"})
 	return text
+
+
+func batch_summary() -> WishBatchSummary:
+	return summary
+
+
+func _relay_locate(stall_id: StringName, id: StringName, slot: int, market_seed: int) -> void:
+	locate_requested.emit(stall_id, id, slot, market_seed)
 
 
 func _open_plot(plot: int) -> void:
