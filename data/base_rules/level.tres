@@ -83,6 +83,13 @@ cards = {
 "qual": false,
 "role_text": "生命低于一半时，每选一次使战斗中受到的治疗增加百分之十。"
 },
+"card_brutus_swing": {
+"character": "brutus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "占至少四格的武器自主发动时，每层返还实付耐力的百分之八，最多五层。"
+},
 "card_carry": {
 "kind": "explore"
 },
@@ -123,6 +130,13 @@ cards = {
 "max": 0,
 "qual": false,
 "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+},
+"card_marcus_march": {
+"character": "marcus",
+"kind": "explore",
+"max": 5,
+"qual": false,
+"role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
 },
 "card_mechanist_bidirectional": {
 "character": "mechanist",

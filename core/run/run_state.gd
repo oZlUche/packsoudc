@@ -821,6 +821,17 @@ func buff_context() -> RunContext:
 	var meal := MealModule.of(self)     # 355：灰灯食堂的那一锅（饱腹没了就不加）
 	if meal != null:
 		meal.modify(ctx)
+	# 马库斯「行军」：所有信仰；装备（weapon、shield、armor）每层减 5%，五层封顶，乘在原操练之后。
+	if character_id == &"marcus":
+		var lv := LevelModule.of(self)
+		if lv != null and not lv.paused:
+			var layers := mini(5, lv.count_of(&"card_marcus_march"))
+			if layers > 0:
+				ctx.weight_pct.append({
+					"tags": [&"weapon", &"shield", &"armor"],
+					"percent": -5 * layers,
+					"multiply": true,
+				})
 	return ctx
 
 

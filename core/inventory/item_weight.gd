@@ -63,7 +63,8 @@ static func total(c: ItemContainer) -> int:
 
 
 ## 256（马库斯「操练」）：按标签打折之后的总重 —— [param rules] 是 [member RunContext.weight_pct]（`[{tags, percent}]`），
-## 一件命中几条就把那几条的百分数相加（133：乘算相加不相乘），按件乘完再求和、最后取整一次。空表 = [method total]
+## 一件命中几条就把那几条的百分数相加（133：乘算相加不相乘）；带 `multiply: true` 的规则（马库斯「行军」）在普通百分数之后相乘。
+## 按件算完再求和、最后取整一次。空表 = [method total]
 static func total_scaled(c: ItemContainer, rules: Array) -> int:
 	if rules.is_empty():
 		return total(c)
@@ -71,7 +72,8 @@ static func total_scaled(c: ItemContainer, rules: Array) -> int:
 	if c == null:
 		return 0
 	for inst in c.items():
-		sum += float(of_in(inst as ItemInstance, c)) * (100 + percent_of((inst as ItemInstance).def, rules)) / 100.0
+		var item := inst as ItemInstance
+		sum += float(of_in(item, c)) * _scale_factor(item.def, rules)
 	return roundi(sum)
 
 
@@ -88,11 +90,34 @@ static func percent_of(def: ItemDef, rules: Array) -> int:
 	return pct
 
 
-## 256：悬浮窗脚注用的这一件的重量（打了折的四舍五入）
+## 普通规则先相加，multiply 规则再逐条相乘。
+static func _scale_factor(def: ItemDef, rules: Array) -> float:
+	var additive := 0
+	var multiplier := 1.0
+	if def == null:
+		return multiplier
+	for r in rules:
+		var rule := r as Dictionary
+		var matched := false
+		for tag in rule.get("tags", []):
+			if def.has_tag(StringName(tag)):
+				matched = true
+				break
+		if not matched:
+			continue
+		if bool(rule.get("multiply", false)):
+			multiplier *= (100.0 + float(int(rule.get("percent", 0)))) / 100.0
+		else:
+			additive += int(rule.get("percent", 0))
+	return (100.0 + float(additive)) / 100.0 * multiplier
+
+
+## 256：悬浮窗脚注用的这一件的重量（与总重同一套折扣，单件末尾四舍五入）
 static func of_in_scaled(inst: ItemInstance, c: ItemContainer, rules: Array) -> int:
 	var w := of_in(inst, c)
-	var pct := percent_of(inst.def, rules) if inst != null else 0
-	return w if pct == 0 else roundi(float(w) * (100 + pct) / 100.0)
+	if inst == null or rules.is_empty():
+		return w
+	return roundi(float(w) * _scale_factor(inst.def, rules))
 
 
 ## 209：放在 [param c] 上的这一件有多重 —— 整件在一个包里就乘包的 [member ItemDef.bag_weight_mult]（四舍五入），其余同 [method of]

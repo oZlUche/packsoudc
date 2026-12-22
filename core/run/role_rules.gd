@@ -35,6 +35,11 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var fury_layers := lv.count_of(&"card_brutus_fury")
 			if fury_layers > 0:
 				spec.brutus_fury = fury_layers
+			var swing_layers := lv.count_of(&"card_brutus_swing")
+			if swing_layers > 0 and run.board != null:
+				for it: ItemInstance in run.board.items():
+					if it.def.has_tag(&"weapon") and it.def.cell_count() >= 4:
+						spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
 	if run.character_id == &"astrologer":
 		_chart(run, spec)
 		_elements(run, spec)
