@@ -94,6 +94,8 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			dmg *= victim.stacks_of(per_target_stack)
 		if dmg <= 0:
 			continue
+		if ctx.marcus_bonus > 0 and not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
+			dmg += roundi(dmg * ctx.marcus_bonus / 100.0)
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure

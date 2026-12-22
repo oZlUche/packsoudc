@@ -37,6 +37,8 @@ var on_node_event: Callable = Callable()
 ## 134：进点前的闸门 `Callable(intent: MoveIntent, first_visit: bool) -> bool`。人挪到点上、惩罚结算完、点的事发生**之前**问一声，
 ## 返回 true = 先挂起这次进点（[member held]），由持有方之后 [method finish_arrival] 接着进、或 [method cancel_arrival] 取消。没设 = 不挂
 var arrival_gate: Callable = Callable()
+## 只在闸门放行后发出，早于地点事件。旅程首次登记与节点未访问分别传递。
+signal entering(intent: MoveIntent, fresh: bool, first_visit: bool)
 ## 134：挂起的进点 `{"intent": MoveIntent, "first": bool}`；空 = 没有。跟着存档
 var held: Dictionary = {}
 
@@ -136,7 +138,9 @@ func apply(intent: MoveIntent) -> bool:
 
 ## 5. 节点事件：只在头一回踩上时；然后发 moved
 func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool) -> void:
+	var fresh := not arrivals.has(intent.to_id)
 	exploration += register_arrival(intent, arrivals)
+	entering.emit(intent, fresh, first_visit)
 	if first_visit:
 		if on_node_event.is_valid():
 			on_node_event.call(dest)

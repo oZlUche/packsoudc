@@ -518,6 +518,13 @@ func _arrived_again(id: int) -> void:
 		events.offer_chest(map.get_node(id))
 
 
+func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
+	if character_id == &"brutus":
+		preload("res://core/run/brutus_road.gd").arrive(self, intent, fresh)
+	elif character_id == &"astrologer":
+		preload("res://core/run/star_visits.gd").arrive(self, intent, first_visit)
+
+
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
 ## 有猎手够得着（开打前的事件屏排上了）就挂起这次进点，等那一场了结后 [method resume_arrival] 接着进；输给驱逐档的取消（视为没进）
 func _arrival_gate(_intent: MoveIntent, _first_visit: bool) -> bool:
@@ -1896,11 +1903,16 @@ func _wire_events() -> void:
 	events.bind(travel)
 	# 进入的那一次检查插在节点事件前面（bind 把 handle 挂上了，这里再包一层）
 	travel.on_node_event = _on_arrive
+	travel.entering.connect(_role_arrival)
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
 		map.layout_meta.erase("ward_due")
+		if character_id == &"brutus":
+			preload("res://core/run/brutus_road.gd").consume(self)
+		elif character_id == &"astrologer":
+			preload("res://core/run/star_visits.gd").consume(self)
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()

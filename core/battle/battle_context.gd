@@ -95,6 +95,33 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for rt in ctx.sides:
 		(rt as CombatantRuntime).bind_context(ctx)
 	ctx.refresh_event_index()
+	# 拾光：对持有 glimmer_pct 的一方，按其原定时最早自主武器缩短首次等待
+	for rt in ctx.sides:
+		var owner := rt as CombatantRuntime
+		if owner.glimmer_pct <= 0:
+			continue
+		var best_t := 9223372036854775807
+		var best_rt: RuleRuntime = null
+		for rule_rt in owner.rules:
+			var rrt := rule_rt as RuleRuntime
+			if rrt.source_uid == 0 or rrt.rule == null or not rrt.rule.is_valid() or owner.stopped_uids.has(rrt.source_uid) or not rrt.rule.trigger.is_self_driven():
+				continue
+			if not owner.tags_of(rrt.source_uid).has(&"weapon"):
+				continue
+			if not rrt.rule.cadence is CooldownCadence:
+				continue
+			var t := rrt.rule.cadence.next_time(RuleContext.create(ctx, owner, rrt), 0)
+			if t == Cadence.NEVER:
+				continue
+			if t < best_t or (t == best_t and best_rt != null and rrt.order < best_rt.order):
+				best_t = t
+				best_rt = rrt
+		if best_rt != null:
+			var pct := clampi(int(owner.glimmer_pct), 0, 100)
+			if pct > 0:
+				var reduced := maxi(0, roundi(float(best_t) * (100.0 - float(pct)) / 100.0))
+				best_rt.state[CooldownCadence.READY_AT] = reduced
+
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
