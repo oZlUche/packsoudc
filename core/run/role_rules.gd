@@ -658,3 +658,17 @@ static func swap_sites(run: RunState, first: int, second: int, save: Callable) -
 		meta.erase(key)
 	meta.merge(charges)
 	return false
+
+
+## 引星的路线报价。只读，选择与奖励未开放前不会自动生成星路。
+static func guide_plan(run: RunState, kind: StringName, preferred: int = -1) -> Dictionary:
+	if run == null or run.character_id != &"astrologer" or run.travel == null or run.travel.is_holding():
+		return {}
+	var cd := CountdownModule.of(run)
+	var remaining := -1
+	var delta := Callable()
+	if cd != null and cd.has_countdown() and not cd.paused:
+		remaining = cd.left()
+		delta = cd.spent_delta
+	var funds := run.wallet.balance if run.wallet != null else 0
+	return preload("res://core/run/star_guide.gd").plan(run.travel, kind, remaining, funds, delta, preferred)

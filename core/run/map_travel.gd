@@ -43,6 +43,7 @@ signal entering(intent: MoveIntent, fresh: bool, first_visit: bool)
 var held: Dictionary = {}
 
 ## 占星师「赴约」：实时层数 provider（CountdownModule 设，不缓存等级）
+var road_provider: Callable
 var appointment_rank_provider: Callable = Callable()
 ## 已经兑现的次数（跟着存档）
 var appointment_used: int = 0
@@ -125,6 +126,10 @@ func apply(intent: MoveIntent) -> bool:
 	last_cost = bill.actions
 	paid_steps = bill.paid
 	distance += int(bill.distance)
+	# 出发负重与已访问状态只在获准移动后、扣费前取一次。
+	var road: Dictionary = {}
+	if road_provider.is_valid():
+		road = road_provider.call(intent, not arrivals.has(intent.to_id), start_total, start_total + last_cost)
 	clock.spend(last_cost, intent.kind)
 	var end_total := clock.total if clock != null else 0
 
@@ -143,6 +148,8 @@ func apply(intent: MoveIntent) -> bool:
 	# 134：进点之前的闸门（猎手战插在这个点的事前面）。挂起了就停在这儿：点不标走过、事不发生、moved 不发。
 	# 赴约：先在 apply 时按前后实差算好返还；正式抵达才兑现；取消就取消，不兑现也不占次数。
 	var appointment := _appointment_refund_data(intent, dest, first_visit, start_total, end_total)
+	if not road.is_empty():
+		appointment = {"road": road, "refund": int(road.refund)}
 	if arrival_gate.is_valid() and bool(arrival_gate.call(intent, first_visit)):
 		held = {"intent": intent, "first": first_visit, "appointment": appointment}
 		return true
@@ -159,6 +166,10 @@ func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool, appointment: 
 		if refund > 0:
 			appointment_refund_countdown += refund
 		appointment_used += 1
+	if appointment.has("road"):
+		var state: Dictionary = graph.layout_meta.get("brutus_refund", {})
+		if preload("res://core/run/brutus_refund.gd").commit(state, appointment.road):
+			graph.layout_meta["brutus_refund"] = state
 	exploration += register_arrival(intent, arrivals)
 	entering.emit(intent, fresh, first_visit)
 	if first_visit:
