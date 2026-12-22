@@ -57,25 +57,16 @@ const maps=[
  links:[[0,3],[1,4],[2,7],[3,8],[4,8],[3,10],[4,11],[10,8],[11,8],[8,9],[9,12],[9,13],[5,12],[6,13],[5,7],[6,7],[12,7],[13,7],[5,14],[14,7],[7,15],[15,6],[3,16],[16,4]]}
 ];
 const sizes=['小型','中型','大型'];
-const difficulties=[
- {"name": "普通"},
- {"name": "进阶一", "title": "敌人装备更好", "detail": "普通敌人的装备档次上限提高一档。", "roman": "Ⅰ", "hp": 10, "stamina": 10},
- {"name": "进阶二", "title": "越深侵蚀越重", "detail": "侵蚀开始蔓延。进入侵蚀越深的地点，损失的体力越多。在进阶一成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅱ", "hp": 20, "stamina": 20},
- {"name": "进阶三", "title": "猎手循迹追来", "detail": "猎手会循迹追来。走得越久，遇到的猎手可能越强。在进阶二成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅲ", "hp": 30, "stamina": 30},
- {"name": "进阶四", "title": "精英装备更好", "detail": "普通敌人的装备上限再提高一档。精英装备上限提高一档，额外携带一件道具。低档敌人也可能使用真实伤害武器。在进阶三成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅳ", "hp": 40, "stamina": 40},
- {"name": "进阶五", "title": "撤离更难", "detail": "休息点减半，不再有付费撤离点。留意免费撤离点的关闭时间。在进阶四成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅴ", "hp": 50, "stamina": 50},
- {"name": "进阶六", "title": "首领更强", "detail": "首领生命上限提高 {boss_hp_percent}%，冷却缩短 {boss_speed_percent}%。在进阶五成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅵ", "hp": 60, "stamina": 60},
- {"name": "进阶七", "title": "侵蚀蔓延更快", "detail": "倒计时额外消耗 {countdown_percent}%，侵蚀更早来临。额外消耗按累计步数计算，向下取整。在进阶六成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅶ", "hp": 70, "stamina": 70},
- {"name": "进阶八", "title": "输给猎手更痛", "detail": "输给猎手额外损失 {hunter_loss_extra} 点体力。所有敌人的武器品质提高一级。在进阶七成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅷ", "hp": 80, "stamina": 80},
- {"name": "进阶九", "title": "深处侵蚀道具", "detail": "进入侵蚀深度达到 {erosion_item_layer_from_depth} 层的地点会随机侵蚀一件随身道具。道具累积 {erosion_item_layer_limit} 层后永久损毁。正常撤离会清除其余道具的侵蚀。在进阶八成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅸ", "hp": 90, "stamina": 90},
- {"name": "进阶十", "title": "首领变成强化版", "detail": "强化首领额外携带一件专属道具，击败后必定掉落。在进阶九成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅹ", "hp": 100, "stamina": 100},
- {"name": "进阶十一", "title": "远处敌情不明", "detail": "只能辨认 {intel_range} 步以内的敌人。更远处只显示地点类型。已看清的敌人不会再次隐藏。在进阶十成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅺ", "hp": 110, "stamina": 110},
- {"name": "进阶十二", "title": "守卫核心", "detail": "每局有一名精英担任守卫。只要守卫还活着，首领就有增援。击败守卫可撤掉增援。在进阶十一成功撤离后解锁，保留此前的挑战规则。", "roman": "Ⅻ", "hp": 120, "stamina": 120}
+const challengeOptions=[
+ {id:'gear',name:'敌人装备更好',points:1,detail:'普通敌人的装备档次上限提高一档。'},
+ {id:'erosion',name:'侵蚀蔓延',points:2,detail:'进入侵蚀越深的地点，损失的体力越多。'},
+ {id:'hunters',name:'猎手追踪',points:2,detail:'猎手会循迹追来，走得越久越可能遇到更强的猎手。'},
+ {id:'elite',name:'精英装备强化',points:3,detail:'精英装备上限提高一档，额外携带一件道具。'}
 ];
 const mapSymbols={search:'搜',shop:'商',fight:'战',rest:'休',core:'核心'};
 
 const steps=['角色与开局选择','配置随身道具','地图、难度与出生点'];
-const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,size:1,level:0,spawn:null};
+const draft={role:0,gear:[],meal:0,faith:0,cash:0,map:0,size:1,challenges:[],spawn:null};
 let page=0,visited=0,holding=null,returned=[],feedback='',prepPanel='role';
 const stockSize={width:10,height:8};
 const stockPages=2;
@@ -268,28 +259,18 @@ function miniature(map){
  return `<div class="map map-${draft.map}" aria-label="${map.name}路线示意">${paths+nodes}</div>`;
 }
 const routeParams=new URLSearchParams(location.search);
-const difficultyCap=routeParams.get('difficulty')==='all'?difficulties.length-1:routeParams.get('difficulty')==='locked'?0:2;
+function difficultyPoints(){
+ return challengeOptions.reduce((sum,entry)=>sum+(draft.challenges.includes(entry.id)?entry.points:0),0);
+}
 function difficultyPanel(){
- if(draft.level===0){
-  return `<div class="difficulty-closed">
-   <button class="difficulty-open" data-difficulty-open ${difficultyCap===0?'disabled':''}>开启挑战</button></div>
-   ${difficultyCap===0?'<small class="difficulty-unlock">通关一次后开放</small>':''}`;
- }
- const current=difficulties[draft.level];
- const notes=difficulties.slice(1,draft.level+1).reverse().filter(entry=>entry.title);
- const affixes=[current.hp?'+ '+current.hp+'% 敌人生命':'',current.stamina?'+ '+current.stamina+'% 敌人耐力':''].filter(Boolean);
- return `<div class="difficulty-opened">
- <div class="difficulty-title">当前难度</div>
- <div class="difficulty-counter" aria-label="当前难度 ${current.name}"><span>${current.roman}</span></div>
- <div class="difficulty-steps"><button class="difficulty-minus" data-difficulty-step="-1" aria-label="降一级" title="降一级">−</button>
- <button class="difficulty-plus" data-difficulty-step="1" aria-label="升一级" title="${draft.level>=difficultyCap?'已到当前解锁上限':'升一级'}" ${draft.level>=difficultyCap?'disabled':''}>＋</button></div>
- <div class="difficulty-scroll" aria-label="累积挑战">
-
- <div class="challenge-paper" tabindex="0">
- ${affixes.map(text=>`<p class="challenge-affix">${text}</p>`).join('')}
- ${notes.map(entry=>`<div class="challenge-line" title="${entry.detail}"><span>${entry.roman}.</span><span>${entry.title}</span></div>`).join('')}
- </div>
- </div></div>`;
+ const score=difficultyPoints();
+ const count=draft.challenges.length;
+ return `<div class="challenge-summary"><div><h2>难度分</h2><small>${count?'已激活 '+count+' 项挑战':'普通 · 未激活挑战'}</small></div><output aria-live="polite">${score}<small> 分</small></output></div>
+ <div class="challenge-options" aria-label="自选挑战">${challengeOptions.map(entry=>{
+  const active=draft.challenges.includes(entry.id);
+  return `<label class="challenge-option ${active?'selected':''}"><input type="checkbox" data-challenge="${entry.id}" ${active?'checked':''} aria-label="${entry.name}，加${entry.points}分">
+   <span><b>${entry.name}</b><small>${entry.detail}</small></span><strong>+${entry.points}</strong></label>`;
+ }).join('')}</div>`;
 }
 function routePage(){
  const map=currentMap();
@@ -310,7 +291,7 @@ function routePage(){
 
 function donePage(){
  const map=currentMap(),role=currentRole();
- return `<section class="review"><h2>本次出征</h2><p>${role.name}　·　${draft.gear.length} 件随身道具　·　${draft.cash} 金币</p><p>${map.name}　·　${difficulties[draft.level].name}　·　${map.labels[draft.spawn]}</p><button data-step="2">返回修改</button></section>`;
+ return `<section class="review"><h2>本次出征</h2><p>${role.name}　·　${draft.gear.length} 件随身道具　·　${draft.cash} 金币</p><p>${map.name}　·　${difficultyPoints()} 难度分　·　${map.labels[draft.spawn]}</p><button data-step="2">返回修改</button></section>`;
 }
 function drawLines(){
  const map=app.querySelector('.map');
@@ -322,6 +303,7 @@ function drawLines(){
  });
 }
 function render(){
+ const challengeScroll=app.querySelector('.challenge-options')?.scrollTop||0;
  const outgoingStock=app.querySelector('.stock-scroll');
  if(outgoingStock)stockScroll.set(Number(outgoingStock.dataset.page),outgoingStock.scrollTop);
  const summary=[currentRole().name,draft.gear.length+' 件',draft.spawn==null?currentMap().name:currentMap().labels[draft.spawn]];
@@ -332,6 +314,8 @@ function render(){
  ${page<2?'<button class="primary" data-next>下一步</button>':page===2?`<button class="primary" data-depart ${draft.spawn==null?'disabled':''}>出发</button>`:'<small>流程示例</small>'}</footer>`;
  const stockPane=app.querySelector('.stock-scroll');
  if(stockPane)stockPane.scrollTop=stockScroll.get(stockPage)||0;
+ const challengePane=app.querySelector('.challenge-options');
+ if(challengePane)challengePane.scrollTop=challengeScroll;
  drawLines();
 }
 function go(next){
@@ -386,10 +370,6 @@ app.addEventListener('click',event=>{
   draft[field]=value;draft.spawn=null;
   feedback=field==='map'?'地图已更换，请重新选入口。':'地图规模已更换，请重新选入口。';
   choiceFocus=`[data-${field}="${value}"]`;
- }else if(button.hasAttribute('data-difficulty-open')||data.difficultyStep!=null){
-  const delta=data.difficultyStep!=null?Number(data.difficultyStep):1;
-  draft.level=Math.max(0,Math.min(difficultyCap,draft.level+delta));
-  choiceFocus=draft.level===0?'[data-difficulty-open]':draft.level===difficultyCap||delta<0?'[data-difficulty-step="-1"]':'[data-difficulty-step="1"]';
  }else if(data.spawn!=null){
   draft.spawn=Number(data.spawn);feedback='';
  }else if(!choiceFocus)return;
@@ -399,6 +379,14 @@ app.addEventListener('click',event=>{
 });
 app.addEventListener('change',event=>{
  const {id,value}=event.target;
+ const challenge=event.target.dataset.challenge;
+ if(challenge){
+  const next=event.target.checked?draft.challenges.concat(challenge):draft.challenges.filter(id=>id!==challenge);
+  draft.challenges=next;
+  render();
+  app.querySelector('[data-challenge="'+challenge+'"]')?.focus({preventScroll:true});
+  return;
+ }
  if(id==='cash'){
   draft.cash=Math.max(0,Math.min(200,Math.trunc(Number(value)||0)));
   event.target.value=draft.cash;
@@ -419,8 +407,8 @@ const routeExample=new URLSearchParams(location.search).get('route');
 if(routeExample==='ruins'||routeExample==='hourglass'){
  showGearExample('near-full');
  draft.map=routeExample==='hourglass'?1:0;
- const exampleLevel=routeParams.get('level');
- draft.level=exampleLevel!==null?Math.min(difficultyCap,Math.max(0,Math.trunc(Number(exampleLevel))||0)):0;
+ const example=(routeParams.get('challenges')||'').split(',');
+ draft.challenges=challengeOptions.filter(entry=>example.includes(entry.id)).map(entry=>entry.id);
  go(2);
 }else if(gearExample==='near-full'||gearExample==='returned')showGearExample(gearExample);
 else render();
