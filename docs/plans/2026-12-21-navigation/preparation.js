@@ -267,12 +267,11 @@ function miniature(map){
  }).join('');
  return `<div class="map map-${draft.map}" aria-label="${map.name}路线示意">${paths+nodes}</div>`;
 }
-const difficultyArt='../../../assets/ui/setup/';
 const routeParams=new URLSearchParams(location.search);
 const difficultyCap=routeParams.get('difficulty')==='all'?difficulties.length-1:routeParams.get('difficulty')==='locked'?0:2;
 function difficultyPanel(){
  if(draft.level===0){
-  return `<div class="difficulty-closed"><img src="${difficultyArt}diff_roller.png" alt=""><img src="${difficultyArt}diff_roller.png" alt="">
+  return `<div class="difficulty-closed">
    <button class="difficulty-open" data-difficulty-open ${difficultyCap===0?'disabled':''}>开启挑战</button></div>
    ${difficultyCap===0?'<small class="difficulty-unlock">通关一次后开放</small>':''}`;
  }
@@ -282,14 +281,14 @@ function difficultyPanel(){
  return `<div class="difficulty-opened">
  <div class="difficulty-title">当前难度</div>
  <div class="difficulty-counter" aria-label="当前难度 ${current.name}"><span>${current.roman}</span></div>
- <div class="difficulty-steps"><button class="difficulty-minus" data-difficulty-step="-1" aria-label="降一级" title="降一级"><img src="${difficultyArt}diff_minus_normal.png" alt=""></button>
- <button class="difficulty-plus" data-difficulty-step="1" aria-label="升一级" title="${draft.level>=difficultyCap?'已到当前解锁上限':'升一级'}" ${draft.level>=difficultyCap?'disabled':''}><img src="${difficultyArt}diff_plus_${draft.level>=difficultyCap?'disabled':'normal'}.png" alt=""></button></div>
+ <div class="difficulty-steps"><button class="difficulty-minus" data-difficulty-step="-1" aria-label="降一级" title="降一级">−</button>
+ <button class="difficulty-plus" data-difficulty-step="1" aria-label="升一级" title="${draft.level>=difficultyCap?'已到当前解锁上限':'升一级'}" ${draft.level>=difficultyCap?'disabled':''}>＋</button></div>
  <div class="difficulty-scroll" aria-label="累积挑战">
- <img src="${difficultyArt}diff_roller.png" alt="">
+
  <div class="challenge-paper" tabindex="0">
  ${affixes.map(text=>`<p class="challenge-affix">${text}</p>`).join('')}
  ${notes.map(entry=>`<div class="challenge-line" title="${entry.detail}"><span>${entry.roman}.</span><span>${entry.title}</span></div>`).join('')}
- </div><img class="difficulty-bottom-rod" src="${difficultyArt}diff_roller.png" alt="">
+ </div>
  </div></div>`;
 }
 function routePage(){

@@ -421,4 +421,4 @@ Chromium 原型复查覆盖 35 份配方、91 条材料需求。初版右侧候�
 
 ### 出征准备 · 参照现有难度组件
 
-选图页改为左边地图与规模、中间路线预览、右边角色摘要与难度。右栏按 ui/game/difficulty_block.gd 和 ui/game/challenge_scroll.gd 复用项目铜牌、计数器、加减按钮与卷轴素材。普通级收起为「开启挑战」；开启显示罗马数字。卷轴最上为蓝色数值词缀，再按从高到低列出各级挑战。难度达到已开放上限时禁用加号；降到普通级收起。草图演示终态，未模拟卷轴展开动画。两档视口验证普通、进阶一、进阶二和长卷轴滚动，以及难度切换时保留同地图出生点。截图目录 G:/CodexData/visualizations/2026/12/14/01a2757a-e65d-7b02-ae92-f42a141d2ff0/navigation/preparation-difficulty。
+选图页改为左边地图与规模、中间路线预览、右边角色摘要与难度。右栏参考 ui/game/difficulty_block.gd 和 ui/game/challenge_scroll.gd 的布局和交互，组件视觉沿用本轮草图的简化样式。普通级收起为「开启挑战」，开启后纵排罗马数字、加减按钮与挑战说明。说明区先列数值词缀，再按从高到低列出各级挑战。难度达到已开放上限时禁用加号，降到普通级收起。两档视口验证普通、进阶一、进阶二和长卷轴滚动，以及难度切换时保留同地图出生点。截图目录 G:/CodexData/visualizations/2026/12/14/01a2757a-e65d-7b02-ae92-f42a141d2ff0/navigation/preparation-difficulty-layout。
