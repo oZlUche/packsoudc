@@ -416,6 +416,34 @@ const Expand := preload("res://core/run/gear_expand.gd")
 const GearRole := preload("res://core/run/role_rules.gd")
 
 
+const Buckle := preload("res://core/run/gear_buckle.gd")
+
+
+func can_evolve() -> bool:
+	if paused or _run == null or _run.character_id != &"mechanist" or _run.board == null:
+		return false
+	var cur := current_pick()
+	if cur.is_empty() or cur.qual or cur.has("seed") or cur.has("convert"):
+		return false
+	return Buckle.available(GearRole.bag(_run, &"gear_case"), int(cur.level))
+
+
+func evolve(choice: int) -> bool:
+	if not can_evolve() or choice < -1 or choice > 3:
+		return false
+	var box := GearRole.bag(_run, &"gear_case")
+	if not Buckle.commit(_run.board, _run.storage, box, int(current_pick().level), choice):
+		return false
+	if not box.state.has("gear_dims"):
+		box.state["gear_dims"] = [1, 2, 2, 2]
+	_consume(false)
+	offer_ids.clear()
+	offer_qual = false
+	picked.emit(&"gear_buckle")
+	level_changed.emit()
+	return true
+
+
 func expansion_plan(cid: StringName, vertical: bool) -> Dictionary:
 	if cid not in EXPANSIONS or _run == null or _run.board == null or _run.storage == null:
 		return {}

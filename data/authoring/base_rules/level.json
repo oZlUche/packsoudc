@@ -15,6 +15,14 @@
     30
   ],
   "cards": {
+    "card_astrologer_echo": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": false,
+      "max": 3,
+      "role_text": "每图前1／2／3次可强化的成座奖励可分两次兑现。同座最多保留两次。",
+      "after": "card_astrologer_sequence"
+    },
     "card_brutus_double_toss": {
       "kind": "explore",
       "character": "brutus",

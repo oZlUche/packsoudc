@@ -34,6 +34,14 @@ cards = {
 "qual": false,
 "role_text": "徒步首访三种普通地点后，下一个有普通随机掉落的搜索点每层额外掉落一件，每图一次。"
 },
+"card_astrologer_echo": {
+"after": "card_astrologer_sequence",
+"character": "astrologer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每图前1／2／3次可强化的成座奖励可分两次兑现。同座最多保留两次。"
+},
 "card_astrologer_fulfill": {
 "character": "astrologer",
 "kind": "explore",
