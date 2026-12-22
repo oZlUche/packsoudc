@@ -83,6 +83,13 @@ cards = {
 "qual": true,
 "role_text": "每章一次，徒步连续首访两个同类普通节点后，下次改星免费。免费改星不给守成存甲。"
 },
+"card_astrologer_sequence": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每三次徒步首访普通点自动成座。同类下战追加武器，两同护甲与回血，三异搜索二选一。"
+},
 "card_astrologer_triad": {
 "character": "astrologer",
 "kind": "explore",
@@ -243,6 +250,14 @@ cards = {
 "qual": false,
 "role_text": "与军功牌共边的每件武器，本战首次直接攻击每层提高10%伤害。"
 },
+"card_mechanist_amplify": {
+"after": "card_mechanist_train",
+"character": "mechanist",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "传动继承换挡与蓄力额外倍率的25%／50%／75%／100%。"
+},
 "card_mechanist_bidirectional": {
 "character": "mechanist",
 "kind": "explore",
@@ -263,6 +278,14 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "从动件仅因缺耐错过调用时自动挂起，耐力足够时付费补发。每件最多挂起一次，补发后可再挂起。"
+},
+"card_mechanist_cogs": {
+"after": "card_mechanist_train",
+"character": "mechanist",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每层允许传动再经过一件成功发动的普通件，转出保留80%。"
 },
 "card_mechanist_escape": {
 "after": "card_mechanist_shift",
@@ -341,6 +364,13 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "同一主动件连续三轮全部成功，返还这三轮从动件实付耐力的四分之一。"
+},
+"card_mechanist_train": {
+"character": "mechanist",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "成功从动件驱动匣外共边道具，黄铜齿轮可中继，同轮每件只发动一次。"
 },
 "card_mechanist_tune": {
 "character": "mechanist",

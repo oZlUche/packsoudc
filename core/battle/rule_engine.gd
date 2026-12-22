@@ -42,6 +42,14 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		return false
 	rule.cadence.commit(rc, ctx.now)
 	var fired := _settle(ctx, owner, rt, rc, null)
+	if fired and owner.orion and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon"):
+		owner.orion = false
+		if owner.is_alive() and rc.opponent() != null and rc.opponent().is_alive() and owner.owns_rule(rt):
+			var bonus := RuleContext.create(ctx, owner, rt)
+			bonus.kind = KIND_EXTRA
+			bonus.root = rc.root
+			bonus.parent = rc.fire_seq
+			_settle(ctx, owner, rt, bonus, null)
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
 	_reschedule(ctx, owner, rt, rc)
@@ -111,6 +119,8 @@ static func evaluate(
 static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext, event: BattleEvent) -> bool:
 	var rule := rt.rule
 	var all_costs := rule.effective_costs()
+	if rc.kind == KIND_EXTRA:
+		all_costs = all_costs.filter(func(c: Cost) -> bool: return not (c is ResourceCost and c.resource_key == BattleStats.RES_STAMINA))
 	if rule.free_when_loaded and owner.is_loaded(rt.source_uid):
 		all_costs = _conditions_only(all_costs)     # 247：装着晶石的法杖不耗耐力
 	for cost in all_costs:
@@ -298,6 +308,10 @@ static func _drive(driver: RuleContext, targets: Array) -> void:
 			success.append(uid)
 			multipliers[uid] = factor
 			owner.gear_used[uid] = true
+	if cards.has("network"):
+		var boosted := charge_factor * (1.6 if shift > 0 else 1.0)
+		preload("res://core/battle/gear_train.gd").send(cards, success, boosted, func(uid: int, power: float) -> bool:
+			return _call_target(driver, uid, power, false, false, true))
 	var complete := success.size() == targets.size()
 	if int(cards.get("timing", 0)) > 0:
 		state["streak"] = int(state.get("streak", 0)) + 1 if complete else 0
@@ -401,7 +415,7 @@ static func next_clutch(owner: CombatantRuntime, now: int) -> int:
 	return best
 
 
-static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false, resumed := false) -> bool:
+static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false, resumed := false, outer := false) -> bool:
 	var ctx := driver.battle
 	var owner := driver.owner
 	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
@@ -425,6 +439,7 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	if linked:
 		driver.call_done = true
 	var rc := RuleContext.create(ctx, owner, rt)
+	rc.outer_drive = outer
 	rc.drive_mult = factor
 	rc.kind = KIND_CALL
 	rc.parent = driver.fire_seq
@@ -443,7 +458,7 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	rec["opportunity"] = _state_delta(state0, state1)
 	var short := unpaid(all_costs, rc)
 	if short != null:
-		if not linked and not resumed and short is ResourceCost and short.resource_key == BattleStats.RES_STAMINA:
+		if not outer and not linked and not resumed and short is ResourceCost and short.resource_key == BattleStats.RES_STAMINA:
 			driver.drive_short = true
 			if int(owner.gear_cards.get("clutch", 0)) > 0:
 				var rest: Array = []

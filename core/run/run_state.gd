@@ -1922,6 +1922,10 @@ func _wire_events() -> void:
 			preload("res://core/run/brutus_road.gd").consume(self)
 		elif character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
+			if me.orion:
+				preload("res://core/run/role_rules.gd").sequence_spend(self, "orion")
+			if me.libra:
+				preload("res://core/run/role_rules.gd").sequence_spend(self, "libra")
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()

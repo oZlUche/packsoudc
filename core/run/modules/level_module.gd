@@ -566,6 +566,8 @@ func eligible(card_id: StringName) -> bool:
 	var g := r.god_of(card_id)
 	if g != &"" and g != god():
 		return false
+	if card_id == &"card_mechanist_amplify" and count_of(&"card_mechanist_shift") + count_of(&"card_mechanist_charge") == 0:
+		return false
 	var after := String(row.get("after", ""))
 	if after != "" and count_of(StringName(after)) <= 0:
 		return false

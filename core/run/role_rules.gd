@@ -53,6 +53,10 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 						spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
+		spec.orion = sequence_ready(run, "orion")
+		spec.libra = sequence_ready(run, "libra")
+		if spec.libra:
+			spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.15)
 		_chart(run, spec)
 		_elements(run, spec)
 	if run.character_id == &"astrologer" and rank(run, "ward") > 0:
@@ -105,6 +109,10 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		spec.gear_period[uid] = (0.6 + 0.2 * occupied) * (0.8 + 0.1 * size[uid])
 	for key in ["timing", "shift", "escape", "relay", "charge", "repeat", "pawl", "pressure", "resonance", "clutch", "recycle"]:
 		spec.gear_cards[key] = rank(run, key)
+	spec.gear_cards.train = rank(run, "train")
+	spec.gear_cards.cogs = rank(run, "cogs")
+	spec.gear_cards.amplify = rank(run, "amplify") if spec.gear_cards.shift > 0 or spec.gear_cards.charge > 0 else 0
+	preload("res://core/battle/gear_train.gd").prepare(board, board.contents_of(box.uid), spec)
 	spec.gear_preload = rank(run, "preload") > 0
 	spec.gear_discount = rank(run, "tune") * 8
 	spec.gear_bonus[largest] = rank(run, "flywheel") * 12
@@ -169,13 +177,14 @@ static func route_arrive(run: RunState, intent: MoveIntent) -> void:
 		return
 	if intent.kind != MoveIntent.STEP or intent.to_id in run.map.goal_ids:
 		return
-	if rank(run, "route") <= 0:
-		return
 	var node := run.map.get_node(intent.to_id)
 	if node == null:
 		return
 	var kind := NodeEvents.effective_type(node)
+	_sequence_arrive(run, intent, node, kind)
 	if kind not in COMMON + [&"chest"]:
+		return
+	if rank(run, "route") <= 0:
 		return
 	var meta := run.map.layout_meta
 	if bool(meta.get("route_earned", false)):
@@ -188,6 +197,117 @@ static func route_arrive(run: RunState, intent: MoveIntent) -> void:
 		meta.erase("route_last_type")
 	else:
 		meta["route_last_type"] = current
+
+
+static func _sequence_arrive(run: RunState, intent: MoveIntent, node: MapNode, kind: StringName) -> void:
+	if intent.from_id == intent.to_id:
+		return
+	var seq := _sequence_state(run, true)
+	var seen: Dictionary = seq["seen"]
+	var id := str(node.id)
+	if seen.has(id):
+		return
+	seen[id] = true
+	if kind not in COMMON + [&"chest"] or rank(run, "sequence") <= 0:
+		return
+	var visits: Array = seq["visits"]
+	visits.append(String(kind))
+	if visits.size() < 3:
+		return
+	var first := String(visits[0])
+	var second := String(visits[1])
+	var third := String(visits[2])
+	visits.clear()
+	var reward := ""
+	if first == second and second == third:
+		reward = "orion"
+	elif first == second or first == third or second == third:
+		reward = "libra"
+	else:
+		reward = "traveler"
+	var ready: Dictionary = seq["ready"]
+	ready[reward] = true
+
+
+static func _sequence_state(run: RunState, create: bool) -> Dictionary:
+	if run == null or run.map == null:
+		return {}
+	var meta := run.map.layout_meta
+	var value: Variant = meta.get("sequence", null)
+	var state: Dictionary
+	if value is Dictionary:
+		state = value
+	else:
+		if not create:
+			return {}
+		state = {"visits": [], "ready": {}, "seen": {}}
+		meta["sequence"] = state
+	if not (state.get("visits") is Array):
+		state["visits"] = []
+	if not (state.get("ready") is Dictionary):
+		state["ready"] = {}
+	if not (state.get("seen") is Dictionary):
+		state["seen"] = {}
+	return state
+
+
+static func sequence_ready(run: RunState, key: String) -> bool:
+	if run == null or run.character_id != &"astrologer" or run.map == null:
+		return false
+	if key not in ["orion", "libra", "traveler"]:
+		return false
+	if rank(run, "sequence") <= 0:
+		return false
+	var seq := _sequence_state(run, false)
+	if seq.is_empty():
+		return false
+	var ready: Dictionary = seq["ready"]
+	return bool(ready.get(key, false))
+
+
+static func sequence_spend(run: RunState, key: String) -> bool:
+	if not sequence_ready(run, key):
+		return false
+	var seq := _sequence_state(run, false)
+	var ready: Dictionary = seq["ready"]
+	ready.erase(key)
+	return true
+
+
+static func sequence_hint(run: RunState) -> String:
+	if run == null or run.character_id != &"astrologer" or run.map == null:
+		return ""
+	var enabled := rank(run, "sequence") > 0
+	var seq := _sequence_state(run, false)
+	var visits: Array = []
+	var rewards: Dictionary = {}
+	if not seq.is_empty():
+		visits = seq["visits"]
+		rewards = seq["ready"]
+	var reward_labels := {"orion": "猎户座", "libra": "天秤座", "traveler": "旅人座"}
+	var pending := ""
+	for key in ["orion", "libra", "traveler"]:
+		if bool(rewards.get(key, false)):
+			if pending != "":
+				pending += "、"
+			pending += String(reward_labels[key])
+	if not enabled and visits.is_empty() and pending == "":
+		return ""
+	var progress := "0/3"
+	if not visits.is_empty():
+		var type_labels := {"battle": "战斗", "search": "搜索", "event": "事件", "shop": "商店", "rest": "休息", "chest": "宝箱"}
+		var path := ""
+		for raw in visits:
+			var type_key := String(raw)
+			var label := String(type_labels.get(type_key, type_key))
+			if path != "":
+				path += "→"
+			path += label
+		progress = path + "（%d/3）" % visits.size()
+	var result := ("连星：" if enabled else "连星（停用）：") + progress
+	if pending != "":
+		result += "；待用：" + pending
+	return result
 
 
 static func first_step(run: RunState, intent: MoveIntent) -> void:
