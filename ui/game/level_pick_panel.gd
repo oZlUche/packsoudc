@@ -412,6 +412,14 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	title.custom_minimum_size.x = CARD_W - 28
 	col.add_child(title)
 	var raw := level.card_text(cid)
+	if cid == &"card_scavenger_sort":
+		var rows := preload("res://core/run/scavenger_bundle.gd").sort_preview(level.run_state())
+		if not rows.is_empty():
+			var names := UiText.t("log.floor_colors").split("|")
+			var changes: Array[String] = []
+			for row: Dictionary in rows:
+				changes.append("%s %d → %d" % [names[int(row.rarity)], row.before, row.after])
+			raw = UiText.pick({"zh": "每摞上限", "en": "Per-stack limit"}) + "\n" + " · ".join(changes)
 	var found := CardTerms.found_in(raw, level, cid)
 	var body := UiTheme.rich_block(CARD_W - 28, BODY_SIZE, body_bbcode(raw, found))
 	body.name = "Body"

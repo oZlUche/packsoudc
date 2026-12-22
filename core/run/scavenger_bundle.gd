@@ -21,10 +21,13 @@ static func limit(run: RunState, it: ItemInstance) -> int:
 
 
 static func capacity(run: RunState, def: ItemDef) -> int:
+	return _capacity_at(run, def, preload("res://core/run/role_rules.gd").rank(run, "sort"))
+
+
+static func _capacity_at(run: RunState, def: ItemDef, sorting: int) -> int:
 	const Rules = preload("res://core/run/role_rules.gd")
 	var level := Rules.rank(run, "bind")
 	if def.has_tag(&"component") and Rules.rank(run, "ballast") > 0:
-		var sorting := Rules.rank(run, "sort")
 		if def.rarity < 2:
 			return (10 + 5 * sorting + level) * (2 if def.rarity == 0 else 1)
 		var rng := RandomNumberGenerator.new()
@@ -37,6 +40,36 @@ static func capacity(run: RunState, def: ItemDef) -> int:
 		0: return 10 + 2 * level
 		1: return 5 + level
 	return 0
+
+
+static func sort_preview(run: RunState) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	if run == null or run.character_id != &"scavenger" or run.items == null:
+		return rows
+	var level_module := LevelModule.of(run)
+	if level_module == null or level_module.paused or not level_module.eligible(&"card_scavenger_sort"):
+		return rows
+	var tiers: Dictionary = {}
+	for id in run.items.ids():
+		var candidate := run.items.get_def(id)
+		if candidate == null or candidate.rarity < 0 or candidate.rarity > 5:
+			continue
+		if not candidate.has_tag(&"component") or candidate.is_bag or candidate.has_effect() or candidate.has_tag(&"material"):
+			continue
+		tiers[candidate.rarity] = candidate
+	if tiers.is_empty():
+		return rows
+	var sorting := int(preload("res://core/run/role_rules.gd").rank(run, "sort"))
+	var rarities: Array = tiers.keys()
+	rarities.sort()
+	for rarity in rarities:
+		var tier_def: ItemDef = tiers[rarity]
+		rows.append({
+			"rarity": int(rarity),
+			"before": _capacity_at(run, tier_def, sorting),
+			"after": _capacity_at(run, tier_def, sorting + 1),
+		})
+	return rows
 
 
 static func weight(run: RunState, parts_only: bool, reduction_only := false) -> int:
