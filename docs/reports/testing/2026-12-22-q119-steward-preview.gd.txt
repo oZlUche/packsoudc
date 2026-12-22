@@ -1,0 +1,32 @@
+extends SceneTree
+
+# Standalone only. Run inside a disposable, empty user:// with no real saves.
+func _initialize() -> void:
+	var flow := GameFlow.new()
+	flow.meta = MetaState.new()
+	flow.meta_path = "user://q119-probe.json"
+	flow.meta.funds = 125
+	if AtomicFile.exists(flow.meta_path):
+		quit(2)
+		return
+	for i in 680:
+		flow.meta.set_flag(StringName("fixture_%04d" % i))
+	var pad := 32760 - MetaSave.to_text(flow.meta).to_utf8_buffer().size()
+	if pad <= 12:
+		quit(3)
+		return
+	flow.meta.settled_runs.append("a".repeat(pad - 10))
+	var first := MetaSave.to_text(flow.meta)
+	var verified := true
+	for i in 3:
+		var expected := MetaSave.to_text(flow.meta)
+		var result := flow.save_meta()
+		var actual := FileAccess.get_file_as_string(flow.meta_path)
+		var prev := AtomicFile.prev_path(flow.meta_path)
+		var prior := FileAccess.get_file_as_string(prev) if FileAccess.file_exists(prev) else ""
+		var valid := JSON.new().parse(actual) == OK
+		print("write=", i+1, " save_meta=", result, " expected=", expected.to_utf8_buffer().size(), " bytes=", actual.to_utf8_buffer().size(), " match=", actual==expected, " valid=", valid, " prev_is_first=", prior==first, " prev_valid=", JSON.new().parse(prior) == OK)
+		if result and actual != expected:
+			verified = false
+		flow.meta.set_flag(&"fixture_identity_marker")
+	quit(0 if verified else 1)
