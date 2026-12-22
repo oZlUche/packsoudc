@@ -147,6 +147,8 @@ func _init_station() -> void:
 
 
 func _sync_station() -> void:
+	if _view != null:
+		_view.store_labels = LockedStoreView.labels(_run)
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()

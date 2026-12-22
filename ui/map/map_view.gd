@@ -141,6 +141,12 @@ var clock_vent_station: Dictionary = {}:
 	set(v):
 		clock_vent_station = v
 		queue_redraw()
+var store_labels := {}:
+	set(v):
+		if store_labels != v:
+			store_labels = v
+			queue_redraw()
+
 var magus_lamp: Dictionary = {}:
 	set(v):
 		magus_lamp = v
@@ -1097,6 +1103,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
 		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
+	if store_labels.has(n.id):
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
 		var vent_used: bool = bool(magus_lamp.get("used", false))
 		var vent_text: String = String(magus_lamp.get("label", ""))

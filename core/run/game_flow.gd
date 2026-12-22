@@ -1862,6 +1862,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
 	if spawn_id >= 0 and state.phase == RunState.Phase.PICK_SPAWN:
+		state.store_enabled = preset == null and loadout == null and character != null
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
 		state.pick_spawn(spawn_id)
@@ -2938,6 +2939,10 @@ func _flush() -> void:
 	if run != null and run.pending_loot != null:
 		# 084：没拿完的战利品还在这个点上就接着给看（只有「收起」走 hide_overlay 才回地图不看它）
 		_go(Screen.LOOT, {"container": run.pending_loot})
+		return
+	if run != null and LockedStore.settle(run,run.locked_store):
+		save()
+		_flush()
 		return
 	if run != null and run.finish_library_visit():
 		save()
