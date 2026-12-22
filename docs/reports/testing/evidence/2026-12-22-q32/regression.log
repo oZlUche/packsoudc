@@ -1,0 +1,35 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「shop_keys、shop_quote、q12_restock_journey」的套件：3 个
+Q12 research=false insight=4 funds=200 wallet=100 spawn=5
+Q12 shop=14 before=[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"] price=40 key=false
+Q12 after=[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"] refreshed=0 wallet=100
+Q12 revisit 14 via 5 refreshed=0 wallet=100
+Q12 exit 21 fee=50
+Q12 result=0 cost=0 balance=50 home=250
+Q12 research=true insight=2 funds=200 wallet=100 spawn=5
+Q12 shop=14 before=[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"] price=40 key=true
+Q12 after=[&"bag_long", &"felling_axe", &"veteran_twin_blades", &"bone_twin_axes", &"hand_axe", &"battle_axe", &"fire_crystal_low", &"ice_crystal_high", &"arrows", &"salted_meat", &"shock_sac"] refreshed=1 wallet=60
+Q12 revisit 14 via 5 refreshed=1 wallet=60
+Q12 exit 21 fee=50
+Q12 result=1 cost=40 balance=10 home=210
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_badge_and_ground (res://tests/ui/test_shop_keys.gd:164)
+         [1] _invoke (res://tests/run_tests.gd:101)
+         [2] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  6577.1 ms  38 项  res://tests/ui/test_q12_restock_journey.gd
+  4447.5 ms  97 项  res://tests/ui/test_shop_keys.gd
+  492.1 ms  12 项  res://tests/ui/test_shop_quote.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  147 项断言，3 个套件，耗时 12501 ms
+======================================================
+WARNING: 51851 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4208 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
