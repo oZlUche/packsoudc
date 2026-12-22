@@ -103,6 +103,13 @@ cards = {
 "card_hp_pct": {
 "kind": "stat"
 },
+"card_marcus_armor": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+},
 "card_mechanist_bidirectional": {
 "character": "mechanist",
 "kind": "explore",

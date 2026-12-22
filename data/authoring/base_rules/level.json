@@ -1200,6 +1200,13 @@
       "qual": false,
       "max": 3,
       "role_text": "开战时，棋盘上每种不同元素每级提供生命上限百分之一的护甲。"
+    },
+    "card_marcus_armor": {
+      "kind": "explore",
+      "character": "marcus",
+      "qual": false,
+      "max": 0,
+      "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
     }
   }
 }
