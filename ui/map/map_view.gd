@@ -842,6 +842,17 @@ func _draw() -> void:
 	_draw_player_layer(pos, grow, rect)
 	if grow.is_empty():
 		_draw_guide(pos, rect)
+		for id in star_forecast:
+			if not pos.has(id):
+				continue
+			var kinds: Array = star_forecast[id]
+			var start := Vector2(NODE_RADIUS, -NODE_RADIUS - 16) if kinds.size() == 1 else Vector2(-11 * kinds.size(), NODE_RADIUS + 7)
+			for i in kinds.size():
+				var icon := MapNodeStyle.icon(kinds[i])
+				if icon != null:
+					var point := to_screen(pos[id]) + start + Vector2(i * 22, 0)
+					draw_circle(point + Vector2(10, 10), 11, Color("182230"))
+					draw_texture_rect(icon, Rect2(point, Vector2(20, 20)), false)
 	for q in _tag_queue:
 		_draw_tag(String(q[0]), q[1], _node_tags, q[2])
 	if spawn_mask:
@@ -1049,6 +1060,7 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 var library: Dictionary = {}
 var guide_path: Array[int] = []
+var star_forecast: Dictionary = {}
 var race_run: WeakRef
 var caravan_clock: ActionClock
 

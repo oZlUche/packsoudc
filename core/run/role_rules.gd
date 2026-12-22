@@ -378,9 +378,9 @@ const SALVAGE := {
 }
 
 
-static func targets(run: RunState) -> Array[int]:
+static func targets(run: RunState, preview := false) -> Array[int]:
 	var out: Array[int] = []
-	if run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or run.map == null or run.chapter == null or run.chapter.map_source == null or (stars(run) <= 0 and not route_free(run)) or run.chapter.map_source.mode == MapSource.Mode.PRESET:
+	if run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or run.map == null or run.chapter == null or run.chapter.map_source == null or (stars(run) <= 0 and not route_free(run) and not (preview and rank(run, "oracle") > 0)) or run.chapter.map_source.mode == MapSource.Mode.PRESET:
 		return out
 	var queue := [run.travel.current_id]
 	var seen := {run.travel.current_id: true}
@@ -409,17 +409,34 @@ static func targets(run: RunState) -> Array[int]:
 	return out
 
 
+const Redraw := preload("res://core/run/star_redraw.gd")
+const REVEALED := "triad_revealed"
+
+
 static func options(run: RunState, node: MapNode) -> Array[StringName]:
+	return star_pool(run, node).slice(0, 3 if rank(run, "triad") > 0 else 1)
+
+
+static func star_pool(run: RunState, node: MapNode) -> Array[StringName]:
 	var out: Array[StringName] = []
 	var excluded := run.events._reveal_exclude(node)
-	excluded.append_array([node.type, &"chest"])
+	excluded.append(node.type)
 	var rng := run.events._rng_for(node, "rechart")
-	for i in (3 if rank(run, "triad") > 0 else 1):
-		var next := run.events.rules.random_pick(rng, excluded)
-		if next in excluded or next not in COMMON:
+	var weights := {}
+	for key in run.events.rules.random_weights:
+		var kind := StringName(key)
+		if kind in excluded or kind not in COMMON + [&"chest"]:
+			continue
+		var weight := float(run.events.rules.random_weights[key])
+		if weight > 0:
+			weights[kind] = weight
+	while not weights.is_empty():
+		var next := NodeRules._weighted(weights, rng, &"")
+		if not weights.erase(next):
 			break
+		if next == &"battle" and not EnemyKit.has_enemy(run.events._enemy_for(node, next, run.events._rng_for(node, "retype"))):
+			continue
 		out.append(next)
-		excluded.append(next)
 	return out
 
 
@@ -428,6 +445,13 @@ static func rechart(run: RunState, id: int, index: int) -> bool:
 		return false
 	var node := run.map.get_node(id)
 	var choices := options(run, node)
+	var pending: Dictionary = run.map.layout_meta.get(REVEALED, {})
+	if not pending.is_empty():
+		if int(pending.id) != id or not Redraw.valid(star_pool(run, node), pending.row, rank(run, "avoid")):
+			return false
+		choices.clear()
+		for kind in pending.row.cards:
+			choices.append(StringName(kind))
 	if index < 0 or index >= choices.size():
 		return false
 	var old := node.content.duplicate(true)
@@ -435,6 +459,9 @@ static func rechart(run: RunState, id: int, index: int) -> bool:
 	if choices[index] == &"battle" and not EnemyKit.has_enemy(node.content):
 		node.content = old
 		return false
+	if choices[index] == &"chest":
+		ChestPlacer.roll_one(node, run.events.chest_rules(), run.events.chest_skin)
+	run.map.layout_meta.erase(REVEALED)
 	node.content["recharted"] = true
 	if route_free(run):
 		run.map.layout_meta["route_ready"] = false
@@ -532,6 +559,17 @@ static func can_salvage(run: RunState, it: ItemInstance) -> bool:
 		and not it.is_locked_by_player() and not run.board.is_locked(it.uid) and not run._merchant_owns(it.uid)
 
 
+## 仅供拆分界面查询。与正常拆分互斥，不计入拆得干净的额外产物。
+static func transfer_options(run: RunState, source: ItemInstance, target: ItemInstance) -> Array[Dictionary]:
+	if rank(run, "transfer") <= 0 or not can_salvage(run, source) or target == null or target == source:
+		return []
+	if run.board.get_item(target.uid) != target or target.is_pinned() or target.is_locked_by_player():
+		return []
+	if run.board.is_locked(target.uid) or run._merchant_owns(target.uid):
+		return []
+	return preload("res://core/run/salvage_transfer.gd").preview(source, target, run.items, SALVAGE[source.def.id], rank(run, "retain"))
+
+
 static func products(run: RunState, it: ItemInstance) -> Array:
 	var result: Array = SALVAGE[it.def.id].duplicate()
 	var rng := RandomNumberGenerator.new()
@@ -618,6 +656,8 @@ static func train_hint(run: RunState) -> String:
 
 
 static func swap_pairs(run: RunState) -> Dictionary:
+	if run != null and run.map != null and run.map.layout_meta.has(REVEALED):
+		return {}
 	if run == null or run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or rank(run, "swap") <= 0:
 		return {}
 	if run.map == null or run.travel == null or run.chapter == null or run.chapter.map_source == null or run.chapter.map_source.mode == MapSource.Mode.PRESET:
