@@ -18,6 +18,8 @@ var carry_capacity_mult: int = 0
 var extra_searches: int = 0
 ## 商店买价的倍数（1 = 原价；0.9 = 九折）。319：只管买，卖给商人不吃
 var shop_price_mult: float = 1.0
+## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）
+var bundle_rank: int = 0
 ## 319：每家局内商店能刷新几次货（0 = 不能）
 var shop_refreshes: int = 0
 ## 256（马库斯「操练」）：一局里按标签筛件的战斗修饰（105 的 [ScopedMod]，[method RunState.compile_player] 并进 `CompileInput.scoped`）

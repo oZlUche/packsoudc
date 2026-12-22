@@ -22,6 +22,8 @@ var root: int = -1
 var fire_seq: int = -1
 ## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
 var drive_mult := 1.0
+var drive_paid := 0
+var drive_short := false
 var call_done: bool = false
 
 

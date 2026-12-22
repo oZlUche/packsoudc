@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_5mte3"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_iwdth"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_alblj"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_v2vc3"]
+
+[resource]
+script = ExtResource("4_v2vc3")
+id = &"card_mechanist_clutch"
+display_name = "离合"
+display_names = {
+"en": "Clutch"
+}
+tags = Array[StringName]([&"card_mechanist_clutch"])

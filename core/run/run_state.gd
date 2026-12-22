@@ -811,6 +811,8 @@ func active_buff_defs() -> Array:
 ## 一局的规则被 buff 改成了什么样（每次算，便宜）
 func buff_context() -> RunContext:
 	var ctx := RunBuffs.context(active_buff_defs())
+	if character_id == &"scavenger":
+		ctx.bundle_rank = preload("res://core/run/role_rules.gd").rank(self, "bundle")
 	# 进阶难度的数值修饰、角色的被动技能走同一条路（069 / 072）
 	if difficulty != null:
 		for e in difficulty.run_effects():

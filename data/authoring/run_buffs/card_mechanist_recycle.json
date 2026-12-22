@@ -1,0 +1,10 @@
+{
+  "id": "card_mechanist_recycle",
+  "display_name": "空转回收",
+  "display_names": {
+    "en": "Idle recovery"
+  },
+  "tags": [
+    "card_mechanist_recycle"
+  ]
+}

@@ -121,10 +121,13 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
 		_emit_skipped(ctx, owner, rt, rc, short)
 		return false
+	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var before := _resources_of(owner) if ctx.trace != null or track_payment else {}
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
+	if recycle > 0:
+		rc.drive_paid = maxi(0, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
 	if track_payment:
 		rc.paid_positive = _spent(before, _resources_of(owner)).values().any(func(v): return v > 0)
 	if ctx.trace != null:
@@ -270,6 +273,8 @@ static func _drive(driver: RuleContext, targets: Array) -> void:
 	var multipliers := {}
 	var paid := 0
 	for uid in targets:
+		if owner.gear_pending.has(uid):
+			continue
 		var factor := 1.6 if cards.shift > 0 else 1.0
 		if not owner.gear_used.has(uid):
 			factor *= 1.0 + 0.15 * cards.pressure
@@ -295,9 +300,51 @@ static func _drive(driver: RuleContext, targets: Array) -> void:
 	if not success.is_empty() and cards.repeat > 0 and driver.roll("gear_repeat", 1, 100) <= cards.repeat * 10:
 		for uid in success:
 			_call_target(driver, uid, multipliers[uid])
+	if driver.drive_short and driver.drive_paid > 0:
+		var refund := roundi(driver.drive_paid * 0.25 * int(cards.get("recycle", 0)))
+		if refund > 0:
+			owner.resources.change(BattleStats.RES_STAMINA, refund, &"gear_recycle")
 
 
-static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false) -> bool:
+## 按首次挂起顺序结算。同一调用不重复积攒次数或触发驱动。
+static func resume_clutch(ctx: BattleContext, owner: CombatantRuntime) -> void:
+	for uid in owner.gear_pending.keys():
+		if owner.dead or owner.gear_pending.is_empty():
+			return
+		var row: Dictionary = owner.gear_pending[uid]
+		if owner.resources.current(BattleStats.RES_STAMINA) < int(row.need):
+			continue
+		owner.gear_pending.erase(uid)
+		var source := _own_rule(owner, row.source)
+		if source == null:
+			continue
+		var driver := RuleContext.create(ctx, owner, source)
+		driver.fire_seq = row.parent
+		driver.root = row.root
+		if _call_target(driver, uid, row.factor, false, true):
+			owner.gear_used[uid] = true
+
+
+static func next_clutch(owner: CombatantRuntime, now: int) -> int:
+	if owner.gear_pending.is_empty() or owner.dead:
+		return -1
+	var key := BattleStats.RES_STAMINA
+	var rate := StatMath.mul(owner.stat(BattleStats.regen_of_resource(key), 0), owner.regen_kept(key))
+	var best := -1
+	for row in owner.gear_pending.values():
+		var need := int(row.need)
+		var gap := need - owner.resources.current(key)
+		if gap <= 0:
+			return now
+		if rate <= 0 or need > owner.resources.maximum(key):
+			continue
+		var due := now + ceili(float(gap) * StatMath.ONE / rate)
+		if best < 0 or due < best:
+			best = due
+	return best
+
+
+static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false, resumed := false) -> bool:
 	var ctx := driver.battle
 	var owner := driver.owner
 	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
@@ -332,12 +379,26 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	# 被调用算一次「轮到它」（和自主到点一样）：「攒够 N 次放一发」照攒。攒的是机会，不是扣费 —— 拒绝时也攒，同自主。
 	# 记录里分开写：opportunity = 攒了多少机会（规则状态的变化），paid_state = 真扣掉的次数 / 充能，spent = 真扣掉的资源
 	var state0 := rt.state.duplicate(true)
-	for cost in all_costs:
-		(cost as Cost).on_attempt(rc)
+	if not resumed:
+		for cost in all_costs:
+			(cost as Cost).on_attempt(rc)
 	var state1 := rt.state.duplicate(true)
 	rec["opportunity"] = _state_delta(state0, state1)
 	var short := unpaid(all_costs, rc)
 	if short != null:
+		if not linked and not resumed and short is ResourceCost and short.resource_key == BattleStats.RES_STAMINA:
+			driver.drive_short = true
+			if int(owner.gear_cards.get("clutch", 0)) > 0:
+				var rest: Array = []
+				var need := 0
+				for cost in all_costs:
+					if cost is ResourceCost and cost.resource_key == BattleStats.RES_STAMINA:
+						need += cost.need(rc)
+					else:
+						rest.append(cost)
+				if unpaid(rest, rc) == null and need > owner.resources.current(BattleStats.RES_STAMINA):
+					owner.gear_pending[callee] = {"need": need, "source": driver.source_uid(),
+						"factor": factor, "parent": driver.fire_seq, "root": driver.root}
 		rec["reason"] = "cost"
 		rec["cost"] = short.trace_info(rc)
 		rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
