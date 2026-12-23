@@ -9,6 +9,8 @@
 ## 暂停菜单「回主菜单」前静默存一次）；日志与「地上 N 件」挪进调试台，调试台盖在地图上、顶缘在顶端栏下面；序章开头的静态教程（[CoachOverlay]）
 extends GameScreen
 
+const PrivateServices := preload("res://core/run/roles/private_services.gd")
+
 ## 227：悬浮窗里敌人棋盘的格子（正常 60，框又占两边各 40 —— 缩一档放得进纸签）
 ## §4.2 行动预览里金币图的边长（浮窗正文字号上下）
 const HudBar := preload("res://ui/hud/widgets/hud_bar.gd")
@@ -155,7 +157,7 @@ func _init_station() -> void:
 
 func _sync_station() -> void:
 	if _view != null:
-		_view.store_labels = LockedStoreView.labels(_run)
+		_view.store_labels = LockedStoreView.labels(_run).merged(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -1826,6 +1828,10 @@ func _update_tooltip(id: int) -> void:
 		library = preload("res://ui/game/supply_race_view.gd").label(_run,id,true)
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
+	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
+	if tip_def != null:
+		var heard := UiText.t("shop.intel_node") % Names.of(tip_def)
+		stash = heard if stash == "" else stash + "\n" + heard
 	var clue := parcel_tip(id)     # P06-4 r2：结案标记
 	if clue != "":
 		stash = clue if stash == "" else stash + "\n" + clue
@@ -2448,32 +2454,7 @@ func _show_gifts() -> void:
 		return
 	if _gift_popup != null:
 		_gift_popup.queue_free()
-	_gift_popup = _shade(0.6, true)
-	_gift_popup.name = "GiftPopup"
-	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
-	panel.custom_minimum_size.x = 360
-	_gift_popup.get_child(0).add_child(panel)
-	var col := _vbox(10)
-	panel.content.add_child(col)
-	for inst in _gift_queue:
-		var row := _hbox(12)
-		row.name = "Gift"
-		var icon := TextureRect.new()
-		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
-		icon.custom_minimum_size = Vector2(56, 56)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(icon)
-		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
-		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(name_l)
-		col.add_child(row)
-	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(note)
-	var ok := _button(UiText.t("arrive.ok"), close_gifts, 14)
-	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(ok)
+	_gift_popup = _gift_page(_gift_queue, close_gifts)
 	_gift_queue.clear()
 
 
