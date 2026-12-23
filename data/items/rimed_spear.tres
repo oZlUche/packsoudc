@@ -61,6 +61,6 @@ descriptions = {
 shape = SubResource("Resource_l5n7e")
 rarity = 1
 weight = 6
-tags = Array[StringName]([&"weapon", &"melee", &"polearm", &"ice", &"no_random_source"])
+tags = Array[StringName]([&"weapon", &"melee", &"polearm", &"no_random_source"])
 material = "metal"
 combat = SubResource("Resource_uen5p")

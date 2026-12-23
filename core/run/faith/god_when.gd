@@ -8,6 +8,10 @@ const SUN_NIGHT_ZERO := &"sun_night_zero"
 const SUN_DAY_ZERO := &"sun_day_zero"
 ## 396 蛮神【献祭】：剩余体力大于扣的那几点，且还有质变牌可选
 const BRUTE_SACRIFICE := &"brute_sacrifice"
+## GAMBLER-03 赌徒【加注】【大赌局】
+const GAMBLER_RAISE := &"gambler_raise"
+const GAMBLER_HIGH := &"gambler_high"
+const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 
 
 static func met(key: StringName, lv: LevelModule) -> bool:
@@ -18,4 +22,8 @@ static func met(key: StringName, lv: LevelModule) -> bool:
 			return SunCyclePerk.durations(lv).x <= 0.0
 		BRUTE_SACRIFICE:
 			return BruteRagePerk.can_sacrifice(lv)
+		GAMBLER_RAISE:
+			return GamblerTable.card_ready(lv.run_state(), false)
+		GAMBLER_HIGH:
+			return GamblerTable.card_ready(lv.run_state(), true)
 	return false

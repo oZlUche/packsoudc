@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_qyr4y"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_u7i6h"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_7o6vr"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ya1d6"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_jxog0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_exvii"]
+
+[sub_resource type="Resource" id="Resource_hj2ol"]
+script = ExtResource("6_exvii")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1)])
+
+[resource]
+script = ExtResource("5_jxog0")
+id = &"merchant_crate"
+display_name = "分栏货箱"
+display_names = {
+"en": "Divided Crate"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_hj2ol")
+rarity = 2
+tags = Array[StringName]([&"no_random_source"])
+material = "wood"
+is_bag = true

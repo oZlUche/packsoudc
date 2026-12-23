@@ -19,11 +19,11 @@ display_names = {
 "en": "Ice Fisher"
 }
 strength = 1
-schools = Array[StringName]([&"ice"])
+schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 2,
 "max_hp": 185
 }
 signature = Array[StringName]([&"ice_hook"])
-item_tags = Array[StringName]([&"ice", &"food"])
+item_tags = Array[StringName]([&"burst", &"food"])
 loadout = SubResource("Resource_mjpyk")

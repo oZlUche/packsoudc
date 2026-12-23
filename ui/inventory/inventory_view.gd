@@ -755,7 +755,7 @@ func _draw() -> void:
 			text_color = COLOR_TEXT.darkened(0.35)
 		# 201：有图就画图、不写名字（170：名字在悬浮窗）；休眠 / 不参战的压到 55 % 灰；不参战再写一行小字（作者 10-26：休眠只压灰，不写「休眠」）
 		var tint := FILTERED_ART if muted else (DORMANT_ART if (dormant or benched) else Color.WHITE)
-		var note := status_note(dormant, benched)
+		var note := UiText.t("inv.staked") if item.is_staked() else status_note(dormant, benched)
 		var note_color := COLOR_TEXT
 		if view_mode == VIEW_EROSION and erosion_note(item) != "":
 			note = erosion_note(item)     # §6 侵蚀：最要紧的那条（快毁了的侵蚀红字）

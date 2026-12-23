@@ -6,7 +6,7 @@
   },
   "strength": 1,
   "schools": [
-    "ice"
+    "burst"
   ],
   "base_stats": {
     "max_hp": 185,
@@ -16,7 +16,7 @@
     "ice_hook"
   ],
   "item_tags": [
-    "ice",
+    "burst",
     "food"
   ],
   "loadout": {

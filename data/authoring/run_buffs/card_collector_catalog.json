@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_catalog",
+  "display_name": "展品图录",
+  "display_names": {
+    "en": "Exhibit Catalog"
+  },
+  "tags": [
+    "card_collector_catalog"
+  ]
+}
