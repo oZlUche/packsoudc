@@ -112,6 +112,11 @@ func _open_result(payload: Dictionary) -> void:
 		lost.append(String(name_))
 	if not lost.is_empty():
 		lines.append(UiText.t("event.items_lost") % UiText.t("setup.list_sep").join(lost))
+	var dropped: Array[String] = []
+	for name_ in detail.get("items_dropped", []):
+		dropped.append(String(name_))
+	if not dropped.is_empty():
+		lines.append(UiText.t("event.items_dropped") % UiText.t("setup.list_sep").join(dropped))
 	if int(detail.get("waited", 0)) > 0:
 		lines.append(UiText.t("event.waited") % int(detail["waited"]))
 	if String(detail.get("type_changed", "")) != "":
