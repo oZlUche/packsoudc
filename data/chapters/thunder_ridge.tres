@@ -95,12 +95,16 @@ node_rules = &"standard"
 chapter_events = {
 "event": {
 "event_ridge_cornice": 1,
+"event_ridge_hut": 1,
+"event_ridge_kite": 1,
+"event_ridge_rods": 1,
 "event_ridge_shrine": 1
 }
 }
 economy_rules = &"standard"
 order = 5
 requires_unlock = &"prologue2_done"
+local_hunter = &"rope_cutter"
 main_role = &"stage"
 main_successor = &"sunken_mine"
 boss_ticket = &"ticket_elite"

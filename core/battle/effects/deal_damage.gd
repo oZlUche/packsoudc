@@ -114,10 +114,10 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 		packet.pure = pure
 		packet.origin = origin_of(ctx)     # 435
 		packet.fire_seq = ctx.fire_seq
-		if pierce_block_every > 0:
-			packet.pierce_block = (int(ctx.state().get(HITS_KEY, 0)) + 1) % pierce_block_every == 0
 		packet.auto_weapon = ctx.kind == RuleEngine.KIND_AUTO and ctx.event == null and ctx.runtime.buff == null \
 			and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon")     # MARCUS-02
+		if pierce_block_every > 0:
+			packet.pierce_block = (int(ctx.state().get(HITS_KEY, 0)) + 1) % pierce_block_every == 0
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_5jony"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bsh0t"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_i1s0t"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ug1na"]
+
+[resource]
+script = ExtResource("4_ug1na")
+id = &"card_collector_row"
+display_name = "增设一排"
+display_names = {
+"en": "Extra Row"
+}
+tags = Array[StringName]([&"card_collector_row"])

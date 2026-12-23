@@ -157,6 +157,13 @@ func apply(ctx: RuleContext) -> void:
 		BattleEvent.ITEM_SKIPPED:
 			if e.side == ctx.owner.side and is_weapon(ctx.owner, e.get_int(&"uid")):
 				_reset(ctx, e.get_int(&"uid"))
+		BattleEvent.EFFECT_RESOLVED:     # 百器：付了耐力的一招叠一层，付不起断一次；不算哪把武器出的手
+			if e.side == ctx.owner.side and String(e.payload.get("effect", "")) == MECHANIC:
+				var key := StringName(String(e.payload.get("key", "")))
+				if key == HundredArms.HIT:
+					_gain(ctx, 1, false)
+				elif key == HundredArms.MISS:
+					_reset(ctx, 0)
 
 
 func _start(ctx: RuleContext) -> void:
@@ -200,14 +207,15 @@ func _attacked(ctx: RuleContext, e: BattleEvent) -> void:
 	_gain(ctx, n)
 
 
-## 叠 [param n] 层（攻击、架势）：寻隙、招架、流水按累积的层数算
-func _gain(ctx: RuleContext, n: int) -> void:
+## 叠 [param n] 层（攻击、架势）：寻隙、招架、流水按累积的层数算。[param counted]：算不算神明行为的次数（百器的不算）
+func _gain(ctx: RuleContext, n: int, counted := true) -> void:
 	if n <= 0:
 		return
 	var me := ctx.owner
 	var st := ctx.state()
 	ApplyStatus.give(ctx, me, combo_def(), n)
-	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_momentum", "count": n})
+	if counted:
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": MECHANIC, "key": "skill_momentum", "count": n})
 	var acc := int(st.get("acc", 0)) + n
 	st["acc"] = acc
 	if gap_every > 0:

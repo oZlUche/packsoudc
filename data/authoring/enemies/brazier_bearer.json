@@ -1,0 +1,36 @@
+{
+  "id": "brazier_bearer",
+  "display_name": "抱炉人",
+  "display_names": {
+    "en": "Brazier Bearer"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 245,
+    "block": 2
+  },
+  "signature": [
+    "brazier_hook"
+  ],
+  "item_tags": [
+    "burst",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "immune_buffs": [
+    "chill"
+  ],
+  "traits": [
+    "brazier_fire"
+  ]
+}

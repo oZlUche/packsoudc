@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_to4f4"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ib6a7"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_0k7ul"]
+
+[sub_resource type="Resource" id="Resource_uyq3q"]
+script = ExtResource("2_ib6a7")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_0k7ul")
+id = &"sled_hound"
+display_name = "雪橇犬"
+display_names = {
+"en": "Sled Hound"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 135
+}
+signature = Array[StringName]([&"sled_fangs"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_uyq3q")
+species = &"beast"
+bagless = true
+loot_filler = Array[StringName]([&"meat_scrap", &"game_meat"])
+trick = &"cold_bite"

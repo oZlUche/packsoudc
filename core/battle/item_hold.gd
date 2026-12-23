@@ -7,8 +7,14 @@ extends RefCounted
 static func stop(ctx: BattleContext, owner: CombatantRuntime, uid: int, delta: int) -> void:
 	owner.held[uid] = maxi(int(owner.held.get(uid, 0)), ctx.now + delta)
 	ctx.schedule.delay_item(owner.side, uid, delta)
+	if owner.trick != null:
+		owner.trick.halted(ctx)
 
 
 ## 这条规则所在的物品正被停着（身上状态自己的规则不算）
 static func holds(owner: CombatantRuntime, rt: RuleRuntime, now: int) -> bool:
-	return not owner.held.is_empty() and rt.buff == null and now < int(owner.held.get(rt.source_uid, 0))
+	if rt.buff != null:
+		return false
+	if owner.away_uid != 0 and now < owner.away_until and (rt.source_uid == owner.away_uid or rt.giver == owner.away_uid):
+		return true     # 被抓走的那件，和它挂在邻居身上的规则（[FeatherSnatch]）
+	return not owner.held.is_empty() and now < int(owner.held.get(rt.source_uid, 0))

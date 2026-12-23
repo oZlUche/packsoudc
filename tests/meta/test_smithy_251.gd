@@ -143,7 +143,7 @@ static func run_groups(t: TestCase) -> void:
 	t.eq(by["smelt"], ["copper_ingot", "mithril_ingot", "silver_ingot", "silver_ingot"], "252：冶炼两张；346 加铜锭；MAP04-D 根银矿也炼银锭")
 	t.eq(by["shield"], ["antler_guard", "crab_shield", "round_shield"], "盾")
 	t.eq(by["armor"], ["down_vest", "leather_armor", "plate_cuirass"], "护甲（10-31 棉甲删了）")
-	t.eq(by["trinket"], ["ember_box", "hand_warmer", "miners_lamp"], "饰物三张：MAP04-D 矿灯、MAP05-E 手炉、GEAR-02 炭盒")
+	t.eq(by["trinket"], ["ember_box", "hand_warmer", "miners_lamp", "spore_sachet"], "饰物四张：MAP04-D 矿灯、MAP05-E 手炉、GEAR-01 孢子香囊、GEAR-02 炭盒")
 	for g in SmithRecipeDef.GROUPS:
 		t.check(UiText.t("smithy.group_" + g) != "smithy.group_" + g, "%s 有名字" % g)
 

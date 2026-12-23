@@ -12,6 +12,8 @@ static func describe(run: RunState, node: MapNode) -> String:
 	var spec := EnemyKit.spec_of(node.content, run.enemies, run.pool, run.items, true)
 	if spec == null:
 		return ""
+	if spec.snatcher:
+		spec.snatch_aim = run.snatch_aim()     # RIDGE-BOSS-02：按此刻的背包现算
 	var lines: Array[String] = []
 	const Signs := preload("res://ui/game/core_signs.gd")
 	var stage := Signs.stage(run, node)
@@ -25,9 +27,9 @@ static func describe(run: RunState, node: MapNode) -> String:
 	var pendulum := pendulum_rule(spec)
 	if pendulum != "":
 		lines.append(pendulum)
-	var thunder := ThunderFall.intel(spec)
-	if thunder != "":
-		lines.append(thunder)
+	for ridge: String in [ThunderFall.intel(spec), FeatherSnatch.intel(spec)]:
+		if ridge != "":
+			lines.append(ridge)
 	if run.chapter.id == &"free_mode" and node.content.get("enemy") == "grand_magus":
 		var cycle: Array[String] = []
 		for entry in RuinsCore.crystals(spec, run.items):

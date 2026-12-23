@@ -34,8 +34,12 @@ const HEAD := "01P1"
 const HIDE := "01P3"
 const FEINT := "01S4"
 const RUSH := "01S1"
+## ANDREUS-02 连续质变【识货】：持【眼力】后才列，偷之前就看见下一手的两件
+const KNOW := "01P6"
+## 连续质变：牌 → 要先持有的那张
+const AFTER := {KNOW: EYE}
 ## 本卡接上实局的专属牌（表序）。A2 起十张都接上了
-const LIVE: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S1", "01S2", "01S3", "01S4", "01S5"]
+const LIVE: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", KNOW, "01S1", "01S2", "01S3", "01S4", "01S5"]
 const LC := preload("res://core/run/faith/p07_action_ledger_cards.gd")
 const D := preload("res://core/run/faith/p07_andreus_combos_dodge.gd")
 ## 不给暗记的点（战点、搜索点、未揭开的点）
@@ -103,8 +107,36 @@ static func holds(run: RunState, cid: String) -> bool:
 	return on(run) and P07FaithlessRun.holds(run, cid)
 
 
+## 现在生效的专属牌（次生专属三张看前置在不在）
+static func own_active(run: RunState) -> Array[String]:
+	var out: Array[String] = []
+	for cid in LIVE:
+		if holds(run, cid):
+			out.append(cid)
+	return out
+
+
+## 次生专属 [param card] 现在算几份：前置那张停用（改奉神）就算零份，份数留在账上
+static func follow_copies(run: RunState, card: String) -> int:
+	if not on(run) or not LC.NEEDS.has(card) or not holds(run, String(LC.NEEDS[card])):
+		return 0
+	return LC.copies(P07EncounterActions.ledger(run), card)
+
+
+## 每层洞察让敌方首动晚几个十分之一秒：4，洞若观火每份 +1
+static func insight_step(run: RunState) -> int:
+	return C.INSIGHT_STEP + LC.CLEAR_STEP * follow_copies(run, LC.C_CLEAR)
+
+
+## 趁乱脱身按几格算：轻手轻脚每份少一格，最少一格（没偷到 = 0）；实际重量和占格不变
+static func chaos_cells(run: RunState, raw: int) -> int:
+	return 0 if raw <= 0 else maxi(1, raw - follow_copies(run, LC.C_SOFT))
+
+
 ## 这张牌要的玩法本趟有没有（缺了就不列）
 static func has_system(run: RunState, cid: String) -> bool:
+	if AFTER.has(cid):     # 连续质变：前一张在手、现在生效才列；要的玩法和前一张一样
+		return holds(run, String(AFTER[cid])) and has_system(run, String(AFTER[cid]))
 	for sys in C.systems_of(cid):
 		match String(sys):
 			C.SYS_RANSOM:
@@ -328,7 +360,7 @@ static func before_battle(run: RunState, enemy_spec: CombatantSpec, type: String
 	var node := run.map.get_node(run.travel.current_id) if run.map.has_node(run.travel.current_id) else null
 	var n := insight(run, node) if node != null else 0
 	if n > 0:
-		enemy_spec.set_rules.append(P07AndreusTenInsight.rule_for(n))
+		enemy_spec.set_rules.append(P07AndreusTenInsight.rule_for(n, insight_step(run)))
 
 
 ## 偷袭扣血之前：有暗记就把偷袭比例临时改成基础 + 5% × 暗记数（返回原比例，扣完用 [method ambush_restore] 还原；-1 = 没改）
@@ -360,7 +392,7 @@ static func ambush_restore(run: RunState, old: float) -> void:
 #region chaos (01S5)
 ## 战前页的「趁乱脱身」：{shown, why, pct, req, enc, cells, weight, row}。持牌、是能偷的场合才显示
 static func chaos_view(run: RunState) -> Dictionary:
-	var out := {"shown": false, "why": "", "pct": 0, "req": "", "enc": 0, "cells": 0, "weight": 0, "capacity": 0, "row": ""}
+	var out := {"shown": false, "why": "", "pct": 0, "req": "", "enc": 0, "cells": 0, "count": 0, "weight": 0, "capacity": 0, "row": ""}
 	if not holds(run, CHAOS):
 		return out
 	var node := P07TheftSettlement.node_of(run)
@@ -374,7 +406,8 @@ static func chaos_view(run: RunState) -> Dictionary:
 	out["req"] = "chaos:%d" % int(h["enc"])
 	var od := T.odds_of(ctx)
 	out["pct"] = int(od["pct"])
-	out["cells"] = int(od["cells"])
+	out["cells"] = int(h["cells"])
+	out["count"] = int(od["cells"])     # 轻手轻脚之后按几格算
 	out["weight"] = int(od["weight"])
 	out["capacity"] = int(od["capacity"])
 	out["row"] = String(od["row"])
@@ -385,7 +418,7 @@ static func chaos_view(run: RunState) -> Dictionary:
 static func _chaos_ctx(run: RunState, node: MapNode, h: Dictionary) -> Dictionary:
 	var st := String(h["stage"])
 	return {"card": holds(run, CHAOS), "picking": st in [L.ST_PICK, L.ST_TIDY], "forced": st == L.ST_FORCED,
-		"fight_why": P07EncounterActions.fight_why(run), "cells": int(h["cells"]), "enc": int(h["enc"]),
+		"fight_why": P07EncounterActions.fight_why(run), "cells": chaos_cells(run, int(h["cells"])), "enc": int(h["enc"]),
 		"weight": run.carry_weight(), "capacity": run.carry_capacity(), "rules": run.encumbrance,
 		"probe": probe_paid(run, node)}
 
@@ -446,6 +479,37 @@ static func chaos(run: RunState, v: Dictionary) -> Dictionary:
 #endregion
 
 
+#region know (01P6)
+## 识货：偷之前看见的下一手 {shown, items: [{key, id, uid, cells, weight, pct}], last}。看的就是偷的：第一次看时按真实
+## 掉落锁定这一批（同第一次偷，见 [method P07TheftSettlement.lock]），候选只由敌人、批次、手序和剩余的池决定，
+## 所以取消、逃跑、回访、读档都不换货。pct = 拿走这一件后趁乱脱身的把握（没持那张 = -1）；
+## last = 只剩一次随机应变，再偷就不能保证溜走
+static func peek(run: RunState) -> Dictionary:
+	var out := {"shown": false, "items": [], "last": false}
+	if not holds(run, KNOW) or not holds(run, EYE):
+		return out
+	var v := P07TheftSettlement.view(run)
+	if not bool(v.get("shown", false)) or (String(v["why"]) != "" and not bool(v["known_empty"])):
+		return out     # 这一刻偷不了（偷过、次数不够、只能迎战）：不写
+	var node := P07TheftSettlement.node_of(run)
+	var pool: Dictionary = P07TheftSettlement.lock(run, node)["pool"]
+	if P.held(pool):
+		return out
+	out["shown"] = true
+	out["last"] = P07EncounterActions.chances(run).x <= 1
+	var ctx := _chaos_ctx(run, node, P07EncounterActions.handoff(run))
+	var raw := int(P07EncounterActions.handoff(run)["cells"])
+	for key in P.draw(pool, H.next_hand(pool), H.EYE_SHOWN):
+		var e := P.entry(pool, String(key))
+		var q := ctx.duplicate()
+		q["cells"] = chaos_cells(run, raw + int(e["cells"]))
+		q["weight"] = int(ctx["weight"]) + int(e["weight"])
+		(out["items"] as Array).append({"key": String(key), "id": String(e["id"]), "uid": int(e["uid"]), "cells": int(e["cells"]),
+			"weight": int(e["weight"]), "pct": int(O.odds(q)["pct"]) if holds(run, CHAOS) else -1})
+	return out
+#endregion
+
+
 #region dodge
 ## A2：这一场【闪避】的开战快照（[method P07AndreusCombosDodge.fresh] 的键）。安德烈乌斯（任何信仰，开关开着）才有；
 ## 其他角色 {}。[param feint] 这一场是不是假退迎战
@@ -455,7 +519,7 @@ static func dodge_setup(run: RunState, feint: bool = false) -> Dictionary:
 	var led := P07EncounterActions.ledger(run)
 	var node := run.map.get_node(run.travel.current_id) if run.map.has_node(run.travel.current_id) else null
 	var o := {"light": LC.copies(led, LC.C_LIGHT), "rat": LC.copies(led, LC.C_SCURRY), "lean": LC.copies(led, LC.C_MOMENTUM),
-		"see": LC.copies(led, LC.C_SEE), "wait": LC.copies(led, LC.C_SEIZE), "insight": insight(run, node) if node != null else 0,
+		"see": LC.copies(led, LC.C_SEE), "after": follow_copies(run, LC.C_AFTER), "wait": LC.copies(led, LC.C_SEIZE), "insight": insight(run, node) if node != null else 0,
 		"feint": feint and holds(run, FEINT), "hide": hide_now(run) if holds(run, HIDE) else 0, "head": holds(run, HEAD),
 		"seed": hash("%d|dodge|%d|%d" % [run.run_seed, run.travel.current_id, run.travel.clock.total])}
 	return o
@@ -591,6 +655,15 @@ const TEXT := {
 	"rush_key": {"zh": "抢先一步", "en": "Strike First"},
 	"rush_tip": {"zh": "偷袭削减 %d%% 生命，先出手的那件武器早 1.5 秒。耗 1 次随机应变", "en": "Ambush cuts %d%%; your first weapon strikes 1.5 s sooner. Uses 1 Wits"},
 	"feint_tip": {"zh": "前两次来袭必闪。不耗随机应变，不能和偷袭一起用", "en": "The first two attacks surely miss. No Wits spent; not with an ambush"},
+	"know": {"zh": "识货", "en": "Appraiser"},
+	"does_know": {"zh": "偷取之前就能看见下一手的两件：是什么、占几格、拿走后趁乱脱身的把握", "en": "see both items of the next steal before you try: what they are, their cells, and your Vanish odds with each"},
+	"peek_none": {"zh": "识货：身上没有能偷的东西", "en": "Appraiser: nothing on it to steal"},
+	"peek_head": {"zh": "识货：下一手", "en": "Appraiser: next steal"},
+	"peek_one": {"zh": "识货：只剩这一件", "en": "Appraiser: only this one left"},
+	"peek_cells": {"zh": "占 %d 格", "en": "%d cells"},
+	"peek_odds": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
+	"peek_last": {"zh": "再偷后没有次数保证溜走", "en": "No Wits left for a sure Slip after this steal"},
+	"chaos_count": {"zh": " · 按 %d 格算", "en": " · counts as %d"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
 	X_SAVE: {"zh": "保存失败，本次操作未生效。请重试。", "en": "Save failed. The action didn't take effect. Please try again."},
 }
@@ -602,15 +675,15 @@ static func tx(key: String) -> String:
 
 ## 洞察那一行：「洞察 2/5 · 敌方首击 1.2 → 2.0 秒」；不知道敌人（[param first] < -1）写「晚 0.8 秒」；
 ## 敌人没有自主定时攻击（[param first] = -1）照实说
-static func insight_line(n: int, first: int = -2) -> String:
+static func insight_line(n: int, first: int = -2, per: int = C.INSIGHT_STEP) -> String:
 	if n <= 0:
 		return ""
 	var head := tx("insight") % n
 	if first == -1:
 		return "%s · %s" % [head, tx("no_timed")]
 	if first < -1:
-		return "%s · %s" % [head, tx("first_late") % String.num(float(C.INSIGHT_STEP * n) / 10.0, 1)]
-	return "%s · %s" % [head, tx("first_at") % [_secs(first), _secs(first + P07AndreusTenInsight.delay_of(n))]]
+		return "%s · %s" % [head, tx("first_late") % String.num(float(per * n) / 10.0, 1)]
+	return "%s · %s" % [head, tx("first_at") % [_secs(first), _secs(first + P07AndreusTenInsight.delay_of(n, per))]]
 
 
 static func _secs(t: int) -> String:
@@ -643,9 +716,13 @@ static func chaos_why_text(why: String) -> String:
 
 
 static func card_name(cid: String) -> String:
+	if cid == KNOW:
+		return tx("know")
 	return C.name_of(cid, UiText.lang)
 
 
 static func card_rules(cid: String) -> String:
+	if cid == KNOW:
+		return tx("does_know")
 	return C.text("does_" + cid, UiText.lang)
 #endregion

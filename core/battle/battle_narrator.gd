@@ -231,6 +231,10 @@ class _Narration:
 					_alone(i,e,source + " " + MagusMirror.message(e))
 				elif effect == String(ThunderFall.EFFECT):
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
+				elif effect == String(FoeTrick.EFFECT):
+					_alone(i, e, FoeTrick.message(e, func(uid: int) -> String: return _item(e.side, uid, -1)))
+				elif effect == String(FeatherSnatch.EFFECT):
+					_alone(i, e, FeatherSnatch.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == String(BeatClash.EFFECT):
 					_alone(i, e, BeatClash.message(e, _who(e.get_int(&"loser", -1)) if e.get_int(&"loser", -1) >= 0 else ""))
 				elif effect == String(OreCarts.EFFECT):
@@ -275,6 +279,12 @@ class _Narration:
 					var yield_said := P07SkillYieldRunText.log_text(e.payload, func(uid: int) -> String: return String(own[uid]) if own.has(uid) else _item(yield_side, uid, -1))
 					if yield_said != "":
 						_alone(i, e, yield_said)
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) in [String(HundredArms.HIT), String(HundredArms.MISS), String(HundredArms.HOLD), String(HundredArms.SPEND)]:
+					var arm := _item(e.side, e.get_int(&"uid"), -1)
+					var words: Array = [_who(e.side)] if String(e.payload["key"]) == String(HundredArms.HOLD) else [_who(e.side), arm]
+					if String(e.payload["key"]) == String(HundredArms.HIT):
+						words.append(UiText.t("hundred.kind_" + String(e.payload.get("kind", "other"))) + (UiText.t("log.hundred_finish") if e.get_bool(&"finish") else ""))
+					_alone(i, e, UiText.t("log." + String(e.payload["key"])) % words)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
