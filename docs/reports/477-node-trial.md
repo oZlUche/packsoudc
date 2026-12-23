@@ -54,4 +54,8 @@ NodeTrial.remove_saves(f)
 
 ## 测试
 
-@@TEST@@
+全量 941 个套件、123575 项断言，1 项失败，是 main 上原有的 `221 F5c`（废铁发射器缺英文说明）；静态警告 0。
+
+全部事件和全部敌人各进过一次，都进得去、走得完。新套件 `tests/run/test_node_trial.gd`，96 项。
+
+`试用台.bat` 还没在 Windows 上试过。
