@@ -1,0 +1,21 @@
+MOD-266 回退后存档保护 r1 · fix-05 自测
+基线 collab/mod-10-settle-r1 @ c986f411a；代码 7a668e825
+
+1. 专属测试
+godot --headless --path . --script res://tests/run_tests.gd -- /test_qa_mod10_prev_guard.gd
+→ 通过 165 项断言，1 个套件
+
+2. 变异（各自还原后再跑）
+M1 GameFlow 写局外档总传 keep_prev=false       → 15/165 失败
+M2 写失败也放开 prev_guard                       → 7/165 失败
+M3 AtomicFile.write 忽略 keep_prev（照常轮换）   → 16/165 失败
+
+3. 全量
+GODOT=/usr/local/bin/godot bash tools/test.sh --full
+→ 通过 62642 项断言，459 个套件，耗时 1160661 ms
+→ SCRIPT ERROR 数量 0；非预期 ERROR 数量 0；EXIT=0
+
+4. 并行核对
+目标 collab/mod-10-settle-r1 交件时仍为 c986f411a。
+#2250（fix-02 MOD-276，fix/QA-Entrust-Coverage-mod276-intel-r1）的改动不含
+core/run/game_flow.gd、core/save/atomic_file.gd、core/meta/meta_save.gd、core/settings/save_slots.gd。
