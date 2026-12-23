@@ -674,6 +674,8 @@ func forge(id: StringName, picks: Dictionary = {}) -> String:
 	if std and why != "":
 		rebuild()     # U2 / U3：报价过期、存盘失败撤回后，卷轴照仓库现状重新报价
 	var name_ := Names.of(def) if def != null else String(id)
+	if r != null and r.output_count > 1:     # MAP04-D：炼一次出两块
+		name_ += " ×%d" % r.output_count
 	NoticeLayer.post(self, UiText.t("smithy.forged") % name_ if why == "" else UiText.t("smithy.cant") % [name_, why])
 	if why == "":
 		var cell_ := _cells.get(id, null) as RecipeCell
