@@ -188,7 +188,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			social.append(uid)
 	var attach_pending: Dictionary = {}     # uid -> [[rule, origin], ...]（108：邻居给我挂的规则，第 6 步打包时挂上）
 	var fed: Dictionary = {}     # 148：这一场真的供给了的（魔晶石点亮了法杖）uid -> true，耐久按它扣
-	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without)
+	var pushes := {}     # WEAPON-01：uid → 它命中后推动的邻居
+	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without, pushes)
 	var fed_list: Array[int] = []
 	for f in fed:
 		fed_list.append(int(f))
@@ -229,6 +230,9 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			linked.append(other)
 		linked.sort()  # 顺序稳定，编译结果才可复现
 		item.linked_uids = linked
+		if pushes.has(uid):
+			(pushes[uid] as Array).sort()
+			item.push = {"uids": pushes[uid], "delta": StatMath.from_float(GrowthProfile.adjacency_of(board.get_item(uid)).grant_push)}     # WEAPON-01
 		item.loaded = cycle_order(board, uid, spec.loads)
 		if not item.loaded.is_empty():
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
@@ -512,7 +516,7 @@ static func extra_uses_rules(rules: Array[AbilityRule], extra: int) -> Array[Abi
 ## [param without] 那件当不在（RIDGE-BOSS-02；它自己已不在 [param fighters] 里）
 static func _apply_adjacency(
 	board: GridInventory, fighters: Array[int], stats: Dictionary, links: Dictionary,
-	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0
+	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0, pushes: Dictionary = {}
 ) -> Dictionary:
 	for uid in fighters:
 		var holder := board.get_item(uid)
@@ -535,6 +539,8 @@ static func _apply_adjacency(
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
+				if profile.grant_push > 0.0:
+					(pushes.get_or_add(uid, []) as Array).append(other)     # WEAPON-01
 				for mod in profile.grant_mods:
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
 				for r in profile.grant_rules:     # 108：规则等第 6 步宿主打包好再挂（holder 按 uid 升序，挂的顺序稳定）

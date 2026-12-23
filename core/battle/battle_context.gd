@@ -312,6 +312,8 @@ var echoing: int = 0
 var turning: int = 0
 ## ELITE-03 听冰人：同一下冰裂两边都倒，算哪一方赢（-1 = 照旧比）
 var tie_to: int = -1
+## WEAPON-01：扔出去还没飞回来的（[method WeaponHabits.send_back]）
+var flying_back: Array[Dictionary] = []
 
 
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。

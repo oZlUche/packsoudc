@@ -148,6 +148,8 @@ static func _csv_cell(v: Variant) -> String:
 		var f := float(v)
 		if not is_finite(f):
 			return ""
+		if absf(f) < 1e9:
+			f = roundf(f * 1e6) / 1e6     # 先收到六位小数再看是不是整数：0.99999999 写进 JSON 再读回来就是 1
 		return "%d" % int(f) if f == floorf(f) and absf(f) < 1e15 else String.num(f, 6)
 	var s := str(v)
 	return "\"%s\"" % s.replace("\"", "\"\"") if s.contains(",") or s.contains("\"") else s

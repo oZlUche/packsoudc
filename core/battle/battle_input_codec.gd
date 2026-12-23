@@ -23,6 +23,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 			row["calls"] = it.calls
 		if it.stopped:
 			row["stopped"] = true
+		if not it.push.is_empty():     # WEAPON-01：没有的包字节不变
+			row["push"] = it.push.duplicate(true)
 		items.append(row)
 	var out := {
 		"format": FORMAT, "max_hp": spec.max_hp, "undying_sec": spec.undying_sec, "immune_buffs": spec.immune_buffs.duplicate(),
@@ -159,6 +161,7 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		it.power_mult = int(row.get("power_mult", StatMath.ONE))
 		it.calls = int(row.get("calls", 0))     # P04-4（MOD-290）：老诊断包没有 = 不调用、不停手（不猜丢掉的关系）
 		it.stopped = bool(row.get("stopped", false))
+		it.push = (row.get("push", {}) as Dictionary).duplicate(true)
 		spec.add(it)
 	spec.set_rules = _rules_at(d.get("set_rules", []), rules)
 	for u in d.get("fed_uids", []):

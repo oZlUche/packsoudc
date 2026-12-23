@@ -31,6 +31,9 @@ var item_loaded: Dictionary = {}
 var item_power: Dictionary = {}
 ## P04-4（Q66/67）：驱动 uid → 被调用 uid（[member CompiledItem.calls]）
 var item_calls: Dictionary = {}
+## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
+var item_push: Dictionary = {}
+var hurries := false
 var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
@@ -221,6 +224,11 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_calls[it.source_uid] = it.calls     # P04-4
 		if it.stopped:
 			rt.stopped_uids[it.source_uid] = true
+		if not it.push.is_empty():
+			rt.item_push[it.source_uid] = it.push
+		for r in it.rules:
+			var cd := r.cadence as CooldownCadence if r != null else null
+			rt.hurries = rt.hurries or (cd != null and cd.hurry_on_foe > 0.0)
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
 			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk, "ranged": it.stats.total_of(BattleStats.BLOCK_RANGED)})

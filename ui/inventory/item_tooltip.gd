@@ -358,7 +358,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if rule == null:
 				continue
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
-				var fs := fight_stats(rule, use_stats, compiled.loaded if compiled != null else [] as Array[Dictionary], power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
+				var crystals: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
+				if compiled != null:
+					crystals = compiled.loaded
+				var fs := fight_stats(rule, use_stats, crystals, power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
 				if not fs.is_empty():
 					fight_rule_index = own_rules.find(rule)
 					fight_values.merge(fs)
@@ -717,6 +720,8 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	for p in once:
 		if not others.has(p):
 			others.append(p)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		out["lines"].append(EffectRows.mark(habit))
 	var nth := _hit_note(rule)
 	if nth != "":
 		out["lines"].append(nth)
@@ -932,6 +937,8 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		line += UiText.t("tip.sep") + habit
 	var nth := _hit_note(rule)
 	if nth != "":
 		line += UiText.t("tip.sep") + nth
