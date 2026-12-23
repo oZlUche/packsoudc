@@ -371,14 +371,14 @@ func open_trial() -> EarthTrialWindow:
 
 ## P07-L1-06：万神院页给不给「免费演练」目录（营地那一页、候选开关开着、至少一个身份能演练）
 func play_open() -> bool:
-	return mode == VIEW and P07PantheonPlay.open(flow)
+	return mode == VIEW and P07PantheonGroups.open(flow)     # P07-L1-13：算上分组目录加的项
 
 
 ## P07-L1-06：开免费演练目录（只读，不动存档）；关掉后焦点回到入口键
 func open_play() -> P07PantheonPlayWindow:
 	if not play_open():
 		return null
-	var w := P07PantheonPlayWindow.open(self, flow)
+	var w: P07PantheonPlayWindow = P07PantheonGroupsWindow.open_groups(self, flow)     # P07-L1-13：同一入口、同一目录，多一排组键
 	if w != null:
 		w.on_close = _play_closed
 	return w
