@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 展示柜、每步收益、三条基础组合、选人与解锁 | fix-02 | `collab/role-collector-01-r1` | 已认领，开发中 |
+> | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 展示柜、每步收益、三条基础组合、选人与解锁 | fix-02 | `collab/role-collector-01-r1` | 已交 #3039，待合 |
 >
 > 未接：私人商店、付费避战、专属牌，以及[投资](2026-12-19-collector-investment.md)和[战斗组合](2026-12-19-collector-catalog.md)两篇。
 

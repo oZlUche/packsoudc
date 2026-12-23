@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HOUR-ENEMY-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-enemy-01) | 第一节 | fix-01 | `collab/hour-enemy-01-r1` | 已指定，待开工 |
+> | [HOUR-ENEMY-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-enemy-01) | 第一节 | fix-01 | `collab/hour-enemy-01-r1` | 已认领，开发中 |
 > | [HOUR-EVENT-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-event-01) | 第二节 | fix-06 | `collab/hour-event-01-r1` | 已指定，待开工 |
 > | [HOUR-ITEM-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-item-01) | 第三节 | fix-05 | `collab/hour-item-01-r1` | 已指定，待开工 |
 >
