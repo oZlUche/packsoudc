@@ -11,6 +11,7 @@ class_name RunState
 extends RefCounted
 
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+const CollectorWealth := preload("res://core/run/roles/collector_wealth.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
 ## 存档从第一天就写版本号（7.2）
@@ -250,6 +251,8 @@ var earth_tools: Dictionary = {}
 var earth_pref: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
 var exhibit: Dictionary = {}
+## COLLECTOR-05【一掷千金】这一场投几成（百分点）：战前屏按下「开战」时写，开打即清；不进存档
+var collector_throw := 0
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -2154,6 +2157,7 @@ func _wire_events() -> void:
 				preload("res://core/run/role_rules.gd").sequence_spend(self, "orion")
 			if me.libra:
 				preload("res://core/run/role_rules.gd").sequence_spend(self, "libra")
+		CollectorWealth.pay(self, me)     # COLLECTOR-05【一掷千金】：锁定之后才扣钱
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
@@ -2170,6 +2174,7 @@ func _wire_events() -> void:
 ## 信力的行为（082）：一局里的事喂给激活信仰的行为构件。哪些事、载荷长什么样见 [FaithDeed]
 func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
+	wallet.changed.connect(func(_b: int, delta: int, r: StringName): CollectorWealth.record(self, delta, r))     # COLLECTOR-05 消费账本
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
 		if r == &"bet":
 			return     # 赌桌上来回的钱不算赚到、花掉

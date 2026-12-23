@@ -310,6 +310,14 @@ cards = {
 "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
 "weight": 85
 },
+"card_collector_gilded": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。",
+"weight": 85
+},
 "card_collector_opening": {
 "character": "collector",
 "kind": "explore",
@@ -317,6 +325,49 @@ cards = {
 "qual": true,
 "role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
 "weight": 95
+},
+"card_collector_pomp": {
+"after": "card_collector_wealth",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "财大气粗的比例依次提高到 7%、9%、11%。",
+"weight": 85
+},
+"card_collector_squander": {
+"after": "card_collector_wealth",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本趟花掉的金币，有一半也计入财大气粗的伤害。拿到这张牌之前花的也算。",
+"weight": 80
+},
+"card_collector_throw": {
+"after": "card_collector_wealth",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "战前可以花掉一部分金币，造成同样多的【真实伤害】。第一级可花 10%，之后依次再开放 25%、50%。也可以不花。",
+"weight": 80
+},
+"card_collector_wealth": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不扣钱。",
+"weight": 100
+},
+"card_collector_worth": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展柜里展品的总价值也算作身上的金币，用来计算财大气粗的伤害和金甲的护甲。不能拿来付钱。",
+"weight": 90
 },
 "card_crit_chance": {
 "kind": "stat",

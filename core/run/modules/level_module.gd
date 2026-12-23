@@ -865,6 +865,10 @@ func card_text(card_id: StringName) -> String:
 			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
 			if now != "":
 				return role_text + " " + now
+		if String(card_id).begins_with("card_collector_"):
+			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
+			if extra != "":
+				return role_text + " " + extra
 		return role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具

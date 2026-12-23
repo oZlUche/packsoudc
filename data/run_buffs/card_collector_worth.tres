@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_pic0f"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_r3cas"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wny7a"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_a1ior"]
+
+[resource]
+script = ExtResource("4_a1ior")
+id = &"card_collector_worth"
+display_name = "身价"
+display_names = {
+"en": "Net Worth"
+}
+tags = Array[StringName]([&"card_collector_worth"])
