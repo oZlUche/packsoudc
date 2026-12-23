@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_nwp2f"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_s36ol"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_y767x"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_ndfws"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_fijwe"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="6_8pv2r"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="7_ysib1"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_l07pc"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_jyuhb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_hwmul"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_6qtfy"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_a1h65"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_syx15"]
+
+[sub_resource type="Resource" id="Resource_1w1g8"]
+script = ExtResource("3_y767x")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_f4fnp"]
+script = ExtResource("6_8pv2r")
+axis = &"attack_speed"
+
+[sub_resource type="Resource" id="Resource_dw4c8"]
+script = ExtResource("7_ysib1")
+damage_type = &"lightning"
+
+[sub_resource type="Resource" id="Resource_7i8ji"]
+script = ExtResource("2_s36ol")
+trigger = SubResource("Resource_dw4c8")
+cadence = SubResource("Resource_1w1g8")
+effects = Array[ExtResource("5_fijwe")]([SubResource("Resource_f4fnp")])
+
+[sub_resource type="Resource" id="Resource_hcomh"]
+script = ExtResource("8_l07pc")
+receive_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(1, 1), Vector2i(-1, 2), Vector2i(1, 2), Vector2i(0, 3)])
+receive_filter = Array[StringName]([&"weapon"])
+receive_rules = Array[ExtResource("2_s36ol")]([SubResource("Resource_7i8ji")])
+
+[sub_resource type="Resource" id="Resource_ptssl"]
+script = ExtResource("13_syx15")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("12_a1h65")
+id = &"lightning_rod"
+display_name = "避雷针"
+display_names = {
+"en": "Lightning Rod"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ptssl")
+rarity = 2
+tags = Array[StringName]([&"component", &"crafted", &"part"])
+material = "metal"
+adjacency = SubResource("Resource_hcomh")
