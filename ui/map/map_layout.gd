@@ -121,6 +121,11 @@ static func draw_portal(canvas: CanvasItem, a: Vector2, b: Vector2, width: float
 	canvas.draw_arc(b, 18.0, 0.0, TAU, 24, color, 1.5, true)
 
 
+## MAP06-A：地上的标注（空地的圆斑和偏向小牌）—— 有没有底图都画，在危险区域和路底下。一般没有
+func draw_ground(_canvas: CanvasItem, _graph: MapGraph, _rect: Rect2) -> void:
+	pass
+
+
 ## 画在节点与边底下的衬底（环形图的那几圈同心圆）。
 func draw_backdrop(_canvas: CanvasItem, _graph: MapGraph, _rect: Rect2) -> void:
 	pass

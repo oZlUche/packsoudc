@@ -97,7 +97,12 @@ func free_slots(_graph: MapGraph, _rect: Rect2) -> Array[Dictionary]:
 	return [] as Array[Dictionary]
 
 
-func draw_backdrop(canvas: CanvasItem, graph: MapGraph, rect: Rect2) -> void:
+## 格阵的横线和格点这里没有
+func draw_backdrop(_canvas: CanvasItem, _graph: MapGraph, _rect: Rect2) -> void:
+	pass
+
+
+func draw_ground(canvas: CanvasItem, graph: MapGraph, rect: Rect2) -> void:
 	for b in blobs(graph, rect):
 		draw_blob(canvas, b["center"], b["radius"], b["bias"], 1.0)
 
