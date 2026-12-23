@@ -28,8 +28,8 @@ static func run_sources(t: TestCase) -> void:
 	var with := T.compare(lv)
 	t.eq([with["same"], with["missing"], with["extra"]], [true, [], []], "有等级模块：%d 个词一致" % with["count"])
 	t.check(with["count"] > none["count"], "有模块多出牌名（%d → %d）" % [none["count"], with["count"]])
-	t.check(true, "同名跨来源 %d 处：%s" % [with["conflicts"].size(), str(with["conflicts"].slice(0, 4))])
-	t.check(true, "被提示关着的固定术语挡下：%s；机制词与固定术语同名：%s" % [str(with["tip_off"]), str(with["mech_over_fixed"])])
+	print("  · " + "同名跨来源 %d 处：%s" % [with["conflicts"].size(), str(with["conflicts"].slice(0, 4))])
+	print("  · " + "被提示关着的固定术语挡下：%s；机制词与固定术语同名：%s" % [str(with["tip_off"]), str(with["mech_over_fixed"])])
 
 
 static func run_rules(t: TestCase) -> void:
