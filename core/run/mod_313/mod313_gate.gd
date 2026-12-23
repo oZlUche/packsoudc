@@ -152,7 +152,7 @@ static func step(run: RunState, to: int, cfg: Mod313Config = null) -> Dictionary
 		return r
 	if bool(pv["pops"]):
 		if shown.size() != 1 or String(shown[0]) != String(pv["event"]):
-			diff.append("弹 %s ≠ 预告 %s" % [str(shown), String(pv["event"])])
+			diff.append("弹 %s != 预告 %s" % [str(shown), String(pv["event"])])
 	elif String(pv["route"]) == "none" and not shown.is_empty():
 		diff.append("预告不弹，却弹了 %s" % str(shown))
 	if bool(pv["clears_flag"]) and bool(r["flag"]):
