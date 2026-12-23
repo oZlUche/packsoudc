@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_4ylpj"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_430ub"]
+
+[sub_resource type="Resource" id="Resource_owhkd"]
+script = ExtResource("1_4ylpj")
+key = &"open"
+text = "唳————！"
+texts = {
+"en": "Skreeee!"
+}
+
+[sub_resource type="Resource" id="Resource_m5hh3"]
+script = ExtResource("1_4ylpj")
+key = &"status"
+text = "咕……抖开羽毛。"
+texts = {
+"en": "Krrk... shakes out her feathers."
+}
+
+[sub_resource type="Resource" id="Resource_yy4f0"]
+script = ExtResource("1_4ylpj")
+key = &"reaction"
+text = "唳！羽毛炸开火花。"
+texts = {
+"en": "Skree! Sparks burst from her wings."
+}
+
+[sub_resource type="Resource" id="Resource_4ok75"]
+script = ExtResource("1_4ylpj")
+key = &"armor_break"
+text = "羽毛散了一地。"
+texts = {
+"en": "Feathers scatter everywhere."
+}
+
+[sub_resource type="Resource" id="Resource_u1ult"]
+script = ExtResource("1_4ylpj")
+key = &"hp_half"
+text = "唳——！飞得更低了。"
+texts = {
+"en": "Skree! She flies lower."
+}
+
+[sub_resource type="Resource" id="Resource_x7ggc"]
+script = ExtResource("1_4ylpj")
+key = &"hp_low"
+text = "咕……咕……"
+texts = {
+"en": "Krrk... krrk..."
+}
+
+[sub_resource type="Resource" id="Resource_evq5o"]
+script = ExtResource("1_4ylpj")
+key = &"foe_low"
+text = "影子在头顶打转。"
+texts = {
+"en": "Her shadow circles overhead."
+}
+
+[sub_resource type="Resource" id="Resource_lvpok"]
+script = ExtResource("1_4ylpj")
+key = &"win"
+text = "唳————"
+texts = {
+"en": "Skreeee"
+}
+
+[sub_resource type="Resource" id="Resource_bfpbf"]
+script = ExtResource("1_4ylpj")
+key = &"lose"
+text = "咕…………"
+texts = {
+"en": "Krrk......"
+}
+
+[resource]
+script = ExtResource("2_430ub")
+id = &"storm_matriarch"
+lines = Array[ExtResource("1_4ylpj")]([SubResource("Resource_owhkd"), SubResource("Resource_m5hh3"), SubResource("Resource_yy4f0"), SubResource("Resource_4ok75"), SubResource("Resource_u1ult"), SubResource("Resource_x7ggc"), SubResource("Resource_evq5o"), SubResource("Resource_lvpok"), SubResource("Resource_bfpbf")])

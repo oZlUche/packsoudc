@@ -1,0 +1,10 @@
+{
+  "id": "brazier_out",
+  "display_name": "火灭",
+  "display_names": {
+    "en": "Fire Out"
+  },
+  "is_debuff": true,
+  "stackable": false,
+  "duration_sec": 5.0
+}

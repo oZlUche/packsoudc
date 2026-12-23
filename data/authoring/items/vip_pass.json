@@ -1,0 +1,20 @@
+{
+  "id": "vip_pass",
+  "display_name": "贵宾通行证",
+  "display_names": {
+    "en": "VIP Pass"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "material": "leather",
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ]
+}

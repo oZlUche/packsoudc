@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_regular",
+  "display_name": "常客",
+  "display_names": {
+    "en": "Regular Guest"
+  },
+  "tags": [
+    "card_collector_regular"
+  ]
+}

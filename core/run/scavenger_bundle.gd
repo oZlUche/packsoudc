@@ -57,6 +57,7 @@ static func weight(run: RunState, parts_only: bool, reduction_only := false) -> 
 static func single_state(it: ItemInstance) -> Dictionary:
 	var state := it.state.duplicate(true)
 	state.erase(KEY)
+	state.erase(FoldedGoods.KEY)
 	state.erase(ItemInstance.STACK_KEY)
 	return state
 
@@ -100,7 +101,7 @@ static func set_members(it: ItemInstance, members: Array) -> void:
 static func single(it: ItemInstance, uid: int) -> ItemInstance:
 	var copy := ItemInstance.new()
 	copy.uid = uid
-	copy.def = it.def
+	copy.def = FoldedGoods.flat_def(it.def)
 	copy.origin = it.origin
 	copy.rotation = it.rotation
 	copy.state = single_state(it)

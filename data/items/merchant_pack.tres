@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_2r6ms"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_pp8ex"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_lpd2f"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ofasn"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_omcrh"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ql1is"]
+
+[sub_resource type="Resource" id="Resource_ctv2g"]
+script = ExtResource("6_ql1is")
+
+[resource]
+script = ExtResource("5_omcrh")
+id = &"merchant_pack"
+display_name = "承运小包"
+display_names = {
+"en": "Small Consignment"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ctv2g")
+weight = 2
+tags = Array[StringName]([&"commission", &"consignment"])
+material = "cloth"

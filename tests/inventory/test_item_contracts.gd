@@ -126,6 +126,14 @@ static func run(t: TestCase) -> void:
 		for key in item.combat.base_stats:
 			var declared := float(item.combat.base_stats[key])
 			var actual := StatMath.to_float(stats.total_of(StringName(key)))
+			for pb in item.placement_bonuses:     # GEAR-01：这个摆法正好满足条件的，拿走加成再比
+				if pb.met(board, inst.uid) and not pb.mods.is_empty():
+					var plain := item.duplicate(false) as ItemDef
+					plain.placement_bonuses = [] as Array[PlacementBonus]
+					var bare := _board()
+					var twin := ItemInstance.create(plain)
+					bare.place(twin, CENTER, 0)
+					actual = StatMath.to_float(BattleCompiler.compile_board(bare, _generous_baseline(plain)).stats_of(twin.uid).total_of(StringName(key)))
 			t.check(is_equal_approx(actual, declared),
 				"%s 的 %s：配的是 %.2f，编译出来是 %.2f" % [item.id, key, declared, actual])
 
@@ -190,6 +198,9 @@ static func run_adjacency_grant(t: TestCase) -> void:
 		# 改哪一项就给它种哪一项，否则加成落在一个不存在的属性上，看不出差别
 		var neighbor := _synthetic_neighbor(item.adjacency.grant_filter,
 			item.adjacency.grant_mods)
+		for tag in item.adjacency.grant_filter_all:     # GEAR-02：还要全都带上的那几个标签
+			if not neighbor.tags.has(tag):
+				neighbor.tags.append(tag)
 		var cell: Vector2i = item.adjacency.grant_cells[0]
 
 		var near := _compile_pair(item, neighbor, CENTER + cell)

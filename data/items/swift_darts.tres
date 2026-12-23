@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_04mmj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_8uo2g"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_c0bje"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_opeyi"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_e0ioq"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_cxq6j"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_3u5f8"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_1uxq1"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_i0aot"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_7xpsa"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_1xmaa"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_6iuwr"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_fff43"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_12fer"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_y3ncl"]
+
+[sub_resource type="Resource" id="Resource_oov3m"]
+script = ExtResource("4_opeyi")
+seconds = 0.8
+
+[sub_resource type="Resource" id="Resource_h284v"]
+script = ExtResource("6_cxq6j")
+amount = 3.0
+
+[sub_resource type="Resource" id="Resource_lssw5"]
+script = ExtResource("8_1uxq1")
+
+[sub_resource type="Resource" id="Resource_nhirs"]
+script = ExtResource("9_i0aot")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_7f2vp"]
+script = ExtResource("3_c0bje")
+trigger = SubResource("Resource_nhirs")
+cadence = SubResource("Resource_oov3m")
+costs = Array[ExtResource("5_e0ioq")]([SubResource("Resource_h284v")])
+effects = Array[ExtResource("7_3u5f8")]([SubResource("Resource_lssw5")])
+
+[sub_resource type="Resource" id="Resource_i4yxb"]
+script = ExtResource("10_7xpsa")
+base_stats = {
+"damage": 3
+}
+rules = Array[ExtResource("3_c0bje")]([SubResource("Resource_7f2vp")])
+
+[sub_resource type="Resource" id="Resource_vaunx"]
+script = ExtResource("15_y3ncl")
+
+[resource]
+script = ExtResource("14_12fer")
+id = &"swift_darts"
+display_name = "燕喙镖"
+display_names = {
+"en": "Swift Darts"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_vaunx")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"weapon", &"ranged", &"rapid", &"nature", &"no_random_source"])
+material = "bone"
+combat = SubResource("Resource_i4yxb")

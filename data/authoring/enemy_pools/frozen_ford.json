@@ -73,6 +73,13 @@
       "node_types": [
         "core"
       ]
+    },
+    {
+      "enemy": "brazier_bearer",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

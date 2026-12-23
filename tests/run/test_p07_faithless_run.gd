@@ -107,7 +107,7 @@ static func _walk(run: RunState) -> Array[String]:
 static func _rest(taken: Array) -> Array[String]:
 	var out: Array[String] = []
 	for cid in P07AndreusTen.LIVE:
-		if not taken.has(cid):
+		if not taken.has(cid) and (not P07AndreusTen.AFTER.has(cid) or taken.has(P07AndreusTen.AFTER[cid])):     # 识货：眼力之后才有
 			out.append(cid)
 	return out
 
@@ -393,7 +393,7 @@ static func run_live(t: TestCase) -> void:
 	t.eq(GameSettings.P07_SWITCHES.filter(func(k: String) -> bool: return bool(f.settings.get(k))), [], "三个试摆开关都没开")
 	var run := f.run
 	t.eq(sys.call(run), [true, true, true], "明确无信的安德烈乌斯：三样都接上")
-	t.eq(P07FaithlessRun.WIRED.filter(func(cid: String) -> bool: return not P07AndreusTen.has_system(run, cid)), [], "十张牌要的玩法本趟都有")
+	t.eq(P07FaithlessRun.WIRED.filter(func(cid: String) -> bool: return not P07AndreusTen.AFTER.has(cid) and not P07AndreusTen.has_system(run, cid)), [], "十张牌要的玩法本趟都有")
 	t.eq(sys.call(_begin(c, _flow(c))), [false, false, false], "没点「无信者」的安德烈乌斯：照旧没有")
 	var g := _flow(c, &"brute")
 	g.choose_god(&"brute")

@@ -127,6 +127,13 @@ func _on_leaving(node_id: int) -> void:
 	dropped.emit(node_id, leaving_items)
 
 
+## 把几件东西直接送到某个点的地上（HIDDEN-04 矿车）：不带落点，到了那儿自然散开
+func stow(node_id: int, items: Array) -> void:
+	var kept: Array = nodes.get(node_id, [])
+	kept.append_array(items)
+	nodes[node_id] = kept
+
+
 ## 到了一个点：那里留着的东西回到地上。MOD-07：停用（暂停）时原有暂存仍可取回，只是不再存新的
 func _on_arrived(node_id: int, _first_time: bool) -> void:
 	if _run == null or _run.storage == null or not nodes.has(node_id):

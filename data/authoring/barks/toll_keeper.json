@@ -1,0 +1,82 @@
+{
+  "id": "toll_keeper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "过路钱，按你兜里的算。",
+      "texts": {
+        "en": "Toll's reckoned by what's in your purse."
+      }
+    },
+    {
+      "key": "status",
+      "text": "动手脚？记你账上。",
+      "texts": {
+        "en": "Playing tricks? That goes on your bill."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "这血钱，也得你出。",
+      "texts": {
+        "en": "You'll pay for this blood, too."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "山上哪天不冷。",
+      "texts": {
+        "en": "When is it ever warm up here?"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这声响，得另算。",
+      "texts": {
+        "en": "That noise costs extra."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "刚收的钱……白收了。",
+      "texts": {
+        "en": "All that toll... for nothing."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "要不，打个折？",
+      "texts": {
+        "en": "How about a discount?"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "不收了，不收了……",
+      "texts": {
+        "en": "No toll, no toll..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "早交钱，哪有这事。",
+      "texts": {
+        "en": "Should have paid up."
+      }
+    },
+    {
+      "key": "win",
+      "text": "找零就不给了。",
+      "texts": {
+        "en": "No change given."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "钱……在我左边兜里……",
+      "texts": {
+        "en": "The money's... in my left pocket..."
+      }
+    }
+  ]
+}

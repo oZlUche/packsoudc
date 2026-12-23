@@ -1,0 +1,14 @@
+{
+  "id": "empty_handed",
+  "display_name": "空手而归",
+  "display_names": {
+    "en": "Empty-Handed"
+  },
+  "description": "背包里一件东西都没有，成功撤离。背包本身和借来的东西不算。",
+  "descriptions": {
+    "en": "Extract with nothing in your pack. Bags and borrowed items don't count."
+  },
+  "order": 13,
+  "kind": "feat",
+  "target": "empty_handed"
+}
