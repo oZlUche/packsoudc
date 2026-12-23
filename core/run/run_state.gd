@@ -183,6 +183,8 @@ signal stepped(node_id: int, reason: StringName)
 ## 模块订阅它做「到了就……」的事 —— 留在这个点的东西回到地上、相邻的道具合成。
 ## [param first_time] = 头一回踩上这个点
 signal arrived(node_id: int, first_time: bool)
+## MAP05-B：人已经挪到新点、侵蚀与惩罚结算完，猎手的回合与这个点的事都还没开始
+signal walking(intent: MoveIntent)
 ## 320 A9：一件道具永久损毁了（侵蚀满值）
 signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
@@ -619,10 +621,11 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
 ## 有猎手够得着（开打前的事件屏排上了）就挂起这次进点，等那一场了结后 [method resume_arrival] 接着进；输给驱逐档的取消（视为没进）
-func _arrival_gate(_intent: MoveIntent, _first_visit: bool) -> bool:
+func _arrival_gate(intent: MoveIntent, _first_visit: bool) -> bool:
 	if character_id == &"collector":
 		preload("res://core/run/roles/collector_exhibit.gd").lock(self)     # 发起移动时锁定柜内清单；挂起后挪物不改这一趟
-	if hunters == null:
+	walking.emit(intent)
+	if hunters == null or is_over():
 		return false
 	hunters.on_player_step()
 	return events != null and int(events.pending.get("hunter", -1)) >= 0
@@ -1094,6 +1097,8 @@ func install_modules() -> void:
 		install_module(m as RunModule)
 	if character_id == &"marcus":
 		install_module(MarcusVeteranModule.new())
+	if chapter != null and chapter.chill_rule != null:
+		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
@@ -1220,6 +1225,9 @@ func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP, roundi(fruit_hp.x))
 	if roundi(fruit_hp.y) > 0:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
+	var chill := ChillModule.of(self)
+	if chill != null:
+		chill.apply(input)     # MAP05-B：寒意每级开战带几层【寒冷】
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
@@ -2389,6 +2397,9 @@ func _owned_now() -> Array:
 	var safe := self.modules.get(SafeModule.ID) as SafeModule
 	if safe != null and safe.inventory != null:
 		out.append_array(safe.inventory.items())
+	var chill := self.modules.get(ChillModule.ID) as ChillModule
+	if chill != null and chill.pit != null:
+		out.append_array(chill.pit.items())     # 放上火堆还没点的照样是手上的
 	return out
 
 
