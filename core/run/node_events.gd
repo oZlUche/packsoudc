@@ -969,7 +969,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
 		race_wounded = ratio != null and ratio > 0 and ratio <= 0.5
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
-		"battle_id": battle_id_of(rng_seed), "before": before}
+		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
 	if won:
 		_settle_won(node, type, content, loot_ctx, from_node)

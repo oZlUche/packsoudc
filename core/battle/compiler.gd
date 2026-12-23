@@ -127,6 +127,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 4c. P04：局内临时赐福层「大地守护」（只在有效奉大地时）---
 	# 编译输入里的信仰是对象标签（`faith:earth`，[method RunState.compile_player] 用 [method FaithTags.tag_of] 填），先换回神 ID 再比（A5 返修）
 	if not inp.wild and FaithTags.id_of_tag(active_faith) == TempLayers.EARTH:
+		spec.earth_grants = BuildLayers.earth_guard_grants(board, fighters, dormant)     # P07-1D：实际采用的那一份留给战后记账
 		BuildLayers.apply_earth_guard(board, fighters, stats, dormant)
 
 	# --- 4b'. 生长（207）：长到第几阶记在实例上，取当前阶那一份（不累加）+ 抽中的额外效果；休眠的不算 ---
