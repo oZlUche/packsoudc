@@ -77,6 +77,8 @@ var check_keys: Dictionary = {}
 var restart_key: Button = null
 var back_key: Button = null
 var controls: HBoxContainer = null
+## 整块石板面板：按 [constant DESIGN] 排版，窗不够大时它自己缩（[WindowFit]）
+var panel: Control = null
 var on_close := Callable()
 var _badge: Label = null
 var _list: VBoxContainer = null
@@ -110,13 +112,10 @@ func start() -> void:
 	transient = true
 	exclusive = true
 	unresizable = true
-	content_scale_size = DESIGN
-	content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	var stone := PanelContainer.new()
 	UiTheme.stone(stone, UiTheme.ART_STONE_SLATE, 0)
 	add_child(stone)
-	stone.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel = stone
 	var bg := Control.new()
 	stone.add_child(bg)
 	_badge = Label.new()
@@ -138,8 +137,7 @@ func start() -> void:
 	close_requested.connect(close_window)
 	practice = PR.open(1, true)
 	_refresh()
-	var available := Vector2(get_parent().get_viewport().get_visible_rect().size)
-	popup_centered(Vector2i(Vector2(DESIGN) * minf(1.0, minf(available.x / DESIGN.x, available.y / DESIGN.y) * 0.94)))
+	WindowFit.popup(self, DESIGN, panel)     # QA-Trial-Viewport P2：面板按 DESIGN 排、自己缩，画面与点击同一套变换
 
 
 func _column(bg: Control, nm: String, rect: Rect2) -> VBoxContainer:
