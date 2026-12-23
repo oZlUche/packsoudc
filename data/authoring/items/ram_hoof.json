@@ -1,0 +1,66 @@
+{
+  "id": "ram_hoof",
+  "display_name": "岩羊蹄",
+  "display_names": {
+    "en": "Ram Hoof"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part"
+  ],
+  "material": "bone",
+  "wild": {
+    "base_stats": {
+      "damage": 8.0
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      },
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "self_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "resource_condition",
+            "resource_key": "hp",
+            "max_percent": 40
+          }
+        ],
+        "effects": [
+          {
+            "type": "shift_axis",
+            "axis": "attack_speed",
+            "delta": 4
+          }
+        ]
+      }
+    ]
+  }
+}

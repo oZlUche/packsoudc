@@ -1,0 +1,61 @@
+{
+  "id": "squall_swift",
+  "lines": [
+    {
+      "key": "open",
+      "text": "啾啾啾啾啾！",
+      "texts": {
+        "en": "Chichichichichi!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "啾？！",
+      "texts": {
+        "en": "Chi?!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "扑啦啦——！",
+      "texts": {
+        "en": "Flapflapflap!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "啾啾！啾啾！",
+      "texts": {
+        "en": "Chichi! Chichi!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "啾……啾……",
+      "texts": {
+        "en": "Chi... chi..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "啾啾啾啾啾啾！！",
+      "texts": {
+        "en": "Chichichichichichi!!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "啾————",
+      "texts": {
+        "en": "Chiiiii."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "扑……啦……",
+      "texts": {
+        "en": "Flap... flap..."
+      }
+    }
+  ]
+}
