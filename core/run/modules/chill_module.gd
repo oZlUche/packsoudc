@@ -264,6 +264,7 @@ func ignite() -> Dictionary:
 	out["ok"] = String(out["reason"]) == ""
 	if not out["ok"]:
 		return out
+	Feats.on_burned(_run, pit.items())     # ACH-01
 	for inst in pit.items().duplicate():
 		pit.remove((inst as ItemInstance).uid)
 	_set_level(int(out["after"]))

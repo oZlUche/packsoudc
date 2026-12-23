@@ -1,0 +1,176 @@
+## ACH-01：成就要看、别处又没记的几件事 —— 在哪张主图打赢过哪名核心、用哪些角色撤离过、三件一局里做成的事。
+##
+## 局内先记在 [member RunState.tally]（跟着局内存档走），结算时 [method of_run] 收进 [member RunResult.feats]，
+## [method absorb] 并进局外的 [member MetaState.core_kills] / [member MetaState.extracted_faces] / [member MetaState.feats]。
+## 教学章一律不记；行商谈判过关不算打赢核心。老存档由 [method backfill] 从已有的记录里补，分不清的不补。
+class_name Feats
+extends RefCounted
+
+const EMPTY_HANDED := &"empty_handed"     # 背包里一件东西都没有，成功撤离
+const LIGHT_ELITE := &"light_elite"       # 开战时背包里只有一件，打赢精英
+const BURNED_WORTH := &"burned_worth"     # 火堆里烧掉过的单件最高估价（几金算「烧得起」写在成就的 amount 里）
+## 能写进成就 target 的几件（记的都是最高一次的数）
+const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH]
+## 局内计数里记打赢的核心：前缀 + 敌人 id
+const CORE_TALLY := "core_won:"
+const MERCHANT := &"merchant"
+
+
+#region 局内记
+## 背包里有几件自己的东西：背包本身、固定的、借来的、受托的都不算
+static func bag_count(run: RunState) -> int:
+	var n := 0
+	if run == null or run.board == null:
+		return n
+	for i in run.board.items():
+		var inst := i as ItemInstance
+		if inst.def.is_bag or BagRack.holds(inst.def) or inst.is_pinned() or inst.is_issued() or run.issued_by_record(inst) \
+				or inst.state.has("role_loan") or inst.def.is_commission():
+			continue
+		n += 1
+	return n
+
+
+## 打赢一场（胜负每场只记一次，[method RunState._tally_battle] 叫）；[param at_start] = 开战那一刻背包里几件
+static func on_won(run: RunState, last: Dictionary, at_start: int) -> void:
+	match String(last.get("type", "")):
+		"core":
+			run.tally[CORE_TALLY + String((last.get("content", {}) as Dictionary).get("enemy", ""))] = 1
+		"elite":
+			if at_start == 1 and not bool(last.get("smite", false)):     # 秒杀不算打了一场
+				run.tally[String(LIGHT_ELITE)] = 1
+
+
+## 火堆点着了，[param fuel] 是烧掉的几件。一摞按单件算
+static func on_burned(run: RunState, fuel: Array) -> void:
+	for i in fuel:
+		var inst := i as ItemInstance
+		var each := floori(float(ItemValue.of_instance(inst)) / maxi(1, inst.stack_count()))
+		run.tally[String(BURNED_WORTH)] = maxi(each, int(run.tally.get(String(BURNED_WORTH), 0)))
+#endregion
+
+
+#region 结算
+## 这一局有哪些：{core: [敌人 id], face: 角色 id, did: {事 id: 数}}，没有的不写键
+static func of_run(run: RunState, extracted: bool) -> Dictionary:
+	var out := {}
+	if run == null or run.chapter == null or is_tutorial(run.chapter):
+		return out
+	var did := {}
+	for id in [LIGHT_ELITE, BURNED_WORTH]:
+		if int(run.tally.get(String(id), 0)) > 0:
+			did[String(id)] = int(run.tally[String(id)])
+	if extracted:
+		if bag_count(run) == 0:
+			did[String(EMPTY_HANDED)] = 1
+		if run.character_id != &"":
+			out["face"] = String(run.character_id)
+	if not did.is_empty():
+		out["did"] = did
+	if run.boss_cleared and run.chapter.main_role != &"":
+		var core: Array[String] = []
+		for key in run.tally:
+			var enemy := String(key).trim_prefix(CORE_TALLY)
+			if String(key).begins_with(CORE_TALLY) and enemy != "":
+				core.append(enemy)
+		out["core"] = core     # 老的局内存档没记是谁：空列表，只算打赢过这张图的核心
+	return out
+
+
+static func absorb(meta: MetaState, result: RunResult) -> void:
+	if result.feats.has("core"):
+		_add_kill(meta, String(result.chapter_id), result.feats["core"])
+	if result.feats.has("face"):
+		_add_face(meta, String(result.feats["face"]))
+	for id in result.feats.get("did", {}):
+		meta.feats[id] = maxi(int(result.feats["did"][id]), int(meta.feats.get(id, 0)))
+#endregion
+
+
+#region 老存档补算
+## 幂等，读档后和结算后都叫。有据可查才补：
+## - 最近几局里打赢过核心的、撤离过的（角色）；最佳一局的角色；
+## - 首胜记录 —— 它也收行商的谈判过关，所以选过行商的存档不用；
+## - 核心首领的对话记忆：只认只在一张主图的核心点出现的首领。
+static func backfill(meta: MetaState, chapters: Array[ChapterDef], enemies: EnemyDatabase) -> void:
+	if meta == null:
+		return
+	var main := {}
+	var teach := {}
+	for c in chapters:
+		if c != null and c.main_role != &"":
+			main[String(c.id)] = c
+		elif c != null and is_tutorial(c):
+			teach[String(c.id)] = true
+	var merchant := meta.bag_grants.has(MERCHANT) or meta.last_character == MERCHANT
+	for r in meta.history + [meta.best_run]:
+		var row := r as Dictionary
+		var at := String(IdAliases.chapter(StringName(String(row.get("chapter", "")))))
+		merchant = merchant or String(row.get("character", "")) == String(MERCHANT)
+		if main.has(at) and int(row.get("boss_won", 0)) > 0:
+			_add_kill(meta, at, [])
+		if at != "" and not teach.has(at) and String(row.get("outcome", "")) == "extracted":
+			_add_face(meta, String(row.get("character", "")))
+	if not merchant:
+		for id in meta.core_clears:
+			if main.has(String(id)):
+				_add_kill(meta, String(id), [])
+	if enemies == null or meta.bark_memory.is_empty():
+		return
+	var homes := _core_homes(main, enemies)
+	for id in meta.bark_memory:
+		if homes.get(id, "") != "" and not bool((meta.bark_memory[id] as Dictionary).get("won", true)):
+			_add_kill(meta, homes[id], [id])
+
+
+## 只在核心点出现的首领 → 它守的那张主图；守几张的写空串
+static func _core_homes(main: Dictionary, enemies: EnemyDatabase) -> Dictionary:
+	var out := {}
+	for at in main:
+		var pool := enemies.pool((main[at] as ChapterDef).enemy_pool)
+		if pool == null:
+			continue
+		for e in pool.entries:
+			var id := String(e.enemy)
+			out[id] = at if e.node_types == ([&"core"] as Array[StringName]) and out.get(id, at) == at else ""
+	return out
+#endregion
+
+
+static func is_tutorial(chapter: ChapterDef) -> bool:
+	return chapter.hidden_by_unlock != &""     # 同 [method GameFlow.tutorial_chapters]
+
+
+## 同一张主图最多打赢过几名不同的首领
+static func pair_best(meta: MetaState) -> int:
+	var best := 0
+	for at in meta.core_kills:
+		best = maxi(best, (meta.core_kills[at] as Array).size())
+	return best
+
+
+static func _add_kill(meta: MetaState, chapter: String, who: Array) -> void:
+	var list: Array = meta.core_kills.get(chapter, [])
+	for id in who:
+		if not list.has(String(id)):
+			list.append(String(id))
+	meta.core_kills[chapter] = list
+
+
+static func _add_face(meta: MetaState, id: String) -> void:
+	if id != "" and not meta.extracted_faces.has(StringName(id)):
+		meta.extracted_faces.append(StringName(id))
+
+
+## 读档：只收认得的形状
+static func clean_kills(raw: Variant) -> Dictionary:
+	var out := {}
+	if raw is Dictionary:
+		for at in raw:
+			if raw[at] is Array and String(at) != "":
+				var list: Array = []
+				for id in raw[at]:
+					if String(id) != "" and not list.has(String(id)):
+						list.append(String(id))
+				out[String(at)] = list
+	return out

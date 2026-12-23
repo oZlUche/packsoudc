@@ -74,6 +74,10 @@ var boss_kills: int = 0
 var core_clears: Array[StringName] = []
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
+## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
+var core_kills: Dictionary = {}
+var extracted_faces: Array[StringName] = []
+var feats: Dictionary = {}
 ## 091：看过「本图规则」卡的章节 id（第一次进图弹，之后不弹）
 var seen_rules: Array[StringName] = []
 ## 166：看过的界面教程（[CoachOverlay] 的步骤 id，序章是 `prologue_map`）—— 每个存档位放一次，调试台里能重放
@@ -429,6 +433,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	battles_won += result.battles_won
 	if result.boss_cleared:
 		boss_kills += 1
+	Feats.absorb(self, result)     # ACH-01
 	lore.merge(result.lore)     # 305：死了也记得（知识不随东西丢）
 	for id in result.found:     # P05-3 蓝档：发现也是死了也记得（没带出也算发现过）
 		found_defs[String(id)] = true
@@ -1166,6 +1171,12 @@ func to_dict() -> Dictionary:
 	}
 	if library_learned:
 		out["library_learned"] = true
+	if not core_kills.is_empty():
+		out["core_kills"] = core_kills.duplicate(true)     # ACH-01：只加带默认值的字段，不升版
+	if not extracted_faces.is_empty():
+		out["extracted_faces"] = _names_of(extracted_faces)
+	if not feats.is_empty():
+		out["feats"] = feats.duplicate()
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1296,6 +1307,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
+	m.core_kills = Feats.clean_kills(d.get("core_kills"))
+	for id in d.get("extracted_faces", []):
+		Feats._add_face(m, String(id))
+	for id in d.get("feats", {}):
+		m.feats[String(id)] = int(d["feats"][id])
 	var wishes: Variant = d.get("market_wishes", {})
 	if wishes is Dictionary:
 		for key in wishes:
