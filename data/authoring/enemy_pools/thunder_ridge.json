@@ -94,6 +94,19 @@
       "node_types": [
         "core"
       ]
+    },
+    {
+      "enemy": "storm_matriarch",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "toll_keeper",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

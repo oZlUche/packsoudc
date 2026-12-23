@@ -106,7 +106,7 @@ func _before(ctx: RuleContext, st: Dictionary) -> void:
 				_lean(me)
 				_note(ctx, res)
 				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_DODGE,
-					"src": String(res.get("src", "")), "pct": int(res.get("pct", -1))})
+					"src": String(res.get("src", "")), "pct": int(res.get("pct", -1)), "kept": bool(res.get("kept", false))})
 		return
 	if p.victim != me and p.source_side == me.side and p.is_attack() and kind == String(RuleEngine.KIND_AUTO) \
 			and int(fire.get("side", -1)) == me.side and me.tags_of(int(fire.get("uid", 0))).has(&"weapon"):

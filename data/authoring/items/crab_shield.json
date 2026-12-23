@@ -1,0 +1,47 @@
+{
+  "id": "crab_shield",
+  "display_name": "蟹壳盾",
+  "display_names": {
+    "en": "Crab Shell Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 7,
+  "tags": [
+    "shield",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "block": 4
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "resource_key": "armor",
+          "percent": 0
+        },
+        "cadence": "@always",
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "raise_own_block",
+            "amount": 3.0
+          }
+        ]
+      }
+    ]
+  }
+}

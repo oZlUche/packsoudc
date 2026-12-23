@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_porter",
+  "display_name": "分运",
+  "display_names": {
+    "en": "Spread the Load"
+  },
+  "tags": [
+    "card_merchant_porter"
+  ]
+}

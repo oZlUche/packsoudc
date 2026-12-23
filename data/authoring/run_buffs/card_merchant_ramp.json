@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_ramp",
+  "display_name": "走单",
+  "display_names": {
+    "en": "Regular Runs"
+  },
+  "tags": [
+    "card_merchant_ramp"
+  ]
+}

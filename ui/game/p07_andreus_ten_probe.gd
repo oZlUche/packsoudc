@@ -84,6 +84,10 @@ func _row(t: MapNode) -> Control:
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.visible = false
 	box.add_child(note)
+	if paid > 0:     # ANDREUS-02：付过一次就能随时重看开场预演（换了装备跟着重算），不再花倒计时
+		var four := P07FourSecondPanel.for_page(run, t)
+		if four != null:
+			box.add_child(four)
 	_rows[t.id] = {"node": t, "keys": keys, "ok": ok, "line": line, "note": note}
 	return box
 
@@ -112,9 +116,10 @@ func choose(target: int, n: int) -> Dictionary:
 	else:
 		line.text = P07AndreusTen.tx("probe_cost_free") % [int(q["insight"]), int(q["insight"]) + int(q["gain"])]
 	var first := P07AndreusTen.foe_first(flow.run, row["node"])     # 预演：敌方首击从几秒到几秒
+	var per := P07AndreusTen.insight_step(flow.run)
 	if first >= 0:
-		line.text += " · " + P07AndreusTen.tx("first_at") % [P07AndreusTen._secs(first + P07AndreusTenInsight.delay_of(int(q["insight"]))),
-			P07AndreusTen._secs(first + P07AndreusTenInsight.delay_of(int(q["insight"]) + int(q["gain"])))]
+		line.text += " · " + P07AndreusTen.tx("first_at") % [P07AndreusTen._secs(first + P07AndreusTenInsight.delay_of(int(q["insight"]), per)),
+			P07AndreusTen._secs(first + P07AndreusTenInsight.delay_of(int(q["insight"]) + int(q["gain"]), per))]
 	line.visible = true
 	(row["ok"] as Button).disabled = String(q["why"]) != ""
 	_pick[target] = n

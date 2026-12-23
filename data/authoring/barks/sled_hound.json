@@ -1,0 +1,68 @@
+{
+  "id": "sled_hound",
+  "lines": [
+    {
+      "key": "open",
+      "text": "汪！汪汪！",
+      "texts": {
+        "en": "Woof! Woof woof!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "呜汪！",
+      "texts": {
+        "en": "Yarf!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗷？！",
+      "texts": {
+        "en": "Arf?!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "呜——",
+      "texts": {
+        "en": "Grrr..."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼哧，呼哧。",
+      "texts": {
+        "en": "Huff, huff."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呜呜……",
+      "texts": {
+        "en": "Whimper..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "汪汪汪！",
+      "texts": {
+        "en": "Woof woof woof!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗷呜——！",
+      "texts": {
+        "en": "Awooo!"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "呜……",
+      "texts": {
+        "en": "Whine..."
+      }
+    }
+  ]
+}

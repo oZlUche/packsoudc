@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -210,7 +210,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART]
 
 
 #region 底屏之间
@@ -1109,6 +1109,7 @@ func _sync_achievements() -> Achievements:
 ## 「全部解锁」开着不计（作者定 10.2 第 4 条）；一局结算之后与读档之后各算一次
 func check_achievements() -> Array[AchievementDef]:
 	var got: Array[AchievementDef] = []
+	Feats.backfill(meta, chapters, enemies)     # ACH-01：老存档有据可查的补上（幂等）
 	if settle_on(Mod10Settle.KEY_ACHIEVEMENTS):     # MOD-10：成就关 = 不检查、不授予；补发难度解锁照常
 		var ach := _sync_achievements()
 		if not settle_on(Mod10Settle.KEY_CODEX):
@@ -1759,7 +1760,43 @@ func commission_snapshot(chapter: ChapterDef) -> Array:
 			continue
 		var e := meta.commissions.entry(cid)
 		if d.stages.any(func(st: CommissionStage) -> bool: return st.where != CommissionStage.CAMP):
-			out.append({"id": String(cid), "stage": int(e.get("stage", 0)), "pick": String(e.get("pick", "")), "done": int(e.get("progress", 0))})     # 336 修：小牌带上之前几局的进度
+			var row := {"id": String(cid), "stage": int(e.get("stage", 0)), "pick": String(e.get("pick", "")), "done": int(e.get("progress", 0))}     # 336 修：小牌带上之前几局的进度
+			var maps := Commissions.maps_done(meta.commissions, d)
+			if not maps.is_empty():
+				row["maps"] = maps     # COMM-01：打过的图再打不重复记
+			out.append(row)
+	return out
+
+
+## COMM-01：开局屏打开时先挑好这张图（委托卡的【前往】写，开局屏读一次就清）
+var wanted_chapter: StringName = &""
+
+
+## COMM-01：这份委托要去的图里最先没开放的那一张，和要先打通的前一张。都开着返回空
+func commission_locked(d: CommissionDef) -> Array[ChapterDef]:
+	for c in _commission_maps(d):
+		if not main_map_open(c):
+			for before in chapters:
+				if before.main_successor == c.id:
+					return [c, before]
+	return []
+
+
+## COMM-01：现在能去做这份委托的那张图：开着、这一步还没在那里办过。没指定图、没有能去的 = null
+func commission_map(d: CommissionDef) -> ChapterDef:
+	var done := Commissions.maps_done(meta.commissions, d)
+	for c in _commission_maps(d):
+		if main_map_open(c) and not done.has(String(c.id)):
+			return c
+	return null
+
+
+func _commission_maps(d: CommissionDef) -> Array[ChapterDef]:
+	var out: Array[ChapterDef] = []
+	for id in (d.chapters if d != null else [] as Array[StringName]):
+		var c := chapter_of(id)
+		if c != null:
+			out.append(c)
 	return out
 
 
@@ -1805,6 +1842,19 @@ func take_commission(id: StringName, pick: StringName = &"") -> String:
 		save_meta()
 		meta.changed.emit()
 	return why
+
+
+## FACTION-03 回程车：把一张后勤纸条改成运输单（改了存档）
+func cart_commission(id: StringName) -> bool:
+	if not commissions_visible() or camp_why("commission.take") != "" or not LogisticsDeals.to_cart(meta, id):
+		return false
+	save_meta()
+	return true
+
+
+## FACTION-03 拼单：下一笔打造用不用
+func set_share_order(on: bool) -> void:
+	LogisticsDeals.set_share(meta, on)
 
 
 ## 342 B2：基地设施（`smithy` / `tech` / `market`）开没开。试玩切片、教程没走完、不是新档开始的进度（老档）都开着；
@@ -2072,6 +2122,25 @@ func harvest_crop(plot: int) -> Dictionary:
 	return got
 
 
+## FACTION-03：苗圃的留种、催熟、轮作（[NurseryPerks]）。做了就存档
+func nursery_perk(act: StringName, plot: int = -1) -> bool:
+	if meta == null or not facility_open(&"nursery") or camp_why("nursery.sow") != "":
+		return false
+	var ok := false
+	match act:
+		&"keep": ok = NurseryPerks.toggle_keep(meta, plot)
+		&"release": ok = NurseryPerks.release_seed(meta, items)
+		&"hasten": ok = NurseryPerks.hasten(meta, plot)
+		&"rotate": ok = NurseryPerks.toggle_rotate(meta, plot)
+		&"swap":
+			ok = NurseryPerks.rotate_plot(meta.nursery) == plot
+			if ok:
+				NurseryPerks.set_swap(meta, not NurseryPerks.swap_on(meta.nursery))
+	if ok:
+		save_meta()
+	return ok
+
+
 ## Q15 只在副本上收种。写成前不发布容器信号，失败时不碰原档或已绑定的棋盘。
 func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	if not writable():
@@ -2088,6 +2157,7 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	draft.nursery.growth = meta.nursery.growth.duplicate(true)
 	draft.nursery.seq = meta.nursery.seq
 	draft.nursery.last_run = meta.nursery.last_run
+	draft.nursery.perks = meta.nursery.perks.duplicate(true)
 	draft.warehouse.pages.clear()
 	for page in meta.warehouse.pages:
 		draft.warehouse.pages.append(page.layout_copy())
@@ -2125,6 +2195,7 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	book.receipts = draft.commissions.receipts
 	nursery.growth = draft.nursery.growth
 	nursery.seq = draft.nursery.seq
+	nursery.perks = draft.nursery.perks
 	var targets := pages.duplicate()
 	targets.append_array([store, nursery.field(plot)])
 	var sources := draft.warehouse.pages.duplicate()
@@ -2724,6 +2795,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.store_enabled = preset == null and loadout == null and character != null
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
+		state.loft_learned = meta != null and meta.loft_learned
+		state.ice_road_learned = meta != null and meta.ice_road_learned
+		state.bunkhouse_learned = meta != null and meta.bunkhouse_learned
 		state.pick_spawn(spawn_id)
 	var before := meta.to_dict()
 	var note_count := _notes.size()
@@ -3275,6 +3349,17 @@ func steal_view() -> Dictionary:
 	return P07TheftSettlement.view(run)
 
 
+## ANDREUS-02 识货：战前屏上偷之前看见的下一手（[method P07AndreusTen.peek]）。第一次看会锁定这个敌人的原批次，锁了就存档
+func steal_peek() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	var before := (run.theft_settlement.get("foes", {}) as Dictionary).size()
+	var out := P07AndreusTen.peek(run)
+	if (run.theft_settlement.get("foes", {}) as Dictionary).size() != before:
+		save()
+	return out
+
+
 ## P07-L1-17：按下「偷取」（[param v] = 按下时那一页的样子）。偷中 = 给候选（选物由 [method steal_pick]）；失手 = 被抓，
 ## 只能迎战；查空 = 不扣不掷。写下后存档。同一确认再按只回第一次的结果
 func steal(v: Dictionary) -> Dictionary:
@@ -3436,6 +3521,20 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	return ""
 
 
+## COLLECTOR-07：收藏家凭贵宾通行证花钱绕行（敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
+func collector_detour() -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := preload("res://core/run/roles/collector_curation.gd").detour(run)
+	if why != "":
+		return why
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
 ## ROLE-MERCHANT-01：行商在战前屏「绕行」（普通战斗多花 1 时间、精英 2；敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
 func merchant_detour() -> String:
 	if run == null:
@@ -3463,10 +3562,21 @@ func merchant_pass() -> String:
 
 
 ## ROLE-MERCHANT-01：放弃进行中的运输单（下一单在当前点开）。返回空串 = 放弃了
-func merchant_abandon() -> String:
+func merchant_abandon(n: int = -1) -> String:
 	if run == null:
 		return UiText.t("log.no_run")
-	var why := MerchantRoute.abandon(run)
+	var why := MerchantRoute.abandon(run, n)
+	if why != "":
+		return MerchantRoute.reason_text(why)
+	save()
+	return ""
+
+
+## MERCHANT-02【挑终点】：给第 [param n] 单定终点，[param far] = 远的那个。返回空串 = 定了
+func merchant_pick(n: int, far: bool) -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := MerchantRoute.pick_dest(run, n, far)
 	if why != "":
 		return MerchantRoute.reason_text(why)
 	save()
@@ -3930,6 +4040,12 @@ func _settle_run() -> void:
 			return
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
+		if run != null and run.loft.get("entered", false):
+			meta.loft_learned = true     # HIDDEN-02
+		if run != null and run.ice_road.get("entered", false):
+			meta.ice_road_learned = true     # HIDDEN-03
+		if run != null and run.bunkhouse.get("entered", false):
+			meta.bunkhouse_learned = true     # HIDDEN-04
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -3953,6 +4069,7 @@ func _settle_run() -> void:
 			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
 				last_visited = Pantheon.finish_visit(meta)     # P07-L1-06：狩猎拜访只由奉狩猎出发的那一局结清     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
+			LogisticsDeals.on_return(meta, result.run_id)     # FACTION-03：又有一次拼单
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
@@ -4133,8 +4250,8 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
-	if screen == Screen.FIRE:
-		_go(Screen.MAP)     # MAP05-B：不留着藏起来的那一屏，没点着的已经退回背包
+	if screen in [Screen.FIRE, Screen.CART]:
+		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
 		run.drop_encounter_loot()     # 作者 11-30：没拿的全落到地上（不再并进搜索的收获箱、下次搜又冒出来）
@@ -4239,6 +4356,117 @@ func use_hourglass_station() -> bool:
 	return true
 
 
+## HIDDEN-02 停摆夹层：进门、走一格、拨钟、挑零件、原路出去、从出口走。每一下当场存档，读档不能反悔
+func loft_do(act: StringName, arg: int = 0) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = StillLoft.enter(run)
+		&"walk":
+			ok = StillLoft.walk(run, arg)
+		&"wind":
+			ok = StillLoft.wind(run)
+		&"take":
+			ok = StillLoft.take(run, arg)
+		&"leave":
+			ok = StillLoft.leave(run)
+		&"depart":
+			ok = StillLoft.depart(run)
+	if not ok:
+		return false
+	save()
+	if act in [&"take", &"depart"]:
+		_flush()
+	return true
+
+
+## HIDDEN-03 冰下的路：下去、往前走、烤箱子（[param arg] = 烧哪一件的 uid）、上岸。每一下当场存档，读档不能反悔
+func ice_road_do(act: StringName, arg: int = 0) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = IceRoad.enter(run)
+		&"walk":
+			ok = IceRoad.walk(run)
+		&"melt":
+			ok = IceRoad.melt(run, arg)
+		&"depart":
+			ok = IceRoad.depart(run)
+	if not ok:
+		return false
+	save()
+	if act != &"enter" and (act != &"walk" or run.is_over()):
+		_flush()
+	return true
+
+
+## HIDDEN-04 老班房：进门、走一格、挑工具、原路出去、从出口走。每一下当场存档，读档不能反悔
+func bunkhouse_do(act: StringName, arg: int = 0) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = Bunkhouse.enter(run)
+		&"walk":
+			ok = Bunkhouse.walk(run, arg)
+		&"take":
+			ok = Bunkhouse.take(run, arg)
+		&"leave":
+			ok = Bunkhouse.leave(run)
+		&"depart":
+			ok = Bunkhouse.depart(run)
+		&"load":
+			return open_cart()
+	if not ok:
+		return false
+	save()
+	if act in [&"take", &"depart"] or run.is_over():
+		_flush()
+	return true
+
+
+## 上次收起车斗时，背包放不下、落到地上的几件
+var last_cart_dropped := 0
+
+
+## 打开车斗装货（叠层）。推不了车的时候不开
+func open_cart() -> bool:
+	if run == null or screen != Screen.MAP or not _queue.is_empty() or not Bunkhouse.can_load(run):
+		return false
+	run.cart = MineCart.make(run)
+	_go(Screen.CART)
+	return true
+
+
+## 收起车斗，回地图。没推走的退回背包，放不下落地
+func close_cart() -> bool:
+	return screen == Screen.CART and hide_overlay()
+
+
+## 推下去：成了立刻存档、回地图。存不进去整笔退回，东西还在手上。返回空串 = 成了，否则是原因
+func push_cart() -> String:
+	if run == null or screen != Screen.CART:
+		return "busy"
+	if not writable():
+		return "readonly"
+	var before := run.to_dict().duplicate(true)
+	if not Bunkhouse.push(run):
+		return "empty" if run.cart != null and run.cart.bed.item_count() == 0 else "busy"
+	if not save():
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return "save_failed"
+	_go(Screen.MAP)
+	return ""
+
+
 ## Q115：地图上卸扣一次。只在正式入口的同一次显式调用中生效并立刻存档。
 func use_guardian_rack() -> bool:
 	if screen != Screen.MAP or run == null or not GuardianRack.activate(run):
@@ -4329,6 +4557,9 @@ func ignite_fire() -> bool:
 	last_fire = ChillModule.of(run).ignite()
 	if not bool(last_fire["ok"]):
 		return false
+	var cm := CommissionModule.of(run)
+	if cm != null:
+		cm.on_fire(run.current_node())     # COMM-01
 	if run.is_over():
 		_flush()     # 终局由既有结算消费，save() 对终局必定返回 false
 		return true
@@ -4805,6 +5036,9 @@ func _flush() -> void:
 		# 087（作者定）：BOSS 倒下、战利品收完 → 直接撤离结算
 		_show_result()
 		return
+	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
+	IceRoad.notice(run)     # HIDDEN-03
+	Bunkhouse.notice(run)     # HIDDEN-04
 	save()     # 166：这个点的事看完回到地图再存一次（不然在点上拿的东西，退出再进会回到进点之前）；传送落地的那个点也在这里存上
 	_go(Screen.MAP)
 
@@ -4863,6 +5097,9 @@ func _go(s: int, payload: Dictionary = {}) -> void:
 		last_fire_dropped = chill.unload() if chill != null else 0
 	if run != null and s != Screen.LOOT and (screen == Screen.LOOT or screen == Screen.BATTLE):
 		P07BattleReceipt.leave(run, String(last_payload.get("receipt", P07BattleReceipt.page_id(run))))     # P07-L1-15：离开战利品 / 战果页 = 这一笔展示结束（存退不经过这里）
+	if screen == Screen.CART and s != Screen.CART and run != null and run.cart != null:
+		last_cart_dropped = run.cart.unload()     # HIDDEN-04：同火堆，没推走的退回去
+		run.cart = null
 	screen = s
 	last_payload = payload
 	screen_changed.emit(s, payload)

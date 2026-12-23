@@ -224,6 +224,9 @@ func faith_tag() -> StringName:
 ## ESCAPE-BAG-01 逃生者的背袋：仅 is_bag 为真时有效。能连里面的东西一起扔掉换一次脱身（[EscapeBag]）
 @export var bag_escape: bool = false
 
+## BAG-PACK-01 改变摆法的包（[PackRules]）：仅 is_bag 为真时有效。空 = 不是。`kind` 是 `mirror` / `rift` / `patch` / `greed`，其余字段见 [constant PackRules.FIELDS]
+@export var pack: Dictionary = {}
+
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
 func bag_targets(item: ItemDef) -> bool:
@@ -260,6 +263,9 @@ func bag_targets(item: ItemDef) -> bool:
 
 ## 邻接标记（增益／受益）。为空表示本物品与邻居无互动。
 @export var adjacency: AdjacencyProfile
+
+## GEAR-01：摆法条件 —— 在整块棋盘上摆成某个样子才有的加成（右边空着、占着最上一行），见 [PlacementBonus]
+@export var placement_bonuses: Array[PlacementBonus] = []
 
 ## 175 补充五：「造成伤害后施加」的简写 —— `[{"buff": "scorch", "stacks": 1}]`：这件道具每打中一下，给对手叠这几层。
 ## 编译时拼成一条 on_damage 规则挂上（[method ElementApply.rule_of]，来源 `applies`）。【造成伤害】和【施加元素】是两件事，

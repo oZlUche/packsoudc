@@ -1,0 +1,90 @@
+## HIDDEN-04 矿车的车斗：一块 4×2 的小棋盘（[member bed]）。做法同 [ChillModule] 的火堆：
+## 没推走的在关窗时退回原处；放着东西存了档，读回来时直接退回背包，放不下落地
+class_name MineCart
+extends RefCounted
+
+const BED_ID := 5
+
+## 放不进车斗的原因（文案在 [CartScreen]）
+const WHY_GONE := "gone"
+const WHY_MERCHANT := "merchant"
+const WHY_BAG := "bag"
+const WHY_COMMISSION := "commission"
+const WHY_BORROWED := "borrowed"
+const WHY_KEPT := "kept"
+const WHY_SIZE := "size"
+
+var bed := GridInventory.new(Bunkhouse.CART_SIZE, BED_ID, false)
+var _run: RunState = null
+## 装车时棋盘上每件的位置（uid → [origin, rotation]；空数组 = 原来就在地上），退回原位用
+var _homes: Dictionary = {}
+
+
+static func make(run: RunState) -> MineCart:
+	var c := MineCart.new()
+	c._run = run
+	for inst: ItemInstance in run.board.items():
+		c._homes[inst.uid] = [inst.origin, inst.rotation]
+	for inst: ItemInstance in run.storage.items():
+		c._homes[inst.uid] = []
+	return c
+
+
+## 存档里还在车斗上的：没推走，退回背包，放不下落地
+static func give_back(run: RunState, d: Dictionary) -> void:
+	var lost: Array = []
+	var box := GridInventory.from_dict(d, run.items, Vector2i.ZERO, lost)
+	for inst: ItemInstance in box.items().duplicate():
+		box.remove(inst.uid)
+		lost.append(inst)
+	for inst: ItemInstance in lost:
+		if not run.board.try_add(inst) and not run.storage.insert(inst):
+			run.rehome(inst, null, "mine_cart")
+
+
+## 这一件为什么放不进车斗；能放返回空串。不看现在还有没有空位
+func why_not(inst: ItemInstance) -> String:
+	if inst == null or inst.def == null:
+		return WHY_GONE
+	if _run._merchant_owns(inst.uid):
+		return WHY_MERCHANT
+	if inst.def.is_commission():
+		return WHY_COMMISSION
+	if inst.is_issued() or inst.state.has("role_loan"):
+		return WHY_BORROWED
+	if inst.def.is_bag or not MetaState.keeps(inst.def):
+		return WHY_BAG
+	if inst.is_pinned() or inst.is_locked_by_player() or (_run.board.has_item(inst.uid) and _run.board.keeps(inst.uid)):
+		return WHY_KEPT
+	if not bool(GridInventory.new(Bunkhouse.CART_SIZE, 0, false).find_first_fit(inst.def, true)["found"]):
+		return WHY_SIZE
+	return ""
+
+
+## 全拿出来（推走用），原件照旧
+func empty() -> Array:
+	var out: Array = bed.items().duplicate()
+	for inst: ItemInstance in out:
+		bed.remove(inst.uid)
+	return out
+
+
+## 没推走的全退回去：原来在棋盘上的回原位，占了就另找空位；原来在地上的回地上。返回落到地上的几件（本来就在地上的不算）
+func unload() -> int:
+	var dropped := 0
+	for inst: ItemInstance in bed.items().duplicate():
+		var home: Array = _homes.get(inst.uid, [Vector2i(-1, -1), 0])
+		var here := [inst.origin, inst.rotation]
+		bed.remove(inst.uid)
+		if home.is_empty():
+			if _run.storage.insert(inst):
+				continue
+		elif _run.board.place(inst, home[0], int(home[1])):
+			continue
+		if _run.board.try_add(inst):
+			continue
+		if _run.storage.insert(inst):
+			dropped += 1
+		else:
+			bed.place(inst, here[0], int(here[1]))     # 两边都收不下（不该发生）：留在车斗里，别丢
+	return dropped

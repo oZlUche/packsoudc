@@ -1,0 +1,32 @@
+extends SceneTree
+const T := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+const OLD := [&"raider", &"marksman", &"butcher", &"brute", &"warden", &"assassin", &"tracker"]
+const NEW := [&"rope_cutter", &"spring_tender", &"body_hauler", &"sled_hound"]
+var ran := false
+func _wins(c, pool, me, id, tier, n, val, uids) -> int:
+	var w := 0
+	for i in n:
+		var foe := EnemyKit.spec_of(EnemyPlacer.build_content(c.enemies.enemy(id), pool, c.items, tier, T._rng([String(id), tier, i]))["content"], c.enemies, pool, c.items)
+		foe.trick_value = val; foe.trick_uids.assign(uids)
+		if BattleSim.run(me, foe, T._rng(["fight", i])).winner == 0: w += 1
+	return w
+func _process(_d):
+	if ran: return true
+	ran = true
+	var c := TestSupport.load_content("free_mode", ["carry"])
+	var pool := load("res://data/enemy_pools/hunters.tres") as EnemyPool
+	var kits := {0:[["shortsword","leather_armor"],["knife","knife","salve"]], 1:[["longsword","leather_armor","salve"],["shortsword","knife","round_shield"]], 2:[["longsword","chain_mail","round_shield","salve"],["steel_stiletto","steel_twin_blades","leather_armor"]], 3:[["bone_greatsword","chain_mail","round_shield"],["steel_stiletto","steel_twin_blades","quenched_dagger","chain_mail"]]}
+	var hp := {0:[110,150], 1:[150,220], 2:[260,380], 3:[380,560]}
+	var n := 60
+	for tier in 4:
+		for id in (OLD if OS.get_environment("W") == "old" else [&"rope_cutter", &"spring_tender", &"body_hauler"]):
+			var row := []
+			for k in kits[tier]:
+				for h in hp[tier]:
+					var me := T._player(c, k, h)
+					var u := [me.items[me.items.size()-1].source_uid] if id == &"rope_cutter" else []
+					row.append(_wins(c, pool, me, id, tier, n, 20 if id == &"body_hauler" else 0, u) * 100 / n)
+			var s := 0
+			for x in row: s += x
+			print("T%d %-14s %s avg %d" % [tier, id, row, s / row.size()])
+	quit(); return true

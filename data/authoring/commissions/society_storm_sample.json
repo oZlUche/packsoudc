@@ -1,0 +1,37 @@
+{
+  "id": "society_storm_sample",
+  "display_name": "雷留下的东西",
+  "display_names": {
+    "en": "What the Lightning Left"
+  },
+  "faction": "society",
+  "order": 5,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "society_first_survey"
+  ],
+  "stages": [
+    {
+      "goal": "carry_kinds",
+      "where": "carry",
+      "params": {
+        "ids": [
+          "struck_timber"
+        ]
+      },
+      "text": "带出一根雷击木",
+      "texts": {
+        "en": "Bring out one piece of Struck Timber"
+      }
+    }
+  ],
+  "quote": "别用湿手拿。我是说真的。",
+  "quotes": {
+    "en": "Don't touch it with wet hands. I mean it."
+  },
+  "client": "协会研究员",
+  "clients": {
+    "en": "Society researcher"
+  }
+}
