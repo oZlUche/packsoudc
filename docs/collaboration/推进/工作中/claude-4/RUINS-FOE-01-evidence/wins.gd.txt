@@ -1,0 +1,31 @@
+extends SceneTree
+const T := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+var ran := false
+func _process(_d):
+	if ran: return true
+	ran = true
+	var c := TestSupport.load_content("free_mode", ["carry"])
+	var pool := load("res://data/enemy_pools/standard_ruins.tres") as EnemyPool
+	var kits := {0:[["shortsword","leather_armor"],["knife","knife","salve"]], 1:[["longsword","leather_armor","salve"],["shortsword","knife","round_shield"]], 2:[["longsword","chain_mail","round_shield","salve"],["steel_stiletto","steel_twin_blades","leather_armor"]], 3:[["bone_greatsword","chain_mail","round_shield"],["steel_stiletto","steel_twin_blades","quenched_dagger","chain_mail"]]}
+	var hp := {0:[110,150], 1:[150,220], 2:[260,380], 3:[380,560]}
+	var vars: Array = JSON.parse_string(OS.get_environment("V"))
+	var n := 24
+	for v in vars:
+		var def := c.enemies.enemy(StringName(v["id"]))
+		def.base_stats = {"max_hp": float(v["hp"]), "block": float(v["b"])}
+		def.signature_by_strength = v.get("s", {})
+		if v.has("sig"): def.signature.assign(v["sig"].map(func(x): return StringName(x)))
+		var out := []
+		for tier in 4:
+			var s := 0
+			for k in kits[tier]:
+				for h in hp[tier]:
+					var me := T._player(c, k, h)
+					for i in n:
+						var foe := EnemyKit.spec_of(EnemyPlacer.build_content(def, pool, c.items, tier, T._rng([v["id"], tier, i]))["content"], c.enemies, pool, c.items)
+						foe.trick_value = 20
+						if v["id"] == "rope_cutter": foe.trick_uids.assign([me.items[me.items.size()-1].source_uid])
+						if BattleSim.run(me, foe, T._rng(["fight", i])).winner == 0: s += 1
+			out.append(roundi(s * 100.0 / (n * 4)))
+		print("V ", JSON.stringify(v), " ", out)
+	quit(); return true

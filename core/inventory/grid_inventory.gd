@@ -278,6 +278,29 @@ func can_place_def(def: ItemDef, origin: Vector2i, rot: int, ignore_uid: int = E
 	return terrain_allows(def, origin, rot) and _cells_free(def.cells_rotated(rot), origin, ignore_uid)
 
 
+## 不超过这么多格的棋盘才能用一个整数记占格（[method open_mask]）
+const MASK_CELLS := 62
+
+
+## 普通物品 [param def] 现在能占的格，记成一个整数：第 y 行第 x 列是第 y × 宽 + x 位。
+## 一件东西落得下 = 它占的格全在里面，和 [method can_place_def] 同一套规则（准入、包、禁用格、空着），一次算完整盘
+func open_mask(def: ItemDef) -> int:
+	if def == null or not accepts(def) or acts_as_bag(def):
+		return 0
+	var out := 0
+	var takes := {EMPTY_UID: not requires_bag or loose_cells}     # 包的 uid（没有包 = EMPTY_UID）→ 收不收
+	for i in _occ.size():
+		if _blocked[i] != 0 or _occ[i] != EMPTY_UID:
+			continue
+		var owner := _bag_owner[i]
+		if not takes.has(owner):
+			var bag_inst: ItemInstance = _items.get(owner, null)
+			takes[owner] = bag_inst == null or not requires_bag or _bag_accepts(bag_inst.def, def)
+		if takes[owner]:
+			out |= 1 << i
+	return out
+
+
 func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 	if inst == null or inst.def == null:
 		return false

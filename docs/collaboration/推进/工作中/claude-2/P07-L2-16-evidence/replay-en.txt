@@ -1,0 +1,145 @@
+01 start
+   ok  Wits 3, stage none, 0 cells this encounter, the page shows no rate
+   ok  marked practice only
+   ok  the history lists every change
+02 face1
+   ok  Wits 3, stage page, 0 cells this encounter, the page shows no rate
+   ok  greyed before anything is stolen, no rate
+   ok  the history lists every change
+03 save0
+   ok  Wits 3, stage page, 0 cells this encounter, the page shows no rate
+   ok  the history lists every change
+04 steal13
+   ok  Wits 2, stage picking, 0 cells this encounter, the page shows 75%
+   ok  while picking: an estimate, the key waits for the tidy
+   ok  the history lists every change
+05 take13
+   ok  Wits 2, stage page, 1 cells this encounter, the page shows 75%
+   ok  after tidying: the real rate, the key on
+   ok  the history lists every change
+06 two_singles
+   ok  Wits 1, stage page, 2 cells this encounter, the page shows 60%
+   ok  after tidying: the real rate, the key on
+   ok  the history lists every change
+07 zero
+   ok  Wits 0, stage page, 2 cells this encounter, the page shows 60%
+   ok  no Wits left: still allowed
+   ok  the history lists every change
+08 block_on
+   ok  Wits 0, stage page, 2 cells this encounter, the page shows no rate
+   ok  a blocked fight: the caller's reason, the key off
+   ok  the history lists every change
+09 chaos_blocked
+   ok  Wits 0, stage page, 2 cells this encounter, the page shows no rate
+   ok  refused, not rolled
+   ok  the history lists every change
+10 block_off
+   ok  Wits 0, stage page, 2 cells this encounter, the page shows 60%
+   ok  the history lists every change
+11 chaos1
+   ok  Wits 0, stage escaped, 2 cells this encounter, the page shows no rate
+   ok  got away at 60%: stays, keeps both items, no Wits spent
+   ok  the history lists every change
+12 same
+   ok  Wits 0, stage escaped, 2 cells this encounter, the page shows no rate
+   ok  the same request: the first result, nothing new
+   ok  the history lists every change
+13 again
+   ok  Wits 0, stage page, 0 cells this encounter, the page shows no rate
+   ok  a new encounter: nothing stolen yet; the old items still weigh (42)
+   ok  the history lists every change
+14 refill
+   ok  Wits 3, stage page, 0 cells this encounter, the page shows no rate
+   ok  the history lists every change
+15 steal11
+   ok  Wits 2, stage picking, 0 cells this encounter, the page shows 60%
+   ok  while picking: an estimate, the key waits for the tidy
+   ok  the history lists every change
+16 take11
+   ok  Wits 2, stage page, 3 cells this encounter, the page shows 60%
+   ok  after tidying: the real rate, the key on
+   ok  the history lists every change
+17 heavier
+   ok  Wits 2, stage page, 3 cells this encounter, the page shows 50%
+   ok  after tidying: the real rate, the key on
+   ok  the history lists every change
+18 drop11
+   ok  Wits 2, stage page, 3 cells this encounter, the page shows 50%
+   ok  after tidying: the real rate, the key on
+   ok  dropping keeps the 3 cells, only the load goes down (62)
+   ok  the history lists every change
+19 chaos2
+   ok  Wits 2, stage fight, 3 cells this encounter, the page shows no rate
+   ok  not away at 50%: the fight starts, no second try
+   ok  the history lists every change
+20 same2
+   ok  Wits 2, stage fight, 3 cells this encounter, the page shows no rate
+   ok  the same request: the first result, nothing new
+   ok  the history lists every change
+21 lose
+   ok  Wits 2, stage ransom, 3 cells this encounter, the page shows no rate
+   ok  the ransom scale opens at 100
+   ok  the history lists every change
+22 put40
+   ok  Wits 2, stage ransom, 3 cells this encounter, the page shows no rate
+   ok  a 40 item alone: 60 to pay, more than the 30 gold
+   ok  the history lists every change
+23 neg_on
+   ok  Wits 2, stage ransom, 3 cells this encounter, the page shows no rate
+   ok  Negotiation: the 40 item counts 60, 40 to pay
+   ok  the history lists every change
+24 haggle_card
+   ok  Wits 2, stage ransom, 3 cells this encounter, the page shows no rate
+   ok  Haggle shows what it saves
+   ok  the history lists every change
+25 haggle_on
+   ok  Wits 2, stage ransom, 3 cells this encounter, the page shows no rate
+   ok  haggling: nothing to pay; the key now cancels
+   ok  the history lists every change
+26 deal
+   ok  Wits 1, stage paid, 3 cells this encounter, the page shows no rate
+   ok  deal: no gold, one Wits
+   ok  the history lists every change
+27 load
+   ok  Wits 3, stage page, 0 cells this encounter, the page shows no rate
+   ok  back before anything: no try, no steal
+   ok  the history lists every change
+28 probe2
+   ok  Wits 3, stage page, 0 cells this encounter, the page shows no rate
+   ok  the probe is paid once; the probe keys are off
+   ok  the history lists every change
+29 probe_again
+   ok  Wits 3, stage page, 0 cells this encounter, the page shows no rate
+   ok  no second probe
+   ok  the history lists every change
+30 steal13b
+   ok  Wits 2, stage page, 1 cells this encounter, the page shows 85%
+   ok  after tidying: the real rate, the key on
+   ok  light, one cell, a probe: 85% (the cap)
+   ok  the history lists every change
+31 miss
+   ok  Wits 1, stage forced, 1 cells this encounter, the page shows no rate
+   ok  caught stealing: no try
+   ok  the history lists every change
+32 lose2
+   ok  Wits 1, stage ransom, 1 cells this encounter, the page shows no rate
+   ok  the fight ended: the probe is cleared
+   ok  the history lists every change
+33 put70
+   ok  Wits 1, stage ransom, 1 cells this encounter, the page shows no rate
+   ok  a 70 item with Negotiation counts 105: nothing to pay, the 5 over is not paid back
+   ok  the history lists every change
+34 haggle_card2
+   ok  Wits 1, stage ransom, 1 cells this encounter, the page shows no rate
+   ok  Haggle: already covered, the key off
+   ok  the history lists every change
+35 deal2
+   ok  Wits 1, stage paid, 1 cells this encounter, the page shows no rate
+   ok  deal with the item alone: no gold, no Wits
+   ok  the history lists every change
+36 close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 36 steps · 0 mismatches

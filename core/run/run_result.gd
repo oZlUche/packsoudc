@@ -21,6 +21,8 @@ var ended_at: int = 0
 ## 261：地图规模（对局记录的详情写）；信力最高的那位神与到达的信力 {id, power}（没信仰空）
 var scale_id: StringName = &""
 var faith_top: Dictionary = {}
+## GIFT-01：这一局改信过（万神院回礼的落款看它，[method FactionGifts.signature]）
+var faith_converted := false
 ## 372：这一局到了第几级、拿了哪些牌 [{id, count}]（结算页列出来；「成长」分按等级算）
 var run_level: int = 1
 var cards: Array[Dictionary] = []
@@ -196,6 +198,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.core_negotiated = state.core_negotiated
 	r.feats = Feats.of_run(state, extracted)
 	r.scale_id = state.scale_id()
+	r.faith_converted = state.faith_converted
 	var lv := LevelModule.of(state)
 	if lv != null:
 		r.run_level = lv.level()
@@ -356,6 +359,8 @@ func to_dict() -> Dictionary:
 		"faith": faith_top, "score": score, "score_parts": score_parts.duplicate(),
 		"score_v": ScoreRules.load_rules().version, "insight": insight, "run_id": run_id,     # 319
 	}
+	if faith_converted:
+		d["converted"] = true
 	if run_level > 1:
 		d["level"] = run_level     # 372
 	if not sacrifice_items.is_empty() or box_used != &"":

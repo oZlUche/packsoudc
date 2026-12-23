@@ -7,7 +7,8 @@
 ##   所以读档、重发、换页都不会重掷
 ## - **选物**：成功时无眼力给一件，有眼力至多两件（第一件与给几件无关，暗记预告的就是它）。只移出选中的一件，
 ##   另一件留池，下一手仍可能出现；失手不取物
-## - **重复**：同一请求号在同一遭遇内回原结果；遭遇号或手序不对一律过期；一手还没选物时不能开下一手
+## - **重复**：同一请求号在同一遭遇、同一手序内原样重发才回原结果（眼力、踩点等按第一次的快照，不重算候选）；
+##   同号却换了遭遇或手序一律过期（QA-Action-Ledger#theft-hand）；新号手序不对也过期；一手还没选物时不能开下一手
 ## 每个操作收一份状态、给一份新状态（`{ok, why, state, res}`），传进来的状态从不改动。
 class_name P07TheftPoolHand
 extends RefCounted
@@ -112,7 +113,8 @@ static func request(s0: Dictionary, q: Dictionary) -> Dictionary:
 	for h in s0["offers"]:
 		var seen: Dictionary = s0["offers"][h]
 		if String(seen["req"]) == req:
-			if int(seen["enc"]) != enc:
+			# 原封重发才回首次回执：遭遇号和手序都要是第一次那份。同号换手不能借到上一手的成功
+			if int(seen["enc"]) != enc or int(q.get("hand", -1)) != int(seen["hand"]):
 				return P._no(s0, X_STALE)
 			var again := seen.duplicate(true)
 			again["replay"] = true

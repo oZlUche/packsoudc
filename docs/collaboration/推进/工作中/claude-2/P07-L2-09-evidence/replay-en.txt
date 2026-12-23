@@ -1,0 +1,50 @@
+STEP start
+   ok  opens on the line layout, fight 1
+   ok  the board shows the four cells touching the phalera
+   ok  before / after rows for fight 1 and fight 5
+STEP fight_5
+   ok  fight 5: silver phalera, weapons +5%
+STEP corner
+   ok  the change of layout is compared against the line
+   ok  02P4 has no pair in the corner: no cover on any hit
+STEP all_four
+   ok  all four layout cards: opening shield and hold the line on the first hit
+STEP off
+   ok  weapons only on the corners: 02S1 closed (not touching)
+STEP pair
+   ok  four pairs, 12 due, 12 came
+STEP pair_full
+   ok  stamina nearly full: less came than was due
+STEP short
+   ok  stamina short: more fires with the cards than without
+STEP stagger
+   ok  fight 5: the axe paid 3, 3 comes back
+STEP relay_aab
+   ok  A, A, B: the relay misses
+STEP relay_flip
+   ok  the stagger turns the order: +8 on the axe
+STEP twin
+   ok  two swords at once: a pair and a change at 1.0
+STEP extra
+   ok  the extra hit is shown as extra and counts for nothing
+STEP counter
+   ok  the counters are shown as counters
+STEP cancel
+   ok  the stopped hit takes its bonus back
+STEP gear
+   ok  the axe taken off: three cards do not play
+STEP edges
+   ok  the block bonus goes at 5.0
+STEP repeat
+   ok  the picked order is shown pressed
+   ok  pressing the same order twice: the same fight
+STEP slots_full
+   ok  five cards held, the sixth is refused
+STEP restart
+   ok  start over: back to the opening scene
+STEP close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches

@@ -292,6 +292,36 @@ static func run_cards(t: TestCase) -> void:
 	_done(rs)
 
 
+static func run_marks(t: TestCase) -> void:
+	t.begin("GARDENER-03 · 背包高亮：一丛描一圈、免重的单独描；拖着作物时按试摆的样子画，不动真棋盘")
+	var rs := _begin(t)[2] as RunState
+	if rs == null:
+		return
+	for x in 2:
+		_add(t, rs, &"black_bean", Vector2i(x, 1))
+	var corner := _add(t, rs, &"black_bean", Vector2i(2, 1))
+	_add(t, rs, &"black_bean", Vector2i(0, 0))
+	_add(t, rs, &"copper_ore", Vector2i(1, 0))
+	var view := InventoryView.new()
+	view.set_inventory(rs.board)
+	t.eq([view.garden_marks().get("clusters", []), view.garden_marks().get("exempt", [])], [[], []], "没有牌：不画")
+	_take(rs, "weave")
+	_take(rs, "fence")
+	rs.board.remove(corner.uid)
+	var before := view.garden_marks()
+	t.eq((before["clusters"] as Array).map(func(c: Dictionary) -> int: return c.size()), [3], "三株一丛")
+	t.eq(before["exempt"], [], "缺一角：没有免重")
+	var count := rs.board.items().size()
+	view.set_held(rs.items.get_def(&"black_bean"), 0)
+	view.set_preview([Vector2i.ZERO] as Array[Vector2i], Vector2i(2, 0), true)
+	t.eq((view.garden_marks()["clusters"] as Array).map(func(c: Dictionary) -> int: return c.size()), [3], "拖着的那株没接上：不并进来，单株不描圈")
+	view.set_preview([Vector2i.ZERO] as Array[Vector2i], Vector2i(2, 1), true)
+	t.eq((view.garden_marks()["clusters"] as Array).map(func(c: Dictionary) -> int: return c.size()), [4], "拖到接上的地方：四株一丛")
+	t.eq(rs.board.items().size(), count, "只是试摆")
+	view.free()
+	_done(rs)
+
+
 static func run_weight(t: TestCase) -> void:
 	t.begin("GARDENER-03 · 负重：轻装采收四级、篱笆免重、同一件不减两遍、悬浮窗同一个数")
 	var rs := _begin(t)[2] as RunState

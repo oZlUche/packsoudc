@@ -182,6 +182,9 @@ var free_only := false
 ## P07-1K: called when this window's own close (title-bar X) is asked for, before it closes: the pantheon trial
 ## that opened it closes too. Back and Esc do not call it
 var on_close_all := Callable()
+## P07-T07: where this window was opened from ([constant FROM_PICKER] = the "what to try?" picker; "" = elsewhere)
+const FROM_PICKER := "picker"
+var came_from := ""
 var _routes: Control = null
 var tab_keys: Array[Button] = []
 var reset_key: Button = null
@@ -226,15 +229,18 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT.get(key, null), key)
 
 
-## Open on [param host]; null when the shield is missing from content. [param only_free] = the pantheon path
-static func open(host: Node, items: ItemDatabase, tag: String = "demo", only_free := false) -> P07EarthDemoWindow:
+## Open on [param host]; null when the shield is missing from content. [param only_free] = the pantheon path.
+## [param p_from] (P07-T07, optional): [constant FROM_PICKER] = opened from the "what to try?" picker: the title reads
+## 「大地 · 双盾试摆」 and the back key 「返回目标选单」 (acceptance.md#trial-bridge); "" keeps every other caller as it was
+static func open(host: Node, items: ItemDatabase, tag: String = "demo", only_free := false, p_from := "") -> P07EarthDemoWindow:
 	if host == null or not P07EarthDemo.available(items):
 		return null
 	var w := P07EarthDemoWindow.new()
 	w.core = P07EarthDemo.new(items, tag)
 	w.free_only = only_free
+	w.came_from = p_from
 	w.demo = true
-	w.done_key = "earth_trial.back"
+	w.done_key = "earth_trial.back" if p_from != FROM_PICKER else P07PantheonTrials.tx("back_picker")     # UiText.t gives an unknown key back as it is
 	host.add_child(w)
 	w.start(w.core.free._run)
 	return w
@@ -245,6 +251,8 @@ func _make_trial(_run_unused: RunState) -> Trial:
 
 
 func _title_key() -> String:
+	if came_from == FROM_PICKER:
+		return P07PantheonTrials.tx("earth_tag")
 	return tx("title_pair" if free_only else "title")
 
 

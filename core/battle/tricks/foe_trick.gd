@@ -11,6 +11,11 @@ const ALL := {
 	&"rope_cut": "res://core/battle/tricks/rope_cut.gd",
 	&"cargo_weight": "res://core/battle/tricks/cargo_weight.gd",
 	&"cold_bite": "res://core/battle/tricks/cold_bite.gd",
+	&"coin_grab": "res://core/battle/tricks/coin_grab.gd",
+	&"fourth_hit": "res://core/battle/tricks/fourth_hit.gd",
+	&"door_guard": "res://core/battle/tricks/door_guard.gd",
+	&"cage_song": "res://core/battle/tricks/cage_song.gd",
+	&"ice_crack": "res://core/battle/tricks/ice_crack.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -98,6 +103,16 @@ func landed(_ctx: BattleContext, _packet: DamagePacket) -> void:
 	pass
 
 
+## 自己挨到一下：返回真 = 这一下不算伤害
+func shrug(_ctx: BattleContext, _packet: DamagePacket) -> bool:
+	return false
+
+
+## 自己受到的伤害（格挡、易伤都算完，扣护甲之前）；真实伤害不问
+func suffer(_ctx: BattleContext, amount: int) -> int:
+	return amount
+
+
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
 	return base
@@ -108,10 +123,41 @@ func after_fire(_rc: RuleContext, _fired: bool) -> void:
 	pass
 
 
+## 场上有一件道具发动了（两方的都来问，出手事件发出那一刻；这一下的效果还没放）。要做什么记下来，用 [method due] 排在后面做
+func item_fired(_ctx: BattleContext, _fired_side: int, _uid: int, _weapon: bool) -> void:
+	pass
+
+
 ## 自己有道具被停住了（[ItemHold]）
 func halted(_ctx: BattleContext) -> void:
 	pass
 #endregion
+
+
+## 挂在自己状态栏上的标记：只给人看，不可解除，不触发「施加状态」
+static func make_mark(p_id: StringName, name_key: String, note_key: String) -> BuffDef:
+	var d := BuffDef.new()
+	d.id = p_id
+	d.system = true
+	d.display_name = UiText.TEXT[name_key]["zh"]
+	d.display_names = {"en": UiText.TEXT[name_key]["en"]}
+	d.description = UiText.TEXT[note_key]["zh"]
+	d.descriptions = {"en": UiText.TEXT[note_key]["en"]}
+	return d
+
+
+## 标记的 id 都以 `foe_` 开头
+static func is_mark(buff: StringName) -> bool:
+	return String(buff).begins_with("foe_")
+
+
+static func show_mark(ctx: BattleContext, owner: CombatantRuntime, def: BuffDef) -> void:
+	var added := owner.apply_buff(def, 1, ctx.now)
+	ctx.emit(BattleEvent.STATUS_STACKED, owner.side, {"buff": String(def.id), "delta": added, "stacks": owner.stacks_of(def.id)})
+
+
+static func hide_mark(ctx: BattleContext, owner: CombatantRuntime, mark: StringName) -> void:
+	owner.decay_buff(ctx, owner.find_buff(mark), 0)
 
 
 func note(ctx: BattleContext, at: int, data: Dictionary) -> void:

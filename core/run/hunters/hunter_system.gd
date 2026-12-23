@@ -229,6 +229,9 @@ func on_player_step() -> void:
 		if h.cooldown > 0:
 			h.cooldown -= 1
 			continue
+		if h.stalled > 0:
+			h.stalled -= 1     # ESCAPE-BAG-01：扔包引开了，这一次不走
+			continue
 		_move(h)
 		if not fresh:
 			_chase(h)
@@ -567,6 +570,16 @@ func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	changed.emit()
 	return escaped
 
+
+
+## ESCAPE-BAG-01：扔掉逃生袋甩掉撞上来的这一名 —— 和逃跑掷成了一样歇几步，不掷、不扣体力；挂起的进点由之后的 [method RunState.poke_hunters] 接着进
+func shake_off(h: Hunter) -> void:
+	if h == null:
+		return
+	run.events.pending = {}
+	var def := def_of(h)
+	h.cooldown = maxi(1, def.flee_cooldown if def != null else 1)
+	changed.emit()
 
 
 ## 360 第二批 A8：和猎手打输扣的体力 = 猎手定义的 + 难度多扣的（必死、不扣的不加）
