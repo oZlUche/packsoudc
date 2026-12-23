@@ -42,6 +42,8 @@ display_name = "中型"
 display_names = {
 "en": "Medium"
 }
+rows = 6
+bridges = 2
 step_limit = 34
 
 [sub_resource type="Resource" id="Resource_lqr6m"]
