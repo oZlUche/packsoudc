@@ -186,10 +186,8 @@ static func run_enemy(t: TestCase) -> void:
 	t.begin("TRINKET-01 · 对手带着八件照样打得完，结果可复现")
 	var db := _db()
 	var rows: Array = [["knife", 0, 0], ["leather_armor", 5, 0]]
-	var i := 0
 	for id: String in SHEET:
-		rows.append([id, (i % 2) * 4, 3 + i / 2] if i < 6 else [id, 1 + (i - 6) * 3 if i == 6 else 1, 1 if i == 6 else 2])
-		i += 1
+		rows.append([id, 1 + rows.size() % 2 * 4, (rows.size() >> 1) + 1])
 	var foe := _board(db, rows)
 	for wild in [false, true]:
 		var inp := CompileInput.new()
