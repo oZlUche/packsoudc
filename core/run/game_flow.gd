@@ -2190,6 +2190,10 @@ func _merge_commissions() -> void:
 	var entrusted := safe != null and not safe.sealed.is_empty()
 	if not mod.paused and run.selected_faith != &"" and formal_run():
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
+	if not mod.paused and result.is_extracted():
+		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+	if not mod.paused:
+		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
 	last_commissions["rows"] = mod.rows.duplicate(true)
 	last_commissions["tracked"] = mod.tracked.duplicate(true)
