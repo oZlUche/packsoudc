@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_regnp"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_ouf61"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_6xixj"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_kf6np"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_ye7o0"]
+[ext_resource type="Script" path="res://core/battle/effects/prime_next_hit.gd" id="6_7ohd5"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="7_naeo3"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_j5nf2"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_aljne"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="10_8w5oh"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="11_fhmlg"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="12_3le6x"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="13_74e0x"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="14_upy2t"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="15_dbgcn"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="16_xyni4"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="17_imgql"]
+
+[sub_resource type="Resource" id="Resource_a00qc"]
+script = ExtResource("3_6xixj")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_vhdbm"]
+script = ExtResource("6_7ohd5")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_rv4wa"]
+script = ExtResource("7_naeo3")
+from_giver = true
+
+[sub_resource type="Resource" id="Resource_adyp2"]
+script = ExtResource("2_ouf61")
+trigger = SubResource("Resource_rv4wa")
+cadence = SubResource("Resource_a00qc")
+effects = Array[ExtResource("5_ye7o0")]([SubResource("Resource_vhdbm")])
+
+[sub_resource type="Resource" id="Resource_vmjbc"]
+script = ExtResource("8_j5nf2")
+grant_cells = Array[Vector2i]([Vector2i(2, 0), Vector2i(2, 1)])
+grant_filter = Array[StringName]([&"pet"])
+grant_rules = Array[ExtResource("2_ouf61")]([SubResource("Resource_adyp2")])
+
+[sub_resource type="Resource" id="Resource_ya4tj"]
+script = ExtResource("10_8w5oh")
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_m61aq"]
+script = ExtResource("11_fhmlg")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_l2jxx"]
+script = ExtResource("12_3le6x")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_i2yim"]
+script = ExtResource("2_ouf61")
+trigger = SubResource("Resource_l2jxx")
+cadence = SubResource("Resource_ya4tj")
+effects = Array[ExtResource("5_ye7o0")]([SubResource("Resource_m61aq")])
+
+[sub_resource type="Resource" id="Resource_ypmxr"]
+script = ExtResource("13_74e0x")
+base_stats = {
+"damage": 12
+}
+rules = Array[ExtResource("2_ouf61")]([SubResource("Resource_i2yim")])
+
+[sub_resource type="Resource" id="Resource_0styn"]
+script = ExtResource("17_imgql")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("16_xyni4")
+id = &"pet_tusk_piglet"
+display_name = "野猪崽"
+display_names = {
+"en": "Tusk Piglet"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_0styn")
+rarity = 1
+tags = Array[StringName]([&"pet"])
+material = "flesh"
+combat = SubResource("Resource_ypmxr")
+adjacency = SubResource("Resource_vmjbc")

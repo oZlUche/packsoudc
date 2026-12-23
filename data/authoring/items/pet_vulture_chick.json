@@ -1,0 +1,60 @@
+{
+  "id": "pet_vulture_chick",
+  "display_name": "雏鹫",
+  "display_names": {
+    "en": "Vulture Chick"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 3
+    }
+  },
+  "adjacency": {
+    "receive_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "receive_filter": [
+      "pet"
+    ],
+    "receive_rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "from_giver": true,
+          "auto_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge"
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "damage_type": "lightning"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "pet",
+  "display_name": "宠物",
+  "display_names": {
+    "en": "Pet"
+  },
+  "tip": false,
+  "category": "kind"
+}
