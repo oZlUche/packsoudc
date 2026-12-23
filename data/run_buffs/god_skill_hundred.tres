@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_pyu1y"]
+[ext_resource type="Script" path="res://core/run/effects/god_card.gd" id="2_4skj2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_yw50h"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_363f1"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_ug4rn"]
+
+[sub_resource type="Resource" id="Resource_is1y8"]
+script = ExtResource("2_4skj2")
+values = {
+"finish": 3,
+"gap": 0.6,
+"sec": 4.8,
+"stamina": 2
+}
+
+[resource]
+script = ExtResource("5_ug4rn")
+id = &"god_skill_hundred"
+display_name = "百器成招"
+display_names = {
+"en": "Hundred Arms"
+}
+effects = Array[ExtResource("1_pyu1y")]([SubResource("Resource_is1y8")])

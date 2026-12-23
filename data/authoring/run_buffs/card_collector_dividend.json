@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_dividend",
+  "display_name": "分红",
+  "display_names": {
+    "en": "Dividend"
+  },
+  "tags": [
+    "card_collector_dividend"
+  ]
+}

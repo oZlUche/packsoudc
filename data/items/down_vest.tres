@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_u3egv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_j3kvf"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_mobqx"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_e1f6i"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_p6hcg"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_a06bd"]
+[ext_resource type="Script" path="res://core/battle/effects/remove_status.gd" id="7_2ddgg"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="8_iymjs"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_squ42"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_uf15o"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_wyn2j"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_7tgxp"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_laajs"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_dqkh2"]
+
+[sub_resource type="Resource" id="Resource_icfyb"]
+script = ExtResource("4_e1f6i")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_52p7a"]
+script = ExtResource("7_2ddgg")
+buff_id = &"chill"
+stacks = 3
+
+[sub_resource type="Resource" id="Resource_2ekso"]
+script = ExtResource("8_iymjs")
+last = true
+
+[sub_resource type="Resource" id="Resource_kxvqk"]
+script = ExtResource("3_mobqx")
+trigger = SubResource("Resource_2ekso")
+cadence = SubResource("Resource_icfyb")
+effects = Array[ExtResource("6_a06bd")]([SubResource("Resource_52p7a")])
+
+[sub_resource type="Resource" id="Resource_maljl"]
+script = ExtResource("9_squ42")
+base_stats = {
+"max_armor": 70
+}
+rules = Array[ExtResource("3_mobqx")]([SubResource("Resource_kxvqk")])
+
+[sub_resource type="Resource" id="Resource_cjdl0"]
+script = ExtResource("14_dqkh2")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("13_laajs")
+id = &"down_vest"
+display_name = "雪绒背心"
+display_names = {
+"en": "Down Vest"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_cjdl0")
+rarity = 1
+weight = 3
+tags = Array[StringName]([&"armor", &"nature", &"no_random_source"])
+material = "cloth"
+combat = SubResource("Resource_maljl")

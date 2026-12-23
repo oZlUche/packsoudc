@@ -182,7 +182,7 @@ static func run_elite(t: TestCase) -> void:
 
 
 static func run_map(t: TestCase) -> void:
-	t.begin("MAP03-C · 山径的敌人：山顶一定是雷殿之主，它不在别处；守山誓者只在精英点；普通点抽不到这两个")
+	t.begin("MAP03-C · 山径的敌人：山顶一定是两名首领之一，首领不在别处；守山誓者只在精英点；普通点抽不到这两个")
 	var elites := 0
 	for scale: StringName in Ridge.ROWS:
 		var wrong: Array = []
@@ -193,7 +193,7 @@ static func run_map(t: TestCase) -> void:
 			for n in r.map.node_ids():
 				var node := r.map.get_node(n)
 				var id := StringName(String(node.content.get("enemy", "")))
-				if (node.type == &"core") != (id == BOSS) or id == ELITE and node.type != &"elite":
+				if (node.type == &"core") != (id in RidgeCore.BOSSES) or id == ELITE and node.type != &"elite":
 					wrong.append([run_seed, n, node.type, id])
 				elites += 1 if id == ELITE else 0
 			S.cleanup(Ridge.SLOT)
@@ -209,6 +209,9 @@ static func run_first_clear(t: TestCase) -> void:
 		var f := Ridge._fresh(c)
 		f.meta.grant_unlock(&"main:thunder_ridge")
 		var r := Ridge._begin(f, &"small", run_seed)
+		if RidgeCore.boss_of(r) != BOSS:     # RIDGE-BOSS-02：这一局是雷羽母鹫
+			S.cleanup(Ridge.SLOT)
+			continue
 		var core := -1
 		for n in r.map.node_ids():
 			if r.map.get_node(n).type == &"core":

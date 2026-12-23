@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_g3atd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_i74p4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vi5v5"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_866g5"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_8mf5d"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_yjtcw"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_xxd5f"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_jkyva"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_f4kqb"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_5cypp"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_bxyb3"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_xavl5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_3vam4"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_r67cn"]
+
+[sub_resource type="Resource" id="Resource_73nhx"]
+script = ExtResource("4_866g5")
+
+[sub_resource type="Resource" id="Resource_gwg0h"]
+script = ExtResource("6_yjtcw")
+amount = 7.0
+
+[sub_resource type="Resource" id="Resource_4de61"]
+script = ExtResource("8_jkyva")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_go03b"]
+script = ExtResource("9_f4kqb")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_fcspe"]
+script = ExtResource("3_vi5v5")
+trigger = SubResource("Resource_go03b")
+cadence = SubResource("Resource_73nhx")
+costs = Array[ExtResource("5_8mf5d")]([SubResource("Resource_gwg0h")])
+effects = Array[ExtResource("7_xxd5f")]([SubResource("Resource_4de61")])
+
+[sub_resource type="Resource" id="Resource_w4ukr"]
+script = ExtResource("10_5cypp")
+base_stats = {
+"damage": 17
+}
+rules = Array[ExtResource("3_vi5v5")]([SubResource("Resource_fcspe")])
+
+[sub_resource type="Resource" id="Resource_2bqi4"]
+script = ExtResource("14_r67cn")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("13_3vam4")
+id = &"toll_ruler"
+display_name = "铁尺"
+display_names = {
+"en": "Iron Rule"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_2bqi4")
+rarity = 2
+weight = 6
+tags = Array[StringName]([&"weapon", &"melee", &"burst", &"one_hand", &"no_random_source"])
+material = "metal"
+combat = SubResource("Resource_w4ukr")

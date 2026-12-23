@@ -14,6 +14,8 @@ var owner_side: int = 0
 
 ## 来源物品 uid；0 表示这条规则来自 buff 或套装
 var source_uid: int = 0
+## 邻接里给这条规则的那件（0 = 自己的）：它被抓走时这条跟着停（[FeatherSnatch]）
+var giver: int = 0
 ## 规则来自 buff 时非空
 var buff: BuffInstance = null
 var state: Dictionary = {}

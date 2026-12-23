@@ -7,21 +7,13 @@ const IDS: Array[StringName] = [&"event_ruin_well", &"event_ruin_toll", &"event_
 const SUBS: Array[StringName] = [&"event_ruin_armor_grip", &"event_ruin_armor_wake"]
 
 
-static func _at(c: TestSupport.Content, eid: StringName, seed_from: int = 1) -> RunState:
-	for seed_ in range(seed_from, seed_from + 80):
-		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [&"bag_leather", &"shortsword", &"knife"] as Array[StringName])
-		if s == null:
-			continue
-		for entry in s.map.entry_ids:
-			for nid in s.map.neighbors(entry):
-				if s.map.get_node(nid).type == &"event":
-					s.event_defs = c.events.duplicate()
-					s.pick_spawn(entry)
-					s.map.get_node(nid).content["event"] = String(eid)
-					s.step_to(nid)
-					return s
-		s.dispose()
-	return null
+static func _at(c: TestSupport.Content, eid: StringName, run_seed: int = 1) -> RunState:
+	var f := TestSupport.event_run(c, eid, run_seed)
+	if f.is_empty():
+		return null
+	var s: RunState = f["run"]
+	s.step_to(int(f["next"]))
+	return s
 
 
 static func _ground(s: RunState) -> Array:

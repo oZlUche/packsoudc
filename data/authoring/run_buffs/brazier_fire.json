@@ -1,0 +1,80 @@
+{
+  "id": "brazier_fire",
+  "display_name": "火盆",
+  "display_names": {
+    "en": "Brazier"
+  },
+  "tags": [
+    "enemy_trait"
+  ],
+  "rules": [
+    {
+      "trigger": "@on_schedule",
+      "cadence": {
+        "type": "cooldown",
+        "seconds": 5.0,
+        "use_haste": false
+      },
+      "costs": [
+        {
+          "type": "status_condition",
+          "buff_id": "brazier_out",
+          "on_self": true,
+          "negate": true
+        },
+        {
+          "type": "status_condition",
+          "buff_id": "brazier_stoked",
+          "on_self": true,
+          "stacks": 6,
+          "negate": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "apply_status",
+          "target": "SELF",
+          "buff": "brazier_stoked"
+        }
+      ]
+    },
+    {
+      "trigger": {
+        "type": "on_damage",
+        "damage_type": "ice",
+        "landed_only": true
+      },
+      "cadence": "@always",
+      "costs": [
+        {
+          "type": "status_condition",
+          "buff_id": "brazier_out",
+          "on_self": true,
+          "negate": true
+        }
+      ],
+      "effects": [
+        {
+          "type": "apply_status",
+          "target": "SELF",
+          "buff": "brazier_damp"
+        }
+      ]
+    },
+    {
+      "trigger": {
+        "type": "on_stacks_at_least",
+        "buff_id": "brazier_damp",
+        "consume": true
+      },
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "apply_status",
+          "target": "SELF",
+          "buff": "brazier_out"
+        }
+      ]
+    }
+  ]
+}

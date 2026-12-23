@@ -35,7 +35,7 @@ static func run_content(t: TestCase) -> void:
 	t.check(def.effect is TechFacility and (def.effect as TechFacility).facility == Smithy.ID, "tech_facility(smithy)")
 	var db := T110._db()
 	var all := SmithRecipeDef.load_all()
-	t.eq(all.size(), 39, "14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉")
+	t.eq(all.size(), 51, "14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件")
 	var ok := true
 	for r in all:
 		var o := db.get_def(r.output)
@@ -136,14 +136,14 @@ static func run_groups(t: TestCase) -> void:
 			(by[r.group] as Array).append(String(r.output))
 	for g in by:
 		(by[g] as Array).sort()
-	t.eq(by["blade"], ["bloodletter", "cleaver", "festering_blade", "longsword", "mithril_sword", "shortsword"], "刀剑六张")
-	t.eq(by["hammer"], ["pendulum_blade", "warhammer"], "斧锤两张")
-	t.eq(by["bow"], ["longbow", "shortbow"], "弓两张")
-	t.eq(by["staff"], ["grand_magus_staff", "mage_staff", "magic_staff", "magus_staff"], "252：法杖四张")
+	t.eq(by["blade"], ["antler_pike", "bloodletter", "cleaver", "festering_blade", "longsword", "mithril_sword", "pincer_shears", "shortsword"], "刀剑")
+	t.eq(by["hammer"], ["pendulum_blade", "storm_maul", "warhammer"], "斧锤")
+	t.eq(by["bow"], ["longbow", "ram_horn_bow", "shortbow", "swift_darts"], "弓")
+	t.eq(by["staff"], ["frost_wand", "grand_magus_staff", "mage_staff", "magic_staff", "magus_staff", "struck_staff"], "252：法杖")
 	t.eq(by["smelt"], ["copper_ingot", "mithril_ingot", "silver_ingot", "silver_ingot"], "252：冶炼两张；346 加铜锭；MAP04-D 根银矿也炼银锭")
-	t.eq(by["shield"], ["round_shield"], "盾一张")
-	t.eq(by["armor"], ["leather_armor", "plate_cuirass"], "护甲两张（10-31 棉甲删了）")
-	t.eq(by["trinket"], ["hand_warmer", "miners_lamp"], "饰物两张：MAP04-D 矿灯、MAP05-E 手炉")
+	t.eq(by["shield"], ["antler_guard", "crab_shield", "round_shield"], "盾")
+	t.eq(by["armor"], ["down_vest", "leather_armor", "plate_cuirass"], "护甲（10-31 棉甲删了）")
+	t.eq(by["trinket"], ["ember_box", "hand_warmer", "miners_lamp", "spore_sachet"], "饰物四张：MAP04-D 矿灯、MAP05-E 手炉、GEAR-01 孢子香囊、GEAR-02 炭盒")
 	for g in SmithRecipeDef.GROUPS:
 		t.check(UiText.t("smithy.group_" + g) != "smithy.group_" + g, "%s 有名字" % g)
 
@@ -158,7 +158,7 @@ static func run_sorted_by_tier(t: TestCase) -> void:
 	for r in f.sorted_smith_recipes():
 		if r.group == "staff":
 			staffs.append(String(r.output))
-	t.eq(staffs, ["magic_staff", "mage_staff", "magus_staff", "grand_magus_staff"] as Array[String], "法杖：魔法杖 → 法师杖 → 魔导杖 → 大魔导杖")
+	t.eq(staffs, ["magic_staff", "struck_staff", "frost_wand", "mage_staff", "magus_staff", "grand_magus_staff"] as Array[String], "法杖：魔法杖 → 雷木杖（GEAR-01）→ 霜杖（GEAR-02）→ 法师杖 → 魔导杖 → 大魔导杖")
 	var sorted := f.sorted_smith_recipes()
 	var ok := true
 	for i in range(1, sorted.size()):
