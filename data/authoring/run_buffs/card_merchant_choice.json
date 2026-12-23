@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_choice",
+  "display_name": "挑终点",
+  "display_names": {
+    "en": "Pick the Drop"
+  },
+  "tags": [
+    "card_merchant_choice"
+  ]
+}

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_gi2sa"]
+
+[resource]
+script = ExtResource("1_gi2sa")
+id = &"money_to_burn"
+display_name = "烧得起"
+display_names = {
+"en": "Money to Burn"
+}
+description = "在火堆里烧掉一件估价 {amount} 金以上的东西。"
+descriptions = {
+"en": "Burn an item worth at least {amount} coins in a campfire."
+}
+order = 15
+kind = &"feat"
+amount = 50
+target = &"burned_worth"

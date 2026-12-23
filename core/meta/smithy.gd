@@ -14,11 +14,30 @@ static func level(meta: MetaState) -> int:
 
 ## 252：配方要的科技点到了没有（不要科技的总是会）
 static func knows(meta: MetaState, recipe: SmithRecipeDef) -> bool:
-	return recipe.tech == &"" or TechService.level(meta, recipe.tech) >= recipe.tech_level
+	return revealed(meta, recipe) and (recipe.tech == &"" or TechService.level(meta, recipe.tech) >= recipe.tech_level)
+
+
+## GEAR-01：这张配方出现了没有 —— [member SmithRecipeDef.needs_brought] 每样都带回过，或者以前打过它。
+## 带回过 = 撤离认证过（[member MetaState.extracted_defs]），或者仓库里就有一件（托付、委托给的也算见过实物）
+static func revealed(meta: MetaState, recipe: SmithRecipeDef) -> bool:
+	if recipe.needs_brought.is_empty():
+		return true
+	if meta == null:
+		return false
+	if meta.has_forged(recipe.id):
+		return true
+	return recipe.needs_brought.all(func(id: StringName) -> bool: return brought(meta, id))
+
+
+static func brought(meta: MetaState, id: StringName) -> bool:
+	return meta.extracted_defs.has(String(id)) or meta.warehouse.items().any(func(it: ItemInstance) -> bool: return it.def != null and it.def.id == id)
 
 
 ## 252：「要先点出「秘银冶炼」」—— 科技一级的不写级数
-static func need_tech_text(recipe: SmithRecipeDef) -> String:
+static func need_tech_text(recipe: SmithRecipeDef, meta: MetaState = null) -> String:
+	if meta != null and not revealed(meta, recipe):
+		return UiText.t("smithy.need_brought") % UiText.t("tip.list_sep").join(recipe.needs_brought.filter(func(id: StringName) -> bool: return not brought(meta, id)).map(
+			func(id: StringName) -> String: return Names.of(ResourceLoader.load(ContentPaths.asset_file("items", String(id))))))
 	var path := ContentPaths.asset_file("techs", String(recipe.tech))
 	var def := ResourceLoader.load(path) as TechDef if ResourceLoader.exists(path) else null
 	var name := Names.of(def) if def != null else String(recipe.tech)
@@ -214,7 +233,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 			if int(dust.get(key, 0)) > 0:
 				return UiText.t("craft.need_real") % StandardCraft.line_name(recipe, key, items)
 	if not knows(meta, recipe):
-		return need_tech_text(recipe)
+		return need_tech_text(recipe, meta)
 	if recipe.level > level(meta):
 		return UiText.t("smithy.need_level") % recipe.level
 	var got := have(meta, recipe)
@@ -228,7 +247,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 	for i in slots.size():
 		if int(got.get(SLOT_KEY % i, 0)) + int(dust.get(SLOT_KEY % i, 0)) < int(slots[i]["count"]):
 			return UiText.t("smithy.missing")
-	if meta.funds < recipe.funds:
+	if meta.funds < LogisticsDeals.fee(meta, recipe, items):
 		return UiText.t("smithy.no_funds")
 	if meta.warehouse.room_for(items.get_def(recipe.output), maxi(1, recipe.output_count)) < maxi(1, recipe.output_count):     # MAP04-D：一次出几件就得放得下几件
 		return UiText.t("smithy.full")
@@ -248,6 +267,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 		return _forge_picked(meta, recipe, items, dust, picks, standard)
 	var out := ItemInstance.create(items.get_def(recipe.output), 0)
 	out.uid = meta.allocate_uid()
+	ItemStory.begin(out, ItemStory.FORGE)
 	var q := _material_quality(meta, recipe)     # 279 补充二：材料比要求高几档，产物就几档品质；和吃掉的那把取较高，不累加
 	meta.warehouse.begin_batch()
 	for used in slot_picks(meta, recipe):
@@ -269,7 +289,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 	if not placed:
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
 		return null
-	meta.spend_funds(recipe.funds)
+	LogisticsDeals.pay(meta, recipe, items)     # FACTION-03：开着拼单就少收，并用掉这次机会
 	meta.dust -= Alchemy.dust_cost(recipe, items, dust)
 	meta.light_codex(out.def)
 	meta.mark_forged(recipe.id)     # 354：打造过（以后能用万物之尘补料）
@@ -283,6 +303,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		return null
 	var out := ItemInstance.create(items.get_def(recipe.output), 0)
 	out.uid = meta.allocate_uid()
+	ItemStory.begin(out, ItemStory.FORGE)
 	var q := 0
 	var slots := recipe.slots()
 	meta.warehouse.begin_batch()
@@ -306,7 +327,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
 		return null
 	var dust_spent := Alchemy.dust_cost(recipe, items, dust)
-	meta.spend_funds(recipe.funds)
+	LogisticsDeals.pay(meta, recipe, items)     # FACTION-03：开着拼单就少收，并用掉这次机会
 	meta.dust -= dust_spent
 	meta.light_codex(out.def)
 	if not standard or dust_spent <= 0:

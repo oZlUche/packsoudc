@@ -8,7 +8,7 @@ extends RefCounted
 const KEY := "p07_ten"
 ## 开战：这一场的闪避（line 是开战那一刻算好的一句）
 const A_READY := "ready"
-## 闪过一下：src = sure / chance，pct 闪避率
+## 闪过一下：src = sure / chance，pct 闪避率，kept 残影这一次不减层
 const A_DODGE := "dodge"
 ## 这一击多打：head（先手准备）、wait（乘机）
 const A_EXTRA := "extra"
@@ -24,6 +24,7 @@ const TEXT := {
 	"l_feint": {"zh": "【假退】迎战：前两次来袭必闪", "en": "[Feint]: the first two incoming attacks are sure dodges"},
 	"l_sure": {"zh": "【闪避】必闪，这一下落空", "en": "[Dodge] sure dodge: this attack misses"},
 	"l_chance": {"zh": "【闪避】闪过这一下（闪避 %d%%）", "en": "[Dodge] dodged this attack (%d%% dodge)"},
+	"l_kept": {"zh": "【残影】不减闪避层", "en": "[Afterimage] keeps every Dodge stack"},
 	"l_head": {"zh": "【先手准备】这一击多打 %d", "en": "[First Strike] this hit deals %d more"},
 	"l_wait": {"zh": "【乘机】这一击多打 %d", "en": "[Seize] this hit deals %d more"},
 	"l_rat": {"zh": "【游走】补闪避层 %d → %d", "en": "[Scurry] dodge stacks %d → %d"},
@@ -50,7 +51,10 @@ static func log_text(p: Dictionary, item: Callable) -> String:
 			var line := tx("l_ready") % String(p.get("line", ""))
 			return line + ("；" if UiText.lang == "zh" else "; ") + tx("l_feint") if bool(p.get("feint", false)) else line
 		A_DODGE:
-			return tx("l_sure") if String(p.get("src", "")) == "sure" else tx("l_chance") % int(p.get("pct", 0))
+			if String(p.get("src", "")) == "sure":
+				return tx("l_sure")
+			var line := tx("l_chance") % int(p.get("pct", 0))
+			return line + ("；" if UiText.lang == "zh" else "; ") + tx("l_kept") if bool(p.get("kept", false)) else line
 		A_EXTRA:
 			var out: Array[String] = []
 			if int(p.get("head", 0)) > 0:

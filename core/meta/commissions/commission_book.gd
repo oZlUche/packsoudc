@@ -52,6 +52,9 @@ var gifts_drawn: Dictionary = {}
 ## 报告 389：刚跨过、还没通知玩家的节点 [{"faction", "node"}]，先到的在前（营地里一条一条亮出来）
 var node_news: Array[Dictionary] = []
 
+## FACTION-03：声望福利的状态（[LogisticsDeals]：回营几次、哪一次用掉了拼单、哪一轮改过运输单）。空的不写进存档
+var perks: Dictionary = {}
+
 
 func _init() -> void:
 	Commissions.active = self
@@ -111,12 +114,12 @@ func add_receipt(row: Dictionary) -> void:
 
 
 func is_empty() -> bool:
-	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty() and gifts_drawn.is_empty()
+	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty() and gifts_drawn.is_empty() and perks.is_empty()
 
 
 ## 存档：字典的键排好序（同一份状态逐字节相同）
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"rep": _sorted(rep),
 		"signed": _sorted(signed),
 		"entries": _sorted(entries),
@@ -136,6 +139,9 @@ func to_dict() -> Dictionary:
 		"gifts_old": _sorted(gifts_old),
 		"gifts_drawn": _sorted(gifts_drawn),
 	}
+	if not perks.is_empty():
+		out["perks"] = _sorted(perks)
+	return out
 
 
 static func _sorted(d: Dictionary) -> Dictionary:
@@ -217,5 +223,7 @@ static func from_dict(d: Variant) -> CommissionBook:
 						got[String(id)] = maxi(1, int(g["got"][id]))
 					plan.append({"row": String(g.get("row", "")), "funds": maxi(0, int(g.get("funds", 0))), "got": got, "open": (g.get("open", []) as Array).map(func(x: Variant) -> String: return String(x))})
 			b.gifts_drawn[String(k)] = plan
+	if src.get("perks", null) is Dictionary:
+		b.perks = MapGraph.normalize(src["perks"])
 	Commissions.active = b
 	return b

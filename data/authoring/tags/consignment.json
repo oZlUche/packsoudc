@@ -1,0 +1,14 @@
+{
+  "id": "consignment",
+  "display_name": "承运",
+  "display_names": {
+    "en": "Consignment"
+  },
+  "description": "行商的承运货（内部用：分运按它算重量和护甲）",
+  "descriptions": {
+    "en": "The merchant's consignments (internal: Spread the Load counts them for weight and armor)."
+  },
+  "tip": false,
+  "category": "internal",
+  "internal": true
+}

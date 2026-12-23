@@ -76,11 +76,12 @@ func _sift_down(start: int) -> void:
 		i = smallest
 
 
-## 某一方某件物品名下已排定的规则全部推后 delta（落雷 [ThunderFall]）；冷却型的就绪时刻一起改。身上状态的规则不算
-func delay_item(side: int, uid: int, delta: int) -> void:
+## 某一方某件物品名下已排定的规则全部推后 delta（落雷 [ThunderFall]）；冷却型的就绪时刻一起改。身上状态的规则不算；
+## [param given] 真 = 它挂在邻居身上的规则也推后（俯冲 [FeatherSnatch]）
+func delay_item(side: int, uid: int, delta: int, given := false) -> void:
 	for it: Array in _items:
 		var rt := it[RULE] as RuleRuntime
-		if rt.owner_side != side or rt.source_uid != uid or rt.buff != null:
+		if rt.owner_side != side or (rt.source_uid != uid and not (given and rt.giver == uid)) or rt.buff != null:
 			continue
 		it[T] = int(it[T]) + delta
 		if rt.state.has(CooldownCadence.READY_AT):

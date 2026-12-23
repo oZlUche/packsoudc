@@ -1,0 +1,58 @@
+{
+  "id": "ram_horn_bow",
+  "display_name": "羊角弓",
+  "display_names": {
+    "en": "Ram Horn Bow"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "weapon",
+    "ranged",
+    "burst",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "damage": 25
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 9.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage"
+          }
+        ]
+      }
+    ]
+  },
+  "placement_bonuses": [
+    {
+      "mods": [
+        {
+          "mode": "MULT",
+          "amount": 30.0
+        }
+      ]
+    }
+  ]
+}

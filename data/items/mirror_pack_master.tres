@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ukubd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_off0r"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_oljcg"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_dpw1j"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_2eudd"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_8ft6d"]
+
+[sub_resource type="Resource" id="Resource_t31sw"]
+script = ExtResource("6_8ft6d")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("5_2eudd")
+id = &"mirror_pack_master"
+display_name = "通明镜面背囊"
+display_names = {
+"en": "Clear Mirror Pack"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_t31sw")
+rarity = 4
+material = "cloth"
+is_bag = true
+pack = {
+"active": 2,
+"kind": "mirror",
+"pairs": [[[0, 0], [2, 0]], [[0, 1], [2, 1]]]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_row",
+  "display_name": "增设一排",
+  "display_names": {
+    "en": "Extra Row"
+  },
+  "tags": [
+    "card_collector_row"
+  ]
+}

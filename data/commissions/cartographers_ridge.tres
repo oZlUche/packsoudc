@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_dmtjs"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_k5vdi"]
+
+[sub_resource type="Resource" id="Resource_4vgjl"]
+script = ExtResource("2_k5vdi")
+goal = &"visit_nodes"
+params = {
+"top": true
+}
+where = &"carry"
+text = "走到雷鸣山径最上一层，再成功撤离"
+texts = {
+"en": "Reach the top level of Thunder Ridge, then extract"
+}
+
+[resource]
+script = ExtResource("1_dmtjs")
+id = &"cartographers_ridge"
+display_name = "山顶的名字"
+display_names = {
+"en": "A Name for the Summit"
+}
+faction = &"cartographers"
+order = 5
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"cartographers_redraw"])
+chapters = Array[StringName]([&"thunder_ridge"])
+stages = Array[ExtResource("2_k5vdi")]([SubResource("Resource_4vgjl")])
+funds = 60
+quote = "图上那儿还空着。上去看一眼，回来告诉我该写什么。"
+quotes = {
+"en": "It's still blank on the map. Go up, take a look, and tell me what to write."
+}
+client = "协会绘图员"
+clients = {
+"en": "Society draughtsman"
+}
