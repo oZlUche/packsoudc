@@ -69,6 +69,18 @@ var safe_items: Array[ItemInstance] = []
 var safe_size: Vector2i = Vector2i(3, 3)
 var safe_value: int = 0
 var safe_layout: Array[Dictionary] = []
+## P06-2：战败时生效的牺牲匣里送回的实物（「牺牲」去向）
+var sacrifice_items: Array[ItemInstance] = []
+## P06-2：战败或丢在地上、包体回包架的旅人的旧背包（「归架」去向）
+var homed_items: Array[ItemInstance] = []
+## P06-2：战败时消耗掉的那只牺牲匣的定义 id（没有 &""）；空匣也消耗
+var box_used: StringName = &""
+## P06-3 r2：这一局没保住的实物（destinations 里 target 为 lost 的，按结算顺序）；[P06MapParcels] 再分入包 / 不可保留 / 暂缓
+var lost_items: Array[ItemInstance] = []
+## P06-3 r2：这次包裹怎么变（[method P06MapParcels.plan]）；不参与为空
+var parcel_plan: Dictionary = {}
+## P06-3 r2：实际入账结果（[method P06MapParcels.commit] 的 DONE_*）；没动为空
+var parcel_done: String = ""
 ## 104 信力节奏的量尺：这一局每次加点的记录（[member FaithPower.history]）；结算屏一行、开发模式导 CSV
 var faith_history: Array = []
 ## 结算屏那一行（「信力节奏：日神 第 3 步到 1 阶……」）；没攒过信力为空
@@ -88,9 +100,20 @@ var safe_net: int = 0
 var insight: int = 0
 ## 320 A9：撤离时清掉了几件道具的侵蚀
 var erosion_cleared: int = 0
+## ROLE-COLLECTOR-01 闭展（只在收藏家成功撤离时有）：交给收藏家的展品 uid、交付总值、拍卖进营地的金币、收藏家分走的钱。
+## 拍卖款不再分账；[member balance] 已是分账后玩家那一半
+var exhibit_delivered: Array = []
+var exhibit_total: int = 0
+var exhibit_auction: int = 0
+var collector_cut: int = 0
 
 
 ## 结束了的一局才算得出账；没结束返回 null
+## QA-Entrust-Gift：本局配发、结算时回收的去向
+const TARGET_RECLAIMED := "reclaimed"
+## 整合 P06：这一局回收的配发本体（target 为 reclaimed 的，按结算顺序）；遗失包裹记成不可保留（试验配发）
+var reclaimed_items: Array[ItemInstance] = []
+
 static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
 		return null
@@ -188,19 +211,53 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	if stored != null:
 		for contents in stored.nodes.values():
 			actual.append_array(contents)
+	var box := P06Protection.active_box(state.board)     # P06-2：生效的牺牲匣（几只只认编号最小的）
+	var boxed := {}
+	for uid in P06Protection.boxed(state.board):
+		boxed[uid] = true
 	for inst: ItemInstance in actual:
 		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
-		if safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
+		if inst.is_issued() or state.issued_by_record(inst):
+			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
+		elif inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
+			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架
+		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
 		elif extracted and state.board.has_item(inst.uid):
 			target = "carried"
+		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):
+			target = "sacrificed"     # P06-2：战败时完整在生效的匣里
+		elif box != null and inst == box:
+			target = "box_used"     # P06-2：匣子消耗（空匣也一样）
 		var record: Dictionary = state.item_sources.get(str(inst.uid), {"source": "found"}).duplicate(true)
 		record["target"] = target
 		r.destinations[inst.uid] = record
+	for inst: ItemInstance in actual:
+		match String(r.destinations.get(inst.uid, {}).get("target", "")):
+			"sacrificed":
+				r.sacrifice_items.append(inst)
+			"homed":
+				r.homed_items.append(inst)
+			"box_used":
+				r.box_used = inst.def.id
+			"lost":
+				r.lost_items.append(inst)
+			TARGET_RECLAIMED:
+				r.reclaimed_items.append(inst)
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
+		if state.character_id == &"collector":
+			var close := preload("res://core/run/roles/collector_exhibit.gd").close_out(state.board, r.balance)
+			r.exhibit_delivered = close.delivered
+			r.exhibit_total = int(close.total)
+			r.exhibit_auction = int(close.auction)
+			r.collector_cut = int(close.collector)
+			r.balance = int(close.player)
+			for uid in r.exhibit_delivered:
+				if r.destinations.has(uid):
+					r.destinations[uid]["target"] = "delivered"     # 交给收藏家：不进带回棋盘、仓库、托付
 		for inst in state.board.items():
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":
@@ -287,11 +344,17 @@ func to_dict() -> Dictionary:
 		d["level"] = run_level     # 372
 	if difficulty_points >= 0:
 		d["pact_points"] = difficulty_points     # 466：老局字节不变
+	if not sacrifice_items.is_empty() or box_used != &"":
+		d["sacrificed"] = sacrifice_items.size()     # P06-2：没有不写键
+	if parcel_done in [P06MapParcels.DONE_CREATED, P06MapParcels.DONE_REPLACED]:
+		d["parcel"] = (parcel_plan.get("entries", []) as Array).size()     # P06-3 r2：没有不写键
 	if bounty > 0:
 		d["bounty"] = bounty
 	if shop_refreshes > 0:
 		d["shop_refreshes"] = shop_refreshes
 		d["shop_refresh_coins"] = shop_refresh_coins
+	if not exhibit_delivered.is_empty() or collector_cut > 0:
+		d["exhibit"] = {"items": exhibit_delivered.size(), "total": exhibit_total, "auction": exhibit_auction, "collector": collector_cut}
 	return d
 
 
