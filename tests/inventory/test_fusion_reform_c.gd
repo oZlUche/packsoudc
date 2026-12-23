@@ -62,7 +62,7 @@ static func run_no_random_source(t: TestCase) -> void:
 	t.eq(_pool_leaks(ids, leaky, codex), ["earth_crystal"] as Array[String], "负例：混进生成池抓得到")
 	var hits: Array[String] = []
 	_scan("res://data", ids, hits)
-	hits.assign(hits.filter(func(h: String) -> bool: return not _pet_drops().has(h)))     # PET-01：幼崽只从对应的野兽掉
+	hits.assign(hits.filter(func(h: String) -> bool: return not _own_drops().has(h)))     # 幼崽、弦臂只从对应的敌人来
 	t.eq(hits, [] as Array[String], "别处没点名")
 	var loose: Array[String] = []
 	for ch: CharacterDef in GameFlow.load_characters():
@@ -76,10 +76,11 @@ static func run_no_random_source(t: TestCase) -> void:
 	t.eq(loose, [] as Array[String], "角色文件只在出征借件里点名")
 
 
-## PET-01：四种野兽各掉自己的幼崽（只许这四处点名）
-static func _pet_drops() -> Array[String]:
+## 只从对应敌人来的：PET-01 四种野兽各掉自己的幼崽、HOUR-ENEMY-01 上弦人偶的弦臂（只许这几处点名）
+static func _own_drops() -> Array[String]:
 	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
-		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet"]
+		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
+		"res://data/authoring/enemies/winding_doll.json: winding_arm"]
 
 
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
@@ -108,6 +109,8 @@ static func _expected_no_random() -> Array[String]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
 	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick"])
+	# 沙漏人偶身上的弦臂
+	out.append("winding_arm")
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
 	out.append("slit_shield")
 	return out
