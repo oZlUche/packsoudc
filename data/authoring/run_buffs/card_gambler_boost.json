@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_boost",
+  "display_name": "小搏大",
+  "display_names": {
+    "en": "Small Stake, Big Win"
+  },
+  "tags": [
+    "card_gambler_boost"
+  ]
+}

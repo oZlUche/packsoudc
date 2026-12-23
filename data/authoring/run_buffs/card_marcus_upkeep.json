@@ -1,0 +1,10 @@
+{
+  "id": "card_marcus_upkeep",
+  "display_name": "军械保养",
+  "display_names": {
+    "en": "Armory Upkeep"
+  },
+  "tags": [
+    "card_marcus_upkeep"
+  ]
+}

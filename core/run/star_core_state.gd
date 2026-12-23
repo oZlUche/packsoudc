@@ -11,7 +11,7 @@ var disabled: Dictionary[String, bool] = {}
 
 func _init() -> void:
 	models = {&"bag_star_ruler": "ruler"}
-	elements = STAR_ITEMS.ELEMENTS
+	elements = STAR_ITEMS.ELEMENTS.merged(STAR_ITEMS.CRYSTALS)
 	_rebuild()
 
 
@@ -133,4 +133,6 @@ func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
 		for item in run.board.items():
 			if safe.is_sealed(item.uid):
 				sealed[item.uid] = true
+	var kits := KitModule.of(run)
+	recolor = kits.tools.prism_map() if kits != null and not kits.paused else {}     # KIT-02 分光镜
 	compile_into(input, run, commit, 0.0)

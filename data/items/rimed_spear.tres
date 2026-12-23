@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4ueu0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_m1shr"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_w384y"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_2qrp8"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_g1b3h"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_c2c5d"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_6rgn1"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_fq2dl"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_3n8b6"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_fffo5"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_frgj5"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_wowha"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_0e47g"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_8j356"]
+
+[sub_resource type="Resource" id="Resource_v3yhk"]
+script = ExtResource("4_2qrp8")
+
+[sub_resource type="Resource" id="Resource_0jnmy"]
+script = ExtResource("6_c2c5d")
+amount = 7.0
+
+[sub_resource type="Resource" id="Resource_t7ixy"]
+script = ExtResource("8_fq2dl")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_maiwf"]
+script = ExtResource("9_3n8b6")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_wijsf"]
+script = ExtResource("3_w384y")
+trigger = SubResource("Resource_maiwf")
+cadence = SubResource("Resource_v3yhk")
+costs = Array[ExtResource("5_g1b3h")]([SubResource("Resource_0jnmy")])
+effects = Array[ExtResource("7_6rgn1")]([SubResource("Resource_t7ixy")])
+
+[sub_resource type="Resource" id="Resource_uen5p"]
+script = ExtResource("10_fffo5")
+base_stats = {
+"damage": 15
+}
+rules = Array[ExtResource("3_w384y")]([SubResource("Resource_wijsf")])
+
+[sub_resource type="Resource" id="Resource_l5n7e"]
+script = ExtResource("14_8j356")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)])
+
+[resource]
+script = ExtResource("13_0e47g")
+id = &"rimed_spear"
+display_name = "覆冰长矛"
+display_names = {
+"en": "Rimed Spear"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_l5n7e")
+rarity = 1
+weight = 6
+tags = Array[StringName]([&"weapon", &"melee", &"polearm", &"no_random_source"])
+material = "metal"
+combat = SubResource("Resource_uen5p")

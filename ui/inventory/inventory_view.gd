@@ -15,6 +15,8 @@ extends ContainerView
 signal cell_px_changed
 ## 268：勾选模式里单击了一件（勾 / 取消由持有方定）
 signal item_picked(view: InventoryView, uid: int)
+## BAG-FIELD-01：点了包右上角的记号
+signal bag_mark_pressed(view: InventoryView, uid: int)
 
 ## 087（作者定）：格子放大
 const CELL := 60.0
@@ -66,6 +68,9 @@ var cell_px: float = CELL:
 		queue_redraw()
 
 var _preview_cells: Array[Vector2i] = []
+## MARCUS-03：授勋位（军功牌正上方一格）。拖东西经过这块棋盘时描一圈金框；返回 (-1, -1) = 不画。由背包面板按角色和牌接上
+var award_slot: Callable
+const COLOR_AWARD := Color("e8c46a")
 var _preview_origin: Vector2i = Vector2i.ZERO
 var _preview_valid: bool = false
 var _preview_on: bool = false
@@ -578,12 +583,22 @@ func preview_markers() -> Array:
 		var cell: Vector2i = _preview_origin + (m[0] as Vector2i)
 		if inventory.in_bounds(cell):
 			out.append([cell, String(m[1]), _cell_lit(-1, cell, m[2], m[3])])
+	for link: Array in bridge_marks(_held, _held_rot, _preview_origin):     # UNIQUE-01：放下去会因搭桥镜新连上的
+		out.append([link[0], link[1], true])
 	return out
 
 
 ## 157：现在画着的落点预览是不是能放（拖拽层按它切光标）
 func preview_ok() -> bool:
 	return _preview_on and _preview_valid
+
+
+## MARCUS-03：现在要描的授勋位；没接或不该画 = (-1, -1)
+func award_cell() -> Vector2i:
+	if not award_slot.is_valid() or inventory == null:
+		return Vector2i(-1, -1)
+	var c: Vector2i = award_slot.call()
+	return c if inventory.in_bounds(c) else Vector2i(-1, -1)
 
 
 func clear_preview() -> void:
@@ -654,6 +669,10 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if _box_from.x >= 0.0 and mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			box_cancel()     # 409 第 3 条：框着时右键 = 撤掉这个框
+			accept_event()
+			return
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click and _bag_mark_at(mb.position) != GridInventory.EMPTY_UID:
+			bag_mark_pressed.emit(self, _bag_mark_at(mb.position))
 			accept_event()
 			return
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -836,6 +855,10 @@ func _draw() -> void:
 			for i in list.size():
 				_draw_marker(cell, String(list[i][1]), bool(list[i][2]), i, list.size())
 
+		var award := award_cell()
+		if award.x >= 0:
+			draw_rect(Rect2(cell_origin_px(award) + Vector2(3, 3), Vector2(cell_px - 6, cell_px - 6)), COLOR_AWARD, false, 2.0)
+
 		# 被顶的那几件描一圈，让人放手前就知道要付什么代价
 		for uid in _preview_victims:
 			var victim := inventory.get_item(uid)
@@ -855,6 +878,41 @@ func _draw() -> void:
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
+	_draw_bag_marks()
+
+
+## BAG-FIELD-01：现在有事可办的包（uid 数组；持有方给），右上角亮一枚铜记号，点它展开选择
+var bag_marks: Callable = Callable()
+
+
+func _bag_mark_uids() -> Array:
+	return bag_marks.call() if bag_marks.is_valid() and inventory != null and not select_mode else []
+
+
+## 记号的位置：压在包外框的右上角（没落在这只包上 = 空矩形）
+func bag_mark_rect(uid: int) -> Rect2:
+	var box := item_rect(uid)
+	if box.size == Vector2.ZERO:
+		return Rect2()
+	var side := maxf(18.0, cell_px * 0.34)
+	return Rect2(Vector2(box.end.x - side - 1.0, box.position.y + 1.0), Vector2.ONE * side)
+
+
+func _bag_mark_at(p: Vector2) -> int:
+	for uid in _bag_mark_uids():
+		if bag_mark_rect(int(uid)).has_point(p):
+			return int(uid)
+	return GridInventory.EMPTY_UID
+
+
+func _draw_bag_marks() -> void:
+	for uid in _bag_mark_uids():
+		var r := bag_mark_rect(int(uid))
+		var c := r.get_center()
+		var k := r.size.x * 0.5
+		draw_circle(c, k, Color("503523"), true, -1, true)
+		draw_circle(c, k * 0.86, Color("d9a441"), true, -1, true)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -k * 0.55), c + Vector2(k * 0.4, 0), c + Vector2(0, k * 0.55), c + Vector2(-k * 0.4, 0)]), Color("503523"))
 
 
 ## 314：能合的那几件身上画小锤（勾选模式下不画）
@@ -1038,7 +1096,27 @@ func _draw_adjacency() -> void:
 				loads = BattleCompiler.load_assignments(inventory)
 				loads[-1] = -1     # 算过了（空表也只算一次）
 			_collect_markers(marks, item, profile.load_cells, profile.load_tags(), [] as Array[StringName], "load", loads)
+	if focused != null:
+		for link: Array in bridge_marks():     # UNIQUE-01：选中搭桥镜看它搭起的全部；选中别的只看和它有关的
+			if focused.def.id == RuleBreakers.MIRROR or link[2] == focused.uid:
+				_add_bridge_mark(marks, link[0], link[1])
 	_draw_marks(marks)
+
+
+## UNIQUE-01：搭桥镜新连上的 `[格, 种类, 标记归哪件]` —— 标记画在对方占的第一格上，和真站在标记格上是同一个图标
+func bridge_marks(held: ItemDef = null, rot: int = 0, origin: Vector2i = Vector2i.ZERO) -> Array:
+	var out := []
+	for link: Array in RuleBreakers.bridge_links(inventory, held, rot, origin):
+		var other := inventory.get_item(int(link[1])) if int(link[1]) != -1 else null
+		var cell := (other.origin + other.cells()[0]) if other != null else (origin + held.cells_rotated(rot)[0])
+		out.append([cell, String(link[2]), int(link[0])])
+	return out
+
+
+func _add_bridge_mark(marks: Dictionary, cell: Vector2i, kind: String) -> void:
+	var row: Array = marks.get_or_add(cell, [])
+	if not row.has([kind, true]):
+		row.append([kind, true])
 
 
 func _draw_marks(marks: Dictionary) -> void:
@@ -1079,6 +1157,10 @@ func link_marks() -> Dictionary:
 				(marks.get_or_add(cell, []) as Array).append(m)
 				uids[item.uid] = true
 				uids[inventory.cell_uid(cell)] = true
+	for link: Array in bridge_marks():     # UNIQUE-01
+		_add_bridge_mark(marks, link[0], link[1])
+		uids[int(link[2])] = true
+		uids[inventory.cell_uid(link[0])] = true
 	return {"marks": marks, "uids": uids}
 
 

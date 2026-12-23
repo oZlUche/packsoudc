@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_wy8ci"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_s1yid"]
+
+[sub_resource type="Resource" id="Resource_rvh3q"]
+script = ExtResource("1_wy8ci")
+key = &"open"
+text = "……口令？"
+texts = {
+"en": "...Password?"
+}
+
+[sub_resource type="Resource" id="Resource_y7s71"]
+script = ExtResource("1_wy8ci")
+key = &"status"
+text = "冰壳外面，有东西。"
+texts = {
+"en": "Something... outside the ice."
+}
+
+[sub_resource type="Resource" id="Resource_40h71"]
+script = ExtResource("1_wy8ci")
+key = &"status:chill"
+text = "早就不冷了。"
+texts = {
+"en": "I stopped feeling cold long ago."
+}
+
+[sub_resource type="Resource" id="Resource_iji3v"]
+script = ExtResource("1_wy8ci")
+key = &"status:scorch"
+text = "化了……别……"
+texts = {
+"en": "Melting... don't..."
+}
+
+[sub_resource type="Resource" id="Resource_ha3lm"]
+script = ExtResource("1_wy8ci")
+key = &"status:bleed"
+text = "还能流血？"
+texts = {
+"en": "I can still bleed?"
+}
+
+[sub_resource type="Resource" id="Resource_beuuf"]
+script = ExtResource("1_wy8ci")
+key = &"reaction"
+text = "响了。冰在响。"
+texts = {
+"en": "A crack. The ice is cracking."
+}
+
+[sub_resource type="Resource" id="Resource_as621"]
+script = ExtResource("1_wy8ci")
+key = &"armor_break"
+text = "甲掉了，冰还在。"
+texts = {
+"en": "The armor's gone. The ice stays."
+}
+
+[sub_resource type="Resource" id="Resource_b7s7r"]
+script = ExtResource("1_wy8ci")
+key = &"hp_half"
+text = "换岗的人……还没来。"
+texts = {
+"en": "My relief... still hasn't come."
+}
+
+[sub_resource type="Resource" id="Resource_4a1js"]
+script = ExtResource("1_wy8ci")
+key = &"hp_low"
+text = "天亮了吗……"
+texts = {
+"en": "Is it dawn yet..."
+}
+
+[sub_resource type="Resource" id="Resource_avy6d"]
+script = ExtResource("1_wy8ci")
+key = &"foe_low"
+text = "手抖成这样，回去吧。"
+texts = {
+"en": "Your hands are shaking. Go home."
+}
+
+[sub_resource type="Resource" id="Resource_recu6"]
+script = ExtResource("1_wy8ci")
+key = &"win"
+text = "渡口，无事。"
+texts = {
+"en": "The ford is quiet."
+}
+
+[sub_resource type="Resource" id="Resource_v2m1c"]
+script = ExtResource("1_wy8ci")
+key = &"lose"
+text = "终于……换岗了……"
+texts = {
+"en": "Relieved... at last..."
+}
+
+[resource]
+script = ExtResource("2_s1yid")
+id = &"frozen_sentry"
+lines = Array[ExtResource("1_wy8ci")]([SubResource("Resource_rvh3q"), SubResource("Resource_y7s71"), SubResource("Resource_40h71"), SubResource("Resource_iji3v"), SubResource("Resource_ha3lm"), SubResource("Resource_beuuf"), SubResource("Resource_as621"), SubResource("Resource_b7s7r"), SubResource("Resource_4a1js"), SubResource("Resource_avy6d"), SubResource("Resource_recu6"), SubResource("Resource_v2m1c")])

@@ -1,0 +1,69 @@
+{
+  "id": "pet_ram_lamb",
+  "display_name": "岩羊羔",
+  "display_names": {
+    "en": "Ram Lamb"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "no_random_source",
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 7
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.5
+        },
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "receive_cells": [
+      [
+        2,
+        0
+      ]
+    ],
+    "receive_filter": [
+      "pet"
+    ],
+    "receive_rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "self_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "uses",
+            "max_uses": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "shift_axis",
+            "axis": "attack_speed"
+          }
+        ]
+      }
+    ]
+  }
+}

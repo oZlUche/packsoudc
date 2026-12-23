@@ -274,7 +274,7 @@ static func build_content(
 	# 394 / 395 第六节（作者 11-25 19:02「战利品容器和本身的背包容器是两回事」）：肉和器官是战利品，按几率掷、记在 `spoils`，
 	# 不摆上魔兽的棋盘（不占它的格子、不挤战斗道具），打赢照掷中的掉（[method DropResolver.roll]）
 	var spoils: Array[String] = []
-	if def.is_wild() and not def.loot_chance.is_empty():
+	if not def.loot_chance.is_empty():     # MAP03-C：雷殿之主（人形）的雷殿核也走这里
 		var orng := RandomNumberGenerator.new()
 		orng.seed = hash([rng.state, String(def.id), strength, "chance"])
 		var keys: Array = def.loot_chance.keys()

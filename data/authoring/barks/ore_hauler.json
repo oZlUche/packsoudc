@@ -1,0 +1,68 @@
+{
+  "id": "ore_hauler",
+  "lines": [
+    {
+      "key": "open",
+      "text": "让开，车来了！",
+      "texts": {
+        "en": "Out of the way, cart coming!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "这点伤，推两步就忘。",
+      "texts": {
+        "en": "Two pushes and I will forget it."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "哪来的火药味？",
+      "texts": {
+        "en": "Who smells of powder?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "衣服破了，车没破。",
+      "texts": {
+        "en": "Shirt is torn. Cart is not."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还有几车，急什么。",
+      "texts": {
+        "en": "A few carts left. What is the hurry?"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "腰……直不起来了……",
+      "texts": {
+        "en": "My back... will not straighten..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "再来一车就平了。",
+      "texts": {
+        "en": "One more cart and you are flat."
+      }
+    },
+    {
+      "key": "win",
+      "text": "下一趟。",
+      "texts": {
+        "en": "Next haul."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "车……谁来推……",
+      "texts": {
+        "en": "The cart... who will push it..."
+      }
+    }
+  ]
+}

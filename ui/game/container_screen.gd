@@ -59,8 +59,15 @@ var _loot_box: Control
 var _loot_frame: NinePatchRect
 var _player_frame: NinePatchRect
 var _extras: Array[TextureRect] = []
+## 赌徒【偷换底牌】：这一次算几件、中没中，和那颗键（没有这一手法 = null）
+var _swap: HBoxContainer = null
+var _swap_box: Control = null
 ## 267：材料节点的搜索屏，收获框左上角一枚段头签写节点种类（矿脉 / 林地 / 遗骸 / 符文堆）；普通搜索点没有
 var kind_tag: HeaderTag = null
+## P07-L1-15：玩家棋盘下、三张签上独占的余额行（候选开着才有；没有 = null）
+var _receipt: P07BattleReceiptRow = null
+## 余额行离玩家棋盘外框的空隙
+const RECEIPT_GAP := 4.0
 
 
 func open(payload: Dictionary) -> void:
@@ -127,6 +134,10 @@ func open(payload: Dictionary) -> void:
 	_strip.use_inlay(false)     # 铜面板：152 宽嵌槽签、浅字
 	_stage.add_child(_strip)
 	BoardFrame.mark(_inv.board_view, _player_frame, BoardFrame.dark_seams())
+	if P07BattleReceipt.mine(flow.run):     # P07-L1-15：战利品页认这一场的那一笔（payload 带结算身份），宝箱、搜索、离开后重开只见余额
+		var rid := String(payload.get("receipt", P07BattleReceipt.page_id(flow.run))) if _session == null else ""
+		_receipt = P07BattleReceiptRow.make(flow.run, rid)
+		_stage.add_child(_receipt)
 	_stage.move_child(_inv, _player_frame.get_index() + 1)
 	# 084：容器里双击 → 试着放进背包（没空间就到地上）；没亮的不动。
 	# 玩家自己的东西放回容器不会变成「未知」：LootView 把绑定之后才出现的都当亮过
@@ -163,6 +174,8 @@ func open(payload: Dictionary) -> void:
 		_loot.start_reveal()
 	if flow.run != null and flow.run.board != null:
 		flow.run.board.changed.connect(_refresh)     # 报告 428 第 3 条：背包里换了东西，容器里的淡色小锤跟着变
+	if _session != null:
+		_make_swap()
 	_stage.item_rect_changed.connect(_layout)
 	_loot.resized.connect(_layout)
 	_inv.board_view.resized.connect(_layout)
@@ -224,8 +237,17 @@ func panel_size() -> Vector2:
 		w += maxf(0.0, _strip.span_for(player.x - pp * 2.0) - (player.x - pp))
 	var h := maxf(TOP + loot.y + ABOVE_TAKE + TAKE_VISIBLE + EDGE + 6.0, TOP + player.y + BELOW_PLAYER)
 	if _strip != null and _inv != null:     # 216：数值栏放得下（中线对齐「全部拾取」，上沿让开棋盘）
-		h = maxf(h, TOP + player.y - pp + STRIP_GAP + _strip.strip_height() * 0.5 + take_mid())
+		h = maxf(h, TOP + player.y - pp + STRIP_GAP + receipt_room() + _strip.strip_height() * 0.5 + take_mid())
 	return Vector2(w, ceilf(h))     # 「全部拾取」中线是半像素：面板高取整
+
+
+## P07-L1-15：余额行占的高（没有这一行 = 0）
+func receipt_room() -> float:
+	return P07BattleReceiptRow.H + RECEIPT_GAP if _receipt != null else 0.0
+
+
+func receipt_row() -> P07BattleReceiptRow:
+	return _receipt
 
 
 ## 255 补充一（作者 10:51）：背包那块位子的格子区 —— 宽永远九格（窄的棋盘在里面居中），高照棋盘
@@ -269,6 +291,9 @@ func _layout() -> void:
 	_place_frame(_player_frame, player_cells, player_size, pp)
 	_place_extras(loot_cells - Vector2(lp, lp), loot_size + Vector2(lp, lp) * 2.0)
 	_take_btn.position = Vector2(TAKE_AT.x, want.y + TAKE_AT.y) - off
+	if _swap != null:     # 收获框底下正中
+		var wide := _swap.get_combined_minimum_size()
+		_swap.position = Vector2(loot_cells.x + (loot_size.x - wide.x) * 0.5, loot_cells.y + loot_size.y + lp + 10.0).floor()
 	if tame_btn != null:
 		tame_btn.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 16.0, (_take_btn.get_combined_minimum_size().y - tame_btn.get_combined_minimum_size().y) * 0.5)).floor()
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
@@ -276,6 +301,9 @@ func _layout() -> void:
 		var span := _strip.span_for(slot.x)     # 比位子宽：右沿对齐位子外框右沿，往左伸
 		var x := slot_cells.x if span <= slot.x else slot_cells.x + slot.x + pp - span
 		_strip.position = Vector2(x, want.y - take_mid() - _strip.strip_height() * 0.5 - off.y).floor()
+	if _receipt != null:     # P07-L1-15：玩家棋盘外框下沿、三张签上面，按九格的位子宽
+		_receipt.position = Vector2(slot_cells.x, player_cells.y + player_size.y + pp + RECEIPT_GAP).floor()
+		_receipt.size = Vector2(slot.x, P07BattleReceiptRow.H)
 	# 最右那个位置：搜索屏是【关闭】，战利品屏是【收起】（一屏只有一颗）
 	var right := _close_btn if _close_btn != null else _minimize_btn
 	var side := right.custom_minimum_size
@@ -409,6 +437,9 @@ func loot_view() -> LootView:
 ## 090：Esc = 收起回地图（最小化）。BOSS 的战利品屏不接：那儿「收起」= 不要剩下的直接撤离，不能一个 Esc 误触。
 ## 作者 10-22：搜索屏的 Esc = 关闭（同右上角关闭，回到「再搜 / 走」），不收起
 func escape() -> bool:
+	if _swap_box != null:
+		close_swap()
+		return true
 	if _boss:
 		return false
 	if _session != null:
@@ -430,6 +461,76 @@ func confirm_key(_space: bool) -> bool:
 
 func is_search() -> bool:
 	return _session != null
+#endregion
+
+
+#region 赌徒【偷换底牌】
+const Gambler := preload("res://core/run/roles/gambler_table.gd")
+
+
+func _make_swap() -> void:
+	if not Gambler.active(flow.run) or String(Gambler.hand(flow.run).get("game", "")) != Gambler.SEARCH:
+		return
+	var items := Gambler.is_item(Gambler.hand(flow.run)) and Gambler.Cards.has(flow.run, Gambler.Cards.SWAP)
+	if not items and not Gambler.Cards.can_use(flow.run, Gambler.Cards.SWAP):
+		return
+	_swap = UiTheme.hbox(12)
+	_stage.add_child(_swap)
+	_swap.add_child(UiTheme.make_label("", 16, UiTheme.INK))
+	_swap.add_child(UiTheme.make_button(UiText.t("bet.swap"), ask_swap, UiPalette.Tier.SECONDARY, 14))
+	_sync_swap()
+
+
+## 都亮出来了才写件数，免得比翻东西先知道
+func _sync_swap() -> void:
+	if _swap == null:
+		return
+	var h := Gambler.hand(flow.run)
+	_swap.visible = search_done() and h.has("count")
+	if not _swap.visible:
+		return
+	(_swap.get_child(0) as Label).text = GamblerPanel.count_line(h, {"count": int(h["count"]), "status": String(h["status"]), "net": int(h["net"])})
+	var key := _swap.get_child(1) as Button
+	key.disabled = not Gambler.Cards.can_swap(flow.run)
+	key.text = UiText.t("bet.swap_items" if Gambler.is_item(h) else ("bet.swap_used" if bool(h.get("used", false)) else "bet.swap"))
+	_layout.call_deferred()
+
+
+## 先看多一件、少一件各怎么算，再选
+func ask_swap() -> void:
+	if _swap_box != null or not Gambler.Cards.can_swap(flow.run):
+		return
+	_swap_box = _shade(0.7, true)
+	var frame := _modal_panel(UiText.t("bet.swap"), 24)
+	_swap_box.get_child(0).add_child(frame)
+	var box := UiTheme.vbox(12)
+	frame.content.add_child(box)
+	var h := Gambler.hand(flow.run)
+	for by in [1, -1]:
+		var to := Gambler.Cards.swap_preview(flow.run, by)
+		if not to.is_empty():
+			box.add_child(UiTheme.make_stone_button(UiText.t("bet.swap_more" if by > 0 else "bet.swap_less") % GamblerPanel.count_line(h, to), swap.bind(by), false, Vector2(420, 54), 16))
+	var keep := UiTheme.make_button(UiText.t("bet.swap_keep"), close_swap, UiPalette.Tier.MINOR, 14)
+	keep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(keep)
+
+
+func swap(by: int) -> void:
+	var why := flow.use_trick(Gambler.Cards.swap.bind(flow.run, by))
+	close_swap()
+	if why == "save_failed":
+		NoticeLayer.post(self, UiText.t("bet.trick_failed"))
+	_sync_swap()
+
+
+func close_swap() -> void:
+	if _swap_box != null:
+		_swap_box.queue_free()
+		_swap_box = null
+
+
+func swap_row() -> HBoxContainer:
+	return _swap
 #endregion
 
 
@@ -478,6 +579,7 @@ func _on_container_changed() -> void:
 func _refresh() -> void:
 	if _loot != null and _container != null and _loot.inventory != _container:
 		_loot.inventory = _container
+	_sync_swap()
 	_sync_pickup_fuse()
 
 

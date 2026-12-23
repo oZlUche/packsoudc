@@ -9,6 +9,7 @@ const CLOCK := &"clockwork_hourglass"
 ## MAP03-A：沙漏首胜开放雷鸣山径（主线第三张），山径是末图
 const RIDGE := &"thunder_ridge"
 const MINE := &"sunken_mine"
+const FORD := &"frozen_ford"
 
 
 static func _fresh(c: TestSupport.Content) -> GameFlow:
@@ -28,7 +29,7 @@ static func run_gate(t: TestCase) -> void:
 	var f := _fresh(c)
 	t.eq(_ids(f), [RUINS], "新档首图")
 	f.settings.unlock_all = true
-	t.eq(_ids(f), [RUINS, CLOCK, RIDGE, MINE], "老手开关临时直达")
+	t.eq(_ids(f), [RUINS, CLOCK, RIDGE, MINE, FORD], "老手开关临时直达")
 	f.settings.unlock_all = false
 	t.eq(_ids(f), [RUINS], "没有写进正常档")
 	t.check(f.start_refusal(f.chapter_of(CLOCK), [], null) != "", "直接出发也不能绕过首杀")
@@ -63,14 +64,16 @@ static func run_matrix(t: TestCase) -> void:
 	levels.sort()
 	t.eq(levels, range(13), "普通与十二档进阶，每档恰好一次")
 	for d in all:
-		for id: StringName in [RUINS, CLOCK, RIDGE, MINE]:
+		for id: StringName in [RUINS, CLOCK, RIDGE, MINE, FORD]:
 			var f := _fresh(c)
 			if id != RUINS:
 				f.meta.grant_unlock(&"main:clockwork_hourglass")
-			if id in [RIDGE, MINE]:
+			if id in [RIDGE, MINE, FORD]:
 				f.meta.grant_unlock(&"main:thunder_ridge")
-			if id == MINE:
+			if id in [MINE, FORD]:
 				f.meta.grant_unlock(&"main:sunken_mine")
+			if id == FORD:
+				f.meta.grant_unlock(&"main:frozen_ford")
 			var n := _start(f, id, d, [&"small", &"medium", &"large"][d.level % 3])
 			var label := "%s %s" % [id, d.id]
 			t.not_null(n, label + " 存在核心")
@@ -95,8 +98,8 @@ static func run_matrix(t: TestCase) -> void:
 				_win(copy, node)
 				var msg := label + " " + String(entry.enemy)
 				t.eq(copy.meta.core_clears, [id], msg)
-				t.eq(copy.meta.pending_maps, {RUINS: [CLOCK], CLOCK: [RIDGE], RIDGE: [MINE], MINE: []}[id], msg + " 首胜提示")
-				t.eq(_ids(copy), {RUINS: [RUINS, CLOCK], CLOCK: [RUINS, CLOCK, RIDGE], RIDGE: [RUINS, CLOCK, RIDGE, MINE], MINE: [RUINS, CLOCK, RIDGE, MINE]}[id], msg + " 可回旧图")
+				t.eq(copy.meta.pending_maps, {RUINS: [CLOCK], CLOCK: [RIDGE], RIDGE: [MINE], MINE: [FORD], FORD: []}[id], msg + " 首胜提示")
+				t.eq(_ids(copy), {RUINS: [RUINS, CLOCK], CLOCK: [RUINS, CLOCK, RIDGE], RIDGE: [RUINS, CLOCK, RIDGE, MINE], MINE: [RUINS, CLOCK, RIDGE, MINE, FORD], FORD: [RUINS, CLOCK, RIDGE, MINE, FORD]}[id], msg + " 可回旧图")
 				t.eq(copy.meta.runs, 0, msg + " 尚未撤离")
 				t.eq(int(state.tally.get("ticket:" + String(state.chapter.boss_ticket), 0)), 1, msg + " 一张券")
 				state.dispose()

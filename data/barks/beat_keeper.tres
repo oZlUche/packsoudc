@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_kwpbd"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_i5ye8"]
+
+[sub_resource type="Resource" id="Resource_ov543"]
+script = ExtResource("1_kwpbd")
+key = &"open"
+text = "咚。第一拍。"
+texts = {
+"en": "Dum. First beat."
+}
+
+[sub_resource type="Resource" id="Resource_vi8gp"]
+script = ExtResource("1_kwpbd")
+key = &"status"
+text = "咚、咔。拍子偏了。"
+texts = {
+"en": "Dum, clack. Off the beat."
+}
+
+[sub_resource type="Resource" id="Resource_vmuv7"]
+script = ExtResource("1_kwpbd")
+key = &"reaction"
+text = "哐！乱拍。"
+texts = {
+"en": "Clang! Broken rhythm."
+}
+
+[sub_resource type="Resource" id="Resource_if36g"]
+script = ExtResource("1_kwpbd")
+key = &"armor_break"
+text = "咔啦。外壳脱开。"
+texts = {
+"en": "Crack. Casing loose."
+}
+
+[sub_resource type="Resource" id="Resource_ygjdv"]
+script = ExtResource("1_kwpbd")
+key = &"hp_half"
+text = "咚……咚。发条松了。"
+texts = {
+"en": "Dum... dum. Spring slackening."
+}
+
+[sub_resource type="Resource" id="Resource_l0j3t"]
+script = ExtResource("1_kwpbd")
+key = &"hp_low"
+text = "咚…………咚……"
+texts = {
+"en": "Dum...... dum..."
+}
+
+[sub_resource type="Resource" id="Resource_3b464"]
+script = ExtResource("1_kwpbd")
+key = &"foe_low"
+text = "咚咚咚咚！"
+texts = {
+"en": "Dum-dum-dum-dum!"
+}
+
+[sub_resource type="Resource" id="Resource_covvx"]
+script = ExtResource("1_kwpbd")
+key = &"win"
+text = "咚。收拍。"
+texts = {
+"en": "Dum. Final beat."
+}
+
+[sub_resource type="Resource" id="Resource_lc31c"]
+script = ExtResource("1_kwpbd")
+key = &"lose"
+text = "咚……咔。"
+texts = {
+"en": "Dum... clack."
+}
+
+[resource]
+script = ExtResource("2_i5ye8")
+id = &"beat_keeper"
+lines = Array[ExtResource("1_kwpbd")]([SubResource("Resource_ov543"), SubResource("Resource_vi8gp"), SubResource("Resource_vmuv7"), SubResource("Resource_if36g"), SubResource("Resource_ygjdv"), SubResource("Resource_l0j3t"), SubResource("Resource_3b464"), SubResource("Resource_covvx"), SubResource("Resource_lc31c")])

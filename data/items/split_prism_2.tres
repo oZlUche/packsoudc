@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_0gpbl"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_dj0cq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_yv5ej"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_wu4kt"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_ojx2t"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_xrce0"]
+
+[sub_resource type="Resource" id="Resource_1pkj0"]
+script = ExtResource("6_xrce0")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("5_ojx2t")
+id = &"split_prism_2"
+display_name = "分光镜"
+display_names = {
+"en": "Splitting Prism"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_1pkj0")
+rarity = 2
+value = 42
+weight = 1
+tags = Array[StringName]([&"trinket", &"part"])
+material = "gem"

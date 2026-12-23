@@ -9,7 +9,7 @@
     "tiers": "稀有度 → {on 开关（布尔）, recipes 这一档放行的配方 id 列表（白名单，产物稀有度要等于这一档）, gate 放开的前提：none 科技到了就行 / discovered 要先发现 / extracted 要曾在局里找到并随身撤离带出同一件（托付、商店、制作、仓库带入都不算）}"
   },
   "economy": {"max_recovery": 0.9},
-  "excluded": {"smith_pendulum_blade": "专属工艺（钟摆刃）", "smith_lightning_rod": "配件不带词条（避雷针）"},
+  "excluded": {"smith_pendulum_blade": "专属工艺（钟摆刃）", "smith_lightning_rod": "配件不带词条（避雷针）", "smith_miners_lamp": "章节特产材料（沉根矿井的根银矿、菌丝绳）", "smith_hand_warmer": "章节特产材料（冰封渡口的慢燃木）"},
   "real_only": {"smith_mage_staff": [{"slot": "gem"}], "smith_magus_staff": [{"slot": "gem"}], "smith_mithril_sword": [{"slot": "gem"}], "smith_grand_magus_staff": [{"slot": "gem"}]},
   "tiers": {
     "0": {"on": true, "gate": "none", "recipes": ["smith_shortsword"]},

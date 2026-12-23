@@ -28,4 +28,7 @@ loadout = SubResource("Resource_rbmom")
 board = Vector2i(4, 3)
 species = &"beast"
 bagless = true
+loot_chance = {
+"pet_swift_chick": 0.05
+}
 signature_only = true

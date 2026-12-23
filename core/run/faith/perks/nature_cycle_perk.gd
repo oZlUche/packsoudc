@@ -72,6 +72,7 @@ func compile_into(input: CompileInput, board: GridInventory, run: RunState) -> v
 	var lv := LevelModule.of(run)
 	var rule := rule_for(lv)
 	input.rules.append(rule)
+	P07NatureGraftRun.around_nature(input.rules, run)     # P07-L1-11：接枝线索（奉自然、还没接受的一场，自然规则后一条只看不改的）
 	if lv == null:
 		return
 	# 【回春】（作者 11-26 09:54）：背包里每 4 格药品或药材，每张再多 1 层（每张自己算，多张相加）

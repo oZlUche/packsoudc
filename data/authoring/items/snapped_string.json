@@ -1,0 +1,23 @@
+{
+  "id": "snapped_string",
+  "display_name": "断弦",
+  "display_names": {
+    "en": "Snapped String"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 2,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "leather"
+}
