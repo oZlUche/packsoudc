@@ -63,3 +63,4 @@
 - [Desktop-MOD-650-2995-8176a7e2b](Desktop-MOD-650-2995-8176a7e2b.md) · Desktop 地图松开误走复现
 - [API-ROLE-06-FORAGE-3019-747e98e92](API-ROLE-06-FORAGE-3019-747e98e92.md) · API 园丁正式路径与 #3025 导入复验
 - [Desktop-MOD-653-c7ba9dd6b](Desktop-MOD-653-c7ba9dd6b.md) · 顶栏穿透，候选待接线
+- [Desktop-ROLE-GAMBLER-01-6b31a0c1e](Desktop-ROLE-GAMBLER-01-6b31a0c1e.md) · 赌徒下注、战败与续玩
