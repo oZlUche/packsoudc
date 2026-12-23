@@ -185,7 +185,7 @@ static func run_rearguard_cross(t: TestCase) -> void:
 	var cross := MarcusShieldArray.cross_targets(x, cs)
 	t.eq([cross.has(left), cross.has(right)], [true, true], "左右都是匕首：两把都受益")
 	var d_left := cs.item_of(left).stats.total_of(BattleStats.DAMAGE)
-	var cs2: CombatantSpec = _marcus(x, {"cross": 1})[0]
+	var cs2: CombatantSpec = _marcus(x, {"cover": 1})[0]
 	t.eq(cs2.item_of(left).stats.total_of(BattleStats.DAMAGE), StatMath.mul(d_left, StatMath.from_percent(115)), "+15%%，只加一次")
 	var b3 := _board(c, Vector2i(2, 2))
 	var y: GridInventory = b3[0]
@@ -306,14 +306,14 @@ static func run_role_rules(t: TestCase) -> void:
 static func run_cards(t: TestCase) -> void:
 	t.begin("MARCUS-02 · 六张牌入池：守纪、守住阵线、交叉掩护、盾后列兵是质变（盾后列兵要守纪）；列阵、盾墙是普通专属（盾墙要守纪）")
 	var rules := LevelRules.load_rules()
-	for id in [&"card_marcus_discipline", &"card_marcus_line", &"card_marcus_cross", &"card_marcus_rearguard"]:
+	for id in [&"card_marcus_discipline", &"card_marcus_line", &"card_marcus_cover", &"card_marcus_rearguard"]:
 		t.check(rules.is_qual(id), "%s 是质变" % id)
 	for id in [&"card_marcus_array", &"card_marcus_wall"]:
 		t.check(not rules.is_qual(id) and not rules.card(id).is_empty(), "%s 是普通专属" % id)
 	t.eq([String(rules.card(&"card_marcus_rearguard").get("after", "")), String(rules.card(&"card_marcus_wall").get("after", ""))],
 		["card_marcus_discipline", "card_marcus_discipline"], "盾后列兵、盾墙都要守纪")
 	var c := _c()
-	for id in ["card_marcus_discipline", "card_marcus_line", "card_marcus_cross", "card_marcus_rearguard", "card_marcus_array", "card_marcus_wall"]:
+	for id in ["card_marcus_discipline", "card_marcus_line", "card_marcus_cover", "card_marcus_rearguard", "card_marcus_array", "card_marcus_wall"]:
 		t.check(ResourceLoader.exists("res://data/run_buffs/%s.tres" % id), "%s 有牌面资源" % id)
 	t.check(c != null, "内容可读")
 

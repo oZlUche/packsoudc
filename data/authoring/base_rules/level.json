@@ -1705,7 +1705,7 @@
       "qual": true,
       "role_text": "实际格挡量的40%储为反攻，储至有效格挡的200%时自动释放，或由下一次武器命中提前释放，造成等于储备的普通物理伤害。不耗耐、不算轮击、不连锁。庇护、护甲、闪避不积累。"
     },
-    "card_marcus_cross": {
+    "card_marcus_cover": {
       "character": "marcus",
       "kind": "explore",
       "max": 0,

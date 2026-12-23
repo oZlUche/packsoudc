@@ -4,7 +4,7 @@
 ## - 【守纪】discipline（质变）：贴牌（与军功牌正交共边）的有效盾是阵首；副盾 80%、最强阵首 120% 保底由协防读
 ##   [member CombatantSpec.marcus_discipline] 算（折算只有 [P07MarcusGuard] 一处）。阵首沿盾与盾的共边连通，连上的盾都算「在圈内」。
 ## - 【盾后列兵】rearguard（守纪之后的连续质变）：与阵内盾共边、又不在原生圈里的武器，拿到军功牌当前阶的完整原生圈增益。
-## - 【交叉掩护】cross（质变）：军功牌正交对侧一边是武器、另一边是武器或盾时，武器这一边直接伤害 +15%，同件只计一次。
+## - 【交叉掩护】cover（质变）：军功牌正交对侧一边是武器、另一边是武器或盾时，武器这一边直接伤害 +15%，同件只计一次。
 ## - 【守住阵线】line（质变）：只开 [member CombatantSpec.marcus_line]，战斗里由 [code]core/battle/marcus_line.gd[/code] 结算。
 ## - 【列阵】array（普通专属，可复选）：圈内盾（原生圈 + 守纪连通的阵）自身格挡铜至桂冠 +1／1／1.5／2／2.5，每次复选再 +0.5。
 ## - 【盾墙】wall（守纪之后的次生专属，可复选）：阵内每面盾每有一面共边的阵内友盾，自身格挡 +10% × 选取次数；同一邻盾多格共边只算一次。
@@ -213,7 +213,7 @@ static func rearguard_targets(board: GridInventory, spec: CombatantSpec) -> Dict
 	return out
 
 
-## 接到编译结果上。[param ranks]：{discipline, rearguard, cross, line, array, wall}（各自选了几张）
+## 接到编译结果上。[param ranks]：{discipline, rearguard, cover, line, array, wall}（各自选了几张）
 static func apply(board: GridInventory, spec: CombatantSpec, ranks: Dictionary) -> void:
 	if board == null or spec == null:
 		return
@@ -232,7 +232,7 @@ static func apply(board: GridInventory, spec: CombatantSpec, ranks: Dictionary) 
 			StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.ADD, float(bonus[uid]["array"])).apply_to(stats)
 		if int(bonus[uid]["wall"]) > 0:
 			StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.MULT, float(bonus[uid]["wall"])).apply_to(stats)
-	if int(ranks.get("cross", 0)) > 0:
+	if int(ranks.get("cover", 0)) > 0:
 		for uid: int in cross_targets(board, spec):
 			StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(CROSS_PCT)).apply_to(spec.item_of(uid).stats)
 	if discipline and int(ranks.get("rearguard", 0)) > 0:

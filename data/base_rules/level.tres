@@ -353,7 +353,7 @@ cards = {
 "qual": false,
 "role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
 },
-"card_marcus_cross": {
+"card_marcus_cover": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
