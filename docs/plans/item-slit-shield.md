@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ITEM-SLIT-SHIELD](../collaboration/推进/发布/2026-12-23-内容首批.md#item-slit-shield) | 全稿，包括营地上架 | claude-3 | `collab/item-slit-shield-r1` | 已指定，待开工 |
+> | [ITEM-SLIT-SHIELD](../collaboration/推进/发布/2026-12-23-内容首批.md#item-slit-shield) | 全稿，包括营地上架 | fix-05，由 claude-3 转交 | `collab/item-slit-shield-r1` | 已认领，开发中 |
 
 2026-12-23 · 原创道具设计，首测参数。依据[道具模板](2026-12-18-item-design-template.md)和[操作与收益准则](2026-12-18-design-principles.md#interaction-cost)。
 
