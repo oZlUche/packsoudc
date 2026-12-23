@@ -51,6 +51,10 @@ const PIN_BAG_NOTICE := "notice.pin_bag"
 ## 这一件为什么拿不起来 / 放不出去（[method GridInventory.keeps] 真时）：随身之物一句、扎根一句
 static func refused_notice(inv: ItemContainer, uid: int) -> String:
 	var inst := inv.get_item(uid) if inv != null else null
+	if inst != null and inst.is_staked():
+		return UiText.t("notice.staked") % Names.of(inst.def)
+	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_staked(uid):
+		return UiText.t("notice.staked_bag")
 	if inst != null and inst.is_pinned() and not inst.is_anchored():
 		return UiText.t(PIN_STAYS_NOTICE) % Names.of(inst.def)
 	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_pinned(uid):
@@ -94,6 +98,9 @@ var fuse_drop: Callable = Callable()
 ## `func(inst: ItemInstance, source: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String`（空串 = 不写）。
 ## 只读：只在空位放得下的那一支调，交换、合成、附魔、整组、带内容物的包都不调
 var drop_note: Callable = Callable()
+## QA-Shop-Stack：压在正好一件上、持有方说「这两件不许碰」—— `func(held: ItemInstance, other: ItemInstance) -> String`，
+## 非空 = 那句原因：预览标红、松手弹回原处并 [signal fuse_refused] 说出来，不顶替也不合（商店里没成交的同种两摞）
+var fuse_veto: Callable = Callable()
 var _views: Array[ContainerView] = []
 
 var _inst: ItemInstance = null
@@ -566,6 +573,8 @@ func _update_preview(global_pos: Vector2) -> void:
 	if not is_dragging():
 		return
 	_set_drop_hint("")
+	if drop_note.is_valid():
+		drop_note.call(_inst, _source, null, Vector2i(-1, -1), _rot)     # P07-L1-21：先告诉宿主「落点换了」，不合法的落点不留上一个预测
 	var target := drop_view_at(global_pos)
 	for view in _views:
 		if view != target:
@@ -609,7 +618,7 @@ func _update_preview(global_pos: Vector2) -> void:
 		grid_view.set_preview(cells, origin, ok, [], not fallen.is_empty())
 		return
 
-	if inv.can_place_def(_inst.def, origin, _rot, _inst.uid):
+	if inv.can_place_item(_inst, origin, _rot):     # QA-Honor-Placement：与松手的 place 同一判断（随身之物自带底板）
 		grid_view.set_preview(cells, origin, true)
 		if drop_note.is_valid():
 			_set_drop_hint(String(drop_note.call(_inst, _source, inv, origin, _rot)))     # P07-1U
@@ -624,6 +633,12 @@ func _update_preview(global_pos: Vector2) -> void:
 
 	if _fuse_target_grid(inv, origin) != null:
 		grid_view.set_preview(cells, origin, true)     # 314：压在能合的那件上 = 合成（绿的，不算顶替；松手先弹确认窗）
+		return
+
+	var veto := _veto_grid(inv, origin)
+	if veto != "":
+		grid_view.set_preview(cells, origin, false)     # QA-Shop-Stack：红的，不顶替
+		_set_drop_hint(veto)
 		return
 
 	var why := _fuse_blocked(grid_view, origin, global_pos)
@@ -666,7 +681,7 @@ func _preview_group(view: InventoryView, global_pos: Vector2) -> void:
 func _group_fits(inv: GridInventory, origin: Vector2i) -> bool:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
-		if not _allowed_for(it, inv) or not inv.can_place_def(it.def, origin + (e["off"] as Vector2i), int(e["rot"]), it.uid):
+		if not _allowed_for(it, inv) or not inv.can_place_item(it, origin + (e["off"] as Vector2i), int(e["rot"])):     # QA-Honor-Placement：同 place
 			return false
 	return true
 
@@ -941,11 +956,13 @@ func drop_at(global_pos: Vector2) -> bool:
 	if target is InventoryView and (target as InventoryView).inventory != null and _drop_allowed(target.container()):
 		var gv := target as InventoryView
 		var at0 := target_origin(gv, global_pos)
-		if not gv.inventory.can_place_def(inst.def, at0, _rot, inst.uid) and _enchant_target(gv.inventory, at0) == null:
+		if not gv.inventory.can_place_item(inst, at0, _rot) and _enchant_target(gv.inventory, at0) == null:     # QA-Honor-Placement：同 place
 			var under := _fuse_target_grid(gv.inventory, at0)
 			if under != null:
 				return _begin_fuse(under, gv.inventory, global_pos)
-			var why := _fuse_blocked(gv, at0, global_pos)
+			var why := _veto_grid(gv.inventory, at0)
+			if why == "":
+				why = _fuse_blocked(gv, at0, global_pos)
 			if why != "":
 				_restore()
 				AudioHub.play(&"bag.invalid")
@@ -1128,6 +1145,17 @@ func _fuse_target_grid(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 	return b if b != null and bool(fuse_partner.call(_inst, b)) else null
 
 
+## QA-Shop-Stack：压在正好一件上、持有方不许这两件碰（[member fuse_veto]）。返回原因；没有空串
+func _veto_grid(inv: GridInventory, origin: Vector2i) -> String:
+	if _inst == null or not _payload.is_empty() or not fuse_veto.is_valid() or inv == null:
+		return ""
+	var under := inv.displaced_by(_inst.def, origin, _rot, _inst.uid)
+	if under.size() != 1:
+		return ""
+	var b := inv.get_item(int(under[0]))
+	return String(fuse_veto.call(_inst, b)) if b != null else ""
+
+
 ## 317 U01：光标停在能合的搭档上、拖着的这件却压了不止一件 —— 是想合成，不按顶替处理。
 ## 返回要说的那句（压到两件搭档 / 还压到别的）；不是这种情况返回空
 func _fuse_blocked(gv: InventoryView, origin: Vector2i, global_pos: Vector2) -> String:
@@ -1195,7 +1223,11 @@ func _enchant_target(inv: GridInventory, origin: Vector2i) -> ItemInstance:
 	if under.size() != 1:
 		return null
 	var b := inv.get_item(int(under[0]))
-	return b if Forge.accepts(b) else null
+	if b == null or not Forge.accepts(b):
+		return null
+	if fuse_veto.is_valid() and String(fuse_veto.call(_inst, b)) != "":
+		return null     # QA-Shop-Enchant：持有方不许（没成交）—— 不附魔，交给 [method _veto_grid] 标红、弹回
+	return b
 
 
 ## 175：「附魔：嗜血的长剑」（武器原有的附魔被覆盖时再写一句）

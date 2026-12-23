@@ -164,7 +164,7 @@ static func run_trip_a(t: TestCase) -> void:
 
 
 static func run_trip_b(t: TestCase) -> void:
-	t.begin("P07-L2-03 · 同趟 B（探头、抢先、假退、先手、藏身）：先探头（花地图时间、不用偷袭）再决定假退；留空时假退 +20、先手 +3，实际首次掉血晚于探头的估计；毒蛇抢先一步削 20%、首动提前到开战；八个 ID 实测、引用与缺口")
+	t.begin("P07-L2-03 · 同趟 B（探头、抢先、假退、先手、藏身）：先探头（花地图时间、不用偷袭）再决定假退；留空时假退 +20、先手 +3，实际首次掉血和探头算上藏身的估计一致；毒蛇抢先一步削 20%、首动提前到开战；八个 ID 实测、引用与缺口")
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
@@ -177,6 +177,7 @@ static func run_trip_b(t: TestCase) -> void:
 	t.eq(String(look.get("reason", "?")), "", "探头神射手")
 	t.eq([s.run.travel.clock.total - clock, s.ambush_left()], [P07FaithlessScout.SCOUT_COST, 3], "花 1 点地图时间，不用偷袭")
 	var est := int(((look.get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1))
+	var bare := int(((look.get("try", {}) as Dictionary).get("loss_base", {}) as Dictionary).get("t", -1))     # QA-Faithless-Scout：不算藏身的那个数
 	var f := s.fight_at(MARKSMAN, O.C_FEINT)
 	t.eq(String(f.get("reason", "?")), "", "探头后再选假退")
 	if String(f.get("reason", "?")) == "":
@@ -188,8 +189,8 @@ static func run_trip_b(t: TestCase) -> void:
 		var led: Dictionary = f["ledger"]
 		var hu: Dictionary = fight["hide_used"]
 		t.eq([hu.get("at", -1), hu.get("cut", -1), hu.get("left", -1)], [led["at"], led["cut"], led["left"]], "替身与 1V 的账一致")
-		t.check(est >= 0 and TR.first_loss(fight) > est and TR.first_loss(fight) == int(led["first_loss"]),
-			"实际首次掉血 %s 秒晚于探头估计 %s 秒：先手按实战扣血，不读探头" % [StatMath.to_float(TR.first_loss(fight)), StatMath.to_float(est)])
+		t.check(bare >= 0 and bare < est and TR.first_loss(fight) == est and TR.first_loss(fight) == int(led["first_loss"]),
+			"实际首次掉血 %s 秒 = 探头算上藏身的估计 %s 秒，晚于不算藏身的 %s 秒" % [StatMath.to_float(TR.first_loss(fight)), StatMath.to_float(est), StatMath.to_float(bare)])
 		t.eq([f["uses_before"], f["uses_after"]], [3, 3], "假退不用偷袭")
 	f = s.fight_at(VIPER, O.C_RUSH)
 	t.eq(String(f.get("reason", "?")), "", "毒蛇：抢先一步")

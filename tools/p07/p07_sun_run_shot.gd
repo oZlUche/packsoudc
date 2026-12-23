@@ -48,6 +48,8 @@ func _process(_d: float) -> bool:
 		_g = Formal.game(root, PREFIX)
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
+		_flow.settings.p07_faith_runs = true
+		_flow.settings.p07_encounter = true
 		Formal.open_temple(_flow, &"sun")
 		for k in ["god_pick", "level_pick"]:
 			if not _flow.meta.coach_seen.has(k):

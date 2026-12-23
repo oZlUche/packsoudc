@@ -22,6 +22,8 @@ const MIN_PERIOD := StatMath.ONE / 100  # 0.01 秒
 @export var seconds: float = 2.0
 ## 是否吃 haste（速度倍率，1.0 为基准，越大越快）
 @export var use_haste: bool = true
+## 事件触发的规则：第一次不用先等满一轮（MAP05-C「每 0.5 秒最多一次」）
+@export var warm: bool = false
 
 
 ## 本次冷却的实际时长：周期 ÷ 速率，按调用当刻的属性算（属性 [param key] 有值就以属性为准，没有用 [param base] 秒；[CycleCadence] 的单次冷却也走这里）
@@ -41,12 +43,16 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 ## 下一次可执行的时刻。首次调用（尚未出手过）时按 now 起算一个完整冷却。
 func next_time(ctx: RuleContext, now: int) -> int:
 	var st := ctx.state()
+	if warm and not st.has(READY_AT):
+		st[READY_AT] = now
 	if not st.has(READY_AT):
 		var first := _duration(ctx)
 		if ctx.owner.gear_drives.has(ctx.source_uid()):
 			st[PLAN_CUR] = StatMath.to_float(first)
 		if ctx.owner.gear_preload and ctx.owner.gear_period.has(ctx.source_uid()):
 			first = maxi(1, roundi(first * 0.5))
+		if ctx.owner.pet_early.has(ctx.source_uid()) and ctx.runtime.buff == null:
+			first = maxi(0, first - int(ctx.owner.pet_early[ctx.source_uid()]))     # TAMER-02【训哨】：最早开战时
 		st[READY_AT] = now + first
 	return int(st[READY_AT])
 

@@ -223,8 +223,8 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	t.check(bool(p2.get("earth_found", false)), "首次：交 1B 记新发现")
 	var screen = g2.overlay()
 	var rows: Array = []
-	if screen != null and screen.view() != null and screen.view().facts_box() != null:
-		rows = screen.view().facts_box().find_children("Earth*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	if screen != null and screen.view() != null and screen.view().earth_box() != null:     # QA-Earth-Facts：大地反馈在「继续」右边那一块
+		rows = screen.view().earth_box().find_children("Earth*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	t.check(rows.size() == 2 and String(rows[0]).contains("+0") and String(rows[0]).contains("+2") and rows[1] == UiText.t("fact.earth_found"), "战后反馈：护板自得 +0、钢圆盾 +2，下面一行首次（%s）" % str(rows))
 	Support.settle(flow2)
 	# 结束（撤离）：本趟清掉，留发现

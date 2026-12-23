@@ -97,6 +97,29 @@
       "texts": {
         "en": "Hand in wood materials: {n}"
       }
+    },
+    {
+      "goal": "carry_kinds",
+      "params": {
+        "tags": [
+          "material"
+        ],
+        "not_tags": [
+          "ingredient"
+        ],
+        "rarity_max": 0,
+        "one_run": true
+      },
+      "u": 15,
+      "name": "对一对货",
+      "names": {
+        "en": "Stock Check"
+      },
+      "text": "同一局带出 {n} 种普通工料",
+      "texts": {
+        "en": "Bring back {n} kinds of common materials in one run"
+      },
+      "fresh": true
     }
   ]
 }

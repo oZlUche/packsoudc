@@ -4,6 +4,7 @@
 - 分支：`collab/p07-l1-06-pantheon-play-r1`，父版 1F `5a9e80cba`。PR [#1551](https://github.com/oZlUche/packsoudc/pull/1551) → `collab/p07-1f-earth-memory-r1`，候选，勿合并。
 - 认领：`d61f0ea3a`（会话标识 `7400530c`），首提交只加认领文件。
 - **可测 SHA = `3c2bc9731`**。
+- **A2 已交：见 [A2 简报](2026-12-16-claude-1-P07-L1-06-pantheon-play-a2.md)（可测 `bfc7766d3`，狩猎正式入口按裁定 B 接上）。** 以下为 A1 当时的记录。
 - **本次是阶段节点，不是整卡完成。** 缺的一项：狩猎正式入口（万神院就绪判定、拜访、出征）。理由与请 Codex 定的点见末节。
 
 ## 合流顺序与实际版本

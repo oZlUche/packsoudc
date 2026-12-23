@@ -55,6 +55,8 @@ func assign(g: MapGraph, rules: LatticeTypeRules, rng: RandomNumberGenerator) ->
 func _place_extracts() -> bool:
 	if _rules.extract_rows.is_empty() or _rules.extract_count.y <= 0:
 		return true
+	if _rules.extract_per_row:
+		return _place_extracts_per_row()
 	var want := _rng.randi_range(maxi(0, _rules.extract_count.x), maxi(_rules.extract_count.x, _rules.extract_count.y))
 	var placed: Array[int] = []
 	for _k in want:
@@ -84,6 +86,33 @@ func _place_extracts() -> bool:
 	return true
 
 
+## MAP03-A：每层一个，离已放的越远越好（同远随机）；哪一层放不下就算失败重生成
+func _place_extracts_per_row() -> bool:
+	var placed: Array[int] = []
+	for r in _rules.extract_rows:
+		var pool: Array[int] = []
+		var best := -1
+		for id in _by_row.get(int(r), []):
+			if _fixed.has(id) or not _rules.extract_col_ok(int(r), int(_g.get_node(id).layout.get("col", -1))):
+				continue
+			var d := _distance_to(id, placed)
+			if d < _rules.extract_min_distance:
+				continue
+			if d > best:
+				best = d
+				pool = [id]
+			elif d == best:
+				pool.append(id)
+		if pool.is_empty():
+			note = "第 %d 层放不下撤离点（间距 %d）" % [int(r), _rules.extract_min_distance]
+			return false
+		var pick: int = pool[_rng.randi_range(0, pool.size() - 1)]
+		_g.get_node(pick).type = &"extract"
+		_fixed[pick] = true
+		placed.append(pick)
+	return true
+
+
 func _distance_to(id: int, others: Array[int]) -> int:
 	if others.is_empty():
 		return 1 << 20
@@ -97,7 +126,7 @@ func _distance_to(id: int, others: Array[int]) -> int:
 func _assign_by_weights() -> void:
 	for id in _g.node_ids():
 		if not _fixed.has(id):
-			_g.get_node(id).type = _weighted(_rules.type_weights, [])
+			_g.get_node(id).type = _weighted(_rules.weights_at(int(_g.get_node(id).layout.get("col", -1))), [])
 
 
 ## 按权重抽一个，跳过 [param exclude] 里的。表空了退回 battle（按字典插入序扣减，140 M-25 合进 [method MapRng.pick_weighted]）

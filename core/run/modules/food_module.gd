@@ -16,6 +16,8 @@ const ID := &"food"
 const TAG := &"food"
 ## 时长随机的幅度（±几步）
 const SPREAD := 1
+## 吃翻倍、药草囊的轴（原来是食物的属性，作者 12-12 改成层数）
+const SCALED_AXES: Array[StringName] = [StatAxes.REGEN_STAMINA, StatAxes.REGEN_HP]
 ## 水果生吃持续几步（±SPREAD）
 const FRUIT_STEPS := 3
 
@@ -49,7 +51,9 @@ func install(run: RunState) -> void:
 
 ## 这件能不能吃（棋盘上、带饱食时长、有战斗属性）
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
-	if of(run) == null or inst == null or not is_edible(inst.def) or run.board == null:
+	if of(run) == null or inst == null or inst.is_staked() or not is_edible(inst.def) or run.board == null:
+		return false
+	if ShopSession.blocks(run, inst.uid):     # QA-Shop-Eat：没付钱的不能吃
 		return false
 	return run.board.get_item(inst.uid) != null
 
@@ -88,8 +92,16 @@ func eat(inst: ItemInstance) -> Dictionary:
 		mult = bag.bag_amount_mult
 	eaten_total += 1
 	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
-	_run.board.remove(inst.uid)
 	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": mult, "fruit": is_fruit(def)}
+	var kits := KitModule.of(_run)     # KIT-01：紧挨着隔热餐套 → 正向步效多几步（拿走之前看邻格）
+	if kits != null:
+		var extra := kits.sleeve_extra(self, inst, entry)
+		if extra > 0:
+			steps += extra
+			entry["left"] = steps
+			entry["steps"] = steps
+			entry["sleeve"] = extra
+	_run.board.remove(inst.uid)
 	entries.append(entry)
 	food_changed.emit()
 	_run.refresh_encumbrance()
@@ -147,10 +159,22 @@ func regen_hp() -> Vector2:
 	return out
 
 
-## 一份带的轴层数 {轴: 层}（酒水等；不随翻倍、药草囊变）
+## 一份带的轴层数 {轴: 层}（酒水等不随翻倍、药草囊变）。
+## 作者 12-12 把食物的耐力 / 生命回复改成了轴层数：这两条照旧吃翻倍和药草囊（和原来的属性一样，四舍五入、至少 1 层）
 func axes_of(entry: Dictionary) -> Dictionary:
 	var def := def_of(entry)
-	return def.eat_axes if def != null and not bool(entry.get("fruit", false)) else {}
+	if def == null or bool(entry.get("fruit", false)):
+		return {}
+	var k := float(entry.get("mult", 1.0)) * _double_factor()
+	if is_equal_approx(k, 1.0):
+		return def.eat_axes
+	var out := {}
+	for a in def.eat_axes:
+		var n := int(def.eat_axes[a])
+		if SCALED_AXES.has(StringName(String(a))):
+			n = OrganTraits.layers(n * k)
+		out[a] = n
+	return out
 
 
 ## 自然【食物翻倍】在不在（不在 = 1）
@@ -217,7 +241,7 @@ func rows() -> Array[Dictionary]:
 		row.erase("sum")
 		var lines: Array[String] = []
 		for a in row["axes"]:
-			lines.append("%s %+d" % [StatAxes.name_of(StringName(String(a)), int(row["axes"][a])), int(row["axes"][a])])
+			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StringName(String(a)), int(row["axes"][a])), absi(int(row["axes"][a]))])     # 作者 12-12：「【加速】×3」
 		var rg: Vector2 = row["regen"]     # 作者 12-12：水果写成【回春】/【再生】层数
 		if roundi(rg.x) > 0:
 			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP, roundi(rg.x)), roundi(rg.x)])

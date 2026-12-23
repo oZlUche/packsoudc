@@ -9,6 +9,8 @@
 ## 暂停菜单「回主菜单」前静默存一次）；日志与「地上 N 件」挪进调试台，调试台盖在地图上、顶缘在顶端栏下面；序章开头的静态教程（[CoachOverlay]）
 extends GameScreen
 
+const PrivateServices := preload("res://core/run/roles/private_services.gd")
+
 ## 227：悬浮窗里敌人棋盘的格子（正常 60，框又占两边各 40 —— 缩一档放得进纸签）
 ## §4.2 行动预览里金币图的边长（浮窗正文字号上下）
 const HudBar := preload("res://ui/hud/widgets/hud_bar.gd")
@@ -30,6 +32,8 @@ var _hud_host: HudHost
 var _drawer: DevDrawer = null
 ## 180：调试台里的「下局种子」
 var _next_seed: SpinBox = null
+## P07-L1-14：浮窗最近一次说的是哪个点
+var _tip_id := -1
 ## 抽屉离右缘的空（[method DevDrawer.dock] 的 margin）
 const DRAWER_MARGIN := 12.0
 var _hud_edit_btn: Button = null
@@ -42,6 +46,11 @@ var _ground_line: Label
 ## 472：顶端栏「本局回放」
 var _replays_btn: IconButton
 var _skills_box: HBoxContainer
+## ROLE-ACTIONS-01：顶栏「角色操作」一格（改星、换命、星路、传动、拆分、取货），默认显示；没按钮的角色这格不占位置
+var _role_box: HBoxContainer
+## 星路菜单里的几行：[文字, 回调]；整句的进度写在 [member _guide_tip]（星路键的悬浮窗）
+var _guide_rows: Array = []
+var _guide_tip: String = ""
 ## 166：序章开头的静态教程（开着时盖在最上面）
 var _coach: CoachOverlay = null
 ## 150 补 1：这一屏交给读数层摆的部件（id → 控件）；没被组件领走的（调试模式关着时的日志）挂在藏着的架子上，照样在
@@ -86,6 +95,8 @@ var _field_rest_button: Button = null
 var _field_rest_preview: Dictionary = {}
 
 
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
+
 func open(payload: Dictionary) -> void:
 	_run = flow.run
 	if _run.sign_node >= 0:
@@ -94,7 +105,12 @@ func open(payload: Dictionary) -> void:
 	_adopt()
 	_init_caravan()
 	_init_station()
+	var failed: Dictionary = payload.get("probe_failed", {})
+	if not failed.is_empty() and probe_box() != null:
+		probe_box().failed(int(failed["target"]), int(failed["n"]))     # QA-Action-Ledger ten-write：探头没写成档、整局已退回
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
+	if payload.get("depart", false):
+		AudioHub.play(&"depart")     # 作者 12-09：出征号角是这件事的声，不是按钮声 —— 新开一局进图时和入局转场 / 淡入一起起
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
 		begin_reveal(reveal)     # 180：规则卡、教程等转场完再放
@@ -146,9 +162,58 @@ func _init_station() -> void:
 	_station_button.hide()
 
 
+#region ROLE-MERCHANT-01 行商运输单
+var _merchant: MerchantLedger = null
+## 上一次看到的账：比出「交货了」「作废了」「开了新单」
+var _merchant_seen := {}
+
+
+func _sync_merchant() -> void:
+	if _run == null or MerchantRoute.state(_run).is_empty():
+		return
+	if _merchant == null:
+		_merchant = MerchantLedger.new(flow)
+		add_child(_merchant)
+		_merchant.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		_merchant.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_merchant.offset_left = 16
+		_merchant.offset_bottom = -96
+	var now := {}
+	for o in MerchantRoute.state(_run).get("orders", []):
+		now[int((o as Dictionary)["n"])] = String((o as Dictionary)["state"])
+	for n in now:
+		var was := String(_merchant_seen.get(n, ""))
+		if was == now[n]:
+			continue
+		if now[n] == MerchantRoute.DONE:
+			_note(MerchantRoute.tx("delivered") % MerchantRoute.PAY)
+		elif now[n] == MerchantRoute.LOST:
+			_note(MerchantRoute.tx("lost"))
+		elif now[n] == MerchantRoute.DROPPED:
+			_note(MerchantRoute.tx("abandoned"))
+		elif now[n] == MerchantRoute.OPEN and was == "":
+			var order := MerchantRoute.current_order(_run)
+			var inst := _run.storage.get_item(int(order.get("uid", -1))) if _run.storage != null else null
+			if inst != null:
+				_on_card_gift(inst, true)     # 作者 12-05：直接给的东西 —— 弹窗，东西在地上
+	_merchant_seen = now
+	_merchant.refresh()
+
+
+func merchant_ledger() -> MerchantLedger:
+	return _merchant
+#endregion
+
+
 func _sync_station() -> void:
 	if _view != null:
-		_view.store_labels = LockedStoreView.labels(_run)
+		var tags := LockedStoreView.labels(_run)
+		var order := MerchantRoute.current_order(_run)     # ROLE-MERCHANT-01：运输单的收货点
+		if not order.is_empty():
+			tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
+		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
+		_view.store_labels = tags
+		_sync_merchant()
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -159,6 +224,37 @@ func _sync_station() -> void:
 	if _run.hourglass_station_used:
 		label = HourglassStation.used_text()
 	_view.hourglass_station = {"id": _run.hourglass_station_node, "used": _run.hourglass_station_used, "label": label}
+
+
+## MAP05-B：打开火堆（点顶栏的雪花）
+func open_fire() -> bool:
+	return _map_available() and flow.open_fire()
+
+
+## 头一回进有寒意的图：地图空下来时说一句，局外记住，以后不再弹
+func _explain_chill() -> void:
+	var chill := ChillModule.of(_run)
+	if chill != null and flow.meta != null and flow.meta.flag(&"guide_chill") == 0 and _coach == null and _map_available():
+		say_once(&"guide_chill", UiText.t("chill.first") % [chill.rule.steps_per_level, chill.rule.stacks_per_level])
+		if _guide != null:
+			_guide.offset_top = notice_top()     # 让开顶端栏的日晷
+
+
+func _on_chilled(level: int, was: int, vitality: int) -> void:
+	if vitality > 0:
+		_note("[color=#d9534f]　%s[/color]" % (UiText.t("chill.note_vitality") % vitality))
+		_hud_host.notice(UiText.t("chill.note_vitality") % vitality, true)
+	if level != was:
+		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
+
+
+## MAP05-E：手炉自动添火，说清烧了什么
+func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
+	if why != HandWarmer.REASON:
+		return
+	var line := UiText.t("chill.warmer") % Names.of(inst.def)
+	_note("　" + line)
+	_hud_host.notice(line, true)
 
 
 func _init_field_rest() -> void:
@@ -483,6 +579,7 @@ func _process(_delta: float) -> void:
 		_init_field_rest()
 	if _field_rest_button != null:
 		_sync_field_rest()
+	_explain_chill()
 
 
 func _dismiss_sign() -> void:
@@ -536,6 +633,13 @@ func _map_available() -> bool:
 	return true
 
 
+## COLLECTOR-03 收藏家【私人商店】：叫随行商人来
+func private_shop() -> bool:
+	if flow.screen != GameFlow.Screen.PREBATTLE and not _map_available():     # 战前准备屏上顶栏这颗键还露着，也能叫
+		return false
+	return flow.open_private_shop() == ""
+
+
 func trade_caravan() -> bool:
 	if not _trade_ready() or not _run.events.trade_caravan(_run.current_node()):
 		return false
@@ -544,6 +648,8 @@ func trade_caravan() -> bool:
 
 
 func _after_open() -> void:
+	for gift in flow.take_gifts():
+		_on_card_gift(gift, true)     # P06-1：试验开关开局发的信使背囊 —— 弹窗写给了什么，东西在地上
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
@@ -597,6 +703,8 @@ func pick_spawn(id: int) -> bool:
 ## 走一步。087 起地上按点保留（走了东西留在那个点上、回来能拿）。这里直接走；点地图时地上有东西先问一句的是 [method open_ground_warn]（作者 2026-11-19）
 func step(to_id: int) -> bool:
 	_view.clear_hover()     # 反馈：进点后悬浮窗一直挂着 —— 走之前收起，鼠标再动才按新位置重算
+	if show_bet(to_id):
+		return false     # 赌徒：先押下一手，押定了接着走
 	var lvm := LevelModule.of(_run) if _run != null else null
 	_arrive_pending = lvm.pending() if lvm != null else -1
 	var ok := flow.step_to(to_id, not _walk.is_empty())
@@ -770,11 +878,31 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("map.row_fee"), UiText.t("map.row_fee_value") % fee + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
 	var carried := 0
 	var carried_value := 0
+	var close := {}
+	if Exhibit.is_collector(_run):     # ROLE-COLLECTOR-01：先把交给收藏家的分出来，带回那行不再算它们
+		close = Exhibit.close_out(_run.board, maxi(0, _run.wallet.balance - maxi(0, fee)))
 	for inst in _run.board.items():
+		if (close.get("delivered", []) as Array).has((inst as ItemInstance).uid):
+			continue
 		carried += 1
 		carried_value += ItemValue.of((inst as ItemInstance).def)
 	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
-	ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
+	if GamblerPanel.at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
+	if GamblerPanel.hearts_at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.loss_hearts") % GamblerPanel.hearts_at_risk(_run), UiPalette.HP)
+	if GamblerPanel.items_at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.item_loss") % GamblerPanel.items_at_risk(_run), UiPalette.HP)
+	if not close.is_empty():
+		var given := (close.delivered as Array).size()
+		if given > 0:
+			ledger.add_row(UiText.pick({"zh": "展柜交给收藏家", "en": "Case goes to the Collector"}),
+				UiText.tn("map.row_items", given) % [given, int(close.total), ""], UiPalette.STAMINA)
+			ledger.add_row(UiText.pick({"zh": "闭展拍卖进营地", "en": "Closing sale to camp"}), UiText.t("map.row_coin_value") % int(close.auction))
+		ledger.add_row(UiText.pick({"zh": "收藏家分走一半", "en": "Collector's half"}), UiText.t("map.row_coin_value") % int(close.collector))
+		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % int(close.player))
+	else:
+		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
 	var left := _run.storage.item_count()
 	if left > 0:
 		var left_value := 0
@@ -865,9 +993,17 @@ func toggle_bag() -> void:
 		_close_bag()
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
-	var panel := bag_panel()
+	var panel := bag_panel() as InventoryPanelScript
 	if panel != null and panel.has_method("enable_earth_drag"):
 		panel.call("enable_earth_drag")     # P07-1U：地图背包里拖盾时看大地守护变化
+	if panel != null and flow.settings != null and flow.settings.p06_entrust:     # P06-1：右键生效的信使背囊 →「远程托付」
+		panel.remote_entrust_why = flow.remote_entrust_why
+		panel.remote_entrust = func() -> void:
+			if _bag != null:
+				_close_bag()
+			flow.open_remote_entrust()
+	if panel != null and panel.has_method("enable_honor_preview"):
+		panel.call("enable_honor_preview")     # LIVE-MARCUS-01：马库斯拖军功牌时预览落点变化（正式，不是马库斯什么也不做）
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）
@@ -1299,6 +1435,10 @@ func _adopt() -> void:
 	if meal != null:
 		meal.warned.connect(func(left: int): _hud_host.notice(UiText.t("notice.meal_warn") % left, true))
 		meal.ended.connect(func(): _hud_host.notice(UiText.t("notice.meal_end"), true))
+	var chill := ChillModule.of(_run)
+	if chill != null:
+		chill.chilled.connect(_on_chilled)
+		_run.item_destroyed.connect(_on_warmer_burned)
 	# 侵蚀（075）：预警、推进、结算了、终局 —— 都写进日志，地图上垫色。直接接侵蚀场
 	var field := _run.travel.retained_erosion
 	if field != null:
@@ -1322,8 +1462,9 @@ func _adopt() -> void:
 			for line in detail.get("log", []):
 				bits.append(String(line))
 			_note("[color=#d9534f]　侵蚀区（点 %d，深 %d 层）：%s[/color]" % [node.id, int(detail.get("depth", 0)), "，".join(bits)]))
-		_run.item_destroyed.connect(func(inst: ItemInstance, _why: StringName):
-			_hud_host.notice(UiText.t("erosion.item_destroyed") % Names.of(inst.def), true))     # 320 A9：永久损毁要看得见
+		_run.item_destroyed.connect(func(inst: ItemInstance, why: StringName):
+			if why != HandWarmer.REASON:
+				_hud_host.notice(UiText.t("erosion.item_destroyed") % Names.of(inst.def), true))     # 320 A9：永久损毁要看得见
 		field.total_reached.connect(func():
 			_note("[color=#d9534f]　全图都被侵蚀了：快撤[/color]")
 			_hud_host.notice(UiText.t("notice.erosion_total"), true))
@@ -1333,12 +1474,17 @@ func _adopt() -> void:
 	if _run.retained_hunters != null and _run.retained_hunters.metric != null and _run.retained_hunters.metric.mode == MapMetric.ABSOLUTE:
 		_run.retained_hunters.metric.set_positions(_run.map_positions)
 	_refresh_hunter_marks()
+	_refresh_parcel_clue()
 	var ev := _run.events
-	ev.rewarded.connect(func(_n: MapNode, amount: int): _note("　进账 %d 币" % amount))
+	ev.rewarded.connect(func(n: MapNode, amount: int): _note("　进账 %d 币" % P07BattleReceipt.log_amount(_run, n, amount)))     # P07-L1-15：候选开着写钱包实收
 	ev.ticket_won.connect(func(_n: MapNode, id: StringName):     # 作者 11-28：券直接进券夹，看不见掉落就提示一句
 		_hud_host.notice(UiText.t("notice.ticket_won") % Names.of(_run.items.get_def(id)), false))
 	ev.revealed.connect(func(n: MapNode, type: StringName):
-		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]]))
+		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]])
+		_view.queue_redraw())
+	var field_bags := FieldBagModule.of(_run)
+	if field_bags != null and not field_bags.looked.is_connected(_on_field_looked):
+		field_bags.looked.connect(_on_field_looked)
 	ev.type_changed.connect(func(n: MapNode, type: StringName):
 		_note("　点 %d 变成了%s点" % [n.id, MapNodeStyle.of(type)["label"]])
 		_view.queue_redraw())
@@ -1355,6 +1501,8 @@ func _adopt() -> void:
 	ev.extract_reached.connect(func(_n: MapNode, fee: int):
 		_note("　到了撤离点%s：按「撤离」结束这一局" % ("（付费：%d 币，%s）" % [fee, "付得起" if _run.wallet.can_afford(fee) else "钱不够"] if fee > 0 else ""))
 		_hud_host.notice(UiText.t("notice.at_extract_paid") % fee if fee > 0 else UiText.t("notice.at_extract")))
+	if Gambler.active(_run) and not flow.bet_settled.is_connected(_on_bet_settled):
+		flow.bet_settled.connect(_on_bet_settled)
 	_run.phase_changed.connect(func(_p: int, why: StringName):
 		if why == &"time_out":
 			_note("[color=#d9534f]　倒计时归零：行动失败。托付出去的照样带出[/color]")
@@ -1451,6 +1599,28 @@ func _refresh_hunter_marks() -> void:
 	_view.hunters = marks
 
 
+## P06-4 r2：地图协会的遗失包裹线索（默认没有，一律静默）
+func _refresh_parcel_clue() -> void:
+	if _run == null or _view == null:
+		return
+	_view.parcel_tag = UiText.t("parcel.title")
+	_view.parcel_clue = flow.parcel_clue()
+
+
+## P06-4 r2：结案标记的那个点悬停多一段：是遗失包裹、附近看得见的战斗点（不说里面有什么）
+func parcel_tip(id: int) -> String:
+	var c := flow.parcel_clue() if _run != null else {}
+	if String(c.get("level", "")) != P06ParcelTrip.CLUE_CASE or int(c.get("node", -1)) != id:
+		return ""
+	var risk: Dictionary = c.get("risk", {})
+	var parts: Array[String] = []
+	for t in ["battle", "elite"]:
+		if int(risk.get(t, 0)) > 0:
+			parts.append(UiText.t("parcel.risk_" + t) % int(risk[t]))
+	var line := UiText.t("parcel.risk") % UiText.t("parcel.risk_sep").join(parts) if not parts.is_empty() else UiText.t("parcel.risk_none")
+	return UiText.t("parcel.marked") + "\n" + line
+
+
 func _after_move() -> void:
 	if _run == null or _view == null:
 		return
@@ -1485,9 +1655,52 @@ func _after_move() -> void:
 	if _run.character_id == &"astrologer":
 		if _has_guide() and _map_available() and GuideRoute.on_map(_run) and not flow.save():
 			_say("路线尚未保存，请重试保存")
-		_refresh_skills()
+	_refresh_skills()     # ROLE-ACTIONS-01：取货额度、星路进度跟着每一步变（原来只有占星师跟着刷）
+	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
+	_refresh_stay()     # P07-L1-16
+	_refresh_probe()     # P07-L1-18
+	_maybe_bet.call_deferred()
+
+
+## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉
+var _stay: P07EncounterActionsStay = null
+
+
+func _refresh_stay() -> void:
+	var here := P07EncounterActions.stay_node(_run) if _run != null else null
+	if here == null:
+		if _stay != null and is_instance_valid(_stay):
+			_stay.queue_free()
+		_stay = null
+		return
+	if _stay == null or not is_instance_valid(_stay):
+		_stay = P07EncounterActionsStay.new(flow)
+		add_child(_stay)
+
+
+## P07-L1-18：站在目标旁边、持探头 = 底部「探头」那块；每次刷新按现在的样子重建（付过、走开、目标打完就变或收掉）
+var _probe: P07AndreusTenProbe = null
+
+
+func _refresh_probe() -> void:
+	if _probe != null and is_instance_valid(_probe):
+		_probe.queue_free()
+	_probe = null
+	if _run != null and P07AndreusTenProbe.wanted(_run):
+		_probe = P07AndreusTenProbe.new(flow)
+		add_child(_probe)
+
+
+## P07-L1-18：地图上那块「探头」（测试看；没有 = null）
+func probe_box() -> P07AndreusTenProbe:
+	return _probe if _probe != null and is_instance_valid(_probe) and not _probe.is_queued_for_deletion() else null
+
+
+## P07-L1-16：地图上那块「已脱身」（测试看；没有 = null）
+func stay_box() -> P07EncounterActionsStay:
+	return _stay if _stay != null and is_instance_valid(_stay) and not _stay.is_queued_for_deletion() else null
 
 
 func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
@@ -1499,15 +1712,69 @@ func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
 	elif id == _view.current_id:
 		_walk.clear()
 		# 090（作者定）：点当前节点 = 打开被收起的界面（同「回到这个点」）
-		reopen()
+		if not parcel_actions():
+			reopen()
 	elif not _walk.is_empty():
 		_walk.clear()     # 277 第 3 条：连走途中再点 = 停下（这一下不另走）
+	elif show_bet(id):
+		pass     # 赌徒：先押下一手，押定了接着走
 	elif not _run.travel.available_moves().has(id) and EarthHeavenPerk.walk_targets(_run).has(id):
 		flow.earth_walk(id)     # 大地之神【穿行】：不相邻的直接传过去
-	elif ground_warn_due():
+	elif oneway_warn_due(id):
+		open_oneway_warn(id)     # MAP03-A：这一步切断免费撤离、钱又不够付费点，先问一句
+	else:
+		_after_oneway(id)
+
+
+func _after_oneway(id: int) -> void:
+	if ground_warn_due():
 		open_ground_warn(id)     # 作者 2026-11-19：地上还有东西，先问一句
 	else:
 		_go_toward(id)
+
+
+## MAP03-A：走过去就再也到不了免费撤离点、而钱不够付后面的付费撤离点 → 走之前先问
+func oneway_warn_due(to_id: int) -> bool:
+	return bool(OneWayExits.cut_off(_run, to_id).get("short", false))
+
+
+## 「往上就回不来了」：后面最便宜的撤离费、钱不够那一句；「继续往上」照原来那一下走，「先留下」不动
+func open_oneway_warn(to_id: int) -> void:
+	cancel_extract()
+	var cut := OneWayExits.cut_off(_run, to_id)
+	_confirm = _shade(0.7, true)
+	_confirm.name = "OneWayWarn"
+	var panel := _modal_panel(UiText.t("map.oneway_title"), 20)
+	panel.custom_minimum_size.x = 460
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var msg := CoinLabel.inline_bbcode(oneway_line(cut) + "\n" + UiText.t("map.oneway_short"), PREVIEW_COIN_PX)
+	var body := UiTheme.rich_block(420, 15, msg)
+	body.name = "Body"
+	col.add_child(body)
+	var buttons := _hbox(8)
+	buttons.add_child(_button(UiText.t("map.oneway_go"), func(): oneway_go(to_id), 14))
+	buttons.add_child(_button(UiText.t("map.oneway_stay"), cancel_extract, 14, UiPalette.Tier.MINOR))
+	col.add_child(buttons)
+
+
+func oneway_warn_open() -> bool:
+	return _confirm != null and _confirm.name == "OneWayWarn"
+
+
+func oneway_go(to_id: int) -> void:
+	cancel_extract()
+	_after_oneway(to_id)
+
+
+## 路线提示那一句（带金币码）；不切断 = 空
+static func oneway_line(cut: Dictionary) -> String:
+	if cut.is_empty():
+		return ""
+	if int(cut.get("fee", -1)) > 0:
+		return UiText.t("map.oneway_tip") % int(cut["fee"])
+	return UiText.t("map.oneway_tip_boss")
 
 
 func _go_toward(id: int) -> void:
@@ -1519,6 +1786,92 @@ func _go_toward(id: int) -> void:
 func ground_warn_due() -> bool:
 	return _run != null and _run.storage != null and _run.storage.item_count() > 0 \
 		and flow.settings != null and flow.settings.leave_ground_warn
+
+
+## P06-4 r2（4B 接线）：确认框弹出那一刻记下的原请求
+var parcel_req: Dictionary = {}
+
+
+## P06-4 r2：点当前节点时，这个点上有遗失包裹的操作就先列出来（和「回到这个点」并列）；只有包裹一项就直接走那一项。
+## 没有包裹的操作返回 false（照旧 [method reopen]）
+func parcel_actions() -> bool:
+	var fresh := flow.parcel_visible()
+	var box := flow.parcel_box_here() and flow.can_reopen() and flow.run.events.current_search != null
+	if not fresh and not box:
+		return false
+	var view := flow.parcel_request(P06ParcelOpen.VIEW)     # 4B 接线：弹出这一刻的身份，点下去原样交回
+	var act := open_parcel_ask if fresh else func() -> void: parcel_view(view)
+	if not flow.can_reopen():
+		act.call()
+		return true
+	cancel_extract()
+	_confirm = _shade(0.7, true)
+	_confirm.name = "ParcelActions"
+	var panel := _modal_panel(UiText.t("parcel.title"), 20)
+	panel.custom_minimum_size.x = 420
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var first := _button(UiText.t("parcel.open" if fresh else "parcel.view"), func() -> void:
+		cancel_extract()
+		act.call(), 14)
+	first.name = "ParcelKey"
+	col.add_child(first)
+	var resume := "parcel.resume_search" if flow.run.events.current_search != null else "parcel.resume"     # 能接着做的写操作名
+	var back := _button(UiText.t(resume), func() -> void:
+		cancel_extract()
+		reopen(), 14, UiPalette.Tier.MINOR)
+	back.name = "ResumeKey"
+	col.add_child(back)
+	return true
+
+
+## P06-4 r2：开启前的确认（只说开了以后会怎样，不露内容）。「开启」才提交；「暂不开启」回地图，什么都不动
+func open_parcel_ask() -> void:
+	cancel_extract()
+	_confirm = _shade(0.7, true)
+	_confirm.name = "ParcelAsk"
+	parcel_req = flow.parcel_request(P06ParcelOpen.CONFIRM)     # 4B 接线：确认框弹出时的原请求，「开启」时原样交回
+	var panel := _modal_panel(UiText.t("parcel.title"), 20)
+	panel.custom_minimum_size.x = 460
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var body := _wrapped(UiText.t("parcel.ask"), 16, UiPalette.FG, 420.0)
+	body.name = "ParcelBody"
+	col.add_child(body)
+	var buttons := _hbox(8)
+	var yes := _button(UiText.t("parcel.yes"), parcel_yes, 14)
+	yes.name = "ParcelYes"
+	buttons.add_child(yes)
+	var no := _button(UiText.t("parcel.no"), cancel_extract, 14, UiPalette.Tier.MINOR)
+	no.name = "ParcelNo"
+	buttons.add_child(no)
+	col.add_child(buttons)
+
+
+func parcel_ask_open() -> bool:
+	return _confirm != null and _confirm.name == "ParcelAsk"
+
+
+func parcel_actions_open() -> bool:
+	return _confirm != null and _confirm.name == "ParcelActions"
+
+
+## 「开启」：带着弹窗时的原请求交判定。写进去了就给看容器；没开成提示一行（退回 / 待核 / 旧请求各一句，不提内容）
+func parcel_yes() -> void:
+	var req := parcel_req
+	cancel_extract()
+	var why := flow.open_parcel(req)
+	if why != "":
+		say(UiText.t(P06ParcelTrip.text_key(why)))
+
+
+## 回到开过的容器（[param req] = 菜单弹出时的原请求）；对不上提示一行
+func parcel_view(req: Dictionary) -> void:
+	if not flow.open_parcel_box(req):
+		var held := String(flow.last_parcel_decision.get("action", "")) == P06ParcelOpen.HOLD
+		say(UiText.t("parcel.checking" if held else "parcel.stale"))
 
 
 ## 「地上还有东西」：几件、值多少；「走」照原来那一下走（隔壁一步 / 连走），「先收拾」留下；勾了「不再提醒」再走就记进设置
@@ -1578,6 +1931,19 @@ func _update_tooltip(id: int) -> void:
 	if id < 0 or not _run.map.has_node(id):
 		_tip.release()     # 作者 2026-10-17：离开点，钉住的浮窗留着
 		return
+	if not _tip.is_pinned():
+		_tip_id = id     # 钉住的窗不被别的点换掉，它说的仍是原来那个点
+	var text := node_tip_text(id)
+	if text == "":
+		_tip.release()
+	else:
+		_tip.show_text(text, get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图（P07-L1-14：钉住后由 [P07EnemyWealthPin] 展开只读敌盘）
+
+
+## 浮窗那一整段（地上的东西、行动代价、猎手；节点浮窗开着时前面是这个点的模板文字，P07-L1-14 再接敌人身家一行）；没有可说的 = 空串
+func node_tip_text(id: int) -> String:
+	if _run == null or id < 0 or not _run.map.has_node(id):
+		return ""
 	var node := _run.map.get_node(id)
 	var stash := NodeTooltip.stash_text(_run, node)     # 反馈：每个点的地上悬停就能看，不受「节点浮窗」开关管
 	# 局内界面布局方案 §4.2：这一步（连走就是这一串）实际扣几倒计时、进去会受什么侵蚀、看得见的猎手够不够得着 ——
@@ -1601,6 +1967,10 @@ func _update_tooltip(id: int) -> void:
 			if cd != null and left >= 0:
 				tip += " · 到达余量 %d" % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
 		stash = tip if stash.is_empty() else tip + "\n" + stash
+	var oneway := oneway_line(OneWayExits.cut_off(_run, id)) if id in _run.travel.available_moves() else ""
+	if oneway != "":
+		oneway = CoinLabel.inline_bbcode(oneway, PREVIEW_COIN_PX)
+		stash = oneway if stash.is_empty() else oneway + "\n" + stash
 	var eroding := ""
 	if _run.progress_on(Mod09Keys.PREVIEW):     # MOD-10：行动预览关 = 不算不显示，真走的代价不变
 		eroding = CoinLabel.inline_bbcode(ActionPreview.lines(ActionPreview.of(_run, preview_path(id))), PREVIEW_COIN_PX)
@@ -1613,21 +1983,39 @@ func _update_tooltip(id: int) -> void:
 		library = preload("res://ui/game/supply_race_view.gd").label(_run,id,true)
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
+	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
+	if tip_def != null:
+		var heard := UiText.t("shop.intel_node") % Names.of(tip_def)
+		stash = heard if stash == "" else stash + "\n" + heard
+	var clue := parcel_tip(id)     # P06-4 r2：结案标记
+	if clue != "":
+		stash = clue if stash == "" else stash + "\n" + clue
+	var kit_mark := String(_view.kit_marks.get(id, ""))     # KIT-02
+	if kit_mark != "":
+		stash = kit_mark if stash == "" else stash + "\n" + kit_mark
 	var hunt := _hunter_tip(id)     # 134：站在这个点上、看得见的猎手输了会怎样（感知之后才说）
 	if hunt != "":
 		stash = hunt if stash == "" else stash + "\n" + hunt
 	if not flow.tooltips_enabled():
-		if stash == "":
-			_tip.release()
-		else:
-			_tip.show_text(stash, get_global_mouse_position(), null)
-		return
+		return stash
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
 	var intel := preload("res://ui/game/core_intel_preview.gd").describe(_run, node)
 	if intel != "":
 		text += "\n" + intel
-	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图
+	var wealth := wealth_line(id)     # P07-L1-14：敌人信息下、行动代价上一行金币（敌情隐藏时是空串，不留空行）
+	if wealth != "":
+		text += "\n" + wealth
+	return text + ("\n" + stash if stash != "" else "")
+
+
+## 浮窗最近一次说的是哪个点（-1 = 没有）
+func tip_id() -> int:
+	return _tip_id
+
+
+func hover_tip() -> HoverTip:
+	return _tip
 
 
 ## 作者 11-30：悬停的点要沿走过的路连走过去 → 那条路（[脚下, …, 终点]）加粗描边；隔壁、脚下、到不了、正在连走 = 空
@@ -1686,10 +2074,27 @@ func enemy_preview(id: int) -> String:
 		line += "　预计掉 %.1f 件，珍宝 %.0f%%" % [
 			DropResolver.expected_count(content, _run.drop_rule, ctx, flow.items, ntype == &"core", ntype == &"elite", NodeEvents.is_regular(ntype)),
 			DropResolver.treasure_chance(_run.drop_rule, ctx) * 100.0]
-	if _run.economy != null:
+	if _run.economy != null and wealth_on():     # P07-L1-14：旧摘要与浮窗同一份基础额
+		line += UiText.t("map.enemy_reward") % P07EnemyWealth.base_of(_run, _run.map.get_node(id))
+	elif _run.economy != null:
 		var depth: float = EnemyPlacer.depths_of(_run.map).get(id, 0.0)
 		line += UiText.t("map.enemy_reward") % _run.economy.battle_reward(int(content.get("strength", 0)), depth, _run.chapter.difficulty)
 	return line
+
+
+## P07-L1-14 敌人身家：LIVE-SIGHT-01 起对所有角色默认可用（不再跟大地试用开关）；教程图不给
+func wealth_on() -> bool:
+	return flow != null and _run != null and not flow.tutorial_chapters().has(_run.chapter)
+
+
+## P07-L1-14：这个点的收益行（[P07EnemyWealth]，只读）；悬停、钉住、手柄聚焦都走 [method _update_tooltip] 这一处
+func enemy_wealth(id: int) -> Dictionary:
+	return P07EnemyWealth.of(_run, id, preview_path(id)) if wealth_on() and _run != null else {"state": P07EnemyWealth.HIDDEN}
+
+
+## 浮窗里那一行（金币图已换好）；隐藏或开关关着 = 空串
+func wealth_line(id: int) -> String:
+	return CoinLabel.inline_bbcode(P07EnemyWealth.lines(enemy_wealth(id)), PREVIEW_COIN_PX) if wealth_on() else ""
 
 
 ## 150：读数都在组件里；这里只叫宿主整体刷一遍（组件也各自订了信号），外加地图上撤离点的关闭标记
@@ -1698,8 +2103,23 @@ func _refresh_hud() -> void:
 		return
 	_refresh_countdown()
 	_hud_host.refresh()
+	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
+	_refresh_kit_marks()
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
+
+## KIT-02：测距轮、足印拓板标出的点
+func _refresh_kit_marks() -> void:
+	var kits := KitModule.of(_run)
+	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
+		kits.tools.marked.connect(_refresh_kit_marks)
+	_view.kit_marks = kits.tools.marks() if kits != null else {}
+
+
+## BAG-FIELD-01：折页图囊看清了一个点
+func _on_field_looked(_node_id: int) -> void:
+	_view.queue_redraw()
+
 
 ## 092：地图上关闭中的撤离点的标记（倒计时那一行大字是读数组件 `countdown`，150）
 func _refresh_countdown() -> void:
@@ -1719,39 +2139,78 @@ func _countdown_closed(node: MapNode) -> bool:
 
 
 
+## ROLE-ACTIONS-01：角色专属操作搬出「技能」格（那一格随旧主动技能默认藏着）。栏里只放短按钮，整句的进度、回收提示写在按钮悬浮窗里
+func _refresh_role_actions() -> void:
+	if _role_box == null or _run == null:
+		return
+	UiTheme.clear_children(_role_box)
+	if _run.map == null:
+		return
+	if _run.character_id == &"brutus":
+		var light := RoleRules.rank(_run, "light") > 0
+		var home := RoleRules.rank(_run, "home") > 0
+		var tip := ""
+		if light or home:
+			tip = preload("res://core/run/brutus_refund.gd").hint(_run.map.layout_meta.get("brutus_refund", {}), light, home)
+		var can_haul := not _haul_mode().is_empty()
+		if can_haul or not tip.is_empty():
+			_role_button(UiText.t("role.haul"), _haul_menu, tip).disabled = not can_haul
+	elif _run.character_id == &"astrologer":
+		_guide_controls()
+		var star := UiText.t("role.star_free") if RoleRules.route_free(_run) else UiText.t("role.star") % RoleRules.stars(_run)
+		_role_button(star, _role_menu, RoleRules.sequence_hint(_run))
+		if RoleRules.rank(_run, "swap") > 0:
+			_role_button(UiText.t("role.swap"), _swap_menu, "")
+		if _has_guide() and not _run.travel.is_holding():
+			_role_button(UiText.t("role.route"), _route_menu, _guide_tip).disabled = _guide_rows.is_empty()
+	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
+		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
+	elif _run.character_id == &"scavenger":
+		_role_button(UiText.t("role.salvage"), _role_menu, "")
+	elif _run.character_id == &"collector":
+		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
+
+
+func _role_button(text: String, handler: Callable, tip: String) -> Button:
+	var b := _button(text, handler, 14, UiPalette.Tier.MINOR)     # 顶栏里的短键：最小一档，不比读数抢眼
+	b.tooltip_text = tip
+	_role_box.add_child(b)
+	return b
+
+
+## 星路：归航、征途（和撤离前整理）合成一颗键，点开再选，费用写在每一行上
+func _route_menu() -> void:
+	if not _map_available() or not _has_guide():
+		return
+	_guide_controls()
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel(UiText.t("role.route_title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	if not _guide_tip.is_empty():
+		col.add_child(_wrapped(_guide_tip, 14, UiPalette.DIM, 430))
+	for row in _guide_rows:
+		col.add_child(_button(String(row[0]), _route_pick.bind(row[1]), 14))
+	if _guide_rows.is_empty():
+		col.add_child(_label(UiText.t("role.route_none"), 14, UiPalette.DIM))
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
+
+
+func _route_pick(action: Callable) -> void:
+	if _confirm == null:
+		return
+	cancel_extract()
+	action.call()
+
+
 ## 局内技能（082）：一个主动技能一颗按钮，能用的亮着；被动的不占按钮。
 ## 166（作者定）：顶端栏右槽里的图标按钮（`icon_skill_<id>.png`，缺图写技能名），右下角标剩几次；状态写在悬浮窗里
 func _refresh_skills() -> void:
+	_refresh_role_actions()
 	if _skills_box == null or _run == null:
 		return
 	UiTheme.clear_children(_skills_box)
-	if _run.character_id == &"brutus" and _run.map != null:
-		if not _haul_mode().is_empty():
-			_skills_box.add_child(_button("取货", _haul_menu, 14))
-		var light := RoleRules.rank(_run, "light") > 0
-		var home := RoleRules.rank(_run, "home") > 0
-		if light or home:
-			var status := Label.new()
-			status.text = preload("res://core/run/brutus_refund.gd").hint(_run.map.layout_meta.get("brutus_refund", {}), light, home)
-			status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			status.custom_minimum_size.x = 150
-			_skills_box.add_child(status)
-	if _run.character_id == &"astrologer":
-		_guide_controls()
-		var hint := RoleRules.sequence_hint(_run)
-		if not hint.is_empty():
-			var progress := Label.new()
-			progress.text = hint
-			progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			progress.custom_minimum_size.x = 150
-			_skills_box.add_child(progress)
-		_skills_box.add_child(_button("改星 · 择路免费" if RoleRules.route_free(_run) else "改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
-		if RoleRules.rank(_run, "swap") > 0:
-			_skills_box.add_child(_button("换命", _swap_menu, 14))
-	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
-		_skills_box.add_child(_button("传动预览", func() -> void: _note(RoleRules.train_hint(_run)), 14))
-	elif _run.character_id == &"scavenger":
-		_skills_box.add_child(_button("拆分", _role_menu, 14))
 	if _run.skills == null:
 		return
 	for s in _run.skills.active_skills():
@@ -1843,6 +2302,7 @@ func _build() -> void:
 	_floating = [_hud_host]
 	_view.node_pressed.connect(_on_node_pressed)
 	_view.settled.connect(func(): _maybe_level_pick.call_deferred())     # 作者 11-30：在地图上升了级，棋子站定了再弹选牌
+	_view.settled.connect(func(): _maybe_bet.call_deferred())
 	_view.right_pressed.connect(stop_walk)
 	_view.node_hovered.connect(_on_node_hovered)
 	_view.zoom_changed.connect(_remember_zoom)
@@ -1852,6 +2312,10 @@ func _build() -> void:
 	# 226 批二：地图底边那两行（「→ 节点名　倒计时 −N」、敌人摘要）删了 —— 墨路签写步数，节点的事在悬浮窗里
 	_tip = HoverTip.new()
 	add_child(_tip)
+	var wealth_pin := P07EnemyWealthPin.new()     # P07-L1-14：钉住的浮窗展开只读敌盘（候选开关关着什么都不做）
+	wealth_pin.name = "EnemyWealthPin"
+	wealth_pin.map = self
+	add_child(wealth_pin)
 	_build_parts()
 	_build_drawer()
 	if not flow.tutorial_ask.is_connected(show_tutorial_ask):
@@ -1861,6 +2325,7 @@ func _build() -> void:
 			_tip.hide_tip()     # 193 §3.2：换屏（进点开事件屏……）那一刻收掉浮窗，不等鼠标事件
 		if s == GameFlow.Screen.MAP:
 			_maybe_dig.call_deferred()     # 作者 12-05：走进点时弹的选牌里拿了【发掘】，那一刻是点的界面；回到地图再开
+			_maybe_bet.call_deferred()
 			_maybe_coach.call_deferred())
 
 
@@ -1891,6 +2356,8 @@ func _build_parts() -> void:
 	else:
 		_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"), open_book)
 	_part(&"replays_button", _replays_btn)
+	_role_box = _hbox(4)
+	_part(&"role_actions", _role_box)
 	_skills_box = _hbox(4)
 	_part(&"skills", _skills_box)
 	_routes_box = _vbox(6)
@@ -2147,6 +2614,27 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(sbox):
 				sbox.queue_free(), CONNECT_ONE_SHOT)
+	var brute := flow.brute_delay_run_offer()     # P07-L1-10：奉蛮神、见过怒气线索后，普通选牌附一块可跳过的「压怒」
+	if brute != "":
+		var bbox := P07BruteDelayRunBox.new(flow, brute)
+		panel.add_child(bbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(bbox):
+				bbox.queue_free(), CONNECT_ONE_SHOT)
+	var graft := flow.nature_graft_run_offer()     # P07-L1-11：奉自然、见过治疗线索后，普通选牌附一块可跳过的「接枝」
+	if graft != "":
+		var gbox := P07NatureGraftRunBox.new(flow, graft)
+		panel.add_child(gbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(gbox):
+				gbox.queue_free(), CONNECT_ONE_SHOT)
+	var yld := flow.skill_yield_run_offer()     # P07-L1-12：奉技巧、见过两件武器的连击线索后，普通选牌附一块可跳过的「让手」
+	if yld != "":
+		var ybox := P07SkillYieldRunBox.new(flow, yld)
+		panel.add_child(ybox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(ybox):
+				ybox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -2180,6 +2668,7 @@ func _drop_level_pick() -> void:
 	_level_pick_panel = null
 	_refresh_hud()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
+	_maybe_bet.call_deferred()
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
 
 
@@ -2201,32 +2690,7 @@ func _show_gifts() -> void:
 		return
 	if _gift_popup != null:
 		_gift_popup.queue_free()
-	_gift_popup = _shade(0.6, true)
-	_gift_popup.name = "GiftPopup"
-	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
-	panel.custom_minimum_size.x = 360
-	_gift_popup.get_child(0).add_child(panel)
-	var col := _vbox(10)
-	panel.content.add_child(col)
-	for inst in _gift_queue:
-		var row := _hbox(12)
-		row.name = "Gift"
-		var icon := TextureRect.new()
-		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
-		icon.custom_minimum_size = Vector2(56, 56)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(icon)
-		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
-		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(name_l)
-		col.add_child(row)
-	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(note)
-	var ok := _button(UiText.t("arrive.ok"), close_gifts, 14)
-	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	col.add_child(ok)
+	_gift_popup = _gift_page(_gift_queue, close_gifts)
 	_gift_queue.clear()
 
 
@@ -2234,6 +2698,7 @@ func close_gifts() -> void:
 	if _gift_popup != null:
 		_gift_popup.queue_free()
 		_gift_popup = null
+		_maybe_bet.call_deferred()
 
 
 func gift_popup() -> Control:
@@ -2242,6 +2707,7 @@ func gift_popup() -> Control:
 
 ## 日神【奇迹】把背包里一件素材换成了高一档的：告示卷写换成了什么
 func _on_card_picked(cid: StringName) -> void:
+	_refresh_skills()     # ROLE-ACTIONS-01：新拿的角色牌（取货、传动……）当场出按钮
 	var lv := LevelModule.of(_run)
 	if lv == null or String(lv.rules().card(cid).get("oneshot", "")) != String(LevelRules.ONESHOT_MIRACLE):
 		return
@@ -2262,6 +2728,93 @@ func _maybe_dig() -> void:
 	flow.start_due_dig()
 
 
+#region 赌徒的下注窗（ROLE-GAMBLER-01）
+const Gambler := preload("res://core/run/roles/gambler_table.gd")
+## 玩家先收起过的是第几手（同一手不再自己弹，动身时才弹）
+var _bet_seen := -1
+
+
+## 地图空下来了就弹：开局（选完质变之后）、每一手结算之后
+## [param coach_first] = false：教程刚收起，这一回不再放
+func _maybe_bet(coach_first: bool = true) -> void:
+	if not is_inside_tree() or not Gambler.active(_run):
+		return
+	if coach_first:
+		_maybe_coach()     # 地图教程先讲完，再问下一手
+	var short := Gambler.Cards.can_step(_run)     # 赶路差一步：先问用不用袖里藏步
+	if _coach != null or not _gift_queue.is_empty() or (not short and (not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen)):
+		return
+	var lv := LevelModule.of(_run)
+	if lv != null and lv.pending() > _level_pick_dismissed:
+		return     # 先选完升级
+	show_bet()
+
+
+## 打开下注窗；[param then_to] = 押定之后接着走去哪个点。不用押、现在开不了返回 false
+func show_bet(then_to: int = -1) -> bool:
+	var short := Gambler.active(_run) and Gambler.Cards.can_step(_run)
+	if (not short and not Gambler.due(_run)) or _confirm != null or _pause != null or _bag != null or _rules != null or _ask != null or _level_pick != null or _gift_popup != null or revealing():
+		return false
+	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree() or _view.settling() or ground_warn_open():
+		return false
+	_walk.clear()
+	_confirm = _shade(0.7, true)
+	_confirm.name = "Bet"
+	if short:
+		_show_step()
+		return true
+	var frame := _modal_panel(UiText.t("bet.title"), 24)
+	_confirm.get_child(0).add_child(frame)
+	var panel := GamblerPanel.new(flow, true)
+	frame.content.add_child(panel)
+	_bet_seen = int(Gambler.state(_run)["seq"])
+	panel.closed.connect(cancel_extract)
+	panel.look.connect(func(id: int) -> void:
+		cancel_extract()
+		_refresh_hud()
+		_view.focus(id))
+	panel.placed.connect(func() -> void:
+		cancel_extract()
+		_refresh_hud()
+		if then_to >= 0:
+			_on_node_pressed(then_to, MOUSE_BUTTON_LEFT, false))
+	return true
+
+
+## 赌赶路步数用完、只差一步：用不用【袖里藏步】
+func _show_step() -> void:
+	var frame := _modal_panel(UiText.t("bet.step_title"), 24)
+	_confirm.get_child(0).add_child(frame)
+	var h := Gambler.hand(_run)
+	var box := UiTheme.vbox(16)
+	frame.content.add_child(box)
+	var word := UiTheme.make_wrapped(UiText.t("bet.step_ask") % GamblerPanel.stake_text(h), 16, UiTheme.INK, 420)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(word)
+	var foot := UiTheme.hbox(12)
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(foot)
+	foot.add_child(UiTheme.make_button(UiText.t("bet.step_use"), func() -> void:
+		var why := flow.use_trick(Gambler.Cards.step.bind(_run))
+		if why == "save_failed":
+			word.text = UiText.t("bet.trick_failed")
+			return
+		cancel_extract()
+		_refresh_hud(), UiPalette.Tier.SECONDARY, 14))
+	foot.add_child(UiTheme.make_button(UiText.t("bet.step_skip"), func() -> void:
+		cancel_extract()
+		flow.give_up_step()
+		_maybe_bet.call_deferred(), UiPalette.Tier.MINOR, 14))
+
+
+func _on_bet_settled(row: Dictionary) -> void:
+	for prize: Dictionary in row.get("prizes", []):
+		_on_card_gift(_run.storage.get_item(int(prize["uid"])), true)     # 赢来的道具：弹窗，东西在地上
+	_refresh_hud()
+	_hud_host.notice(GamblerPanel.result_line(_run), false)
+#endregion
+
+
 func level_pick_open() -> bool:
 	return _level_pick != null
 
@@ -2276,6 +2829,20 @@ func earth_trial_box() -> EarthTrialBox:
 func hunt_run_box() -> P07HuntRunBox:
 	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
 ## P07-L1-05：选牌框下那一块「借明」（没附 / 已经答了 = null）
+func brute_delay_run_box() -> P07BruteDelayRunBox:
+	return _level_pick.find_child("BruteDelayRun", true, false) as P07BruteDelayRunBox if _level_pick != null else null
+
+
+## P07-L1-11：选牌框下那一块「接枝」（没附 / 已经答了 = null）
+func nature_graft_run_box() -> P07NatureGraftRunBox:
+	return _level_pick.find_child("NatureGraftRun", true, false) as P07NatureGraftRunBox if _level_pick != null else null
+
+
+## P07-L1-12：选牌框下那一块「让手」（没附 / 已经答了 = null）
+func skill_yield_run_box() -> P07SkillYieldRunBox:
+	return _level_pick.find_child("SkillYieldRun", true, false) as P07SkillYieldRunBox if _level_pick != null else null
+
+
 func sun_run_box() -> P07SunRunBox:
 	return _level_pick.find_child("SunRun", true, false) as P07SunRunBox if _level_pick != null else null
 
@@ -2288,6 +2855,8 @@ func level_pick_panel() -> LevelPickPanel:
 func _maybe_coach() -> void:
 	if _coach != null or _run == null or _run.chapter == null or _run.chapter.coach_for(&"map") == &"":
 		return
+	if _confirm != null and Gambler.active(_run):
+		return     # 下注窗开着先不讲
 	if flow.screen != GameFlow.Screen.MAP or _rules != null or _ask != null or _pause != null or _level_pick != null or not is_visible_in_tree():
 		return     # 388：选牌窗开着先不讲（测试 v8.30：讲解叠在开局质变窗上）
 	if flow.meta != null and flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
@@ -2307,7 +2876,9 @@ func show_coach(replay: bool = false) -> bool:
 	_coach.target_rect = func(id: StringName) -> Rect2: return _hud_host.rect_of(id)
 	add_child(_coach)
 	_coach.flow = flow
-	_coach.closed.connect(func(): _coach = null)
+	_coach.closed.connect(func():
+		_coach = null
+		_maybe_bet.call_deferred(false))
 	_coach.finished.connect(func():
 		if flow.meta != null and not flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
 			flow.meta.coach_seen.append(String(_run.chapter.coach_for(&"map")))
@@ -2755,20 +3326,20 @@ func _has_guide() -> bool:
 
 
 func _guide_controls() -> void:
+	_guide_rows.clear()
+	_guide_tip = ""
 	if _view != null:
 		_view.guide_path.clear()
 		_view.queue_redraw()
 	if not _has_guide() or _run.travel.is_holding():
 		return
 	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
-		_skills_box.add_child(_button("归航 · 撤离前整理", extract, 14))
+		_guide_rows.append(["归航 · 撤离前整理", extract])
 	var state: Dictionary = _run.map.layout_meta.get("star_guide", {})
 	if _view != null and not state.is_empty() and not state.get("deviation", false) and not state.get("switch_ready", false):
 		var path: Array = state.get("path", [])
 		_view.guide_path.assign(path.slice(int(state.get("lit", 0))))
-	var line := preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else "选择星路，首步后锁定"
-	if not line.is_empty():
-		_skills_box.add_child(UiTheme.make_wrapped(line, 14, UiPalette.FG, 150))
+	_guide_tip = preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else "选择星路，首步后锁定"
 	if (state.get("locked", false) and not state.get("switch_ready", false)) or state.get("arrived", false):
 		return
 	var choices := GuideRoute.choices(_run)
@@ -2776,7 +3347,7 @@ func _guide_controls() -> void:
 		if choices.has(kind):
 			var plan: Dictionary = choices[kind]
 			var title := "归航" if kind == "extract" else "征途"
-			_skills_box.add_child(_button("%s · %d步费 · 收费%d" % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan), 14))
+			_guide_rows.append(["%s · %d步费 · 收费%d" % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan)])
 
 
 func _select_guide(kind: String, quote: Dictionary) -> void:

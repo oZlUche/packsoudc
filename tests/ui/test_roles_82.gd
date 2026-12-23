@@ -59,11 +59,13 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.check(r.storage.admit(ore), "起点留物")
 	m.refresh()
 	var selected := false
-	for b in m._skills_box.find_children("*", "Button", true, false):
-		if b.text.begins_with("归航") and not b.is_queued_for_deletion():
-			b.pressed.emit()
-			selected = true
-			break
+	m._route_menu()     # ROLE-ACTIONS-01：归航 / 征途收进「星路」一颗键
+	if m.confirm_open():
+		for b in m._confirm.find_children("*", "Button", true, false):
+			if b.text.begins_with("归航") and not b.is_queued_for_deletion():
+				b.pressed.emit()
+				selected = true
+				break
 	var state: Dictionary = r.map.layout_meta.get("star_guide", {})
 	t.check(selected and state.get("kind") == "extract", "从地图选择归航")
 	if state.is_empty():
@@ -97,10 +99,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 			f.resume()
 	Guard._finish_map(game)
 	m = game.base()
-	for b in m._skills_box.find_children("*", "Button", true, false):
-		if b.text == "归航 · 撤离前整理":
-			b.pressed.emit()
-			break
+	m._route_menu()
+	if m.confirm_open():
+		for b in m._confirm.find_children("*", "Button", true, false):
+			if b.text == "归航 · 撤离前整理":
+				b.pressed.emit()
+				break
 	if not m.confirm_open():
 		t.check(false, "打开正常撤离")
 		return

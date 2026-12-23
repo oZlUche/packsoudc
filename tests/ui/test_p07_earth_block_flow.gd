@@ -116,7 +116,7 @@ static func frame_after_battle(t: TestCase, root: Window) -> void:
 	var ev: Array = p.get("earth", [])
 	t.eq(ev.size(), 1, "实战：一条普通传递")
 	var screen = g.overlay()
-	var box: BattleFactsBox = screen.view().facts_box() if screen != null and screen.view() != null else null
+	var box: BattleFactsBox = screen.view().earth_box() if screen != null and screen.view() != null else null     # QA-Earth-Facts：大地守护那几行在「继续」右边自己那一块
 	t.not_null(box, "战后事实那一块")
 	if box == null or ev.size() != 1:
 		R._free(g)

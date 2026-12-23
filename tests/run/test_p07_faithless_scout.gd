@@ -124,8 +124,8 @@ static func run_rules(t: TestCase) -> void:
 	var blank := S.scout_rows({"me_first": none, "foe_first": none, "short": none, "loss": {"uid": 0, "t": -1, "dot": false}, "left_out": 0})
 	var lacks := S.scout_rows({"me_first": none, "foe_first": none, "short": none, "loss": {"uid": 0, "t": -1, "dot": false}, "left_out": 2})
 	t.eq([blank["first"]["state"], blank["loss"]["state"], lacks["first"]["state"], lacks["loss"]["state"], lacks["short"]["state"]],
-		[S.R_UNSEEN, S.R_UNSEEN, S.R_UNKNOWN, S.R_UNKNOWN, S.R_UNSEEN],
-		"窗口里没出现：「未见」；对手有东西没摆上：先出手和掉血写「未知」（自己缺耐只看自己，仍是未见）")
+		[S.R_UNSEEN, S.R_UNSEEN, S.R_UNKNOWN, S.R_UNKNOWN, S.R_UNKNOWN],
+		"窗口里没出现：「未见」；对手有东西没摆上：三行都写「未知」（QA-Faithless-Scout：它们可能打你、减速你、耗你的耐力）")
 	# no luck in a try
 	var calm := S.Calm.new()
 	t.eq([calm.roll("crit", 0, 100, 30), calm.roll("pick", 0, 3), calm.roll("crit", 0, 100, 100), calm.rolls], [100, 0, 100, 2],

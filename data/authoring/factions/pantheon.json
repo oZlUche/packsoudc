@@ -201,6 +201,20 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "altar_visit",
+      "params": {},
+      "u": 15,
+      "name": "问路",
+      "names": {
+        "en": "Asking the Way"
+      },
+      "text": "到访 {n} 座神坛",
+      "texts": {
+        "en": "Visit {n} altars"
+      },
+      "fresh": true
     }
   ]
 }

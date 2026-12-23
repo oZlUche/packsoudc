@@ -500,7 +500,10 @@
   "chapter_events": {
     "event": {
       "event_cracked_foundry": 1,
-      "event_ward_recess": 1
+      "event_ward_recess": 1,
+      "event_ruin_well": 1,
+      "event_ruin_toll": 1,
+      "event_ruin_armor": 1
     }
   },
   "economy_rules": "standard",
@@ -515,5 +518,11 @@
   "departure_event": "briefing_legion",
   "step_limit": 36,
   "build_sample": true,
-  "chest_skin": "imperial_camp"
+  "chest_skin": "imperial_camp",
+  "map_drops": {
+    "snapped_string": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

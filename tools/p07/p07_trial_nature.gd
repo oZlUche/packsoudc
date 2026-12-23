@@ -236,7 +236,7 @@ func _do(step: String) -> void:
 		"regen":
 			_press(_w.heal_keys, T.H_REGEN)
 			var a := _fight()
-			_expect("regeneration: the 1.5 s beat restored 7.5, 7 stacks, keep 4 send 3; met", a["met"] and _g(a) == [7, 4, 3, 3])
+			_expect("regeneration: the 1.5 s beat restored 2.5, 2 stacks, keep 1 send 1; met", a["met"] and _g(a) == [2, 1, 1, 1])
 		"reset":
 			_w.reset_key.pressed.emit()
 			_expect("reset: the heal's start, no undo, no result", _w.result.is_empty() and _w.history.is_empty() and _w.foe == T.F_PLAIN and _w.graft)

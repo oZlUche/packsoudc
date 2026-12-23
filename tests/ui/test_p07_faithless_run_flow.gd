@@ -67,7 +67,7 @@ static func _note(panel: LevelPickPanel) -> String:
 
 
 static func frame_slot(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-04 · 正式场景：出发页点「无信者」→ 6 级质变位的选牌窗多摆谈判、讨个价 → 点谈判占这一位 → 12 级只剩讨个价，选通用牌不补发")
+	t.begin("P07-L1-04 · 正式场景：出发页点「无信者」→ 6 级质变位的选牌窗多摆十张专属牌 → 点谈判占这一位 → 12 级剩九张，选通用牌不补发")
 	var g := _depart(root, true)
 	var flow: GameFlow = g.flow
 	var run := flow.run
@@ -89,7 +89,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	if panel == null:
 		_free(g)
 		return
-	t.eq(_own(panel), ["01P2", "01S2"] as Array[String], "摆出谈判、讨个价两张专属牌")
+	t.eq(_own(panel), P07AndreusTen.LIVE, "十张专属牌都摆出来")
 	t.eq(panel.offered().size(), lv.rules().choices, "原通用回退照摆")
 	t.check(_note(panel).contains(P07FaithlessRun.tx("note_slot")), "提示改成：选一张专属牌，或照原样选一张通用牌")
 	var own_card := panel.find_child("Own_01P2", true, false) as Button
@@ -105,7 +105,7 @@ static func frame_slot(t: TestCase, root: Window) -> void:
 	panel = map.level_pick_panel()
 	_past_normals(panel)
 	panel = map.level_pick_panel()
-	t.eq(_own(panel), ["01S2"] as Array[String], "12 级只剩讨个价")
+	t.eq(_own(panel), P07AndreusTen.LIVE.filter(func(c: String) -> bool: return c != "01P2"), "12 级：拿走谈判后剩九张")
 	panel.choose(0)
 	t.eq(P07FaithlessRun.slots(run).map(func(r): return [int(r["level"]), String(r["took"]) == "01P2", bool(r["card"])]),
 		[[6, true, true], [12, false, false]], "12 级选通用牌：记一笔，不补发")
@@ -155,6 +155,7 @@ static func _to_ransom(g: Node, cards: Array, price: int = 0) -> Node:
 	if run.phase == RunState.Phase.PICK_SPAWN:
 		flow.pick_spawn(run.map.entry_ids[0])
 	run.wallet.earn(1000)
+	run.hooks.register(&"battle_player_spec", Callable())     # 开战走 battle_player_spec：撤掉，回落到下面测试控制的 player_spec
 	run.hooks.register(&"player_spec", func() -> CombatantSpec: return BattleCompiler.compile_board(null))
 	var node := CS._battle_node(run)
 	run.events.pending_battle = {"node": node.id, "type": "battle", "content": node.content.duplicate(true), "kind": "node"}

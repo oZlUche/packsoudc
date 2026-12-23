@@ -1,0 +1,7 @@
+# 顺序：test_node_events / test_elite_chest_404 / test_altar / test_beast_flesh_394 / test_retype_enemy_keys / test_god_earth
+通过  253 项断言，1 个套件，耗时 16059 ms
+通过  65 项断言，1 个套件，耗时 9521 ms
+通过  88 项断言，1 个套件，耗时 8800 ms
+通过  1225 项断言，1 个套件，耗时 8429 ms
+通过  8 项断言，1 个套件，耗时 2058 ms
+通过  126 项断言，1 个套件，耗时 13068 ms

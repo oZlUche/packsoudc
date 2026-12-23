@@ -37,6 +37,9 @@ const SCAVENGER_LAUNCHER := &"card_scavenger_launcher"
 const SCAVENGER_SALVO := &"card_scavenger_salvo"
 const SCAVENGER_GUARD := &"card_scavenger_guard"
 const LAYER_INK := Color("7a5a30")
+## 408（作者 12-12）：磐石牌面底部按现在的背包算出的那一行（开场护甲、负重）
+const PREVIEW_H := 20.0
+const PREVIEW_SIZE := 14
 const KEY_SIZE := Vector2(120, 40)
 const KEY_LINE := Color("b89a6a")
 const KEY_HOVER := Color("7a5a30")
@@ -58,6 +61,9 @@ var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
+## KIT-02 抄经夹：点了「夹住」键、等玩家点一张
+var _folder: Button
+var folding := false
 var _note: Label
 ## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
 var tip: HoverTip = null
@@ -65,6 +71,8 @@ var tip: HoverTip = null
 var layout_run: RunState = null
 var layout_key: Button = null
 var layout_window: P07EarthLayoutWindow = null
+## P07-L1-16：普通牌下面那一排角色牌（没有可选的就藏着）
+var role_box: P07EncounterActionsCards = null
 var _layout_row: HBoxContainer
 var _layout_note: Label
 ## 上一次因为本局有变化关掉了试摆：这一行写「请重新试摆」（下一次开窗或换批就清掉）
@@ -91,6 +99,8 @@ func _init(p_level: LevelModule) -> void:
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
+	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
+	add_child(role_box)
 	_keys = UiTheme.hbox(16)
 	_keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_keys)
@@ -103,6 +113,9 @@ func _init(p_level: LevelModule) -> void:
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
 	_keys.add_child(_skip)
+	_folder = _key(toggle_folder)
+	_folder.name = "Folder"
+	_keys.add_child(_folder)
 	_advance_back = _key(_close_advance)
 	_advance_back.name = "AdvanceBack"
 	_keys.add_child(_advance_back)
@@ -117,7 +130,14 @@ func _init(p_level: LevelModule) -> void:
 	_layout_row.add_child(layout_key)
 	_layout_note = UiTheme.make_label(layout_tx("note"), 14, UiTheme.INK_SOFT)
 	_layout_row.add_child(_layout_note)
+	var board := _board()
+	if board != null:
+		board.changed.connect(refresh_previews)     # 408：背包里挪了东西，磐石那一行跟着变
 	rebuild()
+
+
+func _board() -> GridInventory:
+	return level.run_state().board if level != null and level.run_state() != null else null
 
 
 ## 388：标题和提示坐在浅石小格上（不是裸字，报告 385 的石刻）；字藏了格跟着藏
@@ -177,6 +197,8 @@ func rebuild() -> void:
 		notes.append(train_hint)
 	if removing:
 		notes.append(UiText.t("level.remove_tip"))
+	if folding:
+		notes.append(UiText.t("kit.folder_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	var avoid := P07EarthAvoid.note(level)     # P07-L1-01：这一批按本趟暂避判过：避开 / 本批暂不避开 / 本批原本就不可选
@@ -197,6 +219,7 @@ func rebuild() -> void:
 		_reroll.visible = false
 		_remove.visible = false
 		_skip.visible = false
+		_folder.visible = false
 		_advance_back.text = UiText.pick({"zh":"返回", "en":"Back"})
 		_advance_back.disabled = false
 		_advance_back.visible = true
@@ -236,8 +259,6 @@ func rebuild() -> void:
 				_cards.add_child(_advance_card(i, ids))
 			else:
 				_cards.add_child(_card(i, ids[i]))
-	if own and _page == 0:
-		P07FaithlessRunCards.add_to(self, _cards)     # P07-L1-04：无信者的专属牌
 	if _page == 0 and not removing and level.can_evolve():
 		var button := Button.new()
 		button.name = "Evolve"
@@ -246,6 +267,10 @@ func rebuild() -> void:
 		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
 		button.pressed.connect(_evolve_menu)
 		_cards.add_child(button)
+	if own:
+		P07FaithlessRunCards.add_to(self, _cards)
+	if role_box != null:
+		role_box.refresh()
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
@@ -259,6 +284,11 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_folder.visible = _page == 0 and _tools() != null and _tools().folder_open(level)
+	folding = folding and _folder.visible
+	_folder.text = UiText.t("kit.folder")
+	_folder.tooltip_text = UiText.t("kit.folder_tip")
+	_folder.modulate = Color(1.0, 0.86, 0.7) if folding else Color.WHITE
 	_advance_back.visible = false
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 	_refresh_layout()
@@ -286,7 +316,9 @@ static func wrap_body(body: RichTextLabel, text: String) -> String:
 func _fit_body(body: RichTextLabel, title: Control) -> void:
 	if not is_instance_valid(body) or not body.is_inside_tree():
 		return
-	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0
+	var btn := body.get_parent().get_parent() as Control
+	var preview := btn.get_node_or_null("Preview") as Control if btn != null else null
+	var room := CARD_H - LAYER_BOTTOM - 18.0 - (MEDALLION_TOP + MEDALLION + 8.0) - title.size.y - 6.0 - (PREVIEW_H if preview != null else 0.0)
 	var raw := String(body.get_meta(&"card_text", ""))
 	var found: Array = body.get_meta(&"card_terms", [])
 	var n := BODY_SIZE
@@ -298,13 +330,14 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 		if raw != "":
 			UiTheme.set_rich(body, body_bbcode(wrap_body(body, raw), found))
 	var extra := ceilf(body.get_content_height() - room)
-	var btn := body.get_parent().get_parent() as Control
 	if extra > 0.0 and btn != null:
 		# 缩到最小还放不下：卡片往下长（一排三张跟着一样高），层数那行跟着挪，不压到下面的键
 		btn.custom_minimum_size.y = CARD_H + extra
 		var layer := btn.get_node_or_null("Layer") as Control
 		if layer != null:
 			layer.position.y = CARD_H + extra - LAYER_BOTTOM - 18.0
+		if preview != null:
+			preview.position.y = CARD_H + extra - LAYER_BOTTOM - 18.0 - PREVIEW_H
 
 
 func _resolve_advance(ids: Array[StringName]) -> void:
@@ -464,12 +497,23 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
+	if _tools() != null and _tools().kept(level) == String(cid):
+		layer_text = UiText.t("kit.folder_held")
 	var layer := UiTheme.make_label(layer_text, 13, LAYER_INK)
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.position = Vector2(0, CARD_H - LAYER_BOTTOM - 18)
 	layer.size = Vector2(CARD_W, 18)
 	btn.add_child(layer)
+	var pv_text := preview_text(level, cid)
+	if pv_text != "":
+		var pv := UiTheme.rich_block(CARD_W - 28, PREVIEW_SIZE, body_bbcode(pv_text))
+		pv.name = "Preview"
+		pv.set_meta(&"card", cid)
+		pv.position = Vector2(14, CARD_H - LAYER_BOTTOM - 18 - PREVIEW_H)
+		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UiTheme.set_tone(pv, UiTheme.TONE_LIGHT)
+		btn.add_child(pv)
 	# 类别条：压在上沿正中，往上探出
 	var kind := String(level.rules().kind_of(cid))
 	var ribbon := PanelContainer.new()
@@ -491,6 +535,24 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；普通文字点击传给牌（选牌）
 	return btn
+
+
+#region 408（作者 12-12）：磐石按现在的背包预览
+## 牌面底部那一行；不是磐石返回空
+static func preview_text(p_level: LevelModule, cid: StringName) -> String:
+	if p_level == null or not EarthHeavenPerk.is_rock(cid):
+		return ""
+	var got := EarthHeavenPerk.rock_preview(p_level, cid)
+	return UiText.t("level.rock_preview") % [int(got["armor"]), int(got["weight"])]
+
+
+## 背包变了：只换磐石那一行的字，不重排三张牌
+func refresh_previews() -> void:
+	for card in _cards.get_children():
+		var pv := (card as Node).get_node_or_null("Preview") as RichTextLabel
+		if pv != null:
+			UiTheme.set_rich(pv, body_bbcode(preview_text(level, StringName(pv.get_meta(&"card", &"")))))
+#endregion
 
 
 #region 作者 12-05：牌面关键词的说明窗
@@ -603,7 +665,9 @@ func _icon_of(cid: StringName) -> Texture2D:
 
 ## 388：一张牌的图标（神恩区、顶端栏小图标也用）—— 自己的图 / 属性轴的图；神的牌都没有就用这位神的徽记（`faith/<神>`）
 static func role_icon(role: String) -> Texture2D:
-	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search"}.get(role, ""))
+	if role == "gambler":
+		return UiTheme.art_cached("cost_money")     # 赌徒的牌还没有自己的图：先用钱币
+	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste"}.get(role, ""))
 	return UiTheme.art_cached("level/" + icon) if icon != "" else null
 
 
@@ -768,6 +832,12 @@ func choose(i: int) -> void:
 		return
 	_advance_open = false
 	_page = 0
+	if folding:
+		folding = false
+		if i >= 0 and i < level.offer().size():
+			_tools().keep(level, String(level.offer()[i]))
+		rebuild()
+		return
 	if removing:
 		removing = false
 		level.remove(i)
@@ -775,8 +845,17 @@ func choose(i: int) -> void:
 		_expand_options(i, level.offer()[i])
 		return
 	else:
+		P07EncounterActions.note_generic(level, i)     # P07-L1-16：开着角色牌的这一次记下选了哪张普通牌
 		P07FaithlessRun.pick_generic(level, i)     # P07-L1-04：专属牌位上选通用牌记一笔，别处同 level.pick
 	_after()
+
+
+## P07-L1-16：拿角色牌 [param card]（占这一次普通选牌，不发普通牌）。页面认的那一次选牌已经过去了就不拿
+func choose_role(card: String) -> void:
+	if level == null or removing or layout_open() or role_box == null:
+		return
+	if P07EncounterActions.take(level, role_box.up, card) == "":
+		_after()
 
 
 ## P07-L1-04：拿安德烈乌斯的专属牌 [param cid]（占这一个质变位）
@@ -799,8 +878,10 @@ func reroll() -> void:
 func skip() -> void:
 	if layout_open():
 		return
+	var up := P07EncounterActions.up_id(level)     # P07-L1-16：跳过成了，角色牌那边记这一次跳过（下次照常判定）
 	if level != null and P07FaithlessRun.skip(level):
 		_advance_open = false
+		P07EncounterActions.note_skip(level.run_state(), up)
 		removing = false
 		_after()
 
@@ -809,7 +890,22 @@ func toggle_remove() -> void:
 	if level == null or level.removals_left() <= 0 or layout_open():
 		return
 	removing = not removing
+	folding = false
 	rebuild()
+
+
+## KIT-02：背包里有抄经夹时，先点这个键、再点一张牌夹住；再夹同一张 = 松开
+func toggle_folder() -> void:
+	if level == null or layout_open() or _tools() == null or not _tools().folder_open(level):
+		return
+	folding = not folding
+	removing = false
+	rebuild()
+
+
+func _tools() -> KitTools:
+	var kits := KitModule.of(level.run_state()) if level != null else null
+	return kits.tools if kits != null and not kits.paused else null
 
 
 func _after() -> void:
@@ -890,14 +986,16 @@ func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, capt
 		else:
 			rebuild())
 	column.add_child(confirm)
+
+
 #region P07-1R 质变选牌时拿自己的背包试摆
 static func layout_tx(key: String) -> String:
 	return UiText.pick(LAYOUT_TEXT.get(key, null), key)
 
 
-## 现在能不能给入口（"" = 能）：开了大地试验（出发时定下，同 1E）、真奉大地、这一批大地质变牌已经发出（1M 的判断，不抽牌）
+## 现在能不能给入口（"" = 能）：这一局出发时开着背包试摆、真奉大地、这一批大地质变牌已经发出（1M 的判断，不抽牌）
 func layout_why() -> String:
-	if layout_run == null or layout_run.earth_trial.is_empty():
+	if not P07EarthTrial.tool_open(layout_run, P07EarthTrial.TOOL_LAYOUT):
 		return "layout.off"
 	if LevelModule.of(layout_run) != level:
 		return P07EarthLayout.R_STALE

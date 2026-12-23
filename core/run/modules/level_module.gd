@@ -261,6 +261,8 @@ func convert_faith(old_god: StringName, _new_god: StringName) -> void:
 
 ## 选完（或跳过）这一批：记到它占的那一格上
 func _consume(qual: bool) -> void:
+	if KitModule.of(_run) != null:
+		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
 	var mode := _repick_mode()
 	if mode != "":
 		god_state[mode] = int(god_state[mode]) - 1
@@ -418,6 +420,7 @@ const GearRole := preload("res://core/run/role_rules.gd")
 
 
 const Buckle := preload("res://core/inventory/gear_buckle.gd")
+const GamblerCards := preload("res://core/run/roles/gambler_cards.gd")
 
 
 const Evolution := preload("res://core/inventory/gear_evolution.gd")
@@ -539,6 +542,21 @@ func skip() -> bool:
 	return true
 
 
+## P07-L1-16：这一次普通选牌拿的是角色牌（「留一手」等，由 [P07EncounterActions] 记账、发效果）—— 这一级照样算选过，
+## 不发通用牌。不是普通牌位（质变、初种、甄选、改信重选）、不欠选牌返回 false、不动
+func settle_outside() -> bool:
+	var cur := current_pick()
+	if cur.is_empty() or bool(cur.get("qual", false)) or bool(cur.get("seed", false)) or bool(cur.get("convert", false)):
+		return false
+	if offer().is_empty():
+		return false
+	_consume(false)
+	offer_ids.clear()
+	offer_qual = false
+	level_changed.emit()
+	return true
+
+
 ## 刷新：三张一起换一批（尽量不和这三张重样）。次数不够返回 false
 func reroll() -> bool:
 	if paused:
@@ -547,12 +565,22 @@ func reroll() -> bool:
 	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
 	var shun := P07EarthAvoid.exclude(self, true)     # P07-L1-01：同一状态再判一次，仅这一次重选有效
+	var tools := KitModule.of(_run).tools if KitModule.of(_run) != null else null     # KIT-02 抄经夹：夹着的那张留下，照扣次数
+	var held := tools.kept(self) if tools != null and not KitModule.of(_run).paused else ""
+	var held_at := offer_ids.find(held)
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
 	var n := offer_ids.filter(func(oid: String) -> bool: return not rules().card(StringName(oid)).has("character")).size()
 	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE, false, shun)
+	if held != "":
+		tools.after_reroll(self, held, held_at)
 	level_changed.emit()
 	return true
+
+
+## 眼下摆着的是普通选牌（不是质变位、初种、甄选）
+func plain_offer() -> bool:
+	return not paused and not offer_ids.is_empty() and not offer_qual and not seed_offer() and not EarthHeavenPerk.select_offer(self)
 
 
 ## 删除第 [param i] 张：这一局不再出，空位当场补一张（这一级照常选）。次数不够返回 false
@@ -816,6 +844,7 @@ func _apply_now(cid: StringName) -> void:
 		god_state["miracle_last"] = Miracle.apply(_run)     # 388 日神【奇迹】
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
+	GamblerCards.on_pick(_run, cid)
 	if god() == &"nature":
 		NatureCyclePerk.on_pick(self, cid)
 	if god() == &"earth":
@@ -864,6 +893,12 @@ func card_text(card_id: StringName) -> String:
 		var role_text: String = rules().card(card_id).role_text
 		if card_id == &"card_marcus_relay" and picks_done >= rules().level_cap - 1:
 			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
+		if String(card_id).begins_with("card_tamer_"):
+			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
+			if now != "":
+				return role_text + " " + now
+		if _run != null and _run.character_id == &"gambler":
+			return role_text + GamblerCards.now_line(_run, card_id)
 		return role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具

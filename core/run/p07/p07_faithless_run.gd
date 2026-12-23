@@ -28,8 +28,9 @@ extends RefCounted
 const VERSION := 1
 ## MetaState flag: the pantheon picker's 「无信者」 was the last explicit pick (a god pick clears it)
 const FLAG := &"p07_faithless_pick"
-## Cards of Andreus's table the real run settles (01P2 Negotiation, 01S2 Haggle); in table order
-const WIRED: Array[String] = ["01P2", "01S2"]
+## Cards of Andreus's table the real run settles: all ten, wired by [P07AndreusTen] (LIVE-ANDREUS-01: the older L1-07..09
+## wiring is gone); in table order
+const WIRED: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S1", "01S2", "01S3", "01S4", "01S5"]
 ## Why: no record on this run (an older save, or a run started before this card)
 const R_OLD := "old_save"
 const NEG := "01P2"
@@ -41,12 +42,6 @@ const EVENT_KEY := "fl_event"
 const X_STALE := "stale"
 
 const TEXT := {
-	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
-	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
-	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
-		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},
-	"r_01S2": {"zh": "求饶天平打开时：可交出 1 次剩余偷袭，抵原总报价的 40%。成交才扣；不足、撤回或拒绝不扣",
-		"en": "When the ransom scale opens: give up one ambush use left to cover 40% of the original total. Spent only on a deal; not when short, withdrawn or refused"},
 	"ribbon": {"zh": "专属", "en": "Own"},
 	"d_head": {"zh": "安德烈乌斯的门道", "en": "Andreus's ways"},
 	"d_price": {"zh": "原总报价 %d 金", "en": "Asked in all: %d coins"},
@@ -94,6 +89,8 @@ static func start(run: RunState, is_declared: bool) -> void:
 	if run == null or has_record(run):
 		return
 	run.faithless_run = {"v": VERSION, "declared": is_declared, "slots": [], "chosen": [], "events": 0, "paid": [], "haggled": []}
+	if P07AndreusTen.live(run) and not P07AndreusTen.on(run):
+		P07AndreusTen.start(run)     # LIVE-ANDREUS-01：明确无信 = 十牌默认就接上
 
 
 ## A saved record read back (numbers come back from the save text as floats): the same shape with ints; anything
@@ -108,7 +105,7 @@ static func restore(raw: Variant) -> Dictionary:
 			rows.append({"level": int(s.get("level", 0)), "took": String(s.get("took", "")), "card": bool(s.get("card", false))})
 	var picked: Array = []
 	for c in d.get("chosen", []):
-		if WIRED.has(String(c)) and not picked.has(String(c)):
+		if WIRED.has(String(c)) and not picked.has(String(c)):     # 旧存档拿过的牌号照读回
 			picked.append(String(c))
 	var paid: Array = []
 	for e in d.get("paid", []):
@@ -185,10 +182,15 @@ static func slot(run: RunState) -> Dictionary:
 static func open_cards(run: RunState) -> Array[String]:
 	var out: Array[String] = []
 	var have := chosen(run)
-	for cid in WIRED:
-		if P07FaithlessChoice.has_system(run, cid) and not have.has(cid):
+	for cid in wired(run):
+		if P07AndreusTen.has_system(run, cid) and not have.has(cid):
 			out.append(cid)
 	return out
+
+
+## 这一趟实局接上的专属牌：十牌（LIVE-ANDREUS-01 起默认；没有十牌记录的局一张也不接）
+static func wired(run: RunState) -> Array[String]:
+	return WIRED if P07AndreusTen.on(run) else ([] as Array[String])
 
 
 ## Cards to show on the pick on show ([] = none: not an open slot)
@@ -211,6 +213,7 @@ static func take(run: RunState, cid: String) -> String:
 	P07FaithlessChoice.spend_slot(lv)
 	(run.faithless_run["chosen"] as Array).append(cid)
 	(run.faithless_run["slots"] as Array).append({"level": int(st["level"]), "took": cid, "card": true})
+	P07AndreusTen.on_taken(run, cid)     # P07-L1-18：暗记从拿牌这一刻起算首次到达
 	lv.level_changed.emit()
 	return ""
 
@@ -291,8 +294,16 @@ static func neg_uid(run: RunState, given: Array) -> int:
 	return best
 
 
+## The scale's sums: 1T's [method P07FaithlessChoice.offer_quote]; with the ten-card candidate on (P07-L1-18 A2) the
+## ten-card version of L2-16 ([method P07AndreusTen.ransom_offer]: the dearest item counts half again, no extra cap)
+static func _offer(run: RunState, price: int, values: Array, neg: bool, haggle: bool) -> Dictionary:
+	if P07AndreusTen.on(run):
+		return P07AndreusTen.ransom_offer(price, values, neg, haggle)
+	return P07FaithlessChoice.offer_quote(price, values, neg, haggle)
+
+
 static func _owed(run: RunState, given: Array, haggle: bool) -> int:
-	return int(P07FaithlessChoice.offer_quote(int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), haggle)["due"])
+	return int(_offer(run, int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), haggle)["due"])
 
 
 ## Coins Haggle really saves on the scale as it is (same tray, same Negotiation)
@@ -327,7 +338,7 @@ static func quote(run: RunState, given: Array, haggle: bool) -> Dictionary:
 	if run == null or run.events == null or run.events.pending_ransom.is_empty():
 		return {}
 	var use := haggle and haggle_why(run, given) == ""
-	var q := P07FaithlessChoice.offer_quote(int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), use)
+	var q := _offer(run, int(run.events.pending_ransom.get("price", 0)), _values(run, given), holds(run, NEG), use)
 	q["event"] = event_id(run)
 	q["tray"] = given.map(func(inst) -> int: return (inst as ItemInstance).uid)
 	q["neg_uid"] = neg_uid(run, given) if holds(run, NEG) else -1
@@ -421,10 +432,11 @@ static func haggle_line(run: RunState, given: Array) -> String:
 
 
 #region text
+## 牌名与牌面：十牌那一份（LIVE-ANDREUS-01：旧接法的牌面字句随旧接法删掉）
 static func card_name(cid: String) -> String:
-	return tx("c_" + cid)
+	return P07AndreusTen.card_name(cid)
 
 
 static func card_rules(cid: String) -> String:
-	return tx("r_" + cid)
+	return P07AndreusTen.card_rules(cid)
 #endregion

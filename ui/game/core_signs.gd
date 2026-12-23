@@ -32,6 +32,12 @@ static func stage(run: RunState, node: MapNode) -> int:
 	elif chapter_id == &"clockwork_hourglass":
 		if enemy != "great_clock" and enemy != "pendulum_foreman":
 			return 0
+	elif chapter_id == &"sunken_mine":     # MAP04-C
+		if enemy != "mycelium_mother" and enemy != "counterweight_colossus":
+			return 0
+	elif chapter_id == &"frozen_ford":     # MAP05-D
+		if enemy != "white_elk" and enemy != "frost_crown":
+			return 0
 	else:
 		return 0
 	if run.sign_done != -1:
@@ -88,6 +94,14 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "钟声间的蒸汽", "en": "Steam between the chimes"}
 		"pendulum_foreman":
 			return {"zh": "倒走的刻痕", "en": "Reversed tick marks"}
+		"mycelium_mother":     # MAP04-C
+			return {"zh": "发了芽的矿车", "en": "Mine carts sprouting fungus"}
+		"counterweight_colossus":
+			return {"zh": "地上成排的砝码印", "en": "Rows of weight prints on the floor"}
+		"white_elk":     # MAP05-D
+			return {"zh": "雪地上成对的深蹄印", "en": "Paired deep hoofprints in the snow"}
+		"frost_crown":
+			return {"zh": "沿路的火盆全灭了", "en": "Every brazier along the way is out"}
 	return {}
 
 
@@ -162,5 +176,33 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "逆摆监工：每4秒换向，起始正摆，非真伤直击各减%d" % cut,
 				"en": "Pendulum Foreman: 4s swings. First: non-true direct hits −%d" % cut,
+			}
+		"mycelium_mother":     # MAP04-C
+			if not spec.mother_revive:
+				return {}
+			return {
+				"zh": "菌床母体：每 8 秒蓄力 2 秒回 %d%% 生命，最多两次；蓄力时打掉 %d%% 生命就打断" % [MotherRevive.HEAL_PCT, MotherRevive.BREAK_PCT],
+				"en": "Mycelium Mother: every 8s gathers for 2s to heal %d%% HP, twice at most; deal %d%% HP while it gathers to interrupt" % [MotherRevive.HEAL_PCT, MotherRevive.BREAK_PCT],
+			}
+		"counterweight_colossus":
+			if not spec.colossus:
+				return {}
+			return {
+				"zh": "秤砣巨像：开战称你的包，每超重一档多 %d 护甲，最多两档" % ColossusWeigh.PER_LEVEL,
+				"en": "Counterweight Colossus: weighs your pack at the start, +%d armor per overload step, up to two" % ColossusWeigh.PER_LEVEL,
+			}
+		"white_elk":     # MAP05-D
+			if spec.elk_antler < 0:
+				return {}
+			return {
+				"zh": "白角鹿王：顶角打完你还剩护甲，角就卡住 1.5 秒，整场最多 %d 次" % ElkAntler.MAX_STUCK,
+				"en": "White Elk: if you still have armor after its antler strike, the antlers stick for 1.5s, up to %d times" % ElkAntler.MAX_STUCK,
+			}
+		"frost_crown":
+			if not spec.frost_crown:
+				return {}
+			return {
+				"zh": "霜冠：每 7 秒吹冷风给你 %d 层【寒冷】，护甲变成你身上【寒冷】层数 × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
+				"en": "Frost Crown: every 7s its wind gives you %d Chill, and its armor becomes your Chill × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
 			}
 	return {}

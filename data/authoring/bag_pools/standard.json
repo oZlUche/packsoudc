@@ -59,6 +59,68 @@
     {
       "bag": "war_pack",
       "weight": 0.15
+    },
+    {
+      "bag": "cargo_rack"
+    },
+    {
+      "bag": "cargo_rack_braced",
+      "weight": 0.4
+    },
+    {
+      "bag": "cargo_rack_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "return_pack"
+    },
+    {
+      "bag": "lab_case_2",
+      "weight": 1.1
+    },
+    {
+      "bag": "lab_case_3",
+      "weight": 0.44
+    },
+    {
+      "bag": "lab_case_4",
+      "weight": 0.165
+    },
+    {
+      "bag": "map_folder_2",
+      "weight": 1.1
+    },
+    {
+      "bag": "map_folder_3",
+      "weight": 0.44
+    },
+    {
+      "bag": "map_folder_4",
+      "weight": 0.165
+    },
+    {
+      "bag": "prayer_pouch_2",
+      "weight": 0.8
+    },
+    {
+      "bag": "prayer_pouch_3",
+      "weight": 0.32
+    },
+    {
+      "bag": "prayer_pouch_4",
+      "weight": 0.12
+    },
+    {
+      "bag": "twin_sack_2",
+      "weight": 0.9
+    },
+    {
+      "bag": "twin_sack_3",
+      "weight": 0.36
+    },
+    {
+      "bag": "twin_sack_4",
+      "weight": 0.135
     }
   ]
 }

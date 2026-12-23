@@ -124,12 +124,16 @@ class _Narration:
 	var _skip := {}
 	## 301：这一刻刚引发的反应那一组（它打的伤害缩进写在下面）
 	var _react: Dictionary = {}
+	var _yield_names := [{}, {}]     # QA-Skill-Log（L1-12 A2）：两方让手两件在战记里的叫法（同名才有）
 	var _sun_g: Dictionary = {}     # P07-L1-05：借明那一下的组（目标实际变化缩进挂在下面）
 	## 472：正在写的这一行是什么类型（[method _event] 按事件先定，跳伤等再改）
 	var kind := "mech"
+	## 408：这一刻收式挂在哪把武器上（「side:uid」）：它这一下写出的第一行行首标【收式】
+	var _finish_due := {}
 
 	func run() -> void:
 		_pair_inverted()
+		_pair_held()
 		var events := result.log
 		for i in events.size():
 			var e := events[i] as BattleEvent
@@ -138,7 +142,25 @@ class _Narration:
 				_fired = {}
 				_last = {}
 				_react = {}
+				_finish_due = {}
 			_event(i, e)
+
+	## P07-L1-10：暂存的怒气生效那一刻，怒气规则自己补上层数的那条不另写「获得」（只写「暂存的 N 层怒气生效」）
+	func _pair_held() -> void:
+		var events := result.log
+		for j in events.size():
+			var d := events[j] as BattleEvent
+			var n := P07BruteDelayRunText.enter_stacks(d.payload) if d.name == BattleEvent.EFFECT_RESOLVED else 0
+			if n <= 0:
+				continue
+			for k in range(j - 1, -1, -1):
+				var r := events[k] as BattleEvent
+				if r.time != d.time:
+					break
+				if r.name == BattleEvent.STATUS_STACKED and r.side == d.side and String(r.get_name(&"buff")) == P07BruteDelayRunText.RAGE_BUFF \
+						and r.get_int(&"delta") == n and not _skip.has(k):
+					_skip[k] = true
+					break
 
 	func _pair_inverted() -> void:
 		var events := result.log
@@ -190,13 +212,31 @@ class _Narration:
 					_alone(i, e, burn)
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == MotherRevive.EFFECT:
+					_alone(i, e, _who(e.side) + " " + MotherRevive.message(e))
+				elif effect == ColossusWeigh.EFFECT:
+					_alone(i, e, _who(e.side) + " " + ColossusWeigh.message(e))
+				elif effect == ElkAntler.EFFECT:     # MAP05-D
+					_alone(i, e, _who(e.side) + " " + ElkAntler.message(e))
+				elif effect == FrostCrown.EFFECT:
+					_alone(i, e, _who(e.side) + " " + FrostCrown.message(e))
+				elif RuleBreakers.IDS.has(StringName(effect)):     # UNIQUE-01
+					_alone(i, e, _who(e.side) + " " + RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else ""))
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))
+				elif effect == String(ThunderFall.EFFECT):
+					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
+				elif effect == String(BeatClash.EFFECT):
+					_alone(i, e, BeatClash.message(e, _who(e.get_int(&"loser", -1)) if e.get_int(&"loser", -1) >= 0 else ""))
+				elif effect == String(OreCarts.EFFECT):
+					_alone(i, e, OreCarts.message(e))
 				elif effect == BattleEvent.EFFECT_CLOCK_VENT:
 					var vent_line: String = _clock_vent(e)
 					if vent_line != "":
 						_alone(i, e, vent_line)
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == SkillMomentum.FINISH_KEY:
+					_finish_due["%d:%d" % [e.side, e.get_int(&"uid")]] = true     # 408（作者 12-12）：收式那一击 —— 这把武器这一下的第一行前面标出来（事件可能排在出手之前）
 				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.CLUE_KEY:     # P07-L1-03：分标线索（拆了什么、实际多少、还有什么可拆）
 					_alone(i, e, HuntDismantle.clue_text(e.payload))
 				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.SPLIT_KEY:     # P07-L1-03：分标第二档（两个目标各自的实际值）
@@ -208,6 +248,29 @@ class _Narration:
 						_put(i, e, _sun_g, said)
 					elif said != "":
 						_sun_g = _alone(i, e, said)
+				elif P07AndreusTenText.handles(e.payload):     # LIVE-ANDREUS-01：安德烈乌斯十牌（闪避、先手准备 / 乘机、游走、抢先一步、洞察）
+					var ten_side := e.side
+					var ten_said := P07AndreusTenText.log_text(e.payload, func(uid: int) -> String: return _item(ten_side, uid, -1))
+					if ten_said != "":
+						_alone(i, e, ten_said)
+				elif P07BruteDelayRunText.handles(e.payload):     # P07-L1-10：压怒线索（来源、层数、散去、期间和散去后的出手）；压怒本身的压下、生效、没来得及、改变的那一击
+					var rage_side := e.side
+					var rage_said := P07BruteDelayRunText.log_text(e.payload, func(uid: int) -> String: return _item(rage_side, uid, -1))
+					if rage_said != "":
+						_alone(i, e, rage_said)
+				elif P07NatureGraftRunText.handles(e.payload):     # P07-L1-11：接枝线索（来源、额定、实回、本笔新生、会让出几层）；接枝本身的转出、没接住、没有对象
+					var graft_said := P07NatureGraftRunText.log_text(e.payload)
+					if graft_said != "":
+						_alone(i, e, graft_said)
+				elif P07SkillYieldRunText.handles(e.payload):     # P07-L1-12：让手的开 / 没开、让出、接手、没让的原因
+					var yield_side := e.side
+					var named: Dictionary = P07SkillYieldRunText.labels(e.payload, func(uid: int) -> String: return _item(yield_side, uid, -1))
+					if not named.is_empty() and yield_side >= 0 and yield_side < 2:
+						_yield_names[yield_side] = named
+					var own: Dictionary = _yield_names[yield_side] if yield_side >= 0 and yield_side < 2 else {}
+					var yield_said := P07SkillYieldRunText.log_text(e.payload, func(uid: int) -> String: return String(own[uid]) if own.has(uid) else _item(yield_side, uid, -1))
+					if yield_said != "":
+						_alone(i, e, yield_said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
@@ -358,6 +421,8 @@ class _Narration:
 
 	func _stacked(i: int, e: BattleEvent) -> void:
 		_track(e)
+		if _skip.has(i):
+			return     # P07-L1-10：暂存的怒气生效（[method _pair_held]）
 		var delta := e.get_int(&"delta")
 		var reason := String(e.payload.get("reason", ""))
 		if delta <= 0 or reason == "system" or reason == "refresh" or e.side < 0:
@@ -449,6 +514,10 @@ class _Narration:
 			g["id"] = _groups
 			_groups += 1
 		g["lines"] = int(g["lines"]) + 1
+		var fk := "%d:%d" % [int(g["side"]), int(g["uid"])]
+		if not more and int(g["uid"]) > 0 and _finish_due.has(fk):
+			_finish_due.erase(fk)
+			body = "[b]%s[/b]" % _paint(UiText.t("log.finish"), "faith") + body
 		out.append(line(i, e.time, int(g["side"]), g, (UiText.t("log.indent") if more else "") + body))
 
 	## [param stamped] 假 = 不写行首的时刻（末行战报自己带秒数）

@@ -67,7 +67,7 @@ func _process(_d: float) -> bool:
 		if _screen != null and _screen.view() != null:
 			_screen.view().skip_to_end()
 	if _f == 30:
-		var rows: Array = _screen.view().facts_box().find_children("EarthFact", "Label", true, false).map(func(l: Label) -> String: return l.text) if _screen != null else []
+		var rows: Array = _screen.view().earth_box().find_children("EarthFact", "Label", true, false).map(func(l: Label) -> String: return l.text) if _screen != null else []
 		print("EARTH ", rows, " LEDGER ", _flow.run.earth_events.size())
 		shot("battle_end")
 		Support.cleanup(PREFIX)

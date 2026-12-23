@@ -121,6 +121,14 @@ var hunters: Array = []:
 	set(v):
 		hunters = v
 		queue_redraw()
+## P06-4 r2：地图协会的遗失包裹线索（[method P06ParcelTrip.clue]）：空 = 不画；survey = 一片大致范围（不点名哪个点）；
+## case = 那个点上一圈准确标记加纸签（[member parcel_tag]）
+var parcel_clue: Dictionary = {}:
+	set(v):
+		parcel_clue = v
+		queue_redraw()
+var parcel_tag: String = ""
+const PARCEL_INK := Color("b07a1c")
 ## 092：倒计时过半关闭的撤离点：{"id", "closed": bool, "left": 还剩几步关, "at": 倒计时剩几时关}；空 = 没有
 var closing: Dictionary = {}:
 	set(v):
@@ -146,6 +154,12 @@ var store_labels := {}:
 		if store_labels != v:
 			store_labels = v
 			queue_redraw()
+
+## COLLECTOR-04 收买情报：能选的点（id → 任意值），外面画一圈亮环；空 = 不画
+var pick_ids: Dictionary = {}:
+	set(v):
+		pick_ids = v
+		queue_redraw()
 
 var magus_lamp: Dictionary = {}:
 	set(v):
@@ -184,9 +198,10 @@ const PAWN_SHADOW := Vector2(26.0, 8.0)
 const HOP_SEC := 0.4     # 作者 11-28：进点前先看清棋子走过去（原 0.25）；12-05 起只当传送以外「没有路线」时的兜底
 ## 作者 12-05「小人移动的路没有沿着路线，而且速度过快」：棋子沿地图上画出来的那条线（[method trail_step_points]）匀速走过去，
 ## 速度按画布像素算（随缩放一起放大，看起来步幅不变）；一步的时长夹在上下限之间，短边不至于一闪而过、长边不至于拖太久
-const WALK_SPEED := 260.0     # 画布像素 / 秒
-const WALK_MIN_SEC := 0.6
-const WALK_MAX_SEC := 1.6
+## 作者 12-11「加快小人的地图上移动速度」：整体 2 倍（260 → 520，上下限 0.6–1.6 → 0.3–0.8）
+const WALK_SPEED := 520.0     # 画布像素 / 秒
+const WALK_MIN_SEC := 0.3
+const WALK_MAX_SEC := 0.8
 ## 走路时脚下的小起伏（代替原来一整步的大弧跳）：每一小步抬多高、一秒几小步
 const WALK_BOB := 5.0
 const WALK_STRIDE_HZ := 3.0
@@ -829,6 +844,8 @@ func _draw() -> void:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:
 			_draw_hunter(to_screen(pos[hid]), String((mark as Dictionary).get("label", "")))
+	if not parcel_clue.is_empty():
+		_draw_parcel_clue(pos, grow)
 	var flag_k := guard_flag_scale() if not guards.is_empty() else 1.0
 	for pair in guards:     # 守卫点、首领点插同一面旗（旗杆脚在节点圆的右上沿）
 		for k in 2:
@@ -1060,7 +1077,19 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 var library: Dictionary = {}
 var guide_path: Array[int] = []
+## 赌徒赶路的目的地：{"id", "label"}；空 = 没有
+var bet_goal: Dictionary = {}:
+	set(value):
+		if value != bet_goal:
+			bet_goal = value
+			queue_redraw()
 var star_forecast: Dictionary = {}
+## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
+var kit_marks: Dictionary = {}:
+	set(value):
+		if value != kit_marks:
+			kit_marks = value
+			queue_redraw()
 var race_run: WeakRef
 var caravan_clock: ActionClock
 
@@ -1080,6 +1109,30 @@ func eve_label(n: MapNode) -> String:
 	if names.is_empty():
 		return ""
 	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 步", "en":"Disaster Eve · Win %s · %d steps left"}) % [UiText.pick(names), left]
+## P06-4 r2：调查 = 以偏开的一点为圆心画一片淡圈（落点在圈里、不在圆心）；结案 = 落点一圈加纸签
+func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
+	var nid := int(parcel_clue.get("node", -1))
+	if not pos.has(nid) or float(grow.get(nid, 1.0)) < 1.0:
+		return
+	var p := to_screen(pos[nid])
+	if String(parcel_clue.get("level", "")) == P06ParcelTrip.CLUE_CASE:
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 32, PARCEL_INK, 3.0, true)
+		if parcel_tag != "":
+			_tag_queue.append([parcel_tag, p + Vector2(0.0, NODE_RADIUS + 12.0 + TAG_H * 0.5), PARCEL_INK])
+		return
+	var gap := 0.0
+	var count := 0
+	for o in graph.neighbors(nid):
+		if pos.has(o):
+			gap += (pos[o] as Vector2).distance_to(pos[nid])
+			count += 1
+	gap = (gap / count if count > 0 else 80.0) * zoom
+	var r := maxf(gap * 1.5, NODE_RADIUS * 4.0)
+	var turn := float(absi(hash("%d|%d" % [nid, graph.node_ids().size()])) % 3600) / 3600.0 * TAU     # 只看图，不碰局内随机数
+	var c := p + Vector2.from_angle(turn) * r * 0.55
+	draw_circle(c, r, Color(PARCEL_INK, 0.16))
+	for i in 24:     # 虚线圈：一片范围，不是一个点
+		draw_arc(c, r, TAU * i / 24.0, TAU * (i + 0.6) / 24.0, 6, PARCEL_INK, 2.5, true)
 
 
 func _draw_node(n: MapNode, p: Vector2) -> void:
@@ -1118,8 +1171,13 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
 		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
+	if int(bet_goal.get("id", -1)) == n.id:
+		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
+	if kit_marks.has(n.id):
+		_tag_queue.append([String(kit_marks[n.id]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if store_labels.has(n.id):
-		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
 		var vent_used: bool = bool(magus_lamp.get("used", false))
 		var vent_text: String = String(magus_lamp.get("label", ""))
@@ -1146,6 +1204,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if graph.goal_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.STAMINA, 2.0, true)
 	# 184：可走的点由墨路与墨环说明、玩家由棋子说明（原来的细环、脉动环、三角标都撤了）；选中 / 悬停环是操作反馈，留着
+	if pick_ids.has(n.id):
+		draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
 	if n.id == selected_id:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:

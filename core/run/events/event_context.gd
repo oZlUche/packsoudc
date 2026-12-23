@@ -74,6 +74,8 @@ var items_given: Array[StringName] = []
 ## 160 补一：放进腰带的随身技能（「烟雾弹 ×1」，给 detail 与日志）
 var belts_given: Array[String] = []
 var items_lost: Array[String] = []
+## MAP03-E：从棋盘掉到地上的（还在，能捡回来）
+var items_dropped: Array[String] = []
 ## 这次从池里发的：奖励 key → 道具 id（[Say] 的 `{reward_name}` 用）
 var reward_names: Dictionary = {}
 var restored: int = 0
@@ -94,19 +96,28 @@ func depth_at(n: MapNode) -> int:
 ## 棋盘 / 地上某道具有几件（id 为空 = 任何道具；tag 给了就只算带这个标签的）。[param where]：0 棋盘、1 地上、2 两处。
 ## [param takeable_only]：只算事件拿得走的（[method takeable]）—— 「有」和「失去」得是同一批，不然条件过了却扣不掉、奖励照发
 ## 312：[param family] = 原件 [param id] 的赐福版也算（教学认原件家族，方案 §5；别处照旧精确）
-func count_item(id: StringName, where: int = 2, tag: StringName = &"", takeable_only: bool = false, family: bool = false) -> int:
+## MAP03-E：[param all_tags] 非空时这些标签都得带（「自然」+「素材」= 自然材料）
+func count_item(id: StringName, where: int = 2, tag: StringName = &"", takeable_only: bool = false, family: bool = false, all_tags: Array = []) -> int:
 	var n := 0
 	for c in containers(where):
 		for inst in (c as ItemContainer).items():
 			var def := (inst as ItemInstance).def
-			if (id == &"" or def.id == id or (family and FusionResolve.base_of(def) == id)) and (tag == &"" or def.tags.has(tag)) and (not takeable_only or takeable(inst)):
+			if (id == &"" or def.id == id or (family and FusionResolve.base_of(def) == id)) and (tag == &"" or def.tags.has(tag)) and (not takeable_only or takeable(inst)) and has_tags(def, all_tags):
 				n += 1
 	return n
 
 
+## MAP03-E：[param all_tags] 里的标签这件全带（空 = 不限）。材质也算（MAP05-F：「素材」+「木」= 木材料，[method ItemDef.has_tag]）
+static func has_tags(def: ItemDef, all_tags: Array) -> bool:
+	for t in all_tags:
+		if not def.has_tag(StringName(t)):
+			return false
+	return true
+
+
 ## 事件方案 2026-11-11 §2.6：事件能不能把这件拿走 —— 玩家锁定的（230：锁住的不献祭）、独一的（281）不拿，包默认不拿（包没了里面全散）
 static func takeable(inst: ItemInstance, include_bags: bool = false) -> bool:
-	return inst != null and not inst.is_locked_by_player() and not inst.def.has_tag(&"unique") and (include_bags or not inst.def.is_bag)
+	return inst != null and not inst.is_locked_by_player() and not inst.def.has_tag(&"unique") and (include_bags or not inst.def.is_bag) and not P07ExpeditionBags.is_loan(inst)     # P07-L1-19：借包本体事件拿不走
 
 
 func containers(where: int) -> Array:
@@ -130,6 +141,8 @@ func detail() -> Dictionary:
 		d["belt"] = belts_given.duplicate()
 	if not items_lost.is_empty():
 		d["items_lost"] = items_lost.duplicate()
+	if not items_dropped.is_empty():
+		d["items_dropped"] = items_dropped.duplicate()
 	if restored != 0:
 		d["restored"] = restored
 	if xp_gained != 0:

@@ -1,0 +1,35 @@
+
+
+== event_mine_scale ==
+过磅房
+磅秤上积了一层灰。记账本翻在最后一页，写着：「今日无人上来。照常发工钱。」钱还压在本子底下。
+  [1] 把铁矿石放上去，按规矩领钱（交出 ×1，+45） | Put 铁矿石 on the scale and draw the wage by the rules (hand over ×1, +45)  （灰：需要铁矿石 ×1）
+  [2] 直接拿走工钱（地板塌了一块：体力 −1，+25） | Just take the wages (the floor gives way: Vitality −1, +25)
+  [3] 合上账本，离开 | Close the ledger and leave
+  选 1：ok=false 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_mine_scale
+  选 2：ok=true 体力 5→4 金 0→25 行动 +0 获得 [] 失去 [] 说 ["你伸手去够账本，脚下的木板塌了一块。钱拿到了，腿也撞青了。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+
+== event_mine_collapse ==
+塌了一半的巷道
+支柱歪着，还撑得住一个人。里头有矿，外头有木头，拿了木头，里头就别想了。
+  [1] 爬进去挖（体力 −1，根银矿 ×1） | Crawl in and dig (Vitality −1, 根银矿 ×1)
+  [2] 拆下松掉的支柱（倒计时 −2，木材料 ×2） | Pull out the loose props (Countdown −2, timber ×2)
+  [3] 不进去 | Stay out
+  选 1：ok=true 体力 5→4 金 0→0 行动 +0 获得 ["rootsilver_ore"] 失去 [] 说 ["头顶落了一阵碎石，你护着脑袋把矿撬了出来。"]
+  选 2：ok=true 体力 5→5 金 0→0 行动 +2 获得 ["seasoned_timber", "wooden_stick"] 失去 [] 说 ["最后一根支柱拆下来时，里头塌了个严实。拆下来的木头倒是挺干的。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+
+== event_mine_gallery ==
+无声菌廊
+菌子亮得像一条街。没有风，也没有水声。你咳了一下，整条街暗了半截。
+  [1] 轻手轻脚摘一些（倒计时 −1，夜光菌盖 ×2） | Pick some, quietly (Countdown −1, 夜光菌盖 ×2)
+  [2] 割下整片菌丝（倒计时 −3，菌丝绳 ×2） | Cut away a whole mat of mycelium (Countdown −3, 菌丝绳 ×2)
+  [3] 屏住气走过去 | Hold your breath and walk through
+  选 1：ok=true 体力 5→5 金 0→0 行动 +1 获得 ["glowcap", "glowcap"] 失去 [] 说 ["你摘下几个，手心里还亮着。"]
+  选 2：ok=true 体力 5→5 金 0→0 行动 +3 获得 ["mycelium_cord", "mycelium_cord"] 失去 [] 说 ["菌丝一拉就断成了绳，整条街跟着暗了下去。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+WARNING: 11777 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3824 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

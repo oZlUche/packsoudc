@@ -87,6 +87,12 @@ func refresh() -> void:
 			prefs.add_child(_sun_memory_row())     # P07-L1-05
 		if hunt_memory_open():
 			prefs.add_child(_hunt_memory_row())     # P07-L1-06：狩猎同一种行
+		if brute_memory_open():
+			prefs.add_child(_brute_memory_row())     # P07-L1-10
+		if nature_memory_open():
+			prefs.add_child(_nature_memory_row())     # P07-L1-11
+		if skill_memory_open():
+			prefs.add_child(_skill_memory_row())     # P07-L1-12
 		if avoid_open():
 			prefs.add_child(_avoid_row())
 		if prefs.get_child_count() > 0:
@@ -355,7 +361,7 @@ class Halo extends Control:
 
 ## P07-0：万神院页给不给「免费试摆」入口（试验开关 + 盾与示例牌都在内容里）
 func trial_open() -> bool:
-	return mode == VIEW and flow != null and flow.settings != null and flow.settings.earth_trial and EarthTrial.available(flow.items)
+	return mode == VIEW and flow != null and flow.settings != null and flow.settings.earth_free_trial and EarthTrial.available(flow.items)
 
 
 ## P07-0：开大地免费试摆（只读，不动存档）
@@ -403,12 +409,85 @@ func _memory_row() -> Control:
 	var known := UiTheme.fixed_color(UiTheme.make_label(UiText.t("share.known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
 	known.name = "Known"
 	row.add_child(known)
-	var chip := StoneChip.toggle(UiText.t("share.join"), func(): set_memory(not flow.meta.earth_share.get("prefer", false)))
+	var meta_owner := flow.meta     # QA-Earth-Discovery 1F: a chip built for one save never writes another save's switch
+	var chip := StoneChip.toggle(UiText.t("share.join"), func():
+		if flow.meta != meta_owner:
+			refresh()
+			return
+		set_memory(not flow.meta.earth_share.get("prefer", false)))
 	chip.name = "Join"
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	chip.set_pressed_no_signal(P07EarthMemory.prefer(flow.meta))
 	row.add_child(chip)
 	return p
+
+
+## P07-L1-12：「已发现【让手】」那一行给不给（候选开关开着、账号已发现）
+func skill_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.skill_memory_open()
+
+
+## P07-L1-12：已发现那一行 + 「奉技巧时在选牌处给出」开关（默认关；改了只管下一趟起，只是建议），同日神那一行
+func _skill_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "SkillMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07SkillYieldRun.tx("known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07SkillYieldRun.tx("join"), func(): set_skill_memory(not P07SkillYieldRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07SkillYieldRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-12：开 / 关「让手」的选用。返回成没成
+func set_skill_memory(value: bool) -> bool:
+	var ok := flow != null and flow.skill_memory_prefer(value)
+	refresh()
+	return ok
+
+
+## P07-L1-11：「已发现【接枝】」那一行给不给（候选开关开着、账号已发现）
+func nature_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.nature_memory_open()
+
+
+## P07-L1-11：已发现那一行 + 「奉自然时在选牌处给出」开关（默认关；改了只管下一趟起），同日神那一行
+func _nature_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "NatureMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07NatureGraftRun.tx("known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07NatureGraftRun.tx("join"), func(): set_nature_memory(not P07NatureGraftRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07NatureGraftRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-11：开 / 关「接枝」的选用。返回成没成
+func set_nature_memory(value: bool) -> bool:
+	var ok := flow != null and flow.nature_memory_prefer(value)
+	refresh()
+	return ok
 
 
 ## P07-L1-05：「已发现【借明】」那一行给不给（候选开关开着、账号已发现）
@@ -436,6 +515,40 @@ func _sun_memory_row() -> Control:
 	chip.set_pressed_no_signal(P07SunRun.prefer(flow.meta))
 	row.add_child(chip)
 	return p
+
+
+## P07-L1-10：「已发现【压怒】」那一行给不给（候选开关开着、账号已发现）
+func brute_memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.brute_memory_open()
+
+
+## P07-L1-10：已发现那一行 + 「奉蛮神时在选牌处给出」开关（默认关；改了只管下一趟起），同日神那一行
+func _brute_memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "BruteMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(P07BruteDelayRun.tx("known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var chip := StoneChip.toggle(P07BruteDelayRun.tx("join"), func(): set_brute_memory(not P07BruteDelayRun.prefer(flow.meta)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07BruteDelayRun.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-L1-10：开 / 关「压怒」的选用。返回成没成
+func set_brute_memory(value: bool) -> bool:
+	var ok := flow != null and flow.brute_memory_prefer(value)
+	refresh()
+	return ok
 
 
 ## P07-L1-05：开 / 关「借明」的选用。返回成没成

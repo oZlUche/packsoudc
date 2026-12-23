@@ -7,6 +7,9 @@ extends CombatEffect
 
 @export var yielder: int = 0
 @export var receiver: int = 0
+## QA-Skill-Log（L1-12 A2）：开战时两件的格位 [x, y]（实战才有；演练与旧记录为空）。写进开 / 没开那一行，战记据此分同名两件
+@export var yielder_at: Array = []
+@export var receiver_at: Array = []
 
 ## Rule-state keys (this rule)
 const CLOSED := "closed"
@@ -14,10 +17,12 @@ const SEEN := "seen"
 
 
 ## The ledger rule for the pair
-static func rule_for(yielder_uid: int, receiver_uid: int) -> AbilityRule:
+static func rule_for(yielder_uid: int, receiver_uid: int, y_at: Array = [], r_at: Array = []) -> AbilityRule:
 	var fx := P07SkillYieldEffect.new()
 	fx.yielder = yielder_uid
 	fx.receiver = receiver_uid
+	fx.yielder_at = y_at.duplicate()
+	fx.receiver_at = r_at.duplicate()
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.BATTLE_START, BattleEvent.ITEM_FIRED, BattleEvent.ITEM_SKIPPED, BattleEvent.BATTLE_END] as Array[StringName]
 	var rule := AbilityRule.new()
@@ -64,10 +69,20 @@ func _open(ctx: RuleContext, st: Dictionary) -> void:
 		why = P07SkillYield.R_NOT_COOLDOWN
 	if why != P07SkillYield.R_OK:
 		st[CLOSED] = String(why)
-		_emit(ctx, P07SkillYield.A_CLOSED, {"why": String(why), "yielder": yielder, "receiver": receiver})
+		_emit(ctx, P07SkillYield.A_CLOSED, _pair({"why": String(why)}))
 		return
 	y.state[P07SkillYieldCadence.OPEN] = true
-	_emit(ctx, P07SkillYield.A_OPEN, {"yielder": yielder, "receiver": receiver})
+	_emit(ctx, P07SkillYield.A_OPEN, _pair({}))
+
+
+## 开 / 没开那一行的两件：uid，实战再带开战时格位（y_at / r_at）
+func _pair(fields: Dictionary) -> Dictionary:
+	fields["yielder"] = yielder
+	fields["receiver"] = receiver
+	if yielder_at.size() == 2 and receiver_at.size() == 2:
+		fields["y_at"] = [int(yielder_at[0]), int(yielder_at[1])]
+		fields["r_at"] = [int(receiver_at[0]), int(receiver_at[1])]
+	return fields
 
 
 ## The receiver's own turn at the yield instant: it paid and fired (found) or it did not (missed). Only the first

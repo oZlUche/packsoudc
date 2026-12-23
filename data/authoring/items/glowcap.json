@@ -1,0 +1,21 @@
+{
+  "id": "glowcap",
+  "display_name": "夜光菌盖",
+  "display_names": {
+    "en": "Glowcap"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "ingredient",
+    "nature",
+    "plant",
+    "no_random_source"
+  ],
+  "material": "herb"
+}

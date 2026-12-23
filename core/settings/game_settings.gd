@@ -15,6 +15,8 @@ const BATTLE_SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 var loot_auto_close: bool = false
 ## 084：节点浮窗预览 —— 不管章节开没开（`ChapterDef.node_tooltips`，第二章才开）都显示。给作者与开发期看效果用，默认关
 var node_tooltips_preview: bool = false
+## P06-1 试验开关（开发区）：开着时新局发一只信使背囊到地上，背包里右键它可以远程托付。默认关；关着时原来的托付、已交出去的、待领照旧
+var p06_entrust: bool = false
 ## 085：界面语言 "zh" / "en"。主菜单点一下切，[UiText] 跟着读；不认识的值回落中文
 var language: String = "zh"
 ## 089：当前用的存档位（1～3）
@@ -83,13 +85,44 @@ var commissions_open: bool = true
 var leave_ground_warn: bool = true
 ## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗展开着没有（默认展开；点标题右边的圆钮收成一条）
 var damage_meter_open: bool = true
-## P07-0 试验开关：万神院里给「免费试摆」入口（大地之神）。默认关；只在开发包的设置里能拨
-var earth_trial: bool = false
+## 大地之神六项试验各自的开关（原来共用 `earth_trial` 一个）。都默认关；只在开发包的设置里能拨，互不影响
+## 万神院「免费试摆」，窗里可「再借一面盾」
+var earth_free_trial: bool = false
+## 战后写大地守护给了谁
+var earth_battle_facts: bool = false
+## 普通选牌时试用「分担防护」，发现后跨局保留。出发时定，局中改了只管下一趟
+var earth_share: bool = false
+## 神坛改信前先看取舍
+var earth_convert_preview: bool = false
+## 地图背包里拖盾看守护变化。出发时定
+var earth_drag_preview: bool = false
+## 质变选牌时用自己的背包试摆。出发时定
+var earth_pack_layout: bool = false
+const EARTH_SWITCHES: Array[String] = ["earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout"]
+## 六项一起拨：设成真 / 假 = 六项都改；读出来为真 = 六项都开着。不单独写进文件
+var earth_trial: bool:
+	get:
+		return EARTH_SWITCHES.all(func(k: String) -> bool: return bool(get(k)))
+	set(value):
+		for k in EARTH_SWITCHES:
+			set(k, value)
+## P07-L1-19 候选开关：三名基础角色每趟借包（开局页摆借包、不叠发首赠）。默认关；只在开发包的设置里能拨。
+## 与大地那几项分开：借包改的是开局棋盘，别的候选正式路线按原首赠摆法
+var expedition_bags: bool = false
+## 一线（P07-L1）候选各自的开关，和大地六项互不牵连。都默认关；只在开发包的设置里能拨；出发时定
+## 神的线索与试用：万神院「下次暂避」（L1-01）、狩猎分标（L1-03）、日神借明（L1-05）、蛮神压怒（L1-10）、自然接枝（L1-11）、
+## 技巧让手（L1-12），以及万神院里这些玩法的免费演练目录与分组（L1-06 / L1-13）
+var p07_faith_runs: bool = false
+## 战前行动：固定战点逃跑与留点（L1-16）、偷取接真实掉落（L1-17）、安德烈乌斯十牌（L1-18）
+var p07_encounter: bool = false
+const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_encounter"]
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "earth_trial"]
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
+	"earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout",
+	"p07_faith_runs", "p07_encounter"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -117,6 +150,7 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"loot_auto_close": loot_auto_close,
 		"node_tooltips_preview": node_tooltips_preview,
+		"p06_entrust": p06_entrust,
 		"language": language,
 		"save_slot": save_slot,
 		"module_switches": module_switches.duplicate(),
@@ -145,7 +179,15 @@ func to_dict() -> Dictionary:
 		"commissions_open": commissions_open,
 		"leave_ground_warn": leave_ground_warn,
 		"damage_meter_open": damage_meter_open,
-		"earth_trial": earth_trial,
+		"expedition_bags": expedition_bags,
+		"earth_free_trial": earth_free_trial,
+		"earth_battle_facts": earth_battle_facts,
+		"earth_share": earth_share,
+		"earth_convert_preview": earth_convert_preview,
+		"earth_drag_preview": earth_drag_preview,
+		"earth_pack_layout": earth_pack_layout,
+		"p07_faith_runs": p07_faith_runs,
+		"p07_encounter": p07_encounter,
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}
 
@@ -156,6 +198,11 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		return s
 	for k in BOOLS:
 		s.set(k, bool(d.get(k, s.get(k))))
+	if bool(d.get("earth_trial", false)) and not EARTH_SWITCHES.any(func(k: String) -> bool: return d.has(k)):
+		s.earth_trial = true     # 拆开之前的设置文件：那一个开着 = 六项都开着
+		if not P07_SWITCHES.any(func(k: String) -> bool: return d.has(k)):
+			for k in P07_SWITCHES:
+				s.set(k, true)     # 拆开之前，一线候选也挂在那一个开关上：老文件照旧开着
 	if not s.stele_numeral_picked:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))

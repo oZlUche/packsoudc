@@ -194,7 +194,7 @@ static func frame_close_all(t: TestCase, root: Window) -> void:
 static func _reopen(t: TestCase, root: Window, prefix: String) -> Dictionary:
 	var g := Groups.Formal.game(root, prefix, true)
 	var flow: GameFlow = g.flow
-	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
 	var p := Play._panel(flow, root, PantheonPanelScript.VIEW)
 	var w := p.open_play() as P07PantheonGroupsWindow
 	t.not_null(w, "读档后开出分组目录")
@@ -358,7 +358,7 @@ static func frame_a2_edges(t: TestCase, root: Window) -> void:
 	d["w"] = w
 	p = w.open_trials() as P07TrialPickerWindow
 	e = p.go_to(EARTH) as P07EarthDemoWindow if p != null else null
-	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
 	if e != null:
 		_esc_key(e, "_handle")
 	t.check(p != null and p.listed.is_empty() and p._empty.visible, "候选关了：选单回来时两项都拿掉，只留说明与返回")
@@ -366,7 +366,7 @@ static func frame_a2_edges(t: TestCase, root: Window) -> void:
 		p.close_back()
 		_gone(p)
 	t.check(w.ids().is_empty() and not w.trials_key.visible and w.back_key.has_focus(), "回目录：候选关了，没有行，「想试什么？」也不给，只剩【返回】")
-	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
 	w.free()
 	w = (d["p"] as Node).open_play() as P07PantheonGroupsWindow
 	d["w"] = w

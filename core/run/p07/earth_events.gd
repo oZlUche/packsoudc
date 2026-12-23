@@ -14,6 +14,8 @@ extends RefCounted
 ## mode = normal / trial（P07-1E 试用后的传递），extra = 试用时邻盾比普通多得的那份
 
 const EARTH := &"earth"
+## QA-Earth-Discovery 1D: battle id pinned on last_battle the first time a result is received
+const BATTLE_KEY := "earth_battle"
 const KEYS: Array[String] = ["key", "slot", "run_id", "battle", "node", "from", "to", "from_def", "to_def", "from_cell", "to_cell",
 	"from_gain", "to_gain", "role", "faith", "won"]
 
@@ -67,9 +69,14 @@ static func receive(run: RunState, slot: int, last_battle: Dictionary, won: bool
 	var spec := last_battle.get("player", null) as CombatantSpec
 	if spec == null or FaithTags.id_of_tag(spec.faith) != EARTH:
 		return out
-	var battle := battle_of(run, last_battle)
+	# QA-Earth-Discovery 1D: the battle id is fixed the first time this result is received and kept on it,
+	# so receiving the same result again after a later battle reuses the old key instead of minting a new one
+	var battle := String(last_battle.get(BATTLE_KEY, ""))
 	if battle == "":
-		return out
+		battle = battle_of(run, last_battle)
+		if battle == "":
+			return out
+		last_battle[BATTLE_KEY] = battle
 	for pair in transfers(spec):
 		var key := key_of(slot, run.run_id, battle, int(pair["from"]), int(pair["to"]))
 		if run.earth_events.has(key):

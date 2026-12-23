@@ -106,8 +106,8 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		text = w.report_text()
 		t.check(text.contains(W.tx("e_head") % base) and text.contains(W.tx("e_purse") % [w.plan.run.wallet.balance, 3]) and text.contains(W.tx("e_way") % [W.tx("w_none"), base]),
 			"%s：求饶：写原总报价 %d、钱包、偷袭、不用牌补多少" % [lang, base])
-		var cv := w.plan.run.events.ransom_value_of(w.plan.run.board.get_item(TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])))     # 估价随主线价目
-		var cq := F.offer_quote(base, [cv], true, false)
+		var cv := w.plan.run.events.ransom_value_of(w.plan.run.board.get_item(TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])))
+		var ce := floori(cv / 2.0)
 		t.check(_has(text, "e_tray") and w.tray_keys.size() == 3 and text.contains(W.tx("e_item") % [w.item_name(TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])), cv]),
 			"%s：托盘：包里三件货是键，写名字和估价（碎水晶 %d）" % [lang, cv])
 		t.check(text.contains(W.tx("h_not_held")) and w.haggle_key.disabled and not w.pay_key.disabled, "%s：没有讨个价：键灰" % lang)
@@ -116,8 +116,8 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		(w.tray_keys[crystal] as Button).pressed.emit()
 		var q := w.plan.current_quote()
 		text = w.report_text()
-		t.check(w.plan.tray == [crystal] and (w.tray_keys[crystal] as Button).button_pressed and text.contains(W.tx("e_now") % [cv, int(cq["neg_extra"]), 0, int(cq["due"])]) and _has(text, "e_neg_item"),
-			"%s：碎水晶放上：托盘 %d + 谈判多抵 %d，补 %d 金，写谈判算的是哪件" % [lang, cv, int(cq["neg_extra"]), int(cq["due"])])
+		t.check(w.plan.tray == [crystal] and (w.tray_keys[crystal] as Button).button_pressed and text.contains(W.tx("e_now") % [cv, ce, 0, base - cv - ce]) and _has(text, "e_neg_item"),
+			"%s：碎水晶放上：托盘 %d + 谈判多抵 %d，补 %d 金，写谈判算的是哪件" % [lang, cv, ce, base - cv - ce])
 		(w.tray_keys[crystal] as Button).pressed.emit()
 		t.check(w.plan.tray.is_empty() and not (w.tray_keys[crystal] as Button).button_pressed, "%s：再点：拿回来" % lang)
 		(w.tray_keys[crystal] as Button).pressed.emit()

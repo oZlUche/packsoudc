@@ -155,6 +155,21 @@ func special(p: FaithPerk, at_node: MapNode, option: StringName = &"") -> String
 	return line
 
 
+## BAG-FIELD-01 行愿袋：赐福指定的一件，占掉这座神坛的那一次机会。返回给日志的一句；空 = 没做
+func bless_pick(uid: int) -> String:
+	if not is_open() or not _run.faith_bless:
+		return ""
+	var where := _run.holder_of(uid)
+	if where == null:
+		return ""
+	var line := AltarBlessPerk.bless(_run, where.get_item(uid), where)
+	if line == "":
+		return ""
+	_use()
+	noted.emit(line)
+	return line
+
+
 ## 396 第五节【改信】（万神院 50，每局一次）：能改成哪几位 —— 万神院解锁了的、不是现在奉的、装得上定义的（作者 2026-11-30 删了信物）
 func convert_targets() -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -234,7 +249,7 @@ func bless_step() -> void:
 	var cands: Array[ItemInstance] = []
 	for raw in board.items():
 		var inst := raw as ItemInstance
-		if inst != null and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
+		if inst != null and not inst.is_staked() and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
 			cands.append(inst)
 	if cands.is_empty():
 		return

@@ -120,7 +120,9 @@ static func run_who(t: TestCase) -> void:
 		t.eq([o.slot_now()["kind"], o.slot_now()["open"], o.slot_now()["reason"]], [F.K_SLOT, false, F.F_OTHER], "马库斯 6 级质变位：照原样，只给通用牌")
 		t.eq(o.card_rows().filter(func(r): return String(r["state"]) == F.C_HIDDEN).size(), 8, "马库斯没有偷袭和求饶：八张都隐藏")
 		t.eq(o.take_card(F.NEG)["reason"], F.X_CARD, "马库斯选谈判：拒绝")
-		t.check(o.generic_ids().size() == 3 and String(o.take_generic(0)["reason"]) == "", "马库斯拿通用牌照常")
+		var mlv := o.practice_level()     # MARCUS-03：马库斯的质变牌会随卡增多，按演练里此刻还能拿的张数算，不写死 3
+		var open_quals := mlv.rules().card_ids().filter(func(cid): return mlv.rules().is_qual(cid) and mlv.eligible(cid)).size()
+		t.check(o.generic_ids().size() == open_quals and open_quals >= 3 and String(o.take_generic(0)["reason"]) == "", "马库斯拿通用牌照常（%d 张，已拿 %s）" % [open_quals, mlv.taken])
 		o.close()
 		m.dispose()
 	src.dispose()
@@ -225,7 +227,7 @@ static func run_paths(t: TestCase) -> void:
 	var v: Array = []
 	for g in TOOL.GOODS:
 		v.append(src.events.ransom_value_of(src.board.get_item(TOOL.good_uid(src, g[0]))))
-	t.check(v.all(func(x: int) -> bool: return x > 0), "三件货的真实估价（随主线价目，不写死）：碎水晶 %d，陶俑 %d，毛皮 %d" % v)
+	t.check(v[0] > 0 and v[0] < v[2] and v[2] < v[1], "三件货的真实估价：碎水晶 %d，陶俑 %d，毛皮 %d" % v)
 	var p := TOOL.path(src, [F.NEG, F.HAGGLE, "g"], [false, true, true])
 	var rows: Array = p["rows"]
 	var base := int((rows[0]["quote"] as Dictionary).get("price", 0))
@@ -298,7 +300,7 @@ static func run_ransom(t: TestCase) -> void:
 	s.put(fur)
 	var fv := s.run.events.ransom_value_of(s.run.board.get_item(figure))
 	q = s.current_quote()
-	t.eq([s.neg_item(), int(q["top"]), int(q["neg_extra"])], [figure, fv, mini(floori(fv / 2.0), floori(base / 4.0))], "同价两件：只按先放的陶俑多抵一次，封顶原总报价的 25%")
+	t.eq([s.neg_item(), int(q["top"]), int(q["neg_extra"])], [figure, fv, mini(floori(fv / 2.0), floori(base / 4.0))], "两件：只按更贵的陶俑多抵一次，封顶原总报价的 25%")
 	var vit := s.run.vitality.current
 	t.eq(s.refuse()["reason"], "", "不求饶")
 	t.check(s.record.paid.size() == 1 and s.run.board.get_item(figure) != null and s.run.board.get_item(fur) != null and s.run.vitality.current <= vit and s.tray.is_empty(),

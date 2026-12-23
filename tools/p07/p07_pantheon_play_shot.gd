@@ -47,6 +47,8 @@ func _process(_d: float) -> bool:
 		_g = Formal.game(root, PREFIX)
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
+		_flow.settings.p07_faith_runs = true
+		_flow.settings.p07_encounter = true
 		Formal.open_temple(_flow, &"sun")
 		_flow.meta.commissions.rep[String(Pantheon.FACTION)] = 30     # A2：25 点那份引导委托接上 = 多一次拜访机会（拍狩猎拜访说明）
 		_flow.sync_commissions()

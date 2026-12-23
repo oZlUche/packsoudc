@@ -54,6 +54,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
 	_reschedule(ctx, owner, rt, rc)
+	if fired and rt.buff == null and not owner.tamer_lead.is_empty() and int(owner.tamer_lead.get("uid", 0)) == rt.source_uid:
+		preload("res://core/battle/tamer_lead.gd").advance(ctx, owner)     # TAMER-02【头狼】
 	if not relay_followers.is_empty():
 		_advance_marcus_relay(ctx, owner, rc.opponent(), relay_followers)
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）
@@ -93,6 +95,8 @@ static func evaluate(
 	if rule == null or not rule.is_valid():
 		return false
 
+	if ItemHold.holds(owner, rt, ctx.now):
+		return false     # 被停住的那件（落雷、司拍），这段时间不会被带动
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.event = event
 	# P04-4：听宿主自己出手的是附魔类，别的都是连带；父事件就是触发它的这条
@@ -106,7 +110,8 @@ static func evaluate(
 	if not rule.trigger.matches(rc, event):
 		return false
 
-	# 2. 频率（计数类的「攒够 N 次」在消耗层，见 [Cost.on_attempt]）
+	# 2. 频率（计数类的「攒够 N 次」在消耗层，见 [Cost.on_attempt]；附加规则不许有消耗，就用 [method Cadence.on_chance] 数）
+	rule.cadence.on_chance(rc, ctx.now)
 	if not rule.cadence.can_fire(rc, ctx.now):
 		if ctx.trace != null:
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence", "event": String(event.name)})
@@ -176,6 +181,8 @@ static func _settle(
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
 	_apply_effects(ctx, rc, rule.effects)
+	if RuleBreakers.echoes(rc):
+		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
 		_run_marcus_relay(ctx, owner, rc, relay_request)
 		relay_followers.append_array(relay_request.get("relay_followers", []))
@@ -209,6 +216,16 @@ static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) 
 		rc.opponent().mirror.paid.erase(rc.fire_seq)
 	if at >= 0:
 		ctx.pop_cause()
+
+
+## UNIQUE-01【空心环】：环心那件这一下再结算一次。不再付消耗、不发出手事件；这一次引出的事件只进战记，规则听不到，所以不会连锁
+static func _echo(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, effects: Array) -> void:
+	if not owner.is_alive() or rc.opponent() == null or not rc.opponent().is_alive():
+		return
+	ctx.echoing += 1
+	ctx.emit(BattleEvent.EFFECT_RESOLVED, owner.side, {"effect": String(RuleBreakers.RING), "uid": rc.source_uid()})
+	_apply_effects(ctx, rc, effects)
+	ctx.echoing -= 1
 
 
 ## P04-4（Q108）：292 拦下了这一串里的第二次出手（A→B→A 回环）。效果照放、不再发出手（原规则不变），这里只记诊断：种子与父链
@@ -257,7 +274,7 @@ static func _spent(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## 388 蛮神【以血还血】：这条（武器的）规则立即放一次 —— 不付消耗、不动它的冷却（排定的下一次照旧），照常发出手事件。返回放了没有
 static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime) -> bool:
-	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt):
+	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ItemHold.holds(owner, rt, ctx.now):
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_EXTRA     # P04-4：额外行动。照旧不付消耗、不动冷却、不进 292 的连带串（行为不变，只多记来源）

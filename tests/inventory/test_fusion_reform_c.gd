@@ -41,12 +41,28 @@ static func run_no_random_source(t: TestCase) -> void:
 		var d := db.get_def(id)
 		if d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
-	t.eq(ids.size(), 40, "40 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + 三角色的 10 件：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1）")
+	# QA-Entrust-Coverage：对照独立写下的清单双向求差，不只数总数（换掉一件、漏标一件总数仍可能对上）
+	var expected := _expected_no_random()
+	var diff := _diff(ids, expected)
+	t.eq(diff, {"missing": [] as Array[String], "extra": [] as Array[String]}, "和独立清单一件不差（%d 件）" % expected.size())
 	var pool := db.ids()
 	var codex := db.ids(true)
-	t.check(ids.all(func(id: String) -> bool: return not pool.has(StringName(id)) and codex.has(StringName(id))), "生成池里没有、图鉴照列")
+	t.eq(_pool_leaks(ids, pool, codex), [] as Array[String], "生成池里没有、图鉴照列")
+	# 负例：检查本身要能抓到错
+	var swapped := ids.duplicate()
+	swapped.erase("messenger_pack")
+	swapped.append("iron_ingot")
+	t.eq(_diff(swapped, expected), {"missing": ["messenger_pack"] as Array[String], "extra": ["iron_ingot"] as Array[String]},
+		"负例：换掉一件（总数不变）也抓得到")
+	var untagged := ids.duplicate()
+	untagged.erase("roast_meat_2")
+	t.eq(_diff(untagged, expected)["missing"], ["roast_meat_2"] as Array[String], "负例：漏标一件抓得到")
+	var leaky := pool.duplicate()
+	leaky.append(&"earth_crystal")
+	t.eq(_pool_leaks(ids, leaky, codex), ["earth_crystal"] as Array[String], "负例：混进生成池抓得到")
 	var hits: Array[String] = []
 	_scan("res://data", ids, hits)
+	hits.assign(hits.filter(func(h: String) -> bool: return not _own_drops().has(h)))     # 幼崽、弦臂只从对应的敌人来
 	t.eq(hits, [] as Array[String], "别处没点名")
 	var loose: Array[String] = []
 	for ch: CharacterDef in GameFlow.load_characters():
@@ -60,9 +76,125 @@ static func run_no_random_source(t: TestCase) -> void:
 	t.eq(loose, [] as Array[String], "角色文件只在出征借件里点名")
 
 
+## 只从对应敌人来的：PET-01 四种野兽各掉自己的幼崽、HOUR-ENEMY-01 上弦人偶的弦臂、MAP03-B 山径三种敌人、MAP04 矿井首领与事件（只许这几处点名；菌盖另有食堂的味道表）
+static func _own_drops() -> Array[String]:
+	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
+		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
+		"res://data/authoring/enemies/winding_doll.json: winding_arm",
+		"res://data/authoring/enemies/crag_ram.json: pet_ram_lamb", "res://data/authoring/enemies/squall_swift.json: pet_swift_chick", "res://data/authoring/enemies/shell_crab.json: pet_crab_hatchling",
+		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
+		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
+		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
+		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
+		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
+		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
+		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
+		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
+		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
+		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
+		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
+
+
+## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
+static func _expected_no_random() -> Array[String]:
+	var out: Array[String] = []
+	# 局内限定与材料打造
+	out.append_array(["imperial_sword", "flame_fang", "frost_fang",
+		"flame_berserker_twin_axes", "flame_bonesteel_broadsword", "flame_bonesteel_spear", "flame_composite_bow",
+		"flame_execution_blade", "flame_executioner_axe", "flame_meteor_maul",
+		"frost_bloodoath_axe", "frost_bonesteel_greatsword", "frost_dragoon_lance",
+		"thunder_bloodthirst_twin_blades", "thunder_boneiron_club", "thunder_heavy_crossbow", "thunder_horse_halberd",
+		"thunder_siege_spear"])
+	# 366 守卫联动道具和失效版
+	out.append_array(["beast_king_pact", "beast_king_pact_spent", "rally_horn", "rally_horn_spent",
+		"spare_mainspring", "spare_mainspring_spent"])
+	# 大地之神压缩出的大地结晶
+	out.append("earth_crystal")
+	# 458 五档烤肉
+	out.append_array(["roast_meat_0", "roast_meat_1", "roast_meat_2", "roast_meat_3", "roast_meat_4"])
+	# P06-1 信使背囊
+	out.append("messenger_pack")
+	# P06-2 牺牲匣
+	out.append("sacrifice_box")
+	# 三角色的 10 件（main #3019 等）：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1
+	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
+		out.append(id)
+	# 收藏家的展示柜、可试借的经尺
+	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
+		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling"])
+	# 沙漏人偶身上的弦臂
+	out.append("winding_arm")
+	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
+	out.append("slit_shield")
+	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
+	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
+	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
+	out.append("merchant_crate")
+	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
+	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# 冰封渡口首领身上的
+	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
+	# 司拍、拉车人身上的
+	out.append_array(["beat_hammer", "short_pick"])
+	# MAP05-E 冰封渡口的材料
+	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	# MAP04-D：矿灯只从铁匠铺来
+	out.append("miners_lamp")
+	# UNIQUE-01 四件打破规则的专属道具
+	out.append_array(["bridge_mirror", "false_scale", "hollow_ring", "snapped_string"])
+	# MAP05-C 冰封渡口三种敌人身上的
+	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
+	return out
+
+
+## 双向差集：{missing = 清单有、实际没有, extra = 实际有、清单没有}，各自排好序
+static func _diff(actual: Array, expected: Array) -> Dictionary:
+	var missing: Array[String] = []
+	var extra: Array[String] = []
+	for id in expected:
+		if not actual.has(id):
+			missing.append(String(id))
+	for id in actual:
+		if not expected.has(id):
+			extra.append(String(id))
+	missing.sort()
+	extra.sort()
+	return {"missing": missing, "extra": extra}
+
+
+## 混进生成池或图鉴没列的
+static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id in ids:
+		if pool.has(StringName(id)) or not codex.has(StringName(id)):
+			out.append(String(id))
+	return out
+
+
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 ## 角色文件另查（只许借件点名），这里跳过
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters"]
+## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
+## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
+## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
+## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
+const _ALLOWED_FILES := {
+	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror"],
+	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
+	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
+	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring"],
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
+	# MAP05-E：首领各掉一件
+	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
+	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
+	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale"],
+	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
+	"res://data/authoring/base_rules/canteen.json": ["glowcap"],
+}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:
@@ -75,7 +207,9 @@ static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> 
 	for f in dir.get_files():
 		if not f.ends_with(".json"):
 			continue
-		var text := FileAccess.get_file_as_string(dir_path.path_join(f))
+		var path := dir_path.path_join(f)
+		var text := FileAccess.get_file_as_string(path)
+		var ok: Array = _ALLOWED_FILES.get(path, [])
 		for id in ids:
-			if text.contains("\"%s\"" % id):
+			if text.contains("\"%s\"" % id) and not ok.has(id):
 				hits.append("%s/%s: %s" % [dir_path, f, id])

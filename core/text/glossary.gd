@@ -43,7 +43,7 @@ const TERMS := {
 	"急速": {"text": "决定道具出手的快慢。急速越高，冷却越短。", "en": {"name": "Haste", "text": "Controls how often an item activates. Higher Haste shortens cooldowns."}},
 	# 153（作者定）：防护改名格挡，几面盾只算最高的一面；作者 11-26 17:03：固定减伤，只对直接、非真实伤害生效，不同来源只取最高
 	"星辰": {"text": "由日神的【众星】点亮。每颗星辰都会在结算时换成金币，战败也能获得。", "en": {"name": "Star", "text": "Lit by the Sun God's Stars. Each star turns into coins at the end of the run, even in defeat."}},
-	"格挡": {"text": "每次物理攻击减少固定伤害，最低减至零。多件装备只取最高格挡，再计入加固和破绽。格挡为负时反而会增加伤害。同时有庇护时取较高值。元素攻击、持续伤害、反伤和真实伤害都无视格挡。", "en": {"name": "Block", "text": "Reduces each Physical attack by a flat amount, down to zero. Apply Fortified and Exposed to your highest Block. Negative Block increases damage taken. If Aegis also applies, only the higher value counts. Elemental attacks, damage over time, reflected damage and true damage bypass Block."}},
+	"格挡": {"text": "每次物理攻击减少固定伤害，最低减至零。多件装备只取最高格挡（马库斯的【协防】除外），再计入加固和破绽。格挡为负时反而会增加伤害。同时有庇护时取较高值。元素攻击、持续伤害、反伤和真实伤害都无视格挡。", "en": {"name": "Block", "text": "Reduces each Physical attack by a flat amount, down to zero. Apply Fortified and Exposed to your highest Block (Marcus's Guard is the exception). Negative Block increases damage taken. If Aegis also applies, only the higher value counts. Elemental attacks, damage over time, reflected damage and true damage bypass Block."}},
 	# 411（作者 11-28）：庇护减攻击里的非真实物理和火冰雷伤害；固定值、只取最高，和格挡取较高的一个
 	"庇护": {"text": "每次物理、火焰、冰霜或雷电攻击减少固定伤害，最低减至零。多个来源只取最高值。与格挡同时生效时取较高值。持续伤害、反伤和真实伤害无视庇护。", "en": {"name": "Aegis", "text": "Reduces each Physical, Fire, Ice or Lightning attack by a flat amount, down to zero. Only the highest source counts. If Block also applies, use the higher value. Damage over time, reflected damage and true damage bypass Aegis."}},
 	"护甲": {"text": "开战时充满，优先于生命承受伤害。护甲不会自行恢复。中毒和流血无视护甲。", "en": {"name": "Armor", "text": "Armor starts full and absorbs damage before you lose Health. It doesn't regenerate on its own. Poison and Bleed bypass it."}},
@@ -372,7 +372,8 @@ static func est_width(text: String, size: int = BODY_SIZE) -> float:
 	var plain := strip_bbcode(text)
 	var w := 4.0 if plain != "" else 0.0     # 留一点余量，估短了会折出单独一个字
 	for i in plain.length():
-		w += float(size) if plain.unicode_at(i) >= 0x2E80 else float(size) * 0.6
+		var c := plain.unicode_at(i)
+		w += float(size) if c >= 0x2E80 or c == 0xD7 else float(size) * 0.6     # ×（U+00D7）在中文字体里是全宽
 	return w
 
 
@@ -621,6 +622,8 @@ static func _scheduled(rule: AbilityRule) -> bool:
 
 ## 145：节奏那半句。自发的「每 N 秒」，别的扳机带冷却「每 N 秒最多一次」，没冷却为空
 static func cadence_text(rule: AbilityRule) -> String:
+	if rule.cadence is EveryNthFire:
+		return (rule.cadence as EveryNthFire).describe()     # HOUR-ITEM-01
 	var cd := rule.cadence as CooldownCadence
 	if cd == null:
 		return ""

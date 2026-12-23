@@ -1,0 +1,21 @@
+{
+  "id": "bag_star_ruler",
+  "display_name": "经尺",
+  "display_names": {
+    "en": "Star Ruler"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111"
+  ],
+  "material": "leather",
+  "is_bag": true,
+  "rarity": 2,
+  "tags": [
+    "no_random_source"
+  ]
+}

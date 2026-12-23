@@ -38,6 +38,7 @@
   ],
   "loot_chance": {
     "wolf_shank": 0.5,
-    "wolf_heart": 0.3
+    "wolf_heart": 0.3,
+    "pet_ember_pup": 0.05
   }
 }

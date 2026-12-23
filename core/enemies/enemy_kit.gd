@@ -47,8 +47,8 @@ static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool =
 		board.set_meta(WILD_META, true)
 	var seq := 0
 	for pair in order:
-		var def: ItemDef = pair[0]
 		var entry: Dictionary = pair[1]
+		var def := MimicWeapon.def_of(pair[0], entry, items)     # ELITE-01：仿剑客学来的那把
 		seq += 1
 		var inst := ItemInstance.create_preview(def, int(entry.get("rot", 0)), seq) if preview else ItemInstance.create(def, int(entry.get("rot", 0)))
 		CrystalRoll.restore(inst, entry)     # 246 补充二：魔晶石剩几次跟着内容
@@ -144,8 +144,20 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_stamina(spec, content)
 	scale_damage(spec, content)
 	scale_speed(spec, content)
+	apply_traits(spec, def)
 	apply_reinforce(spec, content)
 	GuardianReserve.configure_spec(spec, content)
+	if def.id == &"mycelium_mother":     # MAP04-C
+		spec.mother_revive = true
+	elif def.id == &"counterweight_colossus":
+		spec.colossus = true
+	elif def.id == &"white_elk":     # MAP05-D
+		for it: CompiledItem in spec.items:
+			if it.def_id == &"elk_king_antler":
+				spec.elk_antler = it.source_uid
+				break
+	elif def.id == &"frost_crown":
+		spec.frost_crown = true
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)
@@ -156,6 +168,15 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		spec.clock_vent_valves = ClockVent.valid_valve_uids(spec)
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
+	if def.id == ThunderFall.BOSS:
+		spec.thunder_damage = ThunderFall.damage_of(spec)
+	elif def.id == BeatClash.ENEMY:     # ELITE-01
+		spec.beat = true
+	elif def.id == OreCarts.ENEMY:
+		spec.ore_cart = StatMath.from_float(OreCarts.FIRST * float(content.get(DMG_MULT, 1.0)))
+	elif def.id == MimicWeapon.ENEMY:
+		spec.mimic = true
+		spec.mimic_of = MimicWeapon.learned_in(content, items)
 	return spec
 
 
@@ -169,6 +190,17 @@ static func _pendulum_reverse_of(content: Dictionary) -> bool:
 
 ## 360 A12：守卫还活着，首领带着增援 —— 那份一局的 buff 的战斗规则并到首领身上（和套装规则同一条路）。打赢守卫时内容里的这一条就撤了
 const REINFORCE_KEY := "reinforce"
+
+
+## HOUR-ENEMY-01：自带的本事（[member EnemyDef.traits]）—— 规则并到单位上，名字与说明进特殊能力和 buff 栏
+static func apply_traits(spec: CombatantSpec, def: EnemyDef) -> void:
+	if spec == null or def == null:
+		return
+	for id in def.traits:
+		var buff := reinforce_buff({"buff": String(id)})
+		if buff != null:
+			spec.set_rules.append_array(buff.rules)
+			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], buff.summary()))
 
 
 static func apply_reinforce(spec: CombatantSpec, content: Dictionary) -> void:

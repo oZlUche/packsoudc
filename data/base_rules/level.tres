@@ -178,6 +178,13 @@ cards = {
 "qual": false,
 "role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
 },
+"card_brutus_harden": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
+},
 "card_brutus_haul": {
 "character": "brutus",
 "kind": "explore",
@@ -226,13 +233,6 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
-},
-"card_brutus_harden": {
-"character": "brutus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
 },
 "card_brutus_recover": {
 "character": "brutus",
@@ -301,6 +301,23 @@ cards = {
 "card_carry": {
 "kind": "explore"
 },
+"card_collector_catalog": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
+"weight": 85
+},
+"card_collector_opening": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
+"weight": 95
+},
 "card_crit_chance": {
 "kind": "stat",
 "requires": "weapon"
@@ -326,6 +343,78 @@ cards = {
 "once": true,
 "requires": "element"
 },
+"card_gambler_alternate": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连续两手换一种玩法，后一手猜中时，额外获得金币上限5%的金币。每张地图最多3次。"
+},
+"card_gambler_boost": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "从下一手起，押金币和体力猜中时，净赚的金币变为1.25倍。"
+},
+"card_gambler_flip": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "赌输赢的战斗播放到一半之前，可以改押另一边，每手一次。改押后猜中只赚一半。押道具时不能用。从下一手起可用。"
+},
+"card_gambler_grit": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每输一手，此后每战开场获得6点临时护甲，最多30点。"
+},
+"card_gambler_high": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押4点体力、4件道具，金币上限变为最初的3倍多。每手最多押2件蓝色道具，其中1件可以换成紫色。本趟最多赢得1件紫色道具。",
+"when": "gambler_high"
+},
+"card_gambler_learn": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每手分出胜负得2点基础经验，猜中再加2点。"
+},
+"card_gambler_raise": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押3点体力、3件道具，金币上限变为最初的2倍。可以押蓝色道具，每手1件。",
+"when": "gambler_raise"
+},
+"card_gambler_step": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "赌赶路步数用完、只差1步时，可以多走1步，每手一次。从下一手起可用。"
+},
+"card_gambler_streak": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每连续猜中一手，武器直接伤害提高4个百分点，不设上限。输掉任何真实赌注就清零。"
+},
+"card_gambler_swap": {
+"character": "gambler",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "猜大小揭晓后，可以把件数多算或少算1件，每手一次。换成猜中时，净赚最多是押金的一半。只改赌局，不改搜到的东西，押道具时不能用。从下一手起可用。"
+},
 "card_hp_flat": {
 "kind": "stat"
 },
@@ -339,6 +428,20 @@ cards = {
 "qual": false,
 "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
 },
+"card_marcus_array": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "圈内每面盾自身格挡铜至桂冠加1／1／1.5／2／2.5点，每次复选再加0.5点。持有守纪时，连上的盾阵也算圈内。"
+},
+"card_marcus_banner": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "军功牌正上方一格为授勋位。开战时，授勋位上的武器主属性按军功牌铜、银、金、鎏金、桂冠提高10%、15%、20%、25%、30%。"
+},
 "card_marcus_combined": {
 "character": "marcus",
 "kind": "explore",
@@ -346,19 +449,34 @@ cards = {
 "qual": false,
 "role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
 },
-"card_marcus_formation": {
+"card_marcus_cover": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
+"role_text": "军功牌正交对侧为另一件武器或盾牌时，本侧武器直接伤害提高15%。两端都是武器时双方都受益，同件只计一次。"
 },
-"card_marcus_relay": {
+"card_marcus_cross": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
+"role_text": "军功牌所在的行和列延伸到棋盘边，线上的武器获得当前军功圈加成的一半；与原圈重叠时取高。"
+},
+"card_marcus_discipline": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "整组盾里只要有一面贴牌，副盾计入比例由40%改为80%，并以最强贴牌盾自身格挡的120%保底，与组值取高。与贴牌盾直接或间接共边相连的盾都算圈内。后续普通升级可选盾墙。"
+},
+"card_marcus_each": {
+"after": "card_marcus_banner",
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "需要旗手。授勋位上的非武器也按同档授勋与留勋，每次复选非武器再加5个百分点。"
 },
 "card_marcus_fit": {
 "character": "marcus",
@@ -367,6 +485,13 @@ cards = {
 "qual": false,
 "role_text": "连续自主发动不同武器，后者每层返还实付耐力的5%。"
 },
+"card_marcus_formation": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
+},
 "card_marcus_hold": {
 "character": "marcus",
 "kind": "explore",
@@ -374,12 +499,48 @@ cards = {
 "qual": false,
 "role_text": "每次实际格挡后，每层恢复格挡量10%的耐力。庇护不计。"
 },
+"card_marcus_line": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "实际格挡量的40%储为反攻，储至有效格挡的200%时自动释放，或由下一次武器命中提前释放，造成等于储备的普通物理伤害。不耗耐、不算轮击、不连锁。庇护、护甲、闪避不积累。"
+},
 "card_marcus_march": {
 "character": "marcus",
 "kind": "explore",
 "max": 5,
 "qual": false,
 "role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
+},
+"card_marcus_merit": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "军功牌正上方一格为授勋位。每次晋阶，授勋位上的武器主属性留下提高，银、金、鎏金、桂冠依次为7.5%、10%、12.5%、15%，本趟内挪动也保留。授勋位空着时，之后每胜补发一笔。"
+},
+"card_marcus_opening": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
+},
+"card_marcus_rearguard": {
+"after": "card_marcus_discipline",
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "需要守纪。与阵内盾共边的武器获得军功牌当前阶的完整原生圈增益，不传授勋或贴牌资格。"
+},
+"card_marcus_relay": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
 },
 "card_marcus_relay_rotation": {
 "after": "card_marcus_relay",
@@ -396,13 +557,6 @@ cards = {
 "qual": false,
 "role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
 },
-"card_marcus_opening": {
-"character": "marcus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
-},
 "card_marcus_steady": {
 "character": "marcus",
 "kind": "explore",
@@ -410,12 +564,27 @@ cards = {
 "qual": false,
 "role_text": "与军功牌共边的每件武器，本战首次直接攻击每层提高10%伤害。"
 },
+"card_marcus_upkeep": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "每携带一种不同的武器或盾牌，所有装备的主属性提高2%，每次复选每种再加2个百分点。同名只计一次。"
+},
 "card_marcus_veteran": {
 "character": "marcus",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "本趟每首次击败一个敌种，最大生命增加2%，精英增加3%，首领增加5%。已击败的敌种也计入，同种只计一次。"
+},
+"card_marcus_wall": {
+"after": "card_marcus_discipline",
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
 },
 "card_mechanist_amplify": {
 "after": "card_mechanist_train",
@@ -727,6 +896,62 @@ cards = {
 },
 "card_stamina_pct": {
 "kind": "stat"
+},
+"card_tamer_both": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "带走幼崽以后，仍可从这场的战利品里拿走一件。"
+},
+"card_tamer_cage": {
+"character": "tamer",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "兽栏外的宠物计重减少一半。"
+},
+"card_tamer_fed": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "本趟每带走一只幼崽，所有宠物直接伤害加百分之四。选牌前带走的也算。可以重复选择。"
+},
+"card_tamer_lead": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "棋盘上位置最高的宠物是头狼，同高取靠左的一只。它每次自主出手，其余宠物的冷却各推进自身间隔的百分之十。"
+},
+"card_tamer_litter": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "互相占住伙伴格的两只宠物，直接伤害各加百分之十。可以重复选择。"
+},
+"card_tamer_lone": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "棋盘上只有一只宠物时，它的直接伤害变为三倍，并视为自己的伙伴格已被占住。"
+},
+"card_tamer_mixed": {
+"character": "tamer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "伙伴格也认武器。宠物按自己的配合效果生效，武器当作那只伙伴。"
+},
+"card_tamer_whistle": {
+"character": "tamer",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "所有宠物首次出手提前零点四秒，最早为开战时。最多三次。"
 },
 "card_vitality": {
 "kind": "explore"

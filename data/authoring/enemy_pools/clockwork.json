@@ -59,6 +59,37 @@
         "elite"
       ],
       "min_danger": 1
+    },
+    {
+      "enemy": "winding_doll",
+      "weight": 2.0,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "mirror_automaton",
+      "weight": 1.5,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "oil_thief",
+      "weight": 1.5,
+      "node_types": [
+        "battle"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "beat_keeper",
+      "weight": 2.0,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

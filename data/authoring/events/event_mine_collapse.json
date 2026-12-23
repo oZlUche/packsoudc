@@ -1,0 +1,70 @@
+{
+  "id": "event_mine_collapse",
+  "title": "塌了一半的巷道",
+  "titles": {
+    "en": "The Half-Collapsed Drift"
+  },
+  "text": "支柱歪着，还撑得住一个人。里头有矿，外头有木头，拿了木头，里头就别想了。",
+  "texts": {
+    "en": "The props lean, but they'll still hold one person. There's ore inside and timber outside. Take the timber, and you can forget about the inside."
+  },
+  "options": [
+    {
+      "label": "爬进去挖（体力 −{spend_vitality_amount}，{item:rootsilver_ore} ×{give_item_count}）",
+      "labels": {
+        "en": "Crawl in and dig (Vitality −{spend_vitality_amount}, {item:rootsilver_ore} ×{give_item_count})"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "give_item",
+          "item": "rootsilver_ore"
+        },
+        {
+          "type": "say",
+          "text": "头顶落了一阵碎石，你护着脑袋把矿撬了出来。",
+          "texts": {
+            "en": "Grit rains down from above. You shield your head and pry the ore loose."
+          }
+        }
+      ]
+    },
+    {
+      "label": "拆下松掉的支柱（倒计时 −{pass_time_actions}，木材料 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Pull out the loose props (Countdown −{pass_time_actions}, timber ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "worked_wood",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "最后一根支柱拆下来时，里头塌了个严实。拆下来的木头倒是挺干的。",
+          "texts": {
+            "en": "As the last prop comes out, the inside caves in for good. The timber you pulled is dry, at least."
+          }
+        }
+      ]
+    },
+    {
+      "label": "不进去",
+      "labels": {
+        "en": "Stay out"
+      }
+    }
+  ]
+}

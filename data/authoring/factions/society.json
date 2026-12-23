@@ -115,6 +115,33 @@
       "texts": {
         "en": "Hand in herbs: {n}"
       }
+    },
+    {
+      "goal": "carry_kinds",
+      "params": {
+        "ids": [
+          "fire_crystal_low",
+          "fire_crystal",
+          "fire_crystal_high",
+          "ice_crystal_low",
+          "ice_crystal",
+          "ice_crystal_high",
+          "lightning_crystal_low",
+          "lightning_crystal",
+          "lightning_crystal_high"
+        ],
+        "per": "item"
+      },
+      "u": 20,
+      "name": "辨色",
+      "names": {
+        "en": "Reading Hues"
+      },
+      "text": "带出 {n} 枚元素晶石",
+      "texts": {
+        "en": "Bring back {n} elemental crystals"
+      },
+      "fresh": true
     }
   ]
 }

@@ -1,0 +1,59 @@
+{
+  "id": "flywheel",
+  "display_name": "飞轮",
+  "display_names": {
+    "en": "Flywheel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 10,
+  "value": 32,
+  "tags": [
+    "component",
+    "part",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_mods": [
+      {
+        "mode": "MULT",
+        "amount": 20.0
+      },
+      {
+        "stat": "haste",
+        "mode": "MULT",
+        "amount": -10.0
+      }
+    ]
+  }
+}

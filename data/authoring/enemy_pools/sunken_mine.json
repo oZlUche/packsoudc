@@ -1,0 +1,199 @@
+{
+  "id": "sunken_mine",
+  "display_name": "沉根矿井敌池",
+  "entries": [
+    {
+      "enemy": "tusk_boar",
+      "weight": 1.2,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "ooze",
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "small_ooze",
+      "weight": 0.8,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "cave_bear",
+      "weight": 0.8,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "shell_crab",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "spore_drifter",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "collapse_miner",
+      "weight": 0.6,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "collapse_miner",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "cave_bear",
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "glacier_giant",
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "mycelium_mother",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "counterweight_colossus",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "ore_hauler",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "board": [
+        5,
+        3
+      ],
+      "stat_scale": {
+        "max_hp": 1.15
+      },
+      "rarity_cap": 1,
+      "weapon_rarity_cap": 0,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 1,
+      "item_count": [
+        3,
+        4
+      ],
+      "board": [
+        6,
+        4
+      ],
+      "stat_scale": {
+        "max_hp": 1.5
+      },
+      "bag_count": [
+        2,
+        2
+      ],
+      "rarity_cap": 2,
+      "weapon_rarity_cap": 1,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 2,
+      "item_count": [
+        4,
+        6
+      ],
+      "board": [
+        6,
+        5
+      ],
+      "stat_scale": {
+        "max_hp": 1.9,
+        "block": 1.25
+      },
+      "bag_count": [
+        2,
+        3
+      ],
+      "weapon_rarity_cap": 2,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 3,
+      "item_count": [
+        6,
+        8
+      ],
+      "board": [
+        8,
+        6
+      ],
+      "stat_scale": {
+        "max_hp": 2.4,
+        "block": 1.75
+      },
+      "bag_count": [
+        3,
+        4
+      ],
+      "weapon_rarity_cap": 3
+    }
+  ],
+  "strength_rule": {
+    "type_bonus": {
+      "elite": 1,
+      "core": 1
+    },
+    "by_scale": {
+      "large": 1
+    },
+    "steps_per_tier": 10,
+    "searches_per_tier": 4
+  },
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "shield",
+      "remedy",
+      "food",
+      "part"
+    ]
+  },
+  "combat_types": [
+    "battle",
+    "elite",
+    "core"
+  ]
+}

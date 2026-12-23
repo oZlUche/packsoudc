@@ -78,7 +78,19 @@ func open(payload: Dictionary) -> void:
 		return d != null and (d.accepts_offering(inst.def) or EarthHeavenPerk.can_compress(flow.run, inst)) and _altar_open() and not inst.is_locked_by_player()     # 230：锁住的不献
 	_table.changed.connect(_refresh)
 	run.faith_power.changed.connect(func(_id: StringName, _p: int): _refresh())
+	var field := FieldBagModule.of(run)
+	if field != null:
+		field.prayed.connect(_prayed)     # BAG-FIELD-01：行愿袋挑好了赐福
 	_refresh()
+
+
+## 行愿袋赐福落定：台上的东西先回背包，和神坛自己的赐福一样收屏
+func _prayed(line: String) -> void:
+	for inst in _table.items().duplicate():
+		take_back((inst as ItemInstance).uid)
+	say(line)
+	flow.save()
+	flow.close_altar()
 
 
 #region 公开动作
@@ -323,6 +335,11 @@ func _add_convert_row() -> void:
 		pick.item_selected.connect(func(_i: int): _label_convert(b))
 	_label_convert(b)
 	_actions_box.add_child(arow)
+
+
+## P07-1N：这块神坛屏所在的点（预览核对用；没有 = -1）
+func altar_node_id() -> int:
+	return _node.id if _node != null else -1
 
 
 ## P07-1N：下拉里现在选的那位

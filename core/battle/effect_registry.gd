@@ -31,6 +31,8 @@ const CADENCES := {
 	&"cooldown": "res://core/battle/cadences/cooldown_cadence.gd",
 	# 175：法杖轮读（单次冷却 + 总冷却）
 	&"cycle": "res://core/battle/cadences/cycle_cadence.gd",
+	# HOUR-ITEM-01：每出手 N 次（只数主动出手）
+	&"every_nth_fire": "res://core/battle/cadences/every_nth_fire.gd",
 }
 
 ## 消耗与条件同层：两者失败行为一致，都是跳过效果但不退还冷却。
@@ -53,6 +55,9 @@ const COSTS := {
 const COMBAT_EFFECTS := {
 	&"deal_damage": "res://core/battle/effects/deal_damage.gd",
 	&"change_resource": "res://core/battle/effects/change_resource.gd",
+	# TAMER-02：这件的下一次出手提前；角色获得【护甲】
+	&"hasten_item": "res://core/battle/effects/hasten_item.gd",
+	&"gain_armor": "res://core/battle/effects/gain_armor.gd",
 	&"apply_status": "res://core/battle/effects/apply_status.gd",
 	&"remove_status": "res://core/battle/effects/remove_status.gd",
 	# 130：把目标身上一种状态的层数换成另一种

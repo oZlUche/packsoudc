@@ -29,6 +29,8 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.CHEST: "res://ui/game/chest_screen.gd",     # 154：宝箱（叠层；不画地上 —— 开锁时只看箱子）
 	GameFlow.Screen.FORGE: "res://ui/game/forge_screen.gd",     # 175：铸炉（叠层）
 	GameFlow.Screen.RANSOM: "res://ui/game/ransom_screen.gd",     # 256：求饶的天平（叠层）
+	GameFlow.Screen.MESSENGER: "res://ui/game/messenger_screen.gd",     # P06-1：信使托付（叠层）
+	GameFlow.Screen.FIRE: "res://ui/game/fire_screen.gd",     # MAP05-B：火堆（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -74,7 +76,7 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE,
 ]
 
 
@@ -326,11 +328,24 @@ func overlay() -> GameScreen:
 ## 101 第 5 刀：接线在这边 —— [GameFlow] 只发 [signal GameFlow.run_changed] 并提供 [method GameFlow.faith_status]，不认识 ui
 func _on_run_changed(state: RunState) -> void:
 	HeartBreak.owed = 0
+	if is_instance_valid(_heart_break):     # 换局 / 回主菜单：还在演的劈心一起摘掉（落点体力条也要没了）
+		_heart_break.skip()
+	_heart_break = null
 	if state != null and not state.vitality.changed.is_connected(_on_vitality_changed):
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
+	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
+		var kits := KitModule.of(state)
+		var field := FieldBagModule.of(state)
+		var line := field.tip_line(inst) if field != null else ""
+		return line if line != "" else (kits.tip_line(inst) if kits != null else "")
+	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+func _tooltip_flesh(inst: ItemInstance) -> Dictionary:
+	return BruteRagePerk.tip_row(flow.run, inst, flow.sell_ratio()) if flow != null and flow.run != null else {}
 
 
 func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:
@@ -588,10 +603,10 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 	else:
 		_drop_overlay()
 		_drop_minimized()     # 换了屏（走了一步、结算……）：藏着的那一屏也过期了
-	if _base != null and _base.screen == screen:
+	if _base != null and _base.screen == screen and not bool(payload.get("rebuild", false)):
 		_base.refresh()
 		return
-	if _base != null:
+	if _base != null:     # QA-Action-Ledger ten-write：payload 带 rebuild = 这一局整个换过（写档没成功退回），同一屏也得重造
 		_base.queue_free()
 		_base = null
 	_base = _make(screen, payload)

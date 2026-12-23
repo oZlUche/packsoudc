@@ -62,7 +62,7 @@ static func tx(key: String) -> String:
 
 ## 万神院给不给目录：营地那一页、候选开关开着、至少一个身份能演练
 static func open(flow: GameFlow) -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial and not rows(flow).is_empty()
+	return flow != null and flow.settings != null and flow.settings.p07_faith_runs and not rows(flow).is_empty()
 
 
 ## 目录里的行（只列演练接好了的身份）：`{id, name, line, tags: Array[String]}`，按 [constant IDS]

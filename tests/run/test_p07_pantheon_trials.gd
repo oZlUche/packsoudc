@@ -13,7 +13,7 @@ static func _flow() -> GameFlow:
 	f.items.load_dir()
 	f.meta = MetaState.new()     # 构造：空账号
 	f.settings = GameSettings.new()
-	f.settings.earth_trial = true
+	f.settings.p07_faith_runs = true
 	return f
 
 
@@ -35,7 +35,7 @@ static func run_ready(t: TestCase) -> void:
 	t.eq([T.ready_ids(f), T.open(f)], [[] as Array[String], false], "全都开不了：初次不给入口")
 	f.items = items
 	f.faith_defs = defs
-	f.settings.earth_trial = false
+	f.settings.p07_faith_runs = false
 	t.check(not T.open(f) and T.ready_ids(f).is_empty(), "候选关着：两项都不能开，不给入口")
 	t.check(not T.ready(null, T.EARTH) and not T.ready(f, T.SUN) and not T.ready(_flow(), "sun.other"), "没有流程 / 候选关着 / 不认识的项：不算")
 	t.eq(P07TrialPickerEntries.all(f.items).map(func(e: Dictionary) -> String: return String(e["id"])), [T.EARTH], "T06 自己的入口仍只给大地（不开新注册表）")

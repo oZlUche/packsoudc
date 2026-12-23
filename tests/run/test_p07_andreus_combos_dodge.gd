@@ -96,14 +96,14 @@ static func run_rat(t: TestCase) -> void:
 	t.eq(s["rat_count"], 0, "calls, extras and counters do not count")
 	s = _me(s, "u", {"paid": false})["state"]
 	t.eq(s["rat_count"], 0, "an unpaid attack does not count")
-	var times := [0, 5, 10, 20, 39, 40, 41, 42]
 	var fired: Array = []
-	for i in times.size():
-		var r := _me(s, "r%d" % i, {"t": times[i], "hit": false})
+	for i in 8:
+		var r := _me(s, "r%d" % i, {"t": 5 * i, "hit": false})
 		s = r["state"]
 		fired.append([r["res"]["counted"], r["res"]["rat_fired"]])
-	t.eq(fired, [[true, false], [true, false], [true, true], [false, false], [false, false], [true, false], [true, false], [true, true]],
-		"three at once (no first wait), then nothing counts until 3 s after the trigger")
+	t.eq(fired, [[true, false], [true, false], [true, true], [true, false], [true, false], [true, true], [true, false], [true, false]],
+		"no wait after a trigger: six quick attacks refill twice")
+	t.eq([s["rat_fired"], s["layers"]], [2, 2], "two refills, one stack each")
 	var many := D.fresh({"rat": 2})
 	for i in 12:
 		many = _me(many, "q%d" % i, {"t": 40 * i})["state"]

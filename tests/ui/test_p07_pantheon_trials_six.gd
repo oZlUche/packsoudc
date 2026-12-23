@@ -279,7 +279,7 @@ static func frame_a2_edges(t: TestCase, root: Window) -> void:
 	t.check(p.listed == Flow.SIX and p.row_keys.has(SUN) and p.row_keys.has(SKILL) and p.selected == BRUTE, "恢复资格后刷新：日神、技巧按编号回到原位，选中不跳")
 	# 全空
 	x = p.go_to(NATURE)
-	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
 	if x != null:
 		_leave(x, 0)
 		Flow._gone(x)
@@ -289,7 +289,7 @@ static func frame_a2_edges(t: TestCase, root: Window) -> void:
 	p.back_key.pressed.emit()
 	Flow._gone(p)
 	t.check(w.visible and w.practice == null, "回目录")
-	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
 	flow.faith_defs = defs
 	Picker._mute(root, false)
 	Groups._done(d)

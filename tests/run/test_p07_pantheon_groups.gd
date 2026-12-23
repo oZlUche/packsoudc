@@ -11,11 +11,11 @@ static func run_members(t: TestCase) -> void:
 	var all: Array = []
 	for g in G.GROUPS:
 		all.append_array(G.MEMBERS[g])
-	var want: Array = Array(P07PantheonPlay.IDS) + Array(G.EXTRA)
+	var want: Array = Array(P07PantheonPlay.IDS) + Array(G.EXTRA) + Array(P07PantheonMarcus.IDS)     # L1-23：角色组并列马库斯两项
 	all.sort()
 	want.sort()
-	t.eq(all, want, "两组合起来 = 目录五项 + A2 五项")
-	t.eq(G.GROUPS.map(func(g: StringName) -> int: return (G.MEMBERS[g] as Array).size()), [6, 4], "神明六项、角色四项")
+	t.eq(all, want, "两组合起来 = 目录五项 + A2 五项 + L1-23 两项")
+	t.eq(G.GROUPS.map(func(g: StringName) -> int: return (G.MEMBERS[g] as Array).size()), [6, 6], "神明六项、角色四项 + L1-23 马库斯两项")
 	for id in want:
 		var n := G.GROUPS.filter(func(g: StringName) -> bool: return (G.MEMBERS[g] as Array).has(id)).size()
 		t.eq(n, 1, "%s 只在一组" % id)
@@ -32,6 +32,8 @@ static func run_extras(t: TestCase) -> void:
 	flow.meta = MetaState.new()     # 构造：空账号（L1-06 五项的标签只读它）
 	flow.settings = GameSettings.new()
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_encounter = true
 	for id in G.EXTRA:
 		t.check(G.extra_ready(flow, id), "%s：能演练" % id)
 	t.check(not G.extra_ready(flow, P07PantheonPlay.EARTH) and not G.extra_ready(null, G.STAR), "不是 A2 的项 / 没有流程：不算")
@@ -54,6 +56,8 @@ static func run_extras(t: TestCase) -> void:
 	t.check(not G.extra_ready(flow, G.SKILL) and not G.all_rows(flow).any(func(r: Dictionary) -> bool: return StringName(String(r["id"])) == G.SKILL), "技巧神定义没了：让手不列")
 	t.eq(G.rows(flow, G.GODS).map(func(r: Dictionary) -> String: return String(r["id"])).has("skill"), false, "神明组也不列")
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_encounter = false
 	t.check(not G.open(flow), "候选开关关着：不给目录")
 
 

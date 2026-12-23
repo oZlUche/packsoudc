@@ -31,10 +31,14 @@ const FIGHT_ART := "res://assets/ui/battle/"
 const FIGHT_HIT := Rect2(22, 10, 156, 108)
 var _why: Label
 var _marcus_opening: Label
+## MAP04-C：秤砣巨像的称包敌情（现在超重几档、它会多多少护甲），放下东西立刻跟着变
+var _colossus_note: Label
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
 var _slip_btn: Button = null
+## COLLECTOR-03 收藏家【私人商店】
+var _shop_btn: Button = null
 ## 256：偷袭（安德烈乌斯）的平石键（作者 15:49 定稿：和「退回」同一种四态整图 `battle/ambush_key*`，字由代码写）
 var _ambush_btn: IconButton = null
 const AMBUSH_ART := "battle/ambush_key"
@@ -43,6 +47,11 @@ const AMBUSH_ART := "battle/ambush_key"
 var _retreat_btn: IconButton = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
+## P07-L1-16：「逃跑 N%」键（用「退回」的石键图）、建页时的样子（确认时原样交回）、共享次数那一行
+var _escape_btn: IconButton = null
+var _escape_view: Dictionary = {}
+var _chances: Label = null
+const ESCAPE_FONT := 15
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
 const RemedyPolicy := preload("res://core/run/skills/remedy_policy.gd")
 var _remedy: Button
@@ -50,8 +59,24 @@ var _threshold := 0
 var _belt_row: HBoxContainer = null
 var _hunt_btn: Button = null     # P07-L1-03
 var _hunt_page: Control = null
+## P07-L1-17：「偷取」键、按下时那一页的样子、选物那一块
+var _steal_btn: Button = null
+var _steal_view: Dictionary = {}
+var _theft_page: Control = null
+var _chaos_btn: Button = null     # P07-L1-18
+var _chaos_view: Dictionary = {}
+var _ten_feint_btn: Button = null     # P07-L1-18 A2
+var _ten_rush_btn: Button = null
+var _ten_note: P07AndreusTenNote = null
+## 对手棋盘到这么多行，棋盘下面就放不下「前 4 秒」那一行了
+const TALL_ENEMY := 6
+var _four: P07FourSecondPanel = null     # P07-L1-22 A2
+var _save_note: Label = null     # QA-Action-Ledger ten-write
+var _save_box: PanelContainer = null
 var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
+var _yield_btn: Button = null     # P07-L1-12
+var _yield_page: Control = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -93,6 +118,10 @@ func open(payload: Dictionary) -> void:
 	_enemy_strip.use_inlay(true, StatsStrip.ORDER_ENEMY)
 	_enemy_strip.tip = tip
 	_left.add_child(_enemy_strip)
+	_colossus_note = _wrapped("", 13, UiTheme.INK, WHY_W)
+	_colossus_note.name = "ColossusWeigh"
+	_colossus_note.visible = false
+	_left.add_child(_colossus_note)
 
 	_lane = PrebattleLane.new()
 	_lane.center_on = _overlay_frame
@@ -141,6 +170,17 @@ func open(payload: Dictionary) -> void:
 	_why.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_why_note.add_child(_why)
 	buttons.add_child(_why_note)
+	# QA-Action-Ledger ten-write：写档没成功的那一句，写在同样的便条上（平时不占地方）
+	_save_box = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 12, 18, 12, 8)
+	UiTheme.apply_tone(_save_box, UiTheme.PANEL_SUMMARY_NOTE)
+	_save_box.name = "SaveNoteBox"
+	_save_box.visible = false
+	_save_note = _wrapped("", 13, UiTheme.INK_WARN, WHY_W)
+	_save_note.name = "SaveNote"
+	_save_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_save_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_save_box.add_child(_save_note)
+	buttons.add_child(_save_box)
 	# 093（蛮神 3 级）：信仰级效果给的额外动作。188 补充一：一条效果可以给几个（耗体力 / 耗信力立即击败），不够的灰着、写原因
 	var altar := AltarModule.of(flow.run)     # 101：信仰级效果在神坛模块里取
 	for p in (altar.perks() if altar != null else []):
@@ -162,17 +202,83 @@ func open(payload: Dictionary) -> void:
 		_sun_btn = _button(_sun_label(), func(): open_sun_pick(), 14)
 		_sun_btn.name = "SunRunKey"
 		buttons.add_child(_sun_btn)
+	# P07-L1-12：本趟接受了技巧「让手」—— 多一枚「让手」键，按下弹选择（选一件让出、一件接手）
+	if P07SkillYieldRun.pick_open(flow.run):
+		_yield_btn = _button(_yield_label(), func(): open_yield_pick(), 14)
+		_yield_btn.name = "YieldKey"
+		buttons.add_child(_yield_btn)
 	# 136：脱身（安德烈乌斯）：这一场不打。166 补充一：主动技能藏着时不建
 	var slip := flow.slip_skill()
 	if slip != null and not RunSkills.ACTIVE_HIDDEN:
 		_slip_btn = _button("", func(): slip_battle(), 14)
 		_slip_btn.tooltip_text = slip.describe()
 		buttons.add_child(_slip_btn)
+	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「谈判过关」（不够条件灰着、写原因）
+	if MerchantRoute.is_merchant(flow.run):
+		if MerchantRoute.detour_reason(flow.run) == "":
+			_detour_btn = _button(MerchantRoute.tx("detour") % MerchantRoute.detour_cost(flow.run), func(): detour(), 14)
+			_detour_btn.name = "MerchantDetour"
+			_detour_btn.tooltip_text = MerchantRoute.tx("detour_tip")
+			buttons.add_child(_detour_btn)
+		var pass_why := MerchantRoute.pass_reason(flow.run)
+		if pass_why == "" or pass_why in [MerchantRoute.X_PROFIT, MerchantRoute.X_FUNDS]:
+			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.PASS_PRICE, func(): pass_core(), 14)
+			_pass_btn.name = "MerchantPass"
+			_pass_btn.disabled = pass_why != ""
+			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.PASS_PROFIT) + "\n" + \
+				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why) if pass_why != "" else "")
+			buttons.add_child(_pass_btn)
+	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
+	_steal_view = flow.steal_view()
+	if bool(_steal_view.get("shown", false)):
+		_steal_btn = _button(P07TheftSettlement.tx("steal") % int(_steal_view["pct"]), func(): steal_try(), 14)
+		_steal_btn.name = "StealKey"
+		_steal_btn.tooltip_text = P07TheftSettlement.tx("steal_tip")
+		var steal_why := String(_steal_view["why"])
+		if steal_why != "":
+			_steal_btn.disabled = true
+			_steal_btn.tooltip_text = steal_why
+		buttons.add_child(_steal_btn)
+	# P07-L1-18：趁乱脱身 —— 持牌、偷到并整理回原页后试一次（不耗次数），和耗 1 次的溜走分开
+	_chaos_view = flow.chaos_view()
+	if bool(_chaos_view.get("shown", false)):
+		_chaos_btn = _button(P07AndreusTen.tx("chaos_key") % int(_chaos_view["pct"]), func(): chaos_try(), 14)
+		_chaos_btn.name = "ChaosKey"
+		_chaos_btn.tooltip_text = P07AndreusTen.tx("chaos_line") % [int(_chaos_view["cells"]), int(_chaos_view["weight"]),
+			int(_chaos_view["capacity"])]
+		var chaos_why := String(_chaos_view["why"])
+		if chaos_why != "":
+			_chaos_btn.disabled = true
+			_chaos_btn.text = P07AndreusTen.tx("chaos_name")     # 还不能按：不写概率
+			_chaos_btn.tooltip_text = P07AndreusTen.chaos_why_text(chaos_why)
+		buttons.add_child(_chaos_btn)
+	# P07-L1-18 A2：假退迎战 —— 持牌就给（普通迎战、偷后迎战、偷取失手后都可），前两次来袭必闪，与偷袭互斥，不扣次
+	if P07AndreusTen.holds(flow.run, P07AndreusTen.FEINT) and not flow.run.events.pending_battle.is_empty():
+		_ten_feint_btn = _button(P07AndreusTen.tx("feint_key"), func(): feint_try(), 14)
+		_ten_feint_btn.name = "TenFeintKey"
+		_ten_feint_btn.tooltip_text = P07AndreusTen.tx("feint_tip")
+		buttons.add_child(_ten_feint_btn)
+	# P07-L1-18 A2：抢先一步 —— 持牌就给，像偷袭一样耗一次：削血改 20%（暗记照加），先出手的那件武器早 1.5 秒
+	if P07AndreusTen.holds(flow.run, P07AndreusTen.RUSH) and not flow.run.events.pending_battle.is_empty():
+		_ten_rush_btn = _button(P07AndreusTen.tx("rush_key"), func(): rush_try(), 14)
+		_ten_rush_btn.name = "TenRushKey"
+		_ten_rush_btn.tooltip_text = P07AndreusTen.tx("rush_tip") % P07AndreusTen.rush_pct(flow.run)
+		var rush_why := ambush_reason()
+		if rush_why != "":
+			_ten_rush_btn.disabled = true
+			_ten_rush_btn.tooltip_text = rush_why
+		buttons.add_child(_ten_rush_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
+	# COLLECTOR-03：收藏家战前也能叫随行商人（雇护卫就在这里）
+	if flow.run != null and flow.run.character_id == &"collector":
+		_shop_btn = _button(UiText.t("role.private_shop"), func(): private_shop(), 14)
+		_shop_btn.name = "PrivateShopKey"
+		_shop_btn.tooltip_text = UiText.t("role.private_shop_tip")
+		buttons.add_child(_shop_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -180,9 +286,36 @@ func open(payload: Dictionary) -> void:
 	var corner := VBoxContainer.new()
 	corner.alignment = BoxContainer.ALIGNMENT_END
 	corner.custom_minimum_size = Vector2(RETREAT_W, 0)
-	if flow.retreat_reason() == "":
+	_escape_view = flow.escape_view()     # P07-L1-16：这一趟的固定战点 —— 「退回」的位置改为「逃跑」
+	if P07EncounterActions.on(flow.run) and P07EncounterActions.has_pool(flow.run):
+		var ch := P07EncounterActions.chances(flow.run)
+		_chances = UiTheme.make_label(P07EncounterActions.tx("chances") % [ch.x, ch.y], 14, UiTheme.INK)
+		_chances.name = "EncounterChances"
+		_chances.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var plate := PanelContainer.new()     # 浅石小格上（不是裸字），同选牌框的标题格
+		plate.theme_type_variation = UiTheme.PANEL_HUD_WELL
+		UiTheme.apply_tone(plate, UiTheme.PANEL_HUD_WELL)
+		plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(_chances)
+		corner.add_child(plate)
+	if bool(_escape_view.get("shown", false)):
+		var sure := bool(_escape_view["sure"])
+		var slip_away := String(_escape_view["act"]) == P07ActionLedger.A_SLIP     # A2：这次偷到了东西 = 保证溜走，耗 1
+		_escape_btn = _make_art_key(RETREAT_ART, P07EncounterActions.tx("slip" if slip_away else "escape") % int(_escape_view["pct"]),
+			P07EncounterActions.tx("slip_tip" if slip_away else ("escape_sure_tip" if sure else "escape_tip")), func(): escape_try())
+		_escape_btn.name = "EscapeKey"
+		_escape_btn.art_label_size = mini(_escape_btn.art_label_size, ESCAPE_FONT)
+		var why := String(_escape_view["why"])
+		if why != "":
+			_escape_btn.disabled = true
+			_escape_btn.tooltip_text = why
+		corner.add_child(_escape_btn)
+	elif flow.retreat_reason() == "":
 		_retreat_btn = _make_art_key(RETREAT_ART, UiText.t("pre.retreat"), UiText.t("pre.retreat_tip"), func(): retreat())
 		corner.add_child(_retreat_btn)
+	if P07EncounterActions.on(flow.run) and narrow() and (_ambush_btn != null or _steal_btn != null or _chaos_btn != null or _ten_feint_btn != null or _ten_rush_btn != null):
+		_fold_actions(corner)     # P07-L1-16 A2：窄屏把偷袭、偷取（L1-17）收进「行动」，逃跑留在原处
 	foot.add_child(corner)
 	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(buttons)
@@ -190,6 +323,22 @@ func open(payload: Dictionary) -> void:
 	mirror.custom_minimum_size = Vector2(RETREAT_W, 0)
 	mirror.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(mirror)
+	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
+	if _ten_note != null:
+		col.add_child(_ten_note)
+	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
+	if _four != null:
+		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
+		if _enemy_view.inventory.size.y >= TALL_ENEMY:
+			_four.make_compact()
+			var head := _hbox(12)
+			_left.add_child(head)
+			_left.move_child(head, _enemy_plate_node.get_index())
+			_enemy_plate_node.reparent(head, false)
+			head.add_child(_four)
+		else:
+			_left.add_child(_four)
+			_left.move_child(_four, _enemy_strip.get_index() - 1)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	var belt := BeltModule.of(flow.run)
@@ -200,6 +349,9 @@ func open(payload: Dictionary) -> void:
 	_fit_duel_panel()
 	_maybe_coach.call_deferred()
 	_unfurl_flag.call_deferred()
+	var waiting := P07TheftSettlement.open_offer(flow.run)
+	if not waiting.is_empty():
+		open_steal_pick(waiting)     # P07-L1-17：偷中了还没选（读档回来）：先选
 
 
 ## 231：进场时「开战」战旗从挂杆往下展开（排版定了再展；灰着的旗不摆）
@@ -279,6 +431,62 @@ func retreat_button() -> IconButton:
 	return _retreat_btn
 
 
+## P07-L1-16：按「逃跑」。成功回地图（人留在点上）；没逃掉直接开战。同一页再按只回第一次的结果。返回结果（键灰着 = 空）
+func escape_try() -> Dictionary:
+	if _escape_btn == null or _escape_btn.disabled:
+		return {}
+	_escape_btn.disabled = true     # 一页只确认一次
+	HudHost.hold_in(get_tree())     # 没逃掉就是开战：同「开战」，顶栏等回放看完再变
+	var res := flow.escape_battle(_escape_view)
+	if not bool(res.get("ok", false)) or String(res.get("outcome", "")) != P07ActionLedger.O_BATTLE:
+		HudHost.release_in(get_tree(), false)
+	if String(res.get("why", "")) == P07EncounterActions.X_SAVE:
+		_escape_btn.disabled = false     # QA-Action-Ledger：没写成档、已放回原样，这一页还能原样再按
+	return res
+
+
+## P07-L1-16 A2：按字号折算后的版面宽比这窄就把行动收进一个键（画面宽固定 1600 起：大字号 1600 / 1.25 = 1280 算窄）
+const NARROW_W := 1400.0
+var _actions: P07EncounterActionsMenu = null
+
+
+func narrow() -> bool:
+	var w := get_viewport_rect().size.x if is_inside_tree() else float(DisplayServer.window_get_size().x)
+	return w / maxf(UiTheme.text_scale, 0.01) < NARROW_W
+
+
+## 「行动 2/3」：随机应变那一行让位给它，偷袭进它的列表；逃跑 / 溜走留在角上（两块棋盘、两排属性签不动）
+func _fold_actions(corner: VBoxContainer) -> void:
+	var ch := P07EncounterActions.chances(flow.run)
+	_actions = P07EncounterActionsMenu.new(P07EncounterActions.tx("actions") % [ch.x, ch.y], P07EncounterActions.tx("actions_tip"))
+	if _chances != null:
+		_chances.get_parent().visible = false
+	_actions.hold(_steal_btn)
+	_actions.hold(_chaos_btn)     # P07-L1-18
+	_actions.hold(_ten_feint_btn)
+	_actions.hold(_ten_rush_btn)
+	_actions.hold(_ambush_btn)
+	corner.add_child(_actions)
+	corner.move_child(_actions, 0)     # 逃跑键之上
+
+
+func actions_menu() -> P07EncounterActionsMenu:
+	return _actions
+
+
+## P07-L1-16：这一屏的「逃跑」键、共享次数那一行（测试看；没有 = null）
+func escape_button() -> IconButton:
+	return _escape_btn
+
+
+func chances_label() -> Label:
+	return _chances
+
+
+func escape_view() -> Dictionary:
+	return _escape_view
+
+
 ## 248 / 256：一颗四态整图的平石键（退回、偷袭），字照 `<art>.json` 的 `text_rect` 写
 func _make_art_key(art: String, label: String, tip: String, handler: Callable) -> IconButton:
 	var b := IconButton.make_art(UiTheme.asset_root + art.get_base_dir() + "/", art.get_file(), label, tip, handler)
@@ -315,6 +523,8 @@ func ambush_reason() -> String:
 	if amb == null:
 		return UiText.t("log.no_skill")
 	var why := can_start()
+	if why == "":
+		why = P07EncounterActions.ambush_why(flow.run)     # P07-L1-16 A2：这次已偷到 / 失手被缠：本场不再偷袭
 	return why if why != "" else flow.run.skills.can_use(amb.id)
 
 
@@ -323,7 +533,51 @@ func ambush_button() -> Button:
 	return _ambush_btn
 
 
+## COLLECTOR-03：叫随行商人。返回空串 = 开了
+func private_shop() -> String:
+	return flow.open_private_shop()
+
+
+func private_shop_button() -> Button:
+	return _shop_btn
+
+
 ## 136：按「溜走」。返回空串 = 溜了
+## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
+var _detour_btn: Button = null
+var _pass_btn: Button = null
+
+
+func detour_button() -> Button:
+	return _detour_btn
+
+
+func pass_button() -> Button:
+	return _pass_btn
+
+
+## ROLE-MERCHANT-01：按「绕行」。返回空串 = 绕开了
+func detour() -> String:
+	if _detour_btn == null or _detour_btn.disabled:
+		return MerchantRoute.reason_text(MerchantRoute.X_NOT_DETOUR)
+	_detour_btn.disabled = true
+	var why := flow.merchant_detour()
+	if why != "":
+		_detour_btn.disabled = false
+	return why
+
+
+## ROLE-MERCHANT-01：按「谈判过关」。返回空串 = 过了
+func pass_core() -> String:
+	if _pass_btn == null or _pass_btn.disabled:
+		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run))
+	_pass_btn.disabled = true
+	var why := flow.merchant_pass()
+	if why != "":
+		_pass_btn.disabled = false
+	return why
+
+
 func slip_battle() -> String:
 	var why := slip_reason()
 	if why != "":
@@ -406,7 +660,13 @@ func _refresh() -> void:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	if spec != null:
-		_enemy_strip.refresh(spec, null)     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
+		_enemy_strip.refresh(spec, null)
+		if spec.mimic:     # ELITE-01：玩家一换位，它手里那把跟着换
+			_enemy_view.set_inventory(flow.run.events.pending_battle_board())
+	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
+	if _colossus_note.text == "":
+		_colossus_note.text = StatsStrip.elite_intel(spec)
+	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	var why := can_start()
 	_start_btn.disabled = why != ""
@@ -430,6 +690,22 @@ func _refresh() -> void:
 		_ambush_btn.disabled = aw != ""
 		_ambush_btn.queue_redraw()
 		_ambush_btn.tooltip_text = amb.describe() if aw == "" else aw
+
+
+## MAP04-C：巨像这一场的称包敌情；不是巨像返回空。护甲按同一份已称过的编译读，所以和开战时一样
+## MAP05-D：霜冠这一场的寒意敌情（此刻寒意几级、开场带几层）；不是霜冠返回空。烤过火寒意一降，刷新就跟着变
+static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
+	if run == null or spec == null or not spec.frost_crown:
+		return ""
+	return FrostCrown.intel(run.hooks.cold_level())
+
+
+static func colossus_hint(run: RunState, spec: CombatantSpec) -> String:
+	if run == null or spec == null or not spec.colossus:
+		return ""
+	var level := run.encumbrance_level()
+	var total := StatMath.to_int(CombatantRuntime.from_spec(spec, 1).resources.maximum(BattleStats.resource_of_max(BattleStats.MAX_ARMOR)))
+	return ColossusWeigh.intel(total - ColossusWeigh.bonus(level), level)
 
 
 ## 两列一样宽（中缝和铜章都在面板正中）：各列按两列里较宽的那份内容撑
@@ -494,6 +770,58 @@ func close_sun_pick() -> void:
 		_sun_page = null
 
 
+## P07-L1-12：弹「让手」（遮罩 + 石板）。返回那一块（没接受让手 = null）
+func open_yield_pick() -> P07SkillYieldRunPick:
+	if not P07SkillYieldRun.pick_open(flow.run):
+		return null
+	if _yield_page != null:
+		return yield_pick()
+	_yield_page = _shade(0.72, true)
+	_yield_page.name = "SkillYieldRunPage"
+	_yield_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
+	var frame := _modal_panel(P07SkillYieldRun.tx("pick_title"), 28)
+	_yield_page.get_child(0).add_child(frame)
+	var run := flow.run
+	var judge := func(y: int, r: int) -> String:
+		var w := P07SkillYieldRun.pair_why(run, y, r)
+		return "" if w == "" else P07SkillYieldRun.why_text(w)
+	var pick := P07SkillYieldRunPick.new(P07SkillYieldRun.rows(run), judge, P07SkillYieldRun.plan_now(run), P07SkillYieldRun.plan_stale(run),
+		P07SkillYieldRun.last_line(run))
+	frame.content.add_child(pick)
+	pick.closed.connect(close_yield_pick)
+	pick.submitted.connect(func(y: int, r: int) -> void:
+		flow.skill_yield_set(y, r)
+		_yield_btn.text = _yield_label()
+		close_yield_pick())
+	pick.cancelled.connect(func() -> void:
+		flow.skill_yield_clear()
+		_yield_btn.text = _yield_label())
+	return pick
+
+
+## 「让手」键上的字：定了写「X 让给 Y」
+func _yield_label() -> String:
+	var p := P07SkillYieldRun.plan_now(flow.run)
+	if p.is_empty():
+		return P07SkillYieldRun.tx("key")
+	return P07SkillYieldRun.tx("key_set") % P07SkillYieldRun.pair_text(flow.run, int(p["yielder"]["uid"]), int(p["receiver"]["uid"]))
+
+
+func close_yield_pick() -> void:
+	if _yield_page != null:
+		_yield_page.queue_free()
+		_yield_page = null
+
+
+## 测试用：「让手」键 / 选择那一块
+func yield_button() -> Button:
+	return _yield_btn
+
+
+func yield_pick() -> P07SkillYieldRunPick:
+	return _yield_page.find_child("SkillYieldRunPick", true, false) as P07SkillYieldRunPick if _yield_page != null else null
+
+
 ## 测试用：「借明」键 / 选择那一块
 func sun_button() -> Button:
 	return _sun_btn
@@ -504,6 +832,109 @@ func sun_pick() -> P07SunRunPick:
 
 
 ## 两排属性签（测试看）
+## P07-L1-18：按「趁乱脱身」：交给 [method GameFlow.chaos_escape]（成功回地图，失败立刻开战）
+func chaos_try() -> Dictionary:
+	if _chaos_btn == null or _chaos_btn.disabled:
+		return {"ok": false}
+	_chaos_btn.disabled = true     # 一页只按一次
+	var res := flow.chaos_escape(_chaos_view)
+	if String(res.get("why", "")) == P07AndreusTen.X_SAVE:
+		_chaos_btn.disabled = false     # QA-Action-Ledger ten-write：没写成档、已放回原样：这一页原样可再按，焦点回它
+		_say_save_failed(_chaos_btn)
+	return res
+
+
+## QA-Action-Ledger ten-write（Codex save-feedback）：确已放回原样时，动作区就地一句「保存失败，本次操作未生效。请重试。」；
+## 连续失败还是这一句，不自动重试；成功了这一页就换掉了
+func _say_save_failed(key: Button) -> void:
+	_save_note.text = P07AndreusTen.tx(P07AndreusTen.X_SAVE)
+	_save_box.visible = true
+	if key != null and key.is_visible_in_tree():
+		key.grab_focus()
+
+
+func save_note() -> Label:
+	return _save_note
+
+
+## P07-L1-18 A2：按「假退迎战」：交给 [method GameFlow.feint_fight]（两次必闪、收掉偷袭、开战）
+func feint_try() -> bool:
+	if _ten_feint_btn == null or _ten_feint_btn.disabled:
+		return false
+	_ten_feint_btn.disabled = true
+	return flow.feint_fight()
+
+
+## P07-L1-18 A2：按「抢先一步」：交给 [method GameFlow.ten_rush_battle]（耗一次、削血 20%、首次出手早 1.5 秒、开战）。空串 = 打了
+func rush_try() -> String:
+	var why := ambush_reason()
+	if why != "" or _ten_rush_btn == null or _ten_rush_btn.disabled:
+		return why if why != "" else P07AndreusTen.tx(P07AndreusTen.X_OFF)
+	_ten_rush_btn.disabled = true
+	HudHost.hold_in(get_tree())
+	why = flow.ten_rush_battle()
+	if why != "":
+		HudHost.release_in(get_tree(), false)
+	return why
+
+
+func ten_rush_button() -> Button:
+	return _ten_rush_btn
+
+
+func ten_feint_button() -> Button:
+	return _ten_feint_btn
+
+
+func chaos_button() -> Button:
+	return _chaos_btn
+
+
+func ten_note() -> P07AndreusTenNote:
+	return _ten_note
+
+
+func four_second() -> P07FourSecondPanel:
+	return _four
+
+
+## P07-L1-17：按「偷取」：交给 [method GameFlow.steal]。偷中 = 弹选物；失手 / 查空 = 这一页重排（流程那边）
+func steal_try() -> Dictionary:
+	if _steal_btn == null or _steal_btn.disabled:
+		return {}
+	_steal_btn.disabled = true     # 一页只按一次（结果出来前不再发）
+	var res := flow.steal(_steal_view)
+	if bool(res.get("ok", false)) and bool(res.get("hit", false)):
+		open_steal_pick(res["offer"])
+	elif not bool(res.get("ok", false)) and not bool(res.get("empty", false)):
+		_steal_btn.disabled = false
+		_steal_btn.tooltip_text = P07TheftSettlement.tx("no")
+	return res
+
+
+## P07-L1-17：偷中之后选拿哪一件（遮罩 + 石板，不能关）。返回那一块
+func open_steal_pick(offer: Array) -> P07TheftSettlementPick:
+	if _theft_page != null:
+		return steal_pick()
+	_theft_page = _shade(0.72, true)
+	_theft_page.name = "TheftPage"
+	_theft_page.z_index = 10
+	var frame := _modal_panel(P07TheftSettlement.tx("pick_title"), 28)
+	_theft_page.get_child(0).add_child(frame)
+	var pick := P07TheftSettlementPick.new(flow.run, offer)
+	frame.content.add_child(pick)
+	pick.taken.connect(func(key: String) -> void: flow.steal_pick(key))
+	return pick
+
+
+func steal_pick() -> P07TheftSettlementPick:
+	return _theft_page.find_child("TheftPick", true, false) as P07TheftSettlementPick if _theft_page != null else null
+
+
+func steal_button() -> Button:
+	return _steal_btn
+
+
 ## P07-L1-03：弹「狩猎 · 分标」选择预览（遮罩 + 石板）。返回那一块（没开试用 / 没有对手 = null）
 func open_hunt_pick() -> P07HuntRunPick:
 	if not P07HuntRun.active(flow.run):
@@ -637,3 +1068,4 @@ static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> S
 	if run.vitality == null or run.vitality.current < 2:
 		return UiText.pick({"zh":"不足两心，燃命不触发", "en":"Burn for Life needs 2 hearts."})
 	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到40%", "en":"First lethal hit costs 1 heart and sets HP to 40%."})
+

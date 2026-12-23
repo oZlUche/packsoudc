@@ -28,8 +28,11 @@ const TIERS := {"large": HudWidget.Tier.LARGE, "small": HudWidget.Tier.SMALL, "d
 ## 6 = 179：「行动点」读数删掉（玩家面前只说步，倒计时就是它）；7 = 186：顶端栏正下方居中的提示行；
 ## 8 = 382 A：饱腹收进栏左槽第一行，等级与信仰挪到日晷右边（`bar_growth`），栏下沿一根全屏宽的经验值条；
 ## 9 = 作者 11-27（85 A）：buff 挪出栏、和委托小牌合成左上一块可收起的石板（`status_slate`）；
-## 10 = 473（作者 12-12 排版 A）：栏左槽按「生存（体力、饱腹）| 钱（货币、星辰）」排
-const VERSION := 10
+## 10 = 473（作者 12-12 排版 A）：栏左槽按「生存（体力、饱腹）| 钱（货币、星辰）」排；
+## 11 = ROLE-ACTIONS-01：右槽本局回放旁边多一格「角色操作」（10 版存的照读，补上这一格，其余位置不变）
+const VERSION := 11
+## 这些旧版本存的布局照读（不回默认）：缺的件按 [constant ADDED_LATER] 补上
+const MIGRATES: Array[int] = [10]
 ## 「摆读数」松手时吸附的网格
 const GRID := 8
 const DEV_DIR := "res://data/authoring/ui_layouts"
@@ -49,7 +52,7 @@ static func default_for(p_screen: String) -> HudLayout:
 	l.screen = p_screen
 	if p_screen == "map":
 		l.entries.append(entry(&"hud_bar", "top", Vector2.ZERO))
-		for id in [&"vitality", &"meal", &"wallet", &"stars"]:     # 473：生存一组在前，钱一组在后     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
+		for id in [&"vitality", &"meal", &"chill", &"wallet", &"stars"]:     # 473：生存一组在前，钱一组在后     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
 			l.entries.append(entry(id, "bar_left", Vector2.ZERO, 0, "double"))
 		l.entries.append(entry(&"countdown", "bar_center", Vector2.ZERO, 0, "large"))
 		for id in [&"level", &"faith"]:     # 382 A：成长一组紧挨日晷右边
@@ -65,7 +68,8 @@ static func default_for(p_screen: String) -> HudLayout:
 
 
 ## 166：顶端栏右槽（自左向右）；472：放大镜删了（作者 12-12），原位换成「本局回放」
-const BAR_RIGHT: Array[StringName] = [&"replays_button", &"skills", &"dev_drawer"]
+## ROLE-ACTIONS-01：「角色操作」挨着回放（角色专属按钮：改星、拆分、取货……；旧的主动技能仍在「技能」那格，默认藏着）
+const BAR_RIGHT: Array[StringName] = [&"replays_button", &"role_actions", &"skills", &"dev_drawer"]
 ## 退役的组件：旧布局文件里读到就静默丢掉（不算坏文件、不整份回默认）。235：右槽小背包钮并进顶端栏右头；
 ## v5.62：默认藏着的「距离」「负重」两件读数删了（负重看背包界面里的「负重 X / Y」那一行，[InventoryPanel]）
 ## 作者 11-27（85 A）：buff 一行与委托小牌合进左上的石板（`status_slate`）；作者 11-30（A）：侵蚀那行字刻进日晷（[code]countdown[/code]）
@@ -80,7 +84,9 @@ const BELT_OFFSET := Vector2(-8, -8)
 ## 作者 11-27（85 A）：状态 / 委托石板在左上（顶端栏下面，1600×900 下约 left 14、top 110）
 const SLATE_OFFSET := Vector2(14, 12)
 ## 336：后来才加的件 —— 旧布局文件里没有就按默认补上（不升 [constant VERSION]，玩家摆过的别的件照旧）
-const ADDED_LATER: Array[StringName] = [&"status_slate", &"meal", &"level", &"xp_bar", &"stars", &"replays_button"]
+const ADDED_LATER: Array[StringName] = [&"status_slate", &"meal", &"level", &"xp_bar", &"stars", &"replays_button", &"role_actions", &"chill"]
+## 补上的件插在谁后面（同一组里的顺序就是横排顺序）；没写的补在最后
+const ADD_AFTER := {&"role_actions": &"replays_button", &"chill": &"meal"}
 ## 浮在地图上面的件：不算进地图要躲开的上边（[method HudHost.top_inset]）。382：经验值条贴着栏下沿，宿主自己摆（不进组）
 const FLOATS: Array[StringName] = [&"xp_bar"]
 const XP_BAR := &"xp_bar"
@@ -104,7 +110,7 @@ static func load_for(p_screen: String, problems: Array[String] = []) -> HudLayou
 		if not FileAccess.file_exists(path):
 			continue
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if parsed is Dictionary and int((parsed as Dictionary).get("version", 1)) != VERSION:
+		if parsed is Dictionary and int((parsed as Dictionary).get("version", 1)) not in [VERSION] + MIGRATES:
 			continue     # 旧版本存的：默认布局改过了，不用它
 		var l := from_dict(parsed if parsed is Dictionary else {}, problems)
 		if l != null and problems.is_empty():
@@ -202,7 +208,15 @@ static func from_dict(d: Dictionary, problems: Array[String] = []) -> HudLayout:
 			bool(w.get("debug_only", debug_default))))
 	for id in ADDED_LATER:
 		if not seen.has(id) and not fallback.entry_of(id).is_empty():
-			l.entries.append(fallback.entry_of(id).duplicate())
+			var at := l.entries.size()
+			var after := StringName(ADD_AFTER.get(id, &""))
+			for i in l.entries.size():
+				if StringName(l.entries[i]["id"]) == after:
+					var e: Dictionary = l.entries[i]
+					var own: Dictionary = fallback.entry_of(id)
+					if e["anchor"] == own["anchor"]:
+						at = i + 1
+			l.entries.insert(at, fallback.entry_of(id).duplicate())
 	return l if problems.size() == before else null
 
 

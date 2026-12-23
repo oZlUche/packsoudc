@@ -18,6 +18,12 @@ class_name EnemyPlacer
 extends RefCounted
 
 
+## Every key [method build_content] may write into a node's content (enemy, its board and items, the beast's spoils,
+## the build, the beast flag). A node that stops being this enemy's ([method NodeEvents.retype]) drops all of them, so
+## nothing of the old enemy (spoils above all) is left for the next one
+const CONTENT_KEYS: Array[String] = ["enemy", "strength", "board", "items", "spoils", "build", "wild"]
+
+
 ## 给整张图放敌人。返回 {"placed": 放了几个, "skipped": [没挑到人的节点 id],
 ## "dropped": 补完之后总共还差几件, "short": [差了件的点：{id, enemy, strength, missing}]}
 static func fill(
@@ -147,6 +153,8 @@ static func build_content(
 	var count := rng.randi_range(tier.item_count.x, tier.item_count.y) if tier != null else 2
 	if def.is_wild():
 		count = maxi(count, def.signature_at(strength).size() + extra_sig.size())     # 212：魔兽的招牌是它的器官，一件不少；档位多出来的再补
+	else:
+		count = maxi(count, def.signature_at(strength).size())     # 招牌一定背着：偷油贼两把刀加药膏，低档件数不够也不能漏
 	if def.signature_only:
 		count = def.signature_at(strength).size()     # 426：只带招牌（金色档多的那件在 extra_sig 里，下面另外加）
 	var cap := rarity_cap_of(rule, tier)
@@ -280,7 +288,7 @@ static func build_content(
 	# 394 / 395 第六节（作者 11-25 19:02「战利品容器和本身的背包容器是两回事」）：肉和器官是战利品，按几率掷、记在 `spoils`，
 	# 不摆上魔兽的棋盘（不占它的格子、不挤战斗道具），打赢照掷中的掉（[method DropResolver.roll]）
 	var spoils: Array[String] = []
-	if def.is_wild() and not def.loot_chance.is_empty():
+	if not def.loot_chance.is_empty():     # MAP03-C：雷殿之主（人形）的雷殿核也走这里
 		var orng := RandomNumberGenerator.new()
 		orng.seed = hash([rng.state, String(def.id), strength, "chance"])
 		var keys: Array = def.loot_chance.keys()
@@ -318,7 +326,7 @@ static func build_content(
 ## 挑好的东西里得有它收的才进候选）。两条兜底，各最多多补 [constant BAG_TOPUP] 个：最大的那件得有一个包放得下（看外框），
 ## 包的格数得够装 [param picks] / [member BagPool.fill_target]。大的排前面（先摆）
 const BAG_TOPUP := 2
-const BAG_ROLLS := 6
+const BAG_ROLLS := 24
 
 
 ## 一盘摆下来差多少：差一件招牌记 100、差了唯一的武器记 10、其余每件记 1（越小越好，0 = 全摆上）

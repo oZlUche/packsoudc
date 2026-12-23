@@ -14,6 +14,8 @@ class_name BattleSim
 extends RefCounted
 
 const Toss = preload("res://core/battle/brutus_toss.gd")
+## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
+const Exhibit = preload("res://core/battle/exhibit_battle.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
@@ -59,6 +61,12 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		ctx.trace.next_snapshot = ctx.now + BattleTrace.SNAPSHOT_EVERY
 
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
+	ctx.drain()
+	for rt in ctx.sides:     # MAP04-C：巨像开战称包，战记先写这一笔
+		var weighed: CombatantRuntime = rt as CombatantRuntime
+		if weighed.colossus_load >= 0:
+			ctx.emit(BattleEvent.EFFECT_RESOLVED, weighed.side, {"effect": String(ColossusWeigh.EFFECT), "levels": weighed.colossus_load, "armor": ColossusWeigh.bonus(weighed.colossus_load)})
+		RuleBreakers.opening(ctx, weighed)     # UNIQUE-01 逆秤
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):
@@ -109,6 +117,15 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var scrap_due := ScrapFire.next_due(ctx)
 	if scrap_due >= 0 and (best < 0 or scrap_due < best):
 		best = scrap_due
+	var exhibit_due := Exhibit.next_due(ctx)
+	if exhibit_due >= 0 and (best < 0 or exhibit_due < best):
+		best = exhibit_due
+	var thunder_due := ThunderFall.next_due(ctx)
+	if thunder_due >= 0 and (best < 0 or thunder_due < best):
+		best = thunder_due
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx)]:     # ELITE-01
+		if elite_due >= 0 and (best < 0 or elite_due < best):
+			best = elite_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
 		var clutch := RuleEngine.next_clutch(owner, ctx.now)
@@ -122,6 +139,10 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var reserve_due: int = owner.next_guardian_reserve()
 		if reserve_due >= 0 and (best < 0 or reserve_due < best):
 			best = reserve_due
+		if owner.revive != null and owner.revive.due >= 0 and (best < 0 or owner.revive.due < best):
+			best = owner.revive.due     # MAP04-C：母体蓄力 / 蓄满
+		if owner.frost != null and owner.frost.due >= 0 and (best < 0 or owner.frost.due < best):
+			best = owner.frost.due     # MAP05-D：霜冠的冷风
 	return best
 
 
@@ -165,6 +186,16 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			reserve_owner.settle_guardian_reserve(ctx)
 			ctx.drain()
 
+	# MAP04-C：母体的复苏（开始蓄力、蓄满回血或被打断）在出手之前结算
+	for rt in ctx.sides:
+		var mother: CombatantRuntime = rt as CombatantRuntime
+		if mother.revive != null and _both_alive(ctx):
+			mother.revive.advance(ctx)
+			ctx.drain()
+		if mother.frost != null and _both_alive(ctx):
+			mother.frost.advance(ctx)     # MAP05-D：霜冠的冷风，在出手之前
+			ctx.drain()
+
 	if _both_alive(ctx):
 		Toss.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
 			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, "brutus_toss")
@@ -173,11 +204,23 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		ctx.drain()
 
 	if _both_alive(ctx):
+		Exhibit.resolve_due(ctx)     # COLLECTOR-02
+		ctx.drain()
+
+	if _both_alive(ctx):
 		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
 			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_launcher")
 			ctx.drain()
 		)
 		ctx.drain()
+
+	# 落雷先于出手：正好这一刻到点的那件也被劈住
+	if _both_alive(ctx):
+		ThunderFall.resolve_due(ctx)
+	if _both_alive(ctx):
+		BeatClash.resolve_due(ctx)
+	if _both_alive(ctx):
+		OreCarts.resolve_due(ctx)
 
 	# 弹出所有已到时刻的自发型规则。
 	#
@@ -202,6 +245,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			continue
 		RuleEngine.fire_scheduled(ctx, owner2, rt2)
 		ctx.drain()
+		if owner2.elk != null and rt2.buff == null:
+			owner2.elk.after_fire(ctx, owner2, rt2.source_uid)     # MAP05-D：顶角打完还剩护甲 = 角卡住
+			ctx.drain()
 		steps += 1
 		if not _both_alive(ctx):
 			break

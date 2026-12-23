@@ -1,0 +1,28 @@
+{
+  "id": "oil_skim",
+  "display_name": "偷油",
+  "display_names": {
+    "en": "Oil Skimming"
+  },
+  "tags": [
+    "enemy_trait"
+  ],
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_damage",
+        "direction": "DEALT",
+        "landed_only": true
+      },
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "change_resource",
+          "target": "OPPONENT",
+          "resource_key": "stamina",
+          "amount": -3.0
+        }
+      ]
+    }
+  ]
+}

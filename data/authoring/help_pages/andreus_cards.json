@@ -1,0 +1,17 @@
+{
+  "id": "andreus_cards",
+  "display_name": "安德烈乌斯的专属牌",
+  "display_names": {
+    "en": "Andreus's Own Cards"
+  },
+  "order": 9,
+  "text": "安德烈乌斯出征前在万神院明确选【无信者】，这一趟的质变就会出现他的十张专属牌。每次选一张，也可以照原样选通用牌。途中改奉一位神，已拿的牌会停用。\n\n{b}侦察{/b}：【暗记】从不同方向走到敌人旁边，就摸清一分底细，偷袭也更狠。【探头】在敌人旁边花倒计时换洞察。洞察越多，敌人第一次出手越晚。\n\n{b}开战{/b}：【抢先一步】偷袭削减的生命少一些，换一件武器提早出手。【先手准备】首次失去生命前，每次命中都比上一次更重。【躲藏】背包越空、负重越轻，越容易闪避。【假退】放弃偷袭，前两次来袭必定闪过。\n\n{b}偷取{/b}：【眼力】偷取得手时能从两件里挑一件。【趁乱脱身】得手后试着直接离开，拿得越少、负重越轻越容易成功。失败就立刻开战。\n\n{b}求饶{/b}：【谈判】托盘上最值钱的一件抵得更多。【讨个价】用一次随机应变，抵掉一部分开价。",
+  "texts": {
+    "en": "Choose to go Faithless at the Pantheon before setting out as Andreus, and his ten own cards join the qualitative picks for that run. Take one at a time, or a general card as usual. Follow a god later in the run and the cards you hold stop working.\n\n{b}Scouting{/b}: Marked Ground gains insight each time you reach a foe's side from a new direction, and makes ambushes cut deeper. Peek spends Countdown beside a foe for more insight. The more you have, the later that foe first strikes.\n\n{b}Opening{/b}: Strike First trades part of an ambush for one weapon striking sooner. Head Start makes every hit heavier than the last until you first lose Health. Hide raises your dodge chance with free cells and spare load. Feint gives up the ambush to dodge the first two attacks for sure.\n\n{b}Stealing{/b}: Eye for Loot lets you choose one of two items on a successful steal. Vanish in the Fuss lets you try to slip away after a steal. The less you took and the lighter your load, the better the odds. Fail and the fight starts at once.\n\n{b}Begging for Mercy{/b}: Negotiation makes the most valuable item on the tray count for more. Haggle spends one use of Wits to cover part of the price."
+  },
+  "related": [
+    "characters",
+    "battle_and_prebattle",
+    "pantheon_choose"
+  ]
+}

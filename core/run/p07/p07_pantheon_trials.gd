@@ -53,7 +53,7 @@ static func tx(key: String) -> String:
 
 ## 这一项此刻能不能开（选单列出时、按「去试试」时、试摆回来时各问一次）；候选开关关了 = 两项都不能开
 static func ready(flow: GameFlow, id: String) -> bool:
-	if flow == null or flow.settings == null or not flow.settings.earth_trial:
+	if flow == null or flow.settings == null or not flow.settings.p07_faith_runs:
 		return false
 	match id:
 		EARTH:

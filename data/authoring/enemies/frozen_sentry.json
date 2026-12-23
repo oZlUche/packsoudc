@@ -1,0 +1,35 @@
+{
+  "id": "frozen_sentry",
+  "display_name": "冰封哨兵",
+  "display_names": {
+    "en": "Frozen Sentry"
+  },
+  "strength": 1,
+  "schools": [
+    "polearm"
+  ],
+  "base_stats": {
+    "max_hp": 175,
+    "block": 3
+  },
+  "signature": [
+    "rimed_spear"
+  ],
+  "item_tags": [
+    "polearm",
+    "remedy",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "traits": [
+    "frozen_plate"
+  ]
+}
