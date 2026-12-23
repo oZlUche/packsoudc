@@ -545,6 +545,17 @@ const TEXT := {
 	"role.salvage": {"zh": "拆分", "en": "Salvage"},
 	"role.private_shop": {"zh": "私人商店", "en": "Private Shop"},     # COLLECTOR-03
 	"role.private_shop_tip": {"zh": "叫随行商人来做买卖，不花钱", "en": "Call your travelling merchant to trade. Free"},
+	"shop.invest": {"zh": "投资", "en": "Invest"},     # COLLECTOR-06
+	"shop.invest_pay": {"zh": "投资 %d 金", "en": "Invest %d gold"},
+	"shop.invest_more": {"zh": "追加投资 %d 金", "en": "Invest %d more gold"},
+	"shop.invest_paid": {"zh": "累计投入 %d 金", "en": "Invested %d gold"},
+	"shop.invest_dividend": {"zh": "每到一处分红 %s 金", "en": "Dividend per stop: %s gold"},
+	"shop.invest_tip": {"zh": "架上的货不变，下次换货时换成新的货色", "en": "Goods on the shelf stay. The new mix applies from the next restock"},
+	"shop.invest_none": {"zh": "还没有入股", "en": "No share in the shop yet"},
+	"shop.invest_paused": {"zh": "奉神期间不能投资", "en": "You can't invest while serving a god"},
+	"shop.invest_done": {"zh": "投入 %d 金", "en": "Invested %d gold"},
+	"shop.order": {"zh": "进货：%s", "en": "Stock: %s"},
+	"shop.order_tip": {"zh": "下一批货更容易出现这一类。点击更换", "en": "This kind shows up more in the next batch. Click to change"},
 	"role.throw_none": {"zh": "一掷千金 不投", "en": "Big Spender: none"},     # COLLECTOR-05
 	"role.throw_pct": {"zh": "一掷千金 %d%%（%d 金）", "en": "Big Spender: %d%% (%d gold)"},
 	"role.throw_tip": {"zh": "开战时花掉这些金币，造成同样多的【真实伤害】。点击换一档，每场重新选", "en": "Spend this much gold when the fight starts to deal that much true damage. Click to change. Chosen anew each fight"},

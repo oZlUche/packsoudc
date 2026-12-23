@@ -57,13 +57,54 @@ static func exhibits(board: GridInventory) -> Array[ItemInstance]:
 	return out
 
 
-## 估一次柜子：{"value": V, "uids": [...], "combos": [配方 id], "gold_pct", "xp_pct"}
-static func appraise(board: GridInventory) -> Dictionary:
+## COLLECTOR-06 五张巡展收入牌：名下的展品金币多几成（每级的总值，只加金币不加经验）。同一件每张牌算一次，不同牌相加
+const SHOW_CARDS := {
+	"crowd": [10, 20, 30],
+	"plain": [30, 60, 90],
+	"craft": [25, 50, 75],
+	"wild": [20, 40, 60],
+	"dazzle": [20, 40, 60],
+}
+const GEAR_TAGS: Array[StringName] = [&"crafted", &"weapon", &"shield", &"armor", &"trinket"]
+const GOODS_TAGS: Array[StringName] = [&"material", &"component"]
+
+
+## 这件展品算不算在这张牌名下：门庭若市全算；平民风味白、绿；工匠精神紫及以上的工艺品或装备；原野奇珍自然类；琳琅满目蓝及以上的材料或零件
+static func shows(card: String, def: ItemDef) -> bool:
+	match card:
+		"crowd": return true
+		"plain": return int(def.rarity) <= 1
+		"craft": return int(def.rarity) >= 3 and def.has_any_tag(GEAR_TAGS)
+		"wild": return def.has_tag(&"nature")
+		"dazzle": return int(def.rarity) >= 2 and def.has_any_tag(GOODS_TAGS)
+	return false
+
+
+## 拿了的巡展牌：键 → 现在的百分点
+static func show_bonus(run: RunState) -> Dictionary:
+	var out := {}
+	if not is_collector(run):
+		return out
+	for key: String in SHOW_CARDS:
+		var n := preload("res://core/run/role_rules.gd").rank(run, key)
+		if n > 0:
+			out[key] = int(SHOW_CARDS[key][mini(n, 3) - 1])
+	return out
+
+
+## 估一次柜子：{"value": V, "uids": [...], "combos": [配方 id], "gold_pct", "xp_pct", "gold_extra"}。
+## `gold_extra` = 每件价值 × 名下巡展牌的百分点，合计（[param bonus] 见 [method show_bonus]）
+static func appraise(board: GridInventory, bonus: Dictionary = {}) -> Dictionary:
 	var value := 0
+	var gold_extra := 0
 	var uids: Array = []
 	var counts := {}
 	for inst in exhibits(board):
-		value += ItemValue.of_instance(inst)     # 损坏照常折价；堆叠按实际数量；不乘背包倍率
+		var worth := ItemValue.of_instance(inst)     # 损坏照常折价；堆叠按实际数量；不乘背包倍率
+		value += worth
+		for key: String in bonus:
+			if shows(key, inst.def):
+				gold_extra += worth * int(bonus[key])
 		uids.append(inst.uid)
 		for tag in inst.def.tags:
 			counts[tag] = int(counts.get(tag, 0)) + 1     # 计件：一件就是一件，多格、堆叠都不多算
@@ -80,7 +121,7 @@ static func appraise(board: GridInventory) -> Dictionary:
 			combos.append(r.id)
 			gold_pct += int(r.gold)
 			xp_pct += int(r.xp)
-	return {"value": value, "uids": uids, "combos": combos, "gold_pct": gold_pct, "xp_pct": xp_pct}
+	return {"value": value, "uids": uids, "combos": combos, "gold_pct": gold_pct, "xp_pct": xp_pct, "gold_extra": gold_extra}
 
 
 ## 余数（金、经验）
@@ -91,7 +132,7 @@ static func state_of(run: RunState) -> Dictionary:
 ## 一步的收益（不改余数）：{"gold", "xp", "gold_rem", "xp_rem"}
 static func step(appraisal: Dictionary, gold_rem: int, xp_rem: int) -> Dictionary:
 	var v := maxi(0, int(appraisal.get("value", 0)))
-	var g := gold_rem + v * RATE * (100 + int(appraisal.get("gold_pct", 0)))
+	var g := gold_rem + RATE * (v * (100 + int(appraisal.get("gold_pct", 0))) + int(appraisal.get("gold_extra", 0)))
 	var x := xp_rem + v * RATE * (100 + int(appraisal.get("xp_pct", 0)))
 	@warning_ignore("integer_division")
 	var out := {"gold": g / GOLD_DENOM, "xp": x / XP_DENOM, "gold_rem": g % GOLD_DENOM, "xp_rem": x % XP_DENOM}
@@ -102,7 +143,7 @@ static func step(appraisal: Dictionary, gold_rem: int, xp_rem: int) -> Dictionar
 static func preview(run: RunState) -> Dictionary:
 	if not is_collector(run):
 		return {}
-	var a := appraise(run.board)
+	var a := appraise(run.board, show_bonus(run))
 	var st := state_of(run)
 	var s := step(a, int(st.get("gold_rem", 0)), int(st.get("xp_rem", 0)))
 	a["gold"] = s.gold
@@ -114,8 +155,8 @@ static func preview(run: RunState) -> Dictionary:
 static func lock(run: RunState) -> void:
 	if not is_collector(run):
 		return
-	var a := appraise(run.board)
-	run.exhibit["locked"] = {"value": a.value, "gold_pct": a.gold_pct, "xp_pct": a.xp_pct}
+	var a := appraise(run.board, show_bonus(run))
+	run.exhibit["locked"] = {"value": a.value, "gold_pct": a.gold_pct, "xp_pct": a.xp_pct, "gold_extra": a.gold_extra}
 
 
 ## 实际抵达：这一趟走过几个节点（终点 + 途经）就结几次。先入账，再轮到新节点的事
@@ -124,7 +165,7 @@ static func arrive(run: RunState, intent: MoveIntent) -> Dictionary:
 		return {}
 	var locked: Dictionary = run.exhibit.get("locked", {})
 	run.exhibit.erase("locked")
-	var a: Dictionary = locked if not locked.is_empty() else appraise(run.board)
+	var a: Dictionary = locked if not locked.is_empty() else appraise(run.board, show_bonus(run))
 	var gold := 0
 	var xp := 0
 	var gold_rem := int(run.exhibit.get("gold_rem", 0))
@@ -139,10 +180,11 @@ static func arrive(run: RunState, intent: MoveIntent) -> Dictionary:
 	run.exhibit["xp_rem"] = xp_rem
 	if gold > 0 and run.wallet != null:
 		run.wallet.earn(gold, &"exhibit")
+	var dividend := preload("res://core/run/roles/collector_invest.gd").pay_dividend(run, 1 + intent.passes_through.size())     # COLLECTOR-06【分红】
 	var lv := LevelModule.of(run)
 	if xp > 0 and lv != null:
 		lv.gain(float(xp), &"exhibit")
-	return {"gold": gold, "xp": xp}
+	return {"gold": gold, "xp": xp, "dividend": dividend}
 
 
 ## 闭展：成功撤离时交付的展品与拍卖款、钱包分账。[param balance] 是付完撤离费后的钱包

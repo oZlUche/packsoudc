@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_craft",
+  "display_name": "工匠精神",
+  "display_names": {
+    "en": "Master Craft"
+  },
+  "tags": [
+    "card_collector_craft"
+  ]
+}

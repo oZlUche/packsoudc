@@ -29,6 +29,10 @@ var _deal_btn: Button = null
 var _refresh_btn: Button = null
 ## COLLECTOR-03：服务键与服务页（没开 = null）
 var _services_btn: Button = null
+## COLLECTOR-06：私人商店的【投资】键与【定向进货】的选择
+const Invest := preload("res://core/run/roles/collector_invest.gd")
+var _invest_btn: Button = null
+var _order_btn: Button = null
 var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
@@ -118,12 +122,28 @@ func open(payload: Dictionary) -> void:
 		_services_btn.name = "ServicesKey"
 		_services_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_services_btn)
+	if _session != null and _session.private and Invest.opened(flow.run):
+		_invest_btn = ScrollKey.make(UiText.t("shop.invest"), open_invest)
+		_invest_btn.name = "InvestKey"
+		_invest_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_invest_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
 		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		_refresh_btn.tooltip_text = UiText.t("shop.private_refresh_tip" if _session.private else "shop.refresh_tip")
-		rsec.add_child(_refresh_btn)
+		if _session.private and Invest.order_open(flow.run):     # COLLECTOR-06【定向进货】：叠在刷新键上面
+			var refresh_box := _vbox(4)
+			refresh_box.size_flags_vertical = Control.SIZE_SHRINK_END
+			_order_btn = _button("", cycle_order, 14)
+			_order_btn.name = "OrderKey"
+			_order_btn.tooltip_text = UiText.t("shop.order_tip")
+			refresh_box.add_child(_order_btn)
+			refresh_box.add_child(_refresh_btn)
+			rsec.add_child(refresh_box)
+			_show_order()
+		else:
+			rsec.add_child(_refresh_btn)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
 
@@ -435,6 +455,40 @@ func buy_pick(id: StringName, arg: Variant) -> String:
 		open_pick(id)
 	_refresh()
 	return why
+
+
+## COLLECTOR-06 投资栏：铺子几级、累计投了多少、分红，投下去前后的货色对照，一把付钱的键
+func open_invest() -> bool:
+	if _session == null or not Invest.opened(flow.run) or _services != null:
+		return false
+	_services = _shade(0.7, true)
+	_services.name = "InvestPage"
+	var panel := _modal_panel(UiText.t("shop.invest"), 20)
+	_services.get_child(0).add_child(panel)
+	panel.content.add_child(ServicePages.invest(flow.run, _session, invest))
+	(panel.content.get_child(0) as Control).add_child(_button(UiText.t("role.cancel"), close_services, 14))
+	return true
+
+
+## 投一次。空串 = 投成了（留在这一页接着看），否则说原因
+func invest() -> String:
+	var cost := Invest.next_cost(flow.run)
+	var why := Invest.invest(flow.run, _session)
+	close_services()
+	say(UiText.t("shop.invest_done") % cost if why == "" else why)
+	if why == "":
+		_refresh()
+		open_invest()
+	return why
+
+
+func cycle_order() -> void:
+	Invest.cycle_kind(flow.run)
+	_show_order()
+
+
+func _show_order() -> void:
+	_order_btn.text = UiText.t("shop.order") % Invest.kind_name(Invest.order_kind(flow.run))
 
 
 func close_services() -> void:

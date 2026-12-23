@@ -100,6 +100,8 @@ var service_rows: Callable = Callable()
 var buy_service: Callable = Callable()
 ## COLLECTOR-04：要先选一样的服务，能选哪些 `func(id) -> Array`（行同 [member service_rows]，另带 "arg"：买的时候交回来的那一个）
 var service_options: Callable = Callable()
+## COLLECTOR-06：普通货自己抽 `func(候选 id, rng, 几件) -> Array[ItemDef]`（随行商人按铺子等级）；没接 = 稀有度 × 深度权重
+var picker: Callable = Callable()
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -107,8 +109,9 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable()
 ) -> void:
+	picker = p_picker
 	bag_pool = p_bag_pool
 	node = p_node
 	rules = p_rules
@@ -567,6 +570,9 @@ func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
 		picks = fixed_stock(node.content, items)     # 313：节点写死的货架，不抽、不加包和金银
 	else:
 		var cands := candidates(rules, items)
+		if picker.is_valid():
+			picks = picker.call(cands, rng, rules.shop_stock)
+			cands.clear()
 		var weights: Array[float] = []
 		for id in cands:
 			weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth))

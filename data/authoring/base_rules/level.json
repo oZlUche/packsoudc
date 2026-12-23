@@ -1759,6 +1759,71 @@
       "weight": 90,
       "role_text": "展柜里展品的总价值也算作身上的金币，用来计算财大气粗的伤害和金甲的护甲。不能拿来付钱。"
     },
+    "card_collector_invest": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 95,
+      "role_text": "私人商店里可以花金币投资，逐级换上更好的货，最高一级能买到红色武器。"
+    },
+    "card_collector_dividend": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 70,
+      "after": "card_collector_invest",
+      "role_text": "每到一处，得到累计投资额 0.1% 的金币，每级再加 0.1%。"
+    },
+    "card_collector_order": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "私人商店可以选定一类货，下一批里同样稀有度的货中，这一类出现的机会依次变为 2、3、5 倍。"
+    },
+    "card_collector_crowd": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 100,
+      "role_text": "展柜里所有展品，巡展得到的金币多 10%，每级再加 10%。"
+    },
+    "card_collector_plain": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 95,
+      "role_text": "展柜里白色和绿色的展品，巡展得到的金币多 30%，每级再加 30%。"
+    },
+    "card_collector_craft": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "展柜里紫色及以上的工艺品和装备，巡展得到的金币多 25%，每级再加 25%。"
+    },
+    "card_collector_wild": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "role_text": "展柜里的自然类展品，巡展得到的金币多 20%，每级再加 20%。"
+    },
+    "card_collector_dazzle": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "role_text": "展柜里蓝色及以上的材料和零件，巡展得到的金币多 20%，每级再加 20%。"
+    },
     "card_gambler_raise": {
       "kind": "explore",
       "character": "gambler",
