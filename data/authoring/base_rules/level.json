@@ -747,7 +747,10 @@
     "god_skill_fist": {
       "kind": "god",
       "god": "skill",
-      "qual": true
+      "qual": true,
+      "excludes": [
+        "god_skill_hundred"
+      ]
     },
     "god_skill_fist_up": {
       "kind": "god",
@@ -856,6 +859,77 @@
     "god_skill_see": {
       "kind": "god",
       "god": "skill"
+    },
+    "god_skill_hundred": {
+      "kind": "god",
+      "god": "skill",
+      "qual": true,
+      "when": "skill_hundred",
+      "excludes": [
+        "god_skill_fist"
+      ]
+    },
+    "god_skill_hundred_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.7,
+      "upgrade_of": "god_skill_hundred"
+    },
+    "god_skill_juggle": {
+      "kind": "god",
+      "god": "skill",
+      "after": "god_skill_hundred",
+      "when": "skill_juggle",
+      "once": true,
+      "excludes": [
+        "god_skill_heavy",
+        "god_skill_hold"
+      ]
+    },
+    "god_skill_juggle_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_juggle",
+      "once": true
+    },
+    "god_skill_heavy": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.8,
+      "after": "god_skill_hundred",
+      "when": "skill_heavy",
+      "once": true,
+      "excludes": [
+        "god_skill_juggle",
+        "god_skill_hold"
+      ]
+    },
+    "god_skill_heavy_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_heavy",
+      "once": true
+    },
+    "god_skill_hold": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.8,
+      "after": "god_skill_hundred",
+      "when": "skill_hold",
+      "once": true,
+      "excludes": [
+        "god_skill_juggle",
+        "god_skill_heavy"
+      ]
+    },
+    "god_skill_hold_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_hold",
+      "once": true
     },
     "god_skill_fist_edge": {
       "kind": "god",
@@ -1708,6 +1782,200 @@
       "after": "card_collector_opening",
       "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。"
     },
+    "card_collector_light": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 90,
+      "role_text": "展示柜里的展品总重依次降低50%、75%、100%。取出来就恢复原重。"
+    },
+    "card_collector_handbook": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 100,
+      "role_text": "依次开放三种展览。武备展：武器、盾牌各1件，金币+20%。百工展：零件2件、工艺品1件，金币和经验各+15%。自然展：自然物3件，经验+30%。"
+    },
+    "card_collector_tour": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 2,
+      "weight": 85,
+      "role_text": "依次开放两种展览。远行展：补给1件、材料2件，金币+20%。猎获展：野兽部位2件，金币+15%，经验+10%。"
+    },
+    "card_collector_annex": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 80,
+      "role_text": "展示柜最大可以调到7×7，还能继续加宽、加高。在背包里调整大小。"
+    },
+    "card_collector_column": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 0,
+      "weight": 65,
+      "after": "card_collector_annex",
+      "when": "collector_column",
+      "role_text": "展示柜的最大宽度+1，最多到棋盘边。"
+    },
+    "card_collector_row": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 0,
+      "weight": 65,
+      "after": "card_collector_annex",
+      "when": "collector_row",
+      "role_text": "展示柜的最大高度+1，最多到棋盘边。"
+    },
+    "card_collector_demo": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 85,
+      "after": "card_collector_opening",
+      "role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，也把自己的材质算进战斗组合。它们照常战斗，不计入展柜估值。"
+    },
+    "card_collector_pass": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 100,
+      "role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过对手：普通敌人60金，精英180金。对首领和猎手无效。离开时归还。"
+    },
+    "card_collector_regular": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 75,
+      "after": "card_collector_pass",
+      "role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。"
+    },
+    "card_collector_wealth": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 100,
+      "role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不扣钱。"
+    },
+    "card_collector_pomp": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "after": "card_collector_wealth",
+      "role_text": "财大气粗的比例依次提高到 7%、9%、11%。"
+    },
+    "card_collector_throw": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "after": "card_collector_wealth",
+      "role_text": "战前可以花掉一部分金币，造成同样多的【真实伤害】。第一级可花 10%，之后依次再开放 25%、50%。也可以不花。"
+    },
+    "card_collector_squander": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 80,
+      "after": "card_collector_wealth",
+      "role_text": "本趟花掉的金币，有一半也计入财大气粗的伤害。拿到这张牌之前花的也算。"
+    },
+    "card_collector_gilded": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。"
+    },
+    "card_collector_worth": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 90,
+      "role_text": "展柜里展品的总价值也算作身上的金币，用来计算财大气粗的伤害和金甲的护甲。不能拿来付钱。"
+    },
+    "card_collector_invest": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 95,
+      "role_text": "私人商店里可以花金币投资，逐级换上更好的货，最高一级能买到红色武器。"
+    },
+    "card_collector_dividend": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 70,
+      "after": "card_collector_invest",
+      "role_text": "每到一处，得到累计投资额 0.1% 的金币，每级再加 0.1%。"
+    },
+    "card_collector_order": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "私人商店可以选定一类货，下一批里同样稀有度的货中，这一类出现的机会依次变为 2、3、5 倍。"
+    },
+    "card_collector_crowd": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 100,
+      "role_text": "展柜里所有展品，巡展得到的金币多 10%，每级再加 10%。"
+    },
+    "card_collector_plain": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 95,
+      "role_text": "展柜里白色和绿色的展品，巡展得到的金币多 30%，每级再加 30%。"
+    },
+    "card_collector_craft": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "展柜里紫色及以上的工艺品和装备，巡展得到的金币多 25%，每级再加 25%。"
+    },
+    "card_collector_wild": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "role_text": "展柜里的自然类展品，巡展得到的金币多 20%，每级再加 20%。"
+    },
+    "card_collector_dazzle": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "role_text": "展柜里蓝色及以上的材料和零件，巡展得到的金币多 20%，每级再加 20%。"
+    },
     "card_gambler_raise": {
       "kind": "explore",
       "character": "gambler",
@@ -1779,6 +2047,198 @@
       "qual": true,
       "max": 0,
       "role_text": "带走幼崽以后，仍可从这场的战利品里拿走一件。"
+    },
+    "card_marcus_banner": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌正上方一格为授勋位。开战时，授勋位上的武器主属性按军功牌铜、银、金、鎏金、桂冠提高10%、15%、20%、25%、30%。"
+    },
+    "card_marcus_merit": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌正上方一格为授勋位。每次晋阶，授勋位上的武器主属性留下提高，银、金、鎏金、桂冠依次为7.5%、10%、12.5%、15%，本趟内挪动也保留。授勋位空着时，之后每胜补发一笔。"
+    },
+    "card_marcus_cross": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌所在的行和列延伸到棋盘边，线上的武器获得当前军功圈加成的一半；与原圈重叠时取高。"
+    },
+    "card_marcus_each": {
+      "after": "card_marcus_banner",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "需要旗手。授勋位上的非武器也按同档授勋与留勋，每次复选非武器再加5个百分点。"
+    },
+    "card_marcus_upkeep": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "每携带一种不同的武器或盾牌，所有装备的主属性提高2%，每次复选每种再加2个百分点。同名只计一次。"
+    },
+    "card_gambler_streak": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "每连续猜中一手，武器直接伤害提高4个百分点，不设上限。输掉任何真实赌注就清零。"
+    },
+    "card_gambler_grit": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "每输一手，此后每战开场获得6点临时护甲，最多30点。"
+    },
+    "card_gambler_learn": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "每手分出胜负得2点基础经验，猜中再加2点。"
+    },
+    "card_gambler_alternate": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "连续两手换一种玩法，后一手猜中时，额外获得金币上限5%的金币。每张地图最多3次。"
+    },
+    "card_gambler_boost": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "从下一手起，押金币和体力猜中时，净赚的金币变为1.25倍。"
+    },
+    "card_gambler_swap": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "猜大小揭晓后，可以把件数多算或少算1件，每手一次。换成猜中时，净赚最多是押金的一半。只改赌局，不改搜到的东西，押道具时不能用。从下一手起可用。"
+    },
+    "card_gambler_step": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "赌赶路步数用完、只差1步时，可以多走1步，每手一次。从下一手起可用。"
+    },
+    "card_gambler_flip": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": true,
+      "max": 0,
+      "role_text": "赌输赢的战斗播放到一半之前，可以改押另一边，每手一次。改押后猜中只赚一半。押道具时不能用。从下一手起可用。"
+    },
+    "card_marcus_discipline": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "整组盾里只要有一面贴牌，副盾计入比例由40%改为80%，并以最强贴牌盾自身格挡的120%保底，与组值取高。与贴牌盾直接或间接共边相连的盾都算圈内。后续普通升级可选盾墙。"
+    },
+    "card_marcus_line": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "实际格挡量的40%储为反攻，储至有效格挡的200%时自动释放，或由下一次武器命中提前释放，造成等于储备的普通物理伤害。不耗耐、不算轮击、不连锁。庇护、护甲、闪避不积累。"
+    },
+    "card_marcus_cover": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌正交对侧为另一件武器或盾牌时，本侧武器直接伤害提高15%。两端都是武器时双方都受益，同件只计一次。"
+    },
+    "card_marcus_rearguard": {
+      "after": "card_marcus_discipline",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "需要守纪。与阵内盾共边的武器获得军功牌当前阶的完整原生圈增益，不传授勋或贴牌资格。"
+    },
+    "card_marcus_array": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "圈内每面盾自身格挡铜至桂冠加1／1／1.5／2／2.5点，每次复选再加0.5点。持有守纪时，连上的盾阵也算圈内。"
+    },
+    "card_marcus_wall": {
+      "after": "card_marcus_discipline",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
+    },
+    "card_merchant_haggle": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每交一单，本趟在商店买东西便宜百分之四，最多百分之十六。"
+    },
+    "card_merchant_ramp": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "本趟第二单起，每单报酬比上一单多十金。"
+    },
+    "card_merchant_porter": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "承运货不计重。开战时，背包里每件承运货给十二点护甲。"
+    },
+    "card_merchant_regular": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每走进一家没去过的商店，得八金和五点经验。"
+    },
+    "card_merchant_waiver": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每张图第一次绕行或打发猎手不花代价。"
+    },
+    "card_merchant_choice": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "开新单时，从两个目的地里挑一个，远的那个多十五金。"
+    },
+    "card_merchant_split": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "承运货拆成两个单格包，两个都送到才算交货。"
+    },
+    "card_merchant_double": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "可以同时接两单。整张图的单数上限不变。"
     }
   }
 }

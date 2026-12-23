@@ -9,6 +9,8 @@
 ## 160 补一：「随身」两格（头像下面那条空地）：点一格放上桌，成交才进腰带
 extends GameScreen
 
+const ServicePages := preload("res://ui/game/service_pages.gd")
+
 ## 作者 2026-10-29（选 A 木货匣）：商店的棋盘（商人棋盘、随身格）用 board 的 `shop` 框
 const SHOP_BOARD := "shop"
 ## 待成交色（UI设计 15:38：和 279 拼接描边同一种金）
@@ -27,6 +29,10 @@ var _deal_btn: Button = null
 var _refresh_btn: Button = null
 ## COLLECTOR-03：服务键与服务页（没开 = null）
 var _services_btn: Button = null
+## COLLECTOR-06：私人商店的【投资】键与【定向进货】的选择
+const Invest := preload("res://core/run/roles/collector_invest.gd")
+var _invest_btn: Button = null
+var _order_btn: Button = null
 var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
@@ -116,12 +122,28 @@ func open(payload: Dictionary) -> void:
 		_services_btn.name = "ServicesKey"
 		_services_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_services_btn)
+	if _session != null and _session.private and Invest.opened(flow.run):
+		_invest_btn = ScrollKey.make(UiText.t("shop.invest"), open_invest)
+		_invest_btn.name = "InvestKey"
+		_invest_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_invest_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
 		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		_refresh_btn.tooltip_text = UiText.t("shop.private_refresh_tip" if _session.private else "shop.refresh_tip")
-		rsec.add_child(_refresh_btn)
+		if _session.private and Invest.order_open(flow.run):     # COLLECTOR-06【定向进货】：叠在刷新键上面
+			var refresh_box := _vbox(4)
+			refresh_box.size_flags_vertical = Control.SIZE_SHRINK_END
+			_order_btn = _button("", cycle_order, 14)
+			_order_btn.name = "OrderKey"
+			_order_btn.tooltip_text = UiText.t("shop.order_tip")
+			refresh_box.add_child(_order_btn)
+			refresh_box.add_child(_refresh_btn)
+			rsec.add_child(refresh_box)
+			_show_order()
+		else:
+			rsec.add_child(_refresh_btn)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
 
@@ -366,14 +388,107 @@ func open_services() -> bool:
 	panel.content.add_child(col)
 	for raw in _session.service_rows.call():
 		var row := raw as Dictionary
-		var key := ScrollKey.make(String(row["name"]), buy_service.bind(StringName(row["id"])), true, int(row["price"]))
-		key.name = "Service_%s" % String(row["id"])
+		var id := StringName(row["id"])
+		var pick := bool(row.get("pick", false))
+		var key := ScrollKey.make(String(row["name"]), (open_pick if pick else buy_service).bind(id), int(row["price"]) >= 0, int(row["price"]))
+		key.name = "Service_%s" % String(id)
 		var why := String(row["why"])
 		key.disabled = why != ""
 		key.tooltip_text = String(row["tip"]) + ("" if why == "" else "\n" + why)
 		col.add_child(key)
 	col.add_child(_button(UiText.t("role.cancel"), close_services, 14))
 	return true
+
+
+## COLLECTOR-04：要先选一样的服务 —— 收起服务页，开它自己的小页（送哪一件 / 打听哪一处 / 拍卖会的货）
+func open_pick(id: StringName) -> void:
+	if _session == null or not _session.service_options.is_valid():
+		return
+	close_services()
+	var rows: Array = _session.service_options.call(id)
+	_services = _shade(0.7, true)
+	_services.name = "ServicePick"
+	var title := UiText.t("shop.%s_title" % String(id))
+	if id == ServicePages.Services.INTEL:
+		title = title % int(ServicePages.Services.PRICES[id])
+	var panel := _modal_panel(title, 20)
+	_services.get_child(0).add_child(panel)
+	var col := _vbox(12)
+	panel.content.add_child(col)
+	var tip := HoverTip.new()     # 挂在小页上，收起一起走
+	_services.add_child(tip)
+	match id:
+		ServicePages.Services.COURIER:
+			col.add_child(ServicePages.courier(rows, tip, buy_pick))
+		ServicePages.Services.INTEL:
+			col.add_child(ServicePages.intel(flow.run, rows, buy_pick))
+		ServicePages.Services.AUCTION:
+			if not rows.is_empty():
+				col.add_child(ServicePages.auction(rows, tip, buy_pick))
+			var price := int(ServicePages.Services.PRICES[id])
+			var hold := ScrollKey.make(UiText.t("shop.auction_hold" if rows.is_empty() else "shop.auction_again"), buy_pick.bind(id, null), true, price)
+			hold.name = "AuctionHold"
+			hold.disabled = not flow.run.wallet.can_afford(price)
+			hold.tooltip_text = UiText.t("shop.refresh_poor") if hold.disabled else ""
+			hold.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			col.add_child(hold)
+	col.add_child(_button(UiText.t("role.cancel"), close_services, 14))
+
+
+## 小页上选了一样：买成了就收起说一句（拍卖会留着接着看货），买不了说原因
+func buy_pick(id: StringName, arg: Variant) -> String:
+	if _session == null or not _session.buy_service.is_valid():
+		return "none"
+	var inst: ItemInstance = null
+	if id == ServicePages.Services.COURIER:
+		var holder := flow.run.holder_of(int(arg))
+		inst = holder.get_item(int(arg)) if holder != null else null
+	var why := String(_session.buy_service.call(id, arg))
+	close_services()
+	if why != "":
+		say(why)
+	elif id == ServicePages.Services.COURIER:
+		say(UiText.t("entrust_remote.done") % Names.of(inst.def))
+	elif id == ServicePages.Services.INTEL:
+		say(UiText.t("shop.intel_got") % Names.of(ServicePages.Services.tip_item(flow.run, flow.run.map.get_node(int(arg)))))
+	if id == ServicePages.Services.AUCTION:
+		open_pick(id)
+	_refresh()
+	return why
+
+
+## COLLECTOR-06 投资栏：铺子几级、累计投了多少、分红，投下去前后的货色对照，一把付钱的键
+func open_invest() -> bool:
+	if _session == null or not Invest.opened(flow.run) or _services != null:
+		return false
+	_services = _shade(0.7, true)
+	_services.name = "InvestPage"
+	var panel := _modal_panel(UiText.t("shop.invest"), 20)
+	_services.get_child(0).add_child(panel)
+	panel.content.add_child(ServicePages.invest(flow.run, _session, invest))
+	(panel.content.get_child(0) as Control).add_child(_button(UiText.t("role.cancel"), close_services, 14))
+	return true
+
+
+## 投一次。空串 = 投成了（留在这一页接着看），否则说原因
+func invest() -> String:
+	var cost := Invest.next_cost(flow.run)
+	var why := Invest.invest(flow.run, _session)
+	close_services()
+	say(UiText.t("shop.invest_done") % cost if why == "" else why)
+	if why == "":
+		_refresh()
+		open_invest()
+	return why
+
+
+func cycle_order() -> void:
+	Invest.cycle_kind(flow.run)
+	_show_order()
+
+
+func _show_order() -> void:
+	_order_btn.text = UiText.t("shop.order") % Invest.kind_name(Invest.order_kind(flow.run))
 
 
 func close_services() -> void:
@@ -395,6 +510,12 @@ func buy_service(id: StringName) -> String:
 	if why != "":
 		say(why)
 		return why
+	if not _session.active:
+		return ""     # 清场：店已经收了，回地图
+	if id == ServicePages.Services.RENTAL:
+		_services = _gift_page([ServicePages.Services.rental(flow.run)] as Array[ItemInstance], close_services)
+		_refresh()
+		return ""
 	for raw in _session.service_rows.call():
 		if StringName((raw as Dictionary)["id"]) == id:
 			say(UiText.t("shop.service_bought") % String((raw as Dictionary)["name"]))
@@ -658,6 +779,8 @@ func _refresh() -> void:
 func plate_text(st: Dictionary) -> String:
 	if _session == null or _session.table_empty():
 		return ""
+	if _session.split_pair():     # BAG-PACK-01
+		return UiText.t("shop.gap_pair")
 	var key := {"short": "shop.gap_short", "change": "shop.gap_change", "cant_pay": "shop.gap_cant_pay"}.get(String(st["kind"]), "") as String
 	if key == "":
 		return UiText.t("shop.gap_even")

@@ -11,6 +11,8 @@
 class_name ActionPreview
 extends RefCounted
 
+const CollectorExhibit := preload("res://core/run/roles/collector_exhibit.gd")
+
 ## 预测结果的键
 const COUNTDOWN := "countdown"     # 倒计时实际扣几（没有倒计时 = -1）
 const ACTIONS := "actions"     # 行动点合计
@@ -25,7 +27,11 @@ const MONEY := "money"
 const MONEY_MAYBE := "money_maybe"
 const ITEM_LAYER := "item_layer"     # 0 不会 / 1 可能 / 2 一定 —— 侵蚀一件随身道具（进阶九）
 const ITEM_LOSS := "item_loss"     # 0 / 1 / 2 —— 毁掉一件道具
+const CHILL := "chill"     # MAP05-B：[现在几级, 走完几级, 因为冷扣几点体力]；这一章没有寒意、走完没变化 = 空
+const BURNED := "burned"     # MAP05-E：路上手炉要烧掉的几件的名字
 const HUNTERS := "hunters"     # 看得见、这一步之后可能够得着的猎手名字
+const SHOW_GOLD := "show_gold"     # 收藏家：巡展加分红一共到手几金
+const SHOW_XP := "show_xp"
 const LOAD_ROOM := "load_room"     # 再重几就到下一档走路倍数（离得远 / 没有下一档 = 0）
 const LOAD_NEXT := "load_next"     # 下一档走一步乘几
 ## §4.3：负重离下一档走路倍数只差上限的这么多成以内才在地图上提（平时留在背包里）
@@ -70,12 +76,15 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var balance := run.wallet.balance if run.wallet != null else 0
 	var vit_left := run.vitality.current if run.vitality != null else 0
 	var out := {COUNTDOWN: -1, ACTIONS: 0, STEPS: intents.size(), DISTANCE: 0, DISCOVERIES: 0, EXPLORATION: 0, LOAD_MULT: maxi(1, travel.action_cost_mult), VITALITY: 0, VITALITY_MAYBE: 0,
-		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String]}
+		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String], CHILL: [], BURNED: [] as Array[String]}
 	var start_total := total
 	var cd := CountdownModule.of(run)
 	var appointment_used := travel.appointment_used
 	var road: Dictionary = travel.graph.layout_meta.get("brutus_refund", {}).duplicate(true)
 	var arrival_refund := 0
+	var chill := ChillModule.of(run)
+	var cold := {}
+	var cold_cost := 0
 	total += wait_cost
 	for i in path.size():
 		var to := path[i]
@@ -99,6 +108,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			out[DISTANCE] += int(bill.distance)
 			out[EXPLORATION] += MapTravel.register_arrival(intent, seen)
 			stops.append_array(intent.passes_through)
+			if chill != null:
+				cold = chill.forecast(intent, cold)
+				cold_cost += int(cold["vitality"])
 		if field != null and field.mechanic != null:
 			while bands < field.max_band and run.module_actions(&"erosion", total) >= next_at:
 				bands += 1
@@ -122,10 +134,22 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	out[ACTIONS] = total - start_total
 	if cd != null and cd.has_countdown():
 		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - arrival_refund)
+	if not cold.is_empty() and (int(cold["level"]) != chill.level or cold_cost > 0):
+		out[CHILL] = [chill.level, int(cold["level"]), cold_cost]
+	if int(cold.get("spared", 0)) > 0:
+		for it in HandWarmer.fuel_of(run).slice(0, int(cold["spared"])):
+			(out[BURNED] as Array[String]).append(Names.of(it.def))
 	out[HUNTERS] = _hunters_near(run, path)
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]
 	out[LOAD_NEXT] = room[1]
+	if wait_cost == 0 and CollectorExhibit.is_collector(run):
+		var shown: Array[int] = []
+		for intent in intents:
+			shown.append_array(CollectorExhibit.stops_of(intent))
+		var got := CollectorExhibit.forecast(run, shown, CollectorExhibit.appraise(run.board, CollectorExhibit.show_bonus(run), run))
+		out[SHOW_GOLD] = int(got["gold"]) + int(got["dividend"])
+		out[SHOW_XP] = int(got["xp"])
 	return out
 
 
@@ -213,6 +237,11 @@ static func lines(p: Dictionary) -> String:
 	if not parts.is_empty():
 		out.append("{c:dim}%s{/c}%s" % [head, UiText.t("preview.sep").join(parts)])
 	out.append(ledger)
+	var shown: Array[String] = []
+	if int(p.get(SHOW_GOLD, 0)) > 0: shown.append(UiText.t("preview.show_gold") % int(p[SHOW_GOLD]))
+	if int(p.get(SHOW_XP, 0)) > 0: shown.append(UiText.t("preview.show_xp") % int(p[SHOW_XP]))
+	if not shown.is_empty():
+		out.append(UiText.t("preview.show") + UiText.t("preview.sep").join(shown))
 	var sure: Array[String] = []
 	var maybe: Array[String] = []
 	if int(p[VITALITY]) > 0: sure.append(UiText.t("preview.vitality") % int(p[VITALITY]))
@@ -227,6 +256,17 @@ static func lines(p: Dictionary) -> String:
 		out.append("{c:danger}%s{/c}%s" % [UiText.t("preview.erosion"), UiText.t("preview.sep").join(sure)])
 	if not maybe.is_empty():
 		out.append("{c:warn}%s{/c}%s" % [UiText.t("preview.maybe"), UiText.t("preview.sep").join(maybe)])
+	var chill: Array = p.get(CHILL, [])
+	if not chill.is_empty():
+		var cold: Array[String] = []
+		if int(chill[0]) != int(chill[1]):
+			cold.append(UiText.t("preview.chill") % [int(chill[0]), int(chill[1])])
+		if int(chill[2]) > 0:
+			cold.append(UiText.t("preview.chill_vitality") % int(chill[2]))
+		out.append(("{c:good}%s{/c}" if int(chill[1]) < int(chill[0]) and int(chill[2]) == 0 else "{c:warn}%s{/c}") % UiText.t("preview.sep").join(cold))
+	var burned: Array = p.get(BURNED, [])
+	if not burned.is_empty():
+		out.append("{c:warn}%s{/c}" % (UiText.t("preview.warmer") % UiText.t("preview.sep").join(burned)))
 	var hunters: Array = p[HUNTERS]
 	if not hunters.is_empty():
 		out.append("{c:danger}%s{/c}%s" % [UiText.t("preview.hunter"), UiText.t("preview.sep").join(hunters)])

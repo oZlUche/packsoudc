@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_vi2op"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2vrfe"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_4ixe7"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_cci7y"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_f8ydb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_xp0sa"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_7rvfq"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="8_j4u3h"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="9_7rpl7"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="10_41kp4"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="11_0q6tt"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="12_msa11"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_em1ps"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_i1qm4"]
+
+[sub_resource type="Resource" id="Resource_y8yq5"]
+script = ExtResource("6_xp0sa")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_rnr05"]
+script = ExtResource("8_j4u3h")
+seconds = 3.2
+
+[sub_resource type="Resource" id="Resource_nnt0l"]
+script = ExtResource("10_41kp4")
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_6e87l"]
+script = ExtResource("12_msa11")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_jei2u"]
+script = ExtResource("13_em1ps")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_qumvb"]
+script = ExtResource("7_7rvfq")
+trigger = SubResource("Resource_jei2u")
+cadence = SubResource("Resource_rnr05")
+costs = Array[ExtResource("9_7rpl7")]([SubResource("Resource_nnt0l")])
+effects = Array[ExtResource("11_0q6tt")]([SubResource("Resource_6e87l")])
+
+[sub_resource type="Resource" id="Resource_byeuu"]
+script = ExtResource("14_i1qm4")
+base_stats = {
+"damage": 38
+}
+rules = Array[ExtResource("7_7rvfq")]([SubResource("Resource_qumvb")])
+
+[resource]
+script = ExtResource("5_f8ydb")
+id = &"elk_king_antler"
+display_name = "鹿王顶角"
+display_names = {
+"en": "Elk King Antler"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_y8yq5")
+rarity = 3
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_byeuu")

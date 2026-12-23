@@ -1,0 +1,44 @@
+{
+  "id": "mirror_pack_fine",
+  "display_name": "双排镜面背囊",
+  "display_names": {
+    "en": "Two-Row Mirror Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "material": "cloth",
+  "is_bag": true,
+  "pack": {
+    "kind": "mirror",
+    "pairs": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    ],
+    "active": 1
+  }
+}

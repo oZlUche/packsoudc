@@ -34,12 +34,16 @@ const KEY_OFF_INK := Color("cfc8bc")
 var forge_key: IconButton = null
 ## P05-3 标准制作：选做法 —— 补缺（原来的「仅补缺料」，空串）/ 尘制 / 真料 / 混料，两边分开报价。清单外的配方不显示这一行
 signal mode_picked(mode: String)
+## FACTION-03：点了【拼单】
+signal share_toggled(on: bool)
 const MODE_FILL := Color("2c2926")
 const MODE_ON := Color("6a3a1c")
 const MODE_LINE := Color("4a4540")
 const MODE_HOVER := Color("cfa36a")
 const MODE_SIZE := Vector2(76, 30)
 var _mode_row: HBoxContainer = null
+var _share: Button = null
+var _cut := 0
 var _mode_keys: Dictionary = {}     # 做法 → Button
 var _notice: Label = null
 ## 小尖横向对准哪里（自己坐标；< 0 = 不画）
@@ -124,16 +128,15 @@ func _build(on_forge: Callable) -> void:
 	_mode_row.visible = false
 	need_row.add_child(_mode_row)
 	for m in [""] + StandardCraft.MODES:
-		var key := UiTheme.flat_key(UiText.t("craft.mode_" + (m if m != "" else "patch")), MODE_FILL, MODE_LINE, MODE_HOVER, _ink, MODE_SIZE, 15)
-		key.toggle_mode = true
-		for st in ["pressed", "hover_pressed"]:
-			var on := (key.get_theme_stylebox(st) as StyleBoxFlat).duplicate() as StyleBoxFlat
-			on.bg_color = MODE_ON
-			on.border_color = MODE_HOVER
-			key.add_theme_stylebox_override(st, on)
+		var key := _toggle_key(UiText.t("craft.mode_" + (m if m != "" else "patch")))
 		key.pressed.connect(func() -> void: mode_picked.emit(m))
 		_mode_keys[m] = key
 		_mode_row.add_child(key)
+	_share = _toggle_key("")     # FACTION-03
+	_share.name = "ShareOrder"
+	_share.visible = false
+	_share.toggled.connect(func(on: bool) -> void: share_toggled.emit(on))
+	need_row.add_child(_share)
 	_groove = PanelContainer.new()
 	_groove.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	info.add_child(_groove)
@@ -179,6 +182,18 @@ func _build(on_forge: Callable) -> void:
 	fit(1.0)
 
 
+## 砧面上的一颗开关键（做法、拼单）
+func _toggle_key(text: String) -> Button:
+	var key := UiTheme.flat_key(text, MODE_FILL, MODE_LINE, MODE_HOVER, _ink, MODE_SIZE, 15)
+	key.toggle_mode = true
+	for st in ["pressed", "hover_pressed"]:
+		var on := (key.get_theme_stylebox(st) as StyleBoxFlat).duplicate() as StyleBoxFlat
+		on.bg_color = MODE_ON
+		on.border_color = MODE_HOVER
+		key.add_theme_stylebox_override(st, on)
+	return key
+
+
 ## 整页缩放 [param k]：底板贴满自己的矩形（铁砧原图按同一比例缩，不变形），内容缩进砧面那块，字号、打造键跟着缩
 func fit(k: float) -> void:
 	_k = maxf(0.3, k)
@@ -203,7 +218,7 @@ func fit(k: float) -> void:
 		(l as Label).add_theme_font_size_override("font_size", ts)
 	var ks := maxi(UiTheme.sz(13), roundi(UiTheme.sz(15) * _k))
 	_notice.add_theme_font_size_override("font_size", ks)
-	for key in _mode_keys.values():
+	for key in _mode_keys.values() + [_share]:
 		var b := key as Button
 		b.add_theme_font_size_override("font_size", ks)
 		var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
@@ -245,7 +260,7 @@ func show_recipe(r: SmithRecipeDef, items: ItemDatabase, got: Dictionary, why: S
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_product.add_child(view)
 	BoardFrame.wrap(view, "plain")
-	_name.text = Names.pick(r.display_names, r.display_name) if r.display_name != "" else (Names.of(def) if def != null else String(r.output))
+	_name.text = r.shown_name(def)
 	UiTheme.clear_children(_mats)
 	var keys: Array = r.inputs.keys()
 	keys.sort()
@@ -259,13 +274,26 @@ func show_recipe(r: SmithRecipeDef, items: ItemDatabase, got: Dictionary, why: S
 	var n := _mats.get_child_count()
 	for i in n:
 		(_mats.get_child(i) as MatSlot).line_right = i < n - 1
-	_wage.amount = r.funds
+	_wage.amount = r.funds - (_cut if _share.button_pressed else 0)
 	_wage.short = CoinShort.has(why)     # 「金币不够」：工钱那枚金币变红、斜划一道，不写字
 	_dust_row.visible = dust_total > 0
 	_dust_label.text = str(dust_total)
 	forge_key.disabled = why != ""
 	forge_key.tooltip_text = CoinShort.strip(why)
 	forge_key.sync_art()
+
+
+## FACTION-03【拼单】：这一张能省 [param cut] 金（0 = 用不上，不露）；[param on] = 开着。在 [method show_recipe] 之前调
+func show_share(cut: int, on: bool) -> void:
+	_cut = cut
+	_share.visible = cut > 0
+	_share.set_pressed_no_signal(on and cut > 0)
+	_share.text = UiText.t("deal.share") % cut
+	_share.tooltip_text = UiText.t("deal.share_tip") % cut
+
+
+func share_key() -> Button:
+	return _share
 
 
 ## P05-3 标准制作那一行：[param listed] 假 = 这张不在清单里，整行藏起来；[param mode] = 现在选的做法（空 = 补缺）；

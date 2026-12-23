@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_at6fy"]
+
+[resource]
+script = ExtResource("1_at6fy")
+id = &"mine_bottom"
+display_name = "见底"
+display_names = {
+"en": "Rock Bottom"
+}
+description = "在沉根矿井击败核心首领。"
+descriptions = {
+"en": "Defeat the core boss in Sunken Mine."
+}
+order = 9
+kind = &"core_kill"
+target = &"sunken_mine"

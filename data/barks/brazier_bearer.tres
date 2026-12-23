@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_l1hsw"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_cb8y2"]
+
+[sub_resource type="Resource" id="Resource_xbidu"]
+script = ExtResource("1_l1hsw")
+key = &"open"
+text = "火在我手里，暖和着呢。"
+texts = {
+"en": "The fire's with me. Nice and warm."
+}
+
+[sub_resource type="Resource" id="Resource_xu2cp"]
+script = ExtResource("1_l1hsw")
+key = &"status"
+text = "别碰我的火盆。"
+texts = {
+"en": "Hands off my brazier."
+}
+
+[sub_resource type="Resource" id="Resource_dvciu"]
+script = ExtResource("1_l1hsw")
+key = &"status:scorch"
+text = "烫？我抱了一路了。"
+texts = {
+"en": "Hot? I've carried it all this way."
+}
+
+[sub_resource type="Resource" id="Resource_6ubh3"]
+script = ExtResource("1_l1hsw")
+key = &"status:bleed"
+text = "滴在炭上，还响。"
+texts = {
+"en": "Hear it hiss on the coals."
+}
+
+[sub_resource type="Resource" id="Resource_prwkh"]
+script = ExtResource("1_l1hsw")
+key = &"reaction"
+text = "火星子别乱飞！"
+texts = {
+"en": "Watch those sparks!"
+}
+
+[sub_resource type="Resource" id="Resource_j00sx"]
+script = ExtResource("1_l1hsw")
+key = &"armor_break"
+text = "皮子烧穿了……"
+texts = {
+"en": "Burned right through..."
+}
+
+[sub_resource type="Resource" id="Resource_j3tfn"]
+script = ExtResource("1_l1hsw")
+key = &"hp_half"
+text = "再添一把。"
+texts = {
+"en": "One more scoop."
+}
+
+[sub_resource type="Resource" id="Resource_0nyua"]
+script = ExtResource("1_l1hsw")
+key = &"hp_low"
+text = "别灭……别灭……"
+texts = {
+"en": "Don't go out... don't go out..."
+}
+
+[sub_resource type="Resource" id="Resource_iycte"]
+script = ExtResource("1_l1hsw")
+key = &"foe_low"
+text = "冷了吧？晚了。"
+texts = {
+"en": "Cold now? Too late."
+}
+
+[sub_resource type="Resource" id="Resource_mauux"]
+script = ExtResource("1_l1hsw")
+key = &"win"
+text = "又暖和了。"
+texts = {
+"en": "Warm again."
+}
+
+[sub_resource type="Resource" id="Resource_mp12a"]
+script = ExtResource("1_l1hsw")
+key = &"lose"
+text = "火……你替我看着……"
+texts = {
+"en": "The fire... mind it for me..."
+}
+
+[resource]
+script = ExtResource("2_cb8y2")
+id = &"brazier_bearer"
+lines = Array[ExtResource("1_l1hsw")]([SubResource("Resource_xbidu"), SubResource("Resource_xu2cp"), SubResource("Resource_dvciu"), SubResource("Resource_6ubh3"), SubResource("Resource_prwkh"), SubResource("Resource_j00sx"), SubResource("Resource_j3tfn"), SubResource("Resource_0nyua"), SubResource("Resource_iycte"), SubResource("Resource_mauux"), SubResource("Resource_mp12a")])

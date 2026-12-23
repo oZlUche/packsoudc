@@ -341,7 +341,7 @@ static func run_shared_chapter(t: TestCase) -> void:
 
 
 static func run_follow_config(t: TestCase) -> void:
-	t.begin("配置跟随 · 17 个模块全关、跨存退冻结、逐个恢复、当前空表恢复默认")
+	t.begin("配置跟随 · 19 个模块全关、跨存退冻结、逐个恢复、当前空表恢复默认")
 	var hunters := preload("res://tests/run/test_hunters.gd")
 	var c := hunters._content()
 	var diff := hunters._difficulty([hunters._first_def(c).id] as Array[StringName])
@@ -369,7 +369,7 @@ static func run_follow_config(t: TestCase) -> void:
 	var flags := {"hunters": false, "erosion": false}
 	for m in RunModules.standard():
 		flags[String(m.id())] = false
-	t.eq(flags.size(), 17, "完整清单（KIT-01 加了器具）")
+	t.eq(flags.size(), 19, "完整清单（KIT-01 加了器具、BAG-FIELD-01 和 BAG-PACK-02 加了有用途的背包）")
 	var data := RunSave.to_text(s)
 	var back := RunSave.from_text(data, c.items, c.enemies, c.sets, null, flags)
 	back.difficulty = diff

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_pabsf"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ofjo1"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_cnw64"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_p3680"]
+
+[resource]
+script = ExtResource("4_p3680")
+id = &"card_merchant_split"
+display_name = "拆包"
+display_names = {
+"en": "Split Load"
+}
+tags = Array[StringName]([&"card_merchant_split"])

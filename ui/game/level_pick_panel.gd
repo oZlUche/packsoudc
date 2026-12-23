@@ -61,6 +61,9 @@ var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
+## KIT-02 抄经夹：点了「夹住」键、等玩家点一张
+var _folder: Button
+var folding := false
 var _note: Label
 ## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
 var tip: HoverTip = null
@@ -68,6 +71,8 @@ var tip: HoverTip = null
 var layout_run: RunState = null
 var layout_key: Button = null
 var layout_window: P07EarthLayoutWindow = null
+## P07-L1-16：普通牌下面那一排角色牌（没有可选的就藏着）
+var role_box: P07EncounterActionsCards = null
 var _layout_row: HBoxContainer
 var _layout_note: Label
 ## 上一次因为本局有变化关掉了试摆：这一行写「请重新试摆」（下一次开窗或换批就清掉）
@@ -94,6 +99,8 @@ func _init(p_level: LevelModule) -> void:
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
+	role_box = P07EncounterActionsCards.new(self)     # P07-L1-16：角色牌（「留一手」）在普通牌下面，可展开，和普通牌合选一张
+	add_child(role_box)
 	_keys = UiTheme.hbox(16)
 	_keys.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_keys)
@@ -106,6 +113,9 @@ func _init(p_level: LevelModule) -> void:
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
 	_keys.add_child(_skip)
+	_folder = _key(toggle_folder)
+	_folder.name = "Folder"
+	_keys.add_child(_folder)
 	_advance_back = _key(_close_advance)
 	_advance_back.name = "AdvanceBack"
 	_keys.add_child(_advance_back)
@@ -177,15 +187,25 @@ func rebuild() -> void:
 	var notes: Array[String] = []
 	if left > 1:
 		notes.append(UiText.t("level.left") % left)
-	if bool(cur.get("generic", false)):
+	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
+	if own:
+		notes.append(P07FaithlessRun.tx("note_slot"))
+	elif bool(cur.get("generic", false)):
 		notes.append(UiText.t("level.qual_faithless") if level.is_humanist() else UiText.t("level.qual_none"))
 	var train_hint := train_upgrade_hint(level, lv, ids)
 	if train_hint != "":
 		notes.append(train_hint)
 	if removing:
 		notes.append(UiText.t("level.remove_tip"))
+	if folding:
+		notes.append(UiText.t("kit.folder_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
+	var avoid := P07EarthAvoid.note(level)     # P07-L1-01：这一批按本趟暂避判过：避开 / 本批暂不避开 / 本批原本就不可选
+	if avoid != "":
+		notes.append(avoid)
+		_note.text = UiText.t("tip.gap").join(notes)
+		_note.visible = true
 	if _advance_open:
 		if _advance_kind == &"scavenger":
 			_title.text = UiText.pick({"zh":"废料投射进阶 · 散装齐射 / 护身弹", "en":"Scrap Projectile Upgrade · Salvo / Guard"})
@@ -199,6 +219,7 @@ func rebuild() -> void:
 		_reroll.visible = false
 		_remove.visible = false
 		_skip.visible = false
+		_folder.visible = false
 		_advance_back.text = UiText.pick({"zh":"返回", "en":"Back"})
 		_advance_back.disabled = false
 		_advance_back.visible = true
@@ -246,6 +267,10 @@ func rebuild() -> void:
 		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
 		button.pressed.connect(_evolve_menu)
 		_cards.add_child(button)
+	if own:
+		P07FaithlessRunCards.add_to(self, _cards)
+	if role_box != null:
+		role_box.refresh()
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
@@ -259,6 +284,11 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_folder.visible = _page == 0 and _tools() != null and _tools().folder_open(level)
+	folding = folding and _folder.visible
+	_folder.text = UiText.t("kit.folder")
+	_folder.tooltip_text = UiText.t("kit.folder_tip")
+	_folder.modulate = Color(1.0, 0.86, 0.7) if folding else Color.WHITE
 	_advance_back.visible = false
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 	_refresh_layout()
@@ -467,6 +497,8 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
+	if _tools() != null and _tools().kept(level) == String(cid):
+		layer_text = UiText.t("kit.folder_held")
 	var layer := UiTheme.make_label(layer_text, 13, LAYER_INK)
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -633,7 +665,9 @@ func _icon_of(cid: StringName) -> Texture2D:
 
 ## 388：一张牌的图标（神恩区、顶端栏小图标也用）—— 自己的图 / 属性轴的图；神的牌都没有就用这位神的徽记（`faith/<神>`）
 static func role_icon(role: String) -> Texture2D:
-	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search"}.get(role, ""))
+	if role == "gambler":
+		return UiTheme.art_cached("cost_money")     # 赌徒的牌还没有自己的图：先用钱币
+	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search", "merchant": "card_next_search"}.get(role, ""))
 	return UiTheme.art_cached("level/" + icon) if icon != "" else null
 
 
@@ -798,6 +832,12 @@ func choose(i: int) -> void:
 		return
 	_advance_open = false
 	_page = 0
+	if folding:
+		folding = false
+		if i >= 0 and i < level.offer().size():
+			_tools().keep(level, String(level.offer()[i]))
+		rebuild()
+		return
 	if removing:
 		removing = false
 		level.remove(i)
@@ -805,8 +845,25 @@ func choose(i: int) -> void:
 		_expand_options(i, level.offer()[i])
 		return
 	else:
-		level.pick(i)
+		P07EncounterActions.note_generic(level, i)     # P07-L1-16：开着角色牌的这一次记下选了哪张普通牌
+		P07FaithlessRun.pick_generic(level, i)     # P07-L1-04：专属牌位上选通用牌记一笔，别处同 level.pick
 	_after()
+
+
+## P07-L1-16：拿角色牌 [param card]（占这一次普通选牌，不发普通牌）。页面认的那一次选牌已经过去了就不拿
+func choose_role(card: String) -> void:
+	if level == null or removing or layout_open() or role_box == null:
+		return
+	if P07EncounterActions.take(level, role_box.up, card) == "":
+		_after()
+
+
+## P07-L1-04：拿安德烈乌斯的专属牌 [param cid]（占这一个质变位）
+func choose_own(cid: String) -> void:
+	if level == null or removing or layout_open():     # P07-L1-06：同 1R，试摆窗开着不选牌
+		return
+	if P07FaithlessRun.take(level.run_state(), cid) == "":
+		_after()
 
 
 func reroll() -> void:
@@ -821,8 +878,10 @@ func reroll() -> void:
 func skip() -> void:
 	if layout_open():
 		return
-	if level != null and level.skip():
+	var up := P07EncounterActions.up_id(level)     # P07-L1-16：跳过成了，角色牌那边记这一次跳过（下次照常判定）
+	if level != null and P07FaithlessRun.skip(level):
 		_advance_open = false
+		P07EncounterActions.note_skip(level.run_state(), up)
 		removing = false
 		_after()
 
@@ -831,7 +890,22 @@ func toggle_remove() -> void:
 	if level == null or level.removals_left() <= 0 or layout_open():
 		return
 	removing = not removing
+	folding = false
 	rebuild()
+
+
+## KIT-02：背包里有抄经夹时，先点这个键、再点一张牌夹住；再夹同一张 = 松开
+func toggle_folder() -> void:
+	if level == null or layout_open() or _tools() == null or not _tools().folder_open(level):
+		return
+	folding = not folding
+	removing = false
+	rebuild()
+
+
+func _tools() -> KitTools:
+	var kits := KitModule.of(level.run_state()) if level != null else null
+	return kits.tools if kits != null and not kits.paused else null
 
 
 func _after() -> void:

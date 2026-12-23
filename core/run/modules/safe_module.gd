@@ -206,9 +206,24 @@ func remote_why() -> String:
 ## 只读预览：把 [param uid] 远程托付出去会落在哪。一格都不动。
 ## 返回 {why, uid, def, count, from（"board" / "ground"）, from_origin, from_rot, origin, rot, cells, left, key}；why 非空 = 不能送
 func remote_plan(uid: int) -> Dictionary:
+	return _plan(uid, remote_why())
+
+
+## COLLECTOR-04 专人运输：和信使托付同一套规则、同一块格子，只是不要信使背囊、不占它的次数。能 = 空串
+func courier_why() -> String:
+	if _run == null or inventory == null or not is_open() or _run.is_over():
+		return WHY_OVER
+	return "" if drafts().is_empty() else WHY_DRAFTS
+
+
+## 专人运输的只读预览，内容同 [method remote_plan]
+func courier_plan(uid: int) -> Dictionary:
+	return _plan(uid, courier_why())
+
+
+func _plan(uid: int, why: String) -> Dictionary:
 	var out := {"why": "", "uid": uid, "def": "", "count": 0, "from": "", "from_origin": Vector2i.ZERO, "from_rot": 0,
 		"origin": Vector2i.ZERO, "rot": 0, "cells": [] as Array[Vector2i], "left": remote_left(), "sid": "", "state": "", "key": ""}
-	var why := remote_why()
 	if why != "":
 		out["why"] = why
 		return out
@@ -230,6 +245,8 @@ func remote_plan(uid: int) -> Dictionary:
 		why = WHY_KEPT
 	elif not MetaState.keeps(inst.def):
 		why = WHY_BAG
+	elif inst.is_issued():
+		why = WHY_KEPT     # COLLECTOR-07：借来的贵宾通行证送不走
 	if why != "":
 		out["why"] = why
 		return out
@@ -260,14 +277,22 @@ static func _plan_key(p: Dictionary) -> String:
 ## 确认远程托付：重新核对一遍（[param key] 是预览给的 `key`），然后从原处拿出、清临时层、放进格子、封存、记一次 —— 一起做完。
 ## 不能送就一格不动。返回 {why, undo}：why 空 = 送出了；undo 给 [method undo_remote]（存档写不进时整笔退回）
 func remote_entrust(uid: int, key: String) -> Dictionary:
-	var plan := remote_plan(uid)
+	return _entrust(uid, key, remote_plan(uid), 1)
+
+
+## 专人运输送走 [param uid]：同 [method remote_entrust]，不记信使的次数
+func courier_entrust(uid: int, key: String) -> Dictionary:
+	return _entrust(uid, key, courier_plan(uid), 0)
+
+
+func _entrust(uid: int, key: String, plan: Dictionary, uses: int) -> Dictionary:
 	if String(plan["why"]) != "":
 		return {"why": plan["why"], "undo": {}}
 	if key != String(plan["key"]):
 		return {"why": WHY_STALE, "undo": {}}
 	var from := _run.holder_of(uid)
 	var inst := from.get_item(uid)
-	var undo := {"uid": uid, "from": plan["from"], "origin": inst.origin, "rot": inst.rotation, "state": inst.state.duplicate(true)}
+	var undo := {"uid": uid, "from": plan["from"], "origin": inst.origin, "rot": inst.rotation, "state": inst.state.duplicate(true), "uses": uses}
 	if from == _run.storage:
 		undo["index"] = _run.storage.index_of(uid)
 		undo["spot"] = _run.storage.spot_of(uid)
@@ -279,7 +304,7 @@ func remote_entrust(uid: int, key: String) -> Dictionary:
 		return {"why": WHY_NO_ROOM, "undo": {}}
 	TempLayers.clear(inst)     # P04：确认托付清除临时层，次数不退
 	sealed[uid] = true
-	remote_used += 1
+	remote_used += uses
 	closed.emit(1)
 	return {"why": "", "undo": undo}
 
@@ -293,7 +318,7 @@ func undo_remote(undo: Dictionary) -> bool:
 	if inst == null:
 		return false
 	sealed.erase(uid)
-	remote_used = maxi(0, remote_used - 1)
+	remote_used = maxi(0, remote_used - int(undo.get("uses", 1)))
 	inst.state = (undo["state"] as Dictionary).duplicate(true)
 	return _put_back(inst, undo)
 

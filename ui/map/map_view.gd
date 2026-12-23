@@ -16,6 +16,8 @@ signal node_hovered(id: int)
 signal edge_pressed(edge: MapEdge, button: int)
 signal slot_pressed(slot: Dictionary)
 signal empty_pressed
+## 476：制作器里把一个点拖到画布的某处松手（[member drag_nodes] 开着才有）
+signal node_dropped(id: int, at: Vector2)
 ## 409：右键按下（左键没按着时；连走途中右键停）
 signal right_pressed
 ## 玩家滚轮缩放了（游戏屏记进设置，下次进图沿用）
@@ -82,6 +84,13 @@ var show_free_slots: bool = false:
 	set(v):
 		show_free_slots = v
 		queue_redraw()
+
+## 476：左键按住节点拖 = 挪那个点（制作器开）；拖别处照旧挪视角
+var drag_nodes: bool = false
+var _drag_node: int = -1
+var _drag_at := Vector2.ZERO
+## 鼠标停在哪个空位上（INF = 没有）
+var _hover_slot := Vector2.INF
 
 ## 把生成器留下的路线标注描出来。路线只是「这张图当初是照着什么规则长出来的」，
 ## 不是图的一部分 —— 关掉它，图一点不变。作者 10-17：路线颜色不给玩家看，默认关，编辑器里打开
@@ -154,6 +163,12 @@ var store_labels := {}:
 		if store_labels != v:
 			store_labels = v
 			queue_redraw()
+
+## COLLECTOR-04 收买情报：能选的点（id → 任意值），外面画一圈亮环；空 = 不画
+var pick_ids: Dictionary = {}:
+	set(v):
+		pick_ids = v
+		queue_redraw()
 
 var magus_lamp: Dictionary = {}:
 	set(v):
@@ -596,10 +611,23 @@ func edge_at(p: Vector2) -> MapEdge:
 func slot_at(p: Vector2) -> Dictionary:
 	if not show_free_slots:
 		return {}
+	return nearest_slot(p, _layout.slot_reach() if _layout != null else 0.0)
+
+
+## 476：离 [param p] 最近、且不超过 [param reach] 的空位；没有返回空
+func nearest_slot(p: Vector2, reach: float) -> Dictionary:
+	var best := {}
 	for slot in free_slots():
-		if (slot["pos"] as Vector2).distance_to(p) <= SLOT_RADIUS + 5.0:
-			return slot
-	return {}
+		var d := (slot["pos"] as Vector2).distance_to(p)
+		if d <= reach:
+			reach = d
+			best = slot
+	return best
+
+
+## 476：拖着的点松手时落进哪个空位（比点选宽松）
+func drop_slot(p: Vector2) -> Dictionary:
+	return nearest_slot(p, maxf(_layout.slot_reach(), 60.0) if _layout != null else 0.0)
 
 
 ## 不再悬停任何点（鼠标离开地图、点了一个点走过去 / 打开界面之后）：发一次 -1，浮窗跟着收起；
@@ -622,6 +650,13 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
+		if _left_down and not _dragging and drag_nodes and _drag_node < 0 and mm.position.distance_to(_left_from) > DRAG_SLOP:
+			_drag_node = node_at(to_canvas(_left_from))
+		if _drag_node >= 0:
+			_drag_at = to_canvas(mm.position)
+			queue_redraw()
+			accept_event()
+			return
 		if _left_down and not _dragging and mm.position.distance_to(_left_from) > DRAG_SLOP:
 			_dragging = true     # 挪够了：这次左键是拖，按下时没挪的那一小段也补上，地图贴着鼠标走
 			mm = mm.duplicate() as InputEventMouseMotion
@@ -634,6 +669,11 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 		var h := node_at(to_canvas(mm.position))
+		if drag_nodes:
+			var over: Vector2 = (slot_at(to_canvas(mm.position)) if h < 0 else {}).get("pos", Vector2.INF)
+			if over != _hover_slot:
+				_hover_slot = over
+				queue_redraw()
 		if h != _hover_id:
 			_hover_id = h
 			node_hovered.emit(h)
@@ -649,6 +689,12 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+		if _drag_node >= 0:
+			var moved := _drag_node
+			cancel_left()
+			node_dropped.emit(moved, to_canvas(mb.position))
+			accept_event()
+			return
 		var was_click := _left_down and not _dragging
 		var at := _left_from
 		_left_down = false
@@ -705,6 +751,9 @@ func cancel_left() -> void:
 		queue_redraw()
 	_left_down = false
 	_dragging = false
+	if _drag_node >= 0:
+		_drag_node = -1
+		queue_redraw()
 
 
 ## 在画布坐标 [param p] 处按下。拆出来是为了测试能直接调，不必伪造输入事件。
@@ -826,14 +875,23 @@ func _draw() -> void:
 			_dashes(pos[gid], pos[cid], GUARD_LINE_COLOR, EDGE_W * 1.5, GUARD_DASH, GUARD_GAP)
 
 	if show_free_slots:
-		for slot in _layout.free_slots(graph, rect):
+		for slot in _layout.free_slots(graph, rect) if _layout.slot_reach() <= SLOT_RADIUS * 2.0 else []:     # 棋盘有格线，不另画圈
 			draw_arc(slot["pos"], SLOT_RADIUS, 0.0, TAU, 16, UiPalette.LINE.lightened(0.15), 1.0, true)
+	if _hover_slot.is_finite() and _drag_node < 0:
+		draw_arc(_hover_slot, NODE_RADIUS / zoom, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 0.45), 2.0 / zoom, true)
+	if _drag_node >= 0:     # 476：松手会落进哪里
+		var into := node_at(_drag_at)
+		var target: Dictionary = {"pos": pos[into]} if into >= 0 and into != _drag_node else drop_slot(_drag_at)
+		if not target.is_empty():
+			draw_arc(target["pos"], (NODE_RADIUS + 8.0) / zoom, 0.0, TAU, 32, UiPalette.GOOD, 3.0 / zoom, true)
 
 	# 节点画在屏幕坐标里：大小不随缩放变，缩小整张图看全貌时字还看得清
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for id in graph.node_ids():
 		if pos.has(id):
 			_draw_grown(graph.get_node(id), to_screen(pos[id]), float(grow.get(id, 1.0)))
+	if _drag_node >= 0 and graph.has_node(_drag_node):
+		_draw_grown(graph.get_node(_drag_node), to_screen(_drag_at), 0.7)
 	for mark in hunters:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:
@@ -1078,6 +1136,12 @@ var bet_goal: Dictionary = {}:
 			bet_goal = value
 			queue_redraw()
 var star_forecast: Dictionary = {}
+## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
+var kit_marks: Dictionary = {}:
+	set(value):
+		if value != kit_marks:
+			kit_marks = value
+			queue_redraw()
 var race_run: WeakRef
 var caravan_clock: ActionClock
 
@@ -1162,8 +1226,10 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if int(bet_goal.get("id", -1)) == n.id:
 		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
+	if kit_marks.has(n.id):
+		_tag_queue.append([String(kit_marks[n.id]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if store_labels.has(n.id):
-		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
 		var vent_used: bool = bool(magus_lamp.get("used", false))
 		var vent_text: String = String(magus_lamp.get("label", ""))
@@ -1190,6 +1256,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if graph.goal_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.STAMINA, 2.0, true)
 	# 184：可走的点由墨路与墨环说明、玩家由棋子说明（原来的细环、脉动环、三角标都撤了）；选中 / 悬停环是操作反馈，留着
+	if pick_ids.has(n.id):
+		draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
 	if n.id == selected_id:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:

@@ -44,6 +44,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["magus"] = spec.magus_short
 	if spec.mother_revive:
 		out["mother_revive"] = true
+	if not spec.breakers.is_empty():     # UNIQUE-01：没带的局字节不变
+		out["breakers"] = spec.breakers.duplicate(true)
 	if spec.colossus:
 		out["colossus_load"] = spec.colossus_load
 	if spec.thunder_damage > 0:     # MAP03-C
@@ -58,14 +60,18 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
-	if spec.beat:     # ELITE-01
-		out["beat"] = true
-	if spec.ore_cart > 0:
-		out["ore_cart"] = spec.ore_cart
 	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
 		out["pet_early"] = spec.pet_early.duplicate()
 	if not spec.tamer_lead.is_empty():
 		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
+	if spec.elk_antler >= 0:
+		out["elk_antler"] = spec.elk_antler
+	if spec.frost_crown:
+		out["frost_crown"] = true
+	if spec.beat:     # ELITE-01
+		out["beat"] = true
+	if spec.ore_cart > 0:
+		out["ore_cart"] = spec.ore_cart
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -93,11 +99,14 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.magus_mirror = true
 		spec.magus_short = d.magus
 	spec.mother_revive = bool(d.get("mother_revive", false))
+	spec.breakers = (d.get("breakers", {}) as Dictionary).duplicate(true)
 	if d.has("colossus_load"):
 		spec.colossus = true
 		spec.colossus_load = int(d["colossus_load"])
 	spec.thunder_damage = int(d.get("thunder", 0))
 	spec.top_metal = int(d.get("top_metal", 0))
+	spec.elk_antler = int(d.get("elk_antler", -1))
+	spec.frost_crown = bool(d.get("frost_crown", false))
 	spec.trick = StringName(String(d.get("trick", "")))
 	spec.trick_value = int(d.get("trick_value", 0))
 	for u in d.get("trick_uids", []):

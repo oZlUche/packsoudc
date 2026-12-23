@@ -25,6 +25,8 @@ var tip: HoverTip
 var fuse_note: FuseNote = null
 ## 216：棋盘下的数值栏（容器屏把它摘出去摆到「全部拾取」那一行，[method detach_strip]）
 var strip: StatsStrip
+## P07-L1-20：马库斯协防那一行（这一局有协防才建，[P07MarcusGuardRunNote]）
+var guard_note: P07MarcusGuardRunNote = null
 var _strip_box: MarginContainer
 ## 255 补充一：棋盘坐的九格宽位子（[method hold_nine] 之后才有）
 var nine: BoardNine = null
@@ -59,6 +61,12 @@ var _exit_guarded := false
 ## P07-1U：地图背包里拖盾时的大地守护预览（[method enable_earth_drag] 开；这一次拖动的现场，没在拖 / 不适用为 null）
 var earth_drag: P07EarthDrag = null
 var _earth_on := false
+## P07-L1-21：拖军功牌时的换位预览（[method enable_honor_preview] 开；这一次拖动的现场，没在拖 / 不适用为 null）
+var honor_drag: P07MarcusHonorRun = null
+var _honor_on := false
+## P07-L1-21 A2：同屏那几行与棋盘上的符号（[method enable_honor_preview] 建）
+var honor_note: P07MarcusHonorRunNote = null
+var honor_marks: P07MarcusHonorRunMarks = null
 
 
 ## [param drag] 给了就把两个视图登记到那一层（战利品屏要一层盖住三个容器）；不给就自己造一层盖在面板上
@@ -201,6 +209,9 @@ func _build() -> void:
 	board_view.cell_px = cell_px
 	board_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(board_view)
+	if _run.character_id == MarcusAward.CHARACTER:     # MARCUS-03：拿了旗手 / 论功行赏，拖东西时描出授勋位
+		board_view.award_slot = func() -> Vector2i:
+			return MarcusAward.slot_cell(_run) if MarcusAward.shows_slot(_run) else Vector2i(-1, -1)
 	if _run.character_id == &"scavenger":
 		_patch_bar = HFlowContainer.new()
 		left.add_child(_patch_bar)
@@ -215,12 +226,18 @@ func _build() -> void:
 		exhibit_line.name = "ExhibitLine"
 		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
-		left.add_child(exhibit_line)
+		exhibit_box = VBoxContainer.new()
+		exhibit_box.name = "ExhibitBox"
+		left.add_child(exhibit_box)
+		exhibit_box.add_child(exhibit_line)
 		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
 		combo_list.name = "ComboList"
 		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
-		left.add_child(combo_list)
+		exhibit_box.add_child(combo_list)
+		case_bar = CaseSizeBar.new()
+		exhibit_box.add_child(case_bar)
+		case_bar.setup(_run, board_view, func() -> bool: return ground_exit_notice == "")
 		var exhibit_lv := LevelModule.of(_run)
 		if exhibit_lv != null:
 			exhibit_lv.picked.connect(func(_id): _exhibit_refresh())
@@ -236,6 +253,9 @@ func _build() -> void:
 	strip = StatsStrip.new()
 	strip.set_width(strip_width())
 	_strip_box.add_child(strip)
+	if P07MarcusGuardRun.active(_run):
+		guard_note = P07MarcusGuardRunNote.new()     # P07-L1-20：挪动装备时跟着数值栏一起刷新
+		left.add_child(guard_note)
 
 	if _drag == null:
 		_drag = DragLayer.new()
@@ -278,7 +298,14 @@ func _build() -> void:
 	tip.watch(board_view)
 	tip.quiet_on(self, _quiet_check)
 	strip.tip = tip
+	if guard_note != null:
+		guard_note.tip = tip
 	board_view.item_double_clicked.connect(quick_move)
+	var field := FieldBagModule.of(_run)
+	var packs := PackBagModule.of(_run)
+	if (field != null or packs != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
+		board_view.bag_marks = _bag_marks
+		board_view.bag_mark_pressed.connect(tip.pin_actions)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
 
@@ -292,7 +319,15 @@ func enable_earth_drag() -> void:
 	_drag.grab_pending.connect(_earth_grab)
 	_drag.drag_started.connect(_earth_started)
 	_drag.drag_finished.connect(_earth_finished)
-	_drag.drop_note = _earth_note
+	_drag.drop_note = _drop_note
+
+
+## 拖拽残影下那张纸签：大地守护预览在前，军功牌换位预览其次（两者不会同时适用：一个拖盾，一个拖军功牌）
+func _drop_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String:
+	var t := _earth_note(inst, from, target, origin, rot) if _earth_on else ""
+	if t == "" and _honor_on:
+		t = _honor_note(inst, from, target, origin, rot)
+	return t
 
 
 ## 拿起前（还在棋盘上）：按当时的现场建一份；不是从棋盘拿、或这一局不适用 = 不建
@@ -317,8 +352,74 @@ func _earth_note(inst: ItemInstance, from: ItemContainer, target: GridInventory,
 #endregion
 
 
+#region P07-L1-21 军功牌换位预览
+## 地图背包入口开（[method MapScreen.toggle_bag] 每次开包都叫）。复用原拖放：拿起、落点判断、松手、取消都不改
+func enable_honor_preview() -> void:
+	if _honor_on or _drag == null or _run == null or not P07MarcusHonorRun.applies(_run, true):
+		return     # 不是马库斯：背包照旧，什么也不接
+	_honor_on = true
+	_drag.grab_pending.connect(func(uid: int) -> void:
+		honor_drag = P07MarcusHonorRun.begin(_run, uid, true) if _run.board.has_item(uid) else null)
+	_drag.drag_started.connect(func(uid: int) -> void:
+		if honor_drag != null and honor_drag.uid != uid:
+			honor_drag = null)
+	_drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void:
+		honor_drag = null
+		_honor_show())     # 松手、取消、移开：预测跟着收掉，读回按真实落点重算
+	_drag.drop_note = _drop_note
+	honor_note = P07MarcusHonorRunNote.new()
+	var win := _bag_window()
+	if win != null:
+		win.hold_note(honor_note)     # 背包窗：人物卡下面
+	else:
+		board_view.get_parent().add_child(honor_note)
+	honor_marks = P07MarcusHonorRunMarks.new()
+	honor_marks.attach(board_view)
+
+
+func _bag_window() -> BagWindow:
+	var n := get_parent()
+	while n != null and not (n is BagWindow):
+		n = n.get_parent()
+	return n as BagWindow
+
+
+## 同屏那几行与棋盘符号跟着当前预测（没有 = 都收起）
+func _honor_show() -> void:
+	var has := honor_drag != null and not honor_drag.last.is_empty()
+	if honor_note != null:
+		var rows: Array[String] = []
+		if has:
+			rows = honor_drag.rows(_names())
+		honor_note.show_rows(rows)
+	if honor_marks != null:
+		honor_marks.show_marks(honor_drag.marks() if has else {})
+
+
+func _names() -> Dictionary:
+	var out := {}
+	for inst: ItemInstance in _run.board.items():
+		out[inst.uid] = Names.of(inst.def)
+	return out
+
+
+func _honor_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, _rot: int) -> String:
+	if honor_drag != null and target == null:
+		honor_drag.last = {}     # 落点换了：先撤掉上一个预测，合法落点再算
+		_honor_show()
+		return ""
+	if honor_drag == null or inst == null or inst.uid != honor_drag.uid or from != _run.board or target != _run.board:
+		return ""
+	honor_drag.predict(origin)
+	_honor_show()
+	return honor_drag.line()
+#endregion
+
+
 ## 249：给拖拽层挂上「棋盘上的不许去地上」那一道门（包在这一屏原有的过滤器外面），松手被拦时说那一句
 func _guard_ground_exit() -> void:
+	if case_bar != null:
+		case_bar.refresh()
 	if _drag == null or _run == null or ground_exit_notice == "" or _exit_guarded:
 		return
 	_exit_guarded = true
@@ -340,6 +441,16 @@ func detach_strip() -> StatsStrip:
 		_strip_box.queue_free()
 		_strip_box = null
 	return strip
+
+
+## COLLECTOR-07：背包窗把展柜那几行摘走自己摆，[param width] 宽。不是收藏家返回 null
+func detach_exhibit(width: float) -> VBoxContainer:
+	if exhibit_box == null:
+		return null
+	exhibit_box.get_parent().remove_child(exhibit_box)
+	for c in [exhibit_line, combo_list, case_bar]:
+		(c as Control).custom_minimum_size.x = width
+	return exhibit_box
 
 
 ## 128：接上导演那一层地（画的是这一局的 storage 才接）：地上的东西能拿起来拖、双击进棋盘；面板占的地方登记上，地上的东西不压着面板
@@ -415,10 +526,96 @@ func board_actions(uid: int) -> Array:
 			kits.seal(inst)
 			board_view.queue_redraw())
 		out.append(ItemActions.disable(seal_act, UiText.t(why)) if why != "" else seal_act)
+	out.append_array(field_actions(inst))
+	if kits != null and not kits.paused:
+		out.append_array(_tool_actions(kits.tools, inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
+	return out
+
+
+## 有事可办的包（BAG-FIELD-01、BAG-PACK-02）：右上角亮记号
+func _bag_marks() -> Array:
+	var out: Array = []
+	for m in [FieldBagModule.of(_run), PackBagModule.of(_run)]:
+		if m != null:
+			out.append_array(m.ready_uids())
+	return out
+
+
+## BAG-FIELD-01、BAG-PACK-02：有用途的背包 —— 办得了就一个选择一颗按钮；办不了一颗灰的，写差什么。折着的材料一颗「展开」
+func field_actions(inst: ItemInstance) -> Array:
+	var out: Array = []
+	if ground_exit_notice != "":
+		return out
+	var packs := PackBagModule.of(_run)
+	var owner_: RunModule = FieldBagModule.of(_run)
+	if FoldedGoods.held(inst) and packs != null and not packs.paused:
+		var act := ItemActions.make(&"unfold", UiText.t("pack.unfold"), func():
+			packs.unfold(inst)
+			board_view.queue_redraw())
+		var no := packs.unfold_why(inst)
+		return [act if no == "" else ItemActions.disable(act, UiText.t(no))]
+	if PackBags.kind_of(inst.def) != "":
+		owner_ = packs
+	elif FieldBags.kind_of(inst.def) == "":
+		return out
+	if owner_ == null or owner_.paused or PackBags.kind_of(inst.def) == PackBags.JOURNAL:     # 日志袋只给看，没有按钮
+		return out
+	for c: Dictionary in owner_.choices(inst):
+		out.append(ItemActions.make(StringName("field_bag_%d" % out.size()), String(c["label"]), func():
+			(c["run"] as Callable).call()
+			board_view.queue_redraw()))
+	if out.is_empty():
+		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), owner_.tip_line(inst)))
+	return out
+
+
+## KIT-02：测距轮按方向选一个相邻点、足印拓板拓脚下、挨着分光镜的晶石改属性
+func _tool_actions(tools: KitTools, inst: ItemInstance) -> Array:
+	var out := []
+	if not _run.board.has_item(inst.uid):
+		return out
+	match KitTools.kind_of(inst.def):
+		KitTools.WHEEL:
+			var why := tools.wheel_why()
+			if why != "":
+				return [ItemActions.disable(ItemActions.make(&"wheel", UiText.t("act.wheel").get_slice("：", 0).get_slice(":", 0), func(): pass), UiText.t(why))]
+			var dirs := _directions(tools.wheel_targets())
+			for id: int in dirs:
+				out.append(ItemActions.make(StringName("wheel_%d" % id), UiText.t("act.wheel") % dirs[id], func(): _tool_done(tools.sight(id) != &"")))
+		KitTools.PLATE:
+			var why := tools.plate_why()
+			var act := ItemActions.make(&"plate", UiText.t("act.plate"), func(): _tool_done(tools.rub() >= 0))
+			out.append(ItemActions.disable(act, UiText.t(why)) if why != "" else act)
+	for to in tools.prism_options(inst):
+		var act := ItemActions.make(StringName("prism_" + to), UiText.t("act.prism") % UiText.t("kit.star_" + to), func(): _tool_done(tools.set_prism(inst, to)))
+		out.append(ItemActions.disable(act, UiText.t("kit.prism_lane")) if tools.prism_lane(inst) < 0 else act)
+	return out
+
+
+## 用成了：背包重画（地图上的标记听 [signal KitTools.marked]）
+func _tool_done(ok: bool) -> void:
+	if ok:
+		board_view.queue_redraw()
+
+
+## 这些点各在脚下的哪个方向（按地图上画的位置）；同一方向有几个就编号
+func _directions(ids: Array[int]) -> Dictionary:
+	var out := {}
+	var layout := MapLayout.for_graph(_run.map)
+	if layout == null:
+		return out
+	var pos := layout.positions(_run.map, Rect2(Vector2.ZERO, layout.canvas_size(_run.map)))
+	var here: Vector2 = pos.get(_run.travel.current_id, Vector2.ZERO)
+	var seen := {}
+	for id in ids:
+		var octant := posmod(roundi(((pos.get(id, here) as Vector2) - here).angle() / (TAU / 8.0)), 8)
+		var word := UiText.t("kit.dir_" + ["e", "se", "s", "sw", "w", "nw", "n", "ne"][octant])
+		seen[word] = int(seen.get(word, 0)) + 1
+		out[id] = word if seen[word] == 1 else "%s %d" % [word, seen[word]]
 	return out
 
 
@@ -707,7 +904,10 @@ func _refresh_readout() -> void:
 	_refresh_earth()
 	if strip != null:
 		strip.set_width(strip_width())
-		strip.refresh(_run.compile_player(), _run)     # 129：超重那张的档名变色由数值栏管
+		var spec := _run.compile_player()
+		strip.refresh(spec, _run)     # 129：超重那张的档名变色由数值栏管
+		if guard_note != null:
+			guard_note.show_spec(spec, _run.items)     # P07-L1-20
 
 
 ## 419：奉大地之神时描出大地 / 穹顶 / 支柱（支柱拿了【支柱】牌才有）、基石的加成行
@@ -723,6 +923,12 @@ func _on_displaced(instances: Array, grabbed: bool) -> void:
 const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
 ## ROLE-COLLECTOR-01 箱盖读数：展柜估值、下一步实发、亮了哪几条组合
 var exhibit_line: Label
+## 估值、组合、展柜大小这几行。背包窗把它摘到右栏（[method detach_exhibit]），八行的棋盘下面放不下
+var exhibit_box: VBoxContainer
+const CaseSizeBar := preload("res://ui/game/case_size_bar.gd")
+## COLLECTOR-07 调展示柜大小的那一条
+var case_bar: CaseSizeBar
+const Curation := preload("res://core/run/roles/collector_curation.gd")
 
 
 func _exhibit_refresh() -> void:
@@ -732,10 +938,15 @@ func _exhibit_refresh() -> void:
 	var names: Array[String] = []
 	for id in p.get("combos", []):
 		names.append(Exhibit.recipe_name(String(id)))
-	var text := UiText.pick({"zh": "展柜估值 %d · 下一处 +%d 金、+%d 经验", "en": "Case value %d · next stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
+	var text := UiText.pick({"zh": "展柜估值 %d · 新去处 +%d 金、+%d 经验", "en": "Case value %d · new stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
+	var w := Curation.case_weight(_run, _run.buff_context().weight_pct)
+	if w.x != w.y:     # COLLECTOR-07【轻装布展】
+		text += " · " + UiText.pick({"zh": "展品负重 %d → %d", "en": "Exhibit weight %d → %d"}) % [w.x, w.y]
 	exhibit_line.text = text
+	if case_bar != null:
+		case_bar.refresh()
 	if combo_list != null:
 		combo_list.text = combo_text(_run)
 		combo_list.visible = combo_list.text != ""

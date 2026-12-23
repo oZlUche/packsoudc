@@ -1,0 +1,22 @@
+{
+  "id": "survey_wheel_2",
+  "display_name": "测距轮",
+  "display_names": {
+    "en": "Survey Wheel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "value": 38,
+  "tags": [
+    "trinket",
+    "part"
+  ],
+  "material": "metal"
+}

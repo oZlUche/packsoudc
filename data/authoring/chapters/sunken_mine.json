@@ -132,5 +132,17 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 38,
-  "map_skin": "sunken_mine"
+  "map_skin": "sunken_mine",
+  "main_successor": "frozen_ford",
+  "local_items": [
+    "glowcap",
+    "mycelium_cord",
+    "rootsilver_ore"
+  ],
+  "map_drops": {
+    "false_scale": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

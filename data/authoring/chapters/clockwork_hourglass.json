@@ -150,5 +150,11 @@
     "flywheel",
     "ratchet_clasp",
     "relief_valve"
-  ]
+  ],
+  "map_drops": {
+    "bridge_mirror": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

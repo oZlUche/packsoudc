@@ -55,6 +55,9 @@ const COSTS := {
 const COMBAT_EFFECTS := {
 	&"deal_damage": "res://core/battle/effects/deal_damage.gd",
 	&"change_resource": "res://core/battle/effects/change_resource.gd",
+	# TAMER-02：这件的下一次出手提前；角色获得【护甲】
+	&"hasten_item": "res://core/battle/effects/hasten_item.gd",
+	&"gain_armor": "res://core/battle/effects/gain_armor.gd",
 	&"apply_status": "res://core/battle/effects/apply_status.gd",
 	&"remove_status": "res://core/battle/effects/remove_status.gd",
 	# 130：把目标身上一种状态的层数换成另一种
@@ -75,6 +78,8 @@ const COMBAT_EFFECTS := {
 	&"guard_status": "res://core/battle/effects/guard_status.gd",
 	# 411：给自己【庇护】（固定值、不叠层）
 	&"grant_aegis": "res://core/battle/effects/grant_aegis.gd",
+	# GEAR-01：这面盾自己的格挡加几点
+	&"raise_own_block": "res://core/battle/effects/raise_own_block.gd",
 }
 
 const TABLES := {

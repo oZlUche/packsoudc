@@ -95,6 +95,8 @@ const SHARED := &"shared"
 @export var fuse_hint: bool = false
 ## 285：打赢核心 BOSS 必掉的券（道具 id，带 `ticket` 标签；高级预设拿它换一套）。空 = 不掉（序章）
 @export var boss_ticket: StringName = &""
+## UNIQUE-01：这张图的精英、首领另外掷一次的专属掉落：道具 id → {"elite": 概率, "core": 概率}（0～1）
+@export var map_drops: Dictionary = {}
 ## 开局直接站在第一个出生点上，不用挑（084：序章只有一条路、一个出生点）
 @export var auto_spawn: bool = false
 ## 不走开局屏（084，作者：序章不要开局页面）：主菜单「新的一局」时只有这一章可选就直接开，角色取这一章列的第一个、种子随机
@@ -118,6 +120,10 @@ const SHARED := &"shared"
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条
 @export var modules: Array[RunModule] = []
+
+@export_group("寒意与火堆（MAP05-B）")
+## 这一章的寒意规则（几步升一级、开战带几层【寒冷】、火堆多大、什么能烧）。空 = 没有寒意，也没有火堆
+@export var chill_rule: ChillRule = null
 
 @export_group("全局倒计时与保险箱（092，作者定）")
 ## 全局倒计时：这一局一共能花多少行动点（每走一步 -1，边的 action_cost 大于 1 就多扣）；归零 = 行动失败（战败结算，只有保险箱里的带得出）。0 = 这一章没有倒计时。
@@ -157,3 +163,12 @@ func allows_character(p_id: StringName) -> bool:
 ## 218 补充一：[member coaches] 里这一屏的教程 id（[constant COACH_KINDS] 之一）；没有 = &""
 func coach_for(kind: StringName) -> StringName:
 	return StringName(String(coaches.get(String(kind), "")))
+
+
+## 476：同一章，换成 [param path] 那张固定地图（副本，不动章节资产）。试玩和测试用
+func on_fixed_map(path: String) -> ChapterDef:
+	var out := duplicate() as ChapterDef
+	out.map_source = MapSource.new()
+	out.map_source.mode = MapSource.Mode.PRESET
+	out.map_source.preset_path = path
+	return out
