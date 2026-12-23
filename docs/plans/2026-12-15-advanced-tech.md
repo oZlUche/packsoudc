@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TECH-FOLD-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#tech-fold-01) | 折角背架 | claude-2 | `collab/tech-fold-01-r1` | 进行中（12-23 开工） |
+> | [TECH-FOLD-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#tech-fold-01) | 折角背架 | claude-2 | `collab/tech-fold-01-r1` | 已交（12-23 开工） |
 >
 > 未接：叠放工艺和其余六项研究。
 

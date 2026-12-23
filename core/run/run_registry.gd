@@ -231,6 +231,7 @@ const TECH_EFFECTS := {
 	&"tech_facility": "res://core/meta/techs/tech_facility.gd",     # 251
 	&"tech_recipes": "res://core/meta/techs/tech_recipes.gd",     # 252
 	&"tech_board_size": "res://core/meta/techs/tech_board_size.gd",     # 432
+	&"tech_bag_fold": "res://core/meta/techs/tech_bag_fold.gd",     # TECH-FOLD-01
 }
 
 
