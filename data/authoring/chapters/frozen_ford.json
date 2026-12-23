@@ -154,16 +154,6 @@
   "step_limit": 34,
   "map_skin": "frozen_ford",
   "chill_rule": {
-    "steps_per_level": 3,
-    "max_level": 5,
-    "vitality_cost": 1,
-    "stacks_per_level": 2,
-    "fire_size": [
-      3,
-      2
-    ],
-    "cells_per_level": 2,
-    "fire_cost": 1,
     "fuel_materials": [
       "wood",
       "cloth"
