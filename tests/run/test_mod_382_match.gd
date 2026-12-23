@@ -135,7 +135,7 @@ static func run_short(t: TestCase) -> void:
 			uniq = String(id)
 			break
 	if uniq == "":
-		t.check(true, "没有带素材标签的独一件：跳过")
+		t.skip("没有带素材标签的独一件：跳过")
 	else:
 		var d := db.get_def(StringName(uniq))
 		var r3 := _recipe([{"material": String(d.material), "min": 0, "count": 1}])
