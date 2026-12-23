@@ -9,11 +9,16 @@ const WAYBILL := &"waybill"     # 后勤 × 地图：行路图
 const HOTPOT := &"hotpot"     # 灰灯 × 垦户：一锅两吃
 const REFUGE := &"refuge"     # 地图 × 灰灯：避难小径
 
-const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE]
+const RITE := &"rite"     # 魔协 × 万神院：晶石献仪
+const LAMP := &"lamp"     # 万神院 × 灰灯：灯下施食
+
+const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP]
 const PAIRS := {
 	WAYBILL: [&"legion", &"cartographers"],
 	HOTPOT: [&"greylamp", &"growers"],
 	REFUGE: [&"cartographers", &"greylamp"],
+	RITE: [&"society", &"pantheon"],
+	LAMP: [&"pantheon", &"greylamp"],
 }
 const REPS: Array[int] = [50, 75, 100]
 const LAST := "joint"
@@ -62,8 +67,20 @@ static func hidden(service: StringName, graph: MapGraph) -> bool:
 	return not graph.node_ids().any(func(id: int) -> bool: return SpecialtyRoute.is_kind(graph.get_node(id), kind))
 
 
-## 现在不能选的原因（空 = 能选）。两种情报只在图上还有看不透的地方时有用
-static func why(service: StringName, graph: MapGraph) -> String:
+## 在神坛上用的（规则在 [JointAltar]）
+static func is_altar(service: StringName) -> bool:
+	return service in [RITE, LAMP]
+
+
+## 现在不能选的原因（空 = 能选）。两种情报只在图上还有看不透的地方时有用；神坛上的两种要奉着神，
+## 晶石献仪还要神坛能赐福、这位神会赐福。[param god] = 出征要奉的神，[param bless] = 万神院开放赐福没有
+static func why(service: StringName, graph: MapGraph, god: FaithDef = null, bless: bool = false) -> String:
+	if is_altar(service):
+		if god == null:
+			return UiText.t("spec.no_faith")
+		if service == RITE and not bless:
+			return UiText.t("field.prayer_locked")
+		return UiText.t("joint.god_no_bless") if service == RITE and god.blessings.is_empty() else ""
 	if service != HOTPOT and graph != null and not graph.node_ids().any(func(id: int) -> bool: return is_unknown(graph.get_node(id))):
 		return UiText.t("joint.no_use")
 	return ""

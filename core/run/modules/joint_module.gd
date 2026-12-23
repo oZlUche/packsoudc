@@ -2,6 +2,7 @@
 ##
 ## - 行路图：挑材料点，标出从那儿到最近能用的撤离点几步；二档挑两个，三档再写按现在的负重多花多少倒计时。
 ## - 避难小径：挑休息点，标出离脚下几步；二档挑两个并写各自到撤离点几步；三档走到其中一处时揭开回程上一个未知点。
+## - 晶石献仪、灯下施食：在神坛上用，规则在 [JointAltar]。
 ## - 一锅两吃：站在休息点交两种普通食材，换一份现成的吃掉；二档多一样可选；三档可以留到下一处休息点吃。
 class_name JointModule
 extends RunModule
@@ -235,12 +236,37 @@ func _dish_name(dish: StringName) -> String:
 #endregion
 
 
+#region 神坛上的两种（[JointAltar]）
+func run_state() -> RunState:
+	return _run
+
+
+func rite(crystal: int, target: int) -> String:
+	return _spent(JointAltar.rite(_run, tier, crystal, target) if service == JointServices.RITE and why_not() == "" else "")
+
+
+func lamp(food: int, picks: Array[int]) -> String:
+	return _spent(JointAltar.lamp(_run, tier, food, picks) if service == JointServices.LAMP and why_not() == "" else "")
+
+
+func _spent(said: String) -> String:
+	if said != "":
+		used = true
+		updated.emit()
+	return said
+#endregion
+
+
 ## 现在用不了的原因（空 = 能用）
 func why_not() -> String:
 	if paused or used:
 		return UiText.t("joint.used")
 	if is_route():
 		return UiText.t("joint.no_place") if places().is_empty() else ""
+	if service == JointServices.RITE:
+		return JointAltar.rite_why(_run, tier)
+	if service == JointServices.LAMP:
+		return JointAltar.lamp_why(_run, tier)
 	if not _at_rest():
 		return UiText.t("joint.at_rest")
 	var ids := {}

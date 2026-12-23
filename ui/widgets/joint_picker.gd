@@ -8,20 +8,23 @@ signal picked(service: StringName)
 const CARD_W := 370.0
 
 
-## [param graph] = 这张图的预览（没有 = null）
-func show_choice(book: CommissionBook, service: StringName, graph: MapGraph) -> void:
+## [param graph] = 这张图的预览（没有 = null）；[param why_of] = `func(服务) -> String`：现在不能选的原因
+func show_choice(book: CommissionBook, service: StringName, graph: MapGraph, why_of: Callable) -> void:
 	UiTheme.clear_children(self)
 	add_theme_constant_override("separation", 14)
 	var none := _key(UiText.t("joint.none"), service == &"", &"")
 	none.name = "Joint_none"
 	none.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_child(none)
-	var cards := UiTheme.hbox(20)
+	var cards := GridContainer.new()
+	cards.columns = 3
+	cards.add_theme_constant_override("h_separation", 20)
+	cards.add_theme_constant_override("v_separation", 14)
 	add_child(cards)
 	for s in JointServices.open(book):
 		if JointServices.hidden(s, graph):
 			continue
-		var why := JointServices.why(s, graph)
+		var why := String(why_of.call(s))
 		var col := UiTheme.vbox(6)
 		col.name = "Joint_%s" % s
 		col.custom_minimum_size.x = CARD_W

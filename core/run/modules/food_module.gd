@@ -122,6 +122,13 @@ func serve(def: ItemDef) -> Dictionary:
 	return {"steps": steps, "stats": stats_of(entry)}
 
 
+## 第 [param i] 份饱食多管几步（JOINT-03 灯下施食）
+func extend(i: int, steps: int) -> void:
+	entries[i]["left"] = int(entries[i]["left"]) + steps
+	entries[i]["steps"] = int(entries[i]["steps"]) + steps
+	food_changed.emit()
+
+
 ## 这次吃给几步：eat_steps ± SPREAD，至少 1
 static func roll_steps(def: ItemDef, seed_: int) -> int:
 	var r := RandomNumberGenerator.new()
@@ -312,4 +319,6 @@ func restore(d: Dictionary) -> void:
 		if e is Dictionary:
 			var ed := e as Dictionary
 			entries.append({"id": String(ed.get("id", "")), "left": int(ed.get("left", 1)), "steps": int(ed.get("steps", 1)), "mult": float(ed.get("mult", 1.0)), "fruit": bool(ed.get("fruit", false))})
+			if int(ed.get("sleeve", 0)) > 0:
+				entries[-1]["sleeve"] = int(ed["sleeve"])     # JOINT-03：读档后也认得隔热餐套多给过
 	eaten_total = int(d.get("eaten", 0))
