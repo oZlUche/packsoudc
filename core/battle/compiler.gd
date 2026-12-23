@@ -160,6 +160,23 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			merged.append_array(grown)
 			bonus_rules[uid] = merged
 
+	# --- 4d. GEAR-01：摆法条件（[PlacementBonus]）—— 现在的摆法满足就并进来；休眠的不算、魔兽持有的不算 ---
+	for uid in fighters:
+		if inp.wild or dormant.has(uid):
+			continue
+		var placed_rules: Array[AbilityRule] = []
+		for pb in board.get_item(uid).def.placement_bonuses:
+			if pb == null or not pb.met(board, uid):
+				continue
+			for mod in pb.mods:
+				(mod as StatModifier).apply_to(stats[uid], 1)
+			placed_rules.append_array(pb.rules)
+		if not placed_rules.is_empty():
+			var with_place: Array[AbilityRule] = []
+			with_place.append_array(bonus_rules.get(uid, [] as Array[AbilityRule]))
+			with_place.append_array(placed_rules)
+			bonus_rules[uid] = with_place
+
 	# --- 5. 邻接标记。顺带记下连结关系，供 OnItemFired 的 LINKED 来源使用 ---
 	var links: Dictionary = {}  # uid -> {uid: true}
 	var social: Array[int] = []     # 参与邻接的：休眠的不给也不收
@@ -287,6 +304,8 @@ static func _quality_effect(e: Resource, q: int) -> void:
 			d.amount += q
 	elif e is PrimeNextHit:
 		(e as PrimeNextHit).amount += q
+	elif e is RaiseOwnBlock:
+		(e as RaiseOwnBlock).amount += q
 
 
 ## 212：这件道具这一边用哪份战斗定义 —— 魔兽持有（[param wild]）且写了 `wild` 就用它，否则 `combat`

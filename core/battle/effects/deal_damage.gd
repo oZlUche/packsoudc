@@ -39,6 +39,10 @@ extends CombatEffect
 @export var pure: bool = false
 ## 305（作者 2026-11-11 17:12）：穿透 —— 这一下只跳过护甲（[member DamagePacket.penetration]），别的照算。默认不穿
 @export var penetration: bool = false
+## GEAR-01：每打中第 N 次，那一下无视格挡（只数打中的；0 = 没有）。计数在这条规则自己的战斗状态里，每场从头数
+@export var pierce_block_every: int = 0
+
+const HITS_KEY := &"pierce_hits"
 
 const PERCENT_OF := [&"max_hp", &"current_hp", &"missing_hp"]
 
@@ -103,9 +107,13 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 		packet.pure = pure
 		packet.origin = origin_of(ctx)     # 435
 		packet.fire_seq = ctx.fire_seq
+		if pierce_block_every > 0:
+			packet.pierce_block = (int(ctx.state().get(HITS_KEY, 0)) + 1) % pierce_block_every == 0
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true
+			if pierce_block_every > 0:
+				ctx.state()[HITS_KEY] = int(ctx.state().get(HITS_KEY, 0)) + 1
 	return landed
 
 
@@ -204,6 +212,8 @@ func describe() -> String:
 		line = UiText.t("fx.deal_type") % type_name
 	else:
 		line = UiText.t("fx.deal_pct" if pct else "fx.deal") % [what, type_name]
+	if pierce_block_every > 0:
+		line = UiText.t("fx.pierce_every") % [line, pierce_block_every]
 	if per_target_stack != &"":
 		return UiText.t("fx.per_target_stack") % [Glossary.status_name(per_target_stack), line]
 	if per_stack:

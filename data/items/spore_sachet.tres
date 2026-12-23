@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_22hb6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ksxqe"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_v1wi2"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_l3v5p"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_tj5xo"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="6_ym2s4"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_nfs3d"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_f5x78"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="9_h7xah"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="10_sfnqg"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="11_8eeu1"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="12_ig5u8"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="13_5o6t0"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="14_4ecic"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_5a1mo"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="16_i6e5b"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="17_k5pjf"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="18_l3yky"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="19_e0ik4"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="20_okn8m"]
+
+[sub_resource type="Resource" id="Resource_2k642"]
+script = ExtResource("4_l3v5p")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_cxgei"]
+script = ExtResource("6_ym2s4")
+
+[sub_resource type="Resource" id="Resource_mcary"]
+script = ExtResource("9_h7xah")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_o2hqe"]
+script = ExtResource("10_sfnqg")
+target = 1
+damage_type = &"poison"
+amount = 1.0
+damage_stat = &""
+per_stack = true
+
+[sub_resource type="Resource" id="Resource_sb7n6"]
+script = ExtResource("11_8eeu1")
+
+[sub_resource type="Resource" id="Resource_bddyq"]
+script = ExtResource("3_v1wi2")
+trigger = SubResource("Resource_sb7n6")
+cadence = SubResource("Resource_mcary")
+effects = Array[ExtResource("7_nfs3d")]([SubResource("Resource_o2hqe")])
+
+[sub_resource type="Resource" id="Resource_f5nu8"]
+script = ExtResource("12_ig5u8")
+id = &"poison"
+display_name = "中毒"
+display_names = {
+"en": "Poison"
+}
+is_debuff = true
+description = "毒属性持续伤害，可以叠加"
+descriptions = {
+"en": "Toxin damage over time. Stacks."
+}
+rules = Array[ExtResource("3_v1wi2")]([SubResource("Resource_bddyq")])
+element = &"poison"
+
+[sub_resource type="Resource" id="Resource_2x2dv"]
+script = ExtResource("13_5o6t0")
+buff = SubResource("Resource_f5nu8")
+metadata/part_ref = &"apply_status_poison"
+
+[sub_resource type="Resource" id="Resource_vcgh0"]
+script = ExtResource("14_4ecic")
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_cm8ak"]
+script = ExtResource("3_v1wi2")
+trigger = SubResource("Resource_vcgh0")
+cadence = SubResource("Resource_2k642")
+costs = Array[ExtResource("5_tj5xo")]([SubResource("Resource_cxgei")])
+effects = Array[ExtResource("7_nfs3d")]([SubResource("Resource_2x2dv")])
+
+[sub_resource type="Resource" id="Resource_l1inr"]
+script = ExtResource("15_5a1mo")
+rules = Array[ExtResource("3_v1wi2")]([SubResource("Resource_cm8ak")])
+
+[sub_resource type="Resource" id="Resource_bpu4a"]
+script = ExtResource("20_okn8m")
+
+[resource]
+script = ExtResource("19_e0ik4")
+id = &"spore_sachet"
+display_name = "孢子香囊"
+display_names = {
+"en": "Spore Sachet"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_bpu4a")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"trinket", &"part", &"poison", &"no_random_source"])
+material = "cloth"
+combat = SubResource("Resource_l1inr")

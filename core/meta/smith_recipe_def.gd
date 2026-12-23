@@ -29,6 +29,8 @@ extends Resource
 ## 252：要先点出哪项科技才会打（空 = 不要科技）；[member tech_level] = 那项科技要几级
 @export var tech: StringName = &""
 @export var tech_level: int = 1
+## GEAR-01：要先撤离带回过这些素材，这张配方才出现（空 = 一直在）。得是 [member inputs] 里点名的
+@export var needs_brought: Array[StringName] = []
 ## 给界面看的一句
 @export var note: String = ""
 @export var notes: Dictionary = {}

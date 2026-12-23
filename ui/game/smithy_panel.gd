@@ -237,7 +237,7 @@ func rebuild() -> void:
 	var whys := {}
 	for r in flow.sorted_smith_recipes():
 		var rd := r as SmithRecipeDef
-		if rd == null:
+		if rd == null or not Smithy.revealed(flow.meta, rd):     # GEAR-01：材料还没带回过的配方不出现
 			continue
 		var why := Smithy.can_forge(flow.meta, rd, flow.items)
 		var lit_ := why == "" or StandardCraft.listed(rd, flow.items) and StandardCraft.MODES.any(

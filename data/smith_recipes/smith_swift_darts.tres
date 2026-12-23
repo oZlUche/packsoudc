@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_vkn24"]
+
+[resource]
+script = ExtResource("1_vkn24")
+id = &"smith_swift_darts"
+output = &"swift_darts"
+inputs = {
+"swift_beak": 2
+}
+funds = 40
+group = "bow"
+needs_brought = Array[StringName]([&"swift_beak"])

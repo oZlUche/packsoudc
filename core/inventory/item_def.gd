@@ -255,6 +255,9 @@ func bag_targets(item: ItemDef) -> bool:
 ## 邻接标记（增益／受益）。为空表示本物品与邻居无互动。
 @export var adjacency: AdjacencyProfile
 
+## GEAR-01：摆法条件 —— 在整块棋盘上摆成某个样子才有的加成（右边空着、占着最上一行），见 [PlacementBonus]
+@export var placement_bonuses: Array[PlacementBonus] = []
+
 ## 175 补充五：「造成伤害后施加」的简写 —— `[{"buff": "scorch", "stacks": 1}]`：这件道具每打中一下，给对手叠这几层。
 ## 编译时拼成一条 on_damage 规则挂上（[method ElementApply.rule_of]，来源 `applies`）。【造成伤害】和【施加元素】是两件事，
 ## 道具带哪种元素只看它施加什么（[method ReactionResolver.elements_of_item]）

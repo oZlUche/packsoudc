@@ -165,6 +165,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		var aegis := victim.aegis_value() if AEGIS_TYPES.has(packet.type) else 0
 		var use_aegis := aegis > maxi(0, block)
 		var cut := aegis if use_aegis else block
+		if cut > 0 and packet.pierce_block:
+			cut = 0     # GEAR-01：蟹钳剪第三下。破绽（负格挡）照常倒贴
 		if cut > 0 and packet.ignore_block and packet.ignore_reduction > 0:
 			cut = StatMath.mul(cut, StatMath.from_percent(maxi(0, 100 - packet.ignore_reduction)))     # 388 破甲升级（开关）
 		if cut > 0 and see > 0:
@@ -418,6 +420,8 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 		"direct": packet.direct,     # 106：直接 / 非直接（格挡只减直接伤害）；411 起就是「途径是攻击」
 		"route": packet.route,     # 411：途径（[enum DamagePacket.Route]）
 	}
+	if packet.pierce_block:     # GEAR-01
+		payload["pierce_block"] = true
 	if packet.pure:
 		payload["pure"] = true     # 279：真实伤害（战记写「真实」，不写伤害类型）
 	if ctx.reacting > 0 and ctx.reaction != &"" and packet.source_uid == 0:

@@ -110,4 +110,4 @@ static func accepts_all(tags: Array[StringName], def: ItemDef) -> bool:
 
 ## 某个定义是否满足标记的过滤条件。
 static func accepts(filter: Array[StringName], def: ItemDef) -> bool:
-	return filter.is_empty() or (def != null and def.has_any_tag(filter))
+	return filter.is_empty() or (def != null and (def.has_any_tag(filter) or (def.material != "" and filter.has(StringName(def.material)))))     # GEAR-01：材质 id 也认（雷木杖「每贴着一件金属」）

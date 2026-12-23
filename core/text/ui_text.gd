@@ -2168,6 +2168,12 @@ const TEXT := {
 	"cost.status_opp_has": {"zh": "若对手有%s", "en": "if the opponent has %s"},
 	"cost.status_self_min": {"zh": "若你%s至少 %d 层", "en": "if your %s stacks are at least %d"},
 	"cost.status_opp_min": {"zh": "若对手%s至少 %d 层", "en": "if the opponent's %s stacks are at least %d"},
+	"place.right_clear": {"zh": "右侧到棋盘边都空着时", "en": "With nothing to its right"},
+	"place.top_row": {"zh": "占着棋盘最上一行时", "en": "On the top row"},
+	"fx.raise_block": {"zh": "这面盾的【格挡】+%s", "en": "this shield gains +%s Block"},
+	"fx.pierce_every": {"zh": "%s，每第 %d 次命中无视【格挡】", "en": "%s; every %d hits, that hit ignores Block"},
+	"log.raise_block": {"zh": "%s的%s【格挡】+%s", "en": "%s: %s gains +%s Block"},
+	"log.pierce_block": {"zh": "（无视格挡）", "en": " (ignores Block)"},
 	"cost.per_battle": {"zh": "每场最多 %d 次", "en": "at most %d times per battle"},
 	# —— 221 F5a：rule triggers ——
 	"trig.hit_taken": {"zh": "受到攻击时", "en": "When hit"},
@@ -2451,6 +2457,7 @@ const TEXT := {
 	"smithy.title": {"zh": "铁匠铺", "en": "Smithy"},
 	"smithy.intro": {"zh": "按配方用仓库里的素材加钱打造，打好的进仓库；锁住的素材不算", "en": "Forge by recipe from Warehouse materials plus coins; the result goes to the Warehouse. Locked items don't count"},
 	"smithy.forge": {"zh": "打造", "en": "Forge"},
+	"smithy.need_brought": {"zh": "要先带回过%s", "en": "Bring back %s first"},
 	"smithy.need_level": {"zh": "铁匠铺要 %d 级", "en": "Needs Smithy level %d"},
 	# P05-3 标准制作
 	"craft.not_listed": {"zh": "这张配方不在标准制作清单里", "en": "This recipe isn't part of standard crafting"},

@@ -403,6 +403,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			else:
 				lines.append("%s[color=@grant]%s[/color]" % [icon("load"), line])
 				lines.append(load_status_line(inst, board, spec))
+	if not wild:     # GEAR-01：摆法条件 —— 在棋盘上、现在没满足的灰着
+		for pb in def.placement_bonuses:
+			if pb != null:
+				var lit_ := board == null or not board.has_item(inst.uid) or pb.met(board, inst.uid)
+				lines.append("%s[color=@%s]%s[/color]" % [icon("receive"), "receive" if lit_ else "dim", pb.describe()])
 	var status := faith_status() if def.has_faith() else {}
 	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成收成正文下面的一个小节（神名虚线分隔）
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
