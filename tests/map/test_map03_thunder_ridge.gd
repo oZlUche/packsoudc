@@ -233,7 +233,7 @@ static func run_oneway_boss_only(t: TestCase) -> void:
 				break
 		if found:
 			break
-	t.check(true, "只剩首领的一步%s" % ("出现过" if found else "这张图没有"))
+	t.check(found, "这张图上走得到只剩首领的一步")
 	r.dispose()
 	S.cleanup(SLOT)
 
