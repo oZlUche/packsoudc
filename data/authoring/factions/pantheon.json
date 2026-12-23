@@ -70,6 +70,12 @@
       ]
     },
     {
+      "id": "pick_still",
+      "rep": 60,
+      "kind": "open",
+      "effect": "pick_still"
+    },
+    {
       "id": "aids_70",
       "rep": 70,
       "kind": "boost",
@@ -94,6 +100,12 @@
         2,
         2
       ]
+    },
+    {
+      "id": "pick_late",
+      "rep": 90,
+      "kind": "open",
+      "effect": "pick_late"
     },
     {
       "id": "temple_rite_100",

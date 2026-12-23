@@ -60,6 +60,11 @@ nodes = Array[Dictionary]([{
 "rep": 60,
 "value": [0, 1]
 }, {
+"effect": "pick_still",
+"id": "pick_still",
+"kind": "open",
+"rep": 60
+}, {
 "effect": "pick_aids",
 "id": "aids_70",
 "kind": "boost",
@@ -76,6 +81,11 @@ nodes = Array[Dictionary]([{
 "kind": "boost",
 "rep": 90,
 "value": [2, 2]
+}, {
+"effect": "pick_late",
+"id": "pick_late",
+"kind": "open",
+"rep": 90
 }, {
 "effect": "commission",
 "id": "temple_rite_100",
