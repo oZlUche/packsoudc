@@ -153,7 +153,7 @@ static func run_save_and_faith(t: TestCase) -> void:
 	t.eq([paused["physical"], paused["stake"]], [0, 0], "改信：伤害和投入都停")
 	rs.wallet.spend(100, &"service_doctor")
 	rs.selected_faith = &""
-	t.eq([W.spent(rs), W.snapshot(rs)["physical"]], [600, (2 * 400 + 600) * 11 / 200], "恢复：账本一直在记")
+	t.eq([W.spent(rs), W.snapshot(rs)["physical"]], [600, 77], "恢复：账本一直在记")
 	rs.character_id = &"marcus"
 	t.eq(ALL.filter(lv.eligible), [], "别的角色抽不到")
 	t.eq(W.snapshot(rs, 50)["physical"], 0, "也没有效果")
