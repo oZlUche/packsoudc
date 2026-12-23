@@ -230,8 +230,8 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			if spec.hive_sting <= 0:
 				return {}
 			return {
-				"zh": "驮蜂巢的熊：生命每掉一成放出一群蜂，每群每秒叮你 %s 点；火能赶走蜂" % str(StatMath.to_float(spec.hive_sting)),
-				"en": "Hive Bear: every 10%% HP lost lets out a swarm stinging you for %s a second; fire drives them off" % str(StatMath.to_float(spec.hive_sting)),
+				"zh": "驮蜂巢的熊：生命每掉一成放出一群蜂，每群每秒叮你 %s 点；火能赶走蜂" % HiveSwarm.sting_text(spec),
+				"en": "Hive Bear: every 10%% HP lost lets out a swarm stinging you for %s a second; fire drives them off" % HiveSwarm.sting_text(spec),
 			}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			if ThunderFall.intel(spec) == "":

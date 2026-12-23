@@ -90,4 +90,9 @@ static func message(e: BattleEvent) -> String:
 static func intel(spec: CombatantSpec) -> String:
 	if spec == null or spec.hive_sting <= 0:
 		return ""
-	return UiText.t("hive.intel") % str(StatMath.to_float(spec.hive_sting))
+	return UiText.t("hive.intel") % sting_text(spec)
+
+
+## 一群蜂一下几点，写给人看（2、2.4）
+static func sting_text(spec: CombatantSpec) -> String:
+	return ("%.1f" % StatMath.to_float(spec.hive_sting)).trim_suffix(".0")
