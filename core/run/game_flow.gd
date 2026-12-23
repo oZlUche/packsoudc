@@ -111,6 +111,8 @@ var difficulties: Array[DifficultyDef] = []
 var next_run_seed: int = -1
 ## 180 §4：开局第三页出发时写（预览的圆心、半径、圈距、环数），[method begin] 交给地图屏做入局转场，用一次就清。只是画面
 var map_reveal: Dictionary = {}
+## FACTION-04：这一趟走第二份底图（出征页选；开局那一刻读一次就清掉）
+var second_map := false
 ## 091：成就的定义（按 order 排）。什么时候算见 [method check_achievements]
 var achievement_defs: Array[AchievementDef] = []
 ## 110：局外科技的定义（按 order 排）。等级与上交记录在 [MetaState]，逻辑在 [TechService]
@@ -2422,6 +2424,14 @@ func canteen_eat() -> bool:
 	return true
 
 
+## FACTION-04：锅里这一锅存进公灶。成了就存档
+func shelf_put() -> bool:
+	if not canteen_open() or not HearthShelf.put(meta):
+		return false
+	save_meta()
+	return true
+
+
 ## 383（作者 2026-11-23）：出征第一屏食物横条进来时是哪一种（[method Canteen.plan]）
 func canteen_plan() -> Dictionary:
 	if not canteen_open():
@@ -2850,6 +2860,13 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		MealModule.ID: {"meal": meal_snapshot(chapter), "warn_at": Canteen.load_rules().warn_at},     # 355：这一局吃的那一锅
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
+	if second_map and AtlasPerks.can_choose(meta, chapter):
+		inputs[AtlasPerks.MAP_SEED] = AtlasPerks.seed_of(p_seed, true)     # FACTION-04
+	second_map = false
+	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
+		inputs[RoadSketchModule.ID] = {"on": true}
+	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
+		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if spec_def != null:
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
@@ -4173,6 +4190,8 @@ func _settle_run() -> void:
 		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
+		if ShelfModule.of(run) != null:
+			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
