@@ -2,8 +2,8 @@
 class_name ShelfReady
 extends EventCondition
 
-## 第几份（从 1 数）
-@export var slot: int = 1
+## 第几份（从 1 数；0 = 没填）
+@export var slot: int = 0
 
 
 func check(ctx: EventContext) -> bool:
