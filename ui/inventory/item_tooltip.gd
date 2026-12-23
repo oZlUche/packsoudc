@@ -321,10 +321,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if rule == null:
 				continue
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
-				var loaded: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
+				var crystals: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
 				if compiled != null:
-					loaded = compiled.loaded
-				var fs := fight_stats(rule, use_stats, loaded, power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
+					crystals = compiled.loaded
+				var fs := fight_stats(rule, use_stats, crystals, power_of(profile, compiled), [] as Array if gives_used else (def.wild_applies if wild else def.applies))
 				if not fs.is_empty():
 					fight_rule_index = own_rules.find(rule)
 					fight_values.merge(fs)
