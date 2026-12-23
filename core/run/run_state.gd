@@ -343,6 +343,8 @@ static func start(
 		if core_seen is Dictionary:
 			if p_chapter.id == &"clockwork_hourglass":
 				HourglassCore.apply(s, p_difficulty, core_seen)
+			elif p_chapter.id == MineCore.CHAPTER:
+				MineCore.apply(s, p_difficulty)     # MAP04-C
 			else:
 				RuinsCore.apply(s, p_difficulty, core_seen)
 		if p_chapter.profile == &"":
@@ -2014,6 +2016,7 @@ func _wire_events() -> void:
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))     # MOD-276：进了点 = 落位，揭示这一圈
 	# 082：技能与信力
 	_ensure_skills()
+	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
