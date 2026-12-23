@@ -189,6 +189,10 @@ class _Narration:
 					_alone(i, e, burn)
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == MotherRevive.EFFECT:
+					_alone(i, e, _who(e.side) + " " + MotherRevive.message(e))
+				elif effect == ColossusWeigh.EFFECT:
+					_alone(i, e, _who(e.side) + " " + ColossusWeigh.message(e))
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))

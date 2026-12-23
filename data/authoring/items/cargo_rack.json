@@ -1,0 +1,22 @@
+{
+  "id": "cargo_rack",
+  "display_name": "运输架",
+  "display_names": {
+    "en": "Cargo Rack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "material": "wood",
+  "is_bag": true,
+  "haul": {
+    "kind": "rack",
+    "cut": 2
+  }
+}

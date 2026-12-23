@@ -43,6 +43,10 @@ static func _check(t: TestCase, game: Variant) -> void:
 	shop.font = UiPalette.cjk_font()
 	game.add_child(shop)
 	shop.open(f.last_payload)
+	var frame: Control = shop._overlay_frame
+	var room: float = shop.size.y - HudHost.bar_height_in(shop.get_tree()) - shop._overlay_frame.outset_top()
+	t.check(shop.size.y > 0.0 and frame.get_combined_minimum_size().y <= room, "八行棋盘：整块面板放得进屏幕（高 %.0f / 能放 %.0f），【成交】不掉出去" % [
+		frame.get_combined_minimum_size().y, room])
 	t.check(shop.refresh_key() != null, "有刷新键（不限次数）")
 	var services := shop.find_child("ServicesKey", true, false) as Button
 	t.check(services != null, "有服务键")

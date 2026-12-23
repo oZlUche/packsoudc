@@ -31,6 +31,8 @@ const FIGHT_ART := "res://assets/ui/battle/"
 const FIGHT_HIT := Rect2(22, 10, 156, 108)
 var _why: Label
 var _marcus_opening: Label
+## MAP04-C：秤砣巨像的称包敌情（现在超重几档、它会多多少护甲），放下东西立刻跟着变
+var _colossus_note: Label
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
@@ -91,6 +93,10 @@ func open(payload: Dictionary) -> void:
 	_enemy_strip.use_inlay(true, StatsStrip.ORDER_ENEMY)
 	_enemy_strip.tip = tip
 	_left.add_child(_enemy_strip)
+	_colossus_note = _wrapped("", 13, UiTheme.INK, WHY_W)
+	_colossus_note.name = "ColossusWeigh"
+	_colossus_note.visible = false
+	_left.add_child(_colossus_note)
 
 	_lane = PrebattleLane.new()
 	_lane.center_on = _overlay_frame
@@ -409,7 +415,9 @@ func _refresh() -> void:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	if spec != null:
-		_enemy_strip.refresh(spec, null)     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
+		_enemy_strip.refresh(spec, null)
+	_colossus_note.text = colossus_hint(flow.run, spec)
+	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	var why := can_start()
 	_start_btn.disabled = why != ""
@@ -433,6 +441,15 @@ func _refresh() -> void:
 		_ambush_btn.disabled = aw != ""
 		_ambush_btn.queue_redraw()
 		_ambush_btn.tooltip_text = amb.describe() if aw == "" else aw
+
+
+## MAP04-C：巨像这一场的称包敌情；不是巨像返回空。护甲按同一份已称过的编译读，所以和开战时一样
+static func colossus_hint(run: RunState, spec: CombatantSpec) -> String:
+	if run == null or spec == null or not spec.colossus:
+		return ""
+	var level := run.encumbrance_level()
+	var total := StatMath.to_int(CombatantRuntime.from_spec(spec, 1).resources.maximum(BattleStats.resource_of_max(BattleStats.MAX_ARMOR)))
+	return ColossusWeigh.intel(total - ColossusWeigh.bonus(level), level)
 
 
 ## 两列一样宽（中缝和铜章都在面板正中）：各列按两列里较宽的那份内容撑

@@ -17,7 +17,7 @@ const CLOSED := ["slice_ruins", "clockwork_hourglass", "prologue", "prologue_2"]
 
 
 static func _content() -> TestSupport.Content:
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	c.difficulties = GameFlow.load_difficulties()
 	return c
 

@@ -1093,6 +1093,8 @@ func _character_available(character: CharacterDef) -> bool:
 		return collector_unlocked()
 	if character.id == GamblerTable.CHARACTER:
 		return meta.chapter_extractions_of(&"free_mode") > 0     # 从废墟成功撤离过一次
+	if character.id == TamerTame.CHARACTER:
+		return TamerTame.unlocked(meta, enemies)     # ROLE-TAMER-01：累计打赢三种不同的野兽（旧存档按图鉴补算）
 	if character.id != &"gardener":
 		return true
 	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
@@ -2189,6 +2191,10 @@ func _merge_commissions() -> void:
 	var entrusted := safe != null and not safe.sealed.is_empty()
 	if not mod.paused and run.selected_faith != &"" and formal_run():
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
+	if not mod.paused and result.is_extracted():
+		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+	if not mod.paused:
+		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
 	last_commissions["rows"] = mod.rows.duplicate(true)
 	last_commissions["tracked"] = mod.tracked.duplicate(true)
@@ -2491,8 +2497,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
-	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
-		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+	if settings != null and not tutorial_chapters().has(chapter):
+		if settings.earth_share:
+			P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07EarthTrial.set_tools(state, settings.earth_drag_preview, settings.earth_pack_layout)
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	if settings != null and settings.p06_entrust and state.build_sample:
 		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
@@ -2965,7 +2973,7 @@ func earth_trial_again() -> bool:
 
 ## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
 func earth_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07EarthMemory.discovered(meta)
+	return settings != null and settings.earth_share and P07EarthMemory.discovered(meta)
 
 
 ## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3173,14 +3181,14 @@ signal bet_settled(row: Dictionary)
 
 
 ## 押下一手，当场存盘；存不上就退回没押的样子。返回空串 = 押上了
-func place_bet(game: String, side: String, stake: int) -> String:
+func place_bet(game: String, side: String, stake: int, kind: String = GamblerTable.COIN) -> String:
 	if run == null:
 		return "not_due"
 	if not GamblerTable.active(run):
 		return "not_due"
 	var before := GamblerTable.state(run).duplicate(true)
 	var balance := run.wallet.balance
-	var why := GamblerTable.place(run, game, side, stake)
+	var why := GamblerTable.place(run, game, side, stake, kind)
 	if why != "":
 		return why
 	if writable() and not save():
@@ -3643,6 +3651,8 @@ func _adopt(state: RunState) -> void:
 		if BarkDef.get_def(speaker) == null:
 			speaker = &""
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
+		if won and meta != null:
+			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		# MOD-10：同一场（事件号）回放与统计只写一次；关着的那项不写，重开不补
@@ -3653,8 +3663,10 @@ func _adopt(state: RunState) -> void:
 				_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 			if settle_runs(Mod10Settle.REPLAY):
 				replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
-		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and (settings.earth_battle_facts or not state.earth_trial.is_empty()) else []     # P07-1D：分担防护靠这份记录认出首次发现，战后不写也要记
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
+		if settings == null or not settings.earth_battle_facts:
+			earth = []     # 战后不写给了谁；首次发现那一行跟着分担防护走，照写
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
@@ -3974,7 +3986,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)

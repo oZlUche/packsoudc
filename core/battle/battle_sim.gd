@@ -62,6 +62,11 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
 	ctx.drain()
+	for rt in ctx.sides:     # MAP04-C：巨像开战称包，战记先写这一笔
+		var weighed: CombatantRuntime = rt as CombatantRuntime
+		if weighed.colossus_load >= 0:
+			ctx.emit(BattleEvent.EFFECT_RESOLVED, weighed.side, {"effect": String(ColossusWeigh.EFFECT), "levels": weighed.colossus_load, "armor": ColossusWeigh.bonus(weighed.colossus_load)})
+	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):
 			preload("res://core/battle/guide_battle.gd").opening(ctx, side)
@@ -127,6 +132,8 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var reserve_due: int = owner.next_guardian_reserve()
 		if reserve_due >= 0 and (best < 0 or reserve_due < best):
 			best = reserve_due
+		if owner.revive != null and owner.revive.due >= 0 and (best < 0 or owner.revive.due < best):
+			best = owner.revive.due     # MAP04-C：母体蓄力 / 蓄满
 	return best
 
 
@@ -168,6 +175,13 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		var reserve_due: int = reserve_owner.next_guardian_reserve()
 		if reserve_due >= 0 and reserve_due <= ctx.now and _both_alive(ctx):
 			reserve_owner.settle_guardian_reserve(ctx)
+			ctx.drain()
+
+	# MAP04-C：母体的复苏（开始蓄力、蓄满回血或被打断）在出手之前结算
+	for rt in ctx.sides:
+		var mother: CombatantRuntime = rt as CombatantRuntime
+		if mother.revive != null and _both_alive(ctx):
+			mother.revive.advance(ctx)
 			ctx.drain()
 
 	if _both_alive(ctx):

@@ -95,7 +95,7 @@ static func _build_context() -> ContentImporter.Context:
 	var ctx := AuthoringContext.context()     # 146：带上库里的 buff 与构件
 	var items := ItemDatabase.new()
 	items.load_dir()
-	for id in items.ids():
+	for id in items.ids(true):     # 不进随机来源的也要：事件点名给的常是它们
 		ctx.register_item(items.get_def(id))
 	var buffs := RunBuffs.load_all()
 	for id in buffs:

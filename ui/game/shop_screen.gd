@@ -134,6 +134,25 @@ func open(payload: Dictionary) -> void:
 	_rebuild_belt()
 	_refresh()
 	_first_visit_hint()
+	resized.connect(_fit_board)
+	_overlay_frame.minimum_size_changed.connect(_fit_board)
+	_fit_board()
+
+
+## COLLECTOR-03：八行的棋盘（收藏家）按 60 的格子摆，会把底下的天秤、【成交】顶出屏幕 —— 高出去多少就把自己棋盘的格子收小多少。
+## 只收不放；六行的棋盘放得下，格子不变
+const MIN_CELL := 34.0
+
+
+func _fit_board() -> void:
+	if not is_inside_tree() or _inv == null or _overlay_frame == null or size.y <= 0.0:
+		return
+	var view := _inv.board_view
+	var room := size.y - HudHost.bar_height_in(get_tree()) - _overlay_frame.outset_top() - _overlay_frame.outset_bottom()
+	var over := _overlay_frame.get_combined_minimum_size().y - room
+	if over <= 0.0 or view.inventory == null or view.cell_px <= MIN_CELL:
+		return
+	view.cell_px = maxf(MIN_CELL, floorf(view.cell_px - over / float(maxi(1, view.inventory.size.y))))
 
 
 ## 309（v5.85 体验 E05）：头一回进店说一句怎么买（记在局外的 coach_seen，每个存档位一次；帮助页照旧能看）

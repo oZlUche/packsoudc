@@ -805,6 +805,11 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
+			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT]:     # MAP04-C
+				if not _suppress_popups and e.side >= 0 and e.side < _panels.size() and e.get_name(&"phase") != &"charge":
+					var text := MotherRevive.message(e) if e.get_name(&"effect") == MotherRevive.EFFECT else ColossusWeigh.message(e)
+					_panels[e.side].popup_text(text, Color.PALE_GREEN, _popup_scale())
+				return
 			if e.get_name(&"effect") == MagusMirror.EFFECT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(MagusMirror.message(e), Color.SKY_BLUE, _popup_scale())

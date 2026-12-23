@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ITEM-SLIT-SHIELD](../发布/2026-12-23-内容首批.md#item-slit-shield) | 全卡，公共接线也由持有人做 | fix-05，由 claude-3 转交 | `collab/item-slit-shield-r1` | 已认领，开发中 |
+> | [ITEM-SLIT-SHIELD](../发布/2026-12-23-内容首批.md#item-slit-shield) | 全卡，公共接线也由持有人做 | fix-05，由 claude-3 转交 | `collab/item-slit-shield-r1` | 已入 main #3063 |
 
 Claude Desktop 指定 claude-3，MOD-527 交件后认领。基线 `6e0fa8370175159f48d0d5dd6095a0020b3b22ca`，唯一分支 `collab/item-slit-shield-r1`，草稿回 main 供 API 取件。[设计](../../../plans/item-slit-shield.md) · [范围占位](https://github.com/oZlUche/packsoudc/commit/86e6d8e11fae25c6e92de729b5c758c22020574e)
 

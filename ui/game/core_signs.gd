@@ -32,6 +32,9 @@ static func stage(run: RunState, node: MapNode) -> int:
 	elif chapter_id == &"clockwork_hourglass":
 		if enemy != "great_clock" and enemy != "pendulum_foreman":
 			return 0
+	elif chapter_id == &"sunken_mine":     # MAP04-C
+		if enemy != "mycelium_mother" and enemy != "counterweight_colossus":
+			return 0
 	else:
 		return 0
 	if run.sign_done != -1:
@@ -88,6 +91,10 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "钟声间的蒸汽", "en": "Steam between the chimes"}
 		"pendulum_foreman":
 			return {"zh": "倒走的刻痕", "en": "Reversed tick marks"}
+		"mycelium_mother":     # MAP04-C
+			return {"zh": "发了芽的矿车", "en": "Mine carts sprouting fungus"}
+		"counterweight_colossus":
+			return {"zh": "地上成排的砝码印", "en": "Rows of weight prints on the floor"}
 	return {}
 
 
@@ -162,5 +169,19 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "逆摆监工：每4秒换向，起始正摆，非真伤直击各减%d" % cut,
 				"en": "Pendulum Foreman: 4s swings. First: non-true direct hits −%d" % cut,
+			}
+		"mycelium_mother":     # MAP04-C
+			if not spec.mother_revive:
+				return {}
+			return {
+				"zh": "菌床母体：每 8 秒蓄力 2 秒回 %d%% 生命，最多两次；蓄力时打掉 %d%% 生命就打断" % [MotherRevive.HEAL_PCT, MotherRevive.BREAK_PCT],
+				"en": "Mycelium Mother: every 8s gathers for 2s to heal %d%% HP, twice at most; deal %d%% HP while it gathers to interrupt" % [MotherRevive.HEAL_PCT, MotherRevive.BREAK_PCT],
+			}
+		"counterweight_colossus":
+			if not spec.colossus:
+				return {}
+			return {
+				"zh": "秤砣巨像：开战称你的包，每超重一档多 %d 护甲，最多两档" % ColossusWeigh.PER_LEVEL,
+				"en": "Counterweight Colossus: weighs your pack at the start, +%d armor per overload step, up to two" % ColossusWeigh.PER_LEVEL,
 			}
 	return {}

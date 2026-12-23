@@ -3,6 +3,11 @@ class_name CombatantSpec
 extends RefCounted
 
 var magus_mirror := false
+## MAP04-C：菌床母体的复苏（[MotherRevive]）
+var mother_revive := false
+## MAP04-C：秤砣巨像（[ColossusWeigh]）；[member colossus_load] = 开战称包时的超重档（0..2），-1 = 还没称
+var colossus := false
+var colossus_load: int = -1
 var magus_short := false
 
 var max_hp: int = 0                  ## 定点

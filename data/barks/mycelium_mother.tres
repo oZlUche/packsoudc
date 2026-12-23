@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_a0gjp"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_88p4s"]
+
+[sub_resource type="Resource" id="Resource_r5yav"]
+script = ExtResource("1_a0gjp")
+key = &"open"
+text = "咕……噗。"
+texts = {
+"en": "Glub... pff."
+}
+
+[sub_resource type="Resource" id="Resource_6k2uu"]
+script = ExtResource("1_a0gjp")
+key = &"status"
+text = "滋……菌丝缩回去。"
+texts = {
+"en": "Hiss... threads curling."
+}
+
+[sub_resource type="Resource" id="Resource_5daw2"]
+script = ExtResource("1_a0gjp")
+key = &"reaction"
+text = "噗噜噜！"
+texts = {
+"en": "Pfrrrt!"
+}
+
+[sub_resource type="Resource" id="Resource_o05b2"]
+script = ExtResource("1_a0gjp")
+key = &"armor_break"
+text = "啪叽。菌盖裂开。"
+texts = {
+"en": "Splat. A cap splits."
+}
+
+[sub_resource type="Resource" id="Resource_qpcha"]
+script = ExtResource("1_a0gjp")
+key = &"hp_half"
+text = "咕噜……咕噜……"
+texts = {
+"en": "Glub... glub..."
+}
+
+[sub_resource type="Resource" id="Resource_c7qgh"]
+script = ExtResource("1_a0gjp")
+key = &"hp_low"
+text = "噗…………滋。"
+texts = {
+"en": "Pff...... hiss."
+}
+
+[sub_resource type="Resource" id="Resource_03ctp"]
+script = ExtResource("1_a0gjp")
+key = &"foe_low"
+text = "沙沙沙沙——"
+texts = {
+"en": "Rustle-rustle-rustle..."
+}
+
+[sub_resource type="Resource" id="Resource_b1p40"]
+script = ExtResource("1_a0gjp")
+key = &"win"
+text = "咕。菌丝慢慢铺开。"
+texts = {
+"en": "Glub. Threads spread slowly."
+}
+
+[sub_resource type="Resource" id="Resource_w4f5n"]
+script = ExtResource("1_a0gjp")
+key = &"lose"
+text = "噗……哗。"
+texts = {
+"en": "Pff... flop."
+}
+
+[resource]
+script = ExtResource("2_88p4s")
+id = &"mycelium_mother"
+lines = Array[ExtResource("1_a0gjp")]([SubResource("Resource_r5yav"), SubResource("Resource_6k2uu"), SubResource("Resource_5daw2"), SubResource("Resource_o05b2"), SubResource("Resource_qpcha"), SubResource("Resource_c7qgh"), SubResource("Resource_03ctp"), SubResource("Resource_b1p40"), SubResource("Resource_w4f5n")])

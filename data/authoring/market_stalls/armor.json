@@ -8,5 +8,8 @@
   "tags": [
     "armor",
     "shield"
+  ],
+  "extra_ids": [
+    "slit_shield"
   ]
 }
