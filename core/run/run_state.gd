@@ -845,6 +845,10 @@ func buff_context() -> RunContext:
 	if character_id == &"marcus":
 		var lv := LevelModule.of(self)
 		if lv != null and not lv.paused:
+			var veteran := MarcusVeteranModule.of(self)
+			if veteran != null and active_faith_id() == &"" and lv.count_of(&"card_marcus_veteran") > 0:
+				var hp := BattleStats.MAX_HP
+				ctx.stat_mult[hp] = float(ctx.stat_mult.get(hp, 0.0)) + veteran.total_pct()
 			var layers := mini(5, lv.count_of(&"card_marcus_march"))
 			if layers > 0:
 				ctx.weight_pct.append({
@@ -981,6 +985,8 @@ func install_modules() -> void:
 	var body: Array = chapter.modules if chapter != null and not chapter.modules.is_empty() else RunModules.standard(filters)
 	for m in body:
 		install_module(m as RunModule)
+	if character_id == &"marcus":
+		install_module(MarcusVeteranModule.new())
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)

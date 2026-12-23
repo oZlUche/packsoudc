@@ -381,6 +381,13 @@ cards = {
 "qual": false,
 "role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
 },
+"card_marcus_veteran": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本趟每首次击败一个敌种，最大生命增加2%，精英增加3%，首领增加5%。已击败的敌种也计入，同种只计一次。"
+},
 "card_marcus_rotation": {
 "character": "marcus",
 "kind": "explore",
