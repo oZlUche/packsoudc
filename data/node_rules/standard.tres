@@ -65,6 +65,8 @@ event_max_per_map = {
 "event_field_stretcher": 1,
 "event_herbalist": 1,
 "event_refugee_weaver": 1,
+"event_ridge_cornice": 1,
+"event_ridge_shrine": 1,
 "event_stuck_cart": 1,
 "event_supply_bundle": 1,
 "event_ward_recess": 1

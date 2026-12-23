@@ -1365,6 +1365,7 @@ const TEXT := {
 	"event.buff_lost": {"zh": "失去「%s」", "en": "Lost \"%s\""},
 	"event.belt_got": {"zh": "腰带里多了 %s", "en": "Added to your Belt: %s"},
 	"event.items_lost": {"zh": "失去：%s", "en": "Lost: %s"},
+	"event.items_dropped": {"zh": "掉在地上：%s", "en": "Dropped on the ground: %s"},     # MAP03-E
 	"event.waited": {"zh": Glossary.COUNTDOWN_WORD + " −%d", "en": "Countdown −%d"},
 	"event.type_changed": {"zh": "这里变成了%s点", "en": "This spot is now a %s"},
 	"event.teleported": {"zh": "被传送到了别处", "en": "You were sent somewhere else"},
@@ -2024,6 +2025,7 @@ const TEXT := {
 	"cond.needs_state": {"zh": "需要特定的状态", "en": "Needs a particular state"},
 	"cond.not_met": {"zh": "条件还没满足", "en": "Conditions not met yet"},
 	"cond.tagged_item": {"zh": "带「%s」的道具", "en": "an item with \"%s\""},
+	"cond.tag_join": {"zh": "」「", "en": "\", \""},     # MAP03-E：几个标签都要带时的连接
 	"cond.any_item": {"zh": "任何道具", "en": "any item"},
 	"cond.on_board": {"zh": "（棋盘上）", "en": " (on the Board)"},
 	"cond.on_ground": {"zh": "（地上）", "en": " (on the Ground)"},
