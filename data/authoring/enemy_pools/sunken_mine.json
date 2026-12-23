@@ -27,7 +27,18 @@
     {
       "enemy": "glacier_giant",
       "node_types": [
-        "elite",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "mycelium_mother",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "counterweight_colossus",
+      "node_types": [
         "core"
       ]
     }
