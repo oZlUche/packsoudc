@@ -161,6 +161,7 @@ static func run_buttons_never_discover(t: TestCase) -> void:
 
 static func run_isolation(t: TestCase) -> void:
 	t.begin("P07-1C · 隔离：真实编号计数、全局随机流、存档与下一次正式抽牌在演示前后一样；两份沙盒、两份演示互不相干；关掉即销毁")
+	W178._cleanup()     # 同一份里别的套件可能留下这个存档名：先清掉再看演示写没写
 	var f := W178._flow()
 	var meta0 := JSON.stringify(f.meta.to_dict())
 	var run1 := G._start(71, &"earth")
