@@ -146,7 +146,10 @@ func rows(m: SpecialtyModule) -> Array[Dictionary]:
 		return []
 	var goods := LoanCase.members(box, m.run().items)
 	var side := UiText.t("spec.crate_done") if m.data.has(DONE) else UiText.t("spec.crate_empty") if goods.is_empty() else Names.of(goods[0].def)
-	return [{"name": UiText.t("spec.crate_row"), "side": side, "def": null if goods.is_empty() or m.data.has(DONE) else UiText.t("spec.crate_tip")}]
+	var row := {"name": UiText.t("spec.crate_row"), "side": side, "def": null}
+	if not goods.is_empty() and not m.data.has(DONE):
+		row["def"] = UiText.t("spec.crate_tip")
+	return [row]
 
 
 func tip(m: SpecialtyModule, inst: ItemInstance) -> String:
