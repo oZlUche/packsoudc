@@ -21,6 +21,8 @@ extends Resource
 @export var extract_count: Vector2i = Vector2i(1, 2)
 ## 撤离点两两之间的最短路至少几步
 @export var extract_min_distance: int = 4
+## MAP03-A：每个 extract_rows 里的层各放一个撤离点（塔：半山一处、山顶下一处）；extract_count 不再决定个数
+@export var extract_per_row: bool = false
 ## 抽到了就不许被撤离点、覆盖修正覆盖掉的类型
 @export var mandatory_types: Array[StringName] = [&"elite", &"shop", &"rest"]
 
