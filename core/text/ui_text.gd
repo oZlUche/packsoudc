@@ -970,7 +970,7 @@ const TEXT := {
 	"thunder.hit": {"zh": "落雷劈中%s，停 %d 秒", "en": "Thunderfall strikes %s, halting it for %d s"},
 	"thunder.hit_bare": {"zh": "落雷劈下，没有金属物品可劈", "en": "Thunderfall strikes, finding no metal item"},
 	"hunter.local": {"zh": "追上来的是本地的%s。%s", "en": "The one who caught up is a local: %s. %s"},
-	"trick.spring": {"zh": "上弦：扳手从 %s 秒一下开始，每打中一次快 %s 秒，最快 %s 秒；被减速或停手一次，就回到 %s 秒", "en": "Winding up: the wrench starts at %s s a swing and gets %s s faster with every hit, down to %s s; slow him or stall him once and it is back to %s s"},
+	"trick.spring": {"zh": "上弦：扳手从 %s 秒一下开始，每命中一次快 %s 秒，最快 %s 秒；被减速或停手一次，就回到 %s 秒", "en": "Winding up: the wrench starts at %s s a swing and gets %s s faster with every hit, down to %s s; slow him or stall him once and it is back to %s s"},
 	"trick.spring_reset": {"zh": "发条松了，扳手回到 %s 秒一下", "en": "The spring runs down: the wrench is back to %s s a swing"},
 	"trick.rope": {"zh": "割绳：第 %d 秒割断背绳，最下面一行的道具停 %d 秒，只割一次", "en": "Rope cutting: at %d s he cuts your straps and the items on your bottom row stop for %d s, once"},
 	"trick.rope_now": {"zh": "。现在会停%s", "en": ". Would stop now: %s"},
