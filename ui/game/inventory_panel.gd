@@ -226,12 +226,18 @@ func _build() -> void:
 		exhibit_line.name = "ExhibitLine"
 		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
-		left.add_child(exhibit_line)
+		exhibit_box = VBoxContainer.new()
+		exhibit_box.name = "ExhibitBox"
+		left.add_child(exhibit_box)
+		exhibit_box.add_child(exhibit_line)
 		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
 		combo_list.name = "ComboList"
 		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
-		left.add_child(combo_list)
+		exhibit_box.add_child(combo_list)
+		case_bar = CaseSizeBar.new()
+		exhibit_box.add_child(case_bar)
+		case_bar.setup(_run, board_view, func() -> bool: return ground_exit_notice == "")
 		var exhibit_lv := LevelModule.of(_run)
 		if exhibit_lv != null:
 			exhibit_lv.picked.connect(func(_id): _exhibit_refresh())
@@ -412,6 +418,8 @@ func _honor_note(inst: ItemInstance, from: ItemContainer, target: GridInventory,
 
 ## 249：给拖拽层挂上「棋盘上的不许去地上」那一道门（包在这一屏原有的过滤器外面），松手被拦时说那一句
 func _guard_ground_exit() -> void:
+	if case_bar != null:
+		case_bar.refresh()
 	if _drag == null or _run == null or ground_exit_notice == "" or _exit_guarded:
 		return
 	_exit_guarded = true
@@ -433,6 +441,16 @@ func detach_strip() -> StatsStrip:
 		_strip_box.queue_free()
 		_strip_box = null
 	return strip
+
+
+## COLLECTOR-07：背包窗把展柜那几行摘走自己摆，[param width] 宽。不是收藏家返回 null
+func detach_exhibit(width: float) -> VBoxContainer:
+	if exhibit_box == null:
+		return null
+	exhibit_box.get_parent().remove_child(exhibit_box)
+	for c in [exhibit_line, combo_list, case_bar]:
+		(c as Control).custom_minimum_size.x = width
+	return exhibit_box
 
 
 ## 128：接上导演那一层地（画的是这一局的 storage 才接）：地上的东西能拿起来拖、双击进棋盘；面板占的地方登记上，地上的东西不压着面板
@@ -905,6 +923,12 @@ func _on_displaced(instances: Array, grabbed: bool) -> void:
 const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
 ## ROLE-COLLECTOR-01 箱盖读数：展柜估值、下一步实发、亮了哪几条组合
 var exhibit_line: Label
+## 估值、组合、展柜大小这几行。背包窗把它摘到右栏（[method detach_exhibit]），八行的棋盘下面放不下
+var exhibit_box: VBoxContainer
+const CaseSizeBar := preload("res://ui/game/case_size_bar.gd")
+## COLLECTOR-07 调展示柜大小的那一条
+var case_bar: CaseSizeBar
+const Curation := preload("res://core/run/roles/collector_curation.gd")
 
 
 func _exhibit_refresh() -> void:
@@ -917,7 +941,12 @@ func _exhibit_refresh() -> void:
 	var text := UiText.pick({"zh": "展柜估值 %d · 新去处 +%d 金、+%d 经验", "en": "Case value %d · new stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
+	var w := Curation.case_weight(_run, _run.buff_context().weight_pct)
+	if w.x != w.y:     # COLLECTOR-07【轻装布展】
+		text += " · " + UiText.pick({"zh": "展品负重 %d → %d", "en": "Exhibit weight %d → %d"}) % [w.x, w.y]
 	exhibit_line.text = text
+	if case_bar != null:
+		case_bar.refresh()
 	if combo_list != null:
 		combo_list.text = combo_text(_run)
 		combo_list.visible = combo_list.text != ""

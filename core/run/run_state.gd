@@ -1445,6 +1445,8 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/brutus_road.gd").discount(self, rules)
 	elif character_id == &"scavenger" and board != null:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
+	elif character_id == &"collector" and board != null:
+		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 

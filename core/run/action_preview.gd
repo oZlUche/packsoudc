@@ -147,7 +147,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 		var shown: Array[int] = []
 		for intent in intents:
 			shown.append_array(CollectorExhibit.stops_of(intent))
-		var got := CollectorExhibit.forecast(run, shown, CollectorExhibit.appraise(run.board, CollectorExhibit.show_bonus(run)))
+		var got := CollectorExhibit.forecast(run, shown, CollectorExhibit.appraise(run.board, CollectorExhibit.show_bonus(run), run))
 		out[SHOW_GOLD] = int(got["gold"]) + int(got["dividend"])
 		out[SHOW_XP] = int(got["xp"])
 	return out

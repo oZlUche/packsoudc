@@ -390,6 +390,8 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
+	if inst.state.has("case_dims") and found.bag_exhibit:
+		preload("res://core/inventory/case_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):
 		reserve_uid_above(int(member))
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）

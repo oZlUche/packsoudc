@@ -3436,6 +3436,20 @@ func retreat_battle() -> String:
 	return ""
 
 
+## COLLECTOR-07：收藏家凭贵宾通行证花钱绕行（敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
+func collector_detour() -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := preload("res://core/run/roles/collector_curation.gd").detour(run)
+	if why != "":
+		return why
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
 ## ROLE-MERCHANT-01：行商在战前屏「绕行」（普通战斗多花 1 时间、精英 2；敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
 func merchant_detour() -> String:
 	if run == null:

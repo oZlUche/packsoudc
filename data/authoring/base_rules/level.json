@@ -1708,6 +1708,84 @@
       "after": "card_collector_opening",
       "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。"
     },
+    "card_collector_light": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 90,
+      "role_text": "展示柜里的展品总重依次降低50%、75%、100%。取出来就恢复原重。"
+    },
+    "card_collector_handbook": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 100,
+      "role_text": "依次开放三种展览。武备展：武器、盾牌各1件，金币+20%。百工展：零件2件、工艺品1件，金币和经验各+15%。自然展：自然物3件，经验+30%。"
+    },
+    "card_collector_tour": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 2,
+      "weight": 85,
+      "role_text": "依次开放两种展览。远行展：补给1件、材料2件，金币+20%。猎获展：野兽部位2件，金币+15%，经验+10%。"
+    },
+    "card_collector_annex": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 80,
+      "role_text": "展示柜最大可以调到7×7，还能继续加宽、加高。在背包里调整大小。"
+    },
+    "card_collector_column": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 0,
+      "weight": 65,
+      "after": "card_collector_annex",
+      "when": "collector_column",
+      "role_text": "展示柜的最大宽度+1，最多到棋盘边。"
+    },
+    "card_collector_row": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 0,
+      "weight": 65,
+      "after": "card_collector_annex",
+      "when": "collector_row",
+      "role_text": "展示柜的最大高度+1，最多到棋盘边。"
+    },
+    "card_collector_demo": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 85,
+      "after": "card_collector_opening",
+      "role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，也把自己的材质算进战斗组合。它们照常战斗，不计入展柜估值。"
+    },
+    "card_collector_pass": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 100,
+      "role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过对手：普通敌人60金，精英180金。对首领和猎手无效。离开时归还。"
+    },
+    "card_collector_regular": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 75,
+      "after": "card_collector_pass",
+      "role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。"
+    },
     "card_collector_wealth": {
       "kind": "explore",
       "character": "collector",

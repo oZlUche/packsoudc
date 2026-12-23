@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_hmkym"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_c3iuj"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_qy2ki"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_a6xdl"]
+
+[resource]
+script = ExtResource("4_a6xdl")
+id = &"card_collector_annex"
+display_name = "扩建展馆"
+display_names = {
+"en": "Gallery Annex"
+}
+tags = Array[StringName]([&"card_collector_annex"])
