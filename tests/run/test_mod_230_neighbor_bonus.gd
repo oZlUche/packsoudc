@@ -147,7 +147,7 @@ static func run_multi_and_twins(t: TestCase) -> void:
 		t.eq(M.edges(g, _inp()).filter(func(e: Dictionary) -> bool: return int(e["to"]) == wep.uid).size(), 1, "%d 个给予格压在同一件上：一条线" % _hits(g, acc, wep.uid))
 		g.remove(acc.uid)
 	else:
-		t.check(true, "这一对没有多格压同件的摆法（%s）" % pr[0].id)
+		t.skip("这一对没有多格压同件的摆法（%s）" % pr[0].id)
 	g.place(acc, lit[0][0], lit[0][1])
 	var base := M.item_facts(BattleCompiler.compile(g, _inp()))
 	var acc2 := ItemInstance.create(pr[0])
@@ -206,7 +206,7 @@ static func run_benched_and_dormant(t: TestCase) -> void:
 			var sp := BattleCompiler.compile(g2, off_inp)
 			t.check(sp.item_of(w2.uid) == null or not sp.item_of(w2.uid).linked_uids.has(a2.uid), "编译器也不连")
 	else:
-		t.check(true, "没有带给予格的信仰配件，休眠只核不参战")
+		t.skip("没有带给予格的信仰配件，休眠只核不参战")
 
 
 static func run_switch(t: TestCase) -> void:
