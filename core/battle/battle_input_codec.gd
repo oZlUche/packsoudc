@@ -46,6 +46,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["mother_revive"] = true
 	if spec.colossus:
 		out["colossus_load"] = spec.colossus_load
+	if spec.elk_antler >= 0:
+		out["elk_antler"] = spec.elk_antler
+	if spec.frost_crown:
+		out["frost_crown"] = true
 	if spec.thunder_damage > 0:     # MAP03-C
 		out["thunder"] = spec.thunder_damage
 	if spec.top_metal > 0:
@@ -84,6 +88,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	if d.has("colossus_load"):
 		spec.colossus = true
 		spec.colossus_load = int(d["colossus_load"])
+	spec.elk_antler = int(d.get("elk_antler", -1))
+	spec.frost_crown = bool(d.get("frost_crown", false))
 	spec.thunder_damage = int(d.get("thunder", 0))
 	spec.top_metal = int(d.get("top_metal", 0))
 	for u in d.get("clock_vent_valves", []):

@@ -85,6 +85,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
+		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
@@ -125,6 +127,15 @@ static func _expected_no_random() -> Array[String]:
 	out.append("merchant_crate")
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# MAP04-D：矿灯只从铁匠铺来
+	out.append("miners_lamp")
+	# MAP05-E 冰封渡口：特产两件、首领掉的两件、只从铁匠铺来的手炉
+	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	# GEAR-01、GEAR-02：新地图材料打的装备，只从铁匠铺来
+	out.append_array(["crab_shield", "pincer_shears", "ram_horn_bow", "struck_staff", "swift_darts", "spore_sachet", "storm_maul"])
+	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
+	# 冰封渡口首领身上的
+	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	return out
 
 
@@ -159,7 +170,14 @@ const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulti
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
-	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"]}
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore"],
+	# MAP05-E：渡口特产由章节点名，首领各掉一件
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
+	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
+	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
+	"res://data/authoring/base_rules/canteen.json": ["glowcap"]}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

@@ -162,6 +162,9 @@ static func _ways(inp: Inputs, with_loose: bool) -> Dictionary:
 			if inp.items.get_def(r.output) == null:
 				continue
 			for w in _recipe_ways(r, inp, ways):
+				if r.output_count > 1:     # MAP04-D：一次出好几件 → 摊到每件（往下取整：宁可算便宜，查得严）
+					w["f"] = floori(float(w["f"]) / r.output_count)
+					w["d"] = floori(float(w["d"]) / r.output_count)
 				_add(ways, String(r.output), w)
 	return ways
 

@@ -34,7 +34,7 @@ const LABELS := {
 	"by_self": "只认本方施加", "from": "转化前", "to": "转化成", "ratio": "换算比例", "keep_from": "保留原状态",     # 130
 	"source_tags": "只听带这些标签的", "full": "回满", "crit_only": "只在暴击时", "receive_rules": "受益规则", "min_percent": "至少百分之", "max_percent": "至多百分之",
 	"absolute_min": "至少点数", "absolute_max": "至多点数", "negate": "取反", "percent_of": "按生命比例", "percent_of_target": "比例按谁的生命",
-	"per_target_stack": "乘目标身上的层数", "percent_of_damage": "按这一下伤害的百分比", "all_debuffs": "清光全部减益", "all_buffs": "清光全部增益",     # 132
+	"per_target_stack": "乘目标身上的层数", "stack_bonus_of": "按对手身上这个状态的层数加伤", "stack_bonus": "每层加几点", "stack_bonus_max": "最多算几层", "last": "排在己方别的开战规则后面", "percent_of_damage": "按这一下伤害的百分比", "all_debuffs": "清光全部减益", "all_buffs": "清光全部增益",     # 132
 	"axis": "标准轴", "axes": "每层带的标准轴", "BuffAxis.stacks": "每层带几层",     # 152
 	"element": "元素印", "heal_cut": "截走治疗（%）", "heal_echo": "恢复时叠的状态", "heal_echo_per_point": "每点叠几层",     # 175
 	"heal_cut_tags": "只截这些标签道具的治疗", "regen_cut": "每秒回复少几成（%）", "regen_cut_below": "低于上限百分之几才生效",     # 255
@@ -83,7 +83,10 @@ const LABELS := {
 	"release_decay": "松手回退倍速", "items_by_rarity": "各档出几件", "floor_by_rarity": "各档收获下限", "include_treasure": "能开出珍宝", "haul_board": "收获箱大小",
 	"background": "背景图", "ChestSkinDef.closed": "闭箱图（按稀有度）", "ChestSkinDef.open": "开箱图（按稀有度）", "lock_offset": "锁孔位置", "ring_radius": "进度环半径", "ring_width": "进度环粗细",
 	"unlock_frames": "开锁序列帧", "unlock_fps": "开锁帧率", "trying_frames": "尝试开锁序列帧", "trying_fps": "尝试开锁帧率", "open_frames": "开箱序列帧", "open_fps": "开箱帧率",     # 154
-	"bag_solo": "独占时每个空格的加成", "build_sample": "P04 构筑小样（新局生成词条）",     # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
+	"bag_solo": "独占时每个空格的加成", "build_sample": "P04 构筑小样（新局生成词条）",
+	"chill_rule": "寒意与火堆规则", "steps_per_level": "几步升一级", "max_level": "最高几级", "vitality_cost": "满级后每次扣几点体力", "stacks_per_level": "每级开战带几层【寒冷】",
+	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
+     # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 
 ## 注册表名 → 中文
@@ -149,7 +152,7 @@ const ENUM_LABELS := {
 	"none": "不锁", "item": "锁这件", "bag": "连包一起锁",     # 207：生长每阶锁什么
 	"kind": "类别", "element": "属性", "source": "本源", "affiliation": "归属", "internal": "内部",     # 171 / 250：标签大类
 	"metal": "金属", "wood": "木", "leather": "皮革", "cloth": "织物", "bone": "骨", "stone": "石", "gem": "晶体", "clay": "陶", "flesh": "血肉", "herb": "草药",     # 250：材质
-	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲",     # 251 补充一：铁匠铺配方的大类
+	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲", "trinket": "饰物", "output_count": "一次出几件（只给冶炼）",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_exhibit": "展示柜（里面的东西停用）",
 	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",

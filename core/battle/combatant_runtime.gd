@@ -102,6 +102,9 @@ var mirror: MagusMirror
 ## MAP04-C：菌床母体的复苏；巨像开战称包的档数（-1 = 不是巨像）
 var revive: MotherRevive
 var colossus_load: int = -1
+## MAP05-D：白角鹿王的角卡住；霜冠的冷风
+var elk: ElkAntler
+var frost: FrostCrown
 var clock_vent: ClockVent = null
 ## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
 var thunder: ThunderFall = null
@@ -224,6 +227,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.revive = MotherRevive.attach(rt)
 	if spec.colossus:
 		rt.colossus_load = spec.colossus_load
+	if spec.elk_antler >= 0:
+		rt.elk = ElkAntler.attach(spec.elk_antler)
+	if spec.frost_crown:
+		rt.frost = FrostCrown.attach(rt)
 	rt.thunder = ThunderFall.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
@@ -237,13 +244,19 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	for axis in spec.axes:
 		rt.shift_axis(axis, int(spec.axes[axis]), true)
 
+	var closing: Array[RuleRuntime] = []     # GEAR-02：[member OnBattleStart.last] 的，等套装和一局级的都登记完再排
 	for item in spec.items:
 		var it2 := item as CompiledItem
 		for rule in it2.rules:
+			if rule != null and rule.trigger is OnBattleStart and (rule.trigger as OnBattleStart).last:
+				closing.append(RuleRuntime.create(rule, it2.source_uid, null, p_side))
+				continue
 			rt._register(RuleRuntime.create(rule, it2.source_uid, null, p_side))
 	# 套装规则不属于任何物品，来源 uid 为 0
 	for rule in spec.set_rules:
 		rt._register(RuleRuntime.create(rule, 0, null, p_side))
+	for late in closing:
+		rt._register(late)
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
@@ -314,6 +327,22 @@ func _rebuild() -> void:
 		_merged.ensure(BattleStats.BLOCK).base = block_effective_layer()
 	_apply_axes()
 	_sync_resource_maxes()
+
+
+## GEAR-01：[param uid] 那面盾自己的格挡加 [param value]（定点），重新排一次最高。没有这面盾 = 不动，返回 false
+func raise_item_block(uid: int, value: int) -> bool:
+	for layer in block_layers:
+		if int(layer["uid"]) == uid and uid > 0:
+			layer["value"] = int(layer["value"]) + value
+			_sort_blocks()
+			mark_dirty()
+			return true
+	return false
+
+
+func _sort_blocks() -> void:
+	block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
 
 
 ## 作者 11-26 17:03：不是盾给的格挡来源（技巧之神【以攻待守】）也是一层，和盾一起取最高。[param value]（定点）≤ 0 = 拿掉。变了才重排、标脏

@@ -10,6 +10,8 @@ const KEY := "resource_kinds"
 ## 种类的先后（选项、浮窗都按这个排）
 const ORDER: Array[String] = ["mine", "grove", "remains", "runes"]
 const PICK := "search_pick"
+## MAP05-A：这个资源点不许搜的种类（生成器按段写，例如冰岸没有林地）；它自己那一种不受影响
+const EXCLUDE := "no_kinds"
 
 
 ## 开局：给图上每个材料点写能搜的种类（按 [constant ORDER] 排）
@@ -28,6 +30,8 @@ static func unify(graph: MapGraph, rules: NodeRules) -> void:
 		if own == "" or not rules.search_kinds.has(own):
 			continue
 		var want := common.duplicate()
+		for k in n.content.get(EXCLUDE, []):
+			want.erase(String(k))
 		want[own] = true
 		n.content[KEY] = ordered(want.keys())
 

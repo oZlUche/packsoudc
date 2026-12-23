@@ -805,9 +805,9 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
-			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT]:     # MAP04-C
+			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT, ElkAntler.EFFECT, FrostCrown.EFFECT]:     # MAP04-C、MAP05-D
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size() and e.get_name(&"phase") != &"charge":
-					var text := MotherRevive.message(e) if e.get_name(&"effect") == MotherRevive.EFFECT else ColossusWeigh.message(e)
+					var text := _boss_line(e)
 					_panels[e.side].popup_text(text, Color.PALE_GREEN, _popup_scale())
 				return
 			if e.get_name(&"effect") == MagusMirror.EFFECT:
@@ -1269,3 +1269,17 @@ func set_header_visible(v: bool) -> void:
 
 func header_visible() -> bool:
 	return _header != null and _header.visible
+
+
+## MAP04-C、MAP05-D 首领规则的战斗飘字
+static func _boss_line(e: BattleEvent) -> String:
+	match e.get_name(&"effect"):
+		MotherRevive.EFFECT:
+			return MotherRevive.message(e)
+		ColossusWeigh.EFFECT:
+			return ColossusWeigh.message(e)
+		ElkAntler.EFFECT:
+			return ElkAntler.message(e)
+		FrostCrown.EFFECT:
+			return FrostCrown.message(e)
+	return ""

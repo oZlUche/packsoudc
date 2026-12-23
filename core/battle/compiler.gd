@@ -76,6 +76,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		if Showcase.shown(board, item):     # ROLE-COLLECTOR-01：展示柜里的是展品，不参战
 			continue
+		if not ClearAbove.lit(board, item) or not Fuel.hot(board, item):     # MAP04-D：矿灯头顶被占就熄；MAP05-E：手炉头顶没有燃料就凉。都不参战
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -160,6 +162,23 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			merged.append_array(bonus_rules.get(uid, [] as Array[AbilityRule]))
 			merged.append_array(grown)
 			bonus_rules[uid] = merged
+
+	# --- 4d. GEAR-01：摆法条件（[PlacementBonus]）—— 现在的摆法满足就并进来；休眠的不算、魔兽持有的不算 ---
+	for uid in fighters:
+		if inp.wild or dormant.has(uid):
+			continue
+		var placed_rules: Array[AbilityRule] = []
+		for pb in board.get_item(uid).def.placement_bonuses:
+			if pb == null or not pb.met(board, uid):
+				continue
+			for mod in pb.mods:
+				(mod as StatModifier).apply_to(stats[uid], 1)
+			placed_rules.append_array(pb.rules)
+		if not placed_rules.is_empty():
+			var with_place: Array[AbilityRule] = []
+			with_place.append_array(bonus_rules.get(uid, [] as Array[AbilityRule]))
+			with_place.append_array(placed_rules)
+			bonus_rules[uid] = with_place
 
 	# --- 5. 邻接标记。顺带记下连结关系，供 OnItemFired 的 LINKED 来源使用 ---
 	var links: Dictionary = {}  # uid -> {uid: true}
@@ -288,6 +307,8 @@ static func _quality_effect(e: Resource, q: int) -> void:
 			d.amount += q
 	elif e is PrimeNextHit:
 		(e as PrimeNextHit).amount += q
+	elif e is RaiseOwnBlock:
+		(e as RaiseOwnBlock).amount += q
 
 
 ## 212：这件道具这一边用哪份战斗定义 —— 魔兽持有（[param wild]）且写了 `wild` 就用它，否则 `combat`
@@ -717,7 +738,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":

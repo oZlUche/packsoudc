@@ -52,6 +52,23 @@ func row_segment(graph: MapGraph, rect: Rect2, r: int) -> Array:
 	return [a - pad, b + pad]
 
 
+## MAP05-A：这一层要画的横线。一般就是 [method row_segment] 那一根；河（`layout_meta.walls`）从没有桥的层里穿过时断成两根，
+## 河道就是一条留空的竖带
+func row_lines(graph: MapGraph, rect: Rect2, r: int) -> Array:
+	var whole := row_segment(graph, rect, r)
+	if whole.is_empty():
+		return []
+	var cols: Array = graph.layout_meta["cells"][r]
+	for w in graph.layout_meta.get("walls", []):
+		var left := cols.filter(func(c: Variant) -> bool: return int(c) < int(w))
+		var right := cols.filter(func(c: Variant) -> bool: return int(c) > int(w))
+		if cols.has(int(w)) or left.is_empty() or right.is_empty():
+			continue
+		var pad: Vector2 = ((whole[1] as Vector2) - (whole[0] as Vector2)).normalized() * COL_STEP * 0.4
+		return [[whole[0], cell_pos(graph, rect, r, int(left.max())) + pad], [cell_pos(graph, rect, r, int(right.min())) - pad, whole[1]]]
+	return [whole]
+
+
 func canvas_size(graph: MapGraph) -> Vector2:
 	var along := float(rows_of(graph) - 1) * ROW_STEP + 2.0 * MARGIN
 	var across := float(cols_of(graph) - 1) * COL_STEP + 2.0 * MARGIN
@@ -124,7 +141,7 @@ func draw_backdrop(canvas: CanvasItem, graph: MapGraph, rect: Rect2) -> void:
 		if cols.is_empty():
 			continue
 		if not straight.has(r):
-			var seg := row_segment(graph, rect, r)
-			canvas.draw_line(seg[0], seg[1], UiPalette.LINE, 1.0, true)
+			for seg: Array in row_lines(graph, rect, r):
+				canvas.draw_line(seg[0], seg[1], UiPalette.LINE, 1.0, true)
 		for c in cols:
 			canvas.draw_circle(cell_pos(graph, rect, r, int(c)), 3.0, UiPalette.LINE)

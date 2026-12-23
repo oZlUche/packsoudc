@@ -14,11 +14,30 @@ static func level(meta: MetaState) -> int:
 
 ## 252：配方要的科技点到了没有（不要科技的总是会）
 static func knows(meta: MetaState, recipe: SmithRecipeDef) -> bool:
-	return recipe.tech == &"" or TechService.level(meta, recipe.tech) >= recipe.tech_level
+	return revealed(meta, recipe) and (recipe.tech == &"" or TechService.level(meta, recipe.tech) >= recipe.tech_level)
+
+
+## GEAR-01：这张配方出现了没有 —— [member SmithRecipeDef.needs_brought] 每样都带回过，或者以前打过它。
+## 带回过 = 撤离认证过（[member MetaState.extracted_defs]），或者仓库里就有一件（托付、委托给的也算见过实物）
+static func revealed(meta: MetaState, recipe: SmithRecipeDef) -> bool:
+	if recipe.needs_brought.is_empty():
+		return true
+	if meta == null:
+		return false
+	if meta.has_forged(recipe.id):
+		return true
+	return recipe.needs_brought.all(func(id: StringName) -> bool: return brought(meta, id))
+
+
+static func brought(meta: MetaState, id: StringName) -> bool:
+	return meta.extracted_defs.has(String(id)) or meta.warehouse.items().any(func(it: ItemInstance) -> bool: return it.def != null and it.def.id == id)
 
 
 ## 252：「要先点出「秘银冶炼」」—— 科技一级的不写级数
-static func need_tech_text(recipe: SmithRecipeDef) -> String:
+static func need_tech_text(recipe: SmithRecipeDef, meta: MetaState = null) -> String:
+	if meta != null and not revealed(meta, recipe):
+		return UiText.t("smithy.need_brought") % UiText.t("tip.list_sep").join(recipe.needs_brought.filter(func(id: StringName) -> bool: return not brought(meta, id)).map(
+			func(id: StringName) -> String: return Names.of(ResourceLoader.load(ContentPaths.asset_file("items", String(id))))))
 	var path := ContentPaths.asset_file("techs", String(recipe.tech))
 	var def := ResourceLoader.load(path) as TechDef if ResourceLoader.exists(path) else null
 	var name := Names.of(def) if def != null else String(recipe.tech)
@@ -214,7 +233,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 			if int(dust.get(key, 0)) > 0:
 				return UiText.t("craft.need_real") % StandardCraft.line_name(recipe, key, items)
 	if not knows(meta, recipe):
-		return need_tech_text(recipe)
+		return need_tech_text(recipe, meta)
 	if recipe.level > level(meta):
 		return UiText.t("smithy.need_level") % recipe.level
 	var got := have(meta, recipe)
@@ -230,7 +249,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 			return UiText.t("smithy.missing")
 	if meta.funds < recipe.funds:
 		return UiText.t("smithy.no_funds")
-	if not meta.warehouse.can_admit(items.get_def(recipe.output)):
+	if meta.warehouse.room_for(items.get_def(recipe.output), maxi(1, recipe.output_count)) < maxi(1, recipe.output_count):     # MAP04-D：一次出几件就得放得下几件
 		return UiText.t("smithy.full")
 	return ""
 
@@ -264,7 +283,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 			left[key] = int(left[key]) - 1
 			q = maxi(q, it.quality())
 	_stamp_quality(out, q, recipe, items)
-	var placed := meta.warehouse.try_add(out, true)
+	var placed := meta.warehouse.try_add(out, true) and _add_extras(meta, recipe, out)
 	meta.warehouse.end_batch()
 	if not placed:
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
@@ -300,7 +319,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		out.set_new_quality(q)
 	else:
 		_stamp_quality(out, q, recipe, items)
-	var placed := meta.warehouse.try_add(out, true)
+	var placed := meta.warehouse.try_add(out, true) and _add_extras(meta, recipe, out)
 	meta.warehouse.end_batch()
 	if not placed:
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
@@ -313,6 +332,17 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		meta.mark_forged(recipe.id)     # P05-3：标准制作用了尘（尘制 / 混料）不算真料首制
 	meta.changed.emit()
 	return out
+
+
+## MAP04-D：[member SmithRecipeDef.output_count] 多出来的几件 —— 照第一件的状态（品质）复制、进仓库。放不下返回 false（[method can_forge] 查过房间）
+static func _add_extras(meta: MetaState, recipe: SmithRecipeDef, first: ItemInstance) -> bool:
+	for i in maxi(1, recipe.output_count) - 1:
+		var more := ItemInstance.create(first.def, 0)
+		more.uid = meta.allocate_uid()
+		more.state = first.state.duplicate(true)
+		if not meta.warehouse.try_add(more, true):
+			return false
+	return true
 
 
 ## P05-2：按品质开关记产物品质 —— legacy 照旧（享倍率）；p05 记新品质（只是打造结果，编译不加数，见 [method ItemInstance.set_new_quality]）

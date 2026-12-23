@@ -1,0 +1,12 @@
+{
+  "id": "smith_swift_darts",
+  "output": "swift_darts",
+  "inputs": {
+    "swift_beak": 2
+  },
+  "funds": 40,
+  "group": "bow",
+  "needs_brought": [
+    "swift_beak"
+  ]
+}

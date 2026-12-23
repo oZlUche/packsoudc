@@ -734,6 +734,9 @@ static func buffs_in_item(def: ItemDef) -> Dictionary:
 		var b := fb as FaithBonus
 		if b != null:
 			buffs_in_rules(b.rules, out)
+	for pb in def.placement_bonuses:
+		if pb != null:
+			buffs_in_rules(pb.rules, out)
 	if def.adjacency != null:
 		buffs_in_rules(def.adjacency.grant_rules, out)     # 108：毒箭给邻居挂的中毒，毒箭自己的侧窗也要能解释
 	return out
