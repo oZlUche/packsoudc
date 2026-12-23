@@ -106,16 +106,16 @@ static func frame_choice_flow(t: TestCase, root: Window) -> void:
 		text = w.report_text()
 		t.check(text.contains(W.tx("e_head") % base) and text.contains(W.tx("e_purse") % [w.plan.run.wallet.balance, 3]) and text.contains(W.tx("e_way") % [W.tx("w_none"), base]),
 			"%s：求饶：写原总报价 %d、钱包、偷袭、不用牌补多少" % [lang, base])
-		t.check(_has(text, "e_tray") and w.tray_keys.size() == 3 and text.contains(W.tx("e_item") % [w.item_name(TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])), 7]),
-			"%s：托盘：包里三件货是键，写名字和估价（碎水晶 7）" % lang)
+		t.check(_has(text, "e_tray") and w.tray_keys.size() == 3 and text.contains(W.tx("e_item") % [w.item_name(TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])), 8]),
+			"%s：托盘：包里三件货是键，写名字和估价（碎水晶 8）" % lang)
 		t.check(text.contains(W.tx("h_not_held")) and w.haggle_key.disabled and not w.pay_key.disabled, "%s：没有讨个价：键灰" % lang)
 		t.check(w.event_key.disabled and w.advance_key.disabled and w.chapter_key.disabled, "%s：等着答复时不能再开、往下走、换章" % lang)
 		var crystal := TOOL.good_uid(w.plan.run, TOOL.GOODS[0][0])
 		(w.tray_keys[crystal] as Button).pressed.emit()
 		var q := w.plan.current_quote()
 		text = w.report_text()
-		t.check(w.plan.tray == [crystal] and (w.tray_keys[crystal] as Button).button_pressed and text.contains(W.tx("e_now") % [7, 3, 0, base - 10]) and _has(text, "e_neg_item"),
-			"%s：碎水晶放上：托盘 7 + 谈判多抵 3，补 %d 金，写谈判算的是哪件" % [lang, base - 10])
+		t.check(w.plan.tray == [crystal] and (w.tray_keys[crystal] as Button).button_pressed and text.contains(W.tx("e_now") % [8, 4, 0, base - 12]) and _has(text, "e_neg_item"),
+			"%s：碎水晶放上：托盘 8 + 谈判多抵 4，补 %d 金，写谈判算的是哪件" % [lang, base - 12])
 		(w.tray_keys[crystal] as Button).pressed.emit()
 		t.check(w.plan.tray.is_empty() and not (w.tray_keys[crystal] as Button).button_pressed, "%s：再点：拿回来" % lang)
 		(w.tray_keys[crystal] as Button).pressed.emit()
