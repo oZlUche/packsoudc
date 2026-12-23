@@ -1037,7 +1037,7 @@ func _build() -> void:
 
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.add_theme_constant_override("separation", 0)
+	UiTheme.spacing(row, 0)
 	add_child(row)
 
 	row.add_child(_build_side())
@@ -1078,7 +1078,7 @@ func _build_side() -> Control:
 	outer.add_child(scroll)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 8)
+	UiTheme.spacing(col, 8)
 	scroll.add_child(col)
 
 	col.add_child(UiTheme.make_label("放下的点", 14, UiPalette.FG))
@@ -1151,7 +1151,7 @@ func _build_side() -> Control:
 
 	# 随机生成一张再改：平时收着
 	var gen_box := VBoxContainer.new()
-	gen_box.add_theme_constant_override("separation", 6)
+	UiTheme.spacing(gen_box, 6)
 	gen_box.visible = false
 	col.add_child(_check("随机生成一张再改", false, func(on: bool): gen_box.visible = on))
 	col.add_child(gen_box)
@@ -1172,7 +1172,7 @@ func _build_side() -> Control:
 	gen_box.add_child(buttons)
 	gen_box.add_child(UiTheme.make_button("把生成参数存回这一章", _call_picked.bind(_chapter_pick, save_chapter), UiTheme.TIER_PLAIN, 13))
 	_scale_host = VBoxContainer.new()
-	_scale_host.add_theme_constant_override("separation", 6)
+	UiTheme.spacing(_scale_host, 6)
 	gen_box.add_child(_scale_host)
 	gen_box.add_child(UiTheme.make_label("全部生成参数", 14, UiPalette.FG))
 	_form_host = VBoxContainer.new()
@@ -1192,7 +1192,6 @@ func _build_brushes() -> Control:
 		b.button_pressed = type == brush
 		b.text = MapNodeStyle.of(type)["label"]
 		b.icon = MapNodeStyle.icon(type)
-		b.add_theme_constant_override("icon_max_width", 18)
 		b.add_theme_color_override("icon_normal_color", MapNodeStyle.of(type)["color"])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = MapNodeTypes.hint_of(type)
@@ -1220,7 +1219,7 @@ func _build_info() -> Control:
 	props_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_props = VBoxContainer.new()
 	_props.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_props.add_theme_constant_override("separation", 6)
+	UiTheme.spacing(_props, 6)
 	props_scroll.add_child(_props)
 	col.add_child(props_scroll)
 	col.add_child(HSeparator.new())
@@ -1465,6 +1464,7 @@ func _panel_theme() -> Theme:
 	var img := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 	img.fill(UiPalette.DIM)
 	img.fill_rect(Rect2i(1, 1, 14, 14), UiPalette.BG)
+	t.set_constant("icon_max_width", "Button", 18)
 	t.set_icon("unchecked", "CheckBox", ImageTexture.create_from_image(img))
 	return t
 
@@ -1478,7 +1478,7 @@ func _panel(width: int) -> PanelContainer:
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	UiTheme.spacing(col, 8)
 	panel.add_child(col)
 	return panel
 
