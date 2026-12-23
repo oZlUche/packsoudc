@@ -18,6 +18,7 @@ const KINDS := {
 	&"xp_bar": "res://ui/hud/widgets/xp_bar_widget.gd",     # 381 / 382：栏下沿的透明经验值条
 	&"dev_drawer": PART,
 	&"replays_button": PART,     # 472
+	&"role_actions": PART,     # ROLE-ACTIONS-01
 	&"skills": PART,
 	&"routes": PART,
 }
@@ -28,7 +29,7 @@ const DEV_ONLY: Array[StringName] = [&"dev_drawer"]
 const BAR_ENDS := {&"menu_end": &"left", &"bag_end": &"right"}
 ## 屏幕那几块的中文名（摆读数时没内容的露这个名字）
 const PART_TITLES := {
-	&"dev_drawer": "调试台", &"replays_button": "回放", &"skills": "技能", &"routes": "路线",
+	&"dev_drawer": "调试台", &"replays_button": "回放", &"role_actions": "角色操作", &"skills": "技能", &"routes": "路线",
 }
 
 
