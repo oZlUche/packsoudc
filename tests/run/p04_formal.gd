@@ -18,6 +18,17 @@ static func hold_later(items: ItemDatabase) -> void:
 		items._defs.erase(id)
 
 
+## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
+const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler"]
+
+
+static func hold_later_enemies(enemies: EnemyDatabase) -> void:
+	for id in enemies._pools:
+		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
+		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
+		enemies._pools[id] = pool
+
+
 ## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
 const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
 

@@ -122,6 +122,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var thunder_due := ThunderFall.next_due(ctx)
 	if thunder_due >= 0 and (best < 0 or thunder_due < best):
 		best = thunder_due
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx)]:     # ELITE-01
+		if elite_due >= 0 and (best < 0 or elite_due < best):
+			best = elite_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
 		var clutch := RuleEngine.next_clutch(owner, ctx.now)
@@ -208,6 +211,10 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 	# 落雷先于出手：正好这一刻到点的那件也被劈住
 	if _both_alive(ctx):
 		ThunderFall.resolve_due(ctx)
+	if _both_alive(ctx):
+		BeatClash.resolve_due(ctx)
+	if _both_alive(ctx):
+		OreCarts.resolve_due(ctx)
 
 	# 弹出所有已到时刻的自发型规则。
 	#

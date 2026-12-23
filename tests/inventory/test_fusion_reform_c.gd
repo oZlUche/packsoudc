@@ -83,8 +83,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/winding_doll.json: winding_arm",
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
-		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
-		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul", "res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
@@ -132,6 +132,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["slowburn_wood", "snow_down"])
 	# MAP05-C 冰封渡口三种敌人身上的
 	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
+	# 司拍、拉车人身上的
+	out.append_array(["beat_hammer", "short_pick"])
 	return out
 
 

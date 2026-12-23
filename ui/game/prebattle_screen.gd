@@ -466,7 +466,11 @@ func _refresh() -> void:
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
+		if spec.mimic:     # ELITE-01：玩家一换位，它手里那把跟着换
+			_enemy_view.set_inventory(flow.run.events.pending_battle_board())
 	_colossus_note.text = colossus_hint(flow.run, spec)
+	if _colossus_note.text == "":
+		_colossus_note.text = StatsStrip.elite_intel(spec)
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	var why := can_start()

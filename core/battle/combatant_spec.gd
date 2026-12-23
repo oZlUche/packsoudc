@@ -15,6 +15,13 @@ var thunder_damage: int = 0
 ## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
 var top_metal: int = 0
 
+## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
+var beat := false
+var ore_cart: int = 0
+## 仿剑客，和它学到的那把（空 = 没得学，用自己的长剑）—— 只给战前敌情看，打的时候照编译好的道具
+var mimic := false
+var mimic_of: ItemDef = null
+
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
 ##

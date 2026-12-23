@@ -201,6 +201,10 @@ class _Narration:
 					_alone(i,e,source + " " + MagusMirror.message(e))
 				elif effect == String(ThunderFall.EFFECT):
 					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
+				elif effect == String(BeatClash.EFFECT):
+					_alone(i, e, BeatClash.message(e, _who(e.get_int(&"loser", -1)) if e.get_int(&"loser", -1) >= 0 else ""))
+				elif effect == String(OreCarts.EFFECT):
+					_alone(i, e, OreCarts.message(e))
 				elif effect == BattleEvent.EFFECT_CLOCK_VENT:
 					var vent_line: String = _clock_vent(e)
 					if vent_line != "":
