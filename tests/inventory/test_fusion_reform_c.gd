@@ -30,7 +30,8 @@ static func run_new_pairs(t: TestCase) -> void:
 		t.eq(pool.has(spec[2]), not LIMITED.has(spec[2]), "%s：随机来源%s" % [spec[2], "不出" if LIMITED.has(spec[2]) else "照旧"])
 
 
-## 310 第四步：「不进随机来源」（原 forged_only）的道具，作者数据里除了道具本身、拼接与铁匠配方，没有别处点名它（事件奖励、集市、商店、敌人、地图、章节开局都不行）
+## 310 第四步：「不进随机来源」（原 forged_only）的道具，作者数据里除了道具本身、拼接与铁匠配方，没有别处点名它（事件奖励、集市、商店、敌人、地图、章节开局都不行）。
+## 三角色（#2903）起，角色出征借件（`loan_kit`）也是固定来源：角色文件只许在借件里点名它们，别的字段照旧不行
 static func run_no_random_source(t: TestCase) -> void:
 	t.begin("310 · 不进随机来源：生成池里没有、图鉴照列；作者数据只有道具、配方、铁匠配方提到它们")
 	var db := ItemDatabase.new()
@@ -40,17 +41,28 @@ static func run_no_random_source(t: TestCase) -> void:
 		var d := db.get_def(id)
 		if d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
-	t.eq(ids.size(), 30, "30 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉）")
+	t.eq(ids.size(), 40, "40 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + 三角色的 10 件：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1）")
 	var pool := db.ids()
 	var codex := db.ids(true)
 	t.check(ids.all(func(id: String) -> bool: return not pool.has(StringName(id)) and codex.has(StringName(id))), "生成池里没有、图鉴照列")
 	var hits: Array[String] = []
 	_scan("res://data", ids, hits)
 	t.eq(hits, [] as Array[String], "别处没点名")
+	var loose: Array[String] = []
+	for ch: CharacterDef in GameFlow.load_characters():
+		var lent := {}
+		for row: Dictionary in ch.loan_kit:
+			lent[String(row.get("id", ""))] = true
+		var text := FileAccess.get_file_as_string("res://data/authoring/characters/%s.json" % ch.id)
+		for id in ids:
+			if text.contains("\"%s\"" % id) and not lent.has(id):
+				loose.append("%s: %s" % [ch.id, id])
+	t.eq(loose, [] as Array[String], "角色文件只在出征借件里点名")
 
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties"]
+## 角色文件另查（只许借件点名），这里跳过
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters"]
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

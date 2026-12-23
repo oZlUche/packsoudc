@@ -413,14 +413,14 @@ func offer() -> Array[StringName]:
 
 ## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
 const EXPANSIONS := [&"card_mechanist_expand_active", &"card_mechanist_expand_driven"]
-const Expand := preload("res://core/run/gear_expand.gd")
+const Expand := preload("res://core/inventory/gear_expand.gd")
 const GearRole := preload("res://core/run/role_rules.gd")
 
 
-const Buckle := preload("res://core/run/gear_buckle.gd")
+const Buckle := preload("res://core/inventory/gear_buckle.gd")
 
 
-const Evolution := preload("res://core/run/gear_evolution.gd")
+const Evolution := preload("res://core/inventory/gear_evolution.gd")
 
 
 func evolution_stage() -> int:

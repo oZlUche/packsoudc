@@ -14,9 +14,9 @@ static func label(r: RunState,id: int,detail := false) -> String:
 		var left := SupplyRace.remaining(s,r.hunters.step_count())
 		var tag := UiText.pick({"zh":"物资 · %s","en":"Supply · %s"}) % item
 		if left >= 0:
-			tag += UiText.pick({"zh":" · %d 行动点","en":" · %d AP"}) % left
+			tag += UiText.pick({"zh":" · 剩 %d 步","en":" · %d steps left"}) % left
 		if detail:
-			tag += UiText.pick({"zh":"\n结清此处后取物。猎手每 4 行动点走一步，到点再等 4 点取货。同刻你先取，也可绕行。","en":"\nResolve this stop for loot. Hunter moves every 4 AP and waits 4 AP to collect. You win ties. Optional."})
+			tag += UiText.pick({"zh":"\n结清此处后取物。每过 4 步猎手前进一格，到点后再过 4 步取货。同刻你先取，也可绕行。","en":"\nResolve this stop for loot. Every 4 steps the hunter moves one stop; on arrival it takes 4 more steps to collect. You win ties. Optional."})
 		return tag
 	if id == here and s.phase == "approach":
 		return UiText.pick({"zh":"争物猎手","en":"Rival"})
