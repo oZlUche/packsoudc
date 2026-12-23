@@ -25,6 +25,9 @@ static func describe(run: RunState, node: MapNode) -> String:
 	var pendulum := pendulum_rule(spec)
 	if pendulum != "":
 		lines.append(pendulum)
+	var thunder := ThunderFall.intel(spec)
+	if thunder != "":
+		lines.append(thunder)
 	if run.chapter.id == &"free_mode" and node.content.get("enemy") == "grand_magus":
 		var cycle: Array[String] = []
 		for entry in RuinsCore.crystals(spec, run.items):

@@ -198,6 +198,9 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		if element_body_hits(victim, packet.type):
 			amount = maxi(0, StatMath.mul(amount, victim.element_body_factor))
 	packet.final = amount
+	if not victim.exhibit.is_empty():
+		amount = preload("res://core/battle/exhibit_battle.gd").guard(victim, packet, amount)     # COLLECTOR-02 替身衣
+		packet.final = amount
 
 	# 拾荒者 07B02 护身弹：敌方直接攻击命中、扣护甲前，消耗下一件材料抵挡至多原单发伤害，按实际抵挡量反击
 	if amount > 0 and packet.origin != "brutus_toss" and packet.is_attack() and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
@@ -297,6 +300,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if not brutus_burn_triggered and victim.brutus_recover and not victim.brutus_recovered and packet.absorbed > 0 and victim.resources.current(BattleStats.RES_ARMOR) == 0 and victim.is_alive() and packet.source_side >= 0 and packet.source_side != victim.side:
 		victim.brutus_recovered = true
 		victim.heal(ctx, packet.absorbed)
+
+	preload("res://core/battle/exhibit_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # COLLECTOR-02 碎晶炮、封瓮、猎宴、留声机、磨牙罐
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:

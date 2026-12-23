@@ -1,0 +1,53 @@
+{
+  "id": "ratchet_clasp",
+  "display_name": "棘轮扣",
+  "display_names": {
+    "en": "Ratchet Clasp"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "value": 32,
+  "tags": [
+    "component",
+    "part",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "grant_filter": [
+      "shield"
+    ],
+    "grant_limit": 1,
+    "grant_mods": [
+      {
+        "stat": "block",
+        "amount": 2.0
+      }
+    ]
+  }
+}

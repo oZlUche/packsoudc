@@ -19,6 +19,20 @@ static func of(spec: CombatantSpec) -> Dictionary:
 ## 289（作者 11-07）：拆账 —— `costs` 每件会出手的道具一行 `{uid, def_id, per_sec}`（一件几条规则加一起，0 的不列，大到小、一样大按棋盘顺序）；
 ## `regen` 第一行基线 `{uid: 0, per_sec}`（单位级回复减去各道具的那份：角色、局外加成、负重减益都折在里面），之后每件带回复的道具一行。
 ## 另带和 [method of] 一样的 cost / regen / ratio / rating
+## 一件道具开战时给自己的【耐力回复】/【疲乏】折成每秒多少（[OnBattleStart] + [ShiftAxis] 对自己）
+static func _battle_start_regen(it: CompiledItem) -> float:
+	var out := 0.0
+	for r in it.rules:
+		var rule := r as AbilityRule
+		if rule == null or not (rule.trigger is OnBattleStart):
+			continue
+		for e in rule.effects:
+			var sa := e as ShiftAxis
+			if sa != null and sa.axis == StatAxes.REGEN_STAMINA and sa.target != CombatEffect.Target.OPPONENT and not sa.per_stack:
+				out += sa.delta * StatAxes.step_of(StatAxes.REGEN_STAMINA)
+	return out
+
+
 static func breakdown(spec: CombatantSpec) -> Dictionary:
 	var costs: Array[Dictionary] = []
 	var regens: Array[Dictionary] = []
@@ -50,6 +64,9 @@ static func breakdown(spec: CombatantSpec) -> Dictionary:
 		for item in spec.items:
 			var it := item as CompiledItem
 			var v := StatMath.to_float(it.stats.total_of(BattleStats.REGEN_STAMINA))
+			var ax := _battle_start_regen(it)     # 作者 12-12：带回复的道具改成开战时给【耐力回复】层数，运行前还没进单位
+			v += ax
+			regen += ax
 			if v != 0.0:
 				regens.append({"uid": it.source_uid, "def_id": it.def_id, "per_sec": v, "order": order})
 				items_regen += v

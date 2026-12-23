@@ -449,6 +449,8 @@ static func run_enemy_identity(t: TestCase) -> void:
 				var b := def.build_of(StringName(String(content.get("build", ""))))
 				if b == null or not b.is_bad():
 					t.check(armed, "%s（%d 档）有武器" % [def.display_name, strength])
+				if strength < def.strength - 1:
+					continue     # 抽敌人只认差一档以内的（StrengthRule.tolerance）：二档的塔盾本来就摆不进零档的小棋盘
 				for sid in def.signature_at(strength):
 					var has := false
 					for raw in content.get("items", []):

@@ -272,7 +272,11 @@ func retype(node: MapNode, type: StringName) -> void:
 	node.content["resolved_type"] = String(type)
 	node.content.erase("event")
 	node.content.erase("outcome")
-	for key in ["enemy", "items", "strength", "bags", "bag", "board"]:
+	# retype-enemy-keys: drop every key the old enemy wrote (spoils, build and the beast flag too), the stamps and the
+	# old pre-084 bag keys; before, spoils / build / wild stayed and a new enemy without spoils dropped the old beast's
+	for key in EnemyPlacer.CONTENT_KEYS:
+		node.content.erase(key)
+	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, "bags", "bag"]:
 		node.content.erase(key)
 	if type in [&"battle", &"elite"]:
 		var built := _enemy_for(node, type, _rng_for(node, "retype"))
@@ -1436,13 +1440,25 @@ func trade_caravan(node: MapNode) -> bool:
 	return true
 
 
-func _open_shop(node: MapNode, caravan: bool = false) -> void:
+## COLLECTOR-03 私人商店：[param node] 是不在图上的随行商人（内容跟着存档走），按 [param depth] 定钱袋。
+## 和商队一样不算进点（不记访问、不触发事件）；刷新不限次数。开不了返回 null
+func open_private_shop(node: MapNode, depth: float) -> ShopSession:
+	if node == null or current_shop != null or over or economy == null or wallet == null or items == null:
+		return null
+	_open_shop(node, true, depth)
+	return current_shop
+
+
+func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0) -> void:
 	if economy == null or wallet == null or items == null:
 		shop_opened.emit(node, null)
 		_visited(node)
 		return
-	var session := ShopSession.new(node, economy, items, wallet, _depth_of(node), hooks.run_context().shop_price_mult, bag_pool, hooks.run_context().scrap_stall)
-	session.refreshes = hooks.run_context().shop_refreshes     # 319
+	var private := depth >= 0.0
+	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), hooks.run_context().shop_price_mult, bag_pool,
+		hooks.run_context().scrap_stall and not private)
+	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
+	session.private = private
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
 	session.restocked.connect(func(price: int) -> void:
 		counted.emit("shop_refresh", 1)
@@ -1665,6 +1681,11 @@ func _visited(node: MapNode) -> void:
 
 
 ## 这个点的深度 0～1（[method EnemyPlacer.depths_of]）；不在图上算 0
+## 这个点在这张图上有多深（0 起）；COLLECTOR-03 随行商人按玩家所在的点定钱袋
+func depth_at(node: MapNode) -> float:
+	return _depth_of(node)
+
+
 func _depth_of(node: MapNode) -> float:
 	return float(_depths.get(node.id, 0.0))
 

@@ -1,0 +1,34 @@
+{
+  "id": "ridge_oathkeeper",
+  "display_name": "守山誓者",
+  "display_names": {
+    "en": "Ridge Oathkeeper"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 190,
+    "block": 10
+  },
+  "signature": [
+    "stone_maul",
+    "tower_shield"
+  ],
+  "item_tags": [
+    "shield",
+    "heavy",
+    "burst",
+    "remedy",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  }
+}

@@ -865,6 +865,10 @@ func card_text(card_id: StringName) -> String:
 			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
 		if _run != null and _run.character_id == &"gambler":
 			return role_text + GamblerCards.now_line(_run, card_id)
+		if String(card_id).begins_with("card_tamer_"):
+			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
+			if now != "":
+				return role_text + " " + now
 		return role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
