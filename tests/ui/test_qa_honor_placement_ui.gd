@@ -1,6 +1,6 @@
 ## QA-Honor-Placement（L1-21 #1724，修复线）：军功牌自带底板，盘内包外的合法空格拖动预览要与实际放置一致。
 ## 开局棋盘同 [code]test_p07_marcus_honor_run_flow._lay[/code]（皮革包 3×3、小包 2×2、两匕首竖放 (2,0)/(4,0)、军功牌 3 点在 (3,2)）。
-## 先放进小包 (3,1)，再拖回 (3,2)、拖到 (6,4)：开关开、关两档预览都绿，开着时写落点预测；松手照放下。
+## 先放进小包 (3,1)，再拖回 (3,2)、拖到 (6,4)：预览绿并写落点预测（LIVE-MARCUS-01 起开关已删，默认开）；松手照放下。
 ## 越界 (-1,1) 不放；普通物（匕首）拖到包外空格仍红、放不下（没有给别的东西放宽）
 extends RefCounted
 
@@ -15,10 +15,10 @@ static func _hover(panel: Control, view: InventoryView, cell: Vector2i) -> Array
 	return [bool(view.get("_preview_on")), bool(view.get("_preview_valid")), hint]
 
 
-static func _route(t: TestCase, root: Window, on: bool) -> void:
-	var tag := "开" if on else "关"
+static func _route(t: TestCase, root: Window) -> void:
+	var tag := "默认"
 	UiText.lang = "zh"
-	var got := F._go(root, &"marcus", on)
+	var got := F._go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
@@ -44,10 +44,7 @@ static func _route(t: TestCase, root: Window, on: bool) -> void:
 		U.grab(panel, pin)
 		var h := _hover(panel, view, cell)
 		t.eq(h.slice(0, 2), [true, true], "%s：小包 → %s 包外空格：绿" % [tag, cell])
-		if on:
-			t.check(String(h[2]).contains("包内空格 8 → 9"), "%s：%s 写落点预测（%s）" % [tag, cell, h[2]])
-		else:
-			t.eq(h[2], "", "%s：%s 关着不写" % [tag, cell])
+		t.check(String(h[2]).contains("包内空格 8 → 9"), "%s：%s 写落点预测（%s）" % [tag, cell, h[2]])
 		t.check(drag.drop_at(U.at_cell(panel, cell)), "%s：松手放到 %s" % [tag, cell])
 		t.eq([run.board.get_item(pin).origin, P07MarcusHonorPreview.free_cells(run.board).size()], [cell, 9], "%s：牌在 %s，包内空格 9" % [tag, cell])
 		U.grab(panel, pin)
@@ -76,6 +73,5 @@ static func _route(t: TestCase, root: Window, on: bool) -> void:
 
 
 static func frame_honor_placement(t: TestCase, root: Window) -> void:
-	t.begin("QA-Honor-Placement · 军功牌包内 → (3,2)/(6,4) 包外空格：开关两档预览绿、开着写预测、松手放下；越界与普通物不变")
-	_route(t, root, true)
-	_route(t, root, false)
+	t.begin("QA-Honor-Placement · 军功牌包内 → (3,2)/(6,4) 包外空格：预览绿、写预测、松手放下；越界与普通物不变")
+	_route(t, root)
