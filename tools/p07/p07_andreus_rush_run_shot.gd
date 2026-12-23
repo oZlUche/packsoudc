@@ -55,6 +55,9 @@ func _process(_d: float) -> bool:
 		UiText.lang = lang
 		var flow: GameFlow = _g.flow
 		flow.settings.earth_trial = true
+		flow.settings.p07_faith_runs = true
+		flow.settings.p07_battle_coins = true
+		flow.settings.p07_encounter = true
 		var fac := Pantheon.faction()
 		if fac != null:
 			flow.meta.commissions.arrived[String(fac.id)] = 1
@@ -81,7 +84,10 @@ func _process(_d: float) -> bool:
 			_map.close_level_pick()
 		for id in [16, 17, 16, 15]:
 			Support.walk_to(_g.flow, id)
-		_g.flow.settings.earth_trial = false     # 地图下方的大地试摆提示不挡图（暗记在本基线上不看这个开关）
+		_g.flow.settings.earth_trial = false
+		_g.flow.settings.p07_faith_runs = false
+		_g.flow.settings.p07_battle_coins = false
+		_g.flow.settings.p07_encounter = false     # 地图下方的大地试摆提示不挡图（暗记在本基线上不看这个开关）
 		_map = _g.base()
 		_map.refresh()
 		var mv: MapView = _map._view

@@ -79,6 +79,9 @@ static func depart_to_clue(t: TestCase, root: Window, prefix: String = PREFIX, l
 		UiText.lang = lang     # 截图工具：中英文（游戏一建好就按设置文件设回默认语言）
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	t.check(Formal.open_temple(flow, SKILL), "技巧神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SKILL)
 	t.not_null(run, "出发奉技巧")
@@ -254,6 +257,9 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	var g := Formal.game(root, PREFIX + "_off")
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false
 	t.check(Formal.open_temple(flow, SKILL), "技巧神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SKILL)
 	t.not_null(run, "出发奉技巧")

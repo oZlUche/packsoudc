@@ -33,6 +33,9 @@ static func run_directory(t: TestCase) -> void:
 	var f := _flow()
 	t.check(not f.settings.earth_trial and not P07PantheonPlay.open(f), "候选开关默认关：没有目录")
 	f.settings.earth_trial = true
+	f.settings.p07_faith_runs = true
+	f.settings.p07_battle_coins = true
+	f.settings.p07_encounter = true
 	t.check(P07PantheonPlay.open(f), "开着：有目录")
 	t.eq(_ids(f), [&"earth", &"hunt", &"sun", &"faithless", &"opener"], "五行按顺序（无信者两行：门道、先手与假退）")
 	var before := JSON.stringify(f.meta.to_dict())

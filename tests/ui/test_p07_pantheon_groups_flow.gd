@@ -26,6 +26,9 @@ static func _open(t: TestCase, root: Window, prefix: String, lang: String = "") 
 		UiText.lang = lang     # 游戏一建好就按设置文件设回默认语言：建好以后再切
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	var p := Play._panel(flow, root, PantheonPanelScript.VIEW)
 	var w := p.open_play() as P07PantheonGroupsWindow
 	t.not_null(w, "开出分组目录")
@@ -140,11 +143,17 @@ static func frame_gone(t: TestCase, root: Window) -> void:
 	t.eq([w.group_ids(), w.group, w.shown()], [[P07PantheonGroups.ROLES] as Array[StringName], P07PantheonGroups.ROLES, [&"star", &"scavenger"] as Array[StringName]], "神明组空了：组键拿掉，换到角色组")
 	t.check(w.group_key(P07PantheonGroups.GODS) == null and w.try_key(&"star").has_focus(), "不留点不了的组键；焦点给角色组第一项")
 	w.try_key(&"scavenger").pressed.emit()
-	flow.settings.earth_trial = false     # 构造：演练开着时候选开关关了
+	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false     # 构造：演练开着时候选开关关了
 	Play._close_practice(w.practice)
 	t.eq([w.ids(), w.group_ids()], [[] as Array[StringName], [] as Array[StringName]], "候选关了：没有行、没有组键")
 	t.check(w.back_key.has_focus(), "只剩【返回】，焦点在它上面")
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	flow.items = keep_items
 	flow.faith_defs = defs
 	w.free()
@@ -159,6 +168,9 @@ static func frame_gone(t: TestCase, root: Window) -> void:
 	if again != null:
 		again.free()
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false
 	t.check((d["p"] as Node).open_play() == null, "候选开关关着：不给目录")
 	d["w"] = null
 	_done(d)
@@ -253,6 +265,9 @@ static func frame_depart(t: TestCase, root: Window) -> void:
 		off["w"] = null
 	var offflow: GameFlow = off["flow"]
 	offflow.settings.earth_trial = false
+	offflow.settings.p07_faith_runs = false
+	offflow.settings.p07_battle_coins = false
+	offflow.settings.p07_encounter = false
 	var p2: Node = off["p"]
 	t.check(p2.open_play() == null, "候选开关关着：不给目录")
 	var run2 := Formal.depart(off["g"], 38)

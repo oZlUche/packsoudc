@@ -53,6 +53,9 @@ func _begin(tough: bool) -> void:
 	UiText.lang = lang
 	var flow: GameFlow = _g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	var fac := Pantheon.faction()
 	if fac != null:
 		flow.meta.commissions.arrived[String(fac.id)] = 1

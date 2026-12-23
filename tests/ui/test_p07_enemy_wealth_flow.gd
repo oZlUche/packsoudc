@@ -32,6 +32,9 @@ static func _go(t: TestCase, root: Window, prefix: String, lang: String, on: boo
 	if lang != "":
 		UiText.lang = lang     # 游戏建好以后再切
 	flow.settings.earth_trial = on
+	flow.settings.p07_faith_runs = on
+	flow.settings.p07_battle_coins = on
+	flow.settings.p07_encounter = on
 	flow.settings.node_tooltips_preview = true
 	var run := Formal.depart(g, 38)
 	t.check(run != null and flow.pick_spawn(R.ROUTE["entry"]), "%s：出发（种子 38），站上出生点 %d" % [prefix, R.ROUTE["entry"]])
@@ -124,12 +127,18 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	t.eq(map.wealth_line(id), "", "没有这一行")
 	t.check(not tip.contains(W.tx("wealth").get_slice("%", 0)), "浮窗里没有敌人身家")
 	var flow: GameFlow = d["flow"]
-	flow.settings.earth_trial = true     # 同一局同一点打开候选再悬停：只多身家这一行
+	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true     # 同一局同一点打开候选再悬停：只多身家这一行
 	map._on_node_hovered(-1)
 	map._on_node_hovered(id)
 	var on_line: String = map.wealth_line(id)
 	t.check(on_line != "" and map.tooltip_text().replace("\n" + on_line, "") == tip, "开候选的浮窗去掉身家这一行 = 关着时的浮窗（一字不差）")
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false
 	var depth: float = EnemyPlacer.depths_of(run.map).get(id, 0.0)
 	t.check(map.enemy_preview(id).contains(UiText.t("map.enemy_reward") % run.economy.battle_reward(int(node.content.get("strength", 0)), depth, run.chapter.difficulty)),
 		"旧摘要照旧（经济规则现算）")
@@ -251,6 +260,9 @@ static func frame_pin_changes(t: TestCase, root: Window) -> void:
 	tip.hide_tip()
 	helper._process(0.0)
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false
 	helper = _pin(map, id)["helper"]
 	t.check(tip.is_pinned() and tip.extra_node() == null and helper.side == null, "候选关着：钉住也只有原来的文字")
 	R._free(d["g"])
