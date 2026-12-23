@@ -111,7 +111,10 @@
   "encumbrance_rules": "standard",
   "node_rules": "standard",
   "chapter_events": {
-    "event": {}
+    "event": {
+      "event_ridge_shrine": 1,
+      "event_ridge_cornice": 1
+    }
   },
   "economy_rules": "standard",
   "order": 5,

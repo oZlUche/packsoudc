@@ -47,10 +47,27 @@ enemy = &"storm_giant"
 node_types = Array[StringName]([&"elite", &"core"])
 
 [sub_resource type="Resource" id="Resource_0hsrg"]
+script = ExtResource("1_s55tp")
+enemy = &"storm_harvester"
+node_types = Array[StringName]([&"battle"])
+
+[sub_resource type="Resource" id="Resource_ofr2r"]
+script = ExtResource("1_s55tp")
+enemy = &"crag_ram"
+weight = 1.2
+node_types = Array[StringName]([&"battle"])
+
+[sub_resource type="Resource" id="Resource_cgfdd"]
+script = ExtResource("1_s55tp")
+enemy = &"squall_swift"
+weight = 1.2
+node_types = Array[StringName]([&"battle"])
+
+[sub_resource type="Resource" id="Resource_rtwq0"]
 script = ExtResource("2_qqqyv")
 common_tags = Array[StringName]([&"armor", &"shield", &"remedy", &"food", &"part"])
 
-[sub_resource type="Resource" id="Resource_ofr2r"]
+[sub_resource type="Resource" id="Resource_7x7up"]
 script = ExtResource("4_oaco8")
 type_bonus = {
 "core": 1,
@@ -62,7 +79,7 @@ by_scale = {
 steps_per_tier = 10
 searches_per_tier = 4
 
-[sub_resource type="Resource" id="Resource_cgfdd"]
+[sub_resource type="Resource" id="Resource_83d8s"]
 script = ExtResource("5_sx3pe")
 board = Vector2i(5, 3)
 stat_scale = {
@@ -72,7 +89,7 @@ rarity_cap = 1
 weapon_rarity_cap = 0
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_rtwq0"]
+[sub_resource type="Resource" id="Resource_ivpik"]
 script = ExtResource("5_sx3pe")
 strength = 1
 item_count = Vector2i(3, 4)
@@ -85,7 +102,7 @@ rarity_cap = 2
 weapon_rarity_cap = 1
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_7x7up"]
+[sub_resource type="Resource" id="Resource_xoldx"]
 script = ExtResource("5_sx3pe")
 strength = 2
 item_count = Vector2i(4, 6)
@@ -98,7 +115,7 @@ bag_count = Vector2i(2, 3)
 weapon_rarity_cap = 2
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_83d8s"]
+[sub_resource type="Resource" id="Resource_v7b7j"]
 script = ExtResource("5_sx3pe")
 strength = 3
 item_count = Vector2i(6, 8)
@@ -114,7 +131,7 @@ weapon_rarity_cap = 3
 script = ExtResource("3_nangi")
 id = &"thunder_ridge"
 display_name = "雷鸣山径池"
-entries = Array[ExtResource("1_s55tp")]([SubResource("Resource_cr2ga"), SubResource("Resource_a07u6"), SubResource("Resource_3bcym"), SubResource("Resource_mg2oi"), SubResource("Resource_7j4p4"), SubResource("Resource_bj80o"), SubResource("Resource_w65c6"), SubResource("Resource_n68ow")])
-tiers = Array[ExtResource("5_sx3pe")]([SubResource("Resource_cgfdd"), SubResource("Resource_rtwq0"), SubResource("Resource_7x7up"), SubResource("Resource_83d8s")])
-strength_rule = SubResource("Resource_ofr2r")
-loadout = SubResource("Resource_0hsrg")
+entries = Array[ExtResource("1_s55tp")]([SubResource("Resource_cr2ga"), SubResource("Resource_a07u6"), SubResource("Resource_3bcym"), SubResource("Resource_mg2oi"), SubResource("Resource_7j4p4"), SubResource("Resource_bj80o"), SubResource("Resource_w65c6"), SubResource("Resource_n68ow"), SubResource("Resource_0hsrg"), SubResource("Resource_ofr2r"), SubResource("Resource_cgfdd")])
+tiers = Array[ExtResource("5_sx3pe")]([SubResource("Resource_83d8s"), SubResource("Resource_ivpik"), SubResource("Resource_xoldx"), SubResource("Resource_v7b7j")])
+strength_rule = SubResource("Resource_7x7up")
+loadout = SubResource("Resource_rtwq0")

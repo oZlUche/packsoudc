@@ -31,6 +31,7 @@ species = &"beast"
 bagless = true
 loot_filler = Array[StringName]([&"meat_scrap", &"game_meat"])
 loot_chance = {
+"pet_ember_pup": 0.05,
 "wolf_heart": 0.3,
 "wolf_shank": 0.5
 }

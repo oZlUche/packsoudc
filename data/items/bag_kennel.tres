@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_exxtt"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_sqlgc"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_45sbb"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ye5f3"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_b6tmo"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_23vbu"]
+
+[sub_resource type="Resource" id="Resource_gdeyi"]
+script = ExtResource("6_23vbu")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3)])
+
+[resource]
+script = ExtResource("5_b6tmo")
+id = &"bag_kennel"
+display_name = "兽栏"
+display_names = {
+"en": "Kennel"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_gdeyi")
+rarity = 1
+tags = Array[StringName]([&"no_random_source"])
+material = "wood"
+is_bag = true
+bag_accept_tags = Array[StringName]([&"pet"])
+bag_weight_mult = 0.0

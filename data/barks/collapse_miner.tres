@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_cbrkc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_cquxr"]
+
+[sub_resource type="Resource" id="Resource_sqbi5"]
+script = ExtResource("1_cbrkc")
+key = &"open"
+text = "别动，这一镐下去，上面也得塌。"
+texts = {
+"en": "Hold still. One swing and the roof comes down too."
+}
+
+[sub_resource type="Resource" id="Resource_hii6p"]
+script = ExtResource("1_cbrkc")
+key = &"status"
+text = "阴招？矿里什么没见过。"
+texts = {
+"en": "Dirty trick? I've seen worse down the shaft."
+}
+
+[sub_resource type="Resource" id="Resource_kroua"]
+script = ExtResource("1_cbrkc")
+key = &"status:poison"
+text = "又是那些孢子……"
+texts = {
+"en": "Those spores again..."
+}
+
+[sub_resource type="Resource" id="Resource_b1b71"]
+script = ExtResource("1_cbrkc")
+key = &"status:bleed"
+text = "划破点皮，不算事。"
+texts = {
+"en": "Just a scratch."
+}
+
+[sub_resource type="Resource" id="Resource_sop71"]
+script = ExtResource("1_cbrkc")
+key = &"reaction"
+text = "塌了塌了！"
+texts = {
+"en": "Cave-in!"
+}
+
+[sub_resource type="Resource" id="Resource_ek45w"]
+script = ExtResource("1_cbrkc")
+key = &"armor_break"
+text = "甲没了，镐还在。"
+texts = {
+"en": "Armor's gone. Pick's still here."
+}
+
+[sub_resource type="Resource" id="Resource_qb7v3"]
+script = ExtResource("1_cbrkc")
+key = &"hp_half"
+text = "再来一镐！"
+texts = {
+"en": "One more swing!"
+}
+
+[sub_resource type="Resource" id="Resource_6hnup"]
+script = ExtResource("1_cbrkc")
+key = &"hp_low"
+text = "矿灯……灭了……"
+texts = {
+"en": "The lamp... it's out..."
+}
+
+[sub_resource type="Resource" id="Resource_53o7s"]
+script = ExtResource("1_cbrkc")
+key = &"foe_low"
+text = "站稳了，别让石头压着你。"
+texts = {
+"en": "Steady. Don't let the rocks bury you."
+}
+
+[sub_resource type="Resource" id="Resource_384d6"]
+script = ExtResource("1_cbrkc")
+key = &"win"
+text = "收工。"
+texts = {
+"en": "Shift's over."
+}
+
+[sub_resource type="Resource" id="Resource_n820r"]
+script = ExtResource("1_cbrkc")
+key = &"lose"
+text = "井底……真冷……"
+texts = {
+"en": "So cold... down here..."
+}
+
+[resource]
+script = ExtResource("2_cquxr")
+id = &"collapse_miner"
+lines = Array[ExtResource("1_cbrkc")]([SubResource("Resource_sqbi5"), SubResource("Resource_hii6p"), SubResource("Resource_kroua"), SubResource("Resource_b1b71"), SubResource("Resource_sop71"), SubResource("Resource_ek45w"), SubResource("Resource_qb7v3"), SubResource("Resource_6hnup"), SubResource("Resource_53o7s"), SubResource("Resource_384d6"), SubResource("Resource_n820r")])

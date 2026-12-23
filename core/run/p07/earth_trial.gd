@@ -14,6 +14,8 @@ extends RefCounted
 ## - 发现：试用后的真实战斗里目标确实因试用多得了防护，1D 事件带 mode = trial 交给 1B，首次才算新发现。
 
 const PILLAR := &"pillar"
+const TOOL_DRAG := "drag"
+const TOOL_LAYOUT := "layout"
 
 
 #region 状态
@@ -29,6 +31,29 @@ static func start(run: RunState, slot: int, meta: MetaState = null) -> void:
 		"source": "run", "kind": "run_start"})
 	run.earth_trial = r["next"] if r["next"] != null else {}
 	run.earth_pref = P07EarthMemory.snapshot(meta) if not run.earth_trial.is_empty() else {}
+
+
+## 出发时记下这一局开没开拖盾预览、背包试摆。都没开、也没有「分担防护」的局不记（存档不多键）
+static func set_tools(run: RunState, drag: bool, layout: bool) -> void:
+	if run == null:
+		return
+	run.earth_tools = {TOOL_DRAG: drag, TOOL_LAYOUT: layout} if drag or layout or not run.earth_trial.is_empty() else {}
+
+
+## 这一局的 [param tool]（[constant TOOL_DRAG] / [constant TOOL_LAYOUT]）开着没有。没记过的局（拆开关之前出发的）照旧看「分担防护」的状态
+static func tool_open(run: RunState, tool: String) -> bool:
+	if run == null or run.is_over():
+		return false
+	if run.earth_tools.is_empty():
+		return not run.earth_trial.is_empty() and String(run.earth_trial.get("run_key", "")) == run.run_id
+	return bool(run.earth_tools.get(tool, false))
+
+
+## 读档：认不全的当没记过
+static func load_tools(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary) or not (raw as Dictionary).get(TOOL_DRAG, null) is bool or not (raw as Dictionary).get(TOOL_LAYOUT, null) is bool:
+		return {}
+	return {TOOL_DRAG: raw[TOOL_DRAG], TOOL_LAYOUT: raw[TOOL_LAYOUT]}
 
 
 static func save_key(slot: int) -> String:

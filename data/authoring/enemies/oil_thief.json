@@ -1,0 +1,28 @@
+{
+  "id": "oil_thief",
+  "display_name": "偷油贼",
+  "display_names": {
+    "en": "Oil Thief"
+  },
+  "strength": 1,
+  "schools": [
+    "rapid"
+  ],
+  "base_stats": {
+    "max_hp": 165
+  },
+  "signature": [
+    "knife",
+    "knife",
+    "salve"
+  ],
+  "item_tags": [
+    "rapid",
+    "melee",
+    "treasure",
+    "remedy"
+  ],
+  "traits": [
+    "oil_skim"
+  ]
+}

@@ -198,7 +198,7 @@ static func run_grand_gems(t: TestCase) -> void:
 ## 同件争用（走 GameFlow）：大魔导杖按唯一一颗紫晶柱报价 → 那颗被魔导杖先用掉 → 旧报价提交原子拒绝、零变化；刷新报价给「要宝石实物」
 static func run_contention(t: TestCase) -> void:
 	t.begin("金档正式 · 同件争用：大魔导杖报价后唯一的紫晶柱被魔导杖用掉 → 旧报价提交不了、零变化；新报价要宝石实物")
-	var c := B.P00._content()
+	var c := B.P00._route_content()
 	var items := c.items
 	var f := B.S.flow(c, B.SLOT, 0.0)
 	f.smith_recipes = SmithRecipeDef.load_all()
@@ -224,7 +224,7 @@ static func run_contention(t: TestCase) -> void:
 ## 带回的原件没变 → 清进仓库，带全真料那把再出发。控制项：玩家血量 10000（只为能打赢）、读档后补回铁匠铺 3 级和法杖工艺 3 级（测试替身不存设施等级）
 static func run_route(t: TestCase) -> void:
 	t.begin("金档正式 · 大魔导杖实走：种子 86 大魔导师战利品 → 拾取 → 随身撤离 → 认证 → 重载资格 → 实际配置提交混料、全真料 → 原件不变 → 带着再出发")
-	var c := B.P00._content()
+	var c := B.P00._route_content()
 	var f := B.S.flow(c, B.SLOT)
 	f.smith_recipes = SmithRecipeDef.load_all()
 	f.chapters = GameFlow.load_chapters()
@@ -324,7 +324,7 @@ static func run_route(t: TestCase) -> void:
 ## 一增一减走反向兑换（同 test_p05_purple_batch 的最好兑换率与补回实物）。另证反例：在实际账上加一个意外增项，和手算账对不上
 static func run_b10(t: TestCase) -> void:
 	t.begin("金档正式 · B10 实卖实炼（实际配置）：大魔导杖 × 混料 / 全真料 × 真卖 / 真炼，金、尘、实物分账，独立手算预期；没有闭环；意外增项能被抓到")
-	var c := B.P00._content()
+	var c := B.P00._route_content()
 	for mode in [StandardCraft.MODE_MIXED, StandardCraft.MODE_REAL]:
 		for branch in ["sell", "dissolve"]:
 			_cycle(t, c, String(mode), branch)

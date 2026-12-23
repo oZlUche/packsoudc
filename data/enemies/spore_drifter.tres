@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_frl04"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_cth3k"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_75gva"]
+
+[sub_resource type="Resource" id="Resource_iaan0"]
+script = ExtResource("2_cth3k")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_75gva")
+id = &"spore_drifter"
+display_name = "孢子飘囊"
+display_names = {
+"en": "Spore Drifter"
+}
+strength = 1
+schools = Array[StringName]([&"poison"])
+base_stats = {
+"max_hp": 150
+}
+signature = Array[StringName]([&"spore_sac"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_iaan0")
+board = Vector2i(3, 3)
+species = &"beast"
+bagless = true
+signature_only = true

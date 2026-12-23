@@ -1,0 +1,54 @@
+{
+  "id": "spore_drifter",
+  "lines": [
+    {
+      "key": "open",
+      "text": "噗——噗——",
+      "texts": {
+        "en": "Pff... pff..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噗噜！",
+      "texts": {
+        "en": "Pfrrt!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘶……噗……",
+      "texts": {
+        "en": "Hss... pff..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "噗……",
+      "texts": {
+        "en": "Pff..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "噗噗噗噗——",
+      "texts": {
+        "en": "Pff-pff-pff-pff..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "噗。",
+      "texts": {
+        "en": "Pff."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "啪。",
+      "texts": {
+        "en": "Pop."
+      }
+    }
+  ]
+}

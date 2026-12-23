@@ -106,4 +106,20 @@ regular = Array[Dictionary]([{
 "en": "Win {n} normal battles"
 },
 "u": 10
+}, {
+"fresh": true,
+"goal": "carry_kinds",
+"name": "添碗汤",
+"names": {
+"en": "Another Bowl"
+},
+"params": {
+"one_run": true,
+"tags": ["ingredient"]
+},
+"text": "同一局带出 {n} 种食材",
+"texts": {
+"en": "Bring back {n} kinds of ingredients in one run"
+},
+"u": 12
 }])

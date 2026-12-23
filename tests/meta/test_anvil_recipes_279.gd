@@ -27,6 +27,10 @@ static func run_content(t: TestCase) -> void:
 			made[StringName(String(row.get("id", "")))] = true
 	for id: String in ShopSession.STALL_SCRAP_WEIGHTS:     # 07M06：破烂摊每格抽的废品
 		made[StringName(id)] = true
+	for res in ContentPaths.load_resources(ContentPaths.ENEMIES):     # 敌人身上的招牌：打赢了从它包里拿
+		if res is EnemyDef:
+			for sig in (res as EnemyDef).signature:
+				made[sig] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:

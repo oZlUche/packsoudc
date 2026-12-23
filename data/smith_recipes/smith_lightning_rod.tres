@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_stnxg"]
+
+[resource]
+script = ExtResource("1_stnxg")
+id = &"smith_lightning_rod"
+output = &"lightning_rod"
+inputs = {
+"struck_timber": 1
+}
+material_slots = Array[Dictionary]([{
+"count": 1,
+"material": "metal",
+"min": 1
+}])
+funds = 60
+group = "part"
