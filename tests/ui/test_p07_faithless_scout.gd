@@ -90,8 +90,8 @@ static func frame_scout_flow(t: TestCase, root: Window) -> void:
 		t.check(w.plan.run.travel.clock.total == clock + 1 and cd.left() == left - 1 and text.contains(W.stx("l_scout") % [w.foe_name(mark), 1]),
 			"%s：探头：倒计时 -1，记一行" % lang)
 		t.check(text.contains(W.stx("s_head") % 4) and text.contains(W.stx("s_first_me") % [w.try_item(w.shown["try"], int(me["uid"])), "0.9", W.stx("s_at") % "1.0"])
-			and text.contains(W.stx("s_short_none") % (W.stx("s_unseen") % 4)) and text.contains(W.stx("s_loss") % ["1.0", w.try_item(w.shown["try"], int(w.shown["try"]["loss"]["uid"]))]),
-			"%s：探头写：估算开场 4 秒；你 0.9 秒先出手；缺耐 4 秒内未见；1.0 秒掉血" % lang)
+			and text.contains(W.stx("s_short_none") % (W.stx("s_unseen") % 4)) and text.contains(W.stx("s_loss") % ["2.0", w.try_item(w.shown["try"], int(w.shown["try"]["loss"]["uid"]))]),
+			"%s：探头写：估算开场 4 秒；你 0.9 秒先出手；缺耐 4 秒内未见；藏身挡下第一下，预计 2.0 秒掉血（QA-Faithless-Scout）" % lang)
 		t.check(text.contains(W.stx("s_still")) and w.sp().untouched_sig() == u0 and w.scout_key.text == W.stx("k_again"), "%s：写不花偷袭、不加护盾；键变「再看一眼」" % lang)
 		w.fight_key.pressed.emit()
 		text = w.report_text()
