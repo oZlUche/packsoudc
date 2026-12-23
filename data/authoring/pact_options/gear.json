@@ -1,0 +1,41 @@
+{
+  "id": "gear",
+  "display_name": "精良装备",
+  "display_names": {
+    "en": "Fine Gear"
+  },
+  "order": 2,
+  "ranks": [
+    {
+      "text": "普通战敌人的装备稀有度上限 +{gear_cap_battle}",
+      "texts": {
+        "en": "Normal-battle enemy gear rarity cap +{gear_cap_battle}"
+      },
+      "fields": {
+        "gear_cap_battle": 1
+      }
+    },
+    {
+      "text": "普通战上限再 +{gear_cap_battle}，精英上限 +{gear_cap_elite}、多带 {elite_extra_items} 件，低档敌人也会带真实伤害武器",
+      "texts": {
+        "en": "Normal cap +{gear_cap_battle} more, elite cap +{gear_cap_elite} and {elite_extra_items} extra item, low enemies may carry true-damage weapons"
+      },
+      "fields": {
+        "gear_cap_battle": 1,
+        "gear_cap_elite": 1,
+        "elite_extra_items": 1,
+        "allow_true_damage": true
+      }
+    },
+    {
+      "points": 2,
+      "text": "所有敌人的武器品质 +{enemy_weapon_quality}",
+      "texts": {
+        "en": "All enemy weapons +{enemy_weapon_quality} quality"
+      },
+      "fields": {
+        "enemy_weapon_quality": 1
+      }
+    }
+  ]
+}

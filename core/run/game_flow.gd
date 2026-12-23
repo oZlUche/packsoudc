@@ -885,6 +885,11 @@ func unlocked(id: StringName) -> bool:
 	return _sync_achievements().unlocked(id)
 
 
+## 466：契约铜板开没开（[constant Pact.UNLOCK]；「全部解锁」开着也算）
+func pact_open() -> bool:
+	return unlocked(Pact.UNLOCK)
+
+
 ## 这个玩家现在能选的难度：没有解锁要求的，和已解锁的（作者：局外解锁的特殊选项）
 func available_difficulties() -> Array[DifficultyDef]:
 	var out: Array[DifficultyDef] = []
