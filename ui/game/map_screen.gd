@@ -1467,7 +1467,8 @@ func _adopt() -> void:
 	ev.ticket_won.connect(func(_n: MapNode, id: StringName):     # 作者 11-28：券直接进券夹，看不见掉落就提示一句
 		_hud_host.notice(UiText.t("notice.ticket_won") % Names.of(_run.items.get_def(id)), false))
 	ev.revealed.connect(func(n: MapNode, type: StringName):
-		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]]))
+		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]])
+		_view.queue_redraw())
 	ev.type_changed.connect(func(n: MapNode, type: StringName):
 		_note("　点 %d 变成了%s点" % [n.id, MapNodeStyle.of(type)["label"]])
 		_view.queue_redraw())

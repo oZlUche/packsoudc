@@ -19,6 +19,7 @@ const MODULES := {
 	&"meal": ["食堂餐 / Canteen meal", "暂停出征前用餐的加成和饱腹消耗。局内吃道具另设。", "Freeze pre-run meal bonuses and satiety. Eating items uses a separate switch."],
 	&"food": ["局内进食 / Eating items", "暂停吃道具，已吃食物的效果和剩余步数一起冻结。", "Pause eating during a run. Freeze active food effects and their remaining duration."],
 	&"kits": ["局内器具 / Kits", "暂停餐套延长和封蜡记价，已用的次数和已封的价保留。", "Pause sleeve extensions and price seals. Used charges and sealed prices are kept."],
+	&"field_bags": ["路上用途的背包 / Field bags", "暂停带着走的步数和各自的用途，已走的步数和已用的次数保留。", "Pause their step counts and uses. Steps walked and uses spent are kept."],
 }
 
 var _flow: GameFlow

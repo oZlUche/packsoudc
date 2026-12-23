@@ -15,6 +15,8 @@ extends ContainerView
 signal cell_px_changed
 ## 268：勾选模式里单击了一件（勾 / 取消由持有方定）
 signal item_picked(view: InventoryView, uid: int)
+## BAG-FIELD-01：点了包右上角的记号
+signal bag_mark_pressed(view: InventoryView, uid: int)
 
 ## 087（作者定）：格子放大
 const CELL := 60.0
@@ -669,6 +671,10 @@ func _gui_input(event: InputEvent) -> void:
 			box_cancel()     # 409 第 3 条：框着时右键 = 撤掉这个框
 			accept_event()
 			return
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click and _bag_mark_at(mb.position) != GridInventory.EMPTY_UID:
+			bag_mark_pressed.emit(self, _bag_mark_at(mb.position))
+			accept_event()
+			return
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var c := cell_at_local(mb.position)
 			var uid := uid_at_cell(c, InputKeys.held_with(mb, InputKeys.WHOLE_BAG))
@@ -872,6 +878,41 @@ func _draw() -> void:
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
+	_draw_bag_marks()
+
+
+## BAG-FIELD-01：现在有事可办的包（uid 数组；持有方给），右上角亮一枚铜记号，点它展开选择
+var bag_marks: Callable = Callable()
+
+
+func _bag_mark_uids() -> Array:
+	return bag_marks.call() if bag_marks.is_valid() and inventory != null and not select_mode else []
+
+
+## 记号的位置：压在包外框的右上角（没落在这只包上 = 空矩形）
+func bag_mark_rect(uid: int) -> Rect2:
+	var box := item_rect(uid)
+	if box.size == Vector2.ZERO:
+		return Rect2()
+	var side := maxf(18.0, cell_px * 0.34)
+	return Rect2(Vector2(box.end.x - side - 1.0, box.position.y + 1.0), Vector2.ONE * side)
+
+
+func _bag_mark_at(p: Vector2) -> int:
+	for uid in _bag_mark_uids():
+		if bag_mark_rect(int(uid)).has_point(p):
+			return int(uid)
+	return GridInventory.EMPTY_UID
+
+
+func _draw_bag_marks() -> void:
+	for uid in _bag_mark_uids():
+		var r := bag_mark_rect(int(uid))
+		var c := r.get_center()
+		var k := r.size.x * 0.5
+		draw_circle(c, k, Color("503523"), true, -1, true)
+		draw_circle(c, k * 0.86, Color("d9a441"), true, -1, true)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -k * 0.55), c + Vector2(k * 0.4, 0), c + Vector2(0, k * 0.55), c + Vector2(-k * 0.4, 0)]), Color("503523"))
 
 
 ## 314：能合的那几件身上画小锤（勾选模式下不画）
