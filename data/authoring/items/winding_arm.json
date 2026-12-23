@@ -17,7 +17,8 @@
     "component",
     "crafted",
     "part",
-    "clockwork"
+    "clockwork",
+    "no_random_source"
   ],
   "material": "metal",
   "wild": {
