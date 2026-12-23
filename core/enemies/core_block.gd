@@ -73,7 +73,13 @@ static func _find(board: GridInventory, defs: Array[ItemDef], g: Array, rng: Ran
 		if fits.is_empty():
 			continue
 		var o: Vector2i = fits[rng.randi_range(0, fits.size() - 1)] if rng != null else fits[0]
-		return (laid["at"] as Array).map(func(s: Variant) -> Variant: return null if s == null else [o + s[0], s[1]])
+		var spots: Array = []
+		for s: Variant in laid["at"]:
+			if s == null:
+				spots.append(null)
+			else:
+				spots.append([o + s[0], s[1]])
+		return spots
 	return []
 
 

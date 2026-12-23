@@ -505,8 +505,8 @@ static func _place_smaller(
 	board: GridInventory, pool: Array[StringName], limit: int, items: ItemDatabase, placed: Array, rng: RandomNumberGenerator
 ) -> bool:
 	while limit > 1:
-		var small := pool.filter(func(id: StringName) -> bool:
-			return items.get_def(id).cell_count() < limit and not placed.any(func(e: Dictionary) -> bool: return e["id"] == String(id)))
+		var small := pool.filter(func(c: StringName) -> bool:
+			return items.get_def(c).cell_count() < limit and not placed.any(func(e: Dictionary) -> bool: return e["id"] == String(c)))
 		if small.is_empty():
 			return false
 		var id: StringName = small[rng.randi_range(0, small.size() - 1)]
