@@ -95,7 +95,53 @@ nodes = Array[Dictionary]([{
 "rep": 150,
 "value": "pantheon_temple_150"
 }])
+gift_every = 25
 note_rep = 3
+gift_rows = Array[Dictionary]([{
+"id": "pilgrim_food",
+"items": {
+"dried_fruit": 6,
+"ration": 6
+},
+"name": "行脚供食",
+"names": {
+"en": "Pilgrim's Fare"
+},
+"weights": [40, 30, 25]
+}, {
+"id": "herb_offering",
+"items": {
+"fragrant_root": 5,
+"honey_jar": 3,
+"mint_bundle": 4
+},
+"name": "香草供盘",
+"names": {
+"en": "Herb Offering"
+},
+"weights": [35, 30, 25]
+}, {
+"each": 6,
+"from": ["vegetable_soup", "smoked_fish", "roast_meat_0"],
+"id": "shared_meal",
+"name": "祭后分餐",
+"names": {
+"en": "Shared Meal"
+},
+"pick": 2,
+"weights": [25, 30, 30]
+}, {
+"id": "vow_feast",
+"items": {
+"candied_fruit": 4,
+"meat_stew": 4
+},
+"name": "还愿宴",
+"names": {
+"en": "Vow Feast"
+},
+"weights": [0, 10, 20]
+}])
 temples = Array[Dictionary]([{
 "blurb": "热衷战斗、牺牲与鲜血之神",
 "blurbs": {

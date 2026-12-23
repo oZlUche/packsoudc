@@ -472,6 +472,14 @@ const TEXT := {
 	"gift.head": {"zh": "每一份从下面随机给一样：", "en": "Each gift is one of these, at random:"},
 	"gift.funds": {"zh": "%d 金币", "en": "%d coins"},
 	"gift.item": {"zh": "%s ×%d", "en": "%s ×%d"},
+	"gift.row": {"zh": "%s · %d%%　%s", "en": "%s · %d%%: %s"},     # GIFT-01：礼名、机会、里面是什么
+	"gift.and": {"zh": "、", "en": ", "},
+	"gift.or": {"zh": " / ", "en": " / "},
+	"gift.pick_each": {"zh": "%s里抽 %d 种，每种 ×%d", "en": "%s, %d of these, ×%d each"},
+	"gift.got": {"zh": "获得 %s", "en": "Received %s"},
+	"gift.sign_convert": {"zh": "「换了道路，脚下仍要有粮。」", "en": "\"A new road still asks for bread.\""},     # 万神院的落款：看最近一局
+	"gift.sign_none": {"zh": "「不问所奉，愿你平安。」", "en": "\"Whoever you follow, travel safe.\""},
+	"gift.sign_road": {"zh": "「分一份给赶路的人。」", "en": "\"A share for those on the road.\""},
 	"gift.empty": {"zh": "（还没定）", "en": "(not set yet)"},
 	"gift.tag": {"zh": "随机%s %s 种，每种 ×%s", "en": "Random %s: %s kinds, ×%s each"},     # 450：按标签随机的赠礼
 	"gift.tag_plantable": {"zh": "种苗", "en": "seeds"},

@@ -59,6 +59,53 @@ gift_pool = Array[Dictionary]([{
 "tag": "ingredient",
 "weights": [10, 8, 3]
 }])
+gift_rows = Array[Dictionary]([{
+"id": "soup_basket",
+"items": {
+"ration": 6,
+"vegetable_soup": 6
+},
+"name": "热汤篮",
+"names": {
+"en": "Hot Soup Basket"
+},
+"weights": [45, 30, 20]
+}, {
+"id": "stew_pack",
+"items": {
+"game_meat": 6,
+"long_scallion": 4,
+"mountain_yam": 4
+},
+"name": "炖菜包",
+"names": {
+"en": "Stew Pack"
+},
+"weights": [30, 30, 25]
+}, {
+"id": "night_meal",
+"items": {
+"dried_fruit": 6,
+"salted_meat": 6
+},
+"name": "夜班餐",
+"names": {
+"en": "Night Shift Meal"
+},
+"weights": [20, 30, 35]
+}, {
+"id": "feast_table",
+"items": {
+"honey_jar": 3,
+"jade_yam": 3,
+"prime_game_meat": 3
+},
+"name": "节庆桌",
+"names": {
+"en": "Feast Table"
+},
+"weights": [5, 10, 20]
+}])
 facilities = {
 "market": "greylamp_check_scale"
 }

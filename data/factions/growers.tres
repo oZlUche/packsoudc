@@ -47,6 +47,50 @@ gift_pool = Array[Dictionary]([{
 "tilt": [0, 0.5, 3],
 "weights": [60, 15, 4]
 }])
+gift_rows = Array[Dictionary]([{
+"from": ["black_bean", "cabbage", "turnip"],
+"id": "trial_seeds",
+"name": "试种袋",
+"names": {
+"en": "Trial Seed Bag"
+},
+"pick": 2,
+"weights": [45, 30, 20]
+}, {
+"each": 2,
+"from": ["honey_pomelo", "honeydew", "mountain_pear"],
+"id": "orchard_bag",
+"name": "果圃袋",
+"names": {
+"en": "Orchard Bag"
+},
+"pick": 2,
+"weights": [30, 30, 25]
+}, {
+"id": "herb_pack",
+"items": {
+"dried_herbs": 2,
+"fragrant_root": 1,
+"mint_bundle": 1
+},
+"name": "药圃包",
+"names": {
+"en": "Herb Garden Pack"
+},
+"weights": [25, 30, 35]
+}, {
+"crops": ["datura_flower"],
+"id": "greenhouse_seed",
+"items": {
+"datura_flower": 1,
+"mint_bundle": 1
+},
+"name": "花房留种",
+"names": {
+"en": "Greenhouse Seed"
+},
+"weights": [0, 10, 20]
+}])
 facilities = {
 "nursery": "growers_first_bed"
 }

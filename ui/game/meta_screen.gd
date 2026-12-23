@@ -724,8 +724,8 @@ func show_gift(faction_id: StringName) -> Control:
 	var f := Commissions.faction(faction_id)
 	if f == null:
 		return null
-	var pool := Commissions.gift_contents(f)
-	var lines: PackedStringArray = [UiText.t("gift.head")] if pool.size() > 1 else []
+	var pool: Array[Dictionary] = Commissions.gift_contents(f) if FactionGifts.next_is_old(flow.meta, f) else ([] as Array[Dictionary])
+	var lines: PackedStringArray = _gift_rows(f) if pool.is_empty() else (PackedStringArray([UiText.t("gift.head")]) if pool.size() > 1 else PackedStringArray())
 	for g in pool:
 		if Commissions.is_tag_gift(g):     # 450：按标签随机 —— 几种、几件，和现在这点声望下各档的概率
 			var k := Commissions.gift_kinds(g)
@@ -745,7 +745,7 @@ func show_gift(faction_id: StringName) -> Control:
 		if id != &"":
 			var d := flow.items.get_def(id) if flow.items != null else null
 			lines.append(UiText.t("gift.item") % [Names.of(d) if d != null else String(id), maxi(1, int(g.get("count", 1)))])
-	if pool.is_empty():
+	if lines.is_empty():
 		lines.append(UiText.t("gift.empty"))
 	lines.append(UiText.t("gift.left") % Commissions.gifts_due(flow.meta, f))
 	var keys: Array = [[UiText.t("gift.claim"), func(): claim_gift(faction_id), true], [UiText.t("gift.close"), close_gift, false]]
@@ -755,6 +755,21 @@ func show_gift(faction_id: StringName) -> Control:
 	if claim != null:
 		claim.disabled = Commissions.gifts_due(flow.meta, f) <= 0
 	return _arrival
+
+
+## GIFT-01：下一份会是哪几行里的一行、各多大机会（现在发不出的不列）；万神院开头有一句落款
+func _gift_rows(f: FactionDef) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not FactionGifts.has_rows(f):
+		return out
+	if f.id == Pantheon.FACTION:
+		out.append(FactionGifts.signature(flow.meta))
+	out.append(UiText.t("gift.head"))
+	var odds := FactionGifts.odds(flow.meta, f, FactionGifts.next_no(flow.meta, f), flow.items)
+	for i in odds.size():
+		if odds[i] > 0.0:
+			out.append(UiText.t("gift.row") % [FactionGifts.row_name(f.gift_rows[i]), roundi(odds[i] * 100.0), FactionGifts.row_text(flow.meta, f.gift_rows[i], flow.items)])
+	return out
 
 
 ## 450：「1–2」/「3」
@@ -772,6 +787,8 @@ func claim_gift(faction_id: StringName) -> Dictionary:
 	_refresh()
 	if f != null and Commissions.gifts_due(flow.meta, f) > 0:
 		show_gift(faction_id)
+	if bool(got["ok"]):
+		notice_layer().push(UiText.t("gift.got") % FactionGifts.got_text(got, flow.items))
 	return got
 
 

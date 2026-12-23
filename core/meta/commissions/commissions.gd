@@ -358,7 +358,12 @@ static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = nul
 	var out := {"ok": false, "funds": 0, "item": "", "items": 0, "got": {}}
 	if gifts_due(meta, f) <= 0:
 		return out
-	var rep := meta.commissions.rep_of(f.id)
+	var fresh := {}
+	if not FactionGifts.next_is_old(meta, f):     # GIFT-01：新表，攒到时就定好了
+		fresh = FactionGifts.take(meta, f, items, rng) if items != null else {}
+		if fresh.is_empty():     # 现在一行都发不出：份数留着
+			return out
+	var rep := FactionGifts.old_rep(meta, f)
 	meta.commissions.gifts_claimed[String(f.id)] = int(meta.commissions.gifts_claimed.get(String(f.id), 0)) + 1
 	out["ok"] = true
 	var gave: Array = []
@@ -368,7 +373,14 @@ static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = nul
 		r = RandomNumberGenerator.new()
 		r.randomize()
 	var picked: Array[Dictionary] = []
-	if not pool.is_empty():
+	if not fresh.is_empty():
+		out["row"] = fresh["row"]
+		meta.funds += int(fresh["funds"])
+		out["funds"] = int(fresh["funds"])
+		for id in fresh["got"]:
+			for _i in int(fresh["got"][id]):
+				gave.append(items.get_def(StringName(String(id))))
+	elif not pool.is_empty():
 		picked.append(pool[r.randi_range(0, pool.size() - 1)])
 	for g in picked:
 		var funds := maxi(0, int(g.get("funds", 0)))
@@ -825,6 +837,7 @@ static func _complete(meta: MetaState, d: CommissionDef, items: ItemDatabase) ->
 	var gain := reputation_of(d)
 	var before := book.rep_of(d.faction)
 	book.rep[fid] = before + gain
+	FactionGifts.sync(meta, items)     # GIFT-01：攒够的份数当场定好
 	if d.tier == CommissionDef.FINALE:
 		book.signed[fid] = true     # 389 起不再影响什么，只是记一笔
 	for n in crossed(faction(d.faction), before, before + gain):     # 389：跨过的节点进通知
