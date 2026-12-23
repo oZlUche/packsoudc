@@ -1264,3 +1264,6 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · 求饶天平读档丢第二笔与战败原因（修复线）
 
 - 修复交出：`fix/ransom-save-more` → main（基线 `7fee1063b`），代码 `0f8e2ad56`，简报 [2026-12-16-claude-ransom-save-more.md](2026-12-16-claude-ransom-save-more.md)。来源为一线报告，未建检验记录。
+## 2026-12-16 · 中途开始回复时从开战补算（修复线）
+
+- 修复交出：`fix/regen-clock` → main（基线 `6fdc22b27`），简报 [2026-12-16-claude-regen-clock.md](2026-12-16-claude-regen-clock.md)。来源为二线报告，未建检验记录。
