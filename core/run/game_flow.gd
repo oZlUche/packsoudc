@@ -3191,10 +3191,21 @@ func merchant_pass() -> String:
 
 
 ## ROLE-MERCHANT-01：放弃进行中的运输单（下一单在当前点开）。返回空串 = 放弃了
-func merchant_abandon() -> String:
+func merchant_abandon(n: int = -1) -> String:
 	if run == null:
 		return UiText.t("log.no_run")
-	var why := MerchantRoute.abandon(run)
+	var why := MerchantRoute.abandon(run, n)
+	if why != "":
+		return MerchantRoute.reason_text(why)
+	save()
+	return ""
+
+
+## MERCHANT-02【挑终点】：给第 [param n] 单定终点，[param far] = 远的那个。返回空串 = 定了
+func merchant_pick(n: int, far: bool) -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := MerchantRoute.pick_dest(run, n, far)
 	if why != "":
 		return MerchantRoute.reason_text(why)
 	save()

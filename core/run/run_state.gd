@@ -945,6 +945,11 @@ func buff_context() -> RunContext:
 		var cage := TamerCards.weight_rule(self)     # TAMER-02【轻笼】：兽栏外的宠物计重减半
 		if not cage.is_empty():
 			ctx.weight_pct.append(cage)
+	if character_id == MerchantRoute.CHARACTER:     # MERCHANT-02【议价】【分运】
+		ctx.shop_price_mult *= MerchantCards.price_mult(self)
+		var haul := MerchantCards.weight_rule(self)
+		if not haul.is_empty():
+			ctx.weight_pct.append(haul)
 	return ctx
 
 
@@ -2121,6 +2126,7 @@ func _wire_events() -> void:
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): MerchantRoute.on_moved(self, i.to_id))     # ROLE-MERCHANT-01：交货 / 货没了     # MOD-276：进了点 = 落位，揭示这一圈
+	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: MerchantCards.on_shop(self, n, s))     # MERCHANT-02【熟客】
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
