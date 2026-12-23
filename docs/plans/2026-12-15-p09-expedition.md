@@ -8,6 +8,8 @@
 > | [HIDDEN-02](../collaboration/推进/发布/2026-12-23-内容第九批.md#hidden-02) | 沙漏隐藏区「停摆夹层」 | fix-04 | `collab/hidden-02-r1` | 已指定，待开工 |
 > | [ESCAPE-BAG-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#escape-bag-01) | 逃生者的背袋 | fix-04 | `collab/escape-bag-01-r1` | 已交 #3139，待合并 |
 > | [SCENE-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#scene-01) | 救援短链、神坛失火 | fix-04 | `collab/scene-01-r1` | 已指定，待开工 |
+> | [ESCAPE-BAG-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#escape-bag-01) | 逃生者的背袋 | fix-04 | `collab/escape-bag-01-r1` | 已指定，待开工 |
+> | [SCENE-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#scene-01) | 救援短链、神坛失火 | fix-04 | `collab/scene-01-r1` | 已交 #3148，待合并 |
 >
 > 矿井整张图以[沉根矿井设计稿](2026-12-23-map-04-sunken-mine.md)为准，已全部接手。未接：赌袋和其余未实装部分。
 

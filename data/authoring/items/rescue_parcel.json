@@ -1,0 +1,19 @@
+{
+  "id": "rescue_parcel",
+  "display_name": "救援包裹",
+  "display_names": {
+    "en": "Rescue Parcel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "weight": 2,
+  "tags": [
+    "commission"
+  ],
+  "material": "cloth"
+}
