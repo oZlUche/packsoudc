@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [ELITE-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#elite-02) | 两名精英 | fix-01 | `collab/elite-02-r1` | 已指定，待开工 |
 > | [COMM-01](../collaboration/推进/发布/2026-12-23-内容第十一批.md#comm-01) | 五条委托 | fix-01 | `collab/comm-01-r1` | 已指定，待开工 |
-> | [GEAR-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#gear-02) | 五件装备 | fix-05 | `collab/gear-02-r1` | 已指定，待开工 |
+> | [GEAR-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#gear-02) | 五件装备 | fix-05 | `collab/gear-02-r1` | 已认领，开发中（12-23 20:04 UTC） |
 > | [ACH-01](../collaboration/推进/发布/2026-12-23-内容第十一批.md#ach-01) | 九项成就 | fix-02 | `collab/ach-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
