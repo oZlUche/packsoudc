@@ -110,11 +110,11 @@ static func run_escapement_counts(t: TestCase) -> void:
 	var fires := _own_fires(one)
 	var gains := _attached_fires(tr1)
 	t.check(fires >= 3, "出手了 %d 次" % fires)
-	t.eq(gains, fires / 3, "每 3 次回一次耐力（出手 %d，回了 %d 次）" % [fires, gains])
+	t.eq(gains, floori(fires / 3.0), "每 3 次回一次耐力（出手 %d，回了 %d 次）" % [fires, gains])
 	var tr2 := BattleTrace.new()
 	var two := _fight(c, [[&"quenched_dagger", Vector2i(1, 1)], [&"escapement", Vector2i(1, 0)], [&"escapement", Vector2i(1, 3)]], [], 3, 40.0, Vector2i(4, 4), tr2)
 	var f2 := _own_fires(two)
-	t.eq(_attached_fires(tr2), (f2 / 3) * 2, "两枚各回一次（出手 %d）" % f2)
+	t.eq(_attached_fires(tr2), floori(f2 / 3.0) * 2, "两枚各回一次（出手 %d）" % f2)
 	var cad := EveryNthFire.new()
 	cad.n = 3
 	var rule := AbilityRule.new()
