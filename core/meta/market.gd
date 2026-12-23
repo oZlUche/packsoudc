@@ -245,7 +245,7 @@ static func price_of(rules: MarketRules, def: ItemDef) -> int:
 		return 0
 	if def.is_valuable() and rules != null and rules.valuable_price_mult != 1.0:     # P05-3b：贵重品面值全收，买价向上取整加价
 		return maxi(1, ceili(float(ItemValue.of(def)) * rules.valuable_price_mult - 0.000001))
-	return maxi(1, roundi(float(ItemValue.of(def)) * (rules.price_mult if rules != null else 1.0)))
+	return maxi(1, roundi(float(ItemValue.of(def)) * (rules.price_mult if rules != null else 1.0))) * PackRules.copies(def)     # BAG-PACK-01：裂隙双袋两只一个价
 
 
 ## 第 i 格的定义；没有 / 道具库里没有 null
@@ -351,6 +351,10 @@ static func _take(meta: MetaState, rules: MarketRules, def: ItemDef) -> ItemInst
 	var placed := meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)
 	if not placed:
 		return null
+	if PackRules.is_paired(def):     # BAG-PACK-01：裂隙双袋一次两只
+		var twin := ItemInstance.create(def, 0)
+		twin.uid = meta.allocate_uid()
+		meta.rack.insert(twin)
 	meta.spend_funds(price_of(rules, def))
 	meta.changed.emit()
 	return inst

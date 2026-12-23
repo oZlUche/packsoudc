@@ -94,8 +94,64 @@ weight = 0.15
 script = ExtResource("1_g01c4")
 bag = &"return_pack"
 
+[sub_resource type="Resource" id="Resource_wjlbu"]
+script = ExtResource("1_g01c4")
+bag = &"mirror_pack"
+
+[sub_resource type="Resource" id="Resource_u0u4c"]
+script = ExtResource("1_g01c4")
+bag = &"mirror_pack_fine"
+weight = 0.4
+
+[sub_resource type="Resource" id="Resource_mt6so"]
+script = ExtResource("1_g01c4")
+bag = &"mirror_pack_master"
+weight = 0.15
+
+[sub_resource type="Resource" id="Resource_dh45n"]
+script = ExtResource("1_g01c4")
+bag = &"rift_bag"
+
+[sub_resource type="Resource" id="Resource_rrlo0"]
+script = ExtResource("1_g01c4")
+bag = &"rift_bag_long"
+weight = 0.4
+
+[sub_resource type="Resource" id="Resource_l8mou"]
+script = ExtResource("1_g01c4")
+bag = &"rift_bag_master"
+weight = 0.15
+
+[sub_resource type="Resource" id="Resource_0e6kt"]
+script = ExtResource("1_g01c4")
+bag = &"patch_bag"
+
+[sub_resource type="Resource" id="Resource_7oncm"]
+script = ExtResource("1_g01c4")
+bag = &"patch_bag_fine"
+weight = 0.4
+
+[sub_resource type="Resource" id="Resource_sewt8"]
+script = ExtResource("1_g01c4")
+bag = &"patch_bag_master"
+weight = 0.15
+
+[sub_resource type="Resource" id="Resource_vi33q"]
+script = ExtResource("1_g01c4")
+bag = &"greed_pouch"
+
+[sub_resource type="Resource" id="Resource_r4smu"]
+script = ExtResource("1_g01c4")
+bag = &"greed_pouch_thick"
+weight = 0.4
+
+[sub_resource type="Resource" id="Resource_rsjh4"]
+script = ExtResource("1_g01c4")
+bag = &"greed_pouch_master"
+weight = 0.15
+
 [resource]
 script = ExtResource("2_ta6pu")
 id = &"standard"
 display_name = "标准包池"
-entries = Array[ExtResource("1_g01c4")]([SubResource("Resource_anfyw"), SubResource("Resource_2ywnn"), SubResource("Resource_8iqgh"), SubResource("Resource_uwrw0"), SubResource("Resource_jf5fq"), SubResource("Resource_ybrc8"), SubResource("Resource_d0q00"), SubResource("Resource_t88oo"), SubResource("Resource_tao06"), SubResource("Resource_v2ub7"), SubResource("Resource_0f6ox"), SubResource("Resource_jkh4e"), SubResource("Resource_1uxcj"), SubResource("Resource_2e3v3"), SubResource("Resource_yb57n"), SubResource("Resource_xo5g6"), SubResource("Resource_t2sfn"), SubResource("Resource_qfw4n"), SubResource("Resource_v6anr")])
+entries = Array[ExtResource("1_g01c4")]([SubResource("Resource_anfyw"), SubResource("Resource_2ywnn"), SubResource("Resource_8iqgh"), SubResource("Resource_uwrw0"), SubResource("Resource_jf5fq"), SubResource("Resource_ybrc8"), SubResource("Resource_d0q00"), SubResource("Resource_t88oo"), SubResource("Resource_tao06"), SubResource("Resource_v2ub7"), SubResource("Resource_0f6ox"), SubResource("Resource_jkh4e"), SubResource("Resource_1uxcj"), SubResource("Resource_2e3v3"), SubResource("Resource_yb57n"), SubResource("Resource_xo5g6"), SubResource("Resource_t2sfn"), SubResource("Resource_qfw4n"), SubResource("Resource_v6anr"), SubResource("Resource_wjlbu"), SubResource("Resource_u0u4c"), SubResource("Resource_mt6so"), SubResource("Resource_dh45n"), SubResource("Resource_rrlo0"), SubResource("Resource_l8mou"), SubResource("Resource_0e6kt"), SubResource("Resource_7oncm"), SubResource("Resource_sewt8"), SubResource("Resource_vi33q"), SubResource("Resource_r4smu"), SubResource("Resource_rsjh4")])

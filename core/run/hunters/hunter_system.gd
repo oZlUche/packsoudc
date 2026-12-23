@@ -14,6 +14,8 @@ extends RefCounted
 signal sensed(h: Hunter)
 signal player_expelled(to_id: int)
 signal changed()
+## BAG-PACK-01：贪婪之囊到了上限，[param h] 下一步会多走一步
+signal hurried(h: Hunter)
 
 const STREAM := &"hunters"
 const ENCOUNTER_PREFIX := "hunter_encounter:"
@@ -33,6 +35,10 @@ var last_loss_id: StringName = &""
 ## 423: which hunter def the last fight was against (the bubble lines are keyed by it)
 var last_fought: StringName = &""
 var _next_uid: int = 1
+## BAG-PACK-01 贪婪之囊：空 = 没到上限；due = 预告过，玩家下一步时最近的猎手多走一步；done = 这张图用过了
+var greed: String = ""
+const GREED_DUE := "due"
+const GREED_DONE := "done"
 ## RIDGE-HUNTER-01：图上有单向路（雷鸣山径）。只有这时出生、移动、驻守才按「到不到得了」处理；双向图照旧
 var one_way: bool = false
 
@@ -226,6 +232,7 @@ func on_player_step() -> void:
 		_move(h)
 		if not fresh:
 			_chase(h)
+	_greed_step()
 	_update_sense()
 	check_engagement()
 	changed.emit()
@@ -339,6 +346,44 @@ func _chase(h: Hunter) -> void:
 	h.chase -= CHASE_FULL     # 多给的是一次机会：行动逻辑这一下选了站着也算用掉（和原有移动同一口径）
 	if _step(h, def):
 		h.chased += 1
+
+
+## 贪婪之囊催得动的猎手：离玩家最近、没在歇、没驻守、不是抢补给的；没有 = null
+func greed_target() -> Hunter:
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.cooldown > 0 or h.guarding or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or distance_to_player(h) < distance_to_player(best):
+			best = h
+	return best
+
+
+func _greed_full() -> bool:
+	return PackRules.greed_full(run.board, run.wallet.balance if run.wallet != null else 0)
+
+
+## 预告的那一步到了就让它多走一步；钱花下去、把包收起来就不算数，下次到上限再预告。没有猎手就什么都不发生
+func _greed_step() -> void:
+	if greed == GREED_DONE:
+		return
+	var target := greed_target() if _greed_full() else null
+	if target == null:
+		greed = ""
+	elif greed == GREED_DUE:
+		var def := def_of(target)
+		if distance_to_player(target) > def.engage_range:
+			_step(target, def)
+		greed = GREED_DONE
+	else:
+		greed = GREED_DUE
+		hurried.emit(target)
+
+
+## 猎手提示里的那一行；不是它 = 空串
+func greed_hint(h: Hunter) -> String:
+	return UiText.t("hunter.greed") if greed == GREED_DUE and _greed_full() and greed_target() == h else ""
 
 
 func _update_sense() -> void:
@@ -609,12 +654,13 @@ func to_dict() -> Dictionary:
 	var list: Array = []
 	for h in hunters:
 		list.append(h.to_dict())
-	return {"spawned": has_spawned, "next_uid": _next_uid, "hunters": list}
+	return {"spawned": has_spawned, "next_uid": _next_uid, "hunters": list, "greed": greed}
 
 
 func restore(d: Dictionary) -> void:
 	has_spawned = bool(d.get("spawned", false))
 	_next_uid = int(d.get("next_uid", 1))
+	greed = String(d.get("greed", ""))
 	hunters.clear()
 	for row in d.get("hunters", []):
 		if row is Dictionary:

@@ -1,0 +1,27 @@
+{
+  "id": "rift_bag",
+  "display_name": "裂隙双袋",
+  "display_names": {
+    "en": "Rift Bags"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "rift",
+    "cells": [
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}

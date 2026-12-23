@@ -337,7 +337,15 @@ func can_deal() -> bool:
 	for uid in given:
 		if refuse_reason(board.get_item(uid)) != "":
 			return false
+	if split_pair():
+		return false
 	return active and not table_empty() and short_side() == &"" and right_total() >= left_total() and wallet != null and wallet.can_afford(my_coins)
+
+
+## BAG-PACK-01：裂隙双袋要两只一起买、一起卖 —— 桌上哪一边有落单的
+func split_pair() -> bool:
+	return PackRules.has_odd(taken.keys().map(func(uid: int) -> ItemDef: return _owned[uid][2])) \
+		or PackRules.has_odd(given.keys().map(func(uid: int) -> ItemDef: return board.get_item(uid).def))
 
 
 ## 160 补一：随身第 i 格放上桌 / 收回。卖掉的、腰带接不上的放不上：返回原因（空串 = 动了）
@@ -578,7 +586,8 @@ func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
 		if first:     # 319：刷新只换普通货，包和金银那一格不重抽
 			var bag := _roll_bag(seed_)
 			if bag != null:
-				picks.append(bag)
+				for _n in PackRules.copies(bag):     # BAG-PACK-01：裂隙双袋两只一起上架
+					picks.append(bag)
 			gold = _roll_bullion(seed_)
 			if gold != null:
 				picks.append(gold)
@@ -596,9 +605,24 @@ func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
 			placed += 1
 			if picks[k] == gold:
 				gold_uid = inst.uid
+	placed -= _drop_lone_pair(into)
 	if gold != null and gold_uid < 0:
 		_make_room_for(gold)     # 金银那一格是规则给的（概率 1 就一定有）：摆满了让最小的一件普通货
 	return placed
+
+
+## BAG-PACK-01：裂隙双袋只摆下了一只就两只都不卖。返回撤下几只
+static func _drop_lone_pair(into: GridInventory) -> int:
+	var n := {}
+	for inst: ItemInstance in into.items():
+		if PackRules.is_paired(inst.def):
+			(n.get_or_add(inst.def.id, []) as Array).append(inst.uid)
+	var gone := 0
+	for id in n:
+		if (n[id] as Array).size() % 2 == 1:
+			into.remove(n[id][-1])
+			gone += 1
+	return gone
 
 
 ## 313（试玩切片）：节点内容里写死的货架 —— 道具 id 的表，照写的顺序上架（同一个 id 写两次就两件）

@@ -398,12 +398,27 @@ func put_bag(inst: ItemInstance) -> bool:
 	return rack.insert(inst)
 
 
+## BAG-PACK-01：包架上能和 [param uid] 一起卖的另一只裂隙袋；没有 = null
+func rack_twin(uid: int) -> ItemInstance:
+	var inst := rack.get_item(uid)
+	for it: ItemInstance in rack.items():
+		if inst != null and it.uid != uid and it.def.id == inst.def.id and not it.is_locked_by_player():
+			return it
+	return null
+
+
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
 func sell_bag(uid: int, ratio: float = 0.5) -> int:
 	var inst := rack.get_item(uid)
 	if inst == null or inst.is_locked_by_player() or inst.def.is_unique():     # P06-2：独一的包（旧背包）也不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
+	if PackRules.is_paired(inst.def):     # BAG-PACK-01：裂隙双袋两只一起卖
+		var twin := rack_twin(uid)
+		if twin == null:
+			return -1
+		price += sell_price_of(twin, ratio)
+		rack.remove(twin.uid)
 	rack.remove(uid)
 	funds += price
 	changed.emit()
