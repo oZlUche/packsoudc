@@ -86,6 +86,13 @@
       "node_types": [
         "core"
       ]
+    },
+    {
+      "enemy": "ore_hauler",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

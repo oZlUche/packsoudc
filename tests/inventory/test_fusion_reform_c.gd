@@ -87,6 +87,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
+		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
@@ -129,6 +130,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
+	# 司拍、拉车人身上的
+	out.append_array(["beat_hammer", "short_pick"])
 	return out
 
 

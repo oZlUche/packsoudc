@@ -76,10 +76,16 @@ enemy = &"counterweight_colossus"
 node_types = Array[StringName]([&"core"])
 
 [sub_resource type="Resource" id="Resource_srapi"]
+script = ExtResource("1_2xc4t")
+enemy = &"ore_hauler"
+weight = 1.5
+node_types = Array[StringName]([&"elite"])
+
+[sub_resource type="Resource" id="Resource_5fbo7"]
 script = ExtResource("2_1tqmd")
 common_tags = Array[StringName]([&"armor", &"shield", &"remedy", &"food", &"part"])
 
-[sub_resource type="Resource" id="Resource_5fbo7"]
+[sub_resource type="Resource" id="Resource_615x6"]
 script = ExtResource("4_bch8e")
 type_bonus = {
 "core": 1,
@@ -91,7 +97,7 @@ by_scale = {
 steps_per_tier = 10
 searches_per_tier = 4
 
-[sub_resource type="Resource" id="Resource_615x6"]
+[sub_resource type="Resource" id="Resource_r2qbf"]
 script = ExtResource("5_ab0f1")
 board = Vector2i(5, 3)
 stat_scale = {
@@ -101,7 +107,7 @@ rarity_cap = 1
 weapon_rarity_cap = 0
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_r2qbf"]
+[sub_resource type="Resource" id="Resource_w2f2p"]
 script = ExtResource("5_ab0f1")
 strength = 1
 item_count = Vector2i(3, 4)
@@ -114,7 +120,7 @@ rarity_cap = 2
 weapon_rarity_cap = 1
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_w2f2p"]
+[sub_resource type="Resource" id="Resource_dbber"]
 script = ExtResource("5_ab0f1")
 strength = 2
 item_count = Vector2i(4, 6)
@@ -127,7 +133,7 @@ bag_count = Vector2i(2, 3)
 weapon_rarity_cap = 2
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_dbber"]
+[sub_resource type="Resource" id="Resource_0hvts"]
 script = ExtResource("5_ab0f1")
 strength = 3
 item_count = Vector2i(6, 8)
@@ -143,7 +149,7 @@ weapon_rarity_cap = 3
 script = ExtResource("3_t1il7")
 id = &"sunken_mine"
 display_name = "沉根矿井敌池"
-entries = Array[ExtResource("1_2xc4t")]([SubResource("Resource_r5qt4"), SubResource("Resource_g41cl"), SubResource("Resource_o8x3h"), SubResource("Resource_g0vjk"), SubResource("Resource_rxosn"), SubResource("Resource_ep0v0"), SubResource("Resource_65ece"), SubResource("Resource_16o0t"), SubResource("Resource_ysj5b"), SubResource("Resource_k5k0x"), SubResource("Resource_po8e2"), SubResource("Resource_0imcr")])
-tiers = Array[ExtResource("5_ab0f1")]([SubResource("Resource_615x6"), SubResource("Resource_r2qbf"), SubResource("Resource_w2f2p"), SubResource("Resource_dbber")])
-strength_rule = SubResource("Resource_5fbo7")
-loadout = SubResource("Resource_srapi")
+entries = Array[ExtResource("1_2xc4t")]([SubResource("Resource_r5qt4"), SubResource("Resource_g41cl"), SubResource("Resource_o8x3h"), SubResource("Resource_g0vjk"), SubResource("Resource_rxosn"), SubResource("Resource_ep0v0"), SubResource("Resource_65ece"), SubResource("Resource_16o0t"), SubResource("Resource_ysj5b"), SubResource("Resource_k5k0x"), SubResource("Resource_po8e2"), SubResource("Resource_0imcr"), SubResource("Resource_srapi")])
+tiers = Array[ExtResource("5_ab0f1")]([SubResource("Resource_r2qbf"), SubResource("Resource_w2f2p"), SubResource("Resource_dbber"), SubResource("Resource_0hvts")])
+strength_rule = SubResource("Resource_615x6")
+loadout = SubResource("Resource_5fbo7")

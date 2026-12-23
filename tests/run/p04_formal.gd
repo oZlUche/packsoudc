@@ -32,6 +32,17 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 	return copy
 
 
+## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
+const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler"]
+
+
+static func hold_later_enemies(enemies: EnemyDatabase) -> void:
+	for id in enemies._pools:
+		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
+		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
+		enemies._pools[id] = pool
+
+
 ## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：
 ## 三段序章记成通过、跳过的固定奖励进仓库，和新玩家点【不需要】一样
 static func game(root: Window, prefix: String, keep := false) -> Node:

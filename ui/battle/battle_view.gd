@@ -831,6 +831,16 @@ func _apply(e: BattleEvent) -> void:
 					if not _suppress_popups:
 						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
 				return
+			if e.get_name(&"effect") == BeatClash.EFFECT:     # ELITE-01：停下的那一方，每把武器的冷却往后推
+				var loser := e.get_int(&"loser", -1)
+				if loser >= 0 and loser < _overlays.size():
+					for uid: int in e.payload.get("stopped", []):
+						_overlays[loser].delay_cycle(uid, StatMath.to_float(e.time), StatMath.to_float(BeatClash.HOLD))
+						if not _suppress_popups:
+							_overlays[loser].flash(uid, StatMath.to_float(e.time), StatMath.to_float(BeatClash.HOLD))
+				return
+			if e.get_name(&"effect") == OreCarts.EFFECT:
+				return     # 伤害数字自己会跳，战报有「第几车」
 			if e.get_name(&"effect") == BattleEvent.EFFECT_CLOCK_VENT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					if e.get_name(&"phase") == &"hold" and e.get_int(&"request") == 2:

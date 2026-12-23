@@ -1171,6 +1171,11 @@ func compile_player(preview := false) -> CombatantSpec:
 	return _compile_player(preview, false)
 
 
+## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
+func fought_content(content: Dictionary) -> Dictionary:
+	return MimicWeapon.learn(content, board, FaithTags.tag_of(active_faith_id()))
+
+
 func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 	var active := active_buff_defs()
 	var sets_on := item_on(Mod08ItemKeys.SETS)     # MOD-10：套装关 = 不给套装修饰与规则（套装统计照旧）
@@ -2127,6 +2132,7 @@ func _wire_events() -> void:
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":

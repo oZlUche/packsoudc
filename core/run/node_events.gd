@@ -678,14 +678,14 @@ func pending_battle_node() -> MapNode:
 
 ## 等着开打的对手的战斗单位（战前准备屏的读数；和真打出来的是同一份编译；只读预览编号，不占正式物品编号）
 func pending_battle_spec() -> CombatantSpec:
-	var spec := EnemyKit.spec_of(pending_battle.get("content", {}), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
+	var spec := EnemyKit.spec_of(hooks.enemy_content(pending_battle.get("content", {})), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
 	ColossusWeigh.weigh(spec, hooks.load_level())     # MAP04-C：战前读数按此刻负重称，和开战那一下同一个函数
 	return spec
 
 
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
 func pending_battle_board() -> GridInventory:
-	return EnemyKit.board_of(pending_battle.get("content", {}), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
+	return EnemyKit.board_of(hooks.enemy_content(pending_battle.get("content", {})), items, true, true) if not pending_battle.is_empty() and items != null else null     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
 
 
 ## 玩家在战前准备屏按了「开战」：真打，然后按 kind 收尾。没有等着的一场返回 false
@@ -714,11 +714,12 @@ func smite_pending_battle() -> bool:
 	var content: Dictionary = pending_battle.get("content", {})
 	var kind := String(pending_battle.get("kind", "node"))
 	pending_battle = {}
-	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
+	var fought := hooks.enemy_content(content)     # ELITE-01
+	var enemy := EnemyKit.spec_of(fought, enemies, pool, items) if not content.is_empty() else null
 	var me: CombatantSpec = hooks.player_spec()
 	var result := BattleResult.new()
 	result.winner = 0
-	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type), "smite": true}     # 148：秒杀不算打了一场（魔晶石不耗）
+	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": fought, "type": String(type), "smite": true}     # 148：秒杀不算打了一场（魔晶石不耗）
 	battle_finished.emit(node, result, true)
 	_settle_won(node, type, content, null, kind == "node")
 	_after_battle(node, kind, true)
@@ -947,7 +948,8 @@ func loss_cost_for(type: StringName, content: Dictionary, loss_cost: int = LOSS_
 
 
 func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
-	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
+	var fought := hooks.enemy_content(content)     # ELITE-01：这一场的配装副本；掉落、求饶照旧认原内容
+	var enemy := EnemyKit.spec_of(fought, enemies, pool, items) if not content.is_empty() else null
 	ColossusWeigh.weigh(enemy, hooks.load_level())     # MAP04-C：开战那一刻称包
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
@@ -961,13 +963,13 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var before := state_brief()     # 平衡检测方案 §8.2：战前的体力、钱、件数、步数（回放屏离开时再记一份战后的）
 	var trace: BattleTrace = BattleTrace.new() if not trace_info.is_empty() and BattleArchive.enabled else null
 	var overtime := rules.overtime if rules != null else null
-	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, content, type) if BattleDiagnostics.on() else null
+	var diag: BattleDiagPack = _diag_capture(me, enemy, rng, limit, overtime, node, fought, type) if BattleDiagnostics.on() else null
 	var result := BattleSim.run(me, enemy, rng, limit, overtime, trace)
 	if result.brutus_paid:
 		if not preload("res://core/run/brutus_payment.gd").settle(result, vitality):
 			push_error("燃命未能按战前资格支付体力")
 	if trace != null:
-		_write_trace(trace, result, node, content, me, enemy, limit, rng_seed)
+		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:
 		diag.expected = BattleDiagPack.summary(result)
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
@@ -975,7 +977,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	if not race_cargo.is_empty():
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
 		race_wounded = ratio != null and ratio > 0 and ratio <= 0.5
-	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
+	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": fought, "type": String(type),
 		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
 	if won:
