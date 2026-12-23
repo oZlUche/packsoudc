@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ARMOR-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#armor-01) | 六件护甲、两面盾 | claude-3 | `collab/armor-01-r1` | 已指定，待开工 |
+> | [ARMOR-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#armor-01) | 六件护甲、两面盾 | claude-3 | `collab/armor-01-r1` | 已接手，开工 |
 > | [TRINKET-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#trinket-01) | 八件饰物 | claude-3 | `collab/trinket-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
