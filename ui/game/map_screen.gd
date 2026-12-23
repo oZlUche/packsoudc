@@ -246,6 +246,15 @@ func _on_chilled(level: int, was: int, vitality: int) -> void:
 		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
 
 
+## MAP05-E：手炉自动添火，说清烧了什么
+func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
+	if why != HandWarmer.REASON:
+		return
+	var line := UiText.t("chill.warmer") % Names.of(inst.def)
+	_note("　" + line)
+	_hud_host.notice(line, true)
+
+
 func _init_field_rest() -> void:
 	if _field_rest_button != null:
 		return
@@ -1427,6 +1436,7 @@ func _adopt() -> void:
 	var chill := ChillModule.of(_run)
 	if chill != null:
 		chill.chilled.connect(_on_chilled)
+		_run.item_destroyed.connect(_on_warmer_burned)
 	# 侵蚀（075）：预警、推进、结算了、终局 —— 都写进日志，地图上垫色。直接接侵蚀场
 	var field := _run.travel.retained_erosion
 	if field != null:
@@ -1450,8 +1460,9 @@ func _adopt() -> void:
 			for line in detail.get("log", []):
 				bits.append(String(line))
 			_note("[color=#d9534f]　侵蚀区（点 %d，深 %d 层）：%s[/color]" % [node.id, int(detail.get("depth", 0)), "，".join(bits)]))
-		_run.item_destroyed.connect(func(inst: ItemInstance, _why: StringName):
-			_hud_host.notice(UiText.t("erosion.item_destroyed") % Names.of(inst.def), true))     # 320 A9：永久损毁要看得见
+		_run.item_destroyed.connect(func(inst: ItemInstance, why: StringName):
+			if why != HandWarmer.REASON:
+				_hud_host.notice(UiText.t("erosion.item_destroyed") % Names.of(inst.def), true))     # 320 A9：永久损毁要看得见
 		field.total_reached.connect(func():
 			_note("[color=#d9534f]　全图都被侵蚀了：快撤[/color]")
 			_hud_host.notice(UiText.t("notice.erosion_total"), true))

@@ -26,6 +26,7 @@ const MONEY_MAYBE := "money_maybe"
 const ITEM_LAYER := "item_layer"     # 0 不会 / 1 可能 / 2 一定 —— 侵蚀一件随身道具（进阶九）
 const ITEM_LOSS := "item_loss"     # 0 / 1 / 2 —— 毁掉一件道具
 const CHILL := "chill"     # MAP05-B：[现在几级, 走完几级, 因为冷扣几点体力]；这一章没有寒意、走完没变化 = 空
+const BURNED := "burned"     # MAP05-E：路上手炉要烧掉的几件的名字
 const HUNTERS := "hunters"     # 看得见、这一步之后可能够得着的猎手名字
 const LOAD_ROOM := "load_room"     # 再重几就到下一档走路倍数（离得远 / 没有下一档 = 0）
 const LOAD_NEXT := "load_next"     # 下一档走一步乘几
@@ -71,7 +72,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var balance := run.wallet.balance if run.wallet != null else 0
 	var vit_left := run.vitality.current if run.vitality != null else 0
 	var out := {COUNTDOWN: -1, ACTIONS: 0, STEPS: intents.size(), DISTANCE: 0, DISCOVERIES: 0, EXPLORATION: 0, LOAD_MULT: maxi(1, travel.action_cost_mult), VITALITY: 0, VITALITY_MAYBE: 0,
-		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String], CHILL: []}
+		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String], CHILL: [], BURNED: [] as Array[String]}
 	var start_total := total
 	var cd := CountdownModule.of(run)
 	var appointment_used := travel.appointment_used
@@ -131,6 +132,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - arrival_refund)
 	if not cold.is_empty() and (int(cold["level"]) != chill.level or cold_cost > 0):
 		out[CHILL] = [chill.level, int(cold["level"]), cold_cost]
+	if int(cold.get("spared", 0)) > 0:
+		for it in HandWarmer.fuel_of(run).slice(0, int(cold["spared"])):
+			(out[BURNED] as Array[String]).append(Names.of(it.def))
 	out[HUNTERS] = _hunters_near(run, path)
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]
@@ -244,6 +248,9 @@ static func lines(p: Dictionary) -> String:
 		if int(chill[2]) > 0:
 			cold.append(UiText.t("preview.chill_vitality") % int(chill[2]))
 		out.append(("{c:good}%s{/c}" if int(chill[1]) < int(chill[0]) and int(chill[2]) == 0 else "{c:warn}%s{/c}") % UiText.t("preview.sep").join(cold))
+	var burned: Array = p.get(BURNED, [])
+	if not burned.is_empty():
+		out.append("{c:warn}%s{/c}" % (UiText.t("preview.warmer") % UiText.t("preview.sep").join(burned)))
 	var hunters: Array = p[HUNTERS]
 	if not hunters.is_empty():
 		out.append("{c:danger}%s{/c}%s" % [UiText.t("preview.hunter"), UiText.t("preview.sep").join(hunters)])

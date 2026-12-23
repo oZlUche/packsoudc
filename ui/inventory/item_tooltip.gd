@@ -403,6 +403,9 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_clear_above and not wild:     # MAP04-D 矿灯：头顶留空才亮，熄着写出来
 		var on := ClearAbove.lit(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if on else "dim", UiText.t("tip.clear_above"), "" if on else UiText.t("tip.clear_above_off")])
+	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
+		var hot := Fuel.hot(board, inst)
+		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
 	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的

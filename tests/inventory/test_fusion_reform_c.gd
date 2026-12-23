@@ -133,7 +133,7 @@ static func _expected_no_random() -> Array[String]:
 	# 司拍、拉车人身上的
 	out.append_array(["beat_hammer", "short_pick"])
 	# MAP05-E 冰封渡口的材料
-	out.append_array(["slowburn_wood", "snow_down"])
+	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
 	# MAP04-D：矿灯只从铁匠铺来
 	out.append("miners_lamp")
 	# UNIQUE-01 四件打破规则的专属道具
@@ -178,7 +178,10 @@ const _ALLOWED_FILES := {
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
 	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring"],
-	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood"],
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
+	# MAP05-E：首领各掉一件
+	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale"],

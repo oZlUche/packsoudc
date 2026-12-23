@@ -29,5 +29,8 @@ loadout = SubResource("Resource_musks")
 board = Vector2i(5, 4)
 species = &"elemental"
 bagless = true
+loot_chance = {
+"crown_shard": 1
+}
 element_body = &"ice"
 signature_only = true

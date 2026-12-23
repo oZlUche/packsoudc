@@ -199,9 +199,9 @@ static func run_replay(t: TestCase) -> void:
 		t.eq(a.log.size(), b.log.size(), "第 %d 组日志一样长" % i)
 
 
-## 定价时库里的同档零件（设计稿：估值按现行同稀有度零件的均价走）。写死名单：以后加的零件（避雷针、弦臂）不该倒过来改这四件的价
-const PRICE_PEERS := {1: [&"gear_arm", &"nail_keg"],
-	2: [&"arc_coil_core", &"brass_gear", &"condenser_tube", &"mainspring", &"rivet_box", &"steam_vent"]}
+## 定价时库里的同档零件（设计稿：估值按现行同稀有度零件的均价走）。写死名单：以后再加零件，不该倒过来改这四件的价
+const PRICE_PEERS := {1: [&"gear_arm", &"nail_keg", &"winding_arm"],
+	2: [&"arc_coil_core", &"brass_gear", &"condenser_tube", &"lightning_rod", &"mainspring", &"rivet_box", &"steam_vent"]}
 
 
 static func run_economy(t: TestCase) -> void:

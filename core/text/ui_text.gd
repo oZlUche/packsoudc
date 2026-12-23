@@ -1704,6 +1704,7 @@ const TEXT := {
 	"preview.sep": {"zh": "，", "en": ", "},
 	"preview.chill": {"zh": "寒意 %d → %d", "en": "Cold %d → %d"},
 	"preview.chill_vitality": {"zh": "寒意：体力 −%d", "en": "Cold: Vitality −%d"},
+	"preview.warmer": {"zh": "手炉烧掉：%s", "en": "Hand Warmer burns: %s"},     # MAP05-E
 	"hud.chill_tip": {"zh": "寒意 %d 级（最高 %d 级）", "en": "Cold %d (max %d)"},
 	"hud.chill_next": {"zh": "再走 %d 步升 1 级", "en": "Rises by 1 in %d steps"},
 	"hud.chill_next_one": {"zh": "再走 %d 步升 1 级", "en": "Rises by 1 in %d step"},
@@ -1711,6 +1712,7 @@ const TEXT := {
 	"hud.chill_battle": {"zh": "开战时带 %d 层【寒冷】", "en": "Battles start with %d Chill on you"},
 	"hud.chill_open": {"zh": "走到休息点清零。点这里生火", "en": "Resets at a Rest point. Click to light a fire"},
 	"chill.first": {"zh": "天冷：每走 %d 步，寒意升 1 级，开战就多带 %d 层【寒冷】。点顶栏的雪花，烧点东西就能取暖。", "en": "It's cold: every %d steps your Cold rises by 1, adding %d Chill at the start of battle. Click the snowflake in the top bar and burn something to warm up."},
+	"chill.warmer": {"zh": "手炉烧掉了「%s」，这次没冻着", "en": "The Hand Warmer burned %s and kept the cold off"},     # MAP05-E
 	"chill.note_up": {"zh": "寒意升到 %d 级", "en": "Cold rises to %d"},
 	"chill.note_down": {"zh": "寒意降到 %d 级", "en": "Cold drops to %d"},
 	"chill.note_vitality": {"zh": "冻得发抖：体力 −%d", "en": "Freezing: Vitality −%d"},
@@ -2523,6 +2525,8 @@ const TEXT := {
 	"tip.adj_added": {"zh": "附加：%s", "en": "Adds: %s"},
 	"tip.clear_above": {"zh": "头顶一格空着才亮", "en": "Lit only while the cell above is empty"},     # MAP04-D 矿灯
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
+	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
+	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.adj_next_to": {"zh": "挨着%s时", "en": "Next to %s:"},

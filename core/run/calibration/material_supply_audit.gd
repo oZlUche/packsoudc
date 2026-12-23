@@ -15,8 +15,8 @@
 class_name MaterialSupplyAudit
 extends RefCounted
 
-## 有章节特产（[member ChapterDef.local_items]）又被配方用到的图也要扫，不然特产看着像没来源（MAP04-D：沉没矿井的根银矿、菌索）
-const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine"]
+## 有章节特产（[member ChapterDef.local_items]）又被配方用到的图也要扫，不然特产看着像没来源（MAP04-D 矿井的根银矿、菌索，MAP05-E 渡口的慢燃木）
+const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine", &"frozen_ford"]
 ## 数敌人携带、材料节点用的种子
 const SEEDS := 6
 ## 奖励池按最深、最难算候选上限（min_depth 另记）

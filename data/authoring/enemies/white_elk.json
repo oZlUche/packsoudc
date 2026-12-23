@@ -30,5 +30,8 @@
   ],
   "species": "beast",
   "bagless": true,
-  "signature_only": true
+  "signature_only": true,
+  "loot_chance": {
+    "white_antler": 1.0
+  }
 }
