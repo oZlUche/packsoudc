@@ -5,6 +5,7 @@ const Support := preload("res://tests/run/flow_support.gd")
 const W := preload("res://tests/ui/test_base_warehouse_178.gd")
 const Q := preload("res://tests/meta/test_q119_wish.gd")
 const ROPE := &"rope_coil"
+const ROUNDS_RUN := "user://test_q119_rounds_run.json"
 const SHIELD := &"steel_round_shield"
 
 
@@ -294,6 +295,8 @@ static func frame_carry_supply(t: TestCase, root: Window) -> void:
 static func frame_carry_supply_rounds(t: TestCase, root: Window) -> void:
 	t.begin("Q119 本次补给 · 售罄换轮后旧定位不串到同格新货")
 	var f: GameFlow = W._flow()
+	f.save_path = ROUNDS_RUN     # 自己的存档路径：默认 run.json 可能是别的测试留下的，会让补给清单以为还有进行中的局
+	RunSave.remove(ROUNDS_RUN)
 	Q._open(f)
 	var m: MetaState = f.meta
 	m.warehouse = Warehouse.new(Vector2i(4, 4))
@@ -322,6 +325,7 @@ static func frame_carry_supply_rounds(t: TestCase, root: Window) -> void:
 	if locations.is_empty() or carry.locate_buttons().is_empty():
 		screen.free()
 		W._cleanup()
+		RunSave.remove(ROUNDS_RUN)
 		return
 	var loc: Dictionary = locations[0] as Dictionary
 	t.eq(String(loc.get("kind", "")), "loose", "优先定位未锁散货格")
@@ -370,3 +374,4 @@ static func frame_carry_supply_rounds(t: TestCase, root: Window) -> void:
 	t.check(not panel.supply_active() and not carry.visible, "取消收起清单")
 	screen.free()
 	W._cleanup()
+	RunSave.remove(ROUNDS_RUN)
