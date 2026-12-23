@@ -80,6 +80,13 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			if weight > 0:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(2 * weight)))
 
+	# UNIQUE-01【逆秤】：开战时超重多少，自己的直接伤害就加多少
+	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
+		var scale_attacker := _side_of(ctx, packet.source_side)
+		var heavy := int(scale_attacker.breakers.get(RuleBreakers.HEAVY, 0)) if scale_attacker != null else 0
+		if heavy > 0:
+			packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(heavy)))
+
 	var gated := victim.only_damage_type != &""     # 281：只受一种伤害的（寂灭的试炼）
 
 	# --- 2. 受伤前效果。同步派发，不入队 —— 排队就赶不上这次结算了 ---

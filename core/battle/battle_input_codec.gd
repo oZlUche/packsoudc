@@ -44,6 +44,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["magus"] = spec.magus_short
 	if spec.mother_revive:
 		out["mother_revive"] = true
+	if not spec.breakers.is_empty():     # UNIQUE-01：没带的局字节不变
+		out["breakers"] = spec.breakers.duplicate(true)
 	if spec.colossus:
 		out["colossus_load"] = spec.colossus_load
 	if not spec.clock_vent_valves.is_empty():
@@ -67,6 +69,7 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.magus_mirror = true
 		spec.magus_short = d.magus
 	spec.mother_revive = bool(d.get("mother_revive", false))
+	spec.breakers = (d.get("breakers", {}) as Dictionary).duplicate(true)
 	if d.has("colossus_load"):
 		spec.colossus = true
 		spec.colossus_load = int(d["colossus_load"])

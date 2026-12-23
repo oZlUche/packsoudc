@@ -87,6 +87,8 @@ var gear_period: Dictionary = {}
 var gear_bonus: Dictionary = {}
 var gear_preload := false
 var gear_discount := 0
+## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
+var breakers: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []

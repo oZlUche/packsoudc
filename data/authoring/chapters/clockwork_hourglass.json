@@ -143,5 +143,11 @@
   "departure_event": "briefing_legion",
   "step_limit": 40,
   "chest_skin": "clockwork",
-  "map_skin": "clockwork"
+  "map_skin": "clockwork",
+  "map_drops": {
+    "bridge_mirror": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

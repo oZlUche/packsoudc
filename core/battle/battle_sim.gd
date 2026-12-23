@@ -64,6 +64,7 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		var weighed: CombatantRuntime = rt as CombatantRuntime
 		if weighed.colossus_load >= 0:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, weighed.side, {"effect": String(ColossusWeigh.EFFECT), "levels": weighed.colossus_load, "armor": ColossusWeigh.bonus(weighed.colossus_load)})
+		RuleBreakers.opening(ctx, weighed)     # UNIQUE-01 逆秤
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):

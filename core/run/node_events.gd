@@ -94,6 +94,8 @@ var reward_pools: Dictionary = {}
 var scale_id: StringName = &""
 ## 285：这一章核心 BOSS 必掉的券（[member ChapterDef.boss_ticket]）；空 = 不掉
 var boss_ticket: StringName = &""
+## UNIQUE-01：这一章的专属掉落（[member ChapterDef.map_drops]）
+var map_drops: Dictionary = {}
 ## 券记在 tally 里的键前缀（`ticket:ticket_standard` → 张数）
 const TICKET_TALLY := "ticket:"
 ## 101 第 3 刀：一局的能力都走这张带类型的表（编译玩家、掉落上下文、地图 buff、撤离、传送、保险箱、赐福、猎手……）。
@@ -1131,6 +1133,8 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	_bless_rolled(node, rolled)
 	if not faith_enabled:
 		_strip_faith(rolled)
+	if from_node:     # UNIQUE-01：专属掉落另掷，随机数另起一条，不挪别的掉落
+		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
 	var decision := {}
 	if eligible:
 		var level := difficulty_def.level if difficulty_def != null else 0
@@ -1150,6 +1154,19 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	_pay_battle_reward(node, content)
 	if type == &"core":
 		boss_defeated.emit(node)
+
+
+## UNIQUE-01：精英 / 首领这一场掷中的专属掉落
+func map_drop_ids(node: MapNode, type: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var ids: Array = map_drops.keys()
+	ids.sort()
+	for raw in ids:
+		var chance := float((map_drops[raw] as Dictionary).get(String(type), 0.0))
+		var id := StringName(String(raw))
+		if chance > 0.0 and items != null and items.get_def(id) != null and _rng_for(node, "map_drop:%s" % id).randf() < chance:
+			out.append(id)
+	return out
 
 
 ## 404（作者 11-28）：打赢精英，原地留一个精英宝箱（档 = 难度的精英稀有度，没写用掉落规则的；-1 = 不留）。

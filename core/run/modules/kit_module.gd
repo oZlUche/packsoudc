@@ -118,6 +118,9 @@ static func neighbors_of(board: GridInventory, inst: ItemInstance) -> Array[int]
 			var uid := board.cell_uid(n)
 			if uid != GridInventory.EMPTY_UID and uid != inst.uid and not out.has(uid):
 				out.append(uid)
+	for uid in RuleBreakers.peers(board, inst.uid):     # UNIQUE-01：搭桥镜连上的也算挨着
+		if not out.has(uid):
+			out.append(uid)
 	return out
 
 

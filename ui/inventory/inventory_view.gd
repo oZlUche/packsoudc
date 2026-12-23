@@ -578,6 +578,8 @@ func preview_markers() -> Array:
 		var cell: Vector2i = _preview_origin + (m[0] as Vector2i)
 		if inventory.in_bounds(cell):
 			out.append([cell, String(m[1]), _cell_lit(-1, cell, m[2], m[3])])
+	for link: Array in bridge_marks(_held, _held_rot, _preview_origin):     # UNIQUE-01：放下去会因搭桥镜新连上的
+		out.append([link[0], link[1], true])
 	return out
 
 
@@ -1038,7 +1040,27 @@ func _draw_adjacency() -> void:
 				loads = BattleCompiler.load_assignments(inventory)
 				loads[-1] = -1     # 算过了（空表也只算一次）
 			_collect_markers(marks, item, profile.load_cells, profile.load_tags(), [] as Array[StringName], "load", loads)
+	if focused != null:
+		for link: Array in bridge_marks():     # UNIQUE-01：选中搭桥镜看它搭起的全部；选中别的只看和它有关的
+			if focused.def.id == RuleBreakers.MIRROR or link[2] == focused.uid:
+				_add_bridge_mark(marks, link[0], link[1])
 	_draw_marks(marks)
+
+
+## UNIQUE-01：搭桥镜新连上的 `[格, 种类, 标记归哪件]` —— 标记画在对方占的第一格上，和真站在标记格上是同一个图标
+func bridge_marks(held: ItemDef = null, rot: int = 0, origin: Vector2i = Vector2i.ZERO) -> Array:
+	var out := []
+	for link: Array in RuleBreakers.bridge_links(inventory, held, rot, origin):
+		var other := inventory.get_item(int(link[1])) if int(link[1]) != -1 else null
+		var cell := (other.origin + other.cells()[0]) if other != null else (origin + held.cells_rotated(rot)[0])
+		out.append([cell, String(link[2]), int(link[0])])
+	return out
+
+
+func _add_bridge_mark(marks: Dictionary, cell: Vector2i, kind: String) -> void:
+	var row: Array = marks.get_or_add(cell, [])
+	if not row.has([kind, true]):
+		row.append([kind, true])
 
 
 func _draw_marks(marks: Dictionary) -> void:
@@ -1079,6 +1101,10 @@ func link_marks() -> Dictionary:
 				(marks.get_or_add(cell, []) as Array).append(m)
 				uids[item.uid] = true
 				uids[inventory.cell_uid(cell)] = true
+	for link: Array in bridge_marks():     # UNIQUE-01
+		_add_bridge_mark(marks, link[0], link[1])
+		uids[int(link[2])] = true
+		uids[inventory.cell_uid(link[0])] = true
 	return {"marks": marks, "uids": uids}
 
 

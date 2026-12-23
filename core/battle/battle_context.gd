@@ -301,6 +301,10 @@ func seed_value() -> int:
 
 
 #region 事件
+## UNIQUE-01：正在做【空心环】的第二次结算（> 0）
+var echoing: int = 0
+
+
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。
 func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	var seq := event_seq
@@ -311,7 +315,7 @@ func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	if trace != null:     # 117：每一条都记，不看回放要不要、有没有人听
 		trace.record(now, side, BattleTrace.EVENT, {"name": String(name), "payload": payload.duplicate(true)})
 	var for_view := BattleEvent.is_view_event(name)
-	var for_rules := is_listening(name)
+	var for_rules := is_listening(name) and (echoing == 0 or name == BattleEvent.DIED)     # UNIQUE-01：空心环的第二次结算不引连锁
 	if not for_view and not for_rules:
 		return
 	var e := BattleEvent.make(name, now, side, payload)
