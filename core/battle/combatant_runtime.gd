@@ -96,6 +96,8 @@ var mirror: MagusMirror
 var revive: MotherRevive
 var colossus_load: int = -1
 var clock_vent: ClockVent = null
+## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
+var thunder: ThunderFall = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
@@ -212,6 +214,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.revive = MotherRevive.attach(rt)
 	if spec.colossus:
 		rt.colossus_load = spec.colossus_load
+	rt.thunder = ThunderFall.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210

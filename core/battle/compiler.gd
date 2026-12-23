@@ -87,6 +87,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 				dormant[item.uid] = true
 		fighters.append(item.uid)
 	fighters.sort()
+	spec.top_metal = ThunderFall.target_of(board, fighters)     # MAP03-C：落雷会劈哪件
 
 	# --- 2. 基础值 ---
 	var stats: Dictionary = {}  # uid -> StatSet
