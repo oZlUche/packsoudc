@@ -74,7 +74,7 @@ static func _around(board: GridInventory, mine: Dictionary, self_uid: int) -> Ar
 	for c: Vector2i in mine:
 		for d in DIRS:
 			var uid := board.cell_uid(c + d) if not mine.has(c + d) else GridInventory.EMPTY_UID
-			if uid != GridInventory.EMPTY_UID and uid != self_uid and not out.has(uid):
+			if uid > GridInventory.EMPTY_UID and uid != self_uid and not out.has(uid):
 				out.append(uid)
 	out.sort()
 	return out

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ndl11xw8ex8u"
-path="res://.godot/imported/warn.jpg-feef51804ce19dc93f7dddf7af641e8e.ctex"
+uid="uid://bwr0rebplj6ju"
+path="res://.godot/imported/落回原位.jpg-d2e54700273bb408601c8e0203e7e87a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/collaboration/推进/工作中/claude-4/MAP03-C-evidence/warn.jpg"
-dest_files=["res://.godot/imported/warn.jpg-feef51804ce19dc93f7dddf7af641e8e.ctex"]
+source_file="res://docs/collaboration/推进/工作中/claude-4/RIDGE-BOSS-02-evidence/落回原位.jpg"
+dest_files=["res://.godot/imported/落回原位.jpg-d2e54700273bb408601c8e0203e7e87a.ctex"]
 
 [params]
 

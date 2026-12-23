@@ -1,0 +1,269 @@
+## MAP06-B：根须。章节写了 [member ChapterDef.root_rule] 才装（[method RunState.install_modules]），别的章节没有这个模块。
+##
+## - **长**：每走几步在背包的空格里长一格，先挨着旧的长；没有空格就不长，也不补长。
+## - **拔**：上下左右连着的算一片，拔一片花行动钟（[method pull]），老根换成材料放在地上；站在休息点免费，也能一次拔光（[method pull_all]）。
+## - **战斗**：挨着武器的根须拖慢它（[method compile_into]）。
+## - **撤离**：剩下的自动拔掉，换来的放得下就带走（[method settle]）。
+class_name RootModule
+extends RunModule
+
+const ID := &"roots"
+const REASON := &"roots"
+const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+
+## 这一段路长出了 [param cells] 这几格
+signal grown(cells: Array[Vector2i])
+
+var rule: RootRule = null
+## 离上次长攒了几步
+var steps: int = 0
+## 该长几次了（长不出来的也算），挑格子的种子用它
+var turns: int = 0
+## 修枝刀的接口（MAP06-E）：`func() -> bool`，true = 拔根不花行动钟。没接就照常花
+var tool_free: Callable = Callable()
+
+
+static func make(p_rule: RootRule) -> RootModule:
+	var m := RootModule.new()
+	m.rule = p_rule
+	return m
+
+
+## 这一局的根须（这一章没有、停用了都返回 null）
+static func of(run: RunState) -> RootModule:
+	var m := run.module(ID) as RootModule if run != null else null
+	return m if m != null and not m.paused else null
+
+
+func id() -> StringName:
+	return ID
+
+
+func install(run: RunState) -> void:
+	if run == null:
+		return
+	_run = run
+	if not run.walking.is_connected(_on_walking):
+		run.walking.connect(_on_walking)
+	if run.storage != null and not run.storage.changed.is_connected(_on_ground_changed):
+		run.storage.changed.connect(_on_ground_changed)
+	if run.hooks != null:
+		run.hooks.register(&"root_cells", func() -> int: return 0 if paused else run.board.root_cells().size())
+
+
+func to_dict() -> Dictionary:
+	return {"steps": steps, "turns": turns}
+
+
+func restore(d: Dictionary) -> void:
+	steps = clampi(int(d.get("steps", 0)), 0, maxi(0, rule.steps_per_root - 1))
+	turns = maxi(0, int(d.get("turns", 0)))
+
+
+#region 长
+func _on_walking(intent: MoveIntent) -> void:
+	if paused or intent.kind != MoveIntent.STEP or _run.is_over():
+		return
+	var out: Array[Vector2i] = []
+	for i in intent.passes_through.size() + 1:
+		_run.board.age_roots(1)
+		steps += 1
+		if steps < maxi(1, rule.steps_per_root):
+			continue
+		steps = 0
+		var c := _grow()
+		if c.x >= 0:
+			out.append(c)
+	if not out.is_empty():
+		grown.emit(out)
+
+
+## 长一格；没有空格返回 (−1, −1)，这一次就算过去了
+func _grow() -> Vector2i:
+	turns += 1
+	var board := _run.board
+	var near: Array[Vector2i] = []
+	var free: Array[Vector2i] = []
+	for y in board.size.y:
+		for x in board.size.x:
+			var c := Vector2i(x, y)
+			if board.bag_at(c) == GridInventory.EMPTY_UID or board.cell_uid(c) != GridInventory.EMPTY_UID:
+				continue
+			free.append(c)
+			if DIRS.any(func(d: Vector2i) -> bool: return board.root_age(c + d) >= 0):
+				near.append(c)
+	var pool := near if not near.is_empty() else free
+	if pool.is_empty():
+		return Vector2i(-1, -1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:roots:%d" % [_run.run_seed, turns])
+	var at := pool[rng.randi_range(0, pool.size() - 1)]
+	board.add_root(at)
+	return at
+
+
+func _on_ground_changed() -> void:
+	_run.board.forget_pulled()
+
+
+func is_old(c: Vector2i) -> bool:
+	return _run.board.root_age(c) >= rule.old_after
+#endregion
+
+
+#region 拔
+## [param at] 所在的那一片（上下左右连着的）；没有根须是空的
+func cluster(at: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _run.board.root_age(at) < 0:
+		return out
+	out.append(at)
+	var i := 0
+	while i < out.size():
+		for d in DIRS:
+			var n := out[i] + d
+			if _run.board.root_age(n) >= 0 and not out.has(n):
+				out.append(n)
+		i += 1
+	return out
+
+
+## 背包里的每一片
+func clusters() -> Array:
+	var out: Array = []
+	var seen := {}
+	for c in _run.board.root_cells():
+		if seen.has(c):
+			continue
+		var one := cluster(c)
+		for p in one:
+			seen[p] = true
+		out.append(one)
+	return out
+
+
+## 这一片拔了换几块
+func knots_of(cells: Array[Vector2i]) -> int:
+	if _run.items == null or _run.items.get_def(rule.knot_item) == null:
+		return 0
+	@warning_ignore("integer_division")
+	return cells.filter(is_old).size() / maxi(1, rule.cells_per_knot)
+
+
+func at_rest() -> bool:
+	return _run.current_node() != null and NodeEvents.effective_type(_run.current_node()) == &"rest"
+
+
+## 现在拔一片花几点行动钟
+func cost() -> int:
+	return 0 if at_rest() or (tool_free.is_valid() and bool(tool_free.call())) else rule.pull_cost
+
+
+## 站在地图上，没有战斗、事件、搜刮等着
+func can_pull() -> bool:
+	return not paused and _run.phase == RunState.Phase.ON_MAP and not _run.is_over() and not FieldRest.busy(_run) and not _run.in_hideout()
+
+
+## 拔之前写给玩家看的账，只算不动。reason 空 = 能拔：gone 没有根须 / busy 现在不行 / no_time 拔了倒计时就耗尽
+func preview(at: Vector2i) -> Dictionary:
+	var cells := cluster(at)
+	var out := {"reason": "", "cells": cells, "knots": knots_of(cells), "cost": cost(), "closing_extract": -1}
+	if cells.is_empty():
+		out["reason"] = "gone"
+	elif not can_pull():
+		out["reason"] = "busy"
+	elif int(out["cost"]) > 0:
+		var cd := CountdownModule.of(_run)
+		if cd != null and cd.has_countdown() and not cd.paused:
+			var after := maxi(0, cd.limit() - cd.spent_at(_run.travel.clock.total + int(out["cost"])))
+			out["closing_extract"] = cd.closes_between(cd.left(), after)
+			if after == 0:
+				out["reason"] = "no_time"
+	return out
+
+
+## 拔掉这一片：换来的放在地上，再花行动钟（侵蚀、猎手、倒计时照走）。返回 [method preview] 那份账，外加 ok 和 items
+func pull(at: Vector2i) -> Dictionary:
+	var out := preview(at)
+	out["ok"] = String(out["reason"]) == ""
+	out["items"] = [] as Array[ItemInstance]
+	if not out["ok"]:
+		return out
+	_run.board.remove_roots(out["cells"])
+	out["items"] = _hand_over(int(out["knots"]))
+	if int(out["cost"]) > 0:
+		_run.wait_in_place(int(out["cost"]), REASON)
+	return out
+
+
+## 不花行动钟的时候一次拔光。没有根须、要花行动钟时什么也不做
+func pull_all() -> Dictionary:
+	var out := {"ok": false, "reason": "busy", "knots": 0, "items": [] as Array[ItemInstance]}
+	if _run.board.root_cells().is_empty():
+		out["reason"] = "gone"
+	elif can_pull() and cost() == 0:
+		out["knots"] = all_knots()
+		_run.board.remove_roots(_run.board.root_cells())
+		out["items"] = _hand_over(int(out["knots"]))
+		out["ok"] = true
+		out["reason"] = ""
+	return out
+
+
+func all_knots() -> int:
+	var n := 0
+	for one: Array[Vector2i] in clusters():
+		n += knots_of(one)
+	return n
+
+
+func _hand_over(n: int) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for i in n:
+		var inst := ItemInstance.create(_run.items.get_def(rule.knot_item))
+		if _run.storage.insert(inst) or _run.board.try_add(inst):
+			out.append(inst)
+	return out
+
+
+## 一局结束：根须都没了。撤离的那一下老根照样换，放得下就带走
+func settle(extracted: bool) -> void:
+	var n := all_knots() if extracted and not paused else 0
+	_run.board.remove_roots(_run.board.root_cells())
+	for i in n:
+		if not _run.board.try_add(ItemInstance.create(_run.items.get_def(rule.knot_item))):
+			return
+#endregion
+
+
+func weight() -> int:
+	return _run.board.root_cells().size() * rule.root_weight
+
+
+## 有几格根须挨着这一件
+func touching(inst: ItemInstance) -> int:
+	var seen := {}
+	for c in inst.cells():
+		for d in DIRS:
+			var p := inst.origin + c + d
+			if _run.board.root_age(p) >= 0:
+				seen[p] = true
+	return seen.size()
+
+
+## 这一件被拖慢多少（百分数，不受影响是 0）
+func slow_of(inst: ItemInstance) -> float:
+	if inst == null or inst.def == null or not inst.def.tags.has(&"weapon") or String(inst.def.material) in rule.root_spares:
+		return 0.0
+	return touching(inst) * rule.root_haste
+
+
+func compile_into(input: CompileInput) -> void:
+	for raw in _run.board.items():
+		var inst := raw as ItemInstance
+		var slow := slow_of(inst)
+		if slow == 0.0:
+			continue
+		var mods: Array = input.item_mods.get(inst.uid, [])
+		mods.append(StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, slow))
+		input.item_mods[inst.uid] = mods

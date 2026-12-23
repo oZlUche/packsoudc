@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdemybypdnctf"
-path="res://.godot/imported/hit.jpg-8914e597f5e7c16bed1faab7020c3e92.ctex"
+uid="uid://dcgtc8yw0oeuj"
+path="res://.godot/imported/整理背包时的敌情.jpg-2b09974ef56f31b5dbcbcdf3de9f57cb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/collaboration/推进/工作中/claude-4/MAP03-C-evidence/hit.jpg"
-dest_files=["res://.godot/imported/hit.jpg-8914e597f5e7c16bed1faab7020c3e92.ctex"]
+source_file="res://docs/collaboration/推进/工作中/claude-4/HUNTER-02-evidence/整理背包时的敌情.jpg"
+dest_files=["res://.godot/imported/整理背包时的敌情.jpg-2b09974ef56f31b5dbcbcdf3de9f57cb.ctex"]
 
 [params]
 

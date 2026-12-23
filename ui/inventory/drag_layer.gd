@@ -814,7 +814,7 @@ func _replaceable_bag(inv: GridInventory, origin: Vector2i) -> int:
 			elif victim != owner_:
 				return GridInventory.EMPTY_UID     # 压着两个包：不替换
 		var item := inv.cell_uid(p)
-		if item != GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
+		if item > GridInventory.EMPTY_UID and item != owner_ and item != _inst.uid and not pressed.has(item):
 			pressed.append(item)
 	if victim == GridInventory.EMPTY_UID:
 		return GridInventory.EMPTY_UID
