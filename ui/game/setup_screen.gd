@@ -1858,6 +1858,8 @@ func _rebuild_map_list() -> void:
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
+		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
+			_map_list.add_child(_atlas_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
 			continue
@@ -1903,6 +1905,58 @@ func scale_options() -> Array:
 	return _scale_btns.keys()
 
 
+#region FACTION-04 第二份底图
+var second_map := false
+
+
+## 几类点各几个，写成一行
+static func kinds_line(kinds: Dictionary) -> String:
+	var bits: Array[String] = []
+	for k in kinds:
+		bits.append(UiText.t("legend.count") % [NodeText.label_of(StringName(String(k))), int(kinds[k])])
+	return UiText.t("tip.list_sep").join(bits)
+
+
+func choose_atlas(second: bool) -> void:
+	second_map = second and AtlasPerks.can_choose(flow.meta, chapter())
+	_sync_preview()
+	_rebuild_map_list()
+	_refresh()
+
+
+## 这份底图一共有哪些点（随机点只写未知）
+func atlas_note(second: bool) -> String:
+	var was := second_map
+	second_map = second
+	var g := preview_graph(chapter(), scale_id)
+	second_map = was
+	var kinds := {}
+	for id in g.node_ids() if g != null else []:
+		var node := g.get_node(id)
+		if node.type == &"junction" or g.entry_ids.has(id):
+			continue
+		var kind := &"resource" if ResourceNodes.is_resource(node) else node.type
+		kinds[kind] = int(kinds.get(kind, 0)) + 1
+	return kinds_line(kinds)
+
+
+func _atlas_row() -> Control:
+	var row := _hbox(8)
+	row.name = "AtlasRow"
+	for i in 2:
+		var second := i == 1
+		var key := StoneChip.make(UiText.t("atlas.second" if second else "atlas.first"), func(): choose_atlas(second))
+		key.name = "Atlas_%d" % (i + 1)
+		key.set_pressed_no_signal(second == second_map)
+		key.mouse_entered.connect(func(): _show_side_tip(key, atlas_note(second)))
+		key.focus_entered.connect(func(): _show_side_tip(key, atlas_note(second)))
+		key.mouse_exited.connect(hide_bias_tip)
+		key.focus_exited.connect(hide_bias_tip)
+		row.add_child(key)
+	return row
+#endregion
+
+
 ## 180：第三页的图：开局屏能列的章里去掉教程章（序章只出现一次，不进列表）
 func map_chapters() -> Array[ChapterDef]:
 	var out: Array[ChapterDef] = []
@@ -1928,12 +1982,12 @@ func preview_graph(c: ChapterDef, sid: StringName) -> MapGraph:
 		return null
 	var key := _graph_key(c, sid)
 	if not _graph_cache.has(key):
-		_graph_cache[key] = c.map_source.resolve(run_seed, sid)
+		_graph_cache[key] = c.map_source.resolve(AtlasPerks.seed_of(run_seed, second_map and AtlasPerks.can_choose(flow.meta, c)), sid)
 	return _graph_cache[key]
 
 
 func _graph_key(c: ChapterDef, sid: StringName) -> String:
-	return "%s|%s|%d" % [c.id, sid, run_seed]
+	return "%s|%s|%d%s" % [c.id, sid, run_seed, "|2" if second_map else ""]
 
 
 ## 180：预览跟着现在挑的图与规模（只在第三页算：别的页不生成）
@@ -1964,6 +2018,10 @@ func preview() -> MapPreview:
 ## 180：种子进第三页随机取；调试台指定了下一局的种子就用它
 func _reroll_seed() -> void:
 	run_seed = flow.next_run_seed if flow != null and flow.next_run_seed >= 0 else randi() % 1000000
+	if flow != null and flow.next_run_seed < 0 and AtlasPerks.has(flow.meta, AtlasPerks.SECOND):
+		if AtlasPerks.pin_seed(flow.meta, run_seed):     # FACTION-04：两份底图定下来就不再换，回来一次才有新的
+			flow.save_meta()
+		run_seed = AtlasPerks.pinned_seed(flow.meta)
 	_sync_preview()
 
 
@@ -2788,6 +2846,7 @@ func _go_now() -> bool:
 	var c := chapter()
 	var ch := _departure_character()
 	flow.map_reveal = reveal_payload()
+	flow.second_map = second_map
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
@@ -2811,6 +2870,7 @@ func _go_now() -> bool:
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
+	flow.second_map = false
 	if run == null:
 		_starting = false
 		if _quick_start:
@@ -2889,7 +2949,10 @@ func spawn_tip_text(id: int) -> Dictionary:
 	var g := preview_graph(chapter(), scale_id)
 	var type: StringName = g.get_node(id).type if g != null and g.has_node(id) else &"spawn"
 	var route := _route_text(g, id)
-	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if not route.is_empty() else NodeText.label_of(type)
+	var near := AtlasPerks.near(g, id) if AtlasPerks.has(flow.meta, AtlasPerks.LEGEND) else {}     # FACTION-04 地貌图例
+	if not near.is_empty():
+		route["text"] = (String(route.get("text", "")) + "\n" + UiText.t("legend.near") % kinds_line(near)).strip_edges()
+	var title := "%s·%s" % [NodeText.label_of(type), route["name"]] if route.has("name") else NodeText.label_of(type)
 	return {"title": title, "bias": "", "route": String(route.get("text", ""))}     # 作者 11-28：出生点不再带偏向（倾向在地图列表下面挑）
 
 

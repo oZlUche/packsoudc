@@ -198,7 +198,45 @@ func merchant_ledger() -> MerchantLedger:
 #endregion
 
 
+#region FACTION-04 沿途补绘
+var _sketch: Button = null
+
+
+## 「问路」：技能钮上面，问过就收起
+func _sync_sketch() -> void:
+	var mod := RoadSketchModule.of(_run)
+	if mod == null or mod.asked:
+		if _sketch != null:
+			_sketch.visible = false
+		return
+	if _sketch == null:
+		_sketch = ScrollKey.make(UiText.t("sketch.key"), func(): ask_way())
+		_sketch.name = "AskWay"
+		add_child(_sketch)
+		_sketch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_sketch.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_sketch.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_sketch.offset_right = -12
+		_sketch.offset_bottom = -122
+		mod.updated.connect(_sync_sketch)
+	var why := mod.why_not()
+	_sketch.disabled = why != ""
+	_sketch.tooltip_text = UiText.t("sketch.tip") + ("\n" + why if why != "" else "")
+
+
+func ask_way() -> String:
+	var mod := RoadSketchModule.of(_run)
+	var said := mod.ask() if mod != null and not walking() else ""
+	if said != "":
+		say(said)
+		_hud_host.notice(said, false)
+		flow.save()
+	return said
+#endregion
+
+
 func _sync_station() -> void:
+	_sync_sketch()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		var order := MerchantRoute.current_order(_run)     # ROLE-MERCHANT-01：运输单的收货点

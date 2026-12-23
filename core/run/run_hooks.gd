@@ -48,6 +48,8 @@ const NAMES := {
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
 	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
+	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -151,6 +153,14 @@ func rescue_ready(node: MapNode, kind: StringName) -> bool:
 
 func rescue_give(node: MapNode, kind: StringName) -> bool:
 	return has(&"rescue_give") and bool(_at(&"rescue_give").call(node, kind))
+
+
+func shelf_ready(node: MapNode, slot: int) -> bool:
+	return has(&"shelf_ready") and bool(_at(&"shelf_ready").call(node, slot))
+
+
+func shelf_eat(node: MapNode, slot: int) -> bool:
+	return has(&"shelf_eat") and bool(_at(&"shelf_eat").call(node, slot))
 
 
 func level_prayers_left(node: MapNode) -> int:

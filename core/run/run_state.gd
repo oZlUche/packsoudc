@@ -371,7 +371,7 @@ static func start(
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
-	s.map = p_chapter.map_source.resolve(p_seed, p_scale)
+	s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
 	if s.map == null:
 		return null
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
@@ -392,6 +392,16 @@ static func start(
 		s.advanced_report = s.place_advanced(p_difficulty)     # 320 A4：在事件、宝箱之前，换的点只有敌人内容
 		if p_chapter.profile == &"":
 			DifficultyMap.place_guard(s.map, p_difficulty, s.pool, p_enemies, p_items, p_seed)     # 360 A12：守卫核心
+		if p_module_inputs.has(AtlasPerks.MAP_SEED):
+			var plain := p_module_inputs.duplicate()
+			plain.erase(AtlasPerks.MAP_SEED)
+			var uid := ItemInstance._next_uid
+			var seen: Variant = (core_seen as Dictionary).duplicate(true) if core_seen is Dictionary else core_seen
+			var first := start(p_chapter, p_seed, p_items, p_enemies, p_sets, [] as Array[StringName], p_buff_defs, p_meta_buffs, p_character, [], p_difficulty, p_hunter_defs, p_scale, plain, 0, [] as Array[ItemInstance], seen)
+			AtlasPerks.same_boss(s, first)
+			if first != null:
+				first.dispose()
+			ItemInstance._next_uid = uid
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
@@ -1096,6 +1106,10 @@ func install_modules() -> void:
 		install_module(MarcusVeteranModule.new())
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
+	if ShelfModule.wanted(self):
+		install_module(ShelfModule.new())     # FACTION-04：公灶里有饭才装
+	if RoadSketchModule.wanted(self):
+		install_module(RoadSketchModule.new())     # FACTION-04：地图协会 75 声望才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
