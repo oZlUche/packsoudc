@@ -543,6 +543,13 @@ func _map_available() -> bool:
 	return true
 
 
+## COLLECTOR-03 收藏家【私人商店】：叫随行商人来
+func private_shop() -> bool:
+	if not _map_available():
+		return false
+	return flow.open_private_shop() == ""
+
+
 func trade_caravan() -> bool:
 	if not _trade_ready() or not _run.events.trade_caravan(_run.current_node()):
 		return false
@@ -1954,6 +1961,8 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
 	elif _run.character_id == &"scavenger":
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
+	elif _run.character_id == &"collector":
+		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
 
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:

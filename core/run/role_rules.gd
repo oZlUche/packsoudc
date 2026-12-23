@@ -73,6 +73,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 							spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
 	if run.character_id == &"collector":
 		preload("res://core/run/roles/collector_catalog.gd").compile(run, spec)     # COLLECTOR-02 展柜组合
+		preload("res://core/run/roles/private_shop.gd").compile(run, spec)     # COLLECTOR-03 雇来的护卫
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		if rank(run, "guide") > 0:

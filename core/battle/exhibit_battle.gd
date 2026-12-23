@@ -113,7 +113,12 @@ static func _alive(a: CombatantRuntime, b: CombatantRuntime) -> bool:
 
 #region 受伤
 ## 替身衣：首次受到敌方直接攻击（算到扣护甲之前还有伤害）时按比例减伤。完全挡下的不算、留着
+## COLLECTOR-03 雇佣护卫：这一战敌方第一次直接命中（还有伤害）整下挡掉。被格挡完全挡下的、持续伤害、没打中的都不算
 static func guard(victim: CombatantRuntime, packet: DamagePacket, amount: int) -> int:
+	if amount > 0 and packet.is_attack() and packet.source_side >= 0 and packet.source_side != victim.side \
+			and not _on(victim, "escort").is_empty() and not victim.exhibit_state.has("escort_used"):
+		victim.exhibit_state["escort_used"] = true
+		return 0
 	var decoy := _on(victim, "decoy")
 	if decoy.is_empty() or amount <= 0 or not packet.is_attack() or packet.source_side < 0 or packet.source_side == victim.side:
 		return amount

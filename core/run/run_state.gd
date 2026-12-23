@@ -11,6 +11,7 @@ class_name RunState
 extends RefCounted
 
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
 ## 存档从第一天就写版本号（7.2）
 const SAVE_VERSION := 9
@@ -2048,6 +2049,7 @@ func _wire_events() -> void:
 			core_reward_box = corpse
 		_offer_loot(corpse))
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
+	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): PrivateShop.after_battle(self))     # COLLECTOR-03 护卫只管一战
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
 			# 290：桌上退回的东西回自己的棋盘、放不下到地上
@@ -2699,6 +2701,7 @@ static func from_dict(
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号
+	PrivateShop.reserve_uids(d.get("exhibit", {}) if d.get("exhibit", {}) is Dictionary else {})     # COLLECTOR-03 随行商人的棋盘跟着存档
 	s.travel = MapTravel.from_dict(d.get("travel", {}), s.map)
 	HourglassStation.sanitize(s)
 	if s.hourglass_station_node >= 0 and s.hourglass_station_node == s.travel.current_id:

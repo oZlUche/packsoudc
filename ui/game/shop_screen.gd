@@ -25,6 +25,9 @@ var _scale: ShopScale = null
 var _deal_btn: Button = null
 ## 319：「换一批货」币座键（点了「局内商店刷新」科技才有）
 var _refresh_btn: Button = null
+## COLLECTOR-03：服务键与服务页（没开 = null）
+var _services_btn: Button = null
+var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
 var _his_pouch: CoinPouch = null
@@ -108,11 +111,16 @@ func open(payload: Dictionary) -> void:
 	rsec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rsec.alignment = BoxContainer.ALIGNMENT_END
 	bottom.add_child(rsec)
+	if _session != null and _session.service_rows.is_valid():     # COLLECTOR-03 私人商店的服务页
+		_services_btn = ScrollKey.make(UiText.t("shop.services"), open_services)
+		_services_btn.name = "ServicesKey"
+		_services_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_services_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
 		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		_refresh_btn.tooltip_text = UiText.t("shop.refresh_tip")
+		_refresh_btn.tooltip_text = UiText.t("shop.private_refresh_tip" if _session.private else "shop.refresh_tip")
 		rsec.add_child(_refresh_btn)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
@@ -325,6 +333,54 @@ func restock() -> bool:
 		return false
 	_refresh()
 	return true
+
+
+## COLLECTOR-03 服务页：每项一行（名字 + 价钱），买不了的灰着、悬浮写原因。点一行就买
+func open_services() -> bool:
+	if _session == null or not _session.service_rows.is_valid() or _services != null:
+		return false
+	_services = _shade(0.7, true)
+	_services.name = "Services"
+	var panel := _modal_panel(UiText.t("shop.services_title"), 20)
+	_services.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	for raw in _session.service_rows.call():
+		var row := raw as Dictionary
+		var key := ScrollKey.make(String(row["name"]), buy_service.bind(StringName(row["id"])), true, int(row["price"]))
+		key.name = "Service_%s" % String(row["id"])
+		var why := String(row["why"])
+		key.disabled = why != ""
+		key.tooltip_text = String(row["tip"]) + ("" if why == "" else "\n" + why)
+		col.add_child(key)
+	col.add_child(_button(UiText.t("role.cancel"), close_services, 14))
+	return true
+
+
+func close_services() -> void:
+	if _services != null:
+		_services.queue_free()
+		_services = null
+
+
+func services_page() -> Control:
+	return _services
+
+
+## 买一项服务：空串 = 买成了（服务页收起，说一句），否则说原因
+func buy_service(id: StringName) -> String:
+	if _session == null or not _session.buy_service.is_valid():
+		return "none"
+	var why := String(_session.buy_service.call(id))
+	close_services()
+	if why != "":
+		say(why)
+		return why
+	for raw in _session.service_rows.call():
+		if StringName((raw as Dictionary)["id"]) == id:
+			say(UiText.t("shop.service_bought") % String((raw as Dictionary)["name"]))
+	_refresh()
+	return ""
 
 
 func pouches() -> Array[CoinPouch]:
