@@ -148,7 +148,7 @@ static func run_cart(t: TestCase) -> void:
 	t.eq(r.cart.why_not(loan), "kept", "锁着的不行")
 	t.eq(r.cart.why_not(ItemInstance.create(r.items.get_def(&"tower_shield"))), "size", "塔盾要三行，车斗只有两行")
 	for i: ItemInstance in [ore, sword, ground]:
-		t.check(InventoryService.transfer_auto(r.board if r.board.has_item(i.uid) else r.storage, i.uid, r.cart.bed), "装上 %s" % i.def.id)
+		t.check(InventoryService.transfer_auto(r.holder_of(i.uid), i.uid, r.cart.bed), "装上 %s" % i.def.id)
 	t.check(ore in r._owned_now(), "车上的还算手上的")
 	var saved := _copy(r)
 	t.check(saved.cart == null and saved.board.items().size() + saved.storage.item_count() == r.board.items().size() + r.storage.item_count() + 3, "装到一半存档：读回来都在手上")
