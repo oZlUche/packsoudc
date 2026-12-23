@@ -292,17 +292,30 @@ const GOLD_REASONS: Array[StringName] = [&"battle", &"event", &"earth"]
 #endregion
 
 
+## 万象：记下进过的点的类型
+static func _see_type(lv: LevelModule, node: MapNode) -> void:
+	var kind := String(NodeEvents.effective_type(node))
+	var seen: Array = (lv.god_state.get(TYPES_KEY, []) as Array).duplicate() if lv.god_state.get(TYPES_KEY, []) is Array else []
+	if kind != "" and not seen.has(kind):
+		seen.append(kind)
+		lv.god_state[TYPES_KEY] = seen
+
+
+## 没用掉的点再进：只记万象的类型（本来就去重），不再给首访奖励
+func on_node_reopened(run: RunState, node: MapNode) -> String:
+	var lv := LevelModule.of(run)
+	if lv != null and node != null and lv.god() == &"earth":
+		_see_type(lv, node)
+	return ""
+
+
 ## 进一个点：记万象的类型；第一次进的点给苦劳、锻炼、修行；进过的点给西西弗斯
 func on_node_entered(run: RunState, node: MapNode, first_visit: bool) -> String:
 	var lv := LevelModule.of(run)
 	if lv == null or node == null or lv.god() != &"earth":
 		return ""
 	var lines: PackedStringArray = []
-	var kind := String(NodeEvents.effective_type(node))
-	var seen: Array = (lv.god_state.get(TYPES_KEY, []) as Array).duplicate() if lv.god_state.get(TYPES_KEY, []) is Array else []
-	if kind != "" and not seen.has(kind):
-		seen.append(kind)
-		lv.god_state[TYPES_KEY] = seen
+	_see_type(lv, node)
 	if not first_visit:
 		if lv.has_card(SISYPHUS):
 			lv.god_state[OLD_KEY] = int(lv.god_state.get(OLD_KEY, 0)) + 1
