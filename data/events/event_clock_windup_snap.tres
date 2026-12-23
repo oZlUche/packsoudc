@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_senmn"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_vqgdc"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="3_ki5ek"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_rho70"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_j183i"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_nie3q"]
+
+[sub_resource type="Resource" id="Resource_hdw1i"]
+script = ExtResource("3_ki5ek")
+
+[sub_resource type="Resource" id="Resource_2dpmg"]
+script = ExtResource("4_rho70")
+text = "后来补的那句说得没错。"
+texts = {
+"en": "The charcoal note was right."
+}
+
+[sub_resource type="Resource" id="Resource_lcbl2"]
+script = ExtResource("1_senmn")
+label = "甩甩手（体力 −{spend_vitality_amount}）"
+labels = {
+"en": "Shake it off (Vitality −{spend_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_vqgdc")]([SubResource("Resource_hdw1i"), SubResource("Resource_2dpmg")])
+
+[resource]
+script = ExtResource("6_nie3q")
+id = &"event_clock_windup_snap"
+title = "上弦的盒子"
+titles = {
+"en": "The Wind-Up Box"
+}
+text = "第二圈刚拧过一半，发条一下子弹了回来，正打在你手上。"
+texts = {
+"en": "Halfway through the second turn the spring snaps back and strikes your hand."
+}
+options = Array[ExtResource("1_senmn")]([SubResource("Resource_lcbl2")])
