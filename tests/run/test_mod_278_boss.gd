@@ -178,7 +178,7 @@ static func run_cases(t: TestCase) -> void:
 		UiText.lang = keep
 		t.eq([zh, en], [String(up["title"]), String((up["titles"] as Dictionary).get("en", up["title"]))], "名牌按语言（%s / %s）" % [zh, en])
 	else:
-		t.check(true, "这一图首领不在进阶十映射里（%s），名牌不验" % boss)
+		t.skip("这一图首领不在进阶十映射里（%s），名牌不验" % boss)
 
 
 static func run_retry(t: TestCase) -> void:
