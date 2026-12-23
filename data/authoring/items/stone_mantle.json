@@ -27,7 +27,6 @@
   },
   "weapon_auras": [
     {
-      "who": "weapons",
       "mods": [
         {
           "stat": "haste",
