@@ -1,0 +1,128 @@
+{
+  "map": "free_mode",
+  "done": "created",
+  "count": 10,
+  "entries": 8,
+  "parcel": {
+    "map": "free_mode",
+    "event": "run-1a27ac86db2-2ff1fa7d",
+    "started": 1797356285362,
+    "at": 1797356286,
+    "items": [
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000001",
+        "item": {
+          "uid": 0,
+          "def": "bag_leather",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000002",
+        "item": {
+          "uid": 0,
+          "def": "bag_leather",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000003",
+        "item": {
+          "uid": 0,
+          "def": "shortsword",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000004",
+        "item": {
+          "uid": 0,
+          "def": "salve",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000005",
+        "item": {
+          "uid": 0,
+          "def": "bandage",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000006",
+        "item": {
+          "uid": 0,
+          "def": "ration",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000010",
+        "item": {
+          "uid": 0,
+          "def": "bloodhound_sigil",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {}
+        }
+      },
+      {
+        "key": "run-1a27ac86db2-2ff1fa7d#000011",
+        "item": {
+          "uid": 0,
+          "def": "earth_crystal",
+          "rot": 0,
+          "origin": [
+            0,
+            0
+          ],
+          "seq": 0,
+          "state": {
+            "stack": 3
+          }
+        }
+      }
+    ]
+  }
+}

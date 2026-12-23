@@ -1,0 +1,163 @@
+{
+  "card": "P07-1D",
+  "board": [
+    7,
+    7
+  ],
+  "shield": "steel_round_shield",
+  "cases": [
+    {
+      "case": "pillar_pair",
+      "a": [
+        1,
+        1
+      ],
+      "b": [
+        3,
+        1
+      ],
+      "a_uid": 3,
+      "b_uid": 4,
+      "grants": [
+        {
+          "from": 3,
+          "to": 3,
+          "amount": 1,
+          "role": "pillar"
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "amount": 1,
+          "role": "pillar"
+        }
+      ],
+      "events": [
+        {
+          "from": 3,
+          "to": 4,
+          "from_def": "steel_round_shield",
+          "to_def": "steel_round_shield",
+          "from_cell": [
+            1,
+            1
+          ],
+          "to_cell": [
+            3,
+            1
+          ],
+          "from_gain": 1,
+          "to_gain": 1,
+          "role": "pillar",
+          "key": "earth|1|run-1a27affbb46-73254154|7:1213012114:1|3>4",
+          "slot": 1,
+          "run_id": "run-1a27affbb46-73254154",
+          "battle": "7:1213012114:1",
+          "node": 7,
+          "faith": "earth",
+          "won": true
+        }
+      ],
+      "replay": [
+        {
+          "from": 3,
+          "to": 4,
+          "from_def": "steel_round_shield",
+          "to_def": "steel_round_shield",
+          "from_cell": [
+            1,
+            1
+          ],
+          "to_cell": [
+            3,
+            1
+          ],
+          "from_gain": 1,
+          "to_gain": 1,
+          "role": "pillar",
+          "key": "earth|1|run-1a27affbb46-73254154|7:1213012114:1|3>4",
+          "slot": 1,
+          "run_id": "run-1a27affbb46-73254154",
+          "battle": "7:1213012114:1",
+          "node": 7,
+          "faith": "earth",
+          "won": true
+        }
+      ],
+      "ledger_after_replay": 1,
+      "run_id": "run-1a27affbb46-73254154",
+      "seed": 81
+    },
+    {
+      "case": "moved_apart",
+      "a": [
+        1,
+        1
+      ],
+      "b": [
+        4,
+        1
+      ],
+      "a_uid": 3,
+      "b_uid": 4,
+      "grants": [
+        {
+          "from": 3,
+          "to": 3,
+          "amount": 1,
+          "role": "pillar"
+        }
+      ],
+      "events": [],
+      "replay": [],
+      "ledger_after_replay": 0,
+      "run_id": "run-1a27affbd1f-7447d439",
+      "seed": 81
+    },
+    {
+      "case": "ground",
+      "a": [
+        0,
+        1
+      ],
+      "b": [
+        3,
+        1
+      ],
+      "a_uid": 3,
+      "b_uid": 4,
+      "grants": [
+        {
+          "from": 3,
+          "to": 3,
+          "amount": 2,
+          "role": "ground"
+        }
+      ],
+      "events": [],
+      "replay": [],
+      "ledger_after_replay": 0,
+      "run_id": "run-1a27affbec0-11a3a06a",
+      "seed": 81
+    },
+    {
+      "case": "dome",
+      "a": [
+        2,
+        2
+      ],
+      "b": [
+        4,
+        0
+      ],
+      "a_uid": 3,
+      "b_uid": 4,
+      "grants": [],
+      "events": [],
+      "replay": [],
+      "ledger_after_replay": 0,
+      "run_id": "run-1a27affc058-a711e42a",
+      "seed": 81
+    }
+  ]
+}

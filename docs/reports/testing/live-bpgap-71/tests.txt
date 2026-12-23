@@ -1,0 +1,11 @@
+# LIVE-BPGAP-71 自测（fix-06，2026-12-23 UTC）
+
+## 相关 7 套件
+HOME=TMPDIR=<临时> GODOT=/usr/local/bin/godot bash tools/test.sh --related test_blueprint test_p03_layout test_bp_gap_71 test_live_bpgap_71 test_fonts_168 test_p04_flow test_p04_tips
+通过  640 项断言，7 个套件，耗时 173401 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0（含 --import、check_scripts、check_content）
+
+## 警告
+tools/warnings.sh（临时 sleep 25）：共 0 条
