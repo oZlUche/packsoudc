@@ -69,8 +69,8 @@ static func run_inherit(t: TestCase) -> void:
 		if r["doc_from"] == "base":
 			base_fields.append(k)
 		t.check(r["help_ok"] and r["label_ok"], "OnItemFired.%s：标签与说明来源一致（%s）" % [k, r["doc_from"]])
-	t.check(true, "取父类注释的字段：%s" % str(base_fields))
-	t.check(FieldText.doc_of(o, "") != "" or FieldText.doc_of(o, "") == "", "类说明（只取自己的）：%d 字" % FieldText.doc_of(o, "").length())
+	print("  · " + "取父类注释的字段：%s" % str(base_fields))
+	print("  · " + "类说明（只取自己的）：%d 字" % FieldText.doc_of(o, "").length())
 
 
 static func run_enum(t: TestCase) -> void:
@@ -101,4 +101,4 @@ static func run_real(t: TestCase) -> void:
 				stats[r["label_from"]] += 1
 				stats["via_group"] += 1 if r["via_group"] else 0
 	t.eq(bad, [], "全部一致")
-	t.check(true, "分布（中文）：%s" % str(stats))
+	print("  · " + "分布（中文）：%s" % str(stats))
