@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_d45bb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mi7hj"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_efxob"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_jlmch"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_s7hfb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_6x34a"]
+
+[sub_resource type="Resource" id="Resource_d3cde"]
+script = ExtResource("6_6x34a")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("5_s7hfb")
+id = &"rift_bag_master"
+display_name = "贯通裂隙双袋"
+display_names = {
+"en": "Through Rift Bags"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_d3cde")
+rarity = 4
+material = "leather"
+is_bag = true
+pack = {
+"cells": [[0, 0], [0, 2]],
+"kind": "rift"
+}

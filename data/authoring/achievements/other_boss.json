@@ -1,0 +1,14 @@
+{
+  "id": "other_boss",
+  "display_name": "换个对手",
+  "display_names": {
+    "en": "A Different Foe"
+  },
+  "description": "在同一张地图击败过 {amount} 名不同的核心首领。",
+  "descriptions": {
+    "en": "Defeat {amount} different core bosses on the same map."
+  },
+  "order": 11,
+  "kind": "core_pair",
+  "amount": 2
+}

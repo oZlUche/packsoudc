@@ -1,0 +1,68 @@
+{
+  "id": "storm_matriarch",
+  "lines": [
+    {
+      "key": "open",
+      "text": "唳————！",
+      "texts": {
+        "en": "Skreeee!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "咕……抖开羽毛。",
+      "texts": {
+        "en": "Krrk... shakes out her feathers."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "唳！羽毛炸开火花。",
+      "texts": {
+        "en": "Skree! Sparks burst from her wings."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "羽毛散了一地。",
+      "texts": {
+        "en": "Feathers scatter everywhere."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "唳——！飞得更低了。",
+      "texts": {
+        "en": "Skree! She flies lower."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咕……咕……",
+      "texts": {
+        "en": "Krrk... krrk..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "影子在头顶打转。",
+      "texts": {
+        "en": "Her shadow circles overhead."
+      }
+    },
+    {
+      "key": "win",
+      "text": "唳————",
+      "texts": {
+        "en": "Skreeee"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "咕…………",
+      "texts": {
+        "en": "Krrk......"
+      }
+    }
+  ]
+}

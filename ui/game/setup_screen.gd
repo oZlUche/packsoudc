@@ -336,6 +336,7 @@ func open(_payload: Dictionary) -> void:
 		_pages.append(page_)
 	_build_nav()
 	_restore_last()
+	_pick_wanted()
 	_sync_bars()
 	show_page(0)
 	if _payload.get("quick_depart", false):
@@ -1609,6 +1610,15 @@ func _mark_choice(btns: Array, index: int) -> void:
 
 
 #region 公开动作
+## COMM-01：从委托卡【前往】来的，那张图先挑好（读一次就清）
+func _pick_wanted() -> void:
+	var want := flow.wanted_chapter
+	flow.wanted_chapter = &""
+	for i in _chapters.size():
+		if want != &"" and _chapters[i].id == want and i != chapter_index:
+			choose_chapter(i)
+
+
 func choose_chapter(i: int) -> void:
 	if _chapters.is_empty():
 		return

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_aukis"]
+[ext_resource type="Script" path="res://core/run/effects/god_card.gd" id="2_3i7eg"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_e8m4a"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_ivq76"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_av2bh"]
+
+[sub_resource type="Resource" id="Resource_j30hh"]
+script = ExtResource("2_3i7eg")
+values = {
+"damage": 140,
+"every": 4
+}
+
+[resource]
+script = ExtResource("5_av2bh")
+id = &"god_skill_hold_up"
+display_name = "收势（二级）"
+display_names = {
+"en": "Held Breath II"
+}
+effects = Array[ExtResource("1_aukis")]([SubResource("Resource_j30hh")])

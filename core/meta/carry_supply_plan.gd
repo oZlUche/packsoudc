@@ -223,7 +223,7 @@ static func _manual_review(m: MetaState, id: StringName) -> Dictionary:
 			if favorite:
 				out["favorite"] = int(out.get("favorite", 0)) + 1
 				hit = true
-			if not item.state.is_empty():
+			if not ItemStory.is_plain(item.state):
 				out["state"] = int(out.get("state", 0)) + 1
 				hit = true
 			if hit:

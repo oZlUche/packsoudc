@@ -1,0 +1,13 @@
+{
+  "id": "smith_antler_guard",
+  "output": "antler_guard",
+  "inputs": {
+    "white_antler": 1,
+    "steel_ingot": 1
+  },
+  "funds": 150,
+  "group": "shield",
+  "needs_brought": [
+    "white_antler"
+  ]
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_484c7"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_yu7wv"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_g5qsm"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_2hlas"]
+
+[resource]
+script = ExtResource("4_2hlas")
+id = &"card_merchant_double"
+display_name = "两头跑"
+display_names = {
+"en": "Two at Once"
+}
+tags = Array[StringName]([&"card_merchant_double"])
