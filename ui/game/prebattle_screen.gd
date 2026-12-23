@@ -242,11 +242,11 @@ func open(payload: Dictionary) -> void:
 			buttons.add_child(_detour_btn)
 		var pass_why := MerchantRoute.pass_reason(flow.run)
 		if pass_why == "" or pass_why in [MerchantRoute.X_PROFIT, MerchantRoute.X_FUNDS]:
-			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.PASS_PRICE, func(): pass_core(), 14)
+			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.pass_price(flow.run), func(): pass_core(), 14)
 			_pass_btn.name = "MerchantPass"
 			_pass_btn.disabled = pass_why != ""
-			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.PASS_PROFIT) + "\n" + \
-				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why) if pass_why != "" else "")
+			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.pass_profit(flow.run)) + "\n" + \
+				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why, flow.run) if pass_why != "" else "")
 			buttons.add_child(_pass_btn)
 	# ESCAPE-BAG-01：扔逃生袋退出这一场（首领不给）；战前整理会改包里的东西，露不露每次刷新再问
 	_toss_btn = _button(EscapeBag.tx("key"), func(): open_escape_bag(), 14)
@@ -678,7 +678,7 @@ func detour() -> String:
 ## ROLE-MERCHANT-01：按「谈判过关」。返回空串 = 过了
 func pass_core() -> String:
 	if _pass_btn == null or _pass_btn.disabled:
-		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run))
+		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run), flow.run)
 	_pass_btn.disabled = true
 	var why := flow.merchant_pass()
 	if why != "":

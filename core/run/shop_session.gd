@@ -102,6 +102,8 @@ var buy_service: Callable = Callable()
 var service_options: Callable = Callable()
 ## COLLECTOR-06：普通货自己抽 `func(候选 id, rng, 几件) -> Array[ItemDef]`（随行商人按铺子等级）；没接 = 稀有度 × 深度权重
 var picker: Callable = Callable()
+## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
+var market: MerchantMarket = null
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -259,12 +261,32 @@ func sync() -> void:
 		if not board.has_item(uid):
 			var home := _find_home(uid)
 			taken[uid] = int(resale.get(uid, goods_price(home) if home != null else price_of(_owned[uid][2])))
-	for inst in board.items():
-		var it := inst as ItemInstance
-		if not _owned.has(it.uid):
-			given[it.uid] = sell_price_of(it.def, it)
+	for it in _offered():
+		given[it.uid] = sell_price_of(it.def, it)
+	if market != null:
+		given = market.quote(_offered())
 	settle()
 	table_changed.emit()
+
+
+## 你放上他棋盘的东西
+func _offered() -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for v in board.items():
+		if not _owned.has((v as ItemInstance).uid):
+			out.append(v as ItemInstance)
+	return out
+
+
+## 这件再放上桌，右盘重多少（没有行情 = 平常的收购价）
+func offer_price_of(inst: ItemInstance) -> int:
+	if market == null or board.has_item(inst.uid):
+		return int(given.get(inst.uid, sell_price_of(inst.def, inst)))
+	var all := market.quote(_offered() + ([inst] as Array[ItemInstance]))
+	var n := 0
+	for uid in all:
+		n += int(all[uid])
+	return n - goods_right()
 
 
 ## 457：自动补差价 —— 你拿的货重：你的钱放上右盘（钱袋不够就全放上）；你给的东西重：商人的钱放上左盘（同理）；另一方始终是 0。
@@ -390,6 +412,8 @@ func deal() -> bool:
 	purse += paid - change
 	if change > 0:
 		wallet.earn(change, &"shop_sell")
+	if market != null:
+		market.settle(taken.keys().map(func(uid: int) -> ItemInstance: return _find_home(uid)), _offered())
 	var got: Array = []
 	var gave: Array = []
 	for uid in taken:

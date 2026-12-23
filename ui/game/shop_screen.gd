@@ -38,6 +38,8 @@ var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
 var _his_pouch: CoinPouch = null
+## TRADE-01：这家店想要什么（只有行商有）
+var _wants: Label = null
 var _inv: InventoryPanelScript
 ## 282：店主
 var npc: NpcBadge = null
@@ -105,6 +107,14 @@ func open(payload: Dictionary) -> void:
 	bottom.add_child(lsec)
 	_his_pouch = CoinPouch.new()
 	lsec.add_child(_bottom_hold(_his_pouch))
+	if _session != null and _session.market != null:     # TRADE-01：这家店想要什么
+		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
+		slip.name = "Wants"
+		slip.size_flags_vertical = Control.SIZE_SHRINK_END
+		slip.tooltip_text = _session.market.tip()
+		_wants = UiTheme.label(Label.new(), 15, UiPalette.FG)
+		slip.add_child(_wants)
+		lsec.add_child(slip)
 	_scale = ShopScale.new()
 	bottom.add_child(_scale)
 	_deal_btn = ScrollKey.make(UiText.t("shop.deal"), deal)
@@ -629,7 +639,7 @@ func _offer_action(inst: ItemInstance) -> ItemActions.Action:
 	var a := ItemActions.make(&"offer", UiText.t("shop.offer"), func(): offer(inst.uid))
 	if _session == null:
 		return a
-	a.coin = _session.sell_price_of(inst.def, inst)
+	a.coin = _session.offer_price_of(inst)
 	var why := _session.refuse_reason(inst)
 	if why != "":
 		a.coin = -1
@@ -790,6 +800,8 @@ func _refresh() -> void:
 		_refresh_btn.disabled = _session.refresh_reason() != ""
 	_pouch.amount = flow.run.wallet.balance - _session.my_coins
 	_his_pouch.amount = _session.purse - _session.his_coins
+	if _wants != null:
+		_wants.text = _session.market.text()
 	for i in _belt_btns.size():
 		var tile := _belt_btns[i] as BeltTile
 		tile.sold = _session.belt_sold.has(i)
