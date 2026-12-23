@@ -212,6 +212,17 @@
     {
       "bag": "rescue_pack_4",
       "weight": 0.135
+    },
+    {
+      "bag": "escape_pack"
+    },
+    {
+      "bag": "escape_pack_wide",
+      "weight": 0.4
+    },
+    {
+      "bag": "escape_pack_large",
+      "weight": 0.15
     }
   ]
 }

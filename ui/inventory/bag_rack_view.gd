@@ -80,7 +80,7 @@ func _inset() -> float:
 
 
 func slot_count() -> int:
-	return maxi(min_slots, rack.kinds().size() if rack != null else 0)
+	return maxi(min_slots, rack.slots().size() if rack != null else 0)
 
 
 ## 第 i 格（画布坐标）
@@ -91,15 +91,14 @@ func slot_rect(i: int) -> Rect2:
 	return Rect2(Vector2(_inset() + c * SLOT, _inset() + r * SLOT), Vector2(SLOT, SLOT))
 
 
-## 按下的那一格是哪种包：那种的第一只的 uid；空格 / 格外 -1（悬浮窗也问它）
+## 按下的那一格是哪种包：那种（TECH-FOLD-01：同一个折法）的第一只的 uid；空格 / 格外 -1（悬浮窗也问它）
 func uid_at_local(p: Vector2) -> int:
 	if rack == null:
 		return -1
-	var kinds := rack.kinds()
-	for i in kinds.size():
+	var slots := rack.slots()
+	for i in slots.size():
 		if slot_rect(i).has_point(p):
-			var inst := rack.first_of(kinds[i])
-			return inst.uid if inst != null else -1
+			return (slots[i]["inst"] as ItemInstance).uid
 	return -1
 
 
@@ -138,12 +137,10 @@ func _draw() -> void:
 	if rack == null:
 		return
 	_draw_seams()
-	var kinds := rack.kinds()
-	for i in kinds.size():
-		var inst := rack.first_of(kinds[i])
-		if inst != null:
-			_draw_bag(inst, slot_rect(i))
-			_draw_badge(rack.count_of(kinds[i]), slot_rect(i))
+	var slots := rack.slots()
+	for i in slots.size():
+		_draw_bag(slots[i]["inst"], slot_rect(i))
+		_draw_badge(slots[i]["n"], slot_rect(i))
 
 
 func _draw_frame() -> void:

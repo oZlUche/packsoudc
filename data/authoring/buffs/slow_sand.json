@@ -1,0 +1,15 @@
+{
+  "id": "slow_sand",
+  "display_name": "流沙",
+  "display_names": {
+    "en": "Quicksand"
+  },
+  "weapons_only": true,
+  "mods": [
+    {
+      "stat": "haste",
+      "mode": "MULT",
+      "amount": 40
+    }
+  ]
+}

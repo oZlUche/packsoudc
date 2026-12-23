@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_ajahs"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_6yi4j"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_auie1"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_yng36"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_hbexm"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_1i4io"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_0vjxe"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_4wsx3"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="9_plxwa"]
+
+[sub_resource type="Resource" id="Resource_0evgo"]
+script = ExtResource("1_ajahs")
+mode = 1
+amount = 35.0
+
+[sub_resource type="Resource" id="Resource_mlrfw"]
+script = ExtResource("1_ajahs")
+stat = &"haste"
+mode = 1
+amount = -8.0
+
+[sub_resource type="Resource" id="Resource_3hpgh"]
+script = ExtResource("3_auie1")
+grant_cells = Array[Vector2i]([Vector2i(0, -1)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_mods = Array[ExtResource("1_ajahs")]([SubResource("Resource_0evgo"), SubResource("Resource_mlrfw")])
+
+[sub_resource type="Resource" id="Resource_oym86"]
+script = ExtResource("8_4wsx3")
+
+[resource]
+script = ExtResource("7_0vjxe")
+id = &"lead_bob"
+display_name = "铅坠"
+display_names = {
+"en": "Lead Bob"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_oym86")
+rarity = 1
+weight = 6
+tags = Array[StringName]([&"trinket", &"heavy"])
+material = "metal"
+adjacency = SubResource("Resource_3hpgh")

@@ -21,6 +21,8 @@
 class_name DragLayer
 extends Control
 
+## TECH-FOLD-01：拖着一只普通矩形包时转了一下
+signal plain_bag_turned
 signal drag_started(uid: int)
 signal drag_finished(uid: int, dropped: bool)
 ## P07-1U：单件从容器里拿起、还没拿走的那一刻（东西还在源容器里）。只是通知，不改拿起流程
@@ -387,6 +389,8 @@ func rotate_dragged(step: int = 1) -> void:
 	_grab_cell.x = clampi(_grab_cell.x, 0, maxi(0, box.x - 1))
 	_grab_cell.y = clampi(_grab_cell.y, 0, maxi(0, box.y - 1))
 	AudioHub.play(&"bag.rotate")     # 206
+	if BagFold.bag_why(_inst) == "":
+		plain_bag_turned.emit()     # TECH-FOLD-01
 	# 测试里本控件不在场景树内，取不到鼠标；那时由调用方自行刷新预览
 	if is_inside_tree():
 		update_preview(get_global_mouse_position())

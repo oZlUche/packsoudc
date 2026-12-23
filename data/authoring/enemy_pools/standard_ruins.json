@@ -313,6 +313,24 @@
       ]
     },
     {
+      "enemy": "coin_snatcher",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "tally_man",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "door_jammer",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
       "enemy": "spear_charger",
       "kinds": [
         "ruins",

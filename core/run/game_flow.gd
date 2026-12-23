@@ -418,6 +418,8 @@ func _migrate_pantheon() -> void:
 	if meta.flag(Pantheon.TEMPLES_MIGRATED) == 0:     # 396：节点开神那一版能选的神算解锁了
 		Pantheon.migrate_temples(meta)
 		dirty = true
+	if FactionGifts.sync(meta, items):     # GIFT-01：换表前的档 —— 万神院按现有声望一次补齐
+		dirty = true
 	if dirty and writable():
 		save_meta()
 
@@ -1373,6 +1375,12 @@ func writable() -> bool:
 
 
 #region 局外科技（110）
+## TECH-FOLD-01：记一件做过的事，第一次就存档
+func note_deed(id: StringName) -> void:
+	if meta != null and meta.note_deed(id):
+		save_meta()
+
+
 ## 按 id 找科技定义；没有 null
 func tech_of(id: StringName) -> TechDef:
 	return TechService.find(tech_defs, id)
@@ -1605,7 +1613,8 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 ## P05-4 单槽刷新（[AffixRefresh]）：付费重抽仓库里 [param uid] 的第 [param at] 位。[param quote] = 玩家看到的报价指纹（[method AffixRefresh.plan]）。
 ## 返回空串 = 已付费、待选已存盘（[member MetaState.process_pending]）；否则原因，什么也没动。
 ## 同一请求再交一次（双击、读档重交）：返回空串，沿用已存待选，不重抽不重扣。存盘失败：钱、尘、锁位、操作号、待选、目标词条回到提交前
-func refresh_affix(uid: int, at: int, quote: String) -> String:
+## FACTION-05：[param twin] = 用上【对照试验】
+func refresh_affix(uid: int, at: int, quote: String, twin := false) -> String:
 	if meta == null:
 		return UiText.t("refresh.no_item")
 	var pend := meta.process_pending
@@ -1615,13 +1624,97 @@ func refresh_affix(uid: int, at: int, quote: String) -> String:
 		return ""
 	var inst := meta.warehouse.get_item(uid)
 	var keep := _refresh_snapshot(inst)
-	var why := AffixRefresh.submit(meta, uid, at, quote, items)
+	var why := AffixRefresh.submit(meta, uid, at, quote, items, ItemAffixes.rules(), twin)
 	if why != "":
 		return why
 	if save_meta():
 		return ""
 	_refresh_restore(inst, keep)
 	return UiText.t("refresh.save_failed")
+
+
+#region 营地陈列室（GALLERY-01）
+const GalleryLog := preload("res://core/meta/gallery_log.gd")
+## 这一局结算时能做成雕像的（[method GalleryLog.candidates]）：结算页列出来挑
+var statue_options: Dictionary = {}
+
+
+## 打赢过任意一张图的核心才有这一页
+func gallery_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
+
+
+## 结算页给不给「做成雕像」
+func statue_open() -> bool:
+	return gallery_listed() and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
+			and not (statue_options.get("items", []) + statue_options.get("enemies", [])).is_empty()
+
+
+## 把 [param from]（[member statue_options] 里的一个）做成雕像。空串 = 做好、付了钱、存上了；存不上全退回去
+func make_statue(from: Dictionary) -> String:
+	if not statue_open():
+		return UiText.t("gallery.failed")
+	var price: int = meta.gallery.cost()
+	if meta.funds < price:
+		return UiText.t("gallery.poor") % price
+	var replay := _statue_replay(from)
+	var why := _gallery_step(func() -> bool:
+		var s: Dictionary = meta.gallery.make(from)
+		if s.is_empty():
+			return false
+		if replay != "":
+			s["replay"] = replay
+		return meta.spend_funds(price) if price > 0 else true)
+	if why != "" and replay != "":
+		RunReplays.wipe(gallery_dir(replay))
+	return why
+
+
+## 敌人雕像把那一场的回放另存一份（对局的回放簿开下一局就清）。返回放在哪个目录；没有回放的返回空
+func _statue_replay(from: Dictionary) -> String:
+	if from["kind"] != MetaState.Gallery.ENEMY or replays_dir() == "":
+		return ""
+	for row in RunReplays.list(replays_dir()):
+		if bool(row.get("won", false)) and String((row.get("enemy_content", {}) as Dictionary).get("enemy", "")) == from["ref"]:
+			var key := String(from["run"]).validate_filename()
+			return key if RunReplays.save_copy(String(row["path"]), gallery_dir(key)) else ""
+	return ""
+
+
+func gallery_dir(key: String) -> String:
+	return "%s/%d/gallery/%s" % [slots.root, slot, key] if slots != null else ""
+
+
+## 在地台上摆（换位置、转向）
+func place_statue(id: int, at: Vector2i, rot: int) -> String:
+	return _gallery_step(func() -> bool: return meta.gallery.place(id, at, rot))
+
+
+## 从柜里拿出来，自己找空位
+func put_statue(id: int) -> String:
+	var spot: Dictionary = meta.gallery.find_spot(meta.gallery.statue(id))
+	return place_statue(id, spot["at"], spot["rot"]) if not spot.is_empty() else UiText.t("gallery.full")
+
+
+func shelve_statue(id: int) -> String:
+	return _gallery_step(func() -> bool: return meta.gallery.shelve(id))
+
+
+## 做一步、当场存盘；存不上退回去
+func _gallery_step(step: Callable) -> String:
+	var keep: Dictionary = meta.gallery.to_dict()
+	var funds := meta.funds
+	if not step.call():
+		meta.gallery = MetaState.Gallery.from_dict(keep, false)
+		return UiText.t("gallery.failed")
+	if save_meta():
+		meta.changed.emit()
+		return ""
+	meta.gallery = MetaState.Gallery.from_dict(keep, false)
+	meta.funds = funds
+	meta.changed.emit()
+	return UiText.t("gallery.failed")
+#endregion
 
 
 #region 收藏家的营地宝库（VAULT-01）
@@ -1685,12 +1778,12 @@ func _vault_step(step: Callable, got: Array[ItemInstance] = []) -> String:
 
 
 ## P05-4：选「换用新词条」（[param take_new]）或「保留原词条」。核验操作号、物品、快照；写失败回到原待选（留旧不退费、不解锁）
-func choose_refresh(op: int, take_new: bool) -> String:
+func choose_refresh(op: int, take_new: bool, alt := false) -> String:
 	if meta == null:
 		return UiText.t("refresh.no_pending")
 	var inst := AffixRefresh.pending_target(meta)
 	var keep := _refresh_snapshot(inst)
-	var why := AffixRefresh.choose(meta, op, take_new, items)
+	var why := AffixRefresh.choose(meta, op, take_new, items, alt)
 	if why != "":
 		return why
 	if save_meta():
@@ -1706,7 +1799,7 @@ func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
 		if it != null and (it.state.has(AffixRefresh.HOLD_KEY) or it.state.has(AffixRefresh.GUARD_KEY)):
 			holds[it.uid] = {"hold": it.state.get(AffixRefresh.HOLD_KEY), "guard": it.state.has(AffixRefresh.GUARD_KEY), "has": it.state.has(AffixRefresh.HOLD_KEY)}
 	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
-		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds}
+		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds, "perks": meta.commissions.perks.duplicate(true)}
 
 
 func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
@@ -1714,6 +1807,7 @@ func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
 	meta.dust = int(keep["dust"])
 	meta.process_ops = int(keep["ops"])
 	meta.process_pending = keep["pending"]
+	meta.commissions.perks = keep["perks"]
 	if inst != null:
 		inst.state = keep["state"]
 	var holds: Dictionary = keep.get("holds", {})
@@ -2549,6 +2643,15 @@ func abandon_commission(id: StringName) -> bool:
 	return ok
 
 
+## JOINT-01：手头的联合委托在这趟的图上办不成，免费换一张普通纸条
+func swap_commission(id: StringName) -> bool:
+	var ok := JointNotes.swap(meta, id)
+	if ok:
+		save_meta()
+		meta.changed.emit()
+	return ok
+
+
 ## 铁匠铺打成了：正停在「打这张配方」那一步、接单时选的就是它的委托记一次（这一件的 uid 去重）
 func _credit_forge(id: StringName, made: ItemInstance) -> void:
 	if meta == null or made == null:
@@ -2596,9 +2699,12 @@ func _merge_commissions() -> void:
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
 	if not mod.paused and result.is_extracted():
 		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+	var lacking := mod.tracked.map(func(row: Dictionary) -> String: return String(row["id"])).filter(func(cid: String) -> bool: return mod.trip_lacking(StringName(cid)))
 	if not mod.paused:
 		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
+	for cid: String in lacking:     # JOINT-01：图上没有要去的地方，回营能免费换
+		JointNotes.mark_stuck(meta.commissions, StringName(cid))
 	last_commissions["rows"] = mod.rows.duplicate(true)
 	last_commissions["tracked"] = mod.tracked.duplicate(true)
 #endregion
@@ -2912,6 +3018,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.store_enabled = preset == null and loadout == null and character != null
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
+		state.starting_faith = faith     # SCENE-01
 		state.loft_learned = meta != null and meta.loft_learned
 		state.ice_road_learned = meta != null and meta.ice_road_learned
 		state.bunkhouse_learned = meta != null and meta.bunkhouse_learned
@@ -3002,6 +3109,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
+	GalleryLog.on_depart(state)     # GALLERY-01：出征墙挂的就是这一刻的背包
 	if not _checkpoint_departure(state):
 		_reset_run()
 		meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
@@ -3645,6 +3753,46 @@ func retreat_battle() -> String:
 	return ""
 
 
+## ESCAPE-BAG-01：扔掉逃生袋（[method EscapeBag.throw]）：扔成了存一次，然后往下走。返回空串 = 扔成了，否则是玩家看的原因
+func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := EscapeBag.throw(run, bag_uid, effect, target, key)
+	if why != "":
+		return EscapeBag.reason_text(run, why, bag_uid)
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
+## SCENE-01：救援短链这一步（接包裹 / 交包裹）。返回空串 = 做了，否则是玩家看的原因
+func rescue_step() -> String:
+	var act := RescueParcel.action(run) if run != null else ""
+	return _scene_done(RescueParcel.tx(RescueParcel.take(run) if act == "take" else RescueParcel.give(run))) if run != null else UiText.t("log.no_run")
+
+
+## SCENE-01：在失火的神坛提前改信（用掉这一趟唯一一次）
+func shrine_convert(god: StringName) -> String:
+	return _scene_done(ShrineFire.tx(ShrineFire.convert_to(run, god))) if run != null else UiText.t("log.no_run")
+
+
+## SCENE-01：救下失火的神坛里那件材料，留着改信
+func shrine_save() -> String:
+	return _scene_done(ShrineFire.tx(ShrineFire.save_goods(run))) if run != null else UiText.t("log.no_run")
+
+
+func _scene_done(why: String) -> String:
+	if why != "":
+		return why
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
 ## COLLECTOR-07：收藏家凭贵宾通行证花钱绕行（敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
 func collector_detour() -> String:
 	if run == null:
@@ -4158,11 +4306,13 @@ func _settle_run() -> void:
 		var map_id := parcel_map()
 		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
 			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
+		statue_options = GalleryLog.candidates(run, result, items, enemies)     # GALLERY-01：入账会给道具换编号，先算
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
 				RunSave.remove(save_path)
 			return
+		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
 		if run != null and run.loft.get("entered", false):

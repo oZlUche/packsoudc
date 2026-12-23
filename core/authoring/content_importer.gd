@@ -1109,6 +1109,22 @@ static func import_faction(data: Dictionary, ctx: Context, report: ImportReport)
 			report.error("gift_pool[%d]" % i, "要写 funds、item 或 tag")
 		elif gid != &"" and not ctx.items.is_empty() and not ctx.items.has(gid):
 			report.error("gift_pool[%d].item" % i, "找不到道具 '%s'" % gid)
+	for i in def.gift_rows.size():     # GIFT-01：回礼新表 —— 三列权重、给的东西都认得、抽得出那么多种
+		var row := def.gift_rows[i]
+		var at := "gift_rows[%d]" % i
+		var ws: Variant = row.get("weights", null)
+		if not (ws is Array and (ws as Array).size() == FactionGifts.BAND_FROM.size() and (ws as Array).all(func(x: Variant) -> bool: return (x is int or x is float) and float(x) >= 0.0)):
+			report.error(at + ".weights", "要写三个非负的数")
+		if String(row.get("id", "")) == "" or String(row.get("name", "")) == "":
+			report.error(at, "要写 id 和 name")
+		var from: Array = row.get("from", [])
+		if int(row.get("pick", 0)) > from.size() or (int(row.get("pick", 0)) <= 0 and not from.is_empty()):
+			report.error(at + ".pick", "要在 1 到 from 的种数之间")
+		if (row.get("items", {}) as Dictionary).is_empty() and from.is_empty() and int(row.get("funds", 0)) <= 0:
+			report.error(at, "要写 items、from 或 funds")
+		for id in (row.get("items", {}) as Dictionary).keys() + from:
+			if not ctx.items.is_empty() and not ctx.items.has(StringName(String(id))):
+				report.error(at, "找不到道具 '%s'" % id)
 	for k in def.facilities:
 		if not Commissions.opens_known(StringName(String(k))):
 			report.error("facilities", "不认识的设施 '%s'（只认 %s）" % [k, ", ".join(Commissions.FACILITIES + Commissions.FEATURES)])
@@ -2329,6 +2345,13 @@ static func import_tech(data: Dictionary, ctx: Context, report: ImportReport) ->
 	for i in def.requires.size():
 		if def.requires[i] == def.id:
 			report.error("requires[%d]" % i, "前置不能是自己")
+	for id in def.needs:     # TECH-FOLD-01
+		if not (def.needs[id] is int or def.needs[id] is float) or int(def.needs[id]) < 1 or float(def.needs[id]) != floorf(float(def.needs[id])):
+			report.error("needs.%s" % id, "级数得是正整数")
+		else:
+			def.needs[id] = int(def.needs[id])
+	if def.deed != &"" and not TechDef.DEEDS.has(def.deed):
+		report.error("deed", "没有这件要做的事：%s（可用 %s）" % [def.deed, ", ".join(TechDef.DEEDS)])
 	check_text_refs(def.description, "description", ctx, report)
 	# 118：每级给一条局外 buff —— 条数等于级数，每条得存在且是局外（META）的
 	if def.effect is TechRunBuff:
@@ -2355,6 +2378,10 @@ static func validate_techs(ctx: Context, report: ImportReport) -> void:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 不存在" % d.requires[i])
 			elif (ctx.techs[d.requires[i]] as TechDef).tree != d.tree:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 在另一棵树上（两棵树互不做前置）" % d.requires[i])     # 319
+		for id in d.needs:     # TECH-FOLD-01：条件里的科技得有、级数够
+			var other := ctx.techs.get(StringName(String(id)), null) as TechDef
+			if other == null or other.max_level() < int(d.needs[id]):
+				report.error("techs/%s.needs.%s" % [d.id, id], "没有这项科技，或者它没有 %d 级" % int(d.needs[id]))
 	var loop := TechService.cycle_members(defs)
 	if not loop.is_empty():
 		report.error("techs", "科技的前置成环：%s" % ", ".join(loop))
@@ -3386,6 +3413,8 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 		report.error("bag_entrust_uses", "远程托付次数不能为负")     # P06-1
 	if def.bag_homing and not def.is_unique():
 		report.error("bag_homing", "回包架的包要带 unique（每档唯一、不卖、不当材料）")     # P06-2
+	if def.bag_escape and not def.is_bag:
+		report.error("bag_escape", "只有包能当逃生袋")     # ESCAPE-BAG-01
 	if not def.haul.is_empty():     # BAG-HAUL-01
 		var hk := String(def.haul.get("kind", ""))
 		if not HaulRelief.KINDS.has(hk):
