@@ -18,9 +18,8 @@ static func _chapter() -> ChapterDef:
 	return load("res://data/chapters/sunken_mine.tres") as ChapterDef
 
 
-@warning_ignore("integer_division")
 static func _extract_rows(rows: int) -> Array:
-	return [1, maxi(2, rows / 2)]
+	return [1, maxi(2, floori(rows / 2.0))]
 
 
 static func run_scales(t: TestCase) -> void:
