@@ -212,6 +212,10 @@ func _sync_station() -> void:
 		if not order.is_empty():
 			tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
+		if not _run.loft.is_empty():     # HIDDEN-02
+			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))
+			if loft_tag != "":
+				tags[int(_run.loft.node)] = loft_tag
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -255,6 +259,64 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	var line := UiText.t("chill.warmer") % Names.of(inst.def)
 	_note("　" + line)
 	_hud_host.notice(line, true)
+
+
+#region HIDDEN-02 停摆夹层
+var _loft_button: Button = null
+var _loft_told := false
+var _loft_shade: Control = null     # 夹层窗那一层；认它不认名字（旧的一层还没释放时会撞名）
+var _loft_box: StillLoftBox = null
+
+
+## 认出入口的那一刻说一句线索；站在入口上亮出进门的键；人在里面、地图上又空着，窗就开着
+func _sync_loft() -> void:
+	if _loft_button == null:
+		_loft_told = _run.loft.found and (_run.loft_learned or _run.loft.entered)
+		_loft_button = _button(StillLoftBox.enter_text(), func() -> void: loft_do(&"enter"), 20)
+		_loft_button.name = "StillLoft"
+		add_child(_loft_button)
+		_loft_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_loft_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_loft_button.offset_top = -130
+		_loft_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	if _run.loft.found and not _loft_told and free:
+		_loft_told = true
+		_say(StillLoftBox.clue())
+		_note("　" + StillLoftBox.clue())
+		_hud_host.notice(StillLoftBox.clue())
+		_sync_station()
+	_loft_button.visible = free and StillLoft.can_enter(_run)
+	if free and StillLoft.inside(_run):
+		_open_loft()
+
+
+func _open_loft() -> void:
+	_confirm = _shade(0.7, true)
+	_loft_shade = _confirm
+	var panel := _modal_panel(StillLoftBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_loft_box = StillLoftBox.new()
+	_loft_box.setup(_run, func(act: StringName, arg: int) -> void: loft_do(act, arg))
+	panel.content.add_child(_loft_box)
+
+
+func loft_box() -> StillLoftBox:
+	return _loft_box if _confirm != null and _confirm == _loft_shade else null
+
+
+func loft_do(act: StringName, arg: int = 0) -> bool:
+	if act == &"enter" and not (_map_available() and _coach == null):
+		return false
+	if loft_box() != null:
+		cancel_extract()     # 先收窗：挑了东西要让位给战利品屏，还在里面的话下面当场再开
+	var ok := flow.loft_do(act, arg)
+	if ok and act in [&"enter", &"leave", &"wind"] and is_inside_tree():
+		_after_move()     # 记号、倒计时、撤离点关没关都重读
+	if is_inside_tree() and StillLoft.inside(_run) and _map_available():
+		_open_loft()
+	return ok
+#endregion
 
 
 func _init_field_rest() -> void:
@@ -571,6 +633,8 @@ func _process(_delta: float) -> void:
 			_magus_lamp_button.visible = _magus_lamp_ready()
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
+	if _run != null and not _run.loft.is_empty():
+		_sync_loft()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -1981,6 +2045,8 @@ func node_tip_text(id: int) -> String:
 	var library := preload("res://ui/game/inverted_library_view.gd").label(_run.library, id, true)
 	if library == "":
 		library = preload("res://ui/game/supply_race_view.gd").label(_run,id,true)
+	if library == "":
+		library = StillLoftBox.label(_run, id, true)     # HIDDEN-02
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报

@@ -2724,6 +2724,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.store_enabled = preset == null and loadout == null and character != null
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
+		state.loft_learned = meta != null and meta.loft_learned
 		state.pick_spawn(spawn_id)
 	var before := meta.to_dict()
 	var note_count := _notes.size()
@@ -3916,6 +3917,8 @@ func _settle_run() -> void:
 			return
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
+		if run != null and run.loft.get("entered", false):
+			meta.loft_learned = true     # HIDDEN-02
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -4222,6 +4225,32 @@ func use_hourglass_station() -> bool:
 	if screen != Screen.MAP or run == null or not HourglassStation.activate(run):
 		return false
 	save()
+	return true
+
+
+## HIDDEN-02 停摆夹层：进门、走一格、拨钟、挑零件、原路出去、从出口走。每一下当场存档，读档不能反悔
+func loft_do(act: StringName, arg: int = 0) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = StillLoft.enter(run)
+		&"walk":
+			ok = StillLoft.walk(run, arg)
+		&"wind":
+			ok = StillLoft.wind(run)
+		&"take":
+			ok = StillLoft.take(run, arg)
+		&"leave":
+			ok = StillLoft.leave(run)
+		&"depart":
+			ok = StillLoft.depart(run)
+	if not ok:
+		return false
+	save()
+	if act in [&"take", &"depart"]:
+		_flush()
 	return true
 
 
@@ -4791,6 +4820,7 @@ func _flush() -> void:
 		# 087（作者定）：BOSS 倒下、战利品收完 → 直接撤离结算
 		_show_result()
 		return
+	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	save()     # 166：这个点的事看完回到地图再存一次（不然在点上拿的东西，退出再进会回到进点之前）；传送落地的那个点也在这里存上
 	_go(Screen.MAP)
 
