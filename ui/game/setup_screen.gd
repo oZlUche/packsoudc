@@ -436,7 +436,9 @@ func _build_character_page() -> Control:
 	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
 	_spec_picker.custom_minimum_size.x = SPEC_W
 	_spec_picker.picked.connect(choose_specialty)
-	_add_bar(BAR_SPECIALTY, _bar_paper(_spec_picker))
+	var spec_paper := _bar_paper(_spec_picker)
+	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 44, 20, 28, 24)     # 左边的毛边要让开一点
+	_add_bar(BAR_SPECIALTY, spec_paper)
 	return _bar_col
 
 
@@ -913,13 +915,14 @@ func _fit_bars_beside_nav() -> void:
 		y += h + BAR_GAP
 
 
-## 三条的显隐与头上的大致信息
+## 各条的显隐与头上的大致信息
 func _sync_bars() -> void:
 	for id in _bars:
 		var b := _bars[id] as FoldBar
 		b.visible = bar_shown(id)
 		if not b.visible:
 			b.set_open(false)
+		b.set_head_h(_head_h())
 	_sync_bar_heads()
 	_fit_bars_beside_nav.call_deferred()
 
@@ -3151,15 +3154,21 @@ func _rebuild_card() -> void:
 	_build_preview(ch)
 
 
+func _bars_shown() -> int:
+	return _bars.keys().filter(func(id: StringName) -> bool: return bar_shown(id)).size()
+
+
+## 木牌头的高：四条都在时收矮
+func _head_h() -> float:
+	return FoldBar.HEAD_H if _bars_shown() < 4 else FoldBar.HEAD_H_TIGHT
+
+
 ## 383：第一屏角色那条展开后三栏能有多高 —— 设计高减页边、标题、右下按钮的位置、各条木牌头与间距；放得下就照原来的 [constant CARD_H]
 func body_room() -> float:
 	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
 	var title_h: float = _title.get_parent().get_combined_minimum_size().y if _title != null and _title.get_parent() != null else 0.0
-	var bars := 0
-	for id in [BAR_CHARACTER, BAR_MEAL, BAR_FAITH]:
-		if bar_shown(id):
-			bars += 1
-	return design_h - PAGE_MARGIN - NAV_ROOM - title_h - PAGE_SEP - bars * FoldBar.HEAD_H - (bars - 1) * BAR_GAP - FoldBar.BODY_GAP
+	var bars := _bars_shown()
+	return design_h - PAGE_MARGIN - NAV_ROOM - title_h - PAGE_SEP - bars * _head_h() - (bars - 1) * BAR_GAP - FoldBar.BODY_GAP
 
 
 ## 角色卡（中栏）定高：原来的 [constant CARD_H]，第一屏条数多了按 [method body_room] 收
