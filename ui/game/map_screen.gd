@@ -1987,6 +1987,9 @@ func node_tip_text(id: int) -> String:
 	var clue := parcel_tip(id)     # P06-4 r2：结案标记
 	if clue != "":
 		stash = clue if stash == "" else stash + "\n" + clue
+	var kit_mark := String(_view.kit_marks.get(id, ""))     # KIT-02
+	if kit_mark != "":
+		stash = kit_mark if stash == "" else stash + "\n" + kit_mark
 	var hunt := _hunter_tip(id)     # 134：站在这个点上、看得见的猎手输了会怎样（感知之后才说）
 	if hunt != "":
 		stash = hunt if stash == "" else stash + "\n" + hunt
@@ -2098,8 +2101,17 @@ func _refresh_hud() -> void:
 	_refresh_countdown()
 	_hud_host.refresh()
 	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
+	_refresh_kit_marks()
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
+
+## KIT-02：测距轮、足印拓板标出的点
+func _refresh_kit_marks() -> void:
+	var kits := KitModule.of(_run)
+	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
+		kits.tools.marked.connect(_refresh_kit_marks)
+	_view.kit_marks = kits.tools.marks() if kits != null else {}
+
 
 ## 092：地图上关闭中的撤离点的标记（倒计时那一行大字是读数组件 `countdown`，150）
 func _refresh_countdown() -> void:

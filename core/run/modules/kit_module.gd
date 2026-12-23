@@ -7,6 +7,7 @@
 ##   只能封本局拾取的（开局带入、店里买来的、配发的不能封）；同一家店不加价；同一件买回再卖、反复进出、存读都只加一次。
 ##   本图只有一家店时不掉落、不上架，已带着的悬停写「本图只有一家店」。
 ## 读价只用 [method ShopSession.sell_price_of]，不改报价算法。进度跟这一局的存档走（`modules.kits`）
+## KIT-02 的四件（测距轮、足印拓板、分光镜、抄经夹）在 [KitTools]，由这里持有、接线、存读。
 class_name KitModule
 extends RunModule
 
@@ -32,6 +33,8 @@ var seals_made: int = 0
 var seal_paid: int = 0
 ## 加过价的 uid（同一件只加一次）
 var seal_done: Array[String] = []
+## KIT-02 四件器具的账
+var tools := KitTools.new()
 var _wired_events: NodeEvents = null
 
 
@@ -47,15 +50,19 @@ func install(run: RunState) -> void:
 	if run == null:
 		return
 	_run = run
+	tools.bind(run)
 	if run.items != null:
-		run.items.set_run_hidden(seal_ids(run.items) if shop_count(run.map) <= 1 else [])
+		run.items.set_run_hidden((seal_ids(run.items) if shop_count(run.map) <= 1 else []) + tools.hidden_ids(run.items))
+	if run.travel != null and not run.travel.moved.is_connected(_on_moved):
+		run.travel.moved.connect(_on_moved)
 	if run.events != null and _wired_events != run.events:
 		_wired_events = run.events
 		run.events.shop_opened.connect(_on_shop_opened)
+		run.events.battle_finished.connect(_on_battle)
 
 
 func to_dict() -> Dictionary:
-	return {"sleeve_used": sleeve_used.duplicate(), "seals": seals.duplicate(true), "seals_made": seals_made, "seal_paid": seal_paid, "seal_done": seal_done.duplicate()}
+	return {"sleeve_used": sleeve_used.duplicate(), "seals": seals.duplicate(true), "seals_made": seals_made, "seal_paid": seal_paid, "seal_done": seal_done.duplicate(), "tools": tools.to_dict()}
 
 
 func restore(d: Dictionary) -> void:
@@ -68,18 +75,32 @@ func restore(d: Dictionary) -> void:
 	seal_done.clear()
 	for s in d.get("seal_done", []):
 		seal_done.append(String(s))
+	tools.restore(d.get("tools", {}) as Dictionary)
 
 
 func dispose() -> void:
 	if _wired_events != null and _wired_events.shop_opened.is_connected(_on_shop_opened):
 		_wired_events.shop_opened.disconnect(_on_shop_opened)
+	if _wired_events != null and _wired_events.battle_finished.is_connected(_on_battle):
+		_wired_events.battle_finished.disconnect(_on_battle)
+	if _run != null and _run.travel != null and _run.travel.moved.is_connected(_on_moved):
+		_run.travel.moved.disconnect(_on_moved)
 	_wired_events = null
 	if _run != null and _run.items != null:
 		_run.items.set_run_hidden([])
 	super()
 
 
-## 这件是哪种器具（"insulated_sleeve" / "seal_scale" / ""）
+func _on_moved(intent: MoveIntent, _first: bool) -> void:
+	if not paused and _run != null:
+		tools.on_moved(intent, _run.travel.last_fresh)
+
+
+func _on_battle(node: MapNode, _result: BattleResult, won: bool) -> void:
+	tools.on_battle(node, won)
+
+
+## 这件是哪种器具（"insulated_sleeve" / "seal_scale" / KIT-02 的四种 / ""）
 static func kind_of(def: ItemDef) -> String:
 	if def == null:
 		return ""
@@ -88,7 +109,7 @@ static func kind_of(def: ItemDef) -> String:
 		return SLEEVE
 	if s.begins_with(SEAL):
 		return SEAL
-	return ""
+	return KitTools.kind_of(def)
 
 
 #region 隔热餐套
@@ -252,7 +273,7 @@ func tip_line(inst: ItemInstance) -> String:
 	var rec := seal_of(inst)
 	if not rec.is_empty():
 		return UiText.t("kit.sealed_at") % int(rec.get("price", 0))
-	return ""
+	return tools.tip_line(inst)
 
 
 func _on_shop_opened(node: MapNode, session: ShopSession) -> void:

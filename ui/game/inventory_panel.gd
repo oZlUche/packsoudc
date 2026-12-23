@@ -508,6 +508,8 @@ func board_actions(uid: int) -> Array:
 			board_view.queue_redraw())
 		out.append(ItemActions.disable(seal_act, UiText.t(why)) if why != "" else seal_act)
 	out.append_array(field_actions(inst))
+	if kits != null and not kits.paused:
+		out.append_array(_tool_actions(kits.tools, inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -527,6 +529,52 @@ func field_actions(inst: ItemInstance) -> Array:
 			board_view.queue_redraw()))
 	if out.is_empty():
 		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), field.tip_line(inst)))
+	return out
+
+
+## KIT-02：测距轮按方向选一个相邻点、足印拓板拓脚下、挨着分光镜的晶石改属性
+func _tool_actions(tools: KitTools, inst: ItemInstance) -> Array:
+	var out := []
+	if not _run.board.has_item(inst.uid):
+		return out
+	match KitTools.kind_of(inst.def):
+		KitTools.WHEEL:
+			var why := tools.wheel_why()
+			if why != "":
+				return [ItemActions.disable(ItemActions.make(&"wheel", UiText.t("act.wheel").get_slice("：", 0).get_slice(":", 0), func(): pass), UiText.t(why))]
+			var dirs := _directions(tools.wheel_targets())
+			for id: int in dirs:
+				out.append(ItemActions.make(StringName("wheel_%d" % id), UiText.t("act.wheel") % dirs[id], func(): _tool_done(tools.sight(id) != &"")))
+		KitTools.PLATE:
+			var why := tools.plate_why()
+			var act := ItemActions.make(&"plate", UiText.t("act.plate"), func(): _tool_done(tools.rub() >= 0))
+			out.append(ItemActions.disable(act, UiText.t(why)) if why != "" else act)
+	for to in tools.prism_options(inst):
+		var act := ItemActions.make(StringName("prism_" + to), UiText.t("act.prism") % UiText.t("kit.star_" + to), func(): _tool_done(tools.set_prism(inst, to)))
+		out.append(ItemActions.disable(act, UiText.t("kit.prism_lane")) if tools.prism_lane(inst) < 0 else act)
+	return out
+
+
+## 用成了：背包重画（地图上的标记听 [signal KitTools.marked]）
+func _tool_done(ok: bool) -> void:
+	if ok:
+		board_view.queue_redraw()
+
+
+## 这些点各在脚下的哪个方向（按地图上画的位置）；同一方向有几个就编号
+func _directions(ids: Array[int]) -> Dictionary:
+	var out := {}
+	var layout := MapLayout.for_graph(_run.map)
+	if layout == null:
+		return out
+	var pos := layout.positions(_run.map, Rect2(Vector2.ZERO, layout.canvas_size(_run.map)))
+	var here: Vector2 = pos.get(_run.travel.current_id, Vector2.ZERO)
+	var seen := {}
+	for id in ids:
+		var octant := posmod(roundi(((pos.get(id, here) as Vector2) - here).angle() / (TAU / 8.0)), 8)
+		var word := UiText.t("kit.dir_" + ["e", "se", "s", "sw", "w", "nw", "n", "ne"][octant])
+		seen[word] = int(seen.get(word, 0)) + 1
+		out[id] = word if seen[word] == 1 else "%s %d" % [word, seen[word]]
 	return out
 
 

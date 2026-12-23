@@ -275,6 +275,7 @@ func retype(node: MapNode, type: StringName) -> void:
 	if node == null or not MapNodeTypes.has(type):
 		return
 	node.content["resolved_type"] = String(type)
+	node.content.erase(PEEKED)
 	node.content.erase("event")
 	node.content.erase("outcome")
 	# retype-enemy-keys: drop every key the old enemy wrote (spoils, build and the beast flag too), the stamps and the
@@ -304,11 +305,35 @@ func _reveal_exclude(node: MapNode) -> Array:
 	if pairs.is_empty():
 		return out
 	for nb in graph.neighbors(node.id):
-		var t := effective_type(graph.get_node(nb))
+		var t := StringName(String(graph.get_node(nb).content.get(PEEKED, effective_type(graph.get_node(nb)))))
 		for k in rules.random_weights:
 			if not out.has(StringName(k)) and MapNodeTypes.pair_forbidden(pairs, StringName(k), t):
 				out.append(StringName(k))
 	return out
+
+
+## 提前看过类别的随机点把看到的类别记在这个键里：走上去一定是它
+const PEEKED := "peeked_type"
+
+
+## 还没人知道是哪一类的随机点（没揭开、没走过、也没看过）
+static func is_unread(node: MapNode) -> bool:
+	return node != null and node.type == &"random" and not node.is_visited() and String(node.content.get("resolved_type", "")) == "" and not node.content.has(PEEKED)
+
+
+## 查看一个点的类别（KIT-02 测距轮、足印拓板；BAG-FIELD-01 折页图囊共用这一处）：只说揭开后是哪一类，里面有什么不造也不说。
+## 随机点看过就锁住类别（[param lock] = false 只算不锁）；别的点就是它自己的类别
+func peek(node: MapNode, lock: bool = true) -> StringName:
+	if node == null:
+		return &""
+	if node.type != &"random" or String(node.content.get("resolved_type", "")) != "":
+		return effective_type(node)
+	if node.content.has(PEEKED):
+		return StringName(String(node.content[PEEKED]))
+	var type := rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node)) if rules != null else &"battle"
+	if lock:
+		node.content[PEEKED] = String(type)
+	return type
 
 
 ## 随机点变成什么。记进内容里（`resolved_type`），是战斗就现造敌人
@@ -316,7 +341,8 @@ func reveal(node: MapNode) -> StringName:
 	var already := String(node.content.get("resolved_type", ""))
 	if already != "":
 		return StringName(already)
-	var type := rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node)) if rules != null else &"battle"
+	var type := peek(node, false)
+	node.content.erase(PEEKED)
 	node.content["resolved_type"] = String(type)
 	if type == &"battle" and not EnemyKit.has_enemy(node.content):
 		var built := _enemy_for(node, &"battle", _rng_for(node, "enemy"))
