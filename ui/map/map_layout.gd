@@ -16,6 +16,7 @@ const LAYOUTS := {
 	&"hourglass": "res://ui/map/lattice_map_layout.gd",
 	&"tower": "res://ui/map/lattice_map_layout.gd",
 	&"ford": "res://ui/map/lattice_map_layout.gd",
+	&"glade": "res://ui/map/glade_map_layout.gd",
 	&"line": "res://ui/map/line_map_layout.gd",
 }
 

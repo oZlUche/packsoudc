@@ -632,6 +632,10 @@ func line_color() -> Color:
 ## 作者 12-05 (1)：格阵把图上每一条路画成虚线（和局内同一个位置），每个点一个小圆点标出路口；不分类型、不画传送门
 func _draw_paths(ink: Color, width: float) -> void:
 	var pos := layout.positions(graph, canvas)
+	if layout is GladeMapLayout:     # MAP06-A：空地的圆斑和偏向小牌垫在路底下
+		var k := preview_zoom() * view_zoom
+		for b in (layout as GladeMapLayout).blobs(graph, canvas):
+			GladeMapLayout.draw_blob(self, canvas_to_view(b["center"]), float(b["radius"]) * k, b["bias"], k)
 	for e in graph.edges:
 		if e.is_portal() or not pos.has(e.from_id) or not pos.has(e.to_id):
 			continue
