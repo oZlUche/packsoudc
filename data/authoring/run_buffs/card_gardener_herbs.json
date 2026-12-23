@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_herbs",
+  "display_name": "辨草",
+  "display_names": {
+    "en": "Keen Eye"
+  },
+  "tags": [
+    "card_gardener_herbs"
+  ]
+}

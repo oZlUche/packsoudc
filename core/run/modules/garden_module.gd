@@ -189,6 +189,7 @@ func eat_dish(inst: ItemInstance) -> Dictionary:
 			e["left"] = int(e["left"]) + GardenerCook.DRINK_STEPS
 	_run.board.remove(inst.uid)
 	dishes.append(e)
+	GardenerCards.on_eat(_run)     # GARDENER-03
 	if bool(e.get("herb", false)):
 		var by_herb := _medicate()
 		if by_herb != &"":
@@ -212,6 +213,7 @@ func take(inst: ItemInstance) -> Dictionary:
 	_run.board.remove(inst.uid)
 	var cured := _medicate()
 	GardenerSeeds.save_from(_run, inst.def)
+	GardenerCards.on_eat(_run)     # GARDENER-03
 	_run.refresh_encumbrance()
 	garden_changed.emit()
 	return {"ok": true, "cured": cured}
@@ -296,7 +298,7 @@ func finish(spec: CombatantSpec) -> void:
 		if on:
 			spec.set_rules.append(_half_heal())
 	if has_special("rice"):
-		spec.first_cost_pct = GardenerCook.RICE_PCT
+		spec.first_cost_pct = 100 - roundi((100 - spec.first_cost_pct) * (100 - GardenerCook.RICE_PCT) / 100.0)     # 和【配菜】相乘
 
 
 static func _half_heal() -> AbilityRule:

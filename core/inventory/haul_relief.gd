@@ -72,11 +72,14 @@ static func return_half(board: ItemContainer) -> int:
 		return 0
 	var g := board as GridInventory
 	var cut := cuts(g)
+	var garden := g.garden_view()     # GARDENER-03：围住的已经不计重，这里不再减一遍
 	var sum := 0
 	for bag: ItemInstance in g.items():
 		if not bag.def.is_bag or kind_of(bag.def) != RETURN:
 			continue
 		for uid in g.contents_of(bag.uid):
+			if (garden.get("exempt", {}) as Dictionary).has(uid):
+				continue
 			var it := g.get_item(uid)
 			sum += maxi(0, ItemWeight.of_in(it, g) - int((cut.get(uid, {}) as Dictionary).get("cut", 0)))
 	return floori(sum / 2.0)

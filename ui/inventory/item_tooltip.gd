@@ -281,6 +281,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
 	if PackBags.kind_of(inst.def) != "":
@@ -507,7 +508,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, ItemWeight.of_in_scaled(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - int(HaulRelief.cut_of(board, inst.uid).get("cut", 0)))]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else [])]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）

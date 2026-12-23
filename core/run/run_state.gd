@@ -306,6 +306,8 @@ var theft_settlement: Dictionary = {}
 var andreus_ten: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
 var exhibit: Dictionary = {}
+## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
+var gardener: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
 var gallery: Dictionary = {}
 const GalleryLog := preload("res://core/meta/gallery_log.gd")
@@ -1221,6 +1223,7 @@ func install_modules() -> void:
 		install_module(m as RunModule)
 	if character_id == &"marcus":
 		install_module(MarcusVeteranModule.new())
+	GardenerCards.attach(self)     # GARDENER-03
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
@@ -1540,6 +1543,8 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
 	elif character_id == &"collector" and board != null:
 		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
+	elif character_id == GardenerCards.CHARACTER and board != null:
+		discount = GardenerCards.weight_relief(board, rules)     # GARDENER-03【篱笆】【轻装采收】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	var roots := RootModule.of(self)
 	if roots != null and board != null:
@@ -2389,6 +2394,8 @@ func _wire_events() -> void:
 			preload("res://core/run/brutus_road.gd").consume(self)
 			if me.brutus_grit_open > 0:
 				preload("res://core/run/brutus_grit_road.gd").consume(map.layout_meta)
+		elif character_id == GardenerCards.CHARACTER:
+			GardenerCards.consume(self)     # GARDENER-03【细嚼慢咽】
 		elif character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
 			# 编译也用于预览。只有真正进入指引目标的核心战才消费额外首攻。
@@ -2754,6 +2761,8 @@ func to_dict() -> Dictionary:
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
+	if not gardener.is_empty():
+		out["gardener"] = gardener.duplicate(true)
 	if not escape.is_empty():
 		out["escape_bag"] = escape.duplicate(true)     # ESCAPE-BAG-01
 	if not temp_issued.is_empty():
@@ -3288,6 +3297,7 @@ static func from_dict(
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
+	s.gardener = GardenerCards.read(d.get("gardener", {}))
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01
 	for f: Dictionary in s.gallery.get("fights", []):     # 秒数是小数：整秒读回来别变成整数
 		if f.has("sec"):

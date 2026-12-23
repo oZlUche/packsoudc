@@ -80,8 +80,17 @@ static func _around(board: GridInventory, mine: Dictionary, self_uid: int) -> Ar
 	return out
 
 
-## 因为搭桥镜而和 [param uid] 算相邻的道具；它没贴着镜子就是空。镜子自己不传
+## 和 [param uid] 算相邻、其实没有挨着的道具：搭桥镜连上的，加上园丁【连根】贴着同一丛作物的
 static func peers(board: GridInventory, uid: int) -> Array[int]:
+	var out := mirror_peers(board, uid)
+	for other: int in (board.garden_view().get("peers", {}) as Dictionary).get(uid, []):
+		if not out.has(other):
+			out.append(other)
+	return out
+
+
+## 因为搭桥镜而和 [param uid] 算相邻的道具；它没贴着镜子就是空。镜子自己不传
+static func mirror_peers(board: GridInventory, uid: int) -> Array[int]:
 	var mirror := active(board, MIRROR)
 	if mirror == null or mirror.uid == uid:
 		return [] as Array[int]
@@ -114,25 +123,36 @@ static func bridged(board: GridInventory, holder: ItemInstance, marker_cells: Ar
 	return peers(board, holder.uid)
 
 
-## 界面高亮：搭桥镜新连上的 `[[给 / 收的一方 uid, 对方 uid, "grant" / "receive"]]`；本来就挨着的不列。
-## [param held] 给了 = 正拿着这件往 [param origin] 放（还没落下）：拿着镜子看它会搭起哪些，拿着别的看镜子会替它连上哪些，手上那件记 -1
+## 界面高亮：搭桥镜、园丁【连根】新连上的 `[[给 / 收的一方 uid, 对方 uid, "grant" / "receive"]]`；本来就挨着的不列。
+## [param held] 给了 = 正拿着这件往 [param origin] 放（还没落下）：拿着镜子看它会搭起哪些，拿着别的看镜子和那一丛会替它连上哪些，手上那件记 -1
 static func bridge_links(board: GridInventory, held: ItemDef = null, rot: int = 0, origin: Vector2i = Vector2i.ZERO) -> Array:
 	var out: Array = []
 	if board == null:
 		return out
-	var group: Array[int] = []
-	if held != null and held.id == MIRROR and active(board, MIRROR) == null:
-		group = _around(board, _cells_of(held, rot, origin), -1)
-	else:
-		var mirror := active(board, MIRROR)
-		if mirror == null:
-			return out
-		group = touching(board, mirror)
+	var cells := _cells_of(held, rot, origin) if held != null else {}
+	var mirror := active(board, MIRROR)
+	if held != null and held.id == MIRROR and mirror == null:
+		_group_links(out, board, _around(board, cells, -1), held, rot, origin, false)
+	elif mirror != null:
+		var group := touching(board, mirror)
+		if held == null or _around(board, cells, -1).has(mirror.uid):
+			if held != null:
+				group.append(-1)
+			_group_links(out, board, group, held, rot, origin, held != null and held.id != MIRROR)
+	var garden := board.garden_view()
+	for i in (garden.get("clusters", []) as Array).size():     # GARDENER-03【连根】
+		var group: Array[int] = []
+		group.assign(garden["touch"][i])
 		if held != null:
-			var cells := _cells_of(held, rot, origin)
-			if not _around(board, cells, -1).has(mirror.uid):
-				return out
+			if not _around(board, cells, -1).any(func(u: int) -> bool: return (garden["clusters"][i] as Array).has(u)):
+				continue
 			group.append(-1)
+		_group_links(out, board, group, held, rot, origin, held != null)
+	return out
+
+
+## 这一组两两算相邻，新连上了哪些。[param held_only] = 只要和手上那件有关的
+static func _group_links(out: Array, board: GridInventory, group: Array[int], held: ItemDef, rot: int, origin: Vector2i, held_only: bool) -> void:
 	for a in group:
 		var inst := board.get_item(a) if a != -1 else null
 		var def := inst.def if inst != null else held
@@ -142,14 +162,13 @@ static func bridge_links(board: GridInventory, held: ItemDef = null, rot: int = 
 		var near := touching(board, inst) if inst != null else _around(board, _cells_of(held, rot, origin), -1)
 		var facing := inst.rotation if inst != null else rot
 		for b in group:
-			if a == b or near.has(b) or (held != null and held.id != MIRROR and a != -1 and b != -1):
+			if a == b or near.has(b) or (held_only and a != -1 and b != -1):
 				continue
 			var other := board.get_item(b).def if b != -1 else held
-			if prof.has_grant() and is_all_round(def, facing, prof.grant_cells) and prof.grant_accepts(other):
+			if prof.has_grant() and is_all_round(def, facing, prof.grant_cells) and prof.grant_accepts(other) and not out.has([a, b, "grant"]):
 				out.append([a, b, "grant"])
-			if prof.has_receive() and is_all_round(def, facing, prof.receive_cells) and (AdjacencyProfile.accepts(prof.receive_filter, other) or (b != -1 and stands_in(board, board.get_item(b), prof.receive_filter))):
+			if prof.has_receive() and is_all_round(def, facing, prof.receive_cells) and (AdjacencyProfile.accepts(prof.receive_filter, other) or (b != -1 and stands_in(board, board.get_item(b), prof.receive_filter))) and not out.has([a, b, "receive"]):
 				out.append([a, b, "receive"])
-	return out
 
 
 ## 环心那件的 uid；空着、没有环 = 0

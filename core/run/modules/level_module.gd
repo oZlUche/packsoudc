@@ -948,6 +948,10 @@ func card_text(card_id: StringName) -> String:
 			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
 			if extra != "":
 				return role_text + " " + extra
+		if String(card_id).begins_with(GardenerCards.PREFIX):
+			var now := GardenerCards.now_text(_run, card_id)     # GARDENER-03
+			if now != "":
+				return role_text + " " + now
 		if String(card_id).begins_with("card_merchant_"):
 			var now := MerchantCards.now_text(_run, card_id)     # MERCHANT-02
 			if now != "":
@@ -1190,7 +1194,7 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 	if paused:
 		return
-	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer"]:
+	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer", GardenerCards.CHARACTER]:
 		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
 	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点

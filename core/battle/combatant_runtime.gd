@@ -46,6 +46,9 @@ var launcher: Dictionary = {}
 ## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
 var exhibit: Dictionary = {}
 var exhibit_state: Dictionary = {}
+## GARDENER-03：园丁的嫁接、荆棘、疏枝与这一场的计数（[code]core/battle/garden_battle.gd[/code]）
+var garden: Dictionary = {}
+var garden_state: Dictionary = {}
 var fired: Array[int] = []
 var brutus_recover := false
 var brutus_harden := false
@@ -60,7 +63,7 @@ var brutus_last := false
 var brutus_last_factor := 0  # 0 未越线；否则锁定定点独立倍率
 var unload_fp := 0
 var ration_pct := 0
-var first_cost_pct := 0     # GARDENER-02
+var first_cost_pct := 0     # GARDENER-02、GARDENER-03：用过一次就清零
 var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
@@ -180,6 +183,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.exhibit = spec.exhibit.duplicate(true)
+	rt.garden = spec.garden.duplicate(true)
 	rt.brutus_recover = spec.brutus_recover
 	rt.brutus_harden = spec.brutus_harden
 	rt.brutus_burn = spec.brutus_burn

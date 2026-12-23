@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_6gqs1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4o5b4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_oqi0r"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ejldr"]
+
+[resource]
+script = ExtResource("4_ejldr")
+id = &"card_gardener_stroll"
+display_name = "饭后赶路"
+display_names = {
+"en": "After-Meal Walk"
+}
+tags = Array[StringName]([&"card_gardener_stroll"])
