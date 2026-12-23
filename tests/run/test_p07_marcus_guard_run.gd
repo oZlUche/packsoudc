@@ -123,14 +123,12 @@ static func run_scope(t: TestCase) -> void:
 	t.check(P07MarcusGuardRun.applies(marcus) and not P07MarcusGuardRun.applies(brutus) and not P07MarcusGuardRun.applies(null), "只认马库斯")
 	var run := RunState.new()
 	run.character = marcus
+	P07MarcusGuardRun.start(run)
+	t.check(P07MarcusGuardRun.active(run), "马库斯：默认有")
 	P07MarcusGuardRun.start(run, true)
-	t.check(P07MarcusGuardRun.active(run), "马库斯 + 开关：有")
-	P07MarcusGuardRun.start(run, false)
-	t.check(not P07MarcusGuardRun.active(run), "开关关：没有")
-	P07MarcusGuardRun.start(run, true, true)
 	t.check(not P07MarcusGuardRun.active(run), "教程章：没有")
 	run.character = brutus
-	P07MarcusGuardRun.start(run, true)
+	P07MarcusGuardRun.start(run)
 	t.check(not P07MarcusGuardRun.active(run), "布鲁图斯：没有")
 	var spec := _def([_shield(2, 5.0), _shield(3, 5.0)], false)
 	P07MarcusGuardRun.attach(run, spec)

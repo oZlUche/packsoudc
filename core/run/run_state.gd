@@ -245,7 +245,7 @@ var temp_issued: Dictionary = {}
 var earth_events: Dictionary = {}
 ## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
 var earth_trial: Dictionary = {}
-## P07-L1-20：这一局有没有马库斯协防（出发时按候选开关定，[P07MarcusGuardRun]；旧局没有）
+## P07-L1-20：这一局有没有马库斯协防（出发时定，[P07MarcusGuardRun]；旧局没有这一键 = 原规则）
 var marcus_guard: bool = false
 ## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
 var earth_pref: Dictionary = {}

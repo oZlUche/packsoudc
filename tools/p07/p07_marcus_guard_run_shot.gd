@@ -1,5 +1,5 @@
 extends SceneTree
-## P07-L1-20 A2 截图（隔离存档 `user://p07_marcus_guard_run_shot_*`，候选开关「马库斯协防」在本工具里打开）：马库斯第 1 趟 →
+## P07-L1-20 A2 截图（隔离存档 `user://p07_marcus_guard_run_shot_*`，协防默认生效）：马库斯第 1 趟 →
 ## 1 背包：一面圆盾，棋盘下「协防 · 格挡 5 · 原规则 5」→ 2 再放一面：「协防 · 格挡 7 · 原规则 5」→ 3 停在那一行上的明细窗 →
 ## 4 走到最近的、会直接打中人的普通战斗点，战前页自己那列棋盘下同一行 → 5 开战，回放停在第一次挡下的那一刻，「格挡」格的悬浮窗写主盾、副盾折算、生效。
 ##     xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_marcus_guard_run_shot.gd -- <outdir> [zh|en]
@@ -61,7 +61,6 @@ func _process(_d: float) -> bool:
 	if _f == 5:
 		_g = Formal.game(root, PREFIX)
 		_flow = _g.flow
-		_flow.settings.marcus_guard = true
 		_flow.meta.coach_seen.append("god_pick")
 		_flow.meta.coach_seen.append("free_mode_map")
 		UiText.lang = lang

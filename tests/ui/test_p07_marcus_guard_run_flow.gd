@@ -1,6 +1,6 @@
-## P07-L1-20 A1 正式出征（Godot 4.7.1，正式游戏场景，魔法废墟）：候选开关「马库斯协防」开着时，马库斯这一趟记上协防，
+## P07-L1-20 A1 正式出征（Godot 4.7.1，正式游戏场景，自由模式）：LIVE-MARCUS-01 起协防默认生效（开关已删），马库斯这一趟记上协防，
 ## 他编译出来的单位挂规则 —— 包里两面圆盾格挡 7（主盾全额 + 副盾 40%），生效编号是主盾；存档读回仍在。
-## 对照：开关关着、布鲁图斯、敌人都是原规则 5；出发后再拨开关不影响这一趟（下一趟才切换）
+## 对照：布鲁图斯、敌人都是原规则 5；旧档读回没有这一键 = 原规则打完这一趟
 extends RefCounted
 
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -13,10 +13,9 @@ static func _free(g: Node) -> void:
 	GameScreen._duel_min = Vector2.ZERO
 
 
-static func _go(root: Window, who: StringName, on: bool, keep := false) -> Array:
+static func _go(root: Window, who: StringName, keep := false) -> Array:
 	var g := Formal.game(root, PREFIX, keep)
 	var flow: GameFlow = g.flow
-	flow.settings.marcus_guard = on
 	flow.new_run()
 	var setup = g.base()
 	for i in setup._chapters.size():
@@ -42,8 +41,8 @@ static func _shield_count(run: RunState) -> int:
 
 
 static func frame_marcus(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-20 A1 · 正式出征：开关开着的马库斯这一趟有协防，两面圆盾格挡 7、生效编号是主盾；存档读回仍在；出发后关开关这一趟不变")
-	var got := _go(root, &"marcus", true)
+	t.begin("LIVE-MARCUS-01 · 正式出征：马库斯默认有协防，圆盾一面挡 5、两面挡 7（三面 9 见 test_live_marcus_01），生效编号是主盾；存档读回仍在")
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
@@ -52,14 +51,16 @@ static func frame_marcus(t: TestCase, root: Window) -> void:
 		_free(g)
 		return
 	t.check(run.marcus_guard, "这一趟记上协防")
+	var one := ItemInstance.create(flow.items.get_def(&"round_shield"))
+	run.board.try_add(one, true)
+	t.eq(CombatantRuntime.from_spec(run.compile_player(), 0).stat_int(BattleStats.BLOCK), 5, "一面圆盾：5")
+	run.board.remove(one.uid)
 	var rt := _two_shields(flow, run)
 	t.eq(_shield_count(run), 2, "包里两面圆盾")
 	t.check(rt.block_rule.is_valid(), "单位挂了协防规则")
 	t.eq(rt.stat_int(BattleStats.BLOCK), 7, "格挡 7（5 + 5×40%）")
 	var pick := rt.block_pick()
 	t.eq([String(pick.get("win_from", "")), int(pick.get("uid", -1)) == int(pick.get("main", -2))], ["group", true], "盾组胜出，生效编号 = 主盾")
-	flow.settings.marcus_guard = false
-	t.eq(CombatantRuntime.from_spec(run.compile_player(), 0).stat_int(BattleStats.BLOCK), 7, "出发后关开关：这一趟不变")
 	t.check(flow.save(), "局内存档")
 	_free(g)
 	var g2 := Formal.game(root, PREFIX, true)
@@ -73,18 +74,31 @@ static func frame_marcus(t: TestCase, root: Window) -> void:
 
 
 static func frame_off(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-20 A1 · 对照：开关关着的马库斯、开关开着的布鲁图斯都是原规则，两面圆盾格挡 5")
-	for row in [[&"marcus", false], [&"brutus", true]]:
-		var got := _go(root, row[0], row[1])
-		var g: Node = got[0]
-		var flow: GameFlow = got[1]
-		var run: RunState = got[2]
-		t.check(run != null, "%s 出发" % row[0])
-		if run != null:
-			t.check(not run.marcus_guard, "%s（开关 %s）：这一趟没有协防" % [row[0], row[1]])
-			var rt := _two_shields(flow, run)
-			t.eq([rt.block_rule.is_valid(), rt.stat_int(BattleStats.BLOCK)], [false, 5], "%s：原规则 5" % row[0])
-		_free(g)
+	t.begin("LIVE-MARCUS-01 · 对照：布鲁图斯原规则，两面圆盾格挡 5；旧档（没有协防这一键）读回照原规则打完这一趟")
+	var got := _go(root, &"brutus")
+	var g: Node = got[0]
+	var flow: GameFlow = got[1]
+	var run: RunState = got[2]
+	t.check(run != null, "布鲁图斯出发")
+	if run != null:
+		t.check(not run.marcus_guard, "布鲁图斯：这一趟没有协防")
+		var rt := _two_shields(flow, run)
+		t.eq([rt.block_rule.is_valid(), rt.stat_int(BattleStats.BLOCK)], [false, 5], "布鲁图斯：原规则 5")
+	_free(g)
+	got = _go(root, &"marcus")
+	g = got[0]
+	flow = got[1]
+	run = got[2]
+	t.check(run != null, "马库斯出发")
+	if run != null:
+		var d := run.to_dict()
+		d.erase("marcus_guard")     # 构造：转正前存下的旧局没有这一键
+		var old := RunState.from_dict(d, run.chapter, run.items, run.enemies, run.sets)
+		if old != null:
+			t.check(not old.marcus_guard, "旧局读回：没有协防")
+			var rt2 := _two_shields(flow, old)
+			t.eq([rt2.block_rule.is_valid(), rt2.stat_int(BattleStats.BLOCK)], [false, 5], "旧局：原规则 5，续玩正常")
+	_free(g)
 	Formal.FlowSupport.cleanup(PREFIX)
 
 
@@ -118,7 +132,7 @@ static func _first_block(me: CombatantSpec, foe: CombatantSpec) -> Dictionary:
 
 static func frame_preview(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-20 A2 · 背包棋盘下「协防 · 格挡 N · 原规则 M」随装备挪动刷新，停上去看主盾、副盾折算、生效；布鲁图斯没有这一行")
-	var got := _go(root, &"marcus", true)
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
@@ -150,7 +164,7 @@ static func frame_preview(t: TestCase, root: Window) -> void:
 	t.eq(run.board.get_item(a.uid) != null, true, "剩下那面还在原处")
 	panel.free()
 	_free(g)
-	var got2 := _go(root, &"brutus", true)
+	var got2 := _go(root, &"brutus")
 	var g2: Node = got2[0]
 	if got2[2] != null:
 		var p2 = InventoryPanelScript.new()
@@ -164,7 +178,7 @@ static func frame_preview(t: TestCase, root: Window) -> void:
 
 static func frame_battle(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-20 A2 · 真打一场（这一局地图上第一个会直接打中人的普通战斗点的真实敌人）：首次被直接打中时开协防挡得更多、记主盾；回放面板写格挡 7 与明细")
-	var got := _go(root, &"marcus", true)
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]

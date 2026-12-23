@@ -1,4 +1,4 @@
-## P07-L1-20：马库斯固有协防接进实战（本卡候选开关 [member GameSettings.marcus_guard] 开着才有，出发时定，旧局没有）。
+## P07-L1-20：马库斯固有协防接进实战（LIVE-MARCUS-01 起默认生效、开关已删；出发时定，教程章除外；旧局读回没有这一键 = 照原规则打完）。
 ##
 ## 规则只在 L2-19 的 [P07MarcusGuard]：有效、参战、正格挡的盾按实例成一组，主盾全额、副盾各 40%（先加后乘），
 ## 整组与独立来源（天生、临时、信仰层、不是盾的物品层）取高；平手照旧记独立来源。这里只做两件事：
@@ -19,10 +19,10 @@ static func applies(ch: CharacterDef) -> bool:
 	return ch != null and G.on_for(ch.id)
 
 
-## 出发这一刻定这一局有没有协防：开关开着、不是教程章、实际角色是马库斯
-static func start(run: RunState, trial: bool, tutorial: bool = false) -> void:
+## 出发这一刻定这一局有没有协防：不是教程章、实际角色是马库斯
+static func start(run: RunState, tutorial: bool = false) -> void:
 	if run != null:
-		run.marcus_guard = trial and not tutorial and applies(run.character)
+		run.marcus_guard = not tutorial and applies(run.character)
 
 
 ## 这一局的玩家单位要不要挂协防
