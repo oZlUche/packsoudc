@@ -389,6 +389,8 @@ func settle_guardian_reserve(ctx: BattleContext = null) -> int:
 	if amount <= 0:
 		return 0
 	return resources.change(key, amount, GuardianReserve.SETTLE_REASON)
+
+
 ## P07-L1-20：这一刻实际生效的格挡来源编号（盾组胜出 = 主盾；0 天生；−1 临时；没有层 = −999）。一次受击只记这一个
 func block_uid() -> int:
 	if block_rule.is_valid():
