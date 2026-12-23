@@ -97,6 +97,22 @@ static func run_real_paths(t: TestCase) -> void:
 	var c = NodeScreens._content()
 	var f := Support.flow(c, PREFIX + "_b")
 	var run := _begin(f, c)
+	var node := MapNode.new()
+	node.id = 950
+	node.type = &"search"
+	run.events._open_search(node)
+	var ss := run.events.current_search
+	ss.fixed_finds = [&"knife"] as Array[StringName]
+	ss.encounter_builder = Callable()
+	ss.search()
+	var dug: ItemInstance = null
+	for v in ss.haul().items():
+		if (v as ItemInstance).def.id == &"knife":
+			dug = v
+	t.check(dug != null, "真的翻出一把")
+	ss.leave()
+	if dug != null:
+		t.eq(String((run.item_sources[str(dug.uid)] as Dictionary)["source"]), "search", "搜索记了来源")
 	var corpse := GridInventory.new(Vector2i(6, 4), 900, false)
 	var drop := ItemInstance.create(run.items.get_def(&"knife"))
 	corpse.try_add(drop)
