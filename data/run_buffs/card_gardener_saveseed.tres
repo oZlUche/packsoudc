@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_mtbdl"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_8l0mp"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_r0re0"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_gkcbg"]
+
+[resource]
+script = ExtResource("4_gkcbg")
+id = &"card_gardener_saveseed"
+display_name = "留种"
+display_names = {
+"en": "Seed Saving"
+}
+tags = Array[StringName]([&"card_gardener_saveseed"])

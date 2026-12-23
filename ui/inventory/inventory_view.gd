@@ -840,7 +840,10 @@ func _draw() -> void:
 			tint = Color.WHITE
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
 		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
-		if ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
+		if GardenerSeeds.is_seed(item):     # GARDENER-02
+			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
+			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
+		elif ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, tint * ItemPainter.runs_tint(item), Transform2D.IDENTITY, ItemPainter.variant_of(item)):
 			if earth_stones.has(item.uid):
 				ItemPainter.draw_role_mask(self, item.def, item.rotation, anchor, cell_px, EarthHeaven.STONE, tint, ItemPainter.variant_of(item))     # 419：基石
 			elif earth_roles.has(item.uid):

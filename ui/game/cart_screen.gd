@@ -7,6 +7,7 @@ const WHY := {
 	MineCart.WHY_GONE: {"zh": "这件东西不在手上", "en": "You don't have that item"},
 	MineCart.WHY_MERCHANT: {"zh": "「%s」还没买下", "en": "You haven't bought \"%s\""},
 	MineCart.WHY_BAG: {"zh": "「%s」是包，不能装车", "en": "\"%s\" is a bag. It can't go in the cart."},
+	MineCart.WHY_RUN_ONLY: {"zh": "「%s」只在本趟有用，不能装车", "en": "\"%s\" is only useful during this run. It can't go in the cart."},
 	MineCart.WHY_COMMISSION: {"zh": "「%s」是委托要的东西，不能装车", "en": "\"%s\" is needed for a commission. It can't go in the cart."},
 	MineCart.WHY_BORROWED: {"zh": "「%s」是借来的，不能装车", "en": "\"%s\" is borrowed. It can't go in the cart."},
 	MineCart.WHY_KEPT: {"zh": "「%s」锁着或拿不下来，不能装车", "en": "\"%s\" is locked or can't be removed"},

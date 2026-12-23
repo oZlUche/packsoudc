@@ -617,6 +617,60 @@ cards = {
 "qual": true,
 "role_text": "猜大小揭晓后，可以把件数多算或少算1件，每手一次。换成猜中时，净赚最多是押金的一半。只改赌局，不改搜到的东西，押道具时不能用。从下一手起可用。"
 },
+"card_gardener_bounty": {
+"after": "card_gardener_saveseed",
+"also": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "移栽收获的每件作物，有25%的概率多给一份同种种子。每多选一次，概率再加25%，最多四次。"
+},
+"card_gardener_campfire": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "在背包旁开锅。放入1、2、3件食物，花1、2、3步做出一份料理。合上菜谱的可以带出，其余做成一格野炊料理，吃下后持续3、5、7步。"
+},
+"card_gardener_herbalist": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "可以直接服用药材作物，清除一个持续的负面效果。没有可清除的，就在下一场战斗生命首次降到一半时，恢复已损生命的25%。药材也能当蔬菜下锅。"
+},
+"card_gardener_resow": {
+"after": "card_gardener_saveseed",
+"also": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "首次选择一种方式：收获后在原地再种一轮，或把这一轮带到下一处空白地点种下。之后每多选一次，收获时包里的种子多长1步，最多四次。"
+},
+"card_gardener_saveseed": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每生吃、下锅或亲手移栽一件完整作物，得到一份同种种子。种子装在包里会慢慢长回原作物，也可以拿去移栽。"
+},
+"card_gardener_transplant": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "站在已经结清的空白地点，花1步种下一件完整作物或一份种子，再走3步成熟。回来搜索一次，得到1件原作物和1件其他作物。同一地点可以一直种。"
+},
+"card_gardener_woods": {
+"after": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "当前地图每有一处林地或农田，直接伤害和耐力回复各提高2%。没去过的林地、没收过的成熟农田算两处。"
+},
 "card_hp_flat": {
 "kind": "stat"
 },

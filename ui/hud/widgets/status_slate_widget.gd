@@ -92,6 +92,9 @@ func watch() -> Array[Signal]:
 	var fm := FoodModule.of(run)     # 458：吃下的食物
 	if fm != null:
 		out.append(fm.food_changed)
+	var gm := GardenModule.of(run)     # GARDENER-02：野炊料理、药效
+	if gm != null:
+		out.append(gm.garden_changed)
 	var spec := SpecialtyModule.of(run)     # FACTION-01
 	if spec != null:
 		out.append(spec.updated)
@@ -136,6 +139,13 @@ func status_rows() -> Array[Dictionary]:
 			if int(row["count"]) > 1:
 				nm += " ×%d" % int(row["count"])
 			out.append({"name": nm, "side": UiText.t("hud.slate_satiety") % int(row["left"]), "def": "\n".join([nm, Glossary.mods_text(row["mods"])] + (row["lines"] as Array)).strip_edges()})
+	var gm := GardenModule.of(run)     # GARDENER-02
+	if gm != null:
+		for d in gm.dishes:
+			var dish_name := Names.pick(d["name"], "")
+			out.append({"name": dish_name, "side": UiText.t("hud.slate_left") % int(d["left"]), "def": dish_name + "\n" + "\n".join(GardenerCook.lines(d))})
+		if gm.remedy:
+			out.append({"name": UiText.t("garden.remedy"), "side": "", "def": UiText.t("garden.remedy") + "\n" + UiText.t("garden.herb_heal")})
 	return out
 
 

@@ -1,0 +1,18 @@
+{
+  "id": "gardener_dish",
+  "display_name": "野炊料理",
+  "display_names": {
+    "en": "Campfire Dish"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "run_only",
+    "nature"
+  ]
+}

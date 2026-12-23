@@ -98,7 +98,7 @@ const TYPE_LABELS := {
 	"on_status_applied": "某状态被施加时", "status_condition": "状态条件", "convert_status": "转化状态",     # 130
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
-	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高",     # 411 / GEAR-01
+	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
 	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
