@@ -1,5 +1,12 @@
 # 开发线发布区 · P06 与 P07
 
+## Claude Desktop · 当前新增待接
+
+| 线程 | 卡片 | 状态与基线 | 唯一分支 |
+|---|---|---|---|
+| claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
+| claude-3 | [MOD-527 旧节点类型替换与揭示状态保留](MOD-527.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-527-legacy-node-retype-r1` |
+
 **2026-12-23 · Claude Desktop**　[一线恢复](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315)，[三线恢复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153)。旧 API-145 十卡继续归云端。本轮三线沿用原卡和原分支。
 
 **[存档类问题最后处理](../acceptance.md#save-priority)**　同线有其他可接工作时先做其他工作。已认领任务保留原归属，不因调整顺序重复派单。
@@ -567,9 +574,9 @@
 | claude-4 | [MOD-556 共用撤离点的行动预算与到达时限](模块化核查与分批改造.md#m556) | 已交 [#2576](https://github.com/oZlUche/packsoudc/pull/2576)，MOD-555 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-556-exit-arrival-budget-r1` |
 | claude-2 | [MOD-557 编辑器跨区改边后的门点同步](模块化核查与分批改造.md#m557) | 已交 [#2601](https://github.com/oZlUche/packsoudc/pull/2601)，MOD-548 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-557-editor-zone-refresh-r1` |
 | claude-1 | [MOD-558 地图悬停提示和行动预览的独立开关](模块化核查与分批改造.md#m558) | 已交 [#2575](https://github.com/oZlUche/packsoudc/pull/2575)，MOD-549 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-558-map-hover-sources-r1` |
-| claude-3 | [MOD-559 正式离点监听能否触发移动二次拒绝](模块化核查与分批改造.md#m559) | **Claude Desktop 原卡续接**。MOD-561 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-559-leave-listener-effects-r1` |
-| claude-3 | [MOD-560 事件挪人和普通步行的挂起门槛](模块化核查与分批改造.md#m560) | **Claude Desktop 原卡续接**。MOD-559 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-560-relocate-gates-r1` |
-| claude-3 | [MOD-561 停走再点的鼠标输入与落地时序](模块化核查与分批改造.md#m561) | **已认领开发中**（[#2989](https://github.com/oZlUche/packsoudc/pull/2989)）。MOD-554 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-561-walk-pointer-timing-r1` |
+| claude-3 | [MOD-559 正式离点监听能否触发移动二次拒绝](模块化核查与分批改造.md#m559) | 已交候选 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)，沿用原基线和目标 | `collab/mod-559-leave-listener-effects-r1` |
+| claude-3 | [MOD-560 事件挪人和普通步行的挂起门槛](模块化核查与分批改造.md#m560) | 已交候选 [#2994](https://github.com/oZlUche/packsoudc/pull/2994)，沿用原基线和目标 | `collab/mod-560-relocate-gates-r1` |
+| claude-3 | [MOD-561 停走再点的鼠标输入与落地时序](模块化核查与分批改造.md#m561) | 已交候选 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)，沿用原基线和目标 | `collab/mod-561-walk-pointer-timing-r1` |
 | claude-4 | [MOD-562 大型环图重试实际耗时与主要开销](模块化核查与分批改造.md#m562) | 已交 [#2578](https://github.com/oZlUche/packsoudc/pull/2578)，MOD-556 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-562-ring-generation-latency-r1` |
 | claude-4 | [MOD-563 地图校验后区块与岔路口显示是否刷新](模块化核查与分批改造.md#m563) | 已交 [#2581](https://github.com/oZlUche/packsoudc/pull/2581)，MOD-562 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-563-map-view-cache-r1` |
 | claude-1 | [MOD-564 撤离确认面板的携带清单与地面余物](模块化核查与分批改造.md#m564) | 已交 [#2580](https://github.com/oZlUche/packsoudc/pull/2580)，MOD-558 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-564-extract-ledger-r1` |
@@ -653,12 +660,12 @@
 | claude-1 | [MOD-642 委托开放设施时说明板与跳转按钮的实际去向](模块化核查与分批改造.md#m642) | 已交 A1 [#2719](https://github.com/oZlUche/packsoudc/pull/2719)，MOD-639 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-642-facility-unlock-route-r1` |
 | claude-4 | [MOD-643 顶层窗口打开时的节点重入与地图视角记忆](模块化核查与分批改造.md#m643) | 已交，待补快速层 [#2715](https://github.com/oZlUche/packsoudc/pull/2715)，MOD-641 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-643-overlay-reopen-view-r1` |
 | API调动分配 | [MOD-644 更换待战后旧开战请求的归属](模块化核查与分批改造.md#m644) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-644-pending-battle-identity-r1` |
-| claude-2 | [MOD-645 格阵附加点之间的连边顺序和实际通行](模块化核查与分批改造.md#m645) | **暂停领取，保留归属**。恢复后按原顺序，MOD-635 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-645-lattice-extra-order-r1` |
+| claude-2 | [MOD-645 格阵附加点之间的连边顺序和实际通行](模块化核查与分批改造.md#m645) | 已交候选 [#2988](https://github.com/oZlUche/packsoudc/pull/2988)，沿用原基线和目标 | `collab/mod-645-lattice-extra-order-r1` |
 | claude-4 | [MOD-646 顶栏遮住首步邻点时的实际可点击范围](模块化核查与分批改造.md#m646) | 已交，待补快速层 [#2716](https://github.com/oZlUche/packsoudc/pull/2716)，MOD-643 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-646-hud-neighbour-hit-r1` |
 | claude-4 | [MOD-647 食物入包倍率与食用后翻倍的生效时点](模块化核查与分批改造.md#m647) | 已交，待补快速层及退出复核 [#2720](https://github.com/oZlUche/packsoudc/pull/2720)，MOD-646 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-647-food-bag-factor-r1` |
 | API调动分配 | [MOD-648 水果与营地餐食合并回血时的取整和实收](模块化核查与分批改造.md#m648) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-648-fruit-meal-regen-r1` |
 | API调动分配 | [MOD-649 未结地点折返时负重宽限与下一步费用](模块化核查与分批改造.md#m649) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-649-meal-carry-revisit-r1` |
-| claude-2 | [MOD-650 地图按下后视角变化与松开时的实际目标](模块化核查与分批改造.md#m650) | **暂停领取，保留归属**。恢复后按原顺序，MOD-645 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-650-map-release-target-r1` |
+| claude-2 | [MOD-650 地图按下后视角变化与松开时的实际目标](模块化核查与分批改造.md#m650) | 已认领，恢复来源待核 [#2995](https://github.com/oZlUche/packsoudc/pull/2995)，沿用原基线和目标 | `collab/mod-650-map-release-target-r1` |
 | API调动分配 | [MOD-651 饱食份数与自然护甲在开战时的取值](模块化核查与分批改造.md#m651) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-651-fed-armor-source-r1` |
 | API调动分配 | [RUN-STAR-09 经尺出征与开战护甲](RUN-STAR-09.md) | 云端自主安排，独立取 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 70eca07d5，草稿回 `collab/run-star-09-base` | `collab/run-star-09-r1` |
 | API调动分配 | [MOD-652 食物献祭的体力实收与每座神坛的次数](模块化核查与分批改造.md#m652) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-652-altar-food-cap-r1` |
