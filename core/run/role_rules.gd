@@ -27,6 +27,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var steady := rank(run, "steady")
 			if steady > 0 and run.board != null:
 				_mark_adjacent(run.board, spec, steady)
+			if rank(run, "opening") > 0:
+				spec.marcus_opening_directions = _marcus_opening_directions(run.board, spec)
 			var fit := rank(run, "fit")
 			var combined := rank(run, "combined")
 			var rotation := rank(run, "rotation")
@@ -607,6 +609,28 @@ static func salvage(run: RunState, uid: int) -> bool:
 	for part in added:
 		run.record_source(part, "salvage", [uid])
 	return true
+
+
+## Snapshot compass position of each valid weapon bordering the medal.
+static func _marcus_opening_directions(board: GridInventory, spec: CombatantSpec) -> Dictionary:
+	var directions := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	var border := {}
+	for badge: ItemInstance in board.items():
+		if badge.def.id == &"legion_phalera":
+			for cell in badge.cells():
+				for i in directions.size():
+					var neighbor: Vector2i = badge.origin + cell + directions[i]
+					border[neighbor] = mini(int(border.get(neighbor, 4)), i)
+	var result := {}
+	for item: ItemInstance in board.items():
+		if not item.def.has_tag(&"weapon") or spec.item_of(item.uid) == null:
+			continue
+		var first := 4
+		for cell in item.cells():
+			first = mini(first, int(border.get(item.origin + cell, 4)))
+		if first < 4:
+			result[item.uid] = first
+	return result
 
 
 static func _mark_adjacent(board: GridInventory, spec: CombatantSpec, layers: int) -> void:
