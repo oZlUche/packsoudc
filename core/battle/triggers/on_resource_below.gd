@@ -47,6 +47,8 @@ func describe() -> String:
 	var res := Glossary.resource_name(resource_key)
 	if full:
 		return UiText.t("trig.res_full_self" if on_self else "trig.res_full_opp") % res
+	if direction == Direction.BELOW and percent <= 0 and absolute <= 0.0:     # GEAR-01：不写「低于 0」
+		return UiText.t("trig.res_empty_self" if on_self else "trig.res_empty_opp") % res
 	var at := ("%d%%" % percent) if percent > 0 else TextTemplate.num(absolute)
 	var key := ""
 	if direction == Direction.ABOVE:

@@ -81,7 +81,7 @@ static func why_closed(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatab
 	if real_rule_error(recipe, r) != "":
 		return UiText.t("craft.rule_bad")     # 必须实物那条写错了（格子对不上）：这张不开，不退回尘补
 	if not Smithy.knows(meta, recipe):
-		return Smithy.need_tech_text(recipe)
+		return Smithy.need_tech_text(recipe, meta)
 	if recipe.level > Smithy.level(meta):
 		return UiText.t("smithy.need_level") % recipe.level
 	return gate_why(meta, items.get_def(recipe.output), String(row.get("gate", GATE_NONE)))

@@ -1,0 +1,49 @@
+{
+  "id": "swift_darts",
+  "display_name": "燕喙镖",
+  "display_names": {
+    "en": "Swift Darts"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "weapon",
+    "ranged",
+    "rapid",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "damage": 3
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 0.8
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 3.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage"
+          }
+        ]
+      }
+    ]
+  }
+}

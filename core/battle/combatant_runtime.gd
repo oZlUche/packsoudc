@@ -359,6 +359,22 @@ func _rebuild() -> void:
 	_sync_resource_maxes()
 
 
+## GEAR-01：[param uid] 那面盾自己的格挡加 [param value]（定点），重新排一次最高。没有这面盾 = 不动，返回 false
+func raise_item_block(uid: int, value: int) -> bool:
+	for layer in block_layers:
+		if int(layer["uid"]) == uid and uid > 0:
+			layer["value"] = int(layer["value"]) + value
+			_sort_blocks()
+			mark_dirty()
+			return true
+	return false
+
+
+func _sort_blocks() -> void:
+	block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
+
+
 ## 作者 11-26 17:03：不是盾给的格挡来源（技巧之神【以攻待守】）也是一层，和盾一起取最高。[param value]（定点）≤ 0 = 拿掉。变了才重排、标脏
 func set_block_layer(id: StringName, value: int) -> void:
 	var at := -1
