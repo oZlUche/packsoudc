@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_aroen"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_lewml"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_4ktw6"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_0y3lv"]
+
+[resource]
+script = ExtResource("4_0y3lv")
+id = &"card_tamer_mixed"
+display_name = "混群"
+display_names = {
+"en": "Mixed Pack"
+}
+tags = Array[StringName]([&"card_tamer_mixed"])

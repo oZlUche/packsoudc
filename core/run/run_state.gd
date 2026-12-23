@@ -938,6 +938,10 @@ func buff_context() -> RunContext:
 					"percent": -5 * layers,
 					"multiply": true,
 				})
+	if character_id == TamerTame.CHARACTER:
+		var cage := TamerCards.weight_rule(self)     # TAMER-02【轻笼】：兽栏外的宠物计重减半
+		if not cage.is_empty():
+			ctx.weight_pct.append(cage)
 	return ctx
 
 
@@ -1564,6 +1568,14 @@ func take_loot(uid: int) -> bool:
 func take_all_loot() -> int:
 	if pending_loot == null:
 		return 0
+	if TamerTame.both_open(self):     # TAMER-02【两手都要】：全拿也只拿一件（第一件）
+		var left := TamerTame.both_left(self)
+		if left.is_empty():
+			discard_loot()
+			return 0
+		var one := InventoryService.transfer_auto(pending_loot, left[0], storage)
+		discard_loot()
+		return 1 if one else 0
 	var bundled := 0
 	if character_id == &"scavenger":
 		for it: ItemInstance in pending_loot.items().duplicate():
@@ -1668,6 +1680,7 @@ func _offer_loot(container: GridInventory, fresh: bool = true) -> void:
 			InventoryService.transfer_all(container, merged)
 		container = merged
 	pending_loot = container
+	TamerTame.watch(self)     # TAMER-02【两手都要】：换了容器也盯着
 	loot_pending.emit(container)
 
 
@@ -2878,6 +2891,7 @@ static func from_dict(
 		s.pending_loot.loose_cells = s.pending_loot.requires_bag     # 12-10：老档里的尸体容器也按新规则（空格能放）
 		for inst in lost_loot:
 			s.rehome(inst, s.pending_loot, "pending_loot")
+		TamerTame.watch(s)     # TAMER-02【两手都要】：读档后接着盯
 	var haul = ev.get("search_haul", null)
 	if haul is Dictionary:
 		var lost_haul: Array = []

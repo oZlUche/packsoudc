@@ -1,0 +1,10 @@
+{
+  "id": "card_tamer_lead",
+  "display_name": "头狼",
+  "display_names": {
+    "en": "Pack Leader"
+  },
+  "tags": [
+    "card_tamer_lead"
+  ]
+}
