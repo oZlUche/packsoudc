@@ -67,7 +67,9 @@ static func run_character_pipeline(t: TestCase) -> void:
 	t.eq(back.baseline().value_of(&"max_stamina"), float(CombatantBaseline.DEFAULT_STATS["max_stamina"]), "没写的沿用默认")
 	t.eq(ctx.characters.has(&"probe"), true, "登记进了上下文")
 
-	t.check(not _import({"id": "x", "starting_bags": []}, ctx).ok(), "没有初始包报错")
+	var bagless := _import({"id": "x", "starting_bags": []}, ctx)
+	t.check(not bagless.ok(), "没有初始包、没有借件，也没写自备行装：报错")
+	t.check(_import({"id": "x", "starting_bags": [], "own_gear": true}, ctx).ok(), "写明自备行装（园丁）：放行")
 	t.check(not _import({"id": "x", "starting_bags": ["knife"]}, ctx).ok(), "初始包不是包报错")
 	t.check(not _import({"id": "x", "starting_bags": ["no_such_bag"]}, ctx).ok(), "找不到的包报错")
 	t.check(_import({"id": "x", "starting_bags": ["no_such_bag"]}, ContentImporter.Context.new()).ok(), "单独导（上下文空）不对着道具查")
@@ -265,7 +267,8 @@ static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id:
 	flow.use_slot(1)
 	var chapter := flow.chapter_of(&"slice_ruins" if profile == SliceProfile.SLICE else &"free_mode")
 	var label := "%s / %s" % [chapter.id, id]
-	t.eq(flow.characters_for(chapter), flow.characters, label + " 空档已开放全部角色")
+	var expect := flow.characters     # 测试版连园丁的苗圃解锁一并放开（#3019）
+	t.eq(flow.characters_for(chapter), expect, label + " 空档已开放全部角色")
 	t.check(not flow.tutorial_allows(chapter), label + " 不解锁地图")
 	t.check(flow.start_new_game(), label + " 新建存档")
 	t.eq(flow.run.character_id, &"brutus", label + " 序章角色不变")
@@ -278,7 +281,7 @@ static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id:
 	flow.new_run()
 	var setup = game.base()
 	t.eq(setup.chapter(), chapter, label + " 进入选人页")
-	t.eq(setup._characters, flow.characters, label + " 选人名单完整")
+	t.eq(setup._characters, expect, label + " 选人名单完整")
 	t.is_null(setup._char_box.find_child("RosterNote", false, false), label + " 不显示限选提示")
 	var index: int = setup._characters.find(flow.character_of(id))
 	t.check(index >= 0, label + " 有角色按钮")

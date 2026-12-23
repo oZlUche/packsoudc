@@ -54,6 +54,9 @@ var element_body_taken: float = 1.5
 ## 所以拖动预估挑的和真打挑的是同一批
 @warning_ignore("shadowed_global_identifier")
 var seed: int = 0
+## P07-1E：本趟接受了「分担防护」试用时由一局那边填进来的换算函数
+## （board, fighters, dormant, grants）→ grants；空的就是没试用。战斗这边不认识一局的类，所以只拿一个函数
+var earth_share: Callable = Callable()
 
 
 ## 六个参数的老签名用的那条路（测试与只关心棋盘的调用方）

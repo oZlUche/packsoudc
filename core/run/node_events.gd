@@ -947,7 +947,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	ColossusWeigh.weigh(enemy, hooks.load_level())     # MAP04-C：开战那一刻称包
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
-	var me: CombatantSpec = hooks.player_spec()
+	var me: CombatantSpec = hooks.battle_player_spec()
 	hooks.before_battle(me, enemy, type)
 	if me.brutus_burn:
 		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
@@ -972,7 +972,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
 		race_wounded = ratio != null and ratio > 0 and ratio <= 0.5
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
-		"battle_id": battle_id_of(rng_seed), "before": before}
+		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
 	if won:
 		_settle_won(node, type, content, loot_ctx, from_node)
