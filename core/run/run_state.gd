@@ -303,6 +303,8 @@ var exhibit: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
 var gallery: Dictionary = {}
 const GalleryLog := preload("res://core/meta/gallery_log.gd")
+## ESCAPE-BAG-01：逃生者的背袋这一趟的账（[EscapeBag]）。没带过就是空的，不写键
+var escape: Dictionary = {}
 ## COLLECTOR-05【一掷千金】这一场投几成（百分点）：战前屏按下「开战」时写，开打即清；不进存档
 var collector_throw := 0
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
@@ -618,6 +620,7 @@ func step_to(id: int, passing := false) -> bool:
 	magus_lamp_destination = not passing and id == magus_lamp_node
 	LockedStore.departing(self,locked_store,id,passing)
 	var before := travel.distance
+	EscapeBag.depart(self)
 	var ok := travel.step_to(id)
 	if ok:
 		star_core.distance.travel(travel.distance - before)
@@ -692,6 +695,7 @@ func _arrived_again(id: int) -> void:
 
 
 func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
+	EscapeBag.entered(self, intent, fresh)
 	if character_id == &"collector":
 		preload("res://core/run/roles/collector_exhibit.gd").arrive(self, intent)
 	if character_id == &"brutus":
@@ -946,6 +950,19 @@ func extract_after_boss() -> bool:
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, &"negotiated" if core_negotiated and not boss_cleared else &"boss")
+	return true
+
+
+## ESCAPE-BAG-01：扔掉逃生袋直接离章 —— 人不在撤离点上，付 [param exit_id] 那个撤离点的原价，照撤离结算。付不起 / 已经关了返回 false
+func leave_by_bag(exit_id: int) -> bool:
+	var node := map.get_node(exit_id) if map != null and map.has_node(exit_id) else null
+	if phase != Phase.ON_MAP or not OneWayExits._usable_extract(self, node):
+		return false
+	var fee := PaidExtracts.fee_of(node)
+	if fee > 0 and not wallet.spend(fee, &"extract"):
+		return false
+	_abandon_sessions()
+	_set_phase(Phase.EXTRACTED, &"extract")
 	return true
 
 
@@ -2170,6 +2187,7 @@ func _wire_events() -> void:
 	events.battle_retreated.connect(func(_n: MapNode): LockedStore.cancel(self,locked_store))
 	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool):
 		LockedStore.cancel(self,locked_store)
+		escape.erase("leaving")     # ESCAPE-BAG-01：被赶回去的这一步不算带着走过
 		library_destination = -1
 		rack_destination = false
 		station_destination = false
@@ -2222,6 +2240,7 @@ func _wire_events() -> void:
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
 	hooks.register(&"bracket", func() -> int: return hunters.bracket() if hunters != null else -1)
 	hooks.register(&"relocate", relocate)
+	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
 	hooks.register(&"unique_owned", func(id: StringName) -> bool: return UniqueItems.owned(id, meta, self))     # 305：寂灭献祭查遍本局
@@ -2689,6 +2708,8 @@ func to_dict() -> Dictionary:
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
+	if not escape.is_empty():
+		out["escape_bag"] = escape.duplicate(true)     # ESCAPE-BAG-01
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if not earth_events.is_empty():
@@ -3214,6 +3235,7 @@ static func from_dict(
 		P07AndreusTen.start(s)     # LIVE-ANDREUS-01：旧接法时的无信存档只读回牌号，十牌从空记录接手（不搬旧暗记）
 	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
+	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1

@@ -3744,6 +3744,20 @@ func retreat_battle() -> String:
 	return ""
 
 
+## ESCAPE-BAG-01：扔掉逃生袋（[method EscapeBag.throw]）：扔成了存一次，然后往下走。返回空串 = 扔成了，否则是玩家看的原因
+func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := EscapeBag.throw(run, bag_uid, effect, target, key)
+	if why != "":
+		return EscapeBag.reason_text(run, why, bag_uid)
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
 ## COLLECTOR-07：收藏家凭贵宾通行证花钱绕行（敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
 func collector_detour() -> String:
 	if run == null:
