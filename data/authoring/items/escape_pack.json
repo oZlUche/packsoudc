@@ -1,0 +1,19 @@
+{
+  "id": "escape_pack",
+  "display_name": "逃生者的背袋",
+  "display_names": {
+    "en": "Escapee's Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "material": "cloth",
+  "is_bag": true,
+  "bag_escape": true
+}

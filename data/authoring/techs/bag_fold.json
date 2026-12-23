@@ -1,0 +1,32 @@
+{
+  "id": "bag_fold",
+  "display_name": "折角背架",
+  "display_names": {
+    "en": "Folding Pack Frame"
+  },
+  "column": 3,
+  "lift": 1,
+  "description": "整理背包时，能把普通矩形包的角格挪到外边，给奇形的东西让位。格数不变，随时能折回来。",
+  "descriptions": {
+    "en": "While arranging your pack, move corner cells of a plain rectangular bag to its outside to fit odd shapes. The bag keeps its size, and you can unfold it any time."
+  },
+  "tree": "mechanism",
+  "needs": {
+    "hauling": 2
+  },
+  "deed": "turn_bag",
+  "effect": {
+    "type": "tech_bag_fold"
+  },
+  "tiers": [
+    {
+      "insight": 1
+    },
+    {
+      "insight": 2
+    },
+    {
+      "insight": 2
+    }
+  ]
+}

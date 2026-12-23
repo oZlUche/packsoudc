@@ -98,6 +98,10 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## TECH-FOLD-01：折角背架几级（0 = 没研究，看不到折角）。由科技等级推算，不入档
+var fold_level: int = 0
+## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
+var deeds: Dictionary = {}
 ## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
 var board_bonus: Vector2i = Vector2i.ZERO
 ## 160 补一：科技每局开局往腰带里发的随身技能（id → 几个，[TechBeltGrant]），开局交给 [BeltModule]。由科技等级推算，不入档
@@ -204,6 +208,9 @@ var nursery: Nursery = Nursery.new()
 ## VAULT-01：收藏家的营地宝库（待选的闭展、累计、机会、开出来没领的）
 const CollectorVault := preload("res://core/meta/collector_vault.gd")
 var vault := CollectorVault.new()
+## GALLERY-01：营地陈列室（雕像、打赢过谁几次）
+const Gallery := preload("res://core/meta/gallery.gd")
+var gallery := Gallery.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -385,6 +392,15 @@ func take_back(inst: ItemInstance) -> bool:
 ## 包架上各种包几只：包 id（字符串）→ 只数
 func bags() -> Dictionary:
 	return rack.counts()
+
+
+## TECH-FOLD-01：记一件做过的事（第一次才算变化）；返回是不是第一次
+func note_deed(id: StringName) -> bool:
+	if id == &"" or deeds.has(String(id)):
+		return false
+	deeds[String(id)] = true
+	changed.emit()
+	return true
 
 
 ## 往包架里发包（局外的 uid 空间）。只收 [method BagRack.holds] 认的；返回进了几只
@@ -1224,6 +1240,8 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if not gallery.untouched():
+		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
@@ -1260,6 +1278,11 @@ func to_dict() -> Dictionary:
 		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
 	if not extracted_defs.is_empty():
 		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
+	if not deeds.is_empty():
+		out["deeds"] = deeds.duplicate()     # TECH-FOLD-01：同上
+	var folds := rack.folds_to_save()
+	if not folds.is_empty():
+		out["bag_folds"] = folds     # TECH-FOLD-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
 	P06MapParcels.to_save(self, out)     # P06-3 r2
@@ -1365,6 +1388,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.rack = BagRack.from_save(d.get("bags", {}) as Dictionary if d.get("bags", {}) is Dictionary else {}, items, m.allocate_uid, RACK_ID, rack_lost)
 	for inst in m.rack.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
+	m.rack.load_folds(d.get("bag_folds", null))     # TECH-FOLD-01
+	if d.get("deeds", null) is Dictionary:
+		for key in d["deeds"]:
+			if d["deeds"][key] is bool and d["deeds"][key]:
+				m.deeds[String(key)] = true
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
@@ -1461,6 +1489,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
+	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3

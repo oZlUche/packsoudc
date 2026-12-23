@@ -1,0 +1,40 @@
+extends SceneTree
+const T := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
+const OLD := [&"raider", &"marksman", &"butcher", &"brute", &"warden", &"assassin", &"tracker"]
+var ran := false
+func _process(_d):
+	if ran: return true
+	ran = true
+	var c := TestSupport.load_content("free_mode", ["carry"])
+	var pool := load("res://data/enemy_pools/hunters.tres") as EnemyPool
+	var kits := {0:[["shortsword","leather_armor"],["knife","knife","salve"]], 1:[["longsword","leather_armor","salve"],["shortsword","knife","round_shield"]], 2:[["longsword","chain_mail","round_shield","salve"],["steel_stiletto","steel_twin_blades","leather_armor"]], 3:[["bone_greatsword","chain_mail","round_shield"],["steel_stiletto","steel_twin_blades","quenched_dagger","chain_mail"]]}
+	var hp := {0:[110,150], 1:[150,220], 2:[260,380], 3:[380,560]}
+	var n := int(OS.get_environment("N"))
+	var chill: BuffDef = ContentLibrary.buffs().get(&"chill", null)
+	for st in [int(OS.get_environment("ST"))]:
+		var line := "chill %d " % st
+		for tier in 4:
+			var s := 0; var m := 0; var row := []
+			for id in (OLD if OS.get_environment("W") == "old" else [&"sled_hound"]):
+				for k in kits[tier]:
+					for h in hp[tier]:
+						var me := T._player(c, k, h)
+						if st > 0:
+							var give := ApplyStatus.new()
+							give.target = CombatEffect.Target.SELF
+							give.buff = chill
+							give.stacks = st
+							var r := AbilityRule.new()
+							r.trigger = OnBattleStart.new()
+							r.cadence = Always.new()
+							r.effects.append(give)
+							me.set_rules.append(r)
+						var w := 0
+						for i in n:
+							var foe := EnemyKit.spec_of(EnemyPlacer.build_content(c.enemies.enemy(id), pool, c.items, tier, T._rng([String(id), tier, i]))["content"], c.enemies, pool, c.items)
+							foe.trick_value = st
+							if BattleSim.run(me, foe, T._rng(["fight", i])).winner == 0: w += 1
+						s += w * 100 / n; m += 1; row.append(w * 100 / n)
+			line += "| T%d avg %d %s " % [tier, s / m, row if row.size() < 6 else []]
+		print(line)
+	quit(); return true

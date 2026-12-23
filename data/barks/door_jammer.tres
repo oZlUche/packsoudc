@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_6vkvx"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_xcxs7"]
+
+[sub_resource type="Resource" id="Resource_gpffi"]
+script = ExtResource("1_6vkvx")
+key = &"open"
+text = "里面有人！别推！"
+texts = {
+"en": "Occupied! Stop pushing!"
+}
+
+[sub_resource type="Resource" id="Resource_glcwv"]
+script = ExtResource("1_6vkvx")
+key = &"status"
+text = "从门缝里进来了！"
+texts = {
+"en": "It's coming through the crack!"
+}
+
+[sub_resource type="Resource" id="Resource_kp6qb"]
+script = ExtResource("1_6vkvx")
+key = &"reaction"
+text = "门外头炸了？"
+texts = {
+"en": "Did something blow up out there?"
+}
+
+[sub_resource type="Resource" id="Resource_ur33n"]
+script = ExtResource("1_6vkvx")
+key = &"armor_break"
+text = "门板裂了，我还没裂。"
+texts = {
+"en": "The door cracked. I didn't."
+}
+
+[sub_resource type="Resource" id="Resource_arewj"]
+script = ExtResource("1_6vkvx")
+key = &"hp_half"
+text = "别推了，要倒了。"
+texts = {
+"en": "Stop pushing, it's going."
+}
+
+[sub_resource type="Resource" id="Resource_0oito"]
+script = ExtResource("1_6vkvx")
+key = &"hp_low"
+text = "我只是想躲一晚上……"
+texts = {
+"en": "I only wanted one night..."
+}
+
+[sub_resource type="Resource" id="Resource_biy3j"]
+script = ExtResource("1_6vkvx")
+key = &"foe_low"
+text = "你走，我就不追。"
+texts = {
+"en": "Leave and I won't follow."
+}
+
+[sub_resource type="Resource" id="Resource_fp141"]
+script = ExtResource("1_6vkvx")
+key = &"win"
+text = "关好了。"
+texts = {
+"en": "Shut. Good."
+}
+
+[sub_resource type="Resource" id="Resource_d6la3"]
+script = ExtResource("1_6vkvx")
+key = &"lose"
+text = "门……给你开着。"
+texts = {
+"en": "Door's... open."
+}
+
+[resource]
+script = ExtResource("2_xcxs7")
+id = &"door_jammer"
+lines = Array[ExtResource("1_6vkvx")]([SubResource("Resource_gpffi"), SubResource("Resource_glcwv"), SubResource("Resource_kp6qb"), SubResource("Resource_ur33n"), SubResource("Resource_arewj"), SubResource("Resource_0oito"), SubResource("Resource_biy3j"), SubResource("Resource_fp141"), SubResource("Resource_d6la3")])

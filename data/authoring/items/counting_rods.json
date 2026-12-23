@@ -1,0 +1,31 @@
+{
+  "id": "counting_rods",
+  "display_name": "算筹",
+  "display_names": {
+    "en": "Counting Rods"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "bone",
+  "weapon_auras": [
+    {
+      "per": "material",
+      "mods": [
+        {
+          "mode": "MULT",
+          "amount": 5
+        }
+      ]
+    }
+  ]
+}

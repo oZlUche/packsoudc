@@ -1,0 +1,52 @@
+{
+  "id": "candle_stub",
+  "display_name": "蜡烛头",
+  "display_names": {
+    "en": "Candle Stub"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "herb",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "apply_status",
+            "target": "SELF",
+            "buff": "candle_light"
+          }
+        ]
+      },
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 12,
+          "use_haste": false
+        },
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "remove_status",
+            "buff_id": "candle_light"
+          }
+        ]
+      }
+    ]
+  }
+}
