@@ -1760,6 +1760,9 @@ static func _validate_item_faith(def: ItemDef, ctx: Context, report: ImportRepor
 	# 赐福效果只对信仰道具有意义（作者 2026-11-30：不再分阶 / 按信力份数，奉着这位神就生效）
 	if not def.faith_bonuses.is_empty() and not def.has_faith():
 		report.error("faith_bonuses", "只有信仰道具才有赐福效果")
+	for i in def.weapon_auras.size():     # ARMOR-01
+		if def.weapon_auras[i] == null or def.weapon_auras[i].mods.is_empty():
+			report.error("weapon_auras[%d]" % i, "武器加成得写修饰")
 	for i in def.faith_bonuses.size():
 		var b := def.faith_bonuses[i] as FaithBonus
 		if b == null:

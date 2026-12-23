@@ -189,12 +189,12 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.stopped_uids[it.source_uid] = true
 		var blk := it.stats.total_of(BattleStats.BLOCK)
 		if blk > 0:
-			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk})
+			rt.block_layers.append({"uid": it.source_uid, "id": it.def_id, "value": blk, "ranged": it.stats.total_of(BattleStats.BLOCK_RANGED)})
 		var aeg := it.stats.total_of(BattleStats.AEGIS)
 		if aeg > 0:
 			rt.aegis_layers.append({"uid": it.source_uid, "id": it.def_id, "value": aeg})
 		for key in it.stats.keys():
-			if key == BattleStats.BLOCK or key == BattleStats.AEGIS:
+			if key == BattleStats.BLOCK or key == BattleStats.AEGIS or key == BattleStats.BLOCK_RANGED:
 				continue     # 153：格挡不跨件相加，每面盾是一层；411 庇护同理
 			# **乘法单位元类属性不能跨物品累加。** haste 每件都是 1.0，
 			# 逐件相加会得出「N 件物品 = N 倍速度」；而且单位级 haste 的含义是
@@ -362,6 +362,26 @@ func aegis_value() -> int:
 ## 153：生效的那层格挡（最高；没有层 = 0）
 func block_effective_layer() -> int:
 	return maxi(0, int(block_layers[0]["value"])) if not block_layers.is_empty() else 0
+
+
+## ARMOR-01：挨远程武器这一下时怎么挡 —— 每面盾先加上自己的「对远程」再照常排，返回 {extra: 生效的格挡比平时多几点（定点）, uid: 挡的是哪面}。
+## 没有一面盾写了「对远程」= 空表，照平时算
+func block_vs_ranged() -> Dictionary:
+	if not block_layers.any(func(l: Dictionary) -> bool: return int(l.get("ranged", 0)) != 0):
+		return {}
+	var usual := block_layers
+	var before := block_effective_layer()
+	var raised: Array[Dictionary] = []
+	for l in usual:
+		var one := l.duplicate()
+		one["value"] = int(l["value"]) + int(l.get("ranged", 0))
+		raised.append(one)
+	raised.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
+	block_layers = raised
+	var out := {"extra": block_effective_layer() - before, "uid": int(raised[0]["uid"])}
+	block_layers = usual
+	return out
 
 
 ## Q115：开战前直接从当前护甲扣出预留部分；此时尚未绑定 BattleContext，不产生受伤、破甲或治疗触发。

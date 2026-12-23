@@ -2233,6 +2233,8 @@ const TEXT := {
 	"cost.status_self_min": {"zh": "若你%s至少 %d 层", "en": "if your %s stacks are at least %d"},
 	"cost.status_opp_min": {"zh": "若对手%s至少 %d 层", "en": "if the opponent's %s stacks are at least %d"},
 	"cost.per_battle": {"zh": "每场最多 %d 次", "en": "at most %d times per battle"},
+	"aura.weapons": {"zh": "你的全部武器", "en": "All your weapons"},
+	"aura.arcane": {"zh": "你的法杖和带元素的武器", "en": "Your staves and elemental weapons"},
 	# —— 221 F5a：rule triggers ——
 	"trig.hit_taken": {"zh": "受到攻击时", "en": "When hit"},
 	"trig.hit_dealt": {"zh": "攻击命中时", "en": "When an attack hits"},
@@ -2291,6 +2293,8 @@ const TEXT := {
 	"trig.res_full_self": {"zh": "你的%s达到上限时", "en": "When your %s refills"},
 	"trig.res_full_opp": {"zh": "对手的%s达到上限时", "en": "When the opponent's %s refills"},
 	"trig.res_below_self": {"zh": "你的%s低于 %s 时", "en": "When your %s drops below %s"},
+	"trig.res_empty_self": {"zh": "你的%s归零时", "en": "When your %s runs out"},
+	"trig.res_empty_opp": {"zh": "对手的%s归零时", "en": "When the opponent's %s runs out"},
 	"trig.res_below_opp": {"zh": "对手的%s低于 %s 时", "en": "When the opponent's %s drops below %s"},
 	"trig.res_above_self": {"zh": "你的%s不低于 %s 时", "en": "When your %s is at least %s"},
 	"trig.res_above_opp": {"zh": "对手的%s不低于 %s 时", "en": "When the opponent's %s is at least %s"},

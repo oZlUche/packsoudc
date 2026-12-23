@@ -215,6 +215,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	if not inp.wild:
+		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -295,6 +297,19 @@ static func profile_of(def: ItemDef, wild: bool) -> CombatProfile:
 	if def == null:
 		return null
 	return def.wild if wild and def.wild != null else def.combat
+
+
+## ARMOR-01：[WeaponAura] —— 每件带着它的道具（休眠的不算）给自己这一边合条件的武器各加一份
+static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dormant: Dictionary) -> void:
+	for giver in spec.items:
+		var inst := board.get_item(giver.source_uid)
+		if inst == null or dormant.has(giver.source_uid):
+			continue
+		for aura in inst.def.weapon_auras:
+			for item in spec.items:
+				if aura != null and aura.fits(item):
+					for mod in aura.mods:
+						mod.apply_to(item.stats, 1)
 
 
 ## 第 7 步：按件修饰。逐条按下标顺序 —— 随机挑选的种子里带着下标，所以两条都挑 3 把时挑的不是同一批

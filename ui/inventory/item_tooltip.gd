@@ -418,6 +418,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			else:
 				lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("load"), line]))
 				lines.append(load_status_line(inst, board, spec))
+	if not wild:     # ARMOR-01
+		for aura in def.weapon_auras:
+			if aura != null:
+				lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), aura.describe()])
 	var status := faith_status() if def.has_faith() else {}
 	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成收成正文下面的一个小节（神名虚线分隔）
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
