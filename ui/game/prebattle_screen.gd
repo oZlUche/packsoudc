@@ -68,12 +68,6 @@ var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _save_box: PanelContainer = null
 var _sun_btn: Button = null     # P07-L1-05
-var _hide_note: P07AndreusScoutRunNote = null     # P07-L1-07
-var _marks_line: Label = null     # P07-L1-08
-var _rush_btn: Button = null     # P07-L1-08 A2
-var _rush_page: Control = null
-var _feint_btn: Button = null     # P07-L1-09 A2
-var _feint_page: Control = null
 var _sun_page: Control = null
 var _yield_btn: Button = null     # P07-L1-12
 var _yield_page: Control = null
@@ -142,9 +136,6 @@ func open(payload: Dictionary) -> void:
 	_marcus_opening = _wrapped("", 13, UiTheme.INK, WHY_W)
 	_marcus_opening.name = "MarcusOpeningOrder"
 	_right.add_child(_marcus_opening)
-	_hide_note = P07AndreusScoutRunNote.make(flow.run)     # P07-L1-07：选了【藏身】才有，整包时跟着变
-	if _hide_note != null:
-		_right.add_child(_hide_note)
 	row.move_child(_right, 0)     # 自己那列放最左，中缝其次，对手那列在右
 	row.move_child(_lane, 1)
 
@@ -257,19 +248,6 @@ func open(payload: Dictionary) -> void:
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
-		if P07AndreusRushRun.rush_open(flow.run):     # P07-L1-08 A2：拿着抢先一步 —— 偷袭键旁边多一枚「抢先一步」，按下弹选武器
-			_rush_btn = _button(P07AndreusRushRun.tx("key"), func(): open_rush_pick(), 14)
-			_rush_btn.name = "RushKey"
-			buttons.add_child(_rush_btn)
-		var marks := P07AndreusRushRun.prebattle_line(flow.run)     # P07-L1-08：这一点有暗记，偷袭多削多少
-		if marks != "":
-			_marks_line = _wrapped(marks, 13, UiTheme.INK, 220.0)
-			_marks_line.name = "MarksLine"
-			buttons.add_child(_marks_line)
-	if P07AndreusFeintRun.feint_open(flow.run):     # P07-L1-09 A2：拿着 01S4、普通战斗 —— 多一枚「假退」（没有偷袭次数也给）
-		_feint_btn = _button(P07AndreusFeintRun.tx("key"), func(): open_feint_pick(), 14)
-		_feint_btn.name = "FeintKey"
-		buttons.add_child(_feint_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -608,8 +586,6 @@ func _refresh() -> void:
 	if _why.text == "":
 		_why.text = burn_hint(flow.run, _type, _content)
 	_why_note.visible = _why.text != ""     # 空着不占地方
-	if _hide_note != null:
-		_hide_note.refresh()
 	if _slip_btn != null:
 		var slip := flow.slip_skill()
 		var left := flow.run.skills.uses_of(slip.id)
@@ -901,56 +877,6 @@ func hunt_pick() -> P07HuntRunPick:
 	return _hunt_page.find_child("HuntRunPick", true, false) as P07HuntRunPick if _hunt_page != null else null
 
 
-## P07-L1-09 A2：弹「假退」（遮罩 + 石板）。返回那一块（没拿牌 / 不是普通战斗 = null）
-func open_feint_pick() -> P07AndreusFeintRunPick:
-	if not P07AndreusFeintRun.feint_open(flow.run):
-		return null
-	if _feint_page != null:
-		return feint_pick()
-	_feint_page = _shade(0.72, true)
-	_feint_page.name = "FeintRunPage"
-	_feint_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
-	var frame := _modal_panel(P07AndreusFeintRun.tx("title"), 28)
-	_feint_page.get_child(0).add_child(frame)
-	var pick := P07AndreusFeintRunPick.new(P07AndreusFeintRun.feint_rows(flow.run))
-	frame.content.add_child(pick)
-	pick.closed.connect(close_feint_pick)
-	pick.submitted.connect(func(uid: int) -> void: feint(uid))
-	return pick
-
-
-## 「假退开战」：交给 [method GameFlow.feint_battle]（再核一次、直接开战）。返回空串 = 打了；不行把原因写回那一块
-func feint(uid: int) -> String:
-	var why := can_start()
-	if why == "":
-		HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
-		why = flow.feint_battle(uid)
-		if why != "":
-			HudHost.release_in(get_tree(), false)
-	if why != "":
-		var pick := feint_pick()
-		if pick != null:
-			pick.data["why"] = why
-			pick.sent = false
-			pick.select(pick.current)
-	return why
-
-
-func close_feint_pick() -> void:
-	if _feint_page != null:
-		_feint_page.queue_free()
-		_feint_page = null
-
-
-## 测试用：「假退」键 / 选择那一块
-func feint_button() -> Button:
-	return _feint_btn
-
-
-func feint_pick() -> P07AndreusFeintRunPick:
-	return _feint_page.find_child("FeintRunPick", true, false) as P07AndreusFeintRunPick if _feint_page != null else null
-
-
 func enemy_strip() -> StatsStrip:
 	return _enemy_strip
 
@@ -1036,60 +962,3 @@ static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> S
 		return UiText.pick({"zh":"不足两心，燃命不触发", "en":"Burn for Life needs 2 hearts."})
 	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到40%", "en":"First lethal hit costs 1 heart and sets HP to 40%."})
 
-## P07-L1-07：【藏身】那一行（这一趟没选 = null）
-func hide_note() -> P07AndreusScoutRunNote:
-	return _hide_note
-
-## P07-L1-08：偷袭键旁边的暗记那一行（没有 = null）
-func marks_line() -> Label:
-	return _marks_line
-
-
-## P07-L1-08 A2：弹「抢先一步」（遮罩 + 石板）。返回那一块（没拿牌 / 没有等着的一场 = null）
-func open_rush_pick() -> P07AndreusRushRunPick:
-	if not P07AndreusRushRun.rush_open(flow.run):
-		return null
-	if _rush_page != null:
-		return rush_pick()
-	_rush_page = _shade(0.72, true)
-	_rush_page.name = "RushRunPage"
-	_rush_page.z_index = 10     # 遮罩建出来就已经加进本屏（[method _shade]）
-	var frame := _modal_panel(P07AndreusRushRun.tx("title"), 28)
-	_rush_page.get_child(0).add_child(frame)
-	var pick := P07AndreusRushRunPick.new(P07AndreusRushRun.rush_rows(flow.run))
-	frame.content.add_child(pick)
-	pick.closed.connect(close_rush_pick)
-	pick.submitted.connect(func(uid: int) -> void: rush(uid))
-	return pick
-
-
-## 「抢先偷袭」：交给 [method GameFlow.rush_battle]（再核一次、用掉一次偷袭、开战）。返回空串 = 打了；不行把原因写回那一块
-func rush(uid: int) -> String:
-	var why := can_start()
-	if why == "":
-		HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
-		why = flow.rush_battle(uid)
-	if why != "":
-		if can_start() == "":
-			HudHost.release_in(get_tree(), false)
-		var pick := rush_pick()
-		if pick != null:
-			pick.data["why"] = why
-			pick.sent = false
-			pick.select(pick.current)
-	return why
-
-
-func close_rush_pick() -> void:
-	if _rush_page != null:
-		_rush_page.queue_free()
-		_rush_page = null
-
-
-## 测试用：「抢先一步」键 / 选择那一块
-func rush_button() -> Button:
-	return _rush_btn
-
-
-func rush_pick() -> P07AndreusRushRunPick:
-	return _rush_page.find_child("RushRunPick", true, false) as P07AndreusRushRunPick if _rush_page != null else null

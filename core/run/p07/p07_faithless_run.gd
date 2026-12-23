@@ -28,8 +28,9 @@ extends RefCounted
 const VERSION := 1
 ## MetaState flag: the pantheon picker's 「无信者」 was the last explicit pick (a god pick clears it)
 const FLAG := &"p07_faithless_pick"
-## Cards of Andreus's table the real run settles (01P1 First Strike, 01S4 Feint — L1-09; 01P2 Negotiation; 01P3 Hiding Place — L1-07; 01P4 Marks, 01S1 Rush — L1-08; 01S2 Haggle); in table order
-const WIRED: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01S1", "01S2", "01S4"]
+## Cards of Andreus's table the real run settles: all ten, wired by [P07AndreusTen] (LIVE-ANDREUS-01: the older L1-07..09
+## wiring is gone); in table order
+const WIRED: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S1", "01S2", "01S3", "01S4", "01S5"]
 ## Why: no record on this run (an older save, or a run started before this card)
 const R_OLD := "old_save"
 const NEG := "01P2"
@@ -41,23 +42,6 @@ const EVENT_KEY := "fl_event"
 const X_STALE := "stale"
 
 const TEXT := {
-	"c_01P2": {"zh": "谈判", "en": "Negotiation"},
-	"c_01S2": {"zh": "讨个价", "en": "Haggle"},
-	"c_01P3": {"zh": "藏身", "en": "Hiding Place"},     # P07-L1-07
-	"r_01P3": {"zh": "开战时同一只包里有一块连续 2×2 空位：对方第一次直接命中在格挡与护甲之后仍要扣的生命，最多抵消 18。多块空位只算一次",
-		"en": "If one bag has a free 2×2 when a fight starts, the first enemy direct hit that still costs Health after Block and Armor loses up to 18. Several free blocks count once"},
-	"c_01P4": {"zh": "暗记", "en": "Marks"},     # P07-L1-08
-	"c_01S1": {"zh": "抢先一步", "en": "Rush"},     # P07-L1-08 A2
-	"r_01S1": {"zh": "少削 10 个百分点，换一件武器首动提前 1.5 秒。", "en": "Trade 10 percentage points of ambush damage to start one weapon 1.5 s earlier."},     # 开场裁定第 8 条
-	"r_01P4": {"zh": "从不同方向留记，每记多削 5%，最多两记。", "en": "Mark from different sides. Each mark adds 5% of max Health to the ambush loss, up to two marks."},
-	"c_01P1": {"zh": "先手准备", "en": "First Strike"},     # P07-L1-09
-	"c_01S4": {"zh": "假退", "en": "Feint"},     # P07-L1-09 A2：开场裁定第 7 条，正式字缺字期间暂写
-	"r_01S4": {"zh": "放弃偷袭，等敌人首击或 3 秒再出手。", "en": "Skip the ambush. Strike after the first enemy attack or at 3 s."},     # 开场裁定第 8 条
-	"r_01P1": {"zh": "首次掉血前，前三次自主命中对手依次加 3、6、9。", "en": "Before you lose Health, your first three independent weapon hits on the foe gain 3, 6 and 9 damage."},     # 开场裁定第 8 条
-	"r_01P2": {"zh": "每次求饶，托盘上原估价最高的一件合法普通实物按 1.5 倍抵价；多抵的部分最多为原总报价的 25%。不改售价，不找零",
-		"en": "On every ransom, the tray item of the highest value counts 1.5 times; the extra is at most 25% of the original total. Sale prices stay; no change"},
-	"r_01S2": {"zh": "求饶天平打开时：可交出 1 次剩余偷袭，抵原总报价的 40%。成交才扣；不足、撤回或拒绝不扣",
-		"en": "When the ransom scale opens: give up one ambush use left to cover 40% of the original total. Spent only on a deal; not when short, withdrawn or refused"},
 	"ribbon": {"zh": "专属", "en": "Own"},
 	"d_head": {"zh": "安德烈乌斯的门道", "en": "Andreus's ways"},
 	"d_price": {"zh": "原总报价 %d 金", "en": "Asked in all: %d coins"},
@@ -105,6 +89,8 @@ static func start(run: RunState, is_declared: bool) -> void:
 	if run == null or has_record(run):
 		return
 	run.faithless_run = {"v": VERSION, "declared": is_declared, "slots": [], "chosen": [], "events": 0, "paid": [], "haggled": []}
+	if is_declared and not P07AndreusTen.on(run):
+		P07AndreusTen.start(run)     # LIVE-ANDREUS-01：明确无信 = 十牌默认就接上
 
 
 ## A saved record read back (numbers come back from the save text as floats): the same shape with ints; anything
@@ -119,7 +105,7 @@ static func restore(raw: Variant) -> Dictionary:
 			rows.append({"level": int(s.get("level", 0)), "took": String(s.get("took", "")), "card": bool(s.get("card", false))})
 	var picked: Array = []
 	for c in d.get("chosen", []):
-		if (WIRED.has(String(c)) or P07AndreusTen.LIVE.has(String(c))) and not picked.has(String(c)):     # P07-L1-18：十牌候选接上的也读回
+		if WIRED.has(String(c)) and not picked.has(String(c)):     # 旧存档拿过的牌号照读回
 			picked.append(String(c))
 	var paid: Array = []
 	for e in d.get("paid", []):
@@ -196,17 +182,15 @@ static func slot(run: RunState) -> Dictionary:
 static func open_cards(run: RunState) -> Array[String]:
 	var out: Array[String] = []
 	var have := chosen(run)
-	var ten := P07AndreusTen.on(run)
 	for cid in wired(run):
-		var sys_ok := P07AndreusTen.has_system(run, cid) if ten else P07FaithlessChoice.has_system(run, cid)
-		if sys_ok and not have.has(cid):
+		if P07AndreusTen.has_system(run, cid) and not have.has(cid):
 			out.append(cid)
 	return out
 
 
-## 这一趟实局接上的专属牌：P07-L1-18 十牌候选开着时是 [constant P07AndreusTen.LIVE]，否则 [constant WIRED]
+## 这一趟实局接上的专属牌：十牌（LIVE-ANDREUS-01 起默认；没有十牌记录的局一张也不接）
 static func wired(run: RunState) -> Array[String]:
-	return P07AndreusTen.LIVE if P07AndreusTen.on(run) else WIRED
+	return WIRED if P07AndreusTen.on(run) else ([] as Array[String])
 
 
 ## Cards to show on the pick on show ([] = none: not an open slot)
@@ -448,10 +432,11 @@ static func haggle_line(run: RunState, given: Array) -> String:
 
 
 #region text
+## 牌名与牌面：十牌那一份（LIVE-ANDREUS-01：旧接法的牌面字句随旧接法删掉）
 static func card_name(cid: String) -> String:
-	return tx("c_" + cid) if TEXT.has("c_" + cid) else P07AndreusTen.card_name(cid)
+	return P07AndreusTen.card_name(cid)
 
 
 static func card_rules(cid: String) -> String:
-	return tx("r_" + cid) if TEXT.has("r_" + cid) else P07AndreusTen.card_rules(cid)
+	return P07AndreusTen.card_rules(cid)
 #endregion

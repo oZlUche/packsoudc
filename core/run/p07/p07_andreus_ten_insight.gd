@@ -52,6 +52,9 @@ func apply(ctx: RuleContext) -> void:
 		rt.state[CooldownCadence.READY_AT] = to_t
 		move_entry(ctx.battle, rt, to_t)
 		moved[rt.source_uid] = [from_t, to_t]
+	if not moved.is_empty():
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side,
+			{"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_INSIGHT, "layers": layers, "n": moved.size(), "delay": add})
 
 
 ## 自主定时的攻击：物品带来、自己驱动、按冷却就绪、会造成伤害、不是增益带来的、没被停用

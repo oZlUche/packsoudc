@@ -40,9 +40,12 @@ func apply(ctx: RuleContext) -> void:
 			best = rt
 	if best == null:
 		st[LED] = {}
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_RUSH, "uid": 0})
 		return
 	var from_t := int(best.state[CooldownCadence.READY_AT])
 	var to_t := maxi(ctx.battle.now, from_t - early())
 	best.state[CooldownCadence.READY_AT] = to_t
 	P07AndreusTenInsight.move_entry(ctx.battle, best, to_t)
 	st[LED] = {"uid": best.source_uid, "from": from_t, "to": to_t}
+	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side,
+		{"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_RUSH, "uid": best.source_uid, "from": from_t, "to": to_t})

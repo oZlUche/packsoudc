@@ -227,16 +227,11 @@ class _Narration:
 						_put(i, e, _sun_g, said)
 					elif said != "":
 						_sun_g = _alone(i, e, said)
-				elif P07AndreusScoutRunText.handles(e.payload):     # P07-L1-07：安德烈乌斯【藏身】开战留空、抵消了多少
-					var hide_said := P07AndreusScoutRunText.log_text(e.payload)
-					if hide_said != "":
-						_alone(i, e, hide_said)
-				elif P07AndreusRushRunText.handles(e.payload):     # P07-L1-08 A2：安德烈乌斯抢先一步（哪件提前到几秒 / 没生效的原因）
-					var rush_side := e.side
-					_alone(i, e, P07AndreusRushRunText.log_text(e.payload, func(uid: int) -> String: return _item(rush_side, uid, -1)))
-				elif P07AndreusFeintRunText.handles(e.payload):     # P07-L1-09：安德烈乌斯先手准备（加了多少 / 中断原因 / 用完 / 退回）
-					var prep_side := e.side
-					_alone(i, e, P07AndreusFeintRunText.log_text(e.payload, func(uid: int) -> String: return _item(prep_side, uid, -1)))
+				elif P07AndreusTenText.handles(e.payload):     # LIVE-ANDREUS-01：安德烈乌斯十牌（闪避、先手准备 / 乘机、游走、抢先一步、洞察）
+					var ten_side := e.side
+					var ten_said := P07AndreusTenText.log_text(e.payload, func(uid: int) -> String: return _item(ten_side, uid, -1))
+					if ten_said != "":
+						_alone(i, e, ten_said)
 				elif P07BruteDelayRunText.handles(e.payload):     # P07-L1-10：压怒线索（来源、层数、散去、期间和散去后的出手）；压怒本身的压下、生效、没来得及、改变的那一击
 					var rage_side := e.side
 					var rage_said := P07BruteDelayRunText.log_text(e.payload, func(uid: int) -> String: return _item(rage_side, uid, -1))

@@ -218,8 +218,6 @@ var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
 var faithless_run: Dictionary = {}
-## P07-L1-08：安德烈乌斯 01P4 暗记的账（[P07AndreusRushRun]）；没拿过是空的
-var andreus_rush: Dictionary = {}
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
 ## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
@@ -1231,17 +1229,11 @@ func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 	star_core.compile_run(input, self, star_commit)
 	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
 		input.earth_share = P07EarthTrial.shared_grants
-	var hide := P07AndreusScoutRun.rule_for(self)     # P07-L1-07：安德烈乌斯【藏身】，按开战这一刻的摆法判
-	if hide != null:
-		input.rules.append(hide)
 	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
 	var spec := BattleCompiler.compile(Mod08ItemHost.view_board(board, mod08) if board != null else board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
-	var opener := P07AndreusFeintRun.rule(self)     # P07-L1-09：安德烈乌斯先手准备（明确无信、拿着 01P1 才有）
-	if opener != null:
-		spec.set_rules.append(opener)
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
@@ -2131,8 +2123,6 @@ func _wire_events() -> void:
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
-		P07AndreusRushRun.before_battle(self, me, enemy, type, events.fight_node if events != null else null)     # P07-L1-08：暗记 / 抢先在偷袭旗之前接手
-		P07AndreusFeintRun.before_battle(self, me)     # P07-L1-09：假退（放弃偷袭，扣住一件到敌人首击或第 3 秒）
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
 			preload("res://core/run/brutus_road.gd").consume(self)
@@ -2160,7 +2150,6 @@ func _wire_events() -> void:
 	faith_power = FaithPower.new()
 	faith_power.setup(self)
 	_wire_faith_power()
-	stepped.connect(func(id: int, reason: StringName) -> void: P07AndreusRushRun.on_stepped(self, id, reason))     # P07-L1-08：步行到达留暗记
 	board.changed.connect(refresh_encumbrance)     # 129
 	if character_id == &"scavenger":
 		board.changed.connect(_check_stitches)
@@ -2564,8 +2553,6 @@ func to_dict() -> Dictionary:
 		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
 	if not faithless_run.is_empty():
 		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
-	if not andreus_rush.is_empty():
-		out["andreus_rush"] = andreus_rush.duplicate(true)     # P07-L1-08：同上
 	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
 		out["star_core"] = star_core.to_dict()
 	if not p06_bags.is_empty():
@@ -2773,7 +2760,6 @@ static func from_dict(
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
 	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
-	s.andreus_rush = P07AndreusRushRun.restore(d.get("andreus_rush", null))     # P07-L1-08
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
 	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
@@ -2982,6 +2968,8 @@ static func from_dict(
 	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
 	s.theft_settlement = P07TheftSettlement.load_state(d.get("theft_settlement", {}))     # P07-L1-17
 	s.andreus_ten = P07AndreusTen.load_state(d.get("andreus_ten", {}))     # P07-L1-18
+	if s.andreus_ten.is_empty() and P07AndreusTen.live(s):
+		P07AndreusTen.start(s)     # LIVE-ANDREUS-01：旧接法时的无信存档只读回牌号，十牌从空记录接手（不搬旧暗记）
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1

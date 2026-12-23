@@ -13,7 +13,7 @@
 ## - 01P1 先手准备：首次实际掉血前，第 N 次自主武器命中加 3 × N；未命中不增长也不中断；任何来源实际掉血即结束，全挡住照常
 ## - 乘机：本场第一次自主命中每份加 4，敌方尚未自主出手（落空也算出手）时改为 8，只一档、只一次
 ## - 游走：已付费的自主出手计数（出手即计，落空也算，多段一次；调用、追加、反击不计），每三次补 N 层（N = 份数）；
-##   首轮无等待，触发后 3 秒内不计数；单场可触发第四次及以后
+##   触发后不设冷却（LIVE-ANDREUS-01：专案第 7 节取消原 3 秒不计数），六次快速出手补两轮；单场可触发第四次及以后
 ## 同一出手身份重发回首次结果（重放不重掷）。取样 0～99 可由调用方给，否则只由种子和出手身份决定。时间用十分之一秒的整数。
 class_name P07AndreusCombosDodge
 extends RefCounted
@@ -34,7 +34,6 @@ const HEAD_STEP := 3
 const WAIT_LATE := 4
 const WAIT_EARLY := 8
 const RAT_EVERY := 3
-const RAT_COOL := 30
 const RAT_MAX := 3
 
 ## 敌方出手的种类
@@ -68,7 +67,7 @@ const X_ID := "id_kind"           # 同一出手身份换了种类（敌我混�
 static func fresh(o: Dictionary = {}) -> Dictionary:
 	return {"v": V, "layers": mini(LAYER_MAX, START_LAYERS + int(o.get("light", 0))), "hide": int(o.get("hide", 0)),
 		"sure": SURE if bool(o.get("feint", false)) else 0, "rat": clampi(int(o.get("rat", 0)), 0, RAT_MAX), "rat_count": 0,
-		"rat_cool": -1, "rat_fired": 0, "lean": int(o.get("lean", 0)), "see": int(o.get("see", 0)), "see_used": false,
+		"rat_fired": 0, "lean": int(o.get("lean", 0)), "see": int(o.get("see", 0)), "see_used": false,
 		"insight": int(o.get("insight", 0)), "wait": int(o.get("wait", 0)), "wait_done": false, "foe_acted": false,
 		"head": bool(o.get("head", false)), "head_n": 0, "head_over": false, "stamina": int(o.get("stamina", 0)),
 		"stamina_max": int(o.get("stamina_max", 0)), "lost": 0, "seed": int(o.get("seed", 0)), "seen": {}, "log": []}
@@ -173,13 +172,12 @@ static func mine(s0: Dictionary, ev: Dictionary) -> Dictionary:
 	var hit := bool(ev.get("hit", true))
 	var rec := {"side": "me", "id": id, "t": t, "kind": kind, "hit": hit, "segments": maxi(1, int(ev.get("segments", 1))),
 		"layers_before": int(s["layers"]), "counted": false, "rat_fired": false, "head_n": 0, "head": 0, "wait": 0}
-	if own and bool(ev.get("paid", true)) and int(s["rat"]) > 0 and t >= int(s["rat_cool"]):
+	if own and bool(ev.get("paid", true)) and int(s["rat"]) > 0:
 		rec["counted"] = true
 		s["rat_count"] = int(s["rat_count"]) + 1
 		if int(s["rat_count"]) >= RAT_EVERY:
 			s["rat_count"] = 0
 			s["layers"] = mini(LAYER_MAX, int(s["layers"]) + int(s["rat"]))
-			s["rat_cool"] = t + RAT_COOL
 			s["rat_fired"] = int(s["rat_fired"]) + 1
 			rec["rat_fired"] = true
 	if own and hit:
