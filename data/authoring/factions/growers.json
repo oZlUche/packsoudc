@@ -26,6 +26,23 @@
       "effect": "finale"
     },
     {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "采种人",
+        "names": {
+          "en": "Seed Keeper"
+        },
+        "text": "借一只占 {cells} 格的种袋。途中得到的作物能封进 {count} 件，带出去后留着它，或换成另一种同档的作物。",
+        "texts": {
+          "en": "Borrow a {cells}-cell seed bag. Seal {count} crop found on the run, then extract to keep it or swap it for another of the same rarity."
+        }
+      }
+    },
+    {
       "id": "plot_2",
       "rep": 50,
       "kind": "open",

@@ -12,7 +12,7 @@ const ONE := StatMath.ONE
 
 static func run_table(t: TestCase) -> void:
 	t.begin("COLLECTOR-02 · 组合表：最低需求即亮、包含关系都保留、强化各材质各计两次；开幕献礼只开 01–06")
-	t.eq(Cat.COMBOS.size(), 12, "十二条")
+	t.eq(Cat.COMBOS.size(), 24, "二十四条")
 	var have := {&"metal": 2, &"wood": 2}
 	t.eq(Cat.lit(have, 1).keys(), ["crossbow"], "金金木木：只亮连弩台")
 	have = {&"metal": 2, &"wood": 2, &"stone": 1, &"gem": 2}
@@ -196,7 +196,7 @@ static func _begin(t: TestCase, ids: Array) -> Array:
 
 
 static func run_flow(t: TestCase) -> void:
-	t.begin("COLLECTOR-02 · 正式一局：没拿牌不亮；拿开幕献礼后亮、写进战斗；空手靠连弩台打赢普通敌人；展品不参战；改信后暂停；图录选满退池")
+	t.begin("COLLECTOR-02 · 正式一局：没拿牌不亮；拿开幕献礼后亮、写进战斗；空手靠连弩台打赢普通敌人；展品不参战；改信后暂停")
 	var got := _begin(t, [&"copper_ore", &"copper_ore", &"oak_log", &"wooden_stick", &"gravestone_shard"])
 	var _flow := got[0] as GameFlow
 	var content := got[1] as TestSupport.Content
@@ -225,7 +225,7 @@ static func run_flow(t: TestCase) -> void:
 		var r := BattleSim.run(spec, foe, RandomNumberGenerator.new())
 		t.eq(r.winner, 0, "空手靠连弩台和铁壁打赢普通敌人（%.1f 秒）" % StatMath.to_float(r.duration))
 	lv.taken[String(Cat.CARD_CATALOG)] = 1
-	t.check(not lv.eligible(Cat.CARD_CATALOG), "图录Ⅰ选满：退池")
+	t.check(lv.eligible(Cat.CARD_CATALOG), "图录选了一级：还能再选")
 	t.eq(rs.compile_player().exhibit.keys(), ["crossbow", "wall", "ram"], "图录开了：攻城锤亮")
 	t.check(String(preload("res://ui/game/inventory_panel.gd").combo_text(rs)).contains(Cat.combo_name("ram")), "列表写出攻城锤")
 	rs.selected_faith = &"brute"

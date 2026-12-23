@@ -19,6 +19,7 @@ const CommissionPanelScript := preload("res://ui/game/commission_panel.gd")     
 const NurseryPanelScript := preload("res://ui/game/nursery_panel.gd")     # 342 B3
 const AlchemyPanelScript := preload("res://ui/game/alchemy_panel.gd")     # 354
 const CanteenPanelScript := preload("res://ui/game/canteen_panel.gd")     # 355
+const VaultPanelScript := preload("res://ui/game/vault_panel.gd")     # VAULT-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
 ## 图鉴缩略图之间的空隙；一行几个按宽度算（139）
 const CODEX_GAP := 8
@@ -46,7 +47,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
-	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"]],
+	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"]],
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
@@ -63,7 +64,7 @@ const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
-const FULL_TABS := ["market", "smithy", "canteen", "pantheon"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
+const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
 const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
@@ -318,6 +319,9 @@ func open(payload: Dictionary) -> void:
 	_wh_tools.add_child(_old_pack)
 	_old_pack.setup(flow)
 	_old_pack.claim_asked.connect(show_old_pack)
+	_satchel_key = UiTheme.make_stone_button("", _remake_satchel, false, OldPackClaim.SIZE, OldPackClaim.FONT)     # PAGES-01：弄丢的挎包在包架下面重做
+	_satchel_key.name = "SatchelRemake"
+	_wh_tools.add_child(_satchel_key)
 	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
 	_sell_strip.setup(flow, _shelf, say)
 	_sell_strip.visible = false
@@ -450,6 +454,26 @@ func _build_pantheon_page() -> void:     # 377：万神院页（只看：已解�
 	_pages["pantheon"] = pt_page
 
 
+func _build_vault_page() -> void:     # VAULT-01：收藏家宝库
+	var vt_page := _cloth()
+	_vault = VaultPanelScript.new()
+	var tip := HoverTip.new()
+	add_child(tip)
+	_vault.setup(flow, tip)
+	_vault.changed.connect(_refresh)
+	_vault.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	vt_page.add_child(_vault)
+	_pages["vault"] = vt_page
+
+
+func vault_panel():
+	return _vault
+
+
 func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与锅两块盘，整屏那一层拖拽
 	var ct_page := _cloth()
 	_canteen = CanteenPanelScript.new()
@@ -460,7 +484,7 @@ func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与
 
 
 ## 测试 v7.55：后勤里苗圃 / 炼金 / 食堂的小键和页 —— 建屏时没开、营地里刚开的，这里补上（键按 [constant SUB_TABS] 的顺序插）
-const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon"]
+const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault"]
 
 
 func _sync_sub_pages() -> void:
@@ -480,6 +504,8 @@ func _sync_sub_pages() -> void:
 					_build_canteen_page()
 				"pantheon":
 					_build_pantheon_page()
+				"vault":
+					_build_vault_page()
 			(_pages[key] as Control).visible = false
 
 
@@ -547,6 +573,10 @@ func expedition_board() -> ExpeditionBoard:
 #region P06-2A 领取旅人的旧背包
 var _old_pack: OldPackClaim = null
 var _old_pack_page: Control = null
+## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
+var _log_page: Control = null
+var _satchel_key: Button = null
+var _camp_gift_popup: Control = null
 const OLD_PACK_PAD := Vector2i(36, 22)
 const OLD_PACK_W := 540.0
 
@@ -1064,7 +1094,9 @@ func _sync_done_mark() -> void:
 func _sync_temple_dot() -> void:
 	var n := Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and flow.can_visit_any() else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
 	if _tab_btns.has("logistics"):
-		RedDot.attach(_tab_btns["logistics"] as Button, n)
+		RedDot.attach(_tab_btns["logistics"] as Button, n + (flow.meta.vault.due() if flow.vault_listed() else 0))     # VAULT-01：待选的闭展、没领的、能看货的
+	if _sub_btns.has("vault"):
+		RedDot.attach(_sub_btns["vault"] as Button, flow.meta.vault.due())
 	if _sub_btns.has("pantheon"):
 		RedDot.attach(_sub_btns["pantheon"] as Button, n)
 
@@ -1549,6 +1581,7 @@ var _nursery = null
 var _alchemy = null
 var _canteen = null
 var _pantheon = null
+var _vault = null
 
 
 func nursery_panel():
@@ -1648,6 +1681,8 @@ func _sub_listed(key: String) -> bool:
 			return flow.canteen_listed()     # 355：灰灯不在营地（教程、切片）不列
 		"pantheon":
 			return flow.pantheon_listed()     # 377：万神院还没来营地，不列
+		"vault":
+			return flow.vault_listed()     # VAULT-01：没和收藏家往来过，不列
 	return true
 
 
@@ -1865,8 +1900,21 @@ func _build_codex(root: Control) -> Control:
 		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bunks.text = BunkhouseBox.journal()
 		view.get_child(0).add_child(bunks)
+	if flow.meta.cloud_learned:
+		var cloud := Label.new()
+		cloud.name = "CloudKnowledge"
+		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cloud.text = CloudStationBox.journal()
+		view.get_child(0).add_child(cloud)
 	_journal_page = view
 	page_.add_child(view)
+	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志
+	_log_page.call("setup", flow)
+	page_.add_child(_log_page)
+	var log_key := UiTheme.make_stone_button(UiText.t("pages.title"), show_codex_filter.bind("pages"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	log_key.toggle_mode = true
+	head.add_child(log_key)
+	_codex_filter_btns["pages"] = log_key
 	var scroll := UiTheme.vscroll()
 	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
@@ -1897,7 +1945,8 @@ func show_codex_filter(key: String) -> void:
 	if not _codex_filter_btns.has(key):
 		key = "all"
 	_journal_page.visible = key == "cores"
-	_item_page.visible = key != "cores"
+	_log_page.visible = key == "pages"
+	_item_page.visible = key != "cores" and key != "pages"
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
@@ -2558,7 +2607,72 @@ func _on_meta_changed() -> void:
 	_refresh()
 
 
+## 叠层撤掉、又回到营地（回营短事件合上）
+func refresh() -> void:
+	_refresh()
+	_show_camp_gift()
+
+
+func _remake_satchel() -> void:
+	if flow.remake_satchel():
+		refresh()
+
+
+func _refresh_satchel_key() -> void:
+	if _satchel_key == null:
+		return
+	_satchel_key.visible = LogPages.lost(flow.meta, flow.items)
+	if not _satchel_key.visible:
+		return
+	_satchel_key.text = UiText.t("pages.remake") % [Names.of(flow.items.get_def(LogPages.SATCHEL)), LogPages.REMAKE_FUNDS]
+	_satchel_key.disabled = flow.meta.funds < LogPages.REMAKE_FUNDS
+	_satchel_key.tooltip_text = UiText.t("pages.no_funds") if _satchel_key.disabled else ""
+
+
+## 在营地直接给的东西：弹「获得」，写明放哪儿了
+func _show_camp_gift() -> void:
+	var inst := flow.camp_gift
+	flow.camp_gift = null
+	if inst == null or inst.def == null:
+		return
+	close_camp_gift()
+	_camp_gift_popup = _shade(0.6, true)
+	_camp_gift_popup.name = "CampGift"
+	_camp_gift_popup.z_index = 10
+	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	_camp_gift_popup.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var row := _hbox(12)
+	var icon := TextureRect.new()
+	icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.visible = icon.texture != null     # 还没画图的不留空格
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(icon)
+	var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+	name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(name_l)
+	col.add_child(row)
+	var note := _label(UiText.t("card_gift.on_rack"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), close_camp_gift, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+
+
+func close_camp_gift() -> void:
+	if _camp_gift_popup != null:
+		_camp_gift_popup.queue_free()
+		_camp_gift_popup = null
+
+
 func _refresh() -> void:
+	_refresh_satchel_key()
 	_refresh_shelf_labels()
 	if _expedition != null:
 		_expedition.refresh_supply_entry()
