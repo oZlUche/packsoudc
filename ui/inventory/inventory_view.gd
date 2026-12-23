@@ -66,6 +66,9 @@ var cell_px: float = CELL:
 		queue_redraw()
 
 var _preview_cells: Array[Vector2i] = []
+## MARCUS-03：授勋位（军功牌正上方一格）。拖东西经过这块棋盘时描一圈金框；返回 (-1, -1) = 不画。由背包面板按角色和牌接上
+var award_slot: Callable
+const COLOR_AWARD := Color("e8c46a")
 var _preview_origin: Vector2i = Vector2i.ZERO
 var _preview_valid: bool = false
 var _preview_on: bool = false
@@ -586,6 +589,14 @@ func preview_ok() -> bool:
 	return _preview_on and _preview_valid
 
 
+## MARCUS-03：现在要描的授勋位；没接或不该画 = (-1, -1)
+func award_cell() -> Vector2i:
+	if not award_slot.is_valid() or inventory == null:
+		return Vector2i(-1, -1)
+	var c: Vector2i = award_slot.call()
+	return c if inventory.in_bounds(c) else Vector2i(-1, -1)
+
+
 func clear_preview() -> void:
 	if not _preview_on:
 		return
@@ -835,6 +846,10 @@ func _draw() -> void:
 			var list: Array = held[cell]
 			for i in list.size():
 				_draw_marker(cell, String(list[i][1]), bool(list[i][2]), i, list.size())
+
+		var award := award_cell()
+		if award.x >= 0:
+			draw_rect(Rect2(cell_origin_px(award) + Vector2(3, 3), Vector2(cell_px - 6, cell_px - 6)), COLOR_AWARD, false, 2.0)
 
 		# 被顶的那几件描一圈，让人放手前就知道要付什么代价
 		for uid in _preview_victims:

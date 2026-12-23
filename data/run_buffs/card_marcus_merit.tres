@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_m86ew"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_k5h1g"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vuh1p"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_7qt2q"]
+
+[resource]
+script = ExtResource("4_7qt2q")
+id = &"card_marcus_merit"
+display_name = "论功行赏"
+display_names = {
+"en": "Rewards of Merit"
+}
+tags = Array[StringName]([&"card_marcus_merit"])

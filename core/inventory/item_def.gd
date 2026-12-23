@@ -292,6 +292,11 @@ func bag_targets(item: ItemDef) -> bool:
 ## 207：自然系专属的生长（种子 → 茎叶 → 绽放）。为空 = 不会长。走到哪一阶记在实例上（[GrowthProfile]）
 @export var growth: GrowthProfile
 
+@export_group("主属性")
+## MARCUS-03：这件的【主属性】（授勋与军械保养读它）。空 = 按类型取：武器是直接伤害 `damage`，盾是格挡 `block`，其余没有；
+## 写 `none` = 明确不可授勋（纯材料、没有可调强度的规则物）；写一项属性键 = 指定这一项（[MarcusAward.primary_of]）
+@export var primary_stat: StringName = &""
+
 
 ## 定义是否完整可用。资产批量校验与单元测试用。
 func is_valid() -> bool:
