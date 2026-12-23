@@ -54,7 +54,17 @@ static func totals_of(result: BattleResult, me: CombatantSpec) -> Dictionary:
 	var wearer := sole_armor(me)
 	if not armor_added and wearer > 0 and absorbed <= me.item_of(wearer).stats.total_of(BattleStats.MAX_ARMOR):
 		_add(out[ItemStory.ARMOR], wearer, absorbed)
+	if shields_combined(me):
+		out[ItemStory.BLOCK] = {}
 	return out
+
+
+## 几面盾合起来挡的（马库斯协防，`CombatantSpec.block_rule`；那一项随马库斯的盾牌改动进来，没有时读到 null）：分不清是哪面的功劳
+static func shields_combined(me: CombatantSpec) -> bool:
+	var rule: Variant = me.get("block_rule")
+	if not (rule is Callable) or not (rule as Callable).is_valid():
+		return false
+	return me.items.filter(func(it: CompiledItem) -> bool: return it.stats != null and it.stats.total_of(BattleStats.BLOCK) > 0).size() > 1
 
 
 ## 护甲全来自哪一件（uid）；两件都给、或身上另有护甲 = 0
