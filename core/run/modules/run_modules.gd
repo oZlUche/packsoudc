@@ -25,6 +25,7 @@ static func standard(switches: Dictionary = {}, only: StringName = &"") -> Array
 		MealModule,
 		LevelModule,
 		FoodModule,
+		KitModule,     # KIT-01：隔热餐套、封蜡秤
 	]:
 		if (only == &"" or only == script.ID) and switches.get(String(script.ID), true):
 			result.append(script.new())

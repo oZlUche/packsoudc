@@ -1,0 +1,22 @@
+{
+  "id": "seal_scale_2",
+  "display_name": "封蜡秤",
+  "display_names": {
+    "en": "Wax-Seal Scale"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "value": 40,
+  "tags": [
+    "trinket",
+    "part"
+  ],
+  "material": "metal"
+}
