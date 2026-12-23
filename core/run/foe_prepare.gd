@@ -12,6 +12,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
 		&"coin_grab":
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
+		&"cage_song":
+			foe.trick_names = noisy_names(run.board, run.compile_player(true))
 		&"rope_cut":
 			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
 			foe.trick_names.clear()
@@ -40,6 +42,22 @@ static func material_count(board: GridInventory) -> int:
 		if item.def != null and not board.acts_as_bag(item.def) and item.def.has_tag(&"material"):
 			n += 1
 	return n
+
+
+## 会发动的非武器道具叫什么（同名只写一次），从上到下、从左到右
+static func noisy_names(board: GridInventory, me: CombatantSpec) -> Array[String]:
+	var hits: Array[ItemInstance] = []
+	for it in (me.items if me != null else []):
+		var item := board.get_item(it.source_uid) if board != null else null
+		if item != null and not it.rules.is_empty() and not item.def.has_tag(&"weapon"):
+			hits.append(item)
+	hits.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid if a.origin == b.origin else (a.origin.x < b.origin.x if a.origin.y == b.origin.y else a.origin.y < b.origin.y))
+	var out: Array[String] = []
+	for item in hits:
+		var n := Names.of_item(item)
+		if not out.has(n):
+			out.append(n)
+	return out
 
 
 ## 棋盘上有东西的最下面那一行，占着它、又停得下来的那几件（有出手或触发的规则的）；包不算东西。从左到右

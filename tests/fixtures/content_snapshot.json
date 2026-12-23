@@ -1,6 +1,6 @@
 {
   "chapters": ["clockwork_hourglass","free_mode","frozen_ford","prologue","prologue_2","slice_ruins","sunken_mine","thunder_ridge"],
-  "enemies": ["adept_mage","apothecary","apprentice_mage","arc_coil","assassin","beat_keeper","berserker","blaze_spirit","body_hauler","brazier_bearer","bruiser","brute","butcher","cave_bear","centurion","clock_keeper","clockwork_sentry","coin_snatcher","collapse_miner","condenser_automaton","core_guardian","counterweight_colossus","crag_ram","door_jammer","ember_wisp","executioner","flame_wolf","frost_crown","frost_mane","frost_toad","frost_wisp","frozen_sentry","gear_golem","giant_ooze","glacier_giant","grand_magus","great_clock","ice_fisher","ice_spirit","inferno_giant","lightning_spirit","magus","marksman","miasma_spider","mimic_duelist","mirror_automaton","molten_lizard","mycelium_mother","oil_thief","ooze","ore_hauler","pendulum_foreman","pendulum_warden","pit_viper","ragpicker","raider","ridge_oathkeeper","rope_cutter","shell_crab","shield_wall","shieldbearer","shock_eel","skirmisher","sled_hound","small_ooze","smuggler","snow_lynx","spear_charger","spore_drifter","spring_tender","squall_swift","static_wisp","steam_turret","storm_giant","storm_harvester","storm_matriarch","tally_man","thunder_sovereign","thunder_vulture","tinker_apprentice","toll_keeper","tracker","tusk_boar","warden","white_elk","winding_doll","witch_doctor"],
+  "enemies": ["adept_mage","apothecary","apprentice_mage","arc_coil","assassin","beat_keeper","berserker","blaze_spirit","body_hauler","brazier_bearer","bruiser","brute","butcher","cage_carrier","cave_bear","centurion","clock_keeper","clockwork_sentry","coin_snatcher","collapse_miner","condenser_automaton","core_guardian","counterweight_colossus","crag_ram","door_jammer","ember_wisp","executioner","flame_wolf","frost_crown","frost_mane","frost_toad","frost_wisp","frozen_sentry","gear_golem","giant_ooze","glacier_giant","grand_magus","great_clock","ice_fisher","ice_listener","ice_spirit","inferno_giant","lightning_spirit","magus","marksman","miasma_spider","mimic_duelist","mirror_automaton","molten_lizard","mycelium_mother","oil_thief","ooze","ore_hauler","pendulum_foreman","pendulum_warden","pit_viper","ragpicker","raider","ridge_oathkeeper","rope_cutter","shell_crab","shield_wall","shieldbearer","shock_eel","skirmisher","sled_hound","small_ooze","smuggler","snow_lynx","spear_charger","spore_drifter","spring_tender","squall_swift","static_wisp","steam_turret","storm_giant","storm_harvester","storm_matriarch","tally_man","thunder_sovereign","thunder_vulture","tinker_apprentice","toll_keeper","tracker","tusk_boar","warden","white_elk","winding_doll","witch_doctor"],
   "faiths": ["brute","church","earth","hunt","nature","skill","sun"],
   "items": {
     "alchemy_pack_2": {"bag":true,"cells":4,"shape":[[0,0],[0,1],[1,0],[1,1]],"size":[2,2]},
@@ -513,6 +513,9 @@
     "ice_hook": {"bag":false,"cells":4,"shape":[[0,0],[1,0],[1,1],[1,2]],"size":[2,3]},
     "ice_hook_brute": {"bag":false,"cells":4,"shape":[[0,0],[1,0],[1,1],[1,2]],"size":[2,3]},
     "ice_hook_sun": {"bag":false,"cells":4,"shape":[[0,0],[1,0],[1,1],[1,2]],"size":[2,3]},
+    "ice_pick": {"bag":false,"cells":3,"shape":[[0,0],[1,0],[1,1]],"size":[2,2]},
+    "ice_pick_brute": {"bag":false,"cells":3,"shape":[[0,0],[1,0],[1,1]],"size":[2,2]},
+    "ice_pick_sun": {"bag":false,"cells":3,"shape":[[0,0],[1,0],[1,1]],"size":[2,2]},
     "imperial_scepter": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[0,2]],"size":[1,3]},
     "imperial_seal": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "imperial_sword": {"bag":false,"cells":6,"shape":[[0,2],[1,0],[1,1],[1,2],[1,3],[2,2]],"size":[3,4]},
@@ -656,6 +659,9 @@
     "miasma_sac_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "miasma_source": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "miasma_source_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "mine_mattock": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[1,0]],"size":[2,2]},
+    "mine_mattock_brute": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[1,0]],"size":[2,2]},
+    "mine_mattock_sun": {"bag":false,"cells":3,"shape":[[0,0],[0,1],[1,0]],"size":[2,2]},
     "miners_lamp": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "mint_bundle": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "mint_bundle_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},

@@ -202,6 +202,9 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 		payload["parent"] = rc.parent
 	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid, "side": owner.side}
 	ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
+	for side: CombatantRuntime in ctx.sides:     # ELITE-03 提鸟笼的、听冰人
+		if side.trick != null:
+			side.trick.item_fired(ctx, owner.side, rt.source_uid, owner.tags_of(rt.source_uid).has(&"weapon"))
 	rc.fire_seq = seq
 	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
 		rc.opponent().mirror.register(rc)

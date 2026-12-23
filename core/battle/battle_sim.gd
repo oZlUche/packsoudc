@@ -325,6 +325,8 @@ static func _winner(ctx: BattleContext, pre_hp: Array[int]) -> int:
 		return 0 if a_alive else 1
 	if a_alive:
 		return -1     # 都还活着：只可能是打到了安全上限
+	if ctx.tie_to >= 0:
+		return ctx.tie_to     # ELITE-03 同一下冰裂都倒了
 	if pre_hp[0] != pre_hp[1]:
 		return 0 if pre_hp[0] > pre_hp[1] else 1
 	var dealt := damage_dealt(ctx.log)

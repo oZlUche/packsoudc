@@ -14,6 +14,8 @@ const ALL := {
 	&"coin_grab": "res://core/battle/tricks/coin_grab.gd",
 	&"fourth_hit": "res://core/battle/tricks/fourth_hit.gd",
 	&"door_guard": "res://core/battle/tricks/door_guard.gd",
+	&"cage_song": "res://core/battle/tricks/cage_song.gd",
+	&"ice_crack": "res://core/battle/tricks/ice_crack.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -118,6 +120,11 @@ func period(_rc: RuleContext, base: int) -> int:
 
 ## 自己的规则到点求值完（[param fired] 假 = 付不起耐力），排下一次之前
 func after_fire(_rc: RuleContext, _fired: bool) -> void:
+	pass
+
+
+## 场上有一件道具发动了（两方的都来问，出手事件发出那一刻；这一下的效果还没放）。要做什么记下来，用 [method due] 排在后面做
+func item_fired(_ctx: BattleContext, _fired_side: int, _uid: int, _weapon: bool) -> void:
 	pass
 
 
