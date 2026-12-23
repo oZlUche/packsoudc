@@ -187,7 +187,11 @@
     "event_ward_recess": 1,
     "event_clock_oiler": 1,
     "event_ridge_shrine": 1,
-    "event_ridge_cornice": 1
+    "event_ridge_cornice": 1,
+    "event_clock_pinned": 1,
+    "event_clock_vendor": 1,
+    "event_clock_lockers": 1,
+    "event_clock_windup": 1
   },
   "search_kinds": {
     "mine": {

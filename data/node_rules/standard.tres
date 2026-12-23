@@ -60,7 +60,11 @@ events_by_type = {
 }
 }
 event_max_per_map = {
+"event_clock_lockers": 1,
 "event_clock_oiler": 1,
+"event_clock_pinned": 1,
+"event_clock_vendor": 1,
+"event_clock_windup": 1,
 "event_cracked_foundry": 1,
 "event_field_stretcher": 1,
 "event_herbalist": 1,

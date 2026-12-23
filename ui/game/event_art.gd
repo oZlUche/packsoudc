@@ -27,6 +27,7 @@ const KEYS := {
 	&"extract_default": &"extract", &"tut_extract": &"extract", &"tut2_extract": &"extract",
 	&"tut2_shop": &"crossroads",     # 作者 12-05：商店点直接开商店，不弹事件；只剩序章二的教学页，跟序章二其余几页共用
 	&"event_refugee_weaver_slice": &"refugee_weaver",
+	&"event_clock_windup_gift": &"clock_windup", &"event_clock_windup_snap": &"clock_windup",     # HOUR-EVENT-01：拧两圈的两种结果与上弦盒同一张
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 
