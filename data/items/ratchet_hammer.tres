@@ -57,6 +57,9 @@ display_name = "棘轮锤"
 display_names = {
 "en": "Ratchet Hammer"
 }
+descriptions = {
+"en": ""
+}
 shape = SubResource("Resource_cblwd")
 tags = Array[StringName]([&"weapon", &"melee", &"no_random_source"])
 material = "metal"

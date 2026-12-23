@@ -17,6 +17,9 @@ display_name = "金属扣件"
 display_names = {
 "en": "Metal Clasp"
 }
+descriptions = {
+"en": ""
+}
 shape = SubResource("Resource_00dhu")
 value = 1
 weight = 1
