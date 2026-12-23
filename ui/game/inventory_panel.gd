@@ -546,6 +546,8 @@ func board_actions(uid: int) -> Array:
 					_hint_text(said)
 				board_view.queue_redraw())
 			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
+	if ground_exit_notice == "":
+		out.append_array(_guild_actions(inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -611,6 +613,41 @@ func _tool_actions(tools: KitTools, inst: ItemInstance) -> Array:
 		var act := ItemActions.make(StringName("prism_" + to), UiText.t("act.prism") % UiText.t("kit.star_" + to), func(): _tool_done(tools.set_prism(inst, to)))
 		out.append(ItemActions.disable(act, UiText.t("kit.prism_lane")) if tools.prism_lane(inst) < 0 else act)
 	return out
+
+
+## GUILD-02：猎饵一个能丢的方向一颗按钮，写明引来哪种野兽、它现在在哪边；兽材「改剥成……」
+func _guild_actions(inst: ItemInstance) -> Array:
+	var out := []
+	var guild := GuildModule.of(_run)
+	if not _run.board.has_item(inst.uid):
+		return out
+	if inst.def.id == GuildModule.BAIT:
+		var why := guild.bait_why() if guild != null else UiText.t("bait.closed")
+		if why != "":
+			return [ItemActions.disable(ItemActions.make(&"bait", UiText.t("bait.act"), func(): pass), why)]
+		var options := guild.bait_options()
+		var ids: Array[int] = []
+		for o in options:
+			for end: String in ["to", "from"]:
+				if not ids.has(int(o[end])):
+					ids.append(int(o[end]))
+		var dirs := _directions(ids)
+		for o in options:
+			var to := int(o["to"])
+			var act := ItemActions.make(StringName("bait_%d" % to), UiText.t("bait.to") % [dirs.get(to, "?"), GuildModule.name_of(String(o["enemy"])), dirs.get(int(o["from"]), "?")],
+				func(): _said(guild.lay(inst, to)))
+			out.append(ItemActions.disable(act, UiText.t("act.locked")) if inst.is_locked_by_player() else act)
+	if guild != null:
+		for row in guild.actions(inst):
+			var act := ItemActions.make(row["id"], row["label"], func(): _said(String((row["run"] as Callable).call())))
+			out.append(ItemActions.disable(act, row["why"]) if String(row["why"]) != "" else act)
+	return out
+
+
+func _said(text: String) -> void:
+	if text != "":
+		_hint_text(text)
+	board_view.queue_redraw()
 
 
 ## 用成了：背包重画（地图上的标记听 [signal KitTools.marked]）

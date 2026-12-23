@@ -2985,6 +2985,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	second_map = false
 	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
+	var guild := GuildPerks.input_of(meta)
+	if not guild.is_empty() and not tutorial_chapters().has(chapter):
+		inputs[GuildModule.ID] = guild     # GUILD-02
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if spec_def != null:
@@ -3767,6 +3770,28 @@ func retreat_battle() -> String:
 	save()     # 和走一步一样：人挪到了点上就存
 	_flush()
 	return ""
+
+
+## GUILD-02：战前屏的「放归」：这一场不打，然后往下走。返回放没放
+func release_beast() -> bool:
+	var guild := GuildModule.of(run)
+	if guild == null or not guild.release():
+		return false
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return true
+
+
+## GUILD-02：猎饵屋买一份猎饵。返回没买成的原因（空 = 买了，存盘）
+func buy_bait() -> String:
+	var why := camp_why("commission.take")
+	if why == "":
+		why = GuildPerks.buy(meta, items)
+	if why == "":
+		save_meta()
+	return why
 
 
 ## ESCAPE-BAG-01：扔掉逃生袋（[method EscapeBag.throw]）：扔成了存一次，然后往下走。返回空串 = 扔成了，否则是玩家看的原因
