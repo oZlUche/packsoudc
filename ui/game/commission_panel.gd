@@ -620,6 +620,12 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	var st := book.state_of(d.id)
 	if st == CommissionBook.TAKEN and Commissions.needs_pick(d):     # 作者 2026-11-21 选 A：接下以后写明照哪张配方、现在还差什么
 		_pick_line(col, d, w)
+	if st == CommissionBook.TAKEN:     # COMM-01：要去的图还没开放，写明先打通哪一张
+		var locked := flow.commission_locked(d)
+		if not locked.is_empty():
+			var lock := UiTheme.make_wrapped(UiText.t("commission.map_locked") % [Names.of(locked[0]), Names.of(locked[1])], 16, INK_DIM, w - 2.0 * PAD_X)
+			lock.name = "MapLocked"
+			col.add_child(lock)
 	var push := Control.new()     # 作者 2026-12-03：键贴纸条下沿，一排卡的键齐平
 	push.name = "Push"
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -632,7 +638,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and GO_TO.has(d.stages[s].goal))):     # 有【完成】/【前往】的单件不再写 0 / 1
+			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
 				keys.add_child(UiTheme.make_label("%s　%s" % [UiText.t("commission.state_taken"), UiText.t("commission.progress") % [int(book.entry(d.id).get("progress", 0)), need]], 16, INK))
 			_add_action(keys, d)
 			if not Commissions.is_story(d):     # 342 B2：剧情常驻，不暂缓、不放弃；纸条全带进局，不暂缓
@@ -726,6 +732,22 @@ func _add_action(row: Container, d: CommissionDef) -> void:
 		var gb := ScrollKey.make(UiText.t("commission.go"), func(): facility_requested.emit(dest))
 		gb.name = "GoTo_" + String(d.id)
 		row.add_child(gb)
+	elif _goes_out(d, s):
+		var mb := ScrollKey.make(UiText.t("commission.go"), func(): go_map(d.id))     # COMM-01：指定了图的去出征页，那张图先挑好
+		mb.name = "GoTo_" + String(d.id)
+		row.add_child(mb)
+
+
+## COMM-01：这一步要出征去办、现在就去得了
+func _goes_out(d: CommissionDef, s: int) -> bool:
+	return Commissions.is_story(d) and d.stages[s].where != CommissionStage.CAMP and (d.stages[s].goal == &"carry_kinds" or flow.commission_map(d) != null)
+
+
+## COMM-01：去出征页，要去的那张图在开局屏先挑好
+func go_map(id: StringName) -> void:
+	var c := flow.commission_map(Commissions.def(id))
+	flow.wanted_chapter = c.id if c != null else &""
+	facility_requested.emit(&"expedition")
 
 
 ## 【完成】：办成了的领酬；停在营地报到的当场办掉。开了设施就跳到那一页（材料倾向在出征页）。返回结果
