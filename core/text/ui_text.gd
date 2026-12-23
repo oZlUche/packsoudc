@@ -1094,7 +1094,7 @@ const TEXT := {
 	"guide.nursery": {"zh": "选一块空地，查看种苗要求和成熟所需局数。作物成熟后，回苗圃收获。", "en": "Choose an empty plot. Check the seedlings required and runs until harvest. Return to the Nursery when the crop is ripe."},
 	"guide.alchemy": {"zh": "先看能炼出多少万物之尘、折损多少。确认炼化后，选中的材料就会消耗。", "en": "Check the Omnires yield and loss first. Confirming consumes the selected materials."},
 	"guide.canteen": {"zh": "选好食材，查看这一锅的效果。确认开饭后，下次出征就吃这一锅。", "en": "Choose ingredients and check the effects. Confirm the meal to save it for your next expedition."},
-	"guide.challenge": {"zh": "点【开启挑战】查看规则，用加减切换档位。在已解锁的最高档成功撤离，即可解锁下一档。", "en": "Select Start challenge to see the rules. Use + or − to change tiers. Extract at your highest unlocked tier to unlock the next."},
+	"guide.challenge": {"zh": "点【开启挑战】打开铜板，九条选项各自加减。点数越高越难，奖励也越好；停在一行上能看每级效果。", "en": "Select Start challenge to open the plate and raise or lower each of the nine options. More points make the run harder and the rewards better; hover a row to see each rank."},
 	"guide.story": {"zh": "符合条件的剧情委托会自动接下。卡片上列有目标和办理地点。", "en": "You automatically accept Story commissions as you qualify. Each card shows your goal and where to go."},
 	"guide.regular": {"zh": "从告示栏接下委托。回营后在手头纸条上交货或完成委托，再到【阵营】查看声望。", "en": "Take a notice from the Notice Board. Back at camp, select Hand in or Complete on your notice. Check Factions for your Standing."},
 	"guide.stash": {"zh": "双击仓库道具装进初始包。双击包里的可带入道具放回仓库。", "en": "Double-click a Warehouse item to pack it. Double-click an eligible packed item to return it."},

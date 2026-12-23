@@ -115,6 +115,7 @@ func _init() -> void:
 	clear_btn = UiTheme.make_button(UiText.t("pact.clear"), clear, UiPalette.Tier.MINOR, 14)
 	_body.add_child(clear_btn)
 	open_btn = UiTheme.make_difficulty_plate(UiText.t("diff.open"), func(): open_pressed.emit())
+	open_btn.set_meta(TextFit.BASE_META, UiTheme.current().get_font_size("font_size", UiTheme.BUTTON_DIFF_PLATE))     # 原字号按变体记（进树前主题缓存还没到）
 	add_child(open_btn)
 	_repeat = Timer.new()
 	_repeat.one_shot = false
