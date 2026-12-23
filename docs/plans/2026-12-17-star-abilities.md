@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [LIVE-STAR-09](../collaboration/推进/发布/2026-12-23-内容首批.md#live-star-09) | AA、ABA 两项基础来源 | fix-05 | `collab/live-star-09-r1` | 已交 #3032，待合 |
+> | [LIVE-STAR-09](../collaboration/推进/发布/2026-12-23-内容首批.md#live-star-09) | AA、ABA 两项基础来源 | fix-05 | `collab/live-star-09-r1` | 已入 main #3032 |
 >
 > 其余配方未接。
 

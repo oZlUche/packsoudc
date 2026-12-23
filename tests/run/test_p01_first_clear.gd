@@ -6,6 +6,8 @@ const Base := preload("res://tests/run/test_p00_baseline.gd")
 const SLOT := "p01_first_clear"
 const RUINS := &"free_mode"
 const CLOCK := &"clockwork_hourglass"
+## MAP03-A：沙漏首胜开放雷鸣山径（主线第三张），山径是末图
+const RIDGE := &"thunder_ridge"
 
 
 static func _fresh(c: TestSupport.Content) -> GameFlow:
@@ -25,7 +27,7 @@ static func run_gate(t: TestCase) -> void:
 	var f := _fresh(c)
 	t.eq(_ids(f), [RUINS], "新档首图")
 	f.settings.unlock_all = true
-	t.eq(_ids(f), [RUINS, CLOCK], "老手开关临时直达")
+	t.eq(_ids(f), [RUINS, CLOCK, RIDGE], "老手开关临时直达")
 	f.settings.unlock_all = false
 	t.eq(_ids(f), [RUINS], "没有写进正常档")
 	t.check(f.start_refusal(f.chapter_of(CLOCK), [], null) != "", "直接出发也不能绕过首杀")
@@ -53,17 +55,19 @@ static func _win(f: GameFlow, n: MapNode) -> void:
 
 
 static func run_matrix(t: TestCase) -> void:
-	t.begin("P01 · 所有难度和核心候选走胜利结算，末图无后继")
+	t.begin("P01 · 所有难度和核心候选走胜利结算，首胜开后继，末图无后继")
 	var c := Base._content()
 	var all := GameFlow.load_difficulties()
 	var levels := all.map(func(d: DifficultyDef): return d.level)
 	levels.sort()
 	t.eq(levels, range(13), "普通与十二档进阶，每档恰好一次")
 	for d in all:
-		for id: StringName in [RUINS, CLOCK]:
+		for id: StringName in [RUINS, CLOCK, RIDGE]:
 			var f := _fresh(c)
-			if id == CLOCK:
+			if id != RUINS:
 				f.meta.grant_unlock(&"main:clockwork_hourglass")
+			if id == RIDGE:
+				f.meta.grant_unlock(&"main:thunder_ridge")
 			var n := _start(f, id, d, [&"small", &"medium", &"large"][d.level % 3])
 			var label := "%s %s" % [id, d.id]
 			t.not_null(n, label + " 存在核心")
@@ -88,8 +92,8 @@ static func run_matrix(t: TestCase) -> void:
 				_win(copy, node)
 				var msg := label + " " + String(entry.enemy)
 				t.eq(copy.meta.core_clears, [id], msg)
-				t.eq(copy.meta.pending_maps, [CLOCK] if id == RUINS else [], msg + " 首胜提示")
-				t.eq(_ids(copy), [RUINS, CLOCK], msg + " 可回旧图")
+				t.eq(copy.meta.pending_maps, {RUINS: [CLOCK], CLOCK: [RIDGE], RIDGE: []}[id], msg + " 首胜提示")
+				t.eq(_ids(copy), [RUINS, CLOCK] if id == RUINS else [RUINS, CLOCK, RIDGE], msg + " 可回旧图")
 				t.eq(copy.meta.runs, 0, msg + " 尚未撤离")
 				t.eq(int(state.tally.get("ticket:" + String(state.chapter.boss_ticket), 0)), 1, msg + " 一张券")
 				state.dispose()

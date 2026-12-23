@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_dberv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_nb0fg"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_x3t7g"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_a3tl2"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_pkvf2"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_qepdh"]
+
+[sub_resource type="Resource" id="Resource_mgugv"]
+script = ExtResource("6_qepdh")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1), Vector2i(5, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(0, 4), Vector2i(1, 4), Vector2i(2, 4), Vector2i(3, 4), Vector2i(4, 4), Vector2i(5, 4), Vector2i(0, 5), Vector2i(1, 5), Vector2i(2, 5), Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5)])
+
+[resource]
+script = ExtResource("5_pkvf2")
+id = &"display_case"
+display_name = "展示柜"
+display_names = {
+"en": "Display Case"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_mgugv")
+rarity = 2
+tags = Array[StringName]([&"no_random_source"])
+material = "wood"
+is_bag = true
+bag_exhibit = true
