@@ -326,7 +326,8 @@ func open(payload: Dictionary) -> void:
 		col.add_child(_ten_note)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
-		_left.add_child(_four)     # 放在对手那列属性签下面：这列总比背包那列矮，不把整块面板撑高
+		_left.add_child(_four)     # 放进对手那列（这列总比背包那列矮，不把整块面板撑高）；在属性签的空档上面，两排属性签仍在一条线上
+		_left.move_child(_four, _enemy_strip.get_index() - 1)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	var belt := BeltModule.of(flow.run)

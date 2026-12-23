@@ -1480,7 +1480,8 @@ func _adopt() -> void:
 	ev.ticket_won.connect(func(_n: MapNode, id: StringName):     # 作者 11-28：券直接进券夹，看不见掉落就提示一句
 		_hud_host.notice(UiText.t("notice.ticket_won") % Names.of(_run.items.get_def(id)), false))
 	ev.revealed.connect(func(n: MapNode, type: StringName):
-		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]]))
+		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]])
+		_view.queue_redraw())
 	var field_bags := FieldBagModule.of(_run)
 	if field_bags != null and not field_bags.looked.is_connected(_on_field_looked):
 		field_bags.looked.connect(_on_field_looked)
@@ -2113,6 +2114,11 @@ func _refresh_kit_marks() -> void:
 	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
 		kits.tools.marked.connect(_refresh_kit_marks)
 	_view.kit_marks = kits.tools.marks() if kits != null else {}
+
+
+## BAG-FIELD-01：折页图囊看清了一个点
+func _on_field_looked(_node_id: int) -> void:
+	_view.queue_redraw()
 
 
 ## 092：地图上关闭中的撤离点的标记（倒计时那一行大字是读数组件 `countdown`，150）
