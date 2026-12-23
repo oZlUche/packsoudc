@@ -1274,3 +1274,6 @@ bash tools/warnings.sh           # 共 0 条
 
 - [QA-Shop-Stack](2026-12-14-claude-QA-Shop-Stack.md)：fix/QA-Shop-Stack `9cf7c2ef3`，待排查复测。
 - [QA-Shop-Enchant / Eat / Fuse](2026-12-14-claude-QA-Shop-Use.md)：fix/QA-Shop-Use `c149dfd9a`（基于 fix/QA-Shop-Stack），待排查复测。
+## 2026-12-16 · 石签没按下时掉末尾的词（修复线）
+
+- `fix/stone-chip-tail` → main，可测 `c9129f3f8`，简报 [2026-12-16-claude-stone-chip-tail.md](2026-12-16-claude-stone-chip-tail.md)。
