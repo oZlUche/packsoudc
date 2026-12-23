@@ -241,6 +241,8 @@ var temp_issued: Dictionary = {}
 var earth_events: Dictionary = {}
 ## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
 var earth_trial: Dictionary = {}
+## 这一局开没开拖盾预览、背包试摆（[method P07EarthTrial.set_tools]，出发时定）。空 = 两样跟着「分担防护」的状态走（拆开关之前的局）
+var earth_tools: Dictionary = {}
 ## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
 var earth_pref: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
@@ -756,6 +758,7 @@ func _drop_pending_loot(skip: Dictionary = {}) -> void:
 		if not skip.has(inst.uid):
 			storage.admit(inst)
 	pending_loot = null
+	TamerTame.forget(self)
 	loot_cleared.emit()
 
 
@@ -1345,6 +1348,7 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/brutus_road.gd").discount(self, rules)
 	elif character_id == &"scavenger" and board != null:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
+	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
 
@@ -1379,9 +1383,21 @@ func refresh_encumbrance() -> void:
 	if travel != null:
 		travel.action_cost_mult = encumbrance.travel_mult_of(lv) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
+		travel.step_mult = _step_mult
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
 		encumbrance_changed.emit(lv)
+
+
+## BAG-HAUL-01：折返包 —— 走回头路的这一步，袋内重量按一半算超重（携带上限照旧按全重）
+func _step_mult(intent: MoveIntent) -> int:
+	var base := travel.action_cost_mult if travel != null else 1
+	if encumbrance == null or travel == null or not travel.walks_back(intent):
+		return base
+	var half := HaulRelief.return_half(board)
+	if half <= 0:
+		return base
+	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, carry_weight() - half), carry_capacity()))
 #endregion
 
 
@@ -1574,6 +1590,7 @@ func discard_loot() -> void:
 	if pending_loot == null:
 		return
 	pending_loot = null
+	TamerTame.forget(self)     # ROLE-TAMER-01：战利品屏收了，这一场的「带走幼崽」跟着作废
 	loot_cleared.emit()
 
 
@@ -2050,7 +2067,12 @@ func _wire_events() -> void:
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
 		if events.last_battle.erase("core_reward_settled"):
 			core_reward_box = corpse
-		_offer_loot(corpse))
+		TamerTame.offer(self, corpse)     # ROLE-TAMER-01：驯兽师打赢普通 / 精英野兽，战利品屏多「带走幼崽」
+		if corpse != null and corpse.item_count() == 0 and pending_loot == null and not TamerTame.record(self).is_empty():
+			pending_loot = corpse     # 什么都没掉也要有一屏让驯兽师选
+			loot_pending.emit(corpse)
+		else:
+			_offer_loot(corpse))
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
@@ -2147,6 +2169,8 @@ func _wire_faith_power() -> void:
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
 	if character_id == GamblerTable.CHARACTER:
 		vitality.spent_actual.connect(func(delta: int, reason: StringName): GamblerTable.on_spent(self, delta, reason))
+		travel.moved.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, true))
+		travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, false))
 	if character_id == &"brutus":
 		vitality.spent_actual.connect(func(delta: int, reason: StringName):
 			if map != null:
@@ -2438,6 +2462,8 @@ func to_dict() -> Dictionary:
 		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
 	if not earth_trial.is_empty():
 		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
+	if not earth_tools.is_empty():
+		out["earth_tools"] = earth_tools.duplicate()     # 都没开的局不写键
 	if not earth_pref.is_empty():
 		out["earth_pref"] = earth_pref.duplicate(true)     # P07-1F
 	if build_sample:
@@ -2885,6 +2911,7 @@ static func from_dict(
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
 	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
+	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1

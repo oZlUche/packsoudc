@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_nrybo"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_621ah"]
+
+[sub_resource type="Resource" id="Resource_rfmbu"]
+script = ExtResource("1_nrybo")
+key = &"open"
+text = "嗡。镜面转正。"
+texts = {
+"en": "Tching. Mirror squared."
+}
+
+[sub_resource type="Resource" id="Resource_52cuf"]
+script = ExtResource("1_nrybo")
+key = &"status"
+text = "噗。镜面蒙了一层。"
+texts = {
+"en": "Fzz. The mirror clouds."
+}
+
+[sub_resource type="Resource" id="Resource_y0pvf"]
+script = ExtResource("1_nrybo")
+key = &"status:scorch"
+text = "滋。铜镜发红。"
+texts = {
+"en": "Hum. The mirror glows red."
+}
+
+[sub_resource type="Resource" id="Resource_y4hpw"]
+script = ExtResource("1_nrybo")
+key = &"reaction"
+text = "铛！镜面嗡嗡作响。"
+texts = {
+"en": "Clang! The mirror rings."
+}
+
+[sub_resource type="Resource" id="Resource_06dje"]
+script = ExtResource("1_nrybo")
+key = &"armor_break"
+text = "哐。护框掉了一角。"
+texts = {
+"en": "Clank. A corner of the frame falls."
+}
+
+[sub_resource type="Resource" id="Resource_loxj8"]
+script = ExtResource("1_nrybo")
+key = &"hp_half"
+text = "咔。镜上多了道裂纹。"
+texts = {
+"en": "Crk. A crack in the mirror."
+}
+
+[sub_resource type="Resource" id="Resource_joueh"]
+script = ExtResource("1_nrybo")
+key = &"hp_low"
+text = "咔啦……咔啦……"
+texts = {
+"en": "Crackle... crackle..."
+}
+
+[sub_resource type="Resource" id="Resource_l3sfy"]
+script = ExtResource("1_nrybo")
+key = &"foe_low"
+text = "嗡——光晃了过来。"
+texts = {
+"en": "Tching. The glare swings over."
+}
+
+[sub_resource type="Resource" id="Resource_0v5v7"]
+script = ExtResource("1_nrybo")
+key = &"win"
+text = "嗒。镜面合拢。"
+texts = {
+"en": "Tock. The mirror folds shut."
+}
+
+[sub_resource type="Resource" id="Resource_ktlvi"]
+script = ExtResource("1_nrybo")
+key = &"lose"
+text = "哗啦。碎了一地。"
+texts = {
+"en": "Crash. Shards everywhere."
+}
+
+[resource]
+script = ExtResource("2_621ah")
+id = &"mirror_automaton"
+lines = Array[ExtResource("1_nrybo")]([SubResource("Resource_rfmbu"), SubResource("Resource_52cuf"), SubResource("Resource_y0pvf"), SubResource("Resource_y4hpw"), SubResource("Resource_06dje"), SubResource("Resource_loxj8"), SubResource("Resource_joueh"), SubResource("Resource_l3sfy"), SubResource("Resource_0v5v7"), SubResource("Resource_ktlvi")])

@@ -1,0 +1,32 @@
+{
+  "id": "event_clock_windup_gift",
+  "title": "上弦的盒子",
+  "titles": {
+    "en": "The Wind-Up Box"
+  },
+  "text": "第二圈拧到底，盒子里咔哒一响，底板翻了过来。",
+  "texts": {
+    "en": "On the second turn something clicks inside, and the bottom panel flips over."
+  },
+  "options": [
+    {
+      "label": "拿出来（金属旧物 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take it out (metal curio ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_pool_item",
+          "pool": "metal_curios"
+        },
+        {
+          "type": "say",
+          "text": "底板下面压着{reward_name}。",
+          "texts": {
+            "en": "Under the panel lies the {reward_name}."
+          }
+        }
+      ]
+    }
+  ]
+}

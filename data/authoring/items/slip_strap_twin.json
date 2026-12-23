@@ -1,0 +1,25 @@
+{
+  "id": "slip_strap_twin",
+  "display_name": "双扣肩带",
+  "display_names": {
+    "en": "Twin-Buckle Strap"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 4,
+  "tags": [
+    "trinket"
+  ],
+  "material": "leather",
+  "haul": {
+    "kind": "strap",
+    "cut": 2,
+    "count": 2
+  }
+}

@@ -14,13 +14,14 @@ const Trial := preload("res://core/run/layout_trial.gd")
 const PREFIX := "p07_1u_drag"
 
 
-## 走 1E 的正式路线把两件摆好。返回 {g, flow, run, a, b}；没走通 run 为 null
-static func route(root: Window, prefix: String = PREFIX, lang := "") -> Dictionary:
+## 走 1E 的正式路线把两件摆好（[param switches]：开哪几项大地试验，默认六项都开）。返回 {g, flow, run, a, b}；没走通 run 为 null
+static func route(root: Window, prefix: String = PREFIX, lang := "", switches: Array = GameSettings.EARTH_SWITCHES) -> Dictionary:
 	var g := Formal.game(root, prefix)
 	if lang != "":
 		UiText.lang = lang
 	var flow: GameFlow = g.flow
-	flow.settings.earth_trial = true
+	for k in switches:
+		flow.settings.set(k, true)
 	Formal.open_temple(flow, TempLayers.EARTH)
 	var out := {"g": g, "flow": flow, "run": null, "a": null, "b": null}
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, TempLayers.EARTH)
@@ -237,6 +238,7 @@ static func frame_off(t: TestCase, root: Window) -> void:
 		R._free(o["g"])
 		return
 	run.earth_trial = {}     # 出发时候选开关没开 = 没有 1B 状态
+	run.earth_tools = {}
 	var panel := open_bag(o["g"])
 	var drag: DragLayer = panel.drag_layer()
 	var a: int = (o["a"] as ItemInstance).uid

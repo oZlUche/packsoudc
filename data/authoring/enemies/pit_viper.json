@@ -35,6 +35,7 @@
   ],
   "loot_chance": {
     "viper_cut": 0.5,
-    "viper_gall": 0.3
+    "viper_gall": 0.3,
+    "pet_viper_hatchling": 0.05
   }
 }

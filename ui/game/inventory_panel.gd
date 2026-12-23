@@ -376,6 +376,13 @@ func board_actions(uid: int) -> Array:
 		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
 		if Roast.raw_on_board(_run) > 1:
 			out.append(ItemActions.make(&"roast_all", UiText.t("act.roast_all"), func(): roast_all()))
+	var kits := KitModule.of(_run)     # KIT-01：店里给本局拾取的货封蜡记价
+	if kits != null and kits.seal_offered(inst):
+		var why := kits.seal_why(inst)
+		var seal_act := ItemActions.make(&"seal", UiText.t("act.seal"), func():
+			kits.seal(inst)
+			board_view.queue_redraw())
+		out.append(ItemActions.disable(seal_act, UiText.t(why)) if why != "" else seal_act)
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():

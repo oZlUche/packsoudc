@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_5ryd6"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_4ihte"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_be5tl"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_w7mb3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_hm12t"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_ecnr7"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="7_mufmu"]
+
+[sub_resource type="Resource" id="Resource_6um72"]
+script = ExtResource("3_be5tl")
+
+[sub_resource type="Resource" id="Resource_tofrf"]
+script = ExtResource("4_w7mb3")
+item = &"glowcap"
+count = 2
+
+[sub_resource type="Resource" id="Resource_bp7gp"]
+script = ExtResource("5_hm12t")
+text = "你摘下几个，手心里还亮着。"
+texts = {
+"en": "You pick a few. They keep glowing in your palm."
+}
+
+[sub_resource type="Resource" id="Resource_h5lx8"]
+script = ExtResource("1_5ryd6")
+label = "轻手轻脚摘一些（倒计时 −{pass_time_actions}，{item:glowcap} ×{give_item_count}）"
+labels = {
+"en": "Pick some, quietly (Countdown −{pass_time_actions}, {item:glowcap} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_4ihte")]([SubResource("Resource_6um72"), SubResource("Resource_tofrf"), SubResource("Resource_bp7gp")])
+
+[sub_resource type="Resource" id="Resource_oebn5"]
+script = ExtResource("3_be5tl")
+actions = 3
+
+[sub_resource type="Resource" id="Resource_tqyca"]
+script = ExtResource("4_w7mb3")
+item = &"mycelium_cord"
+count = 2
+
+[sub_resource type="Resource" id="Resource_rdbjo"]
+script = ExtResource("5_hm12t")
+text = "菌丝一拉就断成了绳，整条街跟着暗了下去。"
+texts = {
+"en": "The mycelium tears off in cords, and the whole street goes dark behind it."
+}
+
+[sub_resource type="Resource" id="Resource_v7sfo"]
+script = ExtResource("1_5ryd6")
+label = "割下整片菌丝（倒计时 −{pass_time_actions}，{item:mycelium_cord} ×{give_item_count}）"
+labels = {
+"en": "Cut away a whole mat of mycelium (Countdown −{pass_time_actions}, {item:mycelium_cord} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_4ihte")]([SubResource("Resource_oebn5"), SubResource("Resource_tqyca"), SubResource("Resource_rdbjo")])
+
+[sub_resource type="Resource" id="Resource_84jy4"]
+script = ExtResource("1_5ryd6")
+label = "屏住气走过去"
+labels = {
+"en": "Hold your breath and walk through"
+}
+
+[resource]
+script = ExtResource("7_mufmu")
+id = &"event_mine_gallery"
+title = "无声菌廊"
+titles = {
+"en": "The Silent Gallery"
+}
+text = "菌子亮得像一条街。没有风，也没有水声。你咳了一下，整条街暗了半截。"
+texts = {
+"en": "The fungi glow like a lit street. No wind, no sound of water. You cough once, and half the street goes dark."
+}
+options = Array[ExtResource("1_5ryd6")]([SubResource("Resource_h5lx8"), SubResource("Resource_v7sfo"), SubResource("Resource_84jy4")])

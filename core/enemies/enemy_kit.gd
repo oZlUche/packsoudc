@@ -144,6 +144,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_stamina(spec, content)
 	scale_damage(spec, content)
 	scale_speed(spec, content)
+	apply_traits(spec, def)
 	apply_reinforce(spec, content)
 	GuardianReserve.configure_spec(spec, content)
 	if def.id == &"mycelium_mother":     # MAP04-C
@@ -180,6 +181,17 @@ static func _pendulum_reverse_of(content: Dictionary) -> bool:
 
 ## 360 A12：守卫还活着，首领带着增援 —— 那份一局的 buff 的战斗规则并到首领身上（和套装规则同一条路）。打赢守卫时内容里的这一条就撤了
 const REINFORCE_KEY := "reinforce"
+
+
+## HOUR-ENEMY-01：自带的本事（[member EnemyDef.traits]）—— 规则并到单位上，名字与说明进特殊能力和 buff 栏
+static func apply_traits(spec: CombatantSpec, def: EnemyDef) -> void:
+	if spec == null or def == null:
+		return
+	for id in def.traits:
+		var buff := reinforce_buff({"buff": String(id)})
+		if buff != null:
+			spec.set_rules.append_array(buff.rules)
+			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], buff.summary()))
 
 
 static func apply_reinforce(spec: CombatantSpec, content: Dictionary) -> void:

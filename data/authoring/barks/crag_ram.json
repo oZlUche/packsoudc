@@ -1,0 +1,61 @@
+{
+  "id": "crag_ram",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咩————！",
+      "texts": {
+        "en": "MAAAAH!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "咩？！",
+      "texts": {
+        "en": "Mah?!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咩啊！！",
+      "texts": {
+        "en": "MAAH!!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼哧……呼哧……",
+      "texts": {
+        "en": "Hff... hff..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咩！咩！咩！",
+      "texts": {
+        "en": "MAH! MAH! MAH!"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咚！咚！",
+      "texts": {
+        "en": "Thud! Thud!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咩——",
+      "texts": {
+        "en": "Maaah."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "咩…………",
+      "texts": {
+        "en": "Mah......"
+      }
+    }
+  ]
+}

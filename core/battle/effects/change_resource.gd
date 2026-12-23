@@ -73,7 +73,7 @@ func apply(ctx: RuleContext) -> void:
 
 func describe() -> String:
 	# 作者 2026-10-17：资源写中文名（原来直接印英文键「获得 hp 25」）
-	var key := ("fx.restore" if resource_key == &"hp" else "fx.gain_res") if amount >= 0.0 else "fx.lose_res"
+	var key := ("fx.restore" if resource_key == &"hp" else "fx.gain_res") if amount >= 0.0 else ("fx.foe_lose_res" if target == Target.OPPONENT else "fx.lose_res")
 	var line := UiText.t(key) % [absf(amount), Glossary.resource_name(resource_key)]
 	if amount_stat != &"" or percent_of_damage > 0:     # 288：量读属性 / 按这一下伤害时，把来源写出来（原来写成「回复 0 点」）
 		var qty: Array[String] = []

@@ -1,0 +1,82 @@
+{
+  "id": "collapse_miner",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别动，这一镐下去，上面也得塌。",
+      "texts": {
+        "en": "Hold still. One swing and the roof comes down too."
+      }
+    },
+    {
+      "key": "status",
+      "text": "阴招？矿里什么没见过。",
+      "texts": {
+        "en": "Dirty trick? I've seen worse down the shaft."
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "又是那些孢子……",
+      "texts": {
+        "en": "Those spores again..."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "划破点皮，不算事。",
+      "texts": {
+        "en": "Just a scratch."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "塌了塌了！",
+      "texts": {
+        "en": "Cave-in!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲没了，镐还在。",
+      "texts": {
+        "en": "Armor's gone. Pick's still here."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "再来一镐！",
+      "texts": {
+        "en": "One more swing!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "矿灯……灭了……",
+      "texts": {
+        "en": "The lamp... it's out..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "站稳了，别让石头压着你。",
+      "texts": {
+        "en": "Steady. Don't let the rocks bury you."
+      }
+    },
+    {
+      "key": "win",
+      "text": "收工。",
+      "texts": {
+        "en": "Shift's over."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "井底……真冷……",
+      "texts": {
+        "en": "So cold... down here..."
+      }
+    }
+  ]
+}

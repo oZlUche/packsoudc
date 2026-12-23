@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_7fhf5"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_lhjm0"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_u6chm"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_v8hou"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_c1apm"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_xa8ne"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="7_mtpk7"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="8_fltmp"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="9_vqidf"]
+
+[sub_resource type="Resource" id="Resource_78gsi"]
+script = ExtResource("4_v8hou")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_14416"]
+script = ExtResource("7_mtpk7")
+target = 0
+resource_key = &"stamina"
+amount = -3.0
+
+[sub_resource type="Resource" id="Resource_2rrmx"]
+script = ExtResource("8_fltmp")
+direction = 1
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_e2r4w"]
+script = ExtResource("3_u6chm")
+trigger = SubResource("Resource_2rrmx")
+cadence = SubResource("Resource_78gsi")
+effects = Array[ExtResource("6_xa8ne")]([SubResource("Resource_14416")])
+
+[resource]
+script = ExtResource("9_vqidf")
+id = &"oil_skim"
+display_name = "偷油"
+display_names = {
+"en": "Oil Skimming"
+}
+tags = Array[StringName]([&"enemy_trait"])
+rules = Array[ExtResource("3_u6chm")]([SubResource("Resource_e2r4w")])

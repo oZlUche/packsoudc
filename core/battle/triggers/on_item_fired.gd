@@ -36,6 +36,13 @@ enum Source {
 ## 132：只听带这些标签之一的件出手（`ranged` / `melee` / `weapon`…）；空 = 不限。和 [member source] = LINKED 可叠加
 @export var source_tags: Array[StringName] = []
 
+## PET-01：只在邻接规则里有意义 —— 挂上去时不绑成「只听宿主」，改绑成「只听把这条规则给过来的那件」（伙伴）。
+## 增益规则：站在格子上的邻居听**我**出手；受益规则：我听**站在格子上的那件**出手。别处写了不起作用（照旧绑宿主）
+@export var from_giver: bool = false
+
+## PET-01：只认自主出手（[constant RuleEngine.KIND_AUTO]），被别的出手带起来的那一下不算 —— 跟随攻击不再引出别的跟随
+@export var auto_only: bool = false
+
 
 func subscribed_events() -> Array[StringName]:
 	return [BattleEvent.ITEM_FIRED] as Array[StringName]
@@ -49,6 +56,8 @@ func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 	if self_only:
 		return uid == ctx.source_uid() and uid != 0
 	if not include_self and uid == ctx.source_uid():
+		return false
+	if auto_only and String(event.payload.get("kind", "")) != String(RuleEngine.KIND_AUTO):
 		return false
 	if not source_uids.is_empty() and not source_uids.has(uid):
 		return false
@@ -79,6 +88,8 @@ func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 func describe() -> String:
 	if self_only:
 		return UiText.t("trig.self_fired")
+	if from_giver:
+		return UiText.t("trig.partner_fired")
 	if not same_side:
 		return UiText.t("trig.opp_fired") if source_tags.is_empty() else UiText.t("trig.opp_tag_fired") % _tag_names()
 	var what := UiText.t("trig.item") if source_tags.is_empty() else _tag_names()
