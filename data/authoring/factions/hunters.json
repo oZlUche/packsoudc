@@ -5,7 +5,8 @@
     "en": "Northern Hunters' League"
   },
   "order": 5,
-  "listed": false,
+  "arrives": "core_clear",
+  "arrive_chapter": "thunder_ridge",
   "nodes": [
     {
       "id": "inquiry",
@@ -18,6 +19,29 @@
       "rep": 25,
       "kind": "open",
       "effect": "finale"
+    },
+    {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "追迹者",
+        "names": {
+          "en": "Tracker"
+        },
+        "text": "出发时挑一种这张图上的野兽，知道最近一处踪迹在哪边。头一回打赢它，能把一件兽材换成同稀有度的另一种。先搜的那个搜索点少搜 {fewer} 次。",
+        "texts": {
+          "en": "Pick a beast on this map and set out knowing its nearest trail. Your first win against it lets you swap one beast material for another of the same rarity. Your opening search spot allows {fewer} fewer search."
+        }
+      }
+    },
+    {
+      "id": "trail_sense",
+      "rep": 50,
+      "kind": "boost",
+      "effect": "trail_sense"
     }
   ],
   "gift_every": 25,
@@ -47,6 +71,52 @@
         1.5,
         3
       ]
+    }
+  ],
+  "permit": "hunters_first_lead",
+  "regular": [
+    {
+      "goal": "defeat_enemies",
+      "params": {
+        "kind": "beast"
+      },
+      "u": 12,
+      "name": "驱兽",
+      "names": {
+        "en": "Beasts Afield"
+      },
+      "text": "打赢 {n} 场野兽战斗",
+      "texts": {
+        "en": "Win {n} battles against beasts"
+      }
+    },
+    {
+      "goal": "hand_in",
+      "params": {
+        "tag": "beast_part"
+      },
+      "cap": 2,
+      "u": 10,
+      "name": "收兽材",
+      "names": {
+        "en": "Beast Parts Wanted"
+      },
+      "text": "交 {n} 件兽材",
+      "texts": {
+        "en": "Hand in beast materials: {n}"
+      }
+    },
+    {
+      "goal": "visit_tracks",
+      "u": 15,
+      "name": "认路标",
+      "names": {
+        "en": "Follow the Signs"
+      },
+      "text": "查看 {n} 处标出的足迹",
+      "texts": {
+        "en": "Check marked tracks: {n}"
+      }
     }
   ]
 }

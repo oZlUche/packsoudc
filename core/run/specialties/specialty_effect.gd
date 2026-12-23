@@ -6,7 +6,8 @@
 ## 出征页问：[method picks] / [method why] / [method loan] / [method can_reserve]；局内问：[method start]（开局一次）、
 ## [method wire]（开局与读档各一次，接信号）、[method on_moved]、[method on_search]、[method rows]、[method actions]；结算问：[method redeem]。
 ##
-## [param ctx]（出征页给的）：`{"graph": 这张图的预览（可能是 null）, "rules": 节点规则, "board": 出征的棋盘, "from": 挑的出生点（-1 = 没挑）}`
+## [param ctx]（出征页给的）：`{"graph": 这张图的预览（可能是 null）, "rules": 节点规则, "board": 出征的棋盘, "from": 挑的出生点（-1 = 没挑）,
+## "chapter": 图, "enemies": 敌人库, "scale": 规模}`
 class_name SpecialtyEffect
 extends RefCounted
 
@@ -15,6 +16,16 @@ extends RefCounted
 ## 选了这一项还要再挑哪一种（空 = 不用挑）
 func picks() -> Array[StringName]:
 	return []
+
+
+## 要挑的那几样跟着图走的（追迹者：这张图上有哪些野兽）改这里
+func picks_in(_ctx: Dictionary) -> Array[StringName]:
+	return picks()
+
+
+## 要不要挑一种才能带（挑不出来 = 灰着、写原因）
+func asks_pick() -> bool:
+	return not picks().is_empty()
 
 
 func pick_label(_pick: StringName) -> String:
@@ -62,6 +73,11 @@ func on_moved(_m: SpecialtyModule, _node: MapNode) -> void:
 
 
 func on_search(_m: SpecialtyModule, _node: MapNode, _session: SearchSession) -> void:
+	pass
+
+
+## 打赢了、尸体还没交出去
+func on_loot(_m: SpecialtyModule, _node: MapNode, _corpse: GridInventory) -> void:
 	pass
 
 

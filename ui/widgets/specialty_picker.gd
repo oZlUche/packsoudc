@@ -7,10 +7,12 @@ signal picked(faction: StringName, pick: StringName)
 
 const CARD_W := 330.0
 const TEXT_W := 294.0
+## 要挑的超过这么多就折行
+const ROW := 3
 
 
-## [param why_of] = `func(faction, pick) -> String`：现在不能选的原因，空 = 能选
-func show_choice(book: CommissionBook, faction: StringName, pick: StringName, why_of: Callable) -> void:
+## [param why_of] = `func(faction, pick) -> String`：现在不能选的原因，空 = 能选；[param picks_of] = `func(faction) -> [要挑的那几样]`（空 = 问专精自己）
+func show_choice(book: CommissionBook, faction: StringName, pick: StringName, why_of: Callable, picks_of: Callable = Callable()) -> void:
 	UiTheme.clear_children(self)
 	add_theme_constant_override("separation", 14)
 	var none := _key(UiText.t("spec.none"), faction == &"", func(): picked.emit(&"", &""))
@@ -24,24 +26,27 @@ func show_choice(book: CommissionBook, faction: StringName, pick: StringName, wh
 	for f in Specialties.factions():
 		var st := Specialties.status(book, f)
 		if st != Specialties.LOCKED:
-			cards.add_child(_card(f, st, faction == f.id, pick, why_of))
+			cards.add_child(_card(f, st, faction == f.id, pick, why_of, picks_of))
 
 
-func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Callable) -> Control:
+func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Callable, picks_of: Callable) -> Control:
 	var col := UiTheme.vbox(6)
 	col.name = "Spec_%s" % f.id
 	col.custom_minimum_size.x = CARD_W
 	var eff := Specialties.effect_of(f.id)
 	var used := st == Specialties.USED
-	if eff.picks().is_empty():
+	var picks: Array[StringName] = picks_of.call(f.id) if picks_of.is_valid() else eff.picks()
+	var no_pick := ""
+	if picks.is_empty():
+		no_pick = String(why_of.call(f.id, &"")) if eff.asks_pick() else ""
 		var key := _key(Specialties.name_of(f), on, func(): picked.emit(f.id, &""))
 		key.name = "Key"
 		_gate(key, used, String(why_of.call(f.id, &"")), on)
 		col.add_child(key)
 	else:
 		col.add_child(UiTheme.make_label(Specialties.name_of(f), 20, UiTheme.INK_DEFAULT))
-		var row := UiTheme.hbox(6)
-		for p in eff.picks():
+		var row: Container = HFlowContainer.new() if picks.size() > ROW else UiTheme.hbox(6)
+		for p in picks:
 			var key := _key(eff.pick_label(p), on and pick == p, func(): picked.emit(f.id, p))
 			key.name = "Key_%s" % p
 			_gate(key, used, String(why_of.call(f.id, p)), on and pick == p)
@@ -49,6 +54,8 @@ func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Ca
 		col.add_child(row)
 	col.add_child(UiTheme.make_label(Names.of(f), 14, UiTheme.INK_SOFT_DEFAULT))
 	col.add_child(_line(Specialties.text_of(f), UiTheme.INK_DEFAULT))
+	if no_pick != "":
+		col.add_child(_line(no_pick, UiTheme.INK_WARN_DEFAULT))     # GUILD-01：这张图没有能挑的，原因直接写出来
 	if st == Specialties.TRIAL:
 		col.add_child(_line(UiText.t("spec.trial"), UiTheme.INK_WARN_DEFAULT))
 	elif used:

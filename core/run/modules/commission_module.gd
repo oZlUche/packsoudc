@@ -14,14 +14,23 @@ const INSPECT := &"inspect"
 const DELIVER := &"deliver"
 ## 415：撤离点上和万神院的代表谈话（剧情委托《远道而来》）
 const TALK := &"talk"
+## GUILD-01：带崽的母兽那个点上的两种动作（《留种的冬天》）：放走 / 打猎
+const SPARE := &"spare"
+const HUNT := &"hunt"
 
 ## 记了一条进度（委托 id、第几步、这一步做完没有）
 signal progressed(id: StringName, stage: int, step_done: bool)
+## GUILD-01：地图上标的点变了（[method marks]）
+signal marked()
+## GUILD-01：走到标着的点，看见了什么（界面弹一句）
+signal said(text: String)
 
 ## 带进来的委托：[{"id", "stage", "pick", "done": 这一步之前几局已经做到几}]（出征那一刻的局外进度）
 var tracked: Array[Dictionary] = []
 ## 这一局记下的进度：[{"id", "stage", "key", "via"}]（[method Commissions.merge_run] 读）
 var rows: Array[Dictionary] = []
+## GUILD-01：委托自己标的点（足迹、歇脚处、母兽）
+var tracks := CommissionTracks.new(self)
 ## 接过信号的那一局（install 会调两次，信号只接一次）
 var _wired: RunState = null
 
@@ -32,6 +41,10 @@ static func of(run: RunState) -> CommissionModule:
 
 func id() -> StringName:
 	return ID
+
+
+func run() -> RunState:
+	return _run
 
 
 func install(run: RunState) -> void:
@@ -48,6 +61,12 @@ func install(run: RunState) -> void:
 			run.travel.moved.connect(func(i: MoveIntent, _first: bool): on_visit(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 		if run.events != null:
 			run.events.altar_opened.connect(on_altar_seen)     # NOTE-01：神坛开着就算看过
+		if run.travel != null:     # GUILD-01：踩上去就算（在这个点自己的事之前）；走完一步再看要不要补标
+			run.travel.entering.connect(func(i: MoveIntent, _fresh: bool, _first: bool): on_enter(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
+			run.travel.moved.connect(func(_i: MoveIntent, _first: bool): refresh_marks())
+		run.phase_changed.connect(func(phase: int, _why: StringName):
+			if phase == RunState.Phase.ON_MAP:
+				refresh_marks())     # 站上出生点
 	if tracked.is_empty():
 		for raw in run.module_input(ID).get("tracked", []):
 			if raw is Dictionary:
@@ -70,6 +89,8 @@ func _can(action: StringName, node: MapNode) -> bool:
 			return can_deliver(node)
 		TALK:
 			return can_talk(node)
+		SPARE, HUNT:
+			return not _den_waiting(node).is_empty()
 	return false
 
 
@@ -81,6 +102,10 @@ func _act(action: StringName, node: MapNode) -> Array:
 			return deliver(node)
 		TALK:
 			return talk(node)
+		SPARE:
+			return spare(node)
+		HUNT:
+			CommissionTracks.arm(_run, node)     # 打赢才记（[method on_battle]）
 	return []
 
 
@@ -263,6 +288,8 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 			continue
 		if String(p.get("kind", "")) == "core" and type != "core":     # COMM-01
 			continue
+		if String(p.get("kind", "")) == "beast" and not _is_beast(enemy):     # GUILD-01
+			continue
 		if String(p.get("enemy", "")) != "" and String(p.get("enemy", "")) != enemy:
 			continue
 		if String(p.get("per", "")) == "chapter":     # COMM-01：每张图只记一次，跨几局也是
@@ -272,7 +299,136 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 			continue
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
+	for pair in _den_waiting(node):     # GUILD-01：打下了那头母兽
+		if enemy == String(CommissionTracks.prey(_run).id):
+			out.append(_add(pair[0] as CommissionDef, int(pair[1]), "den", "self", false, HUNT))
 	return out
+
+
+#region GUILD-01：北境猎盟
+func _is_beast(enemy: String) -> bool:
+	var def := _run.enemies.enemy(StringName(enemy)) if _run != null and _run.enemies != null else null
+	return def != null and def.species == &"beast"
+
+
+## 按现在停在哪一步重标地图上的点
+func refresh_marks() -> void:
+	if not paused and tracks.refresh():
+		marked.emit()
+
+
+## 地图上要写的字：点 id → 一句
+func marks() -> Dictionary:
+	var out := {}
+	if paused:
+		return out
+	for m in tracks.marks:
+		match StringName(String(m["kind"])):
+			CommissionTracks.CAMP:
+				var spots := _spots()
+				if int(m["i"]) < spots.size():
+					out[int(m["node"])] = Commissions.words(spots[int(m["i"])])
+			CommissionTracks.DEN:
+				out[int(m["node"])] = UiText.t("track.den")
+			_:
+				out[int(m["node"])] = UiText.t("track.mark")
+	return out
+
+
+## 现在要挑歇脚处的那一步写的几处
+func _spots() -> Array:
+	for pair in waiting(&"pick_camp"):
+		return (pair[0] as CommissionDef).stages[int(pair[1])].params.get("spots", [])
+	return []
+
+
+## 踩上一个标着的点：足迹记一处；歇脚处对了才记，不对说一句、划掉；母兽那个点挂上它的事件
+func on_enter(node: MapNode) -> void:
+	if paused or node == null or _run == null:
+		return
+	var m := tracks.at(node.id)
+	if m.is_empty():
+		return
+	match StringName(String(m["kind"])):
+		CommissionTracks.TRACK:
+			tracks.remove(node.id)
+			for pair in waiting(&"visit_tracks"):
+				var d := pair[0] as CommissionDef
+				var s := int(pair[1])
+				var found: Array = d.stages[s].params.get("found", [])
+				var nth := progress(d.id, s)
+				_add(d, s, "track:%d" % node.id, "self")
+				if nth < found.size():
+					said.emit(Commissions.words(found[nth]))
+		CommissionTracks.CAMP:
+			var spots := _spots()
+			var i := int(m["i"])
+			tracks.remove(node.id)
+			if i < spots.size():
+				if CommissionTracks.is_right(spots, i):
+					for pair in waiting(&"pick_camp"):
+						_add(pair[0] as CommissionDef, int(pair[1]), "camp", "self", false)
+				said.emit(Commissions.words(spots[i], "say"))
+		CommissionTracks.DEN:
+			CommissionTracks.set_den(node)
+	marked.emit()
+
+
+## 站在母兽那个点上、还没了结的那几份
+func _den_waiting(node: MapNode) -> Array:
+	if paused or node == null or String(tracks.at(node.id).get("kind", "")) != String(CommissionTracks.DEN):
+		return []
+	return waiting(&"wild_family")
+
+
+## 放它走，拓下足迹：当场办成
+func spare(node: MapNode) -> Array:
+	var out: Array = []
+	for pair in _den_waiting(node):
+		out.append(_add(pair[0] as CommissionDef, int(pair[1]), "den", "self", false, SPARE))
+	return out
+
+
+## 打赢了选定的猎物：尸体里多一份猎获证明（身上已经有一份就不再给）。由 [RunState] 在交出尸体之前调
+func add_proof(node: MapNode, corpse: GridInventory) -> void:
+	if paused or node == null or corpse == null or _run == null or _run.items == null:
+		return
+	var content: Dictionary = _run.events.last_battle.get("content", {})
+	for pair in waiting(&"hunt_proof"):
+		var d := pair[0] as CommissionDef
+		var def := _run.items.get_def(StringName(String(d.stages[int(pair[1])].params.get("proof", ""))))
+		if def == null or pick_of(d.id) == "" or String(content.get("enemy", "")) != pick_of(d.id) or _holds(def.id):
+			continue
+		var inst := ItemInstance.create(def, 0)
+		if not corpse.try_add(inst, true):
+			corpse.grow_rows(1)
+			corpse.try_add(inst, true)
+
+
+func _holds(id_: StringName) -> bool:
+	return _on_board(id_) or (_run.storage != null and _run.storage.items().any(func(i: ItemInstance) -> bool: return i.def.id == id_))
+
+
+func _on_board(id_: StringName) -> bool:
+	return _run.board != null and _run.board.items().any(func(i: ItemInstance) -> bool: return i.def.id == id_)
+
+
+## 出征前在营地选的那一样（猎物的 id）
+func pick_of(cid: StringName) -> String:
+	for t in tracked:
+		if StringName(String(t["id"])) == cid:
+			return String(t["pick"])
+	return ""
+
+
+## 撤离时证明还在棋盘上，才算带回
+func _bring_proof() -> void:
+	for pair in waiting(&"hunt_proof"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if _on_board(StringName(String(d.stages[s].params.get("proof", "")))):
+			_add(d, s, "proof", "self")
+#endregion
 
 
 ## 342 B2：走进一个点 —— 带着的到访委托（类型对得上的；342 B3：`params.search_kind` 认材料点那一种）各记一处；同一局同一处只记一次
@@ -367,6 +523,7 @@ func on_extract(carried: Array) -> Array:
 	var out: Array = []
 	if _run == null:
 		return out
+	_bring_proof()     # GUILD-01
 	for pair in waiting(&"carry_kinds"):
 		var d := pair[0] as CommissionDef
 		var s := int(pair[1])
@@ -496,9 +653,12 @@ func talk(node: MapNode) -> Array:
 
 
 ## 去重键带上这一局的 id：uid 每局从 1 重来，别的局的同号不是同一件
-## （[param here] 假 = 不带：跨几局也只记一次的，COMM-01）
-func _add(d: CommissionDef, stage: int, key: String, via: String, here: bool = true) -> Dictionary:
-	rows.append({"id": String(d.id), "stage": stage, "key": "%s/%s" % [_run.run_id, key] if here else key, "via": via})
+## （[param here] 假 = 不带：跨几局也只记一次的，COMM-01；[param choice] = 这一步玩家选的，GUILD-01）
+func _add(d: CommissionDef, stage: int, key: String, via: String, here: bool = true, choice: StringName = &"") -> Dictionary:
+	var row := {"id": String(d.id), "stage": stage, "key": "%s/%s" % [_run.run_id, key] if here else key, "via": via}
+	if choice != &"":
+		row["choice"] = String(choice)
+	rows.append(row)
 	var step_done := progress(d.id, stage) >= maxi(1, d.stages[stage].count)
 	progressed.emit(d.id, stage, step_done)
 	return {"id": String(d.id), "stage": stage, "goal": String(d.stages[stage].goal), "finished": stage_of(d.id) >= d.stages.size()}
@@ -516,13 +676,16 @@ func lines() -> Array[Dictionary]:
 		var finished := s >= d.stages.size()
 		var shown := mini(s, d.stages.size() - 1)
 		var need := maxi(1, d.stages[shown].count)
-		out.append({"id": String(cid), "name": Names.of(d), "text": Names.pick(d.stages[shown].texts, d.stages[shown].text),
+		out.append({"id": String(cid), "name": Names.of(d), "text": Commissions.stage_text(d, shown, String(t["pick"])),
 			"done": need if finished else progress(cid, s), "need": need, "finished": finished})
 	return out
 
 
 func to_dict() -> Dictionary:
-	return {"tracked": tracked.duplicate(true), "rows": rows.duplicate(true)}
+	var out := {"tracked": tracked.duplicate(true), "rows": rows.duplicate(true)}
+	if not tracks.is_empty():
+		out["tracks"] = tracks.to_dict()
+	return out
 
 
 func restore(d: Dictionary) -> void:
@@ -533,4 +696,9 @@ func restore(d: Dictionary) -> void:
 			tracked.append(_track_of(raw))
 	for raw in d.get("rows", []):
 		if raw is Dictionary:
-			rows.append({"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "key": String(raw.get("key", "")), "via": String(raw.get("via", "self"))})
+			var row := {"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "key": String(raw.get("key", "")), "via": String(raw.get("via", "self"))}
+			if raw.has("choice"):
+				row["choice"] = String(raw["choice"])
+			rows.append(row)
+	if d.get("tracks", null) is Dictionary:
+		tracks.restore(d["tracks"])

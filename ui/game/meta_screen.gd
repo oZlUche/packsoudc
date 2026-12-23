@@ -340,6 +340,7 @@ func open(payload: Dictionary) -> void:
 		_commissions.reported.connect(_on_reported)
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
+		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -656,15 +657,18 @@ func close_skip_tutorial() -> void:
 
 #region 377：阵营到营地的通知（作者选 B「牌子亮起」，以后别的阵营、功能解锁也用这一种；占位等 UI设计 的正式图）
 const ARRIVAL_SEEN := "arrival_seen_"
+const HUNTERS := &"hunters"
 var _arrival: Control = null
 
 
-## 有没有还没通知过的到营地的阵营（现在只有万神院写了通知的字）
+## 有没有还没通知过的到营地的阵营（写了通知的字的：万神院、北境猎盟）
 func arrival_due() -> StringName:
 	if tour_due():
 		return &""
 	if flow.pantheon_listed() and flow.meta.flag(StringName(ARRIVAL_SEEN + String(Pantheon.FACTION))) == 0:
 		return Pantheon.FACTION
+	if flow.commissions_visible() and flow.meta.commissions.arrived.has(String(HUNTERS)) and flow.meta.flag(StringName(ARRIVAL_SEEN + String(HUNTERS))) == 0:
+		return HUNTERS     # GUILD-01
 	return &""
 
 
@@ -823,6 +827,51 @@ func show_hand_in(id: StringName) -> Control:
 	(_arrival.find_child("Key_0", true, false) as Button).disabled = _hand_sel.is_empty()
 	(_arrival.find_child("Key_1", true, false) as Button).disabled = _hand_sel.size() >= mini(need, choices.size())
 	return _arrival
+
+
+#region GUILD-01：营地里挑一样
+const CHOICE_KEY := Vector2(520, 46)
+
+
+## 石刻窗：几样各一颗键，深石板写要看什么。选错了板上换成那一样的说法，可以再选；选对了写结果，只留【知道了】
+func show_choice(id: StringName, said: String = "") -> Control:
+	var d := Commissions.def(id)
+	var st := Commissions.choice_stage(flow.meta.commissions, d)
+	if st == null or (_arrival != null and _arrival.name != &"ChoiceNotice"):
+		return _arrival
+	_close_choice()
+	var col := UiTheme.vbox(8)
+	col.name = "Choices"
+	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for o: Dictionary in st.params.get("options", []):
+		var pick := String(o.get("id", ""))
+		var b := UiTheme.make_stone_button(Commissions.words(o), func(): pick_choice(id, pick), false, CHOICE_KEY, 18)
+		b.name = "Choice_" + pick
+		col.add_child(b)
+	var ask := Commissions.words(st.params, "ask")
+	_stone_notice(d.faction, col, ask if said == "" else ask + "\n" + said, [[UiText.t("hand_in.cancel"), _close_choice, false]])
+	_arrival.name = "ChoiceNotice"
+	return _arrival
+
+
+func pick_choice(id: StringName, pick: String) -> void:
+	var d := Commissions.def(id)
+	var said := Commissions.words(Commissions.option_of(d, pick), "say")
+	if bool(Commissions.choose_check(flow.meta.commissions, d, pick)):
+		_close_choice()
+		_commissions.choose(id, pick)
+		if _arrival == null and said != "":
+			_stone_notice(d.faction, null, said, [[UiText.t("arrive.ok"), _close_choice, true]])
+			_arrival.name = "ChoiceNotice"
+	else:
+		show_choice(id, said)
+
+
+func _close_choice() -> void:
+	if _arrival != null:
+		_arrival.queue_free()
+		_arrival = null
+#endregion
 
 
 ## 交货窗、打造选料窗的格子区（铁匠铺那块深铁框）：[param choices] 一件一格（[RecipeCell]，悬停写名字和价值），

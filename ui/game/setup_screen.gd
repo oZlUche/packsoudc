@@ -1165,8 +1165,18 @@ func specialty_why(faction: StringName, pick: StringName) -> String:
 	var c := chapter()
 	if eff == null or c == null:
 		return ""
-	return eff.why({"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
-		"board": board, "from": spawn_id}, pick)
+	return eff.why(_spec_ctx(c), pick)
+
+
+## 问专精的那几样（[SpecialtyEffect] 的 `ctx`）
+func _spec_ctx(c: ChapterDef) -> Dictionary:
+	return {"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
+		"board": board, "from": spawn_id, "chapter": c, "enemies": flow.enemies, "scale": scale_id}
+
+
+func specialty_picks(faction: StringName) -> Array[StringName]:
+	var eff := Specialties.effect_of(faction)
+	return eff.picks_in(_spec_ctx(chapter())) if eff != null and chapter() != null else [] as Array[StringName]
 
 
 ## 出发前再问一遍：选完以后又换了图、把口粮拿走了、箱子放不下
@@ -1247,7 +1257,7 @@ func _fill_specialty() -> void:
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.add_child(t)
 	if bar(BAR_SPECIALTY).open:
-		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why)
+		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_picks)
 #endregion
 
 

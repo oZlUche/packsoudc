@@ -48,3 +48,11 @@ const TIERS: Array[StringName] = [INTRO, INQUIRY, FINALE, TEMPLATE]
 ## 「替谁办」那一栏（候选文本）
 @export var client: String = ""
 @export var clients: Dictionary = {}
+## GUILD-01：办成之后委托人的回话：选了哪一样（没得选 = 空键）→ `{"zh", "en"}`。写在能领酬的卡上和回执里
+@export var replies: Dictionary = {}
+
+
+## 选了 [param pick] 的那一句回话；没写 = 空
+func reply(pick: String) -> String:
+	var row: Variant = replies.get(pick, replies.get("", {}))
+	return Names.pick(row, String(row.get("zh", ""))) if row is Dictionary else ""
