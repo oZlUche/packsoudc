@@ -113,11 +113,13 @@ static func _trip(t: TestCase, game, mode: String) -> int:
 				if opened < 0:
 					opened = ev.time
 		if ev.name==BattleEvent.DAMAGE and ev.side==1 and ev.get_bool(&"direct"):
+			@warning_ignore("integer_division")
 			if opened >= 0 and ev.time >= opened + U/2 and ev.time < opened + 2*U:
 				hp += ev.get_int(&"amount")
 				print("comparison ",ev.time," ",hp)
 		if ev.name==BattleEvent.DAMAGE and ev.side==1 and ev.get_int(&"route")==DamagePacket.Route.DOT and opened>=0:
 			dot += ev.get_int(&"amount")
+	@warning_ignore("integer_division")
 	t.eq(durations,[2*U] if mode=="rush" else [U/2 if mode=="unlatch" else 2*U,2*U],"开幕时长")
 	print("DOT ",dot)
 	if mode!="rush":

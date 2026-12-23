@@ -34,9 +34,8 @@ var choice := Label.new()
 
 
 func _ready() -> void:
-	var box := VBoxContainer.new()
+	var box := UiTheme.vbox(12)
 	add_child(box)
-	box.add_theme_constant_override("separation", 12)
 	box.add_child(UiTheme.make_label("星轨仪    /    固定试摆桌", 32))
 	var models := HBoxContainer.new()
 	box.add_child(models)
@@ -68,11 +67,9 @@ func _ready() -> void:
 	rank_button = UiTheme.make_button("校准 0 级", cycle_rank)
 	actions.add_child(rank_button)
 	for label in [choice, status, result]:
-		label.add_theme_font_override("font", UiPalette.cjk_font())
-		label.add_theme_font_size_override("font_size", 20)
+		UiTheme.label(label, 20, UiPalette.FG, false)
 	box.add_child(choice)
-	var center := HBoxContainer.new()
-	center.add_theme_constant_override("separation", 32)
+	var center := UiTheme.hbox(32)
 	box.add_child(center)
 	center.add_child(grid)
 	center.add_child(status)
@@ -169,14 +166,14 @@ func preview_move(target: Vector2i) -> void:
 	for i in lines.size():
 		var hit: Dictionary = prediction.hits[i]
 		var steps: int = prediction.remaining[i]
-		var name := "休眠" if steps > 0 else "未连成"
+		var verdict := "休眠" if steps > 0 else "未连成"
 		if not hit.is_empty():
-			name = Trial.NAMES[hit.id]
+			verdict = Trial.NAMES[hit.id]
 			for key in hit.extra:
-				name += "  %s +%d" % [SYMBOL[key], hit.extra[key]]
+				verdict += "  %s +%d" % [SYMBOL[key], hit.extra[key]]
 		if steps > 0:
-			name += "  余 %d 步" % steps
-		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
+			verdict += "  余 %d 步" % steps
+		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), verdict]
 	result.text = "点击确认移位。取消移动将保留原盘面。"
 
 
@@ -261,15 +258,15 @@ func refresh() -> void:
 	var active := effective(lines, hits, false)
 	status.text = "线路    /    从左、从上、从左上读取\n"
 	for i in lines.size():
-		var name := "未连成"
+		var verdict := "未连成"
 		if not hits[i].is_empty():
-			name = Trial.NAMES[hits[i].id]
+			verdict = Trial.NAMES[hits[i].id]
 			for key in hits[i].extra:
-				name += "  %s +%d" % [SYMBOL[key], hits[i].extra[key]]
+				verdict += "  %s +%d" % [SYMBOL[key], hits[i].extra[key]]
 		if distance.remaining(i) > 0:
 			var current: String = "休眠" if active[i].is_empty() else Trial.NAMES[active[i].id]
-			name += "  /  当前%s，余 %d 步" % [current, distance.remaining(i)]
-		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), name]
+			verdict += "  /  当前%s，余 %d 步" % [current, distance.remaining(i)]
+		status.text += "\n%s    %s    →    %s" % [["横", "竖", "斜"][i], _read(lines[i].text), verdict]
 	result.text = "盘面对战按实物计重，匕首、短剑与磨刀石按位置生效。远置开关仅影响固定对战。"
 	if source != NO_CELL:
 		result.text = "选中 %d 号，悬停预览，点击落点确认。" % board.uid_at(source)

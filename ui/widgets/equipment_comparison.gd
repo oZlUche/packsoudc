@@ -36,11 +36,11 @@ func describe(spec: CombatantSpec, run: RunState) -> String:
 	var delta := Changes.changes(baseline, current)
 	for side in ["removed", "added"]:
 		var names: Dictionary = baseline.names if side == "removed" else current.names
-		var sign := "−" if side == "removed" else "+"
+		var mark := "−" if side == "removed" else "+"
 		for uid in delta[side]:
-			rows.append("%s %s" % [sign, _item(names, uid)])
+			rows.append("%s %s" % [mark, _item(names, uid)])
 		for edge: Vector2i in delta["lost" if side == "removed" else "gained"]:
-			rows.append("%s %s ↔ %s" % [sign, _item(names, edge.x), _item(names, edge.y)])
+			rows.append("%s %s ↔ %s" % [mark, _item(names, edge.x), _item(names, edge.y)])
 	rows.append("Static estimates only. ↔ link. Triggers depend on combat." if en else "静态估算，↔ 表示联动。触发效果以实战为准。")
 	return "\n".join(rows)
 

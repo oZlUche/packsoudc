@@ -1,6 +1,6 @@
 extends RefCounted
 
-const GearExpand = preload("res://core/run/gear_expand.gd")
+const GearExpand = preload("res://core/inventory/gear_expand.gd")
 
 const GEAR_ID := &"gear_case"
 const BLUE_RARITY := 2

@@ -51,7 +51,7 @@ static func _trip(t: TestCase, game, skip: bool, samples: Array) -> void:
 		var inst := ItemInstance.create(f.items.get_def(id))
 		t.check(r.storage.admit(inst) and r.equip(inst.uid), "装备" + String(id))
 	var fights: Array[BattleResult] = []
-	r.events.battle_finished.connect(func(_n, report, _w): fights.append(report))
+	r.events.battle_finished.connect(func(_n, rep, _w): fights.append(rep))
 	game.base().step(8)
 	var pre = game.overlay()
 	if pre == null or f.screen != GameFlow.Screen.PREBATTLE or not pre.start_battle():
@@ -61,7 +61,7 @@ static func _trip(t: TestCase, game, skip: bool, samples: Array) -> void:
 	screen._end_intro()
 	var view: BattleView = screen.view()
 	var report := fights[0]
-	var events := report.log.map(func(ev):return ev.to_dict())
+	var events := report.log.map(func(e):return e.to_dict())
 	var before: Dictionary = r.events.last_battle.before
 	var after := r.events.state_brief()
 	if skip:

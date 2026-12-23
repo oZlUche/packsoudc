@@ -2,10 +2,6 @@ extends RefCounted
 
 const StarGuide = preload("res://core/run/star_guide.gd")
 const RoleRules = preload("res://core/run/role_rules.gd")
-const MapGraph = preload("res://core/map/map_graph.gd")
-const MapNode = preload("res://core/map/map_node.gd")
-const MapNavigator = preload("res://core/map/map_navigator.gd")
-const MoveIntent = preload("res://core/run/move_intent.gd")
 
 const STATE_KEY: String = "star_guide"
 const KIND_EXTRACT: String = "extract"

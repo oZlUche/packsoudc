@@ -19,6 +19,9 @@ display_names = {
 "en": "Scrap Launcher"
 }
 description = "仅本趟使用。放入材料，按上到下、左到右顺序自动消耗。不收零件与食物。"
+descriptions = {
+"en": ""
+}
 shape = SubResource("Resource_e21l8")
 rarity = 2
 tags = Array[StringName]([&"no_random_source"])

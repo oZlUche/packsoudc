@@ -81,6 +81,7 @@ static func run_card(t: TestCase) -> void:
 	var stack_ctx := _ctx(stack_target, stack_actor)
 	DamageResolver.deal(stack_ctx, stack_actor, 500 * StatMath.ONE, DamageTypes.PHYSICAL, 0, 0, DamagePacket.Route.ATTACK, &"stack_half")
 	t.eq(DamageResolver.deal(stack_ctx, stack_target, 100 * StatMath.ONE, DamageTypes.PHYSICAL, 1, 101, DamagePacket.Route.ATTACK, &"stack4"), 135 * StatMath.ONE, "重量4压舱+1.25破釜=135")
+	@warning_ignore("integer_division")
 	t.eq(DamageResolver.deal(stack_ctx, stack_target, 100 * StatMath.ONE, DamageTypes.PHYSICAL, 1, 202, DamagePacket.Route.ATTACK, &"stack5"), (1375 * StatMath.ONE) / 10, "重量5压舱+1.25破釜=137.5")
 	t.eq(DamageResolver.deal(stack_ctx, stack_target, 100 * StatMath.ONE, DamageTypes.PHYSICAL, 1, 999, DamagePacket.Route.ATTACK, &"stack_other"), 125 * StatMath.ONE, "无对应压舱武器时只乘破釜沉舟")
 	t.eq(DamageResolver.deal(stack_ctx, stack_target, 100 * StatMath.ONE, DamageTypes.PHYSICAL, 1, 0, DamagePacket.Route.ATTACK, &"stack_auto"), 125 * StatMath.ONE, "uid0自主直接伤害仍吃破釜沉舟")

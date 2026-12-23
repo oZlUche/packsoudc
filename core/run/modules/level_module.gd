@@ -412,14 +412,14 @@ func offer() -> Array[StringName]:
 
 ## 挑第 [param i] 张。返回挑中的 id（挑不了 = 空）
 const EXPANSIONS := [&"card_mechanist_expand_active", &"card_mechanist_expand_driven"]
-const Expand := preload("res://core/run/gear_expand.gd")
+const Expand := preload("res://core/inventory/gear_expand.gd")
 const GearRole := preload("res://core/run/role_rules.gd")
 
 
-const Buckle := preload("res://core/run/gear_buckle.gd")
+const Buckle := preload("res://core/inventory/gear_buckle.gd")
 
 
-const Evolution := preload("res://core/run/gear_evolution.gd")
+const Evolution := preload("res://core/inventory/gear_evolution.gd")
 
 
 func evolution_stage() -> int:
@@ -547,7 +547,7 @@ func reroll() -> bool:
 		return false
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
-	var n := offer_ids.filter(func(id: String) -> bool: return not rules().card(StringName(id)).has("character")).size()
+	var n := offer_ids.filter(func(oid: String) -> bool: return not rules().card(StringName(oid)).has("character")).size()
 	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE)
 	level_changed.emit()
 	return true

@@ -653,27 +653,27 @@ func _expand_options(i: int, cid: StringName) -> void:
 	_pages.hide()
 	_title.text = "确认方向后立即拓展机关匣" if i >= 0 else "活扣 · 确认后升紫并拓展"
 	_note.text = "蓝色为新匣范围，橙色标出会落地的包和道具"
-	for vertical in [false, true]:
+	for tall in [false, true]:
 		var column := VBoxContainer.new()
 		_cards.add_child(column)
 		var button := Button.new()
-		button.name = "Vertical" if vertical else "Horizontal"
-		button.text = "纵向增加一行" if vertical else "横向增加一列"
+		button.name = "Vertical" if tall else "Horizontal"
+		button.text = "纵向增加一行" if tall else "横向增加一列"
 		column.add_child(button)
-		var plan := level.expansion_plan(cid, vertical)
+		var plan := level.expansion_plan(cid, tall)
 		button.disabled = plan.is_empty()
 		if button.disabled:
 			column.add_child(UiTheme.make_label("空间不足或有固定物", 16))
 			continue
-		_preview(column, cid, vertical, plan)
-		button.pressed.connect(_confirm_expand.bind(i, cid, vertical, plan))
+		_preview(column, cid, tall, plan)
+		button.pressed.connect(_confirm_expand.bind(i, cid, tall, plan))
 	var back := Button.new()
 	back.text = "返回选牌"
 	back.pressed.connect(rebuild)
 	_cards.add_child(back)
 
 
-func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dictionary) -> void:
+func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictionary) -> void:
 	var run := level.run_state()
 	var board := run.board
 	var box := LevelModule.GearRole.bag(run, &"gear_case").layout_copy()
@@ -685,7 +685,7 @@ func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dict
 		for x in range(old.x, old.x + old.z):
 			if board.cell_uid(box.origin + box.def.shape.transform_point(Vector2i(x, y), box.rotation)) != GridInventory.EMPTY_UID:
 				filled += 1
-	var dims: Vector4i = plan.get("dims", geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], vertical))
+	var dims: Vector4i = plan.get("dims", geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], tall))
 	geometry.apply(box, dims)
 	column.add_child(UiTheme.make_label("从动 %d×%d  主动 %d×%d" % [dims.x,dims.y,dims.z,dims.w], 15))
 	column.add_child(UiTheme.make_label("填充间隔倍率 %.2f → %.2f" % [0.6 + 0.8 * filled / (old.z * old.w), 0.6 + 0.8 * filled / (dims.z * dims.w)], 15))
@@ -711,17 +711,17 @@ func _preview(column: VBoxContainer, cid: StringName, vertical: bool, plan: Dict
 	column.add_child(label)
 
 
-func _confirm_expand(i: int, cid: StringName, vertical: bool, plan: Dictionary) -> void:
+func _confirm_expand(i: int, cid: StringName, tall: bool, plan: Dictionary) -> void:
 	if i == -1:
-		if level.expansion_plan(cid, vertical) != plan:
+		if level.expansion_plan(cid, tall) != plan:
 			rebuild()
 			return
-		_finish_evolve(2 * LevelModule.EXPANSIONS.find(cid) + int(vertical))
+		_finish_evolve(2 * LevelModule.EXPANSIONS.find(cid) + int(tall))
 		return
-	if i >= level.offer().size() or level.offer()[i] != cid or level.expansion_plan(cid, vertical) != plan:
+	if i >= level.offer().size() or level.offer()[i] != cid or level.expansion_plan(cid, tall) != plan:
 		rebuild()
 		return
-	level.pick(i, int(vertical))
+	level.pick(i, int(tall))
 	_keys.show()
 	_after()
 

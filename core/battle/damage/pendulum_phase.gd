@@ -48,6 +48,7 @@ static func apply(now: int, packet: DamagePacket, pure: bool) -> int:
 	var period: int = WINDOW_SECONDS * StatMath.ONE
 
 	# 整数窗口索引：默认偶数为正向、奇数为反向；校时后整组互换
+	@warning_ignore("integer_division")
 	var window: int = now / period
 	var reverse_window: bool = (window % 2 == 1) != victim.pendulum_reverse
 	var delta: int = 0

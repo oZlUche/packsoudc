@@ -89,8 +89,8 @@ static func run_card(t: TestCase) -> void:
 			t.check(initial_count > 0, '零件库存 > 0')
 
 			# 成功买入一件：扣款、库存、实物网格、dealt、钱袋、保存
-			var log: Array = []
-			fs.dealt.connect(func(got: Array, gave: Array, paid: int, change: int): log.append([got.size(), gave.size(), paid, change]))
+			var calls: Array = []
+			fs.dealt.connect(func(got: Array, gave: Array, paid: int, change: int): calls.append([got.size(), gave.size(), paid, change]))
 			var purse_before := fs.purse
 			var into := _inv()
 			var bal_before := fwallet.balance
@@ -100,10 +100,10 @@ static func run_card(t: TestCase) -> void:
 			t.eq(into.items().size(), 1, '实物进入指定 GridInventory')
 			t.check(into.items()[0].def.id == id, '物品 id 正确')
 			t.eq(into.items()[0].stack_count(), 1, '商店不授予堆叠资格')
-			t.eq(log.size(), 1, 'dealt 信号一次')
-			if not log.is_empty():
-				t.eq(log[0][0], 1, 'dealt.got 一件')
-				t.eq(log[0][2], unit, 'dealt.paid 单价')
+			t.eq(calls.size(), 1, 'dealt 信号一次')
+			if not calls.is_empty():
+				t.eq(calls[0][0], 1, 'dealt.got 一件')
+				t.eq(calls[0][2], unit, 'dealt.paid 单价')
 			t.eq(fs.purse, purse_before + unit, '钱袋收到单价')
 			t.check(fs.table_empty(), '独立货摊不占以物易物天平')
 
@@ -147,7 +147,7 @@ static func run_card(t: TestCase) -> void:
 			var fcount := ff.stall_count(fid)
 			var fbal := fail_wallet.balance
 			var flog: Array = []
-			ff.dealt.connect(func(got: Array, gave: Array, paid: int, change: int): flog.append(1))
+			ff.dealt.connect(func(_got: Array, _gave: Array, _paid: int, _change: int): flog.append(1))
 			t.check(not ff.buy_stall_item(fid, 1, tiny), '空间不足失败')
 			t.eq(ff.stall_count(fid), fcount, '库存未变')
 			t.eq(fail_wallet.balance, fbal, '钱包未变')

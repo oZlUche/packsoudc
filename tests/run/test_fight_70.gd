@@ -1,6 +1,5 @@
 extends RefCounted
 
-const ScrapFire = preload("res://core/battle/scrap_fire.gd")
 
 static func run_card(t: TestCase) -> void:
 	t.begin("拾荒者废料投射：normal/salvo/guard")

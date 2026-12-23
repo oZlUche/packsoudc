@@ -601,16 +601,16 @@ func _show_stall() -> void:
 	UiTheme.clear_children(_stall_row)
 	_stall_row.add_child(_label("破烂摊", 14, Color.WHITE))
 	var selected: Dictionary = {}
-	for offer: Dictionary in _session.stall_offer_list():
-		if offer.count <= 0:
+	for row: Dictionary in _session.stall_offer_list():
+		if row.count <= 0:
 			continue
-		var key := StringName(offer.id)
+		var key := StringName(row.id)
 		if _stall_id == &"":
 			_stall_id = key
 		if _stall_id == key:
-			selected = offer
-		var btn := _button("%s ×%d" % [Names.of(offer.def), offer.count], _select_stall.bind(key), 13)
-		btn.tooltip_text = "单价 %d · 全部 %d" % [offer.price_each, offer.price_total]
+			selected = row
+		var btn := _button("%s ×%d" % [Names.of(row.def), row.count], _select_stall.bind(key), 13)
+		btn.tooltip_text = "单价 %d · 全部 %d" % [row.price_each, row.price_total]
 		btn.disabled = _stall_id == key
 		_stall_row.add_child(btn)
 	if selected.is_empty():

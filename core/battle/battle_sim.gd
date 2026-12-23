@@ -14,7 +14,6 @@ class_name BattleSim
 extends RefCounted
 
 const Toss = preload("res://core/battle/brutus_toss.gd")
-const ScrapFire = preload("res://core/battle/scrap_fire.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
@@ -63,7 +62,7 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):
-			preload("res://core/run/guide_rewards.gd").opening(ctx, side)
+			preload("res://core/battle/guide_battle.gd").opening(ctx, side)
 			ctx.drain()
 
 	while _both_alive(ctx) and ctx.now < limit:

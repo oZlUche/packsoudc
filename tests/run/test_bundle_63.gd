@@ -34,6 +34,7 @@ static func _stack_base(def: ItemDef, count: int, rules: EconomyRules) -> int:
 
 static func _bonus_price(base: int, rank: int) -> int:
 	# 独立按规格核算：整摞 +10%×rank，整数除法即向下取整
+	@warning_ignore("integer_division")
 	return (base * (10 + rank)) / 10
 
 
@@ -127,9 +128,9 @@ static func run_card(t: TestCase) -> void:
 		t.eq(_member_count(two), 1, "rank %d 真两件摞成员数=1" % rank)
 		t.check(_give(sr, two), "rank %d 两件摞放上桌" % rank)
 		var base := _stack_base(def, 2, sr.rules)
-		var exp := _bonus_price(base, rank)
-		t.check(exp > base, "rank %d 两件摞加价非零" % rank)
-		t.eq(int(sr.given.get(two.uid, -1)), exp, "rank %d 两件摞 +%d%%" % [rank, rank * 10])
+		var want := _bonus_price(base, rank)
+		t.check(want > base, "rank %d 两件摞加价非零" % rank)
+		t.eq(int(sr.given.get(two.uid, -1)), want, "rank %d 两件摞 +%d%%" % [rank, rank * 10])
 	var s3 := _shop(items, Wallet.new(100000), 3)
 	var one := _bundle(def, 1)
 	t.eq(one.stack_count(), 1, "单件 stack_count=1")

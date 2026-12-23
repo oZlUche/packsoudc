@@ -171,7 +171,7 @@ func acts_as_bag(def: ItemDef) -> bool:
 
 func _bag_accepts(bag_def: ItemDef, def: ItemDef) -> bool:
 	if bag_def != null and bag_def.id == &"scrap_launcher":
-		return preload("res://core/run/scrap_ammo.gd").accepts(def)
+		return LauncherAmmo.accepts(def)
 	if bag_def == null or bag_def.bag_accept_tags.is_empty():
 		return true
 	for tag in bag_def.bag_accept_tags:

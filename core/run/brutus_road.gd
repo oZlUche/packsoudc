@@ -183,3 +183,42 @@ static func _weight_factor(def: ItemDef, rules: Array, extra_pct: int) -> float:
 		else:
 			additive += pct
 	return (100.0 + float(additive)) / 100.0 * multiplier
+
+
+## 76：开战前把棋盘上的货按重量排成抛掷清单（战斗里由 [code]core/battle/brutus_toss.gd[/code] 按这份清单结算；101 第 5 刀：读一局的这一半住在 core/run）
+static func toss_spec(run: RunState, layers: int) -> Dictionary:
+	var out := {"layers": clampi(layers, 0, preload("res://core/battle/brutus_toss.gd").MAX_CHAIN_LEVEL), "items": []}
+	if run == null:
+		return out
+	var board = run.board
+	if board == null:
+		return out
+	var candidates: Array = []
+	var index := 0
+	for inst: ItemInstance in board.items():
+		if not _is_cargo(run, inst):
+			index += 1
+			continue
+		var weight := int(ItemWeight.of(inst.def))
+		candidates.append({
+			"uid": inst.uid,
+			"weight": weight,
+			"index": index,
+			"x": inst.origin.x,
+			"y": inst.origin.y,
+		})
+		index += 1
+	candidates.sort_custom(func(a, b):
+		if int(a["weight"]) != int(b["weight"]):
+			return int(a["weight"]) > int(b["weight"])
+		if int(a["y"]) != int(b["y"]):
+			return int(a["y"]) < int(b["y"])
+		if int(a["x"]) != int(b["x"]):
+			return int(a["x"]) < int(b["x"])
+		return int(a["index"]) < int(b["index"])
+	)
+	var items: Array = []
+	for c in candidates:
+		items.append({"uid": int(c["uid"]), "weight": int(c["weight"])})
+	out["items"] = items
+	return out

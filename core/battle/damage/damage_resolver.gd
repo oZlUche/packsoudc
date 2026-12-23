@@ -20,7 +20,6 @@
 class_name DamageResolver
 extends RefCounted
 
-const ScrapFire = preload("res://core/battle/scrap_fire.gd")
 
 
 ## 结算一包伤害，返回实际扣掉的血量（正数；治疗则为负）。
@@ -339,6 +338,7 @@ static func _note_brutus_last(victim: CombatantRuntime, hp_before: int, hp_after
 		return
 	if hp_before * 2 > max_hp and hp_after * 2 <= max_hp:
 		var missing := clampi(max_hp - hp_after, 0, max_hp)
+		@warning_ignore("integer_division")
 		victim.brutus_last_factor = StatMath.ONE + (missing * StatMath.ONE) / (max_hp * 2)
 
 

@@ -1,6 +1,6 @@
 extends RefCounted
 
-const GearBuckle = preload("res://core/run/gear_buckle.gd")
+const GearBuckle = preload("res://core/inventory/gear_buckle.gd")
 const BagGeometry = preload("res://core/inventory/bag_geometry.gd")
 const GearExpandTest = preload("res://tests/run/test_move_75.gd")
 
@@ -102,8 +102,7 @@ static func _test_restore(t: TestCase) -> void:
 	var plain := ItemInstance.create(template)
 	GearBuckle.restore(plain)
 	t.eq(plain.def.rarity, 2, "无标记实例不恢复紫色")
-	GearBuckle.restore(null)
-	t.check(true, "空实例读档安全")
+	GearBuckle.restore(null)     # 空实例读档不报错（报错由测试框架记成 SCRIPT ERROR）
 
 static func _test_expansions(t: TestCase) -> void:
 	var expected := [

@@ -5,6 +5,9 @@
     "en": "Scrap Launcher"
   },
   "description": "仅本趟使用。放入材料，按上到下、左到右顺序自动消耗。不收零件与食物。",
+  "descriptions": {
+    "en": ""
+  },
   "shape": [
     "11",
     "11",

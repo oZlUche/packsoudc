@@ -1,0 +1,89 @@
+# 基线 warnings.sh
+共 84 条
+res://core/battle/battle_sim.gd:17  SHADOWED_GLOBAL_IDENTIFIER  The constant "ScrapFire" has the same name as a global class defined in "scrap_fire.gd".
+res://core/battle/damage/damage_resolver.gd:23  SHADOWED_GLOBAL_IDENTIFIER  The constant "ScrapFire" has the same name as a global class defined in "scrap_fire.gd".
+res://core/battle/damage/damage_resolver.gd:342  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://core/battle/damage/pendulum_phase.gd:51  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://core/battle/guardian_reserve.gd:57  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://core/battle/guardian_reserve.gd:74  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://core/run/guide_rewards.gd:28  NARROWING_CONVERSION  Narrowing conversion (float is converted to int and loses precision).
+res://core/run/guide_rewards.gd:34  NARROWING_CONVERSION  Narrowing conversion (float is converted to int and loses precision).
+res://core/run/guide_rewards.gd:36  NARROWING_CONVERSION  Narrowing conversion (float is converted to int and loses precision).
+res://core/run/guide_rewards.gd:107  NARROWING_CONVERSION  Narrowing conversion (float is converted to int and loses precision).
+res://core/run/guide_route.gd:5  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapGraph" has the same name as a global class defined in "map_graph.gd".
+res://core/run/guide_route.gd:6  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapNode" has the same name as a global class defined in "map_node.gd".
+res://core/run/guide_route.gd:7  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapNavigator" has the same name as a global class defined in "map_navigator.gd".
+res://core/run/guide_route.gd:8  SHADOWED_GLOBAL_IDENTIFIER  The constant "MoveIntent" has the same name as a global class defined in "move_intent.gd".
+res://core/run/hunters/supply_race.gd:23  UNASSIGNED_VARIABLE  The variable "stop" is used before being assigned a value.
+res://core/run/hunters/supply_race.gd:464  UNASSIGNED_VARIABLE  The variable "h" is used before being assigned a value.
+res://core/run/inverted_library.gd:21  UNASSIGNED_VARIABLE  The variable "stop" is used before being assigned a value.
+res://core/run/modules/level_module.gd:550  SHADOWED_VARIABLE  The local function parameter "id" is shadowing an already-declared function at line 89 in the current class.
+res://core/run/star_guide.gd:175  UNUSED_PARAMETER  The parameter "path" is never used in the function "_arrival_feasible()". If this is intended, prefix it with an underscore: "_path".
+res://core/run/star_guide.gd:235  UNUSED_VARIABLE  The local variable "locked" is declared but never used in the block. If this is intended, prefix it with an underscore: "_locked".
+res://tests/loot/test_q30_rewards_sources.gd:46  SHADOWED_VARIABLE  The local function parameter "_rng" is shadowing an already-declared function at line 10 in the current class.
+res://tests/loot/test_q30_rewards_sources.gd:81  SHADOWED_VARIABLE  The local function parameter "_rng" is shadowing an already-declared function at line 10 in the current class.
+res://tests/meta/test_q119_harvest_plan.gd:118  UNUSED_VARIABLE  The local variable "rope_def" is declared but never used in the block. If this is intended, prefix it with an underscore: "_rope_def".
+res://tests/run/test_bundle_63.gd:37  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tests/run/test_bundle_63.gd:130  SHADOWED_GLOBAL_IDENTIFIER  The variable "exp" has the same name as a built-in function.
+res://tests/run/test_fight_70.gd:3  SHADOWED_GLOBAL_IDENTIFIER  The constant "ScrapFire" has the same name as a global class defined in "scrap_fire.gd".
+res://tests/run/test_graph_74.gd:44  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_empty()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:49  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_actual_directed()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:61  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_single_direction()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:71  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_remote_pair()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:77  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_unique_supply_excluded()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:83  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_unreachable()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:94  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_same_type_excluded()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:100  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_excluded_by_storage()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:106  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_visited_excluded()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:113  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_tier_danger_mismatch()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:123  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_recharted_excluded()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:135  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_locked_excluded()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:147  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_start_excluded_second()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:157  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_multiple_supply_allowed()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_graph_74.gd:169  UNUSED_PARAMETER  The parameter "t" is never used in the function "_test_path_directed()". If this is intended, prefix it with an underscore: "_t".
+res://tests/run/test_guide_79.gd:3  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapGraph" has the same name as a global class defined in "map_graph.gd".
+res://tests/run/test_guide_79.gd:4  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapNode" has the same name as a global class defined in "map_node.gd".
+res://tests/run/test_guide_79.gd:5  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapNavigator" has the same name as a global class defined in "map_navigator.gd".
+res://tests/run/test_guide_79.gd:6  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapTravel" has the same name as a global class defined in "map_travel.gd".
+res://tests/run/test_guide_79.gd:7  SHADOWED_GLOBAL_IDENTIFIER  The constant "MoveIntent" has the same name as a global class defined in "move_intent.gd".
+res://tests/run/test_guide_79.gd:8  SHADOWED_GLOBAL_IDENTIFIER  The constant "PaidExtracts" has the same name as a global class defined in "paid_extracts.gd".
+res://tests/run/test_guide_79.gd:282  SHADOWED_VARIABLE_BASE_CLASS  The local variable "tr" is shadowing an already-declared method in the base class "Object".
+res://tests/run/test_q39_caravan.gd:60  CONFUSABLE_LOCAL_DECLARATION  The variable "done" is declared below in the parent block.
+res://tests/run/test_q44_field_rest.gd:22  SHADOWED_VARIABLE  The local variable "run" is shadowing an already-declared function at line 7 in the current class.
+res://tests/run/test_q44_field_rest.gd:34  SHADOWED_VARIABLE  The local function parameter "run" is shadowing an already-declared function at line 7 in the current class.
+res://tests/run/test_q44_field_rest.gd:48  SHADOWED_VARIABLE  The local variable "run" is shadowing an already-declared function at line 7 in the current class.
+res://tests/run/test_q44_field_rest.gd:111  SHADOWED_VARIABLE  The local variable "run" is shadowing an already-declared function at line 7 in the current class.
+res://tests/run/test_q44_field_rest.gd:149  SHADOWED_VARIABLE  The local variable "run" is shadowing an already-declared function at line 7 in the current class.
+res://tests/run/test_q44_field_rest.gd:190  SHADOWED_VARIABLE  The local variable "run" is shadowing an already-declared function at line 7 in the current class.
+res://tests/run/test_quality_83.gd:43  UNUSED_VARIABLE  The local variable "scimitar" is declared but never used in the block. If this is intended, prefix it with an underscore: "_scimitar".
+res://tests/run/test_route_81.gd:6  SHADOWED_GLOBAL_IDENTIFIER  The constant "MoveIntent" has the same name as a global class defined in "move_intent.gd".
+res://tests/run/test_route_81.gd:7  SHADOWED_GLOBAL_IDENTIFIER  The constant "MapNode" has the same name as a global class defined in "map_node.gd".
+res://tests/run/test_stall_66.gd:92  SHADOWED_GLOBAL_IDENTIFIER  The variable "log" has the same name as a built-in function.
+res://tests/run/test_stall_66.gd:150  UNUSED_PARAMETER  The parameter "got" is never used in the function "<anonymous lambda>()". If this is intended, prefix it with an underscore: "_got".
+res://tests/run/test_stall_66.gd:150  UNUSED_PARAMETER  The parameter "gave" is never used in the function "<anonymous lambda>()". If this is intended, prefix it with an underscore: "_gave".
+res://tests/run/test_stall_66.gd:150  UNUSED_PARAMETER  The parameter "paid" is never used in the function "<anonymous lambda>()". If this is intended, prefix it with an underscore: "_paid".
+res://tests/run/test_stall_66.gd:150  UNUSED_PARAMETER  The parameter "change" is never used in the function "<anonymous lambda>()". If this is intended, prefix it with an underscore: "_change".
+res://tests/run/test_strike_69.gd:84  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tests/ui/test_q115_guardian_rack.gd:17  SHADOWED_GLOBAL_IDENTIFIER  The function parameter "seed" has the same name as a built-in function.
+res://tests/ui/test_q115_magus.gd:116  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tests/ui/test_q115_magus.gd:121  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tests/ui/test_q31_core_signs.gd:16  CONFUSABLE_LOCAL_DECLARATION  The variable "game" is declared below in the parent block.
+res://tests/ui/test_q36_replay_path.gd:54  CONFUSABLE_LOCAL_DECLARATION  The variable "report" is declared below in the parent block.
+res://tests/ui/test_q36_replay_path.gd:64  CONFUSABLE_LOCAL_DECLARATION  The variable "ev" is declared below in the parent block.
+res://tests/ui/test_q41_eve.gd:46  UNASSIGNED_VARIABLE  The variable "n" is used before being assigned a value.
+res://ui/battle/cooldown_overlay.gd:57  SHADOWED_VARIABLE_BASE_CLASS  The local function parameter "ready" is shadowing an already-declared signal in the base class "Node".
+res://ui/game/core_signs.gd:81  SHADOWED_GLOBAL_IDENTIFIER  The function parameter "sign" has the same name as a built-in function.
+res://ui/game/level_pick_panel.gd:656  SHADOWED_VARIABLE_BASE_CLASS  The local "for" iterator variable "vertical" is shadowing an already-declared property in the base class "BoxContainer".
+res://ui/game/level_pick_panel.gd:676  SHADOWED_VARIABLE_BASE_CLASS  The local function parameter "vertical" is shadowing an already-declared property in the base class "BoxContainer".
+res://ui/game/level_pick_panel.gd:714  SHADOWED_VARIABLE_BASE_CLASS  The local function parameter "vertical" is shadowing an already-declared property in the base class "BoxContainer".
+res://ui/game/map_screen.gd:1588  SHADOWED_VARIABLE  The local variable "step" is shadowing an already-declared function at line 598 in the current class.
+res://ui/game/map_screen.gd:2820  SHADOWED_VARIABLE_BASE_CLASS  The local variable "hidden" is shadowing an already-declared signal in the base class "CanvasItem".
+res://ui/game/market_panel.gd:687  SHADOWED_VARIABLE  The local function parameter "stall_id" is shadowing an already-declared function at line 200 in the current class.
+res://ui/game/setup_screen.gd:2507  SHADOWED_VARIABLE  The local function parameter "page" is shadowing an already-declared function at line 1336 in the current class.
+res://ui/game/shop_screen.gd:604  SHADOWED_VARIABLE  The local "for" iterator variable "offer" is shadowing an already-declared function at line 213 in the current class.
+res://ui/game/star_trial.gd:172  SHADOWED_VARIABLE_BASE_CLASS  The local variable "name" is shadowing an already-declared property in the base class "Node".
+res://ui/game/star_trial.gd:264  SHADOWED_VARIABLE_BASE_CLASS  The local variable "name" is shadowing an already-declared property in the base class "Node".
+res://ui/widgets/equipment_comparison.gd:39  SHADOWED_GLOBAL_IDENTIFIER  The variable "sign" has the same name as a built-in function.
+
+# 修复后
+共 0 条

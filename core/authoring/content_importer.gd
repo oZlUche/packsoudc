@@ -1917,8 +1917,9 @@ static func import_character(data: Dictionary, ctx: Context, report: ImportRepor
 				report.error("loan_kit", "配发不存在、已封存或无法按顺序摆入")
 		if not def.fixed_items.is_empty() or not def.board_mask.is_empty():
 			report.error("loan_kit", "配发不能和固定物或缺格混用")
+	# ROLE-06 园丁（docs/plans/2026-12-18-gardener.md）起允许「额外配发 0 包」：出征时自带背包。只提醒，不拦导入
 	if def.starting_bags.is_empty() and def.loan_kit.is_empty():
-		report.error("starting_bags", "至少一个初始包：棋盘上只有包里的东西参战（3.2），没有包一格都用不了")
+		report.warn("starting_bags", "没有初始包也没有借件：只能出征时自带背包（棋盘上只有包里的东西参战，3.2）")
 	for key in def.base_stats:
 		if not (def.base_stats[key] is float or def.base_stats[key] is int):
 			report.error("base_stats", "'%s' 的值得是数" % key)

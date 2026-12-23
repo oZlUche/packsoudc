@@ -919,12 +919,18 @@ func available_chapters() -> Array[ChapterDef]:
 
 ## 测试版的选人页列出所有已加载角色。直接开局的教学章仍取剧情指定角色。
 func characters_for(chapter: ChapterDef) -> Array[CharacterDef]:
-	var free_selection := chapter == null or (playtest_all_characters and not chapter.skip_setup and chapter.hidden_by_unlock == &"")
+	var playtest := _playtest_roster(chapter)
 	var out: Array[CharacterDef] = []
 	for ch in characters:
-		if (free_selection or chapter.allows_character(ch.id)) and _character_available(ch):
+		# 测试版全角色（playtest/unlock_all_characters）连园丁的苗圃解锁也一并放开；正式版照旧要先播种
+		if (chapter == null or playtest or chapter.allows_character(ch.id)) and (playtest or _character_available(ch)):
 			out.append(ch)
 	return out
+
+
+## 测试版全角色在这一章生效（跳过选人页、隐藏章节不算）
+func _playtest_roster(chapter: ChapterDef) -> bool:
+	return chapter != null and playtest_all_characters and not chapter.skip_setup and chapter.hidden_by_unlock == &""
 
 
 func _character_available(character: CharacterDef) -> bool:
@@ -1809,7 +1815,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
 		spawn_id: int = -1, carry_funds: int = 0, preset_cost: int = 0, preset_ticket: StringName = &"", preset: LoadoutDef = null,
 		faith: StringName = &"") -> RunState:
-	if character != null and not _character_available(character):
+	if character != null and not _character_available(character) and not _playtest_roster(chapter):
 		return null
 	var refused := start_refusal(chapter, layout, preset)
 	if refused != "":

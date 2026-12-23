@@ -123,7 +123,7 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 				best_rt.state[CooldownCadence.READY_AT] = reduced
 
 	for side in ctx.sides:
-		preload("res://core/run/guide_rewards.gd").haste(ctx, side)
+		preload("res://core/battle/guide_battle.gd").haste(ctx, side)
 
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
