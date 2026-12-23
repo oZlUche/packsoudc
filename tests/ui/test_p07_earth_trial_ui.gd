@@ -113,6 +113,7 @@ static func frame_trial_fit(t: TestCase, root: Window) -> void:
 			for k in keys:
 				t.check(frame.encloses((k as Control).get_global_rect()), "%s：「%s」在窗口里 %s ⊂ %s" % [tag, (k as Button).text, (k as Control).get_global_rect(), frame])
 			t.check(frame.encloses((w._report.get_parent() as Control).get_global_rect()), "%s：右栏在窗口里" % tag)
+			w.hide()     # 同一帧里连开六扇：不先收起，下一扇独占时引擎报错
 			w.queue_free()
 			p.queue_free()
 			W178._cleanup()
