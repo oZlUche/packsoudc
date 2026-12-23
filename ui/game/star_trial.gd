@@ -34,9 +34,8 @@ var choice := Label.new()
 
 
 func _ready() -> void:
-	var box := VBoxContainer.new()
+	var box := UiTheme.vbox(12)
 	add_child(box)
-	box.add_theme_constant_override("separation", 12)
 	box.add_child(UiTheme.make_label("星轨仪    /    固定试摆桌", 32))
 	var models := HBoxContainer.new()
 	box.add_child(models)
@@ -68,11 +67,9 @@ func _ready() -> void:
 	rank_button = UiTheme.make_button("校准 0 级", cycle_rank)
 	actions.add_child(rank_button)
 	for label in [choice, status, result]:
-		label.add_theme_font_override("font", UiPalette.cjk_font())
-		label.add_theme_font_size_override("font_size", 20)
+		UiTheme.label(label, 20, UiPalette.FG, false)
 	box.add_child(choice)
-	var center := HBoxContainer.new()
-	center.add_theme_constant_override("separation", 32)
+	var center := UiTheme.hbox(32)
 	box.add_child(center)
 	center.add_child(grid)
 	center.add_child(status)

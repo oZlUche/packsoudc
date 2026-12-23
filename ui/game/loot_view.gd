@@ -331,17 +331,14 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## 只显示本次结算事实。待本箱全部揭示后再说名称，不按同名物品猜测是否已带回。
-func show_core_reward(run: RunState, frame: Control, face: Font) -> void:
+func show_core_reward(run: RunState, frame: Control) -> void:
 	var state := run.core_reward
 	if not CoreRewards.valid(run, state) or not state.spent or run.travel.current_id != state.node:
 		return
 	var label := Label.new()
 	label.name = "CoreReward"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", face)
-	label.add_theme_font_size_override("font_size", 18)
-	label.add_theme_color_override("font_color", Color("ffe7a1"))
-	label.add_theme_constant_override("outline_size", 5)
+	label.theme_type_variation = UiTheme.LABEL_CORE_REWARD     # 字体随主题默认（正文宋体，和各屏 font 同一份）
 	label.position = Vector2(0, 40)
 	label.size.x = 176
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

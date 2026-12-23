@@ -9,7 +9,7 @@ const T251 := preload("res://tests/meta/test_smithy_251.gd")
 
 
 static func run_content(t: TestCase) -> void:
-	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有铁匠铺打造或合成来源")
+	t.begin("改造 D · 砧升级拆了：没有 anvil_* 配方、铁匠铺配方不吃武器；不进随机来源的武器各有固定来源（铁匠铺打造、合成、角色出征借件或破烂摊废品）")
 	var db := T110._db()
 	var smith := SmithRecipeDef.load_all()
 	t.eq(smith.filter(func(r: SmithRecipeDef) -> bool: return String(r.id).begins_with("anvil_")).size(), 0, "没有 anvil_* 配方")
@@ -22,12 +22,17 @@ static func run_content(t: TestCase) -> void:
 		made[r.output] = true
 	for r in RecipeDef.load_all():
 		made[r.output] = true
+	for ch: CharacterDef in GameFlow.load_characters():     # 三角色（#2903）：出征借件
+		for row: Dictionary in ch.loan_kit:
+			made[StringName(String(row.get("id", "")))] = true
+	for id: String in ShopSession.STALL_SCRAP_WEIGHTS:     # 07M06：破烂摊每格抽的废品
+		made[StringName(id)] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:
 		var d := db.get_def(StringName(String(id)))
 		if d != null and d.tags.has(&"weapon") and d.is_no_random_source() and not d.is_blessed():
-			t.check(made.has(d.id), "%s：不进随机来源，有打造 / 合成来源" % d.id)
+			t.check(made.has(d.id), "%s：不进随机来源，有固定来源" % d.id)
 
 
 ## 旧 anvil_bone_broadsword 的样子（阔剑 + 骨 ≥ 绿 → 骨柄阔剑，60）
