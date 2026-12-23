@@ -399,6 +399,20 @@
       "max": 0,
       "role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
     },
+    "card_marcus_formation": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
+    },
+    "card_marcus_relay": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。"
+    },
     "card_marcus_fit": {
       "kind": "explore",
       "character": "marcus",
