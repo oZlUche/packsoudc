@@ -11,6 +11,7 @@ static func run(t: TestCase) -> void:
 	t.begin("园丁 · 默认作物首次播种、正式出征、同批收获、续玩和撤离")
 	var content := TestSupport.load_content("free_mode", ["characters", "events", "loadouts"])
 	var flow := Support.flow(content, PREFIX)
+	flow.playtest_all_characters = false     # 测正式版的解锁门槛；测试版全角色另见 test_character_setup
 	var gardener := load("res://data/characters/gardener.tres") as CharacterDef
 	var character_ids := func(f: GameFlow) -> Array:
 		return f.characters_for(content.chapter).map(func(c: CharacterDef): return c.id)

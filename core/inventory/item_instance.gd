@@ -366,7 +366,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	inst.placed_seq = int(d.get("seq", 0))
 	inst.state = (d.get("state", {}) as Dictionary).duplicate(true)
 	if inst.state.has("scav_patch_cells") and found.is_bag:
-		preload("res://core/run/scavenger_patch.gd").restore(inst)
+		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):

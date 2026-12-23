@@ -188,7 +188,7 @@ func _field_rest_label(p: Dictionary) -> String:
 		if left >= 0 and after >= 0:
 			stopped += "\n" + (UiText.pick({"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"}) % [left, after])
 		return stopped
-	var text: String = UiText.pick({"zh": "原地休整 · 消耗 2 行动点，体力 +1", "en": "Rest here · Spend 2 action points, Vitality +1"})
+	var text: String = UiText.pick({"zh": "原地休整 · 倒计时 −%d，体力 +1", "en": "Rest here · Countdown −%d, Vitality +1"}) % FieldRest.COST
 	if left >= 0 and after >= 0:
 		text += "\n" + (UiText.pick({"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"}) % [left, after])
 	var closing_id := int(p.get("closing_extract", -1))

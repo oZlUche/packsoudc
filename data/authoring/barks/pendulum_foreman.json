@@ -1,0 +1,68 @@
+{
+  "id": "pendulum_foreman",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嗤——咔。嗒——呼。",
+      "texts": {
+        "en": "Hiss, clack. Tock, swish."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咔……嗤。阀门卡了。",
+      "texts": {
+        "en": "Clack... hiss. Valve stuck."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗤嗤嗤！蒸汽乱喷！",
+      "texts": {
+        "en": "Hiss-hiss-hiss! Steam bursting!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐。铜板脱落。",
+      "texts": {
+        "en": "Clang. Plating off."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔——嗒。摆杆歪了。",
+      "texts": {
+        "en": "Clack, tock. Rod bent."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嗤……………咔。",
+      "texts": {
+        "en": "Hiss......... clack."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咔！嗤！咔！嗤！",
+      "texts": {
+        "en": "Clack! Hiss! Clack! Hiss!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗤……摆锤回位。",
+      "texts": {
+        "en": "Hiss... pendulum reset."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嗤…………哐。",
+      "texts": {
+        "en": "Hiss...... clang."
+      }
+    }
+  ]
+}
