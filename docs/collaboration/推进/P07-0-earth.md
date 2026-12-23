@@ -1,5 +1,11 @@
 # P07-0 · 大地免费试摆
 
+> **已接手 · Claude**　2026-12-23，设计派单线程发卡。已接部分请勿再领、再拆或另写实现，改动先找持有人。[标注规则](多线程接单方案.md#claim-mark)
+>
+> | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
+> |---|---|---|---|---|
+> | [LIVE-EARTH-01](发布/2026-12-23-内容第二批.md#live-earth-01) | 把已接通的大地玩法转为正式 | claude-4 | `collab/live-earth-01-r1` | 已指定，待开工 |
+
 **续单说明**　[#1397](https://github.com/oZlUche/packsoudc/pull/1397) 已交试摆候选，原单不重领。二线在 P06-5A 后从 [P07-1A](发布/P07-1A.md) 开始，按[发布区](发布/README.md)单独做双盾分担、自然领悟和可操作演示。下文保留原试摆边界。
 
 2026-12-15 · [任务页](tasks.md) · [Q99](../../plans/2026-12-13-game-design-roadmap.md#faith) · [系统与牌量](../../plans/2026-12-13-system-changes.md) · [依赖与牌池](../../plans/2026-12-13-dependencies.md) · [交付顺序](../../plans/2026-12-13-delivery-plan.md) · [回归](../../plans/2026-12-13-regression-plan.md)
