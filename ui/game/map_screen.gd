@@ -1520,10 +1520,61 @@ func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
 		_walk.clear()     # 277 第 3 条：连走途中再点 = 停下（这一下不另走）
 	elif not _run.travel.available_moves().has(id) and EarthHeavenPerk.walk_targets(_run).has(id):
 		flow.earth_walk(id)     # 大地之神【穿行】：不相邻的直接传过去
-	elif ground_warn_due():
+	elif oneway_warn_due(id):
+		open_oneway_warn(id)     # MAP03-A：这一步切断免费撤离、钱又不够付费点，先问一句
+	else:
+		_after_oneway(id)
+
+
+func _after_oneway(id: int) -> void:
+	if ground_warn_due():
 		open_ground_warn(id)     # 作者 2026-11-19：地上还有东西，先问一句
 	else:
 		_go_toward(id)
+
+
+## MAP03-A：走过去就再也到不了免费撤离点、而钱不够付后面的付费撤离点 → 走之前先问
+func oneway_warn_due(to_id: int) -> bool:
+	return bool(OneWayExits.cut_off(_run, to_id).get("short", false))
+
+
+## 「往上就回不来了」：后面最便宜的撤离费、钱不够那一句；「继续往上」照原来那一下走，「先留下」不动
+func open_oneway_warn(to_id: int) -> void:
+	cancel_extract()
+	var cut := OneWayExits.cut_off(_run, to_id)
+	_confirm = _shade(0.7, true)
+	_confirm.name = "OneWayWarn"
+	var panel := _modal_panel(UiText.t("map.oneway_title"), 20)
+	panel.custom_minimum_size.x = 460
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var msg := CoinLabel.inline_bbcode(oneway_line(cut) + "\n" + UiText.t("map.oneway_short"), PREVIEW_COIN_PX)
+	var body := UiTheme.rich_block(420, 15, msg)
+	body.name = "Body"
+	col.add_child(body)
+	var buttons := _hbox(8)
+	buttons.add_child(_button(UiText.t("map.oneway_go"), func(): oneway_go(to_id), 14))
+	buttons.add_child(_button(UiText.t("map.oneway_stay"), cancel_extract, 14, UiPalette.Tier.MINOR))
+	col.add_child(buttons)
+
+
+func oneway_warn_open() -> bool:
+	return _confirm != null and _confirm.name == "OneWayWarn"
+
+
+func oneway_go(to_id: int) -> void:
+	cancel_extract()
+	_after_oneway(to_id)
+
+
+## 路线提示那一句（带金币码）；不切断 = 空
+static func oneway_line(cut: Dictionary) -> String:
+	if cut.is_empty():
+		return ""
+	if int(cut.get("fee", -1)) > 0:
+		return UiText.t("map.oneway_tip") % int(cut["fee"])
+	return UiText.t("map.oneway_tip_boss")
 
 
 func _go_toward(id: int) -> void:
@@ -1617,6 +1668,10 @@ func _update_tooltip(id: int) -> void:
 			if cd != null and left >= 0:
 				tip += " · 到达余量 %d" % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
 		stash = tip if stash.is_empty() else tip + "\n" + stash
+	var oneway := oneway_line(OneWayExits.cut_off(_run, id)) if id in _run.travel.available_moves() else ""
+	if oneway != "":
+		oneway = CoinLabel.inline_bbcode(oneway, PREVIEW_COIN_PX)
+		stash = oneway if stash.is_empty() else oneway + "\n" + stash
 	var eroding := ""
 	if _run.progress_on(Mod09Keys.PREVIEW):     # MOD-10：行动预览关 = 不算不显示，真走的代价不变
 		eroding = CoinLabel.inline_bbcode(ActionPreview.lines(ActionPreview.of(_run, preview_path(id))), PREVIEW_COIN_PX)
