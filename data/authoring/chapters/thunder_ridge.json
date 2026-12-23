@@ -1,0 +1,98 @@
+{
+  "id": "thunder_ridge",
+  "display_name": "雷鸣山径",
+  "display_names": {
+    "en": "Thunder Ridge"
+  },
+  "map_source": {
+    "generator_id": "tower",
+    "generator_config": {
+      "type": "TowerMapConfig",
+      "base_width": 9,
+      "shrink_per_row": 1,
+      "fill": 0.8,
+      "entry_count": 2,
+      "one_way": true,
+      "danger_by_row": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "rules": {
+        "type": "LatticeTypeRules",
+        "type_weights": {
+          "battle": 3,
+          "search": 3,
+          "event": 2,
+          "random": 2,
+          "elite": 1,
+          "chest": 1
+        },
+        "quota": {
+          "shop": [
+            0,
+            1
+          ],
+          "rest": [
+            0,
+            1
+          ],
+          "elite": [
+            0,
+            2
+          ]
+        },
+        "coverage": {
+          "rest": 4,
+          "shop": 6
+        },
+        "no_adjacent": [
+          [
+            "elite",
+            "elite"
+          ],
+          [
+            "shop",
+            "shop"
+          ]
+        ],
+        "extract_rows": [
+          2,
+          3
+        ],
+        "extract_count": [
+          2,
+          2
+        ],
+        "extract_min_distance": 2,
+        "mandatory_types": [
+          "elite",
+          "shop",
+          "rest"
+        ]
+      }
+    }
+  },
+  "enemy_pool": "thunder_ridge",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "encumbrance_rules": "standard",
+  "node_rules": "standard",
+  "chapter_events": {
+    "event": {}
+  },
+  "economy_rules": "standard",
+  "order": 5,
+  "requires_unlock": "prologue2_done",
+  "main_role": "stage",
+  "boss_ticket": "ticket_elite",
+  "rules": [
+    "那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。",
+    "雷云从山脚一层层往上漫。半山有一处免费的撤离点，过了它往上只剩山顶下面那处要付钱的。",
+    "山上多是野兽和雷电化成的东西，山顶那位会劈人身上的金属。"
+  ],
+  "departure_event": "briefing_legion",
+  "step_limit": 30
+}
