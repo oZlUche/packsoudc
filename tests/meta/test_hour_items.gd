@@ -117,6 +117,19 @@ static func run_escapement_counts(t: TestCase) -> void:
 	t.eq(_attached_fires(tr2), floori(f2 / 3.0) * 2, "两枚各回一次（出手 %d）" % f2)
 	var cad := EveryNthFire.new()
 	cad.n = 3
+	var rc := RuleContext.new()
+	rc.runtime = RuleRuntime.new()
+	for kind in [RuleEngine.KIND_CHAIN, RuleEngine.KIND_ENCHANT, RuleEngine.KIND_EXTRA, RuleEngine.KIND_CALL, RuleEngine.KIND_COPY]:
+		rc.event = BattleEvent.make(BattleEvent.ITEM_FIRED, 0, 0, {"uid": 1, "kind": String(kind)})
+		for i in 5:
+			cad.on_chance(rc, 0)
+		t.check(not cad.can_fire(rc, 0) and int(rc.state().get(EveryNthFire.KEY, 0)) == 0, "%s 带出的出手不计数" % kind)
+	rc.event = BattleEvent.make(BattleEvent.ITEM_FIRED, 0, 0, {"uid": 1, "kind": String(RuleEngine.KIND_AUTO)})
+	var passed: Array[bool] = []
+	for i in 3:
+		cad.on_chance(rc, 0)
+		passed.append(cad.can_fire(rc, 0))
+	t.eq(passed, [false, false, true] as Array[bool], "自己主动出手：第三次才放行")
 	var rule := AbilityRule.new()
 	rule.cadence = cad
 	t.eq(Glossary.cadence_text(rule), UiText.t("gloss.every_nth_fire") % 3, "悬浮窗写「每出手 3 次」")
