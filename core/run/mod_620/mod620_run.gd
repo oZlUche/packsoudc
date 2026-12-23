@@ -10,7 +10,7 @@ const HOST_POINTS := [
 	{"at": "ui/game/rest_camp_screen.gd _build_pieces / _build_rest_summary", "use": "造物的效果 = 选项文字按模板展开；汇总每行「名字 · 效果（能用）/ 原因（不能用）」，再加歇完那一行"},
 	{"at": "ui/game/rest_camp_screen.gd _on_piece_hovered", "use": "悬停浮窗：名字 + 效果；不能用写原因，原因空写「现在用不了」"},
 	{"at": "data/authoring/events/rest_default.json", "use": "篝火 = 原地耗时 1 + 照常休息；帐篷 = 原地耗时 2 + 照常休息 + 回体力；文字「倒计时 −{pass_time_actions}」"},
-	{"at": "core/run/modules/countdown_module.gd spent_at", "use": "倒计时扣 = 累计行动点 ×（100 + 进阶多扣几成）/ 100 向下取整；暂停冻结累计"},
+	{"at": "core/run/modules/countdown_module.gd spent_at", "use": "倒计时扣 = 累计行动钟 ×（100 + 进阶多扣几成）/ 100 向下取整；暂停冻结累计"},
 	{"at": "core/run/game_flow.gd choose_event / _back_to_camp", "use": "营地里选了不跳屏：营地重开、冒「体力 +N」"},
 	{"at": "save / load", "use": "Mod620Run.save / restore（开关）"},
 ]
