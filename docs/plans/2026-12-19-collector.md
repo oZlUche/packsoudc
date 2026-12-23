@@ -9,8 +9,9 @@
 > | [COLLECTOR-04](../collaboration/推进/发布/2026-12-23-内容第九批.md#collector-04) | 其余五项服务 | fix-02 | `collab/collector-04-r1` | 已交付，待合 #3102 |
 > | [COLLECTOR-05](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-05) | 财大气粗、声势、一掷千金 | fix-02 | `collab/collector-05-r1` | 待合并 |
 > | [COLLECTOR-07](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-07) | 轻装布展、策展手册、巡回展览、贵宾通行证、常客 | fix-05 | `collab/collector-07-r1` | 已指定，待开工 |
+> | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 悬赏令 | claude-2 | `collab/collector-08-r1` | 已指定，待开工 |
 >
-> 未接：悬赏令。[投资](2026-12-19-collector-investment.md)一篇也已接手。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
+> 全稿都已接手，[投资](2026-12-19-collector-investment.md)一篇也是。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
 
 2026-12-19 · 第六轮文字方案，未实装、未实测。按[角色模板](2026-12-16-character-design-template.md)复审。撤下寻藏、指定缺件、成套才有能力、整套撤离奖金及其旧卡。展示柜和随时召店是角色基础能力。下文具体数值、放置方式、费用与卡牌为首测建议。
 
