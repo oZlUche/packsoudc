@@ -302,8 +302,12 @@ static func _pull_reaction_scaling(data: Dictionary, out: Array, report: ImportR
 			else:
 				continue     # 不是随 N 变的写法，交给 _fill 照常处理（报它自己的错）
 			if spec.has("max"):
-				row["max"] = float(spec["max"])
-			out.append(row)
+				if spec["max"] is float or spec["max"] is int:
+					row["max"] = float(spec["max"])
+				else:     # qa-418：别的写法 float() 成 0 = 不封顶，静默解除上限。报在 max 上、不记这一行；下面照样换成占位数，免得 _fill 再报一条
+					report.error(path + ".max", "max 得是数（封顶多少；≤ 0 不封顶，不想封顶也可以不写）")
+			if row.has("max") or not spec.has("max"):
+				out.append(row)
 			if key == "duration_sec":
 				(e as Dictionary).erase(key)
 			elif row["kind"] in [ReactionDef.KIND_N, ReactionDef.KIND_HALF]:
