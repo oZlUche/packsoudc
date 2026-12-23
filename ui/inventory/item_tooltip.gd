@@ -136,6 +136,21 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 	return out
 
 
+## ESCAPE-BAG-01：逃生袋的规则一行；摆在棋盘上时再写里面的东西值多少、现在够哪一档
+static func escape_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
+	var out: Array[String] = []
+	if not EscapeBag.is_escape(inst):
+		return out
+	out.append(EscapeBag.tx("tip_rule") % EscapeBag.STEPS)
+	if board is GridInventory and board.has_item(inst.uid) and (board as GridInventory).requires_bag:
+		var value := 0
+		for uid in (board as GridInventory).contents_of(inst.uid):
+			value += EscapeBag.value_of(board.get_item(uid))
+		var tier := 150 if value >= 150 else (80 if value >= 80 else (30 if value >= 30 else 0))
+		out.append(EscapeBag.tx("tip_tier") % [value, EscapeBag.tx("tip_%d" % tier)])
+	return out
+
+
 ## BAG-HAUL-01：搬货器具的规则一行；摆在棋盘上时再写这件现在减了几（器具写一共减了几，材料写被哪件减了几）
 static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
 	var out: Array[String] = []
@@ -244,6 +259,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
 	lines.append_array(haul_lines(inst, board).map(EffectRows.mark))     # BAG-HAUL-01
+	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
 	if FieldBags.kind_of(inst.def) != "":
@@ -455,7 +471,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if not wild:     # ARMOR-01
 		for aura in def.weapon_auras:
 			if aura != null:
-				lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), aura.describe()])
+				lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), aura.describe(board, inst.uid)])
 	var status := faith_status() if def.has_faith() else {}
 	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成收成正文下面的一个小节（神名虚线分隔）
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字

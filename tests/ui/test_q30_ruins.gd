@@ -108,7 +108,11 @@ static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -
 	var cycle := RuinsCore.crystals(spec, r.items)
 	print("Q30 block=",block," fired=",fired," cycle=",cycle," winner=",fights[0].winner)
 	if mage:
-		t.check(cycle.size() == 3 and not preview.contains("火焰") and preview.contains("清明") and preview.contains("闪电"), "真实装载不含备用火晶")
+		var owned: int = actual.filter(func(e: Dictionary) -> bool: return r.items.get_def(StringName(String(e["id"]))).has_tag(&"crystal")).size()
+		t.check(cycle.size() == 3 and owned > 3, "杖上三颗，身上另有备用晶石（共 %d 颗）" % owned)
+		t.eq(preview.count(" → "), 3, "预告只列装在杖上的三颗，不列备用的")
+		for one in cycle:
+			t.check(preview.contains("%s → %s" % [r.items.get_def(one.id).display_name, DamageTypes.name_of(one.type)]), "预告有装着的 %s" % one.id)
 		t.check(not fired.is_empty() and not cycle.is_empty() and fired[0] == cycle[0].type and preview.contains(DamageTypes.name_of(fired[0])), "命中与预告")
 	else:
 		t.check(block > 0, "实战格挡")

@@ -1,0 +1,139 @@
+STEP 1/32 start
+     Chapter 1 · finds this chapter 0/3 · at 0 · time 0
+   ok  the sample map, chapter 1, no find yet, at the start
+   ok  the pool reads standard.json and leaves treasure out
+   ok  five slots, none taken; eight cards and the generic fallback; four classes for Picky
+STEP 2/32 first_visits
+     Chapter 1 · finds this chapter 0/3 · at 4 · time 2
+     Walked to 4, time +1.
+   ok  two first visits: nothing looked over
+   ok  1 has a gold ring now (a walk back looks it over)
+STEP 3/32 back_1
+     Chapter 1 · finds this chapter 1/3 · at 1 · time 3
+     Walked to 1, time +1. Found Wooden Stick, on the ground now.
+   ok  back at 1: found 1, it lies on 1's ground, the bag stays empty
+   ok  the note says what was found and that it lies on the ground
+   ok  a pick-up key for each
+STEP 4/32 pick_1
+     Chapter 1 · finds this chapter 1/3 · at 1 · time 3
+     Picked up Wooden Stick.
+   ok  picked up: in the bag, a put-down key
+STEP 5/32 put_1
+     Chapter 1 · finds this chapter 1/3 · at 1 · time 3
+     Put down Wooden Stick.
+   ok  put back on the ground where you stand
+STEP 6/32 empty
+     Chapter 1 · finds this chapter 0/3 · at 1 · time 3
+     Walked to 1, time +1. Nothing left to pick up at 1.
+   ok  empty pool: 1 is looked over and there is nothing; no find used
+   ok  1 counts as looked over
+STEP 7/32 crowded
+     Chapter 1 · finds this chapter 1/3 · at 4 · time 3
+     Walked to 4, time +1. Found Bandage, Bandage, on the ground now. Waiting for room on the ground: 1.
+   ok  crowded: three found at 4, two land, one waits
+STEP 8/32 crowded_pick
+     Chapter 1 · finds this chapter 1/3 · at 4 · time 3
+     Picked up Bandage. Landed from the wait: 1.
+   ok  one picked up: the waiting one lands
+STEP 9/32 trip_a
+     Chapter 1 · finds this chapter 0/3 · at 0 · time 0
+     Level 30 took 【Turn Out Pockets】.
+   ok  five slots: Look Again, Swap the Lot, Mark the Way, Break It Down, Turn Out Pockets
+   ok  all five slots taken; the pockets switch shows
+STEP 10/32 a_first
+     Chapter 1 · finds this chapter 0/3 · at 4 · time 6
+     Walked to 4, time +1.
+   ok  six first visits, time 6, fights at 2 and 8
+STEP 11/32 a_swap_view
+     Chapter 1 · finds this chapter 1/3 · at 5 · time 7
+     Walked to 5, time +1.
+   ok  back at 5: found, it waits before landing; keep or swap, both shown
+STEP 12/32 a_swap
+     Chapter 1 · finds this chapter 1/3 · at 5 · time 7
+     Found Rope Coil, on the ground now.
+   ok  swapped: one rope_coil lands on 5
+   ok  the swapped ones are traced as gone
+STEP 13/32 a_pick
+     Chapter 1 · finds this chapter 1/3 · at 5 · time 7
+     Picked up Rope Coil.
+   ok  carried: Break It Down lightens it
+STEP 14/32 a_pass_9
+     Chapter 1 · finds this chapter 1/3 · at 9 · time 8
+     Walked to 9, time +1. Nothing found at 9 this time.
+   ok  nothing at 9: Look Again offered
+   ok  left it: one miss for Mark the Way
+STEP 15/32 a_again_4
+     Chapter 1 · finds this chapter 1/3 · at 4 · time 10
+     Walked to 4, time +1. Nothing found at 4 this time.
+   ok  5 is looked over already; nothing at 4 first
+     Chapter 1 · finds this chapter 2/3 · at 4 · time 11
+   ok  looked again: 1 more time, found; it waits for keep or swap
+STEP 16/32 a_again_miss_2
+     Chapter 1 · finds this chapter 2/3 · at 2 · time 14
+     Nothing on the second look either. Mark the Way stores one.
+   ok  nothing at 2, nothing on the second look; Mark the Way stores one
+STEP 17/32 a_redeem_1
+     Chapter 1 · finds this chapter 3/3 · at 1 · time 15
+     Found Wooden Stick, Stack of Clay Bowls, on the ground now.
+   ok  back at 1: the third find, with Mark the Way's white material
+STEP 18/32 a_full
+     Chapter 1 · finds this chapter 3/3 · at 1 · time 15
+     Not now: three finds this chapter
+   ok  three finds: the pockets cannot be turned out
+   ok  every node reached says why a walk back does not look
+STEP 19/32 a_ledger
+   ok  the account and the trace are on the right
+STEP 20/32 a_chapter_2
+     Chapter 2 · finds this chapter 0/3 · at 0 · time 0
+     Chapter 2: another map.
+   ok  chapter 2: another map; what lay on the ground stays behind (3)
+STEP 21/32 a_pocket_2
+     Chapter 2 · finds this chapter 1/3 · at 2 · time 5
+     Walked to 2, time +1. Turn Out Pockets: time +1.
+   ok  pockets turned out before 2: 1 more time, found
+STEP 22/32 trip_b
+     Chapter 1 · finds this chapter 0/3 · at 0 · time 0
+     Level 30 took Generic.
+   ok  Picky (ingredients), Old Ground, Split One and two generic
+   ok  reduced motion on
+STEP 23/32 b_first
+     Chapter 1 · finds this chapter 0/3 · at 0 · time 5
+     Walked to 0, time +1.
+   ok  first visits; the fight at 2 has no shield yet
+STEP 24/32 b_walk
+     Chapter 1 · finds this chapter 1/3 · at 4 · time 6
+     Walked to 4, time +1. Old Ground: later fights open with 2 shield. Found Turnip, Fowl Wing, on the ground now.
+   ok  a walk to 5 stops at 4 where something landed; 5 still ahead
+   ok  reduced motion: placed, not dropped
+   ok  Old Ground: one return, +2
+STEP 25/32 b_walk_on
+     Chapter 1 · finds this chapter 2/3 · at 5 · time 7
+     Walked to 5, time +1. Old Ground: later fights open with 4 shield.
+   ok  on to 5: found, a green may be split
+STEP 26/32 b_split
+     Chapter 1 · finds this chapter 2/3 · at 5 · time 7
+     Found Wild Berries, Beast Haunch, Wild Scallion, on the ground now.
+   ok  split: the green for two whites of its class, sold together for no more
+STEP 27/32 b_encounter
+     Chapter 1 · finds this chapter 2/3 · at 2 · time 8
+     Walked to 2, time +1. Old Ground: later fights open with 6 shield.
+   ok  an encounter at 2 first: nothing on the ground yet, nothing said about a find
+STEP 28/32 b_encounter_end
+     Chapter 1 · finds this chapter 3/3 · at 2 · time 8
+     The encounter is over. Found Copper Ore, Clay Pot, on the ground now.
+   ok  over: the same items land on 2
+STEP 29/32 b_fight_8
+     Chapter 1 · finds this chapter 3/3 · at 8 · time 11
+     Walked 1 → 4 → 8, time +3. Old Ground: later fights open with 8 shield. A fight here, opening shield 8.
+   ok  a walk to 8: the fight there has Old Ground's shield 8
+STEP 30/32 b_ledger
+   ok  the account and the trace are on the right
+STEP 31/32 restart
+     Chapter 1 · finds this chapter 0/3 · at 0 · time 0
+   ok  back to no cards, chapter 1
+STEP 32/32 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 32 steps · 0 mismatches

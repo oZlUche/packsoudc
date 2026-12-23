@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_2hiei"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_h0tvq"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_cjac6"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_kdvpo"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_tltas"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_gm1iu"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_45ebk"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_hi81g"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="9_jn32y"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="10_ervab"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="11_pjnsr"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="12_w5xxw"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="13_0m7ds"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="14_2ejqt"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="15_trlga"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="16_f54x4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="17_1np0x"]
+
+[sub_resource type="Resource" id="Resource_sipfj"]
+script = ExtResource("4_kdvpo")
+seconds = 15.0
+use_haste = false
+
+[sub_resource type="Resource" id="Resource_kk4at"]
+script = ExtResource("6_gm1iu")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_3cowh"]
+script = ExtResource("2_h0tvq")
+stat = &"haste"
+mode = 1
+amount = 40.0
+
+[sub_resource type="Resource" id="Resource_erx0j"]
+script = ExtResource("9_jn32y")
+id = &"slow_sand"
+display_name = "流沙"
+display_names = {
+"en": "Quicksand"
+}
+mods = Array[ExtResource("2_h0tvq")]([SubResource("Resource_3cowh")])
+weapons_only = true
+
+[sub_resource type="Resource" id="Resource_dmfwc"]
+script = ExtResource("10_ervab")
+target = 1
+buff = SubResource("Resource_erx0j")
+
+[sub_resource type="Resource" id="Resource_7nnm7"]
+script = ExtResource("11_pjnsr")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_sk00p"]
+script = ExtResource("3_cjac6")
+trigger = SubResource("Resource_7nnm7")
+cadence = SubResource("Resource_sipfj")
+costs = Array[ExtResource("5_tltas")]([SubResource("Resource_kk4at")])
+effects = Array[ExtResource("7_45ebk")]([SubResource("Resource_dmfwc")])
+
+[sub_resource type="Resource" id="Resource_5kedo"]
+script = ExtResource("12_w5xxw")
+rules = Array[ExtResource("3_cjac6")]([SubResource("Resource_sk00p")])
+
+[sub_resource type="Resource" id="Resource_sf5yi"]
+script = ExtResource("16_f54x4")
+
+[resource]
+script = ExtResource("15_trlga")
+id = &"slow_sand"
+display_name = "慢沙瓶"
+display_names = {
+"en": "Slow Sand"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_sf5yi")
+rarity = 2
+weight = 2
+tags = Array[StringName]([&"trinket"])
+material = "clay"
+combat = SubResource("Resource_5kedo")

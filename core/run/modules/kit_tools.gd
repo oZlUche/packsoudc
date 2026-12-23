@@ -373,7 +373,7 @@ func prism_map() -> Dictionary:
 func folder_open(level: LevelModule) -> bool:
 	var tier := tier_of(FOLDER)
 	return level != null and FOLDER_TIERS.has(tier) and not folder_done and folder_rolls < int(FOLDER_TIERS[tier]) \
-		and level.rerolls_left() > 0 and level.plain_offer() and _plain(level).size() > 1 and not _altar_taken()
+		and level.rerolls_left() > 0 and level.plain_offer() and plain_of(level).size() > 1 and not _altar_taken()
 
 
 ## JOINT-03：站着的这座神坛用过别的赐福办法了
@@ -383,13 +383,13 @@ func _altar_taken() -> bool:
 
 
 ## 眼下这批里的普通牌（不含角色专属）
-func _plain(level: LevelModule) -> Array[String]:
+static func plain_of(level: LevelModule) -> Array[String]:
 	return level.offer_ids.filter(func(c: String) -> bool: return not level.rules().card(StringName(c)).has("character"))
 
 
 ## 能不能夹这一张：第一次重选前随便挑；之后只有金档能换成眼前的另一张
 func can_keep(level: LevelModule, cid: String) -> bool:
-	return folder_open(level) and _plain(level).has(cid) and (folder_rolls == 0 or cid == folder_keep or tier_of(FOLDER) >= 4)
+	return folder_open(level) and plain_of(level).has(cid) and (folder_rolls == 0 or cid == folder_keep or tier_of(FOLDER) >= 4)
 
 
 ## 夹住 / 松开一张
@@ -402,7 +402,7 @@ func keep(level: LevelModule, cid: String) -> bool:
 
 ## 眼下夹着的那张（没夹、夹不了 = 空）
 func kept(level: LevelModule) -> String:
-	return folder_keep if folder_open(level) and _plain(level).has(folder_keep) else ""
+	return folder_keep if folder_open(level) and plain_of(level).has(folder_keep) else ""
 
 
 ## 【重选】抽好了新的一批：把夹着的那张放回原位，顶掉一张不是保底的普通牌。[param held] = 重选前夹着的
@@ -415,22 +415,22 @@ func after_reroll(level: LevelModule, held: String, old_at: int) -> void:
 	var ids := level.offer_ids
 	var at := ids.find(held)
 	if at < 0:
-		at = _spare_slot(level, held)
+		at = spare_slot(level, held)
+		if at < 0:
+			at = plain_of(level).size() - 1     # 都是保底：顶掉最后一张
 		if at < 0:
 			return
 		ids[at] = held
-	if old_at >= 0 and old_at < _plain(level).size() and old_at != at:
+	if old_at >= 0 and old_at < plain_of(level).size() and old_at != at:
 		ids[at] = ids[old_at]
 		ids[old_at] = held
 
 
-## 可以被顶掉的一格：不动唯一的神牌、不动唯一的保底牌（夹着的那张自己就能补上保底的不算）
-func _spare_slot(level: LevelModule, held: String) -> int:
+## 可以被顶掉的一格（没有 = -1）：不动唯一的神牌、不动唯一的保底牌（放进来的那张自己就能补上保底的不算）
+static func spare_slot(level: LevelModule, held: String) -> int:
 	var r := level.rules()
-	var plain := _plain(level)
-	var last := -1
+	var plain := plain_of(level)
 	for i in range(plain.size() - 1, -1, -1):
-		last = maxi(last, i)
 		var cid := plain[i]
 		var others := plain.filter(func(c: String) -> bool: return c != cid)
 		others.append(held)
@@ -439,7 +439,7 @@ func _spare_slot(level: LevelModule, held: String) -> int:
 		var by_ok := by == "" or level.count_of(StringName(by)) <= 0 or others.any(func(c: String) -> bool: return String(r.card(StringName(c)).get("guaranteed_by", "")) == by)
 		if god_ok and by_ok:
 			return i
-	return last
+	return -1
 
 
 ## 这一批选完 / 跳过了：夹过的就算用完，没夹过的松开
