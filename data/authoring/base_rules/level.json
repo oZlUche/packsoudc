@@ -1786,6 +1786,57 @@
       "after": "card_collector_pass",
       "role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。"
     },
+    "card_collector_wealth": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 100,
+      "role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不扣钱。"
+    },
+    "card_collector_pomp": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "after": "card_collector_wealth",
+      "role_text": "财大气粗的比例依次提高到 7%、9%、11%。"
+    },
+    "card_collector_throw": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "after": "card_collector_wealth",
+      "role_text": "战前可以花掉一部分金币，造成同样多的【真实伤害】。第一级可花 10%，之后依次再开放 25%、50%。也可以不花。"
+    },
+    "card_collector_squander": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 80,
+      "after": "card_collector_wealth",
+      "role_text": "本趟花掉的金币，有一半也计入财大气粗的伤害。拿到这张牌之前花的也算。"
+    },
+    "card_collector_gilded": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。"
+    },
+    "card_collector_worth": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 90,
+      "role_text": "展柜里展品的总价值也算作身上的金币，用来计算财大气粗的伤害和金甲的护甲。不能拿来付钱。"
+    },
     "card_gambler_raise": {
       "kind": "explore",
       "character": "gambler",

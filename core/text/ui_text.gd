@@ -545,6 +545,18 @@ const TEXT := {
 	"role.salvage": {"zh": "拆分", "en": "Salvage"},
 	"role.private_shop": {"zh": "私人商店", "en": "Private Shop"},     # COLLECTOR-03
 	"role.private_shop_tip": {"zh": "叫随行商人来做买卖，不花钱", "en": "Call your travelling merchant to trade. Free"},
+	"role.throw_none": {"zh": "一掷千金 不投", "en": "Big Spender: none"},     # COLLECTOR-05
+	"role.throw_pct": {"zh": "一掷千金 %d%%（%d 金）", "en": "Big Spender: %d%% (%d gold)"},
+	"role.throw_tip": {"zh": "开战时花掉这些金币，造成同样多的【真实伤害】。点击换一档，每场重新选", "en": "Spend this much gold when the fight starts to deal that much true damage. Click to change. Chosen anew each fight"},
+	"role.wealth_cost": {"zh": "本场花费 %d 金", "en": "Cost %d gold"},
+	"role.wealth_left": {"zh": "余 %d 金", "en": "%d gold left"},
+	"role.wealth_armor": {"zh": "开场护甲 %d", "en": "Opening armor %d"},
+	"role.wealth_physical": {"zh": "开场物理伤害 %d", "en": "Opening physical %d"},
+	"role.wealth_true": {"zh": "真实伤害 %d", "en": "True damage %d"},
+	"role.squander_now": {"zh": "已花 %d 金。", "en": "Spent so far: %d gold."},
+	"role.worth_none": {"zh": "现在还没有会受益的牌。", "en": "No card benefits yet."},
+	"role.worth_now": {"zh": "现在受益的牌：%s。", "en": "Benefits now: %s."},
+	"role.worth_join": {"zh": "、", "en": ", "},
 	"role.cancel": {"zh": "取消", "en": "Cancel"},
 	"map.skill_armed": {"zh": "已准备", "en": "ready"},
 	"map.skill_uses": {"zh": "剩 %d 次", "en": "%d uses left"},
