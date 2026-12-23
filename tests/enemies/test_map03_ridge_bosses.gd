@@ -1,5 +1,5 @@
 ## MAP03-C：雷鸣山径的精英守山誓者、首领雷殿之主和【落雷】（设计稿 docs/plans/2026-12-23-map-03-thunder-ridge.md）——
-## 劈谁由摆放定死（最高的金属物品，同一行取最左边）；那件往后停三秒；没有金属物品时伤害更重；
+## 劈谁由摆放定死（最高的金属物品，同一行取最左边）；那件往后停两秒；没有金属物品时伤害更重；
 ## 护板放最上面和主武器放最上面胜率差得远；三种行装都有得赢；重放、存档续玩一致；山顶首领换成雷殿之主，首杀算核心胜利
 extends RefCounted
 
@@ -78,7 +78,7 @@ static func run_target(t: TestCase) -> void:
 
 
 static func run_strike(t: TestCase) -> void:
-	t.begin("MAP03-C · 落雷的时刻：第 4 秒起每 5 秒一次，提前半秒预告；劈中那件的下一次出手整整晚 3 秒，别的不受影响")
+	t.begin("MAP03-C · 落雷的时刻：第 4 秒起每 5 秒一次，提前半秒预告；劈中那件的下一次出手整整晚 2 秒，别的不受影响")
 	var c := TestSupport.load_content("free_mode", ["carry"])
 	var board := _board(t, c, [["longsword", Vector2i(0, 0)], ["knife", Vector2i(5, 3)]])
 	var sword := _uid(board, &"longsword")
@@ -93,8 +93,8 @@ static func run_strike(t: TestCase) -> void:
 	var after := _fires(r, sword)
 	var first := before.filter(func(x: float) -> bool: return x < 4.0).size()
 	t.eq(after.slice(0, first), before.slice(0, first), "落雷之前的出手不变")
-	t.eq(snappedf(after[first] - before[first], 0.001), 3.0, "下一次出手晚 3 秒")
-	t.check(after.all(func(x: float) -> bool: return not (x >= 4.0 and x < 7.0) and not (x >= 9.0 and x < 12.0)), "停住的时候一下没出 %s" % str(after))
+	t.eq(snappedf(after[first] - before[first], 0.001), 2.0, "下一次出手晚 2 秒")
+	t.check(after.all(func(x: float) -> bool: return not (x >= 4.0 and x < 6.0) and not (x >= 9.0 and x < 11.0)), "停住的时候一下没出 %s" % str(after))
 	var knife := _uid(board, &"knife")
 	t.eq(_fires(r, knife), _fires(plain, knife), "匕首照常")
 
@@ -136,7 +136,7 @@ static func run_log_and_replay(t: TestCase) -> void:
 	for item in board.items():
 		names[item.uid] = item.def.display_name
 	var text: Array = BattleNarrator.lines(BattleResult.from_dict(r.to_dict()), ["我", "雷殿之主"], [names]).map(func(l: Dictionary) -> String: return BattleNarrator.plain(l))
-	t.check(text.any(func(x: String) -> bool: return x.contains("落雷劈中钢圆盾，停 3 秒")), "劈中哪件")
+	t.check(text.any(func(x: String) -> bool: return x.contains("落雷劈中钢圆盾，停 2 秒")), "劈中哪件")
 	t.check(text.any(func(x: String) -> bool: return x.contains("落雷将至，瞄准了钢圆盾")), "预告")
 	t.check(text.any(func(x: String) -> bool: return x.contains("落雷") and x.contains("雷电")), "伤害那一行写落雷")
 

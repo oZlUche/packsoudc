@@ -16,7 +16,7 @@ const METAL := "metal"
 const BOSS := &"thunder_sovereign"
 const FIRST := 4 * StatMath.ONE
 const EVERY := 5 * StatMath.ONE
-const HOLD := 3 * StatMath.ONE
+const HOLD := 2 * StatMath.ONE
 @warning_ignore("integer_division")
 const WARN := StatMath.ONE / 2
 ## 伤害 = 首领身上最重那件一下的百分之几
