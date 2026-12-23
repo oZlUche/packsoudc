@@ -154,6 +154,8 @@ static func _transfer(s: Dictionary, e: Dictionary, key: String) -> Dictionary:
 	if int(e["gain"]) <= 0:
 		return _keep(s, REASON_NO_GAIN)
 	if String(e["mode"]) == "normal":
+		if String(s["faith"]) != EARTH:
+			return _keep(s, REASON_NOT_EARTH)     # QA-Earth-Discovery 1B: a report arriving after leaving earth is stale
 		if bool(s["offerable"]):
 			return _keep(s, REASON_OFFERABLE)
 		var offered := _seen(s, key)
@@ -167,6 +169,11 @@ static func _transfer(s: Dictionary, e: Dictionary, key: String) -> Dictionary:
 	var n := _seen(s, key)
 	n["discovered"] = true
 	return {"reason": REASON_DISCOVERED, "next": n, "new_discovery": true}
+
+
+## QA-Earth-Discovery 1F: the same shape check advance() runs, for callers restoring a saved state
+static func valid_state(v: Variant) -> bool:
+	return _state_ok(v)
 
 
 static func _copy(s: Dictionary) -> Dictionary:
