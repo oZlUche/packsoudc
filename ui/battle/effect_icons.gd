@@ -81,6 +81,10 @@ static func is_guard_art(chip_id: String, stacks: int, guard: int) -> bool:
 	return guard > 0 and name != "" and _load(name + "_guard") != null
 
 
+## 还没有自己图的状态先借一张意思相近的（ELITE-02 抱炉人的火盆）
+const BORROWED := {"brazier_stoked": "axis_fire_damage_pos", "brazier_damp": "axis_fire_damage_neg", "brazier_out": "chill"}
+
+
 ## 格子 id → 文件名（不带扩展名）；被动条目空
 static func file_of(chip_id: String, stacks: int = 0) -> String:
 	if chip_id.begins_with(CombatantPanel.PASSIVE_PREFIX) or chip_id == "":
@@ -93,7 +97,7 @@ static func file_of(chip_id: String, stacks: int = 0) -> String:
 		return "axis_%s_%s" % [axis, "pos" if good else "neg"]
 	if chip_id.begins_with("system:"):
 		return "system_" + chip_id.substr("system:".length())
-	return chip_id
+	return String(BORROWED.get(chip_id, chip_id))
 
 
 ## 单色图的颜色：元素状态与反应产物用补 5.4 的关键词色，其余按组（0 系统 / 1 减益 / 2 增益）

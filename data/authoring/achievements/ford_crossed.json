@@ -1,0 +1,14 @@
+{
+  "id": "ford_crossed",
+  "display_name": "过河",
+  "display_names": {
+    "en": "Across the River"
+  },
+  "description": "在冰封渡口击败核心首领。",
+  "descriptions": {
+    "en": "Defeat the core boss at Frozen Ford."
+  },
+  "order": 10,
+  "kind": "core_kill",
+  "target": "frozen_ford"
+}

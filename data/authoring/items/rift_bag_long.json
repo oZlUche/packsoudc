@@ -1,0 +1,28 @@
+{
+  "id": "rift_bag_long",
+  "display_name": "加长裂隙双袋",
+  "display_names": {
+    "en": "Long Rift Bags"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "rift",
+    "cells": [
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "rope_cutter",
+  "lines": [
+    {
+      "key": "open",
+      "text": "包背得挺沉啊。",
+      "texts": {
+        "en": "Heavy pack you've got."
+      }
+    },
+    {
+      "key": "status",
+      "text": "手别抖，手别抖……",
+      "texts": {
+        "en": "Steady hands, steady..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么动静？",
+      "texts": {
+        "en": "What was that?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲没了，刀还在。",
+      "texts": {
+        "en": "Armor's gone. Knife isn't."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "山上路滑，你小心点。",
+      "texts": {
+        "en": "Slippery up here. Mind yourself."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "绳子……给我留一根。",
+      "texts": {
+        "en": "Leave me... one rope."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "再割一刀就掉下去了。",
+      "texts": {
+        "en": "One more cut and it all drops."
+      }
+    },
+    {
+      "key": "win",
+      "text": "东西归我，路归你。",
+      "texts": {
+        "en": "I keep the goods. You keep the road."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "该割自己那根的……",
+      "texts": {
+        "en": "Should've cut my own..."
+      }
+    }
+  ]
+}

@@ -518,7 +518,7 @@ func is_locked(uid: int) -> bool:
 ## 「拿到别的容器去」（地上、卖、存、托盘、双击搬走）都问它；棋盘内挪位置只问 [method is_locked]
 func keeps(uid: int) -> bool:
 	var inst: ItemInstance = _items.get(uid, null)
-	return is_locked(uid) or (inst != null and (inst.is_pinned() or inst.is_staked()))
+	return is_locked(uid) or (inst != null and (inst.is_pinned() or inst.is_staked() or FoldedGoods.held(inst)))
 
 
 ## 大地之神【基石】在这个包里：包也跟着动不了

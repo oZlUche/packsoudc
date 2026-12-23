@@ -11,6 +11,8 @@ extends RefCounted
 
 const ORIGIN := "card:card_collector_opening"
 const ORIGIN_CATALOG := "card:card_collector_catalog"
+const ORIGIN_WEALTH := "card:card_collector_wealth"
+const ORIGIN_THROW := "card:card_collector_throw"
 const INCENSE_FIRST := 4000
 
 
@@ -71,6 +73,7 @@ static func resolve_due(ctx: BattleContext) -> void:
 			var wall := _on(rt, "wall")
 			if not wall.is_empty():
 				preload("res://core/battle/damage/damage_resolver.gd")._expand_resource(rt, BattleStats.RES_ARMOR, int(wall["armor"]) * StatMath.ONE, &"exhibit_wall")
+			_open_wealth(ctx, rt, target)
 			if not _on(rt, "crossbow").is_empty():
 				st["volley_at"] = ctx.now
 			if not _on(rt, "incense").is_empty():
@@ -89,6 +92,24 @@ static func resolve_due(ctx: BattleContext) -> void:
 			st["incense_at"] = int(st["incense_at"]) + _ms(int(inc["every_ms"]))
 			rt.heal(ctx, int(inc["heal"]) * StatMath.ONE)
 			ctx.drain()
+
+
+## COLLECTOR-05 持金流开场：先【金甲】，再【财大气粗】的物理伤害，再【一掷千金】的真实伤害；目标倒下就停
+static func _open_wealth(ctx: BattleContext, rt: CombatantRuntime, target: CombatantRuntime) -> void:
+	var w := _on(rt, "wealth")
+	if w.is_empty():
+		return
+	if int(w["armor"]) > 0:
+		preload("res://core/battle/damage/damage_resolver.gd")._expand_resource(rt, BattleStats.RES_ARMOR, int(w["armor"]) * StatMath.ONE, &"exhibit_gilded")
+	if int(w["physical"]) > 0 and _alive(rt, target):
+		DamageResolver.deal(ctx, target, int(w["physical"]) * StatMath.ONE, DamageTypes.PHYSICAL, rt.side, 0, DamagePacket.Route.EFFECT, ORIGIN_WEALTH)
+		ctx.drain()
+	if int(w["stake"]) > 0 and _alive(rt, target):
+		var p := DamagePacket.create(DamageTypes.PHYSICAL, int(w["stake"]) * StatMath.ONE, target, rt.side, 0, DamagePacket.Route.EFFECT)
+		p.pure = true
+		p.origin = ORIGIN_THROW
+		DamageResolver.resolve(ctx, p)
+		ctx.drain()
 
 
 ## 攻城锤：每轮连弩台射击前削去敌人现有护甲（只削护甲，不扣生命），削到零算破甲（磨牙罐）

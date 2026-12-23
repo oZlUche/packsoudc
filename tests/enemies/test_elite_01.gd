@@ -286,15 +286,15 @@ static func run_wins(t: TestCase) -> void:
 	t.check(bait >= hammer + gap, "同样三件：匕首在最上赢 %d，锤子在最上赢 %d" % [bait, hammer])
 
 
-static func _flow(c: TestSupport.Content, chapter: StringName) -> GameFlow:
-	var f := S.flow(c, SLOT)
+static func _flow(c: TestSupport.Content, chapter: StringName, slot := SLOT) -> GameFlow:
+	var f := S.flow(c, slot)
 	f.chapters = GameFlow.load_chapters()
 	f.skip_prologue()
 	f.meta.grant_unlock(StringName("main:" + String(chapter)))
 	return f
 
 
-static func _begin(f: GameFlow, chapter: StringName, run_seed: int) -> RunState:
+static func _begin(f: GameFlow, chapter: StringName, run_seed: int, entry := 0) -> RunState:
 	var hard: DifficultyDef = null
 	for d: DifficultyDef in GameFlow.load_difficulties():
 		if d.level == 0:
@@ -302,7 +302,7 @@ static func _begin(f: GameFlow, chapter: StringName, run_seed: int) -> RunState:
 			hard = d
 	var r := f.begin(f.chapter_of(chapter), null, run_seed, [], null, [], hard)
 	if r != null:
-		f.pick_spawn(r.map.entry_ids[0])
+		f.pick_spawn(r.map.entry_ids[mini(entry, r.map.entry_ids.size() - 1)])
 		S.settle(f)
 	return r
 
@@ -316,10 +316,15 @@ static func _any(r: RunState, type: StringName) -> MapNode:
 
 static func run_map(t: TestCase) -> void:
 	t.begin("ELITE-01 · 各在自己那张图的精英点，别处没有；拿掉这一行重开同一种子，普通点一个字不差；读档不换人")
+	check_map(t, {MIMIC: WHERE[MIMIC].slice(1), BEAT: WHERE[BEAT].slice(1), HAULER: WHERE[HAULER].slice(1)}, SLOT)
+
+
+## 敌人 → [图, 敌池]：只在精英点、普通点不变、读档不换人（ELITE-02 也用）
+static func check_map(t: TestCase, where: Dictionary, slot: String) -> void:
 	var c := Base._content()
-	for id: StringName in WHERE:
-		var chapter: StringName = WHERE[id][1]
-		var pool := c.enemies.pool(WHERE[id][2])
+	for id: StringName in where:
+		var chapter: StringName = where[id][0]
+		var pool := c.enemies.pool(where[id][1])
 		var rows := pool.entries.duplicate()
 		var seen := 0
 		var wrong: Array = []
@@ -329,8 +334,8 @@ static func run_map(t: TestCase) -> void:
 			var got := {}
 			for with_row: bool in [false, true]:
 				pool.entries.assign(rows if with_row else rows.filter(func(e: EnemyPoolEntry) -> bool: return e.enemy != id))
-				S.cleanup(SLOT)
-				var f := _flow(c, chapter)
+				S.cleanup(slot)
+				var f := _flow(c, chapter, slot)
 				var r := _begin(f, chapter, run_seed)
 				if r == null:
 					wrong.append([run_seed, "开不了局"])
@@ -345,7 +350,7 @@ static func run_map(t: TestCase) -> void:
 							wrong.append([run_seed, n, node.type])
 				if with_row:
 					f.save()
-					var g := S.flow(c, SLOT, 10000.0, null, true)
+					var g := S.flow(c, slot, 10000.0, null, true)
 					g.chapters = f.chapters
 					g.meta = f.meta
 					if g.continue_game():
@@ -363,7 +368,7 @@ static func run_map(t: TestCase) -> void:
 		t.eq(moved, [], "%s：别的点不变" % id)
 		t.eq(reloaded, [], "%s：读档不换人" % id)
 		t.check(seen > 0, "%s 出现了 %d 次" % [id, seen])
-	S.cleanup(SLOT)
+	S.cleanup(slot)
 
 
 static func run_drops(t: TestCase) -> void:

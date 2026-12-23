@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_double",
+  "display_name": "两头跑",
+  "display_names": {
+    "en": "Two at Once"
+  },
+  "tags": [
+    "card_merchant_double"
+  ]
+}

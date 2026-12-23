@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_20v8e"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_04mfk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_jyhle"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_mqn21"]
+
+[resource]
+script = ExtResource("4_mqn21")
+id = &"card_collector_craft"
+display_name = "工匠精神"
+display_names = {
+"en": "Master Craft"
+}
+tags = Array[StringName]([&"card_collector_craft"])

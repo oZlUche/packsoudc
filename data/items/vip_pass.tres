@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_8k7mr"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ssloo"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_mprsq"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_r63lg"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_am7ih"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ie2dx"]
+
+[sub_resource type="Resource" id="Resource_wwael"]
+script = ExtResource("6_ie2dx")
+
+[resource]
+script = ExtResource("5_am7ih")
+id = &"vip_pass"
+display_name = "贵宾通行证"
+display_names = {
+"en": "VIP Pass"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_wwael")
+rarity = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "leather"

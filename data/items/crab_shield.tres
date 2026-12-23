@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_0it5q"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rky1q"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_auhp5"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_a7u5h"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_nsu0a"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_xbl2o"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_rqhpt"]
+[ext_resource type="Script" path="res://core/battle/effects/raise_own_block.gd" id="8_0p62h"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_resource_below.gd" id="9_6vfym"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_o67wu"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_j65rg"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_jggkc"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_urs3b"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_ef4x1"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_omrll"]
+
+[sub_resource type="Resource" id="Resource_hh0x1"]
+script = ExtResource("4_a7u5h")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_mfu3s"]
+script = ExtResource("6_xbl2o")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_t2es2"]
+script = ExtResource("8_0p62h")
+amount = 3.0
+
+[sub_resource type="Resource" id="Resource_og5j5"]
+script = ExtResource("9_6vfym")
+resource_key = &"armor"
+percent = 0
+
+[sub_resource type="Resource" id="Resource_xk6sy"]
+script = ExtResource("3_auhp5")
+trigger = SubResource("Resource_og5j5")
+cadence = SubResource("Resource_hh0x1")
+costs = Array[ExtResource("5_nsu0a")]([SubResource("Resource_mfu3s")])
+effects = Array[ExtResource("7_rqhpt")]([SubResource("Resource_t2es2")])
+
+[sub_resource type="Resource" id="Resource_nn1yk"]
+script = ExtResource("10_o67wu")
+base_stats = {
+"block": 4
+}
+rules = Array[ExtResource("3_auhp5")]([SubResource("Resource_xk6sy")])
+
+[sub_resource type="Resource" id="Resource_3wunb"]
+script = ExtResource("15_omrll")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("14_ef4x1")
+id = &"crab_shield"
+display_name = "蟹壳盾"
+display_names = {
+"en": "Crab Shell Shield"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_3wunb")
+rarity = 1
+weight = 7
+tags = Array[StringName]([&"shield", &"nature", &"no_random_source"])
+material = "bone"
+combat = SubResource("Resource_nn1yk")

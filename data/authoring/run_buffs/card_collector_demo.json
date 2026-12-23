@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_demo",
+  "display_name": "实物演示",
+  "display_names": {
+    "en": "Live Demonstration"
+  },
+  "tags": [
+    "card_collector_demo"
+  ]
+}
