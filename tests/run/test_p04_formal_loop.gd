@@ -403,7 +403,7 @@ static func frame_room_route(t: TestCase, root: Window) -> void:
 
 
 static func frame_natural_failure(t: TestCase, root: Window) -> void:
-	t.begin("P04-5 返修 · A10 失败分支：盾留空进包，正式生命一路打下去直到这一局真的失败；盾随局丢失、不进仓库")
+	t.begin("P04-5 返修 · A10 失败分支：盾留空进包、放下武器，正式生命一路打下去直到这一局真的失败；盾随局丢失、不进仓库")
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
 	var run := Formal.depart(g, int(ROOM_ROUTE["seed"]))
@@ -418,6 +418,11 @@ static func frame_natural_failure(t: TestCase, root: Window) -> void:
 		return
 	var affix := ItemAffixes.of(shield).duplicate(true)
 	leave_room(t, run, shield.uid)
+	# 把武器都放到地上再打：不靠某一个敌人恰好抽到多强的配装才输得了
+	for raw in run.board.items():
+		var it := raw as ItemInstance
+		if it.def.tags.has(&"weapon"):
+			t.check(InventoryService.transfer_auto(run.board, it.uid, run.storage), "放下武器 %s" % it.def.id)
 	var seen_fights: Array = []
 	watch_hp(run, seen_fights)
 	var fights: Array[String] = []

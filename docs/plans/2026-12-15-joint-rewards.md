@@ -4,11 +4,12 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [JOINT-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-01) | 第二节，五张联合委托 | fix-01 | `collab/joint-01-r1` | 已指定，待开工 |
-> | [JOINT-02](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-02) | 第一节，驿路图、一锅两吃、避难小径 | claude-1 | `collab/joint-02-r1` | 已交 PR #3165 |
-> | [JOINT-03](../collaboration/推进/发布/2026-12-23-内容第十七批.md#joint-03) | 第一节，晶石献仪、灯下施食 | claude-1 | `collab/joint-03-r1` | 已交 PR #3184 |
+> | [JOINT-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-01) | 第二节，五张联合委托 | fix-01 | `collab/joint-01-r1` | 已入 main #3162 |
+> | [JOINT-02](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-02) | 第一节，驿路图、一锅两吃、避难小径 | claude-1 | `collab/joint-02-r1` | 已交 #3165 |
+> | [JOINT-03](../collaboration/推进/发布/2026-12-23-内容第十七批.md#joint-03) | 第一节，晶石献仪、灯下施食 | claude-1 | `collab/joint-03-r1` | 已交 #3184 |
+> | [JOINT-04](../collaboration/推进/发布/2026-12-23-内容第十九批.md#joint-04) | 第一节，生态分布图、兽径护田、种苗集市、回程配货 | fix-06 | `collab/joint-04-r1` | 已指定，待开工 |
 >
-> 未接：第一节其余七组服务，第二节「照着样子来」和猎盟、使团的六张。
+> 未接：第一节其余三组服务，第二节「照着样子来」和猎盟、使团的六张。
 
 2026-12-15 · 纯文字提案，基线 7b598a6b4。衔接[原阵营节点与周期回礼](2026-12-15-faction-rewards.md)、[阵营器具](2026-12-15-faction-kits.md)及[高级科技](2026-12-15-advanced-tech.md)。不增加联合声望、代币、战斗技能栏或每日上限。
 

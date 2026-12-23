@@ -261,12 +261,12 @@ static func run_folder(t: TestCase) -> void:
 		t.check(run.items.ids().has(&"scripture_folder_2"), "开了重选：进池")
 		t.check(tools.folder_open(lv), "这一批能夹")
 		var first := lv.offer_ids.duplicate()
-		var n := tools._plain(lv).size()
+		var n := KitTools.plain_of(lv).size()
 		t.check(tools.keep(lv, first[1]), "夹住第二张")
 		t.check(lv.reroll(), "重选")
 		t.eq(lv.rerolls_left(), 3, "照扣一次重选")
 		t.eq(lv.offer_ids[1], first[1], "夹着的那张留在原位")
-		t.eq(tools._plain(lv).size(), n, "张数不变")
+		t.eq(KitTools.plain_of(lv).size(), n, "张数不变")
 		var uniq := {}
 		for c in lv.offer_ids:
 			uniq[c] = true
