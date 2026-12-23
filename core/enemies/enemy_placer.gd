@@ -38,9 +38,19 @@ static func fill(
 		var n := graph.get_node(id)
 		if not pool.combat_types.has(n.type):
 			continue
+		var pinned := enemies.enemy(StringName(String(n.content.get("enemy", ""))))
+		if pinned != null and n.content.has("items"):
+			out["placed"] = int(out["placed"]) + 1
+			continue     # 476：固定地图连配装都写了，原样用（没写位置的由 arrange_map 摆）
 		var rng := RandomNumberGenerator.new()
 		rng.seed = n.content_seed
-		var built := place_one(n, pool, enemies, items, float(depth.get(id, 0.0)), difficulty, scale_id, rng, {}, carry, bag_pool, gear)
+		var built := {}
+		if pinned != null:     # 476：固定地图只点名是谁，配装照这一章的规矩造
+			var wanted := int(n.content.get("strength", wanted_strength(pool, n, float(depth.get(id, 0.0)), difficulty, scale_id, {})))
+			built = build_for(pinned, n.type, pool, items, wanted, rng, carry, bag_pool, gear)
+			(built["content"] as Dictionary).merge(n.content)
+		else:
+			built = place_one(n, pool, enemies, items, float(depth.get(id, 0.0)), difficulty, scale_id, rng, {}, carry, bag_pool, gear)
 		if built.is_empty():
 			(out["skipped"] as Array[int]).append(id)
 			continue
@@ -65,10 +75,17 @@ static func place_one(
 	var entry := pick(pool, enemies, node, wanted, rng)
 	if entry == null:
 		return {}
-	var boost := gear.gear_boost(node.type) if gear != null else {}     # 360 第二批：难度让配装变好（A1、A4、A8）
-	var def := enemies.enemy(entry.enemy)
+	return build_for(enemies.enemy(entry.enemy), node.type, pool, items, wanted, rng, carry, bag_pool, gear)
+
+
+## 人已经定了：按难度算配装加成，组装
+static func build_for(
+	def: EnemyDef, node_type: StringName, pool: EnemyPool, items: ItemDatabase, wanted: int, rng: RandomNumberGenerator,
+	carry: CarryRule = null, bag_pool: BagPool = null, gear: DifficultyDef = null
+) -> Dictionary:
+	var boost := gear.gear_boost(node_type) if gear != null else {}     # 360 第二批：难度让配装变好（A1、A4、A8）
 	var extra: Array[StringName] = []
-	if gear != null and def != null and EnemyRank.metal(gear.level, node.type) == EnemyRank.GOLD:
+	if gear != null and def != null and EnemyRank.metal(gear.level, node_type) == EnemyRank.GOLD:
 		extra = def.gold_signature     # 365: gold rank (A4+) carries its extra signature
 	return build_content(def, pool, items, wanted, rng, carry, bag_pool, boost, extra)
 

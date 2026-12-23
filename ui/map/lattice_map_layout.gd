@@ -108,12 +108,7 @@ func draw_edge(
 ) -> void:
 	canvas.draw_line(a, b, color, width, true)
 	if edge.directed:
-		# 箭头画在离终点一个节点半径的地方，指向 to（MapView 传的 a / b 就是 from / to 的位置）
-		var dir := (b - a).normalized()
-		var tip := b - dir * 18.0
-		var left := tip - dir * 10.0 + dir.orthogonal() * 6.0
-		var right := tip - dir * 10.0 - dir.orthogonal() * 6.0
-		canvas.draw_colored_polygon(PackedVector2Array([tip, left, right]), color)
+		draw_arrow(canvas, a, b, color)     # MapView 传的 a / b 就是 from / to 的位置
 
 
 func draw_backdrop(canvas: CanvasItem, graph: MapGraph, rect: Rect2) -> void:

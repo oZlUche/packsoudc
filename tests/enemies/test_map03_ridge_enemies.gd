@@ -173,21 +173,15 @@ static func run_pool(t: TestCase) -> void:
 
 static func run_real_trip(t: TestCase) -> void:
 	t.begin("MAP03-B · 正式入口：出征选雷鸣山径，一路往上走，遇到、打赢、拿到掉落，再撤离结算")
+	# 固定地图：三种敌人各守一条岔路，后面接着撤离点（敌池里有没有它们由 run_pool 看）
 	for id in IDS:
-		var done := false
-		for run_seed in range(1, 60):
-			var f := Ridge._fresh(Base._content())
-			f.meta.grant_unlock(&"main:thunder_ridge")
-			var r := Ridge._begin(f, &"medium", run_seed)
-			var hit := _reachable(r, id) if r != null else -1
-			if hit < 0:
-				S.cleanup(Ridge.SLOT)
-				continue
-			done = _trip(t, f, r, id, hit, run_seed)
-			S.cleanup(Ridge.SLOT)
-			if done:
-				break
-		t.check(done, "%s：走通一趟" % id)
+		var f := Ridge._fresh(Base._content())
+		f.meta.grant_unlock(&"main:thunder_ridge")
+		var r := Ridge._begin(f, &"medium", 1, "ridge_three_foes")
+		var hit := _reachable(r, id) if r != null else -1
+		t.check(hit >= 0, "%s：图上遇得到" % id)
+		t.check(hit >= 0 and _trip(t, f, r, id, hit, 1), "%s：走通一趟" % id)
+		S.cleanup(Ridge.SLOT)
 
 
 ## 走得到、还接得上一个撤离点的普通战点里有没有 [param id]
@@ -208,7 +202,7 @@ static func _exit(r: RunState, from: int) -> int:
 	return -1
 
 
-## 走一趟：到 [param hit] 打赢、收掉落，再走到半山的免费撤离点。中途走不成（免费点已关、行动钟耗尽）返回 false，换一个种子
+## 走一趟：到 [param hit] 打赢、收掉落，再走到半山的免费撤离点。中途走不成（免费点已关、行动钟耗尽）返回 false
 static func _trip(t: TestCase, f: GameFlow, r: RunState, id: StringName, hit: int, run_seed: int) -> bool:
 	var own: Array = {&"storm_harvester": ["storm_rod", "lightning_crystal_low", "knife"], &"crag_ram": ["ram_hoof", "beast_hide"], &"squall_swift": ["swift_beak"]}[id]
 	if not S.walk_to(f, hit, GameFlow.Screen.LOOT) or f.screen != GameFlow.Screen.LOOT:
