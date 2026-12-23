@@ -588,9 +588,12 @@ func warehouse_value() -> int:
 
 ## 260：对局记录 / 最佳一局要的那一局：价值、章节、结局、角色、难度、第几局、几步、赢几场、几时结束
 static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
-	return {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
+	var row := {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
 		"character": String(result.character_id), "difficulty": String(result.difficulty_id), "run_no": run_no,
 		"steps": result.steps, "battles_won": result.battles_won, "ended_at": result.ended_at}
+	if result.core_negotiated:
+		row["negotiated"] = true     # ROLE-MERCHANT-01：谈判过关的这一局不补难度解锁
+	return row
 
 
 ## 图鉴登记一件：计数加一，第一次带出算点亮（记进 got["lit"]）

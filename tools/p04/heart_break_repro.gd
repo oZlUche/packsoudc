@@ -168,12 +168,15 @@ func _scenario(name: String) -> void:
 				var widget_ok := is_instance_valid(h._widget)
 				var goal := h._target()
 				var v := HeartBreak.total_sec() - 0.06
-				while v <= HeartBreak.total_sec():
+				while v <= HeartBreak.total_sec() and is_instance_valid(h) and not h.is_queued_for_deletion():
 					h._set_t(v)
 					await process_frame
 					v += 0.0005
 				print("HBR %s SCAN widget_valid=%s goal_size=%s" % [name, widget_ok, goal.size])
-				h.skip()
+				if is_instance_valid(h):
+					h.skip()
+			else:
+				print("HBR %s SCAN no_heart" % name)
 		"step":
 			await _frames(2)
 			var target := _nearest_battle(run) if not run.is_over() else -1

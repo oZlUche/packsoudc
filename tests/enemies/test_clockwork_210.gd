@@ -113,7 +113,8 @@ static func run_parts(t: TestCase) -> void:
 	var vent := db.get_def(&"steam_vent")
 	t.check(vent.wild_applies.size() == 1 and String(vent.wild_applies[0].buff.id) == "scorch", "蒸汽阀：机关面施加灼伤")
 	t.check(vent.tags.has(&"crafted") and not vent.tags.has(&"nature") and not vent.tags.has(&"magic"), "零件是【工艺】")
-	t.eq(db.get_def(&"mainspring").wild.base_stats.get("regen_stamina", 0.0), 4.0, "主发条：机关面回耐力")
+	var ms_rule := db.get_def(&"mainspring").wild.rules[0] as AbilityRule
+	t.check(ms_rule.trigger is OnBattleStart and (ms_rule.effects[0] as ShiftAxis).axis == StatAxes.REGEN_STAMINA and (ms_rule.effects[0] as ShiftAxis).delta == 4, "主发条：机关面开战时【耐力回复】×4")
 
 
 static func run_loot(t: TestCase) -> void:

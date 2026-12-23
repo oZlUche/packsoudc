@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_agv2f"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0gwol"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xilrr"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_7fyl5"]
+
+[resource]
+script = ExtResource("4_7fyl5")
+id = &"card_tamer_fed"
+display_name = "喂熟"
+display_names = {
+"en": "Hand-Fed"
+}
+tags = Array[StringName]([&"card_tamer_fed"])
