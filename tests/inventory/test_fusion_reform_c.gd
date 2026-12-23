@@ -84,6 +84,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul", "res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
@@ -122,7 +123,7 @@ static func _expected_no_random() -> Array[String]:
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
 	# 山径首领、司拍、拉车人身上的
-	out.append_array(["thunder_maul", "beat_hammer", "short_pick"])
+	out.append_array(["thunder_maul", "beat_hammer", "short_pick", "matriarch_talon"])
 	return out
 
 

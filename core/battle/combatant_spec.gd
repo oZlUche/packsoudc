@@ -15,6 +15,12 @@ var thunder_damage: int = 0
 ## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
 var top_metal: int = 0
 
+## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）
+var snatcher := false
+var snatch_aim := ""
+## 挨抓的一方：抓哪件、没有它时别的东西差多少（[method FeatherSnatch.plan]；空 = 没得抓）
+var snatch_plan: Dictionary = {}
+
 ## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
 var beat := false
 var ore_cart: int = 0

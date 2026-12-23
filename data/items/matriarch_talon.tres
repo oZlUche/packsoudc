@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_u4iyj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_feymj"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_kepm3"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_y6100"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_nq2vy"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_qexgj"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_sujqc"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_ar5dk"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_kf5w0"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_gry70"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_j00xr"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_d51i5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_xgten"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_e0j51"]
+
+[sub_resource type="Resource" id="Resource_f1qyx"]
+script = ExtResource("4_y6100")
+seconds = 1.3
+
+[sub_resource type="Resource" id="Resource_r4kbs"]
+script = ExtResource("6_qexgj")
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_0q3ut"]
+script = ExtResource("8_ar5dk")
+damage_type = &"lightning"
+
+[sub_resource type="Resource" id="Resource_bnp70"]
+script = ExtResource("9_kf5w0")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ujiuu"]
+script = ExtResource("3_kepm3")
+trigger = SubResource("Resource_bnp70")
+cadence = SubResource("Resource_f1qyx")
+costs = Array[ExtResource("5_nq2vy")]([SubResource("Resource_r4kbs")])
+effects = Array[ExtResource("7_sujqc")]([SubResource("Resource_0q3ut")])
+
+[sub_resource type="Resource" id="Resource_c5ct8"]
+script = ExtResource("10_gry70")
+base_stats = {
+"crit_chance": 0.2,
+"damage": 14
+}
+rules = Array[ExtResource("3_kepm3")]([SubResource("Resource_ujiuu")])
+
+[sub_resource type="Resource" id="Resource_3d06a"]
+script = ExtResource("14_e0j51")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("13_xgten")
+id = &"matriarch_talon"
+display_name = "母鹫利爪"
+display_names = {
+"en": "Matriarch Talon"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_3d06a")
+rarity = 2
+tags = Array[StringName]([&"weapon", &"melee", &"rapid", &"beast_part", &"no_random_source"])
+material = "bone"
+combat = SubResource("Resource_c5ct8")

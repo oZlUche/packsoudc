@@ -100,6 +100,11 @@ var clock_vent: ClockVent = null
 var thunder: ThunderFall = null
 ## 被停住的道具：uid → 停到几时（[ItemHold]）
 var held: Dictionary = {}
+## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
+var snatcher: FeatherSnatch = null
+var snatch_plan: Dictionary = {}
+var away_uid := 0
+var away_until := 0
 ## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
 var beat: BeatClash = null
 var carts: OreCarts = null
@@ -223,6 +228,9 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.beat:
 		rt.beat = BeatClash.new()
 	rt.carts = OreCarts.from_spec(spec)
+	if spec.snatcher:
+		rt.snatcher = FeatherSnatch.new()
+	rt.snatch_plan = spec.snatch_plan
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
@@ -237,8 +245,14 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 
 	for item in spec.items:
 		var it2 := item as CompiledItem
-		for rule in it2.rules:
-			rt._register(RuleRuntime.create(rule, it2.source_uid, null, p_side))
+		var givers := {}     # 第几条规则是哪件邻居给的
+		for a in it2.attached:
+			if a.has("from"):
+				givers[int(a["rule_index"])] = int(a["from"])
+		for i in it2.rules.size():
+			var one := RuleRuntime.create(it2.rules[i], it2.source_uid, null, p_side)
+			one.giver = int(givers.get(i, 0))
+			rt._register(one)
 	# 套装规则不属于任何物品，来源 uid 为 0
 	for rule in spec.set_rules:
 		rt._register(RuleRuntime.create(rule, 0, null, p_side))

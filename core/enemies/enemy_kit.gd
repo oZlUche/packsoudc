@@ -163,6 +163,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
 	if def.id == ThunderFall.BOSS:
 		spec.thunder_damage = ThunderFall.damage_of(spec)
+	elif def.id == FeatherSnatch.BOSS:     # RIDGE-BOSS-02
+		spec.snatcher = true
 	elif def.id == BeatClash.ENEMY:     # ELITE-01
 		spec.beat = true
 	elif def.id == OreCarts.ENEMY:

@@ -822,6 +822,12 @@ func _apply(e: BattleEvent) -> void:
 					if not _suppress_popups:
 						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
 				return
+			if e.get_name(&"effect") == FeatherSnatch.EFFECT:     # RIDGE-BOSS-02：抓走的那件亮着、冷却停到丢回来
+				if e.get_name(&"phase") == &"grab" and e.get_int(&"target") > 0 and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
+					if not _suppress_popups:
+						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))
+				return
 			if e.get_name(&"effect") == BeatClash.EFFECT:     # ELITE-01：停下的那一方，每把武器的冷却往后推
 				var loser := e.get_int(&"loser", -1)
 				if loser >= 0 and loser < _overlays.size():

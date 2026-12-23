@@ -35,6 +35,9 @@ static func stage(run: RunState, node: MapNode) -> int:
 	elif chapter_id == &"sunken_mine":     # MAP04-C
 		if enemy != "mycelium_mother" and enemy != "counterweight_colossus":
 			return 0
+	elif chapter_id == RidgeCore.CHAPTER:     # RIDGE-BOSS-02
+		if StringName(enemy) not in RidgeCore.BOSSES:
+			return 0
 	else:
 		return 0
 	if run.sign_done != -1:
@@ -95,6 +98,10 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "发了芽的矿车", "en": "Mine carts sprouting fungus"}
 		"counterweight_colossus":
 			return {"zh": "地上成排的砝码印", "en": "Rows of weight prints on the floor"}
+		"thunder_sovereign":     # RIDGE-BOSS-02
+			return {"zh": "岩壁上成排的焦痕", "en": "Rows of scorch marks on the cliff"}
+		"storm_matriarch":
+			return {"zh": "山道上新落的大羽毛", "en": "Great feathers freshly fallen on the path"}
 	return {}
 
 
@@ -183,5 +190,19 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "秤砣巨像：开战称你的包，每超重一档多 %d 护甲，最多两档" % ColossusWeigh.PER_LEVEL,
 				"en": "Counterweight Colossus: weighs your pack at the start, +%d armor per overload step, up to two" % ColossusWeigh.PER_LEVEL,
+			}
+		"thunder_sovereign":     # RIDGE-BOSS-02
+			if ThunderFall.intel(spec) == "":
+				return {}
+			return {
+				"zh": "雷殿之主：每 %d 秒劈停你最高的金属物品 %d 秒" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
+				"en": "Thunder Sovereign: every %ds lightning halts your highest metal item for %ds" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
+			}
+		"storm_matriarch":
+			if not spec.snatcher:
+				return {}
+			return {
+				"zh": "雷羽母鹫：每 %d 秒抓走你最轻的一件，%d 秒后丢回" % [StatMath.to_int(FeatherSnatch.EVERY), StatMath.to_int(FeatherSnatch.AWAY)],
+				"en": "Storm Matriarch: every %ds she carries off your lightest item for %ds" % [StatMath.to_int(FeatherSnatch.EVERY), StatMath.to_int(FeatherSnatch.AWAY)],
 			}
 	return {}
