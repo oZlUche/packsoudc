@@ -1649,7 +1649,7 @@ const ArrayBench := preload("res://core/run/array_bench.gd")
 
 
 func bench_listed() -> bool:
-	return profile != SliceProfile.SLICE and meta != null and ArrayBench.open_in(meta)
+	return profile != SliceProfile.SLICE and meta != null and not characters.is_empty() and ArrayBench.open_in(meta)
 
 
 ## 试阵台两套各自最近一场的回放放哪；没有存档位就不留
