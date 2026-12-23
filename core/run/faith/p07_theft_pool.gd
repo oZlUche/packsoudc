@@ -5,7 +5,8 @@
 ##
 ## - **筛选**：金银、包体、券、委托物、唯一品（含劣化版）、专属件（随身之物、铸牌、特殊道具）、受保护物（玩家锁定、
 ##   基石、调用方标记）、额外宝箱，一律不进池；其余按实例进池，同名不同实例各占一份
-## - **顺序**：池内按原批次的实例编号升序排定，换页、读回、再入都不变
+## - **顺序**：抽取表按实例编号升序排定（编号相同按原批次先后），换页、读回、再入都不变；
+##   结算与剩余清单按原批次顺序。一律按完整身份（批次 + 编号）找物品，不按编号反查
 ## - **抽取**：第 n 手的候选用（敌人、批次、种子、手序）定下的独立随机数，从当前剩余池里等概率、不放回抽 k 件。
 ##   第一件与 k 无关，所以暗记预告的第一件就是第一手的第一件
 ## - **预告**：没有暗记不预告；有暗记只给第一手第一件的占格档位；空池与隐藏敌情给同一句「看不出」
@@ -116,22 +117,21 @@ static func tier_of(cells: int) -> String:
 static func lock(enemy: String, batch: String, entries: Array, base_seed: int) -> Dictionary:
 	var hold := hold_why(enemy, batch, entries)
 	var items := {}
-	var uids: Array = []
-	var by_uid := {}
+	var order: Array = []     # QA-Action-Ledger pool-order：原批次顺序（结算、剩余照这个走）
+	var rows: Array = []     # [编号, 原批次位置, 身份]：抽取表按编号升序，同号按原批次先后；不按编号反查，同号不同身份都留着
 	for raw in entries:
 		var e := raw as Dictionary
 		if e.is_empty() or items.has(String(e["key"])):
 			continue
-		items[String(e["key"])] = e.duplicate(true)
-		uids.append(int(e["uid"]))
-		by_uid[int(e["uid"])] = String(e["key"])
-	uids.sort()
-	var order: Array = []
+		var k := String(e["key"])
+		items[k] = e.duplicate(true)
+		rows.append([int(e["uid"]), order.size(), k])
+		order.append(k)
+	rows.sort()
 	var pool: Array = []
 	var out: Array = []
-	for u in uids:
-		var k: String = by_uid[u]
-		order.append(k)
+	for row in rows:
+		var k := String((row as Array)[2])
 		var why := String((items[k] as Dictionary)["why"])
 		if why != "":
 			out.append({"key": k, "why": why})
@@ -261,7 +261,7 @@ static func _taken_at(s: Dictionary, k: String) -> int:
 
 
 #region hand-offs
-## 给 L1-17：剩余合格物（按锁定顺序）
+## 给 L1-17：剩余合格物（按原批次顺序）
 static func remaining(s: Dictionary) -> Array:
 	var out: Array = []
 	for k in s["order"]:
@@ -270,7 +270,8 @@ static func remaining(s: Dictionary) -> Array:
 	return out
 
 
-## 打赢后给 L1-17：原批次去掉已拿走的实例（丢掉的也算拿走过），其余照原批次顺序，不进池的物品也在内（按原去向结算）
+## 打赢后给 L1-17：原批次去掉已拿走的实例（丢掉的也算拿走过），其余照原批次顺序，不进池的物品也在内（按原去向结算）；
+## 这一批停着（[method held]）时原掉落一件不少
 static func settle(s: Dictionary) -> Array:
 	var out: Array = []
 	for k in s["order"]:
