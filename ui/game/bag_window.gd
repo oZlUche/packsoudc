@@ -35,6 +35,9 @@ const COACH_TARGETS: Array[StringName] = [&"board", &"strip_stamina", &"strip_dp
 
 ## 窗里那块背包面板
 var panel: InventoryPanelScript = null
+## COLLECTOR-08 收藏家：展柜估值和亮着的组合，写在角色卡与身体棋盘下面
+var exhibit_box: VBoxContainer = null
+const EXHIBIT_GAP := 18.0
 var frame: NinePatchRect = null
 ## 223：右栏的名牌与角色卡
 var nameplate: Nameplate = null
@@ -105,6 +108,12 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		panel.strip.use_stone()     # 385：三枚属性签换浅石小格
 	panel.hold_nine()     # 255 补充一：棋盘坐进九格宽的位子，窗不随棋盘宽窄变
 	_canvas.add_child(panel)
+	if panel.combo_list != null:     # COLLECTOR-08：棋盘外框会压住紧贴着的字，挪到右边角色卡下面
+		exhibit_box = VBoxContainer.new()
+		exhibit_box.name = "ExhibitBox"
+		exhibit_box.add_theme_constant_override("separation", 8)
+		_canvas.add_child(exhibit_box)
+		panel.move_exhibit(exhibit_box)
 
 	var ch := run.character
 	nameplate = Nameplate.new().setup(Names.of(ch) if ch != null else UiText.t("battle.me"), "", Nameplate.character_face(ch.id) if ch != null else null,
@@ -165,6 +174,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_canvas.add_child(b)
 
 	panel.board_view.resized.connect(_layout)
+	card.resized.connect(_layout_exhibit)
 	resized.connect(_clamp)
 	_layout()
 	return panel
@@ -317,6 +327,7 @@ func _layout() -> void:
 	if favor != null:
 		favor.position = Vector2(right_x + FAVOR_GAP, float(plate.get("y", 78)))
 		favor.size = Vector2(FavorPanel.W, maxf(favor.custom_minimum_size.y, want.y - favor.position.y - 30.0))
+	_layout_exhibit()
 	if views != null:
 		views.reset_size()
 		views.position = Vector2(frame.position.x + VIEWS_INSET, frame.position.y - views.size.y + VIEWS_OVERLAP)
@@ -325,6 +336,18 @@ func _layout() -> void:
 	close_button.position = _vec(at) + Vector2(want.x - _vec(_spec["window_size"]).x, 0.0)     # 贴着窗右上（含神恩栏）
 	_canvas.queue_redraw()
 	reset_size()
+
+
+func _layout_exhibit() -> void:
+	if exhibit_box == null or card == null:
+		return
+	var top := card.position.y + card.size.y
+	var right := card.position.x + float((_spec["col"] as Dictionary).get("width", 272))
+	if body_board != null:
+		top = maxf(top, body_board.position.y + body_board.size.y)
+		right = body_board.position.x + body_board.size.x
+	exhibit_box.position = Vector2(card.position.x, top + EXHIBIT_GAP)
+	exhibit_box.size = Vector2(right - card.position.x, 0.0)
 
 
 ## §6：三种查看方式（一排小签，同一时间按下一个）。切换只改棋盘怎么画

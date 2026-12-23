@@ -220,6 +220,8 @@ func _build() -> void:
 		combo_list.name = "ComboList"
 		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
+		combo_list.max_lines_visible = COMBO_LINES
+		combo_list.mouse_filter = Control.MOUSE_FILTER_PASS
 		left.add_child(combo_list)
 		var exhibit_lv := LevelModule.of(_run)
 		if exhibit_lv != null:
@@ -739,11 +741,23 @@ func _exhibit_refresh() -> void:
 	if combo_list != null:
 		combo_list.text = combo_text(_run)
 		combo_list.visible = combo_list.text != ""
+		combo_list.tooltip_text = combo_list.text if combo_list.max_lines_visible > 0 else ""
 
 
 const Catalog := preload("res://core/run/roles/collector_catalog.gd")
 ## COLLECTOR-02 展柜旁的组合列表：只列已亮的和差一件就亮的（其余收起来），拖动、放下时跟着变
 var combo_list: Label
+## COLLECTOR-08：图录开满能亮二十几条。棋盘下面最多写几行，其余停上去看；背包窗里挪到右边空处，全写（[method move_exhibit]）
+const COMBO_LINES := 3
+
+
+## 展柜的两段字挪进 [param box]，那里位子够，全写出来
+func move_exhibit(box: Control) -> void:
+	for l: Label in [exhibit_line, combo_list]:
+		l.reparent(box, false)
+		l.custom_minimum_size.x = 0.0
+	combo_list.max_lines_visible = -1
+	_exhibit_refresh()
 
 
 static func combo_text(run: RunState) -> String:

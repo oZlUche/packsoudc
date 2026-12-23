@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_bounty",
+  "display_name": "悬赏令",
+  "display_names": {
+    "en": "Bounty Order"
+  },
+  "tags": [
+    "card_collector_bounty"
+  ]
+}
