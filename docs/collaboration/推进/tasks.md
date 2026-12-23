@@ -51,9 +51,9 @@
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | [恢复待派](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315) | Desktop 新卡待排，原移交卡归 API | 0 |
-| claude-2 | MOD-645 [#2988](https://github.com/oZlUche/packsoudc/pull/2988) 已认领，恢复来源待核 | 保留原归属，暂停领取。[MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) → [MOD-653](发布/模块化核查与分批改造.md#m653) | 暂停，不计 |
-| claude-3 | [MOD-561 #2989](https://github.com/oZlUche/packsoudc/pull/2989) 开发中，[恢复留言](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153) | [MOD-559](发布/模块化核查与分批改造.md#m559) → [MOD-560](发布/模块化核查与分批改造.md#m560) | 2 |
+| claude-1 | 已恢复 | [MOD-525](发布/MOD-525.md) 待认领 | 1 |
+| claude-2 | MOD-645 [#2988](https://github.com/oZlUche/packsoudc/pull/2988) 已交，MOD-650 [#2995](https://github.com/oZlUche/packsoudc/pull/2995) 已认领，恢复来源待核 | 保留原归属，暂停领取。[MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) → [MOD-653](发布/模块化核查与分批改造.md#m653) | 暂停，不计 |
+| claude-3 | MOD-561 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)、559 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)、560 [#2994](https://github.com/oZlUche/packsoudc/pull/2994) 已交候选 | [MOD-527](发布/MOD-527.md) 待认领 | 1 |
 | claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | 已转云端，停止续派 | 0 |
 | claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | 已转云端，停止续派 | 0 |
 
