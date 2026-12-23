@@ -63,6 +63,11 @@ static func start(run: RunState) -> void:
 		run.andreus_ten = {"v": V, "on": true, "seen": [], "foes": {}, "chaos": {}}
 
 
+## LIVE-ANDREUS-01：安德烈乌斯这一趟出发时明确无信（[P07FaithlessRun] 的出征身份），十牌与它依赖的偷袭、偷取、侦察、脱身默认就有
+static func live(run: RunState) -> bool:
+	return P07EncounterActions.is_andreus(run) and bool(run.faithless_run.get("declared", false))
+
+
 static func on(run: RunState) -> bool:
 	return run != null and bool(run.andreus_ten.get("on", false))
 
@@ -583,8 +588,8 @@ const TEXT := {
 	"chaos_key": {"zh": "趁乱脱身 %d%%", "en": "Vanish %d%%"},
 	"chaos_name": {"zh": "趁乱脱身", "en": "Vanish"},
 	"feint_key": {"zh": "假退迎战", "en": "Feint and fight"},
-	"rush_key": {"zh": "抢先一步", "en": "Get the Jump"},
-	"rush_tip": {"zh": "偷袭削血 %d%%，先出手的那件武器早 1.5 秒。耗 1 次随机应变", "en": "Ambush cuts %d%%; your first weapon strikes 1.5 s sooner. Uses 1 Wits"},
+	"rush_key": {"zh": "抢先一步", "en": "Strike First"},
+	"rush_tip": {"zh": "偷袭削减 %d%% 生命，先出手的那件武器早 1.5 秒。耗 1 次随机应变", "en": "Ambush cuts %d%%; your first weapon strikes 1.5 s sooner. Uses 1 Wits"},
 	"feint_tip": {"zh": "前两次来袭必闪。不耗随机应变，不能和偷袭一起用", "en": "The first two attacks surely miss. No Wits spent; not with an ambush"},
 	"chaos_line": {"zh": "本次偷得 %d 格 · 负重 %d/%d", "en": "Stolen %d cells · Load %d/%d"},
 	X_SAVE: {"zh": "保存失败，本次操作未生效。请重试。", "en": "Save failed. The action didn't take effect. Please try again."},

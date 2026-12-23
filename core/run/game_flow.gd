@@ -2780,8 +2780,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	if not l1_tutorial:
 		P07BattleReceipt.start(state, settings.save_slot if settings != null else 0)     # P07-L1-15 / LIVE-SIGHT-01：战后金币实收与余额，所有角色默认（出发时定，旧局没有）
-	if settings != null and settings.p07_encounter and not l1_tutorial:
-		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
+	if not l1_tutorial and (P07AndreusTen.live(state) or (settings != null and settings.p07_encounter)):     # LIVE-ANDREUS-01：明确无信的安德烈乌斯默认就有；别的情形看试摆开关
+		P07EncounterActions.start(state, settings.save_slot if settings != null else 0)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
 		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, l1_tutorial):
@@ -3210,42 +3210,6 @@ func ambush_battle() -> String:
 	if why != "":
 		return why
 	return "" if start_battle() else UiText.t("pre.no_battle")
-
-
-## P07-L1-09 A2：战前屏「假退」确认：开战前再核一次（牌、普通战斗、选的那件现在还行不行），放弃这一场偷袭直接开战
-## （不扣偷袭次数，没次数也能用）。返回空串 = 打了；否则是原因，什么都不动
-func feint_battle(uid: int) -> String:
-	if run == null or run.events == null or run.events.pending_battle.is_empty():
-		return UiText.t("pre.no_battle")
-	var why := P07AndreusFeintRun.why_text(P07AndreusFeintRun.feint_plan(run, uid))
-	if why != "":
-		return why
-	P07AndreusFeintRun.arm(run, uid)
-	if start_battle():
-		return ""
-	P07AndreusFeintRun.disarm(run)
-	return UiText.t("pre.no_battle")
-
-
-## P07-L1-08 A2：战前屏「抢先一步」确认：开战前再核一次（牌、这一场、偷袭次数、选的那件现在还行不行），
-## 用掉一次偷袭、定下这一场抢先的那件，然后照「开战」那条路打。返回空串 = 打了；否则是原因，什么都不动
-func rush_battle(uid: int) -> String:
-	if run == null or run.events == null or run.events.pending_battle.is_empty():
-		return UiText.t("pre.no_battle")
-	var d := prebattle_skill()
-	if d == null or d.id != P07AndreusOpener.AMBUSH:
-		return UiText.t("log.no_skill")
-	var why := P07AndreusRushRun.why_text(P07AndreusRushRun.rush_plan(run, uid))
-	if why != "":
-		return why
-	why = run.use_skill(d.id)
-	if why != "":
-		return why
-	P07AndreusRushRun.arm(run, uid)
-	if start_battle():
-		return ""
-	P07AndreusRushRun.disarm(run)
-	return UiText.t("pre.no_battle")
 
 
 ## 136：战前准备屏上按「溜走」：这一场不打（点用过、没战利品、不扣体力），然后往下走（回地图或下一屏）。返回空串 = 溜了，否则是原因

@@ -49,6 +49,8 @@ func apply(ctx: RuleContext) -> void:
 		if st.has(KEY):
 			return
 		st[KEY] = D.fresh(setup)
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_READY,
+			"line": String(D.panel(st[KEY], UiText.lang)["line"]), "feint": bool(setup.get("feint", false))})     # LIVE-ANDREUS-01：战记写这一场的闪避
 		var see := int(setup.get("see", 0))
 		if see > 0:
 			me.hit_ward = StatMath.from_float(float(see * (D.SEE_BASE + D.SEE_PER_INSIGHT * int(setup.get("insight", 0)))))
@@ -77,6 +79,10 @@ func _fired(ctx: RuleContext, st: Dictionary, e: BattleEvent) -> void:
 		return
 	var r := D.mine(st[KEY], {"id": "m%d" % e.seq, "t": tenths(ctx.battle.now), "kind": D.M_OWN, "hit": false, "paid": true})
 	st[KEY] = r["state"]
+	var res: Dictionary = r["res"]
+	if bool(res.get("rat_fired", false)) and not bool(res.get("replay", false)):
+		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_RAT,
+			"from": int(res.get("layers_before", 0)), "to": int(res.get("layers_after", 0))})
 
 
 func _before(ctx: RuleContext, st: Dictionary) -> void:
@@ -99,6 +105,8 @@ func _before(ctx: RuleContext, st: Dictionary) -> void:
 			if not bool(res.get("replay", false)):
 				_lean(me)
 				_note(ctx, res)
+				ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_DODGE,
+					"src": String(res.get("src", "")), "pct": int(res.get("pct", -1))})
 		return
 	if p.victim != me and p.source_side == me.side and p.is_attack() and kind == String(RuleEngine.KIND_AUTO) \
 			and int(fire.get("side", -1)) == me.side and me.tags_of(int(fire.get("uid", 0))).has(&"weapon"):
@@ -107,6 +115,8 @@ func _before(ctx: RuleContext, st: Dictionary) -> void:
 		var res: Dictionary = r["res"]
 		if not bool(res.get("replay", false)) and int(res.get("extra", 0)) > 0:
 			p.add_flat(StatMath.from_float(float(int(res["extra"]))))     # 先手准备 3 × N、乘机 4 或 8：这一包多打这么多
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_EXTRA,
+				"head": int(res.get("head", 0)), "wait": int(res.get("wait", 0))})
 
 
 ## 这一包伤害是哪一次物品出手带来的：因果栈里最近的一次出手（栈顶是本规则听到的「受伤前」自己）。[seq, root]；不是出手带来的 = []

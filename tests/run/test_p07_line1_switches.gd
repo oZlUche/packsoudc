@@ -53,7 +53,8 @@ static func run_depart(t: TestCase) -> void:
 
 static func frame_settings_page(t: TestCase, root: Window) -> void:
 	t.begin("一线三个开关 · 设置页开发区：三个签各拨各的")
-	var f := preload("res://tests/ui/test_base_warehouse_178.gd")._flow()
+	var w := preload("res://tests/ui/test_base_warehouse_178.gd")
+	var f := w._flow()
 	var page = load("res://ui/game/settings_screen.gd").new()
 	page.flow = f
 	page.font = UiPalette.cjk_font()
@@ -66,3 +67,4 @@ static func frame_settings_page(t: TestCase, root: Window) -> void:
 		key.pressed.emit()
 	t.eq(_on(f.settings), [], "再拨一次都关回去")
 	page.queue_free()
+	w._cleanup()

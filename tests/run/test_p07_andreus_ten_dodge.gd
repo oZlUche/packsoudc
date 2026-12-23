@@ -320,3 +320,36 @@ static func run_rush(t: TestCase) -> void:
 	var plain := _at_foe()
 	if plain.size() == 2:
 		t.eq(P07AndreusTen.arm_rush((plain[0] as GameFlow).run), false, "没持牌：立不了")
+
+
+static func run_log(t: TestCase) -> void:
+	t.begin("LIVE-ANDREUS-01 · 战记：假退必闪、躲藏、先手准备、抢先一步、暗记与探头的洞察，各在真打的战记里有一句（中、英）")
+	var keep := UiText.lang
+	for lang in ["zh", "en"]:
+		UiText.lang = lang
+		var got := _at_foe()
+		if got.size() != 2:
+			t.check(false, "站到敌人点上")
+			continue
+		var run: RunState = (got[0] as GameFlow).run
+		var tgt: MapNode = got[1]
+		TT._hold(run, ["01P1", "01P3", "01P4", "01S1", "01S3", "01S4"])
+		var foe := P07AndreusTen._foe_for(run, tgt)
+		foe["marks"] = [1]     # 构造：一处暗记 + 探头 2 = 洞察 3
+		foe["probe"] = 2
+		P07AndreusTen.arm_feint(run)
+		P07AndreusTen.arm_rush(run)     # 构造：两样同场只为一次看全，正式界面按一个就开战
+		var me := run.compile_player()
+		var enemy := EnemyKit.spec_of(tgt.content, run.enemies, run.events.pool, run.items)
+		P07AndreusTen.dodge_before(run, me, &"battle")
+		P07AndreusTen.before_battle(run, enemy, &"battle")
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		var res := BattleSim.run(me, enemy, rng, 12.0, null, null)
+		var text := "\n".join(BattleNarrator.lines(res, ["A", "B"]).map(func(l: Dictionary) -> String: return BattleNarrator.plain(l)))
+		var hide := int(P07AndreusTen.dodge_setup(run)["hide"])
+		for want in [P07AndreusTenText.tx("l_feint"), P07AndreusTenText.tx("l_sure"), P07AndreusTenText.tx("l_head") % 3,
+				D.text("plus_hide", lang).strip_edges() % hide, P07AndreusTenText.tx("l_insight").get_slice("%d", 0) + "3",
+				P07AndreusTenText.tx("l_rush").get_slice("%s", 0)]:
+			t.check(text.contains(want), "%s：战记里有「%s」" % [lang, want])
+	UiText.lang = keep
