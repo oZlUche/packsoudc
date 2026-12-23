@@ -112,7 +112,9 @@
   "encumbrance_rules": "standard",
   "node_rules": "standard",
   "chapter_events": {
-    "event": {}
+    "event": {
+      "event_mine_scale": 1
+    }
   },
   "economy_rules": "standard",
   "order": 6,
