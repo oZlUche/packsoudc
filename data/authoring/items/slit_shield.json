@@ -1,0 +1,26 @@
+{
+  "id": "slit_shield",
+  "display_name": "狭缝盾",
+  "display_names": {
+    "en": "Narrow Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111"
+  ],
+  "rarity": 1,
+  "weight": 4,
+  "value": 32,
+  "tags": [
+    "shield"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "block": 4
+    }
+  }
+}
