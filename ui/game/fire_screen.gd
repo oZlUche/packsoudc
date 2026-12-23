@@ -137,6 +137,6 @@ func _refresh() -> void:
 		if int(p["closing_extract"]) >= 0:
 			notes.append(UiText.t("fire.closes"))
 	_note.text = "\n".join(notes)
-	_note.add_theme_color_override("font_color", UiTheme.INK_SOFT if why == "empty" else UiTheme.INK_WARN)
+	UiTheme.label(_note, 16, UiTheme.INK_SOFT if why == "empty" else UiTheme.INK_WARN)
 	_note.visible = _note.text != ""
 	_light.disabled = why != ""
