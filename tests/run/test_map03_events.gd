@@ -217,3 +217,20 @@ static func run_same_seed(t: TestCase) -> void:
 		s.events.choose(1)
 		picks.append(0 if not s.board.has_item(items[0].uid) else 1)
 	t.eq(picks[0], picks[1], "两次掉的是同一个位置的那件")
+
+
+static func run_distribution(t: TestCase) -> void:
+	t.begin("MAP03-E · 只登记在雷鸣山径：山径 40 张图两则都出过、每图最多一处；废墟、沙漏一处没有")
+	var seeds: Array = []
+	for i in 40:
+		seeds.append(i + 1)
+	for pair in [["thunder_ridge", true], ["free_mode", false], ["clockwork_hourglass", false]]:
+		var c := E._content(pair[0])
+		var r := EventDistribution.survey(c.chapter, c.items, c.enemies, seeds)
+		t.eq(int(r["failed"]), 0, "%s 40 张图都开得出" % pair[0])
+		for eid in IDS:
+			t.eq(int((c.node_rules as NodeRules).event_max_per_map.get(String(eid), -1)), 1, "%s 每图上限 1" % eid)
+			var seen := (r["events"] as Dictionary).has(String(eid))
+			t.eq(seen, pair[1], "%s %s %s" % [pair[0], "出过" if pair[1] else "不出", eid])
+			if seen:
+				t.check(int(r["events"][String(eid)]["max"]) <= 1, "%s 一张图最多一处" % eid)
