@@ -28,12 +28,6 @@ starting_items = Array[StringName]([&"knife", &"bandage", &"ration"])
 allow_carry_in = false
 presets = Array[StringName]([&"slice_offense", &"slice_defense"])
 fuse_hint = true
-map_drops = {
-"snapped_string": {
-"core": 0.3,
-"elite": 0.08
-}
-}
 auto_spawn = true
 coaches = {
 "map": "slice_map",

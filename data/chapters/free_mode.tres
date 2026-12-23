@@ -369,6 +369,12 @@ requires_unlock = &"prologue2_done"
 main_role = &"entry"
 main_successor = &"clockwork_hourglass"
 boss_ticket = &"ticket_standard"
+map_drops = {
+"snapped_string": {
+"core": 0.3,
+"elite": 0.08
+}
+}
 coaches = {
 "map": "free_mode_map"
 }

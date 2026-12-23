@@ -3,7 +3,7 @@ extends RefCounted
 
 const CS := preload("res://tests/run/test_character_skills.gd")
 const DM := preload("res://tests/ui/test_drag_markers_193.gd")
-const HOME := {&"slice_ruins": &"snapped_string", &"clockwork_hourglass": &"bridge_mirror", &"thunder_ridge": &"hollow_ring", &"sunken_mine": &"false_scale"}
+const HOME := {&"free_mode": &"snapped_string", &"clockwork_hourglass": &"bridge_mirror", &"thunder_ridge": &"hollow_ring", &"sunken_mine": &"false_scale"}
 
 
 static func _db() -> ItemDatabase:
@@ -310,6 +310,8 @@ static func run_scale(t: TestCase) -> void:
 	var b := _first_hit(_fight(heavy, _dummy(), 5.0))
 	t.check(a > 0 and absf(float(b) / float(a) - 1.3) < 0.02, "一下从 %.1f 变 %.1f" % [StatMath.to_float(a), StatMath.to_float(b)])
 	t.eq(_effect(_fight(heavy, _dummy(), 5.0), "false_scale").size(), 1, "开战记一条")
+	for r: RunState in [light[0], s, o]:
+		r.dispose()
 
 
 static func _regen(spec: CombatantSpec) -> int:
@@ -441,6 +443,8 @@ static func run_compare(t: TestCase) -> void:
 	var d := func(s: RunState) -> int: return _dealt(_fight(s.compile_player(true), _dummy(), 60.0))
 	t.check(d.call(over) > d.call(over_off), "逆秤超重：%d > %d" % [d.call(over), d.call(over_off)])
 	t.eq(d.call(slim), d.call(slim_off), "逆秤没超重：一样")
+	for r: RunState in [over, over_off, slim, slim_off]:
+		r.dispose()
 
 
 static func _dealt(r: BattleResult) -> int:
@@ -449,5 +453,5 @@ static func _dealt(r: BattleResult) -> int:
 		var e := raw as BattleEvent
 		if e.name == BattleEvent.DAMAGE and e.side == 1:
 			n += e.get_int(&"amount")
-	return n / StatMath.ONE
+	return roundi(StatMath.to_float(n))
 #endregion

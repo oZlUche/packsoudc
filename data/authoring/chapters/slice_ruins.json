@@ -34,11 +34,5 @@
     "prebattle": "slice_prebattle"
   },
   "step_limit": 20,
-  "closing_extract": false,
-  "map_drops": {
-    "snapped_string": {
-      "elite": 0.08,
-      "core": 0.3
-    }
-  }
+  "closing_extract": false
 }
