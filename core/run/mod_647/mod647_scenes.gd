@@ -59,7 +59,7 @@ static func two_same(m: Mod647Run) -> void:
 	var a := m.put_food(RATION, pouch)
 	m.eat(a, "B1 第一份：药草囊里", Mod647Run.MANUAL)
 	var w := m.walk(1)
-	m.snap("B2 真走 1 步（收到走完一步 %d 次、行动点 %d）" % [int(w["steps"]), int(w["clock"])], Mod647Run.NATURAL)
+	m.snap("B2 真走 1 步（收到走完一步 %d 次、行动钟 %d）" % [int(w["steps"]), int(w["clock"])], Mod647Run.NATURAL)
 	var b := m.put_food(RATION, plain_bag(m))
 	m.eat(b, "B3 第二份：皮包里", Mod647Run.MANUAL)
 
@@ -102,7 +102,7 @@ static func expiry(m: Mod647Run, max_steps: int = 16) -> void:
 		if m.food.entries.is_empty():
 			break
 		var w := m.walk(1)
-		m.snap("E%d 真走 1 步（走完一步 %d 次、行动点 %d）" % [i + 1, int(w["steps"]), int(w["clock"])], Mod647Run.NATURAL)
+		m.snap("E%d 真走 1 步（走完一步 %d 次、行动钟 %d）" % [i + 1, int(w["steps"]), int(w["clock"])], Mod647Run.NATURAL)
 		if int(w["steps"]) == 0:
 			m.notes.append("E：第 %d 步没走成" % (i + 1))
 			break
