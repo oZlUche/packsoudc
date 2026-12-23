@@ -20,6 +20,7 @@ const NurseryPanelScript := preload("res://ui/game/nursery_panel.gd")     # 342 
 const AlchemyPanelScript := preload("res://ui/game/alchemy_panel.gd")     # 354
 const CanteenPanelScript := preload("res://ui/game/canteen_panel.gd")     # 355
 const VaultPanelScript := preload("res://ui/game/vault_panel.gd")     # VAULT-01
+const GalleryPanelScript := preload("res://ui/game/gallery_panel.gd")     # GALLERY-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
 ## 图鉴缩略图之间的空隙；一行几个按宽度算（139）
 const CODEX_GAP := 8
@@ -47,7 +48,7 @@ const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_wa
 ## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
 ## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
 const SUB_TABS := {
-	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"]],
+	"logistics": [["market", "market.title"], ["smithy", "smithy.title"], ["nursery", "nursery.title"], ["alchemy", "alchemy.title"], ["canteen", "canteen.title"], ["pantheon", "pantheon.title"], ["vault", "vault.title"], ["gallery", "gallery.title"]],
 	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
 	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
 }
@@ -64,7 +65,7 @@ const SHELF_BOOK := "encyclopedia"
 const SHELF_WIN := Vector2(1100, 820)
 ## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
 ## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
-const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
+const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
 const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
@@ -474,6 +475,23 @@ func vault_panel():
 	return _vault
 
 
+func _build_gallery_page() -> void:     # GALLERY-01：陈列室
+	var gl_page := _cloth()
+	_gallery = GalleryPanelScript.new()
+	_gallery.setup(flow)
+	_gallery.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
+	gl_page.add_child(_gallery)
+	_pages["gallery"] = gl_page
+
+
+func gallery_panel():
+	return _gallery
+
+
 func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与锅两块盘，整屏那一层拖拽
 	var ct_page := _cloth()
 	_canteen = CanteenPanelScript.new()
@@ -484,7 +502,7 @@ func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与
 
 
 ## 测试 v7.55：后勤里苗圃 / 炼金 / 食堂的小键和页 —— 建屏时没开、营地里刚开的，这里补上（键按 [constant SUB_TABS] 的顺序插）
-const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault"]
+const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery"]
 
 
 func _sync_sub_pages() -> void:
@@ -506,6 +524,8 @@ func _sync_sub_pages() -> void:
 					_build_pantheon_page()
 				"vault":
 					_build_vault_page()
+				"gallery":
+					_build_gallery_page()
 			(_pages[key] as Control).visible = false
 
 
@@ -1582,6 +1602,7 @@ var _alchemy = null
 var _canteen = null
 var _pantheon = null
 var _vault = null
+var _gallery = null
 
 
 func nursery_panel():
@@ -1683,6 +1704,8 @@ func _sub_listed(key: String) -> bool:
 			return flow.pantheon_listed()     # 377：万神院还没来营地，不列
 		"vault":
 			return flow.vault_listed()     # VAULT-01：没和收藏家往来过，不列
+		"gallery":
+			return flow.gallery_listed()     # GALLERY-01：还没打赢过核心，不列
 	return true
 
 

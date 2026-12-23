@@ -204,6 +204,9 @@ var nursery: Nursery = Nursery.new()
 ## VAULT-01：收藏家的营地宝库（待选的闭展、累计、机会、开出来没领的）
 const CollectorVault := preload("res://core/meta/collector_vault.gd")
 var vault := CollectorVault.new()
+## GALLERY-01：营地陈列室（雕像、打赢过谁几次）
+const Gallery := preload("res://core/meta/gallery.gd")
+var gallery := Gallery.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -1224,6 +1227,8 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if not gallery.untouched():
+		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
@@ -1461,6 +1466,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
+	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
