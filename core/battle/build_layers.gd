@@ -27,7 +27,7 @@ static func apply_affixes(board: GridInventory, fighters: Array[int], stats: Dic
 		var data := ItemAffixes.of(inst)
 		if data.is_empty():
 			continue
-		var stat := ItemAffixes.stat_of(inst.def, r)
+		var stat := ItemAffixes.stat_for(inst.def, String(data.get("src", "")), r)     # P05-3：按品类的来源落在品类主属性上
 		if not ItemAffixes.STATS.has(stat):
 			continue
 		var key: StringName = ItemAffixes.STATS[stat]

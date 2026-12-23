@@ -16,6 +16,9 @@ extends Resource
 @export var stall_min_listed: int = 3
 ## 买价 = 价值 × 它（基地回收 0.5，没有套利）
 @export var price_mult: float = 1.0
+## P05-3b（Codex 审查，作者确认全局买卖价差校验）：贵重品（[method ItemDef.is_valuable]，基地按面值全额回收）在集市的买价 = 价值 × 它（向上取整）
+## （散货摊试调 1.12；向上取整，低价贵重品也买 > 卖）。只管贵重品，其余照 [member price_mult]
+@export var valuable_price_mult: float = 1.0
 ## 270：散货摊只进带其中一个标签的（战斗道具）
 @export var battle_tags: Array[StringName] = [&"weapon", &"armor", &"shield", &"trinket", &"ammo", &"remedy"]
 ## 447（作者 2026-12-05）：散货摊除战斗道具外还进这几类（材料、零件、珍宝），和战斗道具一起先抽稀有度、同档等权

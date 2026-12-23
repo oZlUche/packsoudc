@@ -70,6 +70,9 @@ var history: Array[int] = []
 var arrivals: Dictionary = {}
 var distance := 0
 var exploration := 0
+## 刚结算的这次进点，是不是本局头一回真正走到（出生点算到过，取消的进点不算）。[signal moved] 发出时已写好；
+## 与 first_visit 分开：没用掉的休息点再进仍是 first_visit，事件能再打开，但首访奖励和饱腹只看头一回（MOD-629）
+var last_fresh := true
 
 
 func _init(p_graph: MapGraph, p_clock: ActionClock = null, p_start: int = -1) -> void:
@@ -161,6 +164,7 @@ func apply(intent: MoveIntent) -> bool:
 ## 5. 节点事件：只在头一回踩上时；然后发 moved
 func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool, appointment: Dictionary = {}) -> void:
 	var fresh := not arrivals.has(intent.to_id)
+	last_fresh = fresh
 	if first_visit and not appointment.is_empty() and bool(appointment.get("eligible", false)) and appointment_used < _appointment_rank():
 		var refund := int(appointment.get("refund", 0))
 		if refund > 0:
