@@ -1,16 +1,18 @@
 ## VAULT-01 收藏家的营地宝库（docs/plans/2026-12-19-collector-vault.md「成功撤离的选择」「营地访问收藏家」「同档价值权重」）。
 ##
 ## - 收藏家成功撤离交出的展品，结算时只记一笔待选（[member closings]），由玩家二选一：
-##   **入藏**：交付总值累进 [member value]，每满 [constant PER_CHANCE] 换一次探索机会，余数跨趟保留；
+##   **入藏**：交付总值累进 [member value]，每满 [member per_chance] 换一次探索机会，余数跨趟保留；
 ##   **拍卖**：总值的一半当场进营地金币，累计与机会不动。选过就销账，同一局不会再记一次（[member MetaState.settled_runs]）
 ## - 探索一次开三件不同的候选挑一件：平常 5% 一红两金、其余三金；连着九次没有红色，第十次必有。看见红色就重新数，挑没挑都一样
 ## - 开出来就记进 [member rows]（机会同时扣掉），关窗、读档都是同一批；挑中的真的进了仓库才销掉那一行，仓库放不下就留着
 ## - 十连 = 按顺序开十次，和单次共用一个计数；上一批没领完不能再开
 ## - 同档里按 1000 ÷ 没损坏的价值 加权（和私人商店同一条 [method CollectorInvest.goods_weight]），只动档内的相对概率
+## - VAULT-02 委托寻珍：花 [constant SEEK_COST] 次机会指定一类，三件同类金色里挑一件；没有红色，也不动保底计数。
+##   候选只有一两种时就给一两种，看得见的数目先摆在前面
 extends RefCounted
 
 const Invest := preload("res://core/run/roles/collector_invest.gd")
-const PER_CHANCE := 3000
+const PER_CHANCE := 2000     # 没有局外规则时用（[member MetaRules.vault_per_chance]）
 const PICKS := 3
 const RED_PERCENT := 5
 ## 连着几次没有红色，下一次必有
@@ -18,16 +20,33 @@ const PITY := 9
 const BATCH := 10
 const GOLD := 4
 const RED := 5
+const SEEK_COST := 2
+## 委托能指定的大类与细类：带其中一个标签（或材质）就算。贵重品不是配件，不列
+const KINDS := {
+	"weapon": [&"weapon"],
+	"armor": [&"armor", &"shield"],
+	"trinket": [&"trinket"],
+	"material": [&"material", &"crystal"],
+}
+const SUBS := {
+	"weapon": [&"polearm", &"dagger", &"staff"],
+	"armor": [&"shield"],
+	"trinket": [],
+	"material": [&"metal", &"wood", &"crystal", &"beast_part"],
+}
 const PATH_VAULT := "vault"
 const PATH_AUCTION := "auction"
 
 ## 还不够换一次机会的零头
 var value: int = 0
+var per_chance: int = PER_CHANCE
 var chances: int = 0
 ## 连着几次没见红色
 var dry: int = 0
 ## 开过几次（抽签的序号）
 var opened: int = 0
+## 委托过几次（另一串抽签的序号，不打乱平常看货）
+var sought: int = 0
 var seed_value: int = 0
 ## 待选的闭展：[{"run": String, "total": int, "auction": int}]
 var closings: Array = []
@@ -46,11 +65,11 @@ func add_closing(run_id: String, total: int, auction: int) -> bool:
 	return true
 
 
-## 零头 [param held] 上再入藏 [param total] 会变成什么：{"chances": 多几次, "left": 余多少}
-static func preview(held: int, total: int) -> Dictionary:
-	var sum := maxi(0, held) + maxi(0, total)
+## 现在再入藏 [param total] 会变成什么：{"chances": 多几次, "left": 余多少}
+func preview(total: int) -> Dictionary:
+	var sum := value + maxi(0, total)
 	@warning_ignore("integer_division")
-	return {"chances": sum / PER_CHANCE, "left": sum % PER_CHANCE}
+	return {"chances": sum / per_chance, "left": sum % per_chance}
 
 
 ## 选最早那笔的去向。返回要进营地的金币（入藏 = 0），没有待选返回 -1
@@ -60,7 +79,7 @@ func settle_closing(path: String) -> int:
 	var c: Dictionary = closings.pop_front()
 	if path == PATH_AUCTION:
 		return int(c["auction"])
-	var got := preview(value, int(c["total"]))
+	var got := preview(int(c["total"]))
 	chances += int(got["chances"])
 	value = int(got["left"])
 	return 0
@@ -135,6 +154,58 @@ func open(items: ItemDatabase, times: int = 1) -> bool:
 	return true
 
 
+## 委托 [param kind]（可再指定细类 [param sub]）能找到的金色实物
+func seek_pool(items: ItemDatabase, kind: String, sub: StringName = &"") -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not KINDS.has(kind) or sub != &"" and not (SUBS[kind] as Array).has(sub):
+		return out
+	for id in pool(items, GOLD):
+		var d := items.get_def(id)
+		if not d.tags.has(ItemDef.VALUABLE) and (KINDS[kind] as Array).any(func(t: StringName) -> bool: return d.has_tag(t)) \
+				and (sub == &"" or d.has_tag(sub)):
+			out.append(id)
+	return out
+
+
+## 现在列得出来的类别：{大类: {"n": 候选几种, "subs": {细类: 几种}}}。大类有候选才列，细类够三种才列
+func seek_kinds(items: ItemDatabase) -> Dictionary:
+	var out := {}
+	for kind: String in KINDS:
+		var n := seek_pool(items, kind).size()
+		if n <= 0:
+			continue
+		var subs := {}
+		for sub: StringName in SUBS[kind]:
+			var k := seek_pool(items, kind, sub).size()
+			if k >= PICKS:
+				subs[sub] = k
+		out[kind] = {"n": n, "subs": subs}
+	return out
+
+
+## 委托不了的原因的键；空串 = 可以
+func why_not_seek(items: ItemDatabase, kind: String, sub: StringName = &"") -> String:
+	if not closings.is_empty():
+		return "closing"
+	if not rows.is_empty():
+		return "rows"
+	if chances < SEEK_COST:
+		return "chances"
+	var kinds := seek_kinds(items)
+	return "" if kinds.has(kind) and (sub == &"" or (kinds[kind]["subs"] as Dictionary).has(sub)) else "none"
+
+
+func seek(items: ItemDatabase, kind: String, sub: StringName = &"") -> bool:
+	if why_not_seek(items, kind, sub) != "":
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("collector_seek:%d:%d" % [seed_value, sought])
+	rows.append(_draw(items, seek_pool(items, kind, sub), PICKS, rng))
+	sought += 1
+	chances -= SEEK_COST
+	return true
+
+
 ## 领第 [param at] 行的第 [param pick] 件：进得了仓库才销掉这一行。返回领到的，领不了 null
 func claim(meta: MetaState, items: ItemDatabase, at: int, pick: int) -> ItemInstance:
 	if at < 0 or at >= rows.size() or pick < 0 or pick >= (rows[at] as Array).size():
@@ -153,7 +224,7 @@ func claim(meta: MetaState, items: ItemDatabase, at: int, pick: int) -> ItemInst
 
 ## 有过往来没有（没有就不列这一页）
 func known() -> bool:
-	return value > 0 or chances > 0 or opened > 0 or not closings.is_empty() or not rows.is_empty()
+	return value > 0 or chances > 0 or opened > 0 or sought > 0 or not closings.is_empty() or not rows.is_empty()
 
 
 ## 有几件事等着玩家（红点）
@@ -163,18 +234,22 @@ func due() -> int:
 
 #region 存读
 func to_dict() -> Dictionary:
-	return {"value": value, "chances": chances, "dry": dry, "opened": opened, "seed": seed_value,
+	return {"value": value, "chances": chances, "dry": dry, "opened": opened, "sought": sought, "seed": seed_value,
 		"closings": closings.duplicate(true), "rows": rows.duplicate(true)}
 
 
 ## 老档没有 = 从零开始；坏的数收回合法范围，找不到的道具整行换不出来就丢掉那一行、退回机会
-static func from_dict(raw: Variant, items: ItemDatabase) -> RefCounted:
+static func from_dict(raw: Variant, items: ItemDatabase, per: int = PER_CHANCE) -> RefCounted:
 	var v: RefCounted = new()
+	v.per_chance = maxi(1, per)
 	if not raw is Dictionary:
 		return v
 	var d := raw as Dictionary
-	v.value = clampi(int(d.get("value", 0)), 0, PER_CHANCE - 1)
-	v.chances = maxi(0, int(d.get("chances", 0)))
+	var held := maxi(0, int(d.get("value", 0)))     # VAULT-02：门槛降了，旧余数超过新门槛的当场换成机会
+	v.value = held % v.per_chance
+	@warning_ignore("integer_division")
+	v.chances = maxi(0, int(d.get("chances", 0))) + held / v.per_chance
+	v.sought = maxi(0, int(d.get("sought", 0)))
 	v.dry = clampi(int(d.get("dry", 0)), 0, PITY)
 	v.opened = maxi(0, int(d.get("opened", 0)))
 	v.seed_value = maxi(0, int(d.get("seed", 0)))

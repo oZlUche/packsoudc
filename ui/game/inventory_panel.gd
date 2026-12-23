@@ -886,10 +886,10 @@ func _on_displaced(instances: Array, grabbed: bool) -> void:
 const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
 ## ROLE-COLLECTOR-01 箱盖读数：展柜估值、下一步实发、亮了哪几条组合
 var exhibit_line: Label
-## VAULT-01：营地宝库现在累计的零头（宿主给；-1 = 不预览）
-var vault_value := -1:
+## VAULT-01：营地宝库现在累计的零头（宿主给；null = 不预览）
+var vault: MetaState.CollectorVault = null:
 	set(v):
-		vault_value = v
+		vault = v
 		_exhibit_refresh()
 
 
@@ -903,9 +903,9 @@ func _exhibit_refresh() -> void:
 	var text := UiText.pick({"zh": "展柜估值 %d · 新去处 +%d 金、+%d 经验", "en": "Case value %d · new stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
-	if vault_value >= 0:
+	if vault != null:
 		var total := int(Exhibit.close_out(_run.board, 0)["total"])
-		var kept := MetaState.CollectorVault.preview(vault_value, total)
+		var kept := vault.preview(total)
 		text += "\n" + UiText.t("vault.stock") % [total, int(kept["chances"]), int(kept["left"])]
 	exhibit_line.text = text
 	if combo_list != null:

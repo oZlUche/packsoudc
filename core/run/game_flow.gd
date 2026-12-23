@@ -1643,6 +1643,14 @@ func open_vault(times: int = 1) -> String:
 	return _vault_step(func() -> bool: return meta.vault.open(items, times))
 
 
+## VAULT-02 委托寻珍：指定一类金色。空串 = 找到并存上了
+func seek_vault(kind: String, sub: StringName = &"") -> String:
+	var why: String = meta.vault.why_not_seek(items, kind, sub)
+	if why != "":
+		return UiText.t("vault.why_" + why)
+	return _vault_step(func() -> bool: return meta.vault.seek(items, kind, sub))
+
+
 ## 领第 [param at] 批里的第 [param pick] 件。仓库放不下就留着
 func claim_vault(at: int, pick: int) -> String:
 	var got: Array[ItemInstance] = []
@@ -1663,7 +1671,7 @@ func _vault_step(step: Callable, got: Array[ItemInstance] = []) -> String:
 	if save_meta():
 		meta.changed.emit()
 		return ""
-	meta.vault = MetaState.CollectorVault.from_dict(keep, items)
+	meta.vault = MetaState.CollectorVault.from_dict(keep, items, meta.vault.per_chance)
 	meta.funds = funds
 	for inst in got:
 		if meta.warehouse.remove(inst.uid) == null and meta.canteen != null and meta.canteen.store != null:

@@ -2646,6 +2646,8 @@ static func import_meta_rules(data: Dictionary, ctx: Context, report: ImportRepo
 	_require_id(rules.id, "局外规则", report)
 	if rules.warehouse_size.x < 1 or rules.warehouse_size.y < 1:
 		report.error("warehouse_size", "仓库至少 1×1")
+	if rules.vault_per_chance < 0:
+		report.error("vault_per_chance", "宝库门槛不能为负")
 	if rules.first_kit != &"" and not ctx.loadouts.is_empty() and not ctx.loadouts.has(rules.first_kit):
 		report.error("first_kit", "找不到开局装备 '%s'" % rules.first_kit)
 	ctx.register_meta_rules(rules)
