@@ -81,7 +81,7 @@ static func key_of(n: MapNode) -> StringName:
 ## 267：材料节点的长相键 `search_<种类>`；不是材料节点返回空
 static func kind_key(n: MapNode) -> StringName:
 	if n != null and n.type == &"random" and bool(n.content.get("seen_ahead", false)):
-		return NodeEvents.effective_type(n)     # BAG-FIELD-01：图囊看清了的点，没走上去就画成它的样子
+		return NodeEvents.shown_type(n)     # BAG-FIELD-01：图囊看清了的点，没走上去就画成它的样子
 	if n == null or n.type != &"search":
 		return &""
 	if ResourceNodes.is_resource(n):
