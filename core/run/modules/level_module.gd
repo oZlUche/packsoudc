@@ -227,12 +227,12 @@ func _repick_mode() -> String:
 	return ""
 
 
-## 改信会拿掉 [param god] 的几张牌（= 补选几次）
-func cards_of(god: StringName) -> int:
+## 改信会拿掉 [param of_god] 的几张牌（= 补选几次）
+func cards_of(of_god: StringName) -> int:
 	var n := sacrifice_due()
 	for k in taken:
 		var cid := StringName(String(k))
-		if god != &"" and rules().god_of(cid) == god:
+		if of_god != &"" and rules().god_of(cid) == of_god:
 			n += 1 if rules().is_qual(cid) else count_of(cid)
 	return n
 
