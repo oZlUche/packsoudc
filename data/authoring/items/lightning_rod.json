@@ -20,8 +20,45 @@
     "part"
   ],
   "material": "metal",
-  "combat": {
-    "rules": [
+  "adjacency": {
+    "receive_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "receive_filter": [
+      "weapon"
+    ],
+    "receive_rules": [
       {
         "trigger": {
           "type": "on_damage",

@@ -67,18 +67,30 @@ static func run_rod_recipe(t: TestCase) -> void:
 	t.check(back <= floori(cost * 0.9), "卖避雷针拿回 %d ≤ 投入 %d 的 90%%" % [back, cost])
 
 
-static func _rod_battle(type: StringName) -> int:
-	var rod := _def("lightning_rod")
-	var mine := H._compiled(1, "lightning_rod", {}, rod.combat.rules)
+## 避雷针放在 (1, 0) 竖着，几把小刀贴着它的受益格；对面每秒一下雷电（或物理）
+static func _rod_battle(type: StringName, knives: int) -> int:
+	var db := ItemDatabase.new()
+	db.load_dir()
+	ItemInstance.reset_uid_counter()
+	var g := GridInventory.new(Vector2i(3, 3), 1, false)
+	var rod := ItemInstance.create(db.get_def(&"lightning_rod"))
+	g.place(rod, Vector2i(1, 0), 0)
+	var spots := [Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 2)]
+	for i in knives:
+		g.place(ItemInstance.create(db.get_def(&"knife")), spots[i], 0)
+	var spec := BattleCompiler.compile_board(g)
+	spec.max_hp = StatMath.from_float(1000.0)
 	var hit := H._damage(5.0)
 	hit.damage_type = type
-	var foe := H._compiled(2, "zapper", {}, [H._rule(OnSchedule.new(), H._cooldown(1.0), [hit])])
-	var ctx := H._battle(H._spec(1000.0, [mine]), H._spec(1000.0, [foe]))
+	var foe := H._compiled(900, "zapper", {}, [H._rule(OnSchedule.new(), H._cooldown(1.0), [hit])])
+	var ctx := H._battle(spec, H._spec(1000.0, [foe]))
 	H._advance_to(ctx, 3.5)
 	return ctx.sides[0].axis_stacks(StatAxes.ATTACK_SPEED)
 
 
 static func run_rod_battle(t: TestCase) -> void:
-	t.begin("MAP03-D · 避雷针：受到雷电伤害时【加速】×1，物理伤害不算")
-	t.eq(_rod_battle(DamageTypes.LIGHTNING), 3, "挨 3 下雷电：【加速】×3")
-	t.eq(_rod_battle(DamageTypes.PHYSICAL), 0, "挨物理：不加速")
+	t.begin("MAP03-D · 避雷针：受到雷电伤害时，每贴着它的一格武器给【加速】×1；不挨武器不加，物理不算")
+	t.eq(_rod_battle(DamageTypes.LIGHTNING, 0), 0, "旁边没武器：挨雷电也不加速")
+	t.eq(_rod_battle(DamageTypes.LIGHTNING, 1), 3, "贴一把小刀、挨 3 下雷电：【加速】×3")
+	t.eq(_rod_battle(DamageTypes.LIGHTNING, 2), 6, "贴两把：×6")
+	t.eq(_rod_battle(DamageTypes.PHYSICAL, 2), 0, "挨物理：不加速")
