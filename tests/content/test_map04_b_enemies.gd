@@ -134,7 +134,6 @@ static func run_orders(t: TestCase) -> void:
 		all_scores[kit] = scores
 		orders[kit] = order_of(scores)
 		print("MAP04-B %s: %s -> %s" % [kit, scores, orders[kit]])
-		t.check(true, "%s：%s → %s" % [kit, scores, orders[kit]])
 	t.check(orders["pierce"] != orders["antidote"] or orders["antidote"] != orders["block"] or orders["pierce"] != orders["block"], "三套行装的排序不全相同")
 	t.check(float(all_scores["pierce"]["shell_crab"][1]) > float(all_scores["antidote"]["shell_crab"][1]) \
 		and float(all_scores["pierce"]["shell_crab"][1]) > float(all_scores["block"]["shell_crab"][1]), "破甲行装打蟹最轻松")
