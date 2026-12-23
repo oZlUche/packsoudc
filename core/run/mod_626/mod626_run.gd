@@ -15,7 +15,7 @@ const PLAIN := [&"battle", &"search", &"junction", &"event", &"random", &"resour
 const HOST_POINTS := [
 	{"at": "core/run/action_preview.gd _preview", "use": "悬停：整条路逐步推进侵蚀档（同一套 while 推进），各落脚点按推进后的深度过门；不看侵蚀是否暂停、不分落脚前后、不找停点"},
 	{"at": "core/run/map_travel.gd apply", "use": "扣行动 → ErosionField.on_action 推进 → 途经点与目的地 settle(entered = 真)；推进在结算之前"},
-	{"at": "core/run/erosion/erosion_field.gd on_action / settle", "use": "按 erosion 自己的有效行动点推进，到最终档不再推进；深度 = 已侵蚀档 − 点的侵蚀带；体力扣光发 defeated"},
+	{"at": "core/run/erosion/erosion_field.gd on_action / settle", "use": "按 erosion 自己的有效行动钟推进，到最终档不再推进；深度 = 已侵蚀档 − 点的侵蚀带；体力扣光发 defeated"},
 	{"at": "core/run/erosion/erosion_effect.gd applies", "use": "四道门：开关、起始层、仅终局、概率（概率走 erosion 随机流）"},
 	{"at": "core/run/erosion/effects/erode_item_layer.gd", "use": "进阶九：深度 ≥ 2、走进来才算；合格道具等权挑一件 +1 层，到上限毁掉；没有合格道具什么也不做"},
 	{"at": "core/run/modules/countdown_module.gd _on_stepped", "use": "走完一步看倒计时，归零当场失败（在侵蚀结算之后）"},
