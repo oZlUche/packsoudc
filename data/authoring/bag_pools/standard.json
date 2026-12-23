@@ -121,6 +121,50 @@
     {
       "bag": "twin_sack_4",
       "weight": 0.135
+    },
+    {
+      "bag": "mirror_pack"
+    },
+    {
+      "bag": "mirror_pack_fine",
+      "weight": 0.4
+    },
+    {
+      "bag": "mirror_pack_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "rift_bag"
+    },
+    {
+      "bag": "rift_bag_long",
+      "weight": 0.4
+    },
+    {
+      "bag": "rift_bag_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "patch_bag"
+    },
+    {
+      "bag": "patch_bag_fine",
+      "weight": 0.4
+    },
+    {
+      "bag": "patch_bag_master",
+      "weight": 0.15
+    },
+    {
+      "bag": "greed_pouch"
+    },
+    {
+      "bag": "greed_pouch_thick",
+      "weight": 0.4
+    },
+    {
+      "bag": "greed_pouch_master",
+      "weight": 0.15
     }
   ]
 }

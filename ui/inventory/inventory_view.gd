@@ -834,6 +834,7 @@ func _draw() -> void:
 		_draw_marks(link_marks()["marks"])     # §6 联动：全棋盘点亮了的格位
 	elif show_adjacency:
 		_draw_adjacency()
+	_draw_pack_marks()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -948,6 +949,18 @@ func _draw_doom() -> void:
 	var box := item_rect(it.uid)
 	draw_rect(box.grow(-2.0), DOOM_COLOR, false, 3.0)
 	ItemPainter.draw_badge(self, UiText.t("pre.jade_mark"), box)
+
+
+## BAG-PACK-01：镜面背囊、裂隙双袋指定的格子各画一枚小菱形：空心 = 没连上，实心 = 现在算作相邻
+func _draw_pack_marks() -> void:
+	var r := maxf(4.0, cell_px * 0.11)
+	for m in PackRules.marks(inventory):
+		var c := cell_origin_px(m["cell"]) + Vector2(cell_px - r - 3.0, r + 3.0)
+		var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+		if m["on"]:
+			draw_colored_polygon(pts, UiPalette.GOOD)
+		pts.append(pts[0])
+		draw_polyline(pts, UiPalette.GOOD if m["on"] else Color(1, 1, 1, 0.55), 1.5, true)
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）

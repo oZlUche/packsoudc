@@ -727,7 +727,7 @@ static func _link(links: Dictionary, a: int, b: int) -> void:
 ## 去重直接来自「一件物品最多只能填另一件的一个格」这条规则：一件物品压住多个标记格
 ## 也只算一次。正因为是去重计数而不是匹配，结果才与遍历顺序无关。
 ## 排序只为调试时可读，对结果无影响。
-## [param bridge]（UNIQUE-01）：增益 / 受益格把【搭桥镜】连上的也算进来，过滤条件照查；装载格不算
+## [param bridge]（UNIQUE-01、BAG-PACK-01）：增益 / 受益格把【搭桥镜】【镜面背囊】【裂隙双袋】连上的也算进来，过滤条件照查；装载格不算
 static func _lit_neighbors(
 	board: GridInventory,
 	holder: ItemInstance,
@@ -748,6 +748,7 @@ static func _lit_neighbors(
 		near.append(board.cell_uid(cell))
 	if bridge:
 		near.append_array(RuleBreakers.bridged(board, holder, marker_cells))
+		near.append_array(PackRules.linked(board, holder, marker_cells))
 	for other in near:
 		if other == GridInventory.EMPTY_UID or other == holder.uid or seen.has(other):
 			continue

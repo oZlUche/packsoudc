@@ -3309,6 +3309,40 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 					report.warn("map_source.generator_config", "材料节点一共 %d 个，每章至少 %d 个（283：地图自带材料，出征页不再选倾向）" % [mats, MIN_MATERIAL_NODES])
 
 
+## BAG-PACK-01：[member ItemDef.pack] 的字段、格子和档位
+static func _check_pack(def: ItemDef, report: ImportReport) -> void:
+	var kind := String(def.pack.get("kind", ""))
+	if not PackRules.KINDS.has(kind):
+		report.error("pack.kind", "认不得的包（%s）" % " / ".join(PackRules.KINDS))
+		return
+	if not def.is_bag:
+		report.error("pack.kind", "得是包")
+	for k in def.pack:
+		if String(k) != "kind" and not (PackRules.FIELDS[kind] as Array).has(String(k)):
+			report.error("pack.%s" % k, "%s 没有这个字段" % kind)
+	var cells: Array = def.pack.get("cells", [])
+	if kind == PackRules.MIRROR:
+		for pair in def.pack.get("pairs", []):
+			if not pair is Array or (pair as Array).size() != 2:
+				report.error("pack.pairs", "每对写两格")
+				return
+			cells = cells + (pair as Array)
+	if kind in [PackRules.MIRROR, PackRules.RIFT]:
+		if cells.is_empty():
+			report.error("pack.cells", "至少指定一格")
+		for c in cells:
+			if not c is Array or (c as Array).size() != 2 or def.shape == null or not def.shape.cells_rotated(0).has(Vector2i(int(c[0]), int(c[1]))):
+				report.error("pack.cells", "%s 不在这只包上" % str(c))
+	elif kind == PackRules.PATCH:
+		var steps: Array = def.pack.get("steps", [])
+		if steps.is_empty() or steps.any(func(s: Variant) -> bool: return not s is Array or (s as Array).size() != 2 or int(s[0]) < 1 or int(s[1]) < 1):
+			report.error("pack.steps", "每档写 [几类, 护甲]，都是正数")
+	else:
+		for k: String in PackRules.FIELDS[kind]:
+			if int(def.pack.get(k, 0)) < 1:
+				report.error("pack.%s" % k, "得是正整数")
+
+
 ## 比引擎严格（10.3）：引擎能接受的半成品，这里一律拒绝。
 static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 	_require_id(def.id, "物品", report)
@@ -3348,6 +3382,8 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 				report.error("haul.%s" % k, "认不得的字段（cut / count / tolerance）")
 			elif not (v is int or v is float) or float(v) != floorf(float(v)) or float(v) < 0.0:
 				report.error("haul.%s" % k, "得是非负整数")
+	if not def.pack.is_empty():     # BAG-PACK-01
+		_check_pack(def, report)
 	for k in def.bag_solo:     # P04 孤王行囊
 		if not ItemAffixes.STATS.has(StringName(String(k))):
 			report.error("bag_solo.%s" % k, "认不得的主属性（damage / block / max_armor）")

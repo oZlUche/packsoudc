@@ -1556,6 +1556,7 @@ func _adopt() -> void:
 			var seen := _run.retained_hunters.visible_hunters().has(h)
 			_note("[color=#d9534f]　附近有动静……%s[/color]" % ("（" + def.display_name + "）" if def != null and seen else ""))
 			_hud_host.notice(UiText.t("notice.hunter_sensed"), true))
+		_run.retained_hunters.hurried.connect(func(_h: Hunter): _hud_host.notice(UiText.t("hunter.greed"), true))     # BAG-PACK-01
 		_run.retained_hunters.changed.connect(_refresh_hunter_marks)
 		_run.retained_hunters.player_expelled.connect(func(to: int):
 			_note("[color=#d9534f]　被赶回了点 %d[/color]" % to)
@@ -1713,6 +1714,9 @@ func _hunter_tip(id: int) -> String:
 		var def: HunterDef = _run.hunters.def_of(h)
 		var hint := _run.hunters.loss_hint(h)
 		lines.append("[color=#d9534f]%s[/color]%s" % [Names.of(def) if def != null else "?", UiText.t("map.hunter_loss") % hint if hint != "" else ""])
+		var rush := _run.hunters.greed_hint(h)     # BAG-PACK-01
+		if rush != "":
+			lines.append("[color=#d9534f]%s[/color]" % rush)
 		if debug_mode() and _run.hunters.chase_percent() > 0:     # 320 A10 开发诊断：追击多走 / 原有移动
 			lines.append("[color=#8a8a8a]chase %d / %d · %d%%[/color]" % [h.chased, h.moved, h.chase])
 	return "\n".join(lines)

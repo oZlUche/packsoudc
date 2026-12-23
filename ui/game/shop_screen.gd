@@ -725,6 +725,8 @@ func _refresh() -> void:
 func plate_text(st: Dictionary) -> String:
 	if _session == null or _session.table_empty():
 		return ""
+	if _session.split_pair():     # BAG-PACK-01
+		return UiText.t("shop.gap_pair")
 	var key := {"short": "shop.gap_short", "change": "shop.gap_change", "cant_pay": "shop.gap_cant_pay"}.get(String(st["kind"]), "") as String
 	if key == "":
 		return UiText.t("shop.gap_even")
