@@ -62,7 +62,6 @@ static func run_slots(t: TestCase) -> void:
 		var f := FR._flow(c)
 		f.settings.earth_trial = on
 		f.settings.p07_faith_runs = on
-		f.settings.p07_battle_coins = on
 		f.settings.p07_encounter = on
 		if not f.choose_god(&"") or FR._begin(c, f) == null:
 			t.check(false, "开局")

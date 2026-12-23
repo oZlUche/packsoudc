@@ -44,7 +44,6 @@ static func frame_directory(t: TestCase, root: Window) -> void:
 		p.free()
 		flow.settings.earth_trial = true
 		flow.settings.p07_faith_runs = true
-		flow.settings.p07_battle_coins = true
 		flow.settings.p07_encounter = true
 		var pick := _panel(flow, root, PantheonPanelScript.PICK)
 		t.check(pick.find_child("PlayKey", true, false) == null and pick.open_play() == null, "%s：出发页选神那一排不给目录" % lang)
@@ -132,7 +131,6 @@ static func frame_practice_then_depart(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	Formal.open_temple(flow, &"sun")
 	var flag0 := flow.meta.flag(P07FaithlessRun.FLAG)

@@ -113,14 +113,11 @@ static func side_cell(cells: Vector2i, width: float) -> float:
 
 
 ## 只读敌盘：只在收益行不隐藏时给（敌情看得见、敌人还在、没打过）。按节点内容现建一份棋盘（同战前屏），
-## 建完把物品编号计数器还回去 —— 看一眼不改变之后的编号。拿不到 = null
+## 实例走预览编号（QA-Enemy-Preview-UID：[method ItemInstance.create_preview]），不占正式物品编号。拿不到 = null
 static func board_of(run: RunState, node_id: int) -> GridInventory:
 	if of(run, node_id)["state"] == HIDDEN or run.items == null:
 		return null
-	var saved := ItemInstance._next_uid
-	var board := EnemyKit.board_of(run.map.get_node(node_id).content, run.items)
-	ItemInstance._next_uid = saved
-	return board
+	return EnemyKit.board_of(run.map.get_node(node_id).content, run.items, true, true)
 
 
 ## 钉住的浮窗要不要重画：收益行、敌人内容、点的状态、敌情可见性合在一起（换装、加成、重选、敌人离开都会改它）

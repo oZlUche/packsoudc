@@ -57,7 +57,6 @@ func _process(_d: float) -> bool:
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
 		_flow.settings.p07_faith_runs = true
-		_flow.settings.p07_battle_coins = true
 		_flow.settings.p07_encounter = true
 		Formal.open_temple(_flow, Flow.SKILL)
 		for k in ["god_pick", "level_pick", "free_mode_map"]:

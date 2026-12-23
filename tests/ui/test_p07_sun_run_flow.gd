@@ -110,7 +110,6 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	t.check(Formal.open_temple(flow, SUN), "日神神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SUN)
@@ -275,7 +274,6 @@ static func frame_pantheon(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	var panel = PantheonPanelScript.new()
 	panel.setup(flow, PantheonPanelScript.VIEW)

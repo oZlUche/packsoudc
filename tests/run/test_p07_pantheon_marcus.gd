@@ -26,7 +26,6 @@ static func _flow() -> GameFlow:
 	f.settings = GameSettings.new()
 	f.settings.earth_trial = true
 	f.settings.p07_faith_runs = true
-	f.settings.p07_battle_coins = true
 	f.settings.p07_encounter = true
 	return f
 

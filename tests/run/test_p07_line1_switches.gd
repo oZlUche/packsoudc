@@ -1,4 +1,4 @@
-## 一线（P07-L1）候选的三个开关（[constant GameSettings.P07_SWITCHES]）：都默认关、各存各的、和大地六项互不牵连；
+## 一线（P07-L1）候选的两个开关（敌人身家与战后实收已默认开放）（[constant GameSettings.P07_SWITCHES]）：都默认关、各存各的、和大地六项互不牵连；
 ## 真实出发时只开一项 = 只有那一项的本局记录建起来
 extends RefCounted
 
@@ -45,7 +45,7 @@ static func run_depart(t: TestCase) -> void:
 		if run != null:
 			t.eq([not run.hunt_run.is_empty() and not run.sun_run.is_empty(), not run.battle_receipt.is_empty(),
 				P07EncounterActions.on(run) and P07TheftSettlement.on(run) and P07AndreusTen.on(run)],
-				[only == "p07_faith_runs", only == "p07_battle_coins", only == "p07_encounter"], "三类记录各跟各的开关")
+				[only == "p07_faith_runs", true, only == "p07_encounter"], "两类记录各跟各的开关；战后实收已转正，都有")
 			t.eq(run.earth_trial.is_empty(), only != "", "分担防护只跟大地")
 			run.dispose()
 		Support.cleanup(PREFIX)

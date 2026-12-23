@@ -59,9 +59,9 @@ static func window() -> int:
 
 
 #region 入口
-## 这一页能不能出现：十牌候选开着、安德烈乌斯、固定普通或精英战点、敌人已知（原信息权限）
+## 这一页能不能出现：固定普通或精英战点、敌人已知（原信息权限）。LIVE-SIGHT-01 起不看角色和开关
 static func shown(run: RunState, node: MapNode) -> bool:
-	if not P07AndreusTen.on(run) or not P07EncounterActions.is_andreus(run) or node == null:
+	if run == null or node == null:     # LIVE-SIGHT-01：所有角色都给；十牌相关的几项照旧只在 [method P07AndreusTen.on] 时算进去
 		return false
 	return NodeEvents.effective_type(node) in [&"battle", &"elite"] and EnemyKit.has_enemy(node.content)
 

@@ -44,7 +44,6 @@ static func frame_route(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	t.check(not Pantheon.temple_ready(HUNT), "狩猎神殿尚未落成：出发页选不了（缺口，交 Codex）")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]))

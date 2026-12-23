@@ -113,18 +113,16 @@ var expedition_bags: bool = false
 ## 神的线索与试用：万神院「下次暂避」（L1-01）、狩猎分标（L1-03）、日神借明（L1-05）、蛮神压怒（L1-10）、自然接枝（L1-11）、
 ## 技巧让手（L1-12），以及万神院里这些玩法的免费演练目录与分组（L1-06 / L1-13）
 var p07_faith_runs: bool = false
-## 敌人身家预览（L1-14）与战后金币实收（L1-15）
-var p07_battle_coins: bool = false
 ## 战前行动：固定战点逃跑与留点（L1-16）、偷取接真实掉落（L1-17）、安德烈乌斯十牌（L1-18）
 var p07_encounter: bool = false
-const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_battle_coins", "p07_encounter"]
+const P07_SWITCHES: Array[String] = ["p07_faith_runs", "p07_encounter"]
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
 const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "expedition_bags", "p06_entrust",
 	"earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout",
-	"p07_faith_runs", "p07_battle_coins", "p07_encounter"]
+	"p07_faith_runs", "p07_encounter"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -189,7 +187,6 @@ func to_dict() -> Dictionary:
 		"earth_drag_preview": earth_drag_preview,
 		"earth_pack_layout": earth_pack_layout,
 		"p07_faith_runs": p07_faith_runs,
-		"p07_battle_coins": p07_battle_coins,
 		"p07_encounter": p07_encounter,
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}

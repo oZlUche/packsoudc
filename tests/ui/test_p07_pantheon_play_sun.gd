@@ -33,7 +33,6 @@ static func _branch(t: TestCase, root: Window, prefix: String, choose: bool) -> 
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	Formal.open_temple(flow, SUN)
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SUN)
@@ -142,7 +141,6 @@ static func frame_same_seed(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	t.check(P07SunRun.discovered(flow.meta) and flow.sun_memory_open(), "读档：账号仍记得发现")
 	var view = PantheonPanelScript.new()

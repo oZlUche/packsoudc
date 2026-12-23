@@ -27,7 +27,6 @@ static func _open(t: TestCase, root: Window, prefix: String, lang: String = "") 
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	var p := Play._panel(flow, root, PantheonPanelScript.VIEW)
 	var w := p.open_play() as P07PantheonGroupsWindow
@@ -145,14 +144,12 @@ static func frame_gone(t: TestCase, root: Window) -> void:
 	w.try_key(&"scavenger").pressed.emit()
 	flow.settings.earth_trial = false
 	flow.settings.p07_faith_runs = false
-	flow.settings.p07_battle_coins = false
 	flow.settings.p07_encounter = false     # 构造：演练开着时候选开关关了
 	Play._close_practice(w.practice)
 	t.eq([w.ids(), w.group_ids()], [[] as Array[StringName], [] as Array[StringName]], "候选关了：没有行、没有组键")
 	t.check(w.back_key.has_focus(), "只剩【返回】，焦点在它上面")
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	flow.items = keep_items
 	flow.faith_defs = defs
@@ -169,7 +166,6 @@ static func frame_gone(t: TestCase, root: Window) -> void:
 		again.free()
 	flow.settings.earth_trial = false
 	flow.settings.p07_faith_runs = false
-	flow.settings.p07_battle_coins = false
 	flow.settings.p07_encounter = false
 	t.check((d["p"] as Node).open_play() == null, "候选开关关着：不给目录")
 	d["w"] = null
@@ -266,7 +262,6 @@ static func frame_depart(t: TestCase, root: Window) -> void:
 	var offflow: GameFlow = off["flow"]
 	offflow.settings.earth_trial = false
 	offflow.settings.p07_faith_runs = false
-	offflow.settings.p07_battle_coins = false
 	offflow.settings.p07_encounter = false
 	var p2: Node = off["p"]
 	t.check(p2.open_play() == null, "候选开关关着：不给目录")

@@ -49,7 +49,6 @@ func _process(_d: float) -> bool:
 		UiText.lang = lang
 		_flow.settings.earth_trial = true
 		_flow.settings.p07_faith_runs = true
-		_flow.settings.p07_battle_coins = true
 		_flow.settings.p07_encounter = true
 		Formal.open_temple(_flow, &"sun")     # 万神院页要先开（同 L1-13 截图）
 		for fl in [&"arrival_seen_pantheon", &"guide_commission_story", &"guide_commission_regular"]:

@@ -28,7 +28,6 @@ static func _play(t: TestCase, root: Window, on: bool) -> Dictionary:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = on
 	flow.settings.p07_faith_runs = on
-	flow.settings.p07_battle_coins = on
 	flow.settings.p07_encounter = on
 	var run := Formal.depart(g, int(R.ROUTE["seed"]))
 	if run == null or not flow.pick_spawn(int(R.ROUTE["entry"])):
@@ -54,7 +53,7 @@ static func _play(t: TestCase, root: Window, on: bool) -> Dictionary:
 
 
 static func frame_route(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-15 · 正式流程种子 38：候选开着出发建账；真打最近的战斗点，账上实收 = 钱包增量、基础 = 经济规则；关候选同一场钱一样、没有账")
+	t.begin("P07-L1-15 · 正式流程种子 38：出发建账；真打最近的战斗点，账上实收 = 钱包增量、基础 = 经济规则；LIVE-SIGHT-01：关着试用开关也照样建账、钱一样")
 	var on := _play(t, root, true)
 	if on.is_empty():
 		return
@@ -73,7 +72,7 @@ static func frame_route(t: TestCase, root: Window) -> void:
 		return
 	var run_off: RunState = off["run"]
 	t.eq([off["node"], off["delta"], off["base"]], [on["node"], on["delta"], on["base"]], "关候选同种子：同一个点、同一笔钱、同一个基础")
-	t.eq([run_off.battle_receipt, (off["saved"] as Dictionary).has("battle_receipt")], [{}, false], "关着：没有账、存档没有这个键")
+	t.eq([B.mine(run_off), (off["saved"] as Dictionary).has("battle_receipt"), int((off["paid"] as Dictionary).get("got", -1))], [true, true, int(off["delta"])], "LIVE-SIGHT-01：试用开关关着也建账、存档带着、实收 = 钱包增量")
 
 
 ## 正式出发、真打最近的战斗点，排到战果页（还没看）。返回 {g, flow, run, node, delta}（没走成 = 空）
@@ -82,7 +81,6 @@ static func _to_battle(t: TestCase, root: Window, tag: String) -> Dictionary:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	var run := Formal.depart(g, int(R.ROUTE["seed"]))
 	if run == null or not flow.pick_spawn(int(R.ROUTE["entry"])):

@@ -18,7 +18,6 @@ static func _flow(c: TestSupport.Content, on: bool, keep := false) -> GameFlow:
 		f.meta.commissions.rep[String(Pantheon.FACTION)] = 5
 	f.settings.earth_trial = on
 	f.settings.p07_faith_runs = on
-	f.settings.p07_battle_coins = on
 	f.settings.p07_encounter = on
 	return f
 
@@ -57,7 +56,6 @@ static func run_eligibility(t: TestCase) -> void:
 	t.eq([f.faith_ready(), f.temple_ready(HUNT), f.can_visit(HUNT), Pantheon.chances(f.meta)], [[] as Array[StringName], false, false, 1], "开关关着：狩猎不就绪、不能拜访；机会一次")
 	f.settings.earth_trial = true
 	f.settings.p07_faith_runs = true
-	f.settings.p07_battle_coins = true
 	f.settings.p07_encounter = true
 	t.eq([f.faith_ready(), f.temple_ready(HUNT), f.can_visit(HUNT)], [[HUNT] as Array[StringName], true, true], "开关开着：狩猎就绪、能拜访")
 	t.check(not Pantheon.temple_ready(HUNT) and not Pantheon.can_unlock(f.meta, HUNT), "缺参走原规则：Pantheon 本身没有被改成全局放宽")
@@ -69,7 +67,6 @@ static func run_eligibility(t: TestCase) -> void:
 	t.check(not f.choose_god(&"") and not f.choose_god(&"sun"), "拜访着：改不成别的")
 	f.settings.earth_trial = false
 	f.settings.p07_faith_runs = false
-	f.settings.p07_battle_coins = false
 	f.settings.p07_encounter = false
 	t.eq([f.faith_ready(), f.god_open(HUNT), f.faith_choice()], [[HUNT] as Array[StringName], true, HUNT], "确认后关开关：只续本档这次狩猎拜访")
 	t.check(not f.visit_blocked(), "续得上：不拦出发")
@@ -90,7 +87,6 @@ static func run_eligibility(t: TestCase) -> void:
 	t.check(f.meta.temples.has(HUNT), "解锁记录留着")
 	f.settings.earth_trial = true
 	f.settings.p07_faith_runs = true
-	f.settings.p07_battle_coins = true
 	f.settings.p07_encounter = true
 	t.check(f.god_open(HUNT) and f.faith_choice() == HUNT and f.meta.visiting == &"", "重新打开：不用再拜访，沿用上回选择")
 	Support.cleanup(PREFIX)
@@ -204,14 +200,12 @@ static func run_panel(t: TestCase) -> void:
 	t.check(view.find_child("Chances", true, false) != null, "机会数照常在左边")
 	f.settings.earth_trial = false
 	f.settings.p07_faith_runs = false
-	f.settings.p07_battle_coins = false
 	f.settings.p07_encounter = false
 	view.refresh()
 	t.check(view.find_child("HuntVisitNote", true, false) == null and view.find_child("NotBuilt", true, false) != null and (view.find_child("Unlock", true, false) as Button).disabled, "关着：神殿尚未落成、键灰")
 	t.check(not view.confirm() and f.meta.visiting == &"", "关着点确认：执行时重核，不扣机会")
 	f.settings.earth_trial = true
 	f.settings.p07_faith_runs = true
-	f.settings.p07_battle_coins = true
 	f.settings.p07_encounter = true
 	t.check(view.find_child("HuntMemory", true, false) == null, "没发现：没有偏好行")
 	f.meta.hunt_share = {"discovered": true, "prefer": false}

@@ -33,7 +33,6 @@ static func run_extras(t: TestCase) -> void:
 	flow.settings = GameSettings.new()
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	for id in G.EXTRA:
 		t.check(G.extra_ready(flow, id), "%s：能演练" % id)
@@ -58,7 +57,6 @@ static func run_extras(t: TestCase) -> void:
 	t.eq(G.rows(flow, G.GODS).map(func(r: Dictionary) -> String: return String(r["id"])).has("skill"), false, "神明组也不列")
 	flow.settings.earth_trial = false
 	flow.settings.p07_faith_runs = false
-	flow.settings.p07_battle_coins = false
 	flow.settings.p07_encounter = false
 	t.check(not G.open(flow), "候选开关关着：不给目录")
 

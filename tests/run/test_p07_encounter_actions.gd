@@ -25,7 +25,6 @@ static func _begin(c: TestSupport.Content, who: StringName = &"andreus", on: boo
 	var f := Support.flow(c, PREFIX, 0.0)
 	f.settings.earth_trial = on
 	f.settings.p07_faith_runs = on
-	f.settings.p07_battle_coins = on
 	f.settings.p07_encounter = on
 	var ch := CS._character(c, who)
 	for seed_ in range(1, 60):

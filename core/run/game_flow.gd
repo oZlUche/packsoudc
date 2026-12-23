@@ -2778,8 +2778,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not l1_tutorial:
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
-	if settings != null and settings.p07_battle_coins and not l1_tutorial:
-		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（出发时定）
+	if not l1_tutorial:
+		P07BattleReceipt.start(state, settings.save_slot if settings != null else 0)     # P07-L1-15 / LIVE-SIGHT-01：战后金币实收与余额，所有角色默认（出发时定，旧局没有）
 	if settings != null and settings.p07_encounter and not l1_tutorial:
 		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）

@@ -50,18 +50,15 @@ static func frame_memory(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	t.check(not flow.hunt_memory_open() and not flow.hunt_memory_prefer(true), "没发现：读写都关着")
 	flow.meta.hunt_share = {"discovered": true, "prefer": false}
 	flow.settings.earth_trial = false
 	flow.settings.p07_faith_runs = false
-	flow.settings.p07_battle_coins = false
 	flow.settings.p07_encounter = false
 	t.check(not flow.hunt_memory_open(), "候选开关关着：不给")
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	t.check(flow.hunt_memory_open() and flow.hunt_memory_prefer(true), "发现后：开偏好")
 	var back := MetaSave.read(flow.items, flow.meta_path)

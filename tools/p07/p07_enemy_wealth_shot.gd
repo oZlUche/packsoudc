@@ -47,7 +47,6 @@ func _process(_d: float) -> bool:
 		UiText.lang = lang     # 游戏建好以后、出发之前再切
 		flow.settings.earth_trial = true
 		flow.settings.p07_faith_runs = true
-		flow.settings.p07_battle_coins = true
 		flow.settings.p07_encounter = true
 		flow.settings.node_tooltips_preview = true
 		if not flow.meta.coach_seen.has("free_mode_map"):

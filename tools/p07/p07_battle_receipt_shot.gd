@@ -51,7 +51,6 @@ func _fight(tag: String) -> bool:
 	UiText.lang = lang     # 游戏建好以后、出发之前再切
 	_flow.settings.earth_trial = true
 	_flow.settings.p07_faith_runs = true
-	_flow.settings.p07_battle_coins = true
 	_flow.settings.p07_encounter = true
 	for c in ["free_mode_map", "level_pick"]:
 		if not _flow.meta.coach_seen.has(c):

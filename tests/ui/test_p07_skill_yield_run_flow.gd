@@ -80,7 +80,6 @@ static func depart_to_clue(t: TestCase, root: Window, prefix: String = PREFIX, l
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
 	flow.settings.p07_faith_runs = true
-	flow.settings.p07_battle_coins = true
 	flow.settings.p07_encounter = true
 	t.check(Formal.open_temple(flow, SKILL), "技巧神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SKILL)
@@ -258,7 +257,6 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = false
 	flow.settings.p07_faith_runs = false
-	flow.settings.p07_battle_coins = false
 	flow.settings.p07_encounter = false
 	t.check(Formal.open_temple(flow, SKILL), "技巧神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, SKILL)

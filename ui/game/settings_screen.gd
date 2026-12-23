@@ -22,7 +22,6 @@ const EARTH_NAMES := {
 ## 一线（P07-L1）候选的开关（[member GameSettings.P07_SWITCHES]）
 const P07_NAMES := {
 	&"p07_faith_runs": "一线 · 诸神线索与试用（下一趟起）",
-	&"p07_battle_coins": "一线 · 敌人身家与战后实收（实收下一趟起）",
 	&"p07_encounter": "一线 · 战前行动与偷取（下一趟起）",
 }
 var _earth_trial_btn: Button = null

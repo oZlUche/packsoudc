@@ -146,15 +146,18 @@ static func frame_page(t: TestCase, root: Window) -> void:
 
 
 static func frame_off(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-22 A2 · 开关关着没有「前 4 秒」；开关开着的别的角色也没有")
+	t.begin("LIVE-SIGHT-01 · 试用开关关着也有「前 4 秒」；别的角色也有，十牌那几项不出现")
 	var got := _page(t, root, false)
 	if not got.is_empty():
-		t.is_null(got[2].four_second() if got[2] != null else null, "开关关：没有")
+		t.check((got[2].four_second() if got[2] != null else null) != null, "开关关：照样有")
 		R._free(got[0])
 	var f := E._begin(TT._content(), &"marcus", true)
 	if f != null:
 		var tgt := E._point(f.run)
-		t.check(not F.shown(f.run, tgt), "马库斯（开关开）：不给")
+		t.check(F.shown(f.run, tgt), "马库斯：也给")
+		var est := F.of_run(f.run, tgt)
+		t.check(not bool(est.get("rush", false)), "马库斯：没有抢先一步")
+		t.eq(int(est.get("insight", 0)), 0, "马库斯：没有十牌侦察")
 
 
 static func frame_en(t: TestCase, root: Window) -> void:
