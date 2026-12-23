@@ -5,10 +5,10 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [MAP03-A](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-a) | 章节、塔形地图、解锁与撤离 | fix-04 | `collab/map03-a-chapter-r1` | 已认领，开发中 |
-> | [MAP03-B](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-b) | 三种普通敌人 | claude-4 | `collab/map03-b-enemies-r1` | 已指定，待开工 |
+> | [MAP03-B](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-b) | 三种普通敌人 | claude-4 | `collab/map03-b-enemies-r1` | 已认领，开发中 |
 > | [MAP03-C](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-c) | 精英、首领与落雷 | claude-4 | `collab/map03-c-boss-r1` | 已指定，待开工 |
 > | [MAP03-D](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-d) | 材料与避雷针 | claude-3 | `collab/map03-d-items-r1` | 已指定，待开工 |
-> | [MAP03-E](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-e) | 两则事件 | fix-06 | `collab/map03-e-events-r1` | 已指定，待开工 |
+> | [MAP03-E](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-e) | 两则事件 | fix-06 | `collab/map03-e-events-r1` | 已认领，开发中 |
 >
 > 全稿都已接手。
 
