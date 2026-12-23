@@ -1,0 +1,32 @@
+
+
+== event_ruin_well ==
+深洞边的桶
+绳子是新的，桶是新的，洞口的石沿磨得发亮。附近一个人也没有。
+  [1] 摇上来看看（倒计时 −1，食物补给 ×1） | Wind it up and look (Countdown −1, food supply ×1)
+  [2] 顺着绳子下去（体力 −1，倒计时 −1，金属旧物和药品各一件） | Climb down the rope (Vitality −1, Countdown −1, a metal curio and a medicine)
+  [3] 把桶放回原处 | Put the bucket back
+  选 1：ok=true 体力 5→5 金 0→0 行动 +1 获得 ["vegetable_soup"] 失去 [] 说 ["桶里装着{item:vegetable_soup}，用油布包得好好的。"]
+  选 2：ok=true 体力 5→4 金 0→0 行动 +1 获得 ["oil_lamp", "bandage"] 失去 [] 说 ["洞壁很滑，你磨破了手。洞底的石台上放着几样东西，像是有人特意留下的。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+
+== event_ruin_toll ==
+两张马扎
+两个人坐在路中间，中间摆着一只瓷碗。「过路不收钱。」左边那个说。右边那个补了一句：「药收钱。」
+  [1] 买一份药（15，药品 ×1） | Buy some medicine (15, medicine ×1)  （灰：需要 15 币）
+  [2] 拿吃的换（交出没有能拿走的，药品和轻便材料各一件） | Trade some food (hand over 没有能拿走的, a medicine and a light material)  （灰：需要带「食物」的道具 ×1）
+  [3] 掀了他们的碗（立刻打一场） | Kick over their bowl (fight right now)
+  [4] 从旁边绕过去 | Go around them
+  选 1：ok=false 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_ruin_toll
+  选 2：ok=false 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_ruin_toll
+  选 3：ok=true 体力 5→4 金 0→0 行动 +0 获得 [] 失去 [] 说 ["碗翻在地上，两张马扎同时往后一倒。"]
+
+== event_ruin_armor ==
+坐着的铠甲
+一副铠甲靠墙坐着，头盔低垂，手里还握着东西。灰积得很厚，只有护手是干净的。
+  [1] 拆下肩甲（倒计时 −2，金属材料 ×2） | Take the pauldrons (Countdown −2, metal material ×2)
+  [2] 扳开它的手（五成得一件金属旧物，五成当场打一场） | Pry its hand open (even odds: a metal curio, or a fight right now)
+  [3] 替它把头盔扶正，离开 | Straighten its helmet, then leave
+  选 1：ok=true 体力 5→5 金 0→0 行动 +2 获得 ["nail_keg", "copper_ore"] 失去 [] 说 ["铆钉锈死了，拆了好一阵。肩甲下面是空的。"]
+  选 2：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_ruin_armor_grip
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []

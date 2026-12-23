@@ -621,6 +621,8 @@ static func _scheduled(rule: AbilityRule) -> bool:
 
 ## 145：节奏那半句。自发的「每 N 秒」，别的扳机带冷却「每 N 秒最多一次」，没冷却为空
 static func cadence_text(rule: AbilityRule) -> String:
+	if rule.cadence is EveryNthFire:
+		return (rule.cadence as EveryNthFire).describe()     # HOUR-ITEM-01
 	var cd := rule.cadence as CooldownCadence
 	if cd == null:
 		return ""

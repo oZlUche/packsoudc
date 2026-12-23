@@ -31,6 +31,8 @@ const CADENCES := {
 	&"cooldown": "res://core/battle/cadences/cooldown_cadence.gd",
 	# 175：法杖轮读（单次冷却 + 总冷却）
 	&"cycle": "res://core/battle/cadences/cycle_cadence.gd",
+	# HOUR-ITEM-01：每出手 N 次（只数主动出手）
+	&"every_nth_fire": "res://core/battle/cadences/every_nth_fire.gd",
 }
 
 ## 消耗与条件同层：两者失败行为一致，都是跳过效果但不退还冷却。

@@ -85,6 +85,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
+		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
@@ -121,7 +122,11 @@ static func _expected_no_random() -> Array[String]:
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
 	out.append("slit_shield")
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
-	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
+	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
+	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
+	out.append("merchant_crate")
+	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
+	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	return out
 
 
@@ -154,7 +159,9 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
 const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
-const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"]}
+## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
+const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"]}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

@@ -301,6 +301,23 @@ cards = {
 "card_carry": {
 "kind": "explore"
 },
+"card_collector_catalog": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
+"weight": 85
+},
+"card_collector_opening": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
+"weight": 95
+},
 "card_crit_chance": {
 "kind": "stat",
 "requires": "weapon"
@@ -325,6 +342,22 @@ cards = {
 "kind": "weapon",
 "once": true,
 "requires": "element"
+},
+"card_gambler_high": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押4点体力、4件道具，金币上限变为最初的3倍多。每手最多押2件蓝色道具，其中1件可以换成紫色。本趟最多赢得1件紫色道具。",
+"when": "gambler_high"
+},
+"card_gambler_raise": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押3点体力、3件道具，金币上限变为最初的2倍。可以押蓝色道具，每手1件。",
+"when": "gambler_raise"
 },
 "card_hp_flat": {
 "kind": "stat"

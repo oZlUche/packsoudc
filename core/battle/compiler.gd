@@ -87,6 +87,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 				dormant[item.uid] = true
 		fighters.append(item.uid)
 	fighters.sort()
+	spec.top_metal = ThunderFall.target_of(board, fighters)     # MAP03-C：落雷会劈哪件
 
 	# --- 2. 基础值 ---
 	var stats: Dictionary = {}  # uid -> StatSet
@@ -482,6 +483,8 @@ static func _apply_adjacency(
 			var receivers := _lit_neighbors(
 				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith
 			)
+			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
+				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
 			for other in receivers:
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
@@ -727,6 +730,18 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## HOUR-ITEM-01：[member AdjacencyProfile.grant_limit] —— 从点亮的邻居里按标记格的先后挑前 [param limit] 件（同一件占几格按它最先出现的那格算）
+static func _first_by_cells(board: GridInventory, holder: ItemInstance, marker_cells: Array[Vector2i], lit: Array[int], limit: int) -> Array[int]:
+	var out: Array[int] = []
+	for cell in holder.absolute_cells(marker_cells):
+		var other := board.cell_uid(cell)
+		if lit.has(other) and not out.has(other):
+			out.append(other)
+			if out.size() >= limit:
+				break
+	return out
 
 
 ## P04-4（Q66/67，测试配置）：规则里带 [CallItem] 的件，调用占着它原点左边一格的那件参战物（不是它自己）。

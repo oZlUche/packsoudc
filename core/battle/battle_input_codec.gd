@@ -42,14 +42,18 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["guardian_reserve_due"] = spec.guardian_reserve_due
 	if spec.magus_mirror:
 		out["magus"] = spec.magus_short
-	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
-		out["pet_early"] = spec.pet_early.duplicate()
-	if not spec.tamer_lead.is_empty():
-		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
 	if spec.mother_revive:
 		out["mother_revive"] = true
 	if spec.colossus:
 		out["colossus_load"] = spec.colossus_load
+	if spec.thunder_damage > 0:     # MAP03-C
+		out["thunder"] = spec.thunder_damage
+	if spec.top_metal > 0:
+		out["top_metal"] = spec.top_metal
+	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
+		out["pet_early"] = spec.pet_early.duplicate()
+	if not spec.tamer_lead.is_empty():
+		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -80,6 +84,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	if d.has("colossus_load"):
 		spec.colossus = true
 		spec.colossus_load = int(d["colossus_load"])
+	spec.thunder_damage = int(d.get("thunder", 0))
+	spec.top_metal = int(d.get("top_metal", 0))
 	for u in d.get("clock_vent_valves", []):
 		spec.clock_vent_valves.append(int(u))
 	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))

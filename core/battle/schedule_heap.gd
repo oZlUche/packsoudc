@@ -76,6 +76,20 @@ func _sift_down(start: int) -> void:
 		i = smallest
 
 
+## 某一方某件物品名下已排定的规则全部推后 delta（落雷 [ThunderFall]）；冷却型的就绪时刻一起改。身上状态的规则不算
+func delay_item(side: int, uid: int, delta: int) -> void:
+	for it: Array in _items:
+		var rt := it[RULE] as RuleRuntime
+		if rt.owner_side != side or rt.source_uid != uid or rt.buff != null:
+			continue
+		it[T] = int(it[T]) + delta
+		if rt.state.has(CooldownCadence.READY_AT):
+			rt.state[CooldownCadence.READY_AT] = int(rt.state[CooldownCadence.READY_AT]) + delta
+	@warning_ignore("integer_division")
+	for i in range(_items.size() / 2 - 1, -1, -1):
+		_sift_down(i)
+
+
 ## 把某条规则已排定的下一次时刻提前 delta。只在已有条目上改，不新增、不复制。
 ## 剩余时间最低压到 now。返回调整后的新时刻；未排定该规则时返回 -1。
 func advance_time(rt: RuleRuntime, delta: int, now: int) -> int:

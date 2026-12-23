@@ -114,6 +114,7 @@ chapter_events = {
 economy_rules = &"standard"
 order = 4
 requires_unlock = &"prologue2_done"
+local_items = Array[StringName]([&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve"])
 main_role = &"stage"
 main_successor = &"thunder_ridge"
 boss_ticket = &"ticket_elite"

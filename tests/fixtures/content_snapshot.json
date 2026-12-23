@@ -1,6 +1,6 @@
 {
   "chapters": ["clockwork_hourglass","free_mode","prologue","prologue_2","slice_ruins","thunder_ridge"],
-  "enemies": ["adept_mage","apothecary","apprentice_mage","arc_coil","assassin","berserker","blaze_spirit","bruiser","brute","butcher","cave_bear","centurion","clock_keeper","clockwork_sentry","condenser_automaton","core_guardian","crag_ram","ember_wisp","executioner","flame_wolf","frost_mane","frost_toad","frost_wisp","gear_golem","giant_ooze","glacier_giant","grand_magus","great_clock","ice_spirit","inferno_giant","lightning_spirit","magus","marksman","miasma_spider","molten_lizard","ooze","pendulum_foreman","pendulum_warden","pit_viper","ragpicker","raider","shield_wall","shieldbearer","shock_eel","skirmisher","small_ooze","smuggler","spear_charger","squall_swift","static_wisp","steam_turret","storm_giant","storm_harvester","thunder_vulture","tinker_apprentice","tracker","tusk_boar","warden","witch_doctor"],
+  "enemies": ["adept_mage","apothecary","apprentice_mage","arc_coil","assassin","berserker","blaze_spirit","bruiser","brute","butcher","cave_bear","centurion","clock_keeper","clockwork_sentry","condenser_automaton","core_guardian","crag_ram","ember_wisp","executioner","flame_wolf","frost_mane","frost_toad","frost_wisp","gear_golem","giant_ooze","glacier_giant","grand_magus","great_clock","ice_spirit","inferno_giant","lightning_spirit","magus","marksman","miasma_spider","molten_lizard","ooze","pendulum_foreman","pendulum_warden","pit_viper","ragpicker","raider","ridge_oathkeeper","shield_wall","shieldbearer","shock_eel","skirmisher","small_ooze","smuggler","spear_charger","squall_swift","static_wisp","steam_turret","storm_giant","storm_harvester","thunder_sovereign","thunder_vulture","tinker_apprentice","tracker","tusk_boar","warden","witch_doctor"],
   "faiths": ["brute","church","earth","hunt","nature","skill","sun"],
   "items": {
     "ale": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
@@ -847,6 +847,10 @@
     "thunder_horse_halberd_sun": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
     "thunder_marrow": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "thunder_marrow_nature": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "thunder_maul": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],"size":[3,2]},
+    "thunder_maul_brute": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],"size":[3,2]},
+    "thunder_maul_earth": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],"size":[3,2]},
+    "thunder_maul_sun": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],"size":[3,2]},
     "thunder_plume": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "thunder_plume_nature": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "thunder_siege_spear": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},

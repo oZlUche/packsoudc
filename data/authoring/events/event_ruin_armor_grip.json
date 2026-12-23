@@ -1,0 +1,32 @@
+{
+  "id": "event_ruin_armor_grip",
+  "title": "坐着的铠甲",
+  "titles": {
+    "en": "The Seated Armor"
+  },
+  "text": "手指一根根松开，里面的东西落进你掌心。铠甲一动不动。",
+  "texts": {
+    "en": "The fingers loosen one by one, and what they held drops into your palm. The armor doesn't move."
+  },
+  "options": [
+    {
+      "label": "收下（金属旧物 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Take it (metal curio ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_pool_item",
+          "pool": "metal_curios"
+        },
+        {
+          "type": "say",
+          "text": "是{reward_name}，护手上的灰被你擦掉了一块。",
+          "texts": {
+            "en": "It's the {reward_name}. You've rubbed a patch of dust off the gauntlet."
+          }
+        }
+      ]
+    }
+  ]
+}
