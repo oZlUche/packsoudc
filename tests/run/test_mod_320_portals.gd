@@ -86,7 +86,7 @@ static func run_small(t: TestCase) -> void:
 				var d := int(MapNavigator.distance_map(line, int(row["a"])).get(int(row["b"]), -1))
 				if d >= 4:
 					shortened = sd
-					t.check(true, "种子 %d 第 %d 次：%d→%d 道路 %d 步，实时图（含已连传送边）只 %d 步，判不够" % [sd, row["try"], row["a"], row["b"], d, row["dist"]])
+					print("  · " + "种子 %d 第 %d 次：%d→%d 道路 %d 步，实时图（含已连传送边）只 %d 步，判不够" % [sd, row["try"], row["a"], row["b"], d, row["dist"]])
 	t.check(shortened > 0, "找得到前一条传送边缩短后续距离的尝试")
 	t.check(used_seen, "有抽到已用端点、跳过的尝试（端点不重复）")
 	for c in [0, -3]:
