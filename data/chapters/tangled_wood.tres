@@ -1,14 +1,15 @@
 [gd_resource type="Resource" script_class="ChapterDef" format=3]
 
-[ext_resource type="Script" path="res://core/map/generators/lattice_type_rules.gd" id="1_bdi2r"]
-[ext_resource type="Script" path="res://core/map/generators/glade_scale.gd" id="2_oreo3"]
-[ext_resource type="Script" path="res://core/map/generators/glade_map_config.gd" id="3_lbgjw"]
-[ext_resource type="Script" path="res://core/map/map_source.gd" id="4_f23d8"]
-[ext_resource type="Script" path="res://core/run/run_module.gd" id="5_i7vad"]
-[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="6_6ko8g"]
+[ext_resource type="Script" path="res://core/map/generators/lattice_type_rules.gd" id="1_oreo3"]
+[ext_resource type="Script" path="res://core/map/generators/glade_scale.gd" id="2_lbgjw"]
+[ext_resource type="Script" path="res://core/map/generators/glade_map_config.gd" id="3_f23d8"]
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="4_i7vad"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="5_6ko8g"]
+[ext_resource type="Script" path="res://core/run/root_rule.gd" id="6_o33t6"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="7_5hkkh"]
 
-[sub_resource type="Resource" id="Resource_o33t6"]
-script = ExtResource("1_bdi2r")
+[sub_resource type="Resource" id="Resource_6ff05"]
+script = ExtResource("1_oreo3")
 type_weights = {
 "battle": 3,
 "chest": 1,
@@ -28,8 +29,8 @@ coverage = {
 }
 extract_min_distance = 2
 
-[sub_resource type="Resource" id="Resource_5hkkh"]
-script = ExtResource("2_oreo3")
+[sub_resource type="Resource" id="Resource_rndog"]
+script = ExtResource("2_lbgjw")
 id = &"small"
 display_name = "小型"
 display_names = {
@@ -39,8 +40,8 @@ glades = 4
 points = Vector2i(14, 16)
 step_limit = 22
 
-[sub_resource type="Resource" id="Resource_6ff05"]
-script = ExtResource("2_oreo3")
+[sub_resource type="Resource" id="Resource_xgb3k"]
+script = ExtResource("2_lbgjw")
 id = &"medium"
 display_name = "中型"
 display_names = {
@@ -50,8 +51,8 @@ glades = 5
 points = Vector2i(20, 23)
 step_limit = 34
 
-[sub_resource type="Resource" id="Resource_rndog"]
-script = ExtResource("2_oreo3")
+[sub_resource type="Resource" id="Resource_8fuxy"]
+script = ExtResource("2_lbgjw")
 id = &"large"
 display_name = "大型"
 display_names = {
@@ -65,9 +66,9 @@ coverage = {
 }
 step_limit = 48
 
-[sub_resource type="Resource" id="Resource_xgb3k"]
-script = ExtResource("3_lbgjw")
-rules = SubResource("Resource_o33t6")
+[sub_resource type="Resource" id="Resource_3beub"]
+script = ExtResource("3_f23d8")
+rules = SubResource("Resource_6ff05")
 biases = {
 "camp": {
 "material_nodes": {
@@ -119,21 +120,24 @@ biases = {
 }
 }
 }
-scales = Array[ExtResource("2_oreo3")]([SubResource("Resource_5hkkh"), SubResource("Resource_6ff05"), SubResource("Resource_rndog")])
+scales = Array[ExtResource("2_lbgjw")]([SubResource("Resource_rndog"), SubResource("Resource_xgb3k"), SubResource("Resource_8fuxy")])
 
-[sub_resource type="Resource" id="Resource_8fuxy"]
-script = ExtResource("4_f23d8")
+[sub_resource type="Resource" id="Resource_ssqhb"]
+script = ExtResource("4_i7vad")
 generator_id = &"glade"
-generator_config = SubResource("Resource_xgb3k")
+generator_config = SubResource("Resource_3beub")
+
+[sub_resource type="Resource" id="Resource_5u0oj"]
+script = ExtResource("6_o33t6")
 
 [resource]
-script = ExtResource("6_6ko8g")
+script = ExtResource("7_5hkkh")
 id = &"tangled_wood"
 display_name = "缠根林海"
 display_names = {
 "en": "Tangled Wood"
 }
-map_source = SubResource("Resource_8fuxy")
+map_source = SubResource("Resource_ssqhb")
 enemy_pool = &"tangled_wood"
 drop_rule = &"standard"
 carry_rule = &"standard"
@@ -144,6 +148,7 @@ order = 8
 requires_unlock = &"prologue2_done"
 main_role = &"stage"
 boss_ticket = &"ticket_elite"
-rules = Array[String](["林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。", "空地有三种：猎场战斗多，药圃草木多，旧营宝箱和搜索点多。没走进小路就看得见。", "入口隔壁那块有免费撤离点，过半关闭；另一边半路上有付费撤离点，一直开着。"])
+rules = Array[String](["林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。", "空地有三种：猎场战斗多，药圃草木多，旧营宝箱和搜索点多。没走进小路就看得见。", "入口隔壁那块有免费撤离点，过半关闭；另一边半路上有付费撤离点，一直开着。", "每走 3 步，背包空格里长出一格根须，占位置、有重量，还拖慢挨着的武器。没有空格就不长，也可以花 1 点倒计时拔掉一片。"])
 departure_event = &"briefing_legion"
+root_rule = SubResource("Resource_5u0oj")
 step_limit = 34

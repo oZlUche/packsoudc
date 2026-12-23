@@ -49,13 +49,19 @@ static func run_stump(t: TestCase) -> void:
 	t.not_null(rs, "开局")
 	if rs == null:
 		return
+	if rs.phase == RunState.Phase.PICK_SPAWN:
+		flow.pick_spawn(rs.map.entry_ids[0])
+	S.settle(flow)
 	var ask := Base._foe(c, &"stump_walker", 1)
-	if not rs.hooks.has(&"root_cells"):
-		FoePrepare.apply(rs, ask)
-		t.eq(ask.trick_value, 0, "没人登记根须 = 0")
-		rs.hooks._fns[&"root_cells"] = func() -> int: return 4     # 真的那一条由 MAP06-B 登记
-	FoePrepare.apply(rs, ask)
-	t.eq(ask.trick_value, rs.hooks.root_cells(), "背包里几格就是几格")
+	rs.hooks.prepare_foe(ask)
+	t.eq(ask.trick_value, 0, "背包干净 = 0")
+	var free: Array[Vector2i] = []
+	for y in rs.board.size.y:
+		for x in rs.board.size.x:
+			if free.size() < 4 and rs.board.add_root(Vector2i(x, y), 0):
+				free.append(Vector2i(x, y))
+	rs.hooks.prepare_foe(ask)
+	t.eq([free.size(), ask.trick_value], [4, 4], "长了 4 格根须：按 4 格算")
 	rs.dispose()
 	S.cleanup(PREFIX)
 
