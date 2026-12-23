@@ -59,6 +59,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	root.add_child(g)
 	var flow: GameFlow = g.flow
 	hold_later(flow.items)
+	hold_later_enemies(flow.enemies)
 	if not keep:
 		flow.skip_remaining_tutorials()
 	return g
