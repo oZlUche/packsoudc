@@ -30,6 +30,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.FORGE: "res://ui/game/forge_screen.gd",     # 175：铸炉（叠层）
 	GameFlow.Screen.RANSOM: "res://ui/game/ransom_screen.gd",     # 256：求饶的天平（叠层）
 	GameFlow.Screen.MESSENGER: "res://ui/game/messenger_screen.gd",     # P06-1：信使托付（叠层）
+	GameFlow.Screen.FIRE: "res://ui/game/fire_screen.gd",     # MAP05-B：火堆（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -75,7 +76,7 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE,
 ]
 
 
@@ -337,7 +338,9 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)
-		return kits.tip_line(inst) if kits != null else ""
+		var field := FieldBagModule.of(state)
+		var line := field.tip_line(inst) if field != null else ""
+		return line if line != "" else (kits.tip_line(inst) if kits != null else "")
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
 
 
@@ -600,10 +603,10 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 	else:
 		_drop_overlay()
 		_drop_minimized()     # 换了屏（走了一步、结算……）：藏着的那一屏也过期了
-	if _base != null and _base.screen == screen:
+	if _base != null and _base.screen == screen and not bool(payload.get("rebuild", false)):
 		_base.refresh()
 		return
-	if _base != null:
+	if _base != null:     # QA-Action-Ledger ten-write：payload 带 rebuild = 这一局整个换过（写档没成功退回），同一屏也得重造
 		_base.queue_free()
 		_base = null
 	_base = _make(screen, payload)

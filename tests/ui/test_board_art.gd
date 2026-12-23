@@ -88,10 +88,10 @@ static func frame_loot_screen(t: TestCase, root: Window) -> void:
 	var take_mid := -(CS.TAKE_AT.y + CS.TAKE_INSET + CS.TAKE_VISIBLE * 0.5)
 	var want := Vector2(CS.EDGE + loot.x + CS.MID + player.x + CS.EDGE,
 		ceilf(maxf(maxf(CS.TOP + loot.y + CS.ABOVE_TAKE + CS.TAKE_VISIBLE + CS.EDGE + 6.0, CS.TOP + player.y + CS.BELOW_PLAYER),
-			CS.TOP + player.y - pp + CS.STRIP_GAP + screen._strip.strip_height() * 0.5 + take_mid)))     # 216：数值栏中线对「全部拾取」
+			CS.TOP + player.y - pp + CS.STRIP_GAP + screen.receipt_room() + screen._strip.strip_height() * 0.5 + take_mid)))     # LIVE-SIGHT-01：背包下面多一行余额；216：数值栏中线对「全部拾取」
 	t.eq(screen.panel_size(), want, "面板宽高按格子算（%s）" % want)
 	if board.size == Vector2i(8, 6):
-		t.eq(want, Vector2(1292, 566), "255 补充一：背包位子九格 + 6 列容器 = 1292 × 566（七、八、九格的背包一样大）")
+		t.eq(want, Vector2(1292, 606), "255 补充一：背包位子九格 + 6 列容器 = 1292 × 606（七、八、九格的背包一样大）")
 	t.eq(screen.overlay_frame().custom_minimum_size, want, "铜面板按它定大小")
 	var side: Vector2 = screen._minimize_btn.custom_minimum_size
 	var off: Vector2 = screen._stage.global_position - screen.overlay_frame().global_position

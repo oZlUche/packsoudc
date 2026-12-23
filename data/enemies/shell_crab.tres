@@ -29,4 +29,7 @@ loadout = SubResource("Resource_xajf4")
 board = Vector2i(4, 3)
 species = &"beast"
 bagless = true
+loot_chance = {
+"pet_crab_hatchling": 0.05
+}
 signature_only = true

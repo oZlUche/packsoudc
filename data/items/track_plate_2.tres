@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_fvi4w"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_vxaft"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_p8kl0"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_tvqc5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_s5bhu"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_dw0ye"]
+
+[sub_resource type="Resource" id="Resource_ubmmy"]
+script = ExtResource("6_dw0ye")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[resource]
+script = ExtResource("5_s5bhu")
+id = &"track_plate_2"
+display_name = "足印拓板"
+display_names = {
+"en": "Track Plate"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ubmmy")
+rarity = 2
+value = 38
+weight = 1
+tags = Array[StringName]([&"trinket", &"part"])
+material = "wood"

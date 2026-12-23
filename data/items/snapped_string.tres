@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_yx2kc"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bvaqs"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_sabfn"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_vl64c"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_0vsla"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_vi0sm"]
+
+[sub_resource type="Resource" id="Resource_edn47"]
+script = ExtResource("6_vi0sm")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("5_0vsla")
+id = &"snapped_string"
+display_name = "断弦"
+display_names = {
+"en": "Snapped String"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_edn47")
+rarity = 3
+weight = 2
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "leather"
