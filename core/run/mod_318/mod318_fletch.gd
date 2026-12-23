@@ -136,9 +136,9 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod318C
 		if want.has(uid):
 			var p: Dictionary = want[uid]
 			if bool(lk["exact"]) and int(a[0]) != int(p["after"]):
-				diff.append("uid %d 补到 %d ≠ 明细 %d" % [uid, int(a[0]), int(p["after"])])
+				diff.append("uid %d 补到 %d != 明细 %d" % [uid, int(a[0]), int(p["after"])])
 			if bool(a[1]) != bool(p["key_after"]) and bool(lk["exact"]):
-				diff.append("uid %d 余量键 %s ≠ 明细" % [uid, str(a[1])])
+				diff.append("uid %d 余量键 %s != 明细" % [uid, str(a[1])])
 		elif a != b:
 			diff.append("uid %d（%s）不该动却动了" % [uid, String(b[2])])
 	r["fletched"] = (lk["plan"]["rows"] as Array).size()
@@ -169,7 +169,7 @@ static func direct(o: RefillAmmo, ctx: EventContext) -> Dictionary:
 			for raw in ctx.board.items():
 				var inst := raw as ItemInstance
 				if inst.uid == int(row["uid"]) and inst.charges() != int(row["after"]) and rng != null:
-					diff.append("uid %d 补到 %d ≠ 明细 %d" % [inst.uid, inst.charges(), int(row["after"])])
+					diff.append("uid %d 补到 %d != 明细 %d" % [inst.uid, inst.charges(), int(row["after"])])
 	var same_next := rng == null or ctx.rng.randi() == rng.randi()
 	if not same_next:
 		diff.append("下一随机值不同")
