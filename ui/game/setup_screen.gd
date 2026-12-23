@@ -93,6 +93,7 @@ var _stash_tab: Button = null
 var _chapters: Array[ChapterDef] = []
 var _characters: Array[CharacterDef] = []
 var _char_box: VBoxContainer = null
+var _char_scroll: ScrollContainer = null
 ## 180 补二：第二页右边的仓库框（按自己的内容定大小）与框里的滚动区（格子多到放不下时滚，预留滚动条位）
 var _warehouse_box: Control = null
 ## 切片 v6.14 §3.3：不许带入的章，仓库框的位置换一张小纸条
@@ -387,8 +388,14 @@ func _build_char_row() -> HBoxContainer:
 	var left := _vbox(8)
 	left.custom_minimum_size.x = LEFT_W - 2 * HALL_INSET     # 255 补充一：左栏连皮框共 260（原来里面就 232、整栏 320，三栏加起来顶出屏右沿）
 	left_board.add_child(left)
+	_char_scroll = ScrollContainer.new()     # 角色多到一栏放不下：名单自己滚，左栏不比角色卡高
+	_char_scroll.name = "RosterScroll"
+	_char_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_char_scroll.follow_focus = true
+	left.add_child(_char_scroll)
 	_char_box = _vbox(8)     # 226 批二：段头「角色」与缺数据那句删了
-	left.add_child(_char_box)
+	_char_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_char_scroll.add_child(_char_box)
 	var mid_board := _hall_board(HALL_INSET)
 	mid_board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # 255：定宽，不再撑满
 	mid_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -2986,6 +2993,7 @@ func _fit_card() -> void:
 	var board_: Control = _grooves[1]
 	var shrunk := true
 	board_.custom_minimum_size.y = card_h()
+	_char_scroll.custom_minimum_size.y = minf(_char_box.get_combined_minimum_size().y, card_h() - 2 * HALL_INSET)
 	while shrunk and board_.get_minimum_size().y > card_h():
 		shrunk = false
 		for pair in _fit_labels:
