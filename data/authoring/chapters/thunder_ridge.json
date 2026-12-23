@@ -117,6 +117,7 @@
   "order": 5,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "sunken_mine",
   "boss_ticket": "ticket_elite",
   "rules": [
     "那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。",

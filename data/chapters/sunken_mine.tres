@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/map/generators/lattice_type_rules.gd" id="1_82xvp"]
+[ext_resource type="Script" path="res://core/map/generators/tower_scale.gd" id="2_g5i2l"]
+[ext_resource type="Script" path="res://core/map/generators/tower_map_config.gd" id="3_vya5c"]
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="4_s83ql"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="5_wo6vv"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="6_reth6"]
+
+[sub_resource type="Resource" id="Resource_7gab5"]
+script = ExtResource("1_82xvp")
+type_weights = {
+"battle": 3,
+"chest": 1,
+"elite": 1,
+"event": 2,
+"random": 2,
+"search": 3
+}
+quota = {
+"elite": [0, 2],
+"rest": [0, 1],
+"shop": [0, 1]
+}
+extract_min_distance = 2
+extract_per_row = true
+
+[sub_resource type="Resource" id="Resource_0kbn4"]
+script = ExtResource("2_g5i2l")
+id = &"small"
+display_name = "小型"
+display_names = {
+"en": "Small"
+}
+base_width = 7
+step_limit = 24
+
+[sub_resource type="Resource" id="Resource_jjmx1"]
+script = ExtResource("2_g5i2l")
+id = &"medium"
+display_name = "中型"
+display_names = {
+"en": "Medium"
+}
+step_limit = 38
+
+[sub_resource type="Resource" id="Resource_p6sqr"]
+script = ExtResource("2_g5i2l")
+id = &"large"
+display_name = "大型"
+display_names = {
+"en": "Large"
+}
+base_width = 11
+coverage = {
+"rest": 5,
+"shop": 7
+}
+step_limit = 54
+
+[sub_resource type="Resource" id="Resource_aj4uy"]
+script = ExtResource("3_vya5c")
+base_width = 9
+one_way = false
+erosion_reversed = true
+danger_by_row = Array[int]([0, 0, 1, 1, 2, 2])
+rules = SubResource("Resource_7gab5")
+scales = Array[ExtResource("2_g5i2l")]([SubResource("Resource_0kbn4"), SubResource("Resource_jjmx1"), SubResource("Resource_p6sqr")])
+produce = {
+"beast_part": 1.2,
+"mineral": 2,
+"plant": 0.8
+}
+material_nodes = {
+"mine": 2
+}
+
+[sub_resource type="Resource" id="Resource_wigl4"]
+script = ExtResource("4_s83ql")
+generator_id = &"tower"
+generator_config = SubResource("Resource_aj4uy")
+
+[resource]
+script = ExtResource("6_reth6")
+id = &"sunken_mine"
+display_name = "沉根矿井"
+display_names = {
+"en": "Sunken Mine"
+}
+map_source = SubResource("Resource_wigl4")
+enemy_pool = &"sunken_mine"
+drop_rule = &"standard"
+carry_rule = &"standard"
+encumbrance_rules = &"standard"
+node_rules = &"standard"
+chapter_events = {
+"event": {}
+}
+economy_rules = &"standard"
+order = 6
+requires_unlock = &"prologue2_done"
+main_role = &"stage"
+boss_ticket = &"ticket_elite"
+rules = Array[String](["一口往下挖的老矿。入口最宽，越往里越窄，尽头是首领。上下都能走。", "孢子从井底往上涌，最深处先被淹。入口下一层有免费撤离点，中间有一直开着的付费罐笼。", "越深矿石越重越值钱，出口却在上头。"])
+departure_event = &"briefing_legion"
+step_limit = 38
+map_skin = &"sunken_mine"
