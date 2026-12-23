@@ -160,14 +160,12 @@
       "hide_when_locked": true,
       "requires": [
         {
-          "type": "rescue_ready",
-          "kind": "rest"
+          "type": "rescue_ready"
         }
       ],
       "outcomes": [
         {
-          "type": "rescue_give",
-          "kind": "rest"
+          "type": "rescue_give"
         }
       ]
     },
