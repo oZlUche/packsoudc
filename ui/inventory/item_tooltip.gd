@@ -127,6 +127,8 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		out.append(EffectRows.pair(UiText.t("tip.bag_weight"), UiText.t("tip.bag_half") if is_equal_approx(def.bag_weight_mult, 0.5) else "×" + String.num(def.bag_weight_mult, 2)))
 	if def.bag_entrust_uses > 0:
 		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
+	if def.bag_new_place_every > 0:
+		out.append(UiText.t("tip.bag_new_place") % def.bag_new_place_every)     # PAGES-01
 	if def.bag_sacrifice:
 		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
 	if def.bag_homing:
@@ -452,6 +454,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			if pb != null:
 				var lit_ := board == null or not board.has_item(inst.uid) or pb.met(board, inst.uid)
 				lines.append("%s[color=@%s]%s[/color]" % [icon("receive"), "receive" if lit_ else "dim", pb.describe()])
+	if not wild:     # ARMOR-01
+		for aura in def.weapon_auras:
+			if aura != null:
+				lines.append("%s[color=@grant]%s[/color]" % [icon("grant"), aura.describe()])
 	var status := faith_status() if def.has_faith() else {}
 	var faith := "" if wild else faith_section(def, status)     # 257：赐福加成收成正文下面的一个小节（神名虚线分隔）
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字

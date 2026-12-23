@@ -296,6 +296,7 @@ static func _find_in_run(run: RunState, id: StringName) -> ItemInstance:
 static func run_carry_loop(t: TestCase) -> void:
 	t.begin("P06-2A · C10：两只新包自然搜到 → 背上撤离带回 → 进包架 → 下一局带入；来源记「搜到」；牺牲匣带进去就生效")
 	var c := Base._content()
+	preload("res://tests/run/p04_formal.gd").hold_later(c.items)     # 固定种子：后来才进随机池的道具先拿掉
 	for id in [MESSENGER, BOX]:
 		var inst: ItemInstance = null
 		var f: GameFlow = null

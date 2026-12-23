@@ -44,6 +44,8 @@ var race := {}
 var library := {}
 ## HIDDEN-02 停摆夹层（[StillLoft]）；这一局没有为空
 var loft := {}
+## HIDDEN-05 云上驿站（[CloudStation]）；这一局没有为空
+var cloud := {}
 var library_destination := -1
 var library_enabled := false
 var library_learned := false
@@ -58,6 +60,7 @@ var bunkhouse := {}
 var bunkhouse_learned := false
 ## 正在装的那一车（[method GameFlow.open_cart] 开着时才有）
 var cart: MineCart = null
+var cloud_learned := false
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -420,7 +423,7 @@ static func start(
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
-	s.map = p_chapter.map_source.resolve(p_seed, p_scale)
+	s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
 	if s.map == null:
 		return null
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
@@ -447,6 +450,16 @@ static func start(
 		s.advanced_report = s.place_advanced(p_difficulty)     # 320 A4：在事件、宝箱之前，换的点只有敌人内容
 		if p_chapter.profile == &"":
 			DifficultyMap.place_guard(s.map, p_difficulty, s.pool, p_enemies, p_items, p_seed)     # 360 A12：守卫核心
+		if p_module_inputs.has(AtlasPerks.MAP_SEED):
+			var plain := p_module_inputs.duplicate()
+			plain.erase(AtlasPerks.MAP_SEED)
+			var uid := ItemInstance._next_uid
+			var seen: Variant = (core_seen as Dictionary).duplicate(true) if core_seen is Dictionary else core_seen
+			var first := start(p_chapter, p_seed, p_items, p_enemies, p_sets, [] as Array[StringName], p_buff_defs, p_meta_buffs, p_character, [], p_difficulty, p_hunter_defs, p_scale, plain, 0, [] as Array[ItemInstance], seen)
+			AtlasPerks.same_boss(s, first)
+			if first != null:
+				first.dispose()
+			ItemInstance._next_uid = uid
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
@@ -557,6 +570,7 @@ func pick_spawn(id: int) -> bool:
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
+			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -580,7 +594,7 @@ func _remark_extracts() -> void:
 
 ## 人在隐藏区里（停摆夹层、冰下的路、老班房）：大图上走不了，猎手也不动
 func in_hideout() -> bool:
-	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self)
+	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self)
 
 
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
@@ -1180,6 +1194,12 @@ func install_modules() -> void:
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
+	if SpecialtyModule.wanted(self):
+		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
+	if ShelfModule.wanted(self):
+		install_module(ShelfModule.new())     # FACTION-04：公灶里有饭才装
+	if RoadSketchModule.wanted(self):
+		install_module(RoadSketchModule.new())     # FACTION-04：地图协会 75 声望才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
@@ -1516,9 +1536,20 @@ func refresh_encumbrance() -> void:
 		travel.action_cost_mult = encumbrance.travel_mult_of(lv) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
 		travel.step_mult = _step_mult
+		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
 		encumbrance_changed.emit(lv)
+
+
+## PAGES-01：棋盘上带着的包里「每第几次走到新地方免一步」取最勤的那只（同时带两只没有第二份）；没带 0
+func _new_place_every() -> int:
+	var best := 0
+	for bag in board.bags() if board != null else []:
+		var n := (bag as ItemInstance).def.bag_new_place_every
+		if n > 0 and (best == 0 or n < best):
+			best = n
+	return best
 
 
 ## BAG-HAUL-01：折返包 —— 走回头路的这一步，袋内重量按一半算超重（携带上限照旧按全重）
@@ -2695,6 +2726,8 @@ func to_dict() -> Dictionary:
 		out["bunkhouse"] = bunkhouse.duplicate(true)
 	if cart != null and cart.bed.item_count() > 0:
 		out["cart"] = cart.bed.to_dict()
+	if not cloud.is_empty():
+		out["cloud"] = cloud.duplicate(true)
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -3210,6 +3243,8 @@ static func from_dict(
 		s.bunkhouse = Bunkhouse.read(s, d.bunkhouse)
 	if d.get("cart") is Dictionary:
 		MineCart.give_back(s, d.cart)
+	if d.has("cloud"):
+		s.cloud = CloudStation.read(s, d.cloud)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

@@ -32,6 +32,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_AUTO
+	if LateClasp.hold(ctx, owner, rt, rc):
+		return false     # UNIQUE-02：攒着，到第 4 秒再打
 
 	if not rule.cadence.can_fire(rc, ctx.now):
 		# 理论上不该发生（是按就绪时刻弹出的）。保险起见也要重新入堆，
@@ -41,8 +43,10 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence"})
 		return false
 	rule.cadence.commit(rc, ctx.now)
+	LateClasp.after_commit(ctx, rt, rc)
 	var relay_followers := []
 	var fired := _settle(ctx, owner, rt, rc, null, relay_followers)
+	LateClasp.after_settle(ctx, owner, rt, fired)
 	if fired and owner.orion and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon"):
 		owner.orion = false
 		if owner.is_alive() and rc.opponent() != null and rc.opponent().is_alive() and owner.owns_rule(rt):
@@ -56,6 +60,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
 	_reschedule(ctx, owner, rt, rc)
+	if fired and rt.buff == null and not owner.exhibit.is_empty():
+		preload("res://core/battle/exhibit_battle.gd").on_fire(ctx, owner, rt.source_uid)     # COLLECTOR-08 发条盒
 	if fired and rt.buff == null and not owner.tamer_lead.is_empty() and int(owner.tamer_lead.get("uid", 0)) == rt.source_uid:
 		preload("res://core/battle/tamer_lead.gd").advance(ctx, owner)     # TAMER-02【头狼】
 	if not relay_followers.is_empty():
@@ -99,6 +105,8 @@ static func evaluate(
 
 	if ItemHold.holds(owner, rt, ctx.now):
 		return false     # 被停住的那件（落雷、司拍），这段时间不会被带动
+	if LateClasp.holds(owner, rt, ctx.now, event):
+		return false     # UNIQUE-02
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.event = event
 	# P04-4：听宿主自己出手的是附魔类，别的都是连带；父事件就是触发它的这条
@@ -276,7 +284,7 @@ static func _spent(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## 388 蛮神【以血还血】：这条（武器的）规则立即放一次 —— 不付消耗、不动它的冷却（排定的下一次照旧），照常发出手事件。返回放了没有
 static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime) -> bool:
-	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ItemHold.holds(owner, rt, ctx.now):
+	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ItemHold.holds(owner, rt, ctx.now) or LateClasp.holds(owner, rt, ctx.now):
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_EXTRA     # P04-4：额外行动。照旧不付消耗、不动冷却、不进 292 的连带串（行为不变，只多记来源）
@@ -491,6 +499,9 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 		rt = _own_rule(owner, callee)
 		if rt == null:
 			rec["reason"] = "no_rule"
+		elif LateClasp.holds(owner, rt, ctx.now):
+			rec["reason"] = "held"     # UNIQUE-02
+			rt = null
 	if rt == null:
 		return _record_call(ctx, owner, rec)
 	if linked:

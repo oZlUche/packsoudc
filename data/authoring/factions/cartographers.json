@@ -18,6 +18,41 @@
       "rep": 25,
       "kind": "open",
       "effect": "finale"
+    },
+    {
+      "id": "specialty",
+      "rep": 25,
+      "kind": "open",
+      "effect": "specialty",
+      "value": {
+        "trial": 10,
+        "name": "勘探员",
+        "names": {
+          "en": "Surveyor"
+        },
+        "text": "出发时就知道最近的休息点、资源点或商店在哪边。先搜的那个搜索点少搜 {fewer} 次。",
+        "texts": {
+          "en": "Set out knowing where the nearest rest spot, resource spot or shop lies. Your opening search spot allows {fewer} fewer search."
+        }
+      }
+    },
+    {
+      "id": "terrain_legend",
+      "rep": 50,
+      "kind": "open",
+      "effect": "terrain_legend"
+    },
+    {
+      "id": "road_sketch",
+      "rep": 75,
+      "kind": "open",
+      "effect": "road_sketch"
+    },
+    {
+      "id": "second_map",
+      "rep": 100,
+      "kind": "open",
+      "effect": "second_map"
     }
   ],
   "gift_every": 25,

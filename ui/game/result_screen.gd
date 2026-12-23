@@ -393,9 +393,41 @@ func _add_insight(page: Control) -> void:
 	if sheet != null:
 		_insight = sheet.find_child("Insight", true, false) as Control
 		_side.add_child(sheet)
+	_add_closing()
 	var reward := tutorial_reward_panel(flow.last_tutorial_reward, flow.items)
 	if reward != null:
 		_side.add_child(reward)
+
+
+const VaultPanelScript := preload("res://ui/game/vault_panel.gd")
+var _closing: PanelContainer = null
+
+
+## VAULT-01：闭展的二选一（[code]CollectorVault[/code]）。不选也能走，营地的宝库页里接着选
+func _add_closing() -> void:
+	_closing = null
+	if _r == null or _r.exhibit_total <= 0 or flow.meta.vault.closings.is_empty():
+		return
+	_closing = side_box(PanelContainer.new())
+	_closing.name = "Closing"
+	_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+	_side.add_child(_closing)
+
+
+func choose_closing(path: String) -> void:
+	var auction := int(flow.meta.vault.closings[0]["auction"]) if not flow.meta.vault.closings.is_empty() else 0
+	var why := flow.settle_closing(path)
+	var text := why
+	if why == "":
+		text = UiText.t("vault.kept") if path == MetaState.CollectorVault.PATH_VAULT else UiText.t("vault.sold") % auction
+	UiTheme.clear_children(_closing)
+	if why != "":
+		_closing.add_child(VaultPanelScript.closing_box(flow.meta.vault, choose_closing, LedgerView.INK_LABEL, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+		(_closing.get_child(0) as Control).add_child(UiTheme.make_wrapped(why, 15, LedgerView.INK_DIM, INSIGHT_W - 2.0 * INSIGHT_PAD_X))
+		return
+	var done := UiTheme.make_wrapped(text, 18, LedgerView.INK_TOTAL, INSIGHT_W - 2.0 * INSIGHT_PAD_X)
+	done.name = "ClosingDone"
+	_closing.add_child(done)
 
 
 ## 见识段 + 刻线 + 委托段放在一张纸上；[param r] 为 null（不发见识）只摆委托；两段都没有返回 null

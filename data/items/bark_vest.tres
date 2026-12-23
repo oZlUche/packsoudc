@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_3wf7w"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4hygy"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7wf3o"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_j8alv"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_p758r"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_ia2qx"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="7_uu6sa"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_8gqry"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_qn482"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_oiqe2"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_bxdei"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_srshk"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_or7up"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="14_1gtau"]
+
+[sub_resource type="Resource" id="Resource_fv3sx"]
+script = ExtResource("4_j8alv")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_qyt3u"]
+script = ExtResource("7_uu6sa")
+resource_key = &"armor"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_xq0re"]
+script = ExtResource("8_8gqry")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_bgo1s"]
+script = ExtResource("3_7wf3o")
+trigger = SubResource("Resource_xq0re")
+cadence = SubResource("Resource_fv3sx")
+effects = Array[ExtResource("6_ia2qx")]([SubResource("Resource_qyt3u")])
+
+[sub_resource type="Resource" id="Resource_8n0b3"]
+script = ExtResource("9_qn482")
+base_stats = {
+"max_armor": 88
+}
+rules = Array[ExtResource("3_7wf3o")]([SubResource("Resource_bgo1s")])
+
+[sub_resource type="Resource" id="Resource_o5drx"]
+script = ExtResource("13_or7up")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("12_srshk")
+id = &"bark_vest"
+display_name = "树皮背心"
+display_names = {
+"en": "Bark Vest"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_o5drx")
+rarity = 1
+weight = 3
+tags = Array[StringName]([&"armor", &"nature"])
+material = "wood"
+combat = SubResource("Resource_8n0b3")

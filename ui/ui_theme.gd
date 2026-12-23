@@ -735,6 +735,12 @@ static func gaps(c: Control, h: int, v: int) -> Control:
 	return c
 
 
+## 键上的图最宽多少（原图多大都缩到这么宽）
+static func icon_width(b: Button, px: int) -> Button:
+	b.add_theme_constant_override("icon_max_width", px)
+	return b
+
+
 ## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
 static func spacing(c: Control, gap: int) -> Control:
 	if c is BoxContainer or c is SplitContainer:
