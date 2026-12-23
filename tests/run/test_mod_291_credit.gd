@@ -93,7 +93,7 @@ static func run_difficulty(t: TestCase) -> void:
 		if d.id == &"ascension_12":
 			run.difficulty = d
 	var m := lv.mult()
-	t.check(not is_equal_approx(m, 1.0), "系数 %.2f ≠ 1" % m)
+	t.check(not is_equal_approx(m, 1.0), "系数 %.2f != 1" % m)
 	var r := Mod291Credit.credit(run, &"battle", _both(run))
 	t.eq([bool(r["ok"]), int(r["ret"])], [true, 4], "原始 4")
 	t.check(is_equal_approx(float(r["xp_delta"]), 4.0 * m), "实际 %.2f = 4 × %.2f" % [float(r["xp_delta"]), m])
