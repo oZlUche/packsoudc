@@ -149,6 +149,7 @@
   "order": 7,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "tangled_wood",
   "boss_ticket": "ticket_elite",
   "rules": [
     "一条冻住的大河，两岸都能走，中间只有几处冰桥能过河。首领在最上头，两岸都到得了。",
