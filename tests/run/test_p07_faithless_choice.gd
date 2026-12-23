@@ -225,7 +225,7 @@ static func run_paths(t: TestCase) -> void:
 	var v: Array = []
 	for g in TOOL.GOODS:
 		v.append(src.events.ransom_value_of(src.board.get_item(TOOL.good_uid(src, g[0]))))
-	t.check(v[0] < v[1] and v[0] < v[2] and v[0] > 0, "三件货的真实估价：碎水晶 %d 最低，陶俑 %d，毛皮 %d" % v)
+	t.check(v[0] > 0 and v[0] < v[2] and v[2] < v[1], "三件货的真实估价：碎水晶 %d，陶俑 %d，毛皮 %d" % v)
 	var p := TOOL.path(src, [F.NEG, F.HAGGLE, "g"], [false, true, true])
 	var rows: Array = p["rows"]
 	var base := int((rows[0]["quote"] as Dictionary).get("price", 0))
@@ -298,7 +298,7 @@ static func run_ransom(t: TestCase) -> void:
 	s.put(fur)
 	var fv := s.run.events.ransom_value_of(s.run.board.get_item(figure))
 	q = s.current_quote()
-	t.eq([s.neg_item(), int(q["top"]), int(q["neg_extra"])], [figure, fv, mini(floori(fv / 2.0), floori(base / 4.0))], "同价两件：只按先放的陶俑多抵一次，封顶原总报价的 25%")
+	t.eq([s.neg_item(), int(q["top"]), int(q["neg_extra"])], [figure, fv, mini(floori(fv / 2.0), floori(base / 4.0))], "两件：只按更贵的陶俑多抵一次，封顶原总报价的 25%")
 	var vit := s.run.vitality.current
 	t.eq(s.refuse()["reason"], "", "不求饶")
 	t.check(s.record.paid.size() == 1 and s.run.board.get_item(figure) != null and s.run.board.get_item(fur) != null and s.run.vitality.current <= vit and s.tray.is_empty(),

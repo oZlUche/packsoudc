@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/fixed_item.gd" id="1_balc6"]
+[ext_resource type="Script" path="res://core/run/character_def.gd" id="2_tgjdf"]
+[ext_resource type="Script" path="res://core/run/skills/run_skill.gd" id="3_8s3sg"]
+
+[resource]
+script = ExtResource("2_tgjdf")
+id = &"gambler"
+display_name = "赌徒"
+display_names = {
+"en": "Gambler"
+}
+description = "出发和每一手结算后，押金币猜下一次搜索的件数，或押下一场战斗的输赢，也能押自己输。出征请自备背包和装备。"
+descriptions = {
+"en": "Bet coins on your next search or next fight, even on your own defeat. Each settled bet opens the next. Bring your own bag and equipment."
+}
+base_stats = {
+"max_hp": 180,
+"max_stamina": 120,
+"regen_stamina": 8
+}
+own_gear = true
+weight_capacity = 48

@@ -967,7 +967,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
-	var me: CombatantSpec = hooks.player_spec()
+	var me: CombatantSpec = hooks.battle_player_spec()
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	hooks.before_battle(me, enemy, type)
 	if me.brutus_burn:

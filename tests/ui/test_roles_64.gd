@@ -102,7 +102,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"brutus":
 		t.eq(r.compile_player().ration_pct, 5, "读档后仍有一份口粮")
 		preload("res://core/run/brutus_road.gd").consume(r)
-		preload("res://tests/run/test_road_64.gd").check_run(t, r)
+		preload("res://tests/run/road_64_checks.gd").check_run(t, r)
 	if id == &"astrologer":
 		preload("res://tests/run/test_star_64.gd").check_run(t, r)
 	Roles._extract(t, game, f)
