@@ -32,6 +32,10 @@ var nine: BoardNine = null
 const STRIP_GAP := 22.0
 ## 084：棋盘上双击的东西优先去这里（容器屏设成战利品 / 收获箱）；null = 放到地上
 var quick_target: ItemContainer = null
+## P06-1：右键生效的信使背囊 →「远程托付」。持有屏接上（地图上的背包接 [method GameFlow.open_remote_entrust]）；没接 = 没有这一项
+var remote_entrust: Callable = Callable()
+## P06-1：现在开不了的原因（空 = 能开），按钮灰掉并写原因
+var remote_entrust_why: Callable = Callable()
 ## 双击之后的提示回调（容器屏想自己写）：`func(text: String)`
 var hint_sink: Callable = Callable()
 ## 审查 A1 / 310：这件许不许拿去合成 `func(inst: ItemInstance) -> bool`（商店给还没成交的货返回 false：合掉就结不了账）。
@@ -190,6 +194,15 @@ func _build() -> void:
 			lv.level_changed.connect(_patch_reset)
 			lv.god_state_changed.connect(_patch_reset)
 			lv.picked.connect(func(_id): _patch_reset())
+	if _run.character_id == Exhibit.CHARACTER:
+		exhibit_line = UiTheme.label(Label.new(), 12, UiPalette.DIM)
+		exhibit_line.name = "ExhibitLine"
+		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
+		left.add_child(exhibit_line)
+		_run.board.changed.connect(_exhibit_refresh)
+		visibility_changed.connect(_exhibit_refresh)
+		_exhibit_refresh()
 	# 216：耐力 / DPS / 负重三张火漆签（原耐力行、负重行）；各自停上去看细节
 	_strip_box = MarginContainer.new()
 	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8)     # 竖排本身隔 8
@@ -347,6 +360,10 @@ func board_actions(uid: int) -> Array:
 		out.append(ItemActions.make(&"sew", "缝补", _patch_select.bind(inst)))
 	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:
 		out.append(ItemActions.make(&"split_bundle", "拆出一件到地上", func(): Bundle.split(_run, inst)))
+	if remote_entrust.is_valid() and inst.def.bag_entrust_uses > 0 and _run.board.bags().has(inst):     # P06-1：右键生效的信使背囊
+		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
+		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
+		out.append(ItemActions.disable(send, MessengerScreen.why_text(why)) if why != "" else send)
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）
@@ -662,6 +679,24 @@ func _refresh_earth() -> void:
 
 func _on_displaced(instances: Array, grabbed: bool) -> void:
 	_hint_text(DragLayer.displaced_text(instances, grabbed))     # 188：原来写在面板的提示行上，现在交给宿主
+
+
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
+## ROLE-COLLECTOR-01 箱盖读数：展柜估值、下一步实发、亮了哪几条组合
+var exhibit_line: Label
+
+
+func _exhibit_refresh() -> void:
+	if exhibit_line == null or _run == null:
+		return
+	var p := Exhibit.preview(_run)
+	var names: Array[String] = []
+	for id in p.get("combos", []):
+		names.append(Exhibit.recipe_name(String(id)))
+	var text := UiText.pick({"zh": "展柜估值 %d · 下一处 +%d 金、+%d 经验", "en": "Case value %d · next stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
+	if not names.is_empty():
+		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
+	exhibit_line.text = text
 
 
 const Patch := preload("res://core/run/scavenger_patch.gd")
