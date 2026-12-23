@@ -59,6 +59,7 @@ var vitality: Vitality = null
 var wallet: Wallet = null
 ## 作战棋盘：requires_bag，只有包里的东西参战（3.2）
 var board: GridInventory = null
+var star_core := preload("res://core/run/star_core_state.gd").new()
 ## 地上：一个列表，保留但不参战（3.4）
 var storage: ItemStash = null
 var rng: RunRNG = null
@@ -470,8 +471,10 @@ func step_to(id: int, passing := false) -> bool:
 	clock_vent_destination = not passing and id == clock_vent_node
 	magus_lamp_destination = not passing and id == magus_lamp_node
 	LockedStore.departing(self,locked_store,id,passing)
+	var before := travel.distance
 	var ok := travel.step_to(id)
 	if ok:
+		star_core.distance.travel(travel.distance - before)
 		_after_move(was_visited, &"step")
 	return ok
 
@@ -1051,6 +1054,10 @@ func has_buff_tag(tag: StringName) -> bool:
 ## 开战那一刻编译玩家（4.2 是纯函数；套装的战斗侧效果从 tracker 取，buff 的并进去；
 ## 082：技能的基线加成盖到基线上，信力的阶传给编译器解锁信仰道具的功能）
 func compile_player(preview := false) -> CombatantSpec:
+	return _compile_player(preview, false)
+
+
+func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 	var active := active_buff_defs()
 	var mods: Array[StatModifier] = tracker.combat_mods() if tracker != null else [] as Array[StatModifier]
 	var rules: Array[AbilityRule] = tracker.combat_rules() if tracker != null else [] as Array[AbilityRule]
@@ -1093,6 +1100,7 @@ func compile_player(preview := false) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
+	star_core.compile_run(input, self, star_commit)
 	var spec := BattleCompiler.compile(board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
@@ -1607,6 +1615,9 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
+			if d.id == &"bag_star_ruler" and inst.state.get("star_loan") == true and board_.has_item(inst.uid):
+				inst.set_pinned(true, true)
+				owner.star_core.borrow(inst.uid)
 			var source := "supply" if row.has(SUPPLY_KEY) else String(row.get("source", "layout"))
 			owner.record_source(inst, source, [], int(row.get("source_uid", -1)))
 	board_.end_batch()
@@ -1862,6 +1873,7 @@ func _wire_events() -> void:
 	events.counted.connect(func(key: String, n: int) -> void: tally[key] = int(tally.get(key, 0)) + n)     # 319
 	# 骨架接自己的那几条（模块与机制各接自己的，见 RunHooks.NAMES）
 	hooks.register(&"player_spec", compile_player)
+	hooks.register(&"battle_player_spec", _compile_player.bind(false, true))
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
 	hooks.register(&"has_buff_tag", has_buff_tag)
@@ -2275,6 +2287,8 @@ func to_dict() -> Dictionary:
 		out["core_encounter"] = core_encounter.duplicate()
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
+	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
+		out["star_core"] = star_core.to_dict()
 	return out
 
 
@@ -2498,6 +2512,8 @@ static func from_dict(
 	s.wallet = Wallet.from_dict(d.get("wallet", {}))
 	s.repair = report
 	var lost: Array = []     # 173：原位放不回的，等地上读回来再安置
+	if d.get("star_core") is Dictionary:
+		s.star_core.restore(d.star_core)
 	s.board = GridInventory.from_dict(d.get("board", {}), p_items, Vector2i.ZERO, lost)
 	s.storage = ItemStash.from_dict(d.get("storage", {}), p_items)
 	for inst in lost:
