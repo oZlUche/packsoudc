@@ -1273,6 +1273,13 @@ const TEXT := {
 	"diff.down": {"zh": "降一级", "en": "One level down"},
 	"diff.up": {"zh": "升一级", "en": "One level up"},
 	"diff.locked": {"zh": "通关一次后开放", "en": "Unlocks once you've cleared it"},
+	# ui/game/pact_plate.gd（466 契约难度铜板）
+	"pact.clear": {"zh": "清空", "en": "Clear"},
+	"pact.now": {"zh": "现在：%s", "en": "Now: %s"},
+	"pact.none": {"zh": "未加", "en": "Not added"},
+	"pact.ladder": {"zh": "每级 %d 点，共 %d 级", "en": "%d point per rank, %d ranks"},
+	"pact.points_tail": {"zh": "（%d 点）", "en": " (%d pt)"},
+	"pact.score": {"zh": "难度 %d 点　计分 ×%s", "en": "Difficulty %d pts · Score ×%s"},
 	# ui/game/challenge_scroll.gd
 	"diff.level_zero": {"zh": "〇", "en": "0"},
 	"diff.affix_hp": {"zh": "+%d%% 敌人生命", "en": "+%d%% Enemy Life"},
