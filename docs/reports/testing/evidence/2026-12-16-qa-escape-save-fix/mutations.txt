@@ -1,0 +1,14 @@
+== ignore_save / test_qa_escape_save exit 1 失败  13 / 37 项断言未通过，另有 0 项未覆盖
+== ignore_save / test_qa_escape_save_ui exit 1 失败  3 / 8 项断言未通过，另有 0 项未覆盖
+== no_restore / test_qa_escape_save exit 1 失败  10 / 37 项断言未通过，另有 0 项未覆盖
+== no_restore / test_qa_escape_save_ui exit 1 失败  3 / 11 项断言未通过，另有 0 项未覆盖
+== no_skill_restore / test_qa_escape_save exit 1 失败  4 / 37 项断言未通过，另有 0 项未覆盖
+== no_skill_restore / test_qa_escape_save_ui exit 0 通过  11 项断言，1 个套件，耗时 6680 ms
+== no_pending_restore / test_qa_escape_save exit 1 失败  12 / 37 项断言未通过，另有 0 项未覆盖
+== no_pending_restore / test_qa_escape_save_ui exit 1 失败  3 / 11 项断言未通过，另有 0 项未覆盖
+== req_only / test_qa_escape_save exit 1 失败  3 / 37 项断言未通过，另有 0 项未覆盖
+== req_only / test_qa_escape_save_ui exit 0 通过  11 项断言，1 个套件，耗时 6909 ms
+== no_ver_check / test_qa_escape_save exit 1 失败  1 / 37 项断言未通过，另有 0 项未覆盖
+== no_ver_check / test_qa_escape_save_ui exit 0 通过  11 项断言，1 个套件，耗时 7198 ms
+== no_reenable / test_qa_escape_save exit 0 通过  37 项断言，1 个套件，耗时 3962 ms
+== no_reenable / test_qa_escape_save_ui exit 1 失败  1 / 8 项断言未通过，另有 0 项未覆盖

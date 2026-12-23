@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_37sep"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5sbor"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_3pqlb"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_q63dk"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_4srud"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_57lxu"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_lnqw5"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="8_uqkmf"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="9_o6fr7"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="10_1jrxt"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="11_4cl5h"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="12_ce74l"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_1qr8a"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_1e1if"]
+
+[sub_resource type="Resource" id="Resource_k2c0p"]
+script = ExtResource("6_57lxu")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[sub_resource type="Resource" id="Resource_nxp61"]
+script = ExtResource("8_uqkmf")
+seconds = 1.6
+
+[sub_resource type="Resource" id="Resource_3u58j"]
+script = ExtResource("10_1jrxt")
+amount = 3.0
+
+[sub_resource type="Resource" id="Resource_isak5"]
+script = ExtResource("12_ce74l")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_loowt"]
+script = ExtResource("13_1qr8a")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_buasr"]
+script = ExtResource("7_lnqw5")
+trigger = SubResource("Resource_loowt")
+cadence = SubResource("Resource_nxp61")
+costs = Array[ExtResource("9_o6fr7")]([SubResource("Resource_3u58j")])
+effects = Array[ExtResource("11_4cl5h")]([SubResource("Resource_isak5")])
+
+[sub_resource type="Resource" id="Resource_vmu4o"]
+script = ExtResource("14_1e1if")
+base_stats = {
+"damage": 12
+}
+rules = Array[ExtResource("7_lnqw5")]([SubResource("Resource_buasr")])
+
+[resource]
+script = ExtResource("5_4srud")
+id = &"elk_king_hoof"
+display_name = "鹿王蹄"
+display_names = {
+"en": "Elk King Hoof"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_k2c0p")
+rarity = 3
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_vmu4o")

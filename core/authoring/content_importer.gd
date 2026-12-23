@@ -637,7 +637,8 @@ static func validate_attached_rules(rules: Array, path: String, report: ImportRe
 		if strict and not (rule.trigger is OnItemFired):
 			report.error(at + ".trigger", "附加规则听的是宿主出手（on_item_fired）；受伤 / 开战这类时机写在道具自己身上")
 		# PET-01：「攒够 N 次」（charge）只数次数、不扣东西，雏鹫跟着伙伴每三下啄一下靠它
-		if rule.costs.any(func(c): return not (c is ChargeCost)):
+		# TAMER-02：「每场最多 N 次」（uses）也只数次数，岩羊羔的五层上限靠它
+		if rule.costs.any(func(c): return not (c is ChargeCost or c is UsesCost)):
 			report.error(at + ".costs", "附加规则不能有消耗 —— 宿主出手已经付过耐力，附带的不再二次扣")
 		if rule.cadence == null:
 			report.error(at + ".cadence", "规则必须有频率（附加规则一般写 always）")
@@ -747,7 +748,7 @@ static var _power_weights: PowerWeights = null
 
 ## 153（作者定）：格挡只来自盾牌 —— 非盾道具的基础属性、信仰加成不许给格挡（error）；自己的规则给自己加固提醒（buff 里的查不了来源）
 static func _validate_block(def: ItemDef, report: ImportReport) -> void:
-	if def.tags.has(BattleStats.SHIELD_TAG):
+	if def.tags.has(BattleStats.SHIELD_TAG) or def.tags.has(&"pet"):     # TAMER-02：宠物的独特效果（幼蟹）可以给格挡，照旧多个来源只取最高
 		return
 	if def.combat != null and (def.combat.base_stats.has(String(BattleStats.BLOCK)) or def.combat.base_stats.has(BattleStats.BLOCK)):
 		report.error("combat.base_stats.block", "「%s」不是盾（没有 shield 标签）：格挡只归盾牌（153）" % def.id)
@@ -958,6 +959,10 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
 		elif not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
 			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件：%s 不是" % def.output)
+	if def.output_count < 1:     # MAP04-D
+		report.error("output_count", "一次至少出 1 件")
+	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
+		report.error("output_count", "一次出好几件只给冶炼（打出来的武器、饰物一次一件）")
 	if def.inputs.is_empty() and def.slots().is_empty():
 		report.error("inputs", "配方至少要一样素材")
 	for key in def.inputs:
@@ -1015,7 +1020,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component"]     # MAP03-D：零件（避雷针）也能打
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -3216,6 +3221,16 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 		var tk: ItemDef = ctx.items.get(def.boss_ticket, null)
 		if tk == null or not tk.is_ticket():
 			report.error("boss_ticket", "'%s' 不是券（得是带 ticket 标签的道具）" % def.boss_ticket)
+	for raw in def.map_drops:     # UNIQUE-01：专属掉落
+		if not ctx.items.is_empty() and not ctx.items.has(StringName(String(raw))):
+			report.error("map_drops", "找不到道具 '%s'" % raw)
+		var row = def.map_drops[raw]
+		if not (row is Dictionary):
+			report.error("map_drops.%s" % raw, "得是 {elite / core: 概率}")
+			continue
+		for k in row:
+			if String(k) not in ["elite", "core"] or float(row[k]) < 0.0 or float(row[k]) > 1.0:
+				report.error("map_drops.%s.%s" % [raw, k], "只认 elite / core，概率 0～1")
 	if def.carry_rule != &"" and not ctx.carry_rules.is_empty() and not ctx.carry_rules.has(def.carry_rule):
 		report.error("carry_rule", "找不到携带规则 '%s'（已知：%s）" % [def.carry_rule, ", ".join(ctx.carry_rules.keys())])
 	if def.encumbrance_rules != &"" and not ctx.encumbrance_rules.is_empty() and not ctx.encumbrance_rules.has(def.encumbrance_rules):

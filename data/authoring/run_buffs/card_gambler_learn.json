@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_learn",
+  "display_name": "赌桌见识",
+  "display_names": {
+    "en": "Table Wisdom"
+  },
+  "tags": [
+    "card_gambler_learn"
+  ]
+}

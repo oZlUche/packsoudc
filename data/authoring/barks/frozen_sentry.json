@@ -1,0 +1,89 @@
+{
+  "id": "frozen_sentry",
+  "lines": [
+    {
+      "key": "open",
+      "text": "……口令？",
+      "texts": {
+        "en": "...Password?"
+      }
+    },
+    {
+      "key": "status",
+      "text": "冰壳外面，有东西。",
+      "texts": {
+        "en": "Something... outside the ice."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "早就不冷了。",
+      "texts": {
+        "en": "I stopped feeling cold long ago."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "化了……别……",
+      "texts": {
+        "en": "Melting... don't..."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "还能流血？",
+      "texts": {
+        "en": "I can still bleed?"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "响了。冰在响。",
+      "texts": {
+        "en": "A crack. The ice is cracking."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲掉了，冰还在。",
+      "texts": {
+        "en": "The armor's gone. The ice stays."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "换岗的人……还没来。",
+      "texts": {
+        "en": "My relief... still hasn't come."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "天亮了吗……",
+      "texts": {
+        "en": "Is it dawn yet..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "手抖成这样，回去吧。",
+      "texts": {
+        "en": "Your hands are shaking. Go home."
+      }
+    },
+    {
+      "key": "win",
+      "text": "渡口，无事。",
+      "texts": {
+        "en": "The ford is quiet."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "终于……换岗了……",
+      "texts": {
+        "en": "Relieved... at last..."
+      }
+    }
+  ]
+}

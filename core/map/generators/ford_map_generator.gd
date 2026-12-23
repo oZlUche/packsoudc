@@ -59,7 +59,8 @@ func shape(cfg: Resource) -> LatticeShape:
 	return s
 
 
-## 中间层（1 ～ [param middle]）里挑 [param n] 层放桥：先把中间层切成 n 段，每段里随机一层，桥不会全挤在一头
+## 中间层（1 ～ [param middle]）里挑 [param n] 层放桥：先把中间层切成 n 段，每段里随机一层，桥不会全挤在一头；
+## 段里还有别的层时，不和上一座桥贴着
 static func pick_bridge_rows(middle: int, n: int, rng: RandomNumberGenerator) -> Array[int]:
 	var out: Array[int] = []
 	for i in n:
@@ -67,5 +68,7 @@ static func pick_bridge_rows(middle: int, n: int, rng: RandomNumberGenerator) ->
 		var lo := 1 + i * middle / n
 		@warning_ignore("integer_division")
 		var hi := (i + 1) * middle / n
+		if not out.is_empty():
+			lo = clampi(out[-1] + 2, lo, maxi(lo, hi))
 		out.append(rng.randi_range(lo, maxi(lo, hi)) if rng != null else lo)
 	return out

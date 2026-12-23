@@ -93,6 +93,8 @@ const SHARED := &"shared"
 @export var fuse_hint: bool = false
 ## 285：打赢核心 BOSS 必掉的券（道具 id，带 `ticket` 标签；高级预设拿它换一套）。空 = 不掉（序章）
 @export var boss_ticket: StringName = &""
+## UNIQUE-01：这张图的精英、首领另外掷一次的专属掉落：道具 id → {"elite": 概率, "core": 概率}（0～1）
+@export var map_drops: Dictionary = {}
 ## 开局直接站在第一个出生点上，不用挑（084：序章只有一条路、一个出生点）
 @export var auto_spawn: bool = false
 ## 不走开局屏（084，作者：序章不要开局页面）：主菜单「新的一局」时只有这一章可选就直接开，角色取这一章列的第一个、种子随机

@@ -10,20 +10,23 @@
 script = ExtResource("1_03a14")
 enemy = &"frost_toad"
 weight = 1.2
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_a5kxx"]
 script = ExtResource("1_03a14")
 enemy = &"ice_spirit"
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_dtyhy"]
 script = ExtResource("1_03a14")
 enemy = &"frost_mane"
+node_types = Array[StringName]([&"battle", &"elite"])
 min_danger = 1
 
 [sub_resource type="Resource" id="Resource_x34s6"]
 script = ExtResource("1_03a14")
 enemy = &"glacier_giant"
-node_types = Array[StringName]([&"elite", &"core"])
+node_types = Array[StringName]([&"elite"])
 
 [sub_resource type="Resource" id="Resource_m0a62"]
 script = ExtResource("1_03a14")
@@ -31,10 +34,39 @@ enemy = &"cave_bear"
 node_types = Array[StringName]([&"elite"])
 
 [sub_resource type="Resource" id="Resource_ksofx"]
+script = ExtResource("1_03a14")
+enemy = &"ice_fisher"
+weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
+
+[sub_resource type="Resource" id="Resource_42r25"]
+script = ExtResource("1_03a14")
+enemy = &"snow_lynx"
+weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
+
+[sub_resource type="Resource" id="Resource_8gbx7"]
+script = ExtResource("1_03a14")
+enemy = &"frozen_sentry"
+weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
+min_danger = 1
+
+[sub_resource type="Resource" id="Resource_o0ite"]
+script = ExtResource("1_03a14")
+enemy = &"white_elk"
+node_types = Array[StringName]([&"core"])
+
+[sub_resource type="Resource" id="Resource_hxrwx"]
+script = ExtResource("1_03a14")
+enemy = &"frost_crown"
+node_types = Array[StringName]([&"core"])
+
+[sub_resource type="Resource" id="Resource_0cytu"]
 script = ExtResource("2_j1iqi")
 common_tags = Array[StringName]([&"armor", &"shield", &"remedy", &"food", &"part"])
 
-[sub_resource type="Resource" id="Resource_42r25"]
+[sub_resource type="Resource" id="Resource_ahfwq"]
 script = ExtResource("4_fod8t")
 type_bonus = {
 "core": 1,
@@ -46,7 +78,7 @@ by_scale = {
 steps_per_tier = 10
 searches_per_tier = 4
 
-[sub_resource type="Resource" id="Resource_8gbx7"]
+[sub_resource type="Resource" id="Resource_vj84q"]
 script = ExtResource("5_sjijy")
 board = Vector2i(5, 3)
 stat_scale = {
@@ -56,7 +88,7 @@ rarity_cap = 1
 weapon_rarity_cap = 0
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_o0ite"]
+[sub_resource type="Resource" id="Resource_j7bkt"]
 script = ExtResource("5_sjijy")
 strength = 1
 item_count = Vector2i(3, 4)
@@ -69,7 +101,7 @@ rarity_cap = 2
 weapon_rarity_cap = 1
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_hxrwx"]
+[sub_resource type="Resource" id="Resource_y64rg"]
 script = ExtResource("5_sjijy")
 strength = 2
 item_count = Vector2i(4, 6)
@@ -82,7 +114,7 @@ bag_count = Vector2i(2, 3)
 weapon_rarity_cap = 2
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_0cytu"]
+[sub_resource type="Resource" id="Resource_e3vsp"]
 script = ExtResource("5_sjijy")
 strength = 3
 item_count = Vector2i(6, 8)
@@ -98,7 +130,7 @@ weapon_rarity_cap = 3
 script = ExtResource("3_x2nv5")
 id = &"frozen_ford"
 display_name = "冰封渡口敌池"
-entries = Array[ExtResource("1_03a14")]([SubResource("Resource_s7vet"), SubResource("Resource_a5kxx"), SubResource("Resource_dtyhy"), SubResource("Resource_x34s6"), SubResource("Resource_m0a62")])
-tiers = Array[ExtResource("5_sjijy")]([SubResource("Resource_8gbx7"), SubResource("Resource_o0ite"), SubResource("Resource_hxrwx"), SubResource("Resource_0cytu")])
-strength_rule = SubResource("Resource_42r25")
-loadout = SubResource("Resource_ksofx")
+entries = Array[ExtResource("1_03a14")]([SubResource("Resource_s7vet"), SubResource("Resource_a5kxx"), SubResource("Resource_dtyhy"), SubResource("Resource_x34s6"), SubResource("Resource_m0a62"), SubResource("Resource_ksofx"), SubResource("Resource_42r25"), SubResource("Resource_8gbx7"), SubResource("Resource_o0ite"), SubResource("Resource_hxrwx")])
+tiers = Array[ExtResource("5_sjijy")]([SubResource("Resource_vj84q"), SubResource("Resource_j7bkt"), SubResource("Resource_y64rg"), SubResource("Resource_e3vsp")])
+strength_rule = SubResource("Resource_ahfwq")
+loadout = SubResource("Resource_0cytu")

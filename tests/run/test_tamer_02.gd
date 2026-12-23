@@ -5,7 +5,10 @@ extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
 const PREFIX := "tamer_02"
-const PETS: Array[StringName] = [&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick"]
+const PETS: Array[StringName] = [&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick",
+	&"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling"]
+## 自己不会先出手的（只跟着伙伴动）：两只凑一起谁也不先动
+const PASSIVE: Array[StringName] = [&"pet_vulture_chick", &"pet_crab_hatchling"]
 const NORMAL: Array[StringName] = [&"card_tamer_litter", &"card_tamer_whistle", &"card_tamer_fed", &"card_tamer_cage"]
 const QUAL: Array[StringName] = [&"card_tamer_lead", &"card_tamer_lone", &"card_tamer_mixed", &"card_tamer_both"]
 
@@ -76,7 +79,7 @@ static func _fires(res: BattleResult, uid: int) -> int:
 	return n
 
 
-## 战报指纹：每件的出手次数与打出的伤害
+## 战报指纹：每件的出手次数、打出的伤害，加上角色得到的护甲
 static func _sig(res: BattleResult) -> String:
 	var rows := {}
 	for ev in res.log:
@@ -85,6 +88,8 @@ static func _sig(res: BattleResult) -> String:
 			rows["f%d" % e.get_int(&"uid")] = int(rows.get("f%d" % e.get_int(&"uid"), 0)) + 1
 		elif e.side == 1 and e.name == BattleEvent.DAMAGE:
 			rows["d%d" % e.get_int(&"uid")] = float(rows.get("d%d" % e.get_int(&"uid"), 0.0)) + float(e.payload.get("amount", 0.0))
+		if e.side == 0 and e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("key", "")) == "armor":
+			rows["armor"] = int(rows.get("armor", 0)) + e.get_int(&"amount")
 	return JSON.stringify(rows, "", true)
 
 
@@ -120,7 +125,7 @@ static func _mutual(rs: RunState, a: StringName, b: StringName) -> Array:
 
 
 static func run_pairs(t: TestCase) -> void:
-	t.begin("TAMER-02 · 宠物两两组合：挨对伙伴格和错开，战报不同（首批四只；三只新幼崽等野兽进 main 再补）")
+	t.begin("TAMER-02 · 宠物两两组合：挨对伙伴格和错开，战报不同（七只）")
 	var got := _start(t)
 	if got.is_empty():
 		return
@@ -128,8 +133,8 @@ static func run_pairs(t: TestCase) -> void:
 	_cards(rs, {})
 	for i in PETS.size():
 		for j in range(i, PETS.size()):
-			if PETS[i] == &"pet_vulture_chick" and PETS[j] == &"pet_vulture_chick":
-				continue  # 两只雏鹫都只跟伙伴的自主出手，谁也不先动
+			if PASSIVE.has(PETS[i]) and PASSIVE.has(PETS[j]):
+				continue
 			var plan := _paired(rs, PETS[i], PETS[j])
 			if plan.is_empty():
 				t.check(false, "%s + %s 找得到挨对的摆法" % [PETS[i], PETS[j]])
@@ -400,3 +405,67 @@ static func run_both(t: TestCase) -> void:
 	t.check(not TamerTame.both_open(rs) and (rs.pending_loot == null or not rs.pending_loot.has_item(int(uids[0]))), "读回来不能再拿")
 	rs.dispose()
 	Support.cleanup(PREFIX)
+
+
+static func run_cubs(t: TestCase) -> void:
+	t.begin("TAMER-02 · 三只新幼崽：占格、不花耐力、说明留空；岩羊 / 飓燕群 / 石壳蟹 5% 掉落，驯兽师打赢能带走")
+	var got := _start(t)
+	if got.is_empty():
+		return
+	var rs: RunState = got[1]
+	for row in [[&"pet_ram_lamb", 2, &"crag_ram"], [&"pet_swift_chick", 1, &"squall_swift"], [&"pet_crab_hatchling", 4, &"shell_crab"]]:
+		var d := rs.items.get_def(row[0])
+		t.check(d != null and d.has_tag(&"pet") and d.description == "" and d.shape.cells.size() == int(row[1]), "%s：宠物、占 %d 格、说明留空" % [row[0], row[1]])
+		t.eq(rs.enemies.enemy(row[2]).loot_chance.get(String(row[0]), 0.0), 0.05, "%s 5%% 掉落" % row[2])
+		t.eq(TamerTame.pup_of(rs.enemies, rs.items, row[2]), row[0], "%s → %s" % [row[2], row[0]])
+		t.eq(d.combat.rules.filter(func(r: AbilityRule) -> bool: return not r.costs.is_empty()).size(), 0, "自己出手不花耐力")
+	_cards(rs, {})
+	# 岩羊羔：每撞一下自己加速 ×1，最多 5 层
+	var lay := _lay(rs, [[&"pet_ram_lamb", Vector2i(0, 0), 0], [&"pet_ember_pup", Vector2i(2, 0), 0]])
+	var res := _fight(rs, 60.0)
+	var lamb: int = (lay[0] as ItemInstance).uid
+	t.eq(_haste_gained(res), 5, "挨着伙伴：加速攒到 5 层为止（撞了 %d 下）" % _fires(res, lamb))
+	_lay(rs, [[&"pet_ram_lamb", Vector2i(0, 0), 0], [&"pet_ember_pup", Vector2i(3, 0), 0]])
+	t.eq(_haste_gained(_fight(rs, 60.0)), 0, "错开：没有加速")
+	# 雏燕：伙伴出手更勤
+	lay = _lay(rs, [[&"pet_swift_chick", Vector2i(0, 0), 0], [&"pet_tusk_piglet", Vector2i(1, 0), 0]])
+	var near := _fires(_fight(rs, 60.0), (lay[1] as ItemInstance).uid)
+	lay = _lay(rs, [[&"pet_swift_chick", Vector2i(0, 0), 0], [&"pet_tusk_piglet", Vector2i(2, 0), 0]])
+	var apart := _fires(_fight(rs, 60.0), (lay[1] as ItemInstance).uid)
+	t.check(near > apart, "雏燕挨着野猪崽：60 秒撞 %d 下，错开 %d 下" % [near, apart])
+	# 幼蟹：格挡 3 与盾取最高；伙伴每自主出手一次 +2 护甲
+	lay = _lay(rs, [[&"pet_crab_hatchling", Vector2i(0, 0), 0], [&"pet_tusk_piglet", Vector2i(2, 0), 0]])
+	res = _fight(rs)
+	t.eq(_armor_gained(res), 2 * _fires(res, (lay[1] as ItemInstance).uid), "野猪崽每撞一下，角色 +2 护甲")
+	t.eq(_dealt(res, (lay[0] as ItemInstance).uid), 0.0, "幼蟹自己不攻击")
+	t.eq(StatMath.to_int(CombatantRuntime.from_spec(rs.compile_player(), 0).stat(BattleStats.BLOCK)), 3, "开战 3 点格挡")
+	_lay(rs, [[&"pet_crab_hatchling", Vector2i(0, 0), 0], [&"pet_tusk_piglet", Vector2i(3, 0), 0]])
+	t.eq(_armor_gained(_fight(rs)), 0, "错开：没有护甲")
+	_lay(rs, [[&"pet_crab_hatchling", Vector2i(0, 0), 0], [&"slit_shield", Vector2i(4, 0), 0]])
+	t.eq(StatMath.to_int(CombatantRuntime.from_spec(rs.compile_player(), 0).stat(BattleStats.BLOCK)), 4, "和狭缝盾（4）一起：取最高的 4，不相加")
+	# 独狼：写给自己的照常，听伙伴、写给伙伴的跳过
+	_lay(rs, [[&"pet_ram_lamb", Vector2i(0, 0), 0]])
+	_cards(rs, {&"card_tamer_lone": 1})
+	t.eq(_haste_gained(_fight(rs, 60.0)), 5, "独狼岩羊羔：当作有伙伴，照样攒 5 层")
+	_lay(rs, [[&"pet_crab_hatchling", Vector2i(0, 0), 0]])
+	t.eq(_armor_gained(_fight(rs)), 0, "独狼幼蟹：没有伙伴出手，不给护甲")
+	rs.dispose()
+	Support.cleanup(PREFIX)
+
+
+static func _haste_gained(res: BattleResult) -> int:
+	var n := 0
+	for ev in res.log:
+		var e := ev as BattleEvent
+		if e.name == BattleEvent.AXIS_SHIFTED and e.side == 0 and String(e.payload.get("axis", "")) == "attack_speed" and not bool(e.payload.get("system", false)):
+			n += e.get_int(&"delta")
+	return n
+
+
+static func _armor_gained(res: BattleResult) -> int:
+	var n := 0
+	for ev in res.log:
+		var e := ev as BattleEvent
+		if e.name == BattleEvent.EFFECT_RESOLVED and e.side == 0 and String(e.payload.get("key", "")) == "armor":
+			n += StatMath.to_int(e.get_int(&"amount"))
+	return n

@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [MERCHANT-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#merchant-02) | 全稿 | claude-1 | `collab/merchant-02-r1` | 已指定，待开工 |
+> | [MERCHANT-02](../collaboration/推进/发布/2026-12-23-内容第十一批.md#merchant-02) | 全稿 | claude-1 | `collab/merchant-02-r1` | 已接手，开工（12-23 20:10 UTC） |
 >
 > 全稿都已接手。
 

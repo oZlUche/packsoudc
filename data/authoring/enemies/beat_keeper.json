@@ -1,0 +1,43 @@
+{
+  "id": "beat_keeper",
+  "display_name": "司拍",
+  "display_names": {
+    "en": "Beat Keeper"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 240,
+    "block": 3
+  },
+  "signature": [
+    "beat_hammer",
+    "brass_plating"
+  ],
+  "item_tags": [
+    "clockwork"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "construct",
+  "bagless": true,
+  "immune_buffs": [
+    "bleed",
+    "poison",
+    "fungal_blood",
+    "scorched_blood"
+  ],
+  "loot_filler": [
+    "brass_gear"
+  ],
+  "signature_only": true
+}

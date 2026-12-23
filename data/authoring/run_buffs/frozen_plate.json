@@ -1,0 +1,27 @@
+{
+  "id": "frozen_plate",
+  "display_name": "反冻",
+  "display_names": {
+    "en": "Frostback"
+  },
+  "tags": [
+    "enemy_trait"
+  ],
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_damage",
+        "landed_only": true
+      },
+      "cadence": {
+        "type": "cooldown",
+        "seconds": 0.5,
+        "use_haste": false,
+        "warm": true
+      },
+      "effects": [
+        "@apply_status_chill"
+      ]
+    }
+  ]
+}

@@ -35,6 +35,7 @@ var star_discount := {}
 var stream_heal := 0
 var brutus_mend := 0
 var brutus_fury := 0
+var streak_pct: Dictionary = {}
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var brutus_weight: Dictionary = {}  # 武器 uid → 开战时实际整数重量（仅压舱合格件）
 var toss: Dictionary = {}
@@ -60,6 +61,9 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+## MARCUS-02【守住阵线】：开着没有、这一场储下的反攻（定点）
+var line_on := false
+var line_store := 0
 var marcus_opening_directions := {}
 var orion := false
 var libra := false
@@ -76,6 +80,7 @@ var gear_discount := 0
 var pet_early: Dictionary = {}
 ## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
 var tamer_lead: Dictionary = {}
+var breakers: Dictionary = {}     # UNIQUE-01（[member CombatantSpec.breakers]）
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
 var stopped_uids: Dictionary = {}
 ## 247：装载格上站着还在供给的东西的件（uid → true；[member CombatantSpec.loads] 的宿主）—— [member AbilityRule.free_when_loaded] 查它
@@ -102,13 +107,23 @@ var mirror: MagusMirror
 ## MAP04-C：菌床母体的复苏；巨像开战称包的档数（-1 = 不是巨像）
 var revive: MotherRevive
 var colossus_load: int = -1
+## MAP05-D：白角鹿王的角卡住；霜冠的冷风
+var elk: ElkAntler
+var frost: FrostCrown
 var clock_vent: ClockVent = null
 ## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
 var thunder: ThunderFall = null
+## 被停住的道具：uid → 停到几时（[ItemHold]）
+var held: Dictionary = {}
+## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
+var beat: BeatClash = null
+var carts: OreCarts = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
 var guardian_reserve_paid: bool = false
+## P07-L1-20：[member CombatantSpec.block_rule]（空 = 原规则，只取最高一层）
+var block_rule: Callable = Callable()
 ## 210：免疫的状态 id（[member CombatantSpec.immune_buffs]）
 var immune_buffs: Array[StringName] = []
 ## 355：灰灯食堂水果的每秒回血（定点）：固定值、按生命上限的比例（0.01 = 1%）。不进属性表，[method settle_regen] 直接加
@@ -119,6 +134,9 @@ var only_damage_type: StringName = &""
 ## 426：元素之躯（[member CombatantSpec.element_body]）；另外两种元素的倍率（定点）
 var element_body: StringName = &""
 var element_body_factor: int = StatMath.ONE
+## P07-L1-07（安德烈乌斯【藏身】）：对方第一次直接命中、过完格挡与护甲后仍要扣的生命，最多抵消这么多（定点）；
+## 抵消一次就清零（抵得比它少也清），全挡、持续伤害不碰它。开战规则设，0 = 没有
+var hit_ward: int = 0
 
 var _merged: StatSet = null
 var _merged_items: Dictionary = {}
@@ -140,6 +158,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.stream_heal = spec.stream_heal
 	rt.brutus_mend = spec.brutus_mend
 	rt.brutus_fury = spec.brutus_fury
+	rt.streak_pct = spec.streak_pct.duplicate()
 	rt.brutus_swing = spec.brutus_swing
 	rt.brutus_weight = spec.brutus_weight.duplicate()
 	rt.toss = spec.toss.duplicate(true)
@@ -156,6 +175,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.hold_rank = spec.hold_rank
 	rt.steady_uids = spec.steady_uids.duplicate()
 	rt.marcus_team = spec.marcus_team.duplicate(true)
+	rt.line_on = spec.marcus_line     # MARCUS-02
 	rt.marcus_opening_directions = spec.marcus_opening_directions.duplicate()
 	rt.orion = spec.orion
 	rt.libra = spec.libra
@@ -167,6 +187,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.gear_discount = spec.gear_discount
 	rt.pet_early = spec.pet_early.duplicate()
 	rt.tamer_lead = spec.tamer_lead.duplicate(true)
+	rt.breakers = spec.breakers.duplicate(true)
 
 	# 把各物品的属性并成一份单位级属性表。
 	# 物品级的乘区已在编译期结算完毕，这里只汇总终值，不再二次相乘。
@@ -212,6 +233,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.base.erase(BattleStats.BLOCK)
 	rt.block_layers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["value"]) > int(b["value"]) or (int(a["value"]) == int(b["value"]) and int(a["uid"]) < int(b["uid"])))
+	rt.block_rule = spec.block_rule     # P07-L1-20
 	rt.undying_sec = StatMath.from_float(spec.undying_sec)     # 093：蛮神 4 级
 	rt.taken_pct = spec.taken_pct     # 395
 	rt.pendulum_cut = spec.pendulum_cut
@@ -225,6 +247,13 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.colossus:
 		rt.colossus_load = spec.colossus_load
 	rt.thunder = ThunderFall.from_spec(spec)
+	if spec.elk_antler >= 0:
+		rt.elk = ElkAntler.attach(spec.elk_antler)
+	if spec.frost_crown:
+		rt.frost = FrostCrown.attach(rt)
+	if spec.beat:
+		rt.beat = BeatClash.new()
+	rt.carts = OreCarts.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
@@ -359,8 +388,10 @@ func aegis_value() -> int:
 	return best
 
 
-## 153：生效的那层格挡（最高；没有层 = 0）
+## 153：生效的那层格挡（最高；没有层 = 0）。P07-L1-20：挂了 [member block_rule] 的单位按它取（马库斯协防：盾组与独立来源取高）
 func block_effective_layer() -> int:
+	if block_rule.is_valid():
+		return maxi(0, int(block_pick().get("value", 0)))
 	return maxi(0, int(block_layers[0]["value"])) if not block_layers.is_empty() else 0
 
 
@@ -401,6 +432,18 @@ func settle_guardian_reserve(ctx: BattleContext = null) -> int:
 	if amount <= 0:
 		return 0
 	return resources.change(key, amount, GuardianReserve.SETTLE_REASON)
+
+
+## P07-L1-20：这一刻实际生效的格挡来源编号（盾组胜出 = 主盾；0 天生；−1 临时；没有层 = −999）。一次受击只记这一个
+func block_uid() -> int:
+	if block_rule.is_valid():
+		return int(block_pick().get("uid", -999))
+	return int(block_layers[0]["uid"]) if not block_layers.is_empty() else -999
+
+
+## P07-L1-20：[member block_rule] 这一刻的完整结果（主盾、副盾折算、其他来源、胜出）；没挂规则 = 空
+func block_pick() -> Dictionary:
+	return block_rule.call(self) if block_rule.is_valid() else {}
 
 
 #region 标准轴
@@ -999,4 +1042,6 @@ func snapshot() -> Dictionary:
 	var out := {"side": side, "resources": resources.snapshot(), "buffs": buff_snap, "axes": axis_snap}
 	if not layers.is_empty():
 		out["block_layers"] = layers     # 153
+		if block_rule.is_valid():
+			out["block_pick"] = block_pick()     # P07-L1-20：回放与面板画主盾、副盾折算、胜出
 	return out

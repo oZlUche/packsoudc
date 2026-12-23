@@ -1,0 +1,47 @@
+{
+  "id": "beat_hammer",
+  "display_name": "拍锤",
+  "display_names": {
+    "en": "Beat Hammer"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "010"
+  ],
+  "rarity": 1,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "two_hand",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 28
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 22.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}
