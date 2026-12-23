@@ -236,6 +236,9 @@ var faith_rerolls := 0
 var faith_skips := 0
 ## 396 第五节：万神院 50 —— 这一局能不能在神坛改信（一次）；能改成哪几位（万神院解锁了的）；改过没有
 var faith_convert := false
+## FACTION-05：万神院【静思】【复诵】到了没有（[StillPick]）
+var faith_still := false
+var faith_late := false
 var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
@@ -2152,6 +2155,8 @@ func _read_faith_access(raw: Variant) -> void:
 	faith_rerolls = maxi(0, int(fa.get("rerolls", 0)))
 	faith_skips = maxi(0, int(fa.get("skips", 0)))
 	faith_convert = bool(fa.get("convert", false))
+	faith_still = bool(fa.get("still", false))
+	faith_late = bool(fa.get("late", false))
 	faith_temples.clear()
 	for g in fa.get("temples", []):
 		faith_temples.append(StringName(String(g)))
@@ -2650,7 +2655,7 @@ func to_dict() -> Dictionary:
 		"skills": skills.to_dict(),
 		"faith_selection": {"selected_id": String(selected_faith)},     # 信仰重构 A：只存选择，有效信仰读档后由棋盘重建
 		"faith_access": {"enabled": faith_enabled, "bless": faith_bless, "xp_bonus": faith_xp_bonus, "opening_extra": opening_extra_choice,
-			"rerolls": faith_rerolls, "skips": faith_skips, "convert": faith_convert,
+			"rerolls": faith_rerolls, "skips": faith_skips, "convert": faith_convert, "still": faith_still, "late": faith_late,
 			"temples": faith_temples.map(func(g: StringName) -> String: return String(g)), "converted": faith_converted},     # 377：只加带默认值的字段，不升版
 		"faith_power": faith_power.to_dict(),     # 372：经验值在局内成长模块里（`modules.level`）；这里只剩没装模块时的后备池
 		"faith_history": faith_power.history_to_array(),     # 104

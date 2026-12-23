@@ -43,11 +43,24 @@
       "value": "society_alchemy"
     },
     {
+      "id": "alchemy_loss_75",
+      "rep": 75,
+      "kind": "boost",
+      "effect": "alchemy_loss",
+      "value": 0.33
+    },
+    {
       "id": "alchemy_loss",
       "rep": 100,
       "kind": "boost",
       "effect": "alchemy_loss",
       "value": 0.25
+    },
+    {
+      "id": "twin_trial",
+      "rep": 100,
+      "kind": "open",
+      "effect": "twin_trial"
     }
   ],
   "gift_every": 25,

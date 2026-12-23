@@ -1605,7 +1605,8 @@ func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
 ## P05-4 单槽刷新（[AffixRefresh]）：付费重抽仓库里 [param uid] 的第 [param at] 位。[param quote] = 玩家看到的报价指纹（[method AffixRefresh.plan]）。
 ## 返回空串 = 已付费、待选已存盘（[member MetaState.process_pending]）；否则原因，什么也没动。
 ## 同一请求再交一次（双击、读档重交）：返回空串，沿用已存待选，不重抽不重扣。存盘失败：钱、尘、锁位、操作号、待选、目标词条回到提交前
-func refresh_affix(uid: int, at: int, quote: String) -> String:
+## FACTION-05：[param twin] = 用上【对照试验】
+func refresh_affix(uid: int, at: int, quote: String, twin := false) -> String:
 	if meta == null:
 		return UiText.t("refresh.no_item")
 	var pend := meta.process_pending
@@ -1615,7 +1616,7 @@ func refresh_affix(uid: int, at: int, quote: String) -> String:
 		return ""
 	var inst := meta.warehouse.get_item(uid)
 	var keep := _refresh_snapshot(inst)
-	var why := AffixRefresh.submit(meta, uid, at, quote, items)
+	var why := AffixRefresh.submit(meta, uid, at, quote, items, ItemAffixes.rules(), twin)
 	if why != "":
 		return why
 	if save_meta():
@@ -1769,12 +1770,12 @@ func _vault_step(step: Callable, got: Array[ItemInstance] = []) -> String:
 
 
 ## P05-4：选「换用新词条」（[param take_new]）或「保留原词条」。核验操作号、物品、快照；写失败回到原待选（留旧不退费、不解锁）
-func choose_refresh(op: int, take_new: bool) -> String:
+func choose_refresh(op: int, take_new: bool, alt := false) -> String:
 	if meta == null:
 		return UiText.t("refresh.no_pending")
 	var inst := AffixRefresh.pending_target(meta)
 	var keep := _refresh_snapshot(inst)
-	var why := AffixRefresh.choose(meta, op, take_new, items)
+	var why := AffixRefresh.choose(meta, op, take_new, items, alt)
 	if why != "":
 		return why
 	if save_meta():
@@ -1790,7 +1791,7 @@ func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
 		if it != null and (it.state.has(AffixRefresh.HOLD_KEY) or it.state.has(AffixRefresh.GUARD_KEY)):
 			holds[it.uid] = {"hold": it.state.get(AffixRefresh.HOLD_KEY), "guard": it.state.has(AffixRefresh.GUARD_KEY), "has": it.state.has(AffixRefresh.HOLD_KEY)}
 	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
-		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds}
+		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds, "perks": meta.commissions.perks.duplicate(true)}
 
 
 func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
@@ -1798,6 +1799,7 @@ func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
 	meta.dust = int(keep["dust"])
 	meta.process_ops = int(keep["ops"])
 	meta.process_pending = keep["pending"]
+	meta.commissions.perks = keep["perks"]
 	if inst != null:
 		inst.state = keep["state"]
 	var holds: Dictionary = keep.get("holds", {})

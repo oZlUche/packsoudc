@@ -44,6 +44,8 @@ signal picked(card_id: StringName)
 signal god_state_changed()
 ## 神的牌当场给了一件道具（药材 / 食材感知、培育、初种采摘、甄选、动物交谈、收获）：作者 12-05 起一律在地上，地图弹窗说给了什么
 signal gifted(inst: ItemInstance, on_ground: bool)
+## FACTION-05：【静思】存着的牌出不了，退回了那次跳过
+signal still_returned(card_id: StringName)
 
 ## 累计经验值（乘过难度系数；小数照留，界面取整）
 var xp: float = 0.0
@@ -67,6 +69,9 @@ var rerolls_used: int = 0
 ## 396：【跳过】用了几次；上一次跳过了，下一次摆牌多一张（用掉就清）
 var skips_used: int = 0
 var removals_used: int = 0
+## FACTION-05【静思】存着的那张（[StillPick]；没存 = 空）、这一局用掉了没有
+var still: Dictionary = {}
+var still_used := false
 ## 到过的最深一环（-1 = 还没记开局那一环）
 var depth_reached: int = -1
 ## 攒着的「下一次搜索多翻一件」
@@ -256,6 +261,7 @@ func convert_faith(old_god: StringName, _new_god: StringName) -> void:
 		god_state[REPICK_BASE] = bases_n
 	offer_ids.clear()
 	offer_qual = false
+	StillPick.refund(self)     # FACTION-05：改信，存着的牌作废，退回跳过
 	level_changed.emit()
 
 
@@ -264,6 +270,7 @@ func _consume(qual: bool) -> void:
 	if KitModule.of(_run) != null:
 		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
 	var mode := _repick_mode()
+	StillPick.on_close(self, not qual and mode == "")     # FACTION-05
 	if mode != "":
 		god_state[mode] = int(god_state[mode]) - 1
 	elif qual and sacrifice_due() > 0:
@@ -407,6 +414,8 @@ func offer() -> Array[StringName]:
 		offer_qual = _next_is_qual()
 		var shun := P07EarthAvoid.exclude(self, false)     # P07-L1-01：本趟暂避，仅这一次发牌有效（没有本趟快照 = 空，原路）
 		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE, false, shun)
+		if not offer_qual and _repick_mode() == "":
+			StillPick.on_drawn(self, shun)     # FACTION-05：上次留的那张
 	var out: Array[StringName] = []
 	for s in offer_ids:
 		out.append(StringName(s))
@@ -517,6 +526,7 @@ func pick(i: int, direction := -1) -> StringName:
 		if not _run.storage.admit(pack):
 			return &""
 		_run.record_source(pack, "launcher")
+	StillPick.on_pick(self, cid)     # FACTION-05
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()
@@ -575,6 +585,7 @@ func reroll() -> bool:
 	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE, false, shun)
 	if held != "":
 		tools.after_reroll(self, held, held_at)
+	StillPick.on_reroll(self)     # FACTION-05
 	level_changed.emit()
 	return true
 
@@ -594,6 +605,7 @@ func remove(i: int) -> bool:
 	removals_used += 1
 	var gone := offer_ids[i]
 	removed.append(gone)
+	StillPick.on_removed(self, gone)     # FACTION-05
 	if rules().card(StringName(gone)).has("character"):
 		offer_ids.remove_at(i)
 		if offer_ids.is_empty():
@@ -839,6 +851,11 @@ func _weight_now(cid: StringName) -> float:
 ## 神的牌给了一件道具（[NatureGifts]）：发 [signal gifted]，界面说一声
 func note_gift(inst: ItemInstance, on_ground: bool) -> void:
 	gifted.emit(inst, on_ground)
+
+
+## 【静思】存着的牌出不了：发 [signal still_returned]，界面说一声
+func note_still(card_id: StringName) -> void:
+	still_returned.emit(card_id)
 
 
 ## 拿牌那一下就要算的：体力上限（开局算一次的数）、攒「下一次搜索」
@@ -1165,10 +1182,15 @@ func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"xp": xp, "picks_done": picks_done, "qual_done": qual_done, "level_seen": level_seen,
+	var out := {"xp": xp, "picks_done": picks_done, "qual_done": qual_done, "level_seen": level_seen,
 		"taken": taken.duplicate(), "removed": removed.duplicate(), "offer": offer_ids.duplicate(), "offer_qual": offer_qual, "draws": draws,
 		"rerolls_used": rerolls_used, "removals_used": removals_used, "skips_used": skips_used, "depth_reached": depth_reached,
 		"pending_searches": pending_searches, "history": history.duplicate(true), "god_state": god_state.duplicate(true)}
+	if not still.is_empty():     # FACTION-05：没用过【静思】的档不多写
+		out["still"] = still.duplicate()
+	if still_used:
+		out["still_used"] = true
+	return out
 
 
 func restore(d: Dictionary) -> void:
@@ -1199,6 +1221,15 @@ func restore(d: Dictionary) -> void:
 	rerolls_used = maxi(0, int(d.get("rerolls_used", 0)))
 	skips_used = maxi(0, int(d.get("skips_used", 0)))     # 396
 	removals_used = maxi(0, int(d.get("removals_used", 0)))
+	still = {}
+	var st: Variant = d.get("still", {})
+	if st is Dictionary and String((st as Dictionary).get(StillPick.CARD, "")) != "":
+		still = {StillPick.CARD: String(st[StillPick.CARD])}
+		if bool((st as Dictionary).get(StillPick.LATE, false)):
+			still[StillPick.LATE] = true
+		if (st as Dictionary).has(StillPick.WAIT):
+			still[StillPick.WAIT] = maxi(0, int(st[StillPick.WAIT]))
+	still_used = bool(d.get("still_used", false))
 	depth_reached = int(d.get("depth_reached", -1))
 	pending_searches = maxi(0, int(d.get("pending_searches", 0)))
 	history.clear()

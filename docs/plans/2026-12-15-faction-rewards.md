@@ -14,6 +14,7 @@
 > | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR，待整合 |
 > | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 已指定，待开工 |
 > | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已指定，待开工 |
+> | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已交 #3169，待合 |
 >
 > 未接：第一节里的双页经册、猎盟和使团，第三节右列。巡礼记归[陈列室](2026-12-23-gallery.md)。
 
