@@ -21,7 +21,7 @@ var _act: Callable     # func(act: StringName, arg: int)
 func setup(run: RunState, act: Callable) -> void:
 	_run = run
 	_act = act
-	add_theme_constant_override("separation", 12)
+	UiTheme.spacing(self, 12)
 	_build()
 
 
@@ -195,7 +195,7 @@ func _landing_row() -> void:
 		b.expand_icon = false
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width", 32)
+		UiTheme.icon_width(b, 32)
 		b.custom_minimum_size = Vector2(64, 72)
 		b.disabled = id not in open
 		line.add_child(b)

@@ -26,7 +26,7 @@ var _act: Callable     # func(act: StringName, arg: int)
 func setup(run: RunState, act: Callable) -> void:
 	_run = run
 	_act = act
-	add_theme_constant_override("separation", 12)
+	UiTheme.spacing(self, 12)
 	_build()
 
 
@@ -142,7 +142,7 @@ func _drawers() -> void:
 		b.name = "Take%d" % i
 		b.icon = ItemPainter.art_of(def, 40.0)
 		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 40)
+		UiTheme.icon_width(b, 40)
 		b.custom_minimum_size = Vector2(172, 56)
 		b.disabled = not StillLoft.can_take(_run)
 		b.tooltip_text = Names.of(def)
