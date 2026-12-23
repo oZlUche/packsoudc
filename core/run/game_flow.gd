@@ -2299,7 +2299,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		Pantheon.note_worship(meta, state.selected_faith)
 	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
-	_grant_messenger(state)     # P06-1：试验开关开着、还没有信使背囊 —— 发一只到地上
+	if settings != null and settings.p06_entrust and state.build_sample:
+		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
+	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上（P06-2A：开了候选来源就不发）
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -2402,7 +2404,7 @@ func open_safe(node: MapNode) -> bool:
 
 
 #region P06-1 信使远程托付
-## 信使背囊的定义 id（试验开关开着时开局发一只，见 [method _grant_messenger]）
+## 信使背囊的定义 id（试验开关开着时开局发一只，见 [method _grant_trial_bags]）
 const MESSENGER_ID := &"messenger_pack"
 ## 整笔做完、存档没写进去（已经退回原样）
 const WHY_SAVE_FAILED := "save_failed"
@@ -2413,23 +2415,59 @@ const WHY_OFF := "off"
 var _gifts: Array[ItemInstance] = []
 
 
-## P06-1：试验开关开着、仓库 / 包架 / 这次带进来的都没有信使背囊，就发一只放到地上（只在开关开着的新局发，存档里没有别的入口）
-func _grant_messenger(state: RunState) -> void:
+## P06 试验开关开着时开局发的包：信使背囊（P06-1）、牺牲匣与旅人的旧背包（P06-2）
+const TRIAL_BAGS: Array[StringName] = [&"messenger_pack", &"sacrifice_box", &"travelers_old_pack"]
+
+
+## P06-1 / P06-2：试验开关开着，[constant TRIAL_BAGS] 里仓库、包架、这次带进来的都还没有的，各发一只放到地上（存档里没有别的入口）。
+## 旧背包带 `unique`：哪儿都没有（[UniqueItems]，另看包架）才发 —— 每档唯一
+func _grant_trial_bags(state: RunState) -> void:
 	if settings == null or not settings.p06_entrust or items == null or state == null or state.storage == null:
 		return
-	var def := items.get_def(MESSENGER_ID)
-	if def == null:
-		return
-	if meta != null and ((meta.rack != null and meta.rack.count_of(MESSENGER_ID) > 0) or meta.warehouse.items().any(func(i): return (i as ItemInstance).def.id == MESSENGER_ID)):
-		return
-	for inst in state._owned_now():
-		if (inst as ItemInstance).def.id == MESSENGER_ID:
-			return
-	var inst := ItemInstance.create(def, 0)
-	inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发本体，结算回收、不能卖
-	if state.storage.insert(inst):
-		state.record_source(inst, "trial")
-		_gifts.append(inst)
+	if P06BagAccess.source_on():
+		return     # P06-2A：关试验配发、开候选来源（信使背囊、牺牲匣靠探索，旧背包到包架领）
+	for id in TRIAL_BAGS:
+		var def := items.get_def(id)
+		if def == null or _owns_def(state, id) or not UniqueItems.can_give(def, meta, state, items):
+			continue
+		var inst := ItemInstance.create(def, 0)
+		inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发本体，结算回收、不能卖
+		if state.storage.insert(inst):
+			state.record_source(inst, "trial")
+			_gifts.append(inst)
+
+
+#region P06-2A 包架领旅人的旧背包
+## 现在能不能领：空串 = 能；否则 [P06BagAccess] 的 WHY_*
+func old_pack_why() -> String:
+	return P06BagAccess.claim_why(meta, items, settings != null and settings.p06_entrust, run != null and not run.is_over())
+
+
+## 领一只旅人的旧背包进包架，和领取记号一起存档；没写进去整笔退回。成了返回空串，否则原因
+func claim_old_pack() -> String:
+	var why := old_pack_why()
+	if why != "":
+		return why
+	var got := P06BagAccess.claim(meta, items)
+	if got.is_empty():
+		return P06BagAccess.WHY_NO_ROOM
+	if not save_meta():
+		P06BagAccess.undo(meta, got)
+		return P06BagAccess.WHY_SAVE_FAILED
+	return ""
+#endregion
+
+
+## 仓库、包架、待置入的棋盘、这一局手上有没有这种东西
+func _owns_def(state: RunState, id: StringName) -> bool:
+	if meta != null:
+		if meta.rack != null and meta.rack.count_of(id) > 0:
+			return true
+		if meta.warehouse.items().any(func(i): return (i as ItemInstance).def.id == id):
+			return true
+		if meta.board != null and meta.board.items().any(func(i): return (i as ItemInstance).def.id == id):
+			return true
+	return state._owned_now().any(func(i): return (i as ItemInstance).def.id == id)
 
 
 ## 地图屏开的时候取走开局给的东西（只给一次）

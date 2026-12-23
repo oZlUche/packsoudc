@@ -83,6 +83,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["roast_meat_0", "roast_meat_1", "roast_meat_2", "roast_meat_3", "roast_meat_4"])
 	# P06-1 信使背囊
 	out.append("messenger_pack")
+	# P06-2 牺牲匣
+	out.append("sacrifice_box")
 	return out
 
 
@@ -112,6 +114,8 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties"]
+## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
+const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"]}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:
@@ -124,7 +128,9 @@ static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> 
 	for f in dir.get_files():
 		if not f.ends_with(".json"):
 			continue
-		var text := FileAccess.get_file_as_string(dir_path.path_join(f))
+		var path := dir_path.path_join(f)
+		var text := FileAccess.get_file_as_string(path)
+		var ok: Array = _ALLOWED_FILES.get(path, [])
 		for id in ids:
-			if text.contains("\"%s\"" % id):
+			if text.contains("\"%s\"" % id) and not ok.has(id):
 				hits.append("%s/%s: %s" % [dir_path, f, id])

@@ -491,6 +491,8 @@ const TEXT := {
 	"tip.bag_contents": {"zh": "　包里每件东西：%s", "en": "  Each item inside: %s"},
 	"tip.bag_target": {"zh": "　包里的%s：%s", "en": "  %s inside: %s"},
 	"tip.bag_amount": {"zh": "数值 %s%d%%", "en": "Values %s%d%%"},
+	"tip.bag_sacrifice": {"zh": "战败时，完整装在匣里的东西送回仓库，匣子消耗（空着也消耗）；同时只有一只生效", "en": "On defeat, items fully inside are sent home and the box is used up (even if empty); only one box works at a time"},     # P06-2
+	"tip.bag_homing": {"zh": "丢在地上或战败，包体自己回包架（里面的东西不保）；每个存档只有一只，不能卖、分解、献祭或当材料", "en": "Left on the ground or lost in defeat, the pack itself returns to your rack (not its contents); one per save, can't be sold, dissolved, offered or used as material"},     # P06-2
 	"tip.bag_entrust_uses": {"zh": "放在背包里时，每趟能远程托付 %d 次，一次一件", "en": "While worn: hand over %d item per run from anywhere"},     # P06-1 信使背囊
 	"act.remote_entrust": {"zh": "远程托付", "en": "Send by messenger"},     # P06-1
 	"entrust_remote.title": {"zh": "信使托付 · 这一趟还剩 %d 次", "en": "Messenger · %d left this run"},
@@ -994,6 +996,27 @@ const TEXT := {
 	"alchemy.loss": {"zh": "折损 %d%%", "en": "Loss %d%%"},
 	"alchemy.loss_tip": {"zh": "魔法师协会声望到 100 后折损降低", "en": "The loss drops at 100 standing with the Mages' Society"},
 	"alchemy.why_locked": {"zh": "%s 锁着", "en": "%s is locked"},
+	"ledger.sacrificed": {"zh": "牺牲匣送回", "en": "Sent home by the box"},     # P06-2
+	"ledger.sacrificed_fmt": {"zh": "%d 件（匣子消耗）", "en": "%d (box used up)"},
+	"ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
+	"ledger.homed_fmt": {"zh": "%d 只", "en": "%d"},
+	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
+	"old_pack.claim": {"zh": "领取旧背包", "en": "Claim Old Pack"},     # P06-2A 包架免费领
+	"old_pack.body": {"zh": "免费领一只%s，每个存档只能领一次。\n丢在地上或战败时，只有包体回到包架，里面的东西不随它返还。", "en": "Take one %s for free, once per save.\nIf it is left on the ground or you are defeated, only the pack returns to the Bag Rack. What is inside does not come back with it."},
+	"old_pack.yes": {"zh": "领取", "en": "Claim"},
+	"old_pack.no": {"zh": "先不领", "en": "Not now"},
+	"old_pack.done": {"zh": "%s已放上包架", "en": "%s is on the Bag Rack"},
+	"old_pack.why_in_run": {"zh": "远征还没结束，回来再领", "en": "Finish the current expedition first"},
+	"old_pack.why_pending": {"zh": "带回来的东西里有一只，先收进包架", "en": "One came back with you. Put it on the Bag Rack first"},
+	"old_pack.why_occupied": {"zh": "它正在别处，领不了第二只", "en": "It is somewhere else right now. You can't take a second"},
+	"old_pack.why_unclear": {"zh": "暂时领不了，领取资格保留", "en": "Can't claim right now. You can still claim it later"},
+	"old_pack.why_no_room": {"zh": "包架放不下，领取资格保留", "en": "No room on the Bag Rack. You can still claim it later"},
+	"old_pack.why_save_failed": {"zh": "没能存档，已经退回原样，领取资格保留", "en": "Couldn't save. Nothing changed and you can still claim it"},
+	"setup.box_note": {"zh": "%s生效：现在能保 %d 件，战败时消耗", "en": "%s active: protects %d item(s) now, used up on defeat"},     # P06-2A 出发前预告
+	"setup.box_empty": {"zh": "当前没有可保护的物品，战败仍会消耗%s", "en": "Nothing to protect right now. The %s is still used up on defeat"},
+	"setup.box_count": {"zh": "现在能保 %d 件，战败时消耗", "en": "Protects %d item(s) now, used up on defeat"},
+	"setup.box_many": {"zh": "棋盘上有 %d 只%s，只有标着 1 的那只生效。", "en": "%d boxes on the board (%s). Only the one marked 1 counts. "},
+	"setup.box_badge": {"zh": "1", "en": "1"},
 	"alchemy.auto": {"zh": "一键炼金", "en": "Auto-dissolve"},
 	"alchemy.auto_tip": {"zh": "先选标签圈范围；跳过锁定、收藏、剧情独有、委托要交的和出征携带的", "en": "Pick a tag first; skips locked, favorites, story items, commission hand-ins and your expedition carry"},
 	"alchemy.skipped": {"zh": "一键跳过 %d 件", "en": "Auto skips %d"},
