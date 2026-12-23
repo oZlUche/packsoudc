@@ -296,11 +296,30 @@ static func note_plain(rec: Dictionary, id: String) -> bool:
 	return true
 
 
+## 06P4 (Codex garden-a2 6): does [param p] keep its own-hand pick standing in chapter [param ch], apart from the pouch?
+## Natural: found this chapter, or the 06S2 piece carried from the chapter before. Ordinary: 06P3 held, found this chapter
+## and one of its first two kinds. Borrowed soil (06S3) and grafting (06S4) never give it. Not read: whether it is still
+## in hand (eating takes it out first; [param counted] was read before)
+static func own_pick(rec: Dictionary, held: Array, p: Dictionary, ch: int) -> bool:
+	var at := int(p.get("ch", 0))
+	match String(p["src"]):
+		SRC_NATURAL:
+			if at == ch:
+				return true
+			var s2: Dictionary = rec.get("s2", {})
+			return held.has("06S2") and at == ch - 1 and int(s2.get("uid", 0)) == int(p.get("uid", -1)) and int(s2.get("from", 0)) == at
+		SRC_PLAIN:
+			return held.has("06P3") and at == ch and plain_first(rec, ch).has(String(p["id"]))
+	return false
+
+
 ## 06P4: experience for eating [param p] (it counted and came by your own hand), 0 = none. Adds to the history
 static func taste(rec: Dictionary, held: Array, p: Dictionary, counted: bool) -> int:
 	if not held.has("06P4") or not counted or not OWN_HAND.has(String(p["src"])):
 		return 0
 	var ch := int(rec.get("chapter", 1))
+	if not own_pick(rec, held, p, ch):
+		return 0     # QA-Gardener-Eligibility (Codex garden-a2 6): borrowed soil and grafting only put it in the pouch
 	var list: Array = tasted(rec, ch).duplicate()
 	var id := String(p["id"])
 	if list.has(id) or list.size() >= int(NUMBERS["p4_max"]):
