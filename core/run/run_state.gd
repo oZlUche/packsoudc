@@ -2167,6 +2167,8 @@ func _wire_faith_power() -> void:
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
 	if character_id == GamblerTable.CHARACTER:
 		vitality.spent_actual.connect(func(delta: int, reason: StringName): GamblerTable.on_spent(self, delta, reason))
+		travel.moved.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, true))
+		travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, false))
 	if character_id == &"brutus":
 		vitality.spent_actual.connect(func(delta: int, reason: StringName):
 			if map != null:

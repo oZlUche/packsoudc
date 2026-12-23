@@ -792,6 +792,8 @@ func _open_confirm(node: MapNode) -> void:
 	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
 	if GamblerPanel.at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
+	if GamblerPanel.hearts_at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.loss_hearts") % GamblerPanel.hearts_at_risk(_run), UiPalette.HP)
 	if not close.is_empty():
 		var given := (close.delivered as Array).size()
 		if given > 0:
@@ -1905,6 +1907,7 @@ func _refresh_hud() -> void:
 		return
 	_refresh_countdown()
 	_hud_host.refresh()
+	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
 
@@ -2530,10 +2533,14 @@ func show_bet(then_to: int = -1) -> bool:
 	_confirm.name = "Bet"
 	var frame := _modal_panel(UiText.t("bet.title"), 24)
 	_confirm.get_child(0).add_child(frame)
-	var panel := GamblerPanel.new(flow)
+	var panel := GamblerPanel.new(flow, true)
 	frame.content.add_child(panel)
 	_bet_seen = int(Gambler.state(_run)["seq"])
 	panel.closed.connect(cancel_extract)
+	panel.look.connect(func(id: int) -> void:
+		cancel_extract()
+		_refresh_hud()
+		_view.focus(id))
 	panel.placed.connect(func() -> void:
 		cancel_extract()
 		_refresh_hud()
