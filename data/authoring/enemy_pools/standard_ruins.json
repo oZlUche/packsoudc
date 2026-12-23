@@ -314,7 +314,6 @@
     },
     {
       "enemy": "spear_charger",
-      "weight": 1.0,
       "kinds": [
         "ruins",
         "depths"

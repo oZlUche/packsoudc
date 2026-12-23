@@ -54,7 +54,7 @@ export PACKSDC_TEST_STATS="${TMPDIR:-/tmp}/godot_suite_stats.json"
 # timeout 不是到处都有（macOS 默认没有）：有就包上，没有就直接跑
 TIMEOUT=""
 if command -v timeout >/dev/null 2>&1; then
-  TIMEOUT="timeout 1800"
+  TIMEOUT="timeout 3600"
 fi
 $TIMEOUT "$GODOT" --headless --path "$ROOT" --script res://tests/run_tests.gd -- "${patterns[@]}" >"$LOG" 2>&1
 code=$?

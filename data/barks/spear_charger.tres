@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_jqbhl"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_q2avw"]
+
+[sub_resource type="Resource" id="Resource_ok6o0"]
+script = ExtResource("1_jqbhl")
+key = &"open"
+text = "站住别动，一下就好！"
+texts = {
+"en": "Hold still, this will be quick!"
+}
+
+[sub_resource type="Resource" id="Resource_rvoi2"]
+script = ExtResource("1_jqbhl")
+key = &"status"
+text = "别、别打断我！"
+texts = {
+"en": "Don't, don't break my charge!"
+}
+
+[sub_resource type="Resource" id="Resource_0038e"]
+script = ExtResource("1_jqbhl")
+key = &"reaction"
+text = "什么东西炸了？"
+texts = {
+"en": "What just went off?"
+}
+
+[sub_resource type="Resource" id="Resource_v0vbo"]
+script = ExtResource("1_jqbhl")
+key = &"armor_break"
+text = "甲没了，枪还在。"
+texts = {
+"en": "Armor's gone. Spear isn't."
+}
+
+[sub_resource type="Resource" id="Resource_jrlvn"]
+script = ExtResource("1_jqbhl")
+key = &"hp_half"
+text = "等等，让我喘口气。"
+texts = {
+"en": "Wait, let me catch my breath."
+}
+
+[sub_resource type="Resource" id="Resource_ywhr8"]
+script = ExtResource("1_jqbhl")
+key = &"hp_low"
+text = "跑不动了……"
+texts = {
+"en": "Can't run any more..."
+}
+
+[sub_resource type="Resource" id="Resource_sayk0"]
+script = ExtResource("1_jqbhl")
+key = &"foe_low"
+text = "再来一下就够！"
+texts = {
+"en": "One more thrust will do!"
+}
+
+[sub_resource type="Resource" id="Resource_xxdqw"]
+script = ExtResource("1_jqbhl")
+key = &"win"
+text = "看，一下就好。"
+texts = {
+"en": "See? Quick."
+}
+
+[sub_resource type="Resource" id="Resource_awsgm"]
+script = ExtResource("1_jqbhl")
+key = &"lose"
+text = "冲早了……"
+texts = {
+"en": "Charged too soon..."
+}
+
+[resource]
+script = ExtResource("2_q2avw")
+id = &"spear_charger"
+lines = Array[ExtResource("1_jqbhl")]([SubResource("Resource_ok6o0"), SubResource("Resource_rvoi2"), SubResource("Resource_0038e"), SubResource("Resource_v0vbo"), SubResource("Resource_jrlvn"), SubResource("Resource_ywhr8"), SubResource("Resource_sayk0"), SubResource("Resource_xxdqw"), SubResource("Resource_awsgm")])
