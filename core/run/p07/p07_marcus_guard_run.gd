@@ -44,9 +44,10 @@ static func shields_of(spec: CombatantSpec) -> Dictionary:
 
 ## 给内核的取格挡规则：每次读格挡时按单位此刻的各层重算（失效、恢复、换层都跟着变）。
 ## 返回 [method P07MarcusGuard.compute] 的结果，另加 `value`（= win，定点）与 `uid`（= win_uid）
-static func rule_for(shields: Dictionary) -> Callable:
+## MARCUS-02：[param heads] = 贴着军功牌的盾（拿了【守纪】才有，[member CombatantSpec.marcus_discipline]）
+static func rule_for(shields: Dictionary, heads: Dictionary = {}) -> Callable:
 	return func(rt: CombatantRuntime) -> Dictionary:
-		var r := G.compute(G.input_from_layers(rt.block_layers, true, shields))
+		var r := G.compute(G.input_from_layers(rt.block_layers, true, shields, {}, {}, heads))
 		r["value"] = int(r["win"])
 		r["uid"] = int(r["win_uid"])
 		return r
@@ -55,7 +56,7 @@ static func rule_for(shields: Dictionary) -> Callable:
 ## 编译完挂上（预览与真打同一条路）。不是马库斯、开关没开：什么也不做，原规则
 static func attach(run: RunState, spec: CombatantSpec) -> void:
 	if spec != null and active(run):
-		spec.block_rule = rule_for(shields_of(spec))
+		spec.block_rule = rule_for(shields_of(spec), spec.marcus_discipline)
 
 
 ## 不挂规则时（其他角色、敌人、关闭对照）这一单位的同一份结果：只按原规则看作「关着协防」算，给预览对照用
@@ -72,7 +73,8 @@ const TEXT := {
 	"note": ["格挡 %s · 原规则 %s", "Block %s · normal rule %s"],
 	"main": ["主盾 %s %s（全额）", "Main shield %s %s (full)"],
 	"second": ["副盾 %s %s → +%s", "Second shield %s %s → +%s"],
-	"seconds": ["副盾合计 %s × 40%% = %s", "Second shields %s × 40%% = %s"],
+	"seconds": ["副盾合计 %s × %s%% = %s", "Second shields %s × %s%% = %s"],
+	"floor": ["守纪保底 %s（贴牌盾 %s × 120%%）", "Discipline floor %s (shield by the Phalera %s × 120%%)"],
 	"group": ["盾组 %s", "Shield group %s"],
 	"other": ["其他来源 %s %s", "Other source %s %s"],
 	"won_group": ["生效：盾组 %s（主盾 %s）", "In effect: shield group %s (main %s)"],
@@ -126,7 +128,9 @@ static func lines(pick: Dictionary, names: Dictionary) -> Array[String]:
 			var row := s as Dictionary
 			out.append(tx("second") % [name_of(int(row["uid"]), row.get("id", &""), names), G.shown(int(row["value"])), G.shown(int(row["part"]))])
 		if (pick.get("seconds", []) as Array).size() > 1:
-			out.append(tx("seconds") % [G.shown(int(pick["second_sum"])), G.shown(int(pick["second_part"]))])
+			out.append(tx("seconds") % [G.shown(int(pick["second_sum"])), int(pick.get("pct", G.SECOND_PCT)), G.shown(int(pick["second_part"]))])
+		if int(pick.get("floor", 0)) > 0:
+			out.append(tx("floor") % [G.shown(int(pick["floor"])), name_of(int(pick.get("floor_uid", -1)), &"", names)])
 		out.append(tx("group") % G.shown(int(pick["group"])))
 	if int(pick.get("other_value", 0)) > 0:
 		out.append(tx("other") % [name_of(int(pick["other_uid"]), pick.get("other_id", &""), names), G.shown(int(pick["other_value"]))])
