@@ -17,6 +17,9 @@ const ICON := 76.0
 var flow: GameFlow = null
 var tip: HoverTip = null
 var _body: VBoxContainer = null
+## VAULT-02 委托寻珍：选着的大类、细类
+var kind := ""
+var sub: StringName = &""
 
 
 func setup(p_flow: GameFlow, p_tip: HoverTip) -> void:
@@ -51,6 +54,10 @@ func refresh() -> void:
 		p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		p.add_child(closing_box(v, choose, INK, 280.0))
 		_body.add_child(p)
+	elif v.rows.is_empty():
+		var p := _seek_paper()
+		if p != null:
+			_body.add_child(p)
 	for i in v.rows.size():
 		_body.add_child(_row(i))
 
@@ -73,7 +80,7 @@ func _head() -> Control:
 	var title := UiTheme.make_label(UiText.t("vault.title"), 28, INK)
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	col.add_child(title)
-	var line := UiTheme.make_label(UiText.t("vault.progress") % [v.value, Vault.PER_CHANCE] + "    " + UiText.t("vault.chances") % v.chances, 20, INK)
+	var line := UiTheme.make_label(UiText.t("vault.progress") % [v.value, v.per_chance] + "    " + UiText.t("vault.chances") % v.chances, 20, INK)
 	line.name = "Progress"
 	col.add_child(line)
 	var left := Vault.PITY - v.dry + 1
@@ -100,7 +107,7 @@ func _head() -> Control:
 ## 一笔闭展的两条去路：各写到手的东西。结算页和宝库页共用
 static func closing_box(v: Vault, on_choose: Callable, ink: Color, width: float) -> VBoxContainer:
 	var c: Dictionary = v.closings[0]
-	var kept := Vault.preview(v.value, int(c["total"]))
+	var kept := v.preview(int(c["total"]))
 	var col := UiTheme.vbox(8)
 	col.name = "ClosingBox"
 	col.add_child(UiTheme.make_wrapped(UiText.t("vault.closing") % int(c["total"]), 18, ink, width))
@@ -166,6 +173,71 @@ func _shape(def: ItemDef) -> Control:
 		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		out.add_child(block)
 	return out
+
+
+## VAULT-02：委托寻珍 —— 一排大类、一排细类（够三种的才有），下面写能找到几种、花几次，右边【委托】
+func _seek_paper() -> Control:
+	var v := flow.meta.vault
+	var kinds := v.seek_kinds(flow.items)
+	if kinds.is_empty():
+		return null
+	if not kinds.has(kind):
+		kind = String(kinds.keys()[0])
+		sub = &""
+	var subs: Dictionary = kinds[kind]["subs"]
+	if not subs.has(sub):
+		sub = &""
+	var p := _paper("Seek")
+	var row := UiTheme.hbox(24)
+	p.add_child(row)
+	var col := UiTheme.vbox(8)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	var title := UiTheme.make_label(UiText.t("vault.seek"), 24, INK)
+	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
+	col.add_child(title)
+	var line := UiTheme.hbox(10)
+	col.add_child(line)
+	for k: String in kinds:
+		line.add_child(_tab("Kind_" + k, UiText.t("vault.kind_" + k), k == kind, choose_kind.bind(k, &"")))
+	if not subs.is_empty():
+		var line2 := UiTheme.hbox(10)
+		col.add_child(line2)
+		line2.add_child(_tab("Sub_", UiText.t("vault.seek_all"), sub == &"", choose_kind.bind(kind, &"")))
+		for s: StringName in subs:
+			line2.add_child(_tab("Sub_" + String(s), UiText.t("vault.sub_" + String(s)), s == sub, choose_kind.bind(kind, s)))
+	var n := int(subs[sub]) if sub != &"" else int(kinds[kind]["n"])
+	var what := UiText.t("vault.sub_" + String(sub)) if sub != &"" else UiText.t("vault.kind_" + kind)
+	var text := UiText.t("vault.seek_line") % [what, n, Vault.SEEK_COST] if n >= Vault.PICKS else UiText.t("vault.seek_few") % [what, n, Vault.SEEK_COST]
+	var note := UiTheme.make_label(text, 18, INK)
+	note.name = "SeekLine"
+	col.add_child(note)
+	var b := UiTheme.make_stone_button(UiText.t("vault.seek_go"), seek, true, Vector2(150, 48), 20)
+	b.name = "SeekGo"
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var why := v.why_not_seek(flow.items, kind, sub)
+	b.disabled = why != ""
+	b.tooltip_text = UiText.t("vault.why_" + why) if why != "" else ""
+	row.add_child(b)
+	return p
+
+
+static func _tab(p_name: String, text: String, on: bool, handler: Callable) -> Button:
+	var b := UiTheme.make_stone_button(text, handler, true, Vector2(104, 40), 18)
+	b.name = p_name
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	return b
+
+
+func choose_kind(k: String, s: StringName) -> void:
+	kind = k
+	sub = s
+	refresh()
+
+
+func seek() -> void:
+	_done(flow.seek_vault(kind, sub), "")
 
 
 func open_times(times: int) -> void:

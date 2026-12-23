@@ -8,6 +8,7 @@
 > | [VAULT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#vault-01) | 入藏、营地宝库、价值权重 | fix-02 | `collab/vault-01-r1` | 待合并（#3141） |
 > | [VAULT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#vault-01) | 入藏、营地宝库、价值权重 | fix-02 | `collab/vault-01-r1` | 已指定，待开工 |
 > | [VAULT-02](../collaboration/推进/发布/2026-12-23-内容第十六批.md#vault-02) | 委托寻珍，门槛降到 2,000 | fix-02 | `collab/vault-02-r1` | 已指定，待开工 |
+> | [VAULT-02](../collaboration/推进/发布/2026-12-23-内容第十六批.md#vault-02) | 委托寻珍，门槛降到 2,000 | fix-02 | `collab/vault-02-r1` | 待合并（#3157） |
 >
 > 未接：战败五五分账（等作者确认）、深层宝库。
 

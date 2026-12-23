@@ -946,10 +946,10 @@ const CaseSizeBar := preload("res://ui/game/case_size_bar.gd")
 ## COLLECTOR-07 调展示柜大小的那一条
 var case_bar: CaseSizeBar
 const Curation := preload("res://core/run/roles/collector_curation.gd")
-## VAULT-01：营地宝库现在累计的零头（宿主给；-1 = 不预览）
-var vault_value := -1:
+## VAULT-01：营地宝库现在累计的零头（宿主给；null = 不预览）
+var vault: MetaState.CollectorVault = null:
 	set(v):
-		vault_value = v
+		vault = v
 		_exhibit_refresh()
 
 
@@ -966,9 +966,9 @@ func _exhibit_refresh() -> void:
 	var w := Curation.case_weight(_run, _run.buff_context().weight_pct)
 	if w.x != w.y:     # COLLECTOR-07【轻装布展】
 		text += " · " + UiText.pick({"zh": "展品负重 %d → %d", "en": "Exhibit weight %d → %d"}) % [w.x, w.y]
-	if vault_value >= 0:
+	if vault != null:
 		var total := int(Exhibit.close_out(_run.board, 0)["total"])
-		var kept := MetaState.CollectorVault.preview(vault_value, total)
+		var kept := vault.preview(total)
 		text += "\n" + UiText.t("vault.stock") % [total, int(kept["chances"]), int(kept["left"])]
 	exhibit_line.text = text
 	if case_bar != null:
