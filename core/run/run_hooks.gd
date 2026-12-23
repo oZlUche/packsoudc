@@ -39,6 +39,8 @@ const NAMES := {
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
+	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
+	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
@@ -178,6 +180,15 @@ func load_level() -> int:
 ## ELITE-01：这一场照哪份敌人内容打。没人接 = 原样
 func enemy_content(content: Dictionary) -> Dictionary:
 	return _at(&"enemy_content").call(content) as Dictionary if has(&"enemy_content") else content
+
+
+## RIDGE-BOSS-02：没人接 = 空
+func snatch_aim() -> String:
+	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
+
+
+func snatch_plan() -> Dictionary:
+	return _at(&"snatch_plan").call() as Dictionary if has(&"snatch_plan") else {}
 
 
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:

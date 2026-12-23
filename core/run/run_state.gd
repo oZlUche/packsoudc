@@ -415,6 +415,8 @@ static func start(
 			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		elif p_chapter.id == FordCore.CHAPTER:
 			FordCore.apply(s, p_difficulty)     # MAP05-D：同上，冰封渡口的两名首领
+		elif p_chapter.id == RidgeCore.CHAPTER:
+			RidgeCore.apply(s, p_difficulty)     # RIDGE-BOSS-02：同上
 		if core_seen is Dictionary:
 			if p_chapter.id == &"clockwork_hourglass":
 				HourglassCore.apply(s, p_difficulty, core_seen)
@@ -1210,12 +1212,23 @@ func compile_player(preview := false) -> CombatantSpec:
 	return _compile_player(preview, false)
 
 
+## RIDGE-BOSS-02：母鹫第一次会抓走哪一件的名字（没得抓 = 空）
+func snatch_aim() -> String:
+	var item := FeatherSnatch.target_of(board)
+	return Names.of_item(item) if item != null else ""
+
+
+## 抓走它之后别的东西差多少（[method FeatherSnatch.plan]；编译都走只读那条，不动这一局）
+func snatch_plan() -> Dictionary:
+	return FeatherSnatch.plan(board, func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
+
+
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
 	return MimicWeapon.learn(content, board, FaithTags.tag_of(active_faith_id()))
 
 
-func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
+func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSpec:
 	var active := active_buff_defs()
 	var sets_on := item_on(Mod08ItemKeys.SETS)     # MOD-10：套装关 = 不给套装修饰与规则（套装统计照旧）
 	# 三元式里的 [] as Array[T] 只给空表定型，整个式子仍是无类型 Array：关套装 / 无 tracker 时赋值报错（QA-Entrust-Coverage#qa-2050）
@@ -1270,6 +1283,7 @@ func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
+	input.adjacency_without = away     # RIDGE-BOSS-02
 	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
 		input.earth_share = P07EarthTrial.shared_grants
 	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
@@ -2210,6 +2224,8 @@ func _wire_events() -> void:
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
+	hooks.register(&"snatch_plan", snatch_plan)
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）

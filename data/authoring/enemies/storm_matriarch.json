@@ -1,0 +1,38 @@
+{
+  "id": "storm_matriarch",
+  "display_name": "雷羽母鹫",
+  "display_names": {
+    "en": "Storm Matriarch"
+  },
+  "strength": 3,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 234,
+    "block": 0.57
+  },
+  "signature": [
+    "matriarch_talon",
+    "matriarch_talon"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_chance": {
+    "storm_core": 1,
+    "thunder_plume": 0.5
+  },
+  "signature_only": true
+}

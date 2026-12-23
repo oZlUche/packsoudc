@@ -94,6 +94,12 @@
       "node_types": [
         "core"
       ]
+    },
+    {
+      "enemy": "storm_matriarch",
+      "node_types": [
+        "core"
+      ]
     }
   ],
   "tiers": [

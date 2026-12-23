@@ -167,11 +167,11 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	var links: Dictionary = {}  # uid -> {uid: true}
 	var social: Array[int] = []     # 参与邻接的：休眠的不给也不收
 	for uid in fighters:
-		if not dormant.has(uid) and not inp.wild:     # 212：魔兽的棋盘不跑邻接
+		if not dormant.has(uid) and not inp.wild and uid != inp.adjacency_without:     # 212：魔兽的棋盘不跑邻接
 			social.append(uid)
 	var attach_pending: Dictionary = {}     # uid -> [[rule, origin], ...]（108：邻居给我挂的规则，第 6 步打包时挂上）
 	var fed: Dictionary = {}     # 148：这一场真的供给了的（魔晶石点亮了法杖）uid -> true，耐久按它扣
-	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith)
+	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without)
 	var fed_list: Array[int] = []
 	for f in fed:
 		fed_list.append(int(f))
@@ -362,7 +362,10 @@ static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName, g
 			trig.source_uids = [item.source_uid] as Array[int]
 	item.rules.append(copy)
 	if origin != &"":
-		item.attached.append({"rule_index": item.rules.size() - 1, "origin": origin})
+		var note := {"rule_index": item.rules.size() - 1, "origin": origin}
+		if giver != 0:
+			note["from"] = giver
+		item.attached.append(note)
 
 
 ## 包只作用于自己**整件**装着的东西。横跨两个包的物品 bag_of() 为空，两边的加成都拿不到 ——
@@ -471,9 +474,10 @@ static func extra_uses_rules(rules: Array[AbilityRule], extra: int) -> Array[Abi
 ##
 ## 连结是**对称**的 —— 「我给你加成」和「你给我加成」都算连着。
 ## 非对称会让内容作者踩坑：把配件贴在武器旁边，却只有一边听得见对方出手。
+## [param without] 那件当不在（RIDGE-BOSS-02；它自己已不在 [param fighters] 里）
 static func _apply_adjacency(
 	board: GridInventory, fighters: Array[int], stats: Dictionary, links: Dictionary,
-	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?"
+	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0
 ) -> Dictionary:
 	for uid in fighters:
 		var holder := board.get_item(uid)
@@ -489,6 +493,7 @@ static func _apply_adjacency(
 			)
 			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
 				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
+			receivers.erase(without)     # 名额不让给别人：它只走开几秒
 			for other in receivers:
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
@@ -504,6 +509,7 @@ static func _apply_adjacency(
 			var providers := _lit_neighbors(
 				board, holder, profile.receive_cells, profile.receive_filter, [] as Array[StringName], active_faith, true
 			)
+			providers.erase(without)
 			if profile.has_receive():
 				for other in providers:
 					if stats.has(other):
@@ -539,7 +545,7 @@ static func _apply_adjacency(
 			if r != null:
 				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty()):
 					continue     # 175：换型也一样，轮到它那一下才换；补充五：施加元素也是，轮到它那一下才施加
-				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id])
+				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id, other])
 	return loads
 
 

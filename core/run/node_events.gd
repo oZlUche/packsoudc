@@ -718,6 +718,8 @@ func pending_battle_node() -> MapNode:
 func pending_battle_spec() -> CombatantSpec:
 	var spec := EnemyKit.spec_of(hooks.enemy_content(pending_battle.get("content", {})), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
 	ColossusWeigh.weigh(spec, hooks.load_level())     # MAP04-C：战前读数按此刻负重称，和开战那一下同一个函数
+	if spec != null and spec.snatcher:
+		spec.snatch_aim = hooks.snatch_aim()     # RIDGE-BOSS-02
 	return spec
 
 
@@ -1013,6 +1015,8 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	var me: CombatantSpec = hooks.battle_player_spec()
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
+	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
+		me.snatch_plan = hooks.snatch_plan()
 	hooks.before_battle(me, enemy, type)
 	if me.brutus_burn:
 		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
