@@ -8,7 +8,9 @@ var _modules_tab: Button
 
 var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
+var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
 var _pace_btn: Button = null
+var _earth_trial_btn: Button = null
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -129,9 +131,14 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_debug_btn)
 		_pace_btn = StoneChip.toggle("信力记录", _flip.bind(&"faith_pace_shown"))     # 301：结算页左下角那一行
 		dev.add_child(_pace_btn)
+		_earth_trial_btn = StoneChip.toggle("大地试摆入口", _flip.bind(&"earth_trial"))     # P07-0 试验开关：万神院页给「免费试摆」
+		dev.add_child(_earth_trial_btn)
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
+		dev.add_child(_wrapped("P06 托付试验：新局发一只信使背囊到地上，背包里右键它可以远程托付一件。关掉后原来的托付和已交出的照旧。", 12, UiPalette.DIM, 500))
+		_p06_btn = StoneChip.toggle("P06 托付试验", _flip.bind(&"p06_entrust"))
+		dev.add_child(_p06_btn)
 		dev.add_child(_wrapped("战斗日志：每场战斗的内部日志（逐条、带时间）与战斗记录写进 user://battle_logs，只留最近 %d 场。可在开发工具的「战斗播放」中查看。" % BattleArchive.KEEP, 12, UiPalette.DIM, 500))
 		var row := _hbox(8)
 		_trace_btn = StoneChip.toggle("战斗日志", toggle_battle_trace)
@@ -399,6 +406,9 @@ func _refresh() -> void:
 	refresh_display()
 	if _sfx != null:
 		_sfx.set_text(UiText.t("settings.sfx_volume") % roundi(flow.settings.sfx_volume * 100.0))
+	if _p06_btn != null:
+		_p06_btn.set_pressed_no_signal(flow.settings.p06_entrust)
+		_p06_btn.text = "P06 托付试验：%s" % ("开" if flow.settings.p06_entrust else "关")
 	if _tooltip_btn != null:
 		_tooltip_btn.set_pressed_no_signal(flow.settings.node_tooltips_preview)
 		_tooltip_btn.text = "节点浮窗预览：%s" % ("开（不管章节）" if flow.settings.node_tooltips_preview else "关（按章节：第二章开）")
@@ -410,6 +420,8 @@ func _refresh() -> void:
 		_trace_btn.text = "战斗日志：%s" % ("开" if flow.settings.battle_trace else "关")
 	if _debug_btn != null:
 		_debug_btn.set_pressed_no_signal(flow.settings.debug_mode)
+		if _earth_trial_btn != null:
+			_earth_trial_btn.set_pressed_no_signal(flow.settings.earth_trial)
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
