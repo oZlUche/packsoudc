@@ -40,7 +40,6 @@ const NAMES := {
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
-	&"root_cells": "根须规则（MAP06-B）：背包里此刻有几格根须（MAP06-C 会走的树桩开战按它得护甲）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
@@ -190,7 +189,7 @@ func prepare_foe(foe: CombatantSpec) -> void:
 		_at(&"prepare_foe").call(foe)
 
 
-## MAP06-C：背包里有几格根须。没人接（没有根须规则的图）= 0
+## MAP06-C：背包里有几格根须。MAP06-B 的根须规则登记；没人接（没有根须规则的图）= 0
 func root_cells() -> int:
 	return maxi(0, int(_at(&"root_cells").call())) if has(&"root_cells") else 0
 

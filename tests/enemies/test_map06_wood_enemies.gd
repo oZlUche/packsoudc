@@ -53,7 +53,7 @@ static func run_stump(t: TestCase) -> void:
 	if not rs.hooks.has(&"root_cells"):
 		FoePrepare.apply(rs, ask)
 		t.eq(ask.trick_value, 0, "没人登记根须 = 0")
-		rs.hooks.register(&"root_cells", func() -> int: return 4)
+		rs.hooks._fns[&"root_cells"] = func() -> int: return 4     # 真的那一条由 MAP06-B 登记
 	FoePrepare.apply(rs, ask)
 	t.eq(ask.trick_value, rs.hooks.root_cells(), "背包里几格就是几格")
 	rs.dispose()
