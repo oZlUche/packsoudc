@@ -33,7 +33,18 @@
     {
       "enemy": "cave_bear",
       "node_types": [
-        "elite",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "elder_tree",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "hive_bear",
+      "node_types": [
         "core"
       ]
     },

@@ -39,6 +39,8 @@ static func external_sources(items: ItemDatabase, enemies: EnemyDatabase, chapte
 		var ch := ContentPaths.load_asset("chapters", String(ch_id)) as ChapterDef
 		if ch == null:
 			continue
+		if ch.root_rule != null:     # MAP06-E：背包里的老根换来的
+			_add(out, ch.root_rule.knot_item, "roots", String(ch_id), 1.0)
 		var kinds := {}
 		var carried := {}
 		var s0: RunState = null

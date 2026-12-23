@@ -1081,6 +1081,13 @@ const TEXT := {
 	"snatch.aim": {"zh": "。现在会先抓%s", "en": ". First to go now: %s"},
 	"snatch.grab": {"zh": "母鹫俯冲下来，抓走了%s", "en": "The matriarch dives and carries off %s"},
 	"snatch.back": {"zh": "%s落回了原位", "en": "%s drops back into place"},
+	"snare.intel": {"zh": "枝条：每 %d 秒缠住你四周空格最多的武器，使它停 %d 秒；一样多时缠伤害高的，四周没有空格的缠不到", "en": "Branches: every %d s, snares your weapon with the most empty cells around it for %d s (the harder hitter on a tie); a weapon with no empty cell around it can't be reached"},
+	"snare.aim": {"zh": "。现在会先缠%s", "en": ". First to be snared now: %s"},
+	"snare.hold": {"zh": "枝条缠住了%s，停 %d 秒", "en": "Branches snare %s, halting it for %d s"},
+	"snare.mark": {"zh": "枝条", "en": "Snare"},
+	"hive.intel": {"zh": "蜂群：生命每掉一成放出一群蜂，每群每秒造成 %s 点固定伤害，直到战斗结束；【灼伤】或火焰攻击命中它时赶走一群，每秒最多一群", "en": "Swarms: every tenth of its HP lost lets out a swarm that deals %s fixed damage each second for the rest of the fight; Burn or a fire attack hitting it drives one off, at most one per second"},
+	"hive.out": {"zh": "蜂巢里飞出 %d 群蜂，现在有 %d 群", "en": "%d swarm(s) burst from the hive, %d in the air"},
+	"hive.driven": {"zh": "火赶走一群蜂，还剩 %d 群", "en": "Fire drives off a swarm, %d left"},
 	"snatch.miss": {"zh": "母鹫俯冲下来，什么也没抓到", "en": "The matriarch dives and finds nothing to take"},
 	"mimic.intel": {"zh": "学你最左上那把武器：现在是%s，每 %s 秒一下，伤害 %d；词条、附魔和邻接它学不会", "en": "Copies your top-left weapon: now %s, every %s s for %d damage; affixes, enchants and adjacency are beyond it"},
 	"mimic.intel_own": {"zh": "学你最左上那把武器；你没带武器，它用自己的长剑", "en": "Copies your top-left weapon; you carry none, so it keeps its own longsword"},
@@ -1275,6 +1282,7 @@ const TEXT := {
 	"meter.type_heal_cut": {"zh": "阻止的恢复", "en": "Healing denied"},
 	"meter.times": {"zh": "%s ×%d", "en": "%s ×%d"},
 	"meter.fx.thunder": {"zh": "落雷", "en": "Thunderfall"},
+	"meter.fx.hive_swarm": {"zh": "蜂群", "en": "Bee swarm"},
 	"meter.fx.ice_crack": {"zh": "冰裂", "en": "Cracking ice"},
 	"meter.fx.ore_cart": {"zh": "矿车", "en": "Ore cart"},
 	"meter.fx.ReflectDamage": {"zh": "反伤", "en": "Reflect"},
@@ -2006,6 +2014,8 @@ const TEXT := {
 	"root.free": {"zh": "不花倒计时", "en": "No countdown cost"},
 	"root.pull": {"zh": "拔掉", "en": "Pull"},
 	"root.pull_all": {"zh": "全部拔掉", "en": "Pull All"},
+	"root.keep": {"zh": "留着", "en": "Keep"},     # MAP06-E 修枝刀：这一片不自动收
+	"root.unkeep": {"zh": "不留了", "en": "Stop Keeping"},
 	"root.busy": {"zh": "现在拔不了", "en": "You can't pull roots now"},
 	"root.no_time": {"zh": "倒计时不够了", "en": "Not enough time left"},
 	"root.readonly": {"zh": "这份存档只能看", "en": "This save is read-only"},
@@ -2892,6 +2902,8 @@ const TEXT := {
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
 	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
 	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
+	"tip.pruning_knife": {"zh": "拔根须不花倒计时；一片里有 3 格老根就自动收成根结", "en": "Pulling roots costs no countdown; a patch with 3 old roots is gathered into a Root Knot by itself"},     # MAP06-E 修枝刀
+	"tip.living_band": {"zh": "每打赢一场，往旁边的空格长一格（%d/%d），撤离后缩回一格", "en": "Grows into an empty cell beside it after each win (%d/%d); shrinks back to one cell when you extract"},     # MAP06-E 活根环
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.need_same_tempo": {"zh": "两边各挨着一件武器，而且原本的出手间隔相差不到 0.3 秒时，两件都%s", "en": "With a weapon on each side whose base intervals differ by less than 0.3s, both gain %s"},

@@ -178,7 +178,6 @@ static func _pulling(t: TestCase, c: TestSupport.Content) -> void:
 	var f := _start(c)
 	var rs := f.run
 	var bag := _clear(rs)
-	var m := RootModule.of(rs)
 	var row := bag.filter(func(p: Vector2i) -> bool: return p.y == bag[0].y)
 	t.check(row.size() >= 3, "一行够三格")
 	_grow(rs, row.slice(0, 3), 6)
@@ -193,9 +192,9 @@ static func _pulling(t: TestCase, c: TestSupport.Content) -> void:
 	t.check(not f.pull_roots(row[0]) and f.last_roots["reason"] == "gone", "没有根须的格拔不了")
 	_grow(rs, [row[0]], 0)
 	t.check(not f.pull_roots() and rs.board.root_cells().size() == 1, "要花行动钟时不能一次拔光")
-	m.tool_free = func() -> bool: return true
+	rs.board.try_add(ItemInstance.create(rs.items.get_def(RootModule.KNIFE)))
 	clock = rs.travel.clock.total
-	t.check(f.pull_roots(row[0]) and rs.travel.clock.total == clock, "接上修枝刀就不花行动钟")
+	t.check(f.pull_roots(row[0]) and rs.travel.clock.total == clock, "带着修枝刀就不花行动钟")
 	_grow(rs, [row[0]], 0)
 	f.screen = GameFlow.Screen.SHOP
 	t.check(not f.pull_roots(row[0]), "不在地图上不能拔")

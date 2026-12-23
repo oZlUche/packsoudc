@@ -433,6 +433,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
 		var hot := Fuel.hot(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
+	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
+		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
+	if LivingBand.held(inst):     # MAP06-E 活根环
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的

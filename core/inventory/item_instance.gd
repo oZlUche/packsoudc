@@ -398,6 +398,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
+	LivingBand.restore(inst)     # MAP06-E：长开的活根环
 	if inst.state.has("case_dims") and found.bag_exhibit:
 		preload("res://core/inventory/case_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):
