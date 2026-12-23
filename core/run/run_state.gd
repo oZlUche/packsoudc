@@ -2337,6 +2337,7 @@ func _wire_events() -> void:
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): MerchantRoute.on_moved(self, i.to_id))     # ROLE-MERCHANT-01：交货 / 货没了     # MOD-276：进了点 = 落位，揭示这一圈
 	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: MerchantCards.on_shop(self, n, s))     # MERCHANT-02【熟客】
+	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: MerchantMarket.attach(self, n, s))     # TRADE-01
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包

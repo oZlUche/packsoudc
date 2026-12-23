@@ -3813,7 +3813,7 @@ func merchant_detour() -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.detour(run)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	if recorder != null:
 		recorder.record(run)
 	save()
@@ -3827,7 +3827,7 @@ func merchant_pass() -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.pass_core(run)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	_flush()
 	return ""
@@ -3839,7 +3839,7 @@ func merchant_abandon(n: int = -1) -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.abandon(run, n)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	return ""
 
@@ -3850,7 +3850,7 @@ func merchant_pick(n: int, far: bool) -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.pick_dest(run, n, far)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	return ""
 

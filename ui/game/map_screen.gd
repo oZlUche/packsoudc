@@ -263,6 +263,9 @@ func _sync_station() -> void:
 			else:     # MERCHANT-02【挑终点】还没挑
 				tags[two[0]] = MerchantRoute.tx("dest_near")
 				tags[two[1]] = MerchantRoute.tx("dest_far")
+		var wants := MerchantMarket.labels(_run)     # TRADE-01：看见过的店想要什么
+		for id in wants:
+			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
 		tags.merge(ShrineFire.labels(_run))
@@ -2410,6 +2413,9 @@ func node_tip_text(id: int) -> String:
 	if tip_def != null:
 		var heard := UiText.t("shop.intel_node") % Names.of(tip_def)
 		stash = heard if stash == "" else stash + "\n" + heard
+	var wants := String(MerchantMarket.labels(_run).get(id, ""))     # TRADE-01
+	if wants != "":
+		stash = wants if stash == "" else stash + "\n" + wants
 	var clue := parcel_tip(id)     # P06-4 r2：结案标记
 	if clue != "":
 		stash = clue if stash == "" else stash + "\n" + clue
