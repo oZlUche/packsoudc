@@ -301,6 +301,14 @@ cards = {
 "card_carry": {
 "kind": "explore"
 },
+"card_collector_annex": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展示柜最大可以调到7×7，还能继续加宽、加高。在背包里调整大小。",
+"weight": 80
+},
 "card_collector_catalog": {
 "after": "card_collector_opening",
 "character": "collector",
@@ -310,6 +318,41 @@ cards = {
 "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
 "weight": 85
 },
+"card_collector_column": {
+"after": "card_collector_annex",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "展示柜的最大宽度+1，最多到棋盘边。",
+"weight": 65,
+"when": "collector_column"
+},
+"card_collector_demo": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，也把自己的材质算进战斗组合。它们照常战斗，不计入展柜估值。",
+"weight": 85
+},
+"card_collector_handbook": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "依次开放三种展览。武备展：武器、盾牌各1件，金币+20%。百工展：零件2件、工艺品1件，金币和经验各+15%。自然展：自然物3件，经验+30%。",
+"weight": 100
+},
+"card_collector_light": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展示柜里的展品总重依次降低50%、75%、100%。取出来就恢复原重。",
+"weight": 90
+},
 "card_collector_opening": {
 "character": "collector",
 "kind": "explore",
@@ -317,6 +360,41 @@ cards = {
 "qual": true,
 "role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
 "weight": 95
+},
+"card_collector_pass": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过对手：普通敌人60金，精英180金。对首领和猎手无效。离开时归还。",
+"weight": 100
+},
+"card_collector_regular": {
+"after": "card_collector_pass",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。",
+"weight": 75
+},
+"card_collector_row": {
+"after": "card_collector_annex",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "展示柜的最大高度+1，最多到棋盘边。",
+"weight": 65,
+"when": "collector_row"
+},
+"card_collector_tour": {
+"character": "collector",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "依次开放两种展览。远行展：补给1件、材料2件，金币+20%。猎获展：野兽部位2件，金币+15%，经验+10%。",
+"weight": 85
 },
 "card_crit_chance": {
 "kind": "stat",

@@ -65,6 +65,9 @@ var demo_flow: GameFlow = null
 ## P04「试试留空」重看入口（构筑小样新局才有）
 var demo_button: StoneChip = null
 var _canvas: Control
+## COLLECTOR-07 收藏家的展柜那几行，摆在右栏角色卡下面（别的角色 null）
+var exhibit: VBoxContainer = null
+const EXHIBIT_W := 440.0
 var _font: Font = null
 var _spec: Dictionary = {}
 ## 385：石框（画在 [member _canvas] 底下）；没图 null
@@ -105,6 +108,9 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		panel.strip.use_stone()     # 385：三枚属性签换浅石小格
 	panel.hold_nine()     # 255 补充一：棋盘坐进九格宽的位子，窗不随棋盘宽窄变
 	_canvas.add_child(panel)
+	exhibit = panel.detach_exhibit(EXHIBIT_W)
+	if exhibit != null:
+		_canvas.add_child(exhibit)
 
 	var ch := run.character
 	nameplate = Nameplate.new().setup(Names.of(ch) if ch != null else UiText.t("battle.me"), "", Nameplate.character_face(ch.id) if ch != null else null,
@@ -314,6 +320,11 @@ func _layout() -> void:
 		body_board.position = Vector2(right_x + BODY_GAP, float(plate.get("y", 78)) - 18.0)
 		body_board.size = body_board.custom_minimum_size
 		right_x += body_width()
+	if exhibit != null:
+		var under := card.position.y + card.get_combined_minimum_size().y
+		if body_board != null:
+			under = maxf(under, body_board.position.y + body_board.size.y)
+		exhibit.position = Vector2(col_x, under + CARD_GAP)
 	if favor != null:
 		favor.position = Vector2(right_x + FAVOR_GAP, float(plate.get("y", 78)))
 		favor.size = Vector2(FavorPanel.W, maxf(favor.custom_minimum_size.y, want.y - favor.position.y - 30.0))

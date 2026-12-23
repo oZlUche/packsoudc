@@ -112,6 +112,9 @@ func open(payload: Dictionary) -> void:
 	_inv.setup(flow.run, font)
 	_inv.ground_exit_notice = UiText.t("pre.no_drop")     # 249：开战前不丢东西（「不参战」照旧）
 	_right.add_child(_inv)
+	for line in [_inv.exhibit_line, _inv.combo_list]:
+		if line != null:
+			UiTheme.label(line, 12, UiTheme.INK)     # 铜底上灰字看不清
 	BoardFrame.around(_inv.board_view, PLAYER_FRAME)
 	_inv.hold_nine()     # 255 补充一：面板按九格定宽，窄的棋盘居中
 	_right.add_child(_strip_gap())
@@ -188,6 +191,11 @@ func open(payload: Dictionary) -> void:
 		_shop_btn.name = "PrivateShopKey"
 		_shop_btn.tooltip_text = UiText.t("role.private_shop_tip")
 		buttons.add_child(_shop_btn)
+		# COLLECTOR-07：贵宾通行证 —— 普通战斗、精英付钱绕行（证没带在柜外、钱不够就灰着写原因）
+		if Curation.detour_offered(flow.run):
+			_detour_btn = _button(Curation.detour_label(flow.run), func(): detour(), 14)
+			_detour_btn.name = "CollectorDetour"
+			buttons.add_child(_detour_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -207,6 +215,8 @@ func open(payload: Dictionary) -> void:
 	foot.add_child(mirror)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
+	if flow.run.wallet != null:
+		flow.run.wallet.changed.connect(_on_wallet)
 	var belt := BeltModule.of(flow.run)
 	if belt != null:
 		belt.changed.connect(_refresh_belt)
@@ -338,6 +348,9 @@ func ambush_button() -> Button:
 	return _ambush_btn
 
 
+const Curation := preload("res://core/run/roles/collector_curation.gd")
+
+
 ## COLLECTOR-03：叫随行商人。返回空串 = 开了
 func private_shop() -> String:
 	return flow.open_private_shop()
@@ -350,6 +363,19 @@ func private_shop_button() -> Button:
 ## 136：按「溜走」。返回空串 = 溜了
 ## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
 var _detour_btn: Button = null
+
+
+func _on_wallet(_balance: int, _delta: int, _reason: StringName) -> void:
+	_refresh_pass()
+
+
+## 整理背包、花了钱之后重看一眼：通行证在不在柜外、钱够不够
+func _refresh_pass() -> void:
+	if _detour_btn == null or not Curation.is_collector(flow.run):
+		return
+	var why := Curation.detour_reason(flow.run)
+	_detour_btn.disabled = why != ""
+	_detour_btn.tooltip_text = why if why != "" else Curation.detour_tip()
 var _pass_btn: Button = null
 
 
@@ -366,7 +392,7 @@ func detour() -> String:
 	if _detour_btn == null or _detour_btn.disabled:
 		return MerchantRoute.reason_text(MerchantRoute.X_NOT_DETOUR)
 	_detour_btn.disabled = true
-	var why := flow.merchant_detour()
+	var why := flow.collector_detour() if Curation.is_collector(flow.run) else flow.merchant_detour()
 	if why != "":
 		_detour_btn.disabled = false
 	return why
@@ -452,6 +478,7 @@ func _show_remedy() -> void:
 
 
 func _refresh() -> void:
+	_refresh_pass()
 	var player_spec := flow.run.compile_player(true) if flow.run != null else null
 	_remedy.visible = player_spec != null and RemedyPolicy.available(player_spec)
 	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)

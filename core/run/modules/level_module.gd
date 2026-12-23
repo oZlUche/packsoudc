@@ -813,6 +813,8 @@ func _apply_now(cid: StringName) -> void:
 		god_state["miracle_last"] = Miracle.apply(_run)     # 388 日神【奇迹】
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
+	if cid == &"card_collector_pass":
+		preload("res://core/run/roles/collector_curation.gd").grant_pass(_run)     # COLLECTOR-07：借来的通行证落地
 	if god() == &"nature":
 		NatureCyclePerk.on_pick(self, cid)
 	if god() == &"earth":

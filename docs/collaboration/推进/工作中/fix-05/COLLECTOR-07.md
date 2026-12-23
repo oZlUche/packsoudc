@@ -5,4 +5,4 @@
 - 认领时间：2026-12-23 20:27 UTC
 - 起点：main a9d4cd8fe，认领后并入 `collab/collector-04-r1`（#3102）
 - 分支：`collab/collector-07-r1`，PR 指向 main，由整合线程合并
-- 状态：已认领，开工
+- 状态：已交付，PR 指向 main，等整合线程合并
