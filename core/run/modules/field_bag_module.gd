@@ -163,7 +163,7 @@ func choices(bag: ItemInstance) -> Array[Dictionary]:
 		FieldBags.MAP:
 			var seen := {}
 			for id_ in fork()["unknown"]:
-				var way := direction_text(int(fork()["at"]), int(id_))
+				var way := direction_of(_run, int(fork()["at"]), int(id_))
 				seen[way] = int(seen.get(way, 0)) + 1
 				out.append({"label": UiText.t("field.map_act") % (way if seen[way] == 1 else "%s %d" % [way, seen[way]]), "run": look.bind(bag, int(id_))})
 		FieldBags.PRAYER:
@@ -270,11 +270,11 @@ func look(bag: ItemInstance, node_id: int) -> bool:
 	return true
 
 
-## 从岔口看过去的方向（八向）；没有布局坐标时用点号
-func direction_text(from: int, to: int) -> String:
-	if not _run.map_positions.has(from) or not _run.map_positions.has(to):
+## 从一个地点看过去的方向（八向）；没有布局坐标时用点号
+static func direction_of(run: RunState, from: int, to: int) -> String:
+	if not run.map_positions.has(from) or not run.map_positions.has(to):
 		return str(to)
-	var v: Vector2 = _run.map_positions[to] - _run.map_positions[from]
+	var v: Vector2 = run.map_positions[to] - run.map_positions[from]
 	return UiText.t("field.dir_%d" % posmod(roundi(v.angle() / (PI / 4.0)), 8))
 #endregion
 

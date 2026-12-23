@@ -53,6 +53,8 @@ static func refused_notice(inv: ItemContainer, uid: int) -> String:
 	var inst := inv.get_item(uid) if inv != null else null
 	if inst != null and inst.is_staked():
 		return UiText.t("notice.staked") % Names.of(inst.def)
+	if FoldedGoods.held(inst):
+		return UiText.t("pack.folded_stays")
 	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_staked(uid):
 		return UiText.t("notice.staked_bag")
 	if inst != null and inst.is_pinned() and not inst.is_anchored():

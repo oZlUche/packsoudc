@@ -237,6 +237,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(haul_lines(inst, board).map(EffectRows.mark))     # BAG-HAUL-01
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(FieldBags.rule_line(inst.def))     # BAG-FIELD-01
+	if PackBags.kind_of(inst.def) != "":
+		lines.append(PackBags.rule_line(inst.def))     # BAG-PACK-02
 	var flesh := flesh_line(inst)
 	if flesh != "":
 		lines.append(flesh)
@@ -396,7 +398,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if ItemErosion.count(inst) > 0:     # 320 A9：侵蚀层数 —— 坏消息放后面
 		lines.append("[color=#%s]%s[/color]" % [DANGER_HEX, ItemErosion.line(inst)])
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("erosion.item_help")])
-	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
+	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var honor := {}
 	if def.growth != null and def.growth.runs_on_honor():

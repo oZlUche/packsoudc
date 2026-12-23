@@ -129,8 +129,7 @@ func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
 		return
 	sealed.clear()
 	var safe := SafeModule.of(run)
-	if safe != null:
-		for item in run.board.items():
-			if safe.is_sealed(item.uid):
-				sealed[item.uid] = true
+	for item: ItemInstance in run.board.items():
+		if FoldedGoods.held(item) or (safe != null and safe.is_sealed(item.uid)):     # BAG-PACK-02：折着的不供星轨
+			sealed[item.uid] = true
 	compile_into(input, run, commit, 0.0)
