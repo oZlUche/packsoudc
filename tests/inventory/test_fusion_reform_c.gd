@@ -94,7 +94,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
-		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
+		"res://data/authoring/enemies/snow_lynx.json: snow_down",
+		"res://data/authoring/commissions/legion_mine_haul.json: rootsilver_ore", "res://data/authoring/commissions/legion_mine_settle.json: rootsilver_ore"]     # COMM-01：委托要的货，不发
 
 
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
