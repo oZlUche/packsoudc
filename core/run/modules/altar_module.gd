@@ -249,7 +249,7 @@ func bless_step() -> void:
 	var cands: Array[ItemInstance] = []
 	for raw in board.items():
 		var inst := raw as ItemInstance
-		if inst != null and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
+		if inst != null and not inst.is_staked() and Blessings.variant_of(_run.items, inst.def.id, def.id) != null:
 			cands.append(inst)
 	if cands.is_empty():
 		return

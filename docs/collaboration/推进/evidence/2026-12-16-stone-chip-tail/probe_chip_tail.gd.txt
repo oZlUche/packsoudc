@@ -1,0 +1,45 @@
+## 探针：石签刚好最小宽时，平时（常规体）有没有把末尾的词裁掉。小、大号各一行，左起平时签、选中签、开关行
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script res://zz_probe_chip_tail.gd -- <输出.png>
+extends CliTool
+
+var _frames := 0
+var _out := "user://chip_tail.png"
+
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		_out = args[0]
+	root.size = Vector2i(560, 130)
+	UiTheme.install()
+	var bg := ColorRect.new()
+	bg.color = Color("d8cfbd")
+	bg.size = Vector2(560, 130)
+	root.add_child(bg)
+	var rows := VBoxContainer.new()
+	rows.position = Vector2(12, 12)
+	rows.add_theme_constant_override("separation", 10)
+	root.add_child(rows)
+	for size_id in ["small", "large"]:
+		UiTheme.set_text_size(StringName(size_id))
+		UiTheme.refresh()
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		rows.add_child(line)
+		for item in [["只缺 1", false], ["只缺 1", true], ["先 1 层后 10 层", false]]:
+			var b: StoneChip = StoneChip.make(item[0], func() -> void: pass)
+			b.set_pressed_no_signal(item[1])
+			line.add_child(b)
+		var tg: StoneChip = StoneChip.toggle("只缺 1", func() -> void: pass)
+		tg.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		line.add_child(tg)
+
+
+func tick(_delta: float) -> bool:
+	_frames += 1
+	if _frames < 8:
+		return false
+	root.get_texture().get_image().save_png(_out)
+	print("已保存截图: %s" % _out)
+	finish(0)
+	return true

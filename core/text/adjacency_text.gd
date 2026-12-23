@@ -47,7 +47,10 @@ static func rule_phrase(rule: AbilityRule) -> String:
 static func grant(adj: AdjacencyProfile) -> String:
 	if adj == null or not adj.has_grant():
 		return ""
-	return UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
+	var line: String = UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
+	if adj.grant_limit > 0:
+		line += UiText.t("tip.adj_grant_limit") % adj.grant_limit     # HOUR-ITEM-01
+	return line
 
 
 ## 受益句：主语是自己 ——「挨着盾时 护甲 +5」；不止一个受益格写「每挨着一件盾 护甲 +5」（点亮几格得几份）

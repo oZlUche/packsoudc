@@ -1,0 +1,47 @@
+===== slotsqa（检验线原探针原样，本分支复跑）
+
+created=2 ok=true
+created=1 ok=true
+use report=0 A=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 remains=false
+slot=2 B=""
+restart B=""
+load report=0 A=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 remains=false
+load B=true
+slot=2 B=""
+restart B=""
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'nope'
+bad write=0 before=true text="" after=false
+menu A=999 write=false target=2 ui=false slot=1 funds=999
+restart A=111
+menu A=999 write=false target=1 ui=true slot=1 funds=999
+restart A=111
+direct same active=true save=true loaded=true retained=false active=true
+exit=0
+===== button（检验线原探针原样，本分支复跑）
+
+blocked target=1 buttons=2 before=999 disk=111 slot=1
+slot=1 screen=9 now=999
+restart A=111
+blocked target=2 buttons=2 before=999 disk=111 slot=1
+slot=1 screen=12 now=999
+restart A=111
+normal target=1 buttons=2 before=999 disk=999 slot=1
+slot=1 screen=9 now=999
+restart A=999
+normal target=2 buttons=2 before=999 disk=999 slot=1
+slot=2 screen=9 now=222
+restart A=999
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 79 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 3 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== kept（检验线原探针原样，本分支复跑）
+
+write=0
+readonly=0 hash=497ca26b67786c26a6ff747d4081188bc41a5a829911133e8685b73c94831945
+load=0 notice=存档修复：进行中的那一局因版本更新作废，带着的东西已放回仓库 retained=false hash=
+load=1 notice= retained=false hash=
+restore=0
+writable notice= remains=false
+exit=0

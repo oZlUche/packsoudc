@@ -266,3 +266,11 @@ static func run_batch_1126(t: TestCase) -> void:
 	t.check(zs >= 4 and zs <= 5, "收式：10 秒里每 2 秒一次按清零结算（残心 %d 次）" % zs)
 	t.eq(_mech(fin, "skill_reset"), 0, "收式不是真清零")
 	t.check(int(_combo(fin)[0]) >= 10, "层数不丢（最高 %d 层）" % int(_combo(fin)[0]))
+	# 408（作者 12-12）：战记把收式那一击标出来（这把武器这一下的第一行行首）
+	var marked := 0
+	for ln in BattleNarrator.lines(fin, ["我", "敌"], [{}, {}]):
+		if BattleNarrator.plain(ln).contains(UiText.t("log.finish")):
+			marked += 1
+	t.eq(_mech(fin, SkillMomentum.FINISH_KEY), zs, "每次收式记一笔（%d）" % zs)
+	t.eq(marked, zs, "战记里标了 %d 行" % marked)
+	t.eq(_mech(BattleSim.run(_me({"zanshin": 1}), _dummy(), _rng(2), 10.0), SkillMomentum.FINISH_KEY), 0, "没拿收式不标")

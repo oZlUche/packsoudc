@@ -11,12 +11,27 @@ const LATER: Array[StringName] = [&"insulated_sleeve_2", &"insulated_sleeve_3", 
 	&"lab_case_2", &"lab_case_3", &"lab_case_4", &"map_folder_2", &"map_folder_3", &"map_folder_4",
 	&"prayer_pouch_2", &"prayer_pouch_3", &"prayer_pouch_4", &"twin_sack_2", &"twin_sack_3", &"twin_sack_4",
 	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick",
-	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick"]
+	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
+	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve"]
 
 
 static func hold_later(items: ItemDatabase) -> void:
 	for id in LATER:
 		items._defs.erase(id)
+
+
+## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
+const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
+
+
+static func route_chapter(chapter: ChapterDef) -> ChapterDef:
+	var copy: ChapterDef = chapter.duplicate()
+	var by_type := chapter.chapter_events.duplicate(true)
+	for type in by_type:
+		for id in LATER_EVENTS:
+			(by_type[type] as Dictionary).erase(id)
+	copy.chapter_events = by_type
+	return copy
 
 
 ## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：

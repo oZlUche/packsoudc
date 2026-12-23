@@ -300,8 +300,11 @@ static func enchant(token: ItemInstance, token_from: ItemContainer, to: ItemCont
 	var ench: Variant = token.state.get(Forge.KEY, null)
 	if not (ench is Dictionary) or (ench as Dictionary).is_empty():
 		return false
-	if token_from != null and token_from.has_item(token.uid):
-		token_from.remove(token.uid)
+	# QA-Enchant-Replay：给了来源 = 铸牌得真在那儿、是同一件、摘得下来，才写武器；不在（已消耗、错源、重复提交）一律拒绝、两边不动。
+	# 来源为空 = 拖拽手持（已离开容器），照旧
+	if token_from != null:
+		if token_from.get_item(token.uid) != token or token_from.remove(token.uid) == null:
+			return false
 	weapon.state[Forge.KEY] = (ench as Dictionary).duplicate(true)
 	to.touch()
 	return true

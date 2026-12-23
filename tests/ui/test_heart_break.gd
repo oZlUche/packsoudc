@@ -48,3 +48,34 @@ static func frame_heart_break(t: TestCase, root: Window) -> void:
 		t.check(hb.is_queued_for_deletion(), "自己摘掉")
 	HeartBreak.owed = 0
 	stage.queue_free()
+
+
+## 12-14：动画中途体力条没了（离开地图）：直接收尾，不再画（以前落点变成 0 大小，心缩到不到 1 像素时引擎报三角化 ERROR）
+static func frame_heart_break_target_lost(t: TestCase, root: Window) -> void:
+	t.begin("劈心：中途落点没了就收尾，不画亚像素的心")
+	HeartBreak.owed = 0
+	var run := RunState.new()
+	run.vitality = Vitality.new(5)
+	var stage := Control.new()
+	stage.size = Vector2(1280, 800)
+	root.add_child(stage)
+	var w: Control = load(VITALITY).new()
+	w.run = run
+	stage.add_child(w)
+	w.refresh()
+	run.vitality.spend(2, &"battle_lost")
+	HeartBreak.owed = 2
+	var hb := HeartBreak.play_on(stage, w)
+	t.not_null(hb, "欠着：放")
+	if hb != null:
+		t.check(hb.target_alive(), "体力条在：落点在")
+		hb._set_t(HeartBreak.POP_SEC + HeartBreak.SLASH_SEC)
+		w.free()
+		t.check(not hb.target_alive(), "体力条释放了：落点没了")
+		hb._set_t(HeartBreak.total_sec() - 0.01)
+		t.eq(HeartBreak.owed, 0, "落点没了：欠的全落下")
+		t.eq(hb._index, -1, "不再画")
+		t.check(hb.is_queued_for_deletion(), "自己摘掉")
+		t.is_null(hb._tween, "计时停了")
+	HeartBreak.owed = 0
+	stage.queue_free()

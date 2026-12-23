@@ -16,6 +16,8 @@ var view: InventoryView = null
 var cycles: Dictionary = {}
 ## 157：uid → 亮到几秒（回放时刻）
 var _flash: Dictionary = {}
+## uid -> 亮多久（秒）
+var _flash_sec: Dictionary = {}
 ## 157：亮过几次（测试看：跳转时一次都不该有）
 var flashes: int = 0
 ## 175：轮读的法杖 uid → 下一下读第几颗（1 起），格子左上角标罗马数字（第一下出手之前不标）
@@ -63,6 +65,14 @@ func shorten_cycle(uid: int, previous_ready: float, ready_at: float) -> void:
 	queue_redraw()
 
 
+## 落雷：正在走的那条冷却往后推 [param by] 秒
+func delay_cycle(uid: int, at: float, by: float) -> void:
+	var current: Array = cycles.get(uid, [])
+	if not current.is_empty() and float(current[1]) >= at:
+		cycles[uid] = [float(current[0]) + by, float(current[1]) + by, current[2]]
+		queue_redraw()
+
+
 ## 175：轮读的法杖下一下读第几颗（[param next] 0 起，一轮 [param count] 颗）；一轮只有一颗不标
 func note_step(uid: int, next: int, count: int) -> void:
 	if count <= 1:
@@ -72,15 +82,16 @@ func note_step(uid: int, next: int, count: int) -> void:
 	queue_redraw()
 
 
-## 157：一件出手了（或它的规则触发了）：从 [param at] 起亮 [constant FLASH_SEC] 秒
-func flash(uid: int, at: float) -> void:
+## 157：一件出手了（或它的规则触发了）：从 [param at] 起亮 [param sec] 秒
+func flash(uid: int, at: float, sec: float = FLASH_SEC) -> void:
 	flashes += 1
-	_flash[uid] = at + FLASH_SEC
+	_flash[uid] = at + sec
+	_flash_sec[uid] = sec
 	queue_redraw()
 
 
 func flashing(uid: int) -> bool:
-	return _flash.has(uid) and now < float(_flash[uid]) and now >= float(_flash[uid]) - FLASH_SEC
+	return _flash.has(uid) and now < float(_flash[uid]) and now >= float(_flash[uid]) - float(_flash_sec[uid])
 
 
 func progress_of(uid: int) -> float:

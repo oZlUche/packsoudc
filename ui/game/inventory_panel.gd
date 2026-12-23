@@ -164,9 +164,25 @@ func _try_fuse_hint() -> bool:
 const Bundle = preload("res://core/run/scavenger_bundle.gd")
 
 
+## QA-Shop-Stack：同种能叠、但有一摞没成交（商店里他的货、你拿着没付的、你放上秤的）—— 不叠也不顶替，弹回去说一句
+func _stack_veto(held: ItemInstance, other: ItemInstance) -> String:
+	if ItemStack.can_merge(held, other) and not (_fusable(held) and _fusable(other)):
+		return UiText.t("shop.no_stack")
+	if Forge.is_token(held) and Forge.accepts(other) and not (_usable(held) and _usable(other)):
+		return UiText.t("shop.no_use")     # QA-Shop-Enchant：没成交的铸牌、武器不能附魔
+	return ""
+
+
+## QA-Shop-Use：这件能不能拿来用（吃、附魔）：商店过滤许、店也说已成交
+func _usable(inst: ItemInstance) -> bool:
+	return _fusable(inst) and not ShopSession.blocks(_run, inst.uid)
+
+
 func _fuse_partner(held: ItemInstance, other: ItemInstance) -> bool:
-	if Bundle.can_join(_run, held, other) or ItemStack.can_merge(held, other):
-		return true     # 大地结晶：同种的拖到一起叠成一摞
+	if Bundle.can_join(_run, held, other):
+		return true
+	if ItemStack.can_merge(held, other):
+		return _fusable(held) and _fusable(other)     # 大地结晶：同种的拖到一起叠成一摞（QA-Shop-Stack：没成交的也不许叠）
 	var crafting := CraftingModule.of(_run)
 	return crafting != null and crafting.home_of(other.uid) != null and _fusable(held) and _fusable(other) and crafting.partner_ok(held, other)
 
@@ -200,6 +216,15 @@ func _build() -> void:
 		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
 		left.add_child(exhibit_line)
+		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
+		combo_list.name = "ComboList"
+		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
+		left.add_child(combo_list)
+		var exhibit_lv := LevelModule.of(_run)
+		if exhibit_lv != null:
+			exhibit_lv.picked.connect(func(_id): _exhibit_refresh())
+			exhibit_lv.god_state_changed.connect(_exhibit_refresh)
 		_run.board.changed.connect(_exhibit_refresh)
 		visibility_changed.connect(_exhibit_refresh)
 		_exhibit_refresh()
@@ -225,20 +250,27 @@ func _build() -> void:
 	_drag.items_displaced.connect(_on_displaced)
 	_drag.grab_refused.connect(func(uid: int): _hint_text(DragLayer.refused_notice(_run.board, uid)))     # 207 / 255
 	# 314：合成只有一种 —— 拿起一件、拖到能合的那件上松手、确认（拿起时能合的那几件标小锤）
+	_drag.fuse_refused.connect(_hint_text)     # 317 U01；QA-Shop-Stack / Enchant 的拦截也说在这
+	_drag.fuse_veto = _stack_veto
 	var crafting := CraftingModule.of(_run)     # 101：合成是一局的模块
 	if crafting != null:
 		crafting.done.connect(_on_crafted)
 		_drag.fuse_partner = _fuse_partner
-		_drag.fuse_refused.connect(_hint_text)     # 317 U01
 		_drag.fuse_drop = func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void:
 			if Bundle.join(_run, held, home, target, target_home):
 				return
 			if ItemStack.can_merge(held, target):
-				ItemStack.merge(held, home, target, target_home)     # 叠上就完，不用确认
+				if _fusable(held) and _fusable(target):     # QA-Shop-Stack：松手这一刻再核一遍归属
+					ItemStack.merge(held, home, target, target_home)     # 叠上就完，不用确认
+				else:
+					_hint_text(UiText.t("shop.no_stack"))
 				return
 			ask_fuse_items(held, home, target, target_home, ghost)
 	# 175 第三批：铸牌压到武器上放手 = 附魔（任何格子容器里都行；铸牌已经拿在手上）
 	_drag.enchant_drop = func(token: ItemInstance, grid: GridInventory, weapon_uid: int) -> bool:
+		if not _usable(token) or not _usable(grid.get_item(weapon_uid)):     # QA-Shop-Enchant：松手这一刻再核一遍
+			_hint_text(UiText.t("shop.no_use"))
+			return false
 		return InventoryService.enchant(token, null, grid, weapon_uid)
 	# 084：停在道具上的悬浮说明（名、稀有度、标签、效果、武器的冷却与 DPS、槽）
 	tip = HoverTip.new()
@@ -724,6 +756,41 @@ func _exhibit_refresh() -> void:
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
 	exhibit_line.text = text
+	if combo_list != null:
+		combo_list.text = combo_text(_run)
+		combo_list.visible = combo_list.text != ""
+
+
+const Catalog := preload("res://core/run/roles/collector_catalog.gd")
+## COLLECTOR-02 展柜旁的组合列表：只列已亮的和差一件就亮的（其余收起来），拖动、放下时跟着变
+var combo_list: Label
+
+
+static func combo_text(run: RunState) -> String:
+	var lit: Array[String] = []
+	var near: Array[String] = []
+	var sep := UiText.pick({"zh": "、", "en": ", "})
+	for row in Catalog.board_rows(run):
+		var shown := Catalog.combo_name(String(row["key"]))
+		if bool(row["lit"]):
+			var ups: Array[String] = []
+			var b: Dictionary = row["boosts"]
+			for m in b:
+				if int(b[m]) > 0:
+					ups.append("%s+%d" % [ItemMaterials.name_of(StringName(String(m))), int(b[m])])
+			if not ups.is_empty():
+				shown += UiText.pick({"zh": "（%s）", "en": " (%s)"}) % sep.join(ups)
+			if bool(row["needs_weapon"]):
+				shown += UiText.pick({"zh": "（缺少柜外武器）", "en": " (needs a weapon outside the case)"})
+			lit.append(shown)
+		else:
+			near.append(shown)
+	var lines: Array[String] = []
+	if not lit.is_empty():
+		lines.append(UiText.pick({"zh": "已亮：", "en": "Active: "}) + sep.join(lit))
+	if not near.is_empty():
+		lines.append(UiText.pick({"zh": "差一件：", "en": "One short: "}) + sep.join(near))
+	return "\n".join(lines)
 
 
 const Patch := preload("res://core/run/scavenger_patch.gd")

@@ -179,6 +179,8 @@ func set_basis(v: int) -> void:
 ## QA-Entrust-Gift：这一局配发的东西（值 = 配发来源，如 "trial"）。结算时回收本体，不入账、不能卖
 const ISSUED_KEY := "issued"
 const LOCKED_KEY := "locked"
+## GAMBLER-03：赌徒押在桌上的（还在棋盘上占格计重，但不参战、不能卖、不能用、离不开棋盘）
+const STAKED_KEY := "staked"
 
 
 ## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
@@ -186,8 +188,19 @@ func is_issued() -> bool:
 	return String(state.get(ISSUED_KEY, "")) != ""
 
 
+func is_staked() -> bool:
+	return bool(state.get(STAKED_KEY, false))
+
+
+func set_staked(on: bool) -> void:
+	if on:
+		state[STAKED_KEY] = true
+	else:
+		state.erase(STAKED_KEY)
+
+
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
+	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键
@@ -235,7 +248,7 @@ const BENCHED_KEY := "benched"
 
 ## 标了「不参战」吗
 func is_benched() -> bool:
-	return bool(state.get(BENCHED_KEY, false))
+	return bool(state.get(BENCHED_KEY, false)) or is_staked()
 
 
 ## 标 / 取消「不参战」
