@@ -1,0 +1,79 @@
+MOD-628 fix-01 r1 · 基线 32052fc55 · Godot 4.7.1
+
+godot --headless --path . --script res://tests/run_tests.gd -- /test_mod_628_hp_once.gd
+  通过 37 项断言，1 个套件；去掉 combatant_runtime.gd 修复后 22 项失败
+
+bash tools/test.sh（快速档，超时临时改 3600，未提交）
+通过  63494 项断言，474 个套件，耗时 1709473 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+
+检验线原脚本复跑（代码 2298ef478，脚本出处见简报第 4 节，退出 0）
+
+## qa_c629
+CASE 0 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_near
+BATTLE 13 compiled=1600000 hp=[160, 160] duration=102000 won=false
+STEP 3->13 elite clock=1 near=0 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 near=35.0 cash=0 vit=1 visited=false
+STEP 12->11 rest clock=3 near=70.0 cash=0 vit=1 visited=false
+BATTLE 21 compiled=2300000 hp=[230, 230] duration=96000 won=false
+STEP 11->21 battle clock=4 near=0 cash=0 vit=0 visited=true
+CASE 2 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_near
+BATTLE 13 compiled=1600000 hp=[160, 160] duration=102000 won=false
+STEP 3->13 elite clock=1 near=0 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 near=35.0 cash=0 vit=1 visited=false
+STEP 12->11 rest clock=3 near=70.0 cash=0 vit=1 visited=false
+STEP 11->12 event clock=4 near=70.0 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=5 near=105.0 cash=0 vit=1 visited=false
+STEP 11->12 event clock=6 near=105.0 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=7 near=140.0 cash=0 vit=1 visited=false
+BATTLE 21 compiled=3000000 hp=[300, 300] duration=120000 won=false
+STEP 11->21 battle clock=8 near=0 cash=0 vit=0 visited=true
+DONE
+
+## qa_c638
+CASE 0 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_wane
+EAT { "steps": 5, "stats": { &"max_hp": 15.0, &"max_stamina": 40.0 } } remains=false hp=1750000
+BATTLE sat=5 food=[{ "id": "roast_meat_0", "left": 5, "steps": 5, "mult": 1.0, "fruit": false }] node=13 compiled=1750000 hp=[175, 175] duration=120000 won=false
+STEP 3->13 elite clock=1 sat=4 fed=true food=[{ "id": "roast_meat_0", "left": 4, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 sat=3 fed=true food=[{ "id": "roast_meat_0", "left": 3, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+STEP 12->11 rest clock=3 sat=2 fed=true food=[{ "id": "roast_meat_0", "left": 2, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+BATTLE sat=2 food=[{ "id": "roast_meat_0", "left": 2, "steps": 5, "mult": 1.0, "fruit": false }] node=21 compiled=1750000 hp=[175, 175] duration=80000 won=false
+STEP 11->21 battle clock=4 sat=1 fed=true food=[{ "id": "roast_meat_0", "left": 1, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=0 visited=true
+CASE 2 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_wane
+EAT { "steps": 5, "stats": { &"max_hp": 15.0, &"max_stamina": 40.0 } } remains=false hp=1750000
+BATTLE sat=5 food=[{ "id": "roast_meat_0", "left": 5, "steps": 5, "mult": 1.0, "fruit": false }] node=13 compiled=1750000 hp=[175, 175] duration=120000 won=false
+STEP 3->13 elite clock=1 sat=4 fed=true food=[{ "id": "roast_meat_0", "left": 4, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 sat=3 fed=true food=[{ "id": "roast_meat_0", "left": 3, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+STEP 12->11 rest clock=3 sat=2 fed=true food=[{ "id": "roast_meat_0", "left": 2, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=false
+STEP 11->12 event clock=4 sat=2 fed=true food=[{ "id": "roast_meat_0", "left": 1, "steps": 5, "mult": 1.0, "fruit": false }] hp=1750000 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=5 sat=1 fed=true food=[] hp=1600000 cash=0 vit=1 visited=false
+STEP 11->12 event clock=6 sat=1 fed=true food=[] hp=1600000 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=7 sat=0 fed=false food=[] hp=1600000 cash=0 vit=1 visited=false
+BATTLE sat=0 food=[] node=21 compiled=1600000 hp=[160, 160] duration=72000 won=false
+STEP 11->21 battle clock=8 sat=0 fed=false food=[] hp=1600000 cash=0 vit=0 visited=true
+CASE 2 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_wane
+EAT { "steps": 11, "stats": { &"max_hp": 20.0, &"max_stamina": 260.0, &"regen_stamina": 13.0 } } remains=false hp=1800000
+BATTLE sat=5 food=[{ "id": "field_rations", "left": 11, "steps": 11, "mult": 1.0, "fruit": false }] node=13 compiled=1800000 hp=[180, 180] duration=126000 won=false
+STEP 3->13 elite clock=1 sat=4 fed=true food=[{ "id": "field_rations", "left": 10, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 sat=3 fed=true food=[{ "id": "field_rations", "left": 9, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=false
+STEP 12->11 rest clock=3 sat=2 fed=true food=[{ "id": "field_rations", "left": 8, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=false
+STEP 11->12 event clock=4 sat=2 fed=true food=[{ "id": "field_rations", "left": 7, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=5 sat=1 fed=true food=[{ "id": "field_rations", "left": 6, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=false
+STEP 11->12 event clock=6 sat=1 fed=true food=[{ "id": "field_rations", "left": 5, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=7 sat=0 fed=false food=[{ "id": "field_rations", "left": 4, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=1 visited=false
+BATTLE sat=0 food=[{ "id": "field_rations", "left": 4, "steps": 11, "mult": 1.0, "fruit": false }] node=21 compiled=1800000 hp=[180, 180] duration=80000 won=false
+STEP 11->21 battle clock=8 sat=0 fed=false food=[{ "id": "field_rations", "left": 3, "steps": 11, "mult": 1.0, "fruit": false }] hp=1800000 cash=0 vit=0 visited=true
+CASE 2 seed=4 [&"god_nature_wane", &"god_nature_near", &"god_nature_seed"] pick=god_nature_wane
+BATTLE sat=5 food=[] node=13 compiled=1600000 hp=[160, 160] duration=108000 won=false
+STEP 3->13 elite clock=1 sat=4 fed=true food=[] hp=1600000 cash=0 vit=1 visited=true
+STEP 13->12 event clock=2 sat=3 fed=true food=[] hp=1600000 cash=0 vit=1 visited=false
+STEP 12->11 rest clock=3 sat=2 fed=true food=[] hp=1600000 cash=0 vit=1 visited=false
+STEP 11->12 event clock=4 sat=2 fed=true food=[] hp=1600000 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=5 sat=1 fed=true food=[] hp=1600000 cash=0 vit=1 visited=false
+STEP 11->12 event clock=6 sat=1 fed=true food=[] hp=1600000 cash=0 vit=1 visited=true
+STEP 12->11 rest clock=7 sat=0 fed=false food=[] hp=1600000 cash=0 vit=1 visited=false
+BATTLE sat=0 food=[] node=21 compiled=1600000 hp=[160, 160] duration=72000 won=false
+STEP 11->21 battle clock=8 sat=0 fed=false food=[] hp=1600000 cash=0 vit=0 visited=true
+DONE

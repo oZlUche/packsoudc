@@ -30,7 +30,7 @@ static func of(run: RunState, input: CompileInput = null) -> Array[PassiveNote]:
 			out.append(PassiveNote.make(StringName("faith:" + String(faith.id)), UiText.t("log.faith_line") % Names.of(faith), 1, [], "\n".join(lines)))
 	# --- 套装：层数 = 激活的档位数 ---
 	var tracker := run.tracker
-	if tracker != null:
+	if tracker != null and run.item_on(Mod08ItemKeys.SETS):     # MOD-10：与 compile_player 同一许可，关套装不上增益条（计件照旧）
 		for set_id in tracker.tracked_ids():
 			var tiers := tracker.active_tiers(set_id)
 			if tiers.is_empty():

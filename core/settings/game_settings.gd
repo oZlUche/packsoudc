@@ -22,6 +22,8 @@ var save_slot: int = 1
 ## 各局共用的模块开关，ID 与作用见 GameFlow.module_switches。
 ## Shared run overrides. See GameFlow.module_switches for IDs and effects.
 var module_switches: Dictionary = {}
+## MOD-04：读设置时值不是布尔的键 → 原值（只报告，不存盘；这些键按关处理，见 [RunModuleManifest]）
+var module_switch_bad: Dictionary = {}
 ## 091（作者定 10.2 第 4 条）：老手的「全部解锁」—— 章节 / 难度 / 道具不看解锁；代价是成就不计
 var unlock_all: bool = false
 ## 2026-10-22（作者）：**名字全显** —— 百科里本来会把图鉴没点亮的道具名遮成「？」（配方行、相关道具、反应表都遮），
@@ -159,6 +161,8 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		for key in d.module_switches:
 			if key is String and not key.is_empty():
 				s.module_switches[key] = d.module_switches[key] is bool and d.module_switches[key]
+				if not d.module_switches[key] is bool:
+					s.module_switch_bad[key] = d.module_switches[key]
 	s.save_slot = clampi(int(d.get("save_slot", 1)), 1, SaveSlots.COUNT)
 	s.bg_theme = String(d.get("bg_theme", ""))     # 认不认得由界面管（101 第 5 刀）
 	s.battle_speed = normalize_speed(float(d.get("battle_speed", 1.0)))

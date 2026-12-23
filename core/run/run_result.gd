@@ -45,6 +45,11 @@ var shop_refreshes: int = 0
 var shop_refresh_coins: int = 0
 ## 305：这一局学到的（[member RunState.lore]），局终并进局外
 var lore: Lore = null
+## P05-3 蓝档：这一局实际探索发现过的定义 id（[member RunState.found_ids]），撤离、战败都并进局外
+var found: Array[String] = []
+## P05-3 紫档（Codex 成功带出裁决）：这一局认证「找到并随身带出」的定义 id —— 只在真实结算（[method settle]）的撤离里算，估算不算。
+## [method MetaState.absorb] 并进 [member MetaState.extracted_defs]
+var extracted_found: Array[String] = []
 ## 撤离时剩多少钱（战败为 0：钱也没了）
 var balance: int = 0
 ## 作者 11-26 日神【众星】：星辰换的钱，不论胜负都进局外（不算在 [member balance] 里）
@@ -73,6 +78,8 @@ var score: int = 0
 var score_parts: Dictionary = {}
 ## 269：难度档（[member DifficultyDef.level]，普通 0）—— 难度系数按它
 var difficulty_level: int = 0
+## 466：契约难度的总点数（不是契约局 = -1，计分按 [member difficulty_level] 查表）
+var difficulty_points: int = -1
 ## 319：战利分用的「本局新得」价值（[method ItemValue.net_in]：带进来的、买来的扣掉本金）—— 棋盘上带出的 / 保险箱里的。
 ## [member value] / [member safe_value] 照旧是背出去的全价（账单、军功碑看它）
 var loot_net: int = 0
@@ -89,9 +96,30 @@ static func settle(state: RunState) -> RunResult:
 		return null
 	var r := _count(state, state.phase == RunState.Phase.EXTRACTED)
 	if r.outcome == &"extracted":
+		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
 	r.compute_score()
 	return r
+
+
+## P05-3 紫档：撤离结算里认证「同一件找到并随身带出」—— 带出清单里的每一件：这一局按件记过发现（[member RunState.found_marks]），
+## 记下时的定义和现在一致，去向是 carried，来源是普通搜索或正常战利品（来源记录的定义也一致）。有一条对不上就不认（来源有歧义时拒绝）。定义 id 去重排序
+static func certify(state: RunState, r: RunResult) -> Array[String]:
+	var out: Array[String] = []
+	if state == null or r == null or r.outcome != &"extracted":
+		return out
+	for inst in r.carried:
+		var item := inst as ItemInstance
+		var id := String(item.def.id)
+		var row: Dictionary = r.destinations.get(item.uid, {})
+		if String(state.found_marks.get(str(item.uid), "")) != id or String(row.get("target", "")) != "carried":
+			continue
+		if not (String(row.get("source", "")) in ["search", "loot"]) or String(row.get("def", "")) != id:
+			continue
+		if not out.has(id):
+			out.append(id)
+	out.sort()
+	return out
 
 
 ## 319 D：没结束的一局「要是现在撤离」（[param extracted] = false：现在倒下）能拿多少分（校准台用）；不动局面
@@ -114,6 +142,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.character_id = state.character_id
 	r.difficulty_id = state.difficulty_id
 	r.difficulty_level = state.difficulty.level if state.difficulty != null else 0
+	r.difficulty_points = state.difficulty.points if state.difficulty != null and state.difficulty.id == Pact.ID else -1
 	r.ended_at = int(Time.get_unix_time_from_system())
 	r.steps = state.travel.clock.total if state.travel != null and state.travel.clock != null else 0
 	if state.travel != null:
@@ -134,6 +163,9 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		if String(key).begins_with(NodeEvents.TICKET_TALLY) and int(state.tally[key]) > 0:
 			r.tickets[String(key).trim_prefix(NodeEvents.TICKET_TALLY)] = int(state.tally[key])
 	r.lore = state.lore
+	for k in state.found_ids:
+		r.found.append(String(k))
+	r.found.sort()
 	r.board_size = state.board.size if state.board != null else Vector2i.ZERO
 	r.boss_cleared = state.boss_cleared
 	r.scale_id = state.scale_id()
@@ -210,10 +242,11 @@ func compute_score(lit: int = 0, rules: ScoreRules = null) -> int:
 	if is_extracted():
 		explore += rules.extract_bonus
 	var growth := rules.growth_points(run_level)     # 372：等级算进点数，战败也保留
-	score_parts = {"loot": loot, "battle": battle, "explore": explore, "mult": MapGraph.normalize(rules.mult(difficulty_level))}     # 1.0 存成 1：存读往返逐字节相同
+	var mult := Pact.score_mult(difficulty_points) if difficulty_points >= 0 else rules.mult(difficulty_level)     # 466：契约局按点数插值
+	score_parts = {"loot": loot, "battle": battle, "explore": explore, "mult": MapGraph.normalize(mult)}     # 1.0 存成 1：存读往返逐字节相同
 	if growth > 0:
 		score_parts["growth"] = growth     # 没升过级的局字节不变
-	score = rules.total(loot, battle, explore, difficulty_level, growth)
+	score = floori(float(loot + battle + explore + growth) * mult + 0.0001) if difficulty_points >= 0 else rules.total(loot, battle, explore, difficulty_level, growth)
 	return score
 
 
@@ -252,6 +285,8 @@ func to_dict() -> Dictionary:
 	}
 	if run_level > 1:
 		d["level"] = run_level     # 372
+	if difficulty_points >= 0:
+		d["pact_points"] = difficulty_points     # 466：老局字节不变
 	if bounty > 0:
 		d["bounty"] = bounty
 	if shop_refreshes > 0:

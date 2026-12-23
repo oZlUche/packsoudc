@@ -1187,6 +1187,8 @@ func middle_width(p_screen: Vector2) -> float:
 func initial_tab(payload: Dictionary) -> String:
 	if payload.has("result") and flow.meta.has_pending_board():
 		return "warehouse"
+	if not flow.meta.process_pending.is_empty():
+		return "smithy"     # P05-4：上次刷新付了费还没选 —— 回基地直接到铁匠铺刷新页签接着选
 	if _commissions != null and Commissions.FACILITIES.any(func(fac: StringName) -> bool: return not flow.facility_open(fac)):
 		_commissions.show_sub("story")
 		return "commissions"
@@ -1312,9 +1314,9 @@ func _build_dev_drawer(m: MetaState) -> void:
 		if not any_meta:
 			right.add_child(_label("（没有局外 buff 的内容）", 12, UiPalette.DIM))
 	# 局外解锁（069，占位开关）：难度定义里要求的解锁 id 各一个开关；085：章节通关给的解锁也列（关掉 = 教程重新顶上）
-	var unlock_ids: Array[StringName] = []
+	var unlock_ids: Array[StringName] = [Pact.UNLOCK]     # 466：旧进阶逐档的解锁不再读，只留铜板这一个
 	for d in flow.difficulties:
-		if d.requires_unlock != &"" and not unlock_ids.has(d.requires_unlock):
+		if d.requires_unlock != &"" and not String(d.requires_unlock).begins_with("ascension_") and not unlock_ids.has(d.requires_unlock):
 			unlock_ids.append(d.requires_unlock)
 	for c in flow.chapters:
 		if c.grants_unlock != &"" and not unlock_ids.has(c.grants_unlock):
@@ -1323,6 +1325,8 @@ func _build_dev_drawer(m: MetaState) -> void:
 		right.add_child(_label("开发：局外解锁开关", 15, UiPalette.DIM))
 		for uid in unlock_ids:
 			var names: Array[String] = []
+			if uid == Pact.UNLOCK:
+				names.append("难度加点")
 			for d in flow.difficulties:
 				if d.requires_unlock == uid:
 					names.append("难度：" + d.display_name)

@@ -86,7 +86,7 @@ static func tier(p_points: int) -> int:
 			t = i
 	var last: int = r.thresholds[r.thresholds.size() - 1]
 	if p_points > last and r.tail_step > 0:
-		t += (p_points - last) / r.tail_step
+		t += floori(float(p_points - last) / float(r.tail_step))
 	return t
 
 
@@ -182,6 +182,7 @@ static func compose(sel: Variant) -> DifficultyDef:
 	d.pact = c.duplicate()
 	d.points = pts
 	d.level = tier(pts)
+	d.requires_unlock = UNLOCK     # 铜板没开不能拿契约开局（[method GameFlow.begin] 查）
 	d.display_name = "难度 %d 点" % pts
 	d.display_names = {"en": "Difficulty %d" % pts}
 	for o in options():

@@ -94,3 +94,65 @@ static func run_each_rank_alone(t: TestCase) -> void:
 				now.erase(k)
 			t.check(now != prev, "%s 第 %d 级有效果" % [o.id, r])
 			prev = now
+
+
+static func _v10(unlocks: Array, last: int, ach: Dictionary = {}) -> Dictionary:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/meta_v10.json"))
+	var ids: Array = (d.get("unlocks", []) as Array).filter(func(s: Variant) -> bool: return not String(s).begins_with("ascension_"))
+	ids.append_array(unlocks)
+	d["unlocks"] = ids
+	var flags: Dictionary = d.get("flags", {})
+	flags.erase("last_difficulty")
+	if last >= 0:
+		flags["last_difficulty"] = last
+	d["flags"] = flags
+	d["achievements"] = ach
+	return d
+
+
+static func run_save_migration(t: TestCase) -> void:
+	t.begin("466 · 旧存档 v10 → v11：没开过进阶、开到五、开到十二；再读不重复迁移")
+	var db := ItemDatabase.new()
+	db.load_dir()
+	# 没开过进阶
+	var none := MetaSave.from_text(JSON.stringify(_v10([], -1)), db)
+	t.not_null(none, "没开过进阶的档读得回来")
+	if none != null:
+		t.check(not none.has_unlock(Pact.UNLOCK), "没开过进阶：铜板不开")
+		t.eq([none.pact_best, none.last_pact], [0, {}], "没有最高点数、没有上次选择")
+	# 拿过「满载而归」但还没在进阶一撤离过
+	var hauled := MetaSave.from_text(JSON.stringify(_v10([], 0, {"big_haul": 1})), db)
+	t.check(hauled != null and hauled.has_unlock(Pact.UNLOCK) and hauled.pact_best == 0, "满载而归：铜板开、最高 0 点")
+	# 开到进阶五，上回选的进阶五
+	var a5: Array = []
+	for n in range(1, 6):
+		a5.append("ascension_%d" % n)
+	var five := MetaSave.from_text(JSON.stringify(_v10(a5, 5)), db)
+	t.not_null(five, "开到进阶五的档读得回来")
+	if five != null:
+		t.check(five.has_unlock(Pact.UNLOCK), "铜板开")
+		t.eq(five.pact_best, 9, "第五档是在进阶四撤离后开的：最高 9 点")
+		t.eq(five.last_pact, Pact.legacy(5), "上回选择 = 进阶五那一套")
+		t.eq(Pact.points(five.last_pact), 12, "12 点")
+		t.check(not five.flags.has("last_difficulty"), "旧旗标去掉")
+		t.check(five.has_unlock(&"ascension_5"), "旧解锁 id 留着不删")
+		# 再存再读：不重复迁移，字段不变
+		var again := MetaSave.from_text(MetaSave.to_text(five), db)
+		t.check(again != null and again.pact_best == 9 and again.last_pact == five.last_pact, "再读一次不变")
+	# 开到进阶十二
+	var a12: Array = []
+	for n in range(1, 13):
+		a12.append("ascension_%d" % n)
+	var twelve := MetaSave.from_text(JSON.stringify(_v10(a12, 12)), db)
+	t.not_null(twelve, "开到进阶十二的档读得回来")
+	if twelve != null:
+		t.eq([twelve.pact_best, Pact.points(twelve.last_pact)], [29, 32], "最高 29 点（进阶十一撤离）、上回 32 点")
+	# 升过一次的字典再过一遍迁移链：版本已到顶，什么都不做
+	var up := MetaMigrations.upgrade(_v10(a5, 5))
+	t.eq(MetaMigrations.upgrade(up), up, "v11 不再迁移")
+
+
+static func run_locked(t: TestCase) -> void:
+	t.begin("466 · 契约难度要铜板开着")
+	t.eq(Pact.compose({"vigor": 1}).requires_unlock, Pact.UNLOCK, "拼出来的难度要 pact_open")
+	t.eq(Pact.compose({}).requires_unlock, &"", "全 0 = 普通，一直可选")

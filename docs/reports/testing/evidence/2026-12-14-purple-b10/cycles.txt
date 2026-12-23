@@ -1,0 +1,12 @@
+B10 | smith_magus_staff 混料 真卖 | 成品价值 225 | {"dust":-210,"funds":-88,"items":{"prism_crystal":-2}}
+B10 | smith_magus_staff 混料 真炼 | 成品价值 225 | {"dust":-75,"funds":-200,"items":{"prism_crystal":-2}}
+B10 | smith_magus_staff 全真料 真卖 | 成品价值 225 | {"dust":0,"funds":-88,"items":{"ironwood_branch":-1,"mithril_ingot":-1,"prism_crystal":-2}}
+B10 | smith_magus_staff 全真料 真炼 | 成品价值 225 | {"dust":135,"funds":-200,"items":{"ironwood_branch":-1,"mithril_ingot":-1,"prism_crystal":-2}}
+B10 |   反向 | gain 135 dust | cost 687.6 | rate 0.9259 | missing []
+B10 | smith_mithril_sword 混料 真卖 | 成品价值 450 | {"dust":-354,"funds":25,"items":{"prism_crystal":-1}}
+B10 |   反向 | gain 25 funds | cost 502.0 | rate 0.7500 | missing []
+B10 | smith_mithril_sword 混料 真炼 | 成品价值 450 | {"dust":-84,"funds":-200,"items":{"prism_crystal":-1}}
+B10 | smith_mithril_sword 全真料 真卖 | 成品价值 450 | {"dust":0,"funds":25,"items":{"copper_ingot":-1,"fire_gland":-1,"mithril_ingot":-2,"prism_crystal":-1}}
+B10 |   反向 | gain 25 funds | cost 740.0 | rate 0.7500 | missing []
+B10 | smith_mithril_sword 全真料 真炼 | 成品价值 450 | {"dust":270,"funds":-200,"items":{"copper_ingot":-1,"fire_gland":-1,"mithril_ingot":-2,"prism_crystal":-1}}
+B10 |   反向 | gain 270 dust | cost 985.6 | rate 0.9259 | missing []

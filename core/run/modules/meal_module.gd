@@ -1,7 +1,7 @@
 ## 355：这一局吃的那一锅（灰灯食堂，[Canteen]）。出征那一刻 [GameFlow] 把锅的汇总（[method Canteen.meal_of]）当运行时输入带进来，
 ## 锅里的食材在局外吃掉；没吃饭的局什么也不做。
 ##
-## - 饱腹度：每走到一个**新节点**减 1（[signal MapTravel.moved] 的 first_visit；回头走到过的点不减，出生点不算）。
+## - 饱腹度：每走到一个**新节点**减 1（[signal MapTravel.moved] 的 first_visit 且本局头一回走到；回头走到过的点不减，没用掉的休息点再进也不减，出生点不算）。
 ## - 剩 [member CanteenRules.warn_at] 时提醒一次（[signal warned]）；到 0 这锅的加成全部失效，直到这一局结束。
 ##   负重上限的那份在归零那一步走完之后才失效（下一回走到新节点时卸掉），免得半路突然超载。
 ## - 负重上限、耐力上限、耐力回复并进 [RunContext]（[method modify]，和科技同一条算式）；战斗中每秒回血是独立的一项
@@ -54,7 +54,7 @@ func install(run: RunState) -> void:
 		_wired = run
 		if run.travel != null:
 			run.travel.moved.connect(func(_i: MoveIntent, first: bool):
-				if first:
+				if first and run.travel.last_fresh:     # MOD-638：没用掉的休息点再进不重复扣
 					step())
 
 
