@@ -149,6 +149,9 @@ const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning", &"pois
 ## 426 第二批：身上只带招牌（元素灵的晶石、软泥怪的毒泥），不按档位件数补别的道具
 @export var signature_only: bool = false
 
+## HUNTER-02：自带的一手本事（[constant FoeTrick.ALL] 的键：`rope_cut` / `cargo_weight`……）。空 = 没有
+@export var trick: StringName = &""
+
 
 ## 212：不是人（魔兽、机关）：编译用 `wild` 面
 func is_wild() -> bool:

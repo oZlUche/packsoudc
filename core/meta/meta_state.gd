@@ -74,6 +74,10 @@ var boss_kills: int = 0
 var core_clears: Array[StringName] = []
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
+## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
+var core_kills: Dictionary = {}
+var extracted_faces: Array[StringName] = []
+var feats: Dictionary = {}
 ## 091：看过「本图规则」卡的章节 id（第一次进图弹，之后不弹）
 var seen_rules: Array[StringName] = []
 ## 166：看过的界面教程（[CoachOverlay] 的步骤 id，序章是 `prologue_map`）—— 每个存档位放一次，调试台里能重放
@@ -106,6 +110,9 @@ var market_seed: int = 0
 ## 270：散货摊这次在家花钱换了几次货（换货价跟着涨，回一局归零）与集市页上次看的摊（[member StallDef.id]，空 = 第一个）
 var market_refreshes: int = 0
 var library_learned := false
+var loft_learned := false     # HIDDEN-02：进过停摆夹层
+var ice_road_learned := false     # HIDDEN-03：走过冰下的路
+var bunkhouse_learned := false     # HIDDEN-04：进过老班房
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -193,6 +200,9 @@ var parcel_history: Array = []
 var commissions: CommissionBook = CommissionBook.new()
 ## 342 B3：河滩垦户社的苗圃（几畦地、最后推进过的那一局）
 var nursery: Nursery = Nursery.new()
+## VAULT-01：收藏家的营地宝库（待选的闭展、累计、机会、开出来没领的）
+const CollectorVault := preload("res://core/meta/collector_vault.gd")
+var vault := CollectorVault.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -223,6 +233,8 @@ func _init(p_rules: MetaRules = null) -> void:
 	warehouse = Warehouse.new(warehouse_size(), WAREHOUSE_ID)
 	warehouse.accept_filter = keeps
 	rack = BagRack.new(RACK_ID)
+	if rules != null and rules.vault_per_chance > 0:
+		vault.per_chance = rules.vault_per_chance
 
 
 ## 251：这间铺子几级；262：没点科技也是 [constant BASE_FACILITY_LEVEL] 级（[TechFacility] 写进来的是铺子级数）
@@ -415,12 +427,27 @@ func put_bag(inst: ItemInstance) -> bool:
 	return rack.insert(inst)
 
 
+## BAG-PACK-01：包架上能和 [param uid] 一起卖的另一只裂隙袋；没有 = null
+func rack_twin(uid: int) -> ItemInstance:
+	var inst := rack.get_item(uid)
+	for it: ItemInstance in rack.items():
+		if inst != null and it.uid != uid and it.def.id == inst.def.id and not it.is_locked_by_player():
+			return it
+	return null
+
+
 ## 卖包架上的一只（基地出售页双击）：按定价的 [param ratio] 进钱。返回得了多少；没这只 -1
 func sell_bag(uid: int, ratio: float = 0.5) -> int:
 	var inst := rack.get_item(uid)
 	if inst == null or inst.is_locked_by_player() or P07ExpeditionBags.is_loan(inst) or inst.def.is_unique():     # P06-2：独一的包（旧背包）也不卖
 		return -1
 	var price := sell_price_of(inst, ratio)
+	if PackRules.is_paired(inst.def):     # BAG-PACK-01：裂隙双袋两只一起卖
+		var twin := rack_twin(uid)
+		if twin == null:
+			return -1
+		price += sell_price_of(twin, ratio)
+		rack.remove(twin.uid)
 	rack.remove(uid)
 	funds += price
 	changed.emit()
@@ -446,6 +473,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	battles_won += result.battles_won
 	if result.boss_cleared:
 		boss_kills += 1
+	Feats.absorb(self, result)     # ACH-01
 	lore.merge(result.lore)     # 305：死了也记得（知识不随东西丢）
 	for id in result.found:     # P05-3 蓝档：发现也是死了也记得（没带出也算发现过）
 		found_defs[String(id)] = true
@@ -490,12 +518,11 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 			# 上一次带回来的还没清（正常流程不会：没清空开不了新局）；并进去，一件不丢
 			InventoryService.transfer_all(board, back)
 		board = back if back.item_count() > 0 else null
-		funds += result.balance + result.exhibit_auction     # ROLE-COLLECTOR-01：闭展拍卖款直接进营地，不再分账
+		funds += result.balance
 		best_value = maxi(best_value, result.value)
 		got["value"] = result.value
-		got["funds"] = result.balance + result.exhibit_auction
-		if result.exhibit_auction > 0:
-			got["auction"] = result.exhibit_auction
+		got["funds"] = result.balance
+		vault.add_closing(result.run_id, result.exhibit_total, result.exhibit_auction)     # VAULT-01：入藏还是拍卖由玩家选，选了才给
 	else:
 		deaths += 1
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
@@ -1187,6 +1214,7 @@ func to_dict() -> Dictionary:
 		"reward_pending": reward_pending.map(func(i: ItemInstance) -> Dictionary: return i.to_dict()),
 		"commissions": commissions.to_dict(),     # 336
 		"nursery": nursery.to_dict(),     # 342 B3
+		"collector_vault": vault.to_dict(),     # VAULT-01：只加带默认值的字段，不升版
 		"dust": dust, "tickets": tickets.duplicate(), "forged_recipes": _names_of(forged_recipes),     # 354
 		"canteen": canteen.to_dict(),     # 355：只加带默认值的字段，不升版
 		"pantheon_choice": String(pantheon_choice), "gods_worshipped": _names_of(gods_worshipped),     # 377：同上，不升版
@@ -1196,6 +1224,18 @@ func to_dict() -> Dictionary:
 	}
 	if library_learned:
 		out["library_learned"] = true
+	if loft_learned:
+		out["loft_learned"] = true
+	if not core_kills.is_empty():
+		out["core_kills"] = core_kills.duplicate(true)     # ACH-01：只加带默认值的字段，不升版
+	if not extracted_faces.is_empty():
+		out["extracted_faces"] = _names_of(extracted_faces)
+	if not feats.is_empty():
+		out["feats"] = feats.duplicate()
+	if ice_road_learned:
+		out["ice_road_learned"] = true
+	if bunkhouse_learned:
+		out["bunkhouse_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1324,8 +1364,16 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
+	m.loft_learned = d.get("loft_learned") is bool and d.loft_learned
+	m.ice_road_learned = d.get("ice_road_learned") is bool and d.ice_road_learned
+	m.bunkhouse_learned = d.get("bunkhouse_learned") is bool and d.bunkhouse_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
+	m.core_kills = Feats.clean_kills(d.get("core_kills"))
+	for id in d.get("extracted_faces", []):
+		Feats._add_face(m, String(id))
+	for id in d.get("feats", {}):
+		m.feats[String(id)] = int(d["feats"][id])
 	var wishes: Variant = d.get("market_wishes", {})
 	if wishes is Dictionary:
 		for key in wishes:
@@ -1407,6 +1455,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3

@@ -1,0 +1,19 @@
+{
+  "id": "rescue_pack_3",
+  "display_name": "救援背囊",
+  "display_names": {
+    "en": "Rescue Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "material": "cloth",
+  "is_bag": true
+}

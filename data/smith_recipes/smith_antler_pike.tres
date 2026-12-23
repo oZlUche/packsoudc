@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_fiy35"]
+
+[resource]
+script = ExtResource("1_fiy35")
+id = &"smith_antler_pike"
+output = &"antler_pike"
+inputs = {
+"hardwood_plank": 1,
+"white_antler": 1
+}
+funds = 150
+group = "blade"
+needs_brought = Array[StringName]([&"white_antler"])

@@ -1,0 +1,16 @@
+{
+  "id": "god_skill_heavy",
+  "display_name": "重手",
+  "display_names": {
+    "en": "Heavy Hand"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "damage": 3,
+        "rest": 0.3
+      }
+    }
+  ]
+}

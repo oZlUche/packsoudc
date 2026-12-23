@@ -107,6 +107,7 @@
       "extract_layout": "mine"
     }
   },
+  "local_hunter": "body_hauler",
   "enemy_pool": "sunken_mine",
   "drop_rule": "standard",
   "carry_rule": "standard",

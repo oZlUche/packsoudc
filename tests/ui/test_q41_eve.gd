@@ -22,6 +22,9 @@ static func _trip(t: TestCase, game, name: StringName, value: int, mode: String,
 	var s = game.base()
 	for i in s._chapters.size():
 		if s._chapters[i].id == name:
+			var plain := s._chapters[i].duplicate() as ChapterDef     # HUNTER-02 在固定路线之后才加本地猎手：固定种子照原来的七名走
+			plain.local_hunter = &""
+			s._chapters[i] = plain
 			s.choose_chapter(i)
 	s.next_page()
 	s.next_page()

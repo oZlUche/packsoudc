@@ -202,6 +202,7 @@ func _add_field(i: int) -> void:
 	b.disabled = ripe == 0
 	b.tooltip_text = UiText.t("nursery.ripe_n") % ripe if ripe > 0 else UiText.t("nursery.why_unripe")
 	side.add_child(b)
+	_add_perks(side, i)
 	if ripe > 0:
 		var quote := Nursery.replant_quote(flow.meta, i, flow.items)
 		var btn := UiTheme.make_stone_button(UiText.pick({"zh": "收获并复种", "en": "Harvest & replant"}), func():
@@ -223,6 +224,49 @@ func _add_field(i: int) -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.name = "ReplantQuote"
 		paper.add_child(label)
+
+
+## FACTION-03：留种、催熟、轮作的键（[NurseryPerks]），声望没到就不露
+func _add_perks(side: Control, i: int) -> void:
+	var n := flow.meta.nursery
+	var row := UiTheme.hbox(6)
+	row.name = "Perks"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	if NurseryPerks.has(flow.meta, NurseryPerks.SEED_BOOK):
+		var kept := _def(NurseryPerks.seed_id(n))
+		if kept != null:
+			var pic := _item_icon(kept.id, 36)
+			pic.tooltip_text = UiText.t("perk.seed") % Names.of(kept)
+			row.add_child(pic)
+			row.add_child(_perk_key("release", UiText.t("perk.release"), false, false, "", i))
+		else:
+			row.add_child(_perk_key("keep", UiText.t("perk.keep"), NurseryPerks.keep_plot(n) == i, false, UiText.t("perk.keep_tip"), i))
+	var bed := NurseryPerks.bed_plot(n)
+	var busy := UiText.t("perk.busy") % (bed + 1) if bed >= 0 and bed != i else ""
+	var last := _def(StringName((Nursery.CROPS.get(NurseryPerks.last_crop(n, i), {}) as Dictionary).get("product", &"")))
+	if NurseryPerks.has(flow.meta, NurseryPerks.ROTATION) and last != null and n.is_empty(i):
+		row.add_child(_perk_key("rotate", UiText.t("perk.rotate"), bed == i, busy != "", busy if busy != "" else UiText.t("perk.rotate_tip") % Names.of(last), i))
+	elif NurseryPerks.swap_preview(flow.meta, i, flow.items) != &"":
+		row.add_child(_perk_key("swap", UiText.t("perk.swap") % Names.of(last), NurseryPerks.swap_on(n), false, "", i))
+	elif NurseryPerks.has(flow.meta, NurseryPerks.HASTEN) and not n.is_empty(i) and NurseryPerks.rotate_plot(n) != i:
+		var done := NurseryPerks.hasten_plot(n) == i
+		row.add_child(_perk_key("hasten", UiText.t("perk.hastened" if done else "perk.hasten"), done, not NurseryPerks.can_hasten(flow.meta, i),
+			busy if busy != "" else UiText.t("perk.hasten_tip"), i))
+	if row.get_child_count() > 0:
+		side.add_child(row)
+	else:
+		row.free()
+
+
+func _perk_key(act: String, text: String, lit: bool, off: bool, tip: String, i: int) -> Button:
+	var b := _tab(text, lit, func():
+		if not flow.nursery_perk(StringName(act), i) and act == "release":
+			said.emit(UiText.t("nursery.why_full"), true)
+		refresh()
+		changed.emit(), "Perk_" + act)
+	b.disabled = off
+	b.tooltip_text = tip
+	return b
 
 
 func _replant(i: int, quote: Dictionary) -> void:
@@ -395,6 +439,12 @@ func harvest(i: int) -> Dictionary:
 	var got := flow.harvest_crop(i)
 	if String(got["why"]) != "":
 		said.emit(UiText.t("nursery.why_" + String(got["why"])), true)
+	var told: Array[String] = []
+	for k in [["swapped", "perk.said_swap"], ["kept", "perk.said_kept"]]:
+		if got.has(k[0]):
+			told.append(UiText.t(k[1]) % Names.of(_def(StringName(got[k[0]]))))
+	if not told.is_empty():
+		said.emit(UiText.t("preview.sep").join(told), false)
 	refresh()
 	changed.emit()
 	return got

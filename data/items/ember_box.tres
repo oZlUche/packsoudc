@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_jqi61"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_x3rm7"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_4os32"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_rrgbv"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_n5u72"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="6_ldw11"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="7_rwtyp"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_s1wup"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_n76q5"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_hopsb"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_t8vkv"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_l7uwf"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_mmock"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_7pd5r"]
+
+[sub_resource type="Resource" id="Resource_02q0k"]
+script = ExtResource("3_4os32")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_vt418"]
+script = ExtResource("6_ldw11")
+damage_type = &"fire"
+amount = 3.0
+damage_stat = &""
+
+[sub_resource type="Resource" id="Resource_mjcj2"]
+script = ExtResource("7_rwtyp")
+metadata/part_ref = &"on_item_fired"
+
+[sub_resource type="Resource" id="Resource_00s0y"]
+script = ExtResource("2_x3rm7")
+trigger = SubResource("Resource_mjcj2")
+cadence = SubResource("Resource_02q0k")
+effects = Array[ExtResource("5_n5u72")]([SubResource("Resource_vt418")])
+
+[sub_resource type="Resource" id="Resource_hmc0g"]
+script = ExtResource("8_s1wup")
+grant_cells = Array[Vector2i]([Vector2i(0, 1)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_rules = Array[ExtResource("2_x3rm7")]([SubResource("Resource_00s0y")])
+
+[sub_resource type="Resource" id="Resource_eg3p4"]
+script = ExtResource("14_7pd5r")
+
+[resource]
+script = ExtResource("13_mmock")
+id = &"ember_box"
+display_name = "炭盒"
+display_names = {
+"en": "Ember Box"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_eg3p4")
+rarity = 2
+weight = 2
+tags = Array[StringName]([&"trinket", &"part", &"fire", &"no_random_source"])
+material = "metal"
+adjacency = SubResource("Resource_hmc0g")

@@ -1,0 +1,13 @@
+
+event_ridge_rods：种子 3 的图上，第 6 点
+event_ridge_kite：种子 3 的图上，第 10 点
+event_ridge_hut：种子 8 的图上，第 11 点
+  0 拔两根下来（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}） 
+  1 把自己的铁插上去，等一会儿（倒计时 −{pass_time_actions}，[color=@rarity1][b]铁矿石[/b][/color]换[color=@rarity2][b]雷击木[/b][/color]） 【灰】需要铁矿石 ×1
+  2 从下面快步走过去 
+  0 睡一会儿（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}） 
+  1 把毯子卷走（[color=@rarity0][b]亚麻布卷[/b][/color] ×{give_item_count}） 
+  2 添一根柴，掩上门（交出：没有能拿走的，食物补给 ×{give_pool_item_count}） 【灰】需要带「素材」「木」的道具 ×1
+  0 爬过去摘（体力 −{spend_vitality_amount}，[color=@rarity3][b]雷纹羽[/b][/color] ×{give_item_count}，布材料 ×{give_pool_item_count}） 
+  1 扯线（倒计时 −{pass_time_actions}，布材料 ×{give_pool_item_count}） 
+  2 把线割断，让它走 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_sk6m0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_utrsx"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_1nq0d"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_ewny3"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_sqhbl"]
+
+[resource]
+script = ExtResource("5_sqhbl")
+id = &"brazier_damp"
+display_name = "炭湿"
+display_names = {
+"en": "Damp Coals"
+}
+is_debuff = true

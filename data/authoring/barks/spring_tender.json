@@ -1,0 +1,68 @@
+{
+  "id": "spring_tender",
+  "lines": [
+    {
+      "key": "open",
+      "text": "等我上满弦。",
+      "texts": {
+        "en": "Let me wind it up."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别动我的发条！",
+      "texts": {
+        "en": "Hands off my spring!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这声不对。",
+      "texts": {
+        "en": "That sounded wrong."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "壳坏了，机芯还在走。",
+      "texts": {
+        "en": "Case is cracked. The works still run."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还能再紧一圈。",
+      "texts": {
+        "en": "One more turn in it."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "弦……要断了。",
+      "texts": {
+        "en": "The spring... it's going."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "听，快到点了。",
+      "texts": {
+        "en": "Hear that? Nearly time."
+      }
+    },
+    {
+      "key": "win",
+      "text": "走得很准。",
+      "texts": {
+        "en": "Right on time."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "停了……",
+      "texts": {
+        "en": "It stopped..."
+      }
+    }
+  ]
+}

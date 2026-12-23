@@ -13,18 +13,7 @@ static func _content(chapter: String = "free_mode") -> TestSupport.Content:
 
 ## 出生点旁边的事件点挂上事件 [param eid]
 static func _run_with(c: TestSupport.Content, eid: StringName) -> Dictionary:
-	for seed_ in range(1, 80):
-		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [&"bag_leather", &"shortsword", &"knife"] as Array[StringName])
-		if s == null:
-			continue
-		for entry in s.map.entry_ids:
-			for nid in s.map.neighbors(entry):
-				if s.map.get_node(nid).type == &"event":
-					s.event_defs = c.events.duplicate()
-					s.pick_spawn(entry)
-					s.map.get_node(nid).content["event"] = String(eid)
-					return {"run": s, "next": nid}
-	return {}
+	return TestSupport.event_run(c, eid)
 
 
 static func _give(s: RunState, c: TestSupport.Content, id: StringName, n: int = 1) -> Array[ItemInstance]:

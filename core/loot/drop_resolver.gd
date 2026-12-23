@@ -430,8 +430,9 @@ static func roll_bags(
 			own.append(e["id"])
 	while true:
 		var id := BagPool.pick(cands, rng, own, pool.own_bag_weight_mult)
-		out.append(id)
-		room += items.get_def(id).cell_count()
+		for _n in PackRules.copies(items.get_def(id)):     # BAG-PACK-01：裂隙双袋一次两只
+			out.append(id)
+			room += items.get_def(id).cell_count()
 		if room >= need or out.size() >= pool.max_bags or rng.randf() >= pool.extra_bag_chance:
 			break
 	return out

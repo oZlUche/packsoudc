@@ -411,7 +411,15 @@ func warehouse_actions(uid: int, with_quick: bool) -> Array:
 ## 268：包架上一只：出售 N 币（双击仍是置入）
 func rack_actions(uid: int) -> Array:
 	var inst := _meta.rack.get_item(uid)
-	return [ItemActions.sell(inst, MetaState.sell_price_of(inst, _flow.sell_ratio()), sell_bag)] if inst != null else []
+	if inst == null:
+		return []
+	var price := MetaState.sell_price_of(inst, _flow.sell_ratio())
+	if PackRules.is_paired(inst.def):     # BAG-PACK-01：两只一起卖，写两只的钱；落单的卖不掉
+		var twin := _meta.rack_twin(uid)
+		if twin == null:
+			return []
+		price += MetaState.sell_price_of(twin, _flow.sell_ratio())
+	return [ItemActions.sell(inst, price, sell_bag)]
 
 
 ## 225：卖包架上的一只；返回得了多少（没这只 -1）。268：从出售页搬来

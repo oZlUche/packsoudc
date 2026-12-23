@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_660dv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_cc1si"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_assch"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_cuiss"]
+
+[resource]
+script = ExtResource("4_cuiss")
+id = &"card_collector_gilded"
+display_name = "金甲"
+display_names = {
+"en": "Gilded Armor"
+}
+tags = Array[StringName]([&"card_collector_gilded"])

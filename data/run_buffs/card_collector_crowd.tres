@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_rmhhc"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uhjar"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_omyco"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_aun0r"]
+
+[resource]
+script = ExtResource("4_aun0r")
+id = &"card_collector_crowd"
+display_name = "门庭若市"
+display_names = {
+"en": "Full House"
+}
+tags = Array[StringName]([&"card_collector_crowd"])

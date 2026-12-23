@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_gf1s6"]
+
+[resource]
+script = ExtResource("1_gf1s6")
+id = &"smith_down_vest"
+output = &"down_vest"
+inputs = {
+"linen_bolt": 1,
+"snow_down": 3
+}
+funds = 40
+group = "armor"
+needs_brought = Array[StringName]([&"snow_down"])

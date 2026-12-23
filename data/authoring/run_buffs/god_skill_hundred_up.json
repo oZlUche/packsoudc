@@ -1,0 +1,15 @@
+{
+  "id": "god_skill_hundred_up",
+  "display_name": "百器成招（升级）",
+  "display_names": {
+    "en": "Hundred Arms+"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "gap": 0.5
+      }
+    }
+  ]
+}

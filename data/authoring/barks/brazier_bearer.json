@@ -1,0 +1,82 @@
+{
+  "id": "brazier_bearer",
+  "lines": [
+    {
+      "key": "open",
+      "text": "火在我手里，暖和着呢。",
+      "texts": {
+        "en": "The fire's with me. Nice and warm."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别碰我的火盆。",
+      "texts": {
+        "en": "Hands off my brazier."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "烫？我抱了一路了。",
+      "texts": {
+        "en": "Hot? I've carried it all this way."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "滴在炭上，还响。",
+      "texts": {
+        "en": "Hear it hiss on the coals."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "火星子别乱飞！",
+      "texts": {
+        "en": "Watch those sparks!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "皮子烧穿了……",
+      "texts": {
+        "en": "Burned right through..."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "再添一把。",
+      "texts": {
+        "en": "One more scoop."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "别灭……别灭……",
+      "texts": {
+        "en": "Don't go out... don't go out..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "冷了吧？晚了。",
+      "texts": {
+        "en": "Cold now? Too late."
+      }
+    },
+    {
+      "key": "win",
+      "text": "又暖和了。",
+      "texts": {
+        "en": "Warm again."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "火……你替我看着……",
+      "texts": {
+        "en": "The fire... mind it for me..."
+      }
+    }
+  ]
+}

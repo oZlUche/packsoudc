@@ -1,0 +1,106 @@
+{
+  "id": "struck_staff",
+  "display_name": "雷木杖",
+  "display_names": {
+    "en": "Struckwood Staff"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 5,
+  "tags": [
+    "weapon",
+    "melee",
+    "staff",
+    "magic",
+    "lightning",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 30
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.2
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 8.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "damage_type": "lightning"
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "receive_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "receive_filter": [
+      "metal"
+    ],
+    "receive_mods": [
+      {
+        "amount": 2.0
+      }
+    ]
+  }
+}
