@@ -60,6 +60,11 @@ static func run_stump(t: TestCase) -> void:
 	S.cleanup(PREFIX)
 
 
+## 打不倒的对手：只看它那一手
+static func _tough(spec: CombatantSpec) -> void:
+	spec.max_hp = StatMath.from_float(5000.0)
+
+
 ## 对面每一下直接攻击：[uid, 原始, 最终]
 static func _hits(res: BattleResult) -> Array:
 	var out: Array = []
@@ -73,7 +78,7 @@ static func run_thrush(t: TestCase) -> void:
 	t.begin("学舌鸫 · 同一把武器连着打，第二下起减半；两把轮流打一下都不减；持续伤害不打断")
 	var c := _content()
 	var foe := Base._foe(c, &"echo_thrush", 1)
-	foe.base_stats[BattleStats.MAX_HP] = 5000.0
+	_tough(foe)
 	var one := _hits(Base._run(Base._me(c, [&"shortsword"], 5000.0), foe)).slice(0, 6)
 	t.check(one.size() == 6 and is_equal_approx(one[0][1], one[0][2]), "第一下足额 %s" % [one.slice(0, 2)])
 	t.check(one.slice(1).all(func(h: Array) -> bool: return is_equal_approx(h[2], h[1] * 0.5)), "之后每下减半 %s" % [one])
@@ -95,7 +100,7 @@ static func run_tapper(t: TestCase) -> void:
 	t.begin("割胶人 · 每 4 秒格挡 +1，不封顶；29 点不掉，30 点当场掉光")
 	var c := _content()
 	var foe := Base._foe(c, &"resin_tapper", 1)
-	foe.base_stats[BattleStats.MAX_HP] = 5000.0
+	_tough(foe)
 	var res := Base._run(Base._me(c, [&"salve"], 5000.0), foe)
 	var at: Array = []
 	for e in res.log:
@@ -136,7 +141,7 @@ static func run_orders(t: TestCase) -> void:
 				margin += Base._left(res, 0) - Base._left(res, 1)
 			score[k] = float(wins) / fights * 100.0 + margin / fights / 10.0     # 胜率为主，一样再比剩下的血
 			told.append("%s %d / %d（血量差 %.0f%%）" % [k, wins, fights, margin / fights * 100.0])
-			t.check(wins > 0, "%s 打得赢 %s" % [k, id])
+		t.check(score.values().max() >= 90.0, "%s：至少有一套行装稳赢" % id)
 		var names: Array = KITS.keys()
 		names.sort_custom(func(a: String, b: String) -> bool: return score[a] > score[b])
 		orders[" > ".join(PackedStringArray(names))] = id
