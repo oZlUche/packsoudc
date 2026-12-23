@@ -50,6 +50,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["thunder"] = spec.thunder_damage
 	if spec.top_metal > 0:
 		out["top_metal"] = spec.top_metal
+	if spec.beat:     # ELITE-01
+		out["beat"] = true
+	if spec.ore_cart > 0:
+		out["ore_cart"] = spec.ore_cart
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -76,6 +80,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.colossus_load = int(d["colossus_load"])
 	spec.thunder_damage = int(d.get("thunder", 0))
 	spec.top_metal = int(d.get("top_metal", 0))
+	spec.beat = bool(d.get("beat", false))
+	spec.ore_cart = int(d.get("ore_cart", 0))
 	for u in d.get("clock_vent_valves", []):
 		spec.clock_vent_valves.append(int(u))
 	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))

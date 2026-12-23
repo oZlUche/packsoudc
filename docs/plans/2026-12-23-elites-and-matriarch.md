@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ELITE-01](../collaboration/推进/发布/2026-12-23-内容第八批.md#elite-01) | 三名精英 | claude-4 | `collab/elite-01-r1` | 已接手，开发中（claude-4，2026-12-23） |
+> | [ELITE-01](../collaboration/推进/发布/2026-12-23-内容第八批.md#elite-01) | 三名精英 | claude-4 | `collab/elite-01-r1` | 已接手，已交付待整合（claude-4，2026-12-23） |
 > | [RIDGE-BOSS-02](../collaboration/推进/发布/2026-12-23-内容第八批.md#ridge-boss-02) | 母鹫 | claude-4 | `collab/ridge-boss-02-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
