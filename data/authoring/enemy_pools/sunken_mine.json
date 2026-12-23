@@ -35,6 +35,35 @@
       "min_danger": 1
     },
     {
+      "enemy": "shell_crab",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "spore_drifter",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "collapse_miner",
+      "weight": 0.6,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "collapse_miner",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ],
+      "min_danger": 1
+    },
+    {
       "enemy": "cave_bear",
       "node_types": [
         "elite"
