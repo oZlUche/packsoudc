@@ -45,10 +45,10 @@
       ]
     ],
     "grant_filter": [
-      "melee"
+      "weapon"
     ],
     "grant_filter_all": [
-      "weapon"
+      "melee"
     ],
     "grant_mods": [
       {

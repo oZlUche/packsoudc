@@ -141,6 +141,14 @@ func stack_extra(ctx: RuleContext) -> int:
 	return StatMath.from_float(stack_bonus) * _counted(foe.stacks_of(stack_bonus_of)) if foe != null else 0
 
 
+## 「对手每有 1 层【寒冷】，伤害 +1，最多 +10」；没有 = 空串
+func stack_line() -> String:
+	if stack_bonus_of == &"":
+		return ""
+	var line := UiText.t("fx.stack_bonus") % [Glossary.status_name(stack_bonus_of), TextTemplate.num(stack_bonus)]
+	return line + (UiText.t("fx.stack_bonus_max") % TextTemplate.num(stack_bonus * stack_bonus_max) if stack_bonus_max > 0 else "")
+
+
 func _counted(n: int) -> int:
 	return mini(n, stack_bonus_max) if stack_bonus_max > 0 else n
 
@@ -234,9 +242,7 @@ func describe() -> String:
 	if pierce_block_every > 0:
 		line = UiText.t("fx.pierce_every") % [line, pierce_block_every]
 	if stack_bonus_of != &"":
-		line = UiText.t("fx.stack_bonus") % [line, Glossary.status_name(stack_bonus_of), TextTemplate.num(stack_bonus)]
-		if stack_bonus_max > 0:
-			line += UiText.t("fx.stack_bonus_max") % TextTemplate.num(stack_bonus * stack_bonus_max)
+		line += UiText.t("tip.sep") + stack_line()
 	if per_target_stack != &"":
 		return UiText.t("fx.per_target_stack") % [Glossary.status_name(per_target_stack), line]
 	if per_stack:

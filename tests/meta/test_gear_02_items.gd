@@ -105,6 +105,8 @@ static func run_box(t: TestCase) -> void:
 static func run_text(t: TestCase) -> void:
 	t.begin("GEAR-02 · 浮窗写得出加伤和封顶")
 	var d: ItemDef = T110._db().get_def(WAND)
+	var tip: Dictionary = preload("res://ui/inventory/item_tooltip.gd").describe_full(ItemInstance.create(d), null)
+	t.check(String(tip["text"]).contains("最多 +10"), "霜杖的浮窗正文写出封顶")
 	var line := Glossary.rule_text(d.combat.rules[0])
 	t.check(line.contains("寒冷") and line.contains("+1") and line.contains("+10"), "霜杖：%s" % line)
 

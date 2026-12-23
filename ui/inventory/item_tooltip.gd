@@ -655,7 +655,7 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	for p in once:
 		if not others.has(p):
 			others.append(p)
-	var nth := _pierce_nth(rule)
+	var nth := _hit_note(rule)
 	if nth != "":
 		out["lines"].append(nth)
 	if not others.is_empty():
@@ -793,11 +793,13 @@ static func fight_title() -> String:
 	return "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.f_title")]
 
 
-## GEAR-01：「每第 3 次命中无视【格挡】」；没有 = 空串
-static func _pierce_nth(rule: AbilityRule) -> String:
+## 这一下伤害另带的条件：「每第 3 次命中无视【格挡】」（GEAR-01）、「对手每有 1 层【寒冷】，伤害 +1」（GEAR-02）；没有 = 空串
+static func _hit_note(rule: AbilityRule) -> String:
 	for e in rule.effects:
 		if e is DealDamage and (e as DealDamage).pierce_block_every > 0:
 			return UiText.t("tip.pierce_nth") % (e as DealDamage).pierce_block_every
+		if e is DealDamage and (e as DealDamage).stack_bonus_of != &"":
+			return (e as DealDamage).stack_line()
 	return ""
 
 
@@ -868,7 +870,7 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
-	var nth := _pierce_nth(rule)
+	var nth := _hit_note(rule)
 	if nth != "":
 		line += UiText.t("tip.sep") + nth
 	return line
