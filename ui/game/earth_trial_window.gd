@@ -2,13 +2,29 @@
 ## 换成 [EarthTrial]：右栏写分层条件与离下一层还差几格、这一处与候选处的示例牌得失（磐石护甲、支柱增益、天光真实伤害）、
 ## 缺了哪张牌、盾自己的格挡（不随摆法变）；底下多【重置】和三张示例牌的开关，收尾键写【返回】。
 ## 【展开详情】才给示例格。零花费、零奖励，关掉整份丢掉
+## P07-1K: a "try two shields" key opens the two-shield free trial ([P07EarthDemoWindow], free mode only) on the
+## same host. This window hides meanwhile and keeps its board, card toggles and undo record; Back or Esc there
+## comes back here with the focus on the key, and the next press opens a fresh trial. The X of either window
+## closes both. No key when the demo shield is missing from content.
 class_name EarthTrialWindow
 extends "res://ui/game/layout_trial_window.gd"
+
+## P07-1K key and its note (local text)
+const PAIR_TEXT := {
+	"key": {"zh": "再借一面盾", "en": "Try two shields"},
+	"note": {"zh": "另开一份试摆 · 免费 · 无奖励", "en": "A separate trial · free · no rewards"},
+}
 
 var _items: ItemDatabase = null
 ## 示例牌开关（牌 id → 键）
 var card_keys: Dictionary = {}
 var reset_key: Button = null
+## P07-1K: the two-shield trial on show (null = none), its key and note
+var pair_window: P07EarthDemoWindow = null
+var pair_key: Button = null
+var pair_note: Label = null
+var _pair_box: VBoxContainer = null
+var _closing := false
 
 
 ## 开窗：[param host] 是挂窗口的节点（万神院页 / 独立场景的根）
@@ -59,6 +75,100 @@ func _more_controls(bg: Control) -> void:
 		b.set_pressed_no_signal(earth().has_card(c))
 		card_keys[c] = b
 		row.add_child(b)
+	if pair_available(_items):     # P07-1K: the key and its note head the right column, the report starts below
+		_pair_box = VBoxContainer.new()
+		_pair_box.name = "Pair"
+		_pair_box.position = Vector2(682, 72)
+		_pair_box.size = Vector2(470, 0)
+		bg.add_child(_pair_box)
+		pair_key = UiTheme.make_stone_button(pair_tx("key"), open_pair)
+		pair_key.name = "PairKey"
+		pair_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_pair_box.add_child(pair_key)
+		pair_note = UiTheme.make_label(pair_tx("note"), 16, Color("f6e8cd"))
+		_pair_box.add_child(pair_note)
+		_place_report()
+
+
+## P07-1K: the report starts under the key and its note (box sizes are read at once, no layout pass needed)
+## and still ends above the card toggles
+func _place_report() -> void:
+	var scroll := _report.get_parent() as Control
+	var top := 72.0
+	if _pair_box != null and _pair_box.visible:
+		var h := _pair_box.get_combined_minimum_size().y
+		_pair_box.size = Vector2(470, h)
+		top += h + 10.0
+	scroll.position.y = top
+	scroll.size.y = 592.0 - top
+
+
+#region P07-1K two shields
+static func pair_tx(key: String) -> String:
+	return UiText.pick(PAIR_TEXT.get(key, null), key)
+
+
+## The two-shield trial can open on [param items] (its lent shield is in content)
+static func pair_available(items: ItemDatabase) -> bool:
+	return P07EarthDemo.available(items)
+
+
+## Open the two-shield free trial over this window (a drag in progress is dropped first, nowhere).
+## Null when it cannot open: this window stays, and the key goes if the content is missing
+func open_pair() -> P07EarthDemoWindow:
+	if pair_window != null or pair_key == null or _closing or not visible or is_queued_for_deletion():
+		return pair_window
+	if _uid != 0:
+		_cancel_drag()
+	var host := get_parent()
+	if host == null or not pair_available(_items):
+		_pair_box.visible = false     # nothing that would do nothing
+		_place_report()
+		_refresh()
+		return null
+	pair_key.release_focus()
+	exclusive = false     # one modal window at a time: this one steps aside while the other shows
+	hide()
+	pair_window = P07EarthDemoWindow.open(host, _items, "pantheon", true)
+	if pair_window == null:
+		_come_back()
+		return null
+	pair_window.on_end = _pair_ended
+	pair_window.on_close_all = _close
+	pair_window.grab_focus()
+	return pair_window
+
+
+## The two-shield trial went (Back, Esc, or its own close): it is still on show at this point, so it hands
+## the modal slot back first
+func _pair_ended(_changed := false) -> void:
+	if pair_window != null:
+		pair_window.exclusive = false
+	pair_window = null
+	if _closing or is_queued_for_deletion():
+		return
+	_come_back()
+
+
+func _come_back() -> void:
+	show()
+	exclusive = true
+	grab_focus()
+	if pair_key != null and pair_key.is_visible_in_tree():
+		pair_key.grab_focus()
+	_refresh()
+
+
+## Closing this window drops the two-shield trial too
+func _close() -> void:
+	_closing = true
+	if pair_window != null and is_instance_valid(pair_window):
+		var p := pair_window
+		pair_window = null
+		p.on_close_all = Callable()
+		p._close()
+	super._close()
+#endregion
 
 
 func _flip(cid: StringName) -> void:
