@@ -70,6 +70,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var seen := travel.arrivals.duplicate()
 	var total := travel.clock.total if travel.clock != null else 0
 	var paid := travel.paid_steps
+	var places := travel.new_places
 	var field: ErosionField = travel.erosion
 	var bands := field.eroded_bands if field != null else -1
 	var next_at := field.next_at_action if field != null else 0
@@ -94,8 +95,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid)
+			var bill := travel.quote(intent, paid, places, seen)
 			paid = bill.paid
+			places = bill.new_places
 			total += int(bill.actions)
 			var step_end := total
 			if cd != null and run.character_id == &"brutus":

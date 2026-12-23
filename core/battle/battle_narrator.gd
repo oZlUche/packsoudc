@@ -223,7 +223,9 @@ class _Narration:
 				elif effect == FrostCrown.EFFECT:
 					_alone(i, e, _who(e.side) + " " + FrostCrown.message(e))
 				elif RuleBreakers.IDS.has(StringName(effect)):     # UNIQUE-01
-					_alone(i, e, _who(e.side) + " " + RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else ""))
+					var broke := RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else "")
+					if broke != "":
+						_alone(i, e, _who(e.side) + " " + broke)
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))

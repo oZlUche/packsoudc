@@ -1,0 +1,22 @@
+{
+  "id": "borrowed_flame",
+  "display_name": "借命灯",
+  "display_names": {
+    "en": "Borrowed Flame"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 3,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

@@ -1779,6 +1779,9 @@ static func _validate_item_faith(def: ItemDef, ctx: Context, report: ImportRepor
 		var pb := def.placement_bonuses[i]
 		if pb == null or (pb.mods.is_empty() and pb.rules.is_empty()):
 			report.error("placement_bonuses[%d]" % i, "摆法条件得有修饰或规则")
+	for i in def.weapon_auras.size():     # ARMOR-01
+		if def.weapon_auras[i] == null or def.weapon_auras[i].mods.is_empty():
+			report.error("weapon_auras[%d]" % i, "武器加成得写修饰")
 	for i in def.faith_bonuses.size():
 		var b := def.faith_bonuses[i] as FaithBonus
 		if b == null:
@@ -2662,6 +2665,8 @@ static func import_meta_rules(data: Dictionary, ctx: Context, report: ImportRepo
 	_require_id(rules.id, "局外规则", report)
 	if rules.warehouse_size.x < 1 or rules.warehouse_size.y < 1:
 		report.error("warehouse_size", "仓库至少 1×1")
+	if rules.vault_per_chance < 0:
+		report.error("vault_per_chance", "宝库门槛不能为负")
 	if rules.first_kit != &"" and not ctx.loadouts.is_empty() and not ctx.loadouts.has(rules.first_kit):
 		report.error("first_kit", "找不到开局装备 '%s'" % rules.first_kit)
 	ctx.register_meta_rules(rules)
@@ -3369,10 +3374,12 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			report.warn("bag_accept_tags", "不是包，准入标签不会生效")
 		if not def.bag_mods.is_empty():
 			report.warn("bag_mods", "不是包，包体效果不会生效")
-		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or def.bag_entrust_uses != 0 or def.bag_sacrifice or def.bag_homing or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty() or def.bag_exhibit:
+		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or def.bag_entrust_uses != 0 or def.bag_sacrifice or def.bag_homing or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty() or def.bag_exhibit or def.bag_new_place_every != 0:
 			report.warn("bag_wear_free", "不是包，包体效果不会生效")     # 209：三个包体字段同一句
 	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0 or def.bag_amount_mult < 0.0 or def.bag_give_mult < 0.0:
 		report.error("bag_value_mult", "倍率不能为负")
+	if def.bag_new_place_every < 0 or def.bag_new_place_every == 1:
+		report.error("bag_new_place_every", "写 0（没有）或至少 2")     # PAGES-01
 	if def.bag_extra_uses < 0:
 		report.error("bag_extra_uses", "多用次数不能为负")
 	if def.bag_entrust_uses < 0:
