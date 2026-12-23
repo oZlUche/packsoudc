@@ -83,6 +83,12 @@ const GROUND_SCREENS := [
 
 func _ready() -> void:
 	_font = UiPalette.cjk_font()
+	var trial := MapPlaytest.take()     # 476：从地图制作器试玩 —— 用试玩自己的存档，每次从新档开始
+	if trial != "":
+		save_path = MapPlaytest.RUN_PATH
+		meta_path = MapPlaytest.META_PATH
+		RunSave.remove(save_path)
+		MetaSave.remove(meta_path)
 	var items := ItemDatabase.new()
 	items.load_dir()
 	var enemies := EnemyDatabase.new()
@@ -112,6 +118,8 @@ func _ready() -> void:
 	flow.help_pages = GameFlow.load_help_pages()     # 114：百科
 	# 校准记录（073）：正式游戏每走一步记一份玩家配置到 user://calibration/，木桩工具吃它
 	flow.recorder = CalibrationRecorder.new() if flow.profile == &"" else CalibrationRecorder.new(SliceProfile.CALIBRATION + "/snapshots.jsonl", SliceProfile.CALIBRATION + "/runs.jsonl")
+	if trial != "":
+		flow.recorder = CalibrationRecorder.new(MapPlaytest.LOG_DIR + "/snapshots.jsonl", MapPlaytest.LOG_DIR + "/runs.jsonl")
 	flow.save_path = save_path
 	flow.meta_path = meta_path
 	flow.settings_path = SliceProfile.settings_path(flow.profile, settings_path)
@@ -162,6 +170,24 @@ func _ready() -> void:
 	flow.apply_item_locks()
 	flow.to_main_menu()
 	warm_up()
+	if trial != "":
+		_begin_trial(trial)
+
+
+## 476：试玩制作器手上的那张图。规则、敌人、事件借 [param chapter_id] 那一章，教程当作已通，带一套标准行装
+func _begin_trial(chapter_id: String) -> void:
+	var chapter := ContentPaths.load_asset("chapters", chapter_id) as ChapterDef
+	if chapter == null:
+		return
+	chapter = chapter.on_fixed_map(MapPlaytest.MAP_PATH)
+	flow.skip_prologue()
+	var kit: LoadoutDef = null
+	for l in flow.loadouts:
+		if l.id == &"standard":
+			kit = l
+	var who := flow.characters_for(chapter)
+	if flow.begin(chapter, kit, randi_range(1, 1_000_000), [] as Array[int], who[0] if not who.is_empty() else null) == null:
+		push_error("试玩开不了局：%s" % chapter_id)
 
 
 #region 启动预热（236 第七项）

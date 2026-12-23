@@ -161,3 +161,12 @@ func allows_character(p_id: StringName) -> bool:
 ## 218 补充一：[member coaches] 里这一屏的教程 id（[constant COACH_KINDS] 之一）；没有 = &""
 func coach_for(kind: StringName) -> StringName:
 	return StringName(String(coaches.get(String(kind), "")))
+
+
+## 476：同一章，换成 [param path] 那张固定地图（副本，不动章节资产）。试玩和测试用
+func on_fixed_map(path: String) -> ChapterDef:
+	var out := duplicate() as ChapterDef
+	out.map_source = MapSource.new()
+	out.map_source.mode = MapSource.Mode.PRESET
+	out.map_source.preset_path = path
+	return out
