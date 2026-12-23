@@ -91,13 +91,19 @@ static func _place_viper(r: RunState) -> void:
 		if String(r.map.get_node(id).content.get("enemy", "")) == "pit_viper":
 			from = r.map.get_node(id)
 			break
+	if from == null:     # the pool has grown: this seed's map may hold no viper at all, so build one the way the map does
+		var rng := RandomNumberGenerator.new()
+		rng.seed = T.SEED_RUN
+		from = MapNode.new()
+		from.content = EnemyPlacer.build_content(r.enemies.enemy(&"pit_viper"), r.enemies.pool(&"standard_ruins"), r.items, 0, rng).get("content", {})
 	for id in r.map.neighbors(r.travel.current_id):
 		var n := r.map.get_node(id)
 		if from != null and n.type == &"battle" and String(n.content.get("enemy", "")) != "marksman":
 			var other := n.content
 			n.content = from.content.duplicate(true)
 			n.content["strength"] = other.get("strength", 0)
-			from.content = other
+			if r.map.get_node(from.id) == from:
+				from.content = other
 			return
 
 
