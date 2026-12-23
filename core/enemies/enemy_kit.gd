@@ -147,6 +147,10 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	apply_traits(spec, def)
 	apply_reinforce(spec, content)
 	GuardianReserve.configure_spec(spec, content)
+	if def.id == &"mycelium_mother":     # MAP04-C
+		spec.mother_revive = true
+	elif def.id == &"counterweight_colossus":
+		spec.colossus = true
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)
