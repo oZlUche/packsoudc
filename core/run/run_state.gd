@@ -3246,6 +3246,9 @@ static func from_dict(
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01
+	for f: Dictionary in s.gallery.get("fights", []):     # 秒数是小数：整秒读回来别变成整数
+		if f.has("sec"):
+			f["sec"] = float(f["sec"])
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true
