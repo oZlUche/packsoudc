@@ -1146,7 +1146,7 @@ const TEXT := {
 	"snare.aim": {"zh": "。现在会先缠%s", "en": ". First to be snared now: %s"},
 	"snare.hold": {"zh": "枝条缠住了%s，停 %d 秒", "en": "Branches snare %s, halting it for %d s"},
 	"snare.mark": {"zh": "枝条", "en": "Snare"},
-	"hive.intel": {"zh": "蜂群：生命每掉一成放出一群蜂，每群每秒造成 %s 点固定伤害，直到战斗结束；【灼伤】或火焰攻击命中它时赶走一群，每秒最多一群", "en": "Swarms: every 10%% HP lost lets out a swarm that deals %s fixed damage each second for the rest of the fight; Burn or a fire attack hitting it drives one off, at most one per second"},
+	"hive.intel": {"zh": "蜂群：生命每掉一成放出一群蜂，每群每秒造成 %s 点固定伤害，直到战斗结束；【灼伤】或火焰攻击命中它时赶走一群，每秒最多一群", "en": "Swarms: every tenth of its HP lost lets out a swarm that deals %s fixed damage each second for the rest of the fight; Burn or a fire attack hitting it drives one off, at most one per second"},
 	"hive.out": {"zh": "蜂巢里飞出 %d 群蜂，现在有 %d 群", "en": "%d swarm(s) burst from the hive, %d in the air"},
 	"hive.driven": {"zh": "火赶走一群蜂，还剩 %d 群", "en": "Fire drives off a swarm, %d left"},
 	"snatch.miss": {"zh": "母鹫俯冲下来，什么也没抓到", "en": "The matriarch dives and finds nothing to take"},
