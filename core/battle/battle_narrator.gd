@@ -222,6 +222,10 @@ class _Narration:
 					_alone(i, e, _who(e.side) + " " + ElkAntler.message(e))
 				elif effect == FrostCrown.EFFECT:
 					_alone(i, e, _who(e.side) + " " + FrostCrown.message(e))
+				elif effect == String(BranchSnare.EFFECT):     # MAP06-D
+					_alone(i, e, BranchSnare.message(_item(e.side, e.get_int(&"target"), -1)))
+				elif effect == String(HiveSwarm.EFFECT):
+					_alone(i, e, HiveSwarm.message(e))
 				elif RuleBreakers.IDS.has(StringName(effect)):     # UNIQUE-01
 					_alone(i, e, _who(e.side) + " " + RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else ""))
 				elif effect == MagusMirror.EFFECT:
