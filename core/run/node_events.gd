@@ -1293,6 +1293,51 @@ func bounty_drop(node: MapNode, type: StringName) -> StringName:
 	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"))
 
 
+## 按这个点现在的样子造一个搜索会话（随机数、保底、产物、神赐替换、遭遇都接好），不登记、不发信号
+func _search_session(node: MapNode) -> SearchSession:
+	var search_rng := _rng_for(node, "search")
+	if resume_search_rng:
+		SearchSession.resume_rng(node, SearchSession.RNG_KEY, search_rng)     # P04-5 返修（A3）：接着这个点上次抽到的地方
+	var session := SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
+	session.keep_rng = resume_search_rng
+	session.extra_searches = hooks.run_context().extra_searches
+	session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
+	session.produce = node.produce     # 267 B
+	_apply_kind(session, node)     # 267 C
+	# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
+	var wr: WeakRef = weakref(session)
+	var sr := rules.search
+	var bless_rng := _rng_for(node, "bless_search")
+	var keep := resume_search_rng
+	if keep:
+		SearchSession.resume_rng(node, BLESS_RNG_KEY, bless_rng)
+	session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
+		var out := hooks.bless_substitute(ids, sr.bless_chance, sr.bless_chance_active, bless_rng)     # 095
+		if keep:
+			SearchSession.keep_rng_state(node, BLESS_RNG_KEY, bless_rng)
+		return out
+	session.encounter_builder = func() -> Dictionary:
+		# 083：节点内容里写死的遭遇（教程点）优先；没有才按池现造
+		var fixed = node.content.get("encounter", null)
+		if fixed is Dictionary and EnemyKit.has_enemy(fixed):
+			return (fixed as Dictionary).duplicate(true)
+		var live := wr.get_ref() as SearchSession     # 会话自己在调，一定还活着
+		return _enemy_for(node, &"search", _rng_for(node, "ambush:%d" % (live.searches_done if live != null else 0)))
+	return session
+
+
+## COLLECTOR-04 收买情报：在 [param node] 上搜，头一次翻到的会是哪几件。全程在节点副本上算，原来的点、随机数都不动。
+## [param prepare]：`func(session)`，补上开搜索时由别处设的那几项（[method RunState.peek_search] 给）
+func peek_search(node: MapNode, prepare: Callable = Callable()) -> Array[StringName]:
+	if node == null or rules == null or rules.search == null or items == null:
+		return [] as Array[StringName]
+	var copy := MapNode.from_dict(node.to_dict().duplicate(true))
+	var session := _search_session(copy)
+	if prepare.is_valid():
+		prepare.call(session)
+	return session.peek()
+
+
 ## 开搜索。[param auto] = 事件屏上选了「搜索」（084）：第一次开会话，然后**搜一次**；没遭遇就给看搜索屏，遭遇了会话自己结束、走 _close_search。
 ## 没有事件层的老路（踩上去直接开）不自动搜，只开会话、给看屏
 func _open_search(node: MapNode, auto: bool = false) -> void:
@@ -1301,34 +1346,8 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 		return
 	var session := current_search
 	if session == null or session.node != node:
-		var search_rng := _rng_for(node, "search")
-		if resume_search_rng:
-			SearchSession.resume_rng(node, SearchSession.RNG_KEY, search_rng)     # P04-5 返修（A3）：接着这个点上次抽到的地方
-		session = SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
-		session.keep_rng = resume_search_rng
-		session.extra_searches = hooks.run_context().extra_searches
-		session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
-		session.produce = node.produce     # 267 B
-		_apply_kind(session, node)     # 267 C
-		# 237：闭包里只拿会话的弱引用 —— 会话自己的信号回调 / encounter_builder 抓着自己就成了环，一局里每个搜索点的会话都放不掉
-		var wr: WeakRef = weakref(session)
-		var sr := rules.search
-		var bless_rng := _rng_for(node, "bless_search")
-		var keep := resume_search_rng
-		if keep:
-			SearchSession.resume_rng(node, BLESS_RNG_KEY, bless_rng)
-		session.substitute = func(ids: Array[StringName]) -> Array[StringName]:
-			var out := hooks.bless_substitute(ids, sr.bless_chance, sr.bless_chance_active, bless_rng)     # 095
-			if keep:
-				SearchSession.keep_rng_state(node, BLESS_RNG_KEY, bless_rng)
-			return out
-		session.encounter_builder = func() -> Dictionary:
-			# 083：节点内容里写死的遭遇（教程点）优先；没有才按池现造
-			var fixed = node.content.get("encounter", null)
-			if fixed is Dictionary and EnemyKit.has_enemy(fixed):
-				return (fixed as Dictionary).duplicate(true)
-			var live := wr.get_ref() as SearchSession     # 会话自己在调，一定还活着
-			return _enemy_for(node, &"search", _rng_for(node, "ambush:%d" % (live.searches_done if live != null else 0)))
+		session = _search_session(node)
+		var wr: WeakRef = weakref(session)     # 237：不让会话绑住自己
 		session.ended.connect(func(reason: StringName): _close_search(node, wr.get_ref() as SearchSession, reason))
 		current_search = session
 		search_opened.emit(node, session)

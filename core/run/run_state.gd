@@ -1690,6 +1690,19 @@ func holder_of(uid: int) -> ItemContainer:
 	return null
 
 
+## 普通搜索额外放行的包（开了构筑小样入口的新局才有）
+func _search_extras(n: MapNode, s: SearchSession) -> void:
+	if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n) \
+			and item_on(Mod08ItemKeys.EXTRA_BAGS):     # MOD-10：额外背包关只停新投放，随机流续抽仍看原开关
+		s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
+		s.extra_tier = p06_bags.duplicate()     # P06-2A：信使背囊、牺牲匣同档等权（开局时开着来源才有）
+
+
+## COLLECTOR-04 收买情报：在 [param node] 上头一次翻到的会是哪几件。只看不动
+func peek_search(node: MapNode) -> Array[StringName]:
+	return events.peek_search(node, func(s: SearchSession): _search_extras(node, s))
+
+
 ## P04：一次普通搜索刚翻出来的实物。宝箱、发掘不算普通搜索（[member SearchSession.kind]）
 func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -> void:
 	var session := events.current_search if events != null else null
@@ -2155,10 +2168,7 @@ func _wire_events() -> void:
 				var ws: WeakRef = weakref(s)
 				s.searched.connect(func(got: Array[StringName], met: Dictionary): GamblerTable.on_search(self, ws.get_ref() as SearchSession, got, met))
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
-			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n) \
-					and item_on(Mod08ItemKeys.EXTRA_BAGS):     # MOD-10：额外背包关只停新投放，随机流续抽仍看原开关
-				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
-				s.extra_tier = p06_bags.duplicate()     # P06-2A：信使背囊、牺牲匣同档等权（开局时开着来源才有）
+			_search_extras(n, s)
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
