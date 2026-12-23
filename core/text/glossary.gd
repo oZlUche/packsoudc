@@ -372,7 +372,8 @@ static func est_width(text: String, size: int = BODY_SIZE) -> float:
 	var plain := strip_bbcode(text)
 	var w := 4.0 if plain != "" else 0.0     # 留一点余量，估短了会折出单独一个字
 	for i in plain.length():
-		w += float(size) if plain.unicode_at(i) >= 0x2E80 else float(size) * 0.6
+		var c := plain.unicode_at(i)
+		w += float(size) if c >= 0x2E80 or c == 0xD7 else float(size) * 0.6     # ×（U+00D7）在中文字体里是全宽
 	return w
 
 

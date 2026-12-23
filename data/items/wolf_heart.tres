@@ -1,25 +1,47 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_fplyr"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_th8q3"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_nx57o"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_wy234"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_0xh0w"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_eav32"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_j3jw4"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="8_8m6mc"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_eav32"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_j3jw4"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_8m6mc"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_arrr7"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_muhj2"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_7dv6o"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_g2uy0"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="8_dqfgh"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="9_r4ycw"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="10_yy28a"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="11_mtqc3"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="12_umf4m"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="13_mjmc2"]
 
-[sub_resource type="Resource" id="Resource_arrr7"]
-script = ExtResource("6_eav32")
+[sub_resource type="Resource" id="Resource_00n7c"]
+script = ExtResource("6_7dv6o")
 
-[sub_resource type="Resource" id="Resource_muhj2"]
-script = ExtResource("8_8m6mc")
-base_stats = {
-"regen_hp": 1.8
-}
+[sub_resource type="Resource" id="Resource_q12uq"]
+script = ExtResource("8_dqfgh")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_vue6o"]
+script = ExtResource("11_mtqc3")
+axis = &"regen_hp"
+delta = 2
+
+[sub_resource type="Resource" id="Resource_8hxpa"]
+script = ExtResource("12_umf4m")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_da8vl"]
+script = ExtResource("7_g2uy0")
+trigger = SubResource("Resource_8hxpa")
+cadence = SubResource("Resource_q12uq")
+effects = Array[ExtResource("10_yy28a")]([SubResource("Resource_vue6o")])
+
+[sub_resource type="Resource" id="Resource_l4ikl"]
+script = ExtResource("13_mjmc2")
+rules = Array[ExtResource("7_g2uy0")]([SubResource("Resource_da8vl")])
 
 [resource]
-script = ExtResource("5_0xh0w")
+script = ExtResource("5_muhj2")
 id = &"wolf_heart"
 display_name = "狼心"
 display_names = {
@@ -28,12 +50,12 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_arrr7")
+shape = SubResource("Resource_00n7c")
 rarity = 2
 tags = Array[StringName]([&"material", &"ingredient", &"reagent", &"nature", &"beast_part", &"blood_flesh"])
 material = "flesh"
 eat_trait = {
-"damage": 8,
-"taken": 4
+"damage": 3,
+"taken": 1
 }
-wild = SubResource("Resource_muhj2")
+wild = SubResource("Resource_l4ikl")

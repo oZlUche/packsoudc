@@ -21,7 +21,7 @@
   ],
   "material": "flesh",
   "eat_trait": {
-    "haste": 8,
+    "haste": 3,
     "max_hp": -20
   }
 }
