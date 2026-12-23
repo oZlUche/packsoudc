@@ -40,8 +40,7 @@ func advance(ctx: BattleContext) -> void:
 		var stacks := foe.stacks_of(CHILL)
 		var key := BattleStats.resource_of_max(BattleStats.MAX_ARMOR)
 		var target := StatMath.from_float(float(stacks * ARMOR_PER))
-		if _owner.resources.maximum(key) < target:
-			_owner.resources.set_max(key, target)
+		_owner.add_max(key, target - _owner.resources.maximum(key))     # 上限跟着走，属性重算也留着
 		var delta := target - _owner.resources.current(key)
 		if delta != 0:
 			_owner.resources.change(key, delta, BattleEvent.REASON_HEAL if delta > 0 else BattleEvent.REASON_COST)
