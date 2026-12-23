@@ -53,6 +53,7 @@ descriptions = {
 }
 shape = SubResource("Resource_dag2m")
 rarity = 2
+value = 39
 tags = Array[StringName]([&"component", &"part", &"clockwork", &"no_random_source"])
 material = "metal"
 adjacency = SubResource("Resource_cyf5d")

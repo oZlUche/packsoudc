@@ -92,6 +92,12 @@ var resale: Dictionary = {}
 ## 319：这家店能刷新几次（科技给的，[RunContext.shop_refreshes]；开店的人填）、已经刷了几次（进存档，离店读档都不重置）
 var refreshes: int = 0
 var refreshed: int = 0
+## COLLECTOR-03：收藏家的随行商人（[code]core/run/roles/private_shop.gd[/code]）。刷新不限次数；店里多一个「服务」键
+var private := false
+## 服务页的行：Callable() -> Array[{id, name, price, why}]；没给 = 没有服务页
+var service_rows: Callable = Callable()
+## 买一项服务：Callable(id: StringName) -> String，空串 = 买成了
+var buy_service: Callable = Callable()
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -197,6 +203,18 @@ func belt_price_of(skill_id: StringName) -> int:
 
 
 #region 谁的东西
+## QA-Shop-Use：店开着时这件还没成交（他的货 —— 在他棋盘上或你拿着没付；你放上秤的）—— 不许吃、合成、附魔、叠堆
+func unsettled(uid: int) -> bool:
+	return active and (_owned.has(uid) or board.has_item(uid))
+
+
+## QA-Shop-Use：[param run] 里开着的店说这件还没成交（服务层统一问这一句；没开店 = false）
+static func blocks(run: RunState, uid: int) -> bool:
+	if run == null or run.events == null or run.events.current_shop == null:
+		return false
+	return run.events.current_shop.unsettled(uid)
+
+
 ## 这件是商人的（在他棋盘上没被你放上桌的，或你拿着还没成交的）
 func is_merchants(uid: int) -> bool:
 	return _owned.has(uid)
@@ -390,18 +408,15 @@ func cancel_table() -> void:
 		var inst := v as ItemInstance
 		if _owned.has(inst.uid):
 			continue
-		board.remove(inst.uid)
-		if home_board == null or not home_board.try_add(inst, true):
-			if home_ground != null:
-				home_ground.admit(inst)
+		if board.remove(inst.uid) == null:
+			continue
+		_to_player(inst)
 	for uid in _owned:
 		if board.has_item(uid):
 			continue
-		var holder := _home_of(uid)
-		var inst := holder.get_item(uid) if holder != null else null
+		var inst := take_back(uid)     # QA-Shop-Bag：装着东西的包先倒空；摘不下就不动（不许两边都有）
 		if inst == null:
 			continue
-		holder.remove(uid)
 		var at: Array = _owned[uid]
 		if not board.place(inst, at[0], int(at[1])):
 			board.try_add(inst)
@@ -410,6 +425,40 @@ func cancel_table() -> void:
 	his_coins = 0
 	returning = false
 	sync()
+
+
+## QA-Shop-Bag：把你拿着没付的 [param uid] 从你这边（棋盘、地上）摘下来交回。是装着东西的包（或有东西跨在它上面）：
+## 里面的和跨着的先倒回你这边（棋盘别处放得下就放，放不下到地上），再摘包。摘不下返回 null，什么都不动；
+## 不在你这边（已经在他棋盘上、或找不到）也返回 null
+func take_back(uid: int) -> ItemInstance:
+	var holder := _home_of(uid)
+	if holder == null or holder == board:
+		return null
+	var inst := holder.get_item(uid)
+	if inst == null:
+		return null
+	if holder is GridInventory and (holder as GridInventory).acts_as_bag(inst.def):
+		var g := holder as GridInventory
+		if not g.contents_of(uid).is_empty() or not g.straddlers_of(uid).is_empty():
+			var d := g.detach_bag(uid)
+			if d.is_empty():
+				return null
+			var spill: Array = (d["contents"] as Array).duplicate()
+			for st in d["straddlers"]:
+				spill.append(st["inst"])
+			for x in spill:
+				_to_player(x as ItemInstance)
+			return inst
+	return holder.remove(uid)
+
+
+## 你的一件回你这边：棋盘放得下就放，放不下到地上
+func _to_player(inst: ItemInstance) -> void:
+	if inst == null:
+		return
+	if home_board == null or not home_board.try_add(inst, true):
+		if home_ground != null:
+			home_ground.admit(inst)
 
 
 func leave() -> void:
@@ -445,6 +494,19 @@ func refresh_reason() -> String:
 func refresh() -> bool:
 	if refresh_reason() != "":
 		return false
+	if not _swap_goods("%d:shop:refresh%d" % [node.content_seed if node != null else 0, refreshed + 1], refresh_price()):
+		return false
+	refreshed += 1
+	restocked.emit(refresh_price())
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return true
+
+
+## 换掉普通货（你卖进来的、包和金银原位不动），新货按 [param seed_key] 抽；[param price] > 0 时收这么多。
+## 新货一件都摆不上或钱不够就什么都不改，返回 false
+func _swap_goods(seed_key: String, price: int) -> bool:
 	var old: Array = []     # 换下来的货 [道具, 原位, 朝向]：失败时原样放回
 	for v in board.items():
 		var inst := v as ItemInstance
@@ -454,8 +516,8 @@ func refresh() -> bool:
 	for o in old:
 		board.remove((o[0] as ItemInstance).uid)
 	var before := board.items().map(func(i: ItemInstance) -> int: return i.uid)
-	var placed := _fill(board, "%d:shop:refresh%d" % [node.content_seed if node != null else 0, refreshed + 1], false)
-	if placed == 0 or not wallet.spend(refresh_price(), &"shop_refresh"):
+	var placed := _fill(board, seed_key, false)
+	if placed == 0 or (price > 0 and not wallet.spend(price, &"shop_refresh")):
 		for v in board.items():     # 一样都不改：新摆的拿掉，原来的放回原位
 			if not before.has((v as ItemInstance).uid):
 				board.remove((v as ItemInstance).uid)
@@ -464,8 +526,15 @@ func refresh() -> bool:
 		board.end_batch()
 		return false
 	board.end_batch()
-	refreshed += 1
-	restocked.emit(refresh_price())
+	return true
+
+
+## COLLECTOR-03：随行商人跟着换了一张图 —— 免费换一批普通货，钱袋、你卖给他的、刷新记录都不动
+func restock_free(seed_key: String) -> bool:
+	if not table_empty() or my_coins > 0 or his_coins > 0:
+		return false
+	if not _swap_goods(seed_key, 0):
+		return false
 	_commit_owned()
 	_persist()
 	table_changed.emit()

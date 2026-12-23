@@ -1,0 +1,68 @@
+{
+  "id": "thunder_sovereign",
+  "lines": [
+    {
+      "key": "open",
+      "text": "抬头。",
+      "texts": {
+        "en": "Look up."
+      }
+    },
+    {
+      "key": "status",
+      "text": "山顶的风，比这疼。",
+      "texts": {
+        "en": "The wind up here hurts more."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "你也敢打雷？",
+      "texts": {
+        "en": "You dare thunder at me?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "无妨，天还是我的。",
+      "texts": {
+        "en": "No matter. The sky is still mine."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "终于，有点响动了。",
+      "texts": {
+        "en": "At last, a proper sound."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "雷……还没停……",
+      "texts": {
+        "en": "The thunder... has not stopped..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "金属越高，死得越快。",
+      "texts": {
+        "en": "The higher the metal, the sooner the end."
+      }
+    },
+    {
+      "key": "win",
+      "text": "风会带你下山。",
+      "texts": {
+        "en": "The wind will carry you down."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "听……安静了……",
+      "texts": {
+        "en": "Listen... it's quiet..."
+      }
+    }
+  ]
+}

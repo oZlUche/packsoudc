@@ -84,8 +84,11 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
-		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
-		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
+		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+	# MAP05-E 冰封渡口：特产两件、首领掉的两件、只从铁匠铺来的手炉
+	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	# 冰封渡口首领身上的
+	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
@@ -121,7 +124,9 @@ static func _expected_no_random() -> Array[String]:
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
 	out.append("slit_shield")
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
-	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
+	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
+	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
+	out.append("merchant_crate")
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# MAP04-D：矿灯只从铁匠铺来

@@ -47,6 +47,8 @@ func next_time(ctx: RuleContext, now: int) -> int:
 			st[PLAN_CUR] = StatMath.to_float(first)
 		if ctx.owner.gear_preload and ctx.owner.gear_period.has(ctx.source_uid()):
 			first = maxi(1, roundi(first * 0.5))
+		if ctx.owner.pet_early.has(ctx.source_uid()) and ctx.runtime.buff == null:
+			first = maxi(0, first - int(ctx.owner.pet_early[ctx.source_uid()]))     # TAMER-02【训哨】：最早开战时
 		st[READY_AT] = now + first
 	return int(st[READY_AT])
 
