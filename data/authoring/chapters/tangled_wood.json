@@ -168,5 +168,12 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 34,
-  "root_rule": {}
+  "root_rule": {
+    "root_spares": [
+      "wood",
+      "bone",
+      "herb",
+      "leather"
+    ]
+  }
 }
