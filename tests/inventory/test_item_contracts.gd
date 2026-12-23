@@ -198,6 +198,9 @@ static func run_adjacency_grant(t: TestCase) -> void:
 		# 改哪一项就给它种哪一项，否则加成落在一个不存在的属性上，看不出差别
 		var neighbor := _synthetic_neighbor(item.adjacency.grant_filter,
 			item.adjacency.grant_mods)
+		for tag in item.adjacency.grant_filter_all:     # GEAR-02：还要全都带上的那几个标签
+			if not neighbor.tags.has(tag):
+				neighbor.tags.append(tag)
 		var cell: Vector2i = item.adjacency.grant_cells[0]
 
 		var near := _compile_pair(item, neighbor, CENTER + cell)

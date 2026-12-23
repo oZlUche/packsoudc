@@ -274,6 +274,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	for axis in spec.axes:
 		rt.shift_axis(axis, int(spec.axes[axis]), true)
 
+	var closing: Array[RuleRuntime] = []     # GEAR-02：[member OnBattleStart.last] 的，等套装和一局级的都登记完再排
 	for item in spec.items:
 		var it2 := item as CompiledItem
 		var givers := {}     # 第几条规则是哪件邻居给的
@@ -283,10 +284,15 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		for i in it2.rules.size():
 			var one := RuleRuntime.create(it2.rules[i], it2.source_uid, null, p_side)
 			one.giver = int(givers.get(i, 0))
+			if one.rule != null and one.rule.trigger is OnBattleStart and (one.rule.trigger as OnBattleStart).last:
+				closing.append(one)
+				continue
 			rt._register(one)
 	# 套装规则不属于任何物品，来源 uid 为 0
 	for rule in spec.set_rules:
 		rt._register(RuleRuntime.create(rule, 0, null, p_side))
+	for late in closing:
+		rt._register(late)
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()

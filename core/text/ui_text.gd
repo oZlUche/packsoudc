@@ -2377,6 +2377,8 @@ const TEXT := {
 	"place.right_clear": {"zh": "右侧到棋盘边都空着时", "en": "With nothing to its right"},
 	"place.top_row": {"zh": "占着棋盘最上一行时", "en": "On the top row"},
 	"fx.raise_block": {"zh": "这面盾的【格挡】+%s", "en": "this shield gains +%s Block"},
+	"fx.stack_bonus": {"zh": "对手每有 1 层%s，伤害 +%s", "en": "Each %s stack on the opponent adds %s damage"},
+	"fx.stack_bonus_max": {"zh": "，最多 +%s", "en": " (up to +%s)"},
 	"fx.pierce_every": {"zh": "%s，每第 %d 次命中无视【格挡】", "en": "%s; every %d hits, that hit ignores Block"},
 	"tip.pierce_nth": {"zh": "每第 %d 次命中无视【格挡】", "en": "Every %d hits, that hit ignores Block"},
 	"log.raise_block": {"zh": "%s的%s【格挡】+%s", "en": "%s: %s gains +%s Block"},

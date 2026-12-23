@@ -148,6 +148,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
 	# GEAR-01：只在铁匠铺打
 	out.append_array(["crab_shield", "pincer_shears", "ram_horn_bow", "struck_staff", "swift_darts", "spore_sachet", "storm_maul"])
+	# GEAR-02：渡口材料打的五件，只在铁匠铺打
+	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
 	return out
 
 
