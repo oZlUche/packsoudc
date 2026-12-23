@@ -20,9 +20,11 @@
   "combat": {
     "base_stats": {
       "max_hp": 30,
-      "max_stamina": 120,
-      "regen_stamina": 6
+      "max_stamina": 120
     }
   },
-  "eat_steps": 8
+  "eat_steps": 8,
+  "eat_axes": {
+    "regen_stamina": 6
+  }
 }
