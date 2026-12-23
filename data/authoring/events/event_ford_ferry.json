@@ -1,0 +1,70 @@
+{
+  "id": "event_ford_ferry",
+  "title": "冻住的渡船",
+  "titles": {
+    "en": "The Icebound Ferry"
+  },
+  "text": "船和河冻在一起。船舱里码着没送出去的货，船板是干的。",
+  "texts": {
+    "en": "Boat and river have frozen into one. Undelivered cargo is stacked in the hold, and the planks are dry."
+  },
+  "options": [
+    {
+      "label": "拆船板（倒计时 −{pass_time_actions}，{item:seasoned_timber} ×{give_item_count}）",
+      "labels": {
+        "en": "Strip the planks (Countdown −{pass_time_actions}, {item:seasoned_timber} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_item",
+          "item": "seasoned_timber",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "船板一块块起下来，底下的冰一声没响。",
+          "texts": {
+            "en": "The planks come up one by one. The ice beneath never makes a sound."
+          }
+        }
+      ]
+    },
+    {
+      "label": "撬开货舱（体力 −{spend_vitality_amount}，一件稀有以上的东西）",
+      "labels": {
+        "en": "Pry open the hold (Vitality −{spend_vitality_amount}, one item of Rare or better)"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "give_random_item",
+          "rarity_floor": 2
+        },
+        {
+          "type": "say",
+          "text": "舱门冻得死紧，撬开时手都麻了。",
+          "texts": {
+            "en": "The hatch is frozen shut. By the time it gives, you can no longer feel your hands."
+          }
+        }
+      ]
+    },
+    {
+      "label": "不动它",
+      "labels": {
+        "en": "Leave it be"
+      }
+    }
+  ]
+}

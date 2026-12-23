@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_yu8hd"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_xif4w"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_fwakh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_taxta"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_l1tyt"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_clh7f"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="7_w2naj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="8_1lg8w"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="9_ndafv"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_gplpb"]
+
+[sub_resource type="Resource" id="Resource_b1yx3"]
+script = ExtResource("3_fwakh")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_pchwl"]
+script = ExtResource("4_taxta")
+item = &"seasoned_timber"
+count = 2
+
+[sub_resource type="Resource" id="Resource_15urs"]
+script = ExtResource("5_l1tyt")
+text = "船板一块块起下来，底下的冰一声没响。"
+texts = {
+"en": "The planks come up one by one. The ice beneath never makes a sound."
+}
+
+[sub_resource type="Resource" id="Resource_47key"]
+script = ExtResource("1_yu8hd")
+label = "拆船板（倒计时 −{pass_time_actions}，{item:seasoned_timber} ×{give_item_count}）"
+labels = {
+"en": "Strip the planks (Countdown −{pass_time_actions}, {item:seasoned_timber} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_xif4w")]([SubResource("Resource_b1yx3"), SubResource("Resource_pchwl"), SubResource("Resource_15urs")])
+
+[sub_resource type="Resource" id="Resource_dptv5"]
+script = ExtResource("7_w2naj")
+
+[sub_resource type="Resource" id="Resource_rankx"]
+script = ExtResource("8_1lg8w")
+rarity_floor = 2
+
+[sub_resource type="Resource" id="Resource_njrwy"]
+script = ExtResource("5_l1tyt")
+text = "舱门冻得死紧，撬开时手都麻了。"
+texts = {
+"en": "The hatch is frozen shut. By the time it gives, you can no longer feel your hands."
+}
+
+[sub_resource type="Resource" id="Resource_wrj6d"]
+script = ExtResource("9_ndafv")
+
+[sub_resource type="Resource" id="Resource_vjcul"]
+script = ExtResource("1_yu8hd")
+label = "撬开货舱（体力 −{spend_vitality_amount}，一件稀有以上的东西）"
+labels = {
+"en": "Pry open the hold (Vitality −{spend_vitality_amount}, one item of Rare or better)"
+}
+requires = Array[ExtResource("6_clh7f")]([SubResource("Resource_wrj6d")])
+outcomes = Array[ExtResource("2_xif4w")]([SubResource("Resource_dptv5"), SubResource("Resource_rankx"), SubResource("Resource_njrwy")])
+
+[sub_resource type="Resource" id="Resource_jsafh"]
+script = ExtResource("1_yu8hd")
+label = "不动它"
+labels = {
+"en": "Leave it be"
+}
+
+[resource]
+script = ExtResource("10_gplpb")
+id = &"event_ford_ferry"
+title = "冻住的渡船"
+titles = {
+"en": "The Icebound Ferry"
+}
+text = "船和河冻在一起。船舱里码着没送出去的货，船板是干的。"
+texts = {
+"en": "Boat and river have frozen into one. Undelivered cargo is stacked in the hold, and the planks are dry."
+}
+options = Array[ExtResource("1_yu8hd")]([SubResource("Resource_47key"), SubResource("Resource_vjcul"), SubResource("Resource_jsafh")])
