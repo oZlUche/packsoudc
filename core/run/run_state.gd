@@ -10,6 +10,8 @@
 class_name RunState
 extends RefCounted
 
+const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+
 ## 存档从第一天就写版本号（7.2）
 const SAVE_VERSION := 9
 ## 388（战斗拉到 10~20 秒）：敌我基础生命 ×3.5、耐力上限与回复 ×2。存档里写死的敌人数值（预设图的 `base_stats`、
@@ -1991,6 +1993,8 @@ func _wire_events() -> void:
 			if not preload("res://core/run/scrap_ammo.gd").settle(self, player, r.fired):
 				push_error("投射材料清单与战前不符，未扣除物品")
 		_tally_battle(won)
+		if character_id == GamblerTable.CHARACTER:
+			GamblerTable.on_battle(self, r)
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -2003,6 +2007,9 @@ func _wire_events() -> void:
 		if s != null:
 			if character_id == &"gardener" and s.kind == SearchSession.KIND_SEARCH and not s.detached:
 				s.forage_owner = weakref(self)
+			if character_id == GamblerTable.CHARACTER:
+				var ws: WeakRef = weakref(s)
+				s.searched.connect(func(got: Array[StringName], met: Dictionary): GamblerTable.on_search(self, ws.get_ref() as SearchSession, got, met))
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
 			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n) \
 					and item_on(Mod08ItemKeys.EXTRA_BAGS):     # MOD-10：额外背包关只停新投放，随机流续抽仍看原开关
@@ -2077,7 +2084,9 @@ func _wire_events() -> void:
 ## 信力的行为（082）：一局里的事喂给激活信仰的行为构件。哪些事、载荷长什么样见 [FaithDeed]
 func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
-	wallet.changed.connect(func(_b: int, delta: int, _r: StringName):
+	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
+		if r == &"bet":
+			return     # 赌桌上来回的钱不算赚到、花掉
 		if delta > 0:
 			faith_power.credit(&"earn_money", {"amount": delta})
 		elif delta < 0:
@@ -2104,6 +2113,8 @@ func _wire_faith_power() -> void:
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool):
 		var n := map.get_node(i.to_id) if map != null and map.has_node(i.to_id) else null
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
+	if character_id == GamblerTable.CHARACTER:
+		vitality.spent_actual.connect(func(delta: int, reason: StringName): GamblerTable.on_spent(self, delta, reason))
 	if character_id == &"brutus":
 		vitality.spent_actual.connect(func(delta: int, reason: StringName):
 			if map != null:
@@ -2279,6 +2290,8 @@ static func _tag_strings(def: ItemDef) -> Array:
 func _set_phase(p: int, reason: StringName) -> void:
 	if phase == p:
 		return
+	if not is_over() and p in [Phase.EXTRACTED, Phase.DEFEATED]:
+		GamblerTable.close(self, p == Phase.EXTRACTED)
 	phase = p
 	end_reason = reason if is_over() else &""
 	phase_changed.emit(phase, reason)

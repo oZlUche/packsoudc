@@ -10,6 +10,8 @@
 class_name GameFlow
 extends RefCounted
 
+const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+
 enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM }
 
 signal screen_changed(screen: int, payload: Dictionary)
@@ -1081,6 +1083,8 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 func _character_available(character: CharacterDef) -> bool:
 	if character.id == &"collector":
 		return collector_unlocked()
+	if character.id == GamblerTable.CHARACTER:
+		return meta.chapter_extractions_of(&"free_mode") > 0     # 从废墟成功撤离过一次
 	if character.id != &"gardener":
 		return true
 	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
@@ -2876,6 +2880,41 @@ func _settle_run() -> void:
 #endregion
 
 
+#region 赌徒的赌桌（ROLE-GAMBLER-01）
+## 上一手结了（搜索、回放都看完了才结）
+signal bet_settled(row: Dictionary)
+
+
+## 押下一手，当场存盘；存不上就退回没押的样子。返回空串 = 押上了
+func place_bet(game: String, side: String, stake: int) -> String:
+	if run == null:
+		return "not_due"
+	if not GamblerTable.active(run):
+		return "not_due"
+	var before := GamblerTable.state(run).duplicate(true)
+	var balance := run.wallet.balance
+	var why := GamblerTable.place(run, game, side, stake)
+	if why != "":
+		return why
+	if writable() and not save():
+		run.map.layout_meta[GamblerTable.KEY] = before
+		if balance > run.wallet.balance:
+			run.wallet.earn(balance - run.wallet.balance, &"bet")
+		return "save_failed"
+	return ""
+
+
+## 后面没有等着看的搜索、回放、天平了就兑付
+func _settle_bet() -> void:
+	if run == null or not GamblerTable.ready(run):
+		return
+	for entry in _queue:
+		if int(entry["screen"]) in [Screen.BATTLE, Screen.SEARCH, Screen.RANSOM, Screen.PREBATTLE] and not _skippable(entry):
+			return
+	bet_settled.emit(GamblerTable.pay(run))
+#endregion
+
+
 #region 地图上的动作
 func pick_spawn(id: int) -> bool:
 	return run != null and run.pick_spawn(id)
@@ -2964,6 +3003,7 @@ func hide_overlay() -> bool:
 		run.discard_loot()
 		_flush()
 		return true
+	_settle_bet()
 	_go(Screen.MAP, {"minimized": true})
 	return true
 
@@ -3452,6 +3492,7 @@ func _push(entry: Dictionary) -> void:
 
 ## 队里下一个该看的；队空了回地图；一局结束了进结算（结束之后只有那一场的回放还值得看）
 func _flush() -> void:
+	_settle_bet()
 	_checkpoint_core_clear()
 	while not _queue.is_empty():
 		var next: Dictionary = _queue.pop_front()
@@ -3640,7 +3681,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"collector"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)

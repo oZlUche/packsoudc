@@ -599,6 +599,8 @@ func pick_spawn(id: int) -> bool:
 ## 走一步。087 起地上按点保留（走了东西留在那个点上、回来能拿）。这里直接走；点地图时地上有东西先问一句的是 [method open_ground_warn]（作者 2026-11-19）
 func step(to_id: int) -> bool:
 	_view.clear_hover()     # 反馈：进点后悬浮窗一直挂着 —— 走之前收起，鼠标再动才按新位置重算
+	if show_bet(to_id):
+		return false     # 赌徒：先押下一手，押定了接着走
 	var lvm := LevelModule.of(_run) if _run != null else null
 	_arrive_pending = lvm.pending() if lvm != null else -1
 	var ok := flow.step_to(to_id, not _walk.is_empty())
@@ -781,6 +783,8 @@ func _open_confirm(node: MapNode) -> void:
 		carried += 1
 		carried_value += ItemValue.of((inst as ItemInstance).def)
 	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
+	if GamblerPanel.at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
 	if not close.is_empty():
 		var given := (close.delivered as Array).size()
 		if given > 0:
@@ -1371,6 +1375,8 @@ func _adopt() -> void:
 	ev.extract_reached.connect(func(_n: MapNode, fee: int):
 		_note("　到了撤离点%s：按「撤离」结束这一局" % ("（付费：%d 币，%s）" % [fee, "付得起" if _run.wallet.can_afford(fee) else "钱不够"] if fee > 0 else ""))
 		_hud_host.notice(UiText.t("notice.at_extract_paid") % fee if fee > 0 else UiText.t("notice.at_extract")))
+	if Gambler.active(_run) and not flow.bet_settled.is_connected(_on_bet_settled):
+		flow.bet_settled.connect(_on_bet_settled)
 	_run.phase_changed.connect(func(_p: int, why: StringName):
 		if why == &"time_out":
 			_note("[color=#d9534f]　倒计时归零：行动失败。托付出去的照样带出[/color]")
@@ -1504,6 +1510,7 @@ func _after_move() -> void:
 		_refresh_skills()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
+	_maybe_bet.call_deferred()
 
 
 func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
@@ -1518,6 +1525,8 @@ func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
 		reopen()
 	elif not _walk.is_empty():
 		_walk.clear()     # 277 第 3 条：连走途中再点 = 停下（这一下不另走）
+	elif show_bet(id):
+		pass     # 赌徒：先押下一手，押定了接着走
 	elif not _run.travel.available_moves().has(id) and EarthHeavenPerk.walk_targets(_run).has(id):
 		flow.earth_walk(id)     # 大地之神【穿行】：不相邻的直接传过去
 	elif oneway_warn_due(id):
@@ -1914,6 +1923,7 @@ func _build() -> void:
 	_floating = [_hud_host]
 	_view.node_pressed.connect(_on_node_pressed)
 	_view.settled.connect(func(): _maybe_level_pick.call_deferred())     # 作者 11-30：在地图上升了级，棋子站定了再弹选牌
+	_view.settled.connect(func(): _maybe_bet.call_deferred())
 	_view.right_pressed.connect(stop_walk)
 	_view.node_hovered.connect(_on_node_hovered)
 	_view.zoom_changed.connect(_remember_zoom)
@@ -1932,6 +1942,7 @@ func _build() -> void:
 			_tip.hide_tip()     # 193 §3.2：换屏（进点开事件屏……）那一刻收掉浮窗，不等鼠标事件
 		if s == GameFlow.Screen.MAP:
 			_maybe_dig.call_deferred()     # 作者 12-05：走进点时弹的选牌里拿了【发掘】，那一刻是点的界面；回到地图再开
+			_maybe_bet.call_deferred()
 			_maybe_coach.call_deferred())
 
 
@@ -2237,6 +2248,7 @@ func _drop_level_pick() -> void:
 	_level_pick_panel = null
 	_refresh_hud()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
+	_maybe_bet.call_deferred()
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
 
 
@@ -2319,6 +2331,56 @@ func _maybe_dig() -> void:
 	flow.start_due_dig()
 
 
+#region 赌徒的下注窗（ROLE-GAMBLER-01）
+const Gambler := preload("res://core/run/roles/gambler_table.gd")
+## 玩家先收起过的是第几手（同一手不再自己弹，动身时才弹）
+var _bet_seen := -1
+
+
+## 地图空下来了就弹：开局（选完质变之后）、每一手结算之后
+## [param coach_first] = false：教程刚收起，这一回不再放
+func _maybe_bet(coach_first: bool = true) -> void:
+	if not is_inside_tree() or not Gambler.active(_run):
+		return
+	if coach_first:
+		_maybe_coach()     # 地图教程先讲完，再问下一手
+	if _coach != null or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
+		return
+	var lv := LevelModule.of(_run)
+	if lv != null and lv.pending() > _level_pick_dismissed:
+		return     # 先选完升级
+	show_bet()
+
+
+## 打开下注窗；[param then_to] = 押定之后接着走去哪个点。不用押、现在开不了返回 false
+func show_bet(then_to: int = -1) -> bool:
+	if not Gambler.due(_run) or _confirm != null or _pause != null or _bag != null or _rules != null or _ask != null or _level_pick != null or _gift_popup != null or revealing():
+		return false
+	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree() or _view.settling() or ground_warn_open():
+		return false
+	_walk.clear()
+	_confirm = _shade(0.7, true)
+	_confirm.name = "Bet"
+	var frame := _modal_panel(UiText.t("bet.title"), 24)
+	_confirm.get_child(0).add_child(frame)
+	var panel := GamblerPanel.new(flow)
+	frame.content.add_child(panel)
+	_bet_seen = int(Gambler.state(_run)["seq"])
+	panel.closed.connect(cancel_extract)
+	panel.placed.connect(func() -> void:
+		cancel_extract()
+		_refresh_hud()
+		if then_to >= 0:
+			_on_node_pressed(then_to, MOUSE_BUTTON_LEFT, false))
+	return true
+
+
+func _on_bet_settled(_row: Dictionary) -> void:
+	_refresh_hud()
+	_hud_host.notice(GamblerPanel.result_line(_run), false)
+#endregion
+
+
 func level_pick_open() -> bool:
 	return _level_pick != null
 
@@ -2337,6 +2399,8 @@ func level_pick_panel() -> LevelPickPanel:
 func _maybe_coach() -> void:
 	if _coach != null or _run == null or _run.chapter == null or _run.chapter.coach_for(&"map") == &"":
 		return
+	if _confirm != null and Gambler.active(_run):
+		return     # 下注窗开着先不讲
 	if flow.screen != GameFlow.Screen.MAP or _rules != null or _ask != null or _pause != null or _level_pick != null or not is_visible_in_tree():
 		return     # 388：选牌窗开着先不讲（测试 v8.30：讲解叠在开局质变窗上）
 	if flow.meta != null and flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
@@ -2356,7 +2420,9 @@ func show_coach(replay: bool = false) -> bool:
 	_coach.target_rect = func(id: StringName) -> Rect2: return _hud_host.rect_of(id)
 	add_child(_coach)
 	_coach.flow = flow
-	_coach.closed.connect(func(): _coach = null)
+	_coach.closed.connect(func():
+		_coach = null
+		_maybe_bet.call_deferred(false))
 	_coach.finished.connect(func():
 		if flow.meta != null and not flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
 			flow.meta.coach_seen.append(String(_run.chapter.coach_for(&"map")))
