@@ -37,6 +37,7 @@ func install(run: RunState) -> void:
 	pause_changed()
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
+	run.hooks.register(&"time_enough", time_enough)     # MAP06-F：花时间的事件选项看它灰掉
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
 
@@ -86,6 +87,13 @@ func left() -> int:
 	if not has_countdown():
 		return -1
 	return maxi(0, limit() - spent())
+
+
+## MAP06-F：再花 [param actions] 点还有剩的吗。没有倒计时、倒计时停着时总是够
+func time_enough(actions: int) -> bool:
+	if paused or not has_countdown():
+		return true
+	return limit() - net_spent_at(_run.travel.clock.total + actions) > 0
 
 
 ## 320 A7：倒计时已经扣了几步 = 累计行动点 ×（1 + 这一档多扣的几成），向下取整。

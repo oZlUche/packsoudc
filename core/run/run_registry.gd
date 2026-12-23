@@ -89,6 +89,7 @@ const EVENT_CONDITIONS := {
 	&"facility_at_least": "res://core/run/events/conditions/facility_at_least.gd",     # 282
 	&"owned_nowhere": "res://core/run/events/conditions/owned_nowhere.gd",     # 282
 	&"skill_ready": "res://core/run/events/conditions/skill_ready.gd",     # 136
+	&"time_left": "res://core/run/events/conditions/time_left.gd",     # MAP06-F
 	&"vitality_not_full": "res://core/run/events/conditions/vitality_not_full.gd",     # 事件方案 2026-11-11
 	&"recipe_ready": "res://core/run/events/conditions/recipe_ready.gd",     # 309：v5.85 体验 E01
 	&"ammo_to_refill": "res://core/run/events/conditions/ammo_to_refill.gd",     # 453

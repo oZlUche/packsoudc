@@ -2454,6 +2454,7 @@ const TEXT := {
 	"cond.steps_max": {"zh": "需要步数 ≤ %d", "en": "Needs steps ≤ %d"},
 	"cond.steps_range": {"zh": "需要步数 %d～%d", "en": "Needs steps %d–%d"},
 	"cond.vitality": {"zh": "需要体力 ≥ %d", "en": "Needs Vitality ≥ %d"},
+	"cond.time_left": {"zh": "剩下的倒计时不够", "en": "Not enough time left on the Countdown"},     # MAP06-F
 	"cond.recipe_missing": {"zh": "原料还没凑齐", "en": "You don't have the ingredients yet"},
 	"cond.recipe_ready": {"zh": "原料已经凑齐了", "en": "You already have the ingredients"},
 	"cond.reward_empty": {"zh": "这里没有能拿的东西", "en": "There's nothing here to take"},

@@ -1,0 +1,88 @@
+{
+  "id": "event_wood_ribbons",
+  "title": "挂满布条的树",
+  "titles": {
+    "en": "The Ribbon Tree"
+  },
+  "text": "每根布条上打着一个结。矮处的都褪了色，高处有一根还是新的，够不着。",
+  "texts": {
+    "en": "Every strip of cloth has one knot in it. The low ones have faded. High up there is a new one, out of reach."
+  },
+  "options": [
+    {
+      "label": "系一条上去（交出：{lose_name}，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Tie one on (give up: {lose_name}; Vitality +{restore_vitality_amount})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "takeable": true,
+          "tags": [
+            "material",
+            "cloth"
+          ]
+        },
+        {
+          "type": "vitality_not_full"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "tags": [
+            "material",
+            "cloth"
+          ]
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "say",
+          "text": "结打好了，手却没有马上松开。站了一会儿，人松快了些。",
+          "texts": {
+            "en": "The knot is tied, but your hand stays on it a while. You feel lighter for it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把低处的都解下来（倒计时 −{pass_time_actions}，{item:linen_bolt} ×{give_item_count}）",
+      "labels": {
+        "en": "Untie all the low ones (Countdown −{pass_time_actions}, {item:linen_bolt} ×{give_item_count})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_item",
+          "item": "linen_bolt",
+          "count": 2
+        },
+        {
+          "type": "say",
+          "text": "布褪了色，还结实。高处那根一直在晃，这会儿没有风。",
+          "texts": {
+            "en": "The cloth has faded but still holds. The one up high keeps swaying. There is no wind."
+          }
+        }
+      ]
+    },
+    {
+      "label": "绕着树走一圈，离开",
+      "labels": {
+        "en": "Walk once around the tree and leave"
+      }
+    }
+  ]
+}

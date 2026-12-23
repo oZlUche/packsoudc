@@ -209,7 +209,10 @@
     "event_mine_lunch": 1,
     "event_mine_bell": 1,
     "event_ford_sled": 1,
-    "event_ford_mark": 1
+    "event_ford_mark": 1,
+    "event_wood_post": 1,
+    "event_wood_ribbons": 1,
+    "event_wood_ring": 1
   },
   "search_kinds": {
     "mine": {

@@ -91,7 +91,10 @@ event_max_per_map = {
 "event_ruin_well": 1,
 "event_stuck_cart": 1,
 "event_supply_bundle": 1,
-"event_ward_recess": 1
+"event_ward_recess": 1,
+"event_wood_post": 1,
+"event_wood_ribbons": 1,
+"event_wood_ring": 1
 }
 search_kinds = {
 "grove": {

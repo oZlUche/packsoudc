@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_hp3hu"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_lap3m"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="3_i1j2o"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_q6xn7"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_ltl5a"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_gk71r"]
+
+[sub_resource type="Resource" id="Resource_lkdoy"]
+script = ExtResource("3_i1j2o")
+rarity_floor = 2
+
+[sub_resource type="Resource" id="Resource_4wxro"]
+script = ExtResource("4_q6xn7")
+text = "埋得不深。放东西的人想让它被找到。"
+texts = {
+"en": "It was not buried deep. Whoever left it wanted it found."
+}
+
+[sub_resource type="Resource" id="Resource_cjm6r"]
+script = ExtResource("1_hp3hu")
+label = "挖出来（随机一件，稀有以上）"
+labels = {
+"en": "Dig it up (one random item, Rare or better)"
+}
+outcomes = Array[ExtResource("2_lap3m")]([SubResource("Resource_lkdoy"), SubResource("Resource_4wxro")])
+
+[resource]
+script = ExtResource("6_gk71r")
+id = &"event_wood_ring_gift"
+title = "蘑菇圈"
+titles = {
+"en": "The Mushroom Ring"
+}
+text = "草尖指着的地方，土是松的。"
+texts = {
+"en": "Where the grass points, the soil is loose."
+}
+options = Array[ExtResource("1_hp3hu")]([SubResource("Resource_cjm6r")])
