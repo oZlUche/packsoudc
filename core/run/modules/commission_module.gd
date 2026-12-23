@@ -45,7 +45,7 @@ func id() -> StringName:
 	return ID
 
 
-func run() -> RunState:
+func current_run() -> RunState:
 	return _run
 
 
@@ -365,6 +365,12 @@ func on_enter(node: MapNode) -> void:
 				_add(d, s, "track:%d" % node.id, "self")
 				if nth < found.size():
 					said.emit(Commissions.words(found[nth]))
+		CommissionTracks.CLUE:
+			tracks.remove(node.id)
+			for pair in waiting(&"pick_camp"):
+				var clues: Array = (pair[0] as CommissionDef).stages[int(pair[1])].params.get("found", [])
+				if int(m["i"]) < clues.size():
+					said.emit(Commissions.words(clues[int(m["i"])]))
 		CommissionTracks.CAMP:
 			var spots := _spots()
 			var i := int(m["i"])

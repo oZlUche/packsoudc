@@ -1158,7 +1158,7 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 		var wrong := CaseFile.problem(s.goal, s.params)     # ENVOY-01
 		if wrong != "":
 			report.error(at + ".params", wrong)
-		_check_hunter_goal(def, i, at, ctx, report)     # GUILD-01
+		_check_hunter_goal(s, at, ctx, report)     # GUILD-01
 		if s.entrust_ok and s.where != CommissionStage.CARRY:
 			report.error(at + ".entrust_ok", "只有带回的步骤才谈得上托付算不算")
 		if s.item != &"" and not ctx.items.is_empty():
@@ -1167,6 +1167,8 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 				report.error(at + ".item", "找不到道具 '%s'" % s.item)
 			elif not item.tags.has(&"commission"):
 				report.error(at + ".item", "任务道具 '%s' 要带 commission 标签" % s.item)
+	if not def.report.is_empty():
+		_check_options(def.report, "report", report)     # GUILD-01
 	if def.funds < 0:
 		report.error("funds", "酬金不能是负数")
 	for id in def.items:
@@ -1182,21 +1184,11 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 	return def
 
 
-## GUILD-01：挑一样要至少两样、id 不重复、最多一样是对的；歇脚处恰好一处对；猎获证明要有这件任务道具，前面得有挑猎物的一步
-static func _check_hunter_goal(def: CommissionDef, i: int, at: String, ctx: Context, report: ImportReport) -> void:
-	var s := def.stages[i]
+## GUILD-01：歇脚处恰好一处对；猎获证明要有这件任务道具，猎物得是真有的敌人
+static func _check_hunter_goal(s: CommissionStage, at: String, ctx: Context, report: ImportReport) -> void:
 	match s.goal:
 		&"choose":
-			var seen := {}
-			var right := 0
-			for o in s.params.get("options", []):
-				var oid := String(o.get("id", ""))
-				if oid == "" or seen.has(oid) or String(o.get("text", "")) == "":
-					report.error(at + ".params.options", "每样要有 id（不重复）和 text")
-				seen[oid] = true
-				right += 1 if bool(o.get("right", false)) else 0
-			if seen.size() < 2 or right > 1:
-				report.error(at + ".params.options", "至少两样，最多一样写 right")
+			_check_options(s.params, at + ".params", report)
 		&"pick_camp":
 			var spots: Array = s.params.get("spots", [])
 			if spots.size() < 2 or spots.filter(func(o: Dictionary) -> bool: return bool(o.get("right", false))).size() != 1:
@@ -1205,8 +1197,24 @@ static func _check_hunter_goal(def: CommissionDef, i: int, at: String, ctx: Cont
 			var item: ItemDef = ctx.items.get(StringName(String(s.params.get("proof", ""))), null)
 			if not ctx.items.is_empty() and (item == null or not item.tags.has(&"commission")):
 				report.error(at + ".params.proof", "要写一件带 commission 标签的道具")
-			if not def.stages.slice(0, i).any(func(x: CommissionStage) -> bool: return x.goal == &"choose"):
-				report.error(at + ".goal", "前面得有一步 choose 挑猎物")
+			_check_options(s.params, at + ".params", report)
+			for o in s.params.get("options", []):
+				if not ctx.enemies.is_empty() and not ctx.enemies.has(StringName(String(o.get("id", "")))):
+					report.error(at + ".params.options", "找不到敌人 '%s'" % o.get("id", ""))
+
+
+## 要挑的那几样：至少两样，每样有 id（不重复）和 text，最多一样写 right
+static func _check_options(choice: Dictionary, at: String, report: ImportReport) -> void:
+	var seen := {}
+	var right := 0
+	for o in choice.get("options", []):
+		var oid := String(o.get("id", ""))
+		if oid == "" or seen.has(oid) or String(o.get("text", "")) == "":
+			report.error(at + ".options", "每样要有 id（不重复）和 text")
+		seen[oid] = true
+		right += 1 if bool(o.get("right", false)) else 0
+	if seen.size() < 2 or right > 1:
+		report.error(at + ".options", "至少两样，最多一样写 right")
 
 
 ## 282：NPC —— 只认三个固定 id；句 id 不重复、种类只许 lore / guide；专属对话给的道具得在、得是独一道具。台词空着不报（留给作者）

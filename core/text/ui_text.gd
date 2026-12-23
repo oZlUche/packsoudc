@@ -642,6 +642,7 @@ const TEXT := {
 	"commission.where": {"zh": "完成方式", "en": "Completion"},
 	"commission.where_camp": {"zh": "在营地完成", "en": "At camp"},
 	"commission.where_field": {"zh": "出征时当场记入进度", "en": "In the field, no return required"},
+	"commission.where_report": {"zh": "出征时记入进度，回营完成", "en": "In the field, then finish at camp"},
 	"commission.where_carry": {"zh": "带回营地", "en": "Bring back to camp"},
 	"commission.reward": {"zh": "报酬", "en": "Reward"},
 	"commission.reward_rep": {"zh": "声望 +%d", "en": "Standing +%d"},

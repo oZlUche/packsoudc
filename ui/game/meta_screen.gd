@@ -867,20 +867,20 @@ const CHOICE_KEY := Vector2(520, 46)
 ## 石刻窗：几样各一颗键，深石板写要看什么。选错了板上换成那一样的说法，可以再选；选对了写结果，只留【知道了】
 func show_choice(id: StringName, said: String = "") -> Control:
 	var d := Commissions.def(id)
-	var st := Commissions.choice_stage(flow.meta.commissions, d)
-	if st == null or (_arrival != null and _arrival.name != &"ChoiceNotice"):
+	var choice := Commissions.choice_of(flow.meta.commissions, d)
+	if choice.is_empty() or (_arrival != null and _arrival.name != &"ChoiceNotice"):
 		return _arrival
 	_close_choice()
 	var col := UiTheme.vbox(8)
 	col.name = "Choices"
 	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	for o: Dictionary in st.params.get("options", []):
+	for o: Dictionary in choice.get("options", []):
 		var pick := String(o.get("id", ""))
 		var b := UiTheme.make_stone_button(Commissions.words(o), func(): pick_choice(id, pick), false, CHOICE_KEY, 18)
 		b.name = "Choice_" + pick
 		col.add_child(b)
-	var ask := Commissions.words(st.params, "ask")
-	var facts := CaseFile.evidence(flow.meta.commissions, st.params)     # ENVOY-01：裁决前摆出手上的证据
+	var ask := Commissions.words(choice, "ask")
+	var facts := CaseFile.evidence(flow.meta.commissions, choice)     # ENVOY-01：裁决前摆出手上的证据
 	if not facts.is_empty():
 		ask += "\n\n" + "\n".join(Array(facts).map(func(x: String) -> String: return "· " + x))
 	_stone_notice(d.faction, col, ask if said == "" else ask + "\n" + said, [[UiText.t("hand_in.cancel"), _close_choice, false]])
@@ -891,7 +891,7 @@ func show_choice(id: StringName, said: String = "") -> Control:
 func pick_choice(id: StringName, pick: String) -> void:
 	var d := Commissions.def(id)
 	var said := Commissions.words(Commissions.option_of(d, pick), "say")
-	if bool(Commissions.choose_check(flow.meta.commissions, d, pick)):
+	if Commissions.choose_check(flow.meta.commissions, d, pick):
 		_close_choice()
 		_commissions.choose(id, pick)
 		if _arrival == null and said != "":

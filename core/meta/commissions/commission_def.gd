@@ -48,6 +48,8 @@ const TIERS: Array[StringName] = [INTRO, INQUIRY, FINALE, TEMPLATE]
 ## 「替谁办」那一栏（候选文本）
 @export var client: String = ""
 @export var clients: Dictionary = {}
+## GUILD-01：回营报告时要先答对的一问（`{"ask", "asks", "options"}`，写法同 `choose` 的参数）：答对了才领得到酬，答错能重来
+@export var report: Dictionary = {}
 ## GUILD-01：办成之后委托人的回话：选了哪一样（没得选 = 空键）→ `{"zh", "en"}`。写在能领酬的卡上和回执里
 @export var replies: Dictionary = {}
 

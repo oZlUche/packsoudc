@@ -45,7 +45,9 @@ func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Ca
 		col.add_child(key)
 	else:
 		col.add_child(UiTheme.make_label(Specialties.name_of(f), 20, UiTheme.INK_DEFAULT))
-		var row: Container = HFlowContainer.new() if picks.size() > ROW else UiTheme.hbox(6)
+		var row: Container = UiTheme.hbox(6)
+		if picks.size() > ROW:
+			row = HFlowContainer.new()
 		for p in picks:
 			var key := _key(eff.pick_label(p), on and pick == p, func(): picked.emit(f.id, p))
 			key.name = "Key_%s" % p

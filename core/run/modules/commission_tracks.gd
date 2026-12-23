@@ -1,6 +1,6 @@
 ## GUILD-01（北境猎盟）：委托自己在地图上标的点 —— 只挑本来就有的普通点，写在 [member marks] 里，不改点的类型。三种：
 ## - 足迹（[constant TRACK]）：走到就算，不要求战斗。多标一个，给玩家挑路的余地；
-## - 歇脚处（[constant CAMP]）：同时标出几处，只有一处合适（`params.spots` 里写 `right` 的），走错了说一句、划掉，再去别处；
+## - 歇脚处（[constant CAMP]）：同时标出几处，只有一处合适（`params.spots` 里写 `right` 的），旁边另标几处线索（[constant CLUE]，`params.found`）；走错了说一句、划掉，再去别处；
 ## - 带崽的母兽（[constant DEN]）：走到时弹一个事件，放走或打猎（[method CommissionModule._act]）。
 ##
 ## 只标从脚下走得到的点；走过了头、一个都到不了时另标一批（单向图也做得完）。随机数自己一条，不动这一局别的随机。
@@ -14,6 +14,8 @@ const DEN := &"den"
 ## ENVOY-01：遗骸（取实物或拓印）、证词里说的地方。各标一处，办完才收；走开了还能回来
 const RELIC := &"relic"
 const SITE := &"site"
+## 和歇脚处一起标出来的线索（看不看随玩家）
+const CLUE := &"clue"
 ## 要标点的目标 → 标哪一种
 const GOALS := {&"visit_tracks": TRACK, &"pick_camp": CAMP, &"wild_family": DEN, &"testify": RELIC, &"verify": SITE}
 const DEN_EVENT := &"hunters_den"
@@ -27,6 +29,8 @@ const ANY: Array = [&"search", &"event", &"random", &"battle"]
 
 ## [{"node": 点号, "kind": 哪一种, "i": 第几处歇脚处（别的种类 0）}]
 var marks: Array[Dictionary] = []
+## 这一局标过几处线索（只标一回）
+var clues := 0
 ## 标过几批（随机数的盐：重标不会又落在同样的点上）
 var batch := 0
 var _mod: WeakRef = null
@@ -55,7 +59,7 @@ func remove(node_id: int) -> void:
 ## 按带着的委托现在停在哪一步，把该标的补齐、用不着的收掉。返回动没动
 func refresh() -> bool:
 	var mod := _module()
-	var run := mod.run() if mod != null else null
+	var run := mod.current_run() if mod != null else null
 	if run == null or run.map == null or run.travel == null or not run.map.has_node(run.travel.current_id):
 		return false
 	var before := marks.duplicate(true)
@@ -69,8 +73,8 @@ func _fill(run: RunState, kind: StringName, wanted: Array, dist: Dictionary) -> 
 	var here := run.travel.current_id
 	var live := marks.filter(func(m: Dictionary) -> bool:
 		var at_ := int(m["node"])
-		return m["kind"] == String(kind) and dist.has(at_) and (kind in [RELIC, SITE] or at_ != here if kind != DEN else not run.map.get_node(at_).is_visited()))     # 站在母兽跟前、还没选的先留着
-	var rest := marks.filter(func(m: Dictionary) -> bool: return m["kind"] != String(kind))
+		return (m["kind"] == String(kind) or (kind == CAMP and m["kind"] == String(CLUE))) and dist.has(at_) and (kind in [RELIC, SITE] or at_ != here if kind != DEN else not run.map.get_node(at_).is_visited()))     # 站在母兽跟前、还没选的先留着
+	var rest := marks.filter(func(m: Dictionary) -> bool: return m["kind"] != String(kind) and not (kind == CAMP and m["kind"] == String(CLUE)))
 	if wanted.is_empty():
 		marks.assign(rest)
 		return
@@ -87,10 +91,14 @@ func _fill(run: RunState, kind: StringName, wanted: Array, dist: Dictionary) -> 
 				live.append_array(_place(run, kind, need + SPARE - live.size(), dist, rest + live))
 		CAMP:
 			var spots: Array = stage.params.get("spots", [])
-			if not live.any(func(m: Dictionary) -> bool: return is_right(spots, int(m["i"]))):
+			if not live.any(func(m: Dictionary) -> bool: return m["kind"] == String(CAMP) and is_right(spots, int(m["i"]))):
 				live = _place(run, kind, spots.size(), dist, rest)
 				if live.size() < spots.size():
 					live = []     # 标不齐就先不标：少一处就没得挑了
+				elif clues == 0:
+					var found: Array = stage.params.get("found", [])
+					live.append_array(_place(run, CLUE, found.size(), dist, rest + live))
+					clues = found.size()
 		DEN:
 			if live.is_empty() and prey(run) != null:
 				live = _place(run, kind, 1, dist, rest)
@@ -183,11 +191,12 @@ func is_empty() -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"marks": marks.duplicate(true), "batch": batch}
+	return {"marks": marks.duplicate(true), "batch": batch, "clues": clues}
 
 
 func restore(d: Dictionary) -> void:
 	batch = int(d.get("batch", 0))
+	clues = int(d.get("clues", 0))
 	marks.clear()
 	for m in d.get("marks", []):
 		if m is Dictionary:

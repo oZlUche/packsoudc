@@ -20,15 +20,32 @@ params = {
 }
 }]
 }
-text = "查看地图上标出的两处足迹"
+text = "查看地图上标出的两处足迹，回营认出是哪头野兽"
 texts = {
-"en": "Check two marked sets of tracks on the map"
+"en": "Check two marked sets of tracks, then name the beast at camp"
 }
 
-[sub_resource type="Resource" id="Resource_muyd2"]
-script = ExtResource("2_rswae")
-goal = &"choose"
-params = {
+[resource]
+script = ExtResource("1_jiobs")
+id = &"hunters_missing_toe"
+display_name = "缺了一趾的印"
+display_names = {
+"en": "The Missing Toe"
+}
+faction = &"hunters"
+order = 1
+reputation = 10
+min_rep = 0
+stages = Array[ExtResource("2_rswae")]([SubResource("Resource_7ohla")])
+quote = "先别拔刀。这串脚印有一只后爪没踩实。"
+quotes = {
+"en": "Keep the blade in. One hind paw isn't landing right."
+}
+client = "猎盟领队"
+clients = {
+"en": "League huntmaster"
+}
+report = {
 "ask": "这串脚印是谁留下的？",
 "asks": {
 "en": "Who left these tracks?"
@@ -65,30 +82,4 @@ params = {
 "en": "A lynx with a hurt left forepaw"
 }
 }]
-}
-where = &"camp"
-text = "回营地认出是哪头野兽"
-texts = {
-"en": "Name the beast back at camp"
-}
-
-[resource]
-script = ExtResource("1_jiobs")
-id = &"hunters_missing_toe"
-display_name = "缺了一趾的印"
-display_names = {
-"en": "The Missing Toe"
-}
-faction = &"hunters"
-order = 1
-reputation = 10
-min_rep = 0
-stages = Array[ExtResource("2_rswae")]([SubResource("Resource_7ohla"), SubResource("Resource_muyd2")])
-quote = "先别拔刀。这串脚印有一只后爪没踩实。"
-quotes = {
-"en": "Keep the blade in. One hind paw isn't landing right."
-}
-client = "猎盟领队"
-clients = {
-"en": "League huntmaster"
 }
