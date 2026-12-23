@@ -26,5 +26,6 @@
     "gold_ingot": 1,
     "silver_ingot_large": 1
   },
+  "bullion_premium": 1.12,
   "paid_extracts": 0
 }

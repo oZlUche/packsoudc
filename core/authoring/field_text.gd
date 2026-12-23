@@ -21,7 +21,7 @@ const LABELS := {
 	"include_bags": "包也算", "include_self": "含自己", "self_only": "只算自己", "invert": "反转", "enabled": "启用", "absolute": "绝对值", "only_total": "只算总量",
 	# 道具
 	"shape": "形状", "rarity": "稀有度", "rarity_cap": "稀有度上限", "weapon_rarity_cap": "武器稀有度上限",
-	"weapon_no_true_damage": "不背真实伤害武器", "is_bag": "是包", "bag_accept_tags": "包只收的标签", "material": "材质", "keepsake_abilities": "代表的能力", "bag_mods": "包体加成", "bag_target_tags": "包体加成只给", "bag_amount_mult": "包内数值倍率", "bag_give_mult": "包内给出加成倍率", "bag_extra_uses": "包内限次规则多用几次", "bag_wear_save_chance": "里面晶石不耗耐久的概率",
+	"weapon_no_true_damage": "不背真实伤害武器", "is_bag": "是包", "bag_accept_tags": "包只收的标签", "material": "材质", "keepsake_abilities": "代表的能力", "bag_mods": "包体加成", "bag_target_tags": "包体加成只给", "bag_amount_mult": "包内数值倍率", "bag_give_mult": "包内给出加成倍率", "bag_extra_uses": "包内限次规则多用几次", "bag_entrust_uses": "每趟远程托付几次", "bag_sacrifice": "牺牲匣（战败送回匣内）", "bag_homing": "回包架（每档唯一）", "bag_wear_save_chance": "里面晶石不耗耐久的概率",
 	"set_id": "套装", "effects": "效果", "price": "价格", "starting_belt": "开局发的随身技能", "belt_stock": "随身那一排", "belt_grants": "发的随身技能", "wear": "耐久", "when": "什么时候能用",
 	"max_charges": "满的时候几次", "prefixes": "前缀（从剩 1 次起，一档一个）", "prefixes_by_lang": "别的语言的前缀", "broken_prefix": "破碎的前缀", "broken_prefixes": "别的语言的破碎前缀",
 	"broken_value_ratio": "破碎后卖价几成", "charge_band": "一档几次", "art_levels": "按次数换的图几张", "broken_rarity_drop": "破碎后稀有度低几档", "crystal_family": "魔晶石家族", "own_only": "只认这件自己打出的", "feed_mods": "供给的加成", "feed_rules": "供给的规则", "feed_filter": "只供给", "faith_bonuses": "信仰加成", "dormant_keeps_combat": "休眠仍保留战斗效果", "requires_unlock": "需要的解锁", "vanish_when_empty": "用完就没了", "ammo": "射箭",
@@ -51,7 +51,7 @@ const LABELS := {
 	"min_bracket": "最低段位", "max_bracket": "最高段位", "min_depth": "最浅", "max_depth": "最深", "action_cost": "步数", "actions": "步数",
 	# 章节 / 地图
 	"map_source": "地图来源", "mode": "方式", "preset_path": "预设文件", "generator_id": "生成器", "generator_config": "生成参数",
-	"enemy_pool": "敌人池", "difficulty": "难度", "drop_rule": "掉落规则", "carry_rule": "携带规则", "bag_pool": "包池", "encumbrance_rules": "负重规则", "weight": "重量", "weight_capacity": "负重上限", "node_rules": "节点规则", "economy_rules": "经济规则",
+	"enemy_pool": "敌人池", "difficulty": "难度", "drop_rule": "掉落规则", "carry_rule": "携带规则", "bag_pool": "包池", "encumbrance_rules": "负重规则", "weight": "重量", "weight_capacity": "负重上限", "own_gear": "自备行装", "node_rules": "节点规则", "economy_rules": "经济规则",
 	"step_limit": "全局倒计时", "blessings": "赐福模板", "blessed_of": "从哪件派生",
 	"name_prefix": "名字前缀", "name_prefix_en": "英文前缀", "add_tags": "多出的标签", "rarity_up": "稀有度加几", "value_mult": "价值倍率", "convert_chance": "包内转化概率", "prayer_cap": "祈愿上限", "convert_per_tier": "每级加的转化概率",
 	"bless_chance": "赐福替代概率（没激活）", "bless_chance_active": "赐福替代概率（激活了）", "cost": "花费", "carry_budget": "带入预算（价值）", "carry_over_cost": "每超多少价值倒计时 −1", "event_groups": "成组限量的事件", "events": "事件与权重", "offerings": "献祭品", "perks": "信仰效果", "multiplier": "倍率", "cap": "每场上限",
@@ -69,7 +69,7 @@ const LABELS := {
 	"random_weights": "随机点权重", "event_weights": "事件权重", "events_by_type": "各类点的事件表", "event_restore": "事件回体力", "event_item_rarity_cap": "事件道具稀有度上限",
 	"loss_cost": "战败代价", "rest_restore": "休息回体力", "search": "搜索", "reveal_seconds": "揭示秒数", "items_per_search": "每次搜几件", "max_searches": "最多搜几次",
 	"boss_extracts": "打完核心直接撤离", "fail_vitality": "失败扣体力", "fail_buff": "失败背的 buff", "boss_rarity": "核心保底稀有度", "elite_rarity": "精英宝箱稀有度", "elite_random_items": "精英宝箱随机几件", "elite_include_treasure": "精英宝箱能出珍宝", "held_floor_percent": "持有物最低掉落占比（百分数）", "gear_cap_battle": "普通战配装上限抬几档", "gear_cap_elite": "精英战配装上限抬几档", "elite_extra_items": "精英多带几件", "allow_true_damage": "低档敌人也拿真实伤害武器", "enemy_weapon_quality": "敌人武器品质", "rest_keep_percent": "休息点留几成（百分数）", "no_paid_extract": "不设付费撤离点", "boss_hp_percent": "首领生命多几成（百分数）", "boss_speed_percent": "首领加速（百分数）", "hunter_loss_extra": "输给猎手多扣体力", "boss_upgrades": "首领强化版", "guard_core": "守卫核心", "enemy_hp_percent": "敌人生命多几成（百分数）", "enemy_stamina_percent": "敌人耐力多几成（百分数）", "difficulty_mults": "各档难度系数", "advanced_percent": "换成强敌的份额（百分数）", "advanced_skip_first": "开头几场不换", "hunter_hp_percent": "猎手生命多几成（百分数）", "hunter_damage_percent": "猎手攻击多几成（百分数）", "faith_threshold_percent": "信仰门槛多几成（百分数）", "countdown_percent": "倒计时多扣几成（百分数）", "hunter_chase_percent": "猎手追击加速（百分数）", "hunter_chase_window": "追击安全窗口（步）", "guarantee_pool": "保底从这些里挑", "bounty_weights": "科技额外奖励（稀有度权重）", "bounty_materials": "额外奖励收的素材", "shop_refresh_price": "商店刷新价", "base_chance": "基础概率", "treasure_chance": "珍宝概率", "min_drops": "至少掉几件",
-	"bags_always_drop": "包必掉", "rarity_weights": "稀有度权重", "item_rarity_weights": "开出物品的稀有度权重", "shop_stock": "商店货量", "shop_purse_base": "商人钱袋", "shop_purse_depth": "商人钱袋随深度", "shop_sell_ratio": "出售折价", "shop_price_mult": "商店价格倍率", "times": "次数",
+	"bags_always_drop": "包必掉", "rarity_weights": "稀有度权重", "item_rarity_weights": "开出物品的稀有度权重", "shop_stock": "商店货量", "shop_purse_base": "商人钱袋", "shop_purse_depth": "商人钱袋随深度", "shop_sell_ratio": "出售折价", "shop_price_mult": "商店价格倍率", "valuable_price_mult": "贵重品买价倍率", "times": "次数",
 	"extract_fee": "撤离费", "reward_base": "打赢基础进账", "warehouse_size": "仓库大小", "first_kit": "第一套",
 	# 角色 / 敌人 / 猎手 / 信仰
 	"board_size": "棋盘尺寸", "starting_bags": "初始包", "vitality_max": "体力上限", "carry_max_items": "最多带几件", "carry_rarity_cap": "带入稀有度上限", "skills": "技能", "flaw": "短板", "fixed_items": "随身之物", "board_mask": "棋盘缺格", "FixedItem.origin": "摆在哪（左上角）", "FixedItem.rot": "朝向",
@@ -151,7 +151,7 @@ const ENUM_LABELS := {
 	"metal": "金属", "wood": "木", "leather": "皮革", "cloth": "织物", "bone": "骨", "stone": "石", "gem": "晶体", "clay": "陶", "flesh": "血肉", "herb": "草药",     # 250：材质
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
-	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率",
+	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_exhibit": "展示柜（里面的东西停用）",
 	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "load_cells": "装载格", "load_filter": "能装上来的",

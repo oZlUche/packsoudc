@@ -1,0 +1,23 @@
+QA-Faithless-Scout 第二轮（代码 8b56a96f0）
+
+## faithless（1T、1V 核心与界面、修复线新测，6 个套件）
+  6675.6 ms  146 项  res://tests/run/test_p07_faithless_choice.gd
+  6559.6 ms  116 项  res://tests/run/test_p07_faithless_scout.gd
+  5243.9 ms  353 项  res://tests/ui/test_p07_faithless_choice.gd
+  4279.0 ms  370 项  res://tests/ui/test_p07_faithless_scout.gd
+  2476.0 ms  25 项  res://tests/ui/test_qa_faithless_scout_ui.gd
+通过  1042 项断言，6 个套件，耗时 27731 ms
+
+## test_qa_faithless_scout（核心 + 界面）
+  2483.6 ms  25 项  res://tests/ui/test_qa_faithless_scout_ui.gd
+  1183.9 ms  32 项  res://tests/run/test_qa_faithless_scout.gd
+通过  57 项断言，2 个套件，耗时 4617 ms
+
+## test_theme（石片签计数棘轮）
+通过  182 项断言，1 个套件，耗时 190 ms
+
+## test_stone_chips
+通过  52 项断言，1 个套件，耗时 4760 ms
+
+## tools/check_scripts.gd：已加载 1376 个脚本，无解析错误
+## tools/warnings.sh：共 3 条，全是基线 tools/field_kit/bake.gd INTEGER_DIVISION（#1364）

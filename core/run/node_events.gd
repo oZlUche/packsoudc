@@ -944,7 +944,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
-	var me: CombatantSpec = hooks.player_spec()
+	var me: CombatantSpec = hooks.battle_player_spec()
 	hooks.before_battle(me, enemy, type)
 	if me.brutus_burn:
 		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
@@ -969,7 +969,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
 		race_wounded = ratio != null and ratio > 0 and ratio <= 0.5
 	last_battle = {"player": me, "enemy": enemy, "node": node.id, "content": content, "type": String(type),
-		"battle_id": battle_id_of(rng_seed), "before": before}
+		"battle_id": battle_id_of(rng_seed), "before": before, "rng_seed": rng_seed}
 	battle_finished.emit(node, result, won)
 	if won:
 		_settle_won(node, type, content, loot_ctx, from_node)
@@ -1162,7 +1162,13 @@ func _leave_elite_chest(node: MapNode, type: StringName, content: Dictionary, ct
 
 
 ## 404：这一场打完留不留精英宝箱（精英、点上还没有宝箱、有精英稀有度）
+## MOD-07：地图开关关了精英箱（map.elite_chest）。宿主在开局与读档时设；抽箱前判，难度自带的精英箱（A9 起）同样不留
+var no_elite_chest := false
+
+
 func _gets_elite_chest(node: MapNode, type: StringName, ctx: LootContext) -> bool:
+	if no_elite_chest:
+		return false
 	return type == &"elite" and node != null and drop_rule != null and items != null and ChestPlacer.chest_of(node).is_empty() \
 		and DropResolver.elite_rarity_of(drop_rule, ctx) >= 0
 
@@ -1645,7 +1651,10 @@ func _defeat(reason: StringName) -> void:
 	defeated.emit(reason)
 
 
+## MOD-313：点用掉 = 这件一次性的事做完了，消费之前「先回地图」留下的暂离标记（走回首访路时还留着，不消费就会在
+## [method RunState._arrived_again] 再弹、再领 / 再交一次）。之后还要再弹的分支（撤离付不起）在这之后照写
 func _visited(node: MapNode) -> void:
+	node.content.erase("revisit_event")
 	if travel != null:
 		travel.mark_visited(node.id)
 	else:

@@ -1,0 +1,38 @@
+# MOD-453 测试记录（fix-04 r1，基线 be986b0e5）
+
+## 修复前（_register 改回 side * 100000 + rules.size()，测试不变）
+失败  18 / 54 项断言未通过，另有 0 项未覆盖
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 natural：Y、Z 次序键不同
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 natural：Y 键小于 Z
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 YZ：Y、Z 次序键不同
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 YZ：Y 键小于 Z
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 ZY：Y、Z 次序键不同
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 ZY：Y 键小于 Z
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 ZY：同刻 Y 先弹出
+  ✗ [MOD-453 移除 X 再挂 Z：Y 先于 Z，两种入堆顺序都剩 8 血] 移除 X=true 入堆 ZY：只够一条出手，Y 出手后敌剩 8 血
+  ✗ [MOD-453 同 ID 重挂：重挂的 X 按新登记排在 Y 后] 入堆 natural：重挂 X 的键大于 Y
+  ✗ [MOD-453 同 ID 重挂：重挂的 X 按新登记排在 Y 后] 入堆 YZ：重挂 X 的键大于 Y
+  ✗ [MOD-453 同 ID 重挂：重挂的 X 按新登记排在 Y 后] 入堆 YZ：同刻 Y 先于重挂 X
+  ✗ [MOD-453 同 ID 重挂：重挂的 X 按新登记排在 Y 后] 入堆 YZ：敌剩 8 血
+  ✗ [MOD-453 同 ID 重挂：重挂的 X 按新登记排在 Y 后] 入堆 ZY：重挂 X 的键大于 Y
+  ✗ [MOD-453 连续增删：在场规则的键互不相同且按登记先后递增] 增删过程中每次新登记的键都严格大于之前的，移除的不归还 [1, 1, 2, 2, 3, 3, 4]
+  ✗ [MOD-453 双方同刻与侧别边界] side 1 的键不小于侧别步长
+  ✗ [MOD-453 双方同刻与侧别边界] side 0 登记序号越过旧步长 100000
+  ✗ [MOD-453 双方同刻与侧别边界] side 1 开局内部序号 0、1
+  ✗ [MOD-453 同种子重放] 不同入堆历史同战果
+EXIT=1
+
+## 修复后 498e520c1
+bash tools/test.sh test_qa_mod453 → 通过 54 项断言，EXIT=0
+
+## 相关套件
+bash tools/test.sh --related test_qa_mod453 test_effect_system test_battle test_diag_pack test_font test_layering
+只跑含「test_qa_mod453、test_effect_system、test_battle、test_diag_pack、test_font、test_layering」的套件：11 个
+通过  656 项断言，11 个套件，耗时 32515 ms
+EXIT=0
+
+## 静态警告
+tools/warnings.sh（临时 sleep 25 副本）：共 0 条
+
+## 快速档 498e520c1
+bash tools/test.sh → 通过 63255 项断言，470 个套件，SCRIPT ERROR 0，非预期 ERROR 0，EXIT=0

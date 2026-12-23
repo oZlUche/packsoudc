@@ -104,6 +104,12 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
 	if def.bag_weight_mult != 1.0:
 		out.append(UiText.t("tip.bag_weight_half") if is_equal_approx(def.bag_weight_mult, 0.5) else UiText.t("tip.bag_weight") % String.num(def.bag_weight_mult, 2))
+	if def.bag_entrust_uses > 0:
+		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
+	if def.bag_sacrifice:
+		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
+	if def.bag_homing:
+		out.append(UiText.t("tip.bag_homing"))     # P06-2 旅人的旧背包
 	return out
 
 
@@ -215,7 +221,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
 		profile.seed_stats(own)
-		BattleCompiler.quality_stats(own, profile, inst.quality())
+		BattleCompiler.quality_stats(own, profile, inst.quality_power())
 		var crit_base := BattleStats.default_base(BattleStats.CRIT_DAMAGE)
 		var explicit_crit := profile.base_stats.has(BattleStats.CRIT_DAMAGE)
 		if explicit_crit:
@@ -239,7 +245,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
 		# 279 补充二：有品质的件，句子读编译副本里改过数的那几条（编译时第 6 步按定义的先后放在最前面）
 		var own_rules: Array = profile.rules
-		if compiled != null and inst.quality() > 0 and compiled.rules.size() >= profile.rules.size():
+		if compiled != null and inst.quality_power() > 0 and compiled.rules.size() >= profile.rules.size():
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
@@ -1485,6 +1491,8 @@ static func _solo_spec(inst: ItemInstance, wild: bool) -> CombatantSpec:
 	var scratch := GridInventory.new(size, 0, false)
 	var copy := ItemInstance.create(inst.def, 0)
 	copy.set_quality(inst.quality())     # 279 补充二：副本带着品质，句子与伤害才是最终值
+	if inst.state.has(ItemInstance.QUALITY_V_KEY):
+		copy.state[ItemInstance.QUALITY_V_KEY] = inst.state[ItemInstance.QUALITY_V_KEY]     # P05-2：新品质不加数，副本也不加
 	if not scratch.place(copy, Vector2i.ZERO, 0):
 		return null
 	var input := CompileInput.new()

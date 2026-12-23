@@ -1,0 +1,26 @@
+# 改坏 core/meta/alchemy.gd:230（炼化多给 300 尘）后 test_p05_purple_batch 的失败项（未提交的临时改动，跑完已还原）
+失败  8 / 244 项断言未通过，另有 0 项未覆盖
+smith_magus_staff 混料 真炼：一圈金 -200、尘 -75、实物 {"prism_crystal":-2}、成品 0（手算）
+      期望: { "funds": -200, "dust": -75, "items": { "prism_crystal": -2 } }
+      实际: { "funds": -200, "dust": 225, "items": { "prism_crystal": -2 } }
+smith_magus_staff 混料 真炼：实际增加的资源 = 手算推出的 []
+      期望: []
+      实际: ["dust"]
+smith_magus_staff 混料 真炼：实际减少的资源 = 手算推出的 ["funds", "dust", "prism_crystal"]
+      期望: ["funds", "dust", "prism_crystal"]
+      实际: ["funds", "prism_crystal"]
+smith_magus_staff 全真料 真炼：一圈金 -200、尘 135、实物 {"ironwood_branch":-1,"mithril_ingot":-1,"prism_crystal":-2}、成品 0（手算）
+      期望: { "funds": -200, "dust": 135, "items": { "ironwood_branch": -1, "mithril_ingot": -1, "prism_crystal": -2 } }
+      实际: { "funds": -200, "dust": 435, "items": { "ironwood_branch": -1, "mithril_ingot": -1, "prism_crystal": -2 } }
+smith_mithril_sword 混料 真炼：一圈金 -200、尘 -84、实物 {"prism_crystal":-1}、成品 0（手算）
+      期望: { "funds": -200, "dust": -84, "items": { "prism_crystal": -1 } }
+      实际: { "funds": -200, "dust": 216, "items": { "prism_crystal": -1 } }
+smith_mithril_sword 混料 真炼：实际增加的资源 = 手算推出的 []
+      期望: []
+      实际: ["dust"]
+smith_mithril_sword 混料 真炼：实际减少的资源 = 手算推出的 ["funds", "dust", "prism_crystal"]
+      期望: ["funds", "dust", "prism_crystal"]
+      实际: ["funds", "prism_crystal"]
+smith_mithril_sword 全真料 真炼：一圈金 -200、尘 270、实物 {"copper_ingot":-1,"fire_gland":-1,"mithril_ingot":-2,"prism_crystal":-1}、成品 0（手算）
+      期望: { "funds": -200, "dust": 270, "items": { "fire_gland": -1, "mithril_ingot": -2, "prism_crystal": -1, "copper_ingot": -1 } }
+      实际: { "funds": -200, "dust": 570, "items": { "fire_gland": -1, "mithril_ingot": -2, "prism_crystal": -1, "copper_ingot": -1 } }

@@ -1,0 +1,21 @@
+# 代码头 16425ebba（补充后 020027ee8：test_qa_tutorial_claim 113；unified_b、skip_prologue_221、prologue、d3、save_migration、mod_10_settle 复跑通过）
+test_qa_tutorial_claim     通过 79（020027ee8 起 113）
+test_unified_tutorial_a    通过 20
+test_unified_tutorial_b    通过 64
+test_unified_tutorial_d    通过 32
+test_unified_tutorial_d3   通过 43
+test_prologue              通过 318
+test_skip_prologue_221     通过 59
+test_author_087            通过 3533
+test_belt_slots_160        通过 22
+test_continue_in_node      通过 19
+test_p01_first_clear       通过 990
+test_p02_ledger            通过 157
+test_p04_baseline          通过 127
+test_p04_demo              通过 144
+test_save_interrupt_1202   通过 72
+test_save_migration        通过 116
+test_save_reliability_173  通过 123
+test_mod_10_settle         通过 76
+test_mod_10_wiring         通过 54
+test_qa_mod10_trial_block  通过 96

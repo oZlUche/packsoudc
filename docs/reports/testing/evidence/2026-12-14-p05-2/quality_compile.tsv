@@ -1,0 +1,153 @@
+def	rarity	q0	legacy1	legacy2	new1	new2	legacy2_delta	new_equals_q0
+armor_piercer	3	damage 11.0 crit 0.1	damage 12.1 crit 0.1	damage 13.2 crit 0.1	damage 11.0 crit 0.1	damage 11.0 crit 0.1	damage +2.20	是
+barbarian_scimitar	2	damage 17.0 crit 0.1 rules 2.0	damage 18.7 crit 0.1 rules 3.0	damage 20.4 crit 0.1 rules 4.0	damage 17.0 crit 0.1 rules 2.0	damage 17.0 crit 0.1 rules 2.0	damage +3.40 rules +2.00	是
+battle_axe	1	damage 10.0 crit 0.1 rules 6.0	damage 11.0 crit 0.1 rules 8.0	damage 12.0 crit 0.1 rules 10.0	damage 10.0 crit 0.1 rules 6.0	damage 10.0 crit 0.1 rules 6.0	damage +2.00 rules +4.00	是
+bengshan	5	damage 1728.0 crit 0.1 rules 3.0	damage 1900.8 crit 0.1 rules 4.0	damage 2073.6 crit 0.1 rules 5.0	damage 1728.0 crit 0.1 rules 3.0	damage 1728.0 crit 0.1 rules 3.0	damage +345.60 rules +2.00	是
+bengshan_lesser	5	damage 1728.0 crit 0.1 rules 3.0	damage 1900.8 crit 0.1 rules 4.0	damage 2073.6 crit 0.1 rules 5.0	damage 1728.0 crit 0.1 rules 3.0	damage 1728.0 crit 0.1 rules 3.0	damage +345.60 rules +2.00	是
+berserker_twin_axes	3	damage 12.0 crit 0.1 rules 2.0	damage 13.2 crit 0.1 rules 4.0	damage 14.4 crit 0.1 rules 6.0	damage 12.0 crit 0.1 rules 2.0	damage 12.0 crit 0.1 rules 2.0	damage +2.40 rules +4.00	是
+blessed_longbow	3	damage 20.1 crit 0.1 rules 1.0	damage 21.71 crit 0.1 rules 2.0	damage 23.32 crit 0.1 rules 3.0	damage 20.1 crit 0.1 rules 1.0	damage 20.1 crit 0.1 rules 1.0	damage +3.22 rules +2.00	是
+blessed_shield	3	block 19.0 crit 0.1 rules 2.0	block 20.0 crit 0.1 rules 3.0	block 21.0 crit 0.1 rules 4.0	block 19.0 crit 0.1 rules 2.0	block 19.0 crit 0.1 rules 2.0	block +2.00 rules +2.00	是
+bloodbone_spike	3	damage 6.0 crit 0.15 rules 7.0	damage 6.6 crit 0.2 rules 9.0	damage 7.2 crit 0.25 rules 11.0	damage 6.0 crit 0.15 rules 7.0	damage 6.0 crit 0.15 rules 7.0	damage +1.20 crit +0.10 rules +4.00	是
+bloodletter	2	damage 18.0 crit 0.1 rules 5.0	damage 19.8 crit 0.1 rules 7.0	damage 21.6 crit 0.1 rules 9.0	damage 18.0 crit 0.1 rules 5.0	damage 18.0 crit 0.1 rules 5.0	damage +3.60 rules +4.00	是
+bloodoath_axe	3	damage 14.0 crit 0.1 rules 3.0	damage 15.4 crit 0.1 rules 5.0	damage 16.8 crit 0.1 rules 7.0	damage 14.0 crit 0.1 rules 3.0	damage 14.0 crit 0.1 rules 3.0	damage +2.80 rules +4.00	是
+bloodoath_scimitar	3	damage 22.0 crit 0.1 rules 3.0	damage 24.2 crit 0.1 rules 5.0	damage 26.4 crit 0.1 rules 7.0	damage 22.0 crit 0.1 rules 3.0	damage 22.0 crit 0.1 rules 3.0	damage +4.40 rules +4.00	是
+bloodsipper_scimitar	3	damage 22.0 crit 0.1 rules 1.0	damage 24.2 crit 0.1 rules 2.0	damage 26.4 crit 0.1 rules 3.0	damage 22.0 crit 0.1 rules 1.0	damage 22.0 crit 0.1 rules 1.0	damage +4.40 rules +2.00	是
+bloodthirst_twin_blades	3	damage 6.0 crit 0.1 rules 6.0	damage 6.6 crit 0.1 rules 10.0	damage 7.2 crit 0.1 rules 14.0	damage 6.0 crit 0.1 rules 6.0	damage 6.0 crit 0.1 rules 6.0	damage +1.20 rules +8.00	是
+bone_battle_axe	2	damage 8.0 crit 0.1 rules 7.0	damage 8.8 crit 0.1 rules 9.0	damage 9.6 crit 0.1 rules 11.0	damage 8.0 crit 0.1 rules 7.0	damage 8.0 crit 0.1 rules 7.0	damage +1.60 rules +4.00	是
+bone_broadsword	2	damage 18.0 crit 0.18 rules 2.0	damage 19.8 crit 0.23 rules 3.0	damage 21.6 crit 0.28 rules 4.0	damage 18.0 crit 0.18 rules 2.0	damage 18.0 crit 0.18 rules 2.0	damage +3.60 crit +0.10 rules +2.00	是
+bone_great_axe	2	damage 43.0 crit 0.1 rules 3.0	damage 47.3 crit 0.1 rules 4.0	damage 51.6 crit 0.1 rules 5.0	damage 43.0 crit 0.1 rules 3.0	damage 43.0 crit 0.1 rules 3.0	damage +8.60 rules +2.00	是
+bone_great_club	2	damage 46.0 crit 0.1 rules 3.0	damage 50.6 crit 0.1 rules 5.0	damage 55.2 crit 0.1 rules 7.0	damage 46.0 crit 0.1 rules 3.0	damage 46.0 crit 0.1 rules 3.0	damage +9.20 rules +4.00	是
+bone_greatsword	2	damage 42.0 crit 0.18	damage 46.2 crit 0.23	damage 50.4 crit 0.28	damage 42.0 crit 0.18	damage 42.0 crit 0.18	damage +8.40 crit +0.10	是
+bone_pole_axe	2	damage 25.0 crit 0.1 rules 2.0	damage 27.5 crit 0.1 rules 3.0	damage 30.0 crit 0.1 rules 4.0	damage 25.0 crit 0.1 rules 2.0	damage 25.0 crit 0.1 rules 2.0	damage +5.00 rules +2.00	是
+bone_spear	2	damage 24.0 crit 0.1 rules 1.0	damage 26.4 crit 0.1 rules 2.0	damage 28.8 crit 0.1 rules 3.0	damage 24.0 crit 0.1 rules 1.0	damage 24.0 crit 0.1 rules 1.0	damage +4.80 rules +2.00	是
+bone_twin_axes	2	damage 4.0 crit 0.1 rules 4.0	damage 4.4 crit 0.1 rules 6.0	damage 4.8 crit 0.1 rules 8.0	damage 4.0 crit 0.1 rules 4.0	damage 4.0 crit 0.1 rules 4.0	damage +0.80 rules +4.00	是
+bonecrusher_maul	3	damage 82.0 crit 0.1	damage 90.2 crit 0.1	damage 98.4 crit 0.1	damage 82.0 crit 0.1	damage 82.0 crit 0.1	damage +16.40	是
+bonefang_dagger	2	damage 11.0 crit 0.15 rules 1.0	damage 12.1 crit 0.2 rules 2.0	damage 13.2 crit 0.25 rules 3.0	damage 11.0 crit 0.15 rules 1.0	damage 11.0 crit 0.15 rules 1.0	damage +2.20 crit +0.10 rules +2.00	是
+bonefang_twin_blades	2	damage 8.0 crit 0.1 rules 2.0	damage 8.8 crit 0.1 rules 4.0	damage 9.6 crit 0.1 rules 6.0	damage 8.0 crit 0.1 rules 2.0	damage 8.0 crit 0.1 rules 2.0	damage +1.60 rules +4.00	是
+boneiron_club	3	damage 56.0 crit 0.1 rules 10.0	damage 61.6 crit 0.1 rules 13.0	damage 67.2 crit 0.1 rules 16.0	damage 56.0 crit 0.1 rules 10.0	damage 56.0 crit 0.1 rules 10.0	damage +11.20 rules +6.00	是
+bonesteel_broadsword	3	damage 20.0 crit 0.18 rules 8.0	damage 22.0 crit 0.23 rules 10.0	damage 24.0 crit 0.28 rules 12.0	damage 20.0 crit 0.18 rules 8.0	damage 20.0 crit 0.18 rules 8.0	damage +4.00 crit +0.10 rules +4.00	是
+bonesteel_greatsword	3	damage 42.0 crit 0.18 rules 7.0	damage 46.2 crit 0.23 rules 8.0	damage 50.4 crit 0.28 rules 9.0	damage 42.0 crit 0.18 rules 7.0	damage 42.0 crit 0.18 rules 7.0	damage +8.40 crit +0.10 rules +2.00	是
+bonesteel_spear	3	damage 29.0 crit 0.1 rules 1.0	damage 31.9 crit 0.1 rules 2.0	damage 34.8 crit 0.1 rules 3.0	damage 29.0 crit 0.1 rules 1.0	damage 29.0 crit 0.1 rules 1.0	damage +5.80 rules +2.00	是
+brass_plating	1	block 2.0 crit 0.1	block 3.0 crit 0.1	block 4.0 crit 0.1	block 2.0 crit 0.1	block 2.0 crit 0.1	block +2.00	是
+broadsword	1	damage 13.0 crit 0.1 rules 2.0	damage 14.3 crit 0.1 rules 3.0	damage 15.6 crit 0.1 rules 4.0	damage 13.0 crit 0.1 rules 2.0	damage 13.0 crit 0.1 rules 2.0	damage +2.60 rules +2.00	是
+chain_mail	2	armor 140.0 crit 0.1	armor 154.0 crit 0.1	armor 168.0 crit 0.1	armor 140.0 crit 0.1	armor 140.0 crit 0.1	armor +28.00	是
+chana	5	damage 239.0 crit 0.1 rules 2.0	damage 262.9 crit 0.1 rules 3.0	damage 286.8 crit 0.1 rules 4.0	damage 239.0 crit 0.1 rules 2.0	damage 239.0 crit 0.1 rules 2.0	damage +47.80 rules +2.00	是
+chana_lesser	5	damage 239.0 crit 0.1 rules 2.0	damage 262.9 crit 0.1 rules 3.0	damage 286.8 crit 0.1 rules 4.0	damage 239.0 crit 0.1 rules 2.0	damage 239.0 crit 0.1 rules 2.0	damage +47.80 rules +2.00	是
+cleaver	1	damage 10.0 crit 0.1 rules 1.0	damage 11.0 crit 0.1 rules 2.0	damage 12.0 crit 0.1 rules 3.0	damage 10.0 crit 0.1 rules 1.0	damage 10.0 crit 0.1 rules 1.0	damage +2.00 rules +2.00	是
+club	0	damage 17.0 crit 0.1 rules 1.0	damage 18.7 crit 0.1 rules 2.0	damage 20.4 crit 0.1 rules 3.0	damage 17.0 crit 0.1 rules 1.0	damage 17.0 crit 0.1 rules 1.0	damage +3.40 rules +2.00	是
+composite_bow	3	damage 11.0 crit 0.1 rules 1.0	damage 12.1 crit 0.1 rules 2.0	damage 13.2 crit 0.1 rules 3.0	damage 11.0 crit 0.1 rules 1.0	damage 11.0 crit 0.1 rules 1.0	damage +2.20 rules +2.00	是
+crude_bow	0	damage 3.8 crit 0.1	damage 4.18 crit 0.1	damage 4.56 crit 0.1	damage 3.8 crit 0.1	damage 3.8 crit 0.1	damage +0.76	是
+decapitator_blade	2	damage 90.0 crit 0.1 rules 18.0	damage 99.0 crit 0.1 rules 19.0	damage 108.0 crit 0.1 rules 20.0	damage 90.0 crit 0.1 rules 18.0	damage 90.0 crit 0.1 rules 18.0	damage +18.00 rules +2.00	是
+dragonbone_siege_spear	3	damage 120.0 crit 0.1 rules 17.0	damage 132.0 crit 0.1 rules 19.0	damage 144.0 crit 0.1 rules 21.0	damage 120.0 crit 0.1 rules 17.0	damage 120.0 crit 0.1 rules 17.0	damage +24.00 rules +4.00	是
+dragonscale_armor	3	armor 195.0 crit 0.1	armor 214.5 crit 0.1	armor 234.0 crit 0.1	armor 195.0 crit 0.1	armor 195.0 crit 0.1	armor +39.00	是
+dragoon_lance	3	damage 17.0 crit 0.1 rules 2.0	damage 18.7 crit 0.1 rules 3.0	damage 20.4 crit 0.1 rules 4.0	damage 17.0 crit 0.1 rules 2.0	damage 17.0 crit 0.1 rules 2.0	damage +3.40 rules +2.00	是
+duanshui	5	damage 420.0 crit 0.1 rules 36.0	damage 462.0 crit 0.1 rules 37.0	damage 504.0 crit 0.1 rules 38.0	damage 420.0 crit 0.1 rules 36.0	damage 420.0 crit 0.1 rules 36.0	damage +84.00 rules +2.00	是
+duanshui_lesser	5	damage 420.0 crit 0.1 rules 36.0	damage 462.0 crit 0.1 rules 37.0	damage 504.0 crit 0.1 rules 38.0	damage 420.0 crit 0.1 rules 36.0	damage 420.0 crit 0.1 rules 36.0	damage +84.00 rules +2.00	是
+duelist_rapier	3	damage 14.0 crit 0.1 rules 3.0	damage 15.4 crit 0.15 rules 4.0	damage 16.8 crit 0.2 rules 5.0	damage 14.0 crit 0.1 rules 3.0	damage 14.0 crit 0.1 rules 3.0	damage +2.80 crit +0.10 rules +2.00	是
+execution_blade	3	damage 132.0 crit 0.1 rules 18.0	damage 145.2 crit 0.1 rules 19.0	damage 158.4 crit 0.1 rules 20.0	damage 132.0 crit 0.1 rules 18.0	damage 132.0 crit 0.1 rules 18.0	damage +26.40 rules +2.00	是
+executioner_axe	3	damage 54.0 crit 0.1 rules 3.0	damage 59.4 crit 0.1 rules 4.0	damage 64.8 crit 0.1 rules 5.0	damage 54.0 crit 0.1 rules 3.0	damage 54.0 crit 0.1 rules 3.0	damage +10.80 rules +2.00	是
+felling_axe	0	damage 18.0 crit 0.1 rules 2.0	damage 19.8 crit 0.1 rules 3.0	damage 21.6 crit 0.1 rules 4.0	damage 18.0 crit 0.1 rules 2.0	damage 18.0 crit 0.1 rules 2.0	damage +3.60 rules +2.00	是
+festering_blade	3	damage 14.0 crit 0.1 rules 1.0	damage 15.4 crit 0.1 rules 2.0	damage 16.8 crit 0.1 rules 3.0	damage 14.0 crit 0.1 rules 1.0	damage 14.0 crit 0.1 rules 1.0	damage +2.80 rules +2.00	是
+flame_berserker_twin_axes	4	damage 7.0 crit 0.1 rules 7.0	damage 7.7 crit 0.1 rules 12.0	damage 8.4 crit 0.1 rules 17.0	damage 7.0 crit 0.1 rules 7.0	damage 7.0 crit 0.1 rules 7.0	damage +1.40 rules +10.00	是
+flame_bonesteel_broadsword	4	damage 31.0 crit 0.18 rules 12.0	damage 34.1 crit 0.23 rules 16.0	damage 37.2 crit 0.28 rules 20.0	damage 31.0 crit 0.18 rules 12.0	damage 31.0 crit 0.18 rules 12.0	damage +6.20 crit +0.10 rules +8.00	是
+flame_bonesteel_spear	4	damage 66.0 crit 0.1 rules 5.0	damage 72.6 crit 0.1 rules 8.0	damage 79.2 crit 0.1 rules 11.0	damage 66.0 crit 0.1 rules 5.0	damage 66.0 crit 0.1 rules 5.0	damage +13.20 rules +6.00	是
+flame_composite_bow	4	damage 23.0 crit 0.1 rules 5.0	damage 25.3 crit 0.1 rules 8.0	damage 27.6 crit 0.1 rules 11.0	damage 23.0 crit 0.1 rules 5.0	damage 23.0 crit 0.1 rules 5.0	damage +4.60 rules +6.00	是
+flame_execution_blade	4	damage 300.0 crit 0.1 rules 21.0	damage 330.0 crit 0.1 rules 23.0	damage 360.0 crit 0.1 rules 25.0	damage 300.0 crit 0.1 rules 21.0	damage 300.0 crit 0.1 rules 21.0	damage +60.00 rules +4.00	是
+flame_executioner_axe	4	damage 132.0 crit 0.1 rules 7.0	damage 145.2 crit 0.1 rules 10.0	damage 158.4 crit 0.1 rules 13.0	damage 132.0 crit 0.1 rules 7.0	damage 132.0 crit 0.1 rules 7.0	damage +26.40 rules +6.00	是
+flame_fang	4	damage 10.0 crit 0.15 rules 11.0	damage 11.0 crit 0.2 rules 15.0	damage 12.0 crit 0.25 rules 19.0	damage 10.0 crit 0.15 rules 11.0	damage 10.0 crit 0.15 rules 11.0	damage +2.00 crit +0.10 rules +8.00	是
+flame_meteor_maul	4	damage 146.0 crit 0.1 rules 10.0	damage 160.6 crit 0.1 rules 13.0	damage 175.2 crit 0.1 rules 16.0	damage 146.0 crit 0.1 rules 10.0	damage 146.0 crit 0.1 rules 10.0	damage +29.20 rules +6.00	是
+flaying_hooks	3	damage 6.0 crit 0.1 rules 1.0	damage 6.6 crit 0.1 rules 2.0	damage 7.2 crit 0.1 rules 3.0	damage 6.0 crit 0.1 rules 1.0	damage 6.0 crit 0.1 rules 1.0	damage +1.20 rules +2.00	是
+frost_bloodoath_axe	4	damage 25.0 crit 0.1 rules 7.0	damage 27.5 crit 0.1 rules 11.0	damage 30.0 crit 0.1 rules 15.0	damage 25.0 crit 0.1 rules 7.0	damage 25.0 crit 0.1 rules 7.0	damage +5.00 rules +8.00	是
+frost_bonesteel_greatsword	4	damage 108.0 crit 0.18 rules 11.0	damage 118.8 crit 0.23 rules 14.0	damage 129.6 crit 0.28 rules 17.0	damage 108.0 crit 0.18 rules 11.0	damage 108.0 crit 0.18 rules 11.0	damage +21.60 crit +0.10 rules +6.00	是
+frost_dragoon_lance	4	damage 41.0 crit 0.1 rules 6.0	damage 45.1 crit 0.1 rules 9.0	damage 49.2 crit 0.1 rules 12.0	damage 41.0 crit 0.1 rules 6.0	damage 41.0 crit 0.1 rules 6.0	damage +8.20 rules +6.00	是
+frost_fang	4	damage 12.0 crit 0.15 rules 11.0	damage 13.2 crit 0.2 rules 15.0	damage 14.4 crit 0.25 rules 19.0	damage 12.0 crit 0.15 rules 11.0	damage 12.0 crit 0.15 rules 11.0	damage +2.40 crit +0.10 rules +8.00	是
+grand_magus_staff	4	damage 14.0 crit 0.1	damage 15.4 crit 0.1	damage 16.8 crit 0.1	damage 14.0 crit 0.1	damage 14.0 crit 0.1	damage +2.80	是
+granite_maul	2	damage 50.0 crit 0.1 rules 3.0	damage 55.0 crit 0.1 rules 4.0	damage 60.0 crit 0.1 rules 5.0	damage 50.0 crit 0.1 rules 3.0	damage 50.0 crit 0.1 rules 3.0	damage +10.00 rules +2.00	是
+great_axe	1	damage 34.0 crit 0.1 rules 2.0	damage 37.4 crit 0.1 rules 3.0	damage 40.8 crit 0.1 rules 4.0	damage 34.0 crit 0.1 rules 2.0	damage 34.0 crit 0.1 rules 2.0	damage +6.80 rules +2.00	是
+great_club	1	damage 31.0 crit 0.1 rules 1.0	damage 34.1 crit 0.1 rules 2.0	damage 37.2 crit 0.1 rules 3.0	damage 31.0 crit 0.1 rules 1.0	damage 31.0 crit 0.1 rules 1.0	damage +6.20 rules +2.00	是
+greatsword	1	damage 29.0 crit 0.1	damage 31.9 crit 0.1	damage 34.8 crit 0.1	damage 29.0 crit 0.1	damage 29.0 crit 0.1	damage +5.80	是
+guanri	5	damage 354.0 crit 0.1 rules 2.0	damage 389.4 crit 0.1 rules 3.0	damage 424.8 crit 0.1 rules 4.0	damage 354.0 crit 0.1 rules 2.0	damage 354.0 crit 0.1 rules 2.0	damage +70.80 rules +2.00	是
+guanri_lesser	5	damage 354.0 crit 0.1 rules 2.0	damage 389.4 crit 0.1 rules 3.0	damage 424.8 crit 0.1 rules 4.0	damage 354.0 crit 0.1 rules 2.0	damage 354.0 crit 0.1 rules 2.0	damage +70.80 rules +2.00	是
+halberd	2	damage 16.0 crit 0.1 rules 2.0	damage 17.6 crit 0.1 rules 4.0	damage 19.2 crit 0.1 rules 6.0	damage 16.0 crit 0.1 rules 2.0	damage 16.0 crit 0.1 rules 2.0	damage +3.20 rules +4.00	是
+hand_axe	0	damage 6.0 crit 0.1 rules 1.0	damage 6.6 crit 0.1 rules 2.0	damage 7.2 crit 0.1 rules 3.0	damage 6.0 crit 0.1 rules 1.0	damage 6.0 crit 0.1 rules 1.0	damage +1.20 rules +2.00	是
+hand_crossbow	0	damage 7.0 crit 0.1	damage 7.7 crit 0.1	damage 8.4 crit 0.1	damage 7.0 crit 0.1	damage 7.0 crit 0.1	damage +1.40	是
+hardwood_spear	2	damage 24.0 crit 0.1	damage 26.4 crit 0.1	damage 28.8 crit 0.1	damage 24.0 crit 0.1	damage 24.0 crit 0.1	damage +4.80	是
+heavy_crossbow	3	damage 31.0 crit 0.1 rules 7.0	damage 34.1 crit 0.1 rules 9.0	damage 37.2 crit 0.1 rules 11.0	damage 31.0 crit 0.1 rules 7.0	damage 31.0 crit 0.1 rules 7.0	damage +6.20 rules +4.00	是
+hierophant_staff	3	damage 12.0 crit 0.1	damage 13.2 crit 0.1	damage 14.4 crit 0.1	damage 12.0 crit 0.1	damage 12.0 crit 0.1	damage +2.40	是
+hook_glaive	3	damage 34.0 crit 0.1 rules 1.0	damage 37.4 crit 0.1 rules 2.0	damage 40.8 crit 0.1 rules 3.0	damage 34.0 crit 0.1 rules 1.0	damage 34.0 crit 0.1 rules 1.0	damage +6.80 rules +2.00	是
+horn_bow	2	damage 7.0 crit 0.1 rules 1.0	damage 7.7 crit 0.1 rules 2.0	damage 8.4 crit 0.1 rules 3.0	damage 7.0 crit 0.1 rules 1.0	damage 7.0 crit 0.1 rules 1.0	damage +1.40 rules +2.00	是
+horse_halberd	3	damage 29.0 crit 0.1 rules 4.0	damage 31.9 crit 0.1 rules 6.0	damage 34.8 crit 0.1 rules 8.0	damage 29.0 crit 0.1 rules 4.0	damage 29.0 crit 0.1 rules 4.0	damage +5.80 rules +4.00	是
+imperial_sword	4	damage 89.0 crit 0.1 rules 2.0	damage 97.9 crit 0.1 rules 3.0	damage 106.8 crit 0.1 rules 4.0	damage 89.0 crit 0.1 rules 2.0	damage 89.0 crit 0.1 rules 2.0	damage +17.80 rules +2.00	是
+iron_spear	2	damage 25.0 crit 0.1	damage 27.5 crit 0.1	damage 30.0 crit 0.1	damage 25.0 crit 0.1	damage 25.0 crit 0.1	damage +5.00	是
+ironwood_broadsword	2	damage 17.0 crit 0.1 rules 2.0	damage 18.7 crit 0.1 rules 3.0	damage 20.4 crit 0.1 rules 4.0	damage 17.0 crit 0.1 rules 2.0	damage 17.0 crit 0.1 rules 2.0	damage +3.40 rules +2.00	是
+ironwood_steel_sword	3	damage 17.0 crit 0.1 rules 8.0	damage 18.7 crit 0.1 rules 10.0	damage 20.4 crit 0.1 rules 12.0	damage 17.0 crit 0.1 rules 8.0	damage 17.0 crit 0.1 rules 8.0	damage +3.40 rules +4.00	是
+jimie	5	damage 60.0 crit 0.1 rules 6.0	damage 66.0 crit 0.1 rules 9.0	damage 72.0 crit 0.1 rules 12.0	damage 60.0 crit 0.1 rules 6.0	damage 60.0 crit 0.1 rules 6.0	damage +12.00 rules +6.00	是
+jimie_lesser	5	damage 60.0 crit 0.1 rules 6.0	damage 66.0 crit 0.1 rules 9.0	damage 72.0 crit 0.1 rules 12.0	damage 60.0 crit 0.1 rules 6.0	damage 60.0 crit 0.1 rules 6.0	damage +12.00 rules +6.00	是
+kite_shield	2	block 9.0 crit 0.1	block 10.0 crit 0.1	block 11.0 crit 0.1	block 9.0 crit 0.1	block 9.0 crit 0.1	block +2.00	是
+knife	0	damage 4.0 crit 0.1	damage 4.4 crit 0.1	damage 4.8 crit 0.1	damage 4.0 crit 0.1	damage 4.0 crit 0.1	damage +0.80	是
+knight_plate	3	armor 265.0 crit 0.1	armor 291.5 crit 0.1	armor 318.0 crit 0.1	armor 265.0 crit 0.1	armor 265.0 crit 0.1	armor +53.00	是
+leather_armor	1	armor 105.0 crit 0.1	armor 115.5 crit 0.1	armor 126.0 crit 0.1	armor 105.0 crit 0.1	armor 105.0 crit 0.1	armor +21.00	是
+legion_tower_shield	3	block 12.0 crit 0.1	block 13.0 crit 0.1	block 14.0 crit 0.1	block 12.0 crit 0.1	block 12.0 crit 0.1	block +2.00	是
+light_crossbow	1	damage 15.0 crit 0.1	damage 16.5 crit 0.1	damage 18.0 crit 0.1	damage 15.0 crit 0.1	damage 15.0 crit 0.1	damage +3.00	是
+long_spear	1	damage 19.0 crit 0.1	damage 20.9 crit 0.1	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage 19.0 crit 0.1	damage +3.80	是
+longbow	2	damage 14.0 crit 0.1	damage 15.4 crit 0.1	damage 16.8 crit 0.1	damage 14.0 crit 0.1	damage 14.0 crit 0.1	damage +2.80	是
+longsword	1	damage 19.0 crit 0.1	damage 20.9 crit 0.1	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage 19.0 crit 0.1	damage +3.80	是
+mage_staff	2	damage 10.0 crit 0.1	damage 11.0 crit 0.1	damage 12.0 crit 0.1	damage 10.0 crit 0.1	damage 10.0 crit 0.1	damage +2.00	是
+magic_staff	1	damage 7.0 crit 0.1	damage 7.7 crit 0.1	damage 8.4 crit 0.1	damage 7.0 crit 0.1	damage 7.0 crit 0.1	damage +1.40	是
+magus_staff	3	damage 12.0 crit 0.1	damage 13.2 crit 0.1	damage 14.4 crit 0.1	damage 12.0 crit 0.1	damage 12.0 crit 0.1	damage +2.40	是
+meteor_maul	3	damage 77.0 crit 0.1 rules 3.0	damage 84.7 crit 0.1 rules 4.0	damage 92.4 crit 0.1 rules 5.0	damage 77.0 crit 0.1 rules 3.0	damage 77.0 crit 0.1 rules 3.0	damage +15.40 rules +2.00	是
+mithril_sword	3	damage 38.0 crit 0.1	damage 41.8 crit 0.1	damage 45.6 crit 0.1	damage 38.0 crit 0.1	damage 38.0 crit 0.1	damage +7.60	是
+monster_hunter_spear	3	damage 29.0 crit 0.1	damage 31.9 crit 0.1	damage 34.8 crit 0.1	damage 29.0 crit 0.1	damage 29.0 crit 0.1	damage +5.80	是
+oathkeeper_sword	3	damage 17.0 crit 0.1 rules 1.0	damage 18.7 crit 0.1 rules 2.0	damage 20.4 crit 0.1 rules 3.0	damage 17.0 crit 0.1 rules 1.0	damage 17.0 crit 0.1 rules 1.0	damage +3.40 rules +2.00	是
+pendulum_blade	2	damage 36.0 crit 0.1	damage 39.6 crit 0.1	damage 43.2 crit 0.1	damage 36.0 crit 0.1	damage 36.0 crit 0.1	damage +7.20	是
+plate_cuirass	2	armor 175.0 crit 0.1	armor 192.5 crit 0.1	armor 210.0 crit 0.1	armor 175.0 crit 0.1	armor 175.0 crit 0.1	armor +35.00	是
+poisoned_knife	3	damage 4.0 crit 0.1 rules 1.0	damage 4.4 crit 0.1 rules 2.0	damage 4.8 crit 0.1 rules 3.0	damage 4.0 crit 0.1 rules 1.0	damage 4.0 crit 0.1 rules 1.0	damage +0.80 rules +2.00	是
+pole_axe	1	damage 18.0 crit 0.1 rules 1.0	damage 19.8 crit 0.1 rules 2.0	damage 21.6 crit 0.1 rules 3.0	damage 18.0 crit 0.1 rules 1.0	damage 18.0 crit 0.1 rules 1.0	damage +3.60 rules +2.00	是
+poxiao	5	damage 677.0 crit 0.1 rules 2.0	damage 744.7 crit 0.1 rules 3.0	damage 812.4 crit 0.1 rules 4.0	damage 677.0 crit 0.1 rules 2.0	damage 677.0 crit 0.1 rules 2.0	damage +135.40 rules +2.00	是
+poxiao_lesser	5	damage 677.0 crit 0.1 rules 2.0	damage 744.7 crit 0.1 rules 3.0	damage 812.4 crit 0.1 rules 4.0	damage 677.0 crit 0.1 rules 2.0	damage 677.0 crit 0.1 rules 2.0	damage +135.40 rules +2.00	是
+quenched_dagger	1	damage 7.0 crit 0.15	damage 7.7 crit 0.2	damage 8.4 crit 0.25	damage 7.0 crit 0.15	damage 7.0 crit 0.15	damage +1.40 crit +0.10	是
+quickcast_wand	3	damage 10.0 crit 0.1	damage 11.0 crit 0.1	damage 12.0 crit 0.1	damage 10.0 crit 0.1	damage 10.0 crit 0.1	damage +2.00	是
+repeating_crossbow	3	damage 11.0 crit 0.1	damage 12.1 crit 0.1	damage 13.2 crit 0.1	damage 11.0 crit 0.1	damage 11.0 crit 0.1	damage +2.20	是
+riposte_buckler	3	block 4.0 crit 0.1 rules 1.0	block 5.0 crit 0.1 rules 2.0	block 6.0 crit 0.1 rules 3.0	block 4.0 crit 0.1 rules 1.0	block 4.0 crit 0.1 rules 1.0	block +2.00 rules +2.00	是
+round_shield	1	block 5.0 crit 0.1	block 6.0 crit 0.1	block 7.0 crit 0.1	block 5.0 crit 0.1	block 5.0 crit 0.1	block +2.00	是
+scimitar	1	damage 11.0 crit 0.1 rules 1.0	damage 12.1 crit 0.1 rules 2.0	damage 13.2 crit 0.1 rules 3.0	damage 11.0 crit 0.1 rules 1.0	damage 11.0 crit 0.1 rules 1.0	damage +2.20 rules +2.00	是
+serpent_fang_bow	3	damage 10.0 crit 0.1 rules 2.0	damage 11.0 crit 0.1 rules 3.0	damage 12.0 crit 0.1 rules 4.0	damage 10.0 crit 0.1 rules 2.0	damage 10.0 crit 0.1 rules 2.0	damage +2.00 rules +2.00	是
+short_spear	1	damage 17.0 crit 0.1	damage 18.7 crit 0.1	damage 20.4 crit 0.1	damage 17.0 crit 0.1	damage 17.0 crit 0.1	damage +3.40	是
+shortbow	1	damage 7.0 crit 0.1	damage 7.7 crit 0.1	damage 8.4 crit 0.1	damage 7.0 crit 0.1	damage 7.0 crit 0.1	damage +1.40	是
+shortsword	0	damage 8.0 crit 0.1	damage 8.8 crit 0.1	damage 9.6 crit 0.1	damage 8.0 crit 0.1	damage 8.0 crit 0.1	damage +1.60	是
+shuangsheng	5	damage 187.0 crit 0.15	damage 205.7 crit 0.2	damage 224.4 crit 0.25	damage 187.0 crit 0.15	damage 187.0 crit 0.15	damage +37.40 crit +0.10	是
+shuangsheng_lesser	5	damage 187.0 crit 0.15	damage 205.7 crit 0.2	damage 224.4 crit 0.25	damage 187.0 crit 0.15	damage 187.0 crit 0.15	damage +37.40 crit +0.10	是
+siege_hammer	2	damage 58.0 crit 0.1 rules 2.0	damage 63.8 crit 0.1 rules 3.0	damage 69.6 crit 0.1 rules 4.0	damage 58.0 crit 0.1 rules 2.0	damage 58.0 crit 0.1 rules 2.0	damage +11.60 rules +2.00	是
+siege_spear	2	damage 84.0 crit 0.1 rules 14.0	damage 92.4 crit 0.1 rules 15.0	damage 100.8 crit 0.1 rules 16.0	damage 84.0 crit 0.1 rules 14.0	damage 84.0 crit 0.1 rules 14.0	damage +16.80 rules +2.00	是
+silent_blade	3	damage 10.0 crit 0.2	damage 11.0 crit 0.25	damage 12.0 crit 0.3	damage 10.0 crit 0.2	damage 10.0 crit 0.2	damage +2.00 crit +0.10	是
+spiked_club	2	damage 41.0 crit 0.1 rules 8.0	damage 45.1 crit 0.1 rules 10.0	damage 49.2 crit 0.1 rules 12.0	damage 41.0 crit 0.1 rules 8.0	damage 41.0 crit 0.1 rules 8.0	damage +8.20 rules +4.00	是
+steel_axe	2	damage 13.0 crit 0.1 rules 11.0	damage 14.3 crit 0.1 rules 14.0	damage 15.6 crit 0.1 rules 17.0	damage 13.0 crit 0.1 rules 11.0	damage 13.0 crit 0.1 rules 11.0	damage +2.60 rules +6.00	是
+steel_bow	3	damage 12.0 crit 0.1 rules 1.0	damage 13.2 crit 0.1 rules 2.0	damage 14.4 crit 0.1 rules 3.0	damage 12.0 crit 0.1 rules 1.0	damage 12.0 crit 0.1 rules 1.0	damage +2.40 rules +2.00	是
+steel_broadsword	2	damage 13.0 crit 0.1 rules 8.0	damage 14.3 crit 0.1 rules 10.0	damage 15.6 crit 0.1 rules 12.0	damage 13.0 crit 0.1 rules 8.0	damage 13.0 crit 0.1 rules 8.0	damage +2.60 rules +4.00	是
+steel_crossbow	2	damage 17.0 crit 0.1 rules 6.0	damage 18.7 crit 0.1 rules 7.0	damage 20.4 crit 0.1 rules 8.0	damage 17.0 crit 0.1 rules 6.0	damage 17.0 crit 0.1 rules 6.0	damage +3.40 rules +2.00	是
+steel_great_axe	2	damage 38.0 crit 0.1 rules 9.0	damage 41.8 crit 0.1 rules 11.0	damage 45.6 crit 0.1 rules 13.0	damage 38.0 crit 0.1 rules 9.0	damage 38.0 crit 0.1 rules 9.0	damage +7.60 rules +4.00	是
+steel_greatsword	2	damage 38.0 crit 0.1 rules 7.0	damage 41.8 crit 0.1 rules 8.0	damage 45.6 crit 0.1 rules 9.0	damage 38.0 crit 0.1 rules 7.0	damage 38.0 crit 0.1 rules 7.0	damage +7.60 rules +2.00	是
+steel_round_shield	2	block 7.0 crit 0.1	block 8.0 crit 0.1	block 9.0 crit 0.1	block 7.0 crit 0.1	block 7.0 crit 0.1	block +2.00	是
+steel_spear	2	damage 17.0 crit 0.1 rules 1.0	damage 18.7 crit 0.1 rules 2.0	damage 20.4 crit 0.1 rules 3.0	damage 17.0 crit 0.1 rules 1.0	damage 17.0 crit 0.1 rules 1.0	damage +3.40 rules +2.00	是
+steel_stiletto	2	damage 6.0 crit 0.15 rules 5.0	damage 6.6 crit 0.2 rules 6.0	damage 7.2 crit 0.25 rules 7.0	damage 6.0 crit 0.15 rules 5.0	damage 6.0 crit 0.15 rules 5.0	damage +1.20 crit +0.10 rules +2.00	是
+steel_twin_axes	2	damage 6.0 crit 0.1 rules 6.0	damage 6.6 crit 0.1 rules 10.0	damage 7.2 crit 0.1 rules 14.0	damage 6.0 crit 0.1 rules 6.0	damage 6.0 crit 0.1 rules 6.0	damage +1.20 rules +8.00	是
+steel_twin_blades	2	damage 6.0 crit 0.1 rules 4.0	damage 6.6 crit 0.1 rules 6.0	damage 7.2 crit 0.1 rules 8.0	damage 6.0 crit 0.1 rules 4.0	damage 6.0 crit 0.1 rules 4.0	damage +1.20 rules +4.00	是
+stone_maul	1	damage 34.0 crit 0.1 rules 2.0	damage 37.4 crit 0.1 rules 3.0	damage 40.8 crit 0.1 rules 4.0	damage 34.0 crit 0.1 rules 2.0	damage 34.0 crit 0.1 rules 2.0	damage +6.80 rules +2.00	是
+studded_leather	2	armor 90.0 crit 0.1	armor 99.0 crit 0.1	armor 108.0 crit 0.1	armor 90.0 crit 0.1	armor 90.0 crit 0.1	armor +18.00	是
+throat_cutter	3	damage 8.0 crit 0.1	damage 8.8 crit 0.1	damage 9.6 crit 0.1	damage 8.0 crit 0.1	damage 8.0 crit 0.1	damage +1.60	是
+thunder_bloodthirst_twin_blades	4	damage 19.0 crit 0.1 rules 11.0	damage 20.9 crit 0.1 rules 18.0	damage 22.8 crit 0.1 rules 25.0	damage 19.0 crit 0.1 rules 11.0	damage 19.0 crit 0.1 rules 11.0	damage +3.80 rules +14.00	是
+thunder_boneiron_club	4	damage 138.0 crit 0.1 rules 14.0	damage 151.8 crit 0.1 rules 19.0	damage 165.6 crit 0.1 rules 24.0	damage 138.0 crit 0.1 rules 14.0	damage 138.0 crit 0.1 rules 14.0	damage +27.60 rules +10.00	是
+thunder_heavy_crossbow	4	damage 97.0 crit 0.1 rules 11.0	damage 106.7 crit 0.1 rules 15.0	damage 116.4 crit 0.1 rules 19.0	damage 97.0 crit 0.1 rules 11.0	damage 97.0 crit 0.1 rules 11.0	damage +19.40 rules +8.00	是
+thunder_horse_halberd	4	damage 71.0 crit 0.1 rules 8.0	damage 78.1 crit 0.1 rules 12.0	damage 85.2 crit 0.1 rules 16.0	damage 71.0 crit 0.1 rules 8.0	damage 71.0 crit 0.1 rules 8.0	damage +14.20 rules +8.00	是
+thunder_siege_spear	4	damage 288.0 crit 0.1 rules 18.0	damage 316.8 crit 0.1 rules 21.0	damage 345.6 crit 0.1 rules 24.0	damage 288.0 crit 0.1 rules 18.0	damage 288.0 crit 0.1 rules 18.0	damage +57.60 rules +6.00	是
+tibia_violence	1	damage 28.0 crit 0.2	damage 30.8 crit 0.2	damage 33.6 crit 0.2	damage 28.0 crit 0.2	damage 28.0 crit 0.2	damage +5.60	是
+tower_shield	1	block 5.0 crit 0.1	block 6.0 crit 0.1	block 7.0 crit 0.1	block 5.0 crit 0.1	block 5.0 crit 0.1	block +2.00	是
+twin_axes	1	damage 4.0 crit 0.1 rules 2.0	damage 4.4 crit 0.1 rules 4.0	damage 4.8 crit 0.1 rules 6.0	damage 4.0 crit 0.1 rules 2.0	damage 4.0 crit 0.1 rules 2.0	damage +0.80 rules +4.00	是
+twin_blades	1	damage 6.0 crit 0.1	damage 6.6 crit 0.1	damage 7.2 crit 0.1	damage 6.0 crit 0.1	damage 6.0 crit 0.1	damage +1.20	是
+vanguard_greatsword	3	damage 94.0 crit 0.1 rules 1.0	damage 103.4 crit 0.1 rules 2.0	damage 112.8 crit 0.1 rules 3.0	damage 94.0 crit 0.1 rules 1.0	damage 94.0 crit 0.1 rules 1.0	damage +18.80 rules +2.00	是
+veteran_twin_blades	3	damage 7.0 crit 0.1 rules 1.0	damage 7.7 crit 0.1 rules 2.0	damage 8.4 crit 0.1 rules 3.0	damage 7.0 crit 0.1 rules 1.0	damage 7.0 crit 0.1 rules 1.0	damage +1.40 rules +2.00	是
+viper_twin_stingers	3	damage 4.0 crit 0.1 rules 2.0	damage 4.4 crit 0.1 rules 4.0	damage 4.8 crit 0.1 rules 6.0	damage 4.0 crit 0.1 rules 2.0	damage 4.0 crit 0.1 rules 2.0	damage +0.80 rules +4.00	是
+warding_staff	3	damage 11.0 crit 0.1 rules 1.0	damage 12.1 crit 0.1 rules 2.0	damage 13.2 crit 0.1 rules 3.0	damage 11.0 crit 0.1 rules 1.0	damage 11.0 crit 0.1 rules 1.0	damage +2.20 rules +2.00	是
+warhammer	1	damage 43.0 crit 0.1 rules 1.0	damage 47.3 crit 0.1 rules 2.0	damage 51.6 crit 0.1 rules 3.0	damage 43.0 crit 0.1 rules 1.0	damage 43.0 crit 0.1 rules 1.0	damage +8.60 rules +2.00	是
+zhuixing	5	damage 168.0 crit 0.1 rules 2.0	damage 184.8 crit 0.1 rules 3.0	damage 201.6 crit 0.1 rules 4.0	damage 168.0 crit 0.1 rules 2.0	damage 168.0 crit 0.1 rules 2.0	damage +33.60 rules +2.00	是
+zhuixing_lesser	5	damage 168.0 crit 0.1 rules 2.0	damage 184.8 crit 0.1 rules 3.0	damage 201.6 crit 0.1 rules 4.0	damage 168.0 crit 0.1 rules 2.0	damage 168.0 crit 0.1 rules 2.0	damage +33.60 rules +2.00	是

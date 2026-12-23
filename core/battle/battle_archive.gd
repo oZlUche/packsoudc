@@ -83,6 +83,9 @@ static func load_replay(path: String) -> Dictionary:
 	if not (parsed is Dictionary) or int(parsed.get("version", -1)) != VERSION:
 		return {}
 	var out: Dictionary = parsed
+	var raw = out.get("result", null)
+	if not (raw is Dictionary and raw.has("type")):     # MOD-364 r3：不是 JSON.from_native 写出的那场就不往下转（转了会往控制台报错）
+		return {}
 	for key in ["names", "boards", "result"]:
 		out[key] = JSON.to_native(out.get(key, null))
 	if not (out["result"] is Dictionary):
@@ -96,9 +99,10 @@ static func result_of(replay: Dictionary, buff_defs: Dictionary = {}) -> BattleR
 	return BattleResult.from_dict(d, buff_defs) if d is Dictionary else null
 
 
-## 只留最近 [param keep] 场：多出来的（最旧的）三份文件一起删。返回删了几场
+## 只留最近 [param keep] 场：多出来的（最旧的）三份文件一起删。返回删了几场。
+## MOD-364：只数、只删认得出的归档（[method archives]：名字合格且三份齐全），按写入次序；目录里别的文件不碰
 static func prune(dir: String = DIR, keep: int = KEEP) -> int:
-	var all := stems(dir)
+	var all := archives(dir)
 	var drop := all.size() - keep
 	for i in maxi(0, drop):
 		for ext in EXTS:
@@ -108,18 +112,101 @@ static func prune(dir: String = DIR, keep: int = KEEP) -> int:
 	return maxi(0, drop)
 
 
-## 这场的文件主干：`<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>`；同名已有就加 `-2`、`-3`
+## MOD-364：认得出是这里写的归档的主干，**按写入次序**升序：先比时间，再比同一秒里的后缀数字（没后缀算 1；`-10` 在 `-9` 之后）。
+## 认得出 = 名字是完整的 `<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>[-N]`、三份文件都在、回放存档读得出来（[method _is_replay]，与 [method load_replay] 同一标准）。
+## 来源不明、缺件、内容不对的不算场次
+static func archives(dir: String = DIR) -> Array[String]:
+	return _ordered(dir, true)
+
+
+## [method archives] 的实现。[param read] 为假时只看名字和三份齐全，不读内容 —— 给 [method new_stem] 在主线程上挑序号用
+## （读两百份回放要半秒多；名字合格的外来文件只会让序号往后跳，不影响次序，也不会被删）
+static func _ordered(dir: String, read: bool) -> Array[String]:
+	var out: Array[String] = []
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	var files := {}
+	for f in d.get_files():
+		files[f] = true
+	for stem in stems(dir):
+		if not _stamped.search(stem):
+			continue
+		var whole := true
+		for ext in EXTS:
+			if not files.has(stem + String(ext)):
+				whole = false
+				break
+		if whole and (not read or _is_replay(dir.path_join(stem + REPLAY_EXT))):
+			out.append(stem)
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var ka := _order(a)
+		var kb := _order(b)
+		if ka[0] != kb[0]:
+			return ka[0] < kb[0]
+		if ka[1] != kb[1]:
+			return ka[1] < kb[1]
+		return a < b)
+	return out
+
+
+## 完整的归档主干：`yyyymmdd-hhmmss_<种子>_n<点>_<章节>_<对手>`（各段只有字母、数字、下划线、减号，见 [method _safe]）
+static var _stamped := RegEx.create_from_string("^\\d{8}-\\d{6}_[A-Za-z0-9-]+_n[A-Za-z0-9-]+_[A-Za-z0-9_-]+_[A-Za-z0-9_-]+$")
+
+
+## 回放存档是不是本版、读得出来的一场：先读末尾几十个字节做快速排除（[BattleTraceWriter] 用 JSON.stringify 写，
+## 键按字母排，最后两个键固定是 `"version":<本版>,"when":"<时间>"}`），过了再用 [method load_replay] 整份读一遍。
+## MOD-364 r3：算不算场次、删不删，和开发工具列不列（[method list]）用同一个标准 —— 读不出来的同名文件不是这里写的
+static func _is_replay(path: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return false
+	var size := f.get_length()
+	f.seek(maxi(0, size - 64))
+	var tail := f.get_buffer(64).get_string_from_ascii()     # 末尾这段是纯 ASCII；截断处若落在多字节字里也不报错
+	f.close()
+	if _replay_tail.search(tail) == null:
+		return false
+	return not load_replay(path).is_empty()
+
+
+static var _replay_tail := RegEx.create_from_string("\"version\":%d,\"when\":\"[^\"]*\"\\}$" % VERSION)
+
+
+static var _suffix := RegEx.create_from_string("-(\\d+)$")
+
+
+## 排序键：[时间, 同一秒里的序号（没后缀 = 1）]
+static func _order(stem: String) -> Array:
+	var m := _suffix.search(stem)
+	return [stem.substr(0, 15), int(m.get_string(1)) if m != null else 1]
+
+
+## 这场的文件主干：`<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>`；同一秒里第 N 场加 `-N`。
+## MOD-364：序号接着这一秒已有（名字合格、三份齐的）主干里最大的往上数（腾空的名字不再复用，写入次序 = 排序次序）；三种后缀的同名文件、同名目录一律避开
 static func new_stem(dir: String, info: Dictionary) -> String:
 	var t := Time.get_datetime_dict_from_system()
 	var stem := "%04d%02d%02d-%02d%02d%02d_%s_n%s_%s_%s" % [int(t["year"]), int(t["month"]), int(t["day"]),
 		int(t["hour"]), int(t["minute"]), int(t["second"]), _safe(str(info.get("run_seed", 0))), _safe(str(info.get("node", -1))),
 		_safe(String(info.get("chapter", ""))), _safe(String(info.get("enemy", "")))]
-	var out := stem
-	var n := 2
-	while FileAccess.file_exists(dir.path_join(out + REPLAY_EXT)) or FileAccess.file_exists(dir.path_join(out + TRACE_EXT)):
-		out = "%s-%d" % [stem, n]
+	var n := 1
+	for done in _ordered(dir, false):     # 只看名字：在主线程上跑，不整份读回放
+		var k := _order(done)
+		if k[0] == stem.substr(0, 15):
+			n = maxi(n, int(k[1]) + 1)
+	var out := stem if n == 1 else "%s-%d" % [stem, n]
+	while _taken(dir, out):
 		n += 1
+		out = "%s-%d" % [stem, n]
 	return out
+
+
+static func _taken(dir: String, stem: String) -> bool:
+	for ext in EXTS:
+		var p := dir.path_join(stem + String(ext))
+		if FileAccess.file_exists(p) or DirAccess.dir_exists_absolute(p):
+			return true
+	return false
 
 
 ## 文件名里只留字母、数字、下划线、减号
