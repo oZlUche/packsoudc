@@ -8,9 +8,9 @@ const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 const Prebattle := preload("res://ui/game/prebattle_screen.gd")
 const S := preload("res://tests/run/flow_support.gd")
-const Ford := preload("res://tests/battle/test_map05_d_bosses.gd")
-const Mine := preload("res://tests/map/test_map04_sunken_mine.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
+const Wood := preload("res://tests/map/test_map06_tangled_wood.gd")
+const Signs := preload("res://ui/game/core_signs.gd")
 const TIER := 3
 const FIGHTS := 40
 
@@ -249,20 +249,82 @@ static func run_two_kits(t: TestCase) -> void:
 		t.check(w > FIGHTS / 2, "%s：带%s赢 %d / %d" % [row[1], row[0][0][0], w, FIGHTS])
 
 
-## 一局正式开局，核心点换成 [param boss] 并走到它面前，停在战前准备
-static func _facing(t: TestCase, boss: StringName) -> GameFlow:
-	var got := Ford._start(t, Base._content(), 300)
-	if got.is_empty():
+## 林海正式开局（正常难度、小图）
+static func _start(t: TestCase, c: TestSupport.Content, run_seed: int) -> GameFlow:
+	var f := Wood._fresh(c)
+	f.meta.grant_unlock(&"main:tangled_wood")
+	var r := f.begin(f.chapter_of(WoodCore.CHAPTER), null, run_seed, [], null, [], Wood._normal(f), &"small")
+	if r == null:
+		t.check(false, "林海开局 %d" % run_seed)
 		return null
-	var f: GameFlow = got[0]
-	var r: RunState = got[1]
-	var core := FordCore.core_node(r)
-	core.content = EnemyPlacer.build_content(r.enemies.enemy(boss), r.pool, r.items, TIER, Trio._rng("core"), r.carry_rule)["content"]
-	if r.board.free_cell_count() < 12:
-		t.check(r.board.try_add(ItemInstance.create(r.items.get_def(&"war_pack"))), "垫一个包")
-	r.travel.start_at(core.id)
-	r.events.pending_battle = {"node": core.id, "type": "core", "content": core.content, "kind": "node"}
+	f.pick_spawn(r.map.entry_ids[0])
+	S.settle(f)
 	return f
+
+
+## 首领是 [param boss] 的一局，走到它面前，停在战前准备
+static func _facing(t: TestCase, boss: StringName) -> GameFlow:
+	var c := Base._content()
+	for s in 40:
+		var f := _start(t, c, 300 + s)
+		if f == null:
+			return null
+		if WoodCore.boss_of(f.run) != boss:
+			f.run.dispose()
+			continue
+		var r := f.run
+		var core := WoodCore.core_node(r)
+		if r.board.free_cell_count() < 12:
+			t.check(r.board.try_add(ItemInstance.create(r.items.get_def(&"war_pack"))), "垫一个包")
+		r.travel.start_at(core.id)
+		r.events.pending_battle = {"node": core.id, "type": "core", "content": core.content, "kind": "node"}
+		return f
+	t.check(false, "找不到首领是 %s 的种子" % boss)
+	return null
+
+
+static func run_choice(t: TestCase) -> void:
+	t.begin("MAP06-D · 正式开局：两名首领大约各半，数值照设计；迹象各说各的；读档不换")
+	var c := Base._content()
+	var seen := {}
+	for s in 40:
+		var f := _start(t, c, 100 + s)
+		if f == null:
+			continue
+		var boss := WoodCore.boss_of(f.run)
+		if not seen.has(boss):
+			var tree := boss == BranchSnare.BOSS
+			var core := WoodCore.core_node(f.run)
+			t.eq(f.run.sign_enemy, String(boss), "迹象记的是这一名")
+			t.check(Signs.message(f.run, core, 1).contains("往一个方向歪" if tree else "嗡嗡声"), "%s 的迹象" % boss)
+			t.check(Signs.message(f.run, core, 2).contains("合抱老树" if tree else "驮蜂巢的熊"), "第二条写名字")
+			var spec := EnemyKit.spec_of(core.content, f.run.enemies, f.run.pool, f.run.items, true)
+			t.check(absf(StatMath.to_float(spec.max_hp) - (620.0 if tree else 560.0)) <= 30.0, "%s 生命 %s" % [boss, StatMath.to_float(spec.max_hp)])
+			t.check(f.save() and f.continue_run() and WoodCore.boss_of(f.run) == boss, "读档不换首领")
+			t.eq(f.run.sign_enemy, String(boss), "读档后迹象还在")
+		seen[boss] = int(seen.get(boss, 0)) + 1
+		f.run.dispose()
+	t.eq(seen.size(), 2, "两名都出现（%s）" % [seen])
+	for k in seen:
+		t.check(int(seen[k]) >= 10, "%s 出现 %d / 40" % [k, seen[k]])
+	S.cleanup(Wood.SLOT)
+
+
+static func run_first_clear(t: TestCase) -> void:
+	t.begin("MAP06-D · 打掉任意一名都计入缠根林海的核心胜利")
+	for boss: StringName in WoodCore.BOSSES:
+		var f := _facing(t, boss)
+		if f == null:
+			continue
+		var r := f.run
+		var core := WoodCore.core_node(r)
+		r.events.pending_battle = {}
+		r.events._settle_won(core, &"core", core.content)
+		t.check(r.boss_cleared, "%s：记为打掉首领" % boss)
+		f.resume()
+		t.check(f.meta.core_clears.has(WoodCore.CHAPTER), "%s：首杀计入核心胜利" % boss)
+		r.dispose()
+	S.cleanup(Wood.SLOT)
 
 
 static func run_marked_is_snared(t: TestCase) -> void:
@@ -295,7 +357,7 @@ static func run_marked_is_snared(t: TestCase) -> void:
 		var rows := _rows(BattleSim.run(me, EnemyKit.spec_of(r.events.pending_battle["content"], r.enemies, r.pool, r.items), Trio._rng("marked"), 7.0), BranchSnare.EFFECT)
 		t.eq(rows.map(func(e: BattleEvent) -> int: return e.get_int(&"target")), [uid], "标%s，第一下就缠它" % Names.of_item(r.board.get_item(uid)))
 	r.dispose()
-	S.cleanup(Mine.SLOT)
+	S.cleanup(Wood.SLOT)
 
 
 ## [param item] 不转放得下的位置（连同它现在的）
@@ -333,4 +395,4 @@ static func run_fought_target(t: TestCase) -> void:
 		if not rows.is_empty():
 			t.eq(rows[0].get_int(&"target"), marked, "第一下缠的就是标出的那把")
 	r.dispose()
-	S.cleanup(Mine.SLOT)
+	S.cleanup(Wood.SLOT)
