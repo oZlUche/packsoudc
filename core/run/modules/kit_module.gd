@@ -22,9 +22,6 @@ const SEAL_CAP := 20
 ## 能封的来源：本局拾取的（搜到、敌人掉的、重访、地上捡的）。开局带入、店里买来的、仓库取的、配发的都不行
 const SEAL_FROM := ["search", "loot", "revisit", "found"]
 
-## 记价 / 销记 / 延长了
-signal kits_changed()
-
 ## 餐套已延长过的食物 id（按顺序，一条一次）
 var sleeve_used: Array[String] = []
 ## 封蜡秤记下的：uid（字符串）→ {"node": 店所在点, "price": 那家的卖价, "def": 道具 id}
@@ -155,7 +152,6 @@ func sleeve_extra(food: FoodModule, inst: ItemInstance, entry: Dictionary) -> in
 	if tier == 4 and sleeve_used.has(id_):
 		return 0     # 金档：两份不同的食物
 	sleeve_used.append(id_)
-	kits_changed.emit()
 	return int(row[0])
 #endregion
 
@@ -203,7 +199,6 @@ func seal(inst: ItemInstance) -> bool:
 	var shop := _run.events.current_shop
 	seals[str(inst.uid)] = {"node": shop.node.id if shop.node != null else -1, "price": shop.sell_price_of(inst.def, inst), "def": String(inst.def.id), "pct": int(SEAL_TIERS[seal_tier()][1])}
 	seals_made += 1
-	kits_changed.emit()
 	return true
 
 
@@ -262,7 +257,6 @@ func _on_shop_opened(node: MapNode, session: ShopSession) -> void:
 
 
 func _on_dealt(_got: Array, gave: Array, _paid: int, _change: int, node_id: int) -> void:
-	var dirty := false
 	for item: ItemInstance in gave:
 		var key := str(item.uid)
 		if not seals.has(key):
@@ -272,7 +266,4 @@ func _on_dealt(_got: Array, gave: Array, _paid: int, _change: int, node_id: int)
 			seal_paid += _run.wallet.earn(bonus, &"seal_scale")
 		seal_done.append(key)     # 封过的这件一局只用一次：卖了（哪家都算）就不能再封
 		seals.erase(key)     # 卖出就销记（同一家卖掉也销）
-		dirty = true
-	if dirty:
-		kits_changed.emit()
 #endregion
