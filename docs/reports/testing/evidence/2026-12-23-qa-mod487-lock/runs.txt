@@ -1,0 +1,50 @@
+# MOD-487 测试记录（fix-04 r1，基线 32052fc55）
+
+## 修复前（event_option.gd 还原为基线，测试不变）
+bash tools/test.sh test_qa_mod487 → EXIT=1
+失败  30 / 76 项断言未通过，另有 0 项未覆盖
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：locked_reason 是通用理由
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：option_state 同一句
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：选项灰掉
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：choose 拒绝
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：不扣费
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：后果都没执行
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「」：事件仍挂起
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「  」：locked_reason 是通用理由
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] zh 说明「  」：option_state 同一句
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：locked_reason 是通用理由
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：option_state 同一句
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：选项灰掉
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：choose 拒绝
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：不扣费
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：后果都没执行
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「」：事件仍挂起
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「  」：locked_reason 是通用理由
+  ✗ [MOD-487 失败条件没写说明：回落通用理由并拒绝] en 说明「  」：option_state 同一句
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 取第一条（静默）的通用理由，不取第二条的说明
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 两条失败：选项灰掉
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 两条失败：choose 拒绝
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 两条失败：不扣费
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 两条失败：后果都没执行
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 两条失败：事件仍挂起
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 第一条过、第二条静默失败也回落通用理由
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 第二条静默失败：选项灰掉
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 第二条静默失败：choose 拒绝
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 第二条静默失败：不扣费
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 第二条静默失败：后果都没执行
+  ✗ [MOD-487 首个失败即停：后面的条件不再检查] 第二条静默失败：事件仍挂起
+
+## 修复后 a763d48e1
+bash tools/test.sh test_qa_mod487 → 通过 76 项断言，EXIT=0
+
+## 相关套件（事件 / 选项状态 / 字体 / 分层）
+只跑含「test_qa_mod487、test_forge_194、test_altar、test_event_layer、test_rest_fletch_453、test_hunters、test_jimie_altar_281、test_characters_136、test_events_303、test_tutorial_craft_309、test_prologue、test_entrust_event_338、test_event_constructs、test_extract_revisit_1022、test_event_reward_pools、test_font、test_layering」的套件：17 个
+通过  1859 项断言，17 个套件，耗时 133108 ms
+EXIT=0
+
+## 静态警告
+tools/warnings.sh（临时 sleep 25 副本）：共 0 条
+
+## 快速档 a763d48e1
+第一次 bash tools/test.sh 超过脚本内 timeout 1800 被截断（!! 缺少测试结束摘要，EXIT=1，最后套件 test_chest_154，无失败断言）；本机 test.sh 副本把上限改为 3500 重跑：
+通过 63533 项断言，474 个套件，耗时 2050760 ms，SCRIPT ERROR 0，非预期 ERROR 0，EXIT=0

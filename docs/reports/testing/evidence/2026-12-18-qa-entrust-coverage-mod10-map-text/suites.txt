@@ -1,0 +1,10 @@
+# 代码 a297814e9，Godot 4.7.1 headless，各自独立运行
+test_qa_map_text_295     通过 39
+test_map_grid_text       通过 96
+test_map_editor          通过 107
+test_map_generator       通过 60
+test_map_layout          通过 58
+test_ring_type_assigner  通过 430
+test_chest_154           通过 194
+test_forge_175           通过 131
+test_safe                通过 69
