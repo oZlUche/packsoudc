@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_light",
+  "display_name": "轻装布展",
+  "display_names": {
+    "en": "Light Display"
+  },
+  "tags": [
+    "card_collector_light"
+  ]
+}

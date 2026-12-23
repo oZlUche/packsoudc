@@ -1,0 +1,18 @@
+{
+  "id": "journal_bag_3",
+  "display_name": "探险日志袋",
+  "display_names": {
+    "en": "Expedition Journal Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "material": "leather",
+  "is_bag": true
+}

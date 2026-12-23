@@ -1,0 +1,14 @@
+{
+  "id": "ridge_summit",
+  "display_name": "登顶",
+  "display_names": {
+    "en": "Summit"
+  },
+  "description": "在雷鸣山径击败核心首领。",
+  "descriptions": {
+    "en": "Defeat the core boss on Thunder Ridge."
+  },
+  "order": 8,
+  "kind": "core_kill",
+  "target": "thunder_ridge"
+}

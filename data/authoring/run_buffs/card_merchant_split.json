@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_split",
+  "display_name": "拆包",
+  "display_names": {
+    "en": "Split Load"
+  },
+  "tags": [
+    "card_merchant_split"
+  ]
+}

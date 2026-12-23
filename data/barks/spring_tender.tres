@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_7s742"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_cbcsy"]
+
+[sub_resource type="Resource" id="Resource_42nr2"]
+script = ExtResource("1_7s742")
+key = &"open"
+text = "等我上满弦。"
+texts = {
+"en": "Let me wind it up."
+}
+
+[sub_resource type="Resource" id="Resource_6v7oj"]
+script = ExtResource("1_7s742")
+key = &"status"
+text = "别动我的发条！"
+texts = {
+"en": "Hands off my spring!"
+}
+
+[sub_resource type="Resource" id="Resource_4bwgw"]
+script = ExtResource("1_7s742")
+key = &"reaction"
+text = "这声不对。"
+texts = {
+"en": "That sounded wrong."
+}
+
+[sub_resource type="Resource" id="Resource_ahuln"]
+script = ExtResource("1_7s742")
+key = &"armor_break"
+text = "壳坏了，机芯还在走。"
+texts = {
+"en": "Case is cracked. The works still run."
+}
+
+[sub_resource type="Resource" id="Resource_d2pol"]
+script = ExtResource("1_7s742")
+key = &"hp_half"
+text = "还能再紧一圈。"
+texts = {
+"en": "One more turn in it."
+}
+
+[sub_resource type="Resource" id="Resource_odhp8"]
+script = ExtResource("1_7s742")
+key = &"hp_low"
+text = "弦……要断了。"
+texts = {
+"en": "The spring... it's going."
+}
+
+[sub_resource type="Resource" id="Resource_vct2l"]
+script = ExtResource("1_7s742")
+key = &"foe_low"
+text = "听，快到点了。"
+texts = {
+"en": "Hear that? Nearly time."
+}
+
+[sub_resource type="Resource" id="Resource_dj87m"]
+script = ExtResource("1_7s742")
+key = &"win"
+text = "走得很准。"
+texts = {
+"en": "Right on time."
+}
+
+[sub_resource type="Resource" id="Resource_oitf7"]
+script = ExtResource("1_7s742")
+key = &"lose"
+text = "停了……"
+texts = {
+"en": "It stopped..."
+}
+
+[resource]
+script = ExtResource("2_cbcsy")
+id = &"spring_tender"
+lines = Array[ExtResource("1_7s742")]([SubResource("Resource_42nr2"), SubResource("Resource_6v7oj"), SubResource("Resource_4bwgw"), SubResource("Resource_ahuln"), SubResource("Resource_d2pol"), SubResource("Resource_odhp8"), SubResource("Resource_vct2l"), SubResource("Resource_dj87m"), SubResource("Resource_oitf7")])

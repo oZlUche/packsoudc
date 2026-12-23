@@ -38,9 +38,19 @@ static func fill(
 		var n := graph.get_node(id)
 		if not pool.combat_types.has(n.type):
 			continue
+		var pinned := enemies.enemy(StringName(String(n.content.get("enemy", ""))))
+		if pinned != null and n.content.has("items"):
+			out["placed"] = int(out["placed"]) + 1
+			continue     # 476：固定地图连配装都写了，原样用（没写位置的由 arrange_map 摆）
 		var rng := RandomNumberGenerator.new()
 		rng.seed = n.content_seed
-		var built := place_one(n, pool, enemies, items, float(depth.get(id, 0.0)), difficulty, scale_id, rng, {}, carry, bag_pool, gear)
+		var built := {}
+		if pinned != null:     # 476：固定地图只点名是谁，配装照这一章的规矩造
+			var wanted := int(n.content.get("strength", wanted_strength(pool, n, float(depth.get(id, 0.0)), difficulty, scale_id, {})))
+			built = build_for(pinned, n.type, pool, items, wanted, rng, carry, bag_pool, gear)
+			(built["content"] as Dictionary).merge(n.content)
+		else:
+			built = place_one(n, pool, enemies, items, float(depth.get(id, 0.0)), difficulty, scale_id, rng, {}, carry, bag_pool, gear)
 		if built.is_empty():
 			(out["skipped"] as Array[int]).append(id)
 			continue
@@ -65,10 +75,17 @@ static func place_one(
 	var entry := pick(pool, enemies, node, wanted, rng)
 	if entry == null:
 		return {}
-	var boost := gear.gear_boost(node.type) if gear != null else {}     # 360 第二批：难度让配装变好（A1、A4、A8）
-	var def := enemies.enemy(entry.enemy)
+	return build_for(enemies.enemy(entry.enemy), node.type, pool, items, wanted, rng, carry, bag_pool, gear)
+
+
+## 人已经定了：按难度算配装加成，组装
+static func build_for(
+	def: EnemyDef, node_type: StringName, pool: EnemyPool, items: ItemDatabase, wanted: int, rng: RandomNumberGenerator,
+	carry: CarryRule = null, bag_pool: BagPool = null, gear: DifficultyDef = null
+) -> Dictionary:
+	var boost := gear.gear_boost(node_type) if gear != null else {}     # 360 第二批：难度让配装变好（A1、A4、A8）
 	var extra: Array[StringName] = []
-	if gear != null and def != null and EnemyRank.metal(gear.level, node.type) == EnemyRank.GOLD:
+	if gear != null and def != null and EnemyRank.metal(gear.level, node_type) == EnemyRank.GOLD:
 		extra = def.gold_signature     # 365: gold rank (A4+) carries its extra signature
 	return build_content(def, pool, items, wanted, rng, carry, bag_pool, boost, extra)
 
@@ -215,7 +232,10 @@ static func build_content(
 	var bag_count := 0
 	var best_miss := -1
 	var must := signature.size() + skeleton.size()
-	for attempt in (BAG_ROLLS if rolled else 1):
+	var best_bare := -1     # 招牌、骨架里差几件
+	for attempt in (BAG_ROLLS_MORE if rolled else 1):
+		if attempt >= BAG_ROLLS and best_bare == 0:
+			break
 		var ids: Array[StringName] = roll_enemy_bags(tier, picks, items, bpool, cap, brng) if rolled else bag_ids
 		var b := GridInventory.new(size, 0, not ids.is_empty())
 		var p: Array = []
@@ -231,13 +251,15 @@ static func build_content(
 			_seat_loads(b, p)
 		var short := _refill(b, p, count + n_bags, g["left"], defs, school_pool, general, def.schools, rule.min_school, items, rng)
 		var lost := _lost(g["left"], defs, must)
-		var miss := _arrange_miss(g["left"], defs, sig) + (1000 if lost else 0) + 10 * short
+		var bare: int = (g["left"] as Array).filter(func(i: int) -> bool: return i < must).size()
+		var miss := _arrange_miss(g["left"], defs, sig) + 1000 * bare + (1000 if lost else 0) + 10 * short
 		if best_miss < 0 or miss < best_miss:
 			board = b
 			placed = p
 			got = g
 			bag_count = n_bags
 			best_miss = miss
+			best_bare = bare
 		if not lost and short == 0:
 			break
 	count += bag_count     # 包不计入件数：件数说的是包里的东西
@@ -312,7 +334,9 @@ static func build_content(
 ## 挑好的东西里得有它收的才进候选）。两条兜底，各最多多补 [constant BAG_TOPUP] 个：最大的那件得有一个包放得下（看外框），
 ## 包的格数得够装 [param picks] / [member BagPool.fill_target]。大的排前面（先摆）
 const BAG_TOPUP := 2
-const BAG_ROLLS := 24
+const BAG_ROLLS := 6
+## 六套都摆不下招牌或套路骨架（守山誓者 1 档的塔盾加石锤占 18 格，棋盘才 24 格）：接着重抽到这么多套，都摆上了就停
+const BAG_ROLLS_MORE := 60
 
 
 ## 一盘摆下来差多少：差一件招牌记 100、差了唯一的武器记 10、其余每件记 1（越小越好，0 = 全摆上）
@@ -343,7 +367,7 @@ static func roll_enemy_bags(
 		return out
 	var cands: Array[BagPoolEntry] = []
 	for e in bag_pool.candidates(items, rarity_cap):
-		if _bag_takes_any(items.get_def(e.bag), picks, items):
+		if _bag_takes_any(items.get_def(e.bag), picks, items) and not PackRules.is_paired(items.get_def(e.bag)):     # BAG-PACK-01：成对的敌人不背
 			cands.append(e)
 	if cands.is_empty():
 		return out

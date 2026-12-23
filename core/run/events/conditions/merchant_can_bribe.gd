@@ -4,11 +4,15 @@ class_name MerchantCanBribe
 extends EventCondition
 
 @export var coin: bool = true
+## MERCHANT-02【免单条款】：这一次不花代价
+@export var free: bool = false
 
 
 func check(ctx: EventContext) -> bool:
 	if ctx == null:
 		return false
+	if free:
+		return true
 	if coin:
 		return ctx.wallet != null and ctx.wallet.can_afford(MerchantRoute.HUNTER_FEE)
 	return ctx.board is GridInventory and MerchantRoute.goods_of(ctx.board as GridInventory) != null

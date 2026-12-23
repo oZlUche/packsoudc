@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_uhe66"]
+[ext_resource type="Script" path="res://core/run/effects/god_card.gd" id="2_6hk0l"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_r5eve"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_1mp0c"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_wmwyt"]
+
+[sub_resource type="Resource" id="Resource_8oma3"]
+script = ExtResource("2_6hk0l")
+values = {
+"damage": 3,
+"rest": 0.3
+}
+
+[resource]
+script = ExtResource("5_wmwyt")
+id = &"god_skill_heavy"
+display_name = "重手"
+display_names = {
+"en": "Heavy Hand"
+}
+effects = Array[ExtResource("1_uhe66")]([SubResource("Resource_8oma3")])

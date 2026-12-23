@@ -1,0 +1,36 @@
+{
+  "id": "greylamp_ford_stove",
+  "display_name": "灶别熄",
+  "display_names": {
+    "en": "Keep the Stove Lit"
+  },
+  "faction": "greylamp",
+  "order": 6,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "greylamp_check_scale"
+  ],
+  "chapters": [
+    "frozen_ford"
+  ],
+  "stages": [
+    {
+      "goal": "light_fire",
+      "where": "carry",
+      "text": "在冰封渡口的火堆点一次火，再从渡口撤离",
+      "texts": {
+        "en": "Light a campfire at the Frozen Ford, then extract from there"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "过河的人手都是冷的。给他们留一处火。",
+  "quotes": {
+    "en": "Everyone who crosses has cold hands. Leave them a fire."
+  },
+  "client": "灰灯的老会员",
+  "clients": {
+    "en": "Old Grey Lamp member"
+  }
+}

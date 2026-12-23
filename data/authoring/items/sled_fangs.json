@@ -1,0 +1,46 @@
+{
+  "id": "sled_fangs",
+  "display_name": "雪橇犬牙",
+  "display_names": {
+    "en": "Sled Hound Fangs"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "rapid",
+    "beast_part",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "damage": 8,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.0
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

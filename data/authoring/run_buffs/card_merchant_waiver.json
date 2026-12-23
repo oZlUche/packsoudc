@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_waiver",
+  "display_name": "免单条款",
+  "display_names": {
+    "en": "Waiver Clause"
+  },
+  "tags": [
+    "card_merchant_waiver"
+  ]
+}

@@ -20,6 +20,7 @@ const MODULES := {
 	&"food": ["局内进食 / Eating items", "暂停吃道具，已吃食物的效果和剩余步数一起冻结。", "Pause eating during a run. Freeze active food effects and their remaining duration."],
 	&"kits": ["局内器具 / Kits", "暂停餐套、封蜡秤和四件赶路器具，已用的次数、已封的价、标出的点都保留。", "Pause sleeves, seals and the four travel tools. Used charges, sealed prices and map marks are kept."],
 	&"field_bags": ["路上用途的背包 / Field bags", "暂停带着走的步数和各自的用途，已走的步数和已用的次数保留。", "Pause their step counts and uses. Steps walked and uses spent are kept."],
+	&"pack_bags": ["炼金、无底、日志、救援背包 / Utility packs", "暂停这四种背包的用途，已走的步数、折着的材料和已用的次数保留。", "Pause these four packs. Steps walked, folded materials and uses spent are kept."],
 }
 
 var _flow: GameFlow
