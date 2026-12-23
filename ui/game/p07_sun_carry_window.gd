@@ -19,7 +19,7 @@ const KEEP := "keep"
 const CARRY := "carry"
 
 const TEXT := {
-	"title": {"zh": "日神 · 借明（演练）", "en": "Sun · carry the light (practice)"},
+	"title": {"zh": "日神 · 借明（演练）", "en": "Sun · Borrowed Light (practice)"},
 	"badge": {"zh": "仅演练，不影响正式出征 · 对手与数值只供演练", "en": "Practice only, does not affect a real run · foes and numbers for the practice only"},
 	"g_group": {"zh": "演练", "en": "Practice"},
 	"grp_single": {"zh": "单件跨昼夜", "en": "One weapon, day to night"},
@@ -53,7 +53,7 @@ const TEXT := {
 	"k_back": {"zh": "返回", "en": "Back"},
 	"e_none": {"zh": "还没打：选好接收者和这一战的做法，点“打一场对照”：同一个对手，原样和借明各打一场。", "en": "Not fought yet: pick the receiver and this fight's choice, then press Fight both: the same foe, once as is and once carried."},
 	"h_keep": {"zh": "原样", "en": "As is"},
-	"h_carry": {"zh": "借明", "en": "Carried"},
+	"h_carry": {"zh": "借明", "en": "Borrowed Light"},
 	"h_mine": {"zh": "%s（你的选择）", "en": "%s (your choice)"},
 	"row_day": {"zh": "白昼第一下", "en": "Day's first hit"},
 	"row_night": {"zh": "接收者夜里第一下", "en": "Receiver's first night hit"},

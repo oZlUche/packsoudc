@@ -115,6 +115,12 @@ func open(payload: Dictionary) -> void:
 	else:
 		_medal.spread(false)
 
+	for ev in payload.get("earth", []):     # P07-1D
+		var earth_fact := P07EarthEvents.fact_of(ev)
+		earth_fact["block"] = P07EarthBlock.battle_detail(payload.get("player", null), result, ev)     # P07-L1-02：点开看格挡层变化与实际抵挡
+		_view.earth_facts.append(earth_fact)
+	if bool(payload.get("earth_found", false)):     # P07-1E
+		_view.earth_facts.append(P07EarthEvents.fact_of({"found": true}))
 	if result != null:
 		_view.play(result, [_my_name(), enemy_name])     # 272：战记里我方写角色名
 		# 157：名牌和战前准备屏同一份控件、同一个位置（面板顶上）

@@ -182,6 +182,9 @@ var free_only := false
 ## P07-1K: called when this window's own close (title-bar X) is asked for, before it closes: the pantheon trial
 ## that opened it closes too. Back and Esc do not call it
 var on_close_all := Callable()
+## P07-T07: where this window was opened from ([constant FROM_PICKER] = the "what to try?" picker; "" = elsewhere)
+const FROM_PICKER := "picker"
+var came_from := ""
 var _routes: Control = null
 var tab_keys: Array[Button] = []
 var reset_key: Button = null
@@ -212,6 +215,8 @@ var _gap_cells: Array = []
 var _gap_theirs: Array = []
 ## P07-1O: the optional goal is open (free trial only; never kept across windows)
 var goal_open := false
+## P07-L1-06：这个入口允许开题（万神院双盾、1C 免费页 = 是；选牌借盾 = 否，见 [method EarthTrialBox.open_try]）
+var allow_goal := true
 var goal_key: Button = null
 var again_key: Button = null
 ## the goal picked A as the hint source (folding the goal drops that pick)
@@ -224,15 +229,18 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT.get(key, null), key)
 
 
-## Open on [param host]; null when the shield is missing from content. [param only_free] = the pantheon path
-static func open(host: Node, items: ItemDatabase, tag: String = "demo", only_free := false) -> P07EarthDemoWindow:
+## Open on [param host]; null when the shield is missing from content. [param only_free] = the pantheon path.
+## [param p_from] (P07-T07, optional): [constant FROM_PICKER] = opened from the "what to try?" picker: the title reads
+## 「大地 · 双盾试摆」 and the back key 「返回目标选单」 (acceptance.md#trial-bridge); "" keeps every other caller as it was
+static func open(host: Node, items: ItemDatabase, tag: String = "demo", only_free := false, p_from := "") -> P07EarthDemoWindow:
 	if host == null or not P07EarthDemo.available(items):
 		return null
 	var w := P07EarthDemoWindow.new()
 	w.core = P07EarthDemo.new(items, tag)
 	w.free_only = only_free
+	w.came_from = p_from
 	w.demo = true
-	w.done_key = "earth_trial.back"
+	w.done_key = "earth_trial.back" if p_from != FROM_PICKER else P07PantheonTrials.tx("back_picker")     # UiText.t gives an unknown key back as it is
 	host.add_child(w)
 	w.start(w.core.free._run)
 	return w
@@ -243,6 +251,8 @@ func _make_trial(_run_unused: RunState) -> Trial:
 
 
 func _title_key() -> String:
+	if came_from == FROM_PICKER:
+		return P07PantheonTrials.tx("earth_tag")
 	return tx("title_pair" if free_only else "title")
 
 
@@ -359,6 +369,8 @@ func show_route(r: int) -> void:
 	if _uid != 0 or core == null or core.is_closed() or (free_only and r != FREE):
 		_dress_route()
 		return
+	if r != FREE and goal_open:
+		fold_goal()     # P07-L1-06：进模拟页不带入题目
 	route = r
 	trial = current()
 	_run = trial._run
@@ -443,6 +455,7 @@ func _refresh() -> void:
 	reset_key.disabled = trial._history.is_empty() and P07EarthDemo.at_start(trial)
 	rule_key.set_pressed_no_signal(core.shared)
 	goal_key.set_pressed_no_signal(goal_open)
+	goal_key.visible = allow_goal     # P07-L1-06：不许开题的入口连键都不给
 	var home: Node = _free_row if goal_open else _shelf
 	if again_key.get_parent() != home:
 		again_key.reparent(home, false)
@@ -542,6 +555,10 @@ func describe(target: GridInventory) -> String:
 		var orig := P07EarthDemo.blocks(target, a, false)
 		var tri := P07EarthDemo.blocks(target, a, true)
 		lines.append(tx("compare") % [_extras(orig, [a, tgt]), _extras(tri, [a, tgt])])
+		var eff := P07EarthBlock.for_board(target, a, false)     # P07-L1-02：同一份借用布局交战斗侧取最高层
+		if P07EarthBlock.ready(eff):
+			lines.append(P07EarthBlock.tx("line_demo") % [int(eff["now"]["top"]), int(eff["after"]["top"])])
+			lines.append(P07EarthBlock.tx("rule"))
 	else:
 		var why := "why_" + reason
 		lines.append((tx(why) % _name(a)) if TEXT.has(why) else tx("why_other"))
@@ -643,7 +660,7 @@ func _flip_goal() -> void:
 
 ## Open the goal on the layout on show; A becomes the hint source when none is picked
 func open_goal() -> void:
-	if _uid != 0 or core == null or core.is_closed() or route != FREE:
+	if _uid != 0 or core == null or core.is_closed() or route != FREE or not allow_goal:
 		return
 	goal_open = true
 	if hint_uid == GridInventory.EMPTY_UID:

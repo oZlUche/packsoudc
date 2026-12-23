@@ -213,6 +213,8 @@ var faith_skips := 0
 var faith_convert := false
 var faith_temples: Array[StringName] = []
 var faith_converted := false
+## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
+var faithless_run: Dictionary = {}
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
 ## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
@@ -234,6 +236,19 @@ var item_sources: Dictionary = {}
 var trades: Array = []
 ## P04：局内临时赐福层这次远征发过的（种类 → {uid, def}）。发过就不再发，摘掉不退。没有不写键
 var temp_issued: Dictionary = {}
+## P07-1D：这次远征真实战斗里大地守护实际传给邻盾的记录（事件键 → 事件，[P07EarthEvents]）。同一结果再收不重复记；没有不写键
+var earth_events: Dictionary = {}
+## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
+var earth_trial: Dictionary = {}
+## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
+var earth_pref: Dictionary = {}
+## P07-L1-01：出征确认时复制的「本趟暂避」快照（[P07EarthAvoid]，1Q 的 Trip，不带每批流水）+ 最近一次判定 `last`。
+## 本趟继续、读档不再读账号偏好；没有暂避的局为空，不写键（旧局原路）
+var earth_avoid: Dictionary = {}
+## P07-L1-03：这一局狩猎「分标」的线索与试用（[P07HuntRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
+var hunt_run: Dictionary = {}
+## P07-L1-05：这一局日神「借明」的线索与试用（[P07SunRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
+var sun_run: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -1153,6 +1168,8 @@ func compile_player(preview := false) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
+	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
+		input.earth_share = P07EarthTrial.shared_grants
 	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
 	var spec := BattleCompiler.compile(Mod08ItemHost.view_board(board, mod08) if board != null else board, input)
 	if active_faith_id() == &"skill":
@@ -1422,6 +1439,9 @@ func _check_faith_changed() -> void:
 	if now != _faith_seen:
 		_faith_seen = now
 		_drop_temp_on_convert()
+		P07EarthTrial.on_faith(self)     # P07-1E：改信交 1B，旧确认失效
+		P07HuntRun.on_faith(self)     # P07-L1-03：离开狩猎 = 本趟分标试用停用
+		P07SunRun.on_faith(self)     # P07-L1-05：离开日神 = 本趟借明停用
 		faith_changed.emit()
 
 
@@ -2332,6 +2352,18 @@ func to_dict() -> Dictionary:
 	}
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
+	if not earth_events.is_empty():
+		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
+	if not earth_trial.is_empty():
+		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
+	if not earth_pref.is_empty():
+		out["earth_pref"] = earth_pref.duplicate(true)     # P07-1F
+	if not earth_avoid.is_empty():
+		out["earth_avoid"] = earth_avoid.duplicate(true)     # P07-L1-01
+	if not hunt_run.is_empty():
+		out["hunt_run"] = hunt_run.duplicate(true)     # P07-L1-03
+	if not sun_run.is_empty():
+		out["sun_run"] = sun_run.duplicate(true)     # P07-L1-05
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if not library.is_empty():
@@ -2373,6 +2405,8 @@ func to_dict() -> Dictionary:
 		out["found_ids"] = found_ids.keys()     # P05-3 蓝档：没有不写键
 	if not found_marks.is_empty():
 		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
+	if not faithless_run.is_empty():
+		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
 	return out
 
 
@@ -2572,6 +2606,7 @@ static func from_dict(
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
+	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
 	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
@@ -2698,6 +2733,8 @@ static func from_dict(
 		var rc = pr.get("content", {})
 		s.events.pending_ransom = {"node": int(pr["node"]), "type": String(pr.get("type", "battle")),
 			"content": (rc as Dictionary).duplicate(true) if rc is Dictionary else {}, "cost": int(pr.get("cost", 1)), "price": int(pr.get("price", 0))}
+		if pr.has(P07FaithlessRun.EVENT_KEY):
+			s.events.pending_ransom[P07FaithlessRun.EVENT_KEY] = String(pr[P07FaithlessRun.EVENT_KEY])     # P07-L1-04：这张天平的事件号读档不重给
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		for held in [s.events.pending_battle, s.events.pending_ransom]:
 			if (held as Dictionary).get("content", null) is Dictionary:
@@ -2763,6 +2800,12 @@ static func from_dict(
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
+	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
+	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
+	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {})) if not s.earth_trial.is_empty() else {}     # P07-1F
+	s.earth_avoid = P07EarthAvoid.load_state(d.get("earth_avoid", {}), LevelModule.of(s).rules() if LevelModule.of(s) != null else LevelRules.load_rules())     # P07-L1-01
+	s.hunt_run = P07HuntRun.load_state(d.get("hunt_run", {}))     # P07-L1-03
+	s.sun_run = P07SunRun.load_state(d.get("sun_run", {}))     # P07-L1-05
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample

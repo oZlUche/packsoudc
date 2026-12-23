@@ -6,6 +6,13 @@ extends VBoxContainer
 
 signal done()
 
+## P07-1R：「用背包试摆」那一行的字（局部双语）
+const LAYOUT_TEXT := {
+	"key": {"zh": "用背包试摆", "en": "Try with my pack"},
+	"note": {"zh": "试摆不会选牌或移动本局物品", "en": "Trying won't pick a card or move your items"},
+	"stale": {"zh": "牌或物品有变化，请重新试摆", "en": "Cards or items changed. Try the layout again."},
+}
+
 const CARD_W := 220.0
 const CARD_H := 240.0
 const ART_CARD := "level/card_parchment"
@@ -54,6 +61,14 @@ var _skip: Button
 var _note: Label
 ## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
 var tip: HoverTip = null
+## P07-1R：试摆用的本局（选牌宿主填；null = 不给入口）、那颗键、开着的试摆窗（null = 没开）
+var layout_run: RunState = null
+var layout_key: Button = null
+var layout_window: P07EarthLayoutWindow = null
+var _layout_row: HBoxContainer
+var _layout_note: Label
+## 上一次因为本局有变化关掉了试摆：这一行写「请重新试摆」（下一次开窗或换批就清掉）
+var _layout_stale := false
 ## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
 var _hover_term := ""
 var _term_click := false
@@ -91,6 +106,17 @@ func _init(p_level: LevelModule) -> void:
 	_advance_back = _key(_close_advance)
 	_advance_back.name = "AdvanceBack"
 	_keys.add_child(_advance_back)
+	_layout_row = UiTheme.hbox(12)     # P07-1R：单列一行，和上面重选等键隔开
+	_layout_row.name = "LayoutRow"
+	_layout_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_layout_row.visible = false
+	add_child(_layout_row)
+	layout_key = UiTheme.flat_key(layout_tx("key"), UiTheme.PAPER, KEY_LINE, KEY_HOVER, UiTheme.INK_SOFT, Vector2(160, 36), 15)
+	layout_key.name = "LayoutTry"
+	layout_key.pressed.connect(func(): open_layout())
+	_layout_row.add_child(layout_key)
+	_layout_note = UiTheme.make_label(layout_tx("note"), 14, UiTheme.INK_SOFT)
+	_layout_row.add_child(_layout_note)
 	rebuild()
 
 
@@ -141,7 +167,10 @@ func rebuild() -> void:
 	var notes: Array[String] = []
 	if left > 1:
 		notes.append(UiText.t("level.left") % left)
-	if bool(cur.get("generic", false)):
+	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
+	if own:
+		notes.append(P07FaithlessRun.tx("note_slot"))
+	elif bool(cur.get("generic", false)):
 		notes.append(UiText.t("level.qual_faithless") if level.is_humanist() else UiText.t("level.qual_none"))
 	var train_hint := train_upgrade_hint(level, lv, ids)
 	if train_hint != "":
@@ -150,6 +179,11 @@ func rebuild() -> void:
 		notes.append(UiText.t("level.remove_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
+	var avoid := P07EarthAvoid.note(level)     # P07-L1-01：这一批按本趟暂避判过：避开 / 本批暂不避开 / 本批原本就不可选
+	if avoid != "":
+		notes.append(avoid)
+		_note.text = UiText.t("tip.gap").join(notes)
+		_note.visible = true
 	if _advance_open:
 		if _advance_kind == &"scavenger":
 			_title.text = UiText.pick({"zh":"废料投射进阶 · 散装齐射 / 护身弹", "en":"Scrap Projectile Upgrade · Salvo / Guard"})
@@ -202,6 +236,8 @@ func rebuild() -> void:
 				_cards.add_child(_advance_card(i, ids))
 			else:
 				_cards.add_child(_card(i, ids[i]))
+	if own and _page == 0:
+		P07FaithlessRunCards.add_to(self, _cards)     # P07-L1-04：无信者的专属牌
 	if _page == 0 and not removing and level.can_evolve():
 		var button := Button.new()
 		button.name = "Evolve"
@@ -225,6 +261,7 @@ func rebuild() -> void:
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
 	_advance_back.visible = false
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
+	_refresh_layout()
 
 
 ## 牌面说明的富文本：居中，数字上色
@@ -727,10 +764,10 @@ func _confirm_expand(i: int, cid: StringName, tall: bool, plan: Dictionary) -> v
 
 
 func choose(i: int) -> void:
+	if level == null or layout_open():
+		return
 	_advance_open = false
 	_page = 0
-	if level == null:
-		return
 	if removing:
 		removing = false
 		level.remove(i)
@@ -738,11 +775,21 @@ func choose(i: int) -> void:
 		_expand_options(i, level.offer()[i])
 		return
 	else:
-		level.pick(i)
+		P07FaithlessRun.pick_generic(level, i)     # P07-L1-04：专属牌位上选通用牌记一笔，别处同 level.pick
 	_after()
 
 
+## P07-L1-04：拿安德烈乌斯的专属牌 [param cid]（占这一个质变位）
+func choose_own(cid: String) -> void:
+	if level == null or removing or layout_open():     # P07-L1-06：同 1R，试摆窗开着不选牌
+		return
+	if P07FaithlessRun.take(level.run_state(), cid) == "":
+		_after()
+
+
 func reroll() -> void:
+	if layout_open():
+		return
 	if level != null and level.reroll():
 		_advance_open = false
 		removing = false
@@ -750,14 +797,16 @@ func reroll() -> void:
 
 
 func skip() -> void:
-	if level != null and level.skip():
+	if layout_open():
+		return
+	if level != null and P07FaithlessRun.skip(level):
 		_advance_open = false
 		removing = false
 		_after()
 
 
 func toggle_remove() -> void:
-	if level == null or level.removals_left() <= 0:
+	if level == null or level.removals_left() <= 0 or layout_open():
 		return
 	removing = not removing
 	rebuild()
@@ -841,3 +890,69 @@ func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, capt
 		else:
 			rebuild())
 	column.add_child(confirm)
+#region P07-1R 质变选牌时拿自己的背包试摆
+static func layout_tx(key: String) -> String:
+	return UiText.pick(LAYOUT_TEXT.get(key, null), key)
+
+
+## 现在能不能给入口（"" = 能）：开了大地试验（出发时定下，同 1E）、真奉大地、这一批大地质变牌已经发出（1M 的判断，不抽牌）
+func layout_why() -> String:
+	if layout_run == null or layout_run.earth_trial.is_empty():
+		return "layout.off"
+	if LevelModule.of(layout_run) != level:
+		return P07EarthLayout.R_STALE
+	return P07EarthLayout.why_not(layout_run)
+
+
+func layout_open() -> bool:
+	return layout_window != null and is_instance_valid(layout_window) and not layout_window.is_closed()
+
+
+func _refresh_layout() -> void:
+	if _layout_row == null:
+		return
+	var can_open := layout_why() == ""
+	_layout_row.visible = can_open or layout_open()
+	layout_key.disabled = layout_open()
+	_layout_note.text = layout_tx("stale" if _layout_stale and can_open else "note")
+
+
+## 按「用背包试摆」：开 1M 的试摆窗（模态，挂在这一页上，页面离开它跟着关）。开着就返回它；不能开返回 null，页面照旧
+func open_layout() -> P07EarthLayoutWindow:
+	if layout_open():
+		return layout_window
+	if not is_inside_tree() or is_queued_for_deletion() or layout_why() != "":
+		_refresh_layout()
+		return null
+	removing = false
+	var holder: Array = []     # 回调认窗：开窗时还没有这扇窗，先占个位
+	var w := P07EarthLayoutWindow.open(self, layout_run, func(reason: String): _layout_back(holder[0] if not holder.is_empty() else null, reason))
+	holder.append(w)
+	layout_window = w
+	_layout_stale = false
+	_refresh_layout()
+	return w
+
+
+## 试摆窗走了（只回一次）：返回 = 照旧；本局有变化 = 等这一帧收尾再看页面还在不在
+func _layout_back(from: P07EarthLayoutWindow, reason: String) -> void:
+	if from != layout_window:
+		return     # 不是现在这扇的回调
+	layout_window = null
+	if reason == P07EarthLayout.R_STALE:
+		_layout_stale_check.call_deferred(layout_run)
+		return
+	_refresh_layout()
+
+
+## 本局有变化关掉了试摆：还在同一选牌页（同一局、还奉大地）就按现在的数据刷新，写一句「请重新试摆」；
+## 页面已经走了（选完、收起、换局、换槽）这个调用随页面作废；离开了大地就静默
+func _layout_stale_check(run: RunState) -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or run != layout_run or level == null or level.pending() <= 0:
+		return
+	if LevelModule.of(layout_run) != level or level.god() != EarthPool.GOD:
+		_refresh_layout()
+		return
+	_layout_stale = true
+	rebuild()
+#endregion
