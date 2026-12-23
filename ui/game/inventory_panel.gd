@@ -185,6 +185,9 @@ func _build() -> void:
 	board_view.cell_px = cell_px
 	board_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(board_view)
+	if _run.character_id == MarcusAward.CHARACTER:     # MARCUS-03：拿了旗手 / 论功行赏，拖东西时描出授勋位
+		board_view.award_slot = func() -> Vector2i:
+			return MarcusAward.slot_cell(_run) if MarcusAward.shows_slot(_run) else Vector2i(-1, -1)
 	if _run.character_id == &"scavenger":
 		_patch_bar = HFlowContainer.new()
 		left.add_child(_patch_bar)

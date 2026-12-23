@@ -342,10 +342,16 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("erosion.item_help")])
 	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.benched")])
+	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
+	if kept > 0.0:
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.merit_keep") % [Glossary.stat_name(MarcusAward.primary_of(def)), String.num(kept, 1).trim_suffix(".0")]))
 	var honor := {}
 	if def.growth != null and def.growth.runs_on_honor():
 		honor = honor_card(inst)
 		lines.append(honor.summary)
+		var owed := MarcusAward.owed_names(inst)     # MARCUS-03：论功行赏还欠着哪几阶
+		if owed != "":
+			lines.append("[color=@dim]%s[/color]" % (UiText.t("tip.merit_owed") % owed))
 	elif def.growth != null:
 		var gst := faith_status()
 		lines.append_array(growth_lines(inst, board, not gst.is_empty() and not faith_lit(def, gst)))

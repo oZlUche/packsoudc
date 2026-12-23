@@ -724,6 +724,8 @@ const TEXT := {
 	"tip.honor_route": {"zh": "升阶路线", "en": "Promotion path"},
 	"tip.honor_remaining": {"zh": "再获 %d 军功升至%s", "en": "Earn %d more Honor to reach %s"},
 	"tip.honor_next": {"zh": " / %d", "en": " / %d"},
+	"tip.merit_keep": {"zh": "留勋：%s +%s%%", "en": "Merit kept: %s +%s%%"},
+	"tip.merit_owed": {"zh": "待领留勋：%s（正上方有合格装备时，每胜领一笔）", "en": "Merit owed: %s (one per win with eligible gear directly above)"},
 	"tip.honor_done": {"zh": "（满阶）", "en": " (top rank)"},
 	"tip.ability_node_tooltips": {"zh": "鼠标停在地图的点上，能看到那个点的情报", "en": "Hover a map node to see its intel"},
 	"badge.honor": {"zh": "军功 %d", "en": "Honor %d"},

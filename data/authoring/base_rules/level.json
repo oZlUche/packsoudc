@@ -1690,6 +1690,42 @@
       "qual": false,
       "max": 0,
       "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+    },
+    "card_marcus_banner": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌正上方一格为授勋位。开战时，授勋位上的武器主属性按军功牌铜、银、金、鎏金、桂冠提高10%、15%、20%、25%、30%。"
+    },
+    "card_marcus_merit": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌正上方一格为授勋位。每次晋阶，授勋位上的武器主属性留下提高，银、金、鎏金、桂冠依次为7.5%、10%、12.5%、15%，本趟内挪动也保留。授勋位空着时，之后每胜补发一笔。"
+    },
+    "card_marcus_cross": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌所在的行和列延伸到棋盘边，线上的武器获得当前军功圈加成的一半；与原圈重叠时取高。"
+    },
+    "card_marcus_each": {
+      "after": "card_marcus_banner",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "需要旗手。授勋位上的非武器也按同档授勋与留勋，每次复选非武器再加5个百分点。"
+    },
+    "card_marcus_upkeep": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "每携带一种不同的武器或盾牌，所有装备的主属性提高2%，每次复选每种再加2个百分点。同名只计一次。"
     }
   }
 }
