@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_8irn3"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_gjdgf"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_0nbe3"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_4cot8"]
+
+[resource]
+script = ExtResource("4_4cot8")
+id = &"card_gambler_raise"
+display_name = "加注"
+display_names = {
+"en": "Raise"
+}
+tags = Array[StringName]([&"card_gambler_raise"])

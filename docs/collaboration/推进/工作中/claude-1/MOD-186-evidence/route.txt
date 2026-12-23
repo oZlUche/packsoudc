@@ -1,0 +1,81 @@
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- route off write   [隔离目录 off]
+event node=12 type=battle seq=1
+at 12 step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq=1
+event node=13 type=elite seq=2
+at 13 step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq=2
+event node=4 type=battle seq=3
+at 4 step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq=3
+at 5 step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+at 6 step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+at 16 step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+at 26 step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+event node=34 type=hunter seq=4
+event node=34 type=elite seq=5
+at 34 step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=5/5 seq=5
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- route off read   [隔离目录 off]
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=5/5 seq=5
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- route off read   [隔离目录 off]
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=5/5 seq=5
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- route on write   [隔离目录 on]
+event node=12 type=battle seq=1
+at 12 step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq=1
+event node=13 type=elite seq=2
+at 13 step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq=2
+event node=4 type=battle seq=3
+at 4 step=4 pos=4 W/L=3/0 coins=45 items=17 replay/stats=3/3 seq=3
+at 5 step=5 pos=5 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+at 6 step=6 pos=6 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+at 16 step=7 pos=16 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+at 26 step=8 pos=26 W/L=3/0 coins=45 items=16 replay/stats=3/3 seq=3
+event node=34 type=hunter seq=4
+event node=34 type=elite seq=5
+at 34 step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=5/5 seq=5
+save=true
+exit 134
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- route on read   [隔离目录 on]
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=5/5 seq=5
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- route on read   [隔离目录 on]
+read step=9 pos=34 W/L=5/0 coins=135 items=19 replay/stats=5/5 seq=5
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- repeat off write   [隔离目录 rep]
+event node=12 type=battle seq=1
+at 12 step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=1/1 seq=1
+event node=13 type=elite seq=2
+at 13 step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq=2
+event node=13 type=elite seq=2
+repeat step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq=2
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- repeat off read   [隔离目录 rep]
+read step=3 pos=13 W/L=2/0 coins=35 items=13 replay/stats=2/2 seq=2
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- smite off write   [隔离目录 sm]
+event node=12 type=battle seq=1
+smite=true
+smite step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq=1
+save=true
+exit 0
+
+$ godot --headless --path . -s res://tools/mod_186_route.gd -- smite off read   [隔离目录 sm]
+read step=2 pos=12 W/L=1/0 coins=12 items=10 replay/stats=0/0 seq=1
+save=true
+exit 0
+

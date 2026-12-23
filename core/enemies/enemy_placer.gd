@@ -18,6 +18,12 @@ class_name EnemyPlacer
 extends RefCounted
 
 
+## Every key [method build_content] may write into a node's content (enemy, its board and items, the beast's spoils,
+## the build, the beast flag). A node that stops being this enemy's ([method NodeEvents.retype]) drops all of them, so
+## nothing of the old enemy (spoils above all) is left for the next one
+const CONTENT_KEYS: Array[String] = ["enemy", "strength", "board", "items", "spoils", "build", "wild"]
+
+
 ## 给整张图放敌人。返回 {"placed": 放了几个, "skipped": [没挑到人的节点 id],
 ## "dropped": 补完之后总共还差几件, "short": [差了件的点：{id, enemy, strength, missing}]}
 static func fill(

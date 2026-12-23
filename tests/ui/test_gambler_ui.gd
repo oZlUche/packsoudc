@@ -17,10 +17,11 @@ static func frame_table(t: TestCase, root: Window) -> void:
 
 
 static func _panel(host: Node) -> GamblerPanel:
+	var out: GamblerPanel = null
 	for x in host.find_children("*", "", true, false):
 		if x is GamblerPanel and not x.is_queued_for_deletion() and x.is_visible_in_tree():
-			return x
-	return null
+			out = x     # 刚收起的那一扇这一帧还没清掉：要最后开的
+	return out
 
 
 static func _screen(game: Node) -> Variant:
@@ -98,6 +99,30 @@ static func _play(t: TestCase, game: Variant) -> void:
 	p.set_stake(9)
 	t.eq(p.stake, 2, "体力最多押 2 点")
 	t.check(p._rows.rows().any(func(x: Dictionary) -> bool: return String(x.values()[1]).contains("体力 −2")), "写着猜错扣 2 点体力")
+	m.cancel_extract()
+	var gear: Array[int] = []
+	var whites: Array = T.Items.pool(r, 0)[0]
+	for id: StringName in whites:
+		var inst := ItemInstance.create(r.items.get_def(id))
+		if gear.size() < 3 and r.board.try_add(inst):
+			gear.append(inst.uid)
+	t.eq(gear.size(), 3, "背包里放三件白的")
+	m.show_bet()
+	p = _panel(m)
+	p.pick_game(T.FIGHT)
+	p.pick_kind(T.ITEM)
+	t.check(p._board_box.visible and p._ok.disabled, "押道具：摆出背包棋盘，没选之前押不了")
+	for uid in gear:
+		p.pick_item(uid)
+	t.eq([p.picks, p.stake], [[gear[0], gear[1]] as Array[int], 2], "点选两件，第三件不收")
+	t.check(_has(p, "这一手不能再多押") and not p._ok.disabled, "写着为什么不收")
+	p.pick_item(gear[0])
+	t.eq(p.picks, [gear[1]] as Array[int], "再点一下取消")
+	p.pick_game(T.SEARCH)
+	p.pick_side(T.HIGH)
+	t.check(p.kind == T.COIN and (p._kind_keys[T.ITEM] as Button).disabled and _has(p, "胜算太高，不收物品"), "押大九成中：押道具置灰，写着胜算太高")
+	p.pick_side(T.LOW)
+	t.check(not (p._kind_keys[T.ITEM] as Button).disabled, "押小收道具")
 	p.pick_kind(T.COIN)
 	p.pick_game(T.SEARCH)
 	p.pick_side(T.HIGH)
@@ -128,10 +153,25 @@ static func _play(t: TestCase, game: Variant) -> void:
 	if p == null:
 		return
 	p.pick_side(T.LOW)
+	p.pick_kind(T.COIN)
 	p.set_stake(10)
 	p.confirm()
 	t.ne(T.searched(r.map.get_node(node)), runs, "押定就接着搜")
 	S.settle(f)
+	if r.is_over():
+		return
+	if not T.hand(r).is_empty():
+		T.hand(r)["status"] = T.TIED
+		f._settle_bet()
+	var stay := gear.filter(func(uid: int) -> bool: return r.board.has_item(uid))
+	t.eq(f.place_bet(T.FIGHT, T.WIN, 1, T.ITEM, [stay[0]]), "", "再押一件道具")
+	t.eq([GamblerPanel.items_at_risk(r), GamblerPanel.at_risk(r)], [1, 0], "撤离提醒算的是道具，不是金币")
+	t.check(GamblerPanel.hand_line(r).contains("1 件道具"), "桌上写着押了几件道具")
+	T.hand(r)["status"] = T.WON
+	m = game.base()
+	f._settle_bet()
+	m._show_gifts()
+	t.check(m.gift_popup() != null and _has(m.gift_popup(), "获得"), "赢来的道具弹窗写着，东西在地上")
 
 
 static func _nearest(r: RunState, type: StringName) -> int:

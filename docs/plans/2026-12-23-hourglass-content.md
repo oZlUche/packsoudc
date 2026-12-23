@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [HOUR-ENEMY-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-enemy-01) | 第一节 | fix-01 | `collab/hour-enemy-01-r1` | 已入 main #3055 |
 > | [HOUR-EVENT-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-event-01) | 第二节 | fix-06 | `collab/hour-event-01-r1` | 已入 main #3059 |
-> | [HOUR-ITEM-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-item-01) | 第三节 | fix-05 | `collab/hour-item-01-r1` | 已交件，待整合（PR 见认领记录） |
+> | [HOUR-ITEM-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#hour-item-01) | 第三节 | fix-05 | `collab/hour-item-01-r1` | 已入 main #3091 |
 >
 > 全稿都已接手。
 

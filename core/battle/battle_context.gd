@@ -124,6 +124,8 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 
 	for side in ctx.sides:
 		preload("res://core/battle/guide_battle.gd").haste(ctx, side)
+		if not (side as CombatantRuntime).exhibit.is_empty():
+			preload("res://core/battle/exhibit_battle.gd").quickdraw(ctx, side)     # COLLECTOR-02 快拔套
 
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:

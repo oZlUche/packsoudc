@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_high",
+  "display_name": "大赌局",
+  "display_names": {
+    "en": "High Stakes"
+  },
+  "tags": [
+    "card_gambler_high"
+  ]
+}

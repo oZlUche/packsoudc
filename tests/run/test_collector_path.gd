@@ -105,6 +105,7 @@ static func run(t: TestCase) -> void:
 		{"g": int(rem.get("gold_rem", 0)), "x": int(rem.get("xp_rem", 0))}, "余数跨存档保留")
 
 	# 撤离：柜内交付拍卖，柜外带回，钱包分账
+	rs.vitality.current = maxi(rs.vitality.current, 20)     # 柜里的不参战、路上遇敌必输；这里只看撤离结账，别让半路的遭遇把局打没
 	var exit_id := _nearest_free_exit(rs)
 	t.check(exit_id >= 0 and Support.walk_to(flow, exit_id, GameFlow.Screen.EVENT), "走到免费撤离点")
 	var shown_uids: Array = X.appraise(rs.board).uids
