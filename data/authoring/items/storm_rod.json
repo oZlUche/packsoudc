@@ -18,7 +18,8 @@
     "weapon",
     "melee",
     "staff",
-    "magic"
+    "magic",
+    "no_random_source"
   ],
   "material": "wood",
   "combat": {

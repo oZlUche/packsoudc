@@ -16,7 +16,8 @@
   "tags": [
     "material",
     "nature",
-    "beast_part"
+    "beast_part",
+    "no_random_source"
   ],
   "material": "bone",
   "wild": {
@@ -49,7 +50,6 @@
         "costs": [
           {
             "type": "resource_condition",
-            "resource_key": "hp",
             "max_percent": 40
           }
         ],

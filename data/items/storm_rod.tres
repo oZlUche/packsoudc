@@ -78,7 +78,7 @@ descriptions = {
 }
 shape = SubResource("Resource_gbrdw")
 rarity = 1
-tags = Array[StringName]([&"weapon", &"melee", &"staff", &"magic"])
+tags = Array[StringName]([&"weapon", &"melee", &"staff", &"magic", &"no_random_source"])
 material = "wood"
 combat = SubResource("Resource_iyrwb")
 adjacency = SubResource("Resource_xv73p")

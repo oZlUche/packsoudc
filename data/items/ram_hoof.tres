@@ -89,6 +89,6 @@ descriptions = {
 }
 shape = SubResource("Resource_bq8ey")
 rarity = 2
-tags = Array[StringName]([&"material", &"nature", &"beast_part"])
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
 material = "bone"
 wild = SubResource("Resource_lygt4")

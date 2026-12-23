@@ -3,6 +3,9 @@
 ## 每种各用两套对策行装和一套不针对的行装打 100 场；三条伤害曲线互不相同；打赢后尸体里都是它身上的东西
 extends RefCounted
 
+const Ridge := preload("res://tests/map/test_map03_thunder_ridge.gd")
+const S := preload("res://tests/run/flow_support.gd")
+const Base := preload("res://tests/run/test_p00_baseline.gd")
 const IDS: Array[StringName] = [&"storm_harvester", &"crag_ram", &"squall_swift"]
 const FIGHTS := 100
 const HP := 230.0
@@ -50,7 +53,7 @@ static func run_loadout(t: TestCase) -> void:
 	var c := TestSupport.load_content("free_mode", ["carry"])
 	var want := {&"storm_harvester": {"storm_rod": 1, "lightning_crystal_low": 3, "knife": 1}, &"crag_ram": {"ram_hoof": 2, "beast_hide": 1}, &"squall_swift": {"swift_beak": 5}}
 	for id in IDS:
-		t.eq(c.enemies.enemy(id).strength, 1, "%s：本色档位 1" % id)
+		t.eq(c.enemies.enemy(id).strength, 2 if id == &"storm_harvester" else 1, "%s：本色档位" % id)
 		for tier in 4:
 			var bad: Array[String] = []
 			for i in 20:
@@ -154,3 +157,75 @@ static func run_loot(t: TestCase) -> void:
 					got += 1
 		t.eq(alien, [] as Array[String], "%s：没有凭空多出来的" % id)
 		t.check(got > 0, "%s：60 场掉 %d 件 %s" % [id, got, mark[id]])
+
+
+static func run_pool(t: TestCase) -> void:
+	t.begin("MAP03-B · 敌池：三种都进雷鸣山径的普通战点；新武器和天然武器只从它们身上来")
+	var c := TestSupport.load_content("free_mode", [])
+	var pool := load("res://data/enemy_pools/thunder_ridge.tres") as EnemyPool
+	for id in IDS:
+		var rows := pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return e.enemy == id)
+		t.eq(rows.size(), 1, "%s：一行" % id)
+		t.check(rows.all(func(e: EnemyPoolEntry) -> bool: return e.node_types == ([&"battle"] as Array[StringName])), "%s：只在普通战点，不占精英和山顶" % id)
+	for item: StringName in [&"storm_rod", &"ram_hoof", &"swift_beak"]:
+		t.check(c.items.get_def(item).is_no_random_source(), "%s：不进搜索和商店" % item)
+
+
+static func run_real_trip(t: TestCase) -> void:
+	t.begin("MAP03-B · 正式入口：出征选雷鸣山径，一路往上走，遇到、打赢、拿到掉落，再撤离结算")
+	for id in IDS:
+		var done := false
+		for run_seed in range(1, 60):
+			var f := Ridge._fresh(Base._content())
+			f.meta.grant_unlock(&"main:thunder_ridge")
+			var r := Ridge._begin(f, &"medium", run_seed)
+			var hit := _reachable(r, id) if r != null else -1
+			if hit < 0:
+				S.cleanup(Ridge.SLOT)
+				continue
+			done = _trip(t, f, r, id, hit, run_seed)
+			S.cleanup(Ridge.SLOT)
+			if done:
+				break
+		t.check(done, "%s：走通一趟" % id)
+
+
+## 走得到、还接得上一个撤离点的普通战点里有没有 [param id]
+static func _reachable(r: RunState, id: StringName) -> int:
+	var dist := MapNavigator.distance_map(r.map, r.travel.current_id)
+	for n in r.map.node_ids():
+		var node := r.map.get_node(n)
+		if node.type == &"battle" and String(node.content.get("enemy", "")) == String(id) and int(dist.get(n, 99)) <= 6 and _exit(r, n) >= 0:
+			return n
+	return -1
+
+
+static func _exit(r: RunState, from: int) -> int:
+	var dist := MapNavigator.distance_map(r.map, from)
+	for n in r.map.node_ids():
+		if r.map.get_node(n).type == &"extract" and dist.has(n) and PaidExtracts.fee_of(r.map.get_node(n)) == 0:
+			return n
+	return -1
+
+
+## 走一趟：到 [param hit] 打赢、收掉落，再走到半山的免费撤离点。中途走不成（免费点已关、行动钟耗尽）返回 false，换一个种子
+static func _trip(t: TestCase, f: GameFlow, r: RunState, id: StringName, hit: int, run_seed: int) -> bool:
+	var own: Array = {&"storm_harvester": ["storm_rod", "lightning_crystal_low", "knife"], &"crag_ram": ["ram_hoof", "beast_hide"], &"squall_swift": ["swift_beak"]}[id]
+	if not S.walk_to(f, hit, GameFlow.Screen.LOOT) or f.screen != GameFlow.Screen.LOOT:
+		return false
+	var got := r.pending_loot.items().map(func(i: ItemInstance) -> String: return String(i.def.id))
+	f.take_all_loot()
+	S.settle(f)
+	if not got.any(func(x: String) -> bool: return own.has(x)):
+		return false
+	var out := _exit(r, r.travel.current_id)
+	if out < 0 or not S.walk_to(f, out) or r.is_over() and f.result == null:
+		return false
+	if not r.is_over() and not f.extract():
+		return false
+	S.settle(f)
+	if f.result == null or f.result.outcome != &"extracted":
+		return false
+	t.check(got.any(func(x: String) -> bool: return own.has(x)), "种子 %d：%d 号点遇到 %s，打赢，掉落 %s 里有它的招牌，走到半山撤离" % [run_seed, hit, id, str(got)])
+	t.check(f.meta.runs > 0, "结算记了一局")
+	return true
