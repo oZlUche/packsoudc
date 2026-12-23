@@ -130,6 +130,7 @@ class _Narration:
 
 	func run() -> void:
 		_pair_inverted()
+		_pair_held()
 		var events := result.log
 		for i in events.size():
 			var e := events[i] as BattleEvent
@@ -139,6 +140,23 @@ class _Narration:
 				_last = {}
 				_react = {}
 			_event(i, e)
+
+	## P07-L1-10：暂存的怒气生效那一刻，怒气规则自己补上层数的那条不另写「获得」（只写「暂存的 N 层怒气生效」）
+	func _pair_held() -> void:
+		var events := result.log
+		for j in events.size():
+			var d := events[j] as BattleEvent
+			var n := P07BruteDelayRunText.enter_stacks(d.payload) if d.name == BattleEvent.EFFECT_RESOLVED else 0
+			if n <= 0:
+				continue
+			for k in range(j - 1, -1, -1):
+				var r := events[k] as BattleEvent
+				if r.time != d.time:
+					break
+				if r.name == BattleEvent.STATUS_STACKED and r.side == d.side and String(r.get_name(&"buff")) == P07BruteDelayRunText.RAGE_BUFF \
+						and r.get_int(&"delta") == n and not _skip.has(k):
+					_skip[k] = true
+					break
 
 	func _pair_inverted() -> void:
 		var events := result.log
@@ -218,6 +236,11 @@ class _Narration:
 				elif P07AndreusFeintRunText.handles(e.payload):     # P07-L1-09：安德烈乌斯先手准备（加了多少 / 中断原因 / 用完 / 退回）
 					var prep_side := e.side
 					_alone(i, e, P07AndreusFeintRunText.log_text(e.payload, func(uid: int) -> String: return _item(prep_side, uid, -1)))
+				elif P07BruteDelayRunText.handles(e.payload):     # P07-L1-10：压怒线索（来源、层数、散去、期间和散去后的出手）；压怒本身的压下、生效、没来得及、改变的那一击
+					var rage_side := e.side
+					var rage_said := P07BruteDelayRunText.log_text(e.payload, func(uid: int) -> String: return _item(rage_side, uid, -1))
+					if rage_said != "":
+						_alone(i, e, rage_said)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
@@ -368,6 +391,8 @@ class _Narration:
 
 	func _stacked(i: int, e: BattleEvent) -> void:
 		_track(e)
+		if _skip.has(i):
+			return     # P07-L1-10：暂存的怒气生效（[method _pair_held]）
 		var delta := e.get_int(&"delta")
 		var reason := String(e.payload.get("reason", ""))
 		if delta <= 0 or reason == "system" or reason == "refresh" or e.side < 0:

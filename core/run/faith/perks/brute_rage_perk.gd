@@ -61,6 +61,7 @@ func compile_into(input: CompileInput, _board: GridInventory, run: RunState) -> 
 		return
 	var lv := LevelModule.of(run)
 	input.rules.append(rule_for(lv))
+	P07BruteDelayRun.around_rage(input.rules, run)     # P07-L1-10：压怒线索（奉蛮神、还没接受的一场，怒气规则前后各一条只看不改的）
 	var hold := undying_sec(lv)
 	if hold > 0.0:
 		input.keep_undying(hold)
