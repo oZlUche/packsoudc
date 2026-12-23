@@ -1261,3 +1261,6 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-15 · QA-Departure-Funds 出发页携款选项不被右下键压住（修复线）
 
 - 修复交出：`fix/QA-Departure-Funds` → `main`，简报 [2026-12-15-claude-QA-Departure-Funds.md](2026-12-15-claude-QA-Departure-Funds.md)。
+## 2026-12-16 · 求饶天平读档丢第二笔与战败原因（修复线）
+
+- 修复交出：`fix/ransom-save-more` → main（基线 `7fee1063b`），代码 `0f8e2ad56`，简报 [2026-12-16-claude-ransom-save-more.md](2026-12-16-claude-ransom-save-more.md)。来源为一线报告，未建检验记录。
