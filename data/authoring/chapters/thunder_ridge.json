@@ -105,6 +105,7 @@
       }
     }
   },
+  "local_hunter": "rope_cutter",
   "enemy_pool": "thunder_ridge",
   "drop_rule": "standard",
   "carry_rule": "standard",
@@ -113,7 +114,10 @@
   "chapter_events": {
     "event": {
       "event_ridge_shrine": 1,
-      "event_ridge_cornice": 1
+      "event_ridge_cornice": 1,
+      "event_ridge_rods": 1,
+      "event_ridge_hut": 1,
+      "event_ridge_kite": 1
     }
   },
   "economy_rules": "standard",

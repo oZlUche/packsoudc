@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_tour",
+  "display_name": "巡回展览",
+  "display_names": {
+    "en": "Travelling Show"
+  },
+  "tags": [
+    "card_collector_tour"
+  ]
+}

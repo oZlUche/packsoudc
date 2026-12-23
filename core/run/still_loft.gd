@@ -68,11 +68,11 @@ static func pool(run: RunState) -> Array[String]:
 
 #region 进出
 static func _quiet(run: RunState) -> bool:
-	return run != null and not run.loft.is_empty() and calm(run)
+	return run != null and not run.loft.is_empty() and settled(run)
 
 
-## 人在大图上空着：没有挂起的进点、事件、战斗、搜索、商店和战利品（云上驿站也用）
-static func calm(run: RunState) -> bool:
+## 地图上空着：没有事件、战斗、搜刮、战利品等着（冰下的路、云上驿站也问它）
+static func settled(run: RunState) -> bool:
 	if run.phase != RunState.Phase.ON_MAP or run.travel == null or run.travel.is_holding():
 		return false
 	var ev := run.events

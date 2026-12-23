@@ -1,0 +1,13 @@
+{
+  "id": "smith_pincer_shears",
+  "output": "pincer_shears",
+  "inputs": {
+    "crab_pincer": 2,
+    "copper_ingot": 1
+  },
+  "funds": 40,
+  "group": "blade",
+  "needs_brought": [
+    "crab_pincer"
+  ]
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_2om7q"]
+
+[resource]
+script = ExtResource("1_2om7q")
+id = &"smith_crab_shield"
+output = &"crab_shield"
+inputs = {
+"crab_shell": 2,
+"rope_coil": 1
+}
+funds = 40
+group = "shield"
+needs_brought = Array[StringName]([&"crab_shell"])

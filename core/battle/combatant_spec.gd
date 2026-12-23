@@ -18,12 +18,26 @@ var thunder_damage: int = 0
 ## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
 var top_metal: int = 0
 
+## HUNTER-02 敌人自带的一手本事（[FoeTrick]）：哪一手；开战前按玩家的背包算好的数、几件东西；名字只给敌情看
+var trick: StringName = &""
+var trick_value := 0
+var trick_uids: Array[int] = []
+var trick_names: Array[String] = []
+
+## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）
+var snatcher := false
+var snatch_aim := ""
+## 挨抓的一方：抓哪件、没有它时别的东西差多少（[method FeatherSnatch.plan]；空 = 没得抓）
+var snatch_plan: Dictionary = {}
+
 ## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
 var beat := false
 var ore_cart: int = 0
 ## 仿剑客，和它学到的那把（空 = 没得学，用自己的长剑）—— 只给战前敌情看，打的时候照编译好的道具
 var mimic := false
 var mimic_of: ItemDef = null
+## ELITE-02：收路钱的这一场多了几点护甲（-1 = 不是它），也只给战前敌情看
+var toll := -1
 
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
@@ -102,6 +116,8 @@ var marcus_discipline := {}
 var marcus_line := false
 var marcus_opening_directions := {}
 var orion := false
+## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）
+var hundred: HundredArms = null
 var libra := false
 var gear_cards := {}
 var gear_drives: Dictionary = {}
@@ -168,6 +184,11 @@ static func item_names(spec: CombatantSpec, p_items: ItemDatabase) -> Dictionary
 			continue
 		var def := p_items.get_def(item.def_id)
 		out[item.source_uid] = Names.of(def) if def != null else String(item.def_id)
+	if spec.hundred != null and spec.board != null:     # 百器：不参战的东西也会出招
+		for raw in spec.board.items():
+			var one := raw as ItemInstance
+			if one != null and one.def != null and not out.has(one.uid):
+				out[one.uid] = Names.of_item(one)
 	return out
 
 

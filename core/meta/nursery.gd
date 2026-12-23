@@ -73,6 +73,8 @@ var growth: Dictionary = {}
 var last_run := ""
 ## 播种、收获的流水号（委托的去重键、额外收成的随机数用）
 var seq := 0
+## FACTION-03：留种、轮作的状态（[NurseryPerks]）。空的不写进存档
+var perks: Dictionary = {}
 ## 老档（一畦一种）读回来还没摆进棋盘的：[{"field", "crop", "left"}]，[method adopt_legacy] 摆
 var _legacy: Array[Dictionary] = []
 
@@ -283,7 +285,7 @@ static func why_not_sow(meta: MetaState, i: int, crop: StringName, items: ItemDa
 	if not bool(spot(g, def, at, rot)["found"]):
 		return WHY_ROOM
 	var need: Dictionary = CROPS[crop]["seed"]
-	if not need.is_empty() and seed_picks(meta, crop).is_empty():
+	if not need.is_empty() and not NurseryPerks.seed_for(meta.nursery, crop) and seed_picks(meta, crop).is_empty():
 		return WHY_SEED
 	return ""
 
@@ -305,8 +307,11 @@ static func sow(meta: MetaState, i: int, crop: StringName, items: ItemDatabase =
 	var def := _product(crop, items)
 	var g := meta.nursery.field(i)
 	var where := spot(g, def, at, rot)
-	for it in seed_picks(meta, crop):
-		_take(meta, it.uid)
+	if NurseryPerks.seed_for(meta.nursery, crop):     # FACTION-03：先用留着的种
+		meta.nursery.perks.erase(NurseryPerks.SEED)
+	else:
+		for it in seed_picks(meta, crop):
+			_take(meta, it.uid)
 	var inst := ItemInstance.create(def, int(where["rotation"]))
 	inst.uid = meta.allocate_uid()
 	g.place(inst, where["origin"], int(where["rotation"]))
@@ -333,7 +338,11 @@ static func advance(meta: MetaState, run_id: String) -> bool:
 ## 收获第 [param i] 片熟了的全部：都放进仓库才算，放不下整体退回、地里照旧。
 ## 返回 {"why": 原因（空 = 收了）, "crop": 收的第一种作物, "crops": {作物: 几株}, "items": 几件}
 static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
-	return _harvest(meta, i, items, [] as Array[ItemInstance])
+	var regular: Array[ItemInstance] = []
+	var got := _harvest(meta, i, items, regular)
+	if String(got["why"]) == "":
+		NurseryPerks.after_harvest(meta, i, items, regular, got)
+	return got
 
 
 ## 普通收获与复种共用一个生成顺序。单独保留普通产物实物，额外收成不能用作种苗。
@@ -483,6 +492,7 @@ static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected
 	got["bonus"] = bonus
 	got["seeds"] = seeds_total
 	got["plants"] = rows.size()
+	NurseryPerks.remember(meta.nursery, i, StringName(String(got["crop"])))
 	return got
 
 
@@ -494,7 +504,10 @@ func to_dict() -> Dictionary:
 	var gr := {}
 	for uid in growth:
 		gr[str(uid)] = (growth[uid] as Dictionary).duplicate()
-	return {"fields": fs, "growth": gr, "last_run": last_run, "seq": seq}
+	var out := {"fields": fs, "growth": gr, "last_run": last_run, "seq": seq}
+	if not perks.is_empty():
+		out["perks"] = perks.duplicate(true)
+	return out
 
 
 ## 读回来。老档（`plots`：一畦一种）记下来，等 [method adopt_legacy] 每畦摆一株进对应的那片地
@@ -524,6 +537,8 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 					g.remove(it.uid)     # 认不得的作物（退役了）当空地
 					continue
 				n.growth[it.uid] = {"crop": String(crop), "left": maxi(0, int((e as Dictionary).get("left", 0)))}
+				if bool((e as Dictionary).get(NurseryPerks.FAST, false)):
+					n.growth[it.uid][NurseryPerks.FAST] = true
 	var raw: Array = src.get("plots", []) if src.get("plots", null) is Array else []
 	while n.fields.size() < mini(raw.size(), MAX_PLOTS):
 		n.fields.append(_field(n.fields.size()))
@@ -534,6 +549,8 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 				n._legacy.append({"field": k, "crop": crop, "left": maxi(0, int(raw[k].get("left", 0)))})
 	n.last_run = String(src.get("last_run", ""))
 	n.seq = int(src.get("seq", 0))
+	if src.get("perks", null) is Dictionary:
+		n.perks = MapGraph.normalize(src["perks"])
 	return n
 
 

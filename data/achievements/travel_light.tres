@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_ra77p"]
+
+[resource]
+script = ExtResource("1_ra77p")
+id = &"travel_light"
+display_name = "一身轻"
+display_names = {
+"en": "Travel Light"
+}
+description = "开战时背包里只有一件道具，打赢一名精英。背包本身和借来的东西不算。"
+descriptions = {
+"en": "Beat an elite after starting the fight with exactly one item in your pack. Bags and borrowed items don't count."
+}
+order = 14
+kind = &"feat"
+target = &"light_elite"

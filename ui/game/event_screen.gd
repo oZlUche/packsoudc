@@ -38,6 +38,9 @@ func open(payload: Dictionary) -> void:
 		_open_result(payload)
 
 
+const LOCAL_NOTE_W := 760.0
+
+
 func _open_options() -> void:
 	# 084：文字里的 {char_name} 这类占位符与 {c:hp}…{/c} 样式码在这里替换（docs/text-placeholders.md）
 	var ctx := TextTemplate.context_for(flow.run, _node, _payload.get("extra", {}))
@@ -48,6 +51,9 @@ func _open_options() -> void:
 	if _def.id == &"extract_default" and flow.run != null and flow.run.character_id == &"astrologer" and preload("res://core/run/role_rules.gd").rank(flow.run, "guide") > 0:
 		if not preload("res://core/run/remote_haul.gd").options(flow.run, "star").is_empty():
 			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
+	var local := _local_intel()
+	if local != "":
+		body += "\n\n" + local     # HUNTER-02：这张图自己的猎手，这一场的实际数
 	var at_risk := GamblerPanel.at_risk(flow.run) if flow.run != null and not is_briefing() else 0
 	var hearts := GamblerPanel.hearts_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
 	var staked := GamblerPanel.items_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
@@ -395,6 +401,34 @@ func toggle_bag() -> void:
 	_open_bag(flow.run, shared)
 	if shared != null:
 		move_child(shared, -1)
+	_open_local_note()
+
+
+## HUNTER-02：追上来的是本地猎手时那一段敌情（不是 / 不是猎手这一屏 = 空）
+func _local_intel() -> String:
+	if flow.run == null or is_briefing() or _def == null:
+		return ""
+	return LocalHunter.intel(flow.run, int(flow.run.events.pending.get("hunter", -1)))
+
+
+## 整理背包时敌情写在下沿一张便条上：挪动或放下东西立刻变
+func _open_local_note() -> void:
+	if _local_intel() == "" or _bag == null:
+		return
+	var note := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_SUMMARY_NOTE, 18, 18, 18, 10)     # 上边给图钉留地方
+	UiTheme.apply_tone(note, UiTheme.PANEL_SUMMARY_NOTE)
+	note.name = "LocalHunterNote"
+	var text := UiTheme.make_wrapped("", 13, UiTheme.INK, LOCAL_NOTE_W)
+	note.add_child(text)
+	_bag.add_child(note)
+	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)     # 顶端栏盖得住上沿，放下沿
+	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var rewrite := func() -> void: text.text = _local_intel()
+	rewrite.call()
+	var board := flow.run.board
+	board.changed.connect(rewrite)
+	note.tree_exited.connect(func() -> void: board.changed.disconnect(rewrite))
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）

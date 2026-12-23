@@ -1,0 +1,14 @@
+{
+  "id": "smith_storm_maul",
+  "output": "storm_maul",
+  "inputs": {
+    "storm_core": 1,
+    "steel_ingot": 2,
+    "ram_horn": 1
+  },
+  "funds": 150,
+  "group": "hammer",
+  "needs_brought": [
+    "storm_core"
+  ]
+}

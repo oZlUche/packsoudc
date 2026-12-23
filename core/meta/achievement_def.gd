@@ -9,11 +9,12 @@ extends Resource
 
 ## 条件种类 → 看局外的哪个数
 const KINDS: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_value", &"score", &"funds", &"codex_count",
-	&"codex_has", &"chapter_extractions", &"boss_kills", &"battles_won", &"unlock", &"keepsake"]
+	&"codex_has", &"chapter_extractions", &"boss_kills", &"battles_won", &"unlock", &"keepsake",
+	&"core_kill", &"core_pair", &"core_maps", &"faces", &"feat"]
 ## 要写 target 的种类
-const TARGETED: Array[StringName] = [&"codex_has", &"chapter_extractions", &"unlock", &"keepsake"]
+const TARGETED: Array[StringName] = [&"codex_has", &"chapter_extractions", &"unlock", &"keepsake", &"core_kill", &"feat"]
 ## 只看有没有、不看次数的种类（进度 0 / 1）
-const BINARY: Array[StringName] = [&"codex_has", &"unlock", &"keepsake"]
+const BINARY: Array[StringName] = [&"codex_has", &"unlock", &"keepsake", &"core_kill"]
 ## 进度就是 [MetaState] 里同名那个数的种类
 const DIRECT: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_value", &"score", &"funds", &"boss_kills", &"battles_won"]
 
@@ -30,11 +31,12 @@ const DIRECT: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_va
 ## 成就页的先后（小的在前）
 @export var order: int = 0
 ## 条件种类（见 KINDS）：撤离次数 / 局数 / 战败次数 / 单局最高价值 / 累计价值 / 攒的钱 / 图鉴点亮数 / 图鉴里有某件 /
-## 某章撤离次数 / 击败核心次数 / 打赢场数 / 有某个解锁 / 有某件特殊道具
+## 某章撤离次数 / 击败核心次数 / 打赢场数 / 有某个解锁 / 有某件特殊道具 /
+## 打赢过某张主图的核心 / 同一张主图打赢过几名首领 / 打赢过几张主图的核心 / 几名角色撤离过 / 一局里做成的事的最高一次（[constant Feats.IDS]）
 @export var kind: StringName = &"extractions"
 ## 要达到的数（BINARY 种类不看）
 @export var amount: int = 1
-## 条件的对象：codex_has 的道具 id、chapter_extractions 的章节 id、unlock 的解锁 id、keepsake 的特殊道具 id
+## 条件的对象：codex_has 的道具 id、chapter_extractions 的章节 id、unlock 的解锁 id、keepsake 的特殊道具 id、core_kill 的章节 id、feat 的事 id
 @export var target: StringName = &""
 ## 完成给的局外解锁 id：道具 / 章节 / 难度按各自的 requires_unlock 引用；空 = 只是一枚徽章
 @export var grants: Array[StringName] = []
@@ -62,6 +64,16 @@ func progress(meta: MetaState) -> int:
 			return 1 if meta.has_unlock(target) else 0
 		&"keepsake":
 			return 1 if meta.has_keepsake(target) else 0
+		&"core_kill":
+			return 1 if meta.core_kills.has(String(target)) else 0
+		&"core_pair":
+			return Feats.pair_best(meta)
+		&"core_maps":
+			return meta.core_kills.size()
+		&"faces":
+			return meta.extracted_faces.size()
+		&"feat":
+			return int(meta.feats.get(String(target), 0))
 	return 0
 
 

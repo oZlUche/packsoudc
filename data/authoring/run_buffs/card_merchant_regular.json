@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_regular",
+  "display_name": "熟客",
+  "display_names": {
+    "en": "Known Customer"
+  },
+  "tags": [
+    "card_merchant_regular"
+  ]
+}

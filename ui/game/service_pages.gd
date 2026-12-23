@@ -92,3 +92,50 @@ static func auction(rows: Array, tip: HoverTip, on_pick: Callable) -> Control:
 		col.add_child(_key(row, UiText.t("shop.lot_sold" if bool(row["sold"]) else "shop.lot_buy"), on_pick))
 		line.add_child(col)
 	return line
+
+
+const Invest := preload("res://core/run/roles/collector_invest.gd")
+
+
+## COLLECTOR-06 投资栏：现在和投下去之后，各档货色的权重上下对照
+static func invest(run: RunState, session: ShopSession, on_invest: Callable) -> Control:
+	var col := UiTheme.vbox(12)
+	col.name = "InvestCol"
+	var lv := Invest.level(run)
+	var more := Invest.extra(run)
+	var top := lv >= Invest.COSTS.size()
+	var grid := UiTheme.grid(Invest.RED + 2, 16)
+	grid.name = "InvestTable"
+	col.add_child(grid)
+	grid.add_child(UiTheme.make_label("", 16, UiPalette.DIM))
+	for r in Invest.RED + 1:
+		grid.add_child(_cell(UiText.t("tip.rarity_%d" % r), UiPalette.rarity_color(r)))
+	var now_name := UiText.pick(Invest.LEVEL_NAMES[lv]) + (" +%d" % more if more > 0 else "")
+	var next_name := UiText.pick(Invest.LEVEL_NAMES[mini(lv + 1, Invest.COSTS.size())]) + (" +%d" % (more + 1) if top else "")
+	_mix(grid, now_name, Invest.weights(lv, more), UiPalette.FG)
+	_mix(grid, next_name, Invest.weights(lv + 1, more + 1 if top else 0), UiPalette.DIM)
+	var line := UiText.t("shop.invest_paid") % Invest.paid(run)
+	if Invest.dividend_milli(run) > 0:
+		line += " · " + UiText.t("shop.invest_dividend") % Invest.dividend_text(run)
+	var note := UiTheme.make_label(line, 16, UiPalette.FG)
+	note.name = "InvestLine"
+	col.add_child(note)
+	var key := ScrollKey.make(UiText.t("shop.invest_more" if top else "shop.invest_pay") % Invest.next_cost(run), on_invest)     # 五位数的价钱放不进价签，写在字里
+	key.name = "InvestPay"
+	var why := Invest.why_not(run, session)
+	key.disabled = why != ""
+	key.tooltip_text = UiText.t("shop.invest_tip") + ("" if why == "" else "\n" + why)
+	col.add_child(key)
+	return col
+
+
+static func _cell(text: String, color: Color) -> Label:
+	var l := UiTheme.make_label(text, 16, color)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return l
+
+
+static func _mix(grid: GridContainer, title: String, table: Array[int], color: Color) -> void:
+	grid.add_child(UiTheme.make_label(title, 16, color))
+	for w in table:
+		grid.add_child(_cell(str(w), color))

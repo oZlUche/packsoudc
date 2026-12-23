@@ -1,0 +1,16 @@
+{
+  "id": "god_skill_hold_up",
+  "display_name": "收势（二级）",
+  "display_names": {
+    "en": "Held Breath II"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "every": 4,
+        "damage": 140
+      }
+    }
+  ]
+}

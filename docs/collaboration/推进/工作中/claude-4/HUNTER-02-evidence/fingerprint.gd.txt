@@ -1,0 +1,15 @@
+extends SceneTree
+const Hunt := preload("res://tests/run/test_ridge_hunter_01.gd")
+var ran := false
+func _process(_d):
+	if ran: return true
+	ran = true
+	for ch in [&"slice_ruins", &"free_mode"]:
+		var parts := []
+		for sd in range(1, 41):
+			var s := Hunt._begin(ch, sd, &"small")
+			if not s.hunters.has_spawned: s.hunters.spawn()
+			for h in s.hunters.hunters: parts.append(JSON.stringify(s.hunters.build_content(h, s.current_node())))
+			s.dispose()
+		print("FP ", ch, " ", parts.size(), " ", hash("|".join(parts)))
+	quit(); return true

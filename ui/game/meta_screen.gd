@@ -1853,6 +1853,18 @@ func _build_codex(root: Control) -> Control:
 		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		loft.text = StillLoftBox.journal()
 		view.get_child(0).add_child(loft)
+	if flow.meta.ice_road_learned:
+		var ice := Label.new()
+		ice.name = "IceRoadKnowledge"
+		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ice.text = IceRoadBox.journal()
+		view.get_child(0).add_child(ice)
+	if flow.meta.bunkhouse_learned:
+		var bunks := Label.new()
+		bunks.name = "BunkhouseKnowledge"
+		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bunks.text = BunkhouseBox.journal()
+		view.get_child(0).add_child(bunks)
 	if flow.meta.cloud_learned:
 		var cloud := Label.new()
 		cloud.name = "CloudKnowledge"

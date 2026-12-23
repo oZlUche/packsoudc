@@ -30,7 +30,7 @@ const VERSION := 1
 const FLAG := &"p07_faithless_pick"
 ## Cards of Andreus's table the real run settles: all ten, wired by [P07AndreusTen] (LIVE-ANDREUS-01: the older L1-07..09
 ## wiring is gone); in table order
-const WIRED: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01S1", "01S2", "01S3", "01S4", "01S5"]
+const WIRED: Array[String] = ["01P1", "01P2", "01P3", "01P4", "01P5", "01P6", "01S1", "01S2", "01S3", "01S4", "01S5"]
 ## Why: no record on this run (an older save, or a run started before this card)
 const R_OLD := "old_save"
 const NEG := "01P2"

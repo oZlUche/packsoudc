@@ -104,7 +104,10 @@ static func _commit_prepared(board: GridInventory, ground: ItemStash, bag: ItemI
 		board.get_item(it.uid).origin = it.origin
 	var box: ItemInstance = draft.get_item(bag.uid)
 	bag.def = box.def
-	bag.state["gear_dims"] = box.state["gear_dims"]
+	bag.rotation = box.rotation
+	for key in ["gear_dims", "case_dims"]:     # case_dims：COLLECTOR-07 展示柜走同一条发布路
+		if box.state.has(key):
+			bag.state[key] = box.state[key]
 	board._occ = draft._occ
 	board._bag_owner = draft._bag_owner
 	board.touch()

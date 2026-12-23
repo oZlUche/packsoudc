@@ -76,7 +76,7 @@ static func row_count(run: RunState) -> int:
 
 #region 进出
 static func _quiet(run: RunState) -> bool:
-	return run != null and not run.cloud.is_empty() and StillLoft.calm(run)
+	return run != null and not run.cloud.is_empty() and StillLoft.settled(run)
 
 
 ## 站在入口那个点上，而且这个点的事已经了结

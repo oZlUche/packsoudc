@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_0yxd0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_3hrti"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_y05hs"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_74u6a"]
+
+[resource]
+script = ExtResource("4_74u6a")
+id = &"card_collector_light"
+display_name = "轻装布展"
+display_names = {
+"en": "Light Display"
+}
+tags = Array[StringName]([&"card_collector_light"])
