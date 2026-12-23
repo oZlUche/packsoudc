@@ -703,9 +703,8 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 	EscapeBag.entered(self, intent, fresh)
 	if character_id == &"collector":
 		preload("res://core/run/roles/collector_exhibit.gd").arrive(self, intent)
-	if character_id == &"brutus":
-		preload("res://core/run/brutus_road.gd").arrive(self, intent, fresh)
-	elif character_id == &"astrologer":
+	RoleRun.of(self).arrived(self, intent, fresh)
+	if character_id == &"astrologer":
 		if first_visit:
 			preload("res://core/run/role_rules.gd").route_arrive(self, intent)
 		preload("res://core/run/star_visits.gd").arrive(self, intent, first_visit)
@@ -1342,7 +1341,8 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 		input.baseline_mods.append_array(enc["baseline"])
 	# 105：按件随机挑选的种子。一局之内只随步数变，所以拖动预估挑的和真打挑的是同一批
 	input.seed = hash("%d:compile:%d" % [run_seed, travel.clock.total if travel != null and travel.clock != null else 0])
-	input.scoped.append_array(buff_context().scoped)     # 256：一局被动的按件修饰（操练：武器耐力消耗 −20%）
+	var ctx := buff_context()
+	input.scoped.append_array(ctx.scoped)     # 256：一局被动的按件修饰（操练：武器耐力消耗 −20%）
 	var pack_armor := PackRules.armor(board, wallet.balance if wallet != null else 0)     # BAG-PACK-01：百纳袋、贪婪之囊
 	if pack_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(pack_armor)))
@@ -1385,6 +1385,7 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
+	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
@@ -1518,11 +1519,9 @@ func set_character(ch: CharacterDef) -> void:
 #region 负重（129）
 ## 负重：作战棋盘上每件（含包本身）的重量之和。地上、保险箱、仓库不算。派生，不存档
 func carry_weight() -> int:
-	var discount := 0
 	var rules := buff_context().weight_pct
-	if character_id == &"brutus" and board != null:
-		discount = preload("res://core/run/brutus_road.gd").discount(self, rules)
-	elif character_id == &"scavenger" and board != null:
+	var discount := RoleRun.of(self).weight_relief(self, rules)
+	if character_id == &"scavenger" and board != null:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
 	elif character_id == &"collector" and board != null:
 		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
@@ -1550,9 +1549,7 @@ func encumbrance_line() -> String:
 		return ""
 	var lv := encumbrance_level()
 	var line := UiText.t("log.load_line") % [carry_weight(), carry_capacity(), encumbrance.name_of(lv)]
-	if character_id == &"brutus":
-		line += " · 负重前行 +%s 甲" % str(StatMath.to_float(preload("res://core/run/brutus_road.gd").load_armor(self)))
-	return line
+	return line + RoleRun.of(self).load_note(self)
 
 
 ## 重算级数：写进走路的倍数，级数真变了才发 [signal encumbrance_changed]。棋盘变了、换了角色、开局 / 读档后调
@@ -2344,15 +2341,14 @@ func _wire_events() -> void:
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
+	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
+	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
 		_bag_count_at_battle = Feats.bag_count(self)
 		map.layout_meta.erase("ward_due")
-		if character_id == &"brutus":
-			preload("res://core/run/brutus_road.gd").consume(self)
-			if me.brutus_grit_open > 0:
-				preload("res://core/run/brutus_grit_road.gd").consume(map.layout_meta)
-		elif character_id == &"astrologer":
+		RoleRun.of(self).fight_started(self, me)
+		if character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
 			# 编译也用于预览。只有真正进入指引目标的核心战才消费额外首攻。
 			var guide: Dictionary = map.layout_meta.get("star_guide", {})
@@ -2420,13 +2416,10 @@ func _wire_faith_power() -> void:
 		vitality.spent_actual.connect(func(delta: int, reason: StringName): GamblerTable.on_spent(self, delta, reason))
 		travel.moved.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, true))
 		travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, false))
-	if character_id == &"brutus":
-		vitality.spent_actual.connect(func(delta: int, reason: StringName):
-			if map != null:
-				preload("res://core/run/brutus_grit_road.gd").lost(map.layout_meta, delta, reason, preload("res://core/run/role_rules.gd").rank(self, "grit")))
+	vitality.spent_actual.connect(func(delta: int, reason: StringName): RoleRun.of(self).vitality_spent(self, delta, reason))
 	vitality.changed.connect(func(_c: int, _m: int, delta: int, _r: StringName):
-		if character_id == &"brutus" and delta > 0:
-			preload("res://core/run/brutus_road.gd").restored(self, delta, _r)
+		if delta > 0:
+			RoleRun.of(self).vitality_restored(self, delta, _r)
 		if delta < 0:
 			faith_power.credit(&"vitality_change", {"delta": delta}))
 	events.search_opened.connect(func(_n: MapNode, session: SearchSession):

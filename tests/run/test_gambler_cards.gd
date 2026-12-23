@@ -1,6 +1,7 @@
 ## GAMBLER-04 八张无信者牌、三种手法：哪些手算数、补认只一次、改信暂停、反押锁死、最小注的收益
 extends RefCounted
 
+const Amps := preload("res://tests/run/amp_support.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Old := preload("res://tests/run/test_gambler_table.gd")
 const Way := preload("res://tests/run/test_gambler_road.gd")
@@ -108,7 +109,7 @@ static func _armor(rs: RunState) -> int:
 static func run_damage(t: TestCase) -> void:
 	t.begin("常胜之势 · 只加武器的直接伤害")
 	var spec := Fury._make_spec(1000)
-	spec.streak_pct = {101: 12}
+	spec.amps = [DamageAmp.for_items(C.STREAK, {101: 12})]
 	var me := Fury._make_actor(spec, 0, 0)
 	var foe := Fury._make_actor(Fury._make_spec(1000), 0, 1)
 	var ctx := Strike._ctx(me, foe)
@@ -125,9 +126,9 @@ static func run_damage(t: TestCase) -> void:
 				break
 	for i in 3:
 		_hand(flow, T.WIN, true)
-	t.check(rs.compile_player(true).streak_pct.is_empty(), "没有牌：不加")
+	t.check(Amps.by_item(rs.compile_player(true), C.STREAK).is_empty(), "没有牌：不加")
 	_take(rs, C.STREAK)
-	t.eq(rs.compile_player(true).streak_pct, {knife.uid: 12}, "连胜 3 手：武器 +12%")
+	t.eq(Amps.by_item(rs.compile_player(true), C.STREAK), {knife.uid: 12}, "连胜 3 手：武器 +12%")
 	_end(rs)
 
 
@@ -200,7 +201,7 @@ static func run_faith(t: TestCase) -> void:
 	var god := &"brute"
 	flow.place_bet(T.FIGHT, T.WIN, 8)
 	t.eq(rs.select_faith(god), "", "改信")
-	t.check(not C.has(rs, C.STREAK) and rs.compile_player(true).streak_pct.is_empty() and C.notes(rs).is_empty(), "常胜之势停了")
+	t.check(not C.has(rs, C.STREAK) and Amps.by_item(rs.compile_player(true), C.STREAK).is_empty() and C.notes(rs).is_empty(), "常胜之势停了")
 	t.check(not C.can_use(rs, C.FLIP), "手法停了")
 	rs.select_faith(&"")
 	var xp := _bet_xp(lv)
