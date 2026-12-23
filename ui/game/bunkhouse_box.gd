@@ -28,7 +28,7 @@ var _act: Callable     # func(act: StringName, arg: int)
 func setup(run: RunState, act: Callable) -> void:
 	_run = run
 	_act = act
-	add_theme_constant_override("separation", 12)
+	UiTheme.spacing(self, 12)
 	_build()
 
 

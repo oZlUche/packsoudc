@@ -20,7 +20,7 @@ var _act: Callable     # func(act: StringName, arg: int)
 func setup(run: RunState, act: Callable) -> void:
 	_run = run
 	_act = act
-	add_theme_constant_override("separation", 12)
+	UiTheme.spacing(self, 12)
 	if IceRoad.inside(run):
 		_build_inside()
 	else:
@@ -133,8 +133,7 @@ func _row(node_name: String) -> HFlowContainer:
 	var row := HFlowContainer.new()
 	row.name = node_name
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("h_separation", 12)
-	row.add_theme_constant_override("v_separation", 8)
+	UiTheme.gaps(row, 12, 8)
 	add_child(row)
 	return row
 
