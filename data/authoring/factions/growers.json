@@ -32,10 +32,28 @@
       "effect": "nursery_plot"
     },
     {
+      "id": "seed_book",
+      "rep": 50,
+      "kind": "open",
+      "effect": "seed_book"
+    },
+    {
+      "id": "hasten_bed",
+      "rep": 75,
+      "kind": "open",
+      "effect": "hasten_bed"
+    },
+    {
       "id": "plot_3",
       "rep": 100,
       "kind": "open",
       "effect": "nursery_plot"
+    },
+    {
+      "id": "crop_rotation",
+      "rep": 100,
+      "kind": "open",
+      "effect": "crop_rotation"
     }
   ],
   "gift_every": 25,
