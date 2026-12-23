@@ -1,0 +1,268 @@
+
+STEP 1/20 start
+   ok  opens at the rhythm group, 8 stacks, fast, full, marked as practice; the choice to hold
+   ok  two groups, three samples, two rhythms, two lengths, two choices
+   ok  the real rage shown: 1 stack per 2 Health, 4 s, +0.5% a stack, the boon by name
+STEP 2/20 a1_fast
+     | 2.0 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | 4.0 s | 8 stacks · 41.6 | 8 stacks · 41.6 | 0 |
+     | 6.0 s | 0 stacks · 40 | 4 stacks · 40.8 | +0.8 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 163.2 | 163.2 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     3.0 s · the 4 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     6.0 s · this hit does 0.8 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 0.8 more
+   ok  2, 4, 6 s: 8, 8, 0 as is → 4, 8, 4 held
+   ok  change -0.8, 0, +0.8 by hit
+   ok  the 2 s hit shows the 4 held back
+   ok  split, in at 3 s, as-is rage faded at 5 s before the 6 s hit
+   ok  found at 6 s, +0.8; same gains, strikes and draws
+   ok  sum: 0.8 less held back, 0.8 more once in, even
+STEP 3/20 a1_slow
+   ok  slow: the weapon strikes every 2.6 s
+     | 2.6 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | 5.2 s | 0 stacks · 40 | 4 stacks · 40.8 | +0.8 |
+     | 7.8 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 121.6 | 121.6 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     3.0 s · the 4 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     5.2 s · this hit does 0.8 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 5.2 s the rage would have faded, and the held stacks made that hit do 0.8 more
+   ok  2.6, 5.2 s: 8, 0 → 4, 4; found at 5.2 s
+STEP 4/20 a1_early
+     | 2.0 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | 4.0 s | 8 stacks · 41.6 | 8 stacks · 41.6 | 0 |
+     | Total dealt | 83.2 | 82.4 | -0.8 |
+     | Outcome | full 4.5 s | full 4.5 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     3.0 s · the 4 held stacks come in, until 7.0 s
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · The held stacks came in, but no hit after the rage would have faded did more: the discovery condition is not met
+   ok  over at 4.5 s: 8, 8 → 4, 8; the held stacks came in but never paid
+   ok  a real cost said honestly: 0.8 less in all; ran the full 4.5 s picked
+STEP 5/20 a1_odd
+   ok  a new sample: fast, full again
+     | 2.0 s | 5 stacks · 41 | 3 stacks · 40.6
+2 held | -0.4 |
+     | 4.0 s | 5 stacks · 41 | 5 stacks · 41 | 0 |
+     | 6.0 s | 0 stacks · 40 | 2 stacks · 40.4 | +0.4 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 162 | 162 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 5 stacks of rage
+     1.0 s · this gain is held in half: 3 stacks work now until 5.0 s, 2 held until 3.0 s
+     3.0 s · the 2 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     6.0 s · this hit does 0.4 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 0.4 more
+   ok  5 stacks: 3 at once, 2 held; 5, 5, 0 → 3, 5, 2
+STEP 6/20 a1_odd_early
+     | 2.0 s | 5 stacks · 41 | 3 stacks · 40.6
+2 held | -0.4 |
+     | 4.0 s | 5 stacks · 41 | 5 stacks · 41 | 0 |
+     | Total dealt | 82 | 81.6 | -0.4 |
+     | Outcome | full 4.5 s | full 4.5 s |  |
+     1.0 s · 5 stacks of rage
+     1.0 s · this gain is held in half: 3 stacks work now until 5.0 s, 2 held until 3.0 s
+     3.0 s · the 2 held stacks come in, until 7.0 s
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · The held stacks came in, but no hit after the rage would have faded did more: the discovery condition is not met
+   ok  no time to strike: 3, 5; the held 2 unused; 0.4 less
+STEP 7/20 a1_bare
+   ok  no boon named
+     | 2.0 s | 8 stacks · 40 | 4 stacks · 40
+4 held | — |
+     | 4.0 s | 8 stacks · 40 | 8 stacks · 40 | — |
+     | 6.0 s | 0 stacks · 40 | 4 stacks · 40 | — |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | — |
+     | Total dealt | 160 | 160 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     3.0 s · the 4 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · Nothing here does more damage per stack: the stacks changed, the damage did not. The discovery condition is not met
+   ok  stacks still 4, 8, 4; no damage change claimed
+STEP 8/20 a1_keep
+   ok  the choice clears the fight
+     | 2.0 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | 4.0 s | 8 stacks · 41.6 | 8 stacks · 41.6 | 0 |
+     | 6.0 s | 0 stacks · 40 | 4 stacks · 40.8 | +0.8 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 163.2 | 163.2 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     3.0 s · the 4 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     6.0 s · this hit does 0.8 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 0.8 more
+   ok  keep as is: said, and the as-is column marked as the choice
+STEP 9/20 a2_block
+   ok  edge cases: ten samples, no rhythm keys
+     | 2.0 s | 10 stacks · 42 | 5 stacks · 41
+5 held | -1 |
+     | 4.0 s | 10 stacks · 42 | 10 stacks · 42 | 0 |
+     | 6.0 s | 0 stacks · 40 | 5 stacks · 41 | +1 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 164 | 164 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.4 s · 10 stacks of rage
+     1.4 s · this gain is held in half: 5 stacks work now until 5.4 s, 5 held until 3.4 s
+     3.4 s · the 5 held stacks come in, until 7.4 s
+     5.4 s · the part working at once fades
+     6.0 s · this hit does 1 more from the held stacks
+     7.4 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 1 more
+   ok  the 1 s blow fully blocked gives nothing; the 1.4 s one gives 10, split 5 / 5
+STEP 10/20 a2_one
+     | 2.0 s | 1 stacks · 40.2 | 1 stacks · 40.2 | 0 |
+     | 4.0 s | 1 stacks · 40.2 | 1 stacks · 40.2 | 0 |
+     | 6.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 160.4 | 160.4 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 1 stacks of rage
+     1.0 s · only 1 stack in this gain, not held
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · No rage was held this fight: the discovery condition is not met
+   ok  one stack: not held, nothing split
+STEP 11/20 a2_second
+     | 2.0 s | 7 stacks · 41.4 | 4 stacks · 40.8
+3 held | -0.6 |
+     | 4.0 s | 7 stacks · 41.4 | 7 stacks · 41.4 | 0 |
+     | 6.0 s | 0 stacks · 40 | 3 stacks · 40.6 | +0.6 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 162.8 | 162.8 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 1 stacks of rage
+     1.0 s · only 1 stack in this gain, not held
+     1.4 s · 6 stacks of rage
+     1.4 s · this gain is held in half: 3 stacks work now until 5.4 s, 3 held until 3.4 s
+     3.4 s · the 3 held stacks come in, until 7.4 s
+     5.4 s · the part working at once fades
+     6.0 s · this hit does 0.6 more from the held stacks
+     7.4 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 0.6 more
+   ok  one stack at 1 s not held, the 6 at 1.4 s split 3 / 3
+STEP 12/20 a2_overlap
+     | 2.0 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | 4.0 s | 12 stacks · 42.4 | 12 stacks · 42.4 | 0 |
+     | 6.0 s | 4 stacks · 40.8 | 8 stacks · 41.6 | +0.8 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 164.8 | 164.8 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     2.0 s · 4 stacks of rage
+     3.0 s · the 4 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     6.0 s · this hit does 0.8 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 0.8 more
+   ok  the second gain keeps its own clock: 8, 12, 4, 0 → 4, 12, 8, 0
+STEP 13/20 a2_edge
+     | 1.0 s | 0 stacks · 20 | 0 stacks · 20 | 0 |
+     | 2.0 s | 8 stacks · 20.8 | 4 stacks · 20.4
+4 held | -0.4 |
+     | 3.0 s | 8 stacks · 20.8 | 4 stacks · 20.4
+4 held | -0.4 |
+     | 4.0 s | 8 stacks · 20.8 | 8 stacks · 20.8 | 0 |
+     | 5.0 s | 8 stacks · 20.8 | 8 stacks · 20.8 | 0 |
+     | 6.0 s | 0 stacks · 20 | 4 stacks · 20.4 | +0.4 |
+     | 7.0 s | 0 stacks · 30 | 4 stacks · 30.6 | +0.6 |
+     | 8.0 s | 0 stacks · 20 | 0 stacks · 20 | 0 |
+     | Total dealt | 173.2 | 173.4 | +0.2 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     3.0 s · the 4 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     6.0 s · this hit does 0.4 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 0.4 more
+   ok  hits right at the entry and the ends see the stacks before: 0,8,8,8,8,0,0,0 → 0,4,4,8,8,4,4,0
+STEP 14/20 a2_dead
+     | 2.0 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | Total dealt | 41.6 | 40.8 | -0.8 |
+     | Outcome | you down at 2.4 s | you down at 2.4 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     2.4 s · you are down before the 4 held stacks come in
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · The held stacks never came in: the discovery condition is not met
+   ok  down at 2.4 s before the held 4 come in
+STEP 15/20 a2_end
+     | 2.0 s | 8 stacks · 41.6 | 4 stacks · 40.8
+4 held | -0.8 |
+     | Total dealt | 40 | 40 | 0 |
+     | Outcome | foe down at 2.0 s | foe down at 2.0 s |  |
+     1.0 s · 8 stacks of rage
+     1.0 s · this gain is held in half: 4 stacks work now until 5.0 s, 4 held until 3.0 s
+     2.0 s · the fight is over before the 4 held stacks come in; nothing is carried over
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws · The held stacks never came in: the discovery condition is not met
+   ok  the foe falls at 2 s: the held 4 never come in, nothing carried over
+STEP 16/20 a2_blood
+   ok  blood for blood shown by name
+     | 1.0 s | 30 stacks · 46 | 30 stacks · 46 | 0 |
+     | 2.0 s | 30 stacks · 46 | 15 stacks · 43
+15 held | -3 |
+     | 4.0 s | 30 stacks · 46 | 30 stacks · 46 | 0 |
+     | 6.0 s | 0 stacks · 40 | 15 stacks · 43 | +3 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 218 | 218 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     1.0 s · 30 stacks of rage
+     1.0 s · this gain is held in half: 15 stacks work now until 5.0 s, 15 held until 3.0 s
+     3.0 s · the 15 held stacks come in, until 7.0 s
+     5.0 s · the part working at once fades
+     6.0 s · this hit does 3 more from the held stacks
+     7.0 s · the held part fades
+   Both fights gained the same rage from the same wounds, struck at the same moments with the same random draws; 【Blood for Blood】 struck 1 times in both · This practice meets the discovery condition: at 6.0 s the rage would have faded, and the held stacks made that hit do 3 more
+   ok  30 stacks split 15 / 15; blood for blood struck once in both
+STEP 17/20 a2_lasting
+     | 2.0 s | 8 stacks · 41.6 | 8 stacks · 41.6 | 0 |
+     | 4.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | 6.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | 8.0 s | 0 stacks · 40 | 0 stacks · 40 | 0 |
+     | Total dealt | 161.6 | 161.6 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     Not this fight: 【Lingering Wrath】 restarts the clock on every wound
+     1.0 s · 8 stacks of rage
+   Both fights are the same (nothing was held this fight) · 
+   ok  a boon that restarts the clock: not this fight, both fights the same
+STEP 18/20 a2_linger
+     | 2.0 s | 8 stacks · 41.6 | 8 stacks · 41.6 | 0 |
+     | 4.0 s | 8 stacks · 41.6 | 8 stacks · 41.6 | 0 |
+     | 6.0 s | 3 stacks · 40.6 | 3 stacks · 40.6 | 0 |
+     | 8.0 s | 3 stacks · 40.6 | 3 stacks · 40.6 | 0 |
+     | Total dealt | 164.4 | 164.4 | 0 |
+     | Outcome | full 8 s | full 8 s |  |
+     Not this fight: 【Smoldering Rage】 brings fading rage back
+     1.0 s · 8 stacks of rage
+     5.0 s · 3 stacks of rage
+   Both fights are the same (nothing was held this fight) · 
+   ok  a boon that brings rage back: not this fight, both fights the same
+STEP 19/20 restart
+   ok  start over: same sample, nothing fought, the choice to hold
+STEP 20/20 close_window
+   ok  back closes the practice
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (48 before, nothing written or added)
+REPLAY OK · 20 steps · 0 mismatches
