@@ -4,4 +4,5 @@
 - 线程：修复线一 · 认领 2026-12-23
 - 基线：main `8f87907b9` → 唯一分支 `collab/hour-enemy-01-r1` → PR 目标 main，由整合线程合并
 - 写入范围：三份敌人数据、自然武器、台词、`clockwork.json` 敌池三行、对应测试
-- 状态：开发中
+- 实际还动了：`enemy_def.gd` 加 `traits`（自带本事，取一局 buff 的规则）、`enemy_kit.gd` 并入、`change_resource.gd` 对手失去资源的说明
+- 状态：已交付，等整合。[自测报告](../../../../reports/testing/2026-12-23-hour-enemy-01.md)

@@ -1,0 +1,46 @@
+{
+  "id": "winding_arm",
+  "display_name": "弦臂",
+  "display_names": {
+    "en": "Winding Arm"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "component",
+    "crafted",
+    "part",
+    "clockwork"
+  ],
+  "material": "metal",
+  "wild": {
+    "base_stats": {
+      "damage": 9
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.0
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}
