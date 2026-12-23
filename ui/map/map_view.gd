@@ -1060,6 +1060,12 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 var library: Dictionary = {}
 var guide_path: Array[int] = []
+## 赌徒赶路的目的地：{"id", "label"}；空 = 没有
+var bet_goal: Dictionary = {}:
+	set(value):
+		if value != bet_goal:
+			bet_goal = value
+			queue_redraw()
 var star_forecast: Dictionary = {}
 var race_run: WeakRef
 var caravan_clock: ActionClock
@@ -1118,6 +1124,9 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
 		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
+	if int(bet_goal.get("id", -1)) == n.id:
+		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
 	if store_labels.has(n.id):
 		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:

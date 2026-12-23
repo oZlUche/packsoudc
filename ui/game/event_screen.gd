@@ -49,8 +49,9 @@ func _open_options() -> void:
 		if not preload("res://core/run/remote_haul.gd").options(flow.run, "star").is_empty():
 			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
 	var at_risk := GamblerPanel.at_risk(flow.run) if flow.run != null and not is_briefing() else 0
-	if at_risk > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
-		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_line") % at_risk, ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
+	var hearts := GamblerPanel.hearts_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
+	if at_risk + hearts > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
+		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_hearts") % hearts if hearts > 0 else UiText.t("bet.extract_line") % at_risk, ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption

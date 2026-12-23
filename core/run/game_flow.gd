@@ -2791,14 +2791,14 @@ signal bet_settled(row: Dictionary)
 
 
 ## 押下一手，当场存盘；存不上就退回没押的样子。返回空串 = 押上了
-func place_bet(game: String, side: String, stake: int) -> String:
+func place_bet(game: String, side: String, stake: int, kind: String = GamblerTable.COIN) -> String:
 	if run == null:
 		return "not_due"
 	if not GamblerTable.active(run):
 		return "not_due"
 	var before := GamblerTable.state(run).duplicate(true)
 	var balance := run.wallet.balance
-	var why := GamblerTable.place(run, game, side, stake)
+	var why := GamblerTable.place(run, game, side, stake, kind)
 	if why != "":
 		return why
 	if writable() and not save():
