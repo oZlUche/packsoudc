@@ -17,6 +17,7 @@ static func make(names: Array, links: Dictionary, at: int, locked: Callable, can
 	m._links = links
 	m._locked = locked
 	m.custom_minimum_size = SIZE
+	m.size_flags_horizontal = Control.SIZE_SHRINK_CENTER     # 下面的东西更宽时小图留在正中
 	for slot in SPOTS.size():
 		var text := UiText.pick(names[slot])
 		if locked.call(slot):

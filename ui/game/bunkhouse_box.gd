@@ -4,7 +4,7 @@ extends VBoxContainer
 
 const WIDTH := int(HideoutMap.SIZE.x)
 const NAMES := [
-	{"zh": "入口", "en": "Entrance"}, {"zh": "班房", "en": "Bunkhouse"}, {"zh": "矿车", "en": "Mine Cart"},
+	{"zh": "入口", "en": "Entry"}, {"zh": "班房", "en": "Bunks"}, {"zh": "矿车", "en": "Mine Cart"},
 	{"zh": "工具柜", "en": "Tool Locker"}, {"zh": "出口", "en": "Exit"},
 ]
 const LINES := {
