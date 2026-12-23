@@ -380,7 +380,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=#%s]%s[/color]" % [DANGER_HEX, ItemErosion.line(inst)])
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("erosion.item_help")])
 	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
-		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.benched")])
+		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var honor := {}
 	if def.growth != null and def.growth.runs_on_honor():
 		honor = honor_card(inst)

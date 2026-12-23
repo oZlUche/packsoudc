@@ -44,7 +44,7 @@ static func run_content(t: TestCase) -> void:
 	t.begin("355 · 内容：食材表导得进来、带「食材」标签的都在表里；成品食物不是食材；锅 4/4/4/5/6、仓库 6×6/8×8/10×8；《开伙》要受托、开食堂")
 	var r := Canteen.load_rules()
 	t.eq(r.id, CanteenRules.ID, "规矩资产导出来了")
-	t.eq(r.entries.size(), 49, "49 件（报告 355 第五节 32 件 + 报告 394 的 12 件肉和狼心 + 395 的三件腺体 + 沉没矿洞的荧光菇）")
+	t.eq(r.entries.size(), 49, "49 件（报告 355 第五节 32 件 + 报告 394 的 12 件肉和狼心 + 395 的三件腺体 + 沉没矿洞的夜光菌盖）")
 	var db := T110._db()
 	var tagged: Array = []
 	for id in db.ids(true):

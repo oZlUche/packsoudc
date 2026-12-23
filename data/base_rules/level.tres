@@ -343,6 +343,22 @@ cards = {
 "once": true,
 "requires": "element"
 },
+"card_gambler_high": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押4点体力、4件道具，金币上限变为最初的3倍多。每手最多押2件蓝色道具，其中1件可以换成紫色。本趟最多赢得1件紫色道具。",
+"when": "gambler_high"
+},
+"card_gambler_raise": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "从下一手起，每手最多押3点体力、3件道具，金币上限变为最初的2倍。可以押蓝色道具，每手1件。",
+"when": "gambler_raise"
+},
 "card_hp_flat": {
 "kind": "stat"
 },

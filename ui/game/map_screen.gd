@@ -794,6 +794,8 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
 	if GamblerPanel.hearts_at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.loss_hearts") % GamblerPanel.hearts_at_risk(_run), UiPalette.HP)
+	if GamblerPanel.items_at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.item_loss") % GamblerPanel.items_at_risk(_run), UiPalette.HP)
 	if not close.is_empty():
 		var given := (close.delivered as Array).size()
 		if given > 0:
@@ -2472,6 +2474,7 @@ func close_gifts() -> void:
 	if _gift_popup != null:
 		_gift_popup.queue_free()
 		_gift_popup = null
+		_maybe_bet.call_deferred()
 
 
 func gift_popup() -> Control:
@@ -2514,7 +2517,7 @@ func _maybe_bet(coach_first: bool = true) -> void:
 		return
 	if coach_first:
 		_maybe_coach()     # 地图教程先讲完，再问下一手
-	if _coach != null or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
+	if _coach != null or not _gift_queue.is_empty() or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
 		return
 	var lv := LevelModule.of(_run)
 	if lv != null and lv.pending() > _level_pick_dismissed:
@@ -2549,7 +2552,9 @@ func show_bet(then_to: int = -1) -> bool:
 	return true
 
 
-func _on_bet_settled(_row: Dictionary) -> void:
+func _on_bet_settled(row: Dictionary) -> void:
+	for prize: Dictionary in row.get("prizes", []):
+		_on_card_gift(_run.storage.get_item(int(prize["uid"])), true)     # 赢来的道具：弹窗，东西在地上
 	_refresh_hud()
 	_hud_host.notice(GamblerPanel.result_line(_run), false)
 #endregion

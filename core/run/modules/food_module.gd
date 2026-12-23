@@ -49,7 +49,7 @@ func install(run: RunState) -> void:
 
 ## 这件能不能吃（棋盘上、带饱食时长、有战斗属性）
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
-	if of(run) == null or inst == null or not is_edible(inst.def) or run.board == null:
+	if of(run) == null or inst == null or inst.is_staked() or not is_edible(inst.def) or run.board == null:
 		return false
 	if ShopSession.blocks(run, inst.uid):     # QA-Shop-Eat：没付钱的不能吃
 		return false

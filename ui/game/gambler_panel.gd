@@ -1,5 +1,5 @@
 ## ROLE-GAMBLER-01 赌徒的下注窗：地图上（开局、每手结算后）与搜索点「再搜」之前共用一块。
-## 一页看完：玩法 → 方向（赌赶路是目的地）→ 押金币还是押体力 → 猜中赚多少、猜错赔多少。默认停在上一手的玩法、方向和金额，按一下就继续。
+## 一页看完：玩法 → 方向（赌赶路是目的地）→ 押金币、体力还是道具（在背包棋盘上点选）→ 猜中赚多少、猜错赔多少。默认停在上一手的玩法、方向和金额，按一下就继续。
 class_name GamblerPanel
 extends VBoxContainer
 
@@ -16,16 +16,21 @@ const KEY := Vector2(262, 54)
 const GAME_KEY := Vector2(172, 54)
 ## 头一手默认押多少（不够就全押）
 const FIRST_STAKE := 10
+## 选道具的棋盘最多占多高
+const BOARD_H := 300.0
 
 var flow: GameFlow = null
 var game := ""
 var side := ""
 var stake := 0
-## 押金币还是体力
+## 押金币、体力还是道具
 var kind := T.COIN
+## 押道具时选中的编号
+var picks: Array[int] = []
 
 var _cap := 0
 var _hearts := 0
+var _items: Array[int] = []
 ## 能不能到地图上看（搜索点里开的窗没有地图）
 var _can_look := false
 ## 站在哪个搜索点上要接着搜；null = 在地图上选
@@ -34,6 +39,11 @@ var _game_keys := {}
 var _sides: HBoxContainer
 var _side_keys := {}
 var _kind_keys := {}
+var _stake_line: HBoxContainer
+var _board: InventoryView
+var _board_box: VBoxContainer
+var _pick_word: Label
+var _pick_say := ""
 var _stake_word: Label
 var _what: Label
 var _slider: StoneSlider
@@ -53,11 +63,17 @@ func _init(p_flow: GameFlow, p_can_look: bool = false) -> void:
 	var open := T.games(run)
 	var last: Dictionary = T.state(run).get("last", {})
 	_hearts = T.heart_cap(run)
+	_items = T.Items.open_items(run, T.state(run))
 	kind = String(last.get("kind", T.COIN))
 	if most(kind) == 0:
-		kind = T.COIN if _cap > 0 or _hearts == 0 else T.HEART
+		kind = T.COIN if _cap > 0 else (T.HEART if _hearts > 0 else (T.ITEM if not _items.is_empty() else T.COIN))
 	stake = int(last.get("stake", 0)) if String(last.get("kind", T.COIN)) == kind else 0
 	stake = clampi(stake if stake > 0 else _first_stake(), mini(1, most(kind)), most(kind))     # 头一手、上一手是空押、换了一种押法
+	if kind == T.ITEM:
+		for uid in T.Items.uids_of(last):     # 上一手押的还在、还能押的先替玩家选上
+			if T.Items.check(run, T.state(run), picks + [uid]) == "":
+				picks.append(uid)
+		stake = picks.size()
 	var games := _row()
 	for g in [T.SEARCH, T.FIGHT, T.ROAD]:
 		var b := _key(UiText.t("bet." + g), pick_game.bind(g), GAME_KEY)
@@ -67,15 +83,15 @@ func _init(p_flow: GameFlow, p_can_look: bool = false) -> void:
 	_what = _text("", 15)
 	add_child(_what)
 	_sides = _row()
-	if _hearts > 0:
+	if _hearts > 0 or not _items.is_empty():
 		var kinds := _row()
-		for k in [T.COIN, T.HEART]:
-			var b := _key(UiText.t("bet.kind_" + k), pick_kind.bind(k))
-			b.disabled = most(k) == 0
+		for k in [T.COIN, T.HEART, T.ITEM]:
+			var b := _key(UiText.t("bet.kind_" + k), pick_kind.bind(k), GAME_KEY)
 			_kind_keys[k] = b
 			kinds.add_child(b)
-	if most(kind) > 0:
+	if _cap + _hearts > 0:
 		var line := UiTheme.hbox(12)
+		_stake_line = line
 		add_child(line)
 		_stake_word = UiTheme.make_label("", 16)
 		line.add_child(_stake_word)
@@ -86,6 +102,8 @@ func _init(p_flow: GameFlow, p_can_look: bool = false) -> void:
 		line.add_child(_slider)
 		_stepper = StoneStepper.new(func() -> void: set_stake(stake - 1), func() -> void: set_stake(stake + 1))
 		line.add_child(_stepper)
+	if not _items.is_empty():
+		_make_board()
 	_rows = LedgerRows.new()
 	add_child(_rows)
 	_note = _text("", 14)
@@ -110,11 +128,35 @@ func _row() -> HBoxContainer:
 
 
 func most(k: String) -> int:
-	return _hearts if k == T.HEART else _cap
+	match k:
+		T.HEART:
+			return _hearts
+		T.ITEM:
+			return _items.size()
+	return _cap
 
 
 func _first_stake() -> int:
 	return 1 if kind == T.HEART else FIRST_STAKE
+
+
+## 背包棋盘：点一下选上，再点一下取消；押不了的压暗
+func _make_board() -> void:
+	var run := flow.run
+	_board_box = UiTheme.vbox(6)
+	add_child(_board_box)
+	_pick_word = _text("", 14)
+	_board_box.add_child(_pick_word)
+	_board = InventoryView.make(run.board, null)
+	var edge := BoardFrame.box("player", false).content_margin_left * 2.0
+	_board.cell_px = floorf(minf((WIDTH - edge) / run.board.size.x, (BOARD_H - edge) / run.board.size.y))
+	_board.select_mode = true
+	_board.auto_tooltip = true
+	_board.dim_filter = func(inst: ItemInstance) -> bool: return inst.uid in _items
+	_board.item_picked.connect(func(_v: InventoryView, uid: int) -> void: pick_item(uid))
+	var frame := BoardFrame.wrap(_board, "player")
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_board_box.add_child(frame)
 
 
 func _key(text: String, handler: Callable, size_: Vector2 = KEY) -> Button:
@@ -174,8 +216,29 @@ func pick_side(s: String) -> void:
 func pick_kind(k: String) -> void:
 	if k != kind and most(k) > 0:
 		kind = k
-		stake = mini(_first_stake(), most(kind))
+		stake = picks.size() if k == T.ITEM else mini(_first_stake(), most(kind))
 	_sync_stake()
+	_refresh()
+
+
+## 点一件道具：选上或取消；押不了的说为什么
+func pick_item(uid: int) -> void:
+	var run := flow.run
+	var inst := run.board.get_item(uid)
+	if inst == null or run.board.acts_as_bag(inst.def):
+		return
+	_pick_say = ""
+	if uid in picks:
+		picks.erase(uid)
+	else:
+		var why := T.Items.refuse(run, T.state(run), inst)
+		if why == "":
+			why = T.Items.check(run, T.state(run), picks + [uid])
+		if why == "":
+			picks.append(uid)
+		else:
+			_pick_say = UiText.t("bet.item_" + why)
+	stake = picks.size()
 	_refresh()
 
 
@@ -188,7 +251,7 @@ func set_stake(v: int) -> void:
 func _sync_stake() -> void:
 	for k in _kind_keys:
 		(_kind_keys[k] as Button).set_pressed_no_signal(k == kind)
-	if _slider == null:
+	if _slider == null or kind == T.ITEM:
 		return
 	_stake_word.text = UiText.t("bet.stake_" + kind)
 	_slider.set_block_signals(true)
@@ -200,7 +263,7 @@ func _sync_stake() -> void:
 
 
 func confirm() -> void:
-	var why := flow.place_bet(game, side, stake, kind)
+	var why := flow.place_bet(game, side, stake, kind, picks if kind == T.ITEM else [])
 	if why == "":
 		placed.emit()
 		return
@@ -210,8 +273,29 @@ func confirm() -> void:
 
 func _refresh() -> void:
 	var run := flow.run
+	var taken := T.takes_items(run, game, side)
+	if kind == T.ITEM and not taken and _cap + _hearts > 0:
+		pick_kind(T.COIN if _cap > 0 else T.HEART)     # 这个方向不收道具：换回能押的
+		return
+	for k in _kind_keys:
+		var key := _kind_keys[k] as Button
+		key.disabled = most(k) == 0 or (k == T.ITEM and not taken)
+		key.tooltip_text = _closed_why() if k == T.ITEM and not taken else ""
+	if _board_box != null:
+		_board_box.visible = kind == T.ITEM and taken
+		_pick_word.text = _limit_line()
+		_board.selected.clear()
+		for uid in picks:
+			_board.selected[uid] = true
+		_board.queue_redraw()
+	if _stake_line != null:
+		_stake_line.visible = kind != T.ITEM
 	if _stepper != null:
 		_stepper.set_text(str(stake))
+	if _ok != null:
+		var empty := most(kind) == 0 and not T.items_open(run, game)
+		_ok.text = UiText.t("bet.ok_empty" if empty else "bet.ok")
+		_ok.disabled = not empty and (stake < 1 or (kind == T.ITEM and not taken))
 	_rows.clear()
 	_rows.visible = most(kind) > 0 or game == T.ROAD
 	if game == T.ROAD:
@@ -220,7 +304,12 @@ func _refresh() -> void:
 		_rows.add_row(UiText.t("bet.limit"), UiText.t("bet.steps") % int(to["limit"]))
 	var heart := T.heart_quote(run, stake) if kind == T.HEART else {}
 	var raw := float(heart.get("raw", -1.0))
-	if most(kind) > 0:
+	if kind == T.ITEM:
+		_rows.visible = taken or game == T.ROAD
+		if taken:
+			_rows.add_row(UiText.t("bet.net_item"), UiText.t("bet.item_win"))
+			_rows.add_row(UiText.t("bet.loss"), UiText.t("bet.item_loss") % stake if stake > 0 else UiText.t("bet.item_none"))
+	elif most(kind) > 0:
 		if game != T.SEARCH:
 			var net := int(heart.get("net", stake))
 			_rows.add_row(UiText.t("bet.net"), UiText.t("bet.net_value") % (T.road_net(run, net) if game == T.ROAD else net))
@@ -231,7 +320,13 @@ func _refresh() -> void:
 				_quote_row("bet.net_advanced" if q["advanced"] else "bet.net_plain", q)
 		_rows.add_row(UiText.t("bet.loss"), UiText.t("bet.loss_hearts" if kind == T.HEART else "bet.net_value") % stake)
 	var notes: Array[String] = []
-	if game == T.ROAD and most(kind) > 0:
+	if kind == T.ITEM and _pick_say != "":
+		notes.append(_pick_say)
+	if kind == T.ITEM and taken:
+		notes.append(UiText.t("bet.item_note"))
+	elif not taken and not _items.is_empty():
+		notes.append(_closed_why())
+	if game == T.ROAD and kind != T.ITEM and most(kind) > 0:
 		notes.append(UiText.t("bet.road_note") % [T.Road.NEAR, T.Road.NEAR + 1])
 	if kind == T.HEART:
 		var more: Array[String] = []
@@ -256,6 +351,21 @@ func _refresh() -> void:
 	_note.visible = not notes.is_empty()
 
 
+func _closed_why() -> String:
+	return UiText.t("bet.item_near" if game == T.ROAD else "bet.item_easy")
+
+
+## 「点选要押的道具，最多几件」；能押蓝的、紫的再写各几件
+func _limit_line() -> String:
+	var top := T.Items.limits(flow.run)
+	var more := ""
+	if int(top["purple"]) > 0:
+		more = UiText.t("bet.pick_high") % [int(top["blue"]), int(top["purple"])]
+	elif int(top["blue"]) > 0:
+		more = UiText.t("bet.pick_blue") % int(top["blue"])
+	return UiText.t("bet.pick") % [int(top["item"]), more]
+
+
 func _quote_row(key: String, q: Dictionary) -> void:
 	if float(q.get("p", 0.0)) <= 0.0:
 		_rows.add_row(UiText.t(key), UiText.t("bet.never"))
@@ -278,7 +388,7 @@ static func hand_line(run: RunState) -> String:
 	elif s == T.LOW:
 		text = text % T.low_to(T.line10(run))
 	var n := int(h["stake"])
-	return UiText.t("bet.hand_hearts" if T.is_heart(h) else "bet.hand_stake") % [text, n] if n > 0 else UiText.t("bet.hand_empty") % text
+	return UiText.t("bet.hand_hearts" if T.is_heart(h) else ("bet.hand_items" if T.is_item(h) else "bet.hand_stake")) % [text, n] if n > 0 else UiText.t("bet.hand_empty") % text
 
 
 ## 上一手的结果，一行：发生了什么，赚了还是赔了
@@ -290,11 +400,18 @@ static func result_line(run: RunState) -> String:
 	var was := UiText.t("bet.was_" + String(r.get("fought", T.TIED)))
 	if String(r["game"]) == T.SEARCH:
 		was = UiText.t("bet.was_count") % int(r.get("count", 0))
+	if status == T.VOID:
+		was = UiText.t("bet.was_void")
 	elif String(r["game"]) == T.ROAD:
 		was = UiText.t("bet.was_road_" + status)
 	var n := int(r["stake"])
 	var got := UiText.t("bet.%s_empty" % status)
-	if T.is_heart(r):
+	if T.is_item(r):
+		if status == T.WON:
+			got = UiText.t("bet.won_items") % (r.get("prizes", []) as Array).size()
+		elif status in [T.LOST, T.TIED]:
+			got = UiText.t("bet.%s_items" % status) % n
+	elif T.is_heart(r):
 		if status == T.WON:
 			got = UiText.t("bet.won") % int(r["back"])
 		elif status == T.LOST:
@@ -312,13 +429,21 @@ static func search_label(run: RunState, node: MapNode, text: String) -> String:
 	var q := T.quote(run, node, T.searched(node), String(h["side"]), int(h["stake"]), float(h.get("raw", -1.0)))
 	if q.is_empty():
 		return text
+	if T.is_item(h):
+		return UiText.t("bet.option_easy") % text if T.too_easy(q) else UiText.t("bet.option_item") % [text, int(h["stake"])]
 	return UiText.t("bet.option") % [text, int(q["net"])] if float(q["p"]) > 0.0 else UiText.t("bet.option_never") % text
 
 
 ## 现在撤离会输掉多少金币（判定过、只等兑付的不算）
 static func at_risk(run: RunState) -> int:
 	var h := T.hand(run)
-	return 0 if h.is_empty() or T.ready(run) or T.is_heart(h) else int(h["stake"])
+	return 0 if h.is_empty() or T.ready(run) or T.is_heart(h) or T.is_item(h) else int(h["stake"])
+
+
+## 现在撤离会输掉几件道具
+static func items_at_risk(run: RunState) -> int:
+	var h := T.hand(run)
+	return int(h["stake"]) if T.is_item(h) and not T.ready(run) else 0
 
 
 ## 现在撤离会输掉几点体力
