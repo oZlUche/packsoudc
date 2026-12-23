@@ -1060,10 +1060,30 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
+	if character.id == &"collector":
+		return collector_unlocked()
 	if character.id != &"gardener":
 		return true
 	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
 	return facility_open(&"nursery") and meta.nursery.seq > 0
+
+
+## ROLE-COLLECTOR-01（docs/plans/2026-12-19-collector.md 开局表「解锁」一行）：图鉴开放（教程走完）且实际带出过两种普通物品。
+## 读图鉴计数，旧记录直接追认
+const COLLECTOR_COMMON_KINDS := 2
+
+
+func collector_unlocked() -> bool:
+	if meta == null or items == null or not tutorials_done():
+		return false
+	var kinds := 0
+	for key in meta.codex:
+		var def := items.get_def(StringName(String(key)))
+		if def != null and def.rarity == 0 and not def.is_bag and int(meta.codex[key]) > 0:
+			kinds += 1
+			if kinds >= COLLECTOR_COMMON_KINDS:
+				return true
+	return false
 
 
 ## 098：读不出来、已经备份下来的那一句（没发生过返回空）。读取存档屏与主菜单各显示一次
@@ -3601,7 +3621,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"collector"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)

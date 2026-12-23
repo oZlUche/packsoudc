@@ -241,6 +241,8 @@ var earth_events: Dictionary = {}
 var earth_trial: Dictionary = {}
 ## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
 var earth_pref: Dictionary = {}
+## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
+var exhibit: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -563,6 +565,8 @@ func _arrived_again(id: int) -> void:
 
 
 func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
+	if character_id == &"collector":
+		preload("res://core/run/roles/collector_exhibit.gd").arrive(self, intent)
 	if character_id == &"brutus":
 		preload("res://core/run/brutus_road.gd").arrive(self, intent, fresh)
 	elif character_id == &"astrologer":
@@ -582,6 +586,8 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
 ## 有猎手够得着（开打前的事件屏排上了）就挂起这次进点，等那一场了结后 [method resume_arrival] 接着进；输给驱逐档的取消（视为没进）
 func _arrival_gate(_intent: MoveIntent, _first_visit: bool) -> bool:
+	if character_id == &"collector":
+		preload("res://core/run/roles/collector_exhibit.gd").lock(self)     # 发起移动时锁定柜内清单；挂起后挪物不改这一趟
 	if hunters == null:
 		return false
 	hunters.on_player_step()
@@ -2351,6 +2357,8 @@ func to_dict() -> Dictionary:
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
+	if not exhibit.is_empty():
+		out["exhibit"] = exhibit.duplicate(true)
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if not earth_events.is_empty():
@@ -2797,6 +2805,7 @@ static func from_dict(
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
 	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
+	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample

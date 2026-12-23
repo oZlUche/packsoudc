@@ -86,6 +86,8 @@ var _field_rest_button: Button = null
 var _field_rest_preview: Dictionary = {}
 
 
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
+
 func open(payload: Dictionary) -> void:
 	_run = flow.run
 	if _run.sign_node >= 0:
@@ -770,11 +772,25 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("map.row_fee"), UiText.t("map.row_fee_value") % fee + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
 	var carried := 0
 	var carried_value := 0
+	var close := {}
+	if Exhibit.is_collector(_run):     # ROLE-COLLECTOR-01：先把交给收藏家的分出来，带回那行不再算它们
+		close = Exhibit.close_out(_run.board, maxi(0, _run.wallet.balance - maxi(0, fee)))
 	for inst in _run.board.items():
+		if (close.get("delivered", []) as Array).has((inst as ItemInstance).uid):
+			continue
 		carried += 1
 		carried_value += ItemValue.of((inst as ItemInstance).def)
 	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
-	ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
+	if not close.is_empty():
+		var given := (close.delivered as Array).size()
+		if given > 0:
+			ledger.add_row(UiText.pick({"zh": "展柜交给收藏家", "en": "Case goes to the Collector"}),
+				UiText.tn("map.row_items", given) % [given, int(close.total), ""], UiPalette.STAMINA)
+			ledger.add_row(UiText.pick({"zh": "闭展拍卖进营地", "en": "Closing sale to camp"}), UiText.t("map.row_coin_value") % int(close.auction))
+		ledger.add_row(UiText.pick({"zh": "收藏家分走一半", "en": "Collector's half"}), UiText.t("map.row_coin_value") % int(close.collector))
+		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % int(close.player))
+	else:
+		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
 	var left := _run.storage.item_count()
 	if left > 0:
 		var left_value := 0

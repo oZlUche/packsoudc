@@ -86,6 +86,12 @@ var safe_net: int = 0
 var insight: int = 0
 ## 320 A9：撤离时清掉了几件道具的侵蚀
 var erosion_cleared: int = 0
+## ROLE-COLLECTOR-01 闭展（只在收藏家成功撤离时有）：交给收藏家的展品 uid、交付总值、拍卖进营地的金币、收藏家分走的钱。
+## 拍卖款不再分账；[member balance] 已是分账后玩家那一半
+var exhibit_delivered: Array = []
+var exhibit_total: int = 0
+var exhibit_auction: int = 0
+var collector_cut: int = 0
 
 
 ## 结束了的一局才算得出账；没结束返回 null
@@ -198,6 +204,16 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		r.destinations[inst.uid] = record
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
+		if state.character_id == &"collector":
+			var close := preload("res://core/run/roles/collector_exhibit.gd").close_out(state.board, r.balance)
+			r.exhibit_delivered = close.delivered
+			r.exhibit_total = int(close.total)
+			r.exhibit_auction = int(close.auction)
+			r.collector_cut = int(close.collector)
+			r.balance = int(close.player)
+			for uid in r.exhibit_delivered:
+				if r.destinations.has(uid):
+					r.destinations[uid]["target"] = "delivered"     # 交给收藏家：不进带回棋盘、仓库、托付
 		for inst in state.board.items():
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":
@@ -286,6 +302,8 @@ func to_dict() -> Dictionary:
 	if shop_refreshes > 0:
 		d["shop_refreshes"] = shop_refreshes
 		d["shop_refresh_coins"] = shop_refresh_coins
+	if not exhibit_delivered.is_empty() or collector_cut > 0:
+		d["exhibit"] = {"items": exhibit_delivered.size(), "total": exhibit_total, "auction": exhibit_auction, "collector": collector_cut}
 	return d
 
 
