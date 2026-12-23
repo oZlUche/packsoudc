@@ -1,6 +1,6 @@
 extends RefCounted
 
-const GearBuckle = preload("res://core/run/gear_buckle.gd")
+const GearBuckle = preload("res://core/inventory/gear_buckle.gd")
 const BagGeometry = preload("res://core/inventory/bag_geometry.gd")
 const GearExpandTest = preload("res://tests/run/test_move_75.gd")
 

@@ -2,6 +2,7 @@ extends RefCounted
 
 const TestFight70 = preload("res://tests/run/test_fight_70.gd")
 const BrutusToss = preload("res://core/battle/brutus_toss.gd")
+const BrutusRoad = preload("res://core/run/brutus_road.gd")
 
 static func run_card(t: TestCase) -> void:
 	t.begin("布鲁图斯03P5 信手投掷及连抛")
@@ -61,7 +62,7 @@ static func run_card(t: TestCase) -> void:
 	var r_no_goods := TestFight70._run(no_goods_attacker, no_goods_target, 20.0)
 	t.eq(r_no_goods.winner, -1, "无货时不产生投掷伤害")
 
-	var compiled_empty := BrutusToss.compile(RunState.new(), 5)
+	var compiled_empty := BrutusRoad.toss_spec(RunState.new(), 5)
 	t.check(compiled_empty is Dictionary, "无货 compile 返回字典")
 	var compiled_items: Array = compiled_empty.get("items", [])
 	t.eq(compiled_items.size(), 0, "无货 compile 快照为空")
@@ -87,5 +88,5 @@ static func run_snapshot_order(t: TestCase) -> void:
 		ore.def.weight = 9 if ids.size() == 3 else 6
 		t.check(run.board.place(ore, p), "装入矿石")
 		ids.append(ore.uid)
-	var snapshot := BrutusToss.compile(run, 0)
+	var snapshot := BrutusRoad.toss_spec(run, 0)
 	t.eq(snapshot.items.map(func(entry): return entry.uid), [ids[3],ids[2],ids[1],ids[0]], "重者先，等重按行列")

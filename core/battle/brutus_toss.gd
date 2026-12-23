@@ -3,42 +3,6 @@ extends RefCounted
 const INTERVAL := 4 * StatMath.ONE
 const MAX_CHAIN_LEVEL := 5
 
-static func compile(run: RunState, layers: int) -> Dictionary:
-	var out := {"layers": clampi(layers, 0, MAX_CHAIN_LEVEL), "items": []}
-	if run == null:
-		return out
-	var board = run.board
-	if board == null:
-		return out
-	var candidates: Array = []
-	var index := 0
-	for inst: ItemInstance in board.items():
-		if not preload("res://core/run/brutus_road.gd")._is_cargo(run, inst):
-			index += 1
-			continue
-		var weight := int(ItemWeight.of(inst.def))
-		candidates.append({
-			"uid": inst.uid,
-			"weight": weight,
-			"index": index,
-			"x": inst.origin.x,
-			"y": inst.origin.y,
-		})
-		index += 1
-	candidates.sort_custom(func(a, b):
-		if int(a["weight"]) != int(b["weight"]):
-			return int(a["weight"]) > int(b["weight"])
-		if int(a["y"]) != int(b["y"]):
-			return int(a["y"]) < int(b["y"])
-		if int(a["x"]) != int(b["x"]):
-			return int(a["x"]) < int(b["x"])
-		return int(a["index"]) < int(b["index"])
-	)
-	var items: Array = []
-	for c in candidates:
-		items.append({"uid": int(c["uid"]), "weight": int(c["weight"])})
-	out["items"] = items
-	return out
 
 static func next_due(ctx: BattleContext) -> int:
 	if ctx == null:
