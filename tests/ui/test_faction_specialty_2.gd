@@ -234,7 +234,7 @@ static func frame_pilgrim_entry(t: TestCase, root: Window) -> void:
 	t.eq(Pantheon.choice(game.flow.meta), &"", "不奉神")
 	t.check(setup.specialty_why(&"pantheon", &"") != "", "选不了")
 	setup.open_bar(setup.BAR_SPECIALTY)
-	t.check(setup._spec_picker.find_child("Spec_pantheon", false, false) != null, "有神坛的图：列着")
+	t.check(setup._spec_picker.find_child("Spec_pantheon", true, false) != null, "有神坛的图：列着")
 	var g := MapGraph.new()
 	var node := MapNode.new()
 	node.id = 1
@@ -247,7 +247,7 @@ static func frame_pilgrim_entry(t: TestCase, root: Window) -> void:
 	var p := SpecialtyPicker.new()
 	root.add_child(p)
 	p.show_choice(game.flow.meta.commissions, &"", &"", func(_f: StringName, _p: StringName) -> String: return "", func(_f: StringName) -> bool: return true)
-	t.check(p.find_child("Spec_pantheon", false, false) == null, "选择栏照着不列")
+	t.check(p.find_child("Spec_pantheon", true, false) == null, "选择栏照着不列")
 	p.queue_free()
 	F._close(game)
 #endregion

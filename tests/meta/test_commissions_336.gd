@@ -93,7 +93,7 @@ static func run_tiers(t: TestCase) -> void:
 	t.eq(Commissions.rep_to_next(book, f), 7, "18 到 25 还差 7")
 	book.rep["legion"] = 130
 	t.eq(Commissions.rep_to_next(book, f), 0, "后勤部队过了最后一个节点：0（389 第 2 条：之后照涨，不给东西）")
-	t.eq(Commissions.crossed(f, 5, 30).map(func(n: Dictionary) -> String: return String(n["id"])), ["inquiry", "finale", "specialty"], "从 5 涨到 30 跨过三个（25 多了专精）")
+	t.eq(Commissions.crossed(f, 5, 30).map(func(n: Dictionary) -> String: return String(n["id"])), ["inquiry", "finale", "specialty"], "从 5 涨到 30 跨过三个（25 的专精）")
 	var p := FactionDef.new()     # 396 起数据里没有占位节点了：拿一份现搭的查
 	p.id = &"t_ph"
 	var ph := {"id": "ph", "rep": 40, "kind": "open", "effect": "", "placeholder": true}

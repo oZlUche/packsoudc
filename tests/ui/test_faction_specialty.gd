@@ -5,6 +5,7 @@ extends RefCounted
 
 const GAME := "res://ui/game/game.tscn"
 const Support := preload("res://tests/run/flow_support.gd")
+const C355 := preload("res://tests/meta/test_canteen_355.gd")
 const PREFIX := "faction_spec"
 
 
@@ -99,8 +100,8 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	t.check(setup.bar(setup.BAR_SPECIALTY).visible, "有一方到了：出现")
 	setup.open_bar(setup.BAR_SPECIALTY)
 	var picker: SpecialtyPicker = setup._spec_picker
-	t.check(picker.find_child("Spec_legion", false, false) != null and picker.find_child("Spec_cartographers", false, false) != null, "两张卡")
-	t.check(picker.find_child("Spec_greylamp", false, false) == null, "9 声望的不列")
+	t.check(picker.find_child("Spec_legion", true, false) != null and picker.find_child("Spec_cartographers", true, false) != null, "两张卡")
+	t.check(picker.find_child("Spec_greylamp", true, false) == null, "9 声望的不列")
 	t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"legion")), Specialties.TRIAL, "10 声望 = 试用")
 	t.eq(Specialties.status(flow.meta.commissions, Commissions.faction(&"cartographers")), Specialties.OPEN, "25 声望 = 常驻")
 	t.check(not setup.choose_specialty(&"greylamp"), "声望不够选不上")
@@ -116,6 +117,21 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 	setup.cancel()
 	t.eq(_count(flow, &"legion_toolbox"), 0, "返回基地：仓库里没有箱子")
 	t.check(flow.meta.commissions.trials.is_empty() and flow.meta.commissions.last_specialty.is_empty(), "没出征：试用还在")
+	_close(game)
+
+
+static func frame_four_bars(t: TestCase, root: Window) -> void:
+	t.begin("FACTION-01 · 食物、信仰、专精、角色四条都在：展开哪一条都不出屏")
+	var game = _game(root, {"legion": 10, "cartographers": 25, "greylamp": 25})
+	C355._open(game.flow)
+	game.flow.meta.commissions.arrived[String(Pantheon.FACTION)] = 0
+	var setup = _setup(game)
+	var design_h := float(ProjectSettings.get_setting("display/window/size/viewport_height", 1000))
+	var top: float = setup.PAGE_MARGIN + setup._title.get_parent().get_combined_minimum_size().y + setup.PAGE_SEP
+	for id in [setup.BAR_CHARACTER, setup.BAR_MEAL, setup.BAR_FAITH, setup.BAR_SPECIALTY]:
+		t.check(setup.open_bar(id), "%s 在" % id)
+		var h: float = (setup._bar_col as Control).get_combined_minimum_size().y
+		t.check(top + h <= design_h - 36.0, "%s 展开：不出屏（%.0f ≤ %.0f）" % [id, top + h, design_h - 36.0])
 	_close(game)
 
 
