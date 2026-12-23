@@ -111,9 +111,9 @@ func _build_inside() -> void:
 func _melt_keys(row: HFlowContainer) -> void:
 	var fuel := IceRoad.fuel(_run)
 	if fuel.is_empty():
-		_key(row, "Melt", UiText.pick({"zh": "烤化它（要一件木料或布料）", "en": "Thaw it (needs a piece of wood or cloth)"}), &"melt", 0, UiPalette.Tier.PRIMARY).disabled = true
+		_key(row, "Melt", UiText.pick({"zh": "烤化它（要一件木料或布料）", "en": "Thaw it (needs a piece of wood or cloth)"}), &"melt", 0, UiPalette.Tier.SECONDARY).disabled = true
 	for inst in fuel:
-		var b := _key(row, "Melt_%s" % inst.def.id, UiText.pick({"zh": "烤化它：%s ×1", "en": "Thaw it: %s ×1"}) % Names.of(inst.def), &"melt", inst.uid, UiPalette.Tier.PRIMARY)
+		var b := _key(row, "Melt_%s" % inst.def.id, UiText.pick({"zh": "烤化它：%s ×1", "en": "Thaw it: %s ×1"}) % Names.of(inst.def), &"melt", inst.uid, UiPalette.Tier.SECONDARY)
 		b.icon = ItemPainter.art_of(inst.def, 32.0)
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 32)
