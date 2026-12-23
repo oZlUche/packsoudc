@@ -344,6 +344,7 @@ func _on_run_changed(state: RunState) -> void:
 		if line == "" and packs != null:
 			line = packs.tip_line(inst)
 		return line if line != "" else (kits.tip_line(inst) if kits != null else "")
+	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
 
 

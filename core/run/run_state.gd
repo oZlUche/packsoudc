@@ -1308,6 +1308,7 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 		spec.breakers[RuleBreakers.HEAVY] = RuleBreakers.heavy_pct(carry_weight(), carry_capacity())
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
+		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
@@ -1354,6 +1355,8 @@ static func battle_summary(result: BattleResult, won: bool, p_board: GridInvento
 				if e.side == 0 and String(e.payload.get("effect", "")) == SkillMomentum.MECHANIC:
 					var mech2: Dictionary = out["mechanic"]
 					var k := String(e.payload.get("key", ""))
+					if k == String(HundredArms.HIT):     # 百器叠的那一层不算神明行为
+						mech2[String(SkillMomentum.BUFF_ID)] = int(mech2.get(String(SkillMomentum.BUFF_ID), 0)) - 1
 					mech2[k] = int(mech2.get(k, 0)) + int(e.payload.get("count", 1))     # 大地：一次写几件
 			BattleEvent.ITEM_FIRED:
 				if e.side == 0:

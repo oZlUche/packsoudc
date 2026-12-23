@@ -747,7 +747,10 @@
     "god_skill_fist": {
       "kind": "god",
       "god": "skill",
-      "qual": true
+      "qual": true,
+      "excludes": [
+        "god_skill_hundred"
+      ]
     },
     "god_skill_fist_up": {
       "kind": "god",
@@ -856,6 +859,21 @@
     "god_skill_see": {
       "kind": "god",
       "god": "skill"
+    },
+    "god_skill_hundred": {
+      "kind": "god",
+      "god": "skill",
+      "qual": true,
+      "when": "skill_hundred",
+      "excludes": [
+        "god_skill_fist"
+      ]
+    },
+    "god_skill_hundred_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.7,
+      "upgrade_of": "god_skill_hundred"
     },
     "god_skill_fist_edge": {
       "kind": "god",

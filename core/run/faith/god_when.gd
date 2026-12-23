@@ -15,6 +15,8 @@ const GAMBLER_HIGH := &"gambler_high"
 const CASE_COLUMN := &"collector_column"
 const CASE_ROW := &"collector_row"
 const CollectorCase := preload("res://core/run/roles/collector_case.gd")
+## SKILL-HUNDRED-01【百器成招】：棋盘上有东西能拿来出招
+const SKILL_HUNDRED := &"skill_hundred"
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 
 
@@ -34,4 +36,6 @@ static func met(key: StringName, lv: LevelModule) -> bool:
 			return CollectorCase.can_grow(lv.run_state(), false)
 		CASE_ROW:
 			return CollectorCase.can_grow(lv.run_state(), true)
+		SKILL_HUNDRED:
+			return SkillHundredPerk.ready_for(lv.run_state())
 	return false
