@@ -30,6 +30,7 @@ static func _play(t: TestCase, game: Variant, lv: LevelModule) -> void:
 		return
 	var rows := Bundle.sort_preview(f.run)
 	var first := _card_body(game, lv, index)
+	t.check(first.contains("20 → 30"), "非随机来源白色金属扣件入档")
 	t.check(not rows.is_empty(), "本趟存在可用零件品质档")
 	for row: Dictionary in rows:
 		t.check(first.contains("%d → %d" % [row.before, row.after]), "牌面显示选前及选后容量")

@@ -50,7 +50,7 @@ static func sort_preview(run: RunState) -> Array[Dictionary]:
 	if level_module == null or level_module.paused or not level_module.eligible(&"card_scavenger_sort"):
 		return rows
 	var tiers: Dictionary = {}
-	for id in run.items.ids():
+	for id in run.items.ids(true):
 		var candidate := run.items.get_def(id)
 		if candidate == null or candidate.rarity < 0 or candidate.rarity > 5:
 			continue
