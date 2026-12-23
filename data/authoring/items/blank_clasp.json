@@ -1,0 +1,32 @@
+{
+  "id": "blank_clasp",
+  "display_name": "留白扣",
+  "display_names": {
+    "en": "Blank Clasp"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth",
+  "weapon_auras": [
+    {
+      "who": "self",
+      "per": "empty_side",
+      "mods": [
+        {
+          "stat": "regen_stamina",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

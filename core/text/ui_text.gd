@@ -2548,6 +2548,13 @@ const TEXT := {
 	"cost.per_battle": {"zh": "每场最多 %d 次", "en": "at most %d times per battle"},
 	"aura.weapons": {"zh": "你的全部武器", "en": "All your weapons"},
 	"aura.arcane": {"zh": "你的法杖和带元素的武器", "en": "Your staves and elemental weapons"},
+	"aura.per_material": {"zh": "棋盘上每有一种不同的材质", "en": "For each different material on the Board"},
+	"aura.per_empty_side": {"zh": "上下左右每空一格", "en": "For each empty cell beside it"},
+	"aura.now_material": {"zh": "（现在 %d 种，%s）", "en": " (now %d: %s)"},
+	"aura.now_empty_side": {"zh": "（现在 %d 格，%s）", "en": " (now %d: %s)"},
+	"fx.stagger_weapons": {"zh": "对手的全部武器停 %s 秒", "en": "all of the opponent's weapons stall for %ss"},
+	"log.stagger_weapons": {"zh": "%s的%s响了，%s的武器停了 %s 秒", "en": "%s: %s rings. %s: weapons stall for %ss"},
+	"gloss.weapons_only": {"zh": "武器%s", "en": "Weapon %s"},
 	# —— 221 F5a：rule triggers ——
 	"trig.hit_taken": {"zh": "受到攻击时", "en": "When hit"},
 	"trig.hit_dealt": {"zh": "攻击命中时", "en": "When an attack hits"},
@@ -2780,6 +2787,8 @@ const TEXT := {
 	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
+	"tip.need_same_tempo": {"zh": "两边各挨着一件武器，而且原本的出手间隔相差不到 0.3 秒时，两件都%s", "en": "With a weapon on each side whose base intervals differ by less than 0.3s, both gain %s"},
+	"tip.need_same_name": {"zh": "两头各挨着一件同名武器时，两件都%s", "en": "With the same weapon at each end, both gain %s"},
 	"tip.adj_next_to": {"zh": "挨着%s时", "en": "Next to %s:"},
 	"tip.adj_per_next": {"zh": "每挨着一件%s", "en": "Per adjacent %s:"},
 	"tip.adj_feed": {"zh": "装进%s：\n%s", "en": "In %s:\n%s"},

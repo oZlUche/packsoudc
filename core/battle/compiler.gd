@@ -331,9 +331,9 @@ static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dorma
 			continue
 		for aura in inst.def.weapon_auras:
 			for item in spec.items:
-				if aura != null and aura.fits(item):
+				if aura != null and aura.fits(item, giver.source_uid):
 					for mod in aura.mods:
-						mod.apply_to(item.stats, 1)
+						mod.apply_to(item.stats, aura.times(board, giver.source_uid))
 
 
 ## 第 7 步：按件修饰。逐条按下标顺序 —— 随机挑选的种子里带着下标，所以两条都挑 3 把时挑的不是同一批
@@ -526,6 +526,8 @@ static func _apply_adjacency(
 			)
 			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
 				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
+			if not profile.grant_met(board, receivers):     # TRINKET-01：两头得凑成一对才给
+				receivers = [] as Array[int]
 			receivers.erase(without)     # 名额不让给别人：它只走开几秒
 			for other in receivers:
 				if not stats.has(other):

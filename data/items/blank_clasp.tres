@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_cc2xq"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_n4uly"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_ujf5y"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_7glro"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_rjnvt"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_0jkba"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="7_ga1fu"]
+
+[sub_resource type="Resource" id="Resource_b8jey"]
+script = ExtResource("6_0jkba")
+
+[sub_resource type="Resource" id="Resource_8v6j3"]
+script = ExtResource("2_n4uly")
+stat = &"regen_stamina"
+amount = 1.0
+
+[sub_resource type="Resource" id="Resource_qivct"]
+script = ExtResource("7_ga1fu")
+who = "self"
+per = "empty_side"
+mods = Array[ExtResource("2_n4uly")]([SubResource("Resource_8v6j3")])
+
+[resource]
+script = ExtResource("5_rjnvt")
+id = &"blank_clasp"
+display_name = "留白扣"
+display_names = {
+"en": "Blank Clasp"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_b8jey")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "cloth"
+weapon_auras = Array[ExtResource("7_ga1fu")]([SubResource("Resource_qivct")])
