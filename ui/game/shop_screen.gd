@@ -32,6 +32,7 @@ var _services_btn: Button = null
 ## COLLECTOR-06：私人商店的【投资】键与【定向进货】的选择
 const Invest := preload("res://core/run/roles/collector_invest.gd")
 var _invest_btn: Button = null
+var _quote_btn: Button = null
 var _order_btn: Button = null
 var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
@@ -127,6 +128,13 @@ func open(payload: Dictionary) -> void:
 		_invest_btn.name = "InvestKey"
 		_invest_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_invest_btn)
+	var quote := RouteQuoteModule.of(flow.run) if flow != null and flow.run != null else null
+	if quote != null and quote.can_ask():     # ENVOY-01 沿途报价：头一家店问一次
+		_quote_btn = ScrollKey.make(UiText.t("quote.key"), ask_quote)
+		_quote_btn.name = "QuoteKey"
+		_quote_btn.tooltip_text = UiText.t("quote.tip")
+		_quote_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_quote_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -213,6 +221,22 @@ func _bottom_hold(c: Control) -> Control:
 func sell_hint() -> String:
 	var here := _session.rules.shop_sell_ratio if _session != null and _session.rules != null else 0.5
 	return UiText.t("shop.sell_hint") % [UiText.tenths(here), UiText.tenths(flow.sell_ratio())]
+
+
+## 问到的那句挂多久
+const QUOTE_SEC := 8.0
+
+
+## ENVOY-01：打听最近的另一家店在卖哪一类。问过收起，地图上那家店下面写着
+func ask_quote() -> String:
+	var quote := RouteQuoteModule.of(flow.run)
+	var said := quote.ask() if quote != null else ""
+	if said != "":
+		_quote_btn.visible = false
+		notice_layer().dismiss(UiText.t("shop.first_visit"))     # 头一回进店那句还挂着，让位
+		notice_layer().push(said, false, notice_cap(), notice_beside(), notice_top(), QUOTE_SEC)
+		flow.save()
+	return said
 
 
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）

@@ -11,10 +11,13 @@ extends RefCounted
 const TRACK := &"track"
 const CAMP := &"camp"
 const DEN := &"den"
+## ENVOY-01：遗骸（取实物或拓印）、证词里说的地方。各标一处，办完才收；走开了还能回来
+const RELIC := &"relic"
+const SITE := &"site"
 ## 和歇脚处一起标出来的线索（看不看随玩家）
 const CLUE := &"clue"
 ## 要标点的目标 → 标哪一种
-const GOALS := {&"visit_tracks": TRACK, &"pick_camp": CAMP, &"wild_family": DEN}
+const GOALS := {&"visit_tracks": TRACK, &"pick_camp": CAMP, &"wild_family": DEN, &"testify": RELIC, &"verify": SITE}
 const DEN_EVENT := &"hunters_den"
 ## 足迹比要做的多标几个
 const SPARE := 1
@@ -62,7 +65,7 @@ func refresh() -> bool:
 	var before := marks.duplicate(true)
 	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
 	for goal: StringName in GOALS:
-		_fill(run, GOALS[goal], mod.waiting(goal), dist)
+		_fill(run, GOALS[goal], mod.open_cases(goal), dist)
 	return before != marks
 
 
@@ -70,7 +73,7 @@ func _fill(run: RunState, kind: StringName, wanted: Array, dist: Dictionary) -> 
 	var here := run.travel.current_id
 	var live := marks.filter(func(m: Dictionary) -> bool:
 		var at_ := int(m["node"])
-		return (m["kind"] == String(kind) or (kind == CAMP and m["kind"] == String(CLUE))) and dist.has(at_) and (at_ != here if kind != DEN else not run.map.get_node(at_).is_visited()))     # 站在母兽跟前、还没选的先留着
+		return (m["kind"] == String(kind) or (kind == CAMP and m["kind"] == String(CLUE))) and dist.has(at_) and (kind in [RELIC, SITE] or at_ != here if kind != DEN else not run.map.get_node(at_).is_visited()))     # 站在母兽跟前、还没选的先留着
 	var rest := marks.filter(func(m: Dictionary) -> bool: return m["kind"] != String(kind) and not (kind == CAMP and m["kind"] == String(CLUE)))
 	if wanted.is_empty():
 		marks.assign(rest)
@@ -98,6 +101,9 @@ func _fill(run: RunState, kind: StringName, wanted: Array, dist: Dictionary) -> 
 					clues = found.size()
 		DEN:
 			if live.is_empty() and prey(run) != null:
+				live = _place(run, kind, 1, dist, rest)
+		RELIC, SITE:
+			if live.is_empty():
 				live = _place(run, kind, 1, dist, rest)
 	marks.assign(rest + live)
 

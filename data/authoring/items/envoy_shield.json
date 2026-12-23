@@ -1,0 +1,19 @@
+{
+  "id": "envoy_shield",
+  "display_name": "旧盾",
+  "display_names": {
+    "en": "Old Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "tags": [
+    "commission"
+  ],
+  "material": "wood"
+}
