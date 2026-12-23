@@ -3588,7 +3588,7 @@ const TEXT := {
 	"spec.no_target": {"zh": "这张图没有%s", "en": "No %s on this map"},
 	"spec.no_ration": {"zh": "背包里没有能封存的口粮", "en": "No ration in the pack to seal"},
 	"spec.no_room": {"zh": "借来的东西放不下，先腾出位子", "en": "No room for the loaned item. Free some cells"},
-	"spec.ration_kept": {"zh": "封存的口粮", "en": "Sealed ration"},
+	"spec.ration_kept": {"zh": "封存", "en": "Sealed"},
 	"spec.ration_tip": {"zh": "第一次到休息点时，可以交给伤员换一句路", "en": "At the first rest spot, give it to the wounded for directions"},
 	"spec.hint_name": {"zh": "最近的%s", "en": "Nearest %s"},
 	"spec.hint_side": {"zh": "%s，%d 步", "en": "%s, %d steps"},
