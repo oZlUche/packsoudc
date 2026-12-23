@@ -41,7 +41,7 @@ static func run_no_random_source(t: TestCase) -> void:
 		var d := db.get_def(id)
 		if d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
-	t.eq(ids.size(), 41, "41 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + 四角色的 11 件：借件 5（含收藏家展示柜）、破烂摊废品 3、拆解零件 2、投射背包 1）")
+	t.eq(ids.size(), 42, "42 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + 四角色的 11 件：借件 5（含收藏家展示柜）、破烂摊废品 3、拆解零件 2、投射背包 1，加试借经尺 1）")
 	var pool := db.ids()
 	var codex := db.ids(true)
 	t.check(ids.all(func(id: String) -> bool: return not pool.has(StringName(id)) and codex.has(StringName(id))), "生成池里没有、图鉴照列")
