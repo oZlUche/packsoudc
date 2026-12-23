@@ -191,7 +191,10 @@
     "event_clock_pinned": 1,
     "event_clock_vendor": 1,
     "event_clock_lockers": 1,
-    "event_clock_windup": 1
+    "event_clock_windup": 1,
+    "event_ruin_well": 1,
+    "event_ruin_toll": 1,
+    "event_ruin_armor": 1
   },
   "search_kinds": {
     "mine": {
