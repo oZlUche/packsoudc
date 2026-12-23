@@ -46,10 +46,10 @@
       "requires": [
         {
           "type": "has_item",
+          "takeable": true,
           "tags": [
             "food"
-          ],
-          "takeable": true
+          ]
         }
       ],
       "outcomes": [
