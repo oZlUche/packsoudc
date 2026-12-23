@@ -59,7 +59,6 @@ func _start(pts: int) -> bool:
 		_g.free()
 	_g = Formal.game(root, PREFIX)
 	_flow = _g.flow
-	_flow.settings.honor_preview = true
 	_flow.meta.coach_seen.append("god_pick")
 	_flow.meta.coach_seen.append("free_mode_map")
 	UiText.lang = lang

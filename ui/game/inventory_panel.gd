@@ -307,10 +307,10 @@ func _earth_note(inst: ItemInstance, from: ItemContainer, target: GridInventory,
 
 
 #region P07-L1-21 军功牌换位预览
-## 地图背包入口开（[method MapScreen.toggle_bag]，候选开关开着才叫）。复用原拖放：拿起、落点判断、松手、取消都不改
+## 地图背包入口开（[method MapScreen.toggle_bag] 每次开包都叫）。复用原拖放：拿起、落点判断、松手、取消都不改
 func enable_honor_preview() -> void:
-	if _honor_on or _drag == null or _run == null:
-		return
+	if _honor_on or _drag == null or _run == null or not P07MarcusHonorRun.applies(_run, true):
+		return     # 不是马库斯：背包照旧，什么也不接
 	_honor_on = true
 	_drag.grab_pending.connect(func(uid: int) -> void:
 		honor_drag = P07MarcusHonorRun.begin(_run, uid, true) if _run.board.has_item(uid) else null)

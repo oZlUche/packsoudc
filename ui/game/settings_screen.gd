@@ -13,7 +13,6 @@ var _pace_btn: Button = null
 var _earth_trial_btn: Button = null
 var _bags_btn: Button = null
 var _guard_btn: Button = null     # P07-L1-20
-var _honor_btn: Button = null     # P07-L1-21
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -140,8 +139,6 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_bags_btn)
 		_guard_btn = StoneChip.toggle("马库斯协防", _flip.bind(&"marcus_guard"))     # P07-L1-20 候选开关：下一趟起马库斯多面盾折算
 		dev.add_child(_guard_btn)
-		_honor_btn = StoneChip.toggle("军功换位预览", _flip.bind(&"honor_preview"))     # P07-L1-21 候选开关：马库斯拖军功牌时预览落点变化
-		dev.add_child(_honor_btn)
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
@@ -435,8 +432,6 @@ func _refresh() -> void:
 			_bags_btn.set_pressed_no_signal(flow.settings.expedition_bags)
 		if _guard_btn != null:
 			_guard_btn.set_pressed_no_signal(flow.settings.marcus_guard)
-		if _honor_btn != null:
-			_honor_btn.set_pressed_no_signal(flow.settings.honor_preview)
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
