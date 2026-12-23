@@ -1,9 +1,10 @@
 ## MAP04-E：沉根矿井的三则事件（设计 docs/plans/2026-12-23-map-04-sunken-mine.md「三则事件」）。
-## 过磅房：交一块铁矿石领 45 金、直接拿钱体力 −1 领 25 金、离开；缺矿石 / 体力置灰写原因；只在矿井出现，每图最多一次
+## 过磅房（铁矿石换 45 金 / 体力换 25 金）、塌巷道（体力换根银矿 / 倒计时换木材料）、菌廊（倒计时换夜光菌盖 / 菌丝绳）；
+## 缺矿石、体力置灰写原因；读档结果不变；只在矿井出现，每图最多一次
 extends RefCounted
 
 const E := preload("res://tests/run/test_events_303.gd")
-const IDS: Array[StringName] = [&"event_mine_scale"]
+const IDS: Array[StringName] = [&"event_mine_scale", &"event_mine_collapse", &"event_mine_gallery"]
 
 
 static func _at(c: TestSupport.Content, eid: StringName) -> RunState:
@@ -131,4 +132,82 @@ static func run_reload(t: TestCase) -> void:
 		t.eq(back.wallet.balance - g, s.wallet.balance - g, "钱一样")
 		t.eq(back.vitality.current, s.vitality.current, "体力一样")
 	back.dispose()
+	s.dispose()
+
+
+static func _ground(s: RunState) -> Array:
+	var out: Array = []
+	for inst in s.storage.items():
+		out.append(String((inst as ItemInstance).def.id))
+	out.sort()
+	return out
+
+
+## 选第 [param i] 项，查体力、倒计时、落地的东西
+static func _try(t: TestCase, c: TestSupport.Content, eid: StringName, i: int, vit: int, actions: int, items: Dictionary, pool_count: int = 0) -> void:
+	var s: RunState = _at(c, eid)
+	if s == null:
+		t.check(false, "开得出 %s" % eid)
+		return
+	var v: int = s.vitality.current
+	var clock: int = s.travel.clock.total
+	var gold: int = s.wallet.balance
+	var before: Array = _ground(s)
+	t.check(s.events.choose(i), "%s 选 %d" % [eid, i + 1])
+	t.eq(s.vitality.current, v - vit, "%s[%d] 体力 −%d" % [eid, i + 1, vit])
+	t.eq(s.travel.clock.total, clock + actions, "%s[%d] 倒计时 −%d" % [eid, i + 1, actions])
+	t.eq(s.wallet.balance, gold, "%s[%d] 钱不动" % [eid, i + 1])
+	var after: Array = _ground(s)
+	var want := 0
+	for id in items:
+		var n := 0
+		for x in after:
+			if x == String(id):
+				n += 1
+		var m := 0
+		for x in before:
+			if x == String(id):
+				m += 1
+		t.eq(n - m, int(items[id]), "%s[%d] 落地 %s ×%d" % [eid, i + 1, id, items[id]])
+		want += int(items[id])
+	t.eq(after.size() - before.size(), want + pool_count, "%s[%d] 落地一共 %d 件" % [eid, i + 1, want + pool_count])
+	s.dispose()
+
+
+static func run_collapse(t: TestCase) -> void:
+	t.begin("MAP04-E · 塌巷道：爬进去挖体力 −1、根银矿 ×1；拆支柱倒计时 −2、木材料 ×2；体力 1 时挖灰掉写原因；不进去什么都不动")
+	var c := E._content("sunken_mine")
+	_try(t, c, &"event_mine_collapse", 0, 1, 0, {&"rootsilver_ore": 1})
+	_try(t, c, &"event_mine_collapse", 1, 0, 2, {}, 2)
+	_try(t, c, &"event_mine_collapse", 2, 0, 0, {})
+	var s: RunState = _at(c, &"event_mine_collapse")
+	var wood := EventRewards.frozen(s.events.pending_node(), &"worked_wood")
+	t.eq(wood.size(), 2, "木材料冻结两件")
+	for w in wood:
+		t.check(c.items.get_def(w) != null, "木材料 %s 是有效道具" % w)
+	for lang in ["", "en"]:
+		t.check(_label(s, 1, lang).contains("2"), "拆：写出倒计时 2 和 ×2（%s）：%s" % [lang, _label(s, 1, lang)])
+		t.check(not _label(s, 0, lang).contains("{") and not _label(s, 1, lang).contains("{"), "没有剩下占位符（%s）" % lang)
+	t.check(_label(s, 0).contains(Names.of(c.items.get_def(&"rootsilver_ore"))), "挖：写出根银矿：%s" % _label(s, 0))
+	s.vitality.spend(s.vitality.current - 1, &"test")
+	var st: Dictionary = s.events.option_state(0)
+	t.check(not bool(st["ok"]) and String(st["why"]) != "", "体力 1：挖灰掉并写原因")
+	t.check(bool(s.events.option_state(1)["ok"]), "拆支柱能选")
+	s.dispose()
+
+
+static func run_gallery(t: TestCase) -> void:
+	t.begin("MAP04-E · 菌廊：摘倒计时 −1、夜光菌盖 ×2；割倒计时 −3、菌丝绳 ×2；屏气走过什么都不动；选项写出得失")
+	var c := E._content("sunken_mine")
+	_try(t, c, &"event_mine_gallery", 0, 0, 1, {&"glowcap": 2})
+	_try(t, c, &"event_mine_gallery", 1, 0, 3, {&"mycelium_cord": 2})
+	_try(t, c, &"event_mine_gallery", 2, 0, 0, {})
+	var s: RunState = _at(c, &"event_mine_gallery")
+	for lang in ["", "en"]:
+		for i in 2:
+			var text := _label(s, i, lang)
+			t.check(not text.contains("{") and text.contains("2"), "菌廊[%d]（%s）：%s" % [i + 1, lang, text])
+	t.check(_label(s, 1).contains("3"), "割写出倒计时 3")
+	for i in 3:
+		t.check(bool(s.events.option_state(i)["ok"]), "三项都能选")
 	s.dispose()

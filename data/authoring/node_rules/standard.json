@@ -186,7 +186,9 @@
     "event_cracked_foundry": 1,
     "event_ward_recess": 1,
     "event_clock_oiler": 1,
-    "event_mine_scale": 1
+    "event_mine_scale": 1,
+    "event_mine_collapse": 1,
+    "event_mine_gallery": 1
   },
   "search_kinds": {
     "mine": {

@@ -1,0 +1,21 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_map04_events、test_events_303、test_event_book_232、test_event_constructs、test_fonts_168、test_map04_sunken_mine」的套件：6 个
+最慢套件（仅计方法执行时间）
+  36060.7 ms  119 项  res://tests/run/test_map04_events.gd
+  34789.3 ms  139 项  res://tests/run/test_events_303.gd
+  14209.1 ms  37 项  res://tests/map/test_map04_sunken_mine.gd
+  13033.7 ms  324 项  res://tests/run/test_event_constructs.gd
+  2590.7 ms  33 项  res://tests/ui/test_event_book_232.gd
+跳过 0，未覆盖 0
+======================================================
+通过  694 项断言，6 个套件，耗时 103316 ms
+======================================================
+WARNING: 68568 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4380 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+套件统计 /tmp/gm4/godot_suite_stats.json
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+EXIT=0
