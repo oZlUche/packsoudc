@@ -101,6 +101,8 @@ static func _expected_no_random() -> Array[String]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
 	out.append_array(["display_case", "bag_star_ruler"])
+	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
+	out.append("merchant_crate")
 	return out
 
 

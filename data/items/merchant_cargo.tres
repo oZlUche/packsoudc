@@ -23,5 +23,5 @@ descriptions = {
 }
 shape = SubResource("Resource_aemv6")
 weight = 4
-tags = Array[StringName]([&"commission", &"no_random_source"])
+tags = Array[StringName]([&"commission"])
 material = "cloth"
