@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_ubig3"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_0n651"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_tg2u8"]
+
+[sub_resource type="Resource" id="Resource_musks"]
+script = ExtResource("2_0n651")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_tg2u8")
+id = &"frost_crown"
+display_name = "霜冠"
+display_names = {
+"en": "Frost Crown"
+}
+strength = 3
+schools = Array[StringName]([&"crystal"])
+base_stats = {
+"block": 2.29,
+"max_hp": 225
+}
+signature = Array[StringName]([&"crown_icicle"])
+item_tags = Array[StringName]([&"crystal"])
+loadout = SubResource("Resource_musks")
+board = Vector2i(5, 4)
+species = &"elemental"
+bagless = true
+loot_chance = {
+"crown_shard": 1
+}
+element_body = &"ice"
+signature_only = true

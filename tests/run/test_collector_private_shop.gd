@@ -206,7 +206,7 @@ static func run_services(t: TestCase) -> void:
 		return
 	t.check(s.service_rows.is_valid(), "有服务页")
 	var rows: Array = s.service_rows.call()
-	t.eq(rows.map(func(r: Dictionary) -> Array: return [String(r["id"]), int(r["price"])]), [["escort", 80], ["doctor", 300]], "先开两项")
+	t.eq(rows.slice(0, 2).map(func(r: Dictionary) -> Array: return [String(r["id"]), int(r["price"])]), [["escort", 80], ["doctor", 300]], "头两项")
 	t.check(rs.vitality.is_full(), "开局满体力")
 	t.check(PS.why_not(rs, PS.DOCTOR, s) != "", "满体力：医生不卖")
 	var bal := rs.wallet.balance

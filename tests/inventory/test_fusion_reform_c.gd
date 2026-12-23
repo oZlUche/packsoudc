@@ -81,12 +81,19 @@ static func _own_drops() -> Array[String]:
 	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
 		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
 		"res://data/authoring/enemies/winding_doll.json: winding_arm",
+		"res://data/authoring/enemies/crag_ram.json: pet_ram_lamb", "res://data/authoring/enemies/squall_swift.json: pet_swift_chick", "res://data/authoring/enemies/shell_crab.json: pet_crab_hatchling",
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
+		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
+		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
+		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
-		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
+		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
+		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
+		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
+		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
@@ -114,7 +121,8 @@ static func _expected_no_random() -> Array[String]:
 	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
-	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick"])
+	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
+		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling"])
 	# 沙漏人偶身上的弦臂
 	out.append("winding_arm")
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
@@ -123,10 +131,20 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
 	out.append("merchant_crate")
-	# PAGES-01：五页日志凑齐才送
-	out.append("wardens_satchel")
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# 冰封渡口首领身上的
+	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
+	# 司拍、拉车人身上的
+	out.append_array(["beat_hammer", "short_pick"])
+	# MAP05-E 冰封渡口的材料
+	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	# MAP04-D：矿灯只从铁匠铺来
+	out.append("miners_lamp")
+	# UNIQUE-01 四件打破规则的专属道具
+	out.append_array(["bridge_mirror", "false_scale", "hollow_ring", "snapped_string"])
+	# MAP05-C 冰封渡口三种敌人身上的
+	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
 	return out
 
 
@@ -159,9 +177,24 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
 const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
+## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
-const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
-	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"]}
+const _ALLOWED_FILES := {
+	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror"],
+	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
+	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
+	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring"],
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
+	# MAP05-E：首领各掉一件
+	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
+	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
+	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale"],
+	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
+	"res://data/authoring/base_rules/canteen.json": ["glowcap"],
+}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

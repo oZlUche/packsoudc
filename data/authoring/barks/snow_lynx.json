@@ -1,0 +1,47 @@
+{
+  "id": "snow_lynx",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嗷呜！",
+      "texts": {
+        "en": "Mrrowl!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶！",
+      "texts": {
+        "en": "Hss!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘶嘶……",
+      "texts": {
+        "en": "Hsss..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "呜……",
+      "texts": {
+        "en": "Mew..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕噜噜。",
+      "texts": {
+        "en": "Purrr."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}

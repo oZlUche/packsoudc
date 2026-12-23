@@ -32,6 +32,8 @@ var _motion := false
 var _intro_running := false
 ## 231：开战过场里还垫在底下的战前屏（演完释放）
 var _outgoing: Control = null
+## 赌徒【临场反押】的键（没有这一手法 = null）
+var _flip: GamblerFlipKey = null
 ## 平衡检测方案 §8.1：观看记录（诊断开着才有；记账在 core 的 [ViewingSession]，这里只把事报给它）
 var _viewing: ViewingSession = null
 var _was_playing := true
@@ -116,7 +118,9 @@ func open(payload: Dictionary) -> void:
 		_medal.spread(false)
 
 	for ev in payload.get("earth", []):     # P07-1D
-		_view.earth_facts.append(P07EarthEvents.fact_of(ev))
+		var earth_fact := P07EarthEvents.fact_of(ev)
+		earth_fact["block"] = P07EarthBlock.battle_detail(payload.get("player", null), result, ev)     # P07-L1-02：点开看格挡层变化与实际抵挡
+		_view.earth_facts.append(earth_fact)
 	if bool(payload.get("earth_found", false)):     # P07-1E
 		_view.earth_facts.append(P07EarthEvents.fact_of({"found": true}))
 	if result != null:
@@ -136,6 +140,10 @@ func open(payload: Dictionary) -> void:
 			var spec: CombatantSpec = payload.get("player" if side == 0 else "enemy", null)
 			if spec != null and spec.board != null:
 				_view.set_board(side, spec.board)
+	var bet: Dictionary = payload.get("bet", {})
+	if result != null and not bet.is_empty():
+		_flip = GamblerFlipKey.new(flow, _view, bet, result.duration_sec())
+		_view.add_beside_timeline(_flip)
 	_fit_duel_panel()     # 作者 10-21：和战前那块一样大
 	if result != null:
 		_add_meter(payload)
@@ -270,7 +278,31 @@ func _on_finished() -> void:
 		_center_slot()
 		_settle_medal()
 	_add_book_button()
+	_add_receipt()
 	_seen_end = true     # 157：拖时间轴拖到头会再「看完」一次
+
+
+## P07-L1-15：打赢了、后面没有战利品页（无物可搜）：看完在「继续」右边写余额与本战 +N（有战利品页就留给它写）
+var _receipt: P07BattleReceiptRow = null
+
+
+func _add_receipt() -> void:
+	if _receipt != null or not _won or flow.run == null or not P07BattleReceipt.mine(flow.run) or flow.queued(GameFlow.Screen.LOOT):
+		return
+	var right := _view.footer_right()
+	if right == null:
+		return
+	_receipt = P07BattleReceiptRow.make(flow.run, P07BattleReceipt.page_id(flow.run))
+	right.add_child(_receipt)
+	var place := func() -> void:
+		_receipt.size = Vector2(maxf(0.0, right.size.x - BattleView.FACTS_GAP), P07BattleReceiptRow.H)
+		_receipt.position = Vector2(BattleView.FACTS_GAP, floorf((right.size.y - P07BattleReceiptRow.H) * 0.5))
+	right.resized.connect(place)
+	place.call()
+
+
+func receipt_row() -> P07BattleReceiptRow:
+	return _receipt
 
 
 ## 472（作者 12-12）：打完了，控制条右头出一颗「回放」—— 按了开本局回放簿、选中这一场（不自动弹）
@@ -622,6 +654,10 @@ func _on_moment_held(side: int) -> void:
 		_coach = null
 		_view.release(BattleView.HOLD_REACTION))
 	_coach.start([{"target": target, "text": Encyclopedia.reaction_intro(def)}])
+
+
+func flip_key() -> GamblerFlipKey:
+	return _flip
 
 
 func view() -> BattleView:

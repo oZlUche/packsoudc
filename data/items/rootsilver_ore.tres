@@ -23,6 +23,7 @@ descriptions = {
 }
 shape = SubResource("Resource_g1iai")
 rarity = 2
+value = 120
 weight = 9
 tags = Array[StringName]([&"material", &"nature", &"mineral", &"no_random_source"])
 material = "metal"

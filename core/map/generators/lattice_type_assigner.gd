@@ -93,7 +93,7 @@ func _place_extracts_per_row() -> bool:
 		var pool: Array[int] = []
 		var best := -1
 		for id in _by_row.get(int(r), []):
-			if _fixed.has(id):
+			if _fixed.has(id) or not _rules.extract_col_ok(int(r), int(_g.get_node(id).layout.get("col", -1))):
 				continue
 			var d := _distance_to(id, placed)
 			if d < _rules.extract_min_distance:
@@ -126,7 +126,7 @@ func _distance_to(id: int, others: Array[int]) -> int:
 func _assign_by_weights() -> void:
 	for id in _g.node_ids():
 		if not _fixed.has(id):
-			_g.get_node(id).type = _weighted(_rules.type_weights, [])
+			_g.get_node(id).type = _weighted(_rules.weights_at(int(_g.get_node(id).layout.get("col", -1))), [])
 
 
 ## 按权重抽一个，跳过 [param exclude] 里的。表空了退回 battle（按字典插入序扣减，140 M-25 合进 [method MapRng.pick_weighted]）

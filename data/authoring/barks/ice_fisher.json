@@ -1,0 +1,89 @@
+{
+  "id": "ice_fisher",
+  "lines": [
+    {
+      "key": "open",
+      "text": "冷吧？冷就对了，好钩。",
+      "texts": {
+        "en": "Cold? Good. Easier to hook."
+      }
+    },
+    {
+      "key": "status",
+      "text": "往我身上抹什么呢？",
+      "texts": {
+        "en": "What did you just smear on me?"
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "这点冷，我天天受着。",
+      "texts": {
+        "en": "I soak in this cold every day."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "别把冰烤化了！",
+      "texts": {
+        "en": "Don't you melt the ice!"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "血滴进冰窟窿，鱼要来了。",
+      "texts": {
+        "en": "Blood in the ice hole. Fish will come."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "冰裂了！",
+      "texts": {
+        "en": "The ice cracked!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "皮衣破了，灌风。",
+      "texts": {
+        "en": "Coat's torn. Drafty."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "线还没断，慢慢收。",
+      "texts": {
+        "en": "Line's still holding. Slow and steady."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "手套……我的手套呢……",
+      "texts": {
+        "en": "My gloves... where are my gloves..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "冻僵了吧，别挣了。",
+      "texts": {
+        "en": "Frozen stiff, eh? Stop thrashing."
+      }
+    },
+    {
+      "key": "win",
+      "text": "今天这条，够沉。",
+      "texts": {
+        "en": "Heavy catch today."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "冰……往下沉了……",
+      "texts": {
+        "en": "The ice... it's sinking..."
+      }
+    }
+  ]
+}

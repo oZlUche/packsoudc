@@ -17,5 +17,6 @@
     "crafted",
     "barbarian"
   ],
-  "material": "bone"
+  "material": "bone",
+  "primary_stat": "none"
 }

@@ -1,0 +1,45 @@
+{
+  "id": "lynx_claw",
+  "display_name": "猞猁爪",
+  "display_names": {
+    "en": "Lynx Claw"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "wild": {
+    "base_stats": {
+      "damage": 9
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+test_qa_escape_save        通过 37
+test_qa_escape_save_ui     通过 11
+test_p07_encounter_actions 通过 129
+test_p07_encounter_actions_flow 通过 60（无头；frame_narrow 的图形环境问题另见 QA-Action-Menu，本单不碰）
+test_p07_action_ledger     通过 64
+test_save_reliability_173  通过 123
+test_fonts_168             通过 42

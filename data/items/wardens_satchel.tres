@@ -23,7 +23,7 @@ descriptions = {
 }
 shape = SubResource("Resource_h65vx")
 rarity = 3
-tags = Array[StringName]([&"no_random_source", &"unique"])
+tags = Array[StringName]([&"unique"])
 material = "leather"
 is_bag = true
 bag_new_place_every = 4

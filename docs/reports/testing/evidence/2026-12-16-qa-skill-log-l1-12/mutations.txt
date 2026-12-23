@@ -1,0 +1,5 @@
+QA-Skill-Log L1-12 r1 · 变异对照（bash tools/test.sh qa_skill_log_yield，HOME=TMPDIR=/tmp/gyl）
+
+修复后                         通过 25 / 25，非预期 ERROR 0
+no_labels  叙述器不用同名叫法（L1-12 原叙述器）   失败 9 / 25
+no_cells   账目规则不往开 / 没开行写格位           失败 4 / 25（实战退回让出方 / 接手方）

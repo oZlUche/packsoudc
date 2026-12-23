@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_1cgic"]
+
+[resource]
+script = ExtResource("1_1cgic")
+id = &"smith_rootsilver_ingot"
+output = &"silver_ingot"
+inputs = {
+"rootsilver_ore": 1
+}
+output_count = 2
+funds = 20
+group = "smelt"
