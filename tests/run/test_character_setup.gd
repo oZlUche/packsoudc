@@ -246,8 +246,6 @@ static func frame_playtest_roster(t: TestCase, root: Window) -> void:
 	t.check(not roster.is_empty(), "已加载角色")
 	for profile in [&"", SliceProfile.SLICE]:
 		for ch in roster:
-			if ch.id == &"gardener":
-				continue     # ROLE-06：园丁要开苗圃并首次播种才解锁，测试版也不例外（test_gardener_foraging_path 另验）
 			_playtest_depart(t, root, profile, ch.id)
 
 
