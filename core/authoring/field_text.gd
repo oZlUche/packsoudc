@@ -21,7 +21,7 @@ const LABELS := {
 	"include_bags": "包也算", "include_self": "含自己", "self_only": "只算自己", "invert": "反转", "enabled": "启用", "absolute": "绝对值", "only_total": "只算总量",
 	# 道具
 	"shape": "形状", "rarity": "稀有度", "rarity_cap": "稀有度上限", "weapon_rarity_cap": "武器稀有度上限",
-	"weapon_no_true_damage": "不背真实伤害武器", "is_bag": "是包", "bag_accept_tags": "包只收的标签", "material": "材质", "keepsake_abilities": "代表的能力", "bag_mods": "包体加成", "bag_target_tags": "包体加成只给", "bag_amount_mult": "包内数值倍率", "bag_give_mult": "包内给出加成倍率", "bag_extra_uses": "包内限次规则多用几次", "bag_wear_save_chance": "里面晶石不耗耐久的概率",
+	"weapon_no_true_damage": "不背真实伤害武器", "is_bag": "是包", "bag_accept_tags": "包只收的标签", "material": "材质", "keepsake_abilities": "代表的能力", "bag_mods": "包体加成", "bag_target_tags": "包体加成只给", "bag_amount_mult": "包内数值倍率", "bag_give_mult": "包内给出加成倍率", "bag_extra_uses": "包内限次规则多用几次", "bag_entrust_uses": "每趟远程托付几次", "bag_sacrifice": "牺牲匣（战败送回匣内）", "bag_homing": "回包架（每档唯一）", "bag_wear_save_chance": "里面晶石不耗耐久的概率",
 	"set_id": "套装", "effects": "效果", "price": "价格", "starting_belt": "开局发的随身技能", "belt_stock": "随身那一排", "belt_grants": "发的随身技能", "wear": "耐久", "when": "什么时候能用",
 	"max_charges": "满的时候几次", "prefixes": "前缀（从剩 1 次起，一档一个）", "prefixes_by_lang": "别的语言的前缀", "broken_prefix": "破碎的前缀", "broken_prefixes": "别的语言的破碎前缀",
 	"broken_value_ratio": "破碎后卖价几成", "charge_band": "一档几次", "art_levels": "按次数换的图几张", "broken_rarity_drop": "破碎后稀有度低几档", "crystal_family": "魔晶石家族", "own_only": "只认这件自己打出的", "feed_mods": "供给的加成", "feed_rules": "供给的规则", "feed_filter": "只供给", "faith_bonuses": "信仰加成", "dormant_keeps_combat": "休眠仍保留战斗效果", "requires_unlock": "需要的解锁", "vanish_when_empty": "用完就没了", "ammo": "射箭",
@@ -151,7 +151,7 @@ const ENUM_LABELS := {
 	"metal": "金属", "wood": "木", "leather": "皮革", "cloth": "织物", "bone": "骨", "stone": "石", "gem": "晶体", "clay": "陶", "flesh": "血肉", "herb": "草药",     # 250：材质
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
-	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率",
+	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_exhibit": "展示柜（里面的东西停用）",
 	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "load_cells": "装载格", "load_filter": "能装上来的",

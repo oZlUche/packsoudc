@@ -63,6 +63,7 @@ static func run_defs(t: TestCase) -> void:
 	bag.try_add(arm)
 	var tip := ItemTooltip.describe(arm, bag)
 	t.check(ItemValue.of_instance(arm) > 0 and Alchemy.dust_of_one(arm, 0.0, c.items) > 0, "弦臂能卖、能分解成尘")
+	t.check(arm.def.is_no_random_source(), "弦臂只从人偶身上掉，不进搜索和商店")
 	t.check(not tip.contains(UiText.t("tip.wild")) and not tip.contains(ItemTooltip.fight_title()) and _fires_mine(bag) == 0, "弦臂摆在自己棋盘上不写战斗效果、也不出手：" + tip)
 
 
