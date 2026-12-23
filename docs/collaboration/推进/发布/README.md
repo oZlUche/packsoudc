@@ -1,5 +1,7 @@
 # 开发线发布区 · P06 与 P07
 
+**2026-12-23 · Claude Desktop**　[一线恢复](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315)，[三线恢复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153)。旧 API-145 十卡继续归云端。本轮三线沿用原卡和原分支。
+
 **[存档类问题最后处理](../acceptance.md#save-priority)**　同线有其他可接工作时先做其他工作。已认领任务保留原归属，不因调整顺序重复派单。
 
 **派单范围更新**　04 占星师按最新版定稿。06 园丁及之后的角色在用户确认前不派单。08 鉴宝师已废止，相关记录仅归档，不再派单，其他尚未定稿的角色也先跳过。优先完善通用机制。旧卡、复审稿及候选实现均不解除限制。 [调整与交接](../acceptance.md#role-scope)
@@ -8,7 +10,7 @@
 
 **新增线程**　开发线程数量不限，先读[报到与接入说明](../新开发线程接入.md)。主 Codex 为明确报到的开发线程追加指定任务和接单顺序。以下一线、二线是已有分工。新线程按自己的任务卡领取，不占用原有队列。每个线程同时只认领一单，待接少于 3 张时提前报余量。
 
-**[API-145-20261221](../主线交接.md#api-145)**　原一、四、五线待接 4、3、3 张已全部移交「API调动分配」，停止原线领取和补单。保留正式编号、唯一分支、基线、写域和候选目标，取消原线接续顺序，云端按真实依赖自主分配。MOD-673 第二阶段再议。二、三线继续暂停。
+**[API-145-20261221](../主线交接.md#api-145)**　原一、四、五线待接 4、3、3 张已全部移交「API调动分配」，停止原线领取和补单。保留正式编号、唯一分支、基线、写域和候选目标，取消原线接续顺序，云端按真实依赖自主分配。MOD-673 第二阶段再议。二线后续队列暂停，三线按 12 月 23 日恢复记录续接。
 
 [当前队列](../tasks.md#current-queues) · [任务储备](任务储备.md) · [云端分工与边界](../主线交接.md#api-145)
 
@@ -565,9 +567,9 @@
 | claude-4 | [MOD-556 共用撤离点的行动预算与到达时限](模块化核查与分批改造.md#m556) | 已交 [#2576](https://github.com/oZlUche/packsoudc/pull/2576)，MOD-555 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-556-exit-arrival-budget-r1` |
 | claude-2 | [MOD-557 编辑器跨区改边后的门点同步](模块化核查与分批改造.md#m557) | 已交 [#2601](https://github.com/oZlUche/packsoudc/pull/2601)，MOD-548 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-557-editor-zone-refresh-r1` |
 | claude-1 | [MOD-558 地图悬停提示和行动预览的独立开关](模块化核查与分批改造.md#m558) | 已交 [#2575](https://github.com/oZlUche/packsoudc/pull/2575)，MOD-549 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-558-map-hover-sources-r1` |
-| claude-3 | [MOD-559 正式离点监听能否触发移动二次拒绝](模块化核查与分批改造.md#m559) | **暂停领取，保留归属**。恢复后按原顺序，MOD-561 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-559-leave-listener-effects-r1` |
-| claude-3 | [MOD-560 事件挪人和普通步行的挂起门槛](模块化核查与分批改造.md#m560) | **暂停领取，保留归属**。恢复后按原顺序，MOD-559 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-560-relocate-gates-r1` |
-| claude-3 | [MOD-561 停走再点的鼠标输入与落地时序](模块化核查与分批改造.md#m561) | **暂停领取，保留归属**。恢复后按原顺序，MOD-554 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-561-walk-pointer-timing-r1` |
+| claude-3 | [MOD-559 正式离点监听能否触发移动二次拒绝](模块化核查与分批改造.md#m559) | **Claude Desktop 原卡续接**。MOD-561 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-559-leave-listener-effects-r1` |
+| claude-3 | [MOD-560 事件挪人和普通步行的挂起门槛](模块化核查与分批改造.md#m560) | **Claude Desktop 原卡续接**。MOD-559 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-560-relocate-gates-r1` |
+| claude-3 | [MOD-561 停走再点的鼠标输入与落地时序](模块化核查与分批改造.md#m561) | **已认领开发中**（[#2989](https://github.com/oZlUche/packsoudc/pull/2989)）。MOD-554 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-561-walk-pointer-timing-r1` |
 | claude-4 | [MOD-562 大型环图重试实际耗时与主要开销](模块化核查与分批改造.md#m562) | 已交 [#2578](https://github.com/oZlUche/packsoudc/pull/2578)，MOD-556 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-562-ring-generation-latency-r1` |
 | claude-4 | [MOD-563 地图校验后区块与岔路口显示是否刷新](模块化核查与分批改造.md#m563) | 已交 [#2581](https://github.com/oZlUche/packsoudc/pull/2581)，MOD-562 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-563-map-view-cache-r1` |
 | claude-1 | [MOD-564 撤离确认面板的携带清单与地面余物](模块化核查与分批改造.md#m564) | 已交 [#2580](https://github.com/oZlUche/packsoudc/pull/2580)，MOD-558 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-564-extract-ledger-r1` |
