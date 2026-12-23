@@ -136,7 +136,7 @@ static func run_sharing(t: TestCase) -> void:
 	t.eq([s["arrays_leak"], s["def_same"], s["rule_same"]], [false, true, true], "在副本上改数组：另一份与原件不变；原件、模板都没被改")
 	t.eq(s["bonus_leak_via_shared"], true, "通过副本改共享的赐福效果：模板跟着变（已恢复；正常流程不改它，只记）")
 	t.eq(D.sharing(f, knife, rule)["rule_same"], true, "恢复后再查一次模板不变")
-	t.check(true, "形状与战斗定义是否共用：%s" % str([s["shared"]["shape"], s["shared"]["combat"]]))
+	print("  · " + "形状与战斗定义是否共用：%s" % str([s["shared"]["shape"], s["shared"]["combat"]]))
 
 
 static func run_real(t: TestCase) -> void:
@@ -175,4 +175,4 @@ static func run_real(t: TestCase) -> void:
 				bad.append([id, fid, "registered_tags"])
 	t.check(n > 0, "派生 %d 份" % n)
 	t.eq(bad.slice(0, 5), [], "全部一致（%d 处不一致）" % bad.size())
-	t.check(true, "分布：%s" % str(kinds))
+	print("  · " + "分布：%s" % str(kinds))
