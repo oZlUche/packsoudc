@@ -2164,6 +2164,13 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(gbox):
 				gbox.queue_free(), CONNECT_ONE_SHOT)
+	var yld := flow.skill_yield_run_offer()     # P07-L1-12：奉技巧、见过两件武器的连击线索后，普通选牌附一块可跳过的「让手」
+	if yld != "":
+		var ybox := P07SkillYieldRunBox.new(flow, yld)
+		panel.add_child(ybox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(ybox):
+				ybox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -2304,6 +2311,11 @@ func brute_delay_run_box() -> P07BruteDelayRunBox:
 ## P07-L1-11：选牌框下那一块「接枝」（没附 / 已经答了 = null）
 func nature_graft_run_box() -> P07NatureGraftRunBox:
 	return _level_pick.find_child("NatureGraftRun", true, false) as P07NatureGraftRunBox if _level_pick != null else null
+
+
+## P07-L1-12：选牌框下那一块「让手」（没附 / 已经答了 = null）
+func skill_yield_run_box() -> P07SkillYieldRunBox:
+	return _level_pick.find_child("SkillYieldRun", true, false) as P07SkillYieldRunBox if _level_pick != null else null
 
 
 func sun_run_box() -> P07SunRunBox:

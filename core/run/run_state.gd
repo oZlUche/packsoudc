@@ -255,6 +255,8 @@ var sun_run: Dictionary = {}
 var brute_delay_run: Dictionary = {}
 ## P07-L1-11：这一局自然「接枝」的线索与试用（[P07NatureGraftRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
 var nature_graft_run: Dictionary = {}
+## P07-L1-12：这一局技巧「让手」的线索、试用与战前计划（[P07SkillYieldRun]）。出发时候选开关开着才建；旧局没有 = 原路；没有不写键
+var skill_yield_run: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -1187,6 +1189,8 @@ func compile_player(preview := false) -> CombatantSpec:
 	var opener := P07AndreusFeintRun.rule(self)     # P07-L1-09：安德烈乌斯先手准备（明确无信、拿着 01P1 才有）
 	if opener != null:
 		spec.set_rules.append(opener)
+	if not preview:
+		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
 	return spec
 
@@ -1456,6 +1460,7 @@ func _check_faith_changed() -> void:
 		P07SunRun.on_faith(self)     # P07-L1-05：离开日神 = 本趟借明停用
 		P07BruteDelayRun.on_faith(self)     # P07-L1-10：离开蛮神 = 本趟压怒停用
 		P07NatureGraftRun.on_faith(self)     # P07-L1-11：离开自然 = 本趟接枝停用
+		P07SkillYieldRun.on_faith(self)     # P07-L1-12：离开技巧 = 本趟让手与计划停用
 		faith_changed.emit()
 
 
@@ -2385,6 +2390,8 @@ func to_dict() -> Dictionary:
 		out["brute_delay_run"] = brute_delay_run.duplicate(true)     # P07-L1-10
 	if not nature_graft_run.is_empty():
 		out["nature_graft_run"] = nature_graft_run.duplicate(true)     # P07-L1-11
+	if not skill_yield_run.is_empty():
+		out["skill_yield_run"] = skill_yield_run.duplicate(true)     # P07-L1-12
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if not library.is_empty():
@@ -2832,6 +2839,7 @@ static func from_dict(
 	s.sun_run = P07SunRun.load_state(d.get("sun_run", {}))     # P07-L1-05
 	s.brute_delay_run = P07BruteDelayRun.load_state(d.get("brute_delay_run", {}))     # P07-L1-10
 	s.nature_graft_run = P07NatureGraftRun.load_state(d.get("nature_graft_run", {}))     # P07-L1-11
+	s.skill_yield_run = P07SkillYieldRun.load_state(d.get("skill_yield_run", {}))     # P07-L1-12
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample

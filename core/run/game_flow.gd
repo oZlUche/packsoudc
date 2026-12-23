@@ -163,6 +163,8 @@ var last_sun_found: bool = false
 var last_brute_found: bool = false
 ## P07-L1-11：这一次结算新记下了「接枝」
 var last_nature_found: bool = false
+## P07-L1-12：这一次结算新记下了「让手」
+var last_skill_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -2363,6 +2365,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
@@ -2833,6 +2836,43 @@ func nature_graft_run_answer(w: String, accept: bool) -> String:
 	return why
 
 
+## P07-L1-12：现在这次普通选牌要不要附技巧「让手」。返回窗口键；不附 = 空串
+func skill_yield_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07SkillYieldRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-12：跳过 / 接受这一时机的「让手」
+func skill_yield_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07SkillYieldRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-12：战前屏定下「X 让给 Y」。返回空串 = 定下并存盘；否则是原因（R_* 的字符串），什么都不动
+func skill_yield_set(yielder: int, receiver: int) -> String:
+	if run == null or run.is_over():
+		return P07SkillYieldRun.REASON_NOT_SKILL
+	var why := P07SkillYieldRun.set_plan(run, yielder, receiver)
+	if why == "":
+		save()
+	return why
+
+
+## P07-L1-12：战前屏「取消让手」（存盘）
+func skill_yield_clear() -> void:
+	if run == null or run.is_over():
+		return
+	P07SkillYieldRun.clear_plan(run)
+	save()
+
+
 ## P07-L1-05：跳过 / 接受这一时机的「借明」
 func sun_run_answer(w: String, accept: bool) -> String:
 	if run == null or run.is_over():
@@ -2857,6 +2897,24 @@ func sun_run_cancel() -> void:
 	if run != null:
 		P07SunRun.cancel(run)
 		save()
+
+
+## P07-L1-12：万神院给不给「已发现【让手】」那一行（候选开关开着、账号已发现）
+func skill_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07SkillYieldRun.discovered(meta)
+
+
+## P07-L1-12：开 / 关「下趟奉技巧时在选牌处给出」。写不成就退回原值，返回成没成（不追改在途远征）
+func skill_memory_prefer(value: bool) -> bool:
+	if not skill_memory_open():
+		return false
+	var old := meta.skill_share.duplicate()
+	if not P07SkillYieldRun.set_prefer(meta, value) or old == meta.skill_share:
+		return true
+	if save_meta():
+		return true
+	meta.skill_share = old
+	return false
 
 
 ## P07-L1-11：万神院给不给「已发现【接枝】」那一行（候选开关开着、账号已发现）
@@ -3082,6 +3140,7 @@ func _settle_run() -> void:
 		last_sun_found = false
 		last_brute_found = false
 		last_nature_found = false
+		last_skill_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -3104,6 +3163,7 @@ func _settle_run() -> void:
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
 		last_sun_found = P07SunRun.commit(meta, run)     # P07-L1-05：「借明」同上
+		last_skill_found = P07SkillYieldRun.commit(meta, run)     # P07-L1-12：「让手」同上
 		last_nature_found = P07NatureGraftRun.commit(meta, run)     # P07-L1-11：「接枝」同上
 		last_brute_found = P07BruteDelayRun.commit(meta, run)     # P07-L1-10：「压怒」同上
 		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
@@ -3205,9 +3265,11 @@ func start_battle() -> bool:
 		return false
 	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
 	P07SunRun.arm(run)     # P07-L1-05：战前确认的借明在开战这一刻锁定（对手换了、那件不在了不算）
+	P07SkillYieldRun.arm(run)     # P07-L1-12：定下的让手在开战这一刻锁定（实物挪了、换了不算）
 	if not run.events.start_pending_battle():
 		P07HuntRun.disarm(run)
 		P07SunRun.disarm(run)
+		P07SkillYieldRun.disarm(run)
 		return false
 	_flush()
 	return true
@@ -3604,6 +3666,8 @@ func _adopt(state: RunState) -> void:
 		P07SunRun.disarm(state)     # 这一场打完，锁定作废
 		P07BruteDelayRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-10：压怒线索（只认真实战斗交来的结果）
 		P07NatureGraftRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-11：接枝线索（只认真实战斗交来的结果）
+		P07SkillYieldRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-12：让手线索、让手的账与发现（只认真实战斗交来的结果）
+		P07SkillYieldRun.disarm(state)     # 这一场打完，锁定作废
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),

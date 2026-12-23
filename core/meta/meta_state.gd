@@ -163,6 +163,8 @@ var sun_share: Dictionary = {}
 var brute_share: Dictionary = {}
 ## P07-L1-11：账号记得的自然「接枝」：同 [member earth_share] 的形状与存读（[P07NatureGraftRun]）
 var nature_share: Dictionary = {}
+## P07-L1-12：账号记得的技巧「让手」：同 [member earth_share] 的形状与存读（[P07SkillYieldRun]）
+var skill_share: Dictionary = {}
 ## 测试报告 12-02 P1：最近一次出发成功的局（[member RunState.run_id]）。出发时先写局内档、再写这个，
 ## 出发时写的局内档（[member RunState.departed]）run_id 对不上就是出发没写完：那一局作废，局外照旧（扣款、拿走的道具都没落盘）
 var departed_run: String = ""
@@ -1130,6 +1132,7 @@ func to_dict() -> Dictionary:
 		"sun_share": sun_share.duplicate(),     # P07-L1-05
 		"brute_share": brute_share.duplicate(),     # P07-L1-10
 		"nature_share": nature_share.duplicate(),     # P07-L1-11
+		"skill_share": skill_share.duplicate(),     # P07-L1-12
 		"departed_run": departed_run,
 		"migration_log": migration_log.duplicate(true),
 		"tracked_tech": String(tracked_tech),     # 319 D
@@ -1333,6 +1336,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.sun_share = earth_share_of(d.get("sun_share", null))     # P07-L1-05：同一套取法
 	m.brute_share = earth_share_of(d.get("brute_share", null))     # P07-L1-10：同一套取法
 	m.nature_share = earth_share_of(d.get("nature_share", null))     # P07-L1-11：同一套取法
+	m.skill_share = earth_share_of(d.get("skill_share", null))     # P07-L1-12：同一套取法
 	for row in d.get("migration_log", []):
 		if row is Dictionary:
 			m.migration_log.append(MapGraph.normalize(row))
