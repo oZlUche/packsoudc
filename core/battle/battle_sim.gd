@@ -137,6 +137,8 @@ static func _next_instant(ctx: BattleContext) -> int:
 			best = reserve_due
 		if owner.revive != null and owner.revive.due >= 0 and (best < 0 or owner.revive.due < best):
 			best = owner.revive.due     # MAP04-C：母体蓄力 / 蓄满
+		if owner.frost != null and owner.frost.due >= 0 and (best < 0 or owner.frost.due < best):
+			best = owner.frost.due     # MAP05-D：霜冠的冷风
 	return best
 
 
@@ -186,6 +188,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		if mother.revive != null and _both_alive(ctx):
 			mother.revive.advance(ctx)
 			ctx.drain()
+		if mother.frost != null and _both_alive(ctx):
+			mother.frost.advance(ctx)     # MAP05-D：霜冠的冷风，在出手之前
+			ctx.drain()
 
 	if _both_alive(ctx):
 		Toss.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
@@ -232,6 +237,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			continue
 		RuleEngine.fire_scheduled(ctx, owner2, rt2)
 		ctx.drain()
+		if owner2.elk != null and rt2.buff == null:
+			owner2.elk.after_fire(ctx, owner2, rt2.source_uid)     # MAP05-D：顶角打完还剩护甲 = 角卡住
+			ctx.drain()
 		steps += 1
 		if not _both_alive(ctx):
 			break

@@ -1,0 +1,33 @@
+## MAP05-D：冰封渡口的首领 —— 敌池里两名首领（白角鹿王、霜冠）权重各半，由正式投放二选一，写进核心点内容，
+## 所以整局固定、读档不变。这里只补入图迹象（和矿井同一套核心迹象）
+class_name FordCore
+extends RefCounted
+
+const CHAPTER := &"frozen_ford"
+const BOSSES: Array[StringName] = [&"white_elk", &"frost_crown"]
+
+
+## 仅正式准备页调用。续玩不会经过这里
+static func apply(run: RunState, gear: DifficultyDef) -> void:
+	if run == null or run.chapter == null or run.chapter.id != CHAPTER or run.chapter.profile != &"" or run.map == null:
+		return
+	var n := core_node(run)
+	if n != null and gear != null and gear.intel_range <= 0:
+		run.sign_node = n.id
+		run.sign_enemy = String(n.content.enemy)
+
+
+static func core_node(run: RunState) -> MapNode:
+	if run == null or run.map == null:
+		return null
+	for id in run.map.node_ids():
+		var n := run.map.get_node(id)
+		if n.type == &"core" and EnemyKit.has_enemy(n.content) and StringName(String(n.content.get("enemy", ""))) in BOSSES:
+			return n
+	return null
+
+
+## 这一局的首领是谁（没有返回空）
+static func boss_of(run: RunState) -> StringName:
+	var n := core_node(run)
+	return StringName(String(n.content.enemy)) if n != null else &""

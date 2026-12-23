@@ -4,26 +4,49 @@
   "entries": [
     {
       "enemy": "frost_toad",
-      "weight": 1.2
+      "weight": 1.2,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
-      "enemy": "ice_spirit"
+      "enemy": "ice_spirit",
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
       "enemy": "frost_mane",
+      "node_types": [
+        "battle",
+        "elite"
+      ],
       "min_danger": 1
     },
     {
       "enemy": "glacier_giant",
       "node_types": [
-        "elite",
-        "core"
+        "elite"
       ]
     },
     {
       "enemy": "cave_bear",
       "node_types": [
         "elite"
+      ]
+    },
+    {
+      "enemy": "white_elk",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "frost_crown",
+      "node_types": [
+        "core"
       ]
     }
   ],

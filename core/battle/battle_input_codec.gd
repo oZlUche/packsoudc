@@ -54,6 +54,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["pet_early"] = spec.pet_early.duplicate()
 	if not spec.tamer_lead.is_empty():
 		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
+	if spec.elk_antler >= 0:
+		out["elk_antler"] = spec.elk_antler
+	if spec.frost_crown:
+		out["frost_crown"] = true
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -86,6 +90,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.colossus_load = int(d["colossus_load"])
 	spec.thunder_damage = int(d.get("thunder", 0))
 	spec.top_metal = int(d.get("top_metal", 0))
+	spec.elk_antler = int(d.get("elk_antler", -1))
+	spec.frost_crown = bool(d.get("frost_crown", false))
 	for u in d.get("clock_vent_valves", []):
 		spec.clock_vent_valves.append(int(u))
 	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))

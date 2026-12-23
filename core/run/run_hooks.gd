@@ -37,6 +37,7 @@ const NAMES := {
 	&"bless_substitute": "AltarModule：战利品 / 搜索里把道具换成赐福过的",
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
+	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
@@ -160,6 +161,11 @@ func active_faith_id() -> StringName:
 ## 136：局内技能现在能不能用：空串 = 能。没人接 = 不能
 func skill_ready(id: StringName) -> String:
 	return String(_at(&"skill_ready").call(id)) if has(&"skill_ready") else UiText.t("log.no_skill")
+
+
+## MAP05-D：此刻的寒意级数（没有寒意的章节、没人接 = 0）
+func cold_level() -> int:
+	return int(_at(&"cold_level").call()) if has(&"cold_level") else 0
 
 
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0
