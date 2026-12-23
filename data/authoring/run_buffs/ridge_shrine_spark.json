@@ -12,8 +12,8 @@
     {
       "trigger": {
         "type": "on_before_damage",
-        "damage_type": "lightning",
-        "direction": "DEALT"
+        "direction": "DEALT",
+        "damage_type": "lightning"
       },
       "cadence": "@always",
       "effects": [

@@ -23,7 +23,7 @@ buff = &"ridge_shrine_ward"
 
 [sub_resource type="Resource" id="Resource_lwsho"]
 script = ExtResource("5_28r0u")
-text = "铃声停了。云层压低，却绕开了你。"
+text = "钟声停了。云层压低，却绕开了你。"
 texts = {
 "en": "The bell falls silent. The clouds sink lower, yet pass around you."
 }
@@ -55,7 +55,7 @@ buff = &"ridge_shrine_spark"
 
 [sub_resource type="Resource" id="Resource_quu1r"]
 script = ExtResource("5_28r0u")
-text = "铃声一下比一下急，你的指尖发麻。"
+text = "钟声一下比一下急，你的指尖发麻。"
 texts = {
 "en": "The bell rings faster and faster. Your fingertips start to tingle."
 }
@@ -85,7 +85,7 @@ pool = &"ridge_offerings"
 
 [sub_resource type="Resource" id="Resource_foetv"]
 script = ExtResource("5_28r0u")
-text = "你拿起{reward_name}。铃一直响到你走远。"
+text = "你拿起{reward_name}。钟声一直响到你走远。"
 texts = {
 "en": "You pick up the {reward_name}. The bell keeps ringing until you are far away."
 }
@@ -112,7 +112,7 @@ title = "半山神龛"
 titles = {
 "en": "The Ridge Shrine"
 }
-text = "山道拐角嵌着一座石龛，龛前的焦黑石盘上摆着前人留下的供品。龛顶的铜铃被雷劈裂过，风一吹还会响。"
+text = "山道转弯处嵌着一座石龛，龛前的焦黑石盘上摆着前人留下的供品。龛顶的铜钟被雷劈裂过，风一过还会响。"
 texts = {
 "en": "A stone shrine is set into the bend of the trail. Offerings left by earlier climbers sit on a scorched stone dish. The bronze bell on top was split by lightning once, yet it still rings in the wind."
 }

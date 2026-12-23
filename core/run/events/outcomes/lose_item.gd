@@ -64,7 +64,8 @@ func _choose(ctx: EventContext) -> Dictionary:
 	cands = cands.filter(func(c: Dictionary) -> bool: return EventContext.takeable(c["inst"] as ItemInstance, include_bags) and EventContext.has_tags((c["inst"] as ItemInstance).def, tags))
 	if pick == Pick.TOP_ROW:
 		cands = _topmost(cands)
-	return ItemPick.choose(cands, ItemPick.Mode.RANDOM if pick == Pick.TOP_ROW else pick, ctx.rng)     # BY_ID 不在挑法里：取第一件
+	var mode: int = int(ItemPick.Mode.RANDOM) if pick == Pick.TOP_ROW else int(pick)
+	return ItemPick.choose(cands, mode, ctx.rng)     # BY_ID 不在挑法里：取第一件
 
 
 ## MAP03-E：棋盘上的候选（带格子位置的才算）
