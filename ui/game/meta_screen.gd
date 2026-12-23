@@ -973,7 +973,7 @@ func show_forge_pick(id: StringName) -> Control:
 		tray.name = "Tray_" + key.replace(":", "_")
 		col.add_child(tray)
 	var out := flow.items.get_def(r.output)
-	var name_ := Names.pick(r.display_names, r.display_name) if r.display_name != "" else (Names.of(out) if out != null else String(r.output))
+	var name_ := r.shown_name(out)
 	var keys: Array = [[UiText.t("smithy.forge"), confirm_forge_pick, true], [UiText.t("hand_in.fill"), fill_forge_pick, false],
 		[UiText.t("hand_in.cancel"), close_forge_pick, false]]
 	_stone_notice(&"", col, name_, keys)
@@ -1062,7 +1062,7 @@ func _sync_done_mark() -> void:
 
 ## 396：手里有解锁神殿的机会没用、而且有落成了能解锁的 —— 「后勤」导航和「万神院」子页签挂红点（份数）
 func _sync_temple_dot() -> void:
-	var n := Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and Pantheon.can_unlock_any(flow.meta) else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
+	var n := Pantheon.chances(flow.meta) if Pantheon.arrived(flow.meta) and flow.can_visit_any() else 0     # v8.75 测试：机会只能用在没落成的神殿上时不挂
 	if _tab_btns.has("logistics"):
 		RedDot.attach(_tab_btns["logistics"] as Button, n)
 	if _sub_btns.has("pantheon"):

@@ -6,9 +6,12 @@ const FlowSupport := preload("res://tests/run/flow_support.gd")
 const GAME := "res://ui/game/game.tscn"
 ## 固定种子的路线定下之后才进随机池（搜索、掉落、包池）的道具：从这份道具库里拿掉，免得每加一件新道具，随机就整条错位、
 ## 固定路线搜不到原来那件。以后有新道具让固定路线翻不出东西，就把编号加在这里（新道具自己的来源由各自的套件测）
-const LATER: Array[StringName] = [&"insulated_sleeve_2", &"insulated_sleeve_3", &"insulated_sleeve_4", &"seal_scale_2", &"seal_scale_3", &"seal_scale_4",
+const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey_wheel_4", &"track_plate_2", &"track_plate_3", &"track_plate_4", &"split_prism_2", &"split_prism_3", &"split_prism_4", &"scripture_folder_2", &"scripture_folder_3", &"scripture_folder_4",
+	&"insulated_sleeve_2", &"insulated_sleeve_3", &"insulated_sleeve_4", &"seal_scale_2", &"seal_scale_3", &"seal_scale_4",
 	&"slip_strap", &"slip_strap_padded", &"slip_strap_twin", &"cargo_rack", &"cargo_rack_braced", &"cargo_rack_master", &"return_pack",
-	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick",
+	&"lab_case_2", &"lab_case_3", &"lab_case_4", &"map_folder_2", &"map_folder_3", &"map_folder_4",
+	&"prayer_pouch_2", &"prayer_pouch_3", &"prayer_pouch_4", &"twin_sack_2", &"twin_sack_3", &"twin_sack_4",
+	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling",
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
 	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve"]
 
@@ -32,6 +35,17 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 	return copy
 
 
+## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
+const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler"]
+
+
+static func hold_later_enemies(enemies: EnemyDatabase) -> void:
+	for id in enemies._pools:
+		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
+		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
+		enemies._pools[id] = pool
+
+
 ## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：
 ## 三段序章记成通过、跳过的固定奖励进仓库，和新玩家点【不需要】一样
 static func game(root: Window, prefix: String, keep := false) -> Node:
@@ -45,6 +59,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	root.add_child(g)
 	var flow: GameFlow = g.flow
 	hold_later(flow.items)
+	hold_later_enemies(flow.enemies)
 	if not keep:
 		flow.skip_remaining_tutorials()
 	return g

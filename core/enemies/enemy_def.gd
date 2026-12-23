@@ -131,7 +131,7 @@ func build_of(build_id: StringName) -> EnemyBuild:
 @export var loot_filler: Array[StringName] = []
 ## 388：除替身之外另外必掉的（魔兽的【血肉】）；每个 id 一件，计入件数、标 carried 必掉
 @export var loot_bonus: Array[StringName] = []
-## 394：魔兽可能掉的（器官）：{道具 id: 几率 0～1}；掉了同样计入件数、标 carried 必掉
+## 394：可能掉的战利品（魔兽的器官、首领的核）：{道具 id: 几率 0～1}；掷中的记在内容的 `spoils`，不上棋盘，打赢就掉
 @export var loot_chance: Dictionary = {}
 
 ## 426：元素之躯 —— 这只敌人的属性（`fire` / `ice` / `lightning` / `poison`，[constant ELEMENT_BODIES]）；空 = 没有。

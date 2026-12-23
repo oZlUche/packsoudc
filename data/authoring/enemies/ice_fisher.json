@@ -1,0 +1,30 @@
+{
+  "id": "ice_fisher",
+  "display_name": "凿冰人",
+  "display_names": {
+    "en": "Ice Fisher"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 185,
+    "block": 2
+  },
+  "signature": [
+    "ice_hook"
+  ],
+  "item_tags": [
+    "burst",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  }
+}

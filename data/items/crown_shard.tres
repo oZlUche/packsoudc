@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ipuep"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ge4s0"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_rainb"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ie4mb"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_bxp50"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_p0qso"]
+
+[sub_resource type="Resource" id="Resource_hcpsb"]
+script = ExtResource("6_p0qso")
+
+[resource]
+script = ExtResource("5_bxp50")
+id = &"crown_shard"
+display_name = "冠上霜"
+display_names = {
+"en": "Crown Frost"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_hcpsb")
+rarity = 3
+value = 320
+weight = 1
+tags = Array[StringName]([&"material", &"magic", &"ice", &"no_random_source"])
+material = "gem"

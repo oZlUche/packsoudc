@@ -59,6 +59,8 @@ static func default_for(cat: String) -> String:
 static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> String:
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁
 		return _countdown_line(run, node, _guard_line(run, node, TextTemplate.render(UiText.t("node.tip.unknown_enemy"), TextTemplate.context_for(run, null))))
+	if node != null and node.content.has(NodeEvents.PEEKED) and NodeEvents.shown_type(node) != node.type:
+		return _countdown_line(run, node, MapNodeTypes.hint_of(NodeEvents.shown_type(node)))     # 图囊看清了的点：只说是哪一类，里面有什么不说
 	var template := template_for(chapter, node)
 	var resource := ResourceNodes.is_resource(node)
 	var kind_key := "node.hint.search_%s" % String(node.content.get("search_kind", "")) if node != null and node.type == &"search" else ""
