@@ -34,3 +34,15 @@ BattleTraceWriter 写完调 `BattleArchive.prune`，选名用 `BattleArchive.new
 - 改动（`core/battle/battle_archive.gd`）：归档 = 名字是完整的 `yyyymmdd-hhmmss_<种子>_n<点>_<章节>_<对手>[-N]`，三份齐，且回放文件以 `"version":1,"when":"…"}` 结尾（BattleTraceWriter 用 JSON.stringify 写、键按字母排，最后两个键固定；只读末尾 64 字节，不整份解析）。不符合的不计场次、不删、不覆盖。
 - 测试：新套件增至 127 项，补三份笔记例、内容不对的合格名、改名副本、可读旧归档对照；默认上限用例改用有效归档。`tests/battle/test_balance_242.gd` 的上限用例原用空文件当归档，改为回放文件写本版结尾（其余断言不变）。r1 代码对照 9/127 失败；两层判定分别去掉 2/127、1/127 失败。相关 6 套件 596 项通过，警告 0。日志见 [evidence r2](../../reports/testing/evidence/2026-12-19-qa-mod364-archive/tests-r2.txt)。
 - 不扩修：列表排序、注入部分写失败的回调。BattleTraceWriter 仍未改。
+
+## r3 · 与 load_replay 同一标准（检验线第二轮退回后续修，代码 `afd36b77b`）
+
+- 退回：主干 `20200101-010103_7_n1_free_mode_raider` 三件，replay.json 为 `{"notes":"meeting","version":1,"when":"today"}`。末尾正好是 `"version":1,"when":"…"}`，r2 计为归档；`load_replay` 却读不出，写一场留一后三件被删。
+- 原因：r2 用「末尾格式」代替「读得出」，两处标准不一致。
+- 改动（`core/battle/battle_archive.gd`）：
+  - `_is_replay`：末尾检查只作快速排除，过了再用 `load_replay` 整份读，读得出才算归档。算不算场次、删不删，和开发工具列不列（`list()`）同一标准。
+  - `load_replay`：`result` 不是 `JSON.from_native` 写出的字典（带 `type`）就直接返回空，不再往下转（原先会往控制台报 `float is not JSON-compliant`）。
+  - `new_stem` 改用只看名字和三份齐全的 `_ordered(dir, false)`：它在主线程上跑，整份读两百份回放要 0.6 秒；名字合格的外来文件只会让序号往后跳，不影响次序，也不会被删。
+- 测试：套件增至 207 项。新增 `run_same_tail_unreadable`：五种同尾读不出的回放（QA 原样本、result 是数字、result 是数组、前面夹文字、坏 JSON），各自不计、上限零也不删，连写两场留一后外来三件字节不变，开发工具列表不列；对照组同一主干放有效旧回放，照常计数、读得回来、写一场留一时三件一起清理。`test_balance_242` 上限用例的回放改为真正读得出的本版回放（`JSON.from_native({})` 作 result）。r2 代码对照 40/207 失败。相关 6 套件 676 项通过，无非预期 ERROR，警告 0。日志见 [evidence r3](../../reports/testing/evidence/2026-12-19-qa-mod364-archive/tests-r3.txt)。
+- 代价：每写一场，工作线程上清理时整份读现有回放；200 份 53 KB 约 0.6 秒。主线程选名 3.6 毫秒。
+- 不扩修：默认 200、回调、同秒次序、列表排序、注入部分写失败的回调、BattleTraceWriter 均未改。
