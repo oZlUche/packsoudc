@@ -58,3 +58,4 @@
 - [云端70-2918-a081b2f52](云端70-2918-a081b2f52.md) · 加压二三层实选、续玩及耗料通过
 - [Desktop-MOD-561-2989-39bc317c7](Desktop-MOD-561-2989-39bc317c7.md) · Desktop 停走再点提前推进待修
 - [Desktop-MOD-559-2992-d30dae329](Desktop-MOD-559-2992-d30dae329.md) · Desktop 离点监听通过
+- [Desktop-MOD-560-2994-9034f3103](Desktop-MOD-560-2994-9034f3103.md) · Desktop 挂起对照通过，保留核心准入差异
