@@ -1853,6 +1853,12 @@ func _build_codex(root: Control) -> Control:
 		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		loft.text = StillLoftBox.journal()
 		view.get_child(0).add_child(loft)
+	if flow.meta.cloud_learned:
+		var cloud := Label.new()
+		cloud.name = "CloudKnowledge"
+		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cloud.text = CloudStationBox.journal()
+		view.get_child(0).add_child(cloud)
 	_journal_page = view
 	page_.add_child(view)
 	var scroll := UiTheme.vscroll()
