@@ -53,6 +53,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_settle(ctx, owner, rt, bonus, null)
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
+	if fired and rt.buff == null and owner.shuttle.has(rt.source_uid):
+		ShuttleCase.pull(rc)     # BAG-PACK-03
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
 	_reschedule(ctx, owner, rt, rc)
@@ -318,6 +320,11 @@ static func _run_marcus_relay(ctx: BattleContext, owner: CombatantRuntime, rc: R
 ## 只有自主发动能驱动 —— 连带、附魔、额外、调用、复制来的都不行（调用不能递归）。成功和拒绝都记进 [member BattleContext.calls]
 static func call_linked(driver: RuleContext) -> bool:
 	var callee := int(driver.owner.item_calls.get(driver.source_uid(), 0))
+	return _call_target(driver, callee, 1.0, true)
+
+
+## BAG-PACK-03 穿梭匣：和 [method call_linked] 同一条路，只是调用谁由匣子定、冷却已经由它走过
+static func call_uid(driver: RuleContext, callee: int) -> bool:
 	return _call_target(driver, callee, 1.0, true)
 
 

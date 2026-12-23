@@ -17,7 +17,8 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
 	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve",
 	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",
-	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master"]
+	&"patch_bag", &"patch_bag_fine", &"patch_bag_master", &"greed_pouch", &"greed_pouch_thick", &"greed_pouch_master",
+	&"escort_pouch", &"shuttle_case"]
 
 
 static func hold_later(items: ItemDatabase) -> void:

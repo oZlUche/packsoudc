@@ -3345,6 +3345,9 @@ static func _check_pack(def: ItemDef, report: ImportReport) -> void:
 		var steps: Array = def.pack.get("steps", [])
 		if steps.is_empty() or steps.any(func(s: Variant) -> bool: return not s is Array or (s as Array).size() != 2 or int(s[0]) < 1 or int(s[1]) < 1):
 			report.error("pack.steps", "每档写 [几类, 护甲]，都是正数")
+	elif kind == PackRules.SHUTTLE:
+		if def.shape == null or def.shape.size_rotated(0) != Vector2i(3, 2) or def.cell_count() != 6:
+			report.error("pack.kind", "穿梭匣得是 3×2（左一列、右两列）")
 	else:
 		for k: String in PackRules.FIELDS[kind]:
 			if int(def.pack.get(k, 0)) < 1:
@@ -3379,9 +3382,9 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 	if not def.haul.is_empty():     # BAG-HAUL-01
 		var hk := String(def.haul.get("kind", ""))
 		if not HaulRelief.KINDS.has(hk):
-			report.error("haul.kind", "认不得的搬货器具（rack / strap / return）")
+			report.error("haul.kind", "认不得的搬货器具（rack / strap / return / escort）")
 		elif (hk == HaulRelief.STRAP) == def.is_bag:
-			report.error("haul.kind", "运输架、折返包得是包；肩带不能是包")
+			report.error("haul.kind", "运输架、折返包、护送夹袋得是包；肩带不能是包")
 		for k in def.haul:
 			if String(k) == "kind":
 				continue

@@ -1,5 +1,7 @@
 ## BAG-HAUL-01：运输架、活扣肩带减材料的计重；折返包走回头路时袋内重量按一半算这一步的超重。
 ##
+## BAG-PACK-03 护送夹袋：整件在里面的东西不参战（[method held]，和展品一样停用）；正好放着一件非消耗品时，它不算进超重的额外耗时。
+##
 ## 只看棋盘上的摆法，不存档。同一件材料被几样器具照顾时只取减得最多的那个，减到 0 为止；
 ## 比较两侧重量、挑减哪件都按减重前的重量（[method ItemWeight.of_in]）。不压体积，空格不给奖励。
 class_name HaulRelief
@@ -8,7 +10,8 @@ extends RefCounted
 const RACK := "rack"
 const STRAP := "strap"
 const RETURN := "return"
-const KINDS: Array[String] = [RACK, STRAP, RETURN]
+const ESCORT := "escort"
+const KINDS: Array[String] = [RACK, STRAP, RETURN, ESCORT]
 
 
 static func kind_of(def: ItemDef) -> String:
@@ -73,6 +76,49 @@ static func return_half(board: ItemContainer) -> int:
 			var it := g.get_item(uid)
 			sum += maxi(0, ItemWeight.of_in(it, g) - int((cut.get(uid, {}) as Dictionary).get("cut", 0)))
 	return floori(sum / 2.0)
+
+
+#region 护送夹袋
+## 这一件整件躺在护送夹袋里：不参战、不给也不受邻接
+static func held(board: GridInventory, inst: ItemInstance) -> bool:
+	if board == null or not board.requires_bag or inst == null or not board.has_item(inst.uid):
+		return false
+	var bag := board.get_item(board.bag_of(inst.uid))
+	return bag != null and bag.def.is_bag and kind_of(bag.def) == ESCORT
+
+
+## 每只护送夹袋里正护着的那件：整件在里面、只有它一件、不是消耗品。uid 升序
+static func escorted(board: ItemContainer) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	var g := board as GridInventory
+	if g == null or not g.requires_bag:
+		return out
+	for bag: ItemInstance in g.items():
+		if not bag.def.is_bag or kind_of(bag.def) != ESCORT:
+			continue
+		var inside := g.contents_of(bag.uid)
+		if inside.size() == 1 and not is_consumable(g.get_item(inside[0]).def):
+			out.append(g.get_item(inside[0]))
+	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
+	return out
+
+
+## 用掉就没的：药、食物、弹药
+static func is_consumable(def: ItemDef) -> bool:
+	return def.has_any_tag([&"food", &"remedy", &"ammo"] as Array[StringName])
+
+
+## 护着的东西一共多重（减重之后）：算超重耗时时少算这么多，携带上限照旧按全重
+static func escort_weight(board: ItemContainer) -> int:
+	var here := escorted(board)
+	if here.is_empty():
+		return 0
+	var cut := cuts(board)
+	var sum := 0
+	for it in here:
+		sum += maxi(0, ItemWeight.of_in(it, board as GridInventory) - int((cut.get(it.uid, {}) as Dictionary).get("cut", 0)))
+	return sum
+#endregion
 
 
 ## 每件器具挑几件、各减几：照顾到的候选按「再多减多少」从大到小挑 count 件（同样多先挑 uid 小的）
