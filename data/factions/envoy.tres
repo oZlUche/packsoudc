@@ -53,6 +53,47 @@ gift_pool = Array[Dictionary]([{
 "tilt": [0, 0, 0.5, 1.5],
 "weights": [0, 10, 4, 2]
 }])
+gift_rows = Array[Dictionary]([{
+"funds": 30,
+"id": "travel_money",
+"name": "旅费",
+"names": {
+"en": "Travel Money"
+},
+"weights": [50, 35, 25]
+}, {
+"id": "post_supplies",
+"items": {
+"linen_bolt": 1,
+"ration": 1,
+"seasoned_timber": 1
+},
+"name": "驿站补给",
+"names": {
+"en": "Post Station Supplies"
+},
+"weights": [30, 30, 25]
+}, {
+"id": "silver_sample",
+"items": {
+"silver_nugget": 1
+},
+"name": "银匠货样",
+"names": {
+"en": "Silversmith's Sample"
+},
+"weights": [20, 25, 30]
+}, {
+"extracted": true,
+"from": ["clay_figure", "stone_figurine", "wooden_idol"],
+"id": "road_crafts",
+"name": "沿路工艺品",
+"names": {
+"en": "Roadside Crafts"
+},
+"pick": 1,
+"weights": [0, 10, 20]
+}])
 permit = &"envoy_on_site"
 regular = Array[Dictionary]([{
 "bands": [[2, 2], [2, 3], [3, 4]],
