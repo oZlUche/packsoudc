@@ -52,6 +52,12 @@ var loft_learned := false
 var ice_road := {}
 ## 以前走过冰下的路：开局就认得入口。开局时由 [GameFlow] 传进来
 var ice_road_learned := false
+## HIDDEN-04 老班房（[Bunkhouse]）；这一局没有为空
+var bunkhouse := {}
+## 以前进过老班房：开局就认得入口。开局时由 [GameFlow] 传进来
+var bunkhouse_learned := false
+## 正在装的那一车（[method GameFlow.open_cart] 开着时才有）
+var cart: MineCart = null
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -548,6 +554,7 @@ func pick_spawn(id: int) -> bool:
 		if library_enabled:
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
+			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -569,10 +576,15 @@ func _remark_extracts() -> void:
 	_trim_extracts()
 
 
+## 人在隐藏区里（停摆夹层、冰下的路、老班房）：大图上走不了，猎手也不动
+func in_hideout() -> bool:
+	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self)
+
+
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
 ## 等着开打的一场没打不能走；不在图上走不了
 func step_to(id: int, passing := false) -> bool:
-	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty() or StillLoft.inside(self) or IceRoad.inside(self):
+	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty() or in_hideout():
 		return false
 	if not travel.accepts(MapNavigator.resolve_step(map, travel.current_id, id)):
 		return travel.step_to(id)     # 让旅程自己拒绝、发 refused；走不成就不该清东西
@@ -627,6 +639,17 @@ func _keep_ground(node_id: int) -> void:
 		ground_kept = NodeStorageModule.new()
 	ground_kept._run = self
 	ground_kept._on_leaving(node_id)
+
+
+## 把几件东西送到别的点的地上（HIDDEN-04 矿车）：走到那儿就回到地上
+func leave_on_node(node_id: int, list: Array) -> void:
+	var ns := NodeStorageModule.of(self)
+	if ns == null:
+		if ground_kept == null:
+			ground_kept = NodeStorageModule.new()
+			ground_kept._run = self
+		ns = ground_kept
+	ns.stow(node_id, list)
 
 
 ## 回到走过的点（头一回踩的在 _on_arrive 里已经发过）
@@ -727,8 +750,8 @@ func wait_in_place(actions: int, reason: StringName = &"wait") -> void:
 
 ## 134：没有猎手要打、又有挂起的进点（猎手那一场了结了）就接着进那个点。返回有没有事发生
 func poke_hunters() -> bool:
-	if StillLoft.inside(self) or IceRoad.inside(self):
-		return false     # HIDDEN-02 / 03：隐藏区里没有猎手
+	if in_hideout():
+		return false     # 隐藏区里没有猎手
 	_sync_hunter_prompt()
 	if hunters != null and hunters.check_engagement():
 		return true
@@ -2525,6 +2548,8 @@ func _owned_now() -> Array:
 	var chill := self.modules.get(ChillModule.ID) as ChillModule
 	if chill != null and chill.pit != null:
 		out.append_array(chill.pit.items())     # 放上火堆还没点的照样是手上的
+	if cart != null:
+		out.append_array(cart.bed.items())     # 车斗里还没推走的也是
 	return out
 
 
@@ -2662,6 +2687,10 @@ func to_dict() -> Dictionary:
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
 		out["ice_road"] = ice_road.duplicate(true)
+	if not bunkhouse.is_empty():
+		out["bunkhouse"] = bunkhouse.duplicate(true)
+	if cart != null and cart.bed.item_count() > 0:
+		out["cart"] = cart.bed.to_dict()
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -3173,6 +3202,10 @@ static func from_dict(
 		s.loft = StillLoft.read(s, d.loft)
 	if d.has("ice_road"):
 		s.ice_road = IceRoad.read(s, d.ice_road)
+	if d.has("bunkhouse"):
+		s.bunkhouse = Bunkhouse.read(s, d.bunkhouse)
+	if d.get("cart") is Dictionary:
+		MineCart.give_back(s, d.cart)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

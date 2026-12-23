@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HIDDEN-04](../collaboration/推进/发布/2026-12-23-内容第十二批.md#hidden-04) | 全稿 | fix-04 | `collab/hidden-04-r1` | 已指定，待开工 |
+> | [HIDDEN-04](../collaboration/推进/发布/2026-12-23-内容第十二批.md#hidden-04) | 全稿 | fix-04 | `collab/hidden-04-r1` | 已交付 #3127 |
 >
 > 全稿都已接手。
 
