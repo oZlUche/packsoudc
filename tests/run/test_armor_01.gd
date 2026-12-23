@@ -7,7 +7,7 @@ const SHEET := {
 	"bark_vest": [4, 1, 3, "wood", {"max_armor": 88}],
 	"bone_harness": [6, 2, 5, "bone", {"max_armor": 130}],
 	"glazed_scale": [6, 2, 7, "clay", {"max_armor": 200}],
-	"runecloth_robe": [6, 3, 2, "cloth", {"max_armor": 145}],
+	"runecloth_robe": [6, 3, 2, "cloth", {"max_armor": 175}],
 	"stone_mantle": [8, 3, 14, "stone", {"max_armor": 320}],
 	"wicker_shield": [4, 1, 2, "wood", {"block": 4, "block_ranged": 4}],
 	"mirror_shield": [4, 3, 5, "gem", {"block": 6}],
@@ -122,7 +122,7 @@ static func run_glazed(t: TestCase) -> void:
 
 
 static func run_auras(t: TestCase) -> void:
-	t.begin("ARMOR-01 · 石板披甲：每把武器急速 −10%；符线长袍：法杖和带元素的武器急速 +15%，另加耐力回复 6；拿走就没有，不影响别的东西")
+	t.begin("ARMOR-01 · 石板披甲：每把武器急速 −10%；符线长袍：法杖和带元素的武器急速 +15%；拿走就没有，不影响别的东西")
 	var db := _db()
 	var kit := ["shortsword", "flame_fang", "magic_staff", "bandage"]
 	var none := kit.map(func(id: String) -> float: return _haste(_board(db, kit), id))
@@ -131,9 +131,6 @@ static func run_auras(t: TestCase) -> void:
 	var diff := func(a: Array, b: Array) -> Array: return range(a.size()).map(func(i: int) -> int: return roundi((float(a[i]) - float(b[i])) * 100.0))
 	t.eq(diff.call(stone, none), [-10, -10, -10, 0], "石板披甲")
 	t.eq(diff.call(robe, none), [0, 15, 15, 0], "符线长袍：短剑没有元素，不加")
-	var regen := _fight(_board(db, ["runecloth_robe"]), _board(db, ["bandage"]), 1.0).log.filter(func(e: BattleEvent) -> bool:
-		return e.name == BattleEvent.AXIS_SHIFTED and e.side == 0 and String(e.payload.get("axis", "")) == "regen_stamina")
-	t.eq(regen.map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [6], "符线长袍：开战耐力回复 +6")
 	var lines := String(ItemTooltip.describe_full(ItemInstance.create(db.get_def(&"stone_mantle"))).body)
 	t.check(lines.contains("你的全部武器"), "悬浮窗写出给谁")
 
