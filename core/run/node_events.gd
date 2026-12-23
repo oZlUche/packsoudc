@@ -218,7 +218,7 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_event(node)
 			_visited(node)
 		&"extract":
-			extract_reached.emit(node, PaidExtracts.fee_of(node))
+			extract_reached.emit(node, extract_fee(node))
 			_visited(node)
 		&"chest":
 			_arrive_chest(node)
@@ -481,7 +481,7 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		var closed := hooks.extract_closed(node)
 		if not closed:
 			node.content["revisit_event"] = true
-		var why := UiText.t("notice.extract_closed") if closed else UiText.t("node.extract_unaffordable") % CoinShort.coin(PaidExtracts.fee_of(node))
+		var why := UiText.t("notice.extract_closed") if closed else UiText.t("node.extract_unaffordable") % CoinShort.coin(extract_fee(node))
 		event_resolved.emit(node, StringName(UiText.t("node.short.extract")), {"log": [why]})
 		return true
 	# 287：撤离点上选了「托付」：开托付屏，点不算用过（关了站着点 / 走开回来都再弹撤离）
@@ -776,6 +776,34 @@ func retreat_pending_battle() -> bool:
 		intent = MoveIntent.teleport(node.id, back, 1)     # 来的那条路不能从这头走（单向边、传送进来的）：照样退、照算一步
 	battle_retreated.emit(node)
 	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
+
+
+## ESCAPE-BAG-01：扔掉逃生袋退出地图上这一场 —— 敌人留在原地、点不算用过，人退到 [param to]，不花时间（猎手照样得一个回合）
+func slip_back(to: int) -> bool:
+	var node := pending_battle_node()
+	if node == null or graph == null or not graph.has_node(to):
+		return false
+	pending_battle = {}
+	battle_retreated.emit(node)
+	var intent := MoveIntent.teleport(node.id, to, 0)
+	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
+
+
+## ESCAPE-BAG-01：等着选的这个事件是被缠上的一场（搜索遭遇、伏击：选项里有「逃跑」）吗
+func can_slip_event() -> bool:
+	var def := pending_event()
+	return def != null and pending_node() != null and int(pending.get("hunter", -1)) < 0 \
+		and def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is FleeEncounter))
+
+
+## ESCAPE-BAG-01：扔掉逃生袋脱身 —— 和「逃跑」掷成了同一条路（点算用过、没有战利品，搜索已经到手的照交），不掷、不扣体力
+func slip_event() -> bool:
+	if not can_slip_event():
+		return false
+	var node := pending_node()
+	var type := StringName(String(pending.get("type", String(node.type))))
+	pending = {}
+	return _after_option(node, type, _event_ctx(node), true, false, {})
 
 
 ## 248：被缠上了逃跑的成功率 —— 节点规则 `flee.chance` + buff 的逃跑加成，夹在 0～1
@@ -1484,7 +1512,9 @@ func reopen_shop(node: MapNode) -> void:
 
 ## 这个撤离点收多少
 func extract_fee(node: MapNode) -> int:
-	return PaidExtracts.fee_of(node)
+	var fee := PaidExtracts.fee_of(node)
+	var cut := hooks.exit_cut() if fee > 0 else 0
+	return maxi(1, fee - cut) if cut > 0 else fee     # ESCAPE-BAG-01：扔逃生袋换来的少付，最低付 1
 
 
 ## 付撤离费。免费的直接 true；付不起 false、一分不动。撤离动作本身是 M6 的事，它先调这个

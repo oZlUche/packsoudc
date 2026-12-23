@@ -593,6 +593,24 @@ func _map_available() -> bool:
 	return true
 
 
+## ESCAPE-BAG-01：地图上的「抛包」—— 列出会失去什么、能换什么；扔成了留在地图上（离章就去结算）
+func open_escape_bag() -> bool:
+	if not _map_available() or not EscapeBag.offered(_run):
+		return false
+	_confirm = _shade(0.7, true)
+	_confirm.name = "EscapeBag"
+	var panel := _modal_panel(EscapeBag.tx("title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var box := EscapeBagBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(cancel_extract)
+	box.thrown.connect(func(line: String) -> void:
+		cancel_extract()
+		if line != "":
+			say(line))
+	return true
+
+
 ## COLLECTOR-03 收藏家【私人商店】：叫随行商人来
 func private_shop() -> bool:
 	if flow.screen != GameFlow.Screen.PREBATTLE and not _map_available():     # 战前准备屏上顶栏这颗键还露着，也能叫
@@ -2018,6 +2036,8 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
 	elif _run.character_id == &"collector":
 		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
+	if EscapeBag.context(_run) == EscapeBag.MAP and EscapeBag.offered(_run):     # ESCAPE-BAG-01：带够了步数、现在扔有用才露出来
+		_role_button(EscapeBag.tx("key_map"), open_escape_bag, EscapeBag.tx("key_tip")).name = "EscapeBagKey"
 
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:

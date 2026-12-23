@@ -23,11 +23,17 @@ var chase: int = 0
 var moved: int = 0
 var chased: int = 0
 
+## ESCAPE-BAG-01：扔逃生袋引开，还有几次不走
+var stalled: int = 0
+
 
 func to_dict() -> Dictionary:
-	return {"uid": uid, "def": String(def_id), "node": node_id, "home": home_id, "alive": alive,
+	var out := {"uid": uid, "def": String(def_id), "node": node_id, "home": home_id, "alive": alive,
 		"territory": territory.duplicate(), "cooldown": cooldown, "guarding": guarding, "sensed": sensed, "loss": String(loss_id),
 		"chase": chase, "moved": moved, "chased": chased}
+	if stalled > 0:
+		out["stalled"] = stalled
+	return out
 
 
 static func from_dict(d: Dictionary) -> Hunter:
@@ -46,4 +52,5 @@ static func from_dict(d: Dictionary) -> Hunter:
 	h.chase = int(d.get("chase", 0))
 	h.moved = int(d.get("moved", 0))
 	h.chased = int(d.get("chased", 0))
+	h.stalled = int(d.get("stalled", 0))
 	return h

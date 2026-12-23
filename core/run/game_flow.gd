@@ -3164,6 +3164,20 @@ func retreat_battle() -> String:
 	return ""
 
 
+## ESCAPE-BAG-01：扔掉逃生袋（[method EscapeBag.throw]）：扔成了存一次，然后往下走。返回空串 = 扔成了，否则是玩家看的原因
+func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := EscapeBag.throw(run, bag_uid, effect, target, key)
+	if why != "":
+		return EscapeBag.reason_text(run, why, bag_uid)
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
 ## ROLE-MERCHANT-01：行商在战前屏「绕行」（普通战斗多花 1 时间、精英 2；敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
 func merchant_detour() -> String:
 	if run == null:

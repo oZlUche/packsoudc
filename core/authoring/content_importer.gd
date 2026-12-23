@@ -3307,6 +3307,8 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 		report.error("bag_entrust_uses", "远程托付次数不能为负")     # P06-1
 	if def.bag_homing and not def.is_unique():
 		report.error("bag_homing", "回包架的包要带 unique（每档唯一、不卖、不当材料）")     # P06-2
+	if def.bag_escape and not def.is_bag:
+		report.error("bag_escape", "只有包能当逃生袋")     # ESCAPE-BAG-01
 	if not def.haul.is_empty():     # BAG-HAUL-01
 		var hk := String(def.haul.get("kind", ""))
 		if not HaulRelief.KINDS.has(hk):

@@ -217,6 +217,8 @@ func faith_tag() -> StringName:
 ## 中列 `count` 件材料各减 `cut`）、`strap` 活扣肩带（非包：同包贴边的 `count` 件材料各减 `cut`）、`return` 折返包（包：走回头路时
 ## 袋内重量按一半算这一步的超重）。同一件只取减得最多的那个，最低 0
 @export var haul: Dictionary = {}
+## ESCAPE-BAG-01 逃生者的背袋：仅 is_bag 为真时有效。能连里面的东西一起扔掉换一次脱身（[EscapeBag]）
+@export var bag_escape: bool = false
 
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
