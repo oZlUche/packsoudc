@@ -37,6 +37,8 @@ var _colossus_note: Label
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
 var _slip_btn: Button = null
+## COLLECTOR-03 收藏家【私人商店】
+var _shop_btn: Button = null
 ## 256：偷袭（安德烈乌斯）的平石键（作者 15:49 定稿：和「退回」同一种四态整图 `battle/ambush_key*`，字由代码写）
 var _ambush_btn: IconButton = null
 const AMBUSH_ART := "battle/ambush_key"
@@ -180,6 +182,12 @@ func open(payload: Dictionary) -> void:
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
+	# COLLECTOR-03：收藏家战前也能叫随行商人（雇护卫就在这里）
+	if flow.run != null and flow.run.character_id == &"collector":
+		_shop_btn = _button(UiText.t("role.private_shop"), func(): private_shop(), 14)
+		_shop_btn.name = "PrivateShopKey"
+		_shop_btn.tooltip_text = UiText.t("role.private_shop_tip")
+		buttons.add_child(_shop_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -328,6 +336,15 @@ func ambush_reason() -> String:
 ## 256：战前屏的「偷袭」键（测试看）
 func ambush_button() -> Button:
 	return _ambush_btn
+
+
+## COLLECTOR-03：叫随行商人。返回空串 = 开了
+func private_shop() -> String:
+	return flow.open_private_shop()
+
+
+func private_shop_button() -> Button:
+	return _shop_btn
 
 
 ## 136：按「溜走」。返回空串 = 溜了

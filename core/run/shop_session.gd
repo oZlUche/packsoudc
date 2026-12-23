@@ -92,6 +92,12 @@ var resale: Dictionary = {}
 ## 319：这家店能刷新几次（科技给的，[RunContext.shop_refreshes]；开店的人填）、已经刷了几次（进存档，离店读档都不重置）
 var refreshes: int = 0
 var refreshed: int = 0
+## COLLECTOR-03：收藏家的随行商人（[code]core/run/roles/private_shop.gd[/code]）。刷新不限次数；店里多一个「服务」键
+var private := false
+## 服务页的行：Callable() -> Array[{id, name, price, why}]；没给 = 没有服务页
+var service_rows: Callable = Callable()
+## 买一项服务：Callable(id: StringName) -> String，空串 = 买成了
+var buy_service: Callable = Callable()
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -488,6 +494,19 @@ func refresh_reason() -> String:
 func refresh() -> bool:
 	if refresh_reason() != "":
 		return false
+	if not _swap_goods("%d:shop:refresh%d" % [node.content_seed if node != null else 0, refreshed + 1], refresh_price()):
+		return false
+	refreshed += 1
+	restocked.emit(refresh_price())
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return true
+
+
+## 换掉普通货（你卖进来的、包和金银原位不动），新货按 [param seed_key] 抽；[param price] > 0 时收这么多。
+## 新货一件都摆不上或钱不够就什么都不改，返回 false
+func _swap_goods(seed_key: String, price: int) -> bool:
 	var old: Array = []     # 换下来的货 [道具, 原位, 朝向]：失败时原样放回
 	for v in board.items():
 		var inst := v as ItemInstance
@@ -497,8 +516,8 @@ func refresh() -> bool:
 	for o in old:
 		board.remove((o[0] as ItemInstance).uid)
 	var before := board.items().map(func(i: ItemInstance) -> int: return i.uid)
-	var placed := _fill(board, "%d:shop:refresh%d" % [node.content_seed if node != null else 0, refreshed + 1], false)
-	if placed == 0 or not wallet.spend(refresh_price(), &"shop_refresh"):
+	var placed := _fill(board, seed_key, false)
+	if placed == 0 or (price > 0 and not wallet.spend(price, &"shop_refresh")):
 		for v in board.items():     # 一样都不改：新摆的拿掉，原来的放回原位
 			if not before.has((v as ItemInstance).uid):
 				board.remove((v as ItemInstance).uid)
@@ -507,8 +526,15 @@ func refresh() -> bool:
 		board.end_batch()
 		return false
 	board.end_batch()
-	refreshed += 1
-	restocked.emit(refresh_price())
+	return true
+
+
+## COLLECTOR-03：随行商人跟着换了一张图 —— 免费换一批普通货，钱袋、你卖给他的、刷新记录都不动
+func restock_free(seed_key: String) -> bool:
+	if not table_empty() or my_coins > 0 or his_coins > 0:
+		return false
+	if not _swap_goods(seed_key, 0):
+		return false
 	_commit_owned()
 	_persist()
 	table_changed.emit()

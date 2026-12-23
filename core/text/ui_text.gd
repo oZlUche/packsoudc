@@ -543,6 +543,8 @@ const TEXT := {
 	"role.route_none": {"zh": "现在没有可选的路线", "en": "No route to pick right now"},
 	"role.train": {"zh": "传动", "en": "Gears"},
 	"role.salvage": {"zh": "拆分", "en": "Salvage"},
+	"role.private_shop": {"zh": "私人商店", "en": "Private Shop"},     # COLLECTOR-03
+	"role.private_shop_tip": {"zh": "叫随行商人来做买卖，不花钱", "en": "Call your travelling merchant to trade. Free"},
 	"role.cancel": {"zh": "取消", "en": "Cancel"},
 	"map.skill_armed": {"zh": "已准备", "en": "ready"},
 	"map.skill_uses": {"zh": "剩 %d 次", "en": "%d uses left"},
@@ -2028,6 +2030,10 @@ const TEXT := {
 	"shop.refresh_used": {"zh": "这家店已经换过货了", "en": "This shop has already restocked"},
 	"shop.refresh_table": {"zh": "秤上有东西，先成交或拿回来", "en": "Clear the scale first"},
 	"shop.refresh_poor": {"zh": "[coin_short]", "en": "[coin_short]"},
+	"shop.private_refresh_tip": {"zh": "付钱让商人换一批货，次数不限。你卖给他的东西、他的钱袋、随身那一排都不换", "en": "Pay the merchant to restock, as often as you like. Items you sold him, his purse and the Belt row stay"},     # COLLECTOR-03
+	"shop.services": {"zh": "服务", "en": "Services"},
+	"shop.services_title": {"zh": "服务", "en": "Services"},
+	"shop.service_bought": {"zh": "已安排：%s", "en": "Arranged: %s"},
 	"shop.refresh_none": {"zh": "摆不出新货，没收钱", "en": "No new goods fit; nothing was charged"},
 	"shop.dealt": {"zh": "成交了：%s", "en": "Deal done: %s"},
 	"shop.dealt_plain": {"zh": "成交了", "en": "Deal done"},
