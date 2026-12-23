@@ -68,7 +68,7 @@ static func _check(t: TestCase, game: Variant) -> void:
 	key.pressed.emit()
 	t.eq(key.text, "一掷千金 10%（100 金）", "一下：10%")
 	key.pressed.emit()
-	t.check(line.text.contains("本场花费 250 金") and line.text.contains("余 750 金") and line.text.contains("真实伤害 250"), "两下 25%：%s" % line.text)
+	t.check(line.text.contains("本场花费 250 金") and line.text.contains("余 750 金") and line.text.contains("真实伤害 250"), "两下 25%%：%s" % line.text)
 	key.pressed.emit()
 	t.eq(key.text, "一掷千金 不投", "三下转回不投（50% 还没开放）")
 	t.eq(r.wallet.balance, 1000, "选来选去不扣钱")

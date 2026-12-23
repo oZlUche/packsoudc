@@ -120,6 +120,7 @@ static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
 		return null
 	var r := _count(state, state.phase == RunState.Phase.EXTRACTED)
+	StoryLedger.settle(state, r)     # ITEM-STORY-01：真结算才写，估分（[method estimate]）不动身上的东西
 	if r.outcome == &"extracted":
 		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
@@ -285,7 +286,6 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.safe_value += ItemValue.of(item.def) * (item.stack_count() if item.state.has("bundle_members") else 1)
 				r.safe_net += ItemValue.net_in(item, null)     # 319
 			r.safe_layout.append({"def": item.def, "origin": item.origin, "rotation": item.rotation})
-	StoryLedger.settle(state, r)     # ITEM-STORY-01
 	return r
 
 
