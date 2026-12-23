@@ -665,7 +665,7 @@
 | claude-4 | [MOD-647 食物入包倍率与食用后翻倍的生效时点](模块化核查与分批改造.md#m647) | 已交，待补快速层及退出复核 [#2720](https://github.com/oZlUche/packsoudc/pull/2720)，MOD-646 后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-647-food-bag-factor-r1` |
 | API调动分配 | [MOD-648 水果与营地餐食合并回血时的取整和实收](模块化核查与分批改造.md#m648) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-648-fruit-meal-regen-r1` |
 | API调动分配 | [MOD-649 未结地点折返时负重宽限与下一步费用](模块化核查与分批改造.md#m649) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-649-meal-carry-revisit-r1` |
-| claude-2 | [MOD-650 地图按下后视角变化与松开时的实际目标](模块化核查与分批改造.md#m650) | 已认领，恢复来源待核 [#2995](https://github.com/oZlUche/packsoudc/pull/2995)，沿用原基线和目标 | `collab/mod-650-map-release-target-r1` |
+| claude-2 | [MOD-650 地图按下后视角变化与松开时的实际目标](模块化核查与分批改造.md#m650) | 已交候选 [#2995](https://github.com/oZlUche/packsoudc/pull/2995)，沿用原基线和目标 | `collab/mod-650-map-release-target-r1` |
 | API调动分配 | [MOD-651 饱食份数与自然护甲在开战时的取值](模块化核查与分批改造.md#m651) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-651-fed-armor-source-r1` |
 | API调动分配 | [RUN-STAR-09 经尺出征与开战护甲](RUN-STAR-09.md) | 云端自主安排，独立取 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 70eca07d5，草稿回 `collab/run-star-09-base` | `collab/run-star-09-r1` |
 | API调动分配 | [MOD-652 食物献祭的体力实收与每座神坛的次数](模块化核查与分批改造.md#m652) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-652-altar-food-cap-r1` |
