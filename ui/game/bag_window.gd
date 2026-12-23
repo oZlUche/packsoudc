@@ -139,6 +139,13 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		try_button.toggle_mode = false
 		try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 		views.add_child(try_button)
+	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
+		for id in ["AA", "ABA"]:
+			var toggle := CheckButton.new()
+			toggle.text = UiText.t("bag.star_rule_" + id)
+			toggle.button_pressed = not run.star_core.disabled.has(id)
+			toggle.toggled.connect(func(on): run.star_core.set_enabled(id, on))
+			views.add_child(toggle)
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false

@@ -66,7 +66,7 @@ static func faith_tags_on(container: ItemContainer) -> Array[StringName]:
 		return out
 	for raw in container.items():
 		var inst := raw as ItemInstance
-		if inst != null and inst.def != null and inst.def.has_faith() and not inst.is_benched() and not out.has(inst.def.faith_tag()):
+		if inst != null and inst.def != null and inst.def.has_faith() and not inst.is_benched() and not Showcase.shown(container, inst) and not out.has(inst.def.faith_tag()):
 			out.append(inst.def.faith_tag())
 	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))     # 按字面排（StringName 自己的序不是字面序）
 	return out
