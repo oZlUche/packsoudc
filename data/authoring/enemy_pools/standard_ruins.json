@@ -311,6 +311,16 @@
         "core_ring",
         "inner"
       ]
+    },
+    {
+      "enemy": "spear_charger",
+      "kinds": [
+        "ruins",
+        "depths"
+      ],
+      "node_types": [
+        "battle"
+      ]
     }
   ],
   "tiers": [

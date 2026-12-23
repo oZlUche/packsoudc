@@ -31,8 +31,8 @@ func install(run: RunState) -> void:
 
 
 func _on_battle_finished(_node: MapNode, _result: BattleResult, _won: bool) -> void:
-	if paused:
-		return
+	if paused or not _run.item_on(Mod08ItemKeys.WEAR):
+		return     # MOD-10：磨损关 = 能供能的照常供能，不扣耐久、不破碎；零耐久仍不能供能
 	var last: Dictionary = _run.events.last_battle
 	if bool(last.get("smite", false)):
 		return

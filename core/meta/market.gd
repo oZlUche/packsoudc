@@ -230,6 +230,8 @@ static func _draw_bag(rules: MarketRules, items: ItemDatabase, pool: BagPool, lv
 static func price_of(rules: MarketRules, def: ItemDef) -> int:
 	if def == null:
 		return 0
+	if def.is_valuable() and rules != null and rules.valuable_price_mult != 1.0:     # P05-3b：贵重品面值全收，买价向上取整加价
+		return maxi(1, ceili(float(ItemValue.of(def)) * rules.valuable_price_mult - 0.000001))
 	return maxi(1, roundi(float(ItemValue.of(def)) * (rules.price_mult if rules != null else 1.0)))
 
 

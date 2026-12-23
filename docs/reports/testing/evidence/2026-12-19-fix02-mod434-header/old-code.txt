@@ -1,0 +1,54 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_xlsx_header_434」的套件：1 个
+SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+          at: rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+          GDScript backtrace (most recent call first):
+              [0] rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+              [1] run_qa_book (res://tests/meta/test_qa_xlsx_header_434.gd:69)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+          at: rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+          GDScript backtrace (most recent call first):
+              [0] rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+              [1] run_qa_book (res://tests/meta/test_qa_xlsx_header_434.gd:69)
+              [2] _invoke (res://tests/run_tests.gd:103)
+              [3] _initialize (res://tests/run_tests.gd:166)
+SCRIPT ERROR: Invalid call 'String' constructor: id
+          at: rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+          GDScript backtrace (most recent call first):
+              [0] rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+              [1] fields (res://core/authoring/gods_table.gd:29)
+              [2] run_real_tables (res://tests/meta/test_qa_xlsx_header_434.gd:151)
+              [3] _invoke (res://tests/run_tests.gd:103)
+              [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  194.2 ms  40 项  res://tests/meta/test_qa_xlsx_header_434.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  13 / 40 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] keys：一行都不出
+      期望: []
+      实际: [{ "name": 2.0, "": 3.0, "end": 5.0 }]
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] keys：B 与 A 重名（[]）
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] keys：C 空名有数据
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] keys：D 没表头有数据
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] keys：正好三条
+      期望: 3
+      实际: 0
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] number：报 A 列表头不是文字（[]）
+  ✗ [MOD-434 · 检验线临时工作簿：重名、空名有数据、越过表头的数据、数字表头、布尔表头各报位置，不出部分字典、不再脚本错误] bool：报 A 列表头不是文字（[]）
+  ✗ [MOD-434 · 真正空白的间隔列保留、空白名两边去空格；短行照常；没这张表照旧报] 间隔列不进字典、短行只有已有列
+      期望: [{ "id": "a", "名称": "甲", "备注": "x" }, { "id": "b" }, { "id": "c", "名称": "丙" }]
+      实际: [{ "id": "a", " 名称 ": "甲", "  ": <null>, "备注": "x" }, { "id": "b" }, { "id": "c", " 名称 ": "丙", "  ": "   " }]
+  ✗ [MOD-434 · 真正空白的间隔列保留、空白名两边去空格；短行照常；没这张表照旧报] 表头行空、下面有数据：报 A 列
+  ✗ [MOD-434 · 跨 Z：列名 A / Z / AA / ZZ / AAA；表头到 AB 的读得全；表头止于 Z、AA 有数据报 AA] 越过表头的数据：不出
+      期望: []
+      实际: [{ "k0": 0, "k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5, "k6": 6, "k7": 7, "k8": 8, "k9": 9, "k10": 10, "k11": 11, "k12": 12, "k13": 13, "k14": 14, "k15": 15, "k16": 16, "k17": 17, "k18": 18, "k19": 19, "k20": 20, "k21": 21, "k22": 22, "k23": 23, "k24": 24, "k25": 25 }]
+  ✗ [MOD-434 · 跨 Z：列名 A / Z / AA / ZZ / AAA；表头到 AB 的读得全；表头止于 Z、AA 有数据报 AA] 报 AA、AB（[]）
+  ✗ [MOD-434 · 实表副本：gods 四张、techs 两张行数与内容同修前，无问题；原文件不动；坏表头让导表一份不写] 报 B 列（[]）
+  ✗ [MOD-434 · 实表副本：gods 四张、techs 两张行数与内容同修前，无问题；原文件不动；坏表头让导表一份不写] 科技表重名报出，导表全有或全无（[]）
+======================================================

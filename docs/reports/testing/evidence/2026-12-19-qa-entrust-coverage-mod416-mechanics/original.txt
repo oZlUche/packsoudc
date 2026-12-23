@@ -1,0 +1,15 @@
+# 原版 content_schema.gd（72018fa6c）放回后跑新套件
+失败  31 / 69 项断言未通过，另有 0 项未覆盖
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] RunMechanic 候选 = 注册表里实际继承 RunMechanic 的（按实例判定，不写死名单）
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] safe 不再误列
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] safe 按 RunMechanic 造不出来
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] node_storage 不再误列
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] node_storage 按 RunMechanic 造不出来
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] countdown 不再误列
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] countdown 按 RunMechanic 造不出来
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] crafting 不再误列
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] crafting 按 RunMechanic 造不出来
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] altar 不再误列
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] altar 按 RunMechanic 造不出来
+  ✗ [qa-416 · 候选类型按声明基类筛：RunMechanic 只剩继承它的；RunModule 照旧全列；别名表不裁] buff 不再误列
+SCRIPT ERROR 调用栈（共 20 次）：property_form.gd:861 ← property_form.gd:1186

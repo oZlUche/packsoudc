@@ -1,0 +1,73 @@
+sample	where	uid	def	rarity	source	value	quality	quality_kind	old_numbers	new_numbers	delta_if_new	affixes	blessing	enchant	lock	compat	mapping
+warehouse	warehouse	10	cleaver	1	局外	36	1	旧品质	damage 11.0 crit 0.1 rules 2.0	damage 10.0 crit 0.1 rules 1.0	damage -1.00 rules -1.00	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+warehouse	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+warehouse	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+warehouse	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+warehouse	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+warehouse	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+warehouse	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+warehouse	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+warehouse	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+full	warehouse	10	cleaver	1	局外	36	1	旧品质	damage 11.0 crit 0.1 rules 2.0	damage 10.0 crit 0.1 rules 1.0	damage -1.00 rules -1.00	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+full	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+full	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+full	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+full	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+full	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+full	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+full	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+full	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+midrun	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+midrun	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+midrun	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+midrun	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+midrun	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+midrun	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+midrun	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+midrun	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+midrun	bag	43	steel_round_shield	2	search	120	0	无	block 9.0 crit 0.1	block 9.0 crit 0.1	0	search/2槽 edge=1,flat=1	-	-	-		M0 保留快照
+midrun	storage	12	cleaver	1	warehouse	36	1	旧品质	damage 11.0 crit 0.1 rules 2.0	damage 10.0 crit 0.1 rules 1.0	damage -1.00 rules -1.00	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+buyback	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+buyback	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+buyback	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+buyback	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+buyback	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+buyback	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+buyback	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+buyback	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+buyback	bag	43	steel_round_shield	2	search	120	0	无	block 9.0 crit 0.1	block 9.0 crit 0.1	0	search/2槽 edge=1,flat=1	-	-	-		M0 保留快照
+entrust	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+entrust	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+entrust	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+entrust	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+entrust	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+entrust	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+entrust	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+entrust	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+settle_due	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+settle_due	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+settle_due	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+settle_due	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+settle_due	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+settle_due	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+settle_due	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+settle_due	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+settle_due	settle_board	57	steel_round_shield	2	局外	120	0	无	block 9.0 crit 0.1	block 9.0 crit 0.1	0	search/2槽 edge=1,flat=1	-	-	-		M0 保留快照
+settle_full	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+settle_full	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+settle_full	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+settle_full	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+settle_full	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+settle_full	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+settle_full	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+settle_full	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+settle_full	settle_board	57	steel_round_shield	2	局外	120	0	无	block 9.0 crit 0.1	block 9.0 crit 0.1	0	search/2槽 edge=1,flat=1	-	-	-		M0 保留快照
+reentry	warehouse	11	longsword	1	局外	48	2	旧品质	damage 22.8 crit 0.1	damage 19.0 crit 0.1	damage -3.80	-	-	-	-	旧品质保留原倍率，不能再做新加工（免得原倍率和新加工叠加）	M0 保留快照（选定）｜M1 改新品质、差额另补（待定）｜M2 改新品质、补 1 条词条（待定）
+reentry	warehouse	13	round_shield	1	局外	48	0	无	block 6.0 crit 0.1	block 6.0 crit 0.1	0	search/1槽 flat=1	-	-	-		M0 保留快照
+reentry	warehouse	14	leather_armor	1	局外	72	0	无	armor 105.0 crit 0.1	armor 105.0 crit 0.1	0	search/1槽 room=16	-	-	-		M0 保留快照
+reentry	warehouse	15	scimitar	1	局外	48	0	无	damage 11.55 crit 0.1 rules 1.0	damage 11.55 crit 0.1 rules 1.0	0	search/1槽 pct=5	-	-	-		M0 保留快照
+reentry	warehouse	16	kite_shield_earth	3	局外	450	0	无	block 14.0 crit 0.1	block 14.0 crit 0.1	0	-	旧赐福 kite_shield_earth（底子 kite_shield）	-	-		M0 保留快照
+reentry	warehouse	17	battle_axe	1	局外	36	0	无	damage 10.0 crit 0.1 rules 9.0	damage 10.0 crit 0.1 rules 9.0	0	-	-	bone	-		M0 保留快照
+reentry	warehouse	18	chain_mail	2	局外	180	0	无	armor 148.0 crit 0.1	armor 148.0 crit 0.1	0	search/2槽 room=16,flat=8	-	-	锁		M0 保留快照
+reentry	warehouse	19	knife	0	局外	10	0	无	damage 4.0 crit 0.1	damage 4.0 crit 0.1	0	-	-	-	锁		M0 保留快照
+reentry	settle_board	57	steel_round_shield	2	局外	120	0	无	block 9.0 crit 0.1	block 9.0 crit 0.1	0	search/2槽 edge=1,flat=1	-	-	-		M0 保留快照

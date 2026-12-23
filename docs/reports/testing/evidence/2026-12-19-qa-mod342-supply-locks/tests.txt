@@ -1,0 +1,19 @@
+MOD-342 材料供给统计锁定还原 r1 · fix-05 自测
+基线 collab/mod-10-settle-r1 @ 0c8123e0a；代码 e217afbf7（仅 core/run/calibration/material_supply_survey.gd + 新测试）
+
+1. 专项测试
+godot --headless --path . --script res://tests/run_tests.gd -- /test_qa_mod342_supply_locks.gd
+→ 通过 99 项断言，1 个套件；退出码 0
+
+2. 变异（各自还原后再跑）
+M1 出口照旧 set_locked([])（修前行为）        → 59/99 失败
+M2 出口留下 hide（set_locked(hide)）          → 60/99 失败
+M3 抽样期间不替换成 hide（保留调用方锁定）    → 11/99 失败
+
+3. 全量
+GODOT=/usr/local/bin/godot bash tools/test.sh --full
+→ 通过 63005 项断言，465 个套件，耗时 1427649 ms
+→ SCRIPT ERROR 数量 0；非预期 ERROR 数量 0；EXIT=0
+
+4. 交件核对
+目标 collab/mod-10-settle-r1 交件时为 0c8123e0a。未叠加 #2291。
