@@ -1,6 +1,6 @@
-## P07-L1-21 A1 正式出征（Godot 4.7.1，正式游戏场景，自由模式）：候选开关「军功换位预览」开着，马库斯在地图背包里拖军功牌，
+## P07-L1-21 A1 正式出征（Godot 4.7.1，正式游戏场景，自由模式）：LIVE-MARCUS-01 起默认生效（开关已删），马库斯在地图背包里拖军功牌，
 ## 拖动残影下那张纸签写落点的阶位、包内空格前后与受益增减（L2-20 的纯比较，在拿起前的棋盘副本上算）；
-## 原位、非法落点、取消不写；预览不动背包、编号、随机流、存档；松手照原移动走一次。对照：开关关着、布鲁图斯照旧
+## 原位、非法落点、取消不写；预览不动背包、编号、随机流、存档；松手照原移动走一次。对照：布鲁图斯照旧；落点红绿与松手结果一致（QA-Honor-Placement）
 extends RefCounted
 
 const Formal := preload("res://tests/run/p04_formal.gd")
@@ -14,10 +14,9 @@ static func _free(g: Node) -> void:
 	GameScreen._duel_min = Vector2.ZERO
 
 
-static func _go(root: Window, who: StringName, on: bool) -> Array:
+static func _go(root: Window, who: StringName) -> Array:
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
-	flow.settings.honor_preview = on
 	flow.new_run()
 	var setup = g.base()
 	for i in setup._chapters.size():
@@ -52,7 +51,7 @@ static func _lay(flow: GameFlow, run: RunState, pts: int) -> Dictionary:
 static func frame_drag(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-21 A1 · 马库斯地图背包拖军功牌：合法落点写阶位 / 包内空格 / 受益增减，原位、压人不写；取消全不变；松手照原移动走一次")
 	UiText.lang = "zh"
-	var got := _go(root, &"marcus", true)
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
@@ -100,7 +99,7 @@ static func frame_drag(t: TestCase, root: Window) -> void:
 static func frame_stale(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-21 A1 · 拖着时棋盘或点数变了：旧预测作废，不写")
 	UiText.lang = "zh"
-	var got := _go(root, &"marcus", true)
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
@@ -127,31 +126,44 @@ static func frame_stale(t: TestCase, root: Window) -> void:
 
 
 static func frame_off(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-21 A1 · 对照：开关关着的马库斯不接预览、纸签不写，移动照旧；开关开着的布鲁图斯没有军功牌，背包照旧")
+	t.begin("LIVE-MARCUS-01 · 预览默认生效：落点红绿与松手后的真实结果一致（原自带格、另一处空底板、包外空地、压着匕首）；布鲁图斯没有军功牌，背包照旧")
 	UiText.lang = "zh"
-	var got := _go(root, &"marcus", false)
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
 	if run != null:
 		var lay := _lay(flow, run, 3)
 		var panel := U.open_bag(g)
-		t.check(panel.get("_honor_on") == false and panel.honor_drag == null, "关着：没接预览")
+		t.check(panel.get("_honor_on") == true, "没有开关：马库斯一开包就接上预览")
 		var drag: DragLayer = panel.drag_layer()
-		U.grab(panel, lay["pin"])
-		t.eq([U.hover(panel, Vector2i(3, 1)), panel.honor_drag], ["", null], "关着：(3,1) 不写")
-		t.check(drag.drop_at(U.at_cell(panel, Vector2i(3, 1))), "关着：照样放得下")
-		t.eq(run.board.get_item(lay["pin"]).origin, Vector2i(3, 1), "牌在 (3,1)")
+		for cell: Vector2i in [Vector2i(3, 1), Vector2i(6, 4), Vector2i(2, 0), Vector2i(4, 1), Vector2i(3, 2)]:
+			var before := run.board.get_item(lay["pin"]).origin
+			U.grab(panel, lay["pin"])
+			U.hover(panel, cell)
+			var pos := U.at_cell(panel, cell)
+			var shown := drag.drop_ok_at(pos)
+			var real := drag.drop_at(pos)
+			if drag.is_dragging():
+				drag.cancel()
+			var now := run.board.get_item(lay["pin"])
+			t.eq([shown, real], [real, now != null and now.origin == cell], "(%d,%d)：预览%s，松手%s" % [cell.x, cell.y, "绿" if shown else "红", "放下" if real else "退回"])
+			if not real:
+				t.eq(now.origin if now != null else Vector2i(-1, -1), before, "(%d,%d)：退回原位" % [cell.x, cell.y])
+		t.eq(_pin(run) != null, true, "牌还在，只有一枚")
 		U.close_bag(g)
 	else:
 		t.check(false, "马库斯出发")
 	_free(g)
-	var got2 := _go(root, &"brutus", true)
+	var got2 := _go(root, &"brutus")
 	var g2: Node = got2[0]
 	var run2: RunState = got2[2]
 	if run2 != null:
 		t.eq(_pin(run2), null, "布鲁图斯没有军功牌")
 		t.eq(P07MarcusHonorRun.begin(run2, 1, true), null, "布鲁图斯：不建现场")
+		var p2 := U.open_bag(g2)
+		t.check(p2 != null and p2.get("_honor_on") == false and p2.honor_note == null, "布鲁图斯开包：不接预览，不建那几行")
+		U.close_bag(g2)
 	_free(g2)
 	Formal.FlowSupport.cleanup(PREFIX)
 
@@ -168,7 +180,7 @@ static func _linked(run: RunState, pin: int) -> Array:
 static func frame_a2(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-21 A2 · 同屏阶位、包内空格前后、按实例新增 / 保留 / 失去，棋盘符号；银阶不含对角、金阶含对角；落点与下一战编译一致；读回不留悬停")
 	UiText.lang = "zh"
-	var got := _go(root, &"marcus", true)
+	var got := _go(root, &"marcus")
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]
 	var run: RunState = got[2]
@@ -225,7 +237,6 @@ static func frame_a2(t: TestCase, root: Window) -> void:
 	_free(g)
 	var g2 := Formal.game(root, PREFIX, true)
 	var f2: GameFlow = g2.flow
-	f2.settings.honor_preview = true
 	t.check(f2.continue_run(), "读档继续")
 	if f2.run != null:
 		t.eq([f2.run.board.get_item(pin).origin, GrowthProfile.honor_of(f2.run.board.get_item(pin))], [Vector2i(1, 2), 10], "读回：真实落点 (1,2)、10 点，不回算不重复入账")
@@ -239,7 +250,7 @@ static func frame_a2(t: TestCase, root: Window) -> void:
 
 static func frame_bronze_en(t: TestCase, root: Window) -> void:
 	t.begin("P07-L1-21 A2 · 铜阶写只有位置（圈内武器照样标出）；英文")
-	var got := _go(root, &"marcus", true)
+	var got := _go(root, &"marcus")
 	UiText.lang = "en"     # 开游戏会按设置重设语言：之后再切
 	var g: Node = got[0]
 	var flow: GameFlow = got[1]

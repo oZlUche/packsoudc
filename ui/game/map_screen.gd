@@ -991,8 +991,8 @@ func toggle_bag() -> void:
 			if _bag != null:
 				_close_bag()
 			flow.open_remote_entrust()
-	if panel != null and panel.has_method("enable_honor_preview") and flow.settings != null and flow.settings.honor_preview:
-		panel.call("enable_honor_preview")     # P07-L1-21：马库斯拖军功牌时预览落点变化（候选）
+	if panel != null and panel.has_method("enable_honor_preview"):
+		panel.call("enable_honor_preview")     # LIVE-MARCUS-01：马库斯拖军功牌时预览落点变化（正式，不是马库斯什么也不做）
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）

@@ -27,8 +27,6 @@ const P07_NAMES := {
 }
 var _earth_trial_btn: Button = null
 var _bags_btn: Button = null
-var _guard_btn: Button = null     # P07-L1-20
-var _honor_btn: Button = null     # P07-L1-21
 var _earth_btns: Dictionary = {}     # 大地六项各自的签：字段名 → 键
 var _p07_btns: Dictionary = {}     # 一线三项各自的签：字段名 → 键
 var _unlock_all_btn: Button = null
@@ -155,10 +153,6 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_earth_trial_btn)
 		_bags_btn = StoneChip.toggle("每趟借包", _flip.bind(&"expedition_bags"))     # P07-L1-19 候选开关
 		dev.add_child(_bags_btn)
-		_guard_btn = StoneChip.toggle("马库斯协防", _flip.bind(&"marcus_guard"))     # P07-L1-20 候选开关：下一趟起马库斯多面盾折算
-		dev.add_child(_guard_btn)
-		_honor_btn = StoneChip.toggle("军功换位预览", _flip.bind(&"honor_preview"))     # P07-L1-21 候选开关：马库斯拖军功牌时预览落点变化
-		dev.add_child(_honor_btn)
 		for key in EARTH_NAMES:
 			_earth_btns[key] = StoneChip.toggle(EARTH_NAMES[key], _flip.bind(key))
 			dev.add_child(_earth_btns[key])
@@ -456,14 +450,10 @@ func _refresh() -> void:
 			_earth_trial_btn.set_pressed_no_signal(flow.settings.earth_trial)
 		if _bags_btn != null:
 			_bags_btn.set_pressed_no_signal(flow.settings.expedition_bags)
-		if _guard_btn != null:
-			_guard_btn.set_pressed_no_signal(flow.settings.marcus_guard)
-		if _honor_btn != null:
-			_honor_btn.set_pressed_no_signal(flow.settings.honor_preview)
-			for key in _earth_btns:
-				(_earth_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
-			for key in _p07_btns:
-				(_p07_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
+		for key in _earth_btns:
+			(_earth_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
+		for key in _p07_btns:
+			(_p07_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)
