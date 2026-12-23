@@ -655,6 +655,13 @@ static func effective_type(node: MapNode) -> StringName:
 	return StringName(resolved) if resolved != "" else node.type
 
 
+## BAG-FIELD-01：地图上该按什么类型画、写 —— 折页图囊看清了的随机点按看到的类别，别的同 [method effective_type]
+static func shown_type(node: MapNode) -> StringName:
+	if bool(node.content.get("seen_ahead", false)) and node.content.has(PEEKED):
+		return StringName(String(node.content[PEEKED]))
+	return effective_type(node)
+
+
 #region 战前准备（084）
 ## 节点上的一场：开着 [member pause_before_battle] 就先停下等玩家，否则立刻打。打完（或根本没有敌人）按 [param kind] 收尾
 func _battle_at(node: MapNode, type: StringName, content: Dictionary, kind: String, loss_cost: int = LOSS_DEFAULT) -> void:

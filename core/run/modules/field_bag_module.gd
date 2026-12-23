@@ -11,6 +11,8 @@ const ID := &"field_bags"
 
 ## 行愿袋办完了（赐福落定）：神坛屏接上，说一句、收屏
 signal prayed(line: String)
+## 折页图囊看清了一个点：地图屏重画
+signal looked(node_id: int)
 
 ## 哪种 → 走了几个新地点
 var steps: Dictionary = {}
@@ -243,9 +245,7 @@ func fork() -> Dictionary:
 			ways.sort()
 			out["at"] = at
 			out["ways"] = ways
-			out["unknown"] = ways.filter(func(n: int) -> bool:
-				var node := _run.map.get_node(n)
-				return node.type == &"random" and String(node.content.get("resolved_type", "")) == "")
+			out["unknown"] = ways.filter(func(n: int) -> bool: return NodeEvents.is_unread(_run.map.get_node(n)))
 			break
 		at = int(ways[0])
 	return out
@@ -258,14 +258,15 @@ func map_why() -> String:
 	return "" if not (f["unknown"] as Array).is_empty() else "field.map_known"
 
 
-## 看清岔路上 [param node_id] 是什么点：揭开就定了，走上去不再另掷
+## 看清岔路上 [param node_id] 是哪一类点：看过就锁住，走上去一定是它；里面有什么不说
 func look(bag: ItemInstance, node_id: int) -> bool:
 	if why(bag) != "" or not (fork()["unknown"] as Array).has(node_id):
 		return false
 	var node := _run.map.get_node(node_id)
+	_run.events.peek(node)
 	node.content["seen_ahead"] = true
-	_run.events.reveal(node)
 	_spend(FieldBags.MAP)
+	looked.emit(node_id)
 	return true
 
 

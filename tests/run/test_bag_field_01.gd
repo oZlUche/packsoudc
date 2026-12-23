@@ -219,10 +219,12 @@ static func run_map(t: TestCase) -> void:
 		var pick := int((f["ways"] as Array)[0])
 		t.check(m.look(bag, pick), "看清一条")
 		var seen := run.map.get_node(pick)
-		var type := NodeEvents.effective_type(seen)
+		var type := NodeEvents.shown_type(seen)
 		t.check(type != &"random", "变得看得清了")
 		t.eq(MapNodeStyle.kind_key(seen), type, "地图上画成它的样子")
 		t.check(not seen.is_visited(), "没替玩家走过去")
+		t.check(String(seen.content.get("resolved_type", "")) == "" and not EnemyKit.has_enemy(seen.content), "只看类别：里面有什么没造也没说")
+		t.eq(NodeTooltip.text_for(run, run.chapter, seen).split("\n")[0], MapNodeTypes.hint_of(type), "悬停写它是哪一类")
 		t.eq(run.events.reveal(seen), type, "走上去还是同一种")
 		if tier == 4:
 			t.check(m.look(bag, int((f["ways"] as Array)[1])), "金档看第二条")
