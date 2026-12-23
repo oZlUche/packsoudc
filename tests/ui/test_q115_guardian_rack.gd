@@ -184,7 +184,6 @@ static func _advanced_negative(t: TestCase, root: Window) -> void:
 	if env.is_empty():
 		return
 	var game = env["game"]
-	var f: GameFlow = env["flow"] as GameFlow
 	var r: RunState = env["run"] as RunState
 	t.check(r.difficulty_id == Pact.ID and Pact.points(Pact.legacy(1)) > 0, "正式进阶入口（466：铜板选择拼成的契约难度）")
 	var n: MapNode = Q._core(r)
