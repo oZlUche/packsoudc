@@ -42,7 +42,7 @@ descriptions = {
 }
 shape = SubResource("Resource_d7thu")
 rarity = 1
-value = 36
+value = 32
 weight = 10
 tags = Array[StringName]([&"component", &"part", &"clockwork", &"no_random_source"])
 material = "metal"
