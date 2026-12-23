@@ -1,10 +1,10 @@
 {
   "id": "smith_rootsilver_ingot",
   "output": "silver_ingot",
-  "output_count": 2,
   "inputs": {
     "rootsilver_ore": 1
   },
+  "output_count": 2,
   "funds": 20,
   "group": "smelt"
 }

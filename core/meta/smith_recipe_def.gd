@@ -36,6 +36,17 @@ extends Resource
 @export var notes: Dictionary = {}
 
 
+## 给玩家看的名字：配方自己的名字，没写用产物的；一次出好几件的后面带「×2」
+func shown_name(out: ItemDef) -> String:
+	var name_ := Names.pick(display_names, display_name) if display_name != "" else (Names.of(out) if out != null else String(output))
+	return name_ + count_text()
+
+
+## 一次出几件：「 ×2」；一件为空
+func count_text() -> String:
+	return " ×%d" % output_count if output_count > 1 else ""
+
+
 ## 资产目录里的全部配方，按文件名排
 static func load_all() -> Array[SmithRecipeDef]:
 	var out: Array[SmithRecipeDef] = []

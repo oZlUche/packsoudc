@@ -133,6 +133,8 @@ static func run_smelt(t: TestCase) -> void:
 	t.check(lamp_r != null and lamp_r.group == "trinket" and lamp_r.output == LAMP, "饰物：矿灯")
 	if smelt == null or lamp_r == null:
 		return
+	t.eq(smelt.shown_name(db.get_def(&"silver_ingot")), "银锭 ×2", "格子和卷轴写出一次几块")
+	t.eq(lamp_r.shown_name(db.get_def(LAMP)), "矿灯", "一件的不写数")
 	var m := T110._meta()
 	m.funds = 1000
 	var ore := T110._add(m, db, &"rootsilver_ore")
@@ -171,10 +173,7 @@ static func run_economy(t: TestCase) -> void:
 	t.check(2 * ingot <= ore + smelt.funds, "两块银锭 %d ≤ 根银矿 %d + 工钱 %d" % [2 * ingot, ore, smelt.funds])
 	var rules := Alchemy.load_rules()
 	var cost := Alchemy.line_cost(smelt, "rootsilver_ore", db, rules)
-	if cost >= 0:
-		t.check(2 * ingot <= cost, "尘补一块根银矿 %d 尘 ≥ 两块银锭化成的尘上限 %d" % [cost, 2 * ingot])
-	else:
-		t.check(true, "根银矿不能尘补")
+	t.check(cost < 0 or 2 * ingot <= cost, "根银矿要么不能尘补，要么一块的尘 %d ≥ 两块银锭化成的尘上限 %d" % [cost, 2 * ingot])
 	var lamp := ItemValue.of(db.get_def(LAMP))
 	t.check(lamp < ore + ItemValue.of(db.get_def(&"mycelium_cord")), "矿灯价 %d 低于两样料 —— 打灯是为了用，不是为了卖" % lamp)
 
