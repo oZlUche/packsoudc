@@ -1622,6 +1622,90 @@ func refresh_affix(uid: int, at: int, quote: String) -> String:
 	return UiText.t("refresh.save_failed")
 
 
+#region 营地陈列室（GALLERY-01）
+const GalleryLog := preload("res://core/meta/gallery_log.gd")
+## 这一局结算时能做成雕像的（[method GalleryLog.candidates]）：结算页列出来挑
+var statue_options: Dictionary = {}
+
+
+## 打赢过任意一张图的核心才有这一页
+func gallery_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
+
+
+## 结算页给不给「做成雕像」
+func statue_open() -> bool:
+	return gallery_listed() and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
+			and not (statue_options.get("items", []) + statue_options.get("enemies", [])).is_empty()
+
+
+## 把 [param from]（[member statue_options] 里的一个）做成雕像。空串 = 做好、付了钱、存上了；存不上全退回去
+func make_statue(from: Dictionary) -> String:
+	if not statue_open():
+		return UiText.t("gallery.failed")
+	var price: int = meta.gallery.cost()
+	if meta.funds < price:
+		return UiText.t("gallery.poor") % price
+	var replay := _statue_replay(from)
+	var why := _gallery_step(func() -> bool:
+		var s: Dictionary = meta.gallery.make(from)
+		if s.is_empty():
+			return false
+		if replay != "":
+			s["replay"] = replay
+		return meta.spend_funds(price) if price > 0 else true)
+	if why != "" and replay != "":
+		RunReplays.wipe(gallery_dir(replay))
+	return why
+
+
+## 敌人雕像把那一场的回放另存一份（对局的回放簿开下一局就清）。返回放在哪个目录；没有回放的返回空
+func _statue_replay(from: Dictionary) -> String:
+	if from["kind"] != MetaState.Gallery.ENEMY or replays_dir() == "":
+		return ""
+	for row in RunReplays.list(replays_dir()):
+		if bool(row.get("won", false)) and String((row.get("enemy_content", {}) as Dictionary).get("enemy", "")) == from["ref"]:
+			var key := String(from["run"]).validate_filename()
+			return key if RunReplays.save_copy(String(row["path"]), gallery_dir(key)) else ""
+	return ""
+
+
+func gallery_dir(key: String) -> String:
+	return "%s/%d/gallery/%s" % [slots.root, slot, key] if slots != null else ""
+
+
+## 在地台上摆（换位置、转向）
+func place_statue(id: int, at: Vector2i, rot: int) -> String:
+	return _gallery_step(func() -> bool: return meta.gallery.place(id, at, rot))
+
+
+## 从柜里拿出来，自己找空位
+func put_statue(id: int) -> String:
+	var spot: Dictionary = meta.gallery.find_spot(meta.gallery.statue(id))
+	return place_statue(id, spot["at"], spot["rot"]) if not spot.is_empty() else UiText.t("gallery.full")
+
+
+func shelve_statue(id: int) -> String:
+	return _gallery_step(func() -> bool: return meta.gallery.shelve(id))
+
+
+## 做一步、当场存盘；存不上退回去
+func _gallery_step(step: Callable) -> String:
+	var keep: Dictionary = meta.gallery.to_dict()
+	var funds := meta.funds
+	if not step.call():
+		meta.gallery = MetaState.Gallery.from_dict(keep, false)
+		return UiText.t("gallery.failed")
+	if save_meta():
+		meta.changed.emit()
+		return ""
+	meta.gallery = MetaState.Gallery.from_dict(keep, false)
+	meta.funds = funds
+	meta.changed.emit()
+	return UiText.t("gallery.failed")
+#endregion
+
+
 #region 收藏家的营地宝库（VAULT-01）
 func vault_listed() -> bool:
 	return profile != SliceProfile.SLICE and meta != null and meta.vault.known()
@@ -2931,6 +3015,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
+	GalleryLog.on_depart(state)     # GALLERY-01：出征墙挂的就是这一刻的背包
 	if not _checkpoint_departure(state):
 		_reset_run()
 		meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
@@ -4079,11 +4164,13 @@ func _settle_run() -> void:
 		var map_id := parcel_map()
 		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
 			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
+		statue_options = GalleryLog.candidates(run, result, items, enemies)     # GALLERY-01：入账会给道具换编号，先算
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
 				RunSave.remove(save_path)
 			return
+		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		if run != null and run.library.get("stage", 0) >= 2:
 			meta.library_learned = true
 		if run != null and run.loft.get("entered", false):
