@@ -68,9 +68,7 @@
         "effects": [
           {
             "type": "shift_axis",
-            "target": "SELF",
-            "axis": "attack_speed",
-            "delta": 1
+            "axis": "attack_speed"
           }
         ]
       }
