@@ -155,6 +155,7 @@ static func _to_ransom(g: Node, cards: Array, price: int = 0) -> Node:
 	if run.phase == RunState.Phase.PICK_SPAWN:
 		flow.pick_spawn(run.map.entry_ids[0])
 	run.wallet.earn(1000)
+	run.hooks.register(&"battle_player_spec", Callable())     # 开战走 battle_player_spec：撤掉，回落到下面测试控制的 player_spec
 	run.hooks.register(&"player_spec", func() -> CombatantSpec: return BattleCompiler.compile_board(null))
 	var node := CS._battle_node(run)
 	run.events.pending_battle = {"node": node.id, "type": "battle", "content": node.content.duplicate(true), "kind": "node"}
