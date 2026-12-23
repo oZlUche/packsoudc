@@ -47,6 +47,10 @@ var library_destination := -1
 var library_enabled := false
 var library_learned := false
 var loft_learned := false
+## HIDDEN-03 冰下的路（[IceRoad]）；这一局没有为空
+var ice_road := {}
+## 以前走过冰下的路：开局就认得入口。开局时由 [GameFlow] 传进来
+var ice_road_learned := false
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -540,6 +544,7 @@ func pick_spawn(id: int) -> bool:
 			locked_store = LockedStore.offer(self)
 		if library_enabled:
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
+			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -564,7 +569,7 @@ func _remark_extracts() -> void:
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
 ## 等着开打的一场没打不能走；不在图上走不了
 func step_to(id: int, passing := false) -> bool:
-	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty() or StillLoft.inside(self):
+	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty() or StillLoft.inside(self) or IceRoad.inside(self):
 		return false
 	if not travel.accepts(MapNavigator.resolve_step(map, travel.current_id, id)):
 		return travel.step_to(id)     # 让旅程自己拒绝、发 refused；走不成就不该清东西
@@ -719,8 +724,8 @@ func wait_in_place(actions: int, reason: StringName = &"wait") -> void:
 
 ## 134：没有猎手要打、又有挂起的进点（猎手那一场了结了）就接着进那个点。返回有没有事发生
 func poke_hunters() -> bool:
-	if StillLoft.inside(self):
-		return false     # HIDDEN-02：夹层里没有猎手
+	if StillLoft.inside(self) or IceRoad.inside(self):
+		return false     # HIDDEN-02 / 03：隐藏区里没有猎手
 	_sync_hunter_prompt()
 	if hunters != null and hunters.check_engagement():
 		return true
@@ -2636,6 +2641,8 @@ func to_dict() -> Dictionary:
 		out["library_destination"] = library_destination
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
+	if not ice_road.is_empty():
+		out["ice_road"] = ice_road.duplicate(true)
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -3145,6 +3152,8 @@ static func from_dict(
 	s.locked_store = LockedStore.read(s,d)
 	if d.has("loft"):
 		s.loft = StillLoft.read(s, d.loft)
+	if d.has("ice_road"):
+		s.ice_road = IceRoad.read(s, d.ice_road)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

@@ -161,12 +161,43 @@ func _on_walking(intent: MoveIntent) -> void:
 	var ask := func(nth: int) -> bool: return spare.is_valid() and bool(spare.call(nth, true))
 	var got := rule.walk(level, steps, kinds, ask)
 	steps = int(got["steps"])
+	_settle_climb(got)
+
+
+## 照 [method ChillRule.walk] 算出来的升级、扣体力；体力扣光就是行动失败
+func _settle_climb(got: Dictionary) -> void:
 	var hurt := 0
 	if int(got["vitality"]) > 0 and _run.vitality != null:
 		hurt = -_run.vitality.change(-int(got["vitality"]), VITALITY_REASON)
 	_set_level(int(got["level"]), hurt)
 	if hurt > 0 and _run.vitality.is_depleted():
 		_run.fail(&"vitality_depleted")
+
+
+## 不看攒了几步，当场升 1 级（冰下的路每走一格一次）：手炉先抵，满级扣体力；离下次升级攒的步数不动
+func climb() -> void:
+	_settle_climb(_climb_from(level, func(nth: int) -> bool: return spare.is_valid() and bool(spare.call(nth, true))))
+
+
+## 连着 [method climb] 这么多次会怎样，只算不动：{level, vitality}
+func climb_forecast(times: int) -> Dictionary:
+	var at := level
+	var hurt := 0
+	var asked := [0]
+	var ask := func(_nth: int) -> bool:
+		var ok := spare.is_valid() and bool(spare.call(asked[0], false))
+		if ok:
+			asked[0] += 1
+		return ok
+	for i in times:
+		var got := _climb_from(at, ask)
+		at = int(got["level"])
+		hurt += int(got["vitality"])
+	return {"level": at, "vitality": hurt}
+
+
+func _climb_from(at: int, ask: Callable) -> Dictionary:
+	return rule.walk(at, rule.steps_per_level - 1, [&""], ask)
 
 
 func _on_arrived(node_id: int, _first: bool) -> void:
@@ -196,7 +227,7 @@ func _set_level(to: int, vitality: int = 0) -> void:
 #region 火堆
 ## 现在能不能打开火堆：站在地图上，没有战斗、事件、搜刮等着
 static func can_open(run: RunState) -> bool:
-	return of(run) != null and run.phase == RunState.Phase.ON_MAP and not run.is_over() and not FieldRest.busy(run)
+	return of(run) != null and run.phase == RunState.Phase.ON_MAP and not run.is_over() and not FieldRest.busy(run) and not IceRoad.inside(run)
 
 
 ## 打开火堆时记下棋盘上每件的位置

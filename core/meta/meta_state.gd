@@ -111,6 +111,7 @@ var market_seed: int = 0
 var market_refreshes: int = 0
 var library_learned := false
 var loft_learned := false     # HIDDEN-02：进过停摆夹层
+var ice_road_learned := false     # HIDDEN-03：走过冰下的路
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -1210,6 +1211,8 @@ func to_dict() -> Dictionary:
 		out["extracted_faces"] = _names_of(extracted_faces)
 	if not feats.is_empty():
 		out["feats"] = feats.duplicate()
+	if ice_road_learned:
+		out["ice_road_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1339,6 +1342,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
 	m.loft_learned = d.get("loft_learned") is bool and d.loft_learned
+	m.ice_road_learned = d.get("ice_road_learned") is bool and d.ice_road_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))

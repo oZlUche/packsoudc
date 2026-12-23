@@ -216,6 +216,10 @@ func _sync_station() -> void:
 			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))
 			if loft_tag != "":
 				tags[int(_run.loft.node)] = loft_tag
+		if not _run.ice_road.is_empty():     # HIDDEN-03
+			var ice_tag := IceRoadBox.label(_run, int(_run.ice_road.node))
+			if ice_tag != "":
+				tags[int(_run.ice_road.node)] = ice_tag
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -259,6 +263,65 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	var line := UiText.t("chill.warmer") % Names.of(inst.def)
 	_note("　" + line)
 	_hud_host.notice(line, true)
+#region HIDDEN-03 冰下的路
+var _ice_button: Button = null
+var _ice_told := false
+var _ice_shade: Control = null
+var _ice_box: IceRoadBox = null
+
+
+## 和停摆夹层同一套：认出入口说一句线索，站在入口上亮出键，人在冰下时窗自己开着。多一步：下去之前先看会冷到几级
+func _sync_ice_road() -> void:
+	if _ice_button == null:
+		_ice_told = _run.ice_road.found and (_run.ice_road_learned or _run.ice_road.entered)
+		_ice_button = _button(IceRoadBox.enter_text(), open_ice_road, 20)
+		_ice_button.name = "IceRoad"
+		add_child(_ice_button)
+		_ice_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_ice_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_ice_button.offset_top = -130
+		_ice_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	if _run.ice_road.found and not _ice_told and free:
+		_ice_told = true
+		_say(IceRoadBox.clue())
+		_note("　" + IceRoadBox.clue())
+		_hud_host.notice(IceRoadBox.clue())
+		_sync_station()
+	_ice_button.visible = free and IceRoad.can_enter(_run)
+	if free and IceRoad.inside(_run):
+		open_ice_road()
+
+
+## 开窗：人在外面是下去之前那一问，在里面是脚下这一格
+func open_ice_road() -> void:
+	if not _map_available() or not (IceRoad.inside(_run) or IceRoad.can_enter(_run)):
+		return
+	_confirm = _shade(0.7, true)
+	_ice_shade = _confirm
+	var panel := _modal_panel(IceRoadBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_ice_box = IceRoadBox.new()
+	_ice_box.setup(_run, func(act: StringName, arg: int) -> void: ice_road_do(act, arg))
+	panel.content.add_child(_ice_box)
+
+
+func ice_road_box() -> IceRoadBox:
+	return _ice_box if _confirm != null and _confirm == _ice_shade else null
+
+
+func ice_road_do(act: StringName, arg: int = 0) -> bool:
+	if ice_road_box() != null:
+		cancel_extract()
+	if act == &"cancel":
+		return true
+	var ok := flow.ice_road_do(act, arg)
+	if ok and act in [&"enter", &"walk"] and is_inside_tree():
+		_after_move()     # 倒计时、寒意、撤离点关没关都重读
+	if is_inside_tree() and IceRoad.inside(_run) and _map_available():
+		open_ice_road()
+	return ok
+#endregion
 
 
 #region HIDDEN-02 停摆夹层
@@ -635,6 +698,8 @@ func _process(_delta: float) -> void:
 		_trade_button.visible = _trade_ready()
 	if _run != null and not _run.loft.is_empty():
 		_sync_loft()
+	if _run != null and not _run.ice_road.is_empty():
+		_sync_ice_road()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -2047,6 +2112,8 @@ func node_tip_text(id: int) -> String:
 		library = preload("res://ui/game/supply_race_view.gd").label(_run,id,true)
 	if library == "":
 		library = StillLoftBox.label(_run, id, true)     # HIDDEN-02
+	if library == "":
+		library = IceRoadBox.label(_run, id, true)     # HIDDEN-03
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
