@@ -472,7 +472,7 @@ static func buff_effect_lines(def: BuffDef, stacks: int = 1) -> Array[String]:
 			continue
 		var total := mod.duplicate() as StatModifier
 		total.amount = mod.amount * n
-		lines.append(mod_text(total))
+		lines.append(UiText.t("gloss.weapons_only") % mod_text(total) if def.weapons_only else mod_text(total))
 	for k in def.damage_taken_by_type.keys():
 		lines.append(UiText.t("gloss.damage_taken") % [damage_type_name(StringName(String(k))), TextTemplate.num(float(def.damage_taken_by_type[k]) * n)])
 	var pct := TextTemplate.num(def.per_stack_percent * n)

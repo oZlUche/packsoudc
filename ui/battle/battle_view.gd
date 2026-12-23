@@ -814,6 +814,11 @@ func _apply(e: BattleEvent) -> void:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(MagusMirror.message(e), Color.SKY_BLUE, _popup_scale())
 				return
+			if String(e.payload.get("effect", "")) == StaggerWeapons.EFFECT:     # TRINKET-01：被停的每把武器冷却往后推
+				var hit_side := e.get_int(&"target_side")
+				if hit_side >= 0 and hit_side < _overlays.size():
+					for held: int in e.payload.get("targets", []):
+						_overlays[hit_side].delay_cycle(held, StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"amount")))
 			if e.get_name(&"effect") == ThunderFall.EFFECT:     # MAP03-C：预告时目标亮起，劈中后那件的冷却往后推
 				if e.side >= 0 and e.side < _overlays.size() and e.get_int(&"target") > 0:
 					var target := e.get_int(&"target")

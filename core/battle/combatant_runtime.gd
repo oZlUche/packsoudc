@@ -307,8 +307,11 @@ func _rebuild() -> void:
 		_merged_items[uid] = (item_base[uid] as StatSet).clone()
 	for buff in buffs:
 		for mod in buff.def.mods:
-			(mod as StatModifier).apply_to(_merged, buff.stacks)
+			if not buff.def.weapons_only:
+				(mod as StatModifier).apply_to(_merged, buff.stacks)
 			for uid in _merged_items:
+				if buff.def.weapons_only and not SkillMomentum.is_weapon(self, uid):
+					continue     # TRINKET-01
 				(mod as StatModifier).apply_to(_merged_items[uid], buff.stacks)
 	if not block_layers.is_empty():     # 153：生效的那层（最高），轴的修正在 _apply_axes 里加上去
 		_merged.ensure(BattleStats.BLOCK).base = block_effective_layer()
