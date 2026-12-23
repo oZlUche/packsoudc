@@ -1,0 +1,60 @@
+== run_en_large
+SHOT /tmp/gp7/shots/p05_transfer_en_large_1_list.png
+SHOT /tmp/gp7/shots/p05_transfer_en_large_2_slot.png
+SHOT /tmp/gp7/shots/p05_transfer_en_large_3_preview.png
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+SHOT /tmp/gp7/shots/p05_transfer_en_large_4_review.png
+KEYS confirm view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+SHOT /tmp/gp7/shots/p05_transfer_en_large_5_done.png
+== run_en_medium
+SHOT /tmp/gp7/shots/p05_transfer_en_medium_1_list.png
+SHOT /tmp/gp7/shots/p05_transfer_en_medium_2_slot.png
+SHOT /tmp/gp7/shots/p05_transfer_en_medium_3_preview.png
+KEYS review view_bottom=900.14 key_top=798.13 key_bottom=867.13 inside=true scroll=0
+KEYS cancel view_bottom=900.14 key_top=798.13 key_bottom=867.13 inside=true scroll=0
+SHOT /tmp/gp7/shots/p05_transfer_en_medium_4_review.png
+KEYS confirm view_bottom=900.14 key_top=820.13 key_bottom=889.13 inside=true scroll=126
+KEYS cancel view_bottom=900.14 key_top=820.13 key_bottom=889.13 inside=true scroll=126
+SHOT /tmp/gp7/shots/p05_transfer_en_medium_5_done.png
+== run_en_small
+SHOT /tmp/gp7/shots/p05_transfer_en_small_1_list.png
+SHOT /tmp/gp7/shots/p05_transfer_en_small_2_slot.png
+SHOT /tmp/gp7/shots/p05_transfer_en_small_3_preview.png
+KEYS review view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+KEYS cancel view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+SHOT /tmp/gp7/shots/p05_transfer_en_small_4_review.png
+KEYS confirm view_bottom=907.78 key_top=831.87 key_bottom=895.87 inside=true scroll=85
+KEYS cancel view_bottom=907.78 key_top=831.87 key_bottom=895.87 inside=true scroll=85
+SHOT /tmp/gp7/shots/p05_transfer_en_small_5_done.png
+== run_zh_large
+SHOT /tmp/gp7/shots/p05_transfer_zh_large_1_list.png
+SHOT /tmp/gp7/shots/p05_transfer_zh_large_2_slot.png
+SHOT /tmp/gp7/shots/p05_transfer_zh_large_3_preview.png
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+SHOT /tmp/gp7/shots/p05_transfer_zh_large_4_review.png
+KEYS confirm view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+KEYS cancel view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+SHOT /tmp/gp7/shots/p05_transfer_zh_large_5_done.png
+== run_zh_medium
+SHOT /tmp/gp7/shots/p05_transfer_zh_medium_1_list.png
+SHOT /tmp/gp7/shots/p05_transfer_zh_medium_2_slot.png
+SHOT /tmp/gp7/shots/p05_transfer_zh_medium_3_preview.png
+KEYS review view_bottom=914.02 key_top=741.30 key_bottom=810.30 inside=true scroll=0
+KEYS cancel view_bottom=914.02 key_top=741.30 key_bottom=810.30 inside=true scroll=0
+SHOT /tmp/gp7/shots/p05_transfer_zh_medium_4_review.png
+KEYS confirm view_bottom=914.02 key_top=833.30 key_bottom=902.30 inside=true scroll=86
+KEYS cancel view_bottom=914.02 key_top=833.30 key_bottom=902.30 inside=true scroll=86
+SHOT /tmp/gp7/shots/p05_transfer_zh_medium_5_done.png
+== run_zh_small
+SHOT /tmp/gp7/shots/p05_transfer_zh_small_1_list.png
+SHOT /tmp/gp7/shots/p05_transfer_zh_small_2_slot.png
+SHOT /tmp/gp7/shots/p05_transfer_zh_small_3_preview.png
+KEYS review view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+KEYS cancel view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+SHOT /tmp/gp7/shots/p05_transfer_zh_small_4_review.png
+KEYS confirm view_bottom=915.76 key_top=840.69 key_bottom=904.69 inside=true scroll=51
+KEYS cancel view_bottom=915.76 key_top=840.69 key_bottom=904.69 inside=true scroll=51
+SHOT /tmp/gp7/shots/p05_transfer_zh_small_5_done.png

@@ -52,6 +52,7 @@ if [ "$import_code" -ne 0 ] || grep -qE 'SCRIPT ERROR|Failed to load script|Pars
 fi
 export PACKSDC_TEST_STATS="${TMPDIR:-/tmp}/godot_suite_stats.json"
 # timeout 不是到处都有（macOS 默认没有）：有就包上，没有就直接跑
+# 全量在云端容器已接近 1800 秒（12-16 实测被截断在 test_run_records_261），上限放到 3600 秒
 TIMEOUT=""
 if command -v timeout >/dev/null 2>&1; then
   TIMEOUT="timeout 3600"

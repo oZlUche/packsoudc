@@ -1405,6 +1405,103 @@ static func validate_wear_targets(ctx: Context, report: ImportReport) -> void:
 			report.error("items/%s" % iid, "wear.broken_into：「%s」得是 1 格（换上去占原点那一格）" % to.display_name)
 
 
+## P05-3b（Codex 修订方案，作者 2026-12-14 转）：同物同价的无风险经济闭环 —— 用这一趟导入出来的道具、配方、集市、炼化、出售规则跑 [EconomyCheck]。
+## 无限供给里有无损 / 套利闭环（回收 ≥ 100%）就整批不产出并报路径；超过首测目标（0.9）只警告（要调或写专项说明）；散货摊（有限供给）单独警告。
+## [param built] = 产出路径 → 资源；缺的那几样按盘上的补
+static func validate_economy(ctx: Context, report: ImportReport, built: Dictionary) -> void:
+	var inp := EconomyCheck.Inputs.new()
+	inp.items = ItemDatabase.new()
+	for id in ctx.items:
+		inp.items.register(ctx.items[id] as ItemDef)
+	var recipes: Array = []
+	var stalls: Array = []
+	var factions: Array = []
+	for path in built:
+		var res: Resource = built[path]
+		if res is SmithRecipeDef:
+			recipes.append(res)
+		elif res is StallDef:
+			stalls.append(res)
+		elif res is MarketRules and inp.market == null:
+			inp.market = res
+		elif res is AlchemyRules and inp.alchemy == null:
+			inp.alchemy = res
+		elif res is MetaRules and String(path).get_file().get_basename() == "standard":
+			inp.sell_ratio = (res as MetaRules).sell_ratio
+		elif res is FactionDef:
+			factions.append(res)
+	inp.recipes = recipes if not recipes.is_empty() else SmithRecipeDef.load_all()
+	inp.stalls = stalls if not stalls.is_empty() else Market.stalls()
+	if inp.market == null:
+		inp.market = Market.load_rules()
+	if inp.alchemy == null:
+		inp.alchemy = Alchemy.load_rules()
+	inp.min_loss = inp.alchemy.loss
+	for f in (factions if not factions.is_empty() else Commissions.factions()):
+		if (f as FactionDef).id != inp.alchemy.faction:
+			continue
+		for n in Commissions.nodes_of(f):
+			if String(n.get("effect", "")) == "alchemy_loss":
+				inp.min_loss = minf(inp.min_loss, float(n.get("value", inp.min_loss)))
+	inp.rho = EconomyCheck.target_of(StandardCraft.rules())
+	if inp.rho <= 0.0 or inp.rho >= 1.0:
+		report.error("craft_rules", "economy.max_recovery 要在 (0, 1) 里（首测 0.9）：现在 %s" % inp.rho)
+		return
+	for why in CraftCatalog.audit(inp.recipes, inp.items, StandardCraft.rules())["errors"]:     # 紫档同批：名单全库校验（含蓝档（二）实物规则）；写错的那张在游戏里保持关闭
+		report.error("craft_rules", why)
+	var got := EconomyCheck.run(inp)
+	var fixed: Dictionary = got["fixed"]
+	var g := String(fixed["grade"])
+	var top: Dictionary = fixed["loop"]
+	if g == EconomyCheck.GAIN or g == EconomyCheck.EVEN:
+		report.error("economy", "无限供给的无风险闭环%s（回收 %.3f）—— %s；建议先调：%s" % [g, float(fixed["max"]), top.get("text", ""), top.get("hint", "")])
+	elif g == EconomyCheck.OVER:
+		report.warn("economy", "无风险闭环超标（回收 %.3f > %.2f），要调或写专项说明 —— %s" % [float(fixed["max"]), inp.rho, top.get("text", "")])
+	_validate_spread(inp, built, report)
+	var loose: Dictionary = got["loose"]
+	if not loose.is_empty() and float(loose["max"]) > inp.rho + EconomyCheck.EPS:
+		report.warn("economy", "散货摊（有限供给）闭环%s（回收 %.3f）—— %s" % [String(loose["grade"]), float(loose["max"]), (loose["loop"] as Dictionary).get("text", "")])
+
+
+## P05-3b 全局买卖价差（[SpreadCheck]）：能买又能直接卖的逐项查。非正买价 / 等价 / 倒挂报错（整批不产出）；可重复的超过上限警告（B10 不过）；有限供给超过上限汇总成一条警告（待验）
+static func _validate_spread(eco: EconomyCheck.Inputs, built: Dictionary, report: ImportReport) -> void:
+	var inp := SpreadCheck.Inputs.new()
+	inp.items = eco.items
+	inp.market = eco.market
+	inp.stalls = eco.stalls
+	inp.sell_ratio = eco.sell_ratio
+	inp.rho = eco.rho
+	var buffs: Array = []
+	for path in built:
+		var res: Resource = built[path]
+		if res is EconomyRules:
+			inp.economies.append(res)
+		elif res is RunBuffDef:
+			buffs.append(res)
+	if inp.economies.is_empty():
+		inp.economies = SpreadCheck.load_economies()
+	inp.shop_mult = SpreadCheck.best_shop_mult(buffs if not buffs.is_empty() else RunBuffs.load_all().values())
+	for path in built:
+		if built[path] is BagPool and String((built[path] as BagPool).id) == String(inp.market.bag_pool if inp.market != null else &"standard"):
+			inp.bag_pool = built[path]
+	if inp.bag_pool == null:
+		inp.bag_pool = BagPool.standard()
+	inp.shelves = SpreadCheck.load_shelves()
+	var got := SpreadCheck.run(inp)
+	for r in got["errors"]:
+		report.error("spread", SpreadCheck.describe(r))
+	for msg in got.get("inexact", []):
+		report.error("spread", String(msg))
+	for r in got["over"]:
+		report.warn("spread", "可重复转卖" + SpreadCheck.describe(r))
+	var limited: Array = got["limited"]
+	if not limited.is_empty():
+		var ids := {}
+		for r in limited:
+			ids[String(r["id"])] = true
+		report.warn("spread", "有限供给转卖超过 %.2f（%d 行，%d 种：%s），待验库存与刷新代价；例：%s" % [inp.rho, limited.size(), ids.size(), ", ".join(ids.keys().slice(0, 8)), SpreadCheck.describe(limited[0])])
+
+
 ## 305（作者 2026-11-11 17:13「格挡值我要整数，不能用乘法，考虑改成加法」）：格挡只许加减、只许整数 ——
 ## 道具 / 敌人的基础格挡、任何一条改格挡的 [StatModifier]（包体、插槽、buff、套装…）都查。乘算或带小数报错
 ## P04：永久词条规则表（`balance/affix_rules.json`）里点名的道具得存在、主属性真被消费、不是包 / 独有 / 红装
@@ -1414,6 +1511,15 @@ static func validate_affix_rules(ctx: Context, report: ImportReport, r: Dictiona
 		return
 	# 先查容器和元素类型，类型对了才遍历、转换（复验 P04-1：类型错的值不许脚本报错后照样「导入成功」）
 	_validate_affix_shape(report, r)
+	if ItemAffixes.has_sources(r):     # P05-4：有普通位的每一档都要有刷新费率（缺了拒绝报价，不回落为免费）
+		for bad in AffixRefresh.fee_problems(r):
+			report.error("affix_rules", bad)
+		for bad in AffixFill.fee_problems(r):     # P05-5：补槽费用（正整数）
+			report.error("affix_rules", bad)
+		for bad in AffixTransfer.fee_problems(r):     # P05-6：转移费用（正整数）
+			report.error("affix_rules", bad)
+	for bad in ItemAffixes.process_open_problems(r):     # P05-7 回退开关：只许三项加工、只许真假
+		report.error("affix_rules", bad)
 	# 下面两段只在各自的容器和元素类型都对时才遍历（类型错已在上面报过）
 	var items: Variant = r.get("items", null)
 	if not (items is Dictionary) or (items as Dictionary).values().any(func(v: Variant) -> bool: return not (v is String)):
@@ -1489,6 +1595,8 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 			var stat: Variant = items[k]
 			if not (stat is String) or not ItemAffixes.STATS.has(StringName(String(stat))):
 				report.error(at, "items.%s：主属性要是 damage / block / max_armor（现在 %s）" % [k, JSON.stringify(stat)])
+	_validate_affix_sources(report, r)
+	var src_table: Variant = r.get("sources", null)
 	var cands: Variant = r.get("candidates", null)
 	if not (cands is Dictionary):
 		report.error(at, "candidates：要是表（现在 %s）" % JSON.stringify(cands))
@@ -1535,6 +1643,56 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 				for other in ex:
 					if not (other is String) or not (cands as Dictionary).has(String(other)):
 						report.error(at, "%s.excludes：'%s' 不是候选" % [path, other])
+		# P05-1：候选的来源限制
+		if d.has("sources"):
+			var only: Variant = d["sources"]
+			if not (only is Array) or (only as Array).is_empty():
+				report.error(at, "%s.sources：要是非空的来源名列表（现在 %s）" % [path, JSON.stringify(only)])
+			else:
+				for src in only:
+					if not (src is String) or not (src_table is Dictionary) or not (src_table as Dictionary).has(String(src)):
+						report.error(at, "%s.sources：'%s' 不在 sources 白名单里" % [path, src])
+		if d.has("exclusive") and not (d["exclusive"] is bool):
+			report.error(at, "%s.exclusive：要 true / false（现在 %s）" % [path, JSON.stringify(d["exclusive"])])
+
+
+## P05-1：品类推主属性表和来源白名单的形状（两样都可以不写：不写照 P04）
+static func _validate_affix_sources(report: ImportReport, r: Dictionary) -> void:
+	var at := "affix_rules"
+	if r.has("quality_mode") and not (r["quality_mode"] is String and [ItemAffixes.QUALITY_LEGACY, ItemAffixes.QUALITY_P05].has(r["quality_mode"])):
+		report.error(at, "quality_mode：只能是 legacy 或 p05（现在 %s）" % JSON.stringify(r["quality_mode"]))
+	if r.has("categories"):
+		var cats: Variant = r["categories"]
+		if not (cats is Array):
+			report.error(at, "categories：要是 [[标签, 主属性], ...] 的列表（现在 %s）" % JSON.stringify(cats))
+		else:
+			for i in (cats as Array).size():
+				var row: Variant = cats[i]
+				if not (row is Array) or (row as Array).size() != 2 or not (row[0] is String) or String(row[0]).is_empty() \
+						or not (row[1] is String) or not ItemAffixes.STATS.has(StringName(String(row[1]))):
+					report.error(at, "categories[%d]：要 [标签, damage / block / max_armor]（现在 %s）" % [i, JSON.stringify(row)])
+	if not r.has("sources"):
+		return
+	var src: Variant = r["sources"]
+	if not (src is Dictionary) or (src as Dictionary).is_empty():
+		report.error(at, "sources：要是非空的「来源 → 设置」表（现在 %s）" % JSON.stringify(src))
+		return
+	for key in src:
+		var row: Variant = src[key]
+		var path := "sources.%s" % key
+		if not (row is Dictionary):
+			report.error(at, "%s：要是表（现在 %s）" % [path, JSON.stringify(row)])
+			continue
+		var scope: Variant = (row as Dictionary).get("scope", null)
+		if not (scope is String) or not [ItemAffixes.SCOPE_LISTED, ItemAffixes.SCOPE_CATEGORY].has(String(scope)):
+			report.error(at, "%s.scope：要 listed / category（现在 %s）" % [path, JSON.stringify(scope)])
+		elif String(scope) == ItemAffixes.SCOPE_CATEGORY and not (r.get("categories", null) is Array):
+			report.error(at, "%s.scope：category 要先写 categories" % path)
+		var initial: Variant = (row as Dictionary).get("initial", null)
+		if not (initial is String) or not [ItemAffixes.INITIAL_RARITY, ItemAffixes.INITIAL_ONE, ItemAffixes.INITIAL_NONE].has(String(initial)):
+			report.error(at, "%s.initial：要 rarity / one / none（现在 %s）" % [path, JSON.stringify(initial)])
+		if (row as Dictionary).has("label") and not ((row as Dictionary)["label"] is String):
+			report.error(at, "%s.label：要是字符串（现在 %s）" % [path, JSON.stringify((row as Dictionary)["label"])])
 
 
 ## P04：运行时认得的候选 id（[ItemAffixes]）
