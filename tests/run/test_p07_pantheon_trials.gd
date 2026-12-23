@@ -20,21 +20,24 @@ static func _flow() -> GameFlow:
 static func run_ready(t: TestCase) -> void:
 	t.begin("P07-T07 · 两项固定 ID；能不能开现读：双盾内容在 → 大地，狩猎神定义在 → 狩猎；初次全空 / 候选关着不给入口")
 	var f := _flow()
-	t.eq(T.IDS, ["earth.share_guard", "hunt.split_marks"] as Array[String], "两个固定 ID（大地沿用 T06）")
+	t.eq(T.IDS, ["earth.share_guard", "hunt.split_marks", "sun.carry", "brute.delay", "nature.graft", "skill.yield"] as Array[String], "六个固定 ID（大地沿用 T06；P07-T17 加日神、蛮神、自然、技巧）")
 	t.eq(T.EARTH, P07TrialPickerEntries.EARTH_ID, "大地与 T06 同一个 ID")
 	t.eq(T.ready_ids(f), T.IDS, "都能开")
 	t.check(T.open(f), "给入口")
 	var defs := f.faith_defs.duplicate()
 	f.faith_defs.erase(&"hunt")
-	t.eq(T.ready_ids(f), [T.EARTH] as Array[String], "狩猎神定义没了：只剩大地")
+	t.eq(T.ready_ids(f), [T.EARTH, T.SUN, T.BRUTE, T.NATURE, T.SKILL] as Array[String], "狩猎神定义没了：只藏狩猎")
+	for g in [&"sun", &"brute", &"nature", &"skill"]:
+		f.faith_defs.erase(g)
+	t.eq(T.ready_ids(f), [T.EARTH] as Array[String], "P07-T17：四位神的定义都没了：只剩大地")
 	var items := f.items
 	f.items = null
-	t.eq([T.ready_ids(f), T.open(f)], [[] as Array[String], false], "两项都开不了：初次不给入口")
+	t.eq([T.ready_ids(f), T.open(f)], [[] as Array[String], false], "全都开不了：初次不给入口")
 	f.items = items
 	f.faith_defs = defs
 	f.settings.earth_trial = false
 	t.check(not T.open(f) and T.ready_ids(f).is_empty(), "候选关着：两项都不能开，不给入口")
-	t.check(not T.ready(null, T.EARTH) and not T.ready(f, "sun.carry"), "没有流程 / 不认识的项：不算")
+	t.check(not T.ready(null, T.EARTH) and not T.ready(f, T.SUN) and not T.ready(_flow(), "sun.other"), "没有流程 / 候选关着 / 不认识的项：不算")
 	t.eq(P07TrialPickerEntries.all(f.items).map(func(e: Dictionary) -> String: return String(e["id"])), [T.EARTH], "T06 自己的入口仍只给大地（不开新注册表）")
 
 
