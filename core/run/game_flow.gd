@@ -2371,6 +2371,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, tutorial_chapters().has(chapter)):
+		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):

@@ -179,6 +179,14 @@ func set_basis(v: int) -> void:
 const LOCKED_KEY := "locked"
 
 
+## P07-L1-19：借来的包（这一趟借的，凭这个标记认，不凭定义）；标记写在 [member state]，规则在 core/run/p07
+const LOAN_KEY := "p07_loan"
+
+
+func is_loan() -> bool:
+	return String(state.get(LOAN_KEY, "")) != ""
+
+
 func is_locked_by_player() -> bool:
 	return bool(state.get(LOCKED_KEY, false)) or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
