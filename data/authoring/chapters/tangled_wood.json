@@ -171,6 +171,11 @@
     "wild_honey"
   ],
   "root_rule": {
-    "steps_per_root": 3
+    "root_spares": [
+      "wood",
+      "bone",
+      "herb",
+      "leather"
+    ]
   }
 }
