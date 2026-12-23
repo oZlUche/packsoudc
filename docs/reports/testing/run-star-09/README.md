@@ -1,6 +1,8 @@
 # RUN-STAR-09 经尺出征候选
 
-代码 2efb7fc20a1120311ae3cac2eb553a6f4c740499，冻结目标 collab/run-star-09-base。Godot 4.7.1 Linux，断网副本，Xorg 软件 GL。默认关闭，启动加 `-- --run-star-09`。
+代码 2efb7fc20a1120311ae3cac2eb553a6f4c740499，冻结目标 collab/run-star-09-base。Godot 4.7.1 Linux，断网副本，Xorg 软件 GL。当时默认关闭，启动加 `-- --run-star-09`。
+
+> **LIVE-STAR-09 起（2026-12-23）开关已去掉，正式出征就有入口**，正式验收见 `tests/ui/test_live_star_09.gd` 和本页末节。原来的 5 张截图按「截图不进仓库」移到共享文件夹 `fix-05/live-star-09/`，下文链接只作历史记录；`capture.gd` 现在把截图写到 `user://`。
 
 ## 正式路径
 
@@ -16,3 +18,10 @@
 - `godot --headless --script res://tests/run_tests.gd -- test_run_star_09 test_star_opening test_compiler test_node_events test_setup_pages_161` 默认关闭，424 项通过，退出 0。
 - 先前给通用运行器传候选开关被当作未命中过滤词，50 项断言无失败但退出 1。改用窗口脚本调用开启夹具。运行环境提示不支持 VSync，退出有资源、着色器、RID 和 ObjectDB 清理报错，归因未确定。未观察到路径内脚本错误。
 - 未验证全角色、无空间和预算极限、封存、跨图、完整商店和委托拒绝、等待及整趟撤离或失败。仅一个借件核心，无第二核心切换入口。校准与本体同源甲按无来源处理。未独立验收，不开放投放。
+
+## LIVE-STAR-09 正式入口（2026-12-23，fix-05）
+
+- 去掉三处 `--run-star-09`：准备页「试借经尺」按钮、背包窗两条线路的停用开关（显示「石座」「负重前行」，不显示内部编号）、开战护甲 `StarCoreState.compile_run`。玩家文字进 `UiText`，补英文。
+- `tests/ui/test_live_star_09.gd`（58 项）走真实准备页：两下确认才借；借件钉住，不能回仓库、上包架，悬浮窗没有出售；空的能还、装着东西不能还；返回基地后仓库和包架都没有经尺。出征后经尺是本趟核心，预估比停用石座多 8 甲且不写锁，开战再多 8 甲并记下石座；续玩状态一致；撤离与失败两条结算都不带出经尺，磨刀石撤离回仓库、失败按原规则丢。
+- 变异：恢复开关 → 6 项失败；借件不钉住 → 3 项失败。
+- 局内商店拒收钉住的东西（`ShopSession.refuse_reason`），结算跳过钉住的东西（`RunResult`），这两条只核了代码，测试走的是结算这一条。

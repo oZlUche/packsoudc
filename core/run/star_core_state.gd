@@ -122,7 +122,7 @@ func _parse_uid(value: Variant) -> int:
 			return 0
 
 func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
-	if borrowed_uid <= 0 or borrowed_uid != active_uid or not OS.get_cmdline_user_args().has("--run-star-09"):
+	if borrowed_uid <= 0 or borrowed_uid != active_uid:
 		return
 	var bag := run.board.get_item(active_uid)
 	if bag == null or not bag.is_pinned() or bag.state.get("star_loan") != true:

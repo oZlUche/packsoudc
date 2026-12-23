@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Support := preload("res://tests/run/flow_support.gd")
-const OUT := "res://docs/reports/testing/run-star-09/"
+const OUT := "user://run-star-09-"     # 截图不进仓库
 
 
 func _initialize() -> void:

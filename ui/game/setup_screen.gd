@@ -467,10 +467,9 @@ func _build_kit_page() -> Control:
 	_rebuild_presets()
 	_board_host = _vbox(6)
 	left.add_child(_board_host)
-	if OS.get_cmdline_user_args().has("--run-star-09"):
-		_star_button = Button.new()
-		_star_button.pressed.connect(_toggle_star)
-		left.add_child(_star_button)
+	_star_button = Button.new()     # LIVE-STAR-09：试借经尺，正式入口
+	_star_button.pressed.connect(_toggle_star)
+	left.add_child(_star_button)
 	# 255 补充二：两栏 —— 中栏拆了。包架（225）挪进棋盘板、棋盘正下方横一行（九种以内一行），拖包上棋盘只隔一道缝
 	_rack_box = BagRackView.boxed(flow.meta.rack, font, RACK_COLUMNS)
 	_rack_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -2421,7 +2420,7 @@ func can_depart() -> String:
 	if chapter() == null:
 		return UiText.t("setup.no_chapter")
 	if _star_loan() != null and not _star_allowed(carry_value()):
-		return "当前章节或带入预算不允许试借，请先归还经尺"
+		return UiText.t("setup.star_return_first")
 	if needs_spawn():
 		return UiText.t("setup.pick_spawn_flag")
 	var ch := character()
@@ -3203,7 +3202,7 @@ func _refresh() -> void:
 	_star_offer = Vector2i(-1, -1)
 	if _star_button != null:
 		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0)
-		_star_button.text = "归还经尺" if _star_loan() != null else "试借经尺"
+		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	var c := chapter()
@@ -3267,14 +3266,14 @@ func _toggle_star() -> void:
 	var loan := _star_loan()
 	if loan != null:
 		if board.is_bag_with_contents(loan.uid):
-			warn("请先移出经尺里的物品")
+			warn(UiText.t("setup.star_empty_first"))
 			return
 		board.remove(loan.uid)
 		_refresh()
 		return
 	var def := flow.items.get_def(&"bag_star_ruler")
 	if def == null or not _star_allowed(carry_value() + ItemValue.of(def)):
-		warn("当前章节或带入预算不允许试借")
+		warn(UiText.t("setup.star_not_allowed"))
 		return
 	for y in board.size.y:
 		for x in board.size.x:
@@ -3283,7 +3282,7 @@ func _toggle_star() -> void:
 				continue
 			if at != _star_offer:
 				_star_offer = at
-				_star_button.text = "确认试借 (%d,%d) 4×2" % [x+1, y+1]
+				_star_button.text = UiText.t("setup.star_confirm") % [x+1, y+1]
 				return
 			var item := ItemInstance.create(def)
 			item.uid = flow.meta.allocate_uid()
@@ -3293,7 +3292,7 @@ func _toggle_star() -> void:
 			_star_offer = Vector2i(-1, -1)
 			_refresh()
 			return
-	warn("经尺需要空余的 4×2 包位")
+	warn(UiText.t("setup.star_no_room"))
 
 
 func _star_layout(sources: Dictionary) -> Array:

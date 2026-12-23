@@ -137,10 +137,10 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	try_button.toggle_mode = false
 	try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 	views.add_child(try_button)
-	if run.star_core.borrowed_uid > 0 and OS.get_cmdline_user_args().has("--run-star-09"):
+	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
 		for id in ["AA", "ABA"]:
 			var toggle := CheckButton.new()
-			toggle.text = id
+			toggle.text = UiText.t("bag.star_rule_" + id)
 			toggle.button_pressed = not run.star_core.disabled.has(id)
 			toggle.toggled.connect(func(on): run.star_core.set_enabled(id, on))
 			views.add_child(toggle)
