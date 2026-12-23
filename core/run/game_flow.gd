@@ -161,6 +161,8 @@ var last_hunt_found: bool = false
 var last_sun_found: bool = false
 ## P07-L1-10：这一次结算新记下了「压怒」
 var last_brute_found: bool = false
+## P07-L1-11：这一次结算新记下了「接枝」
+var last_nature_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -2360,6 +2362,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
@@ -2811,6 +2814,25 @@ func brute_delay_run_answer(w: String, accept: bool) -> String:
 	return why
 
 
+## P07-L1-11：现在这次普通选牌要不要附自然「接枝」。返回窗口键；不附 = 空串
+func nature_graft_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07NatureGraftRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-11：跳过 / 接受这一时机的「接枝」
+func nature_graft_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07NatureGraftRun.answer(run, w, accept)
+	save()
+	return why
+
+
 ## P07-L1-05：跳过 / 接受这一时机的「借明」
 func sun_run_answer(w: String, accept: bool) -> String:
 	if run == null or run.is_over():
@@ -2835,6 +2857,24 @@ func sun_run_cancel() -> void:
 	if run != null:
 		P07SunRun.cancel(run)
 		save()
+
+
+## P07-L1-11：万神院给不给「已发现【接枝】」那一行（候选开关开着、账号已发现）
+func nature_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07NatureGraftRun.discovered(meta)
+
+
+## P07-L1-11：开 / 关「下趟奉自然时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func nature_memory_prefer(value: bool) -> bool:
+	if not nature_memory_open():
+		return false
+	var old := meta.nature_share.duplicate()
+	if not P07NatureGraftRun.set_prefer(meta, value) or old == meta.nature_share:
+		return true
+	if save_meta():
+		return true
+	meta.nature_share = old
+	return false
 
 
 ## P07-L1-10：万神院给不给「已发现【压怒】」那一行（候选开关开着、账号已发现）
@@ -3041,6 +3081,7 @@ func _settle_run() -> void:
 		last_hunt_found = false
 		last_sun_found = false
 		last_brute_found = false
+		last_nature_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -3063,6 +3104,7 @@ func _settle_run() -> void:
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
 		last_sun_found = P07SunRun.commit(meta, run)     # P07-L1-05：「借明」同上
+		last_nature_found = P07NatureGraftRun.commit(meta, run)     # P07-L1-11：「接枝」同上
 		last_brute_found = P07BruteDelayRun.commit(meta, run)     # P07-L1-10：「压怒」同上
 		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
@@ -3561,6 +3603,7 @@ func _adopt(state: RunState) -> void:
 		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
 		P07SunRun.disarm(state)     # 这一场打完，锁定作废
 		P07BruteDelayRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-10：压怒线索（只认真实战斗交来的结果）
+		P07NatureGraftRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-11：接枝线索（只认真实战斗交来的结果）
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
