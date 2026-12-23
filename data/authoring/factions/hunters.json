@@ -118,5 +118,78 @@
         "en": "Check marked tracks: {n}"
       }
     }
+  ],
+  "gift_rows": [
+    {
+      "id": "tanner_share",
+      "name": "皮匠份额",
+      "names": {
+        "en": "Tanner's Share"
+      },
+      "weights": [
+        45,
+        30,
+        20
+      ],
+      "items": {
+        "beast_hide": 2,
+        "beast_fang": 1
+      }
+    },
+    {
+      "id": "winter_meat",
+      "name": "冬猎分肉",
+      "names": {
+        "en": "Winter Hunt Meat"
+      },
+      "weights": [
+        35,
+        30,
+        25
+      ],
+      "items": {
+        "wolf_shank": 4,
+        "boar_belly": 2
+      }
+    },
+    {
+      "id": "bone_pack",
+      "name": "骨作包",
+      "names": {
+        "en": "Bonework Pack"
+      },
+      "weights": [
+        20,
+        30,
+        35
+      ],
+      "pick": 2,
+      "from": [
+        "antler",
+        "beast_claw",
+        "fine_fur"
+      ],
+      "each": 2
+    },
+    {
+      "id": "strange_beast",
+      "name": "异兽标本",
+      "names": {
+        "en": "Strange Beast Specimen"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "pick": 1,
+      "from": [
+        "fire_gland",
+        "frost_gland",
+        "shock_sac"
+      ],
+      "extracted": true,
+      "each": 3
+    }
   ]
 }

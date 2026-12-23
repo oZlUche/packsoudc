@@ -9,7 +9,9 @@ const PREFIX := "mod199_"
 
 
 static func _content() -> TestSupport.Content:
-	return TestSupport.load_content("free_mode", ["events", "characters", "difficulties"])
+	var c := TestSupport.load_content("free_mode", ["events", "characters", "difficulties"])
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(c.enemies)     # 固定种子：后来才进池的敌人先拿掉
+	return c
 
 
 static func _begin(c: TestSupport.Content, tag: String, d: DifficultyDef, sw: Dictionary = {}, ch: ChapterDef = null) -> GameFlow:

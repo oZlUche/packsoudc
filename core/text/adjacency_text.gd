@@ -47,6 +47,8 @@ static func rule_phrase(rule: AbilityRule) -> String:
 static func grant(adj: AdjacencyProfile) -> String:
 	if adj == null or not adj.has_grant():
 		return ""
+	if adj.grant_need != "":     # TRINKET-01
+		return UiText.t("tip.need_" + adj.grant_need) % effects(adj.grant_mods, adj.grant_rules)
 	var line: String = UiText.t("tip.adj_grant") % [condition(adj.grant_filter, adj.grant_filter_all), effects(adj.grant_mods, adj.grant_rules)]
 	if adj.grant_limit > 0:
 		line += UiText.t("tip.adj_grant_limit") % adj.grant_limit     # HOUR-ITEM-01

@@ -108,6 +108,8 @@ func duration_text() -> String:
 @export var axes: Array[BuffAxis] = []
 ## **每层一份**，走 4.3 公式。轴表达不了的属性（护甲上限这类）写这里
 @export var mods: Array[StatModifier] = []
+## TRINKET-01：[member mods] 只作用于武器和法杖（烛光、流沙），别的道具和角色自己的属性不动
+@export var weapons_only: bool = false
 ## buff 自己也能带触发规则 —— 这是「复合效果」成立的关键。
 ## 「灼烧：每层每秒掉 2 点血」= 挂在这里的一条 OnTick + Cooldown(1s) + DealDamage，
 ## BattleSim 里不需要为灼烧写任何特例。

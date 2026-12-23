@@ -19,6 +19,8 @@ const TIERS: Array[StringName] = [INTRO, INQUIRY, FINALE, TEMPLATE]
 @export var display_names: Dictionary = {}
 ## 所属阵营（[FactionDef] 的 id）
 @export var faction: StringName = &""
+## JOINT-01：一起贴这张的另一方（空 = 只有一方）；办成两方各得 [member reputation] 点
+var partner: StringName = &""
 ## 同一方里的先后（小的在上）
 @export var order: int = 0
 ## intro / inquiry / finale / template

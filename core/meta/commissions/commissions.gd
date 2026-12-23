@@ -26,7 +26,8 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"trail_sense",     # GUILD-01：追迹者看得更细（[method Specialties.keen]）
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
-	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map"]     # FACTION-04
+	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
+	&"pick_still", &"pick_late", &"twin_trial"]     # FACTION-05
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
 const INQUIRY_REP := 10
 const FINALE_REP := 25
@@ -71,6 +72,7 @@ const GOALS := {
 	&"pick_camp": [CommissionStage.FIELD],     # GUILD-01：标出来的几处歇脚处里挑对一处（`params.spots`，`right` 的那处；`params.found` = 一起标出来的线索，看不看随玩家）
 	&"hunt_proof": [CommissionStage.CARRY],     # GUILD-01：打赢出征前选定的猎物（`params.options` 里挑），把 `params.proof` 那件证明带回来
 	&"wild_family": [CommissionStage.FIELD],     # GUILD-01：找到带崽的母兽，放走或打下来
+	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
@@ -392,7 +394,12 @@ static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = nul
 	var out := {"ok": false, "funds": 0, "item": "", "items": 0, "got": {}}
 	if gifts_due(meta, f) <= 0:
 		return out
-	var rep := meta.commissions.rep_of(f.id)
+	var fresh := {}
+	if not FactionGifts.next_is_old(meta, f):     # GIFT-01：新表，攒到时就定好了
+		fresh = FactionGifts.take(meta, f, items, rng) if items != null else {}
+		if fresh.is_empty():     # 现在一行都发不出：份数留着
+			return out
+	var rep := FactionGifts.old_rep(meta, f)
 	meta.commissions.gifts_claimed[String(f.id)] = int(meta.commissions.gifts_claimed.get(String(f.id), 0)) + 1
 	out["ok"] = true
 	var gave: Array = []
@@ -402,7 +409,14 @@ static func claim_gift(meta: MetaState, f: FactionDef, items: ItemDatabase = nul
 		r = RandomNumberGenerator.new()
 		r.randomize()
 	var picked: Array[Dictionary] = []
-	if not pool.is_empty():
+	if not fresh.is_empty():
+		out["row"] = fresh["row"]
+		meta.funds += int(fresh["funds"])
+		out["funds"] = int(fresh["funds"])
+		for id in fresh["got"]:
+			for _i in int(fresh["got"][id]):
+				gave.append(items.get_def(StringName(String(id))))
+	elif not pool.is_empty():
 		picked.append(pool[r.randi_range(0, pool.size() - 1)])
 	for g in picked:
 		var funds := maxi(0, int(g.get("funds", 0)))
@@ -947,17 +961,25 @@ static func credit(meta: MetaState, d: CommissionDef, stage: int, key: String, i
 	return out
 
 
+## 一方加声望；389：跨过的节点进通知
+static func _gain(book: CommissionBook, id: StringName, gain: int) -> void:
+	var before := book.rep_of(id)
+	book.rep[String(id)] = before + gain
+	for n in crossed(faction(id), before, before + gain):
+		book.node_news.append({"faction": String(id), "node": String(n.get("id", ""))})
+
+
 ## 结案：声望、署名、互斥、酬金，写回执。返回发了什么 {"rep", "funds", "items"}
 static func _complete(meta: MetaState, d: CommissionDef, items: ItemDatabase) -> Dictionary:
 	var book := meta.commissions
 	var fid := String(d.faction)
 	var gain := reputation_of(d)
-	var before := book.rep_of(d.faction)
-	book.rep[fid] = before + gain
+	_gain(book, d.faction, gain)
+	if d.partner != &"":     # JOINT-01：联合委托两方各得一份
+		_gain(book, d.partner, gain)
+	FactionGifts.sync(meta, items)     # GIFT-01：攒够的份数当场定好
 	if d.tier == CommissionDef.FINALE:
 		book.signed[fid] = true     # 389 起不再影响什么，只是记一笔
-	for n in crossed(faction(d.faction), before, before + gain):     # 389：跨过的节点进通知
-		book.node_news.append({"faction": fid, "node": String(n.get("id", ""))})
 	if d.mutex != &"":
 		book.mutex[String(d.mutex)] = String(d.id)
 	if d.opens != &"":

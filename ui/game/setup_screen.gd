@@ -531,6 +531,7 @@ func _build_kit_page() -> Control:
 
 	_drag = DragLayer.new()
 	_drag.label_font = font
+	_drag.plain_bag_turned.connect(flow.note_deed.bind(&"turn_bag"))     # TECH-FOLD-01
 	_drag.grab_refused.connect(func(uid: int): warn(DragLayer.refused_notice(board, uid)))     # 255：随身之物拿不下来
 	# 163：仓库分页 —— 左边竖排页签，拖着东西停在页签上切页
 	_warehouse_scroll = ScrollContainer.new()
@@ -1680,7 +1681,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _god_book != null or _god_coach != null or _notice_up():
+	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null:
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
 	var focused := get_viewport().gui_get_focus_owner()
 	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
@@ -2576,9 +2577,26 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 				_reserve_uid = uid
 				_sync_bar_heads())
 			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
+		if flow.meta.fold_level > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01：没研究就没有这颗
+			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
+			if _preset_uids.has(uid):
+				ItemActions.disable(fold, UiText.t("fold.why_loan"))
+			elif BagFold.bag_why(inst) != "":
+				ItemActions.disable(fold, UiText.t("fold.why_" + BagFold.bag_why(inst)))
+			out.append(fold)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
+
+
+## TECH-FOLD-01：开折角那一块（没研究、不是能折的包 = 开不了）
+func open_fold(uid: int) -> BagFoldBox:
+	if _fold_box != null or board == null or _preset_uids.has(uid):
+		return null
+	_fold_box = BagFoldBox.open(self, board, uid, flow.meta.fold_level, font, _refresh)
+	if _fold_box != null:
+		_fold_box.closed.connect(func(): _fold_box = null)
+	return _fold_box
 
 
 ## 230：仓库里卖一件（悬浮窗「出售」）
@@ -3053,6 +3071,9 @@ func escape() -> bool:
 	if _notice_up():     # 383：弹着的窗先关（「食物还没确认」= 留下）
 		meal_notice.close()
 		meal_notice = null
+		return true
+	if _fold_box != null:     # TECH-FOLD-01
+		_fold_box.close()
 		return true
 	if _god_book != null:     # 377：选神前翻开的那页先合上
 		close_god_book()
@@ -3595,6 +3616,7 @@ func _refresh() -> void:
 
 
 var _star_button: Button
+var _fold_box: BagFoldBox = null
 var _star_offer := Vector2i(-1, -1)
 
 

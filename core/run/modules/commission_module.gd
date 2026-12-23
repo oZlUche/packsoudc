@@ -403,7 +403,7 @@ func add_proof(node: MapNode, corpse: GridInventory) -> void:
 	for pair in waiting(&"hunt_proof"):
 		var d := pair[0] as CommissionDef
 		var def := _run.items.get_def(StringName(String(d.stages[int(pair[1])].params.get("proof", ""))))
-		if def == null or pick_of(d.id) == "" or String(content.get("enemy", "")) != pick_of(d.id) or _holds(def.id):
+		if def == null or pick_of(d.id) == "" or String(content.get("enemy", "")) != pick_of(d.id) or _has_item(def.id):
 			continue
 		var inst := ItemInstance.create(def, 0)
 		if not corpse.try_add(inst, true):
@@ -411,7 +411,7 @@ func add_proof(node: MapNode, corpse: GridInventory) -> void:
 			corpse.try_add(inst, true)
 
 
-func _holds(id_: StringName) -> bool:
+func _has_item(id_: StringName) -> bool:
 	return _on_board(id_) or (_run.storage != null and _run.storage.items().any(func(i: ItemInstance) -> bool: return i.def.id == id_))
 
 
@@ -459,6 +459,7 @@ func on_visit(node: MapNode) -> Array:
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
 	out.append_array(_on_visit_kind(node))     # NOTE-01
+	out.append_array(on_trip(null))     # JOINT-01
 	return out
 
 
@@ -512,6 +513,7 @@ func on_altar_seen(node: MapNode) -> Array:
 	var out: Array = []
 	if node == null or _run == null:
 		return out
+	out.append_array(on_trip(node))     # JOINT-01
 	var key := "altar_seen:%d" % node.id
 	for pair in waiting(&"altar_visit"):
 		var d := pair[0] as CommissionDef
@@ -545,7 +547,59 @@ func on_extract(carried: Array) -> Array:
 					break
 				if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 					out.append(_add(d, s, key, "self"))
+	out.append_array(on_trip(null, carried))     # JOINT-01
 	return out
+
+
+#region JOINT-01 联合委托：同一局里做齐几样
+## 走到一个点、开了神坛（[param altar]）、带着 [param carried] 撤离时各问一次：每一样做成了记一次，先后不限
+func on_trip(altar: MapNode, carried: Array = []) -> Array:
+	var out: Array = []
+	if paused or _run == null:
+		return out
+	for pair in waiting(&"one_trip"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		var parts: Array = d.stages[s].params.get("parts", [])
+		for i in parts.size():
+			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and _part_done(parts[i], altar, carried):
+				out.append(_add(d, s, "part:%d" % i, "self"))
+	return out
+
+
+func _part_done(part: Dictionary, altar: MapNode, carried: Array) -> bool:
+	if part.has("visit"):
+		return _count_kind(String(part["visit"]), _run.travel.arrivals.keys()) >= int(part.get("count", 1))
+	if part.has("altar"):
+		return altar != null and _holds(part.get("hold", []))
+	if part.has("carry"):
+		return carried.any(func(it: ItemInstance) -> bool: return it != null and carry_match(part["carry"], it.def))
+	return false
+
+
+func _count_kind(kind: String, ids: Array) -> int:
+	return ids.filter(func(nid: int) -> bool:
+		var n := _run.map.get_node(nid) if _run.map.has_node(nid) else null
+		return n != null and (ResourceNodes.is_resource(n) if kind == "resource" else String(NodeEvents.effective_type(n)) == kind)).size()
+
+
+## 背包里有没有其中一样（没写 = 不用带）
+func _holds(ids: Array) -> bool:
+	return ids.is_empty() or (_run.board != null and _run.board.items().any(func(it: ItemInstance) -> bool: return ids.has(String(it.def.id))))
+
+
+## 这一局的图上根本没有要去的地方
+func trip_lacking(cid: StringName) -> bool:
+	var s := stage_of(cid)
+	var d := Commissions.def(cid)
+	if d == null or _run == null or _run.map == null or s < 0 or s >= d.stages.size() or d.stages[s].goal != &"one_trip":
+		return false
+	for part: Dictionary in d.stages[s].params.get("parts", []):
+		var kind := "rest" if part.has("altar") else String(part.get("visit", ""))
+		if kind != "" and _count_kind(kind, _run.map.node_ids()) < int(part.get("count", 1)):
+			return true
+	return false
+#endregion
 
 
 ## NOTE-01：「同一局」的步骤（`params.one_run`）这一局没凑够就不往局外并：下一局从零数。撤离结算前调

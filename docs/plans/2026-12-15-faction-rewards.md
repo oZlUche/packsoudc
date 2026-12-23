@@ -5,19 +5,19 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
-> | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已交 PR |
-> | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR，待整合 |
-> | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 待合并（#3136） |
-> | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已交 PR（#3153），待整合 |
-> | [GIFT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#gift-01) | 第二节回礼表 | fix-05 | `collab/gift-01-r1` | 已指定，待开工 |
-> | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已接手，开工中 |
-> | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR，待整合 |
-> | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 已指定，待开工 |
-> | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已指定，待开工 |
+> | [NOTE-02](../collaboration/推进/发布/2026-12-23-内容第十九批.md#note-02) | 第三节右列前六行 | fix-06 | `collab/note-02-r1` | 已指定，待开工 |
+> | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎盟的 75、100 和两种纸条 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
+> | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 使团的 75、100 和两种纸条 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
+> | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已入 main #3155 |
+> | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已入 main #3144 |
+> | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 已入 main #3136 |
+> | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已入 main #3153 |
+> | [GIFT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#gift-01) | 第二节回礼表 | fix-05 | `collab/gift-01-r1` | 已入 main #3154 |
+> | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已入 main #3169 |
 > | [GUILD-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#guild-01) | 猎盟的追迹者、辨迹 | claude-4 | `collab/guild-01-r1` | 已交，待合入（claude-4，2026-12-23） |
 > | [ENVOY-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#envoy-01) | 使团的行商执照、沿途报价 | claude-1 | `collab/envoy-01-r1` | 已指定，待开工 |
 >
-> 未接：第一节里的双页经册、猎盟和使团的 75 以上节点，第三节右列。巡礼记归[陈列室](2026-12-23-gallery.md)。
+> 未接：第一节里的双页经册。巡礼记归[陈列室](2026-12-23-gallery.md)。
 
 2026-12-15 · 内容填充稿，未修改资源。基线 93585cf0f。对照[原节点工作表](../faction_nodes.xlsx)、[实际阵营](../../data/authoring/factions/)、[委托与抽取](../../core/meta/commissions/commissions.gd)、[物品表](../../data/authoring/items/)、[科技案](2026-12-15-tech-revision.md)。以下均为建议值。每个常设效果单独记节点，周期回礼仍在赠礼按钮领，不把老表的候选当已上线功能。
 
@@ -169,6 +169,19 @@
 |边境使团|驿站补给|30/30/25|口粮、亚麻布卷、风干木料|降低长途备货压力|
 |边境使团|银匠货样|20/25/30|银块|常规商品周转|
 |边境使团|沿路工艺品|0/10/20|陶俑、石雕小像、木雕神像抽一，仅限已带出且非特殊物|带地方特色的可出售收藏品|
+
+**落地补充（12-23，fix-05）**　按「超出先改件数」调过件数，行、种类和权重没动。现在的件数以 `data/authoring/factions/*.json` 的 `gift_rows` 为准。
+
+|阵营|旧表平均价值（第 1 / 2 / 4 份）|新表|比例|
+|---|---|---|---|
+|后勤部队|125 / 128 / 136|120 / 126 / 131|0.96 / 0.99 / 0.96|
+|魔法师协会|216 / 237 / 259|212 / 232 / 256|0.98 / 0.98 / 0.99|
+|灰灯互助会|125 / 125 / 125|104 / 115 / 124|0.84 / 0.92 / 0.99|
+|地图协会|58 / 63 / 69|52 / 56 / 60|0.90 / 0.90 / 0.87|
+|河滩垦户社|40 / 41 / 43|40 / 40 / 38|1.00 / 0.98 / 0.89|
+|北境猎盟|139 / 152 / 161|133 / 136 / 137|0.95 / 0.90 / 0.85|
+
+边境使团的旧表平均 1276，混着失效品和剧情信物，没法比，照本稿的件数写，登场前再定。
 
 ### 如何让礼物看起来像这家人送来的
 

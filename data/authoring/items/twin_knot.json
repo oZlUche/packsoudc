@@ -1,0 +1,42 @@
+{
+  "id": "twin_knot",
+  "display_name": "双股结",
+  "display_names": {
+    "en": "Twin Knot"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth",
+  "adjacency": {
+    "grant_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_need": "same_name",
+    "grant_mods": [
+      {
+        "mode": "MULT",
+        "amount": 30
+      }
+    ]
+  }
+}

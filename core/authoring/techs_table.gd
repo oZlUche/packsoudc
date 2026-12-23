@@ -49,8 +49,18 @@ static func fields(sheets: Dictionary, problems: Array[String] = []) -> Dictiona
 			"params": XlsxReader.json_cell(row.get("构件参数（JSON）", null), "%s 的构件参数" % where, problems),
 			"template": XlsxReader.cell_text(row.get("每级说明模板", "")).strip_edges(),
 			"tree": XlsxReader.cell_text(row.get("树", "")).strip_edges(),
-			"tiers": [],
+			"tiers": [], "needs": {}, "deed": "",
 		}
+		for part in XlsxReader.cell_text(row.get("条件", "")).replace(";", "；").split("；", false):     # TECH-FOLD-01
+			var kv := part.replace("：", ":").split(":", true, 1)
+			var gate := kv[0].strip_edges()
+			var lv: Variant = _int(kv[1].strip_edges()) if kv.size() == 2 else null
+			if kv.size() == 2 and lv != null and int(lv) >= 1:
+				f["needs"][gate] = int(lv)
+			elif kv.size() == 1 and TechDef.DEEDS.has(StringName(gate)):
+				f["deed"] = gate
+			elif gate != "":
+				problems.append("%s：条件看不懂（写成「科技 id: 级数」或 %s 之一）：%s" % [where, "、".join(PackedStringArray(TechDef.DEEDS)), part.strip_edges()])
 		if not TREE_NAMES.has(f["tree"]):
 			problems.append("%s：树得写「数值」或「机制」：%s" % [where, f["tree"]])
 		if f["name"] == "":
@@ -141,6 +151,10 @@ static func generate(f: Dictionary, problems: Array[String] = []) -> Dictionary:
 		var node := {"id": id, "display_name": t["name"], "order": t["order"], "requires": (t["requires"] as Array).duplicate(),
 			"column": t["column"], "lift": t.get("lift", 0), "description": t["description"], "effect": effect, "tiers": tiers,
 			"tree": String(TREE_NAMES.get(t.get("tree", ""), TechDef.TREE_STAT))}
+		if not (t.get("needs", {}) as Dictionary).is_empty():
+			node["needs"] = (t["needs"] as Dictionary).duplicate()
+		if t.get("deed", "") != "":
+			node["deed"] = t["deed"]
 		if t["en"] != "":
 			node["display_names"] = {"en": t["en"]}
 		if t["description_en"] != "":
@@ -217,12 +231,12 @@ static func markdown(f: Dictionary) -> String:
 		"",
 		"## 节点",
 		"",
-		"| id | 名称 | 英文名 | 树 | 列 | 排序 | 上移 | 前置 | 说明 | 英文说明 | 效果构件 | 构件参数 | 每级说明模板 |",
-		"|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+		"| id | 名称 | 英文名 | 树 | 列 | 排序 | 上移 | 前置 | 条件 | 说明 | 英文说明 | 效果构件 | 构件参数 | 每级说明模板 |",
+		"|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
 	]
 	for id in f:
 		var t: Dictionary = f[id]
-		lines.append(_row([id, t["name"], t["en"], t.get("tree", ""), str(t["column"]), str(t["order"]), str(t.get("lift", 0)), "、".join(PackedStringArray(t["requires"])),
+		lines.append(_row([id, t["name"], t["en"], t.get("tree", ""), str(t["column"]), str(t["order"]), str(t.get("lift", 0)), "、".join(PackedStringArray(t["requires"])), _gates_text(t),
 			t["description"], t["description_en"], t["effect"], _json_text(t["params"]), t["template"]]))
 	lines.append_array(["", "## 等级", "", "| 科技 id | 级 | 钱 | 见识 | 材料 | 效果参数 |", "|---|---|---|---|---|---|"])
 	for id in f:
@@ -322,6 +336,15 @@ static func _int(v: Variant) -> Variant:
 		return int(v)
 	return null
 #endregion
+
+
+static func _gates_text(t: Dictionary) -> String:
+	var out: Array[String] = []
+	for id in t.get("needs", {}):
+		out.append("%s: %d" % [id, t["needs"][id]])
+	if t.get("deed", "") != "":
+		out.append(t["deed"])
+	return "；".join(PackedStringArray(out))
 
 
 ## 镜像里的 JSON 格：整数值的数写成整数（xlsx 读出来全是浮点）
