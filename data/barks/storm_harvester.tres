@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_5e5qi"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_j0htx"]
+
+[sub_resource type="Resource" id="Resource_d8mby"]
+script = ExtResource("1_5e5qi")
+key = &"open"
+text = "山上的雷，都是我先看见的。"
+texts = {
+"en": "Every bolt on this ridge, I saw it first."
+}
+
+[sub_resource type="Resource" id="Resource_gt6xj"]
+script = ExtResource("1_5e5qi")
+key = &"status"
+text = "别碰那根杆子！"
+texts = {
+"en": "Hands off the rod!"
+}
+
+[sub_resource type="Resource" id="Resource_xemxr"]
+script = ExtResource("1_5e5qi")
+key = &"reaction"
+text = "这一声可不是我放的。"
+texts = {
+"en": "That bang wasn't mine."
+}
+
+[sub_resource type="Resource" id="Resource_a5tp5"]
+script = ExtResource("1_5e5qi")
+key = &"armor_break"
+text = "衣服破了，雷还在。"
+texts = {
+"en": "Coat's torn. Still got the lightning."
+}
+
+[sub_resource type="Resource" id="Resource_ed0h7"]
+script = ExtResource("1_5e5qi")
+key = &"hp_half"
+text = "还没放完呢，急什么！"
+texts = {
+"en": "I'm not done yet. What's the rush!"
+}
+
+[sub_resource type="Resource" id="Resource_kove3"]
+script = ExtResource("1_5e5qi")
+key = &"hp_low"
+text = "早知道多带一颗……"
+texts = {
+"en": "Should have packed one more..."
+}
+
+[sub_resource type="Resource" id="Resource_pq6km"]
+script = ExtResource("1_5e5qi")
+key = &"foe_low"
+text = "听见没有，山在响！"
+texts = {
+"en": "Hear that? The mountain's calling!"
+}
+
+[sub_resource type="Resource" id="Resource_l5ij2"]
+script = ExtResource("1_5e5qi")
+key = &"win"
+text = "又省下一颗。"
+texts = {
+"en": "One stone saved."
+}
+
+[sub_resource type="Resource" id="Resource_p3d6i"]
+script = ExtResource("1_5e5qi")
+key = &"lose"
+text = "都……归你了……"
+texts = {
+"en": "All yours... then..."
+}
+
+[resource]
+script = ExtResource("2_j0htx")
+id = &"storm_harvester"
+lines = Array[ExtResource("1_5e5qi")]([SubResource("Resource_d8mby"), SubResource("Resource_gt6xj"), SubResource("Resource_xemxr"), SubResource("Resource_a5tp5"), SubResource("Resource_ed0h7"), SubResource("Resource_kove3"), SubResource("Resource_pq6km"), SubResource("Resource_l5ij2"), SubResource("Resource_p3d6i")])
