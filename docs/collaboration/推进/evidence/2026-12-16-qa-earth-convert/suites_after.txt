@@ -1,0 +1,11 @@
+# 修复后（29a137304，云端无头，Godot 4.7.1）
+## -- qa_earth_convert
+通过  78 项断言，1 个套件，耗时 12244 ms
+## -- altar
+通过  233 项断言，4 个套件，耗时 23437 ms
+## -- earth_convert
+通过  663 项断言，3 个套件（含本测试 78），耗时 21111 ms
+## check_scripts EXIT 0；warnings.sh 共 3 条，全是 tools/field_kit/bake.gd 旧有（#1364），本次 0
+## 截图工具 tools/p07/altar_preview.gd en/zh large EXIT 0
+LINES ["God of the Earth → The Brute", "Remove: Pick of the Lode", "Keep: level 6, XP, generic cards (Precision)", "Items kept · 19", "Drop: the cards on display (Pick of the Lode ×3)", "Clear: progress built up with God of the Earth", "Redraws in order: base cards ×1", "Regular picks still owed after that, as before: 3"]
+LINES ["大地之神 → 蛮神", "拿掉：甄选", "保留：6 级、经验、通用牌（精准）", "保留物品 19 件", "作废：正摆着的 甄选 ×3", "清空：跟着大地之神攒下的进度", "补选：基础牌 1 次", "补选完照常还欠：普通选牌 3 次"]

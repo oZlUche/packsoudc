@@ -1,0 +1,71 @@
+EXIT 0
+VERIFY_INFO lang=zh size=medium embed=true
+VERIFY_CHECK ok 新档里开关默认是关的
+VERIFY_DIRECT 开两座神殿、给万神院 50 声望（老玩家存档的前置）；跳过序章
+VERIFY_CHECK ok 开关关着：万神院没有「免费试摆」
+VERIFY_CHECK ok Esc 打开系统菜单
+VERIFY_CHECK ok 点到了：系统菜单 → 设置
+VERIFY_CHECK ok 点到了：设置 → 开发 → 大地试摆入口
+VERIFY_CHECK ok 点一下开关就开了
+VERIFY_CHECK ok 点到了：万神院 → 免费试摆
+VERIFY_CHECK ok 试摆窗开了
+VERIFY_CHECK ok 点到了：试摆窗 → 再借一面盾
+VERIFY_CHECK ok 双盾窗开了
+VERIFY_OPENED 1 万神院免费试摆、再借一面盾
+VERIFY_CHECK ok 奉大地出发（种子 38）
+VERIFY_DIRECT 出发页的选章、选神、带装备用方法做，不是逐个点
+VERIFY_CHECK ok 点到了：开局质变选牌 → 用背包试摆
+VERIFY_CHECK ok 背包试摆窗开了
+VERIFY_OPENED 6 质变选牌用背包试摆
+VERIFY_CHECK ok 点到了：背包试摆 → 返回
+VERIFY_DIRECT 走到两个搜索点、搜索、把两面盾摆到位用方法做
+VERIFY_CHECK ok 搜到铆接护板并摆好
+VERIFY_CHECK ok 搜到钢圆盾并摆好
+VERIFY_CHECK ok 点到了：讲解 → 知道了
+VERIFY_CHECK ok 点到了：讲解 → 知道了
+VERIFY_CHECK ok 点到了：讲解 → 知道了
+VERIFY_DIRECT 开背包用 toggle_bag（和背包键同一个方法）
+VERIFY_CHECK ok 地图背包开了
+VERIFY_INFO 拖动提示：大地守护·铆接护板：自身 +1→0，钢圆盾 +1→0
+VERIFY_CHECK ok 按住护板往下拖一格，提示写大地守护变化
+VERIFY_CHECK ok 拖回原位松手，护板没动
+VERIFY_OPENED 5 地图背包拖盾预览
+VERIFY_INFO 第一场前：等级 6、欠选 6
+VERIFY_DIRECT 第一场：走到战斗点 2 用 step_to，不是点地图
+VERIFY_CHECK ok 第一场：到了战前屏（现在 11）
+VERIFY_CHECK ok 点到了：第一场：开战
+VERIFY_CHECK ok 第一场：进了战斗屏
+VERIFY_CHECK ok 战后「继续」右边有大地守护那一块
+VERIFY_INFO 战后：["【大地守护】铆接护板自得【格挡】+1，分给钢圆盾【格挡】+1"]
+VERIFY_OPENED 2 战后显示守护给了谁
+VERIFY_INFO 第一场后：等级 10、欠选 10
+VERIFY_CHECK ok 普通选牌框下面有「分担防护」试用
+VERIFY_CHECK ok 点到了：先试摆
+VERIFY_CHECK ok 借盾试摆窗开了
+VERIFY_CHECK ok 点到了：试用
+VERIFY_CHECK ok 本趟分担防护生效
+VERIFY_OPENED 3 选牌试用分担防护
+VERIFY_DIRECT 第二场：走到战斗点 11 用 step_to，不是点地图
+VERIFY_CHECK ok 第二场：到了战前屏（现在 11）
+VERIFY_CHECK ok 点到了：第二场：开战
+VERIFY_CHECK ok 第二场：进了战斗屏
+VERIFY_INFO 第二场战后：["【大地守护】铆接护板自得【格挡】+0，分给钢圆盾【格挡】+2", "已发现【分担防护】：另一面盾多得了【格挡】"]
+VERIFY_CHECK ok 分担生效一次，本趟记下发现（离开这一局时才写进账号）
+VERIFY_DIRECT 走到最近的休息点、选进神坛那一项用方法做
+VERIFY_CHECK ok 进了神坛（现在 14）
+VERIFY_DIRECT 神坛的改信对象下拉框用 select 选蛮神
+VERIFY_CHECK ok 点到了：神坛 → 查看改信
+VERIFY_CHECK ok 预览开了，还没改信
+VERIFY_OPENED 4 神坛改信预览
+VERIFY_CHECK ok 点到了：预览 → 取消
+VERIFY_CHECK ok 取消后仍奉大地
+VERIFY_DIRECT 撤离用 force_extract，不走到撤离点
+VERIFY_CHECK ok 点到了：万神院到营地的说明 → 知道了
+VERIFY_CHECK ok 万神院出现「已发现」那一行
+VERIFY_CHECK ok 点到了：打开「奉大地时在选牌处给出」
+VERIFY_CHECK ok 偏好记下了
+VERIFY_DIRECT 第二趟用方法出发（种子 52），用测试经验升到普通选牌
+VERIFY_CHECK ok 下一趟普通选牌给「选用」提议，不自动生效
+VERIFY_RESULT opened=[1, 6, 5, 2, 3, 4]
+VERIFY_CHECK ok 6 项都打开了
+VERIFY_OK
