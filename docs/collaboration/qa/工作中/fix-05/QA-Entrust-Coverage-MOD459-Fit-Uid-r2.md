@@ -7,3 +7,4 @@
 - 认领前核对：远端仅有本线 r1 分支；宿主不含开发核查模块（mod_459），room_for 仍为原取号写法。
 - 写入范围：只取 r1 的容量试算修复（`core/inventory/grid_inventory.gd` room_for 一行）、专项测试 `tests/run/test_qa_mod459_fit_uid.gd` 及本单证据、记录、简报；不带开发核查文件及 r1 对核查模块的期望改动。
 - 下次交接点：交 PR 给检验线独立复测；新旧 PR 互链。
+- 2026-12-23 交件：代码 `cfb91e41c`（r1 517170499 的 cherry-pick）；[简报](../../../推进/2026-12-23-claude-QA-Entrust-Coverage-MOD459-Fit-Uid-r2.md)；专项 46 项（宿主修前 15 失败）；全量截断前 0 失败 + 余下 72 套件 5613 项通过；等检验线独立复测。
