@@ -1267,23 +1267,18 @@ const TEXT := {
 	# ui/game/encyclopedia_screen.gd
 	"codex.search": {"zh": "搜索标题或正文", "en": "Search titles and text"},
 	"codex.prev": {"zh": "← 上一页", "en": "← Previous page"},
-	# ui/game/difficulty_block.gd
+	# ui/game/pact_plate.gd：收起的铜牌与加减键（沿用旧难度块的字）
 	"diff.open": {"zh": "开启挑战", "en": "Start challenge"},
-	"diff.current": {"zh": "当前难度", "en": "Difficulty"},
 	"diff.down": {"zh": "降一级", "en": "One level down"},
 	"diff.up": {"zh": "升一级", "en": "One level up"},
 	"diff.locked": {"zh": "通关一次后开放", "en": "Unlocks once you've cleared it"},
-	# ui/game/pact_plate.gd（466 契约难度铜板）
+	# 466 契约难度铜板
 	"pact.clear": {"zh": "清空", "en": "Clear"},
 	"pact.now": {"zh": "现在：%s", "en": "Now: %s"},
 	"pact.none": {"zh": "未加", "en": "Not added"},
 	"pact.ladder": {"zh": "每级 %d 点，共 %d 级", "en": "%d point per rank, %d ranks"},
 	"pact.points_tail": {"zh": "（%d 点）", "en": " (%d pt)"},
 	"pact.score": {"zh": "难度 %d 点　计分 ×%s", "en": "Difficulty %d pts · Score ×%s"},
-	# ui/game/challenge_scroll.gd
-	"diff.level_zero": {"zh": "〇", "en": "0"},
-	"diff.affix_hp": {"zh": "+%d%% 敌人生命", "en": "+%d%% Enemy Life"},
-	"diff.affix_stamina": {"zh": "+%d%% 敌人耐力", "en": "+%d%% Enemy Stamina"},
 	# —— 221 F1：log ——
 	# core/run/run_hooks.gd
 	"log.no_skill": {"zh": "没有技能", "en": "No skill"},

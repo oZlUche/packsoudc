@@ -1,6 +1,6 @@
 ## 466 / PACT-UI（作者 2026-12-08 20:45、12-09 08:26 定稿，12-23 开工）：开局屏第三页右栏的契约难度铜板。
 ##
-## 收起：仍是那颗「开启挑战」铜牌（没解锁时压灰，同 [DifficultyBlock]）；点开是 0 点的铜板。
+## 收起：仍是那颗「开启挑战」铜牌（没解锁时压灰）；点开是 0 点的铜板。
 ## 展开：铆钉铜板（背包铜框同一张图，缩成一半）里一层浅色内衬，九行选项从上到下：全名 | 小翻页窗里的罗马数字（0 级「—」）| −、＋。
 ## 总点数用翻页计数器（缩到 132 × 76）压在铜板上沿正中。加了级的名字变红；−、＋ 到底 / 到顶变灰。
 ## 悬停一行列出每级效果和点数（已选的红字）；悬停计数器写计分倍率（[member counter_tip] 由开局屏给）。
@@ -93,6 +93,7 @@ func _init() -> void:
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.draw.connect(_draw_body)
 	UiTheme.set_tone(_body, UiTheme.TONE_LIGHT)     # 内衬是浅底：字用墨色（翻页窗另挂深）
+	_body.set_meta(&"exempt_bare_text", true)     # 字都写在自己画的铜板内衬上（226 裸字守门认这块底）
 	add_child(_body)
 	counter_box = CounterHost.new()
 	(counter_box as CounterHost).plate = self
@@ -162,11 +163,11 @@ func set_selection(sel: Dictionary) -> void:
 
 
 ## 这份选择里各选项是几级
-func rank_of(id: StringName) -> int:
+func rank_of(id: String) -> int:
 	return int(selection.get(id, 0))
 
 
-## 总点数（各选项已选各级的点数相加；规则另有 Pact.points，这里只为显示）
+## 总点数（各选项已选各级的点数相加，和 Pact.points 同一算法）
 func points() -> int:
 	var n := 0
 	for i in options.size():
@@ -206,7 +207,7 @@ func _clean(sel: Dictionary) -> Dictionary:
 	var out := {}
 	for o: Variant in options:
 		var id := opt_id(o)
-		var k := clampi(int(sel.get(id, sel.get(String(id), 0))), 0, rank_count(o))
+		var k := clampi(int(sel.get(id, sel.get(StringName(id), 0))), 0, rank_count(o))
 		if k > 0:
 			out[id] = k
 	return out
@@ -221,8 +222,8 @@ func _sync(dir: int) -> void:
 
 
 #region 选项字段（[PactOptionDef] 与同字段的字典都认）
-static func opt_id(o: Variant) -> StringName:
-	return StringName(str(_field(o, "id", "")))
+static func opt_id(o: Variant) -> String:
+	return str(_field(o, "id", ""))
 
 
 static func opt_name(o: Variant) -> String:
@@ -244,6 +245,8 @@ static func rank_points(o: Variant, r: int) -> int:
 
 static func rank_text(o: Variant, r: int) -> String:
 	var rk: Variant = opt_ranks(o)[r]
+	if rk is PactRank:
+		return Pact.rank_text(rk)     # 文本里有 {字段} 占位，规则那边填数
 	return Names.pick(_dict(_field(rk, "texts", {})), str(_field(rk, "text", "")))
 
 
@@ -512,11 +515,10 @@ class Row extends Control:
 
 ## 悬停窗的内容（测试也看）：标题 + 各行 [文字, 已选]
 static func tip_lines(o: Variant, k: int, describe_fn: Callable = Callable()) -> Array:
-	_describe_fn = describe_fn
 	var out: Array = []
 	var n := rank_count(o)
 	if is_ladder(o):
-		out.append([UiText.t("pact.now") % (_described(o, k) if k > 0 else UiText.t("pact.none")), k > 0])
+		out.append([UiText.t("pact.now") % (_described(o, k, describe_fn) if k > 0 else UiText.t("pact.none")), k > 0])
 		out.append([UiText.t("pact.ladder") % [rank_points(o, 0), n], false])
 		return out
 	for r in n:
@@ -524,11 +526,8 @@ static func tip_lines(o: Variant, k: int, describe_fn: Callable = Callable()) ->
 	return out
 
 
-static var _describe_fn: Callable = Callable()
-
-
-static func _described(o: Variant, k: int) -> String:
-	var t := String(_describe_fn.call(opt_id(o), k)) if _describe_fn.is_valid() else ""
+static func _described(o: Variant, k: int, describe_fn: Callable) -> String:
+	var t := String(describe_fn.call(opt_id(o), k)) if describe_fn.is_valid() else ""
 	return t if t != "" else rank_text(o, k - 1)
 
 

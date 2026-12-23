@@ -44,27 +44,6 @@ static func run_ladder_data(t: TestCase) -> void:
 	t.check(not em.effects.any(func(e: ErosionEffect) -> bool: return e is ErodeDamageItem), "没有损坏道具")
 
 
-static func frame_rows_fit_one_line(t: TestCase, root: Window) -> void:
-	t.begin("241 · 纸卷上三级各占一行（中英都不折行）")
-	var all := GameFlow.load_difficulties()
-	var was := UiText.lang
-	for lang in ["zh", "en"]:
-		UiText.lang = lang
-		var scroll := ChallengeScroll.new()
-		root.add_child(scroll)
-		var lines: Array = []
-		for id in [&"ascension_1", &"ascension_2", &"ascension_3"]:
-			var d := _by_id(all, id)
-			if d != null:
-				lines.append([d.level, Names.pick(d.challenges, d.challenge)])
-		scroll.set_lines(lines, false)
-		for row in scroll.rows():
-			t.eq(float(row["h"]), ChallengeScroll.ROW_MIN_H, "%s：%s 一行高" % [lang, row["text"]])
-		root.remove_child(scroll)
-		scroll.free()
-	UiText.lang = was
-
-
 static func frame_extract_unlocks_next(t: TestCase, _root: Window) -> void:
 	t.begin("241 · 在 Ⅰ 撤离 → 开 Ⅱ；在 Ⅱ 撤离 → 开 Ⅲ；死了不开")
 	var c = NodeScreens._content()
