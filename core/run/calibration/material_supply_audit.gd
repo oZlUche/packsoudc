@@ -15,7 +15,8 @@
 class_name MaterialSupplyAudit
 extends RefCounted
 
-const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass"]
+## 有章节特产（[member ChapterDef.local_items]）又被配方用到的图也要扫，不然特产看着像没来源（MAP04-D：沉没矿井的根银矿、菌索）
+const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine"]
 ## 数敌人携带、材料节点用的种子
 const SEEDS := 6
 ## 奖励池按最深、最难算候选上限（min_depth 另记）
@@ -102,6 +103,7 @@ static func external_sources(items: ItemDatabase, enemies: EnemyDatabase, chapte
 			for id in probs:
 				_add(out, StringName(String(id)), "pool:" + String(pid), where, float(probs[id]))
 		s0.dispose()
+	items.set_local([])     # 营地的来源不算章节特产
 	var rules := Market.load_rules()
 	for st in Market.stalls():
 		if st.fixed:

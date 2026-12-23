@@ -152,7 +152,7 @@ const ENUM_LABELS := {
 	"none": "不锁", "item": "锁这件", "bag": "连包一起锁",     # 207：生长每阶锁什么
 	"kind": "类别", "element": "属性", "source": "本源", "affiliation": "归属", "internal": "内部",     # 171 / 250：标签大类
 	"metal": "金属", "wood": "木", "leather": "皮革", "cloth": "织物", "bone": "骨", "stone": "石", "gem": "晶体", "clay": "陶", "flesh": "血肉", "herb": "草药",     # 250：材质
-	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲",     # 251 补充一：铁匠铺配方的大类
+	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲", "trinket": "饰物", "output_count": "一次出几件（只给冶炼）",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_exhibit": "展示柜（里面的东西停用）",
 	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",

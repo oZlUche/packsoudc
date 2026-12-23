@@ -199,16 +199,19 @@ static func run_replay(t: TestCase) -> void:
 		t.eq(a.log.size(), b.log.size(), "第 %d 组日志一样长" % i)
 
 
+## 定价时库里的同档零件（设计稿：估值按现行同稀有度零件的均价走）。写死名单：以后加的零件（避雷针、弦臂）不该倒过来改这四件的价
+const PRICE_PEERS := {1: [&"gear_arm", &"nail_keg"],
+	2: [&"arc_coil_core", &"brass_gear", &"condenser_tube", &"mainspring", &"rivet_box", &"steam_vent"]}
+
+
 static func run_economy(t: TestCase) -> void:
 	t.begin("经济检查：四件的估值 = 同稀有度零件的均价")
 	var c := TestSupport.content()
 	for id in PARTS:
 		var d: ItemDef = c.items.get_def(id)
 		var peers: Array[int] = []
-		for pid in c.items.ids(true):
-			var p: ItemDef = c.items.get_def(pid)
-			if p != null and p.rarity == d.rarity and p.tags.has(&"component") and not PARTS.has(pid):
-				peers.append(ItemValue.of(p))
+		for pid in PRICE_PEERS[d.rarity]:
+			peers.append(ItemValue.of(c.items.get_def(pid)))
 		var avg := 0
 		for v in peers:
 			avg += v

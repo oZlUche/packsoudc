@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_fpkya"]
+
+[resource]
+script = ExtResource("1_fpkya")
+id = &"smith_miners_lamp"
+output = &"miners_lamp"
+inputs = {
+"mycelium_cord": 1,
+"rootsilver_ore": 1
+}
+funds = 40
+group = "trinket"
