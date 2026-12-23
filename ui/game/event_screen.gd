@@ -266,9 +266,9 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 const TITLE_MIN_SIZE := 16
 
 func _fit_title(head: Label, width: float) -> void:
-	var font := head.get_theme_font(&"font")
+	var face := head.get_theme_font(&"font")
 	var fs := head.get_theme_font_size(&"font_size")
-	if font.get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width:
+	if face.get_string_size(head.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= width:
 		return
 	var cut := maxi(head.text.rfind("（"), head.text.rfind(" ("))
 	if cut > 0 and (head.text.ends_with("）") or head.text.ends_with(")")):
