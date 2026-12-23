@@ -170,7 +170,7 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod312C
 	var tc: Array = trail.filter(func(x: Dictionary) -> bool: return String(x["sig"]) == "type_changed")
 	if bool(lk["writes"]):
 		if String(r["resolved"]) != String(lk["new_type"]):
-			diff.append("resolved_type %s ≠ 明细 %s" % [String(r["resolved"]), String(lk["new_type"])])
+			diff.append("resolved_type %s != 明细 %s" % [String(r["resolved"]), String(lk["new_type"])])
 		if tc.size() != 1 or String(tc[0]["type"]) != String(lk["new_type"]):
 			diff.append("type_changed %s" % str(tc))
 		var sigs: Array = r["signals"]
@@ -191,7 +191,7 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod312C
 		if bp.size() != 1:
 			diff.append("挂战 %d 次" % bp.size())
 		elif String(bp[0]["type"]) != String(lk["fight"]):
-			diff.append("挂战类型 %s ≠ 明细 %s" % [String(bp[0]["type"]), String(lk["fight"])])
+			diff.append("挂战类型 %s != 明细 %s" % [String(bp[0]["type"]), String(lk["fight"])])
 		elif String(lk["source"]) == "node" and String(bp[0]["enemy"]) != String(lk["enemy"]):
 			diff.append("挂战敌人不是节点上的那个")
 		if String(lk["source"]) == "temp_battle" and EnemyKit.has_enemy(node.content) and not EnemyKit.has_enemy(before):
@@ -247,7 +247,7 @@ static func retype(events: NodeEvents, node: MapNode, type: StringName, cfg: Mod
 			diff.append("无效类型却发了信号")
 		return r
 	if JSON.stringify(node.content) != JSON.stringify(pv["content"]):
-		diff.append("内容 ≠ 预演")
+		diff.append("内容 != 预演")
 	if node.state != MapNode.State.UNVISITED:
 		diff.append("点没重置为没踩过")
 	if r["signals"] != ["type_changed"]:
