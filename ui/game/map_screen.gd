@@ -86,6 +86,8 @@ var _field_rest_button: Button = null
 var _field_rest_preview: Dictionary = {}
 
 
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
+
 func open(payload: Dictionary) -> void:
 	_run = flow.run
 	if _run.sign_node >= 0:
@@ -544,6 +546,8 @@ func trade_caravan() -> bool:
 
 
 func _after_open() -> void:
+	for gift in flow.take_gifts():
+		_on_card_gift(gift, true)     # P06-1：试验开关开局发的信使背囊 —— 弹窗写给了什么，东西在地上
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
@@ -772,7 +776,12 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("map.row_fee"), UiText.t("map.row_fee_value") % fee + ("" if affordable else UiText.t("map.extract_cant_afford")), Color(0, 0, 0, 0) if affordable else UiPalette.HP)
 	var carried := 0
 	var carried_value := 0
+	var close := {}
+	if Exhibit.is_collector(_run):     # ROLE-COLLECTOR-01：先把交给收藏家的分出来，带回那行不再算它们
+		close = Exhibit.close_out(_run.board, maxi(0, _run.wallet.balance - maxi(0, fee)))
 	for inst in _run.board.items():
+		if (close.get("delivered", []) as Array).has((inst as ItemInstance).uid):
+			continue
 		carried += 1
 		carried_value += ItemValue.of((inst as ItemInstance).def)
 	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
@@ -780,7 +789,16 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
 	if GamblerPanel.hearts_at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.loss_hearts") % GamblerPanel.hearts_at_risk(_run), UiPalette.HP)
-	ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
+	if not close.is_empty():
+		var given := (close.delivered as Array).size()
+		if given > 0:
+			ledger.add_row(UiText.pick({"zh": "展柜交给收藏家", "en": "Case goes to the Collector"}),
+				UiText.tn("map.row_items", given) % [given, int(close.total), ""], UiPalette.STAMINA)
+			ledger.add_row(UiText.pick({"zh": "闭展拍卖进营地", "en": "Closing sale to camp"}), UiText.t("map.row_coin_value") % int(close.auction))
+		ledger.add_row(UiText.pick({"zh": "收藏家分走一半", "en": "Collector's half"}), UiText.t("map.row_coin_value") % int(close.collector))
+		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % int(close.player))
+	else:
+		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % maxi(0, _run.wallet.balance - maxi(0, fee)))     # 付不起时不写负数
 	var left := _run.storage.item_count()
 	if left > 0:
 		var left_value := 0
@@ -871,6 +889,15 @@ func toggle_bag() -> void:
 		_close_bag()
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
+	var panel := bag_panel() as InventoryPanelScript
+	if panel != null and panel.has_method("enable_earth_drag"):
+		panel.call("enable_earth_drag")     # P07-1U：地图背包里拖盾时看大地守护变化
+	if panel != null and flow.settings != null and flow.settings.p06_entrust:     # P06-1：右键生效的信使背囊 →「远程托付」
+		panel.remote_entrust_why = flow.remote_entrust_why
+		panel.remote_entrust = func() -> void:
+			if _bag != null:
+				_close_bag()
+			flow.open_remote_entrust()
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）
@@ -910,6 +937,8 @@ func escape() -> bool:
 		return true
 	if _ask != null:
 		return true     # 240：开场一问得二选一，Esc 不替玩家选
+	if _level_pick_panel != null and _level_pick_panel.layout_open():
+		return true     # P07-1R：试摆窗开着，退出键归它（先取消拖动、再按才回选牌），选牌框不收
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
@@ -1334,6 +1363,7 @@ func _adopt() -> void:
 	if _run.retained_hunters != null and _run.retained_hunters.metric != null and _run.retained_hunters.metric.mode == MapMetric.ABSOLUTE:
 		_run.retained_hunters.metric.set_positions(_run.map_positions)
 	_refresh_hunter_marks()
+	_refresh_parcel_clue()
 	var ev := _run.events
 	ev.rewarded.connect(func(_n: MapNode, amount: int): _note("　进账 %d 币" % amount))
 	ev.ticket_won.connect(func(_n: MapNode, id: StringName):     # 作者 11-28：券直接进券夹，看不见掉落就提示一句
@@ -1454,6 +1484,28 @@ func _refresh_hunter_marks() -> void:
 	_view.hunters = marks
 
 
+## P06-4 r2：地图协会的遗失包裹线索（默认没有，一律静默）
+func _refresh_parcel_clue() -> void:
+	if _run == null or _view == null:
+		return
+	_view.parcel_tag = UiText.t("parcel.title")
+	_view.parcel_clue = flow.parcel_clue()
+
+
+## P06-4 r2：结案标记的那个点悬停多一段：是遗失包裹、附近看得见的战斗点（不说里面有什么）
+func parcel_tip(id: int) -> String:
+	var c := flow.parcel_clue() if _run != null else {}
+	if String(c.get("level", "")) != P06ParcelTrip.CLUE_CASE or int(c.get("node", -1)) != id:
+		return ""
+	var risk: Dictionary = c.get("risk", {})
+	var parts: Array[String] = []
+	for t in ["battle", "elite"]:
+		if int(risk.get(t, 0)) > 0:
+			parts.append(UiText.t("parcel.risk_" + t) % int(risk[t]))
+	var line := UiText.t("parcel.risk") % UiText.t("parcel.risk_sep").join(parts) if not parts.is_empty() else UiText.t("parcel.risk_none")
+	return UiText.t("parcel.marked") + "\n" + line
+
+
 func _after_move() -> void:
 	if _run == null or _view == null:
 		return
@@ -1489,6 +1541,7 @@ func _after_move() -> void:
 		if _has_guide() and _map_available() and GuideRoute.on_map(_run) and not flow.save():
 			_say("路线尚未保存，请重试保存")
 		_refresh_skills()
+	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 	_maybe_bet.call_deferred()
@@ -1503,17 +1556,69 @@ func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
 	elif id == _view.current_id:
 		_walk.clear()
 		# 090（作者定）：点当前节点 = 打开被收起的界面（同「回到这个点」）
-		reopen()
+		if not parcel_actions():
+			reopen()
 	elif not _walk.is_empty():
 		_walk.clear()     # 277 第 3 条：连走途中再点 = 停下（这一下不另走）
 	elif show_bet(id):
 		pass     # 赌徒：先押下一手，押定了接着走
 	elif not _run.travel.available_moves().has(id) and EarthHeavenPerk.walk_targets(_run).has(id):
 		flow.earth_walk(id)     # 大地之神【穿行】：不相邻的直接传过去
-	elif ground_warn_due():
+	elif oneway_warn_due(id):
+		open_oneway_warn(id)     # MAP03-A：这一步切断免费撤离、钱又不够付费点，先问一句
+	else:
+		_after_oneway(id)
+
+
+func _after_oneway(id: int) -> void:
+	if ground_warn_due():
 		open_ground_warn(id)     # 作者 2026-11-19：地上还有东西，先问一句
 	else:
 		_go_toward(id)
+
+
+## MAP03-A：走过去就再也到不了免费撤离点、而钱不够付后面的付费撤离点 → 走之前先问
+func oneway_warn_due(to_id: int) -> bool:
+	return bool(OneWayExits.cut_off(_run, to_id).get("short", false))
+
+
+## 「往上就回不来了」：后面最便宜的撤离费、钱不够那一句；「继续往上」照原来那一下走，「先留下」不动
+func open_oneway_warn(to_id: int) -> void:
+	cancel_extract()
+	var cut := OneWayExits.cut_off(_run, to_id)
+	_confirm = _shade(0.7, true)
+	_confirm.name = "OneWayWarn"
+	var panel := _modal_panel(UiText.t("map.oneway_title"), 20)
+	panel.custom_minimum_size.x = 460
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var msg := CoinLabel.inline_bbcode(oneway_line(cut) + "\n" + UiText.t("map.oneway_short"), PREVIEW_COIN_PX)
+	var body := UiTheme.rich_block(420, 15, msg)
+	body.name = "Body"
+	col.add_child(body)
+	var buttons := _hbox(8)
+	buttons.add_child(_button(UiText.t("map.oneway_go"), func(): oneway_go(to_id), 14))
+	buttons.add_child(_button(UiText.t("map.oneway_stay"), cancel_extract, 14, UiPalette.Tier.MINOR))
+	col.add_child(buttons)
+
+
+func oneway_warn_open() -> bool:
+	return _confirm != null and _confirm.name == "OneWayWarn"
+
+
+func oneway_go(to_id: int) -> void:
+	cancel_extract()
+	_after_oneway(to_id)
+
+
+## 路线提示那一句（带金币码）；不切断 = 空
+static func oneway_line(cut: Dictionary) -> String:
+	if cut.is_empty():
+		return ""
+	if int(cut.get("fee", -1)) > 0:
+		return UiText.t("map.oneway_tip") % int(cut["fee"])
+	return UiText.t("map.oneway_tip_boss")
 
 
 func _go_toward(id: int) -> void:
@@ -1525,6 +1630,92 @@ func _go_toward(id: int) -> void:
 func ground_warn_due() -> bool:
 	return _run != null and _run.storage != null and _run.storage.item_count() > 0 \
 		and flow.settings != null and flow.settings.leave_ground_warn
+
+
+## P06-4 r2（4B 接线）：确认框弹出那一刻记下的原请求
+var parcel_req: Dictionary = {}
+
+
+## P06-4 r2：点当前节点时，这个点上有遗失包裹的操作就先列出来（和「回到这个点」并列）；只有包裹一项就直接走那一项。
+## 没有包裹的操作返回 false（照旧 [method reopen]）
+func parcel_actions() -> bool:
+	var fresh := flow.parcel_visible()
+	var box := flow.parcel_box_here() and flow.can_reopen() and flow.run.events.current_search != null
+	if not fresh and not box:
+		return false
+	var view := flow.parcel_request(P06ParcelOpen.VIEW)     # 4B 接线：弹出这一刻的身份，点下去原样交回
+	var act := open_parcel_ask if fresh else func() -> void: parcel_view(view)
+	if not flow.can_reopen():
+		act.call()
+		return true
+	cancel_extract()
+	_confirm = _shade(0.7, true)
+	_confirm.name = "ParcelActions"
+	var panel := _modal_panel(UiText.t("parcel.title"), 20)
+	panel.custom_minimum_size.x = 420
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var first := _button(UiText.t("parcel.open" if fresh else "parcel.view"), func() -> void:
+		cancel_extract()
+		act.call(), 14)
+	first.name = "ParcelKey"
+	col.add_child(first)
+	var resume := "parcel.resume_search" if flow.run.events.current_search != null else "parcel.resume"     # 能接着做的写操作名
+	var back := _button(UiText.t(resume), func() -> void:
+		cancel_extract()
+		reopen(), 14, UiPalette.Tier.MINOR)
+	back.name = "ResumeKey"
+	col.add_child(back)
+	return true
+
+
+## P06-4 r2：开启前的确认（只说开了以后会怎样，不露内容）。「开启」才提交；「暂不开启」回地图，什么都不动
+func open_parcel_ask() -> void:
+	cancel_extract()
+	_confirm = _shade(0.7, true)
+	_confirm.name = "ParcelAsk"
+	parcel_req = flow.parcel_request(P06ParcelOpen.CONFIRM)     # 4B 接线：确认框弹出时的原请求，「开启」时原样交回
+	var panel := _modal_panel(UiText.t("parcel.title"), 20)
+	panel.custom_minimum_size.x = 460
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var body := _wrapped(UiText.t("parcel.ask"), 16, UiPalette.FG, 420.0)
+	body.name = "ParcelBody"
+	col.add_child(body)
+	var buttons := _hbox(8)
+	var yes := _button(UiText.t("parcel.yes"), parcel_yes, 14)
+	yes.name = "ParcelYes"
+	buttons.add_child(yes)
+	var no := _button(UiText.t("parcel.no"), cancel_extract, 14, UiPalette.Tier.MINOR)
+	no.name = "ParcelNo"
+	buttons.add_child(no)
+	col.add_child(buttons)
+
+
+func parcel_ask_open() -> bool:
+	return _confirm != null and _confirm.name == "ParcelAsk"
+
+
+func parcel_actions_open() -> bool:
+	return _confirm != null and _confirm.name == "ParcelActions"
+
+
+## 「开启」：带着弹窗时的原请求交判定。写进去了就给看容器；没开成提示一行（退回 / 待核 / 旧请求各一句，不提内容）
+func parcel_yes() -> void:
+	var req := parcel_req
+	cancel_extract()
+	var why := flow.open_parcel(req)
+	if why != "":
+		say(UiText.t(P06ParcelTrip.text_key(why)))
+
+
+## 回到开过的容器（[param req] = 菜单弹出时的原请求）；对不上提示一行
+func parcel_view(req: Dictionary) -> void:
+	if not flow.open_parcel_box(req):
+		var held := String(flow.last_parcel_decision.get("action", "")) == P06ParcelOpen.HOLD
+		say(UiText.t("parcel.checking" if held else "parcel.stale"))
 
 
 ## 「地上还有东西」：几件、值多少；「走」照原来那一下走（隔壁一步 / 连走），「先收拾」留下；勾了「不再提醒」再走就记进设置
@@ -1607,6 +1798,10 @@ func _update_tooltip(id: int) -> void:
 			if cd != null and left >= 0:
 				tip += " · 到达余量 %d" % (cd.left() - left - maxi(0, PaidExtracts.closes_at(target)))
 		stash = tip if stash.is_empty() else tip + "\n" + stash
+	var oneway := oneway_line(OneWayExits.cut_off(_run, id)) if id in _run.travel.available_moves() else ""
+	if oneway != "":
+		oneway = CoinLabel.inline_bbcode(oneway, PREVIEW_COIN_PX)
+		stash = oneway if stash.is_empty() else oneway + "\n" + stash
 	var eroding := ""
 	if _run.progress_on(Mod09Keys.PREVIEW):     # MOD-10：行动预览关 = 不算不显示，真走的代价不变
 		eroding = CoinLabel.inline_bbcode(ActionPreview.lines(ActionPreview.of(_run, preview_path(id))), PREVIEW_COIN_PX)
@@ -1619,6 +1814,9 @@ func _update_tooltip(id: int) -> void:
 		library = preload("res://ui/game/supply_race_view.gd").label(_run,id,true)
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
+	var clue := parcel_tip(id)     # P06-4 r2：结案标记
+	if clue != "":
+		stash = clue if stash == "" else stash + "\n" + clue
 	var hunt := _hunter_tip(id)     # 134：站在这个点上、看得见的猎手输了会怎样（感知之后才说）
 	if hunt != "":
 		stash = hunt if stash == "" else stash + "\n" + hunt
@@ -2128,11 +2326,20 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
+	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
+	panel._refresh_layout()
 	panel.tip = HoverTip.new()     # 作者 12-05：牌面关键词的说明窗，压在遮罩上（地图自己那扇在遮罩底下）
 	_level_pick.add_child(panel.tip)
 	panel.done.connect(func():
 		_level_pick_dismissed = 0
 		_drop_level_pick())
+	var trial := flow.earth_trial_offer()     # P07-1E：普通选牌时附一块可跳过的「分担防护」试用（不占原来的三张牌）
+	if trial != "":
+		var box := EarthTrialBox.new(flow, trial)
+		panel.add_child(box)     # 选牌面板本身是竖排：排在三张牌和下面那排键之后
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(box):
+				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -2308,6 +2515,11 @@ func level_pick_open() -> bool:
 
 
 ## 测试用：选牌那块
+## P07-1E：选牌框下那一块试用（没附 / 已经答了 = null）
+func earth_trial_box() -> EarthTrialBox:
+	return _level_pick.find_child("EarthTrial", true, false) as EarthTrialBox if _level_pick != null else null
+
+
 func level_pick_panel() -> LevelPickPanel:
 	return _level_pick_panel
 #endregion

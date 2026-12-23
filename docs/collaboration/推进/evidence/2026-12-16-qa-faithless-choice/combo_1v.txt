@@ -1,0 +1,11 @@
+本地试拼（不推送）：fix/QA-Faithless-Choice 41ada01a3 + collab/p07-1v-faithless-scout-r1 8aa83e474（代码 2a4d9c97e），git merge 无冲突，组合提交 21d9a8768（只在本地）
+
+## 套件 tests/run_tests.gd -- faithless（1T、1V、QA 各两套）
+通过  1114 项断言，6 个套件，耗时 30365 ms
+
+## 重放
+1V p07_faithless_scout --replay zh / en / en large 出图：REPLAY OK · 20 steps · 0 mismatches（三次）
+1T p07_faithless_choice --replay zh / en：REPLAY OK · 22 steps · 0 mismatches
+
+## QA 实点工具（组合版本）
+QA-FAITHLESS-PAY OK · 4 sizes · 0 BAD

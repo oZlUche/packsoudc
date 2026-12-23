@@ -20,4 +20,5 @@ base_stats = {
 "max_stamina": 120,
 "regen_stamina": 8
 }
+own_gear = true
 weight_capacity = 48
