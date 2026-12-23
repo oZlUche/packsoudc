@@ -808,6 +808,7 @@ func _draw() -> void:
 	var rect := canvas_rect()
 	if show_backdrop:
 		_layout.draw_backdrop(self, graph, rect)
+	_layout.draw_ground(self, graph, rect)
 	var pos := _layout.positions(graph, rect)
 	var grow := _grow_map()
 
