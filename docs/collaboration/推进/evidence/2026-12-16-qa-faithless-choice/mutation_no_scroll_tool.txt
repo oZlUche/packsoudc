@@ -1,0 +1,17 @@
+== zh medium
+== zh large
+   BAD zh large: haggle on: key row whole on the first screen (QA step 13)
+   BAD zh large: tray fur: key row whole on the first screen
+   BAD zh large: haggle again: key row whole on the first screen
+   BAD zh large: before the click the Pay key was whole on screen
+== en medium
+== en large
+   BAD en large: tray figure: key row whole on the first screen
+   BAD en large: haggle on: key row whole on the first screen (QA step 13)
+   BAD en large: tray fur: key row whole on the first screen
+   BAD en large: fur back: key row whole on the first screen
+   BAD en large: haggle again: key row whole on the first screen
+   BAD en large: before the click the Pay key was whole on screen
+   BAD en large: the real click paid: purse -0, one ambush spent for 5 saved, figure gone, fur kept, ransom closed, one record line
+   BAD en large: a late press of the old Pay key (and pay() again) changes nothing
+QA-FAITHLESS-PAY FAIL · 4 sizes · 12 BAD

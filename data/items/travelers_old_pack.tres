@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ufqt2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mgwpx"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_n54et"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_tvmod"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_qxqta"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_olucx"]
+
+[sub_resource type="Resource" id="Resource_yb4i4"]
+script = ExtResource("6_olucx")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("5_qxqta")
+id = &"travelers_old_pack"
+display_name = "旅人的旧背包"
+display_names = {
+"en": "Traveler's Old Pack"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_yb4i4")
+rarity = 1
+tags = Array[StringName]([&"unique"])
+material = "leather"
+is_bag = true
+bag_homing = true
