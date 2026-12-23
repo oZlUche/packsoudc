@@ -714,6 +714,7 @@ func _chip(flow: HFlowContainer, text: String, on: bool, cb: Callable) -> Button
 		need = maxf(need, (f as Font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 	b.custom_minimum_size.x = ceilf(need + StoneChip.PAD_X * 2.0 + 4.0)
 	(b as StoneChip).set_state_ink("on", INK)     # a chosen chip reads in light ink on its dark stone
+	(b as StoneChip).focus_ring(GOLD)     # QA-Star-Reroll keyboard focus: the chip takes focus and shows a gold ring (chosen = dark stone, hover = its own stone)
 	flow.add_child(b)
 	return b
 

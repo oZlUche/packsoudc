@@ -1,0 +1,6 @@
+  2808.8 ms  2160 项  res://tests/ui/test_p07_action_choice_ui.gd
+  552.5 ms  33 项  res://tests/ui/test_qa_action_feint_focus_ui.gd
+  92.5 ms  75 项  res://tests/run/test_p07_action_choice_practice.gd
+  68.5 ms  112 项  res://tests/run/test_p07_action_choice.gd
+通过  2380 项断言，4 个套件，耗时 4299 ms
+SCRIPT ERROR 数量 0

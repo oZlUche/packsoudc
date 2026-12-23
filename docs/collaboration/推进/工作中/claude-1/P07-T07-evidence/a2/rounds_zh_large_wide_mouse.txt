@@ -1,0 +1,29 @@
+P07-T07 A2 mouse 一轮 · zh large wide
+程序调用（单列）：开目录 open_play（L1-06 入口）；核末行时把目录滚到底
+OK   鼠标点组键：换到无信角色组
+OK   鼠标滚轮：目录往下滚到 121
+目录（开选单前）：group=roles scroll=121/121 view_h=525 back=(712.0, 649.0) focus=Try 演练
+OK   开出目标选单，目录让开
+选单：scroll=0 view=[P: (22.0, 147.0), S: (676.0, 408.0)] rows=["earth.share_guard:in", "hunt.split_marks:in"] back=(22.0, 565.0) focus=@Button@1902 让另一面盾多拿一点防护
+OK   点狩猎行：展开，不开窗
+选单（展开狩猎）：scroll=0 view=[P: (22.0, 147.0), S: (676.0, 408.0)] rows=["earth.share_guard:in", "hunt.split_marks:in"] back=(22.0, 565.0)
+OK   「去试试」在可见区（滚轮 0 下）
+OK   点去试试：开出狩猎试题
+OK   狩猎试题：第二目标键在可见区（滚轮 0 下）
+OK   点第二目标：regen
+OK   点「打一场对照」：结果就是原计算
+OK   点返回：回选单狩猎那一行
+OK   大地「去试试」在可见区（滚轮 0 下）
+OK   点大地行、点去试试：开出「大地 · 双盾试摆」
+OK   有「返回目标选单」
+OK   点「返回目标选单」：回选单大地那一行
+选单（大地回来）：scroll=0 view=[P: (22.0, 147.0), S: (676.0, 408.0)] rows=["earth.share_guard:in", "hunt.split_marks:in"] back=(22.0, 565.0)
+OK   回到目录
+OK   目录原组（无信角色）
+OK   目录原滚动 121 → 121
+OK   焦点回「想试什么？」
+目录（回来后）：group=roles scroll=121/121 view_h=525 back=(712.0, 649.0) focus=Trials 想试什么？
+OK   目录滚到底：末行整行在可见区
+OK   固定【返回】位置不随滚动变 (712.0, 649.0)
+目录（滚到底）：group=roles scroll=121/121 view_h=525 back=(712.0, 649.0) focus=Trials 想试什么？
+RESULT mouse fails=0

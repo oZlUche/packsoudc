@@ -1,0 +1,43 @@
+{
+  "id": "tuning_fork",
+  "display_name": "音叉",
+  "display_names": {
+    "en": "Tuning Fork"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_need": "same_tempo",
+    "grant_mods": [
+      {
+        "stat": "haste",
+        "mode": "MULT",
+        "amount": 25
+      }
+    ]
+  }
+}

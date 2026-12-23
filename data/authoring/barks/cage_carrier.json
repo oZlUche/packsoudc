@@ -1,0 +1,68 @@
+{
+  "id": "cage_carrier",
+  "lines": [
+    {
+      "key": "open",
+      "text": "轻点，先听它的。",
+      "texts": {
+        "en": "Hush. Listen to it first."
+      }
+    },
+    {
+      "key": "status",
+      "text": "我没事，它也没事。",
+      "texts": {
+        "en": "I am fine. So is the bird."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么味？别熏着它。",
+      "texts": {
+        "en": "What is that smell? Keep it off the bird."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "笼子没破就行。",
+      "texts": {
+        "en": "As long as the cage holds."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "它还在叫，我还能打。",
+      "texts": {
+        "en": "It still sings. I can still swing."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "把笼子……放稳……",
+      "texts": {
+        "en": "Set the cage... down gently..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "听，它在催你。",
+      "texts": {
+        "en": "Hear that? It is calling you."
+      }
+    },
+    {
+      "key": "win",
+      "text": "走吧，它饿了。",
+      "texts": {
+        "en": "Come on. It is hungry."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "它……怎么不叫了……",
+      "texts": {
+        "en": "Why... has it stopped singing..."
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+extends SceneTree
+## QA-Trial-Viewport P2 修后核对：三种根窗 × 两档字，试摆窗 / 三趟对照窗画面装得下、实点末列开关、拖放落格、底部返回
+var out
+var host
+var bad := 0
+func _initialize():
+	call_deferred("run")
+func settle():
+	for i in 6: await process_frame
+func shot(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out + "/" + tag + ".png")
+func on_screen(c: Control) -> Vector2:
+	return Vector2(c.get_window().position) + c.get_global_transform() * (c.size * 0.5)
+func send(pos: Vector2, down = null):
+	if down == null:
+		var m := InputEventMouseMotion.new()
+		m.position = pos
+		root.push_input(m, true)
+		return
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.position = pos
+	e.pressed = down
+	root.push_input(e, true)
+func click(c: Control):
+	var p := on_screen(c)
+	send(p)
+	send(p, true)
+	send(p, false)
+func check(ok: bool, what: String):
+	print(("OK   " if ok else "FAIL ") + what)
+	if not ok: bad += 1
+func inside(w: Window, c: Control) -> bool:
+	var r := c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+	return Rect2(Vector2.ZERO, Vector2(w.size)).encloses(r)
+func run():
+	out = OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	host = Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiText.lang = "zh"
+	var db = ItemDatabase.new()
+	db.load_dir()
+	for wide in [Vector2i(1600, 950), Vector2i(900, 950), Vector2i(900, 850)]:
+		root.size = wide
+		await settle()
+		for tier in [&"medium", &"large"]:
+			UiTheme.set_text_size(tier)
+			UiTheme.refresh()
+			var tag := "%dx%d %s" % [wide.x, wide.y, tier]
+			var w = EarthTrialWindow.open(host, db)
+			await settle()
+			var k: float = w.panel.scale.x
+			var last: Control = w.card_keys[w.card_keys.keys().back()]
+			var back: Control = w.controls.get_child(-1)
+			check(inside(w, w.panel), "%s 试摆窗 %s 倍率 %.3f：整块面板在窗内" % [tag, w.size, k])
+			check(inside(w, last) and inside(w, back), "%s 末列「%s」和底部「%s」在窗内" % [tag, last.text, back.text])
+			await shot("trial_%dx%d_%s" % [wide.x, wide.y, tier])
+			# 拖放：抓棋盘上第一件，往右挪一格
+			var g: InventoryView = w.grid
+			var inst = w.trial.board.items()[0]
+			var from: Vector2i = inst.origin
+			var cell := g.get_global_transform() * ((Vector2(from) + Vector2(0.5, 0.5)) * g.cell_px)
+			var to_cell := g.get_global_transform() * ((Vector2(from) + Vector2(1.5, 0.5)) * g.cell_px)
+			var base := Vector2(w.position)
+			send(base + cell)
+			send(base + cell, true)
+			await settle()
+			send(base + to_cell)
+			await settle()
+			send(base + to_cell, false)
+			await settle()
+			var moved = w.trial.board.get_item(inst.uid)
+			check(moved != null and moved.origin == from + Vector2i(1, 0), "%s 拖放：%s → %s" % [tag, from, moved.origin if moved != null else null])
+			var k_ = w.card_keys.keys().back()
+			var before = w.earth().has_card(k_)
+			click(last)
+			await settle()
+			check(before != w.earth().has_card(k_), "%s 实点末列切换" % tag)
+			click(back)
+			await settle()
+			check(not is_instance_valid(w) or not w.visible, "%s 实点底部「返回」关窗" % tag)
+			if is_instance_valid(w): w._close()
+			await settle()
+			var c = P07AndreusCombosWindow.open(host)
+			await settle()
+			if c != null:
+				check(inside(c, c.panel) and inside(c, c.back_key), "%s 三趟对照窗 %s：面板和底部返回在窗内" % [tag, c.size])
+				await shot("combos_%dx%d_%s" % [wide.x, wide.y, tier])
+				click(c.back_key)
+				await settle()
+				check(not is_instance_valid(c) or not c.visible, "%s 三趟对照窗实点返回关窗" % tag)
+				if is_instance_valid(c) and c.visible: c.close_window()
+				await settle()
+	print("bad=", bad)
+	quit(1 if bad > 0 else 0)

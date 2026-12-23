@@ -125,3 +125,18 @@ static func keep_only(slot_dir: String, keep: String) -> void:
 			DirAccess.remove_absolute(sub.path_join(f))
 			_live.erase(sub.path_join(f))
 		DirAccess.remove_absolute(sub)
+
+
+## GALLERY-01：把一场另存到 [param dir]（只留这一份），以后清回放簿不碰它
+static func save_copy(path: String, dir: String) -> bool:
+	wipe(dir)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	return DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path_of(dir, 1))) == OK
+
+
+static func wipe(dir: String) -> void:
+	if dir == "" or not DirAccess.dir_exists_absolute(dir):
+		return
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
