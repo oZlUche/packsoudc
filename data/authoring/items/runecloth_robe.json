@@ -22,7 +22,20 @@
   "combat": {
     "base_stats": {
       "max_armor": 145
-    }
+    },
+    "rules": [
+      {
+        "trigger": "@on_battle_start",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "shift_axis",
+            "axis": "regen_stamina",
+            "delta": 6
+          }
+        ]
+      }
+    ]
   },
   "weapon_auras": [
     {
@@ -31,7 +44,7 @@
         {
           "stat": "haste",
           "mode": "MULT",
-          "amount": 30
+          "amount": 15
         }
       ]
     }
