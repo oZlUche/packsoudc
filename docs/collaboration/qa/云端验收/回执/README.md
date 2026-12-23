@@ -67,3 +67,4 @@
 - [Desktop-LIVE-ANDREUS-01-7fa65baf4](Desktop-LIVE-ANDREUS-01-7fa65baf4.md) · 十牌选取及续玩
 - [Desktop-TAMER-02-bc5f02f8d](Desktop-TAMER-02-bc5f02f8d.md) · 驯兽师八牌三幼崽
 - [Desktop-MARCUS-02-20097909f](Desktop-MARCUS-02-20097909f.md) · 盾阵入池复验与存读
+- [Desktop-MARCUS-03-6c561bf2d](Desktop-MARCUS-03-6c561bf2d.md) · 授勋五牌与同名换件
