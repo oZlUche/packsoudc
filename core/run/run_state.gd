@@ -262,6 +262,8 @@ var battle_receipt: Dictionary = {}
 ## P07-L1-16：战前行动（固定战点逃跑、留点再挑战、共享次数的账、「留一手」的升级记录，[P07EncounterActions]）。
 ## 出发时候选开关开着才建；旧局没有 = 原来的「退回」；没有不写键
 var encounter_actions: Dictionary = {}
+## P07-L1-17：偷取的原批次（每个偷过的敌人一份：锁定的尸体与 L2-15 原池，[P07TheftSettlement]）。同一开关；没有不写键
+var theft_settlement: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -2023,6 +2025,7 @@ func _wire_events() -> void:
 	events.battle_pending.connect(func(n: MapNode, _t: StringName, _c: Dictionary): P07EncounterActions.on_pending(self, n))     # P07-L1-16
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07EncounterActions.on_battle(self, n))
 	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
+	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return P07TheftSettlement.won_corpse(self, n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -2038,7 +2041,7 @@ func _wire_events() -> void:
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
 		if events.last_battle.erase("core_reward_settled"):
 			core_reward_box = corpse
-		_offer_loot(corpse))
+		_offer_loot(corpse, not corpse.has_meta(P07TheftSettlement.STAMPED)))     # P07-L1-17：锁定的原批次早已编号、上过词条
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
@@ -2410,6 +2413,8 @@ func to_dict() -> Dictionary:
 		out["battle_receipt"] = battle_receipt.duplicate(true)     # P07-L1-15
 	if not encounter_actions.is_empty():
 		out["encounter_actions"] = P07EncounterActions.save_of(self)     # P07-L1-16
+	if not theft_settlement.is_empty():
+		out["theft_settlement"] = P07TheftSettlement.save_of(self)     # P07-L1-17
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if not library.is_empty():
@@ -2860,6 +2865,7 @@ static func from_dict(
 	s.skill_yield_run = P07SkillYieldRun.load_state(d.get("skill_yield_run", {}))     # P07-L1-12
 	s.battle_receipt = P07BattleReceipt.load_state(d.get("battle_receipt", {}))     # P07-L1-15
 	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
+	s.theft_settlement = P07TheftSettlement.load_state(d.get("theft_settlement", {}))     # P07-L1-17
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
