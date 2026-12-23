@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_6tq7u"]
 [ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_wpsw3"]
 
-[sub_resource type="Resource" id="Resource_q1fp1"]
+[sub_resource type="Resource" id="Resource_ir3y1"]
 script = ExtResource("1_ir3y1")
 axis = &"block"
 
@@ -17,4 +17,4 @@ display_name = "树胶"
 display_names = {
 "en": "Resin"
 }
-axes = Array[ExtResource("1_ir3y1")]([SubResource("Resource_q1fp1")])
+axes = Array[ExtResource("1_ir3y1")]([SubResource("Resource_ir3y1")])
