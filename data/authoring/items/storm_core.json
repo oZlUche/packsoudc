@@ -1,0 +1,22 @@
+{
+  "id": "storm_core",
+  "display_name": "雷殿核",
+  "display_names": {
+    "en": "Storm Core"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 320,
+  "tags": [
+    "material",
+    "magic",
+    "lightning"
+  ],
+  "material": "gem"
+}

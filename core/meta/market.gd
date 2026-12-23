@@ -83,7 +83,7 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 	var cap := rules.rarity_cap_at(lv) if rules.allowed_ids.is_empty() else 99     # 游戏测试 v6.40：切片清单就是货单，不按级数卡稀有度（切片集市升不了级）
 	var listed: Array[ItemDef] = []
 	var above: Array[ItemDef] = []
-	for id in items.ids():
+	for id in items.ids() + _named_only(items, st):
 		var d := items.get_def(id)
 		if not _sellable(rules, d) or st.excluded_ids.has(d.id):
 			continue
@@ -105,6 +105,19 @@ static func catalogue(rules: MarketRules, items: ItemDatabase, st: StallDef, lv:
 		listed.append(above.pop_front())
 	for d in listed:
 		out.append(d.id)
+	return out
+
+
+## ITEM-SLIT-SHIELD：不进随机来源（`no_random_source`）的道具，被这个摊点名（[member StallDef.extra_ids] / [member StallDef.staple_ids]）就照样上货单。
+## 别的不进随机来源的理由（科技锁、红武、劣化版、券）不放过
+static func _named_only(items: ItemDatabase, st: StallDef) -> Array:
+	var out: Array = []
+	for id in st.extra_ids + st.staple_ids:
+		var d := items.get_def(id)
+		if d == null or not d.is_no_random_source() or out.has(id) or items.is_locked(id) or d.is_unique() or d.is_lesser() or d.is_ticket():
+			continue
+		if items.ids(true).has(id):
+			out.append(id)
 	return out
 
 

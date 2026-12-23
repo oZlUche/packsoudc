@@ -42,6 +42,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["guardian_reserve_due"] = spec.guardian_reserve_due
 	if spec.magus_mirror:
 		out["magus"] = spec.magus_short
+	if spec.mother_revive:
+		out["mother_revive"] = true
+	if spec.colossus:
+		out["colossus_load"] = spec.colossus_load
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -62,6 +66,10 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	if d.get("magus") is bool:
 		spec.magus_mirror = true
 		spec.magus_short = d.magus
+	spec.mother_revive = bool(d.get("mother_revive", false))
+	if d.has("colossus_load"):
+		spec.colossus = true
+		spec.colossus_load = int(d["colossus_load"])
 	for u in d.get("clock_vent_valves", []):
 		spec.clock_vent_valves.append(int(u))
 	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))

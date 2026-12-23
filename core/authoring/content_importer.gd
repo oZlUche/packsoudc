@@ -636,7 +636,8 @@ static func validate_attached_rules(rules: Array, path: String, report: ImportRe
 			continue
 		if strict and not (rule.trigger is OnItemFired):
 			report.error(at + ".trigger", "附加规则听的是宿主出手（on_item_fired）；受伤 / 开战这类时机写在道具自己身上")
-		if not rule.costs.is_empty():
+		# PET-01：「攒够 N 次」（charge）只数次数、不扣东西，雏鹫跟着伙伴每三下啄一下靠它
+		if rule.costs.any(func(c): return not (c is ChargeCost)):
 			report.error(at + ".costs", "附加规则不能有消耗 —— 宿主出手已经付过耐力，附带的不再二次扣")
 		if rule.cadence == null:
 			report.error(at + ".cadence", "规则必须有频率（附加规则一般写 always）")
@@ -1014,7 +1015,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield"]
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component"]     # MAP03-D：零件（避雷针）也能打
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -2925,6 +2926,9 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 	for b in def.immune_buffs:     # 210
 		if not ctx.buffs.is_empty() and not ctx.buffs.has(b):
 			report.error("immune_buffs", "找不到状态 '%s'" % b)
+	for b in def.traits:     # HOUR-ENEMY-01
+		if not ctx.run_buffs.is_empty() and not ctx.run_buffs.has(b):
+			report.error("traits", "找不到一局 buff '%s'" % b)
 	if not def.loot_filler.is_empty() and not def.is_wild():
 		report.warn("loot_filler", "只有不是人的（魔兽 / 机关）才用替身；人照旧掷携带品")
 	# 165：相邻组合 —— 每组至少两件道具 id
@@ -3303,6 +3307,20 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 		report.error("bag_entrust_uses", "远程托付次数不能为负")     # P06-1
 	if def.bag_homing and not def.is_unique():
 		report.error("bag_homing", "回包架的包要带 unique（每档唯一、不卖、不当材料）")     # P06-2
+	if not def.haul.is_empty():     # BAG-HAUL-01
+		var hk := String(def.haul.get("kind", ""))
+		if not HaulRelief.KINDS.has(hk):
+			report.error("haul.kind", "认不得的搬货器具（rack / strap / return）")
+		elif (hk == HaulRelief.STRAP) == def.is_bag:
+			report.error("haul.kind", "运输架、折返包得是包；肩带不能是包")
+		for k in def.haul:
+			if String(k) == "kind":
+				continue
+			var v = def.haul[k]
+			if not ["cut", "count", "tolerance"].has(String(k)):
+				report.error("haul.%s" % k, "认不得的字段（cut / count / tolerance）")
+			elif not (v is int or v is float) or float(v) != floorf(float(v)) or float(v) < 0.0:
+				report.error("haul.%s" % k, "得是非负整数")
 	for k in def.bag_solo:     # P04 孤王行囊
 		if not ItemAffixes.STATS.has(StringName(String(k))):
 			report.error("bag_solo.%s" % k, "认不得的主属性（damage / block / max_armor）")

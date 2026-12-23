@@ -1,0 +1,47 @@
+{
+  "id": "crab_pincer",
+  "display_name": "蟹钳",
+  "display_names": {
+    "en": "Crab Pincer"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 2,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part",
+    "burst"
+  ],
+  "material": "bone",
+  "wild": {
+    "base_stats": {
+      "damage": 12
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.8
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

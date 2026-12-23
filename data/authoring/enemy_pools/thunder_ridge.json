@@ -38,6 +38,26 @@
         "elite",
         "core"
       ]
+    },
+    {
+      "enemy": "storm_harvester",
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "crag_ram",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ]
+    },
+    {
+      "enemy": "squall_swift",
+      "weight": 1.2,
+      "node_types": [
+        "battle"
+      ]
     }
   ],
   "tiers": [

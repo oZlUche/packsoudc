@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_ckfak"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ivlqt"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_7xmbr"]
+
+[sub_resource type="Resource" id="Resource_3hac1"]
+script = ExtResource("1_ckfak")
+id = &"three_stones"
+items = Array[StringName]([&"lightning_crystal_low", &"lightning_crystal_low", &"lightning_crystal_low"])
+note = "晶石挨着采雷杆，隔一阵放掉一颗，放完只剩匕首"
+
+[sub_resource type="Resource" id="Resource_5iwqf"]
+script = ExtResource("2_ivlqt")
+common_tags = Array[StringName]([&"armor", &"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+build_chance = 1.0
+
+[resource]
+script = ExtResource("3_7xmbr")
+id = &"storm_harvester"
+display_name = "采雷人"
+display_names = {
+"en": "Storm Harvester"
+}
+strength = 2
+schools = Array[StringName]([&"magic"])
+base_stats = {
+"max_hp": 150
+}
+signature = Array[StringName]([&"storm_rod", &"knife"])
+item_tags = Array[StringName]([&"staff", &"crystal", &"dagger", &"armor", &"remedy", &"food"])
+loadout = SubResource("Resource_5iwqf")
+builds = Array[ExtResource("1_ckfak")]([SubResource("Resource_3hac1")])

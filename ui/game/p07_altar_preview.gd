@@ -1,6 +1,6 @@
 ## P07-1N 神坛改信前先看取舍（docs/collaboration/推进/发布/P07-1N.md）。
 ##
-## 真实神坛的改信行：开发试用开关 `earth_trial` 开着、本局允许改信、此刻能改、来源或目标是大地且目标合法时，
+## 真实神坛的改信行：开发试用开关 `earth_convert_preview` 开着、本局允许改信、此刻能改、来源或目标是大地且目标合法时，
 ## 原「改信」键换成「查看改信」（[method applies]）。点下去先在这一块里看取舍，再确认或取消；其余情况原操作一步完成。
 ## - 摘要：当前局的隔离副本（存档形式，[method P07EarthConvert.clone_run]）上走现有神坛逻辑改一次，
 ##   对照前后（[method P07EarthConvert.state_of] / [method P07EarthConvert.compare]），副本随即丢掉。
@@ -88,7 +88,7 @@ static func tx(key: String) -> String:
 #region 规则
 ## 这一刻、选中 [param target] 时，改信行要不要换成「查看改信」
 static func applies(flow: GameFlow, target: StringName) -> bool:
-	if flow == null or flow.settings == null or not flow.settings.earth_trial or flow.run == null:
+	if flow == null or flow.settings == null or not flow.settings.earth_convert_preview or flow.run == null:
 		return false
 	var run := flow.run
 	var altar := AltarModule.of(run)

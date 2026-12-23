@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_jlcpf"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_be3da"]
+
+[sub_resource type="Resource" id="Resource_yjwxe"]
+script = ExtResource("1_jlcpf")
+key = &"open"
+text = "咩————！"
+texts = {
+"en": "MAAAAH!"
+}
+
+[sub_resource type="Resource" id="Resource_n6oce"]
+script = ExtResource("1_jlcpf")
+key = &"status"
+text = "咩？！"
+texts = {
+"en": "Mah?!"
+}
+
+[sub_resource type="Resource" id="Resource_1m0pg"]
+script = ExtResource("1_jlcpf")
+key = &"reaction"
+text = "咩啊！！"
+texts = {
+"en": "MAAH!!"
+}
+
+[sub_resource type="Resource" id="Resource_h464p"]
+script = ExtResource("1_jlcpf")
+key = &"hp_half"
+text = "呼哧……呼哧……"
+texts = {
+"en": "Hff... hff..."
+}
+
+[sub_resource type="Resource" id="Resource_wasig"]
+script = ExtResource("1_jlcpf")
+key = &"hp_low"
+text = "咩！咩！咩！"
+texts = {
+"en": "MAH! MAH! MAH!"
+}
+
+[sub_resource type="Resource" id="Resource_qr1j4"]
+script = ExtResource("1_jlcpf")
+key = &"foe_low"
+text = "咚！咚！"
+texts = {
+"en": "Thud! Thud!"
+}
+
+[sub_resource type="Resource" id="Resource_h31vc"]
+script = ExtResource("1_jlcpf")
+key = &"win"
+text = "咩——"
+texts = {
+"en": "Maaah."
+}
+
+[sub_resource type="Resource" id="Resource_3mo5t"]
+script = ExtResource("1_jlcpf")
+key = &"lose"
+text = "咩…………"
+texts = {
+"en": "Mah......"
+}
+
+[resource]
+script = ExtResource("2_be3da")
+id = &"crag_ram"
+lines = Array[ExtResource("1_jlcpf")]([SubResource("Resource_yjwxe"), SubResource("Resource_n6oce"), SubResource("Resource_1m0pg"), SubResource("Resource_h464p"), SubResource("Resource_wasig"), SubResource("Resource_qr1j4"), SubResource("Resource_h31vc"), SubResource("Resource_3mo5t")])

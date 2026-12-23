@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_g04ai"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_40184"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_es11g"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_e3lnu"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_3eq5k"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_mfiaf"]
+[ext_resource type="Script" path="res://core/battle/effects/reflect_damage.gd" id="7_h1c8d"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="8_37xmc"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="9_sorxb"]
+
+[sub_resource type="Resource" id="Resource_pc6ew"]
+script = ExtResource("4_e3lnu")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_novsx"]
+script = ExtResource("7_h1c8d")
+percent = 0
+flat = 3.0
+
+[sub_resource type="Resource" id="Resource_pmnip"]
+script = ExtResource("8_37xmc")
+
+[sub_resource type="Resource" id="Resource_wy7h0"]
+script = ExtResource("3_es11g")
+trigger = SubResource("Resource_pmnip")
+cadence = SubResource("Resource_pc6ew")
+effects = Array[ExtResource("6_mfiaf")]([SubResource("Resource_novsx")])
+
+[resource]
+script = ExtResource("9_sorxb")
+id = &"chest_mirror"
+display_name = "胸前铜镜"
+display_names = {
+"en": "Chest Mirror"
+}
+tags = Array[StringName]([&"enemy_trait"])
+rules = Array[ExtResource("3_es11g")]([SubResource("Resource_wy7h0")])

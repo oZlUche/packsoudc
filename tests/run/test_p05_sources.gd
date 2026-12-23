@@ -28,7 +28,7 @@ static func _rules() -> Dictionary:
 
 static func run_legacy_roundtrip(t: TestCase) -> void:
 	t.begin("P05-1 · 旧物跨容器往返：样本仓库 → 局内 → 仓库，品质 / 词条 / 旧赐福 / 附魔 / 锁定跟着实物走，编号重排")
-	var c := P00._content()
+	var c := P00._route_content()
 	var f := S.flow(c, SLOT, 0.0)
 	f.chapters = GameFlow.load_chapters()
 	t.eq(AtomicFile.write(f.meta_path, FileAccess.get_file_as_string(SAMPLE)), OK, "样本副本")
