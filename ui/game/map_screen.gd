@@ -1174,7 +1174,9 @@ func _open_confirm(node: MapNode) -> void:
 		if given > 0:
 			ledger.add_row(UiText.pick({"zh": "展柜交给收藏家", "en": "Case goes to the Collector"}),
 				UiText.tn("map.row_items", given) % [given, int(close.total), ""], UiPalette.STAMINA)
-			ledger.add_row(UiText.pick({"zh": "闭展拍卖进营地", "en": "Closing sale to camp"}), UiText.t("map.row_coin_value") % int(close.auction))
+			var kept := MetaState.CollectorVault.preview(flow.meta.vault.value, int(close.total))     # VAULT-01：回去二选一，两边都先给看
+			ledger.add_row(UiText.t("vault.keep"), UiText.t("vault.keep_gain") % [int(kept["chances"]), int(kept["left"])])
+			ledger.add_row(UiText.t("vault.sell"), UiText.t("vault.sell_gain") % int(close.auction))
 		ledger.add_row(UiText.pick({"zh": "收藏家分走一半", "en": "Collector's half"}), UiText.t("map.row_coin_value") % int(close.collector))
 		ledger.add_row(UiText.t("map.row_coins"), UiText.t("map.row_coin_value") % int(close.player))
 	else:
@@ -1270,6 +1272,8 @@ func toggle_bag() -> void:
 		return
 	_open_bag(_run, null, say)     # 188：顶出来了、放不下、合成了 —— 走提示行
 	var panel := bag_panel() as InventoryPanelScript
+	if panel != null:
+		panel.vault_value = flow.meta.vault.value     # VAULT-01：展柜下面预览入藏能换几次
 	if panel != null and panel.has_method("enable_earth_drag"):
 		panel.call("enable_earth_drag")     # P07-1U：地图背包里拖盾时看大地守护变化
 	if panel != null and flow.settings != null and flow.settings.p06_entrust:     # P06-1：右键生效的信使背囊 →「远程托付」
