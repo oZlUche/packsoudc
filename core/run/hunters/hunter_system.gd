@@ -419,6 +419,17 @@ func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef
 		out.skill = slip.id
 		slip_opt.outcomes.append(out)
 		ev.options.append(slip_opt)
+	if MerchantRoute.is_merchant(run):     # ROLE-MERCHANT-01：行商付 10 金或交一件普通货物打发
+		for coin in [true, false]:
+			var bribe_opt := EventOption.new()
+			bribe_opt.label = MerchantRoute.tx("bribe_coin") % MerchantRoute.HUNTER_FEE if coin else MerchantRoute.tx("bribe_goods")
+			var can := MerchantCanBribe.new()
+			can.coin = coin
+			bribe_opt.requires.append(can)
+			var out := MerchantBribe.new()
+			out.coin = coin
+			bribe_opt.outcomes.append(out)
+			ev.options.append(bribe_opt)
 	run.events.extra_defs[id] = ev
 	return ev
 #endregion
@@ -484,6 +495,10 @@ func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:
 		return false
+	if ctx != null and (ctx.flee_skill == MerchantBribe.COIN or ctx.flee_skill == MerchantBribe.GOODS):
+		var paid: bool = MerchantRoute.bribe(run, uid, ctx.flee_skill == MerchantBribe.COIN) == ""     # ROLE-MERCHANT-01：打发成了算逃掉
+		changed.emit()
+		return paid
 	var chance := clampf(def.flee_chance + run.buff_context().flee_bonus, 0.0, 1.0)
 	if ctx != null and ctx.flee_skill != &"" and run.skills != null and run.skills.consume(ctx.flee_skill) == "":
 		chance = 1.0     # 136：脱身
