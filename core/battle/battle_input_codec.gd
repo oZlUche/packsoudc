@@ -46,6 +46,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["mother_revive"] = true
 	if not spec.breakers.is_empty():     # UNIQUE-01：没带的局字节不变
 		out["breakers"] = spec.breakers.duplicate(true)
+	if not spec.shuttle.is_empty():     # BAG-PACK-03：同上
+		out["shuttle"] = spec.shuttle.duplicate()
 	if spec.colossus:
 		out["colossus_load"] = spec.colossus_load
 	if spec.thunder_damage > 0:     # MAP03-C
@@ -100,6 +102,9 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.magus_short = d.magus
 	spec.mother_revive = bool(d.get("mother_revive", false))
 	spec.breakers = (d.get("breakers", {}) as Dictionary).duplicate(true)
+	var shuttle: Dictionary = d.get("shuttle", {})
+	for k in shuttle:
+		spec.shuttle[int(k)] = int(shuttle[k])
 	if d.has("colossus_load"):
 		spec.colossus = true
 		spec.colossus_load = int(d["colossus_load"])

@@ -127,6 +127,9 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 		if not (side as CombatantRuntime).exhibit.is_empty():
 			preload("res://core/battle/exhibit_battle.gd").quickdraw(ctx, side)     # COLLECTOR-02 快拔套
 
+	for side in ctx.sides:
+		if not (side as CombatantRuntime).shuttle.is_empty():
+			ShuttleCase.prime(ctx, side)     # BAG-PACK-03
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime

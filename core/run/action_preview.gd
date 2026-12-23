@@ -161,7 +161,7 @@ static func load_room(run: RunState) -> Array:
 	var cap := run.carry_capacity() if enc != null else 0
 	if enc == null or cap <= 0:
 		return [0, 0]
-	var w := run.carry_weight()
+	var w := run.road_weight()
 	var now := enc.travel_mult_of(enc.level_of(w, cap))
 	for i in enc.levels.size():
 		var lv := enc.levels[i]

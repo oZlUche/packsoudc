@@ -168,8 +168,20 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 			out.append(UiText.t("tip.haul_strap") % [count, cut])
 		HaulRelief.RETURN:
 			out.append(UiText.t("tip.haul_return"))
+		HaulRelief.ESCORT:
+			out.append(UiText.t("tip.haul_escort"))
+			out.append(UiText.t("tip.haul_escort_road"))
+			var g := board as GridInventory
+			if g != null and g.requires_bag and g.has_item(inst.uid) and not g.contents_of(inst.uid).is_empty():
+				var guarded := HaulRelief.escorted(g).filter(func(it: ItemInstance) -> bool: return g.bag_of(it.uid) == inst.uid)
+				if guarded.is_empty():
+					out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_escort_none"))
+				else:
+					out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_escort_now") % Names.of_item(guarded[0])))
 	if board == null or not board.has_item(inst.uid):
 		return out
+	if HaulRelief.held(board as GridInventory, inst):
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
 	var cuts := HaulRelief.cuts(board)
 	var given := 0
 	for v: Dictionary in cuts.values():

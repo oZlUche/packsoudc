@@ -1565,11 +1565,16 @@ func encumbrance_line() -> String:
 	return line
 
 
+## 算超重耗时用的重量：护送夹袋护着的那件不算（BAG-PACK-03）。级数和携带上限照旧按 [method carry_weight]
+func road_weight() -> int:
+	return maxi(0, carry_weight() - HaulRelief.escort_weight(board))
+
+
 ## 重算级数：写进走路的倍数，级数真变了才发 [signal encumbrance_changed]。棋盘变了、换了角色、开局 / 读档后调
 func refresh_encumbrance() -> void:
 	var lv := encumbrance_level()
 	if travel != null:
-		travel.action_cost_mult = encumbrance.travel_mult_of(lv) if encumbrance != null else 1
+		travel.action_cost_mult = encumbrance.travel_mult_of(encumbrance.level_of(road_weight(), carry_capacity())) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
 		travel.step_mult = _step_mult
 		travel.new_place_every = _new_place_every()
@@ -1596,7 +1601,7 @@ func _step_mult(intent: MoveIntent) -> int:
 	var half := HaulRelief.return_half(board)
 	if half <= 0:
 		return base
-	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, carry_weight() - half), carry_capacity()))
+	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, road_weight() - half), carry_capacity()))
 #endregion
 
 
