@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_sides",
+  "display_name": "配菜",
+  "display_names": {
+    "en": "Side Dish"
+  },
+  "tags": [
+    "card_gardener_sides"
+  ]
+}

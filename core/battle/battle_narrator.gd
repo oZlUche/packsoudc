@@ -9,6 +9,7 @@
 class_name BattleNarrator
 extends RefCounted
 
+const Garden := preload("res://core/battle/garden_battle.gd")
 ## 472：行的类型（回放簿的筛选键）。damage 出手 / 效果打的伤害，status 施加或获得状态，dot 状态跳伤，fade 状态消失，
 ## reaction 反应，heal 治疗，down 倒下，mech 其余机制（信仰机制、加时、轴……），report 末行战报
 const KINDS: Array[String] = ["damage", "status", "dot", "fade", "reaction", "heal", "down", "mech", "report"]
@@ -226,6 +227,8 @@ class _Narration:
 					var broke := RuleBreakers.message(e, _item(e.side, e.get_int(&"uid"), -1) if e.payload.has("uid") else "")
 					if broke != "":
 						_alone(i, e, _who(e.side) + " " + broke)
+				elif effect == Garden.EFFECT:     # GARDENER-03
+					_alone(i, e, _who(e.side) + " " + Garden.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))

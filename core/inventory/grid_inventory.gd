@@ -57,6 +57,25 @@ func _init(p_size: Vector2i = Vector2i(8, 6), p_id: int = 0, p_requires_bag: boo
 	_reset_cells()
 
 
+#region 园丁的摆法（GARDENER-03）
+## 开局时由园丁接上（[code]core/run/roles/gardener_cards.gd[/code]），收这块棋盘、交回哪些作物连成一丛、哪几件围住了；别的角色空着
+var garden: Callable = Callable()
+
+
+func garden_view() -> Dictionary:
+	return garden.call(self) if garden.is_valid() else {}
+
+
+## 摆法的指纹：格子归谁、哪几件不参战。摆法没变就一样
+func layout_key() -> int:
+	var off: Array[int] = []
+	for inst: ItemInstance in items():
+		if inst.is_benched():
+			off.append(inst.uid)
+	return hash([size, _occ, _bag_owner, off])
+#endregion
+
+
 #region 格子查询
 func in_bounds(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < size.x and c.y < size.y
@@ -1217,6 +1236,7 @@ func layout_copy() -> GridInventory:
 	grid._occ = _occ.duplicate()
 	grid._bag_owner = _bag_owner.duplicate()
 	grid.place_seq = place_seq
+	grid.garden = garden
 	if has_meta(FaithState.SELECTED_META):
 		grid.set_meta(FaithState.SELECTED_META, get_meta(FaithState.SELECTED_META))
 	for inst: ItemInstance in items():

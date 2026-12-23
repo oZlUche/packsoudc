@@ -17,6 +17,8 @@ const KIND_CALL := &"call"
 const KIND_COPY := &"copy"
 #endregion
 
+const Garden := preload("res://core/battle/garden_battle.gd")
+
 
 ## 把一条事件派发给双方的所有规则。
 ##
@@ -155,7 +157,8 @@ static func _settle(
 		return false
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto else {}
+	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto or graft else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
@@ -190,7 +193,11 @@ static func _settle(
 			_note_loop(ctx, owner, rt, rc)
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
+	if graft:
+		Garden.begin(owner, rc)
 	_apply_effects(ctx, rc, rule.effects)
+	if graft:
+		Garden.finish(ctx, owner, rc, stamina_paid)
 	if RuleBreakers.echoes(rc):
 		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
@@ -570,7 +577,12 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	rec["ok"] = true
 	rec["fire"] = rc.fire_seq
 	_record_call(ctx, owner, rec)
+	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
+	if graft:
+		Garden.begin(owner, rc)
 	_apply_effects(ctx, rc, rt.rule.effects)
+	if graft:
+		Garden.finish(ctx, owner, rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
 	return true
 
 

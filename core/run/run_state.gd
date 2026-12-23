@@ -297,6 +297,8 @@ var theft_settlement: Dictionary = {}
 var andreus_ten: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
 var exhibit: Dictionary = {}
+## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
+var gardener: Dictionary = {}
 ## COLLECTOR-05【一掷千金】这一场投几成（百分点）：战前屏按下「开战」时写，开打即清；不进存档
 var collector_throw := 0
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
@@ -1189,6 +1191,7 @@ func install_modules() -> void:
 		install_module(m as RunModule)
 	if character_id == &"marcus":
 		install_module(MarcusVeteranModule.new())
+	GardenerCards.attach(self)     # GARDENER-03
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
@@ -1498,6 +1501,8 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
 	elif character_id == &"collector" and board != null:
 		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
+	elif character_id == GardenerCards.CHARACTER and board != null:
+		discount = GardenerCards.weight_relief(board, rules)     # GARDENER-03【篱笆】【轻装采收】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
@@ -2318,6 +2323,8 @@ func _wire_events() -> void:
 			preload("res://core/run/brutus_road.gd").consume(self)
 			if me.brutus_grit_open > 0:
 				preload("res://core/run/brutus_grit_road.gd").consume(map.layout_meta)
+		elif character_id == GardenerCards.CHARACTER:
+			GardenerCards.consume(self)     # GARDENER-03【细嚼慢咽】
 		elif character_id == &"astrologer":
 			preload("res://core/run/star_visits.gd").consume(self)
 			# 编译也用于预览。只有真正进入指引目标的核心战才消费额外首攻。
@@ -2678,6 +2685,8 @@ func to_dict() -> Dictionary:
 	}
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
+	if not gardener.is_empty():
+		out["gardener"] = gardener.duplicate(true)
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if not earth_events.is_empty():
@@ -3204,6 +3213,7 @@ static func from_dict(
 	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
+	s.gardener = GardenerCards.read(d.get("gardener", {}))
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true

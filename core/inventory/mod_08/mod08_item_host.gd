@@ -15,6 +15,7 @@ static func view_board(board: GridInventory, snap: Dictionary) -> GridInventory:
 		return board
 	var copy := GridInventory.new(board.size, 0, board.requires_bag)
 	copy.growth_locks = board.growth_locks and bool(v["growth_locks"])
+	copy.garden = board.garden
 	var rows: Array = board.items()
 	rows.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		var ab := board.acts_as_bag(a.def)

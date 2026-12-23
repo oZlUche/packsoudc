@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_prune",
+  "display_name": "疏枝",
+  "display_names": {
+    "en": "Pruning"
+  },
+  "tags": [
+    "card_gardener_prune"
+  ]
+}

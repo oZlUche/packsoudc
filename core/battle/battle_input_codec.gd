@@ -64,6 +64,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["pet_early"] = spec.pet_early.duplicate()
 	if not spec.tamer_lead.is_empty():
 		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
+	if not spec.garden.is_empty():     # GARDENER-03
+		out["garden"] = spec.garden.duplicate(true)
+	if spec.first_cost_pct > 0:
+		out["first_cost_pct"] = spec.first_cost_pct
 	if spec.elk_antler >= 0:
 		out["elk_antler"] = spec.elk_antler
 	if spec.frost_crown:
@@ -95,6 +99,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	if not lead.is_empty():
 		spec.tamer_lead = {"uid": int(lead.get("uid", 0)), "pets": (lead.get("pets", []) as Array).map(func(u: Variant) -> int: return int(u))}
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
+	spec.garden = _garden(d.get("garden", {}))
+	spec.first_cost_pct = int(d.get("first_cost_pct", 0))
 	if d.get("magus") is bool:
 		spec.magus_mirror = true
 		spec.magus_short = d.magus
@@ -193,4 +199,18 @@ static func _rules_at(ids: Array, rules: Array[AbilityRule]) -> Array[AbilityRul
 		var k := int(i)
 		if k >= 0 and k < rules.size() and rules[k] != null:
 			out.append(rules[k])
+	return out
+
+
+## GARDENER-03：JSON 走一圈之后把武器 uid 变回整数
+static func _garden(d: Dictionary) -> Dictionary:
+	var out := {}
+	if d.has("thorn"):
+		out["thorn"] = int(d["thorn"])
+	for key in ["graft", "prune"]:
+		if d.has(key):
+			out[key] = {}
+			for uid in d[key]:
+				var v: Variant = d[key][uid]
+				out[key][int(uid)] = (v as Array).duplicate(true) if v is Array else int(v)
 	return out

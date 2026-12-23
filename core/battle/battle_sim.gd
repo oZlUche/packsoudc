@@ -16,6 +16,7 @@ extends RefCounted
 const Toss = preload("res://core/battle/brutus_toss.gd")
 ## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
 const Exhibit = preload("res://core/battle/exhibit_battle.gd")
+const Garden = preload("res://core/battle/garden_battle.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
@@ -126,7 +127,7 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var thunder_due := ThunderFall.next_due(ctx)
 	if thunder_due >= 0 and (best < 0 or thunder_due < best):
 		best = thunder_due
-	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), FoeTrick.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), FoeTrick.next_due(ctx), Garden.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02、GARDENER-03
 		if elite_due >= 0 and (best < 0 or elite_due < best):
 			best = elite_due
 	for rt in ctx.sides:
@@ -209,6 +210,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 	if _both_alive(ctx):
 		Exhibit.resolve_due(ctx)     # COLLECTOR-02
 		ctx.drain()
+
+	if _both_alive(ctx):
+		Garden.resolve_due(ctx)     # GARDENER-03 药材的毒
 
 	if _both_alive(ctx):
 		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):

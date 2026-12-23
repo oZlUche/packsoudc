@@ -126,6 +126,8 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 		preload("res://core/battle/guide_battle.gd").haste(ctx, side)
 		if not (side as CombatantRuntime).exhibit.is_empty():
 			preload("res://core/battle/exhibit_battle.gd").quickdraw(ctx, side)     # COLLECTOR-02 快拔套
+		if (side as CombatantRuntime).garden.has("prune"):
+			preload("res://core/battle/garden_battle.gd").prune(ctx, side)     # GARDENER-03 疏枝
 
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:

@@ -29,7 +29,14 @@ func _amount_fp(ctx: RuleContext) -> int:
 	if ctx.kind == RuleEngine.KIND_AUTO and resource_key == BattleStats.RES_STAMINA and not ctx.owner.star_discount.is_empty():
 		var discount := int(ctx.owner.star_discount.get(ctx.source_uid(), 0))
 		v = roundi(v * (100 - discount) / 100.0)
+	if ctx.owner.first_cost_pct > 0 and _first_cost(ctx):
+		v = roundi(v * (100 - ctx.owner.first_cost_pct) / 100.0)
 	return _numbed(ctx, v)
+
+
+## GARDENER-03【配菜】：第一次耗耐力的武器出手少耗的那份管不管这一下（额外行动本来就不耗耐力）
+func _first_cost(ctx: RuleContext) -> bool:
+	return resource_key == BattleStats.RES_STAMINA and ctx.runtime.buff == null and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon")
 
 
 ## 175 补充四：麻痹 —— 付耐力时 × (1 + 层数 × 每层%)（[member BuffDef.decay_halve_on] = `stamina_paid` 的状态）；
@@ -92,6 +99,8 @@ func pay(ctx: RuleContext) -> void:
 			RuleBreakers.note_blood(ctx, gap)     # UNIQUE-01 断弦
 	else:
 		paid_stamina = -ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
+	if v > 0 and ctx.owner.first_cost_pct > 0 and _first_cost(ctx):
+		ctx.owner.first_cost_pct = 0
 	if resource_key == BattleStats.RES_STAMINA:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
 		if paid_stamina > 0 and ctx.owner.ration_pct > 0 and ctx.owner.tags_of(ctx.source_uid()).has(&"weapon"):

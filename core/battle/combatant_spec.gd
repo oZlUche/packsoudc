@@ -94,6 +94,10 @@ var toss: Dictionary = {}
 var launcher: Dictionary = {}
 ## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
 var exhibit: Dictionary = {}
+## GARDENER-03：园丁这一场的嫁接、荆棘、疏枝（[code]core/battle/garden_battle.gd[/code]）
+var garden: Dictionary = {}
+## 第一次耗耐力的武器出手少耗百分之几，用过一次就没了
+var first_cost_pct := 0
 var brutus_recover := false
 var brutus_harden := false
 var brutus_burn := false

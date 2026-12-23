@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_pwa7i"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_niyr4"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_n58ft"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_fcobu"]
+
+[resource]
+script = ExtResource("4_fcobu")
+id = &"card_gardener_weave"
+display_name = "连根"
+display_names = {
+"en": "Joined Roots"
+}
+tags = Array[StringName]([&"card_gardener_weave"])

@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_pluck",
+  "display_name": "顺手采摘",
+  "display_names": {
+    "en": "Passing Pick"
+  },
+  "tags": [
+    "card_gardener_pluck"
+  ]
+}

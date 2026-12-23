@@ -334,6 +334,9 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 
 	preload("res://core/battle/exhibit_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # COLLECTOR-02 碎晶炮、封瓮、猎宴、留声机、磨牙罐
 
+	if not victim.garden.is_empty() or packet.source_side >= 0 and not _side_of(ctx, packet.source_side).garden.is_empty():
+		preload("res://core/battle/garden_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # GARDENER-03 嫁接、荆棘
+
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:
 		_trace(ctx, packet, raw_in, hp_before, taken_factor)

@@ -103,9 +103,10 @@ func eat(inst: ItemInstance) -> Dictionary:
 			entry["sleeve"] = extra
 	_run.board.remove(inst.uid)
 	entries.append(entry)
+	var back := GardenerCards.on_eat(_run)     # GARDENER-03
 	food_changed.emit()
 	_run.refresh_encumbrance()
-	return {"steps": steps, "stats": stats_of(entry)}
+	return {"steps": steps, "stats": stats_of(entry), "back": back}
 
 
 ## BAG-PACK-02：当场端来的一份（没进过背包）：直接挂饱食
@@ -116,6 +117,7 @@ func serve(def: ItemDef) -> Dictionary:
 	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
 	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": 1.0, "fruit": is_fruit(def)}
 	entries.append(entry)
+	GardenerCards.on_eat(_run)     # GARDENER-03
 	food_changed.emit()
 	_run.refresh_encumbrance()
 	return {"steps": steps, "stats": stats_of(entry)}

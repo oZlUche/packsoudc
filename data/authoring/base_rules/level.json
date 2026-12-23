@@ -2247,6 +2247,102 @@
       "qual": true,
       "max": 0,
       "role_text": "可以同时接两单。整张图的单数上限不变。"
+    },
+    "card_gardener_graft": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": true,
+      "max": 0,
+      "weight": 100,
+      "role_text": "武器出手时轮流触发挨着它的作物。主食返还三成耐力，蔬菜把两成伤害变成护甲，水果按伤害的15%治疗，药材把三成伤害变成毒素，三秒内发作。"
+    },
+    "card_gardener_weave": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": true,
+      "max": 0,
+      "weight": 90,
+      "role_text": "连在一起的作物算一丛，贴着同一丛的道具彼此算相邻。武器能嫁接整丛作物。"
+    },
+    "card_gardener_fence": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": true,
+      "max": 0,
+      "weight": 80,
+      "role_text": "被作物围住的道具不计负重，也可以借棋盘或背包的一条边封口。"
+    },
+    "card_gardener_light": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 4,
+      "weight": 100,
+      "role_text": "携带的作物重量依次降低10%、20%、30%、40%。"
+    },
+    "card_gardener_pluck": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 95,
+      "role_text": "每个搜索点第一次搜到东西时，依次有15%、30%、45%的机会多得一件水果。"
+    },
+    "card_gardener_herbs": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "包里没有的作物，搜到的机会依次提高50%、100%、150%。搜到作物的总机会不变。"
+    },
+    "card_gardener_chew": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 90,
+      "role_text": "吃过东西后，下一场战斗开场依次获得最大生命3%、6%、9%的护甲。连着吃不叠加。"
+    },
+    "card_gardener_stroll": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 75,
+      "role_text": "每吃满4件、3件、2件食物，返还1点倒计时。"
+    },
+    "card_gardener_sides": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 85,
+      "role_text": "包里每有一种能直接吃的水果，每场第一次耗耐力的武器出手依次少耗5%、10%、15%，最多算三种。"
+    },
+    "card_gardener_thorn": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 80,
+      "role_text": "带着作物时，每场第一次被攻击打掉护甲，依次按掉甲量的25%、50%、75%反击。"
+    },
+    "card_gardener_prune": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 90,
+      "role_text": "挨着作物的武器，每场第一次出手的等待依次缩短15%、30%、45%。"
+    },
+    "card_gardener_botany": {
+      "kind": "explore",
+      "character": "gardener",
+      "qual": false,
+      "max": 3,
+      "weight": 100,
+      "role_text": "每种作物本趟第一次搜到时，依次得到1点、2点、3点经验。"
     }
   }
 }

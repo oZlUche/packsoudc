@@ -670,7 +670,8 @@ func eat_food(inst: ItemInstance) -> bool:
 	var mods: Array = []
 	for s in got["stats"]:
 		mods.append(StatModifier.make(s, StatModifier.Mode.ADD, float(got["stats"][s])))
-	_hint_text(UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)])
+	var ate := UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)]
+	_hint_text(ate + (UiText.t("gardener.back") if int(got.get("back", 0)) > 0 else ""))
 	if board_view != null:
 		board_view.queue_redraw()
 	return true

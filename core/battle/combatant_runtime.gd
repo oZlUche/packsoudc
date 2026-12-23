@@ -43,6 +43,11 @@ var launcher: Dictionary = {}
 ## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
 var exhibit: Dictionary = {}
 var exhibit_state: Dictionary = {}
+## GARDENER-03：园丁的嫁接、荆棘、疏枝与这一场的计数（[code]core/battle/garden_battle.gd[/code]）
+var garden: Dictionary = {}
+var garden_state: Dictionary = {}
+## 第一次耗耐力的武器出手少耗百分之几，用过一次就清零
+var first_cost_pct := 0
 var fired: Array[int] = []
 var brutus_recover := false
 var brutus_harden := false
@@ -171,6 +176,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
 	rt.exhibit = spec.exhibit.duplicate(true)
+	rt.garden = spec.garden.duplicate(true)
+	rt.first_cost_pct = spec.first_cost_pct
 	rt.brutus_recover = spec.brutus_recover
 	rt.brutus_harden = spec.brutus_harden
 	rt.brutus_burn = spec.brutus_burn
