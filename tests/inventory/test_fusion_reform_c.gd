@@ -90,7 +90,10 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
-		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
+		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
+		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
+		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
+		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
@@ -140,6 +143,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append("miners_lamp")
 	# UNIQUE-01 四件打破规则的专属道具
 	out.append_array(["bridge_mirror", "false_scale", "hollow_ring", "snapped_string"])
+	# MAP05-C 冰封渡口三种敌人身上的
+	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
 	return out
 
 
