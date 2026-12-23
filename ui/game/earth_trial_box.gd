@@ -43,7 +43,7 @@ func _init(p_flow: GameFlow, p_window: String) -> void:
 		add_child(_line(UiText.t("share.none")))
 	for r in rows:
 		add_child(_line(line_of(r)))
-		_add_block(int(r.get("from", GridInventory.EMPTY_UID)))     # P07-L1-02
+		_add_block(int(r.get("from", GridInventory.EMPTY_UID)))     # P07-L1-02（1F「选用」提议同一行比较与【为什么】）
 	add_child(_line(UiText.t("share.again_note" if again else "share.note"), UiTheme.INK_SOFT))
 	var keys := UiTheme.hbox(16)
 	keys.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -151,6 +151,7 @@ func open_try() -> P07EarthDemoWindow:
 	var w := PickTry.new()
 	w.core = P07EarthDemo.new(flow.run.items, "pick")
 	w.free_only = true
+	w.allow_goal = false     # P07-L1-06：选牌借盾不出题（1O 裁定，按入口而不是只看 free_only）
 	w.demo = true
 	w.done_key = "earth_trial.back"
 	_try_at = _situation()

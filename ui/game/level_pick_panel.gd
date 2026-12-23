@@ -781,7 +781,7 @@ func choose(i: int) -> void:
 
 ## P07-L1-04：拿安德烈乌斯的专属牌 [param cid]（占这一个质变位）
 func choose_own(cid: String) -> void:
-	if level == null or removing:
+	if level == null or removing or layout_open():     # P07-L1-06：同 1R，试摆窗开着不选牌
 		return
 	if P07FaithlessRun.take(level.run_state(), cid) == "":
 		_after()
