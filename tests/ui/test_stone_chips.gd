@@ -48,6 +48,25 @@ static func frame_settings_stone(t: TestCase, root: Window) -> void:
 	Support.cleanup(PREFIX)
 
 
+## QA-Trial-Viewport P3：普通态用宋体画、选中态用粗体画，留宽要够两态里宽的那个（大字「探 1」宋体比粗体宽 1 像素）
+static func frame_chip_both_weights(t: TestCase, root: Window) -> void:
+	t.begin("石签：小、中、大三档下「探 1/2/3」普通态和选中态的字都放得下")
+	var keep_size := UiTheme.text_size
+	for tier in [&"small", &"medium", &"large"]:
+		UiTheme.set_text_size(tier)
+		for s in ["探 1", "探 2", "探 3", "窗口"]:
+			var b: StoneChip = StoneChip.make(s, func() -> void: pass)
+			root.add_child(b)
+			var fs := b._font_size()
+			var regular := UiPalette.cjk_font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var bold := UiPalette.cjk_font_bold().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var inner := b.get_combined_minimum_size().x - b.get_theme_stylebox("normal").get_margin(SIDE_LEFT) - StoneChip.PAD_X
+			t.check(inner >= maxf(regular, bold), "%s「%s」内宽 %d ≥ 宋体 %d、粗体 %d" % [tier, s, inner, regular, bold])
+			t.check(inner <= maxf(regular, bold) + 1.0, "%s「%s」不多留（内宽 %d）" % [tier, s, inner])
+			b.free()
+	UiTheme.set_text_size(keep_size)
+
+
 ## 二线 12-16 报：签宽按粗体留、平时用常规体画，常规体的数字和空格宽 1 像素，签刚好最小宽时末尾的词被裁掉（「只缺 1」少了「1」）
 static func frame_chip_regular_tail(t: TestCase, root: Window) -> void:
 	t.begin("石签：宽按粗体留、平时常规体画 —— 常规体比粗体宽时整句照画不裁，粗体选中态与放得下的签照旧居中限宽")

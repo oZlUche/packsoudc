@@ -565,7 +565,7 @@ func close_codex() -> void:
 
 
 ## 472：本局回放簿（同百科：一层盖在最上面，叉 / Esc 关）；[param path] = 选中哪一场（空 = 最近一场）
-func open_replays(path: String = "") -> void:
+func open_replays(path: String = "", dir: String = "") -> void:
 	close_replays()
 	_replays = ReplayBookScreen.new()
 	_replays.screen = -1
@@ -574,7 +574,7 @@ func open_replays(path: String = "") -> void:
 	_replays.back = close_replays
 	_replays.z_index = CODEX_Z - 1     # 词条小窗里点开的百科压在它上面
 	add_child(_replays)
-	_replays.open({"path": path})
+	_replays.open({"path": path, "dir": dir})
 
 
 func close_replays() -> void:

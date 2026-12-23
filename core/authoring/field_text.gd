@@ -83,7 +83,7 @@ const LABELS := {
 	"release_decay": "松手回退倍速", "items_by_rarity": "各档出几件", "floor_by_rarity": "各档收获下限", "include_treasure": "能开出珍宝", "haul_board": "收获箱大小",
 	"background": "背景图", "ChestSkinDef.closed": "闭箱图（按稀有度）", "ChestSkinDef.open": "开箱图（按稀有度）", "lock_offset": "锁孔位置", "ring_radius": "进度环半径", "ring_width": "进度环粗细",
 	"unlock_frames": "开锁序列帧", "unlock_fps": "开锁帧率", "trying_frames": "尝试开锁序列帧", "trying_fps": "尝试开锁帧率", "open_frames": "开箱序列帧", "open_fps": "开箱帧率",     # 154
-	"bag_solo": "独占时每个空格的加成", "build_sample": "P04 构筑小样（新局生成词条）",
+	"bag_escape": "能扔掉脱身", "bag_solo": "独占时每个空格的加成", "build_sample": "P04 构筑小样（新局生成词条）",
 	"chill_rule": "寒意与火堆规则", "steps_per_level": "几步升一级", "max_level": "最高几级", "vitality_cost": "满级后每次扣几点体力", "stacks_per_level": "每级开战带几层【寒冷】",
 	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
@@ -101,7 +101,7 @@ const TYPE_LABELS := {
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
 	"resource": "消耗资源", "status_stack": "消耗叠层", "charge": "充能", "uses": "限次", "chance": "概率",
-	"deal_damage": "造成伤害", "change_resource": "改资源", "apply_status": "施加状态", "remove_status": "移除状态", "modify_damage": "改伤害", "reflect_damage": "反弹伤害",
+	"deal_damage": "造成伤害", "change_resource": "改资源", "apply_status": "施加状态", "remove_status": "移除状态", "stagger_weapons": "停住对手的武器", "modify_damage": "改伤害", "reflect_damage": "反弹伤害",
 	"extra_rolls": "额外掉落次数", "rarity_bias": "稀有度偏移", "category_bias": "类别偏移", "drop_owned_chance": "掉身上有的概率",
 	"vitality_max_bonus": "体力上限加成", "god_card": "神的牌（数）", "keep_on_death": "战败保住钱", "extra_searches": "额外搜索次数", "shop_price_mult": "商店价格倍率", "shop_refresh": "商店换货",
 	"luck_bonus": "幸运加成", "scout_range": "侦察范围", "stealth": "潜行", "flee_bonus": "逃跑加成", "free_losses": "免扣体力次数", "loss_discount": "败仗少扣体力", "stat_bonus": "属性加成", "carry_capacity_bonus": "负重上限加成",
@@ -158,6 +158,7 @@ const ENUM_LABELS := {
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_new_place_every": "每第几次到新地方免一步", "bag_exhibit": "展示柜（里面的东西停用）",
 	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
+	"grant_need": "增益格要凑成一对（same_tempo 间隔相近 / same_name 同名）", "weapons_only": "只作用于武器", "weapon_auras": "给自己武器的加成",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
 	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",

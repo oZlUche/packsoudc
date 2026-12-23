@@ -99,6 +99,81 @@
       "tier": "crop"
     }
   ],
+  "gift_rows": [
+    {
+      "id": "trial_seeds",
+      "name": "试种袋",
+      "names": {
+        "en": "Trial Seed Bag"
+      },
+      "weights": [
+        45,
+        30,
+        20
+      ],
+      "pick": 2,
+      "from": [
+        "black_bean",
+        "cabbage",
+        "turnip"
+      ]
+    },
+    {
+      "id": "orchard_bag",
+      "name": "果圃袋",
+      "names": {
+        "en": "Orchard Bag"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "pick": 2,
+      "from": [
+        "honey_pomelo",
+        "honeydew",
+        "mountain_pear"
+      ],
+      "each": 2
+    },
+    {
+      "id": "herb_pack",
+      "name": "药圃包",
+      "names": {
+        "en": "Herb Garden Pack"
+      },
+      "weights": [
+        25,
+        30,
+        35
+      ],
+      "items": {
+        "dried_herbs": 2,
+        "mint_bundle": 1,
+        "fragrant_root": 1
+      }
+    },
+    {
+      "id": "greenhouse_seed",
+      "name": "花房留种",
+      "names": {
+        "en": "Greenhouse Seed"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "items": {
+        "datura_flower": 1,
+        "mint_bundle": 1
+      },
+      "crops": [
+        "datura_flower"
+      ]
+    }
+  ],
   "facilities": {
     "nursery": "growers_first_bed"
   },

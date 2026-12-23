@@ -2565,6 +2565,12 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			ItemActions.disable(quick, UiText.t("act.on_loan"))
 			return out
 		out.append(ItemActions.lock(inst, from, save))
+		var eff := _spec_effect()
+		if eff != null and eff.reserves() and carried().has(inst) and eff.can_reserve(inst):     # FACTION-01：随行救护封存哪一份
+			var keep := ItemActions.make(&"reserve", UiText.t("act.reserve"), func():
+				_reserve_uid = uid
+				_sync_bar_heads())
+			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
 		if tune_levels().values().max() > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
 			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
 			if _preset_uids.has(uid):
@@ -2572,12 +2578,6 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 			elif BagFold.bag_why(inst) != "":
 				ItemActions.disable(fold, UiText.t("fold.why_" + BagFold.bag_why(inst)))
 			out.append(fold)
-		var eff := _spec_effect()
-		if eff != null and eff.reserves() and carried().has(inst) and eff.can_reserve(inst):     # FACTION-01：随行救护封存哪一份
-			var keep := ItemActions.make(&"reserve", UiText.t("act.reserve"), func():
-				_reserve_uid = uid
-				_sync_bar_heads())
-			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
