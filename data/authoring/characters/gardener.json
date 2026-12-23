@@ -14,6 +14,6 @@
     "regen_stamina": 8
   },
   "vitality_max": 6,
-  "board_size": [8, 6],
+  "own_gear": true,
   "weight_capacity": 52
 }
