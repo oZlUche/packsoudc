@@ -44,10 +44,6 @@ func _init(p_flow: GameFlow) -> void:
 	stake = clampi(int(last.get("stake", FIRST_STAKE)), mini(1, _cap), _cap)
 	if stake == 0 or (int(last.get("stake", 1)) == 0 and _cap > 0):
 		stake = mini(FIRST_STAKE, _cap)     # 上一手是空押，这回有钱了
-	if not T.result(run).is_empty():
-		var was := _text(result_line(run), 18)
-		was.name = "Result"
-		add_child(was)
 	var games := _row()
 	for g in [T.SEARCH, T.FIGHT]:
 		var b := _key(UiText.t("bet." + g), pick_game.bind(g))

@@ -350,6 +350,6 @@ static func run_resolve_tests(t: TestCase) -> void:
 	t.eq(void_result.get("status"), "void", 'void_result.get("status"), "void"')
 	t.check(void_result.get("hand").is_empty(), 'void_result.get("hand").is_empty()')
 
-	var abandon_result: Dictionary = GamblerSearchBet.resolve(
+	var _abandon_result: Dictionary = GamblerSearchBet.resolve(
 		high_hand, 11, &"abandon"
 	)

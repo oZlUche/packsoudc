@@ -102,19 +102,19 @@ static func line10(run: RunState) -> int:
 
 
 ## 押大至少要几件、押小至多几件
-@warning_ignore("integer_division")
 static func high_from(base10: int) -> int:
+	@warning_ignore("integer_division")
 	return base10 / 10 + 1
 
 
-@warning_ignore("integer_division")
 static func low_to(base10: int) -> int:
+	@warning_ignore("integer_division")
 	return (base10 + 9) / 10 - 1
 
 
 ## 正好几件算和局；-1 = 不会和
-@warning_ignore("integer_division")
 static func tie_at(base10: int) -> int:
+	@warning_ignore("integer_division")
 	return base10 / 10 if base10 % 10 == 0 else -1
 
 

@@ -219,7 +219,7 @@ const TEXT := {
 	"map.row_carried": {"zh": "背出去进仓库", "en": "Into the Warehouse"},
 	# ROLE-GAMBLER-01 赌徒的赌桌
 	"bet.title": {"zh": "下一手", "en": "Next bet"},
-	"bet.open": {"zh": "下注", "en": "Bet"},
+	"bet.on_table": {"zh": "桌上", "en": "On the table"},
 	"bet.search": {"zh": "猜大小", "en": "High or Low"},
 	"bet.fight": {"zh": "赌输赢", "en": "Win or Lose"},
 	"bet.search_what": {"zh": "下一次搜索能搜到几件", "en": "How many items your next search finds"},

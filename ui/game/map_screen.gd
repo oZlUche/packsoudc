@@ -1752,12 +1752,6 @@ func _refresh_skills() -> void:
 			_skills_box.add_child(_button("换命", _swap_menu, 14))
 	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
 		_skills_box.add_child(_button("传动预览", func() -> void: _note(RoleRules.train_hint(_run)), 14))
-	elif Gambler.active(_run):
-		var on_table := GamblerPanel.hand_line(_run)
-		if on_table != "":
-			_skills_box.add_child(_wrapped(on_table, 14, UiPalette.FG, 150))
-		elif Gambler.due(_run):
-			_skills_box.add_child(_button(UiText.t("bet.open"), show_bet, 14))
 	elif _run.character_id == &"scavenger":
 		_skills_box.add_child(_button("拆分", _role_menu, 14))
 	if _run.skills == null:
@@ -2257,8 +2251,13 @@ var _bet_seen := -1
 
 
 ## 地图空下来了就弹：开局（选完质变之后）、每一手结算之后
-func _maybe_bet() -> void:
-	if not is_inside_tree() or _coach != null or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
+## [param coach_first] = false：教程刚收起，这一回不再放
+func _maybe_bet(coach_first: bool = true) -> void:
+	if not is_inside_tree() or not Gambler.active(_run):
+		return
+	if coach_first:
+		_maybe_coach()     # 地图教程先讲完，再问下一手
+	if _coach != null or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
 		return
 	var lv := LevelModule.of(_run)
 	if lv != null and lv.pending() > _level_pick_dismissed:
@@ -2283,7 +2282,6 @@ func show_bet(then_to: int = -1) -> bool:
 	panel.closed.connect(cancel_extract)
 	panel.placed.connect(func() -> void:
 		cancel_extract()
-		_refresh_skills()
 		_refresh_hud()
 		if then_to >= 0:
 			_on_node_pressed(then_to, MOUSE_BUTTON_LEFT, false))
@@ -2291,7 +2289,7 @@ func show_bet(then_to: int = -1) -> bool:
 
 
 func _on_bet_settled(_row: Dictionary) -> void:
-	_refresh_skills()
+	_refresh_hud()
 	_hud_host.notice(GamblerPanel.result_line(_run), false)
 #endregion
 
@@ -2309,6 +2307,8 @@ func level_pick_panel() -> LevelPickPanel:
 func _maybe_coach() -> void:
 	if _coach != null or _run == null or _run.chapter == null or _run.chapter.coach_for(&"map") == &"":
 		return
+	if _confirm != null and Gambler.active(_run):
+		return     # 下注窗开着先不讲
 	if flow.screen != GameFlow.Screen.MAP or _rules != null or _ask != null or _pause != null or _level_pick != null or not is_visible_in_tree():
 		return     # 388：选牌窗开着先不讲（测试 v8.30：讲解叠在开局质变窗上）
 	if flow.meta != null and flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
@@ -2330,7 +2330,7 @@ func show_coach(replay: bool = false) -> bool:
 	_coach.flow = flow
 	_coach.closed.connect(func():
 		_coach = null
-		_maybe_bet.call_deferred())
+		_maybe_bet.call_deferred(false))
 	_coach.finished.connect(func():
 		if flow.meta != null and not flow.meta.coach_seen.has(String(_run.chapter.coach_for(&"map"))):
 			flow.meta.coach_seen.append(String(_run.chapter.coach_for(&"map")))
