@@ -122,7 +122,8 @@ static func run_ridge_hunters(t: TestCase) -> void:
 				continue
 			runs += 1
 			var sys := s.hunters
-			t.check(sys.one_way, "山径认作单向图") if run_seed == 1 else null
+			if run_seed == 1:
+				t.check(sys.one_way, "山径认作单向图")
 			var core := _core(s)
 			var extracts: Array = s.map.node_ids().filter(func(id: int) -> bool: return s.map.get_node(id).type == &"extract")
 			var last_rows := {}
