@@ -138,7 +138,11 @@
   "encumbrance_rules": "standard",
   "node_rules": "standard",
   "chapter_events": {
-    "event": {}
+    "event": {
+      "event_ford_ferry": 1,
+      "event_ford_hearth": 1,
+      "event_ford_line": 1
+    }
   },
   "economy_rules": "standard",
   "order": 7,
@@ -153,6 +157,10 @@
   "departure_event": "briefing_legion",
   "step_limit": 34,
   "map_skin": "frozen_ford",
+  "local_items": [
+    "slowburn_wood",
+    "snow_down"
+  ],
   "chill_rule": {
     "fuel_materials": [
       "wood",

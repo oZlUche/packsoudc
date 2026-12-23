@@ -8,6 +8,9 @@ var mother_revive := false
 ## MAP04-C：秤砣巨像（[ColossusWeigh]）；[member colossus_load] = 开战称包时的超重档（0..2），-1 = 还没称
 var colossus := false
 var colossus_load: int = -1
+## MAP05-D：白角鹿王顶角的编号（[ElkAntler]；-1 = 没有）；霜冠的冷风（[FrostCrown]）
+var elk_antler: int = -1
+var frost_crown := false
 var magus_short := false
 
 ## MAP03-C 落雷（[ThunderFall]）：这一方落雷一下多少（定点；0 = 不会）
@@ -87,6 +90,7 @@ var brutus_grit := 0
 var brutus_grit_open := 0
 var brutus_last := false
 var brutus_fury := 0
+var streak_pct := {}  # 武器 uid → 赌徒连胜给的直接伤害百分点
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var unload_fp := 0
 var ration_pct := 0
@@ -94,6 +98,10 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+## MARCUS-02【守纪】：贴着军功牌的盾 uid → true（拿了守纪才有；协防读它把副盾改成 80%、加 120% 保底）
+var marcus_discipline := {}
+## MARCUS-02【守住阵线】：这一方格挡储反攻（[code]core/battle/marcus_line.gd[/code]）
+var marcus_line := false
 var marcus_opening_directions := {}
 var orion := false
 var libra := false
@@ -107,6 +115,8 @@ var gear_discount := 0
 var pet_early: Dictionary = {}
 ## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
 var tamer_lead: Dictionary = {}
+## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
+var breakers: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []
@@ -126,6 +136,10 @@ var loads: Dictionary = {}
 var earth_grants: Array = []
 ## P07-1E：算大地守护时的参战与休眠（{fighters: Array[int], dormant: {uid: true}}），选牌时给 1A 预览当前摆法用；不是有效奉大地为空
 var earth_input: Dictionary = {}
+
+## P07-L1-20：这个单位的格挡怎么从各层里取（马库斯协防）。空 = 原规则（只取最高一层）。
+## 由一局那一侧在编译后挂上：`func(rt: CombatantRuntime) -> {value: 定点, uid: 生效来源编号, ...}`，结算内核只调用、不认规则
+var block_rule: Callable = Callable()
 
 var _by_uid: Dictionary = {}
 

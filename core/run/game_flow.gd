@@ -158,6 +158,16 @@ var result: RunResult = null
 var last_absorbed: Dictionary = {}
 ## P07-1F：这一局结算时把「分担防护」新记进了账号
 var last_earth_found: bool = false
+## P07-L1-03：这一局结算时把「分标」新记进了账号
+var last_hunt_found: bool = false
+## P07-L1-05：最近一次结算时「借明」新记进了账号
+var last_sun_found: bool = false
+## P07-L1-10：这一次结算新记下了「压怒」
+var last_brute_found: bool = false
+## P07-L1-11：这一次结算新记下了「接枝」
+var last_nature_found: bool = false
+## P07-L1-12：这一次结算新记下了「让手」
+var last_skill_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -1868,10 +1878,54 @@ func pantheon_listed() -> bool:
 	return profile != SliceProfile.SLICE and Pantheon.arrived(meta)
 
 
+## P07-L1-06（裁定 B）：这一档另外认定就绪的神，显式传给 [Pantheon] 的就绪、拜访、选择、出发与局内可改信范围。
+## 现在只有狩猎：狩猎没有专属牌（[method Pantheon.temple_ready] 原规则不认），实战靠原拆解能力 + 普通选牌附「分标」。
+## 定义缺失、牌表显式关掉（`closed_gods`）都不给；候选开关开着才给新的；开关关着只给本档已确认、还没结清的狩猎拜访（续本次，不开新的）
+func faith_ready() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if meta == null or not faith_defs.has(P07HuntRun.HUNT) or LevelRules.load_rules().closed_gods.has(P07HuntRun.HUNT):
+		return out
+	if (settings != null and settings.p07_faith_runs) or meta.visiting == P07HuntRun.HUNT:
+		out.append(P07HuntRun.HUNT)
+	return out
+
+
+## 以下几个是 [Pantheon] 带本档资格的读法（界面与执行都用它们，切档 / 关开关后自然重核）
+func temple_ready(faith_id: StringName) -> bool:
+	return Pantheon.temple_ready(faith_id, faith_ready())
+
+
+func god_open(faith_id: StringName) -> bool:
+	return Pantheon.god_open(meta, faith_id, faith_ready())
+
+
+func faith_choice() -> StringName:
+	return Pantheon.choice(meta, faith_ready())
+
+
+func can_visit(faith_id: StringName) -> bool:
+	return meta != null and Pantheon.can_unlock(meta, faith_id, faith_ready())
+
+
+func can_visit_any() -> bool:
+	return meta != null and Pantheon.can_unlock_any(meta, faith_ready())
+
+
+## 【确认拜访】（执行时按当前档重核）
+func visit_god(faith_id: StringName) -> bool:
+	return meta != null and Pantheon.visit(meta, faith_id, faith_ready())
+
+
+## P07-L1-06：本档有一趟已确认的狩猎拜访，但现在奉不了（定义缺了 / 显式关了）：不让出发（拜访与占用的机会照留，恢复后接着走）
+func visit_blocked() -> bool:
+	return meta != null and meta.visiting == P07HuntRun.HUNT and Pantheon.arrived(meta) and not god_open(meta.visiting)
+
+
 ## 377：在万神院选下一局奉谁（空 = 以人为本）。返回选没选上（选上就存）
 func choose_god(faith_id: StringName) -> bool:
-	if not pantheon_listed() or not Pantheon.choose(meta, faith_id):
+	if not pantheon_listed() or not Pantheon.choose(meta, faith_id, faith_ready()):
 		return false
+	P07FaithlessRun.note_choice(meta, faith_id)     # P07-L1-04：记下这次是不是明确选了无信者
 	save_meta()
 	return true
 
@@ -2635,8 +2689,11 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		faith = &""
 	elif not tutorial_chapters().has(chapter):
 		if Pantheon.arrived(meta):
-			access = Pantheon.access(meta)
-			faith = Pantheon.choice(meta)
+			if visit_blocked():
+				push_warning("GameFlow.begin：拜访的狩猎现在奉不了（定义或牌表关了），拜访照留")
+				return null
+			access = Pantheon.access(meta, faith_ready())
+			faith = Pantheon.choice(meta, faith_ready())
 	var taken: Array[ItemInstance] = []
 	for uid in from_warehouse:
 		var inst := meta.warehouse.get_item(uid)
@@ -2738,6 +2795,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
+	P07FaithlessRun.start(state, P07FaithlessRun.declared(meta, state.selected_faith, faith_open(), tutorial_chapters().has(chapter)))     # P07-L1-04：出征身份
+	P07MarcusGuardRun.start(state, tutorial_chapters().has(chapter))     # LIVE-MARCUS-01：马库斯协防默认生效（出发时定，教程章除外）
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
@@ -2745,6 +2804,24 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		if settings.earth_share:
 			P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
 		P07EarthTrial.set_tools(state, settings.earth_drag_preview, settings.earth_pack_layout)
+	var l1_tutorial := tutorial_chapters().has(chapter)
+	if settings != null and settings.p07_faith_runs and not l1_tutorial:
+		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
+		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
+		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not l1_tutorial:
+		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+	if not l1_tutorial:
+		P07BattleReceipt.start(state, settings.save_slot if settings != null else 0)     # P07-L1-15 / LIVE-SIGHT-01：战后金币实收与余额，所有角色默认（出发时定，旧局没有）
+	if not l1_tutorial and (P07AndreusTen.live(state) or (settings != null and settings.p07_encounter)):     # LIVE-ANDREUS-01：明确无信的安德烈乌斯默认就有；别的情形看试摆开关
+		P07EncounterActions.start(state, settings.save_slot if settings != null else 0)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
+		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
+		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
+	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, l1_tutorial):
+		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	if settings != null and settings.p06_entrust and state.build_sample:
 		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
@@ -3111,11 +3188,17 @@ func close_altar() -> void:
 #region 求饶（256）
 ## 天平上成交：[param coins] 从钱包出，[param given] 是托盘上的道具（屏已经把它们从包里拿出来了，成交就丢掉）。
 ## 返回空串 = 成交；否则是原因（什么都不动）
-func pay_ransom(coins: int, given: Array = []) -> String:
+## P07-L1-04：无信的安德烈乌斯持谈判 / 讨个价时，[param deal] 是天平屏确认的那一刻（[method P07FaithlessRun.stamp]，空 = 不讨价、谈判照样自动算）；
+## 对不上就先拒绝（什么都不动），成交后讨个价真省了钱才扣一次偷袭
+func pay_ransom(coins: int, given: Array = [], deal: Dictionary = {}) -> String:
 	if run == null or run.is_over():
 		return UiText.t("ransom.none")
-	var why := run.events.pay_ransom(coins, given)
+	var plan := P07FaithlessRun.plan(run, given, deal)
+	if String(plan["reason"]) != "":
+		return P07FaithlessRun.tx("stale")
+	var why := run.events.pay_ransom(coins, given, int(plan["credit"]))
 	if why == "":
+		P07FaithlessRun.after_pay(run, plan)
 		save()
 		_flush()
 	return why
@@ -3183,7 +3266,182 @@ func retreat_reason() -> String:
 		return UiText.t("log.no_run")
 	if run.chapter != null and run.chapter.skip_setup:
 		return UiText.t("pre.no_retreat")
+	if P07EncounterActions.pending_fixed(run) != null:
+		return UiText.t("pre.no_retreat")     # P07-L1-16：这一趟的固定战点改为「逃跑」（[method escape_battle]）
 	return run.events.retreat_reason()
+
+
+## P07-L1-16：战前屏「逃跑」那一键现在的样子（[method P07EncounterActions.escape_view]；不给 = shown 为 false，照旧「退回」）
+func escape_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07EncounterActions.escape_view(run)
+
+
+## P07-L1-16：按「逃跑」（[param view] = 这一页建起时的 [method escape_view]，空 = 现在的）。成功：等着的一场清掉、人留在点上、
+## 存档、回地图；没逃掉：立刻开战。同一个确认再按一次只回第一次的结果。返回 [method P07EncounterActions.escape] 的结果
+func escape_battle(view: Dictionary = {}) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07EncounterActions.X_OFF}
+	var v := view if not view.is_empty() else escape_view()
+	var snap := P07EncounterActions.snapshot(run)
+	var node := P07EncounterActions.pending_fixed(run)
+	var res := P07EncounterActions.escape(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	P07AndreusTen.acted(run, node)     # P07-L1-18：对它出过手，之后不能再探
+	if String(res["outcome"]) == P07ActionLedger.O_STAY:
+		# QA-Action-Ledger（L1-16）：写成档才算逃掉 —— 没写成就把待战、停留点、次数和这次请求放回去，页面不动，原样可再按
+		if not save():
+			P07EncounterActions.restore(run, snap)
+			return {"ok": false, "why": P07EncounterActions.X_SAVE, "act": res["act"], "outcome": "", "pct": res["pct"],
+				"roll": res["roll"], "replay": false}
+		if recorder != null:
+			recorder.record(run)
+		_flush()
+	else:
+		start_battle()     # 没逃掉：直接开战，不另罚、不再给第二个选择
+	return res
+
+
+## P07-L1-17：战前屏「偷取」那一键现在的样子（[method P07TheftSettlement.view]；不给 = shown 为 false）
+func steal_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07TheftSettlement.view(run)
+
+
+## P07-L1-17：按下「偷取」（[param v] = 按下时那一页的样子）。偷中 = 给候选（选物由 [method steal_pick]）；失手 = 被抓，
+## 只能迎战；查空 = 不扣不掷。写下后存档。同一确认再按只回第一次的结果
+func steal(v: Dictionary) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07TheftSettlement.X_OFF}
+	var node := P07EncounterActions.pending_fixed(run)
+	var res := P07TheftSettlement.steal(run, v)
+	if bool(res.get("ok", false)) and not bool(res.get("empty", false)):
+		P07AndreusTen.acted(run, node)     # P07-L1-18：偷过就不能再探
+	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
+		save()
+	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
+		_go(Screen.PREBATTLE, _prebattle_payload())     # 查空 / 失手被抓：这一页重排（偷取灰掉；被抓只剩开战）
+	return res
+
+
+## P07-L1-17：从这一手的候选里拿 [param key]：这件放进战利品让玩家收进背包（整理），收完回到战前屏（同一敌人）。
+## 返回拿到的实例（没拿成 = null）
+func steal_pick(key: String) -> ItemInstance:
+	if run == null:
+		return null
+	var inst := P07TheftSettlement.pick(run, key)
+	if inst == null:
+		return null
+	var haul := run.node_rules.search.haul_board if run.node_rules != null and run.node_rules.search != null else Vector2i(6, 4)
+	var box := GridInventory.new(haul, 0, false)
+	var guard := 0
+	while not box.try_add(inst) and guard < 16:
+		guard += 1
+		box = GridInventory.new(box.size + Vector2i(1, 1), 0, false)
+	run._offer_loot(box, false)     # 锁定时已编号、上过词条：不再上一次
+	save()
+	_flush()
+	return inst
+
+
+## P07-L1-18：战前屏「趁乱脱身」那一键的样子（[method P07AndreusTen.chaos_view]；不给 = shown 为 false）
+func chaos_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07AndreusTen.chaos_view(run)
+
+
+## P07-L1-18：按「趁乱脱身」（[param v] = 按下时那一页的样子）。成功：留在点上、所得照留、存档回地图；
+## 失败：立刻开战（不再给溜走或假退）。同一确认再按只回第一次的结果。返回 [method P07AndreusTen.chaos] 的结果
+func chaos_escape(v: Dictionary) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07AndreusTen.X_OFF}
+	var snap := _ten_snap()
+	var res := P07AndreusTen.chaos(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	if not save():
+		# QA-Action-Ledger ten-write：写成档才算数 —— 没写成就把次数账、十牌记录和待战放回，不回地图、不开战，这一页原样可再按
+		# （掷骰由这次接敌的种子定，再按结果不变）
+		_ten_restore(snap)
+		return {"ok": false, "why": P07AndreusTen.X_SAVE, "go": "", "pct": int(res["pct"]), "roll": int(res["roll"]), "replay": false}
+	if String(res["go"]) == P07EscapeOddsTry.GO_STAY:
+		if recorder != null:
+			recorder.record(run)
+		_flush()
+	else:
+		start_battle()
+	return res
+
+
+## QA-Action-Ledger ten-write：趁乱脱身会改到的局内状态 —— 次数账与停留点、十牌记录（判定、出过手）、待战。写档没成功时按它放回
+func _ten_snap() -> Dictionary:
+	var out := {"actions": run.encounter_actions.duplicate(true), "ten": run.andreus_ten.duplicate(true)}
+	if run.events != null:
+		out["pending"] = run.events.pending_battle.duplicate(true)
+	return out
+
+
+func _ten_restore(snap: Dictionary) -> void:
+	run.encounter_actions = (snap["actions"] as Dictionary).duplicate(true)
+	run.andreus_ten = (snap["ten"] as Dictionary).duplicate(true)
+	if run.events != null and snap.has("pending"):
+		run.events.pending_battle = (snap["pending"] as Dictionary).duplicate(true)
+
+
+## P07-L1-18 A2：按十牌「抢先一步」（和 L1-08 的 [method rush_battle] 不同）：照偷袭用掉一次，这一场偷袭基础削血改 20%、先出手的那件武器早 1.5 秒（[method P07AndreusTen.arm_rush]）
+func ten_rush_battle() -> String:
+	if run == null or not P07AndreusTen.arm_rush(run):
+		return P07AndreusTen.tx(P07AndreusTen.X_NO_CARD)
+	var why := ambush_battle()
+	if why != "":
+		run.andreus_ten.erase("rush")
+	return why
+
+
+## P07-L1-18 A2：按「假退迎战」：这一场带两次必闪（[method P07AndreusTen.arm_feint]；收掉已立旗的偷袭，不扣次），然后开战
+func feint_fight() -> bool:
+	if run == null or run.events.pending_battle.is_empty() or not P07AndreusTen.arm_feint(run):
+		return false
+	return start_battle()
+
+
+## P07-L1-18：地图上站在目标旁边付 [param n] 点探头（[method P07AndreusTen.probe]）。付了：存档；猎手追上来先打猎手，
+## 倒计时归零照原样判负。返回空串 = 付了；[constant P07AndreusTen.X_SAVE] = 写档没成功，整局已退回付之前（地图页重建）
+func ten_probe(target_id: int, n: int) -> String:
+	if run == null or run.map == null or not run.map.has_node(target_id):
+		return P07AndreusTen.X_OFF
+	var pre := P07AndreusTen.probe_why(run, run.map.get_node(target_id), n)
+	if pre != "":
+		return pre
+	# QA-Action-Ledger ten-write：探头推动时间（倒计时、侵蚀、脚下结算、猎手、走到的记录都跟着走），逐项放回容易漏 ——
+	# 付之前把整局按存档的内容记一份，写档没成功就整局退回这一份（和读档同一条路），地图页重建，探头框说没生效
+	var before := RunSave.to_text(run)
+	var why := P07AndreusTen.probe(run, run.map.get_node(target_id), n)
+	if why != "":
+		return why
+	if not run.is_over() and not save():
+		var back := RunSave.from_text(before, items, enemies, sets)
+		if back != null:
+			_adopt(back)
+			_go(Screen.MAP, {"rebuild": true, "probe_failed": {"target": target_id, "n": n}})
+			return P07AndreusTen.X_SAVE
+		push_warning("GameFlow.ten_probe: 写档没成功，退回付之前也没成（照原样继续）")
+	_flush()
+	return ""
+
+
+## P07-L1-16：脱身后还站在点上，按「再次挑战」：这一场重新等着开打（战前屏，新一次接敌）。返回空串 = 开了
+func rechallenge() -> String:
+	if run == null:
+		return P07EncounterActions.X_OFF
+	var why := P07EncounterActions.rechallenge(run)
+	if why == "":
+		_flush()
+	return why
 
 
 ## 248：按「退回」：这一场先不打，人退回上一个点（照走一步），然后往下走（回地图，或退回去那一步引出的下一屏）。返回空串 = 退了
@@ -3270,6 +3528,243 @@ func earth_trial_answer(w: String, accept: bool) -> String:
 	return why
 
 
+## P07-L1-03：现在这次普通选牌要不要附狩猎「分标」试用。返回窗口键；不附 = 空串
+func hunt_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07HuntRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-03：跳过 / 接受这一时机的「分标」试用
+func hunt_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07HuntRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-03：战前确认分标（副目标 [param second]，主目标 [param main] 空 = 原推荐）。返回原因（[constant P07HuntRun.REASON_SET] = 定了）
+func hunt_run_submit(second: String, main: String = "") -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07HuntRun.submit(run, second, main)
+	if why == P07HuntRun.REASON_SET:
+		save()
+	return why
+
+
+## P07-L1-03：取消战前定的分标（不消耗）
+func hunt_run_cancel() -> void:
+	if run != null:
+		P07HuntRun.cancel(run)
+		save()
+
+
+## P07-L1-03：狩猎「已发现【分标】」能不能在万神院读写（候选开关开着、账号已发现）—— 给 L1-06 的入口用
+func hunt_memory_open() -> bool:
+	return settings != null and settings.p07_faith_runs and P07HuntRun.discovered(meta)
+
+
+## P07-L1-03：开 / 关「下趟奉狩猎时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func hunt_memory_prefer(value: bool) -> bool:
+	if not hunt_memory_open():
+		return false
+	var old := meta.hunt_share.duplicate()
+	if not P07HuntRun.set_prefer(meta, value) or old == meta.hunt_share:
+		return true
+	if save_meta():
+		return true
+	meta.hunt_share = old
+	return false
+
+
+## P07-L1-05：现在这次普通选牌要不要附日神「借明」。返回窗口键；不附 = 空串
+func sun_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07SunRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-10：现在这次普通选牌要不要附蛮神「压怒」。返回窗口键；不附 = 空串
+func brute_delay_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07BruteDelayRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-10：跳过 / 接受这一时机的「压怒」
+func brute_delay_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07BruteDelayRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-11：现在这次普通选牌要不要附自然「接枝」。返回窗口键；不附 = 空串
+func nature_graft_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07NatureGraftRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-11：跳过 / 接受这一时机的「接枝」
+func nature_graft_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07NatureGraftRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-12：现在这次普通选牌要不要附技巧「让手」。返回窗口键；不附 = 空串
+func skill_yield_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07SkillYieldRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-12：跳过 / 接受这一时机的「让手」
+func skill_yield_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07SkillYieldRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-12：战前屏定下「X 让给 Y」。返回空串 = 定下并存盘；否则是原因（R_* 的字符串），什么都不动
+func skill_yield_set(yielder: int, receiver: int) -> String:
+	if run == null or run.is_over():
+		return P07SkillYieldRun.REASON_NOT_SKILL
+	var why := P07SkillYieldRun.set_plan(run, yielder, receiver)
+	if why == "":
+		save()
+	return why
+
+
+## P07-L1-12：战前屏「取消让手」（存盘）
+func skill_yield_clear() -> void:
+	if run == null or run.is_over():
+		return
+	P07SkillYieldRun.clear_plan(run)
+	save()
+
+
+## P07-L1-05：跳过 / 接受这一时机的「借明」
+func sun_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07SunRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-05：战前确认借明（接收的武器 [param uid]）。返回原因（[constant P07SunRun.REASON_SET] = 定了）
+func sun_run_submit(uid: int) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07SunRun.submit(run, uid)
+	if why == P07SunRun.REASON_SET:
+		save()
+	return why
+
+
+## P07-L1-05：取消战前定的借明（不消耗）
+func sun_run_cancel() -> void:
+	if run != null:
+		P07SunRun.cancel(run)
+		save()
+
+
+## P07-L1-12：万神院给不给「已发现【让手】」那一行（候选开关开着、账号已发现）
+func skill_memory_open() -> bool:
+	return settings != null and settings.p07_faith_runs and P07SkillYieldRun.discovered(meta)
+
+
+## P07-L1-12：开 / 关「下趟奉技巧时在选牌处给出」。写不成就退回原值，返回成没成（不追改在途远征）
+func skill_memory_prefer(value: bool) -> bool:
+	if not skill_memory_open():
+		return false
+	var old := meta.skill_share.duplicate()
+	if not P07SkillYieldRun.set_prefer(meta, value) or old == meta.skill_share:
+		return true
+	if save_meta():
+		return true
+	meta.skill_share = old
+	return false
+
+
+## P07-L1-11：万神院给不给「已发现【接枝】」那一行（候选开关开着、账号已发现）
+func nature_memory_open() -> bool:
+	return settings != null and settings.p07_faith_runs and P07NatureGraftRun.discovered(meta)
+
+
+## P07-L1-11：开 / 关「下趟奉自然时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func nature_memory_prefer(value: bool) -> bool:
+	if not nature_memory_open():
+		return false
+	var old := meta.nature_share.duplicate()
+	if not P07NatureGraftRun.set_prefer(meta, value) or old == meta.nature_share:
+		return true
+	if save_meta():
+		return true
+	meta.nature_share = old
+	return false
+
+
+## P07-L1-10：万神院给不给「已发现【压怒】」那一行（候选开关开着、账号已发现）
+func brute_memory_open() -> bool:
+	return settings != null and settings.p07_faith_runs and P07BruteDelayRun.discovered(meta)
+
+
+## P07-L1-10：开 / 关「下趟奉蛮神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func brute_memory_prefer(value: bool) -> bool:
+	if not brute_memory_open():
+		return false
+	var old := meta.brute_share.duplicate()
+	if not P07BruteDelayRun.set_prefer(meta, value) or old == meta.brute_share:
+		return true
+	if save_meta():
+		return true
+	meta.brute_share = old
+	return false
+
+
+## P07-L1-05：万神院给不给「已发现【借明】」那一行（候选开关开着、账号已发现）
+func sun_memory_open() -> bool:
+	return settings != null and settings.p07_faith_runs and P07SunRun.discovered(meta)
+
+
+## P07-L1-05：开 / 关「下趟奉日神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func sun_memory_prefer(value: bool) -> bool:
+	if not sun_memory_open():
+		return false
+	var old := meta.sun_share.duplicate()
+	if not P07SunRun.set_prefer(meta, value) or old == meta.sun_share:
+		return true
+	if save_meta():
+		return true
+	meta.sun_share = old
+	return false
+
+
 ## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
 func earth_trial_again() -> bool:
 	return P07EarthMemory.preferred(run)
@@ -3293,6 +3788,26 @@ func earth_memory_prefer(value: bool) -> bool:
 		return true
 	meta.earth_share = old
 	return false
+
+
+## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
+func earth_avoid_open() -> bool:
+	return settings != null and settings.p07_faith_runs and meta != null and god_open(P07EarthAvoid.GOD)
+
+
+## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
+## 返回原因："" = 改好了（或没变），"save_failed" = 没写成（账号不变，可重试），其余为 1Q 的不能暂避原因
+func earth_avoid_choose(cid: StringName) -> String:
+	if not earth_avoid_open():
+		return "closed"
+	var old := meta.earth_avoid.duplicate(true)
+	var got := P07EarthAvoid.choose(meta, cid, LevelRules.load_rules())
+	if String(got["reason"]) != "" or not bool(got["changed"]):
+		return String(got["reason"])
+	if save_meta():
+		return ""
+	meta.earth_avoid = old
+	return "save_failed"
 
 
 ## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
@@ -3417,6 +3932,11 @@ func _settle_run() -> void:
 		last_tutorial_reward = {}
 		last_commissions = {}
 		last_earth_found = false
+		last_hunt_found = false
+		last_sun_found = false
+		last_brute_found = false
+		last_nature_found = false
+		last_skill_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -3442,13 +3962,18 @@ func _settle_run() -> void:
 		result.parcel_done = P06MapParcels.commit(meta, result.parcel_plan)     # P06-3 r2：旧包释放、新包入账和这次结算同一次写盘
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
+		last_sun_found = P07SunRun.commit(meta, run)     # P07-L1-05：「借明」同上
+		last_skill_found = P07SkillYieldRun.commit(meta, run)     # P07-L1-12：「让手」同上
+		last_nature_found = P07NatureGraftRun.commit(meta, run)     # P07-L1-11：「接枝」同上
+		last_brute_found = P07BruteDelayRun.commit(meta, run)     # P07-L1-10：「压怒」同上
+		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
 		if formal_run():
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
-			if meta.visiting != &"" and run != null and run.faith_enabled:
-				last_visited = Pantheon.finish_visit(meta)     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
+			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
+				last_visited = Pantheon.finish_visit(meta)     # P07-L1-06：狩猎拜访只由奉狩猎出发的那一局结清     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
@@ -3504,6 +4029,40 @@ func place_bet(game: String, side: String, stake: int, kind: String = GamblerTab
 			run.wallet.earn(balance - run.wallet.balance, &"bet")
 		return "save_failed"
 	return ""
+
+
+## 用一次手法（[method GamblerTable.Cards.swap] / `step` / `flip`），当场存盘；存不上就退回没用的样子。返回空串 = 用上了。
+## 输掉首领战时这一局已经结束，反押改不了什么，不报错
+func use_trick(act: Callable) -> String:
+	if run == null or not GamblerTable.active(run):
+		return "stale"
+	if run.is_over():
+		return ""
+	var before := GamblerTable.hand(run).duplicate(true)
+	if not bool(act.call()):
+		return "stale"
+	if writable() and not save():
+		GamblerTable.state(run)["hand"] = before
+		return "save_failed"
+	return ""
+
+
+## 差一步时不用【袖里藏步】：这一手输掉，当场结
+func give_up_step() -> void:
+	if run == null or not GamblerTable.Cards.can_step(run):
+		return
+	GamblerTable.Cards.give_up_step(run)
+	_settle_bet()
+	save()
+
+
+## 回放看过了一半：反押的机会没了，记进存档，退出重进也不再给
+func shut_flip() -> void:
+	if run == null or run.is_over() or not GamblerTable.Cards.can_use(run, GamblerTable.Cards.FLIP):
+		return
+	GamblerTable.Cards.shut_flip(run)
+	if writable():
+		save()
 
 
 ## 后面没有等着看的搜索、回放、天平了就兑付
@@ -3576,7 +4135,15 @@ func close_search() -> bool:
 
 ## 084：战前准备屏上按了「开战」：真打，然后接着看回放、战利品。没有等着的一场返回 false
 func start_battle() -> bool:
-	if run == null or not run.events.start_pending_battle():
+	if run == null:
+		return false
+	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
+	P07SunRun.arm(run)     # P07-L1-05：战前确认的借明在开战这一刻锁定（对手换了、那件不在了不算）
+	P07SkillYieldRun.arm(run)     # P07-L1-12：定下的让手在开战这一刻锁定（实物挪了、换了不算）
+	if not run.events.start_pending_battle():
+		P07HuntRun.disarm(run)
+		P07SunRun.disarm(run)
+		P07SkillYieldRun.disarm(run)
 		return false
 	_flush()
 	return true
@@ -3859,6 +4426,7 @@ func take_all_loot() -> int:
 func discard_loot() -> void:
 	if run == null:
 		return
+	P07TheftSettlement.dropped(run)     # P07-L1-17：偷到的那件正在整理：不要了（不回池、不退次数）
 	var held := _loot_uids()
 	run.discard_loot()
 	_after_loot(held)
@@ -3867,6 +4435,8 @@ func discard_loot() -> void:
 ## 这一份待拾取处理完了（拿完 / 全拿 / 不要了）：忘掉它里面「亮过」的，往下走
 func _after_loot(held: Array[int]) -> void:
 	_forget_seen(held)
+	if run.pending_loot == null:
+		P07TheftSettlement.after_loot(run)     # P07-L1-17：偷到的那件收完了：回到战前屏（同一敌人）
 	_flush()
 
 
@@ -4078,16 +4648,24 @@ func _adopt(state: RunState) -> void:
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		if settings == null or not settings.earth_battle_facts:
 			earth = []     # 战后不写给了谁；首次发现那一行跟着分担防护走，照写
+		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
+		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
+		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
+		P07SunRun.disarm(state)     # 这一场打完，锁定作废
+		P07BruteDelayRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-10：压怒线索（只认真实战斗交来的结果）
+		P07NatureGraftRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-11：接枝线索（只认真实战斗交来的结果）
+		P07SkillYieldRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-12：让手线索、让手的账与发现（只认真实战斗交来的结果）
+		P07SkillYieldRun.disarm(state)     # 这一场打完，锁定作废
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
+			"bet": GamblerTable.Cards.flip_offer(state), "before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够
 		if _queue.is_empty() or int(_queue[-1]["screen"]) != Screen.LOOT:
-			_push({"screen": Screen.LOOT, "container": container}))
+			_push({"screen": Screen.LOOT, "container": container, "receipt": P07BattleReceipt.page_id(state)}))     # P07-L1-15：这一页认哪一笔
 	ev.search_opened.connect(func(_node: MapNode, session: SearchSession):
 		# 会话结束（遭遇、离开）由这里接着往下走，屏不必管
 		session.ended.connect(func(_why: StringName): _flush()))
@@ -4299,10 +4877,17 @@ func _skippable(entry: Dictionary) -> bool:
 	return false
 
 
+## 队里还排着 [param s] 这一屏没开（P07-L1-15：战果页看后面有没有战利品）
+func queued(s: int) -> bool:
+	return _queue.any(func(e: Dictionary) -> bool: return int(e["screen"]) == s)
+
+
 func _go(s: int, payload: Dictionary = {}) -> void:
 	if screen == Screen.FIRE and s != Screen.FIRE and run != null:
 		var chill := run.module(ChillModule.ID) as ChillModule     # MAP05-B：不管从哪条路离开火堆屏，没点着的都退回去
 		last_fire_dropped = chill.unload() if chill != null else 0
+	if run != null and s != Screen.LOOT and (screen == Screen.LOOT or screen == Screen.BATTLE):
+		P07BattleReceipt.leave(run, String(last_payload.get("receipt", P07BattleReceipt.page_id(run))))     # P07-L1-15：离开战利品 / 战果页 = 这一笔展示结束（存退不经过这里）
 	screen = s
 	last_payload = payload
 	screen_changed.emit(s, payload)

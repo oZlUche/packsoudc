@@ -326,7 +326,7 @@ static func build_content(
 ## 挑好的东西里得有它收的才进候选）。两条兜底，各最多多补 [constant BAG_TOPUP] 个：最大的那件得有一个包放得下（看外框），
 ## 包的格数得够装 [param picks] / [member BagPool.fill_target]。大的排前面（先摆）
 const BAG_TOPUP := 2
-const BAG_ROLLS := 6
+const BAG_ROLLS := 24
 
 
 ## 一盘摆下来差多少：差一件招牌记 100、差了唯一的武器记 10、其余每件记 1（越小越好，0 = 全摆上）

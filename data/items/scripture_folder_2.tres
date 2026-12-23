@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_wfe4r"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rxx42"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_85pd0"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_1luxn"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_jjw4l"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_3qr6q"]
+
+[sub_resource type="Resource" id="Resource_jro82"]
+script = ExtResource("6_3qr6q")
+
+[resource]
+script = ExtResource("5_jjw4l")
+id = &"scripture_folder_2"
+display_name = "抄经夹"
+display_names = {
+"en": "Scripture Folder"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_jro82")
+rarity = 2
+value = 42
+weight = 1
+tags = Array[StringName]([&"trinket", &"part"])
+material = "wood"

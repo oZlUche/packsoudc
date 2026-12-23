@@ -181,6 +181,8 @@ static func _settle(
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
 	_apply_effects(ctx, rc, rule.effects)
+	if RuleBreakers.echoes(rc):
+		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
 		_run_marcus_relay(ctx, owner, rc, relay_request)
 		relay_followers.append_array(relay_request.get("relay_followers", []))
@@ -214,6 +216,16 @@ static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) 
 		rc.opponent().mirror.paid.erase(rc.fire_seq)
 	if at >= 0:
 		ctx.pop_cause()
+
+
+## UNIQUE-01【空心环】：环心那件这一下再结算一次。不再付消耗、不发出手事件；这一次引出的事件只进战记，规则听不到，所以不会连锁
+static func _echo(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, effects: Array) -> void:
+	if not owner.is_alive() or rc.opponent() == null or not rc.opponent().is_alive():
+		return
+	ctx.echoing += 1
+	ctx.emit(BattleEvent.EFFECT_RESOLVED, owner.side, {"effect": String(RuleBreakers.RING), "uid": rc.source_uid()})
+	_apply_effects(ctx, rc, effects)
+	ctx.echoing -= 1
 
 
 ## P04-4（Q108）：292 拦下了这一串里的第二次出手（A→B→A 回环）。效果照放、不再发出手（原规则不变），这里只记诊断：种子与父链
