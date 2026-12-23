@@ -51,6 +51,9 @@ func _process(_d: float) -> bool:
 		_g = Formal.game(root, PREFIX)
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
+		_flow.settings.p07_faith_runs = true
+		_flow.settings.p07_battle_coins = true
+		_flow.settings.p07_encounter = true
 		_seen(["god_pick", "level_pick", "free_mode_map"])
 		_run = Formal.depart(_g, int(Route.ROUTE["seed"]))
 		_seen([_run.chapter.coach_for(&"prebattle"), _run.chapter.coach_for(&"battle"), _run.chapter.coach_for(&"map"), _run.chapter.coach_for(&"loot")])

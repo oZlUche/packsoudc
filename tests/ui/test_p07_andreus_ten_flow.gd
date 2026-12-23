@@ -208,7 +208,7 @@ static func frame_rush(t: TestCase, root: Window) -> void:
 	var pre = g.overlay()
 	var key: Button = pre.ten_rush_button() if pre != null else null
 	t.eq([key.text if key != null else "", key.disabled if key != null else true, key.tooltip_text if key != null else ""],
-		["抢先一步", false, "偷袭削血 20%，先出手的那件武器早 1.5 秒。耗 1 次随机应变"], "有「抢先一步」")
+		["抢先一步", false, "偷袭削减 20% 生命，先出手的那件武器早 1.5 秒。耗 1 次随机应变"], "有「抢先一步」")
 	var left := P07EncounterActions.chances(run)
 	t.eq(pre.rush_try(), "", "按下：开战")
 	t.eq([P07EncounterActions.chances(run).x, flow.screen != GameFlow.Screen.PREBATTLE, run.andreus_ten.has("rush")], [left.x - 1, true, false],

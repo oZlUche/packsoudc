@@ -49,11 +49,9 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT.get(key, null), key)
 
 
-## 开局启用了大地试验（出发时建的 1B 状态属于这一局）、当前有效奉大地、有棋盘
+## 这一局出发时开着拖盾预览、当前有效奉大地、有棋盘
 static func applies(r: RunState) -> bool:
-	if r == null or r.board == null or r.earth_trial.is_empty():
-		return false
-	if String(r.earth_trial.get("run_key", "")) != r.run_id:
+	if r == null or r.board == null or not P07EarthTrial.tool_open(r, P07EarthTrial.TOOL_DRAG):
 		return false
 	return r.active_faith_id() == TempLayers.EARTH
 

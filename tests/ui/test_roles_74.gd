@@ -82,7 +82,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.eq(rules.stars(r), charges, "退回次数")
 	t.eq([a.content, b.content], contents, "失败后恢复双方完整内容")
 	screen.refresh()
-	if not _click(t, screen._skills_box, "换命"):
+	if not _click(t, screen._role_box, "换命"):
 		return
 	if not _click(t, screen._confirm, "地点 %d　" % first):
 		return

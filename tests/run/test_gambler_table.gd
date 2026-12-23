@@ -265,9 +265,12 @@ static func run_empty(t: TestCase) -> void:
 	var flow := _start(_content(), 0)
 	var rs := flow.run
 	t.eq(T.cap(rs), 0, "没有金币")
+	t.eq(flow.place_bet(T.FIGHT, T.LOSE, 0), "bad_stake", "还有体力可押，不能空押")
+	rs.vitality.current = 1
 	t.check(T.due(rs), "照样要选")
 	t.eq(flow.place_bet(T.FIGHT, T.LOSE, 1), "bad_stake", "不能赊账")
-	t.eq(flow.place_bet(T.FIGHT, T.LOSE, 0), "", "空押")
+	t.eq(flow.place_bet(T.FIGHT, T.LOSE, 0), "", "只剩 1 点体力、没有金币：空押")
+	rs.vitality.current = 5
 	_fight(rs, 1, 1)
 	flow.resume()
 	S.settle(flow)

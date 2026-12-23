@@ -25,6 +25,9 @@ static func _flow() -> GameFlow:
 	f.meta = MetaState.new()     # 构造：空账号
 	f.settings = GameSettings.new()
 	f.settings.earth_trial = true
+	f.settings.p07_faith_runs = true
+	f.settings.p07_battle_coins = true
+	f.settings.p07_encounter = true
 	return f
 
 

@@ -67,6 +67,9 @@ static func depart_to_clue(t: TestCase, root: Window) -> Dictionary:
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	t.check(Formal.open_temple(flow, NATURE), "自然神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, NATURE)
 	t.not_null(run, "出发奉自然")
@@ -169,6 +172,9 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	var g := Formal.game(root, PREFIX + "_off")
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false
 	t.check(Formal.open_temple(flow, NATURE), "自然神殿开着")
 	var run := Formal.depart(g, int(R.ROUTE["seed"]), &"", -1, NATURE)
 	t.not_null(run, "出发奉自然")
@@ -245,6 +251,9 @@ static func frame_pantheon(t: TestCase, root: Window) -> void:
 	var g := Formal.game(root, PREFIX + "_pan")
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	var panel = PantheonPanelScript.new()
 	panel.setup(flow, PantheonPanelScript.VIEW)
 	root.add_child(panel)

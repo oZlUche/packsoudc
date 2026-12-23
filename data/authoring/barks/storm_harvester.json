@@ -1,0 +1,68 @@
+{
+  "id": "storm_harvester",
+  "lines": [
+    {
+      "key": "open",
+      "text": "山上的雷，都是我先看见的。",
+      "texts": {
+        "en": "Every bolt on this ridge, I saw it first."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别碰那根杆子！",
+      "texts": {
+        "en": "Hands off the rod!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这一声可不是我放的。",
+      "texts": {
+        "en": "That bang wasn't mine."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "衣服破了，雷还在。",
+      "texts": {
+        "en": "Coat's torn. Still got the lightning."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还没放完呢，急什么！",
+      "texts": {
+        "en": "I'm not done yet. What's the rush!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "早知道多带一颗……",
+      "texts": {
+        "en": "Should have packed one more..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "听见没有，山在响！",
+      "texts": {
+        "en": "Hear that? The mountain's calling!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "又省下一颗。",
+      "texts": {
+        "en": "One stone saved."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "都……归你了……",
+      "texts": {
+        "en": "All yours... then..."
+      }
+    }
+  ]
+}

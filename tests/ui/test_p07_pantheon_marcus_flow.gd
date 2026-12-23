@@ -111,11 +111,17 @@ static func frame_gone(t: TestCase, root: Window) -> void:
 		Groups._done(d)
 		return
 	w2.open_practice(&"marcus_guard")
-	flow.settings.earth_trial = false     # 构造：演练开着时候选开关关了
+	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false     # 构造：演练开着时候选开关关了
 	Play._close_practice(w2.practice)
 	t.eq([w2.ids(), w2.group_ids()], [[] as Array[StringName], [] as Array[StringName]], "候选关了：没有行、没有组键")
 	t.check(w2.back_key.has_focus(), "只剩【返回】，焦点在它上面")
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	w2.free()
 	for id in [&"marcus_guard", &"marcus_honor"]:
 		var w3 := (d["p"] as Node).open_play() as P07PantheonGroupsWindow

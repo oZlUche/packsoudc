@@ -35,11 +35,11 @@ static func run_content(t: TestCase) -> void:
 	t.check(def.effect is TechFacility and (def.effect as TechFacility).facility == Smithy.ID, "tech_facility(smithy)")
 	var db := T110._db()
 	var all := SmithRecipeDef.load_all()
-	t.eq(all.size(), 35, "14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼")
+	t.eq(all.size(), 36, "14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针")
 	var ok := true
 	for r in all:
 		var o := db.get_def(r.output)
-		var kinds := [&"material"] if r.group == SmithRecipeDef.SMELT else [&"weapon", &"armor", &"shield", &"gear_plug"]
+		var kinds := [&"material"] if r.group == SmithRecipeDef.SMELT else [&"weapon", &"armor", &"shield", &"gear_plug", &"component"]
 		ok = ok and o != null and kinds.any(func(tag): return o.tags.has(tag))
 		ok = ok and r.level >= 1 and r.level <= 3 and r.funds > 0 and not (r.inputs.is_empty() and r.slots().is_empty())
 		for k in r.inputs:

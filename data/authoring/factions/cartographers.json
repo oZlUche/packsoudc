@@ -95,6 +95,22 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "visit_kinds",
+      "params": {
+        "one_run": true
+      },
+      "u": 10,
+      "name": "叉路口",
+      "names": {
+        "en": "Crossroads"
+      },
+      "text": "同一局到访 {n} 种不同的地点",
+      "texts": {
+        "en": "Visit {n} different kinds of places in one run"
+      },
+      "fresh": true
     }
   ]
 }

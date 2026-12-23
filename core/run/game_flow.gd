@@ -1102,6 +1102,8 @@ func _character_available(character: CharacterDef) -> bool:
 		return collector_unlocked()
 	if character.id == GamblerTable.CHARACTER:
 		return meta.chapter_extractions_of(&"free_mode") > 0     # 从废墟成功撤离过一次
+	if character.id == TamerTame.CHARACTER:
+		return TamerTame.unlocked(meta, enemies)     # ROLE-TAMER-01：累计打赢三种不同的野兽（旧存档按图鉴补算）
 	if character.id != &"gardener":
 		return true
 	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
@@ -1638,7 +1640,7 @@ func faith_ready() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if meta == null or not faith_defs.has(P07HuntRun.HUNT) or LevelRules.load_rules().closed_gods.has(P07HuntRun.HUNT):
 		return out
-	if (settings != null and settings.earth_trial) or meta.visiting == P07HuntRun.HUNT:
+	if (settings != null and settings.p07_faith_runs) or meta.visiting == P07HuntRun.HUNT:
 		out.append(P07HuntRun.HUNT)
 	return out
 
@@ -2242,6 +2244,10 @@ func _merge_commissions() -> void:
 	var entrusted := safe != null and not safe.sealed.is_empty()
 	if not mod.paused and run.selected_faith != &"" and formal_run():
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
+	if not mod.paused and result.is_extracted():
+		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+	if not mod.paused:
+		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
 	last_commissions["rows"] = mod.rows.duplicate(true)
 	last_commissions["tracked"] = mod.tracked.duplicate(true)
@@ -2549,22 +2555,27 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
-	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
-		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+	if settings != null and not tutorial_chapters().has(chapter):
+		if settings.earth_share:
+			P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07EarthTrial.set_tools(state, settings.earth_drag_preview, settings.earth_pack_layout)
+	var l1_tutorial := tutorial_chapters().has(chapter)
+	if settings != null and settings.p07_faith_runs and not l1_tutorial:
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
 		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（同一开关，出发时定）
-	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
+	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not l1_tutorial:
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
-	if not tutorial_chapters().has(chapter) and (P07AndreusTen.live(state) or (settings != null and settings.earth_trial)):
-		P07EncounterActions.start(state, settings.save_slot if settings != null else 0)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」
-		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落
-		P07AndreusTen.start(state)     # LIVE-ANDREUS-01：明确无信出征默认就有安德烈乌斯十牌的侦察与趁乱脱身（试摆开关开着也照旧有）
-	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, tutorial_chapters().has(chapter)):
+	if settings != null and settings.p07_battle_coins and not l1_tutorial:
+		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（出发时定）
+	if not l1_tutorial and (P07AndreusTen.live(state) or (settings != null and settings.p07_encounter)):     # LIVE-ANDREUS-01：明确无信的安德烈乌斯默认就有；别的情形看试摆开关
+		P07EncounterActions.start(state, settings.save_slot if settings != null else 0)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
+		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
+		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
+	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, l1_tutorial):
 		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	if settings != null and settings.p06_entrust and state.build_sample:
@@ -3235,7 +3246,7 @@ func hunt_run_cancel() -> void:
 
 ## P07-L1-03：狩猎「已发现【分标】」能不能在万神院读写（候选开关开着、账号已发现）—— 给 L1-06 的入口用
 func hunt_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07HuntRun.discovered(meta)
+	return settings != null and settings.p07_faith_runs and P07HuntRun.discovered(meta)
 
 
 ## P07-L1-03：开 / 关「下趟奉狩猎时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3364,7 +3375,7 @@ func sun_run_cancel() -> void:
 
 ## P07-L1-12：万神院给不给「已发现【让手】」那一行（候选开关开着、账号已发现）
 func skill_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07SkillYieldRun.discovered(meta)
+	return settings != null and settings.p07_faith_runs and P07SkillYieldRun.discovered(meta)
 
 
 ## P07-L1-12：开 / 关「下趟奉技巧时在选牌处给出」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3382,7 +3393,7 @@ func skill_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-11：万神院给不给「已发现【接枝】」那一行（候选开关开着、账号已发现）
 func nature_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07NatureGraftRun.discovered(meta)
+	return settings != null and settings.p07_faith_runs and P07NatureGraftRun.discovered(meta)
 
 
 ## P07-L1-11：开 / 关「下趟奉自然时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3400,7 +3411,7 @@ func nature_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-10：万神院给不给「已发现【压怒】」那一行（候选开关开着、账号已发现）
 func brute_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07BruteDelayRun.discovered(meta)
+	return settings != null and settings.p07_faith_runs and P07BruteDelayRun.discovered(meta)
 
 
 ## P07-L1-10：开 / 关「下趟奉蛮神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3418,7 +3429,7 @@ func brute_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-05：万神院给不给「已发现【借明】」那一行（候选开关开着、账号已发现）
 func sun_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07SunRun.discovered(meta)
+	return settings != null and settings.p07_faith_runs and P07SunRun.discovered(meta)
 
 
 ## P07-L1-05：开 / 关「下趟奉日神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3441,7 +3452,7 @@ func earth_trial_again() -> bool:
 
 ## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
 func earth_memory_open() -> bool:
-	return settings != null and settings.earth_trial and P07EarthMemory.discovered(meta)
+	return settings != null and settings.earth_share and P07EarthMemory.discovered(meta)
 
 
 ## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
@@ -3461,7 +3472,7 @@ func earth_memory_prefer(value: bool) -> bool:
 
 ## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
 func earth_avoid_open() -> bool:
-	return settings != null and settings.earth_trial and meta != null and god_open(P07EarthAvoid.GOD)
+	return settings != null and settings.p07_faith_runs and meta != null and god_open(P07EarthAvoid.GOD)
 
 
 ## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
@@ -3679,14 +3690,14 @@ signal bet_settled(row: Dictionary)
 
 
 ## 押下一手，当场存盘；存不上就退回没押的样子。返回空串 = 押上了
-func place_bet(game: String, side: String, stake: int) -> String:
+func place_bet(game: String, side: String, stake: int, kind: String = GamblerTable.COIN) -> String:
 	if run == null:
 		return "not_due"
 	if not GamblerTable.active(run):
 		return "not_due"
 	var before := GamblerTable.state(run).duplicate(true)
 	var balance := run.wallet.balance
-	var why := GamblerTable.place(run, game, side, stake)
+	var why := GamblerTable.place(run, game, side, stake, kind)
 	if why != "":
 		return why
 	if writable() and not save():
@@ -4160,6 +4171,8 @@ func _adopt(state: RunState) -> void:
 		if BarkDef.get_def(speaker) == null:
 			speaker = &""
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
+		if won and meta != null:
+			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		# MOD-10：同一场（事件号）回放与统计只写一次；关着的那项不写，重开不补
@@ -4170,8 +4183,10 @@ func _adopt(state: RunState) -> void:
 				_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 			if settle_runs(Mod10Settle.REPLAY):
 				replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
-		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and (settings.earth_battle_facts or not state.earth_trial.is_empty()) else []     # P07-1D：分担防护靠这份记录认出首次发现，战后不写也要记
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
+		if settings == null or not settings.earth_battle_facts:
+			earth = []     # 战后不写给了谁；首次发现那一行跟着分担防护走，照写
 		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
 		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
 		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
@@ -4506,7 +4521,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)

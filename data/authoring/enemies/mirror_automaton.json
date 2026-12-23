@@ -1,0 +1,45 @@
+{
+  "id": "mirror_automaton",
+  "display_name": "铜镜机兵",
+  "display_names": {
+    "en": "Mirror Automaton"
+  },
+  "strength": 1,
+  "schools": [
+    "clockwork"
+  ],
+  "base_stats": {
+    "max_hp": 200,
+    "block": 2
+  },
+  "signature": [
+    "gear_arm",
+    "gear_arm"
+  ],
+  "item_tags": [
+    "clockwork"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    3
+  ],
+  "species": "construct",
+  "bagless": true,
+  "immune_buffs": [
+    "bleed",
+    "poison",
+    "fungal_blood",
+    "scorched_blood"
+  ],
+  "traits": [
+    "chest_mirror"
+  ],
+  "loot_filler": [
+    "brass_gear"
+  ]
+}

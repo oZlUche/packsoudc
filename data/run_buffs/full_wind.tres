@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_tpk72"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_mx7jk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_mtt7u"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_tf6wr"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_jxexg"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_8uo4x"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="7_biu6a"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="8_olu4j"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="9_ajwp7"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="10_l76ha"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="11_pekn1"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="12_3aw6e"]
+
+[sub_resource type="Resource" id="Resource_twn0g"]
+script = ExtResource("4_tf6wr")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_nu5i2"]
+script = ExtResource("7_biu6a")
+axis = &"attack_speed"
+delta = 20
+
+[sub_resource type="Resource" id="Resource_ywiis"]
+script = ExtResource("8_olu4j")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_1ka3a"]
+script = ExtResource("3_mtt7u")
+trigger = SubResource("Resource_ywiis")
+cadence = SubResource("Resource_twn0g")
+effects = Array[ExtResource("6_8uo4x")]([SubResource("Resource_nu5i2")])
+
+[sub_resource type="Resource" id="Resource_ryuq7"]
+script = ExtResource("9_ajwp7")
+seconds = 3.0
+use_haste = false
+
+[sub_resource type="Resource" id="Resource_wbnjn"]
+script = ExtResource("10_l76ha")
+max_uses = 4
+
+[sub_resource type="Resource" id="Resource_q0t6d"]
+script = ExtResource("7_biu6a")
+axis = &"attack_speed"
+delta = -5
+
+[sub_resource type="Resource" id="Resource_mvyt3"]
+script = ExtResource("11_pekn1")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_neeon"]
+script = ExtResource("3_mtt7u")
+trigger = SubResource("Resource_mvyt3")
+cadence = SubResource("Resource_ryuq7")
+costs = Array[ExtResource("5_jxexg")]([SubResource("Resource_wbnjn")])
+effects = Array[ExtResource("6_8uo4x")]([SubResource("Resource_q0t6d")])
+
+[resource]
+script = ExtResource("12_3aw6e")
+id = &"full_wind"
+display_name = "满弦"
+display_names = {
+"en": "Full Wind"
+}
+tags = Array[StringName]([&"enemy_trait"])
+rules = Array[ExtResource("3_mtt7u")]([SubResource("Resource_1ka3a"), SubResource("Resource_neeon")])

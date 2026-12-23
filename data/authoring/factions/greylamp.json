@@ -136,6 +136,25 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "carry_kinds",
+      "params": {
+        "tags": [
+          "ingredient"
+        ],
+        "one_run": true
+      },
+      "u": 12,
+      "name": "添碗汤",
+      "names": {
+        "en": "Another Bowl"
+      },
+      "text": "同一局带出 {n} 种食材",
+      "texts": {
+        "en": "Bring back {n} kinds of ingredients in one run"
+      },
+      "fresh": true
     }
   ]
 }

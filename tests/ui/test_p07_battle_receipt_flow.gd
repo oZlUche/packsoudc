@@ -27,6 +27,9 @@ static func _play(t: TestCase, root: Window, on: bool) -> Dictionary:
 	var g := Formal.game(root, PREFIX + ("_on" if on else "_off"))
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = on
+	flow.settings.p07_faith_runs = on
+	flow.settings.p07_battle_coins = on
+	flow.settings.p07_encounter = on
 	var run := Formal.depart(g, int(R.ROUTE["seed"]))
 	if run == null or not flow.pick_spawn(int(R.ROUTE["entry"])):
 		t.check(false, "正式出发、出生点 %d" % R.ROUTE["entry"])
@@ -78,6 +81,9 @@ static func _to_battle(t: TestCase, root: Window, tag: String) -> Dictionary:
 	var g := Formal.game(root, PREFIX + "_" + tag)
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	var run := Formal.depart(g, int(R.ROUTE["seed"]))
 	if run == null or not flow.pick_spawn(int(R.ROUTE["entry"])):
 		t.check(false, "正式出发、出生点 %d" % R.ROUTE["entry"])

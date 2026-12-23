@@ -26,6 +26,9 @@ static func _start(root: Window, on: bool) -> Node:
 	var g := Formal.game(root, PREFIX + ("" if on else "_off"))
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = on
+	flow.settings.p07_faith_runs = on
+	flow.settings.p07_battle_coins = on
+	flow.settings.p07_encounter = on
 	var run := Formal.depart(g, int(R.ROUTE["seed"]))
 	if run == null or not flow.pick_spawn(int(R.ROUTE["entry"])):
 		R._free(g)

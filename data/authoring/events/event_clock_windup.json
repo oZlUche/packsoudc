@@ -1,0 +1,52 @@
+{
+  "id": "event_clock_windup",
+  "title": "上弦的盒子",
+  "titles": {
+    "en": "The Wind-Up Box"
+  },
+  "text": "盒底刻着一行小字：「一圈有礼，两圈看运气。」旁边另有人用笔补了一句：「我转了两圈。别学我。」",
+  "texts": {
+    "en": "A line is carved into the bottom of the box: “One turn for a gift, two turns for luck.” Someone has added in charcoal: “I turned it twice. Don't.”"
+  },
+  "options": [
+    {
+      "label": "拧一圈（+{change_money_amount}）",
+      "labels": {
+        "en": "Wind it once (+{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "change_money"
+        },
+        {
+          "type": "say",
+          "text": "盒盖弹开，里面是几枚钱。",
+          "texts": {
+            "en": "The lid pops open. There are a few coins inside."
+          }
+        }
+      ]
+    },
+    {
+      "label": "拧两圈（六成得一件金属旧物，四成被发条打伤、体力减一）",
+      "labels": {
+        "en": "Wind it twice (three in five: a metal curio; two in five: the spring hits you, lose a Vitality)"
+      },
+      "outcomes": [
+        {
+          "type": "next_event_random",
+          "events": {
+            "event_clock_windup_gift": 6,
+            "event_clock_windup_snap": 4
+          }
+        }
+      ]
+    },
+    {
+      "label": "放下",
+      "labels": {
+        "en": "Put it down"
+      }
+    }
+  ]
+}

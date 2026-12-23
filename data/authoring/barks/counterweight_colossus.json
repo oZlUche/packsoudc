@@ -1,0 +1,68 @@
+{
+  "id": "counterweight_colossus",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咚。……吱嘎——",
+      "texts": {
+        "en": "Thud. ...Creak."
+      }
+    },
+    {
+      "key": "status",
+      "text": "吱……锁链打滑。",
+      "texts": {
+        "en": "Creak... chain slipping."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咣啷啷！铁链乱甩！",
+      "texts": {
+        "en": "Clank-clank! Chains flailing!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐当。石壳掉了一块。",
+      "texts": {
+        "en": "Clunk. A slab falls off."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咚、咚。秤盘歪了。",
+      "texts": {
+        "en": "Thud, thud. The scale tips."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "吱……………咚。",
+      "texts": {
+        "en": "Creak......... thud."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咚！咚！咚！",
+      "texts": {
+        "en": "Thud! Thud! Thud!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咚。秤砣落稳。",
+      "texts": {
+        "en": "Thud. The weight settles."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦……轰。",
+      "texts": {
+        "en": "Rattle... crash."
+      }
+    }
+  ]
+}

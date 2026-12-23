@@ -28,6 +28,9 @@ static func frame_pantheon_to_pick(t: TestCase, root: Window) -> void:
 	var g := Formal.game(root, PREFIX)
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = true
+	flow.settings.p07_faith_runs = true
+	flow.settings.p07_battle_coins = true
+	flow.settings.p07_encounter = true
 	Formal.open_temple(flow, TempLayers.EARTH)
 	t.check(flow.earth_avoid_open(), "候选开关开、大地神殿开：大地页给「下次暂避」")
 	var p := F._panel(flow, root)
@@ -90,6 +93,9 @@ static func frame_pantheon_to_pick(t: TestCase, root: Window) -> void:
 	var g2 := Formal.game(root, PREFIX + "_2")
 	var f2: GameFlow = g2.flow
 	f2.settings.earth_trial = true
+	f2.settings.p07_faith_runs = true
+	f2.settings.p07_battle_coins = true
+	f2.settings.p07_encounter = true
 	Formal.open_temple(f2, TempLayers.EARTH)
 	f2.meta.earth_avoid = {"earth": ["god_earth_thick"]}
 	var p2 := F._panel(f2, root)
@@ -109,6 +115,9 @@ static func frame_switch_off(t: TestCase, root: Window) -> void:
 	var g := Formal.game(root, PREFIX + "_off")
 	var flow: GameFlow = g.flow
 	flow.settings.earth_trial = false
+	flow.settings.p07_faith_runs = false
+	flow.settings.p07_battle_coins = false
+	flow.settings.p07_encounter = false
 	Formal.open_temple(flow, TempLayers.EARTH)
 	flow.meta.earth_avoid = {"earth": ["god_earth_thick"]}
 	var p := F._panel(flow, root)

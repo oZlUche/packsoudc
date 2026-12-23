@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/fixed_item.gd" id="1_5n0as"]
+[ext_resource type="Script" path="res://core/run/character_def.gd" id="2_ljnf6"]
+[ext_resource type="Script" path="res://core/run/skills/run_skill.gd" id="3_uk0c5"]
+
+[resource]
+script = ExtResource("2_ljnf6")
+id = &"tamer"
+display_name = "驯兽师"
+display_names = {
+"en": "Beast Tamer"
+}
+description = "打赢野兽后可以放弃战利品，带走它的幼崽。借一座兽栏和一只焰狼崽出征。"
+descriptions = {
+"en": "After beating a beast, you may give up the spoils and take its cub. Sets out with a borrowed kennel and an ember pup."
+}
+base_stats = {
+"max_hp": 200,
+"max_stamina": 90,
+"regen_stamina": 7
+}
+vitality_max = 4
+loan_kit = Array[Dictionary]([{
+"id": "bag_kennel",
+"x": 0,
+"y": 0
+}, {
+"id": "pet_ember_pup",
+"x": 0,
+"y": 0
+}])
+weight_capacity = 52

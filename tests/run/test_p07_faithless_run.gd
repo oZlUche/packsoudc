@@ -383,3 +383,34 @@ static func run_ransom_a3(t: TestCase) -> void:
 	var b := _knife(c)
 	t.eq([P07FaithlessRun.neg_uid(f.run, [a, b]), P07FaithlessRun.neg_uid(f.run, [b, a])], [a.uid, b.uid], "同价两件：谈判算先放上托盘的那一件")
 	Support.cleanup(PREFIX)
+
+
+static func run_live(t: TestCase) -> void:
+	t.begin("LIVE-ANDREUS-01 · 正式可用：没动过设置的明确无信安德烈乌斯有十牌和它们要的偷袭、偷取、侦察；别的出发没有；旧接法时的存档从空账接手")
+	var c := _content()
+	var sys := func(r: RunState) -> Array: return [P07EncounterActions.on(r), P07TheftSettlement.on(r), P07AndreusTen.on(r)]
+	var f := _faithless_flow(c)
+	t.eq(GameSettings.P07_SWITCHES.filter(func(k: String) -> bool: return bool(f.settings.get(k))), [], "三个试摆开关都没开")
+	var run := f.run
+	t.eq(sys.call(run), [true, true, true], "明确无信的安德烈乌斯：三样都接上")
+	t.eq(P07FaithlessRun.WIRED.filter(func(cid: String) -> bool: return not P07AndreusTen.has_system(run, cid)), [], "十张牌要的玩法本趟都有")
+	t.eq(sys.call(_begin(c, _flow(c))), [false, false, false], "没点「无信者」的安德烈乌斯：照旧没有")
+	var g := _flow(c, &"brute")
+	g.choose_god(&"brute")
+	t.eq(sys.call(_begin(c, g)), [false, false, false], "奉蛮神的安德烈乌斯：照旧没有")
+	var m := _flow(c)
+	m.choose_god(&"")
+	t.eq(sys.call(_begin(c, m, &"marcus")), [false, false, false], "明确无信的马库斯：照旧没有")
+	# 构造：旧接法时的存档 = 只有无信记录和牌号，另有旧抢先的记号
+	run.faithless_run["chosen"] = ["01P4", "01S1"]
+	var d := run.to_dict()
+	for k in ["encounter_actions", "theft_settlement", "andreus_ten"]:
+		d.erase(k)
+	d["andreus_rush"] = {"marks": {"3": [1, 2]}}
+	var old := RunState.from_dict(d, run.chapter, run.items, run.enemies, run.sets)
+	t.eq([sys.call(old), P07FaithlessRun.chosen(old)], [[true, true, true], ["01P4", "01S1"] as Array[String]], "旧档：牌号读回，三样从空账接手")
+	t.eq([old.andreus_ten["foes"], old.to_dict().has("andreus_rush")], [{}, false], "旧档：不搬旧暗记，旧键不再写")
+	t.check(P07AndreusTen.holds(old, "01P4") and P07AndreusTen.holds(old, "01S1"), "旧档：两张牌照用")
+	old.select_faith(&"brute")
+	t.check(not P07AndreusTen.holds(old, "01P4") and not P07AndreusTen.holds(old, "01S1"), "改奉一位神：两张牌停用")
+	Support.cleanup(PREFIX)

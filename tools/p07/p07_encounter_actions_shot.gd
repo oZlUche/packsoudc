@@ -65,6 +65,9 @@ func _process(_d: float) -> bool:
 		print("VIEW ", root.get_visible_rect().size, " EFFECTIVE ", root.get_visible_rect().size.x / UiTheme.text_scale)
 		_flow = _g.flow
 		_flow.settings.earth_trial = true
+		_flow.settings.p07_faith_runs = true
+		_flow.settings.p07_battle_coins = true
+		_flow.settings.p07_encounter = true
 		_seen(["god_pick", "level_pick", "free_mode_map"])
 		UiText.lang = lang     # 出发建图前定语言（之后才切会留下建图时的中文，如左下「图例」）
 		_run = Formal.depart(_g, int(Route.ROUTE["seed"]))

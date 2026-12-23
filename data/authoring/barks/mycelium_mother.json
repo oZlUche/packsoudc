@@ -1,0 +1,68 @@
+{
+  "id": "mycelium_mother",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咕……噗。",
+      "texts": {
+        "en": "Glub... pff."
+      }
+    },
+    {
+      "key": "status",
+      "text": "滋……菌丝缩回去。",
+      "texts": {
+        "en": "Hiss... threads curling."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "噗噜噜！",
+      "texts": {
+        "en": "Pfrrrt!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "啪叽。菌盖裂开。",
+      "texts": {
+        "en": "Splat. A cap splits."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咕噜……咕噜……",
+      "texts": {
+        "en": "Glub... glub..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "噗…………滋。",
+      "texts": {
+        "en": "Pff...... hiss."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "沙沙沙沙——",
+      "texts": {
+        "en": "Rustle-rustle-rustle..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咕。菌丝慢慢铺开。",
+      "texts": {
+        "en": "Glub. Threads spread slowly."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "噗……哗。",
+      "texts": {
+        "en": "Pff... flop."
+      }
+    }
+  ]
+}

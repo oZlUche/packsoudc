@@ -59,7 +59,7 @@ static func run_rules(t: TestCase) -> void:
 
 static func run_marks(t: TestCase) -> void:
 	t.begin("紫档第一批 · 按件发现：普通搜索、新战利品记（编号 → 当时定义）；读档重挂、商店、仓库带入、对账不记；卖出成交作废、回购不恢复；局中存读往返，没有不写键")
-	var c := P00._content()
+	var c := P00._route_content()
 	var s := F._start(c, ROUTE_SEED, true)
 	if s == null:
 		t.check(false, "开局")
@@ -160,7 +160,7 @@ static func _end(s: RunState, extracted: bool) -> RunResult:
 
 static func run_certify(t: TestCase) -> void:
 	t.begin("紫档第一批 · 结算认证（对照，直接置结局）：同一件随身撤离 → 认；仅发现、战败、托付后撤离、商店、仓库带入、局内合成、卖出回购、读档重挂、寄存未取回 → 不认；寄存后取回 → 认；同定义甲发现乙带出 → 不认；估算不认")
-	var c := P00._content()
+	var c := P00._route_content()
 	var cases := {
 		"同一件随身撤离": ["carry", true, true],
 		"仅发现（留在地上）": ["ground", true, false],
@@ -277,7 +277,7 @@ static func run_absorb(t: TestCase) -> void:
 
 static func run_route(t: TestCase) -> void:
 	t.begin("紫档第一批 · 溃烂之刃实走：铺 3 级给「还没带出过」→ 种子 271（GameFlow 开局、标准套装）受控搜索翻出 → 放进背包 → 走到撤离点真实撤离 → 结算认证、存盘 → 重载 → 尘制、全真料、混料各一次 → 带着再出发")
-	var c := P00._content()
+	var c := P00._route_content()
 	var f := S.flow(c, SLOT, 0.0)
 	f.smith_recipes = SmithRecipeDef.load_all()
 	f.chapters = GameFlow.load_chapters()
@@ -386,7 +386,7 @@ static func run_route(t: TestCase) -> void:
 ## 种子 [constant FLOW_SEED] 同一份档分三路：挂卖后撤回、挂卖时存档（存档自动撤单）、卖出成交再原价买回 —— 都离店存盘、读档、真实撤离
 static func run_shop(t: TestCase) -> void:
 	t.begin("紫档第一批 · 真实商店（QA-Purple-Coverage）：种子 271 同一份档 → 新发现的溃烂之刃挂卖：成交前撤回、挂着存档 → 认证；卖出成交再原价买回 → 不认。逐路核对订单、双方钱、同件标记、去向和局外")
-	var c := P00._content()
+	var c := P00._route_content()
 	var f := _flow(c, false)
 	var ch := c.chapter.duplicate() as ChapterDef
 	ch.build_sample = true
@@ -610,7 +610,7 @@ static func _reachable_extract(s: RunState) -> int:
 
 static func run_guards(t: TestCase) -> void:
 	t.begin("紫档第一批 · 争用、锁定、旧报价、差钱：钢锭只有 1 块被锁 / 仓库变了旧报价提交不了 / 差一块钱 —— 都零变化；直接调铁匠铺（standard）没带出过也不行")
-	var c := P00._content()
+	var c := P00._route_content()
 	var items := c.items
 	var rec := C._recipe(RECIPE)
 	var m := _ready_meta()
