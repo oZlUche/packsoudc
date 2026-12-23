@@ -112,7 +112,7 @@ func spent_delta(from_total: int, to_total: int) -> int:
 func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
-		refund = _run.travel.appointment_refund_countdown
+		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
 		if _run.map != null and _run.character_id == &"brutus":
 			refund += int(_run.map.layout_meta.get("brutus_refund", {}).get("refunded", 0))
 	return maxi(0, spent_at(total) - refund)

@@ -106,6 +106,7 @@ var market_seed: int = 0
 ## 270：散货摊这次在家花钱换了几次货（换货价跟着涨，回一局归零）与集市页上次看的摊（[member StallDef.id]，空 = 第一个）
 var market_refreshes: int = 0
 var library_learned := false
+var loft_learned := false     # HIDDEN-02：进过停摆夹层
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -1166,6 +1167,8 @@ func to_dict() -> Dictionary:
 	}
 	if library_learned:
 		out["library_learned"] = true
+	if loft_learned:
+		out["loft_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1294,6 +1297,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
+	m.loft_learned = d.get("loft_learned") is bool and d.loft_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	var wishes: Variant = d.get("market_wishes", {})
