@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 展示柜、每步收益、三条基础组合、选人与解锁 | fix-02 | `collab/role-collector-01-r1` | 已入 main #3039 |
-> | [COLLECTOR-03](../collaboration/推进/发布/2026-12-23-内容第五批.md#collector-03) | 私人商店、雇佣护卫、私人医生 | fix-02 | `collab/collector-03-r1` | 已入 main #3078 |
+> | [COLLECTOR-03](../collaboration/推进/发布/2026-12-23-内容第五批.md#collector-03) | 私人商店、雇佣护卫、私人医生 | fix-02 | `collab/collector-03-r1` | 已交付，待合 #3078 |
 > | [COLLECTOR-04](../collaboration/推进/发布/2026-12-23-内容第九批.md#collector-04) | 其余五项服务 | fix-02 | `collab/collector-04-r1` | 已接手，开发中 |
 >
 > 未接：付费避战、专属牌，以及[投资](2026-12-19-collector-investment.md)一篇。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
