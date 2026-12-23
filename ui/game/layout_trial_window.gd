@@ -92,8 +92,7 @@ func start(run: RunState) -> void:
 		bar.add_child(UiTheme.make_stone_button(_bp("记布局", "Remember"), _remember))
 		bar.add_child(UiTheme.make_stone_button(_bp("复原", "Recall"), _recall.bind(false)))
 		bar.add_child(UiTheme.make_stone_button(_bp("允许同款", "Allow same type"), _recall.bind(true)))
-		if OS.get_cmdline_user_args().has("--bp-gap-71"):
-			_setup_gap(bg, scroll)
+		_setup_gap(bg, scroll)     # LIVE-BPGAP-71：缺件追踪正式可用，出征背包打开试摆即有
 	close_requested.connect(_close)
 	window_input.connect(_handle)
 	_refresh()
