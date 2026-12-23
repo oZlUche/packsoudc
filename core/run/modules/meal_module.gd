@@ -58,6 +58,16 @@ func install(run: RunState) -> void:
 					step())
 
 
+## FACTION-04：半路吃下另一份饭（公灶留的）—— 换掉正在用的那份，饱腹从头算
+func serve(p_meal: Dictionary) -> void:
+	meal = p_meal.duplicate(true)
+	satiety = maxi(0, int(meal.get("satiety", 0)))
+	carry_grace = false
+	warned_once = satiety <= warn_at
+	satiety_changed.emit(satiety)
+	_refresh()
+
+
 ## 吃了饭没有
 func has_meal() -> bool:
 	return not meal.is_empty()

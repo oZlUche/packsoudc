@@ -157,6 +157,10 @@
     "bridge_mirror": {
       "elite": 0.08,
       "core": 0.3
+    },
+    "blank_tag": {
+      "elite": 0.08,
+      "core": 0.3
     }
   }
 }

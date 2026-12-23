@@ -122,6 +122,10 @@ main_role = &"stage"
 main_successor = &"thunder_ridge"
 boss_ticket = &"ticket_elite"
 map_drops = {
+"blank_tag": {
+"core": 0.3,
+"elite": 0.08
+},
 "bridge_mirror": {
 "core": 0.3,
 "elite": 0.08

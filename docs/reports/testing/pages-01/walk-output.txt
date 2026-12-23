@@ -1,0 +1,11 @@
+种子 9：第 19 点有这一页
+图：page
+收起来：true
+图：camp
+图：journal-one
+图：home
+图：gift
+图：map-4
+图：map-next
+图：remake
+能重做：true

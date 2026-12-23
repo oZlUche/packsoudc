@@ -145,6 +145,10 @@
     "false_scale": {
       "elite": 0.08,
       "core": 0.3
+    },
+    "turned_mirror": {
+      "elite": 0.08,
+      "core": 0.3
     }
   }
 }

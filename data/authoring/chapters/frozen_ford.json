@@ -176,5 +176,11 @@
       "pine_resin": 2,
       "slowburn_wood": 2
     }
+  },
+  "map_drops": {
+    "borrowed_flame": {
+      "elite": 0.08,
+      "core": 0.3
+    }
   }
 }

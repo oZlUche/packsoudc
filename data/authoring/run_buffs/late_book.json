@@ -16,7 +16,7 @@
       "effects": [
         {
           "type": "gain_armor",
-          "amount": 20,
+          "amount": 20.0,
           "target": "OPPONENT"
         }
       ]

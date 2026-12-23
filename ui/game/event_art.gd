@@ -32,6 +32,8 @@ const KEYS := {
 	&"event_ford_line_hook": &"ford_line", &"event_ford_line_slip": &"ford_line",     # MAP05-F：扯线的两种结果与钓线同一张
 	&"event_mine_lunch_good": &"mine_lunch", &"event_mine_lunch_bad": &"mine_lunch",     # EVENT-MORE-01：后续和起头同一张
 	&"event_ford_mark_safe": &"ford_mark", &"event_ford_mark_crack": &"ford_mark",
+	&"event_page_ruins": &"log_page", &"event_page_hourglass": &"log_page", &"event_page_ridge": &"log_page",
+	&"event_page_mine": &"log_page", &"event_page_ford": &"log_page",     # PAGES-01：五页日志共用一张
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 
