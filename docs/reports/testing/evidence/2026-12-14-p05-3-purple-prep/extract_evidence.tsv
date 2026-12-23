@@ -1,0 +1,15 @@
+结局	情况	uid	定义	source	target	在 carried	定义在 found
+撤离	A 普通搜索翻出、进背包	5	longbow	search	carried	是	是
+撤离	B 正常战利品、留在地上（仅发现）	11	?	（无记录）	（无记录）	否	否
+撤离	C 商店来源、进背包（同定义另一件见 F）	12	festering_blade	shop	carried	是	否
+撤离	D 仓库带入、进背包	13	mithril_sword	warehouse	carried	是	否
+撤离	E 局内合成产物、进背包	15	magus_staff	craft	carried	是	否
+撤离	F 读档重挂的收获（fresh = false）、进背包	16	festering_blade	loot	carried	是	否
+撤离	本局 found	-	candied_fruit,cleaver,copper_ore,game_meat,gilded_goblet,longbow,plate_cuirass	-	-	-	-
+战败	A 普通搜索翻出、进背包	5	longbow	search	lost	否	是
+战败	B 正常战利品、留在地上（仅发现）	11	plate_cuirass	loot	lost	否	是
+战败	C 商店来源、进背包（同定义另一件见 F）	12	festering_blade	shop	lost	否	否
+战败	D 仓库带入、进背包	13	mithril_sword	warehouse	lost	否	否
+战败	E 局内合成产物、进背包	15	magus_staff	craft	lost	否	否
+战败	F 读档重挂的收获（fresh = false）、进背包	16	festering_blade	loot	lost	否	否
+战败	本局 found	-	candied_fruit,cleaver,copper_ore,game_meat,gilded_goblet,longbow,plate_cuirass	-	-	-	-

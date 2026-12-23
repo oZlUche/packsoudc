@@ -1,0 +1,504 @@
+{
+  "version": 10,
+  "warehouse": {
+    "pages": [
+      {
+        "id": 200,
+        "size": [
+          10,
+          8
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [
+          {
+            "uid": 11,
+            "def": "longsword",
+            "rot": 0,
+            "origin": [
+              9,
+              0
+            ],
+            "seq": 11,
+            "state": {
+              "quality": 2
+            }
+          },
+          {
+            "uid": 12,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              3,
+              1
+            ],
+            "seq": 12,
+            "state": {}
+          },
+          {
+            "uid": 13,
+            "def": "round_shield",
+            "rot": 0,
+            "origin": [
+              5,
+              1
+            ],
+            "seq": 13,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 1,
+                "rolls": [
+                  {
+                    "id": "flat",
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "uid": 14,
+            "def": "leather_armor",
+            "rot": 0,
+            "origin": [
+              0,
+              3
+            ],
+            "seq": 14,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 1,
+                "rolls": [
+                  {
+                    "id": "room",
+                    "value": 16
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "uid": 15,
+            "def": "scimitar",
+            "rot": 0,
+            "origin": [
+              7,
+              2
+            ],
+            "seq": 15,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 1,
+                "rolls": [
+                  {
+                    "id": "pct",
+                    "value": 5
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "uid": 16,
+            "def": "kite_shield_earth",
+            "rot": 0,
+            "origin": [
+              4,
+              3
+            ],
+            "seq": 16,
+            "state": {}
+          },
+          {
+            "uid": 17,
+            "def": "battle_axe",
+            "rot": 0,
+            "origin": [
+              6,
+              3
+            ],
+            "seq": 17,
+            "state": {
+              "enchant": {
+                "trigger": "metal",
+                "direction": "weapon",
+                "rate": 0,
+                "effect": "bone",
+                "target": "default",
+                "tier": 1,
+                "magnitude": 3,
+                "element": "",
+                "from": [
+                  "knife",
+                  "antler",
+                  "knife"
+                ]
+              }
+            }
+          },
+          {
+            "uid": 18,
+            "def": "chain_mail",
+            "rot": 1,
+            "origin": [
+              8,
+              4
+            ],
+            "seq": 18,
+            "state": {
+              "affixes": {
+                "v": 1,
+                "src": "search",
+                "slots": 2,
+                "rolls": [
+                  {
+                    "id": "room",
+                    "value": 16
+                  },
+                  {
+                    "id": "flat",
+                    "value": 8
+                  }
+                ]
+              },
+              "locked": true
+            }
+          },
+          {
+            "uid": 19,
+            "def": "knife",
+            "rot": 0,
+            "origin": [
+              3,
+              4
+            ],
+            "seq": 19,
+            "state": {
+              "locked": true
+            }
+          }
+        ],
+        "place_seq": 43
+      }
+    ]
+  },
+  "board": null,
+  "codex": {},
+  "discovered_fusion_recipes": [],
+  "seen_item_ids": [],
+  "active_buffs": [],
+  "unlocks": [
+    "prologue_done",
+    "prologue2_done"
+  ],
+  "core_clears": [],
+  "pending_maps": [],
+  "keepsakes": [
+    "spyglass"
+  ],
+  "bags": {},
+  "bag_grants": [
+    "andreus"
+  ],
+  "favorites": [],
+  "next_uid": 47,
+  "funds": 881,
+  "score": 0,
+  "runs": 0,
+  "extractions": 0,
+  "deaths": 0,
+  "best_value": 0,
+  "best_run": {},
+  "last_character": "andreus",
+  "last_carry": [
+    {
+      "id": "shortsword",
+      "origin": [
+        0,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "id": "salve",
+      "origin": [
+        1,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "id": "bandage",
+      "origin": [
+        2,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "id": "ration",
+      "origin": [
+        3,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "id": "knife",
+      "origin": [
+        4,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "id": "bandage",
+      "origin": [
+        5,
+        0
+      ],
+      "rot": 0
+    },
+    {
+      "id": "salve",
+      "origin": [
+        1,
+        1
+      ],
+      "rot": 0
+    },
+    {
+      "id": "shortsword",
+      "origin": [
+        1,
+        2
+      ],
+      "rot": 1
+    },
+    {
+      "id": "whetstone",
+      "origin": [
+        2,
+        1
+      ],
+      "rot": 1
+    },
+    {
+      "id": "cleaver",
+      "origin": [
+        4,
+        1
+      ],
+      "rot": 2
+    }
+  ],
+  "last_carry_funds": 100,
+  "tidy_sort": 0,
+  "history": [],
+  "achievements": {},
+  "chapter_extractions": {},
+  "boss_kills": 0,
+  "battles_won": 0,
+  "seen_rules": [],
+  "reactions_seen": [],
+  "coach_seen": [],
+  "coach_done": [],
+  "briefing_seen": [
+    "briefing_legion"
+  ],
+  "flags": {
+    "pantheon_migrated": 1,
+    "pantheon_temples_migrated": 1,
+    "tutorial_asked": 1,
+    "prologue_skipped": 1,
+    "last_map": 4
+  },
+  "tech_levels": {},
+  "tech_deposits": {},
+  "market_stock": [
+    {
+      "id": "tower_shield",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "viper_gall",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "wound_salt",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "dense_basalt",
+      "sold": false,
+      "locked": false
+    }
+  ],
+  "market_seed": 1,
+  "market_refreshes": 0,
+  "market_stall": "",
+  "npc_said": {},
+  "bark_memory": {},
+  "npc_done": {},
+  "insight": 0,
+  "insight_earned": 0,
+  "insight_spent": 0,
+  "settled_runs": [],
+  "departed_run": "run-1a2740cc7bd-d1a9c5d1",
+  "migration_log": [],
+  "tracked_tech": "",
+  "tutorial_ledger": {
+    "1/start": {
+      "state": "completed",
+      "funds": 0,
+      "items": [
+        "bag_leather",
+        "bag_leather",
+        "shortsword",
+        "salve",
+        "bandage",
+        "ration"
+      ]
+    },
+    "1/prologue": {
+      "state": "skipped",
+      "funds": 100,
+      "items": [
+        "knife",
+        "bandage",
+        "salve"
+      ]
+    },
+    "1/prologue_2": {
+      "state": "skipped",
+      "funds": 150,
+      "items": [
+        "shortsword",
+        "whetstone"
+      ]
+    }
+  },
+  "reward_pending": [],
+  "commissions": {
+    "rep": {},
+    "signed": {},
+    "entries": {
+      "greylamp_check_scale": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 1
+      },
+      "legion_forge_token": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 2
+      },
+      "society_first_survey": {
+        "stage": 0,
+        "progress": 0,
+        "keys": [],
+        "pick": "",
+        "state": "taken",
+        "times": 0,
+        "seq": 3
+      }
+    },
+    "mutex": {},
+    "receipts": [],
+    "clues": [],
+    "grants": {},
+    "gated": true,
+    "notes": {},
+    "pins": [],
+    "note_seq": 0,
+    "board_init": false,
+    "arrived": {
+      "pantheon": 1
+    },
+    "formal_extractions": 0,
+    "node_news": [],
+    "gifts_claimed": {}
+  },
+  "nursery": {
+    "fields": [
+      {
+        "id": 110,
+        "size": [
+          4,
+          4
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ],
+    "growth": {},
+    "last_run": "",
+    "seq": 0
+  },
+  "dust": 40,
+  "tickets": {},
+  "forged_recipes": [],
+  "canteen": {
+    "store": {
+      "id": 103,
+      "size": [
+        6,
+        6
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "pot": {
+      "id": 104,
+      "size": [
+        4,
+        4
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "moved_legacy": false,
+    "menus": [],
+    "active": -1,
+    "eaten": false,
+    "last": {}
+  },
+  "pantheon_choice": "earth",
+  "gods_worshipped": [
+    "earth"
+  ],
+  "temples": [
+    "earth"
+  ],
+  "visiting": "",
+  "content_stamp": "e856a37c1eb4"
+}

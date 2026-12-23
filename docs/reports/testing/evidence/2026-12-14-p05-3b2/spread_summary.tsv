@@ -1,0 +1,36 @@
+买渠道	卖渠道	行数	道具数	最高回收率	最高那件	通过	超标	等价	倒挂	非正买价
+固定摊·armor	基地出售	9	9	0.5000	brass_plating ×1	9	0	0	0	0
+固定摊·armor	局内商人·prologue	9	9	0.3000	tower_shield ×1	9	0	0	0	0
+固定摊·armor	局内商人·slice_ruins	9	9	0.3000	tower_shield ×1	9	0	0	0	0
+固定摊·armor	局内商人·standard	9	9	0.3000	tower_shield ×1	9	0	0	0	0
+固定摊·arms	基地出售	65	65	0.5000	hand_crossbow ×1	65	0	0	0	0
+固定摊·arms	局内商人·prologue	65	65	0.3000	hand_crossbow ×1	65	0	0	0	0
+固定摊·arms	局内商人·slice_ruins	65	65	0.3000	hand_crossbow ×1	65	0	0	0	0
+固定摊·arms	局内商人·standard	65	65	0.3000	hand_crossbow ×1	65	0	0	0	0
+固定摊·food	基地出售	28	28	0.5000	clay_bowls ×1	28	0	0	0	0
+固定摊·food	局内商人·prologue	28	28	0.3000	clay_bowls ×1	28	0	0	0	0
+固定摊·food	局内商人·slice_ruins	28	28	0.3000	clay_bowls ×1	28	0	0	0	0
+固定摊·food	局内商人·standard	28	28	0.3000	clay_bowls ×1	28	0	0	0	0
+固定摊·goods	基地出售	78	78	0.5000	boar_belly ×1	78	0	0	0	0
+固定摊·goods	局内商人·prologue	78	78	0.3000	boar_belly ×1	78	0	0	0	0
+固定摊·goods	局内商人·slice_ruins	78	78	0.3000	boar_belly ×1	78	0	0	0	0
+固定摊·goods	局内商人·standard	78	78	0.3000	boar_belly ×1	78	0	0	0	0
+固定摊·remedy	基地出售	8	8	0.5000	bandage_roll ×1	8	0	0	0	0
+固定摊·remedy	局内商人·prologue	8	8	0.3000	antidote_kit ×1	8	0	0	0	0
+固定摊·remedy	局内商人·slice_ruins	8	8	0.3000	antidote_kit ×1	8	0	0	0	0
+固定摊·remedy	局内商人·standard	8	8	0.3000	antidote_kit ×1	8	0	0	0	0
+局内商店·prologue	基地出售	232	232	0.9091	fire_crystal ×1	215	17	0	0	0
+局内商店·prologue	局内商人·prologue	232	232	0.3333	amethyst_pillar ×1	232	0	0	0	0
+局内商店·slice_ruins	基地出售	232	232	0.9091	fire_crystal ×1	215	17	0	0	0
+局内商店·slice_ruins	局内商人·slice_ruins	232	232	0.3333	amethyst_pillar ×1	232	0	0	0	0
+局内商店·standard	基地出售	232	232	0.9091	fire_crystal ×1	215	17	0	0	0
+局内商店·standard	局内商人·standard	232	232	0.3333	amethyst_pillar ×1	232	0	0	0	0
+散货摊	基地出售	251	251	0.8929	amethyst_geode ×1	251	0	0	0	0
+散货摊	局内商人·prologue	251	251	0.3000	amethyst_pillar ×1	251	0	0	0	0
+散货摊	局内商人·slice_ruins	251	251	0.3000	amethyst_pillar ×1	251	0	0	0	0
+散货摊	局内商人·standard	251	251	0.3000	amethyst_pillar ×1	251	0	0	0	0
+
+上限	0.90（craft_rules economy.max_recovery，整数比 1000×S ≤ 900×B）
+局内买价折扣	×0.900（所有 ShopPriceMult < 1 连乘）
+堆叠数量	[1, 2, 3, 10]
+未覆盖	地图写死的局内货架（shop_stock，同一价目公式，货单在地图里）；随身技能（不是物品）；局内商店回购自己卖掉的那件（原价撤销，见 test_p05_spread）

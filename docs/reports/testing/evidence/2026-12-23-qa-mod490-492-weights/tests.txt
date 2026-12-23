@@ -1,0 +1,24 @@
+MOD-490、492 掉落权重键规范十进制 r1 · fix-05 自测
+基线 #1838 collab/mod-10-settle-r1 @ 32052fc55；代码 681767643（仅 core/authoring/content_importer.gd + 新测试）
+
+1. 专项测试
+godot --headless --path . --script res://tests/run_tests.gd -- /test_qa_mod490_492_weights.gd
+→ 修后：通过 49 项断言；退出码 0
+→ 修前（基线导入校验）：失败 13 / 49（04、03、+4 在两表都放行）
+
+2. 变异（各自还原后再跑）
+M1 额外奖励表不做规范校验                    → 6/49 失败
+M2 规范判断改成「不以 0 开头」（漏 +4、误拒 0） → 4/49 失败
+M3 只拒多位前导零（漏 +4）                    → 4/49 失败
+
+3. 全量
+GODOT=/usr/local/bin/godot bash tools/test.sh --full
+→ run_tests 撞 test.sh 的 1800 秒上限被截断（「缺少测试结束摘要」，EXIT=1）；截断前 0 项 ✗，SCRIPT ERROR 0，非预期 ERROR 0；
+  check_content「内容一致：38 种都对得上」（正式三表照常导入）；静态警告 共 0 条。
+→ 从截断处前（路径排序 ≥ tests/ui/test_shop_tent_233.gd）补跑 29 个套件：
+  → 通过 2897 项断言，29 个套件；退出码 0
+（宿主全量在本容器已超 1800 秒上限，与本单无关。）
+
+4. 交件核对
+目标 collab/mod-10-settle-r1 交件时为 32052fc55。未叠加开发候选 #2489、#2494。正式配置未改。
+未测：编辑器应用保存入口；正式工作簿未写回。

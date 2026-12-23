@@ -1,0 +1,187 @@
+等级	回收率	道具	数量	买渠道	实付	卖渠道	到手	可重复	供给
+超标	0.9091	fire_crystal	1	局内商店·standard	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal_high	1	局内商店·standard	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal_low	1	局内商店·slice_ruins	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal_high	1	局内商店·slice_ruins	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_ingot	1	局内商店·slice_ruins	880	基地出售	800	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal	1	局内商店·slice_ruins	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_bar	1	局内商店·slice_ruins	528	基地出售	480	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_nugget	1	局内商店·slice_ruins	88	基地出售	80	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal	1	局内商店·prologue	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_ingot_large	1	局内商店·slice_ruins	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_bar	1	局内商店·slice_ruins	209	基地出售	190	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal_high	1	局内商店·prologue	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_nugget	1	局内商店·slice_ruins	220	基地出售	200	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal_low	1	局内商店·standard	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal_low	1	局内商店·prologue	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal_low	1	局内商店·prologue	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_nugget	1	局内商店·prologue	220	基地出售	200	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	raw_amber	1	局内商店·prologue	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	quartz_cluster	1	局内商店·prologue	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	quartz_cluster	1	局内商店·standard	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	raw_amber	1	局内商店·standard	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal	1	局内商店·prologue	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal_high	1	局内商店·prologue	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal_low	1	局内商店·prologue	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal_low	1	局内商店·standard	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal_high	1	局内商店·standard	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal	1	局内商店·standard	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	quartz_cluster	1	局内商店·slice_ruins	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal	1	局内商店·slice_ruins	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal_high	1	局内商店·slice_ruins	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	fire_crystal_low	1	局内商店·slice_ruins	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	raw_amber	1	局内商店·slice_ruins	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal_low	1	局内商店·standard	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal_high	1	局内商店·standard	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal	1	局内商店·standard	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_ingot	1	局内商店·prologue	880	基地出售	800	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal_high	1	局内商店·prologue	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	lightning_crystal	1	局内商店·prologue	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_bar	1	局内商店·prologue	528	基地出售	480	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_nugget	1	局内商店·prologue	88	基地出售	80	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal_low	1	局内商店·slice_ruins	165	基地出售	150	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal_high	1	局内商店·slice_ruins	715	基地出售	650	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_nugget	1	局内商店·standard	220	基地出售	200	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	ice_crystal	1	局内商店·slice_ruins	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_bar	1	局内商店·prologue	209	基地出售	190	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_bar	1	局内商店·standard	528	基地出售	480	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_nugget	1	局内商店·standard	88	基地出售	80	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_ingot_large	1	局内商店·standard	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_ingot_large	1	局内商店·prologue	352	基地出售	320	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	gold_ingot	1	局内商店·standard	880	基地出售	800	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+超标	0.9091	silver_bar	1	局内商店·standard	209	基地出售	190	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.8929	warped_obsidian	1	散货摊	336	基地出售	300	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	gilded_ring	1	散货摊	504	基地出售	450	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	silver_goblet	1	散货摊	448	基地出售	400	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	gilded_palace_lamp	1	散货摊	1792	基地出售	1600	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.8929	bronze_lamp_stand	1	散货摊	784	基地出售	700	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.5000	stone_maul	1	固定摊·arms	72	基地出售	36	是	无限
+通过	0.5000	smoky_crystal	1	固定摊·goods	12	基地出售	6	是	无限
+通过	0.5000	beast_tusk_root	1	固定摊·goods	60	基地出售	30	是	无限
+通过	0.5000	siege_spear	1	固定摊·arms	150	基地出售	75	是	无限
+通过	0.5000	copper_ingot	1	固定摊·food	24	基地出售	12	是	无限
+通过	0.5000	beast_claw	1	固定摊·goods	60	基地出售	30	是	无限
+通过	0.5000	viper_gall	1	固定摊·goods	12	基地出售	6	是	无限
+通过	0.5000	fire_arrows	1	固定摊·arms	30	基地出售	15	是	无限
+通过	0.5000	wound_salt	1	固定摊·goods	12	基地出售	6	是	无限
+通过	0.5000	fruit_wine	1	固定摊·food	60	基地出售	30	是	无限
+通过	0.5000	bonefang_dagger	1	固定摊·arms	60	基地出售	30	是	无限
+通过	0.5000	horn_bow	1	固定摊·arms	150	基地出售	75	是	无限
+通过	0.5000	salted_meat	1	固定摊·food	12	基地出售	6	是	无限
+通过	0.5000	meat_stew	1	固定摊·food	24	基地出售	12	是	无限
+通过	0.5000	field_rations	1	固定摊·food	60	基地出售	30	是	无限
+通过	0.5000	chain_mail	1	固定摊·armor	180	基地出售	90	是	无限
+通过	0.5000	salve	1	固定摊·remedy	12	基地出售	6	是	无限
+通过	0.5000	round_shield	1	固定摊·armor	48	基地出售	24	是	无限
+通过	0.5000	tower_shield	1	固定摊·armor	30	基地出售	15	是	无限
+通过	0.5000	brass_plating	1	固定摊·armor	24	基地出售	12	是	无限
+通过	0.5000	bitter_root	1	固定摊·remedy	12	基地出售	6	是	无限
+通过	0.5000	studded_leather	1	固定摊·armor	120	基地出售	60	是	无限
+通过	0.5000	antidote_kit	1	固定摊·remedy	20	基地出售	10	是	无限
+通过	0.5000	antidote_satchel	1	固定摊·remedy	30	基地出售	15	是	无限
+通过	0.5000	strong_salve	1	固定摊·remedy	30	基地出售	15	是	无限
+通过	0.3333	composite_bow	1	局内商店·prologue	405	局内商人·prologue	135	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	festering_blade	1	局内商店·prologue	270	局内商人·prologue	90	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	bloodthirst_twin_blades	1	局内商店·prologue	270	局内商人·prologue	90	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	condenser_tube	1	局内商店·prologue	27	局内商人·prologue	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	felling_axe	1	局内商店·prologue	27	局内商人·prologue	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	decapitator_blade	1	局内商店·standard	162	局内商人·standard	54	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	datura_flower	1	局内商店·standard	27	局内商人·standard	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	steel_axe	1	局内商店·standard	81	局内商人·standard	27	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	silver_ore	1	局内商店·standard	27	局内商人·standard	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	dragonscale_armor	1	局内商店·standard	405	局内商人·standard	135	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	bone_battle_axe	1	局内商店·slice_ruins	81	局内商人·slice_ruins	27	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	bone_broadsword	1	局内商店·slice_ruins	81	局内商人·slice_ruins	27	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	silent_blade	1	局内商店·slice_ruins	135	局内商人·slice_ruins	45	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	bone_charm_bits	1	局内商店·slice_ruins	27	局内商人·slice_ruins	9	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3333	siege_spear	1	局内商店·slice_ruins	135	局内商人·slice_ruins	45	否	局内每家店 10 件（另有包、金银各一格），换货 40 金币，买价按最大折扣 ×0.900
+通过	0.3000	viper_gland	1	散货摊	30	局内商人·prologue	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	viper_gland	1	散货摊	30	局内商人·slice_ruins	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	viper_gland	1	散货摊	30	局内商人·standard	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	viper_twin_stingers	1	散货摊	300	局内商人·prologue	90	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	viper_twin_stingers	1	散货摊	300	局内商人·slice_ruins	90	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	viper_twin_stingers	1	散货摊	300	局内商人·standard	90	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	warhammer	1	散货摊	30	局内商人·standard	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	warhammer	1	散货摊	30	局内商人·slice_ruins	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	vulture_breast	1	散货摊	60	局内商人·prologue	18	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	vulture_breast	1	散货摊	60	局内商人·slice_ruins	18	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	vulture_breast	1	散货摊	60	局内商人·standard	18	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	warhammer	1	散货摊	30	局内商人·prologue	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	warding_charm	1	散货摊	40	局内商人·prologue	12	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	warding_charm	1	散货摊	40	局内商人·slice_ruins	12	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	wolf_heart	1	散货摊	30	局内商人·standard	9	否	散货摊每批 8 格各 1 件，每局免费换一批，在家换货 40 金币起每次 +20
+通过	0.3000	bloodletter	1	固定摊·arms	150	局内商人·standard	45	否	无限
+通过	0.3000	hand_crossbow	1	固定摊·arms	10	局内商人·prologue	3	否	无限
+通过	0.3000	vulture_breast	1	固定摊·goods	60	局内商人·prologue	18	否	无限
+通过	0.3000	vulture_breast	1	固定摊·goods	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	vulture_breast	1	固定摊·goods	60	局内商人·standard	18	否	无限
+通过	0.3000	hand_crossbow	1	固定摊·arms	10	局内商人·slice_ruins	3	否	无限
+通过	0.3000	bear_paw	1	固定摊·goods	90	局内商人·prologue	27	否	无限
+通过	0.3000	horn_bow	1	固定摊·arms	150	局内商人·prologue	45	否	无限
+通过	0.3000	bear_paw	1	固定摊·goods	90	局内商人·slice_ruins	27	否	无限
+通过	0.3000	bear_paw	1	固定摊·goods	90	局内商人·standard	27	否	无限
+通过	0.3000	lizard_tail	1	固定摊·goods	90	局内商人·prologue	27	否	无限
+通过	0.3000	lizard_tail	1	固定摊·goods	90	局内商人·slice_ruins	27	否	无限
+通过	0.3000	lizard_tail	1	固定摊·goods	90	局内商人·standard	27	否	无限
+通过	0.3000	mane_loin	1	固定摊·goods	90	局内商人·prologue	27	否	无限
+通过	0.3000	mane_loin	1	固定摊·goods	90	局内商人·slice_ruins	27	否	无限
+通过	0.3000	steel_spear	1	固定摊·arms	120	局内商人·standard	36	否	无限
+通过	0.3000	steel_twin_axes	1	固定摊·arms	120	局内商人·prologue	36	否	无限
+通过	0.3000	steel_twin_axes	1	固定摊·arms	120	局内商人·slice_ruins	36	否	无限
+通过	0.3000	steel_twin_axes	1	固定摊·arms	120	局内商人·standard	36	否	无限
+通过	0.3000	steel_twin_blades	1	固定摊·arms	120	局内商人·prologue	36	否	无限
+通过	0.3000	steel_twin_blades	1	固定摊·arms	120	局内商人·slice_ruins	36	否	无限
+通过	0.3000	steel_twin_blades	1	固定摊·arms	120	局内商人·standard	36	否	无限
+通过	0.3000	bloodletter	1	固定摊·arms	150	局内商人·prologue	45	否	无限
+通过	0.3000	bloodletter	1	固定摊·arms	150	局内商人·slice_ruins	45	否	无限
+通过	0.3000	bone_great_axe	1	固定摊·arms	180	局内商人·slice_ruins	54	否	无限
+通过	0.3000	bone_great_axe	1	固定摊·arms	180	局内商人·standard	54	否	无限
+通过	0.3000	mane_loin	1	固定摊·goods	90	局内商人·standard	27	否	无限
+通过	0.3000	smoked_fish	1	固定摊·food	10	局内商人·slice_ruins	3	否	无限
+通过	0.3000	boar_belly	1	固定摊·goods	10	局内商人·standard	3	否	无限
+通过	0.3000	smoked_fish	1	固定摊·food	10	局内商人·standard	3	否	无限
+通过	0.3000	beast_tusk_root	1	固定摊·goods	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	fine_fur	1	固定摊·goods	60	局内商人·prologue	18	否	无限
+通过	0.3000	smoked_fish	1	固定摊·food	10	局内商人·prologue	3	否	无限
+通过	0.3000	steel_ingot	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	steel_ingot	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	studded_leather	1	固定摊·armor	120	局内商人·standard	36	否	无限
+通过	0.3000	studded_leather	1	固定摊·armor	120	局内商人·slice_ruins	36	否	无限
+通过	0.3000	studded_leather	1	固定摊·armor	120	局内商人·prologue	36	否	无限
+通过	0.3000	chain_mail	1	固定摊·armor	180	局内商人·standard	54	否	无限
+通过	0.3000	chain_mail	1	固定摊·armor	180	局内商人·slice_ruins	54	否	无限
+通过	0.3000	chain_mail	1	固定摊·armor	180	局内商人·prologue	54	否	无限
+通过	0.3000	steel_round_shield	1	固定摊·armor	120	局内商人·standard	36	否	无限
+通过	0.3000	plate_cuirass	1	固定摊·armor	40	局内商人·prologue	12	否	无限
+通过	0.3000	plate_cuirass	1	固定摊·armor	40	局内商人·slice_ruins	12	否	无限
+通过	0.3000	plate_cuirass	1	固定摊·armor	40	局内商人·standard	12	否	无限
+通过	0.3000	steel_round_shield	1	固定摊·armor	120	局内商人·prologue	36	否	无限
+通过	0.3000	steel_round_shield	1	固定摊·armor	120	局内商人·slice_ruins	36	否	无限
+通过	0.3000	kite_shield	1	固定摊·armor	180	局内商人·standard	54	否	无限
+通过	0.3000	kite_shield	1	固定摊·armor	180	局内商人·slice_ruins	54	否	无限
+通过	0.3000	tower_shield	1	固定摊·armor	30	局内商人·prologue	9	否	无限
+通过	0.3000	antidote_kit	1	固定摊·remedy	20	局内商人·prologue	6	否	无限
+通过	0.3000	antidote_kit	1	固定摊·remedy	20	局内商人·slice_ruins	6	否	无限
+通过	0.3000	antidote_kit	1	固定摊·remedy	20	局内商人·standard	6	否	无限
+通过	0.3000	antidote_satchel	1	固定摊·remedy	30	局内商人·prologue	9	否	无限
+通过	0.3000	field_rations	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	field_rations	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	field_rations	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	fruit_wine	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	fruit_wine	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	fruit_wine	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	hardwood_plank	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	hardwood_plank	1	固定摊·food	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	hardwood_plank	1	固定摊·food	60	局内商人·standard	18	否	无限
+通过	0.3000	silver_ingot	1	固定摊·food	60	局内商人·prologue	18	否	无限
+通过	0.3000	styptic_dressing	1	固定摊·remedy	60	局内商人·prologue	18	否	无限
+通过	0.3000	styptic_dressing	1	固定摊·remedy	60	局内商人·slice_ruins	18	否	无限
+通过	0.3000	styptic_dressing	1	固定摊·remedy	60	局内商人·standard	18	否	无限
+通过	0.3000	antidote_satchel	1	固定摊·remedy	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	antidote_satchel	1	固定摊·remedy	30	局内商人·standard	9	否	无限
+通过	0.3000	strong_salve	1	固定摊·remedy	30	局内商人·prologue	9	否	无限
+通过	0.3000	strong_salve	1	固定摊·remedy	30	局内商人·slice_ruins	9	否	无限
+通过	0.3000	strong_salve	1	固定摊·remedy	30	局内商人·standard	9	否	无限
+通过	0.2500	bandage_roll	1	固定摊·remedy	12	局内商人·prologue	3	否	无限
+通过	0.2500	salve	1	固定摊·remedy	12	局内商人·standard	3	否	无限
+通过	0.2500	salve	1	固定摊·remedy	12	局内商人·slice_ruins	3	否	无限

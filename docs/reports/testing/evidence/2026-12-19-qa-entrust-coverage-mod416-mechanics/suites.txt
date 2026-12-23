@@ -1,0 +1,19 @@
+# 代码 7d38f315d，Godot 4.7.1 headless，各自独立运行
+test_qa_mechanics_416: 通过  49 项断言
+test_author_087: 通过  3533 项断言，1 个套件，耗时 14992 ms
+test_author_090: 通过  161 项断言，1 个套件，耗时 5693 ms
+test_author_091: 通过  122 项断言，1 个套件，耗时 4859 ms
+test_author_096: 通过  130 项断言，1 个套件，耗时 6658 ms
+test_block_153: 通过  208 项断言，1 个套件，耗时 1390 ms
+test_buff_axes_152: 通过  32 项断言，1 个套件，耗时 864 ms
+test_compile_golden: 通过  36 项断言，1 个套件，耗时 1305 ms
+test_content_pipeline: 通过  169 项断言，1 个套件，耗时 3591 ms
+test_difficulty: 通过  110 项断言，1 个套件，耗时 4927 ms
+test_editor_111: 通过  17 项断言，1 个套件，耗时 434 ms
+test_editor_app_468: 通过  68 项断言，1 个套件，耗时 4453 ms
+test_erosion: 通过  196 项断言，1 个套件，耗时 2526 ms
+test_event_editor: 通过  190 项断言，1 个套件，耗时 5652 ms
+test_library_146: 通过  37 项断言，1 个套件，耗时 759 ms
+test_rule_list_145: 通过  51 项断言，1 个套件，耗时 1600 ms
+test_run_modules: 通过  263 项断言，1 个套件，耗时 4237 ms
+test_tags_171: 通过  141 项断言，1 个套件，耗时 1037 ms
