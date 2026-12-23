@@ -88,6 +88,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
+		"res://data/authoring/enemies/elder_tree.json: elder_tree_bough", "res://data/authoring/enemies/hive_bear.json: hive_bear_claw",     # MAP06-D
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs",
@@ -139,6 +140,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
+	# 缠根林海首领身上的
+	out.append_array(["elder_tree_bough", "hive_bear_claw"])
 	# 司拍、拉车人、母鹫身上的
 	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
 	# MAP05-E 冰封渡口的材料

@@ -110,6 +110,10 @@ var colossus_load: int = -1
 ## MAP05-D：白角鹿王的角卡住；霜冠的冷风
 var elk: ElkAntler
 var frost: FrostCrown
+## MAP06-D：合抱老树的枝条、挨缠的是哪把（uid；0 = 没得缠）；驮蜂巢的熊的蜂
+var snare: BranchSnare = null
+var snare_target := 0
+var hive: HiveSwarm = null
 var clock_vent: ClockVent = null
 ## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
 var thunder: ThunderFall = null
@@ -258,6 +262,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.elk = ElkAntler.attach(spec.elk_antler)
 	if spec.frost_crown:
 		rt.frost = FrostCrown.attach(rt)
+	if spec.snares:
+		rt.snare = BranchSnare.new()
+	rt.snare_target = spec.snare_target
+	rt.hive = HiveSwarm.from_spec(spec)
 	if spec.beat:
 		rt.beat = BeatClash.new()
 	rt.carts = OreCarts.from_spec(spec)

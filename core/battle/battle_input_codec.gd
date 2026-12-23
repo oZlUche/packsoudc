@@ -68,6 +68,12 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["elk_antler"] = spec.elk_antler
 	if spec.frost_crown:
 		out["frost_crown"] = true
+	if spec.snares:     # MAP06-D
+		out["snares"] = true
+	if spec.snare_target > 0:
+		out["snare_target"] = spec.snare_target
+	if spec.hive_sting > 0:
+		out["hive_sting"] = spec.hive_sting
 	if spec.beat:     # ELITE-01
 		out["beat"] = true
 	if spec.ore_cart > 0:
@@ -107,6 +113,9 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.top_metal = int(d.get("top_metal", 0))
 	spec.elk_antler = int(d.get("elk_antler", -1))
 	spec.frost_crown = bool(d.get("frost_crown", false))
+	spec.snares = bool(d.get("snares", false))
+	spec.snare_target = int(d.get("snare_target", 0))
+	spec.hive_sting = int(d.get("hive_sting", 0))
 	spec.trick = StringName(String(d.get("trick", "")))
 	spec.trick_value = int(d.get("trick_value", 0))
 	for u in d.get("trick_uids", []):

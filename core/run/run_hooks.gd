@@ -41,6 +41,7 @@ const NAMES := {
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
+	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
@@ -192,6 +193,11 @@ func prepare_foe(foe: CombatantSpec) -> void:
 ## RIDGE-BOSS-02：没人接 = 空
 func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
+
+
+## MAP06-D：合抱老树的枝条会缠玩家（[param me] = 开战那份编译）的哪把武器；没人接 = 0
+func snare_target(me: CombatantSpec) -> int:
+	return int(_at(&"snare_target").call(me)) if has(&"snare_target") else 0
 
 
 func snatch_plan() -> Dictionary:

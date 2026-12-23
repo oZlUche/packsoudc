@@ -166,5 +166,8 @@
     "入口隔壁那块有免费撤离点，过半关闭；另一边半路上有付费撤离点，一直开着。"
   ],
   "departure_event": "briefing_legion",
-  "step_limit": 34
+  "step_limit": 34,
+  "local_items": [
+    "wild_honey"
+  ]
 }
