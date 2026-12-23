@@ -348,9 +348,8 @@ const L := preload("res://tests/run/test_live_marcus_01.gd")
 
 
 ## 马库斯：军功牌 (0,1)，圆盾从 (1,0) 起排一行（第一面贴牌），短剑竖放在盾后
-static func _kit(c: TestSupport.Content, shields: int, ranks: Dictionary) -> CombatantSpec:
-	var g := GridInventory.new(Vector2i(10, 4), 1, false)
-	g.place(ItemInstance.create(c.items.get_def(&"legion_phalera")), Vector2i(0, 1), 0)
+static func _kit(c: TestSupport.Content, shields: int, ranks: Dictionary, honor := 0) -> CombatantSpec:
+	var g: GridInventory = _board(c, Vector2i(0, 1), honor, Vector2i(10, 4))[0]
 	for i in shields:
 		g.place(ItemInstance.create(c.items.get_def(&"round_shield")), Vector2i(1 + 2 * i, 0), 0)
 	g.place(ItemInstance.create(c.items.get_def(&"shortsword")), Vector2i(1 + 2 * shields, 0), 0)
@@ -361,7 +360,14 @@ static func _kit(c: TestSupport.Content, shields: int, ranks: Dictionary) -> Com
 	return spec
 
 
-static func _score(c: TestSupport.Content, shields: int, ranks: Dictionary) -> Dictionary:
+## 同一套配置只打一遍：两组对照里不拿牌的那几列是同一批仗
+static var _scores := {}
+
+
+static func _score(c: TestSupport.Content, shields: int, ranks: Dictionary, honor := 0) -> Dictionary:
+	var key := [shields, ranks, honor]
+	if _scores.has(key):
+		return _scores[key]
 	var out := {}
 	for id in L.FOES:
 		var wins := 0
@@ -369,7 +375,7 @@ static func _score(c: TestSupport.Content, shields: int, ranks: Dictionary) -> D
 		for i in L.FIGHTS:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 5000 + i
-			var ctx := BattleContext.create(CombatantRuntime.from_spec(_kit(c, shields, ranks), 0),
+			var ctx := BattleContext.create(CombatantRuntime.from_spec(_kit(c, shields, ranks, honor), 0),
 				CombatantRuntime.from_spec(L._foe(c, id, 300 + i), 1), rng)
 			ctx.overtime = OvertimeRules.or_default(null)
 			var r := BattleSim.run_context(ctx)
@@ -378,6 +384,7 @@ static func _score(c: TestSupport.Content, shields: int, ranks: Dictionary) -> D
 				if L._taken(r) <= 0:
 					clean += 1
 		out[id] = [wins, clean]
+	_scores[key] = out
 	return out
 
 
@@ -392,3 +399,29 @@ static func run_balance(t: TestCase) -> void:
 		t.check(L._sum(disc, 0) >= L._sum(base, 0), "%d 面：守纪胜场 %d ≥ 协防 %d" % [n, L._sum(disc, 0), L._sum(base, 0)])
 		for id in L.FOES:
 			t.check(int(disc[id][1]) < L.FIGHTS, "%d 面守纪 · %s：零损伤 %d / %d" % [n, id, disc[id][1], L.FIGHTS])
+
+
+## 三张牌各自单拿的对照：[名字, 军功, 不拿时, 拿了以后]。盾墙要先有守纪，所以和「只有守纪」比
+const SOLO: Array = [
+	["line", 0, {}, {"line": 1}],
+	["array", 0, {}, {"array": 1}],
+	["array_top", LAUREL, {}, {"array": 1}],
+	["wall", 0, {"discipline": 1}, {"discipline": 1, "wall": 1}],
+]
+const LAUREL := 999
+
+
+static func run_balance_solo(t: TestCase) -> void:
+	t.begin("MARCUS-02 · 列阵、盾墙、守住阵线各自单拿，对十种敌人各 %d 场：总胜场不低于不拿，没有哪种敌人场场零损伤" % L.FIGHTS)
+	var c := _c()
+	var m: ItemInstance = _board(c, Vector2i(0, 1), LAUREL)[1]
+	t.eq(MarcusShieldArray.array_pct(P07MarcusHonorPreview.stage_for(m.def.growth, GrowthProfile.honor_of(m)), 1), 20, "军功够到桂冠")
+	for n in [2, 3]:
+		for row: Array in SOLO:
+			var without := _score(c, n, row[2], row[1])
+			var with_card := _score(c, n, row[3], row[1])
+			print("MARCUS-02 solo %d shields %s without %s" % [n, row[0], without])
+			print("MARCUS-02 solo %d shields %s with    %s" % [n, row[0], with_card])
+			t.check(L._sum(with_card, 0) >= L._sum(without, 0), "%d 面 · %s：胜场 %d ≥ %d" % [n, row[0], L._sum(with_card, 0), L._sum(without, 0)])
+			for id in L.FOES:
+				t.check(int(with_card[id][1]) < L.FIGHTS, "%d 面 · %s · %s：零损伤 %d / %d" % [n, row[0], id, with_card[id][1], L.FIGHTS])
