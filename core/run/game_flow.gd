@@ -11,6 +11,7 @@ class_name GameFlow
 extends RefCounted
 
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
 enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER }
 
@@ -2750,6 +2751,21 @@ func open_chest(node: MapNode = null) -> bool:
 		return false
 	_flush()
 	return true
+
+
+## COLLECTOR-03 收藏家【私人商店】：地图上、战前准备屏上叫随行商人（战斗中没有入口）。空串 = 开了，否则是原因
+func open_private_shop() -> String:
+	if run == null or screen not in [Screen.MAP, Screen.PREBATTLE]:
+		return "screen"
+	if screen == Screen.MAP and run.phase != RunState.Phase.ON_MAP:
+		return "screen"
+	var why := PrivateShop.reason(run)
+	if why != "":
+		return why
+	if PrivateShop.open(run) == null:
+		return "none"
+	_flush()
+	return ""
 
 
 ## 154：没开锁就离开宝箱屏 —— 回地图，点不算用过（站着能再开，走开再回来也能开）

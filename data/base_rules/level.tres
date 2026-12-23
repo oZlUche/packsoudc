@@ -178,6 +178,13 @@ cards = {
 "qual": false,
 "role_text": "每实际失去一颗探索体力，最大生命和每秒回耐各增加5%／10%／15%。战内立即生效，战外留给下一战。"
 },
+"card_brutus_harden": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
+},
 "card_brutus_haul": {
 "character": "brutus",
 "kind": "explore",
@@ -226,13 +233,6 @@ cards = {
 "max": 5,
 "qual": false,
 "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
-},
-"card_brutus_harden": {
-"character": "brutus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
 },
 "card_brutus_recover": {
 "character": "brutus",
@@ -301,6 +301,23 @@ cards = {
 "card_carry": {
 "kind": "explore"
 },
+"card_collector_catalog": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
+"weight": 85
+},
+"card_collector_opening": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
+"weight": 95
+},
 "card_crit_chance": {
 "kind": "stat",
 "requires": "weapon"
@@ -346,26 +363,19 @@ cards = {
 "qual": false,
 "role_text": "近战和远程武器交替自主出手，后者的直接伤害每层提高10%。双标签或无类别武器中断。"
 },
-"card_marcus_formation": {
-"character": "marcus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
-},
-"card_marcus_relay": {
-"character": "marcus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
-},
 "card_marcus_fit": {
 "character": "marcus",
 "kind": "explore",
 "max": 5,
 "qual": false,
 "role_text": "连续自主发动不同武器，后者每层返还实付耐力的5%。"
+},
+"card_marcus_formation": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "不同武器连续成功自主出手，返还后一件实付耐力的25%，与磨合相加。"
 },
 "card_marcus_hold": {
 "character": "marcus",
@@ -381,6 +391,20 @@ cards = {
 "qual": false,
 "role_text": "武器、盾牌和防具在操练折算后每层减重百分之五，最多五层。"
 },
+"card_marcus_opening": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
+},
+"card_marcus_relay": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
+},
 "card_marcus_relay_rotation": {
 "after": "card_marcus_relay",
 "character": "marcus",
@@ -395,13 +419,6 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "每件武器本战首次自主发动后，每层提高基础每秒回耐的3%，最多计三件。"
-},
-"card_marcus_opening": {
-"character": "marcus",
-"kind": "explore",
-"max": 0,
-"qual": true,
-"role_text": "与军功牌共边的武器，首次等待统一至其中最短值，同刻按上、右、下、左顺序。后续冷却照旧。"
 },
 "card_marcus_steady": {
 "character": "marcus",

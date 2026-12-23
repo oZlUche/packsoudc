@@ -14,6 +14,8 @@ class_name BattleSim
 extends RefCounted
 
 const Toss = preload("res://core/battle/brutus_toss.gd")
+## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
+const Exhibit = preload("res://core/battle/exhibit_battle.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
@@ -114,6 +116,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var scrap_due := ScrapFire.next_due(ctx)
 	if scrap_due >= 0 and (best < 0 or scrap_due < best):
 		best = scrap_due
+	var exhibit_due := Exhibit.next_due(ctx)
+	if exhibit_due >= 0 and (best < 0 or exhibit_due < best):
+		best = exhibit_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
 		var clutch := RuleEngine.next_clutch(owner, ctx.now)
@@ -184,6 +189,10 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, "brutus_toss")
 			ctx.drain()
 		)
+		ctx.drain()
+
+	if _both_alive(ctx):
+		Exhibit.resolve_due(ctx)     # COLLECTOR-02
 		ctx.drain()
 
 	if _both_alive(ctx):

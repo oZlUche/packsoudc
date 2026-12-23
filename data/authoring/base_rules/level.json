@@ -1690,6 +1690,23 @@
       "qual": false,
       "max": 0,
       "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+    },
+    "card_collector_opening": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 95,
+      "role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。"
+    },
+    "card_collector_catalog": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 1,
+      "weight": 85,
+      "after": "card_collector_opening",
+      "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。"
     }
   }
 }
