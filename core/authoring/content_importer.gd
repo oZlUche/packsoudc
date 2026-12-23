@@ -3218,6 +3218,16 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 		var tk: ItemDef = ctx.items.get(def.boss_ticket, null)
 		if tk == null or not tk.is_ticket():
 			report.error("boss_ticket", "'%s' 不是券（得是带 ticket 标签的道具）" % def.boss_ticket)
+	for raw in def.map_drops:     # UNIQUE-01：专属掉落
+		if not ctx.items.is_empty() and not ctx.items.has(StringName(String(raw))):
+			report.error("map_drops", "找不到道具 '%s'" % raw)
+		var row = def.map_drops[raw]
+		if not (row is Dictionary):
+			report.error("map_drops.%s" % raw, "得是 {elite / core: 概率}")
+			continue
+		for k in row:
+			if String(k) not in ["elite", "core"] or float(row[k]) < 0.0 or float(row[k]) > 1.0:
+				report.error("map_drops.%s.%s" % [raw, k], "只认 elite / core，概率 0～1")
 	if def.carry_rule != &"" and not ctx.carry_rules.is_empty() and not ctx.carry_rules.has(def.carry_rule):
 		report.error("carry_rule", "找不到携带规则 '%s'（已知：%s）" % [def.carry_rule, ", ".join(ctx.carry_rules.keys())])
 	if def.encumbrance_rules != &"" and not ctx.encumbrance_rules.is_empty() and not ctx.encumbrance_rules.has(def.encumbrance_rules):

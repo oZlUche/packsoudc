@@ -137,5 +137,11 @@
     "glowcap",
     "mycelium_cord",
     "rootsilver_ore"
-  ]
+  ],
+  "map_drops": {
+    "false_scale": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

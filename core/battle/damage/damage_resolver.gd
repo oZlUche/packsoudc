@@ -86,6 +86,12 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		var streak := int(streak_attacker.streak_pct.get(packet.source_uid, 0)) if streak_attacker != null else 0
 		if streak > 0:
 			packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(streak)))
+	# UNIQUE-01【逆秤】：开战时超重多少，自己的直接伤害就加多少
+	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
+		var scale_attacker := _side_of(ctx, packet.source_side)
+		var heavy := int(scale_attacker.breakers.get(RuleBreakers.HEAVY, 0)) if scale_attacker != null else 0
+		if heavy > 0:
+			packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(heavy)))
 
 	var gated := victim.only_damage_type != &""     # 281：只受一种伤害的（寂灭的试炼）
 

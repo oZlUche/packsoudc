@@ -1225,8 +1225,11 @@ func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 	var baseline := effective_baseline()
 	var input := CompileInput.of(baseline, mods, rules)
 	# 129：负重减益（急速给每件参战道具，耐力回复 / 上限按基线折成真值给基线；不碰伤害）
+	var scale_on := encumbrance != null and RuleBreakers.active(board, RuleBreakers.SCALE) != null
 	if encumbrance != null:
 		var enc := encumbrance.combat_mods(encumbrance_level(), baseline)
+		if scale_on:     # UNIQUE-01【逆秤】
+			enc["baseline"] = RuleBreakers.keep_regen(enc["baseline"])
 		input.mods.append_array(enc["items"])
 		input.baseline_mods.append_array(enc["baseline"])
 	# 105：按件随机挑选的种子。一局之内只随步数变，所以拖动预估挑的和真打挑的是同一批
@@ -1268,6 +1271,8 @@ func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 		input.rules.append(hide)
 	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
 	var spec := BattleCompiler.compile(Mod08ItemHost.view_board(board, mod08) if board != null else board, input)
+	if scale_on and RuleBreakers.heavy_pct(carry_weight(), carry_capacity()) > 0:
+		spec.breakers[RuleBreakers.HEAVY] = RuleBreakers.heavy_pct(carry_weight(), carry_capacity())
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
@@ -2070,6 +2075,7 @@ func _wire_events() -> void:
 	events.carry_rule = carry_rule
 	events.bag_pool = bag_pool
 	events.boss_ticket = chapter.boss_ticket if chapter != null else &""     # 285
+	events.map_drops = chapter.map_drops if chapter != null else {}     # UNIQUE-01
 	events.difficulty_def = difficulty
 	events.enemy_hp_mult = enemy_hp_mult()
 	events.enemy_stamina_mult = enemy_stamina_mult()     # 454

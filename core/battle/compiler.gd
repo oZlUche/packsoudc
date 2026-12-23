@@ -217,6 +217,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	if not inp.wild:
+		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -481,7 +483,7 @@ static func _apply_adjacency(
 		if profile.has_grant():
 			var give := give_mult_of(board, uid)
 			var receivers := _lit_neighbors(
-				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith
+				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith, true
 			)
 			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
 				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
@@ -498,7 +500,7 @@ static func _apply_adjacency(
 		# 受益：点亮几个格，本物品就得几份
 		if not profile.receive_cells.is_empty():
 			var providers := _lit_neighbors(
-				board, holder, profile.receive_cells, profile.receive_filter, [] as Array[StringName], active_faith
+				board, holder, profile.receive_cells, profile.receive_filter, [] as Array[StringName], active_faith, true
 			)
 			if profile.has_receive():
 				for other in providers:
@@ -698,13 +700,15 @@ static func _link(links: Dictionary, a: int, b: int) -> void:
 ## 去重直接来自「一件物品最多只能填另一件的一个格」这条规则：一件物品压住多个标记格
 ## 也只算一次。正因为是去重计数而不是匹配，结果才与遍历顺序无关。
 ## 排序只为调试时可读，对结果无影响。
+## [param bridge]（UNIQUE-01）：增益 / 受益格把【搭桥镜】连上的也算进来，过滤条件照查；装载格不算
 static func _lit_neighbors(
 	board: GridInventory,
 	holder: ItemInstance,
 	marker_cells: Array[Vector2i],
 	filter: Array[StringName],
 	filter_all: Array[StringName] = [],
-	p_active: StringName = &"?"
+	p_active: StringName = &"?",
+	bridge: bool = false
 ) -> Array[int]:
 	var found: Array[int] = []
 	if holder.def.shape == null:
@@ -712,8 +716,12 @@ static func _lit_neighbors(
 
 	var seen := {}
 	var active: StringName = p_active     # `?` = 还没查过（界面路径：读棋盘上记着的选择）
+	var near: Array[int] = []
 	for cell in holder.absolute_cells(marker_cells):
-		var other := board.cell_uid(cell)
+		near.append(board.cell_uid(cell))
+	if bridge:
+		near.append_array(RuleBreakers.bridged(board, holder, marker_cells))
+	for other in near:
 		if other == GridInventory.EMPTY_UID or other == holder.uid or seen.has(other):
 			continue
 		var other_inst := board.get_item(other)
