@@ -1,5 +1,5 @@
 ## QA-Faithless-Choice（P07-1T 演练窗）：按真实按键走一遍讨个价，每一按前后对照钱包、物品、偷袭余次和这一场的身份；
-## 陶俑上托盘：讨个价能按、写「少付 5 金」；开了再加毛皮：足额，自动关并提示、键灰、不扣；拿回毛皮不自动开；
+## 陶俑上托盘：讨个价能按、写「少付 3 金」；开了再加毛皮：足额，自动关并提示、键灰、不扣；拿回毛皮不自动开；
 ## 再开、付钱：只扣 1 次偷袭；成交后旧付钱键再按不动账；中英大号下付钱那一行滚进右栏可见处；已选的托盘件、牌签用浅字；
 ## 选牌：牌名、预览和「就选它 / 取消」一起滚进左栏可见处，不自动确认；取消回原牌原位置；换选另一张同样。
 extends RefCounted
@@ -35,7 +35,7 @@ static func _to_ransom(w: P07FaithlessChoiceWindow) -> void:
 
 
 static func frame_qa_haggle_keys(t: TestCase, root: Window) -> void:
-	t.begin("QA-Faithless-Choice · 演练窗实按：陶俑上托盘能讨价、写少付 5；加毛皮足额自动关、提示、键灰、不扣；拿回不自动开；再开付钱只扣 1 次；旧付钱键不动账；已选托盘件浅字")
+	t.begin("QA-Faithless-Choice · 演练窗实按：陶俑上托盘能讨价、写少付 3；加毛皮足额自动关、提示、键灰、不扣；拿回不自动开；再开付钱只扣 1 次；旧付钱键不动账；已选托盘件浅字")
 	var keep_lang := UiText.lang
 	var src := TOOL.make_sample()
 	if src == null:
@@ -51,8 +51,8 @@ static func frame_qa_haggle_keys(t: TestCase, root: Window) -> void:
 		var figure := _uid(w, 1)
 		var fur := _uid(w, 2)
 		(w.tray_keys[figure] as Button).pressed.emit()
-		t.check(not w.haggle_key.disabled and w.report_text().contains(W.tx("e_haggle_save") % 5) and int(w.plan.current_quote()["due"]) == 5,
-			"%s：陶俑上托盘：应付 5，讨个价键能按，写「%s」" % [lang, W.tx("e_haggle_save") % 5])
+		t.check(not w.haggle_key.disabled and w.report_text().contains(W.tx("e_haggle_save") % 3) and int(w.plan.current_quote()["due"]) == 3,
+			"%s：陶俑上托盘：应付 3，讨个价键能按，写「%s」" % [lang, W.tx("e_haggle_save") % 3])
 		t.eq(_books(w), b, "%s：放上托盘不动账" % lang)
 		t.eq((w.tray_keys[figure] as StoneChip)._colors["on"], W.INK, "%s：已选的托盘件用浅字" % lang)
 		w.haggle_key.pressed.emit()
@@ -64,7 +64,7 @@ static func frame_qa_haggle_keys(t: TestCase, root: Window) -> void:
 			"%s：再放毛皮：已抵足，讨个价自动关、键灰不按下；原因「%s」只在状态行写一次" % [lang, W.tx("h_covered")])
 		t.eq(_books(w), b, "%s：足额自动关不动账" % lang)
 		(w.tray_keys[fur] as Button).pressed.emit()
-		t.check(not w.plan.haggle_on and not w.haggle_key.disabled and w.flash == "" and w.report_text().contains(W.tx("e_haggle_save") % 5),
+		t.check(not w.plan.haggle_on and not w.haggle_key.disabled and w.flash == "" and w.report_text().contains(W.tx("e_haggle_save") % 3),
 			"%s：拿回毛皮：讨个价不自动开，键又能按" % lang)
 		t.eq(_books(w), b, "%s：拿回不动账" % lang)
 		w.haggle_key.pressed.emit()

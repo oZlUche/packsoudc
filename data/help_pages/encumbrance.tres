@@ -29,6 +29,6 @@ Above {load:1} times your limit, you become {b}Burdened{/b}. Stamina recovery fa
 
 Above {load:2} times your limit, you're {b}Overloaded{/b}. Stamina recovery falls by {load:regen2}% instead.
 
-Above {load:3} times your limit, you're {b}Immobile{/b}. The {load:regen3}% recovery penalty still applies. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
+Above {load:3} times your limit, you're {b}Immobile{/b}. The {load:regen2}% recovery penalty still applies. Countdown cost per step: ×{load:step}, including teleports. Waiting costs the usual amount."
 }
 related = Array[String](["bags", "staging_zone", "stamina_and_cooldown", "haste", "tech_tree"])

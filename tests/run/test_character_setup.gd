@@ -68,7 +68,8 @@ static func run_character_pipeline(t: TestCase) -> void:
 	t.eq(ctx.characters.has(&"probe"), true, "登记进了上下文")
 
 	var bagless := _import({"id": "x", "starting_bags": []}, ctx)
-	t.check(bagless.ok() and bagless.warnings.any(func(w: Dictionary) -> bool: return String(w.get("path", "")).contains("starting_bags")), "没有初始包也没有借件：放行但提醒（园丁自带背包）")
+	t.check(not bagless.ok(), "没有初始包、没有借件，也没写自备行装：报错")
+	t.check(_import({"id": "x", "starting_bags": [], "own_gear": true}, ctx).ok(), "写明自备行装（园丁）：放行")
 	t.check(not _import({"id": "x", "starting_bags": ["knife"]}, ctx).ok(), "初始包不是包报错")
 	t.check(not _import({"id": "x", "starting_bags": ["no_such_bag"]}, ctx).ok(), "找不到的包报错")
 	t.check(_import({"id": "x", "starting_bags": ["no_such_bag"]}, ContentImporter.Context.new()).ok(), "单独导（上下文空）不对着道具查")
@@ -268,11 +269,8 @@ static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id:
 	flow.use_slot(1)
 	var chapter := flow.chapter_of(&"slice_ruins" if profile == SliceProfile.SLICE else &"free_mode")
 	var label := "%s / %s" % [chapter.id, id]
-	var expect: Array[CharacterDef] = []
-	for c in flow.characters:
-		if c.id != &"gardener":
-			expect.append(c)
-	t.eq(flow.characters_for(chapter), expect, label + " 空档已开放全部角色（园丁除外）")
+	var expect := flow.characters     # 测试版连园丁的苗圃解锁一并放开（#3019）
+	t.eq(flow.characters_for(chapter), expect, label + " 空档已开放全部角色")
 	t.check(not flow.tutorial_allows(chapter), label + " 不解锁地图")
 	t.check(flow.start_new_game(), label + " 新建存档")
 	t.eq(flow.run.character_id, &"brutus", label + " 序章角色不变")
@@ -285,7 +283,7 @@ static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id:
 	flow.new_run()
 	var setup = game.base()
 	t.eq(setup.chapter(), chapter, label + " 进入选人页")
-	t.eq(setup._characters, expect, label + " 选人名单完整（园丁除外）")
+	t.eq(setup._characters, expect, label + " 选人名单完整")
 	t.is_null(setup._char_box.find_child("RosterNote", false, false), label + " 不显示限选提示")
 	var index: int = setup._characters.find(flow.character_of(id))
 	t.check(index >= 0, label + " 有角色按钮")

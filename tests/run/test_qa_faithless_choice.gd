@@ -1,6 +1,6 @@
 ## QA-Faithless-Choice（P07-1T 演练）：讨个价只在真能少付金币时能开、成交才扣 1 次偷袭。
 ## 对照同一托盘、同一谈判状态下开与不开的应付：省 5 金能开、只扣一次；托盘（加谈判）足额、刚好足额、40% 取整为零都开不了、
-## 不扣；先开再加件到足额自动关，再拿回一件不自动开；读档带旧开关、换物、撤回、不求饶、旧回调、次数变化、同价先后与重放；
+## 不扣；先开再加件到足额自动关，再拿回一件不自动开；读档带旧开关、换物、撤回、不求饶、旧回调、次数变化、先后与重放（现在的价没有同价的两件，同价先后不在这里核）；
 ## 每一步前后对照钱包、物品、余次和这一场的身份。
 extends RefCounted
 
@@ -39,26 +39,26 @@ static func _price(s: P07FaithlessChoice, p: int) -> void:
 
 
 static func run_saving(t: TestCase) -> void:
-	t.begin("QA-Faithless-Choice · 讨个价按实际少付：应付 5 → 0 能开、只扣一次；足额、刚好足额、取整为零开不了、成交不扣")
+	t.begin("QA-Faithless-Choice · 讨个价按实际少付：应付 3 → 0 能开、只扣一次；足额、刚好足额、取整为零开不了、成交不扣")
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
 		return
-	# 1. 原价 30，陶俑 18 + 谈判多抵 7 = 25，应付 5；讨个价后 0，只省 5
+	# 1. 原价 30，陶俑 20 + 谈判多抵 7 = 27，应付 3；讨个价后 0，只省 3（贵重品按面值加 12% 手续费后的价）
 	var s := _ready(src, [F.NEG, F.HAGGLE])
 	var figure := _uid(s, 1)
 	var fur := _uid(s, 2)
-	t.eq([int(s.event["base"]), s.run.events.ransom_value_of(s.run.board.get_item(figure)), s.run.events.ransom_value_of(s.run.board.get_item(fur))], [30, 18, 18], "样例：原价 30，陶俑、毛皮各 18")
+	t.eq([int(s.event["base"]), s.run.events.ransom_value_of(s.run.board.get_item(figure)), s.run.events.ransom_value_of(s.run.board.get_item(fur))], [30, 20, 18], "样例：原价 30，陶俑 20、毛皮 18")
 	s.put(figure)
-	t.eq([s.haggle_why(), s.haggle_saving(), int(s.current_quote()["due"])], ["", 5, 5], "陶俑上托盘：应付 5，讨个价能开，省 5")
+	t.eq([s.haggle_why(), s.haggle_saving(), int(s.current_quote()["due"])], ["", 3, 3], "陶俑上托盘：应付 3，讨个价能开，省 3")
 	t.eq(s.set_haggle(true), "", "开讨个价")
-	t.eq([int(s.current_quote()["due"]), int(s.current_quote()["over"])], [0, 7], "开了：应付 0，多出 7 不找零")
+	t.eq([int(s.current_quote()["due"]), int(s.current_quote()["over"])], [0, 9], "开了：应付 0，多出 9 不找零")
 	var b := _books(s)
 	var got := s.pay()
 	var a := _books(s)
-	t.eq([got["reason"], got["saved"], a["coins"], a["ambush"], a["goods"]], ["", 5, b["coins"], int(b["ambush"]) - 1, [true, false, true]], "成交：不补金，只扣 1 次偷袭，陶俑交出，只省 5")
+	t.eq([got["reason"], got["saved"], a["coins"], a["ambush"], a["goods"]], ["", 3, b["coins"], int(b["ambush"]) - 1, [true, false, true]], "成交：不补金，只扣 1 次偷袭，陶俑交出，只省 3")
 	t.check((a["haggled"] as Array).has(b["event"]) and (a["paid"] as Array).has(b["event"]), "记在这一场（%s）" % b["event"])
-	# 2. 两件各 18 已足额：开不了、成交不扣
+	# 2. 两件 20、18 已足额：开不了、成交不扣
 	s = _ready(src, [F.NEG, F.HAGGLE])
 	s.put(_uid(s, 1))
 	s.put(_uid(s, 2))
@@ -71,15 +71,15 @@ static func run_saving(t: TestCase) -> void:
 	s = _ready(src, [F.HAGGLE])
 	s.put(_uid(s, 1))
 	s.put(_uid(s, 2))
-	t.eq([int(s.current_quote()["neg_extra"]), s.haggle_why()], [0, F.H_COVERED], "没有谈判，两件 36 ≥ 30：已抵足")
+	t.eq([int(s.current_quote()["neg_extra"]), s.haggle_why()], [0, F.H_COVERED], "没有谈判，两件 38 ≥ 30：已抵足")
 	b = _books(s)
 	s.pay()
 	t.eq(_books(s)["ambush"], b["ambush"], "没有谈判、足额成交：偷袭不扣")
-	# 4. 谈判后刚好足额（构造原价 23：陶俑 18 + 谈判 5 = 23）
+	# 4. 谈判后刚好足额（构造原价 26：陶俑 20 + 谈判 6 = 26）
 	s = _ready(src, [F.NEG, F.HAGGLE])
-	_price(s, 23)
+	_price(s, 26)
 	s.put(_uid(s, 1))
-	t.eq([int(s.current_quote()["neg_extra"]), int(s.current_quote()["due"]), int(s.current_quote()["over"]), s.haggle_why()], [5, 0, 0, F.H_COVERED], "原价 23：谈判后刚好足额，开不了")
+	t.eq([int(s.current_quote()["neg_extra"]), int(s.current_quote()["due"]), int(s.current_quote()["over"]), s.haggle_why()], [6, 0, 0, F.H_COVERED], "原价 26：谈判后刚好足额，开不了")
 	b = _books(s)
 	s.pay()
 	t.eq([_books(s)["coins"], _books(s)["ambush"]], [b["coins"], b["ambush"]], "刚好足额成交：不补金、不扣")
@@ -122,7 +122,7 @@ static func run_switch(t: TestCase) -> void:
 	s.put(fur)
 	t.eq([s.haggle_on, s.haggle_why()], [false, F.H_COVERED], "再放毛皮：足额，讨个价自己关了")
 	s.take_back(fur)
-	t.eq([s.haggle_on, s.haggle_why(), s.haggle_saving()], [false, "", 5], "拿回毛皮：又欠 5，讨个价能开但不自己开")
+	t.eq([s.haggle_on, s.haggle_why(), s.haggle_saving()], [false, "", 3], "拿回毛皮：又欠 3，讨个价能开但不自己开")
 	t.eq([s.set_haggle(true), s.haggle_on], ["", true], "手动再开")
 	# 撤回
 	s.set_haggle(false)
@@ -166,7 +166,7 @@ static func run_switch(t: TestCase) -> void:
 
 
 static func run_order(t: TestCase) -> void:
-	t.begin("QA-Faithless-Choice · 同价先后与重放：谈判按先放的那件；拿下再放排到最后；同样的操作两遍结果一样")
+	t.begin("QA-Faithless-Choice · 先后与重放：谈判按更贵的陶俑，和放的先后无关；拿下再放排到最后；同样的操作两遍结果一样")
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
@@ -176,13 +176,13 @@ static func run_order(t: TestCase) -> void:
 	var fur := _uid(s, 2)
 	s.put(figure)
 	s.put(fur)
-	t.eq(s.neg_item(), figure, "同价：先放的陶俑")
+	t.eq(s.neg_item(), figure, "谈判按更贵的陶俑")
 	s.take_back(figure)
 	s.put(figure)
-	t.eq([s.tray, s.neg_item()], [[fur, figure], fur], "陶俑拿下再放：排到最后，谈判改按毛皮")
+	t.eq([s.tray, s.neg_item()], [[fur, figure], figure], "陶俑拿下再放：排到最后，谈判仍按更贵的陶俑")
 	var d := s.save()
 	s.load_save(d)
-	t.eq([s.tray, s.neg_item()], [[fur, figure], fur], "读回来顺序不变")
+	t.eq([s.tray, s.neg_item()], [[fur, figure], figure], "读回来顺序不变")
 	s.close()
 	var runs: Array = []
 	for i in 2:
