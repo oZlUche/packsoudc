@@ -91,6 +91,9 @@ static func _check(g: MapGraph, rows: int, bridges: int) -> String:
 		return "层数 %d" % (top + 1)
 	if bridge_count != bridges:
 		return "冰桥 %d 座（该 %d）" % [bridge_count, bridges]
+	for r in range(2, rows - 1):
+		if (g.layout_meta["cells"][r] as Array).has(RIVER) and (g.layout_meta["cells"][r - 1] as Array).has(RIVER):
+			return "第 %d、%d 层的冰桥贴着" % [r - 1, r]
 	if groves < 1:
 		return "林岸没有林地"
 	for e in g.edges:
@@ -274,3 +277,24 @@ static func run_extracts_in_run(t: TestCase) -> void:
 		t.eq(n_ex, 2, "%s 两处撤离" % sid)
 		r.dispose()
 	S.cleanup(SLOT)
+
+
+static func run_river_gap(t: TestCase) -> void:
+	t.begin("MAP05-A 画图时河道留空：没有桥的层断成两根横线，有桥的层和首尾两层是一整根；预览照旧用圆角矩形框")
+	var g := _chapter().map_source.resolve(5, &"large")
+	var lay := MapLayout.for_graph(g) as LatticeMapLayout
+	t.not_null(lay, "两岸图用格阵布局")
+	if lay == null:
+		return
+	var rect := Rect2(Vector2.ZERO, lay.canvas_size(g))
+	for r in LatticeMapLayout.rows_of(g):
+		var has_river := (g.layout_meta["cells"][r] as Array).has(RIVER)
+		var lines := lay.row_lines(g, rect, r)
+		t.eq(lines.size(), 1 if has_river else 2, "第 %d 层横线数" % r)
+		var x := lay.cell_pos(g, rect, r, RIVER).x
+		if lines.size() == 2:
+			t.check(lines[0][1].x < x and lines[1][0].x > x, "第 %d 层河道空着" % r)
+	var tower := (load("res://data/chapters/sunken_mine.tres") as ChapterDef).map_source.resolve(5)
+	var other := MapLayout.for_graph(tower) as LatticeMapLayout
+	t.eq(other.row_lines(tower, rect, 1), [other.row_segment(tower, rect, 1)], "别的格阵图横线不变")
+	t.eq(lay.preview_shape(), other.preview_shape(), "预览框和别的格阵图一样")
