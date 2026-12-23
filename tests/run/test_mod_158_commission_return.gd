@@ -104,7 +104,7 @@ static func run_paused(t: TestCase) -> void:
 		return
 	t.check(f.run.set_module_enabled(CommissionModule.ID, false), "暂停委托模块")
 	var st := R.status(f)
-	t.check(bool(st["paused"]) and bool(st["merge_on"]), "暂停 ≠ 汇入关")
+	t.check(bool(st["paused"]) and bool(st["merge_on"]), "暂停 不等于 汇入关")
 	var p := R.preview(f, true)
 	t.eq(String(p["why"]), "", "暂停：照样预演")
 	t.eq(p["faith_rows"], [], "暂停：不补奉神")
