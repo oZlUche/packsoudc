@@ -129,4 +129,4 @@ static func run_real(t: TestCase) -> void:
 					inexact.append("%s:%s" % [id, num["frag"]])
 	t.check(n > 0 and parts["grant"] + parts["receive"] + parts["feed"] > 0, "有邻接的道具 %d 件；增益 %d、受益 %d、供给 %d" % [n, parts["grant"], parts["receive"], parts["feed"]])
 	t.eq(issues.keys(), [], "中英都无主语 / 条件 / 数量 / 符号 / 行数问题")
-	t.check(true, "取整显示（只记）%d 条：%s；只有受益格没有效果：%s" % [inexact.size(), str(inexact.slice(0, 6)), str(no_effect)])
+	print("  · " + "取整显示（只记）%d 条：%s；只有受益格没有效果：%s" % [inexact.size(), str(inexact.slice(0, 6)), str(no_effect)])
