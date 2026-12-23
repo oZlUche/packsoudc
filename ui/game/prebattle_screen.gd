@@ -302,10 +302,16 @@ func open(payload: Dictionary) -> void:
 	mirror.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(mirror)
 	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
-	if _ten_note != null:
-		col.add_child(_ten_note)
 	_ten_peek = P07AndreusTenPeek.for_page(flow)     # ANDREUS-02 识货：偷之前看见下一手
-	if _ten_peek != null:
+	if _ten_note != null and _ten_peek != null:     # 两块并排：不多占一行，页面不长高
+		var pair := _hbox(10)
+		pair.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		pair.add_child(_ten_note)
+		pair.add_child(_ten_peek)
+		col.add_child(pair)
+	elif _ten_note != null:
+		col.add_child(_ten_note)
+	elif _ten_peek != null:
 		col.add_child(_ten_peek)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:

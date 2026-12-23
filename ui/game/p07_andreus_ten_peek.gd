@@ -21,6 +21,7 @@ func _init(flow: GameFlow, d: Dictionary) -> void:
 	theme_type_variation = UiTheme.PANEL_HUD_WELL
 	UiTheme.apply_tone(self, UiTheme.PANEL_HUD_WELL)
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var box := UiTheme.vbox(2)
 	add_child(box)
 	var items: Array = d["items"]
