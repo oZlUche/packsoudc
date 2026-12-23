@@ -367,7 +367,7 @@ func slot_now() -> Dictionary:
 	if why == "":
 		var any := false
 		for cid in card_ids():
-			if wired(cid) and has_system(run, cid) and not record.chosen.has(cid):
+			if playable(cid) and has_system(run, cid) and not record.chosen.has(cid):
 				any = true
 		if not any:
 			why = S_ALL_TAKEN
@@ -386,7 +386,7 @@ func card_rows() -> Array[Dictionary]:
 			row["state"] = C_HIDDEN
 		elif record.chosen.has(cid):
 			row["state"] = C_TAKEN
-		elif not wired(cid):
+		elif not playable(cid):
 			row["state"] = C_RULES
 			row["why"] = _waiting(cid)
 		elif not bool(st["open"]):
@@ -398,9 +398,14 @@ func card_rows() -> Array[Dictionary]:
 	return out
 
 
-## A condition a rules-only card is missing right now ("" = none)
+## Can this practice settle [param cid] (a practice that wires more cards says so here)
+func playable(cid: String) -> bool:
+	return wired(cid)
+
+
+## A condition a card is missing right now ("" = none). 01S3 (the 2026-12-16 version) spends no ambush use
 func _waiting(cid: String) -> String:
-	if cid in ["01S1", "01S2", "01S3"] and ambush_left() <= 0:
+	if cid in ["01S1", "01S2"] and ambush_left() <= 0:
 		return H_NO_AMBUSH
 	return ""
 
