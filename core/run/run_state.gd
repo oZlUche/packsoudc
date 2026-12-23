@@ -304,7 +304,7 @@ var phase: int = Phase.PICK_SPAWN
 var end_reason: StringName = &""
 ## 087：核心点的 BOSS 打倒了（作者定：收完战利品直接撤离结算，[method extract_after_boss]）。跟存档
 var boss_cleared: bool = false
-## ROLE-MERCHANT-01：行商付钱与首领交涉过关（[MerchantRoute]）。同样开下一张主图、直接撤离；不算击杀、不发首领掉落与券、不推进难度。跟存档，没有不写键
+## ROLE-MERCHANT-01：行商付钱与首领谈判过关（[MerchantRoute]）。同样开下一张主图、直接撤离；不算击杀、不发首领掉落与券、不推进难度。跟存档，没有不写键
 var core_negotiated: bool = false
 ## 等着拾取的容器（尸体 / 搜索收获）；null = 没有
 var pending_loot: GridInventory = null

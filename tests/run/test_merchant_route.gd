@@ -1,4 +1,4 @@
-## ROLE-MERCHANT-01 行商：零本金跑单、绕行、打发猎手、交涉过关；带大钱不能直接过；丢货 / 放弃 / 读档不重复领
+## ROLE-MERCHANT-01 行商：零本金跑单、绕行、打发猎手、谈判过关；带大钱不能直接过；丢货 / 放弃 / 读档不重复领
 extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
@@ -11,12 +11,17 @@ static func _merchant() -> CharacterDef:
 
 
 ## 废墟、正式出征入口、行商、带 [param funds] 金；站上第一个出生点
-static func _depart(t: TestCase, funds: int = 0, seed_: int = 7) -> GameFlow:
+static func _depart(t: TestCase, funds: int = 0, seed_: int = 7, diff := &"") -> GameFlow:
 	var content := TestSupport.load_content("free_mode", ["characters", "events", "loadouts", "hunter_defs", "difficulties"])
 	var flow := Support.flow(content, PREFIX)
 	flow.meta.chapter_extractions[String(R.CHAPTER)] = 1     # 【构造】已在废墟撤离过一次 = 行商已解锁
 	flow.meta.funds = maxi(flow.meta.funds, funds)
-	var rs := flow.begin(content.chapter, null, seed_, [] as Array[int], _merchant(), [], null, &"", 0, -1, funds)
+	var dd: DifficultyDef = null     # 猎手跟着难度的机制来
+	for d: DifficultyDef in content.difficulties:
+		if d.id == diff:
+			dd = d
+			flow.meta.grant_unlock(d.requires_unlock)     # 【构造】这一档已解锁
+	var rs := flow.begin(content.chapter, null, seed_, [] as Array[int], _merchant(), [], dd, &"", 0, -1, funds)
 	t.not_null(rs, "从出征入口以行商开局")
 	if rs == null:
 		return null
@@ -75,7 +80,7 @@ static func run_unlock(t: TestCase) -> void:
 
 
 static func run_zero_capital(t: TestCase) -> void:
-	t.begin("行商 · 零本金一场不打：两单各 35、打发猎手 10，净收益 60，付 50 交涉过关、直接撤离；开下一张主图，不算击杀、不发券、不推进难度")
+	t.begin("行商 · 零本金一场不打：两单各 35、打发猎手 10，净收益 60，付 50 谈判过关、直接撤离；开下一张主图，不算击杀、不发券、不推进难度")
 	var flow := _depart(t, 0)
 	if flow == null:
 		return
@@ -104,15 +109,15 @@ static func run_zero_capital(t: TestCase) -> void:
 	rs.events.pause_before_battle = true
 	rs.relocate(MoveIntent.teleport(rs.travel.current_id, core, 0))
 	t.eq(String(rs.events.pending_battle.get("type", "")), "core", "站到首领面前，等着开打")
-	t.eq(R.pass_reason(rs), "", "净收益满 40、现钱够 50：能交涉")
+	t.eq(R.pass_reason(rs), "", "净收益满 40、现钱够 50：能谈判")
 	var before_unlocks := flow.meta.unlocks.duplicate()
-	t.eq(flow.merchant_pass(), "", "交涉过关")
+	t.eq(flow.merchant_pass(), "", "谈判过关")
 	t.eq(rs.wallet.balance, 10, "付 50 后剩 10")
-	t.check(rs.core_negotiated and not rs.boss_cleared, "记成交涉过关，不算击败首领")
+	t.check(rs.core_negotiated and not rs.boss_cleared, "记成谈判过关，不算击败首领")
 	t.check(flow.result != null and flow.result.is_extracted(), "付完直接撤离结算")
 	if flow.result == null:
 		return
-	t.eq(flow.result.reason, &"negotiated", "结算原因：交涉")
+	t.eq(flow.result.reason, &"negotiated", "结算原因：谈判")
 	t.check(flow.meta.core_clears.has(R.CHAPTER), "废墟算首胜：开下一张主图")
 	t.check(flow.meta.unlocks.has(&"main:clockwork_hourglass") or flow.meta.pending_maps.has(&"clockwork_hourglass"), "机关沙漏开了")
 	t.eq(flow.meta.boss_kills, 0, "不记首领击杀")
@@ -134,7 +139,7 @@ static func run_rich_no_trade(t: TestCase) -> void:
 	var core := _core_id(rs)
 	rs.events.pause_before_battle = true
 	rs.relocate(MoveIntent.teleport(rs.travel.current_id, core, 0))
-	t.eq(R.pass_reason(rs), R.X_PROFIT, "净收益 0：不能交涉")
+	t.eq(R.pass_reason(rs), R.X_PROFIT, "净收益 0：不能谈判")
 	t.check(flow.merchant_pass() != "" and not rs.core_negotiated and rs.wallet.balance == 1000, "按了也不扣钱、不过关")
 	rs.dispose()
 	Support.cleanup(PREFIX)
@@ -203,7 +208,7 @@ static func run_detour(t: TestCase) -> void:
 
 static func run_hunter(t: TestCase) -> void:
 	t.begin("行商 · 猎手面前多两项：付 10 金 / 交一件普通货物打发（算逃掉、猎手歇几步）；付不起的那项锁着")
-	var flow := _depart(t, 30)
+	var flow := _depart(t, 30, 7, &"ascension_3")
 	if flow == null:
 		return
 	var rs := flow.run
@@ -238,7 +243,7 @@ static func run_hunter(t: TestCase) -> void:
 
 
 static func run_save_load(t: TestCase) -> void:
-	t.begin("行商 · 读档：交过的单不再付；运输单账、交涉记号读回")
+	t.begin("行商 · 读档：交过的单不再付；运输单账、谈判记号读回")
 	var flow := _depart(t, 0)
 	if flow == null:
 		return
@@ -258,7 +263,7 @@ static func run_save_load(t: TestCase) -> void:
 	t.eq(back.wallet.balance, 35, "同一个点再结一次：不重复付")
 	back.core_negotiated = true
 	var again := RunState.from_dict(back.to_dict(), c.chapter, c.items, c.enemies, c.sets)
-	t.check(again != null and again.core_negotiated, "交涉记号读回")
-	t.check(not rs.to_dict().has("core_negotiated"), "没交涉：不写键")
+	t.check(again != null and again.core_negotiated, "谈判记号读回")
+	t.check(not rs.to_dict().has("core_negotiated"), "没谈判：不写键")
 	rs.dispose()
 	Support.cleanup(PREFIX)

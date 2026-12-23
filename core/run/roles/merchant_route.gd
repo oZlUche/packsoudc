@@ -5,7 +5,7 @@
 ##   当场开下一单（货放在交货点的地上），最多 4 单。货没了 / 放弃这单 = 这单作废，下一单在当时站的点开。
 ## - 绕行：普通战斗多花 1 行动钟、精英多花 2；人留在点上，敌人还在（这一场清掉，点不算打过）。
 ## - 打发猎手：付 10 金，或交一件普通货物（背包里最便宜的白、绿普通道具）；猎手歇几步，像逃掉一样。
-## - 交涉过关：站在首领面前，本图净收益（钱包 − 出发时带的钱）满 40 且现钱够 50，付 50 = 交涉过关：
+## - 谈判过关：站在首领面前，本图净收益（钱包 − 出发时带的钱）满 40 且现钱够 50，付 50 = 谈判过关：
 ##   开下一张主图，不发首领掉落、击杀数、击败券，也不推进难度；付完直接撤离结算。
 ## 账本放在 `map.layout_meta[KEY]`（随地图存读），不另开存档键
 class_name MerchantRoute
@@ -57,14 +57,14 @@ const TEXT := {
 	"profit": {"zh": "本图净收益 %d", "en": "Net earnings here: %d"},
 	"detour": {"zh": "绕行（多花 %d 时间）", "en": "Go around (+%d time)"},
 	"detour_tip": {"zh": "这一场不打，敌人留在原地。", "en": "Skip this fight; the foe stays."},
-	"pass": {"zh": "交涉过关（付 %d 金）", "en": "Pay to pass (%d coins)"},
-	"pass_tip": {"zh": "本图净收益满 %d 才能交涉；不拿首领的战利品。", "en": "Needs %d net earnings on this map; no boss spoils."},
+	"pass": {"zh": "谈判过关（付 %d 金）", "en": "Pay to pass (%d coins)"},
+	"pass_tip": {"zh": "本图净收益满 %d 才能谈判；不拿首领的战利品。", "en": "Needs %d net earnings on this map; no boss spoils."},
 	"bribe_coin": {"zh": "付 %d 金打发", "en": "Pay %d coins to send it off"},
 	"bribe_goods": {"zh": "交一件普通货物打发", "en": "Hand over ordinary goods to send it off"},
 	X_NOT_MERCHANT: {"zh": "只有行商能这样做。", "en": "Only the merchant can do this."},
 	X_NO_BATTLE: {"zh": "现在没有要打的仗。", "en": "There is no fight now."},
 	X_NOT_DETOUR: {"zh": "这一场绕不开。", "en": "This fight can't be avoided."},
-	X_NOT_CORE: {"zh": "只有首领面前能交涉。", "en": "Only the boss can be paid off."},
+	X_NOT_CORE: {"zh": "只有首领面前能谈判。", "en": "Only the boss can be paid off."},
 	X_PROFIT: {"zh": "本图净收益不到 %d。", "en": "Net earnings here are below %d."},
 	X_FUNDS: {"zh": "钱不够。", "en": "Not enough coins."},
 	X_NO_GOODS: {"zh": "没有能交出的普通货物。", "en": "No ordinary goods to hand over."},
@@ -259,7 +259,7 @@ static func profit(run: RunState) -> int:
 #endregion
 
 
-#region 绕行与交涉
+#region 绕行与谈判
 ## 战前屏「绕行」能不能按：空串 = 能
 static func detour_reason(run: RunState) -> String:
 	if not is_merchant(run):
@@ -292,7 +292,7 @@ static func detour(run: RunState) -> String:
 	return ""
 
 
-## 首领面前「交涉过关」能不能按：空串 = 能
+## 首领面前「谈判过关」能不能按：空串 = 能
 static func pass_reason(run: RunState) -> String:
 	if not is_merchant(run) or state(run).is_empty():
 		return X_NOT_MERCHANT
@@ -312,7 +312,7 @@ static func reason_text(why: String) -> String:
 	return tx(why) % PASS_PROFIT if why == X_PROFIT else tx(why)
 
 
-## 交涉过关：付钱、这一场清掉、记「交涉过关」（[member RunState.core_negotiated]）。返回原因（空 = 过了）
+## 谈判过关：付钱、这一场清掉、记「谈判过关」（[member RunState.core_negotiated]）。返回原因（空 = 过了）
 static func pass_core(run: RunState) -> String:
 	var why := pass_reason(run)
 	if why != "":

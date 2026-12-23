@@ -154,7 +154,7 @@ func open(payload: Dictionary) -> void:
 		_slip_btn = _button("", func(): slip_battle(), 14)
 		_slip_btn.tooltip_text = slip.describe()
 		buttons.add_child(_slip_btn)
-	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「交涉过关」（不够条件灰着、写原因）
+	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「谈判过关」（不够条件灰着、写原因）
 	if MerchantRoute.is_merchant(flow.run):
 		if MerchantRoute.detour_reason(flow.run) == "":
 			_detour_btn = _button(MerchantRoute.tx("detour") % MerchantRoute.detour_cost(flow.run), func(): detour(), 14)
@@ -325,7 +325,7 @@ func ambush_button() -> Button:
 
 
 ## 136：按「溜走」。返回空串 = 溜了
-## ROLE-MERCHANT-01：行商的「绕行」「交涉过关」键（没有 = null）
+## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
 var _detour_btn: Button = null
 var _pass_btn: Button = null
 
@@ -349,7 +349,7 @@ func detour() -> String:
 	return why
 
 
-## ROLE-MERCHANT-01：按「交涉过关」。返回空串 = 过了
+## ROLE-MERCHANT-01：按「谈判过关」。返回空串 = 过了
 func pass_core() -> String:
 	if _pass_btn == null or _pass_btn.disabled:
 		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run))
