@@ -2668,6 +2668,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
 		state.loft_learned = meta != null and meta.loft_learned
+		state.ice_road_learned = meta != null and meta.ice_road_learned
 		state.pick_spawn(spawn_id)
 	var before := meta.to_dict()
 	var note_count := _notes.size()
@@ -3399,6 +3400,8 @@ func _settle_run() -> void:
 			meta.library_learned = true
 		if run != null and run.loft.get("entered", false):
 			meta.loft_learned = true     # HIDDEN-02
+		if run != null and run.ice_road.get("entered", false):
+			meta.ice_road_learned = true     # HIDDEN-03
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -3683,6 +3686,28 @@ func loft_do(act: StringName, arg: int = 0) -> bool:
 		return false
 	save()
 	if act in [&"take", &"depart"]:
+		_flush()
+	return true
+
+
+## HIDDEN-03 冰下的路：下去、往前走、烤箱子（[param arg] = 烧哪一件的 uid）、上岸。每一下当场存档，读档不能反悔
+func ice_road_do(act: StringName, arg: int = 0) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = IceRoad.enter(run)
+		&"walk":
+			ok = IceRoad.walk(run)
+		&"melt":
+			ok = IceRoad.melt(run, arg)
+		&"depart":
+			ok = IceRoad.depart(run)
+	if not ok:
+		return false
+	save()
+	if act != &"enter" and (act != &"walk" or run.is_over()):
 		_flush()
 	return true
 
@@ -4243,6 +4268,7 @@ func _flush() -> void:
 		_show_result()
 		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
+	IceRoad.notice(run)     # HIDDEN-03
 	save()     # 166：这个点的事看完回到地图再存一次（不然在点上拿的东西，退出再进会回到进点之前）；传送落地的那个点也在这里存上
 	_go(Screen.MAP)
 

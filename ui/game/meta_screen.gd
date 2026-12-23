@@ -1853,6 +1853,12 @@ func _build_codex(root: Control) -> Control:
 		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		loft.text = StillLoftBox.journal()
 		view.get_child(0).add_child(loft)
+	if flow.meta.ice_road_learned:
+		var ice := Label.new()
+		ice.name = "IceRoadKnowledge"
+		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ice.text = IceRoadBox.journal()
+		view.get_child(0).add_child(ice)
 	_journal_page = view
 	page_.add_child(view)
 	var scroll := UiTheme.vscroll()
