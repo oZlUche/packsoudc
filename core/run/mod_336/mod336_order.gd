@@ -128,15 +128,15 @@ static func choose(run: RunState, i: int) -> Dictionary:
 	var diff: Array = []
 	if ok and resolved > 0:
 		if int(detail.get("money", 0)) != ev_money:
-			diff.append("detail.money %d ≠ 流水 %d" % [int(detail.get("money", 0)), ev_money])
+			diff.append("detail.money %d != 流水 %d" % [int(detail.get("money", 0)), ev_money])
 		if int(detail.get("spent", 0)) != ev_spent:
-			diff.append("detail.spent %d ≠ 流水 %d" % [int(detail.get("spent", 0)), ev_spent])
+			diff.append("detail.spent %d != 流水 %d" % [int(detail.get("spent", 0)), ev_spent])
 		if int(detail.get("restored", 0)) != ev_rest:
-			diff.append("detail.restored %d ≠ 流水 %d" % [int(detail.get("restored", 0)), ev_rest])
+			diff.append("detail.restored %d != 流水 %d" % [int(detail.get("restored", 0)), ev_rest])
 		if not pl.is_empty():
 			for k in [["money", ev_money], ["spent", ev_spent], ["restored", ev_rest]]:
 				if int(pl[k[0]]) != int(k[1]):
-					diff.append("复演 %s %d ≠ 流水 %d" % [k[0], int(pl[k[0]]), int(k[1])])
+					diff.append("复演 %s %d != 流水 %d" % [k[0], int(pl[k[0]]), int(k[1])])
 	var order: Array = []
 	for e in tl:
 		order.append(String(e["sig"]))
