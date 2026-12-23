@@ -156,6 +156,7 @@ static func _pic(name_: String, sz: Vector2) -> TextureRect:
 static func emblem(faction_id: StringName, side: float) -> TextureRect:
 	var r := _pic("emblem_" + String(faction_id), Vector2(side, side))
 	r.name = "Emblem"
+	r.visible = r.texture != null     # 纹章还没画（北境猎盟）：不占位置
 	return r
 
 
@@ -522,6 +523,7 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(_gap(Vector2(8, 0)))
 	var em := emblem(f.id, 72)
 	em.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	em.visible = true     # 各方的名字、刻度要对齐：没有纹章也留着这一格
 	row.add_child(em)
 	var left := UiTheme.vbox(4)
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
