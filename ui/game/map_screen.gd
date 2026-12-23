@@ -2502,10 +2502,10 @@ func _role_menu() -> void:
 			var node := _run.map.get_node(id)
 			var options := RoleRules.options(_run, node)
 			var labels: Array[String] = []
-			if RoleRules.rank(_run, "oracle") > 0 or (options.size() == 1 and RoleRules.rank(_run, "triad") > 0):
+			if RoleRules.rank(_run, "oracle") > 0:
 				for kind in options:
 					labels.append(ROLE_TYPES[kind])
-			var result := "／".join(labels) if not labels.is_empty() else ("三解 · 确认后选一" if options.size() > 1 else "随机替换")
+			var result := "／".join(labels) if not labels.is_empty() else ("三解 · 确认后选一" if RoleRules.rank(_run, "triad") > 0 else "随机替换")
 			var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], result]
 			var button := _button(caption, _star_confirm.bind(id, options), 14)
 			button.disabled = RoleRules.stars(_run) <= 0 and not RoleRules.route_free(_run)
