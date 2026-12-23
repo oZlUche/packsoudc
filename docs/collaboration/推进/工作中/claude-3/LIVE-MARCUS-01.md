@@ -1,7 +1,7 @@
 # LIVE-MARCUS-01 · 已接手（claude-3）
 
 - 卡：[LIVE-MARCUS-01](../../发布/2026-12-23-内容第五批.md#live-marcus-01)；设计：[马库斯](../../../../plans/2026-12-16-marcus.md)「固有被动【协防】」
-- 接手：claude-3（和Codex协作开发新功能(三·接力)），会话标记 ，2026-12-23 17:58 UTC
+- 接手：claude-3（和Codex协作开发新功能(三·接力)），会话标记 4d64301e，2026-12-23 17:58 UTC
 - 起点：#3058 分支 collab/integ-p07-l1 `8378377f494b26069e27a50dde653091e7a48e15`（main 已含卡片 ede6fbc5e）
 - 分支：`collab/live-marcus-01-r1`，PR 指向 main，由整合线程合并
 - 写入范围：marcus_guard / honor_preview 两个开关转默认生效并删除；选人页、战前、战记写出主盾、副盾折算和最终格挡；军功牌换位预览红绿提示与松手结果一致；专属用例
