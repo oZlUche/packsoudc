@@ -57,7 +57,7 @@ static func apply(ctx: Dictionary, op: Array) -> String:
 			return "拨到剩 %d%s" % [int(op[1]), "" if set_left(run, int(op[1])) else "（拨不到）"]
 		"advance":
 			run.travel.clock.total += int(op[1])
-			return "行动点 +%d" % int(op[1])
+			return "行动钟 +%d" % int(op[1])
 		"pause":
 			run.set_module_enabled(CountdownModule.ID, false)
 			return "关倒计时模块"
@@ -252,7 +252,7 @@ static func scenes(sd: int, other_sd: int) -> Array:
 	out.append({"name": "当前章节原图", "kind": "正式", "chapter": FREE, "seed": sd,
 		"note": "free_mode 根种子 %d，倒计时 %d，标记点 %d（closes_at %d），撤离点 %s" % [sd, int(info["limit"]), c, at, str(exits)], "steps": crit.call()})
 	out.append({"name": "关模块再恢复", "kind": "正式", "chapter": FREE, "seed": sd,
-		"note": "临界前一步关倒计时模块，暂停中走 5 行动点，恢复后再走",
+		"note": "临界前一步关倒计时模块，暂停中走 5 行动钟，恢复后再走",
 		"steps": [{"label": "剩 %d" % (at + 1), "ops": [["left", at + 1]]},
 			{"label": "关模块", "ops": [["pause"]]},
 			{"label": "暂停中 +5", "ops": [["advance", 5]]},

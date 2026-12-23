@@ -8,7 +8,7 @@ const HOST_POINTS := [
 	{"at": "core/run/modules/countdown_module.gd closing_extract_id", "use": "按 node_ids 顺序返回第一个带 closes_at 的节点（不看类型）；没有 -1"},
 	{"at": "core/run/modules/countdown_module.gd extract_closed", "use": "逐点：未暂停、有倒计时、closes_at >= 0、left() <= closes_at 就算关；不看章节 closing_extract"},
 	{"at": "core/run/modules/countdown_module.gd pause_changed / install", "use": "未暂停、章节 closing_extract 开、图上找不到带 closes_at 的点时 PaidExtracts.mark_closing(map, limit())"},
-	{"at": "core/run/run_state.gd set_module_enabled", "use": "关模块 = paused 并记下暂停时的行动点；恢复后暂停期间的行动点不算进倒计时"},
+	{"at": "core/run/run_state.gd set_module_enabled", "use": "关模块 = paused 并记下暂停时的行动钟；恢复后暂停期间的行动钟不算进倒计时"},
 	{"at": "ui/game/map_screen.gd _refresh_countdown", "use": "地图屏只给 closing_extract_id 那一个点挂标记：{id, closed, left - at, at}；没有则清空"},
 	{"at": "core/run/node_tooltip.gd _countdown_line", "use": "逐点：带 closes_at 且有倒计时就写已关闭 / 剩 N 时关闭"},
 	{"at": "core/run/game_flow.gd _reopen_entry", "use": "站在撤离点上且钩子说没关，才重开撤离事件"},
