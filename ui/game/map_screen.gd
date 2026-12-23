@@ -212,6 +212,10 @@ func _sync_station() -> void:
 			var ice_tag := IceRoadBox.label(_run, int(_run.ice_road.node))
 			if ice_tag != "":
 				tags[int(_run.ice_road.node)] = ice_tag
+		if not _run.bunkhouse.is_empty():     # HIDDEN-04
+			var bunk_tag := BunkhouseBox.label(_run, int(_run.bunkhouse.node))
+			if bunk_tag != "":
+				tags[int(_run.bunkhouse.node)] = bunk_tag
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -246,6 +250,64 @@ func _on_chilled(level: int, was: int, vitality: int) -> void:
 		_hud_host.notice(UiText.t("chill.note_vitality") % vitality, true)
 	if level != was:
 		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
+
+
+#region HIDDEN-04 老班房
+var _bunk_button: Button = null
+var _bunk_told := false
+var _bunk_shade: Control = null
+var _bunk_box: BunkhouseBox = null
+
+
+## 和停摆夹层同一套：认出入口说一句线索，站在入口上亮出键，人在里面时窗自己开着
+func _sync_bunkhouse() -> void:
+	if _bunk_button == null:
+		_bunk_told = _run.bunkhouse.found and (_run.bunkhouse_learned or _run.bunkhouse.entered)
+		_bunk_button = _button(BunkhouseBox.enter_text(), func() -> void: bunkhouse_do(&"enter"), 20)
+		_bunk_button.name = "Bunkhouse"
+		add_child(_bunk_button)
+		_bunk_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_bunk_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_bunk_button.offset_top = -130
+		_bunk_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	if _run.bunkhouse.found and not _bunk_told and free:
+		_bunk_told = true
+		_say(BunkhouseBox.clue())
+		_note("　" + BunkhouseBox.clue())
+		_hud_host.notice(BunkhouseBox.clue())
+		_sync_station()
+	_bunk_button.visible = free and Bunkhouse.can_enter(_run)
+	if free and Bunkhouse.inside(_run):
+		_open_bunkhouse()
+
+
+func _open_bunkhouse() -> void:
+	_confirm = _shade(0.7, true)
+	_bunk_shade = _confirm
+	var panel := _modal_panel(BunkhouseBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_bunk_box = BunkhouseBox.new()
+	_bunk_box.setup(_run, func(act: StringName, arg: int) -> void: bunkhouse_do(act, arg))
+	panel.content.add_child(_bunk_box)
+
+
+func bunkhouse_box() -> BunkhouseBox:
+	return _bunk_box if _confirm != null and _confirm == _bunk_shade else null
+
+
+func bunkhouse_do(act: StringName, arg: int = 0) -> bool:
+	if act == &"enter" and not (_map_available() and _coach == null):
+		return false
+	if bunkhouse_box() != null:
+		cancel_extract()
+	var ok := flow.bunkhouse_do(act, arg)
+	if ok and act in [&"enter", &"leave", &"walk"] and is_inside_tree():
+		_after_move()     # 倒计时、撤离点关没关都重读
+	if is_inside_tree() and Bunkhouse.inside(_run) and _map_available():
+		_open_bunkhouse()
+	return ok
+#endregion
 
 
 #region HIDDEN-03 冰下的路
@@ -685,6 +747,8 @@ func _process(_delta: float) -> void:
 		_sync_loft()
 	if _run != null and not _run.ice_road.is_empty():
 		_sync_ice_road()
+	if _run != null and not _run.bunkhouse.is_empty():
+		_sync_bunkhouse()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -2037,6 +2101,8 @@ func _update_tooltip(id: int) -> void:
 		library = StillLoftBox.label(_run, id, true)     # HIDDEN-02
 	if library == "":
 		library = IceRoadBox.label(_run, id, true)     # HIDDEN-03
+	if library == "":
+		library = BunkhouseBox.label(_run, id, true)     # HIDDEN-04
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var clue := parcel_tip(id)     # P06-4 r2：结案标记

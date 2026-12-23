@@ -1685,6 +1685,7 @@ const TEXT := {
 	"fire.why_merchant": {"zh": "「%s」还没买下", "en": "You haven't bought \"%s\""},
 	"fire.why_gone": {"zh": "这件东西不在手上", "en": "You don't have that item"},
 	"act.to_fire": {"zh": "放进火堆", "en": "Put in the fire"},
+	"act.to_cart": {"zh": "放进车斗", "en": "Put in the cart"},     # HIDDEN-04
 	"preview.erosion": {"zh": "侵蚀：", "en": "Erosion: "},
 	"preview.maybe": {"zh": "侵蚀（可能）：", "en": "Erosion (chance): "},
 	"preview.vitality": {"zh": "体力 −%d", "en": "Vitality −%d"},

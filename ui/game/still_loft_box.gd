@@ -3,9 +3,7 @@
 class_name StillLoftBox
 extends VBoxContainer
 
-const MAP_SIZE := Vector2(780, 220)
-const KEY_SIZE := Vector2(120, 48)
-const SPOTS: Array[Vector2] = [Vector2(80, 110), Vector2(246, 110), Vector2(462, 48), Vector2(462, 172), Vector2(690, 110)]
+const MAP_SIZE := HideoutMap.SIZE
 const NAMES := [
 	{"zh": "入口", "en": "Entrance"}, {"zh": "岔口", "en": "Fork"}, {"zh": "停住的钟", "en": "Stopped Clock"},
 	{"zh": "发条柜", "en": "Cabinet"}, {"zh": "出口", "en": "Exit"},
@@ -62,13 +60,8 @@ func _build() -> void:
 		remove_child(c)
 		c.queue_free()
 	var at: int = _run.loft.at
-	var board := Control.new()
-	board.name = "Loft"
-	board.custom_minimum_size = MAP_SIZE
-	board.draw.connect(_draw_links.bind(board))
-	add_child(board)
-	for slot in SPOTS.size():
-		board.add_child(_spot(slot, at))
+	add_child(HideoutMap.make(NAMES, StillLoft.LINKS, at, func(slot: int) -> bool: return StillLoft.locked(_run, slot),
+		func(slot: int) -> bool: return StillLoft.can_walk(_run, slot), func(slot: int) -> void: _act.call(&"walk", slot)))
 	if LINES.has(at):
 		var body := UiTheme.rich_block(int(MAP_SIZE.x), 15, UiText.pick(LINES[at]))
 		body.name = "Line"
@@ -88,33 +81,6 @@ func _build() -> void:
 			_action("Depart", UiText.pick({"zh": "从另一头钻出去", "en": "Climb out the far side"} if far else {"zh": "绕回入口", "en": "Circle back to the entrance"}), &"depart", 0, true)
 
 
-func _spot(slot: int, at: int) -> Button:
-	var text := UiText.pick(NAMES[slot])
-	if StillLoft.locked(_run, slot):
-		text += UiText.pick({"zh": " · 锁", "en": " · Locked"})
-	var here := slot == at
-	var b := UiTheme.make_button(text, func() -> void: _act.call(&"walk", slot), UiPalette.Tier.SECONDARY, 15)
-	b.name = "Spot%d" % slot
-	b.custom_minimum_size = KEY_SIZE
-	b.size = b.get_combined_minimum_size()
-	b.resized.connect(func() -> void: b.position = SPOTS[slot] - b.size * 0.5)     # 字号跟着界面缩放：按实际大小居中
-	b.position = SPOTS[slot] - b.size * 0.5
-	b.disabled = not here and not StillLoft.can_walk(_run, slot)
-	if here:
-		b.mouse_filter = Control.MOUSE_FILTER_IGNORE     # 人就站在这儿：外面一圈，点了没事
-		b.focus_mode = Control.FOCUS_NONE
-		b.draw.connect(func() -> void: b.draw_rect(Rect2(Vector2.ZERO, b.size).grow(5.0), UiPalette.STAMINA, false, 4.0))
-	return b
-
-
-func _draw_links(board: Control) -> void:
-	for a: int in StillLoft.LINKS:
-		for b: int in StillLoft.LINKS[a]:
-			if a < b:
-				var shut := StillLoft.locked(_run, a) or StillLoft.locked(_run, b)
-				board.draw_line(SPOTS[a], SPOTS[b], Color(UiPalette.DIM.darkened(0.4), 0.3 if shut else 0.9), 4.0, true)
-
-
 func _action(node_name: String, text: String, act: StringName, arg: int, on: bool, tier: int = UiPalette.Tier.PRIMARY) -> void:
 	var b := UiTheme.make_button(text, func() -> void: _act.call(act, arg), tier, 16)
 	b.name = node_name
@@ -129,23 +95,27 @@ func _drawers() -> void:
 		var head := UiTheme.rich_block(int(MAP_SIZE.x), 14, UiText.pick({"zh": "挑一件带走（倒计时 −%d）", "en": "Take one (Countdown −%d)"}) % StillLoft.SEARCH_COST)
 		head.name = "Price"
 		add_child(head)
+	add_child(drawer_row(_run, _run.loft.items, taken, StillLoft.can_take(_run), _act))
+
+
+## 一排抽屉，点哪件拿哪件；拿走的那件变淡（老班房的工具柜也用它）
+static func drawer_row(run: RunState, ids: Array, taken: String, on: bool, act: Callable) -> HBoxContainer:
 	var row := UiTheme.hbox(12)
 	row.name = "Drawers"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(row)
-	for i in _run.loft.items.size():
-		var id: String = _run.loft.items[i]
-		var def := _run.items.get_def(StringName(id))
+	for i in ids.size():
+		var def := run.items.get_def(StringName(ids[i]))
 		if def == null:
 			continue
-		var b := UiTheme.make_button(Names.of(def), func() -> void: _act.call(&"take", i), UiPalette.Tier.SECONDARY, 15)
+		var b := UiTheme.make_button(Names.of(def), func() -> void: act.call(&"take", i), UiPalette.Tier.SECONDARY, 15)
 		b.name = "Take%d" % i
 		b.icon = ItemPainter.art_of(def, 40.0)
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 40)
 		b.custom_minimum_size = Vector2(172, 56)
-		b.disabled = not StillLoft.can_take(_run)
+		b.disabled = not on
 		b.tooltip_text = Names.of(def)
-		if taken == id:
+		if taken == ids[i]:
 			b.modulate.a = 0.45     # 抽屉空了
 		row.add_child(b)
+	return row

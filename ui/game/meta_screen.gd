@@ -1859,6 +1859,12 @@ func _build_codex(root: Control) -> Control:
 		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ice.text = IceRoadBox.journal()
 		view.get_child(0).add_child(ice)
+	if flow.meta.bunkhouse_learned:
+		var bunks := Label.new()
+		bunks.name = "BunkhouseKnowledge"
+		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bunks.text = BunkhouseBox.journal()
+		view.get_child(0).add_child(bunks)
 	_journal_page = view
 	page_.add_child(view)
 	var scroll := UiTheme.vscroll()

@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -200,7 +200,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART]
 
 
 #region 底屏之间
@@ -2669,6 +2669,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.library_learned = meta != null and meta.library_learned
 		state.loft_learned = meta != null and meta.loft_learned
 		state.ice_road_learned = meta != null and meta.ice_road_learned
+		state.bunkhouse_learned = meta != null and meta.bunkhouse_learned
 		state.pick_spawn(spawn_id)
 	var before := meta.to_dict()
 	var note_count := _notes.size()
@@ -3402,6 +3403,8 @@ func _settle_run() -> void:
 			meta.loft_learned = true     # HIDDEN-02
 		if run != null and run.ice_road.get("entered", false):
 			meta.ice_road_learned = true     # HIDDEN-03
+		if run != null and run.bunkhouse.get("entered", false):
+			meta.bunkhouse_learned = true     # HIDDEN-04
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -3558,8 +3561,8 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
-	if screen == Screen.FIRE:
-		_go(Screen.MAP)     # MAP05-B：不留着藏起来的那一屏，没点着的已经退回背包
+	if screen in [Screen.FIRE, Screen.CART]:
+		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
 		run.drop_encounter_loot()     # 作者 11-30：没拿的全落到地上（不再并进搜索的收获箱、下次搜又冒出来）
@@ -3710,6 +3713,69 @@ func ice_road_do(act: StringName, arg: int = 0) -> bool:
 	if act != &"enter" and (act != &"walk" or run.is_over()):
 		_flush()
 	return true
+
+
+## HIDDEN-04 老班房：进门、走一格、挑工具、原路出去、从出口走。每一下当场存档，读档不能反悔
+func bunkhouse_do(act: StringName, arg: int = 0) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = Bunkhouse.enter(run)
+		&"walk":
+			ok = Bunkhouse.walk(run, arg)
+		&"take":
+			ok = Bunkhouse.take(run, arg)
+		&"leave":
+			ok = Bunkhouse.leave(run)
+		&"depart":
+			ok = Bunkhouse.depart(run)
+		&"load":
+			return open_cart()
+	if not ok:
+		return false
+	save()
+	if act in [&"take", &"depart"] or run.is_over():
+		_flush()
+	return true
+
+
+## 上次收起车斗时，背包放不下、落到地上的几件
+var last_cart_dropped := 0
+
+
+## 打开车斗装货（叠层）。推不了车的时候不开
+func open_cart() -> bool:
+	if run == null or screen != Screen.MAP or not _queue.is_empty() or not Bunkhouse.can_load(run):
+		return false
+	run.cart = MineCart.make(run)
+	_go(Screen.CART)
+	return true
+
+
+## 收起车斗，回地图。没推走的退回背包，放不下落地
+func close_cart() -> bool:
+	return screen == Screen.CART and hide_overlay()
+
+
+## 推下去：成了立刻存档、回地图。存不进去整笔退回，东西还在手上。返回空串 = 成了，否则是原因
+func push_cart() -> String:
+	if run == null or screen != Screen.CART:
+		return "busy"
+	if not writable():
+		return "readonly"
+	var before := run.to_dict().duplicate(true)
+	if not Bunkhouse.push(run):
+		return "empty" if run.cart != null and run.cart.bed.item_count() == 0 else "busy"
+	if not save():
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return "save_failed"
+	_go(Screen.MAP)
+	return ""
 
 
 ## Q115：地图上卸扣一次。只在正式入口的同一次显式调用中生效并立刻存档。
@@ -4269,6 +4335,7 @@ func _flush() -> void:
 		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	IceRoad.notice(run)     # HIDDEN-03
+	Bunkhouse.notice(run)     # HIDDEN-04
 	save()     # 166：这个点的事看完回到地图再存一次（不然在点上拿的东西，退出再进会回到进点之前）；传送落地的那个点也在这里存上
 	_go(Screen.MAP)
 
@@ -4320,6 +4387,9 @@ func _go(s: int, payload: Dictionary = {}) -> void:
 	if screen == Screen.FIRE and s != Screen.FIRE and run != null:
 		var chill := run.module(ChillModule.ID) as ChillModule     # MAP05-B：不管从哪条路离开火堆屏，没点着的都退回去
 		last_fire_dropped = chill.unload() if chill != null else 0
+	if screen == Screen.CART and s != Screen.CART and run != null and run.cart != null:
+		last_cart_dropped = run.cart.unload()     # HIDDEN-04：同火堆，没推走的退回去
+		run.cart = null
 	screen = s
 	last_payload = payload
 	screen_changed.emit(s, payload)

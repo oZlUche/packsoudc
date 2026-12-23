@@ -108,6 +108,7 @@ var market_refreshes: int = 0
 var library_learned := false
 var loft_learned := false     # HIDDEN-02：进过停摆夹层
 var ice_road_learned := false     # HIDDEN-03：走过冰下的路
+var bunkhouse_learned := false     # HIDDEN-04：进过老班房
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -1172,6 +1173,8 @@ func to_dict() -> Dictionary:
 		out["loft_learned"] = true
 	if ice_road_learned:
 		out["ice_road_learned"] = true
+	if bunkhouse_learned:
+		out["bunkhouse_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1302,6 +1305,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
 	m.loft_learned = d.get("loft_learned") is bool and d.loft_learned
 	m.ice_road_learned = d.get("ice_road_learned") is bool and d.ice_road_learned
+	m.bunkhouse_learned = d.get("bunkhouse_learned") is bool and d.bunkhouse_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	var wishes: Variant = d.get("market_wishes", {})
