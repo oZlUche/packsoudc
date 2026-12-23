@@ -2724,6 +2724,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.store_enabled = preset == null and loadout == null and character != null
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
+		state.starting_faith = faith     # SCENE-01
 		state.pick_spawn(spawn_id)
 	var before := meta.to_dict()
 	var note_count := _notes.size()
@@ -3418,6 +3419,32 @@ func retreat_battle() -> String:
 	if recorder != null:
 		recorder.record(run)
 	save()     # 和走一步一样：人挪到了点上就存
+	_flush()
+	return ""
+
+
+## SCENE-01：救援短链这一步（接包裹 / 交包裹）。返回空串 = 做了，否则是玩家看的原因
+func rescue_step() -> String:
+	var act := RescueParcel.action(run) if run != null else ""
+	return _scene_done(RescueParcel.tx(RescueParcel.take(run) if act == "take" else RescueParcel.give(run))) if run != null else UiText.t("log.no_run")
+
+
+## SCENE-01：在失火的神坛提前改信（用掉这一趟唯一一次）
+func shrine_convert(god: StringName) -> String:
+	return _scene_done(ShrineFire.tx(ShrineFire.convert_to(run, god))) if run != null else UiText.t("log.no_run")
+
+
+## SCENE-01：救下失火的神坛里那件材料，留着改信
+func shrine_save() -> String:
+	return _scene_done(ShrineFire.tx(ShrineFire.save_goods(run))) if run != null else UiText.t("log.no_run")
+
+
+func _scene_done(why: String) -> String:
+	if why != "":
+		return why
+	if recorder != null:
+		recorder.record(run)
+	save()
 	_flush()
 	return ""
 

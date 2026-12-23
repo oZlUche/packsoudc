@@ -39,6 +39,10 @@ signal encumbrance_changed(level: int)
 var run_seed: int = 0
 var locked_store := {}
 var store_enabled := false
+## SCENE-01：这一局路上的特殊事件（[RescueParcel] 或 [ShrineFire] 的账；空 = 没有）
+var scene: Dictionary = {}
+## 出发时要奉的神（只在选特殊事件那一刻用，不存）
+var starting_faith: StringName = &""
 var race := {}
 var library := {}
 var library_destination := -1
@@ -529,6 +533,7 @@ func pick_spawn(id: int) -> bool:
 		MerchantRoute.offer(self)     # ROLE-MERCHANT-01：行商在废墟的第一张运输单
 		if store_enabled:
 			locked_store = LockedStore.offer(self)
+			RescueParcel.offer(self)     # SCENE-01
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -2625,6 +2630,8 @@ func to_dict() -> Dictionary:
 		out["clock_vent"] = [clock_vent_node, clock_vent_core, 1 if clock_vent_used else 0]
 	if not store_data.is_empty():
 		out["locked_store"] = store_data
+	if not scene.is_empty():
+		out["scene"] = scene.duplicate(true)     # SCENE-01
 	if magus_lamp_node >= 0 and not is_over() and not boss_cleared:
 		if magus_lamp_destination:
 			out["magus_lamp_destination"] = true
@@ -3108,6 +3115,8 @@ static func from_dict(
 		if not s.library.is_empty() and (dest is int or dest is float) and dest == s.travel.current_id and int(dest) in s.library.nodes:
 			s.library_destination = int(dest)
 	s.locked_store = LockedStore.read(s,d)
+	if d.has("scene"):
+		s.scene = RescueParcel.read(s, d["scene"])     # SCENE-01
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
