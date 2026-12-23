@@ -101,6 +101,8 @@ var gear_discount := 0
 var pet_early: Dictionary = {}
 ## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
 var tamer_lead: Dictionary = {}
+## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
+var breakers: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []

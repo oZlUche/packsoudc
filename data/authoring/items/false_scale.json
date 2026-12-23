@@ -1,0 +1,22 @@
+{
+  "id": "false_scale",
+  "display_name": "逆秤",
+  "display_names": {
+    "en": "False Scale"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 10,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

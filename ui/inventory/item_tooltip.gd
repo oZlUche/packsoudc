@@ -238,6 +238,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var flesh := flesh_line(inst)
 	if flesh != "":
 		lines.append(flesh)
+	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
