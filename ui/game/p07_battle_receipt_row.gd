@@ -7,8 +7,6 @@ extends Control
 ## 这一行的高（设计像素，排版给它单独留出来）
 const H := 36.0
 const FONT := 18
-## 铜面板上的浅字（同「全部拾取」火漆签上的字）
-const INK := Color("f3e6c8")
 ## 轻亮：从金色淡回原色要几秒
 const LIGHT_SEC := 0.8
 
@@ -16,6 +14,8 @@ var run: RunState = null
 ## 这一页认的那一笔（空 = 只见余额）
 var receipt_id := ""
 var _text: RichTextLabel = null
+## 字底下那块便条（局内不写裸字）
+var _plate: PanelContainer = null
 var _shown := ""
 
 
@@ -26,10 +26,15 @@ static func make(p_run: RunState, p_id: String) -> P07BattleReceiptRow:
 	r.receipt_id = p_id
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.custom_minimum_size = Vector2(0.0, H)
-	r._text = UiTheme.rich_line("", FONT, INK)
+	r._text = UiTheme.rich_line("", FONT, UiTheme.INK)
 	r._text.name = "Text"
 	r._text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.add_child(r._text)
+	r._plate = PanelContainer.new()
+	r._plate.theme_type_variation = UiTheme.PANEL_HUD_WELL
+	UiTheme.apply_tone(r._plate, UiTheme.PANEL_HUD_WELL)
+	r._plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r._plate.add_child(r._text)
+	r.add_child(r._plate)
 	r.refresh()
 	return r
 
@@ -56,7 +61,6 @@ func refresh() -> void:
 		return
 	_shown = now
 	_text.text = now.replace(SaveReport.COIN, UiTheme.tip_icon("coin", "", UiTheme.sz(FONT)))
-	_text.reset_size()
 	_place()
 
 
@@ -92,5 +96,6 @@ func _notification(what: int) -> void:
 func _place() -> void:
 	if _text == null:
 		return
-	var sz := _text.get_combined_minimum_size()
-	_text.position = Vector2(0.0, floorf((size.y - sz.y) * 0.5))
+	_plate.reset_size()
+	var sz := _plate.get_combined_minimum_size()
+	_plate.position = Vector2(0.0, floorf((size.y - sz.y) * 0.5))

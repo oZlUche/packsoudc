@@ -17,11 +17,11 @@
       "requires": [
         {
           "type": "has_item",
+          "takeable": true,
           "tags": [
             "material",
             "wood"
-          ],
-          "takeable": true
+          ]
         },
         {
           "type": "vitality_not_full"

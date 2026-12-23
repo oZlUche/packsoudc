@@ -392,6 +392,7 @@ static func start(
 	s.items = p_items
 	if p_items != null:
 		p_items.set_local(p_chapter.local_items)     # HOUR-ITEM-01：这一章的特产进随机来源（别的章开局会盖掉）
+		p_items.set_run_hidden([])     # 上一局藏起来的器具（KIT-01）不带进这一局：同一种子开几次都一样
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s.map_scale = p_scale

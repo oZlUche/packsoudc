@@ -170,7 +170,7 @@ static func run_samples(t: TestCase) -> void:
 		counts["empty"], counts["single"], counts["multi"]])
 	t.eq([missing, extra], [[], []], "应测与实测 ID 双向差集为空（%d 件）" % expect.size())
 	t.eq(bad, [] as Array[String], "每件每组合每一位：候选、概率、费用、能否提交都和手算一样")
-	t.eq([counts["empty"], counts["single"], counts["multi"]], [246, 536, 1039], "分类计数同只读样本（924413a0e 是 1011，之后三角色的新装备多出 7 项，狭缝盾 7 项，雷殿重锤一项 4、多项 14）")
+	t.eq([counts["empty"], counts["single"], counts["multi"]], [246, 536, 1047], "分类计数同只读样本（924413a0e 是 1011，之后三角色的新装备多出 7 项，狭缝盾 7 项，雷殿重锤一项 4、多项 14，冰封渡口与精英身上的武器多项 8）")
 	# 简报里的代表样本（手抄）
 	var staff := _staff(items, ["flat", "pct", "edge"])
 	meta.warehouse.try_add(staff, true)
