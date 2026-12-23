@@ -31,7 +31,7 @@ static func _fight(r: RunState, node: MapNode) -> Array:
 	r.events.battle_finished.connect(func(_n: MapNode, _res: BattleResult, w: bool) -> void: won.append(w))
 	r.loot_pending.connect(func(corpse: Variant) -> void:
 		for it: ItemInstance in corpse.items():
-			loot.append(it.def.id))
+			loot.append(it.def.blessed_of if it.def.is_blessed() else it.def.id))     # 赐福版算作原来那件
 	r.events.start_pending_battle()
 	return [won == [true], loot]
 
