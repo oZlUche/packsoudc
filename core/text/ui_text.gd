@@ -2353,6 +2353,8 @@ const TEXT := {
 	"tip.adj_added": {"zh": "附加：%s", "en": "Adds: %s"},
 	"tip.clear_above": {"zh": "头顶一格空着才亮", "en": "Lit only while the cell above is empty"},     # MAP04-D 矿灯
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
+	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
+	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.adj_next_to": {"zh": "挨着%s时", "en": "Next to %s:"},

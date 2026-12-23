@@ -29,4 +29,7 @@ loadout = SubResource("Resource_mm5d2")
 board = Vector2i(5, 4)
 species = &"beast"
 bagless = true
+loot_chance = {
+"white_antler": 1
+}
 signature_only = true

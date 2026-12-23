@@ -152,5 +152,9 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 34,
-  "map_skin": "frozen_ford"
+  "map_skin": "frozen_ford",
+  "local_items": [
+    "slowburn_wood",
+    "snow_down"
+  ]
 }
