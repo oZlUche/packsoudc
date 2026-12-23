@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 成功撤离时的闭展拍卖 | fix-02 | `collab/role-collector-01-r1` | 已入 main #3039 |
-> | [VAULT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#vault-01) | 入藏、营地宝库、价值权重 | fix-02 | `collab/vault-01-r1` | 已指定，待开工 |
+> | [VAULT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#vault-01) | 入藏、营地宝库、价值权重 | fix-02 | `collab/vault-01-r1` | 开发中 |
 >
 > 未接：战败五五分账（等作者确认）、委托寻珍、深层宝库。
 
