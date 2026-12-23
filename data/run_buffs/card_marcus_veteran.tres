@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="RunBuffDef" format=3]
 
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_cxcd3"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_oe1d8"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_0m2hv"]
-[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_q3xdg"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_8o3qk"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7ju1a"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_pgj1e"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_h46wu"]
 
 [resource]
-script = ExtResource("4_q3xdg")
+script = ExtResource("4_h46wu")
 id = &"card_marcus_veteran"
 display_name = "久经沙场"
 display_names = {

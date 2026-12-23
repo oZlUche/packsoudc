@@ -1,36 +1,36 @@
 [gd_resource type="Resource" script_class="DifficultyDef" format=3]
 
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_w3ovp"]
-[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="2_vengk"]
-[ext_resource type="Script" path="res://core/run/erosion/erosion_effect.gd" id="3_cpssp"]
-[ext_resource type="Script" path="res://core/run/erosion/effects/erode_spend_vitality.gd" id="4_v7ewb"]
-[ext_resource type="Script" path="res://core/run/erosion/effects/erode_drain_money.gd" id="5_y8vnx"]
-[ext_resource type="Script" path="res://core/run/mechanics/erosion_mechanic.gd" id="6_mxbpn"]
-[ext_resource type="Script" path="res://core/run/mechanics/hunter_mechanic.gd" id="7_cassh"]
-[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="8_6npml"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_vengk"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="2_cpssp"]
+[ext_resource type="Script" path="res://core/run/erosion/erosion_effect.gd" id="3_v7ewb"]
+[ext_resource type="Script" path="res://core/run/erosion/effects/erode_spend_vitality.gd" id="4_y8vnx"]
+[ext_resource type="Script" path="res://core/run/erosion/effects/erode_drain_money.gd" id="5_mxbpn"]
+[ext_resource type="Script" path="res://core/run/mechanics/erosion_mechanic.gd" id="7_6npml"]
+[ext_resource type="Script" path="res://core/run/mechanics/hunter_mechanic.gd" id="8_78qv8"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="9_cajuh"]
 
-[sub_resource type="Resource" id="Resource_78qv8"]
-script = ExtResource("4_v7ewb")
+[sub_resource type="Resource" id="Resource_c7cx0"]
+script = ExtResource("4_y8vnx")
 per_depth = 1
 
-[sub_resource type="Resource" id="Resource_cajuh"]
-script = ExtResource("5_y8vnx")
+[sub_resource type="Resource" id="Resource_pt6oh"]
+script = ExtResource("5_mxbpn")
 amount = 10
 enabled = false
 only_total = true
 
-[sub_resource type="Resource" id="Resource_c7cx0"]
-script = ExtResource("6_mxbpn")
-effects = Array[ExtResource("3_cpssp")]([SubResource("Resource_78qv8"), SubResource("Resource_cajuh")])
+[sub_resource type="Resource" id="Resource_r34a6"]
+script = ExtResource("7_6npml")
+effects = Array[ExtResource("3_v7ewb")]([SubResource("Resource_c7cx0"), SubResource("Resource_pt6oh")])
 
-[sub_resource type="Resource" id="Resource_pt6oh"]
-script = ExtResource("7_cassh")
+[sub_resource type="Resource" id="Resource_78u3u"]
+script = ExtResource("8_78qv8")
 hunter_ids = Array[StringName]([&"hunter_1"])
 hp_from = Array[float]([1.0, 0.6, 0.6, 0.5])
 hp_to = Array[float]([1.4, 1.4, 1.6, 1.0])
 
 [resource]
-script = ExtResource("8_6npml")
+script = ExtResource("9_cajuh")
 id = &"ascension_10"
 display_name = "进阶十"
 display_names = {
@@ -47,7 +47,7 @@ challenges = {
 level = 10
 requires_unlock = &"ascension_10"
 grants_unlock = &"ascension_11"
-mechanics = Array[ExtResource("2_vengk")]([SubResource("Resource_c7cx0"), SubResource("Resource_pt6oh")])
+mechanics = Array[ExtResource("2_cpssp")]([SubResource("Resource_r34a6"), SubResource("Resource_78u3u")])
 search_floors = {
 "advanced": [3, 3, 2],
 "normal": [3, 3, 1]
