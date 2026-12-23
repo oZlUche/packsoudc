@@ -1196,9 +1196,35 @@ func _spec_block() -> String:
 func _loan_box() -> ItemInstance:
 	if board != null:
 		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst):
+			if LoanCase.is_loan(inst) and not SecondNotes.is_parcel(inst):
 				return inst
 	return null
+
+
+func _parcel() -> ItemInstance:
+	if board != null:
+		for inst: ItemInstance in board.items():
+			if SecondNotes.is_parcel(inst):
+				return inst
+	return null
+
+
+## NOTE-02「原封送达」：接着这张、去的图又算委托，就把借来的货捆摆上棋盘；放不下就这一趟先不带，腾出位子再摆
+func _sync_parcel() -> void:
+	if board == null:
+		return
+	var c := chapter()
+	var want := c != null and c.allow_carry_in and not SecondNotes.in_hand(flow.meta.commissions, &"carry_parcel").is_empty() \
+		and not flow.commission_snapshot(c).is_empty()
+	var it := _parcel()
+	if want == (it != null):
+		return
+	_hold_refresh += 1
+	if it != null:
+		board.remove(it.uid)
+	else:
+		board.try_add(LoanCase.make(flow.items.get_def(SecondNotes.PARCEL), flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
 
 
 ## 要封存的那一份（没有 = null）
@@ -1218,11 +1244,11 @@ func reserved() -> ItemInstance:
 
 ## 照上回带之前先让开位子，摆完 [method _refresh] 再放回来
 func _lift_loan() -> void:
-	var box := _loan_box()
-	if box != null:
-		_hold_refresh += 1
-		board.remove(box.uid)
-		_hold_refresh -= 1
+	for box: ItemInstance in [_loan_box(), _parcel()]:
+		if box != null:
+			_hold_refresh += 1
+			board.remove(box.uid)
+			_hold_refresh -= 1
 
 
 ## 借来的箱子跟着选择走：选了就摆上棋盘，换掉就收走
@@ -3568,6 +3594,7 @@ func _refresh() -> void:
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	_sync_loan()
+	_sync_parcel()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):

@@ -227,6 +227,25 @@
       ]
     },
     {
+      "label": "留一份自带的餐食给晚到的人：{note_meal}",
+      "labels": {
+        "en": "Leave a meal for late arrivals: {note_meal}"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "commission_ready",
+          "action": "donate"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "commission_act",
+          "action": "donate"
+        }
+      ]
+    },
+    {
       "label": "不算用掉",
       "labels": {
         "en": "Not now"

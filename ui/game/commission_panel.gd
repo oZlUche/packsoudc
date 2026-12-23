@@ -462,10 +462,10 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(fill)
 	_add_action(row, d)
-	if JointNotes.can_swap(book, d.id):     # JOINT-01：换了还能再放弃，两个键不并排摆
+	if flow.can_swap_commission(d.id):     # JOINT-01：换了还能再放弃，两个键不并排摆
 		var sb := ScrollKey.make(UiText.t("commission.swap"), func(): _do(flow.swap_commission(d.id)))
 		sb.name = "Swap_" + String(d.id)
-		sb.tooltip_text = UiText.t("commission.swap_tip")
+		sb.tooltip_text = UiText.t("commission.swap_tip" if JointNotes.can_swap(book, d.id) else "commission.swap_back_tip")
 		row.add_child(sb)
 	elif not Commissions.is_ready(book, d.id):
 		var ab := ScrollKey.make(UiText.t("commission.abandon"), func(): _do(flow.abandon_commission(d.id)))
@@ -733,7 +733,7 @@ func by_status(ds: Array) -> Array:
 
 
 ## 作者 2026-11-21：在营地别处做的那一步 → 【前往】跳到哪一页
-const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nursery_harvest": &"nursery", &"temple_visit": &"pantheon"}     # 396 第十节：拜访神殿去万神院页
+const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nursery_harvest": &"nursery", &"sow_change": &"nursery", &"compare_quotes": &"smithy", &"temple_visit": &"pantheon"}     # 396 第十节：拜访神殿去万神院页
 
 
 ## 当场就能【完成】：办成了等点的，或停在营地报到那一步的

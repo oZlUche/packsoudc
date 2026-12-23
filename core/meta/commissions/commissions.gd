@@ -65,6 +65,12 @@ const GOALS := {
 	&"visit_kinds": [CommissionStage.CARRY],     # NOTE-01：同一局到访几种不同类别的点（撤离才算）
 	&"altar_visit": [CommissionStage.CARRY],     # NOTE-01：到访几座神坛，看过就算、不要求献祭（撤离才算）
 	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
+	&"carry_parcel": [CommissionStage.CARRY],     # NOTE-02：借来的货捆带出去、带回来（[SecondNotes]）
+	&"rest_exit": [CommissionStage.CARRY],     # NOTE-02：到过休息点，再从指定的撤离点离开
+	&"donate_meal": [CommissionStage.FIELD],     # NOTE-02：在休息点留下一份自带的普通餐食，救护交付也算
+	&"sow_change": [CommissionStage.CAMP],     # NOTE-02：同一块地换种另一种作物
+	&"compare_quotes": [CommissionStage.CAMP],     # NOTE-02：同一张配方看过真料、补料两种报价
+	&"use_aid": [CommissionStage.FIELD],     # NOTE-02：升级选牌时重选或跳过一次
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）

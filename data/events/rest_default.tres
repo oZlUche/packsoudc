@@ -1,252 +1,272 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_xkvak"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ye14d"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_upvsa"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/proceed.gd" id="4_anxhh"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_oxytg"]
-[ext_resource type="Script" path="res://core/run/events/conditions/rest_part_unused.gd" id="6_y42ju"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="7_qc75h"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/refill_ammo.gd" id="8_7r3ws"]
-[ext_resource type="Script" path="res://core/run/events/conditions/ammo_to_refill.gd" id="9_spppq"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/open_altar.gd" id="10_7wd84"]
-[ext_resource type="Script" path="res://core/run/events/conditions/faith_active.gd" id="11_pvksp"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/altar_pray.gd" id="12_lp1md"]
-[ext_resource type="Script" path="res://core/run/events/conditions/prayers_left.gd" id="13_trsnw"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/jimie_sacrifice.gd" id="14_e61ae"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="15_vqmjx"]
-[ext_resource type="Script" path="res://core/run/events/conditions/jimie_ready.gd" id="16_5la2b"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/open_forge.gd" id="17_f48da"]
-[ext_resource type="Script" path="res://core/run/events/conditions/forge_unused.gd" id="18_ljry6"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/rescue_give.gd" id="19_w630a"]
-[ext_resource type="Script" path="res://core/run/events/conditions/rescue_ready.gd" id="20_yd1n5"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/shelf_eat.gd" id="21_iwx8e"]
-[ext_resource type="Script" path="res://core/run/events/conditions/shelf_ready.gd" id="22_pyyvh"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="23_vtgo5"]
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_upvsa"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_anxhh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_oxytg"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/proceed.gd" id="4_y42ju"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_qc75h"]
+[ext_resource type="Script" path="res://core/run/events/conditions/rest_part_unused.gd" id="6_7r3ws"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="7_spppq"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/refill_ammo.gd" id="8_7wd84"]
+[ext_resource type="Script" path="res://core/run/events/conditions/ammo_to_refill.gd" id="9_pvksp"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/open_altar.gd" id="10_lp1md"]
+[ext_resource type="Script" path="res://core/run/events/conditions/faith_active.gd" id="11_trsnw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/altar_pray.gd" id="12_e61ae"]
+[ext_resource type="Script" path="res://core/run/events/conditions/prayers_left.gd" id="13_vqmjx"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/jimie_sacrifice.gd" id="14_5la2b"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="15_f48da"]
+[ext_resource type="Script" path="res://core/run/events/conditions/jimie_ready.gd" id="16_ljry6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/open_forge.gd" id="17_w630a"]
+[ext_resource type="Script" path="res://core/run/events/conditions/forge_unused.gd" id="18_yd1n5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/rescue_give.gd" id="19_iwx8e"]
+[ext_resource type="Script" path="res://core/run/events/conditions/rescue_ready.gd" id="20_pyyvh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/shelf_eat.gd" id="21_vtgo5"]
+[ext_resource type="Script" path="res://core/run/events/conditions/shelf_ready.gd" id="22_v14yk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/commission_act.gd" id="23_mmbm3"]
+[ext_resource type="Script" path="res://core/run/events/conditions/commission_ready.gd" id="24_orwxy"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="25_4s4y3"]
 
-[sub_resource type="Resource" id="Resource_v14yk"]
-script = ExtResource("3_upvsa")
+[sub_resource type="Resource" id="Resource_urubi"]
+script = ExtResource("3_oxytg")
 
-[sub_resource type="Resource" id="Resource_mmbm3"]
-script = ExtResource("4_anxhh")
+[sub_resource type="Resource" id="Resource_3bc8h"]
+script = ExtResource("4_y42ju")
 
-[sub_resource type="Resource" id="Resource_orwxy"]
-script = ExtResource("6_y42ju")
+[sub_resource type="Resource" id="Resource_blknj"]
+script = ExtResource("6_7r3ws")
 
-[sub_resource type="Resource" id="Resource_4s4y3"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_gvfnv"]
+script = ExtResource("1_upvsa")
 label = "倒计时 −{pass_time_actions}，回 {rest_restore} 点体力"
 labels = {
 "en": "Countdown −{pass_time_actions}, restore {rest_restore} Vitality"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_orwxy")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_v14yk"), SubResource("Resource_mmbm3")])
-
-[sub_resource type="Resource" id="Resource_urubi"]
-script = ExtResource("3_upvsa")
-actions = 2
-
-[sub_resource type="Resource" id="Resource_3bc8h"]
-script = ExtResource("4_anxhh")
-
-[sub_resource type="Resource" id="Resource_blknj"]
-script = ExtResource("7_qc75h")
-
-[sub_resource type="Resource" id="Resource_gvfnv"]
-script = ExtResource("6_y42ju")
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_blknj")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_urubi"), SubResource("Resource_3bc8h")])
 
 [sub_resource type="Resource" id="Resource_8syby"]
-script = ExtResource("1_xkvak")
+script = ExtResource("3_oxytg")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_whabm"]
+script = ExtResource("4_y42ju")
+
+[sub_resource type="Resource" id="Resource_jfnct"]
+script = ExtResource("7_spppq")
+
+[sub_resource type="Resource" id="Resource_33l4a"]
+script = ExtResource("6_7r3ws")
+
+[sub_resource type="Resource" id="Resource_oey7f"]
+script = ExtResource("1_upvsa")
 label = "倒计时 −{pass_time_actions}，回 {rest_total} 点体力"
 labels = {
 "en": "Countdown −{pass_time_actions}, restore {rest_total} Vitality"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_gvfnv")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_urubi"), SubResource("Resource_3bc8h"), SubResource("Resource_blknj")])
-
-[sub_resource type="Resource" id="Resource_whabm"]
-script = ExtResource("3_upvsa")
-
-[sub_resource type="Resource" id="Resource_jfnct"]
-script = ExtResource("8_7r3ws")
-
-[sub_resource type="Resource" id="Resource_33l4a"]
-script = ExtResource("6_y42ju")
-part = &"fletch"
-
-[sub_resource type="Resource" id="Resource_oey7f"]
-script = ExtResource("9_spppq")
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_33l4a")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_8syby"), SubResource("Resource_whabm"), SubResource("Resource_jfnct")])
 
 [sub_resource type="Resource" id="Resource_i33xd"]
-script = ExtResource("1_xkvak")
+script = ExtResource("3_oxytg")
+
+[sub_resource type="Resource" id="Resource_2x1ec"]
+script = ExtResource("8_7wd84")
+
+[sub_resource type="Resource" id="Resource_0ae6u"]
+script = ExtResource("6_7r3ws")
+part = &"fletch"
+
+[sub_resource type="Resource" id="Resource_ha6eh"]
+script = ExtResource("9_pvksp")
+
+[sub_resource type="Resource" id="Resource_c115v"]
+script = ExtResource("1_upvsa")
 label = "倒计时 −{pass_time_actions}，削箭：没满的箭补回 {refill_ammo_min_percent}%～{refill_ammo_max_percent}%"
 labels = {
 "en": "Countdown −{pass_time_actions}, refill arrows {refill_ammo_min_percent}%–{refill_ammo_max_percent}%"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_33l4a"), SubResource("Resource_oey7f")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_whabm"), SubResource("Resource_jfnct")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_0ae6u"), SubResource("Resource_ha6eh")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_i33xd"), SubResource("Resource_2x1ec")])
 
-[sub_resource type="Resource" id="Resource_2x1ec"]
-script = ExtResource("10_7wd84")
+[sub_resource type="Resource" id="Resource_5mtfe"]
+script = ExtResource("10_lp1md")
 
-[sub_resource type="Resource" id="Resource_0ae6u"]
-script = ExtResource("11_pvksp")
+[sub_resource type="Resource" id="Resource_3gsim"]
+script = ExtResource("11_trsnw")
 
-[sub_resource type="Resource" id="Resource_ha6eh"]
-script = ExtResource("6_y42ju")
+[sub_resource type="Resource" id="Resource_xq8vs"]
+script = ExtResource("6_7r3ws")
 part = &"altar"
 
-[sub_resource type="Resource" id="Resource_c115v"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_fb24b"]
+script = ExtResource("1_upvsa")
 label = "献祭或特殊操作，二选一"
 labels = {
 "en": "Offering or special action, pick one"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_0ae6u"), SubResource("Resource_ha6eh")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_2x1ec")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_3gsim"), SubResource("Resource_xq8vs")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_5mtfe")])
 
-[sub_resource type="Resource" id="Resource_5mtfe"]
-script = ExtResource("3_upvsa")
+[sub_resource type="Resource" id="Resource_ywob2"]
+script = ExtResource("3_oxytg")
 
-[sub_resource type="Resource" id="Resource_3gsim"]
-script = ExtResource("12_lp1md")
+[sub_resource type="Resource" id="Resource_oxfsp"]
+script = ExtResource("12_e61ae")
 
-[sub_resource type="Resource" id="Resource_xq8vs"]
-script = ExtResource("13_trsnw")
+[sub_resource type="Resource" id="Resource_8elys"]
+script = ExtResource("13_vqmjx")
 
-[sub_resource type="Resource" id="Resource_fb24b"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_aabpx"]
+script = ExtResource("1_upvsa")
 label = "倒计时 −{pass_time_actions}，在神坛前祷告，得一点经验值"
 labels = {
 "en": "Countdown −{pass_time_actions}, pray at the altar for XP"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_xq8vs")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_5mtfe"), SubResource("Resource_3gsim")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_8elys")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_ywob2"), SubResource("Resource_oxfsp")])
 
-[sub_resource type="Resource" id="Resource_ywob2"]
-script = ExtResource("14_e61ae")
+[sub_resource type="Resource" id="Resource_bs214"]
+script = ExtResource("14_5la2b")
 
-[sub_resource type="Resource" id="Resource_oxfsp"]
-script = ExtResource("15_vqmjx")
+[sub_resource type="Resource" id="Resource_pvwpc"]
+script = ExtResource("15_f48da")
 event = &"event_jimie_god"
 
-[sub_resource type="Resource" id="Resource_8elys"]
-script = ExtResource("16_5la2b")
+[sub_resource type="Resource" id="Resource_smaaq"]
+script = ExtResource("16_ljry6")
 
-[sub_resource type="Resource" id="Resource_aabpx"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_ldtcf"]
+script = ExtResource("1_upvsa")
 label = "献祭"
 labels = {
 "en": "Sacrifice"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_8elys")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_ywob2"), SubResource("Resource_oxfsp")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_smaaq")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_bs214"), SubResource("Resource_pvwpc")])
 
-[sub_resource type="Resource" id="Resource_bs214"]
-script = ExtResource("17_f48da")
+[sub_resource type="Resource" id="Resource_xu2fx"]
+script = ExtResource("17_w630a")
 
-[sub_resource type="Resource" id="Resource_pvwpc"]
-script = ExtResource("18_ljry6")
+[sub_resource type="Resource" id="Resource_vjqg3"]
+script = ExtResource("18_yd1n5")
 
-[sub_resource type="Resource" id="Resource_smaaq"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_quodc"]
+script = ExtResource("1_upvsa")
 label = "三件道具熔成一枚铸牌"
 labels = {
 "en": "Melt three items into one Forge Token"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_pvwpc")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_bs214")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_vjqg3")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_xu2fx")])
 
-[sub_resource type="Resource" id="Resource_ldtcf"]
-script = ExtResource("19_w630a")
+[sub_resource type="Resource" id="Resource_8a8x2"]
+script = ExtResource("19_iwx8e")
 
-[sub_resource type="Resource" id="Resource_xu2fx"]
-script = ExtResource("20_yd1n5")
+[sub_resource type="Resource" id="Resource_6d8to"]
+script = ExtResource("20_pyyvh")
 
-[sub_resource type="Resource" id="Resource_vjqg3"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_e3q0n"]
+script = ExtResource("1_upvsa")
 label = "把封好的口粮给伤员，问下一处歇脚的地方"
 labels = {
 "en": "Give the sealed ration to the wounded, ask for the next rest spot"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_xu2fx")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_ldtcf")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_6d8to")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_8a8x2")])
 
-[sub_resource type="Resource" id="Resource_quodc"]
-script = ExtResource("19_w630a")
+[sub_resource type="Resource" id="Resource_h2rim"]
+script = ExtResource("19_iwx8e")
 kind = &"extract"
 
-[sub_resource type="Resource" id="Resource_8a8x2"]
-script = ExtResource("20_yd1n5")
+[sub_resource type="Resource" id="Resource_arr24"]
+script = ExtResource("20_pyyvh")
 kind = &"extract"
 
-[sub_resource type="Resource" id="Resource_6d8to"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_7kdo0"]
+script = ExtResource("1_upvsa")
 label = "把封好的口粮给伤员，问撤离点"
 labels = {
 "en": "Give the sealed ration to the wounded, ask for an extraction point"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_8a8x2")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_quodc")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_arr24")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_h2rim")])
 
-[sub_resource type="Resource" id="Resource_e3q0n"]
-script = ExtResource("21_iwx8e")
+[sub_resource type="Resource" id="Resource_x1gwa"]
+script = ExtResource("21_vtgo5")
 slot = 1
 
-[sub_resource type="Resource" id="Resource_h2rim"]
-script = ExtResource("22_pyyvh")
+[sub_resource type="Resource" id="Resource_eqhqh"]
+script = ExtResource("22_v14yk")
 slot = 1
 
-[sub_resource type="Resource" id="Resource_arr24"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_4w8hs"]
+script = ExtResource("1_upvsa")
 label = "吃公灶留的饭：{shelf_1}"
 labels = {
 "en": "Eat the stored meal: {shelf_1}"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_h2rim")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_e3q0n")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_eqhqh")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_x1gwa")])
 
-[sub_resource type="Resource" id="Resource_7kdo0"]
-script = ExtResource("21_iwx8e")
+[sub_resource type="Resource" id="Resource_k45bp"]
+script = ExtResource("21_vtgo5")
 slot = 2
 
-[sub_resource type="Resource" id="Resource_x1gwa"]
-script = ExtResource("22_pyyvh")
+[sub_resource type="Resource" id="Resource_cwc8o"]
+script = ExtResource("22_v14yk")
 slot = 2
 
-[sub_resource type="Resource" id="Resource_eqhqh"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_okel6"]
+script = ExtResource("1_upvsa")
 label = "吃公灶留的饭：{shelf_2}"
 labels = {
 "en": "Eat the stored meal: {shelf_2}"
 }
 hide_when_locked = true
-requires = Array[ExtResource("5_oxytg")]([SubResource("Resource_x1gwa")])
-outcomes = Array[ExtResource("2_ye14d")]([SubResource("Resource_7kdo0")])
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_cwc8o")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_k45bp")])
 
-[sub_resource type="Resource" id="Resource_4w8hs"]
-script = ExtResource("1_xkvak")
+[sub_resource type="Resource" id="Resource_mpxjp"]
+script = ExtResource("23_mmbm3")
+action = &"donate"
+
+[sub_resource type="Resource" id="Resource_iio2m"]
+script = ExtResource("24_orwxy")
+action = &"donate"
+
+[sub_resource type="Resource" id="Resource_of2c2"]
+script = ExtResource("1_upvsa")
+label = "留一份自带的餐食给晚到的人：{note_meal}"
+labels = {
+"en": "Leave a meal for late arrivals: {note_meal}"
+}
+hide_when_locked = true
+requires = Array[ExtResource("5_qc75h")]([SubResource("Resource_iio2m")])
+outcomes = Array[ExtResource("2_anxhh")]([SubResource("Resource_mpxjp")])
+
+[sub_resource type="Resource" id="Resource_qf5be"]
+script = ExtResource("1_upvsa")
 label = "不算用掉"
 labels = {
 "en": "Not now"
 }
 
 [resource]
-script = ExtResource("23_vtgo5")
+script = ExtResource("25_4s4y3")
 id = &"rest_default"
 title = "休息点"
 titles = {
 "en": "Rest Spot"
 }
-options = Array[ExtResource("1_xkvak")]([SubResource("Resource_4s4y3"), SubResource("Resource_8syby"), SubResource("Resource_i33xd"), SubResource("Resource_c115v"), SubResource("Resource_fb24b"), SubResource("Resource_aabpx"), SubResource("Resource_smaaq"), SubResource("Resource_vjqg3"), SubResource("Resource_6d8to"), SubResource("Resource_arr24"), SubResource("Resource_eqhqh"), SubResource("Resource_4w8hs")])
+options = Array[ExtResource("1_upvsa")]([SubResource("Resource_gvfnv"), SubResource("Resource_oey7f"), SubResource("Resource_c115v"), SubResource("Resource_fb24b"), SubResource("Resource_aabpx"), SubResource("Resource_ldtcf"), SubResource("Resource_quodc"), SubResource("Resource_e3q0n"), SubResource("Resource_7kdo0"), SubResource("Resource_4w8hs"), SubResource("Resource_okel6"), SubResource("Resource_of2c2"), SubResource("Resource_qf5be")])
 scene = &"rest_camp"
