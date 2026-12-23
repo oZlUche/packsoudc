@@ -22,5 +22,6 @@ descriptions = {
 }
 shape = SubResource("Resource_cxoin")
 rarity = 3
+value = 320
 tags = Array[StringName]([&"material", &"magic", &"lightning"])
 material = "gem"
