@@ -27,6 +27,8 @@ var _key: String = ""
 var _dirty: bool = false
 var _toggle: Button = null
 var _summary: Label = null
+## 只留开关（见 [method make_compact]）
+var compact := false
 var _scroll: ScrollContainer = null
 ## 展开的四行浮在开关这一行上方（不挤战前页的排版：展开、收起时页面其余部分一格不动）。挂在本页最外层的控件上、排最后
 ## （画在页面最上面）；这一块离树时一起释放
@@ -194,7 +196,14 @@ func _render() -> void:
 	_place_pop.call_deferred()
 
 
-## 浮层贴在开关这一行的正上方，左边对齐、至少和这一行一样宽
+## 只留开关、不写那句摘要，四行往下展开（对手棋盘高、挪到名牌旁边时用）
+func make_compact() -> void:
+	compact = true
+	_summary.visible = false
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+## 浮层贴在开关这一行的正上方，左边对齐、至少和这一行一样宽；只留开关的贴在正下方、右边对齐
 func _place_pop() -> void:
 	if _pop == null or not _pop.visible or not is_inside_tree():
 		return
@@ -202,6 +211,9 @@ func _place_pop() -> void:
 		return
 	_pop.custom_minimum_size.x = size.x
 	_pop.reset_size()
+	if compact:
+		_pop.global_position = global_position + Vector2(size.x - _pop.size.x, size.y + 4.0)
+		return
 	_pop.global_position = global_position - Vector2(0.0, _pop.size.y + 4.0)
 
 

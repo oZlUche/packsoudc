@@ -68,6 +68,8 @@ var _chaos_view: Dictionary = {}
 var _ten_feint_btn: Button = null     # P07-L1-18 A2
 var _ten_rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
+## 对手棋盘到这么多行，棋盘下面就放不下「前 4 秒」那一行了
+const TALL_ENEMY := 6
 var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _save_box: PanelContainer = null
@@ -326,8 +328,17 @@ func open(payload: Dictionary) -> void:
 		col.add_child(_ten_note)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
-		_left.add_child(_four)     # 放进对手那列（这列总比背包那列矮，不把整块面板撑高）；在属性签的空档上面，两排属性签仍在一条线上
-		_left.move_child(_four, _enemy_strip.get_index() - 1)
+		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
+		if _enemy_view.inventory.size.y >= TALL_ENEMY:
+			_four.make_compact()
+			var head := _hbox(12)
+			_left.add_child(head)
+			_left.move_child(head, _enemy_plate_node.get_index())
+			_enemy_plate_node.reparent(head, false)
+			head.add_child(_four)
+		else:
+			_left.add_child(_four)
+			_left.move_child(_four, _enemy_strip.get_index() - 1)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
 	var belt := BeltModule.of(flow.run)
