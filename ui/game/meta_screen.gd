@@ -318,6 +318,9 @@ func open(payload: Dictionary) -> void:
 	_wh_tools.add_child(_old_pack)
 	_old_pack.setup(flow)
 	_old_pack.claim_asked.connect(show_old_pack)
+	_satchel_key = UiTheme.make_stone_button("", _remake_satchel, false, OldPackClaim.SIZE, OldPackClaim.FONT)     # PAGES-01：弄丢的挎包在包架下面重做
+	_satchel_key.name = "SatchelRemake"
+	_wh_tools.add_child(_satchel_key)
 	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
 	_sell_strip.setup(flow, _shelf, say)
 	_sell_strip.visible = false
@@ -547,6 +550,10 @@ func expedition_board() -> ExpeditionBoard:
 #region P06-2A 领取旅人的旧背包
 var _old_pack: OldPackClaim = null
 var _old_pack_page: Control = null
+## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
+var _log_page: Control = null
+var _satchel_key: Button = null
+var _camp_gift_popup: Control = null
 const OLD_PACK_PAD := Vector2i(36, 22)
 const OLD_PACK_W := 540.0
 
@@ -1867,6 +1874,13 @@ func _build_codex(root: Control) -> Control:
 		view.get_child(0).add_child(bunks)
 	_journal_page = view
 	page_.add_child(view)
+	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志
+	_log_page.call("setup", flow)
+	page_.add_child(_log_page)
+	var log_key := UiTheme.make_stone_button(UiText.t("pages.title"), show_codex_filter.bind("pages"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	log_key.toggle_mode = true
+	head.add_child(log_key)
+	_codex_filter_btns["pages"] = log_key
 	var scroll := UiTheme.vscroll()
 	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
@@ -1897,7 +1911,8 @@ func show_codex_filter(key: String) -> void:
 	if not _codex_filter_btns.has(key):
 		key = "all"
 	_journal_page.visible = key == "cores"
-	_item_page.visible = key != "cores"
+	_log_page.visible = key == "pages"
+	_item_page.visible = key != "cores" and key != "pages"
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
@@ -2558,7 +2573,72 @@ func _on_meta_changed() -> void:
 	_refresh()
 
 
+## 叠层撤掉、又回到营地（回营短事件合上）
+func refresh() -> void:
+	_refresh()
+	_show_camp_gift()
+
+
+func _remake_satchel() -> void:
+	if flow.remake_satchel():
+		refresh()
+
+
+func _refresh_satchel_key() -> void:
+	if _satchel_key == null:
+		return
+	_satchel_key.visible = LogPages.lost(flow.meta, flow.items)
+	if not _satchel_key.visible:
+		return
+	_satchel_key.text = UiText.t("pages.remake") % [Names.of(flow.items.get_def(LogPages.SATCHEL)), LogPages.REMAKE_FUNDS]
+	_satchel_key.disabled = flow.meta.funds < LogPages.REMAKE_FUNDS
+	_satchel_key.tooltip_text = UiText.t("pages.no_funds") if _satchel_key.disabled else ""
+
+
+## 在营地直接给的东西：弹「获得」，写明放哪儿了
+func _show_camp_gift() -> void:
+	var inst := flow.camp_gift
+	flow.camp_gift = null
+	if inst == null or inst.def == null:
+		return
+	close_camp_gift()
+	_camp_gift_popup = _shade(0.6, true)
+	_camp_gift_popup.name = "CampGift"
+	_camp_gift_popup.z_index = 10
+	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	_camp_gift_popup.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	var row := _hbox(12)
+	var icon := TextureRect.new()
+	icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.visible = icon.texture != null     # 还没画图的不留空格
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(icon)
+	var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+	name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(name_l)
+	col.add_child(row)
+	var note := _label(UiText.t("card_gift.on_rack"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), close_camp_gift, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+
+
+func close_camp_gift() -> void:
+	if _camp_gift_popup != null:
+		_camp_gift_popup.queue_free()
+		_camp_gift_popup = null
+
+
 func _refresh() -> void:
+	_refresh_satchel_key()
 	_refresh_shelf_labels()
 	if _expedition != null:
 		_expedition.refresh_supply_entry()

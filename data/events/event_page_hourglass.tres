@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_84md7"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_wn3dg"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_a7dgr"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_mgqsd"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_da36y"]
+
+[sub_resource type="Resource" id="Resource_ts7y4"]
+script = ExtResource("3_a7dgr")
+flag = &"event_page_hourglass"
+
+[sub_resource type="Resource" id="Resource_ngbwt"]
+script = ExtResource("1_84md7")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+outcomes = Array[ExtResource("2_wn3dg")]([SubResource("Resource_ts7y4")])
+
+[sub_resource type="Resource" id="Resource_2jwmo"]
+script = ExtResource("1_84md7")
+label = "放回原处"
+labels = {
+"en": "Put it back"
+}
+
+[resource]
+script = ExtResource("5_da36y")
+id = &"event_page_hourglass"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「第九天，也可能是第八天。这里的钟比我走得准。我把表停了，省得吵架。」"
+texts = {
+"en": "\"Day nine, or it may be day eight. The clocks here keep better time than I do. I stopped my watch so they wouldn't argue.\""
+}
+options = Array[ExtResource("1_84md7")]([SubResource("Resource_ngbwt"), SubResource("Resource_2jwmo")])

@@ -181,6 +181,7 @@ const TEXT := {
 	"notice.hunter_sensed": {"zh": "附近有动静……", "en": "Something stirs nearby..."},
 	"notice.expelled": {"zh": "被赶了回来", "en": "You were driven back"},
 	"card_gift.title": {"zh": "获得", "en": "Received"},     # 作者 12-05：神的牌直接给的道具（弹窗，东西在地上）
+	"card_gift.on_rack": {"zh": "已放上包架", "en": "On the Bag Rack"},     # PAGES-01
 	"card_gift.on_ground": {"zh": "已放在地上", "en": "Left on the Ground"},
 	"notice.miracle": {"zh": "【%s】变成了【%s】", "en": "%s became %s"},     # 日神【奇迹】
 	"notice.miracle_none": {"zh": "背包里没有能变的素材", "en": "No material in your Pack could change"},
@@ -777,6 +778,7 @@ const TEXT := {
 	"tip.bag_target": {"zh": "　包里的%s：%s", "en": "  %s inside: %s"},
 	"tip.bag_amount": {"zh": "数值 %s%d%%", "en": "Values %s%d%%"},
 	"tip.bag_sacrifice": {"zh": "战败时，完整装在匣里的东西送回仓库，匣子消耗（空着也消耗）；同时只有一只生效", "en": "On defeat, items fully inside are sent home and the box is used up (even if empty); only one box works at a time"},     # P06-2
+	"tip.bag_new_place": {"zh": "每第 %d 次走到没去过的地方，那一步不扣" + Glossary.COUNTDOWN_WORD + "（传送不算）", "en": "Every %dth new place you walk to costs no Countdown (teleports don't count)"},     # PAGES-01
 	"tip.bag_homing": {"zh": "丢在地上或战败，包体自己回包架（里面的东西不保）；每个存档只有一只，不能卖、分解、献祭或当材料", "en": "Left on the ground or lost in defeat, the pack itself returns to your rack (not its contents); one per save, can't be sold, dissolved, offered or used as material"},     # P06-2
 	"tip.bag_entrust_uses": {"zh": "放在背包里时，每趟能远程托付 %d 次，一次一件", "en": "While worn: hand over %d item per run from anywhere"},     # P06-1 信使背囊
 	"act.remote_entrust": {"zh": "远程托付", "en": "Send by messenger"},     # P06-1
@@ -1350,6 +1352,9 @@ const TEXT := {
 	"loss_ledger.homed": {"zh": "回到包架", "en": "Back on the rack"},
 	"loss_ledger.box": {"zh": "匣子消耗", "en": "Box used up"},
 	"alchemy.why_homing": {"zh": "%s 不能分解", "en": "%s can't be dissolved"},     # P06-2 旅人的旧背包
+	"pages.title": {"zh": "巡路员的日志", "en": "The Warden's Log"},     # PAGES-01
+	"pages.remake": {"zh": "重做%s（%d 金）", "en": "Remake %s (%d gold)"},
+	"pages.no_funds": {"zh": "金币不够", "en": "Not enough gold"},
 	"old_pack.claim": {"zh": "领取旧背包", "en": "Claim Old Pack"},     # P06-2A 包架免费领
 	"old_pack.body": {"zh": "免费领一只%s，每个存档只能领一次。\n丢在地上或战败时，只有包体回到包架，里面的东西不随它返还。", "en": "Take one %s for free, once per save.\nIf it is left on the ground or you are defeated, only the pack returns to the Bag Rack. What is inside does not come back with it."},
 	"old_pack.yes": {"zh": "领取", "en": "Claim"},
@@ -1766,6 +1771,8 @@ const TEXT := {
 	"hud.buff_sep": {"zh": "、", "en": ", "},
 	"hud.slate_status": {"zh": "状态", "en": "Status"},     # 作者 11-27（85 A）：左上石板的两节
 	"hud.slate_commissions": {"zh": "委托", "en": "Commissions"},
+	"hud.new_place_left": {"zh": "还差 %d 处新地方", "en": "%d more new places"},     # PAGES-01
+	"hud.new_place_next": {"zh": "下一处新地方免扣", "en": "Next new place is free"},
 	"hud.slate_left": {"zh": "剩 %d 步", "en": "%d steps left"},
 	"hud.slate_satiety": {"zh": "饱腹度 %d", "en": "Satiety %d"},     # 作者 12-12：吃下的食物
 	"hud.belt_used": {"zh": "用了「%s」", "en": "Used %s"},

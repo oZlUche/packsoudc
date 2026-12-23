@@ -1516,9 +1516,20 @@ func refresh_encumbrance() -> void:
 		travel.action_cost_mult = encumbrance.travel_mult_of(lv) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
 		travel.step_mult = _step_mult
+		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
 		encumbrance_changed.emit(lv)
+
+
+## PAGES-01：棋盘上带着的包里「每第几次走到新地方免一步」取最勤的那只（同时带两只没有第二份）；没带 0
+func _new_place_every() -> int:
+	var best := 0
+	for bag in board.bags() if board != null else []:
+		var n := (bag as ItemInstance).def.bag_new_place_every
+		if n > 0 and (best == 0 or n < best):
+			best = n
+	return best
 
 
 ## BAG-HAUL-01：折返包 —— 走回头路的这一步，袋内重量按一半算超重（携带上限照旧按全重）
