@@ -66,3 +66,4 @@
 - [Desktop-ROLE-GAMBLER-01-6b31a0c1e](Desktop-ROLE-GAMBLER-01-6b31a0c1e.md) · 赌徒下注、战败与续玩 · [核心战与千局补验](../../../../reports/testing/2026-12-23-qa-3075.md)
 - [Desktop-LIVE-ANDREUS-01-7fa65baf4](Desktop-LIVE-ANDREUS-01-7fa65baf4.md) · 十牌选取及续玩
 - [Desktop-TAMER-02-bc5f02f8d](Desktop-TAMER-02-bc5f02f8d.md) · 驯兽师八牌三幼崽
+- [Desktop-MARCUS-02-20097909f](Desktop-MARCUS-02-20097909f.md) · 盾阵入池复验与存读
