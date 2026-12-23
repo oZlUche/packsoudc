@@ -11,6 +11,7 @@ extends RefCounted
 const Bet := preload("res://core/run/gambler_search_bet.gd")
 const Road := preload("res://core/run/roles/gambler_road.gd")
 const Items := preload("res://core/run/roles/gambler_items.gd")
+const Cards := preload("res://core/run/roles/gambler_cards.gd")
 const CHARACTER := &"gambler"
 const KEY := "gambler"
 ## 三种赌局
@@ -372,6 +373,7 @@ static func place(run: RunState, game: String, side: String, stake: int, kind: S
 		st["road_used"] = (st.get("road_used", []) as Array) + [int(to["id"])]
 	st["seq"] = int(st.get("seq", 0)) + 1
 	h["id"] = st["seq"]
+	Cards.lock(run, h)
 	st["hand"] = h
 	return ""
 #endregion
@@ -395,7 +397,7 @@ static func on_search(run: RunState, session: SearchSession, found: Array[String
 	h["count"] = count
 	h["status"] = _search_status(count, String(h["side"]), line10(run))
 	var q := quote(run, session.node, session.searches_done - 1, String(h["side"]), int(h["stake"]), float(h.get("raw", -1.0)))
-	h["net"] = int(h["stake"]) if is_item(h) else int(q.get("net", 0))
+	h["net"] = int(h["stake"]) if is_item(h) else Cards.net_of(h, int(q.get("net", 0)))
 	if is_item(h) and too_easy(q):
 		h["status"] = TIED     # 押的时候还没定去哪搜，走到了胜算太高的点：退还
 
@@ -405,14 +407,15 @@ static func on_battle(run: RunState, r: BattleResult) -> void:
 	var h := _open_hand(run, FIGHT)
 	if h.is_empty() or r == null:
 		return
-	h["net"] = _even_net(h)
-	if r.is_draw():
-		h["fought"] = TIED
-		h["status"] = TIED
-		return
-	var fought := WIN if r.winner == 0 else LOSE
-	h["fought"] = fought
-	h["status"] = WON if fought == String(h["side"]) else LOST
+	h["fought"] = TIED if r.is_draw() else (WIN if r.winner == 0 else LOSE)
+	_judge_fight(h)
+
+
+## 按打出来的胜负和现在押的那一边算
+static func _judge_fight(h: Dictionary) -> void:
+	h["net"] = Cards.net_of(h, _even_net(h))
+	if h.has("fought"):
+		h["status"] = TIED if h["fought"] == TIED else (WON if h["fought"] == h["side"] else LOST)
 
 
 ## 走了一步（[param arrived] = false：走了但没进得去）：赶路的一手看到没到、步数还剩没剩
@@ -421,9 +424,11 @@ static func on_moved(run: RunState, intent: MoveIntent, arrived: bool) -> void:
 	if h.is_empty():
 		return
 	var status := Road.judge(run, h, intent, arrived)
+	if status == LOST and arrived and Cards.can_step(run):
+		return     # 只差一步，手里还有【袖里藏步】：等玩家决定
 	if status != "":
 		h["status"] = status
-		h["net"] = int(h["stake"]) if is_item(h) else Road.net_for(int(h["steps"]), _even_net(h))
+		h["net"] = int(h["stake"]) if is_item(h) else Cards.net_of(h, Road.net_for(int(h["steps"]), _even_net(h)))
 
 
 static func on_spent(run: RunState, delta: int, reason: StringName) -> void:
@@ -491,6 +496,8 @@ static func _close_hand(run: RunState, status: String, back: int, last: bool = f
 			Items.unlock(run, row)
 			if status == WON:
 				row["prizes"] = Items.award(run, st, row, last)
+	Cards.on_close(run, st, row)
+	back += int(row.get("bonus", 0))
 	if back > 0:
 		run.wallet.earn(back, &"bet")
 	if int(row.get("hearts", 0)) > 0:

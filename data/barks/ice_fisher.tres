@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ofgm4"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_potl6"]
+
+[sub_resource type="Resource" id="Resource_uvio1"]
+script = ExtResource("1_ofgm4")
+key = &"open"
+text = "冷吧？冷就对了，好钩。"
+texts = {
+"en": "Cold? Good. Easier to hook."
+}
+
+[sub_resource type="Resource" id="Resource_ml0wp"]
+script = ExtResource("1_ofgm4")
+key = &"status"
+text = "往我身上抹什么呢？"
+texts = {
+"en": "What did you just smear on me?"
+}
+
+[sub_resource type="Resource" id="Resource_0atcf"]
+script = ExtResource("1_ofgm4")
+key = &"status:chill"
+text = "这点冷，我天天受着。"
+texts = {
+"en": "I soak in this cold every day."
+}
+
+[sub_resource type="Resource" id="Resource_e76mq"]
+script = ExtResource("1_ofgm4")
+key = &"status:scorch"
+text = "别把冰烤化了！"
+texts = {
+"en": "Don't you melt the ice!"
+}
+
+[sub_resource type="Resource" id="Resource_cv2on"]
+script = ExtResource("1_ofgm4")
+key = &"status:bleed"
+text = "血滴进冰窟窿，鱼要来了。"
+texts = {
+"en": "Blood in the ice hole. Fish will come."
+}
+
+[sub_resource type="Resource" id="Resource_n8qom"]
+script = ExtResource("1_ofgm4")
+key = &"reaction"
+text = "冰裂了！"
+texts = {
+"en": "The ice cracked!"
+}
+
+[sub_resource type="Resource" id="Resource_vryom"]
+script = ExtResource("1_ofgm4")
+key = &"armor_break"
+text = "皮衣破了，灌风。"
+texts = {
+"en": "Coat's torn. Drafty."
+}
+
+[sub_resource type="Resource" id="Resource_pa7q7"]
+script = ExtResource("1_ofgm4")
+key = &"hp_half"
+text = "线还没断，慢慢收。"
+texts = {
+"en": "Line's still holding. Slow and steady."
+}
+
+[sub_resource type="Resource" id="Resource_b022v"]
+script = ExtResource("1_ofgm4")
+key = &"hp_low"
+text = "手套……我的手套呢……"
+texts = {
+"en": "My gloves... where are my gloves..."
+}
+
+[sub_resource type="Resource" id="Resource_n2l1i"]
+script = ExtResource("1_ofgm4")
+key = &"foe_low"
+text = "冻僵了吧，别挣了。"
+texts = {
+"en": "Frozen stiff, eh? Stop thrashing."
+}
+
+[sub_resource type="Resource" id="Resource_sp5y4"]
+script = ExtResource("1_ofgm4")
+key = &"win"
+text = "今天这条，够沉。"
+texts = {
+"en": "Heavy catch today."
+}
+
+[sub_resource type="Resource" id="Resource_wws37"]
+script = ExtResource("1_ofgm4")
+key = &"lose"
+text = "冰……往下沉了……"
+texts = {
+"en": "The ice... it's sinking..."
+}
+
+[resource]
+script = ExtResource("2_potl6")
+id = &"ice_fisher"
+lines = Array[ExtResource("1_ofgm4")]([SubResource("Resource_uvio1"), SubResource("Resource_ml0wp"), SubResource("Resource_0atcf"), SubResource("Resource_e76mq"), SubResource("Resource_cv2on"), SubResource("Resource_n8qom"), SubResource("Resource_vryom"), SubResource("Resource_pa7q7"), SubResource("Resource_b022v"), SubResource("Resource_n2l1i"), SubResource("Resource_sp5y4"), SubResource("Resource_wws37")])

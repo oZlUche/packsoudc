@@ -32,6 +32,8 @@ signal log_toggled(open: bool)
 ## 平衡检测方案 §8.1：玩家跳到底 / 拖了时间轴（观看记录用；[method seek] 里重放那一遍不算播放）
 signal skipped
 signal seeked(t: float)
+## 回放正要放到 [param t] 秒，这一刻的事件还没上屏
+signal advancing(t: float)
 ## 435：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
 signal meter_changed
 
@@ -267,7 +269,9 @@ static func block_tip(p_panel: CombatantPanel) -> String:
 
 static func block_tip_parts(p_panel: CombatantPanel) -> Dictionary:
 	var lines: Array[String] = []
-	for i in p_panel.block_layers.size():
+	if not p_panel.block_pick.is_empty():     # P07-L1-20：马库斯协防 —— 主盾、副盾折算、其他来源、生效
+		lines.append_array(P07MarcusGuardRun.lines(p_panel.block_pick, p_panel.item_names))
+	for i in (0 if not p_panel.block_pick.is_empty() else p_panel.block_layers.size()):
 		var l: Dictionary = p_panel.block_layers[i]
 		var who := UiText.t("battle.innate") if String(l["id"]) == "innate" else String(p_panel.item_names.get(int(l["uid"]), l["id"]))
 		lines.append("%s %d%s" % [who, int(l["value"]), UiText.t("battle.block_active") if i == 0 else UiText.t("battle.block_spare")])
@@ -327,6 +331,12 @@ func log_box() -> PanelContainer:
 func add_bar_button(c: Control) -> void:
 	if _bar != null:
 		_bar.add_child(c)
+
+
+## 时间轴旁边再摆一样（赌徒的反押键）
+func add_beside_timeline(c: Control) -> void:
+	_bar.add_child(c)
+	_bar.move_child(c, _timeline.get_index() + 1)
 
 
 func log_button() -> IconButton:
@@ -652,6 +662,7 @@ func _process(delta: float) -> void:
 	if not _playing or _result == null:
 		return
 	_now += delta * SPEEDS[_speed_idx]
+	advancing.emit(_now)
 	_drain_until(_now)
 	_sync_overlays()
 	_clock.text = UiText.t("battle.clock") % _now
@@ -829,6 +840,16 @@ func _apply(e: BattleEvent) -> void:
 					if not _suppress_popups:
 						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
 				return
+			if e.get_name(&"effect") == BeatClash.EFFECT:     # ELITE-01：停下的那一方，每把武器的冷却往后推
+				var loser := e.get_int(&"loser", -1)
+				if loser >= 0 and loser < _overlays.size():
+					for uid: int in e.payload.get("stopped", []):
+						_overlays[loser].delay_cycle(uid, StatMath.to_float(e.time), StatMath.to_float(BeatClash.HOLD))
+						if not _suppress_popups:
+							_overlays[loser].flash(uid, StatMath.to_float(e.time), StatMath.to_float(BeatClash.HOLD))
+				return
+			if e.get_name(&"effect") == OreCarts.EFFECT:
+				return     # 伤害数字自己会跳，战报有「第几车」
 			if e.get_name(&"effect") == BattleEvent.EFFECT_CLOCK_VENT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					if e.get_name(&"phase") == &"hold" and e.get_int(&"request") == 2:
@@ -1181,6 +1202,9 @@ func _build_footer() -> void:
 	add_child(_report)     # 不进排版，一直藏着
 
 
+## P07-L1-15：底栏右半（「继续」右边那一块，宿主摆战后的余额行；没有底栏 = null）
+func footer_right() -> Control:
+	return _footer.get_child(_footer.get_child_count() - 1) as Control if _footer != null and _footer.get_child_count() >= 2 else null
 ## QA-Earth-Facts（主 Codex 裁定 A 为主、B 兜底）：一块事实装进本侧的卷框 —— 宽到「继续」边上留 [constant FACTS_GAP]、
 ## 高到底栏高为止；超出只在本侧竖着卷，点击也只落在卷框里（不压时间轴和播放键）。没有事实整块藏着、不接输入
 func _frame_facts(half: Control, box: BattleFactsBox, left: bool) -> void:

@@ -38,6 +38,31 @@
       ]
     },
     {
+      "enemy": "ice_fisher",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "snow_lynx",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "frozen_sentry",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
+      "min_danger": 1
+    },
+    {
       "enemy": "white_elk",
       "node_types": [
         "core"

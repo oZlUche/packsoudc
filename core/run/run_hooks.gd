@@ -38,11 +38,13 @@ const NAMES := {
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
+	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
+	&"won_corpse": "RunState：打赢了交出的尸体（P07-L1-17：偷过的敌人给锁定的原批次去掉偷走的）",
 	&"commission_can": "CommissionModule：这个撤离点能不能查验 / 交信（336）",
 	&"commission_act": "CommissionModule：查验 / 交信，返回记上的那几份（336）",
 	&"level_pray": "LevelModule：在这座神坛前祷告一次，返回加了几点经验值（372）",
@@ -173,6 +175,11 @@ func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
 
 
+## ELITE-01：这一场照哪份敌人内容打。没人接 = 原样
+func enemy_content(content: Dictionary) -> Dictionary:
+	return _at(&"enemy_content").call(content) as Dictionary if has(&"enemy_content") else content
+
+
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 	if has(&"before_battle"):
 		_at(&"before_battle").call(me, enemy, type)
@@ -188,6 +195,11 @@ func red_hold(node: MapNode, type: StringName, content: Dictionary) -> void:
 func red_drop(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if has(&"red_drop"):
 		_at(&"red_drop").call(node, content, rolled)
+
+
+## P07-L1-17：打赢后交出的尸体（没接 = 原样）
+func won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
+	return _at(&"won_corpse").call(node, corpse) as GridInventory if has(&"won_corpse") else corpse
 #endregion
 
 

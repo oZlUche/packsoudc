@@ -167,8 +167,9 @@ static func run_rules_fire(t: TestCase) -> void:
 		board.place(inst, CENTER, 0)
 		if board.acts_as_bag(item):
 			continue
-		if item.needs_fuel_above:     # MAP05-E 手炉：头顶有燃料才热，凉着本来就不出手
-			t.check(board.place(ItemInstance.create(load("res://data/items/snow_down.tres")), ClearAbove.cells_above(inst)[0], 0), "%s 头顶放上燃料" % item.id)
+		if item.needs_fuel_above:     # MAP05-E：手炉头顶得有能烧的
+			var wood := ItemInstance.create(load("res://data/items/slowburn_wood.tres"))
+			board.place(wood, CENTER - Vector2i(0, wood.def.shape.size_rotated(0).y), 0)
 
 		var spec := BattleCompiler.compile_board(board, _generous_baseline(item))
 		var rng := RandomNumberGenerator.new()

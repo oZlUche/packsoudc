@@ -138,7 +138,11 @@
   "encumbrance_rules": "standard",
   "node_rules": "standard",
   "chapter_events": {
-    "event": {}
+    "event": {
+      "event_ford_ferry": 1,
+      "event_ford_hearth": 1,
+      "event_ford_line": 1
+    }
   },
   "economy_rules": "standard",
   "order": 7,

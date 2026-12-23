@@ -17,6 +17,7 @@ static func _route_content() -> TestSupport.Content:
 	var c := _content()
 	preload("res://tests/run/p04_formal.gd").hold_later(c.items)
 	c.chapter = preload("res://tests/run/p04_formal.gd").route_chapter(c.chapter)
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(c.enemies)
 	return c
 
 

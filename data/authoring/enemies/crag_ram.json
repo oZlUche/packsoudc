@@ -30,5 +30,9 @@
   ],
   "species": "beast",
   "bagless": true,
+  "loot_chance": {
+    "ram_horn": 0.5,
+    "pet_ram_lamb": 0.05
+  },
   "signature_only": true
 }

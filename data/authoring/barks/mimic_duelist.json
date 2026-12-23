@@ -1,0 +1,68 @@
+{
+  "id": "mimic_duelist",
+  "lines": [
+    {
+      "key": "open",
+      "text": "好兵器。借我看看。",
+      "texts": {
+        "en": "Fine weapon. Let me have a look."
+      }
+    },
+    {
+      "key": "status",
+      "text": "这一招，我也记下了。",
+      "texts": {
+        "en": "That trick, too, I will remember."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "有意思，再来一次？",
+      "texts": {
+        "en": "Interesting. Once more?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲是抄来的，不心疼。",
+      "texts": {
+        "en": "The armor was copied. No loss."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你比它更会用它。",
+      "texts": {
+        "en": "You wield it better than I do."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "还差……那么一点……",
+      "texts": {
+        "en": "Still missing... something..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "现在，谁是原本？",
+      "texts": {
+        "en": "Now, which of us is the original?"
+      }
+    },
+    {
+      "key": "win",
+      "text": "学会了。",
+      "texts": {
+        "en": "Learned."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "终究……是仿的……",
+      "texts": {
+        "en": "Only ever... a copy..."
+      }
+    }
+  ]
+}

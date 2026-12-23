@@ -18,6 +18,13 @@ var thunder_damage: int = 0
 ## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
 var top_metal: int = 0
 
+## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
+var beat := false
+var ore_cart: int = 0
+## 仿剑客，和它学到的那把（空 = 没得学，用自己的长剑）—— 只给战前敌情看，打的时候照编译好的道具
+var mimic := false
+var mimic_of: ItemDef = null
+
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
 ##
@@ -81,6 +88,7 @@ var brutus_grit := 0
 var brutus_grit_open := 0
 var brutus_last := false
 var brutus_fury := 0
+var streak_pct := {}  # 武器 uid → 赌徒连胜给的直接伤害百分点
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var unload_fp := 0
 var ration_pct := 0
@@ -88,6 +96,10 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+## MARCUS-02【守纪】：贴着军功牌的盾 uid → true（拿了守纪才有；协防读它把副盾改成 80%、加 120% 保底）
+var marcus_discipline := {}
+## MARCUS-02【守住阵线】：这一方格挡储反攻（[code]core/battle/marcus_line.gd[/code]）
+var marcus_line := false
 var marcus_opening_directions := {}
 var orion := false
 var libra := false
@@ -122,6 +134,10 @@ var loads: Dictionary = {}
 var earth_grants: Array = []
 ## P07-1E：算大地守护时的参战与休眠（{fighters: Array[int], dormant: {uid: true}}），选牌时给 1A 预览当前摆法用；不是有效奉大地为空
 var earth_input: Dictionary = {}
+
+## P07-L1-20：这个单位的格挡怎么从各层里取（马库斯协防）。空 = 原规则（只取最高一层）。
+## 由一局那一侧在编译后挂上：`func(rt: CombatantRuntime) -> {value: 定点, uid: 生效来源编号, ...}`，结算内核只调用、不认规则
+var block_rule: Callable = Callable()
 
 var _by_uid: Dictionary = {}
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_5k450"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_korxj"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_nk5u0"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_q3pf5"]
+
+[resource]
+script = ExtResource("4_q3pf5")
+id = &"card_marcus_wall"
+display_name = "盾墙"
+display_names = {
+"en": "Shield Wall"
+}
+tags = Array[StringName]([&"card_marcus_wall"])

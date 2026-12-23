@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_bgcdc"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_wo6oe"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_1qocj"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_sa0pp"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_mshbt"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_ybsm2"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_13d8s"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_aqg0i"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_pec73"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="10_eftjq"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="11_74i88"]
+
+[sub_resource type="Resource" id="Resource_wpi1a"]
+script = ExtResource("4_sa0pp")
+seconds = 0.5
+use_haste = false
+warm = true
+
+[sub_resource type="Resource" id="Resource_id6si"]
+script = ExtResource("8_aqg0i")
+id = &"chill"
+display_name = "寒冷"
+display_names = {
+"en": "Chill"
+}
+is_debuff = true
+decay_halve_on = &"weapon_fired"
+element = &"ice"
+per_stack_percent = 10.0
+
+[sub_resource type="Resource" id="Resource_8oj3n"]
+script = ExtResource("9_pec73")
+buff = SubResource("Resource_id6si")
+metadata/part_ref = &"apply_status_chill"
+
+[sub_resource type="Resource" id="Resource_v7rc5"]
+script = ExtResource("10_eftjq")
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_ewas8"]
+script = ExtResource("3_1qocj")
+trigger = SubResource("Resource_v7rc5")
+cadence = SubResource("Resource_wpi1a")
+effects = Array[ExtResource("6_ybsm2")]([SubResource("Resource_8oj3n")])
+
+[resource]
+script = ExtResource("11_74i88")
+id = &"frozen_plate"
+display_name = "反冻"
+display_names = {
+"en": "Frostback"
+}
+tags = Array[StringName]([&"enemy_trait"])
+rules = Array[ExtResource("3_1qocj")]([SubResource("Resource_ewas8")])

@@ -52,6 +52,18 @@
           "percent": -20
         }
       ]
+    },
+    {
+      "type": "passive",
+      "id": "guard",
+      "display_name": "协防",
+      "display_names": {
+        "en": "Guard"
+      },
+      "description": "最高的一面盾全额计入格挡，其余每面按自身格挡的四成计入，再与其他来源取高。",
+      "descriptions": {
+        "en": "The highest Shield counts in full toward Block; every other Shield adds two fifths of its own Block, then the total is compared with other sources."
+      }
     }
   ],
   "fixed_items": [
