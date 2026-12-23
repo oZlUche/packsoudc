@@ -1,0 +1,12 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_honor」的套件：3 个
+最慢套件（仅计方法执行时间）
+  6546.7 ms  1041 项  res://tests/ui/test_p07_trial_honor.gd
+  695.5 ms  78 项  res://tests/run/test_p07_trial_honor.gd
+  174.4 ms  46 项  res://tests/run/test_p07_trial_honor_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1165 项断言，3 个套件，耗时 8970 ms
+======================================================

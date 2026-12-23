@@ -21,6 +21,7 @@ static func frame_veteran(t: TestCase, root: Window) -> void:
 static func _play(t: TestCase, game: Variant) -> void:
 	var flow: GameFlow = game.flow
 	Support.pass_tutorials(flow)
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(flow.enemies)     # 固定种子：后来才进池的敌人先拿掉
 	flow.meta.funds = 300
 	flow.meta.grant_unlock(&"ascension_3")
 	flow.show_meta()

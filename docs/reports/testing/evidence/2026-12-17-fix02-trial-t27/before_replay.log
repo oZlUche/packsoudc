@@ -1,0 +1,106 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+STEP 1/27 start
+   ok  opens on the trial, goal folded, insight told, 3/3, 0 copies, the first hand at 100%
+   ok  focus on the steal
+STEP 2/27 try
+   ok  the goal is shown; nothing met before the second hand
+STEP 3/27 keyboard_case
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:242)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:242)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+   ok  2 copies by the keyboard, focus kept on it
+STEP 4/27 steal_one
+   ok  first hand landed at 100%: 2/3, one thing to take, copies fixed
+STEP 5/27 busy
+   ok  another hand before the pick: refused, nothing spent
+STEP 6/27 resend
+   ok  the same hand again: the first answer, nothing charged
+STEP 7/27 pick_one
+   ok  taken; the second hand's rate is shown first: 90%
+STEP 8/27 quote
+   ok  the rate alone is not the goal
+STEP 9/27 confirm
+     达成：第二手 90%，只用 2 份踩点
+     这一手偷到了
+     每一手（成功率 · 结果 · 扣 · 余量）
+     1. 原来的敌人 第 1 手 · 100% · 偷到 · 扣 1 · 余 2 · 拿了伤药
+     2. 原来的敌人 第 2 手 · 90% · 偷到 · 扣 1 · 余 1
+     对照：同一首件，原样不带踩点
+     原样：0 份踩点 · 第二手 70%（偷到）
+     这次：2 份踩点 · 第二手 90%（偷到）
+   ok  confirmed at 90% with 2: met, 1/3, the plain start beside it
+STEP 10/27 pick_two
+   ok  the second thing taken
+STEP 11/27 third
+   ok  the third hand is 40%
+STEP 12/27 read_back
+   ok  saved and read back: nothing changed
+STEP 13/27 stale
+   ok  a hand for the old order: refused, nothing spent
+STEP 14/27 other_foe
+   ok  another foe: its first hand, 100%
+   ok  its hand from the same chances: 0/3
+STEP 15/27 foe_back
+   ok  back on the first foe: its order goes on (hand 3, 40%), no chance left
+STEP 16/27 retry
+   ok  retry: 3/3, the copies kept, no result, no refusal or hint
+STEP 17/27 empty
+   ok  an empty-handed foe: refused, nothing spent
+STEP 18/27 short
+   ok  1 copy: 80%, 10 short
+STEP 19/27 hint_one
+   ok  hint 1: how far off
+STEP 20/27 hint_two
+   ok  hint 2: each copy and the cap; no more hints
+STEP 21/27 spent
+   ok  3 copies: 95%, one more than needed
+STEP 22/27 plain
+   ok  no insight: 85% at most, no goal key
+STEP 23/27 roll89
+   ok  another fight: 90%, landed, met
+STEP 24/27 roll90
+     达成：第二手 90%，只用 2 份踩点
+     这一手失手了，照扣 1 次
+     每一手（成功率 · 结果 · 扣 · 余量）
+     1. 原来的敌人 第 1 手 · 100% · 偷到 · 扣 1 · 余 2 · 拿了制式短剑
+     2. 原来的敌人 第 2 手 · 90% · 失手 · 扣 1 · 余 1
+     对照：同一首件，原样不带踩点
+     原样：0 份踩点 · 第二手 70%（失手）
+     这次：2 份踩点 · 第二手 90%（失手）
+   ok  another fight: 90%, missed, 1 spent, the goal still met, the miss told apart
+STEP 25/27 close
+   ok  closed: the opener has its focus back
+STEP 26/27 reopen
+   ok  reopened: a fresh start, nothing from before
+STEP 27/27 pad_back
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:334)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+ERROR: Condition "det == 0" is true.
+   at: affine_invert (core/math/transform_2d.cpp:51)
+   GDScript backtrace (most recent call first):
+       [0] _key (res://tools/p07/p07_trial_casework.gd:193)
+       [1] _do (res://tools/p07/p07_trial_casework.gd:334)
+       [2] tick (res://tools/p07/p07_trial_casework.gd:153)
+       [3] _process (res://tools/cli_tool.gd:111)
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 27 steps · 0 mismatches

@@ -1,0 +1,41 @@
+{
+  "id": "cracked_bell",
+  "display_name": "裂铃",
+  "display_names": {
+    "en": "Cracked Bell"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 2,
+  "tags": [
+    "trinket"
+  ],
+  "material": "metal",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "resource_key": "armor",
+          "percent": 0
+        },
+        "cadence": "@always",
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "stagger_weapons",
+            "seconds": 2.5
+          }
+        ]
+      }
+    ]
+  }
+}

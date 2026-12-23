@@ -1,0 +1,95 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+STEP 1/27 start
+   ok  opens on the trial, goal folded, insight told, 3/3, 0 copies, the first hand at 100%
+   ok  focus on the steal
+STEP 2/27 try
+   ok  the goal is shown; nothing met before the second hand
+STEP 3/27 keyboard_case
+   ok  2 copies by the keyboard, focus kept on it
+STEP 4/27 steal_one
+   ok  first hand landed at 100%: 2/3, one thing to take, copies fixed
+STEP 5/27 busy
+   ok  another hand before the pick: refused, nothing spent
+STEP 6/27 resend
+   ok  the same hand again: the first answer, nothing charged
+STEP 7/27 pick_one
+   ok  taken; the second hand's rate is shown first: 90%
+STEP 8/27 quote
+   ok  the rate alone is not the goal
+STEP 9/27 confirm
+     Done: second hand 90% with only 2 Case the Mark
+     This hand landed
+     Every hand (chance · outcome · spent · left)
+     1. First foe, hand 1 · 100% · landed · spent 1 · 2 left · took Salve
+     2. First foe, hand 2 · 90% · landed · spent 1 · 1 left
+     Contrast: the same first thing, no Case the Mark
+     As it was: Case the Mark ×0 · second hand 70% (landed)
+     This time: Case the Mark ×2 · second hand 90% (landed)
+   ok  confirmed at 90% with 2: met, 1/3, the plain start beside it
+STEP 10/27 pick_two
+   ok  the second thing taken
+STEP 11/27 third
+   ok  the third hand is 40%
+STEP 12/27 read_back
+   ok  saved and read back: nothing changed
+STEP 13/27 stale
+   ok  a hand for the old order: refused, nothing spent
+STEP 14/27 other_foe
+   ok  another foe: its first hand, 100%
+   ok  its hand from the same chances: 0/3
+STEP 15/27 foe_back
+   ok  back on the first foe: its order goes on (hand 3, 40%), no chance left
+STEP 16/27 retry
+   ok  retry: 3/3, the copies kept, no result, no refusal or hint
+STEP 17/27 empty
+   ok  an empty-handed foe: refused, nothing spent
+STEP 18/27 short
+   ok  1 copy: 80%, 10 short
+STEP 19/27 hint_one
+   ok  hint 1: how far off
+STEP 20/27 hint_two
+   ok  hint 2: each copy and the cap; no more hints
+STEP 21/27 spent
+   ok  3 copies: 95%, one more than needed
+STEP 22/27 plain
+   ok  no insight: 85% at most, no goal key
+STEP 23/27 roll89
+   ok  another fight: 90%, landed, met
+STEP 24/27 roll90
+     Done: second hand 90% with only 2 Case the Mark
+     This hand missed; 1 chance spent anyway
+     Every hand (chance · outcome · spent · left)
+     1. First foe, hand 1 · 100% · landed · spent 1 · 2 left · took Issue Shortsword
+     2. First foe, hand 2 · 90% · missed · spent 1 · 1 left
+     Contrast: the same first thing, no Case the Mark
+     As it was: Case the Mark ×0 · second hand 70% (missed)
+     This time: Case the Mark ×2 · second hand 90% (missed)
+   ok  another fight: 90%, missed, 1 spent, the goal still met, the miss told apart
+STEP 25/27 close
+   ok  closed: the opener has its focus back
+STEP 26/27 reopen
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened: a fresh start, nothing from before
+STEP 27/27 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 27 steps · 0 mismatches

@@ -1,0 +1,7 @@
+# 修复分支 fix/QA-Star-Reroll-Focus，可测 e80145177（基线 L2-07 3f210f26f）
+test_qa_star_reroll_focus_ui    通过  37 项断言，1 个套件
+star_reroll                     通过  999 项断言，4 个套件
+stone_chip                      通过  52 项断言，1 个套件
+check_scripts                   EXIT 0
+warnings                        共 3 条（tools/field_kit/bake.gd INTEGER_DIVISION 基线）
+p07_star_reroll --replay        中英 × 小中大 六组 EXIT 0，BAD 0

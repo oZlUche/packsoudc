@@ -1,0 +1,68 @@
+{
+  "id": "tally_man",
+  "lines": [
+    {
+      "key": "open",
+      "text": "一。二。三。",
+      "texts": {
+        "en": "One. Two. Three."
+      }
+    },
+    {
+      "key": "status",
+      "text": "别打岔，数乱了。",
+      "texts": {
+        "en": "Don't. I'll lose count."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这个算不算一下？",
+      "texts": {
+        "en": "Does that count as one?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲破了，记一笔。",
+      "texts": {
+        "en": "Armor broken. Noted."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "数到一半了。",
+      "texts": {
+        "en": "Halfway through."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "还差……几下来着？",
+      "texts": {
+        "en": "How many... were left?"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你还剩三下。",
+      "texts": {
+        "en": "You've three left."
+      }
+    },
+    {
+      "key": "win",
+      "text": "正好，不多不少。",
+      "texts": {
+        "en": "Exactly right."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "数错了……",
+      "texts": {
+        "en": "Miscounted..."
+      }
+    }
+  ]
+}

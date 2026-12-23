@@ -53,6 +53,45 @@ func first_of(id_: StringName) -> ItemInstance:
 	return null
 
 
+## 一格一种样子：同种里折过角的（TECH-FOLD-01）按折法另起一格，紧跟在没折的后面。每格 [code]{"inst": 这样的第一只, "n": 几只}[/code]
+func slots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id_ in kinds():
+		var at := {}
+		for inst in _list:
+			if inst.def.id != id_:
+				continue
+			var look := str(inst.state.get(BagFold.KEY, ""))
+			if at.has(look):
+				at[look]["n"] += 1
+			else:
+				at[look] = {"inst": inst, "n": 1}
+		if at.has(""):
+			out.append(at[""])
+		for look in at:
+			if look != "":
+				out.append(at[look])
+	return out
+
+
+## 存档：折过角的包 uid（字符串）→ 折法；没有折过的 = 空（不写键）
+func folds_to_save() -> Dictionary:
+	var out := {}
+	for inst in _list:
+		if inst.state.has(BagFold.KEY):
+			out[str(inst.uid)] = (inst.state[BagFold.KEY] as Array).duplicate(true)
+	return out
+
+
+## 读档：[method from_save] 之后把折法装回去；认不出的当没折
+func load_folds(d: Variant) -> void:
+	if not (d is Dictionary):
+		return
+	for inst in _list:
+		if (d as Dictionary).has(str(inst.uid)):
+			BagFold.set_moves(inst, d[str(inst.uid)])
+
+
 ## 各种包几只：包 id（字符串）→ 只数，按 [method kinds] 的顺序
 func counts() -> Dictionary:
 	var out := {}

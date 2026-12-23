@@ -1,0 +1,208 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+STEP 1/21 start
+   ok  opens on the trial; marked as practice; goal folded; nothing picked, changed or walked
+   ok  facts: chapter 1, 2 left, at 0, planning; Hold Fast held; the route with its types
+   ok  battle points: 1 and 6 open; 11 too far, 14 hunter, 17 commission, 19 needs Far Reach
+   ok  nothing picked: the free look explained; focus on point 1; undo and hint off
+   ok  main window (1600, 900), seen as (1777.0, 1000.0); the window ([P: (298, 130), S: (1180, 740)]) sits inside what is seen
+STEP 2/21 try
+   ok  the goal opens; no fight yet
+STEP 3/21 look_one
+     还没接敌：首战要走到才算
+     1 号 · 战斗 · 1 边
+     可能变成：事件 2/7（29%）、搜索点 2/7（29%）、宝箱 1/7（14%）、休息区 1/7（14%）、商店 1/7（14%）
+     不在表里：战斗（原类）
+     确认扣 1 次（本章剩 2 → 1），立刻揭晓
+   ok  1 picked: may become 5 types out of 7, battle out as its own type; a confirm would spend 2 → 1
+STEP 4/21 look_six
+   ok  6 picked: 4 types out of 6; rest out (next to 9, a rest)
+STEP 5/21 refused
+   ok  14: refused on top (a hunter stands there); the pick stays on 6
+   ok  11: refused (more than three edges away)
+   ok  5 (no key: asked for by hand): open by the rules, but this trial changes only 1 and 6; said so
+STEP 6/21 undo
+   ok  undo: the pick goes, nothing spent
+   ok  hint 1 before walking: walk the route to know the first fight
+STEP 7/21 change_six
+   ok  keyboard: accept on 6 picks it; focus stays on it through the refresh; the hint goes
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     6 号：战斗 → 搜索点。本章还剩 1 次
+     记录
+     2 · 6 号揭晓：搜索点
+     3 · 6 号：战斗 → 搜索点，剩 1 次
+   ok  6 changed: battle → search, 1 left; the old type and what it became said
+STEP 8/21 walk_early
+   ok  planning over: walking keys; changing is off
+     仍过早：首战在 1 号，不是 11 号
+     6 号：战斗 → 搜索点。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 1 号，余 1 次，守成 8 盾（记录第 5 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：6 号战斗→搜索点
+     后续战：11 号，余 1 次，守成 4 盾（每余一次 +4）
+     记录
+     2 · 6 号揭晓：搜索点
+     3 · 6 号：战斗 → 搜索点，剩 1 次
+     4 · 0 → 1 号
+     5 · 1 号开打（首战）：余 1 次，守成 8 盾
+     6 · 1 → 5 号
+     7 · 5 → 10 号
+     8 · 10 → 11 号
+     9 · 11 号开打：余 1 次，守成 4 盾
+   ok  the first fight came at 1: still too early (Hold Fast 8 there)
+   ok  against the original: 1 / 2 left / 16 then 1 / 1 left / 8; 11 a later fight with 4
+STEP 9/21 hints
+   ok  hint 1: where the first fight was; the shield (8, enough)
+     提示 1/2：首战落在 1 号，比 11 号早
+     提示 1/2：首战守成 8 盾，够 8
+     提示 2/2：守成：本章首战每余一次改星 +8 盾，之后每战每余一次 +4
+   ok  hint 2: the rule (+8 a use left at the first fight, +4 later); no third; no point to change named
+STEP 10/21 retry
+   ok  retry: the start again (2 left, planning, nothing changed, no result or hint); the goal stays open
+STEP 11/21 change_one
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号：战斗 → 休息区。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：休息区
+     3 · 1 号：战斗 → 休息区，剩 1 次
+   ok  1 changed: battle → rest, 1 left
+STEP 12/21 callback_twice
+   ok  the same confirm again: the same answer, nothing spent or drawn again
+STEP 13/21 close_reopen
+   ok  [Back] closes; the opener has its focus back
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened on the kept trial: 1 stays changed to rest, 1 left; the pick on 6 is not kept
+   ok  1 again: refused (changed this chapter), no draw again
+STEP 14/21 walk_met
+   ok  step to 1, back to 0, to 1 again: the changed 1 is arrived at once; no fight
+     达标：11 号是本章首战，守成 8 盾
+     1 号：战斗 → 休息区。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 1 次，守成 8 盾（记录第 11 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：1 号战斗→休息区
+     记录
+     4 · 0 → 1 号
+     5 · 到达改过的 1 号
+     6 · 1 → 0 号
+     7 · 0 → 1 号
+     8 · 1 → 5 号
+     9 · 5 → 10 号
+     10 · 10 → 11 号
+     11 · 11 号开打（首战）：余 1 次，守成 8 盾
+   ok  met: 11 the first fight with 8
+   ok  against the original: first fight 1 → 11, one use spent, shield 16 → 8
+STEP 15/21 both_short
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号：战斗 → 休息区。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：休息区
+     3 · 1 号：战斗 → 休息区，剩 1 次
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     6 号：战斗 → 搜索点。本章还剩 0 次
+     记录
+     2 · 1 号揭晓：休息区
+     3 · 1 号：战斗 → 休息区，剩 1 次
+     4 · 6 号揭晓：搜索点
+     5 · 6 号：战斗 → 搜索点，剩 0 次
+     缺盾：11 号是首战，守成 0 盾，还差 8
+     6 号：战斗 → 搜索点。本章还剩 0 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 0 次，守成 0 盾（记录第 11 行）
+     代价：用掉 2 次改星，首战盾 16 → 0
+     本次改点：1 号战斗→休息区、6 号战斗→搜索点
+     记录
+     4 · 6 号揭晓：搜索点
+     5 · 6 号：战斗 → 搜索点，剩 0 次
+     6 · 0 → 1 号
+     7 · 到达改过的 1 号
+     8 · 1 → 5 号
+     9 · 5 → 10 号
+     10 · 10 → 11 号
+     11 · 11 号开打（首战）：余 0 次，守成 0 盾
+   ok  both changed: 11 the first fight with 0, 8 short
+   ok  hint 1: 11 is the first fight; 0 of 8, 8 short
+STEP 16/21 other_seed
+     还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号：战斗 → 商店。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：商店
+     3 · 1 号：战斗 → 商店，剩 1 次
+   ok  another seed: 1 drew shop (the trial drew rest); the note says so
+     达标：11 号是本章首战，守成 8 盾
+     1 号：战斗 → 商店。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 1 次，守成 8 盾（记录第 9 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：1 号战斗→商店
+     记录
+     2 · 1 号揭晓：商店
+     3 · 1 号：战斗 → 商店，剩 1 次
+     4 · 0 → 1 号
+     5 · 到达改过的 1 号
+     6 · 1 → 5 号
+     7 · 5 → 10 号
+     8 · 10 → 11 号
+     9 · 11 号开打（首战）：余 1 次，守成 8 盾
+   ok  met the same way
+STEP 17/21 two_results
+   ok  boundary: Two Readings held; no goal
+     仅演练，不设目标 · 还没接敌：首战要走到才算
+     还没选点。看一处不扣，确认才扣 1 次并立刻揭晓
+     1 号（原为战斗）揭晓：休息区 或 商店，选一个。本章还剩 1 次
+     记录
+     2 · 1 号揭晓：休息区、商店
+   ok  two revealed, one use spent; pick one
+   ok  planning can't end while the pair waits
+   ok  window has a real size before any key ((1180, 740)), its transform is invertible
+   ok  reopened: the same two wait
+   ok  the second taken with the keyboard: 1 is shop now
+     仅演练，不设目标 · 达标：11 号是本章首战，守成 8 盾
+     1 号：战斗 → 商店。本章还剩 1 次
+     原样对照（同一种子，不改，走完路线）
+     原样：首战 1 号，余 2 次，守成 16 盾（记录第 3 行）
+     本次：首战 11 号，余 1 次，守成 8 盾（记录第 9 行）
+     代价：用掉 1 次改星，首战盾 16 → 8
+     本次改点：1 号战斗→商店
+     记录
+     2 · 1 号揭晓：休息区、商店
+     3 · 1 号：战斗 → 商店，剩 1 次
+     4 · 0 → 1 号
+     5 · 到达改过的 1 号
+     6 · 1 → 5 号
+     7 · 5 → 10 号
+     8 · 10 → 11 号
+     9 · 11 号开打（首战）：余 1 次，守成 8 盾
+   ok  practice only: the verdict shown without a goal
+STEP 18/21 battle_only
+   ok  only the old type left: refused, no use spent
+STEP 19/21 special_only
+   ok  special points only: refused, no use spent
+STEP 20/21 build_fail
+     不能这样做：这次没能改成
+     仅演练，不设目标 · 还没接敌：首战要走到才算
+     10 号 · 宝箱 · 3 边
+     可能变成：战斗 3/8（38%）、事件 2/8（25%）、搜索点 2/8（25%）、商店 1/8（13%）
+     不在表里：休息区（危险区）、宝箱（原类）
+     确认扣 1 次（本章剩 2 → 1），立刻揭晓
+     10 号这次没有变，不扣次数
+     记录
+     2 · 10 号没有变
+   ok  10 drawn into a battle that can't be made: refused, said, no use spent, 10 still a chest
+STEP 21/21 pad_back
+   ok  the pad's back closes the trial and gives the opener its focus back
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 21 steps · 0 mismatches
