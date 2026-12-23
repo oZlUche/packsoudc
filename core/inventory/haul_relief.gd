@@ -72,7 +72,7 @@ static func return_half(board: ItemContainer) -> int:
 		for uid in g.contents_of(bag.uid):
 			var it := g.get_item(uid)
 			sum += maxi(0, ItemWeight.of_in(it, g) - int((cut.get(uid, {}) as Dictionary).get("cut", 0)))
-	return sum / 2
+	return floori(sum / 2.0)
 
 
 ## 每件器具挑几件、各减几：照顾到的候选按「再多减多少」从大到小挑 count 件（同样多先挑 uid 小的）
