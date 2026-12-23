@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_raise",
+  "display_name": "加注",
+  "display_names": {
+    "en": "Raise"
+  },
+  "tags": [
+    "card_gambler_raise"
+  ]
+}

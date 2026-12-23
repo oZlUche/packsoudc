@@ -50,8 +50,9 @@ func _open_options() -> void:
 			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
 	var at_risk := GamblerPanel.at_risk(flow.run) if flow.run != null and not is_briefing() else 0
 	var hearts := GamblerPanel.hearts_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
-	if at_risk + hearts > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
-		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_hearts") % hearts if hearts > 0 else UiText.t("bet.extract_line") % at_risk, ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
+	var staked := GamblerPanel.items_at_risk(flow.run) if flow.run != null and not is_briefing() else 0
+	if at_risk + hearts + staked > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
+		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_items") % staked if staked > 0 else (UiText.t("bet.extract_hearts") % hearts if hearts > 0 else UiText.t("bet.extract_line") % at_risk), ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
@@ -73,9 +74,9 @@ func _open_options() -> void:
 		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
-		_fit_option(b)
 		_option_btns.append(b)
-		col.add_child(b)
+		col.add_child(b)     # 先挂进界面再量字号：挂进去之前读不到主题字号，只拿到默认 16 号并被锁死（首次进游戏「出发」看着像小标题）
+		_fit_option(b)
 		if not ok:
 			col.add_child(_label("　" + (hint if hint != "" else String(state["why"])), 13, UiPalette.DIM))
 	for line in _hints:

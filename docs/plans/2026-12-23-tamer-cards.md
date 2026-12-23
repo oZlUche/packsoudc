@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TAMER-02](../collaboration/推进/发布/2026-12-23-内容第六批.md#tamer-02) | 全稿 | claude-2 | `collab/tamer-02-r1` | 已指定，待开工 |
+> | [TAMER-02](../collaboration/推进/发布/2026-12-23-内容第六批.md#tamer-02) | 全稿 | claude-2 | `collab/tamer-02-r1` | 已入 main #3090 |
 
 2026-12-23 · Claude 设计派单线程撰写，接在[驯兽师](2026-12-23-beast-tamer.md)后面。数值都是首测值，物品说明留空。
 

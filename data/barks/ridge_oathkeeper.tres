@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_42n2b"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_d7pwc"]
+
+[sub_resource type="Resource" id="Resource_2lsdj"]
+script = ExtResource("1_42n2b")
+key = &"open"
+text = "誓约在此，止步。"
+texts = {
+"en": "The oath stands here. Go no further."
+}
+
+[sub_resource type="Resource" id="Resource_16fc5"]
+script = ExtResource("1_42n2b")
+key = &"status"
+text = "这点伤，盾记着。"
+texts = {
+"en": "The shield will remember that."
+}
+
+[sub_resource type="Resource" id="Resource_pfcxh"]
+script = ExtResource("1_42n2b")
+key = &"reaction"
+text = "山不怕这点动静。"
+texts = {
+"en": "The mountain does not fear a little noise."
+}
+
+[sub_resource type="Resource" id="Resource_xy4qv"]
+script = ExtResource("1_42n2b")
+key = &"armor_break"
+text = "甲可以碎，誓不可以。"
+texts = {
+"en": "Armor may break. Oaths do not."
+}
+
+[sub_resource type="Resource" id="Resource_a4pw3"]
+script = ExtResource("1_42n2b")
+key = &"hp_half"
+text = "我还站着。"
+texts = {
+"en": "I am still standing."
+}
+
+[sub_resource type="Resource" id="Resource_75cje"]
+script = ExtResource("1_42n2b")
+key = &"hp_low"
+text = "再守……一刻……"
+texts = {
+"en": "One more... moment..."
+}
+
+[sub_resource type="Resource" id="Resource_yhrqd"]
+script = ExtResource("1_42n2b")
+key = &"foe_low"
+text = "回头还来得及。"
+texts = {
+"en": "You can still turn back."
+}
+
+[sub_resource type="Resource" id="Resource_3ay1r"]
+script = ExtResource("1_42n2b")
+key = &"win"
+text = "路，还封着。"
+texts = {
+"en": "The road stays closed."
+}
+
+[sub_resource type="Resource" id="Resource_t6ycy"]
+script = ExtResource("1_42n2b")
+key = &"lose"
+text = "上面……别去……"
+texts = {
+"en": "Up there... don't..."
+}
+
+[resource]
+script = ExtResource("2_d7pwc")
+id = &"ridge_oathkeeper"
+lines = Array[ExtResource("1_42n2b")]([SubResource("Resource_2lsdj"), SubResource("Resource_16fc5"), SubResource("Resource_pfcxh"), SubResource("Resource_xy4qv"), SubResource("Resource_a4pw3"), SubResource("Resource_75cje"), SubResource("Resource_yhrqd"), SubResource("Resource_3ay1r"), SubResource("Resource_t6ycy")])

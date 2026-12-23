@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_kpciy"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2xf4r"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ybgrc"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_5norc"]
+
+[resource]
+script = ExtResource("4_5norc")
+id = &"card_tamer_litter"
+display_name = "同窝"
+display_names = {
+"en": "Littermates"
+}
+tags = Array[StringName]([&"card_tamer_litter"])

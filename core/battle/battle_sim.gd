@@ -14,6 +14,8 @@ class_name BattleSim
 extends RefCounted
 
 const Toss = preload("res://core/battle/brutus_toss.gd")
+## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
+const Exhibit = preload("res://core/battle/exhibit_battle.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
@@ -114,6 +116,12 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var scrap_due := ScrapFire.next_due(ctx)
 	if scrap_due >= 0 and (best < 0 or scrap_due < best):
 		best = scrap_due
+	var exhibit_due := Exhibit.next_due(ctx)
+	if exhibit_due >= 0 and (best < 0 or exhibit_due < best):
+		best = exhibit_due
+	var thunder_due := ThunderFall.next_due(ctx)
+	if thunder_due >= 0 and (best < 0 or thunder_due < best):
+		best = thunder_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
 		var clutch := RuleEngine.next_clutch(owner, ctx.now)
@@ -192,11 +200,19 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		ctx.drain()
 
 	if _both_alive(ctx):
+		Exhibit.resolve_due(ctx)     # COLLECTOR-02
+		ctx.drain()
+
+	if _both_alive(ctx):
 		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
 			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_launcher")
 			ctx.drain()
 		)
 		ctx.drain()
+
+	# 落雷先于出手：正好这一刻到点的那件也被劈住
+	if _both_alive(ctx):
+		ThunderFall.resolve_due(ctx)
 
 	# 弹出所有已到时刻的自发型规则。
 	#

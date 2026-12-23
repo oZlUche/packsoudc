@@ -13,6 +13,11 @@ var elk_antler: int = -1
 var frost_crown := false
 var magus_short := false
 
+## MAP03-C 落雷（[ThunderFall]）：这一方落雷一下多少（定点；0 = 不会）
+var thunder_damage: int = 0
+## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
+var top_metal: int = 0
+
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
 ##
@@ -66,6 +71,8 @@ var brutus_mend := 0
 var brutus_weight: Dictionary = {}
 var toss: Dictionary = {}
 var launcher: Dictionary = {}
+## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
+var exhibit: Dictionary = {}
 var brutus_recover := false
 var brutus_harden := false
 var brutus_burn := false
@@ -90,6 +97,10 @@ var gear_period: Dictionary = {}
 var gear_bonus: Dictionary = {}
 var gear_preload := false
 var gear_discount := 0
+## TAMER-02【训哨】：宠物 uid → 首次出手提前多少（定点秒；最早为开战时）
+var pet_early: Dictionary = {}
+## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
+var tamer_lead: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []

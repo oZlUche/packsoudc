@@ -50,6 +50,14 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["elk_antler"] = spec.elk_antler
 	if spec.frost_crown:
 		out["frost_crown"] = true
+	if spec.thunder_damage > 0:     # MAP03-C
+		out["thunder"] = spec.thunder_damage
+	if spec.top_metal > 0:
+		out["top_metal"] = spec.top_metal
+	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
+		out["pet_early"] = spec.pet_early.duplicate()
+	if not spec.tamer_lead.is_empty():
+		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -66,6 +74,12 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.meal_regen_hp_pct = float(d.get("meal_regen_hp_pct", 0.0))
 	spec.taken_pct = float(d.get("taken_pct", 0.0))     # 395
 	spec.guardian_reserve = int(d.get("guardian_reserve", 0))
+	var early: Dictionary = d.get("pet_early", {})
+	for k in early:
+		spec.pet_early[int(k)] = int(early[k])
+	var lead: Dictionary = d.get("tamer_lead", {})
+	if not lead.is_empty():
+		spec.tamer_lead = {"uid": int(lead.get("uid", 0)), "pets": (lead.get("pets", []) as Array).map(func(u: Variant) -> int: return int(u))}
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
 	if d.get("magus") is bool:
 		spec.magus_mirror = true
@@ -76,6 +90,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.colossus_load = int(d["colossus_load"])
 	spec.elk_antler = int(d.get("elk_antler", -1))
 	spec.frost_crown = bool(d.get("frost_crown", false))
+	spec.thunder_damage = int(d.get("thunder", 0))
+	spec.top_metal = int(d.get("top_metal", 0))
 	for u in d.get("clock_vent_valves", []):
 		spec.clock_vent_valves.append(int(u))
 	spec.clock_vent_vented = bool(d.get("clock_vent_vented", false))

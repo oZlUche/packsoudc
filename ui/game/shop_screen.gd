@@ -25,6 +25,9 @@ var _scale: ShopScale = null
 var _deal_btn: Button = null
 ## 319：「换一批货」币座键（点了「局内商店刷新」科技才有）
 var _refresh_btn: Button = null
+## COLLECTOR-03：服务键与服务页（没开 = null）
+var _services_btn: Button = null
+var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
 var _his_pouch: CoinPouch = null
@@ -108,11 +111,16 @@ func open(payload: Dictionary) -> void:
 	rsec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rsec.alignment = BoxContainer.ALIGNMENT_END
 	bottom.add_child(rsec)
+	if _session != null and _session.service_rows.is_valid():     # COLLECTOR-03 私人商店的服务页
+		_services_btn = ScrollKey.make(UiText.t("shop.services"), open_services)
+		_services_btn.name = "ServicesKey"
+		_services_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_services_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
 		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
-		_refresh_btn.tooltip_text = UiText.t("shop.refresh_tip")
+		_refresh_btn.tooltip_text = UiText.t("shop.private_refresh_tip" if _session.private else "shop.refresh_tip")
 		rsec.add_child(_refresh_btn)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
@@ -126,6 +134,25 @@ func open(payload: Dictionary) -> void:
 	_rebuild_belt()
 	_refresh()
 	_first_visit_hint()
+	resized.connect(_fit_board)
+	_overlay_frame.minimum_size_changed.connect(_fit_board)
+	_fit_board()
+
+
+## COLLECTOR-03：八行的棋盘（收藏家）按 60 的格子摆，会把底下的天秤、【成交】顶出屏幕 —— 高出去多少就把自己棋盘的格子收小多少。
+## 只收不放；六行的棋盘放得下，格子不变
+const MIN_CELL := 34.0
+
+
+func _fit_board() -> void:
+	if not is_inside_tree() or _inv == null or _overlay_frame == null or size.y <= 0.0:
+		return
+	var view := _inv.board_view
+	var room := size.y - HudHost.bar_height_in(get_tree()) - _overlay_frame.outset_top() - _overlay_frame.outset_bottom()
+	var over := _overlay_frame.get_combined_minimum_size().y - room
+	if over <= 0.0 or view.inventory == null or view.cell_px <= MIN_CELL:
+		return
+	view.cell_px = maxf(MIN_CELL, floorf(view.cell_px - over / float(maxi(1, view.inventory.size.y))))
 
 
 ## 309（v5.85 体验 E05）：头一回进店说一句怎么买（记在局外的 coach_seen，每个存档位一次；帮助页照旧能看）
@@ -234,7 +261,7 @@ func withdraw(uid: int) -> bool:
 		return false
 	if _session.taken.has(uid):
 		var from := flow.run.holder_of(uid)
-		var inst := from.remove(uid) if from != null else null
+		var inst := _session.take_back(uid)     # QA-Shop-Bag：装着东西的包先把里面的倒回你这边
 		if inst == null:
 			return false
 		var at: Array = _session._owned[uid]
@@ -327,6 +354,54 @@ func restock() -> bool:
 	return true
 
 
+## COLLECTOR-03 服务页：每项一行（名字 + 价钱），买不了的灰着、悬浮写原因。点一行就买
+func open_services() -> bool:
+	if _session == null or not _session.service_rows.is_valid() or _services != null:
+		return false
+	_services = _shade(0.7, true)
+	_services.name = "Services"
+	var panel := _modal_panel(UiText.t("shop.services_title"), 20)
+	_services.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	for raw in _session.service_rows.call():
+		var row := raw as Dictionary
+		var key := ScrollKey.make(String(row["name"]), buy_service.bind(StringName(row["id"])), true, int(row["price"]))
+		key.name = "Service_%s" % String(row["id"])
+		var why := String(row["why"])
+		key.disabled = why != ""
+		key.tooltip_text = String(row["tip"]) + ("" if why == "" else "\n" + why)
+		col.add_child(key)
+	col.add_child(_button(UiText.t("role.cancel"), close_services, 14))
+	return true
+
+
+func close_services() -> void:
+	if _services != null:
+		_services.queue_free()
+		_services = null
+
+
+func services_page() -> Control:
+	return _services
+
+
+## 买一项服务：空串 = 买成了（服务页收起，说一句），否则说原因
+func buy_service(id: StringName) -> String:
+	if _session == null or not _session.buy_service.is_valid():
+		return "none"
+	var why := String(_session.buy_service.call(id))
+	close_services()
+	if why != "":
+		say(why)
+		return why
+	for raw in _session.service_rows.call():
+		if StringName((raw as Dictionary)["id"]) == id:
+			say(UiText.t("shop.service_bought") % String((raw as Dictionary)["name"]))
+	_refresh()
+	return ""
+
+
 func pouches() -> Array[CoinPouch]:
 	return [_his_pouch, _pouch] as Array[CoinPouch]
 
@@ -360,9 +435,9 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	return target == flow.run.board or target == flow.run.storage
 
 
-## 审查 A1：没成交的东西（他的货、你放上桌的）不能压上去合成
+## 审查 A1：没成交的东西（他的货、你放上桌的）不能压上去合成；QA-Shop-Stack：也不能叠成一摞（拿着没付的、放上秤的都算）
 func _allow_craft(inst: ItemInstance) -> bool:
-	return _session == null or inst == null or not (_session.is_merchants(inst.uid) or _session.board.has_item(inst.uid))
+	return _session == null or inst == null or not (_session.is_merchants(inst.uid) or _session.board.has_item(inst.uid) or pending(inst.uid))
 
 
 ## 拖完、双击完、按钮挪完：等这一帧挪完再重算一次桌上（几个容器的 changed 合成一次）

@@ -39,6 +39,9 @@ var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var brutus_weight: Dictionary = {}  # 武器 uid → 开战时实际整数重量（仅压舱合格件）
 var toss: Dictionary = {}
 var launcher: Dictionary = {}
+## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
+var exhibit: Dictionary = {}
+var exhibit_state: Dictionary = {}
 var fired: Array[int] = []
 var brutus_recover := false
 var brutus_harden := false
@@ -69,6 +72,10 @@ var gear_period: Dictionary = {}
 var gear_bonus: Dictionary = {}
 var gear_preload := false
 var gear_discount := 0
+## TAMER-02【训哨】：宠物 uid → 首次出手提前多少（定点秒；最早为开战时）
+var pet_early: Dictionary = {}
+## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
+var tamer_lead: Dictionary = {}
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
 var stopped_uids: Dictionary = {}
 ## 247：装载格上站着还在供给的东西的件（uid → true；[member CombatantSpec.loads] 的宿主）—— [member AbilityRule.free_when_loaded] 查它
@@ -99,6 +106,8 @@ var colossus_load: int = -1
 var elk: ElkAntler
 var frost: FrostCrown
 var clock_vent: ClockVent = null
+## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
+var thunder: ThunderFall = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
@@ -138,6 +147,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.brutus_weight = spec.brutus_weight.duplicate()
 	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
+	rt.exhibit = spec.exhibit.duplicate(true)
 	rt.brutus_recover = spec.brutus_recover
 	rt.brutus_harden = spec.brutus_harden
 	rt.brutus_burn = spec.brutus_burn
@@ -158,6 +168,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.gear_bonus = spec.gear_bonus
 	rt.gear_preload = spec.gear_preload
 	rt.gear_discount = spec.gear_discount
+	rt.pet_early = spec.pet_early.duplicate()
+	rt.tamer_lead = spec.tamer_lead.duplicate(true)
 
 	# 把各物品的属性并成一份单位级属性表。
 	# 物品级的乘区已在编译期结算完毕，这里只汇总终值，不再二次相乘。
@@ -219,6 +231,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.elk = ElkAntler.attach(spec.elk_antler)
 	if spec.frost_crown:
 		rt.frost = FrostCrown.attach(rt)
+	rt.thunder = ThunderFall.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210
@@ -517,17 +530,18 @@ func _sync_resource_maxes() -> void:
 ## 速率取自 regen_xxx 属性，因此**它自动吃 buff**：
 ## 「某某 buff 让耐力回得更快」就是一条作用于 regen_stamina 的普通 StatModifier，
 ## 和增伤走同一条 4.3 公式，不需要任何新机制。
+##
+## 速率为 0 也要结算（回 0），把起点推到现在：否则中途才开始回复时，下一次结算会从开战那一刻起补，
+## 把没有回复的那段也算进去（回血从 0 补算）
 func settle_regen(now: int) -> void:
 	for key in resources.keys():
 		var rate := stat(BattleStats.regen_of_resource(key), 0)
-		var meal := meal_hp_rate() if key == BattleStats.RES_HP else 0
-		if (rate > 0 or meal > 0) and key == BattleStats.RES_HP:
+		if key == BattleStats.RES_HP:
 			# 175：燃血 / 菌血期间回血也打折；打到 0 也要结算一下，把起点推到现在（否则到期后会把这段补回来）
 			# 355：水果那份独立，不打折、不吃加成
-			resources.settle_regen(key, (StatMath.mul(rate, heal_kept()) if rate > 0 else 0) + meal, now)
+			resources.settle_regen(key, (StatMath.mul(rate, heal_kept()) if rate > 0 else 0) + meal_hp_rate(), now)
 			continue
-		if rate > 0:
-			resources.settle_regen(key, StatMath.mul(rate, regen_kept(key)), now)
+		resources.settle_regen(key, StatMath.mul(rate, regen_kept(key)) if rate > 0 else 0, now)
 
 
 ## 355：水果那份每秒回血（定点）：固定值 + 生命上限 × 比例
@@ -767,6 +781,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		var extra := stream_heal
 		stream_heal = 0
 		actual += resources.change(BattleStats.RES_HP, extra, reason)
+	if ctx != null and actual > 0 and not exhibit.is_empty():
+		preload("res://core/battle/exhibit_battle.gd").on_heal(ctx, self, actual)     # COLLECTOR-02 提神袋
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
 		for b in buffs:
