@@ -1230,6 +1230,7 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/brutus_road.gd").discount(self, rules)
 	elif character_id == &"scavenger" and board != null:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
+	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
 
@@ -1264,9 +1265,21 @@ func refresh_encumbrance() -> void:
 	if travel != null:
 		travel.action_cost_mult = encumbrance.travel_mult_of(lv) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
+		travel.step_mult = _step_mult
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
 		encumbrance_changed.emit(lv)
+
+
+## BAG-HAUL-01：折返包 —— 走回头路的这一步，袋内重量按一半算超重（携带上限照旧按全重）
+func _step_mult(intent: MoveIntent) -> int:
+	var base := travel.action_cost_mult if travel != null else 1
+	if encumbrance == null or travel == null or not travel.walks_back(intent):
+		return base
+	var half := HaulRelief.return_half(board)
+	if half <= 0:
+		return base
+	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, carry_weight() - half), carry_capacity()))
 #endregion
 
 

@@ -202,6 +202,10 @@ func faith_tag() -> StringName:
 @export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+## BAG-HAUL-01 搬货器具（[HaulRelief]）。空 = 不是。`kind`：`rack` 运输架（包，3 列：两侧列材料重量差 ≤ `tolerance` 时，
+## 中列 `count` 件材料各减 `cut`）、`strap` 活扣肩带（非包：同包贴边的 `count` 件材料各减 `cut`）、`return` 折返包（包：走回头路时
+## 袋内重量按一半算这一步的超重）。同一件只取减得最多的那个，最低 0
+@export var haul: Dictionary = {}
 
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
