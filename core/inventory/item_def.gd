@@ -211,6 +211,10 @@ func faith_tag() -> StringName:
 @export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+## MAP04-D 矿灯：头顶（屏幕上方，不跟着转）一格空着才亮，熄着不参战（[ClearAbove]）
+@export var needs_clear_above: bool = false
+## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
+@export var needs_fuel_above: bool = false
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
 @export var bag_exhibit: bool = false
 ## BAG-HAUL-01 搬货器具（[HaulRelief]）。空 = 不是。`kind`：`rack` 运输架（包，3 列：两侧列材料重量差 ≤ `tolerance` 时，
@@ -293,6 +297,11 @@ func bag_targets(item: ItemDef) -> bool:
 @export_group("生长")
 ## 207：自然系专属的生长（种子 → 茎叶 → 绽放）。为空 = 不会长。走到哪一阶记在实例上（[GrowthProfile]）
 @export var growth: GrowthProfile
+
+@export_group("主属性")
+## MARCUS-03：这件的【主属性】（授勋与军械保养读它）。空 = 按类型取：武器是直接伤害 `damage`，盾是格挡 `block`，其余没有；
+## 写 `none` = 明确不可授勋（纯材料、没有可调强度的规则物）；写一项属性键 = 指定这一项（[MarcusAward.primary_of]）
+@export var primary_stat: StringName = &""
 
 
 ## 定义是否完整可用。资产批量校验与单元测试用。

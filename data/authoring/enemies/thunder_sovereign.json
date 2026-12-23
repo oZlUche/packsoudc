@@ -29,5 +29,8 @@
     ],
     "school_share": 0.0,
     "min_school": 0
+  },
+  "loot_chance": {
+    "storm_core": 1
   }
 }

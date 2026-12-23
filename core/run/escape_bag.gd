@@ -196,6 +196,9 @@ static func context(run: RunState) -> String:
 		var kind := String(ev.pending_battle.get("kind", "node"))
 		if kind == "search":
 			return BATTLE
+		# P07-L1-17：偷取失手被抓、正在选或整理偷到的那件：只能迎战，和「逃跑」同一条
+		if P07EncounterActions.pending_fixed(run) != null and not bool(P07EncounterActions.escape_view(run)["shown"]):
+			return ""
 		return BATTLE if ev.retreat_reason() == "" and step_back(run) >= 0 else ""
 	if ev.current_search != null or ev.current_shop != null or run.travel.is_holding():
 		return ""

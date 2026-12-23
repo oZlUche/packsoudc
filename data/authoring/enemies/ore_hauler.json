@@ -1,0 +1,31 @@
+{
+  "id": "ore_hauler",
+  "display_name": "拉车人",
+  "display_names": {
+    "en": "Ore Hauler"
+  },
+  "strength": 2,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 230,
+    "block": 2
+  },
+  "signature": [
+    "short_pick"
+  ],
+  "item_tags": [
+    "melee",
+    "remedy",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  }
+}

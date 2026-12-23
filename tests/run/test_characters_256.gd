@@ -61,7 +61,7 @@ static func _cost_factor(run: RunState, uid: int) -> float:
 
 ## 256 定稿（作者 15:48，报告 §8.13 / docs/characters.md）：id → [生命, 耐力, 耐力回复, 体力, 棋盘, 负重, 技能 id]
 const FINAL := {
-	&"marcus": [195.0, 130.0, 10.0, 5, Vector2i(8, 6), 48, [&"drill"]],
+	&"marcus": [195.0, 130.0, 10.0, 5, Vector2i(8, 6), 48, [&"drill", &"guard"]],     # LIVE-MARCUS-01 加协防
 	&"brutus": [300.0, 130.0, 8.0, 8, Vector2i(9, 6), 64, []],
 	&"andreus": [160.0, 110.0, 8.0, 3, Vector2i(7, 6), 48, [&"ambush", &"ransom"]],
 }

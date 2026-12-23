@@ -129,5 +129,11 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 30,
-  "map_skin": "thunder_ridge"
+  "map_skin": "thunder_ridge",
+  "map_drops": {
+    "hollow_ring": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

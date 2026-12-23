@@ -18,6 +18,7 @@ const GENERATORS := {
 	&"grid_script": "res://core/map/generators/grid_script_generator.gd",
 	&"hourglass": "res://core/map/generators/hourglass_map_generator.gd",
 	&"tower": "res://core/map/generators/tower_map_generator.gd",
+	&"ford": "res://core/map/generators/ford_map_generator.gd",
 }
 
 

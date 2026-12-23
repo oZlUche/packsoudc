@@ -461,6 +461,37 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 	return frame
 
 
+## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）
+func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
+	var page := _shade(0.6, true)
+	page.name = "GiftPopup"
+	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	panel.custom_minimum_size.x = 360
+	page.get_child(0).add_child(panel)
+	var col := _vbox(10)
+	panel.content.add_child(col)
+	for inst in items:
+		var row := _hbox(12)
+		row.name = "Gift"
+		var icon := TextureRect.new()
+		icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		col.add_child(row)
+	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(note)
+	var ok := _button(UiText.t("arrive.ok"), on_ok, 14)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	return page
+
+
 ## 统一教程（方案 §8.2）：「跳过剩余教程」的确认页 —— 基地出征页和局内暂停菜单共用一张：说明、要补的金币和道具、【跳过】【接着学】。
 ## [param in_run]：在局里跳，多写一句「这一局身上的东西不带出来」。返回整张遮罩（已经加进本屏）
 const SKIP_PAPER_PAD := Vector2i(36, 22)
