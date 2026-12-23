@@ -125,14 +125,14 @@ static func bless_instance(inst: ItemInstance, db: ItemDatabase, faith_id: Strin
 	return v
 
 
-## 容器里能被这位神赐福的、最值钱的一件；没有 null
-static func best_candidate(container: ItemContainer, db: ItemDatabase, faith_id: StringName) -> ItemInstance:
+## 容器里能被这位神赐福的、最值钱的一件（[param skip] 那件不算）；没有 null
+static func best_candidate(container: ItemContainer, db: ItemDatabase, faith_id: StringName, skip: ItemInstance = null) -> ItemInstance:
 	var best: ItemInstance = null
 	if container == null:
 		return null
 	for raw in container.items():
 		var inst := raw as ItemInstance
-		if inst == null or TempLayers.held(inst) or variant_of(db, inst.def.id, faith_id) == null:
+		if inst == null or inst == skip or TempLayers.held(inst) or variant_of(db, inst.def.id, faith_id) == null:
 			continue
 		if best == null or ItemValue.of(inst.def) > ItemValue.of(best.def) or (ItemValue.of(inst.def) == ItemValue.of(best.def) and inst.uid < best.uid):
 			best = inst

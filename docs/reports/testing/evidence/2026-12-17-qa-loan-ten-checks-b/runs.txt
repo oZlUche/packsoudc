@@ -1,0 +1,5 @@
+QA-Loan-Ten-Checks B r1 · 定向对照（bash tools/test.sh /test_p07_andreus_ten，HOME=TMPDIR=/tmp/gtn，Godot 4.7.1 无头）
+
+修前 891609149   通过 101 项，非预期 ERROR 1，日志 "String formatting error: unsupported format character" ×2，test.sh 退出 1
+修后             通过 101 项，SCRIPT ERROR 0，非预期 ERROR 0，日志格式错误 0，test.sh 退出 0
+另：本测试文件内其余带 % 运算的说明串已全部扫过，没有第二处裸百分号

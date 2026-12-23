@@ -24,3 +24,4 @@ shape = SubResource("Resource_8kcs5")
 value = 20
 tags = Array[StringName]([&"material", &"crafted", &"barbarian"])
 material = "bone"
+primary_stat = &"none"

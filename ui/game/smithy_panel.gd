@@ -20,6 +20,8 @@ const BG := "smithy/bg"
 const FUNDS_FONT := 0.62
 ## 大类木牌之间的空（原尺寸）
 const KEY_GAP := 6.0
+## MAP04-D：底图照七个大类量的（最下面那个「冶炼」正好在铁砧上沿之上）。大类多了，木牌跟着缩，打开配方时铁砧照旧不盖大类
+const KEY_FIT := 7
 ## 格子区固定几列几行（多出来的行竖着滚）
 const COLS := 5
 const ROWS := 2
@@ -281,7 +283,7 @@ func rebuild() -> void:
 			var rd := mine[i]
 			var why: String = whys[rd.id]
 			var def := flow.items.get_def(rd.output)
-			var name_ := Names.pick(rd.display_names, rd.display_name) if rd.display_name != "" else (Names.of(def) if def != null else String(rd.output))
+			var name_ := rd.shown_name(def)
 			cell_ = RecipeCell.make(rd.id, def, name_, _cell_px, _cell_k)
 			cell_.lit = why == ""
 			var why_t := CoinShort.strip(why)     # 「金币不够」不写字（打开配方卷，工钱那枚金币是红的）
@@ -365,11 +367,12 @@ func _place() -> void:
 	var kr := _stage.to_local_rect(lay.get("keys", {}))
 	_keys.position = kr.position
 	_keys.size = Vector2(kr.size.x, 0)
-	CatKey.space(_keys, maxi(2, roundi(KEY_GAP * k)))
+	var key_k := k * minf(1.0, float(KEY_FIT) / SmithRecipeDef.GROUPS.size())
+	CatKey.space(_keys, maxi(2, roundi(KEY_GAP * key_k)))
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
 		if key is CatKey:
-			(key as CatKey).scale_k = k
+			(key as CatKey).scale_k = key_k
 	var gr := _stage.to_local_rect(lay.get("grid", {}))
 	_shelf.position = gr.position
 	_shelf.size = gr.size
@@ -676,7 +679,7 @@ func forge(id: StringName, picks: Dictionary = {}) -> String:
 		_dust.clear()
 	if std and why != "":
 		rebuild()     # U2 / U3：报价过期、存盘失败撤回后，卷轴照仓库现状重新报价
-	var name_ := Names.of(def) if def != null else String(id)
+	var name_ := (Names.of(def) if def != null else String(id)) + (r.count_text() if r != null else "")     # MAP04-D：炼一次出两块
 	NoticeLayer.post(self, UiText.t("smithy.forged") % name_ if why == "" else UiText.t("smithy.cant") % [name_, why])
 	if why == "":
 		var cell_ := _cells.get(id, null) as RecipeCell

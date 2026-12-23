@@ -1,0 +1,23 @@
+{
+  "id": "hollow_ring",
+  "display_name": "空心环",
+  "display_names": {
+    "en": "Hollow Ring"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "101",
+    "111"
+  ],
+  "rarity": 3,
+  "weight": 6,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

@@ -83,6 +83,13 @@
         "battle"
       ],
       "min_danger": 1
+    },
+    {
+      "enemy": "beat_keeper",
+      "weight": 2.0,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

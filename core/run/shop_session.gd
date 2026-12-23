@@ -98,6 +98,8 @@ var private := false
 var service_rows: Callable = Callable()
 ## 买一项服务：Callable(id: StringName) -> String，空串 = 买成了
 var buy_service: Callable = Callable()
+## COLLECTOR-04：要先选一样的服务，能选哪些 `func(id) -> Array`（行同 [member service_rows]，另带 "arg"：买的时候交回来的那一个）
+var service_options: Callable = Callable()
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -230,6 +232,8 @@ func refuse_reason(inst: ItemInstance) -> String:
 		return UiText.t("act.ticket")
 	if inst.def.is_commission():     # 336：委托物也不
 		return UiText.t("act.commission")
+	if P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不卖
+		return P07ExpeditionBags.refuse(inst)
 	if inst.is_issued():     # QA-Entrust-Gift：本局配发的也不
 		return UiText.t("act.issued")
 	if inst.def.id == &"scrap_launcher" or inst.is_locked_by_player() or inst.is_pinned():

@@ -260,7 +260,7 @@ func show_recipe(r: SmithRecipeDef, items: ItemDatabase, got: Dictionary, why: S
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_product.add_child(view)
 	BoardFrame.wrap(view, "plain")
-	_name.text = Names.pick(r.display_names, r.display_name) if r.display_name != "" else (Names.of(def) if def != null else String(r.output))
+	_name.text = r.shown_name(def)
 	UiTheme.clear_children(_mats)
 	var keys: Array = r.inputs.keys()
 	keys.sort()
