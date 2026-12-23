@@ -34,6 +34,9 @@ var cursor: float = 0.0:
 		cursor = v
 		queue_redraw()
 		cursor_moved.emit(v)
+## 赌徒反押的截止线画在第几秒（-1 = 没有）；线还没到时后半段的刻度先不画
+var gate := -1.0
+var _gate_closed := false
 var _scrubbing := false
 ## 167：贴图（缺一样就整条不画）
 var _groove: StyleBoxTexture = null
@@ -110,6 +113,18 @@ static func ticks_of(result: BattleResult) -> Array:
 	return out
 
 
+## 截止线；[param veiled] = 线后面的刻度先不画
+func set_gate(t: float, veiled: bool) -> void:
+	gate = t
+	_gate_closed = veiled
+	queue_redraw()
+
+
+## 这一刻的刻度现在画不画
+func shows(t: float) -> bool:
+	return not _gate_closed or t < gate
+
+
 ## 杆上的横坐标 ↔ 时刻
 func time_at(x: float) -> float:
 	var w := maxf(1.0, size.x - pad() * 2)
@@ -150,6 +165,8 @@ func _draw() -> void:
 		# 亮段那张图两端是透明的（亮段在两端符石之间）：画到游标再加一个右端宽，亮段正好停在游标上
 		_fill.draw(get_canvas_item(), Rect2(band.position, Vector2(cx + _fill.texture_margin_right, band.size.y)))
 	for t in ticks:
+		if not shows(float(t[0])):
+			continue
 		var x := x_of(float(t[0]))
 		var tex: Texture2D = _tick_tex[int(t[2])]
 		var k := DEATH_SCALE if bool(t[3]) else 1.0
@@ -157,6 +174,9 @@ func _draw() -> void:
 		var y := mid - ART_BAR_HALF - sz.y if bool(t[1]) else mid + ART_BAR_HALF
 		var alpha := 1.0 if float(t[0]) <= cursor else UNPLAYED_ALPHA
 		draw_texture_rect(tex, Rect2(Vector2(x - sz.x * 0.5, y), sz), false, Color(1, 1, 1, alpha))
+	if gate >= 0.0:
+		var gx := x_of(gate)
+		draw_line(Vector2(gx, mid - HEIGHT * 0.5), Vector2(gx, mid + HEIGHT * 0.5), UiPalette.WARN_ON_DARK, 2.0)
 	_draw_sun(mid + ART_BAR_HALF + 1.0)
 	draw_texture(_cursor_tex, Vector2(cx, mid) - _cursor_pivot)
 

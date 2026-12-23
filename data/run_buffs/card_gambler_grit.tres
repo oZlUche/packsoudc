@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_irhu0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qfjfv"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7vi71"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ccf78"]
+
+[resource]
+script = ExtResource("4_ccf78")
+id = &"card_gambler_grit"
+display_name = "百折不挠"
+display_names = {
+"en": "Never Say Die"
+}
+tags = Array[StringName]([&"card_gambler_grit"])

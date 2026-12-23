@@ -66,6 +66,7 @@ var brutus_grit := 0
 var brutus_grit_open := 0
 var brutus_last := false
 var brutus_fury := 0
+var streak_pct := {}  # 武器 uid → 赌徒连胜给的直接伤害百分点
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var unload_fp := 0
 var ration_pct := 0

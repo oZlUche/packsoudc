@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_kvkkq"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_nsnfm"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_yqnqh"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_4bd36"]
+
+[resource]
+script = ExtResource("4_4bd36")
+id = &"card_gambler_streak"
+display_name = "常胜之势"
+display_names = {
+"en": "On a Roll"
+}
+tags = Array[StringName]([&"card_gambler_streak"])

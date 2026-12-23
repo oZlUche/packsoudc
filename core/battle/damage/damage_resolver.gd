@@ -80,6 +80,13 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			if weight > 0:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(2 * weight)))
 
+	# GAMBLER-04 连胜：武器的直接伤害按开战时的连胜数提高
+	if packet.direct and not pure and packet.raw > 0 and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
+		var streak_attacker := _side_of(ctx, packet.source_side)
+		var streak := int(streak_attacker.streak_pct.get(packet.source_uid, 0)) if streak_attacker != null else 0
+		if streak > 0:
+			packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(streak)))
+
 	var gated := victim.only_damage_type != &""     # 281：只受一种伤害的（寂灭的试炼）
 
 	# --- 2. 受伤前效果。同步派发，不入队 —— 排队就赶不上这次结算了 ---

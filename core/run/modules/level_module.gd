@@ -417,6 +417,7 @@ const GearRole := preload("res://core/run/role_rules.gd")
 
 
 const Buckle := preload("res://core/inventory/gear_buckle.gd")
+const GamblerCards := preload("res://core/run/roles/gambler_cards.gd")
 
 
 const Evolution := preload("res://core/inventory/gear_evolution.gd")
@@ -813,6 +814,7 @@ func _apply_now(cid: StringName) -> void:
 		god_state["miracle_last"] = Miracle.apply(_run)     # 388 日神【奇迹】
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
+	GamblerCards.on_pick(_run, cid)
 	if god() == &"nature":
 		NatureCyclePerk.on_pick(self, cid)
 	if god() == &"earth":
@@ -861,6 +863,8 @@ func card_text(card_id: StringName) -> String:
 		var role_text: String = rules().card(card_id).role_text
 		if card_id == &"card_marcus_relay" and picks_done >= rules().level_cap - 1:
 			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
+		if _run != null and _run.character_id == &"gambler":
+			return role_text + GamblerCards.now_line(_run, card_id)
 		return role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
