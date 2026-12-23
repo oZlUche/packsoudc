@@ -216,13 +216,13 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod311C
 	want.sort()
 	if exact:
 		if gone != want:
-			diff.append("拿走 %s ≠ 明细 %s" % [str(gone), str(want)])
+			diff.append("拿走 %s != 明细 %s" % [str(gone), str(want)])
 		if lost_names != names:
-			diff.append("items_lost %s ≠ 明细 %s" % [str(lost_names), str(names)])
+			diff.append("items_lost %s != 明细 %s" % [str(lost_names), str(names)])
 	else:
 		r["why"] = "inexact"
 		if gone.size() != want.size():
-			diff.append("件数 %d ≠ 明细 %d" % [gone.size(), want.size()])
+			diff.append("件数 %d != 明细 %d" % [gone.size(), want.size()])
 	for uid in gone:
 		if not want.has(uid) and exact:
 			diff.append("多拿了 %d（%s）" % [uid, String(before[uid])])
