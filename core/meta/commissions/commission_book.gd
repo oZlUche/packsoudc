@@ -107,6 +107,16 @@ func is_done(id: StringName) -> bool:
 	return int(entry(id).get("times", 0)) > 0
 
 
+## ENVOY-01：登记一条线索（同一条只记一次）
+func add_clue(id: StringName, faction: StringName, run_no: int) -> void:
+	if not has_clue(id):
+		clues.append({"id": String(id), "faction": String(faction), "run": run_no})
+
+
+func has_clue(id: StringName) -> bool:
+	return clues.any(func(c: Dictionary) -> bool: return String(c.get("id", "")) == String(id))
+
+
 func add_receipt(row: Dictionary) -> void:
 	receipts.push_front(row)
 	while receipts.size() > RECEIPTS_MAX:

@@ -22,6 +22,8 @@ signal progressed(id: StringName, stage: int, step_done: bool)
 var tracked: Array[Dictionary] = []
 ## 这一局记下的进度：[{"id", "stage", "key", "via"}]（[method Commissions.merge_run] 读）
 var rows: Array[Dictionary] = []
+## ENVOY-01：在标出来的点取了哪一样，"委托 id|第几步" → relic / rubbing
+var taken_here: Dictionary = {}
 ## 接过信号的那一局（install 会调两次，信号只接一次）
 var _wired: RunState = null
 
@@ -48,6 +50,7 @@ func install(run: RunState) -> void:
 			run.travel.moved.connect(func(i: MoveIntent, _first: bool): on_visit(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
 		if run.events != null:
 			run.events.altar_opened.connect(on_altar_seen)     # NOTE-01：神坛开着就算看过
+			run.events.shop_opened.connect(func(_n: MapNode, session: ShopSession): _watch_shop(session))     # ENVOY-01
 	if tracked.is_empty():
 		for raw in run.module_input(ID).get("tracked", []):
 			if raw is Dictionary:
@@ -419,6 +422,84 @@ static func carry_match(p: Dictionary, def: ItemDef) -> bool:
 	return true
 
 
+#region ENVOY-01：标出来的点、取证、卖出本局捡的货
+## 站在标出来的点上能办的一件：[委托定义, 第几步]；没有 = 空。取证（`testify`）、现场核对（`verify`）
+func case_at(node: MapNode) -> Array:
+	var goal: Variant = CommissionTracks.GOALS.find_key(StringName(String(tracks.at(node.id).get("kind", "")))) if node != null and not paused else null
+	return open_cases(goal).front() if goal in [&"testify", &"verify"] and not open_cases(goal).is_empty() else []
+
+
+## [param goal] 这种还没办的（取证：已经取走一样的不算）
+func open_cases(goal: StringName) -> Array:
+	return waiting(goal).filter(func(pair: Array) -> bool: return not taken_here.has("%s|%d" % [(pair[0] as CommissionDef).id, int(pair[1])]))
+
+
+## 取证：[param what] = relic（实物）/ rubbing（拓印）。只取一样；进背包，放不下落在地上。返回取到的那一件
+func testify(node: MapNode, what: StringName) -> ItemInstance:
+	var pair := case_at(node)
+	if pair.is_empty() or not [&"relic", &"rubbing"].has(what):
+		return null
+	var d := pair[0] as CommissionDef
+	var s := int(pair[1])
+	var def := _run.items.get_def(StringName(String(d.stages[s].params.get(String(what), "")))) if d.stages[s].goal == &"testify" and _run.items != null else null
+	if def == null:
+		return null
+	var inst := ItemInstance.create(def)
+	taken_here["%s|%d" % [d.id, s]] = String(what)
+	if not _run.board.try_add(inst, true):
+		_run.storage.admit(inst)
+	_run.refresh_encumbrance()
+	progressed.emit(d.id, s, false)
+	return inst
+
+
+## 撤离时：取到的那一件还在背包里就算带回（丢在路上的不算，下一局重来）。由 [method GameFlow._merge_commissions] 调
+func on_testimony() -> void:
+	for pair in waiting(&"testify"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		var what := String(taken_here.get("%s|%d" % [d.id, s], ""))
+		var want := StringName(String(d.stages[s].params.get(what, "")))
+		if what != "" and _run.board.items().any(func(it: ItemInstance) -> bool: return it.def.id == want):
+			_add(d, s, String(want), "self")
+
+
+## 现场核对：点错返回空，可以再点
+func compare(node: MapNode, line: int) -> Dictionary:
+	var pair := case_at(node)
+	if pair.is_empty():
+		return {}
+	var d := pair[0] as CommissionDef
+	var s := int(pair[1])
+	if d.stages[s].goal != &"verify" or line != CaseFile.odd(d.stages[s].params, 0):
+		return {}
+	return _add(d, s, "node:%d" % node.id, "self")
+
+
+func _watch_shop(session: ShopSession) -> void:
+	if session != null and not session.dealt.is_connected(_on_dealt):
+		session.dealt.connect(_on_dealt)
+
+
+func _on_dealt(_got: Array, gave: Array, _paid: int, _change: int) -> void:
+	for item: ItemInstance in gave:
+		on_sold(item)
+
+
+## 在店里卖掉（或按执照交掉）一件：本局捡的才记，同一件买回来再卖不重复记
+func on_sold(item: ItemInstance) -> void:
+	if paused or _run == null or item == null:
+		return
+	if not KitModule.SEAL_FROM.has(String((_run.item_sources.get(str(item.uid), {}) as Dictionary).get("source", ""))):
+		return
+	for pair in waiting(&"sell_found"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if not _has_row(d.id, s, "%s/sold:%d" % [_run.run_id, item.uid]):
+			_add(d, s, "sold:%d" % item.uid, "self")
+#endregion
+
+
 ## 377：在神坛献祭了一次 —— 带着的献祭委托各记一处（同一座神坛只记一次）
 func on_offer(node: MapNode) -> Array:
 	if paused:
@@ -522,12 +603,18 @@ func lines() -> Array[Dictionary]:
 
 
 func to_dict() -> Dictionary:
-	return {"tracked": tracked.duplicate(true), "rows": rows.duplicate(true)}
+	var out := {"tracked": tracked.duplicate(true), "rows": rows.duplicate(true)}
+	if not taken_here.is_empty():
+		out["taken_here"] = taken_here.duplicate()
+	return out
 
 
 func restore(d: Dictionary) -> void:
 	tracked.clear()
 	rows.clear()
+	taken_here = {}
+	for k in d.get("taken_here", {}):
+		taken_here[String(k)] = String(d["taken_here"][k])
 	for raw in d.get("tracked", []):
 		if raw is Dictionary:
 			tracked.append(_track_of(raw))
