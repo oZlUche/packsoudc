@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [HUNTER-02](../collaboration/推进/发布/2026-12-23-内容第十二批.md#hunter-02) | 四名猎手 | claude-4 | `collab/hunter-02-r1` | 已接手，开发中（claude-4，2026-12-23） |
-> | [RUINS-FOE-01](../collaboration/推进/发布/2026-12-23-内容第十二批.md#ruins-foe-01) | 三种废墟敌人 | claude-4 | `collab/ruins-foe-01-r1` | 已指定，待开工 |
+> | [RUINS-FOE-01](../collaboration/推进/发布/2026-12-23-内容第十二批.md#ruins-foe-01) | 三种废墟敌人 | claude-4 | `collab/ruins-foe-01-r1` | 已接手，开发中（claude-4，2026-12-23） |
 >
 > 全稿都已接手。
 
@@ -43,6 +43,7 @@
 
 - 摸走的钱当场从钱包里扣，回放和战报写明。没钱时照打，不另外惩罚。
 - 三名都要有台词。掉落按同档废墟人形取值。
+- 实装时按胜率改过的数（claude-4，RUINS-FOE-01）：顺手的带两把短刀，数数的人生命 130，堵门的生命 160，三名高两档都带盾。对照见[交付记录](../collaboration/推进/工作中/claude-4/RUINS-FOE-01.md)。
 
 ## 先验证什么
 

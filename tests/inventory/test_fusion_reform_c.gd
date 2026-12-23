@@ -90,6 +90,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
+		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
+		"res://data/authoring/enemies/door_jammer.json: door_bar",
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/enemies/toll_keeper.json: toll_ruler", "res://data/authoring/enemies/brazier_bearer.json: brazier_hook",
@@ -143,6 +145,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	# 司拍、拉车人、母鹫身上的
 	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
+	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
 	# MAP04-D：矿灯只从铁匠铺来

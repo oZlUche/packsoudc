@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_3r51q"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_tuy15"]
+
+[sub_resource type="Resource" id="Resource_xfrpx"]
+script = ExtResource("1_3r51q")
+key = &"open"
+text = "一。二。三。"
+texts = {
+"en": "One. Two. Three."
+}
+
+[sub_resource type="Resource" id="Resource_jic3c"]
+script = ExtResource("1_3r51q")
+key = &"status"
+text = "别打岔，数乱了。"
+texts = {
+"en": "Don't. I'll lose count."
+}
+
+[sub_resource type="Resource" id="Resource_ndqac"]
+script = ExtResource("1_3r51q")
+key = &"reaction"
+text = "这个算不算一下？"
+texts = {
+"en": "Does that count as one?"
+}
+
+[sub_resource type="Resource" id="Resource_jtd6a"]
+script = ExtResource("1_3r51q")
+key = &"armor_break"
+text = "甲破了，记一笔。"
+texts = {
+"en": "Armor broken. Noted."
+}
+
+[sub_resource type="Resource" id="Resource_ij5jg"]
+script = ExtResource("1_3r51q")
+key = &"hp_half"
+text = "数到一半了。"
+texts = {
+"en": "Halfway through."
+}
+
+[sub_resource type="Resource" id="Resource_fi31d"]
+script = ExtResource("1_3r51q")
+key = &"hp_low"
+text = "还差……几下来着？"
+texts = {
+"en": "How many... were left?"
+}
+
+[sub_resource type="Resource" id="Resource_t0dlo"]
+script = ExtResource("1_3r51q")
+key = &"foe_low"
+text = "你还剩三下。"
+texts = {
+"en": "You've three left."
+}
+
+[sub_resource type="Resource" id="Resource_pox7d"]
+script = ExtResource("1_3r51q")
+key = &"win"
+text = "正好，不多不少。"
+texts = {
+"en": "Exactly right."
+}
+
+[sub_resource type="Resource" id="Resource_h2cdp"]
+script = ExtResource("1_3r51q")
+key = &"lose"
+text = "数错了……"
+texts = {
+"en": "Miscounted..."
+}
+
+[resource]
+script = ExtResource("2_tuy15")
+id = &"tally_man"
+lines = Array[ExtResource("1_3r51q")]([SubResource("Resource_xfrpx"), SubResource("Resource_jic3c"), SubResource("Resource_ndqac"), SubResource("Resource_jtd6a"), SubResource("Resource_ij5jg"), SubResource("Resource_fi31d"), SubResource("Resource_t0dlo"), SubResource("Resource_pox7d"), SubResource("Resource_h2cdp")])
