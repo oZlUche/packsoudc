@@ -150,6 +150,13 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		spec.mother_revive = true
 	elif def.id == &"counterweight_colossus":
 		spec.colossus = true
+	elif def.id == &"white_elk":     # MAP05-D
+		for it: CompiledItem in spec.items:
+			if it.def_id == &"elk_king_antler":
+				spec.elk_antler = it.source_uid
+				break
+	elif def.id == &"frost_crown":
+		spec.frost_crown = true
 	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
 		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
 		spec.pendulum_reverse = _pendulum_reverse_of(content)

@@ -193,6 +193,10 @@ class _Narration:
 					_alone(i, e, _who(e.side) + " " + MotherRevive.message(e))
 				elif effect == ColossusWeigh.EFFECT:
 					_alone(i, e, _who(e.side) + " " + ColossusWeigh.message(e))
+				elif effect == ElkAntler.EFFECT:     # MAP05-D
+					_alone(i, e, _who(e.side) + " " + ElkAntler.message(e))
+				elif effect == FrostCrown.EFFECT:
+					_alone(i, e, _who(e.side) + " " + FrostCrown.message(e))
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))
