@@ -858,7 +858,10 @@ func defs() -> Array:
 ## 牌面上的那一行：普通牌照 buff 的效果说明；元素回响和一次性的牌效果在这里拼，文案写在代码里
 func card_text(card_id: StringName) -> String:
 	if rules().card(card_id).has("role_text"):
-		return rules().card(card_id).role_text
+		var role_text: String = rules().card(card_id).role_text
+		if card_id == &"card_marcus_relay" and picks_done >= rules().level_cap - 1:
+			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
+		return role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
 	var r := rules()

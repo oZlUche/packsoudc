@@ -55,5 +55,7 @@ static func fire(owner: CombatantRuntime, rc: RuleContext, uid: int, paid: int, 
 			if distinct:
 				out["relay_uid"] = int(slots[0].get("uid", 0))
 				out["relay_rt"] = slots[0].get("rt")
+				if int(team.get("rotation_relay", 0)) > 0:
+					out["relay_followers"] = [slots[1].get("rt"), slots[2].get("rt")]
 				team.erase("relay_slots")
 	return out

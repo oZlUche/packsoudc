@@ -53,6 +53,16 @@ func note_cycle(uid: int, at: float, ready_at: float) -> void:
 	queue_redraw()
 
 
+## 推进已显示的那条冷却。较短或其他规则不会覆盖现有长周期。
+func shorten_cycle(uid: int, previous_ready: float, ready: float) -> void:
+	var current: Array = cycles.get(uid, [])
+	if current.is_empty() or not is_equal_approx(float(current[1]), previous_ready):
+		return
+	var start := float(current[0])
+	cycles[uid] = [start, ready, ready - start]
+	queue_redraw()
+
+
 ## 175：轮读的法杖下一下读第几颗（[param next] 0 起，一轮 [param count] 颗）；一轮只有一颗不标
 func note_step(uid: int, next: int, count: int) -> void:
 	if count <= 1:
