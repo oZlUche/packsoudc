@@ -11,7 +11,7 @@ const KNOWN_OFF := ["blessed_longbow", "bone_greatsword", "bonefang_dagger",
 	"dragoon_lance", "duelist_rapier", "execution_blade", "executioner_axe", "festering_blade", "flame_meteor_maul",
 	"frost_bonesteel_greatsword", "granite_maul", "heavy_crossbow", "longbow", "matriarch_talon", "meteor_maul", "mithril_sword",
 	"spiked_club", "steel_bow", "steel_crossbow", "steel_greatsword", "storm_maul", "swift_darts", "thunder_boneiron_club",
-	"thunder_maul"]
+	"thunder_maul", "toll_ruler"]
 ## 403：伤害、耐力 ×1.2 后（取整）骨战斧 / 骨双斧 / 骨牙双刃回到一档内，决斗细剑估高两档
 ## 279 第二批同理：3×3 的双手按格数估低、弓弩不算箭；帝国佩剑与焰纹刽子手巨斧估高。v5.13 紫橙按台架实测压回带里后，龙骑枪 / 霜纹龙骑枪 / 刽子手巨斧也估低两档（实测在带里，估算器不认开战的叠层；焰纹复合弓 v5.16 抬数后回到一档内；281 橙抬到 48–56 后焰纹刽子手巨斧 / 霜纹龙骑枪 / 帝国佩剑 / 雷纹重弩也回到一档内；281 极端武器斩首巨刃 / 处刑巨刃：一下吃大半管耐力，基线下实测低于估算）
 ## GEAR-01：雷殿锤（估算器不认最上一行的雷电）、燕喙镖（一格的填缝件，本来就要单看偏弱）估低两档；实打十种敌人与同档持平
