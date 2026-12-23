@@ -1434,6 +1434,9 @@ func _adopt() -> void:
 		_hud_host.notice(UiText.t("notice.ticket_won") % Names.of(_run.items.get_def(id)), false))
 	ev.revealed.connect(func(n: MapNode, type: StringName):
 		_note("　点 %d 是个「?」：原来是 %s" % [n.id, MapNodeStyle.of(type)["label"]]))
+	var field_bags := FieldBagModule.of(_run)
+	if field_bags != null and not field_bags.looked.is_connected(_on_field_looked):
+		field_bags.looked.connect(_on_field_looked)
 	ev.type_changed.connect(func(n: MapNode, type: StringName):
 		_note("　点 %d 变成了%s点" % [n.id, MapNodeStyle.of(type)["label"]])
 		_view.queue_redraw())
@@ -1969,6 +1972,11 @@ func _refresh_hud() -> void:
 	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
+
+## BAG-FIELD-01：折页图囊看清了一个点
+func _on_field_looked(_node_id: int) -> void:
+	_view.queue_redraw()
+
 
 ## 092：地图上关闭中的撤离点的标记（倒计时那一行大字是读数组件 `countdown`，150）
 func _refresh_countdown() -> void:

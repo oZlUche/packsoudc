@@ -1201,6 +1201,14 @@ func pin_on(view: ContainerView, uid: int) -> void:
 		hide_tip()
 		quick.run.call()
 		return
+	pin_actions(view, uid)
+
+
+## 钉住这件的窗、展开按钮，不替玩家做第一颗（包上的记号点开走这里）
+func pin_actions(view: ContainerView, uid: int) -> void:
+	var inst := _shown_item(view, uid)
+	if inst == null:
+		return
 	if not (_panel.visible and _for_view == view and _uid == uid):
 		_close_from(0)
 		_show_for(view, uid, inst, view.get_local_mouse_position())

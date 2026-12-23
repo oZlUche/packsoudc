@@ -235,6 +235,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
 	lines.append_array(haul_lines(inst, board).map(EffectRows.mark))     # BAG-HAUL-01
+	if FieldBags.kind_of(inst.def) != "":
+		lines.append(FieldBags.rule_line(inst.def))     # BAG-FIELD-01
 	var flesh := flesh_line(inst)
 	if flesh != "":
 		lines.append(flesh)

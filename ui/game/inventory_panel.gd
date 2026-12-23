@@ -279,6 +279,10 @@ func _build() -> void:
 	tip.quiet_on(self, _quiet_check)
 	strip.tip = tip
 	board_view.item_double_clicked.connect(quick_move)
+	var field := FieldBagModule.of(_run)
+	if field != null and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
+		board_view.bag_marks = field.ready_uids
+		board_view.bag_mark_pressed.connect(tip.pin_actions)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
 
@@ -415,10 +419,26 @@ func board_actions(uid: int) -> Array:
 			kits.seal(inst)
 			board_view.queue_redraw())
 		out.append(ItemActions.disable(seal_act, UiText.t(why)) if why != "" else seal_act)
+	out.append_array(field_actions(inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
+	return out
+
+
+## BAG-FIELD-01：四只路上办事的背包 —— 办得了就一个选择一颗按钮；办不了一颗灰的，写差什么
+func field_actions(inst: ItemInstance) -> Array:
+	var out: Array = []
+	var field := FieldBagModule.of(_run)
+	if field == null or field.paused or ground_exit_notice != "" or FieldBags.kind_of(inst.def) == "":
+		return out
+	for c in field.choices(inst):
+		out.append(ItemActions.make(StringName("field_bag_%d" % out.size()), String(c["label"]), func():
+			(c["run"] as Callable).call()
+			board_view.queue_redraw()))
+	if out.is_empty():
+		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), field.tip_line(inst)))
 	return out
 
 

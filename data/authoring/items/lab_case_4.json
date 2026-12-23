@@ -1,0 +1,18 @@
+{
+  "id": "lab_case_4",
+  "display_name": "实验匣",
+  "display_names": {
+    "en": "Lab Case"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 4,
+  "material": "wood",
+  "is_bag": true
+}
