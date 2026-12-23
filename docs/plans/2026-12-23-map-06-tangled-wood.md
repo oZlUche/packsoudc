@@ -16,6 +16,7 @@
 > | [MAP06-E](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-e) | 材料、修枝刀、活根环 | claude-2 | `collab/map06-e-r1` | 已指定，待开工 |
 > | [MAP06-E](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-e) | 材料、修枝刀、活根环 | claude-2 | `collab/map06-e-r1` | 已交，等整合 |
 > | [MAP06-F](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-f) | 三则事件 | fix-06 | `collab/map06-f-r1` | 已指定，待开工 |
+> | [MAP06-F](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-f) | 三则事件 | fix-06 | `collab/map06-f-r1` | 已接手，开工中 |
 >
 > 全稿都已接手。
 

@@ -224,6 +224,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
+	"res://data/authoring/events/event_wood_ring.json": ["glowcap"],
 	"res://data/authoring/events/event_ford_sled.json": ["slowburn_wood", "snow_down"],
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
 	# MAP06-E：野蜂蜜是缠根林海的特产；两名首领身上的三样
