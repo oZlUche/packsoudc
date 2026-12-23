@@ -29,8 +29,8 @@
   ],
   "species": "beast",
   "bagless": true,
-  "signature_only": true,
   "loot_chance": {
     "snow_down": 0.5
-  }
+  },
+  "signature_only": true
 }

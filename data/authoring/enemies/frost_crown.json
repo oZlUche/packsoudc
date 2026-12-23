@@ -29,9 +29,9 @@
   ],
   "species": "elemental",
   "bagless": true,
-  "element_body": "ice",
-  "signature_only": true,
   "loot_chance": {
-    "crown_shard": 1.0
-  }
+    "crown_shard": 1
+  },
+  "element_body": "ice",
+  "signature_only": true
 }
