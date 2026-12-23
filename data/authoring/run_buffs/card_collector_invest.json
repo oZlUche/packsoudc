@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_invest",
+  "display_name": "入股",
+  "display_names": {
+    "en": "Shareholder"
+  },
+  "tags": [
+    "card_collector_invest"
+  ]
+}

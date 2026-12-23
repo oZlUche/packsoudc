@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_3nlyy"]
+
+[resource]
+script = ExtResource("1_3nlyy")
+id = &"smith_ember_box"
+output = &"ember_box"
+inputs = {
+"copper_ingot": 1,
+"slowburn_wood": 2
+}
+funds = 60
+group = "trinket"
+needs_brought = Array[StringName]([&"slowburn_wood"])

@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ii7dm"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2vxfo"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ip7yh"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_7hai3"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_sn1pi"]
+[ext_resource type="Script" path="res://core/battle/costs/status_condition.gd" id="6_ubeq7"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_q3lsr"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_3yrli"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="9_qr7ea"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="10_smcwb"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="11_onx1h"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="12_8uk7k"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="13_71y1p"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_stacks_at_least.gd" id="14_lbuk5"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="15_rdagw"]
+
+[sub_resource type="Resource" id="Resource_42amc"]
+script = ExtResource("4_7hai3")
+seconds = 5.0
+use_haste = false
+
+[sub_resource type="Resource" id="Resource_7twna"]
+script = ExtResource("6_ubeq7")
+buff_id = &"brazier_out"
+on_self = true
+negate = true
+
+[sub_resource type="Resource" id="Resource_uy1ek"]
+script = ExtResource("6_ubeq7")
+buff_id = &"brazier_stoked"
+on_self = true
+stacks = 6
+negate = true
+
+[sub_resource type="Resource" id="Resource_vrvqx"]
+script = ExtResource("2_2vxfo")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_g2q57"]
+script = ExtResource("9_qr7ea")
+id = &"brazier_stoked"
+display_name = "旺火"
+display_names = {
+"en": "Stoked"
+}
+mods = Array[ExtResource("2_2vxfo")]([SubResource("Resource_vrvqx")])
+
+[sub_resource type="Resource" id="Resource_ae8ge"]
+script = ExtResource("10_smcwb")
+target = 1
+buff = SubResource("Resource_g2q57")
+
+[sub_resource type="Resource" id="Resource_8qqjn"]
+script = ExtResource("11_onx1h")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_trqna"]
+script = ExtResource("3_ip7yh")
+trigger = SubResource("Resource_8qqjn")
+cadence = SubResource("Resource_42amc")
+costs = Array[ExtResource("5_sn1pi")]([SubResource("Resource_7twna"), SubResource("Resource_uy1ek")])
+effects = Array[ExtResource("7_q3lsr")]([SubResource("Resource_ae8ge")])
+
+[sub_resource type="Resource" id="Resource_654ef"]
+script = ExtResource("12_8uk7k")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_4mb8e"]
+script = ExtResource("6_ubeq7")
+buff_id = &"brazier_out"
+on_self = true
+negate = true
+
+[sub_resource type="Resource" id="Resource_ymhsx"]
+script = ExtResource("9_qr7ea")
+id = &"brazier_damp"
+display_name = "炭湿"
+display_names = {
+"en": "Damp Coals"
+}
+is_debuff = true
+
+[sub_resource type="Resource" id="Resource_5354h"]
+script = ExtResource("10_smcwb")
+target = 1
+buff = SubResource("Resource_ymhsx")
+
+[sub_resource type="Resource" id="Resource_4fo66"]
+script = ExtResource("13_71y1p")
+damage_type = &"ice"
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_h50p5"]
+script = ExtResource("3_ip7yh")
+trigger = SubResource("Resource_4fo66")
+cadence = SubResource("Resource_654ef")
+costs = Array[ExtResource("5_sn1pi")]([SubResource("Resource_4mb8e")])
+effects = Array[ExtResource("7_q3lsr")]([SubResource("Resource_5354h")])
+
+[sub_resource type="Resource" id="Resource_rfiyk"]
+script = ExtResource("12_8uk7k")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_47wru"]
+script = ExtResource("9_qr7ea")
+id = &"brazier_out"
+display_name = "火灭"
+display_names = {
+"en": "Fire Out"
+}
+is_debuff = true
+stackable = false
+duration_sec = 5.0
+
+[sub_resource type="Resource" id="Resource_fkv6y"]
+script = ExtResource("10_smcwb")
+target = 1
+buff = SubResource("Resource_47wru")
+
+[sub_resource type="Resource" id="Resource_23yey"]
+script = ExtResource("14_lbuk5")
+buff_id = &"brazier_damp"
+consume = true
+
+[sub_resource type="Resource" id="Resource_bgkf2"]
+script = ExtResource("3_ip7yh")
+trigger = SubResource("Resource_23yey")
+cadence = SubResource("Resource_rfiyk")
+effects = Array[ExtResource("7_q3lsr")]([SubResource("Resource_fkv6y")])
+
+[resource]
+script = ExtResource("15_rdagw")
+id = &"brazier_fire"
+display_name = "火盆"
+display_names = {
+"en": "Brazier"
+}
+tags = Array[StringName]([&"enemy_trait"])
+rules = Array[ExtResource("3_ip7yh")]([SubResource("Resource_trqna"), SubResource("Resource_h50p5"), SubResource("Resource_bgkf2")])

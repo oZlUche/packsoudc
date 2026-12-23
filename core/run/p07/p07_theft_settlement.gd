@@ -237,6 +237,13 @@ static func instance_of(run: RunState, f: Dictionary, key: String) -> ItemInstan
 	return corpse.remove(uid) if corpse != null and corpse.get_item(uid) != null else null
 
 
+## ANDREUS-02 识货：锁定批次里的那一件（只看，池和次数都不动；没锁过 = null）
+static func peek_instance(run: RunState, key: String) -> ItemInstance:
+	var node := node_of(run)
+	var f := _foe(run, P07EncounterActions.enemy_key(run, node)) if node != null else {}
+	return instance_of(run, f, key) if not f.is_empty() else null
+
+
 ## 整理完回到战前页（拿到的那件已经处理掉了）
 static func tidied(run: RunState) -> String:
 	return P07EncounterActions.tidied(run)

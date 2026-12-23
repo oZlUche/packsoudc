@@ -1,0 +1,13 @@
+{
+  "id": "smith_antler_pike",
+  "output": "antler_pike",
+  "inputs": {
+    "white_antler": 1,
+    "hardwood_plank": 1
+  },
+  "funds": 150,
+  "group": "blade",
+  "needs_brought": [
+    "white_antler"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_haggle",
+  "display_name": "议价",
+  "display_names": {
+    "en": "Haggling"
+  },
+  "tags": [
+    "card_merchant_haggle"
+  ]
+}

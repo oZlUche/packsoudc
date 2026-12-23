@@ -320,7 +320,7 @@ static func run_others_unchanged(t: TestCase) -> void:
 		if d == null:
 			continue
 		checked += 1
-		if not d.is_valuable() and Market.price_of(rules, d) != maxi(1, roundi(float(ItemValue.of(d)) * rules.price_mult)):
+		if not d.is_valuable() and Market.price_of(rules, d) != maxi(1, roundi(float(ItemValue.of(d)) * rules.price_mult)) * PackRules.copies(d):     # BAG-PACK-01：裂隙双袋一次两只
 			changed += 1
 		if not d.is_valuable() and not d.is_bullion() and ShopSession.price_for(d, econ, 0.9) != maxi(1, roundi(float(ItemValue.of(d)) * econ.shop_price_mult * 0.9)):
 			changed += 1

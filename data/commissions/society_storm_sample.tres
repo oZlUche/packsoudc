@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_dahqc"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_edbje"]
+
+[sub_resource type="Resource" id="Resource_gfj1l"]
+script = ExtResource("2_edbje")
+goal = &"carry_kinds"
+params = {
+"ids": ["struck_timber"]
+}
+where = &"carry"
+text = "带出一根雷击木"
+texts = {
+"en": "Bring out one piece of Struck Timber"
+}
+
+[resource]
+script = ExtResource("1_dahqc")
+id = &"society_storm_sample"
+display_name = "雷留下的东西"
+display_names = {
+"en": "What the Lightning Left"
+}
+faction = &"society"
+order = 5
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"society_first_survey"])
+stages = Array[ExtResource("2_edbje")]([SubResource("Resource_gfj1l")])
+quote = "别用湿手拿。我是说真的。"
+quotes = {
+"en": "Don't touch it with wet hands. I mean it."
+}
+client = "协会研究员"
+clients = {
+"en": "Society researcher"
+}

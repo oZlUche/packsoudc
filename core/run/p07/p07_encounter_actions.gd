@@ -33,7 +33,7 @@ const AMBUSH := &"ambush"
 ## preview until their effects are wired (battle: L1-18; case the mark: L1-17): shown, never taken, no pick spent
 ## P07-L1-18 A2: the five dodge cards are wired into battle ([P07AndreusTenDodge]) and case the mark into the second hand
 ## (L1-17): all seven can be taken now
-const LIVE_CARDS: Array[String] = [C.C_KEEP, C.C_LIGHT, C.C_SCURRY, C.C_MOMENTUM, C.C_SEE, C.C_SEIZE, C.C_CASE]
+const LIVE_CARDS: Array[String] = [C.C_KEEP, C.C_LIGHT, C.C_SCURRY, C.C_MOMENTUM, C.C_SEE, C.C_SEIZE, C.C_CASE, C.C_AFTER, C.C_SOFT, C.C_CLEAR]
 ## Andreus' inherent opening dodge layers (the light step base); no other opening source exists yet
 const OPENING_BASE := 1
 
@@ -440,7 +440,7 @@ static func _up_ctx(run: RunState, level: LevelModule) -> Dictionary:
 	var ids: Array = []
 	for cid in level.offer():
 		ids.append(String(cid))
-	return {"generic": ids, "faith": String(run.active_faith_id()), "base": opening_base(run)}
+	return {"generic": ids, "faith": String(run.active_faith_id()), "base": opening_base(run), "own": P07AndreusTen.own_active(run)}
 
 
 ## The opening dodge layers the hero's next fight is sure to start with before light step (ruling ledger-a2 7): Andreus'
@@ -562,6 +562,7 @@ const TEXT := {
 		"keep": "留一手", "keep_body": "随机应变上限和剩余各加一\n%d/%d → %d/%d",
 		"role_key": "角色牌", "role_ribbon": "角色", "role_note": "和普通牌合选一张",
 		"light_step": "轻步", "scurry": "游走", "momentum": "借势", "see_through": "识破", "seize": "乘机", "case_mark": "踩点",
+		"afterimage": "残影", "soft_hands": "轻手轻脚", "clear_eye": "洞若观火",
 		"preview": "仅预览，暂不能选",
 		"failed": "没逃掉，直接开战",
 	},
@@ -574,7 +575,7 @@ const TEXT := {
 		"keep": "Keep One Back", "keep_body": "Wits cap and Wits left +1 each\n%d/%d → %d/%d",
 		"role_key": "Hero cards", "role_ribbon": "Hero", "role_note": "One pick together with the normal cards",
 		"light_step": "Light Step", "scurry": "Scurry", "momentum": "Momentum", "see_through": "See Through",
-		"seize": "Seize the Moment", "case_mark": "Case the Mark", "preview": "Preview only: not yet available",
+		"seize": "Seize the Moment", "case_mark": "Case the Mark", "afterimage": "Afterimage", "soft_hands": "Soft Hands", "clear_eye": "Clear Eye", "preview": "Preview only: not yet available",
 		"failed": "Could not get away: the fight starts",
 	},
 }

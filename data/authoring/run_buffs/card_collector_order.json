@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_order",
+  "display_name": "定向进货",
+  "display_names": {
+    "en": "Special Order"
+  },
+  "tags": [
+    "card_collector_order"
+  ]
+}

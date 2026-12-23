@@ -15,8 +15,8 @@
 class_name MaterialSupplyAudit
 extends RefCounted
 
-## 有章节特产（[member ChapterDef.local_items]）又被配方用到的图也要扫，不然特产看着像没来源（MAP04-D 矿井的根银矿、菌索，MAP05-E 渡口的慢燃木）
-const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine", &"frozen_ford"]
+## 有章节特产（[member ChapterDef.local_items]）又被配方用到的图也要扫，不然特产看着像没来源（MAP04-D 矿井的根银矿、菌索，MAP05-E 渡口的慢燃木，GEAR-01 山径飓燕的燕喙）
+const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"sunken_mine", &"frozen_ford", &"thunder_ridge"]
 ## 数敌人携带、材料节点用的种子
 const SEEDS := 6
 ## 奖励池按最深、最难算候选上限（min_depth 另记）
@@ -87,6 +87,14 @@ static func external_sources(items: ItemDatabase, enemies: EnemyDatabase, chapte
 		cids.sort()
 		for id in cids:
 			_add(out, StringName(String(id)), "enemy", where, -1.0)
+		var foes := ContentPaths.load_asset("enemy_pools", String(ch.enemy_pool)) as EnemyPool if ch.enemy_pool != &"" else null
+		for entry in (foes.entries if foes != null else [] as Array[EnemyPoolEntry]):     # GEAR-02：打赢必得的战利品（首领的白鹿角、冠上霜）不在它的棋盘上
+			var foe := enemies.enemy(entry.enemy)
+			if foe == null or not foe.is_wild():
+				continue
+			for id in foe.loot_chance:
+				if float(foe.loot_chance[id]) >= 1.0:
+					_add(out, StringName(String(id)), "enemy", where, 1.0)
 		var dr := s0.drop_rule
 		if dr != null and dr.treasure_chance > 0.0:
 			for r in dr.treasure_rarities():

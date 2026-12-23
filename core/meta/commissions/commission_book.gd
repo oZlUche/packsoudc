@@ -48,6 +48,9 @@ var gifts_claimed: Dictionary = {}
 ## 报告 389：刚跨过、还没通知玩家的节点 [{"faction", "node"}]，先到的在前（营地里一条一条亮出来）
 var node_news: Array[Dictionary] = []
 
+## FACTION-03：声望福利的状态（[LogisticsDeals]：回营几次、哪一次用掉了拼单、哪一轮改过运输单）。空的不写进存档
+var perks: Dictionary = {}
+
 
 func _init() -> void:
 	Commissions.active = self
@@ -107,12 +110,12 @@ func add_receipt(row: Dictionary) -> void:
 
 
 func is_empty() -> bool:
-	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty()
+	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty() and perks.is_empty()
 
 
 ## 存档：字典的键排好序（同一份状态逐字节相同）
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"rep": _sorted(rep),
 		"signed": _sorted(signed),
 		"entries": _sorted(entries),
@@ -130,6 +133,9 @@ func to_dict() -> Dictionary:
 		"node_news": node_news.duplicate(true),
 		"gifts_claimed": _sorted(gifts_claimed),
 	}
+	if not perks.is_empty():
+		out["perks"] = _sorted(perks)
+	return out
 
 
 static func _sorted(d: Dictionary) -> Dictionary:
@@ -196,5 +202,7 @@ static func from_dict(d: Variant) -> CommissionBook:
 	if src.get("gifts_claimed", null) is Dictionary:     # 389 第七节：老档没有 = 都没领
 		for k in src["gifts_claimed"]:
 			b.gifts_claimed[String(k)] = maxi(0, int(src["gifts_claimed"][k]))
+	if src.get("perks", null) is Dictionary:
+		b.perks = MapGraph.normalize(src["perks"])
 	Commissions.active = b
 	return b

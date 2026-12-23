@@ -115,6 +115,7 @@
       }
     }
   },
+  "local_hunter": "spring_tender",
   "enemy_pool": "clockwork",
   "drop_rule": "standard",
   "carry_rule": "standard",

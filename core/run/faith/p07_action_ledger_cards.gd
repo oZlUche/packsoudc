@@ -24,10 +24,16 @@ const C_MOMENTUM := "momentum"
 const C_SEE := "see_through"
 const C_SEIZE := "seize"
 const C_CASE := "case_mark"
+const C_AFTER := "afterimage"
+const C_SOFT := "soft_hands"
+const C_CLEAR := "clear_eye"
 ## The seven, in the order the offer lists them
-const CARDS: Array[String] = [C_KEEP, C_LIGHT, C_SCURRY, C_MOMENTUM, C_SEE, C_SEIZE, C_CASE]
+const CARDS: Array[String] = [C_KEEP, C_LIGHT, C_SCURRY, C_MOMENTUM, C_SEE, C_SEIZE, C_CASE, C_AFTER, C_SOFT, C_CLEAR]
+## ANDREUS-02: the three that follow an own card: card → the own card it needs (hidden until that one is held and in
+## effect: ctx "own"). Taken copies stay in the ledger; they work only while the own card does
+const NEEDS := {C_AFTER: "01P3", C_SOFT: "01S5", C_CLEAR: "01S3"}
 ## Cards with at most this many copies (then they leave the offer)
-const MAX_COPIES := {C_SCURRY: 3, C_CASE: 3}
+const MAX_COPIES := {C_SCURRY: 3, C_CASE: 3, C_AFTER: 5, C_SOFT: 5, C_CLEAR: 3}
 ## Dodge layers: Andreus' inherent one and the cap
 const LAYERS_BASE := 1
 const LAYERS_MAX := 8
@@ -40,6 +46,10 @@ const CASE_STEP := 5
 const CASE_STEP_INSIGHT := 10
 const CASE_SECOND := 70
 const CASE_CAP := 95
+## Afterimage: % a copy to keep the dodge layers after a chance dodge; clear eye: tenths of a second a copy adds to
+## what each insight layer delays
+const AFTER_STEP := 15
+const CLEAR_STEP := 1
 
 const UP_OPEN := "open"
 const UP_PICKED := "picked"
@@ -96,6 +106,8 @@ static func why_hidden(s: Dictionary, card: String, k: int, ctx: Dictionary = {}
 		return X_BAD
 	if card == C_KEEP:
 		return X_OK if keep_open(s, k) else X_NOT_OFFERED
+	if NEEDS.has(card) and not String(NEEDS[card]) in (ctx.get("own", []) as Array):
+		return X_NOT_OFFERED
 	if card == C_LIGHT and int(ctx.get("base", LAYERS_BASE)) + copies(s, C_LIGHT) >= LAYERS_MAX:
 		return X_GONE
 	if MAX_COPIES.has(card) and copies(s, card) >= int(MAX_COPIES[card]):
@@ -125,6 +137,13 @@ static func preview(s: Dictionary, card: String, ctx: Dictionary = {}) -> Dictio
 		C_CASE:
 			return {"card": card, "now": [case_pct(n, false), case_pct(n, true)], "then": [case_pct(n + 1, false), case_pct(n + 1, true)],
 				"left": int(MAX_COPIES[C_CASE]) - n - 1}
+		C_AFTER:
+			return {"card": card, "now": n * AFTER_STEP, "then": (n + 1) * AFTER_STEP, "left": int(MAX_COPIES[card]) - n - 1}
+		C_SOFT:
+			return {"card": card, "now": n, "then": n + 1, "left": int(MAX_COPIES[card]) - n - 1}
+		C_CLEAR:
+			var step := int(ctx.get("step", 4))
+			return {"card": card, "now": step + n * CLEAR_STEP, "then": step + (n + 1) * CLEAR_STEP, "left": int(MAX_COPIES[card]) - n - 1}
 	return {}
 
 
@@ -253,7 +272,10 @@ static func snapshot(s: Dictionary) -> Dictionary:
 const TEXT := {
 	"zh": {
 		"keep": "留一手", "light_step": "轻步", "scurry": "游走", "momentum": "借势", "see_through": "识破", "seize": "乘机",
-		"case_mark": "踩点",
+		"case_mark": "踩点", "afterimage": "残影", "soft_hands": "轻手轻脚", "clear_eye": "洞若观火",
+		"p_afterimage": "概率闪避成功后，不减闪避层的概率 %d%% → %d%%（还可再选 %d 次）",
+		"p_soft_hands": "趁乱脱身时偷来的东西少算 %d → %d 格，最少算 1 格（还可再选 %d 次）",
+		"p_clear_eye": "每层洞察让敌方首次出手晚 %s → %s 秒（还可再选 %d 次）",
 		"p_keep": "随机应变 %d/%d → %d/%d", "p_light_step": "开场闪避 %d → %d 层",
 		"p_scurry": "每攻击三次回 %d → %d 层闪避（还可再选 %d 次）", "p_momentum": "每次成功闪避回 %d → %d 耐力",
 		"p_see_through": "敌人首次要扣你生命时抵消 %d → %d 点（洞察 %d 层）",
@@ -266,6 +288,10 @@ const TEXT := {
 	"en": {
 		"keep": "Keep One Back", "light_step": "Light Step", "scurry": "Scurry", "momentum": "Momentum", "see_through": "See Through",
 		"seize": "Seize the Moment", "case_mark": "Case the Mark",
+		"afterimage": "Afterimage", "soft_hands": "Soft Hands", "clear_eye": "Clear Eye",
+		"p_afterimage": "After a chance dodge, chance to keep all Dodge layers: %d%% → %d%% (%d more picks)",
+		"p_soft_hands": "For Vanish, stolen goods count %d → %d cells less, never below 1 (%d more picks)",
+		"p_clear_eye": "Each insight delays the foe's first strike by %s → %s s (%d more picks)",
 		"p_keep": "Wits %d/%d → %d/%d", "p_light_step": "Opening Dodge %d → %d layers",
 		"p_scurry": "Every three attacks: %d → %d Dodge layers back (%d more picks)", "p_momentum": "Each dodge: %d → %d Stamina back",
 		"p_see_through": "The foe's first hit on your health: %d → %d blocked (insight %d)",
@@ -298,8 +324,10 @@ static func preview_text(s: Dictionary, card: String, lang: String = "zh", ctx: 
 			return fmt % [p["now"][0], p["now"][1], p["then"][0], p["then"][1]]
 		C_LIGHT, C_MOMENTUM:
 			return fmt % [p["now"], p["then"]]
-		C_SCURRY:
+		C_SCURRY, C_AFTER, C_SOFT:
 			return fmt % [p["now"], p["then"], p["left"]]
+		C_CLEAR:
+			return fmt % [String.num(float(int(p["now"])) / 10.0, 1), String.num(float(int(p["then"])) / 10.0, 1), p["left"]]
 		C_SEE:
 			return fmt % [p["now"], p["then"], p["insight"]]
 		C_SEIZE:
