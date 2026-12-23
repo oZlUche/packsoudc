@@ -212,6 +212,9 @@ class _Narration:
 					var hide_said := P07AndreusScoutRunText.log_text(e.payload)
 					if hide_said != "":
 						_alone(i, e, hide_said)
+				elif P07AndreusRushRunText.handles(e.payload):     # P07-L1-08 A2：安德烈乌斯抢先一步（哪件提前到几秒 / 没生效的原因）
+					var rush_side := e.side
+					_alone(i, e, P07AndreusRushRunText.log_text(e.payload, func(uid: int) -> String: return _item(rush_side, uid, -1)))
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")

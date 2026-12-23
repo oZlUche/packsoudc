@@ -215,6 +215,8 @@ var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
 var faithless_run: Dictionary = {}
+## P07-L1-08：安德烈乌斯 01P4 暗记的账（[P07AndreusRushRun]）；没拿过是空的
+var andreus_rush: Dictionary = {}
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
 ## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
@@ -2038,6 +2040,7 @@ func _wire_events() -> void:
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
+		P07AndreusRushRun.before_battle(self, me, enemy, _type, events.fight_node if events != null else null)     # P07-L1-08：暗记 / 抢先在偷袭旗之前接手
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
 			preload("res://core/run/brutus_road.gd").consume(self)
@@ -2062,6 +2065,7 @@ func _wire_events() -> void:
 	faith_power = FaithPower.new()
 	faith_power.setup(self)
 	_wire_faith_power()
+	stepped.connect(func(id: int, reason: StringName) -> void: P07AndreusRushRun.on_stepped(self, id, reason))     # P07-L1-08：步行到达留暗记
 	board.changed.connect(refresh_encumbrance)     # 129
 	if character_id == &"scavenger":
 		board.changed.connect(_check_stitches)
@@ -2410,6 +2414,8 @@ func to_dict() -> Dictionary:
 		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
 	if not faithless_run.is_empty():
 		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
+	if not andreus_rush.is_empty():
+		out["andreus_rush"] = andreus_rush.duplicate(true)     # P07-L1-08：同上
 	return out
 
 
@@ -2610,6 +2616,7 @@ static func from_dict(
 	s.difficulty_rules = String(d.get("difficulty_rules", ""))
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
 	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
+	s.andreus_rush = P07AndreusRushRun.restore(d.get("andreus_rush", null))     # P07-L1-08
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
 	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
