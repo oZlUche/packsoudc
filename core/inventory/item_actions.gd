@@ -115,6 +115,9 @@ static func pinned_guard(inst: ItemInstance, actions: Array) -> Array:
 	elif inst != null and inst.is_staked():
 		for a in actions:
 			disable(a as Action, UiText.t("act.staked"))
+	elif inst != null and inst.is_reserved():     # FACTION-01
+		for a in actions:
+			disable(a as Action, UiText.t("act.reserved"))
 	return actions
 
 

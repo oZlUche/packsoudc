@@ -82,6 +82,7 @@ const EVENT_CONDITIONS := {
 	&"faith_active": "res://core/run/events/conditions/faith_active.gd",
 	&"rest_part_unused": "res://core/run/events/conditions/rest_part_unused.gd",
 	&"prayers_left": "res://core/run/events/conditions/prayers_left.gd",     # 372
+	&"rescue_ready": "res://core/run/events/conditions/rescue_ready.gd",     # FACTION-01
 	&"forge_unused": "res://core/run/events/conditions/forge_unused.gd",     # 194
 	&"jimie_ready": "res://core/run/events/conditions/jimie_ready.gd",     # 281
 	&"facility_at_least": "res://core/run/events/conditions/facility_at_least.gd",     # 282
@@ -120,6 +121,7 @@ const EVENT_OUTCOMES := {
 	&"gain_xp": "res://core/run/events/outcomes/gain_xp.gd",     # 372
 	&"altar_pray": "res://core/run/events/outcomes/altar_pray.gd",     # 372
 	&"open_forge": "res://core/run/events/outcomes/open_forge.gd",     # 194
+	&"rescue_give": "res://core/run/events/outcomes/rescue_give.gd",     # FACTION-01
 	&"open_safe": "res://core/run/events/outcomes/open_safe.gd",     # 287
 	&"next_event_random": "res://core/run/events/outcomes/next_event_random.gd",
 	&"revisit_later": "res://core/run/events/outcomes/revisit_later.gd",     # 作者 2026-10-12：门禁事件的退路

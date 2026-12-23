@@ -47,6 +47,10 @@ var formal_extractions := 0
 var gifts_claimed: Dictionary = {}
 ## 报告 389：刚跨过、还没通知玩家的节点 [{"faction", "node"}]，先到的在前（营地里一条一条亮出来）
 var node_news: Array[Dictionary] = []
+## FACTION-01：试用过专精的阵营 id → true（确认出征才记；没用过不写进存档）
+var trials: Dictionary = {}
+## FACTION-01：上一局带的专精 {"faction", "pick"}，出征页默认沿用（没带过不写进存档）
+var last_specialty: Dictionary = {}
 
 
 func _init() -> void:
@@ -112,7 +116,7 @@ func is_empty() -> bool:
 
 ## 存档：字典的键排好序（同一份状态逐字节相同）
 func to_dict() -> Dictionary:
-	return {
+	var out := {
 		"rep": _sorted(rep),
 		"signed": _sorted(signed),
 		"entries": _sorted(entries),
@@ -130,6 +134,11 @@ func to_dict() -> Dictionary:
 		"node_news": node_news.duplicate(true),
 		"gifts_claimed": _sorted(gifts_claimed),
 	}
+	if not trials.is_empty():
+		out["trials"] = _sorted(trials)
+	if not last_specialty.is_empty():
+		out["last_specialty"] = last_specialty.duplicate()
+	return out
 
 
 static func _sorted(d: Dictionary) -> Dictionary:
@@ -148,6 +157,12 @@ static func from_dict(d: Variant) -> CommissionBook:
 	var src := d as Dictionary
 	for k in src.get("rep", {}):
 		b.rep[String(k)] = maxi(0, int(src["rep"][k]))
+	for k in src.get("trials", {}):
+		if bool(src["trials"][k]):
+			b.trials[String(k)] = true
+	var last: Variant = src.get("last_specialty", {})
+	if last is Dictionary and String(last.get("faction", "")) != "":
+		b.last_specialty = {"faction": String(last["faction"]), "pick": String(last.get("pick", ""))}
 	for k in src.get("signed", {}):
 		if bool(src["signed"][k]):
 			b.signed[String(k)] = true

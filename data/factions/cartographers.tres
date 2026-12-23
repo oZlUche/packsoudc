@@ -21,6 +21,22 @@ nodes = Array[Dictionary]([{
 "id": "finale",
 "kind": "open",
 "rep": 25
+}, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "勘探员",
+"names": {
+"en": "Surveyor"
+},
+"text": "出发时就知道最近的休息点、资源点或商店在哪边。先搜的那个搜索点少搜 {fewer} 次。",
+"texts": {
+"en": "Set out knowing where the nearest rest spot, resource spot or shop lies. Your opening search spot allows {fewer} fewer search."
+},
+"trial": 10
+}
 }])
 gift_every = 25
 note_rep = 3

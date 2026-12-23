@@ -2579,6 +2579,12 @@ func save_settings() -> bool:
 ##   （仓库里的东西拖上去那一刻已经离开仓库）。
 ## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（按 uid 带入时保留来源和实物状态），撤离了回来，死了就是真没了。
 ## 生成不出图返回 null，停在开局屏
+## FACTION-01：出征页挑的阵营专精 `{"faction", "pick", "reserve": 封存的那件在棋盘上的 uid}`，[method begin] 取走就清
+var specialty: Dictionary = {}
+## 专精做不成、这一局没出发的原因
+var specialty_why := ""
+
+
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
 		spawn_id: int = -1, carry_funds: int = 0, preset_cost: int = 0, preset_ticket: StringName = &"", preset: LoadoutDef = null,
@@ -2586,9 +2592,15 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if character != null and not _character_available(character) and not _playtest_roster(chapter):
 		return null
 	var refused := start_refusal(chapter, layout, preset)
+	var spec := specialty
+	specialty = {}
+	specialty_why = ""
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
+	var spec_def := Commissions.faction(StringName(String(spec.get("faction", "")))) if specialty_open(chapter) else null
+	if spec_def != null and not Specialties.usable(meta.commissions, spec_def):
+		spec_def = null
 	var kit: Array[StringName] = []
 	if loadout != null:
 		kit = loadout.items.duplicate()
@@ -2624,6 +2636,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		MealModule.ID: {"meal": meal_snapshot(chapter), "warn_at": Canteen.load_rules().warn_at},     # 355：这一局吃的那一锅
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
+	if spec_def != null:
+		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
@@ -2668,8 +2682,17 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
 		state.pick_spawn(spawn_id)
+	var spec_mod := SpecialtyModule.of(state)
+	if spec_mod != null:
+		specialty_why = spec_mod.start()     # FACTION-01：站上出生点才知道最近的在哪边；做不成就不出发，试用不扣
+		if specialty_why != "":
+			return null
 	var before := meta.to_dict()
 	var note_count := _notes.size()
+	if spec_mod != null and Specialties.status(meta.commissions, spec_def) == Specialties.TRIAL:
+		meta.commissions.trials[String(spec_def.id)] = true
+	if specialty_open(chapter):
+		meta.commissions.last_specialty = {"faction": String(spec_def.id), "pick": String(spec_mod.pick)} if spec_mod != null else {}
 	var warehouse := meta.warehouse
 	var pages := {}
 	for inst in taken:
@@ -2741,6 +2764,13 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		to_map["reveal"] = reveal
 	_go(Screen.MAP, to_map)
 	return state
+
+
+## FACTION-01：这一章能不能带阵营专精 —— 正式探索（教程、不许带入的切片都不行），营地里有哪一方到了试用的声望
+func specialty_open(chapter: ChapterDef) -> bool:
+	if meta == null or chapter == null or not chapter.allow_carry_in or tutorial_chapters().has(chapter) or not commissions_visible():
+		return false
+	return Specialties.factions().any(func(f: FactionDef) -> bool: return Specialties.status(meta.commissions, f) != Specialties.LOCKED)
 
 
 ## 测试报告 12-02 P1：出发成功这一刻就有可以接回的一局 —— 先写局内档，再写局外（扣款、拿走的道具、[member MetaState.departed_run]）。

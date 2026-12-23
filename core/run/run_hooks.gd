@@ -47,6 +47,8 @@ const NAMES := {
 	&"level_pray": "LevelModule：在这座神坛前祷告一次，返回加了几点经验值（372）",
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
+	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
 var _fns: Dictionary = {}
@@ -141,6 +143,14 @@ func level_pray(node: MapNode) -> int:
 
 func level_gain(amount: int) -> int:
 	return int(_at(&"level_gain").call(amount)) if has(&"level_gain") else 0
+
+
+func rescue_ready(node: MapNode, kind: StringName) -> bool:
+	return has(&"rescue_ready") and bool(_at(&"rescue_ready").call(node, kind))
+
+
+func rescue_give(node: MapNode, kind: StringName) -> bool:
+	return has(&"rescue_give") and bool(_at(&"rescue_give").call(node, kind))
 
 
 func level_prayers_left(node: MapNode) -> int:

@@ -226,7 +226,7 @@ func remote_plan(uid: int) -> Dictionary:
 		why = WHY_MERCHANT
 	elif inst.def.is_commission():
 		why = WHY_COMMISSION
-	elif inst.is_pinned() or (from == _run.board and _run.board.keeps(uid)) or inst.is_locked_by_player():
+	elif inst.is_pinned() or (from == _run.board and _run.board.keeps(uid)) or inst.is_locked_by_player() or LoanCase.is_loan(inst):
 		why = WHY_KEPT
 	elif not MetaState.keeps(inst.def):
 		why = WHY_BAG

@@ -271,6 +271,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 			if not item.def.is_bullion():     # 244：金银是花钱买的，不算搜刮成绩（钱照样回仓库）
 				r.value += ItemValue.of_in(item, state.board)     # 209：百宝囊里的按倍率
 				r.loot_net += ItemValue.net_in(item, state.board)     # 319：扣掉本金
+		_redeem_loans(state, r)
 	if safe != null and safe.inventory != null:
 		r.safe_size = safe.inventory.size
 		for inst in safe.inventory.items():
@@ -283,6 +284,18 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.safe_net += ItemValue.net_in(item, null)     # 319
 			r.safe_layout.append({"def": item.def, "origin": item.origin, "rotation": item.rotation})
 	return r
+
+
+## FACTION-01：阵营专精借来的箱子本体回收；还在棋盘上的，封着的东西兑成实物带回（来源账照原编号接）
+static func _redeem_loans(state: RunState, r: RunResult) -> void:
+	for box: ItemInstance in state.board.items():
+		for unit in SpecialtyModule.redeem(state, box):
+			var source: Dictionary = state.item_sources.get(str(unit.uid), {"source": "found"}).duplicate(true)
+			source["target"] = "carried"
+			r.destinations[unit.uid] = source
+			r.carried.append(unit)
+			r.value += ItemValue.of_in(unit, null) * unit.stack_count()
+			r.loot_net += ItemValue.net_in(unit, null)
 
 
 ## 269：按 [ScoreRules] 算总分与三项；[param lit] = 图鉴新点亮几件（[method MetaState.absorb] 记完再调一次，账单拿同一个数）

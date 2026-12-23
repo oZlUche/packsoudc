@@ -22,7 +22,8 @@ const EFFECT_FINALE := &"finale"     # 结案委托；办完许可单后告示�
 ## 396：不走调查 / 许可单 / 结案那条线的一方（万神院），这个节点直接开告示栏的常规委托
 const EFFECT_REGULAR := &"regular"
 const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULAR, &"commission", &"god", &"faith_xp", &"altar_bless",
-	&"alchemy_loss", &"canteen_pot", &"canteen_store", &"nursery_plot", &"temple", &"pick_aids", &"convert"]
+	&"alchemy_loss", &"canteen_pot", &"canteen_store", &"nursery_plot", &"temple", &"pick_aids", &"convert",
+	&"specialty"]     # FACTION-01：出征能带这一方的专精（[Specialties]）
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
 const INQUIRY_REP := 10
 const FINALE_REP := 25
@@ -307,6 +308,8 @@ static func node_text(n: Dictionary, faith_defs: Dictionary = {}, book: Commissi
 			return UiText.t("node.aid_join").join(bits)
 		"alchemy_loss":
 			return UiText.t("node.effect_alchemy_loss") % roundi(float(v if v != null else 0.0) * 100.0)
+		"specialty":     # FACTION-01
+			return UiText.t("node.effect_specialty") % Specialties.name_of(f) if f != null else UiText.t("node.effect_specialty_plain")
 		"canteen_pot", "canteen_store":
 			var a: Array = v if v is Array and (v as Array).size() >= 2 else [0, 0]
 			return UiText.t("node.effect_" + eff) % [int(a[0]), int(a[1])]

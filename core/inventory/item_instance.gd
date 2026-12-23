@@ -181,6 +181,8 @@ const ISSUED_KEY := "issued"
 const LOCKED_KEY := "locked"
 ## GAMBLER-03：赌徒押在桌上的（还在棋盘上占格计重，但不参战、不能卖、不能用、离不开棋盘）
 const STAKED_KEY := "staked"
+## FACTION-01：随行救护封存的口粮（占原格，不能吃、不能卖、离不开棋盘）；回营地就摘掉
+const RESERVED_KEY := "reserved"
 
 
 ## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
@@ -192,6 +194,10 @@ func is_staked() -> bool:
 	return bool(state.get(STAKED_KEY, false))
 
 
+func is_reserved() -> bool:
+	return bool(state.get(RESERVED_KEY, false))
+
+
 func set_staked(on: bool) -> void:
 	if on:
 		state[STAKED_KEY] = true
@@ -200,7 +206,7 @@ func set_staked(on: bool) -> void:
 
 
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
+	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_reserved() or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键
@@ -383,6 +389,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):
 		reserve_uid_above(int(member))
+	LoanCase.reserve_uids(inst)     # FACTION-01：借来的箱子里封着的
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）
 		inst.state[WearProfile.CHARGES_KEY] = int(inst.state[WearProfile.CHARGES_KEY])
 	if inst.state.has(BASIS_KEY):     # 319：本金同理

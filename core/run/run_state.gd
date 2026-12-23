@@ -1094,6 +1094,8 @@ func install_modules() -> void:
 		install_module(m as RunModule)
 	if character_id == &"marcus":
 		install_module(MarcusVeteranModule.new())
+	if SpecialtyModule.wanted(self):
+		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)

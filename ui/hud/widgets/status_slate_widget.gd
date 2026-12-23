@@ -92,6 +92,9 @@ func watch() -> Array[Signal]:
 	var fm := FoodModule.of(run)     # 458：吃下的食物
 	if fm != null:
 		out.append(fm.food_changed)
+	var spec := SpecialtyModule.of(run)     # FACTION-01
+	if spec != null:
+		out.append(spec.updated)
 	return out
 
 
@@ -104,6 +107,12 @@ func status_rows() -> Array[Dictionary]:
 	var bet := GamblerPanel.hand_line(run)     # 赌徒：桌上押着的这一手
 	if bet != "":
 		out.append({"name": UiText.t("bet.on_table"), "side": bet, "def": null})
+	var spec := SpecialtyModule.of(run)     # FACTION-01：指过的路、封存的口粮
+	if spec != null:
+		for h in spec.hints:
+			out.append({"name": UiText.t("spec.hint_name") % UiText.t("spec.kind_%s" % h["kind"]),
+				"side": UiText.t("spec.hint_side") % [SpecialtyBearing.text(screen, h), int(h["steps"])], "def": null})
+		out.append_array(spec.rows())
 	for id_ in run.meta_buffs:
 		if is_tech_buff(id_):
 			continue     # 作者 11-30：科技效果不列

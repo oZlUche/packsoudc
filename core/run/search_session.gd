@@ -100,6 +100,8 @@ func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: 
 
 ## buff 给的额外次数（[RunContext.extra_searches]），开会话时由 NodeEvents 设
 var extra_searches: int = 0
+## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
+var fewer_searches: int = 0
 
 
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
@@ -107,6 +109,8 @@ func max_total() -> int:
 	var base := rules.max_searches if rules != null else 0
 	if node != null and not detached and node.content.has("search_max"):
 		base = int(node.content["search_max"])
+	if fewer_searches > 0:
+		base = maxi(mini(base, 1), base - fewer_searches)
 	return base + maxi(0, extra_searches)
 
 

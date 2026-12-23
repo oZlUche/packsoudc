@@ -307,6 +307,14 @@ func _reveal_exclude(node: MapNode) -> Array:
 
 
 ## 随机点变成什么。记进内容里（`resolved_type`），是战斗就现造敌人
+## FACTION-01：这个随机点现在揭开会是什么（只看不揭，和 [method reveal] 同一次抽法）
+func peek_random(node: MapNode) -> StringName:
+	var already := String(node.content.get("resolved_type", ""))
+	if already != "" or rules == null:
+		return StringName(already)
+	return rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node))
+
+
 func reveal(node: MapNode) -> StringName:
 	var already := String(node.content.get("resolved_type", ""))
 	if already != "":
