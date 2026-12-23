@@ -568,6 +568,11 @@ func _build_kit_page() -> Control:
 	_repeat_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_repeat_btn.disabled = flow.meta.last_carry.is_empty() and flow.meta.last_carry_funds <= 0
 	key_row.add_child(_repeat_btn)
+	if not flow.meta.bench_carry.is_empty():     # BENCH-01：试阵台存过才有
+		var bench_btn := UiTheme.make_home_button(UiText.t("setup.bench_carry"), lay_bench, false, Vector2(REPEAT_W, TIDY_SIZE.y), 18)
+		bench_btn.name = "BenchCarryButton"
+		bench_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		key_row.add_child(bench_btn)
 	_sort_bar = TidySortBar.build(func(text: String, handler: Callable) -> Button:
 		return UiTheme.make_home_button(text, handler, false, Vector2(SORT_W, SORT_H), 16), flow.meta.tidy_sort)     # 430
 	_sort_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -654,6 +659,27 @@ func repeat_last() -> int:
 	if missed > 0:
 		warn(UiText.t("setup.repeat_missed") % missed)
 	return placed
+
+
+## BENCH-01：照试阵台存下的那一套摆 —— 换成那个角色（选不了就用现在这个），带着的先放回去，包和东西按原位摆。返回少了几件
+func lay_bench() -> int:
+	if board == null or flow.meta.bench_carry.is_empty():
+		return 0
+	var who := _characters.find(flow.character_of(StringName(String(flow.meta.bench_carry["character"]))))
+	choose_character(who if who >= 0 else character_index)
+	_hold_refresh += 1
+	_return_bags()
+	var from := [flow.meta.rack, flow.meta.warehouse]
+	var bag_rows: Array = (flow.meta.bench_carry["rows"] as Array).filter(func(r: Dictionary) -> bool: return BagRack.holds(flow.items.get_def(StringName(r["id"]))))
+	var missed := GameFlow.ArrayBench.lay_rows(bag_rows, from, board)
+	if ensure_bag():
+		missed = maxi(0, missed - 1)
+	missed += GameFlow.ArrayBench.lay_rows((flow.meta.bench_carry["rows"] as Array).filter(func(r: Dictionary) -> bool: return not bag_rows.has(r)), from, board)
+	_hold_refresh -= 1
+	_refresh()
+	if missed > 0:
+		warn(UiText.t("setup.repeat_missed") % missed)
+	return missed
 
 
 ## 277 第 2 条：出发时记下这回从仓库带的（照上回带读）

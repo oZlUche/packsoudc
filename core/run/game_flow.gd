@@ -1644,6 +1644,19 @@ func gallery_listed() -> bool:
 	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
 
 
+## 试阵台（BENCH-01）：协会到 50 声望才有这一页
+const ArrayBench := preload("res://core/run/array_bench.gd")
+
+
+func bench_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and not characters.is_empty() and ArrayBench.open_in(meta)
+
+
+## 试阵台两套各自最近一场的回放放哪；没有存档位就不留
+func bench_dir(side: int) -> String:
+	return "%s/%d/bench/%d" % [slots.root, slot, side] if slots != null else ""
+
+
 ## 结算页给不给「做成雕像」
 func statue_open() -> bool:
 	return gallery_listed() and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
