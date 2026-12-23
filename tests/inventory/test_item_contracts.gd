@@ -126,6 +126,14 @@ static func run(t: TestCase) -> void:
 		for key in item.combat.base_stats:
 			var declared := float(item.combat.base_stats[key])
 			var actual := StatMath.to_float(stats.total_of(StringName(key)))
+			for pb in item.placement_bonuses:     # GEAR-01：这个摆法正好满足条件的，拿走加成再比
+				if pb.met(board, inst.uid) and not pb.mods.is_empty():
+					var plain := item.duplicate(false) as ItemDef
+					plain.placement_bonuses = [] as Array[PlacementBonus]
+					var bare := _board()
+					var twin := ItemInstance.create(plain)
+					bare.place(twin, CENTER, 0)
+					actual = StatMath.to_float(BattleCompiler.compile_board(bare, _generous_baseline(plain)).stats_of(twin.uid).total_of(StringName(key)))
 			t.check(is_equal_approx(actual, declared),
 				"%s 的 %s：配的是 %.2f，编译出来是 %.2f" % [item.id, key, declared, actual])
 

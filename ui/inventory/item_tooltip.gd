@@ -634,6 +634,9 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	for p in once:
 		if not others.has(p):
 			others.append(p)
+	var nth := _pierce_nth(rule)
+	if nth != "":
+		out["lines"].append(nth)
 	if not others.is_empty():
 		out["lines"].append(UiText.t("tip.f_on_hit") % UiText.t("tip.sep").join(others))
 	if not extras.is_empty():
@@ -769,6 +772,14 @@ static func fight_title() -> String:
 	return "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.f_title")]
 
 
+## GEAR-01：「每第 3 次命中无视【格挡】」；没有 = 空串
+static func _pierce_nth(rule: AbilityRule) -> String:
+	for e in rule.effects:
+		if e is DealDamage and (e as DealDamage).pierce_block_every > 0:
+			return UiText.t("tip.pierce_nth") % (e as DealDamage).pierce_block_every
+	return ""
+
+
 ## 170（作者定）：武器句「每 X 秒造成 Y 点伤害，消耗 Z 耐力」—— X = 编译后的实际周期，Y = 伤害面板，Z = 每次出手的耐力；
 ## 规则还施加 buff 就接「，附带【中毒】」。不是按周期自己出手、不造成伤害的规则返回空（照普通规则写）
 static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array[String] = []) -> String:
@@ -836,6 +847,9 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
+	var nth := _pierce_nth(rule)
+	if nth != "":
+		line += UiText.t("tip.sep") + nth
 	return line
 
 
