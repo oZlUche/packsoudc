@@ -240,6 +240,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	resolve_calls(board, spec)     # P04-4
 	if not inp.wild:
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
+		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -324,6 +325,19 @@ static func profile_of(def: ItemDef, wild: bool) -> CombatProfile:
 	if def == null:
 		return null
 	return def.wild if wild and def.wild != null else def.combat
+
+
+## ARMOR-01：[WeaponAura] —— 每件带着它的道具（休眠的不算）给自己这一边合条件的武器各加一份
+static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dormant: Dictionary) -> void:
+	for giver in spec.items:
+		var inst := board.get_item(giver.source_uid)
+		if inst == null or dormant.has(giver.source_uid):
+			continue
+		for aura in inst.def.weapon_auras:
+			for item in spec.items:
+				if aura != null and aura.fits(item):
+					for mod in aura.mods:
+						mod.apply_to(item.stats, 1)
 
 
 ## 第 7 步：按件修饰。逐条按下标顺序 —— 随机挑选的种子里带着下标，所以两条都挑 3 把时挑的不是同一批
@@ -761,7 +775,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":

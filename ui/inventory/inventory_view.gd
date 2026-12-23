@@ -1255,7 +1255,7 @@ func _cell_lit(self_uid: int, cell: Vector2i, filter: Array[StringName], filter_
 	if other == GridInventory.EMPTY_UID or other == self_uid:
 		return false
 	var other_inst := inventory.get_item(other)
-	return other_inst != null and AdjacencyProfile.accepts(filter, other_inst.def) and AdjacencyProfile.accepts_all(filter_all, other_inst.def)
+	return other_inst != null and (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(inventory, other_inst, filter)) and AdjacencyProfile.accepts_all(filter_all, other_inst.def)
 #endregion
 
 

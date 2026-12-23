@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_llspm"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_yc004"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_fd2ln"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_xy405"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_du8j6"]
+
+[sub_resource type="Resource" id="Resource_vbwi3"]
+script = ExtResource("3_fd2ln")
+flag = &"event_page_ford"
+
+[sub_resource type="Resource" id="Resource_u84rd"]
+script = ExtResource("1_llspm")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+outcomes = Array[ExtResource("2_yc004")]([SubResource("Resource_vbwi3")])
+
+[sub_resource type="Resource" id="Resource_2gto0"]
+script = ExtResource("1_llspm")
+label = "放回原处"
+labels = {
+"en": "Put it back"
+}
+
+[resource]
+script = ExtResource("5_du8j6")
+id = &"event_page_ford"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「过了河就到头了。冰很厚，放心走。我把路标插在对岸，字写大了些，怕你看不清。」"
+texts = {
+"en": "\"Across the river is the end of the road. The ice is thick, so walk easy. I put the signpost on the far bank and wrote it large, in case you couldn't make it out.\""
+}
+options = Array[ExtResource("1_llspm")]([SubResource("Resource_u84rd"), SubResource("Resource_2gto0")])

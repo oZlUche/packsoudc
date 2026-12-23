@@ -307,6 +307,8 @@ func seed_value() -> int:
 var echoing: int = 0
 ## WEAPON-01：扔出去还没飞回来的（[method WeaponHabits.send_back]）
 var flying_back: Array[Dictionary] = []
+## UNIQUE-02：正在把一次减益照给对手（> 0）；这一次不再被对面的【反面镜】照回来
+var turning: int = 0
 
 
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。

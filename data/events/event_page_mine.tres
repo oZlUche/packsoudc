@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_lhtqh"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_g3w6g"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_h84c5"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_ym6vr"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_ychou"]
+
+[sub_resource type="Resource" id="Resource_53r46"]
+script = ExtResource("3_h84c5")
+flag = &"event_page_mine"
+
+[sub_resource type="Resource" id="Resource_887bp"]
+script = ExtResource("1_lhtqh")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+outcomes = Array[ExtResource("2_g3w6g")]([SubResource("Resource_53r46")])
+
+[sub_resource type="Resource" id="Resource_7ggnk"]
+script = ExtResource("1_lhtqh")
+label = "放回原处"
+labels = {
+"en": "Put it back"
+}
+
+[resource]
+script = ExtResource("5_ychou")
+id = &"event_page_mine"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「他们给我留了一副碗筷。我说我只是路过。没有人答话，碗里是满的。」"
+texts = {
+"en": "\"They had set a place for me. I said I was only passing through. No one answered. The bowl was full.\""
+}
+options = Array[ExtResource("1_lhtqh")]([SubResource("Resource_887bp"), SubResource("Resource_7ggnk")])
