@@ -96,6 +96,9 @@ static func _expected_no_random() -> Array[String]:
 	out.append("messenger_pack")
 	# P06-2 牺牲匣
 	out.append("sacrifice_box")
+	# 三角色的 10 件（main #3019 等）：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1
+	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
+		out.append(id)
 	return out
 
 
