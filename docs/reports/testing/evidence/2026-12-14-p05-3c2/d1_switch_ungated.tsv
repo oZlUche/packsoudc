@@ -1,0 +1,39 @@
+配方	成品	成品稀有度	标准制作清单	原路品质来源	legacy 品质	legacy 编译	p05 品质	p05 编译	切换差额（p05 − legacy）	切回 legacy 后 p05 件	切到 p05 后 legacy 件	结论
+forge_flame_berserker_twin_axes	flame_berserker_twin_axes	4	否	点名件带旧品质 1	1	damage 7.7 crit 0.1 rules 12.0	1	damage 7.0 crit 0.1 rules 7.0	damage -0.70 rules -5.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_flame_bonesteel_broadsword	flame_bonesteel_broadsword	4	否	点名件带旧品质 1	1	damage 34.1 crit 0.23 rules 16.0	1	damage 31.0 crit 0.18 rules 12.0	damage -3.10 crit -0.05 rules -4.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_flame_bonesteel_spear	flame_bonesteel_spear	4	否	点名件带旧品质 1	1	damage 72.6 crit 0.1 rules 8.0	1	damage 66.0 crit 0.1 rules 5.0	damage -6.60 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_flame_composite_bow	flame_composite_bow	4	否	点名件带旧品质 1	1	damage 25.3 crit 0.1 rules 8.0	1	damage 23.0 crit 0.1 rules 5.0	damage -2.30 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_flame_execution_blade	flame_execution_blade	4	否	点名件带旧品质 1	1	damage 330.0 crit 0.1 rules 23.0	1	damage 300.0 crit 0.1 rules 21.0	damage -30.00 rules -2.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_flame_executioner_axe	flame_executioner_axe	4	否	点名件带旧品质 1	1	damage 145.2 crit 0.1 rules 10.0	1	damage 132.0 crit 0.1 rules 7.0	damage -13.20 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_flame_meteor_maul	flame_meteor_maul	4	否	点名件带旧品质 1	1	damage 160.6 crit 0.1 rules 13.0	1	damage 146.0 crit 0.1 rules 10.0	damage -14.60 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_frost_bloodoath_axe	frost_bloodoath_axe	4	否	点名件带旧品质 1	1	damage 27.5 crit 0.1 rules 11.0	1	damage 25.0 crit 0.1 rules 7.0	damage -2.50 rules -4.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_frost_bonesteel_greatsword	frost_bonesteel_greatsword	4	否	点名件带旧品质 1	1	damage 118.8 crit 0.23 rules 14.0	1	damage 108.0 crit 0.18 rules 11.0	damage -10.80 crit -0.05 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_frost_dragoon_lance	frost_dragoon_lance	4	否	点名件带旧品质 1	1	damage 45.1 crit 0.1 rules 9.0	1	damage 41.0 crit 0.1 rules 6.0	damage -4.10 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_imperial_sword	imperial_sword	4	否	点名件带旧品质 1	0	damage 89.0 crit 0.1 rules 2.0	0	damage 89.0 crit 0.1 rules 2.0	0	不变	不变	无差（原路不出品质）
+forge_thunder_bloodthirst_twin_blades	thunder_bloodthirst_twin_blades	4	否	点名件带旧品质 1	1	damage 20.9 crit 0.1 rules 18.0	1	damage 19.0 crit 0.1 rules 11.0	damage -1.90 rules -7.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_thunder_boneiron_club	thunder_boneiron_club	4	否	点名件带旧品质 1	1	damage 151.8 crit 0.1 rules 19.0	1	damage 138.0 crit 0.1 rules 14.0	damage -13.80 rules -5.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_thunder_horse_halberd	thunder_horse_halberd	4	否	点名件带旧品质 1	1	damage 78.1 crit 0.1 rules 12.0	1	damage 71.0 crit 0.1 rules 8.0	damage -7.10 rules -4.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+forge_thunder_siege_spear	thunder_siege_spear	4	否	点名件带旧品质 1	1	damage 316.8 crit 0.1 rules 21.0	1	damage 288.0 crit 0.1 rules 18.0	damage -28.80 rules -3.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_bloodletter	bloodletter	2	否	点名件带旧品质 1	1	damage 19.8 crit 0.1 rules 7.0	1	damage 18.0 crit 0.1 rules 5.0	damage -1.80 rules -2.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_cleaver	cleaver	1	是	点名件带旧品质 1	1	damage 11.0 crit 0.1 rules 2.0	1	damage 10.0 crit 0.1 rules 1.0	damage -1.00 rules -1.00	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_copper_ingot	copper_ingot	1	否	点名件带旧品质 1	1	crit 0.1	1	crit 0.1	0	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_festering_blade	festering_blade	3	否	点名件带旧品质 1	1	damage 15.4 crit 0.1 rules 2.0	1	damage 14.0 crit 0.1 rules 1.0	damage -1.40 rules -1.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_grand_magus_staff	grand_magus_staff	4	否	点名件带旧品质 1	1	damage 15.4 crit 0.1	1	damage 14.0 crit 0.1	damage -1.40	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_leather_armor	leather_armor	1	是	点名件带旧品质 1	1	armor 115.5 crit 0.1	1	armor 105.0 crit 0.1	armor -10.50	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_longbow	longbow	2	否	点名件带旧品质 1	1	damage 15.4 crit 0.1	1	damage 14.0 crit 0.1	damage -1.40	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_longsword	longsword	1	是	点名件带旧品质 1	1	damage 20.9 crit 0.1	1	damage 19.0 crit 0.1	damage -1.90	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_mage_staff	mage_staff	2	否	点名件带旧品质 1	1	damage 11.0 crit 0.1	1	damage 10.0 crit 0.1	damage -1.00	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_magic_staff	magic_staff	1	是	点名件带旧品质 1	1	damage 7.7 crit 0.1	1	damage 7.0 crit 0.1	damage -0.70	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_magus_staff	magus_staff	3	否	点名件带旧品质 1	1	damage 13.2 crit 0.1	1	damage 12.0 crit 0.1	damage -1.20	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_mithril_ingot	mithril_ingot	3	否	点名件带旧品质 1	1	crit 0.1	1	crit 0.1	0	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_mithril_sword	mithril_sword	3	否	点名件带旧品质 1	1	damage 41.8 crit 0.1	1	damage 38.0 crit 0.1	damage -3.80	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_pendulum_blade	pendulum_blade	2	否	点名件带旧品质 1	1	damage 39.6 crit 0.1	1	damage 36.0 crit 0.1	damage -3.60	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_plate_cuirass	plate_cuirass	2	否	点名件带旧品质 1	1	armor 192.5 crit 0.1	1	armor 175.0 crit 0.1	armor -17.50	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_round_shield	round_shield	1	是	点名件带旧品质 1	1	block 6.0 crit 0.1	1	block 5.0 crit 0.1	block -1.00	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_shortbow	shortbow	1	是	点名件带旧品质 1	1	damage 7.7 crit 0.1	1	damage 7.0 crit 0.1	damage -0.70	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_shortsword	shortsword	0	是	点名件带旧品质 1	1	damage 8.8 crit 0.1	1	damage 8.0 crit 0.1	damage -0.80	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+smith_silver_ingot	silver_ingot	2	否	点名件带旧品质 1	1	crit 0.1	1	crit 0.1	0	不变	不变	清单外：切换会提前取消原品质收益且没有替代 → 按开放范围控制，保留原路
+smith_warhammer	warhammer	1	是	点名件带旧品质 1	1	damage 47.3 crit 0.1 rules 2.0	1	damage 43.0 crit 0.1 rules 1.0	damage -4.30 rules -1.00	不变	不变	差额由标准制作的真料初始词条替代（白绿已开）
+
+说明	（本表是未按开放范围控制时的对照：p05 对所有配方生效）legacy = 铁匠铺原路打出旧品质（编译按品质加数）；p05 = 原路打出新品质（只记打造结果，不加数）。标准制作（白绿）不管开关一律记新品质。
+切回	新品质件靠 quality_v 标记识别，开关切回 legacy 不会让它加数；旧品质件切到 p05 也保留原倍率（D2 / M0）。

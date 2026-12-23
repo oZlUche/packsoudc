@@ -169,6 +169,19 @@ func remove(uid: int) -> ItemInstance:
 #endregion
 
 
+## QA-Craft-Order：各页的枚举顺序与置入序号（[method GridInventory.order_snapshot]），失败撤回时 [method restore_order] 还原
+func order_snapshot() -> Array:
+	var out: Array = []
+	for p in pages:
+		out.append(p.order_snapshot())
+	return out
+
+
+func restore_order(snap: Array) -> void:
+	for i in mini(snap.size(), pages.size()):
+		pages[i].restore_order(snap[i])
+
+
 #region 存档
 func to_dict() -> Dictionary:
 	var out: Array = []

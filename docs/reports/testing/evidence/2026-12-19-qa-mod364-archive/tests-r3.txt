@@ -1,0 +1,19 @@
+# MOD-364 r3 自测（fix-06，代码 afd36b77b，2026-12-23 UTC，无头）
+
+## 本单套件
+test_qa_mod364_archive.gd：通过 207 项断言
+r2 代码（c064587b7）对照：失败 40 / 207
+去掉 load_replay 前的 result 形状检查：断言全过，但负向样本让 JSON.to_native 报 24 条非预期 ERROR，tools/test.sh 判失败
+
+## 相关 6 套件（--related test_director_covers_236 test_dev_gate_186 test_balance_242 test_qa_mod364_archive test_battle_trace test_assumptions_245）
+通过  676 项断言，6 个套件，耗时 43408 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+
+## 警告（tools/warnings.sh，临时 sleep 25）
+共 0 条
+
+## 耗时（200 份 53 KB 回放 + 1 份，headless）
+archives() 整份读：575–625 ms（清理在 BattleTraceWriter 的工作线程上）
+new_stem() 只看名字：3.6 ms（主线程）

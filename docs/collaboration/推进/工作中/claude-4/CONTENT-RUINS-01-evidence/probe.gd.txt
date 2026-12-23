@@ -1,0 +1,59 @@
+extends CliTool
+# rows=id:tier:seg[:build]  prints win rate per dummy
+const STARTS := [0, 5, 10, 20]
+func run() -> void:
+	var opts: Dictionary = split_args(OS.get_cmdline_user_args())["opts"]
+	var fights := int(opts.get("fights", "10"))
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var enemies := EnemyDatabase.new()
+	enemies.load_all()
+	var ctx := ContentImporter.Context.new()
+	for id in items.ids():
+		ctx.register_item(items.get_def(id))
+	var rep := ImportReport.new()
+	var file := String(opts.get("json", "res://data/authoring/enemies/spear_charger.json"))
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var pike := ContentImporter.import_enemy(raw, ctx, rep)
+	if not rep.ok():
+		print("ROW import failed ", rep)
+	enemies.register_enemy(pike)
+	var pool := ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool
+	var dummies := DummyBuilder.load_file(ArchetypeBuilder.DEFAULT_PATH)
+	for row in String(opts["rows"]).split(","):
+		var p := String(row).split(":")
+		var def := enemies.enemy(StringName(p[0]))
+		var tier := int(p[1])
+		var line: Array[String] = []
+		var tw := 0
+		var tn := 0
+		var dur := 0.0
+		var short := 0
+		var builds := {}
+		for key in dummies:
+			var d: Dictionary = dummies[key]
+			if int((d.get("steps", [0, 0]) as Array)[0]) != STARTS[int(p[2])]:
+				continue
+			if String(key).contains("+"):
+				continue
+			var spec := DummyBuilder.compile(d, items)
+			var w := 0
+			var hp := 0.0
+			var loss := 0.0
+			for i in fights:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = hash("%s/%d/%d/%s" % [tier, i * 7919, i, key]) * 2654435761
+				var b := EnemyPlacer.build_content(def, pool, items, tier, rng)
+				var c: Dictionary = b["content"]
+				short += int(b["dropped"])
+				builds[c.get("build", "-")] = int(builds.get(c.get("build", "-"), 0)) + 1
+				var r := BattleSim.run(spec, EnemyKit.spec_of(c, enemies, pool, items), rng)
+				dur += r.duration_sec()
+				if r.winner == 0:
+					w += 1
+					hp += float(BattleMetrics.hp_ratio(r, 0))
+			tw += w
+			tn += fights
+			line.append("%s %d/%d" % [key, 100 * w / fights, 100 * hp / maxi(1, w)])
+		print("ROW %s t%d s%s win %d%% dur %.1f short %d builds %s | %s" % [def.id, tier, p[2], 100 * tw / tn, dur / tn, short, builds, ", ".join(line)])
+	finish(0)
