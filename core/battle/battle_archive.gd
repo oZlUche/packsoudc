@@ -83,6 +83,9 @@ static func load_replay(path: String) -> Dictionary:
 	if not (parsed is Dictionary) or int(parsed.get("version", -1)) != VERSION:
 		return {}
 	var out: Dictionary = parsed
+	var raw = out.get("result", null)
+	if not (raw is Dictionary and raw.has("type")):     # MOD-364 r3：不是 JSON.from_native 写出的那场就不往下转（转了会往控制台报错）
+		return {}
 	for key in ["names", "boards", "result"]:
 		out[key] = JSON.to_native(out.get(key, null))
 	if not (out["result"] is Dictionary):
@@ -110,9 +113,15 @@ static func prune(dir: String = DIR, keep: int = KEEP) -> int:
 
 
 ## MOD-364：认得出是这里写的归档的主干，**按写入次序**升序：先比时间，再比同一秒里的后缀数字（没后缀算 1；`-10` 在 `-9` 之后）。
-## 认得出 = 名字是完整的 `<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>[-N]`、三份文件都在、回放存档开头是本版格式（[method _is_replay]）。
+## 认得出 = 名字是完整的 `<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>[-N]`、三份文件都在、回放存档读得出来（[method _is_replay]，与 [method load_replay] 同一标准）。
 ## 来源不明、缺件、内容不对的不算场次
 static func archives(dir: String = DIR) -> Array[String]:
+	return _ordered(dir, true)
+
+
+## [method archives] 的实现。[param read] 为假时只看名字和三份齐全，不读内容 —— 给 [method new_stem] 在主线程上挑序号用
+## （读两百份回放要半秒多；名字合格的外来文件只会让序号往后跳，不影响次序，也不会被删）
+static func _ordered(dir: String, read: bool) -> Array[String]:
 	var out: Array[String] = []
 	var d := DirAccess.open(dir)
 	if d == null:
@@ -128,7 +137,7 @@ static func archives(dir: String = DIR) -> Array[String]:
 			if not files.has(stem + String(ext)):
 				whole = false
 				break
-		if whole and _is_replay(dir.path_join(stem + REPLAY_EXT)):
+		if whole and (not read or _is_replay(dir.path_join(stem + REPLAY_EXT))):
 			out.append(stem)
 	out.sort_custom(func(a: String, b: String) -> bool:
 		var ka := _order(a)
@@ -145,8 +154,9 @@ static func archives(dir: String = DIR) -> Array[String]:
 static var _stamped := RegEx.create_from_string("^\\d{8}-\\d{6}_[A-Za-z0-9-]+_n[A-Za-z0-9-]+_[A-Za-z0-9_-]+_[A-Za-z0-9_-]+$")
 
 
-## 回放存档是不是本版格式：[BattleTraceWriter] 用 JSON.stringify 写（键按字母排），最后两个键固定是
-## `"version":<本版>,"when":"<时间>"}`。只读末尾几十个字节核这一段，不整份解析（清理在工作线程上，目录里可能有两百份）
+## 回放存档是不是本版、读得出来的一场：先读末尾几十个字节做快速排除（[BattleTraceWriter] 用 JSON.stringify 写，
+## 键按字母排，最后两个键固定是 `"version":<本版>,"when":"<时间>"}`），过了再用 [method load_replay] 整份读一遍。
+## MOD-364 r3：算不算场次、删不删，和开发工具列不列（[method list]）用同一个标准 —— 读不出来的同名文件不是这里写的
 static func _is_replay(path: String) -> bool:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
@@ -155,7 +165,9 @@ static func _is_replay(path: String) -> bool:
 	f.seek(maxi(0, size - 64))
 	var tail := f.get_buffer(64).get_string_from_ascii()     # 末尾这段是纯 ASCII；截断处若落在多字节字里也不报错
 	f.close()
-	return _replay_tail.search(tail) != null
+	if _replay_tail.search(tail) == null:
+		return false
+	return not load_replay(path).is_empty()
 
 
 static var _replay_tail := RegEx.create_from_string("\"version\":%d,\"when\":\"[^\"]*\"\\}$" % VERSION)
@@ -171,14 +183,14 @@ static func _order(stem: String) -> Array:
 
 
 ## 这场的文件主干：`<yyyymmdd-hhmmss>_<种子>_n<点>_<章节>_<对手>`；同一秒里第 N 场加 `-N`。
-## MOD-364：序号接着这一秒已有归档里最大的往上数（腾空的名字不再复用，写入次序 = 排序次序）；三种后缀的同名文件、同名目录一律避开
+## MOD-364：序号接着这一秒已有（名字合格、三份齐的）主干里最大的往上数（腾空的名字不再复用，写入次序 = 排序次序）；三种后缀的同名文件、同名目录一律避开
 static func new_stem(dir: String, info: Dictionary) -> String:
 	var t := Time.get_datetime_dict_from_system()
 	var stem := "%04d%02d%02d-%02d%02d%02d_%s_n%s_%s_%s" % [int(t["year"]), int(t["month"]), int(t["day"]),
 		int(t["hour"]), int(t["minute"]), int(t["second"]), _safe(str(info.get("run_seed", 0))), _safe(str(info.get("node", -1))),
 		_safe(String(info.get("chapter", ""))), _safe(String(info.get("enemy", "")))]
 	var n := 1
-	for done in archives(dir):
+	for done in _ordered(dir, false):     # 只看名字：在主线程上跑，不整份读回放
 		var k := _order(done)
 		if k[0] == stem.substr(0, 15):
 			n = maxi(n, int(k[1]) + 1)

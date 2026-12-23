@@ -205,6 +205,56 @@ static func run_notes_triple(t: TestCase) -> void:
 	_wipe(e)
 
 
+## 检验线 r3 退回例：名字合格、三份齐、回放末尾也是 `"version":1,"when":"…"}`，但 load_replay 读不出 ——
+## 不算场次、写一场留一后三件都在且字节不变；开发工具的列表也不列。对照：同名主干换成有效回放就照常计数、照常清理
+const SAME_TAIL := [
+	"{\"notes\":\"meeting\",\"version\":1,\"when\":\"today\"}",
+	"{\"result\":5,\"version\":1,\"when\":\"today\"}",
+	"{\"result\":[1,2],\"version\":1,\"when\":\"today\"}",
+	"QA-364-only {\"version\":1,\"when\":\"today\"}",
+	"[{\"version\":1,\"when\":\"today\"}",
+]
+
+
+static func run_same_tail_unreadable(t: TestCase) -> void:
+	t.begin("qa364_same_tail_unreadable")
+	var stem := "20200101-010103_7_n1_free_mode_raider"
+	for k in SAME_TAIL.size():
+		var d := _dir("tail%d" % k)
+		var hashes := {}
+		for ext in BattleArchive.EXTS:
+			var text := String(SAME_TAIL[k]) if ext == BattleArchive.REPLAY_EXT else "QA-364-only"
+			hashes[ext] = _put(d.path_join(stem + String(ext)), text)
+		var rp := d.path_join(stem + BattleArchive.REPLAY_EXT)
+		t.check(BattleArchive.load_replay(rp).is_empty(), "样本 %d：load_replay 读不出" % k)
+		t.eq(BattleArchive.archives(d), [] as Array[String], "样本 %d：不算场次" % k)
+		t.eq(BattleArchive.prune(d, 0), 0, "样本 %d：上限零也不删" % k)
+		for i in range(1, 3):
+			var w := _battle(d, i, 1)
+			t.check(_whole(w[0]), "样本 %d 第 %d 场三件套齐" % [k, i])
+			t.eq(_kept(d), [i], "样本 %d 第 %d 场后只留这一场" % [k, i])
+			for ext in BattleArchive.EXTS:
+				var p := d.path_join(stem + String(ext))
+				t.eq(FileAccess.get_sha256(p) if FileAccess.file_exists(p) else "absent", hashes[ext], "样本 %d 第 %d 场后外来%s字节不变" % [k, i, ext])
+		var listed := []
+		for row in BattleArchive.list(d):
+			listed.append(String(row["stem"]))
+		t.check(not listed.has(stem), "样本 %d：开发工具列表也不列" % k)
+		t.eq(listed.size(), 1, "样本 %d：列表只有新写的一场" % k)
+		_wipe(d)
+	# 对照：同一主干放有效旧回放 → 计数、读得回来、按次序清理
+	var sample := _sample()
+	var c := _dir("tail_ok")
+	_valid(c, stem, sample)
+	t.eq(BattleArchive.archives(c), [stem] as Array[String], "对照：有效旧回放算一场")
+	t.check(not BattleArchive.load_replay(c.path_join(stem + BattleArchive.REPLAY_EXT)).is_empty(), "对照：读得回来")
+	_battle(c, 4, 1)
+	t.eq(_kept(c), [4], "对照：写一场留一，旧回放被清理")
+	t.check(not FileAccess.file_exists(c.path_join(stem + BattleArchive.REPLAY_EXT)), "对照：旧回放三件一起删")
+	t.eq(DirAccess.get_files_at(c).size(), 3, "对照：只剩新写的一场")
+	_wipe(c)
+
+
 ## 可读旧归档对照：先前真实写出的归档（含跨秒的旧时间）照样算场次、按写入次序清理；读得回来
 static func run_readable_old(t: TestCase) -> void:
 	t.begin("qa364_readable_old")
