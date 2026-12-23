@@ -33,6 +33,8 @@ var last_loss_id: StringName = &""
 ## 423: which hunter def the last fight was against (the bubble lines are keyed by it)
 var last_fought: StringName = &""
 var _next_uid: int = 1
+## RIDGE-HUNTER-01：图上有单向路（雷鸣山径）。只有这时出生、移动、驻守才按「到不到得了」处理；双向图照旧
+var one_way: bool = false
 
 
 func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> void:
@@ -40,6 +42,7 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 	config = p_config
 	defs = p_defs
 	metric = MapMetric.new(run.map, config.metric if config != null else MapMetric.STEPS)
+	one_way = has_one_way_roads(run.map)
 	run.hooks.register(&"fight_hunter", fight)
 	run.hooks.register(&"flee_hunter", flee)
 	if run.events != null:
@@ -186,6 +189,8 @@ func allowed_moves(h: Hunter) -> Array[int]:
 	for id in run.map.neighbors(h.node_id):
 		if not h.territory.is_empty() and not h.territory.has(id):
 			continue
+		if one_way and (_off_limits(id) or metric.distance(id, player_node()) >= float(1 << 20)):
+			continue     # RIDGE-HUNTER-01：单向图上不走到首领、撤离点，也不走到再也追不上玩家的地方
 		var blocked := false
 		for other in alive():
 			if other == h:
@@ -260,6 +265,8 @@ func spawn() -> void:
 
 ## 离 [param taken] 里每个点都最远的点（比较的是到它们的最小距离），且离玩家至少 [param min_from_player]；没有满足的就放宽
 func _farthest_node(taken: Array[int], min_from_player: float) -> int:
+	if one_way:
+		return _reachable_spawn(taken, min_from_player)
 	var best := -1
 	var best_d := -1.0
 	var relaxed := -1
@@ -622,3 +629,73 @@ static func load_all() -> Dictionary:
 		if res is HunterDef:
 			out[(res as HunterDef).id] = res
 	return out
+
+
+#region RIDGE-HUNTER-01 单向路
+## 图上有没有单向路
+static func has_one_way_roads(graph: MapGraph) -> bool:
+	if graph == null:
+		return false
+	for e in graph.edges:
+		if e.directed:
+			return true
+	return false
+
+
+## 单向图上猎手不站的点：首领、撤离点
+func _off_limits(id: int) -> bool:
+	var n := run.map.get_node(id)
+	return n == null or n.type in [&"core", &"extract"]
+
+
+## 单向图的出生点：顺着路走得到玩家、不是首领和撤离点；离玩家和已出现的猎手都尽量远（猎手之间不分方向），
+## 离玩家至少 [param min_from_player]，没有满足的就放宽；同样远取低一层、再取 id 小的
+func _reachable_spawn(taken: Array[int], min_from_player: float) -> int:
+	var best := -1
+	var best_key := []
+	var relaxed := -1
+	var relaxed_key := []
+	var cap := float(1 << 20)
+	for id in run.map.node_ids():
+		if taken.has(id) or _off_limits(id):
+			continue
+		var to_player := metric.distance(id, player_node())
+		if to_player >= cap:
+			continue
+		var d := to_player
+		for t in taken:
+			if t != player_node():
+				d = minf(d, minf(metric.distance(id, t), metric.distance(t, id)))
+		var key := [d, -int(run.map.get_node(id).layout.get("row", 0)), -id]
+		if relaxed < 0 or key > relaxed_key:
+			relaxed = id
+			relaxed_key = key
+		if to_player >= min_from_player and (best < 0 or key > best_key):
+			best = id
+			best_key = key
+	return best if best >= 0 else relaxed
+
+
+## 能不能在 [param node] 驻守：单向图上守在这里时玩家脚下还得走得到首领（不守死唯一的上山路）。双向图恒为真
+func may_guard(node: int) -> bool:
+	if not one_way:
+		return true
+	var core := -1
+	for id in run.map.node_ids():
+		if run.map.get_node(id).type == &"core":
+			core = id
+	var from := player_node()
+	if core < 0 or from < 0 or from == node:
+		return true
+	var seen := {from: true, node: true}
+	var queue: Array[int] = [from]
+	while not queue.is_empty():
+		var at: int = queue.pop_front()
+		if at == core:
+			return true
+		for nb in run.map.neighbors(at):
+			if not seen.has(nb):
+				seen[nb] = true
+				queue.append(nb)
+	return false
+#endregion
