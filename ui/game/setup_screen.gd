@@ -757,7 +757,7 @@ func _fit_warehouse() -> void:
 ## QA-Departure-Funds：右下两颗键（离屏边 36、高 [constant NAV_BTN_H]）比内容区底（留 [constant NAV_ROOM]）高出的那段，
 ## 再加一道空 [constant NAV_CLEAR]。仓库框底下的携款便条正好在两颗键的正上方：框让出这么多，便条和快捷金额不被键压住（仓库照旧能滚）
 func nav_cut() -> float:
-	var key_h := maxf(NAV_BTN_H, _back_btn.size.y) if _back_btn != null else NAV_BTN_H
+	var key_h := maxf(NAV_BTN_H, _back_btn.get_combined_minimum_size().y) if _back_btn != null else NAV_BTN_H
 	return maxf(0.0, 36.0 + key_h + NAV_CLEAR - NAV_ROOM)
 
 

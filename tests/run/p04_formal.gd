@@ -18,6 +18,20 @@ static func hold_later(items: ItemDatabase) -> void:
 		items._defs.erase(id)
 
 
+## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
+const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
+
+
+static func route_chapter(chapter: ChapterDef) -> ChapterDef:
+	var copy: ChapterDef = chapter.duplicate()
+	var by_type := chapter.chapter_events.duplicate(true)
+	for type in by_type:
+		for id in LATER_EVENTS:
+			(by_type[type] as Dictionary).erase(id)
+	copy.chapter_events = by_type
+	return copy
+
+
 ## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：
 ## 三段序章记成通过、跳过的固定奖励进仓库，和新玩家点【不需要】一样
 static func game(root: Window, prefix: String, keep := false) -> Node:
