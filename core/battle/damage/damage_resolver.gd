@@ -283,6 +283,9 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if not brutus_burn_triggered:
 		_note_brutus_last(victim, hp_before_land, victim.resources.current(BattleStats.RES_HP))
 
+	if victim.brutus_harden:
+		preload("res://core/battle/brutus_harden.gd").on_damage(ctx, victim, packet, hp_before_land, to_hp, brutus_burn_triggered)
+
 	# 布鲁图斯破甲回生：每战首次护甲被敌方伤害从正数打空且仍存活，把本次实际损失护甲转为生命回复。
 	# 燃命触发的那一击不再触发本技能；治疗按已损失生命截断。
 	if not brutus_burn_triggered and victim.brutus_recover and not victim.brutus_recovered and packet.absorbed > 0 and victim.resources.current(BattleStats.RES_ARMOR) == 0 and victim.is_alive() and packet.source_side >= 0 and packet.source_side != victim.side:

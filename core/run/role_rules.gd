@@ -54,6 +54,7 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 				spec.brutus_grit_open = preload("res://core/run/brutus_grit_road.gd").pending(run.map.layout_meta)
 			spec.brutus_last = rank(run, "last") > 0
 			spec.brutus_recover = rank(run, "recover") > 0
+			spec.brutus_harden = rank(run, "harden") > 0
 			spec.brutus_burn = rank(run, "burn") > 0 and run.vitality != null and run.vitality.current >= 2
 			spec.brutus_ember = rank(run, "ember") if spec.brutus_burn else 0
 			var heavy := rank(run, "weight") > 0

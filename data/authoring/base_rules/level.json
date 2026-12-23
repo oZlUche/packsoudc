@@ -147,6 +147,13 @@
       "max": 0,
       "role_text": "每战首次致命伤时，若至少还有两心，自动消耗一心将生命置为40%。无代价战斗不扣心、不触发。"
     },
+    "card_brutus_harden": {
+      "character": "brutus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
+    },
     "card_brutus_recover": {
       "kind": "explore",
       "character": "brutus",
