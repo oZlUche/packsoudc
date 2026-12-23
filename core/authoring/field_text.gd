@@ -97,7 +97,7 @@ const TYPE_LABELS := {
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
 	"grant_aegis": "给自己庇护",     # 411
-	"always": "每次都行", "cooldown": "冷却",
+	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
 	"resource": "消耗资源", "status_stack": "消耗叠层", "charge": "充能", "uses": "限次", "chance": "概率",
@@ -157,7 +157,7 @@ const ENUM_LABELS := {
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_exhibit": "展示柜（里面的东西停用）",
 	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
-	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "load_cells": "装载格", "load_filter": "能装上来的",
+	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
 	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",
 	"EnchantDef.rate": "时机稀有度", "EnchantDef.tier": "效果稀有度", "EnchantDef.magnitude": "数值", "ModifyDamage.cancel": "完全取消这一次",

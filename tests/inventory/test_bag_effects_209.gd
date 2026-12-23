@@ -63,7 +63,7 @@ static func run_value_weight(t: TestCase) -> void:
 	t.eq(ItemWeight.of_in(a, board), roundi(ItemWeight.of(a.def) * 0.5), "百宝囊里：负重减半")
 	t.eq(ItemWeight.total(board), ItemWeight.of_in(a, board) + ItemWeight.of(b.def), "总负重按包算")
 	var lines := ItemTooltip.bag_field_lines(db.get_def(&"treasure_satchel"))
-	t.check(lines.has("里面的东西卖价 +25%") and lines.has("里面的东西负重减半"), "悬浮窗两句（%s）" % [lines])
+	t.check(lines.has("里面的东西卖价" + EffectRows.SEP + "+25%") and lines.has(EffectRows.pair("里面的东西负重", "减半")), "悬浮窗两行（%s）" % [lines])
 	t.eq(ItemTooltip.bag_field_lines(db.get_def(&"rune_pouch")), ["里面的魔晶石不耗耐久"] as Array[String], "符文囊一句")
 	t.eq(ItemTooltip.bag_field_lines(db.get_def(&"etched_rune_bag")), ["里面的魔晶石有 50% 几率不耗耐久"] as Array[String], "刻符布袋一句")
 	t.eq(ItemTooltip.bag_field_lines(db.get_def(&"knife")), [] as Array[String], "不是包：没有")

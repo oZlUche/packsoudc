@@ -4,26 +4,50 @@
   "entries": [
     {
       "enemy": "tusk_boar",
-      "weight": 1.2
+      "weight": 1.2,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
-      "enemy": "static_wisp"
+      "enemy": "static_wisp",
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
-      "enemy": "thunder_vulture"
+      "enemy": "thunder_vulture",
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
       "enemy": "lightning_spirit",
+      "node_types": [
+        "battle",
+        "elite"
+      ],
       "min_danger": 1
     },
     {
       "enemy": "frost_mane",
       "weight": 0.8,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
       "min_danger": 1
     },
     {
       "enemy": "cave_bear",
       "weight": 0.8,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
       "min_danger": 1
     },
     {
@@ -35,8 +59,7 @@
     {
       "enemy": "storm_giant",
       "node_types": [
-        "elite",
-        "core"
+        "elite"
       ]
     },
     {
@@ -57,6 +80,19 @@
       "weight": 1.2,
       "node_types": [
         "battle"
+      ]
+    },
+    {
+      "enemy": "ridge_oathkeeper",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "thunder_sovereign",
+      "node_types": [
+        "core"
       ]
     }
   ],

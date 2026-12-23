@@ -1,0 +1,19 @@
+{
+  "id": "merchant_cargo",
+  "display_name": "承运货",
+  "display_names": {
+    "en": "Consignment"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "weight": 4,
+  "tags": [
+    "commission"
+  ],
+  "material": "cloth"
+}

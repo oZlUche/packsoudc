@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_b4b5w"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_3fv2q"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_vquox"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_um2qc"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_tedxf"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_r41cr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="7_1xm3l"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="8_tgc8b"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="9_ih207"]
+
+[sub_resource type="Resource" id="Resource_4ebl3"]
+script = ExtResource("3_vquox")
+
+[sub_resource type="Resource" id="Resource_8dsrv"]
+script = ExtResource("4_um2qc")
+pool = &"food_supply"
+
+[sub_resource type="Resource" id="Resource_ctgf5"]
+script = ExtResource("5_tedxf")
+text = "桶里装着{reward_name}，用油布包得好好的。"
+texts = {
+"en": "The bucket holds the {reward_name}, wrapped snugly in oilcloth."
+}
+
+[sub_resource type="Resource" id="Resource_jqswb"]
+script = ExtResource("1_b4b5w")
+label = "摇上来看看（倒计时 −{pass_time_actions}，食物补给 ×{give_pool_item_count}）"
+labels = {
+"en": "Wind it up and look (Countdown −{pass_time_actions}, food supply ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_3fv2q")]([SubResource("Resource_4ebl3"), SubResource("Resource_8dsrv"), SubResource("Resource_ctgf5")])
+
+[sub_resource type="Resource" id="Resource_4swcv"]
+script = ExtResource("7_1xm3l")
+
+[sub_resource type="Resource" id="Resource_68s0x"]
+script = ExtResource("3_vquox")
+
+[sub_resource type="Resource" id="Resource_3ugpj"]
+script = ExtResource("4_um2qc")
+pool = &"metal_curios"
+key = &"curio"
+
+[sub_resource type="Resource" id="Resource_51n88"]
+script = ExtResource("4_um2qc")
+pool = &"medicine"
+key = &"medicine"
+
+[sub_resource type="Resource" id="Resource_nomeq"]
+script = ExtResource("5_tedxf")
+text = "洞壁很滑，你磨破了手。洞底的石台上放着几样东西，像是有人特意留下的。"
+texts = {
+"en": "The walls are slick and you scrape your hands. On a ledge at the bottom sit a few things, as if left there on purpose."
+}
+
+[sub_resource type="Resource" id="Resource_75yem"]
+script = ExtResource("8_tgc8b")
+
+[sub_resource type="Resource" id="Resource_868og"]
+script = ExtResource("1_b4b5w")
+label = "顺着绳子下去（体力 −{spend_vitality_amount}，倒计时 −{pass_time_actions}，金属旧物和药品各一件）"
+labels = {
+"en": "Climb down the rope (Vitality −{spend_vitality_amount}, Countdown −{pass_time_actions}, a metal curio and a medicine)"
+}
+requires = Array[ExtResource("6_r41cr")]([SubResource("Resource_75yem")])
+outcomes = Array[ExtResource("2_3fv2q")]([SubResource("Resource_4swcv"), SubResource("Resource_68s0x"), SubResource("Resource_3ugpj"), SubResource("Resource_51n88"), SubResource("Resource_nomeq")])
+
+[sub_resource type="Resource" id="Resource_m0dbk"]
+script = ExtResource("1_b4b5w")
+label = "把桶放回原处"
+labels = {
+"en": "Put the bucket back"
+}
+
+[resource]
+script = ExtResource("9_ih207")
+id = &"event_ruin_well"
+title = "深洞边的桶"
+titles = {
+"en": "The Bucket by the Shaft"
+}
+text = "绳子是新的，桶是新的，洞口的石沿磨得发亮。附近一个人也没有。"
+texts = {
+"en": "The rope is new. The bucket is new. The stone lip of the shaft is worn smooth. There's no one around."
+}
+options = Array[ExtResource("1_b4b5w")]([SubResource("Resource_jqswb"), SubResource("Resource_868og"), SubResource("Resource_m0dbk")])

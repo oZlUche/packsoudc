@@ -202,6 +202,9 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var lib := ContentLibrary.buffs()
 	if spec.element_body != &"":
 		out.append(element_body_line(spec.element_body, spec.element_body_taken))     # 426
+	var thunder := ThunderFall.intel(spec)     # MAP03-C：落雷
+	if thunder != "":
+		out.append(thunder)
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
 		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))

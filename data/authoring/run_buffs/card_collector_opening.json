@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_opening",
+  "display_name": "开幕献礼",
+  "display_names": {
+    "en": "Grand Opening"
+  },
+  "tags": [
+    "card_collector_opening"
+  ]
+}

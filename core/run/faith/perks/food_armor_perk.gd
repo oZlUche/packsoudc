@@ -26,7 +26,7 @@ func _on_board(board: GridInventory) -> float:
 	var total := 0.0
 	for inst in board.items():
 		var it := inst as ItemInstance
-		if it.def != null and it.def.tags.has(food_tag) and not board.acts_as_bag(it.def):
+		if it.def != null and not it.is_staked() and it.def.tags.has(food_tag) and not board.acts_as_bag(it.def):
 			total += base + per_rarity * float(it.def.rarity)
 	return total
 

@@ -171,7 +171,7 @@ static func run_boundaries(t: TestCase) -> void:
 		intro.pick_spawn(intro.map.entry_ids[0])
 	t.check(_stop(intro) == null, "教程无商队")
 	var f := S.flow(c, "q39late")
-	r = f.begin(c.chapter, N._kit(c), 6)
+	r = f.begin(preload("res://tests/run/p04_formal.gd").route_chapter(c.chapter), N._kit(c), 6)     # 恰好错过靠固定路线的耗时：后加的事件先不算
 	f.pick_spawn(r.map.entry_ids[0])
 	n = _stop(r)
 	t.check(S.walk_to(f, n.id) and r.travel.clock.total == int(n.content.caravan_until) and not r.events.trade_caravan(n), "照常休息，恰好错过")

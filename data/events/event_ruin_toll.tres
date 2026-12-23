@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_8ydui"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_5nnac"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="3_uyt3f"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_1alvh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_orw8m"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_se03u"]
+[ext_resource type="Script" path="res://core/run/events/conditions/can_afford.gd" id="7_0w3s7"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="8_qaoit"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="9_gfn3i"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="10_tkgsd"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_bl0qr"]
+
+[sub_resource type="Resource" id="Resource_qp7bo"]
+script = ExtResource("3_uyt3f")
+amount = -15
+
+[sub_resource type="Resource" id="Resource_p8ljs"]
+script = ExtResource("4_1alvh")
+pool = &"medicine"
+
+[sub_resource type="Resource" id="Resource_848dv"]
+script = ExtResource("5_orw8m")
+text = "右边那个从马扎底下摸出{reward_name}，钱收进碗里。"
+texts = {
+"en": "The one on the right pulls the {reward_name} from under the stool and drops your coins in the bowl."
+}
+
+[sub_resource type="Resource" id="Resource_ay65k"]
+script = ExtResource("7_0w3s7")
+amount = 15
+
+[sub_resource type="Resource" id="Resource_7ifx8"]
+script = ExtResource("1_8ydui")
+label = "买一份药（{change_money_amount|abs}，药品 ×{give_pool_item_count}）"
+labels = {
+"en": "Buy some medicine ({change_money_amount|abs}, medicine ×{give_pool_item_count})"
+}
+requires = Array[ExtResource("6_se03u")]([SubResource("Resource_ay65k")])
+outcomes = Array[ExtResource("2_5nnac")]([SubResource("Resource_qp7bo"), SubResource("Resource_p8ljs"), SubResource("Resource_848dv")])
+
+[sub_resource type="Resource" id="Resource_yghup"]
+script = ExtResource("8_qaoit")
+pick = 2
+tags = Array[StringName]([&"food"])
+
+[sub_resource type="Resource" id="Resource_8de13"]
+script = ExtResource("4_1alvh")
+pool = &"medicine"
+key = &"medicine"
+
+[sub_resource type="Resource" id="Resource_j0ko6"]
+script = ExtResource("4_1alvh")
+pool = &"light_salvage"
+key = &"light"
+
+[sub_resource type="Resource" id="Resource_axegf"]
+script = ExtResource("5_orw8m")
+text = "左边那个接过吃的，分了一半递给右边那个，然后把药和一卷料子推给你。"
+texts = {
+"en": "The one on the left takes the food, breaks it in half for the one on the right, then pushes the medicine and a bundle of material your way."
+}
+
+[sub_resource type="Resource" id="Resource_mc2sr"]
+script = ExtResource("9_gfn3i")
+takeable = true
+tags = Array[StringName]([&"food"])
+
+[sub_resource type="Resource" id="Resource_t1ale"]
+script = ExtResource("1_8ydui")
+label = "拿吃的换（交出{lose_name}，药品和轻便材料各一件）"
+labels = {
+"en": "Trade some food (hand over {lose_name}, a medicine and a light material)"
+}
+requires = Array[ExtResource("6_se03u")]([SubResource("Resource_mc2sr")])
+outcomes = Array[ExtResource("2_5nnac")]([SubResource("Resource_yghup"), SubResource("Resource_8de13"), SubResource("Resource_j0ko6"), SubResource("Resource_axegf")])
+
+[sub_resource type="Resource" id="Resource_8gsny"]
+script = ExtResource("10_tkgsd")
+
+[sub_resource type="Resource" id="Resource_ojrmt"]
+script = ExtResource("5_orw8m")
+text = "碗翻在地上，两张马扎同时往后一倒。"
+texts = {
+"en": "The bowl clatters to the ground. Both stools tip back at once."
+}
+
+[sub_resource type="Resource" id="Resource_jj7te"]
+script = ExtResource("1_8ydui")
+label = "掀了他们的碗（立刻打一场）"
+labels = {
+"en": "Kick over their bowl (fight right now)"
+}
+outcomes = Array[ExtResource("2_5nnac")]([SubResource("Resource_8gsny"), SubResource("Resource_ojrmt")])
+
+[sub_resource type="Resource" id="Resource_yk0by"]
+script = ExtResource("1_8ydui")
+label = "从旁边绕过去"
+labels = {
+"en": "Go around them"
+}
+
+[resource]
+script = ExtResource("11_bl0qr")
+id = &"event_ruin_toll"
+title = "两张马扎"
+titles = {
+"en": "Two Folding Stools"
+}
+text = "两个人坐在路中间，中间摆着一只瓷碗。「过路不收钱。」左边那个说。右边那个补了一句：「药收钱。」"
+texts = {
+"en": "Two people sit in the middle of the road with an enamel bowl between them. “No toll for passing,” says the one on the left. The one on the right adds, “Medicine costs.”"
+}
+options = Array[ExtResource("1_8ydui")]([SubResource("Resource_7ifx8"), SubResource("Resource_t1ale"), SubResource("Resource_jj7te"), SubResource("Resource_yk0by")])

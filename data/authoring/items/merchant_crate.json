@@ -1,0 +1,21 @@
+{
+  "id": "merchant_crate",
+  "display_name": "分栏货箱",
+  "display_names": {
+    "en": "Divided Crate"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111"
+  ],
+  "rarity": 2,
+  "material": "wood",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

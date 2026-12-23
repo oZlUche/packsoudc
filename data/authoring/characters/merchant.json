@@ -1,0 +1,24 @@
+{
+  "id": "merchant",
+  "display_name": "行商",
+  "display_names": {
+    "en": "Merchant"
+  },
+  "description": "每趟借一只分栏货箱。接运输单送货赚钱；普通敌人可绕行，猎手可花钱打发；本图赚够了可付钱与首领谈判过关。",
+  "descriptions": {
+    "en": "Borrows a divided crate each run. Earn coin by hauling consignments; walk around ordinary foes, pay off hunters, and once you have earned enough on a map, pay the boss to let you pass."
+  },
+  "base_stats": {
+    "max_hp": 190,
+    "max_stamina": 105,
+    "regen_stamina": 8
+  },
+  "loan_kit": [
+    {
+      "id": "merchant_crate",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "weight_capacity": 60
+}
