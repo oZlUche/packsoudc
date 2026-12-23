@@ -1,0 +1,42 @@
+{
+  "id": "lightning_rod",
+  "display_name": "避雷针",
+  "display_names": {
+    "en": "Lightning Rod"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "component",
+    "crafted",
+    "part"
+  ],
+  "material": "metal",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "damage_type": "lightning"
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "shift_axis",
+            "target": "SELF",
+            "axis": "attack_speed",
+            "delta": 1
+          }
+        ]
+      }
+    ]
+  }
+}

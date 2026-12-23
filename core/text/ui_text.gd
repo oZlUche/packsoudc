@@ -2239,6 +2239,7 @@ const TEXT := {
 	"smithy.group_staff": {"zh": "法杖", "en": "Staves"},
 	"smithy.group_shield": {"zh": "盾", "en": "Shields"},
 	"smithy.group_armor": {"zh": "护甲", "en": "Armour"},
+	"smithy.group_part": {"zh": "零件", "en": "Parts"},
 	"smithy.group_smelt": {"zh": "冶炼", "en": "Smelting"},
 	"smithy.group_fletch": {"zh": "补箭", "en": "Arrows"},     # 453
 	"outcome.fletched": {"zh": "「%s」补回 %d 支", "en": "%s: %d arrows restored"},

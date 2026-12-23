@@ -23,7 +23,7 @@ extends Resource
 ## 要的钱
 @export var funds: int = 0
 ## 251 补充一：铁匠铺左列的大类（刀剑 / 斧锤 / 弓 / 法杖 / 盾 / 护甲），导入器必填；252：冶炼 `smelt`（产物是素材）
-@export_enum("blade", "hammer", "bow", "staff", "shield", "armor", "smelt") var group: String = ""
+@export_enum("blade", "hammer", "bow", "staff", "shield", "armor", "part", "smelt") var group: String = ""
 ## 铁匠铺几级才会打（1 ～ 3）
 @export_range(1, 3) var level: int = 1
 ## 252：要先点出哪项科技才会打（空 = 不要科技）；[member tech_level] = 那项科技要几级
@@ -42,7 +42,7 @@ static func load_all() -> Array[SmithRecipeDef]:
 
 
 ## 251 补充一：左列大类的先后（法杖暂无配方也列着）；252 末尾加冶炼
-const GROUPS: Array[String] = ["blade", "hammer", "bow", "staff", "shield", "armor", "smelt"]
+const GROUPS: Array[String] = ["blade", "hammer", "bow", "staff", "shield", "armor", "part", "smelt"]     # MAP03-D：part = 零件（避雷针）
 ## 252：冶炼这一类的产物是素材，不是武器 / 防具
 const SMELT := "smelt"
 
