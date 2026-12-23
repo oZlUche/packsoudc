@@ -157,6 +157,8 @@ var last_absorbed: Dictionary = {}
 var last_earth_found: bool = false
 ## P07-L1-03：这一局结算时把「分标」新记进了账号
 var last_hunt_found: bool = false
+## P07-L1-05：最近一次结算时「借明」新记进了账号
+var last_sun_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -2308,6 +2310,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
 		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 		P07HuntRun.start(state, meta)     # P07-L1-03：狩猎「分标」线索与试用（同一开关，出发时定）
+		P07SunRun.start(state, meta)     # P07-L1-05：日神「借明」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2692,6 +2695,60 @@ func hunt_memory_prefer(value: bool) -> bool:
 	return false
 
 
+## P07-L1-05：现在这次普通选牌要不要附日神「借明」。返回窗口键；不附 = 空串
+func sun_run_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07SunRun.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-L1-05：跳过 / 接受这一时机的「借明」
+func sun_run_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07SunRun.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-L1-05：战前确认借明（接收的武器 [param uid]）。返回原因（[constant P07SunRun.REASON_SET] = 定了）
+func sun_run_submit(uid: int) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07SunRun.submit(run, uid)
+	if why == P07SunRun.REASON_SET:
+		save()
+	return why
+
+
+## P07-L1-05：取消战前定的借明（不消耗）
+func sun_run_cancel() -> void:
+	if run != null:
+		P07SunRun.cancel(run)
+		save()
+
+
+## P07-L1-05：万神院给不给「已发现【借明】」那一行（候选开关开着、账号已发现）
+func sun_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07SunRun.discovered(meta)
+
+
+## P07-L1-05：开 / 关「下趟奉日神时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func sun_memory_prefer(value: bool) -> bool:
+	if not sun_memory_open():
+		return false
+	var old := meta.sun_share.duplicate()
+	if not P07SunRun.set_prefer(meta, value) or old == meta.sun_share:
+		return true
+	if save_meta():
+		return true
+	meta.sun_share = old
+	return false
+
+
 ## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
 func earth_trial_again() -> bool:
 	return P07EarthMemory.preferred(run)
@@ -2858,6 +2915,7 @@ func _settle_run() -> void:
 		last_commissions = {}
 		last_earth_found = false
 		last_hunt_found = false
+		last_sun_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -2879,6 +2937,7 @@ func _settle_run() -> void:
 			last_absorbed["lit"] = 0
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
 		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
+		last_sun_found = P07SunRun.commit(meta, run)     # P07-L1-05：「借明」同上
 		last_hunt_found = P07HuntRun.commit(meta, run)     # P07-L1-03：「分标」同上
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
@@ -2977,8 +3036,10 @@ func start_battle() -> bool:
 	if run == null:
 		return false
 	P07HuntRun.arm(run)     # P07-L1-03：战前确认的分标在开战这一刻锁定（对手换了不算）
+	P07SunRun.arm(run)     # P07-L1-05：战前确认的借明在开战这一刻锁定（对手换了、那件不在了不算）
 	if not run.events.start_pending_battle():
 		P07HuntRun.disarm(run)
+		P07SunRun.disarm(run)
 		return false
 	_flush()
 	return true
@@ -3371,6 +3432,8 @@ func _adopt(state: RunState) -> void:
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		P07HuntRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-03：狩猎第一档的线索、分标的发现（只认真实战斗交来的结果）
 		P07HuntRun.disarm(state)     # 这一场打完，锁定作废
+		P07SunRun.receive(state, r, P07EarthEvents.battle_of(state, ev.last_battle))     # P07-L1-05：昼夜线索、借明的账与发现（只认真实战斗交来的结果）
+		P07SunRun.disarm(state)     # 这一场打完，锁定作废
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
