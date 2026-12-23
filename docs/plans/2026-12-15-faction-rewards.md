@@ -11,8 +11,10 @@
 > | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已指定，待开工 |
 > | [GIFT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#gift-01) | 第二节回礼表 | fix-05 | `collab/gift-01-r1` | 已指定，待开工 |
 > | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已交 #3169，待合 |
+> | [GUILD-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#guild-01) | 猎盟的追迹者、辨迹 | claude-4 | `collab/guild-01-r1` | 已指定，待开工 |
+> | [ENVOY-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#envoy-01) | 使团的行商执照、沿途报价 | claude-1 | `collab/envoy-01-r1` | 已指定，待开工 |
 >
-> 未接：第一节里的双页经册、猎盟和使团，第三节右列。巡礼记归[陈列室](2026-12-23-gallery.md)。
+> 未接：第一节里的双页经册、猎盟和使团的 75 以上节点，第三节右列。巡礼记归[陈列室](2026-12-23-gallery.md)。
 
 2026-12-15 · 内容填充稿，未修改资源。基线 93585cf0f。对照[原节点工作表](../faction_nodes.xlsx)、[实际阵营](../../data/authoring/factions/)、[委托与抽取](../../core/meta/commissions/commissions.gd)、[物品表](../../data/authoring/items/)、[科技案](2026-12-15-tech-revision.md)。以下均为建议值。每个常设效果单独记节点，周期回礼仍在赠礼按钮领，不把老表的候选当已上线功能。
 
