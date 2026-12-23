@@ -10,11 +10,26 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 	match foe.trick:
 		&"cargo_weight":
 			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
+		&"coin_grab":
+			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"rope_cut":
 			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
 			foe.trick_names.clear()
 			for uid in foe.trick_uids:
 				foe.trick_names.append(Names.of_item(run.board.get_item(uid)))
+
+
+const SNATCHED := &"snatched"
+
+
+## RUINS-FOE-01：分出胜负时动钱包 —— 赢了摸走的全还（等于没动）、另加几金；没赢就没了
+static func settle_coins(wallet: Wallet, foe: CombatantSpec, result: BattleResult, won: bool) -> void:
+	if wallet == null or foe.trick != &"coin_grab":
+		return
+	if won:
+		wallet.earn(CoinGrab.TIP, SNATCHED)
+	else:
+		wallet.spend(mini(wallet.balance, CoinGrab.total_of(result)), SNATCHED)
 
 
 ## 身上几件材料：背包里标着材料的，一件算一件（包不算）

@@ -170,10 +170,11 @@ class _Narration:
 				if not _skip.has(i) and String(e.get_name(&"key")) == "hp" and String(e.get_name(&"reason")) == "heal" and e.get_int(&"delta") > 0:
 					_heal(i, e)
 			BattleEvent.STATUS_STACKED:
-				_stacked(i, e)
+				if not FoeTrick.is_mark(e.get_name(&"buff")):     # RUINS-FOE-01：标记只画在状态栏，战记写那一手自己的一行
+					_stacked(i, e)
 			BattleEvent.STATUS_UNSTACKED:
 				_track(e)
-				if e.get_int(&"stacks") <= 0 and e.side >= 0:
+				if e.get_int(&"stacks") <= 0 and e.side >= 0 and not FoeTrick.is_mark(e.get_name(&"buff")):
 					_alone(i, e, UiText.t("log.fade") % [_who(e.side), _buff(e.get_name(&"buff"))])
 			BattleEvent.EFFECT_RESOLVED:
 				var effect := String(e.payload.get("effect", ""))

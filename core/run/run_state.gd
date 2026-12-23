@@ -2184,7 +2184,7 @@ func _wire_events() -> void:
 func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
-		if r == &"bet":
+		if r == &"bet" or (r == FoePrepare.SNATCHED and delta < 0):
 			return     # 赌桌上来回的钱不算赚到、花掉
 		if delta > 0:
 			faith_power.credit(&"earn_money", {"amount": delta})
