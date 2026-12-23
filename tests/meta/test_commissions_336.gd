@@ -110,7 +110,7 @@ static func run_node_news(t: TestCase) -> void:
 	var d := _def(&"t_news", &"pantheon", CommissionDef.INTRO)
 	d.reputation = 30
 	Commissions._complete(m, d, null)
-	t.eq(m.commissions.node_news.map(func(r: Dictionary) -> String: return String(r["node"])), ["regular", "temple_rite_25"], "396：0 → 30：日常委托、25 的引导委托两条")
+	t.eq(m.commissions.node_news.map(func(r: Dictionary) -> String: return String(r["node"])), ["regular", "temple_rite_25", "specialty"], "396：0 → 30：日常委托、25 的引导委托、专精三条")
 	var back := CommissionBook.from_dict(m.commissions.to_dict())
 	t.eq(back.node_news, m.commissions.node_news, "存档带着")
 	m.commissions.node_news.clear()

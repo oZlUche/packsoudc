@@ -146,7 +146,7 @@ static func frame_none_is_same(t: TestCase, root: Window) -> void:
 		var d := run.to_dict()
 		for k in ["run_id", "started", "started_at"]:
 			d.erase(k)
-		(d["battle_receipt"] as Dictionary).erase("run_key")     # 每局现生成的编号
+		(d.get("battle_receipt", {}) as Dictionary).erase("run_key")     # 也是这一局的编号
 		texts.append(JSON.stringify(d))
 		t.check(not game.flow.meta.commissions.to_dict().has("trials") and not game.flow.meta.commissions.to_dict().has("last_specialty"), "局外存档也没有新键")
 		_close(game)

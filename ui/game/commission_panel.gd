@@ -589,7 +589,7 @@ func _row(col: VBoxContainer, label_key: String, text: String, w: float = CARD_W
 static func where_text(d: CommissionDef) -> String:
 	var parts: PackedStringArray = []
 	for s in d.stages:
-		var t := UiText.t("commission.where_" + String(s.where))
+		var t := UiText.t("commission.where_" + (String(s.where) if d.report.is_empty() else "report"))     # 有回营报告的，路上记完还得回营答
 		if not parts.has(t):
 			parts.append(t)
 	return ("；" if UiText.lang == "zh" else ". ").join(parts)

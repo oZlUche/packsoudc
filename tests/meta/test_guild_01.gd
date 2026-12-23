@@ -87,6 +87,7 @@ static func run_content(t: TestCase) -> void:
 	t.eq(all.map(func(d: CommissionDef) -> int: return Commissions.reputation_of(d)), [10, 5, 5, 5, 5], "声望照地图协会")
 	t.eq(all.map(func(d: CommissionDef) -> int: return Commissions.required_rep(d)), [0, 0, 10, 10, 25], "要多少声望")
 	t.eq(fac.regular.map(func(r: Dictionary) -> String: return String(r["goal"])), ["defeat_enemies", "hand_in", "visit_tracks"], "三种纸条")
+	t.eq(preload("res://ui/game/commission_panel.gd").where_text(all[0]), UiText.t("commission.where_report"), "回营还要答一句的，卡上不说「不用回营」")
 	t.eq(Commissions.validate_all(Commissions.defs(), Commissions.factions()), [] as Array[String], "前置都对得上")
 	for d in all:
 		for st in d.stages:
@@ -432,7 +433,7 @@ static func frame_camp(t: TestCase, root: Window) -> void:
 	var picker := SpecialtyPicker.new()
 	root.add_child(picker)
 	f.meta.commissions.rep["hunters"] = 25
-	picker.show_choice(f.meta.commissions, &"", &"", func(_f: StringName, _p: StringName) -> String: return UiText.t("spec.no_beast"), func(_f: StringName) -> Array[StringName]: return [])
+	picker.show_choice(f.meta.commissions, &"", &"", func(_f: StringName, _p: StringName) -> String: return UiText.t("spec.no_beast"), func(_f: StringName) -> bool: return false, func(_f: StringName) -> Array[StringName]: return [])
 	var key := picker.find_child("Spec_hunters", true, false).find_child("Key", true, false) as Button
 	t.check(key != null and key.disabled, "没有野兽：不能选")
 	t.check(picker.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == UiText.t("spec.no_beast")), "卡上写着原因")

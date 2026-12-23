@@ -63,6 +63,12 @@
       ]
     },
     {
+      "id": "spare_meal",
+      "rep": 75,
+      "kind": "open",
+      "effect": "spare_meal"
+    },
+    {
       "id": "pot_6",
       "rep": 100,
       "kind": "boost",
@@ -81,6 +87,12 @@
         10,
         8
       ]
+    },
+    {
+      "id": "shared_table",
+      "rep": 100,
+      "kind": "open",
+      "effect": "shared_table"
     }
   ],
   "gift_every": 25,

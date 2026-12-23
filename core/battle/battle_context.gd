@@ -305,6 +305,8 @@ func seed_value() -> int:
 #region 事件
 ## UNIQUE-01：正在做【空心环】的第二次结算（> 0）
 var echoing: int = 0
+## UNIQUE-02：正在把一次减益照给对手（> 0）；这一次不再被对面的【反面镜】照回来
+var turning: int = 0
 
 
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。

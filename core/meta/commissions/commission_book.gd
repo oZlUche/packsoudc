@@ -137,12 +137,12 @@ func to_dict() -> Dictionary:
 		"node_news": node_news.duplicate(true),
 		"gifts_claimed": _sorted(gifts_claimed),
 	}
+	if not perks.is_empty():
+		out["perks"] = _sorted(perks)
 	if not trials.is_empty():
 		out["trials"] = _sorted(trials)
 	if not last_specialty.is_empty():
 		out["last_specialty"] = last_specialty.duplicate()
-	if not perks.is_empty():
-		out["perks"] = _sorted(perks)
 	return out
 
 

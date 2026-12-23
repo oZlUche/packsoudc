@@ -25,7 +25,8 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"alchemy_loss", &"canteen_pot", &"canteen_store", &"nursery_plot", &"temple", &"pick_aids", &"convert",
 	&"trail_sense",     # GUILD-01：追迹者看得更细（[method Specialties.keen]）
 	&"specialty",     # FACTION-01：出征能带这一方的专精（[Specialties]）
-	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation"]     # FACTION-03
+	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
+	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map"]     # FACTION-04
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
 const INQUIRY_REP := 10
 const FINALE_REP := 25

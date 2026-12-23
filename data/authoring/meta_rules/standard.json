@@ -2,6 +2,7 @@
   "id": "standard",
   "display_name": "标准",
   "first_kit": "standard",
+  "vault_per_chance": 2000,
   "medal_tiers": {
     "extractions": [
       1,

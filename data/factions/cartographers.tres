@@ -37,6 +37,21 @@ nodes = Array[Dictionary]([{
 },
 "trial": 10
 }
+}, {
+"effect": "terrain_legend",
+"id": "terrain_legend",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "road_sketch",
+"id": "road_sketch",
+"kind": "open",
+"rep": 75
+}, {
+"effect": "second_map",
+"id": "second_map",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3

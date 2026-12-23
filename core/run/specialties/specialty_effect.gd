@@ -6,7 +6,7 @@
 ## 出征页问：[method picks] / [method why] / [method loan] / [method can_reserve]；局内问：[method start]（开局一次）、
 ## [method wire]（开局与读档各一次，接信号）、[method on_moved]、[method on_search]、[method rows]、[method actions]；结算问：[method redeem]。
 ##
-## [param ctx]（出征页给的）：`{"graph": 这张图的预览（可能是 null）, "rules": 节点规则, "board": 出征的棋盘, "from": 挑的出生点（-1 = 没挑）,
+## [param ctx]（出征页给的）：`{"graph": 这张图的预览（可能是 null）, "rules": 节点规则, "board": 出征的棋盘, "from": 挑的出生点（-1 = 没挑）, "faith": 选的神（空 = 不奉神）, "meta": 局外存档,
 ## "chapter": 图, "enemies": 敌人库, "scale": 规模}`
 class_name SpecialtyEffect
 extends RefCounted
@@ -40,6 +40,11 @@ func text_values() -> Dictionary:
 ## 现在不能选的原因（空串 = 能选）。[param pick] 是 [method picks] 里的一种，没有就是空
 func why(_ctx: Dictionary, _pick: StringName) -> String:
 	return ""
+
+
+## 这张图上根本用不着，出征页就不列（FACTION-02）
+func hidden(_ctx: Dictionary) -> bool:
+	return false
 
 
 ## 借给玩家的箱子（道具 id）：出征页摆上棋盘，占格、不能卖、不带回家。空 = 不借
@@ -88,6 +93,11 @@ func rows(_m: SpecialtyModule) -> Array[Dictionary]:
 
 ## 棋盘上这一件的悬浮窗另加的按钮：`{"id", "label", "why": 灰着的原因（空 = 能点）, "run": Callable() -> String（做完说的话）}`
 func actions(_m: SpecialtyModule, _inst: ItemInstance) -> Array[Dictionary]:
+	return []
+
+
+## 站在开着的神坛上另加的操作（FACTION-02，[method AltarModule.actions] 来问）
+func altar_perks(_m: SpecialtyModule) -> Array[FaithPerk]:
 	return []
 
 

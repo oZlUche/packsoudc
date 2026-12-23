@@ -229,11 +229,17 @@ func _build() -> void:
 		exhibit_box = VBoxContainer.new()
 		exhibit_box.name = "ExhibitBox"
 		left.add_child(exhibit_box)
+		var under := Control.new()     # 棋盘的框比棋盘低出一截，读数让开它
+		under.custom_minimum_size.y = STRIP_GAP - 16.0
+		under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		exhibit_box.add_child(under)
 		exhibit_box.add_child(exhibit_line)
 		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
 		combo_list.name = "ComboList"
 		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
+		combo_list.max_lines_visible = COMBO_LINES
+		combo_list.mouse_filter = Control.MOUSE_FILTER_PASS
 		exhibit_box.add_child(combo_list)
 		case_bar = CaseSizeBar.new()
 		exhibit_box.add_child(case_bar)
@@ -247,7 +253,7 @@ func _build() -> void:
 		_exhibit_refresh()
 	# 216：耐力 / DPS / 负重三张火漆签（原耐力行、负重行）；各自停上去看细节
 	_strip_box = MarginContainer.new()
-	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8)     # 竖排本身隔 8
+	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8 if exhibit_line == null else 0)     # 竖排本身隔 8；有展柜读数时框已经让开了
 	_strip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(_strip_box)
 	strip = StatsStrip.new()
@@ -450,6 +456,8 @@ func detach_exhibit(width: float) -> VBoxContainer:
 	exhibit_box.get_parent().remove_child(exhibit_box)
 	for c in [exhibit_line, combo_list, case_bar]:
 		(c as Control).custom_minimum_size.x = width
+	combo_list.max_lines_visible = -1
+	_exhibit_refresh()
 	return exhibit_box
 
 
@@ -526,6 +534,9 @@ func board_actions(uid: int) -> Array:
 			kits.seal(inst)
 			board_view.queue_redraw())
 		out.append(ItemActions.disable(seal_act, UiText.t(why)) if why != "" else seal_act)
+	out.append_array(field_actions(inst))
+	if kits != null and not kits.paused:
+		out.append_array(_tool_actions(kits.tools, inst))
 	var spec := SpecialtyModule.of(_run)     # FACTION-01：随队工匠压货捆……（各方专精自己给）
 	if spec != null and ground_exit_notice == "":
 		for row in spec.actions(inst):
@@ -535,9 +546,6 @@ func board_actions(uid: int) -> Array:
 					_hint_text(said)
 				board_view.queue_redraw())
 			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
-	out.append_array(field_actions(inst))
-	if kits != null and not kits.paused:
-		out.append_array(_tool_actions(kits.tools, inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
@@ -938,6 +946,11 @@ const CaseSizeBar := preload("res://ui/game/case_size_bar.gd")
 ## COLLECTOR-07 调展示柜大小的那一条
 var case_bar: CaseSizeBar
 const Curation := preload("res://core/run/roles/collector_curation.gd")
+## VAULT-01：营地宝库现在累计的零头（宿主给；null = 不预览）
+var vault: MetaState.CollectorVault = null:
+	set(v):
+		vault = v
+		_exhibit_refresh()
 
 
 func _exhibit_refresh() -> void:
@@ -953,17 +966,24 @@ func _exhibit_refresh() -> void:
 	var w := Curation.case_weight(_run, _run.buff_context().weight_pct)
 	if w.x != w.y:     # COLLECTOR-07【轻装布展】
 		text += " · " + UiText.pick({"zh": "展品负重 %d → %d", "en": "Exhibit weight %d → %d"}) % [w.x, w.y]
+	if vault != null:
+		var total := int(Exhibit.close_out(_run.board, 0)["total"])
+		var kept := vault.preview(total)
+		text += "\n" + UiText.t("vault.stock") % [total, int(kept["chances"]), int(kept["left"])]
 	exhibit_line.text = text
 	if case_bar != null:
 		case_bar.refresh()
 	if combo_list != null:
 		combo_list.text = combo_text(_run)
 		combo_list.visible = combo_list.text != ""
+		combo_list.tooltip_text = combo_list.text if combo_list.max_lines_visible > 0 else ""
 
 
 const Catalog := preload("res://core/run/roles/collector_catalog.gd")
 ## COLLECTOR-02 展柜旁的组合列表：只列已亮的和差一件就亮的（其余收起来），拖动、放下时跟着变
 var combo_list: Label
+## COLLECTOR-08：图录开满能亮二十几条。棋盘下面最多写几行，其余停上去看；背包窗里挪到右边空处，全写（[method detach_exhibit]）
+const COMBO_LINES := 3
 
 
 static func combo_text(run: RunState) -> String:

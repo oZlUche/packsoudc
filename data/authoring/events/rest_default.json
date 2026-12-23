@@ -189,6 +189,44 @@
       ]
     },
     {
+      "label": "吃公灶留的饭：{shelf_1}",
+      "labels": {
+        "en": "Eat the stored meal: {shelf_1}"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "shelf_ready",
+          "slot": 1
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "shelf_eat",
+          "slot": 1
+        }
+      ]
+    },
+    {
+      "label": "吃公灶留的饭：{shelf_2}",
+      "labels": {
+        "en": "Eat the stored meal: {shelf_2}"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "shelf_ready",
+          "slot": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "shelf_eat",
+          "slot": 2
+        }
+      ]
+    },
+    {
       "label": "不算用掉",
       "labels": {
         "en": "Not now"

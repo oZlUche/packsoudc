@@ -1,0 +1,48 @@
+{
+  "id": "mirror_shield",
+  "display_name": "镜面盾",
+  "display_names": {
+    "en": "Mirror Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 5,
+  "tags": [
+    "shield",
+    "magic"
+  ],
+  "material": "gem",
+  "combat": {
+    "base_stats": {
+      "block": 6
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "blocked_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge",
+            "n": 5
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "amount": 12
+          }
+        ]
+      }
+    ]
+  }
+}

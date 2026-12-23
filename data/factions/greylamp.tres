@@ -55,6 +55,11 @@ nodes = Array[Dictionary]([{
 "rep": 50,
 "value": [8, 8]
 }, {
+"effect": "spare_meal",
+"id": "spare_meal",
+"kind": "open",
+"rep": 75
+}, {
 "effect": "canteen_pot",
 "id": "pot_6",
 "kind": "boost",
@@ -66,6 +71,11 @@ nodes = Array[Dictionary]([{
 "kind": "boost",
 "rep": 100,
 "value": [10, 8]
+}, {
+"effect": "shared_table",
+"id": "shared_table",
+"kind": "open",
+"rep": 100
 }])
 gift_every = 25
 note_rep = 3
