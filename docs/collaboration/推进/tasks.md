@@ -57,15 +57,15 @@
 
 | 线程 | 在手 | 接下来 |
 |---|---|---|
-| claude-1 | P07 一线角色局整合 | [ROLE-MERCHANT-01](发布/2026-12-23-内容第二批.md#role-merchant-01)，整合入 main 后 [LIVE-ANDREUS-01](发布/2026-12-23-内容第二批.md#live-andreus-01) |
+| claude-1 | P07 一线角色局整合，已交 [#3058](https://github.com/oZlUche/packsoudc/pull/3058) | [ROLE-MERCHANT-01](发布/2026-12-23-内容第二批.md#role-merchant-01)，整合入 main 后 [LIVE-ANDREUS-01](发布/2026-12-23-内容第二批.md#live-andreus-01) |
 | claude-2 | [ROLE-ACTIONS-01](发布/2026-12-23-内容第三批.md#role-actions-01)；[PET-01](发布/2026-12-23-内容第二批.md#pet-01) 已交 #3038，[ROLE-TAMER-01](发布/2026-12-23-内容第二批.md#role-tamer-01) 已交 #3041 | P07 演练与二线分支整合、[MAP04-C](发布/2026-12-23-内容第四批.md#map04-c) |
 | claude-3 | [MAP03-D](发布/2026-12-23-内容首批.md#map03-d)、[KIT-01](发布/2026-12-23-内容第三批.md#kit-01)，已认领 | [MAP04-B](发布/2026-12-23-内容第四批.md#map04-b) |
 | claude-4 | [MAP03-B](发布/2026-12-23-内容首批.md#map03-b)，已认领 | [MAP03-C](发布/2026-12-23-内容首批.md#map03-c)、[LIVE-EARTH-01](发布/2026-12-23-内容第二批.md#live-earth-01) |
-| fix-01 | [HOUR-ENEMY-01](发布/2026-12-23-内容第三批.md#hour-enemy-01)，已认领；[ROLE-GAMBLER-01](发布/2026-12-23-内容首批.md#role-gambler-01) 已交 #3044 | [GAMBLER-02](发布/2026-12-23-内容第四批.md#gambler-02) |
+| fix-01 | [HOUR-ENEMY-01](发布/2026-12-23-内容第三批.md#hour-enemy-01) 已交 #3055；[ROLE-GAMBLER-01](发布/2026-12-23-内容首批.md#role-gambler-01) 已交 #3044 | [GAMBLER-02](发布/2026-12-23-内容第四批.md#gambler-02)，已认领 |
 | fix-02 | [NOTE-01](发布/2026-12-23-内容第三批.md#note-01)，已认领；[ROLE-COLLECTOR-01](发布/2026-12-23-内容首批.md#role-collector-01) 已交 #3039 | [COLLECTOR-02](发布/2026-12-23-内容第四批.md#collector-02) |
 | fix-04 | [BAG-HAUL-01](发布/2026-12-23-内容第三批.md#bag-haul-01)，已认领，草稿 #3042；[MAP03-A](发布/2026-12-23-内容首批.md#map03-a) 已交 #3028 | [RIDGE-HUNTER-01](发布/2026-12-23-内容第三批.md#ridge-hunter-01)、[MAP04-A](发布/2026-12-23-内容第四批.md#map04-a) |
 | fix-05 | [ITEM-SLIT-SHIELD](发布/2026-12-23-内容首批.md#item-slit-shield)，已认领；[LIVE-STAR-09](发布/2026-12-23-内容首批.md#live-star-09) 已交 #3032 | [HOUR-ITEM-01](发布/2026-12-23-内容第三批.md#hour-item-01)、[MAP04-D](发布/2026-12-23-内容第四批.md#map04-d) |
-| fix-06 | [MAP03-E](发布/2026-12-23-内容首批.md#map03-e)，已认领；[LIVE-BPGAP-71](发布/2026-12-23-内容首批.md#live-bpgap-71) 已交 #3033 | [HOUR-EVENT-01](发布/2026-12-23-内容第三批.md#hour-event-01)、[MAP04-E](发布/2026-12-23-内容第四批.md#map04-e) |
+| fix-06 | [MAP03-E](发布/2026-12-23-内容首批.md#map03-e)，已认领；[LIVE-BPGAP-71](发布/2026-12-23-内容首批.md#live-bpgap-71) 已交 #3033 | [HOUR-EVENT-01](发布/2026-12-23-内容第三批.md#hour-event-01) 已交 #3059、[MAP04-E](发布/2026-12-23-内容第四批.md#map04-e) |
 | pact-rules（开发契约式难度的规则） | [PACT-RULES](发布/2026-12-23-契约难度.md#pact-rules)，已认领，草稿 #3037 | |
 | pact-ui（开发契约式难度的界面） | [PACT-UI](发布/2026-12-23-契约难度.md#pact-ui)，已认领，草稿 #3035 | |
 
