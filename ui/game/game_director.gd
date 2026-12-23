@@ -176,6 +176,11 @@ func _ready() -> void:
 
 ## 476：试玩制作器手上的那张图。规则、敌人、事件借 [param chapter_id] 那一章，教程当作已通，带一套标准行装
 func _begin_trial(chapter_id: String) -> void:
+	if not MapPlaytest.spec.is_empty():
+		var why := NodeTrial.enter(flow, MapPlaytest.spec)     # 477：试用台挑的一个环节
+		if why != "":
+			push_error("试用开不了：%s" % why)
+		return
 	var chapter := ContentPaths.load_asset("chapters", chapter_id) as ChapterDef
 	if chapter == null:
 		return
