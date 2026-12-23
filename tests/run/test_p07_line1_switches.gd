@@ -49,3 +49,20 @@ static func run_depart(t: TestCase) -> void:
 			t.eq(run.earth_trial.is_empty(), only != "", "分担防护只跟大地")
 			run.dispose()
 		Support.cleanup(PREFIX)
+
+
+static func frame_settings_page(t: TestCase, root: Window) -> void:
+	t.begin("一线三个开关 · 设置页开发区：三个签各拨各的")
+	var f := preload("res://tests/ui/test_base_warehouse_178.gd")._flow()
+	var page = load("res://ui/game/settings_screen.gd").new()
+	page.flow = f
+	page.font = UiPalette.cjk_font()
+	root.add_child(page)
+	page.open({})
+	for k in GameSettings.P07_SWITCHES:
+		var key: Button = page._p07_btns[StringName(k)]
+		key.pressed.emit()
+		t.eq([_on(f.settings), key.button_pressed, f.settings.earth_trial], [[k], true, false], "只拨 %s" % k)
+		key.pressed.emit()
+	t.eq(_on(f.settings), [], "再拨一次都关回去")
+	page.queue_free()
