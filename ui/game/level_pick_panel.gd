@@ -58,6 +58,9 @@ var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
 var _remove: Button
 var _skip: Button
+## KIT-02 抄经夹：点了「夹住」键、等玩家点一张
+var _folder: Button
+var folding := false
 var _note: Label
 ## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
 var tip: HoverTip = null
@@ -103,6 +106,9 @@ func _init(p_level: LevelModule) -> void:
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
 	_keys.add_child(_skip)
+	_folder = _key(toggle_folder)
+	_folder.name = "Folder"
+	_keys.add_child(_folder)
 	_advance_back = _key(_close_advance)
 	_advance_back.name = "AdvanceBack"
 	_keys.add_child(_advance_back)
@@ -174,6 +180,8 @@ func rebuild() -> void:
 		notes.append(train_hint)
 	if removing:
 		notes.append(UiText.t("level.remove_tip"))
+	if folding:
+		notes.append(UiText.t("kit.folder_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
 	if _advance_open:
@@ -189,6 +197,7 @@ func rebuild() -> void:
 		_reroll.visible = false
 		_remove.visible = false
 		_skip.visible = false
+		_folder.visible = false
 		_advance_back.text = UiText.pick({"zh":"返回", "en":"Back"})
 		_advance_back.disabled = false
 		_advance_back.visible = true
@@ -249,6 +258,11 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_folder.visible = _page == 0 and _tools() != null and _tools().folder_open(level)
+	folding = folding and _folder.visible
+	_folder.text = UiText.t("kit.folder")
+	_folder.tooltip_text = UiText.t("kit.folder_tip")
+	_folder.modulate = Color(1.0, 0.86, 0.7) if folding else Color.WHITE
 	_advance_back.visible = false
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
 	_refresh_layout()
@@ -454,6 +468,8 @@ func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var layer_text := UiText.t("level.layer") % (level.count_of(cid) + 1)
 	if level.rules().is_qual(cid):
 		layer_text = UiText.t("level.upgrade") if String(level.rules().card(cid).get("upgrade_of", "")) != "" else ""
+	if _tools() != null and _tools().kept(level) == String(cid):
+		layer_text = UiText.t("kit.folder_held")
 	var layer := UiTheme.make_label(layer_text, 13, LAYER_INK)
 	layer.name = "Layer"
 	layer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -758,6 +774,12 @@ func choose(i: int) -> void:
 		return
 	_advance_open = false
 	_page = 0
+	if folding:
+		folding = false
+		if i >= 0 and i < level.offer().size():
+			_tools().keep(level, String(level.offer()[i]))
+		rebuild()
+		return
 	if removing:
 		removing = false
 		level.remove(i)
@@ -791,7 +813,22 @@ func toggle_remove() -> void:
 	if level == null or level.removals_left() <= 0 or layout_open():
 		return
 	removing = not removing
+	folding = false
 	rebuild()
+
+
+## KIT-02：背包里有抄经夹时，先点这个键、再点一张牌夹住；再夹同一张 = 松开
+func toggle_folder() -> void:
+	if level == null or layout_open() or _tools() == null or not _tools().folder_open(level):
+		return
+	folding = not folding
+	removing = false
+	rebuild()
+
+
+func _tools() -> KitTools:
+	var kits := KitModule.of(level.run_state()) if level != null else null
+	return kits.tools if kits != null and not kits.paused else null
 
 
 func _after() -> void:

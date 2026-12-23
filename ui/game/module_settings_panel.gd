@@ -18,7 +18,7 @@ const MODULES := {
 	&"altar": ["神坛与赐福 / Altars", "暂停献祭、赐福和神坛提供的信仰效果，保留信仰选择。", "Pause offerings, blessings and altar perks. Keep the selected faith."],
 	&"meal": ["食堂餐 / Canteen meal", "暂停出征前用餐的加成和饱腹消耗。局内吃道具另设。", "Freeze pre-run meal bonuses and satiety. Eating items uses a separate switch."],
 	&"food": ["局内进食 / Eating items", "暂停吃道具，已吃食物的效果和剩余步数一起冻结。", "Pause eating during a run. Freeze active food effects and their remaining duration."],
-	&"kits": ["局内器具 / Kits", "暂停餐套延长和封蜡记价，已用的次数和已封的价保留。", "Pause sleeve extensions and price seals. Used charges and sealed prices are kept."],
+	&"kits": ["局内器具 / Kits", "暂停餐套、封蜡秤和四件赶路器具，已用的次数、已封的价、标出的点都保留。", "Pause sleeves, seals and the four travel tools. Used charges, sealed prices and map marks are kept."],
 }
 
 var _flow: GameFlow

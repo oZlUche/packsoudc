@@ -6,7 +6,8 @@ const FlowSupport := preload("res://tests/run/flow_support.gd")
 const GAME := "res://ui/game/game.tscn"
 ## 固定种子的路线定下之后才进随机池（搜索、掉落、包池）的道具：从这份道具库里拿掉，免得每加一件新道具，随机就整条错位、
 ## 固定路线搜不到原来那件。以后有新道具让固定路线翻不出东西，就把编号加在这里（新道具自己的来源由各自的套件测）
-const LATER: Array[StringName] = [&"insulated_sleeve_2", &"insulated_sleeve_3", &"insulated_sleeve_4", &"seal_scale_2", &"seal_scale_3", &"seal_scale_4",
+const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey_wheel_4", &"track_plate_2", &"track_plate_3", &"track_plate_4", &"split_prism_2", &"split_prism_3", &"split_prism_4", &"scripture_folder_2", &"scripture_folder_3", &"scripture_folder_4",
+	&"insulated_sleeve_2", &"insulated_sleeve_3", &"insulated_sleeve_4", &"seal_scale_2", &"seal_scale_3", &"seal_scale_4",
 	&"slip_strap", &"slip_strap_padded", &"slip_strap_twin", &"cargo_rack", &"cargo_rack_braced", &"cargo_rack_master", &"return_pack",
 	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick",
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick"]

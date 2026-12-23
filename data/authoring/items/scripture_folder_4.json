@@ -1,0 +1,22 @@
+{
+  "id": "scripture_folder_4",
+  "display_name": "抄经夹",
+  "display_names": {
+    "en": "Scripture Folder"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 4,
+  "weight": 1,
+  "value": 124,
+  "tags": [
+    "trinket",
+    "part"
+  ],
+  "material": "wood"
+}

@@ -261,6 +261,8 @@ func convert_faith(old_god: StringName, _new_god: StringName) -> void:
 
 ## 选完（或跳过）这一批：记到它占的那一格上
 func _consume(qual: bool) -> void:
+	if KitModule.of(_run) != null:
+		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
 	var mode := _repick_mode()
 	if mode != "":
 		god_state[mode] = int(god_state[mode]) - 1
@@ -545,12 +547,22 @@ func reroll() -> bool:
 	var cards := offer()
 	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
+	var tools := KitModule.of(_run).tools if KitModule.of(_run) != null else null     # KIT-02 抄经夹：夹着的那张留下，照扣次数
+	var held := tools.kept(self) if tools != null and not KitModule.of(_run).paused else ""
+	var held_at := offer_ids.find(held)
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
 	var n := offer_ids.filter(func(oid: String) -> bool: return not rules().card(StringName(oid)).has("character")).size()
 	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE)
+	if held != "":
+		tools.after_reroll(self, held, held_at)
 	level_changed.emit()
 	return true
+
+
+## 眼下摆着的是普通选牌（不是质变位、初种、甄选）
+func plain_offer() -> bool:
+	return not paused and not offer_ids.is_empty() and not offer_qual and not seed_offer() and not EarthHeavenPerk.select_offer(self)
 
 
 ## 删除第 [param i] 张：这一局不再出，空位当场补一张（这一级照常选）。次数不够返回 false
