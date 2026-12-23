@@ -131,6 +131,9 @@ static func _expected_no_random() -> Array[String]:
 	out.append("miners_lamp")
 	# MAP05-E 冰封渡口：特产两件、首领掉的两件、只从铁匠铺来的手炉
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	# GEAR-01、GEAR-02：新地图材料打的装备，只从铁匠铺来
+	out.append_array(["crab_shield", "pincer_shears", "ram_horn_bow", "struck_staff", "swift_darts", "spore_sachet", "storm_maul"])
+	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	return out

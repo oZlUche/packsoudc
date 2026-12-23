@@ -499,6 +499,9 @@ static func _rule_groups(def: ItemDef) -> Array:
 		var fb := def.faith_bonuses[k] as FaithBonus
 		if fb != null:
 			groups.append(["faith_bonuses[%d].rules" % k, fb.rules])
+	for k in def.placement_bonuses.size():     # GEAR-01
+		if def.placement_bonuses[k] != null:
+			groups.append(["placement_bonuses[%d].rules" % k, def.placement_bonuses[k].rules])
 	if def.adjacency != null:
 		groups.append(["adjacency.grant_rules", def.adjacency.grant_rules])     # 108：附加规则同样适用
 		groups.append(["adjacency.receive_rules", def.adjacency.receive_rules])     # 132
@@ -987,6 +990,9 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 			report.error(at, "件数至少 1（门槛写 min，件数写 count，两样分开）")
 		elif not ctx.items.is_empty() and not ctx.items.values().any(func(d: ItemDef) -> bool: return SmithRecipeDef.slot_fits(slot, d)):
 			report.error(at, "道具库里没有能顶这一格的素材")
+	for id in def.needs_brought:     # GEAR-01
+		if not def.inputs.has(id) and not def.inputs.has(String(id)):
+			report.error("needs_brought", "「先带回过」的 %s 得是这张配方点名要的素材" % id)
 	if def.funds < 0:
 		report.error("funds", "钱不能是负的")
 	if def.level < 1 or def.level > 3:
@@ -1019,7 +1025,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物；GEAR-01：孢子香囊
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -1764,6 +1770,10 @@ static func _validate_item_faith(def: ItemDef, ctx: Context, report: ImportRepor
 	# 赐福效果只对信仰道具有意义（作者 2026-11-30：不再分阶 / 按信力份数，奉着这位神就生效）
 	if not def.faith_bonuses.is_empty() and not def.has_faith():
 		report.error("faith_bonuses", "只有信仰道具才有赐福效果")
+	for i in def.placement_bonuses.size():     # GEAR-01
+		var pb := def.placement_bonuses[i]
+		if pb == null or (pb.mods.is_empty() and pb.rules.is_empty()):
+			report.error("placement_bonuses[%d]" % i, "摆法条件得有修饰或规则")
 	for i in def.faith_bonuses.size():
 		var b := def.faith_bonuses[i] as FaithBonus
 		if b == null:

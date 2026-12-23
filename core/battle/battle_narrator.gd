@@ -192,6 +192,8 @@ class _Narration:
 					_alone(i, e, burn)
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == RaiseOwnBlock.EFFECT:
+					_alone(i, e, UiText.t("log.raise_block") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1), str(StatMath.to_int(e.get_int(&"amount")))])
 				elif effect == MotherRevive.EFFECT:
 					_alone(i, e, _who(e.side) + " " + MotherRevive.message(e))
 				elif effect == ColossusWeigh.EFFECT:
@@ -333,6 +335,8 @@ class _Narration:
 				body = UiText.t("log.hit") % [actor, item, dealt, type_word]     # 472（作者 12-12）：同一下的第二种伤害也写全「谁使用什么」，不用「又」
 			if crit:
 				body = _paint(UiText.t("log.crit"), num_c) + body
+			if e.get_bool(&"pierce_block"):     # GEAR-01：蟹钳剪第三下
+				body += UiText.t("log.pierce_block")
 			# 309（E02，对齐 305）：格挡、护甲各写各的 —— 格挡在易伤前抵掉，护甲在最后当血的延伸吸收；
 			# 数字全取伤害事件（[method DamageResolver._notify]），这里不重算减伤。生命只写这一下真扣的
 			var parts: Array[String] = []

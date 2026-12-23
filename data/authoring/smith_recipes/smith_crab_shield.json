@@ -1,0 +1,13 @@
+{
+  "id": "smith_crab_shield",
+  "output": "crab_shield",
+  "inputs": {
+    "crab_shell": 2,
+    "rope_coil": 1
+  },
+  "funds": 40,
+  "group": "shield",
+  "needs_brought": [
+    "crab_shell"
+  ]
+}
