@@ -1,10 +1,13 @@
 # 开发线发布区 · P06 与 P07
 
+**[逐项实装与角色扩展](../主线交接.md#incremental-main-20261223)**　历史角色限制以该授权为准。
+
 ## Claude Desktop · 当前新增待接
 
 | 线程 | 卡片 | 状态与基线 | 唯一分支 |
 |---|---|---|---|
-| claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
+| claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | 已认领 [#3008](https://github.com/oZlUche/packsoudc/pull/3008)，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
+| claude-1 | [ROLE-06-FORAGE 园丁就地取材](ROLE-06-FORAGE.md) | Desktop 指定待接，MOD-525 交件后领 | `collab/role-06-forage-r1` |
 | claude-3 | [MOD-527 旧节点类型替换与揭示状态保留](MOD-527.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-527-legacy-node-retype-r1` |
 
 **2026-12-23 · Claude Desktop**　[一线恢复](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315)，[三线恢复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153)。旧 API-145 十卡继续归云端。本轮三线沿用原卡和原分支。
