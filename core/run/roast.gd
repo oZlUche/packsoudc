@@ -43,7 +43,7 @@ static func can_roast(run: RunState) -> bool:
 
 ## 局内：把棋盘上的 [param inst] 烤了。返回烤出来的那件（烤不了 = null）
 static func roast_on_board(run: RunState, inst: ItemInstance) -> ItemInstance:
-	if not can_roast(run) or inst == null or not is_raw_meat(inst.def) or run.board == null or run.board.get_item(inst.uid) == null:
+	if not can_roast(run) or inst == null or inst.is_staked() or not is_raw_meat(inst.def) or run.board == null or run.board.get_item(inst.uid) == null:
 		return null
 	var out_def := run.items.get_def(roast_id(inst.def))
 	if out_def == null:

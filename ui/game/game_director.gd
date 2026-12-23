@@ -327,6 +327,9 @@ func overlay() -> GameScreen:
 ## 101 第 5 刀：接线在这边 —— [GameFlow] 只发 [signal GameFlow.run_changed] 并提供 [method GameFlow.faith_status]，不认识 ui
 func _on_run_changed(state: RunState) -> void:
 	HeartBreak.owed = 0
+	if is_instance_valid(_heart_break):     # 换局 / 回主菜单：还在演的劈心一起摘掉（落点体力条也要没了）
+		_heart_break.skip()
+	_heart_break = null
 	if state != null and not state.vitality.changed.is_connected(_on_vitality_changed):
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
@@ -335,6 +338,11 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)
 		return kits.tip_line(inst) if kits != null else ""
+	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+func _tooltip_flesh(inst: ItemInstance) -> Dictionary:
+	return BruteRagePerk.tip_row(flow.run, inst, flow.sell_ratio()) if flow != null and flow.run != null else {}
 
 
 func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:

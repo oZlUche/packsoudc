@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ROLE-MERCHANT-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#role-merchant-01) | 行商条目，以及第 5 节样本的低档 | claude-1 | `collab/role-merchant-01-r1` | 已指定，待开工 |
+> | [ROLE-MERCHANT-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#role-merchant-01) | 行商条目，以及第 5 节样本的低档 | claude-1 | `collab/role-merchant-01-r1` | 已入 main #3083 |
 > | [ROLE-GAMBLER-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-gambler-01) | 赌徒属性 | fix-01 | `collab/role-gambler-01-r1` | 已入 main #3044 |
 > | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 收藏家属性 | fix-02 | `collab/role-collector-01-r1` | 已入 main #3039 |
 >

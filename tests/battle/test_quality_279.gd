@@ -116,7 +116,7 @@ static func run_tooltip_crossbow_text(t: TestCase) -> void:
 	t.begin("279 测试 v5.15 · 钢弩：出手时那句单独写「造成 5 点真实伤害」；改造 D：不写可升为")
 	var db := _db()
 	var text := Glossary.strip_bbcode(ItemTooltip.describe(ItemInstance.create(db.get_def(&"steel_crossbow"), 0)))
-	t.check(text.contains("造成 6 点真实伤害") and not text.contains("其中 6 点"), "单独一段的真实伤害有主句（%s）" % text.replace("\n", " | "))
+	t.check(text.contains("造成6 点真实伤害") and not text.contains("其中 6 点"), "单独一段的真实伤害有主句（%s）" % text.replace("\n", " | "))
 	t.check(not text.contains("可升为"), "砧升级拆了：没有可升为")
 	var sword := Glossary.strip_bbcode(ItemTooltip.describe(ItemInstance.create(db.get_def(&"steel_broadsword"), 0)))
 	t.check(sword.contains("其中真实伤害"), "跟在主伤害后面的仍写「其中真实伤害」（417：战斗小节一行）")

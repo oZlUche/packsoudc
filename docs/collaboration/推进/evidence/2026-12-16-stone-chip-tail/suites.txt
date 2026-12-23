@@ -1,0 +1,15 @@
+# 修复后（工作区，基于 main ce3822cb1）：用到石签的套件 + 解析检查
+== test_stone_chips
+通过  197 项断言，1 个套件，耗时 5194 ms
+== test_bag_window_232
+通过  71 项断言，1 个套件，耗时 2671 ms
+== test_encyclopedia
+通过  1019 项断言，1 个套件，耗时 9651 ms
+== test_altar
+通过  88 项断言，1 个套件，耗时 8095 ms
+== test_theme
+通过  182 项断言，1 个套件，耗时 350 ms
+== check_scripts
+
+已加载 1358 个脚本；解析失败的话，上方会有引擎自己打的报错。
+EXIT=0

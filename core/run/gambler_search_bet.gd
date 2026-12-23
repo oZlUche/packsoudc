@@ -10,7 +10,8 @@ static func make_offer(
 		balance: int,
 		scale: StringName,
 		difficulty: int,
-		baseline_tenths: int
+		baseline_tenths: int,
+		base: int = 30
 ) -> Dictionary:
 	if balance < 0:
 		return {}
@@ -39,7 +40,7 @@ static func make_offer(
 
 	@warning_ignore("integer_division")
 	var formula_cap: int = (
-		30 * scale_numerator * (5 + difficulty)
+		base * scale_numerator * (5 + difficulty)
 	) / (scale_denominator * 5)
 
 	var cap: int = formula_cap
