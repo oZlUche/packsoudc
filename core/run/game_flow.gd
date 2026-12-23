@@ -2557,12 +2557,13 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
-		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（同一开关，出发时定）
 		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
 		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
+	if not tutorial_chapters().has(chapter):
+		P07BattleReceipt.start(state, settings.save_slot if settings != null else 0)     # P07-L1-15 / LIVE-SIGHT-01：战后金币实收与余额，所有角色默认（出发时定，旧局没有）
 	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, tutorial_chapters().has(chapter)):
 		P07ExpeditionBags.depart(meta, character, state.run_id, state.board)     # P07-L1-19：正式出发这一刻记一趟借包（写档失败随 before 整份退回）
 	_issue_commission_items(state)     # 336：任务信这类发进背包

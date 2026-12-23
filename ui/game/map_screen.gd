@@ -1966,9 +1966,9 @@ func enemy_preview(id: int) -> String:
 	return line
 
 
-## P07-L1-14 敌人身家候选开着没有（同 P07 其他候选的开关）
+## P07-L1-14 敌人身家：LIVE-SIGHT-01 起对所有角色默认可用（不再跟大地试用开关）；教程图不给
 func wealth_on() -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial
+	return flow != null and _run != null and not flow.tutorial_chapters().has(_run.chapter)
 
 
 ## P07-L1-14：这个点的收益行（[P07EnemyWealth]，只读）；悬停、钉住、手柄聚焦都走 [method _update_tooltip] 这一处

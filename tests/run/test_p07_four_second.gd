@@ -250,7 +250,7 @@ static func run_real(t: TestCase) -> void:
 	t.eq([int(ins["foe"]["node"]), (ins["layout"] as Array).size()], [tgt.id, 1], "记录：对手节点、摆法（一把小刀）")
 	t.check(not (ins["cool"] as Array)[1].is_empty(), "记录：敌方公开冷却 %s" % str((ins["cool"] as Array)[1]))
 	t.check(int((ins["sides"] as Array)[0]["stamina_max"]) > 0, "记录：我方耐力上限 / 回复")
-	t.check(not F.shown(run, tgt), "马库斯：页面不出现（只给安德烈乌斯）")
+	t.check(F.shown(run, tgt), "LIVE-SIGHT-01：马库斯也有这一页（所有角色默认可用）")
 	var got: Array = []
 	run.events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _w: bool) -> void: got.append(r))
 	run.events.fight_content(tgt, &"battle", tgt.content)

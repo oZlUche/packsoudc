@@ -110,7 +110,7 @@ static func frame_tooltip(t: TestCase, root: Window) -> void:
 
 
 static func frame_off(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-14 · 候选开关关着：同种子同一点的浮窗与旧摘要和没有这张卡时一样（没有敌人身家这一行）")
+	t.begin("LIVE-SIGHT-01 · 试用开关关着（普通玩家设置）：战斗点照样有敌人身家这一行；拨开关不改浮窗；旧摘要同一份基础额")
 	var d := _go(t, root, PREFIX + "_off", "zh", false)
 	var run: RunState = d["run"]
 	var map = d["map"]
@@ -121,19 +121,56 @@ static func frame_off(t: TestCase, root: Window) -> void:
 	map._on_node_hovered(id)
 	var tip: String = map.tooltip_text()
 	var node := run.map.get_node(id)
-	t.eq(map.wealth_line(id), "", "没有这一行")
-	t.check(not tip.contains(W.tx("wealth").get_slice("%", 0)), "浮窗里没有敌人身家")
+	var line: String = map.wealth_line(id)
+	t.check(line != "" and tip.contains(line), "开关关着：浮窗里有这一行")
 	var flow: GameFlow = d["flow"]
-	flow.settings.earth_trial = true     # 同一局同一点打开候选再悬停：只多身家这一行
+	flow.settings.earth_trial = true
 	map._on_node_hovered(-1)
 	map._on_node_hovered(id)
-	var on_line: String = map.wealth_line(id)
-	t.check(on_line != "" and map.tooltip_text().replace("\n" + on_line, "") == tip, "开候选的浮窗去掉身家这一行 = 关着时的浮窗（一字不差）")
+	t.eq(map.tooltip_text(), tip, "拨开试用开关再悬停：浮窗一字不差")
 	flow.settings.earth_trial = false
 	var depth: float = EnemyPlacer.depths_of(run.map).get(id, 0.0)
 	t.check(map.enemy_preview(id).contains(UiText.t("map.enemy_reward") % run.economy.battle_reward(int(node.content.get("strength", 0)), depth, run.chapter.difficulty)),
 		"旧摘要照旧（经济规则现算）")
 	R._free(d["g"])
+
+
+static func frame_rehover(t: TestCase, root: Window) -> void:
+	t.begin("LIVE-SIGHT-01 · QA-Enemy-Wealth-Refresh：同一点修正变了之后移开再悬停，浮窗显示完整链；修正撤掉再悬停回到基础额（中、英）")
+	var was := UiText.lang
+	for lang in ["zh", "en"]:
+		var d := _go(t, root, PREFIX + "_re_" + lang, lang, false)
+		var run: RunState = d["run"]
+		var map = d["map"]
+		if run == null or map == null:
+			R._free(d["g"])
+			continue
+		var id := _foe(run)
+		map._on_node_hovered(id)
+		var w0: Dictionary = map.enemy_wealth(id)
+		var base := int(w0["base"])
+		t.eq(int(w0["wallet"]) if int(w0["wallet"]) > 0 else base, base, "%s 没修正：预计 = 基础 %d" % [lang, base])
+		var keep: Callable = run.wallet.bonus_pct
+		run.hooks.register(&"run_context", func() -> RunContext:
+			var c := RunContext.new()
+			c.battle_reward_mult = 1.2
+			return c)
+		run.wallet.bonus_pct = func(reason: StringName) -> float: return 10.0 if reason == &"battle" else 0.0
+		var merit := int(roundf(base * 1.2))
+		var got := roundi(merit * 1.1)
+		for k in 3:
+			map._on_node_hovered(-1)
+			map._on_node_hovered(id)
+			var tip: String = map.tooltip_text()
+			t.check(tip.contains(str(base)) and tip.contains(str(merit)) and tip.contains(str(got)), "%s 第 %d 次重新悬停：%d → %d → %d 都在：%s" % [lang, k + 1, base, merit, got, tip.replace("\n", " | ")])
+		t.eq(int(map.enemy_wealth(id)["wallet"]), got, "%s 预计到手 = %d" % [lang, got])
+		run.hooks.register(&"run_context", run.buff_context)
+		run.wallet.bonus_pct = keep
+		map._on_node_hovered(-1)
+		map._on_node_hovered(id)
+		t.check(not map.tooltip_text().contains(str(got)) or got == base, "%s 修正撤掉：不留旧的预计数" % lang)
+		R._free(d["g"])
+	UiText.lang = was
 
 
 #region A2 · 钉住后的只读敌盘
@@ -210,7 +247,7 @@ static func frame_pin_board(t: TestCase, root: Window) -> void:
 
 
 static func frame_pin_changes(t: TestCase, root: Window) -> void:
-	t.begin("P07-L1-14 · A2 钉住期间重算：加成变了改预计到手；退回（敌人仍在）身家与敌盘照留；打过了 / 敌情失效收掉整行和敌盘；候选关着钉住也不展开")
+	t.begin("P07-L1-14 · A2 钉住期间重算：加成变了改预计到手；退回（敌人仍在）身家与敌盘照留；打过了 / 敌情失效收掉整行和敌盘；开关关着钉住照样展开")
 	var d := _go(t, root, PREFIX + "_pin_change", "zh", true)
 	var run: RunState = d["run"]
 	var map = d["map"]
@@ -252,6 +289,6 @@ static func frame_pin_changes(t: TestCase, root: Window) -> void:
 	helper._process(0.0)
 	flow.settings.earth_trial = false
 	helper = _pin(map, id)["helper"]
-	t.check(tip.is_pinned() and tip.extra_node() == null and helper.side == null, "候选关着：钉住也只有原来的文字")
+	t.check(tip.is_pinned() and tip.extra_node() is P07EnemyWealthBoard, "LIVE-SIGHT-01：试用开关关着，钉住照样展开敌盘")
 	R._free(d["g"])
 #endregion
