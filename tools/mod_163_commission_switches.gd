@@ -35,7 +35,7 @@ static func _cell(res: Dictionary, id: String) -> String:
 	var r := T._row(res, id)
 	if r.is_empty():
 		return "—"
-	return ("跑" if r["run"] else "停") + ("" if String(r["why"]) == "" else "（%s）" % r["why"]) + ("" if r["run"] == r["host"] else " ≠宿主")
+	return ("跑" if r["run"] else "停") + ("" if String(r["why"]) == "" else "（%s）" % r["why"]) + ("" if r["run"] == r["host"] else " 不等于宿主")
 
 
 static func table() -> String:
