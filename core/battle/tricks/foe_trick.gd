@@ -11,6 +11,8 @@ const ALL := {
 	&"rope_cut": "res://core/battle/tricks/rope_cut.gd",
 	&"cargo_weight": "res://core/battle/tricks/cargo_weight.gd",
 	&"cold_bite": "res://core/battle/tricks/cold_bite.gd",
+	&"two_hands": "res://core/battle/tricks/two_hands.gd",     # FOE-VARIANT-01
+	&"split_teeth": "res://core/battle/tricks/split_teeth.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -100,6 +102,11 @@ func landed(_ctx: BattleContext, _packet: DamagePacket) -> void:
 
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
+	return base
+
+
+## 开战时那一轮冷却走多久（只问一次）
+func first(_rc: RuleContext, base: int) -> int:
 	return base
 
 
