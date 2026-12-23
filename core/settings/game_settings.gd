@@ -83,13 +83,33 @@ var commissions_open: bool = true
 var leave_ground_warn: bool = true
 ## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗展开着没有（默认展开；点标题右边的圆钮收成一条）
 var damage_meter_open: bool = true
-## P07-0 试验开关：万神院里给「免费试摆」入口（大地之神）。默认关；只在开发包的设置里能拨
-var earth_trial: bool = false
+## 大地之神六项试验各自的开关（原来共用 `earth_trial` 一个）。都默认关；只在开发包的设置里能拨，互不影响
+## 万神院「免费试摆」，窗里可「再借一面盾」
+var earth_free_trial: bool = false
+## 战后写大地守护给了谁
+var earth_battle_facts: bool = false
+## 普通选牌时试用「分担防护」，发现后跨局保留。出发时定，局中改了只管下一趟
+var earth_share: bool = false
+## 神坛改信前先看取舍
+var earth_convert_preview: bool = false
+## 地图背包里拖盾看守护变化。出发时定
+var earth_drag_preview: bool = false
+## 质变选牌时用自己的背包试摆。出发时定
+var earth_pack_layout: bool = false
+const EARTH_SWITCHES: Array[String] = ["earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout"]
+## 六项一起拨：设成真 / 假 = 六项都改；读出来为真 = 六项都开着。不单独写进文件
+var earth_trial: bool:
+	get:
+		return EARTH_SWITCHES.all(func(k: String) -> bool: return bool(get(k)))
+	set(value):
+		for k in EARTH_SWITCHES:
+			set(k, value)
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "earth_trial"]
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open",
+	"earth_free_trial", "earth_battle_facts", "earth_share", "earth_convert_preview", "earth_drag_preview", "earth_pack_layout"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -145,7 +165,12 @@ func to_dict() -> Dictionary:
 		"commissions_open": commissions_open,
 		"leave_ground_warn": leave_ground_warn,
 		"damage_meter_open": damage_meter_open,
-		"earth_trial": earth_trial,
+		"earth_free_trial": earth_free_trial,
+		"earth_battle_facts": earth_battle_facts,
+		"earth_share": earth_share,
+		"earth_convert_preview": earth_convert_preview,
+		"earth_drag_preview": earth_drag_preview,
+		"earth_pack_layout": earth_pack_layout,
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}
 
@@ -156,6 +181,8 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		return s
 	for k in BOOLS:
 		s.set(k, bool(d.get(k, s.get(k))))
+	if bool(d.get("earth_trial", false)) and not EARTH_SWITCHES.any(func(k: String) -> bool: return d.has(k)):
+		s.earth_trial = true     # 拆开之前的设置文件：那一个开着 = 六项都开着
 	if not s.stele_numeral_picked:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))
