@@ -17,6 +17,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_value = mini(CoinGrab.CAP, run.wallet.balance) if run.wallet != null else 0
 		&"cage_song":
 			foe.trick_names = noisy_names(run.board, run.compile_player(true))
+		&"root_drink":     # MAP06-C
+			foe.trick_value = run.hooks.root_cells()
 		&"rope_cut":
 			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
 			foe.trick_names.clear()

@@ -1,0 +1,47 @@
+{
+  "id": "echo_thrush",
+  "lines": [
+    {
+      "key": "open",
+      "text": "啾，啾！",
+      "texts": {
+        "en": "Chirp, chirp!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "喳！",
+      "texts": {
+        "en": "Chak!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "喳喳！",
+      "texts": {
+        "en": "Chak-chak!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "啾……",
+      "texts": {
+        "en": "Chirp..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "啾啾啾。",
+      "texts": {
+        "en": "Chirp-chirp-chirp."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}
