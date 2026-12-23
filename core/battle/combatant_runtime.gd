@@ -852,7 +852,7 @@ const HEAL_CUT_EFFECT := "heal_cut"
 ## （175 补充一，菌血：实际回了几点就叠几层中毒，施加方是对手）。返回实际回了多少（定点）。[param reason] 照旧写进 resource_changed
 ## 255：[param source_tags] 是给这口治疗的道具的标签（[member BuffDef.heal_cut_tags] 按它挑截不截）
 func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REASON_HEAL, source_tags: Array[StringName] = []) -> int:
-	if amount <= 0 or dead:
+	if amount <= 0 or dead or borrowed_until >= 0:
 		return 0
 	var room := maxi(0, resources.maximum(BattleStats.RES_HP) - resources.current(BattleStats.RES_HP))
 	var cuts: Array = []     # 435：[[状态 id, 截走的量], …]，伤害统计按「实际生效」记
@@ -987,6 +987,8 @@ func next_expiry() -> int:
 			soonest = b.expires_at
 	if undying_until >= 0 and (soonest < 0 or undying_until < soonest):
 		soonest = undying_until     # 093：坚持期到期也是一个要醒来的时刻
+	if borrowed_until >= 0 and (soonest < 0 or borrowed_until < soonest):
+		soonest = borrowed_until
 	return soonest
 #endregion
 
@@ -1038,14 +1040,21 @@ var undying_sec: int = 0
 var taken_pct: float = 0.0
 var undying_until: int = -1
 var undying_used: bool = false
+## UNIQUE-02【借命灯】：借来的时间到几时（定点；-1 = 没在借）
+var borrowed_until: int = -1
 
 
 func is_alive() -> bool:
-	return not dead and (resources.current(BattleStats.RES_HP) > 0 or undying_active())
+	return not dead and (resources.current(BattleStats.RES_HP) > 0 or holding_on())
 
 
 func undying_active() -> bool:
 	return undying_until >= 0 and not dead
+
+
+## 血是 0 但还没倒：蛮神的坚持期，或【借命灯】借来的那几秒
+func holding_on() -> bool:
+	return undying_active() or (borrowed_until >= 0 and not dead)
 
 
 ## 血到 0 时由伤害管线 / 资源效果调：第一次返回 true（该发 DIED），之后 false。
@@ -1053,7 +1062,7 @@ func undying_active() -> bool:
 func mark_dead() -> bool:
 	if dead:
 		return false
-	if undying_active():
+	if holding_on():
 		return false     # 坚持期里血再归零：还没到时候
 	if undying_sec > 0 and not undying_used:
 		undying_used = true
@@ -1062,6 +1071,8 @@ func mark_dead() -> bool:
 		undying_until = now + undying_sec
 		if ctx != null:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, side, {"effect": "undying", "uid": 0, "until": undying_until, "seconds": StatMath.to_float(undying_sec)})
+		return false
+	if RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
 		return false
 	dead = true
 	return true
@@ -1078,10 +1089,14 @@ func settle_death(ctx: BattleContext) -> bool:
 
 ## 093：坚持期到了没。到了：血还是 0 就真死（返回 true，该发 DIED）；被治回来了就活着继续
 func settle_undying(now: int) -> bool:
+	if borrowed_until >= 0 and now >= borrowed_until:
+		borrowed_until = -1     # 借来的时间到了，还没赢
+		dead = true
+		return true
 	if undying_until < 0 or now < undying_until:
 		return false
 	undying_until = -1
-	if resources.current(BattleStats.RES_HP) > 0:
+	if resources.current(BattleStats.RES_HP) > 0 or RuleBreakers.borrow(self, _ctx_ref.get_ref() if _ctx_ref != null else null):
 		return false
 	dead = true
 	return true

@@ -19,7 +19,7 @@ const GAP := 9.0
 ## 刀口方向：右上 → 左下，斜着劈
 const CUT := Vector2(0.62, -1.0)
 ## 哪些扣体力的原因放这一段
-const REASONS := [&"battle_lost", &"flee"]
+const REASONS := [&"battle_lost", &"flee", RuleBreakers.FLAME]
 const SLASH := Color("fff1e6")
 const EDGE := Color("1a1214")
 

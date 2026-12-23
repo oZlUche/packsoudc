@@ -285,7 +285,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 			BattleStats.RES_HP, -to_hp, BattleEvent.REASON_DAMAGE
 		)
 		# 093（蛮神 4 级）：坚持期里血停在 0，扣不动 —— 但受到的伤害**照记**（作者定），事件里的 amount 是真实伤害
-		if victim.undying_active() and -packet.applied < to_hp:
+		if victim.holding_on() and -packet.applied < to_hp:
 			packet.applied = -to_hp
 	elif amount < 0:
 		packet.applied = victim.heal(ctx, -amount)     # 175：反转成的治疗也走治疗入口
@@ -293,7 +293,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	# 布鲁图斯燃命：每战首次致命伤时免死，并把生命置为上限 40%。先尊重原有免死（undying），
 	# 只有这笔伤害在本步之后仍会死才触发。破釜沉舟稍后会读取救回后的生命。
 	var brutus_burn_triggered := false
-	if to_hp > 0 and victim.brutus_burn and not victim.brutus_paid and victim.resources.current(BattleStats.RES_HP) <= 0 and not victim.undying_active() and not (victim.undying_sec > 0 and not victim.undying_used):
+	if to_hp > 0 and victim.brutus_burn and not victim.brutus_paid and victim.resources.current(BattleStats.RES_HP) <= 0 and not victim.holding_on() and not (victim.undying_sec > 0 and not victim.undying_used):
 		victim.brutus_paid = true
 		brutus_burn_triggered = true
 		var burn_max_hp := victim.resources.maximum(BattleStats.RES_HP)
