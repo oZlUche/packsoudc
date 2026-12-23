@@ -79,6 +79,7 @@ static func of_run(run: RunState, node: MapNode, opts: Dictionary = {}) -> Dicti
 	var tactic := T_RUSH if rush else (T_FEINT if bool(opts.get("feint", false)) else (T_AMBUSH if _ambush_armed(run) else T_NONE))
 	var o := {
 		"insight": P07AndreusTen.insight(run, node) if P07AndreusTen.on(run) else 0,
+		"insight_step": P07AndreusTen.insight_step(run),
 		"rush": rush,
 		"cut": cut_pct(run, node, tactic),
 		"tactic": tactic,
@@ -140,7 +141,7 @@ static func simulate(me: CombatantSpec, foe: CombatantSpec, o: Dictionary = {}) 
 	var foe_n := foe.set_rules.size()
 	var hp0 := foe.max_hp
 	if n > 0:
-		foe.set_rules.append(P07AndreusTenInsight.rule_for(n))
+		foe.set_rules.append(P07AndreusTenInsight.rule_for(n, int(o.get("insight_step", C.INSIGHT_STEP))))
 	if bool(o.get("rush", false)):
 		me.set_rules.append(P07AndreusTenRush.rule_for())
 	if cut > 0:

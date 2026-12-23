@@ -66,6 +66,7 @@ var _chaos_view: Dictionary = {}
 var _ten_feint_btn: Button = null     # P07-L1-18 A2
 var _ten_rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
+var _ten_peek: P07AndreusTenPeek = null     # ANDREUS-02
 var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _save_box: PanelContainer = null
@@ -227,6 +228,8 @@ func open(payload: Dictionary) -> void:
 		_chaos_btn.name = "ChaosKey"
 		_chaos_btn.tooltip_text = P07AndreusTen.tx("chaos_line") % [int(_chaos_view["cells"]), int(_chaos_view["weight"]),
 			int(_chaos_view["capacity"])]
+		if int(_chaos_view["count"]) != int(_chaos_view["cells"]):
+			_chaos_btn.tooltip_text += P07AndreusTen.tx("chaos_count") % int(_chaos_view["count"])     # 轻手轻脚
 		var chaos_why := String(_chaos_view["why"])
 		if chaos_why != "":
 			_chaos_btn.disabled = true
@@ -301,6 +304,9 @@ func open(payload: Dictionary) -> void:
 	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
 	if _ten_note != null:
 		col.add_child(_ten_note)
+	_ten_peek = P07AndreusTenPeek.for_page(flow)     # ANDREUS-02 识货：偷之前看见下一手
+	if _ten_peek != null:
+		col.add_child(_ten_peek)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
 		col.add_child(_four)
@@ -798,6 +804,10 @@ func ten_feint_button() -> Button:
 
 func chaos_button() -> Button:
 	return _chaos_btn
+
+
+func ten_peek() -> P07AndreusTenPeek:
+	return _ten_peek
 
 
 func ten_note() -> P07AndreusTenNote:

@@ -57,6 +57,10 @@ const SRC_CHANCE := "chance"
 const SRC_ROLL_MISS := "roll_miss"
 const SRC_SKIP := "skip"
 
+## ANDREUS-02 残影：每份 15%，概率闪避成功后免于这一次层数减半
+const AFTER_PCT := 15
+const AFTER_MAX := 5
+
 const X_OK := ""
 const X_BAD := "bad"
 const X_ID := "id_kind"           # 同一出手身份换了种类（敌我混用）
@@ -65,12 +69,15 @@ const X_ID := "id_kind"           # 同一出手身份换了种类（敌我混�
 ## 一场战斗。[param o]：light 轻步份数、rat 游走份数、lean 借势份数、see 识破份数、wait 乘机份数、insight 洞察层数、
 ## feint 选了假退、hide 躲藏常驻百分点（没有 01P3 为 0）、head 持先手准备、stamina / stamina_max、seed
 static func fresh(o: Dictionary = {}) -> Dictionary:
-	return {"v": V, "layers": mini(LAYER_MAX, START_LAYERS + int(o.get("light", 0))), "hide": int(o.get("hide", 0)),
+	var s := {"v": V, "layers": mini(LAYER_MAX, START_LAYERS + int(o.get("light", 0))), "hide": int(o.get("hide", 0)),
 		"sure": SURE if bool(o.get("feint", false)) else 0, "rat": clampi(int(o.get("rat", 0)), 0, RAT_MAX), "rat_count": 0,
 		"rat_fired": 0, "lean": int(o.get("lean", 0)), "see": int(o.get("see", 0)), "see_used": false,
 		"insight": int(o.get("insight", 0)), "wait": int(o.get("wait", 0)), "wait_done": false, "foe_acted": false,
 		"head": bool(o.get("head", false)), "head_n": 0, "head_over": false, "stamina": int(o.get("stamina", 0)),
 		"stamina_max": int(o.get("stamina_max", 0)), "lost": 0, "seed": int(o.get("seed", 0)), "seen": {}, "log": []}
+	if int(o.get("after", 0)) > 0:
+		s["after"] = clampi(int(o["after"]), 0, AFTER_MAX)     # 残影份数（没有就不写，原记录逐字不变）
+	return s
 
 
 #region 开战前
@@ -135,7 +142,14 @@ static func foe(s0: Dictionary, ev: Dictionary) -> Dictionary:
 			if roll < pct:
 				dodged = true
 				rec["src"] = SRC_CHANCE
-				s["layers"] = floori(int(s["layers"]) / 2.0)
+				var after := int(s.get("after", 0))
+				if after > 0 and int(s["layers"]) > 0:     # ANDREUS-02 残影：这一次不减层的机会（另掷一次，不动闪避那一掷）
+					var keep := int(ev["after_roll"]) if ev.has("after_roll") else roll_of(s, id + "|after")
+					rec["after_pct"] = mini(100, after * AFTER_PCT)
+					rec["after_roll"] = keep
+					rec["kept"] = keep < int(rec["after_pct"])
+				if not bool(rec.get("kept", false)):
+					s["layers"] = floori(int(s["layers"]) / 2.0)
 			else:
 				rec["src"] = SRC_ROLL_MISS
 	var hurt: int = 0 if dodged else int(rec["loss_in"])

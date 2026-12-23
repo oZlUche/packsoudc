@@ -3028,6 +3028,17 @@ func steal_view() -> Dictionary:
 	return P07TheftSettlement.view(run)
 
 
+## ANDREUS-02 识货：战前屏上偷之前看见的下一手（[method P07AndreusTen.peek]）。第一次看会锁定这个敌人的原批次，锁了就存档
+func steal_peek() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	var before := (run.theft_settlement.get("foes", {}) as Dictionary).size()
+	var out := P07AndreusTen.peek(run)
+	if (run.theft_settlement.get("foes", {}) as Dictionary).size() != before:
+		save()
+	return out
+
+
 ## P07-L1-17：按下「偷取」（[param v] = 按下时那一页的样子）。偷中 = 给候选（选物由 [method steal_pick]）；失手 = 被抓，
 ## 只能迎战；查空 = 不扣不掷。写下后存档。同一确认再按只回第一次的结果
 func steal(v: Dictionary) -> Dictionary:

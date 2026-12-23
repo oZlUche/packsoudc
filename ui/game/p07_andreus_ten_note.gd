@@ -16,8 +16,8 @@ static func for_page(run: RunState, node: MapNode) -> P07AndreusTenNote:
 		rows.append(dodge)
 	var n := P07AndreusTen.insight(run, node)
 	if n > 0:
-		rows.append(P07AndreusTen.insight_line(n, P07AndreusTen.foe_first(run, node)))
-	var tier := P07AndreusTen.foretell(run, node)
+		rows.append(P07AndreusTen.insight_line(n, P07AndreusTen.foe_first(run, node), P07AndreusTen.insight_step(run)))
+	var tier := P07AndreusTen.foretell(run, node) if not P07AndreusTen.holds(run, P07AndreusTen.KNOW) else ""     # 识货看得见整件，不再写档位
 	if tier != "":
 		rows.append(P07AndreusTen.tx("foretell") % P07AndreusTen.tx(tier))
 	if rows.is_empty():
