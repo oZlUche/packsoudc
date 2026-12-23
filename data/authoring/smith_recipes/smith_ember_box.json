@@ -1,0 +1,13 @@
+{
+  "id": "smith_ember_box",
+  "output": "ember_box",
+  "inputs": {
+    "slowburn_wood": 2,
+    "copper_ingot": 1
+  },
+  "funds": 60,
+  "group": "trinket",
+  "needs_brought": [
+    "slowburn_wood"
+  ]
+}

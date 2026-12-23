@@ -63,13 +63,6 @@
       "min_danger": 1
     },
     {
-      "enemy": "brazier_bearer",
-      "weight": 1.5,
-      "node_types": [
-        "elite"
-      ]
-    },
-    {
       "enemy": "white_elk",
       "node_types": [
         "core"
@@ -79,6 +72,13 @@
       "enemy": "frost_crown",
       "node_types": [
         "core"
+      ]
+    },
+    {
+      "enemy": "brazier_bearer",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
       ]
     }
   ],

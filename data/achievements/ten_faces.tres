@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_b7xpx"]
+
+[resource]
+script = ExtResource("1_b7xpx")
+id = &"ten_faces"
+display_name = "十张脸"
+display_names = {
+"en": "Ten Faces"
+}
+description = "用 {amount} 名不同的角色各成功撤离一次。"
+descriptions = {
+"en": "Extract once with each of {amount} different characters."
+}
+order = 16
+kind = &"faces"
+amount = 10

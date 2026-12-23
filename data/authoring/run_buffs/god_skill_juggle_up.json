@@ -1,0 +1,15 @@
+{
+  "id": "god_skill_juggle_up",
+  "display_name": "杂耍（二级）",
+  "display_names": {
+    "en": "Juggling II"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "finish": 7
+      }
+    }
+  ]
+}

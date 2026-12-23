@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_bydf0"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_xmmd5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_lkn82"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="4_jrh57"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_iwfvi"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_emwc2"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_not_full.gd" id="7_ghj6k"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_y3axl"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="9_0mv40"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="10_0xvcm"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="11_0p5vc"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="12_qb474"]
+
+[sub_resource type="Resource" id="Resource_h027w"]
+script = ExtResource("3_lkn82")
+actions = 3
+
+[sub_resource type="Resource" id="Resource_i5j1v"]
+script = ExtResource("4_jrh57")
+
+[sub_resource type="Resource" id="Resource_v5pjk"]
+script = ExtResource("5_iwfvi")
+text = "你醒来，把毯子照原样叠好。"
+texts = {
+"en": "You wake and fold the blanket the way you found it."
+}
+
+[sub_resource type="Resource" id="Resource_mqw6t"]
+script = ExtResource("7_ghj6k")
+
+[sub_resource type="Resource" id="Resource_r0kxl"]
+script = ExtResource("1_bydf0")
+label = "睡一会儿（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Sleep a while (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("6_emwc2")]([SubResource("Resource_mqw6t")])
+outcomes = Array[ExtResource("2_xmmd5")]([SubResource("Resource_h027w"), SubResource("Resource_i5j1v"), SubResource("Resource_v5pjk")])
+
+[sub_resource type="Resource" id="Resource_mwjw7"]
+script = ExtResource("8_y3axl")
+item = &"linen_bolt"
+
+[sub_resource type="Resource" id="Resource_m0co4"]
+script = ExtResource("5_iwfvi")
+text = "床上空了。你没有再看门后那行字。"
+texts = {
+"en": "The bed is bare. You don't look at the line behind the door again."
+}
+
+[sub_resource type="Resource" id="Resource_64r4g"]
+script = ExtResource("1_bydf0")
+label = "把毯子卷走（{item:linen_bolt} ×{give_item_count}）"
+labels = {
+"en": "Roll up the blanket and take it ({item:linen_bolt} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_xmmd5")]([SubResource("Resource_mwjw7"), SubResource("Resource_m0co4")])
+
+[sub_resource type="Resource" id="Resource_orjd4"]
+script = ExtResource("9_0mv40")
+pick = 2
+tags = Array[StringName]([&"material", &"wood"])
+
+[sub_resource type="Resource" id="Resource_ba70s"]
+script = ExtResource("10_0xvcm")
+pool = &"food_supply"
+
+[sub_resource type="Resource" id="Resource_rl6xq"]
+script = ExtResource("5_iwfvi")
+text = "柴堆后面藏着{reward_name}，是留给添柴的人的。"
+texts = {
+"en": "Behind the woodpile sits the {reward_name}, left for whoever adds to it."
+}
+
+[sub_resource type="Resource" id="Resource_e3lag"]
+script = ExtResource("11_0p5vc")
+takeable = true
+tags = Array[StringName]([&"material", &"wood"])
+
+[sub_resource type="Resource" id="Resource_bsmuk"]
+script = ExtResource("1_bydf0")
+label = "添一根柴，掩上门（交出：{lose_name}，食物补给 ×{give_pool_item_count}）"
+labels = {
+"en": "Leave some firewood and close the door (give up: {lose_name}; food supply ×{give_pool_item_count})"
+}
+requires = Array[ExtResource("6_emwc2")]([SubResource("Resource_e3lag")])
+outcomes = Array[ExtResource("2_xmmd5")]([SubResource("Resource_orjd4"), SubResource("Resource_ba70s"), SubResource("Resource_rl6xq")])
+
+[resource]
+script = ExtResource("12_qb474")
+id = &"event_ridge_hut"
+title = "守夜人的石屋"
+titles = {
+"en": "The Watchman's Hut"
+}
+text = "石屋只有一张床，床上叠着一条毯子。门后刻了一行字：「醒了就走，后面还有人。」"
+texts = {
+"en": "The stone hut has a single bed with a folded blanket on it. A line is carved behind the door: \"Leave when you wake. Others are coming.\""
+}
+options = Array[ExtResource("1_bydf0")]([SubResource("Resource_r0kxl"), SubResource("Resource_64r4g"), SubResource("Resource_bsmuk")])

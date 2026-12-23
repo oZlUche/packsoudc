@@ -8,6 +8,8 @@
 ##   其余五项（COLLECTOR-04）在 [code]private_services.gd[/code]。
 extends RefCounted
 
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
+const Invest := preload("res://core/run/roles/collector_invest.gd")
 const Services := preload("res://core/run/roles/private_services.gd")
 const CHARACTER := &"collector"
 ## [member RunState.exhibit] 里的存档键
@@ -33,7 +35,7 @@ static func is_collector(run: RunState) -> bool:
 
 ## 这一趟的随行商人记在哪张图上（每局一张图；换章的新一局本来就是新的记录）
 static func map_key(run: RunState) -> String:
-	return "%s:%d" % [String(run.chapter.id) if run.chapter != null else "", run.run_seed]
+	return Exhibit.map_key(run)
 
 
 ## 叫不出来的原因；空串 = 能叫。只看局面，界面在哪一屏由调用方管（战斗中没有入口）
@@ -68,7 +70,8 @@ static func open(run: RunState) -> ShopSession:
 	var node := merchant_node(run)
 	var rec: Dictionary = run.exhibit[KEY]
 	var moved := String(rec.get("map", "")) != map_key(run)
-	var session := run.events.open_private_shop(node, run.events.depth_at(run.current_node()))
+	var session := run.events.open_private_shop(node, run.events.depth_at(run.current_node()),
+		func(pool: Array[StringName], rng: RandomNumberGenerator, n: int) -> Array[ItemDef]: return Invest.pick(run, pool, rng, n))     # COLLECTOR-06：货色看铺子等级
 	if session == null:
 		return null
 	if moved:

@@ -54,19 +54,19 @@ min_danger = 1
 
 [sub_resource type="Resource" id="Resource_o0ite"]
 script = ExtResource("1_03a14")
-enemy = &"brazier_bearer"
-weight = 1.5
-node_types = Array[StringName]([&"elite"])
+enemy = &"white_elk"
+node_types = Array[StringName]([&"core"])
 
 [sub_resource type="Resource" id="Resource_hxrwx"]
 script = ExtResource("1_03a14")
-enemy = &"white_elk"
+enemy = &"frost_crown"
 node_types = Array[StringName]([&"core"])
 
 [sub_resource type="Resource" id="Resource_0cytu"]
 script = ExtResource("1_03a14")
-enemy = &"frost_crown"
-node_types = Array[StringName]([&"core"])
+enemy = &"brazier_bearer"
+weight = 1.5
+node_types = Array[StringName]([&"elite"])
 
 [sub_resource type="Resource" id="Resource_ahfwq"]
 script = ExtResource("2_j1iqi")

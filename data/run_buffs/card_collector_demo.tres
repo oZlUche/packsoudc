@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_e86ps"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_70t4s"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_evrh2"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_2ke7t"]
+
+[resource]
+script = ExtResource("4_2ke7t")
+id = &"card_collector_demo"
+display_name = "实物演示"
+display_names = {
+"en": "Live Demonstration"
+}
+tags = Array[StringName]([&"card_collector_demo"])

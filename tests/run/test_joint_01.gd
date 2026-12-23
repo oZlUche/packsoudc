@@ -242,6 +242,17 @@ static func run_gate(t: TestCase) -> void:
 	t.check(JointNotes.reachable(m, ["thunder_ridge"]), "开放了：办得成")
 
 
+static func run_cart(t: TestCase) -> void:
+	t.begin("JOINT-01 · 后勤的【回程车】不改联合委托")
+	var m := _meta(4, 100)
+	m.commissions.notes["note_1"] = JointNotes.note_of("road_width")
+	var plain := JointNotes.note_of("road_width")
+	plain.erase("partner")
+	m.commissions.notes["note_2"] = plain
+	t.check(LogisticsDeals.can_cart(m, &"note_2"), "后勤一方的能改")
+	t.check(not LogisticsDeals.can_cart(m, &"note_1"), "两方合贴的不能改")
+
+
 static func run_swap(t: TestCase) -> void:
 	t.begin("JOINT-01 · 图上没有第二处休息点：回营能免费换一张普通纸条，没有奖励；读档还在；别的纸条换不了")
 	var f := _camp("split_lamp")

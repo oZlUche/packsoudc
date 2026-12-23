@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_jmtjy"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_xmigc"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_jv054"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_dulyf"]
+
+[resource]
+script = ExtResource("4_dulyf")
+id = &"card_merchant_regular"
+display_name = "熟客"
+display_names = {
+"en": "Known Customer"
+}
+tags = Array[StringName]([&"card_merchant_regular"])

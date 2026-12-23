@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_udqm5"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_hlx7x"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_jbm1f"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_yibkp"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_rnr7y"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_bh254"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_2xrre"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_wcb7u"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_36hyv"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_tkbvk"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_jljbk"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_mnhxd"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_h2mrl"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_gj62q"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_qyd5c"]
+
+[sub_resource type="Resource" id="Resource_kls3h"]
+script = ExtResource("4_yibkp")
+seconds = 2.4
+
+[sub_resource type="Resource" id="Resource_3es6x"]
+script = ExtResource("6_bh254")
+amount = 9.0
+
+[sub_resource type="Resource" id="Resource_2itq4"]
+script = ExtResource("8_wcb7u")
+damage_type = &"ice"
+stack_bonus_of = &"chill"
+stack_bonus_max = 10
+
+[sub_resource type="Resource" id="Resource_5s2ou"]
+script = ExtResource("9_36hyv")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_sfw1n"]
+script = ExtResource("3_jbm1f")
+trigger = SubResource("Resource_5s2ou")
+cadence = SubResource("Resource_kls3h")
+costs = Array[ExtResource("5_rnr7y")]([SubResource("Resource_3es6x")])
+effects = Array[ExtResource("7_2xrre")]([SubResource("Resource_2itq4")])
+
+[sub_resource type="Resource" id="Resource_iekai"]
+script = ExtResource("10_tkbvk")
+base_stats = {
+"damage": 40
+}
+rules = Array[ExtResource("3_jbm1f")]([SubResource("Resource_sfw1n")])
+
+[sub_resource type="Resource" id="Resource_1huk7"]
+script = ExtResource("15_qyd5c")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("14_gj62q")
+id = &"frost_wand"
+display_name = "霜杖"
+display_names = {
+"en": "Frost Wand"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_1huk7")
+rarity = 3
+weight = 3
+tags = Array[StringName]([&"weapon", &"melee", &"staff", &"magic", &"ice", &"no_random_source"])
+material = "wood"
+combat = SubResource("Resource_iekai")

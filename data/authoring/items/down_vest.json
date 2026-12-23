@@ -1,0 +1,44 @@
+{
+  "id": "down_vest",
+  "display_name": "雪绒背心",
+  "display_names": {
+    "en": "Down Vest"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 3,
+  "tags": [
+    "armor",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "max_armor": 70
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_battle_start",
+          "last": true
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "remove_status",
+            "buff_id": "chill",
+            "stacks": 3
+          }
+        ]
+      }
+    ]
+  }
+}

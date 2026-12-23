@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_2auq2"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_1pq76"]
+
+[sub_resource type="Resource" id="Resource_yocmj"]
+script = ExtResource("1_2auq2")
+key = &"open"
+text = "背了不少，我闻得到。"
+texts = {
+"en": "You carry plenty. I can smell it."
+}
+
+[sub_resource type="Resource" id="Resource_ehab3"]
+script = ExtResource("1_2auq2")
+key = &"status"
+text = "这点伤，背得动。"
+texts = {
+"en": "I can carry this."
+}
+
+[sub_resource type="Resource" id="Resource_6s570"]
+script = ExtResource("1_2auq2")
+key = &"reaction"
+text = "矿里不许点火！"
+texts = {
+"en": "No fire down here!"
+}
+
+[sub_resource type="Resource" id="Resource_tbhbf"]
+script = ExtResource("1_2auq2")
+key = &"armor_break"
+text = "皮破了，骨头还硬。"
+texts = {
+"en": "Skin's split. Bones hold."
+}
+
+[sub_resource type="Resource" id="Resource_ngp2x"]
+script = ExtResource("1_2auq2")
+key = &"hp_half"
+text = "越背越沉了。"
+texts = {
+"en": "It keeps getting heavier."
+}
+
+[sub_resource type="Resource" id="Resource_i5ywc"]
+script = ExtResource("1_2auq2")
+key = &"hp_low"
+text = "这回……谁来背我。"
+texts = {
+"en": "Who carries me... this time."
+}
+
+[sub_resource type="Resource" id="Resource_l4tw5"]
+script = ExtResource("1_2auq2")
+key = &"foe_low"
+text = "躺下吧，我背你出去。"
+texts = {
+"en": "Lie down. I'll carry you out."
+}
+
+[sub_resource type="Resource" id="Resource_sqhg0"]
+script = ExtResource("1_2auq2")
+key = &"win"
+text = "又一个，不沉。"
+texts = {
+"en": "One more. Not heavy."
+}
+
+[sub_resource type="Resource" id="Resource_mmyln"]
+script = ExtResource("1_2auq2")
+key = &"lose"
+text = "放我下来……"
+texts = {
+"en": "Put me down..."
+}
+
+[resource]
+script = ExtResource("2_1pq76")
+id = &"body_hauler"
+lines = Array[ExtResource("1_2auq2")]([SubResource("Resource_yocmj"), SubResource("Resource_ehab3"), SubResource("Resource_6s570"), SubResource("Resource_tbhbf"), SubResource("Resource_ngp2x"), SubResource("Resource_i5ywc"), SubResource("Resource_l4tw5"), SubResource("Resource_sqhg0"), SubResource("Resource_mmyln")])

@@ -1,0 +1,49 @@
+{
+  "id": "spring_wrench",
+  "display_name": "上弦扳手",
+  "display_names": {
+    "en": "Winding Wrench"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "01",
+    "01"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 16,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 3.0
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 7.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}
