@@ -248,6 +248,12 @@ func open(payload: Dictionary) -> void:
 			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.PASS_PROFIT) + "\n" + \
 				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why) if pass_why != "" else "")
 			buttons.add_child(_pass_btn)
+	# ESCAPE-BAG-01：扔逃生袋退出这一场（首领不给）；战前整理会改包里的东西，露不露每次刷新再问
+	_toss_btn = _button(EscapeBag.tx("key"), func(): open_escape_bag(), 14)
+	_toss_btn.name = "EscapeBagKey"
+	_toss_btn.tooltip_text = EscapeBag.tx("key_tip")
+	_toss_btn.visible = EscapeBag.offered(flow.run)
+	buttons.add_child(_toss_btn)
 	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
 	_steal_view = flow.steal_view()
 	if bool(_steal_view.get("shown", false)):
@@ -456,6 +462,8 @@ func smite(option: StringName) -> bool:
 
 ## 277 第 1 条：确认键 = 「开战」（灰着不接）
 func confirm_key(_space: bool) -> bool:
+	if _toss_shade != null:
+		return false
 	if _start_btn == null or _start_btn.disabled or not _start_btn.is_visible_in_tree():
 		return false
 	return start_battle()
@@ -601,6 +609,31 @@ func private_shop() -> String:
 
 func private_shop_button() -> Button:
 	return _shop_btn
+
+
+## ESCAPE-BAG-01：「抛包脱身」键与它的确认框
+var _toss_btn: Button = null
+var _toss_shade: ColorRect = null
+
+
+func open_escape_bag() -> bool:
+	if _toss_shade != null or not EscapeBag.offered(flow.run):
+		return false
+	_toss_shade = escape_bag_modal(close_escape_bag)
+	return true
+
+
+func escape() -> bool:
+	if _toss_shade == null:
+		return super()
+	close_escape_bag()
+	return true
+
+
+func close_escape_bag() -> void:
+	if _toss_shade != null:
+		_toss_shade.queue_free()
+		_toss_shade = null
 
 
 ## 136：按「溜走」。返回空串 = 溜了
@@ -794,6 +827,8 @@ func _refresh() -> void:
 		_colossus_note.text = StatsStrip.elite_intel(spec)
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
+	if _toss_btn != null:
+		_toss_btn.visible = EscapeBag.offered(flow.run)
 	var why := can_start()
 	_start_btn.disabled = why != ""
 	if _lane != null:

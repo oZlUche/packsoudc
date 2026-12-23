@@ -1,0 +1,68 @@
+{
+  "id": "coin_snatcher",
+  "lines": [
+    {
+      "key": "open",
+      "text": "借点零钱花花。",
+      "texts": {
+        "en": "Spare some change?"
+      }
+    },
+    {
+      "key": "status",
+      "text": "别、别脏了我的手！",
+      "texts": {
+        "en": "Not my hands!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么声音？钱袋响？",
+      "texts": {
+        "en": "That noise... was it a purse?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲不值钱，命值钱。",
+      "texts": {
+        "en": "Armor's cheap. I'm not."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还你一半行不行？",
+      "texts": {
+        "en": "What if I give half back?"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "都还你，都还你！",
+      "texts": {
+        "en": "Take it back, all of it!"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "别躺下，兜还没翻完。",
+      "texts": {
+        "en": "Stay up, I'm not done with your pockets."
+      }
+    },
+    {
+      "key": "win",
+      "text": "下回还来啊。",
+      "texts": {
+        "en": "Come again soon."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "钱……都在这儿了。",
+      "texts": {
+        "en": "That's... all of it."
+      }
+    }
+  ]
+}

@@ -132,6 +132,7 @@
       ]
     }
   },
+  "local_hunter": "sled_hound",
   "enemy_pool": "frozen_ford",
   "drop_rule": "standard",
   "carry_rule": "standard",

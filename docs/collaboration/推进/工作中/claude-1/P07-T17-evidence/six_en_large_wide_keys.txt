@@ -1,0 +1,25 @@
+CALL 开目录、切角色组、滚到中段 380
+OK   选单六行 ["earth.share_guard", "hunt.split_marks", "sun.carry", "brute.delay", "nature.graft", "skill.yield"]
+CALL 选单滚到底 207
+OK   skill.yield 开出原试题窗 Skill · give way when stamina is tight (practice)
+CALL skill.yield 改到达标的一组
+OK   skill.yield 打一场达标
+OK   skill.yield 退回选单原行，焦点在它的「去试试」
+OK   skill.yield 选单滚动 207/207
+OK   sun.carry 开出原试题窗 Sun · keep the day's share for the night (practice)
+CALL sun.carry 改到达标的一组
+OK   sun.carry 打一场达标
+OK   sun.carry 退回选单原行，焦点在它的「去试试」
+OK   sun.carry 选单滚动 122/122
+OK   nature.graft 开出原试题窗 Nature · keep or graft (practice)
+CALL nature.graft 改到达标的一组
+OK   nature.graft 打一场达标
+OK   nature.graft 退回选单原行，焦点在它的「去试试」
+OK   nature.graft 选单滚动 146/146
+OK   brute.delay 开出原试题窗 Brute · let a late hit have the held rage (practice)
+CALL brute.delay 改到达标的一组
+OK   brute.delay 打一场达标
+OK   brute.delay 退回选单原行，焦点在它的「去试试」
+OK   brute.delay 选单滚动 146/146
+OK   选单返回：目录原组、原滚动 380/380，焦点回「想试什么？」
+DONE en large wide keys fails 0 shots 19

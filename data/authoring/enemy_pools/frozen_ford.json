@@ -80,6 +80,13 @@
       "node_types": [
         "elite"
       ]
+    },
+    {
+      "enemy": "ice_listener",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

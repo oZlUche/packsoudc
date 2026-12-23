@@ -31,6 +31,9 @@ static func run_content(t: TestCase) -> void:
 		if res is EnemyDef:
 			for sig in (res as EnemyDef).signature:
 				made[sig] = true
+			for build in (res as EnemyDef).builds:     # HUNTER-02：只在某一档带着的（头犬牙）
+				for id in build.items:
+					made[id] = true
 	var ids: Array = db.all_ids()
 	Ids.sort(ids)
 	for id in ids:

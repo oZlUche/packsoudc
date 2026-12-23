@@ -134,6 +134,10 @@ func open(n: int, items: ItemDatabase, rules: MetaRules = null, tech_defs: Array
 func remove(n: int) -> void:
 	for p in [run_path(n), meta_path(n), repair_path(n)]:
 		AtomicFile.remove(p)     # 173：连同 .prev / .tmp
+	var gallery := "%s/%d/gallery" % [root, n]     # GALLERY-01：雕像另存的回放
+	if DirAccess.dir_exists_absolute(gallery):
+		for d in DirAccess.get_directories_at(gallery):
+			RunReplays.wipe(gallery.path_join(d))
 
 
 ## 老的单文件存档搬进第 1 位（第 1 位空着才搬）。返回搬了没有

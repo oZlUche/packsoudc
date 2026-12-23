@@ -40,6 +40,10 @@ signal encumbrance_changed(level: int)
 var run_seed: int = 0
 var locked_store := {}
 var store_enabled := false
+## SCENE-01：这一局路上的特殊事件（[RescueParcel] 或 [ShrineFire] 的账；空 = 没有）
+var scene: Dictionary = {}
+## 出发时要奉的神（只在选特殊事件那一刻用，不存）
+var starting_faith: StringName = &""
 var race := {}
 var library := {}
 ## HIDDEN-02 停摆夹层（[StillLoft]）；这一局没有为空
@@ -236,6 +240,9 @@ var faith_rerolls := 0
 var faith_skips := 0
 ## 396 第五节：万神院 50 —— 这一局能不能在神坛改信（一次）；能改成哪几位（万神院解锁了的）；改过没有
 var faith_convert := false
+## FACTION-05：万神院【静思】【复诵】到了没有（[StillPick]）
+var faith_still := false
+var faith_late := false
 var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
@@ -297,6 +304,11 @@ var theft_settlement: Dictionary = {}
 var andreus_ten: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
 var exhibit: Dictionary = {}
+## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
+var gallery: Dictionary = {}
+const GalleryLog := preload("res://core/meta/gallery_log.gd")
+## ESCAPE-BAG-01：逃生者的背袋这一趟的账（[EscapeBag]）。没带过就是空的，不写键
+var escape: Dictionary = {}
 ## COLLECTOR-05【一掷千金】这一场投几成（百分点）：战前屏按下「开战」时写，开打即清；不进存档
 var collector_throw := 0
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
@@ -566,6 +578,7 @@ func pick_spawn(id: int) -> bool:
 		MerchantRoute.offer(self)     # ROLE-MERCHANT-01：行商在废墟的第一张运输单
 		if store_enabled:
 			locked_store = LockedStore.offer(self)
+			RescueParcel.offer(self)     # SCENE-01
 		if library_enabled:
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
@@ -614,6 +627,7 @@ func step_to(id: int, passing := false) -> bool:
 	magus_lamp_destination = not passing and id == magus_lamp_node
 	LockedStore.departing(self,locked_store,id,passing)
 	var before := travel.distance
+	EscapeBag.depart(self)
 	var ok := travel.step_to(id)
 	if ok:
 		star_core.distance.travel(travel.distance - before)
@@ -688,6 +702,7 @@ func _arrived_again(id: int) -> void:
 
 
 func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
+	EscapeBag.entered(self, intent, fresh)
 	if character_id == &"collector":
 		preload("res://core/run/roles/collector_exhibit.gd").arrive(self, intent)
 	if character_id == &"brutus":
@@ -942,6 +957,19 @@ func extract_after_boss() -> bool:
 		return false
 	_abandon_sessions()
 	_set_phase(Phase.EXTRACTED, &"negotiated" if core_negotiated and not boss_cleared else &"boss")
+	return true
+
+
+## ESCAPE-BAG-01：扔掉逃生袋直接离章 —— 人不在撤离点上，付 [param exit_id] 那个撤离点的原价，照撤离结算。付不起 / 已经关了返回 false
+func leave_by_bag(exit_id: int) -> bool:
+	var node := map.get_node(exit_id) if map != null and map.has_node(exit_id) else null
+	if phase != Phase.ON_MAP or not OneWayExits._usable_extract(self, node):
+		return false
+	var fee := PaidExtracts.fee_of(node)
+	if fee > 0 and not wallet.spend(fee, &"extract"):
+		return false
+	_abandon_sessions()
+	_set_phase(Phase.EXTRACTED, &"extract")
 	return true
 
 
@@ -1939,6 +1967,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 		var saved_state: Variant = row.get("state", null)
 		if saved_state is Dictionary:
 			inst.state = (saved_state as Dictionary).duplicate(true)
+			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
@@ -2159,6 +2188,8 @@ func _read_faith_access(raw: Variant) -> void:
 	faith_rerolls = maxi(0, int(fa.get("rerolls", 0)))
 	faith_skips = maxi(0, int(fa.get("skips", 0)))
 	faith_convert = bool(fa.get("convert", false))
+	faith_still = bool(fa.get("still", false))
+	faith_late = bool(fa.get("late", false))
 	faith_temples.clear()
 	for g in fa.get("temples", []):
 		faith_temples.append(StringName(String(g)))
@@ -2172,6 +2203,7 @@ func _wire_events() -> void:
 	events.battle_retreated.connect(func(_n: MapNode): LockedStore.cancel(self,locked_store))
 	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool):
 		LockedStore.cancel(self,locked_store)
+		escape.erase("leaving")     # ESCAPE-BAG-01：被赶回去的这一步不算带着走过
 		library_destination = -1
 		rack_destination = false
 		station_destination = false
@@ -2224,6 +2256,7 @@ func _wire_events() -> void:
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
 	hooks.register(&"bracket", func() -> int: return hunters.bracket() if hunters != null else -1)
 	hooks.register(&"relocate", relocate)
+	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
 	hooks.register(&"unique_owned", func(id: StringName) -> bool: return UniqueItems.owned(id, meta, self))     # 305：寂灭献祭查遍本局
@@ -2241,6 +2274,7 @@ func _wire_events() -> void:
 				push_error("投射材料清单与战前不符，未扣除物品")
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
+			GalleryLog.on_battle(self, r, won)
 		if character_id == GamblerTable.CHARACTER:
 			GamblerTable.on_battle(self, r)
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
@@ -2365,7 +2399,7 @@ func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName): CollectorWealth.record(self, delta, r))     # COLLECTOR-05 消费账本
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
-		if r == &"bet":
+		if r == &"bet" or (r == FoePrepare.SNATCHED and delta < 0):
 			return     # 赌桌上来回的钱不算赚到、花掉
 		if delta > 0:
 			faith_power.credit(&"earn_money", {"amount": delta})
@@ -2660,7 +2694,7 @@ func to_dict() -> Dictionary:
 		"skills": skills.to_dict(),
 		"faith_selection": {"selected_id": String(selected_faith)},     # 信仰重构 A：只存选择，有效信仰读档后由棋盘重建
 		"faith_access": {"enabled": faith_enabled, "bless": faith_bless, "xp_bonus": faith_xp_bonus, "opening_extra": opening_extra_choice,
-			"rerolls": faith_rerolls, "skips": faith_skips, "convert": faith_convert,
+			"rerolls": faith_rerolls, "skips": faith_skips, "convert": faith_convert, "still": faith_still, "late": faith_late,
 			"temples": faith_temples.map(func(g: StringName) -> String: return String(g)), "converted": faith_converted},     # 377：只加带默认值的字段，不升版
 		"faith_power": faith_power.to_dict(),     # 372：经验值在局内成长模块里（`modules.level`）；这里只剩没装模块时的后备池
 		"faith_history": faith_power.history_to_array(),     # 104
@@ -2690,8 +2724,12 @@ func to_dict() -> Dictionary:
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
+	if not gallery.is_empty():
+		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
+	if not escape.is_empty():
+		out["escape_bag"] = escape.duplicate(true)     # ESCAPE-BAG-01
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
 	if not earth_events.is_empty():
@@ -2760,6 +2798,8 @@ func to_dict() -> Dictionary:
 		out["clock_vent"] = [clock_vent_node, clock_vent_core, 1 if clock_vent_used else 0]
 	if not store_data.is_empty():
 		out["locked_store"] = store_data
+	if not scene.is_empty():
+		out["scene"] = scene.duplicate(true)     # SCENE-01
 	if magus_lamp_node >= 0 and not is_over() and not boss_cleared:
 		if magus_lamp_destination:
 			out["magus_lamp_destination"] = true
@@ -3217,7 +3257,12 @@ static func from_dict(
 		P07AndreusTen.start(s)     # LIVE-ANDREUS-01：旧接法时的无信存档只读回牌号，十牌从空记录接手（不搬旧暗记）
 	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
+	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
+	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01
+	for f: Dictionary in s.gallery.get("fights", []):     # 秒数是小数：整秒读回来别变成整数
+		if f.has("sec"):
+			f["sec"] = float(f["sec"])
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true
@@ -3246,6 +3291,8 @@ static func from_dict(
 		if not s.library.is_empty() and (dest is int or dest is float) and dest == s.travel.current_id and int(dest) in s.library.nodes:
 			s.library_destination = int(dest)
 	s.locked_store = LockedStore.read(s,d)
+	if d.has("scene"):
+		s.scene = RescueParcel.read(s, d["scene"])     # SCENE-01
 	if d.has("loft"):
 		s.loft = StillLoft.read(s, d.loft)
 	if d.has("ice_road"):

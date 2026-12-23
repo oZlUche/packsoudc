@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_ebg2w"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_vv8w2"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_6tfdc"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_ehjlp"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_rk8ee"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_rk7nu"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_f6arh"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_uef05"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="9_0nht3"]
+
+[sub_resource type="Resource" id="Resource_yh77a"]
+script = ExtResource("1_ebg2w")
+stat = &"haste"
+mode = 1
+amount = 25.0
+
+[sub_resource type="Resource" id="Resource_v2mxy"]
+script = ExtResource("3_6tfdc")
+grant_cells = Array[Vector2i]([Vector2i(-1, 0), Vector2i(1, 0)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_mods = Array[ExtResource("1_ebg2w")]([SubResource("Resource_yh77a")])
+grant_need = "same_tempo"
+
+[sub_resource type="Resource" id="Resource_kwa8t"]
+script = ExtResource("8_uef05")
+
+[resource]
+script = ExtResource("7_f6arh")
+id = &"tuning_fork"
+display_name = "音叉"
+display_names = {
+"en": "Tuning Fork"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_kwa8t")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "metal"
+adjacency = SubResource("Resource_v2mxy")

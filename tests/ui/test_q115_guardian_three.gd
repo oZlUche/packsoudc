@@ -17,7 +17,8 @@ static func frame_guard(t: TestCase, root: Window) -> void:
 
 static func _trip(t: TestCase, game, mode: String) -> int:
 	var f: GameFlow = game.flow
-	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子：后来才进随机池的道具先拿掉
+	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子：后来才进随机池的道具和敌人先拿掉
+	preload("res://tests/run/p04_formal.gd").hold_later_enemies(f.enemies)
 	f.meta.core_clears.append(&"free_mode")
 	var setup = game.base()
 	for i in setup._chapters.size():

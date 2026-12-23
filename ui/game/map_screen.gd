@@ -119,6 +119,8 @@ func open(payload: Dictionary) -> void:
 
 
 var _trade_button: Button
+## SCENE-01：求援点、安全点、失火的神坛上的那一颗键（和商队的键同一个位置：这几样不会在同一局）
+var _scene_button: Button = null
 var _station_button: Button
 
 
@@ -128,6 +130,7 @@ func _init_caravan() -> void:
 	_view.library = _run.library
 	_view.race_run = weakref(_run)
 	_view.caravan_clock = _run.travel.clock
+	_init_scene()
 	for node: MapNode in _run.map.nodes.values():
 		if node.content.has("caravan_until"):
 			_trade_button = _button(UiText.pick({"zh":"与商队交易", "en":"Trade with caravan"}), trade_caravan, 20)
@@ -261,6 +264,8 @@ func _sync_station() -> void:
 				tags[two[0]] = MerchantRoute.tx("dest_near")
 				tags[two[1]] = MerchantRoute.tx("dest_far")
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
+		tags.merge(RescueParcel.labels(_run))     # SCENE-01
+		tags.merge(ShrineFire.labels(_run))
 		if not _run.loft.is_empty():     # HIDDEN-02
 			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))
 			if loft_tag != "":
@@ -928,6 +933,7 @@ func _process(_delta: float) -> void:
 			_magus_lamp_button.visible = _magus_lamp_ready()
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
+	_sync_scene()
 	if _run != null and not _run.loft.is_empty():
 		_sync_loft()
 	if _run != null and not _run.ice_road.is_empty():
@@ -989,6 +995,67 @@ func _trade_ready() -> bool:
 	return _map_available() and CaravanStop.can_trade(_run.events, _run.current_node())
 
 
+func _init_scene() -> void:
+	if _run.scene.is_empty() or _scene_button != null:
+		return
+	_scene_button = _button("", scene_act, 20)
+	_scene_button.name = "SceneKey"
+	add_child(_scene_button)
+	_scene_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_scene_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_scene_button.offset_top = -130
+	_scene_button.offset_bottom = -76
+	_scene_button.hide()
+
+
+func _sync_scene() -> void:
+	if _scene_button == null:
+		return
+	var act := RescueParcel.action(_run)
+	_scene_button.visible = _map_available() and (act != "" or ShrineFire.ready(_run))
+	if not _scene_button.visible:
+		return
+	var text := ShrineFire.tx("key")
+	if act == "take":
+		text = RescueParcel.tx("take")
+	elif act == "give":
+		text = RescueParcel.tx("give") % RescueParcel.item_name(_run)
+	if _scene_button.text != text:
+		_scene_button.text = text
+
+
+## SCENE-01：按下那一颗键：接包裹、交包裹，或打开失火的神坛的取舍框
+func scene_act() -> bool:
+	if not _map_available():
+		return false
+	var act := RescueParcel.action(_run)
+	if act != "":
+		var why := flow.rescue_step()
+		if why != "":
+			say(why)
+			return false
+		if act == "take":
+			say(RescueParcel.tx("took"))
+		_sync_station()
+		return true
+	if not ShrineFire.ready(_run):
+		return false
+	_confirm = _shade(0.7, true)
+	_confirm.name = "ShrineFire"
+	var panel := _modal_panel(ShrineFire.tx("title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var box := ShrineFireBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(cancel_extract)
+	box.chosen.connect(func(line: String) -> void:
+		cancel_extract()
+		if line != "":
+			say(line)
+		_sync_station()
+		_maybe_level_pick.call_deferred())     # 改信拿掉的牌接着补选
+	return true
+
+
 func _map_available() -> bool:
 	if not is_inside_tree() or flow.screen != GameFlow.Screen.MAP or flow.run != _run or _run.phase != RunState.Phase.ON_MAP:
 		return false
@@ -996,6 +1063,24 @@ func _map_available() -> bool:
 		return false
 	if _run.pending_loot != null or _level_pick != null or _arrival_pick != null or revealing() or walking() or _view.settling() or ground_warn_open():
 		return false
+	return true
+
+
+## ESCAPE-BAG-01：地图上的「抛包」—— 列出会失去什么、能换什么；扔成了留在地图上（离章就去结算）
+func open_escape_bag() -> bool:
+	if not _map_available() or not EscapeBag.offered(_run):
+		return false
+	_confirm = _shade(0.7, true)
+	_confirm.name = "EscapeBag"
+	var panel := _modal_panel(EscapeBag.tx("title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var box := EscapeBagBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(cancel_extract)
+	box.thrown.connect(func(line: String) -> void:
+		cancel_extract()
+		if line != "":
+			say(line))
 	return true
 
 
@@ -1740,6 +1825,9 @@ func _adopt() -> void:
 	var lvm := _run.modules.get(LevelModule.ID) as LevelModule
 	if lvm != null:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
+		lvm.still_returned.connect(func(cid: StringName):     # FACTION-05：静思的牌出不了，退回跳过
+			var bd := _run.buff_defs.get(cid, null) as RunBuffDef
+			_hud_host.notice(UiText.t("still.back") % (Names.of(bd) if bd != null else String(cid)), false))
 		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
 		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
 	var belt := _run.modules.get(BeltModule.ID) as BeltModule
@@ -2568,6 +2656,8 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
 	elif _run.character_id == &"collector":
 		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
+	if EscapeBag.context(_run) == EscapeBag.MAP and EscapeBag.offered(_run):     # ESCAPE-BAG-01：带够了步数、现在扔有用才露出来
+		_role_button(EscapeBag.tx("key_map"), open_escape_bag, EscapeBag.tx("key_tip")).name = "EscapeBagKey"
 
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:
