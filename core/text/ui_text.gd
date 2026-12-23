@@ -2149,6 +2149,7 @@ const TEXT := {
 	"cost.consume_opp": {"zh": "消耗对手 %d 层%s", "en": "consume %d of the opponent's %s"},
 	"cost.chance": {"zh": "%d%% 几率", "en": "%d%% chance"},
 	"cost.every_nth": {"zh": "每第 %d 次才生效", "en": "only once every %d times"},
+	"gloss.every_nth_fire": {"zh": "每出手 %d 次", "en": "every %d uses"},
 	"cost.res_min_pct": {"zh": "不低于 %d%%", "en": "at least %d%%"},
 	"cost.res_max_pct": {"zh": "不高于 %d%%", "en": "at most %d%%"},
 	"cost.res_min_abs": {"zh": "不低于 %s 点", "en": "at least %s"},
@@ -2350,7 +2351,10 @@ const TEXT := {
 	"tip.adj_and_sep": {"zh": "", "en": " "},     # joins tags that must all match
 	"tip.adj_or_sep": {"zh": "、", "en": " or "},     # joins tags where any one matches
 	"tip.adj_added": {"zh": "附加：%s", "en": "Adds: %s"},
+	"tip.clear_above": {"zh": "头顶一格空着才亮", "en": "Lit only while the cell above is empty"},     # MAP04-D 矿灯
+	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
+	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.adj_next_to": {"zh": "挨着%s时", "en": "Next to %s:"},
 	"tip.adj_per_next": {"zh": "每挨着一件%s", "en": "Per adjacent %s:"},
 	"tip.adj_feed": {"zh": "装进%s：\n%s", "en": "In %s:\n%s"},
@@ -2508,6 +2512,7 @@ const TEXT := {
 	"smithy.group_shield": {"zh": "盾", "en": "Shields"},
 	"smithy.group_armor": {"zh": "护甲", "en": "Armour"},
 	"smithy.group_part": {"zh": "零件", "en": "Parts"},
+	"smithy.group_trinket": {"zh": "饰物", "en": "Trinkets"},     # MAP04-D
 	"smithy.group_smelt": {"zh": "冶炼", "en": "Smelting"},
 	"smithy.group_fletch": {"zh": "补箭", "en": "Arrows"},     # 453
 	# P05-4 单槽刷新

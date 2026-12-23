@@ -120,6 +120,10 @@ static func _expected_no_random() -> Array[String]:
 	out.append("slit_shield")
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
+	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
+	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# MAP04-D：矿灯只从铁匠铺来
+	out.append("miners_lamp")
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down"])
 	return out
@@ -154,7 +158,12 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
 const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
-const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"]}
+## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
+const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore"],
+	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
+	"res://data/authoring/base_rules/canteen.json": ["glowcap"]}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

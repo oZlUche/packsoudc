@@ -104,6 +104,7 @@ chapter_events = {
 economy_rules = &"standard"
 order = 6
 requires_unlock = &"prologue2_done"
+local_items = Array[StringName]([&"glowcap", &"mycelium_cord", &"rootsilver_ore"])
 main_role = &"stage"
 main_successor = &"frozen_ford"
 boss_ticket = &"ticket_elite"

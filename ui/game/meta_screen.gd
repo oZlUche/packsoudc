@@ -973,7 +973,7 @@ func show_forge_pick(id: StringName) -> Control:
 		tray.name = "Tray_" + key.replace(":", "_")
 		col.add_child(tray)
 	var out := flow.items.get_def(r.output)
-	var name_ := Names.pick(r.display_names, r.display_name) if r.display_name != "" else (Names.of(out) if out != null else String(r.output))
+	var name_ := r.shown_name(out)
 	var keys: Array = [[UiText.t("smithy.forge"), confirm_forge_pick, true], [UiText.t("hand_in.fill"), fill_forge_pick, false],
 		[UiText.t("hand_in.cancel"), close_forge_pick, false]]
 	_stone_notice(&"", col, name_, keys)

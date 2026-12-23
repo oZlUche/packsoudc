@@ -76,6 +76,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		if Showcase.shown(board, item):     # ROLE-COLLECTOR-01：展示柜里的是展品，不参战
 			continue
+		if not ClearAbove.lit(board, item):     # MAP04-D：矿灯头顶被占就熄，不参战
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -480,6 +482,8 @@ static func _apply_adjacency(
 			var receivers := _lit_neighbors(
 				board, holder, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, active_faith
 			)
+			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
+				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
 			for other in receivers:
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
@@ -714,7 +718,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":
@@ -725,6 +729,18 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## HOUR-ITEM-01：[member AdjacencyProfile.grant_limit] —— 从点亮的邻居里按标记格的先后挑前 [param limit] 件（同一件占几格按它最先出现的那格算）
+static func _first_by_cells(board: GridInventory, holder: ItemInstance, marker_cells: Array[Vector2i], lit: Array[int], limit: int) -> Array[int]:
+	var out: Array[int] = []
+	for cell in holder.absolute_cells(marker_cells):
+		var other := board.cell_uid(cell)
+		if lit.has(other) and not out.has(other):
+			out.append(other)
+			if out.size() >= limit:
+				break
+	return out
 
 
 ## P04-4（Q66/67，测试配置）：规则里带 [CallItem] 的件，调用占着它原点左边一格的那件参战物（不是它自己）。

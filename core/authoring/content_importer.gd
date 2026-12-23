@@ -958,6 +958,10 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
 		elif not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
 			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件：%s 不是" % def.output)
+	if def.output_count < 1:     # MAP04-D
+		report.error("output_count", "一次至少出 1 件")
+	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
+		report.error("output_count", "一次出好几件只给冶炼（打出来的武器、饰物一次一件）")
 	if def.inputs.is_empty() and def.slots().is_empty():
 		report.error("inputs", "配方至少要一样素材")
 	for key in def.inputs:
@@ -1015,7 +1019,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component"]     # MAP03-D：零件（避雷针）也能打
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -3233,6 +3237,12 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 	for i in def.characters.size():
 		if not ctx.characters.is_empty() and not ctx.characters.has(def.characters[i]):
 			report.error("characters[%d]" % i, "找不到角色 '%s'（已知：%s）" % [def.characters[i], ", ".join(ctx.characters.keys())])
+	for i in def.local_items.size():     # HOUR-ITEM-01：章节特产得存在、得标「不进随机来源」（没标的本来就到处出，写这里没意义）
+		var lid := def.local_items[i]
+		if not ctx.items.is_empty() and not ctx.items.has(lid):
+			report.error("local_items[%d]" % i, "找不到道具 '%s'" % lid)
+		elif ctx.items.has(lid) and not (ctx.items[lid] as ItemDef).is_no_random_source():
+			report.error("local_items[%d]" % i, "'%s' 没标 no_random_source，本来就进所有随机来源" % lid)
 	# 088：开局发的特殊道具得存在、得是特殊道具
 	for i in def.starting_belt.size():
 		check_belt_ref(def.starting_belt[i], "starting_belt[%d]" % i, ctx, report)
