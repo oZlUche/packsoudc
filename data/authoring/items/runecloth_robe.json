@@ -1,0 +1,39 @@
+{
+  "id": "runecloth_robe",
+  "display_name": "符线长袍",
+  "display_names": {
+    "en": "Runecloth Robe"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 2,
+  "tags": [
+    "armor"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "max_armor": 145
+    }
+  },
+  "weapon_auras": [
+    {
+      "who": "arcane",
+      "mods": [
+        {
+          "stat": "haste",
+          "mode": "MULT",
+          "amount": 15
+        }
+      ]
+    }
+  ]
+}

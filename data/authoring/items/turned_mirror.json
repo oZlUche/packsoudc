@@ -1,0 +1,22 @@
+{
+  "id": "turned_mirror",
+  "display_name": "反面镜",
+  "display_names": {
+    "en": "Turned Mirror"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "weight": 4,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "gem"
+}

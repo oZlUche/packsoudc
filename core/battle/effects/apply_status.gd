@@ -23,6 +23,9 @@ func apply(ctx: RuleContext) -> void:
 ## （施加方 = 本规则的主人）、跑 on_apply；叠满了只刷新时长的那一下只发一条 delta 0 的 status_stacked（185 补充一：回放的计时环）。[ConvertStatus] 也走这里
 ## 175 补充一 / 三：状态本身是印（中毒、流血、灼……）就先问 [method ReactionResolver.before_status] —— 引发了反应，只叠扣掉 N 层后的余量
 static func give(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: int) -> int:
+	if def != null and def.is_debuff and not who.is_immune(def.id) and not who.has_element_aura(def.element) and RuleBreakers.turns(ctx, who):
+		RuleBreakers.turn(ctx, who, func(back: RuleContext, foe: CombatantRuntime) -> void: give(back, foe, def, n))     # UNIQUE-02 反面镜
+		return 0
 	if def != null and not who.is_immune(def.id) and not who.has_element_aura(def.element) and ClockVent.intercepts(ctx, who, def):
 		return ClockVent.apply_request(ctx, who, def, n)
 	return give_now(ctx, who, def, n)

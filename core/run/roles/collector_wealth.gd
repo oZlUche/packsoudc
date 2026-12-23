@@ -138,7 +138,8 @@ static func summary(run: RunState, pct: int) -> String:
 ## 这一场已经付掉的雇佣费
 static func _hired(run: RunState) -> int:
 	const Shop := preload("res://core/run/roles/private_shop.gd")
-	return int(Shop.PRICES[Shop.ESCORT]) if Shop.escort_booked(run) else 0
+	var escort := int(Shop.PRICES[Shop.ESCORT]) if Shop.escort_booked(run) else 0
+	return escort + Shop.shooters(run) * int(Shop.PRICES[Shop.BOUNTY])     # COLLECTOR-08 射手
 
 
 ## 选牌页接在牌面后面的一句：【身价】写现在哪几张牌会受益，【千金散尽】写已经花了多少

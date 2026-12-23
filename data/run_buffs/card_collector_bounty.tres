@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_4tiga"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_kt5rd"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_44hra"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_ch2oj"]
+
+[resource]
+script = ExtResource("4_ch2oj")
+id = &"card_collector_bounty"
+display_name = "悬赏令"
+display_names = {
+"en": "Bounty Order"
+}
+tags = Array[StringName]([&"card_collector_bounty"])
