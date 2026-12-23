@@ -9,7 +9,7 @@
 > | [MAP05-C](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-c) | 三种普通敌人 | fix-01 | `collab/map05-c-r1` | 已指定，待开工 |
 > | [MAP05-D](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-d) | 两名首领 | claude-2 | `collab/map05-d-r1` | 已指定，待开工 |
 > | [MAP05-E](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-e) | 材料与手炉 | fix-05 | `collab/map05-e-r1` | 已认领，开发中（12-23 19:12 UTC） |
-> | [MAP05-F](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-f) | 三则事件 | fix-06 | `collab/map05-f-r1` | 已接手，开工中 |
+> | [MAP05-F](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-f) | 三则事件 | fix-06 | `collab/map05-f-r1` | 已接手，待合并 |
 >
 > 全稿都已接手。
 
