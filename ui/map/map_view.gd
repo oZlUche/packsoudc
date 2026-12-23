@@ -1069,7 +1069,7 @@ func caravan_label(n: MapNode) -> String:
 	if caravan_clock == null or not n.content.has("caravan_until") or not CaravanStop.ordinary(n):
 		return ""
 	var left := CaravanStop.time_left(n, caravan_clock)
-	return UiText.pick({"zh":"商队 · 剩 %d 行动点", "en":"Caravan · %d AP left"}) % left if left > 0 else ""
+	return UiText.pick({"zh":"商队 · 剩 %d 步", "en":"Caravan · %d steps left"}) % left if left > 0 else ""
 
 
 func eve_label(n: MapNode) -> String:
@@ -1079,7 +1079,7 @@ func eve_label(n: MapNode) -> String:
 	var names: Dictionary = DisasterEve.MATERIALS.get(n.content.eve.get("item"), {})
 	if names.is_empty():
 		return ""
-	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 行动点", "en":"Disaster Eve · Win %s · %d AP left"}) % [UiText.pick(names), left]
+	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 步", "en":"Disaster Eve · Win %s · %d steps left"}) % [UiText.pick(names), left]
 
 
 func _draw_node(n: MapNode, p: Vector2) -> void:

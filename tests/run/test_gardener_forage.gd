@@ -121,7 +121,7 @@ static func run_pool_fallback(t: TestCase) -> void:
 		for tag in c.items.get_def(id).tags:
 			if not ex.has(tag):
 				ex.append(tag)
-	var fresh: Array[StringName] = []     # 换新数组：浅拷贝和缓存里的标准规则共用同一个数组，原地改会污染之后的套件
+	var fresh: Array[StringName] = []     # 浅拷贝的规则和原件共用这个数组：换新的，别改到缓存里的标准规则
 	fresh.assign(ex)
 	narrow.exclude_tags = fresh
 	t.eq(F.local_pool(narrow, c.items).size(), 0, "【构造】排除全部作物标签：当地池空")

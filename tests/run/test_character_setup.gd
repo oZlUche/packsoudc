@@ -244,8 +244,6 @@ static func frame_playtest_roster(t: TestCase, root: Window) -> void:
 	t.check(not roster.is_empty(), "已加载角色")
 	for profile in [&"", SliceProfile.SLICE]:
 		for ch in roster:
-			if ch.id == &"gardener":
-				continue     # ROLE-06：园丁要开苗圃并首次播种才解锁，测试版也不例外（test_gardener_foraging_path 另验）
 			_playtest_depart(t, root, profile, ch.id)
 
 
@@ -267,11 +265,7 @@ static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id:
 	flow.use_slot(1)
 	var chapter := flow.chapter_of(&"slice_ruins" if profile == SliceProfile.SLICE else &"free_mode")
 	var label := "%s / %s" % [chapter.id, id]
-	var expect: Array[CharacterDef] = []
-	for c in flow.characters:
-		if c.id != &"gardener":
-			expect.append(c)
-	t.eq(flow.characters_for(chapter), expect, label + " 空档已开放全部角色（园丁除外）")
+	t.eq(flow.characters_for(chapter), flow.characters, label + " 空档已开放全部角色")
 	t.check(not flow.tutorial_allows(chapter), label + " 不解锁地图")
 	t.check(flow.start_new_game(), label + " 新建存档")
 	t.eq(flow.run.character_id, &"brutus", label + " 序章角色不变")
@@ -284,7 +278,7 @@ static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id:
 	flow.new_run()
 	var setup = game.base()
 	t.eq(setup.chapter(), chapter, label + " 进入选人页")
-	t.eq(setup._characters, expect, label + " 选人名单完整（园丁除外）")
+	t.eq(setup._characters, flow.characters, label + " 选人名单完整")
 	t.is_null(setup._char_box.find_child("RosterNote", false, false), label + " 不显示限选提示")
 	var index: int = setup._characters.find(flow.character_of(id))
 	t.check(index >= 0, label + " 有角色按钮")
