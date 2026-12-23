@@ -48,6 +48,8 @@ var ignore_reduction: int = 0
 var ignore_block: bool = false
 ## GEAR-01：这一下整个无视格挡（和庇护，同 388）—— 蟹钳剪的第三下。进伤害事件，战报写得出来
 var pierce_block: bool = false
+## ARMOR-01：这一下实际由哪面盾挡（0 = 平时最高的那层）
+var block_by: int = 0
 ## 396 技巧之神【识破】：无视几点固定减伤（定点）—— 先抵受伤前的固定减伤，剩下的抵格挡
 var ignore_flat: int = 0
 ## SKILL-HUNDRED-01【百器】的缠手、碰撞：只让格挡（庇护）少算几点（定点），不碰别的减伤

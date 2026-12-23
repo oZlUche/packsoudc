@@ -1,0 +1,18 @@
+{
+  "id": "pantheon_pilgrim_book",
+  "display_name": "巡礼册",
+  "display_names": {
+    "en": "Pilgrim Book"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "commission"
+  ],
+  "material": "cloth"
+}

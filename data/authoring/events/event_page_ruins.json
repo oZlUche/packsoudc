@@ -1,0 +1,31 @@
+{
+  "id": "event_page_ruins",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「第一天。路标都还在，字也认得。有个孩子问我这条路通到哪儿，我说通到头。」",
+  "texts": {
+    "en": "\"Day one. The signposts are all standing, and I can still read them. A child asked me where this road goes. To the end, I said.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "event_page_ruins"
+        }
+      ]
+    },
+    {
+      "label": "放回原处",
+      "labels": {
+        "en": "Put it back"
+      }
+    }
+  ]
+}

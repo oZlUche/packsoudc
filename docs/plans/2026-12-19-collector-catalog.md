@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [COLLECTOR-02](../collaboration/推进/发布/2026-12-23-内容第四批.md#collector-02) | 开幕献礼与图录Ⅰ，即 01 到 12 | fix-02 | `collab/collector-02-r1` | 已入 main #3052 |
-> | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 图录Ⅱ、Ⅲ，即 13 到 24 | claude-2 | `collab/collector-08-r1` | 已指定，待开工 |
+> | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 图录Ⅱ、Ⅲ，即 13 到 24 | claude-2 | `collab/collector-08-r1` | 已交件，待合 |
 >
 > 全稿都已接手。
 

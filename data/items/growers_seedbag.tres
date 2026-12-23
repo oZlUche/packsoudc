@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_chi7t"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0icop"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_tbxb0"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_6m5ro"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_eno15"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_bw5y1"]
+
+[sub_resource type="Resource" id="Resource_xxcqn"]
+script = ExtResource("6_bw5y1")
+
+[resource]
+script = ExtResource("5_eno15")
+id = &"growers_seedbag"
+display_name = "种袋"
+display_names = {
+"en": "Seed Bag"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_xxcqn")
+tags = Array[StringName]([&"commission"])
+material = "cloth"

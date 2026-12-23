@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_8yieh"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_8p5e3"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_pyvxc"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_6qot8"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_rv4kn"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="6_o68cm"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_oync5"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_kc12u"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="9_5nlro"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_c8b2n"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_d6dae"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_4fdve"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_ouw4m"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_dt852"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_l50bq"]
+
+[sub_resource type="Resource" id="Resource_u1u4r"]
+script = ExtResource("4_6qot8")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_yb6pr"]
+script = ExtResource("6_o68cm")
+n = 5
+
+[sub_resource type="Resource" id="Resource_l5wl2"]
+script = ExtResource("8_kc12u")
+amount = 12.0
+
+[sub_resource type="Resource" id="Resource_hja15"]
+script = ExtResource("9_5nlro")
+blocked_only = true
+
+[sub_resource type="Resource" id="Resource_0tyy3"]
+script = ExtResource("3_pyvxc")
+trigger = SubResource("Resource_hja15")
+cadence = SubResource("Resource_u1u4r")
+costs = Array[ExtResource("5_rv4kn")]([SubResource("Resource_yb6pr")])
+effects = Array[ExtResource("7_oync5")]([SubResource("Resource_l5wl2")])
+
+[sub_resource type="Resource" id="Resource_idts6"]
+script = ExtResource("10_c8b2n")
+base_stats = {
+"block": 6
+}
+rules = Array[ExtResource("3_pyvxc")]([SubResource("Resource_0tyy3")])
+
+[sub_resource type="Resource" id="Resource_s0yfb"]
+script = ExtResource("14_dt852")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("13_ouw4m")
+id = &"mirror_shield"
+display_name = "镜面盾"
+display_names = {
+"en": "Mirror Shield"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_s0yfb")
+rarity = 3
+weight = 5
+tags = Array[StringName]([&"shield", &"magic"])
+material = "gem"
+combat = SubResource("Resource_idts6")

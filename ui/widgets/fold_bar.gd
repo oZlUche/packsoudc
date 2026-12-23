@@ -7,6 +7,7 @@ extends MarginContainer
 signal toggled(open: bool)
 
 const HEAD_H := 96.0     # 作者 12-03：折叠横条加高（原 64 → 76）；12-10 再加高到 96，上下多留些地方
+const HEAD_H_TIGHT := 80.0     # FACTION-01：第一屏有四条时收矮，展开角色那条才不出屏
 const ARROW := 22.0
 ## 木牌头与展开内容之间
 const BODY_GAP := 4
@@ -50,6 +51,10 @@ func setup(p_id: StringName, p_body: Control) -> FoldBar:
 	body.visible = false
 	col.add_child(body)
 	return self
+
+
+func set_head_h(px: float) -> void:
+	head.custom_minimum_size.y = px
 
 
 func _on_head_input(event: InputEvent) -> void:
