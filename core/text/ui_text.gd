@@ -3570,7 +3570,7 @@ const TEXT := {
 	"spec.pilgrim_row": {"zh": "留着的赐福", "en": "Saved blessing"},
 	"spec.pilgrim_lost": {"zh": "不在背包里", "en": "not in pack"},
 	"spec.pilgrim_tip": {"zh": "到下一座神坛领", "en": "Claim it at the next altar"},
-	"act.loan": {"zh": "这一趟借来的", "en": "On loan for this run"},
+	"act.on_loan": {"zh": "这一趟借来的", "en": "On loan for this run"},
 	"act.reserve": {"zh": "封存这一份", "en": "Seal this one"},
 	"act.reserved": {"zh": "封存着", "en": "Sealed"},
 	"spec.dir_0": {"zh": "东", "en": "east"},

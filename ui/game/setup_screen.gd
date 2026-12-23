@@ -2449,7 +2449,7 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 		if inst.state.has("role_loan"):
 			return return_loan(uid)
 		if LoanCase.is_loan(inst):     # FACTION-01：不带了就在「阵营专精」里换
-			why = UiText.t("act.loan")
+			why = UiText.t("act.on_loan")
 		elif _preset_uids.has(uid):
 			why = UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays")
 		elif BagRack.holds(inst.def):     # 225：包 → 包架（空包才行）
@@ -2500,7 +2500,7 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
 		if LoanCase.is_loan(inst):
-			ItemActions.disable(quick, UiText.t("act.loan"))
+			ItemActions.disable(quick, UiText.t("act.on_loan"))
 			return out
 		out.append(ItemActions.lock(inst, from, save))
 		var eff := _spec_effect()
