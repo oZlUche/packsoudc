@@ -8,17 +8,26 @@
 ## conditions and state from the 1A preview; "what's missing" names only the current gap; "show a layout"
 ## outlines one legal one-move layout (another / hide). Hints never move, undo, report or discover; a
 ## layout change folds the example, the rest follows the board. Pure reads: [P07EarthHints].
-## Opened only by tools/p07/earth_demo.gd (no pantheon entry). Demo text lives in [constant TEXT];
-## UiText.t returns an unknown key as is, so the base class shows those strings unchanged.
+## Opened by tools/p07/earth_demo.gd (both routes), and since P07-1K by the pantheon's single-shield free trial
+## ([EarthTrialWindow], key "try two shields") with [member free_only]: the free trial alone, no route tabs, no
+## simulated run, settle, draw, preference or discovery keys; that window comes back when this one goes.
+## Demo text lives in [constant TEXT]; UiText.t returns an unknown key as is, so the base class shows those
+## strings unchanged.
 class_name P07EarthDemoWindow
 extends "res://ui/game/layout_trial_window.gd"
 
 const FREE := 0
 const SIM := 1
 const REPORT_TOP := 124.0
+## P07-1K free-only (pantheon) mode: no route tabs, so the report starts where they were
+const REPORT_TOP_FREE := 72.0
 
 const TEXT := {
 	"title": {"zh": "大地 · 双盾试摆演示（借用 · 演示）", "en": "Earth · two-shield trial demo (lent · demo)"},
+	# P07-1K free-only mode, opened from the pantheon's single-shield trial
+	"title_pair": {"zh": "大地 · 再借一面盾（借用 · 免费 · 无奖励）", "en": "Earth · Try two shields (lent · free · no rewards)"},
+	"lead_pair": {"zh": "另开的一份试摆：两面盾都是借来的，免费、没有奖励，不进背包、不进存档，也不会算作发现。按「返回」或退出键回到刚才的单盾。",
+		"en": "A separate trial: both shields are lent. Free, no rewards, not your items, not saved, never counted as a discovery. Back or Esc returns to the single shield you left."},
 	"bench": {"zh": "暂存（拖出棋盘的盾在这里）", "en": "Set aside (shields dragged off the board)"},
 	"tab_free": {"zh": "免费试摆", "en": "Free trial"},
 	"tab_sim": {"zh": "模拟远征", "en": "Simulated run"},
@@ -146,6 +155,12 @@ const TEXT := {
 
 var core: P07EarthDemo = null
 var route := FREE
+## P07-1K: free trial only (set before [method start]; the pantheon path)
+var free_only := false
+## P07-1K: called when this window's own close (title-bar X) is asked for, before it closes: the pantheon trial
+## that opened it closes too. Back and Esc do not call it
+var on_close_all := Callable()
+var _routes: Control = null
 var tab_keys: Array[Button] = []
 var reset_key: Button = null
 var rule_key: Button = null
@@ -180,12 +195,13 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT.get(key, null), key)
 
 
-## Open on [param host]; null when the shield is missing from content
-static func open(host: Node, items: ItemDatabase, tag: String = "demo") -> P07EarthDemoWindow:
+## Open on [param host]; null when the shield is missing from content. [param only_free] = the pantheon path
+static func open(host: Node, items: ItemDatabase, tag: String = "demo", only_free := false) -> P07EarthDemoWindow:
 	if host == null or not P07EarthDemo.available(items):
 		return null
 	var w := P07EarthDemoWindow.new()
 	w.core = P07EarthDemo.new(items, tag)
+	w.free_only = only_free
 	w.demo = true
 	w.done_key = "earth_trial.back"
 	host.add_child(w)
@@ -198,7 +214,7 @@ func _make_trial(_run_unused: RunState) -> Trial:
 
 
 func _title_key() -> String:
-	return tx("title")
+	return tx("title_pair" if free_only else "title")
 
 
 func _bench_key() -> String:
@@ -213,14 +229,17 @@ func _more_controls(bg: Control) -> void:
 	tabs.name = "Routes"
 	tabs.position = Vector2(682, 72)
 	tabs.size = Vector2(470, 0)
+	tabs.visible = not free_only
 	bg.add_child(tabs)
+	_routes = tabs
+	close_requested.connect(_close_all)     # runs before the base class's own close
 	for i in 2:
 		var r := i
 		var b := StoneChip.toggle(tx("tab_free" if i == FREE else "tab_sim"), func(): show_route(r))
 		tab_keys.append(b)
 		tabs.add_child(b)
 	var scroll := _report.get_parent() as Control
-	scroll.position = Vector2(682, REPORT_TOP)
+	scroll.position = Vector2(682, _report_top())
 	scroll.size = Vector2(475, 396)
 	_free_row = _row(bg, "FreeKeys")
 	rule_key = StoneChip.toggle(tx("rule_key"), _flip_rule)
@@ -278,7 +297,11 @@ func _place_rows() -> void:
 		_hint_row.size.y = hh
 		_hint_row.position.y = top - 8.0 - hh
 		top = _hint_row.position.y
-	(_report.get_parent() as Control).size.y = maxf(120.0, top - 8.0 - REPORT_TOP)
+	(_report.get_parent() as Control).size.y = maxf(120.0, top - 8.0 - _report_top())
+
+
+func _report_top() -> float:
+	return REPORT_TOP_FREE if free_only else REPORT_TOP
 
 
 ## "Steel Round Shield A" / "... B" for both sandboxes
@@ -294,9 +317,9 @@ func current() -> Trial:
 	return core.free if route == FREE else core.practice
 
 
-## Switch between the free trial and the simulated run (not while dragging)
+## Switch between the free trial and the simulated run (not while dragging; free-only stays on the free trial)
 func show_route(r: int) -> void:
-	if _uid != 0 or core == null or core.is_closed():
+	if _uid != 0 or core == null or core.is_closed() or (free_only and r != FREE):
 		_dress_route()
 		return
 	route = r
@@ -397,6 +420,14 @@ func _close() -> void:
 		core.close()
 
 
+## P07-1K: the title-bar X of the pantheon two-shield trial closes the single-shield trial too
+func _close_all() -> void:
+	if on_close_all.is_valid():
+		var then := on_close_all
+		on_close_all = Callable()
+		then.call()
+
+
 #region report
 func _rule_on() -> bool:
 	return core.shared if route == FREE else core.trial_on()
@@ -441,7 +472,7 @@ func describe(target: GridInventory) -> String:
 	if hint_uid != GridInventory.EMPTY_UID:     # P07-1G: hints the player asked for come first
 		_hint_lines(lines, target)
 		lines.append("")
-	lines.append(tx("lead_free" if route == FREE else "lead_sim"))
+	lines.append(tx(("lead_pair" if free_only else "lead_free") if route == FREE else "lead_sim"))
 	if hint_uid == GridInventory.EMPTY_UID:
 		lines.append("")
 		_hint_lines(lines, target)
