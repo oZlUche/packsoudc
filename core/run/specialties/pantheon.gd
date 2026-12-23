@@ -110,8 +110,9 @@ static func kept_item(m: SpecialtyModule) -> ItemInstance:
 static func keep(m: SpecialtyModule, uid: int) -> String:
 	var run := m.run()
 	var it := run.board.get_item(uid)
-	if it == null or not candidates(run).has(it) or not has_next(run, run.travel.current_id):
+	if it == null or AltarModule.of(run).aided_by_other(BOOK) or not candidates(run).has(it) or not has_next(run, run.travel.current_id):
 		return ""
+	AltarModule.of(run).aid(BOOK)
 	m.data["kept"] = {"uid": uid, "god": String(run.active_faith_id()), "at": run.travel.current_id}
 	m.updated.emit()
 	return UiText.t("spec.pilgrim_kept") % Names.of(it.def)
@@ -124,6 +125,8 @@ static func claim_why(m: SpecialtyModule) -> String:
 		return UiText.t("spec.pilgrim_gone")
 	if run.active_faith_id() != StringName(String(k["god"])):
 		return UiText.t("spec.pilgrim_god") % Names.of(run.faith_defs.get(StringName(String(k["god"]))))
+	if AltarModule.of(run).aided_by_other(BOOK):
+		return UiText.t("altar.aided")
 	return "" if candidates(run).has(kept_item(m)) else UiText.t("spec.pilgrim_gone")
 
 
@@ -136,6 +139,7 @@ static func claim(m: SpecialtyModule) -> String:
 	var god := run.active_faith_id()
 	if Blessings.bless_instance(it, run.items, god) == null:
 		return ""
+	AltarModule.of(run).aid(BOOK)
 	m.data.erase("kept")
 	m.data["done"] = true
 	run.board.changed.emit()

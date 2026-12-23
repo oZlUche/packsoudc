@@ -146,7 +146,7 @@ static func neighbors_of(board: GridInventory, inst: ItemInstance) -> Array[int]
 
 
 ## 这一份饱食是不是「正向」：有按步数算的效果，没有负数
-func positive(food: FoodModule, entry: Dictionary) -> bool:
+static func positive(food: FoodModule, entry: Dictionary) -> bool:
 	if food == null:
 		return false
 	var any := false

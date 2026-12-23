@@ -1,4 +1,5 @@
 ## JOINT-02：地图右下的小纸片，用这一趟的联合服务（[JointModule]）。两种情报：几颗写着方位和步数的键，数字和地图上那个点下面的数字对得上；
+## 晶石献仪、灯下施食：神坛屏上也翻同一张。
 ## 一锅两吃：挑两种食材、挑换哪一份，再点「当场吃」或「留到下一处」
 class_name JointPanel
 extends PanelContainer
@@ -15,13 +16,17 @@ var mod: JointModule = null
 var at := -1
 var chosen: Array[int] = []
 var dish: StringName = &""
+## 晶石献仪：献哪一枚、挑哪种元素、赐福哪一件。灯下施食：供哪一份（[member offering]），延长哪几份记在 [member chosen]
+var offering := 0
+var element: StringName = &""
+var target := 0
 ## 情报：{点号: "1"}，地图照着写在点下面
 var numbers := {}
 var _bearing: Callable
 
 
 ## [param bearing] = `func(点号) -> String`：在脚下的哪一边
-func _init(p_mod: JointModule, bearing: Callable) -> void:
+func _init(p_mod: JointModule, bearing: Callable = Callable()) -> void:
 	mod = p_mod
 	_bearing = bearing
 	at = mod.where()
@@ -42,6 +47,12 @@ func _fill() -> void:
 	if mod.is_route():
 		_fill_places(col)
 		foot.add_child(_do("Mark", UiText.t("joint.mark"), chosen.is_empty(), _mark))
+	elif mod.service == JointServices.RITE:
+		_fill_rite(col)
+		foot.add_child(_do("Give", UiText.t("joint.give"), offering == 0 or target == 0, _give))
+	elif mod.service == JointServices.LAMP:
+		_fill_lamp(col)
+		foot.add_child(_do("Give", UiText.t("joint.give"), offering == 0 or chosen.is_empty(), _give))
 	else:
 		_fill_pot(col)
 		var full := chosen.size() == JointModule.NEED and dish != &""
@@ -83,6 +94,93 @@ func _fill_pot(col: Control) -> void:
 	col.add_child(row)
 
 
+## 一种一颗：同一种交哪一件都一样。[param off] = `func(这件) -> bool`：灰着
+func _fill_offerings(col: Control, title: String, list: Array[ItemInstance], off: Callable) -> void:
+	col.add_child(UiTheme.make_label(UiText.t(title), 14, UiPalette.DIM))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	var seen := {}
+	for inst in list:
+		if seen.has(inst.def.id):
+			continue
+		seen[inst.def.id] = true
+		var key := _chip("Offer_%s" % inst.def.id, Names.of(inst.def), offering == inst.uid, func(): pick_offering(inst.uid))
+		key.disabled = off.call(inst)
+		grid.add_child(key)
+	col.add_child(grid)
+
+
+func _options() -> Dictionary:
+	return JointAltar.rite_options(mod.run_state(), mod.run_state().board.get_item(offering), mod.tier) if offering != 0 else {}
+
+
+func _fill_rite(col: Control) -> void:
+	var run := mod.run_state()
+	_fill_offerings(col, "joint.pick_crystal", JointAltar.crystals(run), func(inst: ItemInstance) -> bool: return JointAltar.rite_options(run, inst, mod.tier).is_empty())
+	var options := _options()
+	if options.is_empty():
+		return
+	if options.size() > 1:
+		col.add_child(UiTheme.make_label(UiText.t("joint.pick_element"), 14, UiPalette.DIM))
+		var kinds := UiTheme.hbox(6)
+		for e: StringName in options:
+			kinds.add_child(_chip("Element_%s" % e, ReactionResolver.element_name(e), element == e, func(): pick_element(e)))
+		col.add_child(kinds)
+	col.add_child(UiTheme.make_label(UiText.t("joint.pick_bless"), 14, UiPalette.DIM))
+	var row := UiTheme.hbox(6)
+	for inst: ItemInstance in options.get(element, []):
+		var key := _chip("Bless_%d" % inst.uid, Names.of_item(inst), target == inst.uid, func(): pick_target(inst.uid))
+		key.tooltip_text = Names.of(Blessings.variant_of(run.items, inst.def.id, run.active_faith_id()))
+		row.add_child(key)
+	col.add_child(row)
+
+
+func _fill_lamp(col: Control) -> void:
+	var run := mod.run_state()
+	_fill_offerings(col, "joint.pick_alms", JointAltar.foods(run), func(_inst: ItemInstance) -> bool: return false)
+	var two := JointAltar.lamp_room(mod.tier) > 1
+	col.add_child(UiTheme.make_label(UiText.t("joint.pick_meal_two") if two else UiText.t("joint.pick_meal") % JointAltar.lamp_steps(mod.tier, 1), 14, UiPalette.DIM))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	var food := FoodModule.of(run)
+	var pair := JointAltar.lamp_targets(run, JointAltar.lamp_steps(mod.tier, 2))
+	for i in JointAltar.lamp_targets(run, JointAltar.lamp_steps(mod.tier, 1)):
+		var e := food.entries[i]
+		var key := _chip("Meal_%d" % i, UiText.t("joint.meal_left") % [Names.of(food.def_of(e)), int(e["left"])], chosen.has(i), func(): toggle(i))
+		key.disabled = not chosen.is_empty() and not chosen.has(i) and two and not (pair.has(i) and pair.has(chosen[0]))     # 隔热餐套多给过的，再多 1 步等于没给
+		grid.add_child(key)
+	col.add_child(grid)
+
+
+func pick_offering(uid: int) -> void:
+	if not mod.run_state().board.has_item(uid):
+		return     # 翻开以后从背包里拿走了
+	offering = uid
+	var options := _options()
+	if not options.has(element):
+		var own: StringName = JointAltar.CRYSTALS.get(mod.run_state().board.get_item(uid).def.id, &"")
+		element = own if options.has(own) else options.keys()[0] if not options.is_empty() else &""
+		target = 0
+	_fill()
+
+
+func pick_element(e: StringName) -> void:
+	element = e
+	target = 0
+	_fill()
+
+
+func pick_target(uid: int) -> void:
+	target = uid
+	_fill()
+
+
+func _give() -> void:
+	var said := mod.rite(offering, target) if mod.service == JointServices.RITE else mod.lamp(offering, chosen)
+	if said != "":
+		done.emit(said)
+
+
 ## 点一下挑上，再点放下；挑满了换掉最早那个
 func toggle(what: int) -> void:
 	if chosen.has(what):
@@ -91,7 +189,8 @@ func toggle(what: int) -> void:
 		chosen.append(what)
 		if mod.is_route():
 			looked.emit(what)
-		if chosen.size() > (mod.room() if mod.is_route() else JointModule.NEED):
+		var most := mod.room() if mod.is_route() else JointAltar.lamp_room(mod.tier) if mod.service == JointServices.LAMP else JointModule.NEED
+		if chosen.size() > most:
 			chosen.pop_front()
 	_fill()
 
