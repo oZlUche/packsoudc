@@ -1163,7 +1163,7 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
 	if store_labels.has(n.id):
-		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), Color("493681")])     # 签是浅纸：字要深色，原来用浅色字看不见
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
 		var vent_used: bool = bool(magus_lamp.get("used", false))
 		var vent_text: String = String(magus_lamp.get("label", ""))

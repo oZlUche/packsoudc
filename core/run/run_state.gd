@@ -41,9 +41,16 @@ var locked_store := {}
 var store_enabled := false
 var race := {}
 var library := {}
+## HIDDEN-02 停摆夹层（[StillLoft]）；这一局没有为空
+var loft := {}
 var library_destination := -1
 var library_enabled := false
 var library_learned := false
+var loft_learned := false
+## HIDDEN-03 冰下的路（[IceRoad]）；这一局没有为空
+var ice_road := {}
+## 以前走过冰下的路：开局就认得入口。开局时由 [GameFlow] 传进来
+var ice_road_learned := false
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -183,6 +190,8 @@ signal stepped(node_id: int, reason: StringName)
 ## 模块订阅它做「到了就……」的事 —— 留在这个点的东西回到地上、相邻的道具合成。
 ## [param first_time] = 头一回踩上这个点
 signal arrived(node_id: int, first_time: bool)
+## MAP05-B：人已经挪到新点、侵蚀与惩罚结算完，猎手的回合与这个点的事都还没开始
+signal walking(intent: MoveIntent)
 ## 320 A9：一件道具永久损毁了（侵蚀满值）
 signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
@@ -498,6 +507,9 @@ func pick_spawn(id: int) -> bool:
 		MerchantRoute.offer(self)     # ROLE-MERCHANT-01：行商在废墟的第一张运输单
 		if store_enabled:
 			locked_store = LockedStore.offer(self)
+		if library_enabled:
+			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
+			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -522,7 +534,7 @@ func _remark_extracts() -> void:
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
 ## 等着开打的一场没打不能走；不在图上走不了
 func step_to(id: int, passing := false) -> bool:
-	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty():
+	if phase != Phase.ON_MAP or not events.pending_battle.is_empty() or not events.pending_ransom.is_empty() or StillLoft.inside(self) or IceRoad.inside(self):
 		return false
 	if not travel.accepts(MapNavigator.resolve_step(map, travel.current_id, id)):
 		return travel.step_to(id)     # 让旅程自己拒绝、发 refused；走不成就不该清东西
@@ -619,10 +631,11 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
 ## 有猎手够得着（开打前的事件屏排上了）就挂起这次进点，等那一场了结后 [method resume_arrival] 接着进；输给驱逐档的取消（视为没进）
-func _arrival_gate(_intent: MoveIntent, _first_visit: bool) -> bool:
+func _arrival_gate(intent: MoveIntent, _first_visit: bool) -> bool:
 	if character_id == &"collector":
 		preload("res://core/run/roles/collector_exhibit.gd").lock(self)     # 发起移动时锁定柜内清单；挂起后挪物不改这一趟
-	if hunters == null:
+	walking.emit(intent)
+	if hunters == null or is_over():
 		return false
 	hunters.on_player_step()
 	return events != null and int(events.pending.get("hunter", -1)) >= 0
@@ -676,6 +689,8 @@ func wait_in_place(actions: int, reason: StringName = &"wait") -> void:
 
 ## 134：没有猎手要打、又有挂起的进点（猎手那一场了结了）就接着进那个点。返回有没有事发生
 func poke_hunters() -> bool:
+	if StillLoft.inside(self) or IceRoad.inside(self):
+		return false     # HIDDEN-02 / 03：隐藏区里没有猎手
 	_sync_hunter_prompt()
 	if hunters != null and hunters.check_engagement():
 		return true
@@ -1094,6 +1109,8 @@ func install_modules() -> void:
 		install_module(m as RunModule)
 	if character_id == &"marcus":
 		install_module(MarcusVeteranModule.new())
+	if chapter != null and chapter.chill_rule != null:
+		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
@@ -1215,6 +1232,9 @@ func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP, roundi(fruit_hp.x))
 	if roundi(fruit_hp.y) > 0:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
+	var chill := ChillModule.of(self)
+	if chill != null:
+		chill.apply(input)     # MAP05-B：寒意每级开战带几层【寒冷】
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
@@ -2383,6 +2403,9 @@ func _owned_now() -> Array:
 	var safe := self.modules.get(SafeModule.ID) as SafeModule
 	if safe != null and safe.inventory != null:
 		out.append_array(safe.inventory.items())
+	var chill := self.modules.get(ChillModule.ID) as ChillModule
+	if chill != null and chill.pit != null:
+		out.append_array(chill.pit.items())     # 放上火堆还没点的照样是手上的
 	return out
 
 
@@ -2494,6 +2517,10 @@ func to_dict() -> Dictionary:
 	if not library.is_empty():
 		out["library"] = library.duplicate(true)
 		out["library_destination"] = library_destination
+	if not loft.is_empty():
+		out["loft"] = loft.duplicate(true)
+	if not ice_road.is_empty():
+		out["ice_road"] = ice_road.duplicate(true)
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -2976,6 +3003,10 @@ static func from_dict(
 		if not s.library.is_empty() and (dest is int or dest is float) and dest == s.travel.current_id and int(dest) in s.library.nodes:
 			s.library_destination = int(dest)
 	s.locked_store = LockedStore.read(s,d)
+	if d.has("loft"):
+		s.loft = StillLoft.read(s, d.loft)
+	if d.has("ice_road"):
+		s.ice_road = IceRoad.read(s, d.ice_road)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

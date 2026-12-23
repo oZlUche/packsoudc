@@ -1847,6 +1847,18 @@ func _build_codex(root: Control) -> Control:
 		knowledge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		knowledge.text = preload("res://ui/game/inverted_library_view.gd").journal()
 		view.get_child(0).add_child(knowledge)
+	if flow.meta.loft_learned:
+		var loft := Label.new()
+		loft.name = "LoftKnowledge"
+		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		loft.text = StillLoftBox.journal()
+		view.get_child(0).add_child(loft)
+	if flow.meta.ice_road_learned:
+		var ice := Label.new()
+		ice.name = "IceRoadKnowledge"
+		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ice.text = IceRoadBox.journal()
+		view.get_child(0).add_child(ice)
 	_journal_page = view
 	page_.add_child(view)
 	var scroll := UiTheme.vscroll()
