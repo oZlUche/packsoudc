@@ -5,6 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
+> | [NOTE-02](../collaboration/推进/发布/2026-12-23-内容第十九批.md#note-02) | 第三节右列前六行 | fix-06 | `collab/note-02-r1` | 已指定，待开工 |
 > | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已交 PR |
 > | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR，待整合 |
 > | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 待合并（#3136） |
@@ -17,7 +18,7 @@
 > | [GUILD-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#guild-01) | 猎盟的追迹者、辨迹 | claude-4 | `collab/guild-01-r1` | 已指定，待开工 |
 > | [ENVOY-01](../collaboration/推进/发布/2026-12-23-内容第十八批.md#envoy-01) | 使团的行商执照、沿途报价 | claude-1 | `collab/envoy-01-r1` | 已指定，待开工 |
 >
-> 未接：第一节里的双页经册、猎盟和使团的 75 以上节点，第三节右列。巡礼记归[陈列室](2026-12-23-gallery.md)。
+> 未接：第一节里的双页经册、猎盟和使团的 75 以上节点，第三节猎盟、使团两行。巡礼记归[陈列室](2026-12-23-gallery.md)。
 
 2026-12-15 · 内容填充稿，未修改资源。基线 93585cf0f。对照[原节点工作表](../faction_nodes.xlsx)、[实际阵营](../../data/authoring/factions/)、[委托与抽取](../../core/meta/commissions/commissions.gd)、[物品表](../../data/authoring/items/)、[科技案](2026-12-15-tech-revision.md)。以下均为建议值。每个常设效果单独记节点，周期回礼仍在赠礼按钮领，不把老表的候选当已上线功能。
 
