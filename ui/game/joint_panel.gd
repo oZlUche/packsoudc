@@ -44,10 +44,10 @@ func _fill() -> void:
 		foot.add_child(_do("Mark", UiText.t("joint.mark"), chosen.is_empty(), _mark))
 	else:
 		_fill_pot(col)
-		var ready := chosen.size() == JointModule.NEED and dish != &""
-		foot.add_child(_do("Eat", UiText.t("joint.eat"), not ready, _cook.bind(false)))
+		var full := chosen.size() == JointModule.NEED and dish != &""
+		foot.add_child(_do("Eat", UiText.t("joint.eat"), not full, _cook.bind(false)))
 		if mod.can_keep():
-			foot.add_child(_do("Keep", UiText.t("joint.keep"), not ready, _cook.bind(true)))
+			foot.add_child(_do("Keep", UiText.t("joint.keep"), not full, _cook.bind(true)))
 	foot.add_child(_do("Close", UiText.t("role.cancel"), false, func(): done.emit("")))
 	col.add_child(foot)
 	reset_size.call_deferred()

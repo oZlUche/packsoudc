@@ -93,16 +93,16 @@ func mark(ids: Array[int]) -> bool:
 	var legal := {}
 	for p in places():
 		legal[int(p["node"])] = int(p["steps"])
-	var rows: Array[Dictionary] = []
+	var picked: Array[Dictionary] = []
 	for at in ids:
-		if not legal.has(at) or rows.any(func(r: Dictionary) -> bool: return int(r["node"]) == at):
+		if not legal.has(at) or picked.any(func(r: Dictionary) -> bool: return int(r["node"]) == at):
 			return false
 		var goal := RoadSketchModule.nearest_exit(_run, at)
 		var row := {"node": at, "steps": int(legal[at]), "exit": int(goal.get("steps", -1)), "extra": -2}
 		if service == JointServices.WAYBILL and tier >= 3 and not goal.is_empty():
 			row["extra"] = extra_cost(at, int(goal["id"]))
-		rows.append(row)
-	marks = rows
+		picked.append(row)
+	marks = picked
 	used = true
 	updated.emit()
 	return true
