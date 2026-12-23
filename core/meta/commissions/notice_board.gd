@@ -234,15 +234,11 @@ static func _roll_step(step: int, rng: RandomNumberGenerator) -> int:
 	return 0 if step <= 0 else step - rng.randi_range(0, 1)
 
 
-## 449：玩家已开放的最高进阶（没开 = 0）
+## 449：玩家已开放的最高进阶（没开 = 0）。466：铜板开了 = 撤离过的最高点数对应的奖励档加 1，封顶 [constant MAX_A]
 static func max_open_a(meta: MetaState) -> int:
-	var best := 0
-	if meta == null:
-		return best
-	for a in range(1, MAX_A + 1):
-		if meta.has_unlock(StringName("ascension_%d" % a)):
-			best = a
-	return best
+	if meta == null or not meta.has_unlock(Pact.UNLOCK):
+		return 0
+	return mini(MAX_A, Pact.tier(meta.pact_best) + 1)
 
 
 ## 449：按阶把门槛写进 [param params]，返回门槛到顶后多出的阶数（每阶 +1 件）。[param cap] = 模板的稀有度上限（交货单）
@@ -279,10 +275,9 @@ static func _gate_text(params: Dictionary) -> String:
 	return out
 
 
-## 449：第 [param a] 级进阶的名字（「进阶三」）；找不到定义就写 A[param a]
+## 449：第 [param a] 档的门槛写法。466：写成这一档的门槛点数（「难度 7 点以上」的 7）
 static func a_name(a: int) -> String:
-	var d := ContentPaths.load_asset("difficulties", "ascension_%d" % a) as DifficultyDef
-	return Names.of(d) if d != null else "A%d" % a
+	return str(Pact.threshold(a))
 
 
 ## 同一方、同一目标、同样件数的已经在栏上或手头

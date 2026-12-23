@@ -66,25 +66,35 @@ static func frame_rows_fit_one_line(t: TestCase, root: Window) -> void:
 
 
 static func frame_extract_unlocks_next(t: TestCase, _root: Window) -> void:
-	t.begin("241 · 在 Ⅰ 撤离 → 开 Ⅱ；在 Ⅱ 撤离 → 开 Ⅲ；死了不开")
+	t.begin("241 → 466 · 撤离记下最高契约点数、开铜板（旧进阶局按对应选择折算）；不再逐档发解锁")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
 	var all := GameFlow.load_difficulties()
-	for pair in [[&"ascension_1", &"ascension_2"], [&"ascension_2", &"ascension_3"]]:
+	for case in [["ascension_1", 2], ["pact14", 14]]:
 		var f := Support.flow(c, "ladder241")
 		f.difficulties = all
-		f.meta.grant_unlock(StringName(pair[0]))
-		var d := _by_id(all, StringName(pair[0]))
+		var d: DifficultyDef = _by_id(all, &"ascension_1") if case[0] == "ascension_1" else Pact.compose(Pact.legacy(6))
+		var opened: bool = case[0] != "ascension_1"
+		f.meta.grant_unlock(&"ascension_1" if not opened else Pact.UNLOCK)     # 旧进阶局（迁移前开的）/ 契约局要铜板开着
 		var run := f.begin(c.chapter, kit, 5, [] as Array[int], null, [], d)
-		t.check(run != null and run.difficulty == d, "%s 开局" % pair[0])
+		t.check(run != null and run.difficulty == d, "%s 开局" % case[0])
 		if run == null:
 			continue
 		f.pick_spawn(run.map.entry_ids[0])
 		var near := MapNavigator.nearest_of_type(run.map, run.travel.current_id, &"extract")
 		var there := int(near["id"]) >= 0 and Support.walk_to(f, int(near["id"]), GameFlow.Screen.EVENT)
-		t.check(there and not run.is_over(), "%s：走到撤离点" % pair[0])
-		t.check(not f.meta.has_unlock(StringName(pair[1])), "撤离前没有 %s" % pair[1])
+		t.check(there and not run.is_over(), "%s：走到撤离点" % case[0])
+		t.check(f.meta.has_unlock(Pact.UNLOCK) == opened and f.meta.pact_best == 0, "撤离前没有最高点数")
 		if there and not run.is_over():
 			t.check(f.extract(), "撤离")
-			t.check(f.meta.has_unlock(StringName(pair[1])), "%s 撤离 → 开了 %s" % [pair[0], pair[1]])
+			t.check(f.meta.has_unlock(Pact.UNLOCK), "%s 撤离 → 铜板开" % case[0])
+			t.eq(f.meta.pact_best, int(case[1]), "%s 撤离 → 最高 %d 点" % [case[0], case[1]])
+			t.check(not f.meta.has_unlock(&"ascension_2"), "不再发下一档的旧解锁")
+			var row: Dictionary = f.meta.history[0] if not f.meta.history.is_empty() else {}
+			if case[0] == "pact14":
+				t.eq(int(row.get("pact_points", -1)), 14, "战绩记下 14 点")
+				t.eq(row.get("difficulty", ""), "pact", "战绩的难度 id = pact")
+				t.check(absf(float((row.get("score_parts", {}) as Dictionary).get("mult", 0.0)) - 1.5) < 0.0001, "计分系数 1.5（和旧进阶六一样）")
+			else:
+				t.check(not row.has("pact_points"), "旧进阶局的战绩不加点数（显示原名）")
 		Support.cleanup("ladder241")

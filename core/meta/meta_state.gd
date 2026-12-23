@@ -20,7 +20,8 @@ extends RefCounted
 ## 342 B2：v6 委托声望改五档（旧值折算），老档的铁匠铺、科技、集市一直开着
 ## 342 B3：v7 苗圃；354：v8 万物之尘与「打造过的配方」（[method MetaMigrations._v7_to_v8]）
 ## P01：v10 继承旧地图入口并单独记录核心首胜。
-const SAVE_VERSION := 10
+## 466：v11 进阶阶梯换成契约铜板（ascension_N → pact_open、last_difficulty → last_pact、撤离过的最高点数 pact_best）
+const SAVE_VERSION := 11
 ## 319：记住最近结算过的几局（[member settled_runs]），重复结算不再发东西
 const SETTLED_MAX := 64
 ## 262（作者 14:19）：集市、铁匠铺默认就有 —— 没点科技也是 1 级，科技每点一级铺子再升一级
@@ -545,7 +546,8 @@ func warehouse_value() -> int:
 static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 	return {"value": result.value, "score": result.score, "chapter": String(result.chapter_id), "outcome": String(result.outcome),
 		"character": String(result.character_id), "difficulty": String(result.difficulty_id), "run_no": run_no,
-		"steps": result.steps, "battles_won": result.battles_won, "ended_at": result.ended_at}
+		"steps": result.steps, "battles_won": result.battles_won, "ended_at": result.ended_at}.merged(
+		{"pact_points": result.difficulty_points} if result.difficulty_points >= 0 else {})
 
 
 ## 图鉴登记一件：计数加一，第一次带出算点亮（记进 got["lit"]）

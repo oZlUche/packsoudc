@@ -228,9 +228,12 @@ func _where(h: Dictionary) -> String:
 	var scale_ := String(h.get("scale", ""))
 	if scale_ != "":
 		parts.append(UiText.t("records.scale_" + scale_) if UiText.TEXT.has("records.scale_" + scale_) else scale_)
-	var diff := flow.difficulty_of(StringName(String(h.get("difficulty", ""))))
-	if diff != null:
-		parts.append(Names.of(diff))
+	if h.has("pact_points"):
+		parts.append(UiText.t("records.pact_points") % int(h["pact_points"]))     # 466：新战绩写点数，旧战绩保留原名
+	else:
+		var diff := flow.difficulty_of(StringName(String(h.get("difficulty", ""))))
+		if diff != null:
+			parts.append(Names.of(diff))
 	return " · ".join(parts)
 
 

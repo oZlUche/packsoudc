@@ -182,6 +182,7 @@ static func compose(sel: Variant) -> DifficultyDef:
 	d.pact = c.duplicate()
 	d.points = pts
 	d.level = tier(pts)
+	d.requires_unlock = UNLOCK     # 铜板没开不能拿契约开局（[method GameFlow.begin] 查）
 	d.display_name = "难度 %d 点" % pts
 	d.display_names = {"en": "Difficulty %d" % pts}
 	for o in options():

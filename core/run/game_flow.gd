@@ -773,20 +773,35 @@ func check_achievements() -> Array[AchievementDef]:
 	return got
 
 
-## 320 F：补发难度解锁（幂等）—— 对局记录（最近几局、最佳一局）里在某一档撤离过，却没有它许诺的下一档
-## （下一档是后来才接上的，如进阶三撤离开进阶四），补上。记录里没有就不补。返回补了哪些
+## 320 F：补发难度解锁（幂等）。466：只补 [constant Pact.UNLOCK] 和撤离过的最高点数 —— 对局记录（最近几局、最佳一局）里
+## 在契约局（记了 `pact_points`）或旧进阶撤离过，铜板没开就开、最高点数没记到就补。记录里没有就不补。返回补了哪些（改了最高点数记 `pact_best`）
 func backfill_difficulty_unlocks() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if meta == null:
 		return out
-	var won := {}
 	for row in meta.history + [meta.best_run]:
-		if String((row as Dictionary).get("outcome", "")) == "extracted":
-			won[String((row as Dictionary).get("difficulty", ""))] = true
-	for d in difficulties:
-		if d.grants_unlock != &"" and won.has(String(d.id)) and meta.grant_unlock(d.grants_unlock):
-			out.append(d.grants_unlock)
+		var r := row as Dictionary
+		if String(r.get("outcome", "")) != "extracted":
+			continue
+		var pts := pact_points_of(String(r.get("difficulty", "")), int(r.get("pact_points", -1)))
+		if pts <= 0:
+			continue
+		if meta.grant_unlock(Pact.UNLOCK):
+			out.append(Pact.UNLOCK)
+		if pts > meta.pact_best:
+			meta.pact_best = pts
+			if not out.has(&"pact_best"):
+				out.append(&"pact_best")
 	return out
+
+
+## 466：一局的难度折成契约点数：契约局看记下的点数，旧进阶 N 按对应选择算，普通 0
+static func pact_points_of(difficulty_id: String, points: int) -> int:
+	if points >= 0:
+		return points
+	if difficulty_id.begins_with("ascension_") and difficulty_id.substr(10).is_valid_int():
+		return Pact.points(Pact.legacy(int(difficulty_id.substr(10))))
+	return 0
 
 
 ## 哪一枚成就给这个解锁 id；没有 null
@@ -2348,9 +2363,12 @@ func _settle_run() -> void:
 		if result.is_extracted() and run != null and tutorial_chapters().has(run.chapter):
 			last_tutorial_reward = TutorialRewards.claim(meta, run.chapter, items, TutorialRewards.COMPLETED,
 				meta.board.items() if meta.board != null else [])
-		# 241：在这一档难度撤离一次，开下一档
-		if result.is_extracted() and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":
-			meta.grant_unlock(run.difficulty.grants_unlock)
+		# 241 → 466：撤离记下最高契约点数（旧进阶局按对应选择折算），铜板不再逐档发解锁
+		if result.is_extracted() and run != null and run.difficulty != null:
+			var pts := pact_points_of(String(run.difficulty.id), result.difficulty_points)
+			if pts > 0:
+				meta.grant_unlock(Pact.UNLOCK)
+				meta.pact_best = maxi(meta.pact_best, pts)
 		check_achievements()     # 091：这一局的账记完了，看成就
 		if recorder != null:
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）

@@ -206,7 +206,7 @@ static func frame_run_screens(t: TestCase, root: Window) -> void:
 	flow.show_meta()
 	var meta_screen = game.base()
 	t.eq(meta_screen.screen, GameFlow.Screen.META, "→ 局外屏")
-	t.check(meta_screen._unlock_btns.has(hard.requires_unlock), "局外屏有这个解锁的开关")
+	t.check(meta_screen._unlock_btns.has(Pact.UNLOCK), "466：局外屏有铜板的解锁开关")
 	t.check(meta_screen.toggle_unlock(hard.requires_unlock), "解锁")
 	flow.new_run()
 	setup = game.base()
