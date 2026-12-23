@@ -96,6 +96,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var step_start := total
 			var bill := travel.quote(intent, paid)
 			paid = bill.paid
+			if bill.spared and intents.size() == 1:
+				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了
 			total += int(bill.actions)
 			var step_end := total
 			if cd != null and run.character_id == &"brutus":
