@@ -240,7 +240,9 @@ static func run_experiment(t: TestCase) -> void:
 			for k in keys:
 				if String(dummies[k]["archetype"]) == "burst":
 					specs.append(DummyBuilder.compile(dummies[k], db))
-			var old_cell := BalanceMatrix.cell(specs, ctx["pool"], ctx["enemies"], db, MapNode.new(), 2, 3, 1, 30.0)
+			var spot := MapNode.new()
+			spot.type = &"battle"     # 和实验里的假节点同一种点：池里有只在普通战点出现的敌人
+			var old_cell := BalanceMatrix.cell(specs, ctx["pool"], ctx["enemies"], db, spot, 2, 3, 1, 30.0)
 			var mine: Dictionary = s["cells"]["burst/0/t2"]
 			t.check(int(old_cell["wins"]) == int(mine["outcomes"]["win"]) and int(old_cell["fights"]) == int(mine["valid"]),
 				"假节点和旧扫表同一格逐场一样：%d 胜 / %d 场（敌人造一次各路共用不改结果）" % [mine["outcomes"]["win"], mine["valid"]])

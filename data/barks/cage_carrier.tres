@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_prqr3"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_864tl"]
+
+[sub_resource type="Resource" id="Resource_8gq5p"]
+script = ExtResource("1_prqr3")
+key = &"open"
+text = "轻点，先听它的。"
+texts = {
+"en": "Hush. Listen to it first."
+}
+
+[sub_resource type="Resource" id="Resource_b0y2a"]
+script = ExtResource("1_prqr3")
+key = &"status"
+text = "我没事，它也没事。"
+texts = {
+"en": "I am fine. So is the bird."
+}
+
+[sub_resource type="Resource" id="Resource_vnnnf"]
+script = ExtResource("1_prqr3")
+key = &"reaction"
+text = "什么味？别熏着它。"
+texts = {
+"en": "What is that smell? Keep it off the bird."
+}
+
+[sub_resource type="Resource" id="Resource_2vl2a"]
+script = ExtResource("1_prqr3")
+key = &"armor_break"
+text = "笼子没破就行。"
+texts = {
+"en": "As long as the cage holds."
+}
+
+[sub_resource type="Resource" id="Resource_eeugk"]
+script = ExtResource("1_prqr3")
+key = &"hp_half"
+text = "它还在叫，我还能打。"
+texts = {
+"en": "It still sings. I can still swing."
+}
+
+[sub_resource type="Resource" id="Resource_tjyju"]
+script = ExtResource("1_prqr3")
+key = &"hp_low"
+text = "把笼子……放稳……"
+texts = {
+"en": "Set the cage... down gently..."
+}
+
+[sub_resource type="Resource" id="Resource_1h4sa"]
+script = ExtResource("1_prqr3")
+key = &"foe_low"
+text = "听，它在催你。"
+texts = {
+"en": "Hear that? It is calling you."
+}
+
+[sub_resource type="Resource" id="Resource_g2dtw"]
+script = ExtResource("1_prqr3")
+key = &"win"
+text = "走吧，它饿了。"
+texts = {
+"en": "Come on. It is hungry."
+}
+
+[sub_resource type="Resource" id="Resource_kvp5j"]
+script = ExtResource("1_prqr3")
+key = &"lose"
+text = "它……怎么不叫了……"
+texts = {
+"en": "Why... has it stopped singing..."
+}
+
+[resource]
+script = ExtResource("2_864tl")
+id = &"cage_carrier"
+lines = Array[ExtResource("1_prqr3")]([SubResource("Resource_8gq5p"), SubResource("Resource_b0y2a"), SubResource("Resource_vnnnf"), SubResource("Resource_2vl2a"), SubResource("Resource_eeugk"), SubResource("Resource_tjyju"), SubResource("Resource_1h4sa"), SubResource("Resource_g2dtw"), SubResource("Resource_kvp5j")])

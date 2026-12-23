@@ -81,6 +81,77 @@
       ]
     }
   ],
+  "gift_rows": [
+    {
+      "id": "mending_roll",
+      "name": "修补卷",
+      "names": {
+        "en": "Mending Roll"
+      },
+      "weights": [
+        50,
+        35,
+        25
+      ],
+      "items": {
+        "linen_bolt": 4,
+        "tanned_leather": 2
+      }
+    },
+    {
+      "id": "carpenter_box",
+      "name": "木工匣",
+      "names": {
+        "en": "Carpenter's Box"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "items": {
+        "seasoned_timber": 3,
+        "nail_keg": 1
+      }
+    },
+    {
+      "id": "frame_parts",
+      "name": "背架件",
+      "names": {
+        "en": "Frame Parts"
+      },
+      "weights": [
+        20,
+        30,
+        35
+      ],
+      "items": {
+        "hardwood_plank": 2,
+        "rivet_box": 1
+      }
+    },
+    {
+      "id": "master_leftovers",
+      "name": "匠师余料",
+      "names": {
+        "en": "Master's Leftovers"
+      },
+      "weights": [
+        0,
+        5,
+        15
+      ],
+      "items": {
+        "whetstone": 1
+      },
+      "pick": 1,
+      "from": [
+        "steel_ingot",
+        "silver_ingot"
+      ],
+      "each": 2
+    }
+  ],
   "facilities": {
     "smithy": "legion_forge_token"
   },
