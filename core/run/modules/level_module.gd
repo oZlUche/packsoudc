@@ -522,6 +522,7 @@ func pick(i: int, direction := -1) -> StringName:
 	offer_ids.clear()
 	offer_qual = false
 	_apply_now(cid)
+	MerchantRoute.on_picked(_run)     # MERCHANT-02：脚下没动过的单子照新牌重开、补第二单
 	picked.emit(cid)
 	level_changed.emit()
 	return cid
@@ -671,6 +672,8 @@ func eligible(card_id: StringName) -> bool:
 			return false
 		if (r.is_qual(card_id) or row.has("after")) and god() != &"":
 			return false
+		if StringName(row.character) == MerchantRoute.CHARACTER and not MerchantCards.useful(_run, card_id):
+			return false     # MERCHANT-02：单子开完了，跑单的牌不再出
 	if row.is_empty() or removed.has(String(card_id)) or bool(row.get("hidden", false)):
 		return false     # hidden：不进牌池（初种的后几阶、继续培育 / 采摘）
 	if _run != null and not _run.buff_defs.is_empty() and not _run.buff_defs.has(card_id):
@@ -908,6 +911,10 @@ func card_text(card_id: StringName) -> String:
 			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
 			if extra != "":
 				return role_text + " " + extra
+		if String(card_id).begins_with("card_merchant_"):
+			var now := MerchantCards.now_text(_run, card_id)     # MERCHANT-02
+			if now != "":
+				return role_text + " " + now
 		return role_text
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具

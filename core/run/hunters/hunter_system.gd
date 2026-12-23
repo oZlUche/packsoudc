@@ -442,7 +442,7 @@ func _engage(h: Hunter, def: HunterDef) -> void:
 ## 134：每一档一份（id 带档名），正文写「输了会怎样」，让「迎战还是逃跑」有依据（140：不带档的那份删了，老存档由 RunMigrations v3 → v4 处理）
 func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef:
 	var id := StringName(ENCOUNTER_PREFIX + String(def.id) + ("/" + String(option.id) if option != null else ""))
-	if run.events.extra_defs.has(id):
+	if run.events.extra_defs.has(id) and not MerchantRoute.is_merchant(run):     # 行商的选项跟着【免单条款】变，每次重合
 		return run.events.extra_defs[id]
 	var ev := EventDef.new()
 	ev.id = id
@@ -472,11 +472,13 @@ func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef
 		slip_opt.outcomes.append(out)
 		ev.options.append(slip_opt)
 	if MerchantRoute.is_merchant(run):     # ROLE-MERCHANT-01：行商付 10 金或交一件普通货物打发
-		for coin in [true, false]:
+		var free := MerchantCards.free_ready(run)
+		for coin in [true] if free else [true, false]:
 			var bribe_opt := EventOption.new()
-			bribe_opt.label = MerchantRoute.tx("bribe_coin") % MerchantRoute.HUNTER_FEE if coin else MerchantRoute.tx("bribe_goods")
+			bribe_opt.label = MerchantRoute.tx("bribe_free") if free else MerchantRoute.tx("bribe_coin") % MerchantRoute.HUNTER_FEE if coin else MerchantRoute.tx("bribe_goods")
 			var can := MerchantCanBribe.new()
 			can.coin = coin
+			can.free = free
 			bribe_opt.requires.append(can)
 			var out := MerchantBribe.new()
 			out.coin = coin

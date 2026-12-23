@@ -166,6 +166,7 @@ func _init_station() -> void:
 var _merchant: MerchantLedger = null
 ## 上一次看到的账：比出「交货了」「作废了」「开了新单」
 var _merchant_seen := {}
+var _merchant_regular := 0
 
 
 func _sync_merchant() -> void:
@@ -176,27 +177,33 @@ func _sync_merchant() -> void:
 		add_child(_merchant)
 		_merchant.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		_merchant.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_merchant.offset_left = 16
+		_merchant.offset_left = 236     # 让开左下角的图例
 		_merchant.offset_bottom = -96
 	var now := {}
+	var orders := {}
 	for o in MerchantRoute.state(_run).get("orders", []):
+		orders[int((o as Dictionary)["n"])] = o
 		now[int((o as Dictionary)["n"])] = String((o as Dictionary)["state"])
 	for n in now:
 		var was := String(_merchant_seen.get(n, ""))
 		if was == now[n]:
 			continue
 		if now[n] == MerchantRoute.DONE:
-			_note(MerchantRoute.tx("delivered") % MerchantRoute.PAY)
+			_note(MerchantRoute.tx("delivered") % MerchantRoute.pay_of(orders[n]))
 		elif now[n] == MerchantRoute.LOST:
 			_note(MerchantRoute.tx("lost"))
 		elif now[n] == MerchantRoute.DROPPED:
 			_note(MerchantRoute.tx("abandoned"))
 		elif now[n] == MerchantRoute.OPEN and was == "":
-			var order := MerchantRoute.current_order(_run)
-			var inst := _run.storage.get_item(int(order.get("uid", -1))) if _run.storage != null else null
-			if inst != null:
-				_on_card_gift(inst, true)     # 作者 12-05：直接给的东西 —— 弹窗，东西在地上
+			for uid in MerchantRoute.left_uids(orders[n]):
+				var inst := _run.storage.get_item(uid) if _run.storage != null else null
+				if inst != null:
+					_on_card_gift(inst, true)     # 作者 12-05：直接给的东西 —— 弹窗，东西在地上
 	_merchant_seen = now
+	var paid := MerchantCards.regular_paid(_run)     # MERCHANT-02【熟客】
+	if paid > _merchant_regular:
+		_note(MerchantCards.tx("regular") % (MerchantCards.REGULAR_COINS * (paid - _merchant_regular)))
+	_merchant_regular = paid
 	_merchant.refresh()
 
 
@@ -208,9 +215,13 @@ func merchant_ledger() -> MerchantLedger:
 func _sync_station() -> void:
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
-		var order := MerchantRoute.current_order(_run)     # ROLE-MERCHANT-01：运输单的收货点
-		if not order.is_empty():
-			tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
+		for order in MerchantRoute.open_orders(_run):     # ROLE-MERCHANT-01：运输单的收货点
+			var two := MerchantRoute.dest_choices(order)
+			if two.is_empty():
+				tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
+			else:     # MERCHANT-02【挑终点】还没挑
+				tags[two[0]] = MerchantRoute.tx("dest_near")
+				tags[two[1]] = MerchantRoute.tx("dest_far")
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		if not _run.loft.is_empty():     # HIDDEN-02
 			var loft_tag := StillLoftBox.label(_run, int(_run.loft.node))
@@ -2846,6 +2857,8 @@ func gift_popup() -> Control:
 
 ## 日神【奇迹】把背包里一件素材换成了高一档的：告示卷写换成了什么
 func _on_card_picked(cid: StringName) -> void:
+	if MerchantRoute.is_merchant(_run):
+		_sync_station()     # MERCHANT-02：重开的单子、第二单
 	_refresh_skills()     # ROLE-ACTIONS-01：新拿的角色牌（取货、传动……）当场出按钮
 	var lv := LevelModule.of(_run)
 	if lv == null or String(lv.rules().card(cid).get("oneshot", "")) != String(LevelRules.ONESHOT_MIRACLE):

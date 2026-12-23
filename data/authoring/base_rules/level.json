@@ -2183,6 +2183,62 @@
       "max": 0,
       "qual": false,
       "role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
+    },
+    "card_merchant_haggle": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每交一单，本趟在商店买东西便宜百分之四，最多百分之十六。"
+    },
+    "card_merchant_ramp": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "本趟第二单起，每单报酬比上一单多十金。"
+    },
+    "card_merchant_porter": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "承运货不计重。开战时，背包里每件承运货给十二点护甲。"
+    },
+    "card_merchant_regular": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每走进一家没去过的商店，得八金和五点经验。"
+    },
+    "card_merchant_waiver": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每张图第一次绕行或打发猎手不花代价。"
+    },
+    "card_merchant_choice": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "开新单时，从两个目的地里挑一个，远的那个多十五金。"
+    },
+    "card_merchant_split": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "承运货拆成两个单格包，两个都送到才算交货。"
+    },
+    "card_merchant_double": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "可以同时接两单。整张图的单数上限不变。"
     }
   }
 }

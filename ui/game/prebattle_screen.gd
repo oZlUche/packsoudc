@@ -234,7 +234,7 @@ func open(payload: Dictionary) -> void:
 	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「谈判过关」（不够条件灰着、写原因）
 	if MerchantRoute.is_merchant(flow.run):
 		if MerchantRoute.detour_reason(flow.run) == "":
-			_detour_btn = _button(MerchantRoute.tx("detour") % MerchantRoute.detour_cost(flow.run), func(): detour(), 14)
+			_detour_btn = _button(MerchantRoute.detour_label(flow.run), func(): detour(), 14)
 			_detour_btn.name = "MerchantDetour"
 			_detour_btn.tooltip_text = MerchantRoute.tx("detour_tip")
 			buttons.add_child(_detour_btn)

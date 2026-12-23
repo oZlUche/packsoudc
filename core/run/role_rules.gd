@@ -82,6 +82,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		TamerCards.compile(run, spec)     # TAMER-02：驯兽师八张牌
 	if run.character_id == &"gambler":
 		preload("res://core/run/roles/gambler_cards.gd").compile(run, spec)
+	if run.character_id == MerchantRoute.CHARACTER:
+		MerchantCards.compile(run, spec)     # MERCHANT-02【分运】
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		if rank(run, "guide") > 0:

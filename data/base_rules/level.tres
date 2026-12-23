@@ -870,6 +870,62 @@ cards = {
 "qual": false,
 "role_text": "每级降低从动件调用耐力消耗百分之八。"
 },
+"card_merchant_choice": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "开新单时，从两个目的地里挑一个，远的那个多十五金。"
+},
+"card_merchant_double": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "可以同时接两单。整张图的单数上限不变。"
+},
+"card_merchant_haggle": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每交一单，本趟在商店买东西便宜百分之四，最多百分之十六。"
+},
+"card_merchant_porter": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "承运货不计重。开战时，背包里每件承运货给十二点护甲。"
+},
+"card_merchant_ramp": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本趟第二单起，每单报酬比上一单多十金。"
+},
+"card_merchant_regular": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每走进一家没去过的商店，得八金和五点经验。"
+},
+"card_merchant_split": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "承运货拆成两个单格包，两个都送到才算交货。"
+},
+"card_merchant_waiver": {
+"character": "merchant",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每张图第一次绕行或打发猎手不花代价。"
+},
 "card_next_search": {
 "kind": "explore",
 "oneshot": "search"
