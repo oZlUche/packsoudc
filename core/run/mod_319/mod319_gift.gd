@@ -175,9 +175,9 @@ static func choose(s: RunState, i: int, ticket: String = "", cfg: Mod319Config =
 	if not exact:
 		r["why"] = "inexact"
 	if exact and listed != lk["plan"]["list"]:
-		diff.append("detail.items %s ≠ 原清单 %s" % [str(listed), str(lk["plan"]["list"])])
+		diff.append("detail.items %s != 原清单 %s" % [str(listed), str(lk["plan"]["list"])])
 	if uids != added:
-		diff.append("item_uids %s ≠ 地上新增 %s" % [str(uids), str(added)])
+		diff.append("item_uids %s != 地上新增 %s" % [str(uids), str(added)])
 	var want: Array = []
 	for f in lk["fates"]:
 		if String(f["fate"]) == "land":
@@ -190,7 +190,7 @@ static func choose(s: RunState, i: int, ticket: String = "", cfg: Mod319Config =
 				inst = raw
 		got.append(String(inst.def.id) if inst != null else "?")
 	if exact and got != want:
-		diff.append("入地 %s ≠ 预演 %s" % [str(got), str(want)])
+		diff.append("入地 %s != 预演 %s" % [str(got), str(want)])
 	if details.size() > 1:
 		diff.append("结果发了 %d 次" % details.size())
 	r["landed_ids"] = got
@@ -208,7 +208,7 @@ static func direct(opt: EventOption, ctx: EventContext) -> Dictionary:
 		given.append(String(id))
 	var diff: Array = []
 	if bool(p["exact"]) and given != p["list"]:
-		diff.append("items_given %s ≠ 明细 %s" % [str(given), str(p["list"])])
+		diff.append("items_given %s != 明细 %s" % [str(given), str(p["list"])])
 	var nxt := ctx.rng.randi() if ctx.rng != null else -1
 	if bool(p["exact"]) and ctx.rng != null and nxt != int(p["next_rand"]):
 		diff.append("下一随机值不同")
