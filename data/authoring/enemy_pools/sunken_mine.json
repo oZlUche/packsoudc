@@ -4,18 +4,34 @@
   "entries": [
     {
       "enemy": "tusk_boar",
-      "weight": 1.2
+      "weight": 1.2,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
-      "enemy": "ooze"
+      "enemy": "ooze",
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
       "enemy": "small_ooze",
-      "weight": 0.8
+      "weight": 0.8,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     },
     {
       "enemy": "cave_bear",
       "weight": 0.8,
+      "node_types": [
+        "battle",
+        "elite"
+      ],
       "min_danger": 1
     },
     {

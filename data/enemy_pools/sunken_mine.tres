@@ -10,20 +10,24 @@
 script = ExtResource("1_2xc4t")
 enemy = &"tusk_boar"
 weight = 1.2
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_g41cl"]
 script = ExtResource("1_2xc4t")
 enemy = &"ooze"
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_o8x3h"]
 script = ExtResource("1_2xc4t")
 enemy = &"small_ooze"
 weight = 0.8
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_g0vjk"]
 script = ExtResource("1_2xc4t")
 enemy = &"cave_bear"
 weight = 0.8
+node_types = Array[StringName]([&"battle", &"elite"])
 min_danger = 1
 
 [sub_resource type="Resource" id="Resource_rxosn"]
