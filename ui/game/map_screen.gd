@@ -1651,7 +1651,9 @@ func _update_tooltip(id: int) -> void:
 	if oneway != "":
 		oneway = CoinLabel.inline_bbcode(oneway, PREVIEW_COIN_PX)
 		stash = oneway if stash.is_empty() else oneway + "\n" + stash
-	var eroding := CoinLabel.inline_bbcode(ActionPreview.lines(ActionPreview.of(_run, preview_path(id))), PREVIEW_COIN_PX)
+	var eroding := ""
+	if _run.progress_on(Mod09Keys.PREVIEW):     # MOD-10：行动预览关 = 不算不显示，真走的代价不变
+		eroding = CoinLabel.inline_bbcode(ActionPreview.lines(ActionPreview.of(_run, preview_path(id))), PREVIEW_COIN_PX)
 	if eroding == "":
 		eroding = ItemErosion.entry_warning(_run, node)     # 320 A9：进去会侵蚀一件随身道具
 	if eroding != "":

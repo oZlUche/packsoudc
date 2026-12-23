@@ -455,6 +455,31 @@ func remove(uid: int) -> ItemInstance:
 	return inst
 
 
+## QA-Craft-Order：记下当前的枚举顺序（[method items] 按它）和置入序号 —— 失败撤回时连同原格一起还原。
+## 拿走再放回会把东西插到末尾、重盖序号，只恢复坐标不够；按顺序取料的地方（[method Smithy.slot_picks]）会因此改选别的件
+func order_snapshot() -> Dictionary:
+	var seqs := {}
+	for uid in _items:
+		seqs[uid] = (_items[uid] as ItemInstance).placed_seq
+	return {"order": _items.keys(), "seqs": seqs, "place_seq": place_seq}
+
+
+## 按 [method order_snapshot] 还原：快照里还在本容器的按原顺序排前面、序号还原；快照之后新来的照现在的顺序排在后面
+func restore_order(snap: Dictionary) -> void:
+	var rebuilt := {}
+	var seqs: Dictionary = snap.get("seqs", {})
+	for uid in snap.get("order", []):
+		if _items.has(uid):
+			rebuilt[uid] = _items[uid]
+			(_items[uid] as ItemInstance).placed_seq = int(seqs.get(uid, (_items[uid] as ItemInstance).placed_seq))
+	for uid in _items:
+		if not rebuilt.has(uid):
+			rebuilt[uid] = _items[uid]
+	_items = rebuilt
+	place_seq = int(snap.get("place_seq", place_seq))
+	_notify_changed()
+
+
 func clear() -> void:
 	begin_batch()
 	for uid in _items.keys():
@@ -1001,8 +1026,7 @@ func room_for(def: ItemDef, limit: int) -> int:
 	copy._items = _items.duplicate()
 	var n := 0
 	while n < limit:
-		var inst := ItemInstance.create(def, 0)
-		inst.uid = ROOM_UID_BASE + n     # 试算用的号，不会和真号撞
+		var inst := ItemInstance._make(def, 0, ROOM_UID_BASE + n)     # 试算用的号，不经 create 取号（MOD-459：查看数量不占正式编号）
 		if not copy.try_add(inst):
 			break
 		n += 1

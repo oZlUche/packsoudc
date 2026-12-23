@@ -11,6 +11,8 @@ extends RefCounted
 ## [b]实际变化量可能小于请求量[/b]（打到 0 封顶、超上限截断）——
 ## 「受到 50 伤害」和「实际掉了 12 点血」是两回事，监听者关心的通常是后者。
 signal changed(key: StringName, delta: int, reason: StringName)
+## 只有上限变了、当前值没跟着变（上限降但没压到当前值以下）时发出。只给回放刷新分母用，规则不听
+signal max_changed(key: StringName)
 
 var _current: Dictionary = {}  # StringName -> int
 var _max: Dictionary = {}      # StringName -> int
@@ -84,6 +86,8 @@ func set_max(key: StringName, new_max: int) -> void:
 	if after != before:
 		_current[key] = after
 		changed.emit(key, after - before, BattleEvent.REASON_MAX_CHANGED)
+	else:
+		max_changed.emit(key)
 
 
 ## 把某种资源的回复补算到 [param now]，返回实际补了多少。

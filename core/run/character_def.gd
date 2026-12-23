@@ -27,6 +27,9 @@ extends Resource
 @export var starting_bags: Array[StringName] = []
 ## 每趟配发，先放袋再放内容物。不会写进见面礼、包架或永久库存。
 @export var loan_kit: Array[Dictionary] = []
+## 自备行装：不送初始包、不配发，出征时按通用流程用玩家自己包架上的包和装备（园丁「出征请自备背包和装备」）。
+## 只有写明了它，导入器才放行「没有初始包也没有配发」
+@export var own_gear: bool = false
 ## 129：负重上限（单位「重」）。0 = 不算负重
 @export var weight_capacity: int = 0
 ## 带入件数上限，-1 = 不限
