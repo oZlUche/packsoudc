@@ -1,0 +1,50 @@
+{
+  "id": "crab_shell",
+  "display_name": "石蟹壳",
+  "display_names": {
+    "en": "Crab Shell"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "weight": 5,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part"
+  ],
+  "material": "bone",
+  "wild": {
+    "base_stats": {
+      "max_armor": 90
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "resource_key": "armor",
+          "percent": 0
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "uses"
+          }
+        ],
+        "effects": [
+          {
+            "type": "shift_axis",
+            "axis": "block",
+            "delta": -3
+          }
+        ]
+      }
+    ]
+  }
+}
