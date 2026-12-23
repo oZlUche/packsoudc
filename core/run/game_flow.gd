@@ -153,6 +153,8 @@ var run: RunState = null
 var result: RunResult = null
 ## 最近一次进 meta 的账（absorb 的返回：带回几件、值、钱、新点亮几条）
 var last_absorbed: Dictionary = {}
+## P07-1F：这一局结算时把「分担防护」新记进了账号
+var last_earth_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -2298,6 +2300,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
 	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
+	if settings != null and settings.earth_trial and not tutorial_chapters().has(chapter):
+		P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07EarthAvoid.start(state, meta)     # P07-L1-01：万神院「下次暂避」在这里复制进本趟，之后再改只管下一趟
 	_issue_commission_items(state)     # 336：任务信这类发进背包
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
@@ -2603,6 +2608,75 @@ func use_belt(skill_id: StringName) -> String:
 
 
 ## 大地之神【穿行】：攒着那一次时点 3 步之内的点 = 传过去（计一步、和走过去一样进点）。走不了返回 false
+## P07-1E：现在这次普通选牌要不要附「分担防护」试用。返回窗口键（界面留着，跳过 / 接受时原样交回）；不附 = 空串
+func earth_trial_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07EarthTrial.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-1E：跳过 / 接受这一时机的试用（[param w] = 附试用那一刻的窗口键）。返回 1B 的原因
+func earth_trial_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07EarthTrial.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
+func earth_trial_again() -> bool:
+	return P07EarthMemory.preferred(run)
+
+
+## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
+func earth_memory_open() -> bool:
+	return settings != null and settings.earth_trial and P07EarthMemory.discovered(meta)
+
+
+## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func earth_memory_prefer(value: bool) -> bool:
+	if not earth_memory_open():
+		return false
+	var old := meta.earth_share.duplicate()
+	if P07EarthMemory.set_prefer(meta, settings.save_slot, value) != P07EarthDiscovery.REASON_PREFER_SET:
+		return false
+	if old == meta.earth_share:
+		return true
+	if save_meta():
+		return true
+	meta.earth_share = old
+	return false
+
+
+## P07-L1-01：万神院大地页给不给「下次暂避」（候选开关开着、大地神殿已开）
+func earth_avoid_open() -> bool:
+	return settings != null and settings.earth_trial and meta != null and Pantheon.god_open(meta, P07EarthAvoid.GOD)
+
+
+## P07-L1-01：点一张（同一张再点取消、另一张替换、&"" 恢复默认）。写盘成了才算数，写不成退回原值。
+## 返回原因："" = 改好了（或没变），"save_failed" = 没写成（账号不变，可重试），其余为 1Q 的不能暂避原因
+func earth_avoid_choose(cid: StringName) -> String:
+	if not earth_avoid_open():
+		return "closed"
+	var old := meta.earth_avoid.duplicate(true)
+	var got := P07EarthAvoid.choose(meta, cid, LevelRules.load_rules())
+	if String(got["reason"]) != "" or not bool(got["changed"]):
+		return String(got["reason"])
+	if save_meta():
+		return ""
+	meta.earth_avoid = old
+	return "save_failed"
+
+
+## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
+func earth_trial_rows() -> Array:
+	return P07EarthTrial.preview_rows(run)
+
+
 func earth_walk(id: int) -> bool:
 	if run == null or not EarthHeavenPerk.walk_to(run, id):
 		return false
@@ -2712,10 +2786,12 @@ func _settle_run() -> void:
 	if result != null:
 		return
 	result = RunResult.settle(run)
+	P07EarthTrial.on_end(run, result.is_extracted())     # P07-1E：胜负都留发现，本趟试用清掉
 	if not _settled:
 		_settled = true
 		last_tutorial_reward = {}
 		last_commissions = {}
+		last_earth_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
@@ -2736,6 +2812,7 @@ func _settle_run() -> void:
 			meta.codex = codex_before     # MOD-10：图鉴关 = 本局点亮 0、计数不涨，旧图鉴原样
 			last_absorbed["lit"] = 0
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
+		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
 		if settle_runs(Mod10Settle.COMMISSION_MERGE):
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
 		if formal_run():
@@ -3219,11 +3296,13 @@ func _adopt(state: RunState) -> void:
 				_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
 			if settle_runs(Mod10Settle.REPLAY):
 				replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and settings.earth_trial else []     # P07-1D
+		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {}), "replay_path": replay_path}))
+			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够

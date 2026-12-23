@@ -150,6 +150,11 @@ func rebuild() -> void:
 		notes.append(UiText.t("level.remove_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
+	var avoid := P07EarthAvoid.note(level)     # P07-L1-01：这一批按本趟暂避判过：避开 / 本批暂不避开 / 本批原本就不可选
+	if avoid != "":
+		notes.append(avoid)
+		_note.text = UiText.t("tip.gap").join(notes)
+		_note.visible = true
 	if _advance_open:
 		if _advance_kind == &"scavenger":
 			_title.text = UiText.pick({"zh":"废料投射进阶 · 散装齐射 / 护身弹", "en":"Scrap Projectile Upgrade · Salvo / Guard"})
