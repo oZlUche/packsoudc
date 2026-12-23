@@ -1,0 +1,24 @@
+{
+  "id": "crown_shard",
+  "display_name": "冠上霜",
+  "display_names": {
+    "en": "Crown Frost"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 320,
+  "weight": 1,
+  "tags": [
+    "material",
+    "magic",
+    "ice",
+    "no_random_source"
+  ],
+  "material": "gem"
+}

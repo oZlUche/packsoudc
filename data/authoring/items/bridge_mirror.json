@@ -1,0 +1,23 @@
+{
+  "id": "bridge_mirror",
+  "display_name": "搭桥镜",
+  "display_names": {
+    "en": "Bridging Mirror"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 3,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal"
+}

@@ -80,6 +80,8 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 		return disable(a, UiText.t("act.ticket"))
 	if inst.def != null and inst.def.is_commission():     # 336：委托物不可出售
 		return disable(a, UiText.t("act.commission"))
+	if inst.is_loan():     # P07-L1-19：借包本体不卖
+		return disable(a, UiText.t("act.loan"))
 	if inst.is_locked_by_player():
 		return disable(a, UiText.t("act.locked"))
 	if inst.def != null:

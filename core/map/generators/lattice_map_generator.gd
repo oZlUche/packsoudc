@@ -55,6 +55,8 @@ func build(cfg: Resource, rng: RandomNumberGenerator) -> MapGraph:
 		"erosion_reversed": _shape.erosion_reversed,
 		"two_sided": _shape.two_sided, "mirror_tier": _shape.mirror_tier,
 	}
+	if not _shape.walls.is_empty():
+		_graph.layout_meta["walls"] = _shape.walls.duplicate()
 	if not _place_nodes():
 		return null
 	_link()
@@ -80,6 +82,8 @@ func _assign_materials() -> void:
 	for seg in _shape.segments:
 		var produce: Dictionary = seg.get("produce", {})
 		var wants: Dictionary = seg.get("material_nodes", {})
+		var seg_cols: Array = seg.get("cols", [])     # MAP05-A：只管这几列（两岸各一段）；空 = 整层
+		var no_kinds: Array = seg.get("exclude_kinds", [])     # 这一段的资源点不许搜的种类（冰岸没有木料）
 		var pool: Array[int] = []
 		var spare: Array[int] = []
 		var other: Array[int] = []
@@ -88,6 +92,10 @@ func _assign_materials() -> void:
 			var r := int(n.layout.get("row", -1))
 			if r < int(seg["from"]) or r > int(seg["to"]):
 				continue
+			if not seg_cols.is_empty() and not seg_cols.has(int(n.layout.get("col", -1))):
+				continue
+			if not no_kinds.is_empty():
+				n.content[ResourceNodes.EXCLUDE] = no_kinds.duplicate()
 			for t in produce:     # 倍率一律存成小数（存档往返）
 				n.produce[String(t)] = float(produce[t])
 			if n.layout.has("fixed"):
@@ -135,6 +143,9 @@ func _place_nodes() -> bool:
 					forced[int(c)] = true
 		if r == last:
 			for c in _shape.goal_cols():
+				forced[c] = true
+		for c in _shape.walls:     # 桥一定放点
+			if allowed.has(c):
 				forced[c] = true
 		var picked: Array[int] = []
 		# 全填的层：第 0 层、最后一层、直上层，以及直上层两头的层 —— 那两层里不对着线段的点靠横边走到线段口，
@@ -318,7 +329,7 @@ func _link() -> void:
 		var cols: Array = _cells[r].keys()
 		cols.sort()
 		for i in range(1, cols.size()):
-			if int(cols[i]) - int(cols[i - 1]) - 1 <= _shape.lateral_span:
+			if int(cols[i]) - int(cols[i - 1]) - 1 <= _shape.lateral_span and not _over_wall(int(cols[i - 1]), int(cols[i])):
 				_graph.connect_nodes(int(_cells[r][cols[i - 1]]), int(_cells[r][cols[i]]), &"lateral")
 
 
@@ -331,7 +342,8 @@ func _thin() -> void:
 		var ra := int(_graph.get_node(e.from_id).layout["row"])
 		var rb := int(_graph.get_node(e.to_id).layout["row"])
 		if ra == rb:
-			var keep := ra == 0 or ra == last or _shape.is_straight(ra - 1) or _shape.is_straight(ra + 1)
+			var keep := ra == 0 or ra == last or _shape.is_straight(ra - 1) or _shape.is_straight(ra + 1) \
+					or _on_wall(e.from_id) or _on_wall(e.to_id)
 			if keep or _rng.randf() >= _shape.lateral_break_chance:
 				continue
 			_graph.remove_edge(e)
@@ -342,6 +354,19 @@ func _thin() -> void:
 		var upper := e.to_id if ra < rb else e.from_id
 		if _count_dir(lower, 1) > 1 and _count_dir(upper, -1) > 1:
 			_graph.remove_edge(e)
+
+
+## MAP05-A：同层 [param a] 到 [param b] 之间（不含两头）有没有墙列
+func _over_wall(a: int, b: int) -> bool:
+	for w in _shape.walls:
+		if w > mini(a, b) and w < maxi(a, b):
+			return true
+	return false
+
+
+## 这个点在墙列上（桥）
+func _on_wall(id: int) -> bool:
+	return _shape.walls.has(int(_graph.get_node(id).layout.get("col", -1)))
 
 
 ## 这个点有几条边通向上（dir = 1）/ 下（dir = -1）一层
@@ -378,6 +403,7 @@ func _validate_lattice(graph: MapGraph, v: MapValidation) -> void:
 	var one_way := bool(graph.layout_meta.get("one_way", false))
 	var from_row := int(graph.layout_meta.get("one_way_from_row", 0))
 	var mirror := bool(graph.layout_meta.get("mirror_tier", false))
+	var walls: Array = graph.layout_meta.get("walls", [])
 	var taken := {}
 	for id in graph.node_ids():
 		var n := graph.get_node(id)
@@ -409,6 +435,11 @@ func _validate_lattice(graph: MapGraph, v: MapValidation) -> void:
 				v.fail(&"straight", "第 %d 层只许直上直下，%d ↔ %d 却横着连了" % [ra, e.from_id, e.to_id])
 			elif dc - 1 > span:
 				v.fail(&"edge_length", "%d ↔ %d 同层隔了 %d 列，最多隔 %d 个空格" % [e.from_id, e.to_id, dc, span])
+			for w in walls:
+				var ca := int(a.layout.get("col", 0))
+				var cb := int(b.layout.get("col", 0))
+				if int(w) > mini(ca, cb) and int(w) < maxi(ca, cb):
+					v.fail(&"wall", "%d ↔ %d 同层跨过了第 %d 列（河）" % [e.from_id, e.to_id, int(w)])
 			if one_way and e.directed:
 				v.fail(&"one_way", "同层的路 %d ↔ %d 不该是单向的" % [e.from_id, e.to_id])
 		elif absi(ra - rb) != 1:

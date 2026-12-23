@@ -11,6 +11,8 @@ class_name DamagePacket
 extends RefCounted
 
 var fire_seq := -1
+## MARCUS-02：这一包来自武器的自主出手（连带、附魔、额外、调用、状态都不算）。【守住阵线】只认它提前释放
+var auto_weapon := false
 var mirror_before := 0
 var mirror_after := 0
 
@@ -82,6 +84,8 @@ var final: int = 0
 var applied: int = 0
 ## 388：[member defer_percent] 挪走、没当场落血的量
 var deferred: int = 0
+## P07-L1-07：这一下被【藏身】抵消的生命（[member CombatantRuntime.hit_ward]），不落血
+var warded: int = 0
 #endregion
 
 

@@ -27,6 +27,14 @@ func altar_apply(run: RunState, _node: MapNode, _option: StringName = &"") -> St
 	if inst == null:
 		inst = Blessings.best_candidate(run.storage, run.items, def.id)
 		where = run.storage
+	return bless(run, inst, where)
+
+
+## 赐福指定的一件（行愿袋挑中的那件也走这里）；返回给日志的一句，空 = 没成
+static func bless(run: RunState, inst: ItemInstance, where: ItemContainer) -> String:
+	var def := run.active_faith()
+	if def == null or inst == null or where == null:
+		return ""
 	var was := Names.of(inst.def)
 	var v := Blessings.bless_instance(inst, run.items, def.id)
 	if v == null:

@@ -29,5 +29,6 @@
         ]
       }
     ]
-  }
+  },
+  "primary_stat": "none"
 }

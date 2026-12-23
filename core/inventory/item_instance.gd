@@ -150,6 +150,8 @@ func mark_run_in() -> void:
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
+	for k in ["merit_keep", "merit_seen", "merit_queue"]:     # MARCUS-03：留勋、补发队列只在这一趟（键见 MarcusAward）
+		state.erase(k)
 	# MOD-471：只有会记次数的法杖、且带入标记确是布尔真才算一次；标记不管什么值都在收尾时摘掉
 	var marked: Variant = state.get(RUN_IN_KEY, null)
 	state.erase(RUN_IN_KEY)
@@ -185,6 +187,12 @@ const STAKED_KEY := "staked"
 const RESERVED_KEY := "reserved"
 
 
+## P07-L1-19：借来的包（这一趟借的，凭这个标记认，不凭定义）；标记写在 [member state]，规则在 core/run/p07
+const LOAN_KEY := "p07_loan"
+
+
+func is_loan() -> bool:
+	return String(state.get(LOAN_KEY, "")) != ""
 ## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
 func is_issued() -> bool:
 	return String(state.get(ISSUED_KEY, "")) != ""

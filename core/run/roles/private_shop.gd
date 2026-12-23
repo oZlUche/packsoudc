@@ -4,9 +4,11 @@
 ## - 每趟同一位随行商人：货架、钱袋、你卖给他的东西、刷新次数都存在 [member RunState.exhibit] 的 [constant KEY] 下，
 ##   收起再叫、读档都不变；换了一张图免费换一批普通货（钱袋、回售物不动）。刷新不限次数，按普通刷新费付钱。
 ## - 买卖沿用普通商店（[ShopSession]），不另写一套规则。
-## - 服务页先开两项：雇佣护卫（下一战第一次被敌方直接打中时整下挡掉，只管一战）、私人医生（体力 +1，满了不卖）。
+## - 服务页：雇佣护卫（下一战第一次被敌方直接打中时整下挡掉，只管一战）、私人医生（体力 +1，满了不卖），
+##   其余五项（COLLECTOR-04）在 [code]private_services.gd[/code]。
 extends RefCounted
 
+const Services := preload("res://core/run/roles/private_services.gd")
 const CHARACTER := &"collector"
 ## [member RunState.exhibit] 里的存档键
 const KEY := "merchant"
@@ -74,26 +76,42 @@ static func open(run: RunState) -> ShopSession:
 		if session.restock_free("%d:shop:map%d" % [node.content_seed, n]):
 			rec["maps"] = n
 			rec["map"] = map_key(run)
-	session.service_rows = rows.bind(run, session)
-	session.buy_service = buy.bind(run, session)
+	var wr: WeakRef = weakref(session)     # 会话不绑住自己
+	session.service_rows = func() -> Array: return rows(run, wr.get_ref() as ShopSession)
+	session.buy_service = func(id: StringName, arg: Variant = null) -> String: return buy(id, run, wr.get_ref() as ShopSession, arg)
+	session.service_options = func(id: StringName) -> Array: return Services.options(id, run, wr.get_ref() as ShopSession)
 	return session
 
 
 #region 服务页
-## 服务页的行：[{id, name, tip, price, why}]，why 空 = 能买
+## 服务页的行：[{id, name, tip, price, why, pick}]，why 空 = 能买；price < 0 = 看选哪一件；pick = 要先选一样
 static func rows(run: RunState, session: ShopSession = null) -> Array:
 	var out := []
 	for id in [ESCORT, DOCTOR]:
-		out.append({"id": id, "name": UiText.pick(NAMES[id]), "tip": UiText.pick(TIPS[id]), "price": int(PRICES[id]), "why": why_not(run, id, session)})
+		out.append({"id": id, "name": UiText.pick(NAMES[id]), "tip": UiText.pick(TIPS[id]), "price": int(PRICES[id]), "why": why_not(run, id, session), "pick": false})
+	for id: StringName in Services.IDS:
+		var tip := UiText.pick(Services.TIPS[id])
+		if id == Services.AUCTION and session != null:
+			var n := Services.lot_count(run, session)
+			if n > 0 and n < Services.LOTS:
+				tip += "\n" + UiText.pick({"zh": "这次只有 %d 件", "en": "Only %d this time"}) % n
+		out.append({"id": id, "name": UiText.pick(Services.NAMES[id]), "tip": tip, "price": int(Services.PRICES.get(id, -1)), "why": why_not(run, id, session), "pick": id in Services.PICKS})
 	return out
 
 
 ## 买不了的原因（给玩家看的一句）；空串 = 能买
 static func why_not(run: RunState, id: StringName, session: ShopSession = null) -> String:
-	if not is_collector(run) or not PRICES.has(id):
+	if not is_collector(run) or not (PRICES.has(id) or id in Services.IDS):
 		return UiText.pick({"zh": "没有这项服务", "en": "Not offered"})
 	if session != null and (not session.table_empty() or session.my_coins > 0 or session.his_coins > 0):
 		return UiText.t("shop.refresh_table")
+	if id in Services.IDS:
+		var why := Services.why_not(run, id, session)
+		if why != "":
+			return why
+		# 办过的拍卖会随时能回来看货；运输按选中的那一件算钱
+		var price := int(Services.PRICES.get(id, 0)) if id != Services.AUCTION or Services.options(id, run, session).is_empty() else 0
+		return "" if run.wallet != null and run.wallet.can_afford(price) else UiText.t("shop.refresh_poor")
 	match id:
 		ESCORT:
 			if escort_booked(run):
@@ -107,9 +125,15 @@ static func why_not(run: RunState, id: StringName, session: ShopSession = null) 
 
 
 ## 买一项服务：空串 = 买成了，否则是原因（什么都没扣）
-static func buy(id: StringName, run: RunState, session: ShopSession = null) -> String:
+## [param arg]：要先选的那几项选了哪一个（运输 = uid，情报 = 点，拍卖会 = 第几件；拍卖会不给 = 办一场新的）
+static func buy(id: StringName, run: RunState, session: ShopSession = null, arg: Variant = null) -> String:
 	var why := why_not(run, id, session)
 	if why != "":
+		return why
+	if id in Services.IDS:
+		why = Services.perform(id, arg, run, session)
+		if why == "" and session != null and session.active:
+			session.table_changed.emit()
 		return why
 	if not run.wallet.spend(int(PRICES[id]), StringName("service_" + String(id))):
 		return UiText.t("shop.refresh_poor")
