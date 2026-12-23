@@ -299,12 +299,11 @@ func rebuild() -> void:
 	# 木牌：正在看的按下；一张配方都没有的类灰着点不了，有配方但一张都打不了的压灰（还能点开看要什么料）
 	for g in _group_keys:
 		var key := _group_keys[g] as Button
-		key.visible = group_open(g)     # P05-7 回退：关着的加工入口收起
 		key.set_pressed_no_signal(g == _group)
 		key.disabled = not any.has(g) and g != _group and g != FLETCH and g != REFRESH and g != FILL and g != TRANSFER     # 453：补箭键一直能点（没箭可补就压灰）；P05-4 刷新同
 		if key is CatKey:
 			(key as CatKey).dim = keepable.is_empty() if g == TRANSFER else fillable.is_empty() if g == FILL else affixed.is_empty() if g == REFRESH else (arrows.is_empty() if g == FLETCH else not ready_.has(g))
-		key.visible = (g == FLETCH and fletch_on) or (g != FLETCH and forge_on)
+		key.visible = group_open(g) and ((g == FLETCH and fletch_on) or (g != FLETCH and forge_on))     # P05-7 回退：关着的加工入口收起；MOD-13 工坊开关照旧
 		key.queue_redraw()
 	_empty.visible = shown == 0
 	_empty_label.text = UiText.t("transfer.list_empty" if transferring else "fill.list_empty" if filling else "refresh.list_empty" if refreshing else ("fletch.empty" if fletching else "smithy.group_empty"))
