@@ -58,6 +58,12 @@ static func run_defs(t: TestCase) -> void:
 		var trait_ := EnemyKit.reinforce_buff({"buff": String(c.enemies.enemy(id).traits[0])})
 		t.check("\n".join(StatsStrip.specials_of(spec)).contains(trait_.display_name), "%s 的特殊能力写着「%s」" % [id, trait_.display_name])
 		t.eq(spec.passives.size(), 1, "%s 的本事进 buff 栏" % id)
+	var arm := ItemInstance.create(c.items.get_def(&"winding_arm"))
+	var bag := GridInventory.new(Vector2i(4, 4), 0, false)
+	bag.try_add(arm)
+	var tip := ItemTooltip.describe(arm, bag)
+	t.check(ItemValue.of_instance(arm) > 0 and Alchemy.dust_of_one(arm, 0.0, c.items) > 0, "弦臂能卖、能分解成尘")
+	t.check(not tip.contains(UiText.t("tip.wild")) and not tip.contains(ItemTooltip.fight_title()) and _fires_mine(bag) == 0, "弦臂摆在自己棋盘上不写战斗效果、也不出手：" + tip)
 
 
 static func _fires(res: BattleResult) -> Array[int]:
@@ -66,6 +72,11 @@ static func _fires(res: BattleResult) -> Array[int]:
 		if e.name == BattleEvent.ITEM_FIRED and e.side == 1:
 			out.append(e.time)
 	return out
+
+
+static func _fires_mine(board: GridInventory) -> int:
+	var me := BattleCompiler.compile(board, CompileInput.of(CombatantBaseline.with_hp(100.0)))
+	return _run(me, _foe(_content(), &"winding_doll", 0)).log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.ITEM_FIRED and e.side == 0).size()
 
 
 static func _gaps(times: Array[int], from_sec: float) -> Dictionary:
