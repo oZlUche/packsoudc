@@ -47,6 +47,8 @@ func recount() -> void:
 				continue
 			if _board.acts_as_bag(item.def):
 				continue  # 包不算套装部件，它是承载物
+			if Showcase.shown(_board, item):
+				continue  # ROLE-COLLECTOR-01：展品不凑套装
 			if FaithState.is_inert(item.def, active_faith):
 				continue  # 休眠的信仰道具不计套装（8-4）；派生赐福版只停神力层，套装照计（信仰重构 B）
 			var set_id := item.def.set_id
@@ -90,7 +92,7 @@ func item_effects_in_scope(scope: StringName) -> Array[Effect]:
 	uids.sort()  # 顺序稳定
 	for uid in uids:
 		var item := _board.get_item(uid)
-		if item.def == null:
+		if item.def == null or Showcase.shown(_board, item):     # ROLE-COLLECTOR-01：展品不发跨域效果
 			continue
 		for e in item.def.effects:
 			if (e as Effect).scope() == scope:
