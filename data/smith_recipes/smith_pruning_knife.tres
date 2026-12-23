@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_61wlv"]
+
+[resource]
+script = ExtResource("1_61wlv")
+id = &"smith_pruning_knife"
+output = &"pruning_knife"
+inputs = {
+"copper_ingot": 1,
+"root_knot": 2
+}
+funds = 60
+group = "blade"
+needs_brought = Array[StringName]([&"root_knot"])

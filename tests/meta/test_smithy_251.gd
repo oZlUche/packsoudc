@@ -35,7 +35,7 @@ static func run_content(t: TestCase) -> void:
 	t.check(def.effect is TechFacility and (def.effect as TechFacility).facility == Smithy.ID, "tech_facility(smithy)")
 	var db := T110._db()
 	var all := SmithRecipeDef.load_all()
-	t.eq(all.size(), 51, "14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件")
+	t.eq(all.size(), 52, "14 张 + 252 的 6 张，10-31 棉甲那张删了；310 金武材料打造 15 张；改造 D 拆了 82 张砧升级；346 加铜锭冶炼；MAP03-D 加避雷针；MAP04-D 根银矿冶炼 + 矿灯；MAP05-E 手炉；GEAR-01 新地图七件；GEAR-02 渡口五件；MAP06-E 修枝刀")
 	var ok := true
 	for r in all:
 		var o := db.get_def(r.output)
@@ -136,7 +136,7 @@ static func run_groups(t: TestCase) -> void:
 			(by[r.group] as Array).append(String(r.output))
 	for g in by:
 		(by[g] as Array).sort()
-	t.eq(by["blade"], ["antler_pike", "bloodletter", "cleaver", "festering_blade", "longsword", "mithril_sword", "pincer_shears", "shortsword"], "刀剑")
+	t.eq(by["blade"], ["antler_pike", "bloodletter", "cleaver", "festering_blade", "longsword", "mithril_sword", "pincer_shears", "pruning_knife", "shortsword"], "刀剑")
 	t.eq(by["hammer"], ["pendulum_blade", "storm_maul", "warhammer"], "斧锤")
 	t.eq(by["bow"], ["longbow", "ram_horn_bow", "shortbow", "swift_darts"], "弓")
 	t.eq(by["staff"], ["frost_wand", "grand_magus_staff", "mage_staff", "magic_staff", "magus_staff", "struck_staff"], "252：法杖")

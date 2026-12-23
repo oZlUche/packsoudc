@@ -2685,6 +2685,7 @@ const TEXT := {
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
 	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
 	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
+	"tip.living_band": {"zh": "每打赢一场，往旁边的空格长一格（%d/%d），撤离后缩回一格", "en": "Grows into an empty cell beside it after each win (%d/%d); shrinks back to one cell when you extract"},     # MAP06-E 活根环
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.adj_next_to": {"zh": "挨着%s时", "en": "Next to %s:"},

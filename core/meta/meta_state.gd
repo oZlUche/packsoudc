@@ -686,6 +686,7 @@ func _adopt(inst: ItemInstance) -> bool:
 	if inst.is_issued():     # QA-Entrust-Gift：配发本体有记号就回收，不入账（没记号的旧东西照旧，不按定义删）
 		return false
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
+	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
