@@ -17,7 +17,7 @@ var _busy := false
 
 func _init(flow: GameFlow) -> void:
 	_flow = flow
-	add_theme_constant_override("separation", 10)
+	UiTheme.spacing(self, 10)
 	custom_minimum_size.x = WIDTH
 	var ready_bags := EscapeBag.bags(flow.run)
 	ready_bags.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:     # 走够步数的排前面，默认选它
