@@ -2275,6 +2275,7 @@ func _wire_events() -> void:
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把

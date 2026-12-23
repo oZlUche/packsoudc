@@ -115,6 +115,8 @@ var clock_vent: ClockVent = null
 var thunder: ThunderFall = null
 ## 被停住的道具：uid → 停到几时（[ItemHold]）
 var held: Dictionary = {}
+## HUNTER-02：自带的一手本事（没有 = null）
+var trick: FoeTrick = null
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
@@ -262,6 +264,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.snatcher:
 		rt.snatcher = FeatherSnatch.new()
 	rt.snatch_plan = spec.snatch_plan
+	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210

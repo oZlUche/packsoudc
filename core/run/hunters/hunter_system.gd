@@ -266,6 +266,7 @@ func spawn() -> void:
 		h.home_id = home
 		h.territory = _territory_around(home, def.territory_radius)
 		h.loss_id = def.pick_option(self)     # 134：战败结果档生成时就定，跟着存档
+		h.local = LocalHunter.pick(run, h.uid)     # HUNTER-02
 		hunters.append(h)
 		taken.append(home)
 
@@ -587,11 +588,14 @@ func build_content(h: Hunter, node: MapNode) -> Dictionary:
 	view.type = &"battle"
 	var wanted := strength_for(def, pool, view)
 	var r := rng()
-	var entry := EnemyPlacer.pick(pool, run.enemies, view, wanted, r)
-	if entry == null:
-		return {}
+	var who: StringName = h.local if run.enemies.enemy(h.local) != null else &""     # HUNTER-02：本地猎手
+	if who == &"":
+		var entry := EnemyPlacer.pick(pool, run.enemies, view, wanted, r)
+		if entry == null:
+			return {}
+		who = entry.enemy
 	var boost := {"quality": run.difficulty.enemy_weapon_quality} if run.difficulty != null and run.difficulty.enemy_weapon_quality > 0 else {}     # 360 第二批：A8 起
-	var built := EnemyPlacer.build_content(run.enemies.enemy(entry.enemy), pool, run.items, wanted, r, null, null, boost)
+	var built := EnemyPlacer.build_content(run.enemies.enemy(who), pool, run.items, wanted, r, null, null, boost)
 	var content: Dictionary = built.get("content", {})     # build_content 的回报是 {content, dropped}，和 NodeEvents._enemy_for 一样只取内容
 	EnemyKit.stamp_hp(content, hp_mult())
 	EnemyKit.stamp_stamina(content, run.enemy_stamina_mult())     # 454

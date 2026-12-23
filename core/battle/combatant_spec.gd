@@ -18,6 +18,12 @@ var thunder_damage: int = 0
 ## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
 var top_metal: int = 0
 
+## HUNTER-02 敌人自带的一手本事（[FoeTrick]）：哪一手；开战前按玩家的背包算好的数、几件东西；名字只给敌情看
+var trick: StringName = &""
+var trick_value := 0
+var trick_uids: Array[int] = []
+var trick_names: Array[String] = []
+
 ## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）
 var snatcher := false
 var snatch_aim := ""

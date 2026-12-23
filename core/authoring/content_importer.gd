@@ -3006,6 +3006,8 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 	for bid in def.loot_bonus:     # 388
 		if not ctx.items.has(bid):
 			report.error("loot_bonus", "找不到道具 '%s'" % bid)
+	if def.trick != &"" and not FoeTrick.ALL.has(def.trick):     # HUNTER-02
+		report.error("trick", "认不得的本事 '%s'（只认 %s）" % [def.trick, ", ".join(PackedStringArray(FoeTrick.ALL.keys()))])
 	for oid in def.loot_chance:     # 394
 		if not ctx.items.has(StringName(String(oid))):
 			report.error("loot_chance", "找不到道具 '%s'" % oid)
@@ -3264,6 +3266,8 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 	for i in def.characters.size():
 		if not ctx.characters.is_empty() and not ctx.characters.has(def.characters[i]):
 			report.error("characters[%d]" % i, "找不到角色 '%s'（已知：%s）" % [def.characters[i], ", ".join(ctx.characters.keys())])
+	if def.local_hunter != &"" and not ctx.enemies.is_empty() and not ctx.enemies.has(def.local_hunter):     # HUNTER-02
+		report.error("local_hunter", "找不到敌人 '%s'" % def.local_hunter)
 	for i in def.local_items.size():     # HOUR-ITEM-01：章节特产得存在、得标「不进随机来源」（没标的本来就到处出，写这里没意义）
 		var lid := def.local_items[i]
 		if not ctx.items.is_empty() and not ctx.items.has(lid):

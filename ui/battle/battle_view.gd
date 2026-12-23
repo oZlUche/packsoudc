@@ -833,6 +833,13 @@ func _apply(e: BattleEvent) -> void:
 					if not _suppress_popups:
 						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
 				return
+			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
+				for uid in e.payload.get("stopped", []):
+					if e.side >= 0 and e.side < _overlays.size():
+						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
+						if not _suppress_popups:
+							_overlays[e.side].flash(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
+				return
 			if e.get_name(&"effect") == FeatherSnatch.EFFECT:     # RIDGE-BOSS-02：抓走的那件亮着、冷却停到丢回来
 				if e.get_name(&"phase") == &"grab" and e.get_int(&"target") > 0 and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].delay_cycle(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(FeatherSnatch.AWAY))

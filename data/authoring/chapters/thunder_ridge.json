@@ -105,6 +105,7 @@
       }
     }
   },
+  "local_hunter": "rope_cutter",
   "enemy_pool": "thunder_ridge",
   "drop_rule": "standard",
   "carry_rule": "standard",
