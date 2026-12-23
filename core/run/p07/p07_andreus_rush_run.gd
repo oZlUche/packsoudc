@@ -13,6 +13,7 @@
 ## - A2 = 01S1 抢先一步：战前屏「抢先一步」键 → 选一件这一战会按间隔自己出手的武器 → 确认 = 用掉一次偷袭并开战
 ##   （[method GameFlow.rush_battle]）。这一场的基础削减 30% → 20%，暗记照加，合起来只取整一次；那件第一次自己出手提前 1.5 秒、
 ##   最早在开场（战斗里照 [P07AndreusOpenerEffect]：耐力、弹药、之后的间隔都照旧）。选了以后换下那件 = 战斗里不生效。
+## 整合（P07 一线）：L1-18 十牌候选开着时同一批牌由 [P07AndreusTen] 接手，这里的效果让位（不叠两份）。
 class_name P07AndreusRushRun
 extends RefCounted
 
@@ -56,7 +57,7 @@ static func tx(key: String) -> String:
 #region 本局
 ## 拿着暗记、现在是无信者
 static func held(run: RunState) -> bool:
-	return run != null and P07FaithlessRun.holds(run, MARKS)
+	return run != null and (P07FaithlessRun.holds(run, MARKS) and not P07AndreusTen.on(run))
 
 
 ## 这一局的暗记账（没有就按这一章新开一份）
@@ -161,14 +162,14 @@ static func before_battle(run: RunState, me: CombatantSpec, enemy: CombatantSpec
 #region 抢先一步（A2 · 01S1）
 ## 拿着抢先一步、现在是无信者
 static func rush_held(run: RunState) -> bool:
-	return run != null and P07FaithlessRun.holds(run, RUSH)
+	return run != null and (P07FaithlessRun.holds(run, RUSH) and not P07AndreusTen.on(run))
 
 
 ## 拿着的开场牌（表序；改信 = 空）
 static func held_ids(run: RunState) -> Array:
 	var out: Array = []
 	for id in O.IDS:
-		if run != null and P07FaithlessRun.holds(run, id):
+		if run != null and (P07FaithlessRun.holds(run, id) and not P07AndreusTen.on(run)):
 			out.append(id)
 	return out
 

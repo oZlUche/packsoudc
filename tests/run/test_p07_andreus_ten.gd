@@ -73,7 +73,7 @@ static func run_slots(t: TestCase) -> void:
 		t.eq([String(st["kind"]), bool(st["open"])], [F.K_SLOT, true], "%s：6 级质变位开专属牌" % ("开" if on else "关"))
 		var shown := P07FaithlessRun.shown(run)
 		if not on:
-			t.eq(shown, ["01P2", "01S2"] as Array[String], "开关关着：只有 L1-04 的谈判、讨个价")
+			t.eq(shown, P07FaithlessRun.WIRED, "开关关着：L1-04 / L1-07..09 原有接上的那几张")
 			continue
 		var want: Array[String] = []
 		for cid in P07AndreusTen.LIVE:

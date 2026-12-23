@@ -10,6 +10,7 @@
 ##   开战钩子 [method before_battle] 给玩家挂一条只扣住那件的开场规则：敌人第一次直接攻击结算后立刻出手，最晚第 3 秒；
 ##   命中多 12（那一下没掉血多 20）；按实际出手重计间隔，原定时没有第二下。耐力、弹药照付，缺耐照原样失败。
 ## - 战记：[P07AndreusFeintRunText]（core/battle/faith，战斗层只认载荷字符串）。
+## 整合（P07 一线）：L1-18 十牌候选开着时同一批牌由 [P07AndreusTen] 接手，这里的效果让位（不叠两份）。
 class_name P07AndreusFeintRun
 extends RefCounted
 
@@ -21,7 +22,7 @@ const FEINT := "01S4"
 
 ## 拿着先手准备、现在是无信者
 static func prep_held(run: RunState) -> bool:
-	return run != null and P07FaithlessRun.holds(run, PREP)
+	return run != null and (P07FaithlessRun.holds(run, PREP) and not P07AndreusTen.on(run))
 
 
 ## 编进玩家这一场的开场规则（没有要做的 = null）
@@ -58,14 +59,14 @@ static func tx(key: String) -> String:
 
 ## 拿着 01S4、现在是无信者
 static func feint_held(run: RunState) -> bool:
-	return run != null and P07FaithlessRun.holds(run, FEINT)
+	return run != null and (P07FaithlessRun.holds(run, FEINT) and not P07AndreusTen.on(run))
 
 
 ## 拿着的开场牌（表序；改信 = 空）
 static func held_ids(run: RunState) -> Array:
 	var out: Array = []
 	for id in O.IDS:
-		if run != null and P07FaithlessRun.holds(run, id):
+		if run != null and (P07FaithlessRun.holds(run, id) and not P07AndreusTen.on(run)):
 			out.append(id)
 	return out
 

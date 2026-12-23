@@ -9,6 +9,7 @@
 ##   全挡住的那一下、持续伤害都不用掉它。
 ## - 2×2 的判法照 1V `2a4d9c97e` 的 [code]block_owner / hide_spots / cross_spots[/code]（按真实格子：包的形状、缺格、棋盘上每件东西），
 ##   在这里重写一份（只读棋盘，不改 1V 的演练）。
+## 整合（P07 一线）：L1-18 十牌候选开着时同一批牌由 [P07AndreusTen] 接手，这里的效果让位（不叠两份）。
 class_name P07AndreusScoutRun
 extends RefCounted
 
@@ -96,7 +97,7 @@ static func board_why(board: GridInventory) -> String:
 #region 本局
 ## 拿着藏身、现在是无信者（改信暂停、旧档没有）
 static func held(run: RunState) -> bool:
-	return P07FaithlessRun.holds(run, HIDE)
+	return (P07FaithlessRun.holds(run, HIDE) and not P07AndreusTen.on(run))
 
 
 ## ""（这一刻开战就生效）或 W_*

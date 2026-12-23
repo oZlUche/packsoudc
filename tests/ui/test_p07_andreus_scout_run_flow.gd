@@ -28,6 +28,8 @@ static func _depart(root: Window) -> Node:
 	if not setup.choose_god(&""):
 		return g
 	Formal.depart(g, SEED)
+	if (g.flow as GameFlow).run != null:
+		(g.flow as GameFlow).run.andreus_ten = {}     # 整合：同一开关下十牌（L1-18）会接手这几张；这里测本卡原来的接法，先关掉十牌
 	return g
 
 
