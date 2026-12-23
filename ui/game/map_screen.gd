@@ -337,9 +337,83 @@ func _joint_tags(into: Dictionary) -> void:
 #endregion
 
 
+#region ENVOY-01 取证、现场核对
+var _case_key: Button = null
+var _case_panel: CasePanel = null
+
+
+## 技能钮上面那颗：站在标出来的点上、还没办时在，排在「问路」和联合服务左边
+func _sync_case() -> void:
+	var comm := CommissionModule.of(_run)
+	var pair: Array = comm.case_at(_run.current_node()) if comm != null else []
+	if _case_panel != null and (pair.is_empty() or _case_panel.at != _run.travel.current_id):
+		close_case()
+	if pair.is_empty():
+		if _case_key != null:
+			_case_key.visible = false
+		return
+	if _case_key == null:
+		_case_key = ScrollKey.make("", func(): use_case())
+		_case_key.name = "CaseKey"
+		add_child(_case_key)
+		_case_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_case_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_case_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_case_key.offset_bottom = -122
+	var right := -12.0
+	for b: Button in [_sketch, _joint_key]:
+		if b != null and b.visible:
+			right -= b.get_combined_minimum_size().x + 12.0
+	_case_key.offset_right = right
+	_case_key.text = UiText.t("case.key_" + String((pair[0] as CommissionDef).stages[int(pair[1])].goal))
+	_case_key.visible = true
+
+
+## 点那颗钮：翻开小纸片（再点合上）
+func use_case() -> void:
+	var comm := CommissionModule.of(_run)
+	var pair: Array = comm.case_at(_run.current_node()) if comm != null and not walking() else []
+	if _case_panel != null:
+		close_case()
+	elif not pair.is_empty():
+		close_joint()
+		_case_panel = CasePanel.new(pair[0], int(pair[1]), _run)
+		_case_panel.closed.connect(close_case)
+		_case_panel.taken.connect(func(what: StringName):
+			var inst := flow.testify_here(what)
+			close_case()
+			_on_card_gift(inst, true)
+			_sync_station())
+		_case_panel.pointed.connect(func(line: int):
+			if flow.compare_here(line).is_empty():
+				_case_panel.wrong()
+			else:
+				close_case()
+				_hud_host.notice(UiText.t("case.found"), false)
+				_sync_station())
+		add_child(_case_panel)
+		_case_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_case_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_case_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_case_panel.offset_right = -12
+		_case_panel.offset_bottom = -176
+
+
+func case_panel() -> CasePanel:
+	return _case_panel
+
+
+func close_case() -> void:
+	if _case_panel != null:
+		_case_panel.queue_free()
+		_case_panel = null
+#endregion
+
+
 func _sync_station() -> void:
 	_sync_sketch()
 	_sync_joint()
+	_sync_case()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		for order in MerchantRoute.open_orders(_run):     # ROLE-MERCHANT-01：运输单的收货点
@@ -1456,6 +1530,9 @@ func escape() -> bool:
 	if _joint_panel != null:
 		close_joint()     # JOINT-02
 		return true
+	if _case_panel != null:
+		close_case()     # ENVOY-01
+		return true
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
@@ -2547,7 +2624,8 @@ func _refresh_kit_marks() -> void:
 		kits.tools.marked.connect(_refresh_kit_marks)
 	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
-		SpecialtyRoute.marks(SpecialtyModule.of(_run))]     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {}]     # ENVOY-01：问到的那家店卖哪一类
 	for add: Dictionary in more:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])

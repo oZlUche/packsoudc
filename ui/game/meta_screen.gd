@@ -345,6 +345,7 @@ func open(payload: Dictionary) -> void:
 		_commissions.gift_requested.connect(func(fid: StringName): show_gift(fid))     # 389 第七节
 		_commissions.hand_in_requested.connect(func(id: StringName): show_hand_in(id))     # 作者 2026-11-27：交货自己挑
 		_commissions.choice_requested.connect(func(id: StringName): show_choice(id))     # GUILD-01
+		_commissions.case_requested.connect(func(id: StringName): show_case(id))     # ENVOY-01
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
 			_sync_comm_sub()
@@ -687,18 +688,18 @@ func close_skip_tutorial() -> void:
 
 #region 377：阵营到营地的通知（作者选 B「牌子亮起」，以后别的阵营、功能解锁也用这一种；占位等 UI设计 的正式图）
 const ARRIVAL_SEEN := "arrival_seen_"
-const HUNTERS := &"hunters"
 var _arrival: Control = null
 
 
-## 有没有还没通知过的到营地的阵营（写了通知的字的：万神院、北境猎盟）
+## 有没有还没通知过的到营地的阵营：万神院，和打赢某个首领才来的几方（北境猎盟、边境使团，字表 `arrive.<阵营>`）
 func arrival_due() -> StringName:
 	if tour_due():
 		return &""
 	if flow.pantheon_listed() and flow.meta.flag(StringName(ARRIVAL_SEEN + String(Pantheon.FACTION))) == 0:
 		return Pantheon.FACTION
-	if flow.commissions_visible() and flow.meta.commissions.arrived.has(String(HUNTERS)) and flow.meta.flag(StringName(ARRIVAL_SEEN + String(HUNTERS))) == 0:
-		return HUNTERS     # GUILD-01
+	for f in Commissions.listed_factions() if flow.commissions_visible() else [] as Array[FactionDef]:     # GUILD-01、ENVOY-01
+		if f.arrives == Commissions.ARRIVES_CORE and flow.meta.flag(StringName(ARRIVAL_SEEN + String(f.id))) == 0:
+			return f.id
 	return &""
 
 
@@ -879,6 +880,9 @@ func show_choice(id: StringName, said: String = "") -> Control:
 		b.name = "Choice_" + pick
 		col.add_child(b)
 	var ask := Commissions.words(st.params, "ask")
+	var facts := CaseFile.evidence(flow.meta.commissions, st.params)     # ENVOY-01：裁决前摆出手上的证据
+	if not facts.is_empty():
+		ask += "\n\n" + "\n".join(Array(facts).map(func(x: String) -> String: return "· " + x))
 	_stone_notice(d.faction, col, ask if said == "" else ask + "\n" + said, [[UiText.t("hand_in.cancel"), _close_choice, false]])
 	_arrival.name = "ChoiceNotice"
 	return _arrival
@@ -902,6 +906,25 @@ func _close_choice() -> void:
 		_arrival.queue_free()
 		_arrival = null
 #endregion
+
+
+## ENVOY-01：并排看两份材料，点出对不上的那一处。点错了石板上说一句，纸不收，可以接着看；点对了就结案
+func show_case(id: StringName) -> Control:
+	var d := Commissions.def(id)
+	var s := Commissions.current_stage(flow.meta.commissions, id)
+	if _arrival != null or d == null or s < 0 or s >= d.stages.size() or d.stages[s].goal != &"compare":
+		return _arrival
+	var params := d.stages[s].params
+	var sheet := CaseSheet.new(params, CaseFile.seed_of(flow.meta, id))
+	_stone_notice(d.faction, sheet, Commissions.words(params, "ask"), [[UiText.t("hand_in.cancel"), _close_choice, false]])
+	_arrival.name = "CaseNotice"
+	var slate := _arrival.find_child("Slate", true, false).get_child(0) as RichTextLabel
+	sheet.picked.connect(func(line: int):
+		if bool(_commissions.compare(id, line).get("ok", false)):
+			_close_choice()
+		else:
+			slate.text = UiText.t("case.same") + "\n" + Commissions.words(params, "ask"))
+	return _arrival
 
 
 ## 交货窗、打造选料窗的格子区（铁匠铺那块深铁框）：[param choices] 一件一格（[RecipeCell]，悬停写名字和价值），

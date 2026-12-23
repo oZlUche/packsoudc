@@ -326,7 +326,7 @@ func restore(d: Dictionary) -> void:
 		used[int(k)] = true
 	aided.clear()
 	for k in d.get("aided", {}):
-		aided[int(String(k))] = String(d["aided"][k])
+		aided[int(k)] = String(d["aided"][k])
 
 
 func _on_altar_opened(n: MapNode) -> void:

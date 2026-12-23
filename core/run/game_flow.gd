@@ -2913,6 +2913,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	second_map = false
 	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
+		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if joint_id != &"":

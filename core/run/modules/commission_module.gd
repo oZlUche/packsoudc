@@ -376,6 +376,8 @@ func on_enter(node: MapNode) -> void:
 				said.emit(Commissions.words(spots[i], "say"))
 		CommissionTracks.DEN:
 			CommissionTracks.set_den(node)
+		CommissionTracks.RELIC, CommissionTracks.SITE:     # ENVOY-01：办什么由玩家在地图上点【取证】【核对】
+			said.emit(UiText.t("case.here_" + String(m["kind"])))
 	marked.emit()
 
 
@@ -593,7 +595,7 @@ func open_cases(goal: StringName) -> Array:
 	return waiting(goal).filter(func(pair: Array) -> bool: return not taken_here.has("%s|%d" % [(pair[0] as CommissionDef).id, int(pair[1])]))
 
 
-## 取证：[param what] = relic（实物）/ rubbing（拓印）。只取一样；进背包，放不下落在地上。返回取到的那一件
+## 取证：[param what] = relic（实物）/ rubbing（拓印）。只取一样，放在脚边（作者 12-05：直接给的东西都落在地上）。返回取到的那一件
 func testify(node: MapNode, what: StringName) -> ItemInstance:
 	var pair := case_at(node)
 	if pair.is_empty() or not [&"relic", &"rubbing"].has(what):
@@ -606,9 +608,7 @@ func testify(node: MapNode, what: StringName) -> ItemInstance:
 	var inst := ItemInstance.create(def)
 	taken_here["%s|%d" % [d.id, s]] = String(what)
 	refresh_marks()
-	if not _run.board.try_add(inst, true):
-		_run.storage.admit(inst)
-	_run.refresh_encumbrance()
+	_run.storage.admit(inst)
 	progressed.emit(d.id, s, false)
 	return inst
 

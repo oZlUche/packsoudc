@@ -36,8 +36,9 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	t.check(setup._joint_tabs.visible, "50：有第二页")
 	setup.show_joint_page(true)
 	t.check(setup._joint_picker.visible and not setup._spec_picker.visible, "翻过去")
+	t.eq(J.open(flow.meta.commissions), [J.WAYBILL, J.HOTPOT, J.REFUGE] as Array[StringName], "四方都到 50：三种（万神院没到，JOINT-03 那两种不出）")
 	for s in J.ALL:
-		t.check(setup._joint_picker.find_child("Joint_%s" % s, true, false) != null, "列着 %s" % s)
+		t.eq(setup._joint_picker.find_child("Joint_%s" % s, true, false) != null, J.open(flow.meta.commissions).has(s), "列着 %s" % s)
 	t.check(setup.choose_specialty(&"legion") and setup.choose_joint(J.WAYBILL) and setup.choose_joint(J.REFUGE), "专精和联合服务各选一项，能改")
 	t.eq(setup.joint_now(), J.REFUGE, "只留最后选的")
 	var run: RunState = F._depart(t, game, setup)

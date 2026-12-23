@@ -19,6 +19,8 @@ signal gift_requested(faction_id: StringName)
 signal hand_in_requested(id: StringName)
 ## GUILD-01：营地里挑一样（比对伤痕、选猎物）—— 营地页弹窗
 signal choice_requested(id: StringName)
+## ENVOY-01：营地里核对两份材料 —— 营地页弹窗
+signal case_requested(id: StringName)
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -657,7 +659,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or d.stages[s].goal == &"choose" or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
+			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or d.stages[s].goal in [&"choose", &"compare"] or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
 				keys.add_child(UiTheme.make_label("%s　%s" % [UiText.t("commission.state_taken"), UiText.t("commission.progress") % [int(book.entry(d.id).get("progress", 0)), need]], 16, INK))
 			_add_action(keys, d)
 			if not Commissions.is_story(d):     # 342 B2：剧情常驻，不暂缓、不放弃；纸条全带进局，不暂缓
@@ -752,6 +754,10 @@ func _add_action(row: Container, d: CommissionDef) -> void:
 		var cb := ScrollKey.make(UiText.t("commission.compare" if judged else "commission.choose"), func(): choice_requested.emit(d.id))
 		cb.name = "Choose_" + String(d.id)
 		row.add_child(cb)
+	elif goal == &"compare":     # ENVOY-01
+		var sb := ScrollKey.make(UiText.t("commission.compare"), func(): case_requested.emit(d.id))
+		sb.name = "Compare_" + String(d.id)
+		row.add_child(sb)
 	elif GO_TO.has(goal):
 		var dest: StringName = GO_TO[goal]
 		var gb := ScrollKey.make(UiText.t("commission.go"), func(): facility_requested.emit(dest))
@@ -868,6 +874,16 @@ func choose(id: StringName, pick: String) -> Dictionary:
 		changed.emit()
 		reported.emit(got)
 	rebuild()
+	return got
+
+
+## ENVOY-01：营地里核对，点第 [param line] 处。返回 [method GameFlow.compare_commission] 的结果（点错不刷新）
+func compare(id: StringName, line: int) -> Dictionary:
+	var got := flow.compare_commission(id, line)
+	if bool(got.get("ok", false)):
+		changed.emit()
+		reported.emit(got)
+		rebuild()
 	return got
 
 
