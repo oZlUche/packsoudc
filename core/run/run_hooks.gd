@@ -38,6 +38,7 @@ const NAMES := {
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
+	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
@@ -54,6 +55,10 @@ const NAMES := {
 	&"level_pray": "LevelModule：在这座神坛前祷告一次，返回加了几点经验值（372）",
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
+	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
+	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
+	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
 var _fns: Dictionary = {}
@@ -150,6 +155,22 @@ func level_gain(amount: int) -> int:
 	return int(_at(&"level_gain").call(amount)) if has(&"level_gain") else 0
 
 
+func rescue_ready(node: MapNode, kind: StringName) -> bool:
+	return has(&"rescue_ready") and bool(_at(&"rescue_ready").call(node, kind))
+
+
+func rescue_give(node: MapNode, kind: StringName) -> bool:
+	return has(&"rescue_give") and bool(_at(&"rescue_give").call(node, kind))
+
+
+func shelf_ready(node: MapNode, slot: int) -> bool:
+	return has(&"shelf_ready") and bool(_at(&"shelf_ready").call(node, slot))
+
+
+func shelf_eat(node: MapNode, slot: int) -> bool:
+	return has(&"shelf_eat") and bool(_at(&"shelf_eat").call(node, slot))
+
+
 func level_prayers_left(node: MapNode) -> int:
 	return int(_at(&"level_prayers_left").call(node)) if has(&"level_prayers_left") else 0
 
@@ -172,6 +193,11 @@ func skill_ready(id: StringName) -> String:
 ## MAP05-D：此刻的寒意级数（没有寒意的章节、没人接 = 0）
 func cold_level() -> int:
 	return int(_at(&"cold_level").call()) if has(&"cold_level") else 0
+
+
+## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
+func root_cells() -> int:
+	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
 
 
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0

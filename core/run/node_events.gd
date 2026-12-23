@@ -337,6 +337,14 @@ func peek(node: MapNode, lock: bool = true) -> StringName:
 
 
 ## 随机点变成什么。记进内容里（`resolved_type`），是战斗就现造敌人
+## FACTION-01：这个随机点现在揭开会是什么（只看不揭，和 [method reveal] 同一次抽法）
+func peek_random(node: MapNode) -> StringName:
+	var already := String(node.content.get("resolved_type", ""))
+	if already != "" or rules == null:
+		return StringName(already)
+	return rules.random_pick(_rng_for(node, "reveal"), _reveal_exclude(node))
+
+
 func reveal(node: MapNode) -> StringName:
 	var already := String(node.content.get("resolved_type", ""))
 	if already != "":
@@ -1050,6 +1058,10 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	battle_finished.emit(node, result, won)
 	if won:
 		_settle_won(node, type, content, loot_ctx, from_node)
+		if result.borrowed and vitality != null:     # UNIQUE-02【借命灯】：赢是赢了，欠的一点体力现在还
+			vitality.spend(1, RuleBreakers.FLAME)
+			if vitality.is_depleted():
+				_defeat(&"vitality_depleted")
 	else:
 		var cost := loss_cost_for(type, content, loss_cost)
 		if cost == LOSS_DEATH:

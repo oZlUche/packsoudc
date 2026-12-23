@@ -99,7 +99,7 @@ static func _cells(rows: Array) -> Array[Vector2i]:
 static func _join(board: GridInventory, out: Array[Dictionary], used: Dictionary, bag: int, from: Vector2i, to: Vector2i) -> bool:
 	var a := board.cell_uid(from)
 	var b := board.cell_uid(to)
-	if a == GridInventory.EMPTY_UID or b == GridInventory.EMPTY_UID or a == b or used.has(a) or used.has(b) or _touch(board, a, b):
+	if a <= GridInventory.EMPTY_UID or b <= GridInventory.EMPTY_UID or a == b or used.has(a) or used.has(b) or _touch(board, a, b):
 		return false
 	used[a] = true
 	used[b] = true

@@ -136,6 +136,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
 	out.append("merchant_crate")
+	# PAGES-01：五页日志凑齐才送
+	out.append("wardens_satchel")
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# 冰封渡口首领身上的
@@ -159,6 +161,8 @@ static func _expected_no_random() -> Array[String]:
 	# ELITE-02：两名精英身上的
 	out.append_array(["toll_ruler", "brazier_hook"])
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs"])     # HUNTER-02 本地猎手的武器
+	# UNIQUE-02 又四件
+	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out
 
 
@@ -198,17 +202,17 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/commissions/legion_mine_haul.json": ["rootsilver_ore"],
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
-	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror", "blank_tag"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
-	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring"],
-	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
+	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	# MAP05-E：首领各掉一件
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
-	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap"],
 }

@@ -77,7 +77,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 	var bounds := _bounds(travel, target)
 	if not bounds.has(start):
 		return out
-	heap.append({'estimate': 0, 'path': [start], 'visited': {start: true}, 'cost': 0, 'paid': travel.paid_steps})
+	heap.append({'estimate': 0, 'path': [start], 'visited': {start: true}, 'cost': 0, 'paid': travel.paid_steps, 'places': travel.new_places})
 	var expansions: int = 0
 	while not heap.is_empty() and out.size() < max_paths and expansions < MAX_EXPAND:
 		var cur: Dictionary = heap.pop_back()
@@ -102,7 +102,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 			var intent: MoveIntent = MapNavigator.resolve_step(graph, node, next)
 			if intent == null or intent.kind != MoveIntent.STEP:
 				continue
-			var quote: Dictionary = travel.quote(intent, int(cur['paid']))
+			var quote: Dictionary = travel.quote(intent, int(cur['paid']), int(cur['places']), cur_visited)
 			var actions: int = int(quote.get('actions', 0))
 			var new_cost: int = int(cur['cost']) + actions
 			if not bounds.has(next):
@@ -115,7 +115,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 			new_visited[next] = true
 			var new_path: Array = cur_path.duplicate()
 			new_path.append(next)
-			var entry := {'estimate': estimate, 'path': new_path, 'visited': new_visited, 'cost': new_cost, 'paid': new_paid}
+			var entry := {'estimate': estimate, 'path': new_path, 'visited': new_visited, 'cost': new_cost, 'paid': new_paid, 'places': int(quote.get('new_places', 0))}
 			var slot := heap.bsearch_custom(entry, func(a: Dictionary, b: Dictionary) -> bool: return a.estimate > b.estimate)
 			heap.insert(slot, entry)
 		expansions += 1
@@ -138,7 +138,7 @@ static func _bounds(travel: MapTravel, target: int) -> Dictionary:
 			if step == null or step.kind != MoveIntent.STEP:
 				continue
 			var cost := int(dist[node])
-			if travel.free_step_every <= 0:
+			if not travel.may_step_free():
 				cost += travel.cost_of(step)
 			if cost < int(dist.get(prev, MAX_COST)):
 				dist[prev] = cost

@@ -54,6 +54,13 @@ static func run_snare_target(t: TestCase) -> void:
 	board.get_item(sword).set_benched(true)
 	t.eq(_me(board).snare_target, 0, "长剑不参战：剩下的匕首四周没有空格，伸不进去")
 	t.eq(_me(Bosses._board(t, c, [["link_pin", Vector2i(3, 3)]])).snare_target, 0, "没有武器")
+	var rooted := GridInventory.new(Vector2i(8, 7), 0, true)
+	for row: Array in [["war_pack", Vector2i(0, 0)], ["steel_stiletto", Vector2i(0, 0)], ["knife", Vector2i(2, 0)]]:
+		t.check(rooted.place(ItemInstance.create(c.items.get_def(StringName(String(row[0])))), row[1]), "摆 %s" % row[0])
+	t.eq(_name(rooted, _me(rooted).snare_target), &"knife", "包里：匕首四周空格多")
+	for at: Vector2i in [Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 0)]:
+		t.check(rooted.add_root(at), "长一格根须")
+	t.eq(_name(rooted, _me(rooted).snare_target), &"steel_stiletto", "根须占着的不算空格：各剩一格，换成伤害高的钢刺")
 	t.eq(BranchSnare.target_of(null, null), 0, "没有棋盘不报错")
 	var pair := Bosses._board(t, c, [["knife", Vector2i(1, 2)], ["quenched_dagger", Vector2i(5, 2)]])
 	var spec := _me(pair)

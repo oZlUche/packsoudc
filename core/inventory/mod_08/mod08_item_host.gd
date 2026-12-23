@@ -36,6 +36,7 @@ static func view_board(board: GridInventory, snap: Dictionary) -> GridInventory:
 		if not bool(v["growth_stage"]):
 			GrowthProfile.reset(dup)
 		copy.place(dup, inst.origin, inst.rotation)
+	copy.copy_roots(board)
 	return copy
 
 
