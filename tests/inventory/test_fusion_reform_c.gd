@@ -62,7 +62,7 @@ static func run_no_random_source(t: TestCase) -> void:
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 ## 角色文件另查（只许借件点名），这里跳过
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters"]
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "pact_options", "characters"]     # 466：首领第三级（守卫核心）点名联动道具
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

@@ -80,6 +80,9 @@ static func frame_extract_unlocks_next(t: TestCase, _root: Window) -> void:
 		t.check(run != null and run.difficulty == d, "%s 开局" % case[0])
 		if run == null:
 			continue
+		if opened:     # 读档续局：内容里没有 pact 这一份，按规则快照拿回合成的难度
+			var back := run.resolve_difficulty(f.difficulty_of(run.difficulty_id))
+			t.check(back != null and back.id == Pact.ID and back.points == 14 and back.enemy_hp_percent == 60 and back.pact == d.pact, "续局按快照拿回 14 点的契约难度")
 		f.pick_spawn(run.map.entry_ids[0])
 		var near := MapNavigator.nearest_of_type(run.map, run.travel.current_id, &"extract")
 		var there := int(near["id"]) >= 0 and Support.walk_to(f, int(near["id"]), GameFlow.Screen.EVENT)

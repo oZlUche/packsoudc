@@ -86,7 +86,7 @@ static func tier(p_points: int) -> int:
 			t = i
 	var last: int = r.thresholds[r.thresholds.size() - 1]
 	if p_points > last and r.tail_step > 0:
-		t += (p_points - last) / r.tail_step
+		t += floori(float(p_points - last) / float(r.tail_step))
 	return t
 
 
