@@ -2326,6 +2326,13 @@ static func import_tech(data: Dictionary, ctx: Context, report: ImportReport) ->
 	for i in def.requires.size():
 		if def.requires[i] == def.id:
 			report.error("requires[%d]" % i, "前置不能是自己")
+	for id in def.needs:     # TECH-FOLD-01
+		if not (def.needs[id] is int or def.needs[id] is float) or int(def.needs[id]) < 1 or float(def.needs[id]) != floorf(float(def.needs[id])):
+			report.error("needs.%s" % id, "级数得是正整数")
+		else:
+			def.needs[id] = int(def.needs[id])
+	if def.deed != &"" and not TechDef.DEEDS.has(def.deed):
+		report.error("deed", "没有这件要做的事：%s（可用 %s）" % [def.deed, ", ".join(TechDef.DEEDS)])
 	check_text_refs(def.description, "description", ctx, report)
 	# 118：每级给一条局外 buff —— 条数等于级数，每条得存在且是局外（META）的
 	if def.effect is TechRunBuff:
@@ -2352,6 +2359,10 @@ static func validate_techs(ctx: Context, report: ImportReport) -> void:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 不存在" % d.requires[i])
 			elif (ctx.techs[d.requires[i]] as TechDef).tree != d.tree:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 在另一棵树上（两棵树互不做前置）" % d.requires[i])     # 319
+		for id in d.needs:     # TECH-FOLD-01：条件里的科技得有、级数够
+			var other := ctx.techs.get(StringName(String(id)), null) as TechDef
+			if other == null or other.max_level() < int(d.needs[id]):
+				report.error("techs/%s.needs.%s" % [d.id, id], "没有这项科技，或者它没有 %d 级" % int(d.needs[id]))
 	var loop := TechService.cycle_members(defs)
 	if not loop.is_empty():
 		report.error("techs", "科技的前置成环：%s" % ", ".join(loop))

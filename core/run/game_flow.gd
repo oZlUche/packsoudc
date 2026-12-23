@@ -1373,6 +1373,12 @@ func writable() -> bool:
 
 
 #region 局外科技（110）
+## TECH-FOLD-01：记一件做过的事，第一次就存档
+func note_deed(id: StringName) -> void:
+	if meta != null and meta.note_deed(id):
+		save_meta()
+
+
 ## 按 id 找科技定义；没有 null
 func tech_of(id: StringName) -> TechDef:
 	return TechService.find(tech_defs, id)

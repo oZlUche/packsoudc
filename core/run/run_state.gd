@@ -1957,6 +1957,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 		var saved_state: Variant = row.get("state", null)
 		if saved_state is Dictionary:
 			inst.state = (saved_state as Dictionary).duplicate(true)
+			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:

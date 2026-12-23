@@ -98,6 +98,10 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## TECH-FOLD-01：折角背架几级（0 = 没研究，看不到折角）。由科技等级推算，不入档
+var fold_level: int = 0
+## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
+var deeds: Dictionary = {}
 ## 432：科技给局内角色棋盘加的列 / 行（[TechBoardSize]），开局 `GameFlow.character_board_size()` 加上。由科技等级推算，不入档
 var board_bonus: Vector2i = Vector2i.ZERO
 ## 160 补一：科技每局开局往腰带里发的随身技能（id → 几个，[TechBeltGrant]），开局交给 [BeltModule]。由科技等级推算，不入档
@@ -388,6 +392,15 @@ func take_back(inst: ItemInstance) -> bool:
 ## 包架上各种包几只：包 id（字符串）→ 只数
 func bags() -> Dictionary:
 	return rack.counts()
+
+
+## TECH-FOLD-01：记一件做过的事（第一次才算变化）；返回是不是第一次
+func note_deed(id: StringName) -> bool:
+	if id == &"" or deeds.has(String(id)):
+		return false
+	deeds[String(id)] = true
+	changed.emit()
+	return true
 
 
 ## 往包架里发包（局外的 uid 空间）。只收 [method BagRack.holds] 认的；返回进了几只
@@ -1265,6 +1278,11 @@ func to_dict() -> Dictionary:
 		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
 	if not extracted_defs.is_empty():
 		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
+	if not deeds.is_empty():
+		out["deeds"] = deeds.duplicate()     # TECH-FOLD-01：同上
+	var folds := rack.folds_to_save()
+	if not folds.is_empty():
+		out["bag_folds"] = folds     # TECH-FOLD-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
 	P06MapParcels.to_save(self, out)     # P06-3 r2
@@ -1370,6 +1388,11 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.rack = BagRack.from_save(d.get("bags", {}) as Dictionary if d.get("bags", {}) is Dictionary else {}, items, m.allocate_uid, RACK_ID, rack_lost)
 	for inst in m.rack.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
+	m.rack.load_folds(d.get("bag_folds", null))     # TECH-FOLD-01
+	if d.get("deeds", null) is Dictionary:
+		for key in d["deeds"]:
+			if d["deeds"][key] is bool and d["deeds"][key]:
+				m.deeds[String(key)] = true
 	for id in rack_lost:
 		push_warning("MetaState.from_dict: 包架上的 %s 内容里已经没有，丢弃" % id)
 	m.library_learned = d.get("library_learned") is bool and d.library_learned
