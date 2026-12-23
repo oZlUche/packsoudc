@@ -426,6 +426,8 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	var title := UiTheme.make_label(Names.of(d), 18, INK)
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	top.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add_cart(top, d)     # 放在名字右边：下面一行已经有两颗键，再加就把托盘撑宽
 	col.add_child(top)
 	var s := Commissions.current_stage(book, d.id)
 	var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
@@ -452,6 +454,16 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 		ab.name = "Abandon_" + String(d.id)
 		row.add_child(ab)
 	return p
+
+
+## FACTION-03 回程车：后勤纸条改成运输单
+func _add_cart(row: Container, d: CommissionDef) -> void:
+	if not LogisticsDeals.can_cart(flow.meta, d.id):
+		return
+	var b := ScrollKey.make(UiText.t("deal.cart"), func(): _do(flow.cart_commission(d.id)))
+	b.name = "Cart_" + String(d.id)
+	b.tooltip_text = UiText.t("deal.cart_tip")
+	row.add_child(b)
 
 
 ## 进度方框：做到几个就勾几个（墨线小方框，勾用朱褐）
@@ -660,6 +672,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 				if Commissions.needs_pick(d):
 					_add_pick(keys, d)
 				_add_take(keys, d, UiText.t("commission.take"))
+				_add_cart(keys, d)
 				if NoticeBoard.is_note(d.id):     # 沙漏 + 还剩几局，剩 1 局标红
 					var left := int((book.notes.get(String(d.id), {}) as Dictionary).get("left", 0))
 					var lrow := UiTheme.hbox(4)

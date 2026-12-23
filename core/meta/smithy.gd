@@ -247,7 +247,7 @@ static func can_forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDataba
 	for i in slots.size():
 		if int(got.get(SLOT_KEY % i, 0)) + int(dust.get(SLOT_KEY % i, 0)) < int(slots[i]["count"]):
 			return UiText.t("smithy.missing")
-	if meta.funds < recipe.funds:
+	if meta.funds < LogisticsDeals.fee(meta, recipe, items):
 		return UiText.t("smithy.no_funds")
 	if meta.warehouse.room_for(items.get_def(recipe.output), maxi(1, recipe.output_count)) < maxi(1, recipe.output_count):     # MAP04-D：一次出几件就得放得下几件
 		return UiText.t("smithy.full")
@@ -289,7 +289,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 	if not placed:
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
 		return null
-	meta.spend_funds(recipe.funds)
+	LogisticsDeals.pay(meta, recipe, items)     # FACTION-03：开着拼单就少收，并用掉这次机会
 	meta.dust -= Alchemy.dust_cost(recipe, items, dust)
 	meta.light_codex(out.def)
 	meta.mark_forged(recipe.id)     # 354：打造过（以后能用万物之尘补料）
@@ -327,7 +327,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		push_warning("Smithy.forge: %s 放不进仓库（can_forge 查过，不该到这里）" % recipe.output)
 		return null
 	var dust_spent := Alchemy.dust_cost(recipe, items, dust)
-	meta.spend_funds(recipe.funds)
+	LogisticsDeals.pay(meta, recipe, items)     # FACTION-03：开着拼单就少收，并用掉这次机会
 	meta.dust -= dust_spent
 	meta.light_codex(out.def)
 	if not standard or dust_spent <= 0:
