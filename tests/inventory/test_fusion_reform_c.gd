@@ -136,6 +136,9 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
+	# UNIQUE-01、UNIQUE-02 打破规则的装备：只从指定地图的精英和首领身上掉（章节的 map_drops）
+	out.append_array(["snapped_string", "bridge_mirror", "false_scale", "hollow_ring"])
+	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out
 
 
@@ -170,10 +173,13 @@ const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulti
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
-	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"],
-	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror", "blank_tag"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
+	# UNIQUE-01、UNIQUE-02：独特装备只由章节的 map_drops 点名
+	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
+	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
 	# MAP05-E：渡口特产由章节点名，首领各掉一件
-	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记

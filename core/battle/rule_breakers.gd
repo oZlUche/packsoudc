@@ -140,14 +140,14 @@ static func bridge_links(board: GridInventory, held: ItemDef = null, rot: int = 
 		if prof == null:
 			continue
 		var near := touching(board, inst) if inst != null else _around(board, _cells_of(held, rot, origin), -1)
-		var turn := inst.rotation if inst != null else rot
+		var facing := inst.rotation if inst != null else rot
 		for b in group:
 			if a == b or near.has(b) or (held != null and held.id != MIRROR and a != -1 and b != -1):
 				continue
 			var other := board.get_item(b).def if b != -1 else held
-			if prof.has_grant() and is_all_round(def, turn, prof.grant_cells) and prof.grant_accepts(other):
+			if prof.has_grant() and is_all_round(def, facing, prof.grant_cells) and prof.grant_accepts(other):
 				out.append([a, b, "grant"])
-			if prof.has_receive() and is_all_round(def, turn, prof.receive_cells) and (AdjacencyProfile.accepts(prof.receive_filter, other) or (b != -1 and stands_in(board, board.get_item(b), prof.receive_filter))):
+			if prof.has_receive() and is_all_round(def, facing, prof.receive_cells) and (AdjacencyProfile.accepts(prof.receive_filter, other) or (b != -1 and stands_in(board, board.get_item(b), prof.receive_filter))):
 				out.append([a, b, "receive"])
 	return out
 
