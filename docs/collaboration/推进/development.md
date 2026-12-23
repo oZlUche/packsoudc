@@ -1252,3 +1252,6 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-14 · QA-Enchant-Replay 修复
 
 见 [2026-12-14-claude-QA-Enchant-Replay.md](2026-12-14-claude-QA-Enchant-Replay.md)（PR #1351，代码 `de37b458c`，待排查 Codex 复测）。
+## 2026-12-14 · 检验缺陷修复 · QA-Shop-Bag
+
+- [QA-Shop-Bag](2026-12-14-claude-QA-Shop-Bag.md)：fix/QA-Shop-Bag `d28401ca9`，待排查复测。
