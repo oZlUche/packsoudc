@@ -103,7 +103,8 @@
       },
       "material_nodes": {
         "mine": 2
-      }
+      },
+      "extract_layout": "mine"
     }
   },
   "enemy_pool": "sunken_mine",
