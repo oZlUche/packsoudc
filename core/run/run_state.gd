@@ -371,6 +371,8 @@ static func start(
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
 			p_difficulty if p_chapter.profile == &"" else null)     # 360 第二批：A1 / A4 / A8 配装变好（有档案的章不吃）
+		if p_chapter.id == MineCore.CHAPTER:
+			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		if core_seen is Dictionary:
 			if p_chapter.id == &"clockwork_hourglass":
 				HourglassCore.apply(s, p_difficulty, core_seen)
@@ -2075,6 +2077,7 @@ func _wire_events() -> void:
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))     # MOD-276：进了点 = 落位，揭示这一圈
 	# 082：技能与信力
 	_ensure_skills()
+	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
