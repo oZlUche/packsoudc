@@ -39,6 +39,9 @@ var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var brutus_weight: Dictionary = {}  # 武器 uid → 开战时实际整数重量（仅压舱合格件）
 var toss: Dictionary = {}
 var launcher: Dictionary = {}
+## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
+var exhibit: Dictionary = {}
+var exhibit_state: Dictionary = {}
 var fired: Array[int] = []
 var brutus_recover := false
 var brutus_harden := false
@@ -132,6 +135,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.brutus_weight = spec.brutus_weight.duplicate()
 	rt.toss = spec.toss.duplicate(true)
 	rt.launcher = spec.launcher.duplicate(true)
+	rt.exhibit = spec.exhibit.duplicate(true)
 	rt.brutus_recover = spec.brutus_recover
 	rt.brutus_harden = spec.brutus_harden
 	rt.brutus_burn = spec.brutus_burn
@@ -753,6 +757,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		var extra := stream_heal
 		stream_heal = 0
 		actual += resources.change(BattleStats.RES_HP, extra, reason)
+	if ctx != null and actual > 0 and not exhibit.is_empty():
+		preload("res://core/battle/exhibit_battle.gd").on_heal(ctx, self, actual)     # COLLECTOR-02 提神袋
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
 		for b in buffs:

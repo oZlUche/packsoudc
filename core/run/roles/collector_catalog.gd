@@ -1,0 +1,178 @@
+## COLLECTOR-02 收藏家【开幕献礼】与【展品图录】Ⅰ（docs/plans/2026-12-19-collector-catalog.md 01–12）。
+##
+## 展柜里的展品按材质计件（每件一种材质，多格算一件，同名分别计、一摞按件数），每条组合独立核对，同一件可供多条共用：
+## 凑够最低数就亮，每条至多一份。扣掉最低数后，强化栏的材质每多一件强化一次，各材质各计到两次。
+## 【开幕献礼】开放 01–06，【展品图录】第一级开放 07–12。开战前按柜内物品锁定（[method compile]），
+## 战斗里由 `core/battle/exhibit_battle.gd` 全自动结算。
+extends RefCounted
+
+const Showcase_ := preload("res://core/inventory/showcase.gd")
+
+const CARD_OPENING := &"card_collector_opening"
+const CARD_CATALOG := &"card_collector_catalog"
+## 每种材质超出最低数后最多计几次强化
+const BOOST_CAP := 2
+const MATERIALS: Array[StringName] = [&"metal", &"wood", &"stone", &"cloth", &"herb", &"gem", &"bone", &"leather", &"clay", &"flesh"]
+
+## 组合：编号、战斗里认的键、最低需求、强化材质、要哪张牌（0 = 开幕献礼，1 = 图录Ⅰ）、要不要柜外武器
+const COMBOS := [
+	{"no": "01", "key": "crossbow", "need": {&"metal": 2, &"wood": 2}, "boost": [&"metal", &"wood"], "tier": 0},
+	{"no": "02", "key": "wall", "need": {&"metal": 2, &"stone": 1}, "boost": [&"stone"], "tier": 0},
+	{"no": "03", "key": "incense", "need": {&"wood": 2, &"herb": 1}, "boost": [&"herb"], "tier": 0},
+	{"no": "04", "key": "decoy", "need": {&"cloth": 2, &"leather": 1}, "boost": [&"leather"], "tier": 0},
+	{"no": "05", "key": "cannon", "need": {&"metal": 1, &"gem": 2}, "boost": [&"gem"], "tier": 0},
+	{"no": "06", "key": "feast", "need": {&"bone": 2, &"flesh": 1}, "boost": [&"bone"], "tier": 0},
+	{"no": "07", "key": "urn", "need": {&"clay": 2, &"cloth": 1}, "boost": [&"clay"], "tier": 1},
+	{"no": "08", "key": "echo", "need": {&"wood": 2, &"gem": 2}, "boost": [&"gem"], "tier": 1, "weapon": true},
+	{"no": "09", "key": "ram", "need": {&"metal": 2, &"wood": 2, &"stone": 1}, "boost": [&"stone"], "tier": 1},
+	{"no": "10", "key": "flask", "need": {&"herb": 2, &"leather": 1, &"flesh": 1}, "boost": [&"flesh"], "tier": 1},
+	{"no": "11", "key": "grind", "need": {&"bone": 2, &"clay": 1, &"stone": 1}, "boost": [&"bone"], "tier": 1},
+	{"no": "12", "key": "quickdraw", "need": {&"cloth": 1, &"leather": 2, &"wood": 1}, "boost": [&"cloth"], "tier": 1, "weapon": true},
+]
+## 名字（玩家看得到：展柜旁的列表、战斗日志）
+const NAMES := {
+	"crossbow": {"zh": "连弩台", "en": "Crossbow Rack"},
+	"wall": {"zh": "铁壁", "en": "Iron Wall"},
+	"incense": {"zh": "回春香", "en": "Mending Incense"},
+	"decoy": {"zh": "替身衣", "en": "Decoy Coat"},
+	"cannon": {"zh": "碎晶炮", "en": "Shard Cannon"},
+	"feast": {"zh": "猎宴", "en": "Hunt Feast"},
+	"urn": {"zh": "封瓮", "en": "Sealed Urn"},
+	"echo": {"zh": "留声机", "en": "Phonograph"},
+	"ram": {"zh": "攻城锤", "en": "Battering Ram"},
+	"flask": {"zh": "提神袋", "en": "Pick-me-up Pouch"},
+	"grind": {"zh": "磨牙罐", "en": "Grinding Jar"},
+	"quickdraw": {"zh": "快拔套", "en": "Quickdraw Sheath"},
+}
+
+
+static func combo_name(key: String) -> String:
+	return UiText.pick(NAMES.get(key, {"zh": key, "en": key}))
+
+
+## 开放到第几档：-1 = 都没开，0 = 01–06，1 = 01–12。暂停（改信）的按现有规则不算
+static func opened(run: RunState) -> int:
+	if run == null or run.character_id != &"collector":
+		return -1
+	var R := preload("res://core/run/role_rules.gd")
+	if R.rank(run, "opening") <= 0:
+		return -1
+	return 1 if R.rank(run, "catalog") > 0 else 0
+
+
+## 展柜里各材质几件（展品之外的不算；没材质的不算）
+static func counts(board: ItemContainer) -> Dictionary:
+	var out := {}
+	if board == null:
+		return out
+	var shown := Showcase_.exhibits(board)
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		if inst == null or inst.def == null or not shown.has(inst.uid):
+			continue
+		var m := StringName(String(inst.def.material))
+		if not MATERIALS.has(m):
+			continue
+		out[m] = int(out.get(m, 0)) + maxi(1, inst.stack_count())
+	return out
+
+
+## 这一条差几件（0 = 亮了）
+static func missing(combo: Dictionary, have: Dictionary) -> int:
+	var n := 0
+	var need: Dictionary = combo["need"]
+	for m in need:
+		n += maxi(0, int(need[m]) - int(have.get(m, 0)))
+	return n
+
+
+## 这一条每种强化材质多了几件（各计到 [constant BOOST_CAP]）
+static func boosts(combo: Dictionary, have: Dictionary) -> Dictionary:
+	var out := {}
+	var need: Dictionary = combo["need"]
+	for m in combo["boost"]:
+		out[m] = clampi(int(have.get(m, 0)) - int(need.get(m, 0)), 0, BOOST_CAP)
+	return out
+
+
+## 开放的、亮了的组合：键 → 强化 {材质: 次数}
+static func lit(have: Dictionary, tier: int) -> Dictionary:
+	var out := {}
+	for c in COMBOS:
+		if int(c["tier"]) <= tier and missing(c, have) == 0:
+			out[String(c["key"])] = boosts(c, have)
+	return out
+
+
+## 战斗里用的数值（整数；百分比写成整数百分点，间隔写成毫秒）。表上的最低效果 + 每件强化
+static func values(lit_: Dictionary) -> Dictionary:
+	var v := {}
+	for key in lit_:
+		var b: Dictionary = lit_[key]
+		match String(key):
+			"crossbow":
+				v[key] = {"arrows": 2, "dmg": 10 + int(b.get(&"metal", 0)), "every_ms": 4000 - 200 * int(b.get(&"wood", 0))}
+			"wall":
+				v[key] = {"armor": 18 + 3 * int(b.get(&"stone", 0))}
+			"incense":
+				v[key] = {"heal": 5 + int(b.get(&"herb", 0)), "every_ms": 4000}
+			"decoy":
+				v[key] = {"pct": 30 + 5 * int(b.get(&"leather", 0))}
+			"cannon":
+				v[key] = {"pct": 40 + 5 * int(b.get(&"gem", 0))}
+			"feast":
+				v[key] = {"dmg": 16 + 3 * int(b.get(&"bone", 0))}
+			"urn":
+				v[key] = {"heal": 16 + 3 * int(b.get(&"clay", 0))}
+			"echo":
+				v[key] = {"pct": 35 + 5 * int(b.get(&"gem", 0))}
+			"ram":
+				v[key] = {"strip": 6 + 2 * int(b.get(&"stone", 0))}
+			"flask":
+				v[key] = {"stamina": 3 + int(b.get(&"flesh", 0)), "gap_ms": 2000}
+			"grind":
+				v[key] = {"dmg": 8 + 2 * int(b.get(&"bone", 0)), "gap_ms": 3000}
+			"quickdraw":
+				v[key] = {"pct": 15 + 3 * int(b.get(&"cloth", 0))}
+	return v
+
+
+## 开战前锁定：把这一场亮着的组合和数值写进玩家的 [CombatantSpec]（没开放 / 一条都没亮就不写）
+static func compile(run: RunState, spec: CombatantSpec) -> void:
+	var tier := opened(run)
+	if tier < 0 or spec == null:
+		return
+	var v := values(lit(counts(run.board), tier))
+	if not v.is_empty():
+		spec.exhibit = v
+
+
+## 棋盘上有没有柜外武器（不是展品的武器）
+static func has_outside_weapon(board: ItemContainer) -> bool:
+	if board == null:
+		return false
+	var shown := Showcase_.exhibits(board)
+	for raw in board.items():
+		var inst := raw as ItemInstance
+		if inst != null and inst.def != null and inst.def.has_tag(&"weapon") and not shown.has(inst.uid):
+			return true
+	return false
+
+
+## 展柜旁的列表：已亮的和差一件就亮的（开放的才列），按编号。[{key, no, lit, missing, boosts, needs_weapon}]
+static func board_rows(run: RunState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var tier := opened(run)
+	if tier < 0:
+		return out
+	var have := counts(run.board)
+	var armed := has_outside_weapon(run.board)
+	for c in COMBOS:
+		if int(c["tier"]) > tier:
+			continue
+		var miss := missing(c, have)
+		if miss > 1:
+			continue
+		out.append({"key": String(c["key"]), "no": String(c["no"]), "lit": miss == 0, "missing": miss,
+			"boosts": boosts(c, have) if miss == 0 else {}, "needs_weapon": bool(c.get("weapon", false)) and not armed})
+	return out

@@ -58,6 +58,8 @@ var brutus_mend := 0
 var brutus_weight: Dictionary = {}
 var toss: Dictionary = {}
 var launcher: Dictionary = {}
+## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
+var exhibit: Dictionary = {}
 var brutus_recover := false
 var brutus_harden := false
 var brutus_burn := false

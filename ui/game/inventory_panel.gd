@@ -193,6 +193,15 @@ func _build() -> void:
 		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
 		left.add_child(exhibit_line)
+		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
+		combo_list.name = "ComboList"
+		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
+		left.add_child(combo_list)
+		var exhibit_lv := LevelModule.of(_run)
+		if exhibit_lv != null:
+			exhibit_lv.picked.connect(func(_id): _exhibit_refresh())
+			exhibit_lv.god_state_changed.connect(_exhibit_refresh)
 		_run.board.changed.connect(_exhibit_refresh)
 		visibility_changed.connect(_exhibit_refresh)
 		_exhibit_refresh()
@@ -652,6 +661,41 @@ func _exhibit_refresh() -> void:
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
 	exhibit_line.text = text
+	if combo_list != null:
+		combo_list.text = combo_text(_run)
+		combo_list.visible = combo_list.text != ""
+
+
+const Catalog := preload("res://core/run/roles/collector_catalog.gd")
+## COLLECTOR-02 展柜旁的组合列表：只列已亮的和差一件就亮的（其余收起来），拖动、放下时跟着变
+var combo_list: Label
+
+
+static func combo_text(run: RunState) -> String:
+	var lit: Array[String] = []
+	var near: Array[String] = []
+	var sep := UiText.pick({"zh": "、", "en": ", "})
+	for row in Catalog.board_rows(run):
+		var shown := Catalog.combo_name(String(row["key"]))
+		if bool(row["lit"]):
+			var ups: Array[String] = []
+			var b: Dictionary = row["boosts"]
+			for m in b:
+				if int(b[m]) > 0:
+					ups.append("%s+%d" % [ItemMaterials.name_of(StringName(String(m))), int(b[m])])
+			if not ups.is_empty():
+				shown += UiText.pick({"zh": "（%s）", "en": " (%s)"}) % sep.join(ups)
+			if bool(row["needs_weapon"]):
+				shown += UiText.pick({"zh": "（缺少柜外武器）", "en": " (needs a weapon outside the case)"})
+			lit.append(shown)
+		else:
+			near.append(shown)
+	var lines: Array[String] = []
+	if not lit.is_empty():
+		lines.append(UiText.pick({"zh": "已亮：", "en": "Active: "}) + sep.join(lit))
+	if not near.is_empty():
+		lines.append(UiText.pick({"zh": "差一件：", "en": "One short: "}) + sep.join(near))
+	return "\n".join(lines)
 
 
 const Patch := preload("res://core/run/scavenger_patch.gd")
