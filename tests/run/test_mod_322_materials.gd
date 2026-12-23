@@ -102,7 +102,7 @@ static func run_real(t: TestCase) -> void:
 			for row in ring["rows"]:
 				froms[row["from"]] = int(froms.get(row["from"], 0)) + 1
 		t.check(blocked > 0 and fixed > 0, "实图 %d：有不能动的点 %d 个（战斗 / 混合路线与战斗路线旁）、已钉死的 %d 个" % [sd, blocked, fixed])
-		t.check(true, "实图 %d：落位原类型 %s，没落 %s" % [sd, froms, tr_["dropped"]])
+		print("  · " + "实图 %d：落位原类型 %s，没落 %s" % [sd, froms, tr_["dropped"]])
 
 
 static func run_limited(t: TestCase) -> void:
