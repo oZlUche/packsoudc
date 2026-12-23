@@ -227,6 +227,13 @@ cards = {
 "qual": false,
 "role_text": "每图每探查四个新地点，下一战武器首次实付耐力后，每层恢复最大耐力的5%。多次达成只刷新。"
 },
+"card_brutus_harden": {
+"character": "brutus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每战首次被敌人打到低于40%生命且存活，回复已损生命的25%。"
+},
 "card_brutus_recover": {
 "character": "brutus",
 "kind": "explore",

@@ -59,6 +59,7 @@ var brutus_weight: Dictionary = {}
 var toss: Dictionary = {}
 var launcher: Dictionary = {}
 var brutus_recover := false
+var brutus_harden := false
 var brutus_burn := false
 var brutus_ember := 0
 var brutus_grit := 0
