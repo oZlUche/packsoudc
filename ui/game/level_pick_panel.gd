@@ -167,7 +167,10 @@ func rebuild() -> void:
 	var notes: Array[String] = []
 	if left > 1:
 		notes.append(UiText.t("level.left") % left)
-	if bool(cur.get("generic", false)):
+	var own := level.run_state() != null and bool(P07FaithlessRun.slot(level.run_state())["open"])     # P07-L1-04：无信者的专属牌
+	if own:
+		notes.append(P07FaithlessRun.tx("note_slot"))
+	elif bool(cur.get("generic", false)):
 		notes.append(UiText.t("level.qual_faithless") if level.is_humanist() else UiText.t("level.qual_none"))
 	var train_hint := train_upgrade_hint(level, lv, ids)
 	if train_hint != "":
@@ -241,6 +244,8 @@ func rebuild() -> void:
 		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
 		button.pressed.connect(_evolve_menu)
 		_cards.add_child(button)
+	if own:
+		P07FaithlessRunCards.add_to(self, _cards)
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
 	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
@@ -770,8 +775,16 @@ func choose(i: int) -> void:
 		_expand_options(i, level.offer()[i])
 		return
 	else:
-		level.pick(i)
+		P07FaithlessRun.pick_generic(level, i)     # P07-L1-04：专属牌位上选通用牌记一笔，别处同 level.pick
 	_after()
+
+
+## P07-L1-04：拿安德烈乌斯的专属牌 [param cid]（占这一个质变位）
+func choose_own(cid: String) -> void:
+	if level == null or removing:
+		return
+	if P07FaithlessRun.take(level.run_state(), cid) == "":
+		_after()
 
 
 func reroll() -> void:
@@ -786,7 +799,7 @@ func reroll() -> void:
 func skip() -> void:
 	if layout_open():
 		return
-	if level != null and level.skip():
+	if level != null and P07FaithlessRun.skip(level):
 		_advance_open = false
 		removing = false
 		_after()
