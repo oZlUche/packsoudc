@@ -1,0 +1,80 @@
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+SAMPLE andreus · seed 7 · faith '' · level 1 · ambush 3 · countdown 60 · bag bag_leather@0,0, bag_leather@3,0, hand_axe@0,0, round_shield@4,0, bandage@3,2, salve@4,2, ration@5,2
+STEP 01 open
+   ok  explicit faithless, the opening pick as usual; Hiding Place not taken; next to the spawn: marksman and pit viper (normal), flame wolf (elite only)
+SHOT /tmp/gx/shots/p07_1v_zh_large_01_open.png
+STEP 02 slot_6
+   ok  level 6 slot: four cards to settle (Negotiation, Hiding Place, Haggle, Peek), four rules only
+SHOT /tmp/gx/shots/p07_1v_zh_large_02_slot_6.png
+STEP 03 preview_hide
+   ok  click Hiding Place: the bag keeps a gap now, every fight start looks again; nothing spent
+SHOT /tmp/gx/shots/p07_1v_zh_large_03_preview_hide.png
+STEP 04 take_hide
+   ok  take Hiding Place: level 6 spent on it; the bag's two gaps count once: it works
+SHOT /tmp/gx/shots/p07_1v_zh_large_04_take_hide.png
+STEP 05 slot_12
+   ok  level 12 slot: Hiding Place taken, Peek still open
+SHOT /tmp/gx/shots/p07_1v_zh_large_05_slot_12.png
+STEP 06 take_scout
+   ok  take Peek on level 12 (two slots, two cards)
+SHOT /tmp/gx/shots/p07_1v_zh_large_06_take_scout.png
+STEP 07 target
+   ok  choose the marksman: Peek's price before paying (countdown 60 to 59)
+SHOT /tmp/gx/shots/p07_1v_zh_large_07_target.png
+STEP 08 drop
+   ok  cancel: nothing spent, nothing tried
+SHOT /tmp/gx/shots/p07_1v_zh_large_08_drop.png
+STEP 09 peek
+   ok  Peek: 1 map time paid the real way (countdown 60 to 59), the first 4 s: you strike first at 0.9 s, first stamina miss not seen, expected first Health lost at 2.0 s with Hiding Place (1.0 s without); no ambush, no item state touched
+SHOT /tmp/gx/shots/p07_1v_zh_large_09_peek.png
+STEP 10 fight
+   ok  practice fight start at the marksman: Hiding Place works, his first hit (8) all taken, first Health lost 2.0 s instead of 1.0 s; no map time, no ambush
+SHOT /tmp/gx/shots/p07_1v_zh_large_10_fight.png
+STEP 11 fill
+   ok  put the bandage into the gap (constructed): no bag keeps a 2x2 of its own, the one two bags make does not count
+SHOT /tmp/gx/shots/p07_1v_zh_large_11_fill.png
+STEP 12 again
+   ok  look at the marksman again: free, the first estimate, the bag has changed since
+SHOT /tmp/gx/shots/p07_1v_zh_large_12_again.png
+STEP 13 fight_filled
+   ok  fight start again with the gap filled: Hiding Place does nothing, first Health lost at his first hit
+SHOT /tmp/gx/shots/p07_1v_zh_large_13_fight_filled.png
+STEP 14 unfill
+   ok  put the bandage back: the gap is there again
+SHOT /tmp/gx/shots/p07_1v_zh_large_14_unfill.png
+STEP 15 reload
+   ok  save and load: the cards, the Peek made this chapter and the map time as they were
+SHOT /tmp/gx/shots/p07_1v_zh_large_15_reload.png
+STEP 16 again_reload
+   ok  after loading, the marksman again: still the first estimate, free, the bag as it was
+SHOT /tmp/gx/shots/p07_1v_zh_large_16_again_reload.png
+STEP 17 chapter
+   ok  next chapter (constructed): the marksman can be peeked at again (one try a fight a chapter)
+SHOT /tmp/gx/shots/p07_1v_zh_large_17_chapter.png
+STEP 18 peek_viper
+   ok  Peek at the pit viper: 1 map time, you strike first, first Health lost at 1.6 s
+SHOT /tmp/gx/shots/p07_1v_zh_large_18_peek_viper.png
+STEP 19 fight_viper
+   ok  fight start at the pit viper: two fangs at the same moment, Hiding Place takes the first (all of it), the second still costs Health then (2 hits at 1.6 s)
+SHOT /tmp/gx/shots/p07_1v_zh_large_19_fight_viper.png
+STEP 20 close
+   ok  closing drops the copy and the record
+   ok  sample untouched (level, random stream, seed, faith, coins, Vitality, bag and item states, ambush, map clock, spot)
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (340 before)
+REPLAY OK · 20 steps · 0 mismatches
