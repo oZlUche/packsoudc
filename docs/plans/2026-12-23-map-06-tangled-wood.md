@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [MAP06-A](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-a) | 入口、空地地图、撤离 | claude-3 | `collab/map06-a-r1` | 已接手，开工 |
-> | [MAP06-B](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-b) | 根须 | fix-02 | `collab/map06-b-r1` | 已指定，待开工 |
+> | [MAP06-B](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-b) | 根须 | fix-02 | `collab/map06-b-r1` | 待合并（#3168） |
 > | [MAP06-C](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-c) | 三种普通敌人 | claude-3 | `collab/map06-c-r1` | 已指定，待开工 |
 > | [MAP06-D](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-d) | 两名首领 | fix-05 | `collab/map06-d-r1` | 已接手，开工（12-23 22:41 UTC） |
 > | [MAP06-E](../collaboration/推进/发布/2026-12-23-内容第十七批.md#map06-e) | 材料、修枝刀、活根环 | claude-2 | `collab/map06-e-r1` | 进行中（12-23 开工） |
