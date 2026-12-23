@@ -248,7 +248,7 @@ const TEXT := {
 	"bet.road_what": {"zh": "在限定步数里走到指定的地方", "en": "Reach the marked place within the step limit"},
 	"bet.goal": {"zh": "目的地", "en": "Destination"},
 	"bet.goal_value": {"zh": "%s · 最短 %d 步", "en": "%s · %d steps at best"},
-	"bet.limit": {"zh": "限", "en": "Limit"},
+	"bet.limit": {"zh": "步数上限", "en": "Step limit"},
 	"bet.steps": {"zh": "%d 步", "en": "%d steps"},
 	"bet.look": {"zh": "到地图上看位置", "en": "Show on the map"},
 	"bet.mark_limit": {"zh": "赌赶路 · 限 %d 步", "en": "Bet · within %d steps"},

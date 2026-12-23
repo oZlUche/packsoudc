@@ -1,4 +1,4 @@
-## GAMBLER-02 赌赶路（docs/plans/2026-12-15-gambler.md「勇气赌博」）：在限定步数里走到指定的点。
+## GAMBLER-02 赌赶路（docs/plans/2026-12-15-gambler.md「勇气赌局」）：在限定步数里走到指定的点。
 ## 只管挑目标、数步数；押注与兑付在 [GamblerTable]（gambler_table.gd）。
 extends RefCounted
 
