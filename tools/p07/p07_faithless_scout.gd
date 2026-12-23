@@ -77,7 +77,28 @@ static func make_sample(char_id: StringName = S.CHAR, kit: bool = true) -> RunSt
 		if def != null:
 			r.board.place(ItemInstance.create(def), k[1], 0)
 	ItemInstance._next_uid = saved
+	_place_viper(r)
 	return r
+
+
+## The enemy pool may put another enemy in the second fight next to the spawn point: move the map's own pit viper
+## there (at the strength of that spot), so the sample keeps one direct hitter and one double poison bite
+static func _place_viper(r: RunState) -> void:
+	if node_of(r, "pit_viper") >= 0:
+		return
+	var from: MapNode = null
+	for id in r.map.node_ids():
+		if String(r.map.get_node(id).content.get("enemy", "")) == "pit_viper":
+			from = r.map.get_node(id)
+			break
+	for id in r.map.neighbors(r.travel.current_id):
+		var n := r.map.get_node(id)
+		if from != null and n.type == &"battle" and String(n.content.get("enemy", "")) != "marksman":
+			var other := n.content
+			n.content = from.content.duplicate(true)
+			n.content["strength"] = other.get("strength", 0)
+			from.content = other
+			return
 
 
 ## The kit item by id on [param r]'s board (uid, -1 = not there)
