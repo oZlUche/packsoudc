@@ -6,6 +6,7 @@
 > |---|---|---|---|---|
 > | [SKILL-HUNDRED-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#skill-hundred-01) | 基础牌、升级、招式表、临场三式 | claude-3 | `collab/skill-hundred-01-r1` | 已接手，待合并 |
 > | [SKILL-HUNDRED-02](../collaboration/推进/发布/2026-12-23-内容第十三批.md#skill-hundred-02) | 杂耍、重手、收势 | claude-3 | `collab/skill-hundred-02-r1` | 已接手，待合并 |
+> | [【收势】换效果](../collaboration/推进/发布/2026-12-23-内容第十五批.md) | 收势：每 4 招空一拍，下一次武器出手加伤 | claude-3 | `collab/skill-hold-r1` | 已接手，开工 |
 >
 > 未接：自然领悟「借物换手」、营地练习。
 
