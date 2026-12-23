@@ -1,0 +1,28 @@
+# 基线 a2cd95658 + 代码 ba7612629，Godot 4.7.1 headless，HOME=TMPDIR 独立目录
+
+## 新测试 tests/run/test_qa_mod10_trial_block.gd（修复后）
+solo=true fx=true 格挡 编译=11.0 试摆=11.0
+solo=true fx=false 格挡 编译=8.0 试摆=8.0
+solo=false fx=true 格挡 编译=7.0 试摆=7.0
+solo=false fx=false 格挡 编译=4.0 试摆=4.0
+通过  96 项断言，1 个套件
+
+## 变异：撤回 layout_trial.gd 那一行（= 原缺陷）
+solo=true fx=true 格挡 编译=11.0 试摆=11.0
+solo=true fx=false 格挡 编译=8.0 试摆=11.0
+solo=false fx=true 格挡 编译=7.0 试摆=11.0
+solo=false fx=false 格挡 编译=4.0 试摆=11.0
+失败  15 / 96 项断言未通过
+
+## 检验线原探针 test_qa48trial（evidence/2026-12-17-qa-canteen-trial，未改断言，临时放 tests/run，不提交）
+修复前（检验线报告）3/16 失败；修复后：
+solo=true fx=false ... compiled={ "block": 80000, "haste": 10000 } trial={ &"block": 80000, &"haste": 10000 }
+solo=false fx=true ... compiled={ "block": 70000, "haste": 10000 } trial={ &"block": 70000, &"haste": 10000 }
+solo=false fx=false ... compiled={ "block": 40000, "haste": 10000 } trial={ &"block": 40000, &"haste": 10000 }
+通过  16 项断言，1 个套件
+
+## 相关套件 bash tools/test.sh --related qa_mod10_trial_block p03_layout p04_ mod_10_ mod_08_
+通过  2644 项断言，22 个套件；SCRIPT ERROR 0；EXIT=0
+
+## 静态警告 tools/warnings.sh（收集器等待改 25 秒的临时副本）
+共 0 条

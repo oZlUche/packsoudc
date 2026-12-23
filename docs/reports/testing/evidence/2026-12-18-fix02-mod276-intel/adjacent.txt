@@ -1,0 +1,323 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_intel_276、test_difficulty、test_map_travel、test_game_flow、test_hunter、test_hunters、test_run_state、test_map_screen_166、test_node_tooltip、test_mod_10、test_save」的套件：21 个
+WARNING: MetaSave: 存档版本 99.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:81)
+         [1] run_result_and_meta (res://tests/run/test_game_flow.gd:233)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'nope'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] run_result_and_meta (res://tests/run/test_game_flow.gd:234)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] run_result_and_meta (res://tests/run/test_game_flow.gd:234)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: run-1a28a5866d4-564e73fb 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2445)
+         [2] run_fail_all_off (res://tests/run/test_mod_10_settle.gd:89)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: run-1a28a587a1a-43b552fe 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2445)
+         [2] run_arrive_commissions_off (res://tests/run/test_mod_10_settle.gd:173)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunMigrations: 没有 v99.0 → v9 的迁移，这一局作废（局外进度不受影响）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/run/run_migrations.gd:45)
+         [1] from_text (res://core/run/run_save.gd:67)
+         [2] run_save (res://tests/run/test_run_state.gd:313)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 存档版本 99.0 升不到 9 —— 这一局作废
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:70)
+         [1] run_save (res://tests/run/test_run_state.gd:313)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/run/run_save.gd:63)
+       [1] run_save (res://tests/run/test_run_state.gd:314)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:65)
+         [1] run_save (res://tests/run/test_run_state.gd:314)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 找不到章节 'no_such'
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:76)
+         [1] run_save (res://tests/run/test_run_state.gd:316)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://test_1202_slots/1/meta.json 读不出来，用了上一份 user://test_1202_slots/1/meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:48)
+         [1] open (res://core/settings/save_slots.gd:122)
+         [2] use_slot (res://core/run/game_flow.gd:212)
+         [3] load_slot (res://core/run/game_flow.gd:469)
+         [4] run_slot_prev_only (res://tests/run/test_save_interrupt_1202.gd:42)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a28a58c6d3-451fe06d 出发没写完（局外记的是 ），这一局作废，局外照旧
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:645)
+         [1] continue_game (res://core/run/game_flow.gd:245)
+         [2] run_departure_checkpoint (res://tests/run/test_save_interrupt_1202.gd:84)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档版本 17.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:81)
+         [1] run_unknown_versions (res://tests/run/test_save_migration.gd:63)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaMigrations: 没有 v0 → v1 的迁移，停在 v0
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/meta/meta_migrations.gd:39)
+         [1] run_unknown_versions (res://tests/run/test_save_migration.gd:65)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaMigrations: 没有 v0 → v1 的迁移，停在 v0
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/meta/meta_migrations.gd:39)
+         [1] from_text (res://core/meta/meta_save.gd:79)
+         [2] run_unknown_versions (res://tests/run/test_save_migration.gd:66)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档版本 0.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:81)
+         [1] run_unknown_versions (res://tests/run/test_save_migration.gd:66)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] run_unknown_versions (res://tests/run/test_save_migration.gd:67)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] run_unknown_versions (res://tests/run/test_save_migration.gd:67)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunMigrations: 没有 v0 → v9 的迁移，这一局作废（局外进度不受影响）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/run/run_migrations.gd:45)
+         [1] run_run_chain (res://tests/run/test_save_migration.gd:82)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunMigrations: 没有 v0.0 → v9 的迁移，这一局作废（局外进度不受影响）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/run/run_migrations.gd:45)
+         [1] from_text (res://core/run/run_save.gd:67)
+         [2] run_run_chain (res://tests/run/test_save_migration.gd:83)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 存档版本 0.0 升不到 9 —— 这一局作废
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:70)
+         [1] run_run_chain (res://tests/run/test_save_migration.gd:83)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunMigrations: 没有 v12.0 → v9 的迁移，这一局作废（局外进度不受影响）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/run/run_migrations.gd:45)
+         [1] from_text (res://core/run/run_save.gd:67)
+         [2] run_run_chain (res://tests/run/test_save_migration.gd:85)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 存档版本 12.0 升不到 9 —— 这一局作废
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:70)
+         [1] run_run_chain (res://tests/run/test_save_migration.gd:85)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaMigrations: 没有 v0 → v1 的迁移，停在 v0
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] upgrade (res://core/meta/meta_migrations.gd:39)
+         [1] from_text (res://core/meta/meta_save.gd:79)
+         [2] read (res://core/meta/meta_save.gd:39)
+         [3] open (res://core/settings/save_slots.gd:122)
+         [4] use_slot (res://core/run/game_flow.gd:212)
+         [5] run_backup_instead_of_overwrite (res://tests/run/test_save_migration.gd:155)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档版本 0.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:81)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] open (res://core/settings/save_slots.gd:122)
+         [3] use_slot (res://core/run/game_flow.gd:212)
+         [4] run_backup_instead_of_overwrite (res://tests/run/test_save_migration.gd:155)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档版本 11.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:81)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] summary (res://core/settings/save_slots.gd:169)
+         [3] run_newer_save_is_read_only (res://tests/run/test_save_migration.gd:191)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/meta/meta_save.gd:38)
+       [2] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:71)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] read (res://core/meta/meta_save.gd:39)
+       [2] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:71)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] read (res://core/meta/meta_save.gd:39)
+         [2] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:71)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: user://test_173_meta.json 读不出来，用了上一份 user://test_173_meta.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/meta/meta_save.gd:48)
+         [1] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:71)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] backup_before_upgrade (res://core/meta/meta_save.gd:55)
+       [1] read (res://core/run/run_save.gd:44)
+       [2] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:87)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/run/run_save.gd:63)
+       [1] read (res://core/run/run_save.gd:45)
+       [2] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:87)
+       [3] _invoke (res://tests/run_tests.gd:103)
+       [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:65)
+         [1] read (res://core/run/run_save.gd:45)
+         [2] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:87)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: user://test_173_run.json 读不出来，用了上一份 user://test_173_run.json.prev
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] read (res://core/run/run_save.gd:57)
+         [1] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:87)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected '}'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] load_from (res://core/settings/game_settings.gd:251)
+       [1] run_prev_fallback (res://tests/run/test_save_reliability_173.gd:100)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:76)
+         [1] run_salvage (res://tests/run/test_save_reliability_173.gd:202)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:76)
+         [1] read (res://core/run/run_save.gd:45)
+         [2] continue_run (res://core/run/game_flow.gd:631)
+         [3] run_salvage (res://tests/run/test_save_reliability_173.gd:206)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/run/run_save.gd:76)
+         [1] read (res://core/run/run_save.gd:45)
+         [2] continue_run (res://core/run/game_flow.gd:631)
+         [3] run_salvage (res://tests/run/test_save_reliability_173.gd:219)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a28a5900ec-42d9d6d3 出发没写完（局外记的是 -），这一局作废，局外照旧
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:645)
+         [1] continue_game (res://core/run/game_flow.gd:245)
+         [2] frame_departure_write_failure (res://tests/run/test_save_interrupt_1202.gd:178)
+         [3] _invoke (res://tests/run_tests.gd:101)
+         [4] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  23123.7 ms  272 项  res://tests/run/test_game_flow.gd
+  7919.2 ms  76 项  res://tests/run/test_mod_10_settle.gd
+  7241.7 ms  131 项  res://tests/run/test_hunters.gd
+  6416.6 ms  110 项  res://tests/run/test_difficulty.gd
+  6310.4 ms  108 项  res://tests/run/test_qa_intel_276.gd
+跳过 0，未覆盖 1
+  未覆盖 [] 过滤词未命中「test_node_tooltip」
+
+======================================================
+失败  0 / 2644 项断言未通过，另有 1 项未覆盖
+------------------------------------------------------
+======================================================
+WARNING: 283335 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4491 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

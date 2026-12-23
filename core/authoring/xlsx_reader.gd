@@ -179,14 +179,72 @@ static func rows_as_dicts(sheets: Dictionary, name: String, path: String, proble
 	var rows: Array = sheets[name]
 	if rows.is_empty():
 		return out
-	var header: Array = rows[0]
+	var before := problems.size()
+	var keys := _header_keys(rows, name, path, problems)     # MOD-434：先验证再映射
+	if problems.size() > before:
+		return out     # 表头有错：一行都不出（问题已记）
 	for r in range(1, rows.size()):
 		var line: Array = rows[r]
 		var d := {}
-		for c in mini(header.size(), line.size()):
-			if header[c] != null:
-				d[String(header[c])] = line[c]
+		for c in mini(keys.size(), line.size()):
+			if keys[c] != "":
+				d[keys[c]] = line[c]
 		out.append(d)
+	return out
+
+
+## MOD-434：表头每列的键（空白间隔列 = ""）。表头格是数字 / 布尔、重名、或这一列下面有数据却没有列名，
+## 各记一条问题（文件、表、列位置），返回空数组 —— 调用方不出部分结果
+static func _header_keys(rows: Array, name: String, path: String, problems: Array[String]) -> Array[String]:
+	var header: Array = rows[0]
+	var width := header.size()
+	for r in range(1, rows.size()):
+		width = maxi(width, (rows[r] as Array).size())
+	var keys: Array[String] = []
+	var seen := {}
+	var bad := false
+	for c in width:
+		var h: Variant = header[c] if c < header.size() else null
+		var where := "%s 表「%s」%s 列" % [path, name, col_name(c)]
+		if h != null and not (h is String):
+			problems.append("%s 表头不是文字：%s" % [where, cell_text(h)])
+			bad = true
+			keys.append("")
+			continue
+		var key := String(h).strip_edges() if h != null else ""
+		if key == "":
+			if _column_has_data(rows, c):
+				problems.append("%s 有数据但没有列名" % where)
+				bad = true
+			keys.append("")
+			continue
+		if seen.has(key):
+			problems.append("%s 表头「%s」和 %s 列重名" % [where, key, col_name(int(seen[key]))])
+			bad = true
+		else:
+			seen[key] = c
+		keys.append(key)
+	if bad:
+		return [] as Array[String]
+	return keys
+
+
+static func _column_has_data(rows: Array, c: int) -> bool:
+	for r in range(1, rows.size()):
+		var line: Array = rows[r]
+		if c < line.size() and line[c] != null and not (line[c] is String and (line[c] as String).strip_edges() == ""):
+			return true
+	return false
+
+
+## 列号（0 起）→ 表格的列名：0 → A，25 → Z，26 → AA
+static func col_name(c: int) -> String:
+	var out := ""
+	var n := c + 1
+	while n > 0:
+		var m := (n - 1) % 26
+		out = char(65 + m) + out
+		n = floori((n - 1) / 26.0)
 	return out
 
 

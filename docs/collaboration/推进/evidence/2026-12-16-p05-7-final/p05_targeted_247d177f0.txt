@@ -1,0 +1,23 @@
+# P05 定向（247d177f0）
+只跑含「p05」的套件：26 个
+         [0] absorb (res://core/meta/meta_state.gd:408)
+         [1] run_absorb (res://tests/run/test_p05_blue.gd:114)
+         [2] _start (res://tests/run_tests.gd:113)
+         [3] _invoke (res://tests/run_tests.gd:100)
+         [4] _initialize (res://tests/run_tests.gd:187)
+         [0] absorb (res://core/meta/meta_state.gd:408)
+         [1] run_absorb (res://tests/run/test_p05_purple.gd:268)
+         [2] _start (res://tests/run_tests.gd:113)
+         [3] _invoke (res://tests/run_tests.gd:100)
+         [4] _initialize (res://tests/run_tests.gd:187)
+         [0] begin (res://core/run/game_flow.gd:1835)
+         [1] run_b7 (res://tests/run/test_p05_refresh.gd:216)
+         [2] _start (res://tests/run_tests.gd:113)
+         [3] _invoke (res://tests/run_tests.gd:100)
+         [4] _initialize (res://tests/run_tests.gd:187)
+  28718.0 ms  204 项  res://tests/run/test_p05_purple.gd
+  8480.1 ms  176 项  res://tests/run/test_p05_gold.gd
+  8378.0 ms  167 项  res://tests/ui/test_p05_refresh_ui.gd
+  6567.7 ms  219 项  res://tests/ui/test_p05_transfer_ui.gd
+  5428.7 ms  113 项  res://tests/run/test_p05_economy.gd
+通过  4161 项断言，26 个套件，耗时 120290 ms

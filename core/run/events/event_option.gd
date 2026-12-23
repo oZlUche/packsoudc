@@ -33,7 +33,9 @@ func locked_reason(ctx: EventContext) -> String:
 	for c in requires:
 		var cond := c as EventCondition
 		if cond != null and not cond.check(ctx):
-			return cond.describe_in(ctx)
+			# MOD-487：空串在这里表示「能选」，失败条件没写说明也不能放行 —— 回落通用理由
+			var why := cond.describe_in(ctx)
+			return why if why.strip_edges() != "" else UiText.t("cond.not_met")
 	for o in outcomes:
 		var why := (o as EventOutcome).blocked_reason(ctx) if o != null else ""
 		if why != "":

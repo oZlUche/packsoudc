@@ -1,0 +1,169 @@
+id	rarity	tag	listed_stat	main_stat	slots	complex_cap	process_cap
+armor_piercer	3	weapon		damage	2-3	1	3
+bag_leather	0	bag			0-0	0	0
+bag_long	0	bag			0-0	0	0
+bag_small	0	bag			0-0	0	0
+barbarian_scimitar	2	weapon		damage	1-2	1	2
+battle_axe	1	weapon	damage	damage	1-1	1	1
+belt_potion	1	bag			1-1	1	1
+bengshan	5	weapon		damage	0-0	0	0
+bengshan_lesser	5	weapon		damage	0-0	0	0
+berserker_twin_axes	3	weapon		damage	2-3	1	3
+blessed_longbow	3	weapon		damage	2-3	1	3
+blessed_shield	3	shield		block	2-3	1	3
+bloodbone_spike	3	weapon		damage	2-3	1	3
+bloodletter	2	weapon		damage	1-2	1	2
+bloodoath_axe	3	weapon		damage	2-3	1	3
+bloodoath_scimitar	3	weapon		damage	2-3	1	3
+bloodsipper_scimitar	3	weapon		damage	2-3	1	3
+bloodthirst_twin_blades	3	weapon		damage	2-3	1	3
+bone_battle_axe	2	weapon		damage	1-2	1	2
+bone_broadsword	2	weapon	damage	damage	1-2	1	2
+bone_great_axe	2	weapon		damage	1-2	1	2
+bone_great_club	2	weapon		damage	1-2	1	2
+bone_greatsword	2	weapon		damage	1-2	1	2
+bone_pole_axe	2	weapon		damage	1-2	1	2
+bone_spear	2	weapon	damage	damage	1-2	1	2
+bone_twin_axes	2	weapon		damage	1-2	1	2
+bonecrusher_maul	3	weapon		damage	2-3	1	3
+bonefang_dagger	2	weapon		damage	1-2	1	2
+bonefang_twin_blades	2	weapon		damage	1-2	1	2
+boneiron_club	3	weapon		damage	2-3	1	3
+bonesteel_broadsword	3	weapon		damage	2-3	1	3
+bonesteel_greatsword	3	weapon		damage	2-3	1	3
+bonesteel_spear	3	weapon		damage	2-3	1	3
+brass_plating	1	shield	block	block	1-1	1	1
+broadsword	1	weapon	damage	damage	1-1	1	1
+chain_mail	2	armor	max_armor	max_armor	1-2	1	2
+chana	5	weapon		damage	0-0	0	0
+chana_lesser	5	weapon		damage	0-0	0	0
+cleaver	1	weapon	damage	damage	1-1	1	1
+club	0	weapon		damage	0-0	0	0
+composite_bow	3	weapon		damage	2-3	1	3
+crude_bow	0	weapon		damage	0-0	0	0
+decapitator_blade	2	weapon		damage	1-2	1	2
+dragonbone_siege_spear	3	weapon		damage	2-3	1	3
+dragonscale_armor	3	armor		max_armor	2-3	1	3
+dragoon_lance	3	weapon		damage	2-3	1	3
+duanshui	5	weapon		damage	0-0	0	0
+duanshui_lesser	5	weapon		damage	0-0	0	0
+duelist_rapier	3	weapon		damage	2-3	1	3
+etched_rune_bag	2	bag			1-2	1	2
+execution_blade	3	weapon		damage	2-3	1	3
+executioner_axe	3	weapon		damage	2-3	1	3
+fanny_pack	1	bag			1-1	1	1
+felling_axe	0	weapon		damage	0-0	0	0
+festering_blade	3	weapon		damage	2-3	1	3
+flame_berserker_twin_axes	4	weapon		damage	3-4	1	4
+flame_bonesteel_broadsword	4	weapon		damage	3-4	1	4
+flame_bonesteel_spear	4	weapon		damage	3-4	1	4
+flame_composite_bow	4	weapon		damage	3-4	1	4
+flame_execution_blade	4	weapon		damage	3-4	1	4
+flame_executioner_axe	4	weapon		damage	3-4	1	4
+flame_fang	4	weapon		damage	3-4	1	4
+flame_meteor_maul	4	weapon		damage	3-4	1	4
+flaying_hooks	3	weapon		damage	2-3	1	3
+frost_bloodoath_axe	4	weapon		damage	3-4	1	4
+frost_bonesteel_greatsword	4	weapon		damage	3-4	1	4
+frost_dragoon_lance	4	weapon		damage	3-4	1	4
+frost_fang	4	weapon		damage	3-4	1	4
+grand_magus_staff	4	weapon	damage	damage	3-4	1	4
+granite_maul	2	weapon		damage	1-2	1	2
+great_axe	1	weapon		damage	1-1	1	1
+great_club	1	weapon		damage	1-1	1	1
+greatsword	1	weapon		damage	1-1	1	1
+guanri	5	weapon		damage	0-0	0	0
+guanri_lesser	5	weapon		damage	0-0	0	0
+halberd	2	weapon		damage	1-2	1	2
+hand_axe	0	weapon		damage	0-0	0	0
+hand_crossbow	0	weapon		damage	0-0	0	0
+hardwood_spear	2	weapon		damage	1-2	1	2
+heavy_crossbow	3	weapon		damage	2-3	1	3
+herb_pouch	1	bag			1-1	1	1
+hierophant_staff	3	weapon		damage	2-3	1	3
+hook_glaive	3	weapon		damage	2-3	1	3
+horn_bow	2	weapon		damage	1-2	1	2
+horse_halberd	3	weapon		damage	2-3	1	3
+hunting_bag	2	bag			1-2	1	2
+imperial_sword	4	weapon		damage	3-4	1	4
+iron_spear	2	weapon		damage	1-2	1	2
+ironwood_broadsword	2	weapon		damage	1-2	1	2
+ironwood_steel_sword	3	weapon		damage	2-3	1	3
+jimie	5	weapon		damage	0-0	0	0
+jimie_lesser	5	weapon		damage	0-0	0	0
+kite_shield	2	shield	block	block	1-2	1	2
+knife	0	weapon	damage	damage	0-0	0	0
+knight_plate	3	armor	max_armor	max_armor	2-3	1	3
+leather_armor	1	armor	max_armor	max_armor	1-1	1	1
+legion_tower_shield	3	shield		block	2-3	1	3
+light_crossbow	1	weapon		damage	1-1	1	1
+lone_king_pack	2	bag			1-2	1	2
+long_spear	1	weapon		damage	1-1	1	1
+longbow	2	weapon		damage	1-2	1	2
+longsword	1	weapon		damage	1-1	1	1
+mage_staff	2	weapon		damage	1-2	1	2
+magic_staff	1	weapon		damage	1-1	1	1
+magus_staff	3	weapon		damage	2-3	1	3
+meteor_maul	3	weapon		damage	2-3	1	3
+mithril_sword	3	weapon		damage	2-3	1	3
+monster_hunter_spear	3	weapon		damage	2-3	1	3
+oathkeeper_sword	3	weapon		damage	2-3	1	3
+pendulum_blade	2	weapon		damage	1-2	1	2
+plate_cuirass	2	armor		max_armor	1-2	1	2
+poisoned_knife	3	weapon		damage	2-3	1	3
+pole_axe	1	weapon		damage	1-1	1	1
+poxiao	5	weapon		damage	0-0	0	0
+poxiao_lesser	5	weapon		damage	0-0	0	0
+quenched_dagger	1	weapon	damage	damage	1-1	1	1
+quickcast_wand	3	weapon		damage	2-3	1	3
+quiver	1	bag			1-1	1	1
+repeating_crossbow	3	weapon		damage	2-3	1	3
+riposte_buckler	3	shield	block	block	2-3	1	3
+round_shield	1	shield	block	block	1-1	1	1
+rune_pouch	4	bag			3-4	1	4
+sack	0	bag			0-0	0	0
+scimitar	1	weapon	damage	damage	1-1	1	1
+serpent_fang_bow	3	weapon		damage	2-3	1	3
+short_spear	1	weapon		damage	1-1	1	1
+shortbow	1	weapon		damage	1-1	1	1
+shortsword	0	weapon	damage	damage	0-0	0	0
+shuangsheng	5	weapon		damage	0-0	0	0
+shuangsheng_lesser	5	weapon		damage	0-0	0	0
+siege_hammer	2	weapon		damage	1-2	1	2
+siege_spear	2	weapon		damage	1-2	1	2
+silent_blade	3	weapon		damage	2-3	1	3
+spiked_club	2	weapon		damage	1-2	1	2
+steel_axe	2	weapon		damage	1-2	1	2
+steel_bow	3	weapon		damage	2-3	1	3
+steel_broadsword	2	weapon		damage	1-2	1	2
+steel_crossbow	2	weapon		damage	1-2	1	2
+steel_great_axe	2	weapon		damage	1-2	1	2
+steel_greatsword	2	weapon		damage	1-2	1	2
+steel_round_shield	2	shield	block	block	1-2	1	2
+steel_spear	2	weapon		damage	1-2	1	2
+steel_stiletto	2	weapon		damage	1-2	1	2
+steel_twin_axes	2	weapon		damage	1-2	1	2
+steel_twin_blades	2	weapon		damage	1-2	1	2
+stone_maul	1	weapon		damage	1-1	1	1
+studded_leather	2	armor		max_armor	1-2	1	2
+studded_satchel	2	bag			1-2	1	2
+throat_cutter	3	weapon		damage	2-3	1	3
+thunder_bloodthirst_twin_blades	4	weapon		damage	3-4	1	4
+thunder_boneiron_club	4	weapon		damage	3-4	1	4
+thunder_heavy_crossbow	4	weapon		damage	3-4	1	4
+thunder_horse_halberd	4	weapon		damage	3-4	1	4
+thunder_siege_spear	4	weapon		damage	3-4	1	4
+tibia_violence	1	weapon		damage	1-1	1	1
+tool_roll	1	bag			1-1	1	1
+tower_shield	1	shield	block	block	1-1	1	1
+treasure_satchel	3	bag			2-3	1	3
+twin_axes	1	weapon		damage	1-1	1	1
+twin_blades	1	weapon	damage	damage	1-1	1	1
+vanguard_greatsword	3	weapon		damage	2-3	1	3
+veteran_twin_blades	3	weapon		damage	2-3	1	3
+viper_twin_stingers	3	weapon		damage	2-3	1	3
+war_pack	4	bag			3-4	1	4
+warding_staff	3	weapon		damage	2-3	1	3
+warhammer	1	weapon		damage	1-1	1	1
+zhuixing	5	weapon		damage	0-0	0	0
+zhuixing_lesser	5	weapon		damage	0-0	0	0

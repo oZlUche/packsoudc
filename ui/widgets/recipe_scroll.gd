@@ -32,6 +32,16 @@ const KEY_OUTLINE := Color("6a1a0c")
 const KEY_OFF_INK := Color("cfc8bc")
 
 var forge_key: IconButton = null
+## P05-3 标准制作：选做法 —— 补缺（原来的「仅补缺料」，空串）/ 尘制 / 真料 / 混料，两边分开报价。清单外的配方不显示这一行
+signal mode_picked(mode: String)
+const MODE_FILL := Color("2c2926")
+const MODE_ON := Color("6a3a1c")
+const MODE_LINE := Color("4a4540")
+const MODE_HOVER := Color("cfa36a")
+const MODE_SIZE := Vector2(76, 30)
+var _mode_row: HBoxContainer = null
+var _mode_keys: Dictionary = {}     # 做法 → Button
+var _notice: Label = null
 ## 小尖横向对准哪里（自己坐标；< 0 = 不画）
 var pointer_x := -1.0:
 	set(v):
@@ -90,12 +100,40 @@ func _build(on_forge: Callable) -> void:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(info)
+	var name_row := UiTheme.hbox(12)     # P05-3：名字右边跟标准制作的说明一行（砧面高度不加）
+	info.add_child(name_row)
 	_name = Label.new()
 	_name.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	info.add_child(_name)
+	name_row.add_child(_name)
+	_notice = Label.new()
+	_notice.name = "CraftNotice"
+	_notice.visible = false
+	_notice.size_flags_vertical = Control.SIZE_SHRINK_END
+	_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_notice.clip_text = true     # P05-3c：说明再长也不把砧面撑宽（右边工钱、打造键不出屏）；放不下的收成省略号，悬停看全文
+	_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_notice.mouse_filter = Control.MOUSE_FILTER_PASS
+	name_row.add_child(_notice)
+	var need_row := UiTheme.hbox(14)     # P05-3：「需要材料」右边是做法键
+	info.add_child(need_row)
 	_need = Label.new()
 	_need.text = UiText.t("smithy.materials")
-	info.add_child(_need)
+	need_row.add_child(_need)
+	_mode_row = UiTheme.hbox(4)
+	_mode_row.name = "CraftModes"
+	_mode_row.visible = false
+	need_row.add_child(_mode_row)
+	for m in [""] + StandardCraft.MODES:
+		var key := UiTheme.flat_key(UiText.t("craft.mode_" + (m if m != "" else "patch")), MODE_FILL, MODE_LINE, MODE_HOVER, _ink, MODE_SIZE, 15)
+		key.toggle_mode = true
+		for st in ["pressed", "hover_pressed"]:
+			var on := (key.get_theme_stylebox(st) as StyleBoxFlat).duplicate() as StyleBoxFlat
+			on.bg_color = MODE_ON
+			on.border_color = MODE_HOVER
+			key.add_theme_stylebox_override(st, on)
+		key.pressed.connect(func() -> void: mode_picked.emit(m))
+		_mode_keys[m] = key
+		_mode_row.add_child(key)
 	_groove = PanelContainer.new()
 	_groove.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	info.add_child(_groove)
@@ -163,6 +201,13 @@ func fit(k: float) -> void:
 	_dust_icon.custom_minimum_size = Vector2(ts, ts) * 1.3
 	for l in [_need, _wage_label, _dust_label]:
 		(l as Label).add_theme_font_size_override("font_size", ts)
+	var ks := maxi(UiTheme.sz(13), roundi(UiTheme.sz(15) * _k))
+	_notice.add_theme_font_size_override("font_size", ks)
+	for key in _mode_keys.values():
+		var b := key as Button
+		b.add_theme_font_size_override("font_size", ks)
+		var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
+		b.custom_minimum_size = Vector2(maxf(MODE_SIZE.x * _k, tw + 14.0 * _k), maxf(MODE_SIZE.y * _k, ks * 1.5)).floor()
 	_name.add_theme_font_size_override("font_size", maxi(UiTheme.sz(22), roundi(UiTheme.sz(NAME_SIZE) * _k)))
 	_wage.font_size = ts
 	var g := StyleBoxFlat.new()     # 凹槽：深底、上沿和左沿压暗
@@ -221,6 +266,26 @@ func show_recipe(r: SmithRecipeDef, items: ItemDatabase, got: Dictionary, why: S
 	forge_key.disabled = why != ""
 	forge_key.tooltip_text = CoinShort.strip(why)
 	forge_key.sync_art()
+
+
+## P05-3 标准制作那一行：[param listed] 假 = 这张不在清单里，整行藏起来；[param mode] = 现在选的做法（空 = 补缺）；
+## [param notice] = 标准制作的报价说明或不能做的理由（补缺不写）
+func show_standard(listed: bool, mode: String = "", notice: String = "") -> void:
+	_mode_row.visible = listed
+	for m in _mode_keys:
+		(_mode_keys[m] as Button).set_pressed_no_signal(m == mode)
+	_notice.visible = listed and mode != "" and notice != ""
+	_notice.text = notice
+	_notice.tooltip_text = notice
+
+
+## 测试看：标准制作的做法键、说明一行
+func mode_key(mode: String) -> Button:
+	return _mode_keys.get(mode, null)
+
+
+func notice_label() -> Label:
+	return _notice
 
 
 ## 一样素材：凹槽里一格（图 + 「有几 / 要几」数牌，不够的暖红）。354：能用尘补的左上角一小堆尘（没补淡着），补了写「有几+补几 / 要几」

@@ -302,10 +302,11 @@ static func dust_cost(recipe: SmithRecipeDef, items: ItemDatabase, dust: Diction
 
 ## 补料能不能这样补：空串 = 能；否则是说给玩家听的那一句。[param got] = [method Smithy.have]。
 ## 只补缺的（每项最多补到够），没打造过、这项不能补、尘不够都不行
-static func why_not_dust(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary, got: Dictionary) -> String:
+## P05-3：[param open] = 标准制作（清单里开放的档），不要求先真料打造过
+static func why_not_dust(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, dust: Dictionary, got: Dictionary, open: bool = false) -> String:
 	if dust.is_empty():
 		return ""
-	if not dust_open(meta, recipe):
+	if not open and not dust_open(meta, recipe):
 		return UiText.t("smithy.dust_not_forged")
 	var slots := recipe.slots()
 	for key in dust:

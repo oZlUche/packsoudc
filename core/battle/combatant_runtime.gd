@@ -13,6 +13,8 @@ var base: StatSet = null
 var buffs: Array[BuffInstance] = []
 var resources: ResourcePool = null
 var rules: Array[RuleRuntime] = []
+## MOD-453：本方已登记过的规则条数（只增不减），用作次序键里的登记序号
+var _order_seq: int = 0
 
 ## uid -> 该物品的编译期属性（不可变）。
 ## **必须按物品保留粒度** —— 「磨刀石只给旁边那把武器加伤害」是这个品类的核心，
@@ -185,6 +187,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			if BattleStats.default_base(key) != 0 or BattleStats.ITEM_ONLY.has(key):
 				continue     # 175：轮读的两项只属于那把法杖
 			rt.base.ensure(key).base += it.stats.total_of(key)
+	# MOD-628：编译结果已含基线修饰和物品，换成只有基值的新项，克隆来的加算 / 乘算不再算第二次
+	rt.base.erase(BattleStats.MAX_HP)
 	rt.base.ensure(BattleStats.MAX_HP).base = spec.max_hp
 	# 153：基线的格挡（敌人天生的）也是一层，和盾一起取最高；单位表里不再留这一项
 	var innate := rt.base.total_of(BattleStats.BLOCK)
@@ -800,8 +804,12 @@ func _drop_buff(inst: BuffInstance) -> void:
 
 
 ## 登记一条规则并写入次序键。
+##
+## MOD-453：序号取本方只增不减的登记计数，不取规则表长度 —— 移除规则后表变短，
+## 新规则若按表长取号，会与仍在场的规则同键，同刻先后就只看入堆历史。
 func _register(rt: RuleRuntime) -> void:
-	rt.order = side * 100000 + rules.size()
+	rt.order = side * RuleRuntime.SIDE_STRIDE + _order_seq
+	_order_seq += 1
 	rules.append(rt)
 
 
@@ -863,6 +871,15 @@ func bind_context(ctx: BattleContext) -> void:
 	_ctx_ref = weakref(ctx)
 	if not resources.changed.is_connected(_on_resource_changed):
 		resources.changed.connect(_on_resource_changed)
+	if not resources.max_changed.is_connected(_on_max_changed):
+		resources.max_changed.connect(_on_max_changed)
+
+
+## 上限单变（当前值没动）：只给回放记一条，不发 resource_changed，资源规则（OnResourceBelow 等）与统计都不受影响
+func _on_max_changed(key: StringName) -> void:
+	var ctx: BattleContext = _ctx_ref.get_ref() if _ctx_ref != null else null
+	if ctx != null:
+		ctx.emit(BattleEvent.RESOURCE_MAX, side, {"key": String(key), "current": resources.current(key), "max": resources.maximum(key)})
 
 
 func _on_resource_changed(key: StringName, delta: int, reason: StringName) -> void:
