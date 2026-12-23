@@ -123,7 +123,7 @@ static func _leave_room(t: TestCase, run: RunState, uid: int) -> int:
 
 static func run_formal_loop(t: TestCase) -> void:
 	t.begin("P04-5 · A10 正式闭环：搜到带词条的盾 → 留空重排 → 战斗 → 存档退出再继续 → 撤离 → 入库 → 下局带同一件出发")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var route := find_route(c, kit)
 	t.check(not route.is_empty(), "找到自然路线：%s" % [route])
@@ -235,7 +235,7 @@ static func run_formal_loop(t: TestCase) -> void:
 
 static func run_skip_and_fail(t: TestCase) -> void:
 	t.begin("P04-5 · A10 分支：放弃留空（盾留在地上）撤离不带走；失败分支盾随局丢失；两条都不进仓库")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var route := find_route(c, kit)
 	if route.is_empty():

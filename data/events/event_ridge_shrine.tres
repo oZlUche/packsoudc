@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_pwi2r"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_o4hqa"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_ydr68"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/grant_map_buff.gd" id="4_ai357"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_28r0u"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_bv1vq"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_pxtjh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="8_ocr1w"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="9_btie3"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_5ytal"]
+
+[sub_resource type="Resource" id="Resource_de2e8"]
+script = ExtResource("3_ydr68")
+pick = 2
+where = 0
+tags = Array[StringName]([&"nature", &"material"])
+
+[sub_resource type="Resource" id="Resource_621ag"]
+script = ExtResource("4_ai357")
+buff = &"ridge_shrine_ward"
+
+[sub_resource type="Resource" id="Resource_lwsho"]
+script = ExtResource("5_28r0u")
+text = "钟声停了。云层压低，却绕开了你。"
+texts = {
+"en": "The bell falls silent. The clouds sink lower, yet pass around you."
+}
+
+[sub_resource type="Resource" id="Resource_43gl8"]
+script = ExtResource("7_pxtjh")
+where = 0
+takeable = true
+tags = Array[StringName]([&"nature", &"material"])
+
+[sub_resource type="Resource" id="Resource_xv7j2"]
+script = ExtResource("1_pwi2r")
+label = "供上{lose_name}，求雷火不侵（本局受到的【雷电】伤害降低）"
+labels = {
+"en": "Offer {lose_name} for shelter (take less Lightning damage this run)"
+}
+requires = Array[ExtResource("6_bv1vq")]([SubResource("Resource_43gl8")])
+outcomes = Array[ExtResource("2_o4hqa")]([SubResource("Resource_de2e8"), SubResource("Resource_621ag"), SubResource("Resource_lwsho")])
+
+[sub_resource type="Resource" id="Resource_hdarq"]
+script = ExtResource("3_ydr68")
+pick = 2
+where = 0
+tags = Array[StringName]([&"nature", &"material"])
+
+[sub_resource type="Resource" id="Resource_lwp5h"]
+script = ExtResource("4_ai357")
+buff = &"ridge_shrine_spark"
+
+[sub_resource type="Resource" id="Resource_quu1r"]
+script = ExtResource("5_28r0u")
+text = "钟声一下比一下急，你的指尖发麻。"
+texts = {
+"en": "The bell rings faster and faster. Your fingertips start to tingle."
+}
+
+[sub_resource type="Resource" id="Resource_rwmpf"]
+script = ExtResource("7_pxtjh")
+where = 0
+takeable = true
+tags = Array[StringName]([&"nature", &"material"])
+
+[sub_resource type="Resource" id="Resource_0bdkd"]
+script = ExtResource("1_pwi2r")
+label = "供上{lose_name}，求借雷势（本局造成的【雷电】伤害提高）"
+labels = {
+"en": "Offer {lose_name} to borrow the storm (deal more Lightning damage this run)"
+}
+requires = Array[ExtResource("6_bv1vq")]([SubResource("Resource_rwmpf")])
+outcomes = Array[ExtResource("2_o4hqa")]([SubResource("Resource_hdarq"), SubResource("Resource_lwp5h"), SubResource("Resource_quu1r")])
+
+[sub_resource type="Resource" id="Resource_tbm8a"]
+script = ExtResource("8_ocr1w")
+actions = 3
+
+[sub_resource type="Resource" id="Resource_ne7ol"]
+script = ExtResource("9_btie3")
+pool = &"ridge_offerings"
+
+[sub_resource type="Resource" id="Resource_foetv"]
+script = ExtResource("5_28r0u")
+text = "你拿起{reward_name}。钟声一直响到你走远。"
+texts = {
+"en": "You pick up the {reward_name}. The bell keeps ringing until you are far away."
+}
+
+[sub_resource type="Resource" id="Resource_r2454"]
+script = ExtResource("1_pwi2r")
+label = "拿走供品（倒计时 −{pass_time_actions}，山径供品 ×{give_pool_item_count}）"
+labels = {
+"en": "Take the offerings (Countdown −{pass_time_actions}, ridge offering ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_o4hqa")]([SubResource("Resource_tbm8a"), SubResource("Resource_ne7ol"), SubResource("Resource_foetv")])
+
+[sub_resource type="Resource" id="Resource_v3qbg"]
+script = ExtResource("1_pwi2r")
+label = "离开"
+labels = {
+"en": "Leave"
+}
+
+[resource]
+script = ExtResource("10_5ytal")
+id = &"event_ridge_shrine"
+title = "半山神龛"
+titles = {
+"en": "The Ridge Shrine"
+}
+text = "山道转弯处嵌着一座石龛，龛前的焦黑石盘上摆着前人留下的供品。龛顶的铜钟被雷劈裂过，风一过还会响。"
+texts = {
+"en": "A stone shrine is set into the bend of the trail. Offerings left by earlier climbers sit on a scorched stone dish. The bronze bell on top was split by lightning once, yet it still rings in the wind."
+}
+options = Array[ExtResource("1_pwi2r")]([SubResource("Resource_xv7j2"), SubResource("Resource_0bdkd"), SubResource("Resource_r2454"), SubResource("Resource_v3qbg")])

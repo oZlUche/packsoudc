@@ -277,6 +277,7 @@ const SCOPE_SEEDS := [16, 21, 38]
 static func run_rng_scope(t: TestCase) -> void:
 	t.begin("P04-5 返修 · A3 范围（Codex 196e8d143 第 1 条）：只有开了入口的新局记、接着用搜索 / 神赐随机数；关入口、试玩切片、机关沙漏、序章两段和开入口前的旧档照旧——不写节点键，读档后新会话从种子起点抽，和改动前一样（= 内存里丢掉会话再开）")
 	var formal := _content("free_mode")
+	Formal.hold_later(formal.items)     # 固定种子：后来才进随机池的道具先拿掉
 	var cases := [
 		{"name": "正式废墟·开入口", "c": formal, "on": true},
 		{"name": "正式废墟·关入口", "c": formal, "on": false},

@@ -1,0 +1,34 @@
+{
+  "id": "crag_ram",
+  "display_name": "岩羊",
+  "display_names": {
+    "en": "Crag Ram"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 158
+  },
+  "signature": [
+    "ram_hoof",
+    "ram_hoof",
+    "beast_hide"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true
+}

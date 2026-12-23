@@ -92,6 +92,9 @@ var pendulum_window: int = -1
 var pendulum_reverse: bool = false
 ## Q115：大钟蒸汽阀的本场施加计次与暂存状态；非大钟或无可计数阀为空。
 var mirror: MagusMirror
+## MAP04-C：菌床母体的复苏；巨像开战称包的档数（-1 = 不是巨像）
+var revive: MotherRevive
+var colossus_load: int = -1
 var clock_vent: ClockVent = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
@@ -205,6 +208,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.mirror = MagusMirror.new()
 		rt.mirror.short_first = spec.magus_short
 	rt.clock_vent = ClockVent.from_spec(spec)
+	if spec.mother_revive:
+		rt.revive = MotherRevive.attach(rt)
+	if spec.colossus:
+		rt.colossus_load = spec.colossus_load
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210

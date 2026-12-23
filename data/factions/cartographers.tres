@@ -78,4 +78,19 @@ regular = Array[Dictionary]([{
 "en": "Win {n} normal battles"
 },
 "u": 10
+}, {
+"fresh": true,
+"goal": "visit_kinds",
+"name": "叉路口",
+"names": {
+"en": "Crossroads"
+},
+"params": {
+"one_run": true
+},
+"text": "同一局到访 {n} 种不同的地点",
+"texts": {
+"en": "Visit {n} different kinds of places in one run"
+},
+"u": 10
 }])

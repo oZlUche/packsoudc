@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RewardPool" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/reward_pool_entry.gd" id="1_kqju7"]
+[ext_resource type="Script" path="res://core/run/events/reward_pool.gd" id="2_hepl4"]
+
+[sub_resource type="Resource" id="Resource_6v6o8"]
+script = ExtResource("1_kqju7")
+item = &"pine_resin"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u41jp"]
+script = ExtResource("1_kqju7")
+item = &"ironwood_branch"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_ng7se"]
+script = ExtResource("1_kqju7")
+item = &"shock_sac"
+weight = 2.0
+deep_mult = 1.5
+
+[sub_resource type="Resource" id="Resource_axbtk"]
+script = ExtResource("1_kqju7")
+item = &"thunder_plume"
+deep_mult = 2.0
+hard_mult = 1.2
+min_depth = 0.3
+
+[resource]
+script = ExtResource("2_hepl4")
+id = &"ridge_offerings"
+display_name = "山径供品"
+entries = Array[ExtResource("1_kqju7")]([SubResource("Resource_6v6o8"), SubResource("Resource_u41jp"), SubResource("Resource_ng7se"), SubResource("Resource_axbtk")])

@@ -1,0 +1,68 @@
+{
+  "id": "pet_tusk_piglet",
+  "display_name": "野猪崽",
+  "display_names": {
+    "en": "Tusk Piglet"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "no_random_source",
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 12
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 3.0
+        },
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "grant_cells": [
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "grant_filter": [
+      "pet"
+    ],
+    "grant_rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "from_giver": true
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "prime_next_hit",
+            "amount": 4.0
+          }
+        ]
+      }
+    ]
+  }
+}

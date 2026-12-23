@@ -300,7 +300,7 @@ static func run_loops(t: TestCase) -> void:
 
 static func run_depart(t: TestCase) -> void:
 	t.begin("P05-3 · B4 再出发：尘制的成品能带进新的一局（按来源编号承接），定义和字段不变")
-	var c := P00._content()
+	var c := P00._route_content()
 	var f := S.flow(c, SLOT, 0.0)
 	f.chapters = GameFlow.load_chapters()
 	f.meta.tech_levels["staffcraft"] = 1

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_fw836"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_tun2d"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_vaad2"]
+
+[sub_resource type="Resource" id="Resource_xx43s"]
+script = ExtResource("2_tun2d")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_vaad2")
+id = &"mycelium_mother"
+display_name = "菌床母体"
+display_names = {
+"en": "Mycelium Mother"
+}
+strength = 3
+schools = Array[StringName]([&"poison"])
+base_stats = {
+"block": 1.72,
+"max_hp": 258
+}
+signature = Array[StringName]([&"mycelium_lash"])
+item_tags = Array[StringName]([&"nature"])
+loadout = SubResource("Resource_xx43s")
+board = Vector2i(5, 4)
+species = &"beast"
+bagless = true
+signature_only = true

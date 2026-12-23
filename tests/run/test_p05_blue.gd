@@ -48,7 +48,7 @@ static func run_rules(t: TestCase) -> void:
 
 static func run_found_sources(t: TestCase) -> void:
 	t.begin("P05-3 蓝档 · 局内发现记录：普通搜索、正常战利品记；读档重挂收获、商店成交、仓库带入、对账都不记；存读往返，没有不写键")
-	var c := P00._content()
+	var c := P00._route_content()
 	var s := F._start(c, ROUTE_SEED, true)
 	if s == null:
 		t.check(false, "开局")
@@ -178,7 +178,7 @@ static func run_b5_states(t: TestCase) -> void:
 
 static func run_guards(t: TestCase) -> void:
 	t.begin("P05-3 蓝档 · 争用、锁定、旧报价、差钱：板甲 2 钢锭只有 1 块 / 锁住的不自动用 / 仓库变了旧报价提交不了 / 差一块钱 —— 都零变化")
-	var c := P00._content()
+	var c := P00._route_content()
 	var items := c.items
 	var rec := C._recipe("smith_plate_cuirass")
 	var m := _ready_blue(rec)
@@ -210,7 +210,7 @@ static func run_guards(t: TestCase) -> void:
 
 static func run_longbow_route(t: TestCase) -> void:
 	t.begin("P05-3 蓝档 · 长弓实走：铁匠铺 2 级未发现给原因 → 种子 3 普通搜索翻出长弓 → 没带出就战败 → 结算解锁 → 重载 → 尘制入仓 → 带着再出发；另走真料、混料")
-	var c := P00._content()
+	var c := P00._route_content()
 	var f := S.flow(c, SLOT, 0.0)
 	f.smith_recipes = SmithRecipeDef.load_all()
 	f.chapters = GameFlow.load_chapters()

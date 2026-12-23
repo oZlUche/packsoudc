@@ -54,6 +54,15 @@ func register_pool(p_pool: EnemyPool) -> bool:
 	return true
 
 
+## ROLE-TAMER-01：登记过的全部敌人 id（升序）
+func enemy_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k in _enemies.keys():
+		out.append(StringName(k))
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return out
+
+
 func enemy(id: StringName) -> EnemyDef:
 	return _enemies.get(id, null)
 
