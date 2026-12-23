@@ -97,7 +97,7 @@ static func sacrifice(lv: LevelModule, cid: StringName) -> void:
 ## 这件能不能吃：拿了啖肉吮血、是【血肉】
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
 	var lv := LevelModule.of(run)
-	return lv != null and inst != null and inst.def != null and inst.def.has_tag(FLESH_TAG) and lv.has_card(EAT)
+	return lv != null and inst != null and not inst.is_staked() and inst.def != null and inst.def.has_tag(FLESH_TAG) and lv.has_card(EAT)
 
 
 ## 吃下 [param def] 加几点生命上限：每格 × (稀有度 + 1)

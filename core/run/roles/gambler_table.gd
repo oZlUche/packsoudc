@@ -10,6 +10,7 @@ extends RefCounted
 
 const Bet := preload("res://core/run/gambler_search_bet.gd")
 const Road := preload("res://core/run/roles/gambler_road.gd")
+const Items := preload("res://core/run/roles/gambler_items.gd")
 const CHARACTER := &"gambler"
 const KEY := "gambler"
 ## 三种赌局
@@ -21,8 +22,7 @@ const GO := "go"
 ## 押什么
 const COIN := "coin"
 const HEART := "heart"
-## 没有专属牌时每手最多押几点体力
-const HEARTS_MOST := 2
+const ITEM := "item"
 ## 附近几步之内的危险算进体力的报价，最多算几处
 const DANGER_STEPS := 2
 const DANGER_MOST := 3
@@ -37,6 +37,8 @@ const WON := "won"
 const LOST := "lost"
 const TIED := "tied"
 const FORFEIT := "forfeit"
+## 押上的道具被剧情拿走了，这一手不算
+const VOID := "void"
 ## 战败扣体力的缘由（[NodeEvents] 写的）
 const LOSS_REASON := &"battle_lost"
 ## 取整前补这么多，免得 22 算成 21.999…
@@ -208,12 +210,12 @@ static func cap(run: RunState) -> int:
 	if scale not in [&"small", &"medium", &"large"]:
 		scale = &"medium"
 	var level := run.difficulty.level if run.difficulty != null else 0
-	return int(Bet.make_offer(run.wallet.balance, scale, clampi(level, 0, 12), maxi(0, line10(run))).get("cap", 0))
+	return int(Bet.make_offer(run.wallet.balance, scale, clampi(level, 0, 12), maxi(0, line10(run)), int(Items.limits(run)["coin"])).get("cap", 0))
 
 
 ## 这一手最多押几点体力：至少留 1 点
 static func heart_cap(run: RunState) -> int:
-	return clampi(run.vitality.current - 1, 0, HEARTS_MOST) if run.vitality != null else 0
+	return clampi(run.vitality.current - 1, 0, int(Items.limits(run)["heart"])) if run.vitality != null else 0
 
 
 ## 押 [param stake] 点体力的报价：`{"raw": 没取整的金币, "net": 猜中得几金, "lack": 缺体力多给几成, "danger": 附近几处危险, "danger_mult"}`。
@@ -298,6 +300,32 @@ static func is_heart(h: Dictionary) -> bool:
 	return String(h.get("kind", COIN)) == HEART
 
 
+static func is_item(h: Dictionary) -> bool:
+	return String(h.get("kind", COIN)) == ITEM
+
+
+## 这个方向收不收道具。赶路只收中、远处的；猜大小只收猜中不比猜错容易的（还没定去哪搜时，图上标明的几类都得是）
+static func takes_items(run: RunState, game: String, side: String) -> bool:
+	match game:
+		ROAD:
+			return int(road(run).get("steps", 0)) > Road.NEAR
+		SEARCH:
+			var here := searching(run)
+			var rows: Array[Dictionary] = quotes(run, side, 1) if here == null else ([quote(run, here, searched(here), side, 1)] as Array[Dictionary])
+			return not rows.is_empty() and rows.all(func(r: Dictionary) -> bool: return not too_easy(r))
+	return true
+
+
+## 猜中比猜错还容易：押道具不算数，免得越押越多
+static func too_easy(q: Dictionary) -> bool:
+	return float(q.get("p", 0.0)) > float(q.get("q", 0.0)) + EPS
+
+
+## 这一局现在有没有道具可押（方向不论）
+static func items_open(run: RunState, game: String) -> bool:
+	return sides(game).any(func(s: String) -> bool: return takes_items(run, game, s)) and not Items.open_items(run, state(run)).is_empty()
+
+
 ## 猜中得几金（猜大小另按搜的点算，见 [method quote]）
 static func _even_net(h: Dictionary) -> int:
 	return floori(float(h["raw"]) + EPS) if is_heart(h) else int(h["stake"])
@@ -308,8 +336,8 @@ static func due(run: RunState) -> bool:
 	return active(run) and run.phase == RunState.Phase.ON_MAP and hand(run).is_empty() and not games(run).is_empty()
 
 
-## 押定。[param stake] 只有没有金币、也没有体力可押时才能是 0（空押：照常判定，不赚不赔）。返回空串 = 押上了，否则是哪里不对（代码用）
-static func place(run: RunState, game: String, side: String, stake: int, kind: String = COIN) -> String:
+## 押定。押道具时 [param stake] 是件数，[param uids] 是哪几件。[param stake] 只有什么都没得押时才能是 0（空押：照常判定，不赚不赔）。返回空串 = 押上了，否则是哪里不对（代码用）
+static func place(run: RunState, game: String, side: String, stake: int, kind: String = COIN, uids: Array = []) -> String:
 	if not due(run):
 		return "not_due"
 	if game not in games(run):
@@ -318,18 +346,24 @@ static func place(run: RunState, game: String, side: String, stake: int, kind: S
 		return "bad_side"
 	if game == SEARCH and certain(run, side, searching(run)):
 		return "certain"
-	var hearts := heart_cap(run)
-	var most := hearts if kind == HEART else cap(run)
-	var least := 1 if kind == HEART else mini(1, maxi(most, hearts))
-	if kind not in [COIN, HEART] or stake < least or stake > most:
-		return "bad_stake"
+	if kind == ITEM:
+		if stake != uids.size() or not takes_items(run, game, side) or Items.check(run, state(run), uids) != "":
+			return "bad_stake"
+	else:
+		var most := heart_cap(run) if kind == HEART else cap(run)
+		var least := 0 if kind == COIN and most == 0 and heart_cap(run) == 0 and not items_open(run, game) else 1
+		if kind not in [COIN, HEART] or stake < least or stake > most:
+			return "bad_stake"
 	var h := {"game": game, "side": side, "stake": stake}
-	if kind == HEART:
-		h["kind"] = HEART
+	if kind != COIN:
+		h["kind"] = kind
 	var st := state(run)
 	st["last"] = h.duplicate()
 	if kind == HEART:
 		h["raw"] = heart_quote(run, stake)["raw"]
+	elif kind == ITEM:
+		h["items"] = Items.lock(run, uids)
+		st["last"]["items"] = h["items"].duplicate(true)
 	elif stake > 0 and not run.wallet.spend(stake, &"bet"):
 		return "bad_stake"
 	if game == ROAD:
@@ -360,7 +394,10 @@ static func on_search(run: RunState, session: SearchSession, found: Array[String
 	count = maxi(0, count)
 	h["count"] = count
 	h["status"] = _search_status(count, String(h["side"]), line10(run))
-	h["net"] = int(quote(run, session.node, session.searches_done - 1, String(h["side"]), int(h["stake"]), float(h.get("raw", -1.0))).get("net", 0))
+	var q := quote(run, session.node, session.searches_done - 1, String(h["side"]), int(h["stake"]), float(h.get("raw", -1.0)))
+	h["net"] = int(h["stake"]) if is_item(h) else int(q.get("net", 0))
+	if is_item(h) and too_easy(q):
+		h["status"] = TIED     # 押的时候还没定去哪搜，走到了胜算太高的点：退还
 
 
 ## 一场战斗有了胜负：锁进这一手。押输的先记猜中，扣没扣体力等 [method on_spent]
@@ -386,7 +423,7 @@ static func on_moved(run: RunState, intent: MoveIntent, arrived: bool) -> void:
 	var status := Road.judge(run, h, intent, arrived)
 	if status != "":
 		h["status"] = status
-		h["net"] = Road.net_for(int(h["steps"]), _even_net(h))
+		h["net"] = int(h["stake"]) if is_item(h) else Road.net_for(int(h["steps"]), _even_net(h))
 
 
 static func on_spent(run: RunState, delta: int, reason: StringName) -> void:
@@ -399,33 +436,33 @@ static func on_spent(run: RunState, delta: int, reason: StringName) -> void:
 #region 兑付
 ## 判定过了，而且后面没有等着的一场、没答复的天平：可以兑付
 static func ready(run: RunState) -> bool:
-	return active(run) and not run.is_over() and hand(run).has("status") and run.events.pending_battle.is_empty() \
+	return active(run) and not run.is_over() and (hand(run).has("status") or Items.missing(run, hand(run))) and run.events.pending_battle.is_empty() \
 		and run.events.pending_ransom.is_empty() and not run.events.pending.has("search_encounter") and int(run.events.pending.get("hunter", -1)) < 0
 
 
 ## 兑付。押输猜中但没为这一场扣体力（免罚、求饶、搜索里输的）只退本金。返回结果；没到时候返回空
-static func pay(run: RunState) -> Dictionary:
+static func pay(run: RunState, last: bool = false) -> Dictionary:
 	if not ready(run):
 		return {}
 	var h := hand(run)
-	var status := String(h["status"])
+	var status := VOID if Items.missing(run, h) else String(h["status"])
 	if status == WON and String(h["side"]) == LOSE and not bool(h.get("hurt", false)):
 		status = TIED
-	var stake := 0 if is_heart(h) else int(h["stake"])
+	var stake := int(h["stake"]) if String(h.get("kind", COIN)) == COIN else 0
 	var back := 0
 	match status:
 		WON:
-			back = stake + (int(h.get("net", 0)) if int(h["stake"]) > 0 else 0)
+			back = stake + (int(h.get("net", 0)) if int(h["stake"]) > 0 and not is_item(h) else 0)
 		TIED:
 			back = stake
-	return _close_hand(run, status, back)
+	return _close_hand(run, status, back, last)
 
 
 ## 一局结束：主动离开时判定过的照付、没判定的算输；战败一律不发
 static func close(run: RunState, extracted: bool) -> void:
 	if not active(run) or hand(run).is_empty():
 		return
-	if extracted and not pay(run).is_empty():
+	if extracted and not pay(run, true).is_empty():
 		return
 	_close_hand(run, FORFEIT, 0)
 
@@ -435,18 +472,56 @@ static func hearts_lost(run: RunState, h: Dictionary) -> int:
 	return clampi(run.vitality.current - 1, 0, int(h["stake"])) if is_heart(h) and run.vitality != null else 0
 
 
-static func _close_hand(run: RunState, status: String, back: int) -> Dictionary:
+static func _close_hand(run: RunState, status: String, back: int, last: bool = false) -> Dictionary:
 	var st := state(run)
 	var row := (st["hand"] as Dictionary).duplicate()
 	row["status"] = status
 	row["back"] = back
 	if is_heart(row) and status in [LOST, FORFEIT]:
 		row["hearts"] = hearts_lost(run, row)
+	if status in [WON, LOST] and int(row["stake"]) > 0:
+		var done: Dictionary = st.get_or_add("done", {})
+		done[row["game"]] = int(done.get(row["game"], 0)) + 1
 	st["hand"] = {}
 	st["result"] = row
+	if is_item(row):
+		if status in [LOST, FORFEIT]:
+			Items.take(run, row)
+		else:
+			Items.unlock(run, row)
+			if status == WON:
+				row["prizes"] = Items.award(run, st, row, last)
 	if back > 0:
 		run.wallet.earn(back, &"bet")
 	if int(row.get("hearts", 0)) > 0:
 		run.vitality.spend(int(row["hearts"]), &"bet")
 	return row
+#endregion
+
+
+#region 专属牌
+## 图上有哪几种玩法（只看地图本身，玩家自己走掉、搜掉的照样算有）
+static func kinds(run: RunState) -> Array[String]:
+	var out: Array[String] = []
+	var types := {}
+	for id in run.map.node_ids():
+		types[run.map.get_node(id).type] = true
+	if line10(run) >= 0 and types.has(&"search"):
+		out.append(SEARCH)
+	if run.hunters != null or FIGHT_TYPES.any(func(x: StringName) -> bool: return types.has(x)):
+		out.append(FIGHT)
+	if types.keys().any(func(x: StringName) -> bool: return not MapNodeTypes.STRUCTURAL.has(x)):
+		out.append(ROAD)
+	return out
+
+
+## 【加注】（[param high] = 【大赌局】）的条件到了没有
+static func card_ready(run: RunState, high: bool) -> bool:
+	if not active(run):
+		return false
+	var done: Dictionary = state(run).get("done", {})
+	if not high:
+		return Items.raise_ready(done)
+	var lv := LevelModule.of(run)
+	return Items.high_ready(done, kinds(run), lv != null and lv.count_of(Items.RAISE) > 0)
 #endregion

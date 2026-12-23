@@ -51,6 +51,10 @@ const PIN_BAG_NOTICE := "notice.pin_bag"
 ## 这一件为什么拿不起来 / 放不出去（[method GridInventory.keeps] 真时）：随身之物一句、扎根一句
 static func refused_notice(inv: ItemContainer, uid: int) -> String:
 	var inst := inv.get_item(uid) if inv != null else null
+	if inst != null and inst.is_staked():
+		return UiText.t("notice.staked") % Names.of(inst.def)
+	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_staked(uid):
+		return UiText.t("notice.staked_bag")
 	if inst != null and inst.is_pinned() and not inst.is_anchored():
 		return UiText.t(PIN_STAYS_NOTICE) % Names.of(inst.def)
 	if inst != null and inv is GridInventory and (inv as GridInventory).acts_as_bag(inst.def) and (inv as GridInventory).holds_pinned(uid):

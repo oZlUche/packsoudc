@@ -1690,6 +1690,22 @@
       "qual": false,
       "max": 0,
       "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+    },
+    "card_gambler_raise": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 1,
+      "when": "gambler_raise",
+      "role_text": "从下一手起，每手最多押3点体力、3件道具，金币上限变为最初的2倍。可以押蓝色道具，每手1件。"
+    },
+    "card_gambler_high": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 1,
+      "when": "gambler_high",
+      "role_text": "从下一手起，每手最多押4点体力、4件道具，金币上限变为最初的3倍多。每手最多押2件蓝色道具，其中1件可以换成紫色。本趟最多赢得1件紫色道具。"
     }
   }
 }
