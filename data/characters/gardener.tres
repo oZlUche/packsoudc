@@ -1,15 +1,25 @@
 [gd_resource type="Resource" script_class="CharacterDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/character_def.gd" id="1"]
+[ext_resource type="Script" path="res://core/run/fixed_item.gd" id="1_5vhmd"]
+[ext_resource type="Script" path="res://core/run/character_def.gd" id="2_j3i7t"]
+[ext_resource type="Script" path="res://core/run/skills/run_skill.gd" id="3_kpp5q"]
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("2_j3i7t")
 id = &"gardener"
 display_name = "园丁"
-display_names = {"en": "Gardener"}
+display_names = {
+"en": "Gardener"
+}
 description = "每个节点首次成功搜索时，收获至少有一件可播种作物。出征请自备背包和装备。"
-descriptions = {"en": "Your first successful search at each location yields at least one plantable crop. Bring your own bag and equipment."}
-base_stats = {"max_hp": 220, "max_stamina": 110, "regen_stamina": 8}
+descriptions = {
+"en": "Your first successful search at each location yields at least one plantable crop. Bring your own bag and equipment."
+}
+base_stats = {
+"max_hp": 220,
+"max_stamina": 110,
+"regen_stamina": 8
+}
 vitality_max = 6
-board_size = Vector2i(8, 6)
+own_gear = true
 weight_capacity = 52
