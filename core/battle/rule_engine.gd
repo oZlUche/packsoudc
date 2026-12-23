@@ -125,6 +125,7 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 		all_costs = _conditions_only(all_costs)     # 247：装着晶石的法杖不耗耐力
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
+	var team_auto := not owner.marcus_team.is_empty() and rc.kind == KIND_AUTO and event == null and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon")
 	var short := unpaid(all_costs, rc)
 	if short != null:
 		if ctx.trace != null:
@@ -133,12 +134,15 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 		return false
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var team_auto := not owner.marcus_team.is_empty() and rc.kind == KIND_AUTO and event == null and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon")
 	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
+	var stamina_paid := 0
+	if before.has("stamina"):
+		stamina_paid = maxi(0, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
+	var relay_request := {}
 	if recycle > 0:
-		rc.drive_paid = maxi(0, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
+		rc.drive_paid = stamina_paid
 	if track_payment:
 		rc.paid_positive = _spent(before, _resources_of(owner)).values().any(func(v): return v > 0)
 	if ctx.trace != null:
@@ -146,7 +150,7 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 			"kind": String(rc.kind), "parent": rc.parent, "spent": _spent(before, _resources_of(owner))})
 
 	if team_auto:
-		preload("res://core/battle/marcus_team.gd").fire(owner, rc, rt.source_uid, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
+		relay_request = preload("res://core/battle/marcus_team.gd").fire(owner, rc, rt.source_uid, stamina_paid, rt)
 
 	# 物品出手。连带触发靠监听这条事件，不需要任何特例。
 	# 108：**听自己出手的规则不算再出手一次** —— 附加规则（毒箭挂给弓的、日神附魔）以宿主身份跑、听的就是宿主的出手；
@@ -166,6 +170,8 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
 	_apply_effects(ctx, rc, rule.effects)
+	if team_auto and relay_request.has("relay_uid"):
+		_run_marcus_relay(ctx, owner, rc, relay_request)
 	return true
 
 
@@ -260,6 +266,25 @@ static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRunti
 		_emit_fired(ctx, owner, rt, rc, payload)
 	_apply_effects(ctx, rc, rt.rule.effects)
 	return true
+
+
+## 02P7 接力：把 marcus_team 选出的那个来源作为额外行动立即结算一次。
+## 只免耐力、照付其他当前消耗；不动该来源自己的冷却或排程。
+static func _run_marcus_relay(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, request: Dictionary) -> void:
+	if owner.dead or not owner.is_alive():
+		return
+	var foe: CombatantRuntime = rc.opponent()
+	if foe == null or foe.dead or not foe.is_alive():
+		return
+	var rt := request.get("relay_rt") as RuleRuntime
+	var relay_uid := int(request.get("relay_uid", 0))
+	if rt == null or rt.source_uid != relay_uid or rt.rule == null or not rt.rule.is_valid() or not owner.owns_rule(rt):
+		return
+	var extra := RuleContext.create(ctx, owner, rt)
+	extra.kind = KIND_EXTRA
+	extra.parent = rc.fire_seq
+	extra.root = rc.root
+	_settle(ctx, owner, rt, extra, null)
 
 
 ## P04-4（Q66/67）：[param driver] 这一下（自主）调用它的被调用物一次。左侧只忽略自己的冷却（不查不动），
