@@ -163,7 +163,7 @@ static func run_switches(t: TestCase) -> void:
 		t.check(cache.book_of(f).has_page("god_brute") != had, "信仰页资格变了：候选页跟着变")
 		t.eq(cache.builds, 7, "资格变了：重造")
 	else:
-		t.check(true, "这份内容信仰资格未变（%s），跳过" % gate)
+		t.eq(cache.book_of(f).has_page("god_brute"), had, "这份内容信仰资格未变（%s）：候选页也不变" % gate)
 	S.cleanup(PREFIX + "sw")
 	S.cleanup(PREFIX + "sw2")
 
