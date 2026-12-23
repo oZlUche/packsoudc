@@ -291,7 +291,7 @@ static func run_greed_hunter(t: TestCase) -> void:
 	var s := _hunted(def)
 	_lay_greed(t, s, db)
 	var told: Array = []
-	s.hunters.hurried.connect(func(h: Hunter): told.append(h.uid))
+	s.hunters.hurried.connect(func(who: Hunter): told.append(who.uid))
 	for run: RunState in [plain, s]:
 		run.hunters.on_player_step()
 	t.eq([s.hunters.greed, told.size()], ["", 0], "没钱：不预告")
