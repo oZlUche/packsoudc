@@ -85,7 +85,10 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
-		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
+		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
+		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
+		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
+		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
@@ -120,6 +123,10 @@ static func _expected_no_random() -> Array[String]:
 	out.append("slit_shield")
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
+	# MAP05-E 冰封渡口的材料
+	out.append_array(["slowburn_wood", "snow_down"])
+	# MAP05-C 冰封渡口三种敌人身上的
+	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
 	return out
 
 

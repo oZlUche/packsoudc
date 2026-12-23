@@ -25,6 +25,19 @@
       "node_types": [
         "elite"
       ]
+    },
+    {
+      "enemy": "ice_fisher",
+      "weight": 2.0
+    },
+    {
+      "enemy": "snow_lynx",
+      "weight": 2.0
+    },
+    {
+      "enemy": "frozen_sentry",
+      "weight": 2.0,
+      "min_danger": 1
     }
   ],
   "tiers": [

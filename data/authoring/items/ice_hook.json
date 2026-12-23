@@ -1,0 +1,70 @@
+{
+  "id": "ice_hook",
+  "display_name": "冰钩",
+  "display_names": {
+    "en": "Ice Hook"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "01",
+    "01"
+  ],
+  "rarity": 1,
+  "weight": 5,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "ice",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 20
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 3.0
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 9.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      },
+      {
+        "trigger": {
+          "type": "on_before_damage",
+          "direction": "DEALT",
+          "own_only": true
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "status_condition",
+            "buff_id": "chill"
+          }
+        ],
+        "effects": [
+          {
+            "type": "modify_damage",
+            "percent": 50
+          }
+        ]
+      }
+    ]
+  }
+}
