@@ -44,7 +44,7 @@ var held: Dictionary = {}
 
 ## 占星师「赴约」：实时层数 provider（CountdownModule 设，不缓存等级）
 var road_provider: Callable
-## 478：真走了这一步，把 [member road_provider] 给的票交回去记账
+## 478：真走了这一步，把 [member road_provider] 给的凭据交回去记账
 var road_taken: Callable
 var appointment_rank_provider: Callable = Callable()
 ## 已经兑现的次数（跟着存档）

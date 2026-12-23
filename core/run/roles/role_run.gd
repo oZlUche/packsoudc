@@ -62,7 +62,7 @@ func arrived(_run: RunState, _intent: MoveIntent, _fresh: bool) -> void:
 	pass
 
 
-## 走这一步能拨回多少倒计时：返回一张票（空 = 没有），[param start]、[param end] 是走之前之后的行动点。只看不改
+## 走这一步能拨回多少倒计时：返回一张凭据（空 = 没有），[param start]、[param end] 是走之前之后的行动点。只看不改
 func step_quote(_run: RunState, _clock: CountdownModule, _intent: MoveIntent, _fresh: bool, _start: int, _end: int, _state: Dictionary) -> Dictionary:
 	return {}
 
@@ -72,12 +72,12 @@ func step_state(_run: RunState) -> Dictionary:
 	return {}
 
 
-## 把票记进 [param state]，返回拨回几步（−1 = 票作废）
+## 把凭据记进 [param state]，返回拨回几步（−1 = 凭据作废）
 func step_commit(_state: Dictionary, _ticket: Dictionary) -> int:
 	return -1
 
 
-## 真的走了这一步：票记进这一局
+## 真的走了这一步：凭据记进这一局
 func step_taken(_run: RunState, _ticket: Dictionary) -> void:
 	pass
 
