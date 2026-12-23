@@ -17,7 +17,9 @@ func open(payload: Dictionary) -> void:
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(plate)
 	# 098：读不出来的存档已备份 —— 这一句比「三位都满了」更要紧，优先写它
-	var notice := flow.backup_notice()
+	var notice := String(payload.get("notice", ""))     # MOD-207：读取没成的那一句（可重试）优先
+	if notice == "":
+		notice = flow.backup_notice()
 	if notice != "":
 		warn(notice)     # 226 批一：提示句走告示卷轴
 	elif bool(payload.get("full", false)):
@@ -67,8 +69,13 @@ func _row(n: int) -> Control:
 	return panel
 
 
+## MOD-207：没成就留在读档页（重画一遍，当前位标记照实），写失败 / 打开失败的提示写在顶上
 func load_slot(n: int) -> bool:
-	return flow.load_slot(n)
+	if flow.load_slot(n):
+		return true
+	if flow.screen == GameFlow.Screen.SLOTS:
+		_reopen({"notice": flow.slot_switch_notice()})
+	return false
 
 
 func new_game_here(n: int) -> bool:
