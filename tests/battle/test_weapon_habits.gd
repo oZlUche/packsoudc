@@ -226,4 +226,18 @@ static func run_words(t: TestCase) -> void:
 	for row: Dictionary in BattleNarrator.lines(U1._fight(me, U1._dummy(), 3.0), ["我", "他"]):
 		text += BattleNarrator.plain(row) + "\n"
 	t.check(text.contains("提前 0.5 秒"), "战报：%s" % text.left(300))
+
+
+static func run_shown_weapon_tip(t: TestCase) -> void:
+	t.begin("WEAPON-01 · 展示柜里的武器不参战，提示照样有字")
+	var X := preload("res://tests/run/test_collector_exhibit.gd")
+	var db := U1._db()
+	var board: GridInventory = X._board(db)
+	var inst: ItemInstance = null
+	for item in board.items():
+		if item.def.bag_exhibit:
+			inst = X._put(board, db, &"drover_whip", item.origin)
+	t.check(inst != null and BattleCompiler.compile_board(board).item_of(inst.uid) == null, "在柜里，不参战")
+	if inst != null:
+		t.check(String(ItemTooltip.describe_full(inst, board)["body"]).contains("提前"), "提示写得出来")
 #endregion
