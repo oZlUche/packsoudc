@@ -1087,7 +1087,7 @@ static func _arrange(
 					best = other
 					break
 				best = _better(best, other)
-		elif _arms_left(best["left"], defs) > 0:     # 武器换成小件会让敌人变弱：换省地方的摆法多带上几把就用它
+		elif _arms_left(best["left"], defs) > 0:     # 武器、防具换成小件会让敌人变弱：换省地方的摆法多带上几把就用它
 			var tight := _attempt(board, defs, groups, null, fixed, first)
 			if not _lost(tight["left"], defs, first) and _arms_left(tight["left"], defs) < _arms_left(best["left"], defs):
 				best = tight
@@ -1137,9 +1137,14 @@ static func _has_room(board: GridInventory, defs: Array[ItemDef], left: Array) -
 	return true
 
 
-## 差了几件武器
+## 武器和防具：决定敌人强弱的件，先占地方；挤掉了要换省地方的摆法再试
+static func _is_arms(def: ItemDef) -> bool:
+	return def.tags.has(&"weapon") or def.tags.has(&"armor")
+
+
+## 差了几件武器、防具
 static func _arms_left(left: Array, defs: Array[ItemDef]) -> int:
-	return left.filter(func(i: int) -> bool: return defs[i].tags.has(&"weapon")).size()
+	return left.filter(func(i: int) -> bool: return _is_arms(defs[i])).size()
 
 
 ## 一件不差、组都没拆
@@ -1220,9 +1225,13 @@ static func _attempt(
 	for i in defs.size():
 		if not in_group.has(i) and defs[i] != null:
 			loose.append(i)
-	loose.sort_custom(func(a: int, b: int) -> bool:     # 武器先占地方，其余照原先后
-		var wa := defs[a].tags.has(&"weapon")
-		return wa if wa != defs[b].tags.has(&"weapon") else a < b)
+	loose.sort_custom(func(a: int, b: int) -> bool:     # 武器、防具先占地方，同类里大件先放：先放小件会把胸甲、大盾挤掉
+		var wa := _is_arms(defs[a])
+		if wa != _is_arms(defs[b]):
+			return wa
+		var ca := defs[a].cell_count()
+		var cb := defs[b].cell_count()
+		return ca > cb if ca != cb else a < b)
 	for i in loose:
 		var fits := _fits(board, defs[i], false)
 		if fits.is_empty():
