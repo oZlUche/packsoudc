@@ -1,0 +1,15 @@
+{
+  "id": "god_skill_juggle",
+  "display_name": "杂耍",
+  "display_names": {
+    "en": "Juggling"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "finish": 5
+      }
+    }
+  ]
+}

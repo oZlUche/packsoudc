@@ -6,6 +6,13 @@ extends RefCounted
 const CARD := HundredArms.CARD
 const UP := &"god_skill_hundred_up"
 const KEY := "skill_hundred"
+## SKILL-HUNDRED-02 三张专精，只能拿一张；各有一张二级，数替换一级
+const JUGGLE := &"god_skill_juggle"
+const JUGGLE_UP := &"god_skill_juggle_up"
+const HEAVY := &"god_skill_heavy"
+const HEAVY_UP := &"god_skill_heavy_up"
+const HOLD := &"god_skill_hold"
+const HOLD_UP := &"god_skill_hold_up"
 
 ## 快慢：满速（升级才有）、常速、慢打、收手
 const FAST := &"fast"
@@ -25,6 +32,8 @@ const OTHER := &"other"
 const KINDS: Array[StringName] = [SHIELD, ARMOR, WEAPON, REMEDY, FOOD, PART, MATERIAL]
 const RAW_MIN := 1
 const RAW_MAX := 12
+## 占几格算大件（重手）
+const BIG_CELLS := 4
 ## 至少几种主类时更容易抽到
 const MANY_KINDS := 3
 const MANY_WEIGHT := 1.5
@@ -215,6 +224,44 @@ static func ready_for(run: RunState) -> bool:
 	return run != null and not order(run.board).is_empty()
 
 
+## 专精的出现条件：杂耍要三种以上，重手要一件大的，收势要另有付耐力的武器
+static func spec_ready(card: StringName, run: RunState) -> bool:
+	if run == null:
+		return false
+	match card:
+		JUGGLE:
+			return kinds_in(run.board) >= MANY_KINDS
+		HEAVY:
+			return order(run.board).any(func(i: ItemInstance) -> bool: return is_big(i.def))
+		HOLD:
+			return order(run.board).any(func(i: ItemInstance) -> bool: return kind_of(i.def) == WEAPON and _pays(i.def))
+	return false
+
+
+static func is_big(def: ItemDef) -> bool:
+	return ItemVolume.cells_of(def) >= BIG_CELLS
+
+
+static func _pays(def: ItemDef) -> bool:
+	if def.combat == null:
+		return false
+	for rule in def.combat.rules:
+		for c in rule.effective_costs():
+			var pay := c as ResourceCost
+			if pay != null and pay.resource_key == BattleStats.RES_STAMINA and pay.amount > 0.0:
+				return true
+	return false
+
+
+## 专精那几个数：拿了二级用二级的，没有用一级的，都没拿 = [param fallback]
+static func _spec_value(lv: LevelModule, base: StringName, up: StringName, key: String, fallback: float) -> float:
+	return lv.god_value(up if lv.has_card(up) else base, key, fallback) if lv.has_card(base) else fallback
+
+
+static func heavy_bonus(lv: LevelModule) -> int:
+	return roundi(_spec_value(lv, HEAVY, HEAVY_UP, "damage", 0.0))
+
+
 ## 抽牌权重的倍数：包里种类多就更常见
 static func weight_mult(card: StringName, run: RunState) -> float:
 	return MANY_WEIGHT if card == CARD and run != null and kinds_in(run.board) >= MANY_KINDS else 1.0
@@ -234,11 +281,14 @@ static func arms_of(lv: LevelModule, spec: CombatantSpec, mode: StringName = &""
 	var e := HundredArms.new()
 	for inst in list:
 		e.rows.append({"uid": inst.uid, "kind": String(kind_of(inst.def)), "detail": String(detail_of(inst.def)),
-			"raw": raw_of(inst.def, own.stats_of(inst.uid))})
+			"raw": raw_of(inst.def, own.stats_of(inst.uid)), "big": is_big(inst.def)})
 	e.each_sec = lv.god_value(CARD, "sec", 4.8)
 	e.gap_sec = gap_of(lv, pace)
 	e.cost = lv.god_value(CARD, "stamina", 2.0)
-	e.finish_bonus = roundi(lv.god_value(CARD, "finish", 3.0))
+	e.finish_bonus = roundi(_spec_value(lv, JUGGLE, JUGGLE_UP, "finish", lv.god_value(CARD, "finish", 3.0)))
+	e.big_bonus = heavy_bonus(lv)
+	e.big_rest = _spec_value(lv, HEAVY, HEAVY_UP, "rest", 0.0)
+	e.holds = roundi(_spec_value(lv, HOLD, HOLD_UP, "times", 0.0))
 	return e
 
 
@@ -279,5 +329,6 @@ static func tip_line(run: RunState, inst: ItemInstance) -> String:
 		return ""
 	if why != &"":
 		return UiText.t("hundred.tip_" + String(why))
-	return UiText.t("hundred.tip") % [kind_name(kind_of(inst.def)), raw_of(inst.def, BattleCompiler.compile(run.board).stats_of(inst.uid))]
+	var raw := raw_of(inst.def, BattleCompiler.compile(run.board).stats_of(inst.uid)) + (heavy_bonus(LevelModule.of(run)) if is_big(inst.def) else 0)
+	return UiText.t("hundred.tip") % [kind_name(kind_of(inst.def)), raw]
 #endregion

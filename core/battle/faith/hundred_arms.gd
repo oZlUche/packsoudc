@@ -12,6 +12,7 @@ const STEP := 0.1
 const CARD := &"god_skill_hundred"
 const HIT := &"hundred_hit"
 const MISS := &"hundred_miss"
+const HOLD := &"hundred_hold"
 
 const D_POISON := &"poison"
 const D_FIRE := &"fire"
@@ -37,12 +38,18 @@ const FORMS := 3
 @export var cost: float = 2.0
 ## 临场三式第三招加几点
 @export var finish_bonus: int = 3
+## SKILL-HUNDRED-02【重手】：行里标了 big 的那几件加几点、打完全身多停几秒
+@export var big_bonus: int = 0
+@export var big_rest: float = 0.0
+## 【收势】：这一招付完会让耐力低于 [constant HOLD_UNDER] 时先空过一拍，一场几次
+@export var holds: int = 0
+const HOLD_UNDER := 2.0
 
 
 ## 这一队开战时的记录
 func fresh() -> Dictionary:
 	return {"queue": range(rows.size()), "ready": {}, "next": StatMath.from_float(gap_sec), "forms": [], "wrap": "", "walled": false,
-		"short": false, "element": {}}
+		"short": false, "element": {}, "held": 0}
 
 
 ## 此刻轮到队里第几件（[member rows] 的下标）；没有就绪的 = -1。[param usable]：func(uid) -> bool，用尽的跳过
@@ -64,7 +71,8 @@ func strike(st: Dictionary, i: int, now: int) -> Dictionary:
 	(st["queue"] as Array).erase(i)
 	(st["queue"] as Array).append(i)
 	st["ready"][i] = now + StatMath.from_float(each_sec)
-	st["next"] = now + StatMath.from_float(gap_sec)
+	var big := big_bonus > 0 and bool(row.get("big", false))
+	st["next"] = now + StatMath.from_float(gap_sec + (big_rest if big else 0.0))
 	var forms: Array = st["forms"]
 	var at := forms.find(kind)
 	if at >= 0:
@@ -72,7 +80,7 @@ func strike(st: Dictionary, i: int, now: int) -> Dictionary:
 	forms.append(kind)
 	var finish := forms.size() >= FORMS
 	st["forms"] = [] if finish else forms
-	var raw := int(row["raw"]) + (finish_bonus if finish else 0)
+	var raw := int(row["raw"]) + (finish_bonus if finish else 0) + (big_bonus if big else 0)
 	var cut := WRAP_CUT if String(st["wrap"]) != "" and String(st["wrap"]) != kind else 0
 	st["wrap"] = kind if detail == D_WRAP else ""
 	match detail:
@@ -142,6 +150,11 @@ func apply(ctx: RuleContext) -> void:
 			st["next"] = now + StatMath.from_float(gap_sec)
 			break_forms(st)
 			_note(ctx, MISS, {"uid": uid})
+		return
+	if int(st["held"]) < holds and me.resources.current(BattleStats.RES_STAMINA) - price < StatMath.from_float(HOLD_UNDER):
+		st["held"] = int(st["held"]) + 1
+		st["next"] = now + StatMath.from_float(gap_sec)
+		_note(ctx, HOLD, {"uid": uid})     # 收势：付得起，主动让一拍；不算断连，那件留在队首
 		return
 	st["short"] = false
 	me.resources.change(BattleStats.RES_STAMINA, -price, BattleEvent.REASON_COST)

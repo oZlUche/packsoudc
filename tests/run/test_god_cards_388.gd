@@ -482,7 +482,7 @@ static func run_skill_cards(t: TestCase) -> void:
 			else:
 				bases += 1
 	t.eq(quals, 24, "质变 12 张 + 升级 12 张（SKILL-HUNDRED-01 加百器成招）")
-	t.eq(bases, 14, "基础牌 7 张 + 拳头牌 4 张 + 专属牌 3 张（作者 11-26：回气、气血、收式）")
+	t.eq(bases, 20, "基础牌 7 张 + 拳头牌 4 张 + 专属牌 3 张（作者 11-26：回气、气血、收式） + 百器专精 6 张（SKILL-HUNDRED-02）")
 	t.check(lv.has_qual_pool(), "开局质变位出技巧之神的牌")
 	t.check(Pantheon.temple_ready(&"skill"), "万神院：技巧之神的神殿可以解锁")
 	t.check(Pantheon.temple_ready(&"brute"), "蛮神照常")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_svvbs"]
+[ext_resource type="Script" path="res://core/run/effects/god_card.gd" id="2_glnt6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_kr4dj"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_hltpc"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_o0ryf"]
+
+[sub_resource type="Resource" id="Resource_npqjf"]
+script = ExtResource("2_glnt6")
+values = {
+"damage": 5,
+"rest": 0.3
+}
+
+[resource]
+script = ExtResource("5_o0ryf")
+id = &"god_skill_heavy_up"
+display_name = "重手（二级）"
+display_names = {
+"en": "Heavy Hand II"
+}
+effects = Array[ExtResource("1_svvbs")]([SubResource("Resource_npqjf")])
