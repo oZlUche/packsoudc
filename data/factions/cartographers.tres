@@ -62,6 +62,51 @@ gift_pool = Array[Dictionary]([{
 "tilt": [0, 0.5, 1.5],
 "weights": [10, 6, 3]
 }])
+gift_rows = Array[Dictionary]([{
+"id": "old_claim",
+"items": {
+"copper_ore": 4,
+"flint": 2
+},
+"name": "旧矿标",
+"names": {
+"en": "Old Claim Marker"
+},
+"weights": [45, 35, 25]
+}, {
+"id": "survey_samples",
+"items": {
+"dense_basalt": 1,
+"iron_ore": 2
+},
+"name": "测绘样本",
+"names": {
+"en": "Survey Samples"
+},
+"weights": [35, 30, 25]
+}, {
+"id": "salt_rubbing",
+"items": {
+"iron_ore": 2,
+"raw_salt": 4
+},
+"name": "盐脉拓片",
+"names": {
+"en": "Salt Vein Rubbing"
+},
+"weights": [20, 25, 30]
+}, {
+"id": "silver_report",
+"items": {
+"copper_ore": 2,
+"silver_ore": 2
+},
+"name": "银脉报告",
+"names": {
+"en": "Silver Vein Report"
+},
+"weights": [0, 10, 20]
+}])
 facilities = {
 "bias": "cartographers_redraw"
 }

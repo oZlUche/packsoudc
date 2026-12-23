@@ -1,0 +1,6 @@
+  5015.5 ms  1842 项  res://tests/ui/test_p07_gardener_seed_ui.gd
+  479.0 ms  157 项  res://tests/run/test_p07_gardener_seed.gd
+  7.4 ms  87 项  res://tests/run/test_p07_gardener_seed_keep.gd
+  3.7 ms  19 项  res://tests/run/test_qa_gardener_taste.gd
+通过  2105 项断言，4 个套件，耗时 7375 ms
+SCRIPT ERROR 数量 0

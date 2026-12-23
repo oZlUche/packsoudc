@@ -76,6 +76,8 @@ const COMBAT_EFFECTS := {
 	&"fire_loaded": "res://core/battle/effects/fire_loaded.gd",
 	# 175 补充四：给目标身上的状态加保底层数（凝毒 / 冻疮）
 	&"guard_status": "res://core/battle/effects/guard_status.gd",
+	# TRINKET-01：对手的武器各停几秒
+	&"stagger_weapons": "res://core/battle/effects/stagger_weapons.gd",
 	# 411：给自己【庇护】（固定值、不叠层）
 	&"grant_aegis": "res://core/battle/effects/grant_aegis.gd",
 	# GEAR-01：这面盾自己的格挡加几点

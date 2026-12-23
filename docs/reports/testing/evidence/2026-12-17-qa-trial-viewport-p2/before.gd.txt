@@ -1,0 +1,49 @@
+extends SceneTree
+## QA-Trial-Viewport P2 观察：根窗关内容缩放，单盾试摆窗 / 组合窗在两种宽度下，看画出来的和点得到的是否一致
+var out
+var host
+func _initialize():
+	call_deferred("run")
+func settle():
+	for i in 6: await process_frame
+func shot(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out + "/" + tag + ".png")
+func screen_rect(w: Window, c: Control) -> Rect2:
+	var r := c.get_global_rect()
+	var t := w.get_final_transform()
+	return Rect2(Vector2(w.position) + t * r.position, t.basis_xform(r.size))
+func run():
+	out = OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	host = Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiText.lang = "zh"
+	var db = ItemDatabase.new()
+	db.load_dir()
+	for wide in [Vector2i(1600, 950), Vector2i(900, 950), Vector2i(900, 850)]:
+		root.size = wide
+		await settle()
+		for tier in [&"medium", &"large"]:
+			UiTheme.set_text_size(tier)
+			UiTheme.refresh()
+			var w = EarthTrialWindow.open(host, db)
+			await settle()
+			var vis := Rect2(Vector2(w.position), Vector2(w.size))
+			var last: Control = w.card_keys[w.card_keys.keys().back()]
+			var back: Control = w.controls.get_child(-1)
+			print("trial %s %s win=%s pos=%s xform=%s last=%s in=%s back=%s in=%s" % [wide, tier, w.size, w.position, w.get_final_transform().x.x, screen_rect(w, last), vis.encloses(screen_rect(w, last)), screen_rect(w, back), vis.encloses(screen_rect(w, back))])
+			await shot("trial_%dx%d_%s" % [wide.x, wide.y, tier])
+			w._close()
+			await settle()
+			var c = P07AndreusCombosWindow.open(host)
+			await settle()
+			if c != null:
+				var cb: Control = c.back_key
+				print("combos %s %s win=%s xform=%s back=%s in=%s" % [wide, tier, c.size, c.get_final_transform().x.x, screen_rect(c, cb), Rect2(Vector2(c.position), Vector2(c.size)).encloses(screen_rect(c, cb))])
+				await shot("combos_%dx%d_%s" % [wide.x, wide.y, tier])
+				c.close_window()
+				await settle()
+	quit()
