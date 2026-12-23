@@ -2260,6 +2260,8 @@ static func import_achievement(data: Dictionary, ctx: Context, report: ImportRep
 		report.error("amount", "要达到的数至少 1")
 	if (def.kind == &"codex_has" or def.kind == &"keepsake") and not ctx.items.is_empty() and not ctx.items.has(def.target):
 		report.error("target", "道具库里没有 %s" % def.target)
+	if def.kind == &"feat" and not Feats.IDS.has(def.target):
+		report.error("target", "没有这件事 '%s'（可用：%s）" % [def.target, ", ".join(Feats.IDS)])
 	for i in def.grants.size():
 		if def.grants[i] == &"":
 			report.error("grants[%d]" % i, "空的解锁 id")

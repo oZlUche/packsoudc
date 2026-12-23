@@ -1,0 +1,14 @@
+{
+  "id": "mine_bottom",
+  "display_name": "见底",
+  "display_names": {
+    "en": "Rock Bottom"
+  },
+  "description": "在沉根矿井击败核心首领。",
+  "descriptions": {
+    "en": "Defeat the core boss in Sunken Mine."
+  },
+  "order": 9,
+  "kind": "core_kill",
+  "target": "sunken_mine"
+}

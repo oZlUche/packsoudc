@@ -349,6 +349,8 @@ var repair: SaveReport = null
 ## 159：搜索收获箱里哪件算「亮过」（uid → bool）—— 走开时开着的搜索只落亮过的，没亮的算没搜到（下次回来再搜还能亮）。
 ## [GameFlow] 接上它的 `seen_loot`；没接（纯核心）= 都算亮过
 var loot_seen: Callable = Callable()
+## ACH-01：这一场开战那一刻背包里几件（只在这一场里用，不入档）
+var _bag_count_at_battle: int = -1
 ## 这一局的计数（给结算看）：打赢 / 打输几场；224 加其中精英 / 首领、翻过几个搜索点（同一个点只算一次）、合成几次。跟着存档走（旧档缺的键 = 0）
 var tally: Dictionary = {"battles_won": 0, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0}
 ## 224：翻过的搜索点（点 id → true）—— tally.searches 同一个点只算一次。跟着存档走
@@ -2229,6 +2231,7 @@ func _wire_events() -> void:
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
+		_bag_count_at_battle = Feats.bag_count(self)
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
 			preload("res://core/run/brutus_road.gd").consume(self)
@@ -3162,6 +3165,7 @@ func _tally_battle(won: bool) -> void:
 	tally[key] = int(tally.get(key, 0)) + 1
 	if not won:
 		return
+	Feats.on_won(self, events.last_battle, _bag_count_at_battle)
 	var type := StringName(String(events.last_battle.get("type", "")))
 	if type == &"elite":
 		tally["elite_won"] = int(tally.get("elite_won", 0)) + 1

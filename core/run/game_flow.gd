@@ -1109,6 +1109,7 @@ func _sync_achievements() -> Achievements:
 ## 「全部解锁」开着不计（作者定 10.2 第 4 条）；一局结算之后与读档之后各算一次
 func check_achievements() -> Array[AchievementDef]:
 	var got: Array[AchievementDef] = []
+	Feats.backfill(meta, chapters, enemies)     # ACH-01：老存档有据可查的补上（幂等）
 	if settle_on(Mod10Settle.KEY_ACHIEVEMENTS):     # MOD-10：成就关 = 不检查、不授予；补发难度解锁照常
 		var ach := _sync_achievements()
 		if not settle_on(Mod10Settle.KEY_CODEX):
