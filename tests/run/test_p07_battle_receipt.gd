@@ -47,6 +47,7 @@ static func _run(seed_: int, coins: int, hp: int = 10000) -> RunState:
 	var board := GridInventory.new(Vector2i(7, 7), RunState.BOARD_ID, false)
 	board.place(ItemInstance.create(run.items.get_def(&"longsword")), Vector2i(0, 0))
 	run.board = board
+	run.hooks.register(&"battle_player_spec", Callable())     # 开战走 battle_player_spec：撤掉，回落到下面测试控制的 player_spec
 	run.hooks.register(&"player_spec", func() -> CombatantSpec:
 		var me := run.compile_player()
 		me.max_hp = hp * StatMath.ONE     # 测试控制：只管输赢，不碰钱

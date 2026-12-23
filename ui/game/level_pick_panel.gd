@@ -770,10 +770,10 @@ func _confirm_expand(i: int, cid: StringName, tall: bool, plan: Dictionary) -> v
 
 
 func choose(i: int) -> void:
-	_advance_open = false
-	_page = 0
 	if level == null or layout_open():
 		return
+	_advance_open = false
+	_page = 0
 	if removing:
 		removing = false
 		level.remove(i)
@@ -907,6 +907,8 @@ func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, capt
 		else:
 			rebuild())
 	column.add_child(confirm)
+
+
 #region P07-1R 质变选牌时拿自己的背包试摆
 static func layout_tx(key: String) -> String:
 	return UiText.pick(LAYOUT_TEXT.get(key, null), key)

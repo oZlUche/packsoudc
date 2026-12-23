@@ -93,6 +93,7 @@ var _stash_tab: Button = null
 var _chapters: Array[ChapterDef] = []
 var _characters: Array[CharacterDef] = []
 var _char_box: VBoxContainer = null
+var _char_scroll: ScrollContainer = null
 ## 180 补二：第二页右边的仓库框（按自己的内容定大小）与框里的滚动区（格子多到放不下时滚，预留滚动条位）
 var _warehouse_box: Control = null
 ## 切片 v6.14 §3.3：不许带入的章，仓库框的位置换一张小纸条
@@ -125,6 +126,8 @@ const FLAG_LAST_DIFFICULTY := &"last_difficulty"
 const FLAG_PRESET_HINT := &"preset_hint_seen"
 var _board_host: VBoxContainer
 var _board_view: InventoryView = null
+## P06-2A：棋盘下牺牲匣那一行（[method box_note_text]）
+var _box_note: RichTextLabel = null
 var _warehouse_view: InventoryView = null
 ## 163：仓库分页（[member _warehouse_view] 是它当前页的视图）
 var _warehouse_pages: WarehousePages = null
@@ -388,8 +391,14 @@ func _build_char_row() -> HBoxContainer:
 	var left := _vbox(8)
 	left.custom_minimum_size.x = LEFT_W - 2 * HALL_INSET     # 255 补充一：左栏连皮框共 260（原来里面就 232、整栏 320，三栏加起来顶出屏右沿）
 	left_board.add_child(left)
+	_char_scroll = ScrollContainer.new()     # 角色多到一栏放不下：名单自己滚，左栏不比角色卡高
+	_char_scroll.name = "RosterScroll"
+	_char_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_char_scroll.follow_focus = true
+	left.add_child(_char_scroll)
 	_char_box = _vbox(8)     # 226 批二：段头「角色」与缺数据那句删了
-	left.add_child(_char_box)
+	_char_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_char_scroll.add_child(_char_box)
 	var mid_board := _hall_board(HALL_INSET)
 	mid_board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # 255：定宽，不再撑满
 	mid_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -470,6 +479,9 @@ func _build_kit_page() -> Control:
 	_rebuild_presets()
 	_board_host = _vbox(6)
 	left.add_child(_board_host)
+	_star_button = Button.new()     # LIVE-STAR-09：试借经尺，正式入口
+	_star_button.pressed.connect(_toggle_star)
+	left.add_child(_star_button)
 	# 255 补充二：两栏 —— 中栏拆了。包架（225）挪进棋盘板、棋盘正下方横一行（九种以内一行），拖包上棋盘只隔一道缝
 	_rack_box = BagRackView.boxed(flow.meta.rack, font, RACK_COLUMNS)
 	_rack_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -2394,6 +2406,9 @@ func carry_out(uid: int) -> bool:
 ## 094：现在带上的东西的总价值（预算按它算）
 func carry_value() -> int:
 	var v := flow.preset_value(preset())     # 285：收费预设也是带进去的东西（免费的照旧不算）
+	var loan := _star_loan()
+	if loan != null:
+		v += ItemValue.of(loan.def)
 	for inst in carried():
 		v += ItemValue.of(inst.def)
 	if board != null:
@@ -2438,6 +2453,8 @@ func set_run_seed(v: int) -> void:
 func can_depart() -> String:
 	if chapter() == null:
 		return UiText.t("setup.no_chapter")
+	if _star_loan() != null and not _star_allowed(carry_value()):
+		return UiText.t("setup.star_return_first")
 	if needs_spawn():
 		return UiText.t("setup.pick_spawn_flag")
 	var ch := character()
@@ -2627,7 +2644,7 @@ func _go_now() -> bool:
 			sources[item.uid] = "return"
 		else:
 			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
-	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, RunState.layout_of(board, _supply_uids, sources), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
+	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, _star_layout(sources), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:
@@ -2823,6 +2840,7 @@ func _rebuild_board() -> void:
 		_drag.unregister_view(_board_view)
 	_board_view = null
 	_readout = null
+	_box_note = null
 	_load_bar = null
 	_stamina = null
 	board = null
@@ -2875,6 +2893,14 @@ func _rebuild_board() -> void:
 	_readout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_readout.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	reads.add_child(_readout)
+	_box_note = _log_box(13)     # P06-2A：牺牲匣出发前预告（棋盘上没有生效的匣不露）
+	_box_note.name = "BoxNote"
+	_box_note.fit_content = true
+	_box_note.scroll_active = false
+	_box_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box_note.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_box_note.visible = false
+	reads.add_child(_box_note)
 	_stamina = StatsStrip.new()     # 作者 11-11：配装备时就看得到耐力预估
 	_stamina.name = "StaminaEstimate"
 	_stamina.set_kinds([StatsStrip.STAMINA] as Array[StringName])
@@ -3001,6 +3027,7 @@ func _fit_card() -> void:
 	var board_: Control = _grooves[1]
 	var shrunk := true
 	board_.custom_minimum_size.y = card_h()
+	_char_scroll.custom_minimum_size.y = minf(_char_box.get_combined_minimum_size().y, card_h() - 2 * HALL_INSET)
 	while shrunk and board_.get_minimum_size().y > card_h():
 		shrunk = false
 		for pair in _fit_labels:
@@ -3241,6 +3268,10 @@ func stamina_strip() -> StatsStrip:
 
 
 func _refresh() -> void:
+	_star_offer = Vector2i(-1, -1)
+	if _star_button != null:
+		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0)
+		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	var c := chapter()
@@ -3260,6 +3291,7 @@ func _refresh() -> void:
 			lines.append(carry_text(c, scale_id, carry_value()))
 		_readout.append_text("\n".join(lines))
 		_readout.visible = not lines.is_empty()
+	_sync_box_note()
 	if _stamina != null and board != null and ch != null:
 		if _stamina.tip == null:
 			_stamina.tip = HoverTip.host_for(_stamina)
@@ -3281,3 +3313,104 @@ func _refresh() -> void:
 	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
 	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
+
+
+var _star_button: Button
+var _star_offer := Vector2i(-1, -1)
+
+
+func _star_loan() -> ItemInstance:
+	if _star_button != null and board != null:
+		for item in board.items():
+			if item.def.id == &"bag_star_ruler" and item.state.get("star_loan") == true and item.is_pinned():
+				return item
+	return null
+
+
+func _star_allowed(value: int) -> bool:
+	if chapter() == null or not chapter().allow_carry_in or flow.tutorial_number(chapter()) != 0:
+		return false
+	var limit := CountdownModule.budget_for(chapter(), scale_id)
+	return limit <= 0 or value <= limit
+
+
+func _toggle_star() -> void:
+	var loan := _star_loan()
+	if loan != null:
+		if board.is_bag_with_contents(loan.uid):
+			warn(UiText.t("setup.star_empty_first"))
+			return
+		board.remove(loan.uid)
+		_refresh()
+		return
+	var def := flow.items.get_def(&"bag_star_ruler")
+	if def == null or not _star_allowed(carry_value() + ItemValue.of(def)):
+		warn(UiText.t("setup.star_not_allowed"))
+		return
+	for y in board.size.y:
+		for x in board.size.x:
+			var at := Vector2i(x, y)
+			if not board.can_place_def(def, at, 0):
+				continue
+			if at != _star_offer:
+				_star_offer = at
+				_star_button.text = UiText.t("setup.star_confirm") % [x+1, y+1]
+				return
+			var item := ItemInstance.create(def)
+			item.uid = flow.meta.allocate_uid()
+			item.state["star_loan"] = true
+			item.set_pinned(true, true)
+			board.place(item, at)
+			_star_offer = Vector2i(-1, -1)
+			_refresh()
+			return
+	warn(UiText.t("setup.star_no_room"))
+
+
+func _star_layout(sources: Dictionary) -> Array:
+	var layout := RunState.layout_of(board, _supply_uids, sources)
+	var loan := _star_loan()
+	if loan != null:
+		layout.push_front({"id": "bag_star_ruler", "origin": [loan.origin.x, loan.origin.y],
+			"rot": loan.rotation, "state": loan.state.duplicate(true), "source": "loan"})
+	return layout
+
+
+#region P06-2A 牺牲匣出发前预告
+## 棋盘上的牺牲匣写一行：哪只生效（多只时生效那只标 1）、现在能保几件、战败消耗；没有匣空串。
+## 件数按结算的认法（[method P06BagAccess.box_preview]），不挡出发
+func box_note_text() -> String:
+	if board == null:
+		return ""
+	var pre := P06BagAccess.box_preview(board)
+	var box := pre["box"] as ItemInstance
+	if box == null:
+		return ""
+	var name_ := Names.of(box.def)
+	var many := int(pre["boxes"]) > 1
+	var head := UiText.t("setup.box_many") % [int(pre["boxes"]), name_] if many else ""
+	if int(pre["protect"]) <= 0:
+		return head + UiText.t("setup.box_empty") % name_
+	if many:
+		return head + UiText.t("setup.box_count") % int(pre["protect"])
+	return UiText.t("setup.box_note") % [name_, int(pre["protect"])]
+
+
+func box_note() -> RichTextLabel:
+	return _box_note
+
+
+func _sync_box_note() -> void:
+	if _box_note == null or _board_view == null:
+		return
+	var text := box_note_text()
+	_box_note.text = text
+	_box_note.visible = text != ""
+	var badges := {}
+	var pre := P06BagAccess.box_preview(board) if board != null else {}
+	if int(pre.get("boxes", 0)) > 1:
+		badges[(pre["box"] as ItemInstance).uid] = UiText.t("setup.box_badge")
+	if badges != _board_view.badges:
+		_board_view.badges = badges
+		_board_view.queue_redraw()
+#endregion
