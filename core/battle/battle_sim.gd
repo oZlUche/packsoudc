@@ -91,6 +91,9 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	for rt in ctx.sides:
 		(rt as CombatantRuntime).settle_regen(ctx.now)
 	result.winner = _winner(ctx, pre_hp)
+	for rt in ctx.sides:
+		if RuleBreakers.settle_borrowed(ctx, rt, result.winner) and (rt as CombatantRuntime).side == 0:
+			result.borrowed = true
 	result.duration = ctx.now
 	result.log = ctx.log
 	result.buffs = ctx.seen_buffs

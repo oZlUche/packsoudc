@@ -1200,9 +1200,9 @@ func _draw_field(at: Vector2, f: Dictionary) -> void:
 	draw_circle(at, r, UiPalette.GOOD.darkened(0.6))
 	var tex: Texture2D = f["art"]
 	if tex != null:
-		var size := tex.get_size()
-		size *= r * 1.5 / maxf(size.x, size.y)
-		draw_texture_rect(tex, Rect2(at - size * 0.5, size), false, Color.WHITE if f["ripe"] else Color(1, 1, 1, 0.6))
+		var area := tex.get_size()
+		area *= r * 1.5 / maxf(area.x, area.y)
+		draw_texture_rect(tex, Rect2(at - area * 0.5, area), false, Color.WHITE if f["ripe"] else Color(1, 1, 1, 0.6))
 	draw_arc(at, r, 0.0, TAU, 32, UiPalette.STAMINA if f["ripe"] else UiPalette.GOOD, 3.0 if f["ripe"] else 1.5, true)
 
 

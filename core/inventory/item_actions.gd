@@ -126,6 +126,9 @@ static func pinned_guard(inst: ItemInstance, actions: Array) -> Array:
 		for a in actions:
 			if (a as Action).id != &"unfold":
 				disable(a as Action, UiText.t("pack.folded_stays"))
+	elif inst != null and inst.is_reserved():     # FACTION-01
+		for a in actions:
+			disable(a as Action, UiText.t("act.reserved"))
 	return actions
 
 

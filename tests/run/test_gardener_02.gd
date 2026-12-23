@@ -5,20 +5,6 @@ const Support := preload("res://tests/run/flow_support.gd")
 const PREFIX := "gardener_02"
 
 
-static func run(t: TestCase) -> void:
-	_pumpkin(t)
-	_rules(t)
-	_encounter(t)
-	_cooking(t)
-	_effects(t)
-	_medicine(t)
-	_woods(t)
-	_resow(t)
-	_cards(t)
-	_quiet(t)
-	Support.cleanup(PREFIX)
-
-
 static func _begin(who := "gardener") -> GameFlow:
 	var content := TestSupport.load_content("free_mode", ["characters", "events", "loadouts", "buffs"])
 	var flow := Support.flow(content, PREFIX)
@@ -71,7 +57,7 @@ static func _no_hunters(run: RunState) -> void:
 
 
 ## 卡表末尾「一颗南瓜的账」
-static func _pumpkin(t: TestCase) -> void:
+static func run_pumpkin(t: TestCase) -> void:
 	t.begin("园丁 · 一颗南瓜的账")
 	var flow := _begin()
 	var run := flow.run
@@ -127,7 +113,7 @@ static func _pumpkin(t: TestCase) -> void:
 	t.check(run.board.get_item(first.uid) == null, "种子用掉了")
 
 
-static func _rules(t: TestCase) -> void:
+static func run_rules(t: TestCase) -> void:
 	t.begin("园丁 · 移栽的条件、种子的去处")
 	var flow := _begin()
 	var run := flow.run
@@ -176,7 +162,7 @@ static func _rules(t: TestCase) -> void:
 	t.eq(left, 0, "田早就熟了")
 
 
-static func _encounter(t: TestCase) -> void:
+static func run_encounter(t: TestCase) -> void:
 	t.begin("园丁 · 收获遇敌没有收成，田还熟着")
 	var flow := _begin()
 	var run := flow.run
@@ -207,7 +193,7 @@ static func _defs(run: RunState, ids: Array) -> Array[ItemDef]:
 	return out
 
 
-static func _cooking(t: TestCase) -> void:
+static func run_cooking(t: TestCase) -> void:
 	t.begin("园丁 · 野炊：正式菜谱一锅、随手搭一锅")
 	var flow := _begin()
 	var run := flow.run
@@ -255,7 +241,7 @@ static func _dish(run: RunState, ids: Array) -> ItemInstance:
 	return inst
 
 
-static func _effects(t: TestCase) -> void:
+static func run_effects(t: TestCase) -> void:
 	t.begin("园丁 · 料理进战斗")
 	var flow := _begin()
 	var run := flow.run
@@ -291,7 +277,7 @@ static func _effects(t: TestCase) -> void:
 	t.check(is_equal_approx(again.bonus("staple"), mod.bonus("staple")) and again.dishes.size() == mod.dishes.size(), "存读一样")
 
 
-static func _medicine(t: TestCase) -> void:
+static func run_medicine(t: TestCase) -> void:
 	t.begin("园丁 · 药食同源")
 	var flow := _begin()
 	var run := flow.run
@@ -317,7 +303,7 @@ static func _medicine(t: TestCase) -> void:
 	t.check(mod.remedy, "含药的料理再触发一次")
 
 
-static func _woods(t: TestCase) -> void:
+static func run_woods(t: TestCase) -> void:
 	t.begin("园丁 · 林海的份数")
 	var flow := _begin()
 	var run := flow.run
@@ -351,7 +337,7 @@ static func _woods(t: TestCase) -> void:
 	t.eq(int(GardenerField.shares(run)["total"]), 6, "搜空的林地不算")
 
 
-static func _resow(t: TestCase) -> void:
+static func run_resow(t: TestCase) -> void:
 	t.begin("园丁 · 随行苗圃")
 	var flow := _begin()
 	var run := flow.run
@@ -379,7 +365,7 @@ static func _resow(t: TestCase) -> void:
 	t.eq(int(f["left"]), 3, "改信以后不长")
 
 
-static func _cards(t: TestCase) -> void:
+static func run_cards(t: TestCase) -> void:
 	t.begin("园丁 · 七张牌的出现")
 	var run := _begin().run
 	var lv := LevelModule.of(run)
@@ -398,7 +384,7 @@ static func _cards(t: TestCase) -> void:
 
 
 ## 没拿牌：存档里没有园丁的东西，走路也不变
-static func _quiet(t: TestCase) -> void:
+static func run_quiet(t: TestCase) -> void:
 	t.begin("园丁 · 没拿牌什么都不变")
 	for who in ["gardener", "marcus"]:
 		var run := _begin(who).run
@@ -406,3 +392,4 @@ static func _quiet(t: TestCase) -> void:
 		run.wait_in_place(2)
 		t.eq(GardenModule.of(run).to_dict(), {}, who + " 不存东西")
 		t.check(not run.map.layout_meta.has(GardenerField.FIELDS) and run.board.items().size() == before, who + " 地图和包不变")
+	Support.cleanup(PREFIX)

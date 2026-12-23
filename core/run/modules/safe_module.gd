@@ -242,7 +242,7 @@ func _plan(uid: int, why: String) -> Dictionary:
 		why = WHY_MERCHANT
 	elif inst.def.is_commission():
 		why = WHY_RUN_ONLY if inst.def.is_run_only() else WHY_COMMISSION
-	elif inst.is_pinned() or (from == _run.board and _run.board.keeps(uid)) or inst.is_locked_by_player():
+	elif inst.is_pinned() or (from == _run.board and _run.board.keeps(uid)) or inst.is_locked_by_player() or LoanCase.is_loan(inst):
 		why = WHY_KEPT
 	elif not MetaState.keeps(inst.def):
 		why = WHY_BAG

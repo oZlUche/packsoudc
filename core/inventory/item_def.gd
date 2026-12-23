@@ -161,7 +161,7 @@ func is_blessed() -> bool:
 func has_effect() -> bool:
 	if combat != null and (not combat.base_stats.is_empty() or not combat.rules.is_empty()):
 		return true
-	if adjacency != null or is_bag:
+	if adjacency != null or is_bag or not weapon_auras.is_empty():
 		return true
 	if not effects.is_empty() or not bag_mods.is_empty() or not faith_bonuses.is_empty() or growth != null:
 		return true
@@ -222,6 +222,8 @@ func faith_tag() -> StringName:
 @export var needs_clear_above: bool = false
 ## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
 @export var needs_fuel_above: bool = false
+## PAGES-01 巡路员的挎包：仅 is_bag 为真时有效。带在棋盘上时，每第几次步行走到没去过的地方，那一步不花行动点（[MapTravel]）。0 = 没有
+@export var bag_new_place_every: int = 0
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
 @export var bag_exhibit: bool = false
 ## BAG-HAUL-01 搬货器具（[HaulRelief]）。空 = 不是。`kind`：`rack` 运输架（包，3 列：两侧列材料重量差 ≤ `tolerance` 时，
@@ -270,6 +272,8 @@ func bag_targets(item: ItemDef) -> bool:
 
 ## GEAR-01：摆法条件 —— 在整块棋盘上摆成某个样子才有的加成（右边空着、占着最上一行），见 [PlacementBonus]
 @export var placement_bonuses: Array[PlacementBonus] = []
+## ARMOR-01：给自己这一边每一把合条件的武器的加成，见 [WeaponAura]
+@export var weapon_auras: Array[WeaponAura] = []
 
 ## 175 补充五：「造成伤害后施加」的简写 —— `[{"buff": "scorch", "stacks": 1}]`：这件道具每打中一下，给对手叠这几层。
 ## 编译时拼成一条 on_damage 规则挂上（[method ElementApply.rule_of]，来源 `applies`）。【造成伤害】和【施加元素】是两件事，

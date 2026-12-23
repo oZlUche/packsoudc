@@ -80,7 +80,7 @@ static func _reserved(run: RunState) -> Array:
 	var out: Array = [run.hourglass_station_node, run.guardian_rack_node, run.clock_vent_node, run.magus_lamp_node, run.race.get("target", -1)]
 	out.append_array(run.locked_store.get("sites", []))
 	out.append_array(run.library.get("nodes", []))
-	for place: Dictionary in [run.loft, run.ice_road, run.bunkhouse]:
+	for place: Dictionary in [run.loft, run.ice_road, run.bunkhouse, run.cloud]:
 		if not place.is_empty() and not bool(place.get("done", false)):
 			out.append(int(place.get("node", -1)))
 	return out

@@ -168,6 +168,12 @@ const ROUTE_NODE := 32
 const ROUTE_KIT := [&"plate_cuirass", &"legion_tower_shield", &"bonesteel_greatsword", &"greatsword", &"longbow"]
 
 
+## 蛮兵这一身：这条路线定下时摆出来的那一套。写死，随机池以后加道具不会把护甲换掉
+const ROUTE_FOE := [{"id": "bag_leather", "at": [0, 0], "rot": 0}, {"id": "bag_long", "at": [3, 0], "rot": 1}, {"id": "bag_small", "at": [4, 0], "rot": 0},
+	{"id": "bottomless_sack_2", "at": [4, 2], "rot": 0}, {"id": "club", "at": [0, 0], "rot": 0}, {"id": "plate_cuirass", "at": [3, 0], "rot": 1},
+	{"id": "crab_pincer", "at": [4, 3], "rot": 1}]
+
+
 static func _route_run() -> RunState:
 	var run := H._hunt_run(ROUTE_SEED)
 	if run == null:
@@ -176,6 +182,7 @@ static func _route_run() -> RunState:
 	for iid in ROUTE_KIT:
 		board.try_add(ItemInstance.create(run.items.get_def(iid)))
 	run.board = board
+	run.map.get_node(ROUTE_NODE).content["items"] = ROUTE_FOE.duplicate(true)
 	return run
 
 

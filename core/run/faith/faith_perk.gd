@@ -81,6 +81,11 @@ func altar_apply(_run: RunState, _node: MapNode, _option: StringName = &"") -> S
 	return ""
 
 
+## 做这个操作占不占这座神坛的那一次机会（FACTION-02 巡礼领赐福不占）
+func altar_spends() -> bool:
+	return true
+
+
 ## 献祭了这些道具之后（自然之神：献祭食物回体力）。返回给日志的一句
 func on_offered(_run: RunState, _defs: Array, _node: MapNode) -> String:
 	return ""
