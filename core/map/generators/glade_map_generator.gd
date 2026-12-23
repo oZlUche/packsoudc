@@ -169,6 +169,7 @@ static func ring_of(glades: Array) -> Array[int]:
 func _dress(c: GladeMapConfig) -> void:
 	var rules := _shape.rules
 	rules.col_weights = []
+	rules.haven_from_row = 1
 	var free_row := -1
 	var paid_row := -1
 	for r in _glades.size():
@@ -190,12 +191,18 @@ func _dress(c: GladeMapConfig) -> void:
 	rules.extract_count = Vector2i(2, 2)
 
 
-## 偏向说了「至少几个」的类型：不够就从这块能随便换的点（资源点不动）里改；改不出来 = 这张不要
+## 偏向要的资源点放齐了没有；偏向说了「至少几个」的类型，不够就从这块能随便换的点（资源点不动）里改。凑不出来 = 这张不要
 func _ensure_sure(c: GladeMapConfig) -> bool:
 	var free := _shape.rules.free_types()
 	for r in _glades.size():
 		if _glades[r]["bias"] == ENTRY_BIAS:
 			continue
+		var kinds: Dictionary = (c.biases[_glades[r]["bias"]] as Dictionary).get("material_nodes", {})
+		for kind in kinds:
+			var placed := _cells[r].values().filter(func(id: int) -> bool: return _graph.get_node(id).content.get("search_kind", "") == String(kind))
+			if placed.size() < int(kinds[kind]):
+				build_note = "第 %d 块空地放不下 %d 个 %s" % [r, int(kinds[kind]), kind]
+				return false
 		var sure: Dictionary = (c.biases[_glades[r]["bias"]] as Dictionary).get("sure", {})
 		for t in sure:
 			var have := 0

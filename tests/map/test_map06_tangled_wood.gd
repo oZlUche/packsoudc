@@ -7,7 +7,7 @@ const SEEDS := 200
 const SIZES := {&"small": [4, 14, 16, 22], &"medium": [5, 20, 23, 34], &"large": [7, 28, 32, 48]}
 ## 改动前各图种子 0～29 的整图指纹（与 test_map05_frozen_ford 同一算法）
 const FINGERPRINTS := {&"slice_ruins": 1101345606, &"free_mode": 38737690, &"clockwork_hourglass": 2948549578, &"thunder_ridge": 2031759328,
-	&"sunken_mine": 1826489589, &"frozen_ford": 0}
+	&"sunken_mine": 1826489589, &"frozen_ford": 4048489105}
 const BIASES := ["camp", "herb", "hunt"]
 const S := preload("res://tests/run/flow_support.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
@@ -37,13 +37,11 @@ static func run_scales(t: TestCase) -> void:
 	for sid: StringName in SIZES:
 		var fails: Array = []
 		var types := {}
-		var tries := 0
 		for s in SEEDS:
 			var g := ch.map_source.resolve(s, sid)
 			if g == null:
 				fails.append([s, "生成失败 " + ch.map_source.last_error])
 				continue
-			tries += 1
 			var why := _check(g, SIZES[sid])
 			if why != "":
 				fails.append([s, why])
@@ -94,15 +92,22 @@ static func _check(g: MapGraph, want: Array) -> String:
 	var count := {}
 	var extracts: Array[int] = []
 	var core := -1
+	var havens := {}
 	for id in g.node_ids():
 		var n := g.get_node(id)
 		count[_glade(g, id)] = int(count.get(_glade(g, id), 0)) + 1
 		if n.erosion_band != _glade(g, id):
 			return "节点 %d 的侵蚀档 %d（该从入口往外推）" % [id, n.erosion_band]
+		if n.type in [&"rest", &"shop"]:
+			havens[n.type] = true
+			if _glade(g, id) == 0:
+				return "入口那块放了 %s" % n.type
 		if n.type == &"extract":
 			extracts.append(id)
 		elif n.type == &"core":
 			core = id
+	if havens.size() != 2:
+		return "休息点、商店没放齐：%s" % str(havens.keys())
 	for r in count:
 		if int(count[r]) < 3 or int(count[r]) > 5:
 			return "第 %d 块有 %d 个点" % [r, count[r]]

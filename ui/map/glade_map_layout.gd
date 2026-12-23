@@ -10,7 +10,7 @@ const EDGE_PAD := 70.0
 ## 椭圆的两个半轴（按空地数）
 const AXES := {4: Vector2(350, 270), 5: Vector2(420, 330), 7: Vector2(580, 440)}
 const TINTS := {"": Color("8d8778"), "hunt": Color("a8553f"), "herb": Color("5f8f56"), "camp": Color("b08d3c")}
-const ICONS := {"hunt": "tags/beast_part", "herb": "tags/herb", "camp": "tags/tool"}
+const ICONS := {"hunt": "tags/beast_part", "herb": "tags/herb", "camp": "tags/supply"}
 const PLATE := Color(0.10, 0.09, 0.08, 0.86)
 const PLATE_TEXT := Color("efe6cf")
 const PLATE_H := 28.0
