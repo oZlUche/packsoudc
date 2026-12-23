@@ -47,6 +47,7 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 		b.tooltip_text = UiText.t("fact.tip")
 		b.set_meta(&"fact", fact)
 		_rows.add_child(b)
+		_wrap(b)     # QA-Earth-Facts：原有的反馈超宽也折行（大字号英文），不越过「继续」
 	visible = not _facts.is_empty()
 
 
@@ -54,17 +55,17 @@ func _rewrap() -> void:
 	if _rows == null:
 		return
 	for c in _rows.get_children():
-		if c is Label:
+		if c is Label or c is Button:
 			_wrap(c)
 
 
-## 先按一行量；比 [member wrap_width] 宽才折行（按那个宽）
-func _wrap(l: Label) -> void:
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+## 先按一行量；比 [member wrap_width] 宽才折行（按那个宽）。字行（Label）和反馈键（Button）一样处理
+func _wrap(l: Control) -> void:
+	l.set(&"autowrap_mode", TextServer.AUTOWRAP_OFF)
 	l.custom_minimum_size.x = 0.0
 	var natural := l.get_combined_minimum_size().x
 	if wrap_width > 0.0 and natural > wrap_width:
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.set(&"autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
 		l.custom_minimum_size.x = wrap_width
 
 
