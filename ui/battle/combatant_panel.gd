@@ -79,6 +79,8 @@ const OVERTIME_CHIP := "system:overtime"
 const BLOCK_CHIP := "system:block"
 ## 153：开战快照里的格挡层 `[{uid, id, value（取整后）}]`，从高到低
 var block_layers: Array = []
+## P07-L1-20：马库斯协防这一刻的结果（开战快照的 `block_pick`；定点）。空 = 原规则
+var block_pick: Dictionary = {}
 ## 格挡轴的内容层（[method set_axis] 收进来，不另画格）
 var _block_axis: int = 0
 ## 现在画着的图标：[Rect2, id]
@@ -285,6 +287,7 @@ func reset(snapshot: Dictionary) -> void:
 	block_layers.clear()
 	for l in snapshot.get("block_layers", []):
 		block_layers.append({"uid": int(l["uid"]), "id": String(l["id"]), "value": StatMath.to_int(int(l["value"]))})
+	block_pick = (snapshot.get("block_pick", {}) as Dictionary).duplicate(true)     # P07-L1-20
 	_block_axis = 0
 	_refresh_block()
 	queue_redraw()
@@ -393,6 +396,8 @@ func block_carried() -> int:
 
 ## 153：生效的那层（最高；没有层 = 0）
 func block_layer() -> int:
+	if not block_pick.is_empty():
+		return maxi(0, StatMath.to_int(int(block_pick.get("value", 0))))     # P07-L1-20：协防的盾组与独立来源取高
 	return maxi(0, int(block_layers[0]["value"])) if not block_layers.is_empty() else 0
 
 
