@@ -367,6 +367,8 @@ static func carry_match(p: Dictionary, def: ItemDef) -> bool:
 	for t in p.get("not_tags", []):
 		if def.has_tag(StringName(String(t))):
 			return false
+	if p.has("material") and not (def.has_tag(&"material") and String(def.material) == String(p["material"])):     # FACTION-03 回程车：指定一类材料
+		return false
 	if p.has("rarity_max") and def.rarity > int(p["rarity_max"]):
 		return false
 	return true

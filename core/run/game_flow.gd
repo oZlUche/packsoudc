@@ -1797,6 +1797,19 @@ func take_commission(id: StringName, pick: StringName = &"") -> String:
 	return why
 
 
+## FACTION-03 回程车：把一张后勤纸条改成运输单（改了存档）
+func cart_commission(id: StringName) -> bool:
+	if not commissions_visible() or camp_why("commission.take") != "" or not LogisticsDeals.to_cart(meta, id):
+		return false
+	save_meta()
+	return true
+
+
+## FACTION-03 拼单：下一笔打造用不用
+func set_share_order(on: bool) -> void:
+	LogisticsDeals.set_share(meta, on)
+
+
 ## 342 B2：基地设施（`smithy` / `tech` / `market`）开没开。试玩切片、教程没走完、不是新档开始的进度（老档）都开着；
 ## 其余要办成开它的那份剧情（[member CommissionDef.opens]）
 func facility_open(facility: StringName) -> bool:
@@ -2018,6 +2031,25 @@ func harvest_crop(plot: int) -> Dictionary:
 	return got
 
 
+## FACTION-03：苗圃的留种、催熟、轮作（[NurseryPerks]）。做了就存档
+func nursery_perk(act: StringName, plot: int = -1) -> bool:
+	if meta == null or not facility_open(&"nursery") or camp_why("nursery.sow") != "":
+		return false
+	var ok := false
+	match act:
+		&"keep": ok = NurseryPerks.toggle_keep(meta, plot)
+		&"release": ok = NurseryPerks.release_seed(meta, items)
+		&"hasten": ok = NurseryPerks.hasten(meta, plot)
+		&"rotate": ok = NurseryPerks.toggle_rotate(meta, plot)
+		&"swap":
+			ok = NurseryPerks.rotate_plot(meta.nursery) == plot
+			if ok:
+				NurseryPerks.set_swap(meta, not NurseryPerks.swap_on(meta.nursery))
+	if ok:
+		save_meta()
+	return ok
+
+
 ## Q15 只在副本上收种。写成前不发布容器信号，失败时不碰原档或已绑定的棋盘。
 func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	if not writable():
@@ -2034,6 +2066,7 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	draft.nursery.growth = meta.nursery.growth.duplicate(true)
 	draft.nursery.seq = meta.nursery.seq
 	draft.nursery.last_run = meta.nursery.last_run
+	draft.nursery.perks = meta.nursery.perks.duplicate(true)
 	draft.warehouse.pages.clear()
 	for page in meta.warehouse.pages:
 		draft.warehouse.pages.append(page.layout_copy())
@@ -2071,6 +2104,7 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	book.receipts = draft.commissions.receipts
 	nursery.growth = draft.nursery.growth
 	nursery.seq = draft.nursery.seq
+	nursery.perks = draft.nursery.perks
 	var targets := pages.duplicate()
 	targets.append_array([store, nursery.field(plot)])
 	var sources := draft.warehouse.pages.duplicate()
@@ -3446,6 +3480,7 @@ func _settle_run() -> void:
 			if meta.visiting != &"" and run != null and run.faith_enabled:
 				last_visited = Pantheon.finish_visit(meta)     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
+			LogisticsDeals.on_return(meta, result.run_id)     # FACTION-03：又有一次拼单
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):

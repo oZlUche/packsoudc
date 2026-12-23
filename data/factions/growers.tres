@@ -48,8 +48,23 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 50
 }, {
+"effect": "seed_book",
+"id": "seed_book",
+"kind": "open",
+"rep": 50
+}, {
+"effect": "hasten_bed",
+"id": "hasten_bed",
+"kind": "open",
+"rep": 75
+}, {
 "effect": "nursery_plot",
 "id": "plot_3",
+"kind": "open",
+"rep": 100
+}, {
+"effect": "crop_rotation",
+"id": "crop_rotation",
 "kind": "open",
 "rep": 100
 }])
