@@ -1585,9 +1585,9 @@ func _update_tooltip(id: int) -> void:
 		var state: Dictionary = _run.map.layout_meta.star_guide
 		var preview := ActionPreview.of(_run, path.slice(1))
 		var target := _run.map.get_node(path[-1])
-		var step := int(state.get("stars", 0)) + 1
+		var next_star := int(state.get("stars", 0)) + 1
 		var home: bool = state.kind == "extract"
-		var reward := "护甲 +%d%%，末站取回一件" % (mini(step, 6) * 3) if home else "直伤 +%d%%，核心额外出手" % (mini(step, 6) * 5)
+		var reward := "护甲 +%d%%，末站取回一件" % (mini(next_star, 6) * 3) if home else "直伤 +%d%%，核心额外出手" % (mini(next_star, 6) * 5)
 		var tip := "下一站累计%s · 余程步费 %d" % [reward, preview.get(ActionPreview.ACTIONS, 0)]
 		if home and target != null:
 			tip += " · 撤离费 %d" % _run.events.extract_fee(target)
@@ -2817,7 +2817,7 @@ func _haul_menu() -> void:
 		var amount := str(chosen.size()) if mode == "all" else "%d/%d" % [chosen.size(), limit]
 		info.text = "已选 %s 件 · 来自 %d 处" % [amount, places.size()]
 		accept.disabled = chosen.is_empty()
-		var hidden := 0
+		var hidden_n := 0
 		var sorted := boxes.duplicate()
 		for box: CheckBox in boxes:
 			var index := int(box.get_meta("index"))
@@ -2825,9 +2825,9 @@ func _haul_menu() -> void:
 			var it: ItemInstance = row.item
 			box.visible = (place.selected == 0 or row.node == places_list[place.selected]) and (category.selected == 0 or it.def.has_tag(tags[category.selected])) and (not selected.button_pressed or box.button_pressed)
 			if not box.visible and box.button_pressed:
-				hidden += 1
-		if hidden > 0:
-			info.text += " · 筛选外 %d 件" % hidden
+				hidden_n += 1
+		if hidden_n > 0:
+			info.text += " · 筛选外 %d 件" % hidden_n
 		sorted.sort_custom(func(a: CheckBox, b: CheckBox) -> bool:
 			var x: float = a.get_meta("values")[order.selected]
 			var y: float = b.get_meta("values")[order.selected]

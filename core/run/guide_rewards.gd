@@ -25,15 +25,15 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 			entry.base += armor
 	elif kind == &"core":
 		var damage_pct: float = minf(float(stars), 6.0) * 5.0
-		spec.baseline.ensure(KEY_CORE_DAMAGE_PCT).base = damage_pct
+		spec.baseline.ensure(KEY_CORE_DAMAGE_PCT).base = int(damage_pct)
 		var haste_pct: float = 0.0
 		if stars >= 3:
 			haste_pct += 15.0
 		if stars >= 6:
 			haste_pct += 15.0
-		spec.baseline.ensure(KEY_CORE_HASTE_PCT).base = haste_pct
+		spec.baseline.ensure(KEY_CORE_HASTE_PCT).base = int(haste_pct)
 		if bool(state.get("arrived", false)) and not state.get("opening_used", false):
-			spec.baseline.ensure(KEY_CORE_OPENING_ARMOR_PCT).base = 10.0
+			spec.baseline.ensure(KEY_CORE_OPENING_ARMOR_PCT).base = 10
 
 
 static func award(run: RunState, result: Dictionary) -> void:
@@ -104,7 +104,7 @@ static func opening(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	var pct: float = float(owner.base.total_of(KEY_CORE_OPENING_ARMOR_PCT))
 	if pct <= 0.0:
 		return
-	owner.base.ensure(KEY_CORE_OPENING_ARMOR_PCT).base = 0.0
+	owner.base.ensure(KEY_CORE_OPENING_ARMOR_PCT).base = 0
 	var best_rt := _select_earliest_weapon(ctx, owner)
 	if best_rt == null:
 		var max_hp := owner.resources.maximum(BattleStats.RES_HP)

@@ -40,7 +40,6 @@ static func run_card(t: TestCase) -> void:
 	t.begin("07M02/07S03 · 拆分转移与保留零件只读预览")
 	var db: ItemDatabase = Bags._db()
 	var staff: ItemDef = db.get_def(&"grand_magus_staff")
-	var scimitar: ItemDef = db.get_def(&"scimitar")
 	var flat_staff_value: int = ItemAffixes.value_of(ItemAffixes.FLAT, staff)
 	var pct_staff_value: int = ItemAffixes.value_of(ItemAffixes.PCT, staff)
 	var edge_staff_value: int = ItemAffixes.value_of(ItemAffixes.EDGE, staff)

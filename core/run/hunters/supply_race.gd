@@ -10,7 +10,7 @@ static func offer(r: RunState) -> Dictionary:
 	rng.seed = hash("supply:%d" % r.run_seed)
 	if rng.randi_range(0,99) >= 45:
 		return {}
-	var stop: MapNode
+	var stop: MapNode = null
 	var adj := {}
 	var exits := []
 	var homes := []
@@ -458,7 +458,7 @@ static func read(r: RunState, d: Dictionary) -> Dictionary:
 	if s.uid == 0:
 		return s if not r.hunters_saved.get("spawned",false) and s.pos == 0 and s.phase == "approach" and s.owner == "ground" else {}
 	# Difficulty mechanics attach after RunState.from_dict.
-	var h: Hunter
+	var h: Hunter = null
 	for row in r.hunters_saved.get("hunters",[]):
 		if row is Dictionary and row.get("uid") == s.uid:
 			if h != null:

@@ -43,7 +43,7 @@ static func run_sources(t: TestCase) -> void:
 	content.items.append({"id":"mainspring"})
 	var pair := _roll(db, content, rule, ctx)
 	t.eq(pair.core_sources[1].slot, 1, "多余普通仍可换")
-	events.hooks.register(&"bless_substitute", func(ids, _a, _b, _rng): return ids)
+	events.hooks.register(&"bless_substitute", func(ids, _a, _b, _r): return ids)
 	events._bless_rolled(node, pair)
 	t.eq(pair.core_sources[0].slot, 1, "普通前移")
 	t.check(pair.core_sources[1].is_empty(), "必掉移尾")
@@ -78,7 +78,7 @@ static func run_sources(t: TestCase) -> void:
 	t.check(faith != &"", "信仰定义")
 	var batch := _roll(db, {"items":content.items}, rule, ctx)
 	node.content = {}
-	events.hooks.register(&"bless_substitute", func(ids, _a, _b, _rng): return [faith, ids[1]])
+	events.hooks.register(&"bless_substitute", func(ids, _a, _b, _r): return [faith, ids[1]])
 	events._bless_rolled(node, batch)
 	t.check(batch.core_sources[0].is_empty(), "变体退出")
 	events._strip_faith(batch)

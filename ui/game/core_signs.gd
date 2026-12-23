@@ -78,8 +78,8 @@ static func message(run: RunState, node: MapNode, phase: int, spec: CombatantSpe
 
 
 # 阶段 1：只给地图氛围线索，不暴露身份
-static func _clue(sign: String) -> Dictionary:
-	match sign:
+static func _clue(key: String) -> Dictionary:
+	match key:
 		"core_guardian":
 			return {"zh": "新铆钉", "en": "Fresh rivets"}
 		"grand_magus":

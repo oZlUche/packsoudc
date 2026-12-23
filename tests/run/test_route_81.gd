@@ -3,8 +3,6 @@ extends RefCounted
 const Ledger := preload("res://tests/run/test_p02_ledger.gd")
 const GuideRoute := preload("res://core/run/guide_route.gd")
 const Guide := preload("res://core/run/star_guide.gd")
-const MoveIntent := preload("res://core/run/move_intent.gd")
-const MapNode := preload("res://core/map/map_node.gd")
 
 
 static func run_card(t: TestCase) -> void:

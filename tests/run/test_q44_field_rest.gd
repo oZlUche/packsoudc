@@ -19,22 +19,22 @@ static func _fresh(c: TestSupport.Content, prefix: String) -> Array:
 	for seed_ in range(1, 80):
 		Support.cleanup(prefix)
 		var f := Support.flow(c, prefix)
-		var run := f.begin(c.chapter, null, seed_)
-		if run == null:
+		var rs := f.begin(c.chapter, null, seed_)
+		if rs == null:
 			continue
-		if not f.pick_spawn(run.map.entry_ids[0]):
+		if not f.pick_spawn(rs.map.entry_ids[0]):
 			continue
 		Support.settle(f)
-		if run.phase == RunState.Phase.ON_MAP and f.screen == GameFlow.Screen.MAP and not run.is_over():
-			return [f, run]
-		run.dispose()
+		if rs.phase == RunState.Phase.ON_MAP and f.screen == GameFlow.Screen.MAP and not rs.is_over():
+			return [f, rs]
+		rs.dispose()
 	return []
 
 
-static func _make_hurt(run: RunState) -> void:
-	if run.vitality.maximum <= 1:
-		run.vitality.set_max(5, &"q44_test")
-	run.vitality.current = run.vitality.maximum - 1
+static func _make_hurt(rs: RunState) -> void:
+	if rs.vitality.maximum <= 1:
+		rs.vitality.set_max(5, &"q44_test")
+	rs.vitality.current = rs.vitality.maximum - 1
 
 
 static func _positive_save(t: TestCase) -> void:
@@ -45,10 +45,10 @@ static func _positive_save(t: TestCase) -> void:
 		t.check(false, "开得了局")
 		return
 	var f: GameFlow = got[0]
-	var run: RunState = got[1]
-	run.difficulty = null
-	_make_hurt(run)
-	var cd := CountdownModule.of(run)
+	var rs: RunState = got[1]
+	rs.difficulty = null
+	_make_hurt(rs)
+	var cd := CountdownModule.of(rs)
 	t.not_null(cd, "有倒计时模块")
 	if cd == null:
 		Support.cleanup(PREFIX + "_pos")
@@ -56,27 +56,27 @@ static func _positive_save(t: TestCase) -> void:
 	var p: Dictionary = f.field_rest_preview()
 	t.check(bool(p.get("visible", false)) and bool(p.get("enabled", false)), "体力未满时入口可见可用")
 	t.eq(int(p.get("left_after", -1)), cd.left() - 2, "预告按当前累计行动点 + 2 计算")
-	var total0 := run.travel.clock.total
+	var total0 := rs.travel.clock.total
 	var left0 := cd.left()
-	var vitality0 := run.vitality.current
-	var pos0 := run.travel.current_id
-	var expl0 := run.travel.exploration
-	var dist0 := run.travel.distance
-	var paid0 := run.travel.paid_steps
+	var vitality0 := rs.vitality.current
+	var pos0 := rs.travel.current_id
+	var expl0 := rs.travel.exploration
+	var dist0 := rs.travel.distance
+	var paid0 := rs.travel.paid_steps
 	t.check(f.field_rest(), "点击原地休整")
-	t.eq(run.travel.clock.total, total0 + 2, "行动钟只加 2")
-	t.eq(run.vitality.current, vitality0 + 1, "探索体力实收 +1")
-	t.check(run.field_rest_used, "本章已用")
+	t.eq(rs.travel.clock.total, total0 + 2, "行动钟只加 2")
+	t.eq(rs.vitality.current, vitality0 + 1, "探索体力实收 +1")
+	t.check(rs.field_rest_used, "本章已用")
 	t.eq(cd.left(), left0 - 2, "倒计时按实际扣")
-	t.eq(run.travel.current_id, pos0, "位置不变")
-	t.eq(run.travel.exploration, expl0, "探索步不变")
-	t.eq(run.travel.distance, dist0, "行走距离不变")
-	t.eq(run.travel.paid_steps, paid0, "携包步数 / 免费步计数不变")
-	var total_once := run.travel.clock.total
-	var vitality_once := run.vitality.current
+	t.eq(rs.travel.current_id, pos0, "位置不变")
+	t.eq(rs.travel.exploration, expl0, "探索步不变")
+	t.eq(rs.travel.distance, dist0, "行走距离不变")
+	t.eq(rs.travel.paid_steps, paid0, "携包步数 / 免费步计数不变")
+	var total_once := rs.travel.clock.total
+	var vitality_once := rs.vitality.current
 	t.check(not f.field_rest(), "同章不能二次休整")
-	t.eq(run.travel.clock.total, total_once, "二次拒绝不扣时")
-	t.eq(run.vitality.current, vitality_once, "二次拒绝不回血")
+	t.eq(rs.travel.clock.total, total_once, "二次拒绝不扣时")
+	t.eq(rs.vitality.current, vitality_once, "二次拒绝不回血")
 	t.check(not bool(f.field_rest_preview().get("visible", false)), "已用后入口收起")
 	t.check(f.save_and_quit(), "存档回主菜单")
 	t.check(f.continue_run(), "续玩")
@@ -108,32 +108,32 @@ static func _time_gates(t: TestCase) -> void:
 		t.check(false, "开得了局")
 		return
 	var f: GameFlow = got[0]
-	var run: RunState = got[1]
-	run.difficulty = null
-	_make_hurt(run)
-	var cd := CountdownModule.of(run)
+	var rs: RunState = got[1]
+	rs.difficulty = null
+	_make_hurt(rs)
+	var cd := CountdownModule.of(rs)
 	if cd == null:
 		t.check(false, "有倒计时模块")
 		Support.cleanup(PREFIX + "_time")
 		return
 	var limit := cd.limit()
 	t.check(limit >= 4, "倒计时上限足够测门槛")
-	run.travel.clock.total = limit - 3
-	var p3 := FieldRest.preview(run)
+	rs.travel.clock.total = limit - 3
+	var p3 := FieldRest.preview(rs)
 	t.check(bool(p3.get("enabled", false)) and int(p3.get("left", -1)) == 3 and int(p3.get("left_after", -1)) == 1, "剩 3 可休整并剩 1")
-	run.travel.clock.total = limit - 2
-	var total2 := run.travel.clock.total
-	var v2 := run.vitality.current
+	rs.travel.clock.total = limit - 2
+	var total2 := rs.travel.clock.total
+	var v2 := rs.vitality.current
 	t.check(not f.field_rest(), "剩 2 时点击重查并拒绝")
-	t.eq(run.travel.clock.total, total2, "剩 2 拒绝不扣行动钟")
-	t.eq(run.vitality.current, v2, "剩 2 拒绝不回体力")
-	t.check(not run.field_rest_used, "拒绝不消耗次数")
-	var p2 := FieldRest.preview(run)
+	t.eq(rs.travel.clock.total, total2, "剩 2 拒绝不扣行动钟")
+	t.eq(rs.vitality.current, v2, "剩 2 拒绝不回体力")
+	t.check(not rs.field_rest_used, "拒绝不消耗次数")
+	var p2 := FieldRest.preview(rs)
 	t.check(bool(p2.get("visible", false)) and not bool(p2.get("enabled", false)) and String(p2.get("reason", "")) == "time_exhausted", "剩 2 明示时间耗尽")
-	run.travel.clock.total = limit - 1
-	var p1 := FieldRest.preview(run)
+	rs.travel.clock.total = limit - 1
+	var p1 := FieldRest.preview(rs)
 	t.check(not bool(p1.get("enabled", false)) and String(p1.get("reason", "")) == "time_exhausted", "剩 1 拒绝")
-	run.travel.clock.total = limit - 3
+	rs.travel.clock.total = limit - 3
 	t.check(f.field_rest(), "剩 3 执行休整")
 	t.eq(cd.left(), 1, "休整后倒计时剩 1")
 	Support.cleanup(PREFIX + "_time")
@@ -146,33 +146,33 @@ static func _difficulty_and_crossing(t: TestCase) -> void:
 	if got.is_empty():
 		t.check(false, "开得了局")
 		return
-	var run: RunState = got[1]
-	_make_hurt(run)
-	var cd := CountdownModule.of(run)
+	var rs: RunState = got[1]
+	_make_hurt(rs)
+	var cd := CountdownModule.of(rs)
 	if cd == null:
 		t.check(false, "有倒计时模块")
 		Support.cleanup(PREFIX + "_diff")
 		return
 	var diff := DifficultyDef.new()
 	diff.countdown_percent = 50
-	run.difficulty = diff
-	run.travel.clock.total = 1
+	rs.difficulty = diff
+	rs.travel.clock.total = 1
 	var limit := cd.limit()
-	var p := FieldRest.preview(run)
+	var p := FieldRest.preview(rs)
 	t.eq(int(p.get("left", -1)), limit - cd.spent_at(1), "当前剩余按 spent_at(累计)")
 	t.eq(int(p.get("left_after", -1)), maxi(0, limit - cd.spent_at(3)), "本次剩余按 spent_at(累计 + 2)")
 	t.check(int(p.get("left", -1)) - int(p.get("left_after", -1)) >= 2, "累计取整后的时间差如实预告")
 	var zero := DifficultyDef.new()
 	zero.countdown_percent = 0
-	run.difficulty = zero
+	rs.difficulty = zero
 	var closing := cd.closing_extract_id()
 	t.check(closing >= 0, "有免费撤离点")
 	if closing >= 0:
-		var at := PaidExtracts.closes_at(run.map.get_node(closing))
+		var at := PaidExtracts.closes_at(rs.map.get_node(closing))
 		t.check(at > 1, "关闭线足够验证跨线")
 		if at > 1:
-			run.travel.clock.total = limit - (at + 1)
-			var pc := FieldRest.preview(run)
+			rs.travel.clock.total = limit - (at + 1)
+			var pc := FieldRest.preview(rs)
 			t.check(bool(pc.get("enabled", false)), "跨线前仍可休整")
 			t.eq(int(pc.get("closing_extract", -1)), closing, "预告将关闭的免费出口")
 			t.eq(int(pc.get("left_after", -1)), at - 1, "预告跨线后的剩余时间")
@@ -187,53 +187,53 @@ static func _negative_states(t: TestCase) -> void:
 		t.check(false, "开得了局")
 		return
 	var f: GameFlow = got[0]
-	var run: RunState = got[1]
-	run.difficulty = null
-	run.vitality.current = run.vitality.maximum
-	var total := run.travel.clock.total
-	var p := FieldRest.preview(run)
+	var rs: RunState = got[1]
+	rs.difficulty = null
+	rs.vitality.current = rs.vitality.maximum
+	var total := rs.travel.clock.total
+	var p := FieldRest.preview(rs)
 	t.eq(String(p.get("reason", "")), "full", "满体力入口收起")
 	t.check(not bool(p.get("visible", false)), "满体力不显示")
 	t.check(not f.field_rest(), "满体力拒绝")
-	t.eq(run.travel.clock.total, total, "满体力不扣费")
-	_make_hurt(run)
-	var real_ch := run.chapter
+	t.eq(rs.travel.clock.total, total, "满体力不扣费")
+	_make_hurt(rs)
+	var real_ch := rs.chapter
 	var tut: ChapterDef = real_ch.duplicate()
 	tut.hidden_by_unlock = &"q44_tutorial"
-	run.chapter = tut
-	p = FieldRest.preview(run)
+	rs.chapter = tut
+	p = FieldRest.preview(rs)
 	t.eq(String(p.get("reason", "")), "tutorial", "教程章不提供")
 	t.check(not f.field_rest(), "教程章不扣费")
-	run.chapter = real_ch
-	total = run.travel.clock.total
-	run.set_module_enabled(CountdownModule.ID, false)
-	p = FieldRest.preview(run)
+	rs.chapter = real_ch
+	total = rs.travel.clock.total
+	rs.set_module_enabled(CountdownModule.ID, false)
+	p = FieldRest.preview(rs)
 	var paused_reason := String(p.get("reason", ""))
 	t.check(paused_reason == "countdown_paused" or paused_reason == "no_countdown", "计时暂停不提供")
 	t.check(not f.field_rest(), "计时暂停不扣费")
-	t.eq(run.travel.clock.total, total, "暂停时行动钟不变")
-	run.set_module_enabled(CountdownModule.ID, true)
-	run.events.pending = {"node": run.travel.current_id, "event": "q44_test", "type": "event"}
-	p = FieldRest.preview(run)
+	t.eq(rs.travel.clock.total, total, "暂停时行动钟不变")
+	rs.set_module_enabled(CountdownModule.ID, true)
+	rs.events.pending = {"node": rs.travel.current_id, "event": "q44_test", "type": "event"}
+	p = FieldRest.preview(rs)
 	t.eq(String(p.get("reason", "")), "busy", "待处理事件不能触发")
 	t.check(not f.field_rest(), "待处理事件拒绝")
-	run.events.pending = {}
-	run.events.pending_battle = {"node": run.travel.current_id, "type": &"battle", "content": {}, "kind": "node", "loss_cost": 1}
-	p = FieldRest.preview(run)
+	rs.events.pending = {}
+	rs.events.pending_battle = {"node": rs.travel.current_id, "type": &"battle", "content": {}, "kind": "node", "loss_cost": 1}
+	p = FieldRest.preview(rs)
 	t.eq(String(p.get("reason", "")), "busy", "待战斗不能触发")
 	t.check(not f.field_rest(), "待战斗拒绝")
-	run.events.pending_battle = {}
+	rs.events.pending_battle = {}
 	f.screen = GameFlow.Screen.BATTLE
-	total = run.travel.clock.total
+	total = rs.travel.clock.total
 	t.check(not f.field_rest(), "战斗屏不能触发")
-	t.eq(run.travel.clock.total, total, "战斗屏不扣费")
+	t.eq(rs.travel.clock.total, total, "战斗屏不扣费")
 	f.screen = GameFlow.Screen.MAP
-	run.vitality.current = 1
-	var vfail := run.vitality.current
-	var tfail := run.travel.clock.total
-	var failed := run.fail(&"q44_test_fail")
-	t.check(failed and run.is_over(), "构造已失败")
+	rs.vitality.current = 1
+	var vfail := rs.vitality.current
+	var tfail := rs.travel.clock.total
+	var failed := rs.fail(&"q44_test_fail")
+	t.check(failed and rs.is_over(), "构造已失败")
 	t.check(not f.field_rest(), "已失败不能休整或复活")
-	t.eq(run.travel.clock.total, tfail, "已失败不扣时")
-	t.eq(run.vitality.current, vfail, "已失败不回体力")
+	t.eq(rs.travel.clock.total, tfail, "已失败不扣时")
+	t.eq(rs.vitality.current, vfail, "已失败不回体力")
 	Support.cleanup(PREFIX + "_neg")

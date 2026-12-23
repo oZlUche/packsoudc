@@ -115,7 +115,6 @@ static func run_unrelated_crop(t: TestCase) -> void:
 	for k: int in 3:
 		Nursery.advance(m, "q119unrelated%d" % k)
 	var shield_def: ItemDef = f.items.get_def(SHIELD)
-	var rope_def: ItemDef = f.items.get_def(ROPE)
 	var flint: ItemDef = f.items.get_def(&"flint")
 	var added: Array[int] = []
 	for _k: int in 2000:

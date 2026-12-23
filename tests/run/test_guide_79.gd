@@ -1,11 +1,5 @@
 extends RefCounted
 
-const MapGraph := preload('res://core/map/map_graph.gd')
-const MapNode := preload('res://core/map/map_node.gd')
-const MapNavigator := preload('res://core/map/map_navigator.gd')
-const MapTravel := preload('res://core/run/map_travel.gd')
-const MoveIntent := preload('res://core/run/move_intent.gd')
-const PaidExtracts := preload('res://core/run/paid_extracts.gd')
 const StarGuide := preload('res://core/run/star_guide.gd')
 
 
@@ -279,12 +273,12 @@ static func _test_regressions(t: TestCase) -> void:
 	directed.connect_nodes(1, 2).directed = true
 	directed.connect_nodes(2, 3).directed = true
 	directed.connect_nodes(3, 1).directed = true
-	var tr := MapTravel.new(directed, null, 1)
-	tr.start_at(1)
-	t.eq(StarGuide.plan(tr, &"core", -1, 0, Callable()).get("target"), 2, "单向边正向可达")
-	t.check(StarGuide.plan(tr, &"extract", -1, 0, Callable()).is_empty(), "不逆行也不穿核心")
-	tr.free_step_every = 2
-	tr.paid_steps = 2
-	t.eq(StarGuide.plan(tr, &"core", 1, 0, Callable()).get("cost"), 0, "免费步最后一点可达")
-	tr.paid_steps = 0
-	t.check(StarGuide.plan(tr, &"core", 1, 0, Callable()).is_empty(), "付费步归零不可达")
+	var trav := MapTravel.new(directed, null, 1)
+	trav.start_at(1)
+	t.eq(StarGuide.plan(trav, &"core", -1, 0, Callable()).get("target"), 2, "单向边正向可达")
+	t.check(StarGuide.plan(trav, &"extract", -1, 0, Callable()).is_empty(), "不逆行也不穿核心")
+	trav.free_step_every = 2
+	trav.paid_steps = 2
+	t.eq(StarGuide.plan(trav, &"core", 1, 0, Callable()).get("cost"), 0, "免费步最后一点可达")
+	trav.paid_steps = 0
+	t.check(StarGuide.plan(trav, &"core", 1, 0, Callable()).is_empty(), "付费步归零不可达")

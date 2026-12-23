@@ -547,7 +547,7 @@ func reroll() -> bool:
 		return false
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
-	var n := offer_ids.filter(func(id: String) -> bool: return not rules().card(StringName(id)).has("character")).size()
+	var n := offer_ids.filter(func(oid: String) -> bool: return not rules().card(StringName(oid)).has("character")).size()
 	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE)
 	level_changed.emit()
 	return true

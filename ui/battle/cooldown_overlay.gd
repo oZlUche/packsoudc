@@ -54,12 +54,12 @@ func note_cycle(uid: int, at: float, ready_at: float) -> void:
 
 
 ## 推进已显示的那条冷却。较短或其他规则不会覆盖现有长周期。
-func shorten_cycle(uid: int, previous_ready: float, ready: float) -> void:
+func shorten_cycle(uid: int, previous_ready: float, ready_at: float) -> void:
 	var current: Array = cycles.get(uid, [])
 	if current.is_empty() or not is_equal_approx(float(current[1]), previous_ready):
 		return
 	var start := float(current[0])
-	cycles[uid] = [start, ready, ready - start]
+	cycles[uid] = [start, ready_at, ready_at - start]
 	queue_redraw()
 
 

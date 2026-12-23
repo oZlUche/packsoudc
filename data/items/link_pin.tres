@@ -17,6 +17,9 @@ display_name = "连接销"
 display_names = {
 "en": "Link Pin"
 }
+descriptions = {
+"en": ""
+}
 shape = SubResource("Resource_g2lkb")
 value = 1
 weight = 1
