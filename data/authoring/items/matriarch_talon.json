@@ -23,7 +23,7 @@
   "material": "bone",
   "combat": {
     "base_stats": {
-      "damage": 14,
+      "damage": 17,
       "crit_chance": 20
     },
     "rules": [
