@@ -331,6 +331,9 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
+	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
+		var kits := KitModule.of(state)
+		return kits.tip_line(inst) if kits != null else ""
 
 
 func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:

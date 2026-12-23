@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4qxjm"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4jxp7"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_y2swy"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_pbvi3"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_8e0ki"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_20wgq"]
+
+[sub_resource type="Resource" id="Resource_qjx3p"]
+script = ExtResource("6_20wgq")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[resource]
+script = ExtResource("5_8e0ki")
+id = &"seal_scale_3"
+display_name = "封蜡秤"
+display_names = {
+"en": "Wax-Seal Scale"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qjx3p")
+rarity = 3
+value = 70
+weight = 1
+tags = Array[StringName]([&"trinket", &"part"])
+material = "metal"

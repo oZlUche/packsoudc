@@ -39,6 +39,8 @@ static var faith_probe: Callable = Callable()
 static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
+## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
+static var kit_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -186,6 +188,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
 		lines.append("[color=@dim]%s[/color]" % note)
+	if kit_probe.is_valid() and inst != null:
+		var kit_line := String(kit_probe.call(inst))
+		if kit_line != "":
+			lines.append("[color=@dim]%s[/color]" % kit_line)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
 		if UiText.TEXT.has("tip.ability_%s" % ab):
 			lines.append(UiText.t("tip.ability_%s" % ab))
