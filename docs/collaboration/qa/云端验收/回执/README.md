@@ -61,3 +61,4 @@
 - [Desktop-MOD-560-2994-9034f3103](Desktop-MOD-560-2994-9034f3103.md) · Desktop 挂起对照通过，保留核心准入差异
 - [Desktop-MOD-645-2988-264e3a996](Desktop-MOD-645-2988-264e3a996.md) · Desktop 构造互连顺序差异复现
 - [Desktop-MOD-650-2995-8176a7e2b](Desktop-MOD-650-2995-8176a7e2b.md) · Desktop 地图松开误走复现
+- [API-ROLE-06-FORAGE-3019-747e98e92](API-ROLE-06-FORAGE-3019-747e98e92.md) · API 园丁正式路径与 #3025 导入复验
