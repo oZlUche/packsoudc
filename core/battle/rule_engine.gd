@@ -43,7 +43,7 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence"})
 		return false
 	rule.cadence.commit(rc, ctx.now)
-	LateClasp.after_commit(ctx, rt)
+	LateClasp.after_commit(ctx, rt, rc)
 	var relay_followers := []
 	var fired := _settle(ctx, owner, rt, rc, null, relay_followers)
 	LateClasp.after_settle(ctx, owner, rt, fired)

@@ -350,7 +350,8 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var out: Array[String] = []
 	if inst == null or inst.def == null or not IDS.has(inst.def.id):
 		return out
-	out.append(UiText.t("tip.%s" % inst.def.id))
+	var rule := UiText.t("tip.%s" % inst.def.id)
+	out.append(rule % LateClasp.EACH_PCT if inst.def.id == CLASP else rule)
 	if inst.def.id == SCALE:
 		out.append(UiText.t("tip.false_scale_heavy") % HEAVY_STEP_PCT)
 	var grid := board as GridInventory

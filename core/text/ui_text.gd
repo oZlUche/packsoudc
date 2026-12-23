@@ -671,7 +671,7 @@ const TEXT := {
 	"tip.false_scale": {"zh": "超重不再降低耐力回复；地图上走路照旧变慢", "en": "Being overloaded no longer lowers Stamina regen; map travel still slows down"},
 	"tip.false_scale_heavy": {"zh": "开战时负重每超出上限 10%%，直接伤害 +%d%%", "en": "At battle start, +%d%% direct damage per 10%% of load over the limit"},
 	"tip.blank_tag": {"zh": "摆法条件要数材质时，它算任何一种；同一条里只顶一件", "en": "Counts as any material for placement conditions; fills only one slot in each"},
-	"tip.late_clasp": {"zh": "贴着它的武器前 4 秒不出手，第 4 秒把攒下的次数一口气打出来，每下照付耐力；付不起就停，剩下的作废", "en": "Weapons touching it hold for the first 4 seconds, then unleash every saved use at once, each paying Stamina; if one can't be paid, the rest are lost"},
+	"tip.late_clasp": {"zh": "贴着它的武器前 4 秒不出手，第 4 秒把攒下的次数一口气打出来，每攒一下伤害 +%d%%；每下照付耐力，付不起就停，剩下的作废", "en": "Weapons touching it hold for the first 4 seconds, then unleash every saved use at once, each dealing +%d%% damage per saved use; each pays Stamina, and if one can't be paid, the rest are lost"},
 	"tip.turned_mirror": {"zh": "每 4 秒一次，对手给你的下一个减益改由对手得到", "en": "Once every 4 seconds, the next debuff your opponent gives you lands on them instead"},
 	"tip.borrowed_flame": {"zh": "每场一次：生命归零后还能再打 5 秒，生命不掉也不回；这 5 秒里打赢，留 1 点生命，体力 −1", "en": "Once per battle: after your HP hits zero, fight on for 5 seconds with HP stuck at zero; win in that time to keep 1 HP and lose 1 Vitality"},
 	"pop.late_clasp": {"zh": "迟到扣 ×%d", "en": "Late Clasp ×%d"},
