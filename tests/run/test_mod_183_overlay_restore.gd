@@ -161,7 +161,7 @@ static func run_search_loot_forced(t: TestCase) -> void:
 			_:
 				guard = 99
 	if f.screen != GameFlow.Screen.LOOT or not bool(f.run.events.pending.get("search_stage", false)):
-		t.check(true, "（这个种子没停在搜索遭遇战利品屏：%d，跳过）" % f.screen)
+		t.check(String(G.hide_plan(f).get("why", "")) != "search_loot", "（这个种子没停在搜索遭遇战利品屏：%d）不报搜索后续" % f.screen)
 		S.cleanup(PREFIX + "loot")
 		return
 	var plan := G.hide_plan(f)
