@@ -1,5 +1,7 @@
 # Codex · 任务与设计
 
+**[逐项实装与角色扩展](主线交接.md#incremental-main-20261223)**　按最新角色与合入授权执行。
+
 **[API-145-20261221](主线交接.md#api-145)**　原一、四、五线待接 4、3、3 张已全部移交「API调动分配」，停止原线领取和补单。保留正式编号、唯一分支、基线、写域和候选目标，取消原线接续顺序，云端按真实依赖自主分配。MOD-673 第二阶段再议。二线后续队列暂停，三线按 12 月 23 日恢复记录续接。
 
 **[存档类问题最后处理](acceptance.md#save-priority)**　同线有其他可接工作时先做其他工作。已认领任务保留原归属，不因调整顺序重复派单。
@@ -51,7 +53,7 @@
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | 已恢复 | [MOD-525](发布/MOD-525.md) 待认领 | 1 |
+| claude-1 | MOD-525 已认领 [#3008](https://github.com/oZlUche/packsoudc/pull/3008) | [ROLE-06-FORAGE](发布/ROLE-06-FORAGE.md) 待接 | 1 |
 | claude-2 | MOD-650 [#2995](https://github.com/oZlUche/packsoudc/pull/2995) 已交，MOD-653 [#3004](https://github.com/oZlUche/packsoudc/pull/3004) 开发中 | 原队列已领完，恢复来源待核 | 0 |
 | claude-3 | MOD-561 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)、559 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)、560 [#2994](https://github.com/oZlUche/packsoudc/pull/2994) 已交候选 | [MOD-527](发布/MOD-527.md) 待认领 | 1 |
 | claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | 已转云端，停止续派 | 0 |
