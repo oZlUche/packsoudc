@@ -1,0 +1,8 @@
+{
+  "id": "brazier_damp",
+  "display_name": "炭湿",
+  "display_names": {
+    "en": "Damp Coals"
+  },
+  "is_debuff": true
+}

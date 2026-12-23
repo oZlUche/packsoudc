@@ -1171,7 +1171,7 @@ func compile_player(preview := false) -> CombatantSpec:
 
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
-	return MimicWeapon.learn(content, board, FaithTags.tag_of(active_faith_id()))
+	return TollKeeper.charge(MimicWeapon.learn(content, board, FaithTags.tag_of(active_faith_id())), wallet.balance)     # ELITE-02：收路钱的按现钱算护甲
 
 
 func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:

@@ -852,6 +852,8 @@ const TEXT := {
 	"beat.tie": {"zh": "拍子落下，双方耐力都是 %d%%，谁也没停", "en": "The beat falls: both at %d%% stamina, no one stops"},
 	"cart.intel": {"zh": "每 %d 秒推一车矿撞来：第一车 %d 伤害，之后每车多 %d，最多 %d 车", "en": "Every %d s an ore cart hits you: the first for %d damage, each later one for %d more, %d carts at most"},
 	"cart.hit": {"zh": "第 %d 车矿撞了过来", "en": "Ore cart %d comes crashing in"},
+	"toll.intel": {"zh": "你每带 %d 金，它开战多 1 点护甲，最多 %d；现在是 %d 点。打赢多得 %d 金", "en": "Starts with 1 Armor for every %d coins you carry, up to %d; right now %d. Beating it pays %d extra coins"},
+	"brazier.intel": {"zh": "每 %s 秒添一次火，武器伤害 +%s，最多 %d 次；受到 %d 次冰霜伤害，火灭 %s 秒，灭着不添火，加过的伤害不退", "en": "Stokes the fire every %ss for +%s weapon damage, up to %d times; %d hits of ice damage put it out for %ss: no stoking, but damage already gained stays"},
 	"cart.last": {"zh": "第 %d 车矿撞了过来，这是最后一车", "en": "Ore cart %d comes crashing in, the last of them"},
 	"strip.special_immune": {"zh": "免疫%s", "en": "Immune to %s"},
 	# 426：元素之躯（名字、特殊能力那一行、名牌徽记的悬浮说明）

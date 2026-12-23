@@ -50,6 +50,13 @@
         "elite"
       ],
       "min_danger": 1
+    },
+    {
+      "enemy": "brazier_bearer",
+      "weight": 1.5,
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

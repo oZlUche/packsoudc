@@ -731,7 +731,7 @@ func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	if wallet == null or economy == null:
 		return
 	var amount := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
-	amount = int(roundf(float(amount) * hooks.run_context().battle_reward_mult))
+	amount = int(roundf(float(amount) * hooks.run_context().battle_reward_mult)) + TollKeeper.extra_of(content)     # ELITE-02
 	wallet.earn(amount, &"battle")
 	rewarded.emit(node, amount)
 
