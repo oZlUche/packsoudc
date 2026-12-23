@@ -60,21 +60,35 @@ static func opened(run: RunState) -> int:
 	return 1 if R.rank(run, "catalog") > 0 else 0
 
 
-## 展柜里各材质几件（展品之外的不算；没材质的不算）
-static func counts(board: ItemContainer) -> Dictionary:
+## 展柜里各材质几件（展品之外的不算；没材质的不算）。
+## [param demo]（COLLECTOR-07【实物演示】）：柜外正常装备着的武器、盾、防具、饰物也各算一件
+static func counts(board: ItemContainer, demo: bool = false) -> Dictionary:
 	var out := {}
 	if board == null:
 		return out
 	var shown := Showcase_.exhibits(board)
 	for raw in board.items():
 		var inst := raw as ItemInstance
-		if inst == null or inst.def == null or not shown.has(inst.uid):
+		if inst == null or inst.def == null or not (shown.has(inst.uid) or (demo and in_use(inst))):
 			continue
 		var m := StringName(String(inst.def.material))
 		if not MATERIALS.has(m):
 			continue
-		out[m] = int(out.get(m, 0)) + maxi(1, inst.stack_count())
+		out[m] = int(out.get(m, 0)) + (maxi(1, inst.stack_count()) if shown.has(inst.uid) else 1)
 	return out
+
+
+## 【实物演示】认的柜外装备：四类装备，这一场真的在用（没标不参战、没用坏、不是借来的、不是休眠的信仰道具）
+const WORN: Array[StringName] = [&"weapon", &"shield", &"armor", &"trinket"]
+
+
+static func in_use(inst: ItemInstance) -> bool:
+	return not inst.def.is_bag and not inst.is_issued() and inst.def.has_any_tag(WORN) and not inst.is_benched() and not inst.is_broken() \
+		and not (FaithState.is_dormant(inst.def, &"") and not FaithState.keeps_base_layer(inst.def) and not FaithState.keeps_combat_when_dormant(inst.def))
+
+
+static func _have(run: RunState) -> Dictionary:
+	return counts(run.board, preload("res://core/run/role_rules.gd").rank(run, "demo") > 0)
 
 
 ## 这一条差几件（0 = 亮了）
@@ -142,7 +156,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 	var tier := opened(run)
 	if tier < 0 or spec == null:
 		return
-	var v := values(lit(counts(run.board), tier))
+	var v := values(lit(_have(run), tier))
 	if not v.is_empty():
 		spec.exhibit = v
 
@@ -165,7 +179,7 @@ static func board_rows(run: RunState) -> Array[Dictionary]:
 	var tier := opened(run)
 	if tier < 0:
 		return out
-	var have := counts(run.board)
+	var have := _have(run)
 	var armed := has_outside_weapon(run.board)
 	for c in COMBOS:
 		if int(c["tier"]) > tier:

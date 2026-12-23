@@ -7,11 +7,12 @@
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
 > | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已指定，待开工 |
 > | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已接手，开工（12-23 20:45 UTC） |
-> | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 已指定，待开工 |
+> | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 待合并（#3136） |
 > | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已指定，待开工 |
 > | [GIFT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#gift-01) | 第二节回礼表 | fix-05 | `collab/gift-01-r1` | 已指定，待开工 |
+> | [FACTION-05](../collaboration/推进/发布/2026-12-23-内容第十六批.md#faction-05) | 分段回收、对照试验、静思、复诵 | fix-01 | `collab/faction-05-r1` | 已指定，待开工 |
 >
-> 未接：第一节里魔法师协会和万神院的 50 以上节点、猎盟和使团，第三节右列。
+> 未接：第一节里的双页经册、猎盟和使团，第三节右列。巡礼记归[陈列室](2026-12-23-gallery.md)。
 
 2026-12-15 · 内容填充稿，未修改资源。基线 93585cf0f。对照[原节点工作表](../faction_nodes.xlsx)、[实际阵营](../../data/authoring/factions/)、[委托与抽取](../../core/meta/commissions/commissions.gd)、[物品表](../../data/authoring/items/)、[科技案](2026-12-15-tech-revision.md)。以下均为建议值。每个常设效果单独记节点，周期回礼仍在赠礼按钮领，不把老表的候选当已上线功能。
 

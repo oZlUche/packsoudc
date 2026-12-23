@@ -38,6 +38,9 @@ static func stage(run: RunState, node: MapNode) -> int:
 	elif chapter_id == &"frozen_ford":     # MAP05-D
 		if enemy != "white_elk" and enemy != "frost_crown":
 			return 0
+	elif chapter_id == RidgeCore.CHAPTER:     # RIDGE-BOSS-02
+		if StringName(enemy) not in RidgeCore.BOSSES:
+			return 0
 	else:
 		return 0
 	if run.sign_done != -1:
@@ -102,6 +105,10 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "雪地上成对的深蹄印", "en": "Paired deep hoofprints in the snow"}
 		"frost_crown":
 			return {"zh": "沿路的火盆全灭了", "en": "Every brazier along the way is out"}
+		"thunder_sovereign":     # RIDGE-BOSS-02
+			return {"zh": "岩壁上成排的焦痕", "en": "Rows of scorch marks on the cliff"}
+		"storm_matriarch":
+			return {"zh": "山道上新落的大羽毛", "en": "Great feathers freshly fallen on the path"}
 	return {}
 
 
@@ -204,5 +211,19 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "霜冠：每 7 秒吹冷风给你 %d 层【寒冷】，护甲变成你身上【寒冷】层数 × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
 				"en": "Frost Crown: every 7s its wind gives you %d Chill, and its armor becomes your Chill × %d" % [FrostCrown.GIVE, FrostCrown.ARMOR_PER],
+			}
+		"thunder_sovereign":     # RIDGE-BOSS-02
+			if ThunderFall.intel(spec) == "":
+				return {}
+			return {
+				"zh": "雷殿之主：每 %d 秒劈停你最高的金属物品 %d 秒" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
+				"en": "Thunder Sovereign: every %ds lightning halts your highest metal item for %ds" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
+			}
+		"storm_matriarch":
+			if not spec.snatcher:
+				return {}
+			return {
+				"zh": "雷羽母鹫：每 %d 秒抓走你最轻的一件，%d 秒后丢回" % [StatMath.to_int(FeatherSnatch.EVERY), StatMath.to_int(FeatherSnatch.AWAY)],
+				"en": "Storm Matriarch: every %ds she carries off your lightest item for %ds" % [StatMath.to_int(FeatherSnatch.EVERY), StatMath.to_int(FeatherSnatch.AWAY)],
 			}
 	return {}

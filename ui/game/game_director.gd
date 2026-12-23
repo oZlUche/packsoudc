@@ -31,6 +31,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.RANSOM: "res://ui/game/ransom_screen.gd",     # 256：求饶的天平（叠层）
 	GameFlow.Screen.MESSENGER: "res://ui/game/messenger_screen.gd",     # P06-1：信使托付（叠层）
 	GameFlow.Screen.FIRE: "res://ui/game/fire_screen.gd",     # MAP05-B：火堆（叠层）
+	GameFlow.Screen.CART: "res://ui/game/cart_screen.gd",     # HIDDEN-04：矿车的车斗（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -76,12 +77,18 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART,
 ]
 
 
 func _ready() -> void:
 	_font = UiPalette.cjk_font()
+	var trial := MapPlaytest.take()     # 476：从地图制作器试玩 —— 用试玩自己的存档，每次从新档开始
+	if trial != "":
+		save_path = MapPlaytest.RUN_PATH
+		meta_path = MapPlaytest.META_PATH
+		RunSave.remove(save_path)
+		MetaSave.remove(meta_path)
 	var items := ItemDatabase.new()
 	items.load_dir()
 	var enemies := EnemyDatabase.new()
@@ -111,6 +118,8 @@ func _ready() -> void:
 	flow.help_pages = GameFlow.load_help_pages()     # 114：百科
 	# 校准记录（073）：正式游戏每走一步记一份玩家配置到 user://calibration/，木桩工具吃它
 	flow.recorder = CalibrationRecorder.new() if flow.profile == &"" else CalibrationRecorder.new(SliceProfile.CALIBRATION + "/snapshots.jsonl", SliceProfile.CALIBRATION + "/runs.jsonl")
+	if trial != "":
+		flow.recorder = CalibrationRecorder.new(MapPlaytest.LOG_DIR + "/snapshots.jsonl", MapPlaytest.LOG_DIR + "/runs.jsonl")
 	flow.save_path = save_path
 	flow.meta_path = meta_path
 	flow.settings_path = SliceProfile.settings_path(flow.profile, settings_path)
@@ -161,6 +170,24 @@ func _ready() -> void:
 	flow.apply_item_locks()
 	flow.to_main_menu()
 	warm_up()
+	if trial != "":
+		_begin_trial(trial)
+
+
+## 476：试玩制作器手上的那张图。规则、敌人、事件借 [param chapter_id] 那一章，教程当作已通，带一套标准行装
+func _begin_trial(chapter_id: String) -> void:
+	var chapter := ContentPaths.load_asset("chapters", chapter_id) as ChapterDef
+	if chapter == null:
+		return
+	chapter = chapter.on_fixed_map(MapPlaytest.MAP_PATH)
+	flow.skip_prologue()
+	var kit: LoadoutDef = null
+	for l in flow.loadouts:
+		if l.id == &"standard":
+			kit = l
+	var who := flow.characters_for(chapter)
+	if flow.begin(chapter, kit, randi_range(1, 1_000_000), [] as Array[int], who[0] if not who.is_empty() else null) == null:
+		push_error("试玩开不了局：%s" % chapter_id)
 
 
 #region 启动预热（236 第七项）
@@ -340,7 +367,11 @@ func _on_run_changed(state: RunState) -> void:
 		var kits := KitModule.of(state)
 		var field := FieldBagModule.of(state)
 		var line := field.tip_line(inst) if field != null else ""
+		var packs := PackBagModule.of(state)
+		if line == "" and packs != null:
+			line = packs.tip_line(inst)
 		return line if line != "" else (kits.tip_line(inst) if kits != null else "")
+	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
 
 

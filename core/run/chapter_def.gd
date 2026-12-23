@@ -68,6 +68,8 @@ const SHARED := &"shared"
 ## HOUR-ITEM-01：章节特产 —— 标了「不进随机来源」的道具，在这一章的随机来源（搜索、宝箱、掉落、局内商店、敌人装备）里照稀有度出现，别的章不出。
 ## 写在这里的都得带 `no_random_source`（导入器查）
 @export var local_items: Array[StringName] = []
+## HUNTER-02：这张图自己的猎手（敌人 id）；出现的猎手一半是他（[LocalHunter]）。空 = 全照猎手池抽
+@export var local_hunter: StringName = &""
 ## 160 补一：这一章开局发的随身技能 id（写几次发几个；进腰带，不是道具）
 @export var starting_belt: Array[StringName] = []
 ## 088（作者定）：这一章开局发的**特殊道具**（不进背包，只是文本通知 + 图鉴点亮；序章二发望远镜 → 节点浮窗）。记在局外，以后每一局都有
@@ -161,3 +163,12 @@ func allows_character(p_id: StringName) -> bool:
 ## 218 补充一：[member coaches] 里这一屏的教程 id（[constant COACH_KINDS] 之一）；没有 = &""
 func coach_for(kind: StringName) -> StringName:
 	return StringName(String(coaches.get(String(kind), "")))
+
+
+## 476：同一章，换成 [param path] 那张固定地图（副本，不动章节资产）。试玩和测试用
+func on_fixed_map(path: String) -> ChapterDef:
+	var out := duplicate() as ChapterDef
+	out.map_source = MapSource.new()
+	out.map_source.mode = MapSource.Mode.PRESET
+	out.map_source.preset_path = path
+	return out

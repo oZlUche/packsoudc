@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_x84fy"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_g73s0"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_yasxe"]
+
+[sub_resource type="Resource" id="Resource_2xm7f"]
+script = ExtResource("2_g73s0")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_yasxe")
+id = &"rope_cutter"
+display_name = "割绳人"
+display_names = {
+"en": "Rope Cutter"
+}
+strength = 1
+schools = Array[StringName]([&"rapid"])
+base_stats = {
+"block": 1,
+"max_hp": 140
+}
+signature = Array[StringName]([&"strap_cutter"])
+item_tags = Array[StringName]([&"rapid", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"2": ["round_shield"]
+}
+loadout = SubResource("Resource_2xm7f")
+trick = &"rope_cut"
