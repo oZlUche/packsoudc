@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [MAP05-A](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-a) | 入口、两岸地图、撤离 | fix-04 | `collab/map05-a-r1` | 已指定，待开工 |
-> | [MAP05-B](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-b) | 寒意与火堆 | fix-02 | `collab/map05-b-r1` | 已指定，待开工 |
+> | [MAP05-B](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-b) | 寒意与火堆 | fix-02 | `collab/map05-b-r1` | 开发中 |
 > | [MAP05-C](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-c) | 三种普通敌人 | fix-01 | `collab/map05-c-r1` | 已指定，待开工 |
 > | [MAP05-D](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-d) | 两名首领 | claude-2 | `collab/map05-d-r1` | 已指定，待开工 |
 > | [MAP05-E](../collaboration/推进/发布/2026-12-23-内容第七批.md#map05-e) | 材料与手炉 | fix-05 | `collab/map05-e-r1` | 已指定，待开工 |
