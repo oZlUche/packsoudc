@@ -185,6 +185,9 @@ func seal_why(inst: ItemInstance) -> String:
 		return "kit.seal_not_found"
 	if seals.has(str(inst.uid)) or seal_done.has(str(inst.uid)):
 		return "kit.seal_already"
+	var field := FieldBagModule.of(_run)
+	if field != null and field.is_bundled(inst):
+		return "kit.seal_bundled"     # BAG-FIELD-01：成对卖和封蜡不叠在同一件上
 	if seals_made >= int(SEAL_TIERS[tier][0]):
 		return "kit.seal_used_up"
 	if shop.sell_price_of(inst.def, inst) <= 0:
