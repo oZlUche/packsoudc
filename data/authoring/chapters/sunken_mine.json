@@ -127,5 +127,6 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 38,
-  "map_skin": "sunken_mine"
+  "map_skin": "sunken_mine",
+  "main_successor": "frozen_ford"
 }
