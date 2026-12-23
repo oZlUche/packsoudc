@@ -238,26 +238,37 @@ static func run_line(t: TestCase) -> void:
 	t.eq(ctx3.sides[1].line_store, 0, "庇护挡下的不储")
 
 
-static func run_line_early(t: TestCase) -> void:
-	t.begin("MARCUS-02 · 守住阵线：储备没满时，自己下一次武器攻击命中提前释放")
+## 自己每秒出手一次、对手每秒打 10；打到 [param until] 秒，返回 [释放次数, 剩余储备]
+static func _early(tags: Array[StringName], until: float) -> Array:
 	var cd := CooldownCadence.new()
 	cd.seconds = 1.0
-	var me_spec := H._spec(100.0, [H._compiled(2, "round_shield", {"block": 5.0}),
-		H._compiled(3, "sword", {}, [H._rule(OnSchedule.new(), cd, [P._hit(1.0)])])])
+	var sword := H._compiled(3, "sword", {}, [H._rule(OnSchedule.new(), cd, [P._hit(1.0)])])
+	sword.tags = tags
+	var me_spec := H._spec(100.0, [H._compiled(2, "round_shield", {"block": 5.0}), sword])
 	me_spec.marcus_line = true
-	var foe := P._attacker(10.0)
-	var ctx := BattleContext.create(CombatantRuntime.from_spec(me_spec, 0), CombatantRuntime.from_spec(foe, 1), RandomNumberGenerator.new())
+	var ctx := H._battle(me_spec, P._attacker(10.0))
 	P._start(ctx)
-	H._advance_to(ctx, 1.5)
-	t.eq(StatMath.to_float(ctx.sides[0].line_store), 3.0, "1 秒：先出剑（没储备），再挨一下储 3")
-	H._advance_to(ctx, 2.5)
+	H._advance_to(ctx, until)
 	var count := 0
 	for e in ctx.log:
 		var ev := e as BattleEvent
 		if ev.name == BattleEvent.DAMAGE and String(ev.payload.get("origin", "")) == Line.ORIGIN:
 			count += 1
-	t.check(count == 1, "2 秒那一剑命中：提前放掉（%d 次）" % count)
-	t.eq(StatMath.to_float(ctx.sides[0].line_store), 3.0, "放完清空；同一秒再挨一下又储 3")
+	return [count, StatMath.to_float(ctx.sides[0].line_store)]
+
+
+static func run_line_early(t: TestCase) -> void:
+	t.begin("MARCUS-02 · 守住阵线：储备没满时，自己下一次武器自主出手命中就提前释放；不是武器的出手不释放")
+	var weapon: Array[StringName] = [&"weapon"]
+	var none: Array[StringName] = []
+	t.eq(_early(weapon, 1.5), [0, 3.0], "1 秒：先出剑（没储备），再挨一下储 3")
+	t.eq(_early(weapon, 2.5), [1, 3.0], "2 秒那一剑命中：放掉 3；同一秒再挨一下又储 3")
+	t.eq(_early(none, 2.5), [0, 6.0], "同样的出手但不是武器：不放，继续储到 6")
+	var ctx := H._battle(H._spec(100.0, []), H._spec(100.0, []))
+	ctx.sides[0].line_on = true
+	ctx.sides[0].line_store = 3 * ONE
+	DamageResolver.deal(ctx, ctx.sides[1], ONE, DamageTypes.PHYSICAL, 0, 3, DamagePacket.Route.ATTACK)
+	t.eq(ctx.sides[0].line_store, 3 * ONE, "没有标自主的攻击（接力的额外发动等）：不放")
 
 
 static func _run_with(cards: Dictionary, character: StringName = &"marcus") -> RunState:

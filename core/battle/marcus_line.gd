@@ -1,5 +1,5 @@
 ## MARCUS-02【守住阵线】（马库斯质变 02P8）：每次实际格挡，把挡下量的 60% 储为反攻；储到此刻有效格挡的 200% 立即自动释放，
-## 或下一次自己的武器攻击命中时提前释放。释放 = 一次等于储备的普通物理攻击（来源编号 0），然后清空。
+## 或下一次自己的武器自主出手命中时提前释放（[member DamagePacket.auto_weapon]，接力等额外发动不算）。释放 = 一次等于储备的普通物理攻击（来源编号 0），然后清空。
 ## 释放不耗耐、不算出手（不发 ITEM_FIRED，所以不算轮击 / 接力），这一下被挡也不会再储（不连锁）。庇护、护甲、闪避不积累。
 ## 每侧每场独立：[member CombatantRuntime.line_on] 由编译带进来，储备只在战斗内。
 extends RefCounted
@@ -22,7 +22,7 @@ static func after_damage(ctx: BattleContext, victim: CombatantRuntime, packet: D
 		if full > 0 and victim.line_store >= full:
 			release(ctx, victim)
 			return
-	if packet.route != DamagePacket.Route.ATTACK or packet.source_uid <= 0 or packet.source_side < 0:
+	if not packet.auto_weapon or packet.route != DamagePacket.Route.ATTACK or packet.source_side < 0:
 		return
 	if victim != null and packet.source_side == victim.side:
 		return
