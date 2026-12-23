@@ -158,10 +158,10 @@ static func run_case_battle(t: TestCase) -> void:
 	# 绷带（2 秒）配匕首（0.6 秒）：没好就错过
 	var g2 := _grid()
 	_put(g2, db, CASE, Vector2i(0, 0))
-	var wrap := _put(g2, db, &"bandage", Vector2i(0, 0))
+	var holder := _put(g2, db, &"bandage", Vector2i(0, 0))
 	var fast := _put(g2, db, &"knife", Vector2i(1, 0))
 	var ctx2 := _fight(g2, 12.0)
-	var heals := _times(ctx2, wrap.uid)
+	var heals := _times(ctx2, holder.uid)
 	var stabs := _times(ctx2, fast.uid)
 	t.check(heals.size() >= 3 and heals.size() < stabs.size(), "绷带 %d 下、匕首 %d 下" % [heals.size(), stabs.size()])
 	t.check(heals[0] >= 1.999, "第一下也要等满自己的冷却（%.2f）" % heals[0])
