@@ -306,7 +306,7 @@ static func costly(make_game: Callable) -> Mod583Run:
 		Mod583Cost.price_edge(r.run, nxt, int(item[1]))
 		var path: Array[int] = [nxt]
 		r.op(String(item[0]), "人为高价边", path, 0, r.hover_text(nxt), func() -> bool: return r.step(nxt))
-	r.notes.append("高价边：脚下与邻点那条路的行动点改 25 / 60 / 1（真实图上改，测试安排）")
+	r.notes.append("高价边：脚下与邻点那条路的行动钟改 25 / 60 / 1（真实图上改，测试安排）")
 	return r
 
 

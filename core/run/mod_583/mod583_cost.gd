@@ -146,7 +146,7 @@ static func compare(p: Dictionary, before: Dictionary, after: Dictionary, events
 			"warn":
 				warns.append(int(e["band"]))
 	var dclock := int(after["clock"]) - int(before["clock"])
-	out.append({"item": "行动点", "kind": "时间", "pred": int(p[ActionPreview.ACTIONS]), "actual": dclock, "ok": int(p[ActionPreview.ACTIONS]) == dclock})
+	out.append({"item": "行动钟", "kind": "时间", "pred": int(p[ActionPreview.ACTIONS]), "actual": dclock, "ok": int(p[ActionPreview.ACTIONS]) == dclock})
 	if int(p[ActionPreview.COUNTDOWN]) >= 0:
 		var dcd := int(after["countdown"]) - int(before["countdown"])
 		out.append({"item": "倒计时", "kind": "时间", "pred": int(p[ActionPreview.COUNTDOWN]), "actual": dcd, "ok": int(p[ActionPreview.COUNTDOWN]) == dcd})
