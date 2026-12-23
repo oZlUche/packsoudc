@@ -195,7 +195,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		if bonus_rules.has(uid):
 			item.rules.append_array(bonus_rules[uid])
 		for pair in attach_pending.get(uid, []):
-			_attach(item, pair[0], pair[1])
+			_attach(item, pair[0], pair[1], int(pair[2]) if pair.size() > 2 else 0)
 		# 175 补充五：道具自己的「造成伤害后施加」简写，也走附加入口（来源是道具自己 → 直接来源，130 的「施加时」听得到）
 		var applies := def.wild_applies if inp.wild else def.applies     # 212：魔兽咬人施加的是 wild_applies
 		if not applies.is_empty():
@@ -339,15 +339,20 @@ static func _apply_scope_to(item: CompiledItem, scope: ScopedMod) -> void:
 ## 108（作者定）：**附加规则的唯一入口** —— 把 [param rule] 挂到宿主 [param item] 上：深拷贝、把 [OnItemFired] 绑成只听宿主、记来源。
 ## 邻接的增益规则（[member AdjacencyProfile.grant_rules]）和按件修饰（[member ScopedMod.rules]，日神附魔）都从这里进。
 ## 挂上去之后它就是宿主的一条规则：以宿主身份跑（`item_stat` 读宿主、伤害来源是宿主 → 直接伤害，106 §八）
-static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName) -> void:
+## PET-01：[param giver] = 邻接里给这条规则的那件（0 = 没有）；写了 [member OnItemFired.from_giver] 的就绑成只听它
+static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName, giver: int = 0) -> void:
 	if item == null or rule == null:
 		return
 	var copy := rule.duplicate(true) as AbilityRule
 	# 挂到单件上的规则里的「有道具出手」绑成只听宿主 —— 否则一件附魔会被全场出手都触发
 	if copy.trigger is OnItemFired:
 		var trig := copy.trigger as OnItemFired
-		trig.include_self = true
-		trig.source_uids = [item.source_uid] as Array[int]
+		if trig.from_giver and giver != 0 and giver != item.source_uid:
+			trig.include_self = false
+			trig.source_uids = [giver] as Array[int]
+		else:
+			trig.include_self = true
+			trig.source_uids = [item.source_uid] as Array[int]
 	item.rules.append(copy)
 	if origin != &"":
 		item.attached.append({"rule_index": item.rules.size() - 1, "origin": origin})
@@ -483,7 +488,7 @@ static func _apply_adjacency(
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
 				for r in profile.grant_rules:     # 108：规则等第 6 步宿主打包好再挂（holder 按 uid 升序，挂的顺序稳定）
 					if r != null:
-						(attach_pending.get_or_add(other, []) as Array).append([r, holder.def.id])
+						(attach_pending.get_or_add(other, []) as Array).append([r, holder.def.id, uid])
 
 		# 受益：点亮几个格，本物品就得几份
 		if not profile.receive_cells.is_empty():
@@ -501,7 +506,7 @@ static func _apply_adjacency(
 					var giver := board.get_item(other)
 					for r in profile.receive_rules:
 						if r != null and giver != null:
-							(attach_pending.get_or_add(uid, []) as Array).append([r, giver.def.id])
+							(attach_pending.get_or_add(uid, []) as Array).append([r, giver.def.id, other])
 	# 148 / 171 供给：装载格上的晶石把自己带的「给宿主的东西」交给宿主。一颗晶石只给一把（[method load_assignments]）；一把一颗一份；用坏了的不给
 	var social := {}
 	for uid in fighters:

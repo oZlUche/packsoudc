@@ -1,0 +1,60 @@
+{
+  "id": "pet_viper_hatchling",
+  "display_name": "小坑蝰",
+  "display_names": {
+    "en": "Viper Hatchling"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "10",
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 2
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "effects": [
+          "@deal_damage",
+          "@apply_status_poison"
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "receive_cells": [
+      [
+        1,
+        0
+      ]
+    ],
+    "receive_filter": [
+      "pet"
+    ],
+    "receive_rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "self_only": true
+        },
+        "cadence": "@always",
+        "effects": [
+          "@apply_status_poison"
+        ]
+      }
+    ]
+  }
+}

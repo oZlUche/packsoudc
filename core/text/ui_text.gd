@@ -2158,6 +2158,7 @@ const TEXT := {
 	"trig.consume_stacks": {"zh": "（消耗这 %d 层）", "en": " (consumes %d)"},
 	"trig.battle_start": {"zh": "开战时", "en": "At battle start"},
 	"trig.self_fired": {"zh": "出手时", "en": "When this item activates"},
+	"trig.partner_fired": {"zh": "伙伴出手时", "en": "When its partner activates"},     # PET-01
 	"trig.opp_fired": {"zh": "对手出手时", "en": "When any opposing item activates"},
 	"trig.opp_tag_fired": {"zh": "对手的%s出手时", "en": "When any opposing %s activates"},
 	"trig.item": {"zh": "道具", "en": "item"},

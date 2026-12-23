@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_15d35"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_hh126"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_utcey"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_g3lix"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_o8agy"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="6_vo0hh"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="7_ubdjr"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_e3lsr"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_qfcth"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="10_4pklm"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="11_1q2l1"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="12_eg20n"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="13_bnqh6"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="14_l3sra"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_2qafd"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="16_nbt7s"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="17_atht4"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="18_1xscv"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="19_ob677"]
+
+[sub_resource type="Resource" id="Resource_4g02j"]
+script = ExtResource("3_utcey")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_k8nia"]
+script = ExtResource("7_ubdjr")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_nj1md"]
+script = ExtResource("8_e3lsr")
+target = 1
+damage_type = &"poison"
+amount = 1.0
+damage_stat = &""
+per_stack = true
+
+[sub_resource type="Resource" id="Resource_pgl0s"]
+script = ExtResource("9_qfcth")
+
+[sub_resource type="Resource" id="Resource_wsbd3"]
+script = ExtResource("2_hh126")
+trigger = SubResource("Resource_pgl0s")
+cadence = SubResource("Resource_k8nia")
+effects = Array[ExtResource("5_o8agy")]([SubResource("Resource_nj1md")])
+
+[sub_resource type="Resource" id="Resource_1pjb1"]
+script = ExtResource("10_4pklm")
+id = &"poison"
+display_name = "中毒"
+display_names = {
+"en": "Poison"
+}
+is_debuff = true
+description = "毒属性持续伤害，可以叠加"
+descriptions = {
+"en": "Toxin damage over time. Stacks."
+}
+rules = Array[ExtResource("2_hh126")]([SubResource("Resource_wsbd3")])
+element = &"poison"
+
+[sub_resource type="Resource" id="Resource_skw1s"]
+script = ExtResource("11_1q2l1")
+buff = SubResource("Resource_1pjb1")
+metadata/part_ref = &"apply_status_poison"
+
+[sub_resource type="Resource" id="Resource_h24ue"]
+script = ExtResource("12_eg20n")
+self_only = true
+
+[sub_resource type="Resource" id="Resource_65duj"]
+script = ExtResource("2_hh126")
+trigger = SubResource("Resource_h24ue")
+cadence = SubResource("Resource_4g02j")
+effects = Array[ExtResource("5_o8agy")]([SubResource("Resource_skw1s")])
+
+[sub_resource type="Resource" id="Resource_uqpyq"]
+script = ExtResource("13_bnqh6")
+receive_cells = Array[Vector2i]([Vector2i(1, 0)])
+receive_filter = Array[StringName]([&"pet"])
+receive_rules = Array[ExtResource("2_hh126")]([SubResource("Resource_65duj")])
+
+[sub_resource type="Resource" id="Resource_ruh2b"]
+script = ExtResource("7_ubdjr")
+
+[sub_resource type="Resource" id="Resource_gx6o6"]
+script = ExtResource("8_e3lsr")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_fymiv"]
+script = ExtResource("7_ubdjr")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_3bwvn"]
+script = ExtResource("8_e3lsr")
+target = 1
+damage_type = &"poison"
+amount = 1.0
+damage_stat = &""
+per_stack = true
+
+[sub_resource type="Resource" id="Resource_5h6if"]
+script = ExtResource("9_qfcth")
+
+[sub_resource type="Resource" id="Resource_ldn66"]
+script = ExtResource("2_hh126")
+trigger = SubResource("Resource_5h6if")
+cadence = SubResource("Resource_fymiv")
+effects = Array[ExtResource("5_o8agy")]([SubResource("Resource_3bwvn")])
+
+[sub_resource type="Resource" id="Resource_w7ryc"]
+script = ExtResource("10_4pklm")
+id = &"poison"
+display_name = "中毒"
+display_names = {
+"en": "Poison"
+}
+is_debuff = true
+description = "毒属性持续伤害，可以叠加"
+descriptions = {
+"en": "Toxin damage over time. Stacks."
+}
+rules = Array[ExtResource("2_hh126")]([SubResource("Resource_ldn66")])
+element = &"poison"
+
+[sub_resource type="Resource" id="Resource_uhu3v"]
+script = ExtResource("11_1q2l1")
+buff = SubResource("Resource_w7ryc")
+metadata/part_ref = &"apply_status_poison"
+
+[sub_resource type="Resource" id="Resource_iqgut"]
+script = ExtResource("9_qfcth")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_xo485"]
+script = ExtResource("2_hh126")
+trigger = SubResource("Resource_iqgut")
+cadence = SubResource("Resource_ruh2b")
+effects = Array[ExtResource("5_o8agy")]([SubResource("Resource_gx6o6"), SubResource("Resource_uhu3v")])
+
+[sub_resource type="Resource" id="Resource_gqqwt"]
+script = ExtResource("15_2qafd")
+base_stats = {
+"damage": 2
+}
+rules = Array[ExtResource("2_hh126")]([SubResource("Resource_xo485")])
+
+[sub_resource type="Resource" id="Resource_46ig0"]
+script = ExtResource("19_ob677")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("18_1xscv")
+id = &"pet_viper_hatchling"
+display_name = "小坑蝰"
+display_names = {
+"en": "Viper Hatchling"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_46ig0")
+rarity = 1
+tags = Array[StringName]([&"pet"])
+material = "flesh"
+combat = SubResource("Resource_gqqwt")
+adjacency = SubResource("Resource_uqpyq")

@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_fr6cb"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_ihcu2"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_30y24"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_s80wl"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="5_hgyce"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_vkl5s"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="7_3n8vr"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="8_knk0e"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="9_hgn3a"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="10_27o0k"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_uxx73"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_f5s83"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_c2ldt"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_k6qv7"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_34fvm"]
+
+[sub_resource type="Resource" id="Resource_7sscx"]
+script = ExtResource("3_30y24")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_de1x4"]
+script = ExtResource("5_hgyce")
+
+[sub_resource type="Resource" id="Resource_51yef"]
+script = ExtResource("7_3n8vr")
+damage_type = &"lightning"
+
+[sub_resource type="Resource" id="Resource_dc7be"]
+script = ExtResource("8_knk0e")
+from_giver = true
+auto_only = true
+
+[sub_resource type="Resource" id="Resource_skj4a"]
+script = ExtResource("2_ihcu2")
+trigger = SubResource("Resource_dc7be")
+cadence = SubResource("Resource_7sscx")
+costs = Array[ExtResource("4_s80wl")]([SubResource("Resource_de1x4")])
+effects = Array[ExtResource("6_vkl5s")]([SubResource("Resource_51yef")])
+
+[sub_resource type="Resource" id="Resource_uvxpx"]
+script = ExtResource("9_hgn3a")
+receive_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(0, 1)])
+receive_filter = Array[StringName]([&"pet"])
+receive_rules = Array[ExtResource("2_ihcu2")]([SubResource("Resource_skj4a")])
+
+[sub_resource type="Resource" id="Resource_nurtg"]
+script = ExtResource("11_uxx73")
+base_stats = {
+"damage": 3
+}
+
+[sub_resource type="Resource" id="Resource_5x8yk"]
+script = ExtResource("15_34fvm")
+
+[resource]
+script = ExtResource("14_k6qv7")
+id = &"pet_vulture_chick"
+display_name = "雏鹫"
+display_names = {
+"en": "Vulture Chick"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_5x8yk")
+rarity = 1
+tags = Array[StringName]([&"pet"])
+material = "flesh"
+combat = SubResource("Resource_nurtg")
+adjacency = SubResource("Resource_uvxpx")
