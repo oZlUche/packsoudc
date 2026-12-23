@@ -1690,6 +1690,95 @@
       "qual": false,
       "max": 0,
       "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+    },
+    "card_collector_opening": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 95,
+      "role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。"
+    },
+    "card_collector_catalog": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 1,
+      "weight": 85,
+      "after": "card_collector_opening",
+      "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。"
+    },
+    "card_gambler_raise": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 1,
+      "when": "gambler_raise",
+      "role_text": "从下一手起，每手最多押3点体力、3件道具，金币上限变为最初的2倍。可以押蓝色道具，每手1件。"
+    },
+    "card_gambler_high": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 1,
+      "when": "gambler_high",
+      "role_text": "从下一手起，每手最多押4点体力、4件道具，金币上限变为最初的3倍多。每手最多押2件蓝色道具，其中1件可以换成紫色。本趟最多赢得1件紫色道具。"
+    },
+    "card_tamer_litter": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 0,
+      "role_text": "互相占住伙伴格的两只宠物，直接伤害各加百分之十。可以重复选择。"
+    },
+    "card_tamer_whistle": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "所有宠物首次出手提前零点四秒，最早为开战时。最多三次。"
+    },
+    "card_tamer_fed": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 0,
+      "role_text": "本趟每带走一只幼崽，所有宠物直接伤害加百分之四。选牌前带走的也算。可以重复选择。"
+    },
+    "card_tamer_cage": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 1,
+      "role_text": "兽栏外的宠物计重减少一半。"
+    },
+    "card_tamer_lead": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": true,
+      "max": 0,
+      "role_text": "棋盘上位置最高的宠物是头狼，同高取靠左的一只。它每次自主出手，其余宠物的冷却各推进自身间隔的百分之十。"
+    },
+    "card_tamer_lone": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": true,
+      "max": 0,
+      "role_text": "棋盘上只有一只宠物时，它的直接伤害变为三倍，并视为自己的伙伴格已被占住。"
+    },
+    "card_tamer_mixed": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": true,
+      "max": 0,
+      "role_text": "伙伴格也认武器。宠物按自己的配合效果生效，武器当作那只伙伴。"
+    },
+    "card_tamer_both": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": true,
+      "max": 0,
+      "role_text": "带走幼崽以后，仍可从这场的战利品里拿走一件。"
     }
   }
 }

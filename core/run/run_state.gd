@@ -11,6 +11,7 @@ class_name RunState
 extends RefCounted
 
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
 ## 存档从第一天就写版本号（7.2）
 const SAVE_VERSION := 9
@@ -167,6 +168,8 @@ var mod08: Dictionary = Mod08ItemKeys.snapshot({})
 var mod09: Mod09Config = Mod09Config.from({})
 ## MOD-10：每场胜利的进度事件号（回放、统计只写一次），随本局存档
 var mod09_ledger: Mod09Ledger = Mod09Ledger.new()
+## MOD-186（接 MOD-175）：本局的战斗场次账：真实打完一场确认一个序号，同一结果重报沿用原号；随本局存档（与 [member mod09_ledger] 同次写）
+var battle_order: Mod175Order = null
 ## MOD-10：存档里关着、这次续玩开着的物品键（生长从当前位置重建追踪，不补算停用期间的离板清零）
 var mod08_resuming: Array[String] = []
 ## 101：要离开当前这个点了（走一步 / 被事件挪走，**在真正动之前**发）。模块订阅它做「走开就……」的事 ——
@@ -306,6 +309,8 @@ var phase: int = Phase.PICK_SPAWN
 var end_reason: StringName = &""
 ## 087：核心点的 BOSS 打倒了（作者定：收完战利品直接撤离结算，[method extract_after_boss]）。跟存档
 var boss_cleared: bool = false
+## ROLE-MERCHANT-01：行商付钱与首领谈判过关（[MerchantRoute]）。同样开下一张主图、直接撤离；不算击杀、不发首领掉落与券、不推进难度。跟存档，没有不写键
+var core_negotiated: bool = false
 ## 等着拾取的容器（尸体 / 搜索收获）；null = 没有
 var pending_loot: GridInventory = null
 ## 173：读档时的修复报告（[RunSave.from_text] 给的；模块安置放不回原位的道具也记在这里）。null = 不记
@@ -357,6 +362,8 @@ static func start(
 	s.build_sample = p_chapter.build_sample
 	s.build_sample_version = ItemAffixes.RULES_VERSION if s.build_sample else 0
 	s.items = p_items
+	if p_items != null:
+		p_items.set_local(p_chapter.local_items)     # HOUR-ITEM-01：这一章的特产进随机来源（别的章开局会盖掉）
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s.map_scale = p_scale
@@ -490,6 +497,7 @@ func pick_spawn(id: int) -> bool:
 		GuardianRack.choose(self)
 		ClockVentStation.choose(self)
 		MagusLamp.choose(self)
+		MerchantRoute.offer(self)     # ROLE-MERCHANT-01：行商在废墟的第一张运输单
 		if store_enabled:
 			locked_store = LockedStore.offer(self)
 		guardian_original = {}
@@ -840,10 +848,10 @@ func try_extract() -> bool:
 
 ## 087（作者定）：BOSS 倒下之后直接撤离结算 —— 不看站在哪、不付费。没打倒 BOSS / 已经结束返回 false
 func extract_after_boss() -> bool:
-	if not boss_cleared or is_over():
+	if not (boss_cleared or core_negotiated) or is_over():
 		return false
 	_abandon_sessions()
-	_set_phase(Phase.EXTRACTED, &"boss")
+	_set_phase(Phase.EXTRACTED, &"negotiated" if core_negotiated and not boss_cleared else &"boss")
 	return true
 
 
@@ -935,6 +943,10 @@ func buff_context() -> RunContext:
 					"percent": -5 * layers,
 					"multiply": true,
 				})
+	if character_id == TamerTame.CHARACTER:
+		var cage := TamerCards.weight_rule(self)     # TAMER-02【轻笼】：兽栏外的宠物计重减半
+		if not cage.is_empty():
+			ctx.weight_pct.append(cage)
 	return ctx
 
 
@@ -1578,6 +1590,14 @@ func take_loot(uid: int) -> bool:
 func take_all_loot() -> int:
 	if pending_loot == null:
 		return 0
+	if TamerTame.both_open(self):     # TAMER-02【两手都要】：全拿也只拿一件（第一件）
+		var left := TamerTame.both_left(self)
+		if left.is_empty():
+			discard_loot()
+			return 0
+		var one := InventoryService.transfer_auto(pending_loot, left[0], storage)
+		discard_loot()
+		return 1 if one else 0
 	var bundled := 0
 	if character_id == &"scavenger":
 		for it: ItemInstance in pending_loot.items().duplicate():
@@ -1682,6 +1702,7 @@ func _offer_loot(container: GridInventory, fresh: bool = true) -> void:
 			InventoryService.transfer_all(container, merged)
 		container = merged
 	pending_loot = container
+	TamerTame.watch(self)     # TAMER-02【两手都要】：换了容器也盯着
 	loot_pending.emit(container)
 
 
@@ -2056,7 +2077,8 @@ func _wire_events() -> void:
 			var player: CombatantSpec = events.last_battle.get("player")
 			if not preload("res://core/run/scrap_ammo.gd").settle(self, player, r.fired):
 				push_error("投射材料清单与战前不符，未扣除物品")
-		_tally_battle(won)
+		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
+			_tally_battle(won)
 		if character_id == GamblerTable.CHARACTER:
 			GamblerTable.on_battle(self, r)
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
@@ -2091,6 +2113,7 @@ func _wire_events() -> void:
 		else:
 			_offer_loot(corpse))
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
+	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): PrivateShop.after_battle(self))     # COLLECTOR-03 护卫只管一战
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
 			# 290：桌上退回的东西回自己的棋盘、放不下到地上
@@ -2115,7 +2138,8 @@ func _wire_events() -> void:
 	travel.on_node_event = _on_arrive
 	travel.entering.connect(_role_arrival)
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
-	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))     # MOD-276：进了点 = 落位，揭示这一圈
+	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
+	travel.moved.connect(func(i: MoveIntent, _first: bool): MerchantRoute.on_moved(self, i.to_id))     # ROLE-MERCHANT-01：交货 / 货没了     # MOD-276：进了点 = 落位，揭示这一圈
 	# 082：技能与信力
 	_ensure_skills()
 	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
@@ -2469,6 +2493,7 @@ func to_dict() -> Dictionary:
 		"mod08": mod08.duplicate(true),     # MOD-10：物品构筑开关快照
 		"mod09": mod09.to_dict(),     # MOD-10：进度与辅助开关快照
 		"mod09_ledger": mod09_ledger.to_dict(),     # MOD-10：本局已写过回放与统计的胜利事件号
+		"mod175_order": battle_order.to_dict() if battle_order != null else {},     # MOD-186：场次序号（跨进程重试复用）
 		"mod06": module_inputs.get(Mod06Run.INPUT, {}),     # MOD-07：地图开关这一趟的快照（建图时冻结）
 		"ground_kept": ground_kept.to_dict() if ground_kept != null and not ground_kept.nodes.is_empty() else {},
 		"module_skipped": _saved_skips(),
@@ -2530,6 +2555,8 @@ func to_dict() -> Dictionary:
 		out["found_ids"] = found_ids.keys()     # P05-3 蓝档：没有不写键
 	if not found_marks.is_empty():
 		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
+	if core_negotiated:
+		out["core_negotiated"] = true     # ROLE-MERCHANT-01
 	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
 		out["star_core"] = star_core.to_dict()
 	if not p06_bags.is_empty():
@@ -2742,6 +2769,8 @@ static func from_dict(
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}
 	s.items = p_items
+	if p_items != null:
+		p_items.set_local(p_chapter.local_items if p_chapter != null else [])     # HOUR-ITEM-01：读档同开局
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s._resolve_rules()
@@ -2750,6 +2779,7 @@ static func from_dict(
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号
+	PrivateShop.reserve_uids(d.get("exhibit", {}) if d.get("exhibit", {}) is Dictionary else {})     # COLLECTOR-03 随行商人的棋盘跟着存档
 	s.travel = MapTravel.from_dict(d.get("travel", {}), s.map)
 	HourglassStation.sanitize(s)
 	if s.hourglass_station_node >= 0 and s.hourglass_station_node == s.travel.current_id:
@@ -2794,6 +2824,8 @@ static func from_dict(
 		s.mod09 = Mod09Config.from_dict(d.mod09)
 	if d.get("mod09_ledger") is Dictionary:
 		s.mod09_ledger = Mod09Ledger.from_dict(d.mod09_ledger)
+	if d.get("mod175_order") is Dictionary and not (d.mod175_order as Dictionary).is_empty():
+		s.battle_order = Mod175Order.from_dict(d.mod175_order)     # MOD-186：旧档没有 = 下一场开账（开账前的旧收据只留着，不补认）
 	if d.get("ground_kept") is Dictionary and not (d.ground_kept as Dictionary).is_empty():
 		s.ground_kept = NodeStorageModule.new()
 		s.ground_kept._run = s
@@ -2864,15 +2896,17 @@ static func from_dict(
 		var rc = pr.get("content", {})
 		s.events.pending_ransom = {"node": int(pr["node"]), "type": String(pr.get("type", "battle")),
 			"content": (rc as Dictionary).duplicate(true) if rc is Dictionary else {}, "cost": int(pr.get("cost", 1)), "price": int(pr.get("price", 0))}
-	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
-		for held in [s.events.pending_battle, s.events.pending_ransom]:
-			if (held as Dictionary).get("content", null) is Dictionary:
-				rescale_content(held["content"])
+	if pr is Dictionary and not s.events.pending_ransom.is_empty():
+		# 修复线 12-16：战败原因与合并的第二笔新档老档都读（原先缩进在下面的旧档换算里，新档读回来就丢了）
 		if pr.has("defeat"):
 			s.events.pending_ransom["defeat"] = String(pr["defeat"])
 		var more = pr.get("more", [])
 		if more is Array and not (more as Array).is_empty():
 			s.events.pending_ransom["more"] = (more as Array).map(func(m) -> Dictionary: return {"type": String(m.get("type", "")), "cost": int(m.get("cost", 1))})
+	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
+		for held in [s.events.pending_battle, s.events.pending_ransom]:
+			if (held as Dictionary).get("content", null) is Dictionary:
+				rescale_content(held["content"])
 	for key in d.get("tally", {}):
 		s.tally[String(key)] = int((d["tally"] as Dictionary)[key])
 	for id in d.get("searched_nodes", []):
@@ -2888,6 +2922,7 @@ static func from_dict(
 		s.pending_loot.loose_cells = s.pending_loot.requires_bag     # 12-10：老档里的尸体容器也按新规则（空格能放）
 		for inst in lost_loot:
 			s.rehome(inst, s.pending_loot, "pending_loot")
+		TamerTame.watch(s)     # TAMER-02【两手都要】：读档后接着盯
 	var haul = ev.get("search_haul", null)
 	if haul is Dictionary:
 		var lost_haul: Array = []
@@ -2898,6 +2933,7 @@ static func from_dict(
 	s.phase = int(d.get("phase", Phase.PICK_SPAWN))
 	s.end_reason = StringName(String(d.get("end_reason", "")))
 	s.boss_cleared = bool(d.get("boss_cleared", false))
+	s.core_negotiated = d.get("core_negotiated", false) is bool and bool(d.get("core_negotiated", false))     # ROLE-MERCHANT-01
 	CoreRewards.restore(s, d.get("core_reward"))
 	# 101：模块（本体那一层）现在就装上，读回来的一局立刻能用；难度机制要等持有方按 id 找回难度，
 	# 它会再调一次 install_modules（模块幂等）
@@ -2965,6 +3001,23 @@ static func from_dict(
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
+
+
+const TALLY_TAG := ":tally"
+
+
+## MOD-186：这一场的场次序号（{seq, fresh, key}）。同一个结果对象再问沿用原号（谁先问都一样）；序号随局存档。
+## 点、步数、种子、battle_id 只作旁证：同一步里猎手拦截再接精英是两场、两个号
+func battle_seq(node: MapNode, result: BattleResult, won: bool) -> Dictionary:
+	if battle_order == null or battle_order.run_id != run_id:
+		battle_order = Mod175Order.begin(self)
+	var lb := events.last_battle if events != null else {}
+	var bid := String(lb.get("battle_id", ""))
+	var info := {"step": travel.history.size() if travel != null else 0, "node": node.id if node != null else -1,
+		"seed": Mod175Desk.seed_of(node, bid), "battle_id": bid, "won": won, "kind": "smite" if bool(lb.get("smite", false)) else "fight"}
+	var out := battle_order.confirm(result, info)
+	out["key"] = Mod175Order.key_of(run_id, int(out["seq"]))
+	return out
 
 
 ## 打完一场记一笔；224：赢了按这一场的点类型再记其中精英 / 首领（last_battle 在发信号前记好）

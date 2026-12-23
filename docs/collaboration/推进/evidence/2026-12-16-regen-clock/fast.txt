@@ -1,0 +1,31 @@
+# 快速档全量（bash tools/test.sh），fix/regen-clock，基线 main 6fdc22b27
+失败  4 / 59861 项断言未通过，另有 0 项未覆盖
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 都在字集里；缺：奶 res://tools/field_kit/alchemy.gd、酪 res://tools/field_kit/alchemy.gd、俯 res://tools/field_kit/alchemy.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 思源宋体 Medium 汉字齐；缺：奶 res://tools/field_kit/alchemy.gd、酪 res://tools/field_kit/alchemy.gd、俯 res://tools/field_kit/alchemy.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 思源宋体 Black 汉字齐；缺：奶 res://tools/field_kit/alchemy.gd、酪 res://tools/field_kit/alchemy.gd、俯 res://tools/field_kit/alchemy.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 内容校验那一条也是空的
+SCRIPT ERROR 数量 0
+  ✗ 168 字体：「奶 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：「酪 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：「俯 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「奶 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「酪 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「俯 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+!! GDScript 静态警告不是 0，判为失败
+共 11 条
+   11  INTEGER_DIVISION
+res://tools/field_kit/alchemy.gd:77  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:21  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:24  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake.gd:45  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_alchemy.gd:30  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:19  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:20  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:22  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_angles.gd:41  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/bake_rings.gd:31  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+res://tools/field_kit/rings.gd:90  INTEGER_DIVISION  Integer division. Decimal part will be discarded.
+EXIT=1
+EXIT=1
+
+说明：4 条失败全是 168 字体（tools/field_kit/alchemy.gd 的 奶/酪/俯，main 上已有），11 条告警全是 tools/field_kit 的 INTEGER_DIVISION（main 上已有，#1364）；与本修复无关。

@@ -126,6 +126,8 @@ class _Narration:
 	var _react: Dictionary = {}
 	## 472：正在写的这一行是什么类型（[method _event] 按事件先定，跳伤等再改）
 	var kind := "mech"
+	## 408：这一刻收式挂在哪把武器上（「side:uid」）：它这一下写出的第一行行首标【收式】
+	var _finish_due := {}
 
 	func run() -> void:
 		_pair_inverted()
@@ -137,6 +139,7 @@ class _Narration:
 				_fired = {}
 				_last = {}
 				_react = {}
+				_finish_due = {}
 			_event(i, e)
 
 	func _pair_inverted() -> void:
@@ -208,6 +211,8 @@ class _Narration:
 					var vent_line: String = _clock_vent(e)
 					if vent_line != "":
 						_alone(i, e, vent_line)
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == SkillMomentum.FINISH_KEY:
+					_finish_due["%d:%d" % [e.side, e.get_int(&"uid")]] = true     # 408（作者 12-12）：收式那一击 —— 这把武器这一下的第一行前面标出来（事件可能排在出手之前）
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
@@ -449,6 +454,10 @@ class _Narration:
 			g["id"] = _groups
 			_groups += 1
 		g["lines"] = int(g["lines"]) + 1
+		var fk := "%d:%d" % [int(g["side"]), int(g["uid"])]
+		if not more and int(g["uid"]) > 0 and _finish_due.has(fk):
+			_finish_due.erase(fk)
+			body = "[b]%s[/b]" % _paint(UiText.t("log.finish"), "faith") + body
 		out.append(line(i, e.time, int(g["side"]), g, (UiText.t("log.indent") if more else "") + body))
 
 	## [param stamped] 假 = 不写行首的时刻（末行战报自己带秒数）

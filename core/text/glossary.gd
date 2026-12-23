@@ -372,7 +372,8 @@ static func est_width(text: String, size: int = BODY_SIZE) -> float:
 	var plain := strip_bbcode(text)
 	var w := 4.0 if plain != "" else 0.0     # 留一点余量，估短了会折出单独一个字
 	for i in plain.length():
-		w += float(size) if plain.unicode_at(i) >= 0x2E80 else float(size) * 0.6
+		var c := plain.unicode_at(i)
+		w += float(size) if c >= 0x2E80 or c == 0xD7 else float(size) * 0.6     # ×（U+00D7）在中文字体里是全宽
 	return w
 
 
@@ -621,6 +622,8 @@ static func _scheduled(rule: AbilityRule) -> bool:
 
 ## 145：节奏那半句。自发的「每 N 秒」，别的扳机带冷却「每 N 秒最多一次」，没冷却为空
 static func cadence_text(rule: AbilityRule) -> String:
+	if rule.cadence is EveryNthFire:
+		return (rule.cadence as EveryNthFire).describe()     # HOUR-ITEM-01
 	var cd := rule.cadence as CooldownCadence
 	if cd == null:
 		return ""

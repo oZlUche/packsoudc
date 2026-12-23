@@ -11,6 +11,9 @@ extends RefCounted
 
 const CHARACTER := &"tamer"
 const KEY := "tamer_tame"
+## TAMER-02【两手都要】：驯了以后这一场的战利品还能拿一件。`map.layout_meta[BOTH_KEY] = {"uids"}`（随地图存读）；拿走一件就把其余的清掉、账删掉
+const BOTH_KEY := "tamer_both"
+const WATCH_META := &"tamer_both_watch"
 ## meta.flags 里记「打赢过这种野兽」的键前缀（flags 是字符串 → 数）
 const BEATEN := "beast_beaten:"
 const UNLOCK_KINDS := 3
@@ -106,9 +109,14 @@ static func tame(run: RunState) -> ItemInstance:
 	inst.set_quality(quality_for(run, rec))
 	if not run.storage.insert(inst):
 		return null
-	for uid in rec.get("uids", []):
-		run.pending_loot.remove(int(uid))
+	var both := preload("res://core/run/role_rules.gd").rank(run, "both") > 0
+	if both and not (rec.get("uids", []) as Array).is_empty():
+		run.map.layout_meta[BOTH_KEY] = {"uids": (rec.get("uids", []) as Array).duplicate()}     # TAMER-02：战利品留着，只能再拿一件
+	else:
+		for uid in rec.get("uids", []):
+			run.pending_loot.remove(int(uid))
 	run.map.layout_meta.erase(KEY)
+	watch(run)
 	run.record_source(inst, "tame")
 	var lv := LevelModule.of(run)
 	if lv != null:
@@ -116,10 +124,65 @@ static func tame(run: RunState) -> ItemInstance:
 	return inst
 
 
-## 战利品屏收了：这一场的「带走幼崽」作废
+## 战利品屏收了：这一场的「带走幼崽」「两手都要」都作废
 static func forget(run: RunState) -> void:
 	if run != null and run.map != null:
 		run.map.layout_meta.erase(KEY)
+		run.map.layout_meta.erase(BOTH_KEY)
+
+
+#region 两手都要（TAMER-02）
+## 还能从这一场的战利品里再拿一件
+static func both_open(run: RunState) -> bool:
+	return run != null and run.map != null and run.pending_loot != null and run.map.layout_meta.has(BOTH_KEY)
+
+
+## 还在待拾取里、可以拿的那几件 uid
+static func both_left(run: RunState) -> Array[int]:
+	var out: Array[int] = []
+	if not both_open(run):
+		return out
+	for u in (run.map.layout_meta[BOTH_KEY] as Dictionary).get("uids", []):
+		if run.pending_loot.has_item(int(u)):
+			out.append(int(u))
+	return out
+
+
+## 盯住待拾取（驯了以后、读档后、待拾取换了容器后都调一次）
+static func watch(run: RunState) -> void:
+	if not both_open(run) or run.pending_loot.has_meta(WATCH_META):
+		return
+	run.pending_loot.set_meta(WATCH_META, true)
+	var loot := run.pending_loot
+	loot.changed.connect(func() -> void:
+		if run.pending_loot == loot:
+			settle(run))
+
+
+## 待拾取变了：有一件被拿到背包或地上 = 用掉了这一次，其余的清掉，先弹获得提示
+static func settle(run: RunState) -> void:
+	if not both_open(run):
+		return
+	var rec: Dictionary = run.map.layout_meta[BOTH_KEY]
+	var took := -1
+	for u in rec.get("uids", []):
+		var uid := int(u)
+		if run.pending_loot.has_item(uid):
+			continue
+		if (run.board != null and run.board.has_item(uid)) or (run.storage != null and run.storage.has_item(uid)):
+			took = uid
+			break
+	if took < 0:
+		return
+	run.map.layout_meta.erase(BOTH_KEY)
+	for u in rec.get("uids", []):
+		if int(u) != took and run.pending_loot.has_item(int(u)):
+			run.pending_loot.remove(int(u))
+	var inst: ItemInstance = run.board.get_item(took) if run.board.has_item(took) else run.storage.get_item(took)
+	var lv := LevelModule.of(run)
+	if lv != null and inst != null:
+		lv.note_gift(inst, run.storage.has_item(took))
+#endregion
 
 
 #region 解锁
@@ -133,7 +196,7 @@ static func note_win(meta: MetaState, enemies: EnemyDatabase, enemy: StringName)
 	meta.flags[BEATEN + String(enemy)] = 1
 
 
-## 打赢过的野兽（记录 ∪ 图鉴补算），id 升序
+## 打赢过的野兽（记录 + 图鉴补算），id 升序
 static func beaten(meta: MetaState, enemies: EnemyDatabase) -> Array[String]:
 	var out: Array[String] = []
 	if meta == null:
