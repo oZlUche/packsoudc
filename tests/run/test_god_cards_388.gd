@@ -464,7 +464,7 @@ static func run_convert_faith(t: TestCase) -> void:
 
 
 static func run_skill_cards(t: TestCase) -> void:
-	t.begin("396 第 B 批 · 技巧之神的牌：31 张进牌池（11 质变 + 11 升级 + 9 基础），拿了几张就把数填进连击；背包里没武器有【拳头】；一气呵成留层数到下一场；万神院先不开放")
+	t.begin("396 第 B 批 · 技巧之神的牌：33 张进牌池（12 质变 + 12 升级 + 9 基础），拿了几张就把数填进连击；背包里没武器有【拳头】；一气呵成留层数到下一场；万神院先不开放")
 	var run := _start(53, &"skill")
 	var lv := LevelModule.of(run)
 	if lv == null or run.active_faith_id() != &"skill":
@@ -479,7 +479,7 @@ static func run_skill_cards(t: TestCase) -> void:
 				quals += 1
 			else:
 				bases += 1
-	t.eq(quals, 22, "质变 11 张 + 升级 11 张")
+	t.eq(quals, 24, "质变 12 张 + 升级 12 张（SKILL-HUNDRED-01 加百器成招）")
 	t.eq(bases, 14, "基础牌 7 张 + 拳头牌 4 张 + 专属牌 3 张（作者 11-26：回气、气血、收式）")
 	t.check(lv.has_qual_pool(), "开局质变位出技巧之神的牌")
 	t.check(Pantheon.temple_ready(&"skill"), "万神院：技巧之神的神殿可以解锁")

@@ -463,11 +463,12 @@ func toggle_hundred() -> void:
 	_seat_hundred()
 
 
+## 靠中缝右边放：自己的棋盘露着，挪东西时六招跟着变
 func _seat_hundred() -> void:
 	if _hundred_box == null or _hundred == null:
 		return
 	var key := _hundred.get_global_rect()
-	var at := Vector2(key.get_center().x - _hundred_box.size.x / 2.0, key.position.y - _hundred_box.size.y - 8.0)
+	var at := Vector2(get_global_rect().get_center().x + 24.0, key.position.y - _hundred_box.size.y - 8.0)
 	_hundred_box.global_position = Vector2(clampf(at.x, 8.0, maxf(8.0, size.x - _hundred_box.size.x - 8.0)), maxf(8.0, at.y))
 
 

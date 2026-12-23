@@ -787,7 +787,6 @@ func _draw_god_bases(n: int, avoid: Array[String]) -> Array[String]:
 
 ## 按权重挑一张的下标
 func _weighted(left: Array[String], rng: RandomNumberGenerator) -> int:
-	var r := rules()
 	var total := 0.0
 	for cid in left:
 		total += _weight_now(StringName(cid))

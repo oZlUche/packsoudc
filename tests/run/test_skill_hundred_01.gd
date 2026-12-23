@@ -295,3 +295,57 @@ static func run_box(t: TestCase) -> void:
 	t.eq(box.rows.size(), 0, "收手：不列")
 	box.free()
 	run.dispose()
+
+
+static func frame_prebattle(t: TestCase, root: Window) -> void:
+	t.begin("百器 · 真的战前屏：有键，点开小窗，换快慢后键上的字跟着变；没有武器也不提醒空手")
+	const Setup := preload("res://tests/ui/test_setup_180.gd")
+	const Support := preload("res://tests/run/flow_support.gd")
+	const PREFIX := "skill_hundred_01"
+	var game: Variant = Setup._game(root, PREFIX)
+	var flow: GameFlow = game.flow
+	var setup: Variant = game.base()
+	setup.show_page(1)
+	setup.choose_preset(-1)
+	setup.show_page(2)
+	setup.set_run_seed(7)
+	var pv: MapPreview = setup.preview()
+	pv.size = Vector2(640, 600)
+	pv.finish()
+	setup.pick_spawn(pv.entry_ids()[0])
+	setup.close_hint()
+	t.check(Support.depart(setup), "出发")
+	var run := flow.run
+	run.selected_faith = &"skill"
+	LevelModule.of(run).taken[CARD] = 1
+	for id in ["bandage", "brass_gear", "ale"]:
+		TestSupport.put(run.board, run.items.get_def(StringName(String(id))))
+	var map: Variant = game.base()
+	if map.has_method("rules_open") and map.rules_open():
+		map.close_rules()
+	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
+	var target := -1
+	for nid in dist:
+		if run.map.get_node(int(nid)).type in [&"battle", &"elite"] and int(nid) != run.travel.current_id and (target < 0 or int(dist[nid]) < int(dist[target])):
+			target = int(nid)
+	t.check(target >= 0 and Support.walk_to(flow, target, GameFlow.Screen.PREBATTLE), "走到一个战斗点")
+	var pre: Variant = load("res://ui/game/prebattle_screen.gd").new()
+	pre.flow = flow
+	pre.font = UiPalette.cjk_font()
+	pre.screen = GameFlow.Screen.PREBATTLE
+	root.add_child(pre)
+	pre.open(flow.last_payload)
+	if pre._hundred == null:
+		t.check(false, "战前屏上有【百器】键")
+	else:
+		t.eq(pre._hundred.text, "百器 常速", "键上写着快慢")
+		t.check(not pre.unarmed(), "有百器：不算空手")
+		pre.toggle_hundred()
+		t.check(pre._hundred_box != null and pre._hundred_box.rows.size() == HundredBox.SHOWN, "小窗列出六招")
+		pre._hundred_box.set_mode(&"slow")
+		t.eq(pre._hundred.text, "百器 慢打", "键上的字跟着变")
+		pre.toggle_hundred()
+		t.check(pre._hundred_box == null, "再点一下收起")
+	pre.queue_free()
+	game.queue_free()
+	Support.cleanup(PREFIX)

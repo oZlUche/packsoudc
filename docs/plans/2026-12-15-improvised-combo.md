@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [SKILL-HUNDRED-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#skill-hundred-01) | 基础牌、升级、招式表、临场三式 | claude-3 | `collab/skill-hundred-01-r1` | 已接手，施工中 |
+> | [SKILL-HUNDRED-01](../collaboration/推进/发布/2026-12-23-内容第十三批.md#skill-hundred-01) | 基础牌、升级、招式表、临场三式 | claude-3 | `collab/skill-hundred-01-r1` | 已接手，待合并 |
 > | [SKILL-HUNDRED-02](../collaboration/推进/发布/2026-12-23-内容第十三批.md#skill-hundred-02) | 杂耍、重手、收势 | claude-3 | `collab/skill-hundred-02-r1` | 已指定，待开工 |
 >
 > 未接：自然领悟「借物换手」、营地练习。
