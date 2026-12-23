@@ -21,6 +21,22 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 25
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "随队工匠",
+"names": {
+"en": "Company Artificer"
+},
+"text": "借一只占 {cells} 格的工具箱。途中能把同种材料最多 {max} 件压成一件货捆，重量不变，带出去才能拆开。",
+"texts": {
+"en": "Borrow a {cells}-cell toolbox. On the way, pack up to {max} of the same material into a bundle. Same weight, opens only once you extract."
+},
+"trial": 10
+}
+}, {
 "effect": "share_order",
 "id": "share_order",
 "kind": "open",

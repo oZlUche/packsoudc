@@ -21,6 +21,22 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 25
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "标本研究",
+"names": {
+"en": "Specimen Study"
+},
+"text": "借一只占 {cells} 格的封盒。途中得到的火焰、冰霜或闪电晶石能封进 {count} 枚，带出去后留着它，或换成另一系的晶石。",
+"texts": {
+"en": "Borrow a {cells}-cell case. Seal {count} lesser fire, frost or lightning crystal found on the run, then extract to keep it or swap its element."
+},
+"trial": 10
+}
+}, {
 "effect": "commission",
 "id": "alchemy",
 "kind": "open",

@@ -111,7 +111,7 @@ static func drawer_row(run: RunState, ids: Array, taken: String, on: bool, act: 
 		b.name = "Take%d" % i
 		b.icon = ItemPainter.art_of(def, 40.0)
 		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 40)
+		UiTheme.icon_width(b, 40)
 		b.custom_minimum_size = Vector2(172, 56)
 		b.disabled = not on
 		b.tooltip_text = Names.of(def)
