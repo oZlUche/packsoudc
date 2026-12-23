@@ -74,6 +74,7 @@ produce = {
 material_nodes = {
 "mine": 2
 }
+extract_layout = &"mine"
 
 [sub_resource type="Resource" id="Resource_wigl4"]
 script = ExtResource("4_s83ql")
