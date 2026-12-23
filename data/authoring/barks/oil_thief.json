@@ -1,0 +1,89 @@
+{
+  "id": "oil_thief",
+  "lines": [
+    {
+      "key": "open",
+      "text": "借点油，你又不开灯。",
+      "texts": {
+        "en": "Lend me some oil. Your lamp's off anyway."
+      }
+    },
+    {
+      "key": "status",
+      "text": "什么东西溅我身上了？",
+      "texts": {
+        "en": "What just splashed on me?"
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "流得比油还快……",
+      "texts": {
+        "en": "It's running faster than oil..."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "别点火！我一身都是油！",
+      "texts": {
+        "en": "No fire! I'm covered in oil!"
+      }
+    },
+    {
+      "key": "status:numb",
+      "text": "手一麻，油洒了！",
+      "texts": {
+        "en": "My hand went numb. I spilled it!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "谁把灯打翻了？",
+      "texts": {
+        "en": "Who knocked over the lamp?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "我的油围裙！",
+      "texts": {
+        "en": "My oil apron!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "别动，漏了多可惜。",
+      "texts": {
+        "en": "Hold still. Shame to spill it."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "好说，油分你一半。",
+      "texts": {
+        "en": "Easy now. We'll split the oil."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "没油了吧？走不动了吧？",
+      "texts": {
+        "en": "Out of oil? Can't move, can you?"
+      }
+    },
+    {
+      "key": "win",
+      "text": "一滴都没剩，谢了。",
+      "texts": {
+        "en": "Not a drop left. Thanks."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "油罐……帮我扶正……",
+      "texts": {
+        "en": "My jar... stand it upright..."
+      }
+    }
+  ]
+}

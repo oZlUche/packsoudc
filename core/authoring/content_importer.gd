@@ -2926,6 +2926,9 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 	for b in def.immune_buffs:     # 210
 		if not ctx.buffs.is_empty() and not ctx.buffs.has(b):
 			report.error("immune_buffs", "找不到状态 '%s'" % b)
+	for b in def.traits:     # HOUR-ENEMY-01
+		if not ctx.run_buffs.is_empty() and not ctx.run_buffs.has(b):
+			report.error("traits", "找不到一局 buff '%s'" % b)
 	if not def.loot_filler.is_empty() and not def.is_wild():
 		report.warn("loot_filler", "只有不是人的（魔兽 / 机关）才用替身；人照旧掷携带品")
 	# 165：相邻组合 —— 每组至少两件道具 id

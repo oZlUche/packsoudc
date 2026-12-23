@@ -2192,6 +2192,7 @@ const TEXT := {
 	"fx.gain": {"zh": "获得 %d 层%s", "en": "gain %d %s"},
 	"fx.restore": {"zh": "恢复 %.0f 点%s", "en": "restore %.0f %s"},
 	"fx.gain_res": {"zh": "获得 %.0f 点%s", "en": "gain %.0f %s"},
+	"fx.foe_lose_res": {"zh": "对手失去 %.0f 点%s", "en": "opponent loses %.0f %s"},
 	"fx.lose_res": {"zh": "失去 %.0f 点%s", "en": "lose %.0f %s"},
 	# 288：量不是写死的数时（读属性 / 按这一下伤害的几成）—— 「回复生命：与护甲等量 + 这一下伤害的 25%」
 	"fx.res_verb_restore": {"zh": "恢复", "en": "restore"},

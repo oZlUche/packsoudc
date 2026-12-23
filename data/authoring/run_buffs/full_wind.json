@@ -1,0 +1,44 @@
+{
+  "id": "full_wind",
+  "display_name": "满弦",
+  "display_names": {
+    "en": "Full Wind"
+  },
+  "tags": [
+    "enemy_trait"
+  ],
+  "rules": [
+    {
+      "trigger": "@on_battle_start",
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "shift_axis",
+          "axis": "attack_speed",
+          "delta": 20
+        }
+      ]
+    },
+    {
+      "trigger": "@on_schedule",
+      "cadence": {
+        "type": "cooldown",
+        "seconds": 3.0,
+        "use_haste": false
+      },
+      "costs": [
+        {
+          "type": "uses",
+          "max_uses": 4
+        }
+      ],
+      "effects": [
+        {
+          "type": "shift_axis",
+          "axis": "attack_speed",
+          "delta": -5
+        }
+      ]
+    }
+  ]
+}
