@@ -168,10 +168,10 @@ static func quotes(run: RunState, side: String, stake: int) -> Array[Dictionary]
 	return out
 
 
-## 站在 [param node] 上要接着搜时，这个方向是不是必中（不开局）；[param node] 空 = 看全图标明的几类是不是都必中
+## 站在 [param node] 上要接着搜时，这个方向是不是必中（不会猜错，只可能中或和，不开局）；[param node] 空 = 看全图标明的几类是不是都必中
 static func certain(run: RunState, side: String, node: MapNode = null) -> bool:
 	var rows: Array[Dictionary] = quotes(run, side, 1) if node == null else ([quote(run, node, searched(node), side, 1)] as Array[Dictionary])
-	return not rows.is_empty() and rows.all(func(r: Dictionary) -> bool: return float(r.get("p", 0.0)) >= 1.0 - EPS)
+	return not rows.is_empty() and rows.all(func(r: Dictionary) -> bool: return float(r.get("p", 0.0)) > EPS and float(r.get("q", 0.0)) <= EPS)
 
 
 static func searched(node: MapNode) -> int:

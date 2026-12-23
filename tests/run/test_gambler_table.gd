@@ -96,6 +96,7 @@ static func run_quote(t: TestCase) -> void:
 	t.eq(T.quote(rs, node, 0, T.HIGH, 20), {"p": 1.0, "q": 0.0, "net": 0}, "必中的点不赚")
 	t.eq(float(T.quote(rs, node, 0, T.LOW, 20)["p"]), 0.0, "押小在这里不会中")
 	t.check(T.certain(rs, T.HIGH, node) and not T.certain(rs, T.LOW, node), "必中的方向认得出")
+	t.eq([T._search_status(1, T.HIGH, 10), T._search_status(2, T.HIGH, 10)], [T.TIED, T.WON], "界线 1.0：1 件是和、2 件是中")
 	node.content.erase("search_curve")
 	t.check(int(T.quote(rs, node, 2, T.HIGH, 20)["net"]) > int(T.quote(rs, node, 0, T.HIGH, 20)["net"]), "越往后搜越险，赔得越多")
 	rs.dispose()
