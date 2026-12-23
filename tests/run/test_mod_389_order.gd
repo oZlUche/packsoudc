@@ -72,7 +72,7 @@ static func run_ties(t: TestCase) -> void:
 	rv.sort()
 	t.eq([fr, rv], [["r_y", "r_z"], ["r_y", "r_z"]], "待结案：两次的成员相同")
 	t.eq([io["forward"]["ready"], io["reverse"]["ready"], io["moved"]], [["r_z", "r_y"], ["r_y", "r_z"], ["ready", "in_hand"]], "同序号的待结案按插入先后出（正序 z、y，反转 y、z），手头托盘跟着变")
-	t.check(true, "待结案实际次序：正序 %s / 反转 %s；手头托盘：正序 %s / 反转 %s（原实现无并列规则，只记录）" % [str(io["forward"]["ready"]), str(io["reverse"]["ready"]), str(io["forward"]["in_hand"]), str(io["reverse"]["in_hand"])])
+	print("  · " + "待结案实际次序：正序 %s / 反转 %s；手头托盘：正序 %s / 反转 %s（原实现无并列规则，只记录）" % [str(io["forward"]["ready"]), str(io["reverse"]["ready"]), str(io["forward"]["in_hand"]), str(io["reverse"]["in_hand"])])
 	var cols := O.columns(_book(rows))
 	t.eq((cols.filter(func(r: Dictionary) -> bool: return r["id"] == "n_old").front() as Dictionary)["has_seq"], false, "缺序号：单列 has_seq = false")
 
