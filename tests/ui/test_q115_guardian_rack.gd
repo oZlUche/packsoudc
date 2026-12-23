@@ -186,7 +186,7 @@ static func _advanced_negative(t: TestCase, root: Window) -> void:
 	var game = env["game"]
 	var f: GameFlow = env["flow"] as GameFlow
 	var r: RunState = env["run"] as RunState
-	t.check(f.difficulties.size() > 1 and r.difficulty_id == &"ascension_1", "正式进阶入口")
+	t.check(r.difficulty_id == Pact.ID and Pact.points(Pact.legacy(1)) > 0, "正式进阶入口（466：铜板选择拼成的契约难度）")
 	var n: MapNode = Q._core(r)
 	t.check(not GuardianReserve.has_plan(n.content), "进阶不触发预留计划")
 	t.eq(r.guardian_rack_node, -1, "进阶不设置卸扣点")
