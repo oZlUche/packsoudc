@@ -39,6 +39,12 @@ const WHY_W := 200.0
 var _slip_btn: Button = null
 ## COLLECTOR-03 收藏家【私人商店】
 var _shop_btn: Button = null
+## COLLECTOR-05 收藏家【一掷千金】这一场投几成，和写花费、余款、开场伤害的那一行
+const CollectorWealth := preload("res://core/run/roles/collector_wealth.gd")
+var _throw_btn: Button = null
+var _throw_pct := 0
+var _wealth: Label = null
+const WEALTH_W := 340.0
 ## 256：偷袭（安德烈乌斯）的平石键（作者 15:49 定稿：和「退回」同一种四态整图 `battle/ambush_key*`，字由代码写）
 var _ambush_btn: IconButton = null
 const AMBUSH_ART := "battle/ambush_key"
@@ -282,6 +288,17 @@ func open(payload: Dictionary) -> void:
 		_shop_btn.name = "PrivateShopKey"
 		_shop_btn.tooltip_text = UiText.t("role.private_shop_tip")
 		buttons.add_child(_shop_btn)
+		# COLLECTOR-05：键和那一行叠在旗子这一排里，不另占高度（八行棋盘下面没有空位）
+		var stake_box := _vbox(4)
+		if not CollectorWealth.tiers(flow.run).is_empty():
+			_throw_btn = _button("", cycle_throw, 14)
+			_throw_btn.name = "ThrowKey"
+			_throw_btn.tooltip_text = UiText.t("role.throw_tip")
+			stake_box.add_child(_throw_btn)
+		_wealth = _wrapped("", 13, UiTheme.INK, WEALTH_W)
+		_wealth.name = "CollectorWealth"
+		stake_box.add_child(_wealth)
+		buttons.add_child(stake_box)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -392,7 +409,10 @@ func start_battle() -> bool:
 	HudHost.hold_in(get_tree())     # 231 补充二：结算是同步算完的，顶栏等回放看完再变
 	var skills := flow.run.skills
 	skills.remedy_percent = _threshold
+	var run := flow.run
+	run.collector_throw = _throw_pct
 	var started := flow.start_battle()
+	run.collector_throw = 0
 	skills.remedy_percent = 0
 	return started
 
@@ -523,7 +543,10 @@ func ambush() -> String:
 	HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
 	var skills := flow.run.skills
 	skills.remedy_percent = _threshold
+	var run := flow.run
+	run.collector_throw = _throw_pct
 	why = flow.ambush_battle()
+	run.collector_throw = 0
 	skills.remedy_percent = 0
 	if why != "":
 		HudHost.release_in(get_tree(), false)
@@ -651,6 +674,23 @@ func _cycle_remedy() -> void:
 	_show_remedy()
 
 
+## COLLECTOR-05：【一掷千金】换一档（不投 → 10% → 25% → 50% → 不投，只有开放的）
+func cycle_throw() -> void:
+	var options: Array[int] = [0]
+	options.append_array(CollectorWealth.tiers(flow.run))
+	_throw_pct = options[(options.find(_throw_pct) + 1) % options.size()]
+	_show_wealth()
+
+
+func _show_wealth() -> void:
+	if _throw_btn != null:
+		_throw_btn.text = CollectorWealth.throw_text(flow.run, _throw_pct)
+	if _wealth == null:
+		return
+	_wealth.text = CollectorWealth.summary(flow.run, _throw_pct)
+	_wealth.visible = _wealth.text != ""
+
+
 func _show_remedy() -> void:
 	var zh := UiText.lang == "zh"
 	var value := ("默认" if zh else "Auto") if _threshold == 0 else "≤%d%%" % _threshold
@@ -664,6 +704,7 @@ func _refresh() -> void:
 	_remedy.visible = player_spec != null and RemedyPolicy.available(player_spec)
 	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
 	_marcus_opening.visible = _marcus_opening.text != ""
+	_show_wealth()
 	if not _remedy.visible:
 		_threshold = 0
 	else:
