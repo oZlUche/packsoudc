@@ -1,0 +1,3 @@
+✗ reactions/fire_poison.json　effects[0].amount.max：max 得是数（封顶多少；≤ 0 不封顶，不想封顶也可以不写）
+导入失败，1 条错误，38 条警告 —— 未产出任何资产
+✗ reactions/fire_poison.json　effects[0].amount.max：max 得是数（封顶多少；≤ 0 不封顶，不想封顶也可以不写）

@@ -1,0 +1,169 @@
+id	ok	excluded	empty
+armor_piercer	flat,pct,edge,room		
+bag_leather		flat=是包; pct=是包; edge=是包; room=是包	是包
+bag_long		flat=是包; pct=是包; edge=是包; room=是包	是包
+bag_small		flat=是包; pct=是包; edge=是包; room=是包	是包
+barbarian_scimitar	flat,pct,edge,room		
+battle_axe	flat,pct,edge,room		
+belt_potion		flat=是包; pct=是包; edge=是包; room=是包	是包
+bengshan		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+bengshan_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+berserker_twin_axes	flat,pct,edge,room		
+blessed_longbow		flat=独有、赐福版、信仰物、封存或特殊道具; pct=独有、赐福版、信仰物、封存或特殊道具; edge=独有、赐福版、信仰物、封存或特殊道具; room=独有、赐福版、信仰物、封存或特殊道具	独有、赐福版、信仰物、封存或特殊道具
+blessed_shield		flat=独有、赐福版、信仰物、封存或特殊道具; pct=独有、赐福版、信仰物、封存或特殊道具; edge=独有、赐福版、信仰物、封存或特殊道具; room=独有、赐福版、信仰物、封存或特殊道具	独有、赐福版、信仰物、封存或特殊道具
+bloodbone_spike	flat,pct,edge,room		
+bloodletter	flat,pct,edge,room		
+bloodoath_axe	flat,pct,edge,room		
+bloodoath_scimitar	flat,pct,edge,room		
+bloodsipper_scimitar	flat,pct,edge,room		
+bloodthirst_twin_blades	flat,pct,edge,room		
+bone_battle_axe	flat,pct,edge,room		
+bone_broadsword	flat,pct,edge,room		
+bone_great_axe	flat,pct,edge,room		
+bone_great_club	flat,pct,edge,room		
+bone_greatsword	flat,pct,edge,room		
+bone_pole_axe	flat,pct,edge,room		
+bone_spear	flat,pct,edge,room		
+bone_twin_axes	flat,pct,edge,room		
+bonecrusher_maul	flat,pct,edge,room		
+bonefang_dagger	flat,pct,edge,room		
+bonefang_twin_blades	flat,pct,edge,room		
+boneiron_club	flat,pct,edge,room		
+bonesteel_broadsword	flat,pct,edge,room		
+bonesteel_greatsword	flat,pct,edge,room		
+bonesteel_spear	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+brass_plating	flat,edge,room	pct=block 只许整数加减（305），不能按比例	
+broadsword	flat,pct,edge,room		
+chain_mail	flat,pct,edge,room		
+chana		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+chana_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+cleaver	flat,pct,edge,room		
+club	flat,pct,edge,room		
+composite_bow	flat,pct,edge,room		
+crude_bow	flat,pct,edge,room		
+decapitator_blade	flat,pct,edge,room		
+dragonbone_siege_spear	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+dragonscale_armor	flat,pct,edge,room		
+dragoon_lance	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+duanshui		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+duanshui_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+duelist_rapier	flat,pct,edge,room		
+etched_rune_bag		flat=是包; pct=是包; edge=是包; room=是包	是包
+execution_blade	flat,pct,edge,room		
+executioner_axe	flat,pct,edge,room		
+fanny_pack		flat=是包; pct=是包; edge=是包; room=是包	是包
+felling_axe	flat,pct,edge,room		
+festering_blade	flat,pct,edge,room		
+flame_berserker_twin_axes	flat,pct,edge,room		
+flame_bonesteel_broadsword	flat,pct,edge,room		
+flame_bonesteel_spear	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+flame_composite_bow	flat,pct,edge,room		
+flame_execution_blade	flat,pct,edge,room		
+flame_executioner_axe	flat,pct,edge,room		
+flame_fang	flat,pct,edge,room		
+flame_meteor_maul	flat,pct,edge,room		
+flaying_hooks	flat,pct,edge,room		
+frost_bloodoath_axe	flat,pct,edge,room		
+frost_bonesteel_greatsword	flat,pct,edge,room		
+frost_dragoon_lance	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+frost_fang	flat,pct,edge,room		
+grand_magus_staff	flat,pct,edge,room		
+granite_maul	flat,pct,edge,room		
+great_axe	flat,pct,edge,room		
+great_club	flat,pct,edge,room		
+greatsword	flat,pct,edge,room		
+guanri		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+guanri_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+halberd	flat,pct,edge,room		
+hand_axe	flat,pct,edge,room		
+hand_crossbow	flat,pct,edge,room		
+hardwood_spear	flat,pct,edge,room		
+heavy_crossbow	flat,pct,edge,room		
+herb_pouch		flat=是包; pct=是包; edge=是包; room=是包	是包
+hierophant_staff	flat,pct,edge,room		
+hook_glaive	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+horn_bow	flat,pct,edge,room		
+horse_halberd	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+hunting_bag		flat=是包; pct=是包; edge=是包; room=是包	是包
+imperial_sword	flat,pct,edge,room		
+iron_spear	flat,pct,edge,room		
+ironwood_broadsword	flat,pct,edge,room		
+ironwood_steel_sword	flat,pct,edge,room		
+jimie		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+jimie_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+kite_shield	flat,edge,room	pct=block 只许整数加减（305），不能按比例	
+knife	flat,pct,edge,room		
+knight_plate	flat,pct,edge,room		
+leather_armor	flat,pct,edge,room		
+legion_tower_shield	flat,edge,room	pct=block 只许整数加减（305），不能按比例	
+light_crossbow	flat,pct,edge,room		
+lone_king_pack		flat=是包; pct=是包; edge=是包; room=是包	是包
+long_spear	flat,pct,edge,room		
+longbow	flat,pct,edge,room		
+longsword	flat,pct,edge,room		
+mage_staff	flat,pct,edge,room		
+magic_staff	flat,pct,edge,room		
+magus_staff	flat,pct,edge,room		
+meteor_maul	flat,pct,edge,room		
+mithril_sword	flat,pct,edge,room		
+monster_hunter_spear	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+oathkeeper_sword	flat,pct,edge,room		
+pendulum_blade	flat,pct,edge,room		
+plate_cuirass	flat,pct,edge,room		
+poisoned_knife	flat,pct,edge,room		
+pole_axe	flat,pct,edge,room		
+poxiao		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+poxiao_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+quenched_dagger	flat,pct,edge,room		
+quickcast_wand	flat,pct,edge,room		
+quiver		flat=是包; pct=是包; edge=是包; room=是包	是包
+repeating_crossbow	flat,pct,edge,room		
+riposte_buckler	flat,edge,room	pct=block 只许整数加减（305），不能按比例	
+round_shield	flat,edge,room	pct=block 只许整数加减（305），不能按比例	
+rune_pouch		flat=是包; pct=是包; edge=是包; room=是包	是包
+sack		flat=是包; pct=是包; edge=是包; room=是包	是包
+scimitar	flat,pct,edge,room		
+serpent_fang_bow	flat,pct,edge,room		
+short_spear	flat,pct,edge,room		
+shortbow	flat,pct,edge,room		
+shortsword	flat,pct,edge,room		
+shuangsheng		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+shuangsheng_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+siege_hammer	flat,pct,edge,room		
+siege_spear	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+silent_blade	flat,pct,edge,room		
+spiked_club	flat,pct,edge,room		
+steel_axe	flat,pct,edge,room		
+steel_bow	flat,pct,edge,room		
+steel_broadsword	flat,pct,edge,room		
+steel_crossbow	flat,pct,edge,room		
+steel_great_axe	flat,pct,edge,room		
+steel_greatsword	flat,pct,edge,room		
+steel_round_shield	flat,edge,room	pct=block 只许整数加减（305），不能按比例	
+steel_spear	flat,pct,edge,room		
+steel_stiletto	flat,pct,edge,room		
+steel_twin_axes	flat,pct,edge,room		
+steel_twin_blades	flat,pct,edge,room		
+stone_maul	flat,pct,edge,room		
+studded_leather	flat,pct,edge,room		
+studded_satchel		flat=是包; pct=是包; edge=是包; room=是包	是包
+throat_cutter	flat,pct,edge,room		
+thunder_bloodthirst_twin_blades	flat,pct,edge,room		
+thunder_boneiron_club	flat,pct,edge,room		
+thunder_heavy_crossbow	flat,pct,edge,room		
+thunder_horse_halberd	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+thunder_siege_spear	flat,pct,edge	room=没有哪个包能整件装下它还空出 2 格	
+tibia_violence		flat=独有、赐福版、信仰物、封存或特殊道具; pct=独有、赐福版、信仰物、封存或特殊道具; edge=独有、赐福版、信仰物、封存或特殊道具; room=独有、赐福版、信仰物、封存或特殊道具	独有、赐福版、信仰物、封存或特殊道具
+tool_roll		flat=是包; pct=是包; edge=是包; room=是包	是包
+tower_shield	flat,edge	pct=block 只许整数加减（305），不能按比例; room=没有哪个包能整件装下它还空出 2 格	
+treasure_satchel		flat=是包; pct=是包; edge=是包; room=是包	是包
+twin_axes	flat,pct,edge,room		
+twin_blades	flat,pct,edge,room		
+vanguard_greatsword	flat,pct,edge,room		
+veteran_twin_blades	flat,pct,edge,room		
+viper_twin_stingers	flat,pct,edge,room		
+war_pack		flat=是包; pct=是包; edge=是包; room=是包	是包
+warding_staff	flat,pct,edge,room		
+warhammer	flat,pct,edge,room		
+zhuixing		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池
+zhuixing_lesser		flat=红装独立，不入池; pct=红装独立，不入池; edge=红装独立，不入池; room=红装独立，不入池	红装独立，不入池

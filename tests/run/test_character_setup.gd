@@ -67,8 +67,7 @@ static func run_character_pipeline(t: TestCase) -> void:
 	t.eq(back.baseline().value_of(&"max_stamina"), float(CombatantBaseline.DEFAULT_STATS["max_stamina"]), "没写的沿用默认")
 	t.eq(ctx.characters.has(&"probe"), true, "登记进了上下文")
 
-	var bagless := _import({"id": "x", "starting_bags": []}, ctx)
-	t.check(bagless.ok() and bagless.warnings.any(func(w: Dictionary) -> bool: return String(w.get("path", "")).contains("starting_bags")), "没有初始包也没有借件：放行但提醒（园丁自带背包）")
+	t.check(not _import({"id": "x", "starting_bags": []}, ctx).ok(), "没有初始包报错")
 	t.check(not _import({"id": "x", "starting_bags": ["knife"]}, ctx).ok(), "初始包不是包报错")
 	t.check(not _import({"id": "x", "starting_bags": ["no_such_bag"]}, ctx).ok(), "找不到的包报错")
 	t.check(_import({"id": "x", "starting_bags": ["no_such_bag"]}, ContentImporter.Context.new()).ok(), "单独导（上下文空）不对着道具查")

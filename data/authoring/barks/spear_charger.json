@@ -1,0 +1,68 @@
+{
+  "id": "spear_charger",
+  "lines": [
+    {
+      "key": "open",
+      "text": "站住别动，一下就好！",
+      "texts": {
+        "en": "Hold still, this will be quick!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "别、别打断我！",
+      "texts": {
+        "en": "Don't, don't break my charge!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么东西炸了？",
+      "texts": {
+        "en": "What just went off?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "甲没了，枪还在。",
+      "texts": {
+        "en": "Armor's gone. Spear isn't."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "等等，让我喘口气。",
+      "texts": {
+        "en": "Wait, let me catch my breath."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "跑不动了……",
+      "texts": {
+        "en": "Can't run any more..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "再来一下就够！",
+      "texts": {
+        "en": "One more thrust will do!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "看，一下就好。",
+      "texts": {
+        "en": "See? Quick."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "冲早了……",
+      "texts": {
+        "en": "Charged too soon..."
+      }
+    }
+  ]
+}

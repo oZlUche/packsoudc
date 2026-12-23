@@ -136,6 +136,7 @@ func measure(target: GridInventory = board) -> Dictionary:
 			&"player_baseline", &"encumbrance", &"modules", &"meta_buffs", &"buff_defs", &"selected_faith",
 			&"faith_defs", &"faith_power", &"vitality"]:
 		context.set(key, _run.get(key))
+	context.mod08 = _run.mod08.duplicate(true)     # MOD-10：试摆按本趟物品构筑开关编译（独行、词条效果等），只读拷贝
 	context.board = target
 	context._bind_tracker()
 	var spec := context.compile_player(true)

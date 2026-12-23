@@ -292,17 +292,30 @@ const GOLD_REASONS: Array[StringName] = [&"battle", &"event", &"earth"]
 #endregion
 
 
+## 万象：记下进过的点的类型
+static func _see_type(lv: LevelModule, node: MapNode) -> void:
+	var kind := String(NodeEvents.effective_type(node))
+	var seen: Array = (lv.god_state.get(TYPES_KEY, []) as Array).duplicate() if lv.god_state.get(TYPES_KEY, []) is Array else []
+	if kind != "" and not seen.has(kind):
+		seen.append(kind)
+		lv.god_state[TYPES_KEY] = seen
+
+
+## 没用掉的点再进：只记万象的类型（本来就去重），不再给首访奖励
+func on_node_reopened(run: RunState, node: MapNode) -> String:
+	var lv := LevelModule.of(run)
+	if lv != null and node != null and lv.god() == &"earth":
+		_see_type(lv, node)
+	return ""
+
+
 ## 进一个点：记万象的类型；第一次进的点给苦劳、锻炼、修行；进过的点给西西弗斯
 func on_node_entered(run: RunState, node: MapNode, first_visit: bool) -> String:
 	var lv := LevelModule.of(run)
 	if lv == null or node == null or lv.god() != &"earth":
 		return ""
 	var lines: PackedStringArray = []
-	var kind := String(NodeEvents.effective_type(node))
-	var seen: Array = (lv.god_state.get(TYPES_KEY, []) as Array).duplicate() if lv.god_state.get(TYPES_KEY, []) is Array else []
-	if kind != "" and not seen.has(kind):
-		seen.append(kind)
-		lv.god_state[TYPES_KEY] = seen
+	_see_type(lv, node)
 	if not first_visit:
 		if lv.has_card(SISYPHUS):
 			lv.god_state[OLD_KEY] = int(lv.god_state.get(OLD_KEY, 0)) + 1
@@ -489,7 +502,8 @@ static func _gem(lv: LevelModule, run: RunState) -> void:
 		return
 	var rng := NatureGifts.rng_for(run, "earth_gem")
 	var inst := run.board.get_item(pool[rng.randi_range(0, pool.size() - 1)])
-	inst.state["value"] = ItemValue.of_instance(inst) * 2
+	ItemValue.normalize(inst)     # 旧档整数先读成三部分（认不出的留着当基础，倍率乘在它上面）
+	inst.state[ItemValue.MULT_KEY] = float(inst.state.get(ItemValue.MULT_KEY, 1.0)) * 2.0     # Codex 1dedd42dc：记倍率，不记算好的整数 —— 碎没碎、提炼几次都在读的时候算（ItemValue.unit_of）
 	inst.state[ItemWeight.WEIGHT_MULT_KEY] = float(inst.state.get(ItemWeight.WEIGHT_MULT_KEY, 1.0)) * 2.0
 	lv.god_state["earth_gem_last"] = String(inst.def.id)
 	run.board.changed.emit()
@@ -785,10 +799,13 @@ static func _refine(run: RunState) -> int:
 
 
 ## 提炼了几次就每个多几点价值、几点重量（记在实例上，带出这一局也算）
+## Codex 1dedd42dc：价值记成加值（[constant ItemValue.ADD_KEY]），宝石化的倍率留着、读的时候乘在（基础 + 加值）上，和重量一样。
+## 旧档写成整数的先 [method ItemValue.normalize]：认得出的改写成三部分；认不出的（旧版一摞宝石化）原样保留，不再往上加
 static func _stamp_crystal(inst: ItemInstance, refine: int) -> void:
 	if refine <= 0:
 		return
-	inst.state["value"] = ItemValue.of(inst.def) + refine
+	if ItemValue.normalize(inst) != "frozen":
+		inst.state[ItemValue.ADD_KEY] = refine
 	inst.state[ItemInstance.WEIGHT_ADD_KEY] = refine
 
 

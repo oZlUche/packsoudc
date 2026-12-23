@@ -93,7 +93,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(board.get_item(uid).def, inp.wild)
 		if profile != null:
 			profile.seed_stats(set_)
-			quality_stats(set_, profile, board.get_item(uid).quality())     # 279 补充二
+			quality_stats(set_, profile, board.get_item(uid).quality_power())     # 279 补充二；P05-2：新品质不加数
 		stats[uid] = set_
 
 	# --- 3. 包体效果施加给内容物 ---
@@ -177,7 +177,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		item.stats = set_
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
-			item.rules = quality_rules(profile.rules, board.get_item(uid).quality())     # 279 补充二：有品质的改副本
+			item.rules = quality_rules(profile.rules, board.get_item(uid).quality_power())     # 279 补充二：有品质的改副本；P05-2：新品质不改
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
