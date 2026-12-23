@@ -296,8 +296,9 @@ func _build() -> void:
 		guard_note.tip = tip
 	board_view.item_double_clicked.connect(quick_move)
 	var field := FieldBagModule.of(_run)
-	if field != null and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
-		board_view.bag_marks = field.ready_uids
+	var packs := PackBagModule.of(_run)
+	if (field != null or packs != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
+		board_view.bag_marks = _bag_marks
 		board_view.bag_mark_pressed.connect(tip.pin_actions)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
@@ -517,18 +518,40 @@ func board_actions(uid: int) -> Array:
 	return out
 
 
-## BAG-FIELD-01：四只路上办事的背包 —— 办得了就一个选择一颗按钮；办不了一颗灰的，写差什么
+## 有事可办的包（BAG-FIELD-01、BAG-PACK-02）：右上角亮记号
+func _bag_marks() -> Array:
+	var out: Array = []
+	for m in [FieldBagModule.of(_run), PackBagModule.of(_run)]:
+		if m != null:
+			out.append_array(m.ready_uids())
+	return out
+
+
+## BAG-FIELD-01、BAG-PACK-02：有用途的背包 —— 办得了就一个选择一颗按钮；办不了一颗灰的，写差什么。折着的材料一颗「展开」
 func field_actions(inst: ItemInstance) -> Array:
 	var out: Array = []
-	var field := FieldBagModule.of(_run)
-	if field == null or field.paused or ground_exit_notice != "" or FieldBags.kind_of(inst.def) == "":
+	if ground_exit_notice != "":
 		return out
-	for c in field.choices(inst):
+	var packs := PackBagModule.of(_run)
+	var owner_: RunModule = FieldBagModule.of(_run)
+	if FoldedGoods.held(inst) and packs != null and not packs.paused:
+		var act := ItemActions.make(&"unfold", UiText.t("pack.unfold"), func():
+			packs.unfold(inst)
+			board_view.queue_redraw())
+		var no := packs.unfold_why(inst)
+		return [act if no == "" else ItemActions.disable(act, UiText.t(no))]
+	if PackBags.kind_of(inst.def) != "":
+		owner_ = packs
+	elif FieldBags.kind_of(inst.def) == "":
+		return out
+	if owner_ == null or owner_.paused or PackBags.kind_of(inst.def) == PackBags.JOURNAL:     # 日志袋只给看，没有按钮
+		return out
+	for c: Dictionary in owner_.choices(inst):
 		out.append(ItemActions.make(StringName("field_bag_%d" % out.size()), String(c["label"]), func():
 			(c["run"] as Callable).call()
 			board_view.queue_redraw()))
 	if out.is_empty():
-		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), field.tip_line(inst)))
+		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), owner_.tip_line(inst)))
 	return out
 
 

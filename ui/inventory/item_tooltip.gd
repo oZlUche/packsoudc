@@ -244,6 +244,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
+	if PackBags.kind_of(inst.def) != "":
+		lines.append(EffectRows.mark(PackBags.rule_line(inst.def)))     # BAG-PACK-02
 	lines.append_array(PackRules.tip_lines(inst, board).map(EffectRows.mark))     # BAG-PACK-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
@@ -407,7 +409,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
 		var hot := Fuel.hot(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
-	if inst.is_benched():     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
+	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
 	if kept > 0.0:

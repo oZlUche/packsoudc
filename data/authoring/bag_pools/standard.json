@@ -165,6 +165,54 @@
     {
       "bag": "greed_pouch_master",
       "weight": 0.15
+    },
+    {
+      "bag": "alchemy_pack_2",
+      "weight": 0.8
+    },
+    {
+      "bag": "alchemy_pack_3",
+      "weight": 0.4
+    },
+    {
+      "bag": "alchemy_pack_4",
+      "weight": 0.2
+    },
+    {
+      "bag": "bottomless_sack_2",
+      "weight": 1.0
+    },
+    {
+      "bag": "bottomless_sack_3",
+      "weight": 0.4
+    },
+    {
+      "bag": "bottomless_sack_4",
+      "weight": 0.15
+    },
+    {
+      "bag": "journal_bag_2",
+      "weight": 0.8
+    },
+    {
+      "bag": "journal_bag_3",
+      "weight": 0.3
+    },
+    {
+      "bag": "journal_bag_4",
+      "weight": 0.1
+    },
+    {
+      "bag": "rescue_pack_2",
+      "weight": 0.9
+    },
+    {
+      "bag": "rescue_pack_3",
+      "weight": 0.36
+    },
+    {
+      "bag": "rescue_pack_4",
+      "weight": 0.135
     }
   ]
 }

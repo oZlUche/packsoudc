@@ -208,7 +208,7 @@ func set_staked(on: bool) -> void:
 
 
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
+	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_stone() or FoldedGoods.held(self) or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键
@@ -256,7 +256,7 @@ const BENCHED_KEY := "benched"
 
 ## 标了「不参战」吗
 func is_benched() -> bool:
-	return bool(state.get(BENCHED_KEY, false)) or is_staked()
+	return bool(state.get(BENCHED_KEY, false)) or is_staked() or FoldedGoods.held(self)
 
 
 ## 标 / 取消「不参战」
@@ -389,6 +389,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
+	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
 	for member in inst.state.get("bundle_members", []):
 		reserve_uid_above(int(member))
 	if inst.state.has(WearProfile.CHARGES_KEY):     # 148：JSON 读回来是 3.0，存回去得还是 3（存档逐字节往返）

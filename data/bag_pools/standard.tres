@@ -154,8 +154,67 @@ script = ExtResource("1_g01c4")
 bag = &"twin_sack_4"
 weight = 0.135
 
+[sub_resource type="Resource" id="Resource_hmtd3"]
+script = ExtResource("1_g01c4")
+bag = &"alchemy_pack_2"
+weight = 0.8
+
+[sub_resource type="Resource" id="Resource_pyswo"]
+script = ExtResource("1_g01c4")
+bag = &"alchemy_pack_3"
+weight = 0.4
+
+[sub_resource type="Resource" id="Resource_vtloh"]
+script = ExtResource("1_g01c4")
+bag = &"alchemy_pack_4"
+weight = 0.2
+
+[sub_resource type="Resource" id="Resource_1kemf"]
+script = ExtResource("1_g01c4")
+bag = &"bottomless_sack_2"
+
+[sub_resource type="Resource" id="Resource_6ri3s"]
+script = ExtResource("1_g01c4")
+bag = &"bottomless_sack_3"
+weight = 0.4
+
+[sub_resource type="Resource" id="Resource_jv35s"]
+script = ExtResource("1_g01c4")
+bag = &"bottomless_sack_4"
+weight = 0.15
+
+[sub_resource type="Resource" id="Resource_adgs8"]
+script = ExtResource("1_g01c4")
+bag = &"journal_bag_2"
+weight = 0.8
+
+[sub_resource type="Resource" id="Resource_s0vpk"]
+script = ExtResource("1_g01c4")
+bag = &"journal_bag_3"
+weight = 0.3
+
+[sub_resource type="Resource" id="Resource_ri0yx"]
+script = ExtResource("1_g01c4")
+bag = &"journal_bag_4"
+weight = 0.1
+
+[sub_resource type="Resource" id="Resource_2rruo"]
+script = ExtResource("1_g01c4")
+bag = &"rescue_pack_2"
+weight = 0.9
+
+[sub_resource type="Resource" id="Resource_c0qtk"]
+script = ExtResource("1_g01c4")
+bag = &"rescue_pack_3"
+weight = 0.36
+
+[sub_resource type="Resource" id="Resource_58hs1"]
+script = ExtResource("1_g01c4")
+bag = &"rescue_pack_4"
+weight = 0.135
+
 [resource]
 script = ExtResource("2_ta6pu")
 id = &"standard"
 display_name = "标准包池"
-entries = Array[ExtResource("1_g01c4")]([SubResource("Resource_anfyw"), SubResource("Resource_2ywnn"), SubResource("Resource_8iqgh"), SubResource("Resource_uwrw0"), SubResource("Resource_jf5fq"), SubResource("Resource_ybrc8"), SubResource("Resource_d0q00"), SubResource("Resource_t88oo"), SubResource("Resource_tao06"), SubResource("Resource_v2ub7"), SubResource("Resource_0f6ox"), SubResource("Resource_jkh4e"), SubResource("Resource_1uxcj"), SubResource("Resource_2e3v3"), SubResource("Resource_yb57n"), SubResource("Resource_xo5g6"), SubResource("Resource_t2sfn"), SubResource("Resource_qfw4n"), SubResource("Resource_v6anr"), SubResource("Resource_wjlbu"), SubResource("Resource_u0u4c"), SubResource("Resource_mt6so"), SubResource("Resource_dh45n"), SubResource("Resource_rrlo0"), SubResource("Resource_l8mou"), SubResource("Resource_0e6kt"), SubResource("Resource_7oncm"), SubResource("Resource_sewt8"), SubResource("Resource_vi33q"), SubResource("Resource_r4smu"), SubResource("Resource_rsjh4")])
+entries = Array[ExtResource("1_g01c4")]([SubResource("Resource_anfyw"), SubResource("Resource_2ywnn"), SubResource("Resource_8iqgh"), SubResource("Resource_uwrw0"), SubResource("Resource_jf5fq"), SubResource("Resource_ybrc8"), SubResource("Resource_d0q00"), SubResource("Resource_t88oo"), SubResource("Resource_tao06"), SubResource("Resource_v2ub7"), SubResource("Resource_0f6ox"), SubResource("Resource_jkh4e"), SubResource("Resource_1uxcj"), SubResource("Resource_2e3v3"), SubResource("Resource_yb57n"), SubResource("Resource_xo5g6"), SubResource("Resource_t2sfn"), SubResource("Resource_qfw4n"), SubResource("Resource_v6anr"), SubResource("Resource_wjlbu"), SubResource("Resource_u0u4c"), SubResource("Resource_mt6so"), SubResource("Resource_dh45n"), SubResource("Resource_rrlo0"), SubResource("Resource_l8mou"), SubResource("Resource_0e6kt"), SubResource("Resource_7oncm"), SubResource("Resource_sewt8"), SubResource("Resource_vi33q"), SubResource("Resource_r4smu"), SubResource("Resource_rsjh4"), SubResource("Resource_hmtd3"), SubResource("Resource_pyswo"), SubResource("Resource_vtloh"), SubResource("Resource_1kemf"), SubResource("Resource_6ri3s"), SubResource("Resource_jv35s"), SubResource("Resource_adgs8"), SubResource("Resource_s0vpk"), SubResource("Resource_ri0yx"), SubResource("Resource_2rruo"), SubResource("Resource_c0qtk"), SubResource("Resource_58hs1")])

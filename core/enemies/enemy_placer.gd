@@ -215,7 +215,11 @@ static func build_content(
 	var got := {}
 	var bag_count := 0
 	var best_miss := -1
-	for attempt in (BAG_ROLLS if rolled else 1):
+	var bones := signature.size() + skeleton.size()
+	var best_bare := -1     # 招牌、骨架里差几件
+	for attempt in (BAG_ROLLS_MORE if rolled else 1):
+		if attempt >= BAG_ROLLS and best_bare == 0:
+			break
 		var ids: Array[StringName] = roll_enemy_bags(tier, picks, items, bpool, cap, brng) if rolled else bag_ids
 		var b := GridInventory.new(size, 0, not ids.is_empty())
 		var p: Array = []
@@ -225,15 +229,17 @@ static func build_content(
 				_try_place(b, bdef, p)
 		var n_bags := p.size()
 		# 165：相邻组合整组摆、散件随机摆（顺序仍是招牌 → 流派 → 其余：散件按这个先后挑位置）
-		var g := _arrange(b, defs, groups, rng, {}, signature.size() + skeleton.size())
+		var g := _arrange(b, defs, groups, rng, {}, bones)
 		var miss := _arrange_miss(g["left"], defs, sig)
-		if best_miss < 0 or miss < best_miss:
+		var bare: int = (g["left"] as Array).filter(func(i: int) -> bool: return i < bones).size()
+		if best_miss < 0 or (bare < best_bare if attempt >= BAG_ROLLS else miss < best_miss):
 			board = b
 			placed = p
 			placed.append_array(g["placed"])
 			got = g
 			bag_count = n_bags
 			best_miss = miss
+			best_bare = bare
 		if best_miss == 0:
 			break
 	count += bag_count     # 包不计入件数：件数说的是包里的东西
@@ -326,7 +332,9 @@ static func build_content(
 ## 挑好的东西里得有它收的才进候选）。两条兜底，各最多多补 [constant BAG_TOPUP] 个：最大的那件得有一个包放得下（看外框），
 ## 包的格数得够装 [param picks] / [member BagPool.fill_target]。大的排前面（先摆）
 const BAG_TOPUP := 2
-const BAG_ROLLS := 24
+const BAG_ROLLS := 6
+## 六套都摆不下招牌或套路骨架（守山誓者 1 档的塔盾加石槌占 18 格，棋盘才 24 格）：接着重抽到这么多套，都摆上了就停
+const BAG_ROLLS_MORE := 60
 
 
 ## 一盘摆下来差多少：差一件招牌记 100、差了唯一的武器记 10、其余每件记 1（越小越好，0 = 全摆上）
