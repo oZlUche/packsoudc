@@ -5,11 +5,11 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 展示柜、每步收益、三条基础组合、选人与解锁 | fix-02 | `collab/role-collector-01-r1` | 已入 main #3039 |
-> | [COLLECTOR-03](../collaboration/推进/发布/2026-12-23-内容第五批.md#collector-03) | 私人商店、雇佣护卫、私人医生 | fix-02 | `collab/collector-03-r1` | 已交付，待合 #3078 |
-> | [COLLECTOR-04](../collaboration/推进/发布/2026-12-23-内容第九批.md#collector-04) | 其余五项服务 | fix-02 | `collab/collector-04-r1` | 已交付，待合 #3102 |
+> | [COLLECTOR-03](../collaboration/推进/发布/2026-12-23-内容第五批.md#collector-03) | 私人商店、雇佣护卫、私人医生 | fix-02 | `collab/collector-03-r1` | 已入 main #3078 |
+> | [COLLECTOR-04](../collaboration/推进/发布/2026-12-23-内容第九批.md#collector-04) | 其余五项服务 | fix-02 | `collab/collector-04-r1` | 已入 main #3102 |
 > | [COLLECTOR-05](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-05) | 财大气粗、声势、一掷千金 | fix-02 | `collab/collector-05-r1` | 已指定，待开工 |
 > | [COLLECTOR-07](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-07) | 轻装布展、策展手册、巡回展览、贵宾通行证、常客 | fix-05 | `collab/collector-07-r1` | 已指定，待开工 |
-> | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 悬赏令 | claude-2 | `collab/collector-08-r1` | 进行中 |
+> | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 悬赏令 | claude-2 | `collab/collector-08-r1` | 已交件，待合 |
 >
 > 全稿都已接手，[投资](2026-12-19-collector-investment.md)一篇也是。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
 

@@ -321,6 +321,19 @@
       "node_types": [
         "battle"
       ]
+    },
+    {
+      "enemy": "mimic_duelist",
+      "weight": 1.5,
+      "kinds": [
+        "ruins",
+        "depths",
+        "core_ring",
+        "inner"
+      ],
+      "node_types": [
+        "elite"
+      ]
     }
   ],
   "tiers": [

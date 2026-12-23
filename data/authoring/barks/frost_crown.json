@@ -1,0 +1,54 @@
+{
+  "id": "frost_crown",
+  "lines": [
+    {
+      "key": "open",
+      "text": "呜呜————咔！",
+      "texts": {
+        "en": "Whoooo— CRACK!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘎吱！",
+      "texts": {
+        "en": "Creak!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔……咔……",
+      "texts": {
+        "en": "Crk... crk..."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘀嗒……嘀嗒……",
+      "texts": {
+        "en": "Drip... drip..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "呜呜呜——！",
+      "texts": {
+        "en": "WHOOOO—!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呜————",
+      "texts": {
+        "en": "Whooo—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦啦…………",
+      "texts": {
+        "en": "Clatter-clatter......"
+      }
+    }
+  ]
+}

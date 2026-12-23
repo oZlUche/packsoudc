@@ -97,8 +97,8 @@ static func evaluate(
 	if rule == null or not rule.is_valid():
 		return false
 
-	if ThunderFall.holds(owner, rt, ctx.now):
-		return false     # 被落雷劈住的那件，这段时间不会被带动
+	if ItemHold.holds(owner, rt, ctx.now):
+		return false     # 被停住的那件（落雷、司拍），这段时间不会被带动
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.event = event
 	# P04-4：听宿主自己出手的是附魔类，别的都是连带；父事件就是触发它的这条
@@ -183,6 +183,8 @@ static func _settle(
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
 	_apply_effects(ctx, rc, rule.effects)
+	if RuleBreakers.echoes(rc):
+		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
 		_run_marcus_relay(ctx, owner, rc, relay_request)
 		relay_followers.append_array(relay_request.get("relay_followers", []))
@@ -216,6 +218,16 @@ static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) 
 		rc.opponent().mirror.paid.erase(rc.fire_seq)
 	if at >= 0:
 		ctx.pop_cause()
+
+
+## UNIQUE-01【空心环】：环心那件这一下再结算一次。不再付消耗、不发出手事件；这一次引出的事件只进战记，规则听不到，所以不会连锁
+static func _echo(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, effects: Array) -> void:
+	if not owner.is_alive() or rc.opponent() == null or not rc.opponent().is_alive():
+		return
+	ctx.echoing += 1
+	ctx.emit(BattleEvent.EFFECT_RESOLVED, owner.side, {"effect": String(RuleBreakers.RING), "uid": rc.source_uid()})
+	_apply_effects(ctx, rc, effects)
+	ctx.echoing -= 1
 
 
 ## P04-4（Q108）：292 拦下了这一串里的第二次出手（A→B→A 回环）。效果照放、不再发出手（原规则不变），这里只记诊断：种子与父链
@@ -264,7 +276,7 @@ static func _spent(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## 388 蛮神【以血还血】：这条（武器的）规则立即放一次 —— 不付消耗、不动它的冷却（排定的下一次照旧），照常发出手事件。返回放了没有
 static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime) -> bool:
-	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ThunderFall.holds(owner, rt, ctx.now):
+	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ItemHold.holds(owner, rt, ctx.now):
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_EXTRA     # P04-4：额外行动。照旧不付消耗、不动冷却、不进 292 的连带串（行为不变，只多记来源）

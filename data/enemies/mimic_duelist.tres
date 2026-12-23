@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_wdfta"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_geuva"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_otid7"]
+
+[sub_resource type="Resource" id="Resource_1tpmf"]
+script = ExtResource("2_geuva")
+common_tags = Array[StringName]([&"remedy", &"food"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_otid7")
+id = &"mimic_duelist"
+display_name = "仿剑客"
+display_names = {
+"en": "Mimic Duelist"
+}
+strength = 2
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 2,
+"max_hp": 210
+}
+signature = Array[StringName]([&"longsword", &"knife"])
+item_tags = Array[StringName]([&"melee", &"remedy", &"food"])
+loadout = SubResource("Resource_1tpmf")

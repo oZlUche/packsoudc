@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_cv48e"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_udqhl"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ny6tv"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_0lrnd"]
+
+[resource]
+script = ExtResource("4_0lrnd")
+id = &"card_gambler_learn"
+display_name = "赌桌见识"
+display_names = {
+"en": "Table Wisdom"
+}
+tags = Array[StringName]([&"card_gambler_learn"])

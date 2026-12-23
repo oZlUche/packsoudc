@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_v1tuy"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_qdqew"]
+
+[sub_resource type="Resource" id="Resource_n5rdf"]
+script = ExtResource("1_v1tuy")
+key = &"open"
+text = "让开，车来了！"
+texts = {
+"en": "Out of the way, cart coming!"
+}
+
+[sub_resource type="Resource" id="Resource_4ig4h"]
+script = ExtResource("1_v1tuy")
+key = &"status"
+text = "这点伤，推两步就忘。"
+texts = {
+"en": "Two pushes and I will forget it."
+}
+
+[sub_resource type="Resource" id="Resource_g3an5"]
+script = ExtResource("1_v1tuy")
+key = &"reaction"
+text = "哪来的火药味？"
+texts = {
+"en": "Who smells of powder?"
+}
+
+[sub_resource type="Resource" id="Resource_25i7e"]
+script = ExtResource("1_v1tuy")
+key = &"armor_break"
+text = "衣服破了，车没破。"
+texts = {
+"en": "Shirt is torn. Cart is not."
+}
+
+[sub_resource type="Resource" id="Resource_05fwe"]
+script = ExtResource("1_v1tuy")
+key = &"hp_half"
+text = "还有几车，急什么。"
+texts = {
+"en": "A few carts left. What is the hurry?"
+}
+
+[sub_resource type="Resource" id="Resource_080jd"]
+script = ExtResource("1_v1tuy")
+key = &"hp_low"
+text = "腰……直不起来了……"
+texts = {
+"en": "My back... will not straighten..."
+}
+
+[sub_resource type="Resource" id="Resource_u2g7v"]
+script = ExtResource("1_v1tuy")
+key = &"foe_low"
+text = "再来一车就平了。"
+texts = {
+"en": "One more cart and you are flat."
+}
+
+[sub_resource type="Resource" id="Resource_qugad"]
+script = ExtResource("1_v1tuy")
+key = &"win"
+text = "下一趟。"
+texts = {
+"en": "Next haul."
+}
+
+[sub_resource type="Resource" id="Resource_oltsg"]
+script = ExtResource("1_v1tuy")
+key = &"lose"
+text = "车……谁来推……"
+texts = {
+"en": "The cart... who will push it..."
+}
+
+[resource]
+script = ExtResource("2_qdqew")
+id = &"ore_hauler"
+lines = Array[ExtResource("1_v1tuy")]([SubResource("Resource_n5rdf"), SubResource("Resource_4ig4h"), SubResource("Resource_g3an5"), SubResource("Resource_25i7e"), SubResource("Resource_05fwe"), SubResource("Resource_080jd"), SubResource("Resource_u2g7v"), SubResource("Resource_qugad"), SubResource("Resource_oltsg")])

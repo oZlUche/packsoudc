@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_step",
+  "display_name": "袖里藏步",
+  "display_names": {
+    "en": "Hidden Step"
+  },
+  "tags": [
+    "card_gambler_step"
+  ]
+}

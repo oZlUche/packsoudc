@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_8y32x"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_6f2r2"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_nxxnc"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_kew8o"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_88eqo"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_o3u8j"]
+[ext_resource type="Script" path="res://core/battle/effects/remove_status.gd" id="7_3d3qn"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_n64tl"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_qp44a"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_yqrjj"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_j831l"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_5xune"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_fj73p"]
+
+[sub_resource type="Resource" id="Resource_a1pi2"]
+script = ExtResource("4_kew8o")
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_1sotn"]
+script = ExtResource("7_3d3qn")
+buff_id = &"chill"
+
+[sub_resource type="Resource" id="Resource_eag04"]
+script = ExtResource("8_n64tl")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_mvwj8"]
+script = ExtResource("3_nxxnc")
+trigger = SubResource("Resource_eag04")
+cadence = SubResource("Resource_a1pi2")
+effects = Array[ExtResource("6_o3u8j")]([SubResource("Resource_1sotn")])
+
+[sub_resource type="Resource" id="Resource_yq4cj"]
+script = ExtResource("9_qp44a")
+rules = Array[ExtResource("3_nxxnc")]([SubResource("Resource_mvwj8")])
+
+[sub_resource type="Resource" id="Resource_qj6ud"]
+script = ExtResource("13_fj73p")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("12_5xune")
+id = &"hand_warmer"
+display_name = "手炉"
+display_names = {
+"en": "Hand Warmer"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qj6ud")
+rarity = 2
+weight = 4
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "metal"
+needs_fuel_above = true
+combat = SubResource("Resource_yq4cj")

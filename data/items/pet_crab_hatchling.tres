@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_seb32"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_dfxch"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_gf71t"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_j2tcg"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_o6njm"]
+[ext_resource type="Script" path="res://core/battle/effects/gain_armor.gd" id="6_1sn7m"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="7_67be8"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_h0qlm"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_tli2k"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_7k5aj"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_372q5"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_e2utr"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_ool76"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_1j7if"]
+
+[sub_resource type="Resource" id="Resource_q17a1"]
+script = ExtResource("3_gf71t")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_pqyx2"]
+script = ExtResource("6_1sn7m")
+
+[sub_resource type="Resource" id="Resource_bttmk"]
+script = ExtResource("7_67be8")
+from_giver = true
+auto_only = true
+
+[sub_resource type="Resource" id="Resource_qo4ub"]
+script = ExtResource("2_dfxch")
+trigger = SubResource("Resource_bttmk")
+cadence = SubResource("Resource_q17a1")
+effects = Array[ExtResource("5_o6njm")]([SubResource("Resource_pqyx2")])
+
+[sub_resource type="Resource" id="Resource_ke5kb"]
+script = ExtResource("8_h0qlm")
+receive_cells = Array[Vector2i]([Vector2i(2, 0), Vector2i(2, 1)])
+receive_filter = Array[StringName]([&"pet"])
+receive_rules = Array[ExtResource("2_dfxch")]([SubResource("Resource_qo4ub")])
+
+[sub_resource type="Resource" id="Resource_4aoku"]
+script = ExtResource("10_7k5aj")
+base_stats = {
+"block": 3
+}
+
+[sub_resource type="Resource" id="Resource_tvemh"]
+script = ExtResource("14_1j7if")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("13_ool76")
+id = &"pet_crab_hatchling"
+display_name = "幼蟹"
+display_names = {
+"en": "Crab Hatchling"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_tvemh")
+rarity = 1
+tags = Array[StringName]([&"no_random_source", &"pet"])
+material = "flesh"
+combat = SubResource("Resource_4aoku")
+adjacency = SubResource("Resource_ke5kb")

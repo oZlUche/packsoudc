@@ -1,0 +1,18 @@
+{
+  "id": "prayer_pouch_4",
+  "display_name": "行愿袋",
+  "display_names": {
+    "en": "Prayer Pouch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "material": "cloth",
+  "is_bag": true
+}

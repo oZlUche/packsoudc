@@ -10,6 +10,8 @@
 > | [MAP03-E](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-e) | 两则事件 | fix-06 | `collab/map03-e-events-r1` | 已入 main #3047 |
 > | [MAP03-C](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-c) | 精英、首领与落雷 | claude-4 | `collab/map03-c-boss-r1` | 已入 main #3082 |
 > | [RIDGE-HUNTER-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#ridge-hunter-01) | 猎手沿用难度规则 | fix-04 | `collab/ridge-hunter-01-r1` | 已入 main #3057 |
+> | [MAP03-C](../collaboration/推进/发布/2026-12-23-内容首批.md#map03-c) | 精英、首领与落雷 | claude-4 | `collab/map03-c-boss-r1` | 已交 #3082，待合 |
+> | [RIDGE-HUNTER-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#ridge-hunter-01) | 猎手沿用难度规则 | fix-04 | `collab/ridge-hunter-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
 

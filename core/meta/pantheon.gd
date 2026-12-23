@@ -85,13 +85,17 @@ static func blurb(faith_id: StringName, lang: String = "") -> String:
 	return ""
 
 
-## 这位神的牌表写好了没有（升级选牌里有祂的牌）：没写好的神殿看得见、不能解锁（「神殿尚未落成」）
-static func temple_ready(faith_id: StringName) -> bool:
+## 这位神的牌表写好了没有（升级选牌里有祂的牌）：没写好的神殿看得见、不能解锁（「神殿尚未落成」）。
+## P07-L1-06（裁定 B）：[param ready] = 调用方（当前那一档的 [GameFlow]，见 [method GameFlow.faith_ready]）另外认定就绪的神；
+## 显式关掉的（`closed_gods`）照样不算。下面各函数的 [param ready] 同义、缺参 = 原规则
+static func temple_ready(faith_id: StringName, ready: Array[StringName] = []) -> bool:
 	if faith_id == &"":
 		return false
 	var r := LevelRules.load_rules()
 	if r.closed_gods.has(faith_id):
 		return false
+	if ready.has(faith_id):
+		return true
 	for cid in r.card_ids():
 		if r.god_of(cid) == faith_id:
 			return true
@@ -118,18 +122,18 @@ static func chances(meta: MetaState) -> int:
 
 
 ## 396 第十节：这座神殿现在能不能【确认拜访】：有机会、牌表写好了、还没解锁、手上没有别的拜访（一次只拜访一座）
-static func can_unlock(meta: MetaState, faith_id: StringName) -> bool:
-	return meta.visiting == &"" and chances(meta) > 0 and gods().has(faith_id) and temple_ready(faith_id) and not meta.temples.has(faith_id)
+static func can_unlock(meta: MetaState, faith_id: StringName, ready: Array[StringName] = []) -> bool:
+	return meta.visiting == &"" and chances(meta) > 0 and gods().has(faith_id) and temple_ready(faith_id, ready) and not meta.temples.has(faith_id)
 
 
 ## 现在有没有能点【确认拜访】的神殿（有机会，且有落成了、还没解锁的）—— 营地红点看它；只剩没落成的就不挂（机会照留）
-static func can_unlock_any(meta: MetaState) -> bool:
-	return chances(meta) > 0 and gods().any(func(g: StringName) -> bool: return can_unlock(meta, g))
+static func can_unlock_any(meta: MetaState, ready: Array[StringName] = []) -> bool:
+	return chances(meta) > 0 and gods().any(func(g: StringName) -> bool: return can_unlock(meta, g, ready))
 
 
 ## 直接永久解锁一座（用掉一次机会；老档迁移、测试用。玩家走的是 [method visit] → 打一局 → [method finish_visit]）。返回解锁成了没有
-static func unlock(meta: MetaState, faith_id: StringName) -> bool:
-	if not can_unlock(meta, faith_id):
+static func unlock(meta: MetaState, faith_id: StringName, ready: Array[StringName] = []) -> bool:
+	if not can_unlock(meta, faith_id, ready):
 		return false
 	meta.temples.append(faith_id)
 	meta.changed.emit()
@@ -137,8 +141,8 @@ static func unlock(meta: MetaState, faith_id: StringName) -> bool:
 
 
 ## 396 第十节【确认拜访】（作者 11-26 00:18）：用掉一次机会，下一局出征锁定奉这位神。返回拜访成了没有
-static func visit(meta: MetaState, faith_id: StringName) -> bool:
-	if not can_unlock(meta, faith_id):
+static func visit(meta: MetaState, faith_id: StringName, ready: Array[StringName] = []) -> bool:
+	if not can_unlock(meta, faith_id, ready):
 		return false
 	meta.visiting = faith_id
 	meta.pantheon_choice = faith_id
@@ -166,10 +170,10 @@ static func finish_visit(meta: MetaState) -> StringName:
 
 
 ## 这位神现在能不能奉：万神院到了、神殿解锁了（或正在拜访）、牌表写好了
-static func god_open(meta: MetaState, faith_id: StringName) -> bool:
+static func god_open(meta: MetaState, faith_id: StringName, ready: Array[StringName] = []) -> bool:
 	if not arrived(meta) or faith_id == &"":
 		return false
-	return (meta.temples.has(faith_id) or meta.visiting == faith_id) and temple_ready(faith_id)
+	return (meta.temples.has(faith_id) or meta.visiting == faith_id) and temple_ready(faith_id, ready)
 
 
 ## 396 老档：在节点开神的那一版能选的神（奉过的、声望到了 0 蛮神 / 10 自然 / 20 日神），直接算解锁了。只做一次（[constant TEMPLES_MIGRATED]）
@@ -196,12 +200,12 @@ static func migrate_temples(meta: MetaState) -> Array[StringName]:
 
 
 ## 选好下一局奉谁（空 = 以人为本）。不能选的返回 false、不改
-static func choose(meta: MetaState, faith_id: StringName) -> bool:
+static func choose(meta: MetaState, faith_id: StringName, ready: Array[StringName] = []) -> bool:
 	if meta == null:
 		return false
 	if meta.visiting != &"" and faith_id != meta.visiting:
 		return false     # 396 第十节：拜访着的那一局锁定奉祂
-	if faith_id != &"" and not god_open(meta, faith_id):
+	if faith_id != &"" and not god_open(meta, faith_id, ready):
 		return false
 	meta.pantheon_choice = faith_id
 	meta.changed.emit()
@@ -209,16 +213,16 @@ static func choose(meta: MetaState, faith_id: StringName) -> bool:
 
 
 ## 下一局奉谁：选过、而且现在还能选（老档的选择不在表里了就当以人为本）
-static func choice(meta: MetaState) -> StringName:
-	if meta != null and meta.visiting != &"" and god_open(meta, meta.visiting):
+static func choice(meta: MetaState, ready: Array[StringName] = []) -> StringName:
+	if meta != null and meta.visiting != &"" and god_open(meta, meta.visiting, ready):
 		return meta.visiting     # 396 第十节：拜访着的那一局锁定奉祂
-	if meta == null or not god_open(meta, meta.pantheon_choice):
+	if meta == null or not god_open(meta, meta.pantheon_choice, ready):
 		return &""
 	return meta.pantheon_choice
 
 
 ## 这一局的信仰开关（[member RunState.FAITH_INPUT]）：万神院到了才有信仰；经验加成、赐福看节点
-static func access(meta: MetaState) -> Dictionary:
+static func access(meta: MetaState, ready: Array[StringName] = []) -> Dictionary:
 	var on := arrived(meta)
 	var xp := 0.0
 	var aids := [0, 0]
@@ -233,7 +237,7 @@ static func access(meta: MetaState) -> Dictionary:
 	return {"enabled": on, "bless": on and has_service(meta, SERVICE_BLESS), "xp_bonus": xp,
 		"opening_extra": on and has_service(meta, SERVICE_OPENING), "rerolls": aids[0], "skips": aids[1],
 		"convert": on and has_service(meta, EFFECT_CONVERT),
-		"temples": (meta.temples.filter(func(g: StringName) -> bool: return god_open(meta, g)).map(func(g: StringName) -> String: return String(g))) if on else []}
+		"temples": (meta.temples.filter(func(g: StringName) -> bool: return god_open(meta, g, ready)).map(func(g: StringName) -> String: return String(g))) if on else []}
 
 
 ## 不受限制的开关（教程章、老规矩）

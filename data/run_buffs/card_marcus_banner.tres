@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_ros4s"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_scjot"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wt7np"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_acpra"]
+
+[resource]
+script = ExtResource("4_acpra")
+id = &"card_marcus_banner"
+display_name = "旗手"
+display_names = {
+"en": "Standard-Bearer"
+}
+tags = Array[StringName]([&"card_marcus_banner"])
