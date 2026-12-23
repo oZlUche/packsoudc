@@ -1,0 +1,27 @@
+{
+  "id": "quilted_coat",
+  "display_name": "絮棉袄",
+  "display_names": {
+    "en": "Quilted Coat"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 1,
+  "weight": 3,
+  "tags": [
+    "armor"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "max_armor": 98,
+      "regen_stamina": 3
+    }
+  }
+}

@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [JOINT-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-01) | 第二节，五张联合委托 | fix-01 | `collab/joint-01-r1` | 已指定，待开工 |
 > | [JOINT-02](../collaboration/推进/发布/2026-12-23-内容第十六批.md#joint-02) | 第一节，驿路图、一锅两吃、避难小径 | claude-1 | `collab/joint-02-r1` | 已交 PR #3165 |
-> | [JOINT-03](../collaboration/推进/发布/2026-12-23-内容第十七批.md#joint-03) | 第一节，晶石献仪、灯下施食 | claude-1 | `collab/joint-03-r1` | 已认领，在做 |
+> | [JOINT-03](../collaboration/推进/发布/2026-12-23-内容第十七批.md#joint-03) | 第一节，晶石献仪、灯下施食 | claude-1 | `collab/joint-03-r1` | 已交 PR #3184 |
 >
 > 未接：第一节其余七组服务，第二节「照着样子来」和猎盟、使团的六张。
 

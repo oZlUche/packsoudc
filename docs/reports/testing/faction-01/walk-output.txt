@@ -1,0 +1,19 @@
+图：setup-none
+图：setup-legion
+图：legion-bag
+图：legion-ore-tip
+压：铁矿石 ×3 压成了货捆
+图：legion-packed
+图：legion-box-tip
+图：legion-result
+选 cartographers shop：true
+图：setup-survey
+指：[{ "kind": "shop", "from": 1, "to": 23, "steps": 3 }]
+图：survey-map
+选 greylamp ：true
+带口粮：<RefCounted#-9223370208440199752> 棋盘：["bag_leather", "bag_leather", "ration"]
+图：setup-rescue
+图：rescue-map
+图：rescue-rest
+给出去：true
+指：[{ "kind": "extract", "from": 10, "to": 17, "steps": 2 }]
