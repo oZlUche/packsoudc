@@ -41,6 +41,8 @@ static var player_spec_probe: Callable = Callable()
 static var weight_probe: Callable = Callable()
 ## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
 static var kit_probe: Callable = Callable()
+## SKILL-HUNDRED-01：拿了【百器成招】时一件东西出哪一招（`func(inst) -> String`；没接 / 不出招 = 空）
+static var hundred_probe: Callable = Callable()
 ## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么, "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
 static var flesh_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
@@ -246,6 +248,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var kit_line := String(kit_probe.call(inst))
 		if kit_line != "":
 			lines.append("[color=@dim]%s[/color]" % kit_line)
+	if hundred_probe.is_valid() and inst != null:
+		var arm_line := String(hundred_probe.call(inst))
+		if arm_line != "":
+			lines.append(arm_line)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
 		if UiText.TEXT.has("tip.ability_%s" % ab):
 			lines.append(UiText.t("tip.ability_%s" % ab))

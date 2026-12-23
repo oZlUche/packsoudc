@@ -169,6 +169,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			cut = StatMath.mul(cut, StatMath.from_percent(maxi(0, 100 - packet.ignore_reduction)))     # 388 破甲升级（开关）
 		if cut > 0 and see > 0:
 			cut = maxi(0, cut - see)     # 396【识破】：剩下的抵格挡
+		if cut > 0 and packet.ignore_block_flat > 0:
+			cut = maxi(0, cut - packet.ignore_block_flat)     # 百器：缠手、碰撞
 		var taken_off := mini(cut, amount) if cut > 0 else cut
 		if use_aegis:
 			packet.aegis = taken_off

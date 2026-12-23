@@ -87,6 +87,8 @@ var steady_uids := {}
 var marcus_team := {}
 var marcus_opening_directions := {}
 var orion := false
+## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）
+var hundred: HundredArms = null
 var libra := false
 var gear_cards := {}
 var gear_drives: Dictionary = {}
@@ -147,6 +149,11 @@ static func item_names(spec: CombatantSpec, p_items: ItemDatabase) -> Dictionary
 			continue
 		var def := p_items.get_def(item.def_id)
 		out[item.source_uid] = Names.of(def) if def != null else String(item.def_id)
+	if spec.hundred != null and spec.board != null:     # 百器：不参战的东西也会出招
+		for raw in spec.board.items():
+			var one := raw as ItemInstance
+			if one != null and one.def != null and not out.has(one.uid):
+				out[one.uid] = Names.of_item(one)
 	return out
 
 

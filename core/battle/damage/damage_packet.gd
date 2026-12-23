@@ -46,6 +46,8 @@ var ignore_reduction: int = 0
 var ignore_block: bool = false
 ## 396 技巧之神【识破】：无视几点固定减伤（定点）—— 先抵受伤前的固定减伤，剩下的抵格挡
 var ignore_flat: int = 0
+## SKILL-HUNDRED-01【百器】的缠手、碰撞：只让格挡（庇护）少算几点（定点），不碰别的减伤
+var ignore_block_flat: int = 0
 ## 388 蛮神【痛觉残留】：这一下落血的几成改成之后慢慢扣（百分数；受伤前由挨打一方写）
 var defer_percent: int = 0
 ## 411：正在跑「出手方改类型」那一遍受伤前派发（[DamageResolver] 第 1a 步）。[OnBeforeDamage] 据此只放行改类型的规则

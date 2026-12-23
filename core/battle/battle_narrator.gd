@@ -207,6 +207,12 @@ class _Narration:
 						_alone(i, e, vent_line)
 				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == SkillMomentum.FINISH_KEY:
 					_finish_due["%d:%d" % [e.side, e.get_int(&"uid")]] = true     # 408（作者 12-12）：收式那一击 —— 这把武器这一下的第一行前面标出来（事件可能排在出手之前）
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) in [String(HundredArms.HIT), String(HundredArms.MISS)]:
+					var arm := _item(e.side, e.get_int(&"uid"), -1)
+					var words: Array = [_who(e.side), arm]
+					if String(e.payload["key"]) == String(HundredArms.HIT):
+						words.append(UiText.t("hundred.kind_" + String(e.payload.get("kind", "other"))) + (UiText.t("log.hundred_finish") if e.get_bool(&"finish") else ""))
+					_alone(i, e, UiText.t("log." + String(e.payload["key"])) % words)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")

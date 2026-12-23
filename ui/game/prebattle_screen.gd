@@ -52,6 +52,9 @@ const RemedyPolicy := preload("res://core/run/skills/remedy_policy.gd")
 var _remedy: Button
 var _threshold := 0
 var _belt_row: HBoxContainer = null
+## SKILL-HUNDRED-01：【百器】的键和它点开的小窗
+var _hundred: Button = null
+var _hundred_box: HundredBox = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -132,6 +135,11 @@ func open(payload: Dictionary) -> void:
 	_remedy = _button("", _cycle_remedy, 14)
 	_remedy.name = "RemedyPolicy"
 	buttons.add_child(_remedy)
+	if flow.run != null and flow.run.active_faith_id() == &"skill" and SkillHundredPerk.has(LevelModule.of(flow.run)):
+		_hundred = _button("", toggle_hundred, 14)
+		_hundred.name = "HundredKey"
+		_hundred.tooltip_text = UiText.t("hundred.key_tip")
+		buttons.add_child(_hundred)
 	var flag := IconButton.make_art(FIGHT_ART, "fight" if UiText.lang == "zh" else "fight_en", UiText.t("pre.fight"), "", start_battle)
 	flag.hit_rect = FIGHT_HIT
 	_start_btn = flag
@@ -281,7 +289,10 @@ func can_start() -> String:
 
 ## 222：棋盘上一件会出手的东西都没有 —— 只提醒一句，不拦「开战」
 func unarmed() -> bool:
-	return flow.run != null and flow.run.compile_player().active_items().is_empty()
+	if flow.run == null:
+		return false
+	var spec := flow.run.compile_player()
+	return spec.active_items().is_empty() and spec.hundred == null
 
 
 ## 248：按「退回」：这一场先不打、退回上一个点（照走一步）。返回空串 = 退了
@@ -438,6 +449,28 @@ func _refresh_belt() -> void:
 		_belt_row.add_child(b)
 
 
+## 【百器】小窗：开 / 收
+func toggle_hundred() -> void:
+	if _hundred_box != null:
+		_hundred_box.queue_free()
+		_hundred_box = null
+		return
+	_hundred_box = HundredBox.new()
+	_hundred_box.setup(flow.run)
+	_hundred_box.changed.connect(_refresh)
+	_hundred_box.resized.connect(_seat_hundred)
+	add_child(_hundred_box)
+	_seat_hundred()
+
+
+func _seat_hundred() -> void:
+	if _hundred_box == null or _hundred == null:
+		return
+	var key := _hundred.get_global_rect()
+	var at := Vector2(key.get_center().x - _hundred_box.size.x / 2.0, key.position.y - _hundred_box.size.y - 8.0)
+	_hundred_box.global_position = Vector2(clampf(at.x, 8.0, maxf(8.0, size.x - _hundred_box.size.x - 8.0)), maxf(8.0, at.y))
+
+
 func _cycle_remedy() -> void:
 	_threshold = 60 if _threshold == 0 else (25 if _threshold == 60 else 0)
 	_show_remedy()
@@ -454,6 +487,10 @@ func _show_remedy() -> void:
 func _refresh() -> void:
 	var player_spec := flow.run.compile_player(true) if flow.run != null else null
 	_remedy.visible = player_spec != null and RemedyPolicy.available(player_spec)
+	if _hundred != null:
+		_hundred.text = UiText.t("hundred.key") % UiText.t("hundred.mode_" + String(SkillHundredPerk.mode_of(LevelModule.of(flow.run))))
+		if _hundred_box != null:
+			_hundred_box.refresh()
 	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
 	_marcus_opening.visible = _marcus_opening.text != ""
 	if not _remedy.visible:

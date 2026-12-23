@@ -11,6 +11,8 @@ const BRUTE_SACRIFICE := &"brute_sacrifice"
 ## GAMBLER-03 赌徒【加注】【大赌局】
 const GAMBLER_RAISE := &"gambler_raise"
 const GAMBLER_HIGH := &"gambler_high"
+## SKILL-HUNDRED-01【百器成招】：棋盘上有东西能拿来出招
+const SKILL_HUNDRED := &"skill_hundred"
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 
 
@@ -26,4 +28,6 @@ static func met(key: StringName, lv: LevelModule) -> bool:
 			return GamblerTable.card_ready(lv.run_state(), false)
 		GAMBLER_HIGH:
 			return GamblerTable.card_ready(lv.run_state(), true)
+		SKILL_HUNDRED:
+			return SkillHundredPerk.ready_for(lv.run_state())
 	return false
