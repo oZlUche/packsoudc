@@ -17,6 +17,7 @@
 > | [COLLECTOR-05](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-05) | 财大气粗、声势、一掷千金 | fix-02 | `collab/collector-05-r1` | 已交付，待合 #3120 |
 > | [COLLECTOR-07](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-07) | 轻装布展、策展手册、巡回展览、贵宾通行证、常客 | fix-05 | `collab/collector-07-r1` | 已交付，待合 |
 > | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 悬赏令 | claude-2 | `collab/collector-08-r1` | 已指定，待开工 |
+> | [COLLECTOR-08](../collaboration/推进/发布/2026-12-23-内容第十三批.md#collector-08) | 悬赏令 | claude-2 | `collab/collector-08-r1` | 已交件，待合 |
 >
 > 全稿都已接手，[投资](2026-12-19-collector-investment.md)一篇也是。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
 

@@ -85,6 +85,11 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			if weight > 0:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(2 * weight)))
 
+	# COLLECTOR-08 狩猎旗：敌人不到半血时，柜外武器的直接伤害提高
+	if packet.direct and not pure and packet.raw > 0 and packet.source_side >= 0 and packet.source_side != victim.side:
+		var banner_attacker := _side_of(ctx, packet.source_side)
+		if banner_attacker != null and not banner_attacker.exhibit.is_empty():
+			packet.raw = preload("res://core/battle/exhibit_battle.gd").banner(banner_attacker, victim, packet)
 	# GAMBLER-04 连胜：武器的直接伤害按开战时的连胜数提高
 	if packet.direct and not pure and packet.raw > 0 and packet.source_side >= 0 and packet.source_side != victim.side and packet.source_uid != 0:
 		var streak_attacker := _side_of(ctx, packet.source_side)

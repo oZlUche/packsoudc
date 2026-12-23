@@ -174,6 +174,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_canvas.add_child(b)
 
 	panel.board_view.resized.connect(_layout)
+	card.resized.connect(_layout)
 	resized.connect(_clamp)
 	_layout()
 	return panel
@@ -353,6 +354,7 @@ func _layout() -> void:
 	close_button.position = _vec(at) + Vector2(want.x - _vec(_spec["window_size"]).x, 0.0)     # 贴着窗右上（含神恩栏）
 	_canvas.queue_redraw()
 	reset_size()
+
 
 
 ## §6：三种查看方式（一排小签，同一时间按下一个）。切换只改棋盘怎么画
