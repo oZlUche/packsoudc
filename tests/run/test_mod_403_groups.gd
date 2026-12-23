@@ -133,4 +133,4 @@ static func run_real(t: TestCase) -> void:
 				stats.append("%s 中英合并数不同" % fid)
 	t.check(faiths.size() > 0, "信仰 %d 个" % faiths.size())
 	t.eq(bad, [], "全部一致")
-	t.check(true, "各神：%s" % str(stats))
+	print("  · " + "各神：%s" % str(stats))
