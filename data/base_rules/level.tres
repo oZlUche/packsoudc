@@ -410,6 +410,13 @@ cards = {
 "qual": false,
 "role_text": "与军功牌共边的每件武器，本战首次直接攻击每层提高10%伤害。"
 },
+"card_marcus_veteran": {
+"character": "marcus",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "本趟每首次击败一个敌种，最大生命增加2%，精英增加3%，首领增加5%。已击败的敌种也计入，同种只计一次。"
+},
 "card_mechanist_amplify": {
 "after": "card_mechanist_train",
 "character": "mechanist",

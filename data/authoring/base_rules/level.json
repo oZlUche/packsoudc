@@ -421,6 +421,13 @@
       "qual": false,
       "role_text": "需要接力。三件武器完成接力时，第二、第三件各推进一次自身完整冷却的15%，每层再加15%，最多75%。"
     },
+    "card_marcus_veteran": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "本趟每首次击败一个敌种，最大生命增加2%，精英增加3%，首领增加5%。已击败的敌种也计入，同种只计一次。"
+    },
     "card_marcus_fit": {
       "kind": "explore",
       "character": "marcus",
