@@ -312,6 +312,8 @@ func _build() -> void:
 	if (field != null or packs != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
 		board_view.bag_marks = _bag_marks
 		board_view.bag_mark_pressed.connect(tip.pin_actions)
+	if _run != null and _run.character_id == GardenerForage.CHARACTER:     # GARDENER-04
+		board_view.fungus_plans = func() -> Array[Dictionary]: return GardenerFungus.plans(_run)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
 

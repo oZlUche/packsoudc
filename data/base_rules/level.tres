@@ -633,12 +633,35 @@ cards = {
 "qual": true,
 "role_text": "在背包旁开锅。放入1、2、3件食物，花1、2、3步做出一份料理。合上菜谱的可以带出，其余做成一格野炊料理，吃下后持续3、5、7步。"
 },
+"card_gardener_fungus": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "得到一只2×2的菌袋。里面装着完整作物或种子时，每徒步走到3个新地点，菌袋就往前长1格。转动菌袋可以换方向。菌袋不带回营地。"
+},
 "card_gardener_herbalist": {
 "character": "gardener",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "可以直接服用药材作物，清除一个持续的负面效果。没有可清除的，就在下一场战斗生命首次降到一半时，恢复已损生命的25%。药材也能当蔬菜下锅。"
+},
+"card_gardener_hypha": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "装着作物或种子的菌袋，每走到一个新地点，有20%的概率多攒1点生长。每多选一次，概率再加20%，最多三次。"
+},
+"card_gardener_parasite": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "菌袋长到普通背包跟前时，把那只包也变成菌袋，格子和里面的东西都不变。被寄生的包每格多1点负重，撤离后恢复原样。"
 },
 "card_gardener_resow": {
 "after": "card_gardener_saveseed",
@@ -655,6 +678,14 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "每生吃、下锅或亲手移栽一件完整作物，得到一份同种种子。种子装在包里会慢慢长回原作物，也可以拿去移栽。"
+},
+"card_gardener_spirit": {
+"after": "card_gardener_fungus",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每只菌袋每3秒发射一次孢子，不耗耐力，伤害随菌袋的格数提高。袋里的作物决定怎么发射，武器、盾牌、配件和种子各附加一种效果。"
 },
 "card_gardener_transplant": {
 "character": "gardener",

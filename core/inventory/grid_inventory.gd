@@ -667,6 +667,12 @@ func bags() -> Array:
 	return out
 
 
+## GARDENER-04：把一个空格子记到 [param bag_uid] 这只包名下（包在原地长了一格，形状由调用方改好）
+func cover(c: Vector2i, bag_uid: int) -> void:
+	_bag_owner[_idx(c)] = bag_uid
+	touch()
+
+
 ## 连同内容物一起摘下一个包，返回可交给 [method attach_bag] 的载荷。失败返回空字典，容器不变。
 ##
 ## 内容物记的是**本地坐标**：相对包原点、且折回包 rot 0 坐标系的位置与朝向。
