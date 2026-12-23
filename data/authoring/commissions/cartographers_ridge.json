@@ -1,0 +1,39 @@
+{
+  "id": "cartographers_ridge",
+  "display_name": "山顶的名字",
+  "display_names": {
+    "en": "A Name for the Summit"
+  },
+  "faction": "cartographers",
+  "order": 5,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "cartographers_redraw"
+  ],
+  "chapters": [
+    "thunder_ridge"
+  ],
+  "stages": [
+    {
+      "goal": "visit_nodes",
+      "where": "carry",
+      "params": {
+        "top": true
+      },
+      "text": "走到雷鸣山径最上一层，再成功撤离",
+      "texts": {
+        "en": "Reach the top level of Thunder Ridge, then extract"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "图上那儿还空着。上去看一眼，回来告诉我该写什么。",
+  "quotes": {
+    "en": "It's still blank on the map. Go up, take a look, and tell me what to write."
+  },
+  "client": "协会绘图员",
+  "clients": {
+    "en": "Society draughtsman"
+  }
+}

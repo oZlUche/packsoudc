@@ -101,7 +101,11 @@ static func _normal(f: GameFlow) -> DifficultyDef:
 	return null
 
 
-static func _begin(f: GameFlow, scale: StringName = &"small", run_seed: int = 7) -> RunState:
+## [param map_name] 不空 = 换成 tests/fixtures/maps 里那张固定地图
+static func _begin(f: GameFlow, scale: StringName = &"small", run_seed: int = 7, map_name: String = "") -> RunState:
+	var ch := f.chapter_of(RIDGE)
+	if map_name != "":
+		f.chapters[f.chapters.find(ch)] = TestSupport.on_map(ch, map_name)
 	var r := f.begin(f.chapter_of(RIDGE), null, run_seed, [], null, [], _normal(f), scale)
 	if r != null:
 		f.pick_spawn(r.map.entry_ids[0])

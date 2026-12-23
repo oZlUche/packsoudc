@@ -1,0 +1,16 @@
+{
+  "id": "god_skill_hold",
+  "display_name": "收势",
+  "display_names": {
+    "en": "Held Breath"
+  },
+  "effects": [
+    {
+      "type": "god_card",
+      "values": {
+        "every": 4,
+        "damage": 80
+      }
+    }
+  ]
+}

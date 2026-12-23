@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [RIDGE-EVENT-02](../collaboration/推进/发布/2026-12-23-内容第十二批.md#ridge-event-02) | 全稿 | fix-06 | `collab/ridge-event-02-r1` | 已指定，待开工 |
+> | [RIDGE-EVENT-02](../collaboration/推进/发布/2026-12-23-内容第十二批.md#ridge-event-02) | 全稿 | fix-06 | `collab/ridge-event-02-r1` | 已交件，等整合线程合并 |
 >
 > 全稿都已接手。
 

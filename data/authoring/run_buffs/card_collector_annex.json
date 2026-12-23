@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_annex",
+  "display_name": "扩建展馆",
+  "display_names": {
+    "en": "Gallery Annex"
+  },
+  "tags": [
+    "card_collector_annex"
+  ]
+}

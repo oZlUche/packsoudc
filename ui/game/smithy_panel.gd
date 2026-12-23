@@ -131,6 +131,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_scroll = RecipeScroll.make(font, func(): request_forge(_open))
 	_scroll.on_dust_toggle = toggle_dust
 	_scroll.mode_picked.connect(pick_mode)
+	_scroll.share_toggled.connect(func(on: bool) -> void: flow.set_share_order(on))
 	_dust_have = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 2, 10, 2)     # 354
 	_dust_have.name = "DustHave"
 	UiTheme.set_tone(_dust_have, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
@@ -239,7 +240,7 @@ func rebuild() -> void:
 	var whys := {}
 	for r in flow.sorted_smith_recipes():
 		var rd := r as SmithRecipeDef
-		if rd == null:
+		if rd == null or not Smithy.revealed(flow.meta, rd):     # GEAR-01：材料还没带回过的配方不出现
 			continue
 		var why := Smithy.can_forge(flow.meta, rd, flow.items)
 		var lit_ := why == "" or StandardCraft.listed(rd, flow.items) and StandardCraft.MODES.any(
@@ -331,6 +332,8 @@ func rebuild() -> void:
 	_transfer.visible = transferring
 	if transferring:
 		_transfer.rebuild()
+	if open_recipe_def != null:
+		_scroll.show_share(LogisticsDeals.cut(flow.meta, open_recipe_def, flow.items), LogisticsDeals.share_on(flow.meta))     # FACTION-03
 	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
 		_show_standard(open_recipe_def)
 	elif open_recipe_def != null:

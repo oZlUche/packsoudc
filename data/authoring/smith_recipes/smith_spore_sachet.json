@@ -1,0 +1,13 @@
+{
+  "id": "smith_spore_sachet",
+  "output": "spore_sachet",
+  "inputs": {
+    "spore_sac": 2,
+    "linen_bolt": 1
+  },
+  "funds": 30,
+  "group": "trinket",
+  "needs_brought": [
+    "spore_sac"
+  ]
+}

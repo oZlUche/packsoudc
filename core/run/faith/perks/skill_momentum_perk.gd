@@ -61,6 +61,8 @@ func compile_into(input: CompileInput, _board: GridInventory, run: RunState) -> 
 func rule_for(lv: LevelModule) -> AbilityRule:
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.BATTLE_START, BattleEvent.BEFORE_DAMAGE, BattleEvent.DAMAGE, BattleEvent.ITEM_FIRED, BattleEvent.ITEM_SKIPPED] as Array[StringName]
+	if SkillHundredPerk.has(lv):
+		trig.events.append(BattleEvent.EFFECT_RESOLVED)
 	trig.pulse = true
 	var cad := FaithPulseCadence.new()
 	cad.every_sec = SkillMomentum.STEP

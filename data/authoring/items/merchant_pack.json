@@ -1,0 +1,20 @@
+{
+  "id": "merchant_pack",
+  "display_name": "承运小包",
+  "display_names": {
+    "en": "Small Consignment"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "weight": 2,
+  "tags": [
+    "commission",
+    "consignment"
+  ],
+  "material": "cloth"
+}

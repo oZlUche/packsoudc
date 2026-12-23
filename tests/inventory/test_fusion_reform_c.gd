@@ -88,7 +88,11 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
+		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
+		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
+		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
+		"res://data/authoring/enemies/toll_keeper.json: toll_ruler", "res://data/authoring/enemies/brazier_bearer.json: brazier_hook",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
@@ -121,7 +125,7 @@ static func _expected_no_random() -> Array[String]:
 	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
-	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
+	out.append_array(["display_case", "vip_pass", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
 		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling"])
 	# 沙漏人偶身上的弦臂
 	out.append("winding_arm")
@@ -135,8 +139,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
-	# 司拍、拉车人身上的
-	out.append_array(["beat_hammer", "short_pick"])
+	# 司拍、拉车人、母鹫身上的
+	out.append_array(["beat_hammer", "short_pick", "matriarch_talon"])
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
 	# MAP04-D：矿灯只从铁匠铺来
@@ -145,6 +149,13 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["bridge_mirror", "false_scale", "hollow_ring", "snapped_string"])
 	# MAP05-C 冰封渡口三种敌人身上的
 	out.append_array(["ice_hook", "rimed_spear", "lynx_hind_leg", "lynx_claw"])
+	# GEAR-01：只在铁匠铺打
+	out.append_array(["crab_shield", "pincer_shears", "ram_horn_bow", "struck_staff", "swift_darts", "spore_sachet", "storm_maul"])
+	# GEAR-02：渡口材料打的五件，只在铁匠铺打
+	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
+	# ELITE-02：两名精英身上的
+	out.append_array(["toll_ruler", "brazier_hook"])
+	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs"])     # HUNTER-02 本地猎手的武器
 	return out
 
 
@@ -180,6 +191,9 @@ const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulti
 ## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {
+	# COMM-01：矿井两份委托点名要根银矿（交货，不是来源）
+	"res://data/authoring/commissions/legion_mine_haul.json": ["rootsilver_ore"],
+	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
 	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）

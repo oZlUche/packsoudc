@@ -718,6 +718,9 @@ func pending_battle_node() -> MapNode:
 func pending_battle_spec() -> CombatantSpec:
 	var spec := EnemyKit.spec_of(hooks.enemy_content(pending_battle.get("content", {})), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
 	ColossusWeigh.weigh(spec, hooks.load_level())     # MAP04-C：战前读数按此刻负重称，和开战那一下同一个函数
+	hooks.prepare_foe(spec)     # HUNTER-02
+	if spec != null and spec.snatcher:
+		spec.snatch_aim = hooks.snatch_aim()     # RIDGE-BOSS-02
 	return spec
 
 
@@ -769,7 +772,7 @@ func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	if wallet == null or economy == null:
 		return
 	var base := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
-	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult))
+	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult)) + TollKeeper.extra_of(content)     # ELITE-02
 	var before := wallet.balance
 	var got := wallet.earn(amount, &"battle")
 	battle_paid.emit(node, {"receipt": String(last_battle.get("receipt", "")), "base": base, "merit": amount, "before": before, "got": got,
@@ -1009,10 +1012,13 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	var fought := hooks.enemy_content(content)     # ELITE-01：这一场的配装副本；掉落、求饶照旧认原内容
 	var enemy := EnemyKit.spec_of(fought, enemies, pool, items) if not content.is_empty() else null
 	ColossusWeigh.weigh(enemy, hooks.load_level())     # MAP04-C：开战那一刻称包
+	hooks.prepare_foe(enemy)     # HUNTER-02
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	var me: CombatantSpec = hooks.battle_player_spec()
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
+	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
+		me.snatch_plan = hooks.snatch_plan()
 	hooks.before_battle(me, enemy, type)
 	if me.brutus_burn:
 		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))

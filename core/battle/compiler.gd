@@ -163,15 +163,32 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			merged.append_array(grown)
 			bonus_rules[uid] = merged
 
+	# --- 4d. GEAR-01：摆法条件（[PlacementBonus]）—— 现在的摆法满足就并进来；休眠的不算、魔兽持有的不算 ---
+	for uid in fighters:
+		if inp.wild or dormant.has(uid):
+			continue
+		var placed_rules: Array[AbilityRule] = []
+		for pb in board.get_item(uid).def.placement_bonuses:
+			if pb == null or not pb.met(board, uid):
+				continue
+			for mod in pb.mods:
+				(mod as StatModifier).apply_to(stats[uid], 1)
+			placed_rules.append_array(pb.rules)
+		if not placed_rules.is_empty():
+			var with_place: Array[AbilityRule] = []
+			with_place.append_array(bonus_rules.get(uid, [] as Array[AbilityRule]))
+			with_place.append_array(placed_rules)
+			bonus_rules[uid] = with_place
+
 	# --- 5. 邻接标记。顺带记下连结关系，供 OnItemFired 的 LINKED 来源使用 ---
 	var links: Dictionary = {}  # uid -> {uid: true}
 	var social: Array[int] = []     # 参与邻接的：休眠的不给也不收
 	for uid in fighters:
-		if not dormant.has(uid) and not inp.wild:     # 212：魔兽的棋盘不跑邻接
+		if not dormant.has(uid) and not inp.wild and uid != inp.adjacency_without:     # 212：魔兽的棋盘不跑邻接
 			social.append(uid)
 	var attach_pending: Dictionary = {}     # uid -> [[rule, origin], ...]（108：邻居给我挂的规则，第 6 步打包时挂上）
 	var fed: Dictionary = {}     # 148：这一场真的供给了的（魔晶石点亮了法杖）uid -> true，耐久按它扣
-	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith)
+	spec.loads = _apply_adjacency(board, social, stats, links, attach_pending, fed, active_faith, inp.adjacency_without)
 	var fed_list: Array[int] = []
 	for f in fed:
 		fed_list.append(int(f))
@@ -294,6 +311,8 @@ static func _quality_effect(e: Resource, q: int) -> void:
 		(e as PrimeNextHit).amount += q
 	elif e is GainArmor:
 		(e as GainArmor).amount += q
+	elif e is RaiseOwnBlock:
+		(e as RaiseOwnBlock).amount += q
 
 
 ## 212：这件道具这一边用哪份战斗定义 —— 魔兽持有（[param wild]）且写了 `wild` 就用它，否则 `combat`
@@ -362,7 +381,10 @@ static func _attach(item: CompiledItem, rule: AbilityRule, origin: StringName, g
 			trig.source_uids = [item.source_uid] as Array[int]
 	item.rules.append(copy)
 	if origin != &"":
-		item.attached.append({"rule_index": item.rules.size() - 1, "origin": origin})
+		var note := {"rule_index": item.rules.size() - 1, "origin": origin}
+		if giver != 0:
+			note["from"] = giver
+		item.attached.append(note)
 
 
 ## 包只作用于自己**整件**装着的东西。横跨两个包的物品 bag_of() 为空，两边的加成都拿不到 ——
@@ -471,9 +493,10 @@ static func extra_uses_rules(rules: Array[AbilityRule], extra: int) -> Array[Abi
 ##
 ## 连结是**对称**的 —— 「我给你加成」和「你给我加成」都算连着。
 ## 非对称会让内容作者踩坑：把配件贴在武器旁边，却只有一边听得见对方出手。
+## [param without] 那件当不在（RIDGE-BOSS-02；它自己已不在 [param fighters] 里）
 static func _apply_adjacency(
 	board: GridInventory, fighters: Array[int], stats: Dictionary, links: Dictionary,
-	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?"
+	attach_pending: Dictionary, fed: Dictionary, active_faith: StringName = &"?", without := 0
 ) -> Dictionary:
 	for uid in fighters:
 		var holder := board.get_item(uid)
@@ -489,6 +512,7 @@ static func _apply_adjacency(
 			)
 			if profile.grant_limit > 0 and receivers.size() > profile.grant_limit:
 				receivers = _first_by_cells(board, holder, profile.grant_cells, receivers, profile.grant_limit)
+			receivers.erase(without)     # 名额不让给别人：它只走开几秒
 			for other in receivers:
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
@@ -504,6 +528,7 @@ static func _apply_adjacency(
 			var providers := _lit_neighbors(
 				board, holder, profile.receive_cells, profile.receive_filter, [] as Array[StringName], active_faith, true
 			)
+			providers.erase(without)
 			if profile.has_receive():
 				for other in providers:
 					if stats.has(other):
@@ -539,7 +564,7 @@ static func _apply_adjacency(
 			if r != null:
 				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty()):
 					continue     # 175：换型也一样，轮到它那一下才换；补充五：施加元素也是，轮到它那一下才施加
-				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id])
+				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id, other])
 	return loads
 
 
@@ -702,7 +727,7 @@ static func _link(links: Dictionary, a: int, b: int) -> void:
 ## 去重直接来自「一件物品最多只能填另一件的一个格」这条规则：一件物品压住多个标记格
 ## 也只算一次。正因为是去重计数而不是匹配，结果才与遍历顺序无关。
 ## 排序只为调试时可读，对结果无影响。
-## [param bridge]（UNIQUE-01）：增益 / 受益格把【搭桥镜】连上的也算进来，过滤条件照查；装载格不算
+## [param bridge]（UNIQUE-01、BAG-PACK-01）：增益 / 受益格把【搭桥镜】【镜面背囊】【裂隙双袋】连上的也算进来，过滤条件照查；装载格不算
 static func _lit_neighbors(
 	board: GridInventory,
 	holder: ItemInstance,
@@ -723,6 +748,7 @@ static func _lit_neighbors(
 		near.append(board.cell_uid(cell))
 	if bridge:
 		near.append_array(RuleBreakers.bridged(board, holder, marker_cells))
+		near.append_array(PackRules.linked(board, holder, marker_cells))
 	for other in near:
 		if other == GridInventory.EMPTY_UID or other == holder.uid or seen.has(other):
 			continue

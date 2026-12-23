@@ -76,6 +76,7 @@ var _ten_rush_btn: Button = null
 var _ten_note: P07AndreusTenNote = null
 ## 对手棋盘到这么多行，棋盘下面就放不下「前 4 秒」那一行了
 const TALL_ENEMY := 6
+var _ten_peek: P07AndreusTenPeek = null     # ANDREUS-02
 var _four: P07FourSecondPanel = null     # P07-L1-22 A2
 var _save_note: Label = null     # QA-Action-Ledger ten-write
 var _save_box: PanelContainer = null
@@ -83,6 +84,9 @@ var _sun_btn: Button = null     # P07-L1-05
 var _sun_page: Control = null
 var _yield_btn: Button = null     # P07-L1-12
 var _yield_page: Control = null
+## SKILL-HUNDRED-01：【百器】的键和它点开的小窗
+var _hundred: Button = null
+var _hundred_box: HundredBox = null
 var _inv: Control
 ## 157：两边的名牌
 var _enemy_plate_node: Nameplate = null
@@ -145,6 +149,9 @@ func open(payload: Dictionary) -> void:
 		_inv.vault = flow.meta.vault     # VAULT-01：没有撤离确认的决战前也看得到
 	_inv.ground_exit_notice = UiText.t("pre.no_drop")     # 249：开战前不丢东西（「不参战」照旧）
 	_right.add_child(_inv)
+	for line in [_inv.exhibit_line, _inv.combo_list]:
+		if line != null:
+			UiTheme.label(line, 12, UiTheme.INK)     # 铜底上灰字看不清
 	BoardFrame.around(_inv.board_view, PLAYER_FRAME)
 	_inv.hold_nine()     # 255 补充一：面板按九格定宽，窄的棋盘居中
 	_right.add_child(_strip_gap())
@@ -165,6 +172,11 @@ func open(payload: Dictionary) -> void:
 	_remedy = _button("", _cycle_remedy, 14)
 	_remedy.name = "RemedyPolicy"
 	buttons.add_child(_remedy)
+	if flow.run != null and flow.run.active_faith_id() == &"skill" and SkillHundredPerk.has(LevelModule.of(flow.run)):
+		_hundred = _button("", toggle_hundred, 14)
+		_hundred.name = "HundredKey"
+		_hundred.tooltip_text = UiText.t("hundred.key_tip")
+		buttons.add_child(_hundred)
 	var flag := IconButton.make_art(FIGHT_ART, "fight" if UiText.lang == "zh" else "fight_en", UiText.t("pre.fight"), "", start_battle)
 	flag.hit_rect = FIGHT_HIT
 	_start_btn = flag
@@ -224,7 +236,7 @@ func open(payload: Dictionary) -> void:
 	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「谈判过关」（不够条件灰着、写原因）
 	if MerchantRoute.is_merchant(flow.run):
 		if MerchantRoute.detour_reason(flow.run) == "":
-			_detour_btn = _button(MerchantRoute.tx("detour") % MerchantRoute.detour_cost(flow.run), func(): detour(), 14)
+			_detour_btn = _button(MerchantRoute.detour_label(flow.run), func(): detour(), 14)
 			_detour_btn.name = "MerchantDetour"
 			_detour_btn.tooltip_text = MerchantRoute.tx("detour_tip")
 			buttons.add_child(_detour_btn)
@@ -254,6 +266,8 @@ func open(payload: Dictionary) -> void:
 		_chaos_btn.name = "ChaosKey"
 		_chaos_btn.tooltip_text = P07AndreusTen.tx("chaos_line") % [int(_chaos_view["cells"]), int(_chaos_view["weight"]),
 			int(_chaos_view["capacity"])]
+		if int(_chaos_view["count"]) != int(_chaos_view["cells"]):
+			_chaos_btn.tooltip_text += P07AndreusTen.tx("chaos_count") % int(_chaos_view["count"])     # 轻手轻脚
 		var chaos_why := String(_chaos_view["why"])
 		if chaos_why != "":
 			_chaos_btn.disabled = true
@@ -287,6 +301,11 @@ func open(payload: Dictionary) -> void:
 		_shop_btn.name = "PrivateShopKey"
 		_shop_btn.tooltip_text = UiText.t("role.private_shop_tip")
 		buttons.add_child(_shop_btn)
+		# COLLECTOR-07：贵宾通行证 —— 普通战斗、精英付钱绕行（证没带在柜外、钱不够就灰着写原因）
+		if Curation.detour_offered(flow.run):
+			_detour_btn = _button(Curation.detour_label(flow.run), func(): detour(), 14)
+			_detour_btn.name = "CollectorDetour"
+			buttons.add_child(_detour_btn)
 		# COLLECTOR-05：键和那一行叠在旗子这一排里，不另占高度（八行棋盘下面没有空位）
 		var stake_box := _vbox(4)
 		if not CollectorWealth.tiers(flow.run).is_empty():
@@ -343,8 +362,17 @@ func open(payload: Dictionary) -> void:
 	mirror.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.add_child(mirror)
 	_ten_note = P07AndreusTenNote.for_page(flow.run, flow.run.events.pending_battle_node())     # P07-L1-18：洞察与暗记预告
-	if _ten_note != null:
+	_ten_peek = P07AndreusTenPeek.for_page(flow)     # ANDREUS-02 识货：偷之前看见下一手
+	if _ten_note != null and _ten_peek != null:     # 两块并排：不多占一行，页面不长高
+		var pair := _hbox(10)
+		pair.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		pair.add_child(_ten_note)
+		pair.add_child(_ten_peek)
+		col.add_child(pair)
+	elif _ten_note != null:
 		col.add_child(_ten_note)
+	elif _ten_peek != null:
+		col.add_child(_ten_peek)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
 		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
@@ -360,6 +388,8 @@ func open(payload: Dictionary) -> void:
 			_left.move_child(_four, _enemy_strip.get_index() - 1)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
+	if flow.run.wallet != null:
+		flow.run.wallet.changed.connect(_on_wallet)
 	var belt := BeltModule.of(flow.run)
 	if belt != null:
 		belt.changed.connect(_refresh_belt)
@@ -440,7 +470,10 @@ func can_start() -> String:
 
 ## 222：棋盘上一件会出手的东西都没有 —— 只提醒一句，不拦「开战」
 func unarmed() -> bool:
-	return flow.run != null and flow.run.compile_player().active_items().is_empty()
+	if flow.run == null:
+		return false
+	var spec := flow.run.compile_player()
+	return spec.active_items().is_empty() and spec.hundred == null
 
 
 ## 248：按「退回」：这一场先不打、退回上一个点（照走一步）。返回空串 = 退了
@@ -558,6 +591,9 @@ func ambush_button() -> Button:
 	return _ambush_btn
 
 
+const Curation := preload("res://core/run/roles/collector_curation.gd")
+
+
 ## COLLECTOR-03：叫随行商人。返回空串 = 开了
 func private_shop() -> String:
 	return flow.open_private_shop()
@@ -570,6 +606,20 @@ func private_shop_button() -> Button:
 ## 136：按「溜走」。返回空串 = 溜了
 ## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
 var _detour_btn: Button = null
+
+
+func _on_wallet(_balance: int, _delta: int, _reason: StringName) -> void:
+	_refresh()     # ELITE-02：收路钱的护甲跟着现钱走
+	_refresh_pass()
+
+
+## 整理背包、花了钱之后重看一眼：通行证在不在柜外、钱够不够
+func _refresh_pass() -> void:
+	if _detour_btn == null or not Curation.is_collector(flow.run):
+		return
+	var why := Curation.detour_reason(flow.run)
+	_detour_btn.disabled = why != ""
+	_detour_btn.tooltip_text = why if why != "" else Curation.detour_tip()
 var _pass_btn: Button = null
 
 
@@ -586,7 +636,7 @@ func detour() -> String:
 	if _detour_btn == null or _detour_btn.disabled:
 		return MerchantRoute.reason_text(MerchantRoute.X_NOT_DETOUR)
 	_detour_btn.disabled = true
-	var why := flow.merchant_detour()
+	var why := flow.collector_detour() if Curation.is_collector(flow.run) else flow.merchant_detour()
 	if why != "":
 		_detour_btn.disabled = false
 	return why
@@ -658,6 +708,29 @@ func _refresh_belt() -> void:
 		_belt_row.add_child(b)
 
 
+## 【百器】小窗：开 / 收
+func toggle_hundred() -> void:
+	if _hundred_box != null:
+		_hundred_box.queue_free()
+		_hundred_box = null
+		return
+	_hundred_box = HundredBox.new()
+	_hundred_box.setup(flow.run)
+	_hundred_box.changed.connect(_refresh)
+	_hundred_box.resized.connect(_seat_hundred)
+	add_child(_hundred_box)
+	_seat_hundred()
+
+
+## 靠中缝右边放：自己的棋盘露着，挪东西时六招跟着变
+func _seat_hundred() -> void:
+	if _hundred_box == null or _hundred == null:
+		return
+	var key := _hundred.get_global_rect()
+	var at := Vector2(get_global_rect().get_center().x + 24.0, key.position.y - _hundred_box.size.y - 8.0)
+	_hundred_box.global_position = Vector2(clampf(at.x, 8.0, maxf(8.0, size.x - _hundred_box.size.x - 8.0)), maxf(8.0, at.y))
+
+
 func _cycle_remedy() -> void:
 	_threshold = 60 if _threshold == 0 else (25 if _threshold == 60 else 0)
 	_show_remedy()
@@ -689,8 +762,13 @@ func _show_remedy() -> void:
 
 
 func _refresh() -> void:
+	_refresh_pass()
 	var player_spec := flow.run.compile_player(true) if flow.run != null else null
 	_remedy.visible = player_spec != null and RemedyPolicy.available(player_spec)
+	if _hundred != null:
+		_hundred.text = UiText.t("hundred.key") % UiText.t("hundred.mode_" + String(SkillHundredPerk.mode_of(LevelModule.of(flow.run))))
+		if _hundred_box != null:
+			_hundred_box.refresh()
 	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
 	_marcus_opening.visible = _marcus_opening.text != ""
 	_show_wealth()
@@ -931,6 +1009,10 @@ func ten_feint_button() -> Button:
 
 func chaos_button() -> Button:
 	return _chaos_btn
+
+
+func ten_peek() -> P07AndreusTenPeek:
+	return _ten_peek
 
 
 func ten_note() -> P07AndreusTenNote:

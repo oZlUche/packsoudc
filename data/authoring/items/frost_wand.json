@@ -1,0 +1,55 @@
+{
+  "id": "frost_wand",
+  "display_name": "霜杖",
+  "display_names": {
+    "en": "Frost Wand"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 3,
+  "tags": [
+    "weapon",
+    "melee",
+    "staff",
+    "magic",
+    "ice",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 40
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 9.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "damage_type": "ice",
+            "stack_bonus_of": "chill",
+            "stack_bonus_max": 10
+          }
+        ]
+      }
+    ]
+  }
+}
