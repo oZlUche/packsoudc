@@ -1,0 +1,77 @@
+{
+  "id": "event_ruin_well",
+  "title": "深洞边的桶",
+  "titles": {
+    "en": "The Bucket by the Shaft"
+  },
+  "text": "绳子是新的，桶是新的，洞口的石沿磨得发亮。附近一个人也没有。",
+  "texts": {
+    "en": "The rope is new. The bucket is new. The stone lip of the shaft is worn smooth. There's no one around."
+  },
+  "options": [
+    {
+      "label": "摇上来看看（倒计时 −{pass_time_actions}，食物补给 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Wind it up and look (Countdown −{pass_time_actions}, food supply ×{give_pool_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "food_supply"
+        },
+        {
+          "type": "say",
+          "text": "桶里装着{reward_name}，用油布包得好好的。",
+          "texts": {
+            "en": "The bucket holds the {reward_name}, wrapped snugly in oilcloth."
+          }
+        }
+      ]
+    },
+    {
+      "label": "顺着绳子下去（体力 −{spend_vitality_amount}，倒计时 −{pass_time_actions}，金属旧物和药品各一件）",
+      "labels": {
+        "en": "Climb down the rope (Vitality −{spend_vitality_amount}, Countdown −{pass_time_actions}, a metal curio and a medicine)"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "pass_time"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "metal_curios",
+          "key": "curio"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "medicine",
+          "key": "medicine"
+        },
+        {
+          "type": "say",
+          "text": "洞壁很滑，你磨破了手。洞底的石台上放着几样东西，像是有人特意留下的。",
+          "texts": {
+            "en": "The walls are slick and you scrape your hands. On a ledge at the bottom sit a few things, as if left there on purpose."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把桶放回原处",
+      "labels": {
+        "en": "Put the bucket back"
+      }
+    }
+  ]
+}
