@@ -103,7 +103,7 @@ static func _packet(ctx: BattleContext, dmg: float) -> int:
 
 
 static func run_tapper(t: TestCase) -> void:
-	t.begin("割胶人 · 每 4 秒格挡 +1，不封顶；29 点不掉，30 点当场掉光")
+	t.begin("割胶人 · 每 2 秒格挡 +1，不封顶；19 点不掉，20 点当场掉光，挨满 40 下也掉光")
 	var c := _content()
 	var foe := Base._foe(c, &"resin_tapper", 1)
 	_tough(foe)
@@ -112,18 +112,30 @@ static func run_tapper(t: TestCase) -> void:
 	for e in res.log:
 		if e.name == BattleEvent.STATUS_STACKED and e.side == 1 and String(e.get_name(&"buff")) == "resin":
 			at.append([StatMath.to_int(e.time), e.get_int(&"stacks")])
-	t.eq(at.slice(0, 4), [[4, 1], [8, 2], [12, 3], [16, 4]], "4 秒一层")
+	t.eq(at.slice(0, 4), [[2, 1], [4, 2], [6, 3], [8, 4]], "2 秒一层")
 	t.check(at.size() >= 6, "一直往上叠（%d 层）" % at.size())
 	var ctx := BattleContext.create(CombatantRuntime.from_spec(Base._me(c, [&"salve"], 5000.0), 0), CombatantRuntime.from_spec(foe, 1), RandomNumberGenerator.new())
 	var who: CombatantRuntime = ctx.sides[1]
 	var base := StatMath.to_int(who.stat(BattleStats.BLOCK, 0))
 	who.apply_buff(load(ContentPaths.asset_file("buffs", "resin")), 5, 0)
 	t.eq(StatMath.to_int(who.stat(BattleStats.BLOCK, 0)), base + 5, "5 层树胶：格挡 +5")
-	_packet(ctx, 29.0)
-	t.eq(who.stacks_of(&"resin"), 5, "29 点：一层不掉")
-	_packet(ctx, 30.0)
-	t.eq(who.stacks_of(&"resin"), 0, "30 点：掉光")
+	_packet(ctx, 19.0)
+	t.eq(who.stacks_of(&"resin"), 5, "19 点：一层不掉")
+	_packet(ctx, 20.0)
+	t.eq(who.stacks_of(&"resin"), 0, "20 点：掉光")
 	t.eq(StatMath.to_int(who.stat(BattleStats.BLOCK, 0)), base, "格挡回到原来")
+	who.apply_buff(load(ContentPaths.asset_file("buffs", "resin")), 3, 0)
+	var left: Array = []
+	for i in ResinCoat.HITS - 1:
+		_packet(ctx, 5.0)
+		left.append(who.stacks_of(ResinCoat.MARK))
+	t.eq([left, who.stacks_of(&"resin")], [range(ResinCoat.HITS - 1, 0, -1), 3], "轻的 39 下：头上一路数到还差 1 下，树胶不掉")
+	DamageResolver.deal(ctx, who, StatMath.from_float(5.0), DamageTypes.PHYSICAL, 0, 0, DamagePacket.Route.DOT)
+	t.eq(who.stacks_of(&"resin"), 3, "持续伤害不算一下")
+	_packet(ctx, 5.0)
+	t.eq([who.stacks_of(&"resin"), who.stacks_of(ResinCoat.MARK)], [0, 0], "第 40 下：掉光，重新数")
+	_packet(ctx, 5.0)
+	t.eq(who.stacks_of(ResinCoat.MARK), ResinCoat.HITS - 1, "又从头数起")
 
 
 static func run_orders(t: TestCase) -> void:
