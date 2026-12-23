@@ -170,4 +170,4 @@ static func run_wear(t: TestCase) -> void:
 		if (inst as ItemInstance).def.id == &"fire_crystal":
 			carried = (inst as ItemInstance).charges()
 	t.eq(carried, lit.charges(), "开局带入（layout）保留次数")
-	t.check(ItemTooltip.describe(lit, b["board"]).contains("耐久 %d / %d" % [lit.charges(), lit.def.wear.max_charges]), "悬浮窗写耐久")
+	t.check(TextTemplate.strip_bbcode(ItemTooltip.describe(lit, b["board"])).contains("耐久%d / %d" % [lit.charges(), lit.def.wear.max_charges]), "悬浮窗写耐久")

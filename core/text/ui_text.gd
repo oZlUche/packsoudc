@@ -656,7 +656,8 @@ const TEXT := {
 	"tip.bag_wear_free": {"zh": "里面的魔晶石不耗耐久", "en": "Crystals inside don't lose Durability"},
 	"tip.bag_wear_save": {"zh": "里面的魔晶石有 %d%% 几率不耗耐久", "en": "Crystals inside have a %d%% chance not to lose Durability"},
 	"tip.bag_value": {"zh": "里面的东西卖价 %s%d%%", "en": "Items inside sell for %s%d%%"},
-	"tip.bag_weight_half": {"zh": "里面的东西负重减半", "en": "Items inside weigh half as much"},
+	"tip.bag_half": {"zh": "减半", "en": "halved"},
+	"tip.bag_weight": {"zh": "里面的东西负重", "en": "Weight of items inside"},
 	"tip.haul_even": {"zh": "两侧列的材料一样重", "en": "the side columns' materials weigh the same"},
 	"tip.haul_within": {"zh": "两侧列的材料重量相差不超过 %d", "en": "the side columns' materials differ by at most %d weight"},
 	"tip.haul_rack": {"zh": "%s时：中列 %d 件材料各减重 %d", "en": "When %s: %d material in the middle column weighs %d less"},
@@ -664,7 +665,6 @@ const TEXT := {
 	"tip.haul_return": {"zh": "走回实际走过的路时，包里的东西按一半重量算", "en": "On roads you have already walked, items inside count half weight"},
 	"tip.haul_given": {"zh": "现在减重 %d", "en": "Now saving %d weight"},
 	"tip.haul_cut": {"zh": "%s：减重 %d", "en": "%s: %d less weight"},
-	"tip.bag_weight": {"zh": "里面的东西负重 ×%s", "en": "Items inside weigh ×%s"},
 	"tip.bag_size": {"zh": "包：%d×%d，放进去的东西才参战", "en": "Bag: %d×%d. Only what's inside it fights"},
 	"tip.bag_only": {"zh": "；只收 %s", "en": "; holds only %s"},
 	"tip.list_sep": {"zh": "、", "en": ", "},
@@ -1698,7 +1698,7 @@ const TEXT := {
 	"perk.train_capped": {"zh": "锻炼已到上限", "en": "Training limit reached"},
 	"perk.train_done": {"zh": "向大地之神锻炼：棋盘多了 %d 行（现在 %d × %d）", "en": "Trained with The Earth God: the Board gained %d rows (now %d × %d)"},
 	"perk.train_summary": {"zh": "神坛：锻炼，棋盘 +%d 行（局内）", "en": "Altar: train, Board +%d rows (for this run)"},
-	"perk.axis_boost": {"zh": "开战时获得 %d 层「%s」（%s）", "en": "Start each battle with %d stacks of \"%s\" (%s)"},
+	"perk.axis_boost": {"zh": "[开战时]【%s】×%d（%s）", "en": "[At battle start] %s ×%d (%s)"},
 	"perk.enchant": {"zh": "开战时%s火焰附魔（每击附带火焰伤害：武器伤害的 %d%%，至少 %.0f 点）", "en": "At battle start, %s get a Fire enchant (each hit adds Fire damage: %d%% of the weapon's damage, at least %.0f)"},
 	"perk.enchant_all": {"zh": "全部武器", "en": "all weapons"},
 	"perk.enchant_some": {"zh": "随机 %d 把武器", "en": "%d random weapons"},
@@ -2389,9 +2389,9 @@ const TEXT := {
 	"fx.strip_all": {"zh": "清掉%s全部%s", "en": "strip %s of all %s"},     # who, status
 	"fx.strip": {"zh": "移除%s %d 层%s", "en": "strip %s of %d %s"},
 	"fx.axis_unknown": {"zh": "改 %s ?", "en": "change %s ?"},
-	"fx.axis_opp": {"zh": "施加 %d 层【%s】", "en": "give the opponent %d %s"},
-	"fx.axis_both": {"zh": "对双方各施加 %d 层【%s】", "en": "give both sides %d %s"},
-	"fx.axis_self": {"zh": "获得 %d 层【%s】", "en": "gain %d %s"},
+	"fx.axis_opp": {"zh": "施加【%s】×%d", "en": "give the opponent %s ×%d"},
+	"fx.axis_both": {"zh": "对双方施加【%s】×%d", "en": "give both sides %s ×%d"},
+	"fx.axis_self": {"zh": "【%s】×%d", "en": "%s ×%d"},
 	"fx.axis_overflow": {"zh": "（%s满了多出的层数改为%s）", "en": " (stacks past the %s cap become %s)"},
 	"fx.decay": {"zh": "倒数一秒", "en": "tick down one second"},
 	# —— 221 F5a：reactions ——
@@ -2987,7 +2987,8 @@ const TEXT := {
 	"tip.eat_head": {"zh": "可食用", "en": "Edible"},     # 作者 12-11
 	"tip.eat_line": {"zh": "%s：%s", "en": "%s: %s"},
 	"tip.eat_axis": {"zh": "【%s】×%d", "en": "%s ×%d"},     # 作者 12-12：轴层数写「【加速】×3」
-	"tip.eat_satiety": {"zh": "饱腹度 %d", "en": "Satiety %d"},     # 作者 12-12：持续时间叫饱腹度，单独一行
+	"tip.eat_satiety": {"zh": "饱腹度 %d", "en": "Satiety %d"},
+	"tip.eat_satiety_name": {"zh": "饱腹度", "en": "Satiety"},     # 作者 12-23：可食用两列的最后一行     # 作者 12-12：持续时间叫饱腹度，单独一行
 	"tip.eat_sep": {"zh": "，", "en": ", "},
 	"bag.ate": {"zh": "吃下%s：生命上限 +%s", "en": "Ate %s: Max Health +%s"},
 	"bag.ate_stamina": {"zh": "吃下%s：生命上限 +%s，耐力上限 +%s", "en": "Ate %s: Max Health +%s, Max Stamina +%s"},
