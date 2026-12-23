@@ -7,6 +7,8 @@ extends RefCounted
 static func stop(ctx: BattleContext, owner: CombatantRuntime, uid: int, delta: int) -> void:
 	owner.held[uid] = maxi(int(owner.held.get(uid, 0)), ctx.now + delta)
 	ctx.schedule.delay_item(owner.side, uid, delta)
+	if owner.trick != null:
+		owner.trick.halted(ctx)
 
 
 ## 这条规则所在的物品正被停着（身上状态自己的规则不算）

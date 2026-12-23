@@ -62,6 +62,11 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 			if boost != StatMath.ONE:
 				packet.raw = maxi(0, StatMath.mul(packet.raw, boost))
 
+	# HUNTER-02：敌人自带的本事改自己武器这一下的原值（背尸人、雪橇犬）
+	var striker := _side_of(ctx, packet.source_side) if packet.is_attack() and not pure and packet.source_side != victim.side else null
+	if striker != null and striker.trick != null and packet.raw > 0:
+		striker.trick.strike(ctx, packet)
+
 	# 布鲁图斯困兽之力：自身生命不高于一半时对敌直接伤害 +8% 每层
 	if packet.direct and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
 		var fury_attacker := _side_of(ctx, packet.source_side)
@@ -300,6 +305,9 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if ctx.trace != null:
 		_trace(ctx, packet, raw_in, hp_before, taken_factor)
 	_notify(ctx, packet, td)
+	var hitter := _side_of(ctx, packet.source_side) if packet.is_attack() and packet.source_side != victim.side else null
+	if hitter != null and hitter.trick != null:
+		hitter.trick.landed(ctx, packet)     # HUNTER-02
 	_recover_hold(victim, packet)
 	if packet.mirror_before > 0:
 		victim.mirror._note(ctx,victim.side,"hit",packet)

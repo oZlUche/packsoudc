@@ -68,6 +68,8 @@ const SHARED := &"shared"
 ## HOUR-ITEM-01：章节特产 —— 标了「不进随机来源」的道具，在这一章的随机来源（搜索、宝箱、掉落、局内商店、敌人装备）里照稀有度出现，别的章不出。
 ## 写在这里的都得带 `no_random_source`（导入器查）
 @export var local_items: Array[StringName] = []
+## HUNTER-02：这张图自己的猎手（敌人 id）；出现的猎手一半是他（[LocalHunter]）。空 = 全照猎手池抽
+@export var local_hunter: StringName = &""
 ## 160 补一：这一章开局发的随身技能 id（写几次发几个；进腰带，不是道具）
 @export var starting_belt: Array[StringName] = []
 ## 088（作者定）：这一章开局发的**特殊道具**（不进背包，只是文本通知 + 图鉴点亮；序章二发望远镜 → 节点浮窗）。记在局外，以后每一局都有

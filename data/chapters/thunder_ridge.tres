@@ -101,6 +101,7 @@ chapter_events = {
 economy_rules = &"standard"
 order = 5
 requires_unlock = &"prologue2_done"
+local_hunter = &"rope_cutter"
 main_role = &"stage"
 main_successor = &"sunken_mine"
 boss_ticket = &"ticket_elite"
