@@ -1,0 +1,17 @@
+# r2：头 51a147949 + 代码 5b6c94074（PR #2355 原分支续修），Godot 4.7.1 headless，HOME=TMPDIR 独立目录；只写 user://test_qa364
+
+## 新测试 tests/battle/test_qa_mod364_archive.gd（r2 修后）
+通过  127 项断言，1 个套件
+新增：qa364_notes_triple（主干 20200101-010101_notes 的 .replay.json/.jsonl/.txt，内容 QA-364-only，写两场留一，三份字节不变；名字合格、三份齐但回放内容不对的不算不删）；
+qa364_readable_old（两份先前真实写出的有效归档认得出、读得回、按写入次序被清掉）；order_keys 加改名副本（有效回放、非归档名）与内容不对的合格名；默认 200 上限改用有效归档样本
+
+## 对照：r1 代码 51a147949 的 battle_archive.gd
+失败  9 / 127（notes 三份在第 1、2 场后被删 6 项；order_keys；三份笔记 + 一场；内容不对的被删）
+## 变异 M1：去掉回放内容核对
+失败  2 / 127（order_keys；内容不对的不删）
+## 变异 M2：名字只看时间开头
+失败  1 / 127（order_keys：改名副本被计入）
+
+## 相关套件 bash tools/test.sh --related qa_mod364_archive director_covers_236 dev_gate_186 balance_242 battle_trace assumptions_245
+通过  596 项断言，6 个套件；SCRIPT ERROR 0；EXIT=0（test_balance_242 上限用例的空文件已改为写本版回放结尾）
+## 静态警告：共 0 条
