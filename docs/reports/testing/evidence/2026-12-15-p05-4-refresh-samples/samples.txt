@@ -1,0 +1,50 @@
+# P05-4 单槽刷新候选分类（只读，现有定义）
+
+每件 × 每种合法词条组合 × 每一位：empty 246，single 532，multi 1011
+
+block/empty	8
+block/multi	18
+block/single	10
+damage/empty	230
+damage/multi	939
+damage/single	498
+max_armor/empty	8
+max_armor/multi	54
+max_armor/single	24
+
+## 代表样本（类别/词条条数 → 第一条）
+empty/2	kite_shield	2	block	flat,edge	0	flat	empty	
+empty/3	armor_piercer	3	damage	flat,pct,edge	0	flat	empty	
+multi/1	armor_piercer	3	damage	flat	0	flat	multi	pct:0.615,edge:0.192,room:0.192
+multi/2	armor_piercer	3	damage	flat,pct	0	flat	multi	edge:0.500,room:0.500
+single/1	tower_shield	1	block	flat	0	flat	single	edge:1.000
+single/2	armor_piercer	3	damage	flat,edge	0	flat	single	pct:1.000
+single/3	armor_piercer	3	damage	flat,pct,edge	2	edge	single	room:1.000
+
+## 有主属性但不进刷新的件
+bengshan	红装独立，不入池
+bengshan_lesser	红装独立，不入池
+blessed_longbow	独有、赐福版、信仰物、封存或特殊道具
+blessed_shield	独有、赐福版、信仰物、封存或特殊道具
+chana	红装独立，不入池
+chana_lesser	红装独立，不入池
+club	加工上限 0（白装无普通位）
+crude_bow	加工上限 0（白装无普通位）
+duanshui	红装独立，不入池
+duanshui_lesser	红装独立，不入池
+felling_axe	加工上限 0（白装无普通位）
+guanri	红装独立，不入池
+guanri_lesser	红装独立，不入池
+hand_axe	加工上限 0（白装无普通位）
+hand_crossbow	加工上限 0（白装无普通位）
+jimie	红装独立，不入池
+jimie_lesser	红装独立，不入池
+knife	加工上限 0（白装无普通位）
+poxiao	红装独立，不入池
+poxiao_lesser	红装独立，不入池
+shortsword	加工上限 0（白装无普通位）
+shuangsheng	红装独立，不入池
+shuangsheng_lesser	红装独立，不入池
+tibia_violence	独有、赐福版、信仰物、封存或特殊道具
+zhuixing	红装独立，不入池
+zhuixing_lesser	红装独立，不入池

@@ -91,6 +91,11 @@ func on_node_entered(_run: RunState, _node: MapNode, _first_visit: bool) -> Stri
 	return ""
 
 
+## 走到过、但还没用掉的点又进了一次（休息点「不算用掉」之后回来，MOD-629）：首访奖励已经给过，默认什么也不做
+func on_node_reopened(_run: RunState, _node: MapNode) -> String:
+	return ""
+
+
 ## 掉落计算时改上下文（日神：必掉额外一件）
 func modify_loot(_ctx: LootContext, _node_type: StringName) -> void:
 	pass

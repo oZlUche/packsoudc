@@ -1,0 +1,157 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_gate_313、test_commissions_w1_336、test_extract_revisit_1022、test_p00_baseline、test_p04_a6_a12、test_safe、test_node_events、test_event、test_game_flow、test_rest、test_chest、test_tutorial」的套件：22 个
+WARNING: EventRewards: 奖励池 'no_such_pool' 在这里没有合格候选（章节 free_mode，深度 0.00，难度 0）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] ensure (res://core/run/events/event_rewards.gd:45)
+         [1] freeze_all (res://core/run/events/event_rewards.gd:62)
+         [2] set_pending (res://core/run/node_events.gd:346)
+         [3] handle (res://core/run/node_events.gd:191)
+         [4] _on_arrive (res://core/run/run_state.gd:537)
+         [5] _arrive (res://core/run/map_travel.gd:142)
+         [6] apply (res://core/run/map_travel.gd:133)
+         [7] step_to (res://core/run/map_travel.gd:95)
+         [8] step_to (res://core/run/run_state.gd:411)
+         [9] run_empty_pool_blocks (res://tests/run/test_event_reward_pools.gd:251)
+         [10] _invoke (res://tests/run_tests.gd:103)
+         [11] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档版本 99.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:94)
+         [1] run_result_and_meta (res://tests/run/test_game_flow.gd:233)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'nope'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:88)
+       [1] run_result_and_meta (res://tests/run/test_game_flow.gd:234)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:90)
+         [1] run_result_and_meta (res://tests/run/test_game_flow.gd:234)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a26fc12d47-0ce720a6 出发没写完（局外记的是 ），这一局作废，局外照旧
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:646)
+         [1] continue_game (res://core/run/game_flow.gd:246)
+         [2] run_interruptions (res://tests/run/test_p00_baseline.gd:163)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a26fc12d47-0ce720a6 已经结算过（局外存档写好了、这一局的档没删掉），删档不再继续
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:641)
+         [1] continue_game (res://core/run/game_flow.gd:246)
+         [2] run_interruptions (res://tests/run/test_p00_baseline.gd:168)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow.continue_run: run-1a26fc12fae-9b341879 已经结算过（局外存档写好了、这一局的档没删掉），删档不再继续
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] continue_run (res://core/run/game_flow.gd:641)
+         [1] continue_game (res://core/run/game_flow.gd:246)
+         [2] run_interruptions (res://tests/run/test_p00_baseline.gd:180)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleSim: 打到安全上限 60 秒还没分出胜负，判平局（加时 / 衰竭配置有问题？）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] run_context (res://core/battle/battle_sim.gd:73)
+         [1] run (res://core/battle/battle_sim.gd:34)
+         [2] _fight (res://tests/run/test_tutorial2.gd:51)
+         [3] run_matchups (res://tests/run/test_tutorial2.gd:217)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleSim: 打到安全上限 60 秒还没分出胜负，判平局（加时 / 衰竭配置有问题？）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] run_context (res://core/battle/battle_sim.gd:73)
+         [1] run (res://core/battle/battle_sim.gd:34)
+         [2] _fight (res://tests/run/test_tutorial2.gd:51)
+         [3] run_matchups (res://tests/run/test_tutorial2.gd:217)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleSim: 打到安全上限 60 秒还没分出胜负，判平局（加时 / 衰竭配置有问题？）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] run_context (res://core/battle/battle_sim.gd:73)
+         [1] run (res://core/battle/battle_sim.gd:34)
+         [2] _fight (res://tests/run/test_tutorial2.gd:51)
+         [3] run_matchups (res://tests/run/test_tutorial2.gd:217)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleSim: 打到安全上限 60 秒还没分出胜负，判平局（加时 / 衰竭配置有问题？）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] run_context (res://core/battle/battle_sim.gd:73)
+         [1] run (res://core/battle/battle_sim.gd:34)
+         [2] _fight (res://tests/run/test_tutorial2.gd:51)
+         [3] run_matchups (res://tests/run/test_tutorial2.gd:217)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_chest_on_ground (res://tests/run/test_chest_154.gd:379)
+         [1] _invoke (res://tests/run_tests.gd:101)
+         [2] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_chest_on_ground (res://tests/run/test_chest_154.gd:379)
+         [1] _invoke (res://tests/run_tests.gd:101)
+         [2] _process (res://tests/run_tests.gd:194)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_chest_on_ground (res://tests/run/test_chest_154.gd:379)
+         [1] _invoke (res://tests/run_tests.gd:101)
+         [2] _process (res://tests/run_tests.gd:194)
+[p04-a6] 托付：撤离点 30，盾 steel_round_shield 词条 [{"id":"edge","value":1},{"id":"flat","value":1}]；确认前重启、确认后写失败重启各一次，最后交出 1 次、入库 1 件
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2500)
+         [1] _show_result (res://core/run/game_flow.gd:3054)
+         [2] _flush (res://core/run/game_flow.gd:3021)
+         [3] choose_event (res://core/run/game_flow.gd:2682)
+         [4] frame_paid_extract_fee (res://tests/run/test_p04_a6_a12.gd:219)
+         [5] _invoke (res://tests/run_tests.gd:101)
+         [6] _process (res://tests/run_tests.gd:194)
+[p04-a6] 付费撤离：点 34 收 50；钱包 100 → 50；局外资金 150 → 200；结算余额 50；写失败重启后只扣一次、入库 1 件
+[p04-a6] 合成交集：["fuse_bloodletter ← cleaver"]
+[p04-a6] 真合成 fuse_bloodletter：cleaver[{"id":"edge","value":2}] + beast_fang → bloodletter#35；成品词条 {}，来源 { "source": "craft", "def": "bloodletter", "parents": [34, 33] }
+[p04-a6] 能挂临时层的盾 6 种 ["brass_plating", "kite_shield", "riposte_buckler", "round_shield", "steel_round_shield", "tower_shield"] × 配方输入 44 种：264 对、两种顺序都解析不出配方；有盾标签和格挡但不在词条清单（不发）：["legion_tower_shield（不在词条清单里）"]
+WARNING: EventScreen: option 0 of search_default refused (pending -)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] choose (res://ui/game/event_screen.gd:301)
+         [1] frame_stale_event_moves_on (res://tests/ui/test_event_stale_1022.gd:30)
+         [2] _invoke (res://tests/run_tests.gd:101)
+         [3] _process (res://tests/run_tests.gd:194)
+最慢套件（仅计方法执行时间）
+  29210.8 ms  135 项  res://tests/run/test_events_303.gd
+  22984.4 ms  194 项  res://tests/run/test_chest_154.gd
+  21227.8 ms  272 项  res://tests/run/test_game_flow.gd
+  20998.5 ms  130 项  res://tests/run/test_p04_a6_a12.gd
+  11903.0 ms  253 项  res://tests/run/test_node_events.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  3723 项断言，22 个套件，耗时 168765 ms
+======================================================
+WARNING: 319611 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5221 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

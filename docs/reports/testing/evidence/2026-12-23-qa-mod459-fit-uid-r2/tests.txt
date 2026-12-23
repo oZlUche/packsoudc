@@ -1,0 +1,25 @@
+MOD-459 容量试算不占正式编号 r2（交件纠偏）· fix-05 自测
+基线 #1838 collab/mod-10-settle-r1 @ 32052fc55
+代码 cfb91e41c（cherry-pick -x r1 517170499：core/inventory/grid_inventory.gd room_for 一行 + tests/run/test_qa_mod459_fit_uid.gd）
+不带开发核查（mod_459）文件；宿主无该模块。
+
+1. 专项测试
+godot --headless --path . --script res://tests/run_tests.gd -- /test_qa_mod459_fit_uid.gd
+→ 修后：通过 46 项断言；退出码 0
+→ 修前（宿主 32052fc55 原 room_for）：失败 15 / 46
+
+2. 变异
+M1 试算件全用同一个号 ROOM_UID_BASE → 10/46 失败
+
+3. 全量
+GODOT=/usr/local/bin/godot bash tools/test.sh --full
+→ run_tests 撞 test.sh 的 1800 秒上限被截断（「缺少测试结束摘要」，EXIT=1）；截断前 0 项 ✗，SCRIPT ERROR 0，非预期 ERROR 0；
+  check_scripts 1424 个脚本加载；check_content「内容一致：38 种都对得上」；静态警告 共 0 条。
+→ 补跑截断处起（路径排序 ≥ tests/ui/test_main_menu_197.gd）余下 72 个套件：
+  godot --headless --path . --script res://tests/run_tests.gd -- <72 个套件名>
+  → 通过 5613 项断言，72 个套件，耗时 189273 ms；退出码 0
+（宿主全量在本容器已超 1800 秒上限，与本单无关。）
+
+4. 交件核对
+目标 collab/mod-10-settle-r1 交件时为 。旧交件 #2473（误指向开发核查 #2453）保留不动。
+未测：集市实窗点按；buy_listed_n 正式摊货单。人工预览件碰号另列，未改。

@@ -35,9 +35,9 @@ const TERMS := {
 	"经验值": {"text": "赢得战斗、首次进入更深一环、献祭或祷告都能获得经验值。奉神后，做祂偏爱的事还能获得额外经验值。经验值足够时升级选牌，本局结束后清零。", "tip": false, "en": {"name": "XP", "text": "Earn XP by winning battles, reaching a deeper ring for the first time, making offerings or praying. Your god rewards favored deeds with extra XP. Earn enough to level up and pick a card. XP resets after the run."}},
 	# 129：负重
 	"负重": {"text": "棋盘上道具的总重量。包本身、地上、仓库里和已托付的东西不计入负重。超过负重上限的 {load:1} 倍时开始吃力。", "en": {"name": "Load", "text": "Total weight of items on your Board. Bags and items on the Ground, in the Warehouse or entrusted to others don't count. You become Burdened above {load:1} times your limit."}},
-	"吃力": {"text": "负重超过上限的 {load:1} 倍：耐力回复 −10%。", "en": {"name": "Burdened", "text": "Load over {load:1} times the limit: Stamina regen −10%."}},
-	"超重": {"text": "负重超过上限的 {load:2} 倍：耐力回复 −25%。", "en": {"name": "Overloaded", "text": "Load over {load:2} times the limit: Stamina regen −25%."}},
-	"寸步难行": {"text": "负重超过上限的 {load:3} 倍：耐力回复仍为 −25%，地图上每走一步（传送也算）" + COUNTDOWN_WORD + "扣 ×{load:step}；原地等待不翻倍。", "en": {"name": "Immobile", "text": "Load over {load:3} times the limit: Stamina regen stays at −25%, and every step on the map (teleports too) costs ×{load:step} Countdown. Waiting in place is not multiplied."}},
+	"吃力": {"text": "负重超过上限的 {load:1} 倍：耐力回复 −{load:regen1}%。", "en": {"name": "Burdened", "text": "Load over {load:1} times the limit: Stamina regen −{load:regen1}%."}},
+	"超重": {"text": "负重超过上限的 {load:2} 倍：耐力回复 −{load:regen2}%。", "en": {"name": "Overloaded", "text": "Load over {load:2} times the limit: Stamina regen −{load:regen2}%."}},
+	"寸步难行": {"text": "负重超过上限的 {load:3} 倍：耐力回复仍为 −{load:regen3}%，地图上每走一步（传送也算）" + COUNTDOWN_WORD + "扣 ×{load:step}；原地等待不翻倍。", "en": {"name": "Immobile", "text": "Load over {load:3} times the limit: Stamina regen stays at −{load:regen3}%, and every step on the map (teleports too) costs ×{load:step} Countdown. Waiting in place is not multiplied."}},
 	"地上": {"text": "把道具拖出棋盘即可放下。地上的道具不参战，不计入邻接或套装。可以回到原地点拿取，撤离时带不走。", "tip": false, "en": {"name": "Ground", "text": "Drag items off the Board to leave them here. They don't fight or count toward adjacency or sets. Return to this location to collect them before extracting."}},
 	# 以下都带玩家猜不到的规则（换算、结算顺序、叠层方式），照弹
 	"急速": {"text": "决定道具出手的快慢。急速越高，冷却越短。", "en": {"name": "Haste", "text": "Controls how often an item activates. Higher Haste shortens cooldowns."}},
