@@ -57,9 +57,9 @@ static func _trip(t: TestCase, root: Window, c: TestSupport.Content, seed_value:
 	print("Q39 ", c.chapter.id, " seed=", seed_value, " spawn=", r.travel.current_id, " stop=", n.id, " deadline=", n.content.caravan_until, " visit=", visit)
 	t.check(not r.events.trade_caravan(n), "未到")
 	if not visit:
-		var done := _exit(f, n.id)
-		print("Q39 bypass ", r.travel.history, " actions=", r.travel.clock.total, " extracted=", done)
-		t.check(done and not n.content.has("shop") and not r.travel.history.has(n.id), "绕行撤离")
+		var bypassed := _exit(f, n.id)
+		print("Q39 bypass ", r.travel.history, " actions=", r.travel.clock.total, " extracted=", bypassed)
+		t.check(bypassed and not n.content.has("shop") and not r.travel.history.has(n.id), "绕行撤离")
 		return
 	r.wallet.balance = 500
 	var reached := S.walk_to(f, n.id, GameFlow.Screen.EVENT)

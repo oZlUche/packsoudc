@@ -684,17 +684,17 @@ func _refresh_wishes() -> void:
 	_refresh_carry_supply()
 
 
-func _on_wish_locate(stall_id: StringName, item_id: StringName, slot: int, expected_seed: int = -1) -> void:
-	if not _stall_keys.has(stall_id):
+func _on_wish_locate(sid: StringName, item_id: StringName, slot: int, expected_seed: int = -1) -> void:
+	if not _stall_keys.has(sid):
 		return
 	var valid: bool = false
-	if stall_id == Market.LOOSE:
+	if sid == Market.LOOSE:
 		var def: ItemDef = Market.def_at(flow.meta, flow.items, slot) if slot >= 0 else null
 		valid = (expected_seed < 0 or expected_seed == int(flow.meta.market_seed)) \
 			and slot >= 0 and slot < flow.meta.market_stock.size() \
 			and not Market.is_sold(flow.meta, slot) and def != null and def.id == item_id
 	else:
-		var stall: StallDef = Market.stall(stall_id)
+		var stall: StallDef = Market.stall(sid)
 		valid = stall != null and stall.fixed \
 			and Market.catalogue(flow.market(), flow.items, stall, Market.level(flow.meta)).has(item_id)
 	if not valid:
@@ -702,12 +702,12 @@ func _on_wish_locate(stall_id: StringName, item_id: StringName, slot: int, expec
 		NoticeLayer.post(self, UiText.pick({"zh": "货源已变化，请按最新摘要确认", "en": "Stock changed. Confirm with the updated estimate."}))
 		return
 	_located_view = null
-	show_stall(stall_id)
-	if stall_id == Market.LOOSE:
+	show_stall(sid)
+	if sid == Market.LOOSE:
 		if slot >= 0 and slot < _views.size():
 			_mark_located(_views[slot])
 	else:
-		var stall: StallDef = Market.stall(stall_id)
+		var stall: StallDef = Market.stall(sid)
 		var catalogue: Array[StringName] = Market.catalogue(flow.market(), flow.items, stall, Market.level(flow.meta))
 		var index: int = catalogue.find(item_id)
 		if index >= 0:

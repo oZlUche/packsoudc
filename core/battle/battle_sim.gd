@@ -14,7 +14,6 @@ class_name BattleSim
 extends RefCounted
 
 const Toss = preload("res://core/battle/brutus_toss.gd")
-const ScrapFire = preload("res://core/battle/scrap_fire.gd")
 
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里

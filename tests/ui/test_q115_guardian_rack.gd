@@ -14,7 +14,7 @@ static func frame_guardian_rack(t: TestCase, root: Window) -> void:
 	_advanced_negative(t, root)
 
 
-static func _prepare(t: TestCase, root: Window, seed: int, difficulty_index: int, clear: bool) -> Dictionary:
+static func _prepare(t: TestCase, root: Window, seed_: int, difficulty_index: int, clear: bool) -> Dictionary:
 	var game = Setup._game(root, "q115_guardian")
 	var f: GameFlow = game.flow as GameFlow
 	if clear:
@@ -28,7 +28,7 @@ static func _prepare(t: TestCase, root: Window, seed: int, difficulty_index: int
 	setup.next_page()
 	setup.next_page()
 	setup.choose_difficulty(difficulty_index)
-	setup.set_run_seed(seed)
+	setup.set_run_seed(seed_)
 	if setup.needs_spawn():
 		setup.pick_spawn(setup.preview().entry_ids()[0])
 	if not S.depart(setup):

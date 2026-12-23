@@ -39,7 +39,7 @@ static func _trip(t: TestCase, game, name: StringName, value: int, mode: String,
 			break
 		var inst := ItemInstance.create(f.items.get_def(weapon))
 		t.check(r.storage.admit(inst) and r.equip(inst.uid), "辅助装备")
-	var n: MapNode
+	var n: MapNode = null
 	var exits := []
 	for x: MapNode in r.map.nodes.values():
 		if x.content.has("eve"):

@@ -172,7 +172,7 @@ static func _path_unvisited(graph: MapGraph, path: Array) -> int:
 	return count
 
 
-static func _arrival_feasible(travel: MapTravel, path: Array, cost: int, remaining: int, delta: Callable, target_node: MapNode) -> bool:
+static func _arrival_feasible(travel: MapTravel, _path: Array, cost: int, remaining: int, delta: Callable, target_node: MapNode) -> bool:
 	if remaining < 0:
 		return true
 	var start_total: int = 0
@@ -232,7 +232,6 @@ static func arrive(state: Dictionary, intent: MoveIntent) -> Dictionary:
 	var lit: int = int(state.get('lit', 0))
 	var stars: int = int(state.get('stars', 0))
 	var gained: int = 0
-	var locked: bool = bool(state.get('locked', false))
 	var deviation: bool = bool(state.get('deviation', false))
 	var reached: bool = false
 	var milestone: int = 0
@@ -245,7 +244,6 @@ static func arrive(state: Dictionary, intent: MoveIntent) -> Dictionary:
 			gained = 1
 			if stars == 3 or stars == 6:
 				milestone = stars
-			locked = true
 			deviation = false
 			state['lit'] = lit
 			state['stars'] = stars

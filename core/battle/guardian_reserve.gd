@@ -54,6 +54,7 @@ static func due_sec(content: Dictionary) -> int:
 static func _whole_points(fixed: int) -> int:
 	if fixed <= 0:
 		return 0
+	@warning_ignore("integer_division")
 	return fixed / StatMath.ONE
 
 
@@ -71,6 +72,7 @@ static func opening_armor_points(spec: CombatantSpec) -> int:
 static func reserve_points_for(armor_points_: int) -> int:
 	if armor_points_ <= 0:
 		return 0
+	@warning_ignore("integer_division")
 	return armor_points_ * RESERVE_PERCENT / 100
 
 

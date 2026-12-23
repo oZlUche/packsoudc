@@ -13,9 +13,9 @@ static func frame_signs(t: TestCase, root: Window) -> void:
 	var old := UiText.lang
 	for chapter in [&"free_mode",&"clockwork_hourglass"]:
 		for value in [2,5]:
-			var game = Setup._game(root,"sign32")
-			_trip(t,game,chapter,value,false)
-			game.free()
+			var trip_game = Setup._game(root,"sign32")
+			_trip(t,trip_game,chapter,value,false)
+			trip_game.free()
 			S.cleanup("sign32")
 	var game = Setup._game(root,"sign32")
 	_trip(t,game,&"clockwork_hourglass",2,true)

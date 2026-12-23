@@ -2504,8 +2504,8 @@ func _set_status(text: String) -> void:
 		_enter_btn.tooltip_text = text
 
 
-func _review(page: int, why: String) -> void:
-	show_page(page)
+func _review(at_page: int, why: String) -> void:
+	show_page(at_page)
 	warn(why)
 
 

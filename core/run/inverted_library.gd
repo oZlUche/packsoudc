@@ -9,7 +9,7 @@ static func offer(run: RunState, learned: bool) -> Dictionary:
 	rng.seed = hash("library:%d" % run.run_seed)
 	if rng.randi_range(0, 99) >= 15:
 		return {}
-	var stop: MapNode
+	var stop: MapNode = null
 	var adj := {}
 	var sites: Array[int] = []
 	var exits: Array[int] = []
