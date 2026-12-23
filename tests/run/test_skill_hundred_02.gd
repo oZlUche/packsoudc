@@ -60,17 +60,37 @@ static func run_effects(t: TestCase) -> void:
 
 
 static func run_hold(t: TestCase) -> void:
-	t.begin("专精 · 收势：付得起、付完不到 2 点时空过一拍，不断连；次数用完照常；付不起的失手不补")
+	t.begin("专精 · 收势：每连出 4 招空一拍，不花耐力、不断连；空过后原武器下一次出手加伤，只加一次；断了重新数")
 	var run := H._run()
 	var lv := LevelModule.of(run)
-	var three: GridInventory = H._board(run, ["bandage", "steel_round_shield", "brass_gear"])[0]
-	var got := func(stamina: float, regen: float) -> Array:
-		var res := H._fight(H._spec(run, three, stamina, regen), H._foe(0.0), 4.0)
+	var five: GridInventory = H._board(run, ["bandage", "steel_round_shield", "brass_gear", "ale", "wool_cloth"])[0]
+	var got := func(b: GridInventory, stamina: float, sec: float) -> Array:
+		var res := H._fight(H._spec(run, b, stamina), H._foe(0.0), sec)
 		return [H._marks(res, HundredArms.HIT), H._marks(res, HundredArms.HOLD), H._marks(res, HundredArms.MISS)]
-	t.eq(got.call(5.0, 0.0), [[0.6, 1.2], [], [1.8]], "没有收势：第三招付不起，断一次")
+	t.eq(got.call(five, 100.0, 4.0), [[0.6, 1.2, 1.8, 2.4, 3.0], [], []], "没有收势：五件连着出")
 	lv.taken[HOLD] = 1
-	t.eq(got.call(5.0, 0.0), [[0.6, 1.8], [1.2], [2.4]], "收势：剩 3 点时先空一拍，那件下一拍再出；之后付不起照样断")
-	lv.taken[HOLD + "_up"] = 1
-	t.eq(got.call(5.0, 0.0), [[0.6, 2.4], [1.2, 1.8], [3.0]], "二级：两拍")
-	t.eq(got.call(1.0, 0.0), [[], [], [0.6]], "一开始就付不起：不算收势，照断")
+	t.eq(got.call(five, 100.0, 4.0), [[0.6, 1.2, 1.8, 2.4, 3.6], [3.0], []], "收势：第 5 件晚一拍")
+	t.eq(got.call(five, 8.0, 4.0), [[0.6, 1.2, 1.8, 2.4], [3.0], [3.6]], "耐力刚好用光：空过这一拍不要耐力，下一拍付不起才断")
+	t.eq(got.call(five, 6.0, 5.0)[1], [], "第四招付不起：断了，不算连出 4 招")
+	t.eq(H._spec(run, five, 100.0).hundred.plan(5).map(func(p: Dictionary) -> int: return roundi(float(p["sec"]) * 10.0)), [6, 12, 18, 24, 36], "战前预告也写空过那一拍")
+	var armed: GridInventory = H._board(run, ["shortsword", "steel_round_shield", "brass_gear", "ale", "wool_cloth"])[0]
+	var swings := func() -> Array:
+		var res := H._fight(H._spec(run, armed, 100.0), H._foe(0.0), 12.0)
+		var first_hold: float = (H._marks(res, HundredArms.HOLD) + [1e9])[0]
+		var out: Array = []
+		for raw in res.log:
+			var e := raw as BattleEvent
+			if e.name == BattleEvent.DAMAGE and e.side == 1 and e.get_int(&"uid") == (armed.items()[0] as ItemInstance).uid:
+				out.append([StatMath.to_float(e.time) > first_hold, e.get_int(&"amount")])
+		return [out, H._marks(res, HundredArms.HOLD).size(), H._marks(res, HundredArms.SPEND).size()]
+	for row: Array in [[HOLD, 1.8], [HOLD + "_up", 2.4]]:
+		lv.taken[row[0]] = 1
+		var r: Array = swings.call()
+		var hits: Array = r[0]
+		var plain: int = hits.filter(func(h: Array) -> bool: return not h[0])[0][1]
+		var after: Array = hits.filter(func(h: Array) -> bool: return h[0]).map(func(h: Array) -> int: return h[1])
+		var big := after.filter(func(n: int) -> bool: return absi(n - roundi(plain * float(row[1]))) <= 2)
+		t.eq(after[0], big[0] if not big.is_empty() else -1, "%s：空过后第一剑 ×%s" % row)
+		t.check(r[2] >= 1 and r[2] <= r[1] and big.size() == r[2], "加重的剑数 %d = 写进战记的 %d，不多于空过的 %d 拍" % [big.size(), r[2], r[1]])
+		t.check(after.filter(func(n: int) -> bool: return n == plain).size() == after.size() - big.size(), "别的剑照旧")
 	run.dispose()

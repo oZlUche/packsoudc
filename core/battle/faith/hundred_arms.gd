@@ -13,6 +13,7 @@ const CARD := &"god_skill_hundred"
 const HIT := &"hundred_hit"
 const MISS := &"hundred_miss"
 const HOLD := &"hundred_hold"
+const SPEND := &"hundred_spend"
 
 const D_POISON := &"poison"
 const D_FIRE := &"fire"
@@ -41,15 +42,15 @@ const FORMS := 3
 ## SKILL-HUNDRED-02【重手】：行里标了 big 的那几件加几点、打完全身多停几秒
 @export var big_bonus: int = 0
 @export var big_rest: float = 0.0
-## 【收势】：这一招付完会让耐力低于 [constant HOLD_UNDER] 时先空过一拍，一场几次
-@export var holds: int = 0
-const HOLD_UNDER := 2.0
+## 【收势】：每连出几招空过一拍（0 = 没拿），空过以后原武器下一次出手增伤几成（百分数）；攒着的没用掉就不再加
+@export var hold_every: int = 0
+@export var hold_pct: float = 0.0
 
 
 ## 这一队开战时的记录
 func fresh() -> Dictionary:
 	return {"queue": range(rows.size()), "ready": {}, "next": StatMath.from_float(gap_sec), "forms": [], "wrap": "", "walled": false,
-		"short": false, "element": {}, "held": 0}
+		"short": false, "element": {}, "run": 0, "armed": false, "spent": []}
 
 
 ## 此刻轮到队里第几件（[member rows] 的下标）；没有就绪的 = -1。[param usable]：func(uid) -> bool，用尽的跳过
@@ -71,6 +72,7 @@ func strike(st: Dictionary, i: int, now: int) -> Dictionary:
 	(st["queue"] as Array).erase(i)
 	(st["queue"] as Array).append(i)
 	st["ready"][i] = now + StatMath.from_float(each_sec)
+	st["run"] = int(st["run"]) + 1
 	var big := big_bonus > 0 and bool(row.get("big", false))
 	st["next"] = now + StatMath.from_float(gap_sec + (big_rest if big else 0.0))
 	var forms: Array = st["forms"]
@@ -94,8 +96,19 @@ func strike(st: Dictionary, i: int, now: int) -> Dictionary:
 	return {"raw": raw, "cut": cut, "finish": finish}
 
 
-## 断连：三式和待用的动作细节都不留
+## 收势：连出够了，下一拍空过（不管有没有东西就绪），攒下一份增伤；返回是不是空过了
+func hold(st: Dictionary, now: int) -> bool:
+	if hold_every <= 0 or int(st["run"]) < hold_every or now < int(st["next"]):
+		return false
+	st["run"] = 0
+	st["armed"] = true
+	st["next"] = now + StatMath.from_float(gap_sec)
+	return true
+
+
+## 断连：三式和待用的动作细节都不留，收势重新数（攒下的增伤还在）
 static func break_forms(st: Dictionary) -> void:
+	st["run"] = 0
 	st["forms"] = []
 	st["wrap"] = ""
 
@@ -110,6 +123,8 @@ func plan(n: int) -> Array[Dictionary]:
 	var now := 0
 	while out.size() < n:
 		now += step
+		if hold(st, now):
+			continue
 		var i := due(st, now)
 		if i < 0:
 			continue
@@ -121,7 +136,8 @@ func plan(n: int) -> Array[Dictionary]:
 
 ## 耐力一直够付时每秒要几点
 func drain_per_sec() -> float:
-	return 0.0 if rows.is_empty() else cost * minf(rows.size() / each_sec, 1.0 / gap_sec)
+	var beat := gap_sec * (hold_every + 1) / hold_every if hold_every > 0 else gap_sec     # 收势：每几招多空一拍
+	return 0.0 if rows.is_empty() else cost * minf(rows.size() / each_sec, 1.0 / beat)
 
 
 func apply(ctx: RuleContext) -> void:
@@ -132,6 +148,9 @@ func apply(ctx: RuleContext) -> void:
 	if not st.has("queue"):
 		st.merge(fresh())
 	if ctx.event != null:
+		if ctx.event.name == BattleEvent.BEFORE_DAMAGE:
+			_spend(ctx, st)
+			return
 		if ctx.event.name == BattleEvent.ITEM_SKIPPED and ctx.event.side == me.side and SkillMomentum.is_weapon(me, ctx.event.get_int(&"uid")):
 			break_forms(st)
 		return
@@ -139,6 +158,9 @@ func apply(ctx: RuleContext) -> void:
 	if foe == null or foe.dead:
 		return
 	var now := ctx.battle.now
+	if hold(st, now):
+		_note(ctx, HOLD, {})     # 不花耐力、不算断连
+		return
 	var i := due(st, now, _usable.bind(me))
 	if i < 0:
 		return
@@ -151,16 +173,27 @@ func apply(ctx: RuleContext) -> void:
 			break_forms(st)
 			_note(ctx, MISS, {"uid": uid})
 		return
-	if int(st["held"]) < holds and me.resources.current(BattleStats.RES_STAMINA) - price < StatMath.from_float(HOLD_UNDER):
-		st["held"] = int(st["held"]) + 1
-		st["next"] = now + StatMath.from_float(gap_sec)
-		_note(ctx, HOLD, {"uid": uid})     # 收势：付得起，主动让一拍；不算断连，那件留在队首
-		return
 	st["short"] = false
 	me.resources.change(BattleStats.RES_STAMINA, -price, BattleEvent.REASON_COST)
 	var hit := strike(st, i, now)
 	_note(ctx, HIT, {"uid": uid, "kind": String(rows[i]["kind"]), "finish": hit["finish"]})
 	_hit(ctx, st, foe, i, hit)
+
+
+## 收势攒下的增伤：给原武器下一次出手（同一把、同一刻的几下都算这一次）
+func _spend(ctx: RuleContext, st: Dictionary) -> void:
+	var p := ctx.damage()
+	var me := ctx.owner
+	if p == null or p.converting or p.pure or p.source_side != me.side or p.victim == me or not p.is_attack() or not SkillMomentum.is_weapon(me, p.source_uid):
+		return
+	var key := [p.source_uid, ctx.battle.now]
+	if bool(st["armed"]):
+		st["armed"] = false
+		st["spent"] = key
+		_note(ctx, SPEND, {"uid": p.source_uid})
+	elif st["spent"] != key:
+		return
+	p.add_percent(StatMath.from_float(hold_pct / 100.0))
 
 
 func _note(ctx: RuleContext, key: StringName, more: Dictionary) -> void:

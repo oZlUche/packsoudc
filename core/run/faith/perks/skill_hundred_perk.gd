@@ -288,13 +288,16 @@ static func arms_of(lv: LevelModule, spec: CombatantSpec, mode: StringName = &""
 	e.finish_bonus = roundi(_spec_value(lv, JUGGLE, JUGGLE_UP, "finish", lv.god_value(CARD, "finish", 3.0)))
 	e.big_bonus = heavy_bonus(lv)
 	e.big_rest = _spec_value(lv, HEAVY, HEAVY_UP, "rest", 0.0)
-	e.holds = roundi(_spec_value(lv, HOLD, HOLD_UP, "times", 0.0))
+	e.hold_every = roundi(_spec_value(lv, HOLD, HOLD_UP, "every", 0.0))
+	e.hold_pct = _spec_value(lv, HOLD, HOLD_UP, "damage", 0.0)
 	return e
 
 
 static func rule_of(e: HundredArms) -> AbilityRule:
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.ITEM_SKIPPED] as Array[StringName]
+	if e.hold_every > 0:
+		trig.events.append(BattleEvent.BEFORE_DAMAGE)
 	trig.pulse = true
 	var cad := FaithPulseCadence.new()
 	cad.every_sec = HundredArms.STEP

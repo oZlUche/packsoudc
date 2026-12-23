@@ -275,9 +275,9 @@ class _Narration:
 					var yield_said := P07SkillYieldRunText.log_text(e.payload, func(uid: int) -> String: return String(own[uid]) if own.has(uid) else _item(yield_side, uid, -1))
 					if yield_said != "":
 						_alone(i, e, yield_said)
-				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) in [String(HundredArms.HIT), String(HundredArms.MISS), String(HundredArms.HOLD)]:
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) in [String(HundredArms.HIT), String(HundredArms.MISS), String(HundredArms.HOLD), String(HundredArms.SPEND)]:
 					var arm := _item(e.side, e.get_int(&"uid"), -1)
-					var words: Array = [_who(e.side), arm]
+					var words: Array = [_who(e.side)] if String(e.payload["key"]) == String(HundredArms.HOLD) else [_who(e.side), arm]
 					if String(e.payload["key"]) == String(HundredArms.HIT):
 						words.append(UiText.t("hundred.kind_" + String(e.payload.get("kind", "other"))) + (UiText.t("log.hundred_finish") if e.get_bool(&"finish") else ""))
 					_alone(i, e, UiText.t("log." + String(e.payload["key"])) % words)
