@@ -86,6 +86,8 @@ const LABELS := {
 	"bag_escape": "能扔掉脱身", "bag_solo": "独占时每个空格的加成", "build_sample": "P04 构筑小样（新局生成词条）",
 	"chill_rule": "寒意与火堆规则", "steps_per_level": "几步升一级", "max_level": "最高几级", "vitality_cost": "满级后每次扣几点体力", "stacks_per_level": "每级开战带几层【寒冷】",
 	"fire_size": "火堆几格大", "cells_per_level": "每占几格降一级", "fire_cost": "点一次火花几点行动钟", "fuel_materials": "能烧的材质", "fuel_items": "点名能烧的道具", "fixed_fuel": "每件固定降几级",     # MAP05-B
+	"root_rule": "根须规则", "steps_per_root": "每走几步长一格", "old_after": "长出来几步后变老", "cells_per_knot": "一片里几格老根换一块", "knot_item": "老根换成什么",
+	"pull_cost": "拔一片花几点行动钟", "root_weight": "每格根须多重", "root_haste": "每格让挨着的武器急速变多少（%）", "root_spares": "不受影响的武器材质",     # MAP06-B
      # P04（字段名标签在 LABELS，不在 ENUM_LABELS）
 }
 

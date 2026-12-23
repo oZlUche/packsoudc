@@ -4841,6 +4841,36 @@ func field_rest() -> bool:
 	return true
 
 
+#region MAP06-B 根须
+## 上一次拔根的结果（[method RootModule.pull] 那份账；没拔成 reason 非空）
+var last_roots: Dictionary = {}
+
+
+## 在地图上拔掉 [param at] 所在的那一片；(−1, −1) = 不花行动钟时一次拔光。成了立刻存档，再走猎手 / 超时那套流程。存不进去整笔退回
+func pull_roots(at: Vector2i = Vector2i(-1, -1)) -> bool:
+	last_roots = {"ok": false, "reason": "busy"}
+	var m := RootModule.of(run)
+	if m == null or screen != Screen.MAP or not _queue.is_empty():
+		return false
+	if not writable():
+		last_roots["reason"] = "readonly"
+		return false
+	var before := run.to_dict().duplicate(true)
+	last_roots = m.pull(at) if at.x >= 0 else m.pull_all()
+	if not bool(last_roots["ok"]):
+		return false
+	if not run.is_over() and not save():
+		last_roots = {"ok": false, "reason": "save_failed"}
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return false
+	_flush()
+	return true
+#endregion
+
+
 #region MAP05-B 火堆
 ## 上一次点火的结果（[method ChillModule.ignite] 那份账；没点成 reason 非空）
 var last_fire: Dictionary = {}

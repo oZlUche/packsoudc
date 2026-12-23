@@ -1220,6 +1220,8 @@ func install_modules() -> void:
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
+	if chapter != null and chapter.root_rule != null:
+		install_module(RootModule.make(chapter.root_rule))     # MAP06-B：写了根须规则的章节才有
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if ShelfModule.wanted(self):
@@ -1374,6 +1376,9 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 	var chill := ChillModule.of(self)
 	if chill != null:
 		chill.apply(input)     # MAP05-B：寒意每级开战带几层【寒冷】
+	var roots := RootModule.of(self)
+	if roots != null:
+		roots.compile_into(input)     # MAP06-B：挨着武器的根须拖慢它
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
@@ -1529,6 +1534,9 @@ func carry_weight() -> int:
 	elif character_id == &"collector" and board != null:
 		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
+	var roots := RootModule.of(self)
+	if roots != null and board != null:
+		discount -= roots.weight()     # MAP06-B
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
 
@@ -2633,6 +2641,9 @@ func _set_phase(p: int, reason: StringName) -> void:
 		return
 	if not is_over() and p in [Phase.EXTRACTED, Phase.DEFEATED]:
 		GamblerTable.close(self, p == Phase.EXTRACTED)
+		var roots := module(RootModule.ID) as RootModule
+		if roots != null:
+			roots.settle(p == Phase.EXTRACTED)     # MAP06-B
 	phase = p
 	end_reason = reason if is_over() else &""
 	phase_changed.emit(phase, reason)
