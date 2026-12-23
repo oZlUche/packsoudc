@@ -74,4 +74,4 @@ static func run_real(t: TestCase) -> void:
 			t.eq(broken, [], "%s %d：不可拆块没被拆开" % [lang, int(width)])
 			t.eq(punct, [], "%s %d：没有标点行首" % [lang, int(width)])
 			t.eq(added, [], "%s %d：收窄均衡不加行" % [lang, int(width)])
-			t.check(true, "%s %d：断行超宽 %s；块本身超宽 %d 行" % [lang, int(width), str(wrap_over), lone])
+			print("  · " + "%s %d：断行超宽 %s；块本身超宽 %d 行" % [lang, int(width), str(wrap_over), lone])
