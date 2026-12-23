@@ -399,7 +399,7 @@ func _refresh() -> void:
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
-	_colossus_note.text = colossus_hint(flow.run, spec)
+	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	var why := can_start()
@@ -427,6 +427,13 @@ func _refresh() -> void:
 
 
 ## MAP04-C：巨像这一场的称包敌情；不是巨像返回空。护甲按同一份已称过的编译读，所以和开战时一样
+## MAP05-D：霜冠这一场的寒意敌情（此刻寒意几级、开场带几层）；不是霜冠返回空。烤过火寒意一降，刷新就跟着变
+static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
+	if run == null or spec == null or not spec.frost_crown:
+		return ""
+	return FrostCrown.intel(run.hooks.cold_level())
+
+
 static func colossus_hint(run: RunState, spec: CombatantSpec) -> String:
 	if run == null or spec == null or not spec.colossus:
 		return ""

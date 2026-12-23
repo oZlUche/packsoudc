@@ -8,6 +8,9 @@ var mother_revive := false
 ## MAP04-C：秤砣巨像（[ColossusWeigh]）；[member colossus_load] = 开战称包时的超重档（0..2），-1 = 还没称
 var colossus := false
 var colossus_load: int = -1
+## MAP05-D：白角鹿王顶角的编号（[ElkAntler]；-1 = 没有）；霜冠的冷风（[FrostCrown]）
+var elk_antler: int = -1
+var frost_crown := false
 var magus_short := false
 
 var max_hp: int = 0                  ## 定点
