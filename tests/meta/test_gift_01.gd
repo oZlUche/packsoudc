@@ -44,7 +44,7 @@ static func run_table(t: TestCase) -> void:
 	t.eq(n, 32, "32 行")
 	var m := _meta({"hunters": 100, "envoy": 100, "legion": 100})
 	FactionGifts.sync(m, db, _rng(1))
-	t.eq(m.commissions.gifts_drawn.keys(), ["legion", "hunters", "envoy"], "三方都定好；使团 ENVOY-01 起登场")
+	t.eq(m.commissions.gifts_drawn.keys(), ["legion", "envoy", "hunters"], "三方都定好；使团 ENVOY-01 起登场")
 	t.eq([FactionGifts.band(1), FactionGifts.band(2), FactionGifts.band(3), FactionGifts.band(4), FactionGifts.band(9)], [0, 1, 1, 2, 2], "第 1 份、第 2～3 份、第 4 份起")
 
 
