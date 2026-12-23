@@ -124,5 +124,6 @@
     "山上多是野兽和雷电化成的东西，山顶那位会劈人身上的金属。"
   ],
   "departure_event": "briefing_legion",
-  "step_limit": 30
+  "step_limit": 30,
+  "map_skin": "thunder_ridge"
 }
