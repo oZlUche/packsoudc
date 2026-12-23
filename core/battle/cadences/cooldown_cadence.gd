@@ -12,6 +12,7 @@ extends Cadence
 const READY_AT := &"cd_ready_at"
 const PLAN_CUR := &"cd_plan_cur"
 const PLAN_PREV := &"cd_plan_prev"
+const LAST_FULL := &"cd_last_full"
 
 ## 冷却下限，防止 period 被改到 0 造成同一时刻无限触发
 @warning_ignore("integer_division")

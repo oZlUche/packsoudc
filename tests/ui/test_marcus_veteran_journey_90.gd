@@ -97,4 +97,13 @@ static func _play(t: TestCase, game: Variant) -> void:
 	t.eq(veteran.total_pct(), 2, "改信保留敌种")
 	t.eq(run.select_faith(&""), "", "恢复无信")
 	t.eq(run.compile_player().max_hp, expected_hp, "恢复无信后按原记录生效")
+	Pick._take(t, game, level, &"card_marcus_relay")
+	Pick._take(t, game, level, &"card_marcus_relay_rotation")
+	var combined := run.compile_player()
+	t.eq(combined.marcus_team.get("rotation_relay", 0), 1, "同趟持有久经沙场时可启用轮番上阵")
+	prior_cards = level.taken.duplicate()
+	level.taken.erase(String(CARD))
+	control_hp = run.compile_player().max_hp
+	level.taken = prior_cards
+	t.eq(combined.max_hp - control_hp, StatMath.from_float(base * 0.02), "两牌同时生效时只读取原敌种记录")
 	Roles._extract(t, game, flow)

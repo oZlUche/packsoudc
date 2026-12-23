@@ -36,7 +36,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var relay := rank(run, "relay") > 0
 			if fit + combined + rotation > 0 or formation or relay:
 				spec.marcus_team = {"fit": fit, "combined": combined, "rotation": rotation,
-					"formation": formation, "relay": relay}
+					"formation": formation, "relay": relay,
+					"rotation_relay": rank(run, "relay_rotation") if relay else 0}
 			var layers := lv.count_of(&"card_marcus_armor")
 			if layers > 0:
 				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
