@@ -37,16 +37,19 @@ node_types = Array[StringName]([&"elite"])
 script = ExtResource("1_03a14")
 enemy = &"ice_fisher"
 weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_42r25"]
 script = ExtResource("1_03a14")
 enemy = &"snow_lynx"
 weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_8gbx7"]
 script = ExtResource("1_03a14")
 enemy = &"frozen_sentry"
 weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
 min_danger = 1
 
 [sub_resource type="Resource" id="Resource_o0ite"]

@@ -46,6 +46,8 @@ static func run_defs(t: TestCase) -> void:
 	for e in c.pool.entries:
 		rows[e.enemy] = e
 	t.eq([rows[&"ice_fisher"].min_danger, rows[&"snow_lynx"].min_danger, rows[&"frozen_sentry"].min_danger], [0, 0, 1], "哨兵危险度 1 起")
+	for id in IDS:
+		t.eq(Array(rows[id].node_types), [&"battle", &"elite"], "%s 不占核心点" % id)
 	t.eq([c.enemies.enemy(&"ice_fisher").is_wild(), c.enemies.enemy(&"snow_lynx").is_wild(), c.enemies.enemy(&"frozen_sentry").is_wild()], [false, true, false], "猞猁是野兽，另两个是人")
 	for id in [&"ice_hook", &"rimed_spear", &"lynx_hind_leg", &"lynx_claw"]:
 		var one := ItemInstance.create(c.items.get_def(id))
