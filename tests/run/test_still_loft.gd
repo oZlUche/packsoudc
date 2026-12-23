@@ -51,6 +51,7 @@ static func run_seeds(t: TestCase) -> void:
 				if not d.has_tag(&"component") or d.rarity < 2 or not r.items.ids().has(StringName(id)):
 					odd.append(i + 1)
 		if i < 24:
+			c.items.set_run_hidden([])     # 上一局还没收摊，它藏起来的器具别带进这一局
 			var off := _start(c, i + 1, false, false)
 			if JSON.stringify(off.map.to_dict()) != before or not off.loft.is_empty():
 				odd.append(i + 1)

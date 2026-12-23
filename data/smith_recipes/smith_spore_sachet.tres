@@ -11,5 +11,5 @@ inputs = {
 "spore_sac": 2
 }
 funds = 30
-group = "part"
+group = "trinket"
 needs_brought = Array[StringName]([&"spore_sac"])
