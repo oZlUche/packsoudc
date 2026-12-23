@@ -37,9 +37,9 @@ script = ExtResource("8_d0i1q")
 
 [sub_resource type="Resource" id="Resource_jr0hp"]
 script = ExtResource("1_a2dea")
-label = "添一件木料，坐一会儿（交出{lose_name}，体力 +{restore_vitality_amount}）"
+label = "添一件木料，坐一会儿（交出：{lose_name}，体力 +{restore_vitality_amount}）"
 labels = {
-"en": "Add some wood and sit a while (give up {lose_name}, Vitality +{restore_vitality_amount})"
+"en": "Add some wood and sit a while (give up: {lose_name}; Vitality +{restore_vitality_amount})"
 }
 requires = Array[ExtResource("6_0j6jg")]([SubResource("Resource_d4m0g"), SubResource("Resource_m05du")])
 outcomes = Array[ExtResource("2_gt0c3")]([SubResource("Resource_h4wuw"), SubResource("Resource_405ue"), SubResource("Resource_b3evq")])

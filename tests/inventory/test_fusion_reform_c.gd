@@ -152,7 +152,12 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 ## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
 const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
-const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"]}
+## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
+const _ALLOWED_FILES := {
+	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
+	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
+	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
+}
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

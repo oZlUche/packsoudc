@@ -1,9 +1,9 @@
-event_ford_ferry | 拆船板（倒计时 −2，风干木料 ×2） | Strip the planks (Countdown −2, 风干木料 ×2) | { "ok": true, "why": "" }
+event_ford_ferry | 拆船板（倒计时 −2，慢燃木 ×2） | Strip the planks (Countdown −2, 慢燃木 ×2) | { "ok": true, "why": "" }
 event_ford_ferry | 撬开货舱（体力 −1，一件稀有以上的东西） | Pry open the hold (Vitality −1, one item of Rare or better) | { "ok": true, "why": "" }
 event_ford_ferry | 不动它 | Leave it be | { "ok": true, "why": "" }
-event_ford_hearth | 添一件木料，坐一会儿（交出没有能拿走的，体力 +1） | Add some wood and sit a while (give up 没有能拿走的, Vitality +1) | { "ok": false, "why": "需要带「素材」「木」的道具 ×1" }
+event_ford_hearth | 添一件木料，坐一会儿（交出：没有能拿走的，体力 +1） | Add some wood and sit a while (give up: 没有能拿走的; Vitality +1) | { "ok": false, "why": "需要带「素材」「木」的道具 ×1" }
 event_ford_hearth | 拿走桌上的吃的（倒计时 −1，口粮 ×1） | Take the food on the table (Countdown −1, 口粮 ×1) | { "ok": true, "why": "" }
 event_ford_hearth | 把碗扣回去，离开 | Turn the bowl back over and leave | { "ok": true, "why": "" }
-event_ford_line | 慢慢收线（倒计时 −2，熏鱼 ×1，亚麻布卷 ×1） | Reel it in slowly (Countdown −2, 熏鱼 ×1, 亚麻布卷 ×1) | { "ok": true, "why": "" }
+event_ford_line | 慢慢收线（倒计时 −2，熏鱼 ×1，雪绒 ×1） | Reel it in slowly (Countdown −2, 熏鱼 ×1, 雪绒 ×1) | { "ok": true, "why": "" }
 event_ford_line | 一把扯上来（一半可能铁钩换来二十金，一半可能体力减一） | Yank it up (even odds: an iron hook worth twenty gold, or lose a Vitality) | { "ok": true, "why": "" }
 event_ford_line | 割断它 | Cut it | { "ok": true, "why": "" }

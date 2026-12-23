@@ -17,7 +17,7 @@ actions = 2
 
 [sub_resource type="Resource" id="Resource_pchwl"]
 script = ExtResource("4_taxta")
-item = &"seasoned_timber"
+item = &"slowburn_wood"
 count = 2
 
 [sub_resource type="Resource" id="Resource_15urs"]
@@ -29,9 +29,9 @@ texts = {
 
 [sub_resource type="Resource" id="Resource_47key"]
 script = ExtResource("1_yu8hd")
-label = "拆船板（倒计时 −{pass_time_actions}，{item:seasoned_timber} ×{give_item_count}）"
+label = "拆船板（倒计时 −{pass_time_actions}，{item:slowburn_wood} ×{give_item_count}）"
 labels = {
-"en": "Strip the planks (Countdown −{pass_time_actions}, {item:seasoned_timber} ×{give_item_count})"
+"en": "Strip the planks (Countdown −{pass_time_actions}, {item:slowburn_wood} ×{give_item_count})"
 }
 outcomes = Array[ExtResource("2_xif4w")]([SubResource("Resource_b1yx3"), SubResource("Resource_pchwl"), SubResource("Resource_15urs")])
 

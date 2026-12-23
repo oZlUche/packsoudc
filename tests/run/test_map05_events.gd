@@ -9,8 +9,8 @@ const CHAPTER := "frozen_ford"
 const IDS: Array[StringName] = [&"event_ford_ferry", &"event_ford_hearth", &"event_ford_line"]
 const SUBS: Array[StringName] = [&"event_ford_line_hook", &"event_ford_line_slip"]
 ## 渡船拆下来的、钓线上拴着的
-const PLANK := &"seasoned_timber"
-const DOWN := &"linen_bolt"
+const PLANK := &"slowburn_wood"
+const DOWN := &"snow_down"
 
 
 static func run_content(t: TestCase) -> void:
