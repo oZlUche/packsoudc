@@ -3,12 +3,12 @@
 class_name StillLoftBox
 extends VBoxContainer
 
-const MAP_SIZE := Vector2(560, 210)
-const KEY_SIZE := Vector2(124, 48)
-const SPOTS: Array[Vector2] = [Vector2(66, 60), Vector2(212, 60), Vector2(356, 60), Vector2(284, 164), Vector2(492, 112)]
+const MAP_SIZE := Vector2(780, 220)
+const KEY_SIZE := Vector2(120, 48)
+const SPOTS: Array[Vector2] = [Vector2(80, 110), Vector2(246, 110), Vector2(462, 48), Vector2(462, 172), Vector2(690, 110)]
 const NAMES := [
 	{"zh": "入口", "en": "Entrance"}, {"zh": "岔口", "en": "Fork"}, {"zh": "停住的钟", "en": "Stopped Clock"},
-	{"zh": "发条柜", "en": "Spring Cabinet"}, {"zh": "出口", "en": "Exit"},
+	{"zh": "发条柜", "en": "Cabinet"}, {"zh": "出口", "en": "Exit"},
 ]
 const LINES := {
 	StillLoft.ENTRY: {"zh": "你侧身挤进去。身后的滴答声，断了。", "en": "You squeeze in sideways. Behind you, the ticking stops."},
@@ -54,7 +54,7 @@ static func label(run: RunState, id: int, detail := false) -> String:
 
 static func journal() -> String:
 	return UiText.pick({"zh": "停摆夹层 · 机关沙漏的两层齿轮之间，钟是停的，走动不花倒计时。停住的钟和发条柜只能去一边。再次遇到时，不搜也认得出 ✦ 入口。",
-		"en": "The Still Loft · Between two layers of gears in the Clockwork Hourglass, the clock has stopped, so walking costs no countdown. You can only visit the Stopped Clock or the Spring Cabinet. From now on you recognize the ✦ entrance without searching."})
+		"en": "The Still Loft · Between two layers of gears in the Clockwork Hourglass, the clock has stopped, so walking costs no countdown. You can only visit the Stopped Clock or the Cabinet. From now on you recognize the ✦ entrance without searching."})
 
 
 func _build() -> void:
@@ -91,16 +91,19 @@ func _build() -> void:
 func _spot(slot: int, at: int) -> Button:
 	var text := UiText.pick(NAMES[slot])
 	if StillLoft.locked(_run, slot):
-		text += UiText.pick({"zh": "\n已锁上", "en": "\nLocked"})
+		text += UiText.pick({"zh": " · 锁", "en": " · Locked"})
 	var here := slot == at
-	var b := UiTheme.make_button(text, func() -> void: _act.call(&"walk", slot), UiPalette.Tier.PRIMARY if here else UiPalette.Tier.SECONDARY, 15)
+	var b := UiTheme.make_button(text, func() -> void: _act.call(&"walk", slot), UiPalette.Tier.SECONDARY, 15)
 	b.name = "Spot%d" % slot
 	b.custom_minimum_size = KEY_SIZE
-	b.size = KEY_SIZE
-	b.position = SPOTS[slot] - KEY_SIZE * 0.5
+	b.size = b.get_combined_minimum_size()
+	b.resized.connect(func() -> void: b.position = SPOTS[slot] - b.size * 0.5)     # 字号跟着界面缩放：按实际大小居中
+	b.position = SPOTS[slot] - b.size * 0.5
 	b.disabled = not here and not StillLoft.can_walk(_run, slot)
 	if here:
-		b.mouse_filter = Control.MOUSE_FILTER_IGNORE     # 人就站在这儿：亮着，点了没事
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE     # 人就站在这儿：外面一圈，点了没事
+		b.focus_mode = Control.FOCUS_NONE
+		b.draw.connect(func() -> void: b.draw_rect(Rect2(Vector2.ZERO, b.size).grow(5.0), UiPalette.STAMINA, false, 4.0))
 	return b
 
 
@@ -109,7 +112,7 @@ func _draw_links(board: Control) -> void:
 		for b: int in StillLoft.LINKS[a]:
 			if a < b:
 				var shut := StillLoft.locked(_run, a) or StillLoft.locked(_run, b)
-				board.draw_line(SPOTS[a], SPOTS[b], Color(UiPalette.DIM, 0.35 if shut else 0.9), 3.0, true)
+				board.draw_line(SPOTS[a], SPOTS[b], Color(UiPalette.DIM.darkened(0.4), 0.3 if shut else 0.9), 4.0, true)
 
 
 func _action(node_name: String, text: String, act: StringName, arg: int, on: bool, tier: int = UiPalette.Tier.PRIMARY) -> void:
