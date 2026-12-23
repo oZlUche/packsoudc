@@ -27,6 +27,22 @@ nodes = Array[Dictionary]([{
 "rep": 25,
 "value": "greylamp_canteen"
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "随行救护",
+"names": {
+"en": "Field Aid"
+},
+"text": "从带的口粮里封存 {count} 份。头一回到休息点时可以交给伤员，问出下一处休息点或撤离点在哪边。没给就原样带回。",
+"texts": {
+"en": "Seal {count} ration from your pack. At the first rest spot, trade it to the wounded for the way to the next rest spot or an extraction point. Otherwise it comes home."
+},
+"trial": 10
+}
+}, {
 "effect": "canteen_pot",
 "id": "pot_5",
 "kind": "boost",

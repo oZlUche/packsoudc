@@ -1,0 +1,19 @@
+{
+  "id": "legion_toolbox",
+  "display_name": "工具箱",
+  "display_names": {
+    "en": "Toolbox"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "tags": [
+    "commission",
+    "no_random_source"
+  ],
+  "material": "wood"
+}

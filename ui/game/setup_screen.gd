@@ -166,6 +166,7 @@ const WHY_COLOR := Color("6d4a1c")
 const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
+const BAR_SPECIALTY := &"specialty"     # FACTION-01
 const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
@@ -337,7 +338,9 @@ func open(_payload: Dictionary) -> void:
 	_build_nav()
 	_restore_last()
 	_pick_wanted()
+	_restore_specialty()
 	_sync_bars()
+	_refresh()
 	show_page(0)
 	if _payload.get("quick_depart", false):
 		_payload.erase("quick_depart")
@@ -434,6 +437,10 @@ func _build_character_page() -> Control:
 	_faith_box = _vbox(10)
 	_faith_box.name = "FaithBlock"
 	_add_bar(BAR_FAITH, _faith_box)
+	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
+	_spec_picker.custom_minimum_size.x = SPEC_W
+	_spec_picker.picked.connect(choose_specialty)
+	_add_bar(BAR_SPECIALTY, _bar_paper(_spec_picker))
 	return _bar_col
 
 
@@ -603,6 +610,7 @@ func choose_sort(mode: int) -> void:
 func repeat_last() -> int:
 	if board == null:
 		return 0
+	_lift_loan()
 	var used := {}
 	var placed := 0
 	var missed := 0
@@ -853,6 +861,8 @@ func bar_shown(id: StringName) -> bool:
 			return flow.canteen_open()
 		BAR_FAITH:
 			return flow.pantheon_listed()
+		BAR_SPECIALTY:
+			return flow.specialty_open(chapter())
 	return true
 
 
@@ -884,6 +894,9 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
+		BAR_SPECIALTY:
+			if on:
+				_fill_specialty()
 	_fit_bars_beside_nav.call_deferred()
 
 
@@ -925,6 +938,8 @@ func _sync_bar_heads() -> void:
 			_sync_meal()
 	if bar(BAR_FAITH).visible:
 		_fill_faith_head()
+	if bar(BAR_SPECIALTY).visible:
+		_fill_specialty()
 
 
 func _clear_head(id: StringName) -> HBoxContainer:
@@ -1103,6 +1118,145 @@ func _sync_faith() -> void:
 		_faith_box.add_child(_faith_panel)
 	else:
 		_faith_panel.refresh()
+
+
+#region FACTION-01 阵营专精
+const SPEC_W := 1230.0     # FACTION-02：六方都到了也只排两行
+var _spec_picker: SpecialtyPicker = null
+## 这一趟选的（空 = 不带）与它再挑的那一种
+var spec_faction: StringName = &""
+var spec_pick: StringName = &""
+## 封存哪一份口粮（棋盘上的 uid；没点过就取第一份能封的）
+var _reserve_uid := -1
+
+
+func _spec_effect() -> SpecialtyEffect:
+	return Specialties.effect_of(spec_faction) if spec_faction != &"" and flow.specialty_open(chapter()) else null
+
+
+## 沿用上一局带的（只认永久开放的：试用要自己点）
+func _restore_specialty() -> void:
+	var last := flow.meta.commissions.last_specialty
+	var f := Commissions.faction(StringName(String(last.get("faction", ""))))
+	if f != null and Specialties.status(flow.meta.commissions, f) == Specialties.OPEN:
+		spec_faction = f.id
+		spec_pick = StringName(String(last.get("pick", "")))
+
+
+## 选这一趟带哪一项（空 = 不带）。回营随时换，不花钱；试用要确认出征才算用掉
+func choose_specialty(faction: StringName, pick: StringName = &"") -> bool:
+	if faction != &"":
+		var f := Commissions.faction(faction)
+		if f == null or not flow.specialty_open(chapter()) or not Specialties.usable(flow.meta.commissions, f) or specialty_why(faction, pick) != "":
+			return false
+	spec_faction = faction
+	spec_pick = pick
+	_refresh()
+	_sync_bar_heads()
+	return true
+
+
+## 这一项现在做不成的原因（空串 = 行）
+func specialty_why(faction: StringName, pick: StringName) -> String:
+	var eff := Specialties.effect_of(faction)
+	var c := chapter()
+	if eff == null or c == null:
+		return ""
+	return eff.why(_spec_ctx(c), pick)
+
+
+## 这一项在这张图上根本用不着（FACTION-02：没有神坛的图不列巡礼）
+func specialty_hidden(faction: StringName) -> bool:
+	var eff := Specialties.effect_of(faction)
+	var c := chapter()
+	return eff != null and c != null and eff.hidden(_spec_ctx(c))
+
+
+func _spec_ctx(c: ChapterDef) -> Dictionary:
+	return {"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
+		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta}
+
+
+## 出发前再问一遍：选完以后又换了图、把口粮拿走了、箱子放不下
+func _spec_block() -> String:
+	var eff := _spec_effect()
+	if eff == null or board == null:
+		return ""
+	if eff.loan() != &"" and _loan_box() == null:
+		return UiText.t("spec.no_room")
+	if eff.reserves() and reserved() == null:
+		return UiText.t("spec.no_ration")
+	return specialty_why(spec_faction, spec_pick)
+
+
+func _loan_box() -> ItemInstance:
+	if board != null:
+		for inst: ItemInstance in board.items():
+			if LoanCase.is_loan(inst):
+				return inst
+	return null
+
+
+## 要封存的那一份（没有 = null）
+func reserved() -> ItemInstance:
+	var eff := _spec_effect()
+	if eff == null or not eff.reserves():
+		return null
+	var first: ItemInstance = null
+	for inst in carried():
+		if eff.can_reserve(inst):
+			if inst.uid == _reserve_uid:
+				return inst
+			if first == null:
+				first = inst
+	return first
+
+
+## 照上回带之前先让开位子，摆完 [method _refresh] 再放回来
+func _lift_loan() -> void:
+	var box := _loan_box()
+	if box != null:
+		_hold_refresh += 1
+		board.remove(box.uid)
+		_hold_refresh -= 1
+
+
+## 借来的箱子跟着选择走：选了就摆上棋盘，换掉就收走
+func _sync_loan() -> void:
+	if board == null:
+		return
+	var eff := _spec_effect()
+	var want := eff.loan() if eff != null else &""
+	var box := _loan_box()
+	if (box.def.id if box != null else &"") == want:
+		return
+	_hold_refresh += 1
+	if box != null:
+		board.remove(box.uid)
+	var def := flow.items.get_def(want) if want != &"" else null
+	if def != null:
+		board.try_add(LoanCase.make(def, flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
+
+
+func _fill_specialty() -> void:
+	var s := _clear_head(BAR_SPECIALTY)
+	var f := Commissions.faction(spec_faction) if _spec_effect() != null else null
+	var text := UiText.t("spec.none")
+	if f != null:
+		var parts: PackedStringArray = [Specialties.name_of(f)]
+		if spec_pick != &"":
+			parts.append(_spec_effect().pick_label(spec_pick))
+		if reserved() != null:
+			parts.append(Names.of(reserved().def))
+		text = " · ".join(parts)
+	var t := UiTheme.make_label(UiText.t("spec.title") + UiText.t("tip.colon") + text, 22, UiTheme.INK)
+	t.name = "HeadText"
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.add_child(t)
+	if bar(BAR_SPECIALTY).open:
+		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden)
+#endregion
 
 
 ## 选这一局奉谁（空 = 无信者）；万神院没到不认
@@ -1570,7 +1724,7 @@ func on_ground_page() -> bool:
 func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	if inst == null:
 		return false
-	if inst.is_pinned() and target != board:
+	if (inst.is_pinned() or LoanCase.is_loan(inst)) and target != board:
 		return false
 	if target == stash:
 		return _pending.has(inst.uid)
@@ -2294,7 +2448,9 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 	elif from == board:
 		if inst.state.has("role_loan"):
 			return return_loan(uid)
-		if _preset_uids.has(uid):
+		if LoanCase.is_loan(inst):     # FACTION-01：不带了就在「阵营专精」里换
+			why = UiText.t("act.loan")
+		elif _preset_uids.has(uid):
 			why = UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays")
 		elif BagRack.holds(inst.def):     # 225：包 → 包架（空包才行）
 			ok = rack_bag(uid)
@@ -2343,7 +2499,16 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		quick.label = UiText.t("act.to_rack" if BagRack.holds(inst.def) else "act.to_warehouse")
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
+		if LoanCase.is_loan(inst):
+			ItemActions.disable(quick, UiText.t("act.loan"))
+			return out
 		out.append(ItemActions.lock(inst, from, save))
+		var eff := _spec_effect()
+		if eff != null and eff.reserves() and carried().has(inst) and eff.can_reserve(inst):     # FACTION-01：随行救护封存哪一份
+			var keep := ItemActions.make(&"reserve", UiText.t("act.reserve"), func():
+				_reserve_uid = uid
+				_sync_bar_heads())
+			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
 	return out
@@ -2413,7 +2578,7 @@ func carry_out(uid: int) -> bool:
 	if board == null:
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or inst.is_pinned() or not MetaState.keeps(inst.def) or _preset_uids.has(uid):
+	if inst == null or inst.is_pinned() or not MetaState.keeps(inst.def) or _preset_uids.has(uid) or LoanCase.is_loan(inst):
 		return false     # 096：预设套的不进仓库
 	var ok := InventoryService.transfer_auto(board, uid, flow.meta.warehouse)
 	if ok and _warehouse_pages != null:
@@ -2458,7 +2623,7 @@ func carried() -> Array[ItemInstance]:
 	if board == null:
 		return out
 	for inst in board.items():
-		if MetaState.keeps((inst as ItemInstance).def) and not _preset_uids.has((inst as ItemInstance).uid) and not (inst as ItemInstance).is_pinned():
+		if MetaState.keeps((inst as ItemInstance).def) and not _preset_uids.has((inst as ItemInstance).uid) and not (inst as ItemInstance).is_pinned() and not LoanCase.is_loan(inst):
 			out.append(inst)
 	return out
 
@@ -2483,6 +2648,8 @@ func can_depart() -> String:
 		return UiText.t("setup.preset_poor")     # 285：收费预设出发这一刻付钱
 	if not flow.preset_ticket_ok(preset()):     # 285：高级预设出发这一刻扣券（选的时候有，之后没了也拦）
 		return UiText.t("setup.preset_no_ticket") % Names.of(flow.items.get_def(preset().ticket))
+	if _spec_block() != "":
+		return _spec_block()     # FACTION-01
 	var defs: Array = []
 	for inst in carried():
 		defs.append(inst.def)
@@ -2603,6 +2770,7 @@ func _prepare_quick() -> void:
 	if preset() != null or carry_funds != 0 or not carried().is_empty() or (not chapter().allow_carry_in and not m.last_carry.is_empty()):
 		_review(1, UiText.pick({"zh":"请核对本次配装与携带限制", "en":"Check loadout and carry restrictions"}))
 		return
+	_lift_loan()
 	var plan := Quick.match_cargo(m, board, character())
 	if plan.error != "":
 		_review(1, plan.error)
@@ -2621,6 +2789,7 @@ func _prepare_quick() -> void:
 	if not ok:
 		_review(1, UiText.pick({"zh":"仓库或摆放发生变化，请核对", "en":"Check changed storage or layout"}))
 		return
+	_refresh()     # FACTION-01：借来的箱子排在带的东西后面
 	_quick_start = true
 	var meal := meal_head_text() if bar_shown(BAR_MEAL) else UiText.pick({"zh":"无餐食","en":"No meal"})
 	_quick_note.text = UiText.pick({"zh":"仓库同款 %d 件（价值 %d）%s\n现金 0 · 无预设费用或用券 · %s", "en":"Storage matches ×%d (value %d) %s\nCash 0 · No preset fees or tickets · %s"}) % [names.size(), value, ", ".join(names), meal]
@@ -2657,13 +2826,22 @@ func _go_now() -> bool:
 	_hand_meal()     # 383
 	var sources := {}
 	for item: ItemInstance in board.items():
-		if _preset_uids.has(item.uid):
+		if LoanCase.is_loan(item):
+			sources[item.uid] = "loan"     # FACTION-01
+		elif _preset_uids.has(item.uid):
 			sources[item.uid] = "preset"
 		elif _pending.has(item.uid):
 			sources[item.uid] = "return"
 		else:
 			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
-	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, _star_layout(sources), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
+	var keep := reserved()     # FACTION-01：封存只写进带出去的那一份，仓库里的不动
+	if keep != null:
+		keep.state[ItemInstance.RESERVED_KEY] = true
+	var layout := _star_layout(sources)
+	if keep != null:
+		keep.state.erase(ItemInstance.RESERVED_KEY)
+	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
+	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:
@@ -2675,6 +2853,9 @@ func _go_now() -> bool:
 			flow.meal_mode = before[3]
 			flow.meal_menu = before[4]
 			show_page(1)
+		if flow.specialty_why != "":
+			warn(flow.specialty_why)
+			return false
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
 		return false
 	flow.next_run_seed = -1     # 180：调试台指定的种子只管一局
@@ -3293,6 +3474,7 @@ func _refresh() -> void:
 		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
+	_sync_loan()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):

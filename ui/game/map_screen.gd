@@ -854,6 +854,9 @@ func trade_caravan() -> bool:
 
 
 func _after_open() -> void:
+	var spec := SpecialtyModule.of(_run)     # FACTION-01：刚出发就把勘探员指的路说一句；读档接回来的不再说
+	if spec != null and _run.travel.clock.total == 0:
+		_tell_route(spec)
 	for gift in flow.take_gifts():
 		_on_card_gift(gift, true)     # P06-1：试验开关开局发的信使背囊 —— 弹窗写给了什么，东西在地上
 	if flow.rules_card_pending():
@@ -1600,6 +1603,11 @@ func _adopt() -> void:
 	var food_mod := _run.modules.get(FoodModule.ID) as FoodModule     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
 	if food_mod != null:
 		food_mod.food_changed.connect(_refresh_hud)
+	var spec := SpecialtyModule.of(_run)     # FACTION-01
+	if spec != null:
+		spec.updated.connect(func():
+			_refresh_hud()
+			_tell_route(spec))
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()
@@ -2729,6 +2737,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _say(text: String) -> void:
 	_status.text = CoinShort.strip(text)     # 作者 2026-10-12：开发提示行在调试台里（「金币不够」记号去掉）
+
+
+func map_view() -> MapView:
+	return _view
+
+
+## FACTION-01：新指出来的路说一句（勘探员开局、随行救护换来的）
+func _tell_route(spec: SpecialtyModule) -> void:
+	if spec.hints.is_empty() or spec.hints.size() <= _routes_told:
+		return
+	_routes_told = spec.hints.size()
+	var h: Dictionary = spec.hints[-1]
+	say(UiText.t("spec.hint_say") % [UiText.t("spec.kind_%s" % h["kind"]), SpecialtyBearing.text(self, h), int(h["steps"])])
+
+
+var _routes_told := 0     # 这一屏说过几条
 
 
 ## 186：给玩家的一句 —— 226 批一起是告示卷轴（[method GameScreen.say]），调试台的提示行也记一份。组件（腰带）也走它

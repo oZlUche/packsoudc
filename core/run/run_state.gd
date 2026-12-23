@@ -1178,6 +1178,8 @@ func install_modules() -> void:
 	if chapter != null and chapter.chill_rule != null:
 		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
+	if SpecialtyModule.wanted(self):
+		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)

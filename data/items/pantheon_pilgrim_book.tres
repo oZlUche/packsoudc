@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ff78x"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_27w42"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_usvvl"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_488kb"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_y0mu0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_w5tab"]
+
+[sub_resource type="Resource" id="Resource_4tyer"]
+script = ExtResource("6_w5tab")
+
+[resource]
+script = ExtResource("5_y0mu0")
+id = &"pantheon_pilgrim_book"
+display_name = "巡礼册"
+display_names = {
+"en": "Pilgrim Book"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_4tyer")
+tags = Array[StringName]([&"commission", &"no_random_source"])
+material = "cloth"

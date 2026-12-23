@@ -529,6 +529,15 @@ func board_actions(uid: int) -> Array:
 	out.append_array(field_actions(inst))
 	if kits != null and not kits.paused:
 		out.append_array(_tool_actions(kits.tools, inst))
+	var spec := SpecialtyModule.of(_run)     # FACTION-01：随队工匠压货捆……（各方专精自己给）
+	if spec != null and ground_exit_notice == "":
+		for row in spec.actions(inst):
+			var spec_act := ItemActions.make(row["id"], row["label"], func():
+				var said := String((row["run"] as Callable).call())
+				if said != "":
+					_hint_text(said)
+				board_view.queue_redraw())
+			out.append(ItemActions.disable(spec_act, row["why"]) if String(row.get("why", "")) != "" else spec_act)
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
 	if extra_actions.is_valid():
