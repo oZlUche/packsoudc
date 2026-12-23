@@ -108,7 +108,8 @@ static func evaluate(
 	if not rule.trigger.matches(rc, event):
 		return false
 
-	# 2. 频率（计数类的「攒够 N 次」在消耗层，见 [Cost.on_attempt]）
+	# 2. 频率（计数类的「攒够 N 次」在消耗层，见 [Cost.on_attempt]；附加规则不许有消耗，就用 [method Cadence.on_chance] 数）
+	rule.cadence.on_chance(rc, ctx.now)
 	if not rule.cadence.can_fire(rc, ctx.now):
 		if ctx.trace != null:
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence", "event": String(event.name)})

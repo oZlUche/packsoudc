@@ -526,6 +526,8 @@ func show_slots() -> void:
 
 ## 当前的这一局丢掉（回主菜单、换存档位、删当前位）：局、结算、排着没看的屏都清掉
 func _reset_run() -> void:
+	if items != null:
+		items.set_local([])     # HOUR-ITEM-01
 	_drop_run(null)
 	run = null
 	result = null
@@ -3078,6 +3080,8 @@ func meta_buffs() -> Array[StringName]:
 
 ## 结算看完了：去局外（账在进结算屏之前就记了，见 _settle_run）。224：地上剩的撤离时就没了，不卖
 func finish_result() -> void:
+	if items != null:
+		items.set_local([])     # HOUR-ITEM-01：回营地，章节特产退出随机来源
 	meta.drop_empty_board()     # 作者 2026-10-13：结算屏里搬空的棋盘留着显示，离开时才丢
 	save_meta()
 	_go(Screen.META, {"result": result})
