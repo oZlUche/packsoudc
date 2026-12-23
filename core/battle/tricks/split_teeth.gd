@@ -9,9 +9,11 @@ var _hit := {}
 var _told := false
 
 
-@warning_ignore("integer_division")
 func first(rc: RuleContext, base: int) -> int:
-	return base + base / 2 if uids.size() == 2 and rc.source_uid() == uids[1] else base
+	if uids.size() != 2 or rc.source_uid() != uids[1]:
+		return base
+	@warning_ignore("integer_division")
+	return base + base / 2
 
 
 func landed(ctx: BattleContext, packet: DamagePacket) -> void:
