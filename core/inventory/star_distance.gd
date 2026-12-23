@@ -66,3 +66,23 @@ func _cooldown(length: int, rank: int) -> int:
 
 func locked_id(lane: int) -> String:
 	return _last_ids[lane] if remaining(lane) > 0 else ""
+
+
+func to_dict() -> Dictionary:
+	return {"ids": _last_ids.duplicate(), "steps": _remaining.duplicate()}
+
+
+func restore(data: Dictionary) -> void:
+	var ids: Variant = data.get("ids")
+	var steps: Variant = data.get("steps")
+	_last_ids.fill("")
+	_remaining.fill(0)
+	if not ids is Array or not steps is Array or ids.size() != LANE_COUNT or steps.size() != LANE_COUNT:
+		return
+	for i in LANE_COUNT:
+		if not ids[i] is String or ids[i] not in ["AA", "ABA"]:
+			continue
+		var n: Variant = steps[i]
+		if (n is int or n is float) and n >= 0 and n <= COOLDOWNS[ids[i].length()] and n == floorf(n):
+			_last_ids[i] = ids[i]
+			_remaining[i] = int(n)
