@@ -515,6 +515,13 @@ func board_actions(uid: int) -> Array:
 		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
 		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
 		out.append(food_act)
+	if GardenModule.can_eat_dish(_run, inst):     # GARDENER-02：野炊料理、直接服用药材
+		out.append(ItemActions.make(&"eat_dish", UiText.t("garden.eat"), func(): eat_dish(inst)))
+	if GardenModule.can_take(_run, inst):
+		var take_act := ItemActions.make(&"take", UiText.t("garden.take"), func(): take(inst))
+		var ill := GardenModule.ailment(_run)
+		take_act.reason = UiText.t("garden.herb_heal") if ill == &"" else UiText.t("garden.take_tip_cure") % Names.of(_run.buff_defs[ill])
+		out.append(take_act)
 	if Roast.can_roast(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉（MOD-07：本趟关了烤制就不出）
 		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
 		if Roast.raw_on_board(_run) > 1:
@@ -656,6 +663,28 @@ func eat_food(inst: ItemInstance) -> bool:
 	_hint_text(UiText.t("food.ate") % [food_name, int(got["steps"]), Glossary.mods_text(mods)])
 	if board_view != null:
 		board_view.queue_redraw()
+	return true
+
+
+## GARDENER-02：吃下一份野炊料理
+func eat_dish(inst: ItemInstance) -> bool:
+	var got := GardenModule.of(_run).eat_dish(inst)
+	if got.is_empty():
+		return false
+	_hint_text(UiText.t("garden.ate") % [got["name"], int(got["steps"])])
+	board_view.queue_redraw()
+	return true
+
+
+## GARDENER-02【药食同源】：服用一件药材作物
+func take(inst: ItemInstance) -> bool:
+	var got := GardenModule.of(_run).take(inst)
+	if not got["ok"]:
+		return false
+	var cured: StringName = got["cured"]
+	var name_ := Names.of(inst.def)
+	_hint_text(UiText.t("garden.took") % [name_, UiText.t("garden.herb_heal")] if cured == &"" else UiText.t("garden.took_cure") % [name_, Names.of(_run.buff_defs[cured])])
+	board_view.queue_redraw()
 	return true
 
 

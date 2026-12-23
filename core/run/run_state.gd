@@ -1309,6 +1309,9 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 	if food != null:
 		input.skip_tags.append(FoodModule.TAG)
 		food.compile_into(input)
+	var garden := GardenModule.of(self)
+	if garden != null:
+		garden.compile_into(input)     # GARDENER-02：野炊料理、林海
 	# 作者 12-12：水果的回血统一成 buff 层数 —— 固定值 = 【回春】（生命回复轴，每层每秒 +1），百分比 = 【再生】（每层每秒恢复生命上限的 1%）。
 	# 那顿饭和生吃的水果先相加再取整
 	var fruit_hp := Vector2.ZERO

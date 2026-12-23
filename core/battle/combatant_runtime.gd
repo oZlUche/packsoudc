@@ -57,6 +57,7 @@ var brutus_last := false
 var brutus_last_factor := 0  # 0 未越线；否则锁定定点独立倍率
 var unload_fp := 0
 var ration_pct := 0
+var first_cost_pct := 0     # GARDENER-02
 var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
@@ -178,6 +179,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.brutus_last = spec.brutus_last
 	rt.unload_fp = spec.unload_fp
 	rt.ration_pct = spec.ration_pct
+	rt.first_cost_pct = spec.first_cost_pct
 	rt.glimmer_pct = spec.glimmer_pct
 	rt.hold_rank = spec.hold_rank
 	rt.steady_uids = spec.steady_uids.duplicate()

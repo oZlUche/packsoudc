@@ -106,6 +106,8 @@ var streak_pct := {}  # 武器 uid → 赌徒连胜给的直接伤害百分点
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var unload_fp := 0
 var ration_pct := 0
+## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭），用过就没了
+var first_cost_pct := 0
 var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}

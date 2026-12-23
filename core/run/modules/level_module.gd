@@ -517,6 +517,8 @@ func pick(i: int, direction := -1) -> StringName:
 		if not _run.storage.admit(pack):
 			return &""
 		_run.record_source(pack, "launcher")
+	if cid == GardenModule.RESOW_CARD:
+		GardenModule.of(_run).choose_resow(direction)     # GARDENER-02【复种】：头一次定方向
 	taken[String(cid)] = count_of(cid) + 1
 	_consume(offer_qual)
 	offer_ids.clear()
@@ -691,6 +693,9 @@ func eligible(card_id: StringName) -> bool:
 		return false
 	var after := String(row.get("after", ""))
 	if after != "" and count_of(StringName(after)) <= 0:
+		return false
+	var also := String(row.get("also", ""))     # GARDENER-02：第二张前置
+	if also != "" and count_of(StringName(also)) <= 0:
 		return false
 	var up := String(row.get("upgrade_of", ""))
 	if up != "" and count_of(StringName(up)) <= 0:
@@ -905,6 +910,8 @@ func card_text(card_id: StringName) -> String:
 			var now := TamerCards.now_text(_run, card_id)     # TAMER-02：选牌页写当前收益
 			if now != "":
 				return role_text + " " + now
+		if String(card_id).begins_with("card_gardener_"):
+			return role_text + GardenModule.now_line(_run, card_id)     # GARDENER-02
 		if _run != null and _run.character_id == &"gambler":
 			return role_text + GamblerCards.now_line(_run, card_id)
 		if String(card_id).begins_with("card_collector_"):

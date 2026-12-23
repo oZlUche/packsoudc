@@ -235,6 +235,12 @@ func _sync_station() -> void:
 			var bunk_tag := BunkhouseBox.label(_run, int(_run.bunkhouse.node))
 			if bunk_tag != "":
 				tags[int(_run.bunkhouse.node)] = bunk_tag
+		var fields := {}
+		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
+			var f := GardenerField.at(_run, id)
+			tags[id] = GardenerField.label(_run, id)
+			fields[id] = {"art": ItemPainter.icon_by_id(StringName(String(f["crop"]))), "ripe": GardenerField.ripe(f)}
+		_view.fields = fields
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -1600,6 +1606,12 @@ func _adopt() -> void:
 	var food_mod := _run.modules.get(FoodModule.ID) as FoodModule     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
 	if food_mod != null:
 		food_mod.food_changed.connect(_refresh_hud)
+	var garden := GardenModule.of(_run)     # GARDENER-02：田、种子、料理
+	if garden != null:
+		garden.garden_changed.connect(_on_garden)
+		garden.matured.connect(func(crops: Array[ItemInstance]):
+			say(UiText.t("garden.matured") % UiText.t("tip.list_sep").join(crops.map(func(i: ItemInstance) -> String: return Names.of(i.def)))))
+		garden.carried.connect(func(crop: StringName): say(UiText.t("garden.carried") % Names.of(_run.items.get_def(crop))))
 	# 082：技能按钮与信力
 	_run.skills.changed.connect(func():
 		_refresh_skills()
@@ -2197,6 +2209,8 @@ func node_tip_text(id: int) -> String:
 		library = IceRoadBox.label(_run, id, true)     # HIDDEN-03
 	if library == "":
 		library = BunkhouseBox.label(_run, id, true)     # HIDDEN-04
+	if library == "":
+		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
@@ -2385,6 +2399,101 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
 	elif _run.character_id == &"collector":
 		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
+	elif _run.character_id == GardenerForage.CHARACTER:
+		_garden_buttons()
+
+
+#region GARDENER-02 园丁
+func _garden_buttons() -> void:
+	if GardenerField.can_harvest(_run):
+		var f := GardenerField.at(_run, _run.travel.current_id)
+		var crop := Names.of(_run.items.get_def(StringName(String(f["crop"]))))
+		var tip := UiText.t("garden.harvest_paid" if f["paid"] else "garden.harvest_tip") % [crop, roundi(GardenerField.risk(_run) * 100.0)]
+		if RoleRules.rank(_run, "woods") > 0:
+			tip += "\n" + UiText.t("garden.woods_after") % GardenerField.woods_after(_run)
+		_role_button(UiText.t("garden.harvest"), _garden_harvest, tip).name = "GardenHarvest"
+	if RoleRules.rank(_run, "transplant") > 0:
+		var plant := _role_button(UiText.t("garden.plant"), _plant_menu, UiText.t("garden.plant_tip"))
+		plant.name = "GardenPlant"
+		plant.disabled = not GardenerField.can_plant(_run)
+	if RoleRules.rank(_run, "campfire") > 0:
+		var pot := _role_button(UiText.t("garden.cook"), _open_pot, UiText.t("garden.cook_tip"))
+		pot.name = "GardenCook"
+		pot.disabled = not GardenerCook.can_cook(_run)
+	if RoleRules.rank(_run, "woods") > 0:
+		var s := GardenerField.shares(_run)
+		var pct := int(s["total"]) * GardenerField.WOODS_PCT
+		var tip := UiText.t("garden.woods_tip") % [pct, s["fresh"], s["grove"], s["ripe"], s["field"]]
+		_role_button(UiText.t("garden.woods") % pct, func() -> void: say(UiText.t("garden.woods") % pct), tip).name = "GardenWoods"
+
+
+func _on_garden() -> void:
+	if _view == null or _run == null or not is_inside_tree():
+		return
+	_sync_station()
+	_refresh_role_actions()
+
+
+func _garden_harvest() -> void:
+	if _map_available():
+		_garden_act(&"harvest")
+
+
+func _garden_act(act: StringName, args: Array[int] = []) -> bool:
+	var ok := flow.garden_do(act, args)
+	if ok and is_inside_tree() and flow.run == _run:
+		_after_move()
+	return ok
+
+
+## 移栽：包里能种的一行一件，写明减多少重、得不得种子；点了才种
+func _plant_menu() -> void:
+	if not _map_available() or not GardenerField.can_plant(_run):
+		return
+	_confirm = _shade(0.7, true)
+	_confirm.name = "PlantMenu"
+	var panel := _modal_panel(UiText.t("garden.plant_title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	var list := GardenerField.plantables(_run)
+	col.add_child(_wrapped(UiText.t("garden.plant_cost" if not list.is_empty() else "garden.plant_none"), 14, UiPalette.DIM, 560))
+	for inst in list:
+		var seeded := GardenerForage.is_crop(_run.items, inst.def.id) and RoleRules.rank(_run, "saveseed") > 0
+		var weight := TextTemplate.num(ItemWeight.of_in(inst, _run.board))
+		var row := _button(UiText.t("garden.plant_row_seed" if seeded else "garden.plant_row") % [Names.of_item(inst), weight], _plant_pick.bind(inst.uid), 14)
+		row.icon = ItemPainter.seed_art(inst) if GardenerSeeds.is_seed(inst) else ItemPainter.art_of(inst.def)
+		row.expand_icon = true
+		row.custom_minimum_size = Vector2(560, 48)
+		col.add_child(row)
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
+
+
+func _plant_pick(uid: int) -> void:
+	var inst := _run.board.get_item(uid)
+	if _confirm == null or inst == null:
+		return
+	var crop := GardenerField.crop_in(_run, inst)
+	cancel_extract()
+	if _garden_act(&"plant", [uid]) and not _run.is_over():
+		say(UiText.t("garden.planted") % Names.of(_run.items.get_def(crop)))
+
+
+## 野炊窗
+func _open_pot() -> void:
+	if not _map_available() or not GardenerCook.can_cook(_run):
+		return
+	_confirm = _shade(0.7, true)
+	_confirm.name = "CampPot"
+	var frame := _modal_panel(UiText.t("garden.cook"), 24)
+	_confirm.get_child(0).add_child(frame)
+	var pot := CampPotPanel.new(flow)
+	frame.content.add_child(pot)
+	pot.closed.connect(cancel_extract)
+	pot.cooked.connect(func(uids: Array[int]) -> void:
+		cancel_extract()
+		_garden_act(&"cook", uids))
+#endregion
 
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:

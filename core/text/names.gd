@@ -10,6 +10,9 @@
 class_name Names
 extends RefCounted
 
+## [member ItemInstance.state] 里这一件自己的名字 {"zh", "en"}
+const OWN_NAME := "own_name"
+
 
 ## 这个定义在当前语言下叫什么。没有 display_names / 当前语言没写 / 对象为 null 时回落 display_name / 空串
 static func of(obj: Object, lang: String = "") -> String:
@@ -26,6 +29,8 @@ static func of_item(inst: ItemInstance, lang: String = "") -> String:
 	if inst == null or inst.def == null:
 		return ""
 	var base := of(inst.def, lang)
+	if inst.state.has(OWN_NAME):     # GARDENER-02：这一件自己的名字（大南瓜种子、田园炖锅）
+		return pick(inst.state[OWN_NAME], base, lang)
 	# 175 第三批：附魔前缀（铸牌附上的覆盖预置的）。铸牌自己写成「铸牌 · 嗜血的」
 	var ench := Forge.enchant_of(inst)
 	var enchant := Forge.prefix(ench, lang) if not ench.is_empty() else ""

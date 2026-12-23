@@ -61,6 +61,8 @@ const LESSER := &"lesser"
 const TICKET := &"ticket"
 ## 336：委托物（任务信这类）—— 只从委托里发：不能卖、不能献祭、不受赐福、不参与合成、不进随机来源，不带回仓库（[method is_commission]）
 const COMMISSION := &"commission"
+## GARDENER-02：只在这一趟有用的（园丁的种子、野炊料理）—— 和委托物一样不卖、不托付、不带回，[method is_commission] 一并算
+const RUN_ONLY := &"run_only"
 ## 244 补充一 / 250：贵重品（类别：金银、工艺摆件……）—— 值钱是它的本分，基地回收按面值全额（[method is_valuable]）
 const VALUABLE := &"valuable"
 ## 250：魔晶石（类别）—— 244 起按面值回收，类别恰好一个后不再另带贵重品，[method is_valuable] 照算它
@@ -132,7 +134,12 @@ func is_ticket() -> bool:
 
 ## 336：委托物（[constant COMMISSION]）
 func is_commission() -> bool:
-	return tags.has(COMMISSION)
+	return tags.has(COMMISSION) or is_run_only()
+
+
+## GARDENER-02：只在这一趟有用（[constant RUN_ONLY]）
+func is_run_only() -> bool:
+	return tags.has(RUN_ONLY)
 
 
 func is_lesser() -> bool:

@@ -79,6 +79,7 @@ const COMBAT_EFFECTS := {
 	# 411：给自己【庇护】（固定值、不叠层）
 	&"grant_aegis": "res://core/battle/effects/grant_aegis.gd",
 	# GEAR-01：这面盾自己的格挡加几点
+	&"heal_missing": "res://core/battle/effects/heal_missing.gd",     # GARDENER-02
 	&"raise_own_block": "res://core/battle/effects/raise_own_block.gd",
 }
 

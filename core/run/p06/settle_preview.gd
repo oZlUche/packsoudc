@@ -22,6 +22,7 @@ const WHY_MERCHANT := "merchant"
 const WHY_ON_TABLE := "on_table"     # QA-P06-Preview：你放上商人秤的（待售，没成交）—— 列出来，不结算
 const WHY_PINNED := "pinned"
 const WHY_COMMISSION := "commission"
+const WHY_RUN_ONLY := "run_only"     # GARDENER-02
 const WHY_ENTRUSTED := "entrusted"
 const WHY_CARRIED := "carried"
 const WHY_SACRIFICE := "sacrifice"
@@ -117,7 +118,7 @@ static func _judge(s: RunState, extracted: bool, sim: Dictionary, merchant: Dict
 		elif it.is_pinned():
 			why = WHY_PINNED
 		elif it.def.is_commission():
-			why = WHY_COMMISSION
+			why = WHY_RUN_ONLY if it.def.is_run_only() else WHY_COMMISSION
 		if why != "":
 			rows[it.uid] = _row(s, it, SKIPPED, why)
 		else:
@@ -224,6 +225,6 @@ static func cat_text(cat: String) -> String:
 
 
 static func why_text(why: String) -> String:
-	return {WHY_MERCHANT: "商人的，还没成交", WHY_ON_TABLE: "待售，还没成交", WHY_PINNED: "随身之物", WHY_COMMISSION: "委托物", WHY_ENTRUSTED: "托付待领",
+	return {WHY_MERCHANT: "商人的，还没成交", WHY_ON_TABLE: "待售，还没成交", WHY_PINNED: "随身之物", WHY_COMMISSION: "委托物", WHY_RUN_ONLY: "仅本趟有用", WHY_ENTRUSTED: "托付待领",
 		WHY_CARRIED: "正常带出", WHY_SACRIFICE: "牺牲待领", WHY_BOX_USED: "匣消耗", WHY_BOX_IDLE: "第二个匣不生效",
 		WHY_LOST_BAG: "遗失行囊", WHY_NOT_LISTED: "不在遗失名单里", WHY_LEFT: "没有保护"}.get(why, why)

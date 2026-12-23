@@ -164,6 +164,13 @@ var store_labels := {}:
 			store_labels = v
 			queue_redraw()
 
+## GARDENER-02 园丁的田：id → `{"art": 作物的图, "ripe": 熟了没有}`，画在点的右上角
+var fields := {}:
+	set(v):
+		if fields != v:
+			fields = v
+			queue_redraw()
+
 ## COLLECTOR-04 收买情报：能选的点（id → 任意值），外面画一圈亮环；空 = 不画
 var pick_ids: Dictionary = {}:
 	set(v):
@@ -1187,6 +1194,18 @@ func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
 		draw_arc(c, r, TAU * i / 24.0, TAU * (i + 0.6) / 24.0, 6, PARCEL_INK, 2.5, true)
 
 
+## 田里的小芽：一枚小圆牌上画作物；熟了圈换亮色
+func _draw_field(at: Vector2, f: Dictionary) -> void:
+	var r := NODE_RADIUS * 0.62
+	draw_circle(at, r, UiPalette.GOOD.darkened(0.6))
+	var tex: Texture2D = f["art"]
+	if tex != null:
+		var size := tex.get_size()
+		size *= r * 1.5 / maxf(size.x, size.y)
+		draw_texture_rect(tex, Rect2(at - size * 0.5, size), false, Color.WHITE if f["ripe"] else Color(1, 1, 1, 0.6))
+	draw_arc(at, r, 0.0, TAU, 32, UiPalette.STAMINA if f["ripe"] else UiPalette.GOOD, 3.0 if f["ripe"] else 1.5, true)
+
+
 func _draw_node(n: MapNode, p: Vector2) -> void:
 	var mark := preload("res://ui/game/inverted_library_view.gd").label(library, n.id)
 	if race_run != null and mark == "":
@@ -1251,6 +1270,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		color = Color(grey, grey, grey).lerp(_ink(UiPalette.DIM), 0.5)
 	var tex := MapNodeStyle.icon(key)
 	MapNodeStyle.draw_seal(self, p, NODE_RADIUS, color, tex)
+	if fields.has(n.id):
+		_draw_field(p + Vector2(NODE_RADIUS, -NODE_RADIUS) * 0.8, fields[n.id])
 	if graph.entry_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.GOOD, 2.0, true)
 	if graph.goal_ids.has(n.id):

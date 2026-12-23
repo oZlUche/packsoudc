@@ -59,7 +59,7 @@ const ONESHOT_SACRIFICE := &"sacrifice"
 @export var echo_seconds: int = 8
 @export var echo_min_seconds: int = 3
 ## 牌池：牌的 id（= `run_buffs` 里那份 buff 的 id）→ {kind: 三类之一, weight: 出牌权重（默认 1）, requires: 出牌条件（可空）,
-## after: 拿过这张之后才进池, once: 拿过就不再出, echo: 元素回响的哪一张, oneshot: 一次性效果}。
+## after: 拿过这张之后才进池（also: 还得拿过这张）, once: 拿过就不再出, echo: 元素回响的哪一张, oneshot: 一次性效果}。
 ## 388 神的牌另有：god: 哪位神的（只在奉这位神时进池）、qual: 质变牌（只在质变位出，拿过就不再出）、
 ## upgrade_of: 这是哪张质变牌的升级版（拿过原牌才进池）、excludes: 互斥的牌（拿过其中一张就不出）、
 ## when: 满足条件才入池（条件由各位神的代码登记，[method LevelModule.register_when]）、

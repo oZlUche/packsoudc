@@ -102,6 +102,7 @@ func eat(inst: ItemInstance) -> Dictionary:
 			entry["steps"] = steps
 			entry["sleeve"] = extra
 	_run.board.remove(inst.uid)
+	GardenerSeeds.save_from(_run, def)     # GARDENER-02【留种】：生吃一件完整作物
 	entries.append(entry)
 	food_changed.emit()
 	_run.refresh_encumbrance()

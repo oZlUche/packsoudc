@@ -80,6 +80,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		preload("res://core/run/roles/collector_wealth.gd").compile(run, spec)     # COLLECTOR-05 持金流
 	if run.character_id == &"tamer":
 		TamerCards.compile(run, spec)     # TAMER-02：驯兽师八张牌
+	if run.character_id == &"gardener" and GardenModule.of(run) != null:
+		GardenModule.of(run).finish(spec)     # GARDENER-02：料理的回血和特别搭配
 	if run.character_id == &"gambler":
 		preload("res://core/run/roles/gambler_cards.gd").compile(run, spec)
 	if run.character_id == MerchantRoute.CHARACTER:

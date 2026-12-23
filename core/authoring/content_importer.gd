@@ -1288,6 +1288,9 @@ static func import_level_rules(data: Dictionary, ctx: Context, report: ImportRep
 		var after := String(r.get("after", ""))
 		if after != "" and not rules.cards.has(after):
 			report.error(at + ".after", "接的牌 '%s' 不在池里" % after)
+		var also := String(r.get("also", ""))
+		if also != "" and not rules.cards.has(also):
+			report.error(at + ".also", "接的牌 '%s' 不在池里" % also)
 		var echo := String(r.get("echo", ""))
 		if echo != "" and not [String(LevelRules.ECHO_BODY), String(LevelRules.ECHO_FASTER), String(LevelRules.ECHO_STACKS)].has(echo):
 			report.error(at + ".echo", "得是 body / faster / stacks 之一")

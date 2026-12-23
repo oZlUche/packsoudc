@@ -4368,6 +4368,25 @@ func loft_do(act: StringName, arg: int = 0) -> bool:
 	return true
 
 
+## GARDENER-02 园丁：移栽（[param args] = [uid]）、收获、野炊（几件食材的 uid）。每一下当场存档，读档不能反悔
+func garden_do(act: StringName, args: Array[int] = []) -> bool:
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"plant":
+			ok = not args.is_empty() and GardenerField.plant(run, args[0])
+		&"harvest":
+			ok = GardenerField.harvest(run)
+		&"cook":
+			ok = GardenerCook.cook(run, args)
+	if not ok:
+		return false
+	save()
+	_flush()
+	return true
+
+
 ## HIDDEN-03 冰下的路：下去、往前走、烤箱子（[param arg] = 烧哪一件的 uid）、上岸。每一下当场存档，读档不能反悔
 func ice_road_do(act: StringName, arg: int = 0) -> bool:
 	if screen != Screen.MAP or run == null:

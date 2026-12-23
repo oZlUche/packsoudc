@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_gucn6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rixn6"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_m4j4n"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_durdc"]
+
+[resource]
+script = ExtResource("4_durdc")
+id = &"card_gardener_woods"
+display_name = "林海"
+display_names = {
+"en": "Sea of Trees"
+}
+tags = Array[StringName]([&"card_gardener_woods"])
