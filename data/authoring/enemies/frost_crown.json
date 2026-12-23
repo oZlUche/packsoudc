@@ -1,0 +1,37 @@
+{
+  "id": "frost_crown",
+  "display_name": "霜冠",
+  "display_names": {
+    "en": "Frost Crown"
+  },
+  "strength": 3,
+  "schools": [
+    "crystal"
+  ],
+  "base_stats": {
+    "max_hp": 225,
+    "block": 2.29
+  },
+  "signature": [
+    "crown_icicle"
+  ],
+  "item_tags": [
+    "crystal"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "elemental",
+  "bagless": true,
+  "element_body": "ice",
+  "signature_only": true,
+  "loot_chance": {
+    "crown_shard": 1.0
+  }
+}

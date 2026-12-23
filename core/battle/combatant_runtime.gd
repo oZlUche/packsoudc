@@ -102,6 +102,9 @@ var mirror: MagusMirror
 ## MAP04-C：菌床母体的复苏；巨像开战称包的档数（-1 = 不是巨像）
 var revive: MotherRevive
 var colossus_load: int = -1
+## MAP05-D：白角鹿王的角卡住；霜冠的冷风
+var elk: ElkAntler
+var frost: FrostCrown
 var clock_vent: ClockVent = null
 ## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
 var thunder: ThunderFall = null
@@ -224,6 +227,10 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.revive = MotherRevive.attach(rt)
 	if spec.colossus:
 		rt.colossus_load = spec.colossus_load
+	if spec.elk_antler >= 0:
+		rt.elk = ElkAntler.attach(spec.elk_antler)
+	if spec.frost_crown:
+		rt.frost = FrostCrown.attach(rt)
 	rt.thunder = ThunderFall.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due

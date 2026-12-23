@@ -1,0 +1,154 @@
+{
+  "id": "frozen_ford",
+  "display_name": "冰封渡口敌池",
+  "entries": [
+    {
+      "enemy": "frost_toad",
+      "weight": 1.2,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "ice_spirit",
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "frost_mane",
+      "node_types": [
+        "battle",
+        "elite"
+      ],
+      "min_danger": 1
+    },
+    {
+      "enemy": "glacier_giant",
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "cave_bear",
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "white_elk",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
+      "enemy": "frost_crown",
+      "node_types": [
+        "core"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "board": [
+        5,
+        3
+      ],
+      "stat_scale": {
+        "max_hp": 1.15
+      },
+      "rarity_cap": 1,
+      "weapon_rarity_cap": 0,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 1,
+      "item_count": [
+        3,
+        4
+      ],
+      "board": [
+        6,
+        4
+      ],
+      "stat_scale": {
+        "max_hp": 1.5
+      },
+      "bag_count": [
+        2,
+        2
+      ],
+      "rarity_cap": 2,
+      "weapon_rarity_cap": 1,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 2,
+      "item_count": [
+        4,
+        6
+      ],
+      "board": [
+        6,
+        5
+      ],
+      "stat_scale": {
+        "max_hp": 1.9,
+        "block": 1.25
+      },
+      "bag_count": [
+        2,
+        3
+      ],
+      "weapon_rarity_cap": 2,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 3,
+      "item_count": [
+        6,
+        8
+      ],
+      "board": [
+        8,
+        6
+      ],
+      "stat_scale": {
+        "max_hp": 2.4,
+        "block": 1.75
+      },
+      "bag_count": [
+        3,
+        4
+      ],
+      "weapon_rarity_cap": 3
+    }
+  ],
+  "strength_rule": {
+    "type_bonus": {
+      "elite": 1,
+      "core": 1
+    },
+    "by_scale": {
+      "large": 1
+    },
+    "steps_per_tier": 10,
+    "searches_per_tier": 4
+  },
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "shield",
+      "remedy",
+      "food",
+      "part"
+    ]
+  },
+  "combat_types": [
+    "battle",
+    "elite",
+    "core"
+  ]
+}

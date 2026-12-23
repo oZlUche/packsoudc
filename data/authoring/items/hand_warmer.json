@@ -1,0 +1,40 @@
+{
+  "id": "hand_warmer",
+  "display_name": "手炉",
+  "display_names": {
+    "en": "Hand Warmer"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "needs_fuel_above": true,
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 4.0
+        },
+        "effects": [
+          {
+            "type": "remove_status",
+            "buff_id": "chill"
+          }
+        ]
+      }
+    ]
+  }
+}

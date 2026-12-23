@@ -1645,6 +1645,48 @@ const TEXT := {
 	"preview.load": {"zh": "负重：每步 ×%d", "en": "Load: ×%d per move"},
 	"preview.load_near": {"zh": "再重 %d 每步 ×%d", "en": "%d more weight: ×%d per move"},
 	"preview.sep": {"zh": "，", "en": ", "},
+	"preview.chill": {"zh": "寒意 %d → %d", "en": "Cold %d → %d"},
+	"preview.chill_vitality": {"zh": "寒意：体力 −%d", "en": "Cold: Vitality −%d"},
+	"preview.warmer": {"zh": "手炉烧掉：%s", "en": "Hand Warmer burns: %s"},     # MAP05-E
+	"hud.chill_tip": {"zh": "寒意 %d 级（最高 %d 级）", "en": "Cold %d (max %d)"},
+	"hud.chill_next": {"zh": "再走 %d 步升 1 级", "en": "Rises by 1 in %d steps"},
+	"hud.chill_next_one": {"zh": "再走 %d 步升 1 级", "en": "Rises by 1 in %d step"},
+	"hud.chill_next_max": {"zh": "再走 %d 步，体力 −%d", "en": "In %d more steps: Vitality −%d"},
+	"hud.chill_battle": {"zh": "开战时带 %d 层【寒冷】", "en": "Battles start with %d Chill on you"},
+	"hud.chill_open": {"zh": "走到休息点清零。点这里生火", "en": "Resets at a Rest point. Click to light a fire"},
+	"chill.first": {"zh": "天冷：每走 %d 步，寒意升 1 级，开战就多带 %d 层【寒冷】。点顶栏的雪花，烧点东西就能取暖。", "en": "It's cold: every %d steps your Cold rises by 1, adding %d Chill at the start of battle. Click the snowflake in the top bar and burn something to warm up."},
+	"chill.warmer": {"zh": "手炉烧掉了「%s」，这次没冻着", "en": "The Hand Warmer burned %s and kept the cold off"},     # MAP05-E
+	"chill.note_up": {"zh": "寒意升到 %d 级", "en": "Cold rises to %d"},
+	"chill.note_down": {"zh": "寒意降到 %d 级", "en": "Cold drops to %d"},
+	"chill.note_vitality": {"zh": "冻得发抖：体力 −%d", "en": "Freezing: Vitality −%d"},
+	"fire.title": {"zh": "火堆", "en": "Campfire"},
+	"fire.hint": {"zh": "放木头、布料、松脂进来烧", "en": "Put in wood, cloth or resin to burn"},
+	"fire.now": {"zh": "寒意 %d", "en": "Cold %d"},
+	"fire.change": {"zh": "寒意 %d → %d", "en": "Cold %d → %d"},
+	"fire.waste": {"zh": "多烧了 %d 级，不返还", "en": "%d more than you need. No refund."},
+	"fire.countdown": {"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"},
+	"fire.closes": {"zh": "免费撤离点将关闭", "en": "The free extraction point will close"},
+	"fire.light": {"zh": "点火", "en": "Light"},
+	"fire.close": {"zh": "收起", "en": "Close"},
+	"fire.close_tip": {"zh": "没点着的退回背包，放不下的放在地上（Esc）", "en": "Unburned items go back to your pack, or to the Ground if there's no room (Esc)"},
+	"fire.not_cold": {"zh": "现在不冷", "en": "You aren't cold"},
+	"fire.no_time": {"zh": "倒计时不够了", "en": "Not enough time left"},
+	"fire.readonly": {"zh": "这份存档只能看，不能点火", "en": "This save is read-only"},
+	"fire.save_failed": {"zh": "保存失败，火没点着，东西都还在。", "en": "Save failed. The fire wasn't lit and nothing was burned."},
+	"fire.busy": {"zh": "现在点不了火", "en": "You can't light a fire now"},
+	"fire.done": {"zh": "火烧起来了：寒意 %d → %d", "en": "The fire catches: Cold %d → %d"},
+	"fire.dropped": {"zh": "背包放不下，%s放在了地上", "en": "No room in your pack: %s left on the Ground"},
+	"fire.no_room": {"zh": "火堆里放不下「%s」了", "en": "No room left in the fire for \"%s\""},
+	"fire.why_size": {"zh": "「%s」太大，火堆放不下", "en": "\"%s\" is too big for the fire"},
+	"fire.why_fuel": {"zh": "「%s」烧不着", "en": "\"%s\" won't burn"},
+	"fire.why_weapon": {"zh": "「%s」是武器，不能烧", "en": "\"%s\" is a weapon. It can't be burned."},
+	"fire.why_bag": {"zh": "「%s」是包，不能烧", "en": "\"%s\" is a bag. It can't be burned."},
+	"fire.why_commission": {"zh": "「%s」是委托要的东西，不能烧", "en": "\"%s\" is needed for a commission. It can't be burned."},
+	"fire.why_borrowed": {"zh": "「%s」是借来的，不能烧", "en": "\"%s\" is borrowed. It can't be burned."},
+	"fire.why_kept": {"zh": "「%s」锁着或拿不下来，不能烧", "en": "\"%s\" is locked or can't be removed"},
+	"fire.why_merchant": {"zh": "「%s」还没买下", "en": "You haven't bought \"%s\""},
+	"fire.why_gone": {"zh": "这件东西不在手上", "en": "You don't have that item"},
+	"act.to_fire": {"zh": "放进火堆", "en": "Put in the fire"},
 	"preview.erosion": {"zh": "侵蚀：", "en": "Erosion: "},
 	"preview.maybe": {"zh": "侵蚀（可能）：", "en": "Erosion (chance): "},
 	"preview.vitality": {"zh": "体力 −%d", "en": "Vitality −%d"},
@@ -2424,6 +2466,10 @@ const TEXT := {
 	"tip.adj_and_sep": {"zh": "", "en": " "},     # joins tags that must all match
 	"tip.adj_or_sep": {"zh": "、", "en": " or "},     # joins tags where any one matches
 	"tip.adj_added": {"zh": "附加：%s", "en": "Adds: %s"},
+	"tip.clear_above": {"zh": "头顶一格空着才亮", "en": "Lit only while the cell above is empty"},     # MAP04-D 矿灯
+	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
+	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
+	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.adj_next_to": {"zh": "挨着%s时", "en": "Next to %s:"},
@@ -2583,6 +2629,7 @@ const TEXT := {
 	"smithy.group_shield": {"zh": "盾", "en": "Shields"},
 	"smithy.group_armor": {"zh": "护甲", "en": "Armour"},
 	"smithy.group_part": {"zh": "零件", "en": "Parts"},
+	"smithy.group_trinket": {"zh": "饰物", "en": "Trinkets"},     # MAP04-D
 	"smithy.group_smelt": {"zh": "冶炼", "en": "Smelting"},
 	"smithy.group_fletch": {"zh": "补箭", "en": "Arrows"},     # 453
 	# P05-4 单槽刷新

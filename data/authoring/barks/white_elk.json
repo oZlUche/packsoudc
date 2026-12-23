@@ -1,0 +1,61 @@
+{
+  "id": "white_elk",
+  "lines": [
+    {
+      "key": "open",
+      "text": "呜嗷————！",
+      "texts": {
+        "en": "Bugle—!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "呼哧！",
+      "texts": {
+        "en": "Snort!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嗷！！",
+      "texts": {
+        "en": "BUGLE!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "呼……呼……哧！",
+      "texts": {
+        "en": "Huff... huff... snort!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嗷……呜……",
+      "texts": {
+        "en": "Mrrr... mrrh..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咚咚咚！",
+      "texts": {
+        "en": "Thud-thud-thud!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "呜嗷————",
+      "texts": {
+        "en": "Buuugle—"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "呜…………",
+      "texts": {
+        "en": "Mrrrh......"
+      }
+    }
+  ]
+}

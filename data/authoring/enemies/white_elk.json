@@ -1,0 +1,37 @@
+{
+  "id": "white_elk",
+  "display_name": "白角鹿王",
+  "display_names": {
+    "en": "White Elk King"
+  },
+  "strength": 3,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 250,
+    "block": 1.15
+  },
+  "signature": [
+    "elk_king_antler",
+    "elk_king_hoof"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    5,
+    4
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true,
+  "loot_chance": {
+    "white_antler": 1.0
+  }
+}

@@ -47,6 +47,9 @@ var mirror_tier: bool = false
 var extras: Array[Dictionary] = []
 ## 283：按层段的产物表与材料节点：{"from", "to"（层号，含两头）, "produce": {标签: 倍率}, "material_nodes": {种类: 个数}}
 var segments: Array[Dictionary] = []
+## MAP05-A：河道这类「墙」列：同层的路不许跨过它（中间那格有点时照常连到那个点）；墙列上的格子在中间层是桥，
+## 一定放点，它的横边不断。第 0 层与最后一层照旧全填
+var walls: Array[int] = []
 
 
 func add_row(p_cols: Array[int], lateral: bool = true, straight: bool = false, fill: float = 1.0) -> void:
