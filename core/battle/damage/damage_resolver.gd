@@ -185,6 +185,12 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 	# 两个都有时取较高的一个（131. A），一样高算格挡（「被格挡后」的触发认得到）。无视格挡的效果对庇护同样有效
 	if amount > 0 and packet.is_attack() and not pure:
 		var block := victim.stat(BattleStats.BLOCK, 0) if packet.type == DamageTypes.PHYSICAL else 0
+		if packet.type == DamageTypes.PHYSICAL and packet.source_uid != 0:     # ARMOR-01（藤牌）：远程武器打来的，盾另加「对远程」
+			var shooter := _side_of(ctx, packet.source_side)
+			if shooter != null and shooter.tags_of(packet.source_uid).has(BattleStats.RANGED_TAG):
+				var vs := victim.block_vs_ranged()
+				block += int(vs.get("extra", 0))
+				packet.block_by = int(vs.get("uid", 0))
 		var aegis := victim.aegis_value() if AEGIS_TYPES.has(packet.type) else 0
 		var use_aegis := aegis > maxi(0, block)
 		var cut := aegis if use_aegis else block
@@ -478,7 +484,7 @@ static func _notify(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef)
 	if packet.origin != "":
 		payload["origin"] = packet.origin     # 435：伤害统计按它分到状态 / 神牌 / 其他效果
 	if packet.block > 0 and not packet.victim.block_layers.is_empty():
-		payload[BLOCK_UID] = packet.victim.block_uid()     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）；P07-L1-20 协防胜出记主盾，只记一次
+		payload[BLOCK_UID] = packet.block_by if packet.block_by != 0 else packet.victim.block_uid()     # P04-4（A9）：实际减掉这几点的是哪面盾（生效的最高那层；0 天生 / −1 临时）；P07-L1-20 协防胜出记主盾，只记一次
 	if is_counter(ctx):
 		payload[COUNTER] = true     # P04-4（A9）：这一下是「挨打后」连带出手打的（反击）
 	if packet.element_immune:

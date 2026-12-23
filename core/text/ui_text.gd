@@ -2486,6 +2486,8 @@ const TEXT := {
 	"log.raise_block": {"zh": "%s的%s【格挡】+%s", "en": "%s: %s gains +%s Block"},
 	"log.pierce_block": {"zh": "（无视格挡）", "en": " (ignores Block)"},
 	"cost.per_battle": {"zh": "每场最多 %d 次", "en": "at most %d times per battle"},
+	"aura.weapons": {"zh": "你的全部武器", "en": "All your weapons"},
+	"aura.arcane": {"zh": "你的法杖和带元素的武器", "en": "Your staves and elemental weapons"},
 	# —— 221 F5a：rule triggers ——
 	"trig.hit_taken": {"zh": "受到攻击时", "en": "When hit"},
 	"trig.hit_dealt": {"zh": "攻击命中时", "en": "When an attack hits"},

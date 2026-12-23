@@ -1779,6 +1779,9 @@ static func _validate_item_faith(def: ItemDef, ctx: Context, report: ImportRepor
 		var pb := def.placement_bonuses[i]
 		if pb == null or (pb.mods.is_empty() and pb.rules.is_empty()):
 			report.error("placement_bonuses[%d]" % i, "摆法条件得有修饰或规则")
+	for i in def.weapon_auras.size():     # ARMOR-01
+		if def.weapon_auras[i] == null or def.weapon_auras[i].mods.is_empty():
+			report.error("weapon_auras[%d]" % i, "武器加成得写修饰")
 	for i in def.faith_bonuses.size():
 		var b := def.faith_bonuses[i] as FaithBonus
 		if b == null:
