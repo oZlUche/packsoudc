@@ -411,7 +411,15 @@
       "kind": "explore",
       "max": 0,
       "qual": true,
-      "role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。"
+      "role_text": "连续三件不同武器成功自主出手后，第一件额外发动一次，免耐力，保留原冷却。后续普通升级可选轮番上阵。"
+    },
+    "card_marcus_relay_rotation": {
+      "after": "card_marcus_relay",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 5,
+      "qual": false,
+      "role_text": "需要接力。三件武器完成接力时，第二、第三件各推进一次自身完整冷却的15%，每层再加15%，最多75%。"
     },
     "card_marcus_fit": {
       "kind": "explore",
