@@ -263,6 +263,8 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	var line := UiText.t("chill.warmer") % Names.of(inst.def)
 	_note("　" + line)
 	_hud_host.notice(line, true)
+
+
 #region HIDDEN-03 冰下的路
 var _ice_button: Button = null
 var _ice_told := false
