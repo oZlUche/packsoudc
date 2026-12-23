@@ -137,7 +137,7 @@ const TYPE_LABELS := {
 	"starting_belt": "开局发随身技能", "tech_belt_grant": "开局发随身技能（科技）", "grant_belt": "给随身技能",     # 160 补一
 	"tech_run_buff": "每级给一条局外 buff", "tech_safe_size": "托付格子扩格",     # 118
 	"tech_board_size": "角色背包扩格",     # 432
-	"tech_bag_fold": "给背包折角",     # TECH-FOLD-01
+	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板",     # TECH-FOLD-01 / TECH-TUNE-01
 	"tech_facility": "基地铺子（集市 / 铁匠铺）",     # 251
 	"tech_recipes": "解锁铁匠铺配方",     # 252
 }

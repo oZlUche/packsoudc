@@ -1291,6 +1291,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 		(inst as ItemInstance).placed_seq = int(saved_seq.get((inst as ItemInstance).uid, 0))
 		top = maxi(top, (inst as ItemInstance).placed_seq)
 	inv.place_seq = maxi(int(d.get("place_seq", 0)), top)
+	BagTune.sync(inv)     # TECH-TUNE-01
 	return inv
 
 

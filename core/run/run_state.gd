@@ -142,6 +142,8 @@ var guardian_original := {}
 var guardian_reserve_reason := ""
 ## Q44：本章原地休整已用。新局 false；老档没有这个字段 = true（旧局不补送次数）。
 var field_rest_used := false
+## TECH-TUNE-01：配重扣这一趟抵过一次超重移动了
+var ballast_spent := false
 ## 只在读档时标记 hourglass_station 字段非法/类型错误；无字段的旧档不警告。
 var hourglass_station_invalid_save := false
 var station_destination := false
@@ -1562,6 +1564,8 @@ func encumbrance_line() -> String:
 	var line := UiText.t("log.load_line") % [carry_weight(), carry_capacity(), encumbrance.name_of(lv)]
 	if character_id == &"brutus":
 		line += " · 负重前行 +%s 甲" % str(StatMath.to_float(preload("res://core/run/brutus_road.gd").load_armor(self)))
+	if ballast_spent:     # TECH-TUNE-01
+		line += " · %s：%s" % [UiText.t("tune.tab_ballast"), UiText.t("tune.spent")]
 	return line
 
 
@@ -1577,10 +1581,21 @@ func refresh_encumbrance() -> void:
 		travel.action_cost_mult = encumbrance.travel_mult_of(encumbrance.level_of(road_weight(), carry_capacity())) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
 		travel.step_mult = _step_mult
+		travel.step_spare = _step_spare
+		travel.spare_spent = _spend_spare
 		travel.new_place_every = _new_place_every()
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
 		encumbrance_changed.emit(lv)
+
+
+## TECH-TUNE-01：配重扣Ⅲ —— 有一只包平衡着、留着没减重时，从脚下走出的下一次超重移动不多花（每趟一次）
+func _step_spare(intent: MoveIntent) -> bool:
+	return not ballast_spent and intent != null and travel != null and intent.from_id == travel.current_id and BagTune.spare_ready(board)
+
+
+func _spend_spare() -> void:
+	ballast_spent = true
 
 
 ## PAGES-01：棋盘上带着的包里「每第几次走到新地方免一步」取最勤的那只（同时带两只没有第二份）；没带 0
@@ -1973,6 +1988,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 		if saved_state is Dictionary:
 			inst.state = (saved_state as Dictionary).duplicate(true)
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
+			BagTune.normalize(inst)
 		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
@@ -2771,6 +2787,8 @@ func to_dict() -> Dictionary:
 	if not library.is_empty():
 		out["library"] = library.duplicate(true)
 		out["library_destination"] = library_destination
+	if ballast_spent:
+		out["ballast_spent"] = true     # TECH-TUNE-01：没用过不写键
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
@@ -3029,6 +3047,7 @@ static func from_dict(
 	s.map_scale = StringName(String(d.get("map_scale", "")))
 	s.resource_pick = bool(d.get("resource_pick", false))     # 456：老档没有 = 随机
 	var field_rest_raw: Variant = d.get("field_rest_used", null)
+	s.ballast_spent = d.get("ballast_spent") is bool and d.ballast_spent     # TECH-TUNE-01
 	s.field_rest_used = bool(field_rest_raw) if field_rest_raw is bool else true     # Q44：旧局不补送本章次数
 	# 作者 11-28：383 的出生点偏向（`spawn_bias`）删了，老档里有就忽略。456：出征倾向也删了，老档的 `material_bias` 读到就忽略
 	s.difficulty_id = StringName(String(d.get("difficulty", "")))

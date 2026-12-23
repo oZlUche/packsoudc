@@ -46,6 +46,10 @@ static func cuts(board: ItemContainer) -> Dictionary:
 		_give(out, g, rack, _rack_targets(g, rack))
 	for strap in straps:
 		_give(out, g, strap, _strap_targets(g, strap))
+	for bag in g.bags():     # TECH-TUNE-01 配重扣：两件一起减的数记在重的那件上；已经减过的不再当配重
+		var b := BagTune.ballast_of(g, bag, out)
+		if int(b.get("cut", 0)) > 0:
+			out[(b["pair"][0] as ItemInstance).uid] = {"cut": b["cut"], "by": bag.uid}
 	return out
 
 

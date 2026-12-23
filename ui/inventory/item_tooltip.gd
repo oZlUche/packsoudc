@@ -187,8 +187,15 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 	for v: Dictionary in cuts.values():
 		if int(v["by"]) == inst.uid:
 			given += int(v["cut"])
-	if given > 0:
+	if BagTune.kind_of(inst) == BagTune.BALLAST:     # TECH-TUNE-01
+		out.append(("[color=@grant]%s[/color]" if given > 0 else "%s") % BagFoldBox.ballast_text(board as GridInventory, inst))
+	elif BagTune.kind_of(inst) == BagTune.LINING:
+		var on := BagTune.lined_item(board as GridInventory, inst)
+		out.append(UiText.t("tune.tip_lined") % Names.of_item(on) if on != null else UiText.t("tune.empty"))
+	elif given > 0:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
+	if inst.def.has_meta(BagTune.META):
+		out.append("[color=@grant]%s[/color]" % UiText.t("tune.tip_item"))
 	if cuts.has(inst.uid):
 		var by := board.get_item(int(cuts[inst.uid]["by"]))
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_cut") % [Names.of_item(by) if by != null else "", int(cuts[inst.uid]["cut"])]))
