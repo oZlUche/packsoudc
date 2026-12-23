@@ -1,0 +1,5 @@
+  2110.3 ms  314 项  res://tests/ui/test_p07_trial_initiative.gd
+  525.3 ms  20 项  res://tests/ui/test_qa_t26_actual_first_ui.gd
+  379.4 ms  44 项  res://tests/run/test_p07_trial_initiative.gd
+通过  378 项断言，3 个套件，耗时 3916 ms
+SCRIPT ERROR 数量 0

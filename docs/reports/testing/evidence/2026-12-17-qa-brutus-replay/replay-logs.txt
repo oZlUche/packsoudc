@@ -1,0 +1,48 @@
+== en-large
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-large/p07_l210_en_large_27_trip.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-large/p07_l210_en_large_28_no_book.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-large/p07_l210_en_large_29_trip_real.png
+REPLAY OK · 31 steps · 0 mismatches
+== en-medium
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-medium/p07_l210_en_medium_27_trip.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-medium/p07_l210_en_medium_28_no_book.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-medium/p07_l210_en_medium_29_trip_real.png
+REPLAY OK · 31 steps · 0 mismatches
+== en-small
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-small/p07_l210_en_small_27_trip.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-small/p07_l210_en_small_28_no_book.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT en-small/p07_l210_en_small_29_trip_real.png
+REPLAY OK · 31 steps · 0 mismatches
+== zh-large
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-large/p07_l210_zh_large_27_trip.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-large/p07_l210_zh_large_28_no_book.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-large/p07_l210_zh_large_29_trip_real.png
+REPLAY OK · 31 steps · 0 mismatches
+== zh-medium
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-medium/p07_l210_zh_medium_27_trip.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-medium/p07_l210_zh_medium_28_no_book.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-medium/p07_l210_zh_medium_29_trip_real.png
+REPLAY OK · 31 steps · 0 mismatches
+== zh-small
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-small/p07_l210_zh_small_27_trip.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-small/p07_l210_zh_small_28_no_book.png
+   ok  shot shows the run of fights and the 03S3 book key
+SHOT zh-small/p07_l210_zh_small_29_trip_real.png
+REPLAY OK · 31 steps · 0 mismatches

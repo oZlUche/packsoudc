@@ -54,7 +54,7 @@ static func _trip(t: TestCase,game,mode: int,value: int) -> void:
 				if s.is_empty() or r.pending_loot==null or not r.pending_loot.has_item(received):
 					t.check(false,"原箱原物")
 					return
-				t.check(f.take_loot(received) and r.equip(received),"取货装包")
+				t.check(f.take_loot(received) and _equip_making_room(r,received),"取货装包")
 			elif dest==path.back() and f.screen==GameFlow.Screen.EVENT:
 				print("exit ",r.current_node().type," ",r.travel.current_id," ", CountdownModule.of(r).left()," ",PaidExtracts.closes_at(r.current_node()), " ", r.board.has_item(received))
 				t.check(f.extract(),"免费撤离")
@@ -85,3 +85,15 @@ static func _trip(t: TestCase,game,mode: int,value: int) -> void:
 	t.check(f.result.is_extracted() and delivered==(mode!=2) and s.opened==(mode!=2),"撤离带回")
 	t.eq(s.method,["key","back",""][mode],"方式")
 	f.finish_result()
+
+
+## 沿路捡的东西可能把包塞满：装不下就一件件扔掉散件腾地方
+static func _equip_making_room(r: RunState,uid: int) -> bool:
+	if r.equip(uid):
+		return true
+	for inst: ItemInstance in r.board.items():
+		if not inst.def.is_bag and inst.uid!=uid:
+			r.board.remove(inst.uid)
+			if r.equip(uid):
+				return true
+	return false

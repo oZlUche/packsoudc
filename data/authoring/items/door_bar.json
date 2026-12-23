@@ -1,0 +1,46 @@
+{
+  "id": "door_bar",
+  "display_name": "顶门杠",
+  "display_names": {
+    "en": "Door Bar"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "two_hand",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 15,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.2
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 9.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

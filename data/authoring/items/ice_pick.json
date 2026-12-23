@@ -1,0 +1,49 @@
+{
+  "id": "ice_pick",
+  "display_name": "冰镐",
+  "display_names": {
+    "en": "Ice Pick"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "01"
+  ],
+  "rarity": 2,
+  "weight": 6,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 26,
+      "crit_chance": 25
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 7.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

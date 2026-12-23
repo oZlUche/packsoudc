@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_xklbv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_dhus4"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_w55p2"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_rxtqk"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_m57gl"]
+
+[sub_resource type="Resource" id="Resource_xklbv"]
+script = ExtResource("2_dhus4")
+mode = 1
+amount = 20.0
+
+[resource]
+script = ExtResource("5_m57gl")
+id = &"candle_light"
+display_name = "烛光"
+display_names = {
+"en": "Candlelight"
+}
+mods = Array[ExtResource("2_dhus4")]([SubResource("Resource_xklbv")])
+weapons_only = true

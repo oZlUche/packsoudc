@@ -92,6 +92,11 @@ func _open_options() -> void:
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
 		sort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sort)
+		if EscapeBag.offered(flow.run) and flow.run.events.pending_event() == _def:     # ESCAPE-BAG-01：猎手撞上来、被缠上时
+			var toss := InkOption.make(EscapeBag.tx("key"), open_escape_bag)
+			toss.name = "EscapeBagKey"
+			toss.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			col.add_child(toss)
 
 
 func _open_result(payload: Dictionary) -> void:
@@ -350,6 +355,23 @@ func choose(i: int) -> bool:
 	return false
 
 
+## ESCAPE-BAG-01：「抛包脱身」的确认框
+var _escape_shade: ColorRect = null
+
+
+func open_escape_bag() -> bool:
+	if _escape_shade != null or _bag != null or _bet != null or not EscapeBag.offered(flow.run):
+		return false
+	_escape_shade = escape_bag_modal(close_escape_bag)
+	return true
+
+
+func close_escape_bag() -> void:
+	if _escape_shade != null:
+		_escape_shade.queue_free()
+		_escape_shade = null
+
+
 static func _searches(opt: EventOption) -> bool:
 	return opt.outcomes.any(func(x: Variant) -> bool: return x is OpenSearch)
 
@@ -455,6 +477,9 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## 090：Esc —— 开着背包就关背包；结果页就「继续」；等着选的事件不接（必须选）
 func escape() -> bool:
+	if _escape_shade != null:
+		close_escape_bag()
+		return true
 	if _bet != null:
 		close_bet()
 		return true
@@ -469,6 +494,7 @@ func escape() -> bool:
 
 func _rebuild() -> void:
 	_bet = null
+	_escape_shade = null
 	_option_btns.clear()
 	_reopen(_payload)
 
@@ -477,7 +503,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _bet != null:
+	if _bet != null or _escape_shade != null:
 		return
 	if _bag == null and is_options_page() and key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var i := int(key.keycode - KEY_1)     # 277 第 1 条：数字键按选项序（同营地）；灰着的不选

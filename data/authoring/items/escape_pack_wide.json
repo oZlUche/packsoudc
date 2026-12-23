@@ -1,0 +1,19 @@
+{
+  "id": "escape_pack_wide",
+  "display_name": "加宽逃生背袋",
+  "display_names": {
+    "en": "Wide Escapee's Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 3,
+  "material": "cloth",
+  "is_bag": true,
+  "bag_escape": true
+}

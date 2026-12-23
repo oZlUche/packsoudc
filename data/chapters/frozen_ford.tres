@@ -137,6 +137,7 @@ economy_rules = &"standard"
 order = 7
 requires_unlock = &"prologue2_done"
 local_items = Array[StringName]([&"slowburn_wood", &"snow_down"])
+local_hunter = &"sled_hound"
 main_role = &"stage"
 main_successor = &"tangled_wood"
 boss_ticket = &"ticket_elite"
