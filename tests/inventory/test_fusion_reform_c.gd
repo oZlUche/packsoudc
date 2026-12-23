@@ -100,7 +100,7 @@ static func _expected_no_random() -> Array[String]:
 	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
-	out.append_array(["display_case", "bag_star_ruler"])
+	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick"])
 	return out
 
 

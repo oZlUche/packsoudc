@@ -14,6 +14,7 @@
   ],
   "rarity": 1,
   "tags": [
+    "no_random_source",
     "pet"
   ],
   "material": "flesh",
