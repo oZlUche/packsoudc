@@ -407,6 +407,12 @@ func _on_rooted(_cells: Array[Vector2i]) -> void:
 	_mark_roots()
 
 
+## MAP06-E 修枝刀自动收的：弹窗写明，东西在地上
+func _on_gathered(items: Array[ItemInstance]) -> void:
+	for inst in items:
+		_on_card_gift(inst, true)
+
+
 func _mark_roots() -> void:
 	var bar := _hud_host.widget(&"hud_bar") if _hud_host != null else null
 	var key: Control = bar.call("end_key", &"right") if bar != null and bar.has_method("end_key") else null
@@ -2009,6 +2015,7 @@ func _adopt() -> void:
 	var roots := RootModule.of(_run)
 	if roots != null:
 		roots.grown.connect(_on_rooted)
+		roots.gathered.connect(_on_gathered)
 	var chill := ChillModule.of(_run)
 	if chill != null:
 		chill.chilled.connect(_on_chilled)

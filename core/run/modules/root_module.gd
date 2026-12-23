@@ -13,14 +13,19 @@ const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector
 
 ## 这一段路长出了 [param cells] 这几格
 signal grown(cells: Array[Vector2i])
+## MAP06-E 修枝刀：走着走着自动收了一片，[param items] 放在脚下的地上
+signal gathered(items: Array[ItemInstance])
+
+## MAP06-E：棋盘上带着它，拔根不花行动钟，够换一块的那一片自动收
+const KNIFE := &"pruning_knife"
 
 var rule: RootRule = null
 ## 离上次长攒了几步
 var steps: int = 0
 ## 该长几次了（长不出来的也算），挑格子的种子用它
 var turns: int = 0
-## 修枝刀的接口（MAP06-E）：`func() -> bool`，true = 拔根不花行动钟。没接就照常花
-var tool_free: Callable = Callable()
+## MAP06-E：点过【留着】的格子，它所在的那一片不自动收
+var kept: Array[Vector2i] = []
 
 
 static func make(p_rule: RootRule) -> RootModule:
@@ -52,12 +57,19 @@ func install(run: RunState) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"steps": steps, "turns": turns}
+	var out := {"steps": steps, "turns": turns}
+	if not kept.is_empty():
+		out["kept"] = kept.map(func(c: Vector2i) -> Array: return [c.x, c.y])
+	return out
 
 
 func restore(d: Dictionary) -> void:
 	steps = clampi(int(d.get("steps", 0)), 0, maxi(0, rule.steps_per_root - 1))
 	turns = maxi(0, int(d.get("turns", 0)))
+	kept.clear()
+	for v: Variant in d.get("kept", []):
+		if v is Array and (v as Array).size() == 2:
+			kept.append(Vector2i(int(v[0]), int(v[1])))
 
 
 #region 长
@@ -76,6 +88,7 @@ func _on_walking(intent: MoveIntent) -> void:
 			out.append(c)
 	if not out.is_empty():
 		grown.emit(out)
+	_gather()
 
 
 ## 长一格；没有空格返回 (−1, −1)，这一次就算过去了
@@ -150,13 +163,54 @@ func knots_of(cells: Array[Vector2i]) -> int:
 	return cells.filter(is_old).size() / maxi(1, rule.cells_per_knot)
 
 
+## 带着修枝刀（标了不参战的也算带着，押出去的不算）
+func has_knife() -> bool:
+	return _run.board.items().any(func(it: ItemInstance) -> bool: return it.def != null and it.def.id == KNIFE and not it.is_staked())
+
+
+## 这一片点过【留着】
+func is_kept(cells: Array[Vector2i]) -> bool:
+	return cells.any(func(c: Vector2i) -> bool: return kept.has(c))
+
+
+## 点一下【留着】，再点一下取消。长到一起的两片算一片，有一格留着就都留着
+func toggle_kept(at: Vector2i) -> void:
+	var cells := cluster(at)
+	if cells.is_empty():
+		return
+	if is_kept(cells):
+		kept = kept.filter(func(c: Vector2i) -> bool: return not cells.has(c))
+	else:
+		kept.append(at)
+	_run.board.changed.emit()
+
+
+## 修枝刀：够换一块的那几片收掉，换来的放在脚下。地上放不下就先不收
+func _gather() -> void:
+	kept = kept.filter(func(c: Vector2i) -> bool: return _run.board.root_age(c) >= 0)
+	if not has_knife():
+		return
+	var ns := NodeStorageModule.of(_run)
+	var got: Array[ItemInstance] = []
+	for one: Array[Vector2i] in clusters():
+		var n := knots_of(one)
+		# 这个点上原来留着的东西还没回到地上，给它们留好位置
+		var waiting := ns.stored_at(_run.travel.current_id).size() if ns != null else 0
+		if n <= 0 or is_kept(one) or not _run.storage.room_for(waiting + n):
+			continue
+		_run.board.remove_roots(one)
+		got.append_array(_hand_over(n))
+	if not got.is_empty():
+		gathered.emit(got)
+
+
 func at_rest() -> bool:
 	return _run.current_node() != null and NodeEvents.effective_type(_run.current_node()) == &"rest"
 
 
 ## 现在拔一片花几点行动钟
 func cost() -> int:
-	return 0 if at_rest() or (tool_free.is_valid() and bool(tool_free.call())) else rule.pull_cost
+	return 0 if at_rest() or has_knife() else rule.pull_cost
 
 
 ## 站在地图上，没有战斗、事件、搜刮等着

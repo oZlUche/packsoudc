@@ -29,4 +29,8 @@ loadout = SubResource("Resource_o41cx")
 board = Vector2i(5, 4)
 species = &"beast"
 bagless = true
+loot_chance = {
+"living_band": 0.5,
+"wild_honey": 1
+}
 signature_only = true

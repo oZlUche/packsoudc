@@ -29,5 +29,9 @@
   ],
   "species": "beast",
   "bagless": true,
+  "loot_chance": {
+    "heartwood": 1,
+    "living_band": 0.5
+  },
   "signature_only": true
 }

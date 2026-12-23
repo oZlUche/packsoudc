@@ -1,0 +1,24 @@
+{
+  "id": "heartwood",
+  "display_name": "树心木",
+  "display_names": {
+    "en": "Heartwood"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 420,
+  "weight": 7,
+  "tags": [
+    "material",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "wood"
+}

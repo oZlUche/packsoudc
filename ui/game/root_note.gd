@@ -14,6 +14,8 @@ var _at := Vector2i(-1, -1)
 var _col: VBoxContainer
 var pull_key: Button
 var all_key: Button
+## MAP06-E：带着修枝刀才有
+var keep_key: Button
 
 
 ## 接到 [param view] 上；这一章没有根须返回 null
@@ -35,8 +37,8 @@ static func attach(run: RunState, view: InventoryView) -> Self:
 	view.add_child(n)
 	view.root_old = m.rule.old_after
 	view.root_pressed.connect(n.open_at)
-	run.board.changed.connect(n.close)
-	view.queue_redraw()
+	run.board.changed.connect(n._on_board_changed)
+	n._on_board_changed()
 	return n
 
 
@@ -73,9 +75,18 @@ func open_at(cell: Vector2i) -> void:
 	if int(p["cost"]) == 0 and m.clusters().size() > 1:
 		all_key = _key(UiText.t("root.pull_all"), func() -> void: chosen.emit(Vector2i(-1, -1)))
 		all_key.disabled = pull_key.disabled
+	keep_key = null
+	if m.has_knife():
+		keep_key = _key(UiText.t("root.unkeep" if m.is_kept(cells) else "root.keep"), func() -> void: m.toggle_kept(_at))
 	visible = true
 	reset_size()
 	_place(cells)
+
+
+func _on_board_changed() -> void:
+	close()
+	var m := RootModule.of(_run)
+	_view.root_kept = m.kept.duplicate() if m != null else [] as Array[Vector2i]
 
 
 func close() -> void:

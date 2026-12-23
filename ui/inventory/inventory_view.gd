@@ -318,6 +318,12 @@ static func idle_tone(def: ItemDef, rarity: int = -1) -> Color:
 	return Color(footprint_color(def, rarity), FOOTPRINT_IDLE_FILL)
 
 
+## MAP06-E：点过【留着】的格子，扎一道红绳
+var root_kept: Array[Vector2i] = []:
+	set(v):
+		root_kept = v
+		queue_redraw()
+const ROOT_TIE := Color("c8452f")
 const ROOT_YOUNG := Color("9aa860")
 const ROOT_OLD := Color("4b2f1c")
 const ROOT_BED := Color(0.13, 0.1, 0.06, 0.42)
@@ -341,6 +347,10 @@ func _draw_roots() -> void:
 			var d := Vector2.RIGHT.rotated(PI * 0.25 + PI * 0.5 * i)
 			_draw_root_arm(mid, d, cell_px * 0.42, -bend, col.darkened(0.12), w * 0.5)
 		draw_circle(mid, w * 0.85, col)
+		if root_kept.has(c):
+			draw_arc(mid, cell_px * 0.17, 0.0, TAU, 20, ROOT_TIE, cell_px * 0.07, true)
+			for k: float in [-1.0, 1.0]:
+				draw_line(mid + Vector2(0, cell_px * 0.17), mid + Vector2(k * cell_px * 0.13, cell_px * 0.36), ROOT_TIE, cell_px * 0.06, true)
 	for c in root_picked:
 		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			if root_picked.has(c + d):

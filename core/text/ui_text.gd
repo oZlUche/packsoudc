@@ -2100,6 +2100,8 @@ const TEXT := {
 	"root.free": {"zh": "不花倒计时", "en": "No countdown cost"},
 	"root.pull": {"zh": "拔掉", "en": "Pull"},
 	"root.pull_all": {"zh": "全部拔掉", "en": "Pull All"},
+	"root.keep": {"zh": "留着", "en": "Keep"},     # MAP06-E 修枝刀：这一片不自动收
+	"root.unkeep": {"zh": "不留了", "en": "Stop Keeping"},
 	"root.busy": {"zh": "现在拔不了", "en": "You can't pull roots now"},
 	"root.no_time": {"zh": "倒计时不够了", "en": "Not enough time left"},
 	"root.readonly": {"zh": "这份存档只能看", "en": "This save is read-only"},
@@ -2989,6 +2991,8 @@ const TEXT := {
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
 	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
 	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
+	"tip.pruning_knife": {"zh": "拔根须不花倒计时；一片里有 3 格老根就自动收成根结", "en": "Pulling roots costs no countdown; a patch with 3 old roots is gathered into a Root Knot by itself"},     # MAP06-E 修枝刀
+	"tip.living_band": {"zh": "每打赢一场，往旁边的空格长一格（%d/%d），撤离后缩回一格", "en": "Grows into an empty cell beside it after each win (%d/%d); shrinks back to one cell when you extract"},     # MAP06-E 活根环
 	"tip.adj_grant": {"zh": "%s%s", "en": "%s: %s"},     # condition + effects
 	"tip.adj_grant_limit": {"zh": "（只给 %d 件）", "en": " (%d item only)"},     # HOUR-ITEM-01
 	"tip.need_same_tempo": {"zh": "两边各挨着一件武器，而且原本的出手间隔相差不到 0.3 秒时，两件都%s", "en": "With a weapon on each side whose base intervals differ by less than 0.3s, both gain %s"},

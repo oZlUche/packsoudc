@@ -166,6 +166,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
 	# ELITE-02：两名精英身上的
 	out.append_array(["toll_ruler", "brazier_hook"])
+	# MAP06-E 缠根林海：三种材料、修枝刀、活根环
+	out.append_array(["root_knot", "wild_honey", "heartwood", "pruning_knife", "living_band"])
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
@@ -224,8 +226,12 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
 	"res://data/authoring/events/event_ford_sled.json": ["slowburn_wood", "snow_down"],
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
+	# MAP06-E：野蜂蜜是缠根林海的特产；两名首领身上的三样
+	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],
+	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
+	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
-	"res://data/authoring/base_rules/canteen.json": ["glowcap"],
+	"res://data/authoring/base_rules/canteen.json": ["glowcap", "wild_honey"],
 }
 
 
