@@ -350,7 +350,7 @@ static func build_content(
 ## 包的格数得够装 [param picks] / [member BagPool.fill_target]。大的排前面（先摆）
 const BAG_TOPUP := 2
 const BAG_ROLLS := 6
-## 六套都摆不下招牌或套路骨架（守山誓者 1 档的塔盾加石槌占 18 格，棋盘才 24 格）：接着重抽到这么多套，都摆上了就停
+## 六套都摆不下招牌或套路骨架（守山誓者 1 档的塔盾加石锤占 18 格，棋盘才 24 格）：接着重抽到这么多套，都摆上了就停
 const BAG_ROLLS_MORE := 60
 
 
