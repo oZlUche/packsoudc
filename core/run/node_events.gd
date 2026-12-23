@@ -1573,21 +1573,22 @@ func trade_caravan(node: MapNode) -> bool:
 
 ## COLLECTOR-03 私人商店：[param node] 是不在图上的随行商人（内容跟着存档走），按 [param depth] 定钱袋。
 ## 和商队一样不算进点（不记访问、不触发事件）；刷新不限次数。开不了返回 null
-func open_private_shop(node: MapNode, depth: float) -> ShopSession:
+## [param picker]：普通货怎么抽（[member ShopSession.picker]）
+func open_private_shop(node: MapNode, depth: float, picker: Callable = Callable()) -> ShopSession:
 	if node == null or current_shop != null or over or economy == null or wallet == null or items == null:
 		return null
-	_open_shop(node, true, depth)
+	_open_shop(node, true, depth, picker)
 	return current_shop
 
 
-func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0) -> void:
+func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picker: Callable = Callable()) -> void:
 	if economy == null or wallet == null or items == null:
 		shop_opened.emit(node, null)
 		_visited(node)
 		return
 	var private := depth >= 0.0
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), hooks.run_context().shop_price_mult, bag_pool,
-		hooks.run_context().scrap_stall and not private)
+		hooks.run_context().scrap_stall and not private, picker)
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.private = private
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖

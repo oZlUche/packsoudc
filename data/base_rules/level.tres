@@ -310,6 +310,39 @@ cards = {
 "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
 "weight": 85
 },
+"card_collector_craft": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里紫色及以上的工艺品和装备，巡展得到的金币多 25%，每级再加 25%。",
+"weight": 85
+},
+"card_collector_crowd": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里所有展品，巡展得到的金币多 10%，每级再加 10%。",
+"weight": 100
+},
+"card_collector_dazzle": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里蓝色及以上的材料和零件，巡展得到的金币多 20%，每级再加 20%。",
+"weight": 80
+},
+"card_collector_dividend": {
+"after": "card_collector_invest",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每到一处，得到累计投资额 0.1% 的金币，每级再加 0.1%。",
+"weight": 70
+},
 "card_collector_gilded": {
 "character": "collector",
 "kind": "explore",
@@ -318,12 +351,36 @@ cards = {
 "role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。",
 "weight": 85
 },
+"card_collector_invest": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "私人商店里可以花金币投资，逐级换上更好的货，最高一级能买到红色武器。",
+"weight": 95
+},
 "card_collector_opening": {
 "character": "collector",
 "kind": "explore",
 "max": 0,
 "qual": true,
 "role_text": "展柜里的展品按材质凑成组合，凑够就亮，战斗中自动发动：连弩台、铁壁、回春香、替身衣、碎晶炮、猎宴。展品本身仍不参战。",
+"weight": 95
+},
+"card_collector_order": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "私人商店可以选定一类货，下一批里同样稀有度的货中，这一类出现的机会依次变为 2、3、5 倍。",
+"weight": 85
+},
+"card_collector_plain": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里白色和绿色的展品，巡展得到的金币多 30%，每级再加 30%。",
 "weight": 95
 },
 "card_collector_pomp": {
@@ -360,6 +417,14 @@ cards = {
 "qual": true,
 "role_text": "开战时，造成相当于身上金币 5% 的物理伤害，不扣钱。",
 "weight": 100
+},
+"card_collector_wild": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展柜里的自然类展品，巡展得到的金币多 20%，每级再加 20%。",
+"weight": 80
 },
 "card_collector_worth": {
 "character": "collector",
