@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Matcher := preload("res://core/inventory/star_match.gd")
+
 
 static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dictionary, sealed: Dictionary) -> Array:
 	if grid == null or bag_uid <= 0:
@@ -64,6 +66,8 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 			elif elements.has(String(id)):
 				raw = elements[String(id)]
 			var letter: String = _letter(raw, item.rotation)
+			if id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
+				letter = Matcher.ANY     # UNIQUE-02 空白铭牌
 			if letter.is_empty():
 				continue
 			text += letter

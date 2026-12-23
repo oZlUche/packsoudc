@@ -14,6 +14,9 @@ const CARD_CATALOG := &"card_collector_catalog"
 const BOOST_CAP := 2
 const MATERIALS: Array[StringName] = [&"metal", &"wood", &"stone", &"cloth", &"herb", &"gem", &"bone", &"leather", &"clay", &"flesh"]
 
+## UNIQUE-02【空白铭牌】在 [method counts] 里单记一格：每条组合各拿它顶一件
+const ANY := &"any"
+
 ## 组合：编号、战斗里认的键、最低需求、强化材质、要哪张牌（0 = 开幕献礼，1 = 图录Ⅰ）、要不要柜外武器
 const COMBOS := [
 	{"no": "01", "key": "crossbow", "need": {&"metal": 2, &"wood": 2}, "boost": [&"metal", &"wood"], "tier": 0},
@@ -71,14 +74,21 @@ static func counts(board: ItemContainer) -> Dictionary:
 		if inst == null or inst.def == null or not shown.has(inst.uid):
 			continue
 		var m := StringName(String(inst.def.material))
+		if inst.def.id == RuleBreakers.BLANK and inst == RuleBreakers.blank(board as GridInventory):
+			out[ANY] = 1
+			continue
 		if not MATERIALS.has(m):
 			continue
 		out[m] = int(out.get(m, 0)) + maxi(1, inst.stack_count())
 	return out
 
 
-## 这一条差几件（0 = 亮了）
+## 这一条差几件（0 = 亮了）；柜里有【空白铭牌】少差一件
 static func missing(combo: Dictionary, have: Dictionary) -> int:
+	return maxi(0, _short(combo, have) - int(have.get(ANY, 0)))
+
+
+static func _short(combo: Dictionary, have: Dictionary) -> int:
 	var n := 0
 	var need: Dictionary = combo["need"]
 	for m in need:
@@ -92,6 +102,11 @@ static func boosts(combo: Dictionary, have: Dictionary) -> Dictionary:
 	var need: Dictionary = combo["need"]
 	for m in combo["boost"]:
 		out[m] = clampi(int(have.get(m, 0)) - int(need.get(m, 0)), 0, BOOST_CAP)
+	if int(have.get(ANY, 0)) > 0 and _short(combo, have) == 0:     # 没拿铭牌凑数，就拿它强化一次
+		for m in out:
+			if out[m] < BOOST_CAP:
+				out[m] += 1
+				break
 	return out
 
 

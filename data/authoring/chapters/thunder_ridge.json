@@ -134,6 +134,10 @@
     "hollow_ring": {
       "elite": 0.08,
       "core": 0.3
+    },
+    "late_clasp": {
+      "elite": 0.08,
+      "core": 0.3
     }
   }
 }

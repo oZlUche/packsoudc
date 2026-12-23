@@ -1,5 +1,8 @@
 extends RefCounted
 
+## UNIQUE-02：顶哪个字母都行的一格（【空白铭牌】，一块星轨板上至多一格）
+const ANY := "?"
+
 
 static func _valid(recipe: Variant) -> bool:
 	if not recipe is Dictionary:
@@ -37,7 +40,7 @@ static func _best(text: String, uids: Array, recipes: Array) -> Dictionary:
 	var length := 0
 	for recipe in recipes:
 		var pattern: String = recipe.pattern
-		var pos := text.find(pattern)
+		var pos := _find(text, pattern)
 		if pos < 0 or pattern.length() < length:
 			continue
 		if pattern.length() == length and pos >= start:
@@ -53,6 +56,21 @@ static func _best(text: String, uids: Array, recipes: Array) -> Dictionary:
 		if i >= start and i < start + length:
 			continue
 		var sym := text[i]
+		if sym == ANY and best.boost != "":
+			sym = best.boost[0]
 		if sym in best.boost:
 			extra[sym] = extra.get(sym, 0) + 1
 	return {"id": best.id, "start": start, "uids": uids.slice(start, start + length), "extra": extra}
+
+
+## [param text] 里头一处对得上 [param pattern] 的位置；没有 = -1
+static func _find(text: String, pattern: String) -> int:
+	if not text.contains(ANY):
+		return text.find(pattern)
+	for at in text.length() - pattern.length() + 1:
+		var ok := true
+		for i in pattern.length():
+			ok = ok and (text[at + i] == pattern[i] or text[at + i] == ANY)
+		if ok:
+			return at
+	return -1

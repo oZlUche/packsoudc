@@ -982,6 +982,10 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	battle_finished.emit(node, result, won)
 	if won:
 		_settle_won(node, type, content, loot_ctx, from_node)
+		if result.borrowed and vitality != null:     # UNIQUE-02【借命灯】：赢是赢了，欠的一点体力现在还
+			vitality.spend(1, RuleBreakers.FLAME)
+			if vitality.is_depleted():
+				_defeat(&"vitality_depleted")
 	else:
 		var cost := loss_cost_for(type, content, loss_cost)
 		if cost == LOSS_DEATH:

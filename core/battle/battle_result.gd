@@ -8,6 +8,8 @@ var fired: Array[int] = []
 ## 燃命只在实战结束时支付，不写入回放。
 var brutus_paid := false
 var brutus_settled := false
+## UNIQUE-02：玩家是靠【借命灯】借来的那几秒打赢的（实战结束时扣体力，不写入回放）
+var borrowed := false
 var winner: int = -1
 ## 战斗时长，定点秒
 var duration: int = 0

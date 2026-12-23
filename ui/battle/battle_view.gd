@@ -805,6 +805,13 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
+			if e.get_name(&"effect") in [RuleBreakers.CLASP, RuleBreakers.TURNED, RuleBreakers.FLAME]:     # UNIQUE-02
+				if e.payload.has("ready_at") and e.payload.has("uid") and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
+				var word := RuleBreakers.popup(e)
+				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
+					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
+				return
 			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT, ElkAntler.EFFECT, FrostCrown.EFFECT]:     # MAP04-C、MAP05-D
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size() and e.get_name(&"phase") != &"charge":
 					var text := _boss_line(e)

@@ -68,6 +68,11 @@ func commit(ctx: RuleContext, now: int) -> void:
 	st[READY_AT] = now + period
 
 
+## UNIQUE-02【迟到扣】：轮到了但没挥出去，只把下一轮排好（不吃也不消耗【寒冷】）
+func idle(ctx: RuleContext, now: int) -> void:
+	ctx.state()[READY_AT] = now + _duration(ctx)
+
+
 ## 175 补充四：寒冷 —— 武器出手时，这一次排定的冷却 × (1 + 层数 × 每层%)（[member BuffDef.decay_halve_on] = `weapon_fired` 的状态），
 ## 用完层数减半。只对带 `weapon` 标签的道具的规则；别的规则原样返回
 static func chilled(ctx: RuleContext, period: int) -> int:
