@@ -120,6 +120,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append("slit_shield")
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
+	# MAP05-E 冰封渡口的材料
+	out.append_array(["slowburn_wood", "snow_down"])
 	return out
 
 
