@@ -77,7 +77,7 @@ static func match_cargo(meta: MetaState, board: GridInventory, ch: CharacterDef)
 		if inst.is_locked_by_player():
 			result.error = UiText.pick({"zh":"物品 %s 被锁定" % Names.of(inst.def), "en":"Item %s is locked" % Names.of(inst.def)})
 			return result
-		if not inst.state.is_empty():
+		if not ItemStory.is_plain(inst.state):
 			result.error = UiText.pick({"zh":"请手动核对词条和状态 · ", "en":"Review modifiers and state · "}) + Names.of(inst.def)
 			return result
 		if inst.uid <= 0 or ItemInstance.is_preview_uid(inst.uid):
