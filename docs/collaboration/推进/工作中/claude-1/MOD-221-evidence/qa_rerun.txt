@@ -1,0 +1,64 @@
+===== replaceqa（检验线原探针 g38c/replaceqa.gd 原样，本分支复跑；容器内是 root，chmod 365 挡不住写，lock 组等同正常组）
+
+seed new_ok 1 write=true count=1
+buttons=1
+new_ok slot=2 funds=0 screen=2 run=true target exists=true unchanged=false
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=0 count=4
+menu disk=1 funds=999 count=1
+menu disk=2 funds=0 count=4
+seed new_fail 1 write=true count=1
+buttons=1
+new_fail slot=1 funds=999 screen=12 run=false target exists=false unchanged=false
+immediate disk=1 funds=111 count=1
+immediate disk=2 funds=-1 count=-1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=-1 count=-1
+seed target_fail 1 write=true count=1
+lock=0
+buttons=1
+target_fail slot=2 funds=0 screen=2 run=true target exists=true unchanged=false
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=0 count=4
+menu disk=1 funds=999 count=1
+menu disk=2 funds=0 count=4
+seed overwrite 2 write=true count=1
+seed overwrite 1 write=true count=1
+lock=0
+direct=true
+overwrite slot=2 funds=0 screen=2 run=true target exists=true unchanged=false
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=0 count=4
+menu disk=1 funds=999 count=1
+menu disk=2 funds=0 count=4
+seed delete_ok 2 write=true count=1
+seed delete_ok 1 write=true count=1
+confirmed=false/true
+delete_ok slot=1 funds=0 screen=12 run=false target exists=false unchanged=false
+immediate disk=1 funds=-1 count=-1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=-1 count=-1
+menu disk=2 funds=222 count=1
+seed delete_fail 2 write=true count=1
+seed delete_fail 1 write=true count=1
+lock=0
+confirmed=false/true
+delete_fail slot=1 funds=0 screen=12 run=false target exists=false unchanged=false
+restore=0
+immediate disk=1 funds=-1 count=-1
+immediate disk=2 funds=222 count=1
+menu disk=1 funds=-1 count=-1
+menu disk=2 funds=222 count=1
+seed delete_other 2 write=true count=1
+seed delete_other 1 write=true count=1
+lock=0
+confirmed=false/true
+delete_other slot=1 funds=999 screen=12 run=false target exists=false unchanged=false
+restore=0
+immediate disk=1 funds=999 count=1
+immediate disk=2 funds=-1 count=-1
+menu disk=1 funds=999 count=1
+menu disk=2 funds=-1 count=-1
+exit=0

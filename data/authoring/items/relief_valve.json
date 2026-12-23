@@ -1,0 +1,50 @@
+{
+  "id": "relief_valve",
+  "display_name": "泄压阀",
+  "display_names": {
+    "en": "Relief Valve"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "value": 39,
+  "tags": [
+    "component",
+    "part",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_rules": [
+      {
+        "trigger": "@on_item_fired",
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "remove_status",
+            "buff_id": "scorch"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -17,4 +17,4 @@ base_stats = {
 "max_hp": 170
 }
 signature = Array[StringName]([&"shortsword", &"brass_plating"])
-item_tags = Array[StringName]([&"imperial", &"shield", &"melee", &"rapid", &"remedy"])
+item_tags = Array[StringName]([&"imperial", &"shield", &"melee", &"rapid", &"remedy", &"clockwork"])

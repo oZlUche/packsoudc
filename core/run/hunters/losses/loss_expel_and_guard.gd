@@ -5,7 +5,7 @@ extends HunterLossOutcome
 
 func apply(h: Hunter, sys: HunterSystem) -> void:
 	sys.expel_player()
-	h.guarding = true
+	h.guarding = sys.may_guard(h.node_id)     # RIDGE-HUNTER-01：单向图上不守死唯一的上山路（守不了就照常走动）
 
 
 func describe() -> String:

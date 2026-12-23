@@ -503,7 +503,7 @@ func is_locked(uid: int) -> bool:
 		return true     # 苗圃：种下的拿不出来
 	if inst != null and (inst.is_anchored() or inst.is_stone()):
 		return true     # 大地之神【基石】也动不了
-	if inst != null and requires_bag and acts_as_bag(inst.def) and (holds_pinned(uid) or _holds_stone(uid)):
+	if inst != null and requires_bag and acts_as_bag(inst.def) and (holds_pinned(uid) or _holds_stone(uid) or holds_staked(uid)):
 		return true
 	if not growth_locks:
 		return false
@@ -518,7 +518,7 @@ func is_locked(uid: int) -> bool:
 ## 「拿到别的容器去」（地上、卖、存、托盘、双击搬走）都问它；棋盘内挪位置只问 [method is_locked]
 func keeps(uid: int) -> bool:
 	var inst: ItemInstance = _items.get(uid, null)
-	return is_locked(uid) or (inst != null and inst.is_pinned())
+	return is_locked(uid) or (inst != null and (inst.is_pinned() or inst.is_staked()))
 
 
 ## 大地之神【基石】在这个包里：包也跟着动不了
@@ -528,6 +528,11 @@ func _holds_stone(bag_uid: int) -> bool:
 		if inst != null and inst.is_stone():
 			return true
 	return false
+
+
+## GAMBLER-03：这个包里（含跨出去一半的）有押在桌上的
+func holds_staked(bag_uid: int) -> bool:
+	return (contents_of(bag_uid) + straddlers_of(bag_uid)).any(func(uid: int) -> bool: return (_items[uid] as ItemInstance).is_staked())
 
 
 ## 256：这个包上压着随身之物（可以挪的那种才压得上包）
@@ -845,7 +850,7 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 	if not requires_bag or bag == null or bag.def == null or victim == null or not acts_as_bag(victim.def) \
 			or not acts_as_bag(bag.def) or not accepts(bag.def):
 		return failed
-	if lock_all or victim.is_pinned() or victim.is_stone():
+	if lock_all or victim.is_pinned() or victim.is_stone() or holds_staked(victim_uid):
 		return failed     # 包自己钉住了（随身之物、【基石】）：不被替换
 	var old_uids: Array[int] = contents_of(victim_uid)
 	old_uids.append_array(straddlers_of(victim_uid))

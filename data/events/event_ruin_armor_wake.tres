@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_0p23p"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_kjj7q"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/start_battle.gd" id="3_bwj74"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_r6bb5"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_t7616"]
+
+[sub_resource type="Resource" id="Resource_hepph"]
+script = ExtResource("3_bwj74")
+
+[sub_resource type="Resource" id="Resource_8eij5"]
+script = ExtResource("1_0p23p")
+label = "迎战"
+labels = {
+"en": "Fight"
+}
+outcomes = Array[ExtResource("2_kjj7q")]([SubResource("Resource_hepph")])
+
+[resource]
+script = ExtResource("5_t7616")
+id = &"event_ruin_armor_wake"
+title = "坐着的铠甲"
+titles = {
+"en": "The Seated Armor"
+}
+text = "你刚碰到护手，铠甲后面就有人站了起来。原来一直有人坐在它身后。"
+texts = {
+"en": "The moment you touch the gauntlet, someone stands up behind the armor. They'd been sitting back there the whole time."
+}
+options = Array[ExtResource("1_0p23p")]([SubResource("Resource_8eij5")])

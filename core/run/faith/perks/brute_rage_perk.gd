@@ -97,7 +97,9 @@ static func sacrifice(lv: LevelModule, cid: StringName) -> void:
 ## 这件能不能吃：拿了啖肉吮血、是【血肉】
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
 	var lv := LevelModule.of(run)
-	return lv != null and inst != null and inst.def != null and inst.def.has_tag(FLESH_TAG) and lv.has_card(EAT)
+	if inst != null and ShopSession.blocks(run, inst.uid):     # QA-Shop-Eat：没付钱的不能吃
+		return false
+	return lv != null and inst != null and not inst.is_staked() and inst.def != null and inst.def.has_tag(FLESH_TAG) and lv.has_card(EAT)
 
 
 ## 吃下 [param def] 加几点生命上限：每格 × (稀有度 + 1)
@@ -169,6 +171,13 @@ static func eat_tip(run: RunState, def: ItemDef) -> String:
 	if is_organ(def):
 		return OrganTraits.line(def.eat_trait)
 	return UiText.t("bag.eat_tip") % TextTemplate.num(flesh_gain(LevelModule.of(run), def))
+
+
+## 408（作者 12-12）：道具悬浮窗里并排的那一行 —— {eat 吃了给什么, sell 带回基地卖多少}；吃不了 = 空
+static func tip_row(run: RunState, inst: ItemInstance, sell_ratio: float) -> Dictionary:
+	if not can_eat(run, inst):
+		return {}
+	return {"eat": eat_tip(run, inst.def), "sell": MetaState.sell_price_of(inst, sell_ratio)}
 
 
 ## 进食：从背包拿走这件、记下生命上限（器官记一件，给特性）。返回 {hp, stamina}，器官另有 {trait}（吃不了 = 空）

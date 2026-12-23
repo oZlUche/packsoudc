@@ -37,6 +37,8 @@ var _colossus_note: Label
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
 var _slip_btn: Button = null
+## COLLECTOR-03 收藏家【私人商店】
+var _shop_btn: Button = null
 ## 256：偷袭（安德烈乌斯）的平石键（作者 15:49 定稿：和「退回」同一种四态整图 `battle/ambush_key*`，字由代码写）
 var _ambush_btn: IconButton = null
 const AMBUSH_ART := "battle/ambush_key"
@@ -160,11 +162,32 @@ func open(payload: Dictionary) -> void:
 		_slip_btn = _button("", func(): slip_battle(), 14)
 		_slip_btn.tooltip_text = slip.describe()
 		buttons.add_child(_slip_btn)
+	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「谈判过关」（不够条件灰着、写原因）
+	if MerchantRoute.is_merchant(flow.run):
+		if MerchantRoute.detour_reason(flow.run) == "":
+			_detour_btn = _button(MerchantRoute.tx("detour") % MerchantRoute.detour_cost(flow.run), func(): detour(), 14)
+			_detour_btn.name = "MerchantDetour"
+			_detour_btn.tooltip_text = MerchantRoute.tx("detour_tip")
+			buttons.add_child(_detour_btn)
+		var pass_why := MerchantRoute.pass_reason(flow.run)
+		if pass_why == "" or pass_why in [MerchantRoute.X_PROFIT, MerchantRoute.X_FUNDS]:
+			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.PASS_PRICE, func(): pass_core(), 14)
+			_pass_btn.name = "MerchantPass"
+			_pass_btn.disabled = pass_why != ""
+			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.PASS_PROFIT) + "\n" + \
+				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why) if pass_why != "" else "")
+			buttons.add_child(_pass_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
 		_ambush_btn = _make_art_key(AMBUSH_ART, UiText.t("pre.ambush"), amb.describe(), func(): ambush())
 		buttons.add_child(_ambush_btn)
+	# COLLECTOR-03：收藏家战前也能叫随行商人（雇护卫就在这里）
+	if flow.run != null and flow.run.character_id == &"collector":
+		_shop_btn = _button(UiText.t("role.private_shop"), func(): private_shop(), 14)
+		_shop_btn.name = "PrivateShopKey"
+		_shop_btn.tooltip_text = UiText.t("role.private_shop_tip")
+		buttons.add_child(_shop_btn)
 	for c in buttons.get_children():
 		(c as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER     # 旗比按钮高：别的按钮不跟着拉长
 	# 248：「退回」放在左下角（战旗居中，右边垫一块同宽的空位让它不偏）；地图上看得见的战斗 / 精英点才有
@@ -315,7 +338,51 @@ func ambush_button() -> Button:
 	return _ambush_btn
 
 
+## COLLECTOR-03：叫随行商人。返回空串 = 开了
+func private_shop() -> String:
+	return flow.open_private_shop()
+
+
+func private_shop_button() -> Button:
+	return _shop_btn
+
+
 ## 136：按「溜走」。返回空串 = 溜了
+## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
+var _detour_btn: Button = null
+var _pass_btn: Button = null
+
+
+func detour_button() -> Button:
+	return _detour_btn
+
+
+func pass_button() -> Button:
+	return _pass_btn
+
+
+## ROLE-MERCHANT-01：按「绕行」。返回空串 = 绕开了
+func detour() -> String:
+	if _detour_btn == null or _detour_btn.disabled:
+		return MerchantRoute.reason_text(MerchantRoute.X_NOT_DETOUR)
+	_detour_btn.disabled = true
+	var why := flow.merchant_detour()
+	if why != "":
+		_detour_btn.disabled = false
+	return why
+
+
+## ROLE-MERCHANT-01：按「谈判过关」。返回空串 = 过了
+func pass_core() -> String:
+	if _pass_btn == null or _pass_btn.disabled:
+		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run))
+	_pass_btn.disabled = true
+	var why := flow.merchant_pass()
+	if why != "":
+		_pass_btn.disabled = false
+	return why
+
+
 func slip_battle() -> String:
 	var why := slip_reason()
 	if why != "":

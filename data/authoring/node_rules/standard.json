@@ -194,7 +194,10 @@
     "event_mine_collapse": 1,
     "event_mine_gallery": 1,
     "event_ridge_shrine": 1,
-    "event_ridge_cornice": 1
+    "event_ridge_cornice": 1,
+    "event_ruin_well": 1,
+    "event_ruin_toll": 1,
+    "event_ruin_armor": 1
   },
   "search_kinds": {
     "mine": {

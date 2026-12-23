@@ -40,6 +40,9 @@ extends Resource
 ## 规则以**邻居**的身份跑（`item_stat` 读邻居的、伤害包来源是邻居），触发器只许 `on_item_fired`、编译时绑成只听那个邻居。
 ## 和 [member grant_mods] 互不排斥：两样都写就是「+20% 且附毒」
 @export var grant_rules: Array[AbilityRule] = []
+## HOUR-ITEM-01（棘轮扣）：最多给几件；0 = 不限（站上来几件给几件）。限了就按 [member grant_cells] 的先后挑 ——
+## 格子跟着物品转，所以玩家转一下就能换给谁
+@export var grant_limit: int = 0
 
 @export_group("受益：邻居给我加成")
 @export var receive_cells: Array[Vector2i] = []

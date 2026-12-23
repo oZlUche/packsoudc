@@ -1,0 +1,40 @@
+# 只拦预览、不拦松手叠上那一步（fuse_drop 不包），main
+只跑含「test_qa_entrust_stack」的套件：1 个
+失败  13 / 40 项断言未通过，另有 0 项未覆盖
+  ✗ 提交：两个方向直接叠都不动
+      期望: [{ "home": "safe", "n": 5, "sealed": true }, { "home": "safe", "n": 3, "sealed": false }]
+      实际: [{ "home": "", "n": 13, "sealed": true }, { "home": "", "n": 8, "sealed": false }]
+  ✗ 5 → 3：交出去的还是格子里那 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 5 → 3：没交的还是 3 颗、没交
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ 3 → 5：交出去的还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 3 → 5：没交的没被锁
+      期望: { "home": "safe", "n": 3, "sealed": false }
+      实际: { "home": "", "n": 8, "sealed": false }
+  ✗ 背包 2 → 交出去的 5：还是 5 颗
+      期望: { "home": "safe", "n": 5, "sealed": true }
+      实际: { "home": "", "n": 13, "sealed": true }
+  ✗ 没交的都撤回
+  ✗ 撤回到棋盘
+      期望: ["board", "board"]
+      实际: ["", "safe"]
+  ✗ 交出去的只有原来那几摞
+      期望: [7]
+      实际: [7, 12]
+  ✗ 续局：5 颗还是交出去的、3 颗在棋盘上没交
+      期望: [5, true, "board", false]
+      实际: [13, true, "", false]
+  ✗ 结算：托付的就是交出去那几摞（5 颗）
+      期望: [1, 5]
+      实际: [1, 4]
+  ✗ 结算：撤回的 3 颗按随身（失败没带出）
+      期望: lost
+      实际: 
+  ✗ 入库：交出去的 5 颗只进一次
+      期望: 5
+      实际: 4

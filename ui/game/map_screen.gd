@@ -102,6 +102,8 @@ func open(payload: Dictionary) -> void:
 	_init_caravan()
 	_init_station()
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
+	if payload.get("depart", false):
+		AudioHub.play(&"depart")     # 作者 12-09：出征号角是这件事的声，不是按钮声 —— 新开一局进图时和入局转场 / 淡入一起起
 	var reveal: Dictionary = payload.get("reveal", {})
 	if reveal_allowed(reveal):
 		begin_reveal(reveal)     # 180：规则卡、教程等转场完再放
@@ -153,9 +155,57 @@ func _init_station() -> void:
 	_station_button.hide()
 
 
+#region ROLE-MERCHANT-01 行商运输单
+var _merchant: MerchantLedger = null
+## 上一次看到的账：比出「交货了」「作废了」「开了新单」
+var _merchant_seen := {}
+
+
+func _sync_merchant() -> void:
+	if _run == null or MerchantRoute.state(_run).is_empty():
+		return
+	if _merchant == null:
+		_merchant = MerchantLedger.new(flow)
+		add_child(_merchant)
+		_merchant.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		_merchant.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_merchant.offset_left = 16
+		_merchant.offset_bottom = -96
+	var now := {}
+	for o in MerchantRoute.state(_run).get("orders", []):
+		now[int((o as Dictionary)["n"])] = String((o as Dictionary)["state"])
+	for n in now:
+		var was := String(_merchant_seen.get(n, ""))
+		if was == now[n]:
+			continue
+		if now[n] == MerchantRoute.DONE:
+			_note(MerchantRoute.tx("delivered") % MerchantRoute.PAY)
+		elif now[n] == MerchantRoute.LOST:
+			_note(MerchantRoute.tx("lost"))
+		elif now[n] == MerchantRoute.DROPPED:
+			_note(MerchantRoute.tx("abandoned"))
+		elif now[n] == MerchantRoute.OPEN and was == "":
+			var order := MerchantRoute.current_order(_run)
+			var inst := _run.storage.get_item(int(order.get("uid", -1))) if _run.storage != null else null
+			if inst != null:
+				_on_card_gift(inst, true)     # 作者 12-05：直接给的东西 —— 弹窗，东西在地上
+	_merchant_seen = now
+	_merchant.refresh()
+
+
+func merchant_ledger() -> MerchantLedger:
+	return _merchant
+#endregion
+
+
 func _sync_station() -> void:
 	if _view != null:
-		_view.store_labels = LockedStoreView.labels(_run)
+		var tags := LockedStoreView.labels(_run)
+		var order := MerchantRoute.current_order(_run)     # ROLE-MERCHANT-01：运输单的收货点
+		if not order.is_empty():
+			tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
+		_view.store_labels = tags
+		_sync_merchant()
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -543,6 +593,13 @@ func _map_available() -> bool:
 	return true
 
 
+## COLLECTOR-03 收藏家【私人商店】：叫随行商人来
+func private_shop() -> bool:
+	if flow.screen != GameFlow.Screen.PREBATTLE and not _map_available():     # 战前准备屏上顶栏这颗键还露着，也能叫
+		return false
+	return flow.open_private_shop() == ""
+
+
 func trade_caravan() -> bool:
 	if not _trade_ready() or not _run.events.trade_caravan(_run.current_node()):
 		return false
@@ -794,6 +851,8 @@ func _open_confirm(node: MapNode) -> void:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
 	if GamblerPanel.hearts_at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.loss_hearts") % GamblerPanel.hearts_at_risk(_run), UiPalette.HP)
+	if GamblerPanel.items_at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.item_loss") % GamblerPanel.items_at_risk(_run), UiPalette.HP)
 	if not close.is_empty():
 		var given := (close.delivered as Array).size()
 		if given > 0:
@@ -1969,6 +2028,8 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
 	elif _run.character_id == &"scavenger":
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
+	elif _run.character_id == &"collector":
+		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
 
 
 func _role_button(text: String, handler: Callable, tip: String) -> Button:
@@ -2484,6 +2545,7 @@ func close_gifts() -> void:
 	if _gift_popup != null:
 		_gift_popup.queue_free()
 		_gift_popup = null
+		_maybe_bet.call_deferred()
 
 
 func gift_popup() -> Control:
@@ -2526,7 +2588,7 @@ func _maybe_bet(coach_first: bool = true) -> void:
 		return
 	if coach_first:
 		_maybe_coach()     # 地图教程先讲完，再问下一手
-	if _coach != null or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
+	if _coach != null or not _gift_queue.is_empty() or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
 		return
 	var lv := LevelModule.of(_run)
 	if lv != null and lv.pending() > _level_pick_dismissed:
@@ -2561,7 +2623,9 @@ func show_bet(then_to: int = -1) -> bool:
 	return true
 
 
-func _on_bet_settled(_row: Dictionary) -> void:
+func _on_bet_settled(row: Dictionary) -> void:
+	for prize: Dictionary in row.get("prizes", []):
+		_on_card_gift(_run.storage.get_item(int(prize["uid"])), true)     # 赢来的道具：弹窗，东西在地上
 	_refresh_hud()
 	_hud_host.notice(GamblerPanel.result_line(_run), false)
 #endregion

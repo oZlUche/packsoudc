@@ -112,6 +112,9 @@ static func pinned_guard(inst: ItemInstance, actions: Array) -> Array:
 	if inst != null and inst.is_pinned():
 		for a in actions:
 			disable(a as Action, UiText.t("act.pinned"))
+	elif inst != null and inst.is_staked():
+		for a in actions:
+			disable(a as Action, UiText.t("act.staked"))
 	return actions
 
 
