@@ -189,11 +189,6 @@ func prepare_foe(foe: CombatantSpec) -> void:
 		_at(&"prepare_foe").call(foe)
 
 
-## MAP06-C：背包里有几格根须。MAP06-B 的根须规则登记；没人接（没有根须规则的图）= 0
-func root_cells() -> int:
-	return maxi(0, int(_at(&"root_cells").call())) if has(&"root_cells") else 0
-
-
 ## RIDGE-BOSS-02：没人接 = 空
 func snatch_aim() -> String:
 	return String(_at(&"snatch_aim").call()) if has(&"snatch_aim") else ""
