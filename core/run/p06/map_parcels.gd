@@ -45,7 +45,7 @@ const HELD_NO_DEF := "no_def"
 const HELD_TARGET := "unknown_target"
 
 ## [RunResult] 结算分出的、本模块认识的去向
-const KNOWN_TARGETS := ["carried", "entrusted", "lost", "sacrificed", "homed", "box_used"]
+const KNOWN_TARGETS := ["carried", "entrusted", "lost", "sacrificed", "homed", "box_used", "reclaimed"]     # 整合 P06：reclaimed = QA-Entrust-Gift 回收的配发本体
 
 
 #region 哪些局参与
@@ -98,6 +98,8 @@ static func plan(result: RunResult, meta: MetaState, items: ItemDatabase, map_id
 			var e := entry_of(result.run_id, inst) if inst.def != null else {"key": key_of(result.run_id, inst.uid), "item": {}}
 			e["why"] = why
 			out["held"].append(e)
+	for inst: ItemInstance in result.reclaimed_items:
+		out["routes"][inst.uid] = {"to": TO_UNKEPT, "why": UNKEPT_TRIAL}     # 整合 P06：回收的配发本体 = 不可保留（试验配发），不入包
 	for uid in result.destinations:
 		if not KNOWN_TARGETS.has(String((result.destinations[uid] as Dictionary).get("target", ""))):
 			out["odd"] = int(out["odd"]) + 1     # 去向认不出来的：不算空，整笔暂缓

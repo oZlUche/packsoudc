@@ -34,6 +34,8 @@ static func groups(r: RunResult, items: ItemDatabase) -> Array:
 			_add(by[LOST], inst, "")
 		else:
 			_add(by[UNVERIFIED], inst, "")
+	for inst in r.reclaimed_items:
+		_add(by[UNKEPT], inst, "")     # 整合 P06：回收的配发本体
 	if r.box_used != &"":
 		by[UNKEPT].append({"def": items.get_def(r.box_used) if items != null else null, "count": 1, "note": UiText.t("loss_ledger.box")})
 	var odd := int(r.parcel_plan.get("odd", 0))

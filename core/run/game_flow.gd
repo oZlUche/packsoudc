@@ -2576,7 +2576,8 @@ func _grant_trial_bags(state: RunState) -> void:
 		if def == null or _owns_def(state, id) or not UniqueItems.can_give(def, meta, state, items):
 			continue
 		var inst := ItemInstance.create(def, 0)
-		inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发本体，结算回收、不能卖
+		if id == MESSENGER_ID:
+			inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发的信使背囊本体，结算回收、不能卖（牺牲匣、旧背包按 P06-2 照常结算）
 		if state.storage.insert(inst):
 			state.record_source(inst, "trial")
 			_gifts.append(inst)

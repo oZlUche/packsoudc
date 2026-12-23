@@ -2186,7 +2186,8 @@ func issued_by_record(inst: ItemInstance) -> bool:
 	if inst == null or inst.def == null:
 		return false
 	var row := item_sources.get(str(inst.uid), {}) as Dictionary
-	return String(row.get("source", "")) == "trial" and String(row.get("def", "")) == String(inst.def.id)
+	# 整合 P06-2：牺牲匣、旧背包也记 trial 来源，但它们按 P06-2 照常结算；只有能远程托付的信使背囊算配发本体
+	return inst.def.bag_entrust_uses > 0 and String(row.get("source", "")) == "trial" and String(row.get("def", "")) == String(inst.def.id)
 
 
 ## 旧档补记号：棋盘、地上、托付格子里来源账认得出的配发本体打上 [constant ItemInstance.ISSUED_KEY]。

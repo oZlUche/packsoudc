@@ -103,6 +103,8 @@ var erosion_cleared: int = 0
 ## 结束了的一局才算得出账；没结束返回 null
 ## QA-Entrust-Gift：本局配发、结算时回收的去向
 const TARGET_RECLAIMED := "reclaimed"
+## 整合 P06：这一局回收的配发本体（target 为 reclaimed 的，按结算顺序）；遗失包裹记成不可保留（试验配发）
+var reclaimed_items: Array[ItemInstance] = []
 
 static func settle(state: RunState) -> RunResult:
 	if state == null or not state.is_over():
@@ -233,6 +235,8 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.box_used = inst.def.id
 			"lost":
 				r.lost_items.append(inst)
+			TARGET_RECLAIMED:
+				r.reclaimed_items.append(inst)
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		for inst in state.board.items():
