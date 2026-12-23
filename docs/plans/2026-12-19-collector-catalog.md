@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [COLLECTOR-02](../collaboration/推进/发布/2026-12-23-内容第四批.md#collector-02) | 开幕献礼与图录Ⅰ，即 01 到 12 | fix-02 | `collab/collector-02-r1` | **已接手**，开工中 |
+> | [COLLECTOR-02](../collaboration/推进/发布/2026-12-23-内容第四批.md#collector-02) | 开幕献礼与图录Ⅰ，即 01 到 12 | fix-02 | `collab/collector-02-r1` | 已入 main #3052 |
 >
 > 未接：13 到 24。
 
