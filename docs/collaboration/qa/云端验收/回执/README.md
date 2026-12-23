@@ -56,3 +56,8 @@
 - [MOD-675-2842-56b0d2208](MOD-675-2842-56b0d2208.md) · 容器揭示与合成帮助通过
 - [云端81-2929-b2d5ab9b8](云端81-2929-b2d5ab9b8.md) · 引星路线边界补验通过
 - [云端70-2918-a081b2f52](云端70-2918-a081b2f52.md) · 加压二三层实选、续玩及耗料通过
+- [Desktop-MOD-561-2989-39bc317c7](Desktop-MOD-561-2989-39bc317c7.md) · Desktop 停走再点提前推进待修
+- [Desktop-MOD-559-2992-d30dae329](Desktop-MOD-559-2992-d30dae329.md) · Desktop 离点监听通过
+- [Desktop-MOD-560-2994-9034f3103](Desktop-MOD-560-2994-9034f3103.md) · Desktop 挂起对照通过，保留核心准入差异
+- [Desktop-MOD-645-2988-264e3a996](Desktop-MOD-645-2988-264e3a996.md) · Desktop 构造互连顺序差异复现
+- [Desktop-MOD-650-2995-8176a7e2b](Desktop-MOD-650-2995-8176a7e2b.md) · Desktop 地图松开误走复现

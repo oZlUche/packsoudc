@@ -1,5 +1,7 @@
 # Codex · 任务与设计
 
+**[逐项实装与角色扩展](主线交接.md#incremental-main-20261223)**　按最新角色与合入授权执行。
+
 **[API-145-20261221](主线交接.md#api-145)**　原一、四、五线待接 4、3、3 张已全部移交「API调动分配」，停止原线领取和补单。保留正式编号、唯一分支、基线、写域和候选目标，取消原线接续顺序，云端按真实依赖自主分配。MOD-673 第二阶段再议。二线后续队列暂停，三线按 12 月 23 日恢复记录续接。
 
 **[存档类问题最后处理](acceptance.md#save-priority)**　同线有其他可接工作时先做其他工作。已认领任务保留原归属，不因调整顺序重复派单。
@@ -51,10 +53,10 @@
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | [恢复待派](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315) | Desktop 新卡待排，原移交卡归 API | 0 |
-| claude-2 | MOD-645 [#2988](https://github.com/oZlUche/packsoudc/pull/2988) 已认领，恢复来源待核 | 保留原归属，暂停领取。[MOD-645](发布/模块化核查与分批改造.md#m645) → [MOD-650](发布/模块化核查与分批改造.md#m650) → [MOD-653](发布/模块化核查与分批改造.md#m653) | 暂停，不计 |
-| claude-3 | [MOD-561 #2989](https://github.com/oZlUche/packsoudc/pull/2989) 开发中，[恢复留言](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153) | [MOD-559](发布/模块化核查与分批改造.md#m559) → [MOD-560](发布/模块化核查与分批改造.md#m560) | 2 |
-| claude-4 | MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已交，待补快速层及退出复核 | 已转云端，停止续派 | 0 |
+| claude-1 | 园丁就地取材 [#3013](https://github.com/oZlUche/packsoudc/pull/3013) 开发中，MOD-525 [#3008](https://github.com/oZlUche/packsoudc/pull/3008) 已交 | — | 0 |
+| claude-2 | MOD-650 [#2995](https://github.com/oZlUche/packsoudc/pull/2995) 已交，MOD-653 [#3004](https://github.com/oZlUche/packsoudc/pull/3004) 已交候选 | 原队列已领完，恢复来源待核 | 0 |
+| claude-3 | MOD-561 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)、559 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)、560 [#2994](https://github.com/oZlUche/packsoudc/pull/2994) 已交候选 | [MOD-527](发布/MOD-527.md) 待认领 → [ITEM-SLIT-SHIELD](发布/ITEM-SLIT-SHIELD.md) | 2 |
+| claude-4 | 废墟普通敌人 [#3016](https://github.com/oZlUche/packsoudc/pull/3016) 开发中 | — | 0 |
 | claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | 已转云端，停止续派 | 0 |
 
 **云端移交清单（共 10 张）**　批次及实际进度见[主线交接](主线交接.md#api-145)。

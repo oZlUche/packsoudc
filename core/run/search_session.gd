@@ -26,6 +26,7 @@ var depth: float = 0.0
 var encounter_builder: Callable = Callable()
 
 var sample_owner: WeakRef
+var forage_owner: WeakRef
 var searches_done: int = 0
 ## 这个会话里找到过的全部（拿走了也还在这里记着）
 var found: Array[StringName] = []
@@ -238,11 +239,16 @@ func search() -> Dictionary:
 		if keep_rng:
 			keep_rng_state(node, RNG_KEY, rng)
 	encounter = met
+	var result := {"found": got, "encounter": met}
+	if met.is_empty() and forage_owner != null:
+		var gardener := forage_owner.get_ref() as RunState
+		if gardener != null:
+			preload("res://core/run/roles/gardener_forage.gd").apply(self, gardener, result)
 	searched.emit(got, met)
 	if not met.is_empty():
 		_end(&"encounter")
 	# 搜满了不在这里结束：屏还要把最后一次的收获亮出来给玩家拖，玩家按「离开」才算走（084）
-	return {"found": got, "encounter": met}
+	return result
 
 
 ## 大地共鸣：从这个点那一类里多抽 [param n] 件
