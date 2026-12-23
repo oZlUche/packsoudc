@@ -124,4 +124,4 @@ static func run_real(t: TestCase) -> void:
 		_shape(t, w, word)
 		counts[word] = [w["hits"].size(), w["missed"].size(), w["kinds"], (w["missed"] as Array).slice(0, 3).map(func(m: Dictionary) -> String: return m["id"])]
 	t.check(counts["相关"][1] > 0, "「相关」只出现在页底：看得到却搜不到（%s）" % str(counts["相关"]))
-	t.check(true, "真内容各查询：%s" % str(counts))
+	print("  · " + "真内容各查询：%s" % str(counts))
