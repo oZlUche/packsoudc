@@ -1,0 +1,22 @@
+{
+  "id": "snow_down",
+  "display_name": "雪绒",
+  "display_names": {
+    "en": "Snow Down"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

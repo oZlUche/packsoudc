@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_swap",
+  "display_name": "偷换底牌",
+  "display_names": {
+    "en": "Swap the Card"
+  },
+  "tags": [
+    "card_gambler_swap"
+  ]
+}

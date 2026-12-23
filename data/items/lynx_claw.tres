@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_kh7w2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_g41p1"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_t4cph"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_i17qv"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_l8m2t"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ol1fu"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_khrhw"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="8_tobaj"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="9_6cbbx"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="10_1hrd8"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="11_rjc73"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="12_gxrv6"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_u1ddy"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_n8nw7"]
+
+[sub_resource type="Resource" id="Resource_lxam5"]
+script = ExtResource("6_ol1fu")
+
+[sub_resource type="Resource" id="Resource_jcw66"]
+script = ExtResource("8_tobaj")
+
+[sub_resource type="Resource" id="Resource_p7pqc"]
+script = ExtResource("10_1hrd8")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_rcfyk"]
+script = ExtResource("12_gxrv6")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_ii0r0"]
+script = ExtResource("13_u1ddy")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_btaht"]
+script = ExtResource("7_khrhw")
+trigger = SubResource("Resource_ii0r0")
+cadence = SubResource("Resource_jcw66")
+costs = Array[ExtResource("9_6cbbx")]([SubResource("Resource_p7pqc")])
+effects = Array[ExtResource("11_rjc73")]([SubResource("Resource_rcfyk")])
+
+[sub_resource type="Resource" id="Resource_uj6hc"]
+script = ExtResource("14_n8nw7")
+base_stats = {
+"damage": 9
+}
+rules = Array[ExtResource("7_khrhw")]([SubResource("Resource_btaht")])
+
+[resource]
+script = ExtResource("5_l8m2t")
+id = &"lynx_claw"
+display_name = "猞猁爪"
+display_names = {
+"en": "Lynx Claw"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_lxam5")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_uj6hc")
