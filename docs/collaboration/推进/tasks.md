@@ -1,6 +1,6 @@
 # Codex · 任务与设计
 
-**[2026-12-23 换班](发布/2026-12-23-内容首批.md)**　Codex 额度用完，作者指定由 Claude 线程接手设计和派单。新卡只看[内容首批](发布/2026-12-23-内容首批.md)的十张，每张都要接进正式入口。合并和验收归整合线程，修复区派单归协调者。本页下文的「主 Codex」「API 会话」职责，在 Codex 恢复前按这一条执行。
+**[2026-12-23 换班](发布/2026-12-23-内容首批.md)**　Codex 额度用完，作者指定由 Claude 线程接手设计和派单。新卡只看[首批十张](发布/2026-12-23-内容首批.md)和[第二批五张](发布/2026-12-23-内容第二批.md)，每张都要接进正式入口。合并和验收归整合线程，修复区派单归协调者。本页下文的「主 Codex」「API 会话」职责，在 Codex 恢复前按这一条执行。
 
 **[逐项实装与角色扩展](主线交接.md#incremental-main-20261223)**　按最新角色与合入授权执行。
 
@@ -55,11 +55,15 @@
 
 | 线程 | 在手 | 接下来 |
 |---|---|---|
-| claude-1 | P07 一线角色局整合。园丁 [#3019](https://github.com/oZlUche/packsoudc/pull/3019) 已入 main | [ROLE-GAMBLER-01](发布/2026-12-23-内容首批.md#role-gambler-01) |
-| claude-2 | P07 演练与二线分支整合 | [ROLE-COLLECTOR-01](发布/2026-12-23-内容首批.md#role-collector-01) |
+| claude-1 | P07 一线角色局整合 | [ROLE-MERCHANT-01](发布/2026-12-23-内容第二批.md#role-merchant-01)，整合入 main 后 [LIVE-ANDREUS-01](发布/2026-12-23-内容第二批.md#live-andreus-01) |
+| claude-2 | P07 演练与二线分支整合 | [PET-01](发布/2026-12-23-内容第二批.md#pet-01)、[ROLE-TAMER-01](发布/2026-12-23-内容第二批.md#role-tamer-01) |
 | claude-3 | P06 分支整合 | [ITEM-SLIT-SHIELD](发布/2026-12-23-内容首批.md#item-slit-shield)、[MAP03-D](发布/2026-12-23-内容首批.md#map03-d) |
-| claude-4 | P07 大地线 [#3024](https://github.com/oZlUche/packsoudc/pull/3024) 与冲阵枪兵 [#3016](https://github.com/oZlUche/packsoudc/pull/3016) 已交 | [MAP03-B](发布/2026-12-23-内容首批.md#map03-b)、[MAP03-C](发布/2026-12-23-内容首批.md#map03-c) |
-| 空闲线 | 由协调者安排 | [MAP03-A](发布/2026-12-23-内容首批.md#map03-a)、[MAP03-E](发布/2026-12-23-内容首批.md#map03-e)、[LIVE-STAR-09](发布/2026-12-23-内容首批.md#live-star-09)、[LIVE-BPGAP-71](发布/2026-12-23-内容首批.md#live-bpgap-71) |
+| claude-4 | [MAP03-B](发布/2026-12-23-内容首批.md#map03-b) | [MAP03-C](发布/2026-12-23-内容首批.md#map03-c)、[LIVE-EARTH-01](发布/2026-12-23-内容第二批.md#live-earth-01) |
+| fix-01 | [ROLE-GAMBLER-01](发布/2026-12-23-内容首批.md#role-gambler-01) | |
+| fix-02 | [ROLE-COLLECTOR-01](发布/2026-12-23-内容首批.md#role-collector-01) | |
+| fix-04 | [MAP03-A](发布/2026-12-23-内容首批.md#map03-a) | |
+| fix-05 | [LIVE-STAR-09](发布/2026-12-23-内容首批.md#live-star-09) | |
+| fix-06 | [LIVE-BPGAP-71](发布/2026-12-23-内容首批.md#live-bpgap-71) | [MAP03-E](发布/2026-12-23-内容首批.md#map03-e) |
 
 **原云端十卡的真实状态**　此前记为待领，核对远端后十张都已在 12 月 21 至 22 日交了草稿候选，不能重派。
 
