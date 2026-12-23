@@ -1,7 +1,7 @@
 ## MAP05-E：冰封渡口的慢燃木、雪绒、白鹿角、冠上霜、手炉。
 ## 慢燃木、雪绒是渡口特产；白鹿角、冠上霜打赢对应首领必得一件；手炉 = 铜锭 + 慢燃木，
 ## 头顶（屏幕上方）放着能烧的东西才热：拿走立刻凉，放回又热；热着每 4 秒清自己 1 层【寒冷】。
-## 自动添火接在 MAP05-B 的寒意上，不在这里
+## 寒意要升级时自动烧掉头顶那件抵掉一次：一次一件、不花行动钟、预告和真走一致、报出烧了什么；上了锁的不烧
 extends RefCounted
 
 const GAME := "res://ui/game/game.tscn"
@@ -57,7 +57,7 @@ static func run_boss_drops(t: TestCase) -> void:
 
 
 static func run_burnable(t: TestCase) -> void:
-	t.begin("MAP05-E · 什么能烧：木、布材料加挂毯和木雕神像；武器、背包、金属和借来的不行")
+	t.begin("MAP05-E · 什么能烧：木、布材料加挂毯和木雕神像；武器、背包、金属和任务物不行")
 	var db := T110._db()
 	for id in [WOOD, &"snow_down", &"pine_resin", &"wool_cloth", &"silk_bolt", &"tapestry", &"brocade_tapestry", &"wooden_idol", &"hardwood_plank"]:
 		t.check(Fuel.burnable(db.get_def(id)), "%s 能烧" % id)
@@ -67,10 +67,16 @@ static func run_burnable(t: TestCase) -> void:
 		var d: ItemDef = db.get_def(id)
 		if (d.is_bag or d.tags.has(&"weapon") or d.is_commission()) and Fuel.burnable(d):
 			t.check(false, "%s 是武器、背包或任务物，不该能烧" % id)
-	var plank := ItemInstance.create(db.get_def(&"hardwood_plank"))
-	t.check(Fuel.can_burn(plank), "自己的木板能烧")
-	plank.set_pinned(true)
-	t.check(not Fuel.can_burn(plank), "钉死的借件不能烧")
+	var ford: ChapterDef = null
+	for ch in TestSupport.content().chapters:
+		if ch.id == FORD:
+			ford = ch
+	var differ: Array[String] = []
+	for id in db.ids(true):     # 火堆的名单写在章节配置里，手炉的写在代码里：谁改了名单这里都会报
+		var d: ItemDef = db.get_def(id)
+		if not d.is_bag and not d.tags.has(&"weapon") and not d.is_commission() and Fuel.burnable(d) != ford.chill_rule.burns(d):
+			differ.append(String(id))
+	t.eq(differ, [] as Array[String], "手炉和渡口火堆认的燃料一样")
 
 
 static func run_hot(t: TestCase) -> void:
@@ -83,7 +89,7 @@ static func run_hot(t: TestCase) -> void:
 	var wood := ItemInstance.create(db.get_def(WOOD))
 	board.place(wood, Vector2i(1, 0), 0)
 	t.check(Fuel.hot(board, warmer) and _in_spec(board, warmer.uid), "头顶放慢燃木：热，参战")
-	t.check(Fuel.above(board, warmer) == wood, "烧的会是头顶那一件")
+	t.eq(Fuel.above(board, warmer), [wood] as Array[ItemInstance], "燃料是头顶那一件")
 	board.remove(wood.uid)
 	t.check(not Fuel.hot(board, warmer) and not _in_spec(board, warmer.uid), "拿走立刻凉")
 	board.place(wood, Vector2i(1, 0), 0)
@@ -114,6 +120,74 @@ static func run_battle(t: TestCase) -> void:
 	t.eq(_warmer_fires(cold).size(), 0, "凉着不出手")
 	t.check(_chill(hot) < _chill(cold), "打完身上的【寒冷】：热着 %d 层 < 凉着 %d 层" % [_chill(hot), _chill(cold)])
 	t.eq(_no_uid(JSON.stringify(hot.final)), _no_uid(JSON.stringify(_fight(db, true, 7).final)), "同一种子重放一样")
+
+
+static func run_auto_fuel(t: TestCase) -> void:
+	t.begin("MAP05-E · 自动添火：寒意要升级时烧掉手炉头顶一件，等级不升、不花行动钟；烧完就凉、照常升级；满级时抵掉扣体力；上了锁的不烧；存读后照样")
+	var c := Base._content()
+	var got := Bosses._start(t, c, 100)
+	if got.is_empty():
+		return
+	var f: GameFlow = got[0]
+	var r: RunState = got[1]
+	r.hunters = null
+	var m := ChillModule.of(r)
+	t.not_null(m, "渡口有寒意")
+	if m == null:
+		return
+	for i in r.board.items().duplicate():
+		r.board.remove((i as ItemInstance).uid)
+	r.board.try_add(ItemInstance.create(r.items.get_def(&"bag_leather")))
+	var spot := _stack_spot(r.board)
+	t.check(spot.x >= 0, "棋盘上找得到两格见方")
+	if spot.x < 0:
+		return
+	var warmer := ItemInstance.create(r.items.get_def(WARMER))
+	var wood := ItemInstance.create(r.items.get_def(WOOD))
+	t.check(r.board.place(wood, spot, 1) and r.board.place(warmer, spot + Vector2i(0, 1), 1), "手炉横着，慢燃木横着压在头顶")
+	var next := -1
+	for id in r.travel.available_moves():
+		if NodeEvents.effective_type(r.map.get_node(id)) != &"rest":
+			next = id
+	var step := MapNavigator.resolve_step(r.map, r.travel.current_id, next)
+	var burned: Array[StringName] = []
+	r.item_destroyed.connect(func(inst: ItemInstance, why: StringName) -> void:
+		if why == HandWarmer.REASON:
+			burned.append(inst.def.id))
+	m.level = 2
+	m.steps = m.rule.steps_per_level - 1
+	var want := m.forecast(step)
+	t.eq([want["level"], want["spared"]], [2, 1], "预告：等级不升，烧一件")
+	t.check(r.board.has_item(wood.uid), "预告不真烧")
+	var shown := ActionPreview.of(r, [next] as Array[int])
+	t.eq(shown[ActionPreview.BURNED], ["慢燃木"] as Array[String], "走路浮窗写出要烧什么")
+	t.check(ActionPreview.lines(shown).contains("手炉烧掉：慢燃木"), "浮窗那一行")
+	wood.set_locked(true)
+	t.check(Fuel.hot(r.board, warmer) and m.forecast(step)["spared"] == 0, "上了锁：手炉照样热，但不会自动烧")
+	wood.set_locked(false)
+	if f.save() and f.continue_run():     # 读回来的手炉照样接着
+		var again := ChillModule.of(f.run)
+		t.check(again != null and again.spare.is_valid() and HandWarmer.fuel_of(f.run).size() == 1, "读档后自动添火照样接着")
+	var clock: int = r.travel.clock.total
+	m._on_walking(step)
+	t.eq([m.level, m.steps], [2, 0], "真走：等级不升，步数归零")
+	t.eq(burned, [WOOD] as Array[StringName], "只烧一件，报出来的是慢燃木")
+	t.check(not r.board.has_item(wood.uid), "慢燃木没了")
+	t.eq(r.travel.clock.total, clock, "不花行动钟")
+	t.check(not Fuel.hot(r.board, warmer), "没了燃料：凉")
+	m.steps = m.rule.steps_per_level - 1
+	m._on_walking(step)
+	t.eq(m.level, 3, "没有燃料：照常升级")
+	t.eq(burned.size(), 1, "没有第二件可烧")
+	var down := ItemInstance.create(r.items.get_def(&"snow_down"))
+	r.board.place(down, spot, 0)
+	m.level = m.rule.max_level
+	m.steps = m.rule.steps_per_level - 1
+	var vit: int = r.vitality.current
+	m._on_walking(step)
+	t.eq([m.level, r.vitality.current, burned.size()], [m.rule.max_level, vit, 2], "满级：烧一件抵掉扣体力")
+	r.dispose()
+	Support.cleanup(preload("res://tests/map/test_map04_sunken_mine.gd").SLOT)
 
 
 static func run_economy(t: TestCase) -> void:
@@ -193,6 +267,18 @@ static func frame_carry_back(t: TestCase, root: Window) -> void:
 
 
 ## ---- 帮手 ----
+
+## 棋盘上两格见方、都能放东西又都空着的地方（返回左上那格）；没有返回 (-1, -1)
+static func _stack_spot(board: GridInventory) -> Vector2i:
+	for y in board.size.y - 1:
+		for x in board.size.x - 1:
+			var ok := true
+			for c in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x, y + 1), Vector2i(x + 1, y + 1)]:
+				ok = ok and board.is_covered(c) and board.cell_uid(c) == GridInventory.EMPTY_UID
+			if ok:
+				return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
 
 static func _in_spec(board: GridInventory, uid: int) -> bool:
 	var spec := BattleCompiler.compile(board, CompileInput.of(CombatantBaseline.with_hp(100)))

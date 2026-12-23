@@ -156,5 +156,19 @@
   "local_items": [
     "slowburn_wood",
     "snow_down"
-  ]
+  ],
+  "chill_rule": {
+    "fuel_materials": [
+      "wood",
+      "cloth"
+    ],
+    "fuel_items": [
+      "wooden_idol",
+      "brocade_tapestry"
+    ],
+    "fixed_fuel": {
+      "pine_resin": 2,
+      "slowburn_wood": 2
+    }
+  }
 }
