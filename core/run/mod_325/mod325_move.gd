@@ -173,11 +173,11 @@ static func act(sys: HunterSystem, uid: int) -> Dictionary:
 	var k1 := sys.run.rng.index_of(HunterSystem.STREAM)
 	var diff: Array = []
 	if h.node_id != int(p["land"]):
-		diff.append("落点 %d ≠ 复演 %d" % [h.node_id, int(p["land"])])
+		diff.append("落点 %d != 复演 %d" % [h.node_id, int(p["land"])])
 	if h.moved - m0 != int(p["moved"]):
-		diff.append("走了 %d ≠ 复演 %d" % [h.moved - m0, int(p["moved"])])
+		diff.append("走了 %d != 复演 %d" % [h.moved - m0, int(p["moved"])])
 	if k1 != int(p["k_end"]):
-		diff.append("随机序号 %d ≠ 复演 %d" % [k1, int(p["k_end"])])
+		diff.append("随机序号 %d != 复演 %d" % [k1, int(p["k_end"])])
 	return {"ok": true, "why": "", "plan": p, "land": h.node_id, "k": k1, "diff": diff}
 
 
@@ -226,7 +226,7 @@ static func step(s: RunState, to: int) -> Dictionary:
 		var at := h.node_id if h != null else -1
 		r["landed"][int(p["uid"])] = at
 		if at != int(p["land"]):
-			diff.append("猎手 %d 落点 %d ≠ 复演 %d" % [int(p["uid"]), at, int(p["land"])])
+			diff.append("猎手 %d 落点 %d != 复演 %d" % [int(p["uid"]), at, int(p["land"])])
 	if not engaged and s.rng.index_of(HunterSystem.STREAM) != int(tp["k_end"]):
-		diff.append("随机序号 %d ≠ 复演 %d" % [s.rng.index_of(HunterSystem.STREAM), int(tp["k_end"])])
+		diff.append("随机序号 %d != 复演 %d" % [s.rng.index_of(HunterSystem.STREAM), int(tp["k_end"])])
 	return r
