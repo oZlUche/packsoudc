@@ -20,10 +20,13 @@ var state: Dictionary = {}
 
 ## 排序次序键，同刻并列时用它决定先后。
 ##
-## 由 [CombatantRuntime] 在登记时写入，形如 side × 100000 + 登记序号，
+## 由 [CombatantRuntime] 在登记时写入，形如 side × [constant SIDE_STRIDE] + 登记序号，
 ## 因此顺序是「side 0 在前，各方内部按登记顺序」—— 与架构文档 4.7 一致。
+## 登记序号只增不减（MOD-453）：移除的规则不归还序号，后挂的规则恒排在仍在场的规则之后。
 ## 没有它的话，同刻并列的先后会取决于堆的内部排布，同一局面可能产出不同结果。
 var order: int = 0
+## 次序键的侧别步长：一方登记序号永远到不了它，同刻 side 0 恒在 side 1 前
+const SIDE_STRIDE := 1 << 40
 
 ## 175：出生时的派发序号（[member BattleContext.event_seq]）。开局就有的规则是 0；战斗里施加的 buff 带来的规则记当时的序号，
 ## 派发时只听序号不小于它的事件（[method RuleEngine.dispatch]）

@@ -1,0 +1,61 @@
+extends CliTool
+const KITS := {
+	"plain sword+dagger+dagger": ["longsword", "knife", "knife"],
+	"A sword+dagger+leather": ["longsword", "knife", "leather_armor"],
+	"A sword+leather+shield": ["longsword", "leather_armor", "round_shield"],
+	"A sword+leather+salve": ["longsword", "leather_armor", "salve"],
+	"B hammer+hammer": ["warhammer", "warhammer", "knife"],
+	"B spear+spear+sword": ["long_spear", "short_spear", "longsword"],
+	"C axe+cleaver+dagger": ["battle_axe", "cleaver", "knife"],
+	"D sword+dagger+shield": ["longsword", "knife", "round_shield"],
+}
+func run() -> void:
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var enemies := EnemyDatabase.new()
+	enemies.load_all()
+	var ctx := ContentImporter.Context.new()
+	for id in items.ids():
+		ctx.register_item(items.get_def(id))
+	enemies.register_enemy(ContentImporter.import_enemy(JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/enemies/spear_charger.json")), ctx, ImportReport.new()))
+	var pool := ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool
+	var tb := CombatantBaseline.new()
+	tb.base_stats = {"max_hp": 5000.0, "max_stamina": 1.0, "regen_stamina": 0.0}
+	var bag := BattleCompiler.compile(GridInventory.new(Vector2i(8, 6), 0, false), CompileInput.of(tb))
+	for who in ["spear_charger", "smuggler"]:
+		for tier in [0, 1, 2, 3]:
+			var sums := [0.0, 0.0, 0.0, 0.0, 0.0]
+			for i in 20:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = hash([who, tier, i])
+				var c: Dictionary = EnemyPlacer.build_content(enemies.enemy(who), pool, items, tier, rng)["content"]
+				var r := BattleSim.run(bag, EnemyKit.spec_of(c, enemies, pool, items), rng, 13.0)
+				for e in r.log:
+					if e.name == BattleEvent.DAMAGE and e.side == 0:
+						var sec := StatMath.to_float(e.time)
+						sums[0 if sec <= 0.0 else mini(4, 1 + int(sec / 3.0))] += StatMath.to_float(e.get_int(&"amount")) / 20.0
+			print("CURVE %s t%d open %d | 0-3s %d | 3-6 %d | 6-9 %d | 9+ %d" % [who, tier, sums[0], sums[1], sums[2], sums[3], sums[4]])
+	for name in KITS:
+		var line := ""
+		for who in ["spear_charger", "marksman", "smuggler"]:
+			var w := 0
+			var hp := 0.0
+			var early := 0.0
+			var early_n := 0
+			for i in 30:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = hash([who, i])
+				var board := GridInventory.new(Vector2i(8, 6), 0, false)
+				for id in KITS[name]:
+					board.try_add(ItemInstance.create(items.get_def(id)))
+				var b := CombatantBaseline.new()
+				b.base_stats = {"max_hp": 230.0, "max_stamina": 130.0, "regen_stamina": 10.0}
+				var me := BattleCompiler.compile(board, CompileInput.of(b))
+				var c: Dictionary = EnemyPlacer.build_content(enemies.enemy(who), pool, items, 1, rng)["content"]
+				var r := BattleSim.run(me, EnemyKit.spec_of(c, enemies, pool, items), rng)
+				if r.winner == 0:
+					w += 1
+					hp += float(BattleMetrics.hp_ratio(r, 0))
+			line += " %s %d/%d" % [who, 100 * w / 30, 100 * hp / maxi(1, w)]
+		print("ROW %-20s %s" % [name, line])
+	finish(0)

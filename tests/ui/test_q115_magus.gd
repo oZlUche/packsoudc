@@ -92,6 +92,8 @@ static func _trip(t: TestCase, game, mode: String) -> int:
 			t.check(InventoryService.transfer_auto(r.board,item.uid,r.storage),"收回赶路武器")
 	var blade := ItemInstance.create(f.items.get_def(&"bone_great_axe" if mode=="rush" else &"longsword"))
 	t.check(r.storage.admit(blade) and r.equip(blade.uid),"实战配装")
+	var vial := ItemInstance.create(f.items.get_def(&"poison_vial"))     # 持续伤害的来源固定带上，不靠路上捡到
+	t.check(r.storage.admit(vial) and r.equip(vial.uid),"毒瓶")
 	print("GEAR ",r.board.items().map(func(x):return x.def.id))
 	print("PATH ", mode," ",r.travel.history," clock=",r.travel.clock.total," ",Q._read(t,r,n))
 	var battles: Array[BattleResult] = []
