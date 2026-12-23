@@ -205,7 +205,10 @@ static func build_content(
 		defs.append(items.get_def(id))
 	# 211：`loose` 的套路整盘不成组 —— 摆成散件（「学徒把晶石放错了地方」）
 	var groups: Array = [] if build != null and build.loose else auto_groups(order, items, rng, def)
-	# 209：抽来的包摆不下招牌或唯一的武器，就重抽一套包（最多 [constant BAG_ROLLS] 次，取差得最少的那套）
+	# 209：抽来的包摆不下招牌或唯一的武器，或者塞满了还不够件数，就重抽一套包（最多 [constant BAG_ROLLS] 次，取差得最少的那套）
+	var school_pool := school_items(def.schools, items, cap, def, wcap, no_true)
+	var general := school_pool.duplicate()
+	general.append_array(common_items(def.schools, rule, items, cap, def, wcap, no_true))
 	var board: GridInventory
 	var placed: Array = []
 	var got := {}
@@ -223,35 +226,21 @@ static func build_content(
 		var n_bags := p.size()
 		# 165：相邻组合整组摆、散件随机摆（顺序仍是招牌 → 流派 → 其余：散件按这个先后挑位置）
 		var g := _arrange(b, defs, groups, rng, {}, must, true)
-		var miss := _arrange_miss(g["left"], defs, sig)
+		p.append_array(g["placed"])
+		if build == null or not build.loose:
+			_seat_loads(b, p)
+		var short := _refill(b, p, count + n_bags, g["left"], defs, school_pool, general, def.schools, rule.min_school, items, rng)
+		var lost := _lost(g["left"], defs, must)
+		var miss := _arrange_miss(g["left"], defs, sig) + (1000 if lost else 0) + 10 * short
 		if best_miss < 0 or miss < best_miss:
 			board = b
 			placed = p
-			placed.append_array(g["placed"])
 			got = g
 			bag_count = n_bags
 			best_miss = miss
-		if not _lost(g["left"], defs, must) and _has_room(b, defs, g["left"]):
-			break     # 散件差了不重抽包，下面换小的；剩的格连小的都不够放才重抽
+		if not lost and short == 0:
+			break
 	count += bag_count     # 包不计入件数：件数说的是包里的东西
-	if build == null or not build.loose:
-		_seat_loads(board, placed)
-	# 放不下就换一件更小的（作者 2026-12-23）：从同一批候选里体型更小的随机挑，还放不下再往小里挑，直到放下或包满。流派道具不够先补流派的。
-	# 差件数只有棋盘真的满了才会有，回报里看得见 —— 那是档位表的棋盘 / 包配小了
-	if placed.size() < count:
-		var school_pool := school_items(def.schools, items, cap, def, wcap, no_true)
-		var general := school_pool.duplicate()
-		general.append_array(common_items(def.schools, rule, items, cap, def, wcap, no_true))
-		var limits: Array[int] = []
-		for i in got["left"]:
-			limits.append(defs[int(i)].shape.cell_count())
-		while placed.size() < count:
-			var limit: int = limits.pop_front() if not limits.is_empty() else board.free_cell_count() + 1
-			var lacking := _school_count(placed, items, def.schools) < rule.min_school
-			if not (lacking and _place_smaller(board, school_pool, limit, items, placed, rng)) \
-					and not _place_smaller(board, general, limit, items, placed, rng):
-				if limits.is_empty():
-					break
 	# 126：战斗道具摆完再摆携带品（非战斗道具，越值钱越少见）—— 同一块棋盘 / 同一些包，小件先摆，放不下的跳过（计入差件）。
 	# 随机数另起一条（由主随机数的当前状态派生、不消耗它）：加不加携带规则，敌人本身与战斗道具都不变
 	var carry_short := 0
@@ -344,6 +333,7 @@ static func _arrange_miss(left: Array, defs: Array[ItemDef], sig: Array[StringNa
 	if had_weapon and not armed:
 		miss += 10
 	return miss
+
 
 static func roll_enemy_bags(
 	tier: StrengthTier, picks: Array[StringName], items: ItemDatabase, bag_pool: BagPool, rarity_cap: int, rng: RandomNumberGenerator
@@ -481,6 +471,32 @@ static func _place_random(board: GridInventory, idef: ItemDef, placed: Array, rn
 		return false
 	placed.append(_entry(inst))
 	return true
+
+
+## 放不下就换一件更小的（作者 2026-12-23）：从同一批候选里体型更小的随机挑，还放不下再往小里挑，直到够 [param want] 件或包满。
+## 流派道具不够先补流派的。返回还差几件：棋盘真的满了才会有，那是档位表的棋盘 / 包配小了
+static func _refill(
+	board: GridInventory, placed: Array, want: int, left: Array, defs: Array[ItemDef], school_pool: Array[StringName],
+	general: Array[StringName], schools: Array[StringName], min_school: int, items: ItemDatabase, rng: RandomNumberGenerator
+) -> int:
+	var lacks := left.duplicate()
+	while placed.size() < want:
+		var last := lacks.is_empty()     # 逐件换小都换过了还差：只从剩下的空格真收得下的里挑（专用包只收某一类）
+		var gone: ItemDef = null if last else defs[int(lacks.pop_front())]
+		var limit := board.free_cell_count() + 1 if last else gone.cell_count()
+		var pool := general
+		if last:
+			pool = general.filter(func(id: StringName) -> bool: return not _fits(board, items.get_def(id), false).is_empty())
+		if _school_count(placed, items, schools) < min_school and _place_smaller(board, school_pool, limit, items, placed, rng):
+			continue
+		if gone != null and _is_arms(gone):     # 换武器先找更小的武器，换防具先找更小的防具
+			var kind := &"weapon" if gone.tags.has(&"weapon") else &"armor"
+			var same := general.filter(func(id: StringName) -> bool: return items.get_def(id).tags.has(kind))
+			if _place_smaller(board, same, limit, items, placed, rng):
+				continue
+		if not _place_smaller(board, pool, limit, items, placed, rng) and last:
+			break
+	return maxi(0, want - placed.size())
 
 
 ## 从 [param pool] 里占格少于 [param limit] 的随机挑一件摆上；放不下就只在比它更小的里再挑。都放不下返回 false。
@@ -1122,19 +1138,6 @@ static func _lost(left: Array, defs: Array[ItemDef], first: int) -> bool:
 			had_weapon = true
 			armed = armed or not left.has(i)
 	return had_weapon and not armed
-
-
-## 差的这几件换成小的还有没有地方：收得下它们的空格不少于件数
-static func _has_room(board: GridInventory, defs: Array[ItemDef], left: Array) -> bool:
-	for i in left:
-		var open := board.open_mask(defs[int(i)])
-		var n := 0
-		while open != 0 and n < left.size():
-			open &= open - 1
-			n += 1
-		if n < left.size():
-			return false
-	return true
 
 
 ## 武器和防具：决定敌人强弱的件，先占地方；挤掉了要换省地方的摆法再试
