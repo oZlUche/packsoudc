@@ -6,8 +6,6 @@
 > |---|---|---|---|---|
 > | [COLLECTOR-05](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-05) | 千金散尽、金甲、身价、消费账本 | fix-02 | `collab/collector-05-r1` | 待合并 |
 > | [COLLECTOR-06](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-06) | 定向进货、入股、分红、投资栏、五张巡展收入牌 | fix-02 | `collab/collector-06-r1` | 待合并（#3125） |
-> | [COLLECTOR-07](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-07) | 扩建展馆、加开一列、增设一排、实物演示 | fix-05 | `collab/collector-07-r1` | 已指定，待开工 |
-> | [COLLECTOR-06](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-06) | 定向进货、入股、分红、投资栏、五张巡展收入牌 | fix-02 | `collab/collector-06-r1` | 已指定，待开工 |
 > | [COLLECTOR-07](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-07) | 扩建展馆、加开一列、增设一排、实物演示 | fix-05 | `collab/collector-07-r1` | 已交付，待合 |
 >
 > 全稿都已接手。
