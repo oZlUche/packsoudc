@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_piq8g"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uom77"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_i07d8"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_hscwk"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_lrm4x"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_ivhig"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_uvw3u"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_1s7m0"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="9_q1e6s"]
+
+[sub_resource type="Resource" id="Resource_bun6o"]
+script = ExtResource("4_hscwk")
+base_stats = {
+"max_armor": 145
+}
+
+[sub_resource type="Resource" id="Resource_0mq2u"]
+script = ExtResource("8_1s7m0")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
+
+[sub_resource type="Resource" id="Resource_3okd0"]
+script = ExtResource("2_uom77")
+stat = &"haste"
+mode = 1
+amount = 30.0
+
+[sub_resource type="Resource" id="Resource_mi5ng"]
+script = ExtResource("9_q1e6s")
+who = "arcane"
+mods = Array[ExtResource("2_uom77")]([SubResource("Resource_3okd0")])
+
+[resource]
+script = ExtResource("7_uvw3u")
+id = &"runecloth_robe"
+display_name = "符线长袍"
+display_names = {
+"en": "Runecloth Robe"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_0mq2u")
+rarity = 3
+weight = 2
+tags = Array[StringName]([&"armor"])
+material = "cloth"
+combat = SubResource("Resource_bun6o")
+weapon_auras = Array[ExtResource("9_q1e6s")]([SubResource("Resource_mi5ng")])

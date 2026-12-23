@@ -43,6 +43,14 @@ func commit(ctx: RuleContext, now: int) -> void:
 		st[INDEX] = 0
 
 
+func idle(ctx: RuleContext, now: int) -> void:
+	var st := ctx.state()
+	var i := int(st.get(INDEX, 0)) % _steps(ctx)
+	var last := i >= _steps(ctx) - 1
+	st[READY_AT] = now + (_duration(ctx) if last else _duration(ctx, BattleStats.STEP_COOLDOWN, step_seconds))
+	st[INDEX] = 0 if last else i + 1
+
+
 ## 估算用的两种冷却（秒，已除急速）：x = 单次、y = 总。悬浮窗和 [method estimated_hz] 共用
 func periods(stats: StatSet) -> Vector2:
 	var total := StatMath.to_float(stats.total_of(BattleStats.COOLDOWN, StatMath.from_float(seconds))) if stats != null else seconds

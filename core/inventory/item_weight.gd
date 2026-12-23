@@ -124,6 +124,7 @@ static func of_in_scaled(inst: ItemInstance, c: ItemContainer, rules: Array) -> 
 static func of_in(inst: ItemInstance, c: ItemContainer) -> int:
 	var w := of(inst.def) + int(inst.state.get(ItemInstance.WEIGHT_ADD_KEY, 0))     # 大地之神【提炼】
 	w *= inst.stack_count()     # 【压缩】的大地结晶：一摞几个
+	w += LoanCase.weight(inst)     # FACTION-01：借来的箱子里封着的，重量不减
 	if inst.state.has(WEIGHT_MULT_KEY):
 		w = roundi(w * float(inst.state[WEIGHT_MULT_KEY]))     # 大地之神【宝石化】：这一件的重量翻倍
 	var bag := bag_def_of(inst, c)

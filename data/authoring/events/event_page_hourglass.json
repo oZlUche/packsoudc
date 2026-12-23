@@ -1,0 +1,31 @@
+{
+  "id": "event_page_hourglass",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「第九天，也可能是第八天。这里的钟比我走得准。我把表停了，省得吵架。」",
+  "texts": {
+    "en": "\"Day nine, or it may be day eight. The clocks here keep better time than I do. I stopped my watch so they wouldn't argue.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "event_page_hourglass"
+        }
+      ]
+    },
+    {
+      "label": "放回原处",
+      "labels": {
+        "en": "Put it back"
+      }
+    }
+  ]
+}

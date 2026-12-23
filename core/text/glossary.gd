@@ -196,7 +196,7 @@ static func faith_terms(def: ItemDef) -> Dictionary:
 
 ## 属性键 → 名字（096：中 / 英；按 [UiText.lang] 取，没有英文的回落中文 —— [method UiText.pick]）
 const STAT_NAMES := {
-	"damage": {"zh": "伤害", "en": "Damage"}, "block": {"zh": "格挡", "en": "Block"}, "aegis": {"zh": "庇护", "en": "Aegis"}, "max_hp": {"zh": "生命", "en": "Health"},
+	"damage": {"zh": "伤害", "en": "Damage"}, "block": {"zh": "格挡", "en": "Block"}, "aegis": {"zh": "庇护", "en": "Aegis"}, "block_ranged": {"zh": "挨远程武器时格挡", "en": "Block against ranged weapons"}, "max_hp": {"zh": "生命", "en": "Health"},
 	"max_stamina": {"zh": "耐力上限", "en": "Max stamina"}, "haste": {"zh": "急速", "en": "Haste"}, "cooldown": {"zh": "冷却", "en": "Cooldown"},
 	"regen_stamina": {"zh": "耐力回复", "en": "Stamina regen"}, "regen_hp": {"zh": "生命回复", "en": "Health regen"}, "max_armor": {"zh": "护甲", "en": "Armor"},
 	"max_mana": {"zh": "法力上限", "en": "Max mana"}, "regen_mana": {"zh": "法力回复", "en": "Mana regen"},

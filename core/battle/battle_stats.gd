@@ -27,6 +27,9 @@ const BLOCK := &"block"
 const AEGIS := &"aegis"
 ## 盾牌的标签：只有它能给格挡
 const SHIELD_TAG := &"shield"
+## ARMOR-01（藤牌）：挨远程武器打时，这面盾的格挡另加几点。只作用于它自己那一层，不并进单位
+const BLOCK_RANGED := &"block_ranged"
+const RANGED_TAG := &"ranged"
 
 ## 资源的上限属性统一以 max_ 开头。
 ##
