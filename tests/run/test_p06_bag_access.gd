@@ -247,7 +247,7 @@ static func _walk_route(s: RunState, id: StringName) -> Dictionary:
 
 static func run_natural_route(t: TestCase) -> void:
 	t.begin("P06-2A · 自然路线：开来源的新局普通搜索点照路线搜到信使背囊、牺牲匣；同种子旧局搜不到")
-	var c := Base._content()
+	var c := Base._route_content()
 	var tier := P06BagAccess.search_tiers(c.items, P06BagAccess.parse(ON))
 	for id: StringName in ROUTES:
 		var route: Array = ROUTES[id]

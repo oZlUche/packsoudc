@@ -84,6 +84,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
+		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
@@ -119,7 +120,7 @@ static func _expected_no_random() -> Array[String]:
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
 	out.append("slit_shield")
 	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
-	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
+	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
 	out.append("merchant_crate")
 	return out
