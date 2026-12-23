@@ -14,30 +14,6 @@
   ],
   "stages": [
     {
-      "goal": "visit_tracks",
-      "count": 2,
-      "params": {
-        "found": [
-          {
-            "text": "草全朝南倒，风是从北面来的。",
-            "texts": {
-              "en": "The grass all leans south. The wind comes from the north."
-            }
-          },
-          {
-            "text": "一堆冷灰，柴是湿的，火根本没烧透。",
-            "texts": {
-              "en": "Cold ashes over damp wood. That fire never caught."
-            }
-          }
-        ]
-      },
-      "text": "查看地图上标出的两处足迹",
-      "texts": {
-        "en": "Check two marked sets of tracks on the map"
-      }
-    },
-    {
       "goal": "pick_camp",
       "params": {
         "spots": [
@@ -72,11 +48,25 @@
             },
             "right": true
           }
+        ],
+        "found": [
+          {
+            "text": "草全朝南倒，风是从北面来的。",
+            "texts": {
+              "en": "The grass all leans south. The wind comes from the north."
+            }
+          },
+          {
+            "text": "一堆冷灰，柴是湿的，火根本没烧透。",
+            "texts": {
+              "en": "Cold ashes over damp wood. That fire never caught."
+            }
+          }
         ]
       },
-      "text": "挑一处避风又不潮的地方扎营",
+      "text": "看过两处痕迹，挑一处避风又不潮的地方扎营",
       "texts": {
-        "en": "Pick a dry spot out of the wind to camp"
+        "en": "Read two marked signs, then pick a dry camp out of the wind"
       }
     }
   ],

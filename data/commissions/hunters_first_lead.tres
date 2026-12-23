@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_xfynf"]
 script = ExtResource("2_e0f65")
-goal = &"choose"
+goal = &"hunt_proof"
 params = {
 "ask": "你走前头，猎物也由你挑。",
 "asks": {
@@ -53,18 +53,7 @@ params = {
 "texts": {
 "en": "Shellback Crab: show us a whole pincer"
 }
-}]
-}
-where = &"camp"
-text = "在营地选定猎物"
-texts = {
-"en": "Choose the quarry at camp"
-}
-
-[sub_resource type="Resource" id="Resource_yjlqm"]
-script = ExtResource("2_e0f65")
-goal = &"hunt_proof"
-params = {
+}],
 "proof": "hunter_proof"
 }
 where = &"carry"
@@ -86,7 +75,7 @@ tier = &"inquiry"
 reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"hunters_missing_toe"])
-stages = Array[ExtResource("2_e0f65")]([SubResource("Resource_xfynf"), SubResource("Resource_yjlqm")])
+stages = Array[ExtResource("2_e0f65")]([SubResource("Resource_xfynf")])
 funds = 60
 quote = "这回你走前头。挑你有把握的，别挑最大的。"
 quotes = {

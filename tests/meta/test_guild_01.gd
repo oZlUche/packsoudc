@@ -90,7 +90,7 @@ static func run_content(t: TestCase) -> void:
 	t.eq(Commissions.validate_all(Commissions.defs(), Commissions.factions()), [] as Array[String], "前置都对得上")
 	for d in all:
 		for st in d.stages:
-			for o: Dictionary in st.params.get("options", []) + st.params.get("spots", []) + st.params.get("found", []):
+			for o: Dictionary in d.report.get("options", []) + st.params.get("options", []) + st.params.get("spots", []) + st.params.get("found", []):
 				for key: String in ["text", "say"]:
 					t.check(String(o.get(key, "")).length() <= 40, "%s：一条不超过 40 字" % d.id)
 					t.check(not o.has(key) or String((o.get(key + "s", {}) as Dictionary).get("en", "")) != "", "%s：有英文" % d.id)
@@ -148,9 +148,10 @@ static func run_missing_toe(t: TestCase) -> void:
 	t.eq(mod.marks(), {}, "够了就不再标")
 	s.fail(&"time_out")
 	f._settle_run()
-	t.eq(Commissions.current_stage(book, TOE), 1, "到了比对那一步")
+	t.check(Commissions.is_ready(book, TOE), "足迹看够了，等回营报告")
+	t.check(not bool(f.claim_commission(TOE)["ok"]), "没认出来领不到酬")
 	var wrong := f.choose_commission(TOE, "boar")
-	t.eq([wrong["ok"], wrong["wrong"], book.state_of(TOE)], [false, true, CommissionBook.TAKEN], "选错：没记，还能选")
+	t.eq([wrong["ok"], wrong["wrong"], book.state_of(TOE)], [false, true, CommissionBook.READY], "选错：没记，还能选")
 	t.eq(bool(f.choose_commission(TOE, "nothing")["ok"]), false, "没有的选项不认")
 	var got := f.choose_commission(TOE, "wolf")
 	t.eq([got["ok"], got["done"], book.is_done(TOE), book.rep_of(HUNTERS)], [true, true, true, 10], "选对：当场结案 +10")
@@ -173,8 +174,8 @@ static func run_first_lead(t: TestCase) -> void:
 	t.eq(book.state_of(LEAD), CommissionBook.TAKEN, "接上")
 	t.check(bool(f.choose_commission(LEAD, "tusk_boar")["ok"]), "选獠牙野猪")
 	var d := Commissions.def(LEAD)
-	t.eq(Commissions.stage_text(d, 1, "tusk_boar"), "打赢獠牙野猪，带回猎获证明", "任务写明是哪头")
-	t.eq(Commissions.stage_text(d, 1), "打赢选定的猎物，带回猎获证明", "没选时的写法")
+	t.eq(Commissions.stage_text(d, 0, "tusk_boar"), "打赢獠牙野猪，带回猎获证明", "任务写明是哪头")
+	t.eq(Commissions.stage_text(d, 0), "打赢选定的猎物，带回猎获证明", "没选时的写法")
 	var s := _begin(f, c, 21)
 	t.check(_find(_win(s, &"flame_wolf"), &"hunter_proof") == null, "打赢焰狼：没有证明")
 	var box := _win(s, &"tusk_boar")
@@ -187,7 +188,7 @@ static func run_first_lead(t: TestCase) -> void:
 	t.check(_find(_win(s, &"tusk_boar"), &"hunter_proof") == null, "身上有了就不再给第二份")
 	s.fail(&"time_out")
 	f._settle_run()
-	t.check(book.state_of(LEAD) == CommissionBook.TAKEN and Commissions.current_stage(book, LEAD) == 1, "败退：证明丢了，这一步重做，选过的留着")
+	t.check(book.state_of(LEAD) == CommissionBook.TAKEN and String(book.entry(LEAD)["pick"]) == "tusk_boar", "败退：证明丢了，要重做，选过的留着")
 	s = _begin(f, c, 22)
 	t.eq(CommissionModule.of(s).pick_of(LEAD), "tusk_boar", "下一局还是它")
 	proof = _find(_win(s, &"tusk_boar"), &"hunter_proof")
@@ -202,7 +203,7 @@ static func run_first_lead(t: TestCase) -> void:
 
 
 static func run_upwind_fire(t: TestCase) -> void:
-	t.begin("GUILD-01 · 《逆风的营火》：两处痕迹看完标出三处，走错说一句、划掉，再去对的那处")
+	t.begin("GUILD-01 · 《逆风的营火》：两处痕迹和三处歇脚处一起标，走错说一句、划掉，再去对的那处")
 	var c := TestSupport.load_content("free_mode")
 	var f := _flow(c)
 	_done(f, [TOE, HIDE], 15)
@@ -210,9 +211,12 @@ static func run_upwind_fire(t: TestCase) -> void:
 	var mod := CommissionModule.of(s)
 	var heard: Array = []
 	mod.said.connect(func(x: String) -> void: heard.append(x))
+	t.eq(_kinds(s, CommissionTracks.CLUE).size(), 2, "一起标出两处痕迹")
 	for i in 2:
-		_enter(s, int(_kinds(s, CommissionTracks.TRACK)[0]["node"]))
+		_enter(s, int(_kinds(s, CommissionTracks.CLUE)[0]["node"]))
+	t.eq(heard, ["草全朝南倒，风是从北面来的。", "一堆冷灰，柴是湿的，火根本没烧透。"], "痕迹说明风向和潮气")
 	s.travel.moved.emit(MoveIntent.new(), false)
+	t.eq(_kinds(s, CommissionTracks.CLUE).size(), 0, "看过的不再标")
 	var camps := _kinds(s, CommissionTracks.CAMP)
 	t.eq(camps.map(func(m: Dictionary) -> int: return int(m["i"])), [0, 1, 2], "标出三处")
 	var texts := mod.marks().values()
@@ -397,3 +401,40 @@ static func run_tracker_swap(t: TestCase) -> void:
 	_win(s, beast)
 	t.eq((m.data["swap"] as Dictionary).keys(), ready, "第二回打赢不再备")
 	Support.cleanup(PREFIX)
+
+
+static func frame_camp(t: TestCase, root: Window) -> void:
+	t.begin("GUILD-01 · 营地：来了只通知一次；【比对】弹三样，选错板上写原因，选对结案；没有野兽可追时卡上写原因")
+	var spec := load("res://tests/ui/test_faction_specialty.gd")
+	var game = spec._game(root, {"hunters": 5})
+	var f: GameFlow = game.flow
+	f.meta.runs = 5
+	f.meta.core_clears.append(&"thunder_ridge")
+	f._go(GameFlow.Screen.META)
+	var base = game.base()
+	t.eq(base.arrival_due(), HUNTERS, "该通知了")
+	base.close_arrival(HUNTERS)
+	t.eq(base.arrival_due(), &"", "看过就不再通知")
+	base.show_tab("commissions")
+	var card: Node = base._commissions.find_child("Card_hunters_missing_toe", true, false)
+	t.not_null(card, "首单钉在板上")
+	t.check(card != null and card.find_child("Choose_*", true, false) == null, "足迹没看够：没有【比对】")
+	(f.meta.commissions.entries[String(TOE)] as Dictionary)["state"] = CommissionBook.READY
+	f.meta.changed.emit()
+	t.not_null(base._commissions.find_child("Choose_hunters_missing_toe", true, false), "看够了：【比对】")
+	t.check(base._commissions.find_child("Finish_hunters_missing_toe", true, false) == null, "没有直接的【完成】")
+	var win: Control = base.show_choice(TOE)
+	t.eq(win.find_children("Choice_*", "Button", true, false).size(), 3, "三样")
+	base.pick_choice(TOE, "boar")
+	t.check(not f.meta.commissions.is_done(TOE) and base.arrival() != null and base.arrival().find_children("Choice_*", "Button", true, false).size() == 3, "选错：还能选")
+	base.pick_choice(TOE, "wolf")
+	t.check(f.meta.commissions.is_done(TOE), "选对：结案")
+	var picker := SpecialtyPicker.new()
+	root.add_child(picker)
+	f.meta.commissions.rep["hunters"] = 25
+	picker.show_choice(f.meta.commissions, &"", &"", func(_f: StringName, _p: StringName) -> String: return UiText.t("spec.no_beast"), func(_f: StringName) -> Array[StringName]: return [])
+	var key := picker.find_child("Spec_hunters", true, false).find_child("Key", true, false) as Button
+	t.check(key != null and key.disabled, "没有野兽：不能选")
+	t.check(picker.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == UiText.t("spec.no_beast")), "卡上写着原因")
+	picker.queue_free()
+	spec._close(game)

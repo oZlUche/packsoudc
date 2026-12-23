@@ -14,9 +14,10 @@
   ],
   "stages": [
     {
-      "goal": "choose",
-      "where": "camp",
+      "goal": "hunt_proof",
+      "where": "carry",
       "params": {
+        "proof": "hunter_proof",
         "ask": "你走前头，猎物也由你挑。",
         "asks": {
           "en": "You're in front, so the quarry is your call."
@@ -68,17 +69,6 @@
             }
           }
         ]
-      },
-      "text": "在营地选定猎物",
-      "texts": {
-        "en": "Choose the quarry at camp"
-      }
-    },
-    {
-      "goal": "hunt_proof",
-      "where": "carry",
-      "params": {
-        "proof": "hunter_proof"
       },
       "text": "打赢{pick}，带回猎获证明",
       "texts": {

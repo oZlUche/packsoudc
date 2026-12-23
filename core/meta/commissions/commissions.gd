@@ -67,8 +67,8 @@ const GOALS := {
 	&"altar_visit": [CommissionStage.CARRY],     # NOTE-01：到访几座神坛，看过就算、不要求献祭（撤离才算）
 	&"choose": [CommissionStage.CAMP],     # GUILD-01：营地里从几样里挑一样（`params.options`；有写 `right` 的就只有它对，选错能重来；都没写 = 哪样都行，记下来）
 	&"visit_tracks": [CommissionStage.FIELD],     # GUILD-01：走到委托标在地图上的足迹（`params.found` = 每处看见了什么）
-	&"pick_camp": [CommissionStage.FIELD],     # GUILD-01：标出来的几处歇脚处里挑对一处（`params.spots`，`right` 的那处）
-	&"hunt_proof": [CommissionStage.CARRY],     # GUILD-01：打赢前面选定的猎物，把 `params.proof` 那件证明带回来
+	&"pick_camp": [CommissionStage.FIELD],     # GUILD-01：标出来的几处歇脚处里挑对一处（`params.spots`，`right` 的那处；`params.found` = 一起标出来的线索，看不看随玩家）
+	&"hunt_proof": [CommissionStage.CARRY],     # GUILD-01：打赢出征前选定的猎物（`params.options` 里挑），把 `params.proof` 那件证明带回来
 	&"wild_family": [CommissionStage.FIELD],     # GUILD-01：找到带崽的母兽，放走或打下来
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 }
@@ -633,42 +633,58 @@ static func words(row: Variant, key: String = "text") -> String:
 	return Names.pick((row as Dictionary).get(key + "s", {}), String((row as Dictionary).get(key, ""))) if row is Dictionary else ""
 
 
-## 现在停在「挑一样」的那一步（没停在 = null）
-static func choice_stage(book: CommissionBook, d: CommissionDef) -> CommissionStage:
-	var s := current_stage(book, d.id) if book != null and d != null else -1
-	return d.stages[s] if s >= 0 and s < d.stages.size() and d.stages[s].goal == &"choose" else null
+## 现在要在营地挑的是什么（`{"ask", "options"}`，没有 = 空）：停在 `choose` 那一步；办成了、要先认出来才领得到酬（[member CommissionDef.report]）；
+## 或者接着「打选定的猎物」（出征前挑，没出发随时改）
+static func choice_of(book: CommissionBook, d: CommissionDef) -> Dictionary:
+	if book == null or d == null:
+		return {}
+	if is_ready(book, d.id):
+		return d.report
+	var s := current_stage(book, d.id)
+	return d.stages[s].params if s >= 0 and s < d.stages.size() and d.stages[s].params.has("options") else {}
+
+
+## 这几样里有标准答案（写了 `right`）
+static func is_judged(choice: Dictionary) -> bool:
+	return (choice.get("options", []) as Array).any(func(o: Dictionary) -> bool: return bool(o.get("right", false)))
 
 
 static func option_of(d: CommissionDef, pick: String) -> Dictionary:
+	var all: Array = d.report.get("options", []).duplicate() if d != null else []
 	for st in (d.stages if d != null else [] as Array[CommissionStage]):
-		for o in st.params.get("options", []):
-			if String(o.get("id", "")) == pick:
-				return o
+		all.append_array(st.params.get("options", []))
+	for o: Dictionary in all:
+		if String(o.get("id", "")) == pick:
+			return o
 	return {}
 
 
 ## 挑 [param pick] 对不对（没写 `right` 的哪样都对）
 static func choose_check(book: CommissionBook, d: CommissionDef, pick: String) -> bool:
-	var st := choice_stage(book, d)
-	var options: Array = st.params.get("options", []) if st != null else []
-	var judged := options.any(func(o: Dictionary) -> bool: return bool(o.get("right", false)))
-	return options.any(func(o: Dictionary) -> bool: return String(o.get("id", "")) == pick and (bool(o.get("right", false)) or not judged))
+	var choice := choice_of(book, d)
+	var judged := is_judged(choice)
+	return (choice.get("options", []) as Array).any(func(o: Dictionary) -> bool: return String(o.get("id", "")) == pick and (bool(o.get("right", false)) or not judged))
 
 
-## 挑了 [param pick]：有标准答案的那一步选错了什么也不记（`wrong`），可以再选；对了记一次，最后一步就当场结案。
+## 挑了 [param pick]：有标准答案的选错了什么也不记（`wrong`），可以再选；对了就当场结案。挑猎物只记下是哪头，打赢了才算。
 ## 返回同 [method credit]，另有 `wrong`
 static func choose(meta: MetaState, d: CommissionDef, pick: String, items: ItemDatabase = null) -> Dictionary:
 	var out := {"ok": false, "step": false, "done": false, "wrong": false}
-	var st := choice_stage(meta.commissions, d) if meta != null else null
-	var options: Array = st.params.get("options", []) if st != null else []
-	var hit := options.filter(func(o: Dictionary) -> bool: return String(o.get("id", "")) == pick)
-	if hit.is_empty():
+	var options: Array = choice_of(meta.commissions, d).get("options", []) if meta != null else []
+	if not options.any(func(o: Dictionary) -> bool: return String(o.get("id", "")) == pick):
 		return out
 	if not choose_check(meta.commissions, d, pick):
 		out["wrong"] = true
 		return out
 	(meta.commissions.entries[String(d.id)] as Dictionary)["pick"] = pick
-	var got := credit(meta, d, current_stage(meta.commissions, d.id), "choose", items)
+	if is_ready(meta.commissions, d.id):
+		out.merge(claim(meta, d, items), true)
+		return out
+	var s := current_stage(meta.commissions, d.id)
+	if d.stages[s].goal != &"choose":
+		out["ok"] = true
+		return out
+	var got := credit(meta, d, s, "choose", items)
 	if bool(got.get("ready", false)):
 		meta.commissions.receipts.pop_front()     # 当场就结案，「办成了，点完成」那条不留
 		got.merge(claim(meta, d, items), true)
@@ -691,6 +707,8 @@ static func stage_text(d: CommissionDef, stage: int, pick: String = "") -> Strin
 static func claim(meta: MetaState, d: CommissionDef, items: ItemDatabase = null) -> Dictionary:
 	if meta == null or d == null or meta.commissions.state_of(d.id) != CommissionBook.READY:
 		return {"ok": false, "done": false}
+	if not d.report.is_empty() and String(meta.commissions.entry(d.id).get("pick", "")) == "":
+		return {"ok": false, "done": false}     # GUILD-01：先认出来（[method choose]）
 	return {"ok": true, "done": true, "got": _complete(meta, d, items)}
 
 

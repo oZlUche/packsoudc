@@ -657,7 +657,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
 			var need := maxi(1, d.stages[s].count) if s >= 0 and s < d.stages.size() else 1
-			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or d.stages[s].goal == &"choose" or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
+			if need > 1 or not (_finish_now(d) or (s >= 0 and s < d.stages.size() and (GO_TO.has(d.stages[s].goal) or not Commissions.choice_of(book, d).is_empty() or _goes_out(d, s)))):     # 有【完成】/【前往】的单件不再写 0 / 1
 				keys.add_child(UiTheme.make_label("%s　%s" % [UiText.t("commission.state_taken"), UiText.t("commission.progress") % [int(book.entry(d.id).get("progress", 0)), need]], 16, INK))
 			_add_action(keys, d)
 			if not Commissions.is_story(d):     # 342 B2：剧情常驻，不暂缓、不放弃；纸条全带进局，不暂缓
@@ -734,6 +734,12 @@ func _finish_now(d: CommissionDef) -> bool:
 ## 打造、种地这类在营地别处做的：【前往】那一页。在局里做的没有键，办成了才出【完成】
 func _add_action(row: Container, d: CommissionDef) -> void:
 	var book := flow.meta.commissions
+	var choice := Commissions.choice_of(book, d)
+	if not choice.is_empty():     # GUILD-01：有标准答案的叫【比对】，随你挑的叫【挑选】
+		var cb := ScrollKey.make(UiText.t("commission.compare" if Commissions.is_judged(choice) else "commission.choose"), func(): choice_requested.emit(d.id))
+		cb.name = "Choose_" + String(d.id)
+		row.add_child(cb)
+		return
 	if _finish_now(d):
 		var fb := ScrollKey.make(UiText.t("commission.finish"), func(): finish(d.id))
 		fb.name = "Finish_" + String(d.id)
@@ -747,11 +753,6 @@ func _add_action(row: Container, d: CommissionDef) -> void:
 		var rb := ScrollKey.make(UiText.t("commission.hand_over"), func(): hand_in_requested.emit(d.id))
 		rb.name = "Report_" + String(d.id)
 		row.add_child(rb)
-	elif goal == &"choose":     # GUILD-01：有标准答案的叫【比对】，随你挑的叫【挑选】
-		var judged: bool = (d.stages[s].params.get("options", []) as Array).any(func(o: Dictionary) -> bool: return bool(o.get("right", false)))
-		var cb := ScrollKey.make(UiText.t("commission.compare" if judged else "commission.choose"), func(): choice_requested.emit(d.id))
-		cb.name = "Choose_" + String(d.id)
-		row.add_child(cb)
 	elif GO_TO.has(goal):
 		var dest: StringName = GO_TO[goal]
 		var gb := ScrollKey.make(UiText.t("commission.go"), func(): facility_requested.emit(dest))
