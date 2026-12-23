@@ -425,6 +425,9 @@ const TEXT := {
 	"map.oneway_short": {"zh": "你现在的钱不够付。", "en": "You can't afford it right now."},
 	"map.oneway_go": {"zh": "继续往上", "en": "Go On"},
 	"map.oneway_stay": {"zh": "先留下", "en": "Stay"},
+	"map.glade_hunt": {"zh": "猎场", "en": "Hunting Ground"},     # MAP06-A 空地的偏向
+	"map.glade_herb": {"zh": "药圃", "en": "Herb Garden"},
+	"map.glade_camp": {"zh": "旧营", "en": "Old Camp"},
 	"map.entrust": {"zh": "托付", "en": "Entrust"},
 	"map.inspect": {"zh": "查验", "en": "Inspect"},
 	"map.deliver": {"zh": "交信", "en": "Hand over"},

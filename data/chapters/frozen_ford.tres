@@ -136,6 +136,7 @@ order = 7
 requires_unlock = &"prologue2_done"
 local_items = Array[StringName]([&"slowburn_wood", &"snow_down"])
 main_role = &"stage"
+main_successor = &"tangled_wood"
 boss_ticket = &"ticket_elite"
 map_drops = {
 "borrowed_flame": {
