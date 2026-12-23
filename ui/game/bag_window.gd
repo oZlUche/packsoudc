@@ -133,10 +133,12 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 			_refresh_favor(run))
 
 	_build_views()
-	var try_button := StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
-	try_button.toggle_mode = false
-	try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
-	views.add_child(try_button)
+	if run.progress_on(Mod09Keys.TRIAL):     # MOD-10：试算关 = 不给试算台，直接在真背包上摆
+		var try_button := StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
+		try_button.name = "TrialChip"
+		try_button.toggle_mode = false
+		try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(try_button)
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
@@ -388,6 +390,8 @@ func _open_demo(run: RunState) -> void:
 
 
 func _open_trial(run: RunState) -> void:
+	if not run.progress_on(Mod09Keys.TRIAL):
+		return
 	if panel.drag_layer().is_dragging() or run.is_over() or run.events.current_shop != null:
 		panel._hint_text(UiText.t("trial.stale"))
 		return

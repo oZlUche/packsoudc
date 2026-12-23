@@ -14,13 +14,26 @@ static func exists(path: String = DEFAULT_PATH) -> bool:
 	return AtomicFile.exists(path)
 
 
-static func write(meta: MetaState, path: String = DEFAULT_PATH) -> Error:
+## [param keep_prev]：读档用了 `.prev` 之后的保护写（[AtomicFile.write] 不轮换），写完把主档读回来逐字核对、能解析才算 OK
+static func write(meta: MetaState, path: String = DEFAULT_PATH, keep_prev: bool = false) -> Error:
 	if meta == null:
 		return ERR_INVALID_PARAMETER
 	PerfMark.begin()
-	var err := AtomicFile.write(path, to_text(meta))
+	var text := to_text(meta)
+	var err := AtomicFile.write(path, text, keep_prev)
 	PerfMark.end(PerfMark.SAVE)
+	if err == OK and keep_prev and not verified(path, text):
+		push_warning("MetaSave: %s 读回核对不上，.prev 继续留着" % path)
+		return ERR_FILE_CORRUPT
 	return err
+
+
+## 主档落了地、内容就是 [param text]、还是一个 JSON 对象
+static func verified(path: String, text: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var back := FileAccess.get_file_as_string(path)
+	return back == text and JSON.parse_string(back) is Dictionary
 
 
 static func to_text(meta: MetaState) -> String:

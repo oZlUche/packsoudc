@@ -19,9 +19,11 @@ fi
 trap 'rm -f "$ROOT/override.cfg"' EXIT     # 半路被杀也收掉，不然下一次会被上面那道检查挡住
 printf '[network]\nlimits/debugger/max_warnings_per_second=100000\nlimits/debugger/max_errors_per_second=100000\nlimits/debugger/max_chars_per_second=10000000\n' > "$ROOT/override.cfg"
 "$GODOT" --headless --path "$ROOT" --import >"$OUT.import.log" 2>&1     # 新进来的资源没导入时收集器起不来，下面会把「没收到」当成 0 条
+rm -f "$OUT"
 WARN_OUT="$OUT" WARN_PORT="$PORT" "$GODOT" --headless --path "$ROOT" --script res://tools/warnings_collector.gd >"$OUT.collector.log" 2>&1 &
 CPID=$!
-sleep 3
+for _ in $(seq 60); do [ -e "$OUT" ] && break; sleep 1; done     # 收集器一起来就建这个文件；机器忙时不止 3 秒
+sleep 1
 "$GODOT" --headless --path "$ROOT" --remote-debug "tcp://127.0.0.1:$PORT" --script res://tools/check_scripts.gd >"$OUT.client.log" 2>&1
 wait $CPID
 CSTATUS=$?
