@@ -67,6 +67,8 @@ func _open_window(host: Node, id: StringName) -> Window:
 			return P07StarRerollWindow.open(host)
 		P07PantheonGroups.SCAVENGER:
 			return P07ScavengerReturnWindow.open(host)
+	if P07PantheonMarcus.IDS.has(id):     # L1-23 马库斯两项
+		return P07PantheonMarcusOpen.open(host, id)
 	return super._open_window(host, id)
 
 

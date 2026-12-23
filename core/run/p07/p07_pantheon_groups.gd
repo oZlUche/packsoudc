@@ -9,6 +9,7 @@ extends RefCounted
 ## A2 再加五项（[constant EXTRA]，各自的演练窗按代码 SHA 引入，由分组目录窗原样打开、关掉回到目录）：
 ## 压怒 L2-04、接枝 L2-05、让手 L2-06（神明组），占星师改星 L2-07、拾荒者回头捡 L2-08（无信角色组）。
 ## 旧版马库斯（L2-09）不列（按马库斯复审）。这五项只有演练：本档出征不接，标「仅演练」。
+## P07-L1-23：角色组再并列马库斯两项（[P07PantheonMarcus]，协防与军功牌），只接上的才列。
 
 const GODS := &"gods"
 const ROLES := &"roles"
@@ -28,7 +29,7 @@ const GROUPS: Array[StringName] = [GODS, ROLES]
 ## 每一组里的项（按 [constant P07PantheonPlay.IDS] 的顺序）
 const MEMBERS := {
 	GODS: [P07PantheonPlay.EARTH, P07PantheonPlay.HUNT, P07PantheonPlay.SUN, BRUTE, NATURE, SKILL],
-	ROLES: [P07PantheonPlay.FAITHLESS, P07PantheonPlay.OPENER, STAR, SCAVENGER],
+	ROLES: [P07PantheonPlay.FAITHLESS, P07PantheonPlay.OPENER, STAR, SCAVENGER, P07PantheonMarcus.GUARD, P07PantheonMarcus.HONOR],
 }
 
 const TEXT := {
@@ -56,6 +57,8 @@ const TEXT := {
 
 
 static func tx(key: String) -> String:
+	if not TEXT.has(key) and P07PantheonMarcus.has_text(key):
+		return P07PantheonMarcus.tx(key)
 	return UiText.pick(TEXT[key], key) if TEXT.has(key) else key
 
 
@@ -72,6 +75,7 @@ static func all_rows(flow: GameFlow) -> Array[Dictionary]:
 	for id in EXTRA:
 		if extra_ready(flow, id):
 			out.append({"id": id, "name": extra_name(flow, id), "line": tx("m_" + String(id)), "tags": extra_tags(id)})
+	out.append_array(P07PantheonMarcus.rows(flow))     # L1-23 马库斯两项（接上的才有）
 	return out
 
 
