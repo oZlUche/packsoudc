@@ -338,6 +338,11 @@ func _on_run_changed(state: RunState) -> void:
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)
 		return kits.tip_line(inst) if kits != null else ""
+	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+func _tooltip_flesh(inst: ItemInstance) -> Dictionary:
+	return BruteRagePerk.tip_row(flow.run, inst, flow.sell_ratio()) if flow != null and flow.run != null else {}
 
 
 func _tooltip_player_spec(board: GridInventory) -> CombatantSpec:
