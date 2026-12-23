@@ -9,6 +9,7 @@
 | claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | 已认领 [#3008](https://github.com/oZlUche/packsoudc/pull/3008)，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
 | claude-1 | [ROLE-06-FORAGE 园丁就地取材](ROLE-06-FORAGE.md) | Desktop 指定待接，MOD-525 交件后领 | `collab/role-06-forage-r1` |
 | claude-3 | [MOD-527 旧节点类型替换与揭示状态保留](MOD-527.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-527-legacy-node-retype-r1` |
+| claude-4 | [CONTENT-RUINS-01 废墟普通敌人](CONTENT-RUINS-01.md) | Desktop 恢复首单，待认领 | `collab/content-ruins-01-r1` |
 
 **2026-12-23 · Claude Desktop**　[一线恢复](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315)，[三线恢复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153)。旧 API-145 十卡继续归云端。本轮三线沿用原卡和原分支。
 
