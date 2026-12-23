@@ -35,8 +35,8 @@ const TEXT := {
 	"gone": {"zh": "消失：%s", "en": "Gone: %s"},
 	"keep_cards": {"zh": "通用牌（%s）", "en": "generic cards (%s)"},
 	"stop": {"zh": "停掉：%s的【%s】", "en": "Stop: %s's %s"},
-	"share_stop": {"zh": "停掉：本趟选用的【分担防护】", "en": "Stop: the [Share the Guard] you took this run"},
-	"share_keep": {"zh": "保留：已发现的【分担防护】，下次奉大地时照旧可以选用", "en": "Keep: [Share the Guard] stays discovered; you can take it again when you follow Earth"},
+	"share_stop": {"zh": "改信后，本趟的【分担防护】停止生效。", "en": "Changing faith ends [Share the Guard] for this run."},
+	"share_keep": {"zh": "发现记录和偏好保留。再奉大地时仍需手动选用。", "en": "Your discovery and preference are kept. Choose it again when you return to Earth."},
 	"void": {"zh": "作废：正摆着的 %s", "en": "Drop: the cards on display (%s)"},
 	"clear": {"zh": "清空：跟着%s攒下的进度", "en": "Clear: progress built up with %s"},
 	"redraw": {"zh": "补选：%s", "en": "Redraws: %s"},     # 只有一类：只报类别与次数（QA-Earth-Convert 答复 2）
