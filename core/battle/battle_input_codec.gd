@@ -212,5 +212,8 @@ static func _garden(d: Dictionary) -> Dictionary:
 			out[key] = {}
 			for uid in d[key]:
 				var v: Variant = d[key][uid]
-				out[key][int(uid)] = (v as Array).duplicate(true) if v is Array else int(v)
+				if v is Array:
+					out[key][int(uid)] = (v as Array).duplicate(true)
+				else:
+					out[key][int(uid)] = int(v)
 	return out

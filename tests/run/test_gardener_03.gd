@@ -217,7 +217,7 @@ static func run_battle_perks(t: TestCase) -> void:
 	for lv in [1, 2, 3]:
 		var ctx := _fight({"thorn": GardenerCards.THORN_PCT[lv]}, [], 0, [_weapon(9, 8)], 100)
 		H._advance_to(ctx, 3.0)
-		t.eq(CatTest._hp(ctx, 1), 1000 * ONE - 8 * ONE * GardenerCards.THORN_PCT[lv] / 100, "荆棘%d：第一次掉 8 甲，只反击一次" % lv)
+		t.eq(CatTest._hp(ctx, 1), 1000 * ONE - roundi(8 * ONE * GardenerCards.THORN_PCT[lv] / 100.0), "荆棘%d：第一次掉 8 甲，只反击一次" % lv)
 		ctx = _fight({"prune": {7: GardenerCards.PRUNE_PCT[lv]}}, [_weapon(7, 10, 0, 2.0), _weapon(8, 10, 0, 2.0)])
 		var first := {}
 		H._advance_to(ctx, 4.5)
@@ -229,9 +229,9 @@ static func run_battle_perks(t: TestCase) -> void:
 		_near(t, first[8][0], 2.0, 0.01, "别的武器不变")
 		ctx = _fight({}, [_weapon(7, 10, 20)], 0, [], 0, GardenerCards.SIDES_PCT[lv] * 2)
 		H._advance_to(ctx, 1.0)
-		t.eq(CatTest._res(ctx, 0, BattleStats.RES_STAMINA), 100 * ONE - ONE * 20 * (100 - 2 * GardenerCards.SIDES_PCT[lv]) / 100, "配菜%d 两种水果：第一下少耗" % lv)
+		t.eq(CatTest._res(ctx, 0, BattleStats.RES_STAMINA), 100 * ONE - roundi(ONE * 20 * (100 - 2 * GardenerCards.SIDES_PCT[lv]) / 100.0), "配菜%d 两种水果：第一下少耗" % lv)
 		H._advance_to(ctx, 2.0)
-		t.eq(CatTest._res(ctx, 0, BattleStats.RES_STAMINA), 80 * ONE - ONE * 20 * (100 - 2 * GardenerCards.SIDES_PCT[lv]) / 100, "第二下照付")
+		t.eq(CatTest._res(ctx, 0, BattleStats.RES_STAMINA), 80 * ONE - roundi(ONE * 20 * (100 - 2 * GardenerCards.SIDES_PCT[lv]) / 100.0), "第二下照付")
 	var spec := CombatantSpec.new()
 	spec.garden = {"graft": {7: _row(["veg"])}, "prune": {8: 15}, "thorn": 25}
 	spec.first_cost_pct = 10
