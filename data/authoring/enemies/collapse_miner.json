@@ -1,0 +1,24 @@
+{
+  "id": "collapse_miner",
+  "display_name": "塌方矿工",
+  "display_names": {
+    "en": "Cave-in Miner"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 190,
+    "block": 2
+  },
+  "signature": [
+    "collapse_pick",
+    "iron_ore"
+  ],
+  "item_tags": [
+    "burst",
+    "mineral"
+  ],
+  "signature_only": true
+}

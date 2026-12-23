@@ -1,0 +1,50 @@
+{
+  "id": "mycelium_lash",
+  "display_name": "菌鞭",
+  "display_names": {
+    "en": "Mycelium Lash"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 3,
+  "tags": [
+    "material",
+    "nature",
+    "poison",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "wild": {
+    "base_stats": {
+      "damage": 18
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 4.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "wild_applies": [
+    {
+      "buff": "poison"
+    }
+  ]
+}

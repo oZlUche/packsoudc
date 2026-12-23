@@ -1,0 +1,47 @@
+{
+  "id": "storm_harvester",
+  "display_name": "采雷人",
+  "display_names": {
+    "en": "Storm Harvester"
+  },
+  "strength": 2,
+  "schools": [
+    "magic"
+  ],
+  "base_stats": {
+    "max_hp": 150
+  },
+  "signature": [
+    "storm_rod",
+    "knife"
+  ],
+  "item_tags": [
+    "staff",
+    "crystal",
+    "dagger",
+    "armor",
+    "remedy",
+    "food"
+  ],
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "remedy",
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "build_chance": 1.0
+  },
+  "builds": [
+    {
+      "id": "three_stones",
+      "items": [
+        "lightning_crystal_low",
+        "lightning_crystal_low",
+        "lightning_crystal_low"
+      ],
+      "note": "晶石挨着采雷杆，隔一阵放掉一颗，放完只剩匕首"
+    }
+  ]
+}

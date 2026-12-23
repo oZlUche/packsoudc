@@ -1,0 +1,25 @@
+{
+  "id": "ridge_offerings",
+  "display_name": "山径供品",
+  "entries": [
+    {
+      "item": "pine_resin",
+      "weight": 4.0
+    },
+    {
+      "item": "ironwood_branch",
+      "weight": 3.0
+    },
+    {
+      "item": "shock_sac",
+      "weight": 2.0,
+      "deep_mult": 1.5
+    },
+    {
+      "item": "thunder_plume",
+      "deep_mult": 2.0,
+      "hard_mult": 1.2,
+      "min_depth": 0.3
+    }
+  ]
+}

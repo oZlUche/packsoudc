@@ -1,0 +1,23 @@
+{
+  "id": "ram_horn",
+  "display_name": "岩羊角",
+  "display_names": {
+    "en": "Ram Horn"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10"
+  ],
+  "rarity": 2,
+  "weight": 2,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part"
+  ],
+  "material": "bone"
+}

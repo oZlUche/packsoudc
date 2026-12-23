@@ -62,6 +62,7 @@ static func run_no_random_source(t: TestCase) -> void:
 	t.eq(_pool_leaks(ids, leaky, codex), ["earth_crystal"] as Array[String], "负例：混进生成池抓得到")
 	var hits: Array[String] = []
 	_scan("res://data", ids, hits)
+	hits.assign(hits.filter(func(h: String) -> bool: return not _own_drops().has(h)))     # 幼崽、弦臂只从对应的敌人来
 	t.eq(hits, [] as Array[String], "别处没点名")
 	var loose: Array[String] = []
 	for ch: CharacterDef in GameFlow.load_characters():
@@ -73,6 +74,18 @@ static func run_no_random_source(t: TestCase) -> void:
 			if text.contains("\"%s\"" % id) and not lent.has(id):
 				loose.append("%s: %s" % [ch.id, id])
 	t.eq(loose, [] as Array[String], "角色文件只在出征借件里点名")
+
+
+## 只从对应敌人来的：PET-01 四种野兽各掉自己的幼崽、HOUR-ENEMY-01 上弦人偶的弦臂、MAP03-B 山径三种敌人、MAP04 矿井首领与事件（只许这几处点名；菌盖另有食堂的味道表）
+static func _own_drops() -> Array[String]:
+	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
+		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
+		"res://data/authoring/enemies/winding_doll.json: winding_arm",
+		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
+		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
+		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
+		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
+		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
 
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
@@ -100,11 +113,17 @@ static func _expected_no_random() -> Array[String]:
 	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
-	out.append_array(["display_case", "bag_star_ruler"])
+	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick"])
+	# 沙漏人偶身上的弦臂
+	out.append("winding_arm")
+	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
+	out.append("slit_shield")
+	# 雷鸣山径三种敌人身上的、沉根矿井首领与事件的
+	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
-	# MAP04-D 矿井特产三件 + 只从铁匠铺来的矿灯
-	out.append_array(["glowcap", "mycelium_cord", "rootsilver_ore", "miners_lamp"])
+	# MAP04-D：矿灯只从铁匠铺来
+	out.append("miners_lamp")
 	return out
 
 
@@ -134,7 +153,8 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 ## 角色文件另查（只许借件点名），这里跳过
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters"]
+## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],

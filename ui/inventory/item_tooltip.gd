@@ -39,6 +39,8 @@ static var faith_probe: Callable = Callable()
 static var player_spec_probe: Callable = Callable()
 ## 256：这一局按标签打折的重量（[member RunContext.weight_pct]）；没接 = 不打折
 static var weight_probe: Callable = Callable()
+## KIT-01：局内器具的一句（封蜡秤记下的价、「本图只有一家店」）—— `func(inst) -> String`；没接 = 不写
+static var kit_probe: Callable = Callable()
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -110,6 +112,38 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
 	if def.bag_homing:
 		out.append(UiText.t("tip.bag_homing"))     # P06-2 旅人的旧背包
+	return out
+
+
+## BAG-HAUL-01：搬货器具的规则一行；摆在棋盘上时再写这件现在减了几（器具写一共减了几，材料写被哪件减了几）
+static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
+	var out: Array[String] = []
+	if inst == null or inst.def == null:
+		return out
+	var h := inst.def.haul
+	var cut := int(h.get("cut", 0))
+	var count := maxi(1, int(h.get("count", 1)))
+	match HaulRelief.kind_of(inst.def):
+		HaulRelief.RACK:
+			var tol := int(h.get("tolerance", 0))
+			var side := UiText.t("tip.haul_even") if tol == 0 else UiText.t("tip.haul_within") % tol
+			out.append(UiText.t("tip.haul_rack") % [side, count, cut])
+		HaulRelief.STRAP:
+			out.append(UiText.t("tip.haul_strap") % [count, cut])
+		HaulRelief.RETURN:
+			out.append(UiText.t("tip.haul_return"))
+	if board == null or not board.has_item(inst.uid):
+		return out
+	var cuts := HaulRelief.cuts(board)
+	var given := 0
+	for v: Dictionary in cuts.values():
+		if int(v["by"]) == inst.uid:
+			given += int(v["cut"])
+	if given > 0:
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
+	if cuts.has(inst.uid):
+		var by := board.get_item(int(cuts[inst.uid]["by"]))
+		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_cut") % [Names.of_item(by) if by != null else "", int(cuts[inst.uid]["cut"])]))
 	return out
 
 
@@ -188,10 +222,15 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append(fx)
 		for s in bag_field_lines(def):
 			lines.append(UiText.t("tip.gap") + s)
+	lines.append_array(haul_lines(inst, board))     # BAG-HAUL-01
 	if stone_line != "":     # 419（作者 11-30）：基石给的那份加成写在正文第一行，基石的颜色
 		lines.append("[color=#%s]%s[/color]" % [EarthHeaven.ROLE_COLORS[EarthHeaven.STONE].lightened(0.45).to_html(false), stone_line])
 	if note != "":     # 报告 428 第 3 条：容器里「拾取后可与 X 合成」
 		lines.append("[color=@dim]%s[/color]" % note)
+	if kit_probe.is_valid() and inst != null:
+		var kit_line := String(kit_probe.call(inst))
+		if kit_line != "":
+			lines.append("[color=@dim]%s[/color]" % kit_line)
 	for ab in def.keepsake_abilities:     # 信物代表的能力（望远镜 → 节点浮窗）：说明留给作者，能力写成生成行
 		if UiText.TEXT.has("tip.ability_%s" % ab):
 			lines.append(UiText.t("tip.ability_%s" % ab))
@@ -372,7 +411,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), ItemWeight.of_in_scaled(inst, board, weight_probe.call() if weight_probe.is_valid() else [])]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, ItemWeight.of_in_scaled(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - int(HaulRelief.cut_of(board, inst.uid).get("cut", 0)))]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）

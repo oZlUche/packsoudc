@@ -17,7 +17,7 @@ static func run_layout(t: TestCase) -> void:
 	t.begin("150 / 166 · 布局：默认是顶端栏三个槽；字典往返一致；坏 id / 锚点 / 档位 / 偏移 / 重复都报；文件存取与重置")
 	var d := HudLayout.default_for("map")
 	t.eq(d.entries.size(), HudWidgets.KINDS.size(), "默认布局把每一种都摆上了")
-	t.eq(HudLayout.VERSION, 10, "473：布局版本 10（栏左槽按生存 | 财物排；旧的回默认）")
+	t.eq(HudLayout.VERSION, 11, "ROLE-ACTIONS-01：布局版本 11（右槽多「角色操作」；10 版照读补格，更旧的回默认）")
 	t.eq(String(d.entry_of(&"hud_bar")["anchor"]), "top", "顶端栏横在顶上")
 	t.eq(String(d.entry_of(&"countdown")["anchor"]), "bar_center", "倒计时在栏中间")
 	t.eq(String(d.entry_of(&"countdown")["tier"]), "large", "倒计时是大档")
@@ -40,7 +40,7 @@ static func run_layout(t: TestCase) -> void:
 	for e in d.entries:
 		if String(e["anchor"]) == "bar_right":
 			right_ids.append(StringName(e["id"]))
-	t.eq(right_ids, [&"replays_button", &"skills", &"dev_drawer"] as Array[StringName], "栏右槽：本局回放（472：放大镜删了）、技能、调试台箭头（235：背包并进栏的右头）")
+	t.eq(right_ids, [&"replays_button", &"role_actions", &"skills", &"dev_drawer"] as Array[StringName], "栏右槽：本局回放（472：放大镜删了）、角色操作（ROLE-ACTIONS-01）、技能、调试台箭头（235：背包并进栏的右头）")
 	# 166 补充一：主动技能对玩家藏着 —— 技能按钮的条目在（摆读数右键放得出来），默认不显示；其余右槽照常
 	t.eq(bool(d.entry_of(&"skills")["visible"]), not RunSkills.ACTIVE_HIDDEN, "技能按钮默认%s（ACTIVE_HIDDEN = %s）" % ["藏着" if RunSkills.ACTIVE_HIDDEN else "显示", RunSkills.ACTIVE_HIDDEN])
 	for id in [&"replays_button", &"dev_drawer"]:
@@ -69,7 +69,7 @@ static func run_layout(t: TestCase) -> void:
 		{"id": "commissions", "anchor": "top_left", "offset": [16, 16]}]}, gone)
 	t.check(kept != null and gone.is_empty(), "旧布局带着删掉的读数：读得进来、不报错（%s）" % "；".join(gone))
 	if kept != null:
-		t.eq(kept.entries.size(), 7, "删掉的四件不进布局（旧布局里没有的状态石板、饱腹读数、等级格、经验值条、星辰、本局回放补上，所以是七件）")
+		t.eq(kept.entries.size(), 8, "删掉的四件不进布局（旧布局里没有的状态石板、饱腹读数、等级格、经验值条、星辰、本局回放、角色操作补上，所以是八件）")
 		t.check(not kept.entry_of(&"status_slate").is_empty(), "11-27：状态石板自动补进旧布局")
 		t.eq(String(kept.entry_of(&"wallet").get("anchor", "")), "left", "别的摆法照用")
 	var old := HudLayout.from_dict({"widgets": [{"id": "wallet", "anchor": "left"}, {"id": "replays_button", "anchor": "bar_right"}]})

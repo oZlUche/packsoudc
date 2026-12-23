@@ -1,0 +1,24 @@
+{
+  "id": "slip_strap_padded",
+  "display_name": "加厚肩带",
+  "display_names": {
+    "en": "Padded Strap"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "trinket"
+  ],
+  "material": "leather",
+  "haul": {
+    "kind": "strap",
+    "cut": 2
+  }
+}
