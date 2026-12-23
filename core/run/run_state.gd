@@ -241,6 +241,8 @@ var temp_issued: Dictionary = {}
 var earth_events: Dictionary = {}
 ## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
 var earth_trial: Dictionary = {}
+## 这一局开没开拖盾预览、背包试摆（[method P07EarthTrial.set_tools]，出发时定）。空 = 两样跟着「分担防护」的状态走（拆开关之前的局）
+var earth_tools: Dictionary = {}
 ## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
 var earth_pref: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
@@ -2440,6 +2442,8 @@ func to_dict() -> Dictionary:
 		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
 	if not earth_trial.is_empty():
 		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
+	if not earth_tools.is_empty():
+		out["earth_tools"] = earth_tools.duplicate()     # 都没开的局不写键
 	if not earth_pref.is_empty():
 		out["earth_pref"] = earth_pref.duplicate(true)     # P07-1F
 	if build_sample:
@@ -2887,6 +2891,7 @@ static func from_dict(
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
 	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
+	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
