@@ -30,6 +30,8 @@ var ore_cart: int = 0
 ## 仿剑客，和它学到的那把（空 = 没得学，用自己的长剑）—— 只给战前敌情看，打的时候照编译好的道具
 var mimic := false
 var mimic_of: ItemDef = null
+## ELITE-02：收路钱的这一场多了几点护甲（-1 = 不是它），也只给战前敌情看
+var toll := -1
 
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。

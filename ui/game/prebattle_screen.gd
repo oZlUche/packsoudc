@@ -353,6 +353,7 @@ func open(payload: Dictionary) -> void:
 			_left.move_child(_four, _enemy_strip.get_index() - 1)
 	col.add_child(foot)
 	flow.run.board.changed.connect(_refresh)
+	flow.run.wallet.changed.connect(_refresh.unbind(3))     # ELITE-02：收路钱的护甲跟着现钱走
 	var belt := BeltModule.of(flow.run)
 	if belt != null:
 		belt.changed.connect(_refresh_belt)

@@ -196,7 +196,7 @@ static func vigor_of(spec: CombatantSpec) -> int:
 
 ## ELITE-01：仿剑客、司拍、拉车人，RIDGE-BOSS-02 雷羽母鹫各自那一行（别的敌人 = 空）；战前屏直接写出来，也进特殊能力签
 static func elite_intel(spec: CombatantSpec) -> String:
-	for line: String in [MimicWeapon.intel(spec), BeatClash.intel(spec), OreCarts.intel(spec), FeatherSnatch.intel(spec)]:
+	for line: String in [MimicWeapon.intel(spec), BeatClash.intel(spec), OreCarts.intel(spec), FeatherSnatch.intel(spec), TollKeeper.intel(spec)]:
 		if line != "":
 			return line
 	return ""

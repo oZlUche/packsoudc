@@ -90,6 +90,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
+		"res://data/authoring/enemies/toll_keeper.json: toll_ruler", "res://data/authoring/enemies/brazier_bearer.json: brazier_hook",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
@@ -150,6 +151,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["crab_shield", "pincer_shears", "ram_horn_bow", "struck_staff", "swift_darts", "spore_sachet", "storm_maul"])
 	# GEAR-02：渡口材料打的五件，只在铁匠铺打
 	out.append_array(["down_vest", "antler_pike", "antler_guard", "frost_wand", "ember_box"])
+	# ELITE-02：两名精英身上的
+	out.append_array(["toll_ruler", "brazier_hook"])
 	return out
 
 

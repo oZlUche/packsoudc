@@ -771,7 +771,7 @@ func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	if wallet == null or economy == null:
 		return
 	var base := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
-	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult))
+	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult)) + TollKeeper.extra_of(content)     # ELITE-02
 	var before := wallet.balance
 	var got := wallet.earn(amount, &"battle")
 	battle_paid.emit(node, {"receipt": String(last_battle.get("receipt", "")), "base": base, "merit": amount, "before": before, "got": got,
