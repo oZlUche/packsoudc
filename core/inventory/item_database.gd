@@ -23,6 +23,16 @@ func is_locked(id: StringName) -> bool:
 	return _locked.has(id)
 
 
+## KIT-01：这一局的地图让某些道具没意义（本图只有一家店时的封蜡秤）—— 由局内模块设、局终清。和 [method set_locked] 分开记，开局重设锁不会冲掉它
+var _run_hidden: Dictionary = {}
+
+
+func set_run_hidden(p_ids: Array) -> void:
+	_run_hidden.clear()
+	for id in p_ids:
+		_run_hidden[StringName(String(id))] = true
+
+
 ## 091：带解锁要求的道具（不管解没解锁）
 func gated_ids() -> Array:
 	return ids_where(func(d: ItemDef) -> bool: return d.requires_unlock != &"")
@@ -90,7 +100,7 @@ func ids(include_locked: bool = false) -> Array:
 		var d := _defs[id] as ItemDef
 		if d.is_sealed() or d.is_keepsake() or d.is_blessed() or d.is_token() or d.is_signature() or d.is_commission():     # 336：委托物只从委托发；088：特殊道具也不能生成；095：赐福版只从赐福来；175：铸牌只从铸炉来；256：随身之物只从角色来
 			continue
-		if not include_locked and (_locked.has(id) or d.is_no_random_source() or d.is_unique() or d.is_lesser() or d.is_ticket()):     # 279 / 310：不进随机来源的只从合成或打造来；281：红武与劣化版只走专属来路；图鉴（include_locked）照列
+		if not include_locked and (_locked.has(id) or _run_hidden.has(id) or d.is_no_random_source() or d.is_unique() or d.is_lesser() or d.is_ticket()):     # 279 / 310：不进随机来源的只从合成或打造来；281：红武与劣化版只走专属来路；图鉴（include_locked）照列
 			continue
 		out.append(id)
 	return out

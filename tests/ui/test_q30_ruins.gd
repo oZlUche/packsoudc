@@ -22,6 +22,7 @@ static func frame_ruins(t: TestCase, root: Window) -> void:
 
 static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -> void:
 	var f: GameFlow = game.flow
+	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子：后来才进随机池的道具先拿掉
 	if mode == "before":
 		f.meta.core_journal = CoreEncounter.merge({}, {"chapter":"free_mode","enemy":"grand_magus"})
 	if mode != "before":

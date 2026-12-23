@@ -1,0 +1,51 @@
+{
+  "id": "spore_sac",
+  "display_name": "孢子囊",
+  "display_names": {
+    "en": "Spore Sac"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "poison",
+    "beast_part"
+  ],
+  "material": "cloth",
+  "wild": {
+    "base_stats": {
+      "damage": 2
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.5
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 2.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "wild_applies": [
+    {
+      "buff": "poison"
+    }
+  ]
+}

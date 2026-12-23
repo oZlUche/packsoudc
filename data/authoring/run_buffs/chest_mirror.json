@@ -1,0 +1,25 @@
+{
+  "id": "chest_mirror",
+  "display_name": "胸前铜镜",
+  "display_names": {
+    "en": "Chest Mirror"
+  },
+  "tags": [
+    "enemy_trait"
+  ],
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_before_damage"
+      },
+      "cadence": "@always",
+      "effects": [
+        {
+          "type": "reflect_damage",
+          "percent": 0,
+          "flat": 3.0
+        }
+      ]
+    }
+  ]
+}

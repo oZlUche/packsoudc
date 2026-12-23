@@ -60,7 +60,7 @@ static func run_drops(t: TestCase) -> void:
 		if organ != &"":
 			t.check(is_equal_approx(float(def.loot_chance.get(String(organ), 0.0)), 0.3), "%s 的 %s 30%%" % [e, organ])
 		else:
-			t.eq(def.loot_chance.size(), 1, "%s 只有肉" % e)
+			t.eq(def.loot_chance.keys().filter(func(k): return not String(k).begins_with("pet_")).size(), 1, "%s 只有肉（PET-01 的幼崽另算）" % e)
 	for e in [&"flame_wolf", &"pit_viper", &"cave_bear"]:
 		var def := c.enemies.enemy(e)
 		var meat_n := 0

@@ -80,7 +80,7 @@ static func _trip(t: TestCase, f: GameFlow, c: TestSupport.Content, kit: Loadout
 
 static func run_dust_to_battle(t: TestCase) -> void:
 	t.begin("P05-7 · B11 路线 1：空仓尘制魔法杖 → 补一槽 → 带入战斗 → 撤离 → 入库 → 读档；只一件、词条照旧、无临时层、不记真料首制、账对得上")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var rec := _recipe("smith_magic_staff")
 	t.not_null(rec, "魔法杖配方在")
@@ -140,7 +140,7 @@ static func _shield(def: ItemDef, rolls: Array) -> ItemInstance:
 
 static func run_natural_process_battle(t: TestCase) -> void:
 	t.begin("P05-7 · B11 路线 2：自然掉落的盾 → 撤离入库 → 刷新留旧（锁位）→ 同位转入另一面盾的一条 → 重读 → 带它再战 → 撤离入库；来源消失，锁位与新词条跨局保持，无临时层")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var route := Loop.find_route(c, kit)
 	t.check(not route.is_empty(), "找到自然路线：%s" % [route])

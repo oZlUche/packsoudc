@@ -99,6 +99,11 @@ entries = {
 "flat": 3,
 "satiety": 0
 },
+"glowcap": {
+"category": "veg",
+"flat": 0.1,
+"satiety": 0
+},
 "golden_wheat": {
 "category": "staple",
 "flat": 4,

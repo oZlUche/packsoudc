@@ -54,6 +54,8 @@ extends Resource
 @export_group("赌徒")
 ## 猜大小猜中净赚 = 押金 × 这个数 × 猜错的机会 ÷ 猜中的机会（1.0 = 长期不赚不赔）
 @export var gambler_search_edge: float = 1.1
+## 押 1 点体力猜中得几金的底数（再乘地图规模、难度、缺体力、附近危险）
+@export var gambler_heart_coin: float = 10.0
 
 @export_group("付费撤离点")
 ## 几个中途撤离点收费（挑最深的那几个）

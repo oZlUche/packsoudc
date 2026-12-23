@@ -135,7 +135,7 @@ static func run_pipeline(t: TestCase) -> void:
 
 	var c := _content()
 	var ctx := ContentImporter.Context.new()
-	for id in c.items.ids():
+	for id in c.items.ids(true):
 		ctx.register_item(c.items.get_def(id))
 	for id in c.buffs:
 		ctx.register_run_buff(c.buffs[id])

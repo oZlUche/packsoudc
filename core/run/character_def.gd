@@ -168,6 +168,7 @@ func skill_entries() -> Array[Dictionary]:
 			&"mechanist": {"zh":"随身机关匣", "en":"Gear Case"},
 			&"scavenger": {"zh":"拆分 · 打捆", "en":"Salvage · Bundle"},
 			&"collector": {"zh":"巡展 · 闭展", "en":"Tour · Closing Sale"},
+			&"tamer": {"zh":"驯服 · 兽栏", "en":"Tame · Kennel"},
 		}.get(id, {})
 		if not label.is_empty():
 			var effect: Dictionary = {
@@ -175,8 +176,9 @@ func skill_entries() -> Array[Dictionary]:
 				&"mechanist": {"zh":"匣内右侧武器出手会带动左侧武器，分别消耗耐力。左侧武器默认不自行出手。", "en":"Right-side attacks drive the left column. Each pays its own stamina. The left column starts with automatic attacks off."},
 				&"collector": {"zh":"展示柜里的东西不能用。每到一处，按柜内总价得 4% 金币和 0.4% 经验，凑齐展览组合更多。成功撤离时柜内展品拍卖，得总价一半的营地金币；随身的钱分给收藏家一半。", "en":"Items in the display case can't be used. Each stop pays 4% of their total value in coins and 0.4% in experience, more with a full show. On a successful extraction the exhibits sell for half their value in camp coins, and the Collector takes half your purse."},
 				&"scavenger": {"zh":"在地图上拆分装备，零件落在脚下。同种白绿材料可拖叠打捆，只省格子。破袋里放材料更易搜到同种。", "en":"Salvage gear on the map. Parts drop here. Stack matching white or green materials to save space. A sample in the rag bag boosts matching finds."},
+				&"tamer": {"zh":"打赢普通或精英野兽后，可以放弃这一场的战利品，带走它的幼崽。兽栏只放宠物，栏里的宠物不计重。", "en":"After beating a normal or elite beast, give up that fight's spoils to take its cub. The kennel holds pets only, and pets inside weigh nothing."},
 			}[id]
-			var active_kind := id != &"mechanist" and id != &"collector"
+			var active_kind := not id in [&"mechanist", &"collector", &"tamer"]
 			out.append({"kind": UiText.t("log.skill_active" if active_kind else "log.skill_passive_kind"),
 				"name": UiText.pick(label), "text": UiText.pick(effect)})
 	for active in [false, true]:

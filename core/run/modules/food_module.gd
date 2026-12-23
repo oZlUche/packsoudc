@@ -90,8 +90,16 @@ func eat(inst: ItemInstance) -> Dictionary:
 		mult = bag.bag_amount_mult
 	eaten_total += 1
 	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
-	_run.board.remove(inst.uid)
 	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": mult, "fruit": is_fruit(def)}
+	var kits := KitModule.of(_run)     # KIT-01：紧挨着隔热餐套 → 正向步效多几步（拿走之前看邻格）
+	if kits != null:
+		var extra := kits.sleeve_extra(self, inst, entry)
+		if extra > 0:
+			steps += extra
+			entry["left"] = steps
+			entry["steps"] = steps
+			entry["sleeve"] = extra
+	_run.board.remove(inst.uid)
 	entries.append(entry)
 	food_changed.emit()
 	_run.refresh_encumbrance()
