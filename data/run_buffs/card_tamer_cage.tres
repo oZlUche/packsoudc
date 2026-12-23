@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_yyv6x"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qn1yh"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_3gyn5"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_rg7mh"]
+
+[resource]
+script = ExtResource("4_rg7mh")
+id = &"card_tamer_cage"
+display_name = "轻笼"
+display_names = {
+"en": "Light Crate"
+}
+tags = Array[StringName]([&"card_tamer_cage"])

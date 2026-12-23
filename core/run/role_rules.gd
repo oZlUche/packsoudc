@@ -71,6 +71,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 							spec.brutus_weight[it.uid] = ItemWeight.of_in(it, run.board)
 						if swing_layers > 0:
 							spec.brutus_swing[it.uid] = mini(swing_layers, 5) * 8
+	if run.character_id == &"tamer":
+		TamerCards.compile(run, spec)     # TAMER-02：驯兽师八张牌
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		if rank(run, "guide") > 0:

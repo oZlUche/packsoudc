@@ -37,6 +37,10 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["guardian_reserve_due"] = spec.guardian_reserve_due
 	if spec.magus_mirror:
 		out["magus"] = spec.magus_short
+	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
+		out["pet_early"] = spec.pet_early.duplicate()
+	if not spec.tamer_lead.is_empty():
+		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
 	if not spec.clock_vent_valves.is_empty():
 		out["clock_vent_valves"] = spec.clock_vent_valves.duplicate()
 		if spec.clock_vent_vented:
@@ -53,6 +57,12 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.meal_regen_hp_pct = float(d.get("meal_regen_hp_pct", 0.0))
 	spec.taken_pct = float(d.get("taken_pct", 0.0))     # 395
 	spec.guardian_reserve = int(d.get("guardian_reserve", 0))
+	var early: Dictionary = d.get("pet_early", {})
+	for k in early:
+		spec.pet_early[int(k)] = int(early[k])
+	var lead: Dictionary = d.get("tamer_lead", {})
+	if not lead.is_empty():
+		spec.tamer_lead = {"uid": int(lead.get("uid", 0)), "pets": (lead.get("pets", []) as Array).map(func(u: Variant) -> int: return int(u))}
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
 	if d.get("magus") is bool:
 		spec.magus_mirror = true

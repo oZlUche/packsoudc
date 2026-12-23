@@ -1993,6 +1993,16 @@ const TEXT := {
 	"trig.self_fired": {"zh": "出手时", "en": "When this item activates"},
 	"loot.tame": {"zh": "带走%s", "en": "Take the %s"},     # ROLE-TAMER-01
 	"loot.tame_tip": {"zh": "放弃这一场的全部战利品，带走这只幼崽", "en": "Give up all spoils from this fight and take the cub"},
+	# TAMER-02：驯兽师的牌在选牌页写现在的收益
+	"tamer.now_litter": {"zh": "现在互相占住的宠物：%d 只。", "en": "Pets pairing each other now: %d."},
+	"tamer.now_whistle": {"zh": "现在提前 %.1f 秒。", "en": "Now %.1f s earlier."},
+	"tamer.now_fed": {"zh": "本趟已带走 %d 只，现在加 %d%%。", "en": "Cubs taken this run: %d, now +%d%%."},
+	"tamer.now_cage": {"zh": "现在兽栏外有 %d 只宠物。", "en": "Pets outside the kennel now: %d."},
+	"tamer.now_lead": {"zh": "现在的头狼：%s。", "en": "Leader now: %s."},
+	"tamer.now_lead_none": {"zh": "现在不到两只宠物，没有头狼。", "en": "Fewer than two pets now: no leader."},
+	"tamer.now_lone_on": {"zh": "现在棋盘上只有一只宠物，生效。", "en": "One pet on the board now: active."},
+	"tamer.now_lone_off": {"zh": "现在棋盘上有 %d 只宠物，不生效。", "en": "%d pets on the board now: inactive."},
+	"tamer.now_mixed": {"zh": "现在伙伴格上的武器：%d 件。", "en": "Weapons on partner cells now: %d."},
 	"trig.partner_fired": {"zh": "伙伴出手时", "en": "When its partner activates"},     # PET-01
 	"trig.opp_fired": {"zh": "对手出手时", "en": "When any opposing item activates"},
 	"trig.opp_tag_fired": {"zh": "对手的%s出手时", "en": "When any opposing %s activates"},
