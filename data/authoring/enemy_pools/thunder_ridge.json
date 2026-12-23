@@ -1,0 +1,144 @@
+{
+  "id": "thunder_ridge",
+  "display_name": "雷鸣山径池",
+  "entries": [
+    {
+      "enemy": "tusk_boar",
+      "weight": 1.2
+    },
+    {
+      "enemy": "static_wisp"
+    },
+    {
+      "enemy": "thunder_vulture"
+    },
+    {
+      "enemy": "lightning_spirit",
+      "min_danger": 1
+    },
+    {
+      "enemy": "frost_mane",
+      "weight": 0.8,
+      "min_danger": 1
+    },
+    {
+      "enemy": "cave_bear",
+      "weight": 0.8,
+      "min_danger": 1
+    },
+    {
+      "enemy": "glacier_giant",
+      "node_types": [
+        "elite"
+      ]
+    },
+    {
+      "enemy": "storm_giant",
+      "node_types": [
+        "elite",
+        "core"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "board": [
+        5,
+        3
+      ],
+      "stat_scale": {
+        "max_hp": 1.15
+      },
+      "rarity_cap": 1,
+      "weapon_rarity_cap": 0,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 1,
+      "item_count": [
+        3,
+        4
+      ],
+      "board": [
+        6,
+        4
+      ],
+      "stat_scale": {
+        "max_hp": 1.5
+      },
+      "bag_count": [
+        2,
+        2
+      ],
+      "rarity_cap": 2,
+      "weapon_rarity_cap": 1,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 2,
+      "item_count": [
+        4,
+        6
+      ],
+      "board": [
+        6,
+        5
+      ],
+      "stat_scale": {
+        "max_hp": 1.9,
+        "block": 1.25
+      },
+      "bag_count": [
+        2,
+        3
+      ],
+      "weapon_rarity_cap": 2,
+      "weapon_no_true_damage": true
+    },
+    {
+      "strength": 3,
+      "item_count": [
+        6,
+        8
+      ],
+      "board": [
+        8,
+        6
+      ],
+      "stat_scale": {
+        "max_hp": 2.4,
+        "block": 1.75
+      },
+      "bag_count": [
+        3,
+        4
+      ],
+      "weapon_rarity_cap": 3
+    }
+  ],
+  "strength_rule": {
+    "type_bonus": {
+      "elite": 1,
+      "core": 1
+    },
+    "by_scale": {
+      "large": 1
+    },
+    "steps_per_tier": 10,
+    "searches_per_tier": 4
+  },
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "shield",
+      "remedy",
+      "food",
+      "part"
+    ]
+  },
+  "combat_types": [
+    "battle",
+    "elite",
+    "core"
+  ]
+}

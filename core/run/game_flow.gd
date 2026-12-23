@@ -227,6 +227,7 @@ func use_slot(n: int) -> void:
 	_open_legacy_slice()
 	_migrate_tutorial_ledger()
 	_migrate_pantheon()
+	_backfill_main_successors()
 	derive_techs()
 	_reset_run()
 	if settings != null and settings.save_slot != n:
@@ -364,6 +365,24 @@ func _migrate_pantheon() -> void:
 		Pantheon.migrate_temples(meta)
 		dirty = true
 	if dirty and writable():
+		save_meta()
+
+
+## MAP03-A：已经首胜过的正式主图，后继却还没开的（后继是后来才加的，如沙漏 → 雷鸣山径），读档时补开。
+## 只在真正补开的那一次记进「新地图」提示，之后已开就不再动；不补券、不补首杀
+func _backfill_main_successors() -> void:
+	if meta == null:
+		return
+	var granted := false
+	for id in meta.core_clears:
+		var ch := chapter_of(StringName(id))
+		if ch == null or ch.main_successor == &"" or chapter_of(ch.main_successor) == null:
+			continue
+		if meta.grant_unlock(StringName("main:" + String(ch.main_successor))):
+			if not meta.pending_maps.has(ch.main_successor):
+				meta.pending_maps.append(ch.main_successor)
+			granted = true
+	if granted and writable():
 		save_meta()
 
 
