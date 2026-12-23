@@ -18,7 +18,7 @@ display_names = {
 "en": "Frost Crown"
 }
 strength = 3
-schools = Array[StringName]([&"burst"])
+schools = Array[StringName]([&"crystal"])
 base_stats = {
 "block": 2.29,
 "max_hp": 225

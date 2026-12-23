@@ -19,11 +19,11 @@
     },
     {
       "enemy": "frost_mane",
-      "min_danger": 1,
       "node_types": [
         "battle",
         "elite"
-      ]
+      ],
+      "min_danger": 1
     },
     {
       "enemy": "glacier_giant",

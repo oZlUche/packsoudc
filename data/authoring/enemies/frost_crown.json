@@ -6,7 +6,7 @@
   },
   "strength": 3,
   "schools": [
-    "burst"
+    "crystal"
   ],
   "base_stats": {
     "max_hp": 225,
@@ -29,6 +29,6 @@
   ],
   "species": "elemental",
   "bagless": true,
-  "signature_only": true,
-  "element_body": "ice"
+  "element_body": "ice",
+  "signature_only": true
 }

@@ -4,7 +4,7 @@ class_name ElkAntler
 extends RefCounted
 
 const EFFECT := &"elk_antler"
-const STUCK := 3 * StatMath.ONE / 2
+const STUCK := 3 * StatMath.ONE >> 1
 const MAX_STUCK := 4
 
 var antler_uid := -1

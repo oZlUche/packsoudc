@@ -170,6 +170,7 @@ static func run_boss_numbers(t: TestCase) -> void:
 		var dmg := {}
 		for it: CompiledItem in spec.items:
 			dmg[String(it.def_id)] = StatMath.to_float(it.stats.total_of(BattleStats.DAMAGE)) if it.stats != null else 0.0
+		t.eq(dmg, {"elk_king_antler": 38.0, "elk_king_hoof": 12.0} if want == &"white_elk" else {"crown_icicle": 22.0}, "天生武器伤害")
 		if want == &"white_elk":
 			t.check(absf(hp - 600.0) <= 30.0, "鹿王生命 %s" % hp)
 			t.check(absf(block - 2.0) <= 0.5, "鹿王格挡 %s" % block)

@@ -10,7 +10,6 @@
       "type": "TowerMapConfig",
       "base_width": 9,
       "one_way": false,
-      "erosion_reversed": false,
       "danger_by_row": [
         0,
         0,
