@@ -80,6 +80,72 @@
       ]
     }
   ],
+  "gift_rows": [
+    {
+      "id": "old_claim",
+      "name": "旧矿标",
+      "names": {
+        "en": "Old Claim Marker"
+      },
+      "weights": [
+        45,
+        35,
+        25
+      ],
+      "items": {
+        "copper_ore": 4,
+        "flint": 2
+      }
+    },
+    {
+      "id": "survey_samples",
+      "name": "测绘样本",
+      "names": {
+        "en": "Survey Samples"
+      },
+      "weights": [
+        35,
+        30,
+        25
+      ],
+      "items": {
+        "dense_basalt": 1,
+        "iron_ore": 2
+      }
+    },
+    {
+      "id": "salt_rubbing",
+      "name": "盐脉拓片",
+      "names": {
+        "en": "Salt Vein Rubbing"
+      },
+      "weights": [
+        20,
+        25,
+        30
+      ],
+      "items": {
+        "raw_salt": 4,
+        "iron_ore": 2
+      }
+    },
+    {
+      "id": "silver_report",
+      "name": "银脉报告",
+      "names": {
+        "en": "Silver Vein Report"
+      },
+      "weights": [
+        0,
+        10,
+        20
+      ],
+      "items": {
+        "silver_ore": 2,
+        "copper_ore": 2
+      }
+    }
+  ],
   "facilities": {
     "bias": "cartographers_redraw"
   },

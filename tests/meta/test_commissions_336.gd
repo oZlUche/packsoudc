@@ -124,17 +124,19 @@ static func run_gifts(t: TestCase) -> void:
 	var m := _meta()
 	var f := Commissions.faction(&"legion")
 	t.eq(Commissions.gift_every(f), 25, "后勤部队每 25 一份")
-	t.check(Commissions.factions().all(func(x: FactionDef) -> bool: return x.gift_every == (0 if x.id == &"pantheon" else 25)), "各方都写 25（450：万神院 0，先不设赠礼）")
+	t.check(Commissions.factions().all(func(x: FactionDef) -> bool: return x.gift_every == 25), "各方都写 25（GIFT-01：万神院也有了）")
 	t.eq(Commissions.gifts_due(m, f), 0, "0 声望：没有")
 	m.commissions.rep["legion"] = 60
 	t.eq(Commissions.gifts_due(m, f), 2, "60：两份")
 	t.eq(Commissions.rep_to_next_gift(m, f), 15, "下一份还差 15")
 	var funds := m.funds
-	var got := Commissions.claim_gift(m, f)
+	var db := ItemDatabase.new()
+	db.load_dir()
+	var got := Commissions.claim_gift(m, f, db)
 	t.check(bool(got["ok"]) and Commissions.gifts_due(m, f) == 1, "领一份，剩一份")
 	t.eq(m.funds - funds, int(got["funds"]), "给的钱进了账")
-	Commissions.claim_gift(m, f)
-	t.check(not bool(Commissions.claim_gift(m, f)["ok"]) and Commissions.gifts_due(m, f) == 0, "领完了再点不给")
+	Commissions.claim_gift(m, f, db)
+	t.check(not bool(Commissions.claim_gift(m, f, db)["ok"]) and Commissions.gifts_due(m, f) == 0, "领完了再点不给")
 	m.commissions.rep["legion"] = 75
 	t.eq(Commissions.gifts_due(m, f), 1, "再攒到 75：又一份（领过的照算）")
 	var back := CommissionBook.from_dict(m.commissions.to_dict())
@@ -211,9 +213,10 @@ static func run_tag_gifts_450(t: TestCase) -> void:
 	var sp: Dictionary = Commissions.faction(&"society").gift_pool[0]
 	t.check(Commissions.gift_odds(sp, 25, db)[4] < Commissions.gift_odds(sp, 200, db)[4], "协会：声望越高魔晶核越容易出")
 	var pan := Commissions.faction(&"pantheon")
-	t.check(Commissions.gift_every(pan) == 0 and pan.gift_pool.is_empty(), "万神院先不设赠礼")
+	t.check(pan.gift_pool.is_empty(), "万神院没有旧表（GIFT-01 起只走新表）")
 	var m := _meta()
 	m.commissions.rep["growers"] = 50
+	m.commissions.gifts_old["growers"] = 50     # GIFT-01：旧表只管换表前欠的
 	var got := Commissions.claim_gift(m, gr, db, rng)
 	var n := 0
 	for k in got["got"]:

@@ -1109,6 +1109,22 @@ static func import_faction(data: Dictionary, ctx: Context, report: ImportReport)
 			report.error("gift_pool[%d]" % i, "要写 funds、item 或 tag")
 		elif gid != &"" and not ctx.items.is_empty() and not ctx.items.has(gid):
 			report.error("gift_pool[%d].item" % i, "找不到道具 '%s'" % gid)
+	for i in def.gift_rows.size():     # GIFT-01：回礼新表 —— 三列权重、给的东西都认得、抽得出那么多种
+		var row := def.gift_rows[i]
+		var at := "gift_rows[%d]" % i
+		var ws: Variant = row.get("weights", null)
+		if not (ws is Array and (ws as Array).size() == FactionGifts.BAND_FROM.size() and (ws as Array).all(func(x: Variant) -> bool: return (x is int or x is float) and float(x) >= 0.0)):
+			report.error(at + ".weights", "要写三个非负的数")
+		if String(row.get("id", "")) == "" or String(row.get("name", "")) == "":
+			report.error(at, "要写 id 和 name")
+		var from: Array = row.get("from", [])
+		if int(row.get("pick", 0)) > from.size() or (int(row.get("pick", 0)) <= 0 and not from.is_empty()):
+			report.error(at + ".pick", "要在 1 到 from 的种数之间")
+		if (row.get("items", {}) as Dictionary).is_empty() and from.is_empty() and int(row.get("funds", 0)) <= 0:
+			report.error(at, "要写 items、from 或 funds")
+		for id in (row.get("items", {}) as Dictionary).keys() + from:
+			if not ctx.items.is_empty() and not ctx.items.has(StringName(String(id))):
+				report.error(at, "找不到道具 '%s'" % id)
 	for k in def.facilities:
 		if not Commissions.opens_known(StringName(String(k))):
 			report.error("facilities", "不认识的设施 '%s'（只认 %s）" % [k, ", ".join(Commissions.FACILITIES + Commissions.FEATURES)])

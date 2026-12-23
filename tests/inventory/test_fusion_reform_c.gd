@@ -209,6 +209,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	# MAP05-E：首领各掉一件
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
+	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],

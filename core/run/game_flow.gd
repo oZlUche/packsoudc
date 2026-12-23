@@ -418,6 +418,8 @@ func _migrate_pantheon() -> void:
 	if meta.flag(Pantheon.TEMPLES_MIGRATED) == 0:     # 396：节点开神那一版能选的神算解锁了
 		Pantheon.migrate_temples(meta)
 		dirty = true
+	if FactionGifts.sync(meta, items):     # GIFT-01：换表前的档 —— 万神院按现有声望一次补齐
+		dirty = true
 	if dirty and writable():
 		save_meta()
 
