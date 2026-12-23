@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_b6ah6"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_pcneh"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="3_x0ny5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_4tn7v"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_ta67n"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_wfclg"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="7_756c5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="8_f40f0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="9_e0n85"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_uey6a"]
+
+[sub_resource type="Resource" id="Resource_316or"]
+script = ExtResource("3_x0ny5")
+
+[sub_resource type="Resource" id="Resource_0t2ua"]
+script = ExtResource("4_4tn7v")
+item = &"rootsilver_ore"
+
+[sub_resource type="Resource" id="Resource_7kxtb"]
+script = ExtResource("5_ta67n")
+text = "头顶落了一阵碎石，你护着脑袋把矿撬了出来。"
+texts = {
+"en": "Grit rains down from above. You shield your head and pry the ore loose."
+}
+
+[sub_resource type="Resource" id="Resource_3obhn"]
+script = ExtResource("7_756c5")
+
+[sub_resource type="Resource" id="Resource_0ysy4"]
+script = ExtResource("1_b6ah6")
+label = "爬进去挖（体力 −{spend_vitality_amount}，{item:rootsilver_ore} ×{give_item_count}）"
+labels = {
+"en": "Crawl in and dig (Vitality −{spend_vitality_amount}, {item:rootsilver_ore} ×{give_item_count})"
+}
+requires = Array[ExtResource("6_wfclg")]([SubResource("Resource_3obhn")])
+outcomes = Array[ExtResource("2_pcneh")]([SubResource("Resource_316or"), SubResource("Resource_0t2ua"), SubResource("Resource_7kxtb")])
+
+[sub_resource type="Resource" id="Resource_waick"]
+script = ExtResource("8_f40f0")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_476d6"]
+script = ExtResource("9_e0n85")
+pool = &"worked_wood"
+count = 2
+
+[sub_resource type="Resource" id="Resource_uuxkt"]
+script = ExtResource("5_ta67n")
+text = "最后一根支柱拆下来时，里头塌了个严实。拆下来的木头倒是挺干的。"
+texts = {
+"en": "As the last prop comes out, the inside caves in for good. The timber you pulled is dry, at least."
+}
+
+[sub_resource type="Resource" id="Resource_5r3wc"]
+script = ExtResource("1_b6ah6")
+label = "拆下松掉的支柱（倒计时 −{pass_time_actions}，木材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Pull out the loose props (Countdown −{pass_time_actions}, timber ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_pcneh")]([SubResource("Resource_waick"), SubResource("Resource_476d6"), SubResource("Resource_uuxkt")])
+
+[sub_resource type="Resource" id="Resource_w8tad"]
+script = ExtResource("1_b6ah6")
+label = "不进去"
+labels = {
+"en": "Stay out"
+}
+
+[resource]
+script = ExtResource("10_uey6a")
+id = &"event_mine_collapse"
+title = "塌了一半的巷道"
+titles = {
+"en": "The Half-Collapsed Drift"
+}
+text = "支柱歪着，还撑得住一个人。里头有矿，外头有木头，拿了木头，里头就别想了。"
+texts = {
+"en": "The props lean, but they'll still hold one person. There's ore inside and timber outside. Take the timber, and you can forget about the inside."
+}
+options = Array[ExtResource("1_b6ah6")]([SubResource("Resource_0ysy4"), SubResource("Resource_5r3wc"), SubResource("Resource_w8tad")])

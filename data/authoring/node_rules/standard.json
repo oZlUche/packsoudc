@@ -189,7 +189,10 @@
     "event_clock_pinned": 1,
     "event_clock_vendor": 1,
     "event_clock_lockers": 1,
-    "event_clock_windup": 1
+    "event_clock_windup": 1,
+    "event_mine_scale": 1,
+    "event_mine_collapse": 1,
+    "event_mine_gallery": 1
   },
   "search_kinds": {
     "mine": {

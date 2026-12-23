@@ -1,0 +1,76 @@
+{
+  "id": "event_mine_scale",
+  "title": "过磅房",
+  "titles": {
+    "en": "The Weighing House"
+  },
+  "text": "磅秤上积了一层灰。记账本翻在最后一页，写着：「今日无人上来。照常发工钱。」钱还压在本子底下。",
+  "texts": {
+    "en": "The scale is under a layer of dust. The ledger lies open to its last page: “No one came up today. Pay wages as usual.” The money is still pinned under the book."
+  },
+  "options": [
+    {
+      "label": "把{item:iron_ore}放上去，按规矩领钱（交出 ×{lose_item_count}，+{change_money_amount}）",
+      "labels": {
+        "en": "Put {item:iron_ore} on the scale and draw the wage by the rules (hand over ×{lose_item_count}, +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "iron_ore",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "iron_ore"
+        },
+        {
+          "type": "change_money",
+          "amount": 45
+        },
+        {
+          "type": "say",
+          "text": "秤杆抬了一下又落稳。你照账本上的价数出工钱，把矿石留在秤上。",
+          "texts": {
+            "en": "The beam lifts, then settles. You count out the wage at the ledger's rate and leave the ore on the scale."
+          }
+        }
+      ]
+    },
+    {
+      "label": "直接拿走工钱（地板塌了一块：体力 −{spend_vitality_amount}，+{change_money_amount}）",
+      "labels": {
+        "en": "Just take the wages (the floor gives way: Vitality −{spend_vitality_amount}, +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "change_money",
+          "amount": 25
+        },
+        {
+          "type": "say",
+          "text": "你伸手去够账本，脚下的木板塌了一块。钱拿到了，腿也撞青了。",
+          "texts": {
+            "en": "As you reach for the ledger, a board gives way under your foot. You get the money, and a bruised leg with it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "合上账本，离开",
+      "labels": {
+        "en": "Close the ledger and leave"
+      }
+    }
+  ]
+}
