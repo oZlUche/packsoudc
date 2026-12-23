@@ -9,7 +9,8 @@
 [sub_resource type="Resource" id="Resource_j30hh"]
 script = ExtResource("2_3i7eg")
 values = {
-"times": 2
+"damage": 140,
+"every": 4
 }
 
 [resource]
