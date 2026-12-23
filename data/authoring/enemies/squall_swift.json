@@ -32,5 +32,8 @@
   ],
   "species": "beast",
   "bagless": true,
+  "loot_chance": {
+    "pet_swift_chick": 0.05
+  },
   "signature_only": true
 }

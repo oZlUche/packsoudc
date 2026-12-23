@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_flip",
+  "display_name": "临场反押",
+  "display_names": {
+    "en": "Switch Sides"
+  },
+  "tags": [
+    "card_gambler_flip"
+  ]
+}

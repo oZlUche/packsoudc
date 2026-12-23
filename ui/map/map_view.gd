@@ -1084,6 +1084,12 @@ var bet_goal: Dictionary = {}:
 			bet_goal = value
 			queue_redraw()
 var star_forecast: Dictionary = {}
+## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
+var kit_marks: Dictionary = {}:
+	set(value):
+		if value != kit_marks:
+			kit_marks = value
+			queue_redraw()
 var race_run: WeakRef
 var caravan_clock: ActionClock
 
@@ -1168,6 +1174,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if int(bet_goal.get("id", -1)) == n.id:
 		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
+	if kit_marks.has(n.id):
+		_tag_queue.append([String(kit_marks[n.id]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if store_labels.has(n.id):
 		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:

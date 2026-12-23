@@ -113,14 +113,25 @@ static func _fits(run: RunState, id: int, by_id: Dictionary, used: Array) -> boo
 
 ## 桌上那一手还剩几步（真实走过的路，免费的一步也算；原地等待不算）
 static func left(run: RunState, h: Dictionary) -> int:
-	return maxi(0, int(h["limit"]) - (run.travel.distance - int(h["start"])))
+	return maxi(0, -over(run, h))
+
+
+## 走超了几步；0 = 正好用完，负数 = 还剩
+static func over(run: RunState, h: Dictionary) -> int:
+	return run.travel.distance - int(h["start"]) - int(h["limit"])
+
+
+## [param id] 就在脚下这个点隔壁，也还来得及走过去
+static func one_off(run: RunState, id: int) -> bool:
+	var row: Array = walks(run, run.travel.current_id).get(id, [])
+	return not row.is_empty() and int(row[0]) == 1 and _in_time(run, int(row[1]))
 
 
 ## 走完一步怎么算：到了 = won，步数用完 = lost，路没了（不是自己走进死路）= tied；还没分出来 = 空。
 ## [param arrived] = false：这一步没进得去（被猎手赶了回来）。传送过去不算走到
 static func judge(run: RunState, h: Dictionary, intent: MoveIntent, arrived: bool) -> String:
 	var target := int(h["target"])
-	if arrived and intent.to_id == target and intent.kind == MoveIntent.STEP:
+	if arrived and over(run, h) <= 0 and intent.to_id == target and intent.kind == MoveIntent.STEP:
 		return "won"
 	if left(run, h) <= 0:
 		return "lost"

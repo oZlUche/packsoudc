@@ -41,6 +41,9 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var layers := lv.count_of(&"card_marcus_armor")
 			if layers > 0:
 				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
+			MarcusAward.compile(run, spec)     # MARCUS-03：旗手、论功行赏留勋、纵横战阵、各尽其才、军械保养
+			MarcusShieldArray.apply(run.board, spec, {"discipline": rank(run, "discipline"), "rearguard": rank(run, "rearguard"),
+				"cover": rank(run, "cover"), "line": rank(run, "line"), "array": rank(run, "array"), "wall": rank(run, "wall")})     # MARCUS-02 盾阵
 	if run.character_id == &"brutus":
 		preload("res://core/run/brutus_road.gd").compile(run, spec)
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += preload("res://core/run/brutus_road.gd").load_armor(run)
@@ -77,6 +80,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 		preload("res://core/run/roles/collector_wealth.gd").compile(run, spec)     # COLLECTOR-05 持金流
 	if run.character_id == &"tamer":
 		TamerCards.compile(run, spec)     # TAMER-02：驯兽师八张牌
+	if run.character_id == &"gambler":
+		preload("res://core/run/roles/gambler_cards.gd").compile(run, spec)
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		if rank(run, "guide") > 0:

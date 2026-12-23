@@ -1,0 +1,32 @@
+{
+  "id": "event_ford_line_hook",
+  "title": "冰窟窿边的钓线",
+  "titles": {
+    "en": "The Line by the Ice Hole"
+  },
+  "text": "线那头是一只大铁钩，磨得发亮。",
+  "texts": {
+    "en": "On the end is a big iron hook, worn bright."
+  },
+  "options": [
+    {
+      "label": "把铁钩换成钱（+{change_money_amount}）",
+      "labels": {
+        "en": "Trade the hook for coin (+{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": 20
+        },
+        {
+          "type": "say",
+          "text": "铁还是值几个钱的。",
+          "texts": {
+            "en": "Iron is still worth something."
+          }
+        }
+      ]
+    }
+  ]
+}

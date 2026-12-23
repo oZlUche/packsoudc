@@ -1,0 +1,25 @@
+{
+  "id": "white_antler",
+  "display_name": "白鹿角",
+  "display_names": {
+    "en": "White Antler"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10"
+  ],
+  "rarity": 3,
+  "value": 320,
+  "weight": 6,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part",
+    "no_random_source"
+  ],
+  "material": "bone"
+}
