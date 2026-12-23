@@ -3786,15 +3786,20 @@ func _drop_run(next: RunState) -> void:
 
 
 ## 435（作者 12-05）：这一场我方的伤害统计追加进存档位目录下这一局的文件（[DamageStatsLog]）。没有存档位（测试、沙盒）不写
-func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) -> void:
+const STATS_TAG := ":stats"     # MOD-186：场次收据后缀（统计、回放分开去重，开关互不牵连）
+const REPLAY_TAG := ":replay"
+
+
+## MOD-186：返回写成没有（写成才记收据）
+func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) -> bool:
 	if slots == null or state == null or r == null:
-		return
+		return false
 	var ev := state.events
 	var info := {"when": Time.get_datetime_string_from_system(false, true), "node": str(node.id) if node != null else "",
 		"type": String(ev.last_battle.get("type", "")), "enemy": String((ev.last_battle.get("content", {}) as Dictionary).get("enemy", "")),
 		"won": won, "chapter": String(state.chapter.id) if state.chapter != null else ""}
 	var path := DamageStatsLog.path_of("%s/%d" % [slots.root, slot], state.run_id)
-	DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
+	return DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
 
 
 ## 472（作者 12-12）：这一场的回放存进这一局的回放簿（[RunReplays]；跳过回放也写）。这一局的头一场顺手清掉这个存档位上别的局
@@ -3948,14 +3953,17 @@ func _adopt(state: RunState) -> void:
 			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
-		# MOD-10：同一场（事件号）回放与统计只写一次；关着的那项不写，重开不补
+		# MOD-10 / MOD-186：同一场（持久场次序号，不按步数）回放与统计各自只写一次；关着的那项不写；
+		# 写成才记收据，写失败的那项同一结果重报时补写，写过的不再写
 		var replay_path := ""
-		var prog_ev := Mod09Ledger.battle_id(state.run_id, state.travel.history.size() if state.travel != null else 0) + ":" + str(ev.last_battle.get("battle_id", ""))
-		if state.mod09_ledger.claim(prog_ev):
-			if settle_runs(Mod10Settle.DAMAGE_STATS):
-				_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
-			if settle_runs(Mod10Settle.REPLAY):
-				replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
+		var b_key := String(state.battle_seq(node, r, won)["key"])
+		if settle_runs(Mod10Settle.DAMAGE_STATS) and not state.mod09_ledger.has(b_key + STATS_TAG):
+			if _record_damage(state, node, r, won):     # 435：伤害统计写进这一局的文件（跳过回放也写）
+				state.mod09_ledger.claim(b_key + STATS_TAG)
+		if settle_runs(Mod10Settle.REPLAY) and not state.mod09_ledger.has(b_key + REPLAY_TAG):
+			replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
+			if replay_path != "":
+				state.mod09_ledger.claim(b_key + REPLAY_TAG)
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and (settings.earth_battle_facts or not state.earth_trial.is_empty()) else []     # P07-1D：分担防护靠这份记录认出首次发现，战后不写也要记
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		if settings == null or not settings.earth_battle_facts:
