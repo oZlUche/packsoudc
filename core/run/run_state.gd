@@ -1180,6 +1180,9 @@ func compile_player(preview := false) -> CombatantSpec:
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
+	var opener := P07AndreusFeintRun.rule(self)     # P07-L1-09：安德烈乌斯先手准备（明确无信、拿着 01P1 才有）
+	if opener != null:
+		spec.set_rules.append(opener)
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
 	return spec
 
@@ -2041,6 +2044,7 @@ func _wire_events() -> void:
 	_ensure_skills()
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
 		P07AndreusRushRun.before_battle(self, me, enemy, _type, events.fight_node if events != null else null)     # P07-L1-08：暗记 / 抢先在偷袭旗之前接手
+		P07AndreusFeintRun.before_battle(self, me)     # P07-L1-09：假退（放弃偷袭，扣住一件到敌人首击或第 3 秒）
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
 			preload("res://core/run/brutus_road.gd").consume(self)

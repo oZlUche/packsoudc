@@ -2621,6 +2621,21 @@ func ambush_battle() -> String:
 	return "" if start_battle() else UiText.t("pre.no_battle")
 
 
+## P07-L1-09 A2：战前屏「假退」确认：开战前再核一次（牌、普通战斗、选的那件现在还行不行），放弃这一场偷袭直接开战
+## （不扣偷袭次数，没次数也能用）。返回空串 = 打了；否则是原因，什么都不动
+func feint_battle(uid: int) -> String:
+	if run == null or run.events == null or run.events.pending_battle.is_empty():
+		return UiText.t("pre.no_battle")
+	var why := P07AndreusFeintRun.why_text(P07AndreusFeintRun.feint_plan(run, uid))
+	if why != "":
+		return why
+	P07AndreusFeintRun.arm(run, uid)
+	if start_battle():
+		return ""
+	P07AndreusFeintRun.disarm(run)
+	return UiText.t("pre.no_battle")
+
+
 ## P07-L1-08 A2：战前屏「抢先一步」确认：开战前再核一次（牌、这一场、偷袭次数、选的那件现在还行不行），
 ## 用掉一次偷袭、定下这一场抢先的那件，然后照「开战」那条路打。返回空串 = 打了；否则是原因，什么都不动
 func rush_battle(uid: int) -> String:

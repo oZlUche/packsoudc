@@ -215,6 +215,9 @@ class _Narration:
 				elif P07AndreusRushRunText.handles(e.payload):     # P07-L1-08 A2：安德烈乌斯抢先一步（哪件提前到几秒 / 没生效的原因）
 					var rush_side := e.side
 					_alone(i, e, P07AndreusRushRunText.log_text(e.payload, func(uid: int) -> String: return _item(rush_side, uid, -1)))
+				elif P07AndreusFeintRunText.handles(e.payload):     # P07-L1-09：安德烈乌斯先手准备（加了多少 / 中断原因 / 用完 / 退回）
+					var prep_side := e.side
+					_alone(i, e, P07AndreusFeintRunText.log_text(e.payload, func(uid: int) -> String: return _item(prep_side, uid, -1)))
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
