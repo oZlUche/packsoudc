@@ -136,6 +136,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["slowburn_wood", "snow_down"])
 	# MAP04-D：矿灯只从铁匠铺来
 	out.append("miners_lamp")
+	# UNIQUE-01 四件打破规则的专属道具
+	out.append_array(["bridge_mirror", "false_scale", "hollow_ring", "snapped_string"])
 	return out
 
 
@@ -172,10 +174,14 @@ const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulti
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
-	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve"],
+	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror"],
+	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
+	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
+	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring"],
+	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
-	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore"],
+	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap"],
 }

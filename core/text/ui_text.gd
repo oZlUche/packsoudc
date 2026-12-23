@@ -758,7 +758,10 @@ const TEXT := {
 	"tip.broken_feed": {"zh": "（破碎：不再供给）", "en": " (broken: no longer feeds)"},
 	"tip.benched": {"zh": "不参战：这一场不算它（右键可改回）", "en": "Sitting this one out: not counted in this fight (right-click to undo)"},
 	"tip.foot": {"zh": "%s %d　%s %d", "en": "%s %d   %s %d"},
-	"tip.flesh_row": {"zh": "吃：%s　卖：%s %d　占 %d 格", "en": "Eat: %s   Sell: %s %d   %d cells"},     # 408（作者 12-12）：能吃的血肉三样并排
+	"tip.flesh_eat": {"zh": "吃：%s", "en": "Eat: %s"},     # 408（作者 12-12）能吃的血肉三样；作者 12-23 改成一项一行
+	"tip.flesh_sell": {"zh": "卖", "en": "Sell"},
+	"tip.flesh_takes": {"zh": "占", "en": "Takes"},
+	"tip.flesh_cells": {"zh": "%d 格", "en": "%d cells"},
 	"tip.set": {"zh": "　套装：%s", "en": "   Set: %s"},
 	"tip.weapon": {"zh": "每 [b]%s[/b] 秒造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, deals [b]%s[/b] %s"},
 	"tip.weapon_multi": {"zh": "每 [b]%s[/b] 秒攻击 [b]%d[/b] 次，每次造成 [b]%s[/b] 点%s", "en": "Every [b]%s[/b]s, strikes [b]%d[/b] times, each dealing [b]%s[/b] %s"},
