@@ -10,6 +10,10 @@ const KITS := {
 	"antidote": [["shortsword", Vector2i(0, 0)], ["knife", Vector2i(1, 0)], ["antidote_kit", Vector2i(2, 0)]],
 	"block": [["shortsword", Vector2i(0, 0)], ["round_shield", Vector2i(1, 0)]],
 }
+## 对照（设计线程 12-23）：同一套短剑圆盾加一件现成护甲再打矿工 —— 矿工考生命和护甲，格挡挡不住这一镐是故意的
+const EXTRA_KITS := {
+	"block_armor": [["shortsword", Vector2i(0, 0)], ["round_shield", Vector2i(1, 0)], ["studded_leather", Vector2i(3, 0)]],
+}
 const PLAYER_HP := 300.0
 const FIGHTS := 100
 
@@ -19,8 +23,9 @@ static func _content() -> TestSupport.Content:
 
 
 static func _player(db: ItemDatabase, kit: String) -> CombatantSpec:
-	var g := GridInventory.new(Vector2i(4, 3), 1, false)
-	for row in KITS[kit]:
+	var g := GridInventory.new(Vector2i(6, 4), 1, false)
+	var rows: Array = KITS[kit] if KITS.has(kit) else EXTRA_KITS[kit]
+	for row in rows:
 		g.place(ItemInstance.create(db.get_def(StringName(row[0]))), row[1], 0)
 	var spec := BattleCompiler.compile_board(g)
 	spec.max_hp = StatMath.from_float(PLAYER_HP)
@@ -134,3 +139,13 @@ static func run_orders(t: TestCase) -> void:
 	t.check(float(all_scores["pierce"]["shell_crab"][1]) > float(all_scores["antidote"]["shell_crab"][1]) \
 		and float(all_scores["pierce"]["shell_crab"][1]) > float(all_scores["block"]["shell_crab"][1]), "破甲行装打蟹最轻松")
 	t.check(float(all_scores["antidote"]["spore_drifter"][1]) > float(all_scores["block"]["spore_drifter"][1]) + 0.3, "带解毒打飘囊比只带盾轻松得多")
+
+
+static func run_miner_armor(t: TestCase) -> void:
+	t.begin("MAP04-B · 对照：短剑圆盾打矿工几乎赢不了，加一件镶钉皮甲后胜率明显抬起来")
+	var c := _content()
+	var bare: Array = score(c, "block", "collapse_miner")
+	var armored: Array = score(c, "block_armor", "collapse_miner")
+	print("MAP04-B miner: block %s / block+armor %s" % [bare, armored])
+	t.check(float(armored[0]) >= 0.3, "加镶钉皮甲后打矿工胜率 ≥ 30%%（%.0f%%）" % (float(armored[0]) * 100.0))
+	t.check(float(armored[0]) > float(bare[0]) + 0.25, "比不带护甲高出一截（%.0f%% → %.0f%%）" % [float(bare[0]) * 100.0, float(armored[0]) * 100.0])
