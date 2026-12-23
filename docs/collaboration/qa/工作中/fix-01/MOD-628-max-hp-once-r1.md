@@ -5,4 +5,4 @@
 - 基线：#1838 `collab/mod-10-settle-r1` `32052fc55` → 唯一分支 `fix/MOD-628-max-hp-once-r1` → PR 目标 `collab/mod-10-settle-r1`（勿合并）
 - 写入范围：`core/battle/combatant_runtime.gd` 的 `from_spec` 生命上限一行；新增测试 `tests/battle/test_mod_628_hp_once.gd`；本单简报与证据。不动编译规则、物品、食物、信仰数据，不动战中上限增减。
 - 修法：开战时生命上限只取编译结果 `spec.max_hp`，不保留克隆基线上的加算与倍率，每个来源只计一次。
-- 状态：已认领，修复中。
+- 状态：已交付待复测。简报 推进/2026-12-23-claude-MOD-628.md，证据 推进/evidence/2026-12-23-mod-628/。

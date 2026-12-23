@@ -109,6 +109,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			if BattleStats.default_base(key) != 0 or BattleStats.ITEM_ONLY.has(key):
 				continue     # 175：轮读的两项只属于那把法杖
 			rt.base.ensure(key).base += it.stats.total_of(key)
+	# MOD-628：编译结果已含基线修饰和物品，换成只有基值的新项，克隆来的加算 / 乘算不再算第二次
+	rt.base.erase(BattleStats.MAX_HP)
 	rt.base.ensure(BattleStats.MAX_HP).base = spec.max_hp
 	# 153：基线的格挡（敌人天生的）也是一层，和盾一起取最高；单位表里不再留这一项
 	var innate := rt.base.total_of(BattleStats.BLOCK)
