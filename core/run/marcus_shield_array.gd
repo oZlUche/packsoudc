@@ -6,9 +6,9 @@
 ## - 【盾后列兵】rearguard（守纪之后的连续质变）：与阵内盾共边、又不在原生圈里的武器，拿到军功牌当前阶的完整原生圈增益。
 ## - 【交叉掩护】cross（质变）：军功牌正交对侧一边是武器、另一边是武器或盾时，武器这一边直接伤害 +15%，同件只计一次。
 ## - 【守住阵线】line（质变）：只开 [member CombatantSpec.marcus_line]，战斗里由 [code]core/battle/marcus_line.gd[/code] 结算。
-## - 【列阵】array（普通专属，可复选）：圈内盾（原生圈 + 守纪连通的阵）自身格挡铜至桂冠 +5／5／10／15／20%，每次复选再 +5 个百分点。
+## - 【列阵】array（普通专属，可复选）：圈内盾（原生圈 + 守纪连通的阵）自身格挡铜至桂冠 +1／1／1.5／2／2.5，每次复选再 +0.5。
 ## - 【盾墙】wall（守纪之后的次生专属，可复选）：阵内每面盾每有一面共边的阵内友盾，自身格挡 +10% × 选取次数；同一邻盾多格共边只算一次。
-## 列阵与盾墙在单盾上按百分点相加后乘一次，随后才进协防 / 守纪的排序折算。不改定义、不写档，每场从新编译开始。
+## 单盾上盾墙的百分比只乘盾自己的格挡，再加列阵的固定值（[StatValue] 的通用算法），随后才进协防 / 守纪的排序折算。不改定义、不写档，每场从新编译开始。
 class_name MarcusShieldArray
 extends RefCounted
 
@@ -16,8 +16,8 @@ const PIN := &"legion_phalera"
 const SHIELD := &"shield"
 const WEAPON := &"weapon"
 ## 【列阵】铜、银、金、鎏金、桂冠
-const ARRAY_TIERS: Array[int] = [5, 5, 10, 15, 20]
-const ARRAY_STEP := 5
+const ARRAY_TIERS: Array[float] = [1.0, 1.0, 1.5, 2.0, 2.5]
+const ARRAY_STEP := 0.5
 const WALL_STEP := 10
 const CROSS_PCT := 15
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
@@ -123,14 +123,14 @@ static func ring_of(pin: ItemInstance) -> Dictionary:
 	return out
 
 
-## 【列阵】这一面盾的百分点（不在圈内 = 0）
-static func array_pct(stage: int, picks: int) -> int:
+## 【列阵】这一面盾加几点格挡（没拿 = 0）
+static func array_block(stage: int, picks: int) -> float:
 	if picks <= 0:
-		return 0
+		return 0.0
 	return ARRAY_TIERS[clampi(stage, 0, ARRAY_TIERS.size() - 1)] + ARRAY_STEP * (picks - 1)
 
 
-## 每面盾的加成百分点：uid → {array, wall, pct}（只列有加成的）
+## 每面盾的加成：uid → {array: 加几点, wall: 百分点}（只列有加成的）
 static func shield_bonus(board: GridInventory, spec: CombatantSpec, array_picks: int, wall_picks: int,
 		discipline: bool) -> Dictionary:
 	var out := {}
@@ -141,7 +141,7 @@ static func shield_bonus(board: GridInventory, spec: CombatantSpec, array_picks:
 	var ring := ring_of(pin)
 	var stage := stage_of(pin)
 	for s in shields(board, spec):
-		var a := 0
+		var a := 0.0
 		if array_picks > 0:
 			var inside := form.has(s.uid)
 			if not inside:
@@ -150,12 +150,12 @@ static func shield_bonus(board: GridInventory, spec: CombatantSpec, array_picks:
 						inside = true
 						break
 			if inside:
-				a = array_pct(stage, array_picks)
+				a = array_block(stage, array_picks)
 		var w := 0
 		if wall_picks > 0 and form.has(s.uid):
 			w = WALL_STEP * wall_picks * neighbors_in(board, s.uid, form)
-		if a + w > 0:
-			out[s.uid] = {"array": a, "wall": w, "pct": a + w}
+		if a > 0.0 or w > 0:
+			out[s.uid] = {"array": a, "wall": w}
 	return out
 
 
@@ -227,7 +227,11 @@ static func apply(board: GridInventory, spec: CombatantSpec, ranks: Dictionary) 
 		spec.marcus_discipline = heads(board, spec, pin)
 	var bonus := shield_bonus(board, spec, int(ranks.get("array", 0)), int(ranks.get("wall", 0)) if discipline else 0, discipline)
 	for uid: int in bonus:
-		StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.MULT, float(bonus[uid]["pct"])).apply_to(spec.item_of(uid).stats)
+		var stats: StatSet = spec.item_of(uid).stats
+		if float(bonus[uid]["array"]) > 0.0:
+			StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.ADD, float(bonus[uid]["array"])).apply_to(stats)
+		if int(bonus[uid]["wall"]) > 0:
+			StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.MULT, float(bonus[uid]["wall"])).apply_to(stats)
 	if int(ranks.get("cross", 0)) > 0:
 		for uid: int in cross_targets(board, spec):
 			StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.MULT, float(CROSS_PCT)).apply_to(spec.item_of(uid).stats)

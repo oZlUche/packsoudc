@@ -110,7 +110,7 @@ static func run_formation(t: TestCase) -> void:
 
 
 static func run_array(t: TestCase) -> void:
-	t.begin("MARCUS-02 · 列阵：铜阶圈内盾 +5%，复选再 +5；守纪连上的阵也算圈内，断链后圈外那面失去")
+	t.begin("MARCUS-02 · 列阵：铜阶圈内盾 +1，复选再 +0.5；守纪连上的阵也算圈内，断链后圈外那面失去")
 	var c := _c()
 	var b := _board(c, Vector2i(0, 1))
 	var g: GridInventory = b[0]
@@ -118,20 +118,20 @@ static func run_array(t: TestCase) -> void:
 	var mid := _put(c, g, &"round_shield", Vector2i(3, 0))
 	var tail := _put(c, g, &"round_shield", Vector2i(5, 0))
 	var s1: CombatantSpec = _marcus(g, {"array": 1})[0]
-	t.eq([_own_block(s1, a), _own_block(s1, mid), _own_block(s1, tail)], [5.25, 5.0, 5.0], "没有守纪：只有圈内那面 +5%")
+	t.eq([_own_block(s1, a), _own_block(s1, mid), _own_block(s1, tail)], [6.0, 5.0, 5.0], "没有守纪：只有圈内那面 +1")
 	var s2: CombatantSpec = _marcus(g, {"array": 2})[0]
-	t.eq(_own_block(s2, a), 5.5, "复选：+10%")
+	t.eq(_own_block(s2, a), 6.5, "复选：+1.5")
 	var s3: CombatantSpec = _marcus(g, {"array": 1, "discipline": 1})[0]
-	t.eq([_own_block(s3, a), _own_block(s3, mid), _own_block(s3, tail)], [5.25, 5.25, 5.25], "有守纪：连上的三面都 +5%")
+	t.eq([_own_block(s3, a), _own_block(s3, mid), _own_block(s3, tail)], [6.0, 6.0, 6.0], "有守纪：连上的三面都 +1")
 	g.remove(mid)
 	var s4: CombatantSpec = _marcus(g, {"array": 1, "discipline": 1})[0]
-	t.eq([_own_block(s4, a), _own_block(s4, tail)], [5.25, 5.0], "抽走中间：尾盾失去列阵")
-	t.eq([MarcusShieldArray.array_pct(0, 1), MarcusShieldArray.array_pct(1, 1), MarcusShieldArray.array_pct(2, 1), MarcusShieldArray.array_pct(3, 1), MarcusShieldArray.array_pct(4, 1)], [5, 5, 10, 15, 20], "铜至桂冠 5／5／10／15／20")
+	t.eq([_own_block(s4, a), _own_block(s4, tail)], [6.0, 5.0], "抽走中间：尾盾失去列阵")
+	t.eq([MarcusShieldArray.array_block(0, 1), MarcusShieldArray.array_block(1, 1), MarcusShieldArray.array_block(2, 1), MarcusShieldArray.array_block(3, 1), MarcusShieldArray.array_block(4, 1)], [1.0, 1.0, 1.5, 2.0, 2.5], "铜至桂冠 1／1／1.5／2／2.5")
 	var b2 := _board(c, Vector2i(0, 1), 8)
 	var gold: GridInventory = b2[0]
 	var near := _put(c, gold, &"round_shield", Vector2i(1, 0))
 	var s5: CombatantSpec = _marcus(gold, {"array": 1})[0]
-	t.eq(_own_block(s5, near), 5.5, "金阶：+10%")
+	t.eq(_own_block(s5, near), 6.5, "金阶：+1.5")
 
 
 static func run_wall(t: TestCase) -> void:
@@ -158,7 +158,7 @@ static func run_wall(t: TestCase) -> void:
 	var qf := MarcusShieldArray.formation(sq, sqs)
 	t.eq(q.map(func(u: int) -> int: return MarcusShieldArray.neighbors_in(sq, u, qf)), [2, 2, 2, 2], "方阵：各 2")
 	var s3: CombatantSpec = _marcus(sq, {"discipline": 1, "wall": 1, "array": 1})[0]
-	t.eq(_own_block(s3, q[0]), 5.0 * 1.25, "列阵 5 + 盾墙 20 先按百分点相加再乘：6.25")
+	t.eq(_own_block(s3, q[0]), 7.0, "盾墙 20% 只乘盾自己的 5，再加列阵 1：7")
 
 
 static func run_rearguard_cross(t: TestCase) -> void:
@@ -203,19 +203,19 @@ static func _gun(amount: float) -> CombatantSpec:
 
 
 static func run_line(t: TestCase) -> void:
-	t.begin("MARCUS-02 · 守住阵线：每次实际格挡储 60%，储到有效格挡 200% 自动释放一次普通物理；不耗耐、这一下不再储；庇护不储")
+	t.begin("MARCUS-02 · 守住阵线：每次实际格挡储 40%，储到有效格挡 200% 自动释放一次普通物理；不耗耐、这一下不再储；庇护不储")
 	var defender := H._spec(100.0, [H._compiled(2, "round_shield", {"block": 5.0})])
 	defender.marcus_line = true
 	var ctx := H._battle(_gun(10.0), defender)
 	P._start(ctx)
 	var me := ctx.sides[1]
 	H._advance_to(ctx, 1.5)
-	t.eq(StatMath.to_float(me.line_store), 3.0, "第一下挡 5：储 3")
-	H._advance_to(ctx, 3.5)
-	t.eq(StatMath.to_float(me.line_store), 9.0, "三下：储 9（还没到 10）")
-	var foe_hp := ctx.sides[0].resources.current(BattleStats.RES_HP)
+	t.eq(StatMath.to_float(me.line_store), 2.0, "第一下挡 5：储 2")
 	H._advance_to(ctx, 4.5)
-	t.eq(me.line_store, 0, "第四下储到 12 ≥ 10：释放并清空")
+	t.eq(StatMath.to_float(me.line_store), 8.0, "四下：储 8（还没到 10）")
+	var foe_hp := ctx.sides[0].resources.current(BattleStats.RES_HP)
+	H._advance_to(ctx, 5.5)
+	t.eq(me.line_store, 0, "第五下储到 10：释放并清空")
 	var released := 0
 	var count := 0
 	for e in ctx.log:
@@ -223,8 +223,8 @@ static func run_line(t: TestCase) -> void:
 		if ev.name == BattleEvent.DAMAGE and String(ev.payload.get("origin", "")) == Line.ORIGIN:
 			released = StatMath.to_int(int(ev.payload.get("amount", 0)))
 			count += 1
-	t.eq([count, released], [1, 12], "放出一次 12 点")
-	t.eq(foe_hp - ctx.sides[0].resources.current(BattleStats.RES_HP), StatMath.from_float(12.0), "对手掉 12")
+	t.eq([count, released], [1, 10], "放出一次 10 点")
+	t.eq(foe_hp - ctx.sides[0].resources.current(BattleStats.RES_HP), StatMath.from_float(10.0), "对手掉 10")
 	var plain := H._spec(100.0, [H._compiled(2, "round_shield", {"block": 5.0})])
 	var ctx2 := H._battle(_gun(10.0), plain)
 	P._start(ctx2)
@@ -261,9 +261,9 @@ static func run_line_early(t: TestCase) -> void:
 	t.begin("MARCUS-02 · 守住阵线：储备没满时，自己下一次武器自主出手命中就提前释放；不是武器的出手不释放")
 	var weapon: Array[StringName] = [&"weapon"]
 	var none: Array[StringName] = []
-	t.eq(_early(weapon, 1.5), [0, 3.0], "1 秒：先出剑（没储备），再挨一下储 3")
-	t.eq(_early(weapon, 2.5), [1, 3.0], "2 秒那一剑命中：放掉 3；同一秒再挨一下又储 3")
-	t.eq(_early(none, 2.5), [0, 6.0], "同样的出手但不是武器：不放，继续储到 6")
+	t.eq(_early(weapon, 1.5), [0, 2.0], "1 秒：先出剑（没储备），再挨一下储 2")
+	t.eq(_early(weapon, 2.5), [1, 2.0], "2 秒那一剑命中：放掉 2；同一秒再挨一下又储 2")
+	t.eq(_early(none, 2.5), [0, 4.0], "同样的出手但不是武器：不放，继续储到 4")
 	var ctx := H._battle(H._spec(100.0, []), H._spec(100.0, []))
 	ctx.sides[0].line_on = true
 	ctx.sides[0].line_store = 3 * ONE
@@ -406,6 +406,7 @@ const SOLO: Array = [
 	["line", 0, {}, {"line": 1}],
 	["array", 0, {}, {"array": 1}],
 	["array_top", LAUREL, {}, {"array": 1}],
+	["array_top3", LAUREL, {}, {"array": 3}],
 	["wall", 0, {"discipline": 1}, {"discipline": 1, "wall": 1}],
 ]
 const LAUREL := 999
@@ -415,7 +416,7 @@ static func run_balance_solo(t: TestCase) -> void:
 	t.begin("MARCUS-02 · 列阵、盾墙、守住阵线各自单拿，对十种敌人各 %d 场：总胜场不低于不拿，没有哪种敌人场场零损伤" % L.FIGHTS)
 	var c := _c()
 	var m: ItemInstance = _board(c, Vector2i(0, 1), LAUREL)[1]
-	t.eq(MarcusShieldArray.array_pct(P07MarcusHonorPreview.stage_for(m.def.growth, GrowthProfile.honor_of(m)), 1), 20, "军功够到桂冠")
+	t.eq(MarcusShieldArray.array_block(P07MarcusHonorPreview.stage_for(m.def.growth, GrowthProfile.honor_of(m)), 1), 2.5, "军功够到桂冠")
 	for n in [2, 3]:
 		for row: Array in SOLO:
 			var without := _score(c, n, row[2], row[1])
