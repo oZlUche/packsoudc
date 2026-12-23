@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HUNTER-02](../collaboration/推进/发布/2026-12-23-内容第十二批.md#hunter-02) | 四名猎手 | claude-4 | `collab/hunter-02-r1` | 已指定，待开工 |
+> | [HUNTER-02](../collaboration/推进/发布/2026-12-23-内容第十二批.md#hunter-02) | 四名猎手 | claude-4 | `collab/hunter-02-r1` | 已接手，开发中（claude-4，2026-12-23） |
 > | [RUINS-FOE-01](../collaboration/推进/发布/2026-12-23-内容第十二批.md#ruins-foe-01) | 三种废墟敌人 | claude-4 | `collab/ruins-foe-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
