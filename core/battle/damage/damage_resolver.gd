@@ -301,6 +301,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		_trace(ctx, packet, raw_in, hp_before, taken_factor)
 	_notify(ctx, packet, td)
 	_recover_hold(victim, packet)
+	preload("res://core/battle/marcus_line.gd").after_damage(ctx, victim, packet)     # MARCUS-02【守住阵线】
 	if packet.mirror_before > 0:
 		victim.mirror._note(ctx,victim.side,"hit",packet)
 	if victim.libra and packet.applied < 0 and victim.resources.current(BattleStats.RES_HP) > 0:

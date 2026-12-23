@@ -41,6 +41,8 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			var layers := lv.count_of(&"card_marcus_armor")
 			if layers > 0:
 				spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * layers)
+			MarcusShieldArray.apply(run.board, spec, {"discipline": rank(run, "discipline"), "rearguard": rank(run, "rearguard"),
+				"cross": rank(run, "cross"), "line": rank(run, "line"), "array": rank(run, "array"), "wall": rank(run, "wall")})     # MARCUS-02 盾阵
 	if run.character_id == &"brutus":
 		preload("res://core/run/brutus_road.gd").compile(run, spec)
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += preload("res://core/run/brutus_road.gd").load_armor(run)

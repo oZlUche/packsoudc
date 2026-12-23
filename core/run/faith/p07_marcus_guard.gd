@@ -71,9 +71,15 @@ static func on_for(character_id: StringName) -> bool:
 	return character_id == MARCUS
 
 
-## 40% of a fixed-point block, kept in fixed point (rounded half away from zero like [StatMath])
-static func part_of(value: int) -> int:
-	var p := value * SECOND_PCT
+## MARCUS-02 [Discipline]: with a shield touching the medal every secondary counts with this percent instead
+const DISCIPLINE_PCT := 80
+## ... and the group is at least this percent of the strongest such shield's own block
+const DISCIPLINE_FLOOR_PCT := 120
+
+
+## 40% (or [param pct]) of a fixed-point block, kept in fixed point (rounded half away from zero like [StatMath])
+static func part_of(value: int, pct: int = SECOND_PCT) -> int:
+	var p := value * pct
 	@warning_ignore("integer_division")
 	return (p + 50) / 100 if p >= 0 else -((-p + 50) / 100)
 
@@ -84,6 +90,8 @@ static func part_of(value: int) -> int:
 ##              active?: bool = true, present?: bool = true}]
 ##   others: [{uid: int (0 innate, < 0 temporary / faith, > 0 a non-shield item layer), value: int (fixed),
 ##             id?: StringName, kind?: String, order?: int}]
+##   discipline?: {uid: true} — MARCUS-02: shields touching the medal. When one of them is kept, secondaries count with
+##             [const DISCIPLINE_PCT] and the group is at least [const DISCIPLINE_FLOOR_PCT] of the strongest of them
 ## Returns {on, main, main_id, main_value, seconds: [{uid, id, value, part}], second_sum, second_part, group,
 ##   other_value, other_uid, other_id, other_kind, win, win_from, win_uid, win_id, kept: [uids in order],
 ##   dropped: [{uid, id, why}]}. Every value is fixed point; win_uid is -999 with no block at all.
@@ -120,6 +128,21 @@ static func compute(input: Dictionary) -> Dictionary:
 		"group": 0, "other_value": 0, "other_uid": -999, "other_id": &"", "other_kind": "", "win": 0,
 		"win_from": WIN_NONE, "win_uid": -999, "win_id": &"", "kept": kept.map(func(r): return int(r["uid"])),
 		"dropped": dropped}
+	var heads: Dictionary = input.get("discipline", {})
+	var pct := SECOND_PCT
+	var floor_v := 0
+	var floor_uid := -1
+	if on and not heads.is_empty():
+		for r in kept:
+			if heads.has(int(r["uid"])):
+				pct = DISCIPLINE_PCT
+				var f := part_of(int(r["value"]), DISCIPLINE_FLOOR_PCT)
+				if f > floor_v:
+					floor_v = f
+					floor_uid = int(r["uid"])
+	out["pct"] = pct
+	out["floor"] = floor_v
+	out["floor_uid"] = floor_uid
 	if not kept.is_empty():
 		var top: Dictionary = kept[0]
 		out["main"] = int(top["uid"])
@@ -130,10 +153,13 @@ static func compute(input: Dictionary) -> Dictionary:
 			var r: Dictionary = kept[i]
 			sum += int(r["value"])
 			(out["seconds"] as Array).append({"uid": int(r["uid"]), "id": r["id"], "value": int(r["value"]),
-				"part": part_of(int(r["value"])) if on else 0})
+				"part": part_of(int(r["value"]), pct) if on else 0})
 		out["second_sum"] = sum
-		out["second_part"] = part_of(sum) if on else 0     # added up first, multiplied once
+		out["second_part"] = part_of(sum, pct) if on else 0     # added up first, multiplied once
 		out["group"] = int(top["value"]) + int(out["second_part"])
+		if floor_v > int(out["group"]):     # MARCUS-02: the floor and the group are compared, never added
+			out["group"] = floor_v
+			out["floored"] = true
 	var others: Array = []
 	var raw_o: Array = input.get("others", [])
 	for i in raw_o.size():
@@ -163,6 +189,11 @@ static func compute(input: Dictionary) -> Dictionary:
 		out["win_from"] = WIN_GROUP
 		out["win_uid"] = int(out["main"])
 		out["win_id"] = out["main_id"]
+		if bool(out.get("floored", false)) and floor_uid > 0:
+			out["win_uid"] = floor_uid
+			for r in kept:
+				if int(r["uid"]) == floor_uid:
+					out["win_id"] = r["id"]
 	return out
 
 
@@ -188,7 +219,7 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 ## (Codex A1 ruling 2). Innate (0) and effect layers (< 0) are independent sources. [param inactive] / [param absent]
 ## list uids that no longer work / are not in this fight (neither gives block).
 static func input_from_layers(layers: Array, on: bool, is_shield: Dictionary = {}, inactive: Dictionary = {},
-		absent: Dictionary = {}) -> Dictionary:
+		absent: Dictionary = {}, discipline: Dictionary = {}) -> Dictionary:
 	var shields: Array = []
 	var others: Array = []
 	for i in layers.size():
@@ -199,7 +230,7 @@ static func input_from_layers(layers: Array, on: bool, is_shield: Dictionary = {
 				"active": not inactive.has(uid), "present": not absent.has(uid)})
 		elif not inactive.has(uid) and not absent.has(uid):
 			others.append({"uid": uid, "id": StringName(l.get("id", &"")), "value": int(l.get("value", 0)), "order": i})
-	return {"on": on, "shields": shields, "others": others}
+	return {"on": on, "shields": shields, "others": others, "discipline": discipline}
 
 
 ## Whole points for a line of text (fixed → "7" / "7.2" / "3.2"), no rounding of the value itself

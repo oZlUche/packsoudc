@@ -1690,6 +1690,50 @@
       "qual": false,
       "max": 0,
       "role_text": "开战时，每选一次获得最大生命百分之三的临时护甲。"
+    },
+    "card_marcus_discipline": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "整组盾里只要有一面贴牌，副盾计入比例由40%改为80%，并以最强贴牌盾自身格挡的120%保底，与组值取高。与贴牌盾直接或间接共边相连的盾都算圈内。后续普通升级可选盾墙。"
+    },
+    "card_marcus_line": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "实际格挡量的60%储为反攻，储至有效格挡的200%时自动释放，或由下一次武器命中提前释放，造成等于储备的普通物理伤害。不耗耐、不算轮击、不连锁。庇护、护甲、闪避不积累。"
+    },
+    "card_marcus_cross": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "军功牌正交对侧为另一件武器或盾牌时，本侧武器直接伤害提高15%。两端都是武器时双方都受益，同件只计一次。"
+    },
+    "card_marcus_rearguard": {
+      "after": "card_marcus_discipline",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": true,
+      "role_text": "需要守纪。与阵内盾共边的武器获得军功牌当前阶的完整原生圈增益，不传授勋或贴牌资格。"
+    },
+    "card_marcus_array": {
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "圈内盾自身格挡铜至桂冠提高5%／5%／10%／15%／20%，每次复选再加5个百分点。持有守纪时，连上的盾阵也算圈内。"
+    },
+    "card_marcus_wall": {
+      "after": "card_marcus_discipline",
+      "character": "marcus",
+      "kind": "explore",
+      "max": 0,
+      "qual": false,
+      "role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
     }
   }
 }

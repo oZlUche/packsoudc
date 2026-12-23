@@ -73,6 +73,10 @@ var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
 var marcus_team := {}
+## MARCUS-02【守纪】：贴着军功牌的盾 uid → true（拿了守纪才有；协防读它把副盾改成 80%、加 120% 保底）
+var marcus_discipline := {}
+## MARCUS-02【守住阵线】：这一方格挡储反攻（[code]core/battle/marcus_line.gd[/code]）
+var marcus_line := false
 var marcus_opening_directions := {}
 var orion := false
 var libra := false
