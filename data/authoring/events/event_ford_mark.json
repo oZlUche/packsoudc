@@ -1,0 +1,66 @@
+{
+  "id": "event_ford_mark",
+  "title": "冰面上的木桩",
+  "titles": {
+    "en": "Stakes on the Ice"
+  },
+  "text": "每隔几步立一根，漆成红色。到河中央，桩子拐了个弯，绕开一片看着很平的冰。",
+  "texts": {
+    "en": "One every few steps, painted red. Midway across they bend, going around a stretch of ice that looks perfectly flat."
+  },
+  "options": [
+    {
+      "label": "踩着桩子绕过去（倒计时 −{pass_time_actions}，{item:smoked_fish} ×{give_item_count}，+{change_money_amount}）",
+      "labels": {
+        "en": "Follow the stakes around (Countdown −{pass_time_actions}, {item:smoked_fish} ×{give_item_count}, +{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "give_item",
+          "item": "smoked_fish"
+        },
+        {
+          "type": "change_money",
+          "amount": 15
+        },
+        {
+          "type": "say",
+          "text": "最后一根桩子上挂着个布袋，是留给走完的人的。",
+          "texts": {
+            "en": "A cloth bag hangs from the last stake, left for whoever makes it this far."
+          }
+        }
+      ]
+    },
+    {
+      "label": "走直线（得四十金，一半可能体力减一）",
+      "labels": {
+        "en": "Go straight across (forty gold; even odds you lose a Vitality)"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "next_event_random",
+          "events": {
+            "event_ford_mark_safe": 1,
+            "event_ford_mark_crack": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "退回岸上",
+      "labels": {
+        "en": "Go back to the bank"
+      }
+    }
+  ]
+}
