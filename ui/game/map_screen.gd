@@ -1805,6 +1805,10 @@ func _adopt() -> void:
 	var food_mod := _run.modules.get(FoodModule.ID) as FoodModule     # 458：吃下 / 过期的食物，顶栏状态牌跟着刷
 	if food_mod != null:
 		food_mod.food_changed.connect(_refresh_hud)
+	var comm := CommissionModule.of(_run)     # GUILD-01：标着的足迹、歇脚处；走到了说一句看见什么
+	if comm != null:
+		comm.marked.connect(_refresh_kit_marks)
+		comm.said.connect(say)
 	var spec := SpecialtyModule.of(_run)     # FACTION-01
 	if spec != null:
 		spec.updated.connect(func():
@@ -2541,7 +2545,13 @@ func _refresh_kit_marks() -> void:
 	var kits := KitModule.of(_run)
 	if kits != null and not kits.tools.marked.is_connected(_refresh_kit_marks):
 		kits.tools.marked.connect(_refresh_kit_marks)
-	_view.kit_marks = kits.tools.marks() if kits != null else {}
+	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
+	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
+		SpecialtyRoute.marks(SpecialtyModule.of(_run))]     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+	for add: Dictionary in more:
+		for id: int in add:
+			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
+	_view.kit_marks = out
 
 
 ## BAG-FIELD-01：折页图囊看清了一个点
@@ -2953,7 +2963,7 @@ func _tell_route(spec: SpecialtyModule) -> void:
 		return
 	_routes_told = spec.hints.size()
 	var h: Dictionary = spec.hints[-1]
-	say(UiText.t("spec.hint_say") % [UiText.t("spec.kind_%s" % h["kind"]), SpecialtyBearing.text(self, h), int(h["steps"])])
+	say(UiText.t("spec.hint_say") % [SpecialtyRoute.name_of(h), SpecialtyBearing.text(self, h), int(h["steps"])])
 
 
 var _routes_told := 0     # 这一屏说过几条

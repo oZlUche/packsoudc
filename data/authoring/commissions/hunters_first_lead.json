@@ -1,0 +1,98 @@
+{
+  "id": "hunters_first_lead",
+  "display_name": "头一次带队",
+  "display_names": {
+    "en": "First Time in the Lead"
+  },
+  "faction": "hunters",
+  "order": 3,
+  "tier": "inquiry",
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "hunters_missing_toe"
+  ],
+  "stages": [
+    {
+      "goal": "choose",
+      "where": "camp",
+      "params": {
+        "ask": "你走前头，猎物也由你挑。",
+        "asks": {
+          "en": "You're in front, so the quarry is your call."
+        },
+        "options": [
+          {
+            "id": "tusk_boar",
+            "name": "獠牙野猪",
+            "names": {
+              "en": "a Tusk Boar"
+            },
+            "text": "獠牙野猪：要看獠牙的断口",
+            "texts": {
+              "en": "Tusk Boar: show us the break in the tusk"
+            },
+            "say": "记下了。打赢獠牙野猪，把证明带回来。",
+            "says": {
+              "en": "Noted. Beat a Tusk Boar and bring the proof."
+            }
+          },
+          {
+            "id": "crag_ram",
+            "name": "岩羊",
+            "names": {
+              "en": "a Crag Ram"
+            },
+            "text": "岩羊：要看磨平的蹄尖",
+            "texts": {
+              "en": "Crag Ram: show us the worn hoof tip"
+            },
+            "say": "记下了。打赢岩羊，把证明带回来。",
+            "says": {
+              "en": "Noted. Beat a Crag Ram and bring the proof."
+            }
+          },
+          {
+            "id": "shell_crab",
+            "name": "石壳蟹",
+            "names": {
+              "en": "a Shellback Crab"
+            },
+            "text": "石壳蟹：要看完整的钳子",
+            "texts": {
+              "en": "Shellback Crab: show us a whole pincer"
+            },
+            "say": "记下了。打赢石壳蟹，把证明带回来。",
+            "says": {
+              "en": "Noted. Beat a Shellback Crab and bring the proof."
+            }
+          }
+        ]
+      },
+      "text": "在营地选定猎物",
+      "texts": {
+        "en": "Choose the quarry at camp"
+      }
+    },
+    {
+      "goal": "hunt_proof",
+      "where": "carry",
+      "params": {
+        "proof": "hunter_proof"
+      },
+      "text": "打赢{pick}，带回猎获证明",
+      "texts": {
+        "en": "Beat {pick} and bring back the hunting proof"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "这回你走前头。挑你有把握的，别挑最大的。",
+  "quotes": {
+    "en": "You lead this time. Pick one you're sure of, not the biggest."
+  },
+  "client": "猎盟领队",
+  "clients": {
+    "en": "League huntmaster"
+  }
+}

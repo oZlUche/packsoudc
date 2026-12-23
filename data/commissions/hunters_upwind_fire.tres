@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_h1205"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_ewres"]
+
+[sub_resource type="Resource" id="Resource_hdw6r"]
+script = ExtResource("2_ewres")
+goal = &"visit_tracks"
+count = 2
+params = {
+"found": [{
+"text": "草全朝南倒，风是从北面来的。",
+"texts": {
+"en": "The grass all leans south. The wind comes from the north."
+}
+}, {
+"text": "一堆冷灰，柴是湿的，火根本没烧透。",
+"texts": {
+"en": "Cold ashes over damp wood. That fire never caught."
+}
+}]
+}
+text = "查看地图上标出的两处足迹"
+texts = {
+"en": "Check two marked sets of tracks on the map"
+}
+
+[sub_resource type="Resource" id="Resource_wcps0"]
+script = ExtResource("2_ewres")
+goal = &"pick_camp"
+params = {
+"spots": [{
+"say": "风直往领口里灌，火点不起来。换一处。",
+"says": {
+"en": "The wind cuts straight in. No fire here. Try elsewhere."
+},
+"text": "北面空地",
+"texts": {
+"en": "North clearing"
+}
+}, {
+"say": "水汽重，柴都是潮的。换一处。",
+"says": {
+"en": "Too damp by the water. The wood won't take. Try elsewhere."
+},
+"text": "水边低地",
+"texts": {
+"en": "Low bank"
+}
+}, {
+"right": true,
+"say": "石壁挡住了风，火一下就着了。就在这里。",
+"says": {
+"en": "The rock breaks the wind and the fire takes at once. Here."
+},
+"text": "南面石壁",
+"texts": {
+"en": "South rock wall"
+}
+}]
+}
+text = "挑一处避风又不潮的地方扎营"
+texts = {
+"en": "Pick a dry spot out of the wind to camp"
+}
+
+[resource]
+script = ExtResource("1_h1205")
+id = &"hunters_upwind_fire"
+display_name = "逆风的营火"
+display_names = {
+"en": "Fire Against the Wind"
+}
+faction = &"hunters"
+order = 4
+tier = &"inquiry"
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"hunters_old_hide"])
+stages = Array[ExtResource("2_ewres")]([SubResource("Resource_hdw6r"), SubResource("Resource_wcps0")])
+quote = "上一队的火没点着，人差点冻坏。这回先看风，再生火。"
+quotes = {
+"en": "The last party's fire died and they nearly froze. Read the wind first."
+}
+client = "猎盟领队"
+clients = {
+"en": "League huntmaster"
+}

@@ -1542,6 +1542,12 @@ const TEXT := {
 	"pantheon.pick_title": {"zh": "这一局奉哪位神", "en": "Which god will you follow this run?"},
 	"pantheon.back": {"zh": "返回", "en": "Back"},
 	"arrive.ok": {"zh": "知道了", "en": "Got it"},
+	"arrive.hunters": {"zh": "北境猎盟在营地北边扎了帐。他们听说山径的首领倒了，想见见你。头一件事已经钉在委托页上。", "en": "The Northern Hunters' League has pitched its tents north of camp. They heard the master of the Ridge has fallen, and want to meet you. Their first request is on the Commissions page."},
+	"track.mark": {"zh": "足迹", "en": "Tracks"},     # GUILD-01
+	"track.den": {"zh": "母兽", "en": "Mother beast"},
+	"track.any_prey": {"zh": "选定的猎物", "en": "the chosen quarry"},
+	"commission.compare": {"zh": "比对", "en": "Compare"},
+	"commission.choose": {"zh": "挑选", "en": "Choose"},
 	"arrive.pantheon": {"zh": "祭司们在营地边立起了万神院。去后勤的万神院拜访一座神殿。下一局会自动奉这位神出征，胜负都能永久解锁祂。之后可以在出征前选择信仰，也可以当无信者。", "en": "The priests have raised the Senatus Panthei at the edge of camp. Visit a temple under Logistics. You'll follow its god on your next run. Finish that run, win or lose, to unlock the god permanently. Later you can choose a god before setting out or go Faithless."},
 	"pantheon.locked": {"zh": "在营地的万神院解锁这座神殿", "en": "Unlock this temple at the Senatus in camp"},
 	"pantheon.visiting": {"zh": "正在拜访%s：下一局奉着祂出征，胜负都算，打完就永久解锁", "en": "Visiting %s: follow this god next run; win or lose, the god is then yours"},     # 396 第十节
@@ -3651,6 +3657,14 @@ const TEXT := {
 	"spec.no_room": {"zh": "借来的东西放不下，先腾出位子", "en": "No room for the loaned item. Free some cells"},
 	"spec.ration_kept": {"zh": "封存", "en": "Sealed"},
 	"spec.ration_tip": {"zh": "第一次到休息点时，可以交给伤员换一句路", "en": "At the first rest spot, give it to the wounded for directions"},
+	"node.effect_trail_sense": {"zh": "辨迹：追迹者多看出那种野兽的一种抗性和一种可能掉的兽材；没有抗性的，多标一处踪迹", "en": "Trail Sense: Tracker also reads one resistance and one likely material of that beast. If it has no resistance, a second trail is marked"},     # GUILD-01
+	"spec.kind_trail": {"zh": "%s踪迹", "en": "%s trail"},     # GUILD-01
+	"spec.no_beast": {"zh": "这张图没有能追的野兽", "en": "No beast to track on this map"},
+	"spec.trail_swap": {"zh": "换成%s", "en": "Swap for %s"},
+	"spec.trail_done": {"zh": "%s换成了%s", "en": "Swapped %s for %s"},
+	"spec.trail_full": {"zh": "%s放不下，先腾地方", "en": "No room for %s. Clear some space"},
+	"spec.trail_drop": {"zh": "可能掉%s", "en": "may drop %s"},
+	"spec.trail_block": {"zh": "格挡", "en": "Block"},
 	"spec.hint_name": {"zh": "最近的%s", "en": "Nearest %s"},
 	"spec.hint_side": {"zh": "%s，%d 步", "en": "%s, %d steps"},
 	"spec.hint_say": {"zh": "最近的%s在%s，%d 步", "en": "Nearest %s: %s, %d steps"},

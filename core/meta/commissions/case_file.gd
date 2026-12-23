@@ -2,7 +2,7 @@
 ##
 ## - 核对（目标 `compare`；到现场比对是 `verify`）：`left` / `right` 两份材料，各有 `title` 和同样条数的 `lines`，`odd` = 对不上的是第几条（0 起）。
 ##   写 `"stamp": true` 的是两枚印样（[method stamp]）：[constant SIDE] × [constant SIDE] 的格子，只有一格不一样，哪一格按存档定。
-## - 证据（写在 `choose` 那一步）：`evidence` 每条 `{"text", "clue": 要有哪条线索才列出来（空 = 都列）}`。
+## - 证据（写在 `choose` 那一步）：`evidence` 每条 `{"text", "of": 哪份委托, "pick": 那份里选过什么才列出来}`（后两样不写 = 都列）。
 ## 中文写在键上，别的语言写在同名加 s 的字典里（`"text"` / `"texts": {"en": …}`）
 class_name CaseFile
 extends RefCounted
@@ -56,12 +56,12 @@ static func stamp(seed_: int) -> Dictionary:
 	return {"left": left, "right": right, "odd": miss}
 
 
-## 裁决时摆出来的证据：缺线索的那几条不列
+## 裁决时摆出来的证据：少取的那一条不列
 static func evidence(book: CommissionBook, params: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for row: Dictionary in params.get("evidence", []):
-		var clue := String(row.get("clue", ""))
-		if clue == "" or book.has_clue(StringName(clue)):
+		var of := StringName(String(row.get("of", "")))
+		if of == &"" or String(book.entry(of).get("pick", "")) == String(row.get("pick", "")):
 			out.append(Commissions.words(row))
 	return out
 

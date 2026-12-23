@@ -830,6 +830,18 @@ func settle_sign_arrival() -> void:
 		_sign_arrival = -1
 
 
+## 打赢了要交出去的尸体：偷过的去掉偷走的（P07-L1-17）；委托的猎获证明、专精认得的兽材跟着放进来（GUILD-01）
+func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
+	var out := P07TheftSettlement.won_corpse(self, node, corpse)
+	var comm := CommissionModule.of(self)
+	if comm != null:
+		comm.add_proof(node, out)
+	var spec := SpecialtyModule.of(self)
+	if spec != null and not spec.paused and spec.effect() != null:
+		spec.effect().on_loot(spec, node, out)
+	return out
+
+
 ## 头一回踩上一个点：先发「到了」（按点暂存的东西回到地上），再结等着的合成（产物放不下就到地上），
 ## 再让那个点的事发生 —— 顺序不能反，不然合成的产物没地方去、事件给的东西看不见
 func _on_arrive(node: MapNode) -> void:
@@ -2252,7 +2264,7 @@ func _wire_events() -> void:
 	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
 	stepped.connect(func(id: int, why: StringName): P07AndreusTen.on_stepped(self, id, why))     # P07-L1-18：暗记看首次走到的点
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
-	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return P07TheftSettlement.won_corpse(self, n, corpse))     # P07-L1-17
+	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
