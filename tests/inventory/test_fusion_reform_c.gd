@@ -97,6 +97,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap",
 		"res://data/authoring/enemies/ice_fisher.json: ice_hook", "res://data/authoring/enemies/frozen_sentry.json: rimed_spear",
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
+		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak",     # MAP06-C
+		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
@@ -158,6 +160,7 @@ static func _expected_no_random() -> Array[String]:
 	# ELITE-02：两名精英身上的
 	out.append_array(["toll_ruler", "brazier_hook"])
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs"])     # HUNTER-02 本地猎手的武器
+	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out
