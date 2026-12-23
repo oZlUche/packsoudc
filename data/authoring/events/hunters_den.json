@@ -1,0 +1,46 @@
+{
+  "id": "hunters_den",
+  "title": "带崽的母兽",
+  "titles": {
+    "en": "The Mother Beast"
+  },
+  "text": "母兽挡在石缝前，两只幼崽缩在它身后。它盯着你，没有扑上来。",
+  "texts": {
+    "en": "She stands before a cleft in the rock, two young pressed behind her. She watches you and does not leap."
+  },
+  "options": [
+    {
+      "label": "放它走，拓下足迹",
+      "labels": {
+        "en": "Let her go and take her prints"
+      },
+      "outcomes": [
+        {
+          "type": "commission_act",
+          "action": "spare"
+        }
+      ]
+    },
+    {
+      "label": "打猎，把肉带给营地",
+      "labels": {
+        "en": "Hunt her to feed the camp"
+      },
+      "requires": [
+        {
+          "type": "commission_ready",
+          "action": "hunt"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "commission_act",
+          "action": "hunt"
+        },
+        {
+          "type": "start_battle"
+        }
+      ]
+    }
+  ]
+}

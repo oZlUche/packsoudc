@@ -116,7 +116,7 @@ func status_rows() -> Array[Dictionary]:
 	var spec := SpecialtyModule.of(run)     # FACTION-01：指过的路、封存的口粮
 	if spec != null:
 		for h in spec.hints:
-			out.append({"name": UiText.t("spec.hint_name") % UiText.t("spec.kind_%s" % h["kind"]),
+			out.append({"name": UiText.t("spec.hint_name") % SpecialtyRoute.name_of(h),
 				"side": UiText.t("spec.hint_side") % [SpecialtyBearing.text(screen, h), int(h["steps"])], "def": null})
 		out.append_array(spec.rows())
 	var joint := JointModule.of(run)     # JOINT-02：联合服务用没用、留着的饭
