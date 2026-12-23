@@ -37,6 +37,22 @@ nodes = Array[Dictionary]([{
 "rep": 25,
 "value": "pantheon_temple_25"
 }, {
+"effect": "specialty",
+"id": "specialty",
+"kind": "open",
+"rep": 25,
+"value": {
+"name": "巡礼",
+"names": {
+"en": "Pilgrimage"
+},
+"text": "带一本占 {cells} 格的巡礼册。第一座神坛的赐福能留到下一座再领。神坛还不能赐福时，改为指出最近的神坛在哪边。",
+"texts": {
+"en": "Carry a {cells}-cell pilgrim book. Save the blessing of your first altar for the next one. If altars cannot bless yet, it points to the nearest altar instead."
+},
+"trial": 10
+}
+}, {
 "effect": "pick_aids",
 "id": "reroll",
 "kind": "open",

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_6bdhf"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_nehfy"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_cahj0"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_rvljq"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_1dpuf"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_4hhg6"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_l38nm"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_5t7bi"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="9_yegyx"]
+
+[sub_resource type="Resource" id="Resource_du38r"]
+script = ExtResource("4_rvljq")
+base_stats = {
+"max_armor": 320
+}
+
+[sub_resource type="Resource" id="Resource_bpr6y"]
+script = ExtResource("8_5t7bi")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2)])
+
+[sub_resource type="Resource" id="Resource_a0ulg"]
+script = ExtResource("2_nehfy")
+stat = &"haste"
+mode = 1
+amount = -10.0
+
+[sub_resource type="Resource" id="Resource_rtj87"]
+script = ExtResource("9_yegyx")
+mods = Array[ExtResource("2_nehfy")]([SubResource("Resource_a0ulg")])
+
+[resource]
+script = ExtResource("7_l38nm")
+id = &"stone_mantle"
+display_name = "石板披甲"
+display_names = {
+"en": "Stone Mantle"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_bpr6y")
+rarity = 3
+weight = 14
+tags = Array[StringName]([&"armor", &"heavy"])
+material = "stone"
+combat = SubResource("Resource_du38r")
+weapon_auras = Array[ExtResource("9_yegyx")]([SubResource("Resource_rtj87")])

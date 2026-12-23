@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5el5r"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_p0e88"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_g1wn3"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_yfhql"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_mbahi"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_8ansv"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="7_fpx3x"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="8_sjwa4"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_n1d3k"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_0pft1"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_6dr8t"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_4umvg"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_0tso4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="14_lsctw"]
+
+[sub_resource type="Resource" id="Resource_5dtk7"]
+script = ExtResource("4_yfhql")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_f6mfr"]
+script = ExtResource("7_fpx3x")
+resource_key = &"armor"
+amount = -3.0
+
+[sub_resource type="Resource" id="Resource_kpufx"]
+script = ExtResource("8_sjwa4")
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_vaayy"]
+script = ExtResource("3_g1wn3")
+trigger = SubResource("Resource_kpufx")
+cadence = SubResource("Resource_5dtk7")
+effects = Array[ExtResource("6_8ansv")]([SubResource("Resource_f6mfr")])
+
+[sub_resource type="Resource" id="Resource_r2nek"]
+script = ExtResource("9_n1d3k")
+base_stats = {
+"max_armor": 200
+}
+rules = Array[ExtResource("3_g1wn3")]([SubResource("Resource_vaayy")])
+
+[sub_resource type="Resource" id="Resource_ni3gi"]
+script = ExtResource("13_0tso4")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+
+[resource]
+script = ExtResource("12_4umvg")
+id = &"glazed_scale"
+display_name = "釉片甲"
+display_names = {
+"en": "Glazed Scale"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ni3gi")
+rarity = 2
+weight = 7
+tags = Array[StringName]([&"armor"])
+material = "clay"
+combat = SubResource("Resource_r2nek")
