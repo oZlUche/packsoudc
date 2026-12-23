@@ -919,13 +919,19 @@ func available_chapters() -> Array[ChapterDef]:
 
 ## 测试版的选人页列出所有已加载角色。直接开局的教学章仍取剧情指定角色。
 func characters_for(chapter: ChapterDef) -> Array[CharacterDef]:
-	if chapter == null or (playtest_all_characters and not chapter.skip_setup and chapter.hidden_by_unlock == &""):
-		return characters.duplicate()
+	var free_selection := chapter == null or (playtest_all_characters and not chapter.skip_setup and chapter.hidden_by_unlock == &"")
 	var out: Array[CharacterDef] = []
 	for ch in characters:
-		if chapter.allows_character(ch.id):
+		if (free_selection or chapter.allows_character(ch.id)) and _character_available(ch):
 			out.append(ch)
 	return out
+
+
+func _character_available(character: CharacterDef) -> bool:
+	if character.id != &"gardener":
+		return true
+	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
+	return facility_open(&"nursery") and meta.nursery.seq > 0
 
 
 ## 098：读不出来、已经备份下来的那一句（没发生过返回空）。读取存档屏与主菜单各显示一次
@@ -1803,6 +1809,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		character: CharacterDef = null, layout: Array = [], difficulty: DifficultyDef = null, scale: StringName = &"", carry_value: int = 0,
 		spawn_id: int = -1, carry_funds: int = 0, preset_cost: int = 0, preset_ticket: StringName = &"", preset: LoadoutDef = null,
 		faith: StringName = &"") -> RunState:
+	if character != null and not _character_available(character):
+		return null
 	var refused := start_refusal(chapter, layout, preset)
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
@@ -3099,7 +3107,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)
