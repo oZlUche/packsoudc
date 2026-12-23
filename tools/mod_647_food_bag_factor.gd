@@ -148,4 +148,6 @@ func _go() -> void:
 		var fa := FileAccess.open(out_path, FileAccess.WRITE)
 		fa.store_string("\n".join(md) + "\n")
 		fa.close()
+	# 真走图会打仗：战斗存档在工作线程上写（BattleTraceWriter），退出前等它写完，否则引擎收尾时崩（退出码 134）
+	BattleTraceWriter.flush()
 	quit(0 if bad == 0 else 1)
