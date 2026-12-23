@@ -1,0 +1,49 @@
+{
+  "id": "mine_mattock",
+  "display_name": "矿锄",
+  "display_names": {
+    "en": "Mine Mattock"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10"
+  ],
+  "rarity": 2,
+  "weight": 6,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 36,
+      "crit_chance": 25
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 7.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

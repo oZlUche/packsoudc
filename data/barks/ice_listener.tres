@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_a0p5e"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_x7kcu"]
+
+[sub_resource type="Resource" id="Resource_xuutd"]
+script = ExtResource("1_a0p5e")
+key = &"open"
+text = "别踩那么重。"
+texts = {
+"en": "Do not step so hard."
+}
+
+[sub_resource type="Resource" id="Resource_t4kwe"]
+script = ExtResource("1_a0p5e")
+key = &"status"
+text = "冰还没响，不急。"
+texts = {
+"en": "The ice is quiet. No hurry."
+}
+
+[sub_resource type="Resource" id="Resource_haugy"]
+script = ExtResource("1_a0p5e")
+key = &"reaction"
+text = "这一声不对。"
+texts = {
+"en": "That sound is wrong."
+}
+
+[sub_resource type="Resource" id="Resource_j0lnj"]
+script = ExtResource("1_a0p5e")
+key = &"armor_break"
+text = "衣服裂了，冰没裂。"
+texts = {
+"en": "My coat is split. The ice is not."
+}
+
+[sub_resource type="Resource" id="Resource_kj64a"]
+script = ExtResource("1_a0p5e")
+key = &"hp_half"
+text = "听，下面在动。"
+texts = {
+"en": "Listen. It is moving below."
+}
+
+[sub_resource type="Resource" id="Resource_1k51q"]
+script = ExtResource("1_a0p5e")
+key = &"hp_low"
+text = "快了……就快裂了……"
+texts = {
+"en": "Soon... it will crack soon..."
+}
+
+[sub_resource type="Resource" id="Resource_1x6mj"]
+script = ExtResource("1_a0p5e")
+key = &"foe_low"
+text = "你脚下那块最薄。"
+texts = {
+"en": "The thinnest part is under you."
+}
+
+[sub_resource type="Resource" id="Resource_2bj1j"]
+script = ExtResource("1_a0p5e")
+key = &"win"
+text = "我说过，别踩那么重。"
+texts = {
+"en": "I told you not to step so hard."
+}
+
+[sub_resource type="Resource" id="Resource_rjuof"]
+script = ExtResource("1_a0p5e")
+key = &"lose"
+text = "原来……是我这边先响……"
+texts = {
+"en": "So... it was my side that cracked first..."
+}
+
+[resource]
+script = ExtResource("2_x7kcu")
+id = &"ice_listener"
+lines = Array[ExtResource("1_a0p5e")]([SubResource("Resource_xuutd"), SubResource("Resource_t4kwe"), SubResource("Resource_haugy"), SubResource("Resource_j0lnj"), SubResource("Resource_kj64a"), SubResource("Resource_1k51q"), SubResource("Resource_1x6mj"), SubResource("Resource_2bj1j"), SubResource("Resource_rjuof")])
