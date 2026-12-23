@@ -97,13 +97,13 @@ static func frame_battle(t: TestCase, root: Window) -> void:
 	if pre == null or not pre.has_method("open_escape_bag"):
 		game.queue_free()
 		return
-	t.check(pre._escape_btn.visible, "键露着")
+	t.check(pre._toss_btn.visible, "键露着")
 	t.check(pre.open_escape_bag(), "打开")
 	t.check(not pre.confirm_key(false), "框开着：确认键不开战")
-	t.check(pre.escape() and pre._escape_shade == null, "Esc 只关框")
+	t.check(pre.escape() and pre._toss_shade == null, "Esc 只关框")
 	t.eq(flow.screen, GameFlow.Screen.PREBATTLE, "还在战前屏")
 	pre.open_escape_bag()
-	(pre._escape_shade.find_child("Do_back_*", true, false) as Button).pressed.emit()
+	(pre._toss_shade.find_child("Do_back_*", true, false) as Button).pressed.emit()
 	t.eq(flow.screen, GameFlow.Screen.MAP, "回到地图")
 	t.eq(run.travel.current_id, from, "退回原来的点")
 	game.queue_free()
