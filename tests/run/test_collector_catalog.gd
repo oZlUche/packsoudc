@@ -198,7 +198,7 @@ static func _begin(t: TestCase, ids: Array) -> Array:
 static func run_flow(t: TestCase) -> void:
 	t.begin("COLLECTOR-02 · 正式一局：没拿牌不亮；拿开幕献礼后亮、写进战斗；空手靠连弩台打赢普通敌人；展品不参战；改信后暂停；图录选满退池")
 	var got := _begin(t, [&"copper_ore", &"copper_ore", &"oak_log", &"wooden_stick", &"gravestone_shard"])
-	var flow := got[0] as GameFlow
+	var _flow := got[0] as GameFlow
 	var content := got[1] as TestSupport.Content
 	var rs := got[2] as RunState
 	if rs == null:

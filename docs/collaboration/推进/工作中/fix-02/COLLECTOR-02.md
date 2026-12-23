@@ -23,4 +23,4 @@
 - 没做：
   - 悬浮高亮所需展品（列表只有文字）
   - 图录Ⅱ、Ⅲ（13–24）
-- 测试 `tests/run/test_collector_catalog.gd` 67 项
+- 测试 `tests/run/test_collector_catalog.gd` 67 项；字库补「宴」「瓮」（charset 取并集，一行一字）；两张牌用拾荒者同款图标占位
