@@ -273,7 +273,7 @@ static func run_unlock(t: TestCase) -> void:
 
 
 static func run_in_run(t: TestCase) -> void:
-	t.begin("MAP06-A 真开局：入口隔壁免费、过半关闭；另一边付费、一直开；战点是野猪和坑蝰，首领是穴熊；从入口走得动")
+	t.begin("MAP06-A 真开局：入口隔壁免费、过半关闭；另一边付费、一直开；战点是野猪和坑蝰，首领是合抱老树或驮蜂巢的熊；从入口走得动")
 	var c := Base._content()
 	for sid: StringName in SIZES:
 		var f := _fresh(c)
@@ -301,7 +301,7 @@ static func run_in_run(t: TestCase) -> void:
 			t.eq(PaidExtracts.closes_at(n) >= 0, not paid, "%s 免费的过半关闭、付费的一直开" % sid)
 		fees.sort()
 		t.eq(fees, [false, true], "%s 一处免费一处付费" % sid)
-		t.eq((foes.get("core", {}) as Dictionary).keys(), ["cave_bear"], "%s 首领是穴熊" % sid)
+		t.check((foes.get("core", {}) as Dictionary).size() == 1 and WoodCore.boss_of(r) in WoodCore.BOSSES, "%s 首领是两名之一（MAP06-D）" % sid)
 		t.check((foes.get("battle", {}) as Dictionary).keys().all(func(e: String) -> bool: return e in ["tusk_boar", "pit_viper"]),
 			"%s 战点只有野猪和坑蝰 %s" % [sid, foes])
 		var back := MapGraph.from_dict(JSON.parse_string(JSON.stringify(r.map.to_dict())))

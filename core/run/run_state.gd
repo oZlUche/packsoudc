@@ -450,6 +450,8 @@ static func start(
 			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		elif p_chapter.id == FordCore.CHAPTER:
 			FordCore.apply(s, p_difficulty)     # MAP05-D：同上，冰封渡口的两名首领
+		elif p_chapter.id == WoodCore.CHAPTER:
+			WoodCore.apply(s, p_difficulty)     # MAP06-D：同上，缠根林海的两名首领
 		elif p_chapter.id == RidgeCore.CHAPTER:
 			RidgeCore.apply(s, p_difficulty)     # RIDGE-BOSS-02：同上
 		if core_seen is Dictionary:
@@ -2374,6 +2376,7 @@ func _wire_events() -> void:
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
+	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(board, me))     # MAP06-D：合抱老树
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）

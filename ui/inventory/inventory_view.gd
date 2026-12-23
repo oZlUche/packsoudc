@@ -157,6 +157,13 @@ var doom_uid := -1:
 			doom_uid = v
 			queue_redraw()
 const DOOM_COLOR := Color("e0574f")
+## MAP06-D 合抱老树：第一下会缠住的那把武器（-1 = 没有）：描绿框、贴「枝条」牌
+var snare_uid := -1:
+	set(v):
+		if snare_uid != v:
+			snare_uid = v
+			queue_redraw()
+const SNARE_COLOR := Color("7fae4a")
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -993,14 +1000,19 @@ func _draw_pickup_fuse() -> void:
 		draw_texture_rect(tex, Rect2(Vector2(box.end.x - side - 2.0, box.position.y + 2.0), Vector2.ONE * side), false, Color(1, 1, 1, PICKUP_FUSE_ALPHA))
 
 
-## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」
+## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
-	var it := inventory.get_item(doom_uid) if inventory != null and doom_uid >= 0 else null
+	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
+	_draw_fate(snare_uid, SNARE_COLOR, "snare.mark")
+
+
+func _draw_fate(uid: int, color: Color, key: String) -> void:
+	var it := inventory.get_item(uid) if inventory != null and uid >= 0 else null
 	if it == null:
 		return
 	var box := item_rect(it.uid)
-	draw_rect(box.grow(-2.0), DOOM_COLOR, false, 3.0)
-	ItemPainter.draw_badge(self, UiText.t("pre.jade_mark"), box)
+	draw_rect(box.grow(-2.0), color, false, 3.0)
+	ItemPainter.draw_badge(self, UiText.t(key), box)
 
 
 ## BAG-PACK-01：镜面背囊、裂隙双袋指定的格子各画一枚小菱形：空心 = 没连上，实心 = 现在算作相邻

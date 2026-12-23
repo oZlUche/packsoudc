@@ -11,6 +11,12 @@ var colossus_load: int = -1
 ## MAP05-D：白角鹿王顶角的编号（[ElkAntler]；-1 = 没有）；霜冠的冷风（[FrostCrown]）
 var elk_antler: int = -1
 var frost_crown := false
+## MAP06-D：合抱老树会不会伸枝条（[BranchSnare]），战前敌情写会缠哪把（只给人看）；挨缠的一方缠哪把（uid；0 = 没得缠）
+var snares := false
+var snare_aim := ""
+var snare_target: int = 0
+## MAP06-D：驮蜂巢的熊，一群蜂一下多少（定点；0 = 没有蜂，[HiveSwarm]）
+var hive_sting: int = 0
 var magus_short := false
 
 ## MAP03-C 落雷（[ThunderFall]）：这一方落雷一下多少（定点；0 = 不会）

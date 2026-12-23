@@ -338,6 +338,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		victim.heal(ctx, packet.absorbed)
 
 	preload("res://core/battle/exhibit_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # COLLECTOR-02 碎晶炮、封瓮、猎宴、留声机、磨牙罐
+	if victim.hive != null:
+		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:
