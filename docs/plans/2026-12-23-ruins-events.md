@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [RUINS-EVENT-01](../collaboration/推进/发布/2026-12-23-内容第五批.md#ruins-event-01) | 全稿 | fix-06 | `collab/ruins-event-01-r1` | 已指定，待开工 |
+> | [RUINS-EVENT-01](../collaboration/推进/发布/2026-12-23-内容第五批.md#ruins-event-01) | 全稿 | fix-06 | `collab/ruins-event-01-r1` | 已接手，开工中 |
 
 2026-12-23 · 设计派单线程。作者已授权自行决定新增内容，美术可以留空。数值是首测值，尚未实装。
 
