@@ -191,6 +191,9 @@ func faith_tag() -> StringName:
 @export var bag_give_mult: float = 1.0
 ## 443：仅 is_bag 为真时有效：对口的东西里「每场限 N 次」的规则，每场多用这么多次（药水带 1）
 @export var bag_extra_uses: int = 0
+## P06-1 信使背囊：仅 is_bag 为真时有效。放在棋盘上生效时，这一趟能远程托付几次（一次一件，不用站在撤离点上）。
+## 几只同时生效取最大、不相加；次数记在 [member SafeModule.remote_used]，换包不刷新
+@export var bag_entrust_uses: int = 0
 ## 209：仅 is_bag 为真时有效：里面的魔晶石供给一场不扣耐久（[WearModule]）
 @export var bag_wear_free: bool = false
 ## 仅 is_bag 为真时有效：里面的魔晶石供给一场，有这个概率不扣耐久（0 = 照扣；刻符布袋 0.5）

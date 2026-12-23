@@ -104,6 +104,8 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
 	if def.bag_weight_mult != 1.0:
 		out.append(UiText.t("tip.bag_weight_half") if is_equal_approx(def.bag_weight_mult, 0.5) else UiText.t("tip.bag_weight") % String.num(def.bag_weight_mult, 2))
+	if def.bag_entrust_uses > 0:
+		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
 	return out
 
 

@@ -252,6 +252,17 @@ var found_marks: Dictionary = {}
 ## 305：这一局学到的（合成成功的配方、进过背包或自己造出的道具）；局终由 [method MetaState.absorb] 并进局外。跟着存档
 var lore: Lore = Lore.new()
 var hunters_saved: Dictionary = {}
+## QA-Entrust-Session：这一局本次载入的内存标识。开局和读档都会新建 RunState，各拿一个新的；不存档。
+## 远程托付的确认钥匙带着它：换档、切回、重读之后旧确认一律不认
+static var _session_seq := 0
+var session_tag: String = RunState._next_session_tag()
+
+
+static func _next_session_tag() -> String:
+	_session_seq += 1
+	return "%x-%x" % [Time.get_ticks_usec(), _session_seq]
+
+
 ## 侵蚀场的存档状态，读档时先放这儿等机制装（075）
 var erosion_saved: Dictionary = {}
 
@@ -1046,6 +1057,12 @@ func install_modules() -> void:
 	_sync_hunter_prompt()
 	if travel != null and _intel_at != travel.current_id:
 		_reveal_intel()     # MOD-276：读回的档没记过脚下这一圈（旧档、旧代码到站没查询就存了）按脚下补；开局还没站上出生点不动
+	var stored := NodeStorageModule.of(self)
+	var kept: Array = []
+	if stored != null:
+		for contents in stored.nodes.values():
+			kept.append_array(contents)
+	backfill_issued(kept)     # QA-Entrust-Gift 退回：模块装好后托付格子、寄存点里的旧配发本体也补认
 
 
 ## 装一个模块：有存档就先交给它，再让它自己接进这一局。重复 id 不覆盖（幂等，读档会再调一遍）。返回装没装
@@ -2154,6 +2171,26 @@ func note_found(item: ItemInstance) -> void:
 	if item != null and item.def != null:
 		found_ids[String(item.def.id)] = true
 		found_marks[str(item.uid)] = String(item.def.id)
+## QA-Entrust-Gift：来源账明确记着「试用配发」、且记下的定义和实物一致 —— 只认这一种，不按定义猜
+func issued_by_record(inst: ItemInstance) -> bool:
+	if inst == null or inst.def == null:
+		return false
+	var row := item_sources.get(str(inst.uid), {}) as Dictionary
+	return String(row.get("source", "")) == "trial" and String(row.get("def", "")) == String(inst.def.id)
+
+
+## 旧档补记号：棋盘、地上、托付格子里来源账认得出的配发本体打上 [constant ItemInstance.ISSUED_KEY]。
+## 自己买的、捡的、来源不明的同款一件不动。返回补了几件
+func backfill_issued(extra: Array = []) -> int:
+	var n := 0
+	var seen := _owned_now()
+	seen.append_array(extra)
+	for raw in seen:
+		var inst := raw as ItemInstance
+		if inst != null and not inst.is_issued() and issued_by_record(inst):
+			inst.state[ItemInstance.ISSUED_KEY] = "trial"
+			n += 1
+	return n
 
 
 ## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
@@ -2773,6 +2810,7 @@ static func from_dict(
 			push_warning("RunState.from_dict: %s 的临时层%s" % [(inst as ItemInstance).def.id, why])
 	for key in s.item_sources:
 		ItemInstance.reserve_uid_above(int(key))
+	s.backfill_issued()     # QA-Entrust-Gift 退回：修复前存的档，配发本体没有记号，按来源账补认
 	if d.has("owned_uids"):
 		for k in d.get("owned_uids", []):
 			s.owned_uids[int(k)] = true
