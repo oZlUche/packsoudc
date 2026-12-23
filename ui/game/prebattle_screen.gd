@@ -116,6 +116,8 @@ func open(payload: Dictionary) -> void:
 	_right.add_child(_player_plate_node)
 	_inv = InventoryPanelScript.new()
 	_inv.setup(flow.run, font)
+	if flow.meta != null:
+		_inv.vault_value = flow.meta.vault.value     # VAULT-01：没有撤离确认的决战前也看得到
 	_inv.ground_exit_notice = UiText.t("pre.no_drop")     # 249：开战前不丢东西（「不参战」照旧）
 	_right.add_child(_inv)
 	BoardFrame.around(_inv.board_view, PLAYER_FRAME)

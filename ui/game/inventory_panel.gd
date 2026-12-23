@@ -215,6 +215,10 @@ func _build() -> void:
 		exhibit_line.name = "ExhibitLine"
 		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
+		var under := Control.new()     # 棋盘的框比棋盘低出一截，读数让开它
+		under.custom_minimum_size.y = STRIP_GAP - 16.0
+		under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		left.add_child(under)
 		left.add_child(exhibit_line)
 		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
 		combo_list.name = "ComboList"
@@ -230,7 +234,7 @@ func _build() -> void:
 		_exhibit_refresh()
 	# 216：耐力 / DPS / 负重三张火漆签（原耐力行、负重行）；各自停上去看细节
 	_strip_box = MarginContainer.new()
-	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8)     # 竖排本身隔 8
+	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8 if exhibit_line == null else 0)     # 竖排本身隔 8；有展柜读数时框已经让开了
 	_strip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(_strip_box)
 	strip = StatsStrip.new()
@@ -723,6 +727,11 @@ func _on_displaced(instances: Array, grabbed: bool) -> void:
 const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
 ## ROLE-COLLECTOR-01 箱盖读数：展柜估值、下一步实发、亮了哪几条组合
 var exhibit_line: Label
+## VAULT-01：营地宝库现在累计的零头（宿主给；-1 = 不预览）
+var vault_value := -1:
+	set(v):
+		vault_value = v
+		_exhibit_refresh()
 
 
 func _exhibit_refresh() -> void:
@@ -735,6 +744,10 @@ func _exhibit_refresh() -> void:
 	var text := UiText.pick({"zh": "展柜估值 %d · 新去处 +%d 金、+%d 经验", "en": "Case value %d · new stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
+	if vault_value >= 0:
+		var total := int(Exhibit.close_out(_run.board, 0)["total"])
+		var kept := MetaState.CollectorVault.preview(vault_value, total)
+		text += "\n" + UiText.t("vault.stock") % [total, int(kept["chances"]), int(kept["left"])]
 	exhibit_line.text = text
 	if combo_list != null:
 		combo_list.text = combo_text(_run)

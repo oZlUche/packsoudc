@@ -1611,6 +1611,58 @@ func refresh_affix(uid: int, at: int, quote: String) -> String:
 	return UiText.t("refresh.save_failed")
 
 
+#region 收藏家的营地宝库（VAULT-01）
+func vault_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and meta.vault.known()
+
+
+## 最早那笔闭展入藏还是拍卖（[code]CollectorVault.PATH_*[/code]）。空串 = 选好并存上了；存不上就退回没选
+func settle_closing(path: String) -> String:
+	return _vault_step(func() -> bool:
+		var paid := meta.vault.settle_closing(path)
+		if paid > 0:
+			meta.funds += paid
+		return paid >= 0)
+
+
+## 看 [param times] 次货。空串 = 开出来并存上了
+func open_vault(times: int = 1) -> String:
+	var why: String = meta.vault.why_not(items, times)
+	if why != "":
+		return UiText.t("vault.why_" + why)
+	return _vault_step(func() -> bool: return meta.vault.open(items, times))
+
+
+## 领第 [param at] 批里的第 [param pick] 件。仓库放不下就留着
+func claim_vault(at: int, pick: int) -> String:
+	var got: Array[ItemInstance] = []
+	var why := _vault_step(func() -> bool:
+		var inst: ItemInstance = meta.vault.claim(meta, items, at, pick)
+		if inst != null:
+			got.append(inst)
+		return inst != null, got)
+	return why
+
+
+## 做一步、当场存盘；存不上就全退回去。[param got] = 这一步放进仓库的（退的时候拿出来）
+func _vault_step(step: Callable, got: Array[ItemInstance] = []) -> String:
+	var keep: Dictionary = meta.vault.to_dict()
+	var funds := meta.funds
+	if not step.call():
+		return UiText.t("vault.full") if not meta.vault.rows.is_empty() else UiText.t("vault.failed")
+	if save_meta():
+		meta.changed.emit()
+		return ""
+	meta.vault = MetaState.CollectorVault.from_dict(keep, items)
+	meta.funds = funds
+	for inst in got:
+		if meta.warehouse.remove(inst.uid) == null and meta.canteen != null and meta.canteen.store != null:
+			meta.canteen.store.remove(inst.uid)
+	meta.changed.emit()
+	return UiText.t("vault.failed")
+#endregion
+
+
 ## P05-4：选「换用新词条」（[param take_new]）或「保留原词条」。核验操作号、物品、快照；写失败回到原待选（留旧不退费、不解锁）
 func choose_refresh(op: int, take_new: bool) -> String:
 	if meta == null:

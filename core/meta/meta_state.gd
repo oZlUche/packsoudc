@@ -178,6 +178,9 @@ var parcel_history: Array = []
 var commissions: CommissionBook = CommissionBook.new()
 ## 342 B3：河滩垦户社的苗圃（几畦地、最后推进过的那一局）
 var nursery: Nursery = Nursery.new()
+## VAULT-01：收藏家的营地宝库（待选的闭展、累计、机会、开出来没领的）
+const CollectorVault := preload("res://core/meta/collector_vault.gd")
+var vault := CollectorVault.new()
 ## 354：万物之尘（[Alchemy]）—— 一个数，和金币一样不占格；老档 0
 var dust: int = 0
 ## 作者 11-28「制式券之类的道具不该占据仓库格子数」：券（带 `ticket` 标签的道具）回了基地不进仓库棋盘，记成张数（道具 id → 张数），
@@ -469,12 +472,11 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 			# 上一次带回来的还没清（正常流程不会：没清空开不了新局）；并进去，一件不丢
 			InventoryService.transfer_all(board, back)
 		board = back if back.item_count() > 0 else null
-		funds += result.balance + result.exhibit_auction     # ROLE-COLLECTOR-01：闭展拍卖款直接进营地，不再分账
+		funds += result.balance
 		best_value = maxi(best_value, result.value)
 		got["value"] = result.value
-		got["funds"] = result.balance + result.exhibit_auction
-		if result.exhibit_auction > 0:
-			got["auction"] = result.exhibit_auction
+		got["funds"] = result.balance
+		vault.add_closing(result.run_id, result.exhibit_total, result.exhibit_auction)     # VAULT-01：入藏还是拍卖由玩家选，选了才给
 	else:
 		deaths += 1
 		# 2026-10-22（作者定）：行囊 —— 战败时保住钱包里**剩的**那几成（撤离走的是上面那条 funds += balance）。
@@ -1157,6 +1159,7 @@ func to_dict() -> Dictionary:
 		"reward_pending": reward_pending.map(func(i: ItemInstance) -> Dictionary: return i.to_dict()),
 		"commissions": commissions.to_dict(),     # 336
 		"nursery": nursery.to_dict(),     # 342 B3
+		"collector_vault": vault.to_dict(),     # VAULT-01：只加带默认值的字段，不升版
 		"dust": dust, "tickets": tickets.duplicate(), "forged_recipes": _names_of(forged_recipes),     # 354
 		"canteen": canteen.to_dict(),     # 355：只加带默认值的字段，不升版
 		"pantheon_choice": String(pantheon_choice), "gods_worshipped": _names_of(gods_worshipped),     # 377：同上，不升版
@@ -1370,6 +1373,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items)     # VAULT-01：老档没有 = 从零开始
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
 	m.dust = maxi(0, int(d.get("dust", 0)))     # 354
 	m.craft_ops = maxi(0, int(d.get("craft_ops", 0)))     # P05-3
