@@ -157,6 +157,19 @@ static func emblem(faction_id: StringName, side: float) -> TextureRect:
 	return r
 
 
+## 纸条上的纹章；JOINT-01：联合的两方并排，一样大
+static func _emblems(row: Container, d: CommissionDef, side: float) -> void:
+	row.add_child(emblem(d.faction, side))
+	if d.partner != &"":
+		var other := emblem(d.partner, side)
+		other.name = "Emblem2"
+		row.add_child(other)
+
+
+static func rep_text(d: CommissionDef) -> String:
+	return UiText.t("commission.reward_rep" if d.partner == &"" else "commission.reward_both") % Commissions.reputation_of(d)
+
+
 ## 钉在纸条上沿正中：钉子盖住纸边（纸条名字照旧，测试按它找）
 static func _pinned(paper: Control, pin: String) -> PinBox:
 	var v := PinBox.new()
@@ -422,7 +435,7 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	var col := UiTheme.vbox(4)
 	p.add_child(col)
 	var top := UiTheme.hbox(8)
-	top.add_child(emblem(d.faction, 32))
+	_emblems(top, d, 32)
 	var title := UiTheme.make_label(Names.of(d), 18, INK)
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	top.add_child(title)
@@ -441,13 +454,18 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	col.add_child(row)
 	if d.funds > 0:
 		row.add_child(CoinLabel.make(d.funds, 16, INK))
-	row.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Commissions.reputation_of(d), 16, INK))
+	row.add_child(UiTheme.make_label(rep_text(d), 16, INK))
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(fill)
 	_add_action(row, d)
-	if not Commissions.is_ready(book, d.id):
+	if JointNotes.can_swap(book, d.id):     # JOINT-01：换了还能再放弃，两个键不并排摆
+		var sb := ScrollKey.make(UiText.t("commission.swap"), func(): _do(flow.swap_commission(d.id)))
+		sb.name = "Swap_" + String(d.id)
+		sb.tooltip_text = UiText.t("commission.swap_tip")
+		row.add_child(sb)
+	elif not Commissions.is_ready(book, d.id):
 		var ab := ScrollKey.make(UiText.t("commission.abandon"), func(): _do(flow.abandon_commission(d.id)))
 		ab.name = "Abandon_" + String(d.id)
 		row.add_child(ab)
@@ -595,8 +613,8 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	var col := UiTheme.vbox(6)
 	p.add_child(col)
 	var top := UiTheme.hbox(8)
-	top.add_child(emblem(d.faction, 40))
-	var title := UiTheme.make_wrapped(Names.of(d), 20, INK, w - 2.0 * PAD_X - 48.0)
+	_emblems(top, d, 40)
+	var title := UiTheme.make_wrapped(Names.of(d), 20, INK, w - 2.0 * PAD_X - (48.0 if d.partner == &"" else 96.0))
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
 	top.add_child(title)
 	col.add_child(top)
@@ -615,7 +633,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		reward.add_child(UiTheme.make_label(UiText.t("commission.reward") + "：", 16, INK))
 	if d.funds > 0:
 		reward.add_child(CoinLabel.make(d.funds, 16, INK))
-	reward.add_child(UiTheme.make_label(UiText.t("commission.reward_rep") % Commissions.reputation_of(d), 16, INK))
+	reward.add_child(UiTheme.make_label(rep_text(d), 16, INK))
 	col.add_child(reward)
 	var st := book.state_of(d.id)
 	if st == CommissionBook.TAKEN and Commissions.needs_pick(d):     # 作者 2026-11-21 选 A：接下以后写明照哪张配方、现在还差什么
@@ -669,7 +687,7 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 					if left <= 1:
 						lrow.modulate = RED
 					keys.add_child(lrow)
-	return _pinned(p, "pin_" + String(d.faction))
+	return _pinned(p, "pin_" + String(d.faction) if d.partner == &"" else "pin_gold")
 
 
 ## 作者 2026-12-03：卡的三种状态 —— 能【完成】的、接着在办的、栏上没接的；纸色分开，排序也按这个
@@ -853,7 +871,7 @@ func _receipts() -> PanelContainer:
 	var rows: Array = []
 	for r in flow.meta.commissions.receipts:
 		var d := Commissions.def(StringName(String(r.get("id", ""))))
-		if d != null and d.faction == _faction:
+		if d != null and (d.faction == _faction or d.partner == _faction):
 			rows.append(receipt_text(r))
 		if rows.size() >= RECEIPTS_SHOWN:
 			break

@@ -523,6 +523,9 @@ const TEXT := {
 	"commission.take": {"zh": "接下", "en": "Accept"},
 	"commission.pause": {"zh": "暂缓", "en": "Set aside"},
 	"commission.resume": {"zh": "接着做", "en": "Resume"},
+	"commission.reward_both": {"zh": "双方声望各 +%d", "en": "Standing +%d with both"},     # JOINT-01
+	"commission.swap": {"zh": "换一张", "en": "Swap"},
+	"commission.swap_tip": {"zh": "上一趟的图上没有要去的地方。免费换成一张普通委托", "en": "The last map had nowhere to do this. Trade it for a regular commission, free"},
 	"commission.abandon": {"zh": "放弃", "en": "Abandon"},
 	"commission.state_taken": {"zh": "已接", "en": "Accepted"},
 	"commission.state_paused": {"zh": "暂缓中", "en": "Set aside"},

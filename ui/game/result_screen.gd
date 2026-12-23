@@ -526,7 +526,7 @@ static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionar
 		if not rows.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == String(cid)):
 			continue     # 这一局没进展：不列
 		var need := maxi(1, d.stages[0].count)
-		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction), "state": "progress", "done": 0, "need": need}
+		var row := {"id": cid, "name": Names.of(d), "faction": String(d.faction) if d.partner == &"" else "gold", "state": "progress", "done": 0, "need": need}
 		if Commissions.is_ready(meta.commissions, cid):
 			row["state"] = "ready"
 			row["done"] = need

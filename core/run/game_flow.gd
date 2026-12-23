@@ -2444,6 +2444,15 @@ func abandon_commission(id: StringName) -> bool:
 	return ok
 
 
+## JOINT-01：手头的联合委托在这趟的图上办不成，免费换一张普通纸条
+func swap_commission(id: StringName) -> bool:
+	var ok := JointNotes.swap(meta, id)
+	if ok:
+		save_meta()
+		meta.changed.emit()
+	return ok
+
+
 ## 铁匠铺打成了：正停在「打这张配方」那一步、接单时选的就是它的委托记一次（这一件的 uid 去重）
 func _credit_forge(id: StringName, made: ItemInstance) -> void:
 	if meta == null or made == null:
@@ -2491,9 +2500,12 @@ func _merge_commissions() -> void:
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
 	if not mod.paused and result.is_extracted():
 		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+	var lacking := mod.tracked.map(func(row: Dictionary) -> String: return String(row["id"])).filter(func(cid: String) -> bool: return mod.trip_lacking(StringName(cid)))
 	if not mod.paused:
 		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
+	for cid: String in lacking:     # JOINT-01：图上没有要去的地方，回营能免费换
+		JointNotes.mark_stuck(meta.commissions, StringName(cid))
 	last_commissions["rows"] = mod.rows.duplicate(true)
 	last_commissions["tracked"] = mod.tracked.duplicate(true)
 #endregion

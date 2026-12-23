@@ -60,6 +60,7 @@ const GOALS := {
 	&"carry_kinds": [CommissionStage.CARRY],     # NOTE-01：撤离时带出几种（`params`：tags 全带、not_tags 不带、rarity_max、ids；`per` = "item" 改成计件）
 	&"visit_kinds": [CommissionStage.CARRY],     # NOTE-01：同一局到访几种不同类别的点（撤离才算）
 	&"altar_visit": [CommissionStage.CARRY],     # NOTE-01：到访几座神坛，看过就算、不要求献祭（撤离才算）
+	&"one_trip": [CommissionStage.CARRY],     # JOINT-01：同一局里做齐几样（`params.parts`，[constant JointNotes.ROWS]）
 	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
@@ -836,17 +837,24 @@ static func credit(meta: MetaState, d: CommissionDef, stage: int, key: String, i
 	return out
 
 
+## 一方加声望；389：跨过的节点进通知
+static func _gain(book: CommissionBook, id: StringName, gain: int) -> void:
+	var before := book.rep_of(id)
+	book.rep[String(id)] = before + gain
+	for n in crossed(faction(id), before, before + gain):
+		book.node_news.append({"faction": String(id), "node": String(n.get("id", ""))})
+
+
 ## 结案：声望、署名、互斥、酬金，写回执。返回发了什么 {"rep", "funds", "items"}
 static func _complete(meta: MetaState, d: CommissionDef, items: ItemDatabase) -> Dictionary:
 	var book := meta.commissions
 	var fid := String(d.faction)
 	var gain := reputation_of(d)
-	var before := book.rep_of(d.faction)
-	book.rep[fid] = before + gain
+	_gain(book, d.faction, gain)
+	if d.partner != &"":     # JOINT-01：联合委托两方各得一份
+		_gain(book, d.partner, gain)
 	if d.tier == CommissionDef.FINALE:
 		book.signed[fid] = true     # 389 起不再影响什么，只是记一笔
-	for n in crossed(faction(d.faction), before, before + gain):     # 389：跨过的节点进通知
-		book.node_news.append({"faction": fid, "node": String(n.get("id", ""))})
 	if d.mutex != &"":
 		book.mutex[String(d.mutex)] = String(d.id)
 	if d.opens != &"":
