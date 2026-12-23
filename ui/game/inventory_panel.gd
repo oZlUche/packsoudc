@@ -32,6 +32,10 @@ var nine: BoardNine = null
 const STRIP_GAP := 22.0
 ## 084：棋盘上双击的东西优先去这里（容器屏设成战利品 / 收获箱）；null = 放到地上
 var quick_target: ItemContainer = null
+## P06-1：右键生效的信使背囊 →「远程托付」。持有屏接上（地图上的背包接 [method GameFlow.open_remote_entrust]）；没接 = 没有这一项
+var remote_entrust: Callable = Callable()
+## P06-1：现在开不了的原因（空 = 能开），按钮灰掉并写原因
+var remote_entrust_why: Callable = Callable()
 ## 双击之后的提示回调（容器屏想自己写）：`func(text: String)`
 var hint_sink: Callable = Callable()
 ## 审查 A1 / 310：这件许不许拿去合成 `func(inst: ItemInstance) -> bool`（商店给还没成交的货返回 false：合掉就结不了账）。
@@ -52,6 +56,9 @@ var ground_exit_notice: String = "":
 		ground_exit_notice = v
 		_guard_ground_exit()
 var _exit_guarded := false
+## P07-1U：地图背包里拖盾时的大地守护预览（[method enable_earth_drag] 开；这一次拖动的现场，没在拖 / 不适用为 null）
+var earth_drag: P07EarthDrag = null
+var _earth_on := false
 
 
 ## [param drag] 给了就把两个视图登记到那一层（战利品屏要一层盖住三个容器）；不给就自己造一层盖在面板上
@@ -253,6 +260,40 @@ func _build() -> void:
 	_guard_ground_exit()
 
 
+#region P07-1U 地图背包拖盾预览
+## 只有地图背包入口开（[method MapScreen.toggle_bag]）；别的屏不开，拖拽照旧
+func enable_earth_drag() -> void:
+	if _earth_on or _drag == null or _run == null:
+		return
+	_earth_on = true
+	_drag.grab_pending.connect(_earth_grab)
+	_drag.drag_started.connect(_earth_started)
+	_drag.drag_finished.connect(_earth_finished)
+	_drag.drop_note = _earth_note
+
+
+## 拿起前（还在棋盘上）：按当时的现场建一份；不是从棋盘拿、或这一局不适用 = 不建
+func _earth_grab(uid: int) -> void:
+	earth_drag = P07EarthDrag.begin(_run, uid) if _run.board.has_item(uid) else null
+
+
+## 被顶出来直接上手的那件（没有「拿起前」）不预览
+func _earth_started(uid: int) -> void:
+	if earth_drag != null and earth_drag.uid != uid:
+		earth_drag = null
+
+
+func _earth_finished(_uid: int, _dropped: bool) -> void:
+	earth_drag = null
+
+
+func _earth_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String:
+	if earth_drag == null or inst == null or inst.uid != earth_drag.uid or from != _run.board or target != _run.board:
+		return ""     # 跨容器不写数
+	return earth_drag.note(origin, rot)
+#endregion
+
+
 ## 249：给拖拽层挂上「棋盘上的不许去地上」那一道门（包在这一屏原有的过滤器外面），松手被拦时说那一句
 func _guard_ground_exit() -> void:
 	if _drag == null or _run == null or ground_exit_notice == "" or _exit_guarded:
@@ -328,6 +369,10 @@ func board_actions(uid: int) -> Array:
 		out.append(ItemActions.make(&"sew", "缝补", _patch_select.bind(inst)))
 	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:
 		out.append(ItemActions.make(&"split_bundle", "拆出一件到地上", func(): Bundle.split(_run, inst)))
+	if remote_entrust.is_valid() and inst.def.bag_entrust_uses > 0 and _run.board.bags().has(inst):     # P06-1：右键生效的信使背囊
+		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
+		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
+		out.append(ItemActions.disable(send, MessengerScreen.why_text(why)) if why != "" else send)
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）

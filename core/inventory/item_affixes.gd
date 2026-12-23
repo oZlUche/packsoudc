@@ -277,7 +277,7 @@ static func room_possible(def: ItemDef, db: ItemDatabase, min_free: int) -> bool
 	var need := def.shape.cell_count() + min_free
 	for id in db.all_ids():
 		var bag := db.get_def(id)
-		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed():
+		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed() or bag.bag_exhibit:     # 展示柜里的不参战，留白在那儿成立不了
 			continue
 		if not bag.bag_accept_tags.is_empty() and not def.has_any_tag(bag.bag_accept_tags):
 			continue     # 只收别的东西的包（箭囊、药水带）装不进它

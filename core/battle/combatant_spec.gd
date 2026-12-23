@@ -98,6 +98,12 @@ var fed_uids: Array[int] = []
 ## 171：装载归属 —— 晶石 uid → 拿到它的法杖 uid（[method BattleCompiler.load_assignments]）。悬浮窗的装载行 / 「装在」读它
 var loads: Dictionary = {}
 
+## P07-1D：编译实际采用的大地守护贡献（[method BuildLayers.earth_guard_grants] 的那一份：[{from, to, amount, role}]）。
+## 只给战后记账与反馈读，结算内核不读；没奉大地 / 没有临时层为空
+var earth_grants: Array = []
+## P07-1E：算大地守护时的参战与休眠（{fighters: Array[int], dormant: {uid: true}}），选牌时给 1A 预览当前摆法用；不是有效奉大地为空
+var earth_input: Dictionary = {}
+
 var _by_uid: Dictionary = {}
 
 
