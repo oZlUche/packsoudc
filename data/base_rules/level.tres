@@ -301,6 +301,14 @@ cards = {
 "card_carry": {
 "kind": "explore"
 },
+"card_collector_annex": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展示柜最大可以调到7×7，还能继续加宽、加高。在背包里调整大小。",
+"weight": 80
+},
 "card_collector_catalog": {
 "after": "card_collector_opening",
 "character": "collector",
@@ -309,6 +317,16 @@ cards = {
 "qual": false,
 "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。",
 "weight": 85
+},
+"card_collector_column": {
+"after": "card_collector_annex",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "展示柜的最大宽度+1，最多到棋盘边。",
+"weight": 65,
+"when": "collector_column"
 },
 "card_collector_craft": {
 "character": "collector",
@@ -334,6 +352,15 @@ cards = {
 "role_text": "展柜里蓝色及以上的材料和零件，巡展得到的金币多 20%，每级再加 20%。",
 "weight": 80
 },
+"card_collector_demo": {
+"after": "card_collector_opening",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，也把自己的材质算进战斗组合。它们照常战斗，不计入展柜估值。",
+"weight": 85
+},
 "card_collector_dividend": {
 "after": "card_collector_invest",
 "character": "collector",
@@ -351,6 +378,14 @@ cards = {
 "role_text": "开战时，获得相当于身上金币 1% 的【护甲】，每级再加 1%，不扣钱。",
 "weight": 85
 },
+"card_collector_handbook": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "依次开放三种展览。武备展：武器、盾牌各1件，金币+20%。百工展：零件2件、工艺品1件，金币和经验各+15%。自然展：自然物3件，经验+30%。",
+"weight": 100
+},
 "card_collector_invest": {
 "character": "collector",
 "kind": "explore",
@@ -358,6 +393,14 @@ cards = {
 "qual": true,
 "role_text": "私人商店里可以花金币投资，逐级换上更好的货，最高一级能买到红色武器。",
 "weight": 95
+},
+"card_collector_light": {
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "展示柜里的展品总重依次降低50%、75%、100%。取出来就恢复原重。",
+"weight": 90
 },
 "card_collector_opening": {
 "character": "collector",
@@ -374,6 +417,14 @@ cards = {
 "qual": false,
 "role_text": "私人商店可以选定一类货，下一批里同样稀有度的货中，这一类出现的机会依次变为 2、3、5 倍。",
 "weight": 85
+},
+"card_collector_pass": {
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过对手：普通敌人60金，精英180金。对首领和猎手无效。离开时归还。",
+"weight": 100
 },
 "card_collector_plain": {
 "character": "collector",
@@ -392,6 +443,25 @@ cards = {
 "role_text": "财大气粗的比例依次提高到 7%、9%、11%。",
 "weight": 85
 },
+"card_collector_regular": {
+"after": "card_collector_pass",
+"character": "collector",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。",
+"weight": 75
+},
+"card_collector_row": {
+"after": "card_collector_annex",
+"character": "collector",
+"kind": "explore",
+"max": 0,
+"qual": false,
+"role_text": "展示柜的最大高度+1，最多到棋盘边。",
+"weight": 65,
+"when": "collector_row"
+},
 "card_collector_squander": {
 "after": "card_collector_wealth",
 "character": "collector",
@@ -409,6 +479,14 @@ cards = {
 "qual": false,
 "role_text": "战前可以花掉一部分金币，造成同样多的【真实伤害】。第一级可花 10%，之后依次再开放 25%、50%。也可以不花。",
 "weight": 80
+},
+"card_collector_tour": {
+"character": "collector",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "依次开放两种展览。远行展：补给1件、材料2件，金币+20%。猎获展：野兽部位2件，金币+15%，经验+10%。",
+"weight": 85
 },
 "card_collector_wealth": {
 "character": "collector",
