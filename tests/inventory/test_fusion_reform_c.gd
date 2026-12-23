@@ -85,10 +85,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
-	# MAP05-E 冰封渡口：特产两件、首领掉的两件、只从铁匠铺来的手炉
-	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
-	# 冰封渡口首领身上的
-	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
+		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
+		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/events/event_mine_collapse.json: rootsilver_ore", "res://data/authoring/events/event_mine_gallery.json: glowcap",
 		"res://data/authoring/events/event_mine_gallery.json: mycelium_cord", "res://data/authoring/base_rules/canteen.json: glowcap"]
 
@@ -173,8 +171,8 @@ const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messeng
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore"],
 	# MAP05-E：渡口特产由章节点名，首领各掉一件
 	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down"],
-	"res://data/authoring/enemies/white_elk.json": ["elk_king_antler", "elk_king_hoof", "white_antler"],
-	"res://data/authoring/enemies/frost_crown.json": ["crown_icicle", "crown_shard"],
+	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
+	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap"]}
 
