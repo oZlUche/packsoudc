@@ -93,6 +93,8 @@ var pendulum_reverse: bool = false
 ## Q115：大钟蒸汽阀的本场施加计次与暂存状态；非大钟或无可计数阀为空。
 var mirror: MagusMirror
 var clock_vent: ClockVent = null
+## MAP03-C：落雷；这一方不会落雷、也没有金属物品 = 空
+var thunder: ThunderFall = null
 ## Q115：待补回预留护甲、到期时刻与是否已结算。
 var guardian_reserve: int = 0
 var guardian_reserve_due: int = -1
@@ -205,6 +207,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.mirror = MagusMirror.new()
 		rt.mirror.short_first = spec.magus_short
 	rt.clock_vent = ClockVent.from_spec(spec)
+	rt.thunder = ThunderFall.from_spec(spec)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
 	rt.immune_buffs = spec.immune_buffs.duplicate()     # 210

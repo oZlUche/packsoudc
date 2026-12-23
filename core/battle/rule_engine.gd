@@ -93,6 +93,8 @@ static func evaluate(
 	if rule == null or not rule.is_valid():
 		return false
 
+	if ThunderFall.holds(owner, rt, ctx.now):
+		return false     # 被落雷劈住的那件，这段时间不会被带动
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.event = event
 	# P04-4：听宿主自己出手的是附魔类，别的都是连带；父事件就是触发它的这条
@@ -257,7 +259,7 @@ static func _spent(before: Dictionary, after: Dictionary) -> Dictionary:
 
 ## 388 蛮神【以血还血】：这条（武器的）规则立即放一次 —— 不付消耗、不动它的冷却（排定的下一次照旧），照常发出手事件。返回放了没有
 static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime) -> bool:
-	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt):
+	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt) or ThunderFall.holds(owner, rt, ctx.now):
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.kind = KIND_EXTRA     # P04-4：额外行动。照旧不付消耗、不动冷却、不进 292 的连带串（行为不变，只多记来源）

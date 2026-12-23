@@ -109,6 +109,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var scrap_due := ScrapFire.next_due(ctx)
 	if scrap_due >= 0 and (best < 0 or scrap_due < best):
 		best = scrap_due
+	var thunder_due := ThunderFall.next_due(ctx)
+	if thunder_due >= 0 and (best < 0 or thunder_due < best):
+		best = thunder_due
 	for rt in ctx.sides:
 		var owner: CombatantRuntime = rt as CombatantRuntime
 		var clutch := RuleEngine.next_clutch(owner, ctx.now)
@@ -178,6 +181,10 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			ctx.drain()
 		)
 		ctx.drain()
+
+	# 落雷先于出手：正好这一刻到点的那件也被劈住
+	if _both_alive(ctx):
+		ThunderFall.resolve_due(ctx)
 
 	# 弹出所有已到时刻的自发型规则。
 	#

@@ -809,6 +809,14 @@ func _apply(e: BattleEvent) -> void:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(MagusMirror.message(e), Color.SKY_BLUE, _popup_scale())
 				return
+			if e.get_name(&"effect") == ThunderFall.EFFECT:     # MAP03-C：预告时目标亮起，劈中后那件的冷却往后推
+				if e.side >= 0 and e.side < _overlays.size() and e.get_int(&"target") > 0:
+					var target := e.get_int(&"target")
+					if e.get_name(&"phase") == &"hit":
+						_overlays[e.side].delay_cycle(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.HOLD))
+					if not _suppress_popups:
+						_overlays[e.side].flash(target, StatMath.to_float(e.time), StatMath.to_float(ThunderFall.WARN))
+				return
 			if e.get_name(&"effect") == BattleEvent.EFFECT_CLOCK_VENT:
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					if e.get_name(&"phase") == &"hold" and e.get_int(&"request") == 2:

@@ -156,6 +156,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		spec.clock_vent_valves = ClockVent.valid_valve_uids(spec)
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
+	if def.id == ThunderFall.BOSS:
+		spec.thunder_damage = ThunderFall.damage_of(spec)
 	return spec
 
 

@@ -5,6 +5,11 @@ extends RefCounted
 var magus_mirror := false
 var magus_short := false
 
+## MAP03-C 落雷（[ThunderFall]）：这一方落雷一下多少（定点；0 = 不会）
+var thunder_damage: int = 0
+## 这一方背包里最高的金属物品（uid；0 = 没有）—— 对手落雷劈的就是它
+var top_metal: int = 0
+
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
 ##
