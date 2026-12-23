@@ -41,7 +41,7 @@ static func run_no_random_source(t: TestCase) -> void:
 		var d := db.get_def(id)
 		if d.is_no_random_source() and not d.is_blessed():
 			ids.append(String(id))
-	t.eq(ids.size(), 40, "40 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + 三角色的 10 件：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1）")
+	t.eq(ids.size(), 41, "41 件（3 件局内限定 + 15 件材料打造 + 366 的 3 件守卫联动道具和它们的失效版 + 大地之神压缩出的大地结晶 + 458 的 5 档烤肉 + 三角色的 10 件：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1 + 甲胄铺点名的狭缝盾 1）")
 	var pool := db.ids()
 	var codex := db.ids(true)
 	t.check(ids.all(func(id: String) -> bool: return not pool.has(StringName(id)) and codex.has(StringName(id))), "生成池里没有、图鉴照列")
@@ -62,7 +62,8 @@ static func run_no_random_source(t: TestCase) -> void:
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 ## 角色文件另查（只许借件点名），这里跳过
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters"]
+## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 
 
 static func _scan(dir_path: String, ids: Array[String], hits: Array[String]) -> void:

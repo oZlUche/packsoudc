@@ -15,7 +15,8 @@
   "weight": 4,
   "value": 32,
   "tags": [
-    "shield"
+    "shield",
+    "no_random_source"
   ],
   "material": "metal",
   "combat": {
