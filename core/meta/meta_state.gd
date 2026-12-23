@@ -119,6 +119,10 @@ var best_value: int = 0
 var best_run: Dictionary = {}
 ## 264 §2.4：上回出征的角色（开局屏出发时和 last_map / last_scale / last_difficulty 旗标一起写）；没出发过 = 空。出征页「上回出征」木牌读它
 var last_character: StringName = &""
+## 466 契约难度：上回出发时铜板上的选择（`{选项 id: 级数}`，[method Pact.clean] 过的）；开局屏读它摆铜板，出发时写回
+var last_pact: Dictionary = {}
+## 466：撤离过的最高契约点数（没在契约下撤离过 = 0）。告示栏按它定最低难度门槛
+var pact_best: int = 0
 ## 377：万神院里为下一局选的神（空 = 以人为本）；出征时照它定这一局的神（[Pantheon]）
 var pantheon_choice: StringName = &""
 ## 377：这份存档奉过的神（出征时选过的；老档迁移按以前的记录补）。奉过的神在万神院里不论档位都能选
@@ -1018,6 +1022,7 @@ func to_dict() -> Dictionary:
 		"best_value": best_value,
 		"best_run": best_run.duplicate(true),
 		"last_character": String(last_character),
+		"last_pact": last_pact.duplicate(), "pact_best": pact_best,     # 466
 		"last_carry": last_carry.duplicate(true), "last_carry_funds": last_carry_funds,     # 277
 		"tidy_sort": tidy_sort,     # 430
 		"history": history.duplicate(true),
@@ -1188,6 +1193,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			report.refund((inst as ItemInstance).def.id, value, "warehouse")
 	m.best_run = MapGraph.normalize(d.get("best_run", {})) if d.get("best_run", {}) is Dictionary else {}
 	m.last_character = StringName(String(d.get("last_character", "")))
+	m.last_pact = Pact.clean(d.get("last_pact", {}))     # 466
+	m.pact_best = maxi(0, int(d.get("pact_best", 0)))
 	m.pantheon_choice = StringName(String(d.get("pantheon_choice", "")))     # 377
 	m.visiting = StringName(String(d.get("visiting", "")))     # 396 第十节
 	for e in d.get("last_carry", []):     # 277
