@@ -1,0 +1,148 @@
+exit=0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q30_hourglass、test_q30_pendulum、test_q30_ruins、test_q31_core、test_q31_journal、test_damage_pipeline、test_damage_route_411、test_true_damage_396、test_clockwork_210」的套件：10 个
+WARNING: DamageTypes: 未登记的伤害类型 'typo_here'，按常规结算
+WARNING: BattleContext: 伤害结算嵌套超过 4 层，本层不再派发受伤前效果
+WARNING: BattleContext: 伤害结算嵌套超过 4 层，本层不再派发受伤前效果
+Q30 before seed=5 normal great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血 other=43f3a700d3670c59ba16677682fabcd7590773d1afc461636abec127bc8b4908
+Q30 fight seed=5 normal great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血 other=43f3a700d3670c59ba16677682fabcd7590773d1afc461636abec127bc8b4908
+Q30 path [3, 7, 10, 12, 25]
+Q30 board [{"at":[3,2],"id":"pendulum_blade","rot":0},{"at":[6,2],"id":"pendulum_blade","rot":0},{"at":[5,3],"id":"brass_plating","rot":0},{"at":[5,1],"id":"brass_plating","rot":1},{"at":[2,1],"id":"brass_plating","rot":1},{"at":[4,1],"id":"mainspring","rot":0},{"at":[4,4],"id":"mainspring","rot":0},{"at":[2,2],"id":"steam_vent","rot":1},{"at":[7,2],"id":"steam_vent","rot":3},{"at":[7,0],"carried":true,"id":"brass_gear","rot":0}]
+swing 5000 { "type": "physical", "raw": 2390000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 2285000, "provokes": true, "source_side": 0, "uid": 3, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 10000 { "type": "physical", "raw": 2390000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 2285000, "provokes": true, "source_side": 0, "uid": 3, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 10000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 15000 { "type": "physical", "raw": 2390000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 2285000, "provokes": true, "source_side": 0, "uid": 3, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 20000 { "type": "physical", "raw": 2390000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 2285000, "provokes": true, "source_side": 0, "uid": 3, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 20000 { "type": "physical", "raw": 120000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 15000, "provokes": true, "source_side": 0, "uid": 4, "crit": true, "direct": true, "route": 0, &"block_uid": 0 }
+swing 25000 { "type": "physical", "raw": 2390000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 2285000, "provokes": true, "source_side": 0, "uid": 3, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 30000 { "type": "physical", "raw": 2390000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 320000, "provokes": true, "source_side": 0, "uid": 3, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+winner 0 phases []
+Q30 camp ["机关沙漏 · 大钟 · 免疫中毒 · 免疫流血 · 本场单次物理格挡最高 10.5 点"] funds=80 clear=[&"clockwork_hourglass"]
+Q30 exit seed=5 normal great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血 other=43f3a700d3670c59ba16677682fabcd7590773d1afc461636abec127bc8b4908
+Q30 bypass [3, 9, 11, 13, 15, 19, 24] true
+Q30 before seed=2 normal great_clock 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血 other=bc1adf47f5604337a8aed516618472843183f6bfbc40f9618dd3bb1364dcb41e
+Q30 fight seed=2 normal pendulum_foreman 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+每 4 秒换向。先正摆，每次直击减 2。反摆每段首次直击加 6。均在格挡前结算，真实伤害除外。 other=bc1adf47f5604337a8aed516618472843183f6bfbc40f9618dd3bb1364dcb41e
+Q30 path [3, 7, 10, 12, 25]
+Q30 board [{"at":[4.0,2.0],"id":"pendulum_blade","rot":1.0},{"at":[0.0,2.0],"id":"pendulum_blade","rot":1.0},{"at":[0.0,3.0],"id":"pendulum_blade","rot":1.0},{"at":[6.0,0.0],"id":"brass_plating","rot":1.0},{"at":[0.0,4.0],"id":"brass_plating","rot":1.0},{"at":[3.0,3.0],"id":"brass_plating","rot":0.0},{"at":[2.0,4.0],"id":"mainspring","rot":0.0},{"at":[4.0,3.0],"id":"mainspring","rot":0.0},{"at":[0.0,1.0],"id":"steam_vent","rot":2.0},{"at":[5.0,4.0],"carried":true,"id":"brass_gear","rot":0.0},{"at":[7.0,1.0],"carried":true,"id":"brass_gear","rot":0.0}]
+swing 10000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 14000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 20000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 28000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 30000 { "type": "physical", "raw": 120000, "absorbed": 0, "block": 100000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": true, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 120000, "pendulum_after": 100000 }
+swing 40000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 35000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 42000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 50000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 56000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 60000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 70000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 70000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 80000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 84000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 90000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 98000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 100000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 110000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 112000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 120000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 35000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 126000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 130000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 140000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 140000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 150000 { "type": "physical", "raw": 120000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 15000, "provokes": true, "source_side": 0, "uid": 4, "crit": true, "direct": true, "route": 0, &"block_uid": 0 }
+swing 154000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 160000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 168000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 170000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 180000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 182000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 190000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 196000 { "type": "physical", "raw": 570000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 445000, "provokes": true, "source_side": 0, "uid": 16, "crit": true, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 570000, "pendulum_after": 550000 }
+swing 200000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 35000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 210000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 210000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 220000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 224000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 230000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 238000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 240000 { "type": "physical", "raw": 120000, "absorbed": 0, "block": 100000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": true, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 120000, "pendulum_after": 100000 }
+swing 250000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 252000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 260000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 266000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 255000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 270000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 280000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 35000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 280000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 290000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 294000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 275000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 300000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 308000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 330000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 310000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 320000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 322000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 306000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 330000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 336000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 306000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 340000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 350000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 360000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 49000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 364000 { "type": "physical", "raw": 570000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 651000, "provokes": true, "source_side": 0, "uid": 16, "crit": true, "direct": true, "route": 0, &"block_uid": 0 }
+swing 370000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 378000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 385000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 390000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 400000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 406000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 408000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 410000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 420000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 430000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 434000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 408000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 440000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 56000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 448000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 440000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 450000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 460000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 470000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 476000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 495000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 480000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 490000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 500000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 504000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 510000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 510000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 518000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 510000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+swing 530000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 70000, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": 60000, "pendulum_before": 80000, "pendulum_after": 140000 }
+swing 540000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 546000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 550000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 550000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 80000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0 }
+swing 560000 { "type": "physical", "raw": 120000, "absorbed": 0, "block": 100000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": true, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 120000, "pendulum_after": 100000 }
+swing 570000 { "type": "physical", "raw": 80000, "absorbed": 0, "block": 60000, "aegis": 0, "amount": 0, "provokes": true, "source_side": 0, "uid": 4, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 80000, "pendulum_after": 60000 }
+swing 574000 { "type": "physical", "raw": 380000, "absorbed": 0, "block": 105000, "aegis": 0, "amount": 366000, "provokes": true, "source_side": 0, "uid": 16, "crit": false, "direct": true, "route": 0, &"block_uid": 0, "pendulum": -20000, "pendulum_before": 380000, "pendulum_after": 360000 }
+winner 0 phases [-20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000, -20000, -20000, -20000, 60000, -20000, -20000, -20000]
+Q30 camp ["机关沙漏 · 逆摆监工 · 免疫中毒 · 免疫流血 · 本场单次物理格挡最高 10.5 点"] funds=80 clear=[&"clockwork_hourglass"]
+Q30 exit seed=2 normal pendulum_foreman 开场格挡：每次物理攻击最多减免 10.5 点
+状态免疫：中毒、流血
+每 4 秒换向。先正摆，每次直击减 2。反摆每段首次直击加 6。均在格挡前结算，真实伤害除外。 other=bc1adf47f5604337a8aed516618472843183f6bfbc40f9618dd3bb1364dcb41e
+Q30 bypass [3, 9, 11, 13, 15, 19, 24] true
+WARNING: MetaState.absorb: run-1a29a53155e-fd6b6601 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29a531dea-f5325abd 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29a5326cd-aae4f1e3 已经结算过，不再发
+WARNING: MetaState.absorb: run-1a29a53362e-aa658c89 已经结算过，不再发
+最慢套件（仅计方法执行时间）
+  15885.8 ms  67 项  res://tests/ui/test_q30_ruins.gd
+  12924.8 ms  108 项  res://tests/ui/test_q31_journal.gd
+  11909.6 ms  74 项  res://tests/ui/test_q30_hourglass.gd
+  7677.9 ms  198 项  res://tests/run/test_q31_core.gd
+  2203.9 ms  172 项  res://tests/enemies/test_clockwork_210.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1082 项断言，10 个套件，耗时 55840 ms
+======================================================
+WARNING: 41488 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+WARNING: 41488 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4804 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_uafig"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_udimj"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_bagih"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_qctgr"]
+
+[resource]
+script = ExtResource("4_qctgr")
+id = &"card_brutus_toss"
+display_name = "信手投掷"
+display_names = {
+"en": "Cargo Toss"
+}
+tags = Array[StringName]([&"card_brutus_toss"])

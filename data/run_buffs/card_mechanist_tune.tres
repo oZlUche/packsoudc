@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_g5kej"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_sq0k5"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xcrp5"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_3la7g"]
+
+[resource]
+script = ExtResource("4_3la7g")
+id = &"card_mechanist_tune"
+display_name = "精调"
+display_names = {
+"en": "Fine Tuning"
+}
+tags = Array[StringName]([&"card_mechanist_tune"])

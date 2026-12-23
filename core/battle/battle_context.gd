@@ -62,6 +62,15 @@ var _draining: bool = false
 ## 292：连带出手串里已经出过手的件（根事件的 seq → {[method RuleEngine.chain_key]: true}），见 [method RuleEngine._claim]；
 ## 一轮排空结束就清，一串连带出手总在同一轮里走完
 var cascade: Dictionary = {}
+## P04-4（Q108）：触发链。在某次出手的因果里发出的事件记 seq → {parent, root, name}；出手（item_fired）另记 kind、uid。
+## 不在任何出手因果里发出的事件（回复、到期…）不记，自己就是根。[method parent_chain] 由它逐事件重建父链
+var event_meta: Dictionary = {}
+## 正在结算的出手栈：每层 [seq, root]（效果里发出的事件都挂在栈顶下面）
+var _cause: Array = []
+## P04-4（Q66/67）：每次调用的记录（成功和拒绝都记）：{at, side, driver, callee, parent, root, ok, reason, costs, stamina_before, stamina_after, fire}
+var calls: Array[Dictionary] = []
+## P04-4（Q108）：被 292 连带出手串拦下的回环：{at, side, uid, root, chain, seed}。只用于诊断，不截断合法次数
+var loops: Array[Dictionary] = []
 
 ## 正在结算中的伤害包，栈顶是当前这一包。
 ##
@@ -86,12 +95,105 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	for rt in ctx.sides:
 		(rt as CombatantRuntime).bind_context(ctx)
 	ctx.refresh_event_index()
+	# 拾光：对持有 glimmer_pct 的一方，按其原定时最早自主武器缩短首次等待
+	for rt in ctx.sides:
+		var owner := rt as CombatantRuntime
+		if owner.glimmer_pct <= 0:
+			continue
+		var best_t := 9223372036854775807
+		var best_rt: RuleRuntime = null
+		for rule_rt in owner.rules:
+			var rrt := rule_rt as RuleRuntime
+			if rrt.source_uid == 0 or rrt.rule == null or not rrt.rule.is_valid() or owner.stopped_uids.has(rrt.source_uid) or not rrt.rule.trigger.is_self_driven():
+				continue
+			if not owner.tags_of(rrt.source_uid).has(&"weapon"):
+				continue
+			if not rrt.rule.cadence is CooldownCadence:
+				continue
+			var t := rrt.rule.cadence.next_time(RuleContext.create(ctx, owner, rrt), 0)
+			if t == Cadence.NEVER:
+				continue
+			if t < best_t or (t == best_t and best_rt != null and rrt.order < best_rt.order):
+				best_t = t
+				best_rt = rrt
+		if best_rt != null:
+			var pct := clampi(int(owner.glimmer_pct), 0, 100)
+			if pct > 0:
+				var reduced := maxi(0, roundi(float(best_t) * (100.0 - float(pct)) / 100.0))
+				best_rt.state[CooldownCadence.READY_AT] = reduced
+
+	for side in ctx.sides:
+		preload("res://core/battle/guide_battle.gd").haste(ctx, side)
+
 	# 开局把所有自发型规则排进时间轮
 	for rt in ctx.sides:
 		var owner := rt as CombatantRuntime
-		for rule_rt in owner.rules:
-			ctx.schedule_rule(owner, rule_rt as RuleRuntime)
+		ctx._schedule_opening(owner)
 	return ctx
+
+
+func _opening_team(owner: CombatantRuntime) -> Array:
+	var directions := owner.marcus_opening_directions
+	var by_weapon := {}
+	if directions.size() > 1:
+		for rule_rt: RuleRuntime in owner.rules:
+			var uid := rule_rt.source_uid
+			if not directions.has(uid) or owner.stopped_uids.has(uid) or rule_rt.buff != null:
+				continue
+			if rule_rt.rule == null or not rule_rt.rule.is_valid() or not rule_rt.rule.trigger.is_self_driven():
+				continue
+			var cadence := rule_rt.rule.cadence as CooldownCadence
+			if cadence == null:
+				continue
+			var at := cadence.next_time(RuleContext.create(self, owner, rule_rt), now)
+			if at == Cadence.NEVER:
+				continue
+			if not by_weapon.has(uid) or at < int(by_weapon[uid].at):
+				by_weapon[uid] = {"at": at, "rule": rule_rt}
+
+	var team: Array = by_weapon.values()
+	team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da := int(directions[a.rule.source_uid])
+		var db := int(directions[b.rule.source_uid])
+		return da < db or (da == db and a.rule.order < b.rule.order)
+	)
+	return team
+
+
+## 只从新建战斗单位读取首拍候选，不开战、不模拟支付。
+static func marcus_opening_preview(spec: CombatantSpec) -> Array[int]:
+	var result: Array[int] = []
+	if spec == null or spec.marcus_opening_directions.size() < 2:
+		return result
+	var ctx := BattleContext.new()
+	var owner := CombatantRuntime.from_spec(spec, 0)
+	var team := ctx._opening_team(owner)
+	if team.size() > 1:
+		for pick: Dictionary in team:
+			result.append(int(pick.rule.source_uid))
+	return result
+
+
+func _schedule_opening(owner: CombatantRuntime) -> void:
+	var team := _opening_team(owner)
+	var opening_orders := {}
+	if team.size() > 1:
+		var earliest := int(team[0].at)
+		var orders: Array[int] = []
+		for pick: Dictionary in team:
+			earliest = mini(earliest, int(pick.at))
+			orders.append(pick.rule.order)
+		orders.sort()
+		for i in team.size():
+			var rule_rt: RuleRuntime = team[i].rule
+			rule_rt.state[CooldownCadence.READY_AT] = earliest
+			opening_orders[rule_rt] = orders[i]
+
+	for rule_rt: RuleRuntime in owner.rules:
+		var original_order := rule_rt.order
+		rule_rt.order = int(opening_orders.get(rule_rt, original_order))
+		schedule_rule(owner, rule_rt)
+		rule_rt.order = original_order
 
 
 func opponent_of(rt: CombatantRuntime) -> CombatantRuntime:
@@ -135,10 +237,66 @@ func schedule_rule(owner: CombatantRuntime, rt: RuleRuntime) -> void:
 	var rule := rt.rule
 	if rule == null or not rule.is_valid() or not rule.trigger.is_self_driven():
 		return
+	if rt.source_uid != 0 and owner.stopped_uids.has(rt.source_uid):
+		return     # P04-4（Q66）：被调用的那件停掉自主，只在被调用时出手
 	var t := rule.cadence.next_time(RuleContext.create(self, owner, rt), now)
 	if t == Cadence.NEVER:
 		return
 	schedule.push(maxi(t, now), rt)
+#endregion
+
+
+#region 触发链（P04-4，Q108）
+## 进入一次出手的因果：之后发出的事件都以 [param seq] 为父、[param root] 为根，直到 [method pop_cause]
+func push_cause(seq: int, root: int) -> void:
+	_cause.append([seq, root])
+
+
+func pop_cause() -> void:
+	if not _cause.is_empty():
+		_cause.pop_back()
+
+
+## 当前因果的 [seq, root]；不在任何出手里返回空
+func current_cause() -> Array:
+	return _cause.back() if not _cause.is_empty() else []
+
+
+## 一条不在任何出手因果里的事件（回复、到期、对面打过来的伤害…）被规则听到时补记一笔：它自己是根。父链和「反击」认得出它是什么
+func note_root(e: BattleEvent) -> void:
+	if e != null and e.seq >= 0 and not event_meta.has(e.seq):
+		event_meta[e.seq] = {"parent": -1, "root": e.seq, "name": String(e.name), "side": e.side}
+
+
+## 这条事件的根（没记 = 它自己就是根）
+func root_of(seq: int) -> int:
+	return int((event_meta.get(seq, {}) as Dictionary).get("root", seq))
+
+
+## 从 [param seq] 沿父链往上到根：[{seq, name, kind, uid}…]，第一项是它自己。防环最多走 4096 步
+func parent_chain(seq: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var at := seq
+	var guard := 0
+	while at >= 0 and guard < 4096:
+		var m: Dictionary = event_meta.get(at, {})
+		var row := {"seq": at, "name": String(m.get("name", ""))}
+		if m.has("kind"):
+			row["kind"] = String(m["kind"])
+		if m.has("uid"):
+			row["uid"] = int(m["uid"])
+		out.append(row)
+		var parent := int(m.get("parent", -1))
+		if parent == at:
+			break
+		at = parent
+		guard += 1
+	return out
+
+
+## 这一场的随机种子（诊断用：回环、调用记录带上它，好复现）
+func seed_value() -> int:
+	return int(rng.seed) if rng != null else 0
 #endregion
 
 
@@ -147,6 +305,9 @@ func schedule_rule(owner: CombatantRuntime, rt: RuleRuntime) -> void:
 func emit(name: StringName, side: int, payload: Dictionary = {}) -> void:
 	var seq := event_seq
 	event_seq += 1
+	if not _cause.is_empty() and not event_meta.has(seq):
+		var top: Array = _cause.back()
+		event_meta[seq] = {"parent": int(top[0]), "root": int(top[1]), "name": String(name), "side": side}
 	if trace != null:     # 117：每一条都记，不看回放要不要、有没有人听
 		trace.record(now, side, BattleTrace.EVENT, {"name": String(name), "payload": payload.duplicate(true)})
 	var for_view := BattleEvent.is_view_event(name)

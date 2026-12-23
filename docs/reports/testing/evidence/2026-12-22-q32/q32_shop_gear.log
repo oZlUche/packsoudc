@@ -1,0 +1,16 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q32_shop_gear」的套件：1 个
+Q32 buy=false uid=8 start=[[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"], 36, 50, 6, 0, 1, [&"sack"]]
+Q32 free=6 weight=0 wallet=100 time=1
+Q32 exit=21 fee=50 home=250 stored=[]
+Q32 buy=true uid=8 start=[[&"boneiron_club", &"bone_great_club", &"shortbow", &"repeating_crossbow", &"twin_axes", &"bag_long", &"cleaver", &"battle_axe", &"envenomed_gauntlet", &"poison_vial", &"warding_charm"], 36, 50, 6, 0, 1, [&"sack"]]
+Q32 free=3 weight=9 wallet=64 time=1
+Q32 exit=21 fee=50 home=214 stored=[11]
+最慢套件（仅计方法执行时间）
+  7738.9 ms  32 项  res://tests/ui/test_q32_shop_gear.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  32 项断言，1 个套件，耗时 8635 ms
+======================================================

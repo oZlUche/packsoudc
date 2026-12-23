@@ -191,14 +191,28 @@ func faith_tag() -> StringName:
 @export var bag_give_mult: float = 1.0
 ## 443：仅 is_bag 为真时有效：对口的东西里「每场限 N 次」的规则，每场多用这么多次（药水带 1）
 @export var bag_extra_uses: int = 0
+## P06-1 信使背囊：仅 is_bag 为真时有效。放在棋盘上生效时，这一趟能远程托付几次（一次一件，不用站在撤离点上）。
+## 几只同时生效取最大、不相加；次数记在 [member SafeModule.remote_used]，换包不刷新
+@export var bag_entrust_uses: int = 0
+## P06-2 牺牲匣：仅 is_bag 为真时有效。放在棋盘上生效时，战败把完整装在里面的自有实物送回，匣子消耗（空着也消耗）。
+## 同时几只只有编号最小的生效（[P06Protection]）
+@export var bag_sacrifice: bool = false
+## P06-2 旅人的旧背包：仅 is_bag 为真时有效。丢在地上或战败，结算时包体回包架（里面的东西另判）；
+## 每档唯一、不能卖、分解、献祭或当材料（配 `unique` 标签：不进随机来源、不卖、不进铁匠配方）
+@export var bag_homing: bool = false
 ## 209：仅 is_bag 为真时有效：里面的魔晶石供给一场不扣耐久（[WearModule]）
 @export var bag_wear_free: bool = false
 ## 仅 is_bag 为真时有效：里面的魔晶石供给一场，有这个概率不扣耐久（0 = 照扣；刻符布袋 0.5）
 @export var bag_wear_save_chance: float = 0.0
 ## 209：仅 is_bag 为真时有效：里面的东西卖价倍率（撤离结算、悬浮窗的「值」，[method ItemValue.of_in]）
 @export var bag_value_mult: float = 1.0
+## P04 孤王行囊：仅 is_bag 为真时有效。包里只有一件东西时，这件每有一个空格加多少（主属性 → 每格的量，
+## 主属性按 [ItemAffixes] 的清单分类；清单外的只占格）。空 = 不是这种包。规则见 [BuildLayers]
+@export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
+@export var bag_exhibit: bool = false
 
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）

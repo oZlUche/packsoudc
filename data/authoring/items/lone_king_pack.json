@@ -1,0 +1,23 @@
+{
+  "id": "lone_king_pack",
+  "display_name": "孤王行囊",
+  "display_names": {
+    "en": "Lone King's Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "material": "leather",
+  "is_bag": true,
+  "bag_solo": {
+    "damage": 1,
+    "block": 1,
+    "max_armor": 5
+  }
+}

@@ -27,9 +27,12 @@ const LABEL_WARN := &"LabelWarn"
 const PANEL_DARK := &"PanelDark"
 const PANEL_LINE := &"PanelLine"
 ## 150：地图屏读数组件（[HudWidget]）的底与字：无边窄底、14 号小档、34 号大档（倒计时那种一行大字）
+const PANEL_HUD_BELT := &"PanelHudBelt"
 const PANEL_HUD := &"PanelHud"
 ## 235：石刻顶端栏里的读数格与按钮格 —— 浅色石面上的凹槽（`hud/topbar/well`）；栏外照旧 [constant PANEL_HUD]
 const PANEL_HUD_WELL := &"PanelHudWell"
+## 473（作者 12-12 排版 A）：新顶端栏里的读数不套方格，图标和数字直接刻在石面上 —— 空底，只留左右内边距
+const PANEL_HUD_CARVED := &"PanelHudCarved"
 const LABEL_HUD := &"LabelHud"
 const LABEL_HUD_LARGE := &"LabelHudLarge"
 ## 作者 2026-10-12：地图顶栏那一排放大到 200%（28 号）
@@ -46,6 +49,8 @@ const LABEL_OVERLAY_TITLE := &"LabelOverlayTitle"
 const LABEL_TENT_SIGN := &"LabelTentSign"
 ## 出生点悬浮窗（作者 11-28）：只换粗体，颜色 / 字号照 [method label] 给的
 const LABEL_BOLD := &"LabelBold"
+## 首领核心宝箱的「本次取得」字条：暖金描边字（贴在战利品框上，深浅底都要读得清）
+const LABEL_CORE_REWARD := &"LabelCoreReward"
 const TENT_SIGN_SIZE := 22
 const TENT_SIGN_INK := Color("f2e7cb")
 const PANEL_HONOR := &"PanelHonor"
@@ -109,7 +114,7 @@ const PANEL_NODE_HINT := &"PanelNodeHint"
 const PLATE_VARIANTS: Array[StringName] = [PANEL_NAMEPLATE, PANEL_PARCHMENT, PANEL_SUMMARY_NOTE, PANEL_NODE_HINT, PANEL_TOOLTIP,
 	PANEL_DIFF_TITLE, PANEL_FLIP_COUNTER, PANEL_DARK, PANEL_PACK_LEATHER, PANEL_HOME_BOX,
 	PANEL_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP,
-	PANEL_CAP_TILE, PANEL_HUD, PANEL_HUD_WELL, &"TooltipPanel"]
+	PANEL_CAP_TILE, PANEL_HUD, PANEL_HUD_WELL, PANEL_HUD_CARVED, &"TooltipPanel"]
 const BUTTON_SETUP_TAB := &"ButtonSetupTab"
 ## 285：开局第二页中栏的预设挂牌 —— 同一副挂牌图，左右各留 [constant PRESET_TAG_EDGE] 像素不拉（横向三段拉宽，边框不变粗）
 const BUTTON_PRESET_TAG := &"ButtonPresetTag"
@@ -149,8 +154,8 @@ const INK_CRIMSON := Color("8e2a22")
 
 ## 全部变体（测试看齐全）
 const VARIATIONS := [PANEL_TIP_FRAMED, PANEL_TIP_FRAMED_WIDE, MARGIN_TIP_TITLE, BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DIM, LABEL_TITLE, LABEL_DIM, LABEL_WARN,
-	PANEL_DARK, PANEL_LINE, RICH_BODY, RICH_SMALL, PANEL_HUD, PANEL_HUD_WELL, LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE,
-	PANEL_OVERLAY, LABEL_OVERLAY_TITLE, LABEL_TENT_SIGN, LABEL_BOLD, PANEL_TOOLTIP, PANEL_NAMEPLATE, BUTTON_HOME, BUTTON_HOME_PRIMARY, BUTTON_STONE, BUTTON_STONE_PRIMARY, PANEL_HOME_BOX, PANEL_SHELF,
+	PANEL_DARK, PANEL_LINE, RICH_BODY, RICH_SMALL, PANEL_HUD_BELT, PANEL_HUD, PANEL_HUD_WELL, PANEL_HUD_CARVED, LABEL_HUD, LABEL_HUD_LARGE, LABEL_HUD_DOUBLE,
+	PANEL_OVERLAY, LABEL_OVERLAY_TITLE, LABEL_TENT_SIGN, LABEL_BOLD, LABEL_CORE_REWARD, PANEL_TOOLTIP, PANEL_NAMEPLATE, BUTTON_HOME, BUTTON_HOME_PRIMARY, BUTTON_STONE, BUTTON_STONE_PRIMARY, PANEL_HOME_BOX, PANEL_SHELF,
 	PANEL_HOME_PLAQUE, PANEL_HOME_PLAQUE_SMALL, PANEL_HOME_CHIP,
 	PANEL_HUD_BAR, BUTTON_ICON, LABEL_DISPLAY, BUTTON_ART, PANEL_WINDOW, PANEL_CAP_TILE, LABEL_CAP_VALUE,
 	LABEL_SKILL_NAME, LABEL_SKILL_TEXT, PANEL_FLIP_COUNTER, LABEL_FLIP_NUM, PANEL_PARCHMENT, BUTTON_STEP, BUTTON_DIFF_PLATE,
@@ -723,6 +728,13 @@ static func hflow(gap: int) -> HFlowContainer:
 	return f
 
 
+## 网格 / 折行排横竖间距不一样时（布局常量，同 [method vbox]）
+static func gaps(c: Control, h: int, v: int) -> Control:
+	c.add_theme_constant_override("h_separation", h)
+	c.add_theme_constant_override("v_separation", v)
+	return c
+
+
 ## 已经造好的容器（分栏、列表、自己有类名的折行排）补上间距：布局常量，同 [method vbox]
 static func spacing(c: Control, gap: int) -> Control:
 	if c is BoxContainer or c is SplitContainer:
@@ -881,11 +893,11 @@ const TONE_LIGHT := &"light"
 ## 每块底（面板变体）的深浅：没用美术图时按这张表；用了图按图旁 json 的 `tone`（美术交图时必须写，测试看）。
 ## **新加面板变体必须登记在这里**（测试看全）
 const PANEL_TONES := {
-	PANEL_DARK: TONE_DARK, PANEL_LINE: TONE_DARK, PANEL_HUD: TONE_DARK, PANEL_OVERLAY: TONE_DARK, PANEL_TOOLTIP: TONE_DARK, PANEL_TIP_FRAMED: TONE_DARK, PANEL_TIP_FRAMED_WIDE: TONE_DARK,
+	PANEL_DARK: TONE_DARK, PANEL_LINE: TONE_DARK, PANEL_HUD_BELT: TONE_DARK, PANEL_HUD: TONE_DARK, PANEL_OVERLAY: TONE_DARK, PANEL_TOOLTIP: TONE_DARK, PANEL_TIP_FRAMED: TONE_DARK, PANEL_TIP_FRAMED_WIDE: TONE_DARK,
 	PANEL_NAMEPLATE: TONE_DARK, PANEL_HOME_BOX: TONE_LIGHT, PANEL_SHELF: TONE_DARK, PANEL_HUD_BAR: TONE_DARK,
 	PANEL_WINDOW: TONE_DARK, PANEL_CAP_TILE: TONE_DARK, PANEL_FLIP_COUNTER: TONE_DARK,
 	PANEL_PARCHMENT: TONE_LIGHT, PANEL_DIFF_TITLE: TONE_LIGHT, PANEL_PACK_LEATHER: TONE_DARK,
-	PANEL_SUMMARY_NOTE: TONE_LIGHT, PANEL_BARE: TONE_LIGHT, PANEL_NODE_HINT: TONE_LIGHT, PANEL_HUD_WELL: TONE_LIGHT,
+	PANEL_SUMMARY_NOTE: TONE_LIGHT, PANEL_BARE: TONE_LIGHT, PANEL_NODE_HINT: TONE_LIGHT, PANEL_HUD_WELL: TONE_LIGHT, PANEL_HUD_CARVED: TONE_LIGHT,
 	PANEL_HOME_PLAQUE: TONE_LIGHT, PANEL_HOME_PLAQUE_SMALL: TONE_LIGHT, PANEL_HOME_CHIP: TONE_LIGHT,
 }
 ## 面板变体用哪张美术图（有图时深浅读它的 json）
@@ -1395,6 +1407,10 @@ static func _fill(t: Theme, bg: Color) -> void:
 	t.set_font_size("font_size", LABEL_TENT_SIGN, TENT_SIGN_SIZE)
 	t.set_font("font", LABEL_TENT_SIGN, UiPalette.cjk_font_bold())
 	t.set_color("font_color", LABEL_TENT_SIGN, TENT_SIGN_INK)
+	t.set_type_variation(LABEL_CORE_REWARD, "Label")
+	t.set_font_size("font_size", LABEL_CORE_REWARD, 18)
+	t.set_color("font_color", LABEL_CORE_REWARD, Color("ffe7a1"))
+	t.set_constant("outline_size", LABEL_CORE_REWARD, 5)
 	# 385：悬浮窗换深石板黄铜边（一张九宫格）；没图退回 170 的两层皮革
 	var stone_tip: StyleBox = _art_box(ART_STONE_TIP, false, TOOLTIP_MARGIN + 4)
 	_panel_variation(t, PANEL_TOOLTIP, stone_tip if stone_tip != null else layered_box(ART_TOOLTIP, ART_TOOLTIP_BODY))
@@ -1457,7 +1473,13 @@ static func _fill(t: Theme, bg: Color) -> void:
 	_ink_option_styles(t)
 	# 150：读数组件（原来地图屏那条 HUD 的无边窄底，搬成变体）
 	_panel_variation(t, PANEL_HUD, _art_box(ART_INSET, false, HUD_MARGIN))     # 157 补充三：读数是刻在板里的凹槽
+	var basalt := art_cached("hud/topbar2/basalt")
+	_panel_variation(t, PANEL_HUD_BELT, nine_box(basalt, [22, 22, 22, 22], [15, 15, 15, 15]) if basalt != null else _art_box(ART_STONE_SLATE))
 	_panel_variation(t, PANEL_HUD_WELL, _art_box(ART_HUD_WELL, false, HUD_MARGIN))
+	var carved := StyleBoxEmpty.new()
+	carved.content_margin_left = 2
+	carved.content_margin_right = 2
+	_panel_variation(t, PANEL_HUD_CARVED, carved)
 	# 166：顶端栏（横贯顶部的一条，左右留 16）与栏里的图标按钮（平时透明，悬停 / 按下才露底）。
 	# 235：石刻栏皮（`hud/topbar/`）由栏自己画（平铺段 + 日晷底座 + 两头），底空着
 	t.set_type_variation(PANEL_HUD_BAR, "PanelContainer")

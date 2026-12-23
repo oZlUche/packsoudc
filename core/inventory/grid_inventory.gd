@@ -170,6 +170,8 @@ func acts_as_bag(def: ItemDef) -> bool:
 
 
 func _bag_accepts(bag_def: ItemDef, def: ItemDef) -> bool:
+	if bag_def != null and bag_def.id == &"scrap_launcher":
+		return LauncherAmmo.accepts(def)
 	if bag_def == null or bag_def.bag_accept_tags.is_empty():
 		return true
 	for tag in bag_def.bag_accept_tags:
@@ -260,7 +262,7 @@ func can_place_def(def: ItemDef, origin: Vector2i, rot: int, ignore_uid: int = E
 func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 	if inst == null or inst.def == null:
 		return false
-	if inst.is_pinned() and requires_bag:
+	if inst.is_pinned() and not inst.state.has("role_loan") and requires_bag and not acts_as_bag(inst.def):
 		return _pin_fits(inst.def.cells_rotated(rot), origin, inst.uid, not inst.is_anchored(), inst.def)
 	return can_place_def(inst.def, origin, rot, inst.uid)
 
@@ -451,6 +453,31 @@ func remove(uid: int) -> ItemInstance:
 	inst.container_id = 0
 	_notify_changed()
 	return inst
+
+
+## QA-Craft-Order：记下当前的枚举顺序（[method items] 按它）和置入序号 —— 失败撤回时连同原格一起还原。
+## 拿走再放回会把东西插到末尾、重盖序号，只恢复坐标不够；按顺序取料的地方（[method Smithy.slot_picks]）会因此改选别的件
+func order_snapshot() -> Dictionary:
+	var seqs := {}
+	for uid in _items:
+		seqs[uid] = (_items[uid] as ItemInstance).placed_seq
+	return {"order": _items.keys(), "seqs": seqs, "place_seq": place_seq}
+
+
+## 按 [method order_snapshot] 还原：快照里还在本容器的按原顺序排前面、序号还原；快照之后新来的照现在的顺序排在后面
+func restore_order(snap: Dictionary) -> void:
+	var rebuilt := {}
+	var seqs: Dictionary = snap.get("seqs", {})
+	for uid in snap.get("order", []):
+		if _items.has(uid):
+			rebuilt[uid] = _items[uid]
+			(_items[uid] as ItemInstance).placed_seq = int(seqs.get(uid, (_items[uid] as ItemInstance).placed_seq))
+	for uid in _items:
+		if not rebuilt.has(uid):
+			rebuilt[uid] = _items[uid]
+	_items = rebuilt
+	place_seq = int(snap.get("place_seq", place_seq))
+	_notify_changed()
 
 
 func clear() -> void:
@@ -999,8 +1026,7 @@ func room_for(def: ItemDef, limit: int) -> int:
 	copy._items = _items.duplicate()
 	var n := 0
 	while n < limit:
-		var inst := ItemInstance.create(def, 0)
-		inst.uid = ROOM_UID_BASE + n     # 试算用的号，不会和真号撞
+		var inst := ItemInstance._make(def, 0, ROOM_UID_BASE + n)     # 试算用的号，不经 create 取号（MOD-459：查看数量不占正式编号）
 		if not copy.try_add(inst):
 			break
 		n += 1
@@ -1171,3 +1197,23 @@ func _reset_cells() -> void:
 	_blocked.fill(0)
 	_items.clear()
 #endregion
+
+
+## 试摆只复制实例和格表，不分配新 UID，也不触发 placed 或 changed。
+func layout_copy() -> GridInventory:
+	var grid := GridInventory.new(size, id, requires_bag)
+	grid.loose_cells = loose_cells
+	grid.accept_filter = accept_filter
+	grid.only_tags = only_tags.duplicate()
+	grid.reject_tags = reject_tags.duplicate()
+	grid.growth_locks = growth_locks
+	grid.lock_all = lock_all
+	grid._blocked = _blocked.duplicate()
+	grid._occ = _occ.duplicate()
+	grid._bag_owner = _bag_owner.duplicate()
+	grid.place_seq = place_seq
+	if has_meta(FaithState.SELECTED_META):
+		grid.set_meta(FaithState.SELECTED_META, get_meta(FaithState.SELECTED_META))
+	for inst: ItemInstance in items():
+		grid._items[inst.uid] = inst.layout_copy()
+	return grid

@@ -8,6 +8,7 @@ class_name CountdownModule
 extends RunModule
 
 const ID := &"countdown"
+const RoleRules := preload("res://core/run/role_rules.gd")
 
 ## 只发一次的提醒（撤离点关了）：地图屏听
 signal notice(text: String)
@@ -31,15 +32,46 @@ func install(run: RunState) -> void:
 	_run = run
 	if carry_value == 0:
 		carry_value = int(run.module_input(ID).get("carry_value", 0))
+	_setup_appointment()
 	# 092：倒计时过半关一个撤离点（按这张图规模、算上超带之后的倒计时）。读档回来图上已经标着，不重标
-	if run.chapter != null and run.chapter.closing_extract and closing_extract_id() < 0:
-		PaidExtracts.mark_closing(run.map, limit())
+	pause_changed()
 	if not run.stepped.is_connected(_on_stepped):
 		run.stepped.connect(_on_stepped)
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
 
+## 占星师普通专属「赴约」：实时等级由 RoleRules.rank(run, "appointment") 读，不缓存。
+func _setup_appointment() -> void:
+	var travel := _run.travel if _run != null else null
+	if travel == null:
+		return
+	travel.road_provider = road_quote
+	travel.appointment_rank_provider = Callable(self, "appointment_rank")
+	travel.appointment_delta_provider = Callable(self, "spent_delta")
+	travel.settlement_hook = Callable(self, "evaluate_status")
+
+
+func road_quote(intent: MoveIntent, fresh: bool, start: int, end: int, preview: Variant = null) -> Dictionary:
+	if paused or _run == null or _run.character_id != &"brutus" or not has_countdown():
+		return {}
+	var state: Dictionary = _run.map.layout_meta.get("brutus_refund", {}) if preview == null else preview
+	return preload("res://core/run/brutus_refund.gd").quote(state, intent, fresh, spent_delta(start, end),
+		_run.carry_weight(), _run.carry_capacity(), RoleRules.rank(_run, "light") > 0, RoleRules.rank(_run, "home") > 0)
+
+
+## 当前赴约层数（0..3）。仅占星师、有倒计时且未暂停时可用。
+func appointment_rank() -> int:
+	if paused or _run == null or _run.character_id != &"astrologer" or not has_countdown():
+		return 0
+	return maxi(0, int(RoleRules.rank(_run, &"appointment")))
+
+
 #region 这一局的数
+func pause_changed() -> void:
+	if not paused and _run != null and _run.chapter != null and _run.chapter.closing_extract and closing_extract_id() < 0:
+		PaidExtracts.mark_closing(_run.map, limit())
+
+
 ## 这一局的倒计时总数（行动点）；0 = 没有
 func limit() -> int:
 	return limit_for(_run.chapter, _run.scale_id(), carry_value) if _run != null else 0
@@ -60,9 +92,30 @@ func left() -> int:
 ## 按累计算而不是每步进位：基础 1 点走 10 次扣 11，不是 20。行动点只增不减，所以余数不用另存，读档照样对
 func spent() -> int:
 	var total := _run.travel.clock.total if _run != null and _run.travel != null and _run.travel.clock != null else 0
+	return net_spent_at(total)
+
+
+func spent_at(total: int) -> int:
 	var pct := _run.difficulty.countdown_percent if _run != null and _run.difficulty != null else 0
+	if _run != null:
+		total = _run.module_actions(ID, total)
 	@warning_ignore("integer_division")
 	return total * (100 + maxi(0, pct)) / 100
+
+
+## 难度倍率按前后实差：本次实际移动消耗的倒计时点数（不含搜查/事件）。
+func spent_delta(from_total: int, to_total: int) -> int:
+	return maxi(0, spent_at(to_total) - spent_at(from_total))
+
+
+## 去掉「赴约」「轻装赶路」「归途」已返还的点数后的净消耗。
+func net_spent_at(total: int) -> int:
+	var refund := 0
+	if _run != null and _run.travel != null:
+		refund = _run.travel.appointment_refund_countdown
+		if _run.map != null and _run.character_id == &"brutus":
+			refund += int(_run.map.layout_meta.get("brutus_refund", {}).get("refunded", 0))
+	return maxi(0, spent_at(total) - refund)
 
 
 ## 094：带入预算（0 = 不限）
@@ -92,6 +145,8 @@ func closing_extract_id() -> int:
 
 ## 这个撤离点关了没（倒计时剩的 ≤ 它的 closes_at）
 func extract_closed(node: MapNode) -> bool:
+	if paused:
+		return false
 	var at := PaidExtracts.closes_at(node)
 	return has_countdown() and at >= 0 and left() <= at
 #endregion
@@ -161,6 +216,21 @@ func restore(d: Dictionary) -> void:
 
 ## 走完一步看一眼：归零就是行动失败
 func _on_stepped(_node_id: int, _reason: StringName) -> void:
+	if paused:
+		return
+	if _run == null or _run.phase != RunState.Phase.ON_MAP or not has_countdown():
+		return
+	# 134：挂起的进点已经发过 stepped。只有有效返时挂起才允许等正式抵达后再判，
+	# 取消或无返时挂起必须照实判到期。
+	if _holding_appointment_refund_pending():
+		return
+	evaluate_status()
+
+
+## 正式抵达/取消后重判：过半关门与归零都用「净倒计时」。
+func evaluate_status() -> void:
+	if paused:
+		return
 	if _run == null or _run.phase != RunState.Phase.ON_MAP or not has_countdown():
 		return
 	var rest := left()
@@ -169,3 +239,10 @@ func _on_stepped(_node_id: int, _reason: StringName) -> void:
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
 	if rest <= 0:
 		_run.fail(&"time_out")
+
+
+func _holding_appointment_refund_pending() -> bool:
+	if _run == null or _run.travel == null or not _run.travel.is_holding():
+		return false
+	var appt = _run.travel.held.get("appointment", {})
+	return (appt.has("road") or bool(appt.get("eligible", false))) and int(appt.get("refund", 0)) > 0

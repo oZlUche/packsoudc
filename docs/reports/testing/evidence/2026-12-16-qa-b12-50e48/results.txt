@@ -1,0 +1,84 @@
+=== focus
+P05-7 B8 现在可加工、基线表没有：armor_piercer, barbarian_scimitar, battle_axe, berserker_twin_axes, blessed_longbow, blessed_shield, bloodbone_spike, bloodletter, bloodoath_axe, bloodoath_scimitar, bloodsipper_scimitar, bloodthirst_twin_blades, bone_battle_axe, bone_broadsword, bone_great_axe, bone_great_club, bone_greatsword, bone_pole_axe, bone_spear, bone_twin_axes, bonecrusher_maul, bonefang_dagger, bonefang_twin_blades, boneiron_club, bonesteel_broadsword, bonesteel_greatsword, bonesteel_spear, brass_plating, broadsword, chain_mail, cleaver, composite_bow, decapitator_blade, dragonbone_siege_spear, dragonscale_armor, dragoon_lance, duelist_rapier, execution_blade, executioner_axe, festering_blade, flame_berserker_twin_axes, flame_bonesteel_broadsword, flame_bonesteel_spear, flame_composite_bow, flame_execution_blade, flame_executioner_axe, flame_fang, flame_meteor_maul, flaying_hooks, frost_bloodoath_axe, frost_bonesteel_greatsword, frost_dragoon_lance, frost_fang, grand_magus_staff, granite_maul, great_axe, great_club, greatsword, halberd, hardwood_spear, heavy_crossbow, hierophant_staff, hook_glaive, horn_bow, horse_halberd, imperial_sword, iron_spear, ironwood_broadsword, ironwood_steel_sword, kite_shield, knight_plate, leather_armor, legion_tower_shield, light_crossbow, long_spear, longbow, longsword, mage_staff, magic_staff, magus_staff, meteor_maul, mithril_sword, monster_hunter_spear, oathkeeper_sword, pendulum_blade, plate_cuirass, poisoned_knife, pole_axe, quenched_dagger, quickcast_wand, repeating_crossbow, riposte_buckler, round_shield, scimitar, serpent_fang_bow, short_spear, shortbow, siege_hammer, siege_spear, silent_blade, spiked_club, steel_axe, steel_bow, steel_broadsword, steel_crossbow, steel_great_axe, steel_greatsword, steel_round_shield, steel_spear, steel_stiletto, steel_twin_axes, steel_twin_blades, stone_maul, studded_leather, throat_cutter, thunder_bloodthirst_twin_blades, thunder_boneiron_club, thunder_heavy_crossbow, thunder_horse_halberd, thunder_siege_spear, tibia_violence, tower_shield, twin_axes, twin_blades, vanguard_greatsword, veteran_twin_blades, viper_twin_stingers, warding_staff, warhammer
+P05-7 B8 0 定义 · 可报价 0 · 异档 0 · 跨类 0 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a28084f573-bf8d20a6 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a2808554ab-3eac9929
+跳过 0，未覆盖 0
+失败  1 / 4934 项断言未通过，另有 0 项未覆盖
+/tmp/r50/focus/summary.log:SCRIPT ERROR 数量 0
+/tmp/r50/focus/summary.log:非预期 ERROR 数量 0
+/tmp/r50/focus/summary.log:EXIT=1
+=== related
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a2808b9b1a-656e1824 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a2808bc63b-47903971
+跳过 0，未覆盖 0
+失败  33 / 8359 项断言未通过，另有 0 项未覆盖
+/tmp/r50/related/summary.log:SCRIPT ERROR 数量 17
+/tmp/r50/related/summary.log:非预期 ERROR 数量 0
+/tmp/r50/related/summary.log:EXIT=1
+=== focus2
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a280900806-1d21097b · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a280902a6e-28cf8970
+跳过 0，未覆盖 0
+通过  4934 项断言，32 个套件，耗时 104005 ms
+/tmp/r50/focus2/summary.log:SCRIPT ERROR 数量 0
+/tmp/r50/focus2/summary.log:非预期 ERROR 数量 0
+/tmp/r50/focus2/summary.log:EXIT=0
+=== related2
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a28095608b-45365e31 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a280958549-156953b5
+跳过 0，未覆盖 0
+通过  8377 项断言，62 个套件，耗时 370849 ms
+/tmp/r50/related2/summary.log:SCRIPT ERROR 数量 0
+/tmp/r50/related2/summary.log:非预期 ERROR 数量 0
+/tmp/r50/related2/summary.log:EXIT=0
+=== logs
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a28092e653-cf3640e4 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a280930a3d-ce49706e
+跳过 0，未覆盖 0
+通过  64980 项断言，470 个套件，耗时 1387057 ms
+/tmp/r50/logs/full.log:SCRIPT ERROR 数量 0
+/tmp/r50/logs/full.log:非预期 ERROR 数量 0
+/tmp/r50/logs/full.log:EXIT=0
+已加载 1427 个脚本；解析失败的话，上方会有引擎自己打的报错。
+内容一致：38 种都对得上
+共 0 条
+=== first
+QA result=
+QA disk=[970, 980, 1, 1]
+跳过 0，未覆盖 0
+通过  4 项断言，1 个套件，耗时 1463 ms
+exit=0
+=== view
+QA disk=[970, 980, 1, 1]
+跳过 0，未覆盖 0
+通过  2 项断言，1 个套件，耗时 3702 ms
+exit=0
+=== replay
+QA result=报价已经过期（换过存档或重新读过档），重新看一次报价
+QA disk=[970, 980, 1, 1]
+跳过 0，未覆盖 0
+通过  2 项断言，1 个套件，耗时 1620 ms
+exit=0
+=== renew
+QA result=
+QA disk=[940, 960, 2, 2]
+跳过 0，未覆盖 0
+通过  3 项断言，1 个套件，耗时 3176 ms
+exit=0
+=== b9
+QA craft before=[1000, 1000, 0, 0, 0, 0, false, []] first=[970, 980, 1, 0, 0, 0, false, [[1, "magic_staff", "{}"]]] replay=报价已经过期（换过存档或重新读过档），重新看一次报价 disk=[970, 980, 1, 0, 0, 0, false, [[1, "magic_staff", "{}"]]]
+QA refresh before=[1000, 1000, 0, 0, 0, 0, false, [[3, "grand_magus_staff", "{\"miss\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"pct\",\"value\":5},{\"id\":\"edge\",\"value\":2}],\"slots\":4,\"src\":\"loot\",\"v\":1}"]]] first=[920, 960, 0, 1, 0, 0, true, [[3, "grand_magus_staff", "{\"lock\":2,\"miss\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"pct\",\"value\":5},{\"id\":\"edge\",\"value\":2}],\"slots\":4,\"src\":\"loot\",\"v\":1}"]]] replay= disk=[920, 960, 0, 1, 0, 0, true, [[3, "grand_magus_staff", "{\"lock\":2,\"miss\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"pct\",\"value\":5},{\"id\":\"edge\",\"value\":2}],\"slots\":4,\"src\":\"loot\",\"v\":1}"]]]
+QA fill before=[1000, 1000, 0, 0, 0, 0, false, [[4, "battle_axe", "{}"]]] first=[980, 990, 0, 1, 1, 0, false, [[4, "battle_axe", "{\"rolls\":[{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":0,\"src\":\"dust\",\"v\":1}"]]] replay=已达槽位上限 disk=[980, 990, 0, 1, 1, 0, false, [[4, "battle_axe", "{\"rolls\":[{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":0,\"src\":\"dust\",\"v\":1}"]]]
+QA transfer before=[1000, 1000, 0, 0, 0, 0, false, [[5, "kite_shield", "{\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"edge\",\"value\":1}],\"slots\":2,\"src\":\"loot\",\"v\":1}"], [6, "steel_round_shield", "{\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"room\",\"value\":2}],\"slots\":2,\"src\":\"loot\",\"v\":1}"]]] first=[980, 990, 0, 1, 0, 1, false, [[5, "kite_shield", "{\"lock\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":2,\"src\":\"loot\",\"v\":1}"]]] replay=报价已经过期（换过存档或重新读过档），重新看一次报价 disk=[980, 990, 0, 1, 0, 1, false, [[5, "kite_shield", "{\"lock\":1,\"rolls\":[{\"id\":\"flat\",\"value\":1},{\"id\":\"room\",\"src\":\"process\",\"value\":2}],\"slots\":2,\"src\":\"loot\",\"v\":1}"]]]
+跳过 0，未覆盖 0
+通过  44 项断言，1 个套件，耗时 5117 ms
+exit=0

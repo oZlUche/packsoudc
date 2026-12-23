@@ -1,58 +1,53 @@
 [gd_resource type="Resource" script_class="DifficultyDef" format=3]
 
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_qgjl2"]
-[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="2_k00fv"]
-[ext_resource type="Script" path="res://core/run/erosion/erosion_effect.gd" id="3_fcami"]
-[ext_resource type="Script" path="res://core/run/erosion/effects/erode_spend_vitality.gd" id="4_884my"]
-[ext_resource type="Script" path="res://core/run/erosion/effects/erode_drain_money.gd" id="5_mrl0a"]
-[ext_resource type="Script" path="res://core/run/erosion/effects/erode_item_layer.gd" id="6_u5udj"]
-[ext_resource type="Script" path="res://core/run/mechanics/erosion_mechanic.gd" id="7_q8bov"]
-[ext_resource type="Script" path="res://core/run/mechanics/hunter_mechanic.gd" id="8_lna3q"]
-[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="9_5fdte"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_okss3"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="2_qgjl2"]
+[ext_resource type="Script" path="res://core/run/erosion/erosion_effect.gd" id="3_k00fv"]
+[ext_resource type="Script" path="res://core/run/erosion/effects/erode_spend_vitality.gd" id="4_fcami"]
+[ext_resource type="Script" path="res://core/run/erosion/effects/erode_drain_money.gd" id="5_884my"]
+[ext_resource type="Script" path="res://core/run/mechanics/erosion_mechanic.gd" id="6_mrl0a"]
+[ext_resource type="Script" path="res://core/run/mechanics/hunter_mechanic.gd" id="7_u5udj"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="8_q8bov"]
 
-[sub_resource type="Resource" id="Resource_4koiq"]
-script = ExtResource("4_884my")
+[sub_resource type="Resource" id="Resource_lna3q"]
+script = ExtResource("4_fcami")
 per_depth = 1
 
-[sub_resource type="Resource" id="Resource_vbj48"]
-script = ExtResource("5_mrl0a")
+[sub_resource type="Resource" id="Resource_5fdte"]
+script = ExtResource("5_884my")
 amount = 10
 enabled = false
 only_total = true
 
-[sub_resource type="Resource" id="Resource_go1mf"]
-script = ExtResource("6_u5udj")
-from_depth = 2
+[sub_resource type="Resource" id="Resource_4koiq"]
+script = ExtResource("6_mrl0a")
+effects = Array[ExtResource("3_k00fv")]([SubResource("Resource_lna3q"), SubResource("Resource_5fdte")])
 
-[sub_resource type="Resource" id="Resource_lhri3"]
-script = ExtResource("7_q8bov")
-effects = Array[ExtResource("3_fcami")]([SubResource("Resource_4koiq"), SubResource("Resource_vbj48"), SubResource("Resource_go1mf")])
-
-[sub_resource type="Resource" id="Resource_847xk"]
-script = ExtResource("8_lna3q")
+[sub_resource type="Resource" id="Resource_vbj48"]
+script = ExtResource("7_u5udj")
 hunter_ids = Array[StringName]([&"hunter_1"])
 hp_from = Array[float]([1.0, 0.6, 0.6, 0.5])
 hp_to = Array[float]([1.4, 1.4, 1.6, 1.0])
 
 [resource]
-script = ExtResource("9_5fdte")
+script = ExtResource("8_q8bov")
 id = &"ascension_9"
 display_name = "进阶九"
 display_names = {
 "en": "Ascension IX"
 }
-description = "进入侵蚀深度达到 {erosion_item_layer_from_depth} 层的地点会随机侵蚀一件随身道具。道具累积 {erosion_item_layer_limit} 层后永久损毁。正常撤离会清除其余道具的侵蚀。在进阶八成功撤离后解锁，保留此前的挑战规则。"
+description = "侵蚀越深，消耗的体力越多。侵蚀不会损毁随身道具。在进阶八成功撤离后解锁，保留此前的挑战规则。"
 descriptions = {
-"en": "Entering a location with at least {erosion_item_layer_from_depth} layers of Erosion erodes a random carried item. At {erosion_item_layer_limit} layers the item is destroyed. Normal extraction clears Erosion from surviving items. Extract on Ascension VIII to unlock. Earlier challenges still apply."
+"en": "Deeper Erosion costs more Vitality. Erosion does not destroy carried items. Extract on Ascension VIII to unlock. Earlier challenges still apply."
 }
-challenge = "深处侵蚀道具"
+challenge = "深层侵蚀消耗体力"
 challenges = {
-"en": "Erosion eats gear"
+"en": "Deeper Erosion costs more Vitality"
 }
 level = 9
 requires_unlock = &"ascension_9"
 grants_unlock = &"ascension_10"
-mechanics = Array[ExtResource("2_k00fv")]([SubResource("Resource_lhri3"), SubResource("Resource_847xk")])
+mechanics = Array[ExtResource("2_qgjl2")]([SubResource("Resource_4koiq"), SubResource("Resource_vbj48")])
 search_floors = {
 "advanced": [3, 3, 2],
 "normal": [3, 3, 1]

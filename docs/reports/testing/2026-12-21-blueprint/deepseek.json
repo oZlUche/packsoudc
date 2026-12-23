@@ -1,0 +1,25 @@
+{
+  "provider": "deepseek",
+  "requested": "deepseek-v4-pro",
+  "task_hash": "ab43137656f47ca7e60584e55f247837752c0a9a45de98decd5194a4ef2f88c8",
+  "effort": "low",
+  "max_tokens": 65536,
+  "thinking_requested": true,
+  "reasoning_present": true,
+  "model": "deepseek-v4-pro",
+  "stop": "stop",
+  "usage": {
+    "completion_tokens": 6985,
+    "prompt_tokens": 216,
+    "total_tokens": 7201,
+    "completion_tokens_details": {
+      "reasoning_tokens": 6114
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 216
+  },
+  "seconds": 80.888
+}

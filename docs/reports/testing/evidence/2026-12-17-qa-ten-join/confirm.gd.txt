@@ -1,0 +1,203 @@
+extends SceneTree
+const Formal := preload("res://tests/run/p04_formal.gd")
+const Support := preload("res://tests/run/flow_support.gd")
+const Route := preload("res://tests/ui/test_p07_1e_share_route.gd")
+const TT := preload("res://tests/run/test_p07_andreus_ten.gd")
+const PREFIX := "qa_ten_write_shot"
+var out := ""
+var lang := "zh"
+var tier := "medium"
+var _f := 0
+var _g: Node
+var _flow: GameFlow
+var _run: RunState
+var _tid := -1
+var _pre
+var _tmp := ""
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0: out = args[0]
+	if args.size() > 1: lang = args[1]
+	DirAccess.make_dir_recursive_absolute(out)
+	DisplayServer.window_set_size(Vector2i(1600, 1000))
+	GameDirector.fades_allowed = false
+	var t := OS.get_environment("PACKSDC_TEXT_SIZE")
+	if t != "":
+		tier = t
+		UiTheme.pinned_text_size = StringName(t)
+		UiTheme.set_text_size(StringName(t))
+
+
+func shot(n: String) -> void:
+	var p := "%s/qa_ten_write_%s_%s_%s.png" % [out, lang, tier, n]
+	root.get_texture().get_image().save_png(p)
+	print("SHOT ", p)
+
+
+func _seen(ids: Array) -> void:
+	for id in ids:
+		if String(id) != "" and not _flow.meta.coach_seen.has(String(id)):
+			_flow.meta.coach_seen.append(String(id))
+
+
+func _block() -> void:
+	_tmp = ProjectSettings.globalize_path(AtomicFile.tmp_path(_flow.save_path))
+	print("BLOCK ", DirAccess.make_dir_recursive_absolute(_tmp))
+
+
+func _unblock() -> void:
+	if _tmp != "" and DirAccess.dir_exists_absolute(_tmp):
+		print("UNBLOCK ", DirAccess.remove_absolute(_tmp))
+
+
+## 只为截图：开场欠着的升级选牌（地图重建后会再弹）和出发留下的「挑一个出生点」告示收起来
+func _quiet() -> void:
+	var map = _g.base()
+	if map == null or not map.has_method("notice_layer"):
+		return
+	map._drop_level_pick()
+	map.notice_layer().clear()
+
+
+func _process(_d: float) -> bool:
+	_f += 1
+	if _f == 5:
+		_g = Formal.game(root, PREFIX)
+		_flow = _g.flow
+		_flow.settings.earth_trial = true
+		_seen(["god_pick", "level_pick", "free_mode_map"])
+		_run = Formal.depart(_g, int(Route.ROUTE["seed"]))
+		_seen([_run.chapter.coach_for(&"prebattle"), _run.chapter.coach_for(&"battle"), _run.chapter.coach_for(&"map"), _run.chapter.coach_for(&"loot")])
+		UiText.lang = lang
+		_flow.pick_spawn(int(Route.ROUTE["entry"]))
+		var tough := _run.player_baseline.duplicate() as CombatantBaseline
+		tough.base_stats = tough.base_stats.duplicate()
+		tough.base_stats["max_hp"] = 10000.0
+		_run.player_baseline = tough
+		if OS.get_cmdline_user_args()[2]!="modal":
+			var lv=LevelModule.of(_run)
+			var guard=0
+			while lv!=null and lv.pending()>0 and guard<12 and lv.pick(0)!=&"":
+				guard+=1
+		TT._hold(_run, ["01P4", "01S3", "01S5","01P1","01P3","01S4","01S1"])
+		var tri := TT._triple(_run)
+		_tid = (tri[2] as MapNode).id
+		P07AndreusTen._foe_for(_run,tri[2])["marks"]=[tri[1].id]
+		TT._put_at(_flow, tri[1])
+		_g.base().refresh()
+
+		root.size=Vector2i(1280,800)
+	if _f in [11,16,20,24,28,32,36,40,44]:
+		if _f<=28 or OS.get_cmdline_user_args()[2]!="modal":_quiet()
+	var mode=OS.get_cmdline_user_args()[2]
+	if _f==14:
+		print("viewport ",root.size," logical ",root.get_visible_rect().size," scale ",UiTheme.text_scale," target ",_tid," save ",_flow.save())
+		state("start")
+		var box=_g.base().probe_box()
+		for i in [1,3,2]:
+			box.choose(_tid,i)
+			state("choose"+str(i))
+		_g.base().refresh()
+	if _f==18:
+		state("refresh")
+		if mode=="base":
+			finish()
+			return false
+		_block()
+		var row=_g.base().probe_box().row_of(_tid)
+		if mode in ["key","modal"]:
+			var prev=row.keys[0].find_prev_valid_focus()
+			print("outside ",prev.get_path()," external=",not _g.base().probe_box().is_ancestor_of(prev))
+			prev.grab_focus()
+			key(KEY_TAB)
+		else:
+			click(row.keys[1])
+	if mode in ["key","modal"] and _f in [20,22,24,26]:
+		state(str(_f))
+		key(KEY_ENTER if _f==22 else KEY_TAB)
+	if mode=="modal" and _f in [33,35]:
+		var panel=_g.base().level_pick_panel()
+		var owner=root.gui_get_focus_owner()
+		print("popupTab ",_f," modal=",_g.base()._modal_open()," owner=",owner.get_path() if owner else "-"," inside=",panel!=null and owner!=null and panel.is_ancestor_of(owner))
+		key(KEY_TAB)
+	if mode=="modal" and _f in [37,39,41,43,47]:
+		state("under"+str(_f))
+		print("visible ",_g.base().level_pick_panel()!=null," modal=",_g.base()._modal_open())
+		if _f==47:_unblock()
+		key(KEY_ENTER if _f in [39,47] else KEY_TAB)
+		return false
+	if mode=="modal" and _f==53:
+		state("popup")
+		var panel=_g.base().level_pick_panel()
+		var owner=root.gui_get_focus_owner()
+		print("modal visible=",panel!=null and panel.is_visible_in_tree()," focus=",owner.get_path() if owner else "-"," inside=",panel!=null and owner!=null and panel.is_ancestor_of(owner))
+		_unblock()
+		finish()
+		return false
+	if _f in [29,37,45]:
+		state(str(_f))
+		if _f==45:
+			shot("retry"+mode)
+			_unblock()
+		if mode in ["key","modal"]:
+			key(KEY_ENTER)
+		else:
+			click(_g.base().probe_box().row_of(_tid).ok)
+	if _f==54:
+		state("done")
+		print("continue ",_flow.continue_run())
+		stats("reload")
+		finish()
+	if _f>65: quit(2)
+	return false
+
+func finish():
+	var r=_flow.run
+	var t=r.map.get_node(_tid)
+	r.relocate(MoveIntent.teleport(r.travel.current_id,t.id,0))
+	var e=EnemyKit.spec_of(t.content,r.enemies,r.events.pool,r.items)
+	P07AndreusTen.before_battle(r,e,&"battle")
+	var rng=RandomNumberGenerator.new()
+	rng.seed=7
+	var res=BattleSim.run(BattleCompiler.compile_board(null),e,rng,8.0,null,null)
+	for x in res.log:
+		if x.name==BattleEvent.ITEM_FIRED and x.side==1:
+			print("battle first ",P07AndreusTen._secs(x.time))
+			break
+	Route._free(_g)
+	Support.cleanup(PREFIX)
+	quit(0)
+
+func stats(tag):
+	var r=_flow.run
+	var t=r.map.get_node(_tid)
+	print(tag," uid=",ItemInstance._next_uid," clock=",r.travel.clock.total," insight=",P07AndreusTen.insight(r,t)," paid=",P07AndreusTen.probe_paid(r,t))
+
+func state(tag):
+	stats(tag)
+	var box=_g.base().probe_box()
+	if box==null:return
+	var row=box.row_of(_tid)
+	if row.is_empty():return
+	var owner=root.gui_get_focus_owner()
+	print("box=",box.get_instance_id()," focus=",owner.name if owner else "-"," owns=",row.ok.has_focus()," pick=",box._pick.get(_tid,0)," note=",row.note.text if row.has("note") and row.note.visible else "-"," line=",row.line.text)
+
+func key(code):
+	for down in [true,false]:
+		var ev=InputEventKey.new()
+		ev.keycode=code
+		ev.pressed=down
+		root.push_input(ev,true)
+func click(b):
+	var pt=b.get_global_rect().get_center()
+	var move=InputEventMouseMotion.new()
+	move.position=pt
+	root.push_input(move,true)
+	for down in [true,false]:
+		var ev=InputEventMouseButton.new()
+		ev.button_index=MOUSE_BUTTON_LEFT
+		ev.position=pt
+		ev.pressed=down
+		root.push_input(ev,true)

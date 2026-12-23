@@ -30,6 +30,7 @@ var _col: VBoxContainer = null
 const FIGHT_ART := "res://assets/ui/battle/"
 const FIGHT_HIT := Rect2(22, 10, 156, 108)
 var _why: Label
+var _marcus_opening: Label
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
@@ -43,6 +44,9 @@ var _retreat_btn: IconButton = null
 const RETREAT_ART := "battle/retreat_key"
 const RETREAT_W := 112.0
 ## 147：腰带里能在这儿用的（烟雾弹）一件一个按钮
+const RemedyPolicy := preload("res://core/run/skills/remedy_policy.gd")
+var _remedy: Button
+var _threshold := 0
 var _belt_row: HBoxContainer = null
 var _inv: Control
 ## 157：两边的名牌
@@ -73,7 +77,7 @@ func open(payload: Dictionary) -> void:
 	row.add_child(_left)
 	_enemy_plate_node = _enemy_plate(_content)
 	_left.add_child(_enemy_plate_node)
-	_enemy_view = InventoryView.make(flow.run.events.pending_battle_board() if not flow.run.events.pending_battle.is_empty() else EnemyKit.board_of(_content, flow.items), font, true)
+	_enemy_view = InventoryView.make(flow.run.events.pending_battle_board() if not flow.run.events.pending_battle.is_empty() else EnemyKit.board_of(_content, flow.items, true, true), font, true)
 	_enemy_view.mouse_filter = Control.MOUSE_FILTER_STOP     # 只看（没登记进拖拽层，点了没事），停上去有说明
 	_left.add_child(_enemy_view)
 	BoardFrame.around(_enemy_view, ENEMY_FRAME)
@@ -106,6 +110,9 @@ func open(payload: Dictionary) -> void:
 	_player_strip = _inv.detach_strip()
 	_player_strip.use_inlay(true, StatsStrip.ORDER_PLAYER)
 	_right.add_child(_player_strip)
+	_marcus_opening = _wrapped("", 13, UiTheme.INK, WHY_W)
+	_marcus_opening.name = "MarcusOpeningOrder"
+	_right.add_child(_marcus_opening)
 	row.move_child(_right, 0)     # 自己那列放最左，中缝其次，对手那列在右
 	row.move_child(_lane, 1)
 
@@ -114,6 +121,9 @@ func open(payload: Dictionary) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_belt_row = _hbox(10)     # 147：腰带里能在战前用的（160：名字后面带数量）
 	buttons.add_child(_belt_row)
+	_remedy = _button("", _cycle_remedy, 14)
+	_remedy.name = "RemedyPolicy"
+	buttons.add_child(_remedy)
 	var flag := IconButton.make_art(FIGHT_ART, "fight" if UiText.lang == "zh" else "fight_en", UiText.t("pre.fight"), "", start_battle)
 	flag.hit_rect = FIGHT_HIT
 	_start_btn = flag
@@ -201,7 +211,11 @@ func start_battle() -> bool:
 	if can_start() != "":
 		return false
 	HudHost.hold_in(get_tree())     # 231 补充二：结算是同步算完的，顶栏等回放看完再变
-	return flow.start_battle()
+	var skills := flow.run.skills
+	skills.remedy_percent = _threshold
+	var started := flow.start_battle()
+	skills.remedy_percent = 0
+	return started
 
 
 ## 2026-10-22（作者）：战前屏正中那枚双剑铜章看着像能按，就让它真是按键 —— 点它等于按「开战」。
@@ -272,7 +286,10 @@ func ambush() -> String:
 	if why != "":
 		return why
 	HudHost.hold_in(get_tree())     # 同「开战」：顶栏等回放看完再变
+	var skills := flow.run.skills
+	skills.remedy_percent = _threshold
 	why = flow.ambush_battle()
+	skills.remedy_percent = 0
 	if why != "":
 		HudHost.release_in(get_tree(), false)
 	return why
@@ -348,7 +365,28 @@ func _refresh_belt() -> void:
 		_belt_row.add_child(b)
 
 
+func _cycle_remedy() -> void:
+	_threshold = 60 if _threshold == 0 else (25 if _threshold == 60 else 0)
+	_show_remedy()
+
+
+func _show_remedy() -> void:
+	var zh := UiText.lang == "zh"
+	var value := ("默认" if zh else "Auto") if _threshold == 0 else "≤%d%%" % _threshold
+	_remedy.text = ("用药 " if zh else "Heal ") + value
+	_remedy.tooltip_text = ("本场自用治疗药的生命触发线。点击切换默认、60%、25%。药效和次数不变。" if zh
+			else "This fight only. Cycle self-healing remedies between default, 60% and 25% HP. Same strength and uses.")
+
+
 func _refresh() -> void:
+	var player_spec := flow.run.compile_player(true) if flow.run != null else null
+	_remedy.visible = player_spec != null and RemedyPolicy.available(player_spec)
+	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
+	_marcus_opening.visible = _marcus_opening.text != ""
+	if not _remedy.visible:
+		_threshold = 0
+	else:
+		_show_remedy()
 	var bv: Variant = _inv.get("board_view") if _inv != null and flow.run != null else null
 	if bv is InventoryView:
 		(bv as InventoryView).doom_uid = EarthHeavenPerk.jade_uid(flow.run)     # 玉石俱焚：这一场会消耗哪件，拖动跟着变
@@ -362,6 +400,8 @@ func _refresh() -> void:
 		_lane.set_enabled(why == "")     # 2026-10-22：铜章跟着「开战」一起灰、一起亮
 	(_start_btn as IconButton).sync_art()
 	_why.text = why if why != "" else (UiText.t("pre.no_attacker") if unarmed() else "")
+	if _why.text == "":
+		_why.text = burn_hint(flow.run, _type, _content)
 	_why_note.visible = _why.text != ""     # 空着不占地方
 	if _slip_btn != null:
 		var slip := flow.slip_skill()
@@ -464,3 +504,29 @@ static func _union(parts: Array) -> Rect2:
 		out = r if out.size == Vector2.ZERO else out.merge(r)
 	return out
 #endregion
+
+static func marcus_opening_hint(run: RunState, spec: CombatantSpec) -> String:
+	if run == null or run.board == null:
+		return ""
+	var zh := UiText.lang == "zh"
+	var dirs := ["上", "右", "下", "左"] if zh else ["Top", "Right", "Bottom", "Left"]
+	var entries: Array[String] = []
+	for uid in BattleContext.marcus_opening_preview(spec):
+		var item := run.board.get_item(uid)
+		if item != null:
+			entries.append("%s %s" % [dirs[int(spec.marcus_opening_directions[uid])], Names.of(item.def)])
+	if entries.size() < 2:
+		return ""
+	var chain := " → ".join(entries)
+	return ("齐步首动 · %s\n按开战时的资源和道具条件结算。" if zh else "In Step opening · %s\nNormal costs and item requirements apply.") % chain
+
+
+static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> String:
+	if run == null or run.character_id != &"brutus" or preload("res://core/run/role_rules.gd").rank(run, "burn") == 0:
+		return ""
+	var cost := int(run.events.pending_battle.get("loss_cost", NodeEvents.LOSS_DEFAULT))
+	if run.events.loss_cost_for(kind, content, cost) == 0:
+		return UiText.pick({"zh":"本战无代价，燃命不触发", "en":"No loss cost. Burn for Life is off."})
+	if run.vitality == null or run.vitality.current < 2:
+		return UiText.pick({"zh":"不足两心，燃命不触发", "en":"Burn for Life needs 2 hearts."})
+	return UiText.pick({"zh":"燃命：首次致命伤自动扣一心，生命回到40%", "en":"First lethal hit costs 1 heart and sets HP to 40%."})

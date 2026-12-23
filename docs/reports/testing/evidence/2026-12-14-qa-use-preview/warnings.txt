@@ -1,0 +1,7 @@
+ERROR: warnings_collector: listen=22 out=<TMPDIR>/godot_warnings.jsonl
+WARN_PORT=6101 bash tools/warnings.sh
+共 0 条
+1624a257b 0
+WARN_PORT=6102 bash tools/warnings.sh
+共 0 条
+4f5ec7188 0

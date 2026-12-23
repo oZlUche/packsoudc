@@ -94,10 +94,15 @@ func deal(ctx: RuleContext, type: StringName, extra_raw: int, mult: int = StatMa
 			dmg *= victim.stacks_of(per_target_stack)
 		if dmg <= 0:
 			continue
+		if ctx.marcus_bonus > 0 and not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
+			dmg += roundi(dmg * ctx.marcus_bonus / 100.0)
+		if not pure and route_of(ctx, direct_override) == DamagePacket.Route.ATTACK:
+			dmg = preload("res://core/battle/guide_battle.gd").damage(ctx.owner, dmg)
 		var packet := DamagePacket.create(type, dmg, victim, ctx.owner.side, ctx.source_uid(), route_of(ctx, direct_override), penetration)
 		packet.crit = crit
 		packet.pure = pure
 		packet.origin = origin_of(ctx)     # 435
+		packet.fire_seq = ctx.fire_seq
 		DamageResolver.resolve(ctx.battle, packet)
 		if not packet.cancelled:
 			landed = true
@@ -111,6 +116,7 @@ static func true_hit(ctx: RuleContext, raw: int) -> void:
 		return
 	var packet := DamagePacket.create(DamageTypes.PHYSICAL, raw, foe, ctx.owner.side, ctx.source_uid(), route_of(ctx))
 	packet.pure = true
+	packet.fire_seq = ctx.fire_seq
 	DamageResolver.resolve(ctx.battle, packet)
 
 

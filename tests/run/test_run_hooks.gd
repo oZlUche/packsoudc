@@ -42,7 +42,7 @@ static func run_defaults(t: TestCase) -> void:
 	var ids: Array[StringName] = [&"shortsword"]
 	t.eq(hooks.bless_substitute(ids, 1.0, 1.0, null), ids, "没装神坛模块：掉落原样，不换成赐福版")
 	hooks.before_battle(null, null, &"battle")
-	t.check(true, "没人接 before_battle：调了也不炸")
+	t.check(not hooks.has(&"before_battle"), "空调用不注册回调")
 
 
 static func run_register(t: TestCase) -> void:

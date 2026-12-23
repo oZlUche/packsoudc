@@ -48,6 +48,10 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 				_encounter_def(defs[id], o)
 
 
+func paused() -> bool:
+	return run != null and run.module_paused(&"hunters")
+
+
 ## 236：这一局不要了（[method RunState.dispose]）—— 放掉对局的引用（局 ↔ 系统互相抓着，一局放不掉）
 func dispose() -> void:
 	run = null
@@ -75,7 +79,7 @@ func strength_for(def: HunterDef, pool: EnemyPool, node: MapNode) -> int:
 
 
 func step_count() -> int:
-	return run.travel.clock.total if run.travel != null and run.travel.clock != null else 0
+	return run.module_actions(&"hunters", run.travel.clock.total) if run.travel != null and run.travel.clock != null else 0
 
 
 func player_node() -> int:
@@ -198,6 +202,8 @@ func allowed_moves(h: Hunter) -> Array[int]:
 #region 回合
 ## 玩家走完一步：出现、移动、感知、开打
 func on_player_step() -> void:
+	if paused():
+		return
 	if run == null or run.is_over() or player_node() < 0:
 		return
 	var fresh := false
@@ -205,6 +211,10 @@ func on_player_step() -> void:
 		spawn()
 		fresh = true     # 320 A10：出现的那一步不追击
 	for h in alive():
+		if h.uid == run.race.get("uid",-1):
+			h.cooldown = maxi(0,h.cooldown-1)
+			sync_race()
+			continue
 		if h.cooldown > 0:
 			h.cooldown -= 1
 			continue
@@ -218,6 +228,8 @@ func on_player_step() -> void:
 
 ## 出现：数量按地图规模，位置默认离玩家（和已出现的猎手）最远、且离玩家至少 spawn_min_distance
 func spawn() -> void:
+	if paused():
+		return
 	has_spawned = true
 	if config == null or config.hunter_ids.is_empty() or defs.is_empty():
 		return
@@ -228,6 +240,10 @@ func spawn() -> void:
 		if def == null:
 			continue
 		var home := _farthest_node(taken, config.spawn_min_distance)
+		if i == 0 and not run.race.is_empty():
+			home = run.race.route[0]
+			run.race.uid = _next_uid
+			run.race.next = step_count()+4
 		if home < 0:
 			break
 		var h := Hunter.new()
@@ -327,7 +343,25 @@ func _update_sense() -> void:
 
 
 ## 有猎手够得着玩家就开打前过事件屏。玩家正忙（等着选的事件、开着的会话）时不打扰，等空了再问（[RunState.poke_hunters]）
+func sync_race() -> void:
+	if paused() or run == null or run.race.is_empty():
+		return
+	var s := run.race
+	var h := by_uid(s.uid)
+	if h == null or not h.alive:
+		return
+	SupplyRace.advance(s,step_count(),run.library_destination == s.target and player_node() == s.target)
+	if s.phase == "gone":
+		h.node_id = s.escape.back()
+		h.alive = false
+	else:
+		h.node_id = SupplyRace.location(s)
+
+
 func check_engagement() -> bool:
+	sync_race()
+	if paused():
+		return false
 	if run == null or run.is_over() or run.events == null or player_node() < 0:
 		return false
 	if not run.events.pending.is_empty() or run.events.current_search != null or run.events.current_shop != null \
@@ -403,6 +437,8 @@ func _slip_skill() -> RunSkill:
 #region 开打与后果
 ## 迎战：按当时的探索度现造敌人、打一场。返回赢没赢；输了执行这只猎手选定的那一档（134），档名记在 [member last_loss_id]
 func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
+	if paused():
+		return false
 	var h := by_uid(uid)
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:
@@ -416,7 +452,13 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 	loot_ctx.drop_mult *= def.drop_mult
 	last_loss_id = &""
 	last_fought = def.id
+	var racing: bool = uid == run.race.get("uid",-1)
+	if racing:
+		run.events.race_wounded = false
+		run.events.race_cargo = run.race
 	var won := run.events.fight_content(node, TYPE, content, loot_ctx, loss_cost_of(def))
+	if racing:
+		run.events.race_cargo = {}
 	if won:
 		h.alive = false
 	else:
@@ -428,12 +470,16 @@ func fight(node: MapNode, uid: int, _ctx: EventContext) -> bool:
 			var outcome := o as HunterLossOutcome
 			if outcome != null:
 				outcome.apply(h, self)
+		if racing and not run.is_over():
+			SupplyRace.after_loss(run,h,run.events.race_wounded,step_count())
 	changed.emit()
 	return won
 
 
 ## 逃跑：掷成功率。逃掉它歇几步；没逃掉扣体力、背虚弱（248），调用方接着开打。返回逃没逃掉
 func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
+	if paused():
+		return false
 	var h := by_uid(uid)
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:

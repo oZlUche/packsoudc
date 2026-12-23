@@ -1,0 +1,28 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q45_load、test_encumbrance、test_effect_text_288、test_portals、test_effect_system、test_entrust_event_338、test_author_092、test_stats_strip_216」的套件：8 个
+WARNING: BattleContext: 单帧连锁派发超过 1 条，已截断
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] drain (res://core/battle/battle_context.gd:244)
+         [1] run_chain_and_guard (res://tests/battle/test_effect_system.gd:493)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+Q45 seed=5 battles=1 carried=10 safe=1
+Q45 free_mode seed=7 regen 8.0 -> 6.0 -> 8.0
+Q45 clockwork_hourglass seed=7 regen 8.0 -> 6.0 -> 8.0
+最慢套件（仅计方法执行时间）
+  5929.3 ms  91 项  res://tests/ui/test_stats_strip_216.gd
+  5545.1 ms  112 项  res://tests/run/test_encumbrance.gd
+  1485.7 ms  91 项  res://tests/run/test_q45_load.gd
+  980.4 ms  21 项  res://tests/run/test_author_092.gd
+  747.2 ms  16 项  res://tests/run/test_entrust_event_338.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  676 项断言，8 个套件，耗时 18358 ms
+======================================================
+WARNING: 84560 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4788 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

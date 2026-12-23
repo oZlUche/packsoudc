@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_1vxqa"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_lcqlb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_lsthi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_cp36x"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_herh4"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_52rsf"]
+
+[sub_resource type="Resource" id="Resource_00dhu"]
+script = ExtResource("6_52rsf")
+
+[resource]
+script = ExtResource("5_herh4")
+id = &"metal_clasp"
+display_name = "金属扣件"
+display_names = {
+"en": "Metal Clasp"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_00dhu")
+value = 1
+weight = 1
+tags = Array[StringName]([&"component", &"no_random_source"])
+material = "metal"

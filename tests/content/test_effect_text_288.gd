@@ -23,6 +23,8 @@ static func run_load_numbers(t: TestCase) -> void:
 		t.check(Glossary.term_text("负重").contains(String.num(rules.levels[0].over, 2)), "%s 负重：开始吃力的倍数" % lang)
 		var page := _page("encumbrance")
 		var shown := TextTemplate.render(page.text_for(lang)) if page != null else ""
+		var bare := TextTemplate.strip_bbcode(shown)
+		t.check(bare.contains("10%") and bare.contains("25%") and rules.number_text("regen1") == "10" and rules.number_text("regen2") == "25" and rules.number_text("regen3") == "25", "%s 两档回复代价（从负重规则读）" % lang)
 		var ok := shown != "" and not shown.contains("{load:") and shown.contains("×")
 		for lv in rules.levels:
 			ok = ok and shown.contains(String.num((lv as EncumbranceLevel).over, 2))

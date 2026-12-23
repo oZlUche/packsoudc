@@ -1,0 +1,83 @@
+extends SceneTree
+var w
+var out
+func _initialize():
+	call_deferred("run")
+func wait_layout():
+	for i in 8:await process_frame
+func photo(tag):
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out+"/"+tag+".png")
+func focus():
+	var f=w.gui_get_focus_owner()
+	if not f:return "none"
+	return str(f.get_meta("key",f.text if f is Button else f.name))
+func press(k,reverse=false):
+	for down in [true,false]:
+		var e=InputEventKey.new()
+		e.keycode=k
+		e.shift_pressed=reverse
+		e.pressed=down
+		w.push_input(e,true)
+	await process_frame
+func run():
+	out=OS.get_cmdline_user_args()[0]
+	root.size=Vector2i(1600,950)
+	UiText.lang="zh"
+	UiTheme.set_text_size(&"large")
+	UiTheme.install()
+	var host=Control.new()
+	root.add_child(host)
+	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await wait_layout()
+	w=P07TrialAppraiserWindow.open(host)
+	await wait_layout()
+	print("initial ",focus()," sample=",w.sample())
+	for b in w.sample_keys.values():
+		print("tab ",b.get_parent().name," ",b.text," focus_mode=",b.focus_mode)
+	for i in 32:
+		if focus()=="try":break
+		await press(KEY_TAB,true)
+	await wait_layout()
+	print("at ",focus()," open=",w.goal_open)
+	await photo("try")
+	if focus()=="try":
+		await press(KEY_ENTER)
+		await wait_layout()
+		print("enter ",focus()," open=",w.goal_open)
+		await photo("entered")
+	for reverse in [true,false]:
+		var path=[]
+		for i in 36:
+			path.append(focus())
+			await press(KEY_TAB,reverse)
+			if focus()==path[0]:break
+		print("cycle ",reverse," ",path," end=",focus()," sample=",w.sample())
+	for k in [KEY_UP,KEY_LEFT,KEY_RIGHT,KEY_DOWN]:
+		await press(k)
+		print("arrow ",k," ",focus())
+	await wait_layout()
+	await photo("after")
+	for group in ["Samples","Contrasts"]:
+		for at in w.sample_keys.keys():
+			var b=w.sample_keys[at]
+			if b.get_parent().name!=group or at==w.sample():continue
+			var sc=w.scroll_of(w._list)
+			sc.scroll_vertical=0
+			await wait_layout()
+			var pos=b.get_global_rect().get_center()
+			var m=InputEventMouseMotion.new()
+			m.position=pos
+			w.push_input(m,true)
+			for down in [true,false]:
+				var e=InputEventMouseButton.new()
+				e.button_index=MOUSE_BUTTON_LEFT
+				e.position=pos
+				e.pressed=down
+				w.push_input(e,true)
+			await wait_layout()
+			print("mouse ",group," expected=",at," actual=",w.sample()," focus=",focus())
+			break
+	w.close_window()
+	await wait_layout()
+	quit()

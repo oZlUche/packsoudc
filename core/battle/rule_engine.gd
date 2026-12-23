@@ -2,6 +2,21 @@
 class_name RuleEngine
 extends RefCounted
 
+#region 发动类型（P04-4，Q108）
+## 自己按频率到点发动（时间轮弹出）。只有它能驱动调用（Q67）
+const KIND_AUTO := &"auto"
+## 听别的事件连带发动（「其他道具出手时」「受伤时」…）
+const KIND_CHAIN := &"chain"
+## 附在宿主上、听宿主自己出手的那几条（附魔、毒箭挂给弓的，108）
+const KIND_ENCHANT := &"enchant"
+## 额外行动：不付消耗、不动冷却的立即出手（蛮神【以血还血】、技巧之神，[method fire_free]）
+const KIND_EXTRA := &"extra"
+## 被调用（[CallItem]，[method call_linked]）
+const KIND_CALL := &"call"
+## 复制：现有内容里没有复制机制，类型先留着，回放和统计按它分类
+const KIND_COPY := &"copy"
+#endregion
+
 
 ## 把一条事件派发给双方的所有规则。
 ##
@@ -16,6 +31,7 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	if rule == null or not rule.is_valid():
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
+	rc.kind = KIND_AUTO
 
 	if not rule.cadence.can_fire(rc, ctx.now):
 		# 理论上不该发生（是按就绪时刻弹出的）。保险起见也要重新入堆，
@@ -25,8 +41,21 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cadence"})
 		return false
 	rule.cadence.commit(rc, ctx.now)
+	var relay_followers := []
+	var fired := _settle(ctx, owner, rt, rc, null, relay_followers)
+	if fired and owner.orion and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon"):
+		owner.orion = false
+		if owner.is_alive() and rc.opponent() != null and rc.opponent().is_alive() and owner.owns_rule(rt):
+			var bonus := RuleContext.create(ctx, owner, rt)
+			bonus.kind = KIND_EXTRA
+			bonus.root = rc.root
+			bonus.parent = rc.fire_seq
+			_settle(ctx, owner, rt, bonus, null)
+	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
+		_drive(rc, owner.gear_drives[rt.source_uid])
 	_reschedule(ctx, owner, rt, rc)
-	var fired := _settle(ctx, owner, rt, rc, null)
+	if not relay_followers.is_empty():
+		_advance_marcus_relay(ctx, owner, rc.opponent(), relay_followers)
 	# 175 补充四：流血这类「每次结算后减半」的状态 —— 自己的周期规则跳完一次就减半（扣层那条不算）
 	if fired and rt.buff != null and rt.buff.def.decay_halve_on == BuffDef.HALVE_TICK and rt.rule != rt.buff.def.decay_rule():
 		@warning_ignore("integer_division")
@@ -66,6 +95,12 @@ static func evaluate(
 
 	var rc := RuleContext.create(ctx, owner, rt)
 	rc.event = event
+	# P04-4：听宿主自己出手的是附魔类，别的都是连带；父事件就是触发它的这条
+	var own_fire := event.name == BattleEvent.ITEM_FIRED and event.side == owner.side and event.get_int(&"uid") == rt.source_uid and rt.source_uid != 0
+	rc.kind = KIND_ENCHANT if own_fire else KIND_CHAIN
+	rc.parent = event.seq
+	rc.root = ctx.root_of(event.seq)
+	ctx.note_root(event)
 
 	# 1. 时机
 	if not rule.trigger.matches(rc, event):
@@ -84,23 +119,44 @@ static func evaluate(
 
 ## 频率放行之后的后半段，自发型与事件型共用：消耗 → 出手事件 → 效果。返回是否真的执行了效果。
 ## 消耗这一层内部原子：全过才逐个扣，不允许半付款；但与上面的频率刻意不原子（冷却已经清零），见 [method evaluate]
-static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext, event: BattleEvent) -> bool:
+static func _settle(
+	ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext,
+	event: BattleEvent, relay_followers: Array = []
+) -> bool:
 	var rule := rt.rule
 	var all_costs := rule.effective_costs()
+	if rc.kind == KIND_EXTRA:
+		all_costs = all_costs.filter(func(c: Cost) -> bool: return not (c is ResourceCost and c.resource_key == BattleStats.RES_STAMINA))
 	if rule.free_when_loaded and owner.is_loaded(rt.source_uid):
 		all_costs = _conditions_only(all_costs)     # 247：装着晶石的法杖不耗耐力
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
-	for cost in all_costs:
-		if not (cost as Cost).can_pay(rc):
-			if ctx.trace != null:
-				_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": (cost as Cost).trace_info(rc)})
-			_emit_skipped(ctx, owner, rt, rc)
-			return false
+	var team_auto := not owner.marcus_team.is_empty() and rc.kind == KIND_AUTO and event == null and rt.buff == null and owner.tags_of(rt.source_uid).has(&"weapon")
+	var short := unpaid(all_costs, rc)
+	if short != null:
+		if ctx.trace != null:
+			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
+		_emit_skipped(ctx, owner, rt, rc, short)
+		return false
+	var recycle := owner.gear_cards.get("recycle", 0) as int
+	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
+	var stamina_paid := 0
+	if before.has("stamina"):
+		stamina_paid = maxi(0, int(before.get("stamina", 0)) - owner.resources.current(BattleStats.RES_STAMINA))
+	var relay_request := {}
+	if recycle > 0:
+		rc.drive_paid = stamina_paid
+	if track_payment:
+		rc.paid_positive = _spent(before, _resources_of(owner)).values().any(func(v): return v > 0)
 	if ctx.trace != null:
-		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc))})
+		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),
+			"kind": String(rc.kind), "parent": rc.parent, "spent": _spent(before, _resources_of(owner))})
+
+	if team_auto:
+		relay_request = preload("res://core/battle/marcus_team.gd").fire(owner, rc, rt.source_uid, stamina_paid, rt)
 
 	# 物品出手。连带触发靠监听这条事件，不需要任何特例。
 	# 108：**听自己出手的规则不算再出手一次** —— 附加规则（毒箭挂给弓的、日神附魔）以宿主身份跑、听的就是宿主的出手；
@@ -114,12 +170,89 @@ static func _settle(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime
 			var payload := _fired_payload(rt, rc)
 			if root >= 0:
 				payload[CHAIN] = root
-			ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
+			_emit_fired(ctx, owner, rt, rc, payload)
+		else:
+			_note_loop(ctx, owner, rt, rc)
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
-	for effect in rule.effects:
-		(effect as Effect).apply(rc)
+	_apply_effects(ctx, rc, rule.effects)
+	if team_auto and relay_request.has("relay_uid"):
+		_run_marcus_relay(ctx, owner, rc, relay_request)
+		relay_followers.append_array(relay_request.get("relay_followers", []))
 	return true
+
+
+## P04-4：发出手事件，带上发动类型、父事件、根事件，记进 [member BattleContext.event_meta]。自主那一下自己就是根
+static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext, payload: Dictionary) -> void:
+	var seq := ctx.event_seq
+	if rc.root < 0:
+		rc.root = seq
+	payload["kind"] = String(rc.kind)
+	payload["root"] = rc.root
+	if rc.parent >= 0:
+		payload["parent"] = rc.parent
+	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid, "side": owner.side}
+	ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
+	rc.fire_seq = seq
+	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
+		rc.opponent().mirror.register(rc)
+
+
+## P04-4：效果在这一下的因果里放（效果发出的事件都挂在它下面）。没发出手事件的（buff、套装规则、被 292 拦下的）挂在父事件下；都没有就不挂
+static func _apply_effects(ctx: BattleContext, rc: RuleContext, effects: Array) -> void:
+	var at := rc.fire_seq if rc.fire_seq >= 0 else rc.parent
+	if at >= 0:
+		ctx.push_cause(at, rc.root if rc.root >= 0 else at)
+	for effect in effects:
+		(effect as Effect).apply(rc)
+	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
+		rc.opponent().mirror.paid.erase(rc.fire_seq)
+	if at >= 0:
+		ctx.pop_cause()
+
+
+## P04-4（Q108）：292 拦下了这一串里的第二次出手（A→B→A 回环）。效果照放、不再发出手（原规则不变），这里只记诊断：种子与父链
+static func _note_loop(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext) -> void:
+	var row := {"at": ctx.now, "side": owner.side, "uid": rt.source_uid, "root": rc.root, "parent": rc.parent,
+		"chain": ctx.parent_chain(rc.parent), "seed": ctx.seed_value()}
+	ctx.loops.append(row)
+	if ctx.trace != null:
+		ctx.trace.record(ctx.now, owner.side, BattleTrace.RULE_SKIP, {"uid": rt.source_uid, "reason": "loop", "root": rc.root, "parent": rc.parent})
+
+
+## P04-4（A7）：消耗层付不起的那一笔（全付得起 = null）。先一笔一笔看，再把同一种资源的几笔加起来看 ——
+## 两笔各 6、余额 10 的要拒绝（不然第二笔扣到 0 就停，少付了）。只有一笔的照旧，行为不变
+static func unpaid(costs: Array, rc: RuleContext) -> Cost:
+	var totals := {}     # 资源键 → [合计, 笔数, 最后一笔]
+	for cost in costs:
+		if not (cost as Cost).can_pay(rc):
+			return cost as Cost
+		if cost is ResourceCost:
+			var rcost := cost as ResourceCost
+			var row: Array = totals.get(rcost.resource_key, [0, 0, null])
+			totals[rcost.resource_key] = [int(row[0]) + rcost.need(rc), int(row[1]) + 1, rcost]
+	for key in totals:
+		var row: Array = totals[key]
+		if int(row[1]) > 1 and not (row[2] as ResourceCost).can_pay_total(rc, int(row[0])):
+			return (row[2] as ResourceCost).as_total(int(row[0]), int(row[1]))     # 拒绝原因写合计（Codex b9d231d9f）
+	return null
+
+
+## 资源快照（耐力、生命、法力）：记「实际扣了多少」用
+static func _resources_of(owner: CombatantRuntime) -> Dictionary:
+	var out := {}
+	for key in [BattleStats.RES_STAMINA, BattleStats.RES_HP, BattleStats.RES_MANA]:
+		out[String(key)] = owner.resources.current(key)
+	return out
+
+
+static func _spent(before: Dictionary, after: Dictionary) -> Dictionary:
+	var out := {}
+	for k in before:
+		var d := int(before[k]) - int(after.get(k, before[k]))
+		if d != 0:
+			out[k] = d
+	return out
 
 
 ## 388 蛮神【以血还血】：这条（武器的）规则立即放一次 —— 不付消耗、不动它的冷却（排定的下一次照旧），照常发出手事件。返回放了没有
@@ -127,15 +260,320 @@ static func fire_free(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRunti
 	if rt == null or rt.rule == null or not rt.rule.is_valid() or owner == null or owner.dead or not owner.owns_rule(rt):
 		return false
 	var rc := RuleContext.create(ctx, owner, rt)
+	rc.kind = KIND_EXTRA     # P04-4：额外行动。照旧不付消耗、不动冷却、不进 292 的连带串（行为不变，只多记来源）
+	var cause := ctx.current_cause()
+	if not cause.is_empty():
+		rc.parent = int(cause[0])
+		rc.root = int(cause[1])
 	if ctx.trace != null:
-		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": [], "free": true})
+		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": [], "free": true, "kind": String(rc.kind), "parent": rc.parent})
 	if rt.source_uid != 0:
 		var payload := _fired_payload(rt, rc)
 		payload["free"] = true
-		ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
-	for effect in rt.rule.effects:
-		(effect as Effect).apply(rc)
+		_emit_fired(ctx, owner, rt, rc, payload)
+	_apply_effects(ctx, rc, rt.rule.effects)
 	return true
+
+
+## 02P7 接力：把 marcus_team 选出的那个来源作为额外行动立即结算一次。
+## 只免耐力、照付其他当前消耗；不动该来源自己的冷却或排程。
+static func _run_marcus_relay(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext, request: Dictionary) -> void:
+	if owner.dead or not owner.is_alive():
+		return
+	var foe: CombatantRuntime = rc.opponent()
+	if foe == null or foe.dead or not foe.is_alive():
+		return
+	var rt := request.get("relay_rt") as RuleRuntime
+	var relay_uid := int(request.get("relay_uid", 0))
+	if rt == null or rt.source_uid != relay_uid or rt.rule == null or not rt.rule.is_valid() or not owner.owns_rule(rt):
+		return
+	var extra := RuleContext.create(ctx, owner, rt)
+	extra.kind = KIND_EXTRA
+	extra.parent = rc.fire_seq
+	extra.root = rc.root
+	_settle(ctx, owner, rt, extra, null)
+
+
+## P04-4（Q66/67）：[param driver] 这一下（自主）调用它的被调用物一次。左侧只忽略自己的冷却（不查不动），
+## 耐力、次数、充能和必要条件照查，全过才一次扣完（原子）；拒绝不扣左、也不退右。被调用算一次「轮到」（[method Cost.on_attempt]）。
+## 只有自主发动能驱动 —— 连带、附魔、额外、调用、复制来的都不行（调用不能递归）。成功和拒绝都记进 [member BattleContext.calls]
+static func call_linked(driver: RuleContext) -> bool:
+	var callee := int(driver.owner.item_calls.get(driver.source_uid(), 0))
+	return _call_target(driver, callee, 1.0, true)
+
+
+## 只有自主动作发起一轮，复动不参与计拍。顺序由机关匣局部坐标决定。
+static func _drive(driver: RuleContext, targets: Array) -> void:
+	if targets.is_empty():
+		return
+	var owner := driver.owner
+	var cards := owner.gear_cards
+	var state := driver.state()
+	var shift := int(cards.get("shift", 0))
+	if shift > 0:
+		state["half"] = not state.get("half", false)
+		if state.half:
+			state["half_period"] = state.get(CooldownCadence.PLAN_PREV, 0.0)
+			_apply_escape(driver, cards, state)
+			return
+	var turn := int(state.get("rounds", 0)) + 1
+	state["rounds"] = turn
+	var success: Array[int] = []
+	var multipliers := {}
+	var paid := 0
+	var charge_factor := _charge_multiplier(driver, cards, shift, turn)
+	for uid in targets:
+		if owner.gear_pending.has(uid):
+			continue
+		var factor := 1.6 if shift > 0 else 1.0
+		factor *= charge_factor
+		if not owner.gear_used.has(uid):
+			factor *= 1.0 + 0.15 * int(cards.get("pressure", 0))
+		if not success.is_empty():
+			factor *= 1.0 + 0.08 * int(cards.get("resonance", 0))
+		elif turn % 3 == 0:
+			factor *= 1.0 + 0.20 * int(cards.get("pawl", 0))
+		var idx := driver.battle.calls.size()
+		if _call_target(driver, uid, factor):
+			var record := driver.battle.calls[idx]
+			paid += int(record.spent.get(String(BattleStats.RES_STAMINA), 0))
+			success.append(uid)
+			multipliers[uid] = factor
+			owner.gear_used[uid] = true
+	if cards.has("network"):
+		var boosted := charge_factor * (1.6 if shift > 0 else 1.0)
+		preload("res://core/battle/gear_train.gd").send(cards, success, boosted, func(uid: int, power: float) -> bool:
+			return _call_target(driver, uid, power, false, false, true))
+	var complete := success.size() == targets.size()
+	if int(cards.get("timing", 0)) > 0:
+		state["streak"] = int(state.get("streak", 0)) + 1 if complete else 0
+		state["cost"] = int(state.get("cost", 0)) + paid if complete else 0
+		if state.streak == 3:
+			owner.resources.change(BattleStats.RES_STAMINA, roundi(state.cost * 0.25), &"gear_timing")
+			state.streak = 0
+			state.cost = 0
+	if int(cards.get("relay", 0)) > 0 and complete and driver.kind == RuleEngine.KIND_AUTO:
+		_apply_relay(driver, state)
+	if not success.is_empty() and int(cards.get("repeat", 0)) > 0 and driver.roll("gear_repeat", 1, 100) <= int(cards.get("repeat", 0)) * 10:
+		for uid in success:
+			_call_target(driver, uid, multipliers[uid])
+	if driver.drive_short and driver.drive_paid > 0:
+		var refund := roundi(driver.drive_paid * 0.25 * int(cards.get("recycle", 0)))
+		if refund > 0:
+			owner.resources.change(BattleStats.RES_STAMINA, refund, &"gear_recycle")
+
+
+## 蓄力：按发出本轮的来源计划间隔放大左件。换挡取实际排程两拍之和，预紧首拍仍按完整冷却。
+static func _charge_multiplier(driver: RuleContext, cards: Dictionary, shift: int, _turn: int) -> float:
+	if int(cards.get("charge", 0)) <= 0 or driver.kind != RuleEngine.KIND_AUTO:
+		return 1.0
+	if not (driver.runtime.rule.cadence is CooldownCadence):
+		return 1.0
+	var state := driver.state()
+	var t_seconds := float(state.get(CooldownCadence.PLAN_PREV, 0.0))
+	if shift > 0:
+		t_seconds += float(state.get("half_period", 0.0))
+	if t_seconds <= 0.0:
+		return 1.0
+	return pow(2.0, maxf(0.0, t_seconds - 0.6) / 1.2)
+
+
+## 接续：仅在完整成功轮后把该来源下一次自主间隔缩短 10%。只改下一拍，不累乘。
+static func _apply_relay(driver: RuleContext, state: Dictionary) -> void:
+	if not (driver.runtime.rule.cadence is CooldownCadence):
+		return
+	var next := int(state.get(CooldownCadence.READY_AT, -1))
+	var now := driver.battle.now
+	if next <= now:
+		return
+	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.9))
+	state[CooldownCadence.PLAN_CUR] = StatMath.to_float(int(state[CooldownCadence.READY_AT]) - now)
+
+
+## 擒纵：每个定时来源前 N 次成功换挡跳拍后，把下一次自主等待缩短 25%。
+## 只改就绪时刻，不改计划间隔 —— 蓄力仍按原定两拍计算。
+static func _apply_escape(driver: RuleContext, cards: Dictionary, state: Dictionary) -> void:
+	if driver.kind != KIND_AUTO or not (driver.runtime.rule.cadence is CooldownCadence):
+		return
+	var layers := clampi(int(cards.get("escape", 0)), 0, 3)
+	if layers <= 0:
+		return
+	var used := int(state.get(&"escape_jumps", 0))
+	if used >= layers:
+		return
+	var next := int(state.get(CooldownCadence.READY_AT, -1))
+	var now := driver.battle.now
+	if next <= now:
+		return
+	state[&"escape_jumps"] = used + 1
+	state[CooldownCadence.READY_AT] = now + maxi(1, roundi(float(next - now) * 0.75))
+
+
+## 按首次挂起顺序结算。同一调用不重复积攒次数或触发驱动。
+static func resume_clutch(ctx: BattleContext, owner: CombatantRuntime) -> void:
+	for uid in owner.gear_pending.keys():
+		if owner.dead or owner.gear_pending.is_empty():
+			return
+		var row: Dictionary = owner.gear_pending[uid]
+		if owner.resources.current(BattleStats.RES_STAMINA) < int(row.need):
+			continue
+		owner.gear_pending.erase(uid)
+		var source := _own_rule(owner, row.source)
+		if source == null:
+			continue
+		var driver := RuleContext.create(ctx, owner, source)
+		driver.fire_seq = row.parent
+		driver.root = row.root
+		if _call_target(driver, uid, row.factor, false, true):
+			owner.gear_used[uid] = true
+
+
+static func next_clutch(owner: CombatantRuntime, now: int) -> int:
+	if owner.gear_pending.is_empty() or owner.dead:
+		return -1
+	var key := BattleStats.RES_STAMINA
+	var rate := StatMath.mul(owner.stat(BattleStats.regen_of_resource(key), 0), owner.regen_kept(key))
+	var best := -1
+	for row in owner.gear_pending.values():
+		var need := int(row.need)
+		var gap := need - owner.resources.current(key)
+		if gap <= 0:
+			return now
+		if rate <= 0 or need > owner.resources.maximum(key):
+			continue
+		var due := now + ceili(float(gap) * StatMath.ONE / rate)
+		if best < 0 or due < best:
+			best = due
+	return best
+
+
+static func _call_target(driver: RuleContext, callee: int, factor: float, linked := false, resumed := false, outer := false) -> bool:
+	var ctx := driver.battle
+	var owner := driver.owner
+	var rec := {"at": ctx.now, "side": owner.side, "driver": driver.source_uid(), "callee": callee,
+		"parent": driver.fire_seq if driver.fire_seq >= 0 else driver.parent, "root": driver.root, "kind": String(driver.kind), "ok": false, "seed": ctx.seed_value()}
+	# P04-5 返修（A8）：附魔类不发自己的出手事件（fire_seq 为 -1），父事件记触发它的那一条（宿主那一下），父链才接得上
+	var rt: RuleRuntime = null
+	if driver.call_done:
+		rec["reason"] = "already_called"     # 同一下带两个调用效果：只调第一次
+	elif driver.kind != KIND_AUTO:
+		rec["reason"] = "not_auto"
+	elif callee == 0:
+		rec["reason"] = "no_callee"
+	elif owner.dead:
+		rec["reason"] = "dead"
+	elif not linked and owner.gear_cards.get("materials", {}).has(callee):
+		var kind: String = owner.gear_cards.materials[callee]
+		rec["material"] = kind
+		rec["spent"] = {}
+		rec["ok"] = preload("res://core/battle/gear_material_effect.gd").fire(ctx, owner, callee, kind, factor)
+		return _record_call(ctx, owner, rec)
+	else:
+		rt = _own_rule(owner, callee)
+		if rt == null:
+			rec["reason"] = "no_rule"
+	if rt == null:
+		return _record_call(ctx, owner, rec)
+	if linked:
+		driver.call_done = true
+	var rc := RuleContext.create(ctx, owner, rt)
+	rc.outer_drive = outer
+	rc.drive_mult = factor
+	rc.kind = KIND_CALL
+	rc.parent = driver.fire_seq
+	rc.root = driver.root
+	var all_costs := rt.rule.effective_costs()
+	if rt.rule.free_when_loaded and owner.is_loaded(callee):
+		all_costs = _conditions_only(all_costs)
+	rec["stamina_before"] = owner.resources.current(BattleStats.RES_STAMINA)
+	# 被调用算一次「轮到它」（和自主到点一样）：「攒够 N 次放一发」照攒。攒的是机会，不是扣费 —— 拒绝时也攒，同自主。
+	# 记录里分开写：opportunity = 攒了多少机会（规则状态的变化），paid_state = 真扣掉的次数 / 充能，spent = 真扣掉的资源
+	var state0 := rt.state.duplicate(true)
+	if not resumed:
+		for cost in all_costs:
+			(cost as Cost).on_attempt(rc)
+	var state1 := rt.state.duplicate(true)
+	rec["opportunity"] = _state_delta(state0, state1)
+	var short := unpaid(all_costs, rc)
+	if short != null:
+		if not outer and not linked and not resumed and short is ResourceCost and short.resource_key == BattleStats.RES_STAMINA:
+			driver.drive_short = true
+			if int(owner.gear_cards.get("clutch", 0)) > 0:
+				var rest: Array = []
+				var need := 0
+				for cost in all_costs:
+					if cost is ResourceCost and cost.resource_key == BattleStats.RES_STAMINA:
+						need += cost.need(rc)
+					else:
+						rest.append(cost)
+				if unpaid(rest, rc) == null and need > owner.resources.current(BattleStats.RES_STAMINA):
+					owner.gear_pending[callee] = {"need": need, "source": driver.source_uid(),
+						"factor": factor, "parent": driver.fire_seq, "root": driver.root}
+		rec["reason"] = "cost"
+		rec["cost"] = short.trace_info(rc)
+		rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
+		rec["paid_state"] = {}
+		rec["spent"] = {}
+		if ctx.trace != null:
+			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": rec["cost"], "kind": String(rc.kind), "parent": rc.parent})
+		return _record_call(ctx, owner, rec)
+	var before := _resources_of(owner)
+	for cost in all_costs:
+		(cost as Cost).pay(rc)
+	rec["stamina_after"] = owner.resources.current(BattleStats.RES_STAMINA)
+	rec["spent"] = _spent(before, _resources_of(owner))
+	rc.paid_positive = rec["spent"].values().any(func(v): return v > 0)
+	rec["paid_state"] = _state_delta(state1, rt.state)
+	if ctx.trace != null:
+		_trace(ctx, rt, rc, BattleTrace.RULE_FIRE, {"costs": all_costs.map(func(c): return (c as Cost).trace_info(rc)),
+			"kind": String(rc.kind), "parent": rc.parent, "spent": rec["spent"]})
+	# 和驱动的那一下同一串（292）：被调用物这一串里算出过手，别的件「其他道具出手时」连带它也不会再发出手
+	var chain := driver.fire_seq
+	if driver.event != null and driver.event.name == BattleEvent.ITEM_FIRED:
+		chain = int(driver.event.payload.get(CHAIN, driver.event.seq))
+	var payload := _fired_payload(rt, rc)
+	if chain >= 0:
+		payload[CHAIN] = chain
+		(ctx.cascade.get_or_add(chain, {}) as Dictionary)[chain_key(owner.side, driver.source_uid())] = true
+		(ctx.cascade[chain] as Dictionary)[chain_key(owner.side, callee)] = true
+	_emit_fired(ctx, owner, rt, rc, payload)
+	rec["ok"] = true
+	rec["fire"] = rc.fire_seq
+	_record_call(ctx, owner, rec)
+	_apply_effects(ctx, rc, rt.rule.effects)
+	return true
+
+
+## 规则状态里整数项的变化（充能 +1、次数 +1、充能清零 −3…）；没变的不写
+static func _state_delta(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := {}
+	for k in b:
+		if (b[k] is int or b[k] is float) and not (a.get(k, 0) is Array):
+			var d := int(b[k]) - int(a.get(k, 0))
+			if d != 0:
+				out[String(k)] = d
+	return out
+
+
+## 被调用物自己那条自发型规则（按登记顺序第一条）
+static func _own_rule(owner: CombatantRuntime, uid: int) -> RuleRuntime:
+	for r in owner.rules:
+		var rt := r as RuleRuntime
+		if rt.source_uid == uid and rt.buff == null and rt.rule != null and rt.rule.is_valid() and rt.rule.trigger.is_self_driven():
+			return rt
+	return null
+
+
+static func _record_call(ctx: BattleContext, owner: CombatantRuntime, rec: Dictionary) -> bool:
+	ctx.calls.append(rec)
+	if ctx.trace != null:
+		ctx.trace.record(ctx.now, owner.side, BattleTrace.RULE_FIRE if bool(rec["ok"]) else BattleTrace.RULE_SKIP,
+			{"uid": int(rec["callee"]), "call": rec.duplicate(true)})
+	return bool(rec["ok"])
+
+
+## P04-4（A9）：跳过事件里「缺哪种资源」的键（stamina / mana…）；条件、次数、充能没过的不带
+const SHORT := &"short"
 
 
 ## 292：连带出手事件带上这一串的根（最先那一下出手事件的 seq）；自发的那一下不带
@@ -196,12 +634,14 @@ static func _cycle_payload(rt: RuleRuntime, rc: RuleContext, out: Dictionary) ->
 
 
 ## 冷却已经走了、耐力不够没出手：也告诉回放「新一轮开始了」，否则遮罩会在这一刻断掉
-static func _emit_skipped(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext) -> void:
+static func _emit_skipped(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext, failed: Cost = null) -> void:
 	if rt.source_uid == 0:
 		return
 	var ready := ready_at_of(rt, rc)
 	if ready >= 0:
 		var d := {"uid": rt.source_uid, "ready_at": ready}
+		if failed is ResourceCost:
+			d[SHORT] = String((failed as ResourceCost).resource_key)     # P04-4（A9）：缺的是哪种资源（战后「耐力不够错过出手」只认它）
 		_cycle_payload(rt, rc, d)
 		ctx.emit(BattleEvent.ITEM_SKIPPED, owner.side, d)
 
@@ -230,9 +670,40 @@ static func ready_at_of(rt: RuleRuntime, rc: RuleContext) -> int:
 ##
 ## 时刻必须严格大于当前时刻，否则同刻会被反复弹出，推进器再也走不动。
 static func _reschedule(
-	ctx: BattleContext, _owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext
+	ctx: BattleContext, owner: CombatantRuntime, rt: RuleRuntime, rc: RuleContext
 ) -> void:
 	var t: int = rt.rule.cadence.next_time(rc, ctx.now)
 	if t == Cadence.NEVER:
 		return
-	ctx.schedule.push(maxi(t, ctx.now + 1), rt)
+	var scheduled := maxi(t, ctx.now + 1)
+	if int(owner.marcus_team.get("rotation_relay", 0)) > 0 and rt.rule.cadence is CooldownCadence:
+		rt.state[CooldownCadence.LAST_FULL] = scheduled - ctx.now
+	ctx.schedule.push(scheduled, rt)
+
+
+## 轮番上阵只推进已在队列中的第二、第三条实际自主规则。
+static func _advance_marcus_relay(
+	ctx: BattleContext, owner: CombatantRuntime, opponent: CombatantRuntime, followers: Array
+) -> void:
+	if not owner.is_alive() or opponent == null or not opponent.is_alive():
+		return
+	var rank := clampi(int(owner.marcus_team.get("rotation_relay", 0)), 0, 5)
+	var rate := StatMath.from_float(0.15 * rank)
+	for value in followers:
+		var candidate := value as RuleRuntime
+		if candidate == null or not owner.owns_rule(candidate) or owner.stopped_uids.has(candidate.source_uid):
+			continue
+		if candidate.rule == null or not candidate.rule.is_valid() or not candidate.rule.cadence is CooldownCadence:
+			continue
+		var delta := StatMath.mul(int(candidate.state.get(CooldownCadence.LAST_FULL, 0)), rate)
+		if delta <= 0:
+			continue
+		var previous := int(candidate.state.get(CooldownCadence.READY_AT, -1))
+		var ready := ctx.schedule.advance_time(candidate, delta, ctx.now)
+		if ready < 0 or ready == previous:
+			continue
+		candidate.state[CooldownCadence.READY_AT] = ready
+		ctx.log.append(BattleEvent.make(BattleEvent.EFFECT_RESOLVED, ctx.now, owner.side, {
+			"effect": &"marcus_relay_rotation", "uid": candidate.source_uid,
+			"previous_ready": previous, "ready_at": ready,
+		}))

@@ -1,0 +1,334 @@
+imptrial_sun 0
+testtrial_sun 0
+tabtrial_sun 0
+entrial_sun 0
+zhtrial_sun 0
+impmarcus_guard 0
+testmarcus_guard 0
+tabmarcus_guard 0
+imploan_layout 0
+testloan_layout 0
+tabloan_layout 0
+enloan_layout 0
+zhloan_layout 0
+=== testtrial_sun
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_trial_sun」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2672.9 ms  759 项  res://tests/ui/test_p07_trial_sun.gd
+  1480.6 ms  48 项  res://tests/run/test_p07_trial_sun.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  807 项断言，2 个套件，耗时 4645 ms
+======================================================
+=== testmarcus_guard
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_marcus_guard」的套件：1 个
+最慢套件（仅计方法执行时间）
+  249.5 ms  43 项  res://tests/run/test_p07_marcus_guard.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  43 项断言，1 个套件，耗时 432 ms
+======================================================
+=== testloan_layout
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「/test_p07_loan_layout」的套件：3 个
+最慢套件（仅计方法执行时间）
+  10961.9 ms  922 项  res://tests/ui/test_p07_loan_layout_ui.gd
+  1661.2 ms  215 项  res://tests/run/test_p07_loan_layout.gd
+  1521.6 ms  166 项  res://tests/run/test_p07_loan_layout_trip.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1303 项断言，3 个套件，耗时 16031 ms
+======================================================
+=== tabtrial_sun
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| 样本 | 长度 | 接收者 | 白昼让出 | 夜里取回 | 放过 | 白天少打 | 夜里实增 | 净差 | 达标 | 差距 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| p_a1 | day | a | 2.0s a 46→40 | — |  | -6 | 0 | -6 | 否 | no_night |
+| p_a1 | day | b | 2.0s a 46→40 | — |  | -6 | 0 | -6 | 否 | no_night |
+| p_a1 | night | a | 2.0s a 46→40 | 8.0s a 40→46 | 7.0s b | -6 | 6 | 0 | 是 |  |
+| p_a1 | night | b | 2.0s a 46→40 | 7.0s b 80→86 |  | -6 | 6 | 0 | 是 |  |
+| p_a1 | long | a | 2.0s a 46→40 | 8.0s a 40→46 | 7.0s b | -18 | 18 | 0 | 是 |  |
+| p_a1 | long | b | 2.0s a 46→40 | 7.0s b 80→86 | 19.2s a | -18 | 18 | 0 | 是 |  |
+| p_even | day | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_even | day | b | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_even | night | a | 2.6s a 41.4→36 | 7.8s a 36→41.4 |  | -5.4 | 5.4 | 0 | 是 |  |
+| p_even | night | b | 2.6s a 41.4→36 | 8.4s b 77→82.4 | 7.8s a | -5.4 | 5.4 | 0 | 是 |  |
+| p_even | long | a | 2.6s a 41.4→36 | 7.8s a 36→41.4 | 18.9s b | -10.8 | 10.8 | 0 | 是 |  |
+| p_even | long | b | 2.6s a 41.4→36 | 8.4s b 77→82.4 | 7.8s a | -10.8 | 10.8 | 0 | 是 |  |
+| p_block | day | a | 2.6s a 3.4→0 | — |  | -3.4 | 0 | -3.4 | 否 | no_night |
+| p_block | day | b | 2.6s a 3.4→0 | — |  | -3.4 | 0 | -3.4 | 否 | no_night |
+| p_block | night | a | 2.6s a 3.4→0 | 7.8s a 0→3.4 |  | -3.4 | 3.4 | 0 | 是 |  |
+| p_block | night | b | 2.6s a 3.4→0 | 8.4s b 39→44.4 | 7.8s a | -3.4 | 5.4 | 2 | 是 |  |
+| p_block | long | a | 2.6s a 3.4→0 | 7.8s a 0→3.4 | 18.9s b | -6.8 | 6.8 | 0 | 是 |  |
+| p_block | long | b | 2.6s a 3.4→0 | 8.4s b 39→44.4 | 7.8s a | -6.8 | 10.8 | 4 | 是 |  |
+| p_guard | day | a | 2.6s a 34.4→29 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_guard | day | b | 2.6s a 34.4→29 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_guard | night | a | 2.6s a 34.4→29 | 7.8s a 0→0 |  | -5.4 | 0 | -5.4 | 否 | blocked |
+| p_guard | night | b | 2.6s a 34.4→29 | 8.4s b 0→0 | 7.8s a | -5.4 | 0 | -5.4 | 否 | blocked |
+| p_guard | long | a | 2.6s a 34.4→29 | 7.8s a 0→0 | 18.9s b | -10.8 | 0 | -10.8 | 否 | blocked |
+| p_guard | long | b | 2.6s a 34.4→29 | 18.9s b 31.5→36.9 | 7.8s a | -10.8 | 5.4 | -5.4 | 是 |  |
+| p_short | day | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_short | day | b | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_short | night | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_short | night | b | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_short | long | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| p_short | long | b | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| s_drained | day | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | no_night |
+| s_drained | night | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | not_taken |
+| s_drained | long | a | 2.6s a 41.4→36 | — |  | -5.4 | 0 | -5.4 | 否 | not_taken |
+=== tabmarcus_guard
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+# P07-L2-19 马库斯协防 · A1 纯计算样本（给 L1-20）
+
+入口 `P07MarcusGuard.compute(输入)`（`core/run/faith/p07_marcus_guard.gd`）。格挡一律是定点数（`StatMath`，1 = 10000），表里按点数显示。只算角色修正（加固 / 破绽）之前的格挡，不扣生命、护甲，不和庇护比较。
+
+## 卡面对照
+|盾（实例 · 格挡）|独立来源|马库斯（协防）|核|其他角色与敌人（原规则）|核|
+|---|---|---|---|---|---|
+|无|—|0|✓|0|✓|
+|#1 5|—|5 · 盾组（主盾 #1）|✓|5 · 盾组（主盾 #1）|✓|
+|#1 5、#2 5|—|7 · 盾组（主盾 #1）|✓|5 · 盾组（主盾 #1）|✓|
+|#1 5、#2 5、#3 5|—|9 · 盾组（主盾 #1）|✓|5 · 盾组（主盾 #1）|✓|
+|#1 10、#2 5|天生格挡 11|12 · 盾组（主盾 #1）|✓|11 · 天生格挡（编号 0）|✓|
+|#1 10、#2 5|天生格挡 14|14 · 天生格挡（编号 0）|✓|14 · 天生格挡（编号 0）|✓|
+|#1 5、#2 5、#3 5、#4 5|—|11 · 盾组（主盾 #1）|✓|5 · 盾组（主盾 #1）|✓|
+
+## 补充样本（马库斯）
+|样本|盾|主盾|副盾逐件贡献|副盾合计 × 40%|盾组|独立最高|胜出|排除|核|
+|---|---|---|---|---|---|---|---|---|---|
+|同一实例重复上报|#1 5、#2 5、#2 5|#1 5|#2 2|5 × 40% = 2|7|0|7 · 盾组（主盾 #1）|#2 同一件重复上报|✓|
+|同名异件（两面圆盾）|#5 5、#6 5|#5 5|#6 2|5 × 40% = 2|7|0|7 · 盾组（主盾 #5）|—|✓|
+|两面小副盾出小数（圆盾 5、反击小盾 4、铆接护板 2）|#1 5、#2 4、#3 2|#1 5|#2 1.6、#3 0.8|6 × 40% = 2.4|7.4|0|7.4 · 盾组（主盾 #1）|—|✓|
+|先加后乘（两面 1.0001）|#1 5、#2 1.0001、#3 1.0001|#1 5|#2 0.4、#3 0.4|2.0002 × 40% = 0.8001|5.8001|0|5.8001 · 盾组（主盾 #1）|—|✓|
+|同值，7 号在前|#7 5（次序 0）、#3 5（次序 1）|#7 5|#3 2|5 × 40% = 2|7|0|7 · 盾组（主盾 #7）|—|✓|
+|同值换序，3 号在前|#7 5（次序 1）、#3 5（次序 0）|#3 5|#7 2|5 × 40% = 2|7|0|7 · 盾组（主盾 #3）|—|✓|
+|鸢盾 9 + 两面圆盾|#1 9、#2 5、#3 5|#1 9|#2 2、#3 2|10 × 40% = 4|13|0|13 · 盾组（主盾 #1）|—|✓|
+|鸢盾失效，副盾接替|#1 9（失效）、#2 5、#3 5|#2 5|#3 2|5 × 40% = 2|7|0|7 · 盾组（主盾 #2）|#1 已失效|✓|
+|鸢盾恢复|#1 9、#2 5、#3 5|#1 9|#2 2、#3 2|10 × 40% = 4|13|0|13 · 盾组（主盾 #1）|—|✓|
+|未参战、0、负值、非物品|#1 5、#2 5（未参战）、#3 0、#4 -2、#0 5|#1 5|—|0 × 40% = 0|5|0|5 · 盾组（主盾 #1）|#2 没有参战、#3 没有正格挡、#4 没有正格挡、#0 不是一件物品|✓|
+|临时 6、信仰 4 只与整组取高|#1 5、#2 5|#1 5|#2 2|5 × 40% = 2|7|6|7 · 盾组（主盾 #1）|—|✓|
+|盾组 7 对天生 7（同值记天生）|#1 5、#2 5|#1 5|#2 2|5 × 40% = 2|7|7|7 · 天生格挡（编号 0）|—|✓|
+
+## 从真实单位的格挡层构造（`input_from_layers`）
+用真实盾牌定义的格挡值编成战斗单位（`CombatantRuntime.from_spec`），取它今天的 `block_layers`（已按稳定次序排好）。关闭协防时必须和今天的格挡、生效编号完全相同。
+
+|盾（定义 · 实例）|天生|今天的格挡（生效编号）|关闭协防|开启协防（马库斯）|核|
+|---|---|---|---|---|---|
+|圆盾 5.0 · #101、圆盾 5.0 · #102|—|5（#101）|5 · 盾组（主盾 #101） 相同|7 · 盾组（主盾 #101）|✓|
+|鸢盾 9.0 · #101、圆盾 5.0 · #102、反击小盾 4.0 · #103|—|9（#101）|9 · 盾组（主盾 #101） 相同|12.6 · 盾组（主盾 #101）|✓|
+|军团塔盾 12.0 · #101、钢圆盾 7.0 · #102|11.0|12（#101）|12 · 盾组（主盾 #101） 相同|14.8 · 盾组（主盾 #101）|✓|
+|圆盾 5.0 · #101、圆盾 5.0 · #102、圆盾 5.0 · #103、圆盾 5.0 · #104|6.0|6（#0）|6 · 天生格挡（编号 0） 相同|11 · 盾组（主盾 #101）|✓|
+
+## 输出字段
+`on`、`main` / `main_id` / `main_value`（主盾）、`seconds`（副盾逐件 `{uid, id, value, part}`）、`second_sum` / `second_part`（副盾合计与其 40%，先加后乘）、`group`（盾组）、`other_value` / `other_uid` / `other_id` / `other_kind`（独立来源最高值）、`win` / `win_from`（group / other / none）/ `win_uid` / `win_id`（胜出值与编号；盾组胜出时是主盾编号）、`kept`（入组的实例，按稳定次序）、`dropped`（排除的实例和原因）。中英文原因：`P07MarcusGuard.text(键, 语言)`。
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变 · 不符 0 处
+=== tabloan_layout
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+# P07-L2-18 每趟借包 · A2 表（五条样例路线）
+
+每条路线在一份独立的账号副本上走完（`P07LoanLayoutPractice` → `P07LoanLayoutTrip`）。仓库、包架、图鉴、托付与遗失包都是副本或模拟，标「模拟」；借包回收与留图不补发是本卡自己的规则。
+
+## 总览
+|路线|步数|按预期拒绝|借出记录（结束时）|结算次数|每次结算的去向差集|
+|---|---:|---|---:|---:|---|
+|马库斯 · 新存档首趟撤离|15|13 settled、14 settled|1|1|全空|
+|马库斯 · 老存档换首赠皮革包|8|5 loan、7 settled|1|1|全空|
+|安德烈乌斯 · 老存档托付、保护、丢包、战败|17|6 loan、7 loan、8 loan、9 loan、13 not_empty、16 settled|1|1|全空|
+|布鲁图斯 · 卸包、恢复、放弃、换自购包|13|—|1|1|全空|
+|布鲁图斯 · 老存档里没走完的远征|5|—|1|2|全空、全空|
+
+## 马库斯 · 新存档首趟撤离
+新存档首趟：开关准备页不借出；出发记一次；挪军功牌、路上拾物、跨图、存档读回都不增发；撤离先结算内容再收空借包；再结算与读回旧档被拒；下一趟重新借三只。
+
+|#|步骤|英文|结果|阶段|借出记录|
+|---:|---|---|---|---|---:|
+|1|打开出征准备|Open the preparation page|做到|prep|0|
+|2|关闭准备页（放弃本趟准备）|Close the page, give it up|做到|—|0|
+|3|打开出征准备|Open the preparation page|做到|prep|0|
+|4|带上制式短剑|Pack Issue Shortsword|做到|prep|0|
+|5|带上伤药|Pack Salve|做到|prep|0|
+|6|出发|Set out|做到|run|1|
+|7|军功牌挪进皮革包|Phalera into the leather bag|做到|run|1|
+|8|路上拾到铜锭|Find Copper Ingot|做到|run|1|
+|9|进入下一张图|Next map|做到|run|1|
+|10|存档|Save|做到|run|1|
+|11|读回存档|Read the save back|做到|run|1|
+|12|撤离|Extract|做到|over|1|
+|13|再结算一次|Settle once more|拒绝：这一趟已经结算过|over|1|
+|14|读回存档|Read the save back|拒绝：这一趟已经结算过|over|1|
+|15|打开出征准备|Open the preparation page|做到|prep|1|
+
+第 12 步结算（撤离）：
+
+|编号|物品|类别|来源|结算前位置|去向|模拟|
+|---:|---|---|---|---|---|---|
+|536870916|军功牌|随身之物|随身之物|A|随身之物，下一趟照常带着|—|
+|9001|制式短剑|物品|自带|A|进仓库|是|
+|9002|伤药|物品|自带|A|进仓库|是|
+|9005|铜锭|物品|路上所得|A+B|进仓库|是|
+|536870913|皮革包|借包|t1:A|A|回收|—|
+|536870914|长条包|借包|t1:B|B|回收|—|
+|536870915|长条包|借包|t1:C|C|回收|—|
+
+去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
+
+## 马库斯 · 老存档换首赠皮革包
+老存档：包架上已有首赠皮革包。A 位换成它（同种包）；出发后 A 是自有包，按原规则可以出售（模拟），B 借包拒绝出售；撤离时首赠回包架，两只借包收回。
+
+|#|步骤|英文|结果|阶段|借出记录|
+|---:|---|---|---|---|---:|
+|1|打开出征准备|Open the preparation page|做到|prep|0|
+|2|A 换成自有皮革包|Own Leather Bag in A|做到|prep|0|
+|3|出发|Set out|做到|run|1|
+|4|试：出售 A 皮革包|Try: sell A Leather Bag|做到|run|1|
+|5|试：出售 B 长条包|Try: sell B Long Bag|拒绝：借来的包不能这样处理|run|1|
+|6|撤离|Extract|做到|over|1|
+|7|再结算一次|Settle once more|拒绝：这一趟已经结算过|over|1|
+|8|打开出征准备|Open the preparation page|做到|prep|1|
+
+第 6 步结算（撤离）：
+
+|编号|物品|类别|来源|结算前位置|去向|模拟|
+|---:|---|---|---|---|---|---|
+|536870916|军功牌|随身之物|随身之物|自带底板|随身之物，下一趟照常带着|—|
+|9001|皮革包|自有包|首赠|A|回包架|是|
+|536870914|长条包|借包|t1:B|B|回收|—|
+|536870915|长条包|借包|t1:C|C|回收|—|
+|536870913|皮革包|借包|t1:A|出发时卸下|出发时没带，当场归还|—|
+
+去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
+
+## 安德烈乌斯 · 老存档托付、保护、丢包、战败
+老存档：带三件样例物品出发；借包拒绝出售、拆解、托付、保护；物品可以照常处理（模拟）；托付一件送回、保护一件；装着东西的 A 不能丢、空的 C 留在地图上；战败后受保护的那件回仓库、其余遗失，借包照常收回，C 不补发。
+
+|#|步骤|英文|结果|阶段|借出记录|
+|---:|---|---|---|---|---:|
+|1|打开出征准备|Open the preparation page|做到|prep|0|
+|2|带上伤药|Pack Salve|做到|prep|0|
+|3|带上口粮|Pack Ration|做到|prep|0|
+|4|带上制式短剑|Pack Issue Shortsword|做到|prep|0|
+|5|出发|Set out|做到|run|1|
+|6|试：出售 A 皮革包|Try: sell A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|7|试：拆解 A 皮革包|Try: dismantle A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|8|试：托付送回 A 皮革包|Try: send home A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|9|试：保护 A 皮革包|Try: protect A Leather Bag|拒绝：借来的包不能这样处理|run|1|
+|10|试：出售 伤药|Try: sell Salve|做到|run|1|
+|11|托付送回伤药|Send Salve home|做到|run|1|
+|12|保护口粮|Protect Ration|做到|run|1|
+|13|把空的 A 留在地图上|Leave the empty A on the map|拒绝：包里还有东西|run|1|
+|14|把空的 C 留在地图上|Leave the empty C on the map|做到|run|1|
+|15|战败|Defeat|做到|over|1|
+|16|再结算一次|Settle once more|拒绝：这一趟已经结算过|over|1|
+|17|打开出征准备|Open the preparation page|做到|prep|1|
+
+第 15 步结算（战败）：
+
+|编号|物品|类别|来源|结算前位置|去向|模拟|
+|---:|---|---|---|---|---|---|
+|9006|口粮|物品|自带|A|受保护，战败也带回仓库|是|
+|9003|制式短剑|物品|自带|A|战败遗失|是|
+|536870913|皮革包|借包|t1:A|A|回收|—|
+|536870914|小背包|借包|t1:B|B|回收|—|
+|536870915|小背包|借包|t1:C|地图上|留在地图上，不补发|—|
+
+去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
+
+## 布鲁图斯 · 卸包、恢复、放弃、换自购包
+新存档，包架上有一只自购皮革包。准备页里卸 C 再放回、卸 B、恢复推荐、撤销、关闭放弃，再打开重新借；B 换成自购皮革包（同种包）后出发，B 按原规则可以出售（模拟）；撤离时自购包回包架、两只借包收回、出发时卸下的借包当场归还；下一趟重新借三只。
+
+|#|步骤|英文|结果|阶段|借出记录|
+|---:|---|---|---|---|---:|
+|1|打开出征准备|Open the preparation page|做到|prep|0|
+|2|卸下 C|Take C off|做到|prep|0|
+|3|放回 C|Put C back|做到|prep|0|
+|4|卸下 B|Take B off|做到|prep|0|
+|5|恢复推荐摆法|Back to the plan|做到|prep|0|
+|6|撤销|Undo|做到|prep|0|
+|7|关闭准备页（放弃本趟准备）|Close the page, give it up|做到|—|0|
+|8|打开出征准备|Open the preparation page|做到|prep|0|
+|9|B 换成自有皮革包|Own Leather Bag in B|做到|prep|0|
+|10|出发|Set out|做到|run|1|
+|11|试：出售 B 皮革包|Try: sell B Leather Bag|做到|run|1|
+|12|撤离|Extract|做到|over|1|
+|13|打开出征准备|Open the preparation page|做到|prep|1|
+
+第 12 步结算（撤离）：
+
+|编号|物品|类别|来源|结算前位置|去向|模拟|
+|---:|---|---|---|---|---|---|
+|536870913|皮革包|借包|t1:A|A|回收|—|
+|9001|皮革包|自有包|自购|B|回包架|是|
+|536870915|小背包|借包|t1:C|C|回收|—|
+|536870914|皮革包|借包|t1:B|出发时卸下|出发时没带，当场归还|—|
+
+去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
+
+## 布鲁图斯 · 老存档里没走完的远征
+接入前已在进行的旧远征：没有借包，首赠包照旧，撤离后回包架；之后的第一趟照常借三只。
+
+|#|步骤|英文|结果|阶段|借出记录|
+|---:|---|---|---|---|---:|
+|1|继续老存档里没走完的远征|Go on with the old expedition|做到|run|0|
+|2|撤离|Extract|做到|over|0|
+|3|打开出征准备|Open the preparation page|做到|prep|0|
+|4|出发|Set out|做到|run|1|
+|5|撤离|Extract|做到|over|1|
+
+第 2 步结算（撤离）：
+
+|编号|物品|类别|来源|结算前位置|去向|模拟|
+|---:|---|---|---|---|---|---|
+|9001|皮革包|自有包|首赠|A|回包架|是|
+|9002|皮革包|自有包|首赠|B|回包架|是|
+
+去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
+
+第 5 步结算（撤离）：
+
+|编号|物品|类别|来源|结算前位置|去向|模拟|
+|---:|---|---|---|---|---|---|
+|536870913|皮革包|借包|t1:A|A|回收|—|
+|536870914|皮革包|借包|t1:B|B|回收|—|
+|536870915|小背包|借包|t1:C|C|回收|—|
+
+去向差集（每类件数）：lent_not_back 0 · back_not_lent 0 · loan_kept 0 · own_taken 0 · issued_twice 0 · back_twice 0 · rows_off 0
+
+差集各类：lent_not_back 借出未回、back_not_lent 回收未借、loan_kept 借包进了仓库 / 包架 / 图鉴 / 托付 / 遗失包、own_taken 自有包或物品被当借包收走、issued_twice 同趟借出两次、back_twice 同一借包回收两次、rows_off 结算去向与规则推算不符。
+
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变 · 不符 0 处
+=== entrial_sun
+   ok  back: closed, no result, focus back to the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 17 steps · 0 mismatches
+=== zhtrial_sun
+   ok  back: closed, no result, focus back to the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 17 steps · 0 mismatches
+=== enloan_layout
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 65 steps · 0 mismatches
+=== zhloan_layout
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 65 steps · 0 mismatches

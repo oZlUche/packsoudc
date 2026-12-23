@@ -1,0 +1,14 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+通过  186 项断言，2 个套件，耗时 10875 ms
+exclusive errors 0
+ERROR: Texture with GL ID of 110: leaked 131072 bytes.
+ERROR: Texture with GL ID of 111: leaked 174762 bytes.
+ERROR: Texture with GL ID of 119: leaked 174762 bytes.
+ERROR: Texture with GL ID of 122: leaked 174762 bytes.
+ERROR: Texture with GL ID of 123: leaked 174762 bytes.
+ERROR: Texture with GL ID of 125: leaked 174762 bytes.
+ERROR: Texture with GL ID of 126: leaked 131072 bytes.
+ERROR: 3455 resources still in use at exit (run with --verbose for details).
+ERROR: 7 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 8 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

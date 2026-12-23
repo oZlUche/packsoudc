@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_u6kua"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0pcw8"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xomfh"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_xy2h5"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_d5pm0"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_3eal6"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_u0pxc"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_hwdo8"]
+
+[sub_resource type="Resource" id="Resource_r578i"]
+script = ExtResource("4_xy2h5")
+base_stats = {
+"block": 1
+}
+
+[sub_resource type="Resource" id="Resource_kmw6t"]
+script = ExtResource("8_hwdo8")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("7_u0pxc")
+id = &"scrap_shield"
+display_name = "裂边圆盾"
+display_names = {
+"en": "Cracked Round Shield"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_kmw6t")
+rarity = 1
+value = 12
+tags = Array[StringName]([&"shield", &"imperial", &"no_random_source"])
+material = "metal"
+combat = SubResource("Resource_r578i")

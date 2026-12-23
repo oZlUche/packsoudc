@@ -1,0 +1,12 @@
+# 放回 be986b0e5 原版 content_importer.gd 跑新套件
+失败  20 / 51 项断言未通过，另有 0 项未覆盖
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "abc"：报错
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "abc"：指到效果和字段（✓ 没有问题）
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "abc"：报告不通过 → 批量导入整批不写（import_content 全有或全无）
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "abc"：写错的那行不记进缩放表（不留一条无上限的行）
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "2"：报错
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "2"：指到效果和字段（✓ 没有问题）
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "2"：报告不通过 → 批量导入整批不写（import_content 全有或全无）
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = "2"：写错的那行不记进缩放表（不留一条无上限的行）
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = true：报错
+  ✗ [qa-418 · max 不是数：导入报错，指到 effects[0].amount.max，不产出资源] max = true：指到效果和字段（✓ 没有问题）

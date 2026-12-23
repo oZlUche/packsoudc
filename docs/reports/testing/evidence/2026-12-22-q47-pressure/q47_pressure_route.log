@@ -1,0 +1,96 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q47_pressure_route」的套件：1 个
+rack 0 stash 6
+START 0 ascension_3 5 100 3 gear=[[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"chana"], [8, &"shortsword"]]
+step 14 time=0 left=36 hunters=[] preview=0
+overlay SHOP event=
+step 5 time=1 left=35 hunters=[2] preview=0
+step 14 time=2 left=34 hunters=[2] preview=0
+overlay SHOP event=
+step 5 time=3 left=33 hunters=[2] preview=0
+step 14 time=4 left=32 hunters=[2] preview=0
+overlay SHOP event=
+step 5 time=5 left=31 hunters=[11] preview=0
+step 14 time=6 left=30 hunters=[11] preview=0
+overlay SHOP event=
+step 5 time=7 left=29 hunters=[11] preview=0
+step 14 time=8 left=28 hunters=[11] preview=0
+overlay SHOP event=
+step 5 time=9 left=27 hunters=[19] preview=0
+step 14 time=10 left=26 hunters=[19] preview=0
+overlay SHOP event=
+step 5 time=11 left=25 hunters=[19] preview=0
+step 14 time=12 left=24 hunters=[19] preview=0
+overlay SHOP event=
+step 13 time=13 left=23 hunters=[19] preview=0
+overlay EVENT event=search_default
+step 20 time=14 left=22 hunters=[19] preview=0
+overlay PREBATTLE event=
+wallet 130 30 battle
+overlay BATTLE event=
+overlay LOOT event=
+tip [color=#8b93a1]本次行动：[/color]倒计时 −1 耗时 1 · 距离 1 · 新地点 1 · 探索步 1 [color=#fa8a86]可能遭遇：[/color]追猎者 携货猎手 · 鹿角 · 离图前击败可夺回 [color=#d9534f]追猎者[/color]　输了会怎样 —— 驱逐：输了体力 -1，输了退回上一步
+step 19 time=15 left=21 hunters=[19] preview=0
+overlay EVENT event=hunter_encounter:hunter_1/expel
+wallet 175 45 battle
+overlay BATTLE event=
+overlay LOOT event=
+overlay EVENT event=rest_default
+step 20 time=16 left=20 hunters=[] preview=0
+step 21 time=17 left=19 hunters=[] preview=0
+overlay EVENT event=extract_default
+finish [19] battles=2 losses=[] left=18 wallet=175
+wallet 125 -50 extract
+carried [[11, &"bag_leather"], [12, &"bag_leather"], [13, &"shortsword"], [14, &"salve"], [15, &"bandage"], [16, &"ration"], [17, &"chana"], [18, &"shortsword"]] balance=125
+stored { "moved": 8, "left": 0, "stuck": "", "stuck_names": [] } home=325 warehouse=[[13, &"shortsword"], [14, &"salve"], [15, &"bandage"], [16, &"ration"], [17, &"chana"], [18, &"shortsword"]]
+rack after=[[11, &"bag_leather"], [12, &"bag_leather"]]
+rack 0 stash 6
+START 1 ascension_3 5 100 3 gear=[[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"chana"], [8, &"shortsword"]]
+step 14 time=0 left=36 hunters=[] preview=0
+overlay SHOP event=
+step 5 time=1 left=35 hunters=[2] preview=0
+step 14 time=2 left=34 hunters=[2] preview=0
+overlay SHOP event=
+step 5 time=3 left=33 hunters=[2] preview=0
+step 14 time=4 left=32 hunters=[2] preview=0
+overlay SHOP event=
+step 5 time=5 left=31 hunters=[11] preview=0
+step 14 time=6 left=30 hunters=[11] preview=0
+overlay SHOP event=
+step 5 time=7 left=29 hunters=[11] preview=0
+step 14 time=8 left=28 hunters=[11] preview=0
+overlay SHOP event=
+step 5 time=9 left=27 hunters=[19] preview=0
+step 14 time=10 left=26 hunters=[19] preview=0
+overlay SHOP event=
+step 5 time=11 left=25 hunters=[19] preview=0
+step 6 time=12 left=24 hunters=[19] preview=0
+overlay EVENT event=search_default
+step 7 time=13 left=23 hunters=[19] preview=0
+overlay EVENT event=search_default
+step 8 time=14 left=22 hunters=[19] preview=0
+overlay EVENT event=search_default
+step 9 time=15 left=21 hunters=[19] preview=0
+overlay EVENT event=search_default
+step 8 time=16 left=20 hunters=[19] preview=0
+tip [color=#8b93a1]本次行动：[/color]倒计时 −1 耗时 1 · 距离 1 · 新地点 0 · 探索步 0 [color=#fa8a86]侵蚀：[/color]体力 −1
+step 7 time=17 left=19 hunters=[10] preview=1
+step 16 time=18 left=18 hunters=[10] preview=0
+overlay EVENT event=search_default
+step 22 time=19 left=17 hunters=[10] preview=0
+overlay SHOP event=
+step 21 time=20 left=16 hunters=[10] preview=0
+overlay EVENT event=extract_default
+finish [] battles=0 losses=[[-1, &"erosion"]] left=15 wallet=100
+wallet 50 -50 extract
+carried [[11, &"bag_leather"], [12, &"bag_leather"], [13, &"shortsword"], [14, &"salve"], [15, &"bandage"], [16, &"ration"], [17, &"chana"], [18, &"shortsword"]] balance=50
+stored { "moved": 8, "left": 0, "stuck": "", "stuck_names": [] } home=250 warehouse=[[13, &"shortsword"], [14, &"salve"], [15, &"bandage"], [16, &"ration"], [17, &"chana"], [18, &"shortsword"]]
+rack after=[[11, &"bag_leather"], [12, &"bag_leather"]]
+最慢套件（仅计方法执行时间）
+  9099.4 ms  112 项  res://tests/ui/test_q47_pressure_route.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  112 项断言，1 个套件，耗时 9788 ms
+======================================================

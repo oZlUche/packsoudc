@@ -189,10 +189,10 @@ static func run_tag_gifts_450(t: TestCase) -> void:
 		var kinds := {}
 		for d in roll:
 			kinds[d.id] = int(kinds.get(d.id, 0)) + 1
-		if kinds.size() < 1 or kinds.size() > 2 or kinds.values().any(func(cnt: int) -> bool: return cnt < 2 or cnt > 3) or roll.any(func(d: ItemDef) -> bool: return not d.tags.has(Nursery.PLANTABLE)):
-			t.check(false, "种苗一份 1–2 种、每种 2–3 件：%s" % str(kinds))
-			return
-	t.check(true, "种苗一份 1–2 种、每种 2–3 件（抽 30 份）")
+		var label := "第 %d 份种苗 %s" % [_i + 1, kinds]
+		t.check(kinds.size() >= 1 and kinds.size() <= 2, label + " 1–2 种")
+		t.check(kinds.values().all(func(cnt: int) -> bool: return cnt >= 2 and cnt <= 3), label + " 每种 2–3 件")
+		t.check(roll.all(func(d: ItemDef) -> bool: return d.tags.has(Nursery.PLANTABLE)), label + " 都能种")
 	var total := 0
 	for _i in 30:
 		var roll := Commissions.gift_roll(lg, 0, db, rng)

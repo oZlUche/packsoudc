@@ -1,0 +1,4 @@
+QA location [3840, { "no_location": 1318, "other_chapter": 1920, "selected": 602 }, 0]
+QA invalid 2 { "reason": "invalid", "node_id": <null> } { "reason": "other_chapter", "node_id": <null> }
+QA invalid 2 { "reason": "invalid", "node_id": <null> } { "reason": "other_chapter", "node_id": <null> }
+QA invalid 0 { "reason": "no_location", "node_id": <null> } { "reason": "other_chapter", "node_id": <null> }

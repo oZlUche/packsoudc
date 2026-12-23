@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_pmr8v"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_rwxjf"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_kuran"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_36a6m"]
+
+[resource]
+script = ExtResource("4_36a6m")
+id = &"card_brutus_home"
+display_name = "归途"
+display_names = {
+"en": "Homeward"
+}
+tags = Array[StringName]([&"card_brutus_home"])

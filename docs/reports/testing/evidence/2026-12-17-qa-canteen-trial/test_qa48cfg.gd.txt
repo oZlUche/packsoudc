@@ -1,0 +1,15 @@
+extends RefCounted
+const H=preload("res://core/run/mod_16/mod16_loan_host.gd")
+const K=preload("res://core/run/mod_16/mod16_loan_keys.gd")
+static func run_config(t:TestCase):
+	t.begin("legacy")
+	t.eq(H.new(null).cfg(),K.resolve(null),"no flow")
+	var f=preload("res://tests/run/flow_support.gd").flow(TestSupport.load_content("free_mode"),"cfg48")
+	for old in [true,false]:
+		f.settings.expedition_bags=old
+		for dev in [{},{K.KEY:true},{K.KEY:false},{K.KEY:"false"}]:
+			var h=H.new(f,dev)
+			t.eq(h.cfg().final,old and (not (dev.get(K.KEY,true) is bool) or dev.get(K.KEY,true)),"legacy and switch")
+			t.eq(f.settings.expedition_bags,old,"no override write")
+	f.settings=null
+	t.eq(H.new(f).cfg(),K.resolve(null),"no settings")

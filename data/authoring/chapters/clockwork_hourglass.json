@@ -128,6 +128,8 @@
   "economy_rules": "standard",
   "order": 4,
   "requires_unlock": "prologue2_done",
+  "main_role": "stage",
+  "main_successor": "thunder_ridge",
   "boss_ticket": "ticket_elite",
   "rules": [
     "那边是口横着的沙漏，从左边或右边进，穿过中间两条窄道到对面。出口只在对面那一列，中途没有。",

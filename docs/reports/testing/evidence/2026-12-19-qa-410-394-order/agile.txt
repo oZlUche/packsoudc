@@ -1,0 +1,81 @@
+extends SceneTree
+const F=preload("res://tests/battle/test_effect_system.gd")
+func _initialize():
+	for k in ["fixed","missing","mult","zero","base"]:
+		for step in 3:
+			price(k,step)
+	quit()
+func hp(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_HP))
+func stam(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_STAMINA))
+func price(k,step):
+	var cost=ResourceCost.new()
+	cost.amount=10
+	if k!="fixed":
+		cost.amount_stat=BattleStats.STAMINA_COST
+	var d=ItemDef.new()
+	d.id=&"blade"
+	d.shape=ItemShape.from_ascii(["1"])
+	d.combat=CombatProfile.new()
+	d.combat.base_stats={"max_stamina":40.0}
+	if k in ["base","zero"]:
+		d.combat.base_stats["stamina_cost"]=10 if k=="base" else 0
+	var rule=F._rule(OnSchedule.new(),F._cooldown(1),[F._damage(1)],[cost])
+	d.combat.rules.append(rule)
+	var g=GridInventory.new()
+	var a=ItemInstance.create(d)
+	var inp=CompileInput.new()
+	if k!="missing":
+		inp.item_mods[a.uid]=[F._mod(BattleStats.STAMINA_COST,-20)]
+	print("valid ",d.is_valid()," ",rule.is_valid()," put ",g.try_add(a)," uid ",a.uid)
+	var spec=BattleCompiler.compile(g,inp)
+	var ctx=F._battle(spec,F._spec(100,[]),7)
+	var me=ctx.sides[0]
+	if step>=1:
+		me.shift_axis(StatAxes.STAMINA_COST,2)
+	if step>=2:
+		var b=BuffDef.new()
+		b.id=&"numb"
+		b.decay_halve_on=BuffDef.HALVE_STAMINA_PAID
+		b.per_stack_percent=10
+		me.apply_buff(b,2,ctx.now)
+	var start=stam(me)
+	var factor=StatMath.to_float(me.item_cost_factor(a.uid))
+	var attr=me.item_stat(a.uid,BattleStats.STAMINA_COST,-1)
+	F._advance_to(ctx,1.1)
+	print(k," ",step," factor ",factor," attr_fp ",attr," paid ",start-stam(me)," hp ",hp(ctx.sides[1])," stacks ",me.stacks_of(&"numb"))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+valid true true put true uid 1
+fixed 0 factor 0.8 attr_fp 0 paid 8.0 hp 99.0 stacks 0
+valid true true put true uid 2
+fixed 1 factor 0.7527 attr_fp 0 paid 7.52699999999999 hp 99.0 stacks 0
+valid true true put true uid 3
+fixed 2 factor 0.7527 attr_fp 0 paid 9.0324 hp 99.0 stacks 1
+valid true true put true uid 4
+missing 0 factor 1.0 attr_fp -1 paid 10.0 hp 99.0 stacks 0
+valid true true put true uid 5
+missing 1 factor 0.9409 attr_fp -1 paid 10.0 hp 99.0 stacks 0
+valid true true put true uid 6
+missing 2 factor 0.9409 attr_fp -1 paid 12.0 hp 99.0 stacks 1
+valid true true put true uid 7
+mult 0 factor 0.8 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 8
+mult 1 factor 0.7527 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 9
+mult 2 factor 0.7527 attr_fp 0 paid 0.0 hp 99.0 stacks 1
+valid true true put true uid 10
+zero 0 factor 0.8 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 11
+zero 1 factor 0.7527 attr_fp 0 paid 0.0 hp 99.0 stacks 0
+valid true true put true uid 12
+zero 2 factor 0.7527 attr_fp 0 paid 0.0 hp 99.0 stacks 1
+valid true true put true uid 13
+base 0 factor 0.8 attr_fp 80000 paid 8.0 hp 99.0 stacks 0
+valid true true put true uid 14
+base 1 factor 0.7527 attr_fp 75272 paid 7.52719999999999 hp 99.0 stacks 0
+valid true true put true uid 15
+base 2 factor 0.7527 attr_fp 75272 paid 9.0326 hp 99.0 stacks 1
+exit=0

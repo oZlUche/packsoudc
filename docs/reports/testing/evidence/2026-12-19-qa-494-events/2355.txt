@@ -1,0 +1,217 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mod364_archive、balance_242、battle_trace」的套件：3 个
+WARNING: BattleTraceWriter: 写不了 user://test_qa364/fail/20261219-092048_7_n1_free_mode_raider-2.txt（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:55)
+         [2] run_failed_write_keeps_previous (res://tests/battle/test_qa_mod364_archive.gd:236)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: BattleTraceWriter: 写不了 user://test_qa364/obstruct/file/20261219-092048_7_n1_free_mode_raider.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+最慢套件（仅计方法执行时间）
+  13695.0 ms  295 项  res://tests/battle/test_balance_242.gd
+  8932.9 ms  79 项  res://tests/battle/test_battle_trace.gd
+  142.2 ms  127 项  res://tests/battle/test_qa_mod364_archive.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  501 项断言，3 个套件，耗时 23222 ms
+======================================================
+WARNING: 14443 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3891 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+
+=== old ===
+extends SceneTree
+var done=0
+var info={"run_seed":7,"node":1,"chapter":"free_mode","enemy":"raider"}
+func notice(_result,_head):done+=1
+func put(p):
+	var f=FileAccess.open(p,FileAccess.WRITE)
+	f.store_string("QA-364-only")
+	f.close()
+func check(p):
+	return FileAccess.get_sha256(p) if FileAccess.file_exists(p) else "absent"
+func battle(dir,i,cap):
+	var r=BattleResult.new()
+	r.duration=i*StatMath.ONE
+	r.winner=0
+	r.log.append(BattleEvent.make(BattleEvent.BATTLE_START,0,-1))
+	var pre=done
+	var p=BattleTraceWriter.write(BattleTrace.new(),r,info,dir,cap,notice)
+	BattleTraceWriter.flush()
+	print("n=",i," returned=",p," callback=",done-pre," stored=",BattleArchive.EXTS.map(func(e):return p!="" and FileAccess.file_exists(p+e)))
+	return p
+func _initialize():call_deferred("probe")
+func probe():
+	var d="user://check"
+	DirAccess.make_dir_recursive_absolute(d)
+	var path=d+"/20200101-010103_7_n1_free_mode_raider"
+	for e in BattleArchive.EXTS:put(path+e)
+	var f=FileAccess.open(path+BattleArchive.REPLAY_EXT,FileAccess.WRITE)
+	f.store_string(JSON.stringify({"notes":"meeting","version":1,"when":"today"}))
+	f.close()
+	print("read ",BattleArchive.load_replay(path+BattleArchive.REPLAY_EXT)," recognized ",BattleArchive.archives(d))
+	battle(d,1,1)
+	print("exist ",BattleArchive.EXTS.map(func(e):return FileAccess.file_exists(path+e)))
+	quit()
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+read {  } recognized ["20200101-010103_7_n1_free_mode_raider"]
+n=1 returned=user://check/20261219-092300_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+exist [false, false, false]
+exit=0
+
+
+=== r364 ===
+extends SceneTree
+var done=0
+var info={"run_seed":7,"node":1,"chapter":"free_mode","enemy":"raider"}
+func notice(_result,_head):done+=1
+func put(p):
+	var f=FileAccess.open(p,FileAccess.WRITE)
+	f.store_string("QA-364-only")
+	f.close()
+func check(p):
+	return FileAccess.get_sha256(p) if FileAccess.file_exists(p) else "absent"
+func battle(dir,i,cap):
+	var r=BattleResult.new()
+	r.duration=i*StatMath.ONE
+	r.winner=0
+	r.log.append(BattleEvent.make(BattleEvent.BATTLE_START,0,-1))
+	var pre=done
+	var p=BattleTraceWriter.write(BattleTrace.new(),r,info,dir,cap,notice)
+	BattleTraceWriter.flush()
+	print("n=",i," returned=",p," callback=",done-pre," stored=",BattleArchive.EXTS.map(func(e):return p!="" and FileAccess.file_exists(p+e)))
+	return p
+func _initialize():call_deferred("probe")
+func probe():
+	extra()
+	var rootdir="user://synthetic364"
+	for k in ["notes","clash","three","ten","every","fake","obstruct"]:
+		var d=rootdir+"/"+k
+		DirAccess.make_dir_recursive_absolute(d)
+		var p=d+"/0000_notes.txt" if k=="notes" else d+"/"+BattleArchive.new_stem(d,info)+".txt"
+		print("test=",k)
+		if k in ["notes","clash"]:
+			put(p)
+			print("before=",p," ",check(p))
+			battle(d,1,2)
+			print("after1=",check(p))
+			battle(d,2,2)
+			print("after2=",check(p))
+		if k=="three":
+			for i in range(1,4):battle(d,i,2)
+		if k in ["ten","every"]:
+			for i in range(1,11):battle(d,i,10 if k=="ten" else 1)
+			if k=="ten":print("pruned=",BattleArchive.prune(d,1))
+		if k=="fake":
+			for i in range(1,11):put(d+"/stamp"+("-"+str(i) if i>1 else "")+".txt")
+			print("pruned=",BattleArchive.prune(d,1))
+		if k=="obstruct":
+			put(d+"/file")
+			battle(d+"/file",1,1)
+			print("file=",check(d+"/file"))
+		print("files=",DirAccess.get_files_at(d)," kept=",BattleArchive.list(d).map(func(x):return x.duration))
+	quit()
+
+func extra():
+	var d="user://prior"
+	DirAccess.make_dir_recursive_absolute(d)
+	var paths=[]
+	for stem in ["20200101-010101_notes","20200101-010102_7_n1_free_mode_raider","20200101-010103_7_n1_free_mode_raider"]:
+		for ext in BattleArchive.EXTS:
+			var p=d+"/"+stem+ext
+			paths.append(p)
+			put(p)
+			if stem.contains("010103") and ext==BattleArchive.REPLAY_EXT:
+				var f=FileAccess.open(p,FileAccess.WRITE)
+				f.store_string(JSON.stringify({"notes":"meeting","version":1,"when":"today"}))
+				f.close()
+	var hashes=paths.map(check)
+	print("recognized ",BattleArchive.archives(d))
+	battle(d,1,1)
+	battle(d,2,1)
+	for j in paths.size():print(paths[j]," same ",check(paths[j])==hashes[j])
+
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+recognized ["20200101-010103_7_n1_free_mode_raider"]
+n=1 returned=user://prior/20261219-092117_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://prior/20261219-092117_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+user://prior/20200101-010101_notes.replay.json same true
+user://prior/20200101-010101_notes.jsonl same true
+user://prior/20200101-010101_notes.txt same true
+user://prior/20200101-010102_7_n1_free_mode_raider.replay.json same true
+user://prior/20200101-010102_7_n1_free_mode_raider.jsonl same true
+user://prior/20200101-010102_7_n1_free_mode_raider.txt same true
+user://prior/20200101-010103_7_n1_free_mode_raider.replay.json same false
+user://prior/20200101-010103_7_n1_free_mode_raider.jsonl same false
+user://prior/20200101-010103_7_n1_free_mode_raider.txt same false
+test=notes
+before=user://synthetic364/notes/0000_notes.txt 3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=1 returned=user://synthetic364/notes/20261219-092117_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+after1=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=2 returned=user://synthetic364/notes/20261219-092117_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+after2=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["0000_notes.txt", "20261219-092117_7_n1_free_mode_raider-2.jsonl", "20261219-092117_7_n1_free_mode_raider-2.replay.json", "20261219-092117_7_n1_free_mode_raider-2.txt", "20261219-092117_7_n1_free_mode_raider.jsonl", "20261219-092117_7_n1_free_mode_raider.replay.json", "20261219-092117_7_n1_free_mode_raider.txt"] kept=[20000, 10000]
+test=clash
+before=user://synthetic364/clash/20261219-092117_7_n1_free_mode_raider.txt 3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=1 returned=user://synthetic364/clash/20261219-092117_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+after1=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+n=2 returned=user://synthetic364/clash/20261219-092117_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+after2=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["20261219-092117_7_n1_free_mode_raider-2.jsonl", "20261219-092117_7_n1_free_mode_raider-2.replay.json", "20261219-092117_7_n1_free_mode_raider-2.txt", "20261219-092117_7_n1_free_mode_raider-3.jsonl", "20261219-092117_7_n1_free_mode_raider-3.replay.json", "20261219-092117_7_n1_free_mode_raider-3.txt", "20261219-092117_7_n1_free_mode_raider.txt"] kept=[20000, 10000]
+test=three
+n=1 returned=user://synthetic364/three/20261219-092117_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://synthetic364/three/20261219-092117_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=user://synthetic364/three/20261219-092117_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+files=["20261219-092117_7_n1_free_mode_raider-2.jsonl", "20261219-092117_7_n1_free_mode_raider-2.replay.json", "20261219-092117_7_n1_free_mode_raider-2.txt", "20261219-092117_7_n1_free_mode_raider-3.jsonl", "20261219-092117_7_n1_free_mode_raider-3.replay.json", "20261219-092117_7_n1_free_mode_raider-3.txt"] kept=[30000, 20000]
+test=ten
+n=1 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+n=4 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-4 callback=1 stored=[true, true, true]
+n=5 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-5 callback=1 stored=[true, true, true]
+n=6 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-6 callback=1 stored=[true, true, true]
+n=7 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-7 callback=1 stored=[true, true, true]
+n=8 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-8 callback=1 stored=[true, true, true]
+n=9 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-9 callback=1 stored=[true, true, true]
+n=10 returned=user://synthetic364/ten/20261219-092117_7_n1_free_mode_raider-10 callback=1 stored=[true, true, true]
+pruned=9
+files=["20261219-092117_7_n1_free_mode_raider-10.jsonl", "20261219-092117_7_n1_free_mode_raider-10.replay.json", "20261219-092117_7_n1_free_mode_raider-10.txt"] kept=[100000]
+test=every
+n=1 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider callback=1 stored=[true, true, true]
+n=2 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-2 callback=1 stored=[true, true, true]
+n=3 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-3 callback=1 stored=[true, true, true]
+n=4 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-4 callback=1 stored=[true, true, true]
+n=5 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-5 callback=1 stored=[true, true, true]
+n=6 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-6 callback=1 stored=[true, true, true]
+n=7 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-7 callback=1 stored=[true, true, true]
+n=8 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-8 callback=1 stored=[true, true, true]
+n=9 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-9 callback=1 stored=[true, true, true]
+n=10 returned=user://synthetic364/every/20261219-092117_7_n1_free_mode_raider-10 callback=1 stored=[true, true, true]
+files=["20261219-092117_7_n1_free_mode_raider-10.jsonl", "20261219-092117_7_n1_free_mode_raider-10.replay.json", "20261219-092117_7_n1_free_mode_raider-10.txt"] kept=[100000]
+test=fake
+pruned=0
+files=["stamp-10.txt", "stamp-2.txt", "stamp-3.txt", "stamp-4.txt", "stamp-5.txt", "stamp-6.txt", "stamp-7.txt", "stamp-8.txt", "stamp-9.txt", "stamp.txt"] kept=[]
+test=obstruct
+WARNING: BattleTraceWriter: 写不了 user://synthetic364/obstruct/file/20261219-092117_7_n1_free_mode_raider.jsonl（Can't open file）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _store (res://core/battle/battle_trace_writer.gd:71)
+         [1] _write_files (res://core/battle/battle_trace_writer.gd:53)
+n=1 returned=user://synthetic364/obstruct/file/20261219-092117_7_n1_free_mode_raider callback=0 stored=[false, false, false]
+file=3ea38beb90f4b536c40a12e43e9f60e9afcd174da4dae59e68ae88012cb5f000
+files=["file"] kept=[]
+exit=0

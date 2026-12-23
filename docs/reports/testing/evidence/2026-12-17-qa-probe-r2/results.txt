@@ -1,0 +1,314 @@
+## compare.log
+r2zh OK
+r2en OK
+triplemodal OK
+triple OK
+two OK
+first OK
+exit=0
+## first.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1325970509931 focus=- owns=false pick=0 note=- line=
+choose1 uid=40 clock=0 insight=1 paid=0
+box=1325970509931 focus=- owns=false pick=1 note=- line=倒计时 60 → 59 · 洞察 1 → 2 · 敌方首击 1.0 → 1.4 秒
+choose3 uid=40 clock=0 insight=1 paid=0
+box=1325970509931 focus=- owns=false pick=3 note=- line=倒计时 60 → 57 · 洞察 1 → 4 · 敌方首击 1.0 → 2.2 秒
+choose2 uid=40 clock=0 insight=1 paid=0
+box=1325970509931 focus=- owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+refresh uid=40 clock=0 insight=1 paid=0
+box=1372644724570 focus=- owns=false pick=0 note=- line=
+battle first 1.0
+exit=0
+## firsttime.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_p07_andreus_ten.gd」的套件：1 个
+跳过 0，未覆盖 0
+通过  86 项断言，1 个套件，耗时 8842 ms
+exit=0
+## flow.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_p07_andreus_ten_flow」的套件：1 个
+跳过 0，未覆盖 0
+通过  48 项断言，1 个套件，耗时 18707 ms
+exit=0
+## focus.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_probe_focus_ui」的套件：1 个
+跳过 0，未覆盖 0
+通过  57 项断言，1 个套件，耗时 15491 ms
+exit=0
+## imp7b35e702c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp8cd60da53.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp8f8b3e796.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp9658f0ce9.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## impc941e0f4c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## latest.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_probe_focus_ui」的套件：1 个
+跳过 0，未覆盖 0
+通过  55 项断言，1 个套件，耗时 15522 ms
+exit=0
+## r2en.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1335281864825 focus=- owns=false pick=0 note=- line=
+choose1 uid=45 clock=0 insight=1 paid=0
+box=1335281864825 focus=- owns=false pick=1 note=- line=Countdown 60 → 59 · Insight 1 → 2 · Foe's first strike 1.0 → 1.4 s
+choose3 uid=50 clock=0 insight=1 paid=0
+box=1335281864825 focus=- owns=false pick=3 note=- line=Countdown 60 → 57 · Insight 1 → 4 · Foe's first strike 1.0 → 2.2 s
+choose2 uid=55 clock=0 insight=1 paid=0
+box=1335281864825 focus=- owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+refresh uid=55 clock=0 insight=1 paid=0
+box=1388029430741 focus=- owns=false pick=0 note=- line=
+BLOCK 0
+outside /root/Game/@Control@1620/@Control@1622/HudHost/Hud_dev_drawer/@Button@1716 external=true
+20 uid=55 clock=0 insight=1 paid=0
+box=1388029430741 focus=Pay1 owns=false pick=0 note=- line=
+22 uid=55 clock=0 insight=1 paid=0
+box=1388029430741 focus=Pay2 owns=false pick=0 note=- line=
+24 uid=60 clock=0 insight=1 paid=0
+box=1388029430741 focus=Pay2 owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+26 uid=60 clock=0 insight=1 paid=0
+box=1388029430741 focus=Pay3 owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+29 uid=60 clock=0 insight=1 paid=0
+box=1388029430741 focus=Confirm owns=true pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+popupTab 33 modal=true owner=- inside=false
+popupTab 35 modal=true owner=- inside=false
+under37 uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+visible true modal=true
+under39 uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+visible true modal=true
+under41 uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+visible true modal=true
+under43 uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+visible true modal=true
+45 uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+SHOT /tmp/qa1718/r2en/qa_ten_write_en_large_retrymodal.png
+UNBLOCK 0
+under47 uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+visible true modal=true
+popup uid=65 clock=0 insight=1 paid=0
+box=1453678676665 focus=- owns=false pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+modal visible=true focus=- inside=false
+battle first 1.0
+exit=0
+## r2zh.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1326188613753 focus=- owns=false pick=0 note=- line=
+choose1 uid=45 clock=0 insight=1 paid=0
+box=1326188613753 focus=- owns=false pick=1 note=- line=倒计时 60 → 59 · 洞察 1 → 2 · 敌方首击 1.0 → 1.4 秒
+choose3 uid=50 clock=0 insight=1 paid=0
+box=1326188613753 focus=- owns=false pick=3 note=- line=倒计时 60 → 57 · 洞察 1 → 4 · 敌方首击 1.0 → 2.2 秒
+choose2 uid=55 clock=0 insight=1 paid=0
+box=1326188613753 focus=- owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+refresh uid=55 clock=0 insight=1 paid=0
+box=1374523771864 focus=- owns=false pick=0 note=- line=
+BLOCK 0
+outside /root/Game/@Control@1620/@Control@1622/HudHost/Hud_dev_drawer/@Button@1716 external=true
+20 uid=55 clock=0 insight=1 paid=0
+box=1374523771864 focus=Pay1 owns=false pick=0 note=- line=
+22 uid=55 clock=0 insight=1 paid=0
+box=1374523771864 focus=Pay2 owns=false pick=0 note=- line=
+24 uid=60 clock=0 insight=1 paid=0
+box=1374523771864 focus=Pay2 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+26 uid=60 clock=0 insight=1 paid=0
+box=1374523771864 focus=Pay3 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+29 uid=60 clock=0 insight=1 paid=0
+box=1374523771864 focus=Confirm owns=true pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+popupTab 33 modal=true owner=- inside=false
+popupTab 35 modal=true owner=- inside=false
+under37 uid=65 clock=0 insight=1 paid=0
+box=1436263926456 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under39 uid=65 clock=0 insight=1 paid=0
+box=1436263926456 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under41 uid=65 clock=0 insight=1 paid=0
+box=1436263926456 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under43 uid=65 clock=0 insight=1 paid=0
+box=1436263926456 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under47 uid=65 clock=0 insight=1 paid=0
+box=1436263926456 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+UNBLOCK 0
+popup uid=65 clock=0 insight=1 paid=0
+box=1436263926456 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+modal visible=true focus=- inside=false
+battle first 1.0
+exit=0
+## shot.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+KEY Tab → focus Pay2(地图) time+0 paid 0
+KEY Enter → focus Pay2(地图) time+0 paid 0
+KEY Tab → focus Pay3(地图) time+0 paid 0
+KEY Tab → focus Confirm(地图) time+0 paid 0
+SHOT /tmp/qa1718/shots/qa_probe_modal_zh_large_1_on_confirm.png viewport (1777.0, 1000.0) text_scale 1.25 focus Confirm(地图) time+0 paid 0
+SAVE true
+BLOCK 0
+OWE PICK 5
+PICK SHOWN true → 收起
+BEFORE ENTER focus Confirm(地图) time+0 paid 0 map 1241916654979
+KEY Enter → focus Confirm(地图) time+0 paid 0
+REBUILT map 1397139459970 level_pick true shade_open true
+SHOT /tmp/qa1718/shots/qa_probe_modal_zh_large_2_failed_pick_open.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Tab → focus - time+0 paid 0
+KEY Enter → focus - time+0 paid 0
+SHOT /tmp/qa1718/shots/qa_probe_modal_zh_large_3_pick_open_after_keys.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+0 paid 0
+UNBLOCK 0
+KEY Enter → focus - time+0 paid 0
+AFTER UNBLOCK + ENTER UNDER PICK time+0 paid 0
+KEY Enter → focus Confirm(地图) time+0 paid 0
+SHOT /tmp/qa1718/shots/qa_probe_modal_zh_large_4_closed_paid_once.png viewport (1777.0, 1000.0) text_scale 1.25 focus - time+2 paid 2
+exit=0
+## triple.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1348334539156 focus=- owns=false pick=0 note=- line=
+choose1 uid=40 clock=0 insight=1 paid=0
+box=1348334539156 focus=- owns=false pick=1 note=- line=Countdown 60 → 59 · Insight 1 → 2 · Foe's first strike 1.0 → 1.4 s
+choose3 uid=40 clock=0 insight=1 paid=0
+box=1348334539156 focus=- owns=false pick=3 note=- line=Countdown 60 → 57 · Insight 1 → 4 · Foe's first strike 1.0 → 2.2 s
+choose2 uid=40 clock=0 insight=1 paid=0
+box=1348334539156 focus=- owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+refresh uid=40 clock=0 insight=1 paid=0
+box=1382610389978 focus=- owns=false pick=0 note=- line=
+BLOCK 0
+outside /root/Game/@Control@1620/@Control@1622/HudHost/Hud_dev_drawer/@Button@1716 external=true
+20 uid=40 clock=0 insight=1 paid=0
+box=1382610389978 focus=Pay1 owns=false pick=0 note=- line=
+22 uid=40 clock=0 insight=1 paid=0
+box=1382610389978 focus=Pay2 owns=false pick=0 note=- line=
+24 uid=40 clock=0 insight=1 paid=0
+box=1382610389978 focus=Pay2 owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+26 uid=40 clock=0 insight=1 paid=0
+box=1382610389978 focus=Pay3 owns=false pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+debug 28 pending=0 modal=false level=false focus=Confirm:<Button#1383180815355>
+29 uid=40 clock=0 insight=1 paid=0
+box=1382610389978 focus=Confirm owns=true pick=2 note=- line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+debug 30 pending=0 modal=false level=false focus=Confirm:<Button#1408816401932>
+debug 32 pending=0 modal=false level=false focus=Confirm:<Button#1408816401932>
+debug 36 pending=0 modal=false level=false focus=Confirm:<Button#1408816401932>
+37 uid=40 clock=0 insight=1 paid=0
+box=1408245976911 focus=Confirm owns=true pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+debug 44 pending=0 modal=false level=false focus=Confirm:<Button#1457822649607>
+45 uid=40 clock=0 insight=1 paid=0
+box=1457252224290 focus=Confirm owns=true pick=2 note=Save failed. The action didn't take effect. Please try again. line=Countdown 60 → 58 · Insight 1 → 3 · Foe's first strike 1.0 → 1.8 s
+SHOT /tmp/qa1718/triple/qa_ten_write_en_large_retrykey.png
+UNBLOCK 0
+done uid=40 clock=2 insight=3 paid=2
+box=1481864401138 focus=- owns=false pick=0 note=- line=
+continue true
+reload uid=40 clock=2 insight=3 paid=2
+battle first 1.8
+exit=0
+## triplemodal.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=0 note=- line=
+choose1 uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=1 note=- line=倒计时 60 → 59 · 洞察 1 → 2 · 敌方首击 1.0 → 1.4 秒
+choose3 uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=3 note=- line=倒计时 60 → 57 · 洞察 1 → 4 · 敌方首击 1.0 → 2.2 秒
+choose2 uid=40 clock=0 insight=1 paid=0
+box=1326322831481 focus=- owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+refresh uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=- owns=false pick=0 note=- line=
+BLOCK 0
+outside /root/Game/@Control@1620/@Control@1622/HudHost/Hud_dev_drawer/@Button@1716 external=true
+20 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay1 owns=false pick=0 note=- line=
+22 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay2 owns=false pick=0 note=- line=
+24 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay2 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+26 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Pay3 owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+29 uid=40 clock=0 insight=1 paid=0
+box=1374657989592 focus=Confirm owns=true pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+popupTab 33 modal=true owner=- inside=false
+popupTab 35 modal=true owner=- inside=false
+under37 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under39 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under41 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under43 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+under47 uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+visible true modal=true
+UNBLOCK 0
+popup uid=40 clock=0 insight=1 paid=0
+box=1436398144184 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+modal visible=true focus=- inside=false
+battle first 1.0
+exit=0
+## two.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+viewport (1280, 800) logical (1600.0, 1000.0) scale 1.25 target 20 save true
+start uid=40 clock=0 insight=1 paid=0
+box=1326238945391 focus=- owns=false pick=0 note=- line=
+choose1 uid=40 clock=0 insight=1 paid=0
+box=1326238945391 focus=- owns=false pick=1 note=- line=倒计时 60 → 59 · 洞察 1 → 2 · 敌方首击 1.0 → 1.4 秒
+choose3 uid=40 clock=0 insight=1 paid=0
+box=1326238945391 focus=- owns=false pick=3 note=- line=倒计时 60 → 57 · 洞察 1 → 4 · 敌方首击 1.0 → 2.2 秒
+choose2 uid=40 clock=0 insight=1 paid=0
+box=1326238945391 focus=- owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+refresh uid=40 clock=0 insight=1 paid=0
+box=1372980268890 focus=- owns=false pick=0 note=- line=
+BLOCK 0
+29 uid=40 clock=0 insight=1 paid=0
+box=1372980268890 focus=- owns=false pick=2 note=- line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+37 uid=40 clock=0 insight=1 paid=0
+box=1434200328880 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+45 uid=40 clock=0 insight=1 paid=0
+box=1520552657922 focus=- owns=false pick=2 note=保存失败，本次操作未生效。请重试。 line=倒计时 60 → 58 · 洞察 1 → 3 · 敌方首击 1.0 → 1.8 秒
+SHOT /tmp/qa1718/two/qa_ten_write_zh_large_retrymouse.png
+UNBLOCK 0
+done uid=40 clock=2 insight=3 paid=2
+box=1567377870805 focus=- owns=false pick=0 note=- line=
+continue true
+reload uid=40 clock=2 insight=3 paid=2
+battle first 1.8
+exit=0
+## uid.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_enemy_preview_uid」的套件：1 个
+跳过 0，未覆盖 0
+通过  518 项断言，1 个套件，耗时 9165 ms
+exit=0

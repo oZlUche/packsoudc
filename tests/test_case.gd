@@ -4,8 +4,20 @@ class_name TestCase
 extends RefCounted
 
 var checks: int = 0
+var skips: Array[String] = []
+var gaps: Array[String] = []
 var failures: Array[String] = []
 var _suite: String = ""
+## 还在跑真实帧的用例数（wait_ 用例里起协程等帧时 hold()，收尾 release()；运行器等它归零再跑下一个 / 出报告）
+var waiting: int = 0
+
+
+func hold() -> void:
+	waiting += 1
+
+
+func release() -> void:
+	waiting = maxi(0, waiting - 1)
 
 
 func begin(suite: String) -> void:
@@ -39,4 +51,16 @@ func not_null(value: Variant, msg: String) -> void:
 
 
 func passed() -> bool:
-	return failures.is_empty()
+	return failures.is_empty() and gaps.is_empty()
+
+
+## 仅用于明确允许不执行的场景。缺少必测前提用 uncovered。
+func skip(reason: String) -> void:
+	if reason.strip_edges().is_empty():
+		uncovered("跳过未写原因")
+	else:
+		skips.append("[%s] %s" % [_suite, reason])
+
+
+func uncovered(reason: String) -> void:
+	gaps.append("[%s] %s" % [_suite, reason])

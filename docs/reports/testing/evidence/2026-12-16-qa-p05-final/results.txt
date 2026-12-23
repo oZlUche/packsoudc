@@ -1,0 +1,173 @@
+=== focus
+P05-7 B10 一增一减：smith_festering_blade dissolve 对照：资金 -460，尘 +16
+P05-7 B10 跳过：smith_shortsword sell：补不了：这件不能做词条加工；smith_shortsword dissolve：补不了：这件不能做词条加工
+P05-7 B10 真料补购 未走：无
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a2801e6449-b7cf51c6 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a2801e91df-4e186838
+跳过 0，未覆盖 0
+通过  4829 项断言，31 个套件，耗时 124157 ms
+/tmp/qa1601/focus/summary.log:SCRIPT ERROR 数量 0
+/tmp/qa1601/focus/summary.log:非预期 ERROR 数量 0
+/tmp/qa1601/focus/summary.log:EXIT=0
+内容一致：38 种都对得上
+已加载 1426 个脚本；解析失败的话，上方会有引擎自己打的报错。
+=== related
+P05-7 B10 一增一减：smith_festering_blade dissolve 对照：资金 -460，尘 +16
+P05-7 B10 跳过：smith_shortsword sell：补不了：这件不能做词条加工；smith_shortsword dissolve：补不了：这件不能做词条加工
+P05-7 B10 真料补购 未走：无
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a28024a5cc-bbc99eb5 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a28024cc47-818accc1
+跳过 0，未覆盖 0
+通过  8237 项断言，60 个套件，耗时 419841 ms
+/tmp/qa1601/related/summary.log:SCRIPT ERROR 数量 0
+/tmp/qa1601/related/summary.log:非预期 ERROR 数量 0
+/tmp/qa1601/related/summary.log:EXIT=0
+内容一致：38 种都对得上
+已加载 1426 个脚本；解析失败的话，上方会有引擎自己打的报错。
+=== logs
+P05-7 B10 一增一减：smith_festering_blade dissolve 对照：资金 -460，尘 +16
+P05-7 B10 跳过：smith_shortsword sell：补不了：这件不能做词条加工；smith_shortsword dissolve：补不了：这件不能做词条加工
+P05-7 B10 真料补购 未走：无
+P05-7 B8 现在可加工、基线表没有：blessed_longbow, blessed_shield, tibia_violence
+P05-7 B8 126 定义 · 可报价 3590 · 异档 11440 · 跨类 846 · 不一致 0
+[p05-7-route-1] 种子 1005 · 远征 run-1a28025638b-5ab11510 · 仓库编号 1 → 局内 8 · 编译格挡 0 · 胜 2 · 账 资金 +33，尘 +0，bag_leather +2，bandage +1，ooze_sludge +2，ration +1，salve +1，shortsword +1
+[p05-7-route-2] 种子 5 → 1005 · 盾 kite_shield · 原词条 [{"id":"flat","value":1},{"id":"room","value":2}] → [{"id":"flat","value":1},{"id":"edge","src":"process","value":1}] · 编译格挡 11.0 · 远征 run-1a2802586c4-7093b4ce
+跳过 0，未覆盖 0
+通过  64875 项断言，469 个套件，耗时 1405235 ms
+/tmp/qa1601/logs/full.log:SCRIPT ERROR 数量 0
+/tmp/qa1601/logs/full.log:非预期 ERROR 数量 0
+/tmp/qa1601/logs/full.log:EXIT=0
+内容一致：38 种都对得上
+已加载 1426 个脚本；解析失败的话，上方会有引擎自己打的报错。
+共 0 条
+=== target
+跳过 0，未覆盖 0
+通过  4881 项断言，29 个套件，耗时 330716 ms
+exit=0
+=== balances
+QA0 970/980
+QA1 950/970
+QA2 983/970
+QA3 1000/1000
+QA4 980/990
+QA5 960/980
+QA reload 960/980 dest=7 src=15 slot=1
+QA block [11, 10, 11]
+QA6 993/980
+跳过 0，未覆盖 0
+失败  1 / 62 项断言未通过，另有 0 项未覆盖
+  ✗ [P05-7 · B11 路线 2：自然掉落的盾 → 撤离入库 → 刷新留旧（锁位）→ 同位转入另一面盾的一条 → 重读 → 带它再战 → 撤离入库；来源消失，锁位与新词条跨局保持，无临时层] 第二趟回来：入库一件，词条与加工后相同
+      期望: 1
+      实际: 0
+exit=1
+=== bdiag
+QA0 970/980
+QA1 950/970
+QA2 983/970
+QA3 1000/1000
+QA4 980/990
+QA5 960/980
+QA reload 960/980 dest=7 src=15 slot=1
+QA block [11, 10, 11]
+QA6 993/980
+expected {
+actual 22 true {
+跳过 0，未覆盖 0
+失败  1 / 62 项断言未通过，另有 0 项未覆盖
+  ✗ [P05-7 · B11 路线 2：自然掉落的盾 → 撤离入库 → 刷新留旧（锁位）→ 同位转入另一面盾的一条 → 重读 → 带它再战 → 撤离入库；来源消失，锁位与新词条跨局保持，无临时层] 第二趟回来：入库一件，词条与加工后相同
+      期望: 1
+      实际: 0
+exit=1
+=== bfinal
+QA0 970/980
+QA1 950/970
+QA2 983/970
+QA3 1000/1000
+QA4 980/990
+QA5 960/980
+QA reload 960/980 dest=7 src=15 slot=1
+QA block [11, 10, 11]
+QA6 993/980
+expected {
+actual 22 true {
+跳过 0，未覆盖 0
+通过  65 项断言，1 个套件，耗时 12779 ms
+exit=0
+=== spread_check
+SPREAD ok=true rows=8614 errors=0 over=0 limited=0 shop_mult=0.900 rho=0.90
+exit=0
+=== economy_check
+ECON fixed max=0.8955 grade=满足 routes=612 loops=612 ms=352
+ECON fixed top: 以金币计 0.896 · 净变化 金币 -70.00 尘 +0.00 · [×1.000：投 470 金币 + 150 尘，回 600.00 金币 + 0.00 尘] （买 fire_gland @30（固定摊））×2 → 尘补 slot:0×1 @150 → （买 blood_tusk @30（固定摊））×2 → 造 forge_flame_composite_bow（工钱 350） → 卖 flame_composite_bow → 600 金币 ＋ [×1.333：投 150 金币 + 0 尘，回 0.00 金币 + 112.50 尘] 买 horn_bow @150（固定摊） → 炼 horn_bow（100 件一批，每件均摊）→ 112.50 尘
+ECON f2d best: 0.7500 买 bandage @5（固定摊） → 炼 bandage（100 件一批，每件均摊）→ 3.75 尘
+ECON loose max=0.9677 grade=超标
+ECON loose top: 以金币计 0.968 · 净变化 金币 -20.00 尘 +0.00 · [×1.000：投 620 金币 + 0 尘，回 600.00 金币 + 0.00 尘] （买 fire_gland @30（固定摊））×2 → 买 amethyst_pillar @150（散货摊） → （买 blood_tusk @30（固定摊））×2 → 造 forge_flame_composite_bow（工钱 350） → 卖 flame_composite_bow → 600 金币
+ECON wrote /tmp/qa1601/econ
+exit=0
+=== economy_loops
+经济闭环：70 行，问题 0；资金→尘 0.7500，尘→资金 0.9259，乘积 0.6944
+exit=0
+=== loose_supply
+LOOSE amethyst_pillar×1 runs=[1] ratio=0.9677 net_f=-20 joint=0.0105 done=500/500 mean=83.6 亏（有限路线 96.77%，不低于 90%；整批净 -20 金币）
+LOOSE amethyst_pillar×15+gilded_goblet×2+pale_shard×2 runs=[15, 2] ratio=0.9137 net_f=-850 joint=0.0000 done=166/500 mean=1042.3 亏（有限路线 91.37%，不低于 90%；整批净 -850 金币）；334 个起点到序列末尾没攒齐，平均批数偏小
+LOOSE amethyst_pillar×15+gilded_goblet×1+pale_shard×1 runs=[15, 1] ratio=0.9399 net_f=-575 joint=0.0000 done=166/500 mean=1042.3 亏（有限路线 93.99%，不低于 90%；整批净 -575 金币）；334 个起点到序列末尾没攒齐，平均批数偏小
+LOOSE gilded_goblet×1+pale_shard×1 runs=[6, 1] ratio=0.9011 net_f=-395 joint=0.0000 done=460/500 mean=138.6 亏（有限路线 90.11%，不低于 90%；整批净 -395 金币）；40 个起点到序列末尾没攒齐，平均批数偏小
+LOOSE wrote /tmp/qa1601/econ
+exit=0
+=== scroll
+VISIBLE preview [P: (627.4, 604.8585), S: (845.2584, 289.7354)] [P: (1016.4, 852.8585), S: (318.0, 74.0)] 0 false
+VISIBLE settled [P: (627.4, 604.8585), S: (845.2584, 289.7354)] [P: (1016.4, 852.8585), S: (318.0, 74.0)] 0 false
+VISIBLE scroll [P: (627.4, 604.8585), S: (845.2584, 289.7354)] [P: (1016.4, 820.8585), S: (318.0, 74.0)] 32 false
+exit=0
+zh small transfer
+exit=0
+zh small refresh
+exit=0
+zh small fill
+exit=0
+zh small smithy
+exit=0
+zh medium transfer
+exit=0
+zh medium refresh
+exit=0
+zh medium fill
+exit=0
+zh medium smithy
+exit=0
+zh large transfer
+exit=0
+zh large refresh
+exit=0
+zh large fill
+exit=0
+zh large smithy
+exit=0
+en small transfer
+exit=0
+en small refresh
+exit=0
+en small fill
+exit=0
+en small smithy
+exit=0
+en medium transfer
+exit=0
+en medium refresh
+exit=0
+en medium fill
+exit=0
+en medium smithy
+exit=0
+en large transfer
+exit=0
+en large refresh
+exit=0
+en large fill
+exit=0
+en large smithy
+exit=0

@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_launcher",
+  "display_name": "废料投射",
+  "display_names": {
+    "en": "Scrap Launcher"
+  },
+  "tags": [
+    "card_scavenger_launcher"
+  ]
+}

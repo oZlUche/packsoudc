@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_l42s3"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ho3vq"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vb5hf"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_okhoy"]
+
+[resource]
+script = ExtResource("4_okhoy")
+id = &"card_scavenger_stitch"
+display_name = "密针脚"
+display_names = {
+"en": "Fine Stitch"
+}
+tags = Array[StringName]([&"card_scavenger_stitch"])

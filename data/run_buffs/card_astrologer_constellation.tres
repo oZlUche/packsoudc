@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_g12bv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_cxvh2"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_o3q2f"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_do6tt"]
+
+[resource]
+script = ExtResource("4_do6tt")
+id = &"card_astrologer_constellation"
+display_name = "星罗"
+display_names = {
+"en": "Star Cluster"
+}
+tags = Array[StringName]([&"card_astrologer_constellation"])

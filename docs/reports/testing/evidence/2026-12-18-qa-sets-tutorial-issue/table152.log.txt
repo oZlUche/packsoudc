@@ -1,0 +1,13 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| 场景 | 首写后（统计 / 回放） | 落盘 | 续写后 | 落盘 | 宿主事件号 |
+|---|---|---|---|---|---|
+| both on | ok / ok | 1 / 1 | ok / ok（nothing） | 1 / 1 | 已认领 |
+| stats off | disabled / ok | 0 / 1 | disabled / ok（nothing） | 0 / 1 | 已认领 |
+| replay off | ok / disabled | 1 / 0 | ok / disabled（nothing） | 1 / 0 | 已认领 |
+| both off | disabled / disabled | 0 / 0 | disabled / disabled（nothing） | 0 / 0 | 已认领 |
+| stats fail | failed / ok | 0 / 1 | ok / ok（补写） | 1 / 1 | 已认领 |
+| replay crash before write | ok / pending | 1 / 0 | ok / ok（补写） | 1 / 1 | 已认领 |
+| stats crash after write | pending / todo | 1 / 0 | ok / ok（补写） | 1 / 1 | 已认领 |
+
+exit=134

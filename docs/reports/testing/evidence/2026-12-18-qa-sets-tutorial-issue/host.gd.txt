@@ -1,0 +1,24 @@
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var mode=OS.get_cmdline_user_args()[0]
+	if mode!="empty":battle(mode)
+	print("end ",mode)
+	quit()
+func battle(mode):
+	var c=GF._content()
+	var kit=GF._loadout(c,&"standard")
+	var a=GF._seed_with(c,&"battle",kit.items)
+	var f=S.flow(c,"host152")
+	f.module_switches={"items.sets":mode!="off"}
+	f.save_settings()
+	var s=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	f.step_to(a.next)
+	if mode=="missing":s.tracker=null
+	print(a," enabled=",s.item_on("items.sets")," tracker=",s.tracker!=null," preview=",s.compile_player(true)!=null," real=",s.compile_player()!=null)
+	print("battle=",f.start_battle()," tally=",s.tally," screen=",f.screen)
+	if mode!="raw":
+		S.cleanup("host152")
+		s.dispose()

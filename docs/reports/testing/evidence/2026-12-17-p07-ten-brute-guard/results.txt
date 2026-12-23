@@ -1,0 +1,94 @@
+Godot 4.7.1 · 进程名与退出码，后附日志摘录。tab18trial_brute 的行数含表头。
+i18trial_brute 0
+test18trial_brute 0
+tab18trial_brute 0
+en18trial_brute 0
+zh18trial_brute 0
+i18andreus_ten 0
+test18andreus_ten 0
+zh18andreus_ten 0
+i18marcus_guard 0
+test18marcus_guard 0
+tab18marcus_guard 0
+en18marcus_guard 0
+zh18marcus_guard 0
+test18trial_brute.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  1593.8 ms  825 项  res://tests/ui/test_p07_trial_brute.gd
+  1243.3 ms  86 项  res://tests/run/test_p07_trial_brute.gd
+跳过 0，未覆盖 0
+通过  911 项断言，2 个套件，耗时 3289 ms
+WARNING: 2651 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+test18andreus_ten.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  13069.9 ms  46 项  res://tests/ui/test_p07_andreus_ten_flow.gd
+  8451.6 ms  37 项  res://tests/ui/test_p07_faithless_run_flow.gd
+  6659.7 ms  85 项  res://tests/run/test_p07_andreus_ten.gd
+  6488.8 ms  81 项  res://tests/run/test_p07_faithless_run.gd
+  5321.1 ms  51 项  res://tests/run/test_p07_andreus_ten_dodge.gd
+跳过 0，未覆盖 0
+通过  300 项断言，5 个套件，耗时 41253 ms
+WARNING: 183795 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5204 resources still in use at exit (run with --verbose for details).
+test18marcus_guard.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+  14188.2 ms  1546 项  res://tests/ui/test_p07_marcus_guard_ui.gd
+  1970.3 ms  1677 项  res://tests/run/test_p07_marcus_guard_board.gd
+  279.9 ms  43 项  res://tests/run/test_p07_marcus_guard.gd
+跳过 0，未覆盖 0
+通过  3266 项断言，3 个套件，耗时 17974 ms
+zh18trial_brute.log
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 19 steps · 0 mismatches
+WARNING: 327 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+zh18marcus_guard.log
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 51 steps · 0 mismatches
+en18trial_brute.log
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 19 steps · 0 mismatches
+WARNING: 327 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+en18marcus_guard.log
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 51 steps · 0 mismatches
+tab18trial_brute.log
+73
+| a1_fast | quick | full | 是 | 1s 0/40→0/40<br>2s 8/41.6→4/40.8（早）<br>3s 8/41.6→4/40.8（早）<br>4s 8/41.6→8/41.6<br>5s 8/41.6→8/41.6<br>6s 0/40→4/40.8（晚）<br>7s 0/60→4/61.2（晚）<br>8s 0/40→0/40 | 1.6 | 2 | 0.4 | 是 |  |
+| a1_fast | fast | early | 是 | 2s 8/41.6→4/40.8（早）<br>4s 8/41.6→8/41.6 | 0.8 | 0 | -0.8 | 否 | ended |
+| a1_fast | fast | full | 是 | 2s 8/41.6→4/40.8（早）<br>4s 8/41.6→8/41.6<br>6s 0/40→4/40.8（晚）<br>8s 0/40→0/40 | 0.8 | 0.8 | 0 | 是 |  |
+| a1_fast | slow | full | 是 | 2.6s 8/41.6→4/40.8（早）<br>5.2s 0/40→4/40.8（晚）<br>7.8s 0/40→0/40 | 0.8 | 0.8 | 0 | 是 |  |
+tab18marcus_guard.log
+|方阵（借包重排）|合法|圆盾 1|11|5|5|5（一致）|✓|
+|方阵，军功牌挪到右下角|合法|—|11|5|5|5（一致）|✓|
+|散放（构造棋盘）|合法|—|11|5|5|5（一致）|✓|
+|圆盾 1、2 在盘上，钢圆盾 3、鸢盾 4 备用|移入钢圆盾 3（第 2 列第 2 行）|被拒：那里放不下（副本不变）|7 · 盾组（主盾 圆盾 1） → 7 · 盾组（主盾 圆盾 1）|✓|
+|圆盾 1、2 在盘上，钢圆盾 3、鸢盾 4 备用|改成散放（构造棋盘）|被拒：那里放不下（副本不变）|7 · 盾组（主盾 圆盾 1） → 7 · 盾组（主盾 圆盾 1）|✓|
+|1|鸢盾 1失效（推演）|7 · 盾组（主盾 圆盾 2）|7|5|—|鸢盾 1|✓|
+|2|鸢盾 1恢复|13 · 盾组（主盾 鸢盾 1）|13|9|—|鸢盾 1|✓|
+隔离核对：随机流 不变 · 物品编号 不变 · user:// 不变 · 不符 0 处
+zh18andreus_ten.log
+CHOOSE { "why": "", "n": 2, "left": 60, "after": 58, "insight": 1, "gain": 2 }
+SHOT p07_l118a2_zh_large_1_probe_cost.png
+CONFIRM
+SHOT p07_l118a2_zh_large_2_probe_done.png
+WALK 20 true
+SHOT p07_l118a2_zh_large_3_prebattle.png
+FEINT true
+SHOT p07_l118a2_zh_large_4_feint_battle.png
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+ERROR: 6330 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

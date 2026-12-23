@@ -1,0 +1,12 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+observe=false changed=false first=true ok=true replay=true unchanged=true
+observe=false changed=true first=true ok=true replay=true unchanged=true
+observe=false changed=false first=true ok=true replay=true unchanged=true
+observe=false changed=true first=true ok=true replay=true unchanged=true
+observe=true changed=false first=true ok=true replay=true unchanged=true
+observe=true changed=true first=true ok=true replay=true unchanged=true
+observe=true changed=false first=true ok=true replay=true unchanged=true
+observe=true changed=true first=true ok=true replay=true unchanged=true
+bad=4
+exit=1

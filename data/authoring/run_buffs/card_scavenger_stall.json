@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_stall",
+  "display_name": "破烂摊",
+  "display_names": {
+    "en": "Junk Stall"
+  },
+  "tags": [
+    "card_scavenger_stall"
+  ]
+}

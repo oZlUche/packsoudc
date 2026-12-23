@@ -15,10 +15,17 @@ const BATTLE_SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 var loot_auto_close: bool = false
 ## 084：节点浮窗预览 —— 不管章节开没开（`ChapterDef.node_tooltips`，第二章才开）都显示。给作者与开发期看效果用，默认关
 var node_tooltips_preview: bool = false
+## P06-1 试验开关（开发区）：开着时新局发一只信使背囊到地上，背包里右键它可以远程托付。默认关；关着时原来的托付、已交出去的、待领照旧
+var p06_entrust: bool = false
 ## 085：界面语言 "zh" / "en"。主菜单点一下切，[UiText] 跟着读；不认识的值回落中文
 var language: String = "zh"
 ## 089：当前用的存档位（1～3）
 var save_slot: int = 1
+## 各局共用的模块开关，ID 与作用见 GameFlow.module_switches。
+## Shared run overrides. See GameFlow.module_switches for IDs and effects.
+var module_switches: Dictionary = {}
+## MOD-04：读设置时值不是布尔的键 → 原值（只报告，不存盘；这些键按关处理，见 [RunModuleManifest]）
+var module_switch_bad: Dictionary = {}
 ## 091（作者定 10.2 第 4 条）：老手的「全部解锁」—— 章节 / 难度 / 道具不看解锁；代价是成就不计
 var unlock_all: bool = false
 ## 2026-10-22（作者）：**名字全显** —— 百科里本来会把图鉴没点亮的道具名遮成「？」（配方行、相关道具、反应表都遮），
@@ -78,11 +85,13 @@ var commissions_open: bool = true
 var leave_ground_warn: bool = true
 ## 435（作者 12-05）：战斗回放里的伤害统计悬浮窗展开着没有（默认展开；点标题右边的圆钮收成一条）
 var damage_meter_open: bool = true
+## P07-0 试验开关：万神院里给「免费试摆」入口（大地之神）。默认关；只在开发包的设置里能拨
+var earth_trial: bool = false
 ## 435：悬浮窗拖到哪（左上角，设计像素）；(-1, -1) = 没拖过，摆在默认位置
 var damage_meter_pos: Vector2 = Vector2(-1, -1)
 
 ## 读回来只转成布尔的开关（字段名 = 文件里的键；文件里没有 = 字段的默认值）
-const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open"]
+const BOOLS: Array[String] = ["loot_auto_close", "node_tooltips_preview", "unlock_all", "reveal_names", "battle_trace", "debug_mode", "faith_pace_shown", "ui_fades", "stele_roman", "stele_numeral_picked", "battle_log_open", "dial_number_always", "legend_open", "leave_ground_warn", "status_open", "commissions_open", "damage_meter_open", "earth_trial", "p06_entrust"]
 const TEXT_SIZES: Array[StringName] = [&"small", &"medium", &"large"]
 
 ## 172：认得的窗口模式；全屏 = 无边框铺满桌面（待定 4 A）
@@ -110,8 +119,10 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"loot_auto_close": loot_auto_close,
 		"node_tooltips_preview": node_tooltips_preview,
+		"p06_entrust": p06_entrust,
 		"language": language,
 		"save_slot": save_slot,
+		"module_switches": module_switches.duplicate(),
 		"unlock_all": unlock_all,
 		"reveal_names": reveal_names,
 		"bg_theme": bg_theme,
@@ -137,6 +148,7 @@ func to_dict() -> Dictionary:
 		"commissions_open": commissions_open,
 		"leave_ground_warn": leave_ground_warn,
 		"damage_meter_open": damage_meter_open,
+		"earth_trial": earth_trial,
 		"damage_meter_pos": [damage_meter_pos.x, damage_meter_pos.y],
 	}
 
@@ -151,6 +163,12 @@ static func from_dict(d: Dictionary) -> GameSettings:
 		s.stele_roman = false     # 作者 12-05：没点过碑额的老文件，按新默认（阿拉伯）
 	var lang := String(d.get("language", "zh"))
 	s.language = lang if UiText.LANGS.has(lang) else "zh"
+	if d.get("module_switches") is Dictionary:
+		for key in d.module_switches:
+			if key is String and not key.is_empty():
+				s.module_switches[key] = d.module_switches[key] is bool and d.module_switches[key]
+				if not d.module_switches[key] is bool:
+					s.module_switch_bad[key] = d.module_switches[key]
 	s.save_slot = clampi(int(d.get("save_slot", 1)), 1, SaveSlots.COUNT)
 	s.bg_theme = String(d.get("bg_theme", ""))     # 认不认得由界面管（101 第 5 刀）
 	s.battle_speed = normalize_speed(float(d.get("battle_speed", 1.0)))

@@ -27,10 +27,6 @@
           "amount": 10,
           "enabled": false,
           "only_total": true
-        },
-        {
-          "type": "item_layer",
-          "from_depth": 2
         }
       ]
     },

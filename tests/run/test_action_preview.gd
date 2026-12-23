@@ -65,7 +65,7 @@ static func run_rounding_and_free_step(t: TestCase) -> void:
 	var to: int = run.travel.available_moves()[0]
 	var one := MapNavigator.resolve_step(run.map, run.travel.current_id, to).action_cost
 	if one != 1:
-		t.check(true, "这条路不是 1 点，跳过取整检查")
+		t.uncovered("这条路不是 1 点，跳过取整检查")
 		return
 	run.travel.clock.total = 9
 	t.eq(int(ActionPreview.of(run, [to] as Array[int])[ActionPreview.COUNTDOWN]), 2, "9 → 10：扣 2（9 → 11）")

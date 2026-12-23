@@ -1,0 +1,22 @@
+{
+	"checks": 96,
+	"elapsed_ms": 2031,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 96,
+			"methods": {
+				"run_config": 11,
+				"run_kinds": 8,
+				"run_reject": 50,
+				"run_save_fail": 9,
+				"run_shared_lock": 5,
+				"run_shields": 13
+			},
+			"path": "res://tests/run/test_p05_transfer.gd",
+			"usec": 1231836
+		}
+	]
+}

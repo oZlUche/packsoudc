@@ -1,0 +1,7 @@
+套件	方法	基线	本次
+res://tests/run/test_p05_blue_gem.gd	run_config	—	15
+res://tests/run/test_p05_blue_gem.gd	run_mage_route	—	41
+res://tests/run/test_p05_blue_gem.gd	run_old_routes	—	5
+res://tests/run/test_p05_blue_gem.gd	run_plate_bloodletter	—	26
+res://tests/run/test_p05_blue_gem.gd	run_quote_changed	—	7
+res://tests/run/test_p05_blue_gem.gd	run_rejects	—	25

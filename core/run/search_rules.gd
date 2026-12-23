@@ -15,8 +15,10 @@ extends Resource
 ## 每搜一次找到几件 [min, max]
 @export var items_per_search: Vector2i = Vector2i(1, 2)
 
-## 稀有度 → 基础权重，下标即稀有度；超出表长按最后一档
-@export var rarity_weights: Array[float] = [50.0, 30.0, 15.0, 4.0, 1.0]
+## 稀有度 → 这一档的权重，下标即稀有度；超出表长按最后一档。
+## 474（作者 12-12 定）：先按这张表抽一档（池里这一档有货才算），再在档内按产物加权抽一件 —— 档里件数多少不影响出这一档的机会。
+## 金档 0.7：最低难度搜满一局平均约 1 件金。红档（只有宝箱能开出的红色珍宝）0.2：先抽档后红自成一档，压回改前的量
+@export var rarity_weights: Array[float] = [50.0, 30.0, 15.0, 4.0, 0.7, 0.2]
 
 ## 深度（0 最外 ～ 1 最内）把权重往高稀有度偏多少：权重 × (1 + depth_gain × depth × 稀有度)
 @export var depth_gain: float = 1.0

@@ -1,0 +1,5 @@
+通过  62585 项断言，459 个套件，耗时 1441933 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+EXIT=0

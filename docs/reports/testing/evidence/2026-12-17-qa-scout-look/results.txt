@@ -1,0 +1,141 @@
+### 74ddab5b2
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa75」的套件：1 个
+input=42 cycle=0 scalar=42 nested=42 exact=true wire=true int_equal=true
+input=42 cycle=1 scalar=42.0 nested=42.0 exact=false wire=false int_equal=true
+input=42 cycle=2 scalar=42.0 nested=42.0 exact=false wire=false int_equal=true
+input=-7 cycle=0 scalar=-7 nested=-7 exact=true wire=true int_equal=true
+input=-7 cycle=1 scalar=-7.0 nested=-7.0 exact=false wire=false int_equal=true
+input=-7 cycle=2 scalar=-7.0 nested=-7.0 exact=false wire=false int_equal=true
+input=42.0 cycle=0 scalar=42.0 nested=42.0 exact=true wire=true int_equal=true
+input=42.0 cycle=1 scalar=42.0 nested=42.0 exact=true wire=true int_equal=true
+input=42.0 cycle=2 scalar=42.0 nested=42.0 exact=true wire=true int_equal=true
+input=1.25 cycle=0 scalar=1.25 nested=1.25 exact=true wire=true int_equal=true
+input=1.25 cycle=1 scalar=1.25 nested=1.25 exact=true wire=true int_equal=true
+input=1.25 cycle=2 scalar=1.25 nested=1.25 exact=true wire=true int_equal=true
+input=9007199254740993 cycle=0 scalar=9007199254740993 nested=9007199254740993 exact=true wire=true int_equal=true
+input=9007199254740993 cycle=1 scalar=9.007199e+15 nested=9.007199e+15 exact=false wire=false int_equal=false
+input=9007199254740993 cycle=2 scalar=9.007199e+15 nested=9.007199e+15 exact=false wire=false int_equal=false
+最慢套件（仅计方法执行时间）
+  21.8 ms  105 项  res://tests/run/test_qa75.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  14 / 105 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] numeric
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] numeric
+======================================================
+exit=1
+### 0693154ca
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa75」的套件：1 个
+input=42 cycle=0 scalar=42 nested=42 exact=true wire=true int_equal=true
+input=42 cycle=1 scalar=42.0 nested=42.0 exact=false wire=false int_equal=true
+input=42 cycle=2 scalar=42.0 nested=42.0 exact=false wire=false int_equal=true
+input=-7 cycle=0 scalar=-7 nested=-7 exact=true wire=true int_equal=true
+input=-7 cycle=1 scalar=-7.0 nested=-7.0 exact=false wire=false int_equal=true
+input=-7 cycle=2 scalar=-7.0 nested=-7.0 exact=false wire=false int_equal=true
+input=42.0 cycle=0 scalar=42.0 nested=42.0 exact=true wire=true int_equal=true
+input=42.0 cycle=1 scalar=42.0 nested=42.0 exact=true wire=true int_equal=true
+input=42.0 cycle=2 scalar=42.0 nested=42.0 exact=true wire=true int_equal=true
+input=1.25 cycle=0 scalar=1.25 nested=1.25 exact=true wire=true int_equal=true
+input=1.25 cycle=1 scalar=1.25 nested=1.25 exact=true wire=true int_equal=true
+input=1.25 cycle=2 scalar=1.25 nested=1.25 exact=true wire=true int_equal=true
+input=9007199254740993 cycle=0 scalar=9007199254740993 nested=9007199254740993 exact=true wire=true int_equal=true
+input=9007199254740993 cycle=1 scalar=9.007199e+15 nested=9.007199e+15 exact=false wire=false int_equal=false
+input=9007199254740993 cycle=2 scalar=9.007199e+15 nested=9.007199e+15 exact=false wire=false int_equal=false
+最慢套件（仅计方法执行时间）
+  21.0 ms  105 项  res://tests/run/test_qa75.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  14 / 105 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] numeric
+  ✗ [unknown numeric round trips] variant
+  ✗ [unknown numeric round trips] wire
+  ✗ [unknown numeric round trips] numeric
+======================================================
+exit=1
+### look
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa75look」的套件：1 个
+cut=true case=["sw_a", 0, false] preview= why= changed=true acts=2->3
+cut=true case=["sw_a", 1, false] preview=check_off why=check_off changed=false acts=2->2
+cut=true case=["sw_b", 0, false] preview=check_off why=check_off changed=false acts=2->2
+cut=true case=["sw_a", 0, true] preview= why= changed=true acts=3->4
+cut=false case=["sw_a", 0, false] preview= why= changed=true acts=2->3
+cut=false case=["sw_a", 1, false] preview=check_off why=check_off changed=false acts=2->2
+cut=false case=["sw_b", 0, false] preview=check_off why=check_off changed=false acts=2->2
+cut=false case=["sw_a", 0, true] preview= why= changed=true acts=3->4
+最慢套件（仅计方法执行时间）
+  292.4 ms  40 项  res://tests/run/test_qa75look.gd
+跳过 0，未覆盖 0
+
+======================================================
+失败  12 / 40 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [readback gate] reject
+      期望: check_off
+      实际:
+  ✗ [readback gate] record
+      期望: true
+      实际: false
+  ✗ [readback gate] acts
+      期望: 2
+      实际: 3
+  ✗ [readback gate] reject
+      期望: check_off
+      实际:
+  ✗ [readback gate] record
+      期望: true
+      实际: false
+  ✗ [readback gate] acts
+      期望: 3
+      实际: 4
+  ✗ [readback gate] reject
+      期望: check_off
+      实际:
+  ✗ [readback gate] record
+      期望: true
+      实际: false
+  ✗ [readback gate] acts
+      期望: 2
+      实际: 3
+  ✗ [readback gate] reject
+      期望: check_off
+      实际:
+  ✗ [readback gate] record
+      期望: true
+      实际: false
+  ✗ [readback gate] acts
+      期望: 3
+      实际: 4
+======================================================
+exit=1

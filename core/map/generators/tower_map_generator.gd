@@ -41,5 +41,6 @@ func shape(cfg: Resource) -> LatticeShape:
 	s.one_way_from_row = maxi(0, c.one_way_from_floor)
 	s.erosion_reversed = c.erosion_reversed
 	s.danger_by_row = c.danger_by_row.duplicate()
-	s.rules = c.rules
+	s.rules = c.shaped_rules()
+	s.segments = c.segments()
 	return s

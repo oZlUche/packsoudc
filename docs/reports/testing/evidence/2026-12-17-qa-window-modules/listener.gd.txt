@@ -1,0 +1,31 @@
+extends SceneTree
+const H=preload("res://tests/support/headless_window.gd")
+const T=preload("res://tests/ui/test_headless_window.gd")
+class Listener extends Node:
+	var seen=[]
+	func _input(ev):
+		if ev is InputEventAction: seen.append([ev.action,ev.pressed])
+func _initialize():
+	call_deferred("check")
+func check():
+	var w=T.Sample.open(root)
+	var bad=0
+	var old=w.size
+	if DisplayServer.get_name()=="headless":
+		if H.key(w,"ui_focus_next") or not w.a.has_focus(): bad+=1
+	if H.ready(w,T.DESIGN)!="":bad+=1
+	print("ready ",old," -> ",w.size," det=",w.get_final_transform().determinant())
+	w.size=Vector2i(512,360)
+	var pos=w.position
+	if H.ready(w,T.DESIGN)!="" or w.size!=Vector2i(512,360) or w.position!=pos:bad+=1
+	var listener=Listener.new()
+	w.add_child(listener)
+	var seen=listener.seen
+	if not H.key(w,"ui_focus_next") or not w.b.has_focus():bad+=1
+	if not H.key(w,"ui_accept") or w.hits!=1:bad+=1
+	print("events ",seen," hits=",w.hits," size=",w.size)
+	if seen.size()!=4:bad+=1
+	w.free()
+	if H.key(w,"ui_accept"):bad+=1
+	print("failures=",bad)
+	quit(bad)

@@ -31,6 +31,27 @@ func install(_state: RunState) -> void:
 	pass
 
 
+## 开关与存档键分开，使用独立存档的难度机制也可以被过滤。
+func switch_id() -> StringName:
+	return id()
+
+
+## 暂停保留实例和订阅顺序。新模块须拦截信号和直接写入口。
+func can_pause() -> bool:
+	return true
+
+
+## 仅切换时调用，读档由 install 按 paused 设置初始状态。
+func pause_changed() -> void:
+	pass
+
+
+var paused := false
+## 已装过的章节资源即使已释放局引用，也不能把上局状态带进新局。
+@warning_ignore("unused_private_class_variable")
+var _used := false     # 只由 RunState.install_module 读写
+
+
 ## 自己的状态（进 `modules[id]`）。不存状态的模块不用覆盖
 func to_dict() -> Dictionary:
 	return {}

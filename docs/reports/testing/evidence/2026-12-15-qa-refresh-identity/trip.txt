@@ -1,0 +1,11 @@
+QA setup 10 true true [1250, 1000]
+QA seed 86 uid 10 pay "" take ""
+QA fill ""
+QA aff {"lock":0,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":1,"src":"loot","v":1} balance [1190, 970]
+QA block [2, 100000, 120000, []]
+QA run 7 board true source { "source": "warehouse", "def": "kite_shield", "source_uid": 10 } layer true exit 21
+QA extract true
+QA result 17 aff true temp false
+QA store { "moved": 7, "left": 0, "stuck": "", "stuck_names": [] }
+QA back 17 aff {"lock":0,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":1,"src":"loot","v":1} temp false ops 2 other 这件已锁定第 1 条为加工位，只能刷新那一条 same 这一条没有别的结果可换：其余词条已占住或互斥
+QA copies 1

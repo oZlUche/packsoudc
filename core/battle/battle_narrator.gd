@@ -2,12 +2,21 @@
 ##
 ## 一次出手 = 一组：从一条 item_fired 起，同一刻里同一方同一件引出的伤害、治疗、施加都归这一组；
 ## 没有出手事件的行（持续伤害、消失、倒下、反应……）各自成组。相邻两组的正文交替用 `log_a` / `log_b` 两种墨，
-## 组内的数字与属性词仍用属性色。同一组第二行起缩进、省掉「谁使用什么」。
+## 组内的数字与属性词仍用属性色。同一组第二行起缩进；472（作者 12-12）：每行都写全「谁使用什么」，不写「又」。
 ##
-## 每行 `{time, group, side, at, text}`：`at` = 引出这一行的事件在日志里的下标（末行战报是日志长度），
-## 回放放过那条事件就把这一行贴上去；`text` 是 bbcode，颜色写成颜色名（`[color=@log_a]`、`@dmg_fire`……），界面按底色深浅换（[method UiPalette.resolve_styles]）。
+## 每行 `{time, group, side, at, text, kind, uid}`：`at` = 引出这一行的事件在日志里的下标（末行战报是日志长度），
+## 回放放过那条事件就把这一行贴上去；472：`kind` 是这行的类型（[constant KINDS]，回放簿按它筛），`uid` 是出手的道具（没有为 0）；`text` 是 bbcode，颜色写成颜色名（`[color=@log_a]`、`@dmg_fire`……），界面按底色深浅换（[method UiPalette.resolve_styles]）。
 class_name BattleNarrator
 extends RefCounted
+
+## 472：行的类型（回放簿的筛选键）。damage 出手 / 效果打的伤害，status 施加或获得状态，dot 状态跳伤，fade 状态消失，
+## reaction 反应，heal 治疗，down 倒下，mech 其余机制（信仰机制、加时、轴……），report 末行战报
+const KINDS: Array[String] = ["damage", "status", "dot", "fade", "reaction", "heal", "down", "mech", "report"]
+## 472：事件名 → 行的类型（不在表里的写 mech）
+const KIND_OF := {
+	BattleEvent.DAMAGE: "damage", BattleEvent.RESOURCE_CHANGED: "heal", BattleEvent.STATUS_STACKED: "status",
+	BattleEvent.STATUS_UNSTACKED: "fade", BattleEvent.DIED: "down",
+}
 
 ## 战记最多留几行（超了丢最早的）
 const MAX_LINES := 400
@@ -16,6 +25,37 @@ const MAX_LINES := 400
 ## [param names]：两方的名字；[param item_names]：两方的 uid → 道具名；[param loads]：两方的法杖 uid → 轮读的晶石 uid（按顺序）
 ## 451：这些出处的伤害不进战记（前面已有一行机制说明），伤害统计照记
 const SILENT_ORIGINS: Array[String] = ["card:god_nature_reap"]
+## QA-Skill-Log（#1618 定 B）：这些信仰机制事件不出战记行（连击层数看状态栏；清零已有「耐力不够没出手」一行）
+const SILENT_MECHANICS: Array[String] = ["skill_momentum", "skill_reset"]
+## 战记里数得出的格式占位（%s、%d、%5.1f……；%% 不算）
+static var _slot_re: RegEx
+
+## QA-Skill-Log（#1618 定 C）：既不静默、又没有可用战记文字的信仰机制键（开发检查读它；运行时这行直接跳过）
+static var missing_mechanics: Dictionary = {}
+
+
+## [param body] 里要填几个参数；格式写坏（单个 % 后面不是占位）给 -1
+static func format_slots(body: String) -> int:
+	if _slot_re == null:
+		_slot_re = RegEx.create_from_string("%(%|[-+ 0#]*[0-9*]*(\\.[0-9*]+)?[sdifxXoc])")
+	var n := 0
+	var covered := 0
+	for m in _slot_re.search_all(body):
+		covered += m.get_string().count("%")
+		if m.get_string() != "%%":
+			n += 1
+	return n if covered == body.count("%") else -1
+
+
+## 信仰机制事件的战记一句；该静默、缺字、空字、参数对不上都给 ""（不出这一行，不把键名给玩家）
+static func mechanic_line(key: String, args: Array) -> String:
+	if SILENT_MECHANICS.has(key):
+		return ""
+	var body := UiText.pick(UiText.TEXT.get("log." + key, null), "")
+	if body.strip_edges() == "" or format_slots(body) != args.size():
+		missing_mechanics[key] = true
+		return ""
+	return body % args
 
 
 static func lines(result: BattleResult, names: Array, item_names: Array = [], loads: Array = []) -> Array[Dictionary]:
@@ -29,6 +69,7 @@ static func lines(result: BattleResult, names: Array, item_names: Array = [], lo
 	n.loads = loads
 	n.run()
 	out = n.out
+	n.kind = "report"
 	out.append(n.line(result.log.size(), result.duration, -1, null, report(result, names), false))     # 测试反馈：战报自己有秒数，行首不再写一遍
 	return out
 
@@ -83,6 +124,8 @@ class _Narration:
 	var _skip := {}
 	## 301：这一刻刚引发的反应那一组（它打的伤害缩进写在下面）
 	var _react: Dictionary = {}
+	## 472：正在写的这一行是什么类型（[method _event] 按事件先定，跳伤等再改）
+	var kind := "mech"
 
 	func run() -> void:
 		_pair_inverted()
@@ -112,6 +155,9 @@ class _Narration:
 					break
 
 	func _event(i: int, e: BattleEvent) -> void:
+		kind = String(KIND_OF.get(e.name, "mech"))
+		if e.name == BattleEvent.EFFECT_RESOLVED and String(e.payload.get("effect", "")) == ReactionResolver.EFFECT:
+			kind = "reaction"
 		match e.name:
 			BattleEvent.ITEM_FIRED:
 				_open(e.side, e.get_int(&"uid"), e.payload.get("step", -1))
@@ -134,16 +180,38 @@ class _Narration:
 					var els: Array = e.payload.get("elements", [])
 					var c := _dmg(StringName(String(els[0]))) if not els.is_empty() else "crit"
 					_react = _alone(i, e, UiText.t("log.reaction") % [_who(e.side), _paint(label, c)])
+				elif effect == "brutus_burn":
+					var burn := UiText.pick({"zh":"%s发动【燃命】，消耗一心，生命回到40%%", "en":"%s spent 1 heart on Burn for Life and returned to 40%% HP."}) % _who(e.side)
+					if e.get_int(&"grit_pct") > 0:
+						burn += UiText.pick({"zh":"，咬牙坚持使生命上限和每秒回耐 +%d%%", "en":" Grit raises max HP and stamina regen by %d%%."}) % e.get_int(&"grit_pct")
+					if e.get_int(&"ember_armor") > 0:
+						burn += UiText.pick({"zh":"，余烬获得 %s 护甲", "en":" Embers granted %s armor."}) % StatMath.to_float(e.get_int(&"ember_armor"))
+					_alone(i, e, burn)
 				elif effect == "undying":
 					_alone(i, e, UiText.t("log.undying") % _who(e.side))
+				elif effect == MagusMirror.EFFECT:
+					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
+					_alone(i,e,source + " " + MagusMirror.message(e))
+				elif effect == BattleEvent.EFFECT_CLOCK_VENT:
+					var vent_line: String = _clock_vent(e)
+					if vent_line != "":
+						_alone(i, e, vent_line)
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
-					var body := UiText.t("log." + String(e.payload.get("key", "")))
+					var mkey := String(e.payload.get("key", ""))
+					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
+					var args: Array = [_who(e.side)]
 					if e.payload.has("arg"):
-						_alone(i, e, body % [_who(e.side), UiText.t(String(e.payload["arg"]))])
+						args.append(UiText.t(String(e.payload["arg"])))
 					elif e.payload.has("count") and body.contains("%d"):     # 只有字里写了数才填（以血还血、血甲的 count 只是记次数）
-						_alone(i, e, body % [_who(e.side), int(e.payload["count"])])
-					else:
-						_alone(i, e, body % _who(e.side))
+						args.append(int(e.payload["count"]))
+					var text := BattleNarrator.mechanic_line(mkey, args)     # QA-Skill-Log：静默、缺字、参数不对 → 不出这一行，后文照写
+					if text != "":
+						_alone(i, e, text)
+			BattleEvent.ITEM_SKIPPED:
+				if String(e.payload.get(RuleEngine.SHORT, "")) == String(BattleStats.RES_STAMINA) and e.side >= 0:     # P04-4（A9）：耐力不够没出手，战后事实链到这一行
+					var uid := e.get_int(&"uid")
+					_put(i, e, {"side": e.side, "uid": uid, "step": -1, "id": -1, "lines": 0},
+						UiText.t("log.stamina_short") % [_who(e.side), _item(e.side, uid, -1)])
 			BattleEvent.DIED:
 				_alone(i, e, UiText.t("log.down") % _who(e.side))
 			BattleEvent.OVERTIME_STACKED:
@@ -157,6 +225,43 @@ class _Narration:
 				_alone(i, e, UiText.t("log.decay"))
 			BattleEvent.DISPATCH_OVERFLOW:
 				_alone(i, e, UiText.t("log.overflow"))
+
+	## Q115：大钟排汽机制的战记——时刻由行首给，正文写清来源阀、暂存、释放与实际层数。
+	func _clock_vent(e: BattleEvent) -> String:
+		var src: int = e.get_int(&"source_side", -1)
+		var uid: int = e.get_int(&"uid", 0)
+		var actor: String = _who(src)
+		var item: String = _item(src, uid, -1)
+		var target: String = _who(e.side)
+		var phase: String = String(e.payload.get("phase", ""))
+		var requested: int = e.get_int(&"requested", 0)
+		var added: int = e.get_int(&"added", 0)
+		var total: int = e.get_int(&"total", 0)
+		match phase:
+			"hold":
+				var stored: int = e.get_int(&"stored", 0)
+				var held: int = e.get_int(&"held", 0)
+				return UiText.pick({
+					"zh": "%s 的%s本次为%s暂存 %d 层灼伤（保留 %d，累计 %d/4）；第 3 次命中时合并泄压。",
+					"en": "%s's %s for %s stores %d Scorch this hit (kept %d, total %d/4); combines on the 3rd hit.",
+				}) % [actor, item, target, requested, stored, held]
+			"overflow":
+				var held_over: int = e.get_int(&"held", 0)
+				return UiText.pick({
+					"zh": "%s 的%s为%s立即溢出 %d 层灼伤（实际 +%d，当前 %d 层）；暂存仍为 %d/4。",
+					"en": "%s's %s for %s applies %d overflow Scorch immediately (actual +%d, now %d); stored remains %d/4.",
+				}) % [actor, item, target, requested, added, total, held_over]
+			"release":
+				return UiText.pick({
+					"zh": "%s 的%s为%s合并泄压：送出 %d 层灼伤（实际 +%d，当前 %d 层）。",
+					"en": "%s's %s for %s releases %d combined Scorch (actual +%d, now %d).",
+				}) % [actor, item, target, requested, added, total]
+			"release_extra":
+				return UiText.pick({
+					"zh": "%s 的%s为%s第 3 次另有 %d 层溢出，立即施加（实际 +%d，当前 %d 层）。",
+					"en": "%s's %s for %s has %d extra overflow on the 3rd hit, applied immediately (actual +%d, now %d).",
+				}) % [actor, item, target, requested, added, total]
+		return ""
 
 	## 新开一组（出手，或没有出手事件的规则打出了东西）
 	func _open(side: int, uid: int, step: int = -1) -> Dictionary:
@@ -174,7 +279,8 @@ class _Narration:
 		var cancelled := e.get_bool(&"cancelled")
 		var absorbed := maxi(0, e.get_int(&"absorbed"))
 		var block := maxi(0, e.get_int(&"block"))
-		if amount == 0 and absorbed == 0 and block == 0 and not cancelled:
+		var swing := e.get_int(&"pendulum")
+		if swing == 0 and amount == 0 and absorbed == 0 and block == 0 and not cancelled:
 			return
 		var src := e.get_int(&"source_side", -1)
 		var uid := e.get_int(&"uid")
@@ -182,6 +288,7 @@ class _Narration:
 		var tint := _dmg(type)
 		var type_word := _paint(UiText.t("log.true_word") if e.get_bool(&"pure") else DamageTypes.name_of(type), tint)
 		if uid == 0 and (src == e.side or src < 0):     # 持续伤害（身上状态自己跳的）、环境伤害
+			kind = "dot"
 			if cancelled:     # 281：被化解的一跳（单元素试炼）和直击同一个说法，不写 0 伤害
 				_alone(i, e, UiText.t("log.dot_cancelled") % [_who(e.side), _dot_name(e.side, type)])
 				return
@@ -208,12 +315,15 @@ class _Narration:
 			if reacted:
 				body = UiText.t("log.reaction_hit") % [dealt, type_word]
 			else:
-				body = (UiText.t("log.hit_more") % [dealt, type_word]) if int(g["lines"]) > 0 else (UiText.t("log.hit") % [actor, item, dealt, type_word])
+				body = UiText.t("log.hit") % [actor, item, dealt, type_word]     # 472（作者 12-12）：同一下的第二种伤害也写全「谁使用什么」，不用「又」
 			if crit:
 				body = _paint(UiText.t("log.crit"), num_c) + body
 			# 309（E02，对齐 305）：格挡、护甲各写各的 —— 格挡在易伤前抵掉，护甲在最后当血的延伸吸收；
 			# 数字全取伤害事件（[method DamageResolver._notify]），这里不重算减伤。生命只写这一下真扣的
 			var parts: Array[String] = []
+			if swing != 0:
+				var phase := UiText.pick({"zh":"正摆", "en":"Forward"}) if swing < 0 else UiText.pick({"zh":"反摆首击", "en":"Reverse opener"})
+				parts.append("%s %s → %s" % [phase, StatMath.to_float(e.get_int(&"pendulum_before")), StatMath.to_float(e.get_int(&"pendulum_after"))])
 			if block > 0:
 				parts.append(UiText.t("log.part_block") % str(StatMath.to_int(block)))
 			if absorbed > 0:
@@ -229,8 +339,7 @@ class _Narration:
 		var n := _paint(str(StatMath.to_int(e.get_int(&"delta"))), "heal")
 		if not _last.is_empty() and int(_last["side"]) == e.side and int(_last["uid"]) > 0:
 			var g := _last
-			var body: String = (UiText.t("log.heal_more") % n) if int(g["lines"]) > 0 \
-				else (UiText.t("log.heal") % [_who(e.side), _item(e.side, int(g["uid"]), int(g["step"])), n])
+			var body: String = UiText.t("log.heal") % [_who(e.side), _item(e.side, int(g["uid"]), int(g["step"])), n]
 			_put(i, e, g, body)
 			return
 		_alone(i, e, UiText.t("log.heal_bare") % [_who(e.side), n])
@@ -248,14 +357,11 @@ class _Narration:
 			return
 		var g := _last
 		var actor := int(g["side"])
-		var more := int(g["lines"]) > 0
 		var body := ""
 		if actor == e.side:
-			body = (UiText.t("log.gain_more") % [delta, buff, total]) if more \
-				else (UiText.t("log.gain") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), delta, buff, total])
+			body = UiText.t("log.gain") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), delta, buff, total]
 		else:
-			body = (UiText.t("log.apply_more") % [_who(e.side), delta, buff, total]) if more \
-				else (UiText.t("log.apply") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), _who(e.side), delta, buff, total])
+			body = UiText.t("log.apply") % [_who(actor), _item(actor, int(g["uid"]), int(g["step"])), _who(e.side), delta, buff, total]
 		_put(i, e, g, body)
 
 	## 记两方身上现在的层数（推断持续伤害来源用）
@@ -341,4 +447,4 @@ class _Narration:
 		var text := _paint(body, "log_a" if gid % 2 == 0 else "log_b")
 		if stamped:
 			text = "%s  %s" % [_paint(UiText.t("log.time") % StatMath.to_float(time), "dim"), text]
-		return {"time": time, "group": gid, "side": side, "at": i, "text": text}
+		return {"time": time, "group": gid, "side": side, "at": i, "text": text, "kind": kind, "uid": int(g["uid"]) if g is Dictionary else 0}

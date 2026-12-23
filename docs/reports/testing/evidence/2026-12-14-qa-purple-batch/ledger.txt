@@ -1,0 +1,48 @@
+QA enter smith_magus_staff mixed sell [10000, 10000, [[1, &"prism_crystal", 1, false], [2, &"prism_crystal", 1, false]]]
+QA craft [9800, 9790, [[3, &"magus_staff", 1, false]]]
+QA return 0 112 [9912, 9790, []]
+QA return 1 -1 [9912, 9790, []]
+QA reload [9912, 9790, []] same true
+QA enter smith_magus_staff mixed dust [10000, 10000, [[1, &"prism_crystal", 1, false], [2, &"prism_crystal", 1, false]]]
+QA craft [9800, 9790, [[3, &"magus_staff", 1, false]]]
+QA return 0 { "count": 1, "dust": 135 } [9800, 9925, []]
+QA return 1 { "count": 0, "dust": 0 } [9800, 9925, []]
+QA reload [9800, 9925, []] same true
+QA enter smith_magus_staff real sell [10000, 10000, [[1, &"prism_crystal", 1, false], [2, &"prism_crystal", 1, false], [3, &"mithril_ingot", 1, false], [4, &"ironwood_branch", 1, false]]]
+QA craft [9800, 10000, [[5, &"magus_staff", 1, true]]]
+QA return 0 112 [9912, 10000, []]
+QA return 1 -1 [9912, 10000, []]
+QA reload [9912, 10000, []] same true
+QA enter smith_magus_staff real dust [10000, 10000, [[1, &"prism_crystal", 1, false], [2, &"prism_crystal", 1, false], [3, &"mithril_ingot", 1, false], [4, &"ironwood_branch", 1, false]]]
+QA craft [9800, 10000, [[5, &"magus_staff", 1, true]]]
+QA return 0 { "count": 1, "dust": 135 } [9800, 10135, []]
+QA return 1 { "count": 0, "dust": 0 } [9800, 10135, []]
+QA reverse  [9770, 10087, [[6, &"cleaver", 1, false]]]
+QA resell 18 [9788, 10087, []]
+QA reload [9788, 10087, []] same true
+QA enter smith_mithril_sword mixed sell [10000, 10000, [[1, &"prism_crystal", 1, false]]]
+QA craft [9800, 9646, [[2, &"mithril_sword", 1, false]]]
+QA return 0 225 [10025, 9646, []]
+QA return 1 -1 [10025, 9646, []]
+QA repurchase remedy bandage [10020, 9646, [[3, &"bandage", 1, false]]]
+QA dissolve { "count": 1, "dust": 3 } [10020, 9649, []]
+QA reload [10020, 9649, []] same true
+QA enter smith_mithril_sword mixed dust [10000, 10000, [[1, &"prism_crystal", 1, false]]]
+QA craft [9800, 9646, [[2, &"mithril_sword", 1, false]]]
+QA return 0 { "count": 1, "dust": 270 } [9800, 9916, []]
+QA return 1 { "count": 0, "dust": 0 } [9800, 9916, []]
+QA reload [9800, 9916, []] same true
+QA enter smith_mithril_sword real sell [10000, 10000, [[1, &"prism_crystal", 1, false], [2, &"mithril_ingot", 1, false], [3, &"mithril_ingot", 1, false], [4, &"fire_gland", 1, false], [5, &"copper_ingot", 1, false]]]
+QA craft [9800, 10000, [[6, &"mithril_sword", 1, true]]]
+QA return 0 225 [10025, 10000, []]
+QA return 1 -1 [10025, 10000, []]
+QA repurchase remedy bandage [10020, 10000, [[7, &"bandage", 1, false]]]
+QA dissolve { "count": 1, "dust": 3 } [10020, 10003, []]
+QA reload [10020, 10003, []] same true
+QA enter smith_mithril_sword real dust [10000, 10000, [[1, &"prism_crystal", 1, false], [2, &"mithril_ingot", 1, false], [3, &"mithril_ingot", 1, false], [4, &"fire_gland", 1, false], [5, &"copper_ingot", 1, false]]]
+QA craft [9800, 10000, [[6, &"mithril_sword", 1, true]]]
+QA return 0 { "count": 1, "dust": 270 } [9800, 10270, []]
+QA return 1 { "count": 0, "dust": 0 } [9800, 10270, []]
+QA reverse  [9770, 10222, [[7, &"cleaver", 1, false]]]
+QA resell 18 [9788, 10222, []]
+QA reload [9788, 10222, []] same true

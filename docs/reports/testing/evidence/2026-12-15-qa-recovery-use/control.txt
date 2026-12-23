@@ -1,0 +1,38 @@
+normal.log:QA start ["normal", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+normal.log:QA bag true
+normal.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+normal.log:QA normal [23, true, true, true, true, [[9, &"bloodbone_spike", false, false, true, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+normal.log:QA save true
+normal.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[9, &"bloodbone_spike", false, false, true, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+normal.log:QA fail true
+normal.log:QA end ["picked", "none", [["recovered", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[3, &"bloodbone_spike", {  }]]]
+normal.log:QA next ["closed", [["recovered", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], false, []]
+fusesafe.log:QA start ["fusesafe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+fusesafe.log:QA bag true
+fusesafe.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusesafe.log:QA fuse ["frost_gland", { "ok": false, "output": "", "where": "", "log": [] }, false, false, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusesafe.log:QA remote [&"bloodbone_spike", "", "", [[9, &"bloodbone_spike", false, false, true, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusesafe.log:QA save true
+fusesafe.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[9, &"bloodbone_spike", false, false, true, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusesafe.log:QA fail true
+fusesafe.log:QA end ["picked", "none", [["recovered", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[3, &"bloodbone_spike", {  }]]]
+fusesafe.log:QA next ["closed", [["recovered", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], false, []]
+ench.log:QA start ["ench", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+ench.log:QA bag true
+ench.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+ench.log:QA enchant [true, false, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007", "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } }]]]
+ench.log:QA save true
+ench.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007", "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 3.0, "element": "", "from": ["knife", "antler", "knife"] } }]]]
+ench.log:QA fail true
+ench.log:QA end ["picked", "selected", [["waiting", 3], "run-1a27a06f5a1-7acff29b#000009", "bloodbone_spike", { "basis": 150, "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 3.0, "element": "", "from": ["knife", "antler", "knife"] } }, 0], []]
+ench.log:QA next ["placed", [["active", 2], "run-1a27a06f5a1-7acff29b#000009", "bloodbone_spike", { "basis": 150, "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 3.0, "element": "", "from": ["knife", "antler", "knife"] } }, 0], true, [[10, &"bloodbone_spike", true, false, false, { "basis": 150, "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 3.0, "element": "", "from": ["knife", "antler", "knife"] }, "p06_pack": "run-1a27a06f5a1-7acff29b#000009" }]]]
+ench_safe.log:QA start ["ench_safe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+ench_safe.log:QA bag true
+ench_safe.log:QA take [true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+ench_safe.log:QA enchant [true, false, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007", "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } }]]]
+ench_safe.log:QA remote [&"bloodbone_spike", "", "", [[9, &"bloodbone_spike", false, false, true, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007", "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0, "effect": "bone", "target": "default", "tier": 1, "magnitude": 3, "element": "", "from": ["knife", "antler", "knife"] } }]]]
+ench_safe.log:QA save true
+ench_safe.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[9, &"bloodbone_spike", false, false, true, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007", "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 3.0, "element": "", "from": ["knife", "antler", "knife"] } }]]]
+ench_safe.log:QA fail true
+ench_safe.log:QA end ["picked", "none", [["recovered", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[3, &"bloodbone_spike", { "enchant": { "trigger": "metal", "direction": "weapon", "rate": 0.0, "effect": "bone", "target": "default", "tier": 1.0, "magnitude": 3.0, "element": "", "from": ["knife", "antler", "knife"] } }]]]
+ench_safe.log:QA next ["closed", [["recovered", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], false, []]

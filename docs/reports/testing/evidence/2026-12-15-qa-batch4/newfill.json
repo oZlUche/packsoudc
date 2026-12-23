@@ -1,0 +1,36 @@
+{
+	"checks": 358,
+	"elapsed_ms": 10855,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 282,
+			"methods": {
+				"run_catalog": 127,
+				"run_commit": 23,
+				"run_config": 13,
+				"run_kinds": 19,
+				"run_process_session": 10,
+				"run_quote": 14,
+				"run_reject": 31,
+				"run_save_fail": 12,
+				"run_source": 13,
+				"run_stale_other_item": 12,
+				"run_stale_text": 8
+			},
+			"path": "res://tests/run/test_p05_fill.gd",
+			"usec": 4408867
+		},
+		{
+			"checks": 76,
+			"methods": {
+				"frame_fill_fit": 36,
+				"frame_fill_flow": 40
+			},
+			"path": "res://tests/ui/test_p05_fill_ui.gd",
+			"usec": 3909010
+		}
+	]
+}

@@ -1,0 +1,330 @@
+===== x30/endqa.gd
+extends SceneTree
+class Watch extends MetaState:
+	var hits=0
+	func absorb(res:RunResult,pct:int=0,insight:bool=true)->Dictionary:
+		hits+=1
+		return super.absorb(res,pct,insight)
+const EC := preload("res://tests/run/test_event_constructs.gd")
+const E := preload("res://tests/run/test_erosion.gd")
+
+
+static func _content() -> TestSupport.Content:
+	return TestSupport.load_content("free_mode", ["events", "node_rules", "difficulties"])
+
+
+static func _money(n: int) -> ChangeMoney:
+	var o := ChangeMoney.new()
+	o.amount = n
+	return o
+
+
+static func _spend(n: int) -> SpendVitality:
+	var o := SpendVitality.new()
+	o.amount = n
+	return o
+
+
+static func _rest(n: int) -> RestoreVitality:
+	var o := RestoreVitality.new()
+	o.amount = n
+	return o
+
+
+static func _wait(n: int) -> PassTime:
+	var o := PassTime.new()
+	o.actions = n
+	return o
+
+
+static func _afford(n: int) -> CanAfford:
+	var c := CanAfford.new()
+	c.amount = n
+	return c
+
+
+## 一局：出生点旁的事件点挂上 [param eid]（[param defs] 合成的也放进去），走过去。返回 run（挂起着），没找到返回 null
+static func _at(c: TestSupport.Content, eid: StringName, defs: Dictionary = {}, diff: DifficultyDef = null) -> RunState:
+	for seed_ in range(1, 80):
+		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [&"bag_leather", &"shortsword", &"knife"] as Array[StringName],
+			{}, [] as Array[StringName], null, [], diff)
+		if s == null:
+			continue
+		for entry in s.map.entry_ids:
+			for nid in s.map.neighbors(entry):
+				if s.map.get_node(nid).type != &"event":
+					continue
+				s.player_baseline = CombatantBaseline.with_hp(10000.0)
+				s.event_defs = c.events.duplicate()
+				for id in defs:
+					s.event_defs[id] = defs[id]
+				s.events.event_defs = s.event_defs
+				s.pick_spawn(entry)
+				s.map.get_node(nid).content["event"] = String(eid)
+				if s.step_to(nid) and String(s.events.pending.get("event", "")) == String(eid):
+					return s
+				break
+	return null
+
+
+static func _synth(c: TestSupport.Content, outcomes: Array, requires: Array = [], diff: DifficultyDef = null) -> RunState:
+	var outs: Array[EventOutcome] = []
+	for o in outcomes:
+		outs.append(o)
+	var reqs: Array[EventCondition] = []
+	for q in requires:
+		reqs.append(q)
+	var def := EC._event(&"mod336_probe", [["做", outs, reqs], ["走"]])
+	return _at(c, &"mod336_probe", {&"mod336_probe": def}, diff)
+
+
+
+const H := preload("res://tests/run/test_hunters.gd")
+
+
+## 一局：只开猎手（[param count] 只同一定义），定义副本按 [param tweak] 改；[param bonus] = 难度上挂的 FleeBonus（可后改 amount）
+static func _run(c: TestSupport.Content, tweak: Dictionary, count := 1, bonus: FleeBonus = null) -> Dictionary:
+	var base := H._first_def(c)
+	var defs := H._copy_defs(c.hunter_defs)
+	var def: HunterDef = defs[base.id]
+	for k in tweak:
+		def.set(k, tweak[k])
+	var diff := H._difficulty([base.id] as Array[StringName], count)
+	if bonus != null:
+		diff.effects.append(bonus)
+	var s := H._start(c, defs, diff)
+	if s == null:
+		return {}
+	s.events.offer_ransom = false     # 只核普通逃跑：不求饶
+	H._step_once(s)
+	return {"run": s, "def": def, "defs": defs, "diff": diff}
+
+
+## 让第 [param k] 只猎手贴到玩家脚下、挂上遭遇
+static func _meet(s: RunState, k := 0) -> Hunter:
+	s.events.pending = {}
+	s.close_sessions()
+	var h: Hunter = s.hunters.alive()[k]
+	h.node_id = s.travel.current_id
+	s.poke_hunters()
+	return h
+
+
+
+func _initialize():call_deferred("probe")
+func check(s:RunState,i):
+	var meta=Watch.new(GameFlow.load_meta_rules())
+	var f=GameFlow.new(s.items,s.enemies,s.sets,meta)
+	f.run=s
+	f.meta_path="user://qa"+str(i)+".json"
+	var reasons=[]
+	var phases=[]
+	s.events.defeated.connect(func(r):reasons.append(r))
+	s.phase_changed.connect(func(p,r):phases.append([p,r]))
+	var ok=f.choose_event(i)
+	print("choice=",ok," seed=",s.run_seed," signals=",reasons," phases=",phases," end=",s.end_reason," hp=",s.vitality.current," result=",f.result!=null," absorb=",meta.hits," receipts=",meta.settled_runs.size())
+	if s.is_over():
+		f._flush()
+		print("again=",meta.hits," receipts=",meta.settled_runs.size())
+func probe():
+	var ero=ErodeSpendVitality.new()
+	ero.amount=99
+	check(_synth(_content(),[_wait(30)],[],E._difficulty(3,1,0,[ero])),0)
+	var c=TestSupport.load_content("free_mode",["hunter_defs"])
+	var s=_run(c,{"flee_chance":0.000001,"flee_fail_vitality":3}).run
+	_meet(s)
+	s.vitality.current=1
+	check(s,1)
+	var bonus=FleeBonus.new()
+	var z=_run(c,{"flee_chance":0.5,"flee_cooldown":1},1,bonus).run
+	_meet(z)
+	print("first=",z.events.pending_event().options[1].label)
+	bonus.amount=0.3
+	var h=_meet(z)
+	print("again=",z.events.pending_event().options[1].label," chance=",0.5+z.buff_context().flee_bonus)
+	var rng=z.hunters.rng()
+	var clone=RandomNumberGenerator.new()
+	clone.state=rng.state
+	for j in 100:
+		var state=clone.state
+		var roll=clone.randf()
+		if roll>0.5 and roll<0.8:
+			rng.state=state
+			print("forced state=",state," roll=",roll," choose=",z.events.choose(1)," cooldown=",h.cooldown)
+			break
+	quit()
+===== x30/bonusqa.gd
+extends SceneTree
+class Watch extends MetaState:
+	var hits=0
+	func absorb(res:RunResult,pct:int=0,insight:bool=true)->Dictionary:
+		hits+=1
+		return super.absorb(res,pct,insight)
+const EC := preload("res://tests/run/test_event_constructs.gd")
+const E := preload("res://tests/run/test_erosion.gd")
+
+
+static func _content() -> TestSupport.Content:
+	return TestSupport.load_content("free_mode", ["events", "node_rules", "difficulties"])
+
+
+static func _money(n: int) -> ChangeMoney:
+	var o := ChangeMoney.new()
+	o.amount = n
+	return o
+
+
+static func _spend(n: int) -> SpendVitality:
+	var o := SpendVitality.new()
+	o.amount = n
+	return o
+
+
+static func _rest(n: int) -> RestoreVitality:
+	var o := RestoreVitality.new()
+	o.amount = n
+	return o
+
+
+static func _wait(n: int) -> PassTime:
+	var o := PassTime.new()
+	o.actions = n
+	return o
+
+
+static func _afford(n: int) -> CanAfford:
+	var c := CanAfford.new()
+	c.amount = n
+	return c
+
+
+## 一局：出生点旁的事件点挂上 [param eid]（[param defs] 合成的也放进去），走过去。返回 run（挂起着），没找到返回 null
+static func _at(c: TestSupport.Content, eid: StringName, defs: Dictionary = {}, diff: DifficultyDef = null) -> RunState:
+	for seed_ in range(1, 80):
+		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, [&"bag_leather", &"shortsword", &"knife"] as Array[StringName],
+			{}, [] as Array[StringName], null, [], diff)
+		if s == null:
+			continue
+		for entry in s.map.entry_ids:
+			for nid in s.map.neighbors(entry):
+				if s.map.get_node(nid).type != &"event":
+					continue
+				s.player_baseline = CombatantBaseline.with_hp(10000.0)
+				s.event_defs = c.events.duplicate()
+				for id in defs:
+					s.event_defs[id] = defs[id]
+				s.events.event_defs = s.event_defs
+				s.pick_spawn(entry)
+				s.map.get_node(nid).content["event"] = String(eid)
+				if s.step_to(nid) and String(s.events.pending.get("event", "")) == String(eid):
+					return s
+				break
+	return null
+
+
+static func _synth(c: TestSupport.Content, outcomes: Array, requires: Array = [], diff: DifficultyDef = null) -> RunState:
+	var outs: Array[EventOutcome] = []
+	for o in outcomes:
+		outs.append(o)
+	var reqs: Array[EventCondition] = []
+	for q in requires:
+		reqs.append(q)
+	var def := EC._event(&"mod336_probe", [["做", outs, reqs], ["走"]])
+	return _at(c, &"mod336_probe", {&"mod336_probe": def}, diff)
+
+
+
+const H := preload("res://tests/run/test_hunters.gd")
+
+
+## 一局：只开猎手（[param count] 只同一定义），定义副本按 [param tweak] 改；[param bonus] = 难度上挂的 FleeBonus（可后改 amount）
+static func _run(c: TestSupport.Content, tweak: Dictionary, count := 1, bonus: FleeBonus = null) -> Dictionary:
+	var base := H._first_def(c)
+	var defs := H._copy_defs(c.hunter_defs)
+	var def: HunterDef = defs[base.id]
+	for k in tweak:
+		def.set(k, tweak[k])
+	var diff := H._difficulty([base.id] as Array[StringName], count)
+	if bonus != null:
+		diff.effects.append(bonus)
+	var s := H._start(c, defs, diff)
+	if s == null:
+		return {}
+	s.events.offer_ransom = false     # 只核普通逃跑：不求饶
+	H._step_once(s)
+	return {"run": s, "def": def, "defs": defs, "diff": diff}
+
+
+## 让第 [param k] 只猎手贴到玩家脚下、挂上遭遇
+static func _meet(s: RunState, k := 0) -> Hunter:
+	s.events.pending = {}
+	s.close_sessions()
+	var h: Hunter = s.hunters.alive()[k]
+	h.node_id = s.travel.current_id
+	s.poke_hunters()
+	return h
+
+
+
+func _initialize():call_deferred("probe")
+func check(s:RunState,i):
+	var meta=Watch.new(GameFlow.load_meta_rules())
+	var f=GameFlow.new(s.items,s.enemies,s.sets,meta)
+	f.run=s
+	f.meta_path="user://qa"+str(i)+".json"
+	var reasons=[]
+	var phases=[]
+	s.events.defeated.connect(func(r):reasons.append(r))
+	s.phase_changed.connect(func(p,r):phases.append([p,r]))
+	var ok=f.choose_event(i)
+	print("choice=",ok," seed=",s.run_seed," signals=",reasons," phases=",phases," end=",s.end_reason," hp=",s.vitality.current," result=",f.result!=null," absorb=",meta.hits," receipts=",meta.settled_runs.size())
+	if s.is_over():
+		f._flush()
+		print("again=",meta.hits," receipts=",meta.settled_runs.size())
+func probe():
+	var c=TestSupport.load_content("free_mode",["hunter_defs"])
+	var bonus=FleeBonus.new()
+	bonus.amount=0.0
+	var z=_run(c,{"flee_chance":0.5,"flee_cooldown":1},1,bonus).run
+	_meet(z)
+	print("first=",z.events.pending_event().options[1].label)
+	bonus.amount=0.3
+	var h=_meet(z)
+	print("again=",z.events.pending_event().options[1].label," chance=",0.5+z.buff_context().flee_bonus)
+	var rng=z.hunters.rng()
+	var clone=RandomNumberGenerator.new()
+	clone.state=rng.state
+	for j in 100:
+		var state=clone.state
+		var roll=clone.randf()
+		if roll>0.71 and roll<0.8:
+			rng.state=state
+			print("forced state=",state," roll=",roll," choose=",z.events.choose(1)," cooldown=",h.cooldown)
+			break
+	quit()
+===== endqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+choice=true seed=1 signals=[&"erosion", &"vitality_depleted"] phases=[[2, &"erosion"]] end=erosion hp=0 result=true absorb=1 receipts=1
+again=1 receipts=1
+choice=true seed=1 signals=[&"hunter", &"vitality_depleted"] phases=[[2, &"hunter"]] end=hunter hp=0 result=true absorb=1 receipts=1
+again=1 receipts=1
+first=逃跑（70%）
+again=逃跑（70%） chance=0.8
+forced state=5050173056887805460 roll=0.65340799093246 choose=true cooldown=1
+WARNING: 15040 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4253 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== bonusqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+first=逃跑（50%）
+again=逃跑（50%） chance=0.8
+forced state=-3027314748501479056 roll=0.72808587551117 choose=true cooldown=1
+WARNING: 9157 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3856 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

@@ -1,0 +1,122 @@
+## 场景流（M6-1，架构文档 8 节）：开局装备走管线、结算与局外、状态机的屏序列、导演真的换屏。
+## 期望从数据推：装备清单里有几个包、棋盘上就有几个包；结算的价值是棋盘上每件 ItemValue 之和。
+extends RefCounted
+
+const GAME := "res://ui/game/game.tscn"
+## 与 Support.paths("flow") 是同一组路径（flow / cleanup 按前缀算）
+const SAVE := "user://test_flow_run.json"
+const META := "user://test_flow_meta.json"
+const Support := preload("res://tests/run/flow_support.gd")
+
+
+static func _content() -> TestSupport.Content:
+	return TestSupport.load_content("free_mode", ["loadouts"])
+
+
+static func _loadout(c: TestSupport.Content, id: StringName) -> LoadoutDef:
+	for l in c.loadouts:
+		if l.id == id:
+			return l
+	return c.loadouts[0] if not c.loadouts.is_empty() else null
+
+
+## 找一个种子：某个出生点旁边就有某类型的点。返回 {seed, entry, next}，找不到空字典
+static func _seed_with(c: TestSupport.Content, type: StringName, kit: Array[StringName] = [] as Array[StringName]) -> Dictionary:
+	for seed_ in range(1, 80):
+		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, kit)
+		if s == null:
+			continue
+		for entry in s.map.entry_ids:
+			for nid in s.map.neighbors(entry):
+				if s.map.get_node(nid).type == type:
+					return {"seed": seed_, "entry": entry, "next": nid}
+	return {}
+
+
+## 388：同上，但要第一场能打赢（开局屏默认第一位角色、带上这套装备）—— 战斗拉长以后第一个有战斗的种子不一定赢，
+## 后面还要接着走的流程测试用这个
+static func _seed_with_win(c: TestSupport.Content, kit: Array[StringName] = [] as Array[StringName]) -> Dictionary:
+	var chars := GameFlow.load_characters()
+	var ch: CharacterDef = chars[0] if not chars.is_empty() else null
+	for seed_ in range(1, 200):
+		var s := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, kit, {}, [] as Array[StringName], ch)
+		if s == null:
+			continue
+		for entry in s.map.entry_ids:
+			for nid in s.map.neighbors(entry):
+				var node := s.map.get_node(nid)
+				if node.type == &"battle":
+					var probe := RunState.start(c.chapter, seed_, c.items, c.enemies, c.sets, kit, {}, [] as Array[StringName], ch)
+					var pn := probe.map.get_node(nid)
+					if probe.events.fight_content(pn, &"battle", pn.content):
+						return {"seed": seed_, "entry": entry, "next": nid}
+	return {}
+
+
+## 把叠层都看完：战斗 / 事件 / 休息按继续，战利品全拿，搜索与商店离开。返回看过的屏
+static func frame_director(t: TestCase, root: Window) -> void:
+	t.begin("导演 · 真的换屏：主菜单 → 开局 → 地图 → 战斗叠层 → 地图；存档回主菜单再继续")
+
+	var c := _content()
+	var kit := _loadout(c, &"standard")
+	var found := _seed_with_win(c, kit.items)
+	var game = load(GAME).instantiate()
+	game.save_path = SAVE
+	game.meta_path = META
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	t.not_null(flow, "导演持有 flow")
+	t.check(game.base() != null and game.base().screen == GameFlow.Screen.MAIN_MENU, "开在主菜单")
+	t.is_null(game.overlay(), "没有叠层")
+	t.check(flow.chapters.size() >= 1 and flow.loadouts.size() >= 2, "装回了章节与开局装备")
+
+	# 083：这些测试要的是第一章（环形图）；序章通关才列它 —— 先把章节许诺的解锁都给上，再挑第一章
+	for gch in flow.chapters:
+		if gch.grants_unlock != &"":
+			flow.meta.grant_unlock(gch.grants_unlock)
+	flow.new_run()
+	var setup = game.base()
+	for gi in setup._chapters.size():
+		if setup._chapters[gi].id == &"free_mode":
+			setup.choose_chapter(gi)
+	t.eq(setup.screen, GameFlow.Screen.SETUP, "→ 开局屏")
+	if found.is_empty():
+		t.check(false, "找不到种子")
+		game.queue_free()
+		return
+	setup.choose_scale(&"")     # 180：种子是按章节默认配置找的（开局屏默认第一档规模）
+	setup.set_run_seed(int(found["seed"]))
+	# 067：开局屏按角色开（初始包 + 从仓库拖），不再挑装备；新的局外把第一套发进了仓库，全带上。地图只看种子，不看带了什么
+	for inst in flow.meta.warehouse.items().duplicate():
+		setup.carry_in((inst as ItemInstance).uid)
+	t.check(setup.carried().size() > 0, "从仓库带上了第一套")
+	t.check(Support.depart(setup), "出发")
+	var map = game.base()
+	t.eq(map.screen, GameFlow.Screen.MAP, "→ 地图")
+	t.check(map.pick_spawn(int(found["entry"])), "挑出生点")
+	map.toggle_bag()
+	t.check(map.bag_open(), "背包叠在地图上")
+	map.toggle_bag()
+	t.check(not map.bag_open(), "收起了")
+	var initial:=ItemInstance._next_uid
+	print("route ",found," initial=",initial)
+	for i in 2:
+		t.check(map.step(int(found["next"])),"step")
+		var pre=game.overlay()
+		t.eq(flow.screen, GameFlow.Screen.PREBATTLE,"pre")
+		var ids=pre.enemy_view().inventory.items().map(func(v):return v.uid)
+		t.check(not ids.is_empty() and ids.all(func(x):return ItemInstance.is_preview_uid(x)),"only preview")
+		for j in 3:
+			pre._refresh()
+		print("open ",i," ids=",ids," next=",ItemInstance._next_uid)
+		t.eq(ItemInstance._next_uid,initial,"open/refresh")
+		if i==0:
+			print("retreat ",pre.retreat()," next=",ItemInstance._next_uid)
+			t.eq(flow.screen, GameFlow.Screen.MAP,"return")
+			t.eq(ItemInstance._next_uid,initial,"return uid")
+		else:
+			t.check(pre.start_battle(),"fight")
+			print("fight ",flow.screen," next=",ItemInstance._next_uid)
+			t.check(ItemInstance._next_uid>initial,"formal")
+	game.queue_free()
+	Support.cleanup("flow")

@@ -54,6 +54,8 @@ func _known(recipe_id: StringName, output: StringName) -> int:
 
 ## 312：这两件实际合成什么（[method FusionResolve.resolve]，带上这一局的道具库、神表、当前信仰）；没配方 = 空
 func resolve(a: ItemDef, b: ItemDef) -> Dictionary:
+	if paused:
+		return {}
 	if _run == null:
 		return {}
 	var faiths: Array = _run.faith_defs.keys()
@@ -63,8 +65,12 @@ func resolve(a: ItemDef, b: ItemDef) -> Dictionary:
 
 ## 314：[param a]（手上那件）和 [param b]（被压那件）能不能合 —— 有配方、数据对（禁忌待办也算：照样标、弹窗说一句）、两件都吃得掉
 func partner_ok(a: ItemInstance, b: ItemInstance) -> bool:
+	if paused:
+		return false
 	if a == null or b == null or a == b or a.def == null or b.def == null or _run == null:
 		return false
+	if a.state.has("bundle_members") or b.state.has("bundle_members"):
+		return false # 先拆摞，避免把整摞当单件消耗。
 	if a.def.is_commission() or b.def.is_commission():     # 336：委托物不参与合成
 		return false
 	if not Fusion.spendable(_run.board, a) or not Fusion.spendable(_run.board, b):
@@ -135,7 +141,8 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	var names := [Names.of(a.def), Names.of(b.def), Names.of(out_def)]
 	var out := ItemInstance.create(out_def, b.rotation)
 	carry_basis(out, [a, b])     # 319：成品接着两件的本金
-	ItemErosion.carry(out, [a, b])     # 320 A9：成品继承最高的侵蚀层数（确认窗写明；满了合完就损毁）
+	if not ItemErosion.retired(_run):
+		ItemErosion.carry(out, [a, b])
 	var where := ""
 	if b_home == _run.board:
 		where = "board" if _land_on_board(a, a_home, b, out) else ""
@@ -148,8 +155,11 @@ func fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_home:
 	if where == "":
 		failed["reason"] = "no_room"
 		return failed
+	_run.record_source(a, "found")
+	_run.record_source(b, "found")
+	_run.record_source(out, "craft", [a.uid, b.uid])
 	var lines: Array = [UiText.t("craft.done") % names]
-	if ItemErosion.is_full(out):
+	if not ItemErosion.retired(_run) and ItemErosion.is_full(out):
 		var home: ItemContainer = _run.board
 		if where != "board":
 			home = _run.storage

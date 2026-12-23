@@ -26,8 +26,6 @@ signal hop_done
 signal settled
 
 const NODE_RADIUS := 21.0     # 155：13 → 16，图标放大（作者：图案再大一点），外圈与命中都跟着它；作者 2026-11-22：地图整体放大，16 → 21
-## 155：图标的边长 = 节点半径 × 它（圆里留一圈边）
-const ICON_SCALE := 1.6
 const SLOT_RADIUS := 5.0
 const EDGE_PICK := 6.0
 ## 作者 2026-11-22：地图整体放大，连线 1.5 → 2.4（路线 ×2、加粗 ×4）
@@ -123,10 +121,43 @@ var hunters: Array = []:
 	set(v):
 		hunters = v
 		queue_redraw()
+## P06-4 r2：地图协会的遗失包裹线索（[method P06ParcelTrip.clue]）：空 = 不画；survey = 一片大致范围（不点名哪个点）；
+## case = 那个点上一圈准确标记加纸签（[member parcel_tag]）
+var parcel_clue: Dictionary = {}:
+	set(v):
+		parcel_clue = v
+		queue_redraw()
+var parcel_tag: String = ""
+const PARCEL_INK := Color("b07a1c")
 ## 092：倒计时过半关闭的撤离点：{"id", "closed": bool, "left": 还剩几步关, "at": 倒计时剩几时关}；空 = 没有
 var closing: Dictionary = {}:
 	set(v):
 		closing = v
+		queue_redraw()
+## Q115 沙漏校时台：{"id": 点 id, "used": 已校时}
+var hourglass_station: Dictionary = {}:
+	set(v):
+		hourglass_station = v
+		queue_redraw()
+## Q115 废墟铆钉架：{"id": 点 id, "used": 已卸扣, "label": 实值说明}
+var guardian_rack: Dictionary = {}:
+	set(v):
+		guardian_rack = v
+		queue_redraw()
+## Q115 大钟排汽点：{"id": 点 id, "used": 已排汽, "label": 说明}
+var clock_vent_station: Dictionary = {}:
+	set(v):
+		clock_vent_station = v
+		queue_redraw()
+var store_labels := {}:
+	set(v):
+		if store_labels != v:
+			store_labels = v
+			queue_redraw()
+
+var magus_lamp: Dictionary = {}:
+	set(v):
+		magus_lamp = v
 		queue_redraw()
 var reachable: Dictionary = {}:
 	set(v):
@@ -770,6 +801,11 @@ func _draw() -> void:
 				continue     # 传送点的虚线自己定色，长全了再画
 			MapLayout.draw_portal(self, pos[e.from_id], pos[e.to_id], width)     # 传送点（8-1）：虚线紫，哪种布局都一样
 		else:
+			# 石道两侧留深色细边。传送线、路线强调色不参与铺底。
+			if not route_of_edge.has(key):
+				_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], Color(color, 0.82 * f), width + 1.6, rect)
+				color = Color("f5d399" if _skin_light else "967655", 0.94 * f)
+				width = 1.5
 			_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], color, width, rect)
 
 	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
@@ -779,6 +815,8 @@ func _draw() -> void:
 		if f > 0.0:
 			_draw_junction(clique, pos, route_of_edge, f)
 
+	if race_run != null:
+		preload("res://ui/game/supply_race_view.gd").arrows(self,race_run.get_ref(),pos)
 	var guards := guard_pairs()
 	for pair in guards:     # 360 A12（报告 385 第三节）：守卫到首领一条直的红虚线，不沿路走
 		var gid := int(pair[0])
@@ -799,6 +837,8 @@ func _draw() -> void:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:
 			_draw_hunter(to_screen(pos[hid]), String((mark as Dictionary).get("label", "")))
+	if not parcel_clue.is_empty():
+		_draw_parcel_clue(pos, grow)
 	var flag_k := guard_flag_scale() if not guards.is_empty() else 1.0
 	for pair in guards:     # 守卫点、首领点插同一面旗（旗杆脚在节点圆的右上沿）
 		for k in 2:
@@ -810,6 +850,19 @@ func _draw() -> void:
 	if not erosion.is_empty() and grow.is_empty():
 		_draw_erosion(pos, rect)
 	_draw_player_layer(pos, grow, rect)
+	if grow.is_empty():
+		_draw_guide(pos, rect)
+		for id in star_forecast:
+			if not pos.has(id):
+				continue
+			var kinds: Array = star_forecast[id]
+			var start := Vector2(NODE_RADIUS, -NODE_RADIUS - 16) if kinds.size() == 1 else Vector2(-11 * kinds.size(), NODE_RADIUS + 7)
+			for i in kinds.size():
+				var icon := MapNodeStyle.icon(kinds[i])
+				if icon != null:
+					var point := to_screen(pos[id]) + start + Vector2(i * 22, 0)
+					draw_circle(point + Vector2(10, 10), 11, Color("182230"))
+					draw_texture_rect(icon, Rect2(point, Vector2(20, 20)), false)
 	for q in _tag_queue:
 		_draw_tag(String(q[0]), q[1], _node_tags, q[2])
 	if spawn_mask:
@@ -946,7 +999,8 @@ func _draw_junction(clique: Array, pos: Dictionary, route_of_edge: Dictionary, f
 			draw_line(center_, pos[int(id)], Color(MapNodeStyle.route_color(route), 0.85 * fade), EDGE_W * 2.0, true)
 		else:
 			var c := _ink(UiPalette.DIM).darkened(0.25)
-			draw_line(center_, pos[int(id)], Color(c, c.a * fade), EDGE_W, true)
+			draw_line(center_, pos[int(id)], Color(c, 0.82 * fade), EDGE_W + 1.6, true)
+			draw_line(center_, pos[int(id)], Color("f5d399" if _skin_light else "967655", 0.94 * fade), 1.5, true)
 	var dot := _ink(UiPalette.DIM)
 	draw_circle(center_, EDGE_W * 2.0, Color(dot, dot.a * fade))
 
@@ -1014,7 +1068,100 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 		_tag_queue.append([label, p + Vector2(0.0, -NODE_RADIUS - 8.0 - TAG_H * 0.5), UiPalette.HP.darkened(0.2)])
 
 
+var library: Dictionary = {}
+var guide_path: Array[int] = []
+var star_forecast: Dictionary = {}
+var race_run: WeakRef
+var caravan_clock: ActionClock
+
+
+func caravan_label(n: MapNode) -> String:
+	if caravan_clock == null or not n.content.has("caravan_until") or not CaravanStop.ordinary(n):
+		return ""
+	var left := CaravanStop.time_left(n, caravan_clock)
+	return UiText.pick({"zh":"商队 · 剩 %d 步", "en":"Caravan · %d steps left"}) % left if left > 0 else ""
+
+
+func eve_label(n: MapNode) -> String:
+	var left := DisasterEve.remaining(n, caravan_clock)
+	if left <= 0 or spawn_mask or n.erosion_band <= int(erosion.get("eroded", -1)):
+		return ""
+	var names: Dictionary = DisasterEve.MATERIALS.get(n.content.eve.get("item"), {})
+	if names.is_empty():
+		return ""
+	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 步", "en":"Disaster Eve · Win %s · %d steps left"}) % [UiText.pick(names), left]
+## P06-4 r2：调查 = 以偏开的一点为圆心画一片淡圈（落点在圈里、不在圆心）；结案 = 落点一圈加纸签
+func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
+	var nid := int(parcel_clue.get("node", -1))
+	if not pos.has(nid) or float(grow.get(nid, 1.0)) < 1.0:
+		return
+	var p := to_screen(pos[nid])
+	if String(parcel_clue.get("level", "")) == P06ParcelTrip.CLUE_CASE:
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 32, PARCEL_INK, 3.0, true)
+		if parcel_tag != "":
+			_tag_queue.append([parcel_tag, p + Vector2(0.0, NODE_RADIUS + 12.0 + TAG_H * 0.5), PARCEL_INK])
+		return
+	var gap := 0.0
+	var count := 0
+	for o in graph.neighbors(nid):
+		if pos.has(o):
+			gap += (pos[o] as Vector2).distance_to(pos[nid])
+			count += 1
+	gap = (gap / count if count > 0 else 80.0) * zoom
+	var r := maxf(gap * 1.5, NODE_RADIUS * 4.0)
+	var turn := float(absi(hash("%d|%d" % [nid, graph.node_ids().size()])) % 3600) / 3600.0 * TAU     # 只看图，不碰局内随机数
+	var c := p + Vector2.from_angle(turn) * r * 0.55
+	draw_circle(c, r, Color(PARCEL_INK, 0.16))
+	for i in 24:     # 虚线圈：一片范围，不是一个点
+		draw_arc(c, r, TAU * i / 24.0, TAU * (i + 0.6) / 24.0, 6, PARCEL_INK, 2.5, true)
+
+
 func _draw_node(n: MapNode, p: Vector2) -> void:
+	var mark := preload("res://ui/game/inverted_library_view.gd").label(library, n.id)
+	if race_run != null and mark == "":
+		mark = preload("res://ui/game/supply_race_view.gd").label(race_run.get_ref(),n.id)
+	if mark != "":
+		_tag_queue.append([mark, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), Color("493681")])
+	var eve := eve_label(n)
+	if eve != "":
+		_tag_queue.append([eve, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.GOOD.darkened(0.55)])
+	var caravan := caravan_label(n)
+	if caravan != "":
+		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if not hourglass_station.is_empty() and int(hourglass_station.get("id", -1)) == n.id:
+		var station_used := bool(hourglass_station.get("used", false))
+		var station_text := String(hourglass_station.get("label", ""))
+		if station_text == "":
+			station_text = UiText.pick({"zh":"已校时 · 开场反摆", "en":"Set · opens reversed"}) if station_used else UiText.pick({"zh":"校时台", "en":"Hourglass Station"})
+		var station_color := UiPalette.GOOD.darkened(0.28) if station_used else UiPalette.GOOD
+		_tag_queue.append([station_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), station_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if station_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(station_color, 0.55 if station_used else 0.9), 2.0, true)
+	if not guardian_rack.is_empty() and int(guardian_rack.get("id", -1)) == n.id:
+		var rack_used: bool = bool(guardian_rack.get("used", false))
+		var rack_text: String = String(guardian_rack.get("label", ""))
+		if rack_text == "":
+			rack_text = UiText.pick({"zh": "已卸扣 · 补甲改在第 10 秒", "en": "Unlatched · armor at second 10"}) if rack_used else UiText.pick({"zh": "卸扣点", "en": "Guardian Rack"})
+		var rack_color: Color = UiPalette.STAMINA.darkened(0.28) if rack_used else UiPalette.STAMINA
+		_tag_queue.append([rack_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), rack_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if rack_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(rack_color, 0.55 if rack_used else 0.9), 2.0, true)
+	if not clock_vent_station.is_empty() and int(clock_vent_station.get("id", -1)) == n.id:
+		var vent_used: bool = bool(clock_vent_station.get("used", false))
+		var vent_text: String = String(clock_vent_station.get("label", ""))
+		if vent_text == "":
+			vent_text = UiText.pick({"zh": "已排汽", "en": "Vented"}) if vent_used else UiText.pick({"zh": "排汽点", "en": "Vent point"})
+		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
+		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
+	if store_labels.has(n.id):
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
+	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
+		var vent_used: bool = bool(magus_lamp.get("used", false))
+		var vent_text: String = String(magus_lamp.get("label", ""))
+		if vent_text == "":
+			vent_text = UiText.pick({"zh": "已改接", "en": "Patched"}) if vent_used else UiText.pick({"zh": "失明灯架", "en": "Lamp"})
+		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
+		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
+		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type
@@ -1026,8 +1173,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if n.is_visited() and n.type != &"core":
 		var grey := color.get_luminance()
 		color = Color(grey, grey, grey).lerp(_ink(UiPalette.DIM), 0.5)
-	draw_circle(p, NODE_RADIUS, color.darkened(0.55))
-	draw_arc(p, NODE_RADIUS, 0.0, TAU, 32, color, 2.0, true)
+	var tex := MapNodeStyle.icon(key)
+	MapNodeStyle.draw_seal(self, p, NODE_RADIUS, color, tex)
 	if graph.entry_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.GOOD, 2.0, true)
 	if graph.goal_ids.has(n.id):
@@ -1037,12 +1184,7 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, Color(_ink(UiPalette.FG), 0.35), 1.0, true)
-	# 155：有图标画图标（白线稿按节点色着色，圆底是同色压暗的深色，图标不会融进去）；没图退回写字
-	var tex := MapNodeStyle.icon(key)
-	if tex != null:
-		var side := NODE_RADIUS * ICON_SCALE
-		draw_texture_rect(tex, Rect2(p - Vector2(side, side) * 0.5, Vector2(side, side)), false, color)
-	else:
+	if tex == null:
 		var glyph: String = style["glyph"]
 		var w := _font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string(_font, p + Vector2(-w / 2.0, 5.5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
@@ -1509,3 +1651,36 @@ static func _trim(pts: PackedVector2Array, head: float, tail: float) -> PackedVe
 		return PackedVector2Array()
 	return _sub_line(pts, head, total - tail)
 #endregion
+
+
+## 跟随原路绘制，不改节点命中区或移动命令。
+func _draw_guide(pos: Dictionary, rect: Rect2) -> void:
+	if guide_path.size() < 2:
+		return
+	var next := guide_path[1]
+	var goal := guide_path[-1]
+	var hot := _hover_id == next or _hover_id == goal
+	var gold := Color("ffc858")
+	for i in range(1, guide_path.size()):
+		var a := guide_path[i - 1]
+		var b := guide_path[i]
+		if not pos.has(a) or not pos.has(b):
+			continue
+		var points := PackedVector2Array()
+		for q in trail_step_points(a, b, pos, rect):
+			points.append(to_screen(q))
+		var length := _length(points)
+		var d := NODE_RADIUS + 10.0
+		while d < length - NODE_RADIUS - 6.0:
+			draw_circle(_point_at(points, d), 3.0 if hot else 2.0, Color(gold, 1.0 if hot else 0.55))
+			d += 13.0
+		if i == 1 and length > 2 * NODE_RADIUS + 18.0:
+			var tip := _point_at(points, length - NODE_RADIUS - 6.0)
+			var dir := tip.direction_to(_point_at(points, length - NODE_RADIUS - 17.0))
+			draw_polyline(PackedVector2Array([tip + dir.rotated(0.55) * 11.0, tip, tip + dir.rotated(-0.55) * 11.0]), gold, 3.0, true)
+	if pos.has(next):
+		draw_arc(to_screen(pos[next]), NODE_RADIUS + 5.0, 0, TAU, 48, gold, 3.0, true)
+	if pos.has(goal):
+		var pole := to_screen(pos[goal]) + Vector2(-16, -39)
+		draw_line(pole, pole + Vector2.DOWN * 21, gold, 2.5, true)
+		draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(16, 5), pole + Vector2(0, 10)]), gold)

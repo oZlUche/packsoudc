@@ -1,0 +1,108 @@
+extends SceneTree
+const F=preload("res://tests/battle/test_effect_system.gd")
+var db=ItemDatabase.new()
+func _initialize():
+	print("defs ",db.load_dir())
+	for key in ["","bleed"]:
+		for neg in [false,true]:
+			gate(key,neg)
+	for id in ["magic_staff","ale"]:
+		for flag in [null,false,true]:
+			for seed_owned in [false,true]:
+				staff(id,flag,seed_owned,49)
+	for n in [-3,49.8]:
+		staff("magic_staff",true,false,n)
+	shop()
+	for id in ["fire_crystal_high","arrows","ale"]:
+		art(db.get_def(id))
+	var missing=ItemDef.new()
+	missing.id=&"missing_art"
+	missing.shape=ItemShape.from_ascii(["1"])
+	art(missing)
+	quit()
+func gate(key,neg):
+	var c={"type":"status_condition","buff_id":key,"negate":neg}
+	var rule={"trigger":{"type":"on_schedule"},"cadence":{"type":"cooldown","seconds":1.0},"costs":[{"type":"resource","amount":5.0},c],"effects":[{"type":"deal_damage","damage_stat":"","amount":9.0}]}
+	var raw={"id":"gate","display_name":"gate","shape":["1"],"combat":{"base_stats":{"max_stamina":20.0},"rules":[rule]}}
+	var report=ImportReport.new()
+	var ic=ContentImporter.Context.new()
+	var bleed=BuffDef.new()
+	bleed.id=&"bleed"
+	ic.register_buff(bleed)
+	var d=ContentImporter.import_item(raw,ic,report)
+	print("gate ",key," ",neg," ok ",report.ok()," ",report.to_text())
+	if d==null or not report.ok():return
+	var g=GridInventory.new()
+	g.try_add(ItemInstance.create(d))
+	var ctx=F._battle(BattleCompiler.compile(g),F._spec(100,[]),7)
+	var st=ctx.sides[0].resources
+	var old=st.current(&"stamina")
+	F._advance_to(ctx,1.1)
+	print(d.combat.rules[0].costs[1].describe()," paid ",StatMath.to_float(old-st.current(&"stamina"))," hp ",StatMath.to_int(ctx.sides[1].resources.current(&"hp")))
+func staff(id,flag,seed_owned,n):
+	var r=RunState.new()
+	r.board=GridInventory.new()
+	var state={"runs":n}
+	if flag!=null:state.run_in=flag
+	var a=ItemInstance.from_dict(JSON.parse_string(JSON.stringify({"uid":42,"def":id,"state":state})),db)
+	r.board.try_add(a)
+	if seed_owned:r._seed_owned()
+	var before=a.state.duplicate()
+	r.board.remove(a.uid)
+	var m=MetaState.new()
+	var ok=m._adopt(a)
+	var b=ItemInstance.from_dict(JSON.parse_string(JSON.stringify(a.to_dict())),db)
+	r.board.try_add(b)
+	for core in JimiePath.CORES.values():r.board.try_add(ItemInstance.create(db.get_def(core)))
+	print(id," ",flag," seed ",seed_owned," before ",before," adopted ",ok," after ",b.state," black ",JimiePath.has_black_staff(r)," craft ",JimiePath.sacrifice(r.board,null,db)," now ",r.board.items().map(func(i):return i.def.id))
+func shop():
+	for w in [8,9]:
+		var node=MapNode.new()
+		node.content["shop"]={"v":ShopSession.SAVE_VERSION,"board":{"size":[w,6],"blocked":[9],"items":[{"uid":10,"def":"ale","origin":[w-1,0]}]}}
+		var sess=ShopSession.new(node,null,db,null)
+		print("shop ",w," ",node.content.shop.board)
+func art(d):
+	var i=ItemInstance.create(d)
+	for v in [-1,0,null]:
+		if v==null:i.state.erase(WearProfile.CHARGES_KEY)
+		else:i.state[WearProfile.CHARGES_KEY]=v
+		var name=ItemPainter.variant_of(i)
+		var t=ItemPainter.art_of(d,60,name)
+		print(d.id," ",v," charges ",i.charges()," broken ",i.is_broken()," rarity ",i.rarity()," variant ",name," file ",ItemPainter.variant_file(d,name)," texture ",t.get_size() if t!=null else null)
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+defs 892
+gate  false ok false ✗ combat.rules[0].costs：「gate」不带武器标签却消耗耐力 —— 耐力只归武器
+gate  true ok false ✗ combat.rules[0].costs：「gate」不带武器标签却消耗耐力 —— 耐力只归武器
+gate bleed false ok false ✗ combat.rules[0].costs：「gate」不带武器标签却消耗耐力 —— 耐力只归武器
+gate bleed true ok false ✗ combat.rules[0].costs：「gate」不带武器标签却消耗耐力 —— 耐力只归武器
+magic_staff <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff <null> seed true before { "runs": 49.0, "run_in": true, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff false seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+magic_staff true seed true before { "run_in": true, "runs": 49.0, "basis": 36 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+ale <null> seed false before { "runs": 49.0 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale <null> seed true before { "runs": 49.0, "basis": 5 } adopted true after { "runs": 49.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale false seed false before { "run_in": false, "runs": 49.0 } adopted true after { "runs": 50.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale false seed true before { "run_in": false, "runs": 49.0, "basis": 5 } adopted true after { "runs": 50.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed false before { "run_in": true, "runs": 49.0 } adopted true after { "runs": 50.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+ale true seed true before { "run_in": true, "runs": 49.0, "basis": 5 } adopted true after { "runs": 50.0 } black false craft false now [&"ale", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff true seed false before { "run_in": true, "runs": -3.0 } adopted true after { "runs": 1.0 } black false craft false now [&"magic_staff", &"jimie_core_fire", &"jimie_core_ice", &"jimie_core_lightning", &"jimie_core_poison"]
+magic_staff true seed false before { "run_in": true, "runs": 49.8 } adopted true after { "runs": 50.0 } black true craft true now [&"jimie"]
+shop 8 { "id": 0, "size": [8, 6], "requires_bag": false, "blocked": [9], "items": [{ "uid": 10, "def": "ale", "rot": 0, "origin": [7, 0], "seq": 0, "state": {  } }], "place_seq": 0 }
+shop 9 { "id": 0, "size": [8, 6], "requires_bag": false, "blocked": [9], "items": [{ "uid": 10, "def": "ale", "rot": 0, "origin": [0, 0], "seq": 0, "state": {  } }], "place_seq": 0 }
+fire_crystal_high -1 charges -1 broken false rarity 4 variant c0 file  texture (120.0, 60.0)
+fire_crystal_high 0 charges 0 broken true rarity 2 variant c0 file  texture (120.0, 60.0)
+fire_crystal_high <null> charges 27 broken false rarity 4 variant  file  texture (120.0, 60.0)
+arrows -1 charges -1 broken false rarity 0 variant c0 file  texture (60.0, 60.0)
+arrows 0 charges 0 broken true rarity 0 variant c0 file  texture (60.0, 60.0)
+arrows <null> charges 30 broken false rarity 0 variant  file  texture (60.0, 60.0)
+ale -1 charges -1 broken false rarity 0 variant  file  texture (60.0, 60.0)
+ale 0 charges -1 broken false rarity 0 variant  file  texture (60.0, 60.0)
+ale <null> charges -1 broken false rarity 0 variant  file  texture (60.0, 60.0)
+missing_art -1 charges -1 broken false rarity 0 variant  file  texture <null>
+missing_art 0 charges -1 broken false rarity 0 variant  file  texture <null>
+missing_art <null> charges -1 broken false rarity 0 variant  file  texture <null>
+exit=0

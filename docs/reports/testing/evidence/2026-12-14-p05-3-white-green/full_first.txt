@@ -1,0 +1,10 @@
+8c2caea77 · bash tools/test.sh --full · 首轮（保留）
+断言 61281，套件 446，失败 5，跳过 0，覆盖缺口 0
+✗ [经济 · 规则走管线：往返、校验、仓库文件、章节引用] economy_rules/prologue 是导出器的格式
+✗ [经济 · 规则走管线：往返、校验、仓库文件、章节引用] economy_rules/slice_ruins 是导出器的格式
+✗ [经济 · 规则走管线：往返、校验、仓库文件、章节引用] economy_rules/standard 是导出器的格式
+✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 都在字集里；缺：⇔ res://core/meta/spread_check.gd、ρ res://core/meta/spread_check.gd
+✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 内容校验那一条也是空的
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=1

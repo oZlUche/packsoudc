@@ -1,0 +1,6 @@
+QA seed ""[920, 960, 1, false, { "id": "room", "value": 2, "src": "process" }]
+QA old [1, 1, false, 1.0, { "id": "room", "value": 2, "src": "process" }]
+QA take "这次刷新的记录对不上，只能保留原词条收尾"
+QA final [920, 960, 1, false, { "id": "edge", "value": 2 }]
+QA keep ""
+QA kept [920, 960, 1, true, { "id": "edge", "value": 2 }]

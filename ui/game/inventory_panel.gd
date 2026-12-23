@@ -32,6 +32,10 @@ var nine: BoardNine = null
 const STRIP_GAP := 22.0
 ## 084：棋盘上双击的东西优先去这里（容器屏设成战利品 / 收获箱）；null = 放到地上
 var quick_target: ItemContainer = null
+## P06-1：右键生效的信使背囊 →「远程托付」。持有屏接上（地图上的背包接 [method GameFlow.open_remote_entrust]）；没接 = 没有这一项
+var remote_entrust: Callable = Callable()
+## P06-1：现在开不了的原因（空 = 能开），按钮灰掉并写原因
+var remote_entrust_why: Callable = Callable()
 ## 双击之后的提示回调（容器屏想自己写）：`func(text: String)`
 var hint_sink: Callable = Callable()
 ## 审查 A1 / 310：这件许不许拿去合成 `func(inst: ItemInstance) -> bool`（商店给还没成交的货返回 false：合掉就结不了账）。
@@ -52,6 +56,9 @@ var ground_exit_notice: String = "":
 		ground_exit_notice = v
 		_guard_ground_exit()
 var _exit_guarded := false
+## P07-1U：地图背包里拖盾时的大地守护预览（[method enable_earth_drag] 开；这一次拖动的现场，没在拖 / 不适用为 null）
+var earth_drag: P07EarthDrag = null
+var _earth_on := false
 
 
 ## [param drag] 给了就把两个视图登记到那一层（战利品屏要一层盖住三个容器）；不给就自己造一层盖在面板上
@@ -154,8 +161,11 @@ func _try_fuse_hint() -> bool:
 	return true
 
 
+const Bundle = preload("res://core/run/scavenger_bundle.gd")
+
+
 func _fuse_partner(held: ItemInstance, other: ItemInstance) -> bool:
-	if ItemStack.can_merge(held, other):
+	if Bundle.can_join(_run, held, other) or ItemStack.can_merge(held, other):
 		return true     # 大地结晶：同种的拖到一起叠成一摞
 	var crafting := CraftingModule.of(_run)
 	return crafting != null and crafting.home_of(other.uid) != null and _fusable(held) and _fusable(other) and crafting.partner_ok(held, other)
@@ -175,6 +185,24 @@ func _build() -> void:
 	board_view.cell_px = cell_px
 	board_view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(board_view)
+	if _run.character_id == &"scavenger":
+		_patch_bar = HFlowContainer.new()
+		left.add_child(_patch_bar)
+		visibility_changed.connect(_patch_reset)
+		var lv := LevelModule.of(_run)
+		if lv != null:
+			lv.level_changed.connect(_patch_reset)
+			lv.god_state_changed.connect(_patch_reset)
+			lv.picked.connect(func(_id): _patch_reset())
+	if _run.character_id == Exhibit.CHARACTER:
+		exhibit_line = UiTheme.label(Label.new(), 12, UiPalette.DIM)
+		exhibit_line.name = "ExhibitLine"
+		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
+		left.add_child(exhibit_line)
+		_run.board.changed.connect(_exhibit_refresh)
+		visibility_changed.connect(_exhibit_refresh)
+		_exhibit_refresh()
 	# 216：耐力 / DPS / 负重三张火漆签（原耐力行、负重行）；各自停上去看细节
 	_strip_box = MarginContainer.new()
 	_strip_box.add_theme_constant_override("margin_top", int(STRIP_GAP) - 8)     # 竖排本身隔 8
@@ -189,6 +217,8 @@ func _build() -> void:
 		_drag.label_font = _font
 		add_child(_drag)     # 容器把它铺到和 row 一样大，盖在上面
 	_drag.register_view(board_view)
+	if _patch_bar != null:
+		_patch_reset()
 	_drag.stash = _run.storage
 	_drag.drop_outside_to_stash = true     # 084 / 128：棋盘外的空间全都是地上
 	_attach_ground()
@@ -201,6 +231,8 @@ func _build() -> void:
 		_drag.fuse_partner = _fuse_partner
 		_drag.fuse_refused.connect(_hint_text)     # 317 U01
 		_drag.fuse_drop = func(held: ItemInstance, home: ItemContainer, target: ItemInstance, target_home: ItemContainer, ghost: Rect2) -> void:
+			if Bundle.join(_run, held, home, target, target_home):
+				return
 			if ItemStack.can_merge(held, target):
 				ItemStack.merge(held, home, target, target_home)     # 叠上就完，不用确认
 				return
@@ -217,6 +249,40 @@ func _build() -> void:
 	board_view.item_double_clicked.connect(quick_move)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
+
+
+#region P07-1U 地图背包拖盾预览
+## 只有地图背包入口开（[method MapScreen.toggle_bag]）；别的屏不开，拖拽照旧
+func enable_earth_drag() -> void:
+	if _earth_on or _drag == null or _run == null:
+		return
+	_earth_on = true
+	_drag.grab_pending.connect(_earth_grab)
+	_drag.drag_started.connect(_earth_started)
+	_drag.drag_finished.connect(_earth_finished)
+	_drag.drop_note = _earth_note
+
+
+## 拿起前（还在棋盘上）：按当时的现场建一份；不是从棋盘拿、或这一局不适用 = 不建
+func _earth_grab(uid: int) -> void:
+	earth_drag = P07EarthDrag.begin(_run, uid) if _run.board.has_item(uid) else null
+
+
+## 被顶出来直接上手的那件（没有「拿起前」）不预览
+func _earth_started(uid: int) -> void:
+	if earth_drag != null and earth_drag.uid != uid:
+		earth_drag = null
+
+
+func _earth_finished(_uid: int, _dropped: bool) -> void:
+	earth_drag = null
+
+
+func _earth_note(inst: ItemInstance, from: ItemContainer, target: GridInventory, origin: Vector2i, rot: int) -> String:
+	if earth_drag == null or inst == null or inst.uid != earth_drag.uid or from != _run.board or target != _run.board:
+		return ""     # 跨容器不写数
+	return earth_drag.note(origin, rot)
+#endregion
 
 
 ## 249：给拖拽层挂上「棋盘上的不许去地上」那一道门（包在这一屏原有的过滤器外面），松手被拦时说那一句
@@ -290,6 +356,14 @@ func board_actions(uid: int) -> Array:
 		ItemActions.disable(first, DragLayer.refused_notice(_run.board, uid))
 	out.append(first)
 	out.append(ItemActions.lock(inst, _run.board))
+	if _patch_enabled() and _run.board.acts_as_bag(inst.def):
+		out.append(ItemActions.make(&"sew", "缝补", _patch_select.bind(inst)))
+	if ground_exit_notice == "" and inst.state.has(Bundle.KEY) and Bundle.limit(_run, inst) > 0:
+		out.append(ItemActions.make(&"split_bundle", "拆出一件到地上", func(): Bundle.split(_run, inst)))
+	if remote_entrust.is_valid() and inst.def.bag_entrust_uses > 0 and _run.board.bags().has(inst):     # P06-1：右键生效的信使背囊
+		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
+		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
+		out.append(ItemActions.disable(send, MessengerScreen.why_text(why)) if why != "" else send)
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）
@@ -298,7 +372,7 @@ func board_actions(uid: int) -> Array:
 		var food_act := ItemActions.make(&"eat_food", UiText.t("act.eat_food"), func(): eat_food(inst))     # 458：食物吃了才算，持续几步
 		food_act.reason = UiText.t("food.eat_tip") % FoodModule.steps_of(inst.def)
 		out.append(food_act)
-	if Roast.at_fire(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉
+	if Roast.can_roast(_run) and Roast.is_raw_meat(inst.def):     # 458 补充：篝火边烤生肉（MOD-07：本趟关了烤制就不出）
 		out.append(ItemActions.make(&"roast", UiText.t("act.roast"), func(): roast(inst)))
 		if Roast.raw_on_board(_run) > 1:
 			out.append(ItemActions.make(&"roast_all", UiText.t("act.roast_all"), func(): roast_all()))
@@ -463,7 +537,7 @@ func ask_fuse_items(a: ItemInstance, a_home: ItemContainer, b: ItemInstance, b_h
 			lines.append(UiText.t("fuse.loses") % [Names.of((inst as ItemInstance).def), UiText.t("tip.list_sep").join(PackedStringArray(lost))])
 	var eroded := 0
 	var cap := ItemErosion.DEFAULT_LIMIT
-	for inst in ([a, b] if can_fuse else []):     # 320 A9：成品继承最高的侵蚀层数，满了合完就损毁 —— 确认窗写明
+	for inst in ([a, b] if can_fuse and not ItemErosion.retired(_run) else []):     # 320 A9：成品继承最高的侵蚀层数，满了合完就损毁 —— 确认窗写明
 		if ItemErosion.count(inst) > eroded:
 			eroded = ItemErosion.count(inst)
 			cap = ItemErosion.limit(inst)
@@ -605,3 +679,110 @@ func _refresh_earth() -> void:
 
 func _on_displaced(instances: Array, grabbed: bool) -> void:
 	_hint_text(DragLayer.displaced_text(instances, grabbed))     # 188：原来写在面板的提示行上，现在交给宿主
+
+
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
+## ROLE-COLLECTOR-01 箱盖读数：展柜估值、下一步实发、亮了哪几条组合
+var exhibit_line: Label
+
+
+func _exhibit_refresh() -> void:
+	if exhibit_line == null or _run == null:
+		return
+	var p := Exhibit.preview(_run)
+	var names: Array[String] = []
+	for id in p.get("combos", []):
+		names.append(Exhibit.recipe_name(String(id)))
+	var text := UiText.pick({"zh": "展柜估值 %d · 下一处 +%d 金、+%d 经验", "en": "Case value %d · next stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
+	if not names.is_empty():
+		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
+	exhibit_line.text = text
+
+
+const Patch := preload("res://core/run/scavenger_patch.gd")
+var _patch_bar: HFlowContainer
+var _patch_mask: ColorRect
+var _patch_material: ItemInstance
+
+
+func _patch_enabled() -> bool:
+	return _patch_bar != null and ground_exit_notice == "" and not _drag.is_dragging() and LevelModule.GearRole.rank(_run, "patch") > 0
+
+
+func _patch_button(caption: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.pressed.connect(action)
+	_patch_bar.add_child(button)
+	return button
+
+
+func _patch_reset() -> void:
+	_patch_material = null
+	if _patch_mask != null:
+		board_view.remove_child(_patch_mask)
+		_patch_mask.queue_free()
+		_patch_mask = null
+	for child in _patch_bar.get_children():
+		_patch_bar.remove_child(child)
+		child.queue_free()
+	var lv := LevelModule.of(_run)
+	if lv != null and lv.count_of(&"card_scavenger_patch") > 0:
+		var open := _patch_button("补丁", _patch_select.bind(null))
+		open.disabled = not _patch_enabled()
+		open.tooltip_text = "改信或禁止整理时暂停" if open.disabled else "选包后消耗一份材料扩展一格"
+
+
+func _patch_select(bag: ItemInstance) -> void:
+	_patch_reset()
+	if not _patch_enabled():
+		return
+	_patch_bar.get_child(0).hide()
+	_patch_button("取消", _patch_reset)
+	_patch_mask = ColorRect.new()
+	_patch_mask.color = Color(0, 0, 0, 0.55)
+	board_view.add_child(_patch_mask)
+	_patch_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if bag == null:
+		for box: ItemInstance in _run.board.bags():
+			for offset in box.cells():
+				_patch_cell(box.origin + offset, "◇", _patch_select.bind(box))
+		return
+	var materials := Patch.materials(_run.board)
+	var edges := Patch.edges(_run.board, bag)
+	if materials.is_empty() or edges.is_empty():
+		_hint_text("缺少布卷、羊毛呢或熟皮革" if materials.is_empty() else "包边没有空格")
+		_patch_reset()
+		return
+	var group := ButtonGroup.new()
+	for it in materials:
+		var button := _patch_button("%s ×%d #%d" % [Names.of(it.def), it.stack_count(), it.uid], _choose_material.bind(it))
+		button.toggle_mode = true
+		button.button_group = group
+		if materials.size() == 1:
+			button.button_pressed = true
+			_choose_material(it)
+	for cell in edges:
+		_patch_cell(cell, "+", _patch_confirm.bind(bag, cell))
+
+
+func _choose_material(it: ItemInstance) -> void:
+	_patch_material = it
+
+
+func _patch_cell(cell: Vector2i, caption: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size = Vector2.ONE * board_view.cell_px
+	button.position = board_view.cell_origin_px(cell)
+	button.pressed.connect(action)
+	_patch_mask.add_child(button)
+
+
+func _patch_confirm(bag: ItemInstance, cell: Vector2i) -> void:
+	if _patch_material == null:
+		_hint_text("请先选择材料")
+		return
+	if not _patch_enabled() or not Patch.commit(_run.board, bag, cell, _patch_material):
+		_hint_text("材料或位置已失效")
+	_patch_reset()

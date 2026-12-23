@@ -1,0 +1,44 @@
+extends SceneTree
+const U=preload("res://tests/ui/test_p07_action_choice_ui.gd")
+const W=preload("res://ui/game/p07_action_choice_window.gd")
+const R=preload("res://core/run/faith/p07_action_choice.gd")
+func _initialize(): go.call_deferred()
+func key(code):
+ for down in [true,false]:
+  var ev=InputEventKey.new()
+  ev.keycode=code
+  ev.pressed=down
+  root.push_input(ev)
+  await process_frame
+func go():
+ var bad=0
+ var count=0
+ U._mute(root,true)
+ for size in ["small","medium","large"]:
+  UiTheme.set_text_size(StringName(size))
+  UiTheme.refresh()
+  for lang in ["zh","en"]:
+   UiText.lang=lang
+   var w=W.open(root)
+   w.pick_route("caught")
+   await process_frame
+   var before=w.practice.to_dict()
+   var sel=w.st.sel
+   var fight=w.act_keys[R.A_FIGHT]
+   var target=w.act_keys[R.A_FEINT]
+   fight.grab_focus()
+   var steps=0
+   while not target.has_focus() and steps<18:
+    await key(KEY_TAB)
+    steps+=1
+   var tab=target.has_focus() and w.st.sel==sel and before==w.practice.to_dict()
+   if tab:await key(KEY_ENTER)
+   var now=w.act_keys[R.A_FEINT]
+   var ok=tab and now.has_focus() and w.st.sel==R.A_FEINT and not w.confirm_keys.is_empty() and before==w.practice.to_dict()
+   print(lang," ",size," steps=",steps," tab=",tab," selected=",w.st.sel," focused=",now.has_focus()," unchanged=",before==w.practice.to_dict()," pass=",ok)
+   if not ok:bad+=1
+   count+=1
+   U._close(w)
+   await process_frame
+ print("count=",count," bad=",bad)
+ quit(0 if count==6 and bad==0 else 1)

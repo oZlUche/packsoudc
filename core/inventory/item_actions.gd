@@ -20,6 +20,8 @@ class Action extends RefCounted:
 	var run: Callable = Callable()
 	## 251 补充一 §10.1：≥ 0 时按钮右端画「金币 + 这个数」（买的价钱），[member label] 只写动作
 	var coin := -1
+	## 单件实际报价除以实占格数、基础重量。批量出售无此项。
+	var sale_rates := {}
 
 
 ## 造一颗
@@ -78,7 +80,11 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 		return disable(a, UiText.t("act.ticket"))
 	if inst.def != null and inst.def.is_commission():     # 336：委托物不可出售
 		return disable(a, UiText.t("act.commission"))
-	return disable(a, UiText.t("act.locked")) if inst.is_locked_by_player() else a
+	if inst.is_locked_by_player():
+		return disable(a, UiText.t("act.locked"))
+	if inst.def != null:
+		a.sale_rates = preload("res://core/inventory/sale_rates.gd").calculate(price, inst.def.cell_count(), ItemWeight.of(inst.def))
+	return a
 
 
 ## 出售同类 ×n + 金币 M：[param container] 里同 id 没锁的那几件。265：收藏的种类不成批卖（灰着写「收藏的不成批出售」；单件照卖）

@@ -27,13 +27,32 @@ signal arrival_cancelled(intent: MoveIntent, first_visit: bool)
 
 var graph: MapGraph = null
 var clock: ActionClock = null
-var erosion: ErosionField = null
+var retained_erosion: ErosionField = null
+var erosion: ErosionField:
+	get:
+		return null if retained_erosion != null and retained_erosion.paused() else retained_erosion
+	set(value):
+		retained_erosion = value
 var on_node_event: Callable = Callable()
 ## 134：进点前的闸门 `Callable(intent: MoveIntent, first_visit: bool) -> bool`。人挪到点上、惩罚结算完、点的事发生**之前**问一声，
 ## 返回 true = 先挂起这次进点（[member held]），由持有方之后 [method finish_arrival] 接着进、或 [method cancel_arrival] 取消。没设 = 不挂
 var arrival_gate: Callable = Callable()
-## 134：挂起的进点 `{"intent": MoveIntent, "first": bool}`；空 = 没有。跟着存档
+## 只在闸门放行后发出，早于地点事件。旅程首次登记与节点未访问分别传递。
+signal entering(intent: MoveIntent, fresh: bool, first_visit: bool)
+## 134：挂起的进点 `{"intent": MoveIntent, "first": bool, "appointment": Dictionary}`；空 = 没有。跟着存档
 var held: Dictionary = {}
+
+## 占星师「赴约」：实时层数 provider（CountdownModule 设，不缓存等级）
+var road_provider: Callable
+var appointment_rank_provider: Callable = Callable()
+## 已经兑现的次数（跟着存档）
+var appointment_used: int = 0
+## 已返还的倒计时点数：只改倒计时读数，行动时钟与侵蚀不变（跟着存档）
+var appointment_refund_countdown: int = 0
+## CountdownModule 设：`func(from_total:int,to_total:int)->int`
+var appointment_delta_provider: Callable = Callable()
+## CountdownModule 设：挂起进点完成/取消后重判倒计时
+var settlement_hook: Callable = Callable()
 
 ## 129：走一步（含传送）花的行动点乘几 —— 负重第三级是 2。原地等待不乘。[RunState] 按负重级数写
 var action_cost_mult: int = 1
@@ -47,6 +66,13 @@ var last_cost: int = 0
 var current_id: int = -1
 ## 走过的路：每次移动的目的地，按顺序。存档与回放用
 var history: Array[int] = []
+## 节点事件是否用过和人是否真正到过是两件事。出生计入已知地点，不算探索步。
+var arrivals: Dictionary = {}
+var distance := 0
+var exploration := 0
+## 刚结算的这次进点，是不是本局头一回真正走到（出生点算到过，取消的进点不算）。[signal moved] 发出时已写好；
+## 与 first_visit 分开：没用掉的休息点再进仍是 first_visit，事件能再打开，但首访奖励和饱腹只看头一回（MOD-629）
+var last_fresh := true
 
 
 func _init(p_graph: MapGraph, p_clock: ActionClock = null, p_start: int = -1) -> void:
@@ -62,6 +88,9 @@ func start_at(id: int) -> bool:
 		return false
 	current_id = id
 	history = [id] as Array[int]
+	arrivals = {id: true}
+	distance = 0
+	exploration = 0
 	var n := graph.get_node(id)
 	if n.state == MapNode.State.UNVISITED:
 		n.state = MapNode.State.VISITED
@@ -95,10 +124,17 @@ func apply(intent: MoveIntent) -> bool:
 	var first_visit := dest.state == MapNode.State.UNVISITED
 
 	# 2. 行动点（129：负重的倍数乘在这里，预览读同一个 cost_of；136：熟门熟路的免费步也在 cost_of 里）
-	var free := next_step_free()
-	last_cost = cost_of(intent)
+	var start_total := clock.total if clock != null else 0
+	var bill := quote(intent, paid_steps)
+	last_cost = bill.actions
+	paid_steps = bill.paid
+	distance += int(bill.distance)
+	# 出发负重与已访问状态只在获准移动后、扣费前取一次。
+	var road: Dictionary = {}
+	if road_provider.is_valid():
+		road = road_provider.call(intent, not arrivals.has(intent.to_id), start_total, start_total + last_cost)
 	clock.spend(last_cost, intent.kind)
-	paid_steps = 0 if free else paid_steps + 1
+	var end_total := clock.total if clock != null else 0
 
 	# 3. 侵蚀推进 —— 必须在惩罚结算之前
 	if erosion != null:
@@ -112,17 +148,34 @@ func apply(intent: MoveIntent) -> bool:
 			_settle_penalty(graph.get_node(id))
 		_settle_penalty(dest)
 
-	# 134：进点之前的闸门（猎手战插在这个点的事前面）。挂起了就停在这儿：点不标走过、事不发生、moved 不发
+	# 134：进点之前的闸门（猎手战插在这个点的事前面）。挂起了就停在这儿：点不标走过、事不发生、moved 不发。
+	# 赴约：先在 apply 时按前后实差算好返还；正式抵达才兑现；取消就取消，不兑现也不占次数。
+	var appointment := _appointment_refund_data(intent, dest, first_visit, start_total, end_total)
+	if not road.is_empty():
+		appointment = {"road": road, "refund": int(road.refund)}
 	if arrival_gate.is_valid() and bool(arrival_gate.call(intent, first_visit)):
-		held = {"intent": intent, "first": first_visit}
+		held = {"intent": intent, "first": first_visit, "appointment": appointment}
 		return true
 
-	_arrive(intent, dest, first_visit)
+	_arrive(intent, dest, first_visit, appointment)
 	return true
 
 
 ## 5. 节点事件：只在头一回踩上时；然后发 moved
-func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool) -> void:
+func _arrive(intent: MoveIntent, dest: MapNode, first_visit: bool, appointment: Dictionary = {}) -> void:
+	var fresh := not arrivals.has(intent.to_id)
+	last_fresh = fresh
+	if first_visit and not appointment.is_empty() and bool(appointment.get("eligible", false)) and appointment_used < _appointment_rank():
+		var refund := int(appointment.get("refund", 0))
+		if refund > 0:
+			appointment_refund_countdown += refund
+		appointment_used += 1
+	if appointment.has("road"):
+		var state: Dictionary = graph.layout_meta.get("brutus_refund", {})
+		if preload("res://core/run/brutus_refund.gd").commit(state, appointment.road):
+			graph.layout_meta["brutus_refund"] = state
+	exploration += register_arrival(intent, arrivals)
+	entering.emit(intent, fresh, first_visit)
 	if first_visit:
 		if on_node_event.is_valid():
 			on_node_event.call(dest)
@@ -142,11 +195,14 @@ func finish_arrival() -> bool:
 		return false
 	var intent: MoveIntent = held["intent"]
 	var first := bool(held["first"])
+	var appointment: Dictionary = held.get("appointment", {})
 	held = {}
 	var dest := graph.get_node(intent.to_id) if graph != null and graph.has_node(intent.to_id) else null
 	if dest == null:
 		return false
-	_arrive(intent, dest, first and dest.state == MapNode.State.UNVISITED)
+	_arrive(intent, dest, first and dest.state == MapNode.State.UNVISITED, appointment)
+	if int(appointment.get("refund", 0)) > 0:
+		_notify_settlement()
 	return true
 
 
@@ -156,21 +212,67 @@ func cancel_arrival() -> bool:
 		return false
 	var intent: MoveIntent = held["intent"]
 	var first := bool(held["first"])
+	var appointment: Dictionary = held.get("appointment", {})
 	held = {}
 	arrival_cancelled.emit(intent, first)
+	if int(appointment.get("refund", 0)) > 0:
+		_notify_settlement()
 	return true
 
 
 ## 129：这一步真正花几点（边上写的 × 负重倍数）。地图屏的预览与日志读它
 func cost_of(intent: MoveIntent) -> int:
-	if next_step_free():
+	return int(quote(intent, paid_steps).actions) if intent != null else 0
+
+
+## 一段实际路线算一条边（含直达传送），不按耗时或两点直线间隔计。
+## 免费步影响时间，不影响移动。探索行为只计步行首次落地，传送只发现终点。
+func quote(intent: MoveIntent, paid: int) -> Dictionary:
+	var free := next_step_free(paid)
+	return {"actions": 0 if free else intent.action_cost * maxi(1, action_cost_mult),
+		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size()}
+
+
+## 实走与预览共用，后者只传地点表副本。返回本次新增探索步数。
+static func register_arrival(intent: MoveIntent, seen: Dictionary) -> int:
+	if seen.has(intent.to_id):
 		return 0
-	return (intent.action_cost if intent != null else 0) * maxi(1, action_cost_mult)
+	seen[intent.to_id] = true
+	return int(intent.kind == MoveIntent.STEP)
+
+
+func accepts(intent: MoveIntent) -> bool:
+	return _refusal(intent).is_empty()
 
 
 ## 136：下一步是不是免费的（熟门熟路：付过 free_step_every 步之后的那一步）
-func next_step_free() -> bool:
-	return free_step_every > 0 and paid_steps >= free_step_every
+func next_step_free(paid: int = -1) -> bool:
+	return free_step_every > 0 and (paid_steps if paid < 0 else paid) >= free_step_every
+
+
+## 是否满足「赴约」：付费徒步首访自己改过的节点。refund 按 CountdownModule 提供的前后实差。
+func _appointment_refund_data(intent: MoveIntent, dest: MapNode, first_visit: bool, start_total: int, end_total: int) -> Dictionary:
+	var eligible := false
+	var refund := 0
+	if appointment_used < _appointment_rank() and intent.kind == MoveIntent.STEP and first_visit and dest != null and dest.content != null and dest.content.get("recharted", false) == true:
+		if last_cost > 0:     # 免费步不占名额
+			eligible = true
+			if appointment_delta_provider.is_valid():
+				refund = int(appointment_delta_provider.call(start_total, end_total))
+			else:
+				refund = int(end_total - start_total)
+	return {"eligible": true, "refund": refund} if eligible and refund > 0 else {}
+
+
+func _appointment_rank() -> int:
+	if not appointment_rank_provider.is_valid():
+		return 0
+	return maxi(0, int(appointment_rank_provider.call()))
+
+
+func _notify_settlement() -> void:
+	if settlement_hook.is_valid():
+		settlement_hook.call()
 
 
 ## 节点事件结束后由事件系统调：这个点用过了，以后只能穿行。
@@ -188,6 +290,8 @@ const NO_NODE := &"no_node"
 
 ## 这个意图走不了的话：[给开发看的原因, [signal refused] 的 code]；合法返回空
 func _refusal(intent: MoveIntent) -> Array:
+	if is_holding():
+		return ["待处理的进点尚未结束", STALE]
 	if graph == null or intent == null:
 		return ["没有地图", NO_NODE]
 	if intent.kind != MoveIntent.STEP and intent.kind != MoveIntent.TELEPORT:
@@ -225,10 +329,21 @@ func _settle_penalty(node: MapNode, entered: bool = true) -> void:
 #region 存档
 func to_dict() -> Dictionary:
 	var out := {"current": current_id, "history": history.duplicate(), "clock": clock.to_dict()}
+	out["arrivals"] = arrivals.keys()
+	out["distance"] = distance
+	out["exploration"] = exploration
 	if paid_steps > 0:
 		out["paid_steps"] = paid_steps     # 136
+	if appointment_used > 0:
+		out["appointment_used"] = appointment_used
+	if appointment_refund_countdown > 0:
+		out["appointment_refund_countdown"] = appointment_refund_countdown
 	if not held.is_empty():
-		out["held"] = {"intent": (held["intent"] as MoveIntent).to_dict(), "first": bool(held["first"])}     # 134
+		var h := {"intent": (held["intent"] as MoveIntent).to_dict(), "first": bool(held["first"])}     # 134
+		var appt: Dictionary = held.get("appointment", {})
+		if not appt.is_empty():
+			h["appointment"] = appt
+		out["held"] = h
 	return out
 
 
@@ -237,9 +352,20 @@ static func from_dict(d: Dictionary, p_graph: MapGraph) -> MapTravel:
 	var t := MapTravel.new(p_graph, ActionClock.from_dict(d.get("clock", {})), int(d.get("current", -1)))
 	for v in d.get("history", []):
 		t.history.append(int(v))
+	for id in d.get("arrivals", t.history):
+		t.arrivals[int(id)] = true
+	t.distance = int(d.get("distance", maxi(0, t.history.size() - 1)))
+	t.exploration = int(d.get("exploration", 0))
 	t.paid_steps = int(d.get("paid_steps", 0))
+	t.appointment_used = int(d.get("appointment_used", 0))
+	t.appointment_refund_countdown = int(d.get("appointment_refund_countdown", 0))
 	var h = d.get("held", {})
 	if h is Dictionary and not (h as Dictionary).is_empty():
 		t.held = {"intent": MoveIntent.from_dict(h.get("intent", {})), "first": bool(h.get("first", false))}
+		var appt = h.get("appointment", {})
+		if appt is Dictionary and not (appt as Dictionary).is_empty():
+			t.held["appointment"] = appt
+		else:
+			t.held["appointment"] = {}
 	return t
 #endregion

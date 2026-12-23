@@ -1,0 +1,22 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_theft_pool.gd")
+func item(n,b="A"):
+ return P.entry_of_def(load("res://data/items/shortsword.tres"),n,b)
+func _initialize():
+ var bad=0
+ for group in [[item(14),item(12),item(11)],[item(11),item(11,"B")]]:
+  var s=P.lock("E","A",group,7)
+  var expected=group.map(func(i):return i.key)
+  var step=P.take(s,"A#11",1,1)
+  if step.ok: expected.erase("A#11")
+  for a in [step.state,P.read_back(step.state)]:
+   var got=P.settle(a).map(func(i):return i.key)
+   var practice=P07TheftPoolPractice.open()
+   practice.face("E1")
+   practice.pools["E1"]=a
+   var won=practice.win()
+   print("win ",won," loot ",practice.won_loot.map(func(i):return i.key))
+   print("hold=",P.held(a)," take=",step.ok," items=",a.items.keys()," order=",a.order," want=",expected," got=",got)
+   if expected!=got:bad+=1
+ print("bad=",bad)
+ quit(1 if bad else 0)

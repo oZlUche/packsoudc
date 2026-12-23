@@ -43,6 +43,12 @@ func _controls(node: Node, out: Array[Control]) -> void:
 		_controls(child, out)
 
 
+## 让一颗键能用键盘走到，并描上 [method focus_style] 那圈焦点框（设置页的分页签、模块开关）
+static func ring(b: BaseButton) -> void:
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_stylebox_override("focus", focus_style(b))
+
+
 ## 焦点样子：自带贴图键（纸卷键等）亮成它自己的悬停态，和同一列的键还是一套图；
 ## 别的键描一圈金边。作者 2026-12-03：旧金边带 0.9 黑影，StyleBoxFlat 的影子是整块实心铺在框下面的，
 ## 透明底一透就把整颗纸卷盖成黑块（系统菜单开窗第一颗「返回主菜单」就是这样）—— 所以这里不画影子、不填底。

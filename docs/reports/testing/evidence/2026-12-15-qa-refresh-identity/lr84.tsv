@@ -1,0 +1,3 @@
+suite	method	4e677a130	7bc29086e
+res://tests/run/test_p05_refresh.gd	run_pending_hold	—	142
+res://tests/ui/test_p05_refresh_ui.gd	wait_refresh_warn_frames	—	1

@@ -6,9 +6,9 @@
   },
   "category": "bag",
   "order": 6,
-  "text": "右键点击道具，或把鼠标停在上面片刻，就能固定说明窗。下方按钮列出可用操作。第一个按钮通常和双击的作用相同。\n\n出现【再点一次】时，在两秒内再次点击即可确认。点右键可取消。\n\n锁定的道具仍能移动和带出，但不能出售、丢到地上、献祭或投入铸炉。锁定只能防止误操作，事件和侵蚀仍可能让你失去道具。\n\n【锁定同类】和【出售同类】只影响同一容器里的同名道具。",
+  "text": "右键点击道具，或把鼠标停在上面片刻，就能固定说明窗。下方按钮列出可用操作。第一个按钮通常和双击的作用相同。\n\n出现【再点一次】时，在两秒内再次点击即可确认。点右键可取消。\n\n锁定的道具仍能移动和带出，但不能出售、丢到地上、献祭或投入铸炉。锁定只能防止误操作，事件仍可能让你失去道具。\n\n【锁定同类】和【出售同类】只影响同一容器里的同名道具。",
   "texts": {
-    "en": "Right-click an item or hover briefly to pin its tooltip. Available actions appear below it. The first usually matches a double-click.\n\nIf you see Click again, click within two seconds to confirm or right-click to cancel.\n\nLocked items can move and extract with you. You can't sell, drop, offer or melt them in a Forge. A lock prevents mistakes, but events and Erosion can still take the item.\n\nLocking or selling matching items affects only items of the same name in that container."
+    "en": "Right-click an item or hover briefly to pin its tooltip. Available actions appear below it. The first usually matches a double-click.\n\nIf you see Click again, click within two seconds to confirm or right-click to cancel.\n\nLocked items can move and extract with you. You can't sell, drop, offer or melt them in a Forge. A lock prevents mistakes, but events can still take the item.\n\nLocking or selling matching items affects only items of the same name in that container."
   },
   "related": [
     "quick_place",

@@ -1,0 +1,10 @@
+1516 --headless --import exit=0 SCRIPT ERROR=0
+1541 --headless --import exit=0 SCRIPT ERROR=0
+ERROR: Could not create ObjectDB Snapshots directory: user://tmp/test1541
+1547 --headless --import exit=0 SCRIPT ERROR=0
+ERROR: Could not create ObjectDB Snapshots directory: user://tmp/test1547
+1582 --headless --import exit=0 SCRIPT ERROR=0
+1588 --headless --import exit=0 SCRIPT ERROR=0
+1592 --headless --import exit=0 SCRIPT ERROR=0
+1594 --headless --import exit=0 SCRIPT ERROR=0
+messenger --headless --import exit=0 SCRIPT ERROR=0

@@ -1,0 +1,32 @@
+from pathlib import Path
+for n in (1812,1793):
+ runner=Path('loop1812.gd').read_text().replace('if settle < 5:', 'if settle == 3:\n\t\tfor sc in _suites: sc.qa_end()\n\tif settle < 5:')
+ Path('watch'+str(n)+'.gd').write_text(runner)
+def copy(n,path,name,edits):
+ p=Path('g'+str(n)+'/tests/'+path+'.gd')
+ s=p.read_text()
+ for a,b in edits:
+  assert a in s,a
+  s=s.replace(a,b)
+ s+="""
+
+static var refs=[]
+static func track(v,k):
+	if v!=null: refs.append([weakref(v),k])
+static func qa_end():
+	var live={}
+	for pair in refs:
+		var obj=pair[0].get_ref()
+		if obj!=null:
+			live[pair[1]]=live.get(pair[1],0)+1
+			if obj is RunState and OS.get_environment("QA_DROP")=="1": obj.dispose()
+	print("alive=",live," tracked=",refs.size())
+	refs.clear()
+"""
+ (p.parent/('test_probe_'+name+'.gd')).write_text(s)
+for mode in ['map','plain','combined']:
+ edits=[('settings.free()', 'track(settings,"settings")\n\t\tsettings.free()'),('var run := f.run','var run := f.run\n\ttrack(run,"run")\n\ttrack(game,"game")\n\ttrack(map,"map")\n\ttrack(settings,"pause")\n\ttrack(panel,"panel")')]
+ if mode!='combined':edits.append(('frame_visibility' if mode=='map' else 'frame_pause_panel','not_selected'))
+ copy(1812,'ui/test_module_settings',mode,edits)
+copy(1793,'ui/test_mod03_bag_plan_ui','a2ui',[('var flow: GameFlow = g.flow','var flow: GameFlow = g.flow\n\ttrack(g,"game")'),('if run == null:', 'track(run,"run")\n\tif run == null:'),('pw.close()','track(pw,"window")\n\ttrack(win,"bag")\n\tpw.close()')])
+copy(1793,'run/test_mod03_bag_plan','a2core',[('var s := Hunt._depart(f, c, seed_)','var s := Hunt._depart(f, c, seed_)\n\ttrack(s,"depart")'),('t.eq(RunState.from_dict(d, c.chapter, c.items, c.enemies, c.sets).bag_plan','track(back,"back")\n\tvar old := RunState.from_dict(d, c.chapter, c.items, c.enemies, c.sets)\n\ttrack(old,"old")\n\tt.eq(old.bag_plan')])

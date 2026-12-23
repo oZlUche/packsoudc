@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_pressure",
+  "display_name": "加压",
+  "display_names": {
+    "en": "Compression"
+  },
+  "tags": [
+    "card_scavenger_pressure"
+  ]
+}

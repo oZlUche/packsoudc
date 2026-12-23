@@ -1,0 +1,15 @@
+line	scenario	triangulation_errors	end
+branch	watch	0	HBR watch END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2829 screen=MAP
+branch	skipreplay	0	HBR skipreplay END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2744 screen=MAP
+branch	click	0	HBR click END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3338 screen=MAP
+branch	leave	0	HBR leave END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3877 screen=MAIN_MENU
+branch	step	0	HBR step END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3152 screen=MAP
+branch	watch_scan	0	HBR watch_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=17936 screen=MAP
+branch	leave_scan	43	HBR leave_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=4967 screen=MAIN_MENU
+main	watch	0	HBR watch END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2802 screen=MAP
+main	skipreplay	0	HBR skipreplay END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=2857 screen=MAP
+main	click	0	HBR click END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3437 screen=MAP
+main	leave	0	HBR leave END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3824 screen=MAIN_MENU
+main	step	0	HBR step END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=3044 screen=MAP
+main	watch_scan	0	HBR watch_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=18486 screen=MAP
+main	leave_scan	43	HBR leave_scan END node=5 lost=true lives=3→2 heart_started=true heart_left=false ms=4966 screen=MAIN_MENU

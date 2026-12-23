@@ -1,0 +1,53 @@
+===== actual166.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+| 样本 | 可还原 | 原因 | 回放场数 | 统计场数 | 逐场 |
+|---|---|---|---|---|---|
+| 真实一局 | true |  | 1 | 1 | 1:ok |
+| 同点两战（按序号） | true |  | 2 | 2 | 1:ok 2:ok |
+| 同点两战（按点找） | false | ambiguous | — | — | 候选 2 份 |
+| 统计少一场 | false | count_mismatch | 3 | 2 | 1:ok 2:ok 3:no_stats |
+| 第一场残缺 | false | count_mismatch | 3 | 2 | 1:bad_json 2:ok 3:no_stats |
+| 旧局已清 | false | no_replays | 0 | 0 |  |
+
+exit=134
+===== host166.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+{ "seed": 1, "entry": 1, "next": 13 } enabled=true tracker=true preview=true real=true
+battle=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+save after fight=true
+read=true
+tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } at=13
+save after fight=true
+read=true
+tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } at=13
+end clean
+exit=134
+===== rd166-continue.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+续玩走到 22（search）
+续玩走到 32（battle）
+写进程 第 2 轮：{"replays":2,"round":2,"run_id":"run-1a288415043-fbe3c342","stats_md5":"babceaca729754d69c77d310ec3650c4"}
+exit=134
+===== rd166-read.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+读进程 第 1 轮：run=run-1a288415043-fbe3c342 可还原=true 原因= 回放=1 统计=1 写时回放=1
+  第 1 场：eligible=true why= diff=[] missing=["when", "chapter", "buff:bleed", "buff:decay"]
+  统计文件 md5 读前=6529bd8f8d699d0a839fbc073c5d8db7 读后=6529bd8f8d699d0a839fbc073c5d8db7
+exit=0
+===== rd166-read2.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+读进程 第 2 轮：run=run-1a288415043-fbe3c342 可还原=true 原因= 回放=2 统计=2 写时回放=2
+  第 1 场：eligible=true why= diff=[] missing=["when", "chapter", "buff:bleed", "buff:decay"]
+  第 2 场：eligible=true why= diff=[] missing=["when", "chapter", "buff:decay"]
+  统计文件 md5 读前=babceaca729754d69c77d310ec3650c4 读后=babceaca729754d69c77d310ec3650c4
+exit=0
+===== rd166-write.txt
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+写进程 第 1 轮：{"replays":1,"round":1,"run_id":"run-1a288415043-fbe3c342","stats_md5":"6529bd8f8d699d0a839fbc073c5d8db7"}
+exit=134

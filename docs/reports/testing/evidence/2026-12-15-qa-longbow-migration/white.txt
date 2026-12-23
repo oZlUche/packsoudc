@@ -1,0 +1,6 @@
+QA forge first ""
+QA seed first true [9940, 10000, true, true, 2] [{ "uid": 5, "def": "longbow", "rot": 0, "origin": [0, 0], "seq": 5, "state": {  } }, { "uid": 6, "def": "ironwood_branch", "rot": 0, "origin": [2, 0], "seq": 6, "state": {  } }]
+QA forge sold ""
+QA sold 90
+QA seed sold true [10030, 10000, true, true, 2] [{ "uid": 6, "def": "ironwood_branch", "rot": 0, "origin": [0, 0], "seq": 6, "state": {  } }]
+QA seed lit true [10000, 10000, false, true, 2] [{ "uid": 1, "def": "ironwood_branch", "rot": 0, "origin": [0, 0], "seq": 1, "state": {  } }]

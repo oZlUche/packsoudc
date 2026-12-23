@@ -93,6 +93,7 @@ var _stash_tab: Button = null
 var _chapters: Array[ChapterDef] = []
 var _characters: Array[CharacterDef] = []
 var _char_box: VBoxContainer = null
+var _char_scroll: ScrollContainer = null
 ## 180 补二：第二页右边的仓库框（按自己的内容定大小）与框里的滚动区（格子多到放不下时滚，预留滚动条位）
 var _warehouse_box: Control = null
 ## 切片 v6.14 §3.3：不许带入的章，仓库框的位置换一张小纸条
@@ -125,6 +126,8 @@ const FLAG_LAST_DIFFICULTY := &"last_difficulty"
 const FLAG_PRESET_HINT := &"preset_hint_seen"
 var _board_host: VBoxContainer
 var _board_view: InventoryView = null
+## P06-2A：棋盘下牺牲匣那一行（[method box_note_text]）
+var _box_note: RichTextLabel = null
 var _warehouse_view: InventoryView = null
 ## 163：仓库分页（[member _warehouse_view] 是它当前页的视图）
 var _warehouse_pages: WarehousePages = null
@@ -291,6 +294,12 @@ const LOCKED_ALPHA := 0.6
 const PAGE_ART: Array[String] = [UiTheme.ART_SETUP_BG, UiTheme.ART_SETUP_KIT_BG, UiTheme.ART_SETUP_MAP_BG]
 
 
+const Quick := preload("res://ui/game/quick_departure.gd")
+var _quick_note := Label.new()
+var _quick_start := false
+var _starting := false
+
+
 func open(_payload: Dictionary) -> void:
 	_backdrop()
 	_reroll_seed()
@@ -324,8 +333,13 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_sync_bars()
 	show_page(0)
+	if _payload.get("quick_depart", false):
+		_payload.erase("quick_depart")
+		_prepare_quick()
+		return
 	if not (bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH)):
 		_role_hint()
+	show_map_notice()
 	if bar_shown(BAR_FAITH) and CoachOverlay.due(flow, GOD_COACH):
 		open_bar(BAR_FAITH)     # 383 §5：万神院刚到来后的第一次出征，信仰横条自己展开一次
 
@@ -374,8 +388,14 @@ func _build_char_row() -> HBoxContainer:
 	var left := _vbox(8)
 	left.custom_minimum_size.x = LEFT_W - 2 * HALL_INSET     # 255 补充一：左栏连皮框共 260（原来里面就 232、整栏 320，三栏加起来顶出屏右沿）
 	left_board.add_child(left)
+	_char_scroll = ScrollContainer.new()     # 角色多到一栏放不下：名单自己滚，左栏不比角色卡高
+	_char_scroll.name = "RosterScroll"
+	_char_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_char_scroll.follow_focus = true
+	left.add_child(_char_scroll)
 	_char_box = _vbox(8)     # 226 批二：段头「角色」与缺数据那句删了
-	left.add_child(_char_box)
+	_char_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_char_scroll.add_child(_char_box)
 	var mid_board := _hall_board(HALL_INSET)
 	mid_board.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # 255：定宽，不再撑满
 	mid_board.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -456,6 +476,9 @@ func _build_kit_page() -> Control:
 	_rebuild_presets()
 	_board_host = _vbox(6)
 	left.add_child(_board_host)
+	_star_button = Button.new()     # LIVE-STAR-09：试借经尺，正式入口
+	_star_button.pressed.connect(_toggle_star)
+	left.add_child(_star_button)
 	# 255 补充二：两栏 —— 中栏拆了。包架（225）挪进棋盘板、棋盘正下方横一行（九种以内一行），拖包上棋盘只隔一道缝
 	_rack_box = BagRackView.boxed(flow.meta.rack, font, RACK_COLUMNS)
 	_rack_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -788,6 +811,9 @@ func _build_map_page() -> Control:
 	var lines := _vbox(2)
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_child(_summary)
+	_quick_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quick_note.hide()
+	lines.add_child(_quick_note)
 	lines.add_child(_build_summary_preset())
 	note.add_child(lines)
 	right.add_child(note)
@@ -916,7 +942,7 @@ func _fill_character_head() -> void:
 	for e in ch.skill_entries():
 		var sk := e.get("skill", null) as RunSkill
 		var icon := TextureRect.new()
-		icon.texture = EntryIcon.texture_for(sk) if sk != null else null
+		icon.texture = EntryIcon.texture_for(sk) if sk != null else LevelPickPanel.role_icon(ch.id)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2.ONE * HEAD_BADGE
@@ -1392,6 +1418,8 @@ func preset_hint_box() -> Control:
 
 ## 换到第 [param i] 页（0..2）：只显示那一页，标题与右下角按钮跟着变
 func show_page(i: int) -> void:
+	if i != PAGE_MAP:
+		_quick_note.hide()
 	var was := _page
 	_page = clampi(i, 0, last_page())
 	if was != _page:
@@ -1529,10 +1557,14 @@ func on_ground_page() -> bool:
 func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	if inst == null:
 		return false
+	if inst.is_pinned() and target != board:
+		return false
 	if target == stash:
 		return _pending.has(inst.uid)
 	if target == flow.meta.rack:
 		return BagRack.holds(inst.def) and not _preset_uids.has(inst.uid)     # 225：包架只收包，预设套的包留在棋盘上
+	if target == board and AffixRefresh.held(inst):
+		return false     # P05-4：刷新待选的目标不能带出
 	if target == board and _pending.has(inst.uid):
 		var c := chapter()
 		return c == null or c.allow_carry_in
@@ -1565,6 +1597,8 @@ func _mark_choice(btns: Array, index: int) -> void:
 func choose_chapter(i: int) -> void:
 	if _chapters.is_empty():
 		return
+	if chapter_index != i:
+		_quick_note.hide()
 	chapter_index = clampi(i, 0, _chapters.size() - 1)
 	GameDirector.warm_backdrop(chapter())     # 203：挑了这张图，底图先在后台读着
 	# 083：这一章能选的角色、能不能从仓库带东西，都跟着章节变。
@@ -1646,6 +1680,9 @@ func _rebuild_map_list() -> void:
 		var c := _chapters[i]
 		var idx := i
 		var b := MapPlaque.new(Names.of(c) if c.display_name != "" else String(c.id))
+		b.cleared = flow.meta.core_clears.has(c.id)
+		if b.cleared:
+			b.tooltip_text = UiText.t("setup.core_clear")
 		b.set_pressed_no_signal(i == chapter_index)
 		b.pressed.connect(func(): choose_chapter(idx))
 		var supply := fixed_supply_tip(c)
@@ -1800,7 +1837,7 @@ func _rebuild_characters() -> void:
 		names.append(n + ("\n" + UiText.t("setup.locked_character") % why if why != "" else ""))
 	_character_btns = _choice_column(_char_box, names, choose_character, 16)
 	var ch_def := chapter()
-	if ch_def != null and ch_def.profile != &"" and not ch_def.characters.is_empty():
+	if ch_def != null and ch_def.profile != &"" and _characters.size() < flow.characters_for(null).size():     # 未解锁的角色不算章节限选
 		var roster := Label.new()     # 切片 v6.14 D：试玩档案的章节只开放点了名的角色，说一句（羊皮纸栏里，不是裸字）
 		roster.name = "RosterNote"
 		roster.text = UiText.t("setup.roster_one" if _characters.size() == 1 else "setup.roster_some")
@@ -2213,6 +2250,8 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 			ok = carry_in(uid)
 			why = "" if ok else UiText.t("setup.no_room_bag") % Names.of(inst.def)
 	elif from == board:
+		if inst.state.has("role_loan"):
+			return return_loan(uid)
 		if _preset_uids.has(uid):
 			why = UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays")
 		elif BagRack.holds(inst.def):     # 225：包 → 包架（空包才行）
@@ -2254,6 +2293,11 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 		out.append(ItemActions.make(&"store", UiText.t("act.store"), func(): store(uid)))
 		out.append(ItemActions.lock(inst, from, save))
 	elif from == board:
+		if inst.state.has("role_loan"):
+			quick.label = UiText.pick({"zh":"归还借件", "en":"Return loan"})
+			if inst.def.id == &"gear_case" or board.is_bag_with_contents(uid):
+				ItemActions.disable(quick, UiText.pick({"zh":"机关匣不可卸，其他包须先清空", "en":"Keep the gear case. Empty other bags first."}))
+			return out
 		quick.label = UiText.t("act.to_rack" if BagRack.holds(inst.def) else "act.to_warehouse")
 		if _preset_uids.has(uid):
 			ItemActions.disable(quick, UiText.t("setup.supply_stays" if _supply_uids.has(uid) else "setup.preset_stays"))
@@ -2281,12 +2325,38 @@ func store(uid: int) -> bool:
 	return ok
 
 
-## 225：棋盘上的一只包收回包架（上面还有东西的不行）
+## 归还本趟借件不增加库存或包架。
+func return_loan(uid: int) -> bool:
+	var it := board.get_item(uid) if board != null else null
+	if it == null or not it.state.has("role_loan") or it.def.id == &"gear_case" or board.is_bag_with_contents(uid):
+		return false
+	if board.remove(uid) == null:
+		return false
+	_refresh()
+	return true
+
+
+## 只在本次出发的角色副本上裁掉已退借件，原定义下次出发仍完整。
+func _departure_character() -> CharacterDef:
+	var ch := character()
+	if ch == null or ch.loan_kit.is_empty():
+		return ch
+	var chosen := ch.duplicate() as CharacterDef
+	var kept: Array[Dictionary] = []
+	for row in ch.loan_kit:
+		for it: ItemInstance in board.items():
+			if it.state.has("role_loan") and it.def.id == StringName(row.id) and it.origin == Vector2i(row.x, row.y):
+				kept.append(row)
+				break
+	chosen.loan_kit = kept
+	return chosen
+
+
 func rack_bag(uid: int) -> bool:
 	if board == null or _preset_uids.has(uid):
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or not BagRack.holds(inst.def) or board.is_bag_with_contents(uid):
+	if inst == null or inst.is_pinned() or not BagRack.holds(inst.def) or board.is_bag_with_contents(uid):
 		return false
 	board.remove(uid)
 	var ok := flow.meta.put_bag(inst)
@@ -2301,7 +2371,7 @@ func carry_out(uid: int) -> bool:
 	if board == null:
 		return false
 	var inst := board.get_item(uid)
-	if inst == null or not MetaState.keeps(inst.def) or _preset_uids.has(uid):
+	if inst == null or inst.is_pinned() or not MetaState.keeps(inst.def) or _preset_uids.has(uid):
 		return false     # 096：预设套的不进仓库
 	var ok := InventoryService.transfer_auto(board, uid, flow.meta.warehouse)
 	if ok and _warehouse_pages != null:
@@ -2313,8 +2383,15 @@ func carry_out(uid: int) -> bool:
 ## 094：现在带上的东西的总价值（预算按它算）
 func carry_value() -> int:
 	var v := flow.preset_value(preset())     # 285：收费预设也是带进去的东西（免费的照旧不算）
+	var loan := _star_loan()
+	if loan != null:
+		v += ItemValue.of(loan.def)
 	for inst in carried():
 		v += ItemValue.of(inst.def)
+	if board != null:
+		for it: ItemInstance in board.items():
+			if it.state.has("role_loan") and not it.def.is_bag:
+				v += ItemValue.of(it.def)
 	return v
 
 
@@ -2353,6 +2430,8 @@ func set_run_seed(v: int) -> void:
 func can_depart() -> String:
 	if chapter() == null:
 		return UiText.t("setup.no_chapter")
+	if _star_loan() != null and not _star_allowed(carry_value()):
+		return UiText.t("setup.star_return_first")
 	if needs_spawn():
 		return UiText.t("setup.pick_spawn_flag")
 	var ch := character()
@@ -2444,13 +2523,79 @@ func _set_status(text: String) -> void:
 		_enter_btn.tooltip_text = text
 
 
+func _review(at_page: int, why: String) -> void:
+	show_page(at_page)
+	warn(why)
+
+
+func _matches_last() -> bool:
+	var m := flow.meta
+	var c := chapter()
+	var ch := character()
+	if c == null or ch == null or m.history.is_empty() or lock_reason(ch) != "":
+		return false
+	var row: Dictionary = m.history[0]
+	for key in ["character", "chapter", "scale", "difficulty"]:
+		if not (row.get(key) is String or row.get(key) is StringName):
+			return false
+	var opts := scale_options_of(c)
+	var index := m.flag(FLAG_LAST_SCALE) - 1
+	if not opts.is_empty() and (index < 0 or index >= opts.size() or opts[index].id != scale_id):
+		return false
+	var d := difficulty()
+	return ch.id == m.last_character and row.character == ch.id and row.chapter == c.id and m.flag(FLAG_LAST_MAP) == c.order + 1 \
+		and row.scale == scale_id and row.difficulty == (d.id if d != null else &"") and m.flag(FLAG_LAST_DIFFICULTY) == (d.level if d != null else 0)
+
+
+func _prepare_quick() -> void:
+	var m := flow.meta
+	if not _matches_last():
+		_review(0, UiText.pick({"zh":"上回角色、地图、规模或难度已变化，请重新选择", "en":"Review changed character, map, size or difficulty"}))
+		return
+	if meal_unconfirmed():
+		_review(0, UiText.pick({"zh":"请先确认本次餐食", "en":"Confirm this meal first"}))
+		return
+	if not _pending.is_empty() or (stash != null and stash.item_count() > 0) or not m.reward_pending.is_empty():
+		_review(1, UiText.pick({"zh":"请先处理地上或待入库的物品", "en":"Review ground or unstored items first"}))
+		return
+	if preset() != null or carry_funds != 0 or not carried().is_empty() or (not chapter().allow_carry_in and not m.last_carry.is_empty()):
+		_review(1, UiText.pick({"zh":"请核对本次配装与携带限制", "en":"Check loadout and carry restrictions"}))
+		return
+	var plan := Quick.match_cargo(m, board, character())
+	if plan.error != "":
+		_review(1, plan.error)
+		return
+	var names := PackedStringArray()
+	var value := 0
+	for row in plan.rows:
+		names.append(Names.of(row.item.def))
+		value += ItemValue.of(row.item.def)
+	if CountdownModule.over_for(chapter(), scale_id, value) > 0:
+		_review(1, UiText.pick({"zh":"携带超出预算，请调整", "en":"Over budget. Review loadout"}))
+		return
+	_hold_refresh += 1
+	var ok := Quick.stage(m, board, plan.rows)
+	_hold_refresh -= 1
+	if not ok:
+		_review(1, UiText.pick({"zh":"仓库或摆放发生变化，请核对", "en":"Check changed storage or layout"}))
+		return
+	_quick_start = true
+	var meal := meal_head_text() if bar_shown(BAR_MEAL) else UiText.pick({"zh":"无餐食","en":"No meal"})
+	_quick_note.text = UiText.pick({"zh":"仓库同款 %d 件（价值 %d）%s\n现金 0 · 无预设费用或用券 · %s", "en":"Storage matches ×%d (value %d) %s\nCash 0 · No preset fees or tickets · %s"}) % [names.size(), value, ", ".join(names), meal]
+	_quick_note.show()
+	show_page(PAGE_MAP)
+
+
 ## 出发。开不了（生成不出图、超上限）返回 false，留在这一屏说明原因。
 ## 218 补充一（作者定）：这一章配了出发前的交代、这个存档没看过 —— 先叠一层事件屏弹它，「知道了」之后才真出发（返回 true：交代弹出来了）
 func depart() -> bool:
+	if _quick_start and (_starting or flow.screen != GameFlow.Screen.SETUP):
+		return false
 	var why := can_depart()
 	if why != "":
 		warn(why)
 		return false
+	_starting = true
 	var brief := flow.departure_briefing(chapter())
 	if brief != null:
 		flow.show_briefing(brief, func(): _go_now())
@@ -2463,14 +2608,31 @@ func _go_now() -> bool:
 	if not is_inside_tree():
 		return false
 	var c := chapter()
-	var ch := character()
+	var ch := _departure_character()
 	flow.map_reveal = reveal_payload()
+	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
-	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, RunState.layout_of(board, _supply_uids), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
+	var sources := {}
+	for item: ItemInstance in board.items():
+		if _preset_uids.has(item.uid):
+			sources[item.uid] = "preset"
+		elif _pending.has(item.uid):
+			sources[item.uid] = "return"
+		else:
+			sources[item.uid] = "warehouse" if MetaState.keeps(item.def) else "character"
+	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, _star_layout(sources), difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	if run == null:
+		_starting = false
+		if _quick_start:
+			flow.meta.last_carry = before[0]
+			flow.meta.last_carry_funds = before[1]
+			flow.meal_cells = before[2]
+			flow.meal_mode = before[3]
+			flow.meal_menu = before[4]
+			show_page(1)
 		warn(UiText.t("setup.no_map") % (c.map_source.last_error if c.map_source != null else UiText.t("setup.no_map_source")))
 		return false
 	flow.next_run_seed = -1     # 180：调试台指定的种子只管一局
@@ -2628,7 +2790,7 @@ func _return_bags() -> void:
 	_clear_preset()
 	for inst in board.items():
 		var it := inst as ItemInstance
-		if BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
+		if not it.is_pinned() and BagRack.holds(it.def) and not board.is_bag_with_contents(it.uid):
 			board.remove(it.uid)
 			flow.meta.put_bag(it)
 
@@ -2653,6 +2815,7 @@ func _rebuild_board() -> void:
 		_drag.unregister_view(_board_view)
 	_board_view = null
 	_readout = null
+	_box_note = null
 	_load_bar = null
 	_stamina = null
 	board = null
@@ -2700,6 +2863,14 @@ func _rebuild_board() -> void:
 	_readout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_readout.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	reads.add_child(_readout)
+	_box_note = _log_box(13)     # P06-2A：牺牲匣出发前预告（棋盘上没有生效的匣不露）
+	_box_note.name = "BoxNote"
+	_box_note.fit_content = true
+	_box_note.scroll_active = false
+	_box_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box_note.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_box_note.visible = false
+	reads.add_child(_box_note)
 	_stamina = StatsStrip.new()     # 作者 11-11：配装备时就看得到耐力预估
 	_stamina.name = "StaminaEstimate"
 	_stamina.set_kinds([StatsStrip.STAMINA] as Array[StringName])
@@ -2784,7 +2955,10 @@ func _rebuild_card() -> void:
 	var rows := _vbox(ENTRY_GAP)
 	_card.add_child(rows)
 	for e in ch.skill_entries():
-		var row := _entry_row(EntryIcon.skill(e.get("skill", null) as RunSkill), String(e["name"]), String(e["text"]), "", false)
+		var icon := EntryIcon.skill(e.get("skill", null) as RunSkill)
+		if not e.has("skill"):
+			icon.texture = LevelPickPanel.role_icon(ch.id)
+		var row := _entry_row(icon, String(e["name"]), String(e["text"]), "", false)
 		rows.add_child(row)
 		_skill_names.append(row.get_meta(&"name_label"))
 	for f in ch.fixed_items:
@@ -2819,6 +2993,7 @@ func _fit_card() -> void:
 	var board_: Control = _grooves[1]
 	var shrunk := true
 	board_.custom_minimum_size.y = card_h()
+	_char_scroll.custom_minimum_size.y = minf(_char_box.get_combined_minimum_size().y, card_h() - 2 * HALL_INSET)
 	while shrunk and board_.get_minimum_size().y > card_h():
 		shrunk = false
 		for pair in _fit_labels:
@@ -3045,6 +3220,10 @@ func stamina_strip() -> StatsStrip:
 
 
 func _refresh() -> void:
+	_star_offer = Vector2i(-1, -1)
+	if _star_button != null:
+		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0)
+		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	var c := chapter()
@@ -3062,6 +3241,7 @@ func _refresh() -> void:
 			lines.append(carry_text(c, scale_id, carry_value()))
 		_readout.append_text("\n".join(lines))
 		_readout.visible = not lines.is_empty()
+	_sync_box_note()
 	if _stamina != null and board != null and ch != null:
 		if _stamina.tip == null:
 			_stamina.tip = HoverTip.host_for(_stamina)
@@ -3083,3 +3263,104 @@ func _refresh() -> void:
 	var hint := UiText.t("setup.unarmed") if _page > 0 and unarmed() else ""
 	_set_status(why if why != "" and (not carried().is_empty() or preset_poor()) else _note + hint)     # 225：「军需官发的」在前
 	_refresh_cash()     # 2026-10-22：仓库的钱可能刚变过（卖了东西 / 换了角色）
+
+
+var _star_button: Button
+var _star_offer := Vector2i(-1, -1)
+
+
+func _star_loan() -> ItemInstance:
+	if _star_button != null and board != null:
+		for item in board.items():
+			if item.def.id == &"bag_star_ruler" and item.state.get("star_loan") == true and item.is_pinned():
+				return item
+	return null
+
+
+func _star_allowed(value: int) -> bool:
+	if chapter() == null or not chapter().allow_carry_in or flow.tutorial_number(chapter()) != 0:
+		return false
+	var limit := CountdownModule.budget_for(chapter(), scale_id)
+	return limit <= 0 or value <= limit
+
+
+func _toggle_star() -> void:
+	var loan := _star_loan()
+	if loan != null:
+		if board.is_bag_with_contents(loan.uid):
+			warn(UiText.t("setup.star_empty_first"))
+			return
+		board.remove(loan.uid)
+		_refresh()
+		return
+	var def := flow.items.get_def(&"bag_star_ruler")
+	if def == null or not _star_allowed(carry_value() + ItemValue.of(def)):
+		warn(UiText.t("setup.star_not_allowed"))
+		return
+	for y in board.size.y:
+		for x in board.size.x:
+			var at := Vector2i(x, y)
+			if not board.can_place_def(def, at, 0):
+				continue
+			if at != _star_offer:
+				_star_offer = at
+				_star_button.text = UiText.t("setup.star_confirm") % [x+1, y+1]
+				return
+			var item := ItemInstance.create(def)
+			item.uid = flow.meta.allocate_uid()
+			item.state["star_loan"] = true
+			item.set_pinned(true, true)
+			board.place(item, at)
+			_star_offer = Vector2i(-1, -1)
+			_refresh()
+			return
+	warn(UiText.t("setup.star_no_room"))
+
+
+func _star_layout(sources: Dictionary) -> Array:
+	var layout := RunState.layout_of(board, _supply_uids, sources)
+	var loan := _star_loan()
+	if loan != null:
+		layout.push_front({"id": "bag_star_ruler", "origin": [loan.origin.x, loan.origin.y],
+			"rot": loan.rotation, "state": loan.state.duplicate(true), "source": "loan"})
+	return layout
+
+
+#region P06-2A 牺牲匣出发前预告
+## 棋盘上的牺牲匣写一行：哪只生效（多只时生效那只标 1）、现在能保几件、战败消耗；没有匣空串。
+## 件数按结算的认法（[method P06BagAccess.box_preview]），不挡出发
+func box_note_text() -> String:
+	if board == null:
+		return ""
+	var pre := P06BagAccess.box_preview(board)
+	var box := pre["box"] as ItemInstance
+	if box == null:
+		return ""
+	var name_ := Names.of(box.def)
+	var many := int(pre["boxes"]) > 1
+	var head := UiText.t("setup.box_many") % [int(pre["boxes"]), name_] if many else ""
+	if int(pre["protect"]) <= 0:
+		return head + UiText.t("setup.box_empty") % name_
+	if many:
+		return head + UiText.t("setup.box_count") % int(pre["protect"])
+	return UiText.t("setup.box_note") % [name_, int(pre["protect"])]
+
+
+func box_note() -> RichTextLabel:
+	return _box_note
+
+
+func _sync_box_note() -> void:
+	if _box_note == null or _board_view == null:
+		return
+	var text := box_note_text()
+	_box_note.text = text
+	_box_note.visible = text != ""
+	var badges := {}
+	var pre := P06BagAccess.box_preview(board) if board != null else {}
+	if int(pre.get("boxes", 0)) > 1:
+		badges[(pre["box"] as ItemInstance).uid] = UiText.t("setup.box_badge")
+	if badges != _board_view.badges:
+		_board_view.badges = badges
+		_board_view.queue_redraw()
+#endregion

@@ -2,6 +2,9 @@
 class_name CombatantSpec
 extends RefCounted
 
+var magus_mirror := false
+var magus_short := false
+
 var max_hp: int = 0                  ## 定点
 ## 093（蛮神 4 级）：生命归零后还能坚持几秒；0 = 没有。
 ##
@@ -10,6 +13,18 @@ var max_hp: int = 0                  ## 定点
 var undying_sec: float = 0.0
 ## 395：受到的伤害另加百分之几（器官狼心的坏处），在易伤之后和按类型的易伤一起算
 var taken_pct: float = 0.0
+## 逆摆监工正摆固定减伤（整点生命），零表示未启用。
+var pendulum_cut: int = 0
+## 校时台：本局逆摆监工开场先反摆（默认正摆）。
+var pendulum_reverse: bool = false
+## Q115：大钟蒸汽阀的真实道具 uid（按编译顺序）；空 = 本场没有可计数的原规则施加。
+var clock_vent_valves: Array[int] = []
+## Q115：本局已排汽——蒸汽阀的灼伤逐次立即生效。
+var clock_vent_vented: bool = false
+## Q115：开战时从护甲资源中预留的固定点量；到期补回，至多补回这份且不超上限。
+var guardian_reserve: int = 0
+## 到期时刻（固定点时间）；-1 = 未启用。
+var guardian_reserve_due: int = -1
 ## 210：免疫的状态 id —— [method CombatantRuntime.apply_buff] 直接不叠（机关不流血不中毒）
 var immune_buffs: Array[StringName] = []
 ## 281：只受这一种伤害（[DamageResolver] 第 3 步之后判）；空 = 不限
@@ -37,6 +52,36 @@ var axes: Dictionary = {}
 var baseline: StatSet = null
 ## 按 source_uid 升序，顺序稳定
 var items: Array[CompiledItem] = []
+var star_discount := {}
+var stream_heal := 0
+var brutus_mend := 0
+var brutus_weight: Dictionary = {}
+var toss: Dictionary = {}
+var launcher: Dictionary = {}
+var brutus_recover := false
+var brutus_harden := false
+var brutus_burn := false
+var brutus_ember := 0
+var brutus_grit := 0
+var brutus_grit_open := 0
+var brutus_last := false
+var brutus_fury := 0
+var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
+var unload_fp := 0
+var ration_pct := 0
+var glimmer_pct := 0
+var hold_rank := 0
+var steady_uids := {}
+var marcus_team := {}
+var marcus_opening_directions := {}
+var orion := false
+var libra := false
+var gear_cards := {}
+var gear_drives: Dictionary = {}
+var gear_period: Dictionary = {}
+var gear_bonus: Dictionary = {}
+var gear_preload := false
+var gear_discount := 0
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []
@@ -50,6 +95,12 @@ var board: GridInventory = null
 var fed_uids: Array[int] = []
 ## 171：装载归属 —— 晶石 uid → 拿到它的法杖 uid（[method BattleCompiler.load_assignments]）。悬浮窗的装载行 / 「装在」读它
 var loads: Dictionary = {}
+
+## P07-1D：编译实际采用的大地守护贡献（[method BuildLayers.earth_guard_grants] 的那一份：[{from, to, amount, role}]）。
+## 只给战后记账与反馈读，结算内核不读；没奉大地 / 没有临时层为空
+var earth_grants: Array = []
+## P07-1E：算大地守护时的参战与休眠（{fighters: Array[int], dormant: {uid: true}}），选牌时给 1A 预览当前摆法用；不是有效奉大地为空
+var earth_input: Dictionary = {}
 
 var _by_uid: Dictionary = {}
 

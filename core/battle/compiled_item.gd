@@ -36,6 +36,10 @@ var loaded: Array[Dictionary] = []
 
 ## 273：威力系数（定点；[member CombatProfile.power_mult]）。[FireLoaded] 的一下整下乘它、向下取整
 var power_mult: int = StatMath.ONE
+## P04-4（Q66/67，测试配置）：这件出手（自主）后调用哪一件（uid）；0 = 不调用。编译器按棋盘解析（[method BattleCompiler.resolve_calls]）
+var calls: int = 0
+## P04-4：被调用的那件停掉自主出手（只在被调用时出手）
+var stopped: bool = false
 
 
 func is_active() -> bool:

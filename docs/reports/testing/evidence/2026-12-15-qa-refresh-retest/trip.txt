@@ -1,0 +1,11 @@
+QA setup 10 true true [1250, 1000]
+QA seed 86 uid 10 pay "" take ""
+QA aff {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1} balance [1230, 990]
+QA run 7 board true source { "source": "warehouse", "def": "kite_shield", "source_uid": 10 } layer true exit 21
+QA extract true
+QA result 17 aff true temp false
+QA store { "moved": 7, "left": 0, "stuck": "", "stuck_names": [] }
+QA back 17 aff {"lock":1,"rolls":[{"id":"flat","value":1},{"id":"room","src":"process","value":2}],"slots":2,"src":"loot","v":1} temp false ops 1 other 这件已锁定第 2 条为加工位，只能刷新那一条 same
+QA copies 1
+WARNING: 10350 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5015 resources still in use at exit (run with --verbose for details).

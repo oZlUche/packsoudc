@@ -24,7 +24,7 @@
   "material": "wood",
   "combat": {
     "base_stats": {
-      "damage": 7.0
+      "damage": 14.0
     },
     "rules": [
       {

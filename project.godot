@@ -60,6 +60,10 @@ toggle_fullscreen={
 
 3d/physics_engine="Jolt Physics"
 
+[playtest]
+
+unlock_all_characters=true
+
 [rendering]
 
 rendering_device/driver.windows="d3d12"

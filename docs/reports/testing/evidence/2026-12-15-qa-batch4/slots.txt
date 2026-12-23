@@ -1,0 +1,29 @@
+QA setup switch [1, 1, 2, true, 180, 120]
+QA setup switch [2, 1, 2, true, 180, 120]
+QA load1 true slot 1
+QA quote "" loss { "rolls": [{ "id": "flat", "value": 1 }], "enchant": false, "funds": 60, "dust": 72 }
+QA load2 true slot 2
+QA result "报价已经过期（换过存档或重新读过档），重新看一次报价"
+QA disk [1, 1000, 1000, 0, 2]
+QA disk [2, 1000, 1000, 0, 2]
+QA setup back [1, 1, 2, true, 180, 120]
+QA setup back [2, 1, 2, true, 180, 120]
+QA load1 true slot 1
+QA quote "" loss { "rolls": [{ "id": "flat", "value": 1 }], "enchant": false, "funds": 60, "dust": 72 }
+QA load2 true slot 2
+QA back true slot 1
+QA result "报价已经过期（换过存档或重新读过档），重新看一次报价"
+QA disk [1, 1000, 1000, 0, 2]
+QA disk [2, 1000, 1000, 0, 2]
+QA setup sale [1, 1, 2, true, 180, 120]
+QA setup sale [2, 1, 2, true, 180, 120]
+QA load1 true slot 1
+QA quote "" loss { "rolls": [{ "id": "flat", "value": 1 }], "enchant": false, "funds": 60, "dust": 72 }
+QA base 1 { "count": 1, "funds": 90, "locked": 0, "favorite": 0 }
+QA base 2 { "count": 1, "funds": 60, "locked": 0, "favorite": 0 }
+QA setup dust [1, 1, 2, true, 180, 120]
+QA setup dust [2, 1, 2, true, 180, 120]
+QA load1 true slot 1
+QA quote "" loss { "rolls": [{ "id": "flat", "value": 1 }], "enchant": false, "funds": 60, "dust": 72 }
+QA base 1 { "count": 1, "dust": 108 }
+QA base 2 { "count": 1, "dust": 72 }

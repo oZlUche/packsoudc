@@ -59,6 +59,13 @@ static func _run_with_level() -> RunState:
 	return null
 
 
+class PickProbe extends LevelPickPanel:
+	var choices := 0
+
+	func choose(_i: int) -> void:
+		choices += 1
+
+
 static func frame_pick_panel_hover(t: TestCase, root: Window) -> void:
 	t.begin("效果牌关键词 · 别的神牌名认得、自己的名字不标")
 	var r := _run_with_level()
@@ -82,14 +89,14 @@ static func frame_pick_panel_hover(t: TestCase, root: Window) -> void:
 	var host := Control.new()
 	host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(host)
-	var panel := LevelPickPanel.new(lv)
+	var panel := PickProbe.new(lv)
 	host.add_child(panel)
 	panel.tip = HoverTip.new()
 	host.add_child(panel.tip)
 	var card := panel._card(0, &"god_brute_burn")
 	panel._cards.add_child(card)
 	var body := card.find_child("Body", true, false) as RichTextLabel
-	t.eq(body.mouse_filter, Control.MOUSE_FILTER_PASS, "说明认得鼠标（点击照样传给牌）")
+	t.eq(body.mouse_filter, Control.MOUSE_FILTER_PASS, "普通文字点击仍传给牌")
 	t.check(body.text.contains("[url=term:mech:rage]"), "牌面上怒气标成关键词")
 	t.check(LevelPickPanel.card_terms(card).has("mech:rage"), "牌记着自己的词条")
 	panel._term_entered("term:mech:rage", card)
@@ -103,9 +110,20 @@ static func frame_pick_panel_hover(t: TestCase, root: Window) -> void:
 	t.check(not panel.tip.is_showing(), "没钉住时离开关键词就收")
 	panel._term_entered("term:mech:rage", card)
 	panel.hover_tick(0.3, Vector2(10, 10))
-	panel.tip.pin(panel.tip.windows()[0])
+	body.meta_clicked.emit("term:mech:rage")
+	t.check(panel.tip.is_pinned(), "点击已预览的关键词立刻钉住")
 	panel._term_left()
 	t.check(panel.tip.is_showing(), "钉住了离开关键词还留着")
+	panel.tip.hide_tip()
+	var button := card as Button
+	button.button_down.emit()
+	body.meta_clicked.emit("term:buff:scorch")
+	button.pressed.emit()
+	t.eq(panel.choices, 0, "关键词点击不触发选牌或删除")
+	t.check(panel.tip.is_pinned() and panel.tip.showing_term() == "buff:scorch", "不等悬停就能点击钉住灼伤")
+	button.button_down.emit()
+	button.pressed.emit()
+	t.eq(panel.choices, 1, "下一次普通点击仍能选牌")
 	panel.rebuild()
 	t.check(not panel.tip.is_showing(), "牌重排（选了 / 重选）收掉")
 	host.queue_free()

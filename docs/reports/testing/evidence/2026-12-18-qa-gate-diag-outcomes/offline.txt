@@ -1,0 +1,201 @@
+===== x30/offqa.gd
+extends SceneTree
+static func _pool(id: String, rows: Array) -> RewardPool:
+	var p := RewardPool.new()
+	p.id = StringName(id)
+	var es: Array[RewardPoolEntry] = []
+	for r in rows:
+		var e := RewardPoolEntry.new()
+		e.item = StringName(r[0])
+		e.weight = float(r[1])
+		if r.size() > 2:
+			e.min_depth = float(r[2])
+		es.append(e)
+	p.entries = es
+	p.level_rarity_gain = 0.0
+	return p
+
+
+
+static func _ctx() -> Dictionary:
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var enemies := EnemyDatabase.new()
+	enemies.load_all()
+	var pool := ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool
+	var marcus := ContentPaths.load_asset("characters", String(ArchetypeBuilder.CHARACTER)) as CharacterDef
+	var node := MapNode.new()
+	node.id = 0
+	node.type = &"battle"
+	return {"items": items, "enemies": enemies, "pool": pool, "marcus": marcus, "node": node}
+
+
+static func _specs(c: Dictionary, arch: StringName, seeds: int) -> Array[CombatantSpec]:
+	var two: Array[StringName] = [arch]
+	var d := ArchetypeBuilder.build(c["pool"], c["items"], [0, 5] as Array[int], c["marcus"], seeds, two)
+	var out: Array[CombatantSpec] = []
+	var keys: Array = d.keys()
+	keys.sort()
+	for k in keys:
+		if int(d[k]["bracket"]) == 0:
+			out.append(DummyBuilder.compile(d[k], c["items"]))
+	return out
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=_ctx()
+	var med=_pool("test",[["bandage",2],["salve",1]])
+	for n in [0,10]:
+		var z=RewardPoolStats.cell(med,c.items,&"free_mode",0.0,0,n,5)
+		print(n," samples rate=",z.rows[0].rate)
+	var d=_specs(c,&"burst",1)
+	var empty=c.pool.duplicate(true)
+	empty.entries.clear()
+	for p in [empty,c.pool]:
+		var z=BalanceMatrix.cell(d,p,c.enemies,c.items,c.node,0,3,1)
+		print("specs=",d.size()," fights=",z.fights," rate=",z.rate)
+	for pair in [[null,null],[0.3,0.7],[0.4,0.6],[0.5,0.5]]:
+		var r={"cells":{},"cell_meta":{}}
+		for i in 2:
+			r.cells[str(i)]={"win_rate":null if pair[i]==null else {"p":pair[i]}}
+			r.cell_meta[str(i)]={"bracket":0,"tier":2-i}
+		HunterBench.decorate(r,{"0":1})
+		print(pair," best=",r.hunter)
+	quit()
+===== x30/emptyqa.gd
+extends SceneTree
+static func _pool(id: String, rows: Array) -> RewardPool:
+	var p := RewardPool.new()
+	p.id = StringName(id)
+	var es: Array[RewardPoolEntry] = []
+	for r in rows:
+		var e := RewardPoolEntry.new()
+		e.item = StringName(r[0])
+		e.weight = float(r[1])
+		if r.size() > 2:
+			e.min_depth = float(r[2])
+		es.append(e)
+	p.entries = es
+	p.level_rarity_gain = 0.0
+	return p
+
+
+
+static func _ctx() -> Dictionary:
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var enemies := EnemyDatabase.new()
+	enemies.load_all()
+	var pool := ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool
+	var marcus := ContentPaths.load_asset("characters", String(ArchetypeBuilder.CHARACTER)) as CharacterDef
+	var node := MapNode.new()
+	node.id = 0
+	node.type = &"battle"
+	return {"items": items, "enemies": enemies, "pool": pool, "marcus": marcus, "node": node}
+
+
+static func _specs(c: Dictionary, arch: StringName, seeds: int) -> Array[CombatantSpec]:
+	var two: Array[StringName] = [arch]
+	var d := ArchetypeBuilder.build(c["pool"], c["items"], [0, 5] as Array[int], c["marcus"], seeds, two)
+	var out: Array[CombatantSpec] = []
+	var keys: Array = d.keys()
+	keys.sort()
+	for k in keys:
+		if int(d[k]["bracket"]) == 0:
+			out.append(DummyBuilder.compile(d[k], c["items"]))
+	return out
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=_ctx()
+	var ds=ArchetypeBuilder.build(c.pool,c.items,[0,5] as Array[int],c.marcus,1,[&"burst"] as Array[StringName])
+	var d=ds[ds.keys()[0]]
+	var h=TestSupport.load_content("free_mode",["hunter_defs"]).hunter_defs.values()[0]
+	for n in [0,2]:
+		var s=HunterBench.run({"0":d},h,c.pool,c.enemies,c.items,n,1)["0"]
+		print("n=",n," wanted=",s.wanted," best=",s.best," fights=",s.rates.values().map(func(r):return r.fights))
+	quit()
+===== x30/emptytier.gd
+extends SceneTree
+static func _pool(id: String, rows: Array) -> RewardPool:
+	var p := RewardPool.new()
+	p.id = StringName(id)
+	var es: Array[RewardPoolEntry] = []
+	for r in rows:
+		var e := RewardPoolEntry.new()
+		e.item = StringName(r[0])
+		e.weight = float(r[1])
+		if r.size() > 2:
+			e.min_depth = float(r[2])
+		es.append(e)
+	p.entries = es
+	p.level_rarity_gain = 0.0
+	return p
+
+
+
+static func _ctx() -> Dictionary:
+	var items := ItemDatabase.new()
+	items.load_dir()
+	var enemies := EnemyDatabase.new()
+	enemies.load_all()
+	var pool := ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool
+	var marcus := ContentPaths.load_asset("characters", String(ArchetypeBuilder.CHARACTER)) as CharacterDef
+	var node := MapNode.new()
+	node.id = 0
+	node.type = &"battle"
+	return {"items": items, "enemies": enemies, "pool": pool, "marcus": marcus, "node": node}
+
+
+static func _specs(c: Dictionary, arch: StringName, seeds: int) -> Array[CombatantSpec]:
+	var two: Array[StringName] = [arch]
+	var d := ArchetypeBuilder.build(c["pool"], c["items"], [0, 5] as Array[int], c["marcus"], seeds, two)
+	var out: Array[CombatantSpec] = []
+	var keys: Array = d.keys()
+	keys.sort()
+	for k in keys:
+		if int(d[k]["bracket"]) == 0:
+			out.append(DummyBuilder.compile(d[k], c["items"]))
+	return out
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var c=_ctx()
+	var ds=ArchetypeBuilder.build(c.pool,c.items,[0,5] as Array[int],c.marcus,1,[&"burst"] as Array[StringName])
+	var d=ds[ds.keys()[0]]
+	var h=TestSupport.load_content("free_mode",["hunter_defs"]).hunter_defs.values()[0]
+	c.pool=c.pool.duplicate(true)
+	c.pool.entries.clear()
+	for n in [3]:
+		var s=HunterBench.run({"0":d},h,c.pool,c.enemies,c.items,n,1)["0"]
+		print("n=",n," wanted=",s.wanted," best=",s.best," fights=",s.rates.values().map(func(r):return r.fights))
+	quit()
+===== offqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+0 samples rate=nan
+10 samples rate=0.5
+specs=1 fights=0 rate=0.0
+specs=1 fights=3 rate=0.33333333333333
+[<null>, <null>] best={ "0": { "wanted": 1, "best": <null>, "rate": <null> } }
+[0.3, 0.7] best={ "0": { "wanted": 1, "best": 1, "rate": { "p": 0.7 } } }
+[0.4, 0.6] best={ "0": { "wanted": 1, "best": 2, "rate": { "p": 0.4 } } }
+[0.5, 0.5] best={ "0": { "wanted": 1, "best": 2, "rate": { "p": 0.5 } } }
+exit=0
+===== emptyqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+n=0 wanted=1 best=0 fights=[1, 1, 1, 1]
+n=2 wanted=1 best=0 fights=[2, 2, 2, 2]
+exit=0
+===== emptytier.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+n=3 wanted=1 best=0 fights=[0, 0, 0, 0]
+exit=0

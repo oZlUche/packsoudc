@@ -1,0 +1,6 @@
+QA states [1, 16, 768, 0]
+QA states [3, 256, 12288, 0]
+QA states [4, 616, 29568, 0]
+QA malformed ["expired", 2, ["A"], ""] { "reason": "closed", "next": { "loss_key": "X", "chapter_id": "c", "origin_run": "O", "remaining": 2, "status": "expired", "active_run": "", "charged_runs": ["A"] }, "charged": false }
+QA malformed ["recovered", 3, [], ""] { "reason": "closed", "next": { "loss_key": "X", "chapter_id": "c", "origin_run": "O", "remaining": 3, "status": "recovered", "active_run": "", "charged_runs": [] }, "charged": false }
+QA malformed ["active", 1, ["A", "B"], "A"] { "reason": "recovered", "next": { "loss_key": "X", "chapter_id": "c", "origin_run": "O", "remaining": 1, "status": "recovered", "active_run": "", "charged_runs": ["A", "B"] }, "charged": false }

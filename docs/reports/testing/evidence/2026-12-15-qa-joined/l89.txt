@@ -1,0 +1,68 @@
+tools/test.sh: line 59: 18843 Killed                  $TIMEOUT "$GODOT" --headless --path "$ROOT" --script res://tests/run_tests.gd -- "${patterns[@]}" > "$LOG" 2>&1
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _start (res://tests/run_tests.gd:111)
+         [4] _invoke (res://tests/run_tests.gd:100)
+         [5] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] <anonymous lambda> (res://tests/ui/test_run_records_261.gd:223)
+         [1] with_text_size (res://ui/ui_theme.gd:385)
+         [2] frame_shelf_art (res://tests/ui/test_run_records_261.gd:220)
+         [3] _start (res://tests/run_tests.gd:111)
+         [4] _invoke (res://tests/run_tests.gd:100)
+         [5] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_rack_beside_board (res://tests/ui/test_sell_tools_268.gd:232)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_badge_and_ground (res://tests/ui/test_shop_keys.gd:164)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_tent (res://tests/ui/test_shop_tent_233.gd:52)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_tent (res://tests/ui/test_shop_tent_233.gd:60)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: HoverTip：登记「不弹」条件的对象已释放却没撤销（296456479295119）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] is_quiet (res://ui/inventory/hover_tip.gd:1781)
+         [1] frame_quiet_lifecycle (res://tests/ui/test_slice_v614.gd:59)
+         [2] _start (res://tests/run_tests.gd:111)
+         [3] _invoke (res://tests/run_tests.gd:100)
+         [4] _process (res://tests/run_tests.gd:215)
+!! 缺少测试结束摘要
+套件统计 <TMPDIR>/godot_suite_stats.json
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=1
+内容一致：38 种都对得上
+共 0 条

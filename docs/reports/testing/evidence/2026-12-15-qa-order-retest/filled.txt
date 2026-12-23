@@ -1,0 +1,21 @@
+QA wood [[4, &"ironwood_branch", 60], [6, &"ironwood_branch", 60], [7, &"hardwood_plank", 60]]
+QA begin control true [10000, 10000, 0, 8, false, false, true] seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA pre control slot [4, 6] auto { "mithril_ingot": [3, 5], "slot:0": [4, 6], "slot:1": [2] } seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA legacy "" [[1, &"amethyst_pillar"], [7, &"hardwood_plank"], [8, &"grand_magus_staff"]]
+QA disk [9600, 10000, 0, 9, true, true, true] [[1, &"amethyst_pillar"], [7, &"hardwood_plank"], [8, &"grand_magus_staff"]]
+QA wood [[4, &"ironwood_branch", 60], [6, &"ironwood_branch", 60], [7, &"hardwood_plank", 60]]
+QA begin retry true [10000, 10000, 0, 8, false, false, true] seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA fault 0
+QA fail 0 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA clear 0
+QA pre retry slot [4, 6] auto { "mithril_ingot": [3, 5], "slot:0": [4, 6], "slot:1": [2] } seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA legacy "" [[1, &"amethyst_pillar"], [7, &"hardwood_plank"], [8, &"grand_magus_staff"]]
+QA disk [9600, 10000, 0, 9, true, true, true] [[1, &"amethyst_pillar"], [7, &"hardwood_plank"], [8, &"grand_magus_staff"]]
+QA wood [[4, &"ironwood_branch", 60], [6, &"ironwood_branch", 60], [7, &"hardwood_plank", 60]]
+QA begin reload true [10000, 10000, 0, 8, false, false, true] seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA fault 0
+QA fail 0 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA clear 0
+QA pre reload slot [4, 6] auto { "mithril_ingot": [3, 5], "slot:0": [4, 6], "slot:1": [2] } seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }
+QA legacy "" [[1, &"amethyst_pillar"], [7, &"hardwood_plank"], [8, &"grand_magus_staff"]]
+QA disk [9600, 10000, 0, 9, true, true, true] [[1, &"amethyst_pillar"], [7, &"hardwood_plank"], [8, &"grand_magus_staff"]]

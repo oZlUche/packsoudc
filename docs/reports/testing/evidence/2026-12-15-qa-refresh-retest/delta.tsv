@@ -1,0 +1,7 @@
+suite	method	a358653f7	4e677a130
+res://tests/authoring/test_buff_editor.gd	run_ui_text	2575	2576
+res://tests/run/test_p05_refresh.gd	run_b9	36	41
+res://tests/run/test_p05_refresh.gd	run_pending_bad	—	76
+res://tests/run/test_qa_craft_order.gd	run_retry_and_explicit	—	20
+res://tests/run/test_qa_craft_order.gd	run_three_groups	—	15
+res://tests/ui/test_p05_refresh_ui.gd	frame_refresh_warn_visible	—	57

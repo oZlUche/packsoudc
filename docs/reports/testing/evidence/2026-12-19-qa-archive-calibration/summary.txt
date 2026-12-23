@@ -1,0 +1,154 @@
+===== x0c/stat365.gd
+extends SceneTree
+static func _row(cell: String, n: int, outcome: String, dur: float, hp: Array) -> Dictionary:
+	return {"case_id": "%s#%d" % [cell, n], "cell": cell, "group": "", "archetype": cell.get_slice("/", 0), "bracket": 0, "tier": 0, "pair_id": "i%d" % n,
+		"stage": "", "error": "", "simulated": true, "valid": true, "outcome": outcome, "duration": dur, "hp_end": hp, "metrics": {}}
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	for case in [[[1.0,NAN,3.0],["a","b","c"]],[[1.0,INF,3.0],["a","b","c"]],[[1.0,3.0,99.0],["a","b"]],[[1.0,3.0],["a","b","c"]]]:
+		print("rows=",case," out=",BalanceStatistics.cluster_bootstrap(case[0],case[1],100,1))
+	for p in [[[1,0],[NAN,0],[3,0]],[[1,0],[3],[null,0]]]:
+		print("pair=",p," out=",BalanceStatistics.paired_bootstrap(p,100,1))
+	var cases=[]
+	var meta={}
+	for k in ["burst/0/t2","burst/0/t10","p|q/0/t1"]:
+		meta[k]={"archetype":k.get_slice("/",0),"bracket":0,"tier":int(k.get_slice("/",2).trim_prefix("t")),"enemy":""}
+		for j in 3:cases.append(_row(k,j,BattleMetrics.WIN if j==0 else BattleMetrics.LOSS,10.0,[0.0,0.1]))
+	var out=BalanceExperiment.summarize({"cases":cases,"cells":meta})
+	print(BalanceReport.csv(out))
+	print(BalanceReport.markdown(out,{"config":{}},"QA"))
+	var path="user://qa365.jsonl"
+	var rec=CalibrationRecorder.new(path,"user://runs365.jsonl")
+	var c=TestSupport.load_content("free_mode",[])
+	var s=RunState.start(c.chapter,7,c.items,c.enemies,c.sets)
+	s.pick_spawn(s.map.entry_ids[0])
+	for source in ["auto","auto","test"]:
+		CalibrationRecorder.source_override=source
+		print("record=",rec.record(s))
+	CalibrationRecorder.append_row(path,{"version":1,"steps":7})
+	CalibrationRecorder.append_row(path,{"source":"unknown","schema":1})
+	for row in CalibrationRecorder.read_all(path):
+		print("source=",row.get("source")," schema=",row.get("schema")," run=",row.get("run_id")," build=",row.get("build"))
+	print("conflict=",ExperimentManifest.stamp({"source":"human","schema":1},"synthetic"))
+	s.dispose()
+	quit()
+===== x0c/extra365.gd
+extends SceneTree
+static func _row(cell: String, n: int, outcome: String, dur: float, hp: Array) -> Dictionary:
+	return {"case_id": "%s#%d" % [cell, n], "cell": cell, "group": "", "archetype": cell.get_slice("/", 0), "bracket": 0, "tier": 0, "pair_id": "i%d" % n,
+		"stage": "", "error": "", "simulated": true, "valid": true, "outcome": outcome, "duration": dur, "hp_end": hp, "metrics": {}}
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var dir="user://qa365"
+	var manifest=ExperimentManifest.make("synthetic",{"mode":"fixed","fights":3})
+	var rows=[]
+	for j in 3:
+		var row=_row("burst/0/t1",j,BattleMetrics.WIN,10.0,[0.5,0.0])
+		row.rng={"seed":7}
+		if j<2:ExperimentManifest.stamp(row,"synthetic" if j==0 else "auto")
+		rows.append(row)
+	var blob={"cases":rows,"seeds":{},"cells":{"burst/0/t1":{"tier":1,"bracket":0,"archetype":"burst","enemy":""}}}
+	print("files=",BalanceExperiment.write(dir,manifest,blob,BalanceExperiment.summarize(blob),"QA"))
+	var back=JSON.parse_string(FileAccess.get_file_as_string(dir+"/manifest.json"))
+	print("manifest=",back.source," schema=",back.schema_version," type=",type_string(typeof(back.schema_version)))
+	for row in CalibrationRecorder.read_all(dir+"/cases.jsonl"):print(row.case_id," ",row.get("source")," ",row.get("schema"))
+	quit()
+===== x0c/set365.gd
+extends SceneTree
+static func _row(cell: String, n: int, outcome: String, dur: float, hp: Array) -> Dictionary:
+	return {"case_id": "%s#%d" % [cell, n], "cell": cell, "group": "", "archetype": cell.get_slice("/", 0), "bracket": 0, "tier": 0, "pair_id": "i%d" % n,
+		"stage": "", "error": "", "simulated": true, "valid": true, "outcome": outcome, "duration": dur, "hp_end": hp, "metrics": {}}
+
+
+
+func _initialize():call_deferred("probe")
+func probe():
+	var dir="user://qa365"
+	var manifest=ExperimentManifest.make("synthetic",{"mode":"fixed","fights":3})
+	var rows=[]
+	for j in 3:
+		var row=_row("burst/0/t1",j,BattleMetrics.WIN,10.0,[0.5,0.0])
+		row.rng={"seed":7}
+		if j<2:ExperimentManifest.stamp(row,"synthetic" if j==0 else "auto")
+		rows.append(row)
+	var blob={"packs":[],"cases":rows,"seeds":{},"cells":{"burst/0/t1":{"tier":1,"bracket":0,"archetype":"burst","enemy":""}}}
+	print("files=",BalanceExperiment.write(dir,manifest,blob,BalanceExperiment.summarize(blob),"QA"))
+	var back=JSON.parse_string(FileAccess.get_file_as_string(dir+"/manifest.json"))
+	print("manifest=",back.source," schema=",back.schema_version," type=",type_string(typeof(back.schema_version)))
+	for row in CalibrationRecorder.read_all(dir+"/cases.jsonl"):print(row.case_id," ",row.get("source")," ",row.get("schema"))
+	quit()
+===== stat365.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+rows=[[1.0, nan, 3.0], ["a", "b", "c"]] out={ "n": 3, "clusters": 3, "mean": 2.0, "lo": nan, "hi": nan, "iters": 100, "seed": 1 }
+rows=[[1.0, inf, 3.0], ["a", "b", "c"]] out={ "n": 3, "clusters": 3, "mean": 2.0, "lo": 1.66666666666667, "hi": nan, "iters": 100, "seed": 1 }
+rows=[[1.0, 3.0, 99.0], ["a", "b"]] out={ "n": 2, "clusters": 2, "mean": 2.0, "lo": 1.0, "hi": 3.0, "iters": 100, "seed": 1 }
+rows=[[1.0, 3.0], ["a", "b", "c"]] out={ "n": 2, "clusters": 2, "mean": 2.0, "lo": 1.0, "hi": 3.0, "iters": 100, "seed": 1 }
+pair=[[1, 0], [nan, 0], [3, 0]] out={ "n": 3, "diff": 2.0, "lo": nan, "hi": nan, "iters": 100, "seed": 1 }
+pair=[[1, 0], [3], [<null>, 0]] out={ "n": 1, "diff": 1.0, "lo": 1.0, "hi": 1.0, "iters": 100, "seed": 1 }
+cell,archetype,bracket,tier,enemy,requested,generated,simulated,valid,failed,win,loss,draw,timeout,win_rate,win_lo,win_hi,dur_p10,dur_p50,dur_p90,hp_win_p50,foe_hp_loss_p50,no_hit_rate,min_hp_p50,low_hp_time_p50,first_damage_p50
+burst/0/t10,burst,0,10,,3,3,3,3,0,1,2,0,0,0.333333,0.061492,0.79234,10,10,10,0,0.1,,,,
+burst/0/t2,burst,0,2,,3,3,3,3,0,1,2,0,0,0.333333,0.061492,0.79234,10,10,10,0,0.1,,,,
+p|q/0/t1,p|q,0,1,,3,3,3,3,0,1,2,0,0,0.333333,0.061492,0.79234,10,10,10,0,0.1,,,,
+
+# QA
+
+- 实验 `?`，来源 `?`（合成木桩，不是真人），构建 `?`
+- 
+- 每格 ? 场，种子 ?，时限 ? 秒；分位数 R-7（线性插值）；区间是 Wilson 95%（每场是独立的合成重复）
+- 「平」是同一刻一起倒下，「超时」是时限到了都还活着；胜率 = 胜 / 有效场数，平和超时另列，不折算
+
+## 场数
+
+| 请求 | 造出双方 | 打完 | 有效 | 失败 | 重复 |
+|---:|---:|---:|---:|---:|---:|
+| 9 | 9 | 9 | 9 | 0 | 0 |
+
+## 每格
+
+| 格 | 有效 / 请求 | 胜 | 95% 区间 | 平 | 超时 | 时长 p10 / p50 / p90 | 赢时余血 p50 | 输时对方余血 p50 | 我方没打出伤害 | 我方最低血 p50 |
+|---|---:|---:|---|---:|---:|---|---:|---:|---:|---:|
+| burst/0/t10 | 3 / 3 | 33% | 6%～79% | 0 | 0 | 10.0 / 10.0 / 10.0 | 0% | 10% | — | — |
+| burst/0/t2 | 3 / 3 | 33% | 6%～79% | 0 | 0 | 10.0 / 10.0 / 10.0 | 0% | 10% | — | — |
+| p|q/0/t1 | 3 / 3 | 33% | 6%～79% | 0 | 0 | 10.0 / 10.0 / 10.0 | 0% | 10% | — | — |
+
+
+record=true
+record=true
+record=true
+source=auto schema=2.0 run=run-1a28baca924-5eeb7ce9 build=ver:0.1.0
+source=auto schema=2.0 run=run-1a28baca924-5eeb7ce9 build=ver:0.1.0
+source=test schema=2.0 run=run-1a28baca924-5eeb7ce9 build=ver:0.1.0
+source=<null> schema=<null> run=<null> build=<null>
+source=unknown schema=1.0 run=<null> build=<null>
+conflict={ "source": "synthetic", "schema": 2, "build": "ver:0.1.0" }
+exit=0
+===== extra365.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Invalid access to property or key 'packs' on a base object of type 'Dictionary'.
+          at: write (res://core/run/calibration/balance_experiment.gd:313)
+          GDScript backtrace (most recent call first):
+              [0] write (res://core/run/calibration/balance_experiment.gd:313)
+              [1] probe (res://extra365.gd:19)
+files=[]
+manifest=synthetic schema=1.0 type=float
+burst/0/t1#0 synthetic 2.0
+burst/0/t1#1 auto 2.0
+burst/0/t1#2 <null> <null>
+exit=0
+===== set365.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+files=["user://qa365/manifest.json", "user://qa365/seeds.json", "user://qa365/cases.jsonl", "user://qa365/summary.json", "user://qa365/summary.csv", "user://qa365/report.md"]
+manifest=synthetic schema=1.0 type=float
+burst/0/t1#0 synthetic 2.0
+burst/0/t1#1 auto 2.0
+burst/0/t1#2 <null> <null>
+exit=0

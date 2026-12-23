@@ -1,0 +1,256 @@
+## combo.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+chip medium 疾走 · 路 1 normal inner=92.0 need=92.0
+chip medium 疾走 · 路 1 on inner=92.0 need=91.0
+chip medium 疾走 · 短路 normal inner=97.0 need=97.0
+chip medium 疾走 · 短路 on inner=97.0 need=97.0
+chip medium 探 1 normal inner=35.0 need=35.0
+chip medium 探 1 on inner=35.0 need=35.0
+miss (0, 6) at=(0, 5) held=0
+miss (1, 6) at=(0, 5) held=0
+miss (2, 6) at=(2, 5) held=0
+miss (3, 6) at=(2, 5) held=0
+miss (4, 6) at=(4, 5) held=0
+miss (5, 6) at=(4, 5) held=0
+miss (6, 0) at=(5, 0) held=0
+miss (6, 1) at=(5, 0) held=0
+miss (6, 2) at=(5, 0) held=0
+miss (6, 3) at=(5, 0) held=0
+miss (6, 4) at=(5, 0) held=0
+miss (6, 5) at=(5, 0) held=0
+miss (6, 6) at=(5, 0) held=0
+drops 36/49
+click 天光 (796.9324, 656.9189)
+click 返回 (198.8919, 684.1351)
+closed true
+chip large 疾走 · 路 1 normal inner=105.0 need=105.0
+chip large 疾走 · 路 1 on inner=105.0 need=105.0
+chip large 疾走 · 短路 normal inner=112.0 need=111.0
+chip large 疾走 · 短路 on inner=112.0 need=112.0
+chip large 探 1 normal inner=40.0 need=40.0
+chip large 探 1 on inner=40.0 need=39.0
+click 天光 (796.9324, 656.9189)
+click 返回 (198.8919, 684.1351)
+closed true
+chip small 疾走 · 路 1 normal inner=83.0 need=83.0
+chip small 疾走 · 路 1 on inner=83.0 need=82.0
+chip small 疾走 · 短路 normal inner=88.0 need=88.0
+chip small 疾走 · 短路 on inner=88.0 need=88.0
+chip small 探 1 normal inner=32.0 need=32.0
+chip small 探 1 on inner=32.0 need=31.0
+click 天光 (796.9324, 656.9189)
+click 返回 (198.8919, 684.1351)
+closed true
+exit=0
+## graphical.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+layout root=(1280, 1000) rect=[P: (0.0, 0.0), S: (1600.0, 1250.0)] child=(1180, 740) matrix=[X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+STEP 1/25 start
+STEP 2/25 try
+STEP 3/25 keys_to_0_2
+key ui_down child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_up child=(1180, 740) determinant=1.0
+STEP 4/25 edge
+key ui_left child=(1180, 740) determinant=1.0
+key ui_focus_next child=(1180, 740) determinant=1.0
+STEP 5/25 confirm_0_2
+STEP 6/25 mouse_0_1
+STEP 7/25 confirm_0_1
+STEP 8/25 taken
+STEP 9/25 hint_refused
+STEP 10/25 undo_1
+STEP 11/25 undo_2
+STEP 12/25 silver
+STEP 13/25 silver_0_2
+STEP 14/25 silver_hint1
+STEP 15/25 silver_hint2
+STEP 16/25 to_gold
+STEP 17/25 bench
+STEP 18/25 tight
+STEP 19/25 tight_hints
+STEP 20/25 tight_2_0
+STEP 21/25 masked
+STEP 22/25 bronze
+STEP 23/25 reset
+STEP 24/25 fold
+STEP 25/25 pad_back
+key ui_cancel child=(1180, 740) determinant=1.0
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0
+## imp1674.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1734.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1743.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## physical.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+layout root=(1280, 1000) rect=[P: (0.0, 0.0), S: (1600.0, 1250.0)] child=(1180, 740) matrix=[X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+STEP 1/25 start
+STEP 2/25 try
+STEP 3/25 keys_to_0_2
+key ui_down child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_up child=(1180, 740) determinant=1.0
+STEP 4/25 edge
+key ui_left child=(1180, 740) determinant=1.0
+key ui_focus_next child=(1180, 740) determinant=1.0
+STEP 5/25 confirm_0_2
+STEP 6/25 mouse_0_1
+STEP 7/25 confirm_0_1
+STEP 8/25 taken
+STEP 9/25 hint_refused
+STEP 10/25 undo_1
+STEP 11/25 undo_2
+STEP 12/25 silver
+STEP 13/25 silver_0_2
+STEP 14/25 silver_hint1
+STEP 15/25 silver_hint2
+STEP 16/25 to_gold
+STEP 17/25 bench
+STEP 18/25 tight
+STEP 19/25 tight_hints
+STEP 20/25 tight_2_0
+STEP 21/25 masked
+STEP 22/25 bronze
+STEP 23/25 reset
+STEP 24/25 fold
+STEP 25/25 pad_back
+key ui_cancel child=(1180, 740) determinant=1.0
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0
+## pointer.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+hit (419.5, 248.0) true
+mouse Samples expected=swapped actual=swapped focus=try
+hit (343.0, 329.0) true
+mouse Contrasts expected=no_p2 actual=no_p2 focus=try
+exit=0
+shots/after.png daee5b3acceb3f5d893c83b6850ef2ec358b029a4992ab398e543d1e8f87bcd6
+shots/end.png cedc74db811525cc0c51ac80c4695e96cd54d09e78499ab7e87cfaf7b2d881bb
+shots/entered.png daee5b3acceb3f5d893c83b6850ef2ec358b029a4992ab398e543d1e8f87bcd6
+shots/large.png 4cc6f47019c453b2ef1c8cbbfe390b09e48484c9e60ede8db1ff2a221cc021cb
+shots/medium.png 89f320236c002ab8308852031de360556ecfb297cd725927bd0081875a254c82
+shots/small.png 943aad8cedc122f004dd5a31d2fbabfd263341a2877851819871b57fab097b65
+shots/try.png c5390a04a11a1eb415aacd499054c6813b8cfa500e418e1f396723ffd4be5c17
+## sized.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+layout root=(1280, 1000) rect=[P: (0.0, 0.0), S: (1600.0, 1250.0)] child=(1, 1) matrix=[X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]
+STEP 1/25 start
+STEP 2/25 try
+STEP 3/25 keys_to_0_2
+key ui_down child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_left child=(1180, 740) determinant=1.0
+key ui_up child=(1180, 740) determinant=1.0
+STEP 4/25 edge
+key ui_left child=(1180, 740) determinant=1.0
+key ui_focus_next child=(1180, 740) determinant=1.0
+STEP 5/25 confirm_0_2
+STEP 6/25 mouse_0_1
+STEP 7/25 confirm_0_1
+STEP 8/25 taken
+STEP 9/25 hint_refused
+STEP 10/25 undo_1
+STEP 11/25 undo_2
+STEP 12/25 silver
+STEP 13/25 silver_0_2
+STEP 14/25 silver_hint1
+STEP 15/25 silver_hint2
+STEP 16/25 to_gold
+STEP 17/25 bench
+STEP 18/25 tight
+STEP 19/25 tight_hints
+STEP 20/25 tight_2_0
+STEP 21/25 masked
+STEP 22/25 bronze
+STEP 23/25 reset
+STEP 24/25 fold
+STEP 25/25 pad_back
+key ui_cancel child=(1180, 740) determinant=1.0
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0
+## tabs.log det == 0: 0 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+initial slot:1401:0 sample=pair
+tab Samples 原题 focus_mode=0
+tab Samples 换顺序 focus_mode=0
+tab Samples 换条件 focus_mode=0
+tab Contrasts 没有双样 focus_mode=0
+tab Contrasts 无候选的槽 focus_mode=0
+tab Contrasts 1 号已看一槽 focus_mode=0
+at try open=false
+enter try open=true
+cycle true ["try", "返回", "提示", "重试", "取消选择", "确认预查", "next", "unload:1404", "slot:1404:1", "slot:1404:0", "unload:1403", "slot:1403:0", "swap:1402", "unload:1402", "slot:1402:1", "slot:1402:0", "swap:1401", "unload:1401", "slot:1401:1", "slot:1401:0"] end=try sample=pair
+cycle false ["try", "slot:1401:0", "slot:1401:1", "unload:1401", "swap:1401", "slot:1402:0", "slot:1402:1", "unload:1402", "swap:1402", "slot:1403:0", "unload:1403", "slot:1404:0", "slot:1404:1", "unload:1404", "next", "确认预查", "取消选择", "重试", "提示", "返回"] end=try sample=pair
+arrow 4194320 try
+arrow 4194319 try
+arrow 4194321 slot:1401:0
+arrow 4194322 确认预查
+mouse Samples expected=swapped actual=pair focus=确认预查
+mouse Contrasts expected=no_p2 actual=pair focus=确认预查
+exit=0
+## tiny.log det == 0: 8 SCRIPT ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+layout root=(1280, 1000) rect=[P: (0.0, 0.0), S: (1600.0, 1250.0)] child=(1, 1) matrix=[X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]
+STEP 1/25 start
+STEP 2/25 try
+STEP 3/25 keys_to_0_2
+key ui_down child=(1, 1) determinant=0.0
+key ui_left child=(1, 1) determinant=0.0
+key ui_left child=(1, 1) determinant=0.0
+key ui_left child=(1, 1) determinant=0.0
+key ui_up child=(1, 1) determinant=0.0
+STEP 4/25 edge
+key ui_left child=(1, 1) determinant=0.0
+key ui_focus_next child=(1, 1) determinant=0.0
+STEP 5/25 confirm_0_2
+STEP 6/25 mouse_0_1
+STEP 7/25 confirm_0_1
+STEP 8/25 taken
+STEP 9/25 hint_refused
+STEP 10/25 undo_1
+STEP 11/25 undo_2
+STEP 12/25 silver
+STEP 13/25 silver_0_2
+STEP 14/25 silver_hint1
+STEP 15/25 silver_hint2
+STEP 16/25 to_gold
+STEP 17/25 bench
+STEP 18/25 tight
+STEP 19/25 tight_hints
+STEP 20/25 tight_2_0
+STEP 21/25 masked
+STEP 22/25 bronze
+STEP 23/25 reset
+STEP 24/25 fold
+STEP 25/25 pad_back
+key ui_cancel child=(1, 1) determinant=0.0
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 25 steps · 0 mismatches
+exit=0

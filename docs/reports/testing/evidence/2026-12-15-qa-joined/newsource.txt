@@ -1,0 +1,10 @@
+QA real stat "damage" main damage values { &"pct": 5, &"edge": 2, &"room": 2 } why "" result ""
+QA saved [960, 980, 1, 1, { "v": 1, "src": "real", "slots": 1, "rolls": [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }], "lock": 0.0 }]
+QA loot stat "" main damage values {  } why "这件的词条来源认不出来，不能补" result "这件的词条来源认不出来，不能补"
+QA saved [1000, 1000, 0, 0, { "v": 1, "src": "loot", "slots": 1, "rolls": [{ "id": "flat", "value": 1 }], "lock": 0.0 }]
+QA legacy stat "damage" main damage values { &"pct": 5, &"edge": 2, &"room": 2 } why "" result ""
+QA saved [960, 980, 1, 1, { "v": 1, "src": "legacy", "slots": 1, "rolls": [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }], "lock": 0.0 }]
+QA dust stat "damage" main damage values { &"pct": 5, &"edge": 2, &"room": 2 } why "" result ""
+QA saved [960, 980, 1, 1, { "v": 1, "src": "dust", "slots": 1, "rolls": [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2, "src": "process" }], "lock": 0.0 }]
+QA other stat "" main damage values {  } why "这件的词条来源认不出来，不能补" result "这件的词条来源认不出来，不能补"
+QA saved [1000, 1000, 0, 0, { "v": 1, "src": "other", "slots": 1, "rolls": [{ "id": "flat", "value": 1 }], "lock": 0.0 }]

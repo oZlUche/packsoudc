@@ -1,0 +1,57 @@
+Godot 4.7.1 图形（xvfb 1920×1200，OpenGL3，Dummy 音频），HOME/TMPDIR=/tmp/gec/hB；三轮同进程运行器（mkloop.py，同检验线 repeat.py）
+== 修前 main 59f2529e5 /test_run_modules.gd
+round=1 checks=262 objects=28168.0 resources=4439.0 nodes=12.0
+round=2 checks=524 objects=50067.0 resources=4439.0 nodes=12.0
+round=3 checks=786 objects=71966.0 resources=4439.0 nodes=12.0
+通过  786 项断言，1 个套件，耗时 15600 ms
+WARNING: 69485 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3785 resources still in use at exit (run with --verbose for details).
+== 修前 main 59f2529e5 /test_module_settings.gd
+round=1 checks=45 objects=12906.0 resources=5563.0 nodes=12.0
+round=2 checks=90 objects=12918.0 resources=5569.0 nodes=12.0
+round=3 checks=135 objects=12920.0 resources=5570.0 nodes=12.0
+通过  135 项断言，1 个套件，耗时 6335 ms
+WARNING: 11149 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5449 resources still in use at exit (run with --verbose for details).
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 210 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 122 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+== 修后 6f85fdbf9 /test_run_modules.gd
+round=1 checks=262 objects=2616.0 resources=785.0 nodes=12.0
+round=2 checks=524 objects=2616.0 resources=785.0 nodes=12.0
+round=3 checks=786 objects=2616.0 resources=785.0 nodes=12.0
+通过  786 项断言，1 个套件，耗时 21378 ms
+(退出无 ObjectDB / 资源残留行)
+== 修后 /test_module_settings.gd（原运行器单轮）
+通过  45 项断言，1 个套件，耗时 3390 ms
+WARNING: 11124 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5442 resources still in use at exit (run with --verbose for details).
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 202 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 117 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+== 拆分：去掉 frame_pause_panel 只跑 frame_visibility
+通过  37 项断言，1 个套件，耗时 711 ms
+(无退出残留行)
+== 对照：未改动的 /test_pawn_184.gd（同样走 Setup._game 进地图）
+通过  62 项断言，1 个套件，耗时 4803 ms
+WARNING: 11091 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5438 resources still in use at exit (run with --verbose for details).
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 196 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 77 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+== 对照：test_pawn_184 在运行器收尾前清 UiTheme / ItemPainter / EffectIcons 静态缓存（临时副本，不入库）
+通过  62 项断言，1 个套件，耗时 4955 ms
+WARNING: 11018 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5378 resources still in use at exit (run with --verbose for details).
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 136 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 77 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+== 对照：不进游戏屏的 /test_stone_chips.gd
+通过  52 项断言，1 个套件，耗时 4320 ms
+WARNING: 14805 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4273 resources still in use at exit (run with --verbose for details).
+(无纹理、RID 错误)

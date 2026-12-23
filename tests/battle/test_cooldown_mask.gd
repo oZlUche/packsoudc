@@ -91,4 +91,8 @@ static func run_view(t: TestCase) -> void:
 	o2.now = 0.0    # seek 时事件先于 now 同步
 	o2.note_cycle(3, 8.0, 10.0)
 	t.eq(o2.cycles[3], [8.0, 10.0, 2.0], "加速后周期变短：上一轮已走完就接上，不看 now")
+	o2.shorten_cycle(3, 9.0, 8.5)
+	t.eq(o2.cycles[3], [8.0, 10.0, 2.0], "没有显示的冷却不覆盖当前规则")
+	o2.shorten_cycle(3, 10.0, 9.5)
+	t.eq(o2.cycles[3], [8.0, 9.5, 1.5], "战记提前保留原冷却起点")
 	o2.free()

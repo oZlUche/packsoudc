@@ -1,0 +1,452 @@
+## bag.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_p07_bag_plan」的套件：3 个
+跳过 0，未覆盖 0
+通过  1327 项断言，3 个套件，耗时 11534 ms
+exit=0
+## baggui.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_p07_bag_plan」的套件：3 个
+跳过 0，未覆盖 0
+通过  1327 项断言，3 个套件，耗时 9804 ms
+exit=0
+## combined.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_line164、test_qa_exit_mod_06_switches」的套件：2 个
+survivors={ 33: 72, 34: 68, 153: 1, 180: 1, 186: 1 } tracked=143
+survivors={ 164: 1, 189: 2, 190: 2 } tracked=5
+round=1 checks=594 objects=2469.0 resources=580.0 nodes=12.0
+survivors={ 33: 72, 34: 68, 153: 1, 180: 1, 186: 1 } tracked=143
+survivors={ 164: 1, 189: 2, 190: 2 } tracked=5
+round=2 checks=1188 objects=2469.0 resources=580.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  1188 项断言，2 个套件，耗时 69044 ms
+exit=0
+## delayed.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ready (1180, 740) -> (1180, 740) det=1.0
+events [[&"ui_focus_next", true], [&"ui_focus_next", false], [&"ui_accept", true], [&"ui_accept", false]] hits=1 size=(512, 360)
+failures=0
+exit=0
+## en.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 1/24 start
+STEP 2/24 choose_kb
+   ok  sword #2 chosen by the keyboard, focus kept
+STEP 3/24 meet1
+STEP 4/24 start1
+STEP 5/24 meet2
+STEP 6/24 change
+STEP 7/24 start2
+STEP 8/24 meet3
+STEP 9/24 start3
+STEP 10/24 retry
+STEP 11/24 swap
+STEP 12/24 undo
+STEP 13/24 hunt
+STEP 14/24 marks
+STEP 15/24 hunt_meet1
+STEP 16/24 hunt_start1
+STEP 17/24 hunt_meet2
+STEP 18/24 hunt_change
+STEP 19/24 alt
+STEP 20/24 hunt_start2
+STEP 21/24 save
+STEP 22/24 close
+   ok  closed: the opener has its focus back
+STEP 23/24 reopen
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 24/24 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+## exit17900.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：2 个
+survivors={ 189: 2, 190: 2 } tracked=4
+survivors={ 153: 1, 180: 1, 186: 1 } tracked=3
+round=1 checks=594 objects=45096.0 resources=4253.0 nodes=12.0
+survivors={ 189: 2, 190: 2 } tracked=4
+survivors={ 153: 1, 180: 1, 186: 1 } tracked=3
+round=2 checks=1188 objects=84050.0 resources=4253.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  1188 项断言，2 个套件，耗时 104085 ms
+WARNING: 81719 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3809 resources still in use at exit (run with --verbose for details).
+exit=0
+## exit17901.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：2 个
+survivors={ 189: 2, 190: 2 } tracked=4
+survivors={ 33: 72, 34: 68, 153: 1, 180: 1, 186: 1 } tracked=143
+round=1 checks=594 objects=11194.0 resources=4190.0 nodes=12.0
+survivors={ 189: 2, 190: 2 } tracked=4
+survivors={ 33: 72, 34: 68, 153: 1, 180: 1, 186: 1 } tracked=143
+round=2 checks=1188 objects=16309.0 resources=4190.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  1188 项断言，2 个套件，耗时 75502 ms
+WARNING: 13943 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3711 resources still in use at exit (run with --verbose for details).
+exit=0
+## exit17930.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 54: 3, 67: 8, 76: 8, 105: 1 } tracked=22
+round=1 checks=24 objects=20049.0 resources=4394.0 nodes=12.0
+survivors={ 54: 3, 67: 8, 76: 8, 105: 1 } tracked=22
+round=2 checks=48 objects=33814.0 resources=4394.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  48 项断言，1 个套件，耗时 17830 ms
+WARNING: 31417 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3885 resources still in use at exit (run with --verbose for details).
+exit=0
+## exit17931.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 54: 3, 67: 8, 76: 8, 105: 1 } tracked=22
+round=1 checks=24 objects=2574.0 resources=684.0 nodes=12.0
+survivors={ 54: 3, 67: 8, 76: 8, 105: 1 } tracked=22
+round=2 checks=48 objects=2574.0 resources=684.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  48 项断言，1 个套件，耗时 14891 ms
+exit=0
+## exit18000.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 21: 8 } tracked=8
+round=1 checks=58 objects=28010.0 resources=4240.0 nodes=12.0
+survivors={ 21: 8 } tracked=8
+round=2 checks=116 objects=49890.0 resources=4240.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  116 项断言，1 个套件，耗时 17001 ms
+WARNING: 47544 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3782 resources still in use at exit (run with --verbose for details).
+exit=0
+## exit18001.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 21: 8 } tracked=8
+round=1 checks=58 objects=2470.0 resources=580.0 nodes=12.0
+survivors={ 21: 8 } tracked=8
+round=2 checks=116 objects=2470.0 resources=580.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  116 项断言，1 个套件，耗时 11996 ms
+exit=0
+## exit18020.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 60: 1, 78: 1, 85: 1, 114: 1, 145: 1, 170: 1, 180: 1, 202: 1, 225: 1, 245: 1, 235: 2 } tracked=12
+round=1 checks=80 objects=45504.0 resources=5310.0 nodes=12.0
+survivors={ 60: 1, 78: 1, 85: 1, 114: 1, 145: 1, 170: 1, 180: 1, 202: 1, 225: 1, 245: 1, 235: 2 } tracked=12
+round=2 checks=160 objects=83802.0 resources=5310.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  160 项断言，1 个套件，耗时 27671 ms
+WARNING: 81427 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=0
+## exit18021.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 60: 1, 78: 1, 85: 1, 114: 1, 145: 1, 170: 1, 180: 1, 202: 1, 225: 1, 245: 1, 235: 2 } tracked=12
+round=1 checks=80 objects=22983.0 resources=5310.0 nodes=12.0
+survivors={ 60: 1, 78: 1, 85: 1, 114: 1, 145: 1, 170: 1, 180: 1, 202: 1, 225: 1, 245: 1, 235: 2 } tracked=12
+round=2 checks=160 objects=38759.0 resources=5310.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  160 项断言，1 个套件，耗时 19775 ms
+WARNING: 36383 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=0
+## expanded.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_exit_」的套件：1 个
+survivors={ 60: 1, 78: 1, 85: 1, 114: 1, 115: 1, 145: 1, 170: 1, 180: 1, 202: 1, 203: 1, 225: 1, 245: 1, 235: 2, 254: 1 } tracked=15
+round=1 checks=80 objects=2610.0 resources=713.0 nodes=12.0
+survivors={ 60: 1, 78: 1, 85: 1, 114: 1, 115: 1, 145: 1, 170: 1, 180: 1, 202: 1, 203: 1, 225: 1, 245: 1, 235: 2, 254: 1 } tracked=15
+round=2 checks=160 objects=2610.0 resources=713.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  160 项断言，1 个套件，耗时 18032 ms
+exit=0
+## focus.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+ready (1, 1) -> (1180, 740) det=1.0
+events [] hits=1 size=(512, 360)
+failures=1
+exit=1
+## focusgui.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ready (1180, 740) -> (1180, 740) det=1.0
+events [] hits=1 size=(512, 360)
+failures=1
+exit=1
+## imp1790.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1793.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1800.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1802.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1805.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1808.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## listen.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+ready (1, 1) -> (1180, 740) det=1.0
+events [[&"ui_focus_next", true], [&"ui_focus_next", false], [&"ui_accept", true], [&"ui_accept", false]] hits=1 size=(512, 360)
+failures=0
+exit=0
+## listengui.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 1
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+ready (1180, 740) -> (1180, 740) det=1.0
+events [[&"ui_focus_next", true], [&"ui_focus_next", false], [&"ui_accept", true], [&"ui_accept", false]] hits=1 size=(512, 360)
+failures=0
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+exit=0
+## negative.log det == 0: 4 SCRIPT ERROR: 0 ERROR: 4
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   BAD window has a real size before any key ((1, 1), [X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]), its transform is invertible
+STEP 1/24 start
+STEP 2/24 choose_kb
+send ui_accept down=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_accept down=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+   ok  sword #2 chosen by the keyboard, focus kept
+STEP 3/24 meet1
+STEP 4/24 start1
+STEP 5/24 meet2
+STEP 6/24 change
+STEP 7/24 start2
+STEP 8/24 meet3
+STEP 9/24 start3
+STEP 10/24 retry
+STEP 11/24 swap
+STEP 12/24 undo
+STEP 13/24 hunt
+STEP 14/24 marks
+STEP 15/24 hunt_meet1
+STEP 16/24 hunt_start1
+STEP 17/24 hunt_meet2
+STEP 18/24 hunt_change
+STEP 19/24 alt
+STEP 20/24 hunt_start2
+STEP 21/24 save
+STEP 22/24 close
+   ok  closed: the opener has its focus back
+STEP 23/24 reopen
+   BAD window has a real size before any key ((1, 1), [X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]), its transform is invertible
+STEP 24/24 pad_back
+send ui_cancel down=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_cancel down=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+   ok  the pad's back closes it; the opener has its focus back
+REPLAY FAIL · 24 steps · 2 mismatches
+exit=1
+## policy.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_line164」的套件：1 个
+survivors={ 164: 1, 189: 2, 190: 2 } tracked=5
+round=1 checks=67 objects=2453.0 resources=565.0 nodes=12.0
+survivors={ 164: 1, 189: 2, 190: 2 } tracked=5
+round=2 checks=134 objects=2453.0 resources=565.0 nodes=12.0
+跳过 0，未覆盖 0
+通过  134 项断言，1 个套件，耗时 3518 ms
+exit=0
+## replay.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+usage: -- --replay
+exit=1
+## replaygui.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+usage: -- --replay
+exit=1
+## shared.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_headless_window」的套件：1 个
+跳过 0，未覆盖 0
+通过  19 项断言，1 个套件，耗时 497 ms
+exit=0
+## sharedgui.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+只跑含「test_headless_window」的套件：1 个
+跳过 0，未覆盖 0
+通过  13 项断言，1 个套件，耗时 758 ms
+exit=0
+## steps.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 1/7 open
+   ok  ready for keys (size (1180, 740))
+   ok  focus on A
+STEP 2/7 tab
+   ok  Tab sent, focus on B
+STEP 3/7 enter
+   ok  Enter sent, B pressed once
+STEP 4/7 back_tab
+   ok  Shift+Tab sent, focus back on A
+STEP 5/7 close
+   ok  closed window refuses keys
+STEP 6/7 reopen
+   ok  ready for keys (size (1180, 740))
+   ok  focus on A
+STEP 7/7 tab_again
+   ok  Tab sent, focus on B
+   ok  no transform-invert error during the replay
+REPLAY OK · 7 steps · 0 mismatches
+exit=0
+## stepsgui.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+STEP 1/7 open
+   ok  ready for keys (size (1180, 740))
+   ok  focus on A
+STEP 2/7 tab
+   ok  Tab sent, focus on B
+STEP 3/7 enter
+   ok  Enter sent, B pressed once
+STEP 4/7 back_tab
+   ok  Shift+Tab sent, focus back on A
+STEP 5/7 close
+   ok  closed window refuses keys
+STEP 6/7 reopen
+   ok  ready for keys (size (1180, 740))
+   ok  focus on A
+STEP 7/7 tab_again
+   ok  Tab sent, focus on B
+   ok  no transform-invert error during the replay
+REPLAY OK · 7 steps · 0 mismatches
+exit=0
+## trace.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 1/24 start
+STEP 2/24 choose_kb
+send ui_accept down=true size=(1180, 740) det=1.0
+send ui_accept down=false size=(1180, 740) det=1.0
+   ok  sword #2 chosen by the keyboard, focus kept
+STEP 3/24 meet1
+STEP 4/24 start1
+STEP 5/24 meet2
+STEP 6/24 change
+STEP 7/24 start2
+STEP 8/24 meet3
+STEP 9/24 start3
+STEP 10/24 retry
+STEP 11/24 swap
+STEP 12/24 undo
+STEP 13/24 hunt
+STEP 14/24 marks
+STEP 15/24 hunt_meet1
+STEP 16/24 hunt_start1
+STEP 17/24 hunt_meet2
+STEP 18/24 hunt_change
+STEP 19/24 alt
+STEP 20/24 hunt_start2
+STEP 21/24 save
+STEP 22/24 close
+   ok  closed: the opener has its focus back
+STEP 23/24 reopen
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 24/24 pad_back
+send ui_cancel down=true size=(1180, 740) det=1.0
+send ui_cancel down=false size=(1180, 740) det=1.0
+   ok  the pad's back closes it; the opener has its focus back
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+## uinegative.log det == 0: 8 SCRIPT ERROR: 0 ERROR: 8
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_negative」的套件：1 个
+send ui_accept down=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_accept down=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_cancel down=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_cancel down=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_accept down=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_accept down=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_cancel down=true size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+send ui_cancel down=false size=(1, 1) det=0.0
+ERROR: Condition "det == 0" is true.
+跳过 0，未覆盖 0
+失败  4 / 1258 项断言未通过，另有 0 项未覆盖
+  ✗ [MOD-02 · 背包预设面板（中、英，按键）：标明演练；开局日神未指定、焦点在遇敌；键盘指定 2 号短剑；三场只配一次（背包 / 第二场本场改 / 第三场退回原规则），每场确认一次；换同名不沿用；清空与撤销；改信保留另一神的预设；狩猎偏好按先后，换对手后本场改动作废；存档读回不变；返回与手柄返回交回焦点；两次打开都是新起点] zh 第 1 次打开：送键前窗口有实际尺寸、变换可逆（(1, 1)，[X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]）
+  ✗ [MOD-02 · 背包预设面板（中、英，按键）：标明演练；开局日神未指定、焦点在遇敌；键盘指定 2 号短剑；三场只配一次（背包 / 第二场本场改 / 第三场退回原规则），每场确认一次；换同名不沿用；清空与撤销；改信保留另一神的预设；狩猎偏好按先后，换对手后本场改动作废；存档读回不变；返回与手柄返回交回焦点；两次打开都是新起点] zh 第 2 次打开：送键前窗口有实际尺寸、变换可逆（(1, 1)，[X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]）
+  ✗ [MOD-02 · 背包预设面板（中、英，按键）：标明演练；开局日神未指定、焦点在遇敌；键盘指定 2 号短剑；三场只配一次（背包 / 第二场本场改 / 第三场退回原规则），每场确认一次；换同名不沿用；清空与撤销；改信保留另一神的预设；狩猎偏好按先后，换对手后本场改动作废；存档读回不变；返回与手柄返回交回焦点；两次打开都是新起点] en 第 1 次打开：送键前窗口有实际尺寸、变换可逆（(1, 1)，[X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]）
+  ✗ [MOD-02 · 背包预设面板（中、英，按键）：标明演练；开局日神未指定、焦点在遇敌；键盘指定 2 号短剑；三场只配一次（背包 / 第二场本场改 / 第三场退回原规则），每场确认一次；换同名不沿用；清空与撤销；改信保留另一神的预设；狩猎偏好按先后，换对手后本场改动作废；存档读回不变；返回与手柄返回交回焦点；两次打开都是新起点] en 第 2 次打开：送键前窗口有实际尺寸、变换可逆（(1, 1)，[X: (0.000847, 0.0), Y: (0.0, 0.0), O: (0.0, 1.0)]）
+exit=1
+## uitrace.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_trace」的套件：1 个
+send ui_accept down=true size=(1180, 740) det=1.0
+send ui_accept down=false size=(1180, 740) det=1.0
+send ui_cancel down=true size=(1180, 740) det=1.0
+send ui_cancel down=false size=(1180, 740) det=1.0
+send ui_accept down=true size=(1180, 740) det=1.0
+send ui_accept down=false size=(1180, 740) det=1.0
+send ui_cancel down=true size=(1180, 740) det=1.0
+send ui_cancel down=false size=(1180, 740) det=1.0
+跳过 0，未覆盖 0
+通过  1258 项断言，1 个套件，耗时 6965 ms
+exit=0
+## zh.log det == 0: 0 SCRIPT ERROR: 0 ERROR: 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 1/24 start
+STEP 2/24 choose_kb
+   ok  sword #2 chosen by the keyboard, focus kept
+STEP 3/24 meet1
+STEP 4/24 start1
+STEP 5/24 meet2
+STEP 6/24 change
+STEP 7/24 start2
+STEP 8/24 meet3
+STEP 9/24 start3
+STEP 10/24 retry
+STEP 11/24 swap
+STEP 12/24 undo
+STEP 13/24 hunt
+STEP 14/24 marks
+STEP 15/24 hunt_meet1
+STEP 16/24 hunt_start1
+STEP 17/24 hunt_meet2
+STEP 18/24 hunt_change
+STEP 19/24 alt
+STEP 20/24 hunt_start2
+STEP 21/24 save
+STEP 22/24 close
+   ok  closed: the opener has its focus back
+STEP 23/24 reopen
+   ok  window has a real size before any key ((1180, 740), [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]), its transform is invertible
+STEP 24/24 pad_back
+   ok  the pad's back closes it; the opener has its focus back
+REPLAY OK · 24 steps · 0 mismatches
+exit=0

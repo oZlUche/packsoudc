@@ -1,0 +1,42 @@
+# 全量 bash tools/test.sh --full · 新候选 50e48a7f6（= 5df5a7d79 + 新套件 .uid；独立工作区 detached 在 5df5a7d79，导入生成的 .uid 与 50e48a7f6 补的一致；Godot 4.7.1）
+
+最慢套件（仅计方法执行时间）
+  127968.9 ms  337 项  res://tests/run/test_p04_flow.gd
+  58481.6 ms  186 项  res://tests/run/test_p04_tradeoff.gd
+  55330.6 ms  213 项  res://tests/enemies/test_builds_211.gd
+  35001.1 ms  182 项  res://tests/run/test_p04_sequence.gd
+  32435.9 ms  990 项  res://tests/run/test_p01_first_clear.gd
+跳过 0，未覆盖 0
+======================================================
+通过  64980 项断言，470 个套件，耗时 1704885 ms
+======================================================
+套件统计 /tmp/gp7r/godot_suite_stats.json
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+EXIT=0 SECONDS=1826
+
+## 内容一致
+内容一致：38 种都对得上
+## 脚本
+已加载 1427 个脚本；解析失败的话，上方会有引擎自己打的报错。
+## 告警
+共 0 条
+
+## 与上一候选 a6bc6caf0 的断言数差 64980 − 64875 = 105
+- 新套件 test_p05_b9_replay：85
+- test_p05_transfer_ui：219 → 239（+20 = 六档预览可视区 3 项 × 6 + 不抢回 2 项；#1650 分支上的 237 = 219 + 18）
+- 其余调用报价或读档标识的 13 个套件逐个在两个 SHA 上跑，断言数相同：
+  test_p05_7_b10：50e48a7f6 563 项，a6bc6caf0 563 项
+  test_p05_blue：50e48a7f6 100 项，a6bc6caf0 100 项
+  test_p05_blue_gem：50e48a7f6 119 项，a6bc6caf0 119 项
+  test_p05_blue_ui：50e48a7f6 12 项，a6bc6caf0 12 项
+  test_p05_craft：50e48a7f6 357 项，a6bc6caf0 357 项
+  test_p05_gold：50e48a7f6 176 项，a6bc6caf0 176 项
+  test_p05_gold_ui：50e48a7f6 22 项，a6bc6caf0 22 项
+  test_p05_purple：50e48a7f6 204 项，a6bc6caf0 204 项
+  test_p05_purple_batch：50e48a7f6 244 项，a6bc6caf0 244 项
+  test_p05_purple_ui：50e48a7f6 50 项，a6bc6caf0 50 项
+  test_p05_smithy_ui：50e48a7f6 113 项，a6bc6caf0 113 项
+  test_p05_transfer：50e48a7f6 210 项，a6bc6caf0 210 项
+  test_qa_craft_order：50e48a7f6 35 项，a6bc6caf0 35 项

@@ -1,0 +1,87 @@
+--- tests/ui/test_qa_entrust_stack.gd
++++ tests/ui/test_review_safe.gd
+@@ -99 +99 @@
+-	var run := flow.begin(c.chapter, kit, 1)
++	var run := flow.begin(c.chapter, kit, 60)
+@@ -129,0 +130,14 @@
++	var grid: InventoryView = screen.safe_view()
++	for i in 2:
++		_sort(screen)
++	var start := sealed.origin
++	var dest := SafeModule.of(run).size - Vector2i.ONE
++	var mover: DragLayer = screen._drag
++	grid.grab_requested.emit(grid, sealed.uid, grid.item_rect(sealed.uid).get_center())
++	var pt := grid.get_global_transform() * (grid.cell_origin_px(dest) + Vector2.ONE * grid.cell_px * 0.5)
++	mover.update_preview(pt)
++	mover.drop_at(pt)
++	if mover.is_dragging():
++		mover.cancel()
++	print("sealed move ", start, " -> ", sealed.origin, " messenger=", messenger)
++	t.check(start != dest and sealed.origin == dest and not screen.take_back(sealed.uid), "封存可挪位，仍不可取")
+@@ -167,0 +182,3 @@
++	drag.fuse_drop.call(ground, run.storage, sealed, view.inventory, Rect2())
++	t.eq(_where(run, ground), {"home":"ground","n":2,"sealed":false}, "地上提交仍为原 2 颗")
++	t.eq(_where(run, sealed), {"home":"safe","n":5,"sealed":true}, "地面不能合入已封存堆")
+@@ -195,0 +213,3 @@
++	var saved := SafeModule.of(back).inventory.get_item(sealed.uid)
++	var withdrawn := back.board.get_item(draft.uid)
++	t.check(saved != null and saved.stack_count() == 5 and withdrawn != null and withdrawn.stack_count() == 3, "按读回实例查两堆")
+@@ -212,0 +233 @@
++	print("stock delta=", _stock(f.meta) - stock0, " draft=", r.destinations.get(draft.uid, {}))
+--- tests/run/test_ransom_save_more.gd
++++ tests/run/test_review_pay.gd
+@@ -44,5 +44,23 @@
+-	var why: Array = []
+-	f2.run.events.defeated.connect(func(r: StringName): why.append(String(r)))
+-	t.check(f2.refuse_ransom(), "不求饶")
+-	t.eq(f2.run.vitality.current, v - 1 - battle_cost, "两笔照扣（1 + %d）" % battle_cost)
+-	t.eq(why, [String(HunterSystem.TYPE)], "扣到底，报的是猎手")
++	var old := f2.run.to_dict()
++	old.erase("battle_scale")
++	var held: Dictionary = old["events"]["pending_ransom"]
++	held["content"]["base_stats"] = {"max_hp": 20, "max_stamina": 9, "regen_stamina": 2}
++	for is_single in [false, true]:
++		if is_single:
++			held.erase("more")
++		var data := old
++		for i in 2:
++			var restored := RunState.from_dict(JSON.parse_string(JSON.stringify(data)), run.chapter, run.items, run.enemies, run.sets)
++			var pr := restored.events.pending_ransom
++			var stats: Dictionary = pr["content"]["base_stats"]
++			print("legacy single=", is_single, " read=", i+1, " stats=", stats, " more=", pr.get("more", []))
++			t.eq([stats["max_hp"], stats["max_stamina"], stats["regen_stamina"]], [70.0,18.0,4.0], "旧档只换算一次")
++			t.eq([pr["price"],pr["defeat"],pr.get("more",[])], [pending["price"],pending["defeat"],[] if is_single else more], "保价与归属")
++			data = restored.to_dict()
++			restored.dispose()
++	var price := int(pending["price"])
++	var gold := f2.run.wallet.balance
++	t.eq(f2.pay_ransom(price), "", "按报价成交")
++	t.check(f2.pay_ransom(price) != "", "不重复成交")
++	print("paid=", gold-f2.run.wallet.balance, " quote=", price, " vitality=", v, " -> ", f2.run.vitality.current)
++	t.eq([gold-f2.run.wallet.balance,f2.run.vitality.current,f2.run.events.pending_ransom], [price,v,{}], "只扣一次且保体力")
+--- tests/run/test_qa_hunt_pending_key.gd
++++ tests/run/test_review_hunt.gd
+@@ -45 +45 @@
+-	content["qa_int"] = 1     # 保证内容里有整数（读档后变 1.0），不靠种子碰巧
++	# 本探针保留自然生成的内容。
+@@ -56 +56,2 @@
+-	t.check(typeof(back.events.pending_battle["content"]["qa_int"]) == TYPE_FLOAT, "前提：读档后对手内容里的整数是浮点")
++	var expected := {"battle": P07HuntRun.pending_key(run), "primary": String(p["main"]), "secondary": second}
++	t.eq(P07HuntRun.plan_now(back), expected, "自然敌人读一次")
+@@ -63,0 +65,6 @@
++	print("natural plan=", P07HuntRun.plan_now(twice))
++	t.eq(P07HuntRun.arm(twice), expected, "双读开战")
++	t.eq(P07HuntRun.plan_now(twice), {}, "预约已消费")
++	t.eq(P07HuntRun.armed(twice), expected, "战内保留")
++	P07HuntRun.disarm(twice)
++	t.eq(P07HuntRun.arm(twice), {}, "下场不重复")
+@@ -64,0 +72,9 @@
++	for mode in ["node","stale","absent"]:
++		var other := _back(run)
++		match mode:
++			"node": other.events.pending_battle["node"] += 1
++			"stale": other.hunt_run["plan"]["battle"] = "0|1"
++			"absent": other.events.pending_battle = {}
++		t.eq(P07HuntRun.arm(other), {}, mode)
++		t.eq(other.hunt_run["plan"], {}, "清除无效预约")
++		other.dispose()

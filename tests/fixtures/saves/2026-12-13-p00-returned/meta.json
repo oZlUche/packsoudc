@@ -1,0 +1,533 @@
+{
+  "version": 9,
+  "warehouse": {
+    "pages": [
+      {
+        "id": 200,
+        "size": [
+          10,
+          8
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [
+          {
+            "uid": 1,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              0,
+              0
+            ],
+            "seq": 1,
+            "state": {}
+          },
+          {
+            "uid": 2,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              1,
+              0
+            ],
+            "seq": 2,
+            "state": {}
+          },
+          {
+            "uid": 3,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              0
+            ],
+            "seq": 3,
+            "state": {}
+          },
+          {
+            "uid": 4,
+            "def": "ration",
+            "rot": 0,
+            "origin": [
+              3,
+              0
+            ],
+            "seq": 4,
+            "state": {}
+          },
+          {
+            "uid": 5,
+            "def": "knife",
+            "rot": 0,
+            "origin": [
+              4,
+              0
+            ],
+            "seq": 5,
+            "state": {}
+          },
+          {
+            "uid": 6,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              0
+            ],
+            "seq": 6,
+            "state": {}
+          },
+          {
+            "uid": 7,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              6,
+              0
+            ],
+            "seq": 7,
+            "state": {}
+          },
+          {
+            "uid": 8,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              7,
+              0
+            ],
+            "seq": 8,
+            "state": {}
+          },
+          {
+            "uid": 9,
+            "def": "whetstone",
+            "rot": 0,
+            "origin": [
+              8,
+              0
+            ],
+            "seq": 9,
+            "state": {}
+          },
+          {
+            "uid": 14,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              9,
+              0
+            ],
+            "seq": 10,
+            "state": {}
+          },
+          {
+            "uid": 15,
+            "def": "salve",
+            "rot": 0,
+            "origin": [
+              1,
+              1
+            ],
+            "seq": 11,
+            "state": {}
+          },
+          {
+            "uid": 16,
+            "def": "ration",
+            "rot": 0,
+            "origin": [
+              3,
+              1
+            ],
+            "seq": 13,
+            "state": {}
+          },
+          {
+            "uid": 18,
+            "def": "knife",
+            "rot": 0,
+            "origin": [
+              5,
+              1
+            ],
+            "seq": 14,
+            "state": {}
+          },
+          {
+            "uid": 19,
+            "def": "bear_liver",
+            "rot": 0,
+            "origin": [
+              6,
+              1
+            ],
+            "seq": 15,
+            "state": {}
+          },
+          {
+            "uid": 20,
+            "def": "steel_ingot",
+            "rot": 0,
+            "origin": [
+              1,
+              2
+            ],
+            "seq": 16,
+            "state": {}
+          },
+          {
+            "uid": 21,
+            "def": "wound_salt",
+            "rot": 0,
+            "origin": [
+              3,
+              2
+            ],
+            "seq": 17,
+            "state": {}
+          },
+          {
+            "uid": 22,
+            "def": "viper_gland",
+            "rot": 0,
+            "origin": [
+              4,
+              2
+            ],
+            "seq": 18,
+            "state": {}
+          },
+          {
+            "uid": 23,
+            "def": "meat_scrap_nature",
+            "rot": 0,
+            "origin": [
+              8,
+              2
+            ],
+            "seq": 19,
+            "state": {}
+          },
+          {
+            "uid": 24,
+            "def": "meat_scrap",
+            "rot": 0,
+            "origin": [
+              0,
+              3
+            ],
+            "seq": 20,
+            "state": {}
+          },
+          {
+            "uid": 25,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              1
+            ],
+            "seq": 12,
+            "state": {}
+          }
+        ],
+        "place_seq": 20
+      }
+    ]
+  },
+  "board": null,
+  "codex": {
+    "bag_leather": 4,
+    "shortsword": 1,
+    "salve": 1,
+    "ration": 1,
+    "bag_small": 1,
+    "knife": 1,
+    "bear_liver": 1,
+    "steel_ingot": 1,
+    "wound_salt": 1,
+    "viper_gland": 1,
+    "meat_scrap_nature": 1,
+    "meat_scrap": 1,
+    "bandage": 1
+  },
+  "discovered_fusion_recipes": [],
+  "seen_item_ids": [
+    "bag_small",
+    "bear_liver",
+    "knife",
+    "meat_scrap",
+    "meat_scrap_nature",
+    "steel_ingot",
+    "viper_gland",
+    "wound_salt"
+  ],
+  "active_buffs": [],
+  "unlocks": [
+    "prologue_done",
+    "prologue2_done"
+  ],
+  "keepsakes": [
+    "spyglass"
+  ],
+  "bags": {
+    "bag_leather": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "bag_small": [
+      17
+    ]
+  },
+  "bag_grants": [],
+  "favorites": [],
+  "next_uid": 26,
+  "funds": 776,
+  "score": 783,
+  "runs": 1,
+  "extractions": 1,
+  "deaths": 0,
+  "best_value": 417,
+  "best_run": {
+    "value": 417,
+    "score": 783,
+    "chapter": "free_mode",
+    "outcome": "extracted",
+    "character": "brutus",
+    "difficulty": "normal",
+    "run_no": 1,
+    "steps": 3,
+    "battles_won": 2,
+    "ended_at": 1797171261
+  },
+  "last_character": "",
+  "last_carry": [],
+  "last_carry_funds": 0,
+  "tidy_sort": 0,
+  "history": [
+    {
+      "outcome": "extracted",
+      "reason": "extract",
+      "seed": 1202,
+      "chapter": "free_mode",
+      "steps": 3,
+      "visited": 4,
+      "battles_won": 2,
+      "battles_lost": 0,
+      "balance": 75,
+      "value": 417,
+      "items": [
+        "bag_leather",
+        "bag_leather",
+        "bag_leather",
+        "bag_leather",
+        "shortsword",
+        "salve",
+        "ration",
+        "bag_small",
+        "knife",
+        "bear_liver",
+        "steel_ingot",
+        "wound_salt",
+        "viper_gland",
+        "meat_scrap_nature",
+        "meat_scrap"
+      ],
+      "safe": 1,
+      "safe_value": 5,
+      "character": "brutus",
+      "difficulty": "normal",
+      "ended_at": 1797171261,
+      "elite_won": 1,
+      "boss_won": 0,
+      "searches": 0,
+      "crafts": 0,
+      "scale": "small",
+      "faith": {},
+      "score": 783,
+      "score_parts": {
+        "loot": 205,
+        "battle": 125,
+        "explore": 333,
+        "mult": 1,
+        "growth": 120
+      },
+      "score_v": 2,
+      "insight": 0,
+      "run_id": "run-1a26fc12d47-0ce720a6",
+      "level": 5,
+      "run_no": 1,
+      "pinned": false
+    }
+  ],
+  "achievements": {},
+  "chapter_extractions": {
+    "free_mode": 1
+  },
+  "boss_kills": 0,
+  "battles_won": 2,
+  "seen_rules": [],
+  "reactions_seen": [],
+  "coach_seen": [],
+  "coach_done": [
+    "store"
+  ],
+  "briefing_seen": [],
+  "flags": {},
+  "tech_levels": {},
+  "tech_deposits": {},
+  "market_stock": [
+    {
+      "id": "tower_shield",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "viper_gall",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "wound_salt",
+      "sold": false,
+      "locked": false
+    },
+    {
+      "id": "dense_basalt",
+      "sold": false,
+      "locked": false
+    }
+  ],
+  "market_seed": 1,
+  "market_refreshes": 0,
+  "market_stall": "",
+  "npc_said": {},
+  "bark_memory": {},
+  "npc_done": {},
+  "insight": 0,
+  "insight_earned": 0,
+  "insight_spent": 0,
+  "settled_runs": [
+    "run-1a26fc12d47-0ce720a6"
+  ],
+  "departed_run": "run-1a26fc12d47-0ce720a6",
+  "migration_log": [],
+  "tracked_tech": "",
+  "tutorial_ledger": {
+    "1/start": {
+      "state": "completed",
+      "funds": 0.0,
+      "items": [
+        "bag_leather",
+        "bag_leather",
+        "shortsword",
+        "salve",
+        "bandage",
+        "ration"
+      ]
+    },
+    "1/prologue": {
+      "state": "skipped",
+      "funds": 100.0,
+      "items": [
+        "knife",
+        "bandage",
+        "salve"
+      ]
+    },
+    "1/prologue_2": {
+      "state": "skipped",
+      "funds": 150.0,
+      "items": [
+        "shortsword",
+        "whetstone"
+      ]
+    }
+  },
+  "reward_pending": [],
+  "commissions": {
+    "rep": {},
+    "signed": {},
+    "entries": {},
+    "mutex": {},
+    "receipts": [],
+    "clues": [],
+    "grants": {},
+    "gated": false,
+    "notes": {},
+    "pins": [],
+    "note_seq": 0,
+    "board_init": false,
+    "arrived": {
+      "cartographers": 1,
+      "growers": 1
+    },
+    "formal_extractions": 1,
+    "node_news": [],
+    "gifts_claimed": {}
+  },
+  "nursery": {
+    "fields": [
+      {
+        "id": 110,
+        "size": [
+          4,
+          4
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ],
+    "growth": {},
+    "last_run": "",
+    "seq": 0
+  },
+  "dust": 0,
+  "tickets": {},
+  "forged_recipes": [],
+  "canteen": {
+    "store": {
+      "id": 103,
+      "size": [
+        6,
+        6
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "pot": {
+      "id": 104,
+      "size": [
+        4,
+        4
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "moved_legacy": false,
+    "menus": [],
+    "active": -1,
+    "eaten": false,
+    "last": {}
+  },
+  "pantheon_choice": "",
+  "gods_worshipped": [],
+  "temples": [],
+  "visiting": "",
+  "content_stamp": "9640dbec0a24"
+}

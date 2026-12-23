@@ -1,0 +1,38 @@
+extends RefCounted
+const F=preload("res://tests/ui/test_p07_skill_yield_run_flow.gd")
+const R=preload("res://tests/ui/test_p07_1e_share_route.gd")
+const Y=preload("res://core/run/p07/p07_skill_yield_run.gd")
+static func lines(r):
+ var out=[]
+ for lang in ["zh","en"]:
+  UiText.lang=lang
+  out.append(Y.last_line(r))
+ return out
+static func frame_summary(t:TestCase,root:Window):
+ for stamina in [F.CONTROL_STAMINA,0.0]:
+  t.begin("last "+str(stamina))
+  var s=F._live(t,root,F.PREFIX+"_qa_summary",stamina,"zh")
+  if s.is_empty():return
+  var r=s.run
+  var before=lines(r)
+  print("before ",before)
+  var a=r.board.remove(s.y)
+  var b=r.board.remove(s.r)
+  var x=a.origin
+  var y=b.origin
+  print("positions ",x,y)
+  t.check(r.board.place(a,y,a.rotation) and r.board.place(b,x,b.rotation),"swap")
+  print("swap ",lines(r))
+  t.eq(lines(r),before,"swap stable")
+  r.board.remove(s.y)
+  print("remove ",lines(r))
+  t.eq(lines(r),before,"remove stable")
+  var fresh=ItemInstance.create(a.def)
+  t.check(r.board.place(fresh,y,a.rotation),"new")
+  print("replace ",lines(r))
+  t.eq(lines(r),before,"new stable")
+  t.check(s.flow.save() and s.flow.continue_run(),"game resume")
+  var back=s.flow.run
+  print("back ",lines(back))
+  t.eq(lines(back),before,"back stable")
+  R._free(s.g)

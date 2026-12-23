@@ -1,0 +1,24 @@
+extends SceneTree
+const T=preload("res://core/run/faith/p07_trial_initiative.gd")
+const W=preload("res://ui/game/p07_trial_initiative_window.gd")
+func _initialize():
+	call_deferred("probe")
+func probe():
+	UiTheme.install()
+	root.size=Vector2i(1280,1000)
+	var bad=0
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for scene in [T.SC_TIE_ME,T.SC_TIE_FOE]:
+			var w=W.open(root,scene,Vector2(900,0))
+			await process_frame
+			w.set_pick("rush")
+			w.reveal_all()
+			var m=w.result().mine
+			var line=w.actual_line(m)
+			print("tie ",lang," ",scene," ",line," waits=",m.waits)
+			if not (m.first_me==12 and m.first_foe==12 and line.contains("同刻" if lang=="zh" else "same moment") and w.report_text().contains(line)):bad+=1
+			w.close_window()
+			await process_frame
+	print("tie bad=",bad)
+	quit(1 if bad else 0)

@@ -1,0 +1,70 @@
+     GDScript backtrace (most recent call first):
+         [0] frame_rack_beside_board (res://tests/ui/test_sell_tools_268.gd:232)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_badge_and_ground (res://tests/ui/test_shop_keys.gd:164)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_tent (res://tests/ui/test_shop_tent_233.gd:52)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready().
+If you want to set size, change the anchors or consider using set_deferred().
+     at: _set_size (scene/gui/control.cpp:1519)
+     GDScript backtrace (most recent call first):
+         [0] frame_tent (res://tests/ui/test_shop_tent_233.gd:60)
+         [1] _start (res://tests/run_tests.gd:111)
+         [2] _invoke (res://tests/run_tests.gd:100)
+         [3] _process (res://tests/run_tests.gd:215)
+WARNING: HoverTip：登记「不弹」条件的对象已释放却没撤销（296791805511311）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] is_quiet (res://ui/inventory/hover_tip.gd:1781)
+         [1] frame_quiet_lifecycle (res://tests/ui/test_slice_v614.gd:59)
+         [2] _start (res://tests/run_tests.gd:111)
+         [3] _invoke (res://tests/run_tests.gd:100)
+         [4] _process (res://tests/run_tests.gd:215)
+最慢套件（仅计方法执行时间）
+  77736.5 ms  337 项  res://tests/run/test_p04_flow.gd
+  43177.9 ms  213 项  res://tests/enemies/test_builds_211.gd
+  38440.2 ms  186 项  res://tests/run/test_p04_tradeoff.gd
+  29062.6 ms  182 项  res://tests/run/test_p04_sequence.gd
+  26173.5 ms  135 项  res://tests/run/test_events_303.gd
+跳过 0，未覆盖 0
+======================================================
+失败  4 / 63700 项断言未通过，另有 0 项未覆盖
+------------------------------------------------------
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 都在字集里；缺：洽 res://core/meta/affix_refresh.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 思源宋体 Medium 汉字齐；缺：洽 res://core/meta/affix_refresh.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 思源宋体 Black 汉字齐；缺：洽 res://core/meta/affix_refresh.gd
+  ✗ [168 · 覆盖：文案里用到的字都在字集里、用到的汉字思源宋体子集都有（红了 = 重跑 tools/font_charset.py 与 tools/subset_fonts.sh）] 内容校验那一条也是空的
+      期望: []
+      实际: ["168 字体：「洽 res://core/meta/affix_refresh.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh", "168 字体：正文字体缺「洽 res://core/meta/affix_refresh.gd」—— 子集过期了，重跑 tools/subset_fonts.sh"]
+======================================================
+WARNING: 122 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 2434649 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5321 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+套件统计 <TMPDIR>/godot_suite_stats.json
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+
+!! 作者 JSON 与 .tres 对不上（跑 tools/import_content.gd）
+内容不一致，2 处：
+  ✗ 168 字体：「洽 res://core/meta/affix_refresh.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「洽 res://core/meta/affix_refresh.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+EXIT=1
+共 0 条

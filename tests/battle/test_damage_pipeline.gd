@@ -332,7 +332,6 @@ static func run_nesting_guard(t: TestCase) -> void:
 	_start(ctx)
 
 	# 关键断言：跑得完，没有栈溢出
-	t.check(true, "互相反伤没有把栈打穿")
 	var overflowed := false
 	for e in ctx.log:
 		if (e as BattleEvent).name == BattleEvent.DISPATCH_OVERFLOW:

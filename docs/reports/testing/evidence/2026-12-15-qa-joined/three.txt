@@ -1,0 +1,8 @@
+QA setup [1, 2, 3, 4, "", "", ""]
+QA transfer 情况变了，报价已刷新，请再看一眼 same true
+QA transfer 情况变了，报价已刷新，请再看一眼 same true
+QA refresh 情况变了，报价已刷新，请再看一眼 same true
+QA fill 情况变了，报价已刷新，请再看一眼 same true
+QA swap 情况变了，报价已刷新，请再看一眼 same true
+QA commit ""
+QA disk [980, 990, 1, 1, [1, 3, 4], true]

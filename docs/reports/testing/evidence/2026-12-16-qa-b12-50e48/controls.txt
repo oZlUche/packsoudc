@@ -1,0 +1,139 @@
+en-large.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK preview scroll=44 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=852.86 key_bottom=926.86 inside=false scroll=0
+KEYS cancel view_bottom=894.59 key_top=852.86 key_bottom=926.86 inside=false scroll=0
+CHECK up scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+CHECK review scroll=201 focus=@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK back scroll=44 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+CHECK again scroll=201 focus=@Button@793 cancel=true funds=1000 dust=1000 src=true ops=0
+CHECK done scroll=0 focus=none cancel=false funds=980 dust=990 src=false ops=1
+exit=0
+en-medium.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=900.14 key_top=798.13 key_bottom=868.13 inside=true scroll=0
+KEYS cancel view_bottom=900.14 key_top=798.13 key_bottom=868.13 inside=true scroll=0
+CHECK preview scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=900.14 key_top=798.13 key_bottom=868.13 inside=true scroll=0
+KEYS cancel view_bottom=900.14 key_top=798.13 key_bottom=868.13 inside=true scroll=0
+CHECK up scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=900.14 key_top=819.13 key_bottom=889.13 inside=true scroll=127
+KEYS cancel view_bottom=900.14 key_top=819.13 key_bottom=889.13 inside=true scroll=127
+CHECK review scroll=127 focus=@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=900.14 key_top=798.13 key_bottom=868.13 inside=true scroll=0
+KEYS cancel view_bottom=900.14 key_top=798.13 key_bottom=868.13 inside=true scroll=0
+CHECK back scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=900.14 key_top=819.13 key_bottom=889.13 inside=true scroll=127
+KEYS cancel view_bottom=900.14 key_top=819.13 key_bottom=889.13 inside=true scroll=127
+CHECK again scroll=127 focus=@Button@793 cancel=true funds=1000 dust=1000 src=true ops=0
+CHECK done scroll=0 focus=none cancel=false funds=980 dust=990 src=false ops=1
+exit=0
+en-small.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+KEYS cancel view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+CHECK preview scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+KEYS cancel view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+CHECK up scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=907.78 key_top=831.87 key_bottom=895.87 inside=true scroll=85
+KEYS cancel view_bottom=907.78 key_top=831.87 key_bottom=895.87 inside=true scroll=85
+CHECK review scroll=85 focus=@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+KEYS cancel view_bottom=907.78 key_top=754.87 key_bottom=818.87 inside=true scroll=0
+CHECK back scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=907.78 key_top=831.87 key_bottom=895.87 inside=true scroll=85
+KEYS cancel view_bottom=907.78 key_top=831.87 key_bottom=895.87 inside=true scroll=85
+CHECK again scroll=85 focus=@Button@793 cancel=true funds=1000 dust=1000 src=true ops=0
+CHECK done scroll=0 focus=none cancel=false funds=980 dust=990 src=false ops=1
+exit=0
+zh-large.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK preview scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK up scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+KEYS cancel view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+CHECK review scroll=121 focus=@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+KEYS cancel view_bottom=912.29 key_top=753.90 key_bottom=827.90 inside=true scroll=0
+CHECK back scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+KEYS cancel view_bottom=912.29 key_top=826.90 key_bottom=900.90 inside=true scroll=121
+CHECK again scroll=121 focus=@Button@793 cancel=true funds=1000 dust=1000 src=true ops=0
+CHECK done scroll=0 focus=none cancel=false funds=980 dust=990 src=false ops=1
+exit=0
+zh-medium.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=914.02 key_top=741.30 key_bottom=811.30 inside=true scroll=0
+KEYS cancel view_bottom=914.02 key_top=741.30 key_bottom=811.30 inside=true scroll=0
+CHECK preview scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=914.02 key_top=741.30 key_bottom=811.30 inside=true scroll=0
+KEYS cancel view_bottom=914.02 key_top=741.30 key_bottom=811.30 inside=true scroll=0
+CHECK up scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=914.02 key_top=832.30 key_bottom=902.30 inside=true scroll=87
+KEYS cancel view_bottom=914.02 key_top=832.30 key_bottom=902.30 inside=true scroll=87
+CHECK review scroll=87 focus=@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=914.02 key_top=741.30 key_bottom=811.30 inside=true scroll=0
+KEYS cancel view_bottom=914.02 key_top=741.30 key_bottom=811.30 inside=true scroll=0
+CHECK back scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=914.02 key_top=832.30 key_bottom=902.30 inside=true scroll=87
+KEYS cancel view_bottom=914.02 key_top=832.30 key_bottom=902.30 inside=true scroll=87
+CHECK again scroll=87 focus=@Button@793 cancel=true funds=1000 dust=1000 src=true ops=0
+CHECK done scroll=0 focus=none cancel=false funds=980 dust=990 src=false ops=1
+exit=0
+zh-small.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+KEYS cancel view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+CHECK preview scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+KEYS cancel view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+CHECK up scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=915.76 key_top=840.69 key_bottom=904.69 inside=true scroll=51
+KEYS cancel view_bottom=915.76 key_top=840.69 key_bottom=904.69 inside=true scroll=51
+CHECK review scroll=51 focus=@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+KEYS cancel view_bottom=915.76 key_top=729.69 key_bottom=793.69 inside=true scroll=0
+CHECK back scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=915.76 key_top=840.69 key_bottom=904.69 inside=true scroll=51
+KEYS cancel view_bottom=915.76 key_top=840.69 key_bottom=904.69 inside=true scroll=51
+CHECK again scroll=51 focus=@Button@793 cancel=true funds=1000 dust=1000 src=true ops=0
+CHECK done scroll=0 focus=none cancel=false funds=980 dust=990 src=false ops=1
+exit=0
+keys.log
+CHECK list scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+CHECK slot scroll=0 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK preview scroll=44 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK focus scroll=44 focus=/root/@Control@2/@MarginContainer@4/@HBoxContainer@5/@VBoxContainer@39/@PanelContainer@400/@VBoxContainer@485/@Control@401/TransferBox/@ScrollContainer@459/@VBoxContainer@460/@HBoxContainer@735/@VBoxContainer@737/ConfirmArea/@HBoxContainer@751/@Button@749 cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS confirm view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=201
+CHECK review scroll=201 focus=/root/@Control@2/@MarginContainer@4/@HBoxContainer@5/@VBoxContainer@39/@PanelContainer@400/@VBoxContainer@485/@Control@401/TransferBox/@ScrollContainer@459/@VBoxContainer@460/ConfirmArea/@HBoxContainer@764/@Button@762 cancel=true funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK back scroll=44 focus=none cancel=false funds=1000 dust=1000 src=true ops=0
+KEYS review view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+KEYS cancel view_bottom=894.59 key_top=808.86 key_bottom=882.86 inside=true scroll=44
+CHECK tab scroll=44 focus=/root/@Control@2/@MarginContainer@4/@HBoxContainer@5/@ScrollContainer@8/@VBoxContainer@9/@Button@10 cancel=false funds=1000 dust=1000 src=true ops=0
+exit=0

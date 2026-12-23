@@ -1,0 +1,17 @@
+case	mode	exit	summary
+success	live	0	tool_exit=0 verdict=完成 run_errors=0
+wait_ms_1	live	1	tool_exit=1 verdict=进程退出 1；内容：工具判不通过 run_errors=0
+success	offline	0	tool_exit=0 verdict=完成 run_errors=0
+wait_ms_1	offline	1	tool_exit=1 verdict=进程退出 1；内容：工具判不通过 run_errors=0
+success_old_no_exit_line	offline	0	tool_exit=unknown verdict=完成 run_errors=0
+wait_ms_1_old_no_exit_line	offline	1	tool_exit=unknown verdict=工具判不通过 run_errors=1
+write_fail_old	offline	2	tool_exit=unknown verdict=证据写不出去 run_errors=1
+truncated_first_7_lines	offline	5	tool_exit=unknown verdict=没有结论行（截断、崩溃或超时） run_errors=0
+missing_file	offline	4	tool_exit=unknown verdict=日志读不到 run_errors=?
+empty_file	offline	4	tool_exit=unknown verdict=日志读不到 run_errors=?
+path_is_directory	offline	4	tool_exit=unknown verdict=日志读不到 run_errors=?
+recorded_exit_124	offline	124	tool_exit=124 verdict=进程退出 124；内容：完成 run_errors=0
+heart_noskip	offline	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=4
+old_48e788ee4_zh_small	offline	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=3
+old_48e788ee4_zh_medium	offline	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=2
+old_48e788ee4_en_large	offline	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=2

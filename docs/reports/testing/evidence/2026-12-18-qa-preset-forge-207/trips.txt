@@ -1,0 +1,223 @@
+===== g38c/trip.gd
+extends SceneTree
+const P=preload("res://tests/ui/test_presets_285.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var args=OS.get_cmdline_user_args()
+	var game=P.Setup._game(root,"trip")
+	var f=game.flow
+	f.settings.battle_trace=false
+	f.meta.funds=500
+	var ui=game.base()
+	P._free_mode(ui)
+	ui.show_page(1)
+	var sets=ui._preset_list()
+	print("sets=",sets.map(func(x):return [x.id,f.preset_price(x)]))
+	var index=0 if args[0]=="free" else sets.find(P._find(sets,&"preset_ranger"))
+	print("choice=",ui.choose_preset(index)," quote=",f.preset_price(ui.preset())," name=",ui.preset().id," value=",ui.carry_value()," funds=",f.meta.funds)
+	ui.set_carry_funds(0)
+	ui.show_page(2)
+	ui.choose_scale(&"")
+	ui.set_run_seed(int(args[1]))
+	var pv=ui.preview()
+	pv.size=Vector2(640,600)
+	pv.finish()
+	var entry=pv.entry_ids()[0]
+	ui.pick_spawn(entry)
+	ui.close_hint()
+	print("chapter=",ui.chapter().id," seed=",ui.run_seed," spawn=",entry," refusal=",ui.can_depart()," depart=",S.depart(ui))
+	var r=f.run
+	if r==null:quit(3);return
+	print("cash=",f.meta.funds," wallet=",r.wallet.balance," gear=",r.board.items().map(func(x):return x.def.id)," hero=",r.character_id)
+	r.events.battle_finished.connect(func(n,res,w):print("battle=",n.id," win=",w," seconds=",res.duration_sec()))
+	var targets=[]
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type in [&"battle",&"search",&"extract"]:targets.append([id,n.type,MapNavigator.distance_map(r.map,id).get(entry)])
+	print("targets=",targets)
+	if args.size()>2:
+		for j in range(2,args.size()):
+			if r.is_over():break
+			var id=int(args[j])
+			var reached=S.walk_to(f,id)
+			print("target=",id," reached=",reached," pos=",r.travel.current_id," wallet=",r.wallet.balance," gear=",r.board.item_count()," vitality=",r.vitality," tally=",r.tally," screen=",f.screen)
+		if f.result!=null:
+			print("result=",f.result.outcome," coins=",f.result.balance," value=",f.result.value," score=",f.result.score," funds=",f.meta.funds," history=",f.meta.history.size()," extras=",f.result.carried.size())
+			f.finish_result()
+			print("camp=",f.screen," disk=",MetaSave.read(f.items,f.meta_path,f.meta_rules).funds)
+	game.queue_free()
+	await process_frame
+	quit()
+===== g38c/pair.gd
+extends SceneTree
+const P=preload("res://tests/ui/test_presets_285.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var args=OS.get_cmdline_user_args()
+	var game=P.Setup._game(root,"trip")
+	var f=game.flow
+	f.settings.battle_trace=false
+	f.meta.funds=500
+	var ui=game.base()
+	P._free_mode(ui)
+	ui.show_page(1)
+	var sets=ui._preset_list()
+	print("sets=",sets.map(func(x):return [x.id,f.preset_price(x)]))
+	var index=0 if args[0]=="free" else sets.find(P._find(sets,&"preset_ranger"))
+	print("choice=",ui.choose_preset(index)," quote=",f.preset_price(ui.preset())," name=",ui.preset().id," value=",ui.carry_value()," funds=",f.meta.funds)
+	ui.set_carry_funds(0)
+	ui.show_page(2)
+	ui.choose_scale(&"")
+	ui.set_run_seed(int(args[1]))
+	var pv=ui.preview()
+	pv.size=Vector2(640,600)
+	pv.finish()
+	var entry=pv.entry_ids()[0]
+	ui.pick_spawn(entry)
+	ui.close_hint()
+	print("chapter=",ui.chapter().id," seed=",ui.run_seed," spawn=",entry," refusal=",ui.can_depart()," depart=",S.depart(ui))
+	var r=f.run
+	if r==null:quit(3);return
+	print("cash=",f.meta.funds," wallet=",r.wallet.balance," gear=",r.board.items().map(func(x):return x.def.id)," hero=",r.character_id)
+	r.events.battle_finished.connect(func(n,res,w):print("battle=",n.id," win=",w," seconds=",res.duration_sec()))
+	var targets=[]
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type in [&"battle",&"search",&"extract"]:targets.append([id,n.type,MapNavigator.distance_map(r.map,id).get(entry)])
+	print("start vitality=",r.vitality.current)
+	if args.size()>2:
+		for j in range(2,args.size()):
+			if r.is_over():break
+			var id=int(args[j])
+			var reached=S.walk_to(f,id)
+			print("target=",id," reached=",reached," path=",r.travel.history," pos=",r.travel.current_id," wallet=",r.wallet.balance," gear=",r.board.item_count()," vitality=",r.vitality.current," tally=",r.tally," screen=",f.screen)
+		if f.result!=null:
+			print("result=",f.result.outcome," coins=",f.result.balance," value=",f.result.value," score=",f.result.score," funds=",f.meta.funds," history=",f.meta.history.size()," extras=",f.result.carried.size())
+			f.finish_result()
+			print("camp=",f.screen," disk=",MetaSave.read(f.items,f.meta_path,f.meta_rules).funds)
+	game.queue_free()
+	await process_frame
+	quit()
+===== plantrip.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=92 name=preset_ranger value=92 funds=500
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=408 wallet=0 gear=[&"bag_leather", &"bag_leather", &"shortbow", &"arrows", &"knife", &"salve", &"ration"] hero=andreus
+targets=[[2, &"battle", 1], [6, &"search", 3], [7, &"search", 5], [9, &"search", 7], [10, &"search", 4], [12, &"search", 3], [14, &"battle", 1], [16, &"battle", 2], [17, &"search", 3], [18, &"search", 4], [22, &"extract", 3], [25, &"search", 3], [26, &"search", 4], [27, &"search", 4], [28, &"search", 5], [29, &"battle", 6], [31, &"search", 4], [32, &"battle", 3], [33, &"battle", 3], [34, &"search", 4], [35, &"extract", 5], [38, &"search", 5], [42, &"search", 5], [44, &"battle", 5], [45, &"battle", 5], [46, &"search", 5], [48, &"search", 6]]
+WARNING: 11263 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5465 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 165 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 56 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== pairfree.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=0 name=preset_defense value=0 funds=500
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=500 wallet=0 gear=[&"bag_leather", &"bag_leather", &"round_shield", &"leather_armor", &"cleaver", &"bandage", &"salve"] hero=andreus
+start vitality=3
+battle=2 win=true seconds=10.0
+target=2 reached=true path=[3, 2] pos=2 wallet=10 gear=12 vitality=3 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=2
+battle=4 win=true seconds=20.0
+target=6 reached=true path=[3, 2, 3, 4, 5, 6] pos=6 wallet=30 gear=16 vitality=3 tally={ "battles_won": 2, "battles_lost": 0, "elite_won": 1, "boss_won": 0, "searches": 2, "crafts": 0 } screen=2
+battle=14 win=true seconds=10.0
+target=22 reached=true path=[3, 2, 3, 4, 5, 6, 5, 4, 3, 14, 13, 22] pos=22 wallet=42 gear=17 vitality=3 tally={ "battles_won": 3, "battles_lost": 0, "elite_won": 1, "boss_won": 0, "searches": 2, "crafts": 0 } screen=8
+result=extracted coins=42 value=398 score=836 funds=542 history=1 extras=17
+camp=9 disk=542
+WARNING: 12375 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6356 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 230 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 108 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== pairranger.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=92 name=preset_ranger value=92 funds=500
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=408 wallet=0 gear=[&"bag_leather", &"bag_leather", &"shortbow", &"arrows", &"knife", &"salve", &"ration"] hero=andreus
+start vitality=3
+battle=2 win=true seconds=9.0
+target=2 reached=true path=[3, 2] pos=2 wallet=10 gear=12 vitality=3 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=2
+battle=4 win=true seconds=12.0
+target=6 reached=true path=[3, 2, 3, 4, 5, 6] pos=6 wallet=30 gear=16 vitality=3 tally={ "battles_won": 2, "battles_lost": 0, "elite_won": 1, "boss_won": 0, "searches": 2, "crafts": 0 } screen=2
+battle=14 win=true seconds=6.0
+target=22 reached=true path=[3, 2, 3, 4, 5, 6, 5, 4, 3, 14, 13, 22] pos=22 wallet=42 gear=20 vitality=3 tally={ "battles_won": 3, "battles_lost": 0, "elite_won": 1, "boss_won": 0, "searches": 2, "crafts": 0 } screen=8
+result=extracted coins=42 value=339 score=833 funds=450 history=1 extras=20
+camp=9 disk=450
+WARNING: 12374 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6355 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 229 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 109 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== earlyfree.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=0 name=preset_defense value=0 funds=500
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=500 wallet=0 gear=[&"bag_leather", &"bag_leather", &"round_shield", &"leather_armor", &"cleaver", &"bandage", &"salve"] hero=andreus
+start vitality=3
+battle=2 win=true seconds=10.0
+target=2 reached=true path=[3, 2] pos=2 wallet=10 gear=12 vitality=3 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=2
+target=22 reached=true path=[3, 2, 1, 12, 22] pos=22 wallet=10 gear=12 vitality=3 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 } screen=8
+result=extracted coins=10 value=329 score=441 funds=510 history=1 extras=12
+camp=9 disk=510
+WARNING: 12337 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6352 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 226 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 108 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== earlyranger.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+sets=[[&"preset_defense", 0], [&"preset_offense", 0], [&"preset_ranger", 92], [&"preset_spear", 185], [&"preset_twin", 96], [&"preset_elite", 0], [&"preset_standard", 0]]
+choice=true quote=92 name=preset_ranger value=92 funds=500
+chapter=free_mode seed=7 spawn=3 refusal= depart=true
+cash=408 wallet=0 gear=[&"bag_leather", &"bag_leather", &"shortbow", &"arrows", &"knife", &"salve", &"ration"] hero=andreus
+start vitality=3
+battle=2 win=true seconds=9.0
+target=2 reached=true path=[3, 2] pos=2 wallet=10 gear=12 vitality=3 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=2
+target=22 reached=true path=[3, 2, 1, 12, 22] pos=22 wallet=10 gear=12 vitality=3 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 } screen=8
+result=extracted coins=10 value=248 score=416 funds=418 history=1 extras=12
+camp=9 disk=418
+WARNING: 12332 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6351 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 225 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 109 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

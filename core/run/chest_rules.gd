@@ -18,6 +18,9 @@ extends Resource
 @export var items_by_rarity: Array[Vector2i] = [Vector2i(2, 3), Vector2i(3, 4), Vector2i(3, 4), Vector2i(4, 5), Vector2i(4, 6), Vector2i(5, 6)]
 ## 六档的收获下限：每一件至少这个稀有度（作者定：宝箱稀有度 − 1，前两档 0）
 @export var floor_by_rarity: Array[int] = [0, 0, 1, 2, 3, 4]
+## 474（作者 12-12）：开出来的东西按这张稀有度档权重抽（先抽档、再档内抽），不跟搜索点的权重走 ——
+## 搜索金档调到 0.7 时宝箱保持改前的出货（金 0.35、红 0.08 和改前的单步抽对得上）。空 = 用搜索点的权重
+@export var item_rarity_weights: Array[float] = [50.0, 30.0, 15.0, 4.0, 0.35, 0.08]
 ## 宝箱里能开出珍宝（搜索点不能）
 @export var include_treasure: bool = true
 ## 收获先摆进这么大的容器

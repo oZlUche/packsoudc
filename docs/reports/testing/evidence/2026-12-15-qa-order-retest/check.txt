@@ -1,0 +1,23 @@
+QA begin control true [10000, 10000, 0, 7, false, false, true] seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA retry "" [9600, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 }, 7: { "uid": 7, "def": "grand_magus_staff", "rot": 0, "origin": [1, 0], "state": { "affixes": { "v": 1, "src": "real", "slots": 1, "rolls": [{ "id": "pct", "value": 5 }] } }, "page": 0 } }]
+QA stale 仓库变了，报价已刷新，请再看一眼 state true
+QA sale { "count": 1, "funds": 300, "locked": 1, "favorite": 0 } [9900, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 } }]
+QA repeat { "count": 0, "funds": 0, "locked": 1, "favorite": 0 } [9900, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 } }]
+QA begin retry true [10000, 10000, 0, 7, false, false, true] seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA fault 0
+QA fail 0 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA fail 1 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA clear 0
+QA retry "" [9600, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 }, 7: { "uid": 7, "def": "grand_magus_staff", "rot": 0, "origin": [1, 0], "state": { "affixes": { "v": 1, "src": "real", "slots": 1, "rolls": [{ "id": "pct", "value": 5 }] } }, "page": 0 } }]
+QA stale 仓库变了，报价已刷新，请再看一眼 state true
+QA sale { "count": 1, "funds": 300, "locked": 1, "favorite": 0 } [9900, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 } }]
+QA repeat { "count": 0, "funds": 0, "locked": 1, "favorite": 0 } [9900, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 } }]
+QA begin reload true [10000, 10000, 0, 7, false, false, true] seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA fault 0
+QA fail 0 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA fail 1 存档写不进去，这次制作已撤回，东西都还在 state true disk true seq { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }
+QA clear 0
+QA retry "" [9600, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 }, 7: { "uid": 7, "def": "grand_magus_staff", "rot": 0, "origin": [1, 0], "state": { "affixes": { "v": 1, "src": "real", "slots": 1, "rolls": [{ "id": "pct", "value": 5 }] } }, "page": 0 } }]
+QA stale 仓库变了，报价已刷新，请再看一眼 state true
+QA sale { "count": 1, "funds": 300, "locked": 1, "favorite": 0 } [9900, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 } }]
+QA repeat { "count": 0, "funds": 0, "locked": 1, "favorite": 0 } [9900, 10000, 1, 8, true, true, true, { 1: { "uid": 1, "def": "amethyst_pillar", "rot": 0, "origin": [0, 0], "state": { "locked": true }, "page": 0 } }]

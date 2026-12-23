@@ -1,0 +1,29 @@
+{
+  "id": "scrap_armor",
+  "display_name": "开线皮甲",
+  "display_names": {
+    "en": "Split Leather Armor"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 1,
+  "tags": [
+    "armor",
+    "barbarian",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "leather",
+  "combat": {
+    "base_stats": {
+      "max_armor": 26
+    }
+  },
+  "value": 18
+}

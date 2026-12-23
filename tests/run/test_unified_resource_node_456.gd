@@ -22,7 +22,7 @@ static func _resource(s: RunState, want_runes: bool = false) -> MapNode:
 static func run_unify(t: TestCase) -> void:
 	t.begin("456 · 开局：每个资源点能搜这张图上的常见种类；符文只在掷中名额的那几处；按固定顺序排")
 	var found_runes := false
-	for seed_ in range(1, 9):
+	for seed_ in range(1, 41 if OS.get_environment("PACKSDC_DEEP") == "1" else 9):
 		var s := _start(seed_)
 		var common := {}
 		for id in s.map.node_ids():
@@ -91,7 +91,7 @@ static func run_pick_each_search(t: TestCase) -> void:
 static func run_random_when_locked(t: TestCase) -> void:
 	t.begin("456 · 倾向没开：不拆选项，每搜一次随机一种（能搜的里面），同一个点同一次搜读档重来一样")
 	var seen := {}
-	for seed_ in range(1, 7):
+	for seed_ in range(1, 41 if OS.get_environment("PACKSDC_DEEP") == "1" else 7):
 		var s := _start(seed_)
 		t.check(not s.resource_pick, "直接开局 = 没开")
 		for id in s.map.node_ids():

@@ -1,0 +1,100 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「mod_672」的套件：1 个
+最慢套件（仅计方法执行时间）
+  0.2 ms  25 项  res://tests/ui/test_mod_672_handoff.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  25 项断言，1 个套件，耗时 420 ms
+======================================================
+WARNING: DragLayer: uid 4 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 6 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 8 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 10 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+ERROR: DragLayer: uid 10 放不回源容器，物品已丢失
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _restore (res://ui/inventory/drag_layer.gd:1397)
+       [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+       [2] _input (res://ui/inventory/drag_layer.gd:341)
+       [3] _send (res://tools/mod_672_handoff.gd:439)
+       [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+       [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 4 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 6 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 8 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+WARNING: DragLayer: uid 10 无法放回原位，改为自动装填
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _restore (res://ui/inventory/drag_layer.gd:1392)
+         [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+         [2] _input (res://ui/inventory/drag_layer.gd:341)
+         [3] _send (res://tools/mod_672_handoff.gd:439)
+         [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+         [5] _frames (res://tools/mod_672_handoff.gd:433)
+ERROR: DragLayer: uid 10 放不回源容器，物品已丢失
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _restore (res://ui/inventory/drag_layer.gd:1397)
+       [1] cancel (res://ui/inventory/drag_layer.gd:1358)
+       [2] _input (res://ui/inventory/drag_layer.gd:341)
+       [3] _send (res://tools/mod_672_handoff.gd:439)
+       [4] _run_mode (res://tools/mod_672_handoff.gd:213)
+       [5] _frames (res://tools/mod_672_handoff.gd:433)

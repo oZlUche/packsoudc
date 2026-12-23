@@ -1,0 +1,40 @@
+walkseed.log:QA temple true
+walkseed.log:QA seed true e484fb4a6c75499e7d5a855db5877ddedc7e8926c7aaaa4c73a3b2a8e7ffd66d
+walkbase.log:QA base unchanged [true, 10, 10, "1783d0bc29477086b81f7b87fe5e18d1774d755ee8eb23fe1aa6c9b450fe2282", 250, 0, [1, 2, 3, 4, 5, 6, 7, 8, 9]]
+walkbase.log:QA identity { "character": "andreus", "difficulty": "normal", "max_hp": 160, "carry_cap": 48, "board": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration", "knife", "bandage", "salve", "shortsword", "whetstone"] } board [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+walkbase.log:QA first [[&"god_earth_sisyphus", &"card_hp_flat", &"god_earth_compress"], [], 0, 1, 0]
+walkbase.log:QA reroll [true, [&"god_earth_ram", &"god_earth_select", &"card_vitality"], 0, 0]
+walkbase.log:QA next [[&"card_regen", &"god_earth_ranges", &"god_earth_strive"], [], 0, 0, 0, 12]
+walkbase.log:QA walked ["2:胜:4.8", "1:胜:6.0", "1:胜:3.0", "1:胜:2.2", "9:胜:11.2", "35:负:9.5", "29:负:14.0"] result true
+walkbase.log:QA released
+walkbase.log:malloc_consolidate(): invalid chunk size
+walkmulti.log:QA multi move true
+walkmulti.log:QA toggle undo [false, true, (0, 1)]
+walkmulti.log:QA multi move true
+walkmulti.log:QA toggle undo [false, true, (0, 1)]
+walkmulti.log:QA multi move true
+walkmulti.log:QA toggle undo [false, true, (0, 1)]
+walkmulti.log:QA multi unchanged [true, 10, 10, "f2ce91a30c0dada63be9730127b5b097ffb0cbe07f95e74b64937798e1d29ca1", 250, 0, [1, 2, 3, 4, 5, 6, 7, 8, 9]]
+walkmulti.log:QA identity { "character": "andreus", "difficulty": "normal", "max_hp": 160, "carry_cap": 48, "board": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration", "knife", "bandage", "salve", "shortsword", "whetstone"] } board [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+walkmulti.log:QA first [[&"god_earth_sisyphus", &"card_hp_flat", &"god_earth_compress"], [], 0, 1, 0]
+walkmulti.log:QA reroll [true, [&"god_earth_ram", &"god_earth_select", &"card_vitality"], 0, 0]
+walkmulti.log:QA next [[&"card_regen", &"god_earth_ranges", &"god_earth_strive"], [], 0, 0, 0, 12]
+walkmulti.log:QA walked ["2:胜:4.8", "1:胜:6.0", "1:胜:3.0", "1:胜:2.2", "9:胜:11.2", "35:负:9.5", "29:负:14.0"] result true
+walkmulti.log:QA released
+walkmulti.log:malloc_consolidate(): unaligned fastbin chunk detected
+walkexit.log:QA exit move true
+walkexit.log:QA toggle undo [false, true, (0, 1)]
+walkexit.log:QA exit open true
+walkrestart.log:QA restart unchanged [true, 10, 10, "3a22fada871db8601ac315721f466cfab6551b9bb06fe8b487ab44514f3bd8c0", 250, 0, [1, 2, 3, 4, 5, 6, 7, 8, 9]]
+walkrestart.log:QA identity { "character": "andreus", "difficulty": "normal", "max_hp": 160, "carry_cap": 48, "board": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration", "knife", "bandage", "salve", "shortsword", "whetstone"] } board [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+walkrestart.log:QA first [[&"god_earth_sisyphus", &"card_hp_flat", &"god_earth_compress"], [], 0, 1, 0]
+walkrestart.log:QA reroll [true, [&"god_earth_ram", &"god_earth_select", &"card_vitality"], 0, 0]
+walkrestart.log:QA next [[&"card_regen", &"god_earth_ranges", &"god_earth_strive"], [], 0, 0, 0, 12]
+walkrestart.log:QA walked ["2:胜:4.8", "1:胜:6.0", "1:胜:3.0", "1:胜:2.2", "9:胜:11.2", "35:负:9.5", "29:负:14.0"] result true
+walkrestart.log:QA released
+walkrestart.log:malloc_consolidate(): invalid chunk size
+seed 0
+base 134
+multi 134
+exit 0
+restart 134

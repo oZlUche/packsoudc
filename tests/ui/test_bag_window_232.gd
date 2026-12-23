@@ -5,7 +5,7 @@ const CS := preload("res://tests/run/test_character_skills.gd")
 
 
 static func frame_satchel(t: TestCase, root: Window) -> void:
-	t.begin("385 · 背包窗换石刻：一整块浅石框跟窗一样大、在画布底下；标题行是拖动把手；不凸出窗外；名牌深石板、页签石页签、收起键浅石小格")
+	t.begin("385 · 背包窗换石刻：一整块浅石框跟窗一样大、在画布底下；标题行是拖动把手；不凸出窗外；名牌深石板、页签石页签、收起键毛笔叉")
 	var c := CS._content()
 	var run := CS._start(c, CS._character(c, &"marcus"))
 	if run == null:
@@ -16,7 +16,8 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	root.add_child(host)
 	var win := BagWindow.new()
 	host.add_child(win)
-	win.setup_bag(run, UiPalette.cjk_font(), func(): pass)
+	var clicks := [0]
+	win.setup_bag(run, UiPalette.cjk_font(), func(): clicks[0] += 1)
 	var w := win.window_size()
 	var stone := win.get_node_or_null("Stone") as NinePatchRect
 	t.check(stone != null and stone.texture != null, "换上了浅石框")
@@ -32,7 +33,11 @@ static func frame_satchel(t: TestCase, root: Window) -> void:
 	var tab := win.views.get_child(0) as StoneChip
 	t.check(tab != null and (tab.get_theme_stylebox("normal") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_TAB)
 		and (tab.get_theme_stylebox("pressed") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_STONE_TAB_ON), "页签：浅石 / 选中深石板")
-	t.check((win.close_button.get_theme_stylebox("normal") as StyleBoxTexture).texture == UiTheme.art_cached(UiTheme.ART_HUD_WELL), "收起键是浅石小格")
+	t.check(win.close_button is CrossKey, "收起键与其他局内叠层共用毛笔叉")
+	for state in ["normal", "hover", "pressed"]:
+		t.check(win.close_button.get_theme_stylebox(state) is StyleBoxEmpty, "%s 状态不绘制方底" % state)
+	win.close_button.pressed.emit()
+	t.eq(clicks[0], 1, "点击毛笔叉触发一次收起")
 	win.move_to(Vector2(-500, -500))
 	t.eq(win.position, Vector2.ZERO, "往左上拖出屏：贴屏边")
 	host.free()

@@ -1,0 +1,7 @@
+QA first setup [1, 2, true, 2, false, 306]
+QA other setup [1, 2, true, 2, true, 306]
+QA commit "" disk [980, 990, 1, 1, false, { "id": "room", "value": 2, "src": "process" }]
+QA retry 这次转移已经做过了，下面是现在的样子 source sale -1
+QA cash { "count": 1, "funds": 90, "locked": 0, "favorite": 0 }
+QA final [1070, 990, 0, -1, -1]
+QA original [1000, 1000, 0, 2]

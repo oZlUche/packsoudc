@@ -1,0 +1,88 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「qa_mod453_order」的套件：1 个
+最慢套件（仅计方法执行时间）
+  16.6 ms  54 项  res://tests/battle/test_qa_mod453_order.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  54 项断言，1 个套件，耗时 434 ms
+======================================================
+exit=0
+
+=== r453 ===
+extends SceneTree
+const F=preload("res://tests/battle/test_effect_system.gd")
+func _initialize():
+	for remove in [false,true]:
+		for mode in ["natural","natural","YZ","ZY"]:
+			game(remove,mode)
+	boundary()
+	quit()
+func hp(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_HP))
+func stam(c):
+	return StatMath.to_float(c.resources.current(BattleStats.RES_STAMINA))
+func game(remove,mode):
+	var ctx=F._battle(F._spec(100,[F._compiled(1,"kit",{"max_stamina":10})]),F._spec(20,[]),7)
+	var me=ctx.sides[0]
+	for id in ["X","Y","Z"]:
+		if remove and id=="Z":
+			me.remove_buff_stacks(&"X",1)
+		var b=BuffDef.new()
+		b.id=id
+		var cost=ResourceCost.new()
+		cost.amount=10
+		b.rules.append(F._rule(OnSchedule.new(),F._cooldown(5 if id=="X" else 1),[F._damage(12 if id=="Y" else 24)],[cost]))
+		me.apply_buff(b,1,ctx.now)
+	var entries=ctx.schedule._items.duplicate()
+	if mode!="natural":
+		entries.sort_custom(func(a,b):return str(a[2].buff.def.id)<str(b[2].buff.def.id))
+		if mode=="ZY":
+			entries.reverse()
+		ctx.schedule=ScheduleHeap.new()
+		for entry in entries:
+			ctx.schedule.push(entry[0],entry[2])
+	var h=ScheduleHeap.new()
+	h._items=ctx.schedule._items.duplicate()
+	var seq=[]
+	while h.size():
+		var a=h.pop()
+		seq.append([a[2].buff.def.id,a[1],a[0]])
+	var start=stam(me)
+	F._advance_to(ctx,1.1)
+	print(remove," ",mode," ",seq," stamina ",start," -> ",stam(me)," foe ",hp(ctx.sides[1]))
+
+func boundary():
+	var ctx=F._battle(F._spec(100,[]),F._spec(100,[]),7)
+	var b=BuffDef.new()
+	b.id=&"same"
+	b.rules.append(F._rule(OnSchedule.new(),F._cooldown(1),[F._damage(2)]))
+	ctx.sides[1].apply_buff(b,1,0)
+	var a=ctx.sides[0]
+	a._order_seq=99998
+	for i in 6:
+		a.apply_buff(b,1,0)
+		print("register ",a.rules.back().order," other ",ctx.sides[1].rules.back().order)
+		if i<5:a.remove_buff_stacks(b.id,1)
+	F._advance_to(ctx,1.1)
+	print("both ",hp(a)," ",hp(ctx.sides[1]))
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+false natural [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+false natural [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+false YZ [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+false ZY [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true natural [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true natural [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true YZ [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+true ZY [[&"Y", 1, 10000], [&"Z", 2, 10000], [&"X", 0, 50000]] stamina 10.0 -> 0.0 foe 8.0
+register 99998 other 1099511627776
+register 99999 other 1099511627776
+register 100000 other 1099511627776
+register 100001 other 1099511627776
+register 100002 other 1099511627776
+register 100003 other 1099511627776
+both 98.0 98.0
+exit=0

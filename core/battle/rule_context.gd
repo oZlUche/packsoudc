@@ -5,6 +5,8 @@
 class_name RuleContext
 extends RefCounted
 
+var paid_positive := false
+
 var battle: BattleContext
 var owner: CombatantRuntime
 var runtime: RuleRuntime
@@ -12,6 +14,19 @@ var runtime: RuleRuntime
 var event: BattleEvent = null
 ## 175：反应结算时被吃掉的印的层数（爆燃「按中毒层数一次火伤」读它）；0 = 不是反应
 var reaction_stacks: int = 0
+## P04-4（Q108）：这次发动的类型（[constant RuleEngine.KIND_AUTO] 自主 / chain 连带 / enchant 附魔 / extra 额外 / call 调用）、
+## 父事件、根事件、自己这一下出手事件的 seq（没发出手事件 = -1）
+var marcus_bonus := 0
+var kind: StringName = &"auto"
+var parent: int = -1
+var root: int = -1
+var fire_seq: int = -1
+## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
+var outer_drive := false
+var drive_mult := 1.0
+var drive_paid := 0
+var drive_short := false
+var call_done: bool = false
 
 
 static func create(p_battle: BattleContext, p_owner: CombatantRuntime, p_rt: RuleRuntime) -> RuleContext:
@@ -39,7 +54,10 @@ func event_on(p_event: BattleEvent, on_self: bool) -> bool:
 ## 取属性值。规则来自物品时按该物品的粒度取（伤害、冷却、消耗都属于单件物品）；
 ## 规则来自 buff 或套装时 uid 是 0、不是任何物品，[method CombatantRuntime.item_stat] 自己退回单位级
 func item_stat(key: StringName, fallback: int = 0) -> int:
-	return owner.item_stat(runtime.source_uid, key, fallback)
+	var value := owner.item_stat(runtime.source_uid, key, fallback)
+	if kind == RuleEngine.KIND_CALL and key == BattleStats.DAMAGE and value > 0:
+		return roundi(value * drive_mult * (100 + int(owner.gear_bonus.get(runtime.source_uid, 0))) / 100.0)
+	return value
 
 
 ## 117：取随机数并记进内部日志（[method BattleContext.roll]）。战斗里的掷骰都走它

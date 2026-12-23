@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_sample",
+  "display_name": "识料",
+  "display_names": {
+    "en": "Appraisal"
+  },
+  "tags": [
+    "card_scavenger_sample"
+  ]
+}

@@ -1,0 +1,93 @@
+import zipfile
+with zipfile.ZipFile('iso/tmp.xlsx','w') as z:
+    z.writestr('xl/sharedStrings.xml','<sst><si><t>火</t><rPh sb="0" eb="1"><t>huo</t></rPh></si></sst>')
+    book=rels=''
+    for n,(key,rows) in enumerate({
+      'keys':['<c r="A1" t="str"><v>name</v></c><c r="B1" t="str"><v>name</v></c><c r="C1" t="inlineStr"><is><t></t></is></c><c r="E1" t="str"><v>end</v></c>','<c r="A2"><v>1</v></c><c r="B2"><v>2</v></c><c r="C2"><v>3</v></c><c r="D2"><v>4</v></c><c r="E2"><v>5</v></c>'],
+      'vals':['<c r="A1" t="s"><v>0</v></c><c><v>42</v></c><c r="C1" t="b"><v>true</v></c><c r="D1" t="b"><v>1</v></c><c r="E1" t="b"><v>bad</v></c><c r="F1"><v>abc</v></c><c r="G1"><v>9223372036854775808</v></c><c r="H1" t="inlineStr"><is><t>月</t><rPh sb="0" eb="1"><t>yue</t></rPh></is></c>'],
+      'number':['<c r="A1"><v>9</v></c>','<c r="A2"><v>1</v></c>'],
+      'bool':['<c r="A1" t="b"><v>1</v></c>','<c r="A2"><v>2</v></c>']
+    }.items(),1):
+        book+=f'<sheet name="{key}" r:id="r{n}"/>'
+        rels+=f'<Relationship Id="r{n}" Target="worksheets/sheet{n}.xml"/>'
+        z.writestr(f'xl/worksheets/sheet{n}.xml','<worksheet><sheetData>'+''.join(f'<row r="{j}">{r}</row>' for j,r in enumerate(rows,1))+'</sheetData></worksheet>')
+    z.writestr('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+book+'</sheets></workbook>')
+    z.writestr('xl/_rels/workbook.xml.rels','<Relationships>'+rels+'</Relationships>')
+
+extends SceneTree
+func _initialize():
+	var problems:Array[String]=[]
+	var sheets=XlsxReader.read("res://tmp.xlsx")
+	print(sheets)
+	for k in ["keys","number","bool"]:
+		print(k," ",XlsxReader.rows_as_dicts(sheets,k,"tmp",problems)," errors ",problems)
+	for val in sheets.vals[0]:
+		print(val," text ",XlsxReader.cell_text(val))
+	for n in ["gods","techs"]:
+		var p="res://docs/"+n+".xlsx"
+		var hash0=FileAccess.get_sha256(p)
+		var real=XlsxReader.read(p)
+		for k in (["神明总表","信力行为","献祭","神赐效果"] if n=="gods" else ["节点","等级"]):
+			var rows=XlsxReader.rows_as_dicts(real,k,p,problems)
+			print(k," ",rows.size()," header ",real[k][0]," errors ",problems)
+		print(hash0," unchanged ",hash0==FileAccess.get_sha256(p))
+	extra()
+	quit()
+func extra():
+	var db=ItemDatabase.new()
+	var d=ItemDef.new()
+	d.id=&"oversize"
+	d.shape=ItemShape.from_ascii(Array(["111111111","111111111","111111111","111111111","111111111","111111111","111111111","111111111","111111111"]))
+	print("reg ",db.register(d))
+	var raw={"size":[9,9],"items":[{"uid":71,"def":"oversize","origin":[0,0]}]}
+	var out=[]
+	var g=GridInventory.from_dict(raw,db,Vector2i(8,6),out)
+	print("remaining ",out.size()," size ",g.size)
+	var node=MapNode.new()
+	node.content["shop"]={"v":ShopSession.SAVE_VERSION,"board":raw}
+	var shop=ShopSession.new(node,null,db,null)
+	print("synthetic shop ",node.content.shop.board)
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+{ "keys": [["name", "name", "", <null>, "end"], [1.0, 2.0, 3.0, 4.0, 5.0]], "vals": [["火huo", <null>, false, true, false, 0.0, 9223372036854775808.0, "月yue"]], "number": [[9.0], [1.0]], "bool": [[true], [2.0]] }
+keys [{ "name": 2.0, "": 3.0, "end": 5.0 }] errors []
+SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+          at: rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+          GDScript backtrace (most recent call first):
+              [0] rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+              [1] _initialize (res://sheet.gd:7)
+number [] errors []
+SCRIPT ERROR: Invalid call. Nonexistent 'String' constructor.
+          at: rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+          GDScript backtrace (most recent call first):
+              [0] rows_as_dicts (res://core/authoring/xlsx_reader.gd:188)
+              [1] _initialize (res://sheet.gd:7)
+bool [] errors []
+火huo text 火huo
+<null> text 
+false text false
+true text true
+false text false
+0.0 text 0
+9223372036854775808.0 text -9223372036854775808
+月yue text 月yue
+神明总表 10 header ["id", "名称", "旧名", "阵营", "代表概念 / 权柄", "神话定位", "来历", "信物（激活用）", "赐福模板", "转化概率", "状态"] errors []
+信力行为 15 header ["id", "神", "类型（type）", "参数（JSON，其余字段）", "给多少（人话）", "每场上限"] errors []
+献祭 19 header ["id", "神", "条件（tags / min_cells / exact_grade）", "收什么（人话）", "倍率（信力 = 2^稀有度 × 倍率；多条命中相加；自己神的赐福版 ×2）", "再乘格子数（per_cell）"] errors []
+神赐效果 22 header ["id", "神", "构件（type）", "参数（JSON，其余字段）", "效果（人话，数 = 现在的值）", "落点"] errors []
+1e963d7819b8ba16e63c25bca4d3ea46d1a35612803742bac5345c632f7ecb28 unchanged true
+节点 18 header ["id", "名称", "英文名", "列", "排序", "前置", "说明", "英文说明", "效果构件", "构件参数（JSON）", "每级说明模板", "树", "上移"] errors []
+等级 39 header ["科技 id", "级", "钱", "材料", "效果参数（JSON）", "见识"] errors []
+5e3d22660af349f71de855cf3bf1f9b70afb8b9de8b29a2e2d5e330e026e8a20 unchanged true
+reg true
+remaining 1 size (8, 14)
+WARNING: GridInventory.from_dict: uid 71 加行也放不下，已丢弃（定义比仓库还宽？）
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_dict (res://core/inventory/grid_inventory.gd:1137)
+         [1] _init (res://core/run/shop_session.gd:91)
+         [2] extra (res://sheet.gd:32)
+         [3] _initialize (res://sheet.gd:18)
+synthetic shop { "id": 0, "size": [8, 14], "requires_bag": false, "blocked": [], "items": [], "place_seq": 0 }
+exit=0

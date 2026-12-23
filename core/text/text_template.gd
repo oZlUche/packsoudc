@@ -445,7 +445,7 @@ static func _enemy_into(ctx: Dictionary, content: Dictionary, run: RunState) -> 
 		return
 	ctx["enemy_name"] = EnemyKit.title_of(content, def)     # 360 A10：强化版首领换名
 	ctx["enemy_strength"] = int(content.get("strength", 0))
-	var spec := EnemyKit.spec_of(content, run.enemies, run.pool, run.items)
+	var spec := EnemyKit.spec_of(content, run.enemies, run.pool, run.items, true)     # QA-Enemy-Preview-UID：浮窗只读，不占正式编号
 	var names: Array[String] = []
 	for raw in content.get("items", []):
 		var idef := run.items.get_def(StringName(String((raw as Dictionary).get("id", ""))))

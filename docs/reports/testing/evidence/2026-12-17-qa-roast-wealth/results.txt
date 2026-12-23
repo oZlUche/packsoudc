@@ -1,0 +1,243 @@
+## campmap.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_mod_07_map、test_mod_07_camp」的套件：2 个
+最慢套件（仅计方法执行时间）
+  2912.7 ms  32 项  res://tests/run/test_mod_07_map.gd
+  2729.4 ms  46 项  res://tests/run/test_mod_07_camp.gd
+跳过 0，未覆盖 0
+======================================================
+通过  78 项断言，2 个套件，耗时 7474 ms
+======================================================
+WARNING: 30743 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3875 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+## cleaned.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_clean_」的套件：2 个
+最慢套件（仅计方法执行时间）
+  3855.8 ms  32 项  res://tests/run/test_qa_clean_map.gd
+  3112.7 ms  46 项  res://tests/run/test_qa_clean_camp.gd
+跳过 0，未覆盖 0
+======================================================
+通过  78 项断言，2 个套件，耗时 8783 ms
+======================================================
+exit=0
+## extra21.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_taste21」的套件：1 个
+third=false transplant=false taste=false look=0 result={ "why": "", "xp": 0, "counted": true }
+third=false transplant=false taste=true look=0 result={ "why": "", "xp": 0, "counted": true }
+third=false transplant=true taste=false look=0 result={ "why": "", "xp": 0, "counted": true }
+third=false transplant=true taste=true look=3 result={ "why": "", "xp": 3, "counted": true }
+third=true transplant=false taste=false look=0 result={ "why": "", "xp": 0, "counted": true }
+third=true transplant=false taste=true look=0 result={ "why": "", "xp": 0, "counted": true }
+third=true transplant=true taste=false look=0 result={ "why": "", "xp": 0, "counted": true }
+third=true transplant=true taste=true look=0 result={ "why": "", "xp": 0, "counted": true }
+最慢套件（仅计方法执行时间）
+  428.4 ms  38 项  res://tests/run/test_qa_taste21.gd
+跳过 0，未覆盖 0
+======================================================
+通过  38 项断言，1 个套件，耗时 918 ms
+======================================================
+exit=0
+## garden.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_mod_21_garden」的套件：1 个
+最慢套件（仅计方法执行时间）
+  608.5 ms  78 项  res://tests/run/test_mod_21_garden.gd
+跳过 0，未覆盖 0
+======================================================
+通过  78 项断言，1 个套件，耗时 1087 ms
+======================================================
+exit=0
+## imp07.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp14.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp15.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp21.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## orig07.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_mod_07_run」的套件：1 个
+WARNING: GridInventory.place: uid 3 已在本容器中，应先 remove
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] place (res://core/inventory/grid_inventory.gd:412)
+         [1] try_add (res://core/inventory/grid_inventory.gd:1017)
+         [2] run_food_roast (res://tests/run/test_mod_07_run.gd:184)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  7254.5 ms  67 项  res://tests/run/test_mod_07_run.gd
+跳过 0，未覆盖 0
+======================================================
+通过  67 项断言，1 个套件，耗时 8499 ms
+======================================================
+exit=0
+## raw.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_roast」的套件：1 个
+ids=["honeydew", "shortsword", "bear_paw", "beast_haunch", "beast_ribs", "boar_belly", "eel_cut", "fat_fowl", "fat_fowl_leg", "fowl_leg", "fowl_wing", "game_meat", "lizard_tail", "mane_loin", "meat_scrap", "prime_beast_leg", "prime_game_meat", "spider_leg_meat", "toad_leg", "viper_cut", "vulture_breast", "whole_fowl", "wolf_shank"]
+on=false id=honeydew uid=2 same=true can=true ate=true gone=true unchanged=false
+on=false id=shortsword uid=3 same=true can=false ate=false gone=false unchanged=true
+on=false id=bear_paw uid=4 same=true can=false ate=false gone=false unchanged=true
+on=false id=beast_haunch uid=5 same=true can=false ate=false gone=false unchanged=true
+on=false id=beast_ribs uid=6 same=true can=false ate=false gone=false unchanged=true
+on=false id=boar_belly uid=7 same=true can=false ate=false gone=false unchanged=true
+on=false id=eel_cut uid=8 same=true can=false ate=false gone=false unchanged=true
+on=false id=fat_fowl uid=9 same=true can=false ate=false gone=false unchanged=true
+on=false id=fat_fowl_leg uid=10 same=true can=false ate=false gone=false unchanged=true
+on=false id=fowl_leg uid=11 same=true can=false ate=false gone=false unchanged=true
+on=false id=fowl_wing uid=12 same=true can=false ate=false gone=false unchanged=true
+on=false id=game_meat uid=13 same=true can=false ate=false gone=false unchanged=true
+on=false id=lizard_tail uid=14 same=true can=false ate=false gone=false unchanged=true
+on=false id=mane_loin uid=15 same=true can=false ate=false gone=false unchanged=true
+on=false id=meat_scrap uid=16 same=true can=false ate=false gone=false unchanged=true
+on=false id=prime_beast_leg uid=17 same=true can=false ate=false gone=false unchanged=true
+on=false id=prime_game_meat uid=18 same=true can=false ate=false gone=false unchanged=true
+on=false id=spider_leg_meat uid=19 same=true can=false ate=false gone=false unchanged=true
+on=false id=toad_leg uid=20 same=true can=false ate=false gone=false unchanged=true
+on=false id=viper_cut uid=21 same=true can=false ate=false gone=false unchanged=true
+on=false id=vulture_breast uid=22 same=true can=false ate=false gone=false unchanged=true
+on=false id=whole_fowl uid=23 same=true can=false ate=false gone=false unchanged=true
+on=false id=wolf_shank uid=24 same=true can=false ate=false gone=false unchanged=true
+on=true id=honeydew uid=2 same=true can=true ate=true gone=true unchanged=false
+on=true id=shortsword uid=3 same=true can=false ate=false gone=false unchanged=true
+on=true id=bear_paw uid=4 same=true can=false ate=false gone=false unchanged=true
+on=true id=beast_haunch uid=5 same=true can=false ate=false gone=false unchanged=true
+on=true id=beast_ribs uid=6 same=true can=false ate=false gone=false unchanged=true
+on=true id=boar_belly uid=7 same=true can=false ate=false gone=false unchanged=true
+on=true id=eel_cut uid=8 same=true can=false ate=false gone=false unchanged=true
+on=true id=fat_fowl uid=9 same=true can=false ate=false gone=false unchanged=true
+on=true id=fat_fowl_leg uid=10 same=true can=false ate=false gone=false unchanged=true
+on=true id=fowl_leg uid=11 same=true can=false ate=false gone=false unchanged=true
+on=true id=fowl_wing uid=12 same=true can=false ate=false gone=false unchanged=true
+on=true id=game_meat uid=13 same=true can=false ate=false gone=false unchanged=true
+on=true id=lizard_tail uid=14 same=true can=false ate=false gone=false unchanged=true
+on=true id=mane_loin uid=15 same=true can=false ate=false gone=false unchanged=true
+on=true id=meat_scrap uid=16 same=true can=false ate=false gone=false unchanged=true
+on=true id=prime_beast_leg uid=17 same=true can=false ate=false gone=false unchanged=true
+on=true id=prime_game_meat uid=18 same=true can=false ate=false gone=false unchanged=true
+on=true id=spider_leg_meat uid=19 same=true can=false ate=false gone=false unchanged=true
+on=true id=toad_leg uid=20 same=true can=false ate=false gone=false unchanged=true
+on=true id=viper_cut uid=21 same=true can=false ate=false gone=false unchanged=true
+on=true id=vulture_breast uid=22 same=true can=false ate=false gone=false unchanged=true
+on=true id=whole_fowl uid=23 same=true can=false ate=false gone=false unchanged=true
+on=true id=wolf_shank uid=24 same=true can=false ate=false gone=false unchanged=true
+最慢套件（仅计方法执行时间）
+  1857.5 ms  140 项  res://tests/run/test_qa_roast.gd
+跳过 0，未覆盖 0
+======================================================
+通过  140 项断言，1 个套件，耗时 2719 ms
+======================================================
+exit=0
+## trace.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_trace」的套件：1 个
+WARNING: GridInventory.place: uid 3 已在本容器中，应先 remove
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] place (res://core/inventory/grid_inventory.gd:412)
+         [1] try_add (res://core/inventory/grid_inventory.gd:1017)
+         [2] run_food_roast (res://tests/run/test_qa_trace.gd:76)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+uid=[3, 2, 3] placed=[true, false] same=[true, false] old=true can=[false, false]
+最慢套件（仅计方法执行时间）
+  1236.2 ms  15 项  res://tests/run/test_qa_trace.gd
+跳过 0，未覆盖 0
+======================================================
+通过  15 项断言，1 个套件，耗时 1924 ms
+======================================================
+exit=0
+## wealth140.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_wealth」的套件：1 个
+live=2 total=2
+round=1 checks=13 objects=17226.0 resources=4826.0 nodes=12.0
+live=2 total=2
+round=2 checks=26 objects=27738.0 resources=4826.0 nodes=12.0
+live=2 total=2
+round=3 checks=39 objects=38250.0 resources=4826.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  3971.2 ms  39 项  res://tests/run/test_qa_wealth.gd
+跳过 0，未覆盖 0
+======================================================
+通过  39 项断言，1 个套件，耗时 5104 ms
+======================================================
+WARNING: 35906 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4368 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+## wealth141.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_wealth」的套件：1 个
+live=2 total=2
+round=1 checks=13 objects=2499.0 resources=611.0 nodes=12.0
+live=2 total=2
+round=2 checks=26 objects=2499.0 resources=611.0 nodes=12.0
+live=2 total=2
+round=3 checks=39 objects=2499.0 resources=611.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  4580.8 ms  39 项  res://tests/run/test_qa_wealth.gd
+跳过 0，未覆盖 0
+======================================================
+通过  39 项断言，1 个套件，耗时 6069 ms
+======================================================
+exit=0
+## wealth150.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_wealth」的套件：1 个
+live=9 total=9
+round=1 checks=54 objects=54058.0 resources=4834.0 nodes=12.0
+live=9 total=9
+round=2 checks=108 objects=101392.0 resources=4834.0 nodes=12.0
+live=9 total=9
+round=3 checks=162 objects=148726.0 resources=4834.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  29991.9 ms  162 项  res://tests/run/test_qa_wealth.gd
+跳过 0，未覆盖 0
+======================================================
+通过  162 项断言，1 个套件，耗时 30918 ms
+======================================================
+WARNING: 146378 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4374 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+## wealth151.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa_wealth」的套件：1 个
+live=9 total=9
+round=1 checks=54 objects=2509.0 resources=619.0 nodes=12.0
+live=9 total=9
+round=2 checks=108 objects=2509.0 resources=619.0 nodes=12.0
+live=9 total=9
+round=3 checks=162 objects=2509.0 resources=619.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  29292.9 ms  162 项  res://tests/run/test_qa_wealth.gd
+跳过 0，未覆盖 0
+======================================================
+通过  162 项断言，1 个套件，耗时 30820 ms
+======================================================
+exit=0

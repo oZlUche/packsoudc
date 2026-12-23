@@ -1,0 +1,28 @@
+{
+  "id": "scrap_shield",
+  "display_name": "裂边圆盾",
+  "display_names": {
+    "en": "Cracked Round Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "shield",
+    "imperial",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "block": 1
+    }
+  },
+  "value": 12
+}

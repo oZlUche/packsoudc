@@ -1,0 +1,21 @@
+QA grant [0, 7, { "source": "trial", "def": "messenger_pack" }, 0, 0]
+QA equip true
+QA exit [22, true]
+QA result [true, { "source": "trial", "def": "messenger_pack", "target": "carried" }]
+QA store { "moved": 9, "left": 0, "stuck": "", "stuck_names": [] }
+QA sell [7, 23, 12, 35, 0]
+QA disk [35, 0]
+QA grant [1, 7, { "source": "trial", "def": "messenger_pack" }, 35, 0]
+QA equip true
+QA exit [22, true]
+QA result [true, { "source": "trial", "def": "messenger_pack", "target": "carried" }]
+QA store { "moved": 9, "left": 0, "stuck": "", "stuck_names": [] }
+QA sell [16, 58, 12, 70, 0]
+QA disk [70, 0]
+QA grant [2, 7, { "source": "trial", "def": "messenger_pack" }, 70, 0]
+QA equip true
+QA exit [22, true]
+QA result [true, { "source": "trial", "def": "messenger_pack", "target": "carried" }]
+QA store { "moved": 9, "left": 0, "stuck": "", "stuck_names": [] }
+QA sell [25, 93, 12, 105, 0]
+QA disk [105, 0]

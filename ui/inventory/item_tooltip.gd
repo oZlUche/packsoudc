@@ -104,6 +104,12 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		out.append(UiText.t("tip.bag_value") % _pct_parts(def.bag_value_mult))
 	if def.bag_weight_mult != 1.0:
 		out.append(UiText.t("tip.bag_weight_half") if is_equal_approx(def.bag_weight_mult, 0.5) else UiText.t("tip.bag_weight") % String.num(def.bag_weight_mult, 2))
+	if def.bag_entrust_uses > 0:
+		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
+	if def.bag_sacrifice:
+		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
+	if def.bag_homing:
+		out.append(UiText.t("tip.bag_homing"))     # P06-2 旅人的旧背包
 	return out
 
 
@@ -215,7 +221,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if profile != null:
 		var own := StatSet.new()     # 279 补充二：自带属性按品质算完再写（品质 0 = 定义原值）
 		profile.seed_stats(own)
-		BattleCompiler.quality_stats(own, profile, inst.quality())
+		BattleCompiler.quality_stats(own, profile, inst.quality_power())
 		var crit_base := BattleStats.default_base(BattleStats.CRIT_DAMAGE)
 		var explicit_crit := profile.base_stats.has(BattleStats.CRIT_DAMAGE)
 		if explicit_crit:
@@ -239,7 +245,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append("%s [b]×%s[/b]" % [UiText.t("tip.power"), str(profile.power_mult)])     # 273：说明留给作者，威力系数写成生成行（417：武器的进「战斗」小节）
 		# 279 补充二：有品质的件，句子读编译副本里改过数的那几条（编译时第 6 步按定义的先后放在最前面）
 		var own_rules: Array = profile.rules
-		if compiled != null and inst.quality() > 0 and compiled.rules.size() >= profile.rules.size():
+		if compiled != null and inst.quality_power() > 0 and compiled.rules.size() >= profile.rules.size():
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
@@ -308,6 +314,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.attached") % [AdjacencyText.rule_phrase(ar), origin_name(StringName(String(a["origin"])), board)]))
 	# 171 §4：装载槽 —— 装了几颗晶石写几行（空槽不写；同一颗占两个槽一行）
 	lines.append_array(load_lines(inst, board, spec, use_stats))
+	# P04：构筑三层（永久词条 / 孤王行囊 / 大地守护）—— 短提示写条件和差值，详情固定后展开
+	var build_rows: Array[Dictionary] = []
+	if not wild:
+		build_rows = BuildTip.rows(inst, board, _fighters_in(spec, board), _faith_id_of(board))
+	lines.append_array(BuildTip.short_lines(build_rows))
 	var reacts := reactions_line(spec, compiled)     # 175：可引发的反应（按棋盘上别的道具带的元素）
 	if reacts != "":
 		lines.append(reacts)
@@ -434,7 +445,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
 	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" and not pot_on_pin else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms}
+	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms,
+		"build_detail": "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, minus_sign(BuildTip.detail(build_rows))] if not build_rows.is_empty() else ""}
 
 
 ## 257：赐福小节 —— 每条加成一行两列（左：生效条件 `@faith`；右：加成 `@val`）（作者 2026-11-30 删了信物，信物脚注随之删掉）。
@@ -1244,13 +1256,21 @@ static func canteen_line(def: ItemDef) -> String:
 ## 作者 12-11 / 12-12：能直接吃的道具写两行 ——「可食用：耐力上限 +80，耐力回复 +4」+「饱腹度 6」。
 ## 普通食物写吃下后的属性，酒水写开战带的层数，水果写下锅那一行的每秒回复；步数是基数（实际吃下 ±1）
 static func eat_line(def: ItemDef) -> String:
-	var parts: Array[String] = []
+	var rows := eat_rows(def)
+	var title := "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.eat_head")]
+	return title + "\n" + Glossary.columns(rows, Glossary.two_widths(rows, BODY_SIZE))
+
+
+## 作者 12-23：「可食用」每项一行，名称左、数值右（和「下锅」同一套两列）；饱腹度最后一行，同一右边线。
+## 生命上限、耐力上限这类战斗外也看得到的属性写原名和数；战斗内的轴写「[开战时]【耐力回复】」「×6」
+static func eat_rows(def: ItemDef) -> Array:
+	var rows: Array = []
 	if FoodModule.is_fruit(def):     # 作者 12-12：水果给 buff 层数（固定值 =【回春】，百分比 =【再生】）
 		var st := FoodModule.fruit_stacks(def)
-		if st.x > 0:     # 作者 12-12：战斗内的基础轴写「[开战时] 【回春】×1」
-			parts.append(eat_axis(StatAxes.REGEN_HP, st.x))
+		if st.x > 0:
+			rows.append(axis_row(StatAxes.REGEN_HP, st.x))
 		if st.y > 0:
-			parts.append(eat_axis(StatAxes.REGEN_HP_PCT, st.y))
+			rows.append(axis_row(StatAxes.REGEN_HP_PCT, st.y))
 	else:
 		if def.combat != null:
 			for key in def.combat.base_stats:
@@ -1259,19 +1279,21 @@ static func eat_line(def: ItemDef) -> String:
 				var name := UiText.t("card.stat_max_hp") if stat == BattleStats.MAX_HP else Glossary.stat_name(stat)     # 455：生命上限
 				var axis := StatAxes.axis_for_stat(stat)
 				var num := "%s%%" % StatAxes._num(v * 100.0) if axis != &"" and bool(StatAxes.info(axis).get("pct", false)) else Canteen.num(v)
-				parts.append("%s [b]%s%s[/b]" % [name, "+" if v >= 0.0 else "", num])
-		var ax: Array[String] = []
-		for a in def.eat_axes:     # 酒水：吃下后开战带的轴
-			ax.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StringName(String(a)), int(def.eat_axes[a])), absi(int(def.eat_axes[a]))])
-		if not ax.is_empty():
-			parts.append("[%s] %s" % [UiText.t("trig.battle_start"), "".join(ax)])     # 作者 12-12：战斗内的轴统一前缀 [开战时]，几条共用一个
-	# 作者 12-12：持续时间叫「饱腹度」，和效果分成两行
-	return UiText.t("tip.eat_line") % ["[b][color=%s]%s[/color][/b]" % [POT_TITLE, UiText.t("tip.eat_head")], UiText.t("tip.eat_sep").join(parts)] + "\n" + UiText.t("tip.eat_satiety") % FoodModule.steps_of(def)
+				rows.append([name, value_cell(("+" if v >= 0.0 else "") + num)])
+		for a in def.eat_axes:     # 酒水、食物的回复：吃下后开战带的轴
+			rows.append(axis_row(StringName(String(a)), int(def.eat_axes[a])))
+	rows.append([UiText.t("tip.eat_satiety_name"), value_cell(str(FoodModule.steps_of(def)))])
+	return rows
 
 
-## 作者 12-12：可食用一行里战斗内的基础轴 ——「[开战时] 【回春】×2」
-static func eat_axis(axis: StringName, stacks: int) -> String:
-	return "[%s] " % UiText.t("trig.battle_start") + UiText.t("tip.eat_axis") % [StatAxes.name_of(axis, stacks), absi(stacks)]
+## 两列的右格：粗体
+static func value_cell(v: String) -> String:
+	return "[b]%s[/b]" % v
+
+
+## 战斗内基础轴的一行：「[开战时]【回春】」 |「×2」
+static func axis_row(axis: StringName, stacks: int) -> Array:
+	return ["[%s]【%s】" % [UiText.t("trig.battle_start"), StatAxes.name_of(axis, stacks)], value_cell("×%d" % absi(stacks))]
 
 
 ## 「下锅」小节的标题（黄铜色粗体）
@@ -1445,6 +1467,22 @@ static func rarity_name(rarity: int) -> String:
 
 
 ## 这件道具所在的编译结果：在 [param board] 上就编整块棋盘；否则单独编一遍（放在一块刚好装下它的棋盘上，副本是那块棋盘上唯一的一件）
+## P04：编译结果里的参战件（虚拟拳头不算）；没有编译结果 = 空（[BuildTip] 按棋盘推）
+static func _fighters_in(spec: CombatantSpec, board: GridInventory) -> Array[int]:
+	var out: Array[int] = []
+	if spec == null or board == null:
+		return out
+	for it in spec.items:
+		if it.source_uid != ItemInstance.NONE and board.has_item(it.source_uid):
+			out.append(it.source_uid)
+	return out
+
+
+## P04：这块棋盘的有效信仰（神 ID）；没有棋盘 / 没信仰 = 空
+static func _faith_id_of(board: GridInventory) -> StringName:
+	return FaithTags.id_of_tag(FaithState.board_tag(board)) if board != null else &""
+
+
 static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 	var wild := is_wild_on(inst, board)
 	if inst == null or inst.def == null or BattleCompiler.profile_of(inst.def, wild) == null:
@@ -1466,6 +1504,8 @@ static func _solo_spec(inst: ItemInstance, wild: bool) -> CombatantSpec:
 	var scratch := GridInventory.new(size, 0, false)
 	var copy := ItemInstance.create(inst.def, 0)
 	copy.set_quality(inst.quality())     # 279 补充二：副本带着品质，句子与伤害才是最终值
+	if inst.state.has(ItemInstance.QUALITY_V_KEY):
+		copy.state[ItemInstance.QUALITY_V_KEY] = inst.state[ItemInstance.QUALITY_V_KEY]     # P05-2：新品质不加数，副本也不加
 	if not scratch.place(copy, Vector2i.ZERO, 0):
 		return null
 	var input := CompileInput.new()

@@ -1,0 +1,23 @@
+{
+  "provider": "claude",
+  "requested": "claude-sonnet-5-5",
+  "model": "claude-sonnet-5-5",
+  "stop": "end_turn",
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 574,
+    "output_tokens": 1549,
+    "output_tokens_details": {
+      "thinking_tokens": 645
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "seconds": 10.386
+}

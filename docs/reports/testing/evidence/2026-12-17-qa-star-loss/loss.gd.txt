@@ -1,0 +1,63 @@
+extends SceneTree
+const T=preload("res://core/run/faith/p07_trial_headstart.gd")
+const W=preload("res://ui/game/p07_trial_headstart_window.gd")
+const D=T.D
+var bad=0
+var count=0
+func check(ok,tag):
+	count+=1
+	if not ok:
+		print("BAD ",tag)
+		bad+=1
+func _initialize():
+	call_deferred("run")
+func run():
+	root.size=Vector2i(1600,950)
+	UiTheme.install()
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for scene in [T.SC_SELF,T.SC_PREFIX]:
+			var w=W.open(root,scene)
+			await process_frame
+			for insight in [1,2]:
+				var k=1 if scene==T.SC_SELF else 0
+				var sd=T.side(scene,insight,[["all"]])
+				var row=sd.lines[k]
+				var shown=w.side_lines(sd)[k]
+				var actual=T.run(scene,insight,[["all"]]).rows[k]
+				print("self ",lang," ",scene," ",insight," ",actual.ev.amount," ",row.loss_in," ",row.loss," ",shown," total=",sd.lost)
+				check(not actual.res.has("loss_in") and actual.res.loss==1 and row.loss_in==1 and row.loss==1,"input")
+				check(shown.contains("实掉 1" if lang=="zh" else "1 lost"),"text")
+				check(sd.lost==1+sd.blows[0].loss,"total")
+				var acts=[["step"],["step"]] if k else [["step"]]
+				acts.append(["resend"])
+				var again=T.side(scene,insight,acts)
+				check(again.lost==1 and again.lines.back().replay,"replay")
+			w.close_window()
+			await process_frame
+	for value in [0,1,3]:
+		var s=T.start(1)
+		var r=D.other_loss(s,{"side":"loss","id":"x","amount":value})
+		check(r.state.lost==value and r.res.loss==value,"amount")
+	var dodges=0
+	for i in range(-1,256):
+		var results=[]
+		for level in [1,2]:
+			var ev=T.events(T.SC_MAIN)
+			var start=T.start(level)
+			start.seed=maxi(i,0)
+			var state=T.send(start,ev[0]).state
+			var hit=ev[1]
+			if i>=0:hit.erase("roll")
+			var r=T.send(state,hit).res
+			results.append(r)
+			check(r.roll==(99 if i<0 else D.roll_of(state,hit.id)),"roll")
+			check(r.dodged==(r.roll<r.pct),"rate")
+		var a=results[0]
+		var b=results[1]
+		check(a.roll==b.roll and a.pct==b.pct and a.dodged==b.dodged,"match")
+		check([a.loss,b.loss]==([0,0] if a.dodged else [2,0]),"loss")
+		if i<1 or (a.dodged and dodges==0):print("roll seed=",i," roll=",a.roll," pct=",a.pct," dodge=",a.dodged," loss=",[a.loss,b.loss])
+		if i>=0 and a.dodged:dodges+=1
+	print("result checks=",count," bad=",bad," dodges=",dodges)
+	quit(1 if bad else 0)

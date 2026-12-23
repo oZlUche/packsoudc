@@ -1,0 +1,88 @@
+=== control.log
+resume screen=4 bag=["1:bag_leather", "2:bag_leather"] pending=["17:hand_axe"] tidy=1:run-1a2811262fc-e3b1ad11:free_mode:13|won#17
+resume screen=11 bag=["1:bag_leather", "2:bag_leather", "16:crude_bow"] pending=[] tidy=
+resume screen=11 bag=["1:bag_leather", "2:bag_leather", "16:crude_bow"] pending=[] tidy=
+resume screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=[] tidy=
+resume screen=11 bag=["1:bag_leather", "2:bag_leather"] pending=[] tidy=
+跳过 0，未覆盖 0
+通过  16 项断言，1 个套件，耗时 3428 ms
+WARNING: 10877 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=0
+=== focus.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  37 项断言，1 个套件，耗时 1837 ms
+exit=0
+=== page.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+screen=4 pending=1 tidy=1:run-1a281127efe-5563cebb:free_mode:26|won#73 overlay=res://ui/game/container_screen.gd
+跳过 0，未覆盖 0
+通过  5 项断言，1 个套件，耗时 5972 ms
+WARNING: 11240 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+exit=0
+=== save.log
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+跳过 0，未覆盖 0
+通过  55 项断言，2 个套件，耗时 8701 ms
+WARNING: 33290 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+exit=0
+=== starenlarge.log
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== starenmedium.log
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== starensmall.log
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== starimport.log
+exit=0
+=== starzhlarge.log
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== starzhmedium.log
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== starzhsmall.log
+REPLAY OK · 24 steps · 0 mismatches
+exit=0
+=== theft_write.log
+hit retry=false base=[3, false, [], 0, 0, 11] blocked={ "ok": false, "why": "save_failed", "replay": false, "empty": false } now=[3, false, [], 0, 0, 11]
+resume=[3, false, [], 0, 0, 11]
+hit retry=true base=[3, false, [], 0, 0, 11] blocked={ "ok": false, "why": "save_failed", "replay": false, "empty": false } now=[3, false, [], 0, 0, 11]
+resume=[2, false, ["1:run-1a281124536-5cdf8226:free_mode:13|won#26"], 0, 1, 11]
+empty retry=false base=[3, false, [], 0, 0, 11] blocked={ "ok": false, "why": "save_failed", "replay": false, "empty": false } now=[3, false, [], 0, 0, 11]
+resume=[3, false, [], 0, 0, 11]
+empty retry=true base=[3, false, [], 0, 0, 11] blocked={ "ok": false, "why": "save_failed", "replay": false, "empty": false } now=[3, false, [], 0, 0, 11]
+resume=[3, true, [], 0, 1, 11]
+pick retry=false base=[2, false, ["1:run-1a281124a9c-21f61a01:free_mode:13|won#16"], 0, 1, 11] blocked=false now=[2, false, ["1:run-1a281124a9c-21f61a01:free_mode:13|won#16"], 0, 1, 11]
+resume=[2, false, ["1:run-1a281124a9c-21f61a01:free_mode:13|won#16"], 0, 1, 11]
+pick retry=true base=[2, false, ["1:run-1a281124c56-8418d01f:free_mode:13|won#16"], 0, 1, 11] blocked=false now=[2, false, ["1:run-1a281124c56-8418d01f:free_mode:13|won#16"], 0, 1, 11]
+resume=[2, false, [], 1, 1, 4]
+first={ "ok": true, "why": "", "hit": true, "offer": ["1:run-1a281124e20-3295abd3:free_mode:13|won#15"], "hand": 1, "pct": 100, "roll": 30, "cost": 1, "replay": false, "empty": false } changed={ "ok": false, "why": "stale", "hold": false }
+跳过 0，未覆盖 0
+通过  37 项断言，1 个套件，耗时 4587 ms
+WARNING: 11235 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4830 resources still in use at exit (run with --verbose for details).
+exit=0
+=== tidy.log
+taken=1
+take=true blocked screen=11 bag=true pending=false
+resume screen=4 bag=false pending=true
+take=false blocked screen=11 bag=false pending=false
+resume screen=4 bag=false pending=true
+跳过 0，未覆盖 0
+失败  2 / 10 项断言未通过，另有 0 项未覆盖
+  ✗ [take=true] rollback
+  ✗ [take=false] rollback
+WARNING: 10287 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=1
+=== won_order.log
+pick removed=14 expected=[[15, ["knife", (1, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]] actual=[[15, ["knife", (1, 0), 0, {  }]], [16, ["ale", (2, 0), 0, {  }]], [17, ["gold_bar", (3, 0), 0, {  }]], [18, ["bag_small", (2, 1), 0, {  }]], [19, ["tool_roll", (4, 1), 1, {  }]]]
+跳过 0，未覆盖 0
+通过  12 项断言，1 个套件，耗时 2591 ms
+WARNING: 10494 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 4829 resources still in use at exit (run with --verbose for details).
+exit=0

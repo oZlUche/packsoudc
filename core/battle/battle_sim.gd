@@ -13,6 +13,8 @@
 class_name BattleSim
 extends RefCounted
 
+const Toss = preload("res://core/battle/brutus_toss.gd")
+
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
 const DEFAULT_TIME_LIMIT := 600.0
@@ -36,8 +38,13 @@ static func run(
 	return result
 
 
+## P04-5 返修（A9）：这个进程里一共开跑过几场（诊断用：确认悬停、拖拽这类界面操作不会顺手跑战斗）
+static var started: int = 0
+
+
 ## 用现成的上下文跑。测试与批量模拟用它注入特定初始状态。
 static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME_LIMIT) -> BattleResult:
+	started += 1
 	var limit := StatMath.from_float(time_limit_sec)
 
 	for rt in ctx.sides:
@@ -53,6 +60,10 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
 	ctx.drain()
+	for side in ctx.sides:
+		if _both_alive(ctx):
+			preload("res://core/battle/guide_battle.gd").opening(ctx, side)
+			ctx.drain()
 
 	while _both_alive(ctx) and ctx.now < limit:
 		var next := _next_instant(ctx)
@@ -76,6 +87,9 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	result.log = ctx.log
 	result.buffs = ctx.seen_buffs
 	result.final = ctx.snapshot()
+	var player_rt := ctx.sides[0] as CombatantRuntime
+	result.fired = player_rt.fired.duplicate()
+	result.brutus_paid = player_rt.brutus_paid
 	if ctx.trace != null:
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "结束", "state": result.final, "winner": result.winner})
 	ctx.emit(BattleEvent.BATTLE_END, -1, {"winner": result.winner})
@@ -89,10 +103,25 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var sys := _next_system_instant(ctx)
 	if sys >= 0 and (best < 0 or sys < best):
 		best = sys
+	var toss_due := Toss.next_due(ctx)
+	if toss_due >= 0 and (best < 0 or toss_due < best):
+		best = toss_due
+	var scrap_due := ScrapFire.next_due(ctx)
+	if scrap_due >= 0 and (best < 0 or scrap_due < best):
+		best = scrap_due
 	for rt in ctx.sides:
-		var expiry := (rt as CombatantRuntime).next_expiry()
+		var owner: CombatantRuntime = rt as CombatantRuntime
+		var clutch := RuleEngine.next_clutch(owner, ctx.now)
+		if clutch >= 0 and (best < 0 or clutch < best):
+			best = clutch
+		var expiry: int = owner.next_expiry()
 		if expiry >= 0 and (best < 0 or expiry < best):
 			best = expiry
+		if owner.mirror != null and owner.mirror.due >= 0 and (best < 0 or owner.mirror.due < best):
+			best = owner.mirror.due
+		var reserve_due: int = owner.next_guardian_reserve()
+		if reserve_due >= 0 and (best < 0 or reserve_due < best):
+			best = reserve_due
 	return best
 
 
@@ -102,6 +131,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 ## 一个正好在此刻到期的增益不应该再为这一刻的出手加成 —— 否则「buff 还剩 0 秒」
 ## 这种边界会变成玩家无法预期的运气。
 static func _resolve_instant(ctx: BattleContext) -> void:
+	for side in ctx.sides:
+		if side.mirror != null:
+			side.mirror.advance(ctx,side.side)
 	# 回复先补：这一段时间里 buff 还在，速率就该按它算。
 	# 放到到期之后补，等于让最后这一段用上了 buff 消失后的速率。
 	for rt in ctx.sides:
@@ -125,12 +157,40 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 				))
 	ctx.drain()
 
+	# Q115：同刻原有系统与到期结算之后、任何出手之前结算预留补甲。
+	for rt in ctx.sides:
+		var reserve_owner: CombatantRuntime = rt as CombatantRuntime
+		var reserve_due: int = reserve_owner.next_guardian_reserve()
+		if reserve_due >= 0 and reserve_due <= ctx.now and _both_alive(ctx):
+			reserve_owner.settle_guardian_reserve(ctx)
+			ctx.drain()
+
+	if _both_alive(ctx):
+		Toss.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
+			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, "brutus_toss")
+			ctx.drain()
+		)
+		ctx.drain()
+
+	if _both_alive(ctx):
+		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
+			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_launcher")
+			ctx.drain()
+		)
+		ctx.drain()
+
 	# 弹出所有已到时刻的自发型规则。
 	#
 	# 每次出手后规则会以新时刻重新入堆（严格大于当前时刻），所以这个循环必然收敛 ——
 	# 不需要「同一时刻每条只试一次」那种额外记账。
 	var steps := 0
 	while steps < MAX_STEPS_PER_INSTANT:
+		for actor: CombatantRuntime in ctx.sides:
+			if not actor.gear_pending.is_empty() and _both_alive(ctx):
+				RuleEngine.resume_clutch(ctx, actor)
+				ctx.drain()
+		if not _both_alive(ctx):
+			break
 		var t := ctx.schedule.peek_time()
 		if t < 0 or t > ctx.now:
 			break

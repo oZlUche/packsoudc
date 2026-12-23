@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_kjqne"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ampxs"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_w7r2o"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_65opu"]
+
+[resource]
+script = ExtResource("4_65opu")
+id = &"card_brutus_roads"
+display_name = "旧路识物"
+display_names = {
+"en": "Familiar Roads"
+}
+tags = Array[StringName]([&"card_brutus_roads"])

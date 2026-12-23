@@ -1,0 +1,13 @@
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA mkdir 0
+QA removed memory [1000, 1000, 0, 0, false, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA changed memory [980, 990, 1, 1, false, "room"] disk [1000, 1000, 0, 0, true, "edge"]
+QA fault true why "存档写不进去，这一步已撤回，什么也没变" original true
+QA rmdir 0
+QA post memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA pre memory [1000, 1000, 0, 0, true, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA removed memory [1000, 1000, 0, 0, false, "edge"] disk [1000, 1000, 0, 0, true, "edge"]
+QA changed memory [980, 990, 1, 1, false, "room"] disk [1000, 1000, 0, 0, true, "edge"]
+QA fault false why "" original false
+QA post memory [980, 990, 1, 1, false, "room"] disk [980, 990, 1, 1, false, "room"]
+QA replay 报价已经过期（换过存档或重新读过档），重新看一次报价 disk [980, 990, 1, 1, false, "room"]

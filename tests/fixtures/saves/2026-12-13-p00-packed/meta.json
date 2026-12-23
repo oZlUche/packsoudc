@@ -1,0 +1,976 @@
+{
+  "version": 9,
+  "warehouse": {
+    "pages": [
+      {
+        "id": 200,
+        "size": [
+          10,
+          8
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [
+          {
+            "uid": 26,
+            "def": "duanshui",
+            "rot": 0,
+            "origin": [
+              0,
+              0
+            ],
+            "seq": 1,
+            "state": {}
+          },
+          {
+            "uid": 27,
+            "def": "shortsword",
+            "rot": 0,
+            "origin": [
+              1,
+              0
+            ],
+            "seq": 2,
+            "state": {
+              "quality": 2
+            }
+          },
+          {
+            "uid": 28,
+            "def": "salve_nature",
+            "rot": 0,
+            "origin": [
+              2,
+              0
+            ],
+            "seq": 3,
+            "state": {}
+          },
+          {
+            "uid": 29,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              0
+            ],
+            "seq": 4,
+            "state": {}
+          },
+          {
+            "uid": 30,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              0
+            ],
+            "seq": 5,
+            "state": {}
+          },
+          {
+            "uid": 31,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              0
+            ],
+            "seq": 6,
+            "state": {}
+          },
+          {
+            "uid": 32,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              0
+            ],
+            "seq": 7,
+            "state": {}
+          },
+          {
+            "uid": 33,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              0
+            ],
+            "seq": 8,
+            "state": {}
+          },
+          {
+            "uid": 34,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              0
+            ],
+            "seq": 9,
+            "state": {}
+          },
+          {
+            "uid": 35,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              0
+            ],
+            "seq": 10,
+            "state": {}
+          },
+          {
+            "uid": 36,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              1
+            ],
+            "seq": 11,
+            "state": {}
+          },
+          {
+            "uid": 37,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              1
+            ],
+            "seq": 12,
+            "state": {}
+          },
+          {
+            "uid": 38,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              1
+            ],
+            "seq": 13,
+            "state": {}
+          },
+          {
+            "uid": 39,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              1
+            ],
+            "seq": 14,
+            "state": {}
+          },
+          {
+            "uid": 40,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              1
+            ],
+            "seq": 15,
+            "state": {}
+          },
+          {
+            "uid": 41,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              1
+            ],
+            "seq": 16,
+            "state": {}
+          },
+          {
+            "uid": 42,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              1
+            ],
+            "seq": 17,
+            "state": {}
+          },
+          {
+            "uid": 43,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              1
+            ],
+            "seq": 18,
+            "state": {}
+          },
+          {
+            "uid": 44,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              2
+            ],
+            "seq": 19,
+            "state": {}
+          },
+          {
+            "uid": 45,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              2
+            ],
+            "seq": 20,
+            "state": {}
+          },
+          {
+            "uid": 46,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              2
+            ],
+            "seq": 21,
+            "state": {}
+          },
+          {
+            "uid": 47,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              2
+            ],
+            "seq": 22,
+            "state": {}
+          },
+          {
+            "uid": 48,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              2
+            ],
+            "seq": 23,
+            "state": {}
+          },
+          {
+            "uid": 49,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              2
+            ],
+            "seq": 24,
+            "state": {}
+          },
+          {
+            "uid": 50,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              2
+            ],
+            "seq": 25,
+            "state": {}
+          },
+          {
+            "uid": 51,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              2
+            ],
+            "seq": 26,
+            "state": {}
+          },
+          {
+            "uid": 52,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              1,
+              3
+            ],
+            "seq": 27,
+            "state": {}
+          },
+          {
+            "uid": 53,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              3
+            ],
+            "seq": 28,
+            "state": {}
+          },
+          {
+            "uid": 54,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              3
+            ],
+            "seq": 29,
+            "state": {}
+          },
+          {
+            "uid": 55,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              3
+            ],
+            "seq": 30,
+            "state": {}
+          },
+          {
+            "uid": 56,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              3
+            ],
+            "seq": 31,
+            "state": {}
+          },
+          {
+            "uid": 57,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              3
+            ],
+            "seq": 32,
+            "state": {}
+          },
+          {
+            "uid": 58,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              3
+            ],
+            "seq": 33,
+            "state": {}
+          },
+          {
+            "uid": 59,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              3
+            ],
+            "seq": 34,
+            "state": {}
+          },
+          {
+            "uid": 60,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              3
+            ],
+            "seq": 35,
+            "state": {}
+          },
+          {
+            "uid": 61,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              0,
+              4
+            ],
+            "seq": 36,
+            "state": {}
+          },
+          {
+            "uid": 62,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              1,
+              4
+            ],
+            "seq": 37,
+            "state": {}
+          },
+          {
+            "uid": 63,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              4
+            ],
+            "seq": 38,
+            "state": {}
+          },
+          {
+            "uid": 64,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              4
+            ],
+            "seq": 39,
+            "state": {}
+          },
+          {
+            "uid": 65,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              4
+            ],
+            "seq": 40,
+            "state": {}
+          },
+          {
+            "uid": 66,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              4
+            ],
+            "seq": 41,
+            "state": {}
+          },
+          {
+            "uid": 67,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              4
+            ],
+            "seq": 42,
+            "state": {}
+          },
+          {
+            "uid": 68,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              4
+            ],
+            "seq": 43,
+            "state": {}
+          },
+          {
+            "uid": 69,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              4
+            ],
+            "seq": 44,
+            "state": {}
+          },
+          {
+            "uid": 70,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              4
+            ],
+            "seq": 45,
+            "state": {}
+          },
+          {
+            "uid": 71,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              0,
+              5
+            ],
+            "seq": 46,
+            "state": {}
+          },
+          {
+            "uid": 72,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              1,
+              5
+            ],
+            "seq": 47,
+            "state": {}
+          },
+          {
+            "uid": 73,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              5
+            ],
+            "seq": 48,
+            "state": {}
+          },
+          {
+            "uid": 74,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              5
+            ],
+            "seq": 49,
+            "state": {}
+          },
+          {
+            "uid": 75,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              5
+            ],
+            "seq": 50,
+            "state": {}
+          },
+          {
+            "uid": 76,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              5
+            ],
+            "seq": 51,
+            "state": {}
+          },
+          {
+            "uid": 77,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              5
+            ],
+            "seq": 52,
+            "state": {}
+          },
+          {
+            "uid": 78,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              5
+            ],
+            "seq": 53,
+            "state": {}
+          },
+          {
+            "uid": 79,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              5
+            ],
+            "seq": 54,
+            "state": {}
+          },
+          {
+            "uid": 80,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              5
+            ],
+            "seq": 55,
+            "state": {}
+          },
+          {
+            "uid": 81,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              0,
+              6
+            ],
+            "seq": 56,
+            "state": {}
+          },
+          {
+            "uid": 82,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              1,
+              6
+            ],
+            "seq": 57,
+            "state": {}
+          },
+          {
+            "uid": 83,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              6
+            ],
+            "seq": 58,
+            "state": {}
+          },
+          {
+            "uid": 84,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              6
+            ],
+            "seq": 59,
+            "state": {}
+          },
+          {
+            "uid": 85,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              6
+            ],
+            "seq": 60,
+            "state": {}
+          },
+          {
+            "uid": 86,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              6
+            ],
+            "seq": 61,
+            "state": {}
+          },
+          {
+            "uid": 87,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              6
+            ],
+            "seq": 62,
+            "state": {}
+          },
+          {
+            "uid": 88,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              6
+            ],
+            "seq": 63,
+            "state": {}
+          },
+          {
+            "uid": 89,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              6
+            ],
+            "seq": 64,
+            "state": {}
+          },
+          {
+            "uid": 90,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              6
+            ],
+            "seq": 65,
+            "state": {}
+          },
+          {
+            "uid": 91,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              0,
+              7
+            ],
+            "seq": 66,
+            "state": {}
+          },
+          {
+            "uid": 92,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              1,
+              7
+            ],
+            "seq": 67,
+            "state": {}
+          },
+          {
+            "uid": 93,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              2,
+              7
+            ],
+            "seq": 68,
+            "state": {}
+          },
+          {
+            "uid": 94,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              3,
+              7
+            ],
+            "seq": 69,
+            "state": {}
+          },
+          {
+            "uid": 95,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              4,
+              7
+            ],
+            "seq": 70,
+            "state": {}
+          },
+          {
+            "uid": 96,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              5,
+              7
+            ],
+            "seq": 71,
+            "state": {}
+          },
+          {
+            "uid": 97,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              6,
+              7
+            ],
+            "seq": 72,
+            "state": {}
+          },
+          {
+            "uid": 98,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              7,
+              7
+            ],
+            "seq": 73,
+            "state": {}
+          },
+          {
+            "uid": 99,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              8,
+              7
+            ],
+            "seq": 74,
+            "state": {}
+          },
+          {
+            "uid": 100,
+            "def": "bandage",
+            "rot": 0,
+            "origin": [
+              9,
+              7
+            ],
+            "seq": 75,
+            "state": {}
+          }
+        ],
+        "place_seq": 75
+      }
+    ]
+  },
+  "board": null,
+  "codex": {},
+  "discovered_fusion_recipes": [],
+  "seen_item_ids": [],
+  "active_buffs": [],
+  "unlocks": [],
+  "keepsakes": [],
+  "bags": {},
+  "bag_grants": [],
+  "favorites": [],
+  "next_uid": 1,
+  "funds": 0,
+  "score": 0,
+  "runs": 0,
+  "extractions": 0,
+  "deaths": 0,
+  "best_value": 0,
+  "best_run": {},
+  "last_character": "",
+  "last_carry": [],
+  "last_carry_funds": 0,
+  "tidy_sort": 0,
+  "history": [],
+  "achievements": {},
+  "chapter_extractions": {},
+  "boss_kills": 0,
+  "battles_won": 0,
+  "seen_rules": [],
+  "reactions_seen": [],
+  "coach_seen": [],
+  "coach_done": [],
+  "briefing_seen": [],
+  "flags": {},
+  "tech_levels": {},
+  "tech_deposits": {},
+  "market_stock": [],
+  "market_seed": 0,
+  "market_refreshes": 0,
+  "market_stall": "",
+  "npc_said": {},
+  "bark_memory": {},
+  "npc_done": {},
+  "insight": 0,
+  "insight_earned": 0,
+  "insight_spent": 0,
+  "settled_runs": [],
+  "departed_run": "",
+  "migration_log": [],
+  "tracked_tech": "",
+  "tutorial_ledger": {},
+  "reward_pending": [],
+  "commissions": {
+    "rep": {},
+    "signed": {},
+    "entries": {},
+    "mutex": {},
+    "receipts": [],
+    "clues": [],
+    "grants": {},
+    "gated": false,
+    "notes": {},
+    "pins": [],
+    "note_seq": 0,
+    "board_init": false,
+    "arrived": {},
+    "formal_extractions": 0,
+    "node_news": [],
+    "gifts_claimed": {}
+  },
+  "nursery": {
+    "fields": [
+      {
+        "id": 110,
+        "size": [
+          4,
+          4
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ],
+    "growth": {},
+    "last_run": "",
+    "seq": 0
+  },
+  "dust": 0,
+  "tickets": {},
+  "forged_recipes": [],
+  "canteen": {
+    "store": {
+      "id": 103,
+      "size": [
+        6,
+        6
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "pot": {
+      "id": 104,
+      "size": [
+        4,
+        4
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "moved_legacy": false,
+    "menus": [],
+    "active": -1,
+    "eaten": false,
+    "last": {}
+  },
+  "pantheon_choice": "",
+  "gods_worshipped": [],
+  "temples": [],
+  "visiting": "",
+  "content_stamp": "9640dbec0a24"
+}

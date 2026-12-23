@@ -1,0 +1,9 @@
+from pathlib import Path
+d=Path("g07/tests/run")
+for k,calls in [('map',{39:['a','b'],76:['h.run','s','g.run'],96:['s','g.run'],115:['f.run']}),('camp',{114:['s']})]:
+ lines=(d/('test_mod_07_'+k+'.gd')).read_text().splitlines(True)
+ with (d/('test_qa_clean_'+k+'.gd')).open('w') as out:
+  for i,l in enumerate(lines,1):
+   for x in calls.get(i,[]):
+    out.write(('\t\t' if x=='h.run' else '\t')+'if '+x+'!=null:'+x+'.dispose()\n')
+   out.write(l)

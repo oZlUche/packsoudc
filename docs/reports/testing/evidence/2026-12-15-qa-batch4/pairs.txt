@@ -1,0 +1,1 @@
+QA scanned 421 expected 126 actual 126 missing [] extras [] counts { "": 3590, "两件稀有度不同": 11440, "两件不是同一品类（盾、甲、武器分开）": 846 } mismatches []

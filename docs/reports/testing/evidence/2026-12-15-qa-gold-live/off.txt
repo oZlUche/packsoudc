@@ -1,0 +1,3 @@
+QA old tier { "on": false, "gate": "extracted", "recipes": [] } reason "这张配方不在标准制作清单里" not_listed true tier_off false refused [true, true, true] unchanged true earned true audit []
+QA off tier { "on": false, "gate": "extracted", "recipes": ["smith_grand_magus_staff"] } reason "这一档的标准制作还没开" not_listed false tier_off true refused [true, true, true] unchanged true earned true audit []
+QA restored tier { "on": true, "gate": "extracted", "recipes": ["smith_grand_magus_staff"] } reason "" not_listed false tier_off false refused [] unchanged true earned true audit []

@@ -1,0 +1,22 @@
+extends RefCounted
+const Q=preload("res://tests/run/test_qa_enemy_preview_uid.gd")
+static func run_board(t:TestCase):
+ var c=TestSupport.load_content("free_mode")
+ for views in [0,3,-3]:
+  t.begin("view count "+str(views))
+  var r=Q._run(c,38)
+  var node=r.map.get_node(Q._enemy_nodes(r,100).filter(func(i):return r.events.effective_type(r.map.get_node(i))==&"battle")[0])
+  r.travel.current_id=node.id
+  r.travel.history.assign([0 if node.id!=0 else 1,node.id])
+  r.events.pause_before_battle=true
+  r.events._battle_at(node,&"battle",node.content.duplicate(true),"node")
+  t.check(not r.events.pending_battle.is_empty(),"pending")
+  var before=ItemInstance._next_uid
+  for i in absi(views):
+   var brd=r.events.pending_battle_board()
+   print("view ",i," ids=",brd.items().map(func(x):return x.uid)," next=",ItemInstance._next_uid)
+  var after=ItemInstance._next_uid
+  t.eq(after,before,"preview only")
+  var started=r.events.start_pending_battle() if views>=0 else r.events.retreat_pending_battle()
+  print("views=",views," node=",node.id," before=",before," after=",after," started=",started," after battle=",ItemInstance._next_uid)
+  t.check(started,"retreat")

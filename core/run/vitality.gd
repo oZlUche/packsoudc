@@ -18,6 +18,9 @@
 class_name Vitality
 extends RefCounted
 
+## 只通知实扣，不含上限截断。
+signal spent_actual(delta: int, reason: StringName)
+
 ## 体力变动时发出。[param delta] 是**实际**变化量，可能小于请求量 ——
 ## 「这一下该扣 3 点」和「实际扣掉了 1 点（只剩 1 点了）」是两回事，
 ## 监听者（结算界面、日志）关心的通常是后者。
@@ -68,6 +71,8 @@ func change(delta: int, reason: StringName = &"") -> int:
 	var actual := current - before
 	if actual == 0:
 		return 0
+	if actual < 0:
+		spent_actual.emit(actual, reason)
 	changed.emit(current, maximum, actual, reason)
 	return actual
 

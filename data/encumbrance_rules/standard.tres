@@ -6,29 +6,31 @@
 
 [sub_resource type="Resource" id="Resource_7a0xn"]
 script = ExtResource("2_80wg4")
-stat = &"haste"
-mode = 1
-amount = -10.0
-
-[sub_resource type="Resource" id="Resource_7q1ya"]
-script = ExtResource("2_80wg4")
 stat = &"regen_stamina"
 amount = -0.1
 
-[sub_resource type="Resource" id="Resource_7epum"]
+[sub_resource type="Resource" id="Resource_7q1ya"]
 script = ExtResource("1_87n64")
 over = 1.2
 display_name = "吃力"
 display_names = {
 "en": "Burdened"
 }
-mods = Array[ExtResource("2_80wg4")]([SubResource("Resource_7a0xn"), SubResource("Resource_7q1ya")])
+mods = Array[ExtResource("2_80wg4")]([SubResource("Resource_7a0xn")])
+
+[sub_resource type="Resource" id="Resource_7epum"]
+script = ExtResource("2_80wg4")
+stat = &"regen_stamina"
+amount = -0.25
 
 [sub_resource type="Resource" id="Resource_xbcfs"]
-script = ExtResource("2_80wg4")
-stat = &"haste"
-mode = 1
-amount = -25.0
+script = ExtResource("1_87n64")
+over = 1.6
+display_name = "超重"
+display_names = {
+"en": "Overloaded"
+}
+mods = Array[ExtResource("2_80wg4")]([SubResource("Resource_7epum")])
 
 [sub_resource type="Resource" id="Resource_n44fw"]
 script = ExtResource("2_80wg4")
@@ -36,47 +38,17 @@ stat = &"regen_stamina"
 amount = -0.25
 
 [sub_resource type="Resource" id="Resource_x80eh"]
-script = ExtResource("2_80wg4")
-stat = &"max_stamina"
-amount = -0.2
-
-[sub_resource type="Resource" id="Resource_vvc5f"]
-script = ExtResource("1_87n64")
-over = 1.6
-display_name = "超重"
-display_names = {
-"en": "Overloaded"
-}
-mods = Array[ExtResource("2_80wg4")]([SubResource("Resource_xbcfs"), SubResource("Resource_n44fw"), SubResource("Resource_x80eh")])
-
-[sub_resource type="Resource" id="Resource_qg40o"]
-script = ExtResource("2_80wg4")
-stat = &"haste"
-mode = 1
-amount = -25.0
-
-[sub_resource type="Resource" id="Resource_63dq2"]
-script = ExtResource("2_80wg4")
-stat = &"regen_stamina"
-amount = -0.25
-
-[sub_resource type="Resource" id="Resource_pg5nm"]
-script = ExtResource("2_80wg4")
-stat = &"max_stamina"
-amount = -0.2
-
-[sub_resource type="Resource" id="Resource_u0p6d"]
 script = ExtResource("1_87n64")
 over = 2.2
 display_name = "寸步难行"
 display_names = {
 "en": "Immobile"
 }
-mods = Array[ExtResource("2_80wg4")]([SubResource("Resource_qg40o"), SubResource("Resource_63dq2"), SubResource("Resource_pg5nm")])
+mods = Array[ExtResource("2_80wg4")]([SubResource("Resource_n44fw")])
 travel_mult = 2
 
 [resource]
 script = ExtResource("3_eexdm")
 id = &"standard"
 display_name = "标准负重"
-levels = Array[ExtResource("1_87n64")]([SubResource("Resource_7epum"), SubResource("Resource_vvc5f"), SubResource("Resource_u0p6d")])
+levels = Array[ExtResource("1_87n64")]([SubResource("Resource_7q1ya"), SubResource("Resource_xbcfs"), SubResource("Resource_x80eh")])

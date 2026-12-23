@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_clean",
+  "display_name": "拆得干净",
+  "display_names": {
+    "en": "Clean Salvage"
+  },
+  "tags": [
+    "card_scavenger_clean"
+  ]
+}

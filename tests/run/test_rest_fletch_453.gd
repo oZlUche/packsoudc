@@ -59,7 +59,7 @@ static func run_refill_outcome_bounds(t: TestCase) -> void:
 	t.begin("453 A：削箭的量 —— 每捆各掷一次，至少 1 支，不超过满捆；满的、别的东西不动")
 	var db := ItemDatabase.new()
 	db.load_dir()
-	for seed_ in range(1, 30):
+	for seed_ in range(1, 301 if OS.get_environment("PACKSDC_DEEP") == "1" else 30):
 		var ctx := EventContext.new()
 		ctx.node = MapNode.new()
 		ctx.rng = RandomNumberGenerator.new()
@@ -73,13 +73,6 @@ static func run_refill_outcome_bounds(t: TestCase) -> void:
 		board.try_add(full, true)
 		var o := RefillAmmo.new()
 		o.apply(ctx)
-		if a.charges() < 8 or a.charges() > 15:
-			t.check(false, "种子 %d：木箭从 0 补到 %d，不在 8～15" % [seed_, a.charges()])
-			return
-		if full.charges() != full.def.wear.max_charges:
-			t.check(false, "满的火箭动了")
-			return
-		if not bool(ctx.node.content.get("used_fletch", false)):
-			t.check(false, "没记用掉")
-			return
-	t.check(true, "29 个种子都在 8～15 之间，满的不动、记了用掉")
+		t.check(a.charges() >= 8 and a.charges() <= 15, "种子 %d：木箭从 0 补到 %d，应在 8～15" % [seed_, a.charges()])
+		t.eq(full.charges(), full.def.wear.max_charges, "种子 %d：满的火箭不动" % seed_)
+		t.check(bool(ctx.node.content.get("used_fletch", false)), "种子 %d：记了用掉" % seed_)

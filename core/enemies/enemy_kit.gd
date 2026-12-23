@@ -18,7 +18,9 @@ static func has_enemy(content: Dictionary) -> bool:
 
 ## 按内容里记的位置与朝向重建棋盘。认不得的道具跳过（内容比道具库老的时候）
 ## [param find_room] 假 = 写的位置摆不下就不放（[method unplaced_items] 查数据用）
-static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool = true) -> GridInventory:
+## [param preview] 真 = 只读预览（QA-Enemy-Preview-UID）：实例用 [method ItemInstance.create_preview] 的独立编号，不占正式物品编号。
+## 这块棋盘只能拿来读数，不能当战斗、尸体或掉落用
+static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool = true, preview: bool = false) -> GridInventory:
 	var size_raw: Array = content.get("board", [4, 3])
 	var size := Vector2i(int(size_raw[0]), int(size_raw[1]))
 	# 084：身上有包就和玩家一样 —— 道具只能在包里（requires_bag），包先摆；老内容（没有包）照旧直接摆
@@ -43,10 +45,12 @@ static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool =
 	var board := GridInventory.new(size, 0, has_bag)
 	if bool(content.get("wild", false)):
 		board.set_meta(WILD_META, true)
+	var seq := 0
 	for pair in order:
 		var def: ItemDef = pair[0]
 		var entry: Dictionary = pair[1]
-		var inst := ItemInstance.create(def, int(entry.get("rot", 0)))
+		seq += 1
+		var inst := ItemInstance.create_preview(def, int(entry.get("rot", 0)), seq) if preview else ItemInstance.create(def, int(entry.get("rot", 0)))
 		CrystalRoll.restore(inst, entry)     # 246 补充二：魔晶石剩几次跟着内容
 		inst.set_quality(int(entry.get(ItemInstance.QUALITY_KEY, 0)))     # 360 第二批：A8 起敌人武器带品质
 		if not entry.has("at"):
@@ -80,7 +84,7 @@ static func entries_of(content: Dictionary) -> Array:
 
 ## 作者 2026-10-12：这份节点内容里**照写的位置**摆不下的道具 id（预设图的测试逐个敌人查；游戏里会自己找空位，数据还是该写对）
 static func unplaced_items(content: Dictionary, items: ItemDatabase) -> Array[StringName]:
-	var board := board_of(content, items, false)
+	var board := board_of(content, items, false, true)
 	var placed := {}
 	for inst in board.items():
 		placed[(inst as ItemInstance).def.id] = int(placed.get((inst as ItemInstance).def.id, 0)) + 1
@@ -121,7 +125,8 @@ static func baseline_of(def: EnemyDef, tier: StrengthTier, content: Dictionary =
 
 
 ## 编译成战斗单位。敌人定义找不到时返回 null
-static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool, items: ItemDatabase) -> CombatantSpec:
+## [param preview] 真 = 只读读数（浮窗、摘要）：棋盘走 [method board_of] 的预览编号，编译与修正完全照旧
+static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool, items: ItemDatabase, preview: bool = false) -> CombatantSpec:
 	var def := enemies.enemy(StringName(String(content.get("enemy", "")))) if enemies != null else null
 	if def == null:
 		return null
@@ -132,7 +137,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	inp.element_body = def.element_body     # 426
 	inp.element_body_taken = def.element_body_taken
 	inp.only_damage_type = StringName(String(content.get(JimiePath.ONLY_KEY, "")))     # 281：寂灭的试炼
-	var board := board_of(content, items)
+	var board := board_of(content, items, true, preview)
 	inp.faith = FaithState.assembled_tag(board)     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
 	var spec := BattleCompiler.compile(board, inp)
 	scale_hp(spec, content)
@@ -140,7 +145,26 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_damage(spec, content)
 	scale_speed(spec, content)
 	apply_reinforce(spec, content)
+	GuardianReserve.configure_spec(spec, content)
+	if def.id == &"pendulum_foreman" and pool != null and pool.id == &"clockwork":
+		spec.pendulum_cut = int(content.get("pendulum_cut", 0))
+		spec.pendulum_reverse = _pendulum_reverse_of(content)
+	if def.id == &"grand_magus" and pool != null and pool.id == &"standard_ruins" and MagusLamp.active(content):
+		spec.magus_mirror = true
+		spec.magus_short = content.get("lamp_used") is bool and content.lamp_used
+	if content.get("clock_vent_active") is bool and content.clock_vent_active and def.id == &"great_clock" and pool != null and pool.id == &"clockwork":
+		spec.clock_vent_valves = ClockVent.valid_valve_uids(spec)
+		if not spec.clock_vent_valves.is_empty():
+			spec.clock_vent_vented = ClockVent.vented_in_content(content)
 	return spec
+
+
+## 校时台只允许写布尔真值；缺省与非法值都保持正摆。
+static func _pendulum_reverse_of(content: Dictionary) -> bool:
+	var reverse: Variant = content.get("pendulum_reverse", false)
+	if typeof(reverse) == TYPE_BOOL:
+		return reverse == true
+	return false
 
 
 ## 360 A12：守卫还活着，首领带着增援 —— 那份一局的 buff 的战斗规则并到首领身上（和套装规则同一条路）。打赢守卫时内容里的这一条就撤了
@@ -264,7 +288,7 @@ static func summary(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	var def := enemies.enemy(StringName(String(content.get("enemy", "")))) if enemies != null else null
 	if def == null:
 		return ""
-	var spec := spec_of(content, enemies, pool, items)
+	var spec := spec_of(content, enemies, pool, items, true)     # QA-Enemy-Preview-UID：只读，不占正式编号
 	var names: Array[String] = []
 	var carried := 0
 	for raw in content.get("items", []):
@@ -276,4 +300,7 @@ static func summary(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	# 126：身上带的非战斗道具（必掉）
 	if carried > 0:
 		line += UiText.t("enemy.carried") % carried
+	var reserve_line: String = GuardianReserve.display_text(spec, content)
+	if reserve_line != "":
+		line += "\n" + reserve_line
 	return line

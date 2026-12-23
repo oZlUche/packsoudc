@@ -1,0 +1,301 @@
+qa537.gd
+
+extends SceneTree
+func _initialize():
+	var args=OS.get_cmdline_user_args()
+	var cfg=RingMapConfig.sample(5)
+	var rng=RandomNumberGenerator.new()
+	rng.seed=int(args[0])
+	var mode=args[1]
+	for ring in range(1,6):
+		var spec=cfg.spec_for_ring(ring)
+		spec.quota=spec.quota.duplicate(true)
+		if mode!="base":spec.quota["elite"]=[int(mode),3]
+		print(ring," ",spec.quota)
+	print("begin ",rng.seed," ",mode)
+	var start=Time.get_ticks_msec()
+	var g=RingMapGenerator.new().build(cfg,rng)
+	print("returned ",g!=null," ms ",Time.get_ticks_msec()-start)
+	quit()
+
+
+cd /dev/shm/qa515ffyL
+export TMPDIR=$PWD
+for seed in 1 2; do
+ for mode in base 0 3; do
+  (
+  export HOME=$(mktemp -d)
+  export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache
+  timeout -k 2s 15s /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD/iso" -s res://qa537.gd -- "$seed" "$mode"
+  echo exit=$?
+  ) >"q537-$seed-$mode" 2>&1 &
+ done
+done
+wait
+for f in q537-*; do echo "$f"; tail -3 "$f"; done
+
+qa554.gd
+
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	go.call_deferred()
+func dump(items):
+	var out=[]
+	for i in items:out.append([i.uid,i.def.id,i.stack_count(),ItemValue.of(i.def)])
+	return out
+func go():
+	var c=GF._content()
+	for mode in ["stay","no","yes","go"]:
+		var p=S.paths("qa554"+mode)
+		var game=load("res://ui/game/game.tscn").instantiate()
+		game.save_path=p.run
+		game.meta_path=p.meta
+		game.settings_path=p.settings
+		root.add_child(game)
+		var f=game.flow
+		f.settings.ui_fades=false
+		f.settings.leave_ground_warn=true
+		f.save_settings()
+		S.pass_tutorials(f)
+		var r=f.begin(c.chapter,GF._loadout(c,&"standard"),7,[] as Array[int],null)
+		var m=game.base()
+		m.pick_spawn(r.map.entry_ids[0])
+		await process_frame
+		var start=r.travel.current_id
+		var a=r.travel.available_moves()[0]
+		var to=a
+		if mode!="go":
+			for b in MapNavigator.available_moves(r.map,a):
+				if b!=start and m.preview_path(b).is_empty():to=b;break
+		for count in [3,1]:
+			var item=ItemInstance.create(r.items.get_def(&"earth_crystal"))
+			item.set_stack(count)
+			r.storage.admit(item)
+		print(mode," ",start," -> ",to," preview ",m.preview_path(to)," before ",dump(r.storage.items())," clock ",r.travel.clock.total," saved ",GameSettings.load_from(p.settings).leave_ground_warn)
+		m._on_node_pressed(to,MOUSE_BUTTON_LEFT,false)
+		await process_frame
+		print(m._confirm.find_children("*","LedgerRows",true,false)[0].rows())
+		m._confirm.find_child("Never",true,false).button_pressed=mode!="no"
+		var btns=m._confirm.find_children("*","BaseButton",true,false)
+		for btn in btns:
+			if btn is Button and btn.text==UiText.t("map.ground_stay" if mode=="stay" else "map.ground_go"):
+				btn.pressed.emit()
+				break
+		await process_frame
+		print("modal ",m.ground_warn_open()," pos ",r.travel.current_id," clock ",r.travel.clock.total," setting ",f.settings.leave_ground_warn," saved ",GameSettings.load_from(p.settings).leave_ground_warn," ground ",dump(r.storage.items())," kept ",dump(r.ground_kept.stored_at(start)) if r.ground_kept else [])
+		game.queue_free()
+		await process_frame
+	quit()
+
+
+cd /dev/shm/qa515ffyL
+export TMPDIR=$PWD
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache
+timeout -k 2s 35s /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD/iso" -s res://qa554.gd >q554 2>&1
+echo exit=$? >>q554
+head -19 q554
+
+extra.gd
+
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	go.call_deferred()
+func dump(items):
+	var out=[]
+	for i in items:out.append([i.uid,i.def.id,i.stack_count(),ItemValue.of(i.def)])
+	return out
+func go():
+	var c=GF._content()
+	for mode in ["return","control","restart"]:
+		var p=S.paths("extra"+mode)
+		var game=load("res://ui/game/game.tscn").instantiate()
+		game.save_path=p.run
+		game.meta_path=p.meta
+		game.settings_path=p.settings
+		root.add_child(game)
+		var f=game.flow
+		f.settings.ui_fades=false
+		f.settings.leave_ground_warn=true
+		f.save_settings()
+		S.pass_tutorials(f)
+		var r=f.begin(c.chapter,GF._loadout(c,&"standard"),7,[] as Array[int],null)
+		var m=game.base()
+		m.pick_spawn(r.map.entry_ids[0])
+		await process_frame
+		var start=r.travel.current_id
+		if mode=="return":
+			for count in [3,1]:
+				var item=ItemInstance.create(r.items.get_def(&"earth_crystal"))
+				item.set_stack(count)
+				r.storage.admit(item)
+			print("before ",dump(r.storage.items()))
+			m._on_node_pressed(2,MOUSE_BUTTON_LEFT,false)
+			m.ground_go(2,true)
+			var mod=NodeStorageModule.of(r)
+			print("at ",r.travel.current_id," stored ",dump(mod.stored_at(start)))
+			S.settle(f)
+			print("back ",f.step_to(start)," at ",r.travel.current_id," ground ",dump(r.storage.items())," stored ",dump(mod.stored_at(start)))
+			BattleTraceWriter.flush()
+		else:
+			for n in r.map.nodes.values():n.state=MapNode.State.VISITED
+			f.settings.ui_fades=true
+			var target=-1
+			for id in r.map.nodes:
+				if m.walk_path(id).size()>=5:target=id;break
+			print(mode," path ",m.walk_path(target)," animate ",m._animate_moves())
+			if target<0 or not m._animate_moves():quit(5);return
+			var t=Time.get_ticks_msec()
+			r.stepped.connect(func(id,reason):print(mode," ms ",Time.get_ticks_msec()-t," id ",id," clock ",r.travel.clock.total," left ",m._walk))
+			m.walk_to(target)
+			print("first timer s ",m._view.settle_left()+m.WALK_PAUSE_SEC)
+			if mode=="restart":
+				await create_timer(0.1).timeout
+				print("stop ",m.stop_walk()," restart ",m.walk_to(target)," second timer s ",m._view.settle_left()+m.WALK_PAUSE_SEC)
+			await create_timer(8.0).timeout
+			print("finish ",r.travel.current_id," clock ",r.travel.clock.total," remaining ",m._walk)
+		game.queue_free()
+		await process_frame
+	quit()
+
+
+cd /dev/shm/qa515ffyL
+export TMPDIR=$PWD
+export HOME=$(mktemp -d)
+export XDG_DATA_HOME=$HOME/data XDG_CONFIG_HOME=$HOME/config XDG_CACHE_HOME=$HOME/cache
+timeout -k 2s 55s /tmp/Godot_v4.7.1-stable_linux.x86_64 --headless --path "$PWD/iso" -s res://extra.gd >qextra 2>&1
+echo exit=$? >>qextra
+head -19 qextra
+
+logs
+
+q537-1-0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+1 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+2 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+3 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+4 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+5 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+begin 1 0
+returned true ms 19
+exit=0
+q537-1-3
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+1 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+2 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+3 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+4 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+5 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+begin 1 3
+exit=124
+q537-1-base
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+1 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+2 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+3 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+4 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+5 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+begin 1 base
+returned true ms 39
+exit=0
+q537-2-0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+1 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+2 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+3 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+4 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+5 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 3] }
+begin 2 0
+returned true ms 56
+exit=0
+q537-2-3
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+1 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+2 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+3 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+4 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+5 { "shop": [0, 1], "rest": [0, 2], "elite": [3, 3] }
+begin 2 3
+exit=124
+q537-2-base
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+1 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+2 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+3 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+4 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+5 { "shop": [0, 1], "rest": [0, 2], "elite": [0, 2] }
+begin 2 base
+returned true ms 24
+exit=0
+q554
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+stay 3 -> 1 preview [] before [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] clock 0 saved true
+[{ "label": "留在地上", "value": "2 件 · 值 [coin]10", "color": (0.9412, 0.6784, 0.3059, 1.0) }]
+modal false pos 3 clock 0 setting true saved true ground [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] kept []
+no 3 -> 1 preview [] before [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] clock 0 saved true
+[{ "label": "留在地上", "value": "2 件 · 值 [coin]10", "color": (0.9412, 0.6784, 0.3059, 1.0) }]
+modal false pos 3 clock 0 setting true saved true ground [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] kept []
+yes 3 -> 1 preview [] before [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] clock 0 saved true
+[{ "label": "留在地上", "value": "2 件 · 值 [coin]10", "color": (0.9412, 0.6784, 0.3059, 1.0) }]
+modal false pos 3 clock 0 setting false saved false ground [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] kept []
+go 3 -> 2 preview [2] before [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] clock 0 saved true
+[{ "label": "留在地上", "value": "2 件 · 值 [coin]10", "color": (0.9412, 0.6784, 0.3059, 1.0) }]
+modal false pos 2 clock 1 setting false saved false ground [] kept []
+WARNING: 11318 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5458 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 188 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 48 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+qextra
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+before [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]]
+at 2 stored [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]]
+back true at 3 ground [[7, &"earth_crystal", 3, 5], [8, &"earth_crystal", 1, 5]] stored []
+control path [14, 23, 32, 39, 44, 0] animate true
+control ms 6 id 14 clock 1 left [23, 32, 39, 44, 0]
+first timer s 1.23082575871394
+control ms 1112 id 23 clock 2 left [32, 39, 44, 0]
+control ms 2564 id 32 clock 3 left [39, 44, 0]
+control ms 3494 id 39 clock 4 left [44, 0]
+control ms 4341 id 44 clock 5 left [0]
+control ms 5206 id 0 clock 6 left []
+finish 0 clock 6 remaining []
+restart path [14, 23, 32, 39, 44, 0] animate true
+restart ms 24 id 14 clock 1 left [23, 32, 39, 44, 0]
+first timer s 1.23082575871394
+restart ms 52 id 23 clock 2 left [32, 39, 44, 0]
+stop true restart true second timer s 1.42797659067007
+restart ms 1111 id 32 clock 3 left [39, 44, 0]
+restart ms 1435 id 39 clock 4 left [44, 0]
+restart ms 2064 id 44 clock 5 left [0]
+restart ms 2269 id 0 clock 6 left []
+finish 0 clock 6 remaining []
+WARNING: 12008 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6126 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 199 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 54 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0

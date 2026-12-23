@@ -1,0 +1,37 @@
+{
+	"checks": 429,
+	"elapsed_ms": 12519,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 219,
+			"methods": {
+				"frame_transfer_fit": 72,
+				"frame_transfer_flow": 62,
+				"frame_transfer_who": 18,
+				"wait_transfer_who_frames": 67
+			},
+			"path": "res://tests/ui/test_p05_transfer_ui.gd",
+			"usec": 7372194
+		},
+		{
+			"checks": 210,
+			"methods": {
+				"run_config": 11,
+				"run_kinds": 8,
+				"run_owner": 33,
+				"run_reject": 52,
+				"run_save_fail": 9,
+				"run_session": 26,
+				"run_shared_lock": 5,
+				"run_shields": 15,
+				"run_slot_switch": 15,
+				"run_target_data": 36
+			},
+			"path": "res://tests/run/test_p05_transfer.gd",
+			"usec": 2286571
+		}
+	]
+}

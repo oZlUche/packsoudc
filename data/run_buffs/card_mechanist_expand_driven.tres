@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_irk6r"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5pyxd"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_iv3fx"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_cfkdi"]
+
+[resource]
+script = ExtResource("4_cfkdi")
+id = &"card_mechanist_expand_driven"
+display_name = "拓展从动区"
+display_names = {
+"en": "Expand Driven Zone"
+}
+tags = Array[StringName]([&"card_mechanist_expand_driven"])

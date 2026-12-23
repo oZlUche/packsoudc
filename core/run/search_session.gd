@@ -25,13 +25,44 @@ var depth: float = 0.0
 ## 遭遇时造敌人内容：`Callable() -> Dictionary`。没设 = 这一章没有敌人池，遭遇掷中也只是空手而归
 var encounter_builder: Callable = Callable()
 
+var sample_owner: WeakRef
+var forage_owner: WeakRef
 var searches_done: int = 0
 ## 这个会话里找到过的全部（拿走了也还在这里记着）
 var found: Array[StringName] = []
 ## 收获容器（6.1 的做法）：每搜一次找到的摆进来，亮出来的可以直接从这里拿走；会话结束时剩下的就是 [method haul]
 var haul_box: GridInventory = null
+## P04：普通搜索 / 宝箱 / 发掘（只有普通搜索的新实物生成词条）
+const KIND_SEARCH := &"search"
+const KIND_CHEST := &"chest"
+const KIND_DIG := &"dig"
+## P04-5 返修（A3）：这个点搜索随机数走到哪了，记进节点内容（跟着图存，字符串存 64 位状态，JSON 不丢精度）。
+## 中途存档读回、关屏再开时会话重建，接着这个状态往下抽，不从头再来（以前读档后第二次搜用的是第一次的随机数）
+const RNG_KEY := "search_rng"
+## 这一次会话记不记 [constant RNG_KEY]（只在开了构筑小样入口的新局里，[member NodeEvents.resume_search_rng]）
+var keep_rng: bool = false
+
+
+## 节点里记着的随机数状态接到 [param p_rng] 上；没记过（第一次进、旧档）不动。返回接上了没有
+static func resume_rng(node_: MapNode, key: String, p_rng: RandomNumberGenerator) -> bool:
+	if node_ == null or p_rng == null or not node_.content.has(key):
+		return false
+	var raw := String(node_.content[key])
+	if not raw.is_valid_int():
+		return false
+	p_rng.state = raw.to_int()
+	return true
+
+
+static func keep_rng_state(node_: MapNode, key: String, p_rng: RandomNumberGenerator) -> void:
+	if node_ != null and p_rng != null:
+		node_.content[key] = str(p_rng.state)
+var kind: StringName = KIND_SEARCH
+## P04：最近一次 [method search] 新放进收获箱的实例（遭遇了就是空的）
+var last_new: Array[ItemInstance] = []
 var encounter: Dictionary = {}
 var active: bool = true
+var traveler_options: Array[StringName] = []
 ## 095：翻到的东西按概率换成赐福版 `func(ids) -> ids`（NodeEvents 接）
 var substitute: Callable = Callable()
 ## 127：每次搜的逐件稀有度下限（[method floor_for]，开会话时由 NodeEvents 设）；空 = 不保底
@@ -48,6 +79,12 @@ var bonus_cb: Callable = Callable()
 var fixed_finds: Array[StringName] = []
 ## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
 var detached: bool = false
+## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
+## 档的总权重不变（[method item_weights] 档内摊开）。由 [RunState] 在构筑小样新局开会话时设
+var extra_ids: Array[StringName] = []
+## P06-2A：这次普通搜索按定义 id 显式放行的包 → 加进的档位（不看道具本身的稀有度）。和 [member extra_ids] 走同一条路：
+## 普通搜索每一件的抽取（含按件数下限抽的那几件），基础权重 1，同档等权。资源点、选了材料类的那一次不放行。由 [RunState] 在开了候选来源的新局设
+var extra_tier: Dictionary = {}
 
 
 func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: RandomNumberGenerator, p_depth: float = 0.0) -> void:
@@ -93,7 +130,7 @@ func encounter_chance_at(k: int) -> float:
 
 
 func can_search() -> bool:
-	return active and rules != null and searches_done < max_total()
+	return active and traveler_options.is_empty() and rules != null and searches_done < max_total()
 
 
 ## 搜一次。返回 {"found": [...], "encounter": {}}；不能搜时返回空字典
@@ -107,12 +144,18 @@ func search() -> Dictionary:
 		if built is Dictionary and not (built as Dictionary).is_empty():
 			met = built
 	var got: Array[StringName] = []
+	var normal_drew := false
+	last_new.clear()
 	if met.is_empty():
 		got = _scripted_finds(k)
 		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
 		var crng: RandomNumberGenerator = null
 		if got.is_empty():
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share)
+			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
+			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
+			var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
+			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier, sample_owner.get_ref() if sample_owner != null else null)
+			normal_drew = not got.is_empty()
 			if bonus_items > 0 and not only_tags.is_empty():
 				var extra := _bonus_draw(bonus_items)
 				got.append_array(extra)
@@ -133,17 +176,83 @@ func search() -> Dictionary:
 		if packed["board"] != haul_box:
 			haul_box = packed["board"]
 			haul_changed.emit(haul_box)
+		for inst in haul_box.items():
+			if not before.has((inst as ItemInstance).uid):
+				last_new.append(inst)
 		if crng != null:
 			CrystalRoll.roll_charges_of(haul_box.items().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)), crng)
+		# 星罗：本图累计三种首访后，普通随机掉落的搜索点额外生成同池道具
+		var extra_star: Array[StringName] = []
+		var owner: RunState = sample_owner.get_ref() as RunState if sample_owner != null else null
+		if owner != null and owner.character_id == &"astrologer" and owner.map != null and normal_drew and not detached and node != null and NodeEvents.effective_type(node) == &"search" and only_tags.is_empty():
+			if kind == KIND_SEARCH and preload("res://core/run/role_rules.gd").sequence_ready(owner, "traveler"):
+				_offer_traveler()
+			var meta := owner.map.layout_meta
+			if meta.get("star_constellation_ready", false) and not meta.get("star_constellation_done", false):
+				var rank_val := preload("res://core/run/role_rules.gd").rank(owner, "constellation")
+				if rank_val > 0:
+					var extra_rng := RandomNumberGenerator.new()
+					extra_rng.seed = hash([rng.state, searches_done, "star_constellation"])
+					var allow_star: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
+					var pool := SearchSession.candidates(rules, items, -1, allow_star)
+					var weights := SearchSession.item_weights(pool, rules, items, depth, node.danger if node != null else 0, produce, allow_star)
+					var blocked := {}
+					for fid in fixed_finds:
+						blocked[fid] = true
+					for gid in got:
+						var gdef := items.get_def(gid)
+						if gdef != null and gdef.is_unique():
+							blocked[gid] = true
+					var filtered_pool: Array[StringName] = []
+					var filtered_w: Array[float] = []
+					for i in pool.size():
+						var pid: StringName = pool[i]
+						if blocked.has(pid):
+							continue
+						var pdef := items.get_def(pid)
+						if pdef != null and pdef.is_unique():
+							continue
+						filtered_pool.append(pid)
+						filtered_w.append(weights[i])
+					for _k in range(rank_val):
+						if filtered_pool.is_empty():
+							break
+						var idx := MapRng.pick_index(filtered_w, extra_rng)
+						if idx < 0:
+							idx = extra_rng.randi_range(0, filtered_pool.size() - 1)
+						var chosen: StringName = filtered_pool[idx]
+						extra_star.append(chosen)
+			if not extra_star.is_empty():
+				found.append_array(extra_star)
+				got.append_array(extra_star)
+				var before_extra := {}
+				for inst in haul_box.items():
+					before_extra[(inst as ItemInstance).uid] = true
+				var packed_extra := LootPacker.add(haul_box, extra_star, items, _haul_size().y)
+				if packed_extra["board"] != haul_box:
+					haul_box = packed_extra["board"]
+					haul_changed.emit(haul_box)
+				for inst in haul_box.items():
+					if not before_extra.has((inst as ItemInstance).uid):
+						last_new.append(inst)
+				owner.map.layout_meta["star_constellation_done"] = true
+				owner.map.layout_meta["star_constellation_ready"] = false
 	searches_done += 1
 	if node != null and not detached:
 		node.content["searches"] = searches_done
+		if keep_rng:
+			keep_rng_state(node, RNG_KEY, rng)
 	encounter = met
+	var result := {"found": got, "encounter": met}
+	if met.is_empty() and forage_owner != null:
+		var gardener := forage_owner.get_ref() as RunState
+		if gardener != null:
+			preload("res://core/run/roles/gardener_forage.gd").apply(self, gardener, result)
 	searched.emit(got, met)
 	if not met.is_empty():
 		_end(&"encounter")
 	# 搜满了不在这里结束：屏还要把最后一次的收获亮出来给玩家拖，玩家按「离开」才算走（084）
-	return {"found": got, "encounter": met}
+	return result
 
 
 ## 大地共鸣：从这个点那一类里多抽 [param n] 件
@@ -262,32 +371,31 @@ static func floor_text(p_floor: Array[int]) -> String:
 	return UiText.t("log.list_sep").join(parts)
 
 
-## 找几件：候选是不带排除标签、（默认）不是包的道具，按稀有度权重抽；权重随深度与危险上偏。
+## 找几件：候选是不带排除标签、（默认）不是包的道具，先按稀有度权重抽档、再档内抽（474）；权重随深度与危险上偏。
 ## 127：[param p_floor] 是逐件稀有度下限 —— 件数至少是它的长度，第 i 个保底位只在稀有度 ≥ p_floor[i] 的候选里抽
 ## （那一档以上没有就逐级往下放宽；先夹到 rarity_cap），其余照旧全池抽；有保底时打乱顺序再返回
 static func draw_items(
 	p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_rng: RandomNumberGenerator,
 	rarity_cap: int = -1, p_floor: Array[int] = [], p_produce: Dictionary = {},
-	p_only: Array = [], p_other_share: float = 0.0
+	p_only: Array = [], p_other_share: float = 0.0, p_extra: Array[StringName] = [], p_tier: Dictionary = {}, owner: RunState = null
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if p_rules == null or p_items == null:
 		return out
-	var cands := candidates(p_rules, p_items, rarity_cap)
+	var cands := candidates(p_rules, p_items, rarity_cap, p_extra, p_tier)
 	if cands.is_empty():
 		return out
-	var weights: Array[float] = []
-	for id in cands:
-		var d := p_items.get_def(id)
-		weights.append(p_rules.rarity_weight(d.rarity, p_depth, danger) * weight_mult(d, p_produce))
+	var weights := item_weights(cands, p_rules, p_items, p_depth, danger, p_produce, p_extra, p_tier)
 	# 267 C：材料节点的那一类（过滤后空了就当普通点，别让节点空手）
 	var kind_c: Array[StringName] = []
-	var kind_w: Array[float] = []
 	if not p_only.is_empty():
 		for j in cands.size():
 			if in_kind(p_items.get_def(cands[j]), p_only):
 				kind_c.append(cands[j])
-				kind_w.append(weights[j])
+	var kind_w := item_weights(kind_c, p_rules, p_items, p_depth, danger, p_produce)
+	if owner != null:
+		preload("res://core/run/role_rules.gd").adjust(owner, cands, weights, p_only.is_empty())
+		preload("res://core/run/role_rules.gd").adjust(owner, kind_c, kind_w, false)
 	var n := p_rng.randi_range(p_rules.items_per_search.x, p_rules.items_per_search.y)
 	if not p_floor.is_empty():
 		n = maxi(n, p_floor.size())
@@ -296,7 +404,7 @@ static func draw_items(
 			if _from_kind(kind_c, p_other_share, p_rng):
 				out.append(_draw_at_least(kind_c, kind_w, p_items, at, p_rng))
 			else:
-				out.append(_draw_at_least(cands, weights, p_items, at, p_rng))
+				out.append(_draw_at_least(cands, weights, p_items, at, p_rng, p_tier))
 		n -= p_floor.size()
 	for i in maxi(0, n):
 		if _from_kind(kind_c, p_other_share, p_rng):
@@ -305,6 +413,27 @@ static func draw_items(
 			out.append(_pick(cands, weights, p_rng))
 	if not p_floor.is_empty():
 		out.assign(MapRng.shuffled(out, p_rng))     # 别让玩家从揭示顺序猜哪件是保底
+	return out
+
+
+## 每件的抽取权重（474，作者 12-12 定：先抽档、再档内抽）：那一档的权重（[method SearchRules.rarity_weight]，含深度与危险上偏）
+## 按档内产物加权摊开，档内合计 = 那一档的权重。于是一次单步加权抽取就等于「先抽档、再在档内按产物加权抽件」，
+## 保底抽（只看高于下限的那几档）、材料节点那一类也照样成立
+## [param p_flat]：这些 id 不吃产物表，基础权重 1（P04 额外放行的包，同档等权）
+## [param p_tier]：P06-2A 显式放行的包 → 算进哪一档（不吃产物表，基础权重 1）
+static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: ItemDatabase, p_depth: float, danger: int, p_produce: Dictionary, p_flat: Array[StringName] = [], p_tier: Dictionary = {}) -> Array[float]:
+	var out: Array[float] = []
+	var tier_sum := {}
+	for id in ids:
+		var d := p_items.get_def(id)
+		var m := 1.0 if p_flat.has(id) or p_tier.has(id) else weight_mult(d, p_produce)
+		out.append(m)
+		var t := int(p_tier.get(id, d.rarity))
+		tier_sum[t] = float(tier_sum.get(t, 0.0)) + m
+	for j in ids.size():
+		var r := int(p_tier.get(ids[j], p_items.get_def(ids[j]).rarity))
+		var sum := float(tier_sum[r])
+		out[j] = p_rules.rarity_weight(r, p_depth, danger) * out[j] / sum if sum > 0.0 else 0.0
 	return out
 
 
@@ -356,12 +485,13 @@ static func _best_hit(d: ItemDef, table: Dictionary) -> float:
 
 
 ## 127：在稀有度 ≥ [param at_least] 的候选里按原权重抽一件；那一档以上一件都没有就逐级往下放宽
-static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_items: ItemDatabase, at_least: int, p_rng: RandomNumberGenerator) -> StringName:
+## [param p_tier]（P06-2A）：显式放行的包按它给的档位比下限（和 [method item_weights] 同一个档）
+static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_items: ItemDatabase, at_least: int, p_rng: RandomNumberGenerator, p_tier: Dictionary = {}) -> StringName:
 	for floor_r in range(maxi(0, at_least), -1, -1):
 		var above: Array[StringName] = []
 		var above_w: Array[float] = []
 		for j in cands.size():
-			if p_items.get_def(cands[j]).rarity >= floor_r:
+			if int(p_tier.get(cands[j], p_items.get_def(cands[j]).rarity)) >= floor_r:
 				above.append(cands[j])
 				above_w.append(weights[j])
 		if not above.is_empty():
@@ -369,16 +499,57 @@ static func _draw_at_least(cands: Array[StringName], weights: Array[float], p_it
 	return cands[p_rng.randi_range(0, cands.size() - 1)]
 
 
-## 能搜出来的道具，id 升序
-static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1) -> Array[StringName]:
+## 能搜出来的道具，id 升序。[param p_extra] 里的包即使规则不出包也放行（P04），其余条件照旧。
+## [param p_tier]（P06-2A）：按定义 id 显式放行（不进随机来源的也放），档位按它给的算
+static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: int = -1, p_extra: Array[StringName] = [], p_tier: Dictionary = {}) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in p_items.ids():
 		var d := p_items.get_def(id)
-		if d == null or (d.is_bag and not p_rules.include_bags) or d.is_bullion():     # 244：金银只有商店出
+		if d == null or (d.is_bag and not p_rules.include_bags and not p_extra.has(id)) or d.is_bullion():     # 244：金银只有商店出
 			continue
 		if rarity_cap >= 0 and d.rarity > rarity_cap:
 			continue
 		if not d.has_any_tag(p_rules.exclude_tags):
 			out.append(id)
+	for id in p_tier:
+		var sid := StringName(id)
+		var td := p_items.get_def(sid)
+		# QA-Bag-Save：只放行非独有的包（和 P06BagAccess.search_tiers 同一条），别的定义不借这条路进普通池
+		if not out.has(sid) and td != null and td.is_bag and not td.is_unique() and (rarity_cap < 0 or int(p_tier[id]) <= rarity_cap):
+			out.append(sid)
 	Ids.sort(out)
 	return out
+
+
+func _offer_traveler() -> void:
+	var pool := candidates(rules, items, -1, extra_ids)
+	var weights := item_weights(pool, rules, items, depth, node.danger, produce, extra_ids)
+	for i in range(pool.size() - 1, -1, -1):
+		if items.get_def(pool[i]).is_unique() or fixed_finds.has(pool[i]) or weights[i] <= 0:
+			pool.remove_at(i)
+			weights.remove_at(i)
+	if pool.size() < 2:
+		return
+	var draw := RandomNumberGenerator.new()
+	draw.seed = hash([rng.state, searches_done, "traveler"])
+	for i in 2:
+		var idx := MapRng.pick_index(weights, draw)
+		traveler_options.append(pool[idx])
+		pool.remove_at(idx)
+		weights.remove_at(idx)
+
+
+func take_traveler(id: StringName) -> bool:
+	if not active or not traveler_options.has(id) or sample_owner == null:
+		return false
+	var owner := sample_owner.get_ref() as RunState
+	if owner == null or not preload("res://core/run/role_rules.gd").sequence_spend(owner, "traveler"):
+		return false
+	traveler_options.clear()
+	var extra: Array[StringName] = [id]
+	var packed := LootPacker.add(haul_box, extra, items, _haul_size().y)
+	found.append(id)
+	if packed.board != haul_box:
+		haul_box = packed.board
+		haul_changed.emit(haul_box)
+	return true

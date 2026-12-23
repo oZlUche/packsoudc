@@ -14,13 +14,26 @@ static func exists(path: String = DEFAULT_PATH) -> bool:
 	return AtomicFile.exists(path)
 
 
-static func write(meta: MetaState, path: String = DEFAULT_PATH) -> Error:
+## [param keep_prev]：读档用了 `.prev` 之后的保护写（[AtomicFile.write] 不轮换），写完把主档读回来逐字核对、能解析才算 OK
+static func write(meta: MetaState, path: String = DEFAULT_PATH, keep_prev: bool = false) -> Error:
 	if meta == null:
 		return ERR_INVALID_PARAMETER
 	PerfMark.begin()
-	var err := AtomicFile.write(path, to_text(meta))
+	var text := to_text(meta)
+	var err := AtomicFile.write(path, text, keep_prev)
 	PerfMark.end(PerfMark.SAVE)
+	if err == OK and keep_prev and not verified(path, text):
+		push_warning("MetaSave: %s 读回核对不上，.prev 继续留着" % path)
+		return ERR_FILE_CORRUPT
 	return err
+
+
+## 主档落了地、内容就是 [param text]、还是一个 JSON 对象
+static func verified(path: String, text: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var back := FileAccess.get_file_as_string(path)
+	return back == text and JSON.parse_string(back) is Dictionary
 
 
 static func to_text(meta: MetaState) -> String:
@@ -50,13 +63,13 @@ static func read(items: ItemDatabase, path: String = DEFAULT_PATH, rules: MetaRu
 
 
 ## 319：旧版本的档迁移之前先原样留一份 `<文件>.v<旧版本>.bak`（已经有就不覆盖：那是最早的那份）。返回备份的路径；不用备份返回空
-static func backup_before_upgrade(path: String) -> String:
+static func backup_before_upgrade(path: String, current_version: int = MetaState.SAVE_VERSION) -> String:
 	var text := FileAccess.get_file_as_string(path)
 	var parsed = JSON.parse_string(text)
 	if not (parsed is Dictionary):
 		return ""
 	var v := int((parsed as Dictionary).get("version", -1))
-	if v < 1 or v >= MetaState.SAVE_VERSION:
+	if v < 1 or v >= current_version:
 		return ""
 	var bak := "%s.v%d.bak" % [path, v]
 	if FileAccess.file_exists(bak):

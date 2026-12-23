@@ -1,0 +1,61 @@
+失败  17 / 31 项断言未通过，另有 0 项未覆盖
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 38：首次查看不推进编号
+      期望: 1
+      实际: 33
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 38：20 次移开再移入不推进编号
+      期望: 1
+      实际: 673
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 38：换到点 2 再看不推进编号
+      期望: 1
+      实际: 683
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 38：下一件真实物品拿到的正是看之前的下一个编号
+      期望: 1
+      实际: 715
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 7：首次查看不推进编号
+      期望: 1
+      实际: 27
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 7：20 次移开再移入不推进编号
+      期望: 1
+      实际: 547
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 7：换到点 2 再看不推进编号
+      期望: 1
+      实际: 563
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 7：下一件真实物品拿到的正是看之前的下一个编号
+      期望: 1
+      实际: 589
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 19：首次查看不推进编号
+      期望: 1
+      实际: 31
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 19：20 次移开再移入不推进编号
+      期望: 1
+      实际: 631
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 19：换到点 4 再看不推进编号
+      期望: 1
+      实际: 639
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 19：下一件真实物品拿到的正是看之前的下一个编号
+      期望: 1
+      实际: 669
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 101：首次查看不推进编号
+      期望: 1
+      实际: 27
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 101：20 次移开再移入不推进编号
+      期望: 1
+      实际: 547
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 101：换到点 14 再看不推进编号
+      期望: 1
+      实际: 551
+  ✗ [QA-Enemy-Preview-UID · 首次看、20 次移开再移入、换点看，都不推进正式编号，局面与存档不变] 种子 101：下一件真实物品拿到的正是看之前的下一个编号
+      期望: 1
+      实际: 577
+  ✗ [QA-Enemy-Preview-UID · 无敌人的点、看不清的点浮窗同样不推进编号] 全图每个点看一遍不推进编号
+      期望: 1
+      实际: 108
+套件统计 /tmp/gepupre/godot_suite_stats.json
+  ✗ 168 字体：「奶 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：「酪 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：「俯 res://tools/field_kit/alchemy.gd」不在字集里 —— 重跑 python3 tools/font_charset.py 与 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「奶 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「酪 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+  ✗ 168 字体：正文字体缺「俯 res://tools/field_kit/alchemy.gd」—— 子集过期了，重跑 tools/subset_fonts.sh
+EXIT=1
+EXIT=1

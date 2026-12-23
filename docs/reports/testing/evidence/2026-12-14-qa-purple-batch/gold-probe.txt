@@ -1,0 +1,19 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+Proposal audit []
+forge_flame_berserker_twin_axes excluded 专属 forge injected listed []
+forge_flame_bonesteel_broadsword excluded 专属 forge injected listed []
+forge_flame_bonesteel_spear excluded 专属 forge injected listed []
+forge_flame_composite_bow excluded 专属 forge injected listed []
+forge_flame_execution_blade excluded 专属 forge injected listed []
+forge_flame_executioner_axe excluded 专属 forge injected listed []
+forge_flame_meteor_maul excluded 专属 forge injected listed []
+forge_frost_bloodoath_axe excluded 专属 forge injected listed []
+forge_frost_bonesteel_greatsword excluded 专属 forge injected listed []
+forge_frost_dragoon_lance excluded 专属 forge injected listed []
+forge_imperial_sword excluded 专属 forge injected listed []
+forge_thunder_bloodthirst_twin_blades excluded 专属 forge injected listed []
+forge_thunder_boneiron_club excluded 专属 forge injected listed []
+forge_thunder_horse_halberd excluded 专属 forge injected listed []
+forge_thunder_siege_spear excluded 专属 forge injected listed []
+Disk rule gold { "on": false, "gate": "extracted", "recipes": [] }

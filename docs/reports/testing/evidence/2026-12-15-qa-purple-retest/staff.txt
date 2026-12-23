@@ -1,0 +1,40 @@
+QA walk true
+QA stats drop {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 203
+QA drop staff [[130], [], [], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA save true true
+QA loaded true
+QA stats 0 {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 203
+QA 0 staff [[130], [], [], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA save true true
+QA loaded true
+QA stats 1 {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 203
+QA 1 staff [[130], [], [], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA put true
+QA stats picked {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 203
+QA picked staff [[], [], [130], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA save true true
+QA loaded true
+QA stats 2 {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 203
+QA 2 staff [[], [], [130], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA save true true
+QA loaded true
+QA stats 3 {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 203
+QA 3 staff [[], [], [130], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA walk extract 34 true
+QA stats exit {"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}} wallet 236
+QA exit staff [[], [], [130], []] mark grand_magus_staff source { "source": "loot", "def": "grand_magus_staff" } entitled false funds 250
+QA extracted true result ["bag_leather", "bag_long", "bag_small", "belt_potion", "clay_bowls", "crude_bow", "crystal_shards", "dried_herbs", "eel_cut", "fire_crystal_low", "grand_magus_staff", "hand_crossbow", "longsword", "prism_crystal", "round_shield", "styptic_dressing", "wooden_stick"] saved true
+QA meta 0 board+warehouse [[{"def":"grand_magus_staff","origin":[0,3],"rot":0,"seq":14,"state":{"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}},"uid":27}],[]] entitled true funds 436 run false runs 1
+QA replay { "duplicate": true }
+QA metasave true
+QA meta 1 board+warehouse [[{"def":"grand_magus_staff","origin":[0,3],"rot":0,"seq":14,"state":{"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}},"uid":27}],[]] entitled true funds 436 run false runs 1
+QA store { "moved": 25, "left": 0, "stuck": "", "stuck_names": [] }
+QA metasave true
+QA meta 2 board+warehouse [[],[{"def":"grand_magus_staff","origin":[9,3],"rot":0,"seq":23,"state":{"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}},"uid":27}]] entitled true funds 436 run false runs 1
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA metasave true
+QA meta 3 board+warehouse [[],[{"def":"grand_magus_staff","origin":[9,3],"rot":0,"seq":23,"state":{"affixes":{"rolls":[{"id":"room","value":2},{"id":"flat","value":1},{"id":"pct","value":5}],"slots":3,"src":"loot","v":1}},"uid":27}]] entitled true funds 436 run false runs 1
+QA metasave true
+QA price 600 ratio 0.5 proceeds 300
+QA sold 0 repeat -1 replay { "duplicate": true } balance 736 count 0 entitled true runs 1 saved true
+QA sold 1 repeat -1 replay { "duplicate": true } balance 736 count 0 entitled true runs 1 saved true

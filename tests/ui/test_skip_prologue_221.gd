@@ -68,7 +68,7 @@ static func frame_decline(t: TestCase, root: Window) -> void:
 	t.eq(flow.screen, GameFlow.Screen.META, "统一教程：跳过后回基地")
 	var ids: Array = flow.available_chapters().map(func(c): return String((c as ChapterDef).id))
 	ids.sort()
-	t.eq(ids, ["clockwork_hourglass", "free_mode"], "能选的恰是自由模式与机关沙漏")
+	t.eq(ids, ["free_mode"], "P01：跳过序章只开魔法废墟")
 	var back := MetaSave.read(flow.items, Support.paths(PREFIX)["meta"], flow.meta_rules, flow.tech_defs)
 	t.not_null(back, "局外存了盘")
 	if back != null:

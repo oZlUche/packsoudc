@@ -124,7 +124,9 @@ var _variant_tiles: Array[CodexTile] = []
 var _codex_tip: HoverTip = null
 ## 091：成就页的筛选（"all" / "done" / "todo"）、列表与现在列着的行
 var _ach_filter: String = "all"
-## 265：图鉴「全部 / 收藏」
+## 图鉴「全部 / 收藏 / 核心见闻」
+var _journal_page: Control
+var _item_page: Control
 var _codex_filter: String = "all"
 var _codex_filter_btns: Dictionary = {}
 var _ach_filter_btns: Dictionary = {}
@@ -286,6 +288,7 @@ func open(payload: Dictionary) -> void:
 	_expedition = ExpeditionBoard.new()
 	board_col.add_child(_expedition)
 	_expedition.setup(flow)
+	_expedition.supply_requested.connect(open_carry_supply)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
 	_new_run_btn = _expedition.start_btn
 	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
@@ -311,6 +314,10 @@ func open(payload: Dictionary) -> void:
 	_wh_tools = WarehouseTools.new()     # 264 §六：筛选牌那一列；268：下面【快速出售】
 	_wh.add_rack_tools(_wh_tools)
 	_wh_tools.setup(flow, _shelf)
+	_old_pack = OldPackClaim.new()     # P06-2A：包架免费领旅人的旧背包（挂在筛选牌那一组最下面；试验开关关着不露，268 的中列不变）
+	_wh_tools.add_child(_old_pack)
+	_old_pack.setup(flow)
+	_old_pack.claim_asked.connect(show_old_pack)
 	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
 	_sell_strip.setup(flow, _shelf, say)
 	_sell_strip.visible = false
@@ -537,8 +544,72 @@ func expedition_board() -> ExpeditionBoard:
 	return _expedition
 
 
+#region P06-2A 领取旅人的旧背包
+var _old_pack: OldPackClaim = null
+var _old_pack_page: Control = null
+const OLD_PACK_PAD := Vector2i(36, 22)
+const OLD_PACK_W := 540.0
+
+
+func old_pack_claim() -> OldPackClaim:
+	return _old_pack
+
+
+## 确认页：说明每档一只、只返还包体；【领取】【先不领】。关着时不开
+func show_old_pack() -> void:
+	if _old_pack_page != null or flow.old_pack_why() != "":
+		return
+	var def := flow.items.get_def(P06BagAccess.OLD_PACK)
+	var sheet := _shade(0.72, true)
+	sheet.name = "OldPackConfirm"
+	sheet.z_index = 10
+	var panel := _modal_panel(Names.of(def), 28)
+	sheet.get_child(0).add_child(panel)
+	var col := _vbox(16)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, OLD_PACK_PAD.x, OLD_PACK_PAD.y, OLD_PACK_PAD.x, OLD_PACK_PAD.y)
+	paper.name = "OldPackBody"
+	col.add_child(paper)
+	paper.add_child(UiTheme.rich_block(OLD_PACK_W, 16, UiText.t("old_pack.body") % Names.of(def)))
+	var keys := _hbox(24)
+	keys.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(keys)
+	var yes := ScrollKey.primary(UiText.t("old_pack.yes"), confirm_old_pack)
+	yes.name = "OldPackYes"
+	keys.add_child(yes)
+	var no := ScrollKey.make(UiText.t("old_pack.no"), close_old_pack)
+	no.name = "OldPackNo"
+	keys.add_child(no)
+	_old_pack_page = sheet
+
+
+func old_pack_open() -> bool:
+	return _old_pack_page != null
+
+
+## 领：成了说一句放上包架；不成说原因（资格保留）
+func confirm_old_pack() -> String:
+	close_old_pack()
+	var why := flow.claim_old_pack()
+	if why == "":
+		say(UiText.t("old_pack.done") % Names.of(flow.items.get_def(P06BagAccess.OLD_PACK)))
+	else:
+		say(OldPackClaim.reason_text(why))
+	if _old_pack != null:
+		_old_pack.refresh()
+	return why
+
+
+func close_old_pack() -> void:
+	if _old_pack_page != null:
+		_old_pack_page.queue_free()
+		_old_pack_page = null
+#endregion
+
+
 #region 统一教程 D（方案 §8.2）：跳过剩余教程的确认页 —— 列出要补的金币和道具、去向「基地」；取消什么也不动
 var _skip: Control = null
+
 
 
 func show_skip_tutorial() -> void:
@@ -571,6 +642,7 @@ func _rebuild_home() -> void:
 	_expedition.queue_free()
 	_expedition = board
 	_expedition.setup(flow)
+	_expedition.supply_requested.connect(open_carry_supply)
 	_expedition.skip_asked.connect(show_skip_tutorial)
 	_new_run_btn = _expedition.start_btn
 
@@ -1183,6 +1255,8 @@ func middle_width(p_screen: Vector2) -> float:
 func initial_tab(payload: Dictionary) -> String:
 	if payload.has("result") and flow.meta.has_pending_board():
 		return "warehouse"
+	if not flow.meta.process_pending.is_empty():
+		return "smithy"     # P05-4：上次刷新付了费还没选 —— 回基地直接到铁匠铺刷新页签接着选
 	if _commissions != null and Commissions.FACILITIES.any(func(fac: StringName) -> bool: return not flow.facility_open(fac)):
 		_commissions.show_sub("story")
 		return "commissions"
@@ -1428,8 +1502,34 @@ func _build_market(root: Control) -> Control:
 	_market = MarketPanelScript.new()
 	_market.setup(flow, font)
 	_market.changed.connect(_refresh)
+	_market.nursery_requested.connect(open_nursery_plot)
+	_market.expedition_requested.connect(_return_from_carry_supply)
 	root.add_child(_market)
 	return _market
+
+
+## Q119：从集市心愿的来源地块进入原后勤苗圃页，并选中对应地块。
+func open_nursery_plot(plot: int) -> void:
+	show_tab("nursery")
+	var panel: Object = nursery_panel() as Object
+	if panel != null:
+		panel.call("show_plot", plot)
+
+
+## Q119：从出征页直接打开集市本次补给清单。
+func open_carry_supply() -> void:
+	if _expedition == null or not _expedition.can_offer_carry_supply():
+		return
+	show_tab("market")
+	if _market != null:
+		_market.open_carry_supply()
+
+
+## Q119：从本次补给返回后切换回出征页，并按最新状态重建入口。
+func _return_from_carry_supply() -> void:
+	show_tab("expedition")
+	if _expedition != null:
+		_expedition.refresh_supply_entry()
 
 
 func _build_smithy(root: Control) -> Control:
@@ -1734,7 +1834,23 @@ func _build_codex(root: Control) -> Control:
 		b.toggle_mode = true
 		_codex_filter_btns[key] = b
 		head.add_child(b)
-	var scroll := UiTheme.vscroll()     # 139：按宽度定列数，不横向滚
+	var title := UiText.pick({"zh":"核心见闻", "en":"Core encounters"})
+	var journal := UiTheme.make_stone_button(title, show_codex_filter.bind("cores"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	journal.toggle_mode = true
+	head.add_child(journal)
+	_codex_filter_btns["cores"] = journal
+	var view := preload("res://ui/widgets/core_journal.gd").new()
+	view.setup(flow)
+	if flow.meta.library_learned:
+		var knowledge := Label.new()
+		knowledge.name = "LibraryKnowledge"
+		knowledge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		knowledge.text = preload("res://ui/game/inverted_library_view.gd").journal()
+		view.get_child(0).add_child(knowledge)
+	_journal_page = view
+	page_.add_child(view)
+	var scroll := UiTheme.vscroll()
+	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
 	page_.add_child(scroll)
 	var inner := _vbox(10)
@@ -1762,6 +1878,8 @@ func show_codex_filter(key: String) -> void:
 	_fill_shelf("codex")
 	if not _codex_filter_btns.has(key):
 		key = "all"
+	_journal_page.visible = key == "cores"
+	_item_page.visible = key != "cores"
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
@@ -2268,8 +2386,7 @@ func escape() -> bool:
 		close_system_encyclopedia()
 		return true
 	if _sys_settings != null:
-		close_system_settings()
-		return true
+		return _sys_settings.escape()
 	if _sys_menu != null:
 		toggle_system_menu()
 		return true
@@ -2425,6 +2542,8 @@ func _on_meta_changed() -> void:
 
 func _refresh() -> void:
 	_refresh_shelf_labels()
+	if _expedition != null:
+		_expedition.refresh_supply_entry()
 	_fit_wh_cloth()
 	# 090：带回来的没清不再拦，只提示（开局屏里到地上，出发就没了）
 	if _tab_btns.has("warehouse"):

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_l0015"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_y6x7v"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_3mlbm"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_wp6vq"]
+
+[resource]
+script = ExtResource("4_wp6vq")
+id = &"card_astrologer_echo"
+display_name = "余晖"
+display_names = {
+"en": "Afterglow"
+}
+tags = Array[StringName]([&"card_astrologer_echo"])

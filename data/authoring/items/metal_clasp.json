@@ -1,0 +1,21 @@
+{
+  "id": "metal_clasp",
+  "display_name": "金属扣件",
+  "display_names": {
+    "en": "Metal Clasp"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "material": "metal",
+  "weight": 1,
+  "value": 1,
+  "tags": [
+    "component",
+    "no_random_source"
+  ]
+}

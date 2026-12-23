@@ -1,0 +1,25 @@
+case	exit	summary
+success	0	tool_exit=0 verdict=完成 run_errors=0
+failure	1	tool_exit=1 verdict=进程退出 1；内容：工具判不通过 run_errors=0
+success_no_exit_line	0	tool_exit=unknown verdict=完成 run_errors=0
+failure_no_exit_line	1	tool_exit=unknown verdict=工具判不通过 run_errors=0
+first_7_lines	5	tool_exit=unknown verdict=没有结论行（截断、崩溃或超时） run_errors=0
+cut_at_colon	5	tool_exit=unknown verdict=成功行不完整（冒号后没有路径） run_errors=0
+colon_then_newline	5	tool_exit=unknown verdict=成功行不完整（冒号后没有路径） run_errors=0
+blank_path	5	tool_exit=unknown verdict=成功行不完整（冒号后没有路径） run_errors=0
+cut_mid_path	5	tool_exit=unknown verdict=成功行不完整（截在半行，没有换行） run_errors=0
+live_half_line_marked	5	tool_exit=0 verdict=成功行不完整（截在半行，没有换行） run_errors=0
+empty_file	4	tool_exit=unknown verdict=日志读不到 run_errors=?
+path_is_directory	4	tool_exit=unknown verdict=日志读不到 run_errors=?
+recorded_exit_124	124	tool_exit=124 verdict=进程退出 124；内容：完成 run_errors=0
+two_exit_codes	6	tool_exit=unknown verdict=结论冲突（结论行 1 条，进程码 0 1） run_errors=0
+joined_old_success_then_failure	6	tool_exit=unknown verdict=结论冲突（结论行 2 条，进程码 无） run_errors=0
+joined_old_failure_then_success	6	tool_exit=unknown verdict=结论冲突（结论行 2 条，进程码 无） run_errors=0
+joined_live_success_then_failure	6	tool_exit=unknown verdict=结论冲突（结论行 2 条，进程码 0 1） run_errors=0
+joined_success_twice	6	tool_exit=unknown verdict=结论冲突（结论行 2 条，进程码 无） run_errors=0
+missing_file	4	tool_exit=unknown verdict=日志读不到 run_errors=?
+draw_errors:noskip_zh_small.log	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=4
+draw_errors:run_zh_small.log	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=3
+draw_errors:run_zh_medium.log	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=2
+draw_errors:run_en_large.log	3	tool_exit=unknown verdict=运行中有 ERROR run_errors=2
+draw_errors:bad.log	2	tool_exit=unknown verdict=证据写不出去 run_errors=1

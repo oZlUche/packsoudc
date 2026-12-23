@@ -17,7 +17,7 @@ static func run_layout(t: TestCase) -> void:
 	t.begin("150 / 166 · 布局：默认是顶端栏三个槽；字典往返一致；坏 id / 锚点 / 档位 / 偏移 / 重复都报；文件存取与重置")
 	var d := HudLayout.default_for("map")
 	t.eq(d.entries.size(), HudWidgets.KINDS.size(), "默认布局把每一种都摆上了")
-	t.eq(HudLayout.VERSION, 9, "11-27：布局版本 9（buff 与委托合进左上石板；旧的回默认）")
+	t.eq(HudLayout.VERSION, 10, "473：布局版本 10（栏左槽按生存 | 财物排；旧的回默认）")
 	t.eq(String(d.entry_of(&"hud_bar")["anchor"]), "top", "顶端栏横在顶上")
 	t.eq(String(d.entry_of(&"countdown")["anchor"]), "bar_center", "倒计时在栏中间")
 	t.eq(String(d.entry_of(&"countdown")["tier"]), "large", "倒计时是大档")
@@ -40,10 +40,10 @@ static func run_layout(t: TestCase) -> void:
 	for e in d.entries:
 		if String(e["anchor"]) == "bar_right":
 			right_ids.append(StringName(e["id"]))
-	t.eq(right_ids, [&"reopen_button", &"skills", &"dev_drawer"] as Array[StringName], "栏右槽：放大镜、技能、调试台箭头（235：背包并进栏的右头）")
+	t.eq(right_ids, [&"replays_button", &"skills", &"dev_drawer"] as Array[StringName], "栏右槽：本局回放（472：放大镜删了）、技能、调试台箭头（235：背包并进栏的右头）")
 	# 166 补充一：主动技能对玩家藏着 —— 技能按钮的条目在（摆读数右键放得出来），默认不显示；其余右槽照常
 	t.eq(bool(d.entry_of(&"skills")["visible"]), not RunSkills.ACTIVE_HIDDEN, "技能按钮默认%s（ACTIVE_HIDDEN = %s）" % ["藏着" if RunSkills.ACTIVE_HIDDEN else "显示", RunSkills.ACTIVE_HIDDEN])
-	for id in [&"reopen_button", &"dev_drawer"]:
+	for id in [&"replays_button", &"dev_drawer"]:
 		t.check(bool(d.entry_of(id)["visible"]), "%s 默认显示" % id)
 	t.eq(String(d.entry_of(&"legend")["anchor"]), "bottom_left", "图例在左下角")
 	t.check(int(d.entry_of(&"routes")["line"]) < int(d.entry_of(&"legend")["line"]), "路线在图例上面")
@@ -69,10 +69,10 @@ static func run_layout(t: TestCase) -> void:
 		{"id": "commissions", "anchor": "top_left", "offset": [16, 16]}]}, gone)
 	t.check(kept != null and gone.is_empty(), "旧布局带着删掉的读数：读得进来、不报错（%s）" % "；".join(gone))
 	if kept != null:
-		t.eq(kept.entries.size(), 6, "删掉的四件不进布局（旧布局里没有的状态石板、饱腹读数、等级格、经验值条、星辰补上，所以是六件）")
+		t.eq(kept.entries.size(), 7, "删掉的四件不进布局（旧布局里没有的状态石板、饱腹读数、等级格、经验值条、星辰、本局回放补上，所以是七件）")
 		t.check(not kept.entry_of(&"status_slate").is_empty(), "11-27：状态石板自动补进旧布局")
 		t.eq(String(kept.entry_of(&"wallet").get("anchor", "")), "left", "别的摆法照用")
-	var old := HudLayout.from_dict({"widgets": [{"id": "wallet", "anchor": "left"}, {"id": "reopen_button", "anchor": "bar_right"}]})
+	var old := HudLayout.from_dict({"widgets": [{"id": "wallet", "anchor": "left"}, {"id": "replays_button", "anchor": "bar_right"}]})
 	t.not_null(old, "栏槽锚点认得")
 	if old != null:
 		t.check(not bool(old.entry_of(&"wallet")["debug_only"]), "文件里没写 debug_only：按默认（货币不是）")
@@ -177,6 +177,21 @@ static func frame_host(t: TestCase, root: Window) -> void:
 	# 补 4：画成心 —— 上限几点几颗、前「当前」颗红；上限变了颗数跟着变；一行放不下折行；大档大心
 	t.eq(vit.call("hearts"), Vector2i(run.vitality.maximum, run.vitality.current), "心：%s 颗，红 %s 颗" % [run.vitality.maximum, run.vitality.current])
 	var max0 := run.vitality.maximum
+	var fixed := vit.size
+	var wallet_x := host.widget(&"wallet").position.x
+	for n in [1, 4, 5, 6, 7, 12, 13, 24, 100, 6]:
+		run.vitality.set_max(n)
+		host.arrange()
+		t.eq(vit.size, fixed, "%d 点：体力区固定" % n)
+		t.eq(host.widget(&"wallet").position.x, wallet_x, "%d 点：货币不移动" % n)
+		var expected := Vector2i.ONE if n > 12 else Vector2i(mini(n, 6), 2 if n > 6 else 1)
+		t.eq(vit.call("grid"), expected, "%d 点：顶栏心排版" % n)
+		var target: Rect2 = vit.call("heart_rect", n - 1)
+		t.check(vit.get_global_rect().encloses(target), "%d 点：末颗心在框内" % n)
+		if n > 12:
+			t.eq(target, vit.call("heart_rect", 0), "数字模式共用动画落点")
+	# 离开顶栏后仍可切档和自由换行。
+	vit.set_in_bar(false)
 	run.vitality.set_max(11)
 	t.eq(vit.call("hearts").x, 11, "上限变成 11：11 颗")
 	t.eq(vit.call("grid"), Vector2i(10, 2), "十一颗：折成两行")
@@ -204,7 +219,7 @@ static func frame_host(t: TestCase, root: Window) -> void:
 	vit.refresh()
 	t.eq(vit.call("grid").y, 1, "回到 %d 颗：一行" % max0)
 	# 屏幕的部件：没有屏幕（这里）就空着、藏着，不报错
-	for id in [&"reopen_button", &"routes"]:
+	for id in [&"replays_button", &"routes"]:
 		t.check(host.widget(id) != null and not host.widget(id).visible, "%s：没有屏幕给部件，藏着" % id)
 	var no_belt := HudWidgets.create(&"belt")
 	root.add_child(no_belt)
@@ -340,11 +355,11 @@ static func frame_map_screen(t: TestCase, root: Window) -> void:
 ## 日志、地上件数、提示行在调试台里（调试模式关了也照写）；暂停菜单没有「存档并回主菜单」
 static func _map_parts(t: TestCase, map: Control, host: HudHost, flow: GameFlow, run: RunState) -> void:
 	host.arrange()
-	for id in [&"dev_drawer", &"reopen_button"]:
+	for id in [&"dev_drawer", &"replays_button"]:
 		var w := host.widget(id) as HudPartWidget
 		t.check(w != null and w.part == map.hud_part(id) and w.part.get_parent() == w, "%s：部件装进了组件" % id)
 		t.check(w.position.y + w.size.y <= host.bar_height(), "%s 在顶端栏里" % id)
-	t.check(map.hud_part(&"reopen_button") is IconButton and map.hud_part(&"bag_button") == null, "放大镜是图标按钮；235：背包不再是部件（栏的右头）")
+	t.check(map.hud_part(&"replays_button") is IconButton and map.hud_part(&"reopen_button") == null and map.hud_part(&"bag_button") == null, "本局回放是图标按钮；472：放大镜删了；235：背包不再是部件（栏的右头）")
 	# 166 补充一：技能按钮默认藏着；摆读数时右键放出来，有主动技能的角色就画出按钮（验技能用）
 	var sk := host.widget(&"skills")
 	if sk != null and RunSkills.ACTIVE_HIDDEN:
@@ -414,7 +429,7 @@ static func _map_parts(t: TestCase, map: Control, host: HudHost, flow: GameFlow,
 	flow.settings.debug_mode = false
 	map.apply_debug_mode()
 	map._note("关着时写的一行")
-	t.check(host.widget(&"reopen_button") != null, "别的组件照旧")
+	t.check(host.widget(&"replays_button") != null, "别的组件照旧")
 	flow.settings.debug_mode = true
 	map.apply_debug_mode()
 	var said := log_.get_parsed_text()

@@ -77,6 +77,10 @@ const SHARED := &"shared"
 @export var tutorial_items_carried: bool = false
 ## 教程的先后（085；统一教程起结算后一律回基地，不再直接开它）。空 = 最后一段
 @export var next_chapter: StringName = &""
+## 正式主图链。空值保留教程、切片和支线自己的入口。
+@export var main_role: StringName = &"" # entry / stage
+@export var main_successor: StringName = &""
+
 ## 开局能不能从仓库带东西进来（序章不能：教程从空包开始）
 @export var allow_carry_in: bool = true
 ## 切片 v6.14 B02：这一章能挑的预设套（loadout id，按列的顺序）。空 = 照旧（全部能列的，见 [method GameFlow.presets]）；
@@ -116,6 +120,9 @@ const SHARED := &"shared"
 @export var step_limit: int = 0
 ## 倒计时过半时关掉一个撤离点（离出生点最近的免费撤离点；地图上标着「倒计时剩 n 时关闭」）。要有 step_limit 才生效
 @export var closing_extract: bool = true
+## P04 构筑小样（docs/collaboration/P04.md）：这一章的新局在普通搜索和正常战利品里给新实物生成永久词条（[ItemAffixes]）、
+## 发「大地守护」临时层（[TempLayers]）。开局时记进 [member RunState.build_sample]，旧局按旧路径
+@export var build_sample: bool = false
 ## 154：宝箱屏的皮肤 id（`data/chest_skins/`）：背景、宝箱的纹路与材质跟着地图走
 @export var chest_skin: StringName = &"ruins"
 ## 作者定：地图屏的手绘底图 id（`assets/maps/<id>.png`，[MapSkin]）—— 每章一种风格；没这张图照旧石板底

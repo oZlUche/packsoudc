@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bstgmok6qqjpw"
+
+[deps]
+
+files=["res://docs/reports/testing/2026-12-21-q115-hits.秒.translation", "res://docs/reports/testing/2026-12-21-q115-hits.来源UID.translation", "res://docs/reports/testing/2026-12-21-q115-hits.原值.translation", "res://docs/reports/testing/2026-12-21-q115-hits.摆向调整.translation", "res://docs/reports/testing/2026-12-21-q115-hits.格挡.translation", "res://docs/reports/testing/2026-12-21-q115-hits.吸收.translation", "res://docs/reports/testing/2026-12-21-q115-hits.实伤.translation"]
+
+source_file="res://docs/reports/testing/2026-12-21-q115-hits.csv"
+dest_files=["res://docs/reports/testing/2026-12-21-q115-hits.秒.translation", "res://docs/reports/testing/2026-12-21-q115-hits.来源UID.translation", "res://docs/reports/testing/2026-12-21-q115-hits.原值.translation", "res://docs/reports/testing/2026-12-21-q115-hits.摆向调整.translation", "res://docs/reports/testing/2026-12-21-q115-hits.格挡.translation", "res://docs/reports/testing/2026-12-21-q115-hits.吸收.translation", "res://docs/reports/testing/2026-12-21-q115-hits.实伤.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

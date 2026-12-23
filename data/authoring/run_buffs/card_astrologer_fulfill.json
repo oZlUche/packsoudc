@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_fulfill",
+  "display_name": "应验",
+  "display_names": {
+    "en": "Fulfillment"
+  },
+  "tags": [
+    "card_astrologer_fulfill"
+  ]
+}

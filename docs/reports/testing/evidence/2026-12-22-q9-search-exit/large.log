@@ -1,0 +1,23 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「q9_search_exit」的套件：1 个
+Q9 scan begin scale=large max_seeds=900 scan_budget_ms=60000
+Q9 seed=1 rejected=exits_less_2
+Q9 seed=2 rejected=exits_less_2
+Q9 seed=3 rejected=exits_less_2
+Q9 seed=50 rejected=exits_less_2
+Q9 seed=100 rejected=exits_less_2
+Q9 seed=150 rejected=exits_less_2
+Q9 scan budget reached elapsed_ms=60779 next_seed=189
+Q9 filter stats={ "seeds_checked": 188, "base_candidates": 0, "formal_attempts": 0, "calib_ok": 0, "calib_fail": 0, "control_ok": 0, "control_fail": 0, "second_ok": 0, "second_fail": 0, "violations": 0, "exits_less_2": 188, "elapsed_ms": 60779 } stopped=false
+Q9 unresolved first_divergence=正常生成范围内没有形成可复验的正式对照
+最慢套件（仅计方法执行时间）
+  60805.5 ms  0 项  res://tests/ui/test_q9_search_exit.gd
+跳过 0，未覆盖 2
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] Q9 未形成可复验对照，停止于未验证：正常生成范围内没有形成可复验的正式对照
+  未覆盖 [Q9 再搜一回会不会错过出口（正式准备页起局、存退对照、关闭出口负向与替代撤离）] 本次没有执行任何断言
+
+======================================================
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+------------------------------------------------------
+======================================================

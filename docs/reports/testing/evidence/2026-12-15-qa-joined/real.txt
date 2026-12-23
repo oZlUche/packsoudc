@@ -1,0 +1,7 @@
+QA natural 10 2 { "v": 1, "src": "search", "slots": 2, "rolls": [{ "id": "flat", "value": 1 }, { "id": "room", "value": 2 }] }
+QA first 4 22 true
+QA refresh 7 "" keep ""
+QA transfer 15 ""
+QA reload [960, 980, 2, 1, false] { "v": 1, "src": "search", "slots": 2, "rolls": [{ "id": "flat", "value": 1 }, { "id": "edge", "value": 1, "src": "process" }], "lock": 1.0 }
+QA carried 7 { "source": "warehouse", "def": "kite_shield", "source_uid": 7 } { "v": 1, "src": "search", "slots": 2, "rolls": [{ "id": "flat", "value": 1 }, { "id": "edge", "value": 1, "src": "process" }], "lock": 1.0 } free 2 block 110000
+QA fight 2 won 1 kept true failures []

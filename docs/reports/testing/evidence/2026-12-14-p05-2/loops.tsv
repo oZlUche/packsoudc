@@ -1,0 +1,71 @@
+recipe	output	buyable	buy_cost	hand_buy	funds	sell	L1_funds	L1_verdict	loss	L2_dust	L2_funds	L3_funds	L3_dust	L4_funds	L4_dust	L4_verdict	note
+forge_flame_berserker_twin_axes	flame_berserker_twin_axes	否			300	400			0.40			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_berserker_twin_axes	flame_berserker_twin_axes	否			300	400			0.25			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_bonesteel_broadsword	flame_bonesteel_broadsword	否			300	400			0.40			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_bonesteel_broadsword	flame_bonesteel_broadsword	否			300	400			0.25			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_bonesteel_spear	flame_bonesteel_spear	否			300	500			0.40			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_bonesteel_spear	flame_bonesteel_spear	否			300	500			0.25			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_composite_bow	flame_composite_bow	否			300	600			0.40			300	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_composite_bow	flame_composite_bow	否			300	600			0.25			300	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_execution_blade	flame_execution_blade	否			750	900			0.40			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_execution_blade	flame_execution_blade	否			750	900			0.25			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_executioner_axe	flame_executioner_axe	否			750	900			0.40			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_executioner_axe	flame_executioner_axe	否			750	900			0.25			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_meteor_maul	flame_meteor_maul	否			750	900			0.40			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_flame_meteor_maul	flame_meteor_maul	否			750	900			0.25			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_frost_bloodoath_axe	frost_bloodoath_axe	否			300	400			0.40			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_frost_bloodoath_axe	frost_bloodoath_axe	否			300	400			0.25			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_frost_bonesteel_greatsword	frost_bonesteel_greatsword	否			750	900			0.40			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_frost_bonesteel_greatsword	frost_bonesteel_greatsword	否			750	900			0.25			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_frost_dragoon_lance	frost_dragoon_lance	否			300	500			0.40			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_frost_dragoon_lance	frost_dragoon_lance	否			300	500			0.25			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_imperial_sword	imperial_sword	否			300	600			0.40								买不到 metal>=4（只能探索）尘补不了的行买不到；
+forge_imperial_sword	imperial_sword	否			300	600			0.25								买不到 metal>=4（只能探索）尘补不了的行买不到；
+forge_thunder_bloodthirst_twin_blades	thunder_bloodthirst_twin_blades	否			300	400			0.40			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_bloodthirst_twin_blades	thunder_bloodthirst_twin_blades	否			300	400			0.25			100	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_boneiron_club	thunder_boneiron_club	否			750	900			0.40			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_boneiron_club	thunder_boneiron_club	否			750	900			0.25			150	-270	-750	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_horse_halberd	thunder_horse_halberd	否			300	500			0.40			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_horse_halberd	thunder_horse_halberd	否			300	500			0.25			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_siege_spear	thunder_siege_spear	否			300	500			0.40			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+forge_thunder_siege_spear	thunder_siege_spear	否			300	500			0.25			200	-270	-300	30	一增一减	买不到 gem>=3（只能探索）
+smith_bloodletter	bloodletter	是	102	102	90	75	-117	亏或持平	0.40	90	-192	-15	-102	-90	-12	亏或持平	
+smith_bloodletter	bloodletter	是	102	102	90	75	-117	亏或持平	0.25	112	-192	-15	-102	-90	10	一增一减	
+smith_cleaver	cleaver	是	48	48	30	18	-60	亏或持平	0.40	21	-78	-12	-48	-30	-27	亏或持平	
+smith_cleaver	cleaver	是	48	48	30	18	-60	亏或持平	0.25	27	-78	-12	-48	-30	-21	亏或持平	
+smith_copper_ingot	copper_ingot	是	10	10	10	12	-8	亏或持平	0.40	10	-20	2	-10	-10	0	亏或持平	
+smith_copper_ingot	copper_ingot	是	10	10	10	12	-8	亏或持平	0.25	10	-20	2	-10	-10	0	亏或持平	
+smith_festering_blade	festering_blade	是	102	102	150	150	-102	亏或持平	0.40	150	-252	0	-102	-150	48	一增一减	
+smith_festering_blade	festering_blade	是	102	102	150	150	-102	亏或持平	0.25	150	-252	0	-102	-150	48	一增一减	
+smith_grand_magus_staff	grand_magus_staff	否			400	300			0.40			-100	-570	-400	-210	亏或持平	买不到 mithril_ingot（只能探索）
+smith_grand_magus_staff	grand_magus_staff	否			400	300			0.25			-100	-570	-400	-120	亏或持平	买不到 mithril_ingot（只能探索）
+smith_leather_armor	leather_armor	是	72	72	40	36	-76	亏或持平	0.40	43	-112	-4	-72	-40	-29	亏或持平	
+smith_leather_armor	leather_armor	是	72	72	40	36	-76	亏或持平	0.25	54	-112	-4	-72	-40	-18	亏或持平	
+smith_longbow	longbow	是	185	185	60	90	-155	亏或持平	0.40	108	-245	30	-185	-60	-77	亏或持平	
+smith_longbow	longbow	是	185	185	60	90	-155	亏或持平	0.25	135	-245	30	-185	-60	-50	亏或持平	
+smith_longsword	longsword	是	84	84	60	24	-120	亏或持平	0.40	28	-144	-36	-84	-60	-56	亏或持平	
+smith_longsword	longsword	是	84	84	60	24	-120	亏或持平	0.25	36	-144	-36	-84	-60	-48	亏或持平	
+smith_mage_staff	mage_staff	是	94	94	90	45	-139	亏或持平	0.40	54	-184	-45	-94	-90	-40	亏或持平	
+smith_mage_staff	mage_staff	是	94	94	90	45	-139	亏或持平	0.25	67	-184	-45	-94	-90	-27	亏或持平	
+smith_magic_staff	magic_staff	是	20	20	30	18	-32	亏或持平	0.40	20	-50	-12	-20	-30	0	亏或持平	
+smith_magic_staff	magic_staff	是	20	20	30	18	-32	亏或持平	0.25	20	-50	-12	-20	-30	0	亏或持平	
+smith_magus_staff	magus_staff	否			200	112			0.40			-88	-270	-200	-135	亏或持平	买不到 mithril_ingot（只能探索）
+smith_magus_staff	magus_staff	否			200	112			0.25			-88	-270	-200	-102	亏或持平	买不到 mithril_ingot（只能探索）
+smith_mithril_ingot	mithril_ingot	是	180	180	150	75	-255	亏或持平	0.40	90	-330	-75	-180	-150	-90	亏或持平	
+smith_mithril_ingot	mithril_ingot	是	180	180	150	75	-255	亏或持平	0.25	112	-330	-75	-180	-150	-68	亏或持平	
+smith_mithril_sword	mithril_sword	否			200	225			0.40			25	-384	-200	-114	亏或持平	买不到 mithril_ingot（只能探索）
+smith_mithril_sword	mithril_sword	否			200	225			0.25			25	-384	-200	-47	亏或持平	买不到 mithril_ingot（只能探索）
+smith_pendulum_blade	pendulum_blade	是	120	120	100	45	-175	亏或持平	0.40	54	-220	-55	-120	-100	-66	亏或持平	
+smith_pendulum_blade	pendulum_blade	是	120	120	100	45	-175	亏或持平	0.25	67	-220	-55	-120	-100	-53	亏或持平	
+smith_plate_cuirass	plate_cuirass	是	174	174	120	20	-274	亏或持平	0.40	24	-294	-100	-174	-120	-150	亏或持平	
+smith_plate_cuirass	plate_cuirass	是	174	174	120	20	-274	亏或持平	0.25	30	-294	-100	-174	-120	-144	亏或持平	
+smith_round_shield	round_shield	是	48	48	40	24	-64	亏或持平	0.40	28	-88	-16	-48	-40	-20	亏或持平	
+smith_round_shield	round_shield	是	48	48	40	24	-64	亏或持平	0.25	36	-88	-16	-48	-40	-12	亏或持平	
+smith_shortbow	shortbow	是	65	65	30	30	-65	亏或持平	0.40	36	-95	0	-65	-30	-29	亏或持平	
+smith_shortbow	shortbow	是	65	65	30	30	-65	亏或持平	0.25	45	-95	0	-65	-30	-20	亏或持平	
+smith_shortsword	shortsword	是	108	108	40	7	-141	亏或持平	0.40	9	-148	-33	-108	-40	-99	亏或持平	
+smith_shortsword	shortsword	是	108	108	40	7	-141	亏或持平	0.25	11	-148	-33	-108	-40	-97	亏或持平	
+smith_silver_ingot	silver_ingot	是	60	60	20	30	-50	亏或持平	0.40	36	-80	10	-60	-20	-24	亏或持平	
+smith_silver_ingot	silver_ingot	是	60	60	20	30	-50	亏或持平	0.25	45	-80	10	-60	-20	-15	亏或持平	
+smith_warhammer	warhammer	是	63	63	50	15	-98	亏或持平	0.40	18	-113	-35	-63	-50	-45	亏或持平	
+smith_warhammer	warhammer	是	63	63	50	15	-98	亏或持平	0.25	22	-113	-35	-63	-50	-41	亏或持平	

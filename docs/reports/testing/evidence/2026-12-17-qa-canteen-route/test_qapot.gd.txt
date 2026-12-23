@@ -1,0 +1,53 @@
+extends RefCounted
+const H=preload("res://tests/run/test_mod_07_camp.gd")
+const P=preload("res://ui/game/canteen_panel.gd")
+static func frame_check(t:TestCase,root:Window):
+	t.begin("panel")
+	var c=TestSupport.load_content("free_mode")
+	for mode in [0,1,2,3]:
+		var off=mode<2
+		var f=H._flow(c,"qp",{})
+		H.C355._open(f)
+		var a=f.meta.canteen
+		var bean=H.A2._new(f,&"black_bean")
+		var meat=H.A2._new(f,&"bear_paw")
+		t.check(a.pot.try_add(bean,true) and a.store.try_add(meat,true),"items")
+		var i=f.canteen_save_menu("A")
+		t.check(i>=0,"menu")
+		var drag=DragLayer.new()
+		var panel=P.new()
+		root.add_child(panel)
+		root.add_child(drag)
+		panel.setup(f,drag,ThemeDB.fallback_font)
+		panel.size=Vector2(1200,800)
+		drag._on_grab_requested(panel.pot_view,bean.uid,Vector2.ONE*18)
+		t.check(drag.is_dragging(),"grab for cancel")
+		drag.cancel()
+		t.check(is_same(a.pot.get_item(bean.uid),bean),"cancel")
+		if off:f.module_switches={H.K.CANTEEN_COOK:false}
+		t.eq(f.canteen_open(),not off,"gate")
+		var file=FileAccess.get_file_as_string(f.meta_path)
+		if off:
+			print("calls ",[panel.save_menu("B"),panel.load_menu(i),panel.rename_menu(i,"C"),panel.delete_menu(i),panel.eat(),f.canteen_save_menu("D"),f.canteen_load_menu(i),f.canteen_rename_menu(i,"E"),f.canteen_delete_menu(i)])
+			t.eq(FileAccess.get_file_as_string(f.meta_path),file,"menus unchanged")
+		if mode%2==0:
+			var pot=panel.pot_view
+			var store=panel.store_view
+			var at=Vector2.ONE*18
+			drag._on_grab_requested(pot,bean.uid,at)
+			var held=drag.is_dragging()
+			var dropped=drag.drop_at(store.global_position+Vector2(3,3)*store.cell_px+at) if held else false
+			if drag.is_dragging():drag.cancel()
+			print("off=",off," held=",held," dropped=",dropped," stored=",a.store.get_item(bean.uid)!=null," disk=",file!=FileAccess.get_file_as_string(f.meta_path))
+			t.eq(a.store.get_item(bean.uid)!=null,not off,"drag gate")
+		else:
+			var result=panel.roast()
+			print("off=",off," roast=",result," raw=",a.store.get_item(meat.uid)!=null," disk=",file!=FileAccess.get_file_as_string(f.meta_path))
+			t.eq(result.is_empty(),off,"roast gate")
+		var disk=MetaSave.read(f.items,f.meta_path,f.meta_rules)
+		print("warehouse=",disk.warehouse.items().map(func(it):return [it.uid,it.def.id])," bean=",disk.canteen.store.get_item(bean.uid)!=null," raw=",disk.canteen.store.get_item(meat.uid)!=null)
+		print("read off=",off," mode=",mode," pot=",disk.canteen.pot.item_count()," store=",disk.canteen.store.item_count()," reward=",disk.reward_pending.size())
+		if off:t.eq(file==FileAccess.get_file_as_string(f.meta_path),true,"disk unchanged")
+		drag.free()
+		panel.free()
+		H.S.cleanup(H.A2.PREFIX+"m07_qp")

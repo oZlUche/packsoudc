@@ -209,7 +209,16 @@ static func run_adjacency_grant(t: TestCase) -> void:
 static func run_adjacency_receive(t: TestCase) -> void:
 	t.begin("道具契约 · 受益格真的加到自己身上")
 
-	for def in _load_all(t):
+	# 正式内容可以没有这种效果，固定正例与所有作者道具走同一条检查。
+	var probe := _synthetic_neighbor([], [])
+	probe.id = &"__test_receiver"
+	probe.adjacency = AdjacencyProfile.new()
+	probe.adjacency.receive_cells = [Vector2i.RIGHT]
+	probe.adjacency.receive_mods = [StatModifier.make(BattleStats.DAMAGE, StatModifier.Mode.ADD, 5.0)]
+	var examples := _load_all(t)
+	t.check(not examples.is_empty(), "作者道具加载成功")
+	examples.append(probe)
+	for def in examples:
 		var item := def as ItemDef
 		if item.adjacency == null or not item.adjacency.has_receive():
 			continue
@@ -241,7 +250,14 @@ static func _loot_state(ctx: LootContext) -> Dictionary:
 static func run_loot_effects(t: TestCase) -> void:
 	t.begin("道具契约 · 战利品效果真的改到上下文")
 
-	for def in _load_all(t):
+	# 正式内容可以没有这种效果，固定正例与所有作者道具走同一条检查。
+	var probe := ItemDef.new()
+	probe.id = &"__test_loot"
+	probe.effects = [ExtraRolls.new()]
+	var examples := _load_all(t)
+	t.check(not examples.is_empty(), "作者道具加载成功")
+	examples.append(probe)
+	for def in examples:
 		var item := def as ItemDef
 		var loot: Array[Effect] = []
 		for e in item.effects:

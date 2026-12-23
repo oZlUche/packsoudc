@@ -6,6 +6,13 @@ extends VBoxContainer
 
 signal done()
 
+## P07-1R：「用背包试摆」那一行的字（局部双语）
+const LAYOUT_TEXT := {
+	"key": {"zh": "用背包试摆", "en": "Try with my pack"},
+	"note": {"zh": "试摆不会选牌或移动本局物品", "en": "Trying won't pick a card or move your items"},
+	"stale": {"zh": "牌或物品有变化，请重新试摆", "en": "Cards or items changed. Try the layout again."},
+}
+
 const CARD_W := 220.0
 const CARD_H := 240.0
 const ART_CARD := "level/card_parchment"
@@ -23,6 +30,12 @@ const BODY_MIN := 12
 ## 437：折行时每行比说明栏窄这么多，量出来的宽和排出来的宽差一点也不会被自动折行再拆一次
 const WRAP_SLACK := 4.0
 const LAYER_BOTTOM := 12.0
+const ADVANCE_PARALLEL := &"card_mechanist_parallel"
+const ADVANCE_SERIES := &"card_mechanist_series"
+const ADVANCE_TRAIN := &"card_mechanist_train"
+const SCAVENGER_LAUNCHER := &"card_scavenger_launcher"
+const SCAVENGER_SALVO := &"card_scavenger_salvo"
+const SCAVENGER_GUARD := &"card_scavenger_guard"
 const LAYER_INK := Color("7a5a30")
 const KEY_SIZE := Vector2(120, 40)
 const KEY_LINE := Color("b89a6a")
@@ -31,8 +44,15 @@ const KEY_HOVER := Color("7a5a30")
 var level: LevelModule = null
 ## 点了「删除」，等玩家点一张
 var removing := false
+var _advance_back: Button
+var _advance_dirs: Array[int] = []
+var _advance_entry := -1
+var _advance_kind := &""
+var _advance_open := false
 
 var _title: Label
+var _pages: HBoxContainer
+var _page := 0
 var _cards: HBoxContainer
 var _reroll: Button
 var _keys: HBoxContainer     # 434：三个键都没摆时整行藏起来
@@ -41,8 +61,17 @@ var _skip: Button
 var _note: Label
 ## 作者 12-05：牌面上的关键词停一会儿开说明窗（[method HoverTip.show_term]）。地图屏开选牌时给一扇压在遮罩上的；没给就沿祖先找 / 造一扇
 var tip: HoverTip = null
+## P07-1R：试摆用的本局（选牌宿主填；null = 不给入口）、那颗键、开着的试摆窗（null = 没开）
+var layout_run: RunState = null
+var layout_key: Button = null
+var layout_window: P07EarthLayoutWindow = null
+var _layout_row: HBoxContainer
+var _layout_note: Label
+## 上一次因为本局有变化关掉了试摆：这一行写「请重新试摆」（下一次开窗或换批就清掉）
+var _layout_stale := false
 ## 鼠标停着的牌面关键词（词条 id）、哪张牌、停了多久
 var _hover_term := ""
+var _term_click := false
 var _hover_card: Control = null
 var _hover_t := 0.0
 
@@ -56,6 +85,9 @@ func _init(p_level: LevelModule) -> void:
 	_note = UiTheme.make_label("", 15, UiTheme.INK_SOFT)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_plate(_note))
+	_pages = UiTheme.hbox(8)
+	_pages.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_pages)
 	_cards = UiTheme.hbox(16)
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_cards)
@@ -71,6 +103,20 @@ func _init(p_level: LevelModule) -> void:
 	_skip = _key(skip)     # 396：万神院 60 起才有
 	_skip.name = "Skip"
 	_keys.add_child(_skip)
+	_advance_back = _key(_close_advance)
+	_advance_back.name = "AdvanceBack"
+	_keys.add_child(_advance_back)
+	_layout_row = UiTheme.hbox(12)     # P07-1R：单列一行，和上面重选等键隔开
+	_layout_row.name = "LayoutRow"
+	_layout_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_layout_row.visible = false
+	add_child(_layout_row)
+	layout_key = UiTheme.flat_key(layout_tx("key"), UiTheme.PAPER, KEY_LINE, KEY_HOVER, UiTheme.INK_SOFT, Vector2(160, 36), 15)
+	layout_key.name = "LayoutTry"
+	layout_key.pressed.connect(func(): open_layout())
+	_layout_row.add_child(layout_key)
+	_layout_note = UiTheme.make_label(layout_tx("note"), 14, UiTheme.INK_SOFT)
+	_layout_row.add_child(_layout_note)
 	rebuild()
 
 
@@ -87,6 +133,7 @@ static func _plate(label: Label) -> PanelContainer:
 
 
 func rebuild() -> void:
+	_keys.show()
 	_hover_term = ""
 	_hover_card = null
 	if tip != null and is_instance_valid(tip):
@@ -95,8 +142,14 @@ func rebuild() -> void:
 		_cards.remove_child(c)
 		c.queue_free()
 	if level == null or level.pending() <= 0:
+		_advance_dirs.clear()
+		_advance_entry = -1
+		_advance_kind = &""
+		_advance_open = false
 		return
 	var cur := level.current_pick()
+	var ids := level.offer()
+	_resolve_advance(ids)
 	var lv := int(cur.get("level", level.level()))
 	var qual := bool(cur.get("qual", false))
 	var seed_pick := bool(cur.get("seed", false))
@@ -116,16 +169,76 @@ func rebuild() -> void:
 		notes.append(UiText.t("level.left") % left)
 	if bool(cur.get("generic", false)):
 		notes.append(UiText.t("level.qual_faithless") if level.is_humanist() else UiText.t("level.qual_none"))
+	var train_hint := train_upgrade_hint(level, lv, ids)
+	if train_hint != "":
+		notes.append(train_hint)
 	if removing:
 		notes.append(UiText.t("level.remove_tip"))
 	_note.text = UiText.t("tip.gap").join(notes)
 	_note.visible = not notes.is_empty()
-	var ids := level.offer()
+	if _advance_open:
+		if _advance_kind == &"scavenger":
+			_title.text = UiText.pick({"zh":"废料投射进阶 · 散装齐射 / 护身弹", "en":"Scrap Projectile Upgrade · Salvo / Guard"})
+		else:
+			_title.text = UiText.pick({"zh":"传动进阶 · 并联 / 串联", "en":"Transmission Upgrade · Parallel / Series"})
+		_title.visible = true
+		UiTheme.clear_children(_pages)
+		_pages.visible = false
+		for idx in _advance_dirs:
+			_cards.add_child(_card(idx, ids[idx]))
+		_reroll.visible = false
+		_remove.visible = false
+		_skip.visible = false
+		_advance_back.text = UiText.pick({"zh":"返回", "en":"Back"})
+		_advance_back.disabled = false
+		_advance_back.visible = true
+		_keys.visible = true
+		return
+	UiTheme.clear_children(_pages)
+	var ordinary: Array[int] = []
+	var specific: Array[int] = []
 	for i in ids.size():
-		_cards.add_child(_card(i, ids[i]))
+		if _advance_entry >= 0 and i != _advance_entry and _advance_dirs.has(i):
+			continue
+		if level.rules().card(ids[i]).has("character"):
+			specific.append(i)
+		else:
+			ordinary.append(i)
+	var pages := []
+	var labels := []
+	if not ordinary.is_empty():
+		pages.append(ordinary)
+		labels.append(UiText.pick({"zh":"通用与信仰", "en":"General & Faith"}))
+	for start in range(0, specific.size(), 4):
+		pages.append(specific.slice(start, start + 4))
+		var label := UiText.pick({"zh":"角色专属", "en":"Character"})
+		if specific.size() > 4:
+			label += " %d" % (1 + floori(start / 4.0))
+		labels.append(label)
+	_page = clampi(_page, 0, maxi(0, pages.size() - 1))
+	_pages.visible = pages.size() > 1
+	for i in pages.size():
+		var tab := _key(_select_page.bind(i))
+		tab.text = labels[i]
+		tab.disabled = _page == i
+		_pages.add_child(tab)
+	if not pages.is_empty():
+		for i in pages[_page]:
+			if i == _advance_entry:
+				_cards.add_child(_advance_card(i, ids))
+			else:
+				_cards.add_child(_card(i, ids[i]))
+	if _page == 0 and not removing and level.can_evolve():
+		var button := Button.new()
+		button.name = "Evolve"
+		var stage := level.evolution_stage()
+		var caption: String = ["蓝 → 紫 · 活扣", "紫 → 金 · 伸缩架", "金 → 红 · 双轨", "红 · 续改"][mini(stage, 3)]
+		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
+		button.pressed.connect(_evolve_menu)
+		_cards.add_child(button)
 	_reroll.visible = level.rerolls_total() > 0     # 434：万神院没开【重选】就不摆
 	_reroll.text = UiText.t("level.reroll") % level.rerolls_left()
-	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick
+	_reroll.disabled = level.rerolls_left() <= 0 or seed_pick or ordinary.is_empty() or _page > 0
 	_reroll.tooltip_text = UiText.t("level.reroll_tip") if level.rerolls_left() > 0 else UiText.t("level.none_left")
 	_remove.visible = level.removals_total() > 0     # 434：没点科技【禁用】就不摆
 	_remove.text = UiText.t("level.remove") % level.removals_left()
@@ -136,7 +249,9 @@ func rebuild() -> void:
 	_skip.text = UiText.t("level.skip") % level.skips_left()
 	_skip.disabled = level.skips_left() <= 0 or seed_pick
 	_skip.tooltip_text = UiText.t("level.skip_tip") if level.skips_left() > 0 else UiText.t("level.none_left")
+	_advance_back.visible = false
 	_keys.visible = _reroll.visible or _remove.visible or _skip.visible
+	_refresh_layout()
 
 
 ## 牌面说明的富文本：居中，数字上色
@@ -182,13 +297,105 @@ func _fit_body(body: RichTextLabel, title: Control) -> void:
 			layer.position.y = CARD_H + extra - LAYER_BOTTOM - 18.0
 
 
-func _card(i: int, cid: StringName) -> Control:
+func _resolve_advance(ids: Array[StringName]) -> void:
+	_advance_dirs.clear()
+	_advance_entry = -1
+	_advance_kind = &""
+	var pi := ids.find(ADVANCE_PARALLEL)
+	var si := ids.find(ADVANCE_SERIES)
+	if pi >= 0 and si >= 0:
+		_advance_dirs.append(pi)
+		_advance_dirs.append(si)
+		_advance_entry = mini(pi, si)
+		_advance_kind = &"mechanist"
+		return
+	var vi := ids.find(SCAVENGER_SALVO)
+	var gi := ids.find(SCAVENGER_GUARD)
+	if vi >= 0 and gi >= 0 and level != null and level.count_of(SCAVENGER_LAUNCHER) > 0 and level.count_of(SCAVENGER_SALVO) == 0 and level.count_of(SCAVENGER_GUARD) == 0:
+		_advance_dirs.append(vi)
+		_advance_dirs.append(gi)
+		_advance_entry = mini(vi, gi)
+		_advance_kind = &"scavenger"
+		return
+	_advance_open = false
+
+
+## 30 级才首次拿传动：本趟后面没有质变位可再选进阶
+static func train_upgrade_hint(p_level: LevelModule, pick_level: int, ids: Array[StringName]) -> String:
+	if p_level == null or pick_level < 30 or not ids.has(ADVANCE_TRAIN):
+		return ""
+	if p_level.count_of(ADVANCE_TRAIN) > 0:
+		return ""
+	return UiText.pick({"zh":"30 级首次取得传动：本趟已无后续升级位。", "en":"First Transmission at level 30: no later upgrade slot remains this run."})
+
+
+func _advance_card(entry_index: int, ids: Array[StringName]) -> Control:
+	var scavenger := _advance_kind == &"scavenger"
+	var btn := _card(entry_index, ids[_advance_dirs[0]], _open_advance)
+	btn.name = "AdvanceEntry"
+	btn.set_meta(&"offer_index", entry_index)
+	btn.set_meta(&"advance_indices", _advance_dirs.duplicate())
+	if scavenger:
+		btn.tooltip_text = UiText.pick({"zh":"点开并排预览散装齐射与护身弹两个方向", "en":"Open a side-by-side preview of Salvo and Guard"})
+	else:
+		btn.tooltip_text = UiText.pick({"zh":"点开并排预览并联与串联两个方向", "en":"Open a side-by-side preview of Parallel and Series"})
+	var body := btn.find_child("Body", true, false) as RichTextLabel
+	if body != null:
+		var raw := UiText.pick({"zh":"点开并排预览【散装齐射】与【护身弹】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Salvo and Guard. Only the chosen direction uses this mutation."})
+		if not scavenger:
+			raw = UiText.pick({"zh":"点开并排预览【并联】与【串联】两个方向；确认所选方向才占用这次质变机会。", "en":"Open a side-by-side preview of Parallel and Series. Only the chosen direction uses this mutation."})
+		body.set_meta(&"card_text", raw)
+		body.set_meta(&"card_terms", [])
+		UiTheme.set_rich(body, body_bbcode(raw, []))
+	var title := btn.find_child("Title", true, false) as Label
+	if title != null:
+		if scavenger:
+			title.text = UiText.pick({"zh":"废料投射进阶", "en":"Scrap Projectile Upgrade"})
+		else:
+			title.text = UiText.pick({"zh":"传动进阶", "en":"Transmission Upgrade"})
+	var ribbon := btn.get_node_or_null("Ribbon") as Control
+	if ribbon != null and ribbon.get_child_count() > 0:
+		var tag := ribbon.get_child(0) as Label
+		if tag != null:
+			if scavenger:
+				tag.text = UiText.pick({"zh":"投射进阶", "en":"Projectile"})
+			else:
+				tag.text = UiText.pick({"zh":"传动进阶", "en":"Advance"})
+	var layer := btn.get_node_or_null("Layer") as Label
+	if layer != null:
+		layer.text = UiText.pick({"zh":"点开预览", "en":"Open preview"})
+	return btn
+
+
+func _open_advance() -> void:
+	if _advance_dirs.size() < 2:
+		return
+	_advance_open = true
+	rebuild()
+
+
+func _close_advance() -> void:
+	if not _advance_open:
+		return
+	_advance_open = false
+	rebuild()
+
+
+func _card(i: int, cid: StringName, handler: Callable = Callable()) -> Control:
 	var btn := Button.new()
 	btn.name = "Card%d" % i
 	btn.custom_minimum_size = Vector2(CARD_W, CARD_H)
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.pressed.connect(choose.bind(i))
+	# 富文本在松开时先发 meta_clicked。让按钮也收到松开、恢复外观，只跳过这一次选牌。
+	btn.button_down.connect(func(): _term_click = false)
+	btn.pressed.connect(func():
+		if not _term_click:
+			if handler.is_valid():
+				handler.call()
+			else:
+				choose(i)
+	)
 	var godly := level.rules().god_of(cid) != &""
 	var face := PanelContainer.new()
 	face.name = "Face"
@@ -226,6 +433,7 @@ func _card(i: int, cid: StringName) -> Control:
 	UiTheme.set_tone(col, UiTheme.TONE_LIGHT)
 	var def: RunBuffDef = level.run_state().buff_defs.get(cid, null) if level.run_state() != null else null
 	var title := UiTheme.make_display(Names.of(def) if def != null else String(cid), 22)
+	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     # 测试报告 v8.87：英文大字号的长牌名折行，不把这一栏撑出卡边
 	title.custom_minimum_size.x = CARD_W - 28
@@ -239,6 +447,7 @@ func _card(i: int, cid: StringName) -> Control:
 	body.meta_underlined = false     # 下划线由 BBCode 自己写（[u]）
 	body.meta_hover_started.connect(func(meta): _term_entered(String(meta), btn))
 	body.meta_hover_ended.connect(func(_meta): _term_left())
+	body.meta_clicked.connect(_term_clicked.bind(btn))
 	col.add_child(body)
 	_fit_body.call_deferred(body, title)
 	# 底部：拿了是第几层（388：质变牌只能拿一次，升级版写「升级」，原牌不写）
@@ -270,7 +479,7 @@ func _card(i: int, cid: StringName) -> Control:
 	ribbon.resized.connect(func(): ribbon.position.x = (CARD_W - ribbon.size.x) / 2.0)     # 复测 v7.90：英文大字号的字比 72 宽，条撑宽后仍居中
 	for c in [medal, col, layer, ribbon, tag, title]:
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；点击照样传给牌（选牌）
+	body.mouse_filter = Control.MOUSE_FILTER_PASS     # 作者 12-05：说明要认得鼠标停在哪个关键词上；普通文字点击传给牌（选牌）
 	return btn
 
 
@@ -287,6 +496,21 @@ func _term_entered(meta: String, card: Control) -> void:
 	_hover_term = meta.trim_prefix("term:")
 	_hover_card = card
 	_hover_t = 0.0
+
+
+func _term_clicked(meta: Variant, card: Control) -> void:
+	var link := String(meta)
+	if not link.begins_with("term:"):
+		return
+	_term_click = true
+	var t := _tip()
+	if t == null or t.is_pinned():
+		return
+	var id := link.trim_prefix("term:")
+	if t.showing_term() != id:
+		t.show_term(card_terms(card), id, card.get_global_rect(), get_global_mouse_position())
+	if t.showing_term() == id:
+		t.pin(t.windows()[0])
 
 
 func _term_left() -> void:
@@ -323,6 +547,8 @@ func hover_tick(delta: float, mouse: Vector2) -> void:
 ## 类别条上的字：通用牌写类别；388 神的基础牌写神名，质变牌写「质变」
 static func ribbon_text(p_level: LevelModule, cid: StringName) -> String:
 	var r := p_level.rules()
+	if r.card(cid).has("character"):
+		return UiText.pick({"zh":"专属质变" if r.is_qual(cid) else "角色专属", "en":"Mutation" if r.is_qual(cid) else "Character"})
 	if r.is_qual(cid):
 		return UiText.t("level.kind_qual")
 	var g := r.god_of(cid)
@@ -366,10 +592,18 @@ func _icon_of(cid: StringName) -> Texture2D:
 
 
 ## 388：一张牌的图标（神恩区、顶端栏小图标也用）—— 自己的图 / 属性轴的图；神的牌都没有就用这位神的徽记（`faith/<神>`）
+static func role_icon(role: String) -> Texture2D:
+	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search"}.get(role, ""))
+	return UiTheme.art_cached("level/" + icon) if icon != "" else null
+
+
 static func card_icon(p_level: LevelModule, cid: StringName) -> Texture2D:
 	var run := p_level.run_state() if p_level != null else null
 	var tex := _icon_of_def(run.buff_defs.get(cid, null) if run != null else null)
 	if tex == null and p_level != null:
+		var role := String(p_level.rules().card(cid).get("character", ""))
+		if role != "":
+			return role_icon(role)
 		var g := p_level.rules().god_of(cid)
 		if g != &"" and UiTheme.has_art("faith/" + String(g)):
 			tex = UiTheme.art_cached("faith/" + String(g))
@@ -391,31 +625,170 @@ func _key(handler: Callable) -> Button:
 
 
 ## 点第 [param i] 张：删除模式下删掉它，否则拿它
-func choose(i: int) -> void:
-	if level == null:
+func _select_page(i: int) -> void:
+	_advance_open = false
+	_page = i
+	rebuild()
+
+
+func _evolve_menu() -> void:
+	if not level.can_evolve():
+		rebuild()
 		return
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_keys.hide()
+	_pages.hide()
+	if level.evolution_stage() > 0:
+		_upgrade_menu()
+		return
+	_title.text = "活扣 · 原匣升紫，可扩展一个区域"
+	_note.text = "扩展与升品共用本次选择，取消不会消耗"
+	for idx in 2:
+		var cid: StringName = LevelModule.EXPANSIONS[idx]
+		var button := Button.new()
+		button.text = "主动区" if idx == 0 else "从动区"
+		button.name = "Active" if idx == 0 else "Driven"
+		button.disabled = level.expansion_plan(cid, false).is_empty() and level.expansion_plan(cid, true).is_empty()
+		button.pressed.connect(_expand_options.bind(-1, cid))
+		_cards.add_child(button)
+	var only := Button.new()
+	only.text = "仅升品"
+	only.pressed.connect(_finish_evolve.bind(-1))
+	_cards.add_child(only)
+	var back := Button.new()
+	back.name = "CancelEvolution"
+	back.text = "返回选牌"
+	back.pressed.connect(rebuild)
+	_cards.add_child(back)
+
+
+func _finish_evolve(choice: int) -> void:
+	if not level.evolve(choice):
+		rebuild()
+		return
+	_keys.show()
+	_after()
+
+
+func _expand_options(i: int, cid: StringName) -> void:
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_keys.hide()
+	_pages.hide()
+	_title.text = "确认方向后立即拓展机关匣" if i >= 0 else "活扣 · 确认后升紫并拓展"
+	_note.text = "蓝色为新匣范围，橙色标出会落地的包和道具"
+	for tall in [false, true]:
+		var column := VBoxContainer.new()
+		_cards.add_child(column)
+		var button := Button.new()
+		button.name = "Vertical" if tall else "Horizontal"
+		button.text = "纵向增加一行" if tall else "横向增加一列"
+		column.add_child(button)
+		var plan := level.expansion_plan(cid, tall)
+		button.disabled = plan.is_empty()
+		if button.disabled:
+			column.add_child(UiTheme.make_label("空间不足或有固定物", 16))
+			continue
+		_preview(column, cid, tall, plan)
+		button.pressed.connect(_confirm_expand.bind(i, cid, tall, plan))
+	var back := Button.new()
+	back.text = "返回选牌"
+	back.pressed.connect(rebuild)
+	_cards.add_child(back)
+
+
+func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictionary) -> void:
+	var run := level.run_state()
+	var board := run.board
+	var box := LevelModule.GearRole.bag(run, &"gear_case").layout_copy()
+	box.container_id = 0
+	var geometry := preload("res://core/inventory/bag_geometry.gd")
+	var old := geometry.dims(box)
+	var filled := 0
+	for y in old.w:
+		for x in range(old.x, old.x + old.z):
+			if board.cell_uid(box.origin + box.def.shape.transform_point(Vector2i(x, y), box.rotation)) != GridInventory.EMPTY_UID:
+				filled += 1
+	var dims: Vector4i = plan.get("dims", geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], tall))
+	geometry.apply(box, dims)
+	column.add_child(UiTheme.make_label("从动 %d×%d  主动 %d×%d" % [dims.x,dims.y,dims.z,dims.w], 15))
+	column.add_child(UiTheme.make_label("填充间隔倍率 %.2f → %.2f" % [0.6 + 0.8 * filled / (old.z * old.w), 0.6 + 0.8 * filled / (dims.z * dims.w)], 15))
+	var cells := box.def.cells_rotated(box.rotation)
+	var grid := GridContainer.new()
+	grid.columns = board.size.x
+	column.add_child(grid)
+	for y in board.size.y:
+		for x in board.size.x:
+			var p := Vector2i(x, y)
+			var tile := ColorRect.new()
+			tile.custom_minimum_size = Vector2.ONE * 16
+			tile.color = Color("4086ad") if p - plan.origin in cells else Color("313440")
+			if board.bag_at(p) in plan.drops or board.cell_uid(p) in plan.drops:
+				tile.color = Color("ed8643")
+			grid.add_child(tile)
+	var names := PackedStringArray()
+	for uid in plan.drops:
+		names.append(Names.of(board.get_item(uid).def))
+	var label := UiTheme.make_label("无物件落地" if names.is_empty() else "落地 · " + "、".join(names), 16)
+	label.custom_minimum_size.x = 220
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(label)
+
+
+func _confirm_expand(i: int, cid: StringName, tall: bool, plan: Dictionary) -> void:
+	if i == -1:
+		if level.expansion_plan(cid, tall) != plan:
+			rebuild()
+			return
+		_finish_evolve(2 * LevelModule.EXPANSIONS.find(cid) + int(tall))
+		return
+	if i >= level.offer().size() or level.offer()[i] != cid or level.expansion_plan(cid, tall) != plan:
+		rebuild()
+		return
+	level.pick(i, int(tall))
+	_keys.show()
+	_after()
+
+
+func choose(i: int) -> void:
+	if level == null or layout_open():
+		return
+	_advance_open = false
+	_page = 0
 	if removing:
 		removing = false
 		level.remove(i)
+	elif i >= 0 and i < level.offer().size() and level.offer()[i] in LevelModule.EXPANSIONS:
+		_expand_options(i, level.offer()[i])
+		return
 	else:
 		level.pick(i)
 	_after()
 
 
 func reroll() -> void:
+	if layout_open():
+		return
 	if level != null and level.reroll():
+		_advance_open = false
 		removing = false
 		_after()
 
 
 func skip() -> void:
+	if layout_open():
+		return
 	if level != null and level.skip():
+		_advance_open = false
 		removing = false
 		_after()
 
 
 func toggle_remove() -> void:
-	if level == null or level.removals_left() <= 0:
+	if level == null or level.removals_left() <= 0 or layout_open():
 		return
 	removing = not removing
 	rebuild()
@@ -453,3 +826,117 @@ func coach_shown(id: StringName) -> bool:
 
 func offered() -> Array[StringName]:
 	return level.offer() if level != null else ([] as Array[StringName])
+
+
+func _upgrade_menu() -> void:
+	var stage := level.evolution_stage()
+	_title.text = ["伸缩架 · 升金", "双轨 · 升红", "续改 · 扩容或改造"][mini(stage, 3) - 1]
+	_note.text = "选择方案预览，确认后占用一次普通选牌"
+	var choices := VBoxContainer.new()
+	var preview := VBoxContainer.new()
+	_cards.add_child(choices)
+	_cards.add_child(preview)
+	var labels := ["仅升品","主动横向","主动纵向","从动横向","从动纵向",
+		"主动横向两列","主动纵向两行","从动横向两列","从动纵向两行",
+		"主动横 + 从动横","主动纵 + 从动横","主动横 + 从动纵","主动纵 + 从动纵",
+		"节能 · 从动耐力 ×90%", "减损 · 传动损失 ×80%"]
+	for choice in range(-1, 14):
+		var plan := level.evolution_plan(choice)
+		if plan.is_empty():
+			continue
+		var button := Button.new()
+		button.name = "Option%d" % choice
+		button.text = labels[choice + 1]
+		button.pressed.connect(_upgrade_preview.bind(preview, choice, plan, button.text))
+		choices.add_child(button)
+	var back := Button.new()
+	back.text = "返回选牌"
+	back.pressed.connect(rebuild)
+	choices.add_child(back)
+
+
+func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, caption: String) -> void:
+	for child in column.get_children():
+		column.remove_child(child)
+		child.queue_free()
+	if choice == 13 and LevelModule.GearRole.rank(level.run_state(), "train") == 0:
+		column.add_child(UiTheme.make_label("传动未激活，减损暂不生效", 16))
+	if choice >= 0 and choice < 12:
+		_preview(column, &"", false, plan)
+	var confirm := Button.new()
+	confirm.name = "ConfirmUpgrade"
+	confirm.text = "确认 · " + caption
+	confirm.pressed.connect(func():
+		if level.evolution_plan(choice) == plan:
+			_finish_evolve(choice)
+		else:
+			rebuild())
+	column.add_child(confirm)
+
+
+#region P07-1R 质变选牌时拿自己的背包试摆
+static func layout_tx(key: String) -> String:
+	return UiText.pick(LAYOUT_TEXT.get(key, null), key)
+
+
+## 现在能不能给入口（"" = 能）：开了大地试验（出发时定下，同 1E）、真奉大地、这一批大地质变牌已经发出（1M 的判断，不抽牌）
+func layout_why() -> String:
+	if layout_run == null or layout_run.earth_trial.is_empty():
+		return "layout.off"
+	if LevelModule.of(layout_run) != level:
+		return P07EarthLayout.R_STALE
+	return P07EarthLayout.why_not(layout_run)
+
+
+func layout_open() -> bool:
+	return layout_window != null and is_instance_valid(layout_window) and not layout_window.is_closed()
+
+
+func _refresh_layout() -> void:
+	if _layout_row == null:
+		return
+	var can_open := layout_why() == ""
+	_layout_row.visible = can_open or layout_open()
+	layout_key.disabled = layout_open()
+	_layout_note.text = layout_tx("stale" if _layout_stale and can_open else "note")
+
+
+## 按「用背包试摆」：开 1M 的试摆窗（模态，挂在这一页上，页面离开它跟着关）。开着就返回它；不能开返回 null，页面照旧
+func open_layout() -> P07EarthLayoutWindow:
+	if layout_open():
+		return layout_window
+	if not is_inside_tree() or is_queued_for_deletion() or layout_why() != "":
+		_refresh_layout()
+		return null
+	removing = false
+	var holder: Array = []     # 回调认窗：开窗时还没有这扇窗，先占个位
+	var w := P07EarthLayoutWindow.open(self, layout_run, func(reason: String): _layout_back(holder[0] if not holder.is_empty() else null, reason))
+	holder.append(w)
+	layout_window = w
+	_layout_stale = false
+	_refresh_layout()
+	return w
+
+
+## 试摆窗走了（只回一次）：返回 = 照旧；本局有变化 = 等这一帧收尾再看页面还在不在
+func _layout_back(from: P07EarthLayoutWindow, reason: String) -> void:
+	if from != layout_window:
+		return     # 不是现在这扇的回调
+	layout_window = null
+	if reason == P07EarthLayout.R_STALE:
+		_layout_stale_check.call_deferred(layout_run)
+		return
+	_refresh_layout()
+
+
+## 本局有变化关掉了试摆：还在同一选牌页（同一局、还奉大地）就按现在的数据刷新，写一句「请重新试摆」；
+## 页面已经走了（选完、收起、换局、换槽）这个调用随页面作废；离开了大地就静默
+func _layout_stale_check(run: RunState) -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or run != layout_run or level == null or level.pending() <= 0:
+		return
+	if LevelModule.of(layout_run) != level or level.god() != EarthPool.GOD:
+		_refresh_layout()
+		return
+	_layout_stale = true
+	rebuild()
+#endregion

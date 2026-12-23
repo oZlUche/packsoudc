@@ -3,6 +3,11 @@ class_name BattleResult
 extends RefCounted
 
 ## 0 / 1 为获胜方，-1 为平局
+## 仅现场结算使用，回放不再次消耗材料。
+var fired: Array[int] = []
+## 燃命只在实战结束时支付，不写入回放。
+var brutus_paid := false
+var brutus_settled := false
 var winner: int = -1
 ## 战斗时长，定点秒
 var duration: int = 0

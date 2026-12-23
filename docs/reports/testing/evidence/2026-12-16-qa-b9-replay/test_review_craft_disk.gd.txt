@@ -1,0 +1,38 @@
+extends RefCounted
+const R := preload("res://tests/run/test_p05_refresh.gd")
+const S := preload("res://tests/run/flow_support.gd")
+const C := preload("res://tests/run/test_p05_7_routes.gd")
+const PATH := "user://original_quote.txt"
+
+static func run_disk(t: TestCase) -> void:
+	t.begin("B9 独立进程旧报价")
+	var step := OS.get_environment("QA_STEP")
+	var c := R._content()
+	var f := S.flow(c,"disk_replay",0.0,null,step != "first")
+	f.smith_recipes = SmithRecipeDef.load_all()
+	f.tech_defs = GameFlow.load_techs()
+	if step == "first":
+		f.meta.funds = 1000
+		f.meta.dust = 1000
+		f.meta.tech_levels["staffcraft"] = 1
+		t.check(f.save_meta(),"初始档")
+	else:
+		f.meta = MetaSave.read(c.items,f.meta_path,f.meta_rules,f.tech_defs)
+	var plan := StandardCraft.plan(f.meta,C._recipe("smith_magic_staff"),StandardCraft.MODE_DUST,c.items)
+	var fresh := StandardCraft.quote_key(plan)
+	if step == "first":
+		var file := FileAccess.open(PATH,FileAccess.WRITE)
+		file.store_string(fresh)
+		file.close()
+	var quote := FileAccess.get_file_as_string(PATH)
+	print("QA ",step," old=",quote," same=",fresh==quote," before=",[f.meta.funds,f.meta.dust,f.meta.craft_ops,f.meta.warehouse.item_count()])
+	t.check(quote != "","非空原报价")
+	if step != "view":
+		var why := f.standard_craft(&"smith_magic_staff",StandardCraft.MODE_DUST,quote if step != "renew" else fresh)
+		print("QA result=",why)
+		if step != "replay":
+			t.eq(why,"","主动制作")
+	var read := MetaSave.read(c.items,f.meta_path,f.meta_rules,f.tech_defs)
+	var got := [read.funds,read.dust,read.craft_ops,read.warehouse.item_count()]
+	print("QA disk=",got)
+	t.eq(got,[940,960,2,2] if step=="renew" else [970,980,1,1],"主动再做才应扣第二笔")

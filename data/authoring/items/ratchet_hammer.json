@@ -1,0 +1,45 @@
+{
+  "id": "ratchet_hammer",
+  "display_name": "棘轮锤",
+  "display_names": {
+    "en": "Ratchet Hammer"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "tags": [
+    "weapon",
+    "melee",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 9,
+      "crit_damage": 160
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.8
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 8
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

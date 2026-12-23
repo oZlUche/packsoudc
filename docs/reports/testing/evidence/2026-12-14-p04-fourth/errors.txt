@@ -1,0 +1,33 @@
+zh-large.log 3 A9_RUN tool_exit=0 run_errors=1 log=/tmp/accept-204022fb7/zh-large.log
+zh-medium.log 0 A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-204022fb7/zh-medium.log
+zh-small.log 3 A9_RUN tool_exit=0 run_errors=2 log=/tmp/accept-204022fb7/zh-small.log
+en-large.log 0 A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-204022fb7/en-large.log
+en-medium.log 3 A9_RUN tool_exit=0 run_errors=2 log=/tmp/accept-204022fb7/en-medium.log
+en-small.log 0 A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-204022fb7/en-small.log
+repeat.log 0 A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-204022fb7/repeat.log
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/en-large.log
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/en-medium.log
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/en-small.log
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/zh-large.log
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/zh-medium.log
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/zh-small.log
+运行中有 1 条 ERROR：
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _fill (res://ui/widgets/heart_break.gd:166)
+       [1] _draw (res://ui/widgets/heart_break.gd:153)
+A9_RUN tool_exit=0 run_errors=1 log=/tmp/accept-9c76bc9a0-noskip/noskip.log
+noskip exit 3
+A9 不通过：快速重开 有效样本 0 < 10；常规准备 有效样本 0 < 10
+A9_RUN tool_exit=1 run_errors=0 log=/tmp/accept-9c76bc9a0-timeout/timeout.log
+live exit 1
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0-timeout/timeout.log
+recheck exit 0
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/cut.log
+cut exit 0
+grep: /tmp/accept-9c76bc9a0/missing-abc.log: No such file or directory
+/tmp/accept-9c76bc9a0/src/tools/p04/a9_run.sh: line 22: /tmp/accept-9c76bc9a0/missing-abc.log: No such file or directory
+head: invalid number of lines: ‘’
+A9_RUN tool_exit=0 run_errors=0 log=/tmp/accept-9c76bc9a0/missing-abc.log
+missing exit 0

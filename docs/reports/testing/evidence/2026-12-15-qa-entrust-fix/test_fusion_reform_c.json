@@ -1,0 +1,18 @@
+{
+	"checks": 24,
+	"elapsed_ms": 1047,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 24,
+			"methods": {
+				"run_new_pairs": 18,
+				"run_no_random_source": 6
+			},
+			"path": "res://tests/inventory/test_fusion_reform_c.gd",
+			"usec": 822489
+		}
+	]
+}

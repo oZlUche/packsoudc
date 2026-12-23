@@ -1,0 +1,18 @@
+QA seed true 9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3
+QA base unchanged [true, 2, 2, "9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3", 709, 117, [1]]
+QA opened [&"earth", 1, [&"god_earth_sky", &"god_earth_myriad", &"god_earth_pillar"], 1, 0, [1, 2, 3, 4, 5, 6]]
+QA reroll [true, [&"god_earth_toil", &"god_earth_echo", &"god_earth_rock"], 0]
+QA next [28, [&"god_earth_ram", &"god_earth_select", &"card_vitality"], 0, 0, 7]
+QA multi move true
+QA multi move true
+QA multi move true
+QA multi unchanged [true, 2, 2, "9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3", 709, 117, [1]]
+QA opened [&"earth", 1, [&"god_earth_sky", &"god_earth_myriad", &"god_earth_pillar"], 1, 0, [1, 2, 3, 4, 5, 6]]
+QA reroll [true, [&"god_earth_toil", &"god_earth_echo", &"god_earth_rock"], 0]
+QA next [28, [&"god_earth_ram", &"god_earth_select", &"card_vitality"], 0, 0, 7]
+QA exit move true
+QA exit open true
+QA restart unchanged [true, 2, 2, "9fb879db17883c30c920ae6bbd35dcae6fb6616977dc4b98d33f90bd1e5045b3", 709, 117, [1]]
+QA opened [&"earth", 1, [&"god_earth_sky", &"god_earth_myriad", &"god_earth_pillar"], 1, 0, [1, 2, 3, 4, 5, 6]]
+QA reroll [true, [&"god_earth_toil", &"god_earth_echo", &"god_earth_rock"], 0]
+QA next [28, [&"god_earth_ram", &"god_earth_select", &"card_vitality"], 0, 0, 7]

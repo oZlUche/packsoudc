@@ -1,0 +1,333 @@
+===== g2066/host.gd
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var mode=OS.get_cmdline_user_args()[0]
+	if mode!="empty":battle(mode)
+	print("end ",mode)
+	quit()
+func battle(mode):
+	var c=GF._content()
+	var kit=GF._loadout(c,&"standard")
+	var a=GF._seed_with(c,&"battle",kit.items)
+	var f=S.flow(c,"host152")
+	f.module_switches={"items.sets":mode!="off"}
+	f.save_settings()
+	var s=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	f.settings.battle_trace=false;f.apply_battle_trace()
+	f.step_to(a.next)
+	if mode=="missing":s.tracker=null
+	print(a," enabled=",s.item_on("items.sets")," tracker=",s.tracker!=null," preview=",s.compile_player(true)!=null," real=",s.compile_player()!=null)
+	print("battle=",f.start_battle()," tally=",s.tally," screen=",f.screen)
+	if mode!="raw":
+		S.cleanup("host152")
+		s.dispose()
+===== g2066/setsqa.gd
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+const A=preload("res://tests/run/test_mod_08_items_a2.gd")
+func _initialize():
+	var args=OS.get_cmdline_user_args()
+	var mode=args[0]
+	var c=GF._content()
+	var kit=GF._loadout(c,&"standard").duplicate()
+	c.sets=A._sets()
+	if args[1]=="rule":c.sets.get_def(&"mod08_set").tiers[0].rules.append(c.items.get_def(&"knife").combat.rules[0])
+	for id in ["qa_a","qa_b"]:c.items.register(A._set_item(id))
+	kit.items.assign([&"war_pack",&"qa_a",&"qa_b"])
+	var a=GF._seed_with(c,&"battle",kit.items)
+	var f=S.flow(c,"setqa")
+	f.module_switches={"items.sets":mode!="off"}
+	f.save_settings()
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	f.settings.battle_trace=false;f.apply_battle_trace()
+	for n in 3:
+		if n>0:
+			print("saved=",f.save())
+			f=S.flow(c,"setqa",10000.0,null,true)
+			f.settings=GameSettings.load_from(f.settings_path)
+			print("loaded=",f.continue_run())
+			r=f.run
+			f.settings.battle_trace=false;f.apply_battle_trace()
+		var tr=r.tracker
+		if mode=="missing":r.tracker=null
+		var notes=[]
+		for note in BattlePassives.of(r):
+			if str(note.id).begins_with("set:"):notes.append(note.id)
+		var p=r.compile_player(true)
+		var b=r.compile_player()
+		print("round=",n," mode=",mode," fixture=",args[1]," on=",r.item_on("items.sets")," count=",tr.count_of(&"mod08_set")," mods=",tr.combat_mods().size()," rules=",tr.combat_rules().size()," notes=",notes," preview=",p!=null," real=",b!=null," applied=",b.set_rules.size() if b else -1," stats=",A._digest(b) if b else [])
+		if n<2:r.tracker=tr
+	print("step=",f.step_to(a.next)," fight=",f.start_battle()," tally=",r.tally," screen=",f.screen)
+	r.dispose()
+	quit()
+===== g2066/cache66.gd
+extends SceneTree
+const A=preload("res://tests/run/test_qa_mod10_sets_compile.gd")
+const GF=preload("res://tests/run/test_game_flow.gd")
+func _initialize():
+	var c=GF._content()
+	var kit=GF._loadout(c,&"standard")
+	var prev=kit.items.duplicate()
+	print("initial=",prev)
+	for r in [false,true]:
+		for m in ["on","off","missing"]:
+			A._trip(m,r)
+			var other=GF._loadout(GF._content(),&"standard")
+			print(m," ",r," same_resource=",kit==other," intact=",kit.items==prev and other.items==prev)
+	quit()
+===== g1838/host.gd
+extends SceneTree
+const GF=preload("res://tests/run/test_game_flow.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var mode=OS.get_cmdline_user_args()[0]
+	if mode!="empty":battle(mode)
+	print("end ",mode)
+	quit()
+func battle(mode):
+	var c=GF._content()
+	var kit=GF._loadout(c,&"standard")
+	var a=GF._seed_with(c,&"battle",kit.items)
+	var f=S.flow(c,"host152")
+	f.module_switches={"items.sets":mode!="off"}
+	f.save_settings()
+	var s=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	f.step_to(a.next)
+	if mode=="missing":s.tracker=null
+	print(a," enabled=",s.item_on("items.sets")," tracker=",s.tracker!=null," preview=",s.compile_player(true)!=null," real=",s.compile_player()!=null)
+	print("battle=",f.start_battle()," tally=",s.tally," screen=",f.screen)
+	if mode!="raw":
+		S.cleanup("host152")
+		s.dispose()
+===== suite66.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_mod10_sets_compile」的套件：1 个
+最慢套件（仅计方法执行时间）
+  7481.8 ms  86 项  res://tests/run/test_qa_mod10_sets_compile.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  86 项断言，1 个套件，耗时 8485 ms
+======================================================
+WARNING: 37680 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== mix66.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_mod10_sets_compile、test_mod_10、test_mod_08_items_a2、test_unified_tutorial_b、test_game_flow」的套件：6 个
+WARNING: MetaSave: 存档版本 99.0 升不到 10 —— 调用方应先备份再从零开始
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:81)
+         [1] run_result_and_meta (res://tests/run/test_game_flow.gd:233)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'nope'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] from_text (res://core/meta/meta_save.gd:75)
+       [1] run_result_and_meta (res://tests/run/test_game_flow.gd:234)
+       [2] _invoke (res://tests/run_tests.gd:103)
+       [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] from_text (res://core/meta/meta_save.gd:77)
+         [1] run_result_and_meta (res://tests/run/test_game_flow.gd:234)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: run-1a288759a89-9bb7caac 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_fail_all_off (res://tests/run/test_mod_10_settle.gd:89)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: MetaState.absorb: run-1a28875aad5-45a6deb2 已经结算过，不再发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] absorb (res://core/meta/meta_state.gd:389)
+         [1] _settle_run (res://core/run/game_flow.gd:2380)
+         [2] run_arrive_commissions_off (res://tests/run/test_mod_10_settle.gd:173)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  23562.5 ms  272 项  res://tests/run/test_game_flow.gd
+  6419.1 ms  76 项  res://tests/run/test_mod_10_settle.gd
+  6095.7 ms  86 项  res://tests/run/test_qa_mod10_sets_compile.gd
+  5187.1 ms  54 项  res://tests/run/test_mod_10_wiring.gd
+  947.7 ms  53 项  res://tests/run/test_mod_08_items_a2.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  605 项断言，6 个套件，耗时 44939 ms
+======================================================
+WARNING: 136032 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5391 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 286 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 186 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== cache66.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+initial=[&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration"]
+on false same_resource=true intact=true
+off false same_resource=true intact=true
+missing false same_resource=true intact=true
+on true same_resource=true intact=true
+off true same_resource=true intact=true
+missing true same_resource=true intact=true
+exit=134
+===== realtrace.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+{ "seed": 1, "entry": 1, "next": 13 } enabled=false tracker=true preview=true real=true
+battle=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+end off
+exit=134
+===== realon.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+{ "seed": 1, "entry": 1, "next": 13 } enabled=true tracker=true preview=true real=true
+battle=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+end on
+WARNING: 9022 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3767 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== realoff.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+{ "seed": 1, "entry": 1, "next": 13 } enabled=false tracker=true preview=true real=true
+battle=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+end off
+WARNING: 9022 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3767 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== realmissing.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+{ "seed": 1, "entry": 1, "next": 13 } enabled=true tracker=false preview=true real=true
+battle=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+end missing
+WARNING: 9022 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3767 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== fixonplain.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=on fixture=plain on=true count=2 mods=1 rules=0 notes=[&"set:mod08_set"] preview=true real=true applied=0 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=on fixture=plain on=true count=2 mods=1 rules=0 notes=[&"set:mod08_set"] preview=true real=true applied=0 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=on fixture=plain on=true count=2 mods=1 rules=0 notes=[&"set:mod08_set"] preview=true real=true applied=0 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+WARNING: 9450 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== fixonrule.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=on fixture=rule on=true count=2 mods=1 rules=1 notes=[&"set:mod08_set"] preview=true real=true applied=1 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=on fixture=rule on=true count=2 mods=1 rules=1 notes=[&"set:mod08_set"] preview=true real=true applied=1 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=on fixture=rule on=true count=2 mods=1 rules=1 notes=[&"set:mod08_set"] preview=true real=true applied=1 stats=[[2, { "damage": 160000, "haste": 10000 }, []], [3, { "damage": 160000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+WARNING: 9450 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== fixoffplain.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=off fixture=plain on=false count=2 mods=1 rules=0 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=off fixture=plain on=false count=2 mods=1 rules=0 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=off fixture=plain on=false count=2 mods=1 rules=0 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+WARNING: 9450 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== fixoffrule.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=off fixture=rule on=false count=2 mods=1 rules=1 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=off fixture=rule on=false count=2 mods=1 rules=1 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=off fixture=rule on=false count=2 mods=1 rules=1 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+WARNING: 9450 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== fixmissingplain.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=missing fixture=plain on=true count=2 mods=1 rules=0 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=missing fixture=plain on=true count=2 mods=1 rules=0 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=missing fixture=plain on=true count=2 mods=1 rules=0 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+WARNING: 9450 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== fixmissingrule.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+round=0 mode=missing fixture=rule on=true count=2 mods=1 rules=1 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=1 mode=missing fixture=rule on=true count=2 mods=1 rules=1 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+saved=true
+loaded=true
+round=2 mode=missing fixture=rule on=true count=2 mods=1 rules=1 notes=[] preview=true real=true applied=0 stats=[[2, { "damage": 110000, "haste": 10000 }, []], [3, { "damage": 110000, "haste": 10000 }, []]]
+step=true fight=true tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=3
+WARNING: 9450 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3802 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

@@ -1,0 +1,51 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「gear_63、bundle_63、roles_63、three_roles、roles_62、p04_call、level_372、shop_barter_290」的套件：9 个
+[p04-call] 停自主：单独 6 下 / 配对 3 下（全是调用）
+[p04-call] 耐力 10：{ "at": 10000, "side": 0, "driver": 26, "callee": 25, "parent": 2, "root": 2, "kind": "auto", "ok": true, "seed": 7, "stamina_before": 100000, "opportunity": {  }, "stamina_after": 0, "spent": { "stamina": 100000 }, "paid_state": {  }, "fire": 4 }
+[p04-call] 耐力 9：{ "at": 10000, "side": 0, "driver": 28, "callee": 27, "parent": 2, "root": 2, "kind": "auto", "ok": false, "seed": 7, "stamina_before": 90000, "opportunity": {  }, "reason": "cost", "cost": { "cost": "ResourceCost", "resource": "stamina", "need": 100000, "have": 90000 }, "stamina_after": 90000, "paid_state": {  }, "spent": {  } }
+[p04-call] 耐力 0：{ "at": 10000, "side": 0, "driver": 30, "callee": 29, "parent": 2, "root": 2, "kind": "auto", "ok": false, "seed": 7, "stamina_before": 0, "opportunity": {  }, "reason": "cost", "cost": { "cost": "ResourceCost", "resource": "stamina", "need": 100000, "have": 0 }, "stamina_after": 0, "paid_state": {  }, "spent": {  } }
+[p04-call] 抢最后一份：{ "at": 10000, "side": 0, "driver": 56, "callee": 55, "parent": 3, "root": 3, "kind": "auto", "ok": false, "seed": 7, "stamina_before": 0, "opportunity": {  }, "reason": "cost", "cost": { "cost": "ResourceCost", "resource": "stamina", "need": 100000, "have": 0 }, "stamina_after": 0, "paid_state": {  }, "spent": {  } }
+[p04-call] 回环诊断：{ "at": 10000, "side": 0, "uid": 71, "root": 1, "parent": 6, "chain": [{ "seq": 6, "name": "item_fired", "kind": "chain", "uid": 72 }, { "seq": 1, "name": "item_fired", "kind": "auto", "uid": 71 }], "seed": 4242 }
+[p04-call] 装载：fed [93]；木棍一次调用付 6 耐力，自主一次 6
+[p04-call] 附魔驱动被拒：{ "at": 10000, "side": 0, "driver": 99, "callee": 98, "parent": 1, "root": 1, "kind": "enchant", "ok": false, "seed": 7, "reason": "not_auto" }；父链 [{ "seq": 1, "name": "item_fired", "kind": "auto", "uid": 99 }]
+[p04-call] 复制驱动被拒：{ "at": 0, "side": 0, "driver": 101, "callee": 100, "parent": 42, "root": 40, "kind": "copy", "ok": false, "seed": 7, "reason": "not_auto" }
+[p04-call-run] 自己出手 { "before": 27, "after": 26, "won": true, "hits": 6, "fed": [2], "stopped": false }；被调用 { "before": 27, "after": 26, "won": true, "hits": 6, "fed": [2], "stopped": true }
+march weight 32 total 35
+march weight 30 total 33
+march weight 30 total 33
+extract marcus items=[&"bag_leather", &"bag_small", &"berserker_twin_axes"]
+swing auto need 100000 spent 100000
+swing call need 100000 spent 100000
+swing extra need 100000 spent 100000
+swing auto need 100000 spent 92000
+swing call need 100000 spent 100000
+swing extra need 100000 spent 100000
+swing auto need 100000 spent 92000
+swing call need 100000 spent 100000
+swing extra need 100000 spent 100000
+extract brutus items=[&"bag_leather", &"bag_leather", &"berserker_twin_axes"]
+extract mechanist items=[]
+bundle 12 -> 13
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+astrologer loans=[&"star_ruler", &"bag_leather", &"bandage", &"salve", &"whetstone", &"shortsword"]
+astrologer cards=[&"card_astrologer_oracle", &"card_astrologer_triad", &"card_astrologer_ward"]
+extract astrologer items=[]
+mechanist loans=[&"gear_case", &"bag_leather", &"ratchet_hammer", &"knife", &"salve"]
+mechanist cards=[&"card_mechanist_bidirectional", &"card_mechanist_clutch", &"card_mechanist_preload", &"card_mechanist_shift", &"card_mechanist_timing"]
+calls 6
+extract mechanist items=[]
+scavenger loans=[&"rag_bag"]
+scavenger cards=[&"card_scavenger_ballast", &"card_scavenger_return"]
+extract scavenger items=[&"metal_clasp", &"metal_clasp"]
+最慢套件（仅计方法执行时间）
+  7944.5 ms  326 项  res://tests/run/test_level_372.gd
+  7347.0 ms  56 项  res://tests/ui/test_roles_62.gd
+  6074.4 ms  381 项  res://tests/ui/test_three_roles.gd
+  3970.7 ms  47 项  res://tests/ui/test_roles_63.gd
+  2628.0 ms  129 项  res://tests/run/test_shop_barter_290.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  1205 项断言，9 个套件，耗时 39234 ms
+======================================================

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_5ckrj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_pewdo"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_jo6no"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_f0o5p"]
+
+[resource]
+script = ExtResource("4_f0o5p")
+id = &"card_mechanist_expand_active"
+display_name = "拓展主动区"
+display_names = {
+"en": "Expand Active Zone"
+}
+tags = Array[StringName]([&"card_mechanist_expand_active"])

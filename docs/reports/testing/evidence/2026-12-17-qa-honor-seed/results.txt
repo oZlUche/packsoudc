@@ -1,0 +1,214 @@
+## cols.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+columns zh small width=1180 left_end=622.0 right=636.0 ok=true
+columns zh small width=846 left_end=445.9423828125 right=455.979675292969 ok=true
+columns zh medium width=1180 left_end=622.0 right=636.0 ok=true
+columns zh medium width=846 left_end=445.9423828125 right=455.979675292969 ok=true
+columns zh large width=1180 left_end=622.0 right=636.0 ok=true
+columns zh large width=846 left_end=445.9423828125 right=455.979675292969 ok=true
+columns en small width=1180 left_end=622.0 right=636.0 ok=true
+columns en small width=846 left_end=445.9423828125 right=455.979675292969 ok=true
+columns en medium width=1180 left_end=622.0 right=636.0 ok=true
+columns en medium width=846 left_end=445.9423828125 right=455.979675292969 ok=true
+columns en large width=1180 left_end=622.0 right=636.0 ok=true
+columns en large width=846 left_end=445.9423828125 right=455.979675292969 ok=true
+exit=0
+## en.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 01 open
+   ok  narrow room: window 846 px wide ≤ 900
+   ok  window open: 06P2 held, six pieces, three kinds, shield 9 (real fight 9), goal folded
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 pick_gift
+   ok  pick the gift pear: a preview only (no seed, 9 stays), nothing eaten
+STEP 04 cancel
+   ok  cancel: no pick, nothing eaten
+STEP 05 berry_pear
+   ok  berry then the hand-found pear: two seeds, pumpkin carried, shield 9: met; 06P2 9 → 9 → 9
+STEP 06 plain
+   ok  switch to no card: the same acts, 9 → 6 → 3, no seed: not yet
+STEP 07 back_card
+   ok  switch back: met again
+STEP 08 order2
+   ok  the other order: met too
+STEP 09 gift_second
+   ok  gift pear second: shield 9 but one seed: not yet; two hints (pears side by side)
+STEP 10 pumpkin
+   ok  the pumpkin: preview says cannot eat raw, Eat grey, refused, nothing spent
+STEP 11 same_twice
+   ok  the same berry twice: refused (gone), one act only
+STEP 12 n3
+   ok  two seeds, then n3 and the honeydew: no third seed
+STEP 13 n2
+   ok  n2: three black beans are one kind
+STEP 14 chapter
+   ok  end the chapter: old kinds and seeds give nothing
+STEP 15 focus_pears
+   ok  keyboard: pick the gift pear, then the other pear, cancel: focus stays on the picked pear
+STEP 16 undo
+   ok  undo: one eaten, one seed
+STEP 17 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 18 reenter
+   ok  open again: a fresh start (card held, nothing eaten, goal folded)
+STEP 19 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+exit=0
+## imp0bf939924.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## imp1095cf822.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+## keys.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_pin_keys.gd」的套件：1 个
+board on=true size=(8, 6) uid=1 free=9
+key 81 rot=3 drag=true
+key 69 rot=0 drag=true
+key 4194305 rot=0 drag=false
+live uid=1 count=1 board=true storage=false
+live uid=25 count=1 board=true storage=false
+live uid=26 count=1 board=true storage=false
+disk uid=1 count=1 board=true storage=false
+disk uid=25 count=1 board=true storage=false
+disk uid=26 count=1 board=true storage=false
+board on=false size=(8, 6) uid=1 free=9
+key 81 rot=3 drag=true
+key 69 rot=0 drag=true
+key 4194305 rot=0 drag=false
+live uid=1 count=1 board=true storage=false
+live uid=25 count=1 board=true storage=false
+live uid=26 count=1 board=true storage=false
+disk uid=1 count=1 board=true storage=false
+disk uid=25 count=1 board=true storage=false
+disk uid=26 count=1 board=true storage=false
+跳过 0，未覆盖 0
+通过  24 项断言，1 个套件，耗时 6209 ms
+exit=0
+## pin.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+SCRIPT ERROR: Parse Error: Assigned value for constant "P" isn't a constant expression.
+只跑含「test_qa_pin.gd」的套件：0 个
+跳过 0，未覆盖 2
+失败  0 / 0 项断言未通过，另有 2 项未覆盖
+exit=1
+## pin2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「test_qa_pin.gd」的套件：1 个
+board on=true size=(8, 6) uid=1 free=9
+refusal (3, 1)
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint=军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 drop=true pos=(3, 1) free=8 drag=false
+refusal (3, 2)
+move (3, 1) -> (3, 2) cell=[true, false, 0, 0] allowed=true color=red hint= drop=true pos=(3, 2) free=9 drag=false
+refusal (3, 1)
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint=军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 drop=true pos=(3, 1) free=8 drag=false
+refusal (6, 4)
+move (3, 1) -> (6, 4) cell=[true, false, 0, 0] allowed=true color=red hint= drop=true pos=(6, 4) free=9 drag=false
+reload (6, 4) free=9
+refusal (3, 1)
+move (6, 4) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint=军功牌 银 · 包内空格 9 → 8 · 受益 +2 留 0 失 0 drop=true pos=(3, 1) free=8 drag=false
+refusal (2, 2)
+move (3, 1) -> (2, 2) cell=[true, false, 2, 0] allowed=true color=green hint=军功牌 银 · 包内空格 8 → 8 · 受益 +0 留 1 失 1 drop=true pos=(2, 2) free=8 drag=false
+refusal (-1, 1) out
+move (2, 2) -> (-1, 1) cell=[false, <null>, <null>, <null>] allowed=false color=none hint= drop=false pos=(2, 2) free=8 drag=false
+refusal (2, 0) taken
+move (2, 2) -> (2, 0) cell=[true, false, 2, 25] allowed=false color=yellow hint= drop=true pos=(2, 0) free=10 drag=true
+rotQ 3
+rotE 0
+board on=false size=(8, 6) uid=1 free=9
+refusal (3, 1)
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint= drop=true pos=(3, 1) free=8 drag=false
+refusal (3, 2)
+move (3, 1) -> (3, 2) cell=[true, false, 0, 0] allowed=true color=red hint= drop=true pos=(3, 2) free=9 drag=false
+refusal (3, 1)
+move (3, 2) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint= drop=true pos=(3, 1) free=8 drag=false
+refusal (6, 4)
+move (3, 1) -> (6, 4) cell=[true, false, 0, 0] allowed=true color=red hint= drop=true pos=(6, 4) free=9 drag=false
+reload (6, 4) free=9
+refusal (3, 1)
+move (6, 4) -> (3, 1) cell=[true, false, 3, 0] allowed=true color=green hint= drop=true pos=(3, 1) free=8 drag=false
+refusal (2, 2)
+move (3, 1) -> (2, 2) cell=[true, false, 2, 0] allowed=true color=green hint= drop=true pos=(2, 2) free=8 drag=false
+refusal (-1, 1) out
+move (2, 2) -> (-1, 1) cell=[false, <null>, <null>, <null>] allowed=false color=none hint= drop=false pos=(2, 2) free=8 drag=false
+refusal (2, 0) taken
+move (2, 2) -> (2, 0) cell=[true, false, 2, 25] allowed=false color=yellow hint= drop=true pos=(2, 0) free=10 drag=true
+rotQ 3
+rotE 0
+跳过 0，未覆盖 0
+失败  6 / 56 项断言未通过，另有 0 项未覆盖
+  ✗ [honor on=true] preview (3, 2)
+  ✗ [honor on=true] hint (3, 2)
+  ✗ [honor on=true] preview (6, 4)
+  ✗ [honor on=true] hint (6, 4)
+  ✗ [honor on=false] preview (3, 2)
+  ✗ [honor on=false] preview (6, 4)
+exit=1
+## suite.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+只跑含「/test_p07_trial_seed」的套件：2 个
+跳过 0，未覆盖 0
+通过  288 项断言，2 个套件，耗时 4427 ms
+exit=0
+## zh.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+STEP 01 open
+   ok  window open: 06P2 held, six pieces, three kinds, shield 9 (real fight 9), goal folded
+STEP 02 goal
+   ok  Try it: the goal line shows
+STEP 03 pick_gift
+   ok  pick the gift pear: a preview only (no seed, 9 stays), nothing eaten
+STEP 04 cancel
+   ok  cancel: no pick, nothing eaten
+STEP 05 berry_pear
+   ok  berry then the hand-found pear: two seeds, pumpkin carried, shield 9: met; 06P2 9 → 9 → 9
+STEP 06 plain
+   ok  switch to no card: the same acts, 9 → 6 → 3, no seed: not yet
+STEP 07 back_card
+   ok  switch back: met again
+STEP 08 order2
+   ok  the other order: met too
+STEP 09 gift_second
+   ok  gift pear second: shield 9 but one seed: not yet; two hints (pears side by side)
+STEP 10 pumpkin
+   ok  the pumpkin: preview says cannot eat raw, Eat grey, refused, nothing spent
+STEP 11 same_twice
+   ok  the same berry twice: refused (gone), one act only
+STEP 12 n3
+   ok  two seeds, then n3 and the honeydew: no third seed
+STEP 13 n2
+   ok  n2: three black beans are one kind
+STEP 14 chapter
+   ok  end the chapter: old kinds and seeds give nothing
+STEP 15 focus_pears
+   ok  keyboard: pick the gift pear, then the other pear, cancel: focus stays on the picked pear
+STEP 16 undo
+   ok  undo: one eaten, one seed
+STEP 17 leave
+   ok  Back: the window goes, focus back on the opener
+STEP 18 reenter
+   ok  open again: a fresh start (card held, nothing eaten, goal folded)
+STEP 19 close
+   ok  Esc closes it, focus back on the opener
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before)
+REPLAY OK · 19 steps · 0 mismatches
+exit=0
+f18dac23a64ae6cb7752b68a6c13bfba4164f88313effd1f94b2ec8a8b62e007 p07_t13_en_large_narrow_01_open.png
+dbf019fc9400a80bf17b37e47f7e58659044298f8e216c76a9a7bf162263502c p07_t13_en_large_narrow_03_pick_gift.png
+76b74c949c389541a2061700e737a28fe3e0c67bd6e46c735bcd410af6e01009 p07_t13_en_large_narrow_05_berry_pear.png
+97095936af66e286b3197cb68f6bf4571e81c5493ad520accb1a2027285679bc p07_t13_en_large_narrow_06_plain.png
+28de16425ea41845e4b8be1f8529dc4af224c419ab61206989028c1155eb78e5 p07_t13_en_large_narrow_09_gift_second.png
+dbf892f9526ca6a891e41cca0e54e32e9370356a8351851e098eb6d8570c55e7 p07_t13_en_large_narrow_10_pumpkin.png
+a0d16a8849359f40922117ad3bcfea6dd23c037a932fa7d88959ba32e936fae0 p07_t13_en_large_narrow_12_n3.png
+b689fc21c1137956f0b99486b8e1f719ef8a61071257dbfee5371c140e0e0b79 p07_t13_en_large_narrow_13_n2.png
+7d55fd96cd3cd2b2841ca502b972a55298b83f4be0ac7224d8978e80026b6223 p07_t13_en_large_narrow_14_chapter.png
+9e9562c2768a305423958e536c9e034a43b895778fed70d9c91b1bd5572dd91e p07_t13_en_large_narrow_15_focus_pears.png
+f18dac23a64ae6cb7752b68a6c13bfba4164f88313effd1f94b2ec8a8b62e007 p07_t13_en_large_narrow_18_reenter.png

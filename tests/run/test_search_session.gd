@@ -82,6 +82,19 @@ static func run_draw(t: TestCase) -> void:
 	# 同种子同结果
 	t.eq(SearchSession.draw_items(rules, items, 0.3, 1, _rng(5)), SearchSession.draw_items(rules, items, 0.3, 1, _rng(5)), "同种子找到的一样")
 
+	# 474：先抽档 —— 每一档的权重合计 = 那一档的权重，和档里有几件无关
+	var ws := SearchSession.item_weights(cands, rules, items, 0.0, 0, {})
+	var per_tier := {}
+	var counts := {}
+	for j in cands.size():
+		var r := items.get_def(cands[j]).rarity
+		per_tier[r] = float(per_tier.get(r, 0.0)) + ws[j]
+		counts[r] = int(counts.get(r, 0)) + 1
+	for r in per_tier:
+		t.check(absf(float(per_tier[r]) - rules.rarity_weight(int(r), 0.0, 0)) < 0.0001,
+			"第 %d 档 %d 件，合计权重 %.3f = 那一档的权重 %.3f" % [int(r), int(counts[r]), float(per_tier[r]), rules.rarity_weight(int(r), 0.0, 0)])
+	t.check(rules.rarity_weights[4] < rules.rarity_weights[3], "金档权重比紫档低（474：金 0.7）")
+
 
 static func run_session(t: TestCase) -> void:
 	t.begin("搜索 · 一次会话：搜到满、随时走、遭遇即止、进度跟着图存")

@@ -1,0 +1,29 @@
+QA full [80, false, true]
+QA walk [22, true]
+QA normal [3, &"shortsword", true, true, true, true]
+QA fill [13, false, true]
+QA resume [true, 80]
+QA restored [false, true, true]
+WARNING: MetaState.absorb: 保险箱里的 shortsword 放不下，丢弃
+         [0] absorb (res://core/meta/meta_state.gd:471)
+QA result ["exit", true, { "source": "departure", "def": "shortsword", "target": "entrusted" }, 1, [[[], []], 23, 80]]
+QA disk ["exit", 0, [[[], []], 23, 80]]
+QA sell { "count": 80, "funds": 160, "locked": 0, "favorite": 0 }
+QA store { "moved": 20, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["exit", 1, [[[], []], 183, 18]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["exit", 2, [[[], []], 183, 18]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA full [0, true, true]
+QA walk [22, true]
+QA normal [3, &"shortsword", true, true, true, true]
+QA fill [13, false, true]
+QA resume [true, 0]
+QA restored [false, true, true]
+QA result ["space", true, { "source": "departure", "def": "shortsword", "target": "entrusted" }, 1, [[[], [21]], 23, 1]]
+QA disk ["space", 0, [[[], [21]], 23, 19]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["space", 1, [[[], [21]], 23, 19]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["space", 2, [[[], [21]], 23, 19]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }

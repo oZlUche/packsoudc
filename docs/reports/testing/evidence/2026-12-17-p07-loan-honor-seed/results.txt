@@ -1,0 +1,63 @@
+import2059471f2f9 0
+test2059471f2f9 0
+zh2059471f2f9 0
+import205ada8dc2f 0
+test205ada8dc2f 0
+zh205ada8dc2f 0
+en205ada8dc2f 127
+import20ec95e1589 0
+test20ec95e1589 0
+zh20ec95e1589 127
+import20gec95e1589 0
+zh20gec95e1589 0
+import20g5ada8dc2f 0
+en20g5ada8dc2f 0
+test2059471f2f9.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  863 项断言，2 个套件，耗时 3008 ms
+WARNING: 3483 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+test205ada8dc2f.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+跳过 0，未覆盖 0
+通过  2354 项断言，3 个套件，耗时 8771 ms
+test20ec95e1589.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: MetaState.absorb: trip-x 已经结算过，不再发
+跳过 0，未覆盖 0
+通过  450 项断言，11 个套件，耗时 23900 ms
+WARNING: 84419 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5142 resources still in use at exit (run with --verbose for details).
+zh2059471f2f9.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+REPLAY OK · 20 steps · 0 mismatches
+WARNING: 631 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+zh205ada8dc2f.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+REPLAY OK · 42 steps · 0 mismatches
+zh20ec95e1589.log
+env: ‘xvfb-run’: No such file or directory
+zh20gec95e1589.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+ERROR: 2 shaders of type CanvasShaderGLES3 were never freed
+WARNING: 11368 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5590 resources still in use at exit (run with --verbose for details).
+SHOT p07_l119_trip_zh_large_1_map_departed.png
+SHOT p07_l119_trip_zh_large_2_result.png
+SHOT p07_l119_trip_zh_large_3_back_board.png
+SHOT p07_l119_trip_zh_large_4_stored.png
+SHOT p07_l119_trip_zh_large_5_trip2.png
+en205ada8dc2f.log
+env: ‘xvfb-run’: No such file or directory
+en20g5ada8dc2f.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+REPLAY OK · 42 steps · 0 mismatches
+SHOT p07_l220_en_large_23_corners_route.png
+SHOT p07_l220_en_large_24_corners_01_try_0-0.png
+SHOT p07_l220_en_large_25_corners_02_try_7-5.png
+SHOT p07_l220_en_large_26_corners_03_try_8-2.png
+SHOT p07_l220_en_large_27_corners_04_try_0-2.png
+SHOT p07_l220_en_large_28_corners_05_try_2-2.png
+SHOT p07_l220_en_large_29_corners_06_try_3-2.png

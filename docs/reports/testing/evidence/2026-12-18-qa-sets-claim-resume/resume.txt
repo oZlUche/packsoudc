@@ -1,0 +1,143 @@
+===== g2065/q171.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_171_scaling.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["events","characters","difficulties"])
+	var d=A._diff()
+	var f=S.flow(c,"qa171")
+	S.pass_tutorials(f)
+	f.difficulties.append(d)
+	var s=f.begin(c.chapter,null,4242,[] as Array[int],f.characters_for(c.chapter)[0],[],d)
+	print("start ",s.events.boss_hp_mult," ",s.events.boss_speed_mult," save=",f.save())
+	for adapt in [false,true]:
+		for i in 2:
+			var g=S.flow(c,"qa171",10000.0,null,true)
+			g.difficulties.append(d)
+			print("load=",g.continue_run())
+			var r=g.run
+			var n=A._first(r,&"core")
+			if adapt:Mod171Run.attach(r,{}).resume(r)
+			print("adapt=",adapt," round=",i," boss=",r.events.boss_hp_mult," speed=",r.events.boss_speed_mult," map=",n.content.get(EnemyKit.HP_MULT)," actual=",A._real_input(r,n).get(EnemyKit.HP_MULT))
+	quit()
+===== g2065/hp.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_171_scaling.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["events","characters","difficulties"])
+	var d=A._diff()
+	var f=S.flow(c,"qa171")
+	S.pass_tutorials(f)
+	f.difficulties.append(d)
+	var s=f.begin(c.chapter,null,4242,[] as Array[int],f.characters_for(c.chapter)[0],[],d)
+	print("start ",s.events.boss_hp_mult," ",s.events.boss_speed_mult," save=",f.save())
+	for adapt in [false,true]:
+		for i in 2:
+			var g=S.flow(c,"qa171",10000.0,null,true)
+			g.difficulties.append(d)
+			print("load=",g.continue_run())
+			var r=g.run
+			var n=A._first(r,&"core")
+			if adapt:Mod171Run.attach(r,{}).resume(r)
+			for kind in [&"battle",&"core"]:
+				var b=A._first(r,kind)
+				print(kind," map spec=",Mod171Scaling.stats_of(r,b.content)," real spec=",Mod171Scaling.stats_of(r,A._real_input(r,b)))
+			print("adapt=",adapt," round=",i," boss=",r.events.boss_hp_mult," speed=",r.events.boss_speed_mult," map=",n.content.get(EnemyKit.HP_MULT)," actual=",A._real_input(r,n).get(EnemyKit.HP_MULT))
+	quit()
+===== a171.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+start 1.4 1.25 save=true
+load=true
+adapt=false round=0 boss=1.0 speed=1.0 map=2.1 actual=1.5
+load=true
+adapt=false round=1 boss=1.0 speed=1.0 map=2.1 actual=1.5
+load=true
+adapt=true round=0 boss=1.4 speed=1.25 map=2.1 actual=2.1
+load=true
+adapt=true round=1 boss=1.4 speed=1.25 map=2.1 actual=2.1
+WARNING: 10305 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4266 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== hp.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+start 1.4 1.25 save=true
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 6300000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=false round=0 boss=1.0 speed=1.0 map=2.1 actual=1.5
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 6300000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=false round=1 boss=1.0 speed=1.0 map=2.1 actual=1.5
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=true round=0 boss=1.4 speed=1.25 map=2.1 actual=2.1
+load=true
+battle map spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 } real spec={ "spec_max_hp": 2156250, "max_hp": 143.75, "max_stamina": 130.0, "regen_stamina": 10.4, "haste": 30000 }
+core map spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 } real spec={ "spec_max_hp": 8820000, "max_hp": 420.0, "max_stamina": 130.0, "regen_stamina": 13.0, "haste": 87500 }
+adapt=true round=1 boss=1.4 speed=1.25 map=2.1 actual=2.1
+WARNING: 10305 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4266 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== suite171.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_171_scaling」的套件：1 个
+最慢套件（仅计方法执行时间）
+  7448.4 ms  100 项  res://tests/run/test_mod_171_scaling.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  100 项断言，1 个套件，耗时 8348 ms
+======================================================
+WARNING: 9726 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4266 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== g2080/q183.gd
+extends SceneTree
+const A=preload("res://tests/run/test_mod_183_overlay_restore.gd")
+func _initialize():
+	var c=A.NS._content()
+	for kind in [&"search",&"shop"]:
+		var t=TestCase.new()
+		var f=A._start(t,c,"qa",kind)
+		if kind==&"search":A._into_search(t,f)
+		while f.screen==GameFlow.Screen.EVENT:f.choose_event(0)
+		print(kind," overlay=",f.screen," direct=",f.reopen_node()," gate=",A.G.reopen_why(f,A.G.target(f).ticket).why)
+		print("hide=",f.hide_overlay()," reopen=",f.can_reopen()," shop=",f.run.events.current_shop!=null)
+		for i in 2:
+			print("save=",f.save()," keys=",JSON.parse_string(FileAccess.get_file_as_string(f.save_path)).keys().filter(func(k):return "shop" in k or "search" in k))
+			var g=A.S.flow(c,A.PREFIX+"qa",100000.0,null,true)
+			print("load=",g.continue_run()," shop=",g.run.events.current_shop!=null," search=",g.run.events.current_search!=null," screen=",g.screen," reopen=",g.can_reopen()," target=",A.G.target(g).kind)
+			f=g
+	quit()
+===== a183.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+search overlay=5 direct=true gate=not_map
+hide=true reopen=true shop=false
+save=true keys=["searched_nodes"]
+load=true shop=false search=false screen=4 reopen=true target=loot
+save=true keys=["searched_nodes"]
+load=true shop=false search=false screen=4 reopen=true target=loot
+shop overlay=6 direct=true gate=not_map
+hide=true reopen=true shop=true
+save=true keys=["searched_nodes"]
+load=true shop=false search=false screen=2 reopen=false target=
+save=true keys=["searched_nodes"]
+load=true shop=false search=false screen=2 reopen=false target=
+WARNING: 10905 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4262 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

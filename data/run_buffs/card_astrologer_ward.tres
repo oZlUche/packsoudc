@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_pmf0o"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1n7gm"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ij0xy"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_myryr"]
+
+[resource]
+script = ExtResource("4_myryr")
+id = &"card_astrologer_ward"
+display_name = "守成"
+display_names = {
+"en": "Safekeeping"
+}
+tags = Array[StringName]([&"card_astrologer_ward"])

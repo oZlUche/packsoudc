@@ -1,0 +1,70 @@
+--- parts ---
+extends SceneTree
+func _initialize():
+	var ctx=ContentImporter.Context.new()
+	var rep=ImportReport.new()
+	var part=ContentImporter.import_rule_part({"id":"dual","trigger":{"type":"on_schedule"},"cadence":{"type":"always"}},ctx,rep)
+	print("dual ",part.filled()," ",rep.to_text()," registered ",ctx.find_rule_part(&"dual")!=null)
+	var next=ImportReport.new()
+	var raw={"id":"temp","shape":["1"],"combat":{"rules":[{"trigger":"@dual","cadence":{"type":"cooldown","seconds":1},"effects":[{"type":"deal_damage","amount":2,"damage_stat":""}]}]}}
+	var it=ContentImporter.import_item(raw,ctx,next)
+	print("item ",next.to_text()," trigger ",it.combat.rules[0].trigger is OnSchedule)
+	var original=load("res://data/rule_parts/on_schedule.tres")
+	print("actual filled ",original.filled())
+	for fac in ["","unknown","smithy"]:
+		var r=ImportReport.new()
+		var data=JSON.parse_string(FileAccess.get_file_as_string("res://data/authoring/npcs/blacksmith.json"))
+		var gate=data.specials[0].requires[0]
+		gate.facility=fac
+		gate.level=1
+		var npc=ContentImporter.import_npc(data,ContentImporter.Context.new(),r)
+		var path="user://smith.tres"
+		var m=MetaState.new()
+		print(fac," ",r.to_text()," saved ",ResourceSaver.save(npc,path))
+		var loaded=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
+		var cond=loaded.specials[0].requires[0]
+		print("read ",cond.facility," level1 ",cond.check(NpcChatter.context(m))," no_meta ",cond.check(NpcChatter.context(null)))
+		cond.level=2
+		print("level2 ",cond.check(NpcChatter.context(m)))
+	quit()
+
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+dual 2 ✗ ：一份构件只填扳机 / 节奏 / 消耗 / 效果中的一个（现在填了 2 个） registered true
+item ✓ 没有问题 trigger true
+actual filled 1
+ ✓ 没有问题 saved 0
+read  level1 true no_meta false
+level2 false
+unknown ✓ 没有问题 saved 0
+read unknown level1 true no_meta false
+level2 false
+smithy ✓ 没有问题 saved 0
+read smithy level1 true no_meta false
+level2 false
+exit=0
+
+
+--- imp475 ---
+python3 <<'PY'
+import json,pathlib
+for p in pathlib.Path('iso/data/authoring').rglob("*.json"):
+ if p.name=="on_schedule.json" and p.parent.name=="rule_parts":
+  raw=json.loads(p.read_text())
+  raw["cadence"]={"type":"always"}
+  p.write_text(json.dumps(raw))
+PY
+sha256sum iso/data/{rule_parts/on_schedule,items/steel_axe}.tres
+bash run iso log res://tools/import_content.gd >/dev/null
+grep -E 'on_schedule|钢斧|steel_axe|错误|导入失败|exit=' log|tail -8
+sha256sum iso/data/{rule_parts/on_schedule,items/steel_axe}.tres
+
+
+e33347c50d869e66f1bc74664d84e4183bf5ffaf2cdd3b03c141fb2e477c303c  iso/data/rule_parts/on_schedule.tres
+1b9d599356ca663adb14085fd17a5f99f9dce43de5e6ad7c940943c3892b0a0f  iso/data/items/steel_axe.tres
+✗ rule_parts/on_schedule.json：一份构件只填扳机 / 节奏 / 消耗 / 效果中的一个（现在填了 2 个）
+导入失败，1 条错误，38 条警告 —— 未产出任何资产
+✗ rule_parts/on_schedule.json：一份构件只填扳机 / 节奏 / 消耗 / 效果中的一个（现在填了 2 个）
+exit=1
+e33347c50d869e66f1bc74664d84e4183bf5ffaf2cdd3b03c141fb2e477c303c  iso/data/rule_parts/on_schedule.tres
+1b9d599356ca663adb14085fd17a5f99f9dce43de5e6ad7c940943c3892b0a0f  iso/data/items/steel_axe.tres

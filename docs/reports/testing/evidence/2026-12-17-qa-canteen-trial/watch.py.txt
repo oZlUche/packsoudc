@@ -1,0 +1,30 @@
+from pathlib import Path
+import re
+d=Path('g10/tests/run')
+for k in ['run_state','save_reliability_173','mod_10_wiring']:
+ s=(d/('test_'+k+'.gd')).read_text()
+ for m in reversed(list(re.finditer(r'(?:RunState\.(?:start|from_dict)|RunSave\.(?:read|from_text)|f\.begin(?:_direct)?)\(',s))):
+  i=m.end();depth=1
+  while depth:
+   depth+=(s[i]=='(')-(s[i]==')')
+   i+=1
+  s=s[:m.start()]+'watch('+s[m.start():i]+')'+s[i:]
+ s=re.sub(r'(?m)^(\t+)(.*?\b([gfh])\.continue_run\(\).*)$',r'\1\2\n\1watch(\3.run)',s)
+ s+="""
+
+static var refs=[]
+static func watch(r:RunState)->RunState:
+	if r!=null:refs.append(weakref(r))
+	return r
+static func qa_end():
+	var live=0
+	for ref in refs:
+		var obj=ref.get_ref()
+		if obj!=null:
+			live+=1
+			if OS.get_environment("CLEAN")=="1":obj.dispose()
+	print("live=",live," total=",refs.size())
+	refs.clear()
+"""
+ (d/('test_qa48_'+k+'.gd')).write_text(s)
+Path('loop.gd').write_text(Path('../qa1839/loop10.gd').read_text().replace('test_qalife','test_qa48'))

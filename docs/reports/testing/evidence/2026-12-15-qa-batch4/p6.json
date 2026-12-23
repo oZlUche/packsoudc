@@ -1,0 +1,30 @@
+{
+	"checks": 148,
+	"elapsed_ms": 13135,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 70,
+			"methods": {
+				"frame_messenger_fit": 30,
+				"frame_messenger_flow": 40
+			},
+			"path": "res://tests/ui/test_p06_entrust_ui.gd",
+			"usec": 7448056
+		},
+		{
+			"checks": 78,
+			"methods": {
+				"run_grant": 15,
+				"run_persist": 14,
+				"run_reject": 14,
+				"run_shared_grid": 14,
+				"run_trip": 21
+			},
+			"path": "res://tests/run/test_p06_entrust.gd",
+			"usec": 4395263
+		}
+	]
+}

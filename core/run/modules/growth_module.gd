@@ -49,7 +49,7 @@ func install(run: RunState) -> void:
 	if run == null or run.board == null:
 		return
 	_run = run
-	run.board.growth_locks = true
+	run.board.growth_locks = not paused
 	if not run.board.changed.is_connected(_sync):
 		run.board.changed.connect(_sync)
 	var clock := run.travel.clock if run.travel != null else null
@@ -59,11 +59,30 @@ func install(run: RunState) -> void:
 		_clock = clock
 		if _clock != null:
 			_clock.advanced.connect(_on_advanced)
+	if not paused and (run.resuming_module(ID) or run.mod08_resuming.has(Mod08ItemKeys.GROWTH)):
+		_seen.clear()     # MOD-10：存档里走步生长关着、这次开着：按当前位置重建追踪，不补算离板清零
 	_sync()
+
+
+## 走步生长停着：模块暂停，或这一趟 items.growth 关（MOD-10）。停着不累计、不清零，扎根照原规则
+func _off() -> bool:
+	return paused or (_run != null and not _run.item_on(Mod08ItemKeys.GROWTH))
+
+
+func pause_changed() -> void:
+	if _run != null and _run.board != null:
+		_run.board.growth_locks = not paused
+		if not paused:
+			# 暂停期间移过的物品不补算离开棋盘的重置。
+			_seen.clear()
+			_insts.clear()
+			_sync()
 
 
 ## 棋盘上会长的、整件在包里的、不休眠的那些（uid 升序）
 func growing() -> Array[ItemInstance]:
+	if _off():
+		return []
 	var out: Array[ItemInstance] = []
 	if _run == null or _run.board == null:
 		return out
@@ -80,6 +99,8 @@ func growing() -> Array[ItemInstance]:
 
 
 func _on_advanced(_total: int, delta: int) -> void:
+	if _off():
+		return
 	_sync()
 	var any := false
 	for inst in growing():
@@ -94,6 +115,8 @@ func _on_advanced(_total: int, delta: int) -> void:
 
 ## 对一遍「谁在棋盘上」：离开的清零、从别处回来的清零
 func _sync() -> void:
+	if _off():
+		return
 	if _run == null or _run.board == null:
 		return
 	var board := _run.board

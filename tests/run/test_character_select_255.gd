@@ -305,7 +305,10 @@ static func frame_select_screen(t: TestCase, root: Window) -> void:
 		_lay_out(game)
 		t.eq(setup._grooves.map(func(g: Control) -> Rect2: return g.get_global_rect()), rects[0], "英文：%s 的三栏和中文一样大" % setup.character().id)
 	UiText.lang = "zh"
-	setup.choose_character(flow.characters.size() - 1)
+	for i in flow.characters.size():
+		if flow.characters[i].id == &"marcus":
+			setup.choose_character(i)
+			break
 	_lay_out(game)
 	# 首次赠包：这一回第一次选的人亮着；换个存档再进来（已送过）就没有
 	t.not_null(setup._gift_tag, "首次赠包小签：第一次选他时亮着")

@@ -1,0 +1,67 @@
+{
+	"checks": 251,
+	"elapsed_ms": 21270,
+	"failures": [],
+	"gaps": [],
+	"skips": [],
+	"suites": [
+		{
+			"checks": 70,
+			"methods": {
+				"frame_messenger_fit": 30,
+				"frame_messenger_flow": 40
+			},
+			"path": "res://tests/ui/test_p06_entrust_ui.gd",
+			"usec": 8461429
+		},
+		{
+			"checks": 78,
+			"methods": {
+				"run_grant": 15,
+				"run_persist": 14,
+				"run_reject": 14,
+				"run_shared_grid": 14,
+				"run_trip": 21
+			},
+			"path": "res://tests/run/test_p06_entrust.gd",
+			"usec": 4138344
+		},
+		{
+			"checks": 47,
+			"methods": {
+				"run_own_bag_kept": 1,
+				"run_reclaim": 43,
+				"run_shop_refuse": 3
+			},
+			"path": "res://tests/run/test_qa_entrust_gift.gd",
+			"usec": 3317410
+		},
+		{
+			"checks": 21,
+			"methods": {
+				"run_cross_save": 5,
+				"run_reload": 16
+			},
+			"path": "res://tests/run/test_qa_entrust_session.gd",
+			"usec": 1595721
+		},
+		{
+			"checks": 16,
+			"methods": {
+				"run_entrust_from_event": 16
+			},
+			"path": "res://tests/run/test_entrust_event_338.gd",
+			"usec": 978991
+		},
+		{
+			"checks": 19,
+			"methods": {
+				"run_carried_overflow": 1,
+				"run_pending_when_no_room": 6,
+				"run_safe_overflow": 12
+			},
+			"path": "res://tests/meta/test_qa_entrust_overflow.gd",
+			"usec": 937318
+		}
+	]
+}

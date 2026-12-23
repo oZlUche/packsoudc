@@ -1,0 +1,4 @@
+remove true
+acquire true
+verified true
+EXIT=0

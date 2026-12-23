@@ -1,0 +1,89 @@
+===== host69/retqa.gd
+extends SceneTree
+const C=preload("res://tests/run/test_character_skills.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=C._content()
+	for mode in ["direct","gate","inject"]:
+		var s=RunState.start(c.chapter,7,c.items,c.enemies,c.sets,[] as Array[StringName],{},[] as Array[StringName],C._character(c,&"brutus"))
+		s.events.pause_before_battle=true
+		s.pick_spawn(s.map.entry_ids[0])
+		var t=s.travel
+		var entry=t.current_id
+		var signals=[]
+		s.events.battle_retreated.connect(func(n):signals.append(n.id))
+		if mode=="gate":t.arrival_gate=func(_i,_f):return true
+		print(mode," step=",s.step_to(2)," type=",s.map.get_node(2).type," pos=",t.current_id," held=",not t.held.is_empty()," pending=",s.events.pending_battle.keys()," why=",s.events.retreat_reason())
+		if mode=="gate":
+			print("held refusal=",s.events.retreat_pending_battle())
+			t.finish_arrival()
+			t.arrival_gate=Callable()
+		if mode=="inject":t.held={"intent":MoveIntent.step(0,0,1),"first":false}
+		var intent=MapNavigator.resolve_step(s.map,2,entry)
+		var stamp=str(s.events.pending_battle).sha256_text()
+		print("before=",stamp," accepts=",t.accepts(intent)," why=",s.events.retreat_reason()," time=",t.clock.total," hp=",s.vitality.current)
+		var ok=s.events.retreat_pending_battle()
+		print("retreat=",ok," pos=",t.current_id," cleared=",s.events.pending_battle.is_empty()," signals=",signals," time=",t.clock.total," hp=",s.vitality.current)
+		if ok:print("again=",s.step_to(2)," time=",t.clock.total," same=",stamp==str(s.events.pending_battle).sha256_text())
+		s.dispose()
+	quit()
+===== host69/hunterqa.gd
+extends SceneTree
+const H=preload("res://tests/run/test_hunters.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=H._content()
+	var base=H._first_def(c)
+	var s=H._start(c,H._copy_defs(c.hunter_defs),H._difficulty([base.id] as Array[StringName]))
+	s.events.pause_before_battle=true
+	var t=s.travel
+	var signals=[]
+	s.events.battle_retreated.connect(func(n):signals.append(n.id))
+	for i in 12:
+		if s.is_over():break
+		var m=t.available_moves()
+		if m.is_empty():break
+		var to=m[0]
+		if i>0 and not s.hunters.alive().is_empty():
+			var h=s.hunters.alive()[0]
+			print("placed hunter=",h.uid," at ",to)
+			h.node_id=to
+		if not s.step_to(to):break
+		print("seed=",s.run_seed," pos=",t.current_id," held=",t.is_holding()," event=",s.events.pending," battle=",s.events.pending_battle.keys())
+		if t.is_holding():
+			print("fight=",s.events.choose(0)," kind=",s.events.pending_battle.get("kind")," reason=",s.events.retreat_reason())
+			var before=str(s.events.pending_battle)
+			print("result=",s.events.retreat_pending_battle()," kept=",before==str(s.events.pending_battle)," signals=",signals," pos=",t.current_id," time=",t.clock.total)
+			break
+		if s.events.pending_event()!=null:s.events.choose(0)
+		if not s.events.pending_battle.is_empty() and not s.events.retreat_pending_battle():break
+	quit()
+===== retqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+direct step=true type=battle pos=2 held=false pending=["node", "type", "content", "kind", "loss_cost"] why=
+before=eb9c19eafe1fc1e311b86fcb4a6bca851debc542aa78ccc07da30d6a32c995b6 accepts=true why= time=1 hp=8
+retreat=true pos=3 cleared=true signals=[2] time=2 hp=8
+again=true time=3 same=true
+gate step=true type=battle pos=2 held=true pending=[] why=没有等着开打的一场
+held refusal=false
+before=eb9c19eafe1fc1e311b86fcb4a6bca851debc542aa78ccc07da30d6a32c995b6 accepts=true why= time=1 hp=8
+retreat=true pos=3 cleared=true signals=[2] time=2 hp=8
+again=true time=3 same=true
+inject step=true type=battle pos=2 held=false pending=["node", "type", "content", "kind", "loss_cost"] why=
+before=eb9c19eafe1fc1e311b86fcb4a6bca851debc542aa78ccc07da30d6a32c995b6 accepts=false why= time=1 hp=8
+retreat=false pos=2 cleared=true signals=[2] time=1 hp=8
+exit=0
+===== hunterqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+seed=1 pos=2 held=false event={  } battle=[]
+placed hunter=1 at 1
+seed=1 pos=1 held=true event={ "node": 1, "event": "hunter_encounter:hunter_2/expel_guard", "type": "hunter", "hunter": 1 } battle=[]
+fight=true kind=<null> reason=没有等着开打的一场
+result=false kept=true signals=[] pos=2 time=2
+WARNING: 9192 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3860 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

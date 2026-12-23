@@ -1,0 +1,154 @@
+{
+  "version": 9,
+  "warehouse": {
+    "pages": [
+      {
+        "id": 200,
+        "size": [
+          10,
+          8
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ]
+  },
+  "board": null,
+  "codex": {},
+  "discovered_fusion_recipes": [],
+  "seen_item_ids": [],
+  "active_buffs": [],
+  "unlocks": [],
+  "keepsakes": [],
+  "bags": {},
+  "bag_grants": [],
+  "favorites": [],
+  "next_uid": 1,
+  "funds": 0,
+  "score": 0,
+  "runs": 0,
+  "extractions": 0,
+  "deaths": 0,
+  "best_value": 0,
+  "best_run": {},
+  "last_character": "",
+  "last_carry": [],
+  "last_carry_funds": 0,
+  "tidy_sort": 0,
+  "history": [],
+  "achievements": {},
+  "chapter_extractions": {},
+  "boss_kills": 0,
+  "battles_won": 0,
+  "seen_rules": [],
+  "reactions_seen": [],
+  "coach_seen": [],
+  "coach_done": [],
+  "briefing_seen": [],
+  "flags": {
+    "tutorial_asked": 1
+  },
+  "tech_levels": {},
+  "tech_deposits": {},
+  "market_stock": [],
+  "market_seed": 0,
+  "market_refreshes": 0,
+  "market_stall": "",
+  "npc_said": {},
+  "bark_memory": {},
+  "npc_done": {},
+  "insight": 0,
+  "insight_earned": 0,
+  "insight_spent": 0,
+  "settled_runs": [],
+  "departed_run": "run-1a26fc12bf5-abc19a10",
+  "migration_log": [],
+  "tracked_tech": "",
+  "tutorial_ledger": {
+    "1/prologue": {
+      "state": "in_progress"
+    }
+  },
+  "reward_pending": [],
+  "commissions": {
+    "rep": {},
+    "signed": {},
+    "entries": {},
+    "mutex": {},
+    "receipts": [],
+    "clues": [],
+    "grants": {},
+    "gated": false,
+    "notes": {},
+    "pins": [],
+    "note_seq": 0,
+    "board_init": false,
+    "arrived": {},
+    "formal_extractions": 0,
+    "node_news": [],
+    "gifts_claimed": {}
+  },
+  "nursery": {
+    "fields": [
+      {
+        "id": 110,
+        "size": [
+          4,
+          4
+        ],
+        "requires_bag": false,
+        "blocked": [],
+        "items": [],
+        "place_seq": 0
+      }
+    ],
+    "growth": {},
+    "last_run": "",
+    "seq": 0
+  },
+  "dust": 0,
+  "tickets": {},
+  "forged_recipes": [],
+  "canteen": {
+    "store": {
+      "id": 103,
+      "size": [
+        6,
+        6
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "pot": {
+      "id": 104,
+      "size": [
+        4,
+        4
+      ],
+      "requires_bag": false,
+      "blocked": [],
+      "items": [],
+      "place_seq": 0,
+      "only_tags": [
+        "ingredient"
+      ]
+    },
+    "moved_legacy": false,
+    "menus": [],
+    "active": -1,
+    "eaten": false,
+    "last": {}
+  },
+  "pantheon_choice": "",
+  "gods_worshipped": [],
+  "temples": [],
+  "visiting": "",
+  "content_stamp": "9640dbec0a24"
+}

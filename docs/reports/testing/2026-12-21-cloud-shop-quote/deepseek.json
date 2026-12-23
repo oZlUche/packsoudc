@@ -1,0 +1,18 @@
+{
+  "provider": "deepseek",
+  "requested": "deepseek-v4-pro",
+  "task_hash": "e0dc1f8a8a4c99ec7f6d6813b2e3513a209db73ffba82b776c1b3d03cc4c7a3d",
+  "model": "deepseek-v4-pro",
+  "stop": "stop",
+  "usage": {
+    "completion_tokens": 253,
+    "prompt_tokens": 186,
+    "total_tokens": 439,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 186
+  },
+  "seconds": 3.483
+}

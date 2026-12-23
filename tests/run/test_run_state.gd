@@ -132,7 +132,7 @@ static func run_loot_and_shop(t: TestCase) -> void:
 	t.check(s.map.get_node(battle).is_visited(), "打完点用过了")
 	t.check(s.wallet.balance > cash, "一万血两把枪：赢了，进账")
 	if s.pending_loot == null:
-		t.check(true, "这一场什么都没掉（掉落是概率）")
+		t.eq(pending.size(), 0, "无掉落不发 loot_pending")
 	else:
 		t.eq(pending.size(), 1, "发了 loot_pending")
 		var before := s.storage.item_count()

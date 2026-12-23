@@ -1,0 +1,40 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_q30_ruins.gd」的套件：1 个
+Q30 before seed=5 normal warden 开场格挡：每次物理攻击最多减免 9.0 点 other=899385bca49c639c776e93238c08bd9a09641dd2e1677c1d2fd1c04b905353eb
+Q30 only=core_guardian got=core_guardian
+Q30 only=grand_magus got=grand_magus
+Q30 only= got=warden
+Q30 fight seed=5 normal grand_magus 大魔导杖依次发动：冰霜魔晶核 → 冰霜 · 清明魔晶石 → 物理 · 闪电晶石 → 雷电 other=899385bca49c639c776e93238c08bd9a09641dd2e1677c1d2fd1c04b905353eb
+Q30 path [1, 8, 15, 16, 22, 0]
+Q30 board [{"at":[0.0,0.0],"id":"bag_leather","rot":0.0},{"at":[3.0,0.0],"id":"bag_small","rot":0.0},{"at":[5.0,0.0],"id":"bag_small","rot":0.0},{"at":[7.0,0.0],"id":"fanny_pack","rot":1.0},{"at":[0.0,1.0],"id":"grand_magus_staff","rot":1.0},{"at":[5.0,0.0],"charges":4.0,"id":"fire_crystal_high","rot":0.0},{"at":[1.0,0.0],"charges":26.0,"id":"ice_crystal_high","rot":0.0},{"at":[4.0,0.0],"charges":26.0,"id":"lightning_crystal","rot":1.0},{"at":[6.0,1.0],"charges":18.0,"id":"ice_crystal_high","rot":0.0},{"at":[1.0,2.0],"charges":21.0,"id":"lightning_crystal_low","rot":0.0},{"at":[3.0,0.0],"charges":7.0,"id":"quartz_cluster","rot":1.0},{"at":[5.0,1.0],"carried":true,"id":"flint","rot":0.0}]
+Q30 block=0 fired=[&"ice"] cycle=[{ "uid": 69, "id": &"ice_crystal_high", "type": &"ice", "damage": 140000, "applies": { "buff": &"chill", "stacks": 2 }, "true": 0 }, { "uid": 73, "id": &"quartz_cluster", "type": &"physical", "damage": 90000, "applies": {  }, "true": 0 }, { "uid": 72, "id": &"lightning_crystal_low", "type": &"lightning", "damage": 70000, "applies": { "buff": &"numb", "stacks": 1 }, "true": 0 }] winner=1
+Q30 camp ["魔法废墟 · 大魔导师"] funds=0 clear=[&"free_mode"]
+Q30 exit seed=5 normal grand_magus 大魔导杖依次发动：冰霜魔晶核 → 冰霜 · 清明魔晶石 → 物理 · 闪电晶石 → 雷电 other=899385bca49c639c776e93238c08bd9a09641dd2e1677c1d2fd1c04b905353eb
+Q30 bypass [1, 2, 3, 11, 12, 20] true
+Q30 before seed=2 normal warden 开场格挡：每次物理攻击最多减免 5.0 点 other=d338da263d77d0053e056f4633d32c311f716acaea083186401404e3cb2a4501
+Q30 fight seed=2 normal core_guardian 开场格挡：每次物理攻击最多减免 8.75 点 other=d338da263d77d0053e056f4633d32c311f716acaea083186401404e3cb2a4501
+Q30 path [2, 11, 19, 25, 0]
+Q30 board [{"at":[0,0],"id":"war_pack","rot":0},{"at":[4,0],"id":"bag_leather","rot":0},{"at":[7,0],"id":"bag_long","rot":1},{"at":[0,3],"id":"bag_small","rot":0},{"at":[2,3],"id":"studded_satchel","rot":0},{"at":[4,3],"id":"belt_potion","rot":0},{"at":[2,0],"id":"mithril_sword","rot":2},{"at":[6,0],"id":"strong_salve","rot":0},{"at":[2,2],"id":"warding_charm","rot":0},{"at":[0,1],"id":"granite_maul","rot":0},{"at":[5,1],"id":"siege_hammer","rot":1},{"at":[0,4],"id":"longsword","rot":1},{"at":[2,0],"carried":true,"id":"condenser_tube","rot":0},{"at":[7,0],"carried":true,"id":"dried_herbs","rot":0}]
+Q30 block=87500 fired=[] cycle=[] winner=0
+Q30 camp ["魔法废墟 · 核心守卫 · 本场单次物理格挡最高 8.75 点"] funds=175 clear=[&"free_mode"]
+Q30 exit seed=2 normal core_guardian 开场格挡：每次物理攻击最多减免 8.75 点 other=d338da263d77d0053e056f4633d32c311f716acaea083186401404e3cb2a4501
+Q30 bypass [2, 1, 10, 18] true
+最慢套件（仅计方法执行时间）
+  21275.2 ms  67 项  res://tests/ui/test_q30_ruins.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  67 项断言，1 个套件，耗时 22953 ms
+======================================================
+WARNING: 12169 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6348 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 163 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 121 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit 0

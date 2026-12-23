@@ -22,6 +22,7 @@ static func _game(root: Window, prefix: String, unlock_all: bool = true) -> Node
 		for d in flow.difficulties:
 			if d.requires_unlock != &"":
 				flow.meta.grant_unlock(d.requires_unlock)
+	flow.meta.grant_unlock(&"main:clockwork_hourglass")     # 双图已开放的选图夹具
 	flow.new_run()
 	return game
 

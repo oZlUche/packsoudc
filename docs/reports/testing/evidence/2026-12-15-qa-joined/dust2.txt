@@ -1,0 +1,8 @@
+QA before [0, false, 0, 1000, 1000]
+QA craft ""
+QA made [1, &"magic_staff", {  }, false, 1, 970, 980]
+QA carry [7, { "source": "warehouse", "def": "magic_staff", "source_uid": 1 }, 70000]
+QA fight 2 won 2 exit 22 extracted true failures []
+QA store { "moved": 9, "left": 0, "stuck": "", "stuck_names": [] }
+QA final [false, 1, 1003, 980]
+QA back 8 { "runs": 1.0 } aff {  }

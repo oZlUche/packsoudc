@@ -38,24 +38,8 @@ func install(run: RunState) -> void:
 	if run == null:
 		return
 	_run = run
-	run.hooks.register(&"commission_can", func(action: StringName, node: MapNode) -> bool:
-		match action:
-			INSPECT:
-				return can_inspect(node)
-			DELIVER:
-				return can_deliver(node)
-			TALK:
-				return can_talk(node)
-		return false)
-	run.hooks.register(&"commission_act", func(action: StringName, node: MapNode) -> Array:
-		match action:
-			INSPECT:
-				return inspect(node)
-			DELIVER:
-				return deliver(node)
-			TALK:
-				return talk(node)
-		return [])
+	run.hooks.register(&"commission_can", _can)
+	run.hooks.register(&"commission_act", _act)
 	if _wired != run:
 		_wired = run
 		if run.events != null:
@@ -66,6 +50,28 @@ func install(run: RunState) -> void:
 		for raw in run.module_input(ID).get("tracked", []):
 			if raw is Dictionary:
 				tracked.append({"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "pick": String(raw.get("pick", "")), "done": int(raw.get("done", 0))})
+
+
+func _can(action: StringName, node: MapNode) -> bool:
+	match action:
+		INSPECT:
+			return can_inspect(node)
+		DELIVER:
+			return can_deliver(node)
+		TALK:
+			return can_talk(node)
+	return false
+
+
+func _act(action: StringName, node: MapNode) -> Array:
+	match action:
+		INSPECT:
+			return inspect(node)
+		DELIVER:
+			return deliver(node)
+		TALK:
+			return talk(node)
+	return []
 
 
 func is_active() -> bool:
@@ -137,6 +143,8 @@ static func _is_free(node: MapNode) -> bool:
 
 ## 这个撤离点能不能「查验」：带着查验的委托、这个点这一步还没查过（付费点也能查，不收钱）
 func can_inspect(node: MapNode) -> bool:
+	if paused:
+		return false
 	return not _inspect_targets(node).is_empty()
 
 
@@ -163,6 +171,8 @@ static func _kind_ok(stage: CommissionStage, node: MapNode) -> bool:
 
 ## 查验这个撤离点：带着的每份查验委托各记一处。返回记上的那几份 [{"id", "goal", "finished": 这一局里整份做完了}]
 func inspect(node: MapNode) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	for pair in _inspect_targets(node):
 		out.append(_add(pair[0] as CommissionDef, int(pair[1]), "node:%d" % node.id, "self"))
@@ -171,6 +181,8 @@ func inspect(node: MapNode) -> Array:
 
 ## 这个撤离点能不能「交信」：免费撤离点、出口开着、身上有这份委托的任务信
 func can_deliver(node: MapNode) -> bool:
+	if paused:
+		return false
 	return not _deliver_targets(node).is_empty()
 
 
@@ -205,6 +217,8 @@ func letter_of(stage: CommissionStage) -> ItemInstance:
 
 ## 交信：信从身上拿走，这一步当场成立（之后败退也算）。返回交了的那几份（同 [method inspect]）
 func deliver(node: MapNode) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	for pair in _deliver_targets(node):
 		var d := pair[0] as CommissionDef
@@ -222,6 +236,8 @@ func deliver(node: MapNode) -> Array:
 
 ## 342 B2：打赢一场 —— 带着的击败委托各记一场。[param battle] = [member NodeEvents.last_battle]（类型、敌人、这一场的 id）
 func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if not won or node == null or _run == null:
 		return out
@@ -244,6 +260,8 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 
 ## 342 B2：走进一个点 —— 带着的到访委托（类型对得上的；342 B3：`params.search_kind` 认材料点那一种）各记一处；同一局同一处只记一次
 func on_visit(node: MapNode) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if node == null or _run == null:
 		return out
@@ -264,6 +282,8 @@ func on_visit(node: MapNode) -> Array:
 
 ## 377：在神坛献祭了一次 —— 带着的献祭委托各记一处（同一座神坛只记一次）
 func on_offer(node: MapNode) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -278,6 +298,8 @@ func on_offer(node: MapNode) -> Array:
 
 ## 377：奉着神升到了 [param level] 级 —— 带着的修行委托各记一次（同一级只记一次；撤离才算，[constant CommissionStage.CARRY]）
 func on_faith_level(level: int) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -292,6 +314,8 @@ func on_faith_level(level: int) -> Array:
 
 ## 396：奉着神撤离了 —— 带着的「奉神出征」委托各记一次（一局只记一次）。结算前由 [method GameFlow._merge_commissions] 调
 func on_faith_run() -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	if _run == null:
 		return out
@@ -305,6 +329,8 @@ func on_faith_run() -> Array:
 
 ## 415：这个撤离点上能不能和万神院的代表谈：带着《远道而来》这一步、这一局还没谈过。哪个撤离点都行（付费的、关了的也行，谈话不等于撤离）
 func can_talk(node: MapNode) -> bool:
+	if paused:
+		return false
 	return not _talk_targets(node).is_empty()
 
 
@@ -322,6 +348,8 @@ func _talk_targets(node: MapNode) -> Array:
 
 ## 415：谈话 —— 点开对话那一刻记一份；这一步是带回的（[constant CommissionStage.CARRY]，作者 154 选 B），撤离成功才算，战败不算。返回记上的那几份（同 [method inspect]）
 func talk(node: MapNode) -> Array:
+	if paused:
+		return []
 	var out: Array = []
 	for pair in _talk_targets(node):
 		out.append(_add(pair[0] as CommissionDef, int(pair[1]), "talk", "self"))

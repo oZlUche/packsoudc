@@ -280,12 +280,14 @@ func _draw_on_bar(pivot: Vector2) -> void:
 	var hand := UiTheme.art_cached(SKIN + String((hand_meta.get("files", {}) as Dictionary).get(String(st), "dial_hand_" + String(st))))
 	if hand != null:
 		var hp: Array = hand_meta.get("pivot", [12, 8])
-		draw_set_transform(pivot, deg_to_rad(a - 90.0))
+		var k := HudBarScript.art_scale()     # 473：2 倍图缩着画（轴心按图里的像素）
+		draw_set_transform(pivot, deg_to_rad(a - 90.0), Vector2(k, k))
 		draw_texture(hand, -Vector2(float(hp[0]), float(hp[1])))
 		draw_set_transform(Vector2.ZERO)
 	var hub := UiTheme.art_cached(SKIN + "dial_hub")
 	if hub != null:
-		draw_texture(hub, (pivot - hub.get_size() * 0.5).round())
+		var hs := hub.get_size() * HudBarScript.art_scale()
+		draw_texture_rect(hub, Rect2((pivot - hs * 0.5).round(), hs), false)
 
 
 ## 235：指针此刻指向哪（这一件的坐标；测试读）。不在石刻栏里 = 空

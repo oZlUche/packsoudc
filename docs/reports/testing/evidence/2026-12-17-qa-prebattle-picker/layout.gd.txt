@@ -1,0 +1,87 @@
+extends SceneTree
+const Q=preload("res://tests/ui/test_p07_trial_picker.gd")
+var errors=0
+func _initialize():
+	call_deferred("run")
+func press(w,b):
+	var pos=b.get_global_rect().get_center()+Vector2(w.position)
+	print("click ",pos," window ",w.position," embedded ",w.is_embedded())
+	var m=InputEventMouseMotion.new()
+	m.position=pos
+	root.push_input(m,true)
+	print("hover ",w.gui_get_hovered_control()," expected ",b)
+	ensure(w.gui_get_hovered_control()==b,"pointer")
+	for down in [true,false]:
+		var e=InputEventMouseButton.new()
+		e.position=pos
+		e.button_index=MOUSE_BUTTON_LEFT
+		e.pressed=down
+		root.push_input(e,true)
+func ensure(ok,why):
+	if not ok:
+		print("FAIL ",why)
+		errors+=1
+func checkkey(p,k):
+	if p.scroll.is_ancestor_of(k):
+		p.scroll.ensure_control_visible(k)
+		Q.T0._lay_out(p.get_child(0))
+		ensure(p.scroll.get_global_rect().encloses(k.get_global_rect()),str(k.get_global_rect())+" vs "+str(p.scroll.get_global_rect()))
+	ensure(k.is_visible_in_tree() and not k.disabled and Rect2(Vector2.ZERO,Vector2(p.size)).encloses(k.get_global_rect()),k.name)
+	press(p,k)
+func trace_text(w):
+	for label in w.find_children("*","Label",true,false)+w.find_children("*","RichTextLabel",true,false):
+		if "single shield you left" in label.text or "刚才的单盾" in label.text:
+			print("lead ",label.text.split("\n")[0]," visible=",label.is_visible_in_tree())
+func run():
+	var db=ItemDatabase.new()
+	db.load_dir()
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for tier in [&"small",&"medium",&"large"]:
+			UiTheme.set_text_size(tier)
+			UiTheme.refresh()
+			for width in [0,460]:
+				var host=Q._host(root)
+				var state={"on":{},"opens":0,"calls":[]}
+				var list=Q._mock(state,12)
+				list.append(P07TrialPickerEntries.earth(db))
+				var id=P07TrialPickerEntries.EARTH_ID
+				var p=P07TrialPickerWindow.open(host,list,Vector2(width,420))
+				await process_frame
+				await process_frame
+				Q._lay(p)
+				var sz=p.size
+				ensure(sz.x==(460 if width else 720) and sz.y==420,"dimensions")
+				await process_frame
+				ensure(sz==p.size,"stable size")
+				checkkey(p,p.row_keys[id])
+				ensure(p.selected==id,"selected")
+				await process_frame
+				Q._lay(p)
+				print("case ",lang," ",tier," ",p.size," scroll=",p.scroll.get_global_rect()," row=",p.row_keys[id].get_global_rect()," back=",p.back_key.get_global_rect())
+				checkkey(p,p.go_keys[id])
+				var w=p.child
+				ensure(w!=null and not p.visible,"child")
+				if w!=null:
+					if width==460 and tier==&"large":trace_text(w)
+					w._close()
+					await process_frame
+					ensure(p.visible and p.child==null and p.selected==id,"back to picker")
+				checkkey(p,p.back_key)
+				ensure(p._closing or p.is_queued_for_deletion() or not p.visible,"close picker")
+				host.queue_free()
+				await process_frame
+		var old=Q._host(root)
+		var single=EarthTrialWindow.open(old,db)
+		await process_frame
+		var pair=single.open_pair()
+		await process_frame
+		trace_text(pair)
+		pair._close()
+		await process_frame
+		print("single ",lang," returned=",single.visible and single.pair_window==null)
+		single._close()
+		old.queue_free()
+		await process_frame
+	print("errors ",errors)
+	quit(1 if errors else 0)

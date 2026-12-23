@@ -1,0 +1,5 @@
+# 隔离副本（tar 复制 wt-418 工作区，不含 .git；独立 HOME/XDG），真实入口 tools/import_content.gd
+# fire_poison.json 只把 effects[0].amount 加上 "max": "abc"
+orig（be986b0e5 原版导入器） exit=0  fire_poison.tres 6f358a2d681d0b36 → 90d2d9d35b3f6b0c（被覆盖，max 成 0）  日志 batch_orig.txt
+fix（修复后导入器）           exit=1  fire_poison.tres 6f358a2d681d0b36 → 6f358a2d681d0b36（未写出）；1 条错误 effects[0].amount.max  日志 batch_fix.txt
+fix 合法对照（原 json 不改）  exit=0  fire_poison.tres 6f358a2d681d0b36 → 6f358a2d681d0b36  日志 batch_fix_legal.txt

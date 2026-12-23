@@ -1,0 +1,70 @@
+extends RefCounted
+
+const P := preload("res://tests/meta/test_pantheon_377.gd")
+
+
+static func _state(r: RunState) -> Array:
+	var lv := LevelModule.of(r)
+	return [String(r.selected_faith),r.faith_converted,lv.count_of(&"god_nature_decay"),lv.repicks_left()]
+
+
+static func run_observe(t: TestCase) -> void:
+	t.begin("原改信服务同步观察")
+	var c := TestSupport.load_content("free_mode", PackedStringArray(["faiths","characters"]))
+	var f := P._new_flow(c)
+	var book := f.meta.commissions
+	book.arrived[String(Pantheon.FACTION)] = 0
+	book.rep[String(Pantheon.FACTION)] = 60
+	book.entries["pantheon_temple_25"] = {"state":CommissionBook.DONE,"times":1}
+	t.check(Pantheon.unlock(f.meta,&"sun") and Pantheon.unlock(f.meta,&"nature"),"开放两神")
+	f.choose_god(&"nature")
+	var r := f.begin_direct(c.chapter,51)
+	if r.phase==RunState.Phase.PICK_SPAWN:
+		f.pick_spawn(r.map.entry_ids[0])
+	var lv := LevelModule.of(r)
+	lv.taken.clear()
+	lv.taken["god_nature_decay"]=1
+	var altar := AltarModule.of(r)
+	var before := _state(r)
+	var path := f.save_path
+	var mid := "user://mid50.json"
+	var observed := []
+	t.check(altar.convert_refusal()=="" and f.save(),"可改及前态")
+	var watch := func():
+		observed.append([_state(r),altar.convert_refusal()=="",altar.convert_targets().has(&"nature"),RunSave.write(r,mid)])
+	r.faith_changed.connect(watch,CONNECT_ONE_SHOT)
+	var changed := altar.convert_faith(&"sun")!=""
+	var after := _state(r)
+	print("before=",before," signal=",observed," after=",after)
+	t.check(changed and after==["sun",true,0,1],"完整后态")
+	t.check(observed==[[["sun",false,1,0],true,true,OK]],"观察中间态与回入资格")
+	f.save_path="user://no_parent50/run.json"
+	t.check(not f.save() and _state(r)==after,"拒写内存未恢复")
+	f.save_path=path
+	for source in [mid,path,"final"]:
+		if source=="final":
+			t.check(f.save(),"正常提交")
+		for i in 2:
+			var copy := RunSave.read(r.items,r.enemies,r.sets,mid if source==mid else path)
+			if copy==null:
+				t.check(false,"读档")
+				continue
+			var state := _state(copy)
+			print(source," read ",i+1," ",state)
+			t.eq(state,["sun",false,1,0] if source==mid else (before if source==path else after),"回调、拒写与正常保存")
+			if source==path and i==1:
+				var nested := []
+				var inner := AltarModule.of(copy)
+				var reenter := func():
+					if nested.is_empty():
+						nested.append("entered")
+						nested.append(inner.convert_faith(&"nature")!="")
+				copy.faith_changed.connect(reenter)
+				var outer := inner.convert_faith(&"sun")!=""
+				copy.faith_changed.disconnect(reenter)
+				print("outer=",outer," nested=",nested," result=",_state(copy))
+				t.check(outer and nested==["entered",true],"两次调用均返回成功")
+			copy.dispose()
+	RunSave.remove(mid)
+	r.dispose()
+	P.Support.cleanup(P.PREFIX)

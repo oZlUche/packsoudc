@@ -462,7 +462,7 @@ static func frame_loot_manual_close(t: TestCase, root: Window) -> void:
 	battle.proceed()
 	var loot = game.overlay()
 	if loot == null or loot.screen != GameFlow.Screen.LOOT:
-		t.check(true, "（这一场没掉东西：跳过战利品屏那一段）")
+		t.uncovered("（这一场没掉东西：跳过战利品屏那一段）")
 		flow.to_main_menu()
 		game.queue_free()
 		return

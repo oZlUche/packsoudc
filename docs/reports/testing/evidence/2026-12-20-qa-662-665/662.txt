@@ -1,0 +1,231 @@
+extends SceneTree
+# Adapted fixture and input helpers from #2732 fe0ea40c6. No visit overrides.
+const Support := preload("res://tests/run/flow_support.gd")
+const GAME := "res://ui/game/game.tscn"
+const PREFIX := "mod_654"
+var _game: Node = null
+var _map: Variant = null
+var _run: RunState = null
+var _view: MapView = null
+var _tip_target := -1
+var _tip_builds := 0
+var _gui_motions := 0
+var _valid_signals: int = 0
+var _point: Vector2 = Vector2.ZERO
+var _node0: int = -1
+var _node1: int = -1
+var _clock0: String = ""
+
+
+
+func _initialize():
+	call_deferred("go")
+func _fail(msg):
+	print(msg)
+	return false
+func _frames(n: int) -> void:
+	for i: int in range(n):
+		await process_frame
+
+
+# 夹具：参照 test_run_ui_layout._map，前缀改为 mod_654，出发前固定种子
+func _setup() -> bool:
+	var p: Dictionary = Support.paths(PREFIX)
+	Support.cleanup(PREFIX)
+	var packed: PackedScene = load(GAME) as PackedScene
+	if packed == null:
+		return _fail("fixture: 无法加载 game 场景")
+	_game = packed.instantiate()
+	_game.set("save_path", String(p["run"]))
+	_game.set("meta_path", String(p["meta"]))
+	_game.set("settings_path", String(p["settings"]))
+	root.add_child(_game)
+	var flow: GameFlow = _game.get("flow") as GameFlow
+	if flow == null:
+		return _fail("fixture: 没有 flow")
+	for gch: Variant in flow.chapters:
+		if gch.grants_unlock != &"":
+			flow.meta.grant_unlock(gch.grants_unlock)
+	flow.new_run()
+	var setup: Variant = _game.call("base")
+	var chapters: Array = setup.get("_chapters")
+	for gi: int in range(chapters.size()):
+		if chapters[gi].id == &"free_mode":
+			setup.choose_chapter(gi)
+	setup.set_run_seed(654)
+	if not Support.depart(setup):
+		return _fail("fixture: 未出发")
+	_map = _game.call("base")
+	_run = flow.run
+	if _map == null or _run == null:
+		return _fail("fixture: 出发后没有地图或局")
+	if _run.phase == RunState.Phase.PICK_SPAWN:
+		_map.pick_spawn(_run.map.entry_ids[0])
+	Support.skip_opening_pick(_map, _run)
+	if _map.revealing():
+		_map.finish_reveal()   # 揭图动画还在就直接收尾
+	await _frames(3)
+	if _map.rules_open():
+		_map.close_rules()
+	if _map.tutorial_ask_open():
+		_map.decline_tutorial()
+	await _frames(2)
+	if is_instance_valid(_map.coach()):
+		_map.coach().queue_free()
+	await _frames(2)
+	_view = _map.get("_view") as MapView
+	if _view == null or _run.get("travel") == null:
+		return _fail("fixture: 没有 MapView 或 travel")
+	if _blocked() or bool(_map.walking()):
+		return _fail("fixture: 初始被遮挡或在走路")
+	var cur: Variant = _run.current_node()
+	if cur == null:
+		return _fail("fixture: 没有当前节点")
+	_node0 = int(cur.id)
+
+	_node1 = _run.travel.available_moves()[0]
+	_view.node_hovered.connect(_on_hovered)
+	_view.gui_input.connect(_on_gui)
+	if _run.run_seed != 654:
+		return _fail("fixture: 非预期种子")
+	_view.focus(_node1)
+	_view.stop_follow()
+	await _frames(3)
+	_clock0 = _clock()
+	return true
+
+
+func _on_gui(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_gui_motions += 1
+
+
+func _on_hovered(id: int) -> void:
+	if id >= 0:
+		_valid_signals += 1
+		# MapScreen 的回调先执行，单列信号到达后浮窗实际可见的次数。
+		if not _blocked() and _map._tip != null and _map._tip.is_showing():
+			_tip_target = id
+			_tip_builds += 1
+
+
+func _blocked() -> bool:
+	return _map.get("_bag") != null or _map.get("_pause") != null or _map.get("_confirm") != null
+
+
+func _clock() -> String:
+	return "%d/%d" % [_run.travel.current_id, _run.travel.clock.total]
+
+
+# 视口坐标：画布 → 控件本地 → 视口
+func _vp(id: int) -> Vector2:
+	var pos: Dictionary = _view.positions()
+	if not pos.has(id):
+		return Vector2(-1.0, -1.0)
+	var c: Vector2 = pos[id]
+	return _view.get_global_transform_with_canvas() * _view.to_screen(c)
+
+
+# 模型命中：逆变换回控件本地，再交给 node_at（纯查询）
+func _hit(p: Vector2) -> Variant:
+	var local: Vector2 = _view.get_global_transform_with_canvas().affine_inverse() * p
+	return _view.node_at(_view.to_canvas(local))
+
+
+func _motion(p: Vector2) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = p
+	ev.global_position = p
+	ev.relative = p - _point
+	_point = p
+	root.push_input(ev, true)
+
+
+func _key_b() -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_B
+		ev.physical_keycode = KEY_B
+		ev.pressed = down
+		root.push_input(ev, true)
+
+
+
+func _key_space() -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_SPACE
+		ev.physical_keycode = KEY_SPACE
+		ev.pressed = down
+		root.push_input(ev, true)
+
+
+var inputs=[]
+func go():
+	if not await _setup(): quit(4); return
+	var g=GroundLayer.current()
+	var st=_run.storage
+	g.grab_requested.connect(func(_v,id,_p):inputs.append(["grab",id]))
+	g.item_double_clicked.connect(func(_v,id):inputs.append(["double",id]))
+	for i in 3:
+		if not _map.bag_open(): _key_b()
+		await _frames(12)
+		var it=ItemInstance.create(_run.items.get_def(&"wild_berry"))
+		if not st.insert(it,-1,Vector2(0.88,0.25)): quit(5); return
+		st.landing_from[it.uid]=false
+		await _frames(8)
+		var p=g.get_global_transform_with_canvas()*g.item_rect(it.uid).get_center()
+		print("viewport=",root.get_visible_rect()," inside=",root.get_visible_rect().has_point(p))
+		_motion(p)
+		await _frames(3)
+		var old=_map._bag
+		print("start ",i," uid=",it.uid," at=",p," top=",g.top_drag()!=null," ground=",st.has_item(it.uid))
+		_key_b()
+		print("close queued=",old.is_queued_for_deletion()," visible=",old.visible," top=",g.top_drag()!=null," same_storage=",g.stash==st)
+		if i==2: await _frames(2)
+		for down in [true,false]:
+			var e=InputEventMouseButton.new()
+			e.position=p
+			e.global_position=p
+			e.pressed=down
+			e.button_index=MOUSE_BUTTON_LEFT
+			e.double_click=i!=0 and down
+			root.push_input(e,true)
+		print("now ",inputs," ground=",st.has_item(it.uid)," board=",_run.board.has_item(it.uid)," bag=",_map.bag_open())
+		await _frames(6)
+		print("later ground=",st.has_item(it.uid)," board=",_run.board.has_item(it.uid)," bag=",_map.bag_open()," same_storage=",st==g.stash)
+		if st.has_item(it.uid): st.remove(it.uid)
+	_game.flow.to_main_menu()
+	await _frames(8)
+	_game.queue_free()
+	await _frames(6)
+	quit()
+
+===== exit 0 =====
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+viewport=[P: (0.0, 0.0), S: (1600.0, 1600.0)] inside=true
+start 0 uid=3 at=(1438.0, 430.0) top=true ground=true
+close queued=true visible=false top=false same_storage=true
+now [["grab", 3]] ground=true board=false bag=false
+later ground=true board=false bag=false same_storage=true
+viewport=[P: (0.0, 0.0), S: (1600.0, 1600.0)] inside=true
+start 1 uid=4 at=(1438.0, 430.0) top=true ground=true
+close queued=true visible=false top=false same_storage=true
+now [["grab", 3], ["double", 4]] ground=false board=true bag=true
+later ground=false board=true bag=true same_storage=true
+viewport=[P: (0.0, 0.0), S: (1600.0, 1600.0)] inside=true
+start 2 uid=5 at=(1438.0, 430.0) top=true ground=true
+close queued=true visible=false top=false same_storage=true
+now [["grab", 3], ["double", 4], ["double", 5]] ground=false board=true bag=true
+later ground=false board=true bag=true same_storage=true
+WARNING: 1527 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 830 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 212 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 102 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

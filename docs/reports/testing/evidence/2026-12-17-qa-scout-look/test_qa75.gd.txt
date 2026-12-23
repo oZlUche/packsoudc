@@ -1,0 +1,30 @@
+extends RefCounted
+
+static func effect(c: Mod25Config) -> String:
+	var r := Mod25Scout.run("two_ways", {"mark":true,"probe":true}, ["A","C","B",3,"E"], c)
+	var o := Mod25Scout.opening(Mod25Scout.lock(r.state,c,true),200,12,24)
+	return JSON.stringify([r.state,o,c.off_cards()])
+
+static func run_numbers(t: TestCase):
+	t.begin("unknown numeric round trips")
+	var base := Mod25Config.from({"scout.probe":false})
+	var rec := {"a":Mod25Scout.run("two_ways", {"mark":true,"probe":true}, ["A",2,"E","escape"],Mod25Config.from({})).state}
+	for x in [42,-7,42.0,1.25,9007199254740993]:
+		var c := Mod25Config.from({"scout.probe":false,"future":x,"nested":[{"v":x,"tag":"种子"}]})
+		var records := rec.duplicate(true)
+		var raw := JSON.stringify(c.to_dict())
+		for j in 3:
+			var v = c.unknown.future
+			var w = c.unknown.nested[0].v
+			print("input=",var_to_str(x)," cycle=",j," scalar=",var_to_str(v)," nested=",var_to_str(w)," exact=",is_same(x,v)," wire=",raw==JSON.stringify(c.to_dict())," int_equal=",int(x)==int(v))
+			t.eq(c.unknown.nested[0].tag,"种子","tag")
+			t.eq(effect(c),effect(base),"walk probe opening")
+			t.eq(JSON.stringify(records),JSON.stringify(rec),"enemy records")
+			t.check(is_same(v,w),"scalar nested")
+			t.check(is_same(x,v),"variant")
+			t.check(JSON.stringify(c.to_dict())==raw,"wire")
+			t.check(int(x)==int(v) and float(x)==float(v),"numeric")
+			if j<2:
+				var a := Mod25Run.round_trip(records,c)
+				records=a[0]
+				c=a[1]

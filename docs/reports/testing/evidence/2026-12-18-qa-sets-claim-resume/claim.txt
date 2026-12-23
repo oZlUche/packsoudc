@@ -1,0 +1,283 @@
+===== g2077/tutorialqa.gd
+extends SceneTree
+const B=preload("res://tests/run/test_unified_tutorial_b.gd")
+func state(f):
+	var m=f.meta
+	return [m.funds,m.warehouse.item_count(),B._count(m,&"salve"),m.tutorial_ledger,f.has_save()]
+func do_it(f,kind):
+	if kind=="decline":f.decline_tutorial()
+	elif kind=="camp":print("camp=",f.skip_remaining_tutorials())
+	else:
+		print("extracted=",f.run.force_extract())
+		f._settle_run()
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["loadouts","meta_rules"])
+	var def=c.items.get_def(&"salve")
+	var base=B._flow(c)
+	var ch=base.tutorial_chapters()[0]
+	print("defined=",def!=null," items=",ch.tutorial_items)
+	for mode in ["normal","null","one","carried"]:
+		var d=ch.duplicate()
+		var db=null if mode=="null" else c.items
+		if mode=="one":c.items._defs.erase(&"salve")
+		var m=MetaState.new(c.meta_rules)
+		var carried=[]
+		if mode=="carried":
+			d.tutorial_items_carried=true
+			carried.append(ItemInstance.create(def))
+		print(mode," owed=",TutorialRewards.owed(m,d,db,carried).items.size()," grant=",TutorialRewards.claim(m,d,db,TutorialRewards.COMPLETED,carried))
+		c.items._defs[&"salve"]=def
+		print("retry=",TutorialRewards.claim(m,d,c.items,TutorialRewards.COMPLETED,carried))
+	for kind in ["decline","camp","clear"]:
+		for mode in ["normal","missing","fail"]:
+			var f=B._flow(c)
+			var path=f.meta_path
+			var old=f.save_meta()
+			if kind=="clear":
+				var r=f.begin_direct(ch,7)
+				print("started=",r!=null," save=",f.save())
+			print(kind," ",mode," prior=",old," before=",state(f))
+			if mode=="missing":c.items._defs.erase(&"salve")
+			if mode=="fail":f.meta_path="user://no_qa_directory/bad.json"
+			do_it(f,kind)
+			print("after=",state(f))
+			f.meta_path=path
+			c.items._defs[&"salve"]=def
+			if mode=="fail":
+				f.meta=MetaSave.read(c.items,path,c.meta_rules,f.tech_defs)
+				print("disk=",state(f))
+				if kind=="clear":
+					var g=preload("res://tests/run/flow_support.gd").flow(c,"unified_b",0.0,c.meta_rules,true)
+					g.chapters=GameFlow.load_chapters(&"")
+					f=g
+					print("continued=",f.continue_run())
+				do_it(f,kind)
+				print("retried=",state(f))
+			for i in 2:
+				f.meta=MetaSave.read(c.items,path,c.meta_rules,f.tech_defs)
+				print("read",i+1,"=",state(f)," owed=",TutorialRewards.owed(f.meta,ch,c.items).items.size()," write=",f.save_meta())
+	quit()
+===== suite77.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_tutorial_claim」的套件：1 个
+WARNING: TutorialRewards.claim: qa_probe 缺道具定义 ["knife"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] run_missing (res://tests/run/test_qa_tutorial_claim.gd:86)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] run_missing (res://tests/run/test_qa_tutorial_claim.gd:93)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 开局那套缺道具定义 ["salve"]，先不发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] grant_first_kit (res://core/run/game_flow.gd:949)
+         [1] run_missing (res://tests/run/test_qa_tutorial_claim.gd:94)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 教程奖励缺道具定义 ["salve", "salve"]，这次不跳过
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _skip_all (res://core/run/game_flow.gd:290)
+         [1] skip_prologue (res://core/run/game_flow.gd:280)
+         [2] run_missing (res://tests/run/test_qa_tutorial_claim.gd:95)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 教程奖励缺道具定义 ["salve", "salve"]，这次不跳过
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _skip_all (res://core/run/game_flow.gd:290)
+         [1] skip_remaining_tutorials (res://core/run/game_flow.gd:326)
+         [2] run_missing (res://tests/run/test_qa_tutorial_claim.gd:96)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] run_settle_write_fail (res://tests/run/test_qa_tutorial_claim.gd:185)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] run_owed_on_load (res://tests/run/test_qa_tutorial_claim.gd:221)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _settle_run (res://core/run/game_flow.gd:2474)
+         [2] _show_result (res://core/run/game_flow.gd:3041)
+         [3] _flush (res://core/run/game_flow.gd:3008)
+         [4] extract (res://core/run/game_flow.gd:2513)
+         [5] _clear_first (res://tests/run/test_qa_tutorial_claim.gd:74)
+         [6] run_missing_settle (res://tests/run/test_qa_tutorial_claim.gd:252)
+         [7] _invoke (res://tests/run_tests.gd:103)
+         [8] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] _clear_with_salve (res://tests/run/test_qa_tutorial_claim.gd:308)
+         [5] run_carried (res://tests/run/test_qa_tutorial_claim.gd:324)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] _clear_with_salve (res://tests/run/test_qa_tutorial_claim.gd:308)
+         [5] run_carried (res://tests/run/test_qa_tutorial_claim.gd:342)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _claim_owed (res://core/run/game_flow.gd:392)
+         [2] _migrate_tutorial_ledger (res://core/run/game_flow.gd:378)
+         [3] run_owed_guards (res://tests/run/test_qa_tutorial_claim.gd:374)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  1980.2 ms  113 项  res://tests/run/test_qa_tutorial_claim.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  113 项断言，1 个套件，耗时 2693 ms
+======================================================
+WARNING: 24648 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3785 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== tut77.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+defined=true items=[&"knife", &"bandage", &"salve"]
+normal owed=3 grant={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage", "salve"], "pending": 0 }
+retry={  }
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["knife", "bandage", "salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _initialize (res://tutorialqa.gd:27)
+null owed=0 grant={  }
+retry={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage", "salve"], "pending": 0 }
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _initialize (res://tutorialqa.gd:27)
+one owed=2 grant={  }
+retry={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage", "salve"], "pending": 0 }
+carried owed=2 grant={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage"], "pending": 0 }
+retry={  }
+decline normal prior=true before=[0, 0, 0, {  }, false]
+after=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+decline missing prior=true before=[0, 0, 0, {  }, false]
+WARNING: GameFlow: 教程奖励缺道具定义 ["salve", "salve"]，这次不跳过
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _skip_all (res://core/run/game_flow.gd:290)
+         [1] decline_tutorial (res://core/run/game_flow.gd:456)
+         [2] do_it (res://tutorialqa.gd:7)
+         [3] _initialize (res://tutorialqa.gd:41)
+after=[0, 0, 0, {  }, false]
+read1=[0, 0, 0, {  }, false] owed=3 write=true
+read2=[0, 0, 0, {  }, false] owed=3 write=true
+decline fail prior=true before=[0, 0, 0, {  }, false]
+after=[0, 0, 0, {  }, false]
+disk=[0, 0, 0, {  }, false]
+retried=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+camp normal prior=true before=[0, 0, 0, {  }, false]
+camp=true
+after=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+camp missing prior=true before=[0, 0, 0, {  }, false]
+WARNING: GameFlow: 教程奖励缺道具定义 ["salve", "salve"]，这次不跳过
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _skip_all (res://core/run/game_flow.gd:290)
+         [1] skip_remaining_tutorials (res://core/run/game_flow.gd:326)
+         [2] do_it (res://tutorialqa.gd:8)
+         [3] _initialize (res://tutorialqa.gd:41)
+camp=false
+after=[0, 0, 0, {  }, false]
+read1=[0, 0, 0, {  }, false] owed=3 write=true
+read2=[0, 0, 0, {  }, false] owed=3 write=true
+camp fail prior=true before=[0, 0, 0, {  }, false]
+camp=false
+after=[0, 0, 0, {  }, false]
+disk=[0, 0, 0, {  }, false]
+camp=true
+retried=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+started=true save=true
+clear normal prior=true before=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+extracted=true
+after=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100, "items": ["knife", "bandage", "salve"] } }, false]
+read1=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+read2=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+started=true save=true
+clear missing prior=true before=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+extracted=true
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _settle_run (res://core/run/game_flow.gd:2474)
+         [2] do_it (res://tutorialqa.gd:11)
+         [3] _initialize (res://tutorialqa.gd:41)
+after=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, false]
+read1=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, false] owed=3 write=true
+read2=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, false] owed=3 write=true
+started=true save=true
+clear fail prior=true before=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+extracted=true
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] do_it (res://tutorialqa.gd:11)
+         [2] _initialize (res://tutorialqa.gd:41)
+after=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+disk=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+continued=true
+extracted=true
+retried=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100, "items": ["knife", "bandage", "salve"] } }, false]
+read1=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+read2=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+WARNING: 9160 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3785 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

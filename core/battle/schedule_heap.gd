@@ -76,6 +76,35 @@ func _sift_down(start: int) -> void:
 		i = smallest
 
 
+## 把某条规则已排定的下一次时刻提前 delta。只在已有条目上改，不新增、不复制。
+## 剩余时间最低压到 now。返回调整后的新时刻；未排定该规则时返回 -1。
+func advance_time(rt: RuleRuntime, delta: int, now: int) -> int:
+	var index := -1
+	for i in _items.size():
+		if _items[i][RULE] == rt:
+			index = i
+			break
+	if index < 0:
+		return -1
+	var old_time := int(_items[index][T])
+	var new_time := maxi(old_time - delta, now)
+	if new_time != old_time:
+		_items[index][T] = new_time
+		if new_time < old_time:
+			var i := index
+			while i > 0:
+				var parent := (i - 1) >> 1
+				if not _less(_items[i], _items[parent]):
+					break
+				var tmp: Array = _items[i]
+				_items[i] = _items[parent]
+				_items[parent] = tmp
+				i = parent
+		else:
+			_sift_down(index)
+	return new_time
+
+
 ## 先比时刻，再比次序键。
 ##
 ## [b]次序键是确定性的唯一保证。[/b] 同刻并列时若靠堆的内部排布决定先后，

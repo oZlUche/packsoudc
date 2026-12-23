@@ -10,6 +10,10 @@
 class_name DamagePacket
 extends RefCounted
 
+var fire_seq := -1
+var mirror_before := 0
+var mirror_after := 0
+
 #region 输入，创建后不再改
 var type: StringName = DamageTypes.PHYSICAL
 ## 原始值，尚未经过任何削减
@@ -54,6 +58,10 @@ var origin: String = ""
 #region 管线中途写入
 ## 被护甲吸收掉的量（305：从减伤、格挡、易伤都算完之后的最终伤害里扣）
 var absorbed: int = 0
+## 本击换向增减及格挡前的对照值（定点）。
+var pendulum: int = 0
+var pendulum_before: int = 0
+var pendulum_after: int = 0
 ## 受伤前效果的固定增减，负为减伤
 var flat: int = 0
 ## 受伤前效果的百分比增减（定点），-ONE/2 即减半

@@ -1,0 +1,27 @@
+from pathlib import Path
+for n,fs in {1802:{'mod_12_encounter':{60:'f.run',78:'off.run',85:'f.run',114:'f.run',145:'f.run',170:'f.run',180:'b',202:'f.run',225:'other.run',235:'back',245:'f.run'}},1793:{'mod03_faith':{54:'s',67:'s',76:'back',93:'s',100:'s2',105:'s3'}},1790:{'mod_06_policy':{189:'base',190:'cand.run'},'mod_06_switches':{153:'run',180:'back',186:'back2'}},1800:{'mod_09_progress':{21:'run'}}}.items():
+ d=Path('g'+str(n)+'/tests/run')
+ for f,m in fs.items():
+  lines=(d/('test_'+f+'.gd')).read_text().splitlines()
+  for i,v in sorted(m.items(),reverse=True):
+   line=lines[i-1]
+   indent=line[:len(line)-len(line.lstrip())]
+   cond='if '+v.split('.')[0]+' != null: ' if '.' in v else ''
+   lines.insert(i,indent+cond+'watch('+v+', '+str(i)+')')
+  s='\n'.join(lines)+"""
+
+static var observed := []
+static func watch(r, line):
+	if r != null: observed.append([weakref(r),line])
+static func qa_end():
+	var live := {}
+	for pair in observed:
+		var r = pair[0].get_ref()
+		if r != null:
+			live[pair[1]] = live.get(pair[1],0)+1
+			if OS.get_environment("QA_CLEAN")=="1":
+				r.dispose()
+	print("survivors=",live," tracked=",observed.size())
+	observed.clear()
+"""
+  (d/('test_qa_exit_'+f+'.gd')).write_text(s)

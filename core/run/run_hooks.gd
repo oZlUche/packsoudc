@@ -14,6 +14,7 @@ extends RefCounted
 
 ## 认得的 hook 名字 → 这一条由谁接（只为出错时说清楚）
 const NAMES := {
+	&"battle_player_spec": "确认战斗专用",
 	&"player_spec": "RunState：开战那一刻编译玩家的战斗单位",
 	&"loot_context": "RunState：掉落上下文（难度、幸运、信仰）",
 	&"run_context": "RunState：一局的规则被 buff 改成什么样",
@@ -68,7 +69,13 @@ func clear() -> void:
 
 ## 这一条有人接吗（用来决定走默认那条路，比如没人接 `relocate` 就直接交给旅程）
 func has(name: StringName) -> bool:
-	return _fns.has(name) and (_fns[name] as Callable).is_valid()
+	var fn := _at(name)
+	if not fn.is_valid():
+		return false
+	var owner := fn.get_object()
+	if owner is HunterSystem:
+		return not owner.paused()
+	return not (owner is RunModule and owner.paused)
 
 
 func _at(name: StringName) -> Callable:
@@ -76,6 +83,12 @@ func _at(name: StringName) -> Callable:
 
 
 #region 一局的骨架接的
+func battle_player_spec() -> CombatantSpec:
+	if has(&"battle_player_spec"):
+		return _at(&"battle_player_spec").call() as CombatantSpec
+	return player_spec()
+
+
 func player_spec() -> CombatantSpec:
 	if not has(&"player_spec"):
 		return null

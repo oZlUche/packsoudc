@@ -1,0 +1,37 @@
+QA remote ["fail", 3, &"shortsword", "", true]
+QA full [80, false, true]
+QA result ["fail", false, { "source": "departure", "def": "shortsword", "target": "entrusted" }, 1, [[[81], []], 0, 80]]
+QA disk ["fail", 0, [[[81], []], 0, 80]]
+QA sell { "count": 80, "funds": 160, "locked": 0, "favorite": 0 }
+QA store { "moved": 1, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["fail", 1, [[[], [81]], 160, 1]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["fail", 2, [[[], [81]], 160, 1]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA remote ["exit", 3, &"shortsword", "", true]
+QA full [80, false, true]
+QA walk [22, true]
+QA fill [17, false, true]
+QA resume [true, 80]
+QA restored [false, true, true]
+QA result ["exit", true, { "source": "departure", "def": "shortsword", "target": "entrusted" }, 1, [[[], [103]], 0, 83]]
+QA disk ["exit", 0, [[[], [103]], 0, 101]]
+QA sell { "count": 97, "funds": 194, "locked": 0, "favorite": 0 }
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["exit", 1, [[[], [103]], 194, 4]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["exit", 2, [[[], [103]], 194, 4]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA remote ["space", 3, &"shortsword", "", true]
+QA full [0, true, true]
+QA walk [22, true]
+QA fill [17, false, true]
+QA resume [true, 0]
+QA restored [false, true, true]
+QA result ["space", true, { "source": "departure", "def": "shortsword", "target": "entrusted" }, 1, [[[], [23]], 0, 3]]
+QA disk ["space", 0, [[[], [23]], 0, 21]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["space", 1, [[[], [23]], 0, 21]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }
+QA disk ["space", 2, [[[], [23]], 0, 21]]
+QA store { "moved": 0, "left": 0, "stuck": "", "stuck_names": [] }

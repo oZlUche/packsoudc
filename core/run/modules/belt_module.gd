@@ -78,6 +78,8 @@ func total() -> int:
 
 ## 还收不收这一种：已经有它（叠上去）或者还有空格
 func can_add(skill_id: StringName) -> bool:
+	if paused:
+		return false
 	if BeltSkillDef.find(skill_id) == null:
 		return false
 	return stacks.has(skill_id) or stacks.size() < slot_count()
@@ -94,6 +96,8 @@ func add(skill_id: StringName, count: int = 1) -> int:
 
 ## 能不能用这一种：空串 = 能，否则是原因（界面飘字）
 func can_use(skill_id: StringName) -> String:
+	if paused:
+		return UiText.t("log.no_belt")
 	var def := BeltSkillDef.find(skill_id)
 	if def == null or count_of(skill_id) <= 0:
 		return UiText.t("log.belt_none_left")

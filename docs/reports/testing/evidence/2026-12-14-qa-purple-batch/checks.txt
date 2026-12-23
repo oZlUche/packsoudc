@@ -1,0 +1,12 @@
+QA size small assertions 50 failures [] gaps [] skipped []
+QA size large assertions 50 failures [] gaps [] skipped []
+ECON fixed max=0.8955 grade=满足 routes=612 loops=612 ms=287
+ECON f2d best: 0.7500 买 bandage @5（固定摊） → 炼 bandage（100 件一批，每件均摊）→ 3.75 尘
+ECON loose max=0.9677 grade=超标
+SPREAD ok=true rows=8614 errors=0 over=0 limited=0 shop_mult=0.900 rho=0.90
+a1bd13c96f8c6bef9e54303112d4b400ebed65e7142a3a2c97ed9b747cb50b96  forge_recipes.tsv
+435b4506740f1481ece38a6d44a125a57ec1c17eb91ae200f37306fe4e355f5f  loops.tsv
+b6bde4488ec04cb1eb33d39ef321e28646a61d9ff741ff99fc906e7d237cd55c  spread.tsv
+73204bb7180144120c9b44287664503fae5c197952f1917ccb0a3677aba55295  spread_summary.tsv
+内容一致：38 种都对得上
+GDScript 静态警告 共 0 条

@@ -1,0 +1,7 @@
+from pathlib import Path
+d=Path('g07/tests/run')
+s=(d/'test_mod_07_run.gd').read_text()
+s=s[:s.index('static func run_keys')]+s[s.index('static func run_food_roast'):]
+s=s.replace('on.board.try_add(meat2, true)','var ok2=on.board.try_add(meat2, true)').replace('s.board.try_add(meat3, true)','''var ok3=s.board.try_add(meat3, true)
+		print("uid=", [meat.uid,meat2.uid,meat3.uid]," placed=", [ok2,ok3]," same=", [is_same(on.board.get_item(meat2.uid),meat2),is_same(s.board.get_item(meat3.uid),meat3)]," old=",is_same(s.board.get_item(meat3.uid),meat)," can=", [FoodModule.can_eat(on,meat2),FoodModule.can_eat(s,meat3)])''')
+(d/'test_qa_trace.gd').write_text(s)

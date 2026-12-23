@@ -1,0 +1,378 @@
+## bag.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48bag」的套件：1 个
+seed=121 nodes=[7, 8, 10, 17, 18, 21, 22, 27, 29, 31] on=["bandage_roll", "lone_king_pack", "iron_ore", "serrated_arrows", "long_spear", "styptic_dressing"] off=["bandage_roll", "linen_bolt", "iron_ore", "serrated_arrows"]
+found=true tries=10
+最慢套件（仅计方法执行时间）
+  1207.6 ms  2 项  res://tests/run/test_qa48bag.gd
+跳过 0，未覆盖 0
+通过  2 项断言，1 个套件，耗时 2422 ms
+exit=0
+## build.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48build」的套件：1 个
+seed=1 on=[["oak_log", "dried_herbs", "pine_resin", "club", "felling_axe", "twin_blades"], ["twin_blades"]] bagsOff=[["oak_log", "dried_fruit", "pine_resin", "club", "felling_axe", "twin_blades"], ["twin_blades"]] stampOff=[["oak_log", "dried_herbs", "pine_resin", "club", "felling_axe", "twin_blades"], []]
+seed=28 on=[["brass_plating", "leather_armor", "pine_resin", "studded_satchel", "fragrant_root", "datura_flower"], ["brass_plating", "leather_armor"]] bagsOff=[["brass_plating", "knight_plate", "pine_resin", "styptic_dressing", "fragrant_root", "datura_flower"], ["brass_plating", "knight_plate"]] stampOff=[["brass_plating", "leather_armor", "pine_resin", "studded_satchel", "fragrant_root", "datura_flower"], []]
+seen={ "stamp": 1, "studded_satchel": 28 }
+distinct=4
+最慢套件（仅计方法执行时间）
+  73482.9 ms  18 项  res://tests/run/test_qa48build.gd
+跳过 0，未覆盖 0
+通过  18 项断言，1 个套件，耗时 74750 ms
+WARNING: 28799 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3703 resources still in use at exit (run with --verbose for details).
+exit=0
+## cfg.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48cfg」的套件：1 个
+SCRIPT ERROR: Invalid operands 'String' and 'bool' in operator '!='.
+最慢套件（仅计方法执行时间）
+  404.6 ms  7 项  res://tests/run/test_qa48cfg.gd
+跳过 0，未覆盖 0
+通过  7 项断言，1 个套件，耗时 739 ms
+exit=0
+## cfg2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48cfg」的套件：1 个
+最慢套件（仅计方法执行时间）
+  352.5 ms  18 项  res://tests/run/test_qa48cfg.gd
+跳过 0，未覆盖 0
+通过  18 项断言，1 个套件，耗时 665 ms
+exit=0
+## gate.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qapot、test_qa_mod07_canteen_gate」的套件：2 个
+calls [-1, [], false, false, false, -1, [], false, false]
+off=true held=true dropped=false stored=false disk=false
+warehouse=[] bean=false raw=true
+read off=true mode=0 pot=1 store=1 reward=0
+calls [-1, [], false, false, false, -1, [], false, false]
+off=true roast={  } raw=true disk=false
+warehouse=[] bean=false raw=true
+read off=true mode=1 pot=1 store=1 reward=0
+off=false held=true dropped=true stored=true disk=true
+warehouse=[] bean=true raw=true
+read off=false mode=2 pot=0 store=2 reward=0
+off=false roast={ &"roast_meat_2": 1 } raw=false disk=true
+warehouse=[[3, &"roast_meat_2"]] bean=false raw=false
+read off=false mode=3 pot=1 store=0 reward=0
+最慢套件（仅计方法执行时间）
+  1301.2 ms  32 项  res://tests/ui/test_qa_mod07_canteen_gate.gd
+  432.2 ms  28 项  res://tests/ui/test_qapot.gd
+跳过 0，未覆盖 0
+通过  60 项断言，2 个套件，耗时 3446 ms
+exit=0
+## inherited.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qapot」的套件：1 个
+calls [-1, [], false, false, false, -1, [], false, false]
+off=true held=true dropped=true stored=true disk=true
+warehouse=[] bean=true raw=true
+read off=true mode=0 pot=0 store=2 reward=0
+calls [-1, [], false, false, false, -1, [], false, false]
+off=true roast={ &"roast_meat_2": 1 } raw=false disk=true
+warehouse=[[3, &"roast_meat_2"]] bean=false raw=false
+read off=true mode=1 pot=1 store=0 reward=0
+off=false held=true dropped=true stored=true disk=true
+warehouse=[] bean=true raw=true
+read off=false mode=2 pot=0 store=2 reward=0
+off=false roast={ &"roast_meat_2": 1 } raw=false disk=true
+warehouse=[[3, &"roast_meat_2"]] bean=false raw=false
+read off=false mode=3 pot=1 store=0 reward=0
+最慢套件（仅计方法执行时间）
+  539.6 ms  28 项  res://tests/ui/test_qapot.gd
+跳过 0，未覆盖 0
+失败  4 / 28 项断言未通过，另有 0 项未覆盖
+  ✗ [panel] drag gate
+  ✗ [panel] disk unchanged
+  ✗ [panel] roast gate
+  ✗ [panel] disk unchanged
+exit=1
+## life160.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qalife」的套件：2 个
+live=0 total=0
+live=1 total=7
+round=1 checks=107 objects=13106.0 resources=5714.0 nodes=12.0
+live=0 total=0
+live=1 total=7
+round=2 checks=214 objects=13098.0 resources=5716.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  18172.9 ms  70 项  res://tests/ui/test_qalife_16_loan_flow.gd
+  2907.2 ms  144 项  res://tests/run/test_qalife_16_loan.gd
+跳过 0，未覆盖 0
+通过  214 项断言，2 个套件，耗时 22446 ms
+WARNING: 11270 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5552 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 154 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 95 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## life161.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qalife」的套件：2 个
+live=0 total=0
+live=1 total=7
+round=1 checks=107 objects=13116.0 resources=5716.0 nodes=12.0
+live=0 total=0
+live=1 total=7
+round=2 checks=214 objects=13101.0 resources=5716.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  16847.7 ms  70 项  res://tests/ui/test_qalife_16_loan_flow.gd
+  2829.6 ms  144 项  res://tests/run/test_qalife_16_loan.gd
+跳过 0，未覆盖 0
+通过  214 项断言，2 个套件，耗时 20731 ms
+WARNING: 11273 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 5552 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 154 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 95 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## mod100.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48_」的套件：3 个
+WARNING: RunMigrations: 没有 v99.0 → v9 的迁移，这一局作废（局外进度不受影响）
+WARNING: RunSave: 存档版本 99.0 升不到 9 —— 这一局作废
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: 找不到章节 'no_such'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+WARNING: MetaSave: user://test_173_meta.json 读不出来，用了上一份 user://test_173_meta.json.prev
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: user://test_173_run.json 读不出来，用了上一份 user://test_173_run.json.prev
+ERROR: Parse JSON failed. Error at line 0: Expected '}'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+live=6 total=11
+live=11 total=11
+live=10 total=10
+round=1 checks=271 objects=71859.0 resources=4357.0 nodes=12.0
+WARNING: RunMigrations: 没有 v99.0 → v9 的迁移，这一局作废（局外进度不受影响）
+WARNING: RunSave: 存档版本 99.0 升不到 9 —— 这一局作废
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: 找不到章节 'no_such'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+WARNING: MetaSave: user://test_173_meta.json 读不出来，用了上一份 user://test_173_meta.json.prev
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: user://test_173_run.json 读不出来，用了上一份 user://test_173_run.json.prev
+ERROR: Parse JSON failed. Error at line 0: Expected '}'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+live=6 total=11
+live=11 total=11
+live=10 total=10
+round=2 checks=542 objects=137454.0 resources=4357.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  12646.1 ms  108 项  res://tests/run/test_qa48_mod_10_wiring.gd
+  10382.1 ms  188 项  res://tests/run/test_qa48_run_state.gd
+  2162.1 ms  246 项  res://tests/run/test_qa48_save_reliability_173.gd
+跳过 0，未覆盖 0
+通过  542 项断言，3 个套件，耗时 26373 ms
+WARNING: 135017 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 3826 resources still in use at exit (run with --verbose for details).
+exit=0
+## mod101.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48_」的套件：3 个
+WARNING: RunMigrations: 没有 v99.0 → v9 的迁移，这一局作废（局外进度不受影响）
+WARNING: RunSave: 存档版本 99.0 升不到 9 —— 这一局作废
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: 找不到章节 'no_such'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+WARNING: MetaSave: user://test_173_meta.json 读不出来，用了上一份 user://test_173_meta.json.prev
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: user://test_173_run.json 读不出来，用了上一份 user://test_173_run.json.prev
+ERROR: Parse JSON failed. Error at line 0: Expected '}'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+live=6 total=11
+live=11 total=11
+live=10 total=10
+round=1 checks=271 objects=2602.0 resources=694.0 nodes=12.0
+WARNING: RunMigrations: 没有 v99.0 → v9 的迁移，这一局作废（局外进度不受影响）
+WARNING: RunSave: 存档版本 99.0 升不到 9 —— 这一局作废
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'not'
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: 找不到章节 'no_such'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+ERROR: Parse JSON failed. Error at line 0: Expected value, got 'EOF'
+WARNING: MetaSave: 存档不是合法的 JSON 对象
+WARNING: MetaSave: user://test_173_meta.json 读不出来，用了上一份 user://test_173_meta.json.prev
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+WARNING: RunSave: 存档不是合法的 JSON 对象
+WARNING: RunSave: user://test_173_run.json 读不出来，用了上一份 user://test_173_run.json.prev
+ERROR: Parse JSON failed. Error at line 0: Expected '}'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+WARNING: RunSave: 找不到章节 'no_such_chapter'
+live=6 total=11
+live=11 total=11
+live=10 total=10
+round=2 checks=542 objects=2602.0 resources=694.0 nodes=12.0
+最慢套件（仅计方法执行时间）
+  13215.3 ms  108 项  res://tests/run/test_qa48_mod_10_wiring.gd
+  9995.4 ms  188 项  res://tests/run/test_qa48_run_state.gd
+  2029.9 ms  246 项  res://tests/run/test_qa48_save_reliability_173.gd
+跳过 0，未覆盖 0
+通过  542 项断言，3 个套件，耗时 26887 ms
+WARNING: 931 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 632 resources still in use at exit (run with --verbose for details).
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+ERROR: 71 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 6 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+## reverse.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qa48_pot」的套件：1 个
+closed restored=true disk=true
+closed open=true pot=1
+late restored=true disk=true
+late open=true pot=1
+outside restored=true disk=true
+outside open=true pot=1
+cancel restored=true disk=true
+cancel open=true pot=1
+最慢套件（仅计方法执行时间）
+  809.6 ms  50 项  res://tests/ui/test_qa48_pot.gd
+跳过 0，未覆盖 0
+失败  8 / 50 项断言未通过，另有 0 项未覆盖
+  ✗ [reverse / outside / sell] reopen
+  ✗ [reverse / outside / sell] read
+  ✗ [reverse / outside / sell] reopen
+  ✗ [reverse / outside / sell] read
+  ✗ [reverse / outside / sell] reopen
+  ✗ [reverse / outside / sell] read
+  ✗ [reverse / outside / sell] reopen
+  ✗ [reverse / outside / sell] read
+exit=1
+## reverse2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qa48_pot」的套件：1 个
+closed restored=true disk=true
+closed open=true pot=2
+late restored=true disk=true
+late open=true pot=2
+outside restored=true disk=true
+outside open=true pot=2
+cancel restored=true disk=true
+cancel open=true pot=2
+最慢套件（仅计方法执行时间）
+  707.4 ms  50 项  res://tests/ui/test_qa48_pot.gd
+跳过 0，未覆盖 0
+通过  50 项断言，1 个套件，耗时 2227 ms
+exit=0
+## trial.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48trial」的套件：1 个
+solo=true fx=true id=riposte_buckler uid=901 compiled={ "block": 110000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+solo=true fx=false id=riposte_buckler uid=901 compiled={ "block": 80000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+solo=false fx=true id=riposte_buckler uid=901 compiled={ "block": 70000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+solo=false fx=false id=riposte_buckler uid=901 compiled={ "block": 40000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+最慢套件（仅计方法执行时间）
+  3335.8 ms  16 项  res://tests/run/test_qa48trial.gd
+跳过 0，未覆盖 0
+失败  3 / 16 项断言未通过，另有 0 项未覆盖
+  ✗ [trial] trial match
+  ✗ [trial] trial match
+  ✗ [trial] trial match
+exit=1
+## wear.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48wear」的套件：1 个
+最慢套件（仅计方法执行时间）
+  2062.9 ms  3 项  res://tests/run/test_qa48wear.gd
+跳过 0，未覆盖 0
+失败  1 / 3 项断言未通过，另有 0 项未覆盖
+  ✗ [two crystals] place
+exit=1
+## wear2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+字号档：medium
+只跑含「test_qa48wear」的套件：1 个
+placement ["quickcast_wand", 0] true uid=3
+placement ["fire_crystal_low", 1] true uid=4
+placement ["fire_crystal_low", 3] true uid=5
+wear=true ids=[3, 4, 5] fed=[4] initial=27
+end=26/27 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }
+placement ["quickcast_wand", 0] true uid=3
+placement ["fire_crystal_low", 1] true uid=4
+placement ["fire_crystal_low", 3] true uid=5
+wear=false ids=[3, 4, 5] fed=[4] initial=27
+end=27/27 tally={ "battles_won": 1, "battles_lost": 0, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }
+最慢套件（仅计方法执行时间）
+  4225.5 ms  34 项  res://tests/run/test_qa48wear.gd
+跳过 0，未覆盖 0
+通过  34 项断言，1 个套件，耗时 4681 ms
+exit=0
+## window.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+字号档：medium
+只跑含「test_qa48window」的套件：1 个
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   11  =  11 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=true fx=true id=riposte_buckler uid=901 compiled={ "block": 110000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   11  =  11 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=true fx=false id=riposte_buckler uid=901 compiled={ "block": 80000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   11  =  11 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=false fx=true id=riposte_buckler uid=901 compiled={ "block": 70000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+details 生命上限   25  =  25 | 重量   6  =  6 | 占格   2  =  2 | 余格   4  =  4 | 空间使用率   33.3333%  =  33.3333% | 预计每秒耗耐   0  =  0 | 预计每秒回耐   8  =  8 | = 包内  反击小盾 ↔ 孤王行囊 |  | 全盘属性 | 生命   25  =  25 | 耐力上限   100  =  100 | 耐力回复   8  =  8 |  | 反击小盾 | 格挡   11  =  11 | 急速   1  =  1 |  | 箭头仅表示数值变化。触发效果取决于战斗条件。 |  | 孤王行囊 · 来源 出发携带 |  | 反击小盾 · 来源 局内获得 | [格挡挡下攻击时] 每 2.0 秒最多一次，获得 1 层【强攻】
+solo=false fx=false id=riposte_buckler uid=901 compiled={ "block": 40000, "haste": 10000 } trial={ &"block": 110000, &"haste": 10000 }
+最慢套件（仅计方法执行时间）
+  2629.5 ms  16 项  res://tests/ui/test_qa48window.gd
+跳过 0，未覆盖 0
+失败  3 / 16 项断言未通过，另有 0 项未覆盖
+  ✗ [trial] trial match
+  ✗ [trial] trial match
+  ✗ [trial] trial match
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+ERROR: Texture with GL ID of 103: leaked 131072 bytes.
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=1

@@ -1,0 +1,380 @@
+===== g38c/gateqa.gd
+extends SceneTree
+const P=preload("res://tests/run/test_prologue.gd")
+const Pools := preload("res://tests/run/test_event_reward_pools.gd")
+
+
+static func _content() -> TestSupport.Content:
+	return TestSupport.load_content("free_mode", ["events", "node_rules"])
+
+
+static func _money(n: int) -> ChangeMoney:
+	var m := ChangeMoney.new()
+	m.amount = n
+	return m
+
+
+## 0 = 要一瓶伤药才能过（过了给 7 钱）；1 = 要 30 钱、付 30；2 = 先回地图
+static func _gate() -> EventDef:
+	var def := EventDef.new()
+	def.id = &"t313_gate"
+	def.title = "门"
+	var a := EventOption.new()
+	a.label = "出示伤药"
+	var has := HasItem.new()
+	has.item = &"salve"
+	a.requires = [has] as Array[EventCondition]
+	a.outcomes = [_money(7)] as Array[EventOutcome]
+	var b := EventOption.new()
+	b.label = "交钱"
+	var aff := CanAfford.new()
+	aff.amount = 30
+	b.requires = [aff] as Array[EventCondition]
+	b.outcomes = [_money(-30)] as Array[EventOutcome]
+	var c := EventOption.new()
+	c.label = "先回地图"
+	c.outcomes = [RevisitLater.new()] as Array[EventOutcome]
+	def.options = [a, b, c] as Array[EventOption]
+	return def
+
+
+static func _at(c: TestSupport.Content, def: EventDef, seed_from: int = 1) -> Dictionary:
+	var f := Pools._run_with(c, def, seed_from)
+	if f.is_empty():
+		return {}
+	var s: RunState = f["run"]
+	var from := s.travel.current_id
+	s.step_to(int(f["next"]))
+	return {"run": s, "node": s.map.get_node(int(f["next"])), "from": from}
+
+
+
+func _initialize():call_deferred("probe")
+func mark(s,n,step):
+	var e=s.events.pending_event()
+	print(step," id=",n.id," pos=",s.travel.current_id," flag=",n.content.get("revisit_event",false)," visited=",n.is_visited()," event=",e.id if e else "-"," cash=",s.wallet.balance," battle=",not s.events.pending_battle.is_empty())
+func pick(s,n,i):
+	var b=s.wallet.balance
+	var ok=s.events.choose(i)
+	mark(s,n,str("pick",i,"=",ok," from=",b))
+func walk(s,n,x):
+	print("walk=",s.step_to(x),"/",s.step_to(n.id))
+	mark(s,n,"back")
+func resumeqa(s,c,chapter):
+	var b=RunState.from_dict(s.to_dict(),chapter,c.items,c.enemies,c.sets)
+	b.events.event_defs=s.events.event_defs
+	b.event_defs=b.events.event_defs
+	return b
+func reopen(s):
+	var f=GameFlow.new()
+	f.run=s
+	print("reopen=",f.reopen_node())
+func probe():
+	var c=_content()
+	for k in ["direct","walk","same","loadLeave","loadDone","pay","clock"]:
+		print("test=",k)
+		var a=_at(c,c.events[&"event_clock_room"] if k=="clock" else _gate())
+		var s=a.run
+		var n=a.node
+		mark(s,n,"start")
+		if k=="pay":s.wallet.earn(65)
+		if k!="direct":
+			if k!="clock":pick(s,n,0)
+			for i in 2:
+				pick(s,n,0 if k=="clock" else 2)
+				if k=="loadLeave":
+					s=resumeqa(s,c,c.chapter)
+					n=s.map.get_node(n.id)
+					mark(s,n,"read")
+				if k=="same" or (k=="clock" and i==1):reopen(s)
+				else:walk(s,n,a.from)
+		if k=="clock":continue
+		if k!="pay":print("admit=",s.board.admit(ItemInstance.create(c.items.get_def(&"salve"),0)))
+		pick(s,n,1 if k=="pay" else 0)
+		if k=="loadDone":
+			s=resumeqa(s,c,c.chapter)
+			n=s.map.get_node(n.id)
+			mark(s,n,"read")
+		walk(s,n,a.from)
+		pick(s,n,1 if k=="pay" else 0)
+		walk(s,n,a.from)
+	var pc=P._content()
+	for k in ["direct","walk","same","load"]:
+		print("elite=",k)
+		var s=P._start(pc)
+		var path=P._path(s.map)
+		var n=path[5]
+		s.travel.current_id=n.id
+		s.events.pending={"node":n.id,"event":"tut_elite","type":"elite"}
+		mark(s,n,"setup")
+		if k!="direct":
+			pick(s,n,3)
+			if k=="load":
+				s=resumeqa(s,pc,pc.prologue)
+				n=s.map.get_node(n.id)
+			if k=="same":reopen(s)
+			else:walk(s,n,path[4].id)
+		pick(s,n,1)
+	quit()
+===== gateqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+test=direct
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+admit=true
+pick0=true from=0 id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+pick0=false from=7 id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+test=walk
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick0=false from=0 id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+admit=true
+pick0=true from=0 id=2 pos=2 flag=true visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=t313_gate cash=7 battle=false
+pick0=true from=7 id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+test=same
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick0=false from=0 id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+reopen=true
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+reopen=true
+admit=true
+pick0=true from=0 id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+pick0=false from=7 id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=7 battle=false
+test=loadLeave
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick0=false from=0 id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+read id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+read id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+admit=true
+pick0=true from=0 id=2 pos=2 flag=true visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=t313_gate cash=7 battle=false
+pick0=true from=7 id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+test=loadDone
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick0=false from=0 id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+admit=true
+pick0=true from=0 id=2 pos=2 flag=true visited=true event=- cash=7 battle=false
+read id=2 pos=2 flag=true visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=t313_gate cash=7 battle=false
+pick0=true from=7 id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+test=pay
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick0=false from=65 id=2 pos=2 flag=false visited=false event=t313_gate cash=65 battle=false
+pick2=true from=65 id=2 pos=2 flag=true visited=false event=- cash=65 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=65 battle=false
+pick2=true from=65 id=2 pos=2 flag=true visited=false event=- cash=65 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=65 battle=false
+pick1=true from=65 id=2 pos=2 flag=true visited=true event=- cash=35 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=t313_gate cash=35 battle=false
+pick1=true from=35 id=2 pos=2 flag=false visited=true event=- cash=5 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=5 battle=false
+test=clock
+start id=2 pos=2 flag=false visited=false event=event_clock_room cash=0 battle=false
+pick0=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=event_clock_room cash=0 battle=false
+pick0=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+reopen=true
+elite=direct
+setup id=4 pos=4 flag=false visited=false event=tut_elite cash=0 battle=false
+pick1=true from=0 id=4 pos=4 flag=false visited=true event=- cash=0 battle=false
+elite=walk
+setup id=4 pos=4 flag=false visited=false event=tut_elite cash=0 battle=false
+pick3=true from=0 id=4 pos=4 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=4 pos=4 flag=true visited=false event=tut_elite cash=0 battle=false
+pick1=true from=0 id=4 pos=4 flag=true visited=true event=- cash=0 battle=false
+elite=same
+setup id=4 pos=4 flag=false visited=false event=tut_elite cash=0 battle=false
+pick3=true from=0 id=4 pos=4 flag=true visited=false event=- cash=0 battle=false
+reopen=true
+pick1=true from=0 id=4 pos=4 flag=false visited=true event=- cash=0 battle=false
+elite=load
+setup id=4 pos=4 flag=false visited=false event=tut_elite cash=0 battle=false
+pick3=true from=0 id=4 pos=4 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=4 pos=4 flag=true visited=false event=tut_elite cash=0 battle=false
+pick1=true from=0 id=4 pos=4 flag=true visited=true event=- cash=0 battle=false
+WARNING: 16683 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4357 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== g38c/onceqa.gd
+extends SceneTree
+const P=preload("res://tests/run/test_prologue.gd")
+const Pools := preload("res://tests/run/test_event_reward_pools.gd")
+
+
+static func _content() -> TestSupport.Content:
+	return TestSupport.load_content("free_mode", ["events", "node_rules"])
+
+
+static func _money(n: int) -> ChangeMoney:
+	var m := ChangeMoney.new()
+	m.amount = n
+	return m
+
+
+## 0 = 要一瓶伤药才能过（过了给 7 钱）；1 = 要 30 钱、付 30；2 = 先回地图
+static func _gate() -> EventDef:
+	var def := EventDef.new()
+	def.id = &"t313_gate"
+	def.title = "门"
+	var a := EventOption.new()
+	a.label = "出示伤药"
+	var has := HasItem.new()
+	has.item = &"salve"
+	a.requires = [has] as Array[EventCondition]
+	a.outcomes = [_money(7)] as Array[EventOutcome]
+	var b := EventOption.new()
+	b.label = "交钱"
+	var aff := CanAfford.new()
+	aff.amount = 30
+	b.requires = [aff] as Array[EventCondition]
+	b.outcomes = [_money(-30)] as Array[EventOutcome]
+	var c := EventOption.new()
+	c.label = "先回地图"
+	c.outcomes = [RevisitLater.new()] as Array[EventOutcome]
+	def.options = [a, b, c] as Array[EventOption]
+	return def
+
+
+static func _at(c: TestSupport.Content, def: EventDef, seed_from: int = 1) -> Dictionary:
+	var f := Pools._run_with(c, def, seed_from)
+	if f.is_empty():
+		return {}
+	var s: RunState = f["run"]
+	var from := s.travel.current_id
+	s.step_to(int(f["next"]))
+	return {"run": s, "node": s.map.get_node(int(f["next"])), "from": from}
+
+
+
+func _initialize():call_deferred("probe")
+func mark(s,n,step):
+	var e=s.events.pending_event()
+	print(step," id=",n.id," pos=",s.travel.current_id," flag=",n.content.get("revisit_event",false)," visited=",n.is_visited()," event=",e.id if e else "-"," cash=",s.wallet.balance," battle=",not s.events.pending_battle.is_empty())
+func pick(s,n,i):
+	var b=s.wallet.balance
+	var ok=s.events.choose(i)
+	mark(s,n,str("pick",i,"=",ok," from=",b))
+func walk(s,n,x):
+	print("walk=",s.step_to(x),"/",s.step_to(n.id))
+	mark(s,n,"back")
+func resumeqa(s,c,chapter):
+	var b=RunState.from_dict(s.to_dict(),chapter,c.items,c.enemies,c.sets)
+	b.events.event_defs=s.events.event_defs
+	b.event_defs=b.events.event_defs
+	return b
+func reopen(s):
+	var f=GameFlow.new()
+	f.run=s
+	print("reopen=",f.reopen_node())
+func probe():
+	var c=_content()
+	for k in ["once","clock"]:
+		print("test=",k)
+		var a=_at(c,c.events[&"event_clock_room"] if k=="clock" else _gate())
+		var s=a.run
+		var n=a.node
+		mark(s,n,"start")
+		if k=="pay":s.wallet.earn(65)
+		if k!="direct":
+			if k!="clock":pick(s,n,0)
+			for i in 1:
+				pick(s,n,0 if k=="clock" else 2)
+				if k=="loadLeave":
+					s=resumeqa(s,c,c.chapter)
+					n=s.map.get_node(n.id)
+					mark(s,n,"read")
+				if k=="same" or (k=="clock" and i==1):reopen(s)
+				else:walk(s,n,a.from)
+		if k=="clock":
+			s=resumeqa(s,c,c.chapter)
+			n=s.map.get_node(n.id)
+			mark(s,n,"read")
+			pick(s,n,0)
+			reopen(s)
+			mark(s,n,"again")
+			continue
+		if k!="pay":print("admit=",s.board.admit(ItemInstance.create(c.items.get_def(&"salve"),0)))
+		pick(s,n,1 if k=="pay" else 0)
+		if k=="loadDone":
+			s=resumeqa(s,c,c.chapter)
+			n=s.map.get_node(n.id)
+			mark(s,n,"read")
+		walk(s,n,a.from)
+		pick(s,n,1 if k=="pay" else 0)
+		walk(s,n,a.from)
+	quit()
+===== onceqa.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+test=once
+start id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick0=false from=0 id=2 pos=2 flag=false visited=false event=t313_gate cash=0 battle=false
+pick2=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=t313_gate cash=0 battle=false
+admit=true
+pick0=true from=0 id=2 pos=2 flag=true visited=true event=- cash=7 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=t313_gate cash=7 battle=false
+pick0=true from=7 id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+walk=true/true
+back id=2 pos=2 flag=false visited=true event=- cash=14 battle=false
+test=clock
+start id=2 pos=2 flag=false visited=false event=event_clock_room cash=0 battle=false
+pick0=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+walk=true/true
+back id=2 pos=2 flag=true visited=false event=event_clock_room cash=0 battle=false
+read id=2 pos=2 flag=true visited=false event=event_clock_room cash=0 battle=false
+pick0=true from=0 id=2 pos=2 flag=true visited=false event=- cash=0 battle=false
+reopen=true
+again id=2 pos=2 flag=false visited=false event=event_clock_room cash=0 battle=false
+WARNING: 9845 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4227 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

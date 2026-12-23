@@ -1,0 +1,258 @@
+===== g38c/combo.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["events","characters","loadouts","meta_rules"])
+	var f=T._flow(c)
+	f.module_switches={"items.sets":false}
+	f.settings.battle_trace=false
+	f.save_settings()
+	var ch=f.tutorial_chapters()[0]
+	var r=f.begin_direct(ch,7)
+	f.accept_tutorial()
+	S.settle(f)
+	print("start=",ch.id," sets=",r.item_on("items.sets")," save=",f.save()," moves=",r.travel.available_moves())
+	for id in r.map.node_ids():
+		var n=r.map.get_node(id)
+		if n.type!=&"battle":continue
+		for j in r.map.neighbors(id):
+			if r.map.get_node(j).tier>=n.tier:continue
+			r.travel.start_at(j)
+			print("step=",j," to ",id," ok=",f.step_to(id)," screen=",f.screen)
+			S.settle(f)
+			print("tally=",r.tally," screen=",f.screen," over=",r.is_over()," save=",f.save())
+			break
+		break
+	quit()
+===== g38c/together.gd
+extends SceneTree
+const T=preload("res://tests/run/test_qa_tutorial_claim.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func openflow(c,tag):
+	var f=T._flow(c,true)
+	f.slots=SaveSlots.new("user://"+tag)
+	f.use_slot(1)
+	f.settings=GameSettings.load_from(f.settings_path)
+	f.module_switches={"items.sets":false}
+	f.settings.battle_trace=false
+	return f
+func showstate(f):
+	print("funds=",f.meta.funds," n=",f.meta.warehouse.item_count()," salve=",T._count(f.meta,&"salve")," state=",TutorialRewards.state_of(f.meta,&"prologue")," save=",f.has_save())
+func _initialize():
+	var c=TestSupport.load_content("free_mode",["events","characters","loadouts","meta_rules"])
+	for tag in ["missing","blocked","normal"]:
+		var f=openflow(c,tag)
+		f.save_settings()
+		var r=f.begin_direct(f.tutorial_chapters()[0],7)
+		f.accept_tutorial()
+		S.settle(f)
+		print(tag," sets=",r.item_on("items.sets"))
+		for id in [1,2]:
+			print("step=",id," ok=",f.step_to(id))
+			S.settle(f)
+		print("battle=",r.tally," save=",f.save())
+		var g=openflow(c,tag)
+		print("continued=",g.continue_run()," sets=",g.run.item_on("items.sets")," tally=",g.run.tally)
+		S.settle(g)
+		g.run.travel.start_at(g.run.map.goal_ids[0])
+		print("goal save=",g.save())
+		var def=T._take(c,&"salve") if tag=="missing" else null
+		var tmp=T._block(g) if tag=="blocked" else ""
+		print("extract=",g.extract())
+		showstate(g)
+		if def:T._put(c,def)
+		if tmp!="":
+			T._unblock(tmp)
+			var h=openflow(c,tag)
+			print("retry=",h.continue_run())
+			S.settle(h)
+			h.run.travel.start_at(h.run.map.goal_ids[0])
+			print("re-extract=",h.extract())
+		for i in 2:showstate(openflow(c,tag))
+	quit()
+===== mix38c.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_qa_mod10_sets_compile、test_qa_tutorial_claim」的套件：2 个
+WARNING: TutorialRewards.claim: qa_probe 缺道具定义 ["knife"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] run_missing (res://tests/run/test_qa_tutorial_claim.gd:86)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] run_missing (res://tests/run/test_qa_tutorial_claim.gd:93)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 开局那套缺道具定义 ["salve"]，先不发
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] grant_first_kit (res://core/run/game_flow.gd:949)
+         [1] run_missing (res://tests/run/test_qa_tutorial_claim.gd:94)
+         [2] _invoke (res://tests/run_tests.gd:103)
+         [3] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 教程奖励缺道具定义 ["salve", "salve"]，这次不跳过
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _skip_all (res://core/run/game_flow.gd:290)
+         [1] skip_prologue (res://core/run/game_flow.gd:280)
+         [2] run_missing (res://tests/run/test_qa_tutorial_claim.gd:95)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 教程奖励缺道具定义 ["salve", "salve"]，这次不跳过
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _skip_all (res://core/run/game_flow.gd:290)
+         [1] skip_remaining_tutorials (res://core/run/game_flow.gd:326)
+         [2] run_missing (res://tests/run/test_qa_tutorial_claim.gd:96)
+         [3] _invoke (res://tests/run_tests.gd:103)
+         [4] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] run_settle_write_fail (res://tests/run/test_qa_tutorial_claim.gd:185)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] run_owed_on_load (res://tests/run/test_qa_tutorial_claim.gd:221)
+         [5] _invoke (res://tests/run_tests.gd:103)
+         [6] _initialize (res://tests/run_tests.gd:166)
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _settle_run (res://core/run/game_flow.gd:2474)
+         [2] _show_result (res://core/run/game_flow.gd:3041)
+         [3] _flush (res://core/run/game_flow.gd:3008)
+         [4] extract (res://core/run/game_flow.gd:2513)
+         [5] _clear_first (res://tests/run/test_qa_tutorial_claim.gd:74)
+         [6] run_missing_settle (res://tests/run/test_qa_tutorial_claim.gd:252)
+         [7] _invoke (res://tests/run_tests.gd:103)
+         [8] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] _clear_with_salve (res://tests/run/test_qa_tutorial_claim.gd:308)
+         [5] run_carried (res://tests/run/test_qa_tutorial_claim.gd:324)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] _clear_with_salve (res://tests/run/test_qa_tutorial_claim.gd:308)
+         [5] run_carried (res://tests/run/test_qa_tutorial_claim.gd:342)
+         [6] _invoke (res://tests/run_tests.gd:103)
+         [7] _initialize (res://tests/run_tests.gd:166)
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _claim_owed (res://core/run/game_flow.gd:392)
+         [2] _migrate_tutorial_ledger (res://core/run/game_flow.gd:378)
+         [3] run_owed_guards (res://tests/run/test_qa_tutorial_claim.gd:374)
+         [4] _invoke (res://tests/run_tests.gd:103)
+         [5] _initialize (res://tests/run_tests.gd:166)
+最慢套件（仅计方法执行时间）
+  7020.6 ms  86 项  res://tests/run/test_qa_mod10_sets_compile.gd
+  1063.8 ms  113 项  res://tests/run/test_qa_tutorial_claim.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  199 项断言，2 个套件，耗时 9265 ms
+======================================================
+WARNING: 58564 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3825 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== combo.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+start=prologue sets=false save=true moves=[1]
+step=1 to 2 ok=true screen=7
+tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 0, "crafts": 0 } screen=2 over=false save=true
+WARNING: 9419 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4264 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== together.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+missing sets=false
+step=1 ok=true
+step=2 ok=true
+battle={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 } save=true
+continued=true sets=false tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }
+goal save=true
+WARNING: TutorialRewards.claim: prologue 缺道具定义 ["salve"]，这一段先不发不记账
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] claim (res://core/run/tutorial_rewards.gd:75)
+         [1] _settle_run (res://core/run/game_flow.gd:2474)
+         [2] _show_result (res://core/run/game_flow.gd:3041)
+         [3] _flush (res://core/run/game_flow.gd:3008)
+         [4] extract (res://core/run/game_flow.gd:2513)
+         [5] _initialize (res://together.gd:34)
+extract=true
+funds=0 n=0 salve=0 state=in_progress save=false
+funds=100 n=3 salve=1 state=completed save=false
+funds=100 n=3 salve=1 state=completed save=false
+blocked sets=false
+step=1 ok=true
+step=2 ok=true
+battle={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 } save=true
+continued=true sets=false tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }
+goal save=true
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2487)
+         [1] _show_result (res://core/run/game_flow.gd:3041)
+         [2] _flush (res://core/run/game_flow.gd:3008)
+         [3] extract (res://core/run/game_flow.gd:2513)
+         [4] _initialize (res://together.gd:34)
+extract=true
+funds=0 n=0 salve=0 state=in_progress save=true
+retry=true
+re-extract=true
+funds=100 n=3 salve=1 state=completed save=false
+funds=100 n=3 salve=1 state=completed save=false
+normal sets=false
+step=1 ok=true
+step=2 ok=true
+battle={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 } save=true
+continued=true sets=false tally={ "battles_won": 0, "battles_lost": 1, "elite_won": 0, "boss_won": 0, "searches": 1, "crafts": 0 }
+goal save=true
+extract=true
+funds=100 n=3 salve=1 state=completed save=false
+funds=100 n=3 salve=1 state=completed save=false
+funds=100 n=3 salve=1 state=completed save=false
+WARNING: 9863 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4269 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

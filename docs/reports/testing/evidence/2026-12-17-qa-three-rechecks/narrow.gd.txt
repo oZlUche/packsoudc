@@ -1,0 +1,41 @@
+extends SceneTree
+const T=preload("res://core/run/faith/p07_trial_initiative.gd")
+const W=preload("res://ui/game/p07_trial_initiative_window.gd")
+var bad=0
+var checks=0
+func _initialize():
+	call_deferred("probe")
+func check(ok):
+	checks+=1
+	if not ok:bad+=1
+func probe():
+	root.size=Vector2i(1280,1000)
+	UiTheme.install()
+	for lang in ["zh","en"]:
+		UiText.lang=lang
+		for sc in [T.SC_DOT,T.SC_MAIN]:
+			var w=W.open(root,sc,Vector2(900,0))
+			for i in 6:await process_frame
+			w.set_pick("plain")
+			for step in 5:
+				if step>0:check(w.next_step())
+				var m=w.result().mine
+				var label=w.actual_line(m)
+				print("step ",lang," ",sc," ",step," ",label)
+				check(w.report_text().contains(label))
+				check((m.first_me>=0)==(step>=3))
+				check((m.first_foe>=0)==(step>=2 and sc==T.SC_MAIN))
+				if sc==T.SC_DOT:check(label.contains(("未到" if lang=="zh" else "not yet") if step<4 else ("未自主出手" if lang=="zh" else "has not acted")))
+			for i in 8:await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0]+"/narrow"+lang+sc+".png")
+			var end=w.actual_line(w.result().mine)
+			check(w.undo())
+			check(w.next_step())
+			check(w.actual_line(w.result().mine)==end)
+			check(w.resend())
+			check(w.actual_line(w.result().mine)==end)
+			w.close_window()
+			for i in 4:await process_frame
+	print("checks=",checks," bad=",bad)
+	quit(1 if bad else 0)

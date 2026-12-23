@@ -1,0 +1,259 @@
+===== g38c/forgeQA.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	var a=NS._seed_with(c,&"rest",kit.items)
+	print("route=",a)
+	if a.is_empty():quit(2);return
+	var game=load(NS.GAME).instantiate()
+	game.save_path=NS.SAVE
+	game.meta_path=NS.META
+	game.settings_path=NS.SETTINGS
+	root.add_child(game)
+	var f=game.flow
+	f.chapters=[c.chapter] as Array[ChapterDef]
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	var node=r.map.get_node(a.next)
+	print("step=",f.step_to(node.id)," type=",node.type," forge=",f.open_forge(node))
+	var ui=game.overlay()
+	var picks=[]
+	for id in [&"knife",&"antler",&"cleaver"]:
+		var it=ItemInstance.create(f.items.get_def(id))
+		it.set_basis(10+picks.size())
+		r.storage.admit(it)
+		picks.append(it.uid)
+	print("picks=",picks," saved=",f.save())
+	snapshot("before",f.save_path)
+	for i in 3:print("put=",ui.put_in(i,picks[i]))
+	var token=ui.forge()
+	print("output=",token.def.id," uid=",token.uid," basis=",token.basis()," count=",ui.output().item_count())
+	snapshot("forged",f.save_path)
+	print("back=",ui.to_map()," live holder=",r.holder_of(token.uid)!=null)
+	snapshot("returned",f.save_path)
+	print("explicit save=",f.save())
+	snapshot("saved",f.save_path)
+	for tag in ["before","forged","returned","saved"]:
+		var g=S.flow(c,"084",10000.0,null,true)
+		g.save_path="user://"+tag+".json"
+		if not g.continue_run():print("failed=",tag);continue
+		var b=g.run
+		print(tag," material=",picks.map(func(x):return b.holder_of(x)!=null)," used=",NodeEvents.forge_used(b.map.get_node(a.next))," tokens=", (b.board.items()+b.storage.items()).filter(func(x):return x.def.id==token.def.id).map(func(x):return [x.uid,x.basis()]))
+	game.queue_free()
+	await process_frame
+	quit()
+func snapshot(tag,path):
+	print(tag," copy=",DirAccess.copy_absolute(path,"user://"+tag+".json"))
+===== g38c/forge2.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	var a=NS._seed_with(c,&"rest",kit.items)
+	print("route=",a)
+	if a.is_empty():quit(2);return
+	var game=load(NS.GAME).instantiate()
+	game.save_path=NS.SAVE
+	game.meta_path=NS.META
+	game.settings_path=NS.SETTINGS
+	root.add_child(game)
+	var f=game.flow
+	f.chapters=[c.chapter] as Array[ChapterDef]
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	var node=r.map.get_node(a.next)
+	print("step=",f.step_to(node.id)," type=",node.type," forge=",f.open_forge(node))
+	for tick in 100:
+		if game.overlay()!=null and game.overlay().has_method("put_in"):break
+		await process_frame
+	if game.overlay()==null or not game.overlay().has_method("put_in"):print("no forge screen=",f.screen);quit(3);return
+	var ui=game.overlay()
+	var picks=[]
+	for id in [&"knife",&"antler",&"cleaver"]:
+		var it=ItemInstance.create(f.items.get_def(id))
+		it.set_basis(10+picks.size())
+		r.storage.admit(it)
+		picks.append(it.uid)
+	print("picks=",picks," saved=",f.save())
+	snapshot("before",f.save_path)
+	for i in 3:print("put=",ui.put_in(i,picks[i]))
+	var token=ui.forge()
+	print("output=",token.def.id," uid=",token.uid," basis=",token.basis()," count=",ui.output().item_count())
+	snapshot("forged",f.save_path)
+	print("back=",ui.to_map()," live holder=",r.holder_of(token.uid)!=null)
+	snapshot("returned",f.save_path)
+	print("explicit save=",f.save())
+	snapshot("saved",f.save_path)
+	for tag in ["before","forged","returned","saved"]:
+		var g=S.flow(c,"084",10000.0,null,true)
+		g.save_path="user://"+tag+".json"
+		if not g.continue_run():print("failed=",tag);continue
+		var b=g.run
+		print(tag," material=",picks.map(func(x):return b.holder_of(x)!=null)," used=",NodeEvents.forge_used(b.map.get_node(a.next))," tokens=", (b.board.items()+b.storage.items()).filter(func(x):return x.def.id==token.def.id).map(func(x):return [x.uid,x.basis()]))
+	game.queue_free()
+	await process_frame
+	quit()
+func snapshot(tag,path):
+	print(tag," copy=",DirAccess.copy_absolute(path,"user://"+tag+".json"))
+===== g38c/forgequit.gd
+extends SceneTree
+const NS=preload("res://tests/ui/test_node_screens.gd")
+const S=preload("res://tests/run/flow_support.gd")
+func _initialize():call_deferred("probe")
+func probe():
+	var c=NS._content()
+	var kit=NS._kit(c)
+	var a=NS._seed_with(c,&"rest",kit.items)
+	print("route=",a)
+	if a.is_empty():quit(2);return
+	var game=load(NS.GAME).instantiate()
+	game.save_path=NS.SAVE
+	game.meta_path=NS.META
+	game.settings_path=NS.SETTINGS
+	root.add_child(game)
+	var f=game.flow
+	f.chapters=[c.chapter] as Array[ChapterDef]
+	var r=f.begin(c.chapter,kit,a.seed)
+	f.pick_spawn(a.entry)
+	var node=r.map.get_node(a.next)
+	print("step=",f.step_to(node.id)," type=",node.type," forge=",f.open_forge(node))
+	for tick in 100:
+		if game.overlay()!=null and game.overlay().has_method("put_in"):break
+		await process_frame
+	if game.overlay()==null or not game.overlay().has_method("put_in"):print("no forge screen=",f.screen);quit(3);return
+	var ui=game.overlay()
+	var picks=[]
+	for id in [&"knife",&"antler",&"cleaver"]:
+		var it=ItemInstance.create(f.items.get_def(id))
+		it.set_basis(10+picks.size())
+		r.storage.admit(it)
+		picks.append(it.uid)
+	print("picks=",picks," saved=",f.save())
+	snapshot("before",f.save_path)
+	for i in 3:print("put=",ui.put_in(i,picks[i]))
+	var token=ui.forge()
+	print("output=",token.def.id," uid=",token.uid," basis=",token.basis()," count=",ui.output().item_count())
+	snapshot("forged",f.save_path)
+	print("back=",ui.to_map()," live holder=",r.holder_of(token.uid)!=null)
+	snapshot("returned",f.save_path)
+	print("save_and_quit=",f.save_and_quit())
+	snapshot("saved",f.save_path)
+	for tag in ["before","forged","returned","saved"]:
+		var g=S.flow(c,"084",10000.0,null,true)
+		g.save_path="user://"+tag+".json"
+		if not g.continue_run():print("failed=",tag);continue
+		var b=g.run
+		print(tag," material=",picks.map(func(x):return b.holder_of(x)!=null)," used=",NodeEvents.forge_used(b.map.get_node(a.next))," tokens=", (b.board.items()+b.storage.items()).filter(func(x):return x.def.id==token.def.id).map(func(x):return [x.uid,x.basis()]))
+	game.queue_free()
+	await process_frame
+	quit()
+func snapshot(tag,path):
+	print(tag," copy=",DirAccess.copy_absolute(path,"user://"+tag+".json"))
+===== forgeQA.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+SCRIPT ERROR: Invalid call. Nonexistent function 'put_in' in base 'Nil'.
+          at: probe (res://forgeQA.gd:31)
+          GDScript backtrace (most recent call first):
+              [0] probe (res://forgeQA.gd:31)
+exit=124
+===== forge2.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+explicit save=true
+saved copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[]
+returned material=[false, false, false] used=true tokens=[]
+saved material=[false, false, false] used=true tokens=[[10, 33]]
+WARNING: 17569 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5706 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 170 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== forgequit.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+route={ "seed": 1, "entry": 11, "next": 10 }
+step=true type=rest forge=true
+picks=[7, 8, 9] saved=true
+before copy=0
+put=true
+put=true
+put=true
+output=forge_token uid=10 basis=33 count=1
+forged copy=0
+back=true live holder=true
+returned copy=0
+save_and_quit=true
+saved copy=0
+before material=[true, true, true] used=false tokens=[]
+forged material=[false, false, false] used=true tokens=[]
+returned material=[false, false, false] used=true tokens=[]
+saved material=[false, false, false] used=true tokens=[[10, 33]]
+WARNING: 11683 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5072 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 170 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 7 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+exit=0
+===== suite2128.log
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_208」的套件：1 个
+最慢套件（仅计方法执行时间）
+  7244.5 ms  60 项  res://tests/run/test_mod_208_forge_token.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  60 项断言，1 个套件，耗时 8109 ms
+======================================================
+WARNING: 36966 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4260 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0
+===== savehash.txt
+e9d81ec3710162485cd2e40bb83ea306bdbe3bf5b7551c62de75a8bf63bdabb7  before.json
+087cc7590f91fbaa512d017a3aa35c5d178c18e6bca39af22f4d2930352ee593  forged.json
+087cc7590f91fbaa512d017a3aa35c5d178c18e6bca39af22f4d2930352ee593  returned.json
+7d8b0609aa1f7247f98b70030a75acfaa46a2b87cbfdea53f5732ee2e1a892ac  saved.json
+before.json:0
+forged.json:0
+returned.json:0
+saved.json:0
+test_084_meta.json:0
+test_084_run.json:0

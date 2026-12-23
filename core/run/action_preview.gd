@@ -14,6 +14,9 @@ extends RefCounted
 ## 预测结果的键
 const COUNTDOWN := "countdown"     # 倒计时实际扣几（没有倒计时 = -1）
 const ACTIONS := "actions"     # 行动点合计
+const DISTANCE := "distance"
+const DISCOVERIES := "discoveries"
+const EXPLORATION := "exploration"
 const STEPS := "steps"     # 走几步
 const LOAD_MULT := "load_mult"     # 负重倍数（>1 才说）
 const VITALITY := "vitality"     # 侵蚀一定扣的体力
@@ -31,9 +34,34 @@ const LOAD_NEAR := 0.1
 
 ## [param path]：要走的点（不含脚下，最后一个是终点；隔壁就是一个点）。走不通（不相邻、不在图上）返回空字典
 static func of(run: RunState, path: Array[int]) -> Dictionary:
-	if run == null or run.travel == null or run.map == null or path.is_empty() or run.phase != RunState.Phase.ON_MAP:
+	if run == null or run.travel == null or run.map == null or run.travel.is_holding() or path.is_empty() or run.phase != RunState.Phase.ON_MAP:
 		return {}
+	var intents: Array[MoveIntent] = []
+	var at := run.travel.current_id
+	for to in path:
+		var step := MapNavigator.resolve_step(run.map, at, to)
+		if step == null or step.action_cost < 0:
+			return {}
+		intents.append(step)
+		at = to
+	return _preview(run, intents, path)
+
+
+static func relocation(run: RunState, intent: MoveIntent) -> Dictionary:
+	if run == null or run.phase != RunState.Phase.ON_MAP or run.travel == null or not run.travel.accepts(intent):
+		return {}
+	return _preview(run, [intent], [intent.to_id])
+
+
+static func waiting(run: RunState, actions: int) -> Dictionary:
+	if run == null or run.phase != RunState.Phase.ON_MAP or actions <= 0 or run.travel == null:
+		return {}
+	return _preview(run, [], [run.travel.current_id], actions)
+
+
+static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int], wait_cost: int = 0) -> Dictionary:
 	var travel := run.travel
+	var seen := travel.arrivals.duplicate()
 	var total := travel.clock.total if travel.clock != null else 0
 	var paid := travel.paid_steps
 	var field: ErosionField = travel.erosion
@@ -41,24 +69,40 @@ static func of(run: RunState, path: Array[int]) -> Dictionary:
 	var next_at := field.next_at_action if field != null else 0
 	var balance := run.wallet.balance if run.wallet != null else 0
 	var vit_left := run.vitality.current if run.vitality != null else 0
-	var out := {COUNTDOWN: -1, ACTIONS: 0, STEPS: path.size(), LOAD_MULT: maxi(1, travel.action_cost_mult), VITALITY: 0, VITALITY_MAYBE: 0,
+	var out := {COUNTDOWN: -1, ACTIONS: 0, STEPS: intents.size(), DISTANCE: 0, DISCOVERIES: 0, EXPLORATION: 0, LOAD_MULT: maxi(1, travel.action_cost_mult), VITALITY: 0, VITALITY_MAYBE: 0,
 		MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0, HUNTERS: [] as Array[String]}
 	var start_total := total
-	var from := travel.current_id
-	for to in path:
-		var intent := MapNavigator.resolve_step(run.map, from, to)
-		if intent == null:
-			return {}
-		var free := travel.free_step_every > 0 and paid >= travel.free_step_every
-		var cost := 0 if free else intent.action_cost * maxi(1, travel.action_cost_mult)
-		paid = 0 if free else paid + 1
-		total += cost
+	var cd := CountdownModule.of(run)
+	var appointment_used := travel.appointment_used
+	var road: Dictionary = travel.graph.layout_meta.get("brutus_refund", {}).duplicate(true)
+	var arrival_refund := 0
+	total += wait_cost
+	for i in path.size():
+		var to := path[i]
+		var stops: Array[int] = []
+		if wait_cost == 0:
+			var intent := intents[i]
+			var dest_node := run.map.get_node(to)
+			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
+			var step_start := total
+			var bill := travel.quote(intent, paid)
+			paid = bill.paid
+			total += int(bill.actions)
+			var step_end := total
+			if cd != null and run.character_id == &"brutus":
+				var ticket := cd.road_quote(intent, not seen.has(to), step_start, step_end, road)
+				if not ticket.is_empty() and preload("res://core/run/brutus_refund.gd").commit(road, ticket):
+					arrival_refund += int(ticket.refund)
+			if cd != null and cd.has_countdown() and dest_node != null and intent.kind == MoveIntent.STEP and first_visit and dest_node.content != null and dest_node.content.get("recharted", false) == true and int(bill.actions) > 0 and appointment_used < cd.appointment_rank():
+				arrival_refund += int(cd.spent_delta(step_start, step_end))
+				appointment_used += 1
+			out[DISTANCE] += int(bill.distance)
+			out[EXPLORATION] += MapTravel.register_arrival(intent, seen)
+			stops.append_array(intent.passes_through)
 		if field != null and field.mechanic != null:
-			while bands < field.max_band and total >= next_at:
+			while bands < field.max_band and run.module_actions(&"erosion", total) >= next_at:
 				bands += 1
 				next_at += maxi(1, field.mechanic.interval_actions)
-			var stops: Array[int] = []
-			stops.append_array(intent.passes_through)
 			stops.append(to)
 			for id in stops:
 				var node := run.map.get_node(id)
@@ -71,13 +115,15 @@ static func of(run: RunState, path: Array[int]) -> Dictionary:
 				vit_left -= int(hit[VITALITY])
 				out[ITEM_LAYER] = maxi(int(out[ITEM_LAYER]), int(hit[ITEM_LAYER]))
 				out[ITEM_LOSS] = maxi(int(out[ITEM_LOSS]), int(hit[ITEM_LOSS]))
-		from = to
+	out[DISCOVERIES] = seen.size() - travel.arrivals.size()
+	if wait_cost > 0:
+		out[ITEM_LAYER] = 0
+		out[LOAD_MULT] = 1
 	out[ACTIONS] = total - start_total
-	var cd := CountdownModule.of(run)
 	if cd != null and cd.has_countdown():
-		out[COUNTDOWN] = _spent(run, total) - _spent(run, start_total)
+		out[COUNTDOWN] = maxi(0, cd.spent_at(total) - cd.spent_at(start_total) - arrival_refund)
 	out[HUNTERS] = _hunters_near(run, path)
-	var room := load_room(run)
+	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]
 	out[LOAD_NEXT] = room[1]
 	return out
@@ -102,16 +148,10 @@ static func load_room(run: RunState) -> Array:
 	return [0, 0]
 
 
-## [method CountdownModule.spent] 的同一个算法，按给定的累计行动点
-static func _spent(run: RunState, total: int) -> int:
-	var pct := run.difficulty.countdown_percent if run.difficulty != null else 0
-	@warning_ignore("integer_division")
-	return total * (100 + maxi(0, pct)) / 100
-
-
 ## 走进一个被侵蚀了 [param depth] 层的点：各效果构件（[ErosionEffect] 的四道门里不抽随机的那三道 + 概率）
 static func _erosion_at(run: RunState, field: ErosionField, depth: int, total_now: bool, balance: int, vit_left: int) -> Dictionary:
 	var hit := {VITALITY: 0, VITALITY_MAYBE: 0, MONEY: 0, MONEY_MAYBE: 0, ITEM_LAYER: 0, ITEM_LOSS: 0}
+	var legacy_no_layer := ItemErosion.retired(run)
 	for e in field.mechanic.effects:
 		var effect := e as ErosionEffect
 		if effect == null or not effect.enabled or depth < effect.from_depth or (effect.only_total and not total_now) or effect.chance <= 0.0:
@@ -126,6 +166,8 @@ static func _erosion_at(run: RunState, field: ErosionField, depth: int, total_no
 			var n := mini(maxi(0, m.amount + m.per_depth * depth), maxi(0, balance))
 			hit[MONEY if sure else MONEY_MAYBE] = int(hit[MONEY if sure else MONEY_MAYBE]) + n
 		elif effect is ErodeItemLayer:
+			if legacy_no_layer:
+				continue
 			hit[ITEM_LAYER] = maxi(int(hit[ITEM_LAYER]), 2 if sure else 1)
 		elif effect is ErodeDamageItem:
 			hit[ITEM_LOSS] = maxi(int(hit[ITEM_LOSS]), 2 if sure else 1)
@@ -167,8 +209,10 @@ static func lines(p: Dictionary) -> String:
 		parts.append(UiText.t("preview.load") % int(p[LOAD_MULT]))
 	elif int(p.get(LOAD_ROOM, 0)) > 0:
 		parts.append(UiText.t("preview.load_near") % [int(p[LOAD_ROOM]), int(p[LOAD_NEXT])])
+	var ledger := UiText.t("preview.ledger") % [int(p[ACTIONS]), int(p[DISTANCE]), int(p[DISCOVERIES]), int(p[EXPLORATION])]
 	if not parts.is_empty():
 		out.append("{c:dim}%s{/c}%s" % [head, UiText.t("preview.sep").join(parts)])
+	out.append(ledger)
 	var sure: Array[String] = []
 	var maybe: Array[String] = []
 	if int(p[VITALITY]) > 0: sure.append(UiText.t("preview.vitality") % int(p[VITALITY]))

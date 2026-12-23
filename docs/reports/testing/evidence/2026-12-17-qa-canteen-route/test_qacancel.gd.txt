@@ -1,0 +1,103 @@
+extends RefCounted
+const S=preload("res://tests/run/flow_support.gd")
+const H=preload("res://tests/run/test_mod_07_camp.gd")
+const T=preload("res://tests/run/test_game_flow.gd")
+static func inv(b):
+	var a=[]
+	for it in b.items():a.append([str(it.def.id),it.origin,it.rotation,it.uid])
+	a.sort_custom(func(x,y):return str(x)<str(y))
+	return a
+static func snap(s):
+	return [s.travel.current_id,s._clock_total(),s.wallet.balance,s.tally["battles_won"],inv(s.board)]
+static func frame_routes(t:TestCase,root:Window):
+	t.begin("route")
+	var c=TestSupport.load_content("free_mode")
+	for path in [[7,16,26,34],[7,16,17,26,34]]:
+		var base=[]
+		for off in [false,true]:
+			var f=S.flow(c,"route")
+			H.C355._open(f)
+			var bean=H.A2._new(f,&"black_bean")
+			t.check(f.meta.canteen.pot.try_add(bean,true),"pot")
+			var pot=inv(f.meta.canteen.pot)
+			var drag=DragLayer.new()
+			var panel=preload("res://ui/game/canteen_panel.gd").new()
+			root.add_child(panel)
+			root.add_child(drag)
+			panel.setup(f,drag,ThemeDB.fallback_font)
+			drag._on_grab_requested(panel.pot_view,bean.uid,Vector2.ONE*18)
+			t.check(drag.is_dragging(),"grab")
+			drag.cancel()
+			t.eq(inv(f.meta.canteen.pot),pot,"cancel")
+			drag.free()
+			panel.free()
+			f.module_switches={"map.shop":not off}
+			t.check(f.save_settings(),"settings")
+			f.meal_mode=GameFlow.MEAL_NONE
+			var kit=LoadoutDef.new()
+			kit.items=[&"bag_leather",&"bag_leather",&"shortsword",&"magic_staff",&"shortsword",&"shortsword"] as Array[StringName]
+			f.meta.funds=10000
+			var ch=GameFlow.load_characters()[1]
+			f.characters=GameFlow.load_characters()
+			var s=f.begin(c.chapter,kit,4,[] as Array[int],ch,[],null,&"",0,-1,5000)
+			t.check(inv(f.meta.canteen.pot)==pot,"cancel pot")
+			t.check(f.pick_spawn(path[0]),"spawn")
+			var rows=[snap(s)]
+			var taken=[]
+			for id in path.slice(1):
+				var kind=s.map.get_node(id).type
+				if kind==&"extract":print("fee=",s.events.extract_fee(s.map.get_node(id)))
+				var ok=f.step_to(id)
+				t.check(ok,"move "+str(id))
+				if not ok:break
+				var guard=0
+				while GameFlow.is_overlay(f.screen) and guard<24:
+					guard+=1
+					print("overlay ",id," ",GameFlow.Screen.keys()[f.screen]," type=",NodeEvents.effective_type(s.map.get_node(id))," pending=",not s.events.pending_battle.is_empty())
+					if f.screen==GameFlow.Screen.SEARCH:
+						var ss=s.events.current_search
+						if ss.can_search() and taken.is_empty():
+							print("draw ",ss.search())
+							for it in ss.haul().items():
+								if InventoryService.transfer_auto(ss.haul(),it.uid,s.board):
+									taken.append([it.uid,str(it.def.id)])
+									break
+						if ss.can_leave():ss.leave()
+						elif ss.can_search():ss.search()
+					else:S.settle_one(f)
+				if id==16:
+					var before=snap(s)
+					t.check(f.save_and_quit(),"quit")
+					f=S.flow(c,"route",10000.0,null,true)
+					f.settings=GameSettings.load_from(f.settings_path)
+					f.characters=GameFlow.load_characters()
+					if not f.continue_run():
+						t.check(false,"continue")
+						return
+					s=f.run
+					t.eq(snap(s),before,"load")
+				rows.append(snap(s))
+				print("step ",s.tally,off," ",kind," ",rows[-1].slice(0,4)," screen=",f.screen)
+			if f.run!=null and f.result==null:
+				print("extract ",f.extract())
+				S.settle(f)
+			var m=MetaSave.read(c.items,f.meta_path,f.meta_rules)
+			print("trip ",path," off=",off," taken=",taken," rows=",rows," meta=",[m.funds,m.extractions,m.runs,inv(m.canteen.pot)])
+			t.check(m.extractions==1 and m.runs==1 and not taken.is_empty() and int(s.tally["battles_won"])>0,"complete")
+			for row in rows:
+				for item in row[4]: item.pop_back()
+			var carried=inv(m.board) if m.board!=null else []
+			print("role=",ch.id," board=",carried," warehouse=",inv(m.warehouse)," pending=",m.reward_pending.size())
+			var check=carried.duplicate(true)
+			for x in check:x.pop_back()
+			t.eq(check,rows[-1][4],"board after")
+			t.check(m.reward_pending.is_empty() and m.warehouse.items().is_empty(),"only board")
+			t.eq(inv(m.canteen.pot),pot,"bean")
+			print("after ",off," ",s.wallet.balance," ",carried)
+			t.check(m.funds==9977 and s.wallet.balance==4977,"balance")
+			for it in carried:it.pop_back()
+			var result=[rows,m.funds,m.extractions,m.runs,inv(m.canteen.pot),carried]
+			if off:t.eq(result,base,"same")
+			else:base=result
+			s.dispose()
+			S.cleanup("route")

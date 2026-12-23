@@ -1,0 +1,16 @@
+extends RefCounted
+const T=preload("res://tests/ui/test_p07_theft_settlement_flow.gd")
+static func frame_resume(t:TestCase,root:Window):
+ t.begin("resume after first selection")
+ var g=T.Flow._start(root,true)
+ var f=g.flow
+ t.check(T.Support.walk_to(f,T.Flow._nearest(f.run),GameFlow.Screen.PREBATTLE),"walk")
+ var pre=g.overlay()
+ pre.steal_try()
+ pre.steal_pick().tiles()[0].pressed.emit()
+ t.eq(f.screen,GameFlow.Screen.LOOT,"loot")
+ t.check(f.save(),"save")
+ t.check(f.continue_run(),"resume")
+ print("screen=",f.screen," pending=",f.run.pending_loot.item_count()," tidy=",P07TheftSettlement.tidying(f.run)," overlay=",g.overlay().get_script().resource_path)
+ t.eq(f.screen,GameFlow.Screen.LOOT,"resume loot")
+ T.R._free(g)

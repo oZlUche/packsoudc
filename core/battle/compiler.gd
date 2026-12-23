@@ -74,6 +74,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		# 2026-10-22（作者）：标了「不参战」的不进 fighters —— 东西还在棋盘上（占格、能拖），只是这一场不算它
 		if item.is_benched():
 			continue
+		if Showcase.shown(board, item):     # ROLE-COLLECTOR-01：展示柜里的是展品，不参战
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -93,11 +95,14 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(board.get_item(uid).def, inp.wild)
 		if profile != null:
 			profile.seed_stats(set_)
-			quality_stats(set_, profile, board.get_item(uid).quality())     # 279 补充二
+			quality_stats(set_, profile, board.get_item(uid).quality_power())     # 279 补充二；P05-2：新品质不加数
 		stats[uid] = set_
 
 	# --- 3. 包体效果施加给内容物 ---
 	_apply_bag_effects(board, fighters, stats)
+	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
+	BuildLayers.apply_affixes(board, fighters, stats)
+	BuildLayers.apply_solo_bags(board, fighters, stats)
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
 	for uid in fighters:
@@ -120,6 +125,18 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			extra.append_array(bonus.rules)
 		if not extra.is_empty():
 			bonus_rules[uid] = extra
+
+	# --- 4c. P04：局内临时赐福层「大地守护」（只在有效奉大地时）---
+	# 编译输入里的信仰是对象标签（`faith:earth`，[method RunState.compile_player] 用 [method FaithTags.tag_of] 填），先换回神 ID 再比（A5 返修）
+	if not inp.wild and FaithTags.id_of_tag(active_faith) == TempLayers.EARTH:
+		var grants := BuildLayers.earth_guard_grants(board, fighters, dormant)
+		if inp.earth_share.is_valid():
+			grants = inp.earth_share.call(board, fighters, dormant, grants)     # P07-1E：试用时按 1A 只替换支柱来源那一份一次
+		spec.earth_grants = grants     # P07-1D：实际采用的那一份留给战后记账
+		spec.earth_input = {"fighters": fighters.duplicate(), "dormant": dormant.duplicate()}
+		for g in grants:
+			if int(g["amount"]) > 0:
+				StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.ADD, int(g["amount"])).apply_to(stats[int(g["to"])], 1)
 
 	# --- 4b'. 生长（207）：长到第几阶记在实例上，取当前阶那一份（不累加）+ 抽中的额外效果；休眠的不算 ---
 	for uid in fighters:
@@ -169,7 +186,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		item.stats = set_
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
-			item.rules = quality_rules(profile.rules, board.get_item(uid).quality())     # 279 补充二：有品质的改副本
+			item.rules = quality_rules(profile.rules, board.get_item(uid).quality_power())     # 279 补充二：有品质的改副本；P05-2：新品质不改
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
@@ -196,6 +213,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		if not item.loaded.is_empty():
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
+	resolve_calls(board, spec)     # P04-4
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
@@ -691,7 +709,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":
@@ -702,3 +720,31 @@ static func _lit_neighbors(
 		found.append(other)
 	found.sort()
 	return found
+
+
+## P04-4（Q66/67，测试配置）：规则里带 [CallItem] 的件，调用占着它原点左边一格的那件参战物（不是它自己）。
+## 被调用的那件停掉自主（[member CompiledItem.stopped]）。一件只调一件；左边没有参战物就不配，出手时记「没有被调用物」
+static func resolve_calls(board: GridInventory, spec: CombatantSpec) -> void:
+	for raw in spec.items:
+		var item := raw as CompiledItem
+		if not _has_call(item.rules):
+			continue
+		var inst := board.get_item(item.source_uid)
+		if inst == null:
+			continue
+		var left := board.cell_uid(inst.origin + Vector2i(-1, 0))
+		var target := spec.item_of(left) if left != GridInventory.EMPTY_UID and left != item.source_uid else null
+		if target == null:
+			continue
+		item.calls = left
+		target.stopped = true
+
+
+static func _has_call(rules: Array[AbilityRule]) -> bool:
+	for rule in rules:
+		if rule == null:
+			continue
+		for e in rule.effects:
+			if e is CallItem:
+				return true
+	return false

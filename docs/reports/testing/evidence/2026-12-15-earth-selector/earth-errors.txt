@@ -1,0 +1,9 @@
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@159/@Window@162, parent window: /root, current exclusive child window: /root/@VBoxContainer@122/@Window@125
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@196/@Window@199, parent window: /root, current exclusive child window: /root/@VBoxContainer@159/@Window@162
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@232/@Window@235, parent window: /root, current exclusive child window: /root/@VBoxContainer@196/@Window@199
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@268/@Window@271, parent window: /root, current exclusive child window: /root/@VBoxContainer@232/@Window@235
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/@VBoxContainer@304/@Window@307, parent window: /root, current exclusive child window: /root/@VBoxContainer@268/@Window@271
+跳过 0，未覆盖 0
+通过  228 项断言，3 个套件，耗时 9906 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 5

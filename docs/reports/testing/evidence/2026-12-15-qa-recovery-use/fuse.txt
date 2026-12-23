@@ -1,0 +1,81 @@
+steel_crossbow.log:QA prep [&"steel_crossbow", 1, true, true]
+steel_crossbow.log:QA carried [false, [[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"steel_crossbow"], [8, &"messenger_pack"], [9, &"sacrifice_box"], [10, &"travelers_old_pack"]]]
+steel_crossbow.log:QA seed ["selected", { "key": "run-1a27a085f14-e1109cfd#000007", "def": "steel_crossbow", "item": { "uid": 7, "def": "steel_crossbow", "rot": 0, "origin": [0, 0], "seq": 7, "state": { "basis": 120 } }, "run_id": "run-1a27a085f14-e1109cfd", "chapter": "free_mode", "node": 1, "danger": 0, "difficulty": 0, "lost_at": 1797343699, "chances": 3, "status": "waiting", "remaining": 3, "active_run": "", "charged_runs": [] }, true]
+heavy_crossbow.log:QA prep [&"heavy_crossbow", 1, true, true]
+heavy_crossbow.log:QA carried [false, [[1, &"bag_leather"], [2, &"bag_leather"], [3, &"shortsword"], [4, &"salve"], [5, &"bandage"], [6, &"ration"], [7, &"heavy_crossbow"], [8, &"messenger_pack"], [9, &"sacrifice_box"], [10, &"travelers_old_pack"]]]
+heavy_crossbow.log:QA seed ["selected", { "key": "run-1a27a088799-aa9aac90#000007", "def": "heavy_crossbow", "item": { "uid": 7, "def": "heavy_crossbow", "rot": 0, "origin": [0, 0], "seq": 7, "state": { "basis": 450 } }, "run_id": "run-1a27a088799-aa9aac90", "chapter": "free_mode", "node": 1, "danger": 0, "difficulty": 0, "lost_at": 1797343709, "chances": 3, "status": "waiting", "remaining": 3, "active_run": "", "charged_runs": [] }, true]
+fuseicesafe.log:QA start ["fuseicesafe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+fuseicesafe.log:QA stock ["frost_gland", 3, true, true]
+fuseicesafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"frost_gland"]]
+fuseicesafe.log:QA bag true
+fuseicesafe.log:QA take [true, [[10, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fuseicesafe.log:QA lower true
+fuseicesafe.log:QA fuse ["frost_gland", { "ok": true, "output": "frost_fang", "recipe": "fuse_frost_fang", "where": "storage", "log": ["「噬血骨刺」和「霜腺」合成了「霜牙」。"] }, true, true, [[11, &"frost_fang", false, true, false, { "basis": 180 }]]]
+fuseicesafe.log:QA remote [&"frost_fang", "", "", [[11, &"frost_fang", false, false, true, { "basis": 180 }]]]
+fuseicesafe.log:QA save true
+fuseicesafe.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[11, &"frost_fang", false, false, true, { "basis": 180 }]]]
+fuseicesafe.log:QA fail true
+fuseicesafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[4, &"frost_fang", {  }]]]
+fuseicesafe.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusefiresafe.log:QA start ["fusefiresafe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+fusefiresafe.log:QA stock ["fire_gland", 3, true, true]
+fusefiresafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"fire_gland"]]
+fusefiresafe.log:QA bag true
+fusefiresafe.log:QA take [true, [[10, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusefiresafe.log:QA lower true
+fusefiresafe.log:QA fuse ["fire_gland", { "ok": true, "output": "flame_fang", "recipe": "fuse_flame_fang", "where": "storage", "log": ["「噬血骨刺」和「火焰腺」合成了「焰牙」。"] }, true, true, [[11, &"flame_fang", false, true, false, { "basis": 180 }]]]
+fusefiresafe.log:QA remote [&"flame_fang", "", "", [[11, &"flame_fang", false, false, true, { "basis": 180 }]]]
+fusefiresafe.log:QA save true
+fusefiresafe.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[11, &"flame_fang", false, false, true, { "basis": 180 }]]]
+fusefiresafe.log:QA fail true
+fusefiresafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[4, &"flame_fang", {  }]]]
+fusefiresafe.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusebowsafe.log:QA start ["fusebowsafe", [["waiting", 3], "run-1a27a085f14-e1109cfd#000007", "steel_crossbow", { "basis": 120 }, 0]]
+fusebowsafe.log:QA stock ["hardwood_plank", 3, true, true]
+fusebowsafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"hardwood_plank"]]
+fusebowsafe.log:QA bag true
+fusebowsafe.log:QA take [true, [[10, &"steel_crossbow", true, false, false, { "basis": 120, "p06_pack": "run-1a27a085f14-e1109cfd#000007" }]]]
+fusebowsafe.log:QA lower true
+fusebowsafe.log:QA fuse ["hardwood_plank", { "ok": true, "output": "heavy_crossbow", "recipe": "fuse_heavy_crossbow", "where": "storage", "log": ["「钢弩」和「硬木板」合成了「重弩」。"] }, true, true, [[11, &"heavy_crossbow", false, true, false, { "basis": 180 }]]]
+fusebowsafe.log:QA remote [&"heavy_crossbow", "", "", [[11, &"heavy_crossbow", false, false, true, { "basis": 180 }]]]
+fusebowsafe.log:QA save true
+fusebowsafe.log:QA resume [true, [["active", 2], "run-1a27a085f14-e1109cfd#000007", "steel_crossbow", { "basis": 120 }, 0], [[11, &"heavy_crossbow", false, false, true, { "basis": 180 }]]]
+fusebowsafe.log:QA fail true
+fusebowsafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a085f14-e1109cfd#000007", "steel_crossbow", { "basis": 120 }, 0], [[4, &"heavy_crossbow", {  }]]]
+fusebowsafe.log:QA next ["placed", [["active", 1], "run-1a27a085f14-e1109cfd#000007", "steel_crossbow", { "basis": 120 }, 0], true, [[9, &"steel_crossbow", true, false, false, { "basis": 120, "p06_pack": "run-1a27a085f14-e1109cfd#000007" }]]]
+fuseshocksafe.log:QA start ["fuseshocksafe", [["waiting", 3], "run-1a27a088799-aa9aac90#000007", "heavy_crossbow", { "basis": 450 }, 0]]
+fuseshocksafe.log:QA stock ["shock_sac", 3, true, true]
+fuseshocksafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"shock_sac"]]
+fuseshocksafe.log:QA bag true
+fuseshocksafe.log:QA take [true, [[10, &"heavy_crossbow", true, false, false, { "basis": 450, "p06_pack": "run-1a27a088799-aa9aac90#000007" }]]]
+fuseshocksafe.log:QA lower true
+fuseshocksafe.log:QA fuse ["shock_sac", { "ok": true, "output": "thunder_heavy_crossbow", "recipe": "fuse_thunder_heavy_crossbow", "where": "storage", "log": ["「重弩」和「电囊」合成了「雷纹重弩」。"] }, true, true, [[11, &"thunder_heavy_crossbow", false, true, false, { "basis": 480 }]]]
+fuseshocksafe.log:QA remote [&"thunder_heavy_crossbow", "", "", [[11, &"thunder_heavy_crossbow", false, false, true, { "basis": 480 }]]]
+fuseshocksafe.log:QA save true
+fuseshocksafe.log:QA resume [true, [["active", 2], "run-1a27a088799-aa9aac90#000007", "heavy_crossbow", { "basis": 450 }, 0], [[11, &"thunder_heavy_crossbow", false, false, true, { "basis": 480 }]]]
+fuseshocksafe.log:QA fail true
+fuseshocksafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a088799-aa9aac90#000007", "heavy_crossbow", { "basis": 450 }, 0], [[4, &"thunder_heavy_crossbow", {  }]]]
+fuseshocksafe.log:QA next ["placed", [["active", 1], "run-1a27a088799-aa9aac90#000007", "heavy_crossbow", { "basis": 450 }, 0], true, [[9, &"heavy_crossbow", true, false, false, { "basis": 450, "p06_pack": "run-1a27a088799-aa9aac90#000007" }]]]
+fuseonly.log:QA start ["fuseonly", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+fuseonly.log:QA stock ["frost_gland", 3, true, true]
+fuseonly.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"frost_gland"]]
+fuseonly.log:QA bag true
+fuseonly.log:QA take [true, [[10, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fuseonly.log:QA lower true
+fuseonly.log:QA fuse ["frost_gland", { "ok": true, "output": "frost_fang", "recipe": "fuse_frost_fang", "where": "storage", "log": ["「噬血骨刺」和「霜腺」合成了「霜牙」。"] }, true, true, [[11, &"frost_fang", false, true, false, { "basis": 180 }]]]
+fuseonly.log:QA save true
+fuseonly.log:QA resume [true, [["active", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[11, &"frost_fang", false, true, false, { "basis": 180 }]]]
+fuseonly.log:QA fail true
+fuseonly.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], []]
+fuseonly.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusedirectsafe.log:QA start ["fusedirectsafe", [["waiting", 3], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0]]
+fusedirectsafe.log:QA stock ["frost_gland", 3, true, true]
+fusedirectsafe.log:QA departure [0, [&"bag_leather", &"bag_leather", &"shortsword", &"salve", &"bandage", &"ration", &"frost_gland"]]
+fusedirectsafe.log:QA bag true
+fusedirectsafe.log:QA take [true, [[10, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]
+fusedirectsafe.log:QA lower true
+fusedirectsafe.log:QA fuse ["frost_gland", { "ok": true, "output": "frost_fang", "recipe": "fuse_frost_fang", "where": "storage", "log": ["「噬血骨刺」和「霜腺」合成了「霜牙」。"] }, true, true, [[11, &"frost_fang", false, true, false, { "basis": 180 }]]]
+fusedirectsafe.log:QA remote [&"frost_fang", "", "", [[11, &"frost_fang", false, false, true, { "basis": 180 }]]]
+fusedirectsafe.log:QA fail true
+fusedirectsafe.log:QA end ["left", "pending", [["waiting", 2], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], [[4, &"frost_fang", {  }]]]
+fusedirectsafe.log:QA next ["placed", [["active", 1], "run-1a27a068c02-2eac1446#000007", "bloodbone_spike", { "basis": 150 }, 0], true, [[9, &"bloodbone_spike", true, false, false, { "basis": 150, "p06_pack": "run-1a27a068c02-2eac1446#000007" }]]]

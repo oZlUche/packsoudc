@@ -1,0 +1,58 @@
+extends RefCounted
+const G := preload("res://tests/run/test_god_cards_388.gd")
+
+static func reload_run(run: RunState) -> RunState:
+	return RunState.from_dict(JSON.parse_string(JSON.stringify(run.to_dict())),run.chapter,run.items,run.enemies,run.sets)
+
+static func run_camp(t: TestCase) -> void:
+	t.begin("扎营和构造二次改点对照")
+	var run := G._start(76, &"earth")
+	var lv := LevelModule.of(run)
+	var belt := BeltModule.of(run)
+	t.check(not run.active_faith().active_perks().any(func(p): return p is AltarReshapeNodePerk), "现行大地未挂改造")
+	var n: MapNode
+	for id in run.map.node_ids():
+		var node := run.map.get_node(id)
+		if node.type != &"battle":
+			continue
+		var fresh := run.events._enemy_for(node, &"battle", run.events._rng_for(node, "retype"))
+		if fresh.has("enemy") and not fresh.has("wild") and not fresh.has("spoils"):
+			n = node
+			break
+	t.not_null(n, "可造无战利品的新敌人")
+	if n == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var old: Dictionary
+	for e in run.enemies._enemies.values():
+		if e.is_wild():
+			old = EnemyPlacer.build_content(e,run.pool,run.items,1,rng).get("content",{})
+			if old.has("spoils"):
+				break
+	t.check(old.has("spoils"),"真实生成魔兽掉落")
+	if not old.has("spoils"):
+		return
+	n.content.merge(old,true)
+	n.content["guaranteed_drops"] = ["shortsword"]
+	run.travel.current_id = n.id
+	lv.taken["god_earth_camp"] = 1
+	EarthHeavenPerk.on_pick(lv, &"god_earth_camp")
+	t.eq(belt.use(&"earth_camp"), "", "用腰带扎营")
+	var back := reload_run(run)
+	var camp := back.map.get_node(n.id)
+	print("node=",n.id," old=",old["enemy"]," spoils=",old["spoils"]," camp=",camp.content.get("spoils",[]))
+	t.eq(NodeEvents.effective_type(camp),&"rest","读档仍为休息")
+	t.check(not camp.content.has("spoils") and not camp.content.has("wild"),"休息清理")
+	t.check(AltarReshapeNodePerk.new().altar_apply(back,camp,&"battle") != "","构造旧改点构件")
+	var twice := reload_run(back)
+	var now := twice.map.get_node(n.id)
+	t.eq(now.content.get("guaranteed_drops"),["shortsword"],"保留节点保底")
+	var rolled := DropResolver.roll(now.content,DropRule.new(),LootContext.new(),run.items,rng)
+	print("new=",now.content.get("enemy")," spoils=",now.content.get("spoils",[])," dropped=",rolled["dropped"])
+	t.check(now.content.has("enemy") and not now.content.has("spoils"),"新敌人不继承")
+	for item in old["spoils"]:
+		t.check(not rolled["dropped"].has(StringName(item)), "不掉旧战利品 "+str(item))
+	twice.dispose()
+	back.dispose()
+	run.dispose()

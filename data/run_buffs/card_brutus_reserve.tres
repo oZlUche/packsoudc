@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_q0brg"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_21nuw"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_rfh6a"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_dwqb8"]
+
+[resource]
+script = ExtResource("4_dwqb8")
+id = &"card_brutus_reserve"
+display_name = "留有余力"
+display_names = {
+"en": "In Reserve"
+}
+tags = Array[StringName]([&"card_brutus_reserve"])

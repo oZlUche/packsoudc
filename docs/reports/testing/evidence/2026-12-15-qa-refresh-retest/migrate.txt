@@ -1,0 +1,4 @@
+QA seed ""[920, 960, 1, false, { "id": "room", "value": 2, "src": "process" }]
+QA read [920, 960, 1, false, { "id": "room", "value": 2, "src": "process" }] retry "上一次刷新还没选，先选保留还是换新" same true
+QA take ""
+QA final [920, 960, 1, true, { "id": "room", "value": 2, "src": "process" }]

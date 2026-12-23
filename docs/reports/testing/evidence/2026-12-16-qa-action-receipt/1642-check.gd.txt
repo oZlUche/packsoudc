@@ -1,0 +1,17 @@
+extends SceneTree
+const P=preload("res://core/run/faith/p07_action_choice_practice.gd")
+const R=preload("res://core/run/faith/p07_action_choice.gd")
+func _initialize():
+ var bad=0
+ for observe in [false,true]:
+  var p=P.open({"cards":["01S3"]})
+  var v=p.ver()
+  var first=p.probe(2,"q",v) if observe else p.request(R.A_STEAL,"q",v)
+  for a in [p,P.from_dict(p.to_dict())]:
+   for change in [false,true]:
+    var before=a.to_dict().duplicate(true)
+    var r=a.probe(1 if change else 2,"q",v) if observe else a.request(R.A_FIGHT if change else R.A_STEAL,"q",v)
+    print("observe=",observe," changed=",change," first=",first.ok," ok=",r.ok," replay=",r.get("replay")," unchanged=",before==a.to_dict())
+    if r.ok==change or before!=a.to_dict(): bad+=1
+ print("bad=",bad)
+ quit(1 if bad else 0)

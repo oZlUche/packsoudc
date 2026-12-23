@@ -1,0 +1,57 @@
+### import
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+exit=0
+### solo
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_52」的套件：1 个
+最慢套件（仅计方法执行时间）
+  0.5 ms  1 项  res://tests/run/test_mod_52_momentum_growth.gd
+跳过 4，未覆盖 0
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_offer] MOD-31 / action ledger not present (temporary test files from #1859)
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_regain] MOD-31 / action ledger not present (temporary test files from #1859)
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_plan] MOD-31 / action ledger not present (temporary test files from #1859)
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_fight_lock] MOD-31 / action ledger not present (temporary test files from #1859)
+
+======================================================
+通过  1 项断言，1 个套件，耗时 202 ms
+======================================================
+exit=0
+### suite
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_mod_52、test_layering」的套件：2 个
+最慢套件（仅计方法执行时间）
+  10986.1 ms  12 项  res://tests/test_layering.gd
+  68.2 ms  49 项  res://tests/run/test_mod_52_momentum_growth.gd
+跳过 1，未覆盖 0
+  跳过 [res://tests/run/test_mod_52_momentum_growth.gd::run_alone] MOD-31 present: the stand-alone check runs on the branch without it
+
+======================================================
+通过  61 项断言，2 个套件，耗时 11515 ms
+======================================================
+exit=0
+### old
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+pending=false lock=true lean=1 replay=true same=true held=1 plan=1
+ok=false why=mod52:in_fight changed=false
+ok=false why=mod52:in_fight changed=false
+ok=false why=mod52:in_fight changed=false
+post=true held=2 next=2
+pending=true lock=true lean=1 replay=true same=true held=1 plan=1
+ok=false why=mod52:in_fight changed=false
+ok=false why=mod52:in_fight changed=false
+ok=false why=mod52:in_fight changed=false
+post=true held=2 next=2
+failures=0
+exit=0
+### extra
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+lean=false start=4 end=4 dodges=3 post=2
+lean=false start=10 end=10 dodges=3 post=2
+lean=true start=4 end=10 dodges=3 post=2
+lean=true start=10 end=10 dodges=3 post=2
+checks=112 failed=0
+exit=0

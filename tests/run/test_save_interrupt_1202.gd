@@ -111,11 +111,15 @@ static func run_stamina_sub_lines(t: TestCase) -> void:
 		strip._blocks[StatsStrip.STAMINA]["sub"] = text
 		strip._relayout()
 		var lines := strip.sub_lines(StatsStrip.STAMINA)
-		var font := UiPalette.cjk_font()
+		var bold := bool(strip._blocks[StatsStrip.STAMINA]["sub_bold"])
+		var size := UiTheme.sz(StatsStrip.PAPER_SUB_SIZE)
+		var width := StatsStrip.text_font(text, bold).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		t.eq(lines.size(), 1 if width <= strip._paper_room() else 2, "按实际绘制字体判断是否拆行")
 		for line in lines:
-			t.check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.sz(StatsStrip.PAPER_SUB_SIZE)).x <= strip._paper_room(),
+			var font := StatsStrip.text_font(line, bold)
+			t.check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= strip._paper_room(),
 				"「%s」每行都放得下：%s" % [text, line])
-		t.eq("".join(lines).replace(" ", ""), text.replace(" · ", "").replace(" ", ""), "「%s」数字一个不少" % text)
+		t.eq(" · ".join(lines), text, "「%s」数字、符号和顺序不变" % text)
 		if lines.size() > 1:
 			t.check(strip.strip_height() > base_h and strip.tag_rect(StatsStrip.STAMINA).size.y > 70.0, "拆行后签变高")
 	strip._blocks[StatsStrip.STAMINA]["sub"] = "DPS"

@@ -67,7 +67,9 @@ static func run_character_pipeline(t: TestCase) -> void:
 	t.eq(back.baseline().value_of(&"max_stamina"), float(CombatantBaseline.DEFAULT_STATS["max_stamina"]), "没写的沿用默认")
 	t.eq(ctx.characters.has(&"probe"), true, "登记进了上下文")
 
-	t.check(not _import({"id": "x", "starting_bags": []}, ctx).ok(), "没有初始包报错")
+	var bagless := _import({"id": "x", "starting_bags": []}, ctx)
+	t.check(not bagless.ok(), "没有初始包、没有借件，也没写自备行装：报错")
+	t.check(_import({"id": "x", "starting_bags": [], "own_gear": true}, ctx).ok(), "写明自备行装（园丁）：放行")
 	t.check(not _import({"id": "x", "starting_bags": ["knife"]}, ctx).ok(), "初始包不是包报错")
 	t.check(not _import({"id": "x", "starting_bags": ["no_such_bag"]}, ctx).ok(), "找不到的包报错")
 	t.check(_import({"id": "x", "starting_bags": ["no_such_bag"]}, ContentImporter.Context.new()).ok(), "单独导（上下文空）不对着道具查")
@@ -236,6 +238,75 @@ static func run_first_kit_and_flow(t: TestCase) -> void:
 	t.eq(f2.run.character_id, ch.id, "读回来还是那个角色")
 	t.eq(f2.run.player_baseline.value_of(&"max_hp"), ch.baseline().value_of(&"max_hp"), "基线从定义表找回（存档只写 id）")
 	Support.cleanup("char")
+
+
+static func frame_playtest_roster(t: TestCase, root: Window) -> void:
+	t.begin("测试版 · 新档首次出征可选择每名已加载角色，教程与其他进度不变")
+	var roster := GameFlow.load_characters()
+	t.check(not roster.is_empty(), "已加载角色")
+	for profile in [&"", SliceProfile.SLICE]:
+		for ch in roster:
+			_playtest_depart(t, root, profile, ch.id)
+
+
+static func _playtest_depart(t: TestCase, root: Window, profile: StringName, id: StringName) -> void:
+	var prefix := "playtest_roster"
+	var paths := Support.paths(prefix)
+	Support.cleanup(prefix)
+	var game = load(GAME).instantiate()
+	game.save_path = paths["run"]
+	game.meta_path = paths["meta"]
+	game.settings_path = paths["settings"]
+	var previous: Variant = SliceProfile.forced
+	SliceProfile.forced = profile
+	root.add_child(game)
+	SliceProfile.forced = previous
+	var flow: GameFlow = game.flow
+	flow.slots = SaveSlots.new("user://test_playtest_roster_slots")
+	flow.slots.remove(1)
+	flow.use_slot(1)
+	var chapter := flow.chapter_of(&"slice_ruins" if profile == SliceProfile.SLICE else &"free_mode")
+	var label := "%s / %s" % [chapter.id, id]
+	var expect := flow.characters     # 测试版连园丁的苗圃解锁一并放开（#3019）
+	t.eq(flow.characters_for(chapter), expect, label + " 空档已开放全部角色")
+	t.check(not flow.tutorial_allows(chapter), label + " 不解锁地图")
+	t.check(flow.start_new_game(), label + " 新建存档")
+	t.eq(flow.run.character_id, &"brutus", label + " 序章角色不变")
+	flow.choose_event(0)
+	game.base().decline_tutorial()
+	var unlocks := flow.meta.unlocks.duplicate()
+	var difficulties := flow.available_difficulties()
+	flow.use_slot(1)
+	t.eq(flow.meta.unlocks, unlocks, label + " 读回新档解锁记录不变")
+	flow.new_run()
+	var setup = game.base()
+	t.eq(setup.chapter(), chapter, label + " 进入选人页")
+	t.eq(setup._characters, expect, label + " 选人名单完整")
+	t.is_null(setup._char_box.find_child("RosterNote", false, false), label + " 不显示限选提示")
+	var index: int = setup._characters.find(flow.character_of(id))
+	t.check(index >= 0, label + " 有角色按钮")
+	if index >= 0:
+		var button: Button = setup._character_btns[index]
+		t.check(not button.disabled, label + " 可以选择")
+		button.pressed.emit()
+		t.eq(setup.character().id, id, label + " 已选中")
+		t.eq(flow.meta.unlocks, unlocks, label + " 未写入永久解锁")
+		t.check(not flow.settings.unlock_all, label + " 未打开全局解锁")
+		t.eq(flow.available_difficulties(), difficulties, label + " 可选难度不变")
+		setup.show_page(2)
+		setup.set_run_seed(7)
+		var preview: MapPreview = setup.preview()
+		preview.finish()
+		var entries := preview.entry_ids()
+		if not entries.is_empty():
+			setup.pick_spawn(entries[0])
+			setup.close_hint()
+		t.check(Support.depart(setup) and flow.run != null, label + " 首次出征成功")
+		if flow.run != null:
+			t.eq(flow.run.character_id, id, label + " 实际出战角色正确")
+	flow.slots.remove(1)
+	game.queue_free()
+	Support.cleanup(prefix)
 
 
 static func frame_run_setup_screen(t: TestCase, root: Window) -> void:

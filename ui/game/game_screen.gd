@@ -17,6 +17,9 @@ const InventoryPanelScript := preload("res://ui/game/inventory_panel.gd")
 var screen: int = -1
 var flow: GameFlow = null
 var font: Font = null
+var map_notice: NoticeModal = null
+
+
 ## 091：底屏 / 叠层的整块底色（跟设置里的底色走）；换了底色 [method refresh_backdrop] 刷
 var _bg_rect: ColorRect = null
 ## 盖住整屏的那一层拖拽（节点屏由 [method _mount_bag] 造；开局屏自己造一层盖在格子上）
@@ -46,6 +49,16 @@ func _ready() -> void:
 	if font == null:
 		font = UiPalette.cjk_font()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## 战利品页优先，跳过掉落或中断后由结算、下次出征补显。
+func show_map_notice() -> void:
+	var ch := flow.pending_map()
+	if ch == null:
+		return
+	map_notice = NoticeModal.open(self, UiText.t("loot.map_open") % Names.of(ch), UiText.t("loot.map_choice"),
+			[[UiText.t("coach.ok"), flow.acknowledge_map.bind(ch.id), true]])
+	map_notice.keys[0].grab_focus()
 
 
 ## 226 批一（作者「去掉所有界面里的裸露文字」）：这一屏的回话都走告示层 —— 导演盖在所有屏上的那层（[method NoticeLayer.current]），
@@ -193,6 +206,7 @@ func toggle_bag() -> void:
 func _open_bag(run: RunState, drag: DragLayer = null, hint_sink: Callable = Callable()) -> void:
 	_bag = _shade(0.7)
 	var win := BagWindow.new()
+	win.demo_flow = flow     # P04：「试试留空」重看要记账号
 	_bag.add_child(win)
 	_bag_panel = win.setup_bag(run, font, toggle_bag, drag, hint_sink)
 	win.maybe_coach(flow, _bag)     # 218 补充一：序章一第一次开背包窗放教程

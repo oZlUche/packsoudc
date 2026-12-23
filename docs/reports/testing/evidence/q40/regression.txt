@@ -1,0 +1,229 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+只跑含「test_hunter、test_q39_caravan、test_q41_eve、test_inverted_library」的套件：6 个
+Q39 free_mode seed=6 spawn=4 stop=24 deadline=4 visit=false
+Q39 bypass [4, 3, 13, 23, 22] actions=4 extracted=true
+Q39 free_mode seed=6 spawn=4 stop=24 deadline=4 visit=true
+Q39 arrival [4, 14, 24] actions=3 screen=2 pending=[]
+Q39 buy ration uid=12 price=5 wallet=500 -> 495 source={ "source": "shop", "def": "ration" }
+Q39 exit [4, 14, 24, 23, 22] actions=6 extracted=true
+Q39 returned [&"shortsword", &"salve", &"bandage", &"ration", &"ration", &"rope_coil", &"blood_tusk"]
+Q39 clockwork_hourglass seed=1 spawn=3 stop=11 deadline=5 visit=false
+Q39 bypass [3, 7, 10, 13, 15, 17, 19, 22, 24, 27, 31, 32] actions=13 extracted=true
+Q39 clockwork_hourglass seed=1 spawn=3 stop=11 deadline=5 visit=true
+Q39 arrival [3, 7, 10, 11] actions=3 screen=2 pending=[]
+Q39 buy smoky_crystal uid=21 price=12 wallet=512 -> 500 source={ "source": "shop", "def": "smoky_crystal" }
+Q39 exit [3, 7, 10, 11, 14, 16, 18, 20, 24, 27, 31, 32] actions=16 extracted=true
+Q39 returned [&"shortsword", &"salve", &"bandage", &"ration", &"brass_plating", &"brass_gear", &"smoky_crystal", &"brass_plating", &"mainspring", &"brass_gear"]
+Q84 seed=1 spawn=2 { "nodes": [7, 4, 6, 14, 5], "items": ["antler", "beast_fang"], "stage": 0, "side": -1 }
+Q84 left
+1 event ["EVENT", "EVENT"] AP 0+1→1 stage 0
+tag ✦ 断墙线索 hover 8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 断墙 · 完成此处寻找书库入口
+7 search ["EVENT"] AP 1+1→2 stage 1
+1 event [] AP 2+1→3 stage 1
+2 spawn [] AP 3+1→4 stage 1
+3 event ["EVENT"] AP 4+1→5 stage 1
+tag ✦ 书库入口 hover 93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 倒置书库 · 完成此处揭示两座书架
+4 search ["EVENT"] AP 5+1→6 stage 2
+3 event [] AP 6+1→7 stage 2
+2 spawn [] AP 7+1→8 stage 2
+1 event [] AP 8+1→9 stage 2
+7 search [] AP 9+1→10 stage 2
+15 search ["EVENT"] AP 10+1→11 stage 2
+tag ✦ 左架 · 鹿角 hover [/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 左架 · 鹿角
+先完成的一侧生效，放弃拾取也不能改选。
+reward antler 3
+6 search ["EVENT", "LOOT"] AP 11+1→12 stage 4
+tag ✦ 回程合流 hover [color=#8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 回程合流
+5 search ["EVENT"] AP 12+1→13 stage 4
+4 search [] AP 13+1→14 stage 4
+3 event [] AP 14+1→15 stage 4
+exit 11 AP 15+1→16
+end 3 stage 4
+cargo ["bag_leather", "bag_leather", "antler", "shortsword", "salve", "bandage", "ration"]
+Q84 seed=2 spawn=2 { "nodes": [14, 4, 5, 15, 6], "items": ["beast_fang", "iron_ore"], "stage": 1, "side": -1 }
+Q84 seed=1 spawn=2 { "nodes": [7, 4, 6, 14, 5], "items": ["antler", "beast_fang"], "stage": 0, "side": -1 }
+Q84 right
+1 event ["EVENT", "EVENT"] AP 0+1→1 stage 0
+tag ✦ 断墙线索 hover 8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 断墙 · 完成此处寻找书库入口
+7 search ["EVENT"] AP 1+1→2 stage 1
+1 event [] AP 2+1→3 stage 1
+2 spawn [] AP 3+1→4 stage 1
+3 event ["EVENT"] AP 4+1→5 stage 1
+tag ✦ 书库入口 hover 93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 倒置书库 · 完成此处揭示两座书架
+4 search ["EVENT"] AP 5+1→6 stage 2
+3 event [] AP 6+1→7 stage 2
+2 spawn [] AP 7+1→8 stage 2
+1 event [] AP 8+1→9 stage 2
+7 search [] AP 9+1→10 stage 2
+15 search ["EVENT"] AP 10+1→11 stage 2
+tag ✦ 右架 · 兽牙 hover [/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 右架 · 兽牙
+先完成的一侧生效，放弃拾取也不能改选。
+reward beast_fang 3
+14 rest ["EVENT", "EVENT", "LOOT"] AP 11+1→13 stage 4
+tag ✦ 回程合流 hover [color=#8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 回程合流
+5 search ["EVENT"] AP 13+1→14 stage 4
+4 search [] AP 14+1→15 stage 4
+3 event [] AP 15+1→16 stage 4
+exit 11 AP 16+1→17
+end 3 stage 4
+cargo ["bag_leather", "bag_leather", "beast_fang", "shortsword", "salve", "bandage", "ration"]
+Q84 seed=1 spawn=2 { "nodes": [7, 4, 6, 14, 5], "items": ["antler", "beast_fang"], "stage": 0, "side": -1 }
+Q84 skip
+3 event ["EVENT"] AP 0+1→1 stage 0
+exit 11 AP 1+1→2
+end 3 stage 0
+Q84 seed=1 spawn=2 { "nodes": [7, 4, 6, 14, 5], "items": ["antler", "beast_fang"], "stage": 0, "side": -1 }
+Q84 loss
+3 event ["EVENT"] AP 0+1→1 stage 0
+4 search ["EVENT"] AP 1+1→2 stage 0
+3 event [] AP 2+1→3 stage 0
+2 spawn [] AP 3+1→4 stage 0
+1 event ["EVENT", "EVENT"] AP 4+1→5 stage 0
+tag ✦ 断墙线索 hover 8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 断墙 · 完成此处寻找书库入口
+7 search ["EVENT"] AP 5+1→6 stage 1
+1 event [] AP 6+1→7 stage 1
+2 spawn [] AP 7+1→8 stage 1
+3 event [] AP 8+1→9 stage 1
+tag ✦ 书库入口 hover 93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 0 · 探索步 0
+✦ 倒置书库 · 完成此处揭示两座书架
+4 search [] AP 9+1→10 stage 2
+12 battle ["PREBATTLE", "BATTLE", "RANSOM"] AP 10+1→11 stage 2
+end 2 stage 2
+Q84 seed=1 spawn=2 { "nodes": [7, 4, 6, 14, 5], "items": ["antler", "beast_fang"], "stage": 0, "side": -1 }
+Q84 discard
+1 event ["EVENT", "EVENT"] AP 0+1→1 stage 0
+tag ✦ 断墙线索 hover 8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 断墙 · 完成此处寻找书库入口
+7 search ["EVENT"] AP 1+1→2 stage 1
+1 event [] AP 2+1→3 stage 1
+2 spawn [] AP 3+1→4 stage 1
+3 event ["EVENT"] AP 4+1→5 stage 1
+tag ✦ 书库入口 hover 93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 倒置书库 · 完成此处揭示两座书架
+4 search ["EVENT"] AP 5+1→6 stage 2
+tag ✦ 回程合流 hover [color=#8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 回程合流
+5 search ["EVENT"] AP 6+1→7 stage 2
+tag ✦ 左架 · 鹿角 hover [/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 1 · 探索步 1
+✦ 左架 · 鹿角
+先完成的一侧生效，放弃拾取也不能改选。
+reward antler 3
+6 search ["EVENT", "LOOT"] AP 7+1→8 stage 4
+14 rest ["EVENT", "EVENT"] AP 8+1→10 stage 4
+6 search [] AP 10+1→11 stage 4
+tag ✦ 回程合流 hover [color=#8b93a1]本次行动：[/color]倒计时 −1
+耗时 1 · 距离 1 · 新地点 0 · 探索步 0
+✦ 回程合流
+5 search [] AP 11+1→12 stage 4
+4 search [] AP 12+1→13 stage 4
+3 event [] AP 13+1→14 stage 4
+exit 11 AP 14+1→15
+end 3 stage 4
+Q84 seed=1 spawn=2 { "nodes": [7, 4, 6, 14, 5], "items": ["antler", "beast_fang"], "stage": 0, "side": -1 }
+eve=false caravan=false
+ordinary search [[&"steel_crossbow", &"clay_pot"], -6899487720645926065]
+map=8b1be5f7b9cfd699b33a1f6cd56b5852309fa8225fa49984a9432c19d206bbbe seed=1
+Q84 seed=6 spawn=2 {  }
+eve=false caravan=true
+Q84 seed=17 spawn=1 {  }
+eve=true caravan=false
+Q41 free_mode seed=17 take spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0], [&"beast_fang", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 return [1, 8, 16, 8, 15] extracted=true
+Q41 carried beast_fang board=1 returned=1
+Q41 warehouse +1
+Q41 free_mode seed=17 off spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid=<null>
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0]] eve=<null>
+Q41 free_mode seed=17 bypass spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 bypass [1, 15] spent=1 exit=true
+Q41 free_mode seed=17 leave spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0], [&"beast_fang", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": true }
+Q41 free_mode seed=17 late spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=2 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 victory molten_lizard coins=85 loot=[[&"beast_claw", -1, 0], [&"molten_scale", -1, 0]] eve={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 free_mode seed=17 loss spawn=1 exits=[[15, 0], [18, 50]]
+Q41 target=16 { "node": 16, "item": "beast_fang", "until": 4, "paid": false } label=灾变前夜 · 胜取兽牙 · 剩 4 行动点
+Q41 route [1, 8, 16] spent=2 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 16, "item": "beast_fang", "until": 4, "paid": false }
+Q41 clockwork_hourglass seed=10 take spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"antler", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 return [3, 7, 10, 12, 14, 17, 20] extracted=true
+Q41 carried antler board=1 returned=1
+Q41 warehouse +1
+Q41 clockwork_hourglass seed=10 off spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid=<null>
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0]] eve=<null>
+Q41 clockwork_hourglass seed=10 bypass spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 bypass [3, 9, 11, 13, 15, 19, 18, 17, 20] spent=10 exit=true
+Q41 clockwork_hourglass seed=10 leave spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"antler", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": true }
+Q41 clockwork_hourglass seed=10 late spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=1 paid={ "node": 10, "item": "antler", "until": 4, "paid": false }
+Q41 victory steam_turret coins=50 loot=[[&"brass_plating", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0], [&"brass_gear", -1, 0], [&"brass_gear", -1, 0], [&"steam_vent", -1, 0], [&"steam_vent", -1, 0]] eve={ "node": 10, "item": "antler", "until": 4, "paid": false }
+Q41 clockwork_hourglass seed=10 loss spawn=3 exits=[[20, 0]]
+Q41 target=10 { "node": 10, "item": "antler", "until": 4, "paid": false } label=灾变前夜 · 胜取鹿角 · 剩 4 行动点
+Q41 route [3, 7, 10] spent=3 pre=true
+Q41 started=true screen=3 won=0 paid={ "node": 10, "item": "antler", "until": 4, "paid": false }
+最慢套件（仅计方法执行时间）
+  20999.1 ms  70 项  res://tests/ui/test_q41_eve.gd
+  17159.3 ms  152 项  res://tests/ui/test_inverted_library.gd
+  6055.7 ms  55 项  res://tests/run/test_q39_caravan.gd
+  4880.4 ms  129 项  res://tests/run/test_hunters.gd
+  3246.8 ms  77 项  res://tests/run/test_hunter_loss_134.gd
+跳过 0，未覆盖 0
+
+======================================================
+通过  504 项断言，6 个套件，耗时 56087 ms
+======================================================
+WARNING: 113346 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4405 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

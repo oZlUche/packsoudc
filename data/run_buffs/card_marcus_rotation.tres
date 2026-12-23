@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_2yekr"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bjrpw"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_y3m64"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_mk5pw"]
+
+[resource]
+script = ExtResource("4_mk5pw")
+id = &"card_marcus_rotation"
+display_name = "轮休"
+display_names = {
+"en": "Rotation"
+}
+tags = Array[StringName]([&"card_marcus_rotation"])

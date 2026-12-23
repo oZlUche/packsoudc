@@ -1,0 +1,33 @@
+extends RefCounted
+
+const Setup := preload("res://tests/ui/test_setup_180.gd")
+const S := preload("res://tests/run/flow_support.gd")
+const Fury := preload("res://tests/run/test_brutus_fury.gd")
+
+
+static func frame_grit(t: TestCase, root: Window) -> void:
+	t.begin("咬牙坚持实付与续玩")
+	S.cleanup("roles73")
+	var game: Variant = Setup._game(root, "roles73", false)
+	preload("res://tests/ui/test_roles_71.gd")._play(t, game, &"brutus", true)
+	game.free()
+	S.cleanup("roles73")
+
+
+static func run_order(t: TestCase) -> void:
+	t.begin("燃命、破釜沉舟、咬牙坚持、余烬顺序")
+	var spec := Fury._make_spec(300)
+	spec.baseline.set_base(BattleStats.REGEN_STAMINA, 8 * StatMath.ONE)
+	spec.brutus_grit = 2
+	spec.brutus_burn = true
+	spec.brutus_last = true
+	spec.brutus_ember = 2
+	var actor := Fury._make_actor(spec, 0, 1)
+	var foe := Fury._make_actor(Fury._make_spec(300), 0, 0)
+	var ctx := BattleContext.create(foe, actor, RandomNumberGenerator.new())
+	DamageResolver.deal(ctx, actor, 400 * StatMath.ONE, DamageTypes.PHYSICAL, 0, 0, DamagePacket.Route.ATTACK, &"test")
+	t.eq(actor.resources.maximum(BattleStats.RES_HP), 330 * StatMath.ONE, "上限330")
+	t.eq(actor.resources.current(BattleStats.RES_HP), 150 * StatMath.ONE, "120后补30")
+	t.eq(actor.stat(BattleStats.REGEN_STAMINA), StatMath.from_float(8.8), "回耐8.8")
+	t.eq(actor.resources.current(BattleStats.RES_ARMOR), 33 * StatMath.ONE, "余烬按330")
+	t.eq(actor.brutus_last_factor, StatMath.from_float(1.3), "破釜按120/300")

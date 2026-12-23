@@ -1,0 +1,10 @@
+{
+  "id": "card_astrologer_route",
+  "display_name": "择路",
+  "display_names": {
+    "en": "Pathfinder"
+  },
+  "tags": [
+    "card_astrologer_route"
+  ]
+}

@@ -1,4 +1,4 @@
-## 166（作者定）：顶端栏里的图标按钮 —— 背包、放大镜、主动技能。
+## 166（作者定）：顶端栏里的图标按钮 —— 背包、本局回放（472，原放大镜）、主动技能。
 ##
 ## 一张图标（`assets/ui/hud/icon_<id>.png`，[member icon_id]；缺图就写 [member fallback] 那几个字）+ 悬浮窗（名字、快捷键、一句说明）
 ## + 右上角可选的快捷键小字（B / N）+ 右下角可选的数字角标（技能还能用几次；-1 不画）。48 × 48，底与按下态走主题变体
@@ -35,6 +35,12 @@ var _hover := false
 var _down := false
 ## 开战战旗：可点的只有旗面（按图里的像素，空 = 整张图都能点）
 var hit_rect := Rect2()
+## 473：整图按钮的图按几倍画（顶端栏新皮是 2 倍图，显示一半：0.5）；按钮大小 = 图 × 这个数
+var art_scale := 1.0:
+	set(v):
+		art_scale = v
+		if _tex != null:
+			custom_minimum_size = _tex.get_size() * art_scale
 ## 图上不带字的整图按钮（铜面板「全部拾取」）：字由这里写 —— 字心在图里的位置、字号、颜色；空 = 不写
 var art_label := ""
 var art_label_center := Vector2.ZERO
@@ -90,7 +96,7 @@ func set_art(p_icon_id: String, p_fallback: String, tooltip: String) -> void:
 			_states[st] = EventImage.load_texture(path)
 	_tex = _states.get("", null)
 	theme_type_variation = UiTheme.BUTTON_ART if _tex != null else UiTheme.BUTTON_ICON
-	custom_minimum_size = _tex.get_size() if _tex != null else Vector2(SIZE, SIZE)
+	custom_minimum_size = _tex.get_size() * art_scale if _tex != null else Vector2(SIZE, SIZE)
 	text = "" if _tex != null else fallback
 	_sync_state()
 

@@ -1,0 +1,76 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+defined=true items=[&"knife", &"bandage", &"salve"]
+normal owed=3 grant={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage", "salve"], "pending": 0 }
+retry={  }
+null owed=0 grant={ "stage": &"prologue", "funds": 100, "items": [], "pending": 0 }
+retry={  }
+one owed=2 grant={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage"], "pending": 0 }
+retry={  }
+carried owed=2 grant={ "stage": &"prologue", "funds": 100, "items": ["knife", "bandage"], "pending": 0 }
+retry={  }
+decline normal prior=true before=[0, 0, 0, {  }, false]
+after=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+decline missing prior=true before=[0, 0, 0, {  }, false]
+after=[250, 7, 0, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 7, 0, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 7, 0, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+decline fail prior=true before=[0, 0, 0, {  }, false]
+after=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+disk=[0, 0, 0, {  }, false]
+retried=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+camp normal prior=true before=[0, 0, 0, {  }, false]
+camp=true
+after=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+camp missing prior=true before=[0, 0, 0, {  }, false]
+camp=true
+after=[250, 7, 0, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 7, 0, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 7, 0, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+camp fail prior=true before=[0, 0, 0, {  }, false]
+camp=false
+after=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+disk=[0, 0, 0, {  }, false]
+camp=true
+retried=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150, "items": ["shortsword", "whetstone"] } }, false]
+read1=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+read2=[250, 9, 2, { "1/start": { "state": "completed", "funds": 0.0, "items": ["bag_leather", "bag_leather", "shortsword", "salve", "bandage", "ration"] }, "1/prologue": { "state": "skipped", "funds": 100.0, "items": ["knife", "bandage", "salve"] }, "1/prologue_2": { "state": "skipped", "funds": 150.0, "items": ["shortsword", "whetstone"] } }, false] owed=0 write=true
+started=true save=true
+clear normal prior=true before=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+extracted=true
+after=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100, "items": ["knife", "bandage", "salve"] } }, false]
+read1=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+read2=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+started=true save=true
+clear missing prior=true before=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+extracted=true
+after=[100, 2, 0, { "1/prologue": { "state": "completed", "funds": 100, "items": ["knife", "bandage"] } }, false]
+read1=[100, 2, 0, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage"] } }, false] owed=0 write=true
+read2=[100, 2, 0, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage"] } }, false] owed=0 write=true
+started=true save=true
+clear fail prior=true before=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+extracted=true
+WARNING: GameFlow: 局外存档写不了，这一局的档先留着
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _settle_run (res://core/run/game_flow.gd:2419)
+         [1] do_it (res://tutorialqa.gd:11)
+         [2] _initialize (res://tutorialqa.gd:41)
+after=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100, "items": ["knife", "bandage", "salve"] } }, true]
+disk=[0, 0, 0, { "1/prologue": { "state": "in_progress" } }, true]
+continued=true
+extracted=true
+retried=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100, "items": ["knife", "bandage", "salve"] } }, false]
+read1=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+read2=[100, 3, 1, { "1/prologue": { "state": "completed", "funds": 100.0, "items": ["knife", "bandage", "salve"] } }, false] owed=0 write=true
+WARNING: 9167 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3785 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=0

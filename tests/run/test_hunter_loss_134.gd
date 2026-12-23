@@ -148,7 +148,7 @@ static func run_hunter_before_node(t: TestCase) -> void:
 	var h: Hunter = got[1]
 	var to := _fresh_neighbor(s)
 	if to < 0:
-		t.check(true, "（没有没走过的相邻点，跳过）")
+		t.uncovered("（没有没走过的相邻点，跳过）")
 		return
 	h.node_id = to
 	h.cooldown = 0
@@ -192,7 +192,7 @@ static func run_hunter_before_node(t: TestCase) -> void:
 	t.check(s2.events.choose(0), "迎战")
 	t.check(lost.size() == 1 and lost[0], "空手输了")
 	if s2.is_over():
-		t.check(true, "（体力耗光，后面跳过）")
+		t.uncovered("（体力耗光，后面跳过）")
 		return
 	t.eq(s2.hunters.last_loss_id, &"repel", "执行的是击退档")
 	t.eq(s2.travel.current_id, to2, "击退：人留在点上")
@@ -216,7 +216,7 @@ static func run_expel_cancels_arrival(t: TestCase) -> void:
 	var from := s.travel.current_id
 	var to := _fresh_neighbor(s)
 	if to < 0:
-		t.check(true, "（没有没走过的相邻点，跳过）")
+		t.uncovered("（没有没走过的相邻点，跳过）")
 		return
 	h.node_id = to
 	h.cooldown = 0
@@ -231,7 +231,7 @@ static func run_expel_cancels_arrival(t: TestCase) -> void:
 	t.check(s.has_pending_arrival(), "挂起")
 	t.check(s.events.choose(0), "迎战")
 	if s.is_over():
-		t.check(true, "（体力耗光，后面跳过）")
+		t.uncovered("（体力耗光，后面跳过）")
 		return
 	t.eq(s.hunters.last_loss_id, &"expel", "执行的是驱逐档")
 	t.eq(s.travel.current_id, from, "退回上一步（%d）" % from)
@@ -274,7 +274,7 @@ static func run_held_arrival_save(t: TestCase) -> void:
 	var h: Hunter = s.hunters.alive()[0]
 	var to := _fresh_neighbor(s)
 	if to < 0:
-		t.check(true, "（没有没走过的相邻点，跳过）")
+		t.uncovered("（没有没走过的相邻点，跳过）")
 		return
 	h.node_id = to
 	h.cooldown = 0

@@ -1,0 +1,33 @@
+Pro draft, exit 1 (excerpt)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Identifier "steward" not declared in the current scope.
+          at: GDScript::reload (res://core/meta/meta_state.gd:1053)
+main unlimited exit 0
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+write=1 save_meta=true expected=32760 bytes=32760 match=true valid=true prev_is_first=false prev_valid=false
+write=2 save_meta=true expected=32794 bytes=32794 match=true valid=true prev_is_first=true prev_valid=true
+write=3 save_meta=true expected=32794 bytes=32794 match=true valid=true prev_is_first=false prev_valid=true
+main 32 KiB exit 1
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+write=1 save_meta=true expected=32760 bytes=32760 match=true valid=true prev_is_first=false prev_valid=false
+write=2 save_meta=true expected=32794 bytes=32768 match=false valid=false prev_is_first=true prev_valid=true
+write=3 save_meta=true expected=32794 bytes=32768 match=false valid=false prev_is_first=false prev_valid=false
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory
+write cache: No such file or directory

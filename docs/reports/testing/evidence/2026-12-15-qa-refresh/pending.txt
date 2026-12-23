@@ -1,0 +1,25 @@
+QA ok paid "" [1, 1, 2, { "id": "edge", "value": 2 }, { "id": "room", "value": 2, "src": "process" }, { "funds": 80, "dust": 40 }] otherQuote true
+QA saved true
+QA verify "" op 1 request 1 hold true
+QA result ok "" [920, 960, 1, true, false] state {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"room","src":"process","value":2}],"slots":4,"src":"loot","v":1} malformed
+QA slot paid "" [2, 1, 2, { "id": "edge", "value": 2 }, { "id": "room", "value": 2, "src": "process" }, { "funds": 80, "dust": 40 }] otherQuote true
+QA saved true
+QA verify "" op 1 request 1 hold true
+QA result slot "" [920, 960, 1, true, false] state {"lock":2,"miss":1,"rolls":[{"id":"room","src":"process","value":2},{"id":"pct","value":5},{"id":"edge","value":2}],"slots":4,"src":"loot","v":1} malformed
+QA op paid "" [3, 1, 2, { "id": "edge", "value": 2 }, { "id": "room", "value": 2, "src": "process" }, { "funds": 80, "dust": 40 }] otherQuote true
+QA saved true
+QA verify "" op 1 request 8 hold true
+QA result op "" [920, 960, 1, true, false] state {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"room","src":"process","value":2}],"slots":4,"src":"loot","v":1} malformed
+QA new paid "" [4, 1, 2, { "id": "edge", "value": 2 }, { "id": "room", "value": 2, "src": "process" }, { "funds": 80, "dust": 40 }] otherQuote true
+QA saved true
+QA verify "" op 1 request 1 hold true
+QA result new "" [920, 960, 1, true, false] state {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"flat","src":"process","value":2}],"slots":4,"src":"loot","v":1} malformed
+QA amount paid "" [5, 1, 2, { "id": "edge", "value": 2 }, { "id": "room", "value": 2, "src": "process" }, { "funds": 80, "dust": 40 }] otherQuote true
+QA saved true
+QA verify "" op 1 request 1 hold true
+QA result amount "" [920, 960, 1, true, false] state {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"room","src":"process","value":77}],"slots":4,"src":"loot","v":1} malformed
+QA retry paid "" [6, 1, 2, { "id": "edge", "value": 2 }, { "id": "room", "value": 2, "src": "process" }, { "funds": 80, "dust": 40 }] otherQuote true
+QA saved true
+QA original "" different "" prefix "" paid { "funds": 80, "dust": 40 }
+QA verify "" op 1 request 1 hold true
+QA result retry "" [920, 960, 1, true, false] state {"lock":2,"miss":1,"rolls":[{"id":"flat","value":1},{"id":"pct","value":5},{"id":"room","src":"process","value":2}],"slots":4,"src":"loot","v":1} malformed

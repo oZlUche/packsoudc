@@ -1,0 +1,11 @@
+QA setup 1 1 true
+QA auto [1, 3, true]
+QA setup 2 2 true
+QA auto [2, 3, true]
+QA load A true
+QA A [3, &"shortsword", "", "3|shortsword|1|board|(0, 0)|0|(0, 0)|0|1", [true, false, false, false, 0, 1]]
+QA load B true
+QA B [3, &"shortsword", [true, false, false, false, 0, 1]]
+QA old ["", [false, false, true, true, 1, 0]]
+QA load A again true
+QA back [[true, false, false, false, 0, 1], "", [false, false, true, true, 1, 0]]
