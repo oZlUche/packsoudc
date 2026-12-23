@@ -915,7 +915,7 @@ func backfill_difficulty_unlocks() -> Array[StringName]:
 		return out
 	var won := {}
 	for row in meta.history + [meta.best_run]:
-		if String((row as Dictionary).get("outcome", "")) == "extracted":
+		if String((row as Dictionary).get("outcome", "")) == "extracted" and not bool((row as Dictionary).get("negotiated", false)):
 			won[String((row as Dictionary).get("difficulty", ""))] = true
 	for d in difficulties:
 		if d.grants_unlock != &"" and won.has(String(d.id)) and meta.grant_unlock(d.grants_unlock):
@@ -1088,6 +1088,8 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
+	if character.id == MerchantRoute.CHARACTER:
+		return MerchantRoute.unlocked(meta)     # ROLE-MERCHANT-01：废墟首次成功撤离后
 	if character.id == &"collector":
 		return collector_unlocked()
 	if character.id == GamblerTable.CHARACTER:
@@ -2917,6 +2919,43 @@ func retreat_battle() -> String:
 	return ""
 
 
+## ROLE-MERCHANT-01：行商在战前屏「绕行」（普通战斗多花 1 时间、精英 2；敌人留着）。返回空串 = 绕开了，否则是玩家看的原因
+func merchant_detour() -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := MerchantRoute.detour(run)
+	if why != "":
+		return MerchantRoute.reason_text(why)
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return ""
+
+
+## ROLE-MERCHANT-01：首领面前「谈判过关」：付钱、记首胜开下一张主图、直接撤离结算。返回空串 = 过了
+func merchant_pass() -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := MerchantRoute.pass_core(run)
+	if why != "":
+		return MerchantRoute.reason_text(why)
+	save()
+	_flush()
+	return ""
+
+
+## ROLE-MERCHANT-01：放弃进行中的运输单（下一单在当前点开）。返回空串 = 放弃了
+func merchant_abandon() -> String:
+	if run == null:
+		return UiText.t("log.no_run")
+	var why := MerchantRoute.abandon(run)
+	if why != "":
+		return MerchantRoute.reason_text(why)
+	save()
+	return ""
+
+
 ## 147：用腰带里的一个（地图屏 / 战前准备屏；160 补一：按随身技能的 id）。用了、而且等着开打的那一场因此没了（烟雾弹）就往下走。
 ## 返回空串 = 用了，否则是原因
 func use_belt(skill_id: StringName) -> String:
@@ -3144,7 +3183,7 @@ func _settle_run() -> void:
 				meta.board.items() if meta.board != null else [])
 			tutorial_got = TutorialRewards.since(meta, held)
 		# 241：在这一档难度撤离一次，开下一档
-		if result.is_extracted() and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":
+		if result.is_extracted() and not result.core_negotiated and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":     # ROLE-MERCHANT-01：谈判过关不推进难度
 			meta.grant_unlock(run.difficulty.grants_unlock)
 		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
@@ -3730,7 +3769,7 @@ func faith_status() -> Dictionary:
 ## P01 每次出征只有一张图、一次核心。局内档先冻结胜利、掉落和券，读档仍走 _flush。
 ## 分章首胜防止重开提示，原有 run_id 结算防重单独负责累计击杀与券。
 func _needs_core_clear() -> bool:
-	return run != null and run.boss_cleared and run.chapter != null and run.chapter.main_role != &"" \
+	return run != null and (run.boss_cleared or run.core_negotiated) and run.chapter != null and run.chapter.main_role != &"" \
 			and meta != null and not meta.core_clears.has(run.chapter.id)
 
 
@@ -3838,7 +3877,7 @@ func _show_result() -> void:
 
 ## 087：这一局现在是不是「BOSS 已倒下、收完就撤」的状态
 func _boss_extracts() -> bool:
-	return run != null and run.boss_cleared and (run.node_rules == null or run.node_rules.boss_extracts)
+	return run != null and (run.boss_cleared or run.core_negotiated) and (run.node_rules == null or run.node_rules.boss_extracts)
 
 
 func _skippable(entry: Dictionary) -> bool:
@@ -3971,7 +4010,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer", &"merchant"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)

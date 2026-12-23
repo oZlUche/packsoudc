@@ -160,6 +160,21 @@ func open(payload: Dictionary) -> void:
 		_slip_btn = _button("", func(): slip_battle(), 14)
 		_slip_btn.tooltip_text = slip.describe()
 		buttons.add_child(_slip_btn)
+	# ROLE-MERCHANT-01：行商 —— 普通战斗 / 精英可「绕行」；首领面前可「谈判过关」（不够条件灰着、写原因）
+	if MerchantRoute.is_merchant(flow.run):
+		if MerchantRoute.detour_reason(flow.run) == "":
+			_detour_btn = _button(MerchantRoute.tx("detour") % MerchantRoute.detour_cost(flow.run), func(): detour(), 14)
+			_detour_btn.name = "MerchantDetour"
+			_detour_btn.tooltip_text = MerchantRoute.tx("detour_tip")
+			buttons.add_child(_detour_btn)
+		var pass_why := MerchantRoute.pass_reason(flow.run)
+		if pass_why == "" or pass_why in [MerchantRoute.X_PROFIT, MerchantRoute.X_FUNDS]:
+			_pass_btn = _button(MerchantRoute.tx("pass") % MerchantRoute.PASS_PRICE, func(): pass_core(), 14)
+			_pass_btn.name = "MerchantPass"
+			_pass_btn.disabled = pass_why != ""
+			_pass_btn.tooltip_text = (MerchantRoute.tx("pass_tip") % MerchantRoute.PASS_PROFIT) + "\n" + \
+				(MerchantRoute.tx("profit") % MerchantRoute.profit(flow.run)) + ("\n" + MerchantRoute.reason_text(pass_why) if pass_why != "" else "")
+			buttons.add_child(_pass_btn)
 	# 256：偷袭 —— 战前屏的平石键，按下 = 用掉一次 + 开战
 	var amb := flow.prebattle_skill()
 	if amb != null:
@@ -316,6 +331,41 @@ func ambush_button() -> Button:
 
 
 ## 136：按「溜走」。返回空串 = 溜了
+## ROLE-MERCHANT-01：行商的「绕行」「谈判过关」键（没有 = null）
+var _detour_btn: Button = null
+var _pass_btn: Button = null
+
+
+func detour_button() -> Button:
+	return _detour_btn
+
+
+func pass_button() -> Button:
+	return _pass_btn
+
+
+## ROLE-MERCHANT-01：按「绕行」。返回空串 = 绕开了
+func detour() -> String:
+	if _detour_btn == null or _detour_btn.disabled:
+		return MerchantRoute.reason_text(MerchantRoute.X_NOT_DETOUR)
+	_detour_btn.disabled = true
+	var why := flow.merchant_detour()
+	if why != "":
+		_detour_btn.disabled = false
+	return why
+
+
+## ROLE-MERCHANT-01：按「谈判过关」。返回空串 = 过了
+func pass_core() -> String:
+	if _pass_btn == null or _pass_btn.disabled:
+		return MerchantRoute.reason_text(MerchantRoute.pass_reason(flow.run))
+	_pass_btn.disabled = true
+	var why := flow.merchant_pass()
+	if why != "":
+		_pass_btn.disabled = false
+	return why
+
+
 func slip_battle() -> String:
 	var why := slip_reason()
 	if why != "":

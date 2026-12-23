@@ -153,9 +153,57 @@ func _init_station() -> void:
 	_station_button.hide()
 
 
+#region ROLE-MERCHANT-01 行商运输单
+var _merchant: MerchantLedger = null
+## 上一次看到的账：比出「交货了」「作废了」「开了新单」
+var _merchant_seen := {}
+
+
+func _sync_merchant() -> void:
+	if _run == null or MerchantRoute.state(_run).is_empty():
+		return
+	if _merchant == null:
+		_merchant = MerchantLedger.new(flow)
+		add_child(_merchant)
+		_merchant.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		_merchant.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_merchant.offset_left = 16
+		_merchant.offset_bottom = -96
+	var now := {}
+	for o in MerchantRoute.state(_run).get("orders", []):
+		now[int((o as Dictionary)["n"])] = String((o as Dictionary)["state"])
+	for n in now:
+		var was := String(_merchant_seen.get(n, ""))
+		if was == now[n]:
+			continue
+		if now[n] == MerchantRoute.DONE:
+			_note(MerchantRoute.tx("delivered") % MerchantRoute.PAY)
+		elif now[n] == MerchantRoute.LOST:
+			_note(MerchantRoute.tx("lost"))
+		elif now[n] == MerchantRoute.DROPPED:
+			_note(MerchantRoute.tx("abandoned"))
+		elif now[n] == MerchantRoute.OPEN and was == "":
+			var order := MerchantRoute.current_order(_run)
+			var inst := _run.storage.get_item(int(order.get("uid", -1))) if _run.storage != null else null
+			if inst != null:
+				_on_card_gift(inst, true)     # 作者 12-05：直接给的东西 —— 弹窗，东西在地上
+	_merchant_seen = now
+	_merchant.refresh()
+
+
+func merchant_ledger() -> MerchantLedger:
+	return _merchant
+#endregion
+
+
 func _sync_station() -> void:
 	if _view != null:
-		_view.store_labels = LockedStoreView.labels(_run)
+		var tags := LockedStoreView.labels(_run)
+		var order := MerchantRoute.current_order(_run)     # ROLE-MERCHANT-01：运输单的收货点
+		if not order.is_empty():
+			tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
+		_view.store_labels = tags
+		_sync_merchant()
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
