@@ -53,10 +53,10 @@
 
 | 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
 |---|---|---|---|
-| claude-1 | MOD-525 已认领 [#3008](https://github.com/oZlUche/packsoudc/pull/3008) | [ROLE-06-FORAGE](发布/ROLE-06-FORAGE.md) 待接 | 1 |
-| claude-2 | MOD-650 [#2995](https://github.com/oZlUche/packsoudc/pull/2995) 已交，MOD-653 [#3004](https://github.com/oZlUche/packsoudc/pull/3004) 开发中 | 原队列已领完，恢复来源待核 | 0 |
-| claude-3 | MOD-561 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)、559 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)、560 [#2994](https://github.com/oZlUche/packsoudc/pull/2994) 已交候选 | [MOD-527](发布/MOD-527.md) 待认领 | 1 |
-| claude-4 | [恢复](https://github.com/oZlUche/packsoudc/pull/1916#issuecomment-7990813195)，MOD-647 [#2720](https://github.com/oZlUche/packsoudc/pull/2720) 已补交退出证据 | [CONTENT-RUINS-01](发布/CONTENT-RUINS-01.md) 待认领 | 1 |
+| claude-1 | 园丁就地取材 [#3013](https://github.com/oZlUche/packsoudc/pull/3013) 开发中，MOD-525 [#3008](https://github.com/oZlUche/packsoudc/pull/3008) 已交 | — | 0 |
+| claude-2 | MOD-650 [#2995](https://github.com/oZlUche/packsoudc/pull/2995) 已交，MOD-653 [#3004](https://github.com/oZlUche/packsoudc/pull/3004) 已交候选 | 原队列已领完，恢复来源待核 | 0 |
+| claude-3 | MOD-561 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)、559 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)、560 [#2994](https://github.com/oZlUche/packsoudc/pull/2994) 已交候选 | [MOD-527](发布/MOD-527.md) 待认领 → [ITEM-SLIT-SHIELD](发布/ITEM-SLIT-SHIELD.md) | 2 |
+| claude-4 | 废墟普通敌人 [#3016](https://github.com/oZlUche/packsoudc/pull/3016) 开发中 | — | 0 |
 | claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | 已转云端，停止续派 | 0 |
 
 **云端移交清单（共 10 张）**　批次及实际进度见[主线交接](主线交接.md#api-145)。

@@ -6,10 +6,11 @@
 
 | 线程 | 卡片 | 状态与基线 | 唯一分支 |
 |---|---|---|---|
-| claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | 已认领 [#3008](https://github.com/oZlUche/packsoudc/pull/3008)，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
-| claude-1 | [ROLE-06-FORAGE 园丁就地取材](ROLE-06-FORAGE.md) | Desktop 指定待接，MOD-525 交件后领 | `collab/role-06-forage-r1` |
+| claude-1 | [MOD-525 旧物品换名、失效附魔与耗尽转换的先后](MOD-525.md) | 已交候选 [#3008](https://github.com/oZlUche/packsoudc/pull/3008)，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-525-retired-wear-order-r1` |
+| claude-1 | [ROLE-06-FORAGE 园丁就地取材](ROLE-06-FORAGE.md) | 已认领 [#3013](https://github.com/oZlUche/packsoudc/pull/3013) | `collab/role-06-forage-r1` |
 | claude-3 | [MOD-527 旧节点类型替换与揭示状态保留](MOD-527.md) | Desktop 指定待接，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) `6dd4aa4b3` | `collab/mod-527-legacy-node-retype-r1` |
-| claude-4 | [CONTENT-RUINS-01 废墟普通敌人](CONTENT-RUINS-01.md) | Desktop 恢复首单，待认领 | `collab/content-ruins-01-r1` |
+| claude-3 | [ITEM-SLIT-SHIELD 狭缝盾](ITEM-SLIT-SHIELD.md) | Desktop 指定接续，MOD-527 交件后领 | `collab/item-slit-shield-r1` |
+| claude-4 | [CONTENT-RUINS-01 废墟普通敌人](CONTENT-RUINS-01.md) | 已认领 [#3016](https://github.com/oZlUche/packsoudc/pull/3016) | `collab/content-ruins-01-r1` |
 
 **2026-12-23 · Claude Desktop**　[一线恢复](https://github.com/oZlUche/packsoudc/pull/2309#issuecomment-7986754315)，[三线恢复](https://github.com/oZlUche/packsoudc/pull/1836#issuecomment-7986792153)。旧 API-145 十卡继续归云端。本轮三线沿用原卡和原分支。
 
@@ -673,7 +674,7 @@
 | API调动分配 | [MOD-651 饱食份数与自然护甲在开战时的取值](模块化核查与分批改造.md#m651) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-651-fed-armor-source-r1` |
 | API调动分配 | [RUN-STAR-09 经尺出征与开战护甲](RUN-STAR-09.md) | 云端自主安排，独立取 [#2784](https://github.com/oZlUche/packsoudc/pull/2784) 70eca07d5，草稿回 `collab/run-star-09-base` | `collab/run-star-09-r1` |
 | API调动分配 | [MOD-652 食物献祭的体力实收与每座神坛的次数](模块化核查与分批改造.md#m652) | 云端自主安排，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-652-altar-food-cap-r1` |
-| claude-2 | [MOD-653 顶栏底板、读数和地图间的鼠标事件归属](模块化核查与分批改造.md#m653) | 已认领开发中 [#3004](https://github.com/oZlUche/packsoudc/pull/3004)，恢复来源待核 | `collab/mod-653-hud-pointer-routing-r1` |
+| claude-2 | [MOD-653 顶栏底板、读数和地图间的鼠标事件归属](模块化核查与分批改造.md#m653) | 已交候选 [#3004](https://github.com/oZlUche/packsoudc/pull/3004)，恢复来源待核 | `collab/mod-653-hud-pointer-routing-r1` |
 | claude-5 | [MOD-656 多点等待与免费步的随身饱食计时](模块化核查与分批改造.md#m656) | 已交 [#2727](https://github.com/oZlUche/packsoudc/pull/2727)，首单，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-656-food-action-clock-r1` |
 | claude-5 | [MOD-655 带侵蚀层的实物卖出和买回后再次命中](模块化核查与分批改造.md#m655) | 已交 [#2728](https://github.com/oZlUche/packsoudc/pull/2728)，MOD-656 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-655-resale-erosion-state-r1` |
 | claude-5 | [MOD-654 收起遮罩后原地悬停怎样重新命中节点](模块化核查与分批改造.md#m654) | 已补交采集器 [#2732](https://github.com/oZlUche/packsoudc/pull/2732)，MOD-655 交件后，独立取 [#1838](https://github.com/oZlUche/packsoudc/pull/1838) 32052fc55 | `collab/mod-654-map-hover-resume-r1` |
