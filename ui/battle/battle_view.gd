@@ -32,6 +32,8 @@ signal log_toggled(open: bool)
 ## 平衡检测方案 §8.1：玩家跳到底 / 拖了时间轴（观看记录用；[method seek] 里重放那一遍不算播放）
 signal skipped
 signal seeked(t: float)
+## 回放正要放到 [param t] 秒，这一刻的事件还没上屏
+signal advancing(t: float)
 ## 435：伤害统计变了（喂进一条我方造成的伤害、或者从头重放清零了）
 signal meter_changed
 
@@ -327,6 +329,12 @@ func log_box() -> PanelContainer:
 func add_bar_button(c: Control) -> void:
 	if _bar != null:
 		_bar.add_child(c)
+
+
+## 时间轴旁边再摆一样（赌徒的反押键）
+func add_beside_timeline(c: Control) -> void:
+	_bar.add_child(c)
+	_bar.move_child(c, _timeline.get_index() + 1)
 
 
 func log_button() -> IconButton:
@@ -652,6 +660,7 @@ func _process(delta: float) -> void:
 	if not _playing or _result == null:
 		return
 	_now += delta * SPEEDS[_speed_idx]
+	advancing.emit(_now)
 	_drain_until(_now)
 	_sync_overlays()
 	_clock.text = UiText.t("battle.clock") % _now

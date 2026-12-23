@@ -2576,7 +2576,8 @@ func _maybe_bet(coach_first: bool = true) -> void:
 		return
 	if coach_first:
 		_maybe_coach()     # 地图教程先讲完，再问下一手
-	if _coach != null or not _gift_queue.is_empty() or not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen:
+	var short := Gambler.Cards.can_step(_run)     # 赶路差一步：先问用不用袖里藏步
+	if _coach != null or not _gift_queue.is_empty() or (not short and (not Gambler.due(_run) or int(Gambler.state(_run)["seq"]) == _bet_seen)):
 		return
 	var lv := LevelModule.of(_run)
 	if lv != null and lv.pending() > _level_pick_dismissed:
@@ -2586,13 +2587,17 @@ func _maybe_bet(coach_first: bool = true) -> void:
 
 ## 打开下注窗；[param then_to] = 押定之后接着走去哪个点。不用押、现在开不了返回 false
 func show_bet(then_to: int = -1) -> bool:
-	if not Gambler.due(_run) or _confirm != null or _pause != null or _bag != null or _rules != null or _ask != null or _level_pick != null or _gift_popup != null or revealing():
+	var short := Gambler.active(_run) and Gambler.Cards.can_step(_run)
+	if (not short and not Gambler.due(_run)) or _confirm != null or _pause != null or _bag != null or _rules != null or _ask != null or _level_pick != null or _gift_popup != null or revealing():
 		return false
 	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree() or _view.settling() or ground_warn_open():
 		return false
 	_walk.clear()
 	_confirm = _shade(0.7, true)
 	_confirm.name = "Bet"
+	if short:
+		_show_step()
+		return true
 	var frame := _modal_panel(UiText.t("bet.title"), 24)
 	_confirm.get_child(0).add_child(frame)
 	var panel := GamblerPanel.new(flow, true)
@@ -2609,6 +2614,32 @@ func show_bet(then_to: int = -1) -> bool:
 		if then_to >= 0:
 			_on_node_pressed(then_to, MOUSE_BUTTON_LEFT, false))
 	return true
+
+
+## 赌赶路步数用完、只差一步：用不用【袖里藏步】
+func _show_step() -> void:
+	var frame := _modal_panel(UiText.t("bet.step_title"), 24)
+	_confirm.get_child(0).add_child(frame)
+	var h := Gambler.hand(_run)
+	var box := UiTheme.vbox(16)
+	frame.content.add_child(box)
+	var word := UiTheme.make_wrapped(UiText.t("bet.step_ask") % GamblerPanel.stake_text(h), 16, UiTheme.INK, 420)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(word)
+	var foot := UiTheme.hbox(12)
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(foot)
+	foot.add_child(UiTheme.make_button(UiText.t("bet.step_use"), func() -> void:
+		var why := flow.use_trick(Gambler.Cards.step.bind(_run))
+		if why == "save_failed":
+			word.text = UiText.t("bet.trick_failed")
+			return
+		cancel_extract()
+		_refresh_hud(), UiPalette.Tier.SECONDARY, 14))
+	foot.add_child(UiTheme.make_button(UiText.t("bet.step_skip"), func() -> void:
+		cancel_extract()
+		flow.give_up_step()
+		_maybe_bet.call_deferred(), UiPalette.Tier.MINOR, 14))
 
 
 func _on_bet_settled(row: Dictionary) -> void:

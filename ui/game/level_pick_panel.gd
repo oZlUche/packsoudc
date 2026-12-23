@@ -633,7 +633,9 @@ func _icon_of(cid: StringName) -> Texture2D:
 
 ## 388：一张牌的图标（神恩区、顶端栏小图标也用）—— 自己的图 / 属性轴的图；神的牌都没有就用这位神的徽记（`faith/<神>`）
 static func role_icon(role: String) -> Texture2D:
-	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search"}.get(role, ""))
+	if role == "gambler":
+		return UiTheme.art_cached("cost_money")     # 赌徒的牌还没有自己的图：先用钱币
+	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste"}.get(role, ""))
 	return UiTheme.art_cached("level/" + icon) if icon != "" else null
 
 

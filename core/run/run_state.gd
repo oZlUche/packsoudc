@@ -1504,6 +1504,7 @@ func _check_faith_changed() -> void:
 	if now != _faith_seen:
 		_faith_seen = now
 		_drop_temp_on_convert()
+		GamblerTable.Cards.on_faith(self)
 		P07EarthTrial.on_faith(self)     # P07-1E：改信交 1B，旧确认失效
 		faith_changed.emit()
 

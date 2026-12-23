@@ -32,6 +32,8 @@ var _motion := false
 var _intro_running := false
 ## 231：开战过场里还垫在底下的战前屏（演完释放）
 var _outgoing: Control = null
+## 赌徒【临场反押】的键（没有这一手法 = null）
+var _flip: GamblerFlipKey = null
 ## 平衡检测方案 §8.1：观看记录（诊断开着才有；记账在 core 的 [ViewingSession]，这里只把事报给它）
 var _viewing: ViewingSession = null
 var _was_playing := true
@@ -136,6 +138,10 @@ func open(payload: Dictionary) -> void:
 			var spec: CombatantSpec = payload.get("player" if side == 0 else "enemy", null)
 			if spec != null and spec.board != null:
 				_view.set_board(side, spec.board)
+	var bet: Dictionary = payload.get("bet", {})
+	if result != null and not bet.is_empty():
+		_flip = GamblerFlipKey.new(flow, _view, bet, result.duration_sec())
+		_view.add_beside_timeline(_flip)
 	_fit_duel_panel()     # 作者 10-21：和战前那块一样大
 	if result != null:
 		_add_meter(payload)
@@ -622,6 +628,10 @@ func _on_moment_held(side: int) -> void:
 		_coach = null
 		_view.release(BattleView.HOLD_REACTION))
 	_coach.start([{"target": target, "text": Encyclopedia.reaction_intro(def)}])
+
+
+func flip_key() -> GamblerFlipKey:
+	return _flip
 
 
 func view() -> BattleView:

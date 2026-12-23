@@ -3470,6 +3470,40 @@ func place_bet(game: String, side: String, stake: int, kind: String = GamblerTab
 	return ""
 
 
+## 用一次手法（[method GamblerTable.Cards.swap] / `step` / `flip`），当场存盘；存不上就退回没用的样子。返回空串 = 用上了。
+## 输掉首领战时这一局已经结束，反押改不了什么，不报错
+func use_trick(act: Callable) -> String:
+	if run == null or not GamblerTable.active(run):
+		return "stale"
+	if run.is_over():
+		return ""
+	var before := GamblerTable.hand(run).duplicate(true)
+	if not bool(act.call()):
+		return "stale"
+	if writable() and not save():
+		GamblerTable.state(run)["hand"] = before
+		return "save_failed"
+	return ""
+
+
+## 差一步时不用【袖里藏步】：这一手输掉，当场结
+func give_up_step() -> void:
+	if run == null or not GamblerTable.Cards.can_step(run):
+		return
+	GamblerTable.Cards.give_up_step(run)
+	_settle_bet()
+	save()
+
+
+## 回放看过了一半：反押的机会没了，记进存档，退出重进也不再给
+func shut_flip() -> void:
+	if run == null or run.is_over() or not GamblerTable.Cards.can_use(run, GamblerTable.Cards.FLIP):
+		return
+	GamblerTable.Cards.shut_flip(run)
+	if writable():
+		save()
+
+
 ## 后面没有等着看的搜索、回放、天平了就兑付
 func _settle_bet() -> void:
 	if run == null or not GamblerTable.ready(run):
@@ -3991,7 +4025,7 @@ func _adopt(state: RunState) -> void:
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
+			"bet": GamblerTable.Cards.flip_offer(state), "before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够

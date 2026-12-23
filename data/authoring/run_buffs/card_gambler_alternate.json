@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_alternate",
+  "display_name": "交替下注",
+  "display_names": {
+    "en": "Mix It Up"
+  },
+  "tags": [
+    "card_gambler_alternate"
+  ]
+}
