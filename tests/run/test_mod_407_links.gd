@@ -91,4 +91,4 @@ static func run_real(t: TestCase) -> void:
 	t.check(n > 0, "解释文字 %d 段" % n)
 	t.eq(bad.slice(0, 4), [], "全部一致（%d 段不一致）" % bad.size())
 	t.eq(nested, 0, "没有嵌套链接")
-	t.check(true, "只嵌在长词里、列出却没标的词：%s" % str(listed.keys()))
+	print("  · " + "只嵌在长词里、列出却没标的词：%s" % str(listed.keys()))
