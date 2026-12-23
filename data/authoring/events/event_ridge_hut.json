@@ -1,0 +1,96 @@
+{
+  "id": "event_ridge_hut",
+  "title": "守夜人的石屋",
+  "titles": {
+    "en": "The Watchman's Hut"
+  },
+  "text": "石屋只有一张床，床上叠着一条毯子。门后刻了一行字：「醒了就走，后面还有人。」",
+  "texts": {
+    "en": "The stone hut has a single bed with a folded blanket on it. A line is carved behind the door: \"Leave when you wake. Others are coming.\""
+  },
+  "options": [
+    {
+      "label": "睡一会儿（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Sleep a while (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+      },
+      "requires": [
+        {
+          "type": "vitality_not_full"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 3
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "say",
+          "text": "你醒来，把毯子照原样叠好。",
+          "texts": {
+            "en": "You wake and fold the blanket the way you found it."
+          }
+        }
+      ]
+    },
+    {
+      "label": "把毯子卷走（{item:linen_bolt} ×{give_item_count}）",
+      "labels": {
+        "en": "Roll up the blanket and take it ({item:linen_bolt} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "linen_bolt"
+        },
+        {
+          "type": "say",
+          "text": "床上空了。你没有再看门后那行字。",
+          "texts": {
+            "en": "The bed is bare. You don't look at the line behind the door again."
+          }
+        }
+      ]
+    },
+    {
+      "label": "添一根柴，掩上门（交出：{lose_name}，食物补给 ×{give_pool_item_count}）",
+      "labels": {
+        "en": "Leave some firewood and close the door (give up: {lose_name}; food supply ×{give_pool_item_count})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "tags": [
+            "material",
+            "wood"
+          ],
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "pick": "LEAST_VALUABLE",
+          "tags": [
+            "material",
+            "wood"
+          ]
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "food_supply"
+        },
+        {
+          "type": "say",
+          "text": "柴堆后面藏着{reward_name}，是留给添柴的人的。",
+          "texts": {
+            "en": "Behind the woodpile sits the {reward_name}, left for whoever adds to it."
+          }
+        }
+      ]
+    }
+  ]
+}
