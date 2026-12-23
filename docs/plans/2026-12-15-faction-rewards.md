@@ -5,17 +5,10 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
-<<<<<<< HEAD
-> | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已指定，待开工 |
-> | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR #3144 |
-> | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 待合并（#3136） |
-> | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已交 PR #3153 |
-=======
 > | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已交 PR |
 > | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR，待整合 |
 > | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 待合并（#3136） |
 > | [FACTION-04](../collaboration/推进/发布/2026-12-23-内容第十五批.md#faction-04) | 地图协会、灰灯互助会的 50、75、100 | claude-1 | `collab/faction-04-r1` | 已交 PR（#3153），待整合 |
->>>>>>> origin/main
 > | [GIFT-01](../collaboration/推进/发布/2026-12-23-内容第十五批.md#gift-01) | 第二节回礼表 | fix-05 | `collab/gift-01-r1` | 已指定，待开工 |
 > | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已接手，开工中 |
 > | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已交 PR，待整合 |
