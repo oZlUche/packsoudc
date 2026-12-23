@@ -140,6 +140,9 @@ func actions() -> Array[FaithPerk]:
 			continue     # 377：赐福是万神院四档才开的神坛选项
 		if (p as FaithPerk).altar_label() != "":
 			out.append(p)
+	var spec := SpecialtyModule.of(_run)     # FACTION-02：巡礼
+	if spec != null and not spec.paused and spec.effect() != null:
+		out.append_array(spec.effect().altar_perks(spec))
 	return out
 
 
@@ -150,7 +153,8 @@ func special(p: FaithPerk, at_node: MapNode, option: StringName = &"") -> String
 	var line := p.altar_apply(_run, at_node, option)
 	if line == "":
 		return ""
-	_use()
+	if p.altar_spends():
+		_use()
 	noted.emit(line)
 	return line
 

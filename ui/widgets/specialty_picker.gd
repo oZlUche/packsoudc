@@ -6,11 +6,11 @@ extends HFlowContainer
 signal picked(faction: StringName, pick: StringName)
 
 const CARD_W := 330.0
-const TEXT_W := 294.0
+const TEXT_W := 326.0
 
 
 ## [param why_of] = `func(faction, pick) -> String`：现在不能选的原因，空 = 能选
-func show_choice(book: CommissionBook, faction: StringName, pick: StringName, why_of: Callable) -> void:
+func show_choice(book: CommissionBook, faction: StringName, pick: StringName, why_of: Callable, hidden_of: Callable = Callable()) -> void:
 	UiTheme.clear_children(self)
 	add_theme_constant_override("h_separation", 12)
 	add_theme_constant_override("v_separation", 12)
@@ -20,7 +20,7 @@ func show_choice(book: CommissionBook, faction: StringName, pick: StringName, wh
 	add_child(none)
 	for f in Specialties.factions():
 		var st := Specialties.status(book, f)
-		if st != Specialties.LOCKED:
+		if st != Specialties.LOCKED and not (hidden_of.is_valid() and bool(hidden_of.call(f.id))):     # FACTION-02：这张图用不着的不列
 			add_child(_card(f, st, faction == f.id, pick, why_of))
 
 

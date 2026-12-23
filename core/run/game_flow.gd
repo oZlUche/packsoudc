@@ -2684,6 +2684,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.pick_spawn(spawn_id)
 	var spec_mod := SpecialtyModule.of(state)
 	if spec_mod != null:
+		state.faith_defs = faith_defs     # FACTION-02：巡礼要看这一局奉谁（正式接上在 [method _adopt] 之后）
+		state.choose_starting_faith(faith)
 		specialty_why = spec_mod.start()     # FACTION-01：站上出生点才知道最近的在哪边；做不成就不出发，试用不扣
 		if specialty_why != "":
 			return null

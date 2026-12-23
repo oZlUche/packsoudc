@@ -1,0 +1,19 @@
+{
+  "id": "growers_seedbag",
+  "display_name": "种袋",
+  "display_names": {
+    "en": "Seed Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "commission",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

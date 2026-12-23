@@ -204,6 +204,10 @@ func special(perk: FaithPerk) -> String:
 	if line != "":
 		say(line)
 		flow.save()
+		if not perk.altar_spends():     # FACTION-02：不占机会的做完还留在神坛上
+			_rebuild_actions()
+			_refresh()
+			return line
 		flow.close_altar()
 	return line
 
@@ -265,7 +269,8 @@ func _rebuild_actions() -> void:
 	_add_convert_row()
 	for p in actions:
 		var perk := p as FaithPerk
-		var arow := _hbox(6)
+		var beside := _actions_box.get_node_or_null("ConvertRow") as HBoxContainer if perk is PilgrimPerk else null
+		var arow := beside if beside != null else _hbox(6)     # FACTION-02：巡礼并进【改信】那一行，不再往下加一行（会顶出屏幕）
 		var b := StoneChip.make(perk.altar_label(), func(): special(perk))     # 乙 石刻：特殊操作是石签（不切换，点了就做）
 		b.toggle_mode = false
 		if b is StoneChip:
@@ -287,7 +292,8 @@ func _rebuild_actions() -> void:
 			arow.add_child(pick)
 			b.set_meta("pick", pick)
 		_action_btns.append(b)
-		_actions_box.add_child(arow)
+		if beside == null:
+			_actions_box.add_child(arow)
 
 
 ## 【改信】那一行：石签 + 能改成的神（下拉）；不能改时灰着，悬浮窗写原因

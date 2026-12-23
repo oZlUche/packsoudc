@@ -1,0 +1,19 @@
+{
+  "id": "society_case",
+  "display_name": "封盒",
+  "display_names": {
+    "en": "Specimen Case"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "tags": [
+    "commission",
+    "no_random_source"
+  ],
+  "material": "wood"
+}
