@@ -1749,7 +1749,43 @@ func commission_snapshot(chapter: ChapterDef) -> Array:
 			continue
 		var e := meta.commissions.entry(cid)
 		if d.stages.any(func(st: CommissionStage) -> bool: return st.where != CommissionStage.CAMP):
-			out.append({"id": String(cid), "stage": int(e.get("stage", 0)), "pick": String(e.get("pick", "")), "done": int(e.get("progress", 0))})     # 336 修：小牌带上之前几局的进度
+			var row := {"id": String(cid), "stage": int(e.get("stage", 0)), "pick": String(e.get("pick", "")), "done": int(e.get("progress", 0))}     # 336 修：小牌带上之前几局的进度
+			var maps := Commissions.maps_done(meta.commissions, d)
+			if not maps.is_empty():
+				row["maps"] = maps     # COMM-01：打过的图再打不重复记
+			out.append(row)
+	return out
+
+
+## COMM-01：开局屏打开时先挑好这张图（委托卡的【前往】写，开局屏读一次就清）
+var wanted_chapter: StringName = &""
+
+
+## COMM-01：这份委托要去的图里最先没开放的那一张，和要先打通的前一张。都开着返回空
+func commission_locked(d: CommissionDef) -> Array[ChapterDef]:
+	for c in _commission_maps(d):
+		if not main_map_open(c):
+			for before in chapters:
+				if before.main_successor == c.id:
+					return [c, before]
+	return []
+
+
+## COMM-01：现在能去做这份委托的那张图：开着、这一步还没在那里办过。没指定图、没有能去的 = null
+func commission_map(d: CommissionDef) -> ChapterDef:
+	var done := Commissions.maps_done(meta.commissions, d)
+	for c in _commission_maps(d):
+		if main_map_open(c) and not done.has(String(c.id)):
+			return c
+	return null
+
+
+func _commission_maps(d: CommissionDef) -> Array[ChapterDef]:
+	var out: Array[ChapterDef] = []
+	for id in (d.chapters if d != null else [] as Array[StringName]):
+		var c := chapter_of(id)
+		if c != null:
+			out.append(c)
 	return out
 
 
@@ -3748,6 +3784,9 @@ func ignite_fire() -> bool:
 	last_fire = ChillModule.of(run).ignite()
 	if not bool(last_fire["ok"]):
 		return false
+	var cm := CommissionModule.of(run)
+	if cm != null:
+		cm.on_fire(run.current_node())     # COMM-01
 	if run.is_over():
 		_flush()     # 终局由既有结算消费，save() 对终局必定返回 false
 		return true

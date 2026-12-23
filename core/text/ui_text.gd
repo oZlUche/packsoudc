@@ -412,6 +412,7 @@ const TEXT := {
 	"commission.finish": {"zh": "完成", "en": "Complete"},
 	"commission.done_mark": {"zh": "可完成", "en": "Ready to complete"},
 	"commission.hand_over": {"zh": "交货", "en": "Hand in"},
+	"commission.map_locked": {"zh": "%s还没开放，先打通%s", "en": "%s isn't open yet: clear %s first"},
 	"commission.go": {"zh": "前往", "en": "Go"},
 	"commission.band_0": {"zh": "短单", "en": "Short"},
 	"commission.band_1": {"zh": "常规单", "en": "Standard"},
