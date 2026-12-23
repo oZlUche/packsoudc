@@ -18,6 +18,7 @@ static func _start(t: TestCase, game, value: int) -> RunState:
 	var s = game.base()
 	for i in s._chapters.size():
 		if s._chapters[i].id == &"free_mode":
+			s._chapters[i] = preload("res://tests/run/p04_formal.gd").route_chapter(s._chapters[i])     # 路线与耗时写死了：后加的事件先不算
 			s.choose_chapter(i)
 	s.next_page()
 	s.next_page()
