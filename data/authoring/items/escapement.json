@@ -1,0 +1,52 @@
+{
+  "id": "escapement",
+  "display_name": "擒纵叉",
+  "display_names": {
+    "en": "Escapement"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "component",
+    "part",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_rules": [
+      {
+        "trigger": "@on_item_fired",
+        "cadence": {
+          "type": "every_nth_fire"
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "resource_key": "stamina",
+            "amount": 6.0
+          }
+        ]
+      }
+    ]
+  }
+}

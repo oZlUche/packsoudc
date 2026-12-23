@@ -355,6 +355,8 @@ static func start(
 	s.build_sample = p_chapter.build_sample
 	s.build_sample_version = ItemAffixes.RULES_VERSION if s.build_sample else 0
 	s.items = p_items
+	if p_items != null:
+		p_items.set_local(p_chapter.local_items)     # HOUR-ITEM-01：这一章的特产进随机来源（别的章开局会盖掉）
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s.map_scale = p_scale
@@ -2691,6 +2693,8 @@ static func from_dict(
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}
 	s.items = p_items
+	if p_items != null:
+		p_items.set_local(p_chapter.local_items if p_chapter != null else [])     # HOUR-ITEM-01：读档同开局
 	s.enemies = p_enemies
 	s.sets = p_sets
 	s._resolve_rules()

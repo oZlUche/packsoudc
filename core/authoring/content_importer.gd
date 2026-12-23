@@ -3229,6 +3229,12 @@ static func _validate_chapter(def: ChapterDef, ctx: Context, report: ImportRepor
 	for i in def.characters.size():
 		if not ctx.characters.is_empty() and not ctx.characters.has(def.characters[i]):
 			report.error("characters[%d]" % i, "找不到角色 '%s'（已知：%s）" % [def.characters[i], ", ".join(ctx.characters.keys())])
+	for i in def.local_items.size():     # HOUR-ITEM-01：章节特产得存在、得标「不进随机来源」（没标的本来就到处出，写这里没意义）
+		var lid := def.local_items[i]
+		if not ctx.items.is_empty() and not ctx.items.has(lid):
+			report.error("local_items[%d]" % i, "找不到道具 '%s'" % lid)
+		elif ctx.items.has(lid) and not (ctx.items[lid] as ItemDef).is_no_random_source():
+			report.error("local_items[%d]" % i, "'%s' 没标 no_random_source，本来就进所有随机来源" % lid)
 	# 088：开局发的特殊道具得存在、得是特殊道具
 	for i in def.starting_belt.size():
 		check_belt_ref(def.starting_belt[i], "starting_belt[%d]" % i, ctx, report)

@@ -10,6 +10,9 @@ const DEFAULT_DIR := "res://data/items"
 var _defs: Dictionary = {}  # StringName -> ItemDef
 ## 091：现在锁着的道具（`requires_unlock` 还没解锁）。[GameFlow] 开局前按局外算好设进来；没设 = 都没锁（测试、沙盒照旧）
 var _locked: Dictionary = {}
+## HOUR-ITEM-01：这一局章节的特产（[member ChapterDef.local_items]）—— 标了「不进随机来源」的，在这里的照样进 [method ids]。
+## [RunState] 开局、读档时按章节设，回营地清空（[method GameFlow.finish_result]）。没设 = 没有特产
+var _local: Dictionary = {}
 
 
 ## 091：设一批锁着的道具 id（[method ids] 不再给它们）
@@ -17,6 +20,17 @@ func set_locked(p_ids: Array) -> void:
 	_locked.clear()
 	for id in p_ids:
 		_locked[StringName(String(id))] = true
+
+
+## HOUR-ITEM-01：设这一局的章节特产（盖掉上一份；空 = 清掉）
+func set_local(p_ids: Array) -> void:
+	_local.clear()
+	for id in p_ids:
+		_local[StringName(String(id))] = true
+
+
+func is_local(id: StringName) -> bool:
+	return _local.has(id)
 
 
 func is_locked(id: StringName) -> bool:
@@ -90,7 +104,7 @@ func ids(include_locked: bool = false) -> Array:
 		var d := _defs[id] as ItemDef
 		if d.is_sealed() or d.is_keepsake() or d.is_blessed() or d.is_token() or d.is_signature() or d.is_commission():     # 336：委托物只从委托发；088：特殊道具也不能生成；095：赐福版只从赐福来；175：铸牌只从铸炉来；256：随身之物只从角色来
 			continue
-		if not include_locked and (_locked.has(id) or d.is_no_random_source() or d.is_unique() or d.is_lesser() or d.is_ticket()):     # 279 / 310：不进随机来源的只从合成或打造来；281：红武与劣化版只走专属来路；图鉴（include_locked）照列
+		if not include_locked and (_locked.has(id) or (d.is_no_random_source() and not _local.has(id)) or d.is_unique() or d.is_lesser() or d.is_ticket()):     # 279 / 310：不进随机来源的只从合成或打造来；281：红武与劣化版只走专属来路；图鉴（include_locked）照列
 			continue
 		out.append(id)
 	return out
