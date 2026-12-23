@@ -244,6 +244,8 @@ var last_mechanic: Dictionary = {}
 var owned_uids: Dictionary = {}
 ## 一次远征仍由 run_id 标识。来源按局内 uid 记，不写到物品 state，避免快照和下次出发继承旧账。
 var item_sources: Dictionary = {}
+## ITEM-STORY-01：每件装备这一局的账（[StoryLedger]）；没有不写键
+var item_story: Dictionary = {}
 var trades: Array = []
 ## P04：局内临时赐福层这次远征发过的（种类 → {uid, def}）。发过就不再发，摘掉不退。没有不写键
 var temp_issued: Dictionary = {}
@@ -2196,6 +2198,7 @@ func _wire_events() -> void:
 		else:
 			_offer_loot(corpse, not corpse.has_meta(P07TheftSettlement.STAMPED)))     # P07-L1-17：锁定的原批次早已编号、上过词条
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
+	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): StoryLedger.note_battle(self, r))     # ITEM-STORY-01
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): PrivateShop.after_battle(self))     # COLLECTOR-03 护卫只管一战
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
@@ -2433,6 +2436,7 @@ func _trade_committed(got: Array, gave: Array, paid: int, change: int, node_id: 
 	for item: ItemInstance in gave:
 		record_source(item, "found")
 		found_marks.erase(str(item.uid))     # P05-3 紫档：卖出成交，这一件的带出资格作废（回购不恢复）
+		StoryLedger.on_sold(self, item)     # ITEM-STORY-01：旧经历到此为止
 		TempLayers.clear(item)     # P04：出售成交清除临时层；回购不重发（次数记在 temp_issued）
 		sold.append(item.uid)
 	trades.append({"index": trades.size() + 1, "node": node_id, "bought": bought, "sold": sold, "paid": paid, "change": change})
@@ -2670,6 +2674,8 @@ func to_dict() -> Dictionary:
 		out["found_ids"] = found_ids.keys()     # P05-3 蓝档：没有不写键
 	if not found_marks.is_empty():
 		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
+	if not item_story.is_empty():
+		out["item_story"] = item_story.duplicate(true)     # ITEM-STORY-01：没有不写键
 	if core_negotiated:
 		out["core_negotiated"] = true     # ROLE-MERCHANT-01
 	if not faithless_run.is_empty():
@@ -3083,6 +3089,7 @@ static func from_dict(
 			s.found_marks[String(k)] = String(marks[k])
 	s.lore = Lore.from_dict(d.get("lore", null))
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
+	s.item_story = StoryLedger.read(d.get("item_story", null))
 	s.trades = d.get("trades", []).duplicate(true)
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
 	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))

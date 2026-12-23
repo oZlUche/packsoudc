@@ -324,6 +324,7 @@ static func buy_listed_n(meta: MetaState, rules: MarketRules, items: ItemDatabas
 	while got < n and meta.funds >= price * (got + 1):
 		var inst := ItemInstance.create(def, 0)
 		inst.uid = meta.allocate_uid()
+		ItemStory.begin(inst, ItemStory.MARKET)
 		if not (meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)):
 			break
 		got += 1
@@ -348,6 +349,7 @@ static func _can_take(meta: MetaState, rules: MarketRules, def: ItemDef) -> Stri
 static func _take(meta: MetaState, rules: MarketRules, def: ItemDef) -> ItemInstance:
 	var inst := ItemInstance.create(def, 0)
 	inst.uid = meta.allocate_uid()
+	ItemStory.begin(inst, ItemStory.MARKET)
 	var placed := meta.rack.insert(inst) if BagRack.holds(def) else meta.warehouse.try_add(inst, true)
 	if not placed:
 		return null

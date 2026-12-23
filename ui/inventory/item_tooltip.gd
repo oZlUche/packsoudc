@@ -522,7 +522,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var color := "@tip_fg" if dtype == String(DamageTypes.PHYSICAL) else "@%s%s" % [TextTemplate.DAMAGE_STYLE, dtype]
 		headline = "[right][font_size=38]%s[/font_size]\n[font_size=%d][color=@tip_meta]%s[/color][/font_size][/right]" % [_fight_val(String.num(float(fight_values.dps), 1), "", color), SUB_SIZE - 2, UiText.t("tip.f_dps")]
 	var text := head + ("\n" + headline if headline != "" else "") + "\n" + (String(honor.heading) + "\n" if not honor.is_empty() else "") + (fight_head + "\n" + fight_bb + "\n" if fight_bb != "" else "") + (pot_head + "\n" + pot + "\n" if pot != "" and not pot_on_pin else "") + (body + "\n" if body != "" else "") + (faith_title + "\n" + faith + "\n" if faith != "" else "") + (recipe_title + "\n" + recipes + "\n" if recipes != "" else "") + (source + "\n" if source != "" else "") + foot + (UiText.t("tip.set") % set_name if set_name != "" else "")
-	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "text": text, "terms": terms,
+	return {"ground": preload("res://ui/inventory/tooltip_ground.gd").category(def), "rarity": rarity, "nameplate": name_line, "headline": headline, "rank_line": rank_line, "tags_line": Glossary.mark_rich(tags_line, found), "source": source, "head": head, "honor": honor, "fight_title": fight_head, "fight": fight_bb, "pinned_fight": pinned_fight, "pot_title": pot_head, "pot": pot, "pot_on_pin": pot_on_pin, "body": body, "faith_title": faith_title, "faith": faith, "recipe_title": recipe_title, "recipes": recipes, "foot": foot, "set": set_name, "story_title": story_title(), "story": story_section(inst), "text": text, "terms": terms,
 		"build_detail": "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, minus_sign(BuildTip.detail(build_rows))] if not build_rows.is_empty() else ""}
 
 
@@ -1036,6 +1036,42 @@ static func recipe_full(recipe_id: StringName) -> Dictionary:
 		full["text"] = "%s\n%s" % [String(full.get("text", "")), line]
 		return full
 	return {}
+
+
+## ITEM-STORY-01：三道刻痕 —— 哪里得到、最出彩的一场、怎么带回来的；名字查不到的那行不写
+static func story_lines(inst: ItemInstance) -> Array[String]:
+	var out: Array[String] = []
+	var story := ItemStory.of(inst)
+	var from := String(story.get("from", ""))
+	if ItemStory.FROM_CAMP.has(from):
+		out.append(UiText.t("tip.story_" + from))
+	elif from != "":
+		var map := _named(ContentPaths.CHAPTERS, String(story.get("map", "")))
+		if map != "":
+			out.append(UiText.t("tip.story_" + from) % map)
+	var best := ItemStory.clean_best(story.get("best", null))
+	if not best.is_empty():
+		var foe := _named(ContentPaths.ENEMIES, String(best[2]))
+		if foe != "":
+			out.append(UiText.t("tip.story_best_" + String(best[0])) % [foe, int(best[1])])
+	if String(story.get("back", "")) != "":
+		out.append(UiText.t("tip.story_" + String(story["back"])))
+	return out
+
+
+static func story_title() -> String:
+	return "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [SUB_SIZE, POT_TITLE, UiText.t("tip.story")]
+
+
+static func story_section(inst: ItemInstance) -> String:
+	var rows := story_lines(inst)
+	return "" if rows.is_empty() else "[font_size=%d][color=@tip_fg]%s[/color][/font_size]" % [BODY_SIZE, "\n".join(rows)]
+
+
+## 按 id 取一份内容的显示名；定义没了返回空
+static func _named(dir: String, id: String) -> String:
+	var path := dir.path_join(id + ".tres")
+	return Names.of(load(path)) if id != "" and ResourceLoader.exists(path) else ""
 
 
 ## 298：按 id 读道具定义（悬浮窗的道具词也用）；没有给 null

@@ -267,6 +267,7 @@ static func forge(meta: MetaState, recipe: SmithRecipeDef, items: ItemDatabase, 
 		return _forge_picked(meta, recipe, items, dust, picks, standard)
 	var out := ItemInstance.create(items.get_def(recipe.output), 0)
 	out.uid = meta.allocate_uid()
+	ItemStory.begin(out, ItemStory.FORGE)
 	var q := _material_quality(meta, recipe)     # 279 补充二：材料比要求高几档，产物就几档品质；和吃掉的那把取较高，不累加
 	meta.warehouse.begin_batch()
 	for used in slot_picks(meta, recipe):
@@ -302,6 +303,7 @@ static func _forge_picked(meta: MetaState, recipe: SmithRecipeDef, items: ItemDa
 		return null
 	var out := ItemInstance.create(items.get_def(recipe.output), 0)
 	out.uid = meta.allocate_uid()
+	ItemStory.begin(out, ItemStory.FORGE)
 	var q := 0
 	var slots := recipe.slots()
 	meta.warehouse.begin_batch()

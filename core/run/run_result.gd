@@ -285,6 +285,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.safe_value += ItemValue.of(item.def) * (item.stack_count() if item.state.has("bundle_members") else 1)
 				r.safe_net += ItemValue.net_in(item, null)     # 319
 			r.safe_layout.append({"def": item.def, "origin": item.origin, "rotation": item.rotation})
+	StoryLedger.settle(state, r)     # ITEM-STORY-01
 	return r
 
 
