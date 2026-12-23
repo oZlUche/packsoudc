@@ -2709,6 +2709,8 @@ static func _validate_drop_rule(rule: DropRule, report: ImportReport) -> void:
 		var text := String(key)
 		if not text.is_valid_int() or int(text) < 0:
 			report.error("treasure_weights", "键 '%s' 不是稀有度（应为非负整数的字符串）" % text)
+		elif not _canon_rarity_key(text):     # MOD-490：运行时按 str(档位) 查键，04 这类写法查不到
+			report.error("treasure_weights", "键 '%s' 得写成 '%s'（不带前导零或正号）" % [text, str(int(text))])
 		if float(rule.treasure_weights[key]) <= 0.0:
 			report.error("treasure_weights", "稀有度 %s 的权重应为正" % text)
 	if rule.treasure_tag == &"":
@@ -2725,8 +2727,15 @@ static func _validate_drop_rule(rule: DropRule, report: ImportReport) -> void:
 			var text := String(key)
 			if not text.is_valid_int() or int(text) < 0 or int(text) > 4:
 				report.error(at, "键 '%s' 得是 0～4 的稀有度（首版不出神话）" % text)
+			elif not _canon_rarity_key(text):     # MOD-492：同上，04 / 03 查不到，和 3 并存时那份权重悄悄失效
+				report.error(at, "键 '%s' 得写成 '%s'（不带前导零或正号）" % [text, str(int(text))])
 			elif float((w as Dictionary)[key]) <= 0.0:
 				report.error(at, "稀有度 %s 的权重应为正" % text)
+
+
+## MOD-490、492：稀有度键得是规范十进制（[method DropRule.treasure_weight] 等按 str(档位) 查）
+static func _canon_rarity_key(text: String) -> bool:
+	return text.is_valid_int() and str(int(text)) == text
 
 
 ## 比引擎严格：流派没有道具就组不出来，招牌道具得存在，档位不能为负。
