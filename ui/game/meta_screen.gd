@@ -1872,6 +1872,12 @@ func _build_codex(root: Control) -> Control:
 		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bunks.text = BunkhouseBox.journal()
 		view.get_child(0).add_child(bunks)
+	if flow.meta.cloud_learned:
+		var cloud := Label.new()
+		cloud.name = "CloudKnowledge"
+		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cloud.text = CloudStationBox.journal()
+		view.get_child(0).add_child(cloud)
 	_journal_page = view
 	page_.add_child(view)
 	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志

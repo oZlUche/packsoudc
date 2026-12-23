@@ -235,6 +235,10 @@ func _sync_station() -> void:
 			var bunk_tag := BunkhouseBox.label(_run, int(_run.bunkhouse.node))
 			if bunk_tag != "":
 				tags[int(_run.bunkhouse.node)] = bunk_tag
+		if not _run.cloud.is_empty():     # HIDDEN-05
+			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
+			if cloud_tag != "":
+				tags[int(_run.cloud.node)] = cloud_tag
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -453,6 +457,67 @@ func loft_do(act: StringName, arg: int = 0) -> bool:
 		_after_move()     # 记号、倒计时、撤离点关没关都重读
 	if is_inside_tree() and StillLoft.inside(_run) and _map_available():
 		_open_loft()
+	return ok
+#endregion
+
+
+#region HIDDEN-05 云上驿站
+var _cloud_button: Button = null
+var _cloud_told := false
+var _cloud_shade: Control = null
+var _cloud_box: CloudStationBox = null
+
+
+## 和停摆夹层同一套：认出入口说一句线索，站在入口上亮出键，人在里面窗就开着
+func _sync_cloud() -> void:
+	if _cloud_button == null:
+		_cloud_told = _run.cloud.found and (_run.cloud_learned or _run.cloud.entered)
+		_cloud_button = _button(CloudStationBox.enter_text(), _open_cloud, 20)
+		_cloud_button.name = "CloudStation"
+		add_child(_cloud_button)
+		_cloud_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_cloud_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_cloud_button.offset_top = -130
+		_cloud_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	if _run.cloud.found and not _cloud_told and free:
+		_cloud_told = true
+		_say(CloudStationBox.clue())
+		_note("　" + CloudStationBox.clue())
+		_hud_host.notice(CloudStationBox.clue())
+		_sync_station()
+	_cloud_button.visible = free and CloudStation.can_enter(_run)
+	if free and CloudStation.inside(_run):
+		_open_cloud()
+
+
+## 没进门时先写明两边各通往哪一层，再决定进不进
+func _open_cloud() -> void:
+	if not CloudStation.inside(_run) and not (_map_available() and _coach == null and CloudStation.can_enter(_run)):
+		return
+	_confirm = _shade(0.7, true)
+	_cloud_shade = _confirm
+	var panel := _modal_panel(CloudStationBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_cloud_box = CloudStationBox.new()
+	_cloud_box.setup(_run, func(act: StringName, arg: int) -> void: cloud_do(act, arg))
+	panel.content.add_child(_cloud_box)
+
+
+func cloud_box() -> CloudStationBox:
+	return _cloud_box if _confirm != null and _confirm == _cloud_shade else null
+
+
+func cloud_do(act: StringName, arg: int = 0) -> bool:
+	if cloud_box() != null:
+		cancel_extract()     # 先收窗：落地的那个点有自己的事要看，还在里面的话下面当场再开
+	if act == &"cancel":
+		return true
+	var ok := flow.cloud_do(act, arg)
+	if ok and act in [&"enter", &"leave"] and is_inside_tree():
+		_after_move()
+	if is_inside_tree() and CloudStation.inside(_run) and _map_available():
+		_open_cloud()
 	return ok
 #endregion
 
@@ -777,6 +842,8 @@ func _process(_delta: float) -> void:
 		_sync_ice_road()
 	if _run != null and not _run.bunkhouse.is_empty():
 		_sync_bunkhouse()
+	if _run != null and not _run.cloud.is_empty():
+		_sync_cloud()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -2205,6 +2272,8 @@ func node_tip_text(id: int) -> String:
 		library = IceRoadBox.label(_run, id, true)     # HIDDEN-03
 	if library == "":
 		library = BunkhouseBox.label(_run, id, true)     # HIDDEN-04
+	if library == "":
+		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报

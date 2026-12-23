@@ -44,6 +44,8 @@ var race := {}
 var library := {}
 ## HIDDEN-02 停摆夹层（[StillLoft]）；这一局没有为空
 var loft := {}
+## HIDDEN-05 云上驿站（[CloudStation]）；这一局没有为空
+var cloud := {}
 var library_destination := -1
 var library_enabled := false
 var library_learned := false
@@ -58,6 +60,7 @@ var bunkhouse := {}
 var bunkhouse_learned := false
 ## 正在装的那一车（[method GameFlow.open_cart] 开着时才有）
 var cart: MineCart = null
+var cloud_learned := false
 var _new_departure := false
 ## 平衡检测方案（2026-11-10）§4.1：这一局的标识，开局生成、跟着存档走（读档接着打还是同一个）；同种子新开一局是新的。
 ## 只给记录关联用（快照、对局结果、每场战斗），不进任何随机数
@@ -555,6 +558,7 @@ func pick_spawn(id: int) -> bool:
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
+			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -578,7 +582,7 @@ func _remark_extracts() -> void:
 
 ## 人在隐藏区里（停摆夹层、冰下的路、老班房）：大图上走不了，猎手也不动
 func in_hideout() -> bool:
-	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self)
+	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self)
 
 
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
@@ -2705,6 +2709,8 @@ func to_dict() -> Dictionary:
 		out["bunkhouse"] = bunkhouse.duplicate(true)
 	if cart != null and cart.bed.item_count() > 0:
 		out["cart"] = cart.bed.to_dict()
+	if not cloud.is_empty():
+		out["cloud"] = cloud.duplicate(true)
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -3220,6 +3226,8 @@ static func from_dict(
 		s.bunkhouse = Bunkhouse.read(s, d.bunkhouse)
 	if d.get("cart") is Dictionary:
 		MineCart.give_back(s, d.cart)
+	if d.has("cloud"):
+		s.cloud = CloudStation.read(s, d.cloud)
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion
