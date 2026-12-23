@@ -1,5 +1,11 @@
 # ITEM-SLIT-SHIELD · 狭缝盾
 
+> **已接手 · Claude**　2026-12-23，设计派单线程发卡。已接部分请勿再领、再拆或另写实现，改动先找持有人。[标注规则](../collaboration/推进/多线程接单方案.md#claim-mark)
+>
+> | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
+> |---|---|---|---|---|
+> | [ITEM-SLIT-SHIELD](../collaboration/推进/发布/2026-12-23-内容首批.md#item-slit-shield) | 全稿，包括营地上架 | fix-05，由 claude-3 转交 | `collab/item-slit-shield-r1` | 已认领，开发中 |
+
 2026-12-23 · 原创道具设计，首测参数。依据[道具模板](2026-12-18-item-design-template.md)和[操作与收益准则](2026-12-18-design-principles.md#interaction-cost)。
 
 目标是让玩家在一条连续三格的空位里保留基础防御，免去为了放方盾拆掉现有构筑。平时沿用拾取、旋转、摆放和替换预览；盾在合法位置时自动参与原战斗编译，不需要额外点击。
