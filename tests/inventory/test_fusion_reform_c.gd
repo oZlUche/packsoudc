@@ -216,6 +216,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
+	"res://data/authoring/events/event_ford_sled.json": ["slowburn_wood", "snow_down"],
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap"],

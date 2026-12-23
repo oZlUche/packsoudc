@@ -1982,6 +1982,7 @@ const TEXT := {
 	"hud.new_place_left": {"zh": "还差 %d 处新地方", "en": "%d more new places"},     # PAGES-01
 	"hud.new_place_next": {"zh": "下一处新地方免扣", "en": "Next new place is free"},
 	"hud.slate_left": {"zh": "剩 %d 步", "en": "%d steps left"},
+	"hud.slate_next_battle": {"zh": "下一场", "en": "Next battle"},
 	"hud.slate_satiety": {"zh": "饱腹度 %d", "en": "Satiety %d"},     # 作者 12-12：吃下的食物
 	"hud.belt_used": {"zh": "用了「%s」", "en": "Used %s"},
 	"hud.you": {"zh": "你", "en": "You"},
@@ -2769,6 +2770,7 @@ const TEXT := {
 	"fx.gain": {"zh": "获得 %d 层%s", "en": "gain %d %s"},
 	"fx.restore": {"zh": "恢复 %.0f 点%s", "en": "restore %.0f %s"},
 	"fx.gain_res": {"zh": "获得 %.0f 点%s", "en": "gain %.0f %s"},
+	"fx.foe_gain_res": {"zh": "对手获得 %.0f 点%s", "en": "opponent gains %.0f %s"},
 	"fx.foe_lose_res": {"zh": "对手失去 %.0f 点%s", "en": "opponent loses %.0f %s"},
 	"fx.lose_res": {"zh": "失去 %.0f 点%s", "en": "lose %.0f %s"},
 	# 288：量不是写死的数时（读属性 / 按这一下伤害的几成）—— 「回复生命：与护甲等量 + 这一下伤害的 25%」

@@ -146,6 +146,8 @@ static func is_tech_buff(id_: StringName) -> bool:
 
 func _status_row(def: RunBuffDef, id_: String, left: int) -> Dictionary:
 	var parts := split_source(Names.of(def) if def != null else id_)
+	if def != null and def.one_battle:
+		return {"name": parts[0], "side": UiText.t("hud.slate_next_battle"), "def": def}     # EVENT-MORE-01
 	return {"name": parts[0], "side": UiText.t("hud.slate_left") % left if left > 0 else parts[1], "def": def}
 
 

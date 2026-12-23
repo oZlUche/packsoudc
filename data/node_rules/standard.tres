@@ -60,6 +60,8 @@ events_by_type = {
 }
 }
 event_max_per_map = {
+"event_clock_choir": 1,
+"event_clock_ledger": 1,
 "event_clock_lockers": 1,
 "event_clock_oiler": 1,
 "event_clock_pinned": 1,
@@ -70,9 +72,13 @@ event_max_per_map = {
 "event_ford_ferry": 1,
 "event_ford_hearth": 1,
 "event_ford_line": 1,
+"event_ford_mark": 1,
+"event_ford_sled": 1,
 "event_herbalist": 1,
+"event_mine_bell": 1,
 "event_mine_collapse": 1,
 "event_mine_gallery": 1,
+"event_mine_lunch": 1,
 "event_mine_scale": 1,
 "event_refugee_weaver": 1,
 "event_ridge_cornice": 1,
