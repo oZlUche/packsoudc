@@ -1,0 +1,21 @@
+{
+  "id": "blank_tag",
+  "display_name": "空白铭牌",
+  "display_names": {
+    "en": "Blank Tag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "clay"
+}

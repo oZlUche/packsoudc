@@ -64,3 +64,5 @@
 - [API-ROLE-06-FORAGE-3019-747e98e92](API-ROLE-06-FORAGE-3019-747e98e92.md) · API 园丁正式路径与 #3025 导入复验
 - [Desktop-MOD-653-c7ba9dd6b](Desktop-MOD-653-c7ba9dd6b.md) · 顶栏穿透，候选待接线
 - [Desktop-ROLE-GAMBLER-01-6b31a0c1e](Desktop-ROLE-GAMBLER-01-6b31a0c1e.md) · 赌徒下注、战败与续玩 · [核心战与千局补验](../../../../reports/testing/2026-12-23-qa-3075.md)
+- [Desktop-LIVE-ANDREUS-01-7fa65baf4](Desktop-LIVE-ANDREUS-01-7fa65baf4.md) · 十牌选取及续玩
+- [Desktop-TAMER-02-bc5f02f8d](Desktop-TAMER-02-bc5f02f8d.md) · 驯兽师八牌三幼崽

@@ -95,6 +95,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_eat_btn = UiTheme.make_stone_button(UiText.t("canteen.eat"), func(): eat(), true, KEY_SIZE, 20)
 	_eat_btn.name = "Eat"
 	keys.add_child(_eat_btn)
+	_build_shelf(side)
 	_menus_card = StoneKit.slate(20)
 	_menus_card.name = "Recipes"
 	side.add_child(_menus_card)
@@ -226,9 +227,61 @@ func _fill_note() -> void:
 	_finals_head.visible = _finals_head.text != ""
 	for t in finals:
 		_finals.add_child(UiTheme.make_label(t, 15, StoneKit.TEXT))
+	_fill_shelf()
 	_fill_menus()
 	if _gap_layer != null:
 		_gap_layer.queue_redraw()
+
+
+#region FACTION-04 公灶
+var _shelf_card: PanelContainer = null
+var _shelf_box: VBoxContainer = null
+var _shelf_btn: Button = null
+
+
+func _build_shelf(side: VBoxContainer) -> void:
+	_shelf_card = StoneKit.slate(20)
+	_shelf_card.name = "Shelf"
+	side.add_child(_shelf_card)
+	var col := UiTheme.vbox(8)
+	_shelf_card.add_child(col)
+	var head := UiTheme.hbox(12)
+	col.add_child(head)
+	var title := StoneKit.head(UiText.t("shelf.title"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_shelf_btn = UiTheme.make_stone_button(UiText.t("shelf.put"), put_on_shelf, false, Vector2(120, 40), 17)
+	_shelf_btn.name = "PutOnShelf"
+	head.add_child(_shelf_btn)
+	_shelf_box = UiTheme.vbox(4)
+	_shelf_box.name = "Meals"
+	col.add_child(_shelf_box)
+
+
+## 存着的几份各一行（名字、饱腹），没存的写「空着」
+func _fill_shelf() -> void:
+	var n := HearthShelf.slots(flow.meta)
+	_shelf_card.visible = n > 0
+	var why := HearthShelf.why_not(flow.meta)
+	_shelf_btn.disabled = why != ""
+	_shelf_btn.tooltip_text = why if why != "" else UiText.t("shelf.put_tip")
+	UiTheme.clear_children(_shelf_box)
+	var kept := HearthShelf.meals(flow.meta)
+	for i in maxi(n, kept.size()):
+		if i < kept.size():
+			var meal: Dictionary = kept[i]["meal"]
+			_shelf_box.add_child(StoneKit.row(HearthShelf.title(meal, flow.items), UiText.t("canteen.satiety") % int(meal.get("satiety", 0)), StoneKit.GOLD, 17))
+		else:
+			_shelf_box.add_child(UiTheme.make_label(UiText.t("shelf.empty"), 15, StoneKit.DIM))
+
+
+func put_on_shelf() -> bool:
+	var ok := flow.shelf_put()
+	refresh()
+	if ok:
+		changed.emit()
+	return ok
+#endregion
 
 
 #region 收藏夹

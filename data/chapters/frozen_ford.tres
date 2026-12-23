@@ -137,6 +137,12 @@ requires_unlock = &"prologue2_done"
 local_items = Array[StringName]([&"slowburn_wood", &"snow_down"])
 main_role = &"stage"
 boss_ticket = &"ticket_elite"
+map_drops = {
+"borrowed_flame": {
+"core": 0.3,
+"elite": 0.08
+}
+}
 rules = Array[String](["一条冻住的大河，两岸都能走，中间只有几处冰桥能过河。首领在最上头，两岸都到得了。", "左边林岸木料多、野兽多；右边冰岸宝箱和搜索点多，没有木料。", "入口上一层有免费撤离点，过半关闭；中间层的冰岸有付费渡船，一直开着。"])
 departure_event = &"briefing_legion"
 chill_rule = SubResource("Resource_1ffcf")

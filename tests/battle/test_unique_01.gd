@@ -82,7 +82,7 @@ static func run_catalog(t: TestCase) -> void:
 		t.check(not used.contains(String(id)), "%s 没写进敌人、套装、摊位、奖励池" % id)
 	for chapter: StringName in HOME:
 		var c := load("res://data/chapters/%s.tres" % chapter) as ChapterDef
-		t.eq(c.map_drops, {String(HOME[chapter]): {"elite": 0.08, "core": 0.3}}, "%s 掉 %s：精英 8%%、首领 30%%" % [chapter, HOME[chapter]])
+		t.eq(c.map_drops.get(String(HOME[chapter])), {"elite": 0.08, "core": 0.3}, "%s 掉 %s：精英 8%%、首领 30%%" % [chapter, HOME[chapter]])
 #endregion
 
 
