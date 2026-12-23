@@ -195,16 +195,16 @@ static func step(s: RunState, to: int, wait_actions: int = 0, cfg: Mod329Config 
 	var diff: Array = []
 	var exact := bool(p["exact"])
 	if exact and ero != want:
-		diff.append("侵蚀流水 %s ≠ 复演 %s" % [str(ero), str(want)])
+		diff.append("侵蚀流水 %s != 复演 %s" % [str(ero), str(want)])
 	var am := 0
 	var av := 0
 	for a in applied:
 		am += int(a[1].get("money", 0))
 		av += int(a[1].get("vitality", 0))
 	if exact and (am != int(p["money"]) or av != int(p["vitality"])):
-		diff.append("原结算明细 钱 %d / 体力 %d ≠ 复演 %d / %d" % [am, av, int(p["money"]), int(p["vitality"])])
+		diff.append("原结算明细 钱 %d / 体力 %d != 复演 %d / %d" % [am, av, int(p["money"]), int(p["vitality"])])
 	if exact and s.rng.index_of(ErosionField.STREAM) != int(p["k_end"]):
-		diff.append("随机序号 %d ≠ 复演 %d" % [s.rng.index_of(ErosionField.STREAM), int(p["k_end"])])
+		diff.append("随机序号 %d != 复演 %d" % [s.rng.index_of(ErosionField.STREAM), int(p["k_end"])])
 	var other_m := 0
 	var other_v := 0
 	for f in other:
@@ -215,9 +215,9 @@ static func step(s: RunState, to: int, wait_actions: int = 0, cfg: Mod329Config 
 	var m1 := s.wallet.balance if s.wallet != null else 0
 	var v1 := s.vitality.current if s.vitality != null else 0
 	if m0 - m1 != am + other_m:
-		diff.append("钱包差额 %d ≠ 侵蚀 %d + 其他 %d" % [m0 - m1, am, other_m])
+		diff.append("钱包差额 %d != 侵蚀 %d + 其他 %d" % [m0 - m1, am, other_m])
 	if v0 - v1 != av + other_v:
-		diff.append("体力差额 %d ≠ 侵蚀 %d + 其他 %d" % [v0 - v1, av, other_v])
+		diff.append("体力差额 %d != 侵蚀 %d + 其他 %d" % [v0 - v1, av, other_v])
 	var pv := {"money": int(preview.get(ActionPreview.MONEY, 0)), "vitality": int(preview.get(ActionPreview.VITALITY, 0))}
 	return {"ok": ok, "why": "inexact" if not exact else "", "plan": p, "flow": ero, "other": other, "applied": applied, "preview": pv,
 		"preview_same": pv["money"] == am and pv["vitality"] == av, "money": am, "vitality": av, "diff": diff}
@@ -241,8 +241,8 @@ static func direct(e: ErosionEffect, s: RunState, depth: int) -> Dictionary:
 	var got := ctx.money_lost if e is ErodeDrainMoney else ctx.vitality_spent
 	var diff: Array = []
 	if got != int(row["got"]):
-		diff.append("实扣 %d ≠ 复演 %d" % [got, int(row["got"])])
+		diff.append("实扣 %d != 复演 %d" % [got, int(row["got"])])
 	var real := (m0 - (s.wallet.balance if s.wallet != null else 0)) if e is ErodeDrainMoney else (v0 - (s.vitality.current if s.vitality != null else 0))
 	if real != got:
-		diff.append("账上 %d ≠ 实扣 %d" % [got, real])
+		diff.append("账上 %d != 实扣 %d" % [got, real])
 	return {"row": row, "got": got, "diff": diff}
