@@ -314,7 +314,7 @@ func _on_moved(intent: MoveIntent, first: bool) -> void:
 	var n := _run.map.get_node(intent.to_id) if _run.map.has_node(intent.to_id) else null
 	for p in perks():
 		# MOD-629：没用掉的休息点再进，既不算头一回（奖励领过了），也不算再踩用过的点
-		var perk := p as FaithPerk
-		var line := perk.on_node_reopened(_run, n) if first and not _run.travel.last_fresh else perk.on_node_entered(_run, n, first)
+		var fp := p as FaithPerk
+		var line := fp.on_node_reopened(_run, n) if first and not _run.travel.last_fresh else fp.on_node_entered(_run, n, first)
 		if line != "":
 			noted.emit(line)
