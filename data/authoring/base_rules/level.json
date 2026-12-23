@@ -875,6 +875,62 @@
       "weight": 0.7,
       "upgrade_of": "god_skill_hundred"
     },
+    "god_skill_juggle": {
+      "kind": "god",
+      "god": "skill",
+      "after": "god_skill_hundred",
+      "when": "skill_juggle",
+      "once": true,
+      "excludes": [
+        "god_skill_heavy",
+        "god_skill_hold"
+      ]
+    },
+    "god_skill_juggle_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_juggle",
+      "once": true
+    },
+    "god_skill_heavy": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.8,
+      "after": "god_skill_hundred",
+      "when": "skill_heavy",
+      "once": true,
+      "excludes": [
+        "god_skill_juggle",
+        "god_skill_hold"
+      ]
+    },
+    "god_skill_heavy_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_heavy",
+      "once": true
+    },
+    "god_skill_hold": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.8,
+      "after": "god_skill_hundred",
+      "when": "skill_hold",
+      "once": true,
+      "excludes": [
+        "god_skill_juggle",
+        "god_skill_heavy"
+      ]
+    },
+    "god_skill_hold_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_hold",
+      "once": true
+    },
     "god_skill_fist_edge": {
       "kind": "god",
       "god": "skill",

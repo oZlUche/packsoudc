@@ -1474,6 +1474,38 @@ cards = {
 "kind": "god",
 "upgrade_of": "god_skill_guard"
 },
+"god_skill_heavy": {
+"after": "god_skill_hundred",
+"excludes": ["god_skill_juggle", "god_skill_hold"],
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.8,
+"when": "skill_heavy"
+},
+"god_skill_heavy_up": {
+"after": "god_skill_heavy",
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.5
+},
+"god_skill_hold": {
+"after": "god_skill_hundred",
+"excludes": ["god_skill_juggle", "god_skill_heavy"],
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.8,
+"when": "skill_hold"
+},
+"god_skill_hold_up": {
+"after": "god_skill_hold",
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.5
+},
 "god_skill_hundred": {
 "excludes": ["god_skill_fist"],
 "god": "skill",
@@ -1486,6 +1518,21 @@ cards = {
 "kind": "god",
 "upgrade_of": "god_skill_hundred",
 "weight": 0.7
+},
+"god_skill_juggle": {
+"after": "god_skill_hundred",
+"excludes": ["god_skill_heavy", "god_skill_hold"],
+"god": "skill",
+"kind": "god",
+"once": true,
+"when": "skill_juggle"
+},
+"god_skill_juggle_up": {
+"after": "god_skill_juggle",
+"god": "skill",
+"kind": "god",
+"once": true,
+"weight": 0.5
 },
 "god_skill_parry": {
 "god": "skill",

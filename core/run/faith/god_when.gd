@@ -13,6 +13,10 @@ const GAMBLER_RAISE := &"gambler_raise"
 const GAMBLER_HIGH := &"gambler_high"
 ## SKILL-HUNDRED-01【百器成招】：棋盘上有东西能拿来出招
 const SKILL_HUNDRED := &"skill_hundred"
+## SKILL-HUNDRED-02 三张专精
+const SKILL_JUGGLE := &"skill_juggle"
+const SKILL_HEAVY := &"skill_heavy"
+const SKILL_HOLD := &"skill_hold"
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 
 
@@ -30,4 +34,10 @@ static func met(key: StringName, lv: LevelModule) -> bool:
 			return GamblerTable.card_ready(lv.run_state(), true)
 		SKILL_HUNDRED:
 			return SkillHundredPerk.ready_for(lv.run_state())
+		SKILL_JUGGLE:
+			return SkillHundredPerk.spec_ready(SkillHundredPerk.JUGGLE, lv.run_state())
+		SKILL_HEAVY:
+			return SkillHundredPerk.spec_ready(SkillHundredPerk.HEAVY, lv.run_state())
+		SKILL_HOLD:
+			return SkillHundredPerk.spec_ready(SkillHundredPerk.HOLD, lv.run_state())
 	return false
