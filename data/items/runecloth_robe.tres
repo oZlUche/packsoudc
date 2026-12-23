@@ -1,64 +1,38 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_uvw3u"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1s7m0"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_q1e6s"]
-[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_bun6o"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_0mq2u"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_3okd0"]
-[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="7_mi5ng"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="8_xux4l"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_7603s"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_o24ne"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_7eber"]
-[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_7qk6h"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_eju67"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_js41d"]
-[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_puuuu"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_piq8g"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uom77"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_i07d8"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_hscwk"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_lrm4x"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_ivhig"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_uvw3u"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_1s7m0"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="9_q1e6s"]
 
-[sub_resource type="Resource" id="Resource_phvla"]
-script = ExtResource("4_bun6o")
-metadata/part_ref = &"always"
-
-[sub_resource type="Resource" id="Resource_1poft"]
-script = ExtResource("7_mi5ng")
-axis = &"regen_stamina"
-delta = 6
-
-[sub_resource type="Resource" id="Resource_3y0d3"]
-script = ExtResource("8_xux4l")
-metadata/part_ref = &"on_battle_start"
-
-[sub_resource type="Resource" id="Resource_jk25d"]
-script = ExtResource("3_q1e6s")
-trigger = SubResource("Resource_3y0d3")
-cadence = SubResource("Resource_phvla")
-effects = Array[ExtResource("6_3okd0")]([SubResource("Resource_1poft")])
-
-[sub_resource type="Resource" id="Resource_qhtq6"]
-script = ExtResource("9_7603s")
+[sub_resource type="Resource" id="Resource_bun6o"]
+script = ExtResource("4_hscwk")
 base_stats = {
-"max_armor": 145
+"max_armor": 175
 }
-rules = Array[ExtResource("3_q1e6s")]([SubResource("Resource_jk25d")])
 
-[sub_resource type="Resource" id="Resource_u57dc"]
-script = ExtResource("14_js41d")
+[sub_resource type="Resource" id="Resource_0mq2u"]
+script = ExtResource("8_1s7m0")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
 
-[sub_resource type="Resource" id="Resource_ut3o6"]
-script = ExtResource("2_1s7m0")
+[sub_resource type="Resource" id="Resource_3okd0"]
+script = ExtResource("2_uom77")
 stat = &"haste"
 mode = 1
 amount = 15.0
 
-[sub_resource type="Resource" id="Resource_ngchp"]
-script = ExtResource("15_puuuu")
+[sub_resource type="Resource" id="Resource_mi5ng"]
+script = ExtResource("9_q1e6s")
 who = "arcane"
-mods = Array[ExtResource("2_1s7m0")]([SubResource("Resource_ut3o6")])
+mods = Array[ExtResource("2_uom77")]([SubResource("Resource_3okd0")])
 
 [resource]
-script = ExtResource("13_eju67")
+script = ExtResource("7_uvw3u")
 id = &"runecloth_robe"
 display_name = "符线长袍"
 display_names = {
@@ -67,10 +41,10 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_u57dc")
+shape = SubResource("Resource_0mq2u")
 rarity = 3
 weight = 2
 tags = Array[StringName]([&"armor"])
 material = "cloth"
-combat = SubResource("Resource_qhtq6")
-weapon_auras = Array[ExtResource("15_puuuu")]([SubResource("Resource_ngchp")])
+combat = SubResource("Resource_bun6o")
+weapon_auras = Array[ExtResource("9_q1e6s")]([SubResource("Resource_mi5ng")])
