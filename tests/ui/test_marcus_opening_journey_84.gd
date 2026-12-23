@@ -58,6 +58,16 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var compiled := r.compile_player().marcus_opening_directions
 	t.eq(compiled.get(north.uid), 0, "正式编译识别上方武器")
 	t.eq(compiled.get(west.uid), 3, "正式编译识别左侧武器")
+	const Prebattle := preload("res://ui/game/prebattle_screen.gd")
+	var spec := r.compile_player(true)
+	t.eq(BattleContext.marcus_opening_preview(spec), [north.uid, west.uid], "战前顺序与定稿方位相同")
+	var hint := Prebattle.marcus_opening_hint(r, spec)
+	t.check(hint.contains("上") and hint.contains("左"), "战前提示两件方位")
+	t.check(hint.find("上 ") < hint.find("左 "), "上方提示先于左方")
+	t.check(r.board.remove(west.uid) != null, "移走左方武器")
+	t.eq(Prebattle.marcus_opening_hint(r, r.compile_player(true)), "", "不再能齐步时即时隐藏")
+	t.check(r.board.place(west, Vector2i(2, 1)), "移回军功牌左侧")
+	t.eq(Prebattle.marcus_opening_hint(r, r.compile_player(true)), hint, "恢复布局后预览一致")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
 		return

@@ -132,7 +132,7 @@ static func create(a: CombatantRuntime, b: CombatantRuntime, p_rng: RandomNumber
 	return ctx
 
 
-func _schedule_opening(owner: CombatantRuntime) -> void:
+func _opening_team(owner: CombatantRuntime) -> Array:
 	var directions := owner.marcus_opening_directions
 	var by_weapon := {}
 	if directions.size() > 1:
@@ -140,7 +140,7 @@ func _schedule_opening(owner: CombatantRuntime) -> void:
 			var uid := rule_rt.source_uid
 			if not directions.has(uid) or owner.stopped_uids.has(uid) or rule_rt.buff != null:
 				continue
-			if not rule_rt.rule.is_valid() or not rule_rt.rule.trigger.is_self_driven():
+			if rule_rt.rule == null or not rule_rt.rule.is_valid() or not rule_rt.rule.trigger.is_self_driven():
 				continue
 			var cadence := rule_rt.rule.cadence as CooldownCadence
 			if cadence == null:
@@ -151,20 +151,39 @@ func _schedule_opening(owner: CombatantRuntime) -> void:
 			if not by_weapon.has(uid) or at < int(by_weapon[uid].at):
 				by_weapon[uid] = {"at": at, "rule": rule_rt}
 
+	var team: Array = by_weapon.values()
+	team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da := int(directions[a.rule.source_uid])
+		var db := int(directions[b.rule.source_uid])
+		return da < db or (da == db and a.rule.order < b.rule.order)
+	)
+	return team
+
+
+## 只从新建战斗单位读取首拍候选，不开战、不模拟支付。
+static func marcus_opening_preview(spec: CombatantSpec) -> Array[int]:
+	var result: Array[int] = []
+	if spec == null or spec.marcus_opening_directions.size() < 2:
+		return result
+	var ctx := BattleContext.new()
+	var owner := CombatantRuntime.from_spec(spec, 0)
+	var team := ctx._opening_team(owner)
+	if team.size() > 1:
+		for pick: Dictionary in team:
+			result.append(int(pick.rule.source_uid))
+	return result
+
+
+func _schedule_opening(owner: CombatantRuntime) -> void:
+	var team := _opening_team(owner)
 	var opening_orders := {}
-	if by_weapon.size() > 1:
-		var team: Array = by_weapon.values()
+	if team.size() > 1:
 		var earliest := int(team[0].at)
 		var orders: Array[int] = []
 		for pick: Dictionary in team:
 			earliest = mini(earliest, int(pick.at))
 			orders.append(pick.rule.order)
 		orders.sort()
-		team.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			var da := int(directions[a.rule.source_uid])
-			var db := int(directions[b.rule.source_uid])
-			return da < db or (da == db and a.rule.order < b.rule.order)
-		)
 		for i in team.size():
 			var rule_rt: RuleRuntime = team[i].rule
 			rule_rt.state[CooldownCadence.READY_AT] = earliest

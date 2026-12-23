@@ -30,6 +30,7 @@ var _col: VBoxContainer = null
 const FIGHT_ART := "res://assets/ui/battle/"
 const FIGHT_HIT := Rect2(22, 10, 156, 108)
 var _why: Label
+var _marcus_opening: Label
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
@@ -109,6 +110,9 @@ func open(payload: Dictionary) -> void:
 	_player_strip = _inv.detach_strip()
 	_player_strip.use_inlay(true, StatsStrip.ORDER_PLAYER)
 	_right.add_child(_player_strip)
+	_marcus_opening = _wrapped("", 13, UiTheme.INK, WHY_W)
+	_marcus_opening.name = "MarcusOpeningOrder"
+	_right.add_child(_marcus_opening)
 	row.move_child(_right, 0)     # 自己那列放最左，中缝其次，对手那列在右
 	row.move_child(_lane, 1)
 
@@ -375,7 +379,10 @@ func _show_remedy() -> void:
 
 
 func _refresh() -> void:
-	_remedy.visible = flow.run != null and RemedyPolicy.available(flow.run.compile_player(true))
+	var player_spec := flow.run.compile_player(true) if flow.run != null else null
+	_remedy.visible = player_spec != null and RemedyPolicy.available(player_spec)
+	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
+	_marcus_opening.visible = _marcus_opening.text != ""
 	if not _remedy.visible:
 		_threshold = 0
 	else:
@@ -497,6 +504,22 @@ static func _union(parts: Array) -> Rect2:
 		out = r if out.size == Vector2.ZERO else out.merge(r)
 	return out
 #endregion
+
+static func marcus_opening_hint(run: RunState, spec: CombatantSpec) -> String:
+	if run == null or run.board == null:
+		return ""
+	var zh := UiText.lang == "zh"
+	var dirs := ["上", "右", "下", "左"] if zh else ["Top", "Right", "Bottom", "Left"]
+	var entries: Array[String] = []
+	for uid in BattleContext.marcus_opening_preview(spec):
+		var item := run.board.get_item(uid)
+		if item != null:
+			entries.append("%s %s" % [dirs[int(spec.marcus_opening_directions[uid])], Names.of(item.def)])
+	if entries.size() < 2:
+		return ""
+	var chain := " → ".join(entries)
+	return ("齐步首动 · %s\n按开战时的资源和道具条件结算。" if zh else "In Step opening · %s\nNormal costs and item requirements apply.") % chain
+
 
 static func burn_hint(run: RunState, kind: StringName, content: Dictionary) -> String:
 	if run == null or run.character_id != &"brutus" or preload("res://core/run/role_rules.gd").rank(run, "burn") == 0:
