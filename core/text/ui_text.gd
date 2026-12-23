@@ -251,7 +251,7 @@ const TEXT := {
 	"bet.win": {"zh": "我赢", "en": "I win"},
 	"bet.lose": {"zh": "我输", "en": "I lose"},
 	"bet.tie": {"zh": "正好 %d 件，退还押金", "en": "Exactly %d: your stake comes back"},
-	"bet.lose_note": {"zh": "败北扣了体力、人还在，才能赢钱。这一场没扣体力就退还押金。首领战败北，本局结束，拿不到钱。", "en": "Pays only if the defeat costs Vitality and you survive. If it costs none, your stake comes back. Losing to a boss ends the run with no payout."},
+	"bet.lose_note": {"zh": "败北失去体力、人还在，才能赢钱。这一场没失去体力就退还押金。首领战败北，本局结束，拿不到钱。", "en": "Pays only if the defeat costs Vitality and you survive. If it costs none, your stake comes back. Losing to a boss ends the run with no payout."},
 	"bet.stake": {"zh": "押金", "en": "Stake"},
 	"bet.net": {"zh": "猜中净赚", "en": "Win"},
 	"bet.net_plain": {"zh": "普通搜索点，猜中净赚", "en": "Win at a normal search point"},
