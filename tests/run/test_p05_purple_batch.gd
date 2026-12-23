@@ -355,7 +355,7 @@ static func run_quote_changed(t: TestCase) -> void:
 ## 共用：[param cases] 逐张跑（紫档 [const CASES]；金档 [const GOLD_CASES] 在 test_p05_gold_prep 的提案规则下）
 static func check_quote_changed(t: TestCase, cases: Dictionary, tag: String) -> void:
 	t.begin(tag + " · 旧报价（逐张，走 GameFlow）：报价后仓库多了一件这张要的料 → 旧报价提交原子拒绝、零变化；按新报价照常做")
-	var c := P00._content()
+	var c := P00._route_content()
 	for id in cases:
 		var rec := C._recipe(id)
 		var f := S.flow(c, SLOT, 0.0)
@@ -376,7 +376,7 @@ static func check_quote_changed(t: TestCase, cases: Dictionary, tag: String) -> 
 
 ## 实走一张：铺 3 级、科技到了也给「还没带出过」→ 受控搜索翻出 → 放进背包 → 走到撤离点真实撤离 → 结算认证、存盘 → 重载 → 全真料做一件
 static func _route(t: TestCase, id: String, flow_seed: int) -> void:
-	var c := P00._content()
+	var c := P00._route_content()
 	var def := StringName(String(CASES[id]["def"]))
 	var rec := C._recipe(id)
 	var f := S.flow(c, SLOT, 0.0)
@@ -447,7 +447,7 @@ static func run_routes(t: TestCase) -> void:
 ## 没有任何一种资源增加 = 没有闭环，不必走反向兑换；出现一增一减直接判失败并写明须补反向兑换
 static func run_b10(t: TestCase) -> void:
 	t.begin("紫档同批 · B10 实卖实炼：魔导杖、秘银长剑 × 混料 / 全真料 × 真卖 / 真炼，金、尘、实物分列，和手算对照；任何一圈都没有资源增加")
-	var c := P00._content()
+	var c := P00._route_content()
 	for id in ["smith_magus_staff", "smith_mithril_sword"]:
 		for mode in [StandardCraft.MODE_MIXED, StandardCraft.MODE_REAL]:
 			for branch in ["sell", "dissolve"]:

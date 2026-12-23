@@ -43,6 +43,9 @@ extends Resource
 ## MAP03-A：整座塔的产物表（标签 → 倍率）与材料节点（种类 → 个数），一段到顶
 @export var produce: Dictionary = {}
 @export var material_nodes: Dictionary = {}
+## MAP04-A：撤离层怎么放（`extract_per_row` 打开、`extract_rows` 留空时用）。`ridge` = 半山 + 山顶下一层（雷鸣山径）；
+## `mine` = 入口下一层 + 中间层（沉根矿井，入口在最宽的底层）
+@export var extract_layout: StringName = &"ridge"
 
 
 ## 每层的宽度，底层在前
@@ -82,6 +85,10 @@ static func sample() -> TowerMapConfig:
 
 ## 撤离点放在哪几层：免费点在半山（(层数 - 1) / 2），付费点在山顶下一层（层数 - 2）。层数不足 4 时只有一处
 func extract_rows_for(rows: int) -> Array[int]:
+	if extract_layout == &"mine":
+		@warning_ignore("integer_division")
+		var deep := maxi(2, rows / 2)
+		return [1, deep] as Array[int] if deep < rows - 1 else [1] as Array[int]
 	@warning_ignore("integer_division")
 	var mid := (rows - 1) / 2
 	var out: Array[int] = [mid]

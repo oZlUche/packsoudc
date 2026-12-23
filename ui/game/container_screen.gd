@@ -44,6 +44,8 @@ var _session: SearchSession = null
 var _loot: LootView
 ## 回话（拿不下放在地上、合成了……）：平时空着，不写状态
 var _take_btn: IconButton
+## ROLE-TAMER-01：驯兽师打赢野兽后的「带走幼崽」（没有这个选项时 null）
+var tame_btn: Button = null
 var _close_btn: IconButton = null
 var _minimize_btn: IconButton = null
 ## 090：这是不是 BOSS 的战利品屏（Esc 不收）
@@ -109,6 +111,12 @@ func open(payload: Dictionary) -> void:
 	_take_btn.art_label_color = Color(String(take_label.get("color", "#f3e6c8")))
 	_take_btn.set_meta(AudioHub.META_KEY, &"")     # 206：响 loot.take_all（搬走了才响），不叠按钮声
 	_stage.add_child(_take_btn)
+	if _session == null and flow.run != null and TamerTame.why(flow.run) == "":
+		var pup := TamerTame.pup_def(flow.run)
+		tame_btn = UiTheme.make_stone_button(UiText.t("loot.tame") % Names.of(pup), tame, true)
+		tame_btn.name = "TameKey"
+		tame_btn.tooltip_text = UiText.t("loot.tame_tip")
+		_stage.add_child(tame_btn)
 	if _session != null:
 		# 作者 12-10（反复搜索修复）：搜索屏右上角只有【关闭】—— 揭示中、揭示完都回「再搜 / 走」。
 		# v10.57 揭示完换成【收起】（回地图）后，鼠标再也点不到「再搜一次」
@@ -269,6 +277,8 @@ func _layout() -> void:
 	if _swap != null:     # 收获框底下正中
 		var wide := _swap.get_combined_minimum_size()
 		_swap.position = Vector2(loot_cells.x + (loot_size.x - wide.x) * 0.5, loot_cells.y + loot_size.y + lp + 10.0).floor()
+	if tame_btn != null:
+		tame_btn.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 16.0, (_take_btn.get_combined_minimum_size().y - tame_btn.get_combined_minimum_size().y) * 0.5)).floor()
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
 		_strip.set_width(slot.x)
 		var span := _strip.span_for(slot.x)     # 比位子宽：右沿对齐位子外框右沿，往左伸
@@ -381,6 +391,18 @@ func leave() -> void:
 
 ## 084：收起回地图，什么都不结束：会话还开着 / 没拿的还在这个点上，地图上「回到这个点」能再开。
 ## 待拾取已经空了就不必留：直接丢掉（回地图）
+## ROLE-TAMER-01：带走幼崽 —— 这一场的战利品全部放弃，幼崽落在地上（地图上弹获得提示）。这一屏只剩别处并进来的东西就留着，空了就收
+func tame() -> void:
+	if flow.run == null or TamerTame.tame(flow.run) == null:
+		return
+	if tame_btn != null:
+		tame_btn.queue_free()
+		tame_btn = null
+	_refresh()
+	if _container == null or _container.item_count() == 0:
+		to_map()
+
+
 func to_map() -> bool:
 	if _session == null and _container != null and _container.item_count() == 0 and flow.run != null and flow.run.pending_loot == _container:
 		flow.discard_loot()

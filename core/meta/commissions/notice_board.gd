@@ -26,7 +26,13 @@ const BANDS := {
 	&"visit_nodes": [[1, 1], [2, 2], [3, 4]],
 	&"altar_offer": [[1, 1], [2, 2], [3, 3]],     # 377：万神院
 	&"faith_levels": [[3, 4], [5, 7], [8, 10]],
+	&"carry_kinds": [[1, 1], [2, 2], [3, 3]],     # NOTE-01：带出几种 / 晶石计件
+	&"visit_kinds": [[2, 2], [3, 3], [4, 4]],     # NOTE-01：到访几种
+	&"nursery_harvest": [[1, 1], [2, 2], [3, 3]],     # NOTE-01：苗圃收获几次
+	&"altar_visit": [[1, 1], [1, 1], [2, 2]],     # NOTE-01：到访几座神坛
 }
+## NOTE-01：每方贴纸条时先试新模板（模板里 `"fresh": true` 的）的机会；其余照旧从老模板里抽
+const FRESH_CHANCE := 0.3
 const BAND_MULT := [1.0, 1.05, 1.10]
 ## 449：声望每满这么多升一阶
 const STEP_REP := 25
@@ -196,8 +202,31 @@ static func _post(book: CommissionBook, rng: RandomNumberGenerator, only: Factio
 	var fresh := factions.filter(func(x: FactionDef) -> bool: return not on_board.has(String(x.id)))
 	var pool: Array = fresh if not fresh.is_empty() else factions
 	var f: FactionDef = pool[rng.randi_range(0, pool.size() - 1)]
+	var usable := f.regular.filter(func(x: Dictionary) -> bool: return template_ok(book, x))
+	var fresh_tpls := usable.filter(func(x: Dictionary) -> bool: return bool(x.get("fresh", false)))
+	var old_tpls := usable.filter(func(x: Dictionary) -> bool: return not bool(x.get("fresh", false)))
+	var tries: Array = []
+	if not fresh_tpls.is_empty() and (old_tpls.is_empty() or rng.randf() < FRESH_CHANCE):
+		tries.append(fresh_tpls)
+	if not old_tpls.is_empty():
+		tries.append(old_tpls)
+	for tpls: Array in tries:
+		if _post_from(book, rng, f, tpls, slot, open_a):
+			return true
+	return false
+
+
+## NOTE-01：这张模板现在能不能贴（`needs` 里写的设施开了没有：苗圃没开不贴收获单）
+static func template_ok(book: CommissionBook, tpl: Dictionary) -> bool:
+	for need in tpl.get("needs", []):
+		if book.gated and not book.grants.has(String(need)):
+			return false
+	return true
+
+
+static func _post_from(book: CommissionBook, rng: RandomNumberGenerator, f: FactionDef, tpls: Array, slot: int, open_a: int) -> bool:
 	for _try in 6:
-		var tpl: Dictionary = f.regular[rng.randi_range(0, f.regular.size() - 1)]
+		var tpl: Dictionary = tpls[rng.randi_range(0, tpls.size() - 1)]
 		var goal := StringName(String(tpl.get("goal", "")))
 		if not BANDS.has(goal):
 			continue
@@ -249,6 +278,8 @@ static func max_open_a(meta: MetaState) -> int:
 static func apply_step(goal: StringName, params: Dictionary, k: int, cap: int, open_a: int) -> int:
 	if k <= 0:
 		return 0
+	if (Commissions.GOALS.get(goal, [CommissionStage.FIELD]) as Array)[0] == CommissionStage.CAMP and goal != &"hand_in":
+		return 0     # NOTE-01：营地里办的（苗圃收获）没有难度门槛可抬，件数照档位
 	if goal == &"hand_in":
 		var lim := clampi(cap, 0, RARITY_MULT.size() - 1)
 		var r := mini(k, lim)

@@ -881,9 +881,9 @@ static func layout_tx(key: String) -> String:
 	return UiText.pick(LAYOUT_TEXT.get(key, null), key)
 
 
-## 现在能不能给入口（"" = 能）：开了大地试验（出发时定下，同 1E）、真奉大地、这一批大地质变牌已经发出（1M 的判断，不抽牌）
+## 现在能不能给入口（"" = 能）：这一局出发时开着背包试摆、真奉大地、这一批大地质变牌已经发出（1M 的判断，不抽牌）
 func layout_why() -> String:
-	if layout_run == null or layout_run.earth_trial.is_empty():
+	if not P07EarthTrial.tool_open(layout_run, P07EarthTrial.TOOL_LAYOUT):
 		return "layout.off"
 	if LevelModule.of(layout_run) != level:
 		return P07EarthLayout.R_STALE

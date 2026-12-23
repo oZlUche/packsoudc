@@ -78,4 +78,22 @@ regular = Array[Dictionary]([{
 "en": "Hand in wood materials: {n}"
 },
 "u": 8
+}, {
+"fresh": true,
+"goal": "carry_kinds",
+"name": "对一对货",
+"names": {
+"en": "Stock Check"
+},
+"params": {
+"not_tags": ["ingredient"],
+"one_run": true,
+"rarity_max": 0,
+"tags": ["material"]
+},
+"text": "同一局带出 {n} 种普通工料",
+"texts": {
+"en": "Bring back {n} kinds of common materials in one run"
+},
+"u": 15
 }])

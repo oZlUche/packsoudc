@@ -90,4 +90,20 @@ regular = Array[Dictionary]([{
 "en": "Hand in herbs: {n}"
 },
 "u": 8
+}, {
+"fresh": true,
+"goal": "carry_kinds",
+"name": "辨色",
+"names": {
+"en": "Reading Hues"
+},
+"params": {
+"ids": ["fire_crystal_low", "fire_crystal", "fire_crystal_high", "ice_crystal_low", "ice_crystal", "ice_crystal_high", "lightning_crystal_low", "lightning_crystal", "lightning_crystal_high"],
+"per": "item"
+},
+"text": "带出 {n} 枚元素晶石",
+"texts": {
+"en": "Bring back {n} elemental crystals"
+},
+"u": 20
 }])
