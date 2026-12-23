@@ -139,7 +139,7 @@ static func run_where_counts(t: TestCase) -> void:
 
 
 static func run_filters(t: TestCase) -> void:
-	t.begin("MOD-326 · 空 ID 加标签、空 ID 任意可取（包不算）、独一物不可取、赐福版家族匹配 ≠ 实际可扣")
+	t.begin("MOD-326 · 空 ID 加标签、空 ID 任意可取（包不算）、独一物不可取、赐福版家族匹配 != 实际可扣")
 	var c := _content()
 	var sword := c.items.get_def(&"shortsword")
 	var tag: StringName = sword.tags[0] if sword != null and not sword.tags.is_empty() else &""

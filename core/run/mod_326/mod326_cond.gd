@@ -74,9 +74,9 @@ static func judge(ctx: EventContext, cond: HasItem) -> Dictionary:
 	var original := cond.check(ctx)
 	var diff: Array = []
 	if n != ctx.count_item(cond.item, cond.where, cond.tag, cond.takeable, cond.family):
-		diff.append("件数 %d ≠ 原 count_item" % n)
+		diff.append("件数 %d != 原 count_item" % n)
 	if passed_ != original:
-		diff.append("判定 %s ≠ 原 check %s" % [str(passed_), str(original)])
+		diff.append("判定 %s != 原 check %s" % [str(passed_), str(original)])
 	return {"item": String(cond.item), "tag": String(cond.tag), "where": cond.where, "count": cond.count, "need": need, "missing": cond.missing,
 		"takeable": cond.takeable, "family": cond.family, "n": n, "exact_n": n - fam, "family_n": fam, "lose_n": lose, "pass": passed_, "original": original,
 		"by_filter": by, "rows": rows, "why": cond.describe_in(ctx) if not original else "", "diff": diff}
@@ -128,7 +128,7 @@ static func option(events: NodeEvents, i: int) -> Dictionary:
 	var lr := opt.locked_reason(ctx)
 	var st := events.option_state(i)
 	if first != lr:
-		diff.append("首个原因「%s」≠ 原 locked_reason「%s」" % [first, lr])
+		diff.append("首个原因「%s」!= 原 locked_reason「%s」" % [first, lr])
 	if bool(st["ok"]) != (lr == "") or String(st["why"]) != lr:
 		diff.append("option_state 与 locked_reason 不一致")
 	var after := snapshot(events._event_ctx(node))
