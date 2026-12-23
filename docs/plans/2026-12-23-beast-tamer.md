@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [PET-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#pet-01) | 四只宠物与伙伴格 | claude-2 | `collab/pet-01-r1` | 已指定，待开工 |
+> | [PET-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#pet-01) | 四只宠物与伙伴格 | claude-2 | `collab/pet-01-r1` | 已认领，开发中 |
 > | [ROLE-TAMER-01](../collaboration/推进/发布/2026-12-23-内容第二批.md#role-tamer-01) | 驯兽师本人 | claude-2 | `collab/role-tamer-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
