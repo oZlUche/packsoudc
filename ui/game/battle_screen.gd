@@ -118,7 +118,9 @@ func open(payload: Dictionary) -> void:
 		_medal.spread(false)
 
 	for ev in payload.get("earth", []):     # P07-1D
-		_view.earth_facts.append(P07EarthEvents.fact_of(ev))
+		var earth_fact := P07EarthEvents.fact_of(ev)
+		earth_fact["block"] = P07EarthBlock.battle_detail(payload.get("player", null), result, ev)     # P07-L1-02：点开看格挡层变化与实际抵挡
+		_view.earth_facts.append(earth_fact)
 	if bool(payload.get("earth_found", false)):     # P07-1E
 		_view.earth_facts.append(P07EarthEvents.fact_of({"found": true}))
 	if result != null:
@@ -276,7 +278,31 @@ func _on_finished() -> void:
 		_center_slot()
 		_settle_medal()
 	_add_book_button()
+	_add_receipt()
 	_seen_end = true     # 157：拖时间轴拖到头会再「看完」一次
+
+
+## P07-L1-15：打赢了、后面没有战利品页（无物可搜）：看完在「继续」右边写余额与本战 +N（有战利品页就留给它写）
+var _receipt: P07BattleReceiptRow = null
+
+
+func _add_receipt() -> void:
+	if _receipt != null or not _won or flow.run == null or not P07BattleReceipt.mine(flow.run) or flow.queued(GameFlow.Screen.LOOT):
+		return
+	var right := _view.footer_right()
+	if right == null:
+		return
+	_receipt = P07BattleReceiptRow.make(flow.run, P07BattleReceipt.page_id(flow.run))
+	right.add_child(_receipt)
+	var place := func() -> void:
+		_receipt.size = Vector2(maxf(0.0, right.size.x - BattleView.FACTS_GAP), P07BattleReceiptRow.H)
+		_receipt.position = Vector2(BattleView.FACTS_GAP, floorf((right.size.y - P07BattleReceiptRow.H) * 0.5))
+	right.resized.connect(place)
+	place.call()
+
+
+func receipt_row() -> P07BattleReceiptRow:
+	return _receipt
 
 
 ## 472（作者 12-12）：打完了，控制条右头出一颗「回放」—— 按了开本局回放簿、选中这一场（不自动弹）

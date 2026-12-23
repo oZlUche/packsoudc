@@ -35,6 +35,9 @@ signal search_closed(node: MapNode, haul: GridInventory, reason: StringName)
 signal rested(node: MapNode, restored: int)
 ## 打赢了进账多少（6.6）
 signal rewarded(node: MapNode, amount: int)
+## P07-L1-15：胜利发奖的真实一笔 —— {base 基础, merit 战斗修正后（[signal rewarded] 的那个数）, before 入账前余额, got 钱包实际增量（含钱包加成）, after 入账后余额}。
+## 在 [signal rewarded] 之前发；不改 rewarded 原来的意思
+signal battle_paid(node: MapNode, paid: Dictionary)
 ## 商店开门。session 为 null = 这一章没有经济规则，店是空的
 signal shop_opened(node: MapNode, session: ShopSession)
 signal shop_closed(node: MapNode)
@@ -730,9 +733,12 @@ func smite_pending_battle() -> bool:
 func _pay_battle_reward(node: MapNode, content: Dictionary) -> void:
 	if wallet == null or economy == null:
 		return
-	var amount := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
-	amount = int(roundf(float(amount) * hooks.run_context().battle_reward_mult))
-	wallet.earn(amount, &"battle")
+	var base := economy.battle_reward(int(content.get("strength", 0)), _depth_of(node), difficulty)
+	var amount := int(roundf(float(base) * hooks.run_context().battle_reward_mult))
+	var before := wallet.balance
+	var got := wallet.earn(amount, &"battle")
+	battle_paid.emit(node, {"receipt": String(last_battle.get("receipt", "")), "base": base, "merit": amount, "before": before, "got": got,
+		"after": before + got})     # P07-L1-15：钱包的返回值才是实收；QA-Battle-Receipt：带上这一场的结算身份
 	rewarded.emit(node, amount)
 
 
@@ -777,6 +783,19 @@ func retreat_pending_battle() -> bool:
 		intent = MoveIntent.teleport(node.id, back, 1)     # 来的那条路不能从这头走（单向边、传送进来的）：照样退、照算一步
 	battle_retreated.emit(node)
 	return hooks.relocate(intent) if hooks.has(&"relocate") else travel.apply(intent)
+
+
+## P07-L1-16：脱身后还站在固定战点上，主动「再次挑战」—— 同一个敌人（点的内容不变）再等着开打一次，发 [signal battle_pending]。
+## 不算进点（不重发到达、不走一步）。点用过了、不是普通 / 精英战点、人不在这个点上、已经有等着的一场返回 false
+func rechallenge(node: MapNode) -> bool:
+	if node == null or node.is_visited() or not pending_battle.is_empty() or travel == null or travel.current_id != node.id:
+		return false
+	var type := effective_type(node)
+	if not type in [&"battle", &"elite"]:
+		return false
+	last_handled_id = node.id
+	_battle_at(node, type, node.content, "node")
+	return not pending_battle.is_empty()
 
 
 ## 248：被缠上了逃跑的成功率 —— 节点规则 `flee.chance` + buff 的逃跑加成，夹在 0～1
@@ -947,6 +966,10 @@ func loss_cost_for(type: StringName, content: Dictionary, loss_cost: int = LOSS_
 	return rules.loss_cost_of(type) if rules != null else 1
 
 
+## P07-L1-08：正在开战的那个点（只在 [method _fight] 调开战钩子的那一刻有值）
+var fight_node: MapNode = null
+
+
 func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
 	var fought := hooks.enemy_content(content)     # ELITE-01：这一场的配装副本；掉落、求饶照旧认原内容
 	var enemy := EnemyKit.spec_of(fought, enemies, pool, items) if not content.is_empty() else null
@@ -954,9 +977,11 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	var me: CombatantSpec = hooks.battle_player_spec()
+	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	hooks.before_battle(me, enemy, type)
 	if me.brutus_burn:
 		preload("res://core/run/brutus_payment.gd").prepare(me, vitality, loss_cost_for(type, content, loss_cost))
+	fight_node = null
 	var limit := rules.battle_time_limit if rules != null else BattleSim.DEFAULT_TIME_LIMIT
 	var rng := _rng_for(node, "battle")
 	var rng_seed := rng.seed
@@ -1068,13 +1093,14 @@ func ransom_weight(coins: int, given: Array) -> int:
 
 ## 成交：从钱包拿 [param coins]，[param given] 里的道具归对方（调用方已经从包里拿出来放在托盘上，成交后丢掉），体力不扣。
 ## 不够开价、钱不够、没有等着的：返回原因，什么都不动
-func pay_ransom(coins: int, given: Array = []) -> String:
+## P07-L1-04：[param credit] = 安德烈乌斯的谈判 / 讨个价在左盘上多抵的（[method P07FaithlessRun.plan] 算好；不找零）
+func pay_ransom(coins: int, given: Array = [], credit: int = 0) -> String:
 	if pending_ransom.is_empty():
 		return UiText.t("ransom.none")
 	coins = maxi(0, coins)
 	if wallet == null or not wallet.can_afford(coins):
 		return UiText.t("ransom.short")
-	if ransom_weight(coins, given) < int(pending_ransom.get("price", 0)):
+	if ransom_weight(coins, given) + maxi(0, credit) < int(pending_ransom.get("price", 0)):
 		return UiText.t("ransom.short")
 	var node := ransom_node()
 	if coins > 0:
@@ -1117,36 +1143,21 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	var eligible: bool = from_node and type == &"core" and not reward.is_empty() and not reward.spent and reward.node == node.id and reward.enemy == content.get("enemy")
 	if eligible:
 		reward.spent = true
-	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type), eligible) \
-		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
-	var before_red: Array = rolled.dropped.duplicate() if eligible else []
-	hooks.red_drop(node, content, rolled)
-	if rolled.has("core_sources"):
-		CoreRewards.align(rolled, before_red)     # 281
-	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
-	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
+	var rolled := won_rolled(node, type, content, ctx, reward if eligible else {})
+	var decision: Dictionary = rolled.get(CORE_DECISION, {})
+	rolled.erase(CORE_DECISION)
 	var bonus := bounty_drop(node, type)
 	var bonus_in_chest := bonus != &"" and _gets_elite_chest(node, type, ctx)
-	if bonus != &"" and not bonus_in_chest:
-		(rolled["treasure"] as Array).append(bonus)
-		rolled["bounty"] = [bonus]
 	if type == &"core" and boss_ticket != &"" and items != null and items.get_def(boss_ticket) != null:     # 285：核心 BOSS 必掉一张券
 		counted.emit(TICKET_TALLY + String(boss_ticket), 1)     # 作者 11-28 选 B：直接进券夹，不进尸体，死了也不丢
 		ticket_won.emit(node, boss_ticket)
-	_guard_won(node, content, rolled)     # 360 A12
-	_bless_rolled(node, rolled)
-	if not faith_enabled:
-		_strip_faith(rolled)
-	var decision := {}
-	if eligible:
-		var level := difficulty_def.level if difficulty_def != null else 0
-		decision = CoreRewards.resolve(StringName(reward.enemy), level, reward.known, content, rolled, items, _rng_for(node, "core_reward"))
-	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
-	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
+	if node != null and bool(content.get(DifficultyMap.GUARD_KEY, false)):
+		DifficultyMap.guard_down(graph, node.id)     # 360 A12：首领的增援撤掉（失效版已在 won_rolled 里）
 	var corpse := CoreRewards.pack(content, rolled, items, decision)
 	if eligible:
 		reward.result = decision
 		last_battle["core_reward_settled"] = true
+	corpse = hooks.won_corpse(node, corpse)     # P07-L1-17：偷过的敌人 = 原批次去掉已偷走的
 	if from_node and type == &"battle" and content.get("enemy") == node.content.get("enemy"):
 		DisasterEve.pay(node, travel, items, corpse)
 	if type == &"hunter" and not race_cargo.is_empty() and SupplyRace.defeat(race_cargo):
@@ -1156,6 +1167,45 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 	_pay_battle_reward(node, content)
 	if type == &"core":
 		boss_defeated.emit(node)
+
+
+## [method won_rolled] 把核心奖励的裁定放在这个键里交回（[method _settle_won] 取走，不进尸体）
+const CORE_DECISION := "_core_decision"
+
+
+## 打赢 [param node] 这一场尸体里会有的东西（只算，不发信号、不动地图）：掉落、劣化版（281）、精英与首领多给的那一件（不进宝箱的）、守卫的失效版、
+## 赐福替换、无信仰剔除、装包。每一步用这个点自己的随机流，同一时刻算几次都一样。P07-L1-17 偷取前锁定原批次用它。
+## [param reward] 非空 = 这一场领核心奖励（只由 [method _settle_won] 传；裁定放在 [constant CORE_DECISION]）
+func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootContext = null, reward: Dictionary = {}) -> Dictionary:
+	if ctx == null:
+		ctx = _loot_ctx()
+	var eligible := not reward.is_empty()
+	var rolled := DropResolver.roll(content, drop_rule, ctx, items, _rng_for(node, "loot"), type == &"core", type == &"elite", is_regular(type), eligible) \
+		if drop_rule != null else {"dropped": [] as Array[StringName], "treasure": [] as Array[StringName]}
+	var before_red: Array = rolled.dropped.duplicate() if eligible else []
+	hooks.red_drop(node, content, rolled)
+	if rolled.has("core_sources"):
+		CoreRewards.align(rolled, before_red)     # 281
+	# 413（作者 11-28）：精英 / 首领多给的那一件自带（原来要点科技），随机数另起一条（不挪别的掉落）。
+	# 精英留宝箱的，这一件放进宝箱；首领（和不留宝箱的精英）直接进战利品
+	var bonus := bounty_drop(node, type)
+	if bonus != &"" and not _gets_elite_chest(node, type, ctx):
+		(rolled["treasure"] as Array).append(bonus)
+		rolled["bounty"] = [bonus]
+	if node != null:
+		_guard_spent(content, rolled)     # 360 A12
+	_bless_rolled(node, rolled)
+	if not faith_enabled:
+		_strip_faith(rolled)
+	var decision := {}
+	if eligible:
+		var level := difficulty_def.level if difficulty_def != null else 0
+		decision = CoreRewards.resolve(StringName(reward.enemy), level, reward.known, content, rolled, items, _rng_for(node, "core_reward"))
+	# 209：第二段 —— 按包池掷「用哪些包装这些东西」（没有包的魔兽 / 机关不掉包；随机数另起一条）
+	rolled["bags"] = DropResolver.bags_for(rolled, content, enemies, pool, bag_pool, items, _rng_for(node, "loot_bags"), type == &"core")
+	if eligible:
+		rolled[CORE_DECISION] = decision
+	return rolled
 
 
 ## 404（作者 11-28）：打赢精英，原地留一个精英宝箱（档 = 难度的精英稀有度，没写用掉落规则的；-1 = 不留）。
@@ -1198,11 +1248,17 @@ func offer_chest(node: MapNode) -> bool:
 	return true
 
 
-## 360 A12：打赢守卫 —— 首领的增援撤掉，联动道具的失效版另起一件给（一件能卖能炼的贵重品，不带战斗效果）
+## 360 A12：打赢守卫 —— 联动道具的失效版另起一件给（一件能卖能炼的贵重品，不带战斗效果）；增援撤掉在 [method _settle_won]
 func _guard_won(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if node == null or not bool(content.get(DifficultyMap.GUARD_KEY, false)):
 		return
 	DifficultyMap.guard_down(graph, node.id)
+	_guard_spent(content, rolled)
+
+
+func _guard_spent(content: Dictionary, rolled: Dictionary) -> void:
+	if not bool(content.get(DifficultyMap.GUARD_KEY, false)):
+		return
 	var spent := StringName(String(content.get(DifficultyMap.LINK_KEY, "")) + DifficultyMap.SPENT_SUFFIX)
 	if items != null and items.get_def(spent) != null:
 		(rolled["treasure"] as Array).append(spent)

@@ -403,7 +403,8 @@ func offer() -> Array[StringName]:
 		god_state.erase(NatureCyclePerk.SEED_OFFER)
 		god_state.erase(EarthHeavenPerk.SELECT_OFFER)
 		offer_qual = _next_is_qual()
-		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE)
+		var shun := P07EarthAvoid.exclude(self, false)     # P07-L1-01：本趟暂避，仅这一次发牌有效（没有本趟快照 = 空，原路）
+		offer_ids = _draw(_choices_for(offer_qual), [], offer_qual, _repick_mode() == REPICK_BASE, false, shun)
 	var out: Array[StringName] = []
 	for s in offer_ids:
 		out.append(StringName(s))
@@ -539,6 +540,21 @@ func skip() -> bool:
 	return true
 
 
+## P07-L1-16：这一次普通选牌拿的是角色牌（「留一手」等，由 [P07EncounterActions] 记账、发效果）—— 这一级照样算选过，
+## 不发通用牌。不是普通牌位（质变、初种、甄选、改信重选）、不欠选牌返回 false、不动
+func settle_outside() -> bool:
+	var cur := current_pick()
+	if cur.is_empty() or bool(cur.get("qual", false)) or bool(cur.get("seed", false)) or bool(cur.get("convert", false)):
+		return false
+	if offer().is_empty():
+		return false
+	_consume(false)
+	offer_ids.clear()
+	offer_qual = false
+	level_changed.emit()
+	return true
+
+
 ## 刷新：三张一起换一批（尽量不和这三张重样）。次数不够返回 false
 func reroll() -> bool:
 	if paused:
@@ -546,10 +562,11 @@ func reroll() -> bool:
 	var cards := offer()
 	if cards.is_empty() or rerolls_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
 		return false
+	var shun := P07EarthAvoid.exclude(self, true)     # P07-L1-01：同一状态再判一次，仅这一次重选有效
 	rerolls_used += 1
 	var avoid: Array[String] = offer_ids.duplicate()
 	var n := offer_ids.filter(func(oid: String) -> bool: return not rules().card(StringName(oid)).has("character")).size()
-	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE)
+	offer_ids = _draw(n if n > 0 else _choices_for(offer_qual), avoid, offer_qual, _repick_mode() == REPICK_BASE, false, shun)
 	level_changed.emit()
 	return true
 
@@ -700,8 +717,9 @@ func _requires_met(req: StringName) -> bool:
 
 ## 抽 [param n] 张不重样的（不抽 [param avoid] 里的；能出的不够就有几张给几张，避开的也拿来补）。
 ## [param qual] 质变位：奉的神有质变牌就只从它的质变牌里抽，否则当普通选牌（只出通用牌）。
-## 普通选牌奉神时通用牌 + 这位神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22）
-func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, filling: bool = false) -> Array[String]:
+## 普通选牌奉神时通用牌 + 这位神的基础牌一个池子，抽出来一张神的都没有就把最后一张换成神的（保底一张，作者 11-22）。
+## P07-L1-01：[param shun] 是仅这一次有效的排除项（本趟暂避），先从池里滤掉再按原权重抽；不写 [member removed]，不存档
+func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = false, filling: bool = false, shun: Array[String] = []) -> Array[String]:
 	var r := rules()
 	if god_only and not qual:
 		var got := _draw_god_bases(n, avoid)
@@ -717,7 +735,7 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	var gods: Array[String] = []
 	var role: Array[String] = []
 	for cid in r.card_ids():
-		if not eligible(cid) or r.is_qual(cid) != use_quals:
+		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)):
 			continue
 		if r.card(cid).has("character"):
 			if not generic_only and not god_only:

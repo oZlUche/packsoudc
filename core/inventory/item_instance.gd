@@ -185,6 +185,12 @@ const LOCKED_KEY := "locked"
 const STAKED_KEY := "staked"
 
 
+## P07-L1-19：借来的包（这一趟借的，凭这个标记认，不凭定义）；标记写在 [member state]，规则在 core/run/p07
+const LOAN_KEY := "p07_loan"
+
+
+func is_loan() -> bool:
+	return String(state.get(LOAN_KEY, "")) != ""
 ## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
 func is_issued() -> bool:
 	return String(state.get(ISSUED_KEY, "")) != ""

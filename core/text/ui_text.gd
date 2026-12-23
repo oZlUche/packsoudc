@@ -3053,6 +3053,7 @@ const TEXT := {
 	"act.ticket": {"zh": "券不能出售", "en": "Vouchers can't be sold"},
 	"act.issued": {"zh": "这一局配发的东西不能卖", "en": "Items issued for this run can't be sold"},
 	"act.commission": {"zh": "委托物不能出售", "en": "Commission items can't be sold"},
+	"act.loan": {"zh": "借来的包，不能这样处理", "en": "A loaned bag can't be handled this way"},     # P07-L1-19
 	"act.fav_no_bulk": {"zh": "收藏的不成批出售", "en": "Favorites aren't sold in bulk"},     # 265
 	"act.sell_same_fav": {"zh": "出售同类 · 已收藏", "en": "Sell all · Favorite"},     # 265 复测：收藏了的种类按钮上直接写原因，不写「×0 得 0 币」
 	"act.pinned": {"zh": "随身之物", "en": "Part of your kit"},     # 255：随身之物的按钮全灰，理由

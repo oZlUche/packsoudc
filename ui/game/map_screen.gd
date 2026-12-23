@@ -24,12 +24,15 @@ const LOG_HEIGHT := 220
 
 var _run: RunState = null
 var _view: MapView
+var _rush_layer: P07AndreusRushRunLayer = null     # P07-L1-08
 ## 150（作者定）：顶上的读数（倒计时、行动点、体力、货币、信仰……）都是能摆放的组件，按布局文件摆在地图那一块上
 var _hud_host: HudHost
 ## 150：调试台抽屉（139 那个），里面是「摆读数」
 var _drawer: DevDrawer = null
 ## 180：调试台里的「下局种子」
 var _next_seed: SpinBox = null
+## P07-L1-14：浮窗最近一次说的是哪个点
+var _tip_id := -1
 ## 抽屉离右缘的空（[method DevDrawer.dock] 的 margin）
 const DRAWER_MARGIN := 12.0
 var _hud_edit_btn: Button = null
@@ -101,6 +104,9 @@ func open(payload: Dictionary) -> void:
 	_adopt()
 	_init_caravan()
 	_init_station()
+	var failed: Dictionary = payload.get("probe_failed", {})
+	if not failed.is_empty() and probe_box() != null:
+		probe_box().failed(int(failed["target"]), int(failed["n"]))     # QA-Action-Ledger ten-write：探头没写成档、整局已退回
 	notice_layer().set_top(notice_top())     # 235：上一屏留下的告示卷（开局屏的「先挑出生点」）也让开日晷
 	if payload.get("depart", false):
 		AudioHub.play(&"depart")     # 作者 12-09：出征号角是这件事的声，不是按钮声 —— 新开一局进图时和入局转场 / 淡入一起起
@@ -985,6 +991,8 @@ func toggle_bag() -> void:
 			if _bag != null:
 				_close_bag()
 			flow.open_remote_entrust()
+	if panel != null and panel.has_method("enable_honor_preview") and flow.settings != null and flow.settings.honor_preview:
+		panel.call("enable_honor_preview")     # P07-L1-21：马库斯拖军功牌时预览落点变化（候选）
 
 
 ## 134（作者定）：地上双击 —— 背包开着就交给背包面板；没开就进包并打开背包（放不下只开背包、面板里提示）
@@ -1455,7 +1463,7 @@ func _adopt() -> void:
 	_refresh_hunter_marks()
 	_refresh_parcel_clue()
 	var ev := _run.events
-	ev.rewarded.connect(func(_n: MapNode, amount: int): _note("　进账 %d 币" % amount))
+	ev.rewarded.connect(func(n: MapNode, amount: int): _note("　进账 %d 币" % P07BattleReceipt.log_amount(_run, n, amount)))     # P07-L1-15：候选开着写钱包实收
 	ev.ticket_won.connect(func(_n: MapNode, id: StringName):     # 作者 11-28：券直接进券夹，看不见掉落就提示一句
 		_hud_host.notice(UiText.t("notice.ticket_won") % Names.of(_run.items.get_def(id)), false))
 	ev.revealed.connect(func(n: MapNode, type: StringName):
@@ -1634,7 +1642,48 @@ func _after_move() -> void:
 	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
+	_refresh_stay()     # P07-L1-16
+	_refresh_probe()     # P07-L1-18
 	_maybe_bet.call_deferred()
+
+
+## P07-L1-16：脱身后还站在固定战点上 =「已脱身 · 敌人仍在」+「再次挑战」；走开了、又等着开打了就收掉
+var _stay: P07EncounterActionsStay = null
+
+
+func _refresh_stay() -> void:
+	var here := P07EncounterActions.stay_node(_run) if _run != null else null
+	if here == null:
+		if _stay != null and is_instance_valid(_stay):
+			_stay.queue_free()
+		_stay = null
+		return
+	if _stay == null or not is_instance_valid(_stay):
+		_stay = P07EncounterActionsStay.new(flow)
+		add_child(_stay)
+
+
+## P07-L1-18：站在目标旁边、持探头 = 底部「探头」那块；每次刷新按现在的样子重建（付过、走开、目标打完就变或收掉）
+var _probe: P07AndreusTenProbe = null
+
+
+func _refresh_probe() -> void:
+	if _probe != null and is_instance_valid(_probe):
+		_probe.queue_free()
+	_probe = null
+	if _run != null and P07AndreusTenProbe.wanted(_run):
+		_probe = P07AndreusTenProbe.new(flow)
+		add_child(_probe)
+
+
+## P07-L1-18：地图上那块「探头」（测试看；没有 = null）
+func probe_box() -> P07AndreusTenProbe:
+	return _probe if _probe != null and is_instance_valid(_probe) and not _probe.is_queued_for_deletion() else null
+
+
+## P07-L1-16：地图上那块「已脱身」（测试看；没有 = null）
+func stay_box() -> P07EncounterActionsStay:
+	return _stay if _stay != null and is_instance_valid(_stay) and not _stay.is_queued_for_deletion() else null
 
 
 func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
@@ -1865,6 +1914,19 @@ func _update_tooltip(id: int) -> void:
 	if id < 0 or not _run.map.has_node(id):
 		_tip.release()     # 作者 2026-10-17：离开点，钉住的浮窗留着
 		return
+	if not _tip.is_pinned():
+		_tip_id = id     # 钉住的窗不被别的点换掉，它说的仍是原来那个点
+	var text := node_tip_text(id)
+	if text == "":
+		_tip.release()
+	else:
+		_tip.show_text(text, get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图（P07-L1-14：钉住后由 [P07EnemyWealthPin] 展开只读敌盘）
+
+
+## 浮窗那一整段（地上的东西、行动代价、猎手；节点浮窗开着时前面是这个点的模板文字，P07-L1-14 再接敌人身家一行）；没有可说的 = 空串
+func node_tip_text(id: int) -> String:
+	if _run == null or id < 0 or not _run.map.has_node(id):
+		return ""
 	var node := _run.map.get_node(id)
 	var stash := NodeTooltip.stash_text(_run, node)     # 反馈：每个点的地上悬停就能看，不受「节点浮窗」开关管
 	# 局内界面布局方案 §4.2：这一步（连走就是这一串）实际扣几倒计时、进去会受什么侵蚀、看得见的猎手够不够得着 ——
@@ -1911,17 +1973,25 @@ func _update_tooltip(id: int) -> void:
 	if hunt != "":
 		stash = hunt if stash == "" else stash + "\n" + hunt
 	if not flow.tooltips_enabled():
-		if stash == "":
-			_tip.release()
-		else:
-			_tip.show_text(stash, get_global_mouse_position(), null)
-		return
+		return stash
 	# 101 第 5 刀：浮窗文字里的样式码（`{c:hp}`）—— 169 起由悬浮窗按自己的底换成真颜色（浅纸暗字）
 	var text := NodeTooltip.text_for(_run, _run.chapter, node)
 	var intel := preload("res://ui/game/core_intel_preview.gd").describe(_run, node)
 	if intel != "":
 		text += "\n" + intel
-	_tip.show_text(text + ("\n" + stash if stash != "" else ""), get_global_mouse_position(), null)     # 作者 11-30：浮窗不再画对手棋盘缩略图
+	var wealth := wealth_line(id)     # P07-L1-14：敌人信息下、行动代价上一行金币（敌情隐藏时是空串，不留空行）
+	if wealth != "":
+		text += "\n" + wealth
+	return text + ("\n" + stash if stash != "" else "")
+
+
+## 浮窗最近一次说的是哪个点（-1 = 没有）
+func tip_id() -> int:
+	return _tip_id
+
+
+func hover_tip() -> HoverTip:
+	return _tip
 
 
 ## 作者 11-30：悬停的点要沿走过的路连走过去 → 那条路（[脚下, …, 终点]）加粗描边；隔壁、脚下、到不了、正在连走 = 空
@@ -1980,10 +2050,27 @@ func enemy_preview(id: int) -> String:
 		line += "　预计掉 %.1f 件，珍宝 %.0f%%" % [
 			DropResolver.expected_count(content, _run.drop_rule, ctx, flow.items, ntype == &"core", ntype == &"elite", NodeEvents.is_regular(ntype)),
 			DropResolver.treasure_chance(_run.drop_rule, ctx) * 100.0]
-	if _run.economy != null:
+	if _run.economy != null and wealth_on():     # P07-L1-14：旧摘要与浮窗同一份基础额
+		line += UiText.t("map.enemy_reward") % P07EnemyWealth.base_of(_run, _run.map.get_node(id))
+	elif _run.economy != null:
 		var depth: float = EnemyPlacer.depths_of(_run.map).get(id, 0.0)
 		line += UiText.t("map.enemy_reward") % _run.economy.battle_reward(int(content.get("strength", 0)), depth, _run.chapter.difficulty)
 	return line
+
+
+## P07-L1-14 敌人身家候选开着没有（同 P07 其他候选的开关）
+func wealth_on() -> bool:
+	return flow != null and flow.settings != null and flow.settings.p07_battle_coins
+
+
+## P07-L1-14：这个点的收益行（[P07EnemyWealth]，只读）；悬停、钉住、手柄聚焦都走 [method _update_tooltip] 这一处
+func enemy_wealth(id: int) -> Dictionary:
+	return P07EnemyWealth.of(_run, id, preview_path(id)) if wealth_on() and _run != null else {"state": P07EnemyWealth.HIDDEN}
+
+
+## 浮窗里那一行（金币图已换好）；隐藏或开关关着 = 空串
+func wealth_line(id: int) -> String:
+	return CoinLabel.inline_bbcode(P07EnemyWealth.lines(enemy_wealth(id)), PREVIEW_COIN_PX) if wealth_on() else ""
 
 
 ## 150：读数都在组件里；这里只叫宿主整体刷一遍（组件也各自订了信号），外加地图上撤离点的关闭标记
@@ -2165,6 +2252,8 @@ func _build() -> void:
 	_view = MapView.new()
 	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.add_child(_view)
+	_rush_layer = P07AndreusRushRunLayer.new(flow, _view)     # P07-L1-08：暗记的箭头与纸签，盖在路网上、读数层下
+	area.add_child(_rush_layer)
 	_hud_host = HudHost.new()
 	_hud_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud_host.arranged.connect(func():
@@ -2187,6 +2276,10 @@ func _build() -> void:
 	# 226 批二：地图底边那两行（「→ 节点名　倒计时 −N」、敌人摘要）删了 —— 墨路签写步数，节点的事在悬浮窗里
 	_tip = HoverTip.new()
 	add_child(_tip)
+	var wealth_pin := P07EnemyWealthPin.new()     # P07-L1-14：钉住的浮窗展开只读敌盘（候选开关关着什么都不做）
+	wealth_pin.name = "EnemyWealthPin"
+	wealth_pin.map = self
+	add_child(wealth_pin)
 	_build_parts()
 	_build_drawer()
 	if not flow.tutorial_ask.is_connected(show_tutorial_ask):
@@ -2471,6 +2564,41 @@ func show_level_pick() -> bool:
 		lv.picked.connect(func(_card: StringName) -> void:
 			if is_instance_valid(box):
 				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
+	var hunt := flow.hunt_run_offer()     # P07-L1-03：奉狩猎、见过第一档线索后，普通选牌附一块可跳过的「分标」试用
+	if hunt != "":
+		var hbox := P07HuntRunBox.new(flow, hunt)
+		panel.add_child(hbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(hbox):
+				hbox.queue_free(), CONNECT_ONE_SHOT)
+	var sun := flow.sun_run_offer()     # P07-L1-05：奉日神、见过昼夜线索（或开着偏好）后，普通选牌附一块可跳过的「借明」
+	if sun != "":
+		var sbox := P07SunRunBox.new(flow, sun)
+		panel.add_child(sbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(sbox):
+				sbox.queue_free(), CONNECT_ONE_SHOT)
+	var brute := flow.brute_delay_run_offer()     # P07-L1-10：奉蛮神、见过怒气线索后，普通选牌附一块可跳过的「压怒」
+	if brute != "":
+		var bbox := P07BruteDelayRunBox.new(flow, brute)
+		panel.add_child(bbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(bbox):
+				bbox.queue_free(), CONNECT_ONE_SHOT)
+	var graft := flow.nature_graft_run_offer()     # P07-L1-11：奉自然、见过治疗线索后，普通选牌附一块可跳过的「接枝」
+	if graft != "":
+		var gbox := P07NatureGraftRunBox.new(flow, graft)
+		panel.add_child(gbox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(gbox):
+				gbox.queue_free(), CONNECT_ONE_SHOT)
+	var yld := flow.skill_yield_run_offer()     # P07-L1-12：奉技巧、见过两件武器的连击线索后，普通选牌附一块可跳过的「让手」
+	if yld != "":
+		var ybox := P07SkillYieldRunBox.new(flow, yld)
+		panel.add_child(ybox)
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(ybox):
+				ybox.queue_free(), CONNECT_ONE_SHOT)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -2684,6 +2812,32 @@ func level_pick_open() -> bool:
 ## P07-1E：选牌框下那一块试用（没附 / 已经答了 = null）
 func earth_trial_box() -> EarthTrialBox:
 	return _level_pick.find_child("EarthTrial", true, false) as EarthTrialBox if _level_pick != null else null
+
+
+## P07-L1-03：选牌框下那一块「分标」试用（没附 / 已经答了 = null）
+func rush_layer() -> P07AndreusRushRunLayer:
+	return _rush_layer
+
+
+func hunt_run_box() -> P07HuntRunBox:
+	return _level_pick.find_child("HuntRun", true, false) as P07HuntRunBox if _level_pick != null else null
+## P07-L1-05：选牌框下那一块「借明」（没附 / 已经答了 = null）
+func brute_delay_run_box() -> P07BruteDelayRunBox:
+	return _level_pick.find_child("BruteDelayRun", true, false) as P07BruteDelayRunBox if _level_pick != null else null
+
+
+## P07-L1-11：选牌框下那一块「接枝」（没附 / 已经答了 = null）
+func nature_graft_run_box() -> P07NatureGraftRunBox:
+	return _level_pick.find_child("NatureGraftRun", true, false) as P07NatureGraftRunBox if _level_pick != null else null
+
+
+## P07-L1-12：选牌框下那一块「让手」（没附 / 已经答了 = null）
+func skill_yield_run_box() -> P07SkillYieldRunBox:
+	return _level_pick.find_child("SkillYieldRun", true, false) as P07SkillYieldRunBox if _level_pick != null else null
+
+
+func sun_run_box() -> P07SunRunBox:
+	return _level_pick.find_child("SunRun", true, false) as P07SunRunBox if _level_pick != null else null
 
 
 func level_pick_panel() -> LevelPickPanel:

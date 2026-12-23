@@ -269,7 +269,9 @@ static func block_tip(p_panel: CombatantPanel) -> String:
 
 static func block_tip_parts(p_panel: CombatantPanel) -> Dictionary:
 	var lines: Array[String] = []
-	for i in p_panel.block_layers.size():
+	if not p_panel.block_pick.is_empty():     # P07-L1-20：马库斯协防 —— 主盾、副盾折算、其他来源、生效
+		lines.append_array(P07MarcusGuardRun.lines(p_panel.block_pick, p_panel.item_names))
+	for i in (0 if not p_panel.block_pick.is_empty() else p_panel.block_layers.size()):
 		var l: Dictionary = p_panel.block_layers[i]
 		var who := UiText.t("battle.innate") if String(l["id"]) == "innate" else String(p_panel.item_names.get(int(l["uid"]), l["id"]))
 		lines.append("%s %d%s" % [who, int(l["value"]), UiText.t("battle.block_active") if i == 0 else UiText.t("battle.block_spare")])
@@ -1193,6 +1195,9 @@ func _build_footer() -> void:
 	add_child(_report)     # 不进排版，一直藏着
 
 
+## P07-L1-15：底栏右半（「继续」右边那一块，宿主摆战后的余额行；没有底栏 = null）
+func footer_right() -> Control:
+	return _footer.get_child(_footer.get_child_count() - 1) as Control if _footer != null and _footer.get_child_count() >= 2 else null
 ## QA-Earth-Facts（主 Codex 裁定 A 为主、B 兜底）：一块事实装进本侧的卷框 —— 宽到「继续」边上留 [constant FACTS_GAP]、
 ## 高到底栏高为止；超出只在本侧竖着卷，点击也只落在卷框里（不压时间轴和播放键）。没有事实整块藏着、不接输入
 func _frame_facts(half: Control, box: BattleFactsBox, left: bool) -> void:
