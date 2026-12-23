@@ -196,6 +196,8 @@ class _Narration:
 				elif effect == MagusMirror.EFFECT:
 					var source := _item(e.get_int(&"source_side"),e.get_int(&"weapon"),-1) if e.payload.has("weapon") else ""
 					_alone(i,e,source + " " + MagusMirror.message(e))
+				elif effect == String(ThunderFall.EFFECT):
+					_alone(i, e, ThunderFall.message(e, _item(e.side, e.get_int(&"target"), -1)))
 				elif effect == BattleEvent.EFFECT_CLOCK_VENT:
 					var vent_line: String = _clock_vent(e)
 					if vent_line != "":
