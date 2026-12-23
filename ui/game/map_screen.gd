@@ -1568,6 +1568,9 @@ func _adopt() -> void:
 	var lvm := _run.modules.get(LevelModule.ID) as LevelModule
 	if lvm != null:
 		lvm.leveled.connect(func(_lv: int): _maybe_level_pick.call_deferred())     # 372：在地图上升了级（走进更深一环）
+		lvm.still_returned.connect(func(cid: StringName):     # FACTION-05：静思的牌出不了，退回跳过
+			var bd := _run.buff_defs.get(cid, null) as RunBuffDef
+			_hud_host.notice(UiText.t("still.back") % (Names.of(bd) if bd != null else String(cid)), false))
 		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
 		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
 	var belt := _run.modules.get(BeltModule.ID) as BeltModule
