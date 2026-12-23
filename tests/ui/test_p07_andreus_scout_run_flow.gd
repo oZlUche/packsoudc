@@ -227,7 +227,7 @@ static func frame_prebattle(t: TestCase, root: Window) -> void:
 	t.check(pre.start_battle(), "开战")
 	flow.screen_changed.disconnect(grab)
 	var led := P07AndreusScoutRun.ledger(payload.get("result", null))
-	t.eq([led["ready"], led["used"], int(led["warded"])], [true, true, StatMath.from_float(11.0)], "这一场：开场挂上，第一下 11 全抵")
+	t.eq([led["ready"], led["used"], int(led["warded"])], [true, true, StatMath.from_float(14.0)], "这一场：开场挂上，第一下 14 全抵（整合后对手第一下由 11 变 14）")
 	L4._free(g)
 	Support.cleanup(PREFIX)
 
