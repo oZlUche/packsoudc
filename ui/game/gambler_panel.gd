@@ -222,7 +222,8 @@ func _refresh() -> void:
 	var raw := float(heart.get("raw", -1.0))
 	if most(kind) > 0:
 		if game != T.SEARCH:
-			_rows.add_row(UiText.t("bet.net"), UiText.t("bet.net_value") % int(heart.get("net", stake)))
+			var net := int(heart.get("net", stake))
+			_rows.add_row(UiText.t("bet.net"), UiText.t("bet.net_value") % (T.road_net(run, net) if game == T.ROAD else net))
 		elif _here != null:
 			_quote_row("bet.net_here", T.quote(run, _here, T.searched(_here), side, stake, raw))
 		else:
@@ -230,6 +231,8 @@ func _refresh() -> void:
 				_quote_row("bet.net_advanced" if q["advanced"] else "bet.net_plain", q)
 		_rows.add_row(UiText.t("bet.loss"), UiText.t("bet.loss_hearts" if kind == T.HEART else "bet.net_value") % stake)
 	var notes: Array[String] = []
+	if game == T.ROAD and most(kind) > 0:
+		notes.append(UiText.t("bet.road_note") % [T.Road.NEAR, T.Road.NEAR + 1])
 	if kind == T.HEART:
 		var more: Array[String] = []
 		if float(heart["lack"]) > 0.0:

@@ -246,6 +246,7 @@ const TEXT := {
 	"bet.fight": {"zh": "赌输赢", "en": "Win or Lose"},
 	"bet.road": {"zh": "赌赶路", "en": "Beat the Steps"},
 	"bet.road_what": {"zh": "在限定步数里走到指定的地方", "en": "Reach the marked place within the step limit"},
+	"bet.road_note": {"zh": "最短 %d 步以内的地方，猜中只赢一半；%d 步以上赢全额。", "en": "Places %d steps away or less pay half. %d or more pay in full."},
 	"bet.goal": {"zh": "目的地", "en": "Destination"},
 	"bet.goal_value": {"zh": "%s · 最短 %d 步", "en": "%s · %d steps at best"},
 	"bet.limit": {"zh": "步数上限", "en": "Step limit"},

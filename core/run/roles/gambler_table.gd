@@ -252,6 +252,11 @@ static func road(run: RunState) -> Dictionary:
 	return Road.offer(run, state(run))
 
 
+## 赌赶路这一手猜中净赚几金；[param net] = 不论远近时的净赚
+static func road_net(run: RunState, net: int) -> int:
+	return Road.net_for(int(road(run).get("steps", Road.FARTHEST)), net)
+
+
 ## 赶路这一手还剩几步；桌上不是赶路 = -1
 static func steps_left(run: RunState) -> int:
 	var h := hand(run)
@@ -329,7 +334,7 @@ static func place(run: RunState, game: String, side: String, stake: int, kind: S
 		return "bad_stake"
 	if game == ROAD:
 		var to := road(run)
-		h.merge({"target": int(to["id"]), "limit": int(to["limit"]), "origin": run.travel.current_id, "start": run.travel.distance})
+		h.merge({"target": int(to["id"]), "steps": int(to["steps"]), "limit": int(to["limit"]), "origin": run.travel.current_id, "start": run.travel.distance})
 		st["road_used"] = (st.get("road_used", []) as Array) + [int(to["id"])]
 	st["seq"] = int(st.get("seq", 0)) + 1
 	h["id"] = st["seq"]
@@ -381,7 +386,7 @@ static func on_moved(run: RunState, intent: MoveIntent, arrived: bool) -> void:
 	var status := Road.judge(run, h, intent, arrived)
 	if status != "":
 		h["status"] = status
-		h["net"] = _even_net(h)
+		h["net"] = Road.net_for(int(h["steps"]), _even_net(h))
 
 
 static func on_spent(run: RunState, delta: int, reason: StringName) -> void:

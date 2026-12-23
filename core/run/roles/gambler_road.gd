@@ -5,6 +5,8 @@ extends RefCounted
 ## 远近三档：`[最近, 最远, 抽中的权重, 限步比最短多几步]`
 const BANDS := [[2, 3, 40, 0], [4, 5, 40, 1], [6, 6, 20, 2]]
 const FARTHEST := 6
+## 最短几步以内算近处，猜中只赢一半
+const NEAR := 3
 
 
 ## 从 [param from] 一步步走（不算传送、不穿过没打掉的核心）到各点：`{id: [最短步数, 照最短走的行动点]}`
@@ -37,6 +39,12 @@ static func walks(run: RunState, from: int) -> Dictionary:
 
 static func _blocked(node: MapNode) -> bool:
 	return node.type == &"core" and not node.is_visited()
+
+
+## 猜中净赚：近处只有一半（向下取整，押了就至少 1 金）
+static func net_for(steps: int, net: int) -> int:
+	@warning_ignore("integer_division")
+	return maxi(mini(1, net), net / 2) if steps <= NEAR else net
 
 
 ## 剩下的倒计时够不够照最短的路走到

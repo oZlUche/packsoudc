@@ -78,11 +78,17 @@ static func run_targets(t: TestCase) -> void:
 		ok = ok and path.size() == steps
 		for i in path.size():
 			ok = ok and T.steps_left(rs) == int(kept["limit"]) - i and rs.travel.step_to(path[i])
-		ok = ok and String(T.hand(rs).get("status", "")) == T.WON and int(T.pay(rs)["back"]) == 10
+		ok = ok and String(T.hand(rs).get("status", "")) == T.WON and int(T.pay(rs)["back"]) == (7 if steps <= 3 else 10)     # 押 5 金：近处净赚 2，远处净赚 5
 		ok = ok and int(T.road(rs).get("id", -1)) != id
 		t.check(ok, "种子 %d：%s，走 %s" % [p_seed, kept, path])
 		_end(rs)
 	t.check(seen.keys().any(func(k: int) -> bool: return k <= 3) and seen.keys().any(func(k: int) -> bool: return k >= 4), "近的远的都抽到过：%s" % seen)
+
+
+static func run_near_half(t: TestCase) -> void:
+	t.begin("赌赶路 · 近处净赚一半、向下取整、至少 1 金；中、远处全额")
+	for row in [[2, 20, 10], [3, 17, 8], [3, 1, 1], [3, 0, 0], [4, 20, 20], [6, 17, 17]]:
+		t.eq(Road.net_for(row[0], row[1]), row[2], "%d 步、净赚 %d" % [row[0], row[1]])
 
 
 static func run_steps(t: TestCase) -> void:
@@ -167,6 +173,9 @@ static func run_hearts(t: TestCase) -> void:
 	t.eq(rs.vitality.current, 2, "败仗先扣 1 点")
 	T.pay(rs)
 	t.eq([rs.vitality.current, int(T.result(rs)["hearts"]), rs.is_over()], [1, 1, false], "再扣押出的，留 1 点，没把人押死")
+	T.state(rs)["hand"] = {"id": 99, "game": T.FIGHT, "side": T.WIN, "stake": 2, "kind": T.HEART, "raw": 10.0, "status": T.LOST}
+	T.pay(rs)
+	t.eq([rs.vitality.current, int(T.result(rs).get("hearts", -1))], [1, 0], "途中已经掉到 1 点：猜错不再失去")
 	rs.vitality.current = 4
 	var money := rs.wallet.balance
 	flow.place_bet(T.FIGHT, T.LOSE, 1, T.HEART)
@@ -218,7 +227,7 @@ static func run_trip(t: TestCase) -> void:
 	var flow := Old._start(c, 0, 3)
 	var rs := flow.run
 	var road := T.road(rs).duplicate()
-	var worth := int(T.heart_quote(rs, 1)["net"])
+	var worth := T.road_net(rs, int(T.heart_quote(rs, 1)["net"]))
 	t.eq(flow.place_bet(T.ROAD, T.GO, 1, T.HEART), "", "押 1 点体力赶路")
 	var path := _path(rs, int(road["id"]))
 	t.check(flow.step_to(path[0]), "走第一步")
