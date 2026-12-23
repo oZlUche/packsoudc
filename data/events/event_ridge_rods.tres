@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_5x2ct"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_75sr2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_ltkqm"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_xb85p"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_m58gf"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_n1nw6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="7_q7jki"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_fa2af"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="9_1y07r"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_cga6n"]
+
+[sub_resource type="Resource" id="Resource_n15w4"]
+script = ExtResource("3_ltkqm")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_dscov"]
+script = ExtResource("4_xb85p")
+pool = &"metal_salvage"
+count = 2
+
+[sub_resource type="Resource" id="Resource_jnkik"]
+script = ExtResource("5_m58gf")
+text = "杆子插得很深，你拔得满手是锈。"
+texts = {
+"en": "They were driven in deep, and your palms come away red with rust."
+}
+
+[sub_resource type="Resource" id="Resource_ysdgb"]
+script = ExtResource("1_5x2ct")
+label = "拔两根下来（倒计时 −{pass_time_actions}，金属材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Pull up two of them (Countdown −{pass_time_actions}, metal material ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_75sr2")]([SubResource("Resource_n15w4"), SubResource("Resource_dscov"), SubResource("Resource_jnkik")])
+
+[sub_resource type="Resource" id="Resource_reamf"]
+script = ExtResource("7_q7jki")
+item = &"iron_ore"
+
+[sub_resource type="Resource" id="Resource_qet6o"]
+script = ExtResource("3_ltkqm")
+
+[sub_resource type="Resource" id="Resource_m00bl"]
+script = ExtResource("8_fa2af")
+item = &"struck_timber"
+
+[sub_resource type="Resource" id="Resource_2bbr0"]
+script = ExtResource("5_m58gf")
+text = "雷很快就来了，顺着铁劈进旁边的枯树。你从树心里撬下一块还发烫的木头。"
+texts = {
+"en": "The lightning soon comes, running down the iron and into the dead tree beside it. You pry a piece of wood, still hot, from its heart."
+}
+
+[sub_resource type="Resource" id="Resource_7wk53"]
+script = ExtResource("9_1y07r")
+item = &"iron_ore"
+takeable = true
+
+[sub_resource type="Resource" id="Resource_i24ao"]
+script = ExtResource("1_5x2ct")
+label = "把自己的铁插上去，等一会儿（倒计时 −{pass_time_actions}，{item:iron_ore}换{item:struck_timber}）"
+labels = {
+"en": "Set your own iron up there and wait (Countdown −{pass_time_actions}, {item:iron_ore} for {item:struck_timber})"
+}
+requires = Array[ExtResource("6_n1nw6")]([SubResource("Resource_7wk53")])
+outcomes = Array[ExtResource("2_75sr2")]([SubResource("Resource_reamf"), SubResource("Resource_qet6o"), SubResource("Resource_m00bl"), SubResource("Resource_2bbr0")])
+
+[sub_resource type="Resource" id="Resource_xtmu0"]
+script = ExtResource("1_5x2ct")
+label = "从下面快步走过去"
+labels = {
+"en": "Hurry past below them"
+}
+
+[resource]
+script = ExtResource("10_cga6n")
+id = &"event_ridge_rods"
+title = "一排铁杆"
+titles = {
+"en": "A Row of Iron Rods"
+}
+text = "山脊上插着一排铁杆，杆头全都熔成了圆的。最末一根还是尖的。"
+texts = {
+"en": "A row of iron rods stands along the ridge. Every tip has melted round. Only the last one is still sharp."
+}
+options = Array[ExtResource("1_5x2ct")]([SubResource("Resource_ysdgb"), SubResource("Resource_i24ao"), SubResource("Resource_xtmu0")])

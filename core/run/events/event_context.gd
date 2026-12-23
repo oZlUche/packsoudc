@@ -107,10 +107,10 @@ func count_item(id: StringName, where: int = 2, tag: StringName = &"", takeable_
 	return n
 
 
-## MAP03-E：[param all_tags] 里的标签这件全带（空 = 不限）
+## MAP03-E：[param all_tags] 里的标签这件全带（空 = 不限）。材质也算（MAP05-F：「素材」+「木」= 木材料，[method ItemDef.has_tag]）
 static func has_tags(def: ItemDef, all_tags: Array) -> bool:
 	for t in all_tags:
-		if not def.tags.has(StringName(t)):
+		if not def.has_tag(StringName(t)):
 			return false
 	return true
 
