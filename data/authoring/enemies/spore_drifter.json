@@ -1,0 +1,32 @@
+{
+  "id": "spore_drifter",
+  "display_name": "孢子飘囊",
+  "display_names": {
+    "en": "Spore Drifter"
+  },
+  "strength": 1,
+  "schools": [
+    "poison"
+  ],
+  "base_stats": {
+    "max_hp": 150
+  },
+  "signature": [
+    "spore_sac"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    3,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "signature_only": true
+}

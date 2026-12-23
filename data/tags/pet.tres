@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TagDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/tag_def.gd" id="1_70w5x"]
+
+[resource]
+script = ExtResource("1_70w5x")
+id = &"pet"
+display_name = "宠物"
+display_names = {
+"en": "Pet"
+}
+description = "会自己行动的幼崽，只从对应的野兽那里得来。两只摆进彼此的伙伴格就会配合。"
+descriptions = {
+"en": "Cubs that act on their own, found only on the beast they belong to. Two of them work together when each sits in the other's partner cell."
+}
+tip = false
+category = "kind"

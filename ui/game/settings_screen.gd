@@ -10,10 +10,26 @@ var _auto_close_btn: Button = null
 var _tooltip_btn: Button = null
 var _p06_btn: Button = null     # P06-1 托付试验开关（开发区）
 var _pace_btn: Button = null
+## 开发区里大地六项的签（字段名见 [constant GameSettings.EARTH_SWITCHES]）；标「下一趟起」的出发时定
+const EARTH_NAMES := {
+	&"earth_free_trial": "大地 · 万神院免费试摆",
+	&"earth_battle_facts": "大地 · 战后写守护给了谁",
+	&"earth_share": "大地 · 选牌试用分担防护（下一趟起）",
+	&"earth_convert_preview": "大地 · 神坛改信预览",
+	&"earth_drag_preview": "大地 · 背包拖盾预览（下一趟起）",
+	&"earth_pack_layout": "大地 · 质变选牌用背包试摆（下一趟起）",
+}
+## 一线（P07-L1）候选的开关（[member GameSettings.P07_SWITCHES]）
+const P07_NAMES := {
+	&"p07_faith_runs": "一线 · 诸神线索与试用（下一趟起）",
+	&"p07_battle_coins": "一线 · 敌人身家与战后实收（实收下一趟起）",
+	&"p07_encounter": "一线 · 战前行动与偷取（下一趟起）",
+}
 var _earth_trial_btn: Button = null
 var _bags_btn: Button = null
 var _guard_btn: Button = null     # P07-L1-20
 var _honor_btn: Button = null     # P07-L1-21
+var _earth_btns: Dictionary = {}     # 大地六项各自的签：字段名 → 键
 var _unlock_all_btn: Button = null
 ## 标题牌：告示卷排在它下面（[method notice_top]）
 var _plate: Control = null
@@ -134,7 +150,7 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_debug_btn)
 		_pace_btn = StoneChip.toggle("信力记录", _flip.bind(&"faith_pace_shown"))     # 301：结算页左下角那一行
 		dev.add_child(_pace_btn)
-		_earth_trial_btn = StoneChip.toggle("大地试摆入口", _flip.bind(&"earth_trial"))     # P07-0 试验开关：万神院页给「免费试摆」
+		_earth_trial_btn = StoneChip.toggle("大地试验：六项一起", _flip.bind(&"earth_trial"))
 		dev.add_child(_earth_trial_btn)
 		_bags_btn = StoneChip.toggle("每趟借包", _flip.bind(&"expedition_bags"))     # P07-L1-19 候选开关
 		dev.add_child(_bags_btn)
@@ -142,6 +158,12 @@ func open(_payload: Dictionary) -> void:
 		dev.add_child(_guard_btn)
 		_honor_btn = StoneChip.toggle("军功换位预览", _flip.bind(&"honor_preview"))     # P07-L1-21 候选开关：马库斯拖军功牌时预览落点变化
 		dev.add_child(_honor_btn)
+		for key in EARTH_NAMES:
+			_earth_btns[key] = StoneChip.toggle(EARTH_NAMES[key], _flip.bind(key))
+			dev.add_child(_earth_btns[key])
+		for key in P07_NAMES:
+			_earth_btns[key] = StoneChip.toggle(P07_NAMES[key], _flip.bind(key))     # 一线候选：各拨各的，不跟大地六项
+			dev.add_child(_earth_btns[key])
 		dev.add_child(_wrapped("节点浮窗按章节开放（第二章才开），这里能强制打开先看效果。", 12, UiPalette.DIM, 500))
 		_tooltip_btn = StoneChip.toggle("节点浮窗预览", _flip.bind(&"node_tooltips_preview"))
 		dev.add_child(_tooltip_btn)
@@ -437,6 +459,8 @@ func _refresh() -> void:
 			_guard_btn.set_pressed_no_signal(flow.settings.marcus_guard)
 		if _honor_btn != null:
 			_honor_btn.set_pressed_no_signal(flow.settings.honor_preview)
+			for key in _earth_btns:
+				(_earth_btns[key] as Button).set_pressed_no_signal(bool(flow.settings.get(key)))
 		_debug_btn.text = "调试模式：%s" % ("开" if flow.settings.debug_mode else "关")
 	if _pace_btn != null:
 		_pace_btn.set_pressed_no_signal(flow.settings.faith_pace_shown)

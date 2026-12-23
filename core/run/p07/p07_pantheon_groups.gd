@@ -64,7 +64,7 @@ static func tx(key: String) -> String:
 
 ## 万神院给不给目录：同 [method P07PantheonPlay.open]，算上 A2 加的项
 static func open(flow: GameFlow) -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial and not all_rows(flow).is_empty()
+	return flow != null and flow.settings != null and flow.settings.p07_faith_runs and not all_rows(flow).is_empty()
 
 
 ## 目录里所有能演练的行：L1-06 五项（[method P07PantheonPlay.rows]，原样）+ A2 加的项。资格现读

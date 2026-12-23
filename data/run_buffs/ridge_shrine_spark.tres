@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_7u4b7"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bhs06"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_rwa2n"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_nwl1u"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_q6qkg"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_amfy4"]
+[ext_resource type="Script" path="res://core/battle/effects/modify_damage.gd" id="7_7pwh2"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="8_k7v15"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="9_x67sp"]
+
+[sub_resource type="Resource" id="Resource_m0him"]
+script = ExtResource("4_nwl1u")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_nrc40"]
+script = ExtResource("7_7pwh2")
+percent = 25
+
+[sub_resource type="Resource" id="Resource_x4nj2"]
+script = ExtResource("8_k7v15")
+direction = 1
+damage_type = &"lightning"
+
+[sub_resource type="Resource" id="Resource_t3r63"]
+script = ExtResource("3_rwa2n")
+trigger = SubResource("Resource_x4nj2")
+cadence = SubResource("Resource_m0him")
+effects = Array[ExtResource("6_amfy4")]([SubResource("Resource_nrc40")])
+
+[resource]
+script = ExtResource("9_x67sp")
+id = &"ridge_shrine_spark"
+display_name = "神龛借雷"
+display_names = {
+"en": "Borrowed Thunder"
+}
+description = "本局造成的【雷电】伤害 {modify_damage_percent|signed}%"
+descriptions = {
+"en": "Lightning damage dealt {modify_damage_percent|signed}% for this run"
+}
+rules = Array[ExtResource("3_rwa2n")]([SubResource("Resource_t3r63")])

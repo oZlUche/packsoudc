@@ -56,7 +56,7 @@ static func _stock(f: GameFlow, mode: String) -> void:
 
 static func run_same_save_and_reload(t: TestCase) -> void:
 	t.begin("P05-7 B9 · 全尘 / 全真料 / 混料：同一份确认只成交一次（同会话再交、成功后没看提示就退出再读档都不动）；重新报价主动确认，同价再做一次")
-	var c := P00._content()
+	var c := P00._route_content()
 	var sword := SmithRecipeDef.find(SmithRecipeDef.load_all(), SWORD)
 	for mode in [StandardCraft.MODE_DUST, StandardCraft.MODE_REAL, StandardCraft.MODE_MIXED]:
 		var prefix := "p05_b9_%s" % mode
@@ -102,7 +102,7 @@ static func run_same_save_and_reload(t: TestCase) -> void:
 
 static func run_qa_sample(t: TestCase) -> void:
 	t.begin("P05-7 B9 · 检验线原样例：魔法杖全尘（金尘各 1000、法杖术 1）第一次 970/980；新进程重交原确认仍 970/980、一次一件；重新报价确认才到 940/960、两次两件")
-	var c := P00._content()
+	var c := P00._route_content()
 	var prefix := "p05_b9_qa"
 	ItemInstance.reset_uid_counter()
 	var f := _flow(c, prefix, false)
@@ -126,7 +126,7 @@ static func run_qa_sample(t: TestCase) -> void:
 
 static func run_same_price_other_recipe(t: TestCase) -> void:
 	t.begin("P05-7 B9 · 同价异方：另一张配方的报价除配方外处处相同（同产物、同料、同工钱、同尘），也借不来；各自报价各自成交")
-	var c := P00._content()
+	var c := P00._route_content()
 	var keep := StandardCraft.rules()
 	var rr := keep.duplicate(true)
 	var sword := SmithRecipeDef.find(SmithRecipeDef.load_all(), SWORD)
@@ -160,7 +160,7 @@ static func run_same_price_other_recipe(t: TestCase) -> void:
 
 static func run_switch_and_rebuild(t: TestCase) -> void:
 	t.begin("P05-7 B9 · 换档：档 1 的报价在档 2、1→2→1、档 1 删掉同槽重建后都过期，零变化、磁盘不动；重新报价照常")
-	var c := P00._content()
+	var c := P00._route_content()
 	var slots := SaveSlots.new("user://test_p05_b9_slots")
 	for n in range(1, SaveSlots.COUNT + 1):
 		slots.remove(n)
@@ -202,7 +202,7 @@ static func run_switch_and_rebuild(t: TestCase) -> void:
 
 static func run_failed_save_retry(t: TestCase) -> void:
 	t.begin("P05-7 B9 · 写盘失败：全部回到旧态、报价不变；条件没变用同一份报价重试做成一次；之后再交同一份不成交")
-	var c := P00._content()
+	var c := P00._route_content()
 	var prefix := "p05_b9_fail"
 	ItemInstance.reset_uid_counter()
 	var f := _flow(c, prefix, false)
@@ -229,7 +229,7 @@ static func run_failed_save_retry(t: TestCase) -> void:
 
 static func run_empty_quote(t: TestCase) -> void:
 	t.begin("P05-7 B9 · 空报价不授权：做得了也不成交（报价已刷新），做不了照样给原因；都什么也不动")
-	var c := P00._content()
+	var c := P00._route_content()
 	var prefix := "p05_b9_empty"
 	ItemInstance.reset_uid_counter()
 	var f := _flow(c, prefix, false)

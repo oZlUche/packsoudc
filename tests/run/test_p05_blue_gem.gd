@@ -117,7 +117,7 @@ static func run_rejects(t: TestCase) -> void:
 
 static func run_quote_changed(t: TestCase) -> void:
 	t.begin("蓝档（二）· 报价后换料、锁料：旧报价提交原子拒绝，资金、尘、物品、制作次数都不变；刷新后的报价照常能做")
-	var c := P00._content()
+	var c := P00._route_content()
 	var items := c.items
 	var rec := C._recipe(MAGE)
 	var f := S.flow(c, SLOT, 0.0)
@@ -212,7 +212,7 @@ static func _picked(m: MetaState, p: Dictionary) -> Array[ItemInstance]:
 
 static func run_mage_route(t: TestCase) -> void:
 	t.begin("蓝档（二）· 法师杖实走：种子 63 搜到 → 战败解锁 → 重载 → 混料（2 颗真宝石 + 尘补银锭木棍）、全真料各一次 → 扣料、成品、存读、卖炼价差、带着再出发")
-	var c := P00._content()
+	var c := P00._route_content()
 	var g := _walk(t, c, int(SEEDS["mage_staff"]), &"mage_staff")
 	if g == null:
 		S.cleanup(SLOT)
@@ -300,7 +300,7 @@ static func run_mage_route(t: TestCase) -> void:
 
 static func run_plate_bloodletter(t: TestCase) -> void:
 	t.begin("蓝档（二）· 板甲、放血刀实走：搜到 → 战败解锁 → 重载 → 全真料有效制作入仓（放血刀石头格用实物）；放血刀另做一把混料（石头格尘补）")
-	var c := P00._content()
+	var c := P00._route_content()
 	for def_id in [&"plate_cuirass", &"bloodletter"]:
 		var g := _walk(t, c, int(SEEDS[String(def_id)]), def_id)
 		if g == null:

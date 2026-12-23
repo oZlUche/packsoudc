@@ -677,7 +677,9 @@ func pending_battle_node() -> MapNode:
 
 ## 等着开打的对手的战斗单位（战前准备屏的读数；和真打出来的是同一份编译；只读预览编号，不占正式物品编号）
 func pending_battle_spec() -> CombatantSpec:
-	return EnemyKit.spec_of(pending_battle.get("content", {}), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
+	var spec := EnemyKit.spec_of(pending_battle.get("content", {}), enemies, pool, items, true) if not pending_battle.is_empty() else null     # QA-Enemy-Preview-UID r2：读数用只读预览
+	ColossusWeigh.weigh(spec, hooks.load_level())     # MAP04-C：战前读数按此刻负重称，和开战那一下同一个函数
+	return spec
 
 
 ## 等着开打的对手的棋盘（战前准备屏画它；每次现建，只读预览编号，不交给战斗）
@@ -965,6 +967,7 @@ var fight_node: MapNode = null
 
 func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, loss_cost: int = LOSS_DEFAULT, from_node: bool = false) -> bool:
 	var enemy := EnemyKit.spec_of(content, enemies, pool, items) if not content.is_empty() else null
+	ColossusWeigh.weigh(enemy, hooks.load_level())     # MAP04-C：开战那一刻称包
 	if enemy == null or not hooks.has(&"player_spec"):
 		return false     # 没有敌人（这一章没有敌人池）或没有玩家：点空着，当走过
 	var me: CombatantSpec = hooks.battle_player_spec()

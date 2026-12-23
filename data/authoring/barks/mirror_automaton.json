@@ -1,0 +1,75 @@
+{
+  "id": "mirror_automaton",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嗡。镜面转正。",
+      "texts": {
+        "en": "Tching. Mirror squared."
+      }
+    },
+    {
+      "key": "status",
+      "text": "噗。镜面蒙了一层。",
+      "texts": {
+        "en": "Fzz. The mirror clouds."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "滋。铜镜发红。",
+      "texts": {
+        "en": "Hum. The mirror glows red."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "铛！镜面嗡嗡作响。",
+      "texts": {
+        "en": "Clang! The mirror rings."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐。护框掉了一角。",
+      "texts": {
+        "en": "Clank. A corner of the frame falls."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔。镜上多了道裂纹。",
+      "texts": {
+        "en": "Crk. A crack in the mirror."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔啦……咔啦……",
+      "texts": {
+        "en": "Crackle... crackle..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嗡——光晃了过来。",
+      "texts": {
+        "en": "Tching. The glare swings over."
+      }
+    },
+    {
+      "key": "win",
+      "text": "嗒。镜面合拢。",
+      "texts": {
+        "en": "Tock. The mirror folds shut."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "哗啦。碎了一地。",
+      "texts": {
+        "en": "Crash. Shards everywhere."
+      }
+    }
+  ]
+}

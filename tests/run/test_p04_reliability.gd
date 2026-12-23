@@ -75,7 +75,7 @@ static func _extract(f: GameFlow) -> void:
 
 static func run_run_save_failure(t: TestCase) -> void:
 	t.begin("P04-5 · A12 ① 搜到盾、留空确认后存档退出时局内档写失败 → 重启：完全未提交或完整一次；重搜同一面、不重掷；修复后再存成功")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var route := Loop.find_route(c, kit, SEED, SEED + 1)
 	if route.is_empty():
@@ -154,7 +154,7 @@ static func run_run_save_failure(t: TestCase) -> void:
 
 static func run_settle_failure(t: TestCase) -> void:
 	t.begin("P04-5 · A12 ② 撤离结算时局外档写失败：同会话重试 / 直接重启，两条都只入库一次、资金只记一次、不重结算")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var route := Loop.find_route(c, kit, SEED, SEED + 1)
 	if route.is_empty():
@@ -213,7 +213,7 @@ static func run_settle_failure(t: TestCase) -> void:
 
 static func run_demo_failure(t: TestCase) -> void:
 	t.begin("P04-5 · A12 ③ 「试试留空」演示完成时局外档写失败：提示照出、磁盘上未记；重启后还会再邀请一次；没有实物或收益漏出；修复后记一次")
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var kit := NodeScreens._kit(c)
 	var f := Support.flow(c, PREFIX)
 	f.event_defs = c.events

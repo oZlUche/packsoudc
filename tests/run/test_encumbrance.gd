@@ -73,9 +73,9 @@ static func run_weights(t: TestCase) -> void:
 	var zero := 0
 	for id in c.items.ids():
 		var def := c.items.get_def(StringName(id))
-		if not def.is_bag and ItemWeight.of(def) <= 0:
+		if not def.is_bag and def.haul.is_empty() and ItemWeight.of(def) <= 0:
 			zero += 1
-	t.eq(zero, 0, "库里除了包没有零重的道具")
+	t.eq(zero, 0, "库里除了包和搬货器具（BAG-HAUL-01 肩带）没有零重的道具")
 
 
 static func run_capacities(t: TestCase) -> void:

@@ -93,12 +93,16 @@ carry_rule = &"standard"
 encumbrance_rules = &"standard"
 node_rules = &"standard"
 chapter_events = {
-"event": {}
+"event": {
+"event_ridge_cornice": 1,
+"event_ridge_shrine": 1
+}
 }
 economy_rules = &"standard"
 order = 5
 requires_unlock = &"prologue2_done"
 main_role = &"stage"
+main_successor = &"sunken_mine"
 boss_ticket = &"ticket_elite"
 rules = Array[String](["那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。", "雷云从山脚一层层往上升。半山有一处免费的撤离点，过了它往上只剩山顶下面那处要付钱的。", "山上多是野兽和雷电化成的东西，山顶那位会劈人身上的金属。"])
 departure_event = &"briefing_legion"

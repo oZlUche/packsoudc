@@ -45,6 +45,11 @@ var _ground_line: Label
 ## 472：顶端栏「本局回放」
 var _replays_btn: IconButton
 var _skills_box: HBoxContainer
+## ROLE-ACTIONS-01：顶栏「角色操作」一格（改星、换命、星路、传动、拆分、取货），默认显示；没按钮的角色这格不占位置
+var _role_box: HBoxContainer
+## 星路菜单里的几行：[文字, 回调]；整句的进度写在 [member _guide_tip]（星路键的悬浮窗）
+var _guide_rows: Array = []
+var _guide_tip: String = ""
 ## 166：序章开头的静态教程（开着时盖在最上面）
 var _coach: CoachOverlay = null
 ## 150 补 1：这一屏交给读数层摆的部件（id → 控件）；没被组件领走的（调试模式关着时的日志）挂在藏着的架子上，照样在
@@ -793,6 +798,8 @@ func _open_confirm(node: MapNode) -> void:
 	ledger.add_row(UiText.t("map.row_carried"), UiText.tn("map.row_items", carried) % [carried, carried_value, ""])
 	if GamblerPanel.at_risk(_run) > 0:
 		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("map.row_coin_value") % GamblerPanel.at_risk(_run), UiPalette.HP)
+	if GamblerPanel.hearts_at_risk(_run) > 0:
+		ledger.add_row(UiText.t("bet.row_forfeit"), UiText.t("bet.loss_hearts") % GamblerPanel.hearts_at_risk(_run), UiPalette.HP)
 	if not close.is_empty():
 		var given := (close.delivered as Array).size()
 		if given > 0:
@@ -1546,7 +1553,7 @@ func _after_move() -> void:
 	if _run.character_id == &"astrologer":
 		if _has_guide() and _map_available() and GuideRoute.on_map(_run) and not flow.save():
 			_say("路线尚未保存，请重试保存")
-		_refresh_skills()
+	_refresh_skills()     # ROLE-ACTIONS-01：取货额度、星路进度跟着每一步变（原来只有占星师跟着刷）
 	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
@@ -1968,7 +1975,7 @@ func enemy_preview(id: int) -> String:
 
 ## P07-L1-14 敌人身家候选开着没有（同 P07 其他候选的开关）
 func wealth_on() -> bool:
-	return flow != null and flow.settings != null and flow.settings.earth_trial
+	return flow != null and flow.settings != null and flow.settings.p07_battle_coins
 
 
 ## P07-L1-14：这个点的收益行（[P07EnemyWealth]，只读）；悬停、钉住、手柄聚焦都走 [method _update_tooltip] 这一处
@@ -1987,6 +1994,7 @@ func _refresh_hud() -> void:
 		return
 	_refresh_countdown()
 	_hud_host.refresh()
+	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
 
@@ -2008,39 +2016,76 @@ func _countdown_closed(node: MapNode) -> bool:
 
 
 
+## ROLE-ACTIONS-01：角色专属操作搬出「技能」格（那一格随旧主动技能默认藏着）。栏里只放短按钮，整句的进度、回收提示写在按钮悬浮窗里
+func _refresh_role_actions() -> void:
+	if _role_box == null or _run == null:
+		return
+	UiTheme.clear_children(_role_box)
+	if _run.map == null:
+		return
+	if _run.character_id == &"brutus":
+		var light := RoleRules.rank(_run, "light") > 0
+		var home := RoleRules.rank(_run, "home") > 0
+		var tip := ""
+		if light or home:
+			tip = preload("res://core/run/brutus_refund.gd").hint(_run.map.layout_meta.get("brutus_refund", {}), light, home)
+		var can_haul := not _haul_mode().is_empty()
+		if can_haul or not tip.is_empty():
+			_role_button(UiText.t("role.haul"), _haul_menu, tip).disabled = not can_haul
+	elif _run.character_id == &"astrologer":
+		_guide_controls()
+		var star := UiText.t("role.star_free") if RoleRules.route_free(_run) else UiText.t("role.star") % RoleRules.stars(_run)
+		_role_button(star, _role_menu, RoleRules.sequence_hint(_run))
+		if RoleRules.rank(_run, "swap") > 0:
+			_role_button(UiText.t("role.swap"), _swap_menu, "")
+		if _has_guide() and not _run.travel.is_holding():
+			_role_button(UiText.t("role.route"), _route_menu, _guide_tip).disabled = _guide_rows.is_empty()
+	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
+		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
+	elif _run.character_id == &"scavenger":
+		_role_button(UiText.t("role.salvage"), _role_menu, "")
+
+
+func _role_button(text: String, handler: Callable, tip: String) -> Button:
+	var b := _button(text, handler, 14, UiPalette.Tier.MINOR)     # 顶栏里的短键：最小一档，不比读数抢眼
+	b.tooltip_text = tip
+	_role_box.add_child(b)
+	return b
+
+
+## 星路：归航、征途（和撤离前整理）合成一颗键，点开再选，费用写在每一行上
+func _route_menu() -> void:
+	if not _map_available() or not _has_guide():
+		return
+	_guide_controls()
+	_confirm = _shade(0.7, true)
+	var panel := _modal_panel(UiText.t("role.route_title"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(8)
+	panel.content.add_child(col)
+	if not _guide_tip.is_empty():
+		col.add_child(_wrapped(_guide_tip, 14, UiPalette.DIM, 430))
+	for row in _guide_rows:
+		col.add_child(_button(String(row[0]), _route_pick.bind(row[1]), 14))
+	if _guide_rows.is_empty():
+		col.add_child(_label(UiText.t("role.route_none"), 14, UiPalette.DIM))
+	col.add_child(_button(UiText.t("role.cancel"), cancel_extract, 14))
+
+
+func _route_pick(action: Callable) -> void:
+	if _confirm == null:
+		return
+	cancel_extract()
+	action.call()
+
+
 ## 局内技能（082）：一个主动技能一颗按钮，能用的亮着；被动的不占按钮。
 ## 166（作者定）：顶端栏右槽里的图标按钮（`icon_skill_<id>.png`，缺图写技能名），右下角标剩几次；状态写在悬浮窗里
 func _refresh_skills() -> void:
+	_refresh_role_actions()
 	if _skills_box == null or _run == null:
 		return
 	UiTheme.clear_children(_skills_box)
-	if _run.character_id == &"brutus" and _run.map != null:
-		if not _haul_mode().is_empty():
-			_skills_box.add_child(_button("取货", _haul_menu, 14))
-		var light := RoleRules.rank(_run, "light") > 0
-		var home := RoleRules.rank(_run, "home") > 0
-		if light or home:
-			var status := Label.new()
-			status.text = preload("res://core/run/brutus_refund.gd").hint(_run.map.layout_meta.get("brutus_refund", {}), light, home)
-			status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			status.custom_minimum_size.x = 150
-			_skills_box.add_child(status)
-	if _run.character_id == &"astrologer":
-		_guide_controls()
-		var hint := RoleRules.sequence_hint(_run)
-		if not hint.is_empty():
-			var progress := Label.new()
-			progress.text = hint
-			progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			progress.custom_minimum_size.x = 150
-			_skills_box.add_child(progress)
-		_skills_box.add_child(_button("改星 · 择路免费" if RoleRules.route_free(_run) else "改星 ×%d" % RoleRules.stars(_run), _role_menu, 14))
-		if RoleRules.rank(_run, "swap") > 0:
-			_skills_box.add_child(_button("换命", _swap_menu, 14))
-	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
-		_skills_box.add_child(_button("传动预览", func() -> void: _note(RoleRules.train_hint(_run)), 14))
-	elif _run.character_id == &"scavenger":
-		_skills_box.add_child(_button("拆分", _role_menu, 14))
 	if _run.skills == null:
 		return
 	for s in _run.skills.active_skills():
@@ -2188,6 +2233,8 @@ func _build_parts() -> void:
 	else:
 		_replays_btn = IconButton.make("replay_book", UiText.t("replays.open"), UiText.t("replays.title"), UiText.t("replays.open_tip"), open_book)
 	_part(&"replays_button", _replays_btn)
+	_role_box = _hbox(4)
+	_part(&"role_actions", _role_box)
 	_skills_box = _hbox(4)
 	_part(&"skills", _skills_box)
 	_routes_box = _vbox(6)
@@ -2561,6 +2608,7 @@ func gift_popup() -> Control:
 
 ## 日神【奇迹】把背包里一件素材换成了高一档的：告示卷写换成了什么
 func _on_card_picked(cid: StringName) -> void:
+	_refresh_skills()     # ROLE-ACTIONS-01：新拿的角色牌（取货、传动……）当场出按钮
 	var lv := LevelModule.of(_run)
 	if lv == null or String(lv.rules().card(cid).get("oneshot", "")) != String(LevelRules.ONESHOT_MIRACLE):
 		return
@@ -2613,10 +2661,14 @@ func show_bet(then_to: int = -1) -> bool:
 	_confirm.name = "Bet"
 	var frame := _modal_panel(UiText.t("bet.title"), 24)
 	_confirm.get_child(0).add_child(frame)
-	var panel := GamblerPanel.new(flow)
+	var panel := GamblerPanel.new(flow, true)
 	frame.content.add_child(panel)
 	_bet_seen = int(Gambler.state(_run)["seq"])
 	panel.closed.connect(cancel_extract)
+	panel.look.connect(func(id: int) -> void:
+		cancel_extract()
+		_refresh_hud()
+		_view.focus(id))
 	panel.placed.connect(func() -> void:
 		cancel_extract()
 		_refresh_hud()
@@ -3146,20 +3198,20 @@ func _has_guide() -> bool:
 
 
 func _guide_controls() -> void:
+	_guide_rows.clear()
+	_guide_tip = ""
 	if _view != null:
 		_view.guide_path.clear()
 		_view.queue_redraw()
 	if not _has_guide() or _run.travel.is_holding():
 		return
 	if _haul_mode() == "star" and not Haul.options(_run, "star").is_empty():
-		_skills_box.add_child(_button("归航 · 撤离前整理", extract, 14))
+		_guide_rows.append(["归航 · 撤离前整理", extract])
 	var state: Dictionary = _run.map.layout_meta.get("star_guide", {})
 	if _view != null and not state.is_empty() and not state.get("deviation", false) and not state.get("switch_ready", false):
 		var path: Array = state.get("path", [])
 		_view.guide_path.assign(path.slice(int(state.get("lit", 0))))
-	var line := preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else "选择星路，首步后锁定"
-	if not line.is_empty():
-		_skills_box.add_child(UiTheme.make_wrapped(line, 14, UiPalette.FG, 150))
+	_guide_tip = preload("res://core/run/star_guide.gd").hint(state) if not state.is_empty() else "选择星路，首步后锁定"
 	if (state.get("locked", false) and not state.get("switch_ready", false)) or state.get("arrived", false):
 		return
 	var choices := GuideRoute.choices(_run)
@@ -3167,7 +3219,7 @@ func _guide_controls() -> void:
 		if choices.has(kind):
 			var plan: Dictionary = choices[kind]
 			var title := "归航" if kind == "extract" else "征途"
-			_skills_box.add_child(_button("%s · %d步费 · 收费%d" % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan), 14))
+			_guide_rows.append(["%s · %d步费 · 收费%d" % [title, plan.cost, plan.fee], _select_guide.bind(kind, plan)])
 
 
 func _select_guide(kind: String, quote: Dictionary) -> void:
