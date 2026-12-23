@@ -22,5 +22,5 @@ descriptions = {
 "en": ""
 }
 shape = SubResource("Resource_8u5j1")
-tags = Array[StringName]([&"commission", &"no_random_source"])
+tags = Array[StringName]([&"commission"])
 material = "wood"
