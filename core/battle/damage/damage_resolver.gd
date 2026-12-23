@@ -172,6 +172,10 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		amount = victim.mirror.resolve(ctx,packet,amount,pure)
 	if packet.inverted:
 		amount = -amount
+	# MAP06-C：敌人自带的本事挨打时改这一下（学舌鸫、割胶人），排在格挡前
+	if amount > 0 and packet.is_attack() and victim.trick != null and packet.source_side >= 0 and packet.source_side != victim.side:
+		var after := victim.trick.struck(ctx, packet, amount)
+		amount = amount if pure else after
 	# 格挡只动伤害，不动治疗。106 第八节（作者定）：**只减直接伤害**（武器造成的），
 	# buff 造成的灼烧 / 中毒 / 流血不吃格挡 —— 按来源判，不再按伤害类型的护甲列。
 	# 格挡为负（破绽）时倒贴：10 点打成 13（作者定），所以负值不走 min。

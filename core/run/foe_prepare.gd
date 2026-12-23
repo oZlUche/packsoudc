@@ -10,6 +10,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 	match foe.trick:
 		&"cargo_weight":
 			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
+		&"root_drink":     # MAP06-C
+			foe.trick_value = run.hooks.root_cells()
 		&"rope_cut":
 			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
 			foe.trick_names.clear()

@@ -982,6 +982,12 @@ const TEXT := {
 	"trick.rope_miss": {"zh": "背绳断了，没有东西受影响", "en": "The straps are cut, but nothing is affected"},
 	"trick.cargo": {"zh": "认货：你身上每有一件材料，他的伤害多 %d%%，最多 %d%%。现在多 %d%%", "en": "Eye for cargo: +%d%% damage for every material you carry, up to %d%%. Now: +%d%%"},
 	"trick.cold": {"zh": "闻寒：你身上每有 1 层【寒冷】，它的伤害多 1，最多 %d。现在开战有 %d 层，多 %d", "en": "Smells the cold: +1 damage per stack of Chill on you, up to %d. You would start with %d, so +%d"},
+	"trick.roots": {"zh": "吸根：开战时，你背包里每有一格根须，它得 %d 点【护甲】。现在 %d 格，得 %d 点", "en": "Drinks roots: at battle start it gains %d Armor for every root cell in your bag. Now: %d cells, %d Armor"},     # MAP06-C
+	"trick.roots_hit": {"zh": "%d 格根须的水都被吸走了，【护甲】+%d", "en": "It drinks %d root cells dry: +%d Armor"},
+	"trick.echo": {"zh": "学舌：连着两下来自同一把武器时，后一下伤害减 %d%%。换着武器打就不减", "en": "Mimicry: when two hits in a row come from the same weapon, the second deals %d%% less. Alternate weapons to avoid it"},
+	"trick.echo_hit": {"zh": "这一下它学过了，伤害减 %d%%", "en": "It has heard that one before: %d%% less damage"},
+	"trick.resin": {"zh": "刷胶：每 %d 秒往身上刷一层树胶，【格挡】+1，不设上限。挨到一下 %d 点以上的直接伤害（按格挡前算），树胶全部震掉", "en": "Resin coat: brushes on a layer every %d s, +1 Block each, with no limit. One direct hit of %d or more before Block knocks it all off"},
+	"trick.resin_off": {"zh": "树胶震掉了 %d 层", "en": "%d layers of resin are knocked off"},
 	"snatch.intel": {"zh": "俯冲：第 %d 秒起每 %d 秒抓走你背包里最轻的一件（同样轻的取最上、再取最左），%d 秒后丢回；这段时间它停用，邻接也不算", "en": "Dive: from %d s on, every %d s, carries off your lightest item (topmost, then leftmost on a tie) for %d s; until it drops back the item is disabled, adjacency included"},
 	"snatch.aim": {"zh": "。现在会先抓%s", "en": ". First to go now: %s"},
 	"snatch.grab": {"zh": "母鹫俯冲下来，抓走了%s", "en": "The matriarch dives and carries off %s"},

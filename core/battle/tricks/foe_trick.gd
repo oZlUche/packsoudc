@@ -11,6 +11,9 @@ const ALL := {
 	&"rope_cut": "res://core/battle/tricks/rope_cut.gd",
 	&"cargo_weight": "res://core/battle/tricks/cargo_weight.gd",
 	&"cold_bite": "res://core/battle/tricks/cold_bite.gd",
+	&"root_drink": "res://core/battle/tricks/root_drink.gd",     # MAP06-C
+	&"echo_guard": "res://core/battle/tricks/echo_guard.gd",
+	&"resin_coat": "res://core/battle/tricks/resin_coat.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -96,6 +99,11 @@ func strike(_ctx: BattleContext, _packet: DamagePacket) -> void:
 ## 自己的武器打中了（没被取消）
 func landed(_ctx: BattleContext, _packet: DamagePacket) -> void:
 	pass
+
+
+## MAP06-C：挨到对面武器的一下，减伤算完、格挡之前（[param amount] = 这时还剩多少）；返回改过的量。真实伤害也问，但减不动
+func struck(_ctx: BattleContext, _packet: DamagePacket, amount: int) -> int:
+	return amount
 
 
 ## 自己的规则这一次的冷却
