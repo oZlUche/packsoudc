@@ -8,6 +8,9 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 	if run == null or foe == null:
 		return
 	match foe.trick:
+		&"cold_bite":
+			var cold := ChillModule.of(run)
+			foe.trick_value = cold.opening_stacks() if cold != null else 0
 		&"cargo_weight":
 			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
 		&"coin_grab":
