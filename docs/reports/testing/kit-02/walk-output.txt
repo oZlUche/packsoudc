@@ -1,0 +1,16 @@
+EXIT 0
+测距轮一开始：灰：新走的点还不够
+走了 30 步，攒了 6，
+测距：点了「测距：左下」 { 44: "确定：事件" }
+拓印：点了「拓下足印」 { 44: "确定：事件", 31: "确定有野兽　有兽材" }
+再拓：灰：这一趟用完了
+shot map-marks
+选牌窗 true
+夹之前 ["card_vitality", "card_hp_pct", "card_regen"] 抄经夹键 true true
+shot folder-held
+重选后 ["card_carry", "card_hp_pct", "card_hp_flat"] 剩重选 1
+shot folder-after
+摆上 truetrue
+分光镜挨着火晶 true
+分光：点了「分光：当作地」 在这条线上当作地
+拿开：分光没生效，还是火

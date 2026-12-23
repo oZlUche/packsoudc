@@ -149,9 +149,10 @@ static func run_loot(t: TestCase) -> void:
 		var got := 0
 		for i in 60:
 			var content: Dictionary = _build(c, id, 1, i)["content"]
-			var own := _ids(content) + (content.get("spoils", []) as Array)     # 岩羊角按几率掷中的那一只
+			var own := _ids(content)
+			own.append_array(content.get("spoils", []))     # 战利品（岩羊角）另记，不在它的棋盘上
 			for d: StringName in DropResolver.roll(content, rule, LootContext.new(), c.items, _rng(["loot", i]))["dropped"]:
-				if not own.has(String(d)):
+				if not own.has(String(d)) and not c.enemies.enemy(id).loot_chance.has(String(d)):     # TAMER-02：小概率掉的幼崽不算凭空
 					alien.append(String(d))
 				if String(d) == mark[id]:
 					got += 1

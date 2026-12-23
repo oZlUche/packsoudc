@@ -78,7 +78,19 @@ func open(payload: Dictionary) -> void:
 		return d != null and (d.accepts_offering(inst.def) or EarthHeavenPerk.can_compress(flow.run, inst)) and _altar_open() and not inst.is_locked_by_player()     # 230：锁住的不献
 	_table.changed.connect(_refresh)
 	run.faith_power.changed.connect(func(_id: StringName, _p: int): _refresh())
+	var field := FieldBagModule.of(run)
+	if field != null:
+		field.prayed.connect(_prayed)     # BAG-FIELD-01：行愿袋挑好了赐福
 	_refresh()
+
+
+## 行愿袋赐福落定：台上的东西先回背包，和神坛自己的赐福一样收屏
+func _prayed(line: String) -> void:
+	for inst in _table.items().duplicate():
+		take_back((inst as ItemInstance).uid)
+	say(line)
+	flow.save()
+	flow.close_altar()
 
 
 #region 公开动作

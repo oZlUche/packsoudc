@@ -155,6 +155,12 @@ var store_labels := {}:
 			store_labels = v
 			queue_redraw()
 
+## COLLECTOR-04 收买情报：能选的点（id → 任意值），外面画一圈亮环；空 = 不画
+var pick_ids: Dictionary = {}:
+	set(v):
+		pick_ids = v
+		queue_redraw()
+
 var magus_lamp: Dictionary = {}:
 	set(v):
 		magus_lamp = v
@@ -1078,6 +1084,12 @@ var bet_goal: Dictionary = {}:
 			bet_goal = value
 			queue_redraw()
 var star_forecast: Dictionary = {}
+## KIT-02 测距轮、足印拓板标出的点：点 id → 一句
+var kit_marks: Dictionary = {}:
+	set(value):
+		if value != kit_marks:
+			kit_marks = value
+			queue_redraw()
 var race_run: WeakRef
 var caravan_clock: ActionClock
 
@@ -1162,8 +1174,10 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if int(bet_goal.get("id", -1)) == n.id:
 		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
+	if kit_marks.has(n.id):
+		_tag_queue.append([String(kit_marks[n.id]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if store_labels.has(n.id):
-		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
+		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:
 		var vent_used: bool = bool(magus_lamp.get("used", false))
 		var vent_text: String = String(magus_lamp.get("label", ""))
@@ -1190,6 +1204,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	if graph.goal_ids.has(n.id):
 		draw_arc(p, NODE_RADIUS + 4.0, 0.0, TAU, 32, UiPalette.STAMINA, 2.0, true)
 	# 184：可走的点由墨路与墨环说明、玩家由棋子说明（原来的细环、脉动环、三角标都撤了）；选中 / 悬停环是操作反馈，留着
+	if pick_ids.has(n.id):
+		draw_arc(p, NODE_RADIUS + 9.0, 0.0, TAU, 48, UiPalette.STAMINA, 4.0, true)
 	if n.id == selected_id:
 		draw_arc(p, NODE_RADIUS + 7.5, 0.0, TAU, 32, _ink(UiPalette.FG), 2.0, true)
 	elif n.id == _hover_id:
