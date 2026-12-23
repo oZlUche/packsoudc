@@ -904,6 +904,8 @@ func escape() -> bool:
 		return true
 	if _ask != null:
 		return true     # 240：开场一问得二选一，Esc 不替玩家选
+	if _level_pick_panel != null and _level_pick_panel.layout_open():
+		return true     # P07-1R：试摆窗开着，退出键归它（先取消拖动、再按才回选牌），选牌框不收
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true
@@ -2114,11 +2116,20 @@ func show_level_pick() -> bool:
 	var panel := LevelPickPanel.new(lv)
 	_level_pick_panel = panel
 	frame.content.add_child(panel)
+	panel.layout_run = _run     # P07-1R：质变选牌时可拿本局背包试摆（入口由面板按 1M 的判断给）
+	panel._refresh_layout()
 	panel.tip = HoverTip.new()     # 作者 12-05：牌面关键词的说明窗，压在遮罩上（地图自己那扇在遮罩底下）
 	_level_pick.add_child(panel.tip)
 	panel.done.connect(func():
 		_level_pick_dismissed = 0
 		_drop_level_pick())
+	var trial := flow.earth_trial_offer()     # P07-1E：普通选牌时附一块可跳过的「分担防护」试用（不占原来的三张牌）
+	if trial != "":
+		var box := EarthTrialBox.new(flow, trial)
+		panel.add_child(box)     # 选牌面板本身是竖排：排在三张牌和下面那排键之后
+		lv.picked.connect(func(_card: StringName) -> void:
+			if is_instance_valid(box):
+				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -2239,6 +2250,11 @@ func level_pick_open() -> bool:
 
 
 ## 测试用：选牌那块
+## P07-1E：选牌框下那一块试用（没附 / 已经答了 = null）
+func earth_trial_box() -> EarthTrialBox:
+	return _level_pick.find_child("EarthTrial", true, false) as EarthTrialBox if _level_pick != null else null
+
+
 func level_pick_panel() -> LevelPickPanel:
 	return _level_pick_panel
 #endregion

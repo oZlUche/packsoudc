@@ -85,6 +85,8 @@ static func text(fact: Dictionary, names: Dictionary = {}) -> String:
 
 ## P07-1D：「来源盾自得 +a，分给目标盾 +b」；两面同名就各带格子坐标（从 0 起，左上角）区分
 static func earth_text(ev: Dictionary, names: Dictionary = {}) -> String:
+	if bool(ev.get("found", false)):
+		return UiText.t("fact.earth_found")     # P07-1E：试用后的传递第一次让邻盾多得防护
 	var a := _name_of(ev, "from", names)
 	var b := _name_of(ev, "to", names)
 	if a == b:

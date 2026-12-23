@@ -35,7 +35,7 @@ func show_facts(list: Array[Dictionary], names: Dictionary = {}) -> void:
 		var fact := f
 		if StringName(String(fact.get("kind", ""))) == PostBattleFacts.EARTH:     # P07-1D：没有战记证据可跳，只是一行字
 			var l := UiTheme.make_label(PostBattleFacts.text(fact, names), FONT)
-			l.name = "EarthFact"
+			l.name = "EarthFound" if bool((fact.get("earth", {}) as Dictionary).get("found", false)) else "EarthFact"     # P07-1E：首次那一行另起名
 			l.set_meta(&"fact", fact)
 			_rows.add_child(l)
 			_wrap(l)
