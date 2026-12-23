@@ -11,6 +11,8 @@ var active_uid := 0
 var models := {}
 var elements := {}
 var sealed := {}
+## 分光镜改过属性的：uid → [第几条线, 字母]。只影响读线，不进存档，每次编译前重算
+var recolor := {}
 var recipes: Array = []
 var calibration := 0
 
@@ -23,7 +25,7 @@ func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor
 	var bag := run.board.get_item(active_uid)
 	if bag == null or bag.def == null or not models.has(bag.def.id):
 		return 0.0
-	var lines := Grid.read(run.board, active_uid, models[bag.def.id], elements, sealed)
+	var lines := Grid.read(run.board, active_uid, models[bag.def.id], elements, sealed, recolor)
 	if lines.is_empty():
 		return 0.0
 	var hits := distance.evaluate(Matcher.resolve(lines, recipes), commit, calibration)

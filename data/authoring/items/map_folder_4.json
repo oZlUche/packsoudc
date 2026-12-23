@@ -1,0 +1,18 @@
+{
+  "id": "map_folder_4",
+  "display_name": "折页图囊",
+  "display_names": {
+    "en": "Folding Map Pouch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 4,
+  "material": "leather",
+  "is_bag": true
+}

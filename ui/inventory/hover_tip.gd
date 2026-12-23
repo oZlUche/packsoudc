@@ -936,6 +936,31 @@ func show_text(bbcode: String, at: Vector2, extra: Control = null, terms: Dictio
 	_open_main(at)
 
 
+## P07-L1-14：主窗（文字窗）原地换字和下挂控件，钉住的也换、不挪位置（地图钉住的浮窗跟着敌情重算、展开只读敌盘）。没开着不管
+func refresh_text(bbcode: String, extra: Control = null) -> void:
+	if not _panel.visible or _panel.item_mode:
+		if extra != null:
+			extra.queue_free()
+		return
+	_panel.set_text(bbcode)
+	_drop_extra()
+	if extra != null:
+		_extra = extra
+		_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_panel.col.add_child(_extra)
+	_queue_refit()
+
+
+## 主窗下挂的控件（没有 = null）
+func extra_node() -> Control:
+	return _extra
+
+
+## 主窗的全局外框（没开 = 空）
+func main_rect() -> Rect2:
+	return _panel.global_rect() if _panel.visible else Rect2()
+
+
 ## 效果牌关键词（作者 12-05）：牌面本身就是「主窗」，停在牌面一个关键词上时这扇窗写那个词条（字同子窗，[method term_parts]），
 ## 贴着 [param anchor]（整张牌的全局外框）摆；钉住、往下开子窗、点名字去百科都同道具窗。[param mouse] 定往哪半屏出。钉住的窗不换
 func show_term(terms: Dictionary, id: String, anchor: Rect2, mouse: Vector2) -> void:
@@ -1200,6 +1225,14 @@ func pin_on(view: ContainerView, uid: int) -> void:
 	if quick != null:     # 300 §2.5：右键 = 这件的第一动作（就是双击做的那件事）
 		hide_tip()
 		quick.run.call()
+		return
+	pin_actions(view, uid)
+
+
+## 钉住这件的窗、展开按钮，不替玩家做第一颗（包上的记号点开走这里）
+func pin_actions(view: ContainerView, uid: int) -> void:
+	var inst := _shown_item(view, uid)
+	if inst == null:
 		return
 	if not (_panel.visible and _for_view == view and _uid == uid):
 		_close_from(0)

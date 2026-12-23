@@ -1,0 +1,23 @@
+{
+  "id": "split_prism_3",
+  "display_name": "分光镜",
+  "display_names": {
+    "en": "Splitting Prism"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "value": 72,
+  "tags": [
+    "trinket",
+    "part"
+  ],
+  "material": "gem"
+}

@@ -147,27 +147,12 @@ func search() -> Dictionary:
 	var normal_drew := false
 	last_new.clear()
 	if met.is_empty():
-		got = _scripted_finds(k)
-		# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
-		var crng: RandomNumberGenerator = null
-		if got.is_empty():
-			# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
-			var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
-			var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
-			got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier, sample_owner.get_ref() if sample_owner != null else null)
-			normal_drew = not got.is_empty()
-			if bonus_items > 0 and not only_tags.is_empty():
-				var extra := _bonus_draw(bonus_items)
-				got.append_array(extra)
-				if bonus_cb.is_valid() and not extra.is_empty():
-					bonus_cb.call(extra)
-			if substitute.is_valid():
-				got = substitute.call(got)
-			if k == 0:
-				got.append_array(fixed_finds)
-			crng = RandomNumberGenerator.new()
-			crng.seed = hash([rng.state, searches_done, "crystal"])
-			got = CrystalRoll.reroll_ids(got, items, crng)
+		var drawn := _draw_ids(k)
+		got = drawn["got"]
+		normal_drew = bool(drawn["drew"])
+		var crng: RandomNumberGenerator = drawn["crng"]
+		if not detached:
+			keep_tip(got)
 		found.append_array(got)
 		var before := {}
 		for inst in haul_box.items():
@@ -253,6 +238,70 @@ func search() -> Dictionary:
 		_end(&"encounter")
 	# 搜满了不在这里结束：屏还要把最后一次的收获亮出来给玩家拖，玩家按「离开」才算走（084）
 	return result
+
+
+## 第 [param k] 次搜（没遇敌）翻到哪几件：{got, drew（是不是照规则抽的）, crng（魔晶石那一条随机数，剧本给的 = null）}。
+## 只往下走会话自己的随机数，不碰节点和收获箱；真搜（[method search]）与打听（[method peek]）同一套
+func _draw_ids(k: int) -> Dictionary:
+	var got := _scripted_finds(k)
+	if not got.is_empty():
+		return {"got": got, "drew": false, "crng": null}
+	# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
+	var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
+	var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
+	got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier, sample_owner.get_ref() if sample_owner != null else null)
+	var drew := not got.is_empty()
+	if bonus_items > 0 and not only_tags.is_empty():
+		var extra := _bonus_draw(bonus_items)
+		got.append_array(extra)
+		if bonus_cb.is_valid() and not extra.is_empty():
+			bonus_cb.call(extra)
+	if substitute.is_valid():
+		got = substitute.call(got)
+	if k == 0:
+		got.append_array(fixed_finds)
+	# 246 补充二：抽来的魔晶石换品、抽次数 —— 随机数另起一条（由主随机数派生、不消耗它），剧本给的不动
+	var crng := RandomNumberGenerator.new()
+	crng.seed = hash([rng.state, searches_done, "crystal"])
+	return {"got": CrystalRoll.reroll_ids(got, items, crng), "drew": drew, "crng": crng}
+
+
+#region COLLECTOR-04 收买情报
+## 打听到的那一件记在节点内容里：{"id": 道具, "at": 第几件, "found": 搜到了没有}
+const TIP_KEY := "search_tip"
+
+
+## 照现在的随机数往下算：头一次没遇敌的搜索会翻到什么。遇敌的那几次跳过（打赢了接着搜）。搜满都是遇敌 = 空。
+## 会走掉这个会话的随机数，只给节点副本上的临时会话用（[method NodeEvents.peek_search]）
+func peek() -> Array[StringName]:
+	while can_search():
+		if rng.randf() < encounter_chance_at(searches_done) and encounter_builder.is_valid():
+			var met = encounter_builder.call()
+			if met is Dictionary and not (met as Dictionary).is_empty():
+				searches_done += 1
+				continue
+		var got: Array[StringName] = []
+		got.assign(_draw_ids(searches_done)["got"])
+		return got
+	return [] as Array[StringName]
+
+
+## 打听过的那一件必须真的在：抽到的里没有（中途加了牌、换了随机数的走法），就放回它原来的那一位。只管头一次翻到东西的搜索
+func keep_tip(got: Array[StringName]) -> void:
+	var tip: Variant = node.content.get(TIP_KEY, null) if node != null else null
+	if not tip is Dictionary or bool((tip as Dictionary).get("found", false)):
+		return
+	var id := StringName(String((tip as Dictionary).get("id", "")))
+	if items == null or items.get_def(id) == null:
+		return
+	if not got.has(id):
+		var at := int((tip as Dictionary).get("at", 0))
+		if at >= 0 and at < got.size():
+			got[at] = id
+		else:
+			got.append(id)
+	(tip as Dictionary)["found"] = true
+#endregion
 
 
 ## 大地共鸣：从这个点那一类里多抽 [param n] 件

@@ -60,7 +60,7 @@ func can_pay_total(ctx: RuleContext, total: int) -> bool:
 ## 蛮神【竭力】（作者 11-28 选 B）：耐力不够时差多少（定点；不走竭力 = 0）
 func _shortfall(ctx: RuleContext, v: int) -> int:
 	var me := ctx.owner
-	if resource_key != BattleStats.RES_STAMINA or not me.stamina_from_hp or v <= 0 or not me.resources.has(resource_key):
+	if resource_key != BattleStats.RES_STAMINA or not (me.stamina_from_hp or RuleBreakers.pays_in_blood(ctx)) or v <= 0 or not me.resources.has(resource_key):
 		return 0
 	return maxi(0, v - maxi(0, me.resources.current(resource_key)))
 
@@ -69,6 +69,8 @@ func _shortfall(ctx: RuleContext, v: int) -> int:
 func _from_hp(ctx: RuleContext, v: int) -> bool:
 	var gap := _shortfall(ctx, v)
 	var res := ctx.owner.resources
+	if gap > 0 and not ctx.owner.stamina_from_hp:
+		return res.has(BattleStats.RES_HP) and RuleBreakers.blood_enough(ctx, gap)     # UNIQUE-01 断弦
 	return gap > 0 and res.has(BattleStats.RES_HP) and res.current(BattleStats.RES_HP) > gap
 
 
@@ -83,8 +85,11 @@ func pay(ctx: RuleContext) -> void:
 		if have > 0:
 			paid_stamina = -ctx.owner.resources.change(resource_key, -have, BattleEvent.REASON_COST)
 		ctx.owner.resources.change(BattleStats.RES_HP, -gap, BattleEvent.REASON_COST)
-		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
-			"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		if ctx.owner.stamina_from_hp:
+			ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": BruteRage.EXERT_KEY,
+				"count": maxi(1, roundi(StatMath.to_float(gap))), "fp": gap, "uid": ctx.runtime.source_uid})
+		else:
+			RuleBreakers.note_blood(ctx, gap)     # UNIQUE-01 断弦
 	else:
 		paid_stamina = -ctx.owner.resources.change(resource_key, -v, BattleEvent.REASON_COST)
 	if resource_key == BattleStats.RES_STAMINA:
