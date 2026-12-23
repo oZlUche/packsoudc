@@ -191,7 +191,7 @@ static func run_same(t: TestCase) -> void:
 ## 两套不同的包各打赢一次
 const BAGS := {
 	"重甲慢锤": [&"plate_cuirass", &"bonecrusher_maul", &"granite_maul", &"tower_shield", &"strong_salve"],
-	"快剑": [&"mithril_sword", &"mithril_sword", &"mithril_sword", &"plate_cuirass", &"kite_shield", &"strong_salve"],
+	"剑锤混搭": [&"mithril_sword", &"mithril_sword", &"bonecrusher_maul", &"plate_cuirass", &"strong_salve"],
 }
 
 
