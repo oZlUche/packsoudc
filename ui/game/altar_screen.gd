@@ -325,6 +325,11 @@ func _add_convert_row() -> void:
 	_actions_box.add_child(arow)
 
 
+## P07-1N：这块神坛屏所在的点（预览核对用；没有 = -1）
+func altar_node_id() -> int:
+	return _node.id if _node != null else -1
+
+
 ## P07-1N：下拉里现在选的那位
 func convert_target() -> StringName:
 	if _convert_pick == null or _convert_pick.get_selected() < 0:
