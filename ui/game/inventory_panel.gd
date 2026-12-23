@@ -310,6 +310,21 @@ func _build() -> void:
 	_guard_ground_exit()
 
 
+#region MAP06-B 根须
+const RootNote := preload("res://ui/game/root_note.gd")
+## 点根须弹的小牌（这一章没有根须是 null）
+var root_note: RootNote = null
+
+
+## 只有地图背包接：[param pull] = `func(at: Vector2i)`，(−1, −1) 是全部拔掉
+func enable_roots(pull: Callable) -> void:
+	if root_note == null and _run != null:
+		root_note = RootNote.attach(_run, board_view)
+		if root_note != null:
+			root_note.chosen.connect(pull)
+#endregion
+
+
 #region P07-1U 地图背包拖盾预览
 ## 只有地图背包入口开（[method MapScreen.toggle_bag]）；别的屏不开，拖拽照旧
 func enable_earth_drag() -> void:

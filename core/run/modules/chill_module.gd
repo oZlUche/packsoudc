@@ -69,6 +69,8 @@ func install(run: RunState) -> void:
 		run.walking.connect(_on_walking)
 	if not run.arrived.is_connected(_on_arrived):
 		run.arrived.connect(_on_arrived)
+	if run.hooks != null:
+		run.hooks.register(&"cold_level", func() -> int: return 0 if paused else level)     # MAP05-D 战前敌情按它写
 	if run.events != null and not run.events.revealed.is_connected(_on_revealed):
 		run.events.revealed.connect(_on_revealed)
 

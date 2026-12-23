@@ -254,6 +254,54 @@ func open_fire() -> bool:
 	return _map_available() and flow.open_fire()
 
 
+#region MAP06-B 根须
+## 上次开背包之后又长了根须（背包键上的红点）
+var _roots_new := false
+
+
+func _on_rooted(_cells: Array[Vector2i]) -> void:
+	_roots_new = _bag == null
+	_mark_roots()
+
+
+func _mark_roots() -> void:
+	var bar := _hud_host.widget(&"hud_bar") if _hud_host != null else null
+	var key: Control = bar.call("end_key", &"right") if bar != null and bar.has_method("end_key") else null
+	if key != null:
+		RedDot.attach(key, 1 if _roots_new else 0)
+
+
+## 头一回背包里长出根须：地图空下来时说一句，局外记住，以后不再弹
+func _explain_roots() -> void:
+	var m := RootModule.of(_run)
+	if m != null and not _run.board.root_cells().is_empty() and flow.meta != null and flow.meta.flag(&"guide_roots") == 0 and _coach == null and _map_available():
+		say_once(&"guide_roots", UiText.t("root.first") % m.rule.steps_per_root)
+		if _guide != null:
+			_guide.offset_top = notice_top()
+
+
+## 背包里按了【拔掉】/【全部拔掉】。换来的弹窗写明、放在地上
+func pull_roots(at: Vector2i) -> bool:
+	var ok := flow.pull_roots(at)
+	var got: Dictionary = flow.last_roots
+	if not ok:
+		var why := String(got.get("reason", ""))
+		if why in ["busy", "no_time", "readonly", "save_failed"]:
+			say(UiText.t("root." + why))
+		if why == "save_failed" and _bag != null:
+			_close_bag()     # 退回去的是一局新读的，开着的背包还接着旧的
+		return false
+	if flow.screen != GameFlow.Screen.MAP or _run.is_over():
+		if _bag != null:
+			_close_bag()
+		return true
+	for inst: ItemInstance in got["items"]:
+		_on_card_gift(inst, true)
+	_refresh_hud()
+	return true
+#endregion
+
+
 ## 头一回进有寒意的图：地图空下来时说一句，局外记住，以后不再弹
 func _explain_chill() -> void:
 	var chill := ChillModule.of(_run)
@@ -786,6 +834,7 @@ func _process(_delta: float) -> void:
 	if _field_rest_button != null:
 		_sync_field_rest()
 	_explain_chill()
+	_explain_roots()
 
 
 func _dismiss_sign() -> void:
@@ -1208,6 +1257,11 @@ func toggle_bag() -> void:
 			if _bag != null:
 				_close_bag()
 			flow.open_remote_entrust()
+	if panel != null:
+		panel.enable_roots(pull_roots)     # MAP06-B
+		if _roots_new:
+			_roots_new = false
+			_mark_roots()
 	if panel != null and panel.has_method("enable_honor_preview"):
 		panel.call("enable_honor_preview")     # LIVE-MARCUS-01：马库斯拖军功牌时预览落点变化（正式，不是马库斯什么也不做）
 
@@ -1642,6 +1696,9 @@ func _adopt() -> void:
 	if meal != null:
 		meal.warned.connect(func(left: int): _hud_host.notice(UiText.t("notice.meal_warn") % left, true))
 		meal.ended.connect(func(): _hud_host.notice(UiText.t("notice.meal_end"), true))
+	var roots := RootModule.of(_run)
+	if roots != null:
+		roots.grown.connect(_on_rooted)
 	var chill := ChillModule.of(_run)
 	if chill != null:
 		chill.chilled.connect(_on_chilled)

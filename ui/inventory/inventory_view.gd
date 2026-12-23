@@ -17,6 +17,15 @@ signal cell_px_changed
 signal item_picked(view: InventoryView, uid: int)
 ## BAG-FIELD-01：点了包右上角的记号
 signal bag_mark_pressed(view: InventoryView, uid: int)
+## MAP06-B：点了一格根须；点到别处发 (−1, −1)。没人接的屏上，点根须就是点它底下的包
+signal root_pressed(cell: Vector2i)
+
+## 根须长到几步算老（画深色），点中的那一片描边
+var root_old := 6
+var root_picked: Array[Vector2i] = []:
+	set(v):
+		root_picked = v
+		queue_redraw()
 
 ## 087（作者定）：格子放大
 const CELL := 60.0
@@ -300,6 +309,42 @@ static func idle_tone(def: ItemDef, rarity: int = -1) -> Color:
 	if def == null or def.is_bag:
 		return Color(0, 0, 0, 0)
 	return Color(footprint_color(def, rarity), FOOTPRINT_IDLE_FILL)
+
+
+const ROOT_YOUNG := Color("9aa860")
+const ROOT_OLD := Color("4b2f1c")
+const ROOT_BED := Color(0.13, 0.1, 0.06, 0.42)
+
+
+## MAP06-B：根须。一格里几根弯的，和旁边那格的根须连上；新的浅绿，老的深褐更粗
+func _draw_roots() -> void:
+	for c in inventory.root_cells():
+		var old := inventory.root_age(c) >= root_old
+		var col := ROOT_OLD if old else ROOT_YOUNG
+		var w := cell_px * (0.11 if old else 0.075)
+		var o := cell_origin_px(c)
+		var mid := o + Vector2.ONE * cell_px * 0.5
+		draw_rect(Rect2(o, Vector2.ONE * cell_px).grow(-1.0), ROOT_BED, true)
+		var bend := 1.0 if (c.x + c.y) % 2 == 0 else -1.0
+		for i in 4:
+			var d: Vector2 = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][i]
+			var joined := inventory.root_age(c + Vector2i(d)) >= 0
+			_draw_root_arm(mid, d, cell_px * (0.5 if joined else 0.36), bend, col, w if joined else w * 0.7)
+		for i in 4:
+			var d := Vector2.RIGHT.rotated(PI * 0.25 + PI * 0.5 * i)
+			_draw_root_arm(mid, d, cell_px * 0.42, -bend, col.darkened(0.12), w * 0.5)
+		draw_circle(mid, w * 0.85, col)
+	for c in root_picked:
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if root_picked.has(c + d):
+				continue
+			var a := cell_origin_px(c) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+			draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, COLOR_AWARD, 3.0)
+
+
+func _draw_root_arm(from: Vector2, dir: Vector2, length: float, bend: float, col: Color, w: float) -> void:
+	var side := dir.orthogonal() * bend * length * 0.22
+	draw_polyline(PackedVector2Array([from, from + dir * length * 0.35 + side, from + dir * length * 0.7 - side * 0.5, from + dir * length]), col, w, true)
 
 
 ## 299：平时的淡底：每件道具（不含包）逐格铺 [constant FOOTPRINT_IDLE_FILL] 的稀有度色
@@ -627,7 +672,7 @@ func uid_at_cell(c: Vector2i, whole_bag := false) -> int:
 	if whole_bag and not select_mode and bag != GridInventory.EMPTY_UID:
 		return bag
 	var uid := inventory.cell_uid(c)
-	return uid if uid != GridInventory.EMPTY_UID else bag
+	return uid if uid > GridInventory.EMPTY_UID else bag     # 根须也不是道具：算它底下的包
 
 
 ## 274：鼠标停在哪个包上（按着 Ctrl 时描它的边）
@@ -677,6 +722,12 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			var c := cell_at_local(mb.position)
+			if mb.button_index == MOUSE_BUTTON_LEFT and not root_pressed.get_connections().is_empty():
+				var on_root := inventory.root_age(c) >= 0 and not InputKeys.held_with(mb, InputKeys.WHOLE_BAG)
+				root_pressed.emit(c if on_root else Vector2i(-1, -1))
+				if on_root:
+					accept_event()
+					return
 			var uid := uid_at_cell(c, InputKeys.held_with(mb, InputKeys.WHOLE_BAG))
 			if box_select and mb.button_index == MOUSE_BUTTON_LEFT and not mb.double_click and box_starts_at(c, InputKeys.held_with(mb, InputKeys.BOX_SELECT)):
 				box_press(mb.position)     # 402 第 80 条：按住 Shift 从包的空处起拖也是框选
@@ -741,6 +792,7 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	_draw_roots()
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
