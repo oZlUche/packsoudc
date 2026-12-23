@@ -115,6 +115,23 @@
       "texts": {
         "en": "Win {n} normal battles"
       }
+    },
+    {
+      "goal": "nursery_harvest",
+      "params": {},
+      "needs": [
+        "nursery"
+      ],
+      "u": 12,
+      "name": "试一畦",
+      "names": {
+        "en": "Trial Bed"
+      },
+      "text": "在苗圃收获作物 {n} 次",
+      "texts": {
+        "en": "Harvest {n} crops at the nursery"
+      },
+      "fresh": true
     }
   ]
 }

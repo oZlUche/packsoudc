@@ -169,4 +169,17 @@ regular = Array[Dictionary]([{
 "en": "Win {n} normal battles"
 },
 "u": 10
+}, {
+"fresh": true,
+"goal": "altar_visit",
+"name": "问路",
+"names": {
+"en": "Asking the Way"
+},
+"params": {},
+"text": "到访 {n} 座神坛",
+"texts": {
+"en": "Visit {n} altars"
+},
+"u": 15
 }])
