@@ -9,6 +9,10 @@ const PANEL_SIZE := Vector2(1320, 760)
 ## 433（作者 12-05 选 C）：插图「印」在书页上 —— 正片叠底，纸纹和书脊阴影透进图里，四边淡进纸里
 const PRINT_SHADER := preload("res://ui/game/book_print.gdshader")
 
+const Gambler := preload("res://core/run/roles/gambler_table.gd")
+## 赌徒的下注窗（接着搜之前）
+var _bet: ColorRect = null
+
 var _def: EventDef = null
 var _node: MapNode = null
 var _option_btns: Array[Button] = []
@@ -44,6 +48,9 @@ func _open_options() -> void:
 	if _def.id == &"extract_default" and flow.run != null and flow.run.character_id == &"astrologer" and preload("res://core/run/role_rules.gd").rank(flow.run, "guide") > 0:
 		if not preload("res://core/run/remote_haul.gd").options(flow.run, "star").is_empty():
 			body += "\n归航可取回一件遗留物。选「再看看」返回地图，点「归航 · 撤离前整理」，装包后再撤离。"
+	var at_risk := GamblerPanel.at_risk(flow.run) if flow.run != null and not is_briefing() else 0
+	if at_risk > 0 and _def.options.any(func(o: EventOption) -> bool: return o.outcomes.any(func(x: Variant) -> bool: return x is ExtractOutcome)):
+		body += CoinLabel.inline_bbcode(TextTemplate.render(UiText.t("bet.extract_line") % at_risk, ctx), UiTheme.sz(UiTheme.RICH_BODY_SIZE))
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
@@ -59,7 +66,10 @@ func _open_options() -> void:
 		var octx := TextTemplate.option_context(ctx, opt, _node)
 		if not is_briefing():
 			octx.merge(flow.run.events.option_params(i), true)     # 303：{lose_name}
-		var b := _option_button(TextTemplate.plain(opt.label_for(), octx), func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
+		var label := TextTemplate.plain(opt.label_for(), octx)
+		if flow.run != null and _searches(opt):
+			label = GamblerPanel.search_label(flow.run, _node, label)
+		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
 		_fit_option(b)
@@ -302,6 +312,11 @@ func choose(i: int) -> bool:
 	if is_briefing():
 		flow.close_briefing()
 		return true
+	if _bet != null:
+		return false
+	if _bet_first(i):
+		_open_bet(i)     # 赌徒：上一手结了，接着搜之前先押下一手
+		return true
 	if flow.choose_event(i):
 		return true
 	# 作者 10-22：点了选项没反应 —— 这一屏的事件已经不是局里等着选的那个了（死页）：照局里的状态往下走，日志里记一笔
@@ -310,6 +325,36 @@ func choose(i: int) -> bool:
 	if pend != _def:
 		flow.resume()
 	return false
+
+
+static func _searches(opt: EventOption) -> bool:
+	return opt.outcomes.any(func(x: Variant) -> bool: return x is OpenSearch)
+
+
+## 第 [param i] 项是搜索、能选，而赌徒桌上没有押着的
+func _bet_first(i: int) -> bool:
+	if flow.run == null or _def == null or i < 0 or i >= _def.options.size() or not _searches(_def.options[i]):
+		return false
+	return flow.run.events.pending_event() == _def and bool(flow.run.events.option_state(i)["ok"]) and Gambler.due(flow.run)
+
+
+## 押定就照选第 [param i] 项（搜索）；「先看看」回到这一页
+func _open_bet(i: int) -> void:
+	_bet = _shade(0.7, true)
+	var frame := _modal_panel(UiText.t("bet.title"), 24)
+	_bet.get_child(0).add_child(frame)
+	var panel := GamblerPanel.new(flow)
+	frame.content.add_child(panel)
+	panel.closed.connect(close_bet)
+	panel.placed.connect(func() -> void:
+		close_bet()
+		choose(i))
+
+
+func close_bet() -> void:
+	if _bet != null:
+		_bet.queue_free()
+		_bet = null
 
 
 ## 通用的「往下走」：选项页选第一个能选的，结果页继续
@@ -359,6 +404,9 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## 090：Esc —— 开着背包就关背包；结果页就「继续」；等着选的事件不接（必须选）
 func escape() -> bool:
+	if _bet != null:
+		close_bet()
+		return true
 	if _bag != null:
 		toggle_bag()
 		return true
@@ -369,6 +417,7 @@ func escape() -> bool:
 
 
 func _rebuild() -> void:
+	_bet = null
 	_option_btns.clear()
 	_reopen(_payload)
 
@@ -376,6 +425,8 @@ func _rebuild() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if _bet != null:
 		return
 	if _bag == null and is_options_page() and key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var i := int(key.keycode - KEY_1)     # 277 第 1 条：数字键按选项序（同营地）；灰着的不选

@@ -74,6 +74,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		# 2026-10-22（作者）：标了「不参战」的不进 fighters —— 东西还在棋盘上（占格、能拖），只是这一场不算它
 		if item.is_benched():
 			continue
+		if Showcase.shown(board, item):     # ROLE-COLLECTOR-01：展示柜里的是展品，不参战
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -127,7 +129,14 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 4c. P04：局内临时赐福层「大地守护」（只在有效奉大地时）---
 	# 编译输入里的信仰是对象标签（`faith:earth`，[method RunState.compile_player] 用 [method FaithTags.tag_of] 填），先换回神 ID 再比（A5 返修）
 	if not inp.wild and FaithTags.id_of_tag(active_faith) == TempLayers.EARTH:
-		BuildLayers.apply_earth_guard(board, fighters, stats, dormant)
+		var grants := BuildLayers.earth_guard_grants(board, fighters, dormant)
+		if inp.earth_share.is_valid():
+			grants = inp.earth_share.call(board, fighters, dormant, grants)     # P07-1E：试用时按 1A 只替换支柱来源那一份一次
+		spec.earth_grants = grants     # P07-1D：实际采用的那一份留给战后记账
+		spec.earth_input = {"fighters": fighters.duplicate(), "dormant": dormant.duplicate()}
+		for g in grants:
+			if int(g["amount"]) > 0:
+				StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.ADD, int(g["amount"])).apply_to(stats[int(g["to"])], 1)
 
 	# --- 4b'. 生长（207）：长到第几阶记在实例上，取当前阶那一份（不累加）+ 抽中的额外效果；休眠的不算 ---
 	for uid in fighters:
@@ -700,7 +709,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not AdjacencyProfile.accepts(filter, other_inst.def) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":
