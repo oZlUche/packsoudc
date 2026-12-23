@@ -18,7 +18,7 @@ display_names = {
 "en": "Sled Hound"
 }
 strength = 1
-schools = Array[StringName]([&"rapid"])
+schools = Array[StringName]([&"beast_part"])
 base_stats = {
 "max_hp": 135
 }

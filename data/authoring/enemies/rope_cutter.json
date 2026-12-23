@@ -22,6 +22,11 @@
     "food",
     "shield"
   ],
+  "signature_by_strength": {
+    "2": [
+      "round_shield"
+    ]
+  },
   "loadout": {
     "common_tags": [
       "armor",
@@ -30,14 +35,5 @@
     "school_share": 0.0,
     "min_school": 0
   },
-  "trick": "rope_cut",
-  "signature_by_strength": {
-    "2": [
-      "round_shield"
-    ],
-    "3": [
-      "round_shield",
-      "strap_cutter"
-    ]
-  }
+  "trick": "rope_cut"
 }

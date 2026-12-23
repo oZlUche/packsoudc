@@ -30,7 +30,6 @@
     "school_share": 0.0,
     "min_school": 0
   },
-  "trick": "cargo_weight",
   "builds": [
     {
       "id": "shielded",
@@ -43,5 +42,6 @@
       ],
       "note": "最高一档多带一面圆盾"
     }
-  ]
+  ],
+  "trick": "cargo_weight"
 }

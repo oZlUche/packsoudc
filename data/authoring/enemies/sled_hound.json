@@ -6,7 +6,7 @@
   },
   "strength": 1,
   "schools": [
-    "rapid"
+    "beast_part"
   ],
   "base_stats": {
     "max_hp": 135
@@ -25,11 +25,11 @@
     "school_share": 0.0,
     "min_school": 0
   },
-  "trick": "cold_bite",
   "species": "beast",
   "bagless": true,
   "loot_filler": [
     "meat_scrap",
     "game_meat"
-  ]
+  ],
+  "trick": "cold_bite"
 }
