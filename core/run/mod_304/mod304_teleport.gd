@@ -97,7 +97,7 @@ static func explain(tp: Teleport, graph: MapGraph, from: MapNode) -> Dictionary:
 	return d
 
 
-## 这一刻的指纹：事件、选项、所在点、所有点状态、行动点、固定目标、种子
+## 这一刻的指纹：事件、选项、所在点、所有点状态、行动钟、固定目标、种子
 static func stamp(events: NodeEvents, i: int) -> String:
 	var node := events.pending_node()
 	var def := events.pending_event()
@@ -195,7 +195,7 @@ static func look(events: NodeEvents, i: int) -> Dictionary:
 	return out
 
 
-## 原 choose 走一次，前后量：位置、行动点、侵蚀、起点用过、落地首访（moved 带 first）、传送意图几次。
+## 原 choose 走一次，前后量：位置、行动钟、侵蚀、起点用过、落地首访（moved 带 first）、传送意图几次。
 ## [param ticket] 非空时先对指纹；[param cfg] 关 / 非布尔：直接原 choose，不量
 static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod304Config = null) -> Dictionary:
 	var cw := cfg.why() if cfg != null else ""
@@ -242,13 +242,13 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod304C
 	elif bool(lk["moves"]):
 		var held := t != null and t.is_holding()
 		if t != null and t.current_id != int(lk["landing"]):
-			diff.append("落点 %d ≠ 明细 %d" % [t.current_id, int(lk["landing"])])
+			diff.append("落点 %d != 明细 %d" % [t.current_id, int(lk["landing"])])
 		if c1 - c0 != int(lk["clock"]):
-			diff.append("行动点 %d ≠ 明细 %d" % [c1 - c0, int(lk["clock"])])
+			diff.append("行动钟 %d != 明细 %d" % [c1 - c0, int(lk["clock"])])
 		if not held and tele.size() != 1:
 			diff.append("传送意图 %d 次" % tele.size())
 		if not held and tele.size() == 1 and bool(tele[0][4]) != bool(lk["landing_first"]):
-			diff.append("首访标记 %s ≠ 明细" % str(tele[0][4]))
+			diff.append("首访标记 %s != 明细" % str(tele[0][4]))
 		if node != null and not node.is_visited():
 			diff.append("起点没标用过")
 		r["held"] = held
@@ -265,6 +265,6 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod304C
 			bands += 1
 			nxt += maxi(1, er.mechanic.interval_actions)
 		if er.eroded_bands != bands:
-			diff.append("侵蚀 %d ≠ 照行动点推的 %d" % [er.eroded_bands, bands])
+			diff.append("侵蚀 %d != 照行动钟推的 %d" % [er.eroded_bands, bands])
 		r["erosion"] = [b0, er.eroded_bands]
 	return r

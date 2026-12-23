@@ -6,7 +6,7 @@ const KEY := "mod304"
 
 const HOST_POINTS := [
 	{"at": "core/run/events/outcomes/teleport.gd pick / blocked_reason / apply", "use": "只读照用：选点一行不改；接线时（开发面板、事件日志）调 Mod304Teleport.look 给逐点筛选、并列集、预览点与实落点"},
-	{"at": "core/run/node_events.gd option_state / choose / _after_option / _event_ctx", "use": "原 choose 走一次；Mod304Teleport.choose 只在前后量位置、行动点、首访与用过"},
+	{"at": "core/run/node_events.gd option_state / choose / _after_option / _event_ctx", "use": "原 choose 走一次；Mod304Teleport.choose 只在前后量位置、行动钟、首访与用过"},
 	{"at": "core/run/map_travel.gd apply / quote / moved", "use": "只读：传送意图的计价与落地，由原旅程入口执行"},
 	{"at": "save / load", "use": "Mod304Run.save / restore（开关）"},
 ]
