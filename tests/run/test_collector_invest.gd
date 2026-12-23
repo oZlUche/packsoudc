@@ -8,6 +8,7 @@ const W := preload("res://core/run/roles/collector_wealth.gd")
 const Services := preload("res://core/run/roles/private_services.gd")
 const Cat := preload("res://tests/run/test_collector_catalog.gd")
 const Support := preload("res://tests/run/flow_support.gd")
+const ONE_STOP: Array[int] = [0]
 const SHOWS: Array[StringName] = [&"card_collector_crowd", &"card_collector_plain", &"card_collector_craft", &"card_collector_wild", &"card_collector_dazzle"]
 
 
@@ -181,22 +182,22 @@ static func run_dividend(t: TestCase) -> void:
 	rs.exhibit[I.KEY] = {"level": 2, "paid": 2000}
 	rs.wallet.balance = 0
 	rs.exhibit.erase(W.LEDGER)
-	t.eq(I.pay_dividend(rs, 1), 4, "实投 2000、分红Ⅱ：一处 4 金")
+	t.eq(I.pay_dividend(rs, ONE_STOP), 4, "实投 2000、分红Ⅱ：一处 4 金")
 	rs.exhibit[I.KEY] = {"level": 1, "paid": 500}
 	_take(rs, {I.DIVIDEND: 1})
 	var paid: Array[int] = []
 	for _i in 4:
-		paid.append(I.pay_dividend(rs, 1))
+		paid.append(I.pay_dividend(rs, ONE_STOP))
 	t.eq(paid, [0, 1, 0, 1] as Array[int], "实投 500、分红Ⅰ：每处 0.5，两处凑 1")
-	I.pay_dividend(rs, 1)
+	I.pay_dividend(rs, ONE_STOP)
 	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(rs.to_dict())), rs.chapter, content.items, content.enemies)
 	if back != null:
 		t.eq(back.wallet.balance, rs.wallet.balance, "读档不多给")
-		t.eq(I.pay_dividend(back, 1), 1, "半金余量跟着存档，下一处凑满")
-	t.eq(I.pay_dividend(rs, 3), 2, "一次经过三处：0.5 + 1.5 = 2")
+		t.eq(I.pay_dividend(back, ONE_STOP), 1, "半金余量跟着存档，下一处凑满")
+	t.eq(I.pay_dividend(rs, [0, 0, 0] as Array[int]), 2, "一次经过三处：0.5 + 1.5 = 2")
 	t.eq([W.spent(rs), I.paid(rs)], [0, 500], "分红不冲消费，也不增加本金")
 	rs.selected_faith = &"brute"
-	t.eq(I.pay_dividend(rs, 10), 0, "奉神：停发")
+	t.eq(I.pay_dividend(rs, [0, 0, 0, 0, 0] as Array[int]), 0, "奉神：停发")
 	Support.cleanup(Cat.PREFIX)
 
 
@@ -261,4 +262,45 @@ static func run_walk(t: TestCase) -> void:
 	t.eq(int(gains.get(&"exhibit", 0)), v * 4 * 130 / 10000, "展柜 %d：门庭若市Ⅲ" % v)
 	t.eq(int(gains.get(I.DIVIDEND_REASON, 0)), 45, "满级分红一处 45")
 	t.check(rs.wallet.balance >= bal + 45, "到账")
+	Support.cleanup(Cat.PREFIX)
+
+
+static func run_revisit(t: TestCase) -> void:
+	t.begin("COLLECTOR-06 · 同一个点每多到一次减半：来回走 400 处最多约四处的收入；预览和真走一致；次数跟着存档")
+	var got := Cat._begin(t, [&"golden_horn"])
+	var rs := got[2] as RunState
+	if rs == null:
+		return
+	var content := got[1] as TestSupport.Content
+	_take(rs, {I.INVEST: 1, I.DIVIDEND: 3})
+	rs.exhibit[I.KEY] = {"level": 4, "paid": 15000}
+	var a := X.appraise(rs.board, X.show_bonus(rs))
+	t.eq(int(a["value"]), 1000, "柜里 1000")
+	var one := X.forecast(rs, [7] as Array[int], a)
+	t.eq([one["gold"], one["xp"], one["dividend"]], [40, 4, 45], "第一次：40 金、4 经验、分红 45")
+	var back_forth: Array[int] = []
+	for i in 400:
+		back_forth.append(7 + i % 2)
+	var many := X.forecast(rs, back_forth, a)
+	t.check(int(many["gold"]) >= 158 and int(many["gold"]) <= 160 and int(many["dividend"]) <= 180 and int(many["xp"]) <= 16, "来回 400 处：巡展 %d、分红 %d、经验 %d" % [many["gold"], many["dividend"], many["xp"]])
+	t.eq(rs.exhibit.get(X.VISITS, {}), {}, "只算不记")
+	# 真走：去、回、再去
+	var home := rs.travel.current_id
+	var to: int = rs.travel.available_moves()[0]
+	var preview := ActionPreview.of(rs, [to] as Array[int])
+	t.eq([preview[ActionPreview.SHOW_GOLD], preview[ActionPreview.SHOW_XP]], [85, 4], "地图上写这一处的最终数")
+	t.check(ActionPreview.lines(preview).contains("巡展：+85 金"), "浮窗写出来")
+	var sum := [0]
+	rs.wallet.changed.connect(func(_b: int, d: int, why: StringName) -> void: sum[0] += d if why in [&"exhibit", I.DIVIDEND_REASON] else 0)
+	t.check(rs.travel.step_to(to), "去")
+	t.eq(sum[0], 85, "到手和预览一样")
+	var visits: Dictionary = rs.exhibit[X.VISITS]["n"]
+	t.eq(int(visits.get(str(to), 0)), 1, "记了一次")
+	var saved := RunState.from_dict(JSON.parse_string(JSON.stringify(rs.to_dict())), rs.chapter, content.items, content.enemies)
+	if saved != null:
+		var again := X.forecast(saved, [to] as Array[int], a)
+		t.eq([again["gold"], again["dividend"]], [20, 22], "读档后再来：减半")
+	t.eq(X.forecast(rs, [home] as Array[int], a)["gold"], 40, "出生点第一次回来是全额")
+	rs.exhibit[X.VISITS]["map"] = "别的图"
+	t.eq(X.forecast(rs, [to] as Array[int], a)["gold"], 40, "换了图：清零")
 	Support.cleanup(Cat.PREFIX)

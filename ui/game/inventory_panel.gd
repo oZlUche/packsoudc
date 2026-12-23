@@ -732,7 +732,7 @@ func _exhibit_refresh() -> void:
 	var names: Array[String] = []
 	for id in p.get("combos", []):
 		names.append(Exhibit.recipe_name(String(id)))
-	var text := UiText.pick({"zh": "展柜估值 %d · 下一处 +%d 金、+%d 经验", "en": "Case value %d · next stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
+	var text := UiText.pick({"zh": "展柜估值 %d · 新去处 +%d 金、+%d 经验", "en": "Case value %d · new stop +%d coins, +%d XP"}) % [int(p.get("value", 0)), int(p.get("gold", 0)), int(p.get("xp", 0))]
 	if not names.is_empty():
 		text += " · " + UiText.pick({"zh": "、", "en": ", "}).join(names)
 	exhibit_line.text = text

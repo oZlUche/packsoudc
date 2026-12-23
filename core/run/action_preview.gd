@@ -11,6 +11,8 @@
 class_name ActionPreview
 extends RefCounted
 
+const CollectorExhibit := preload("res://core/run/roles/collector_exhibit.gd")
+
 ## 预测结果的键
 const COUNTDOWN := "countdown"     # 倒计时实际扣几（没有倒计时 = -1）
 const ACTIONS := "actions"     # 行动点合计
@@ -26,6 +28,8 @@ const MONEY_MAYBE := "money_maybe"
 const ITEM_LAYER := "item_layer"     # 0 不会 / 1 可能 / 2 一定 —— 侵蚀一件随身道具（进阶九）
 const ITEM_LOSS := "item_loss"     # 0 / 1 / 2 —— 毁掉一件道具
 const HUNTERS := "hunters"     # 看得见、这一步之后可能够得着的猎手名字
+const SHOW_GOLD := "show_gold"     # 收藏家：巡展加分红一共到手几金
+const SHOW_XP := "show_xp"
 const LOAD_ROOM := "load_room"     # 再重几就到下一档走路倍数（离得远 / 没有下一档 = 0）
 const LOAD_NEXT := "load_next"     # 下一档走一步乘几
 ## §4.3：负重离下一档走路倍数只差上限的这么多成以内才在地图上提（平时留在背包里）
@@ -126,6 +130,13 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]
 	out[LOAD_NEXT] = room[1]
+	if wait_cost == 0 and CollectorExhibit.is_collector(run):
+		var shown: Array[int] = []
+		for intent in intents:
+			shown.append_array(CollectorExhibit.stops_of(intent))
+		var got := CollectorExhibit.forecast(run, shown, CollectorExhibit.appraise(run.board, CollectorExhibit.show_bonus(run)))
+		out[SHOW_GOLD] = int(got["gold"]) + int(got["dividend"])
+		out[SHOW_XP] = int(got["xp"])
 	return out
 
 
@@ -213,6 +224,11 @@ static func lines(p: Dictionary) -> String:
 	if not parts.is_empty():
 		out.append("{c:dim}%s{/c}%s" % [head, UiText.t("preview.sep").join(parts)])
 	out.append(ledger)
+	var shown: Array[String] = []
+	if int(p.get(SHOW_GOLD, 0)) > 0: shown.append(UiText.t("preview.show_gold") % int(p[SHOW_GOLD]))
+	if int(p.get(SHOW_XP, 0)) > 0: shown.append(UiText.t("preview.show_xp") % int(p[SHOW_XP]))
+	if not shown.is_empty():
+		out.append(UiText.t("preview.show") + UiText.t("preview.sep").join(shown))
 	var sure: Array[String] = []
 	var maybe: Array[String] = []
 	if int(p[VITALITY]) > 0: sure.append(UiText.t("preview.vitality") % int(p[VITALITY]))

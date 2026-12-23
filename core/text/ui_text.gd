@@ -1662,6 +1662,9 @@ const TEXT := {
 	"erosion.entry_warning": {"zh": "进入后随机侵蚀一件随身道具。", "en": "Entering erodes a random carried item."},
 	# 局内界面布局方案 §4.2：地图行动代价预览（[ActionPreview]）
 	"preview.ledger": {"zh": "耗时 %d · 距离 %d · 新地点 %d · 探索步 %d", "en": "Time %d · Distance %d · New sites %d · Exploration %d"},
+	"preview.show": {"zh": "巡展：", "en": "Exhibit: "},
+	"preview.show_gold": {"zh": "+%d 金", "en": "+%d gold"},
+	"preview.show_xp": {"zh": "+%d 经验", "en": "+%d XP"},
 	"preview.step": {"zh": "本次行动：", "en": "This move: "},
 	"preview.walk": {"zh": "走 %d 步：", "en": "%d moves: "},
 	"preview.countdown": {"zh": Glossary.COUNTDOWN_WORD + " −%d", "en": "Countdown −%d"},

@@ -227,18 +227,27 @@ static func dividend_milli(run: RunState) -> int:
 	return paid(run) * _rank(run, DIVIDEND)
 
 
-## 到了 [param stops] 处：给钱、留余量，返回给了多少
-static func pay_dividend(run: RunState, stops: int) -> int:
-	var due := dividend_milli(run) * maxi(0, stops)
-	if due <= 0 or run.wallet == null:
-		return 0
-	due += int(state(run).get("rem", 0))
+## 接连到几处会分多少：[param halves] 是每一处减半几次（重复到的点）。返回 {"gold", "rem"}，不改状态
+static func dividend(run: RunState, halves: Array[int]) -> Dictionary:
+	var milli := dividend_milli(run)
+	var due := int(state(run).get("rem", 0))
+	if milli <= 0:
+		return {"gold": 0, "rem": due}
+	for h in halves:
+		due += milli >> h
 	@warning_ignore("integer_division")
-	var gold := due / DIVIDEND_DENOM
-	_write(run, "rem", due % DIVIDEND_DENOM)
-	if gold > 0:
-		run.wallet.earn(gold, DIVIDEND_REASON)
-	return gold
+	return {"gold": due / DIVIDEND_DENOM, "rem": due % DIVIDEND_DENOM}
+
+
+## 到了这几处：给钱、留余量，返回给了多少
+static func pay_dividend(run: RunState, halves: Array[int]) -> int:
+	if dividend_milli(run) <= 0 or run.wallet == null:
+		return 0
+	var got := dividend(run, halves)
+	_write(run, "rem", got["rem"])
+	if int(got["gold"]) > 0:
+		run.wallet.earn(int(got["gold"]), DIVIDEND_REASON)
+	return int(got["gold"])
 
 
 ## 每到一处的分红写给人看：最多一位小数

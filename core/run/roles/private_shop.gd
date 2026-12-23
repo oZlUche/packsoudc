@@ -8,6 +8,7 @@
 ##   其余五项（COLLECTOR-04）在 [code]private_services.gd[/code]。
 extends RefCounted
 
+const Exhibit := preload("res://core/run/roles/collector_exhibit.gd")
 const Invest := preload("res://core/run/roles/collector_invest.gd")
 const Services := preload("res://core/run/roles/private_services.gd")
 const CHARACTER := &"collector"
@@ -34,7 +35,7 @@ static func is_collector(run: RunState) -> bool:
 
 ## 这一趟的随行商人记在哪张图上（每局一张图；换章的新一局本来就是新的记录）
 static func map_key(run: RunState) -> String:
-	return "%s:%d" % [String(run.chapter.id) if run.chapter != null else "", run.run_seed]
+	return Exhibit.map_key(run)
 
 
 ## 叫不出来的原因；空串 = 能叫。只看局面，界面在哪一屏由调用方管（战斗中没有入口）
