@@ -259,6 +259,9 @@ var nature_graft_run: Dictionary = {}
 var skill_yield_run: Dictionary = {}
 ## P07-L1-15 战后金币实收（[P07BattleReceipt]）：候选开关开着出发才有；空 = 原路
 var battle_receipt: Dictionary = {}
+## P07-L1-16：战前行动（固定战点逃跑、留点再挑战、共享次数的账、「留一手」的升级记录，[P07EncounterActions]）。
+## 出发时候选开关开着才建；旧局没有 = 原来的「退回」；没有不写键
+var encounter_actions: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -2017,6 +2020,9 @@ func _wire_events() -> void:
 			if rid != "":
 				events.last_battle["receipt"] = rid)     # QA-Battle-Receipt：结算身份随这一场的支付交回
 	events.battle_paid.connect(func(n: MapNode, paid: Dictionary): P07BattleReceipt.pay(self, n, paid))     # P07-L1-15：支付点交来的实收
+	events.battle_pending.connect(func(n: MapNode, _t: StringName, _c: Dictionary): P07EncounterActions.on_pending(self, n))     # P07-L1-16
+	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07EncounterActions.on_battle(self, n))
+	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
@@ -2402,6 +2408,8 @@ func to_dict() -> Dictionary:
 		out["skill_yield_run"] = skill_yield_run.duplicate(true)     # P07-L1-12
 	if not battle_receipt.is_empty():
 		out["battle_receipt"] = battle_receipt.duplicate(true)     # P07-L1-15
+	if not encounter_actions.is_empty():
+		out["encounter_actions"] = P07EncounterActions.save_of(self)     # P07-L1-16
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if not library.is_empty():
@@ -2851,6 +2859,7 @@ static func from_dict(
 	s.nature_graft_run = P07NatureGraftRun.load_state(d.get("nature_graft_run", {}))     # P07-L1-11
 	s.skill_yield_run = P07SkillYieldRun.load_state(d.get("skill_yield_run", {}))     # P07-L1-12
 	s.battle_receipt = P07BattleReceipt.load_state(d.get("battle_receipt", {}))     # P07-L1-15
+	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample

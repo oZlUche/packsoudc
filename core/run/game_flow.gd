@@ -2367,6 +2367,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（同一开关，出发时定）
+		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
@@ -2685,7 +2686,50 @@ func retreat_reason() -> String:
 		return UiText.t("log.no_run")
 	if run.chapter != null and run.chapter.skip_setup:
 		return UiText.t("pre.no_retreat")
+	if P07EncounterActions.pending_fixed(run) != null:
+		return UiText.t("pre.no_retreat")     # P07-L1-16：这一趟的固定战点改为「逃跑」（[method escape_battle]）
 	return run.events.retreat_reason()
+
+
+## P07-L1-16：战前屏「逃跑」那一键现在的样子（[method P07EncounterActions.escape_view]；不给 = shown 为 false，照旧「退回」）
+func escape_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07EncounterActions.escape_view(run)
+
+
+## P07-L1-16：按「逃跑」（[param view] = 这一页建起时的 [method escape_view]，空 = 现在的）。成功：等着的一场清掉、人留在点上、
+## 存档、回地图；没逃掉：立刻开战。同一个确认再按一次只回第一次的结果。返回 [method P07EncounterActions.escape] 的结果
+func escape_battle(view: Dictionary = {}) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07EncounterActions.X_OFF}
+	var v := view if not view.is_empty() else escape_view()
+	var snap := P07EncounterActions.snapshot(run)
+	var res := P07EncounterActions.escape(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	if String(res["outcome"]) == P07ActionLedger.O_STAY:
+		# QA-Action-Ledger（L1-16）：写成档才算逃掉 —— 没写成就把待战、停留点、次数和这次请求放回去，页面不动，原样可再按
+		if not save():
+			P07EncounterActions.restore(run, snap)
+			return {"ok": false, "why": P07EncounterActions.X_SAVE, "act": res["act"], "outcome": "", "pct": res["pct"],
+				"roll": res["roll"], "replay": false}
+		if recorder != null:
+			recorder.record(run)
+		_flush()
+	else:
+		start_battle()     # 没逃掉：直接开战，不另罚、不再给第二个选择
+	return res
+
+
+## P07-L1-16：脱身后还站在点上，按「再次挑战」：这一场重新等着开打（战前屏，新一次接敌）。返回空串 = 开了
+func rechallenge() -> String:
+	if run == null:
+		return P07EncounterActions.X_OFF
+	var why := P07EncounterActions.rechallenge(run)
+	if why == "":
+		_flush()
+	return why
 
 
 ## 248：按「退回」：这一场先不打，人退回上一个点（照走一步），然后往下走（回地图，或退回去那一步引出的下一屏）。返回空串 = 退了
