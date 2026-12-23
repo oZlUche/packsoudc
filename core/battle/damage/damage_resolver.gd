@@ -121,6 +121,9 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.cancelled = true
 		packet.element_immune = true
 
+	if victim.trick != null and not packet.cancelled and not pure and packet.source_side != victim.side and victim.trick.shrug(ctx, packet):
+		packet.cancelled = true     # RUINS-FOE-01 数数的人
+
 	if packet.cancelled:
 		packet.final = 0
 		packet.applied = 0
@@ -227,6 +230,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		# 426：元素之躯 —— 另外两种元素自己一个乘区，排在易伤轴、按类型的易伤之后，和它们相乘；乘完才扣护甲
 		if element_body_hits(victim, packet.type):
 			amount = maxi(0, StatMath.mul(amount, victim.element_body_factor))
+		if victim.trick != null:
+			amount = maxi(0, victim.trick.suffer(ctx, amount))     # RUINS-FOE-01 堵门的
 	packet.final = amount
 	if not victim.exhibit.is_empty():
 		amount = preload("res://core/battle/exhibit_battle.gd").guard(victim, packet, amount)     # COLLECTOR-02 替身衣

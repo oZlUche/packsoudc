@@ -1,0 +1,68 @@
+{
+  "id": "door_jammer",
+  "lines": [
+    {
+      "key": "open",
+      "text": "里面有人！别推！",
+      "texts": {
+        "en": "Occupied! Stop pushing!"
+      }
+    },
+    {
+      "key": "status",
+      "text": "从门缝里进来了！",
+      "texts": {
+        "en": "It's coming through the crack!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "门外头炸了？",
+      "texts": {
+        "en": "Did something blow up out there?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "门板裂了，我还没裂。",
+      "texts": {
+        "en": "The door cracked. I didn't."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "别推了，要倒了。",
+      "texts": {
+        "en": "Stop pushing, it's going."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "我只是想躲一晚上……",
+      "texts": {
+        "en": "I only wanted one night..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你走，我就不追。",
+      "texts": {
+        "en": "Leave and I won't follow."
+      }
+    },
+    {
+      "key": "win",
+      "text": "关好了。",
+      "texts": {
+        "en": "Shut. Good."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "门……给你开着。",
+      "texts": {
+        "en": "Door's... open."
+      }
+    }
+  ]
+}

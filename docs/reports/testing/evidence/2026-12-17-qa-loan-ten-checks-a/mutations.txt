@@ -1,0 +1,6 @@
+QA-Loan-Ten-Checks A r1 · 变异对照（bash tools/test.sh test_p07_loan_layout，HOME=TMPDIR=/tmp/gln；变异只在本地临时改 core/run/faith/p07_loan_layout.gd，未提交）
+
+修复后测试 + 原代码                 通过 1274 / 1274，非预期 ERROR 0
+m_hist  预览往原状态 hist 追加一步   新测试失败 6 / 1274；旧测试（自比）通过 1253 / 1253 —— 原缺口复现
+m_items 预览把原状态最后一件挪位     新测试失败 7 / 1274
+另：内容检查「财」不在字集（core/run/faith/p07_loan_layout.gd），分支既有，与本单无关
