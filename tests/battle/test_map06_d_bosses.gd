@@ -262,25 +262,19 @@ static func _start(t: TestCase, c: TestSupport.Content, run_seed: int) -> GameFl
 	return f
 
 
-## 首领是 [param boss] 的一局，走到它面前，停在战前准备
+## 开一局，首领点写成 [param boss]，直接站到它面前，停在战前准备
 static func _facing(t: TestCase, boss: StringName) -> GameFlow:
-	var c := Base._content()
-	for s in 40:
-		var f := _start(t, c, 300 + s)
-		if f == null:
-			return null
-		if WoodCore.boss_of(f.run) != boss:
-			f.run.dispose()
-			continue
-		var r := f.run
-		var core := WoodCore.core_node(r)
-		if r.board.free_cell_count() < 12:
-			t.check(r.board.try_add(ItemInstance.create(r.items.get_def(&"war_pack"))), "垫一个包")
-		r.travel.start_at(core.id)
-		r.events.pending_battle = {"node": core.id, "type": "core", "content": core.content, "kind": "node"}
-		return f
-	t.check(false, "找不到首领是 %s 的种子" % boss)
-	return null
+	var f := _start(t, Base._content(), 300)
+	if f == null:
+		return null
+	var r := f.run
+	var core := WoodCore.core_node(r)
+	core.content = EnemyPlacer.build_content(r.enemies.enemy(boss), r.pool, r.items, int(core.content.get("strength", TIER)), Trio._rng("core"), r.carry_rule)["content"]
+	if r.board.free_cell_count() < 12:
+		t.check(r.board.try_add(ItemInstance.create(r.items.get_def(&"war_pack"))), "垫一个包")
+	r.travel.start_at(core.id)
+	r.events.pending_battle = {"node": core.id, "type": "core", "content": core.content, "kind": "node"}
+	return f
 
 
 static func run_choice(t: TestCase) -> void:
