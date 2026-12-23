@@ -108,6 +108,8 @@ static func _expected_no_random() -> Array[String]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
 	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick"])
+	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）
+	out.append("slit_shield")
 	return out
 
 
@@ -137,7 +139,8 @@ static func _pool_leaks(ids: Array, pool: Array, codex: Array) -> Array[String]:
 
 ## 360 A12：难度表按敌人池点名守卫带的联动道具（只给那一名守卫，不是随机来源）
 ## 角色文件另查（只许借件点名），这里跳过
-const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters"]
+## ITEM-SLIT-SHIELD：集市固定摊点名（`extra_ids` / `staple_ids`）也是固定来源，见 [method Market._named_only]
+const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulties", "characters", "market_stalls"]
 ## P06-2A：信使背囊与牺牲匣的探索来源按定义 id 显式放行（卡片要求点名），只许这一份配置点这两件
 const _ALLOWED_FILES := {"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"]}
 
