@@ -95,6 +95,9 @@ func watch() -> Array[Signal]:
 	var spec := SpecialtyModule.of(run)     # FACTION-01
 	if spec != null:
 		out.append(spec.updated)
+	var joint := JointModule.of(run)     # JOINT-02
+	if joint != null:
+		out.append(joint.updated)
 	return out
 
 
@@ -113,6 +116,9 @@ func status_rows() -> Array[Dictionary]:
 			out.append({"name": UiText.t("spec.hint_name") % UiText.t("spec.kind_%s" % h["kind"]),
 				"side": UiText.t("spec.hint_side") % [SpecialtyBearing.text(screen, h), int(h["steps"])], "def": null})
 		out.append_array(spec.rows())
+	var joint := JointModule.of(run)     # JOINT-02：联合服务用没用、留着的饭
+	if joint != null:
+		out.append_array(joint.rows())
 	var left := run.travel.new_places_left() if run.travel != null else 0     # PAGES-01：巡路员的挎包
 	if left > 0:
 		out.append({"name": Names.of(run.items.get_def(LogPages.SATCHEL)), "side": UiText.t("hud.new_place_next") if left == 1 else UiText.t("hud.new_place_left") % left, "def": null})

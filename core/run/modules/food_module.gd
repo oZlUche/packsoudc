@@ -108,7 +108,7 @@ func eat(inst: ItemInstance) -> Dictionary:
 	return {"steps": steps, "stats": stats_of(entry)}
 
 
-## BAG-PACK-02：当场端来的一份（没进过背包）：直接挂饱食
+## BAG-PACK-02、JOINT-02：当场端来的一份（没进过背包）：直接挂饱食
 func serve(def: ItemDef) -> Dictionary:
 	if not is_edible(def):
 		return {}

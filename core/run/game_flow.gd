@@ -2910,6 +2910,8 @@ func save_settings() -> bool:
 var specialty: Dictionary = {}
 ## 专精做不成、这一局没出发的原因
 var specialty_why := ""
+## JOINT-02：这一趟选的联合服务（出征页写；开局那一刻读一次就清掉）
+var joint: StringName = &""
 
 
 func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse: Array[int] = [] as Array[int],
@@ -2922,6 +2924,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var spec := specialty
 	specialty = {}
 	specialty_why = ""
+	var joint_id := joint if joint_open(chapter) and JointServices.tier(meta.commissions, joint) > 0 else &""
+	joint = &""
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
@@ -2973,6 +2977,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[RoadSketchModule.ID] = {"on": true}
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
+	if joint_id != &"":
+		inputs[JointModule.ID] = {"service": String(joint_id), "tier": JointServices.tier(meta.commissions, joint_id)}     # JOINT-02
 	if spec_def != null:
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
@@ -3035,6 +3041,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var note_count := _notes.size()
 	if spec_mod != null and Specialties.status(meta.commissions, spec_def) == Specialties.TRIAL:
 		meta.commissions.trials[String(spec_def.id)] = true
+	if joint_open(chapter):
+		meta.commissions.perks[JointServices.LAST] = String(joint_id)
 	if specialty_open(chapter):
 		meta.commissions.last_specialty = {"faction": String(spec_def.id), "pick": String(spec_mod.pick)} if spec_mod != null else {}
 	var warehouse := meta.warehouse
@@ -3138,6 +3146,11 @@ func specialty_open(chapter: ChapterDef) -> bool:
 	if meta == null or chapter == null or not chapter.allow_carry_in or tutorial_chapters().has(chapter) or not commissions_visible():
 		return false
 	return Specialties.factions().any(func(f: FactionDef) -> bool: return Specialties.status(meta.commissions, f) != Specialties.LOCKED)
+
+
+## JOINT-02：这一章能不能选联合服务
+func joint_open(chapter: ChapterDef) -> bool:
+	return specialty_open(chapter) and not JointServices.open(meta.commissions).is_empty()
 
 
 ## 测试报告 12-02 P1：出发成功这一刻就有可以接回的一局 —— 先写局内档，再写局外（扣款、拿走的道具、[member MetaState.departed_run]）。

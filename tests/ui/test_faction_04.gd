@@ -138,7 +138,7 @@ static func frame_sketch(t: TestCase, root: Window) -> void:
 	mod.note(run.map.get_node(by[&"rest"][0]))
 	t.eq(mod.why_not(), "", "两种了")
 	var goal := mod._exit()
-	var way := mod._unknown_on_way(int(goal["id"]), int(goal["steps"]))
+	var way := RoadSketchModule.unknown_between(run, run.travel.current_id, int(goal["id"]))
 	var hidden: Array = run.map.node_ids().filter(func(id: int) -> bool: return run.map.get_node(id).type == &"random" and not run.map.get_node(id).content.has("resolved_type"))
 	var said: String = game.base().ask_way()
 	t.check(said != "", "问到了：%s" % said)
