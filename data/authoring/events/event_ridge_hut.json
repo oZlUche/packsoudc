@@ -63,11 +63,11 @@
       "requires": [
         {
           "type": "has_item",
+          "takeable": true,
           "tags": [
             "material",
             "wood"
-          ],
-          "takeable": true
+          ]
         }
       ],
       "outcomes": [
