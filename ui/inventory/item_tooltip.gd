@@ -120,6 +120,8 @@ static func bag_field_lines(def: ItemDef) -> Array[String]:
 		out.append(EffectRows.pair(UiText.t("tip.bag_weight"), UiText.t("tip.bag_half") if is_equal_approx(def.bag_weight_mult, 0.5) else "×" + String.num(def.bag_weight_mult, 2)))
 	if def.bag_entrust_uses > 0:
 		out.append(UiText.t("tip.bag_entrust_uses") % def.bag_entrust_uses)     # P06-1 信使背囊
+	if def.bag_new_place_every > 0:
+		out.append(UiText.t("tip.bag_new_place") % def.bag_new_place_every)     # PAGES-01
 	if def.bag_sacrifice:
 		out.append(UiText.t("tip.bag_sacrifice"))     # P06-2 牺牲匣：空匣也消耗，先写明
 	if def.bag_homing:

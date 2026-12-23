@@ -3297,10 +3297,12 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 			report.warn("bag_accept_tags", "不是包，准入标签不会生效")
 		if not def.bag_mods.is_empty():
 			report.warn("bag_mods", "不是包，包体效果不会生效")
-		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or def.bag_entrust_uses != 0 or def.bag_sacrifice or def.bag_homing or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty() or def.bag_exhibit:
+		if def.bag_wear_free or def.bag_wear_save_chance > 0.0 or def.bag_value_mult != 1.0 or def.bag_weight_mult != 1.0 or def.bag_amount_mult != 1.0 or def.bag_give_mult != 1.0 or def.bag_extra_uses != 0 or def.bag_entrust_uses != 0 or def.bag_sacrifice or def.bag_homing or not def.bag_target_tags.is_empty() or not def.bag_solo.is_empty() or def.bag_exhibit or def.bag_new_place_every != 0:
 			report.warn("bag_wear_free", "不是包，包体效果不会生效")     # 209：三个包体字段同一句
 	elif def.bag_value_mult < 0.0 or def.bag_weight_mult < 0.0 or def.bag_amount_mult < 0.0 or def.bag_give_mult < 0.0:
 		report.error("bag_value_mult", "倍率不能为负")
+	if def.bag_new_place_every < 0 or def.bag_new_place_every == 1:
+		report.error("bag_new_place_every", "写 0（没有）或至少 2")     # PAGES-01
 	if def.bag_extra_uses < 0:
 		report.error("bag_extra_uses", "多用次数不能为负")
 	if def.bag_entrust_uses < 0:

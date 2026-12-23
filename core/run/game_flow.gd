@@ -2510,6 +2510,31 @@ func dev_set_tech_level(id: StringName, level: int) -> int:
 	return lv
 
 
+## PAGES-01：五页日志凑齐后第一次回营 —— 在营地上叠一则短事件，合上书页送出挎包（只一次）。返回弹了没有
+func _pages_home() -> bool:
+	var def: EventDef = event_defs.get(LogPages.HOME_EVENT, null)
+	if def == null or (run != null and not run.is_over()) or not LogPages.home_due(meta) or items == null or items.get_def(LogPages.SATCHEL) == null:
+		return false
+	show_briefing(def, func():
+		camp_gift = LogPages.give(meta, items)
+		save_meta())
+	return true
+
+
+## PAGES-01：弄丢的挎包花钱重做一只。返回做没做成
+func remake_satchel() -> bool:
+	var inst := LogPages.remake(meta, items) if run == null or run.is_over() else null
+	if inst == null:
+		return false
+	camp_gift = inst
+	save_meta()
+	return true
+
+
+## PAGES-01：刚在营地送出、还没弹「获得」的那件（[MetaScreen] 弹完清掉）
+var camp_gift: ItemInstance = null
+
+
 ## 局外解锁的开关（占位：将来由成长系统决定）。改了就存
 func toggle_unlock(id: StringName) -> bool:
 	var on := meta.toggle_unlock(id)
@@ -2521,6 +2546,7 @@ func show_meta() -> void:
 	if meta != null and meta.store_pending() > 0:     # 统一教程 B：放不下的教程奖励，腾出地方了就放进去
 		save_meta()
 	_go(Screen.META)
+	_pages_home()
 
 
 func show_settings() -> void:
@@ -2699,6 +2725,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if meta.board != null:
 		meta.discard_board()     # 搬空了的空棋盘（一键置入后留着显示的）一并丢
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
+	if not tutorial_chapters().has(chapter):
+		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -3328,6 +3356,7 @@ func finish_result() -> void:
 	meta.drop_empty_board()     # 作者 2026-10-13：结算屏里搬空的棋盘留着显示，离开时才丢
 	save_meta()
 	_go(Screen.META, {"result": result})
+	_pages_home()
 
 
 ## 085：这一局之后的下一章（撤离成功、这一章配了 next_chapter、它开着）；没有 null。

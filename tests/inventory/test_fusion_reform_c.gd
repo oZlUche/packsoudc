@@ -123,6 +123,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["storm_rod", "ram_hoof", "swift_beak", "mycelium_lash", "counterweight_maul", "rootsilver_ore", "glowcap", "mycelium_cord", "thunder_maul"])
 	# ROLE-MERCHANT-01 行商借的分栏货箱（承运货是委托物，另算）
 	out.append("merchant_crate")
+	# PAGES-01：五页日志凑齐才送
+	out.append("wardens_satchel")
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
 	return out

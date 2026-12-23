@@ -1,0 +1,31 @@
+{
+  "id": "event_page_mine",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「他们给我留了一副碗筷。我说我只是路过。没有人答话，碗里是满的。」",
+  "texts": {
+    "en": "\"They had set a place for me. I said I was only passing through. No one answered. The bowl was full.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "event_page_mine"
+        }
+      ]
+    },
+    {
+      "label": "放回原处",
+      "labels": {
+        "en": "Put it back"
+      }
+    }
+  ]
+}

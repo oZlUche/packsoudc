@@ -1,0 +1,19 @@
+{
+  "id": "event_pages_home",
+  "title": "五页纸",
+  "titles": {
+    "en": "Five Pages"
+  },
+  "text": "你把五页纸按日子排好。背面拼起来是一张图，画的是这处营地，门口打了个叉。你去挖了挖。包还是干的。",
+  "texts": {
+    "en": "You lay the five pages out by day. Together, their backs make a map. It shows this camp, with a cross by the gate. You go and dig. The bag is still dry."
+  },
+  "options": [
+    {
+      "label": "把包拿起来",
+      "labels": {
+        "en": "Take the bag"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "event_page_ridge",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「上来容易。我数了，一共四百一十二级。下去的台阶一级也没有。」",
+  "texts": {
+    "en": "\"Coming up was easy. I counted four hundred and twelve steps. There isn't a single one going down.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "event_page_ridge"
+        }
+      ]
+    },
+    {
+      "label": "放回原处",
+      "labels": {
+        "en": "Put it back"
+      }
+    }
+  ]
+}
