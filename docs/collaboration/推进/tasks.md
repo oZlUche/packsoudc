@@ -1,5 +1,7 @@
 # Codex · 任务与设计
 
+**[2026-12-23 换班](发布/2026-12-23-内容首批.md)**　Codex 额度用完，作者指定由 Claude 线程接手设计和派单。新卡只看[首批十张](发布/2026-12-23-内容首批.md)、[第二批五张](发布/2026-12-23-内容第二批.md)和[契约难度两张](发布/2026-12-23-契约难度.md)、[第三批六张](发布/2026-12-23-内容第三批.md)，每张都要接进正式入口。合并和验收归整合线程，修复区派单归协调者。候选分支由谁合、合到哪一步，看[整合看板](整合看板.md)，不要重复整合。**先看标注再动手**：设计稿开头写着「已接手」的部分已有人在做，[规则](多线程接单方案.md#claim-mark)对 Claude 和 Codex 一样。本页下文的「主 Codex」「API 会话」职责，在 Codex 恢复前按这一条执行。
+
 **[逐项实装与角色扩展](主线交接.md#incremental-main-20261223)**　按最新角色与合入授权执行。
 
 **[API-145-20261221](主线交接.md#api-145)**　原一、四、五线待接 4、3、3 张已全部移交「API调动分配」，停止原线领取和补单。保留正式编号、唯一分支、基线、写域和候选目标，取消原线接续顺序，云端按真实依赖自主分配。MOD-673 第二阶段再议。二线后续队列暂停，三线按 12 月 23 日恢复记录续接。
@@ -49,23 +51,34 @@
 
 <a id="current-queues"></a>
 
-**第一阶段**　云端先落实正式入口，原线只跟进已有交件。以下为本地待接，已移交的卡另列，不能由原线认领。
+**2026-12-23 核对后的队列**　一到四线正在合 P06、P07 分支，合完再接新卡。五线和云端会话已停，不再派单。
 
-| 线程 | 在手或最近交件 | 按序待接 | 当前待接 |
-|---|---|---|---|
-| claude-1 | 园丁就地取材 [#3013](https://github.com/oZlUche/packsoudc/pull/3013) 开发中，MOD-525 [#3008](https://github.com/oZlUche/packsoudc/pull/3008) 已交 | — | 0 |
-| claude-2 | MOD-650 [#2995](https://github.com/oZlUche/packsoudc/pull/2995) 已交，MOD-653 [#3004](https://github.com/oZlUche/packsoudc/pull/3004) 已交候选 | 原队列已领完，恢复来源待核 | 0 |
-| claude-3 | MOD-561 [#2989](https://github.com/oZlUche/packsoudc/pull/2989)、559 [#2992](https://github.com/oZlUche/packsoudc/pull/2992)、560 [#2994](https://github.com/oZlUche/packsoudc/pull/2994) 已交候选 | [MOD-527](发布/MOD-527.md) 待认领 → [ITEM-SLIT-SHIELD](发布/ITEM-SLIT-SHIELD.md) | 2 |
-| claude-4 | 废墟普通敌人 [#3016](https://github.com/oZlUche/packsoudc/pull/3016) 开发中 | — | 0 |
-| claude-5 | [MOD-670 #2768](https://github.com/oZlUche/packsoudc/pull/2768)、[MOD-671 #2770](https://github.com/oZlUche/packsoudc/pull/2770)、[MOD-672 #2771](https://github.com/oZlUche/packsoudc/pull/2771) 已交候选 | 已转云端，停止续派 | 0 |
+认领记录已回读远端的写「已认领」，其余为已指定。
 
-**云端移交清单（共 10 张）**　批次及实际进度见[主线交接](主线交接.md#api-145)。
+| 线程 | 在手 | 接下来 |
+|---|---|---|
+| claude-1 | P07 一线角色局整合 | [ROLE-MERCHANT-01](发布/2026-12-23-内容第二批.md#role-merchant-01)，整合入 main 后 [LIVE-ANDREUS-01](发布/2026-12-23-内容第二批.md#live-andreus-01) |
+| claude-2 | P07 演练与二线分支整合；[PET-01](发布/2026-12-23-内容第二批.md#pet-01)，已认领 | [ROLE-TAMER-01](发布/2026-12-23-内容第二批.md#role-tamer-01) |
+| claude-3 | P06 分支整合；[MAP03-D](发布/2026-12-23-内容首批.md#map03-d) | [KIT-01](发布/2026-12-23-内容第三批.md#kit-01) |
+| claude-4 | [MAP03-B](发布/2026-12-23-内容首批.md#map03-b)，已认领 | [MAP03-C](发布/2026-12-23-内容首批.md#map03-c)、[LIVE-EARTH-01](发布/2026-12-23-内容第二批.md#live-earth-01) |
+| fix-01 | [ROLE-GAMBLER-01](发布/2026-12-23-内容首批.md#role-gambler-01)，已认领 | [HOUR-ENEMY-01](发布/2026-12-23-内容第三批.md#hour-enemy-01) |
+| fix-02 | [ROLE-COLLECTOR-01](发布/2026-12-23-内容首批.md#role-collector-01)，已认领 | [NOTE-01](发布/2026-12-23-内容第三批.md#note-01) |
+| fix-04 | [MAP03-A](发布/2026-12-23-内容首批.md#map03-a)，已认领 | [BAG-HAUL-01](发布/2026-12-23-内容第三批.md#bag-haul-01) |
+| fix-05 | [ITEM-SLIT-SHIELD](发布/2026-12-23-内容首批.md#item-slit-shield)，已认领；[LIVE-STAR-09](发布/2026-12-23-内容首批.md#live-star-09) 已交 #3032 | [HOUR-ITEM-01](发布/2026-12-23-内容第三批.md#hour-item-01) |
+| fix-06 | [MAP03-E](发布/2026-12-23-内容首批.md#map03-e)，已认领；[LIVE-BPGAP-71](发布/2026-12-23-内容首批.md#live-bpgap-71) 已交 #3033 | [HOUR-EVENT-01](发布/2026-12-23-内容第三批.md#hour-event-01) |
+| pact-rules（开发契约式难度的规则） | [PACT-RULES](发布/2026-12-23-契约难度.md#pact-rules) | |
+| pact-ui（开发契约式难度的界面） | [PACT-UI](发布/2026-12-23-契约难度.md#pact-ui) | |
 
-| 原线程 | API调动分配自主安排 |
-|---|---|
-| claude-1 | [RUN-STAR-09](发布/RUN-STAR-09.md)、[MOD-644](发布/模块化核查与分批改造.md#m644)、[MOD-651](发布/模块化核查与分批改造.md#m651)、[MOD-523](发布/模块化核查与分批改造.md#m523) |
-| claude-4 | [MOD-648](发布/模块化核查与分批改造.md#m648)、[MOD-649](发布/模块化核查与分批改造.md#m649)、[MOD-652](发布/模块化核查与分批改造.md#m652) |
-| claude-5 | [BP-GAP-71](发布/BP-GAP-71.md)、[MOD-674](发布/模块化核查与分批改造.md#m674)、[MOD-675](发布/模块化核查与分批改造.md#m675) |
+**原云端十卡的真实状态**　此前记为待领，核对远端后十张都已在 12 月 21 至 22 日交了草稿候选，不能重派。
+
+| 卡 | 候选 | 处理 |
+|---|---|---|
+| RUN-STAR-09 | [#2795](https://github.com/oZlUche/packsoudc/pull/2795) | 改动游戏，转 LIVE-STAR-09 接入 |
+| BP-GAP-71 | [#2794](https://github.com/oZlUche/packsoudc/pull/2794) | 改动游戏，转 LIVE-BPGAP-71 接入 |
+| MOD-644、651、648、649、652、674、675 | [#2823](https://github.com/oZlUche/packsoudc/pull/2823)、[#2800](https://github.com/oZlUche/packsoudc/pull/2800)、[#2830](https://github.com/oZlUche/packsoudc/pull/2830)、[#2834](https://github.com/oZlUche/packsoudc/pull/2834)、[#2837](https://github.com/oZlUche/packsoudc/pull/2837)、[#2798](https://github.com/oZlUche/packsoudc/pull/2798)、[#2842](https://github.com/oZlUche/packsoudc/pull/2842) | 独立核查模块，留档，不再补单 |
+| MOD-523 | [#2850](https://github.com/oZlUche/packsoudc/pull/2850) | 存档类，最后处理 |
+
+MOD-527、MOD-673 退回储备。不再发只做核查和对照副本的 MOD 新卡。
 
 T24、T25、T29 已交件。[T27 已交件](acceptance.md#casework-27)，二线已交 MOD-02、05、08 与 11。一线 MOD-03 A2 已交，直接看[本轮答复](acceptance.md#soup-and-workshop)。三线已交 MOD-06、09、12，[T39](发布/P07-T39.md) 和 MOD-15 交件后按 [MOD-17 → 19 → 20 → 21 → 23 → 24 → 25 → 30 → 31 → 32](发布/README.md#mod-batches) 接续。T33 暂停，[可独立开工 2 张，预留 0 张](发布/任务储备.md#reserve65)。[T17 六题交件与裁决](acceptance.md#six-menu)已记录，[一线已交 MOD-01 与 MOD-03 A1](acceptance.md#protection-01)。蛮神反复开窗的释放问题只暂停受影响路线放行，见[检验线结论](../../reports/testing/2026-12-17-qa-star-loss.md)。P06-6 原条件保留。
 
