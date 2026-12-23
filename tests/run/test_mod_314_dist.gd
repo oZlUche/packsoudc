@@ -120,4 +120,4 @@ static func run_real(t: TestCase) -> void:
 		if directed == 0:
 			t.eq(diffs, 0, "%s：没有单向路，两种距离一致" % type)
 		else:
-			t.check(true, "%s：有 %d 条单向路，差异 %d 处" % [type, directed, diffs])
+			t.skip("%s：有 %d 条单向路，差异 %d 处" % [type, directed, diffs])
