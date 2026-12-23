@@ -2366,6 +2366,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07BruteDelayRun.start(state, meta)     # P07-L1-10：蛮神「压怒」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07NatureGraftRun.start(state, meta)     # P07-L1-11：自然「接枝」线索与试用（同一开关，出发时定；账号偏好开局拍下）
 		P07SkillYieldRun.start(state, meta)     # P07-L1-12：技巧「让手」线索与试用（同一开关，出发时定；账号偏好开局拍下）
+		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（同一开关，出发时定）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	_issue_commission_items(state)     # 336：任务信这类发进背包
@@ -3677,7 +3678,7 @@ func _adopt(state: RunState) -> void:
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够
 		if _queue.is_empty() or int(_queue[-1]["screen"]) != Screen.LOOT:
-			_push({"screen": Screen.LOOT, "container": container}))
+			_push({"screen": Screen.LOOT, "container": container, "receipt": P07BattleReceipt.page_id(state)}))     # P07-L1-15：这一页认哪一笔
 	ev.search_opened.connect(func(_node: MapNode, session: SearchSession):
 		# 会话结束（遭遇、离开）由这里接着往下走，屏不必管
 		session.ended.connect(func(_why: StringName): _flush()))
@@ -3888,7 +3889,14 @@ func _skippable(entry: Dictionary) -> bool:
 	return false
 
 
+## 队里还排着 [param s] 这一屏没开（P07-L1-15：战果页看后面有没有战利品）
+func queued(s: int) -> bool:
+	return _queue.any(func(e: Dictionary) -> bool: return int(e["screen"]) == s)
+
+
 func _go(s: int, payload: Dictionary = {}) -> void:
+	if run != null and s != Screen.LOOT and (screen == Screen.LOOT or screen == Screen.BATTLE):
+		P07BattleReceipt.leave(run, String(last_payload.get("receipt", P07BattleReceipt.page_id(run))))     # P07-L1-15：离开战利品 / 战果页 = 这一笔展示结束（存退不经过这里）
 	screen = s
 	last_payload = payload
 	screen_changed.emit(s, payload)
