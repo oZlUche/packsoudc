@@ -37,7 +37,7 @@ const ImportCheck := preload("res://tools/import_check.gd")
 ## 200：开发版 / 玩家版只认一把门。按路径 preload（DevGate 是全局类，这个脚本不许按类名引用）
 const DevGateScript := preload("res://core/dev_gate.gd")
 ## 476：地图制作器的试玩 —— 试玩时「返回」回制作器
-const Playtest := preload("res://ui/map_editor/map_playtest.gd")
+const Playtest := preload("res://ui/map/map_playtest.gd")
 ## 158：后台导新素材的进程（-1 = 没在导）；导完不重开，只撤掉右上角那行小字
 var _asset_import_pid: int = -1
 var _asset_note: Label = null
