@@ -196,6 +196,10 @@ class _Narration:
 					var vent_line: String = _clock_vent(e)
 					if vent_line != "":
 						_alone(i, e, vent_line)
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.CLUE_KEY:     # P07-L1-03：分标线索（拆了什么、实际多少、还有什么可拆）
+					_alone(i, e, HuntDismantle.clue_text(e.payload))
+				elif effect == SkillMomentum.MECHANIC and String(e.payload.get("key", "")) == HuntDismantle.SPLIT_KEY:     # P07-L1-03：分标第二档（两个目标各自的实际值）
+					_alone(i, e, HuntDismantle.split_text(e.payload))
 				elif effect == SkillMomentum.MECHANIC:     # 信仰重构 C / D：信仰机制发生的那一下（连携、烈日……）
 					var mkey := String(e.payload.get("key", ""))
 					var body := UiText.pick(UiText.TEXT.get("log." + mkey, null), "")
