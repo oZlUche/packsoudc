@@ -119,6 +119,9 @@ func status_rows() -> Array[Dictionary]:
 	var joint := JointModule.of(run)     # JOINT-02：联合服务用没用、留着的饭
 	if joint != null:
 		out.append_array(joint.rows())
+	var left := run.travel.new_places_left() if run.travel != null else 0     # PAGES-01：巡路员的挎包
+	if left > 0:
+		out.append({"name": Names.of(run.items.get_def(LogPages.SATCHEL)), "side": UiText.t("hud.new_place_next") if left == 1 else UiText.t("hud.new_place_left") % left, "def": null})
 	for id_ in run.meta_buffs:
 		if is_tech_buff(id_):
 			continue     # 作者 11-30：科技效果不列

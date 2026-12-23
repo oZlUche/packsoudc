@@ -224,7 +224,7 @@ static func layer_quote(base: int, n_layers: int, haggle: bool) -> Dictionary:
 static func offer_why(r: RunState, inst: ItemInstance) -> String:
 	if r == null or inst == null or r.board.get_item(inst.uid) == null:
 		return T_NOT_HERE
-	if inst.is_locked_by_player() or inst.is_pinned():
+	if inst.is_locked_by_player() or inst.is_pinned() or P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不交出去
 		return T_LOCKED
 	if r.board.acts_as_bag(inst.def) and not r.board.contents_of(inst.uid).is_empty():
 		return T_BAG

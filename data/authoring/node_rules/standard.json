@@ -195,9 +195,15 @@
     "event_mine_gallery": 1,
     "event_ridge_shrine": 1,
     "event_ridge_cornice": 1,
+    "event_ridge_rods": 1,
+    "event_ridge_hut": 1,
+    "event_ridge_kite": 1,
     "event_ruin_well": 1,
     "event_ruin_toll": 1,
-    "event_ruin_armor": 1
+    "event_ruin_armor": 1,
+    "event_ford_ferry": 1,
+    "event_ford_hearth": 1,
+    "event_ford_line": 1
   },
   "search_kinds": {
     "mine": {

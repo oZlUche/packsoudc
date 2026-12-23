@@ -1,0 +1,11 @@
+QA-Skill-Log L1-12 r1 · 取帧（PACKSDC_TEXT_SIZE=large，tools/p07/p07_skill_yield_run_shot.gd，安德烈乌斯种子 38，A2 耐力上限 10）
+xvfb-run -a -s "-screen 0 1920x1200x24" godot --path . --rendering-driver opengl3 --script res://tools/p07/p07_skill_yield_run_shot.gd -- <outdir> zh|en ；两档均 exit 0
+图：项目共享目录 qa-skill-log-l1-12/（9_battle = 让出行，9b_found = 滚到接手行）
+[zh]
+LOGLINE 26 2.4s  匕首（4, 0）让出这一次（耐力 7.35，两件要 4 + 4），下次就绪 2.99 秒。
+LOGLINE 30 2.4s  匕首（5, 1）接手出手，实付 4 耐力，剩 3.35。
+String formatting error 行数：149（技巧连击等共用叙述，候选未含 main 的 #1692，不属本单）
+[en]
+LOGLINE 26 2.4s  Knife (4, 0) gives way once (Stamina 7.35, the two need 4 + 4), ready again at 2.99 s.
+LOGLINE 30 2.4s  Knife (5, 1) takes the turn, paying 4 Stamina, 3.35 left.
+String formatting error 行数：149（技巧连击等共用叙述，候选未含 main 的 #1692，不属本单）

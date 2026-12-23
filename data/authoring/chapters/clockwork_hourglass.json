@@ -115,6 +115,7 @@
       }
     }
   },
+  "local_hunter": "spring_tender",
   "enemy_pool": "clockwork",
   "drop_rule": "standard",
   "carry_rule": "standard",
@@ -149,5 +150,15 @@
     "flywheel",
     "ratchet_clasp",
     "relief_valve"
-  ]
+  ],
+  "map_drops": {
+    "bridge_mirror": {
+      "elite": 0.08,
+      "core": 0.3
+    },
+    "blank_tag": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
 }

@@ -51,7 +51,15 @@ func install(run: RunState) -> void:
 	if tracked.is_empty():
 		for raw in run.module_input(ID).get("tracked", []):
 			if raw is Dictionary:
-				tracked.append({"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "pick": String(raw.get("pick", "")), "done": int(raw.get("done", 0))})
+				tracked.append(_track_of(raw))
+
+
+## 带进来的一份。`maps` = 之前几局已经记过的图（只有「每张图一次」的那一步写，COMM-01）
+static func _track_of(raw: Dictionary) -> Dictionary:
+	var out := {"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "pick": String(raw.get("pick", "")), "done": int(raw.get("done", 0))}
+	if raw.get("maps", null) is Array:
+		out["maps"] = (raw["maps"] as Array).map(func(x: Variant) -> String: return String(x))
+	return out
 
 
 func _can(action: StringName, node: MapNode) -> bool:
@@ -253,7 +261,14 @@ func on_battle(node: MapNode, won: bool, battle: Dictionary) -> Array:
 		var p := d.stages[s].params
 		if String(p.get("kind", "")) == "normal" and type in ["elite", "core", String(HunterSystem.TYPE)]:
 			continue
+		if String(p.get("kind", "")) == "core" and type != "core":     # COMM-01
+			continue
 		if String(p.get("enemy", "")) != "" and String(p.get("enemy", "")) != enemy:
+			continue
+		if String(p.get("per", "")) == "chapter":     # COMM-01：每张图只记一次，跨几局也是
+			var map_key := Commissions.MAP_KEY % _run.chapter.id
+			if not _has_row(d.id, s, map_key) and not _maps_before(d.id, s).has(String(_run.chapter.id)):
+				out.append(_add(d, s, map_key, "self", false))
 			continue
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
@@ -274,12 +289,42 @@ func on_visit(node: MapNode) -> Array:
 		var want := String(d.stages[s].params.get("type", ""))
 		if want != "" and String(NodeEvents.effective_type(node)) != want and String(node.type) != want:
 			continue
+		if bool(d.stages[s].params.get("top", false)) and not is_top(node):     # COMM-01
+			continue
 		var kind := String(d.stages[s].params.get("search_kind", ""))     # 342 B3：材料点（矿点、林地……）
 		if kind != "" and not ResourceNodes.offers(node, kind):     # 456：能搜这一种的资源点就算
 			continue
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
 	out.append_array(_on_visit_kind(node))     # NOTE-01
+	return out
+
+
+## COMM-01：这个点在不在最上一层（按层排的图才有层；别的图都不算）
+func is_top(node: MapNode) -> bool:
+	var rows_ := int(_run.map.layout_meta.get("rows", 0)) if _run != null and _run.map != null else 0
+	return node != null and rows_ > 1 and int(node.layout.get("row", -1)) == rows_ - 1
+
+
+## COMM-01：「每张图一次」的那一步，出征前已经记过哪几张图
+func _maps_before(cid: StringName, stage: int) -> Array:
+	for t in tracked:
+		if StringName(String(t["id"])) == cid and int(t["stage"]) == stage:
+			return t.get("maps", [])
+	return []
+
+
+## COMM-01：在这个点的火堆点着了火 —— 同一处火堆一局只记一次
+func on_fire(node: MapNode) -> Array:
+	var out: Array = []
+	if paused or _run == null or node == null:
+		return out
+	var key := "fire:%d" % node.id
+	for pair in waiting(&"light_fire"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+			out.append(_add(d, s, key, "self"))
 	return out
 
 
@@ -451,8 +496,9 @@ func talk(node: MapNode) -> Array:
 
 
 ## 去重键带上这一局的 id：uid 每局从 1 重来，别的局的同号不是同一件
-func _add(d: CommissionDef, stage: int, key: String, via: String) -> Dictionary:
-	rows.append({"id": String(d.id), "stage": stage, "key": "%s/%s" % [_run.run_id, key], "via": via})
+## （[param here] 假 = 不带：跨几局也只记一次的，COMM-01）
+func _add(d: CommissionDef, stage: int, key: String, via: String, here: bool = true) -> Dictionary:
+	rows.append({"id": String(d.id), "stage": stage, "key": "%s/%s" % [_run.run_id, key] if here else key, "via": via})
 	var step_done := progress(d.id, stage) >= maxi(1, d.stages[stage].count)
 	progressed.emit(d.id, stage, step_done)
 	return {"id": String(d.id), "stage": stage, "goal": String(d.stages[stage].goal), "finished": stage_of(d.id) >= d.stages.size()}
@@ -484,7 +530,7 @@ func restore(d: Dictionary) -> void:
 	rows.clear()
 	for raw in d.get("tracked", []):
 		if raw is Dictionary:
-			tracked.append({"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "pick": String(raw.get("pick", "")), "done": int(raw.get("done", 0))})
+			tracked.append(_track_of(raw))
 	for raw in d.get("rows", []):
 		if raw is Dictionary:
 			rows.append({"id": String(raw.get("id", "")), "stage": int(raw.get("stage", 0)), "key": String(raw.get("key", "")), "via": String(raw.get("via", "self"))})

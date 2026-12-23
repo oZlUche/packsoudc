@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_pass",
+  "display_name": "贵宾通行证",
+  "display_names": {
+    "en": "VIP Pass"
+  },
+  "tags": [
+    "card_collector_pass"
+  ]
+}

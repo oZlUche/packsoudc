@@ -1,0 +1,10 @@
+{
+  "id": "card_collector_worth",
+  "display_name": "身价",
+  "display_names": {
+    "en": "Net Worth"
+  },
+  "tags": [
+    "card_collector_worth"
+  ]
+}

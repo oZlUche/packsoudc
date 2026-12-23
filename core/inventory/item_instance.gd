@@ -150,6 +150,8 @@ func mark_run_in() -> void:
 func close_run() -> void:
 	state.erase(STONE_KEY)     # 基石只在一局里
 	state.erase(TempLayers.MARK_KEY)     # P04：临时赐福层只在一局里
+	for k in ["merit_keep", "merit_seen", "merit_queue"]:     # MARCUS-03：留勋、补发队列只在这一趟（键见 MarcusAward）
+		state.erase(k)
 	# MOD-471：只有会记次数的法杖、且带入标记确是布尔真才算一次；标记不管什么值都在收尾时摘掉
 	var marked: Variant = state.get(RUN_IN_KEY, null)
 	state.erase(RUN_IN_KEY)
@@ -185,6 +187,12 @@ const STAKED_KEY := "staked"
 const RESERVED_KEY := "reserved"
 
 
+## P07-L1-19：借来的包（这一趟借的，凭这个标记认，不凭定义）；标记写在 [member state]，规则在 core/run/p07
+const LOAN_KEY := "p07_loan"
+
+
+func is_loan() -> bool:
+	return String(state.get(LOAN_KEY, "")) != ""
 ## QA-Entrust-Gift：本局配发的（结算回收、不能卖）
 func is_issued() -> bool:
 	return String(state.get(ISSUED_KEY, "")) != ""
@@ -206,7 +214,7 @@ func set_staked(on: bool) -> void:
 
 
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_reserved() or is_stone() or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
+	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_reserved() or is_stone() or FoldedGoods.held(self) or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键
@@ -254,7 +262,7 @@ const BENCHED_KEY := "benched"
 
 ## 标了「不参战」吗
 func is_benched() -> bool:
-	return bool(state.get(BENCHED_KEY, false)) or is_staked()
+	return bool(state.get(BENCHED_KEY, false)) or is_staked() or FoldedGoods.held(self)
 
 
 ## 标 / 取消「不参战」
@@ -387,6 +395,9 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
+	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
+	if inst.state.has("case_dims") and found.bag_exhibit:
+		preload("res://core/inventory/case_geometry.gd").restore(inst)
 	for member in inst.state.get("bundle_members", []):
 		reserve_uid_above(int(member))
 	LoanCase.reserve_uids(inst)     # FACTION-01：借来的箱子里封着的
@@ -395,6 +406,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BASIS_KEY):     # 319：本金同理
 		inst.state[BASIS_KEY] = int(inst.state[BASIS_KEY])
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
+	ItemStory.normalize_state(inst.state)     # ITEM-STORY-01
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])
 	if inst.state.has(QUALITY_V_KEY):     # P05-2：新品质版本同理

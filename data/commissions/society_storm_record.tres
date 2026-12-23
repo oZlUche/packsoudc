@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_t342d"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_41bcy"]
+
+[sub_resource type="Resource" id="Resource_akf7t"]
+script = ExtResource("2_41bcy")
+goal = &"hand_in"
+params = {
+"id": "struck_timber"
+}
+where = &"camp"
+text = "把雷击木交给协会"
+texts = {
+"en": "Hand the timber over to the Society"
+}
+
+[resource]
+script = ExtResource("1_t342d")
+id = &"society_storm_record"
+display_name = "登记雷击木"
+display_names = {
+"en": "Log the Timber"
+}
+faction = &"society"
+order = 6
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"society_storm_sample"])
+stages = Array[ExtResource("2_41bcy")]([SubResource("Resource_akf7t")])
+funds = 40
+quote = "趁它还噼啪响，快拿来。"
+quotes = {
+"en": "Bring it over while it still crackles."
+}
+client = "协会研究员"
+clients = {
+"en": "Society researcher"
+}

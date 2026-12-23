@@ -41,6 +41,8 @@ const ARRIVES_EXTRACTIONS := &"extractions"
 const ARRIVES_HERALD := &"herald"
 ## 去重键：委托 id | 第几步 | 那一处
 const KEY_FMT := "%s|%d|%s"
+## COMM-01：「每张图一次」（`params.per` = "chapter"）的那一处
+const MAP_KEY := "map:%s"
 
 ## 目标种类 → 允许的完成地点（[member CommissionStage.where]）。按批次加，每种对应一个真实事件（报告 335 第三节）
 const GOALS := {
@@ -49,8 +51,8 @@ const GOALS := {
 	&"deliver_letter": [CommissionStage.FIELD],     # 撤离点上的「交信」：把任务信交出去
 	&"camp_report": [CommissionStage.CAMP],     # 342 B2：营地里找对应的人办一次（委托页卡上的【办理】）
 	&"hand_in": [CommissionStage.CAMP],     # 342 B2：营地交货 —— 仓库里合格的几件（`params` 的 material / min，或 id），可以分批
-	&"defeat_enemies": [CommissionStage.FIELD],     # 342 B2：打赢 N 场（`params.kind` = normal 只认普通敌人；`params.enemy` 认一种）
-	&"visit_nodes": [CommissionStage.FIELD],
+	&"defeat_enemies": [CommissionStage.FIELD, CommissionStage.CARRY],     # 342 B2：打赢 N 场（`params.kind` = normal 只认普通敌人、core 只认核心首领；`params.enemy` 认一种；COMM-01：`params.per` = "chapter" 每张图只记一次）
+	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层
 	&"nursery_plant": [CommissionStage.CAMP],     # 342 B3：苗圃里种下一畦（`params.crop` 认一种）
 	&"nursery_harvest": [CommissionStage.CAMP],     # 342 B3：苗圃里收一畦     # 342 B2：到访 N 处（`params.type` = 节点类型），同一局同一处只记一次
 	&"altar_offer": [CommissionStage.FIELD],     # 377：在休息点的神坛献祭（每座神坛记一次）
@@ -61,6 +63,7 @@ const GOALS := {
 	&"carry_kinds": [CommissionStage.CARRY],     # NOTE-01：撤离时带出几种（`params`：tags 全带、not_tags 不带、rarity_max、ids；`per` = "item" 改成计件）
 	&"visit_kinds": [CommissionStage.CARRY],     # NOTE-01：同一局到访几种不同类别的点（撤离才算）
 	&"altar_visit": [CommissionStage.CARRY],     # NOTE-01：到访几座神坛，看过就算、不要求献祭（撤离才算）
+	&"light_fire": [CommissionStage.CARRY],     # COMM-01：在火堆点一次火（MAP05-B，每处火堆一局记一次；撤离才算）
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
 const CAMP_GOALS: Array[StringName] = [&"camp_report", &"hand_in"]
@@ -654,6 +657,8 @@ static func hand_in_fits(stage: CommissionStage, item: ItemDef) -> bool:
 	var want := String(stage.params.get("id", ""))
 	if want != "":
 		return String(item.id) == want
+	if not (stage.params.get("ids", []) as Array).is_empty():     # COMM-01：几样里哪样都行
+		return (stage.params["ids"] as Array).has(String(item.id))
 	return SmithRecipeDef.slot_fits({"material": String(stage.params.get("material", "")), "min": int(stage.params.get("min", 0))}, item)
 
 
@@ -784,6 +789,19 @@ static func abandon(book: CommissionBook, id: StringName) -> bool:
 ## 这份委托现在在第几步（没在做 = -1）
 static func current_stage(book: CommissionBook, id: StringName) -> int:
 	return int(book.entry(id).get("stage", 0)) if book.state_of(id) == CommissionBook.TAKEN else -1
+
+
+## COMM-01：「每张图一次」的那一步，已经在哪几张图记过（现在不是这种步骤 = 空）
+static func maps_done(book: CommissionBook, d: CommissionDef) -> Array[String]:
+	var out: Array[String] = []
+	var s := current_stage(book, d.id) if book != null and d != null else -1
+	if s < 0 or s >= d.stages.size() or String(d.stages[s].params.get("per", "")) != "chapter":
+		return out
+	var head := KEY_FMT % [d.id, s, MAP_KEY % ""]
+	for k in book.entry(d.id).get("keys", []):
+		if String(k).begins_with(head):
+			out.append(String(k).trim_prefix(head))
+	return out
 
 
 ## 记一次进度：只认正在做、正停在 [param stage] 这一步的；同一个 [param key] 只记一次。

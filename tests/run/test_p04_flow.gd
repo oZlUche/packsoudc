@@ -10,8 +10,8 @@ const Baseline := preload("res://tests/run/test_p04_baseline.gd")
 const SafeTest := preload("res://tests/run/test_safe.gd")
 
 
-static func _start(c: TestSupport.Content, run_seed: int, on: bool) -> RunState:
-	var ch := c.chapter.duplicate() as ChapterDef
+static func _start(c: TestSupport.Content, run_seed: int, on: bool, map_name: String = "") -> RunState:
+	var ch := c.chapter.duplicate() as ChapterDef if map_name == "" else TestSupport.on_map(c.chapter, map_name)
 	ch.build_sample = on
 	var s := RunState.start(ch, run_seed, c.items, c.enemies, c.sets)
 	if s != null and s.phase == RunState.Phase.PICK_SPAWN:
@@ -51,7 +51,7 @@ static func _dig(s: RunState) -> Array:
 ## 第一个「开着的局在第一个普通搜索点搜三次就有带词条的新实物」的种子（从 [param from] 起找，最多 40 个）；找不到 -1
 static func _seed_with_affix(c: TestSupport.Content, from: int) -> int:
 	for seed_value in range(from, from + 40):
-		var s := _start(c, seed_value, true)
+		var s := _start(c, seed_value, true, "one_search")
 		if s == null:
 			continue
 		var hit := _dig(s).any(func(i: ItemInstance) -> bool: return not ItemAffixes.of(i).is_empty())
@@ -66,8 +66,8 @@ static func run_switch_and_sources(t: TestCase) -> void:
 	var c := Base._content()
 	var seed_value := _seed_with_affix(c, 1202)
 	t.check(seed_value > 0, "找到能搜出带词条实物的种子（%d）" % seed_value)
-	var off := _start(c, seed_value, false)
-	var on := _start(c, seed_value, true)
+	var off := _start(c, seed_value, false, "one_search")
+	var on := _start(c, seed_value, true, "one_search")
 	t.not_null(off, "关")
 	t.not_null(on, "开")
 	if off == null or on == null:
@@ -101,8 +101,8 @@ static func run_determinism(t: TestCase) -> void:
 	var c := Base._content()
 	var seed_value := _seed_with_affix(c, 777)
 	t.check(seed_value > 0, "找到能搜出带词条实物的种子（%d）" % seed_value)
-	var a := _start(c, seed_value, true)
-	var b := _start(c, seed_value, true)     # 开局会重置编号：推后要放在开局之后
+	var a := _start(c, seed_value, true, "one_search")
+	var b := _start(c, seed_value, true, "one_search")     # 开局会重置编号：推后要放在开局之后
 	if a == null or b == null:
 		t.check(false, "开局")
 		return
@@ -369,7 +369,7 @@ static func _blue_sum(ids: Array[StringName], w: Array[float], db: ItemDatabase,
 ## Q-P04-1 答复 2：普通搜索蓝档仅额外放行两只包，1∶1，档位总概率不变；宝箱、发掘、旧局、共享包池都不变
 static func run_search_bags(t: TestCase) -> void:
 	t.begin("P04 · Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包，等权，档总概率不变")
-	var c := Base._content()
+	var c := Base._route_content()
 	var bags := ItemAffixes.search_bags()
 	t.eq(bags, [&"lone_king_pack", &"studded_satchel"] as Array[StringName], "放行名单")
 	for id in bags:

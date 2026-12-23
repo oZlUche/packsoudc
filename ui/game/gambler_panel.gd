@@ -312,7 +312,9 @@ func _refresh() -> void:
 	elif most(kind) > 0:
 		if game != T.SEARCH:
 			var net := int(heart.get("net", stake))
-			_rows.add_row(UiText.t("bet.net"), UiText.t("bet.net_value") % (T.road_net(run, net) if game == T.ROAD else net))
+			_rows.add_row(UiText.t("bet.net"), UiText.t("bet.net_value") % T.Cards.next_net(run, T.road_net(run, net) if game == T.ROAD else net))
+			if game == T.FIGHT and T.Cards.has(run, T.Cards.FLIP) and T.Cards.next_net(run, net, true) >= 1:
+				_rows.add_row(UiText.t("bet.net_flip"), UiText.t("bet.net_value") % T.Cards.next_net(run, net, true))
 		elif _here != null:
 			_quote_row("bet.net_here", T.quote(run, _here, T.searched(_here), side, stake, raw))
 		else:
@@ -338,6 +340,8 @@ func _refresh() -> void:
 			notes.append(UiText.t("bet.heart_more") % UiText.t("tip.list_sep").join(more))
 	if most(kind) <= 0:
 		notes.append(UiText.t("bet.empty"))
+	elif T.Cards.counting(run) and stake > 0 and not T.Cards.enough(run, kind, stake, picks.map(func(uid: int) -> Array: return [uid, run.board.get_item(uid).rarity()])):
+		notes.append(UiText.t("bet.small"))
 	if game == T.FIGHT and side == T.LOSE:
 		notes.append(UiText.t("bet.lose_note"))
 	if game == T.SEARCH:
@@ -370,7 +374,7 @@ func _quote_row(key: String, q: Dictionary) -> void:
 	if float(q.get("p", 0.0)) <= 0.0:
 		_rows.add_row(UiText.t(key), UiText.t("bet.never"))
 	else:
-		_rows.add_row(UiText.t(key), UiText.t("bet.net_value") % int(q["net"]))
+		_rows.add_row(UiText.t(key), UiText.t("bet.net_value") % T.Cards.next_net(flow.run, int(q["net"])))
 
 
 #region 别处要写的几句
@@ -391,6 +395,22 @@ static func hand_line(run: RunState) -> String:
 	return UiText.t("bet.hand_hearts" if T.is_heart(h) else ("bet.hand_items" if T.is_item(h) else "bet.hand_stake")) % [text, n] if n > 0 else UiText.t("bet.hand_empty") % text
 
 
+## 押了多少：「30 金」「2 点体力」「1 件道具」
+static func stake_text(h: Dictionary) -> String:
+	return UiText.t("bet.much_hearts" if T.is_heart(h) else ("bet.much_items" if T.is_item(h) else "bet.much_coin")) % int(h["stake"])
+
+
+## 猜大小这一次算几件、怎么算（[method GamblerCards.swap_preview] 的样子）
+static func count_line(h: Dictionary, to: Dictionary) -> String:
+	var status := String(to["status"])
+	var say := UiText.t("bet.%s_empty" % status)
+	if status == T.WON and not T.is_item(h):
+		say = UiText.t("bet.won") % int(to["net"])
+	elif status == T.TIED:
+		say = UiText.t("bet.swap_tied")
+	return UiText.t("bet.swap_count") % [int(to["count"]), say]
+
+
 ## 上一手的结果，一行：发生了什么，赚了还是赔了
 static func result_line(run: RunState) -> String:
 	var r := T.result(run)
@@ -399,7 +419,7 @@ static func result_line(run: RunState) -> String:
 	var status := String(r["status"])
 	var was := UiText.t("bet.was_" + String(r.get("fought", T.TIED)))
 	if String(r["game"]) == T.SEARCH:
-		was = UiText.t("bet.was_count") % int(r.get("count", 0))
+		was = UiText.t("bet.was_swapped" if bool(r.get("used", false)) else "bet.was_count") % int(r.get("count", 0))
 	if status == T.VOID:
 		was = UiText.t("bet.was_void")
 	elif String(r["game"]) == T.ROAD:
@@ -418,6 +438,8 @@ static func result_line(run: RunState) -> String:
 			got = UiText.t("bet.lost_hearts") % int(r.get("hearts", 0))
 	elif n > 0:
 		got = UiText.t("bet." + status) % (int(r["back"]) - n if status == T.WON else n)
+	if int(r.get("bonus", 0)) > 0:
+		got += UiText.t("bet.bonus") % int(r["bonus"])
 	return UiText.t("bet.result") % [was, got]
 
 
@@ -431,7 +453,7 @@ static func search_label(run: RunState, node: MapNode, text: String) -> String:
 		return text
 	if T.is_item(h):
 		return UiText.t("bet.option_easy") % text if T.too_easy(q) else UiText.t("bet.option_item") % [text, int(h["stake"])]
-	return UiText.t("bet.option") % [text, int(q["net"])] if float(q["p"]) > 0.0 else UiText.t("bet.option_never") % text
+	return UiText.t("bet.option") % [text, T.Cards.net_of(h, int(q["net"]))] if float(q["p"]) > 0.0 else UiText.t("bet.option_never") % text
 
 
 ## 现在撤离会输掉多少金币（判定过、只等兑付的不算）

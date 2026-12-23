@@ -22,6 +22,8 @@ const MIN_PERIOD := StatMath.ONE / 100  # 0.01 秒
 @export var seconds: float = 2.0
 ## 是否吃 haste（速度倍率，1.0 为基准，越大越快）
 @export var use_haste: bool = true
+## 事件触发的规则：第一次不用先等满一轮（MAP05-C「每 0.5 秒最多一次」）
+@export var warm: bool = false
 
 
 ## 本次冷却的实际时长：周期 ÷ 速率，按调用当刻的属性算（属性 [param key] 有值就以属性为准，没有用 [param base] 秒；[CycleCadence] 的单次冷却也走这里）
@@ -29,6 +31,8 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 	var from_stats := ctx.item_stat(key, -1)
 	var period := from_stats if from_stats > 0 else StatMath.from_float(base)
 	period = maxi(MIN_PERIOD, period)
+	if ctx.owner.trick != null and ctx.runtime.buff == null:
+		period = ctx.owner.trick.period(ctx, period)     # HUNTER-02 上弦匠
 	if ctx.owner.gear_period.has(ctx.source_uid()):
 		period = maxi(1, roundi(period * float(ctx.owner.gear_period[ctx.source_uid()])))
 	if not use_haste:
@@ -41,6 +45,8 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 ## 下一次可执行的时刻。首次调用（尚未出手过）时按 now 起算一个完整冷却。
 func next_time(ctx: RuleContext, now: int) -> int:
 	var st := ctx.state()
+	if warm and not st.has(READY_AT):
+		st[READY_AT] = now
 	if not st.has(READY_AT):
 		var first := _duration(ctx)
 		if ctx.owner.gear_drives.has(ctx.source_uid()):
@@ -66,6 +72,11 @@ func commit(ctx: RuleContext, now: int) -> void:
 		st[PLAN_PREV] = st.get(PLAN_CUR, StatMath.to_float(period))
 		st[PLAN_CUR] = StatMath.to_float(period)
 	st[READY_AT] = now + period
+
+
+## UNIQUE-02【迟到扣】：轮到了但没挥出去，只把下一轮排好（不吃也不消耗【寒冷】）
+func idle(ctx: RuleContext, now: int) -> void:
+	ctx.state()[READY_AT] = now + _duration(ctx)
 
 
 ## 175 补充四：寒冷 —— 武器出手时，这一次排定的冷却 × (1 + 层数 × 每层%)（[member BuffDef.decay_halve_on] = `weapon_fired` 的状态），

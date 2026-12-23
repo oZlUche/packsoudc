@@ -1,0 +1,68 @@
+{
+  "id": "beat_keeper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咚。第一拍。",
+      "texts": {
+        "en": "Dum. First beat."
+      }
+    },
+    {
+      "key": "status",
+      "text": "咚、咔。拍子偏了。",
+      "texts": {
+        "en": "Dum, clack. Off the beat."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "哐！乱拍。",
+      "texts": {
+        "en": "Clang! Broken rhythm."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "咔啦。外壳脱开。",
+      "texts": {
+        "en": "Crack. Casing loose."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咚……咚。发条松了。",
+      "texts": {
+        "en": "Dum... dum. Spring slackening."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咚…………咚……",
+      "texts": {
+        "en": "Dum...... dum..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咚咚咚咚！",
+      "texts": {
+        "en": "Dum-dum-dum-dum!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咚。收拍。",
+      "texts": {
+        "en": "Dum. Final beat."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "咚……咔。",
+      "texts": {
+        "en": "Dum... clack."
+      }
+    }
+  ]
+}

@@ -16,6 +16,8 @@ const DEFAULT_SIZE := Vector2i(10, 8)
 @export var first_kit: StringName = &""
 ## 091（作者定）：基地商店卖掉仓库里的东西回定价的几成（和局内商店的 shop_sell_ratio 同义，局外一份）
 @export var sell_ratio: float = 0.5
+## VAULT-02：收藏家宝库每入藏多少展品价值换一次看货（0 = 没写，用代码里的默认）
+@export var vault_per_chance: int = 0
 ## 保险箱几格（092，作者定：初始 3×3；局外成长改它）
 @export var safe_size: Vector2i = Vector2i(3, 3)
 ## 260：基地军功碑的军功牌分阶 —— MetaState 字段名 → 五档门槛（铜 / 银 / 金 / 鎏金 / 桂冠，升序）；战败不分阶

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_i7hdt"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ic38s"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_inshg"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_t34ud"]
+
+[resource]
+script = ExtResource("4_t34ud")
+id = &"card_marcus_cover"
+display_name = "交叉掩护"
+display_names = {
+"en": "Crossed Cover"
+}
+tags = Array[StringName]([&"card_marcus_cover"])

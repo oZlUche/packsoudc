@@ -1,0 +1,13 @@
+{
+  "id": "smith_struck_staff",
+  "output": "struck_staff",
+  "inputs": {
+    "struck_timber": 2,
+    "lightning_crystal_low": 1
+  },
+  "funds": 90,
+  "group": "staff",
+  "needs_brought": [
+    "struck_timber"
+  ]
+}

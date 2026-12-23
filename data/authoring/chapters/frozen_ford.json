@@ -1,0 +1,184 @@
+{
+  "id": "frozen_ford",
+  "display_name": "冰封渡口",
+  "display_names": {
+    "en": "Frozen Ford"
+  },
+  "map_source": {
+    "generator_id": "ford",
+    "generator_config": {
+      "type": "FordMapConfig",
+      "danger_by_row": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "rules": {
+        "type_weights": {
+          "battle": 3,
+          "search": 3,
+          "event": 2,
+          "random": 2,
+          "elite": 1,
+          "chest": 1
+        },
+        "quota": {
+          "shop": [
+            0,
+            1
+          ],
+          "rest": [
+            0,
+            1
+          ],
+          "elite": [
+            0,
+            2
+          ]
+        },
+        "coverage": {
+          "rest": 4,
+          "shop": 6
+        },
+        "no_adjacent": [
+          [
+            "elite",
+            "elite"
+          ],
+          [
+            "shop",
+            "shop"
+          ]
+        ],
+        "extract_min_distance": 2,
+        "mandatory_types": [
+          "elite",
+          "shop",
+          "rest"
+        ]
+      },
+      "left_weights": {
+        "battle": 4,
+        "search": 2,
+        "event": 2,
+        "random": 2,
+        "elite": 1,
+        "chest": 0.5
+      },
+      "right_weights": {
+        "battle": 2,
+        "search": 4,
+        "event": 2,
+        "random": 2,
+        "elite": 1,
+        "chest": 2
+      },
+      "scales": [
+        {
+          "id": "small",
+          "display_name": "小型",
+          "display_names": {
+            "en": "Small"
+          },
+          "rows": 5,
+          "bridges": 1,
+          "step_limit": 22
+        },
+        {
+          "id": "medium",
+          "display_name": "中型",
+          "display_names": {
+            "en": "Medium"
+          },
+          "rows": 6,
+          "bridges": 2,
+          "step_limit": 34
+        },
+        {
+          "id": "large",
+          "display_name": "大型",
+          "display_names": {
+            "en": "Large"
+          },
+          "rows": 8,
+          "bridges": 3,
+          "coverage": {
+            "rest": 5,
+            "shop": 7
+          },
+          "step_limit": 48
+        }
+      ],
+      "left_produce": {
+        "plant": 1.5,
+        "beast_part": 1.5
+      },
+      "left_material_nodes": {
+        "grove": 2
+      },
+      "right_produce": {
+        "mineral": 1.2
+      },
+      "right_material_nodes": {
+        "mine": 1
+      },
+      "right_exclude_kinds": [
+        "grove"
+      ]
+    }
+  },
+  "enemy_pool": "frozen_ford",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "encumbrance_rules": "standard",
+  "node_rules": "standard",
+  "chapter_events": {
+    "event": {
+      "event_ford_ferry": 1,
+      "event_ford_hearth": 1,
+      "event_ford_line": 1
+    }
+  },
+  "economy_rules": "standard",
+  "order": 7,
+  "requires_unlock": "prologue2_done",
+  "main_role": "stage",
+  "boss_ticket": "ticket_elite",
+  "rules": [
+    "一条冻住的大河，两岸都能走，中间只有几处冰桥能过河。首领在最上头，两岸都到得了。",
+    "左边林岸木料多、野兽多；右边冰岸宝箱和搜索点多，没有木料。",
+    "入口上一层有免费撤离点，过半关闭；中间层的冰岸有付费渡船，一直开着。"
+  ],
+  "departure_event": "briefing_legion",
+  "step_limit": 34,
+  "map_skin": "frozen_ford",
+  "local_items": [
+    "slowburn_wood",
+    "snow_down"
+  ],
+  "chill_rule": {
+    "fuel_materials": [
+      "wood",
+      "cloth"
+    ],
+    "fuel_items": [
+      "wooden_idol",
+      "brocade_tapestry"
+    ],
+    "fixed_fuel": {
+      "pine_resin": 2,
+      "slowburn_wood": 2
+    }
+  },
+  "map_drops": {
+    "borrowed_flame": {
+      "elite": 0.08,
+      "core": 0.3
+    }
+  }
+}

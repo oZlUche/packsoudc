@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_wown6"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ratml"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_b7dgu"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_otf3l"]
+
+[resource]
+script = ExtResource("4_otf3l")
+id = &"card_marcus_discipline"
+display_name = "守纪"
+display_names = {
+"en": "Discipline"
+}
+tags = Array[StringName]([&"card_marcus_discipline"])

@@ -80,6 +80,8 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 		return disable(a, UiText.t("act.ticket"))
 	if inst.def != null and inst.def.is_commission():     # 336：委托物不可出售
 		return disable(a, UiText.t("act.commission"))
+	if inst.is_loan():     # P07-L1-19：借包本体不卖
+		return disable(a, UiText.t("act.loan"))
 	if inst.is_locked_by_player():
 		return disable(a, UiText.t("act.locked"))
 	if inst.def != null:
@@ -115,6 +117,10 @@ static func pinned_guard(inst: ItemInstance, actions: Array) -> Array:
 	elif inst != null and inst.is_staked():
 		for a in actions:
 			disable(a as Action, UiText.t("act.staked"))
+	elif FoldedGoods.held(inst):     # BAG-PACK-02：折着的只能展开
+		for a in actions:
+			if (a as Action).id != &"unfold":
+				disable(a as Action, UiText.t("pack.folded_stays"))
 	elif inst != null and inst.is_reserved():     # FACTION-01
 		for a in actions:
 			disable(a as Action, UiText.t("act.reserved"))

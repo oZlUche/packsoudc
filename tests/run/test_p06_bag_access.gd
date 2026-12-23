@@ -61,7 +61,7 @@ static func _blue_sum(ids: Array[StringName], w: Array[float], db: ItemDatabase,
 
 static func run_weights(t: TestCase) -> void:
 	t.begin("P06-2A · 权重：只多这两只；各档总权重不变；其他候选相对权重不变；四包等权；信使背囊算蓝档不算绿档；资源点那一次不放行")
-	var c := Base._content()
+	var c := Base._route_content()     # 固定种子的 200 次对照：后来才进随机池的包先拿掉，免得把这两只挤到抽不出
 	var s := RunState.start(c.chapter, 52, c.items, c.enemies, c.sets)
 	if s == null:
 		t.check(false, "开局")
@@ -296,6 +296,7 @@ static func _find_in_run(run: RunState, id: StringName) -> ItemInstance:
 static func run_carry_loop(t: TestCase) -> void:
 	t.begin("P06-2A · C10：两只新包自然搜到 → 背上撤离带回 → 进包架 → 下一局带入；来源记「搜到」；牺牲匣带进去就生效")
 	var c := Base._content()
+	preload("res://tests/run/p04_formal.gd").hold_later(c.items)     # 固定种子：后来才进随机池的道具先拿掉
 	for id in [MESSENGER, BOX]:
 		var inst: ItemInstance = null
 		var f: GameFlow = null

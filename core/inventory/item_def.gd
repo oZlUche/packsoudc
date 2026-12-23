@@ -154,7 +154,7 @@ func is_blessed() -> bool:
 func has_effect() -> bool:
 	if combat != null and (not combat.base_stats.is_empty() or not combat.rules.is_empty()):
 		return true
-	if adjacency != null or is_bag:
+	if adjacency != null or is_bag or not weapon_auras.is_empty():
 		return true
 	if not effects.is_empty() or not bag_mods.is_empty() or not faith_bonuses.is_empty() or growth != null:
 		return true
@@ -211,12 +211,20 @@ func faith_tag() -> StringName:
 @export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+## MAP04-D 矿灯：头顶（屏幕上方，不跟着转）一格空着才亮，熄着不参战（[ClearAbove]）
+@export var needs_clear_above: bool = false
+## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
+@export var needs_fuel_above: bool = false
+## PAGES-01 巡路员的挎包：仅 is_bag 为真时有效。带在棋盘上时，每第几次步行走到没去过的地方，那一步不花行动点（[MapTravel]）。0 = 没有
+@export var bag_new_place_every: int = 0
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
 @export var bag_exhibit: bool = false
 ## BAG-HAUL-01 搬货器具（[HaulRelief]）。空 = 不是。`kind`：`rack` 运输架（包，3 列：两侧列材料重量差 ≤ `tolerance` 时，
 ## 中列 `count` 件材料各减 `cut`）、`strap` 活扣肩带（非包：同包贴边的 `count` 件材料各减 `cut`）、`return` 折返包（包：走回头路时
 ## 袋内重量按一半算这一步的超重）。同一件只取减得最多的那个，最低 0
 @export var haul: Dictionary = {}
+## BAG-PACK-01 改变摆法的包（[PackRules]）：仅 is_bag 为真时有效。空 = 不是。`kind` 是 `mirror` / `rift` / `patch` / `greed`，其余字段见 [constant PackRules.FIELDS]
+@export var pack: Dictionary = {}
 
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
@@ -255,6 +263,11 @@ func bag_targets(item: ItemDef) -> bool:
 ## 邻接标记（增益／受益）。为空表示本物品与邻居无互动。
 @export var adjacency: AdjacencyProfile
 
+## GEAR-01：摆法条件 —— 在整块棋盘上摆成某个样子才有的加成（右边空着、占着最上一行），见 [PlacementBonus]
+@export var placement_bonuses: Array[PlacementBonus] = []
+## ARMOR-01：给自己这一边每一把合条件的武器的加成，见 [WeaponAura]
+@export var weapon_auras: Array[WeaponAura] = []
+
 ## 175 补充五：「造成伤害后施加」的简写 —— `[{"buff": "scorch", "stacks": 1}]`：这件道具每打中一下，给对手叠这几层。
 ## 编译时拼成一条 on_damage 规则挂上（[method ElementApply.rule_of]，来源 `applies`）。【造成伤害】和【施加元素】是两件事，
 ## 道具带哪种元素只看它施加什么（[method ReactionResolver.elements_of_item]）
@@ -291,6 +304,11 @@ func bag_targets(item: ItemDef) -> bool:
 @export_group("生长")
 ## 207：自然系专属的生长（种子 → 茎叶 → 绽放）。为空 = 不会长。走到哪一阶记在实例上（[GrowthProfile]）
 @export var growth: GrowthProfile
+
+@export_group("主属性")
+## MARCUS-03：这件的【主属性】（授勋与军械保养读它）。空 = 按类型取：武器是直接伤害 `damage`，盾是格挡 `block`，其余没有；
+## 写 `none` = 明确不可授勋（纯材料、没有可调强度的规则物）；写一项属性键 = 指定这一项（[MarcusAward.primary_of]）
+@export var primary_stat: StringName = &""
 
 
 ## 定义是否完整可用。资产批量校验与单元测试用。

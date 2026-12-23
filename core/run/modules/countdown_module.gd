@@ -112,7 +112,7 @@ func spent_delta(from_total: int, to_total: int) -> int:
 func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
-		refund = _run.travel.appointment_refund_countdown
+		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
 		if _run.map != null and _run.character_id == &"brutus":
 			refund += int(_run.map.layout_meta.get("brutus_refund", {}).get("refunded", 0))
 	return maxi(0, spent_at(total) - refund)
@@ -141,6 +141,15 @@ func closing_extract_id() -> int:
 		if PaidExtracts.closes_at(_run.map.get_node(id_)) >= 0:
 			return id_
 	return -1
+
+
+## 倒计时从 [param left_now] 走到 [param left_after]，中间会不会关掉一个撤离点；会就给它的 id，不会 -1
+func closes_between(left_now: int, left_after: int) -> int:
+	var closing := closing_extract_id()
+	if closing < 0:
+		return -1
+	var at := PaidExtracts.closes_at(_run.map.get_node(closing))
+	return closing if at >= 0 and left_now > at and left_after <= at else -1
 
 
 ## 这个撤离点关了没（倒计时剩的 ≤ 它的 closes_at）

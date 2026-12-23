@@ -25,3 +25,6 @@ base_stats = {
 signature = Array[StringName]([&"thunder_maul", &"chain_mail"])
 item_tags = Array[StringName]([&"burst", &"heavy", &"armor", &"remedy", &"food"])
 loadout = SubResource("Resource_h4u1v")
+loot_chance = {
+"storm_core": 1
+}

@@ -1,0 +1,31 @@
+{
+  "id": "event_ford_line_slip",
+  "title": "冰窟窿边的钓线",
+  "titles": {
+    "en": "The Line by the Ice Hole"
+  },
+  "text": "线忽然往回一拽，你一条胳膊进了冰水。",
+  "texts": {
+    "en": "The line jerks back, and one of your arms goes into the freezing water."
+  },
+  "options": [
+    {
+      "label": "把手抽回来（体力 −{spend_vitality_amount}）",
+      "labels": {
+        "en": "Pull your arm out (Vitality −{spend_vitality_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "say",
+          "text": "线沉下去了，手套还在原处。",
+          "texts": {
+            "en": "The line sinks away. The gloves are still where they were."
+          }
+        }
+      ]
+    }
+  ]
+}

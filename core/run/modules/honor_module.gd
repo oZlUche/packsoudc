@@ -29,7 +29,16 @@ func install(run: RunState) -> void:
 
 
 func _on_battle_finished(_node: MapNode, _result: BattleResult, won: bool) -> void:
-	if paused or not _run.item_on(Mod08ItemKeys.HONOR):
+	if paused:
+		return
+	var before := GrowthProfile.stage_of(MarcusAward.phalera_of(_run)) if won else 0
+	_add_points(won)
+	if won:
+		MarcusAward.settle(_run, before)     # MARCUS-03：论功行赏在军功加完之后记账（搜刮与选牌之前）
+
+
+func _add_points(won: bool) -> void:
+	if not _run.item_on(Mod08ItemKeys.HONOR):
 		return     # MOD-10：军功关 = 胜利不加点，已有点数与阶级保留
 	if not won or _run.board == null:
 		return

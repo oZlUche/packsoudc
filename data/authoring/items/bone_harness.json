@@ -1,0 +1,47 @@
+{
+  "id": "bone_harness",
+  "display_name": "骨片甲",
+  "display_names": {
+    "en": "Bone Harness"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "weight": 5,
+  "tags": [
+    "armor",
+    "barbarian"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "max_armor": 130
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "resource_key": "armor",
+          "percent": 0
+        },
+        "cadence": "@always",
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "apply_status",
+            "buff": "bleed",
+            "stacks": 8
+          }
+        ]
+      }
+    ]
+  }
+}
