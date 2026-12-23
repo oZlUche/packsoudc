@@ -1,0 +1,27 @@
+{
+  "id": "bag_kennel",
+  "display_name": "兽栏",
+  "display_names": {
+    "en": "Kennel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111",
+    "111",
+    "111"
+  ],
+  "rarity": 1,
+  "material": "wood",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ],
+  "bag_accept_tags": [
+    "pet"
+  ],
+  "bag_weight_mult": 0.0
+}

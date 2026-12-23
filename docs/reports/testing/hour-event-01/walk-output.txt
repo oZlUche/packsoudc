@@ -1,0 +1,41 @@
+
+
+== event_clock_pinned ==
+卡在齿间的学徒
+「衣角被咬住了。」他说得很平静，另一只手还在给一块小表上弦，「你先忙，它一刻钟转一齿，我算过，赶得上晚饭。」
+  [1] 硬拽出来（体力 −1，机关零件 ×1，+15） | Yank him free (Vitality −1, mechanism part ×1, +15)
+  [2] 一颗颗卸齿轮（倒计时 −2，固定件材料 ×2） | Take the gears off one by one (Countdown −2, fasteners ×2)
+  [3] 帮他把表递近一点，离开 | Hand him the watch a little closer, then leave
+  选 1：ok=true 体力 5→4 金 0→15 行动 +0 获得 ["gear_arm"] 失去 [] 说 ["衣角拉开了，你的手背被齿刃刮了一道。他把{item:gear_arm}和几枚钱塞给你，又低头去上弦。"]
+  选 2：ok=true 体力 5→5 金 0→0 行动 +2 获得 ["rivet_box", "rivet_box"] 失去 [] 说 ["你卸下一圈齿轮，衣角松开了。拆下来的{item:rivet_box}他说用不上，让你拿走。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+
+== event_clock_vendor ==
+投币人偶
+铁皮柜台后坐着一只人偶，胸口有道投币口。牌子上写着「先付钱」，字迹被人划掉，又描了回去。
+  [1] 投币（20，机关零件 ×1） | Insert coins (20, mechanism part ×1)  （灰：需要 20 币）
+  [2] 撬它的钱箱（立刻打一场） | Pry open its cashbox (fight right now)
+  [3] 离开 | Leave
+  选 1：ok=false 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_clock_vendor
+  选 2：ok=true 体力 5→4 金 0→0 行动 +0 获得 [] 失去 [] 说 ["钱箱刚撬开一条缝，柜台后面的机关就动了。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+
+== event_clock_lockers ==
+写着名字的小柜
+一整面墙的小格子，每扇门上都有名牌。大多数空着。有一扇的锁芯缺了枚齿轮，门缝里透出一点金色。
+  [1] 把齿轮装回去（交出黄铜齿轮 ×1，金属旧物 ×1） | Fit the gear back in (hand over 黄铜齿轮 ×1, metal curio ×1)  （灰：需要黄铜齿轮 ×1）
+  [2] 慢慢撬（倒计时 −3，加工材料 ×1） | Pry it slowly (Countdown −3, workshop supply ×1)
+  [3] 不动别人的东西 | Leave other people's things alone
+  选 1：ok=false 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_clock_lockers
+  选 2：ok=true 体力 5→5 金 0→0 行动 +3 获得 ["whetstone"] 失去 [] 说 ["门终于松了，里面只剩{item:whetstone}。金色的那点光，是门内侧一块铜片的反光。"]
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []
+
+== event_clock_windup ==
+上弦的盒子
+盒底刻着一行小字：「一圈有礼，两圈看运气。」旁边另有人用笔补了一句：「我转了两圈。别学我。」
+  [1] 拧一圈（+10） | Wind it once (+10)
+  [2] 拧两圈（六成得一件金属旧物，四成被发条打伤、体力减一） | Wind it twice (three in five: a metal curio; two in five: the spring hits you, lose a Vitality)
+  [3] 放下 | Put it down
+  选 1：ok=true 体力 5→5 金 0→10 行动 +0 获得 [] 失去 [] 说 ["盒盖弹开，里面是几枚钱。"]
+  选 2：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []  → 接 event_clock_windup_snap
+  选 3：ok=true 体力 5→5 金 0→0 行动 +0 获得 [] 失去 [] 说 []

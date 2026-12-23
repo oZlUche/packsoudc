@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_pve3m"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5durn"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_52ne5"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_shp4c"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_h45pn"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_2xtho"]
+
+[sub_resource type="Resource" id="Resource_pc47t"]
+script = ExtResource("6_2xtho")
+
+[resource]
+script = ExtResource("5_h45pn")
+id = &"mycelium_cord"
+display_name = "菌丝绳"
+display_names = {
+"en": "Mycelium Cord"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_pc47t")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"material", &"nature", &"no_random_source"])
+material = "cloth"

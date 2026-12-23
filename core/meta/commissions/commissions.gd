@@ -55,6 +55,9 @@ const GOALS := {
 	&"faith_runs": [CommissionStage.FIELD],     # 396：奉着神出征（一局记一次）；第九节作者选 B：战败也算
 	&"temple_visit": [CommissionStage.CAMP],     # 396 第十节：在万神院拜访一座神殿，奉着祂打一局（胜负都算），打完记一次（[method Pantheon.finish_visit]）
 	&"envoy_talk": [CommissionStage.CARRY],     # 415：在撤离点和万神院的代表谈一次（剧情委托《远道而来》）；作者 154 改 B：谈过还要撤离才算，战败不算
+	&"carry_kinds": [CommissionStage.CARRY],     # NOTE-01：撤离时带出几种（`params`：tags 全带、not_tags 不带、rarity_max、ids；`per` = "item" 改成计件）
+	&"visit_kinds": [CommissionStage.CARRY],     # NOTE-01：同一局到访几种不同类别的点（撤离才算）
+	&"altar_visit": [CommissionStage.CARRY],     # NOTE-01：到访几座神坛，看过就算、不要求献祭（撤离才算）
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
 const CAMP_GOALS: Array[StringName] = [&"camp_report", &"hand_in"]

@@ -1,0 +1,135 @@
+{
+  "id": "sunken_mine",
+  "display_name": "沉根矿井",
+  "display_names": {
+    "en": "Sunken Mine"
+  },
+  "map_source": {
+    "generator_id": "tower",
+    "generator_config": {
+      "type": "TowerMapConfig",
+      "base_width": 9,
+      "one_way": false,
+      "erosion_reversed": true,
+      "danger_by_row": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "rules": {
+        "type_weights": {
+          "battle": 3,
+          "search": 3,
+          "event": 2,
+          "random": 2,
+          "elite": 1,
+          "chest": 1
+        },
+        "quota": {
+          "shop": [
+            0,
+            1
+          ],
+          "rest": [
+            0,
+            1
+          ],
+          "elite": [
+            0,
+            2
+          ]
+        },
+        "coverage": {
+          "rest": 4,
+          "shop": 6
+        },
+        "no_adjacent": [
+          [
+            "elite",
+            "elite"
+          ],
+          [
+            "shop",
+            "shop"
+          ]
+        ],
+        "extract_min_distance": 2,
+        "extract_per_row": true,
+        "mandatory_types": [
+          "elite",
+          "shop",
+          "rest"
+        ]
+      },
+      "scales": [
+        {
+          "id": "small",
+          "display_name": "小型",
+          "display_names": {
+            "en": "Small"
+          },
+          "base_width": 7,
+          "step_limit": 24
+        },
+        {
+          "id": "medium",
+          "display_name": "中型",
+          "display_names": {
+            "en": "Medium"
+          },
+          "step_limit": 38
+        },
+        {
+          "id": "large",
+          "display_name": "大型",
+          "display_names": {
+            "en": "Large"
+          },
+          "base_width": 11,
+          "coverage": {
+            "rest": 5,
+            "shop": 7
+          },
+          "step_limit": 54
+        }
+      ],
+      "produce": {
+        "mineral": 2,
+        "beast_part": 1.2,
+        "plant": 0.8
+      },
+      "material_nodes": {
+        "mine": 2
+      },
+      "extract_layout": "mine"
+    }
+  },
+  "enemy_pool": "sunken_mine",
+  "drop_rule": "standard",
+  "carry_rule": "standard",
+  "encumbrance_rules": "standard",
+  "node_rules": "standard",
+  "chapter_events": {
+    "event": {
+      "event_mine_scale": 1,
+      "event_mine_collapse": 1,
+      "event_mine_gallery": 1
+    }
+  },
+  "economy_rules": "standard",
+  "order": 6,
+  "requires_unlock": "prologue2_done",
+  "main_role": "stage",
+  "boss_ticket": "ticket_elite",
+  "rules": [
+    "一口往下挖的老矿。入口最宽，越往里越窄，尽头是首领。上下都能走。",
+    "孢子从井底往上涌，最深处先被淹。入口下一层有免费撤离点，中间有一直开着的付费罐笼。",
+    "越深矿石越重越值钱，出口却在上头。"
+  ],
+  "departure_event": "briefing_legion",
+  "step_limit": 38,
+  "map_skin": "sunken_mine"
+}

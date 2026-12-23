@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_2eh1n"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_0vxfk"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_gyhqi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_i8che"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_6vaxb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_ihpi7"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="7_3842a"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="8_o4lds"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="9_bx3r4"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="10_f3i7c"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="11_2j28o"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="12_uuy82"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_resource_below.gd" id="13_1x6ly"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_w62u6"]
+
+[sub_resource type="Resource" id="Resource_24gpq"]
+script = ExtResource("6_ihpi7")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[sub_resource type="Resource" id="Resource_5wci8"]
+script = ExtResource("8_o4lds")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_ulbeb"]
+script = ExtResource("10_f3i7c")
+
+[sub_resource type="Resource" id="Resource_aq1t5"]
+script = ExtResource("12_uuy82")
+axis = &"block"
+delta = -3
+
+[sub_resource type="Resource" id="Resource_vkggj"]
+script = ExtResource("13_1x6ly")
+resource_key = &"armor"
+percent = 0
+
+[sub_resource type="Resource" id="Resource_67svg"]
+script = ExtResource("7_3842a")
+trigger = SubResource("Resource_vkggj")
+cadence = SubResource("Resource_5wci8")
+costs = Array[ExtResource("9_bx3r4")]([SubResource("Resource_ulbeb")])
+effects = Array[ExtResource("11_2j28o")]([SubResource("Resource_aq1t5")])
+
+[sub_resource type="Resource" id="Resource_psmv1"]
+script = ExtResource("14_w62u6")
+base_stats = {
+"max_armor": 90
+}
+rules = Array[ExtResource("7_3842a")]([SubResource("Resource_67svg")])
+
+[resource]
+script = ExtResource("5_6vaxb")
+id = &"crab_shell"
+display_name = "石蟹壳"
+display_names = {
+"en": "Crab Shell"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_24gpq")
+rarity = 1
+weight = 5
+tags = Array[StringName]([&"material", &"nature", &"beast_part"])
+material = "bone"
+wild = SubResource("Resource_psmv1")

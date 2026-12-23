@@ -111,12 +111,16 @@
   "encumbrance_rules": "standard",
   "node_rules": "standard",
   "chapter_events": {
-    "event": {}
+    "event": {
+      "event_ridge_shrine": 1,
+      "event_ridge_cornice": 1
+    }
   },
   "economy_rules": "standard",
   "order": 5,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "sunken_mine",
   "boss_ticket": "ticket_elite",
   "rules": [
     "那边是一座只能往上爬的山。登上一层就回不了头，同一层可以来回走。",

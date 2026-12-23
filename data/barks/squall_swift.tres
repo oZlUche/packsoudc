@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_ypv6b"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_w2dwp"]
+
+[sub_resource type="Resource" id="Resource_vg0m7"]
+script = ExtResource("1_ypv6b")
+key = &"open"
+text = "啾啾啾啾啾！"
+texts = {
+"en": "Chichichichichi!"
+}
+
+[sub_resource type="Resource" id="Resource_bom62"]
+script = ExtResource("1_ypv6b")
+key = &"status"
+text = "啾？！"
+texts = {
+"en": "Chi?!"
+}
+
+[sub_resource type="Resource" id="Resource_kx7n2"]
+script = ExtResource("1_ypv6b")
+key = &"reaction"
+text = "扑啦啦——！"
+texts = {
+"en": "Flapflapflap!"
+}
+
+[sub_resource type="Resource" id="Resource_ux3av"]
+script = ExtResource("1_ypv6b")
+key = &"hp_half"
+text = "啾啾！啾啾！"
+texts = {
+"en": "Chichi! Chichi!"
+}
+
+[sub_resource type="Resource" id="Resource_rb3at"]
+script = ExtResource("1_ypv6b")
+key = &"hp_low"
+text = "啾……啾……"
+texts = {
+"en": "Chi... chi..."
+}
+
+[sub_resource type="Resource" id="Resource_x1lue"]
+script = ExtResource("1_ypv6b")
+key = &"foe_low"
+text = "啾啾啾啾啾啾！！"
+texts = {
+"en": "Chichichichichichi!!"
+}
+
+[sub_resource type="Resource" id="Resource_a84kv"]
+script = ExtResource("1_ypv6b")
+key = &"win"
+text = "啾————"
+texts = {
+"en": "Chiiiii."
+}
+
+[sub_resource type="Resource" id="Resource_yh4ns"]
+script = ExtResource("1_ypv6b")
+key = &"lose"
+text = "扑……啦……"
+texts = {
+"en": "Flap... flap..."
+}
+
+[resource]
+script = ExtResource("2_w2dwp")
+id = &"squall_swift"
+lines = Array[ExtResource("1_ypv6b")]([SubResource("Resource_vg0m7"), SubResource("Resource_bom62"), SubResource("Resource_kx7n2"), SubResource("Resource_ux3av"), SubResource("Resource_rb3at"), SubResource("Resource_x1lue"), SubResource("Resource_a84kv"), SubResource("Resource_yh4ns")])

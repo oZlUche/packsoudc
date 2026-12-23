@@ -38,6 +38,7 @@ static func frame_gear32(t: TestCase, root: Window) -> void:
 
 static func _play(t: TestCase, game: Variant, buy: bool) -> Dictionary:
 	var f: GameFlow = game.flow
+	preload("res://tests/run/p04_formal.gd").hold_later(f.items)     # 固定种子的商店：后来才进随机池的道具先拿掉
 	f.show_meta()
 	f.new_run()
 	var s: Variant = game.base()

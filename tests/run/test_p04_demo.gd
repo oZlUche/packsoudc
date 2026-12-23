@@ -154,7 +154,7 @@ const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 
 
 static func _game(root: Window, run_seed: int) -> Node:
-	var c := NodeScreens._content()
+	var c := NodeScreens._route_content()
 	var p := Support.paths("p04demo")
 	Support.cleanup("p04demo")
 	var game = (load(GAME) as PackedScene).instantiate()
