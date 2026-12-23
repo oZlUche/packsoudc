@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [HIDDEN-03](../collaboration/推进/发布/2026-12-23-内容第十一批.md#hidden-03) | 全稿 | fix-04 | `collab/hidden-03-r1` | 已指定，待开工 |
+> | [HIDDEN-03](../collaboration/推进/发布/2026-12-23-内容第十一批.md#hidden-03) | 全稿 | fix-04 | `collab/hidden-03-r1` | 已认领，开发中 |
 >
 > 全稿都已接手。
 
