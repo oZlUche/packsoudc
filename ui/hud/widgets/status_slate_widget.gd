@@ -101,6 +101,9 @@ func status_rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if run == null:
 		return out
+	var bet := GamblerPanel.hand_line(run)     # 赌徒：桌上押着的这一手
+	if bet != "":
+		out.append({"name": UiText.t("bet.on_table"), "side": bet, "def": null})
 	for id_ in run.meta_buffs:
 		if is_tech_buff(id_):
 			continue     # 作者 11-30：科技效果不列
