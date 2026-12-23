@@ -115,13 +115,14 @@ static func run_pool_fallback(t: TestCase) -> void:
 	var r1 := F.settle({}, 5, [], {"character": "gardener", "items": c.items, "rules": rules, "seed": 9})
 	t.eq(r1["pool"], "local", "用当地池")
 	t.check(local.has(r1["grant"]), "补件来自当地池")
-	var narrow := rules.duplicate() as SearchRules
-	var ex: Array = narrow.exclude_tags.duplicate()
+	var narrow := rules.duplicate(true) as SearchRules     # 深拷贝：规则资源是缓存共享的，不能动原来那份的数组
+	var ex := rules.exclude_tags.duplicate()
 	for id in F.legal(c.items):
 		for tag in c.items.get_def(id).tags:
 			if not ex.has(tag):
 				ex.append(tag)
-	narrow.exclude_tags.assign(ex)
+	narrow.exclude_tags = ex
+	t.check(not rules.exclude_tags.has(&"plantable"), "原规则的排除标签没被改")
 	t.eq(F.local_pool(narrow, c.items).size(), 0, "【构造】排除全部作物标签：当地池空")
 	var r2 := F.settle({}, 5, [], {"character": "gardener", "items": c.items, "rules": narrow, "seed": 9})
 	t.eq(r2["pool"], "gardener", "改用园丁池")
@@ -201,29 +202,18 @@ static func run_apply_not_gardener(t: TestCase) -> void:
 	t.check(got_n >= before, "正常掉落照旧")
 	r.dispose()
 	var g := _run()
-	var hits := 0
-	var tried := 0
-	var ids := g.map.nodes.keys()
-	ids.sort()
-	for nid in ids:
-		var gn: MapNode = g.map.nodes[nid]
-		if hits > 0 or NodeEvents.effective_type(gn) != &"search":
-			continue
-		for sd in range(1, 120):
-			gn.content.erase("searches")     # 每个种子当作第一次来这个点
-			var gs := _session(g, gn, sd)
-			var gres := gs.search()
-			tried += 1
-			if gres.is_empty() or not (gres["encounter"] as Dictionary).is_empty():
-				continue
-			if gres["found"].any(func(id) -> bool: return F.is_crop(g.items, StringName(String(id)))):
-				g.map.layout_meta.erase(F.KEY)
-				var size_before: int = gs.haul_box.items().size()
-				t.eq(F.apply(gs, g, gres)["status"], F.NATURAL, "节点 %d 种子 %d：本批已有作物 → 不补" % [nid, sd])
-				t.eq(gs.haul_box.items().size(), size_before, "收获盒不加")
-				hits += 1
-				break
-	t.check(hits == 1, "找到一批自然带作物的样本（试了 %d 批）" % tried)
+	var gn := _search_node(g)
+	var gs := _session(g, gn, 5)
+	gs.fixed_finds = [&"black_bean"] as Array[StringName]     # 【构造】首搜固定附带一件黑豆（search() 原有的 fixed_finds 路径），不靠掉率
+	var gres := gs.search()
+	if (gres["encounter"] as Dictionary).is_empty():
+		var size_before: int = gs.haul_box.items().size()
+		var o := F.apply(gs, g, gres)
+		t.eq(o["status"], F.NATURAL, "本批已有黑豆 → 不补")
+		t.eq(o["grant"], &"", "不补件")
+		t.eq(gs.haul_box.items().size(), size_before, "收获盒不加")
+	else:
+		t.check(false, "种子 5 首搜不该遇敌")
 	g.dispose()
 
 
