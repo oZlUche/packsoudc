@@ -93,7 +93,7 @@ func steps() -> Array:
 	return out
 
 
-## 输入分类：未命中（松开时宿主复算的点 ≠ 按下时指着的点，或复算为空）、拖动取消、右键
+## 输入分类：未命中（松开时宿主复算的点 不等于 按下时指着的点，或复算为空）、拖动取消、右键
 func gestures() -> Array:
 	var out: Array = []
 	var down: Dictionary = {}
