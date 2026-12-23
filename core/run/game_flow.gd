@@ -1721,6 +1721,7 @@ func _gallery_step(step: Callable) -> String:
 		meta.gallery = MetaState.Gallery.from_dict(keep, false)
 		return UiText.t("gallery.failed")
 	if save_meta():
+		check_achievements()     # COMM-02【满座】
 		meta.changed.emit()
 		return ""
 	meta.gallery = MetaState.Gallery.from_dict(keep, false)
@@ -3839,6 +3840,21 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	save()
 	_flush()
 	return ""
+
+
+## COMM-02：在脚下留下委托要的那一件。返回留下的道具名，没留成 = 空串
+func leave_commission_item() -> String:
+	var mod := CommissionModule.of(run)
+	var inst := mod.leave_ready() if mod != null else null
+	if inst == null:
+		return ""
+	var said := Names.of(inst.def)
+	mod.leave()
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return said
 
 
 ## SCENE-01：救援短链这一步（接包裹 / 交包裹）。返回空串 = 做了，否则是玩家看的原因

@@ -131,6 +131,7 @@ func _init_caravan() -> void:
 	_view.race_run = weakref(_run)
 	_view.caravan_clock = _run.travel.clock
 	_init_scene()
+	_init_leave()
 	for node: MapNode in _run.map.nodes.values():
 		if node.content.has("caravan_until"):
 			_trade_button = _button(UiText.pick({"zh":"与商队交易", "en":"Trade with caravan"}), trade_caravan, 20)
@@ -1107,6 +1108,7 @@ func _process(_delta: float) -> void:
 	if _trade_button != null:
 		_trade_button.visible = _trade_ready()
 	_sync_scene()
+	_sync_leave()
 	if _run != null and not _run.loft.is_empty():
 		_sync_loft()
 	if _run != null and not _run.ice_road.is_empty():
@@ -1166,6 +1168,42 @@ func _show_sign() -> void:
 
 func _trade_ready() -> bool:
 	return _map_available() and CaravanStop.can_trade(_run.events, _run.current_node())
+
+
+## COMM-02：站在委托要的点上，把那一件留下
+var _leave_button: Button = null
+
+
+func _init_leave() -> void:
+	var mod := CommissionModule.of(_run)
+	if mod == null or mod.waiting(&"leave_item").is_empty() or _leave_button != null:
+		return
+	_leave_button = _button("", leave_item, 20)
+	_leave_button.name = "LeaveKey"
+	add_child(_leave_button)
+	_leave_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_leave_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_leave_button.offset_top = -130
+	_leave_button.offset_bottom = -76
+	_leave_button.hide()
+
+
+func _sync_leave() -> void:
+	if _leave_button == null:
+		return
+	var inst := CommissionModule.of(_run).leave_ready() if _map_available() else null
+	_leave_button.visible = inst != null
+	if inst != null:
+		_leave_button.text = UiText.t("commission.leave") % Names.of(inst.def)
+
+
+func leave_item() -> bool:
+	var left := flow.leave_commission_item() if _map_available() else ""
+	if left == "":
+		return false
+	say(UiText.t("commission.item_left") % left)
+	_sync_leave()
+	return true
 
 
 func _init_scene() -> void:
