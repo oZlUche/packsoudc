@@ -7,16 +7,13 @@
       "weight": 1.2
     },
     {
-      "enemy": "static_wisp",
-      "weight": 1.0
+      "enemy": "static_wisp"
     },
     {
-      "enemy": "thunder_vulture",
-      "weight": 1.0
+      "enemy": "thunder_vulture"
     },
     {
       "enemy": "lightning_spirit",
-      "weight": 1.0,
       "min_danger": 1
     },
     {
@@ -31,14 +28,12 @@
     },
     {
       "enemy": "glacier_giant",
-      "weight": 1.0,
       "node_types": [
         "elite"
       ]
     },
     {
       "enemy": "storm_giant",
-      "weight": 1.0,
       "node_types": [
         "elite",
         "core"
@@ -126,11 +121,11 @@
       "elite": 1,
       "core": 1
     },
-    "steps_per_tier": 10,
-    "searches_per_tier": 4,
     "by_scale": {
       "large": 1
-    }
+    },
+    "steps_per_tier": 10,
+    "searches_per_tier": 4
   },
   "loadout": {
     "common_tags": [
