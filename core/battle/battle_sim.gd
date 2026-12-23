@@ -120,6 +120,9 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var exhibit_due := Exhibit.next_due(ctx)
 	if exhibit_due >= 0 and (best < 0 or exhibit_due < best):
 		best = exhibit_due
+	var back_due := WeaponHabits.next_due(ctx)     # WEAPON-01
+	if back_due >= 0 and (best < 0 or back_due < best):
+		best = back_due
 	var thunder_due := ThunderFall.next_due(ctx)
 	if thunder_due >= 0 and (best < 0 or thunder_due < best):
 		best = thunder_due
@@ -213,6 +216,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			ctx.drain()
 		)
 		ctx.drain()
+
+	if _both_alive(ctx):
+		WeaponHabits.resolve_due(ctx)     # WEAPON-01：飞回来的先于这一刻的出手
 
 	# 落雷先于出手：正好这一刻到点的那件也被劈住
 	if _both_alive(ctx):

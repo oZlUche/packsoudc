@@ -3360,7 +3360,7 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 
 	if def.adjacency != null:
 		var ap := def.adjacency
-		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty():
+		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0:
 			report.warn("adjacency.grant", "标了增益格却没有加成也没有附加规则，不会点亮任何东西")
 		if not ap.grant_rules.is_empty() and ap.grant_cells.is_empty():
 			report.warn("adjacency.grant_rules", "写了附加规则却没有增益格，挂不到任何邻居身上")

@@ -24,6 +24,8 @@ const MIN_PERIOD := StatMath.ONE / 100  # 0.01 秒
 @export var use_haste: bool = true
 ## 事件触发的规则：第一次不用先等满一轮（MAP05-C「每 0.5 秒最多一次」）
 @export var warm: bool = false
+## WEAPON-01（拦路长枪）：对手的武器每出手一次，正在走的这次冷却缩短几秒
+@export var hurry_on_foe: float = 0.0
 
 
 ## 本次冷却的实际时长：周期 ÷ 速率，按调用当刻的属性算（属性 [param key] 有值就以属性为准，没有用 [param base] 秒；[CycleCadence] 的单次冷却也走这里）

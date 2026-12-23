@@ -27,6 +27,8 @@ var drive_mult := 1.0
 var drive_paid := 0
 var drive_short := false
 var call_done: bool = false
+## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
+var landed := false
 
 
 static func create(p_battle: BattleContext, p_owner: CombatantRuntime, p_rt: RuleRuntime) -> RuleContext:

@@ -305,6 +305,8 @@ func seed_value() -> int:
 #region 事件
 ## UNIQUE-01：正在做【空心环】的第二次结算（> 0）
 var echoing: int = 0
+## WEAPON-01：扔出去还没飞回来的（[method WeaponHabits.send_back]）
+var flying_back: Array[Dictionary] = []
 
 
 ## 广播一条事件。没人听且回放也用不上时，连对象都不构造。

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_ts1mu"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_bxoth"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_aaba0"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_m3bqr"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="5_wu4uu"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_nhd76"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="7_yu3ip"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="8_6tiyr"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="9_4crf0"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="10_mukq4"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_rabju"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_h3cef"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_ic868"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_626tv"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_mf7h1"]
+
+[sub_resource type="Resource" id="Resource_jjwwi"]
+script = ExtResource("3_aaba0")
+grant_cells = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_push = 0.5
+
+[sub_resource type="Resource" id="Resource_w6evr"]
+script = ExtResource("5_wu4uu")
+seconds = 1.2
+
+[sub_resource type="Resource" id="Resource_sg1hl"]
+script = ExtResource("7_yu3ip")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_3dsws"]
+script = ExtResource("9_4crf0")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_2ltuc"]
+script = ExtResource("10_mukq4")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ky6df"]
+script = ExtResource("2_bxoth")
+trigger = SubResource("Resource_2ltuc")
+cadence = SubResource("Resource_w6evr")
+costs = Array[ExtResource("6_nhd76")]([SubResource("Resource_sg1hl")])
+effects = Array[ExtResource("8_6tiyr")]([SubResource("Resource_3dsws")])
+
+[sub_resource type="Resource" id="Resource_t3hpj"]
+script = ExtResource("11_rabju")
+base_stats = {
+"damage": 9
+}
+rules = Array[ExtResource("2_bxoth")]([SubResource("Resource_ky6df")])
+
+[sub_resource type="Resource" id="Resource_fxu6u"]
+script = ExtResource("15_mf7h1")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("14_626tv")
+id = &"drover_whip"
+display_name = "赶车鞭"
+display_names = {
+"en": "Drover's Whip"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_fxu6u")
+rarity = 1
+tags = Array[StringName]([&"weapon", &"melee", &"rapid", &"one_hand"])
+material = "leather"
+combat = SubResource("Resource_t3hpj")
+adjacency = SubResource("Resource_jjwwi")

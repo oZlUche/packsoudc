@@ -201,6 +201,8 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 	ctx.event_meta[seq] = {"parent": rc.parent, "root": rc.root, "name": String(BattleEvent.ITEM_FIRED), "kind": String(rc.kind), "uid": rt.source_uid, "side": owner.side}
 	ctx.emit(BattleEvent.ITEM_FIRED, owner.side, payload)
 	rc.fire_seq = seq
+	WeaponHabits.on_fired(ctx, owner, rt)     # WEAPON-01 拦路长枪
+	WeaponHabits.on_strike(ctx, owner, rt)
 	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
 		rc.opponent().mirror.register(rc)
 

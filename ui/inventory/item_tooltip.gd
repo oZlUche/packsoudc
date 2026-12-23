@@ -662,6 +662,8 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	for p in once:
 		if not others.has(p):
 			others.append(p)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		out["lines"].append(EffectRows.mark(habit))
 	if not others.is_empty():
 		out["lines"].append(EffectRows.mark(UiText.t("tip.f_on_hit") % UiText.t("tip.sep").join(others)))
 	if not extras.is_empty():
@@ -864,6 +866,8 @@ static func weapon_sentence(rule: AbilityRule, stats: StatSet, more_gives: Array
 		line += UiText.t("tip.costs_stamina") % _num(st)
 	if not extras.is_empty():
 		line += UiText.t("tip.with") % bracketed(extras)
+	for habit in WeaponHabits.lines(rule, stats):     # WEAPON-01
+		line += UiText.t("tip.sep") + habit
 	return line
 
 

@@ -43,6 +43,8 @@ extends Resource
 ## HOUR-ITEM-01（棘轮扣）：最多给几件；0 = 不限（站上来几件给几件）。限了就按 [member grant_cells] 的先后挑 ——
 ## 格子跟着物品转，所以玩家转一下就能换给谁
 @export var grant_limit: int = 0
+## WEAPON-01（赶车鞭）：本件每次命中后，点亮的邻居下一次出手提前几秒
+@export var grant_push: float = 0.0
 
 @export_group("受益：邻居给我加成")
 @export var receive_cells: Array[Vector2i] = []
@@ -72,7 +74,7 @@ const DEFAULT_LOAD: Array[StringName] = [&"crystal"]
 
 
 func has_grant() -> bool:
-	return not grant_cells.is_empty() and (not grant_mods.is_empty() or not grant_rules.is_empty())
+	return not grant_cells.is_empty() and (not grant_mods.is_empty() or not grant_rules.is_empty() or grant_push > 0.0)
 
 
 func has_receive() -> bool:
