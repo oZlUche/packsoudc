@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_4gsbr"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_1us73"]
+
+[sub_resource type="Resource" id="Resource_t6v4t"]
+script = ExtResource("1_4gsbr")
+key = &"open"
+text = "咔、咔、咔——"
+texts = {
+"en": "Clk. Clk. Clk—"
+}
+
+[sub_resource type="Resource" id="Resource_tbgl4"]
+script = ExtResource("1_4gsbr")
+key = &"status"
+text = "咯。弦卡了一下。"
+texts = {
+"en": "Clunk. The spring catches."
+}
+
+[sub_resource type="Resource" id="Resource_uvonn"]
+script = ExtResource("1_4gsbr")
+key = &"status:scorch"
+text = "嘶。弦烫软了。"
+texts = {
+"en": "Hiss. The spring softens."
+}
+
+[sub_resource type="Resource" id="Resource_hr543"]
+script = ExtResource("1_4gsbr")
+key = &"reaction"
+text = "叮！弹出一颗螺丝。"
+texts = {
+"en": "Ting! A screw pops out."
+}
+
+[sub_resource type="Resource" id="Resource_obmnq"]
+script = ExtResource("1_4gsbr")
+key = &"armor_break"
+text = "哐。漆壳裂了。"
+texts = {
+"en": "Clank. Painted shell cracked."
+}
+
+[sub_resource type="Resource" id="Resource_dls7l"]
+script = ExtResource("1_4gsbr")
+key = &"hp_half"
+text = "咔……咔……慢下来了。"
+texts = {
+"en": "Clk... clk... Slowing down."
+}
+
+[sub_resource type="Resource" id="Resource_b2aax"]
+script = ExtResource("1_4gsbr")
+key = &"hp_low"
+text = "咔……………咔。"
+texts = {
+"en": "Clk......... clk."
+}
+
+[sub_resource type="Resource" id="Resource_d3s7l"]
+script = ExtResource("1_4gsbr")
+key = &"foe_low"
+text = "咔咔咔咔咔！"
+texts = {
+"en": "Clk-clk-clk-clk-clk!"
+}
+
+[sub_resource type="Resource" id="Resource_utbrd"]
+script = ExtResource("1_4gsbr")
+key = &"win"
+text = "咔。低头行礼。"
+texts = {
+"en": "Clk. It bows."
+}
+
+[sub_resource type="Resource" id="Resource_dxdm3"]
+script = ExtResource("1_4gsbr")
+key = &"lose"
+text = "嗒。弦走完了。"
+texts = {
+"en": "Tock. The spring runs out."
+}
+
+[resource]
+script = ExtResource("2_1us73")
+id = &"winding_doll"
+lines = Array[ExtResource("1_4gsbr")]([SubResource("Resource_t6v4t"), SubResource("Resource_tbgl4"), SubResource("Resource_uvonn"), SubResource("Resource_hr543"), SubResource("Resource_obmnq"), SubResource("Resource_dls7l"), SubResource("Resource_b2aax"), SubResource("Resource_d3s7l"), SubResource("Resource_utbrd"), SubResource("Resource_dxdm3")])

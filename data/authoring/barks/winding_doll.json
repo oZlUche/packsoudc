@@ -1,0 +1,75 @@
+{
+  "id": "winding_doll",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咔、咔、咔——",
+      "texts": {
+        "en": "Clk. Clk. Clk—"
+      }
+    },
+    {
+      "key": "status",
+      "text": "咯。弦卡了一下。",
+      "texts": {
+        "en": "Clunk. The spring catches."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "嘶。弦烫软了。",
+      "texts": {
+        "en": "Hiss. The spring softens."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "叮！弹出一颗螺丝。",
+      "texts": {
+        "en": "Ting! A screw pops out."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "哐。漆壳裂了。",
+      "texts": {
+        "en": "Clank. Painted shell cracked."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔……咔……慢下来了。",
+      "texts": {
+        "en": "Clk... clk... Slowing down."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……………咔。",
+      "texts": {
+        "en": "Clk......... clk."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "咔咔咔咔咔！",
+      "texts": {
+        "en": "Clk-clk-clk-clk-clk!"
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔。低头行礼。",
+      "texts": {
+        "en": "Clk. It bows."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "嗒。弦走完了。",
+      "texts": {
+        "en": "Tock. The spring runs out."
+      }
+    }
+  ]
+}

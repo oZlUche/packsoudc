@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_8rtok"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_vlnw4"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ff21t"]
+
+[sub_resource type="Resource" id="Resource_r8chf"]
+script = ExtResource("2_vlnw4")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_ff21t")
+id = &"counterweight_colossus"
+display_name = "秤砣巨像"
+display_names = {
+"en": "Counterweight Colossus"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 2.86,
+"max_hp": 217
+}
+signature = Array[StringName]([&"counterweight_maul"])
+item_tags = Array[StringName]([&"heavy"])
+loadout = SubResource("Resource_r8chf")
+board = Vector2i(5, 4)
+species = &"construct"
+bagless = true
+signature_only = true

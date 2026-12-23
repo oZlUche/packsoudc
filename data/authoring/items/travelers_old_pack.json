@@ -1,0 +1,22 @@
+{
+  "id": "travelers_old_pack",
+  "display_name": "旅人的旧背包",
+  "display_names": {
+    "en": "Traveler's Old Pack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 1,
+  "tags": [
+    "unique"
+  ],
+  "material": "leather",
+  "is_bag": true,
+  "bag_homing": true
+}

@@ -83,7 +83,7 @@ descriptions = {
 }
 shape = SubResource("Resource_0styn")
 rarity = 1
-tags = Array[StringName]([&"pet"])
+tags = Array[StringName]([&"no_random_source", &"pet"])
 material = "flesh"
 combat = SubResource("Resource_ypmxr")
 adjacency = SubResource("Resource_vmjbc")

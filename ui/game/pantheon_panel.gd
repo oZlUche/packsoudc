@@ -78,6 +78,8 @@ func refresh() -> void:
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
 		_body.add_child(_unlock_bar())
+		if memory_open():
+			_body.add_child(_memory_row())     # P07-1F
 
 
 ## 顶上的牌：徽、名字、声望刻度（只在营地那一页）
@@ -264,6 +266,10 @@ func _unlock_bar() -> Control:
 		var nb := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.not_built"), 20, NOT_BUILT), NOT_BUILT)
 		nb.name = "NotBuilt"
 		row.add_child(nb)
+	if trial_open():     # P07-0：试验开关开着时，大地之神的免费试摆（不要求奉神、抽到牌或读剧情）
+		var tb := UiTheme.make_stone_button(UiText.t("earth_trial.open"), open_trial, false, Vector2(200, 64), 22)
+		tb.name = "EarthTrial"
+		row.add_child(tb)
 	var b := UiTheme.make_stone_button(UiText.t("pantheon.unlock"), confirm, true, Vector2(200, 64), 22)
 	b.name = "Unlock"
 	b.disabled = selected == &"" or not Pantheon.can_unlock(flow.meta, selected)
@@ -322,3 +328,52 @@ class Halo extends Control:
 			for k in 16:
 				var a := TAU * float(k) / 16.0
 				draw_texture_rect(texture, Rect2(Vector2(cos(a), sin(a)) * r, size), false, c)
+
+
+## P07-0：万神院页给不给「免费试摆」入口（试验开关 + 盾与示例牌都在内容里）
+func trial_open() -> bool:
+	return mode == VIEW and flow != null and flow.settings != null and flow.settings.earth_free_trial and EarthTrial.available(flow.items)
+
+
+## P07-0：开大地免费试摆（只读，不动存档）
+func open_trial() -> EarthTrialWindow:
+	return EarthTrialWindow.open(self, flow.items) if trial_open() else null
+
+
+## P07-1F：大地页「已发现【分担防护】」那一行给不给（候选开关开着、账号已发现；没发现不显示）
+func memory_open() -> bool:
+	return mode == VIEW and flow != null and flow.earth_memory_open()
+
+
+## P07-1F：已发现那一行 + 「奉大地时在选牌处给出」开关（默认关；改了只管下一趟起）
+func _memory_row() -> Control:
+	var p := PanelContainer.new()
+	p.name = "EarthMemory"
+	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 6, 28, 6)
+	p.add_child(pad)
+	var row := UiTheme.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	pad.add_child(row)
+	var known := UiTheme.fixed_color(UiTheme.make_label(UiText.t("share.known"), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
+	known.name = "Known"
+	row.add_child(known)
+	var meta_owner := flow.meta     # QA-Earth-Discovery 1F: a chip built for one save never writes another save's switch
+	var chip := StoneChip.toggle(UiText.t("share.join"), func():
+		if flow.meta != meta_owner:
+			refresh()
+			return
+		set_memory(not flow.meta.earth_share.get("prefer", false)))
+	chip.name = "Join"
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chip.set_pressed_no_signal(P07EarthMemory.prefer(flow.meta))
+	row.add_child(chip)
+	return p
+
+
+## P07-1F：开 / 关加入。写不成按钮退回原样。返回成没成
+func set_memory(value: bool) -> bool:
+	var ok := flow != null and flow.earth_memory_prefer(value)
+	refresh()
+	return ok

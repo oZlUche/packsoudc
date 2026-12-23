@@ -139,6 +139,35 @@ static func _rate(result: Dictionary, a: String, k: int, tier: int) -> float:
 	return float((row[tier] as Dictionary)["rate"]) if row.has(tier) else -1.0
 
 
+## 一格的原始记录（没有 = 空）
+static func _cell(result: Dictionary, a: String, k: int, tier: int) -> Dictionary:
+	var row: Dictionary = (result["cells"] as Dictionary).get("%s/%d" % [a, k], {})
+	return row[tier] if row.has(tier) and row[tier] is Dictionary else {}
+
+
+## [param hi] 的胜率比 [param lo] 高出超过 [constant MONO_SLACK] 个百分点（严格大于；等于不算）。
+## 两格都有胜场与有效场次时按整数精确比；缺场次的旧输入只按记下的胜率比（留一点浮点余量），不从显示值反推胜场。
+## 缺格、有效场次为 0 的不比
+static func _rises(lo: Dictionary, hi: Dictionary) -> bool:
+	if lo.is_empty() or hi.is_empty():
+		return false
+	if _counted(lo) and _counted(hi):
+		var n0 := int(lo["fights"])
+		var n1 := int(hi["fights"])
+		if n0 <= 0 or n1 <= 0:
+			return false
+		return (int(hi["wins"]) * n0 - int(lo["wins"]) * n1) * 100 > int(MONO_SLACK) * n0 * n1
+	if (lo.has("fights") and int(lo["fights"]) <= 0) or (hi.has("fights") and int(hi["fights"]) <= 0):
+		return false
+	if not lo.has("rate") or not hi.has("rate"):
+		return false
+	return (float(hi["rate"]) - float(lo["rate"])) * 100.0 > MONO_SLACK + 1e-9
+
+
+static func _counted(c: Dictionary) -> bool:
+	return c.has("wins") and c.has("fights")
+
+
 ## 表头两行：[param head] 与 [param rule] 是前几列，后面每档一列
 static func _tier_head(head: String, rule: String, tiers: Array) -> Array[String]:
 	for t in tiers:
@@ -230,14 +259,14 @@ static func _monotony(result: Dictionary) -> Array[String]:
 			for i in range(1, tiers.size()):
 				var prev := _rate(result, a, k, tiers[i - 1])
 				var cur := _rate(result, a, k, tiers[i])
-				if prev >= 0.0 and cur >= 0.0 and (cur - prev) * 100.0 > MONO_SLACK:
+				if _rises(_cell(result, a, k, tiers[i - 1]), _cell(result, a, k, tiers[i])):
 					out.append("- %s 段 %d：档 %d → 档 %d 胜率反升 %.0f%% → %.0f%%" % [a, k, tiers[i - 1], tiers[i], prev * 100.0, cur * 100.0])
 					found += 1
 		for t in tiers:
 			for i in range(1, brackets.size()):
 				var prev := _rate(result, a, brackets[i - 1], t)
 				var cur := _rate(result, a, brackets[i], t)
-				if prev >= 0.0 and cur >= 0.0 and (prev - cur) * 100.0 > MONO_SLACK:
+				if _rises(_cell(result, a, brackets[i], t), _cell(result, a, brackets[i - 1], t)):
 					out.append("- %s 档 %d：段 %d → 段 %d 胜率反降 %.0f%% → %.0f%%" % [a, t, brackets[i - 1], brackets[i], prev * 100.0, cur * 100.0])
 					found += 1
 	if found == 0:

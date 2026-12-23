@@ -1,0 +1,54 @@
+{
+  "id": "shell_crab",
+  "lines": [
+    {
+      "key": "open",
+      "text": "咔嚓、咔嚓。",
+      "texts": {
+        "en": "Click, clack."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "咔！",
+      "texts": {
+        "en": "Clack!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "咔……嚓……",
+      "texts": {
+        "en": "Cr...ack..."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "咔咔咔！",
+      "texts": {
+        "en": "Clack-clack-clack!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "咔……",
+      "texts": {
+        "en": "Cl..."
+      }
+    },
+    {
+      "key": "win",
+      "text": "咔嚓。",
+      "texts": {
+        "en": "Clack."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}

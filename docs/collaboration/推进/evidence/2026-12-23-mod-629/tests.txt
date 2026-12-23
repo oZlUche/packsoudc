@@ -1,0 +1,13 @@
+MOD-629 / 638 · fix-01 r1 · 基线 main c309339d3 · Godot 4.7.1
+
+/test_mod_629_rest_revisit.gd：18 项。只加 last_fresh 字段、不改行为时 5 项失败（见简报改前数据）；修复后全部通过。
+相关 8 个套件（altar、god_earth、god_cards_388、map_travel、arrival_64、hunter_loss_134、p02_ledger 加本单）：通过 1398 项。
+
+全部套件，分 4 份运行：
+  26099 项，46 失败；22255 项，11 失败；12609 项，2 失败；10637 项，1 失败。合计 71600 项，60 失败，SCRIPT ERROR 0。
+  （其中一份第一次因内存不足被系统终止，拆成两半重跑。）
+同一批失败套件在未改动的 main c309339d3 上重跑：同样 60 条，逐条一致，本单没有新增失败。
+
+tools/check_scripts.gd：1617 个脚本加载成功，EXIT 0。
+tools/warnings.sh：收集器在本环境没有连上，两次都没有结果，静态警告未核对。
+tools/check_content.gd：main 本身已有不一致，未单独运行。

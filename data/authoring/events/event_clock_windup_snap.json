@@ -1,0 +1,31 @@
+{
+  "id": "event_clock_windup_snap",
+  "title": "上弦的盒子",
+  "titles": {
+    "en": "The Wind-Up Box"
+  },
+  "text": "第二圈刚拧过一半，发条一下子弹了回来，正打在你手上。",
+  "texts": {
+    "en": "Halfway through the second turn the spring snaps back and strikes your hand."
+  },
+  "options": [
+    {
+      "label": "甩甩手（体力 −{spend_vitality_amount}）",
+      "labels": {
+        "en": "Shake it off (Vitality −{spend_vitality_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "spend_vitality"
+        },
+        {
+          "type": "say",
+          "text": "后来补的那句说得没错。",
+          "texts": {
+            "en": "The charcoal note was right."
+          }
+        }
+      ]
+    }
+  ]
+}

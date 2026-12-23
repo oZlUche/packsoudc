@@ -18,6 +18,7 @@ const MODULES := {
 	&"altar": ["神坛与赐福 / Altars", "暂停献祭、赐福和神坛提供的信仰效果，保留信仰选择。", "Pause offerings, blessings and altar perks. Keep the selected faith."],
 	&"meal": ["食堂餐 / Canteen meal", "暂停出征前用餐的加成和饱腹消耗。局内吃道具另设。", "Freeze pre-run meal bonuses and satiety. Eating items uses a separate switch."],
 	&"food": ["局内进食 / Eating items", "暂停吃道具，已吃食物的效果和剩余步数一起冻结。", "Pause eating during a run. Freeze active food effects and their remaining duration."],
+	&"kits": ["局内器具 / Kits", "暂停餐套延长和封蜡记价，已用的次数和已封的价保留。", "Pause sleeve extensions and price seals. Used charges and sealed prices are kept."],
 }
 
 var _flow: GameFlow
@@ -39,6 +40,9 @@ func build(flow: GameFlow) -> void:
 	add_child(hint)
 	_feedback = UiTheme.make_wrapped("", 14, UiPalette.DIM, 320)
 	add_child(_feedback)
+	var export_key := StoneChip.make("复制有效清单 / Copy effective list", copy_manifest)     # MOD-04：配置值、运行值、原因、依赖、生效点
+	export_key.name = "ManifestCopy"
+	add_child(export_key)
 	var scroll := UiTheme.vscroll()
 	scroll.follow_focus = true
 	add_child(scroll)
@@ -79,7 +83,8 @@ func _on_changed(_mid: StringName, _enabled: bool) -> void:
 func _toggle(mid: StringName) -> void:
 	if not DevGate.on():
 		return
-	var enabled := not bool(_flow.module_switches.get(String(mid), true))
+	var enabled := not (_flow.module_switches.get(String(mid), true) is bool and bool(_flow.module_switches.get(String(mid), true)))
+	_flow.settings.module_switch_bad.erase(String(mid))     # MOD-04：面板写入的是布尔值，坏值记录作废
 	var saved := _flow.set_module_enabled(mid, enabled)
 	refresh()
 	if saved:
@@ -87,6 +92,14 @@ func _toggle(mid: StringName) -> void:
 	else:
 		_feedback.text = "保存失败，未更改 / Save failed. No change · %s" % mid
 	UiTheme.retone_label(UiTheme.label(_feedback, 14, UiPalette.HEAL if saved else UiPalette.HP))
+
+
+## MOD-04：有效清单（Markdown 表）放进剪贴板，返回表文
+func copy_manifest() -> String:
+	var text := RunModuleManifest.table(RunModuleManifest.rows(_flow.settings, _flow.run))
+	DisplayServer.clipboard_set(text)
+	_feedback.text = "已复制有效清单 / Effective list copied   v%d" % RunModuleManifest.VERSION
+	return text
 
 
 func refresh() -> void:
@@ -97,6 +110,8 @@ func refresh() -> void:
 		var on := bool(_flow.module_switches.get(String(mid), true))
 		_buttons[mid].set_pressed_no_signal(on)
 		var status := "开 / On" if on else "关 / Off"
+		if _flow.settings.module_switch_bad.has(String(mid)):
+			status = "坏值按关 / Bad value, off"     # MOD-04：不暗开
 		if playing:
 			var actual := run.module_status(mid)
 			if actual.enabled:

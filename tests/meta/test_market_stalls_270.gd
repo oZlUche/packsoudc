@@ -42,7 +42,7 @@ static func run_catalogue(t: TestCase) -> void:
 		for lv in [1, 2, 3]:
 			var got := Market.catalogue(rules, db, st, lv)
 			var want: Array[StringName] = []
-			for id in db.ids():
+			for id in db.ids() + Market._named_only(db, st):     # ITEM-SLIT-SHIELD：不进随机来源、但被摊点名的也上货单
 				var d := db.get_def(id)
 				if not Market._sellable(rules, d) or st.excluded_ids.has(d.id):
 					continue

@@ -1,0 +1,53 @@
+# MOD-410 单调性提示 · 运行记录（fix-04）
+
+Godot 4.7.1.stable.official.a13da4feb，HOME=TMPDIR 隔离。基线 #1838 collab/mod-10-settle-r1 30fa61dec。
+
+## 修复前（balance_matrix.gd 取 30fa61dec，测试取本分支）：bash tools/test.sh test_qa_mod410，退出 1，失败 7 / 25
+```
+  ✗ 20 场恰差 5 · 50→55：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+  ✗ 100 场恰差 5 · 50→55：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+  ✗ 300 场恰差 5 · 50→55：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+  ✗ 混合 20 / 100 恰差 5：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+  ✗ 无有效场 · 低格 0 场：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+  ✗ 旧输入恰差 5 · 0.50→0.55：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+  ✗ JSON 读回恰差 5 · 50→55：档向 / 段向不报
+      期望: [false, false]
+      实际: [true, true]
+```
+
+## 修复后：bash tools/test.sh test_qa_mod410 → 25 项通过，退出 0
+
+## 相关套件：bash tools/test.sh --related test_qa_mod410 test_balance_242 test_balance_statistics test_layering，退出 0
+```
+只跑含「test_qa_mod410、test_balance_242、test_balance_statistics、test_layering」的套件：4 个
+  20434.2 ms  112 项  res://tests/battle/test_balance_statistics.gd
+  15537.4 ms  295 项  res://tests/battle/test_balance_242.gd
+  10994.9 ms  12 项  res://tests/test_layering.gd
+  12.8 ms  25 项  res://tests/battle/test_qa_mod410_monotony.gd
+跳过 0，未覆盖 0
+通过  444 项断言，4 个套件，耗时 47504 ms
+SCRIPT ERROR 数量 0
+```
+
+## 快速档：bash tools/test.sh，退出 0
+```
+跳过 0，未覆盖 0
+通过  63153 项断言，468 个套件，耗时 1463318 ms
+SCRIPT ERROR 数量 0
+非预期 ERROR 数量 0
+EXIT=0
+```
+
+## 静态警告（tools/warnings.sh，sleep 改 25 的临时副本）：共 0 条

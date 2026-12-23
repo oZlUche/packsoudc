@@ -46,6 +46,8 @@ func install(run: RunState) -> void:
 			run.events.battle_finished.connect(func(n: MapNode, _r: BattleResult, won: bool): on_battle(n, won, run.events.last_battle))
 		if run.travel != null:
 			run.travel.moved.connect(func(i: MoveIntent, _first: bool): on_visit(run.map.get_node(i.to_id) if run.map != null and run.map.has_node(i.to_id) else null))
+		if run.events != null:
+			run.events.altar_opened.connect(on_altar_seen)     # NOTE-01：神坛开着就算看过
 	if tracked.is_empty():
 		for raw in run.module_input(ID).get("tracked", []):
 			if raw is Dictionary:
@@ -277,7 +279,97 @@ func on_visit(node: MapNode) -> Array:
 			continue
 		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
 			out.append(_add(d, s, key, "self"))
+	out.append_array(_on_visit_kind(node))     # NOTE-01
 	return out
+
+
+## NOTE-01：带着的「到访几种」—— 这个点的类别这一局头一回到就记一种
+func _on_visit_kind(node: MapNode) -> Array:
+	var out: Array = []
+	var kind := String(NodeEvents.effective_type(node))
+	if kind == "":
+		return out
+	var key := "kind:%s" % kind
+	for pair in waiting(&"visit_kinds"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+			out.append(_add(d, s, key, "self"))
+	return out
+
+
+## NOTE-01：神坛开了（看过就算，不要求献祭）—— 带着的「问路」各记一座（同一座只记一次）
+func on_altar_seen(node: MapNode) -> Array:
+	if paused:
+		return []
+	var out: Array = []
+	if node == null or _run == null:
+		return out
+	var key := "altar_seen:%d" % node.id
+	for pair in waiting(&"altar_visit"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+			out.append(_add(d, s, key, "self"))
+	return out
+
+
+## NOTE-01：成功撤离时带出的东西 —— 带着的「带出几种」各按自己的条件记：同一种只记一次（`per` = "item" 时按件记）。
+## 撤离结算前由 [method GameFlow._merge_commissions] 调；没撤离不调（这一步是带回的）
+func on_extract(carried: Array) -> Array:
+	if paused:
+		return []
+	var out: Array = []
+	if _run == null:
+		return out
+	for pair in waiting(&"carry_kinds"):
+		var d := pair[0] as CommissionDef
+		var s := int(pair[1])
+		var p := d.stages[s].params
+		var per_item := String(p.get("per", "")) == "item"
+		for raw in carried:
+			var inst := raw as ItemInstance
+			if inst == null or inst.def == null or not carry_match(p, inst.def):
+				continue
+			for n in (inst.stack_count() if per_item else 1):
+				var key := "carry:%s" % (("%d:%d" % [inst.uid, n]) if per_item else String(inst.def.id))
+				if progress(d.id, s) >= maxi(1, d.stages[s].count):
+					break
+				if not _has_row(d.id, s, "%s/%s" % [_run.run_id, key]):
+					out.append(_add(d, s, key, "self"))
+	return out
+
+
+## NOTE-01：「同一局」的步骤（`params.one_run`）这一局没凑够就不往局外并：下一局从零数。撤离结算前调
+func drop_short_runs() -> void:
+	var keep: Array[Dictionary] = []
+	for r in rows:
+		var cid := StringName(String(r["id"]))
+		var s := int(r["stage"])
+		var d := Commissions.def(cid)
+		if d != null and s >= 0 and s < d.stages.size() and bool(d.stages[s].params.get("one_run", false)) \
+				and progress_here(cid, s) < maxi(1, d.stages[s].count):
+			continue
+		keep.append(r)
+	rows = keep
+
+
+## NOTE-01：这件东西算不算「带出几种」要的那一类
+static func carry_match(p: Dictionary, def: ItemDef) -> bool:
+	if def == null or def.is_bag or def.is_commission() or def.is_token():
+		return false
+	var ids: Array = p.get("ids", [])
+	if not ids.is_empty() and not ids.has(String(def.id)):
+		return false
+	for t in p.get("tags", []):
+		if not def.has_tag(StringName(String(t))):
+			return false
+	for t in p.get("not_tags", []):
+		if def.has_tag(StringName(String(t))):
+			return false
+	if p.has("rarity_max") and def.rarity > int(p["rarity_max"]):
+		return false
+	return true
 
 
 ## 377：在神坛献祭了一次 —— 带着的献祭委托各记一处（同一座神坛只记一次）

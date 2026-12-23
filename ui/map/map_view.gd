@@ -121,6 +121,14 @@ var hunters: Array = []:
 	set(v):
 		hunters = v
 		queue_redraw()
+## P06-4 r2：地图协会的遗失包裹线索（[method P06ParcelTrip.clue]）：空 = 不画；survey = 一片大致范围（不点名哪个点）；
+## case = 那个点上一圈准确标记加纸签（[member parcel_tag]）
+var parcel_clue: Dictionary = {}:
+	set(v):
+		parcel_clue = v
+		queue_redraw()
+var parcel_tag: String = ""
+const PARCEL_INK := Color("b07a1c")
 ## 092：倒计时过半关闭的撤离点：{"id", "closed": bool, "left": 还剩几步关, "at": 倒计时剩几时关}；空 = 没有
 var closing: Dictionary = {}:
 	set(v):
@@ -829,6 +837,8 @@ func _draw() -> void:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:
 			_draw_hunter(to_screen(pos[hid]), String((mark as Dictionary).get("label", "")))
+	if not parcel_clue.is_empty():
+		_draw_parcel_clue(pos, grow)
 	var flag_k := guard_flag_scale() if not guards.is_empty() else 1.0
 	for pair in guards:     # 守卫点、首领点插同一面旗（旗杆脚在节点圆的右上沿）
 		for k in 2:
@@ -1060,6 +1070,12 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 var library: Dictionary = {}
 var guide_path: Array[int] = []
+## 赌徒赶路的目的地：{"id", "label"}；空 = 没有
+var bet_goal: Dictionary = {}:
+	set(value):
+		if value != bet_goal:
+			bet_goal = value
+			queue_redraw()
 var star_forecast: Dictionary = {}
 var race_run: WeakRef
 var caravan_clock: ActionClock
@@ -1080,6 +1096,30 @@ func eve_label(n: MapNode) -> String:
 	if names.is_empty():
 		return ""
 	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 步", "en":"Disaster Eve · Win %s · %d steps left"}) % [UiText.pick(names), left]
+## P06-4 r2：调查 = 以偏开的一点为圆心画一片淡圈（落点在圈里、不在圆心）；结案 = 落点一圈加纸签
+func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
+	var nid := int(parcel_clue.get("node", -1))
+	if not pos.has(nid) or float(grow.get(nid, 1.0)) < 1.0:
+		return
+	var p := to_screen(pos[nid])
+	if String(parcel_clue.get("level", "")) == P06ParcelTrip.CLUE_CASE:
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 32, PARCEL_INK, 3.0, true)
+		if parcel_tag != "":
+			_tag_queue.append([parcel_tag, p + Vector2(0.0, NODE_RADIUS + 12.0 + TAG_H * 0.5), PARCEL_INK])
+		return
+	var gap := 0.0
+	var count := 0
+	for o in graph.neighbors(nid):
+		if pos.has(o):
+			gap += (pos[o] as Vector2).distance_to(pos[nid])
+			count += 1
+	gap = (gap / count if count > 0 else 80.0) * zoom
+	var r := maxf(gap * 1.5, NODE_RADIUS * 4.0)
+	var turn := float(absi(hash("%d|%d" % [nid, graph.node_ids().size()])) % 3600) / 3600.0 * TAU     # 只看图，不碰局内随机数
+	var c := p + Vector2.from_angle(turn) * r * 0.55
+	draw_circle(c, r, Color(PARCEL_INK, 0.16))
+	for i in 24:     # 虚线圈：一片范围，不是一个点
+		draw_arc(c, r, TAU * i / 24.0, TAU * (i + 0.6) / 24.0, 6, PARCEL_INK, 2.5, true)
 
 
 func _draw_node(n: MapNode, p: Vector2) -> void:
@@ -1118,6 +1158,9 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 		var vent_color: Color = UiPalette.FG.darkened(0.28) if vent_used else UiPalette.FG
 		_tag_queue.append([vent_text, p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), vent_color])
 		draw_arc(p, NODE_RADIUS + 10.0 + (0.0 if vent_used else 2.0 * sin(_pulse * 2.0)), 0.0, TAU, 48, Color(vent_color, 0.55 if vent_used else 0.9), 2.0, true)
+	if int(bet_goal.get("id", -1)) == n.id:
+		_tag_queue.append([String(bet_goal["label"]), p + Vector2(0.0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+		draw_arc(p, NODE_RADIUS + 10.0, 0.0, TAU, 48, UiPalette.STAMINA, 3.0, true)
 	if store_labels.has(n.id):
 		_tag_queue.append([store_labels[n.id], p + Vector2(0, NODE_RADIUS + 8 + TAG_H * 0.5), UiPalette.FG])
 	if not magus_lamp.is_empty() and int(magus_lamp.get("id", -1)) == n.id:

@@ -10,6 +10,8 @@
 class_name RunState
 extends RefCounted
 
+const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+
 ## 存档从第一天就写版本号（7.2）
 const SAVE_VERSION := 9
 ## 388（战斗拉到 10~20 秒）：敌我基础生命 ×3.5、耐力上限与回复 ×2。存档里写死的敌人数值（预设图的 `base_stats`、
@@ -59,6 +61,7 @@ var vitality: Vitality = null
 var wallet: Wallet = null
 ## 作战棋盘：requires_bag，只有包里的东西参战（3.2）
 var board: GridInventory = null
+var star_core := preload("res://core/run/star_core_state.gd").new()
 ## 地上：一个列表，保留但不参战（3.4）
 var storage: ItemStash = null
 var rng: RunRNG = null
@@ -126,6 +129,7 @@ var core_reward := {}
 var core_reward_box: GridInventory
 ## 360 A11：揭示过敌情的点（id → true，跟着存档走）；[method intel_visible]
 var intel_seen: Dictionary = {}
+## 360 A11：上一次按落位揭示时站的点（跟着存档走；读回与脚下不符 = 旧档或漏记，按脚下补一次）
 var _intel_at := -2
 ## 320 A4：开局换了哪些点（诊断用，不进存档）
 var advanced_report: Dictionary = {}
@@ -151,6 +155,20 @@ signal module_enabled_changed(mid: StringName, enabled: bool)
 var module_inputs: Dictionary = {}
 ## 读档拿到的各模块状态，等 install 时分发给它们
 var modules_saved: Dictionary = {}
+## MOD-07：主动技能、烤制两个新增独立键（开局与正式续玩按共享设置，回放按存档快照）
+var mod07: Mod07Config = Mod07Config.from({})
+## MOD-07：按点暂存停用（未装或暂停）时，离点遗留的实物按原整理流程留在该点，回来照常取回。不丢、不带走
+var ground_kept: NodeStorageModule = null
+## 本局开关表版本（MOD-04）。旧档读回为 0，按 v1 的 16 个 ID 解释；下一次存档写当前版本。
+var module_manifest: int = RunModuleManifest.VERSION
+## MOD-10 接 MOD-08：物品构筑开关的本趟快照（[Mod08ItemKeys]）。开局与正式续玩按共享设置，回放按存档快照
+var mod08: Dictionary = Mod08ItemKeys.snapshot({})
+## MOD-10 接 MOD-09：进度与辅助开关的本趟冻结配置（[Mod09Config]），同上
+var mod09: Mod09Config = Mod09Config.from({})
+## MOD-10：每场胜利的进度事件号（回放、统计只写一次），随本局存档
+var mod09_ledger: Mod09Ledger = Mod09Ledger.new()
+## MOD-10：存档里关着、这次续玩开着的物品键（生长从当前位置重建追踪，不补算停用期间的离板清零）
+var mod08_resuming: Array[String] = []
 ## 101：要离开当前这个点了（走一步 / 被事件挪走，**在真正动之前**发）。模块订阅它做「走开就……」的事 ——
 ## 保险箱关上、留在这个点的东西留下。参数是正要离开的点
 signal leaving(node_id: int)
@@ -219,18 +237,54 @@ var item_sources: Dictionary = {}
 var trades: Array = []
 ## P04：局内临时赐福层这次远征发过的（种类 → {uid, def}）。发过就不再发，摘掉不退。没有不写键
 var temp_issued: Dictionary = {}
+## P07-1D：这次远征真实战斗里大地守护实际传给邻盾的记录（事件键 → 事件，[P07EarthEvents]）。同一结果再收不重复记；没有不写键
+var earth_events: Dictionary = {}
+## P07-1E：这一局「分担防护」试用的二线 1B 状态（[P07EarthTrial]）。出发时候选开关开着才建；旧局没有 = 旧路径；没有不写键
+var earth_trial: Dictionary = {}
+## 这一局开没开拖盾预览、背包试摆（[method P07EarthTrial.set_tools]，出发时定）。空 = 两样跟着「分担防护」的状态走（拆开关之前的局）
+var earth_tools: Dictionary = {}
+## P07-1F：开局时拍下的「分担防护」偏好与这一趟的选用（[P07EarthMemory]）；没开偏好的局为空，不写档
+var earth_pref: Dictionary = {}
+## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
+var exhibit: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
 var build_sample_version: int = 0
+## P06-3 r2：出发时 P06 试验开着（结算按出发状态收尾：中途关了照样按真实失败覆盖同图包裹）。没开不写键
+var p06_parcel: bool = false
+## P06-4 r2：这一趟的遗失包裹（落点、是否已开，[P06ParcelTrip]）。出发时这张图没包为空、不写键
+var parcel_trip: Dictionary = {}
+## P06-4 r2：开过的包裹在这一局里的容器（不算玩家的东西：取出来的才是；离开本局余物清掉）。没开为 null、不写键
+var parcel_box: GridInventory = null
 ## P04：正常战利品已经提交过几次（词条种子的「提交次数」）。没有不写键
 var loot_commits: int = 0
+## P06-2A：开局时开着候选来源（[method P06BagAccess.search_tiers]）—— 普通搜索额外放行的包 id → 加进的档位。
+## 读档按存档里的，不看现在的配置；旧局、没开的局为空，不写键
+var p06_bags: Dictionary = {}
 ## 104：这一局获得过 / 置入过棋盘的道具种类（定义 id → true），给载荷的 first_in_run。跟着存档
 var acquired_ids: Dictionary = {}
 var placed_ids: Dictionary = {}
+## P05-3 蓝档（Codex 执行单 P05-3-blue.md）：这一局「实际探索发现」过的定义（id → true）—— 只有普通搜索真翻出来的实物、正常战利品新提交的那一份。
+## 商店、制作、仓库带入、预览、回放、读档重提交都不算。局终（撤离、战败都算）由 [method MetaState.absorb] 并进 [member MetaState.found_defs]。跟着存档
+var found_ids: Dictionary = {}
+## P05-3 紫档（Codex 成功带出裁决）：按件记的发现 —— 编号（字符串）→ 记下时的定义 id。和 [member found_ids] 同一处记（普通搜索 last_new、正常战利品 fresh），
+## 读档重挂不补记也不抹；卖给商人成交即作废，回购不恢复（[method _trade_committed]）。撤离结算按它认证「同一件随身带出」（[method RunResult.settle]）。跟着存档
+var found_marks: Dictionary = {}
 ## 305：这一局学到的（合成成功的配方、进过背包或自己造出的道具）；局终由 [method MetaState.absorb] 并进局外。跟着存档
 var lore: Lore = Lore.new()
 var hunters_saved: Dictionary = {}
+## QA-Entrust-Session：这一局本次载入的内存标识。开局和读档都会新建 RunState，各拿一个新的；不存档。
+## 远程托付的确认钥匙带着它：换档、切回、重读之后旧确认一律不认
+static var _session_seq := 0
+var session_tag: String = RunState._next_session_tag()
+
+
+static func _next_session_tag() -> String:
+	_session_seq += 1
+	return "%x-%x" % [Time.get_ticks_usec(), _session_seq]
+
+
 ## 侵蚀场的存档状态，读档时先放这儿等机制装（075）
 var erosion_saved: Dictionary = {}
 
@@ -319,6 +373,8 @@ static func start(
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
 			p_difficulty if p_chapter.profile == &"" else null)     # 360 第二批：A1 / A4 / A8 配装变好（有档案的章不吃）
+		if p_chapter.id == MineCore.CHAPTER:
+			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		if core_seen is Dictionary:
 			if p_chapter.id == &"clockwork_hourglass":
 				HourglassCore.apply(s, p_difficulty, core_seen)
@@ -421,6 +477,7 @@ func pick_spawn(id: int) -> bool:
 	if bool(map.layout_meta.get("two_sided", false)):
 		_remark_extracts()     # 281 §六：同侧撤离点没了，付费点与倒计时关的那个点在对侧重标
 	travel.start_at(id)
+	_reveal_intel()     # MOD-276：站上出生点就是落位。要在下面这些开局挂点之前：灾变前夜只挑看得见敌情的点
 	if _new_departure:
 		CaravanStop.register(self)
 		DisasterEve.offer(self)
@@ -470,8 +527,10 @@ func step_to(id: int, passing := false) -> bool:
 	clock_vent_destination = not passing and id == clock_vent_node
 	magus_lamp_destination = not passing and id == magus_lamp_node
 	LockedStore.departing(self,locked_store,id,passing)
+	var before := travel.distance
 	var ok := travel.step_to(id)
 	if ok:
+		star_core.distance.travel(travel.distance - before)
 		_after_move(was_visited, &"step")
 	return ok
 
@@ -490,6 +549,7 @@ func _leave_current(to_id: int) -> bool:
 	_abandon_sessions()
 	_forget_handled()
 	leaving.emit(travel.current_id)     # 101：走开了 —— 模块自己接（保险箱关上、地上留在这个点）
+	_keep_ground(travel.current_id)
 	return map.has_node(to_id) and map.get_node(to_id).is_visited()
 
 
@@ -501,8 +561,20 @@ func _after_move(was_visited: bool, reason: StringName) -> void:
 	stepped.emit(travel.current_id, reason)     # 101：走完一步 —— 模块自己接（赐福、倒计时归零 = 行动失败）
 
 
+## MOD-07：按点暂存没在工作时，地上还有实物 = 无合法归属，按原整理流程留在这个点
+func _keep_ground(node_id: int) -> void:
+	if storage == null or storage.item_count() == 0 or NodeStorageModule.of(self) != null:
+		return
+	if ground_kept == null:
+		ground_kept = NodeStorageModule.new()
+	ground_kept._run = self
+	ground_kept._on_leaving(node_id)
+
+
 ## 回到走过的点（头一回踩的在 _on_arrive 里已经发过）
 func _arrived_again(id: int) -> void:
+	if ground_kept != null:
+		ground_kept._on_arrived(id, false)     # MOD-07：先还回遗留的实物，再交给模块（顺序同按点暂存）
 	arrived.emit(id, false)
 	# 作者 2026-10-12：上回选了「先回地图」的点：回来同一个事件再弹（门禁不能借走开跳过）
 	if events != null and map.has_node(id) and bool(map.get_node(id).content.get("revisit_event", false)):
@@ -519,6 +591,8 @@ func _arrived_again(id: int) -> void:
 
 
 func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
+	if character_id == &"collector":
+		preload("res://core/run/roles/collector_exhibit.gd").arrive(self, intent)
 	if character_id == &"brutus":
 		preload("res://core/run/brutus_road.gd").arrive(self, intent, fresh)
 	elif character_id == &"astrologer":
@@ -538,6 +612,8 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
 ## 有猎手够得着（开打前的事件屏排上了）就挂起这次进点，等那一场了结后 [method resume_arrival] 接着进；输给驱逐档的取消（视为没进）
 func _arrival_gate(_intent: MoveIntent, _first_visit: bool) -> bool:
+	if character_id == &"collector":
+		preload("res://core/run/roles/collector_exhibit.gd").lock(self)     # 发起移动时锁定柜内清单；挂起后挪物不改这一趟
 	if hunters == null:
 		return false
 	hunters.on_player_step()
@@ -865,6 +941,9 @@ func buff_context() -> RunContext:
 
 
 func _read_switches(raw: Variant) -> void:
+	mod07 = Mod07Config.from(raw)
+	mod08 = Mod08ItemKeys.snapshot(raw, {"modules": raw})
+	mod09 = Mod09Config.from(raw)
 	if raw is Dictionary:
 		for key in raw:
 			if (key is String or key is StringName) and not String(key).is_empty():
@@ -888,6 +967,21 @@ func resuming_module(mid: StringName) -> bool:
 
 func module_paused(mid: StringName) -> bool:
 	return _paused.has(String(mid))
+
+
+## MOD-10：这一趟某个物品构筑键（items.*）开没开；没登记的键沿用原基线（开）
+func item_on(key: String) -> bool:
+	return Mod08ItemKeys.on(mod08, key)
+
+
+## MOD-10：这一趟某个进度与辅助键（progress.* / assist.*）开没开
+func progress_on(key: StringName) -> bool:
+	return mod09.on(key)
+
+
+## MOD-10：普通经验（战斗、走深、祷告、事件）能不能加；信仰与祭品经验不归 progress.xp
+func xp_allowed(source: StringName) -> bool:
+	return progress_on(Mod09Keys.XP) or not [&"battle", &"depth", &"prayer", &"event"].has(source)
 
 
 ## 各机制用自己的有效行动点。共享时钟照走，连续存退也只扣一次暂停时长。
@@ -996,6 +1090,14 @@ func install_modules() -> void:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
 	_sync_hunter_prompt()
+	if travel != null and _intel_at != travel.current_id:
+		_reveal_intel()     # MOD-276：读回的档没记过脚下这一圈（旧档、旧代码到站没查询就存了）按脚下补；开局还没站上出生点不动
+	var stored := NodeStorageModule.of(self)
+	var kept: Array = []
+	if stored != null:
+		for contents in stored.nodes.values():
+			kept.append_array(contents)
+	backfill_issued(kept)     # QA-Entrust-Gift 退回：模块装好后托付格子、寄存点里的旧配发本体也补认
 
 
 ## 装一个模块：有存档就先交给它，再让它自己接进这一局。重复 id 不覆盖（幂等，读档会再调一遍）。返回装没装
@@ -1056,9 +1158,18 @@ func has_buff_tag(tag: StringName) -> bool:
 ## 开战那一刻编译玩家（4.2 是纯函数；套装的战斗侧效果从 tracker 取，buff 的并进去；
 ## 082：技能的基线加成盖到基线上，信力的阶传给编译器解锁信仰道具的功能）
 func compile_player(preview := false) -> CombatantSpec:
+	return _compile_player(preview, false)
+
+
+func _compile_player(preview: bool, star_commit: bool) -> CombatantSpec:
 	var active := active_buff_defs()
-	var mods: Array[StatModifier] = tracker.combat_mods() if tracker != null else [] as Array[StatModifier]
-	var rules: Array[AbilityRule] = tracker.combat_rules() if tracker != null else [] as Array[AbilityRule]
+	var sets_on := item_on(Mod08ItemKeys.SETS)     # MOD-10：套装关 = 不给套装修饰与规则（套装统计照旧）
+	# 三元式里的 [] as Array[T] 只给空表定型，整个式子仍是无类型 Array：关套装 / 无 tracker 时赋值报错（QA-Entrust-Coverage#qa-2050）
+	var mods: Array[StatModifier] = []
+	var rules: Array[AbilityRule] = []
+	if tracker != null and sets_on:
+		mods.append_array(tracker.combat_mods())
+		rules.append_array(tracker.combat_rules())
 	mods.append_array(RunBuffs.combat_mods(active))
 	rules.append_array(RunBuffs.combat_rules(active))
 	if character != null:
@@ -1098,7 +1209,11 @@ func compile_player(preview := false) -> CombatantSpec:
 		input.shift_axis(StatAxes.REGEN_HP_PCT, roundi(fruit_hp.y))
 	OrganTraits.apply(input, self)     # 395：吃下的器官（蛮神直接吃的 + 那顿饭里的）
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
-	var spec := BattleCompiler.compile(board, input)
+	star_core.compile_run(input, self, star_commit)
+	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
+		input.earth_share = P07EarthTrial.shared_grants
+	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
+	var spec := BattleCompiler.compile(Mod08ItemHost.view_board(board, mod08) if board != null else board, input)
 	if active_faith_id() == &"skill":
 		SkillMomentumPerk.graft_fist(self, spec, input, preview)     # 396 技巧之神【徒手大师】：没有武器就有【拳头】
 	preload("res://core/run/role_rules.gd").before_battle(self, spec)
@@ -1235,6 +1350,7 @@ func carry_weight() -> int:
 		discount = preload("res://core/run/brutus_road.gd").discount(self, rules)
 	elif character_id == &"scavenger" and board != null:
 		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
+	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
 
 
@@ -1269,9 +1385,21 @@ func refresh_encumbrance() -> void:
 	if travel != null:
 		travel.action_cost_mult = encumbrance.travel_mult_of(lv) if encumbrance != null else 1
 		travel.free_step_every = buff_context().free_step_every     # 136：熟门熟路（角色定了、读档接上角色都会走这里）
+		travel.step_mult = _step_mult
 	if lv != _encumbrance_level:
 		_encumbrance_level = lv
 		encumbrance_changed.emit(lv)
+
+
+## BAG-HAUL-01：折返包 —— 走回头路的这一步，袋内重量按一半算超重（携带上限照旧按全重）
+func _step_mult(intent: MoveIntent) -> int:
+	var base := travel.action_cost_mult if travel != null else 1
+	if encumbrance == null or travel == null or not travel.walks_back(intent):
+		return base
+	var half := HaulRelief.return_half(board)
+	if half <= 0:
+		return base
+	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, carry_weight() - half), carry_capacity()))
 #endregion
 
 
@@ -1366,6 +1494,7 @@ func _check_faith_changed() -> void:
 	if now != _faith_seen:
 		_faith_seen = now
 		_drop_temp_on_convert()
+		P07EarthTrial.on_faith(self)     # P07-1E：改信交 1B，旧确认失效
 		faith_changed.emit()
 
 
@@ -1496,13 +1625,14 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 		return
 	for inst in session.last_new:
 		record_source(inst, "search")
+		note_found(inst)
 	_stamp_new(session.last_new, "search", node.id if node != null else -1, session.searches_done - 1)
 
 
 ## P04：给这次提交的新实物各生成一次词条（只在构筑小样的新局里）。序号按摆放位置和定义排，不看编号
 func _stamp_new(fresh: Array, source: String, node_id: int, commit: int) -> void:
-	if not build_sample or items == null:
-		return
+	if not build_sample or items == null or not item_on(Mod08ItemKeys.AFFIX_NEW):
+		return     # MOD-10：新词条关 = 新实物不打词条、不动词条随机流；旧词条不动
 	var rows: Array = fresh.duplicate()
 	rows.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.origin.y != b.origin.y:
@@ -1519,6 +1649,8 @@ func _offer_loot(container: GridInventory, fresh: bool = true) -> void:
 		return
 	for item in container.items():
 		record_source(item, "loot")
+		if fresh:
+			note_found(item)     # 只记新提交的那一份；读档时把搜索收获重新挂成待拾取（fresh = false）不算
 	if fresh:
 		_stamp_new(container.items(), "loot", travel.current_id if travel != null else -1, loot_commits)
 		loot_commits += 1
@@ -1622,6 +1754,9 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 		if not board_.place(inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0))) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
+			if d.id == &"bag_star_ruler" and inst.state.get("star_loan") == true and board_.has_item(inst.uid):
+				inst.set_pinned(true, true)
+				owner.star_core.borrow(inst.uid)
 			var source := "supply" if row.has(SUPPLY_KEY) else String(row.get("source", "layout"))
 			owner.record_source(inst, source, [], int(row.get("source_uid", -1)))
 	board_.end_batch()
@@ -1734,21 +1869,33 @@ func difficulty_from_snapshot() -> DifficultyDef:
 
 
 ## 360 A11：这个点的敌人具体是谁现在看不看得见。没开这一条（或有档案的章）一律看得见；
-## 开了：离脚下 [member DifficultyDef.intel_range] + 侦察距离步以内的看得见，揭示过的一直看得见。还没站上出生点时都看不见
+## 开了：揭示过的看得见（落位时离脚下 [member DifficultyDef.intel_range] + 侦察距离步以内的记进来）。
+## MOD-276：只读 —— 查询（浮窗、预览）不改已见，揭示只在 [method _reveal_intel]（实际落位）
 func intel_visible(id: int) -> bool:
-	if difficulty == null or difficulty.intel_range <= 0 or (chapter != null and chapter.profile != &""):
+	if not _intel_on():
 		return true
-	_reveal_intel()
 	return intel_seen.has(id)
 
 
-## 360 A11：站的点变了才重算一遍（揭示只增不减）
-func _reveal_intel() -> void:
-	if travel == null or map == null or travel.current_id < 0 or travel.current_id == _intel_at:
+func _intel_on() -> bool:
+	return difficulty != null and difficulty.intel_range > 0 and not (chapter != null and chapter.profile != &"")
+
+
+## 360 A11 / MOD-276：实际落位（出生、走到 / 挪到并进了点）时按脚下记一圈（揭示只增不减）。
+## 被挂起还没进的点（猎手先追上）不揭示，进了（[signal MapTravel.moved]）才揭示
+## [param at] = 落的那个点（[signal MapTravel.moved] 给的目的地：进点的事当场又把人挪走时也不漏）；不给 = 脚下
+func _reveal_intel(at: int = -1) -> void:
+	if not _intel_on() or travel == null or map == null:
 		return
-	_intel_at = travel.current_id
+	if at < 0:
+		if travel.is_holding():
+			return
+		at = travel.current_id
+	if at < 0 or not map.has_node(at):
+		return
+	_intel_at = at
 	var reach := difficulty.intel_range + int(floor(hooks.run_context().scout_range))
-	var dist := MapNavigator.distance_map(map, travel.current_id)
+	var dist := MapNavigator.distance_map(map, at)
 	for id in dist:
 		if int(dist[id]) <= reach:
 			intel_seen[int(id)] = true
@@ -1877,6 +2024,7 @@ func _wire_events() -> void:
 	events.counted.connect(func(key: String, n: int) -> void: tally[key] = int(tally.get(key, 0)) + n)     # 319
 	# 骨架接自己的那几条（模块与机制各接自己的，见 RunHooks.NAMES）
 	hooks.register(&"player_spec", compile_player)
+	hooks.register(&"battle_player_spec", _compile_player.bind(false, true))
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
 	hooks.register(&"has_buff_tag", has_buff_tag)
@@ -1903,6 +2051,8 @@ func _wire_events() -> void:
 			if not preload("res://core/run/scrap_ammo.gd").settle(self, player, r.fired):
 				push_error("投射材料清单与战前不符，未扣除物品")
 		_tally_battle(won)
+		if character_id == GamblerTable.CHARACTER:
+			GamblerTable.on_battle(self, r)
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -1915,9 +2065,14 @@ func _wire_events() -> void:
 		if s != null:
 			if character_id == &"gardener" and s.kind == SearchSession.KIND_SEARCH and not s.detached:
 				s.forage_owner = weakref(self)
+			if character_id == GamblerTable.CHARACTER:
+				var ws: WeakRef = weakref(s)
+				s.searched.connect(func(got: Array[StringName], met: Dictionary): GamblerTable.on_search(self, ws.get_ref() as SearchSession, got, met))
 			s.searched.connect(_search_found.bind(n))     # P04：普通搜索的新实物记来源、生成词条
-			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n):
+			if build_sample and s.kind == SearchSession.KIND_SEARCH and not s.detached and not ResourceNodes.is_resource(n) \
+					and item_on(Mod08ItemKeys.EXTRA_BAGS):     # MOD-10：额外背包关只停新投放，随机流续抽仍看原开关
 				s.extra_ids = ItemAffixes.search_bags()     # Q-P04-1：正式废墟新局普通搜索蓝档放行孤王行囊与铆钉挎包
+				s.extra_tier = p06_bags.duplicate()     # P06-2A：信使背囊、牺牲匣同档等权（开局时开着来源才有）
 		if s == null or not s.detached:
 			_tally_search(n))     # 发掘那一次不算搜过这个点
 	events.loot_ready.connect(func(_n: MapNode, corpse: GridInventory):
@@ -1954,8 +2109,10 @@ func _wire_events() -> void:
 	travel.on_node_event = _on_arrive
 	travel.entering.connect(_role_arrival)
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
+	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))     # MOD-276：进了点 = 落位，揭示这一圈
 	# 082：技能与信力
 	_ensure_skills()
+	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
@@ -1992,7 +2149,9 @@ func _wire_events() -> void:
 ## 信力的行为（082）：一局里的事喂给激活信仰的行为构件。哪些事、载荷长什么样见 [FaithDeed]
 func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
-	wallet.changed.connect(func(_b: int, delta: int, _r: StringName):
+	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
+		if r == &"bet":
+			return     # 赌桌上来回的钱不算赚到、花掉
 		if delta > 0:
 			faith_power.credit(&"earn_money", {"amount": delta})
 		elif delta < 0:
@@ -2019,6 +2178,10 @@ func _wire_faith_power() -> void:
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool):
 		var n := map.get_node(i.to_id) if map != null and map.has_node(i.to_id) else null
 		faith_power.credit(&"travel", {"steps": travel.clock.total, "node_type": String(n.type) if n != null else ""}))
+	if character_id == GamblerTable.CHARACTER:
+		vitality.spent_actual.connect(func(delta: int, reason: StringName): GamblerTable.on_spent(self, delta, reason))
+		travel.moved.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, true))
+		travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): GamblerTable.on_moved(self, i, false))
 	if character_id == &"brutus":
 		vitality.spent_actual.connect(func(delta: int, reason: StringName):
 			if map != null:
@@ -2091,7 +2254,42 @@ func _merchant_owns(uid: int) -> bool:
 	return events != null and events.current_shop != null and events.current_shop.is_merchants(uid)
 
 
+## P05-3 蓝档：按定义记一次「探索发现」（[member found_ids]）
+func note_found(item: ItemInstance) -> void:
+	if item != null and item.def != null:
+		found_ids[String(item.def.id)] = true
+		found_marks[str(item.uid)] = String(item.def.id)
+## QA-Entrust-Gift：来源账明确记着「试用配发」、且记下的定义和实物一致 —— 只认这一种，不按定义猜
+func issued_by_record(inst: ItemInstance) -> bool:
+	if inst == null or inst.def == null:
+		return false
+	var row := item_sources.get(str(inst.uid), {}) as Dictionary
+	# 整合 P06-2：牺牲匣、旧背包也记 trial 来源，但它们按 P06-2 照常结算；只有能远程托付的信使背囊算配发本体
+	return inst.def.bag_entrust_uses > 0 and String(row.get("source", "")) == "trial" and String(row.get("def", "")) == String(inst.def.id)
+
+
+## 旧档补记号：棋盘、地上、托付格子里来源账认得出的配发本体打上 [constant ItemInstance.ISSUED_KEY]。
+## 自己买的、捡的、来源不明的同款一件不动。返回补了几件
+func backfill_issued(extra: Array = []) -> int:
+	var n := 0
+	var seen := _owned_now()
+	seen.append_array(extra)
+	for raw in seen:
+		var inst := raw as ItemInstance
+		if inst != null and not inst.is_issued() and issued_by_record(inst):
+			inst.state[ItemInstance.ISSUED_KEY] = "trial"
+			n += 1
+	return n
+
+
 ## 来源不代表所有权。成交前即使已经拖到棋盘，货物也仍属于商人。
+## P06-2A：存档里的放行名单 → id → 档位（0～4 的整数）。不是构筑小样的局、格式不对的条目一律不认
+static func read_p06_bags(raw: Variant, sample: bool, p_items: ItemDatabase) -> Dictionary:
+	if not sample:
+		return {}
+	return P06BagAccess.read_snapshot(raw, p_items)     # QA-Bag-Save：按配置名单与档位核对，异常项整份不认
+
+
 func record_source(item: ItemInstance, source: String, parents: Array = [], source_uid: int = -1) -> void:
 	var key := str(item.uid)
 	if not item_sources.has(key):
@@ -2113,6 +2311,7 @@ func _trade_committed(got: Array, gave: Array, paid: int, change: int, node_id: 
 			_placed(item)
 	for item: ItemInstance in gave:
 		record_source(item, "found")
+		found_marks.erase(str(item.uid))     # P05-3 紫档：卖出成交，这一件的带出资格作废（回购不恢复）
 		TempLayers.clear(item)     # P04：出售成交清除临时层；回购不重发（次数记在 temp_issued）
 		sold.append(item.uid)
 	trades.append({"index": trades.size() + 1, "node": node_id, "bought": bought, "sold": sold, "paid": paid, "change": change})
@@ -2186,6 +2385,8 @@ static func _tag_strings(def: ItemDef) -> Array:
 func _set_phase(p: int, reason: StringName) -> void:
 	if phase == p:
 		return
+	if not is_over() and p in [Phase.EXTRACTED, Phase.DEFEATED]:
+		GamblerTable.close(self, p == Phase.EXTRACTED)
 	phase = p
 	end_reason = reason if is_over() else &""
 	phase_changed.emit(phase, reason)
@@ -2215,6 +2416,7 @@ func to_dict() -> Dictionary:
 		"difficulty": String(difficulty_id),
 		"difficulty_rules": difficulty_rules,
 		"intel_seen": intel_seen.keys(),
+		"intel_at": _intel_at,     # MOD-276
 		"hunters": retained_hunters.to_dict() if retained_hunters != null else hunters_saved.duplicate(true),
 		"erosion": travel.retained_erosion.to_dict() if travel != null and travel.retained_erosion != null else erosion_saved.duplicate(true),
 		"phase": phase,
@@ -2251,13 +2453,30 @@ func to_dict() -> Dictionary:
 		"buffs": {"meta": meta_buff_ids()},     # 一局里拿到的在 modules.buff 下（101）
 		"battle_scale": BATTLE_SCALE,     # 388：战斗时长拉长那一版的数值；老档没有这个键 = 写死的敌人数值还是旧的
 		"module_switches": _switches.duplicate(),
+		"module_manifest": RunModuleManifest.VERSION,     # MOD-04：开关表版本；本局、续玩、回放读同一版
 		"paused_modules": _paused.keys(),
 		"held_hunter": _held_hunter.duplicate(true),
+		"mod07": mod07.to_dict(),
+		"mod08": mod08.duplicate(true),     # MOD-10：物品构筑开关快照
+		"mod09": mod09.to_dict(),     # MOD-10：进度与辅助开关快照
+		"mod09_ledger": mod09_ledger.to_dict(),     # MOD-10：本局已写过回放与统计的胜利事件号
+		"mod06": module_inputs.get(Mod06Run.INPUT, {}),     # MOD-07：地图开关这一趟的快照（建图时冻结）
+		"ground_kept": ground_kept.to_dict() if ground_kept != null and not ground_kept.nodes.is_empty() else {},
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
+	if not exhibit.is_empty():
+		out["exhibit"] = exhibit.duplicate(true)
 	if not temp_issued.is_empty():
 		out["temp_issued"] = temp_issued.duplicate(true)     # P04：没有不写键，旧档逐字节不变
+	if not earth_events.is_empty():
+		out["earth_events"] = earth_events.duplicate(true)     # P07-1D：没有不写键
+	if not earth_trial.is_empty():
+		out["earth_trial"] = earth_trial.duplicate(true)     # P07-1E
+	if not earth_tools.is_empty():
+		out["earth_tools"] = earth_tools.duplicate()     # 都没开的局不写键
+	if not earth_pref.is_empty():
+		out["earth_pref"] = earth_pref.duplicate(true)     # P07-1F
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if not library.is_empty():
@@ -2293,8 +2512,22 @@ func to_dict() -> Dictionary:
 		out.core_reward.pending = pending_loot != null and pending_loot == core_reward_box
 	if not core_encounter.is_empty():
 		out["core_encounter"] = core_encounter.duplicate()
+	if p06_parcel:
+		out["p06_parcel"] = true     # P06-3 r2
+	P06ParcelTrip.to_save(self, out)     # P06-4 r2
 	if loot_commits > 0:
 		out["loot_commits"] = loot_commits
+	if not found_ids.is_empty():
+		out["found_ids"] = found_ids.keys()     # P05-3 蓝档：没有不写键
+	if not found_marks.is_empty():
+		out["found_marks"] = found_marks.duplicate()     # P05-3 紫档：没有不写键
+	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
+		out["star_core"] = star_core.to_dict()
+	if not p06_bags.is_empty():
+		var bags := {}
+		for id in p06_bags:
+			bags[String(id)] = int(p06_bags[id])
+		out["p06_bags"] = bags     # P06-2A
 	return out
 
 
@@ -2339,6 +2572,15 @@ static func rescale_content(content: Dictionary) -> void:
 	for key in ["max_stamina", "regen_stamina"]:
 		if b.has(key):
 			b[key] = float(b[key]) * LEGACY_STAMINA_SCALE
+
+
+## 显式清除一份未装载或未知模块的存档数据（MOD-04）。已装载的模块自己管状态，不能从这里删。
+## 清除后再存读不会复活。
+func drop_module_state(key: StringName) -> bool:
+	if key == &"" or modules.has(key) or not modules_saved.has(String(key)):
+		return false
+	modules_saved.erase(String(key))
+	return true
 
 
 func _modules_to_dict() -> Dictionary:
@@ -2487,6 +2729,7 @@ static func from_dict(
 	s._read_faith_access(d.get("faith_access", {}))     # 377：老档没有 = 照旧有信仰、有赐福
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
+	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}
 	s.items = p_items
@@ -2518,12 +2761,34 @@ static func from_dict(
 	s.wallet = Wallet.from_dict(d.get("wallet", {}))
 	s.repair = report
 	var lost: Array = []     # 173：原位放不回的，等地上读回来再安置
+	if d.get("star_core") is Dictionary:
+		s.star_core.restore(d.star_core)
 	s.board = GridInventory.from_dict(d.get("board", {}), p_items, Vector2i.ZERO, lost)
 	s.storage = ItemStash.from_dict(d.get("storage", {}), p_items)
 	for inst in lost:
 		s.rehome(inst, s.board, "board")
 	# 正式读档传当前配置（空表也有效）。未传配置的回放和工具按原快照还原。
 	s._read_switches(current_switches if current_switches is Dictionary else d.get("module_switches"))
+	if d.get("mod06") is Dictionary and not (d.mod06 as Dictionary).is_empty():
+		s.module_inputs[Mod06Run.INPUT] = (d.mod06 as Dictionary).duplicate(true)
+	if not current_switches is Dictionary and d.get("mod07") is Dictionary:
+		s.mod07 = Mod07Config.from(d.mod07)
+	if d.get("mod08") is Dictionary:
+		if current_switches is Dictionary:
+			for key in Mod08ItemKeys.keys():
+				if not Mod08ItemKeys.on(d.mod08, key) and s.item_on(key):
+					s.mod08_resuming.append(key)     # MOD-10：停用期间的位置变化不补算
+		else:
+			s.mod08 = (d.mod08 as Dictionary).duplicate(true)
+			s.mod08["version"] = int(s.mod08.get("version", Mod08ItemKeys.VERSION))     # 读回的数是浮点：版本号还原成整数，再存逐字一致
+	if not current_switches is Dictionary and d.get("mod09") is Dictionary:
+		s.mod09 = Mod09Config.from_dict(d.mod09)
+	if d.get("mod09_ledger") is Dictionary:
+		s.mod09_ledger = Mod09Ledger.from_dict(d.mod09_ledger)
+	if d.get("ground_kept") is Dictionary and not (d.ground_kept as Dictionary).is_empty():
+		s.ground_kept = NodeStorageModule.new()
+		s.ground_kept._run = s
+		s.ground_kept._load(d.ground_kept, p_items)
 	# 旧版关闭模块没有独立计时字段，未安装的计时机制从启用时开始。
 	if not d.has("module_skipped") and d.get("module_switches") is Dictionary:
 		for key in ["countdown", "hunters", "erosion"]:
@@ -2534,6 +2799,7 @@ static func from_dict(
 			if key is String:
 				s._switches[key] = false
 	s._start_pauses()
+	s.module_manifest = int(d.get("module_manifest", 0))
 	var mods_raw: Variant = d.get("modules", {})
 	s.modules_saved = (mods_raw as Dictionary).duplicate(true) if mods_raw is Dictionary else {}
 	s.rng = RunRNG.from_dict(d.get("rng", {}))
@@ -2645,20 +2911,35 @@ static func from_dict(
 		s.acquired_ids[String(k)] = true
 	for k in d.get("placed_ids", []):
 		s.placed_ids[String(k)] = true
+	for k in d.get("found_ids", []):     # P05-3 蓝档：老档没有 = 这一局还没记过（不猜）
+		s.found_ids[String(k)] = true
+	var marks: Variant = d.get("found_marks", {})     # P05-3 紫档：老档没有 = 没有按件记过（不猜）
+	if marks is Dictionary:
+		for k in marks:
+			s.found_marks[String(k)] = String(marks[k])
 	s.lore = Lore.from_dict(d.get("lore", null))
 	s.item_sources = d.get("item_sources", {}).duplicate(true)
 	s.trades = d.get("trades", []).duplicate(true)
 	s.temp_issued = (d.get("temp_issued", {}) as Dictionary).duplicate(true)
+	s.earth_events = P07EarthEvents.load_ledger(d.get("earth_events", {}))
+	s.earth_trial = P07EarthTrial.load_state(d.get("earth_trial", {}))     # P07-1E
+	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
+	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
+	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
+	s.p06_parcel = d.get("p06_parcel", false) == true     # P06-3 r2：只认 true
+	P06ParcelTrip.from_save(s, d, p_items)     # P06-4 r2
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
+	s.p06_bags = read_p06_bags(d.get("p06_bags", {}), s.build_sample, s.items)
 	for inst in s._owned_now():
 		var why := TempLayers.sanitize(inst as ItemInstance)
 		if not why.is_empty():
 			push_warning("RunState.from_dict: %s 的临时层%s" % [(inst as ItemInstance).def.id, why])
 	for key in s.item_sources:
 		ItemInstance.reserve_uid_above(int(key))
+	s.backfill_issued()     # QA-Entrust-Gift 退回：修复前存的档，配发本体没有记号，按来源账补认
 	if d.has("owned_uids"):
 		for k in d.get("owned_uids", []):
 			s.owned_uids[int(k)] = true
@@ -2705,6 +2986,8 @@ func _tally_search(n: MapNode) -> void:
 ## 解完之后 `modules` 是空的、hook 全是默认值，这一局不能再玩、也不该再存
 func dispose() -> void:
 	hooks.clear()
+	if ground_kept != null:
+		ground_kept.dispose()
 	for m in modules.values():
 		(m as RunModule).dispose()
 	modules.clear()

@@ -18,6 +18,6 @@ material_slots = Array[Dictionary]([{
 "material": "bone",
 "min": 2
 }])
-funds = 300
+funds = 350
 group = "bow"
 level = 3

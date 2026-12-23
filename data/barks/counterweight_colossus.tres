@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_1xtbc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_m862r"]
+
+[sub_resource type="Resource" id="Resource_oyq6y"]
+script = ExtResource("1_1xtbc")
+key = &"open"
+text = "咚。……吱嘎——"
+texts = {
+"en": "Thud. ...Creak."
+}
+
+[sub_resource type="Resource" id="Resource_2sr12"]
+script = ExtResource("1_1xtbc")
+key = &"status"
+text = "吱……锁链打滑。"
+texts = {
+"en": "Creak... chain slipping."
+}
+
+[sub_resource type="Resource" id="Resource_brccv"]
+script = ExtResource("1_1xtbc")
+key = &"reaction"
+text = "咣啷啷！铁链乱甩！"
+texts = {
+"en": "Clank-clank! Chains flailing!"
+}
+
+[sub_resource type="Resource" id="Resource_iptl4"]
+script = ExtResource("1_1xtbc")
+key = &"armor_break"
+text = "哐当。石壳掉了一块。"
+texts = {
+"en": "Clunk. A slab falls off."
+}
+
+[sub_resource type="Resource" id="Resource_frsbb"]
+script = ExtResource("1_1xtbc")
+key = &"hp_half"
+text = "咚、咚。秤盘歪了。"
+texts = {
+"en": "Thud, thud. The scale tips."
+}
+
+[sub_resource type="Resource" id="Resource_77vkb"]
+script = ExtResource("1_1xtbc")
+key = &"hp_low"
+text = "吱……………咚。"
+texts = {
+"en": "Creak......... thud."
+}
+
+[sub_resource type="Resource" id="Resource_nsqxv"]
+script = ExtResource("1_1xtbc")
+key = &"foe_low"
+text = "咚！咚！咚！"
+texts = {
+"en": "Thud! Thud! Thud!"
+}
+
+[sub_resource type="Resource" id="Resource_yeurb"]
+script = ExtResource("1_1xtbc")
+key = &"win"
+text = "咚。秤砣落稳。"
+texts = {
+"en": "Thud. The weight settles."
+}
+
+[sub_resource type="Resource" id="Resource_3d0ba"]
+script = ExtResource("1_1xtbc")
+key = &"lose"
+text = "哗啦……轰。"
+texts = {
+"en": "Rattle... crash."
+}
+
+[resource]
+script = ExtResource("2_m862r")
+id = &"counterweight_colossus"
+lines = Array[ExtResource("1_1xtbc")]([SubResource("Resource_oyq6y"), SubResource("Resource_2sr12"), SubResource("Resource_brccv"), SubResource("Resource_iptl4"), SubResource("Resource_frsbb"), SubResource("Resource_77vkb"), SubResource("Resource_nsqxv"), SubResource("Resource_yeurb"), SubResource("Resource_3d0ba")])

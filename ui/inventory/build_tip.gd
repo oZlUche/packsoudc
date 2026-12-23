@@ -48,8 +48,9 @@ static func _affix_rows(inst: ItemInstance, board: GridInventory, out: Array[Dic
 	var data := ItemAffixes.of(inst)
 	if data.is_empty():
 		return
-	var word := _stat_word(inst.def)
 	var r := ItemAffixes.rules()
+	var stat := ItemAffixes.stat_for(inst.def, String(data.get("src", "")), r)     # P05-3：按品类的来源用品类主属性
+	var word := Glossary.stat_name(ItemAffixes.STATS.get(stat, stat))
 	var deep := {}
 	if board != null:
 		deep = EarthHeaven.depths(board)

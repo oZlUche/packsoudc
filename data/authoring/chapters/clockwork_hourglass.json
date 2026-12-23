@@ -122,13 +122,18 @@
   "node_rules": "standard",
   "chapter_events": {
     "event": {
-      "event_clock_oiler": 1
+      "event_clock_oiler": 1,
+      "event_clock_pinned": 1,
+      "event_clock_vendor": 1,
+      "event_clock_lockers": 1,
+      "event_clock_windup": 1
     }
   },
   "economy_rules": "standard",
   "order": 4,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "thunder_ridge",
   "boss_ticket": "ticket_elite",
   "rules": [
     "那边是口横着的沙漏，从左边或右边进，穿过中间两条窄道到对面。出口只在对面那一列，中途没有。",

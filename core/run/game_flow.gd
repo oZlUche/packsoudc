@@ -10,7 +10,9 @@
 class_name GameFlow
 extends RefCounted
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM }
+const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
+
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -153,6 +155,8 @@ var run: RunState = null
 var result: RunResult = null
 ## 最近一次进 meta 的账（absorb 的返回：带回几件、值、钱、新点亮几条）
 var last_absorbed: Dictionary = {}
+## P07-1F：这一局结算时把「分担防护」新记进了账号
+var last_earth_found: bool = false
 ## 统一教程 B：这一局结算时发的教程固定奖励（[method TutorialRewards.claim] 的返回；没发 = 空），结算屏摆一张小纸
 var last_tutorial_reward: Dictionary = {}
 ## 336：这一局并进局外的委托（[method Commissions.merge_run] 的返回 + `rows`：这一局记下的每条），结算屏的「委托」段读它
@@ -195,7 +199,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER]
 
 
 #region 底屏之间
@@ -223,9 +227,11 @@ func use_slot(n: int) -> void:
 	_repair_text = ""
 	var loaded := opened["meta"] as MetaState
 	meta = loaded if loaded != null else new_meta(meta_rules)
+	prev_guard = bool(opened.get("prev_used", false))     # MOD-266：这一位是从 .prev 读进来的 → 迁移、首存、重试都先保护它
 	_open_legacy_slice()
 	_migrate_tutorial_ledger()
 	_migrate_pantheon()
+	_backfill_main_successors()
 	derive_techs()
 	_reset_run()
 	if settings != null and settings.save_slot != n:
@@ -281,8 +287,21 @@ func new_game_in(n: int) -> bool:
 ## 统一教程 B（方案 §9）：还没领的固定奖励包按账本补发（[TutorialRewards]；领过的段不再发，金币进余额、道具进仓库）。
 ## 不补图鉴、教练看过与否；交代、自由模式教练、反应暂停照旧会来。返回局外存档写成了没有
 func skip_prologue() -> bool:
+	return _skip_all([])
+
+
+## QA-Entrust-Coverage#qa-2050：跳过的一次提交 —— 先预检所有要发的包（[method skip_missing]），缺一项整次不跳、什么也不改；
+## 再立 [param flags]、发、记账、存盘；存盘失败把这次立的旗、发的东西、记的账都退回（内存和磁盘一致，下次还能再跳）
+func _skip_all(flags: Array[StringName]) -> bool:
 	if meta == null:
 		return false
+	var lack := skip_missing()
+	if not lack.is_empty():
+		push_warning("GameFlow: 教程奖励缺道具定义 %s，这次不跳过" % [lack])
+		return false
+	var held := TutorialRewards.hold(meta)
+	for f in flags:
+		meta.set_flag(f)
 	grant_first_kit()
 	for c in tutorial_chapters():
 		if c.grants_unlock != &"":
@@ -291,7 +310,21 @@ func skip_prologue() -> bool:
 			if items != null and items.get_def(id) != null:
 				meta.grant_keepsake(id)
 		TutorialRewards.claim(meta, c, items, TutorialRewards.SKIPPED)
-	return save_meta()
+	if save_meta():
+		return true
+	TutorialRewards.undo(meta, TutorialRewards.since(meta, held))
+	return false
+
+
+## QA-Entrust-Coverage#qa-2050：跳过这次要发的包里缺哪些定义（开局那套 + 还没领的每一段）；空 = 都能照表发
+func skip_missing() -> Array[String]:
+	var out := first_kit_missing()
+	if meta == null:
+		return out
+	for c in tutorial_chapters():
+		if not TutorialRewards.claimed(meta, c.id):
+			out.append_array(TutorialRewards.missing(c, items))
+	return out
 
 
 ## 统一教程 D（方案 §8.2）：基地出征页的「跳过剩余教程」—— 和开场一问的【不需要】同一个服务：补上没领的固定奖励、三段都算通了，
@@ -300,9 +333,7 @@ func skip_prologue() -> bool:
 func skip_remaining_tutorials() -> bool:
 	if meta == null or in_run() or tutorial_gate() == null:
 		return false
-	meta.set_flag(TUTORIAL_ASKED)
-	meta.set_flag(PROLOGUE_SKIPPED)
-	var saved := skip_prologue()
+	var saved := _skip_all([TUTORIAL_ASKED, PROLOGUE_SKIPPED])     # qa-2050：旗标和发放同一次提交，写不成一起退回
 	show_meta()
 	return saved
 
@@ -341,15 +372,55 @@ func _migrate_pantheon() -> void:
 		save_meta()
 
 
+## MAP03-A：已经首胜过的正式主图，后继却还没开的（后继是后来才加的，如沙漏 → 雷鸣山径），读档时补开。
+## 只在真正补开的那一次记进「新地图」提示，之后已开就不再动；不补券、不补首杀
+func _backfill_main_successors() -> void:
+	if meta == null:
+		return
+	var granted := false
+	for id in meta.core_clears:
+		var ch := chapter_of(StringName(id))
+		if ch == null or ch.main_successor == &"" or chapter_of(ch.main_successor) == null:
+			continue
+		if meta.grant_unlock(StringName("main:" + String(ch.main_successor))):
+			if not meta.pending_maps.has(ch.main_successor):
+				meta.pending_maps.append(ch.main_successor)
+			granted = true
+	if granted and writable():
+		save_meta()
+
+
 func _migrate_tutorial_ledger() -> void:
 	if meta == null:
 		return
+	var owed: Array[ChapterDef] = []
 	for c in tutorial_chapters():
 		if c.hidden_by_unlock != &"" and meta.has_unlock(c.hidden_by_unlock):
-			TutorialRewards.mark(meta, c.id, TutorialRewards.LEGACY)
+			if TutorialRewards.state_of(meta, c.id) == TutorialRewards.STARTED:
+				owed.append(c)     # qa-2050：统一教程之后通关、奖励没落地（缺件不发 / 写盘失败退回）的段不是老档，不记 legacy
+			else:
+				TutorialRewards.mark(meta, c.id, TutorialRewards.LEGACY)
 	if meta.runs > 0 or meta.warehouse.item_count() > 0 or meta.has_pending_board():
 		TutorialRewards.mark(meta, TutorialRewards.START, TutorialRewards.LEGACY)
 	meta.store_pending()
+	_claim_owed(owed)
+
+
+## QA-Entrust-Coverage#qa-2050：通关了但固定奖励没落地的段，读档时按同一账本补领（领过的不再发；仍缺件就继续欠着）。
+## 开了带回抵扣（[member ChapterDef.tutorial_items_carried]）的段：补领时不知道那一局带回了什么，不能把未知当零抵扣多发 —— 继续欠着，
+## 由旧局档重新结算按实际带回发（主线答复 claim-2077）。写盘失败退回，下次读档再补
+func _claim_owed(owed: Array[ChapterDef]) -> void:
+	if owed.is_empty() or not writable():
+		return
+	var held := TutorialRewards.hold(meta)
+	var any := false
+	for c in owed:
+		if c.tutorial_items_carried:
+			continue
+		if not TutorialRewards.claim(meta, c, items, TutorialRewards.COMPLETED).is_empty():
+			any = true
+	if any and not save_meta():
+		TutorialRewards.undo(meta, TutorialRewards.since(meta, held))
 
 
 ## 统一教程（方案 2026-11-18 §12.1）：切片以前没有教程，玩过切片的老档不能因为加了教程就把常规出战锁上 ——
@@ -410,9 +481,7 @@ func accept_tutorial() -> void:
 func decline_tutorial() -> void:
 	if meta == null:
 		return
-	meta.set_flag(TUTORIAL_ASKED)
-	meta.set_flag(PROLOGUE_SKIPPED)
-	var saved := skip_prologue()     # 内含存局外
+	var saved := _skip_all([TUTORIAL_ASKED, PROLOGUE_SKIPPED])     # 内含存局外；qa-2050：缺件不跳、写不成旗标和发放一起退回
 	if saved and writable():     # 局外存档写成了才删这一局（写不成下次读档还能再跳一次，账本保证不重复发）
 		RunSave.remove(save_path)
 	_reset_run()
@@ -508,6 +577,57 @@ func continue_target() -> ChapterDef:
 	return null
 
 
+#region MOD-07 接 MOD-05（营地服务开关）
+## 营地服务的开关表：从共享设置里的 camp.* 键现读（营地是局外，即改即生效）。没写 = 全开，原路不变
+func camp_snapshot() -> Dictionary:
+	return Mod05CampKeys.snapshot(module_switches)
+
+
+## 先问再交：允许 = 空串，否则是给玩家的原因。facts 同 [method Mod05CampRules.allow]
+func camp_why(action: String, facts: Dictionary = {}) -> String:
+	var r := Mod05CampRules.allow(camp_snapshot(), action, facts)
+	return "" if bool(r["ok"]) else UiText.t("camp.off")
+
+
+func camp_on(key: String) -> bool:
+	return Mod05CampKeys.on(camp_snapshot(), key)
+
+
+## 备餐可用、出发吃饭关着：备餐页常驻提示（acceptance#camp-map-progress MOD-05 A2 第 1 条）
+func canteen_eat_note() -> String:
+	if canteen_open() and camp_on(Mod05CampKeys.CANTEEN_COOK) and not camp_on(Mod05CampKeys.CANTEEN_EAT):
+		return UiText.t("camp.no_meal_note")
+	return ""
+#endregion
+
+
+#region MOD-07 接 MOD-06（地图开关）
+## 上次开局被地图开关拒绝的点号与原因（[method Mod06Check.refuse]）；空 = 没拒绝
+var mod06_refusal: Array = []
+
+
+## 共享设置里写了 map.* 键才返回这一趟的地图开关；没写 = null，走原路（正式默认不变）
+func mod06_config() -> Mod06Config:
+	for k in module_switches:
+		if Mod06Keys.has(StringName(String(k))):
+			return Mod06Config.from(module_switches)
+	return null
+
+
+## 读档：地图开关是这一趟建图时冻结的，按存档快照重新套规则副本；负重关了去掉负重规则
+func _restore_mod06(state: RunState) -> void:
+	var snap: Variant = state.module_inputs.get(Mod06Run.INPUT)
+	if not snap is Dictionary:
+		return
+	var cfg := Mod06Run.restore(state, snap)
+	if state.events != null:
+		state.events.no_elite_chest = not cfg.on(Mod06Keys.ELITE_CHEST)
+	if not cfg.on(Mod06Keys.ENCUMBRANCE):
+		state.encumbrance = null
+		state.refresh_encumbrance()
+#endregion
+
+
 ## 更新当前局与后续局共用的配置。保存失败时不改当前局。
 ## Persist the preference before changing the live run. An absent module stays absent.
 func set_module_enabled(mid: StringName, enabled: bool) -> bool:
@@ -555,7 +675,15 @@ func continue_run() -> bool:
 		state.dispose()
 		state = null
 	if state != null:
+		_restore_mod06(state)
 		_adopt(state)
+		var fin := P06ParcelTrip.finish_on_load(state, meta)
+		if fin == P06ParcelTrip.LOAD_FINISHED:
+			save_meta()     # P06-4 r2：开到一半断电（局内已开、局外还留着同一包）、依据对得上 —— 补完取走
+		elif fin != P06ParcelTrip.LOAD_NONE:
+			save()     # QA-Recovery-Identity：只记了已开没有容器 → 退回开启前；对不上 → 这一趟暂缓（局外那一包都不动）
+		elif not state.parcel_trip.is_empty() and state.phase != RunState.Phase.PICK_SPAWN and P06ParcelTrip.node_of(state) < 0:
+			P06ParcelTrip.place(state)     # 旧档没记落点：这时候放
 		_flush()     # 读档回来：等着选的事件还在这一屏；结束了的直接进结算；否则回地图
 		return true
 	return false
@@ -763,7 +891,13 @@ func _sync_achievements() -> Achievements:
 ## 看有没有新完成的成就（完成了记进局外、给它许诺的解锁、攒一句通知）；改了就存。返回新完成的。
 ## 「全部解锁」开着不计（作者定 10.2 第 4 条）；一局结算之后与读档之后各算一次
 func check_achievements() -> Array[AchievementDef]:
-	var got := _sync_achievements().check()
+	var got: Array[AchievementDef] = []
+	if settle_on(Mod10Settle.KEY_ACHIEVEMENTS):     # MOD-10：成就关 = 不检查、不授予；补发难度解锁照常
+		var ach := _sync_achievements()
+		if not settle_on(Mod10Settle.KEY_CODEX):
+			ach.defs = achievement_defs.filter(func(d: AchievementDef) -> bool: return d != null and not Mod09Keys.CODEX_KINDS.has(d.kind))     # 图鉴关：要图鉴事实的成就暂停
+		got = ach.check()
+		ach.defs = achievement_defs
 	if not backfill_difficulty_unlocks().is_empty() and got.is_empty():
 		save_meta()
 	if not got.is_empty():
@@ -846,6 +980,9 @@ func grant_first_kit() -> int:
 	if meta.warehouse.item_count() > 0 or meta.has_pending_board():
 		TutorialRewards.mark(meta, TutorialRewards.START, TutorialRewards.LEGACY)
 		return 0
+	if not first_kit_missing().is_empty():     # qa-2050：套里缺定义就整套不发、不记账，补回定义后照发
+		push_warning("GameFlow: 开局那套缺道具定义 %s，先不发" % [first_kit_missing()])
+		return 0
 	var kit := loadout_of(meta_rules.first_kit)
 	if kit == null:
 		return 0
@@ -858,6 +995,23 @@ func grant_first_kit() -> int:
 	meta.tutorial_ledger[TutorialRewards.key(TutorialRewards.START)] = {"state": TutorialRewards.COMPLETED, "funds": 0,
 		"items": defs.map(func(d: ItemDef) -> String: return String(d.id))}
 	return int(got["stored"]) + int(got["pending"])
+
+
+## QA-Entrust-Coverage#qa-2050：开局那套这次该发、但缺定义（套本身、套里的道具或道具库）—— 列出缺的；不用发或能全发返回空
+func first_kit_missing() -> Array[String]:
+	var out: Array[String] = []
+	if meta == null or meta_rules == null or meta_rules.first_kit == &"" or TutorialRewards.claimed(meta, TutorialRewards.START):
+		return out
+	if meta.warehouse.item_count() > 0 or meta.has_pending_board():
+		return out
+	var kit := loadout_of(meta_rules.first_kit)
+	if kit == null:
+		out.append(String(meta_rules.first_kit))
+		return out
+	for id in kit.items:
+		if items == null or items.get_def(id) == null:
+			out.append(String(id))
+	return out
 
 
 func loadout_of(id: StringName) -> LoadoutDef:
@@ -934,12 +1088,34 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
+	if character.id == &"collector":
+		return collector_unlocked()
+	if character.id == GamblerTable.CHARACTER:
+		return meta.chapter_extractions_of(&"free_mode") > 0     # 从废墟成功撤离过一次
 	if character.id == TamerTame.CHARACTER:
 		return TamerTame.unlocked(meta, enemies)     # ROLE-TAMER-01：累计打赢三种不同的野兽（旧存档按图鉴补算）
 	if character.id != &"gardener":
 		return true
 	# 苗圃流水号随局外档保存。正常播种（含默认作物）是第一笔，收空以后仍然解锁。
 	return facility_open(&"nursery") and meta.nursery.seq > 0
+
+
+## ROLE-COLLECTOR-01（docs/plans/2026-12-19-collector.md 开局表「解锁」一行）：图鉴开放（教程走完）且实际带出过两种普通物品。
+## 读图鉴计数，旧记录直接追认
+const COLLECTOR_COMMON_KINDS := 2
+
+
+func collector_unlocked() -> bool:
+	if meta == null or items == null or not tutorials_done():
+		return false
+	var kinds := 0
+	for key in meta.codex:
+		var def := items.get_def(StringName(String(key)))
+		if def != null and def.rarity == 0 and not def.is_bag and int(meta.codex[key]) > 0:
+			kinds += 1
+			if kinds >= COLLECTOR_COMMON_KINDS:
+				return true
+	return false
 
 
 ## 098：读不出来、已经备份下来的那一句（没发生过返回空）。读取存档屏与主菜单各显示一次
@@ -954,7 +1130,19 @@ func backup_notice() -> String:
 
 
 func save_meta() -> bool:
-	return meta != null and writable() and MetaSave.write(meta, meta_path) == OK
+	return meta != null and writable() and _write_meta()
+
+
+## MOD-266（QA-Entrust-Coverage#decision-266-295）：当前位的局外档是从 `.prev` 读进来的 —— 新主档落盘并读回核对成功之前，
+## 每次写都不轮换（坏主档不顶掉唯一能读的 `.prev`）；写成了才放开，写失败、只改内存都不放开。切位时由 [method use_slot] 重判
+var prev_guard := false
+
+
+func _write_meta() -> bool:
+	var ok := MetaSave.write(meta, meta_path, prev_guard) == OK
+	if ok:
+		prev_guard = false
+	return ok
 
 
 ## 当前位能不能写（更新版本的存档只读）
@@ -970,11 +1158,17 @@ func tech_of(id: StringName) -> TechDef:
 
 ## 120：由进度表推算科技派生值（仓库行数、保险箱、局外 buff），见 [method TechService.derive]
 func derive_techs() -> void:
+	# MOD-07：科技效果按科技 ID 关停（同科技整组一起停），等级不动；暂停和恢复都走这一个编译入口
+	var keep: Dictionary = meta.tech_levels
+	meta.tech_levels = Mod05CampRules.levels_for_effects(camp_snapshot(), keep)
 	TechService.derive(meta, tech_defs)
+	meta.tech_levels = keep
 
 
 ## 上交一件（上交即消耗）：成了就存
 func submit_tech(id: StringName, uid: int) -> bool:
+	if camp_why("tech.submit") != "":
+		return false
 	var ok := TechService.submit(meta, tech_of(id), uid)
 	if ok:
 		save_meta()
@@ -983,6 +1177,8 @@ func submit_tech(id: StringName, uid: int) -> bool:
 
 ## 升一级：成了就存
 func upgrade_tech(id: StringName) -> bool:
+	if camp_why("tech.upgrade") != "":
+		return false
 	var ok := TechService.upgrade(meta, tech_of(id))
 	if ok:
 		_facility_changed(id)
@@ -1027,12 +1223,16 @@ func restock_market() -> void:
 ## 一局结束回到基地：散货摊免费换一次货（262：集市默认就有；270：锁着的不换，换货价从头算）
 func after_run_market() -> void:
 	meta.market_refreshes = 0
-	restock_market()
+	if camp_why("barter.after_run") == "" and settle_runs(Mod10Settle.BARTER_AFTER_RUN):     # MOD-07：换货或集市关 = 不补货、不动集市随机流（MOD-10 同一判断）
+		restock_market()
 
 
 ## 270：散货摊花钱换货；返回空串 = 换了（存盘），否则是原因
 func refresh_market() -> String:
-	var why := Market.can_refresh(meta, market())
+	var why := camp_why("barter.paid")     # MOD-07：换货关或集市关 = 不扣费、不抽
+	if why != "":
+		return why
+	why = Market.can_refresh(meta, market())
 	if why == "" and not Market.refresh(meta, market(), items, BagPool.standard()):
 		why = UiText.t("market.refresh_poor")
 	if why == "":
@@ -1050,7 +1250,10 @@ func toggle_market_lock(i: int) -> bool:
 ## 270：买固定摊 [param stall] 的一件；返回空串 = 买了（存盘），否则是原因
 func buy_listed(stall: StringName, id: StringName) -> String:
 	var st := Market.stall(stall)
-	var why := Market.can_buy_listed(meta, market(), items, st, id)
+	var why := camp_why("market.buy")
+	if why != "":
+		return why
+	why = Market.can_buy_listed(meta, market(), items, st, id)
 	if why == "" and Market.buy_listed(meta, market(), items, st, id) == null:
 		why = UiText.t("market.full")
 	if why == "":
@@ -1060,6 +1263,8 @@ func buy_listed(stall: StringName, id: StringName) -> String:
 
 ## 按数量买固定摊的一件：一次买 [param n] 件；返回买到几件（0 = 一件没买成）。买到了存一次档
 func buy_listed_n(stall: StringName, id: StringName, n: int) -> int:
+	if camp_why("market.buy") != "":
+		return 0
 	var got := Market.buy_listed_n(meta, market(), items, Market.stall(stall), id, n)
 	if got > 0:
 		save_meta()
@@ -1074,7 +1279,10 @@ func ensure_market() -> void:
 
 ## 买集市第 i 格；返回空串 = 买了（存盘），否则是原因
 func buy_market(i: int) -> String:
-	var why := Market.can_buy(meta, market(), items, i)
+	var why := camp_why("market.buy")
+	if why != "":
+		return why
+	why = Market.can_buy(meta, market(), items, i)
 	if why == "" and Market.buy(meta, market(), items, i) == null:
 		why = UiText.t("market.full")
 	if why == "":
@@ -1104,7 +1312,10 @@ func _output_rarity(r: SmithRecipeDef) -> int:
 ## 打一张配方；返回空串 = 打了（存盘），否则是原因。354：[param dust] 见 [method Smithy.can_forge]
 func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> String:     # 作者 2026-11-27：picks = 玩家挑的料（键 → uid）
 	var r := SmithRecipeDef.find(smith_recipes, id)
-	var why := Smithy.can_forge(meta, r, items, dust)
+	var why := camp_why("smithy.forge")
+	if why != "":
+		return why
+	why = Smithy.can_forge(meta, r, items, dust)
 	if why == "" and not picks.is_empty() and not Smithy.picks_ok(meta, r, picks, dust):
 		why = UiText.t("smithy.missing")
 	var made: ItemInstance = null
@@ -1113,14 +1324,188 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 		if made == null:
 			why = UiText.t("smithy.full")
 	if why == "":
-		_credit_forge(id, made)     # 336：配方实验
+		if camp_on(Mod05CampKeys.COMMISSIONS):
+			_credit_forge(id, made)     # 336：配方实验（MOD-07：委托关了不写旁路进度）
 		save_meta()
 	return why
 
 
+## P05-3 标准制作（清单里开放的白绿配方）：[param mode] = [constant StandardCraft.MODE_DUST] / REAL / MIXED，真料按价值最低补满（[method StandardCraft.auto_picks]）。
+## 返回空串 = 做了（存盘），否则是原因；报价和提交共用 [method StandardCraft.plan]。
+## U2 / U3（Codex 答复）：[param quote] = 玩家看到的那份报价的指纹（[method StandardCraft.quote_key]）。提交时重读，指纹变了（要扣的实物、件数、工钱、尘不一样）
+## 就不提交、返回 craft.quote_changed，界面刷新报价让玩家再看一眼。
+## B9（Codex 裁定）：同一份确认只成交一次 —— 指纹带配方、成交序号和这次读档的标识，做成后再交旧确认对不上，什么也不动；
+## 换档、重读同一档后的旧确认返回 process.expired。空报价不授权：做不了照样给原因，做得了也不成交（返回 craft.quote_changed）。
+## 存盘失败：整份局外回到提交前（钱、尘、仓库原物原位、制作次数、首制记录、委托进度），读档标识不变（条件没变可用同一份报价重试），返回 craft.save_failed
+func standard_craft(id: StringName, mode: String, quote: String = "") -> String:
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	if r == null:
+		return UiText.t("smithy.no_recipe")
+	var p := StandardCraft.plan(meta, r, mode, items)
+	var why := String(p["why"])
+	if StandardCraft.quote_key(p) != quote:
+		if quote == "" and why != "":
+			return why     # 空报价只用来问「为什么做不了」
+		return UiText.t("process.expired" if StandardCraft.foreign(meta, quote) else "craft.quote_changed")
+	if why != "":
+		return why
+	var sid := meta.session_id()
+	var before := meta.to_dict()
+	var warehouse := meta.warehouse
+	var kept := {}
+	for inst in warehouse.items():
+		var it := inst as ItemInstance
+		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": warehouse.page_of(it.uid)}
+	var order := warehouse.order_snapshot()     # QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
+	var made := StandardCraft.craft(meta, r, mode, items)
+	if made == null:
+		return UiText.t("smithy.full")
+	_credit_forge(id, made)
+	if save_meta():
+		return ""
+	# 写不进去：回到提交前。仓库对象留着（界面绑着它），把吃掉的原物放回原格、拿走做出来的
+	warehouse.begin_batch()
+	if warehouse.get_item(made.uid) != null:
+		warehouse.remove(made.uid)
+	for uid in kept:
+		var e: Dictionary = kept[uid]
+		if warehouse.get_item(int(uid)) == null:
+			warehouse.place(e["inst"], e["origin"], int(e["rotation"]), int(e["page"]))
+	warehouse.restore_order(order)
+	warehouse.end_batch()
+	meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
+	meta.warehouse = warehouse
+	meta.save_id = sid     # B9：还是这次读档（标识只在内存里，from_dict 不带）—— 条件没变，同一份报价可以重试
+	meta.changed.emit()
+	return UiText.t("craft.save_failed")
+
+
+## P05-4 单槽刷新（[AffixRefresh]）：付费重抽仓库里 [param uid] 的第 [param at] 位。[param quote] = 玩家看到的报价指纹（[method AffixRefresh.plan]）。
+## 返回空串 = 已付费、待选已存盘（[member MetaState.process_pending]）；否则原因，什么也没动。
+## 同一请求再交一次（双击、读档重交）：返回空串，沿用已存待选，不重抽不重扣。存盘失败：钱、尘、锁位、操作号、待选、目标词条回到提交前
+func refresh_affix(uid: int, at: int, quote: String) -> String:
+	if meta == null:
+		return UiText.t("refresh.no_item")
+	var pend := meta.process_pending
+	# QA-Refresh-Quote：重交只认提交时那份完整报价（精确相等）；别的报价、截断前缀都按「还有待选」拒绝
+	if not pend.is_empty() and int(pend.get("uid", -1)) == uid and int(pend.get("slot", -1)) == at \
+			and quote != "" and quote == String(pend.get("key", "")):
+		return ""
+	var inst := meta.warehouse.get_item(uid)
+	var keep := _refresh_snapshot(inst)
+	var why := AffixRefresh.submit(meta, uid, at, quote, items)
+	if why != "":
+		return why
+	if save_meta():
+		return ""
+	_refresh_restore(inst, keep)
+	return UiText.t("refresh.save_failed")
+
+
+## P05-4：选「换用新词条」（[param take_new]）或「保留原词条」。核验操作号、物品、快照；写失败回到原待选（留旧不退费、不解锁）
+func choose_refresh(op: int, take_new: bool) -> String:
+	if meta == null:
+		return UiText.t("refresh.no_pending")
+	var inst := AffixRefresh.pending_target(meta)
+	var keep := _refresh_snapshot(inst)
+	var why := AffixRefresh.choose(meta, op, take_new, items)
+	if why != "":
+		return why
+	if save_meta():
+		return ""
+	_refresh_restore(inst, keep)
+	return UiText.t("refresh.save_failed")
+
+
+func _refresh_snapshot(inst: ItemInstance) -> Dictionary:
+	var holds := {}     # 所有件上的待选保护（冲突时凭据可能在别的件上：写失败要一并恢复）
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it != null and (it.state.has(AffixRefresh.HOLD_KEY) or it.state.has(AffixRefresh.GUARD_KEY)):
+			holds[it.uid] = {"hold": it.state.get(AffixRefresh.HOLD_KEY), "guard": it.state.has(AffixRefresh.GUARD_KEY), "has": it.state.has(AffixRefresh.HOLD_KEY)}
+	return {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "pending": meta.process_pending.duplicate(true),
+		"state": inst.state.duplicate(true) if inst != null else {}, "holds": holds}
+
+
+func _refresh_restore(inst: ItemInstance, keep: Dictionary) -> void:
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.process_pending = keep["pending"]
+	if inst != null:
+		inst.state = keep["state"]
+	var holds: Dictionary = keep.get("holds", {})
+	for raw in meta.warehouse.items():
+		var it := raw as ItemInstance
+		if it == null or it == inst:
+			continue
+		it.state.erase(AffixRefresh.HOLD_KEY)
+		it.state.erase(AffixRefresh.GUARD_KEY)
+		if holds.has(it.uid):
+			var h: Dictionary = holds[it.uid]
+			if bool(h["has"]):
+				it.state[AffixRefresh.HOLD_KEY] = h["hold"].duplicate(true) if h["hold"] is Dictionary else h["hold"]
+			if bool(h["guard"]):
+				it.state[AffixRefresh.GUARD_KEY] = true
+	meta.changed.emit()
+
+
+## P05-5 补空槽（[AffixFill]）：付费给仓库里 [param uid] 末尾随机追加一条，直接生效。[param quote] = 玩家看到的报价指纹（[method AffixFill.plan]）。
+## 返回 {why（空 = 已补上并存盘）, roll {id, value, src}, at}。不成什么也没动；已落盘的旧请求再交（双击、读档重交）报「已经做过了」，不重扣不续补。
+## 存盘失败：钱、尘、两个计数、这件的词条回到提交前（同一报价再交抽到同一条）
+func fill_affix(uid: int, quote: String) -> Dictionary:
+	if meta == null:
+		return {"why": UiText.t("refresh.no_item")}
+	var inst := meta.warehouse.get_item(uid)
+	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "fills": meta.fill_ops,
+		"state": inst.state.duplicate(true) if inst != null else {}}
+	var out := AffixFill.submit(meta, uid, quote, items)
+	if String(out["why"]) != "":
+		return out
+	if save_meta():
+		return out
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.fill_ops = int(keep["fills"])
+	inst.state = keep["state"]
+	meta.changed.emit()
+	return {"why": UiText.t("refresh.save_failed")}
+
+## P05-6 词条转移（[AffixTransfer]）：把仓库里 [param source_uid] 第 [param s] 条换进 [param target_uid] 第 [param t] 位，来源整件消耗。
+## [param quote] = 玩家看到的报价指纹（[method AffixTransfer.plan]）。返回 {why（空 = 已转并存盘）, old, new, at}；不成什么也没动。
+## 存盘失败：余额、计数、目标状态、来源实物（原页、原位、原朝向）、仓库顺序与置入序号全回原态，不生成替代件
+func transfer_affix(target_uid: int, t: int, source_uid: int, s: int, quote: String) -> Dictionary:
+	if meta == null:
+		return {"why": UiText.t("refresh.no_item")}
+	var target := meta.warehouse.get_item(target_uid)
+	var source := meta.warehouse.get_item(source_uid)
+	var keep := {"funds": meta.funds, "dust": meta.dust, "ops": meta.process_ops, "transfers": meta.transfer_ops,
+		"target": target.state.duplicate(true) if target != null else {}, "order": meta.warehouse.order_snapshot(),
+		"page": meta.warehouse.page_of(source_uid), "origin": source.origin if source != null else Vector2i.ZERO,
+		"rot": source.rotation if source != null else 0}
+	var out := AffixTransfer.submit(meta, target_uid, t, source_uid, s, quote, items)
+	if String(out["why"]) != "":
+		return out
+	if save_meta():
+		return out
+	meta.funds = int(keep["funds"])
+	meta.dust = int(keep["dust"])
+	meta.process_ops = int(keep["ops"])
+	meta.transfer_ops = int(keep["transfers"])
+	target.state = keep["target"]
+	if not meta.warehouse.has_item(source_uid):
+		meta.warehouse.place(source, keep["origin"], int(keep["rot"]), int(keep["page"]))
+	meta.warehouse.restore_order(keep["order"])
+	meta.changed.emit()
+	return {"why": UiText.t("refresh.save_failed")}
+
 ## 453：铁匠铺【补箭】—— 补满仓库里的一捆箭（[param uid]）；返回空串 = 补了（存盘），否则是原因
 func refill_arrows(uid: int) -> String:
-	var why := Fletching.refill(meta, market(), uid)
+	var why := camp_why("fletch.refill")
+	if why != "":
+		return why
+	why = Fletching.refill(meta, market(), uid)
 	if why == "":
 		save_meta()
 	return why
@@ -1128,6 +1513,8 @@ func refill_arrows(uid: int) -> String:
 
 ## 453：全部补满（钱不够那捆起停）；见 [method Fletching.refill_all]
 func refill_all_arrows() -> Dictionary:
+	if camp_why("fletch.refill") != "":
+		return {"count": 0, "spent": 0, "left": 0}
 	var out := Fletching.refill_all(meta, market())
 	if int(out["count"]) > 0:
 		save_meta()
@@ -1192,7 +1579,9 @@ func commission_picks() -> Array[StringName]:
 func take_commission(id: StringName, pick: StringName = &"") -> String:
 	var d := Commissions.def(id)
 	var picks := commission_picks()
-	var why := Commissions.why_not(meta.commissions, d, pick, picks) if commissions_visible() else Commissions.WHY_HIDDEN
+	var why := camp_why("commission.take")     # MOD-07：委托关 = 不接新信
+	if why == "":
+		why = Commissions.why_not(meta.commissions, d, pick, picks) if commissions_visible() else Commissions.WHY_HIDDEN
 	if why == "" and Commissions.take(meta.commissions, d, pick, picks):
 		save_meta()
 		meta.changed.emit()
@@ -1202,6 +1591,19 @@ func take_commission(id: StringName, pick: StringName = &"") -> String:
 ## 342 B2：基地设施（`smithy` / `tech` / `market`）开没开。试玩切片、教程没走完、不是新档开始的进度（老档）都开着；
 ## 其余要办成开它的那份剧情（[member CommissionDef.opens]）
 func facility_open(facility: StringName) -> bool:
+	if not _facility_base(facility):
+		return false
+	var snap := camp_snapshot()
+	if facility == &"smithy" and not Mod05CampKeys.on(snap, Mod05CampKeys.SMITHY):
+		return Mod05CampKeys.on(snap, Mod05CampKeys.FLETCHING)     # MOD-07：锻造关、补箭开 = 只看补箭；都关不留空入口
+	for row in Mod05CampKeys.KEYS:
+		if row["facility"] == String(facility) and Mod05CampRules.CLOSES.has(row["key"]) and not Mod05CampKeys.on(snap, row["key"]):
+			return false
+	return true
+
+
+## 原资格（不看营地开关）
+func _facility_base(facility: StringName) -> bool:
 	if Commissions.FEATURES.has(facility):     # 342 B3：材料倾向、种地 —— 老档也要办成才开，切片没有
 		return meta != null and commissions_visible() and meta.commissions.grants.has(String(facility))
 	if meta == null or profile == SliceProfile.SLICE or not tutorials_done() or not meta.commissions.gated:
@@ -1230,6 +1632,140 @@ func choose_god(faith_id: StringName) -> bool:
 
 
 ## 342 B3：刚结算的这一局算不算「有实际探索的正式出征」：委托簿露着、不是教程章、真走出了起点
+## P06-4 r2：当前点上的遗失包裹能不能开（空串 = 能；[constant P06ParcelTrip.WHY_NONE] 等）
+func parcel_open_why() -> String:
+	return P06ParcelTrip.open_why(run, meta)
+
+
+## P06-4 r2：当前点上要不要露出「开启遗失包裹」（到过落点、还没开）
+func parcel_visible() -> bool:
+	return P06ParcelTrip.visible_here(run, meta)
+
+
+## P06-4 r2：地图协会的追索线索（只读；见 [method P06ParcelTrip.clue]）。切片 / 教程这一趟本来就没有包裹
+func parcel_clue() -> Dictionary:
+	return P06ParcelTrip.clue(run, meta)
+
+
+## P06-4 r2：当前点上有开过的、还没拿完的本局容器
+func parcel_box_here() -> bool:
+	return P06ParcelTrip.box_here(run)
+
+
+## P06-4 r2：弹窗那一刻的请求身份（界面保存原样，确认 / 重访时交回；不在确认时按现状重造）
+func parcel_request(kind: String = P06ParcelOpen.CONFIRM) -> Dictionary:
+	return P06ParcelTrip.request(run, kind, settings.save_slot if settings != null else 0)
+
+
+## P06-4 r2（4B 接线）：玩家此刻站的点能不能接一个操作。确认框本身不算；战斗、等着选的事件、转场队列、
+## 别的屏开着都不行。满包、普通搜索用完不影响
+func parcel_operable() -> bool:
+	if run == null or run.is_over() or run.phase != RunState.Phase.ON_MAP or screen != Screen.MAP or not _queue.is_empty():
+		return false
+	var here := run.current_node()
+	return P06ParcelTrip.explored(run, here) and run.events.pending_event() == null and run.events.pending_battle.is_empty()
+
+
+## 最近一次交给 4B 的判定（测试与交接样例看；不存档）
+var last_parcel_decision: Dictionary = {}
+
+
+## P06-4 r2 + 4B：带着原请求交判定。先核存档槽，再交 [method P06ParcelOpen.decide]；空 [param req] = 此刻现取（只给直接调用的测试 / 工具）
+func _parcel_decide(req: Dictionary, kind: String) -> Dictionary:
+	if req.is_empty():
+		req = parcel_request(kind)
+	if req.is_empty() or settings == null or int(req.get(P06ParcelTrip.SLOT, -1)) != settings.save_slot:
+		last_parcel_decision = {"reason": "slot", "action": P06ParcelOpen.REJECT}
+		return last_parcel_decision
+	last_parcel_decision = P06ParcelTrip.decide(run, meta, parcel_map(), req, parcel_operable())
+	return last_parcel_decision
+
+
+## P06-4 r2：确认开启（[param req] = 弹窗时记下的原请求）。4B 判 OPEN 才由这里提交：先在只读下装箱、逐件核对，
+## 全部装下才取走局外那一包、本局容器装好、记已开 + 凭据；先写局内档再写局外档，任一步写不进整笔退回
+## （包还在局外、没有容器、不露内容）。4B 判 RESTORE（这一趟已开过）给看原容器，不再注入。返回空串 = 开了 / 给看了；
+## 否则 [constant P06ParcelTrip.WHY_SAVE_FAILED]（已退回）/ [constant P06ParcelTrip.WHY_HELD]（待核）/ [constant P06ParcelTrip.WHY_STALE]（旧请求）等
+func open_parcel(req: Dictionary = {}) -> String:
+	if run == null or run.parcel_trip.is_empty():
+		return P06ParcelTrip.WHY_NONE
+	if bool(run.parcel_trip.get(P06ParcelTrip.HELD, false)):
+		return P06ParcelTrip.WHY_HELD     # 这一趟读档时对不上：暂缓，不交判定
+	var got := _parcel_decide(req, P06ParcelOpen.CONFIRM)
+	match String(got["action"]):
+		P06ParcelOpen.RESTORE:
+			_go(Screen.LOOT, {"container": run.parcel_box})     # 已开过：同一个容器，不注入
+			return ""
+		P06ParcelOpen.HOLD:
+			return P06ParcelTrip.WHY_UNREADABLE if String(got["reason"]) == P06ParcelOpen.BAD_ITEMS else P06ParcelTrip.WHY_HELD
+		P06ParcelOpen.OPEN:
+			return _commit_parcel(got["plan"])
+	return P06ParcelTrip.WHY_STALE
+
+
+func _commit_parcel(plan: Dictionary) -> String:
+	var trip := run.parcel_trip
+	var map_id := StringName(String(plan[P06ParcelOpen.MAP]))
+	var parcel := P06MapParcels.of(meta, map_id)     # 先只读：装好、核对完才取走（QA-Recovery-Identity）
+	if String(parcel.get("event", "")) != String(plan[P06ParcelOpen.EVENT]) or P06ParcelTrip.keys_of(parcel) != (plan["keys"] as Array):
+		return P06ParcelTrip.WHY_STALE
+	if P06ParcelTrip.contents_why(parcel, items) != "":
+		return P06ParcelTrip.WHY_UNREADABLE
+	var src := P06MapParcels.instances(parcel, items)
+	if src.size() != (parcel.get("items", []) as Array).size():
+		return P06ParcelTrip.WHY_UNREADABLE     # 有读不出的条目：不开，原样留着
+	var fresh: Array[ItemInstance] = []
+	for inst in src:
+		var made := ItemInstance.create(inst.def, 0)     # 这一局的编号
+		made.state = inst.state.duplicate(true)
+		fresh.append(made)
+	var width := run.node_rules.search.haul_board.x if run.node_rules != null and run.node_rules.search != null else 6
+	var box := P06ParcelTrip.box_of(fresh, width)
+	if box == null or P06ParcelTrip.box_count(box) != P06MapParcels.count_of(parcel):
+		return P06ParcelTrip.WHY_BOX     # 装不下全部：不开，原样留着
+	P06MapParcels.take(meta, map_id, String(plan[P06ParcelOpen.EVENT]))
+	run.parcel_box = box
+	trip[P06ParcelTrip.OPENED] = true
+	trip[P06ParcelTrip.BOX] = String(plan["receipt"][P06ParcelOpen.CONTAINER])     # 凭据：本局容器编号
+	var uids: Array = []
+	for inst in fresh:
+		uids.append(inst.uid)     # 第 i 条装成了容器里哪一件（和 keys 同序；检验线 QA-Recovery-Identity 7ff68a294）
+	trip[P06ParcelTrip.TX] = {"keys": P06ParcelTrip.keys_of(parcel), "count": P06ParcelTrip.box_count(box), "uids": uids}     # 核对依据，和局内档一起写
+	for inst in box.items():
+		run.record_source(inst, "parcel")
+	var run_ok := save()
+	if not run_ok or not save_meta():
+		trip[P06ParcelTrip.OPENED] = false     # 整笔退回
+		trip.erase(P06ParcelTrip.TX)
+		trip.erase(P06ParcelTrip.BOX)
+		run.parcel_box = null
+		for inst in box.items():
+			run.item_sources.erase(str((inst as ItemInstance).uid))
+		meta.map_parcels[String(map_id)] = parcel
+		if run_ok:
+			save()     # 局内档退回开启前
+		return P06ParcelTrip.WHY_SAVE_FAILED
+	_go(Screen.LOOT, {"container": box})
+	return ""
+
+
+## P06-4 r2：回到开过的本局容器（[param req] = 弹窗时记下的原请求；站在那个点上、4B 判 RESTORE 才给看）
+func open_parcel_box(req: Dictionary = {}) -> bool:
+	if run == null or run.parcel_trip.is_empty() or bool(run.parcel_trip.get(P06ParcelTrip.HELD, false)) or not _parcel_restore(req):     # 待核：不交出容器
+		return false     # 4B 判 RESTORE 才给看（凭据、容器、当点都对得上；取空了的容器也还是它）
+	_go(Screen.LOOT, {"container": run.parcel_box})
+	return true
+
+
+## 重访原容器前交 4B 核对（凭据、容器、当点）；只有 RESTORE 才算
+func _parcel_restore(req: Dictionary = {}) -> bool:
+	return String(_parcel_decide(req, P06ParcelOpen.VIEW)["action"]) == P06ParcelOpen.RESTORE
+
+
+## P06-3 r2：这一局算哪张正式地图的包裹（教程、试玩切片返回 &""）
+func parcel_map() -> StringName:
+	return P06MapParcels.map_of(run.chapter if run != null else null, tutorial_chapters())
+
+
 func formal_run() -> bool:
 	return commissions_visible() and run != null and result != null and not tutorial_chapters().has(run.chapter) and result.steps > 0
 
@@ -1238,6 +1774,8 @@ func formal_run() -> bool:
 func sow_crop(plot: int, crop: StringName, at: Vector2i = Vector2i(-1, -1), rot: int = 0) -> String:
 	if not facility_open(&"nursery"):
 		return Nursery.WHY_UNKNOWN
+	if camp_why("nursery.sow") != "":
+		return camp_why("nursery.sow")     # MOD-07：苗圃停用只读
 	var why := Nursery.sow(meta, plot, crop, items, at, rot)
 	if why == "":
 		_credit_nursery(&"nursery_plant", crop)
@@ -1247,7 +1785,7 @@ func sow_crop(plot: int, crop: StringName, at: Vector2i = Vector2i(-1, -1), rot:
 
 ## 作者 11-28：拖进苗圃地里的【可播种】种苗就地种下（[method Nursery.plant_dropped]）。返回种下了几株（种了存档）
 func plant_dropped() -> int:
-	if meta == null or not facility_open(&"nursery"):
+	if meta == null or not facility_open(&"nursery") or camp_why("nursery.sow") != "":
 		return 0
 	var crops := Nursery.plant_dropped(meta)
 	for c in crops:
@@ -1261,6 +1799,8 @@ func plant_dropped() -> int:
 func harvest_crop(plot: int) -> Dictionary:
 	if not facility_open(&"nursery"):
 		return {"why": Nursery.WHY_UNKNOWN, "crop": "", "items": 0}
+	if camp_why("nursery.harvest") != "":
+		return {"why": camp_why("nursery.harvest"), "crop": "", "items": 0}
 	var got := Nursery.harvest(meta, plot, items)
 	if String(got["why"]) == "":
 		for c in got["crops"]:
@@ -1336,6 +1876,8 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 
 ## 342 B3：苗圃里种了 / 收了一畦 —— 正停在这一步的剧情记一次（流水号去重）
 func _credit_nursery(goal: StringName, crop: StringName, draft: MetaState = null) -> void:
+	if not camp_on(Mod05CampKeys.COMMISSIONS):
+		return     # MOD-07：委托关了不写播种 / 收获的旁路进度
 	var target := draft if draft != null else meta
 	for cid in target.commissions.taken():
 		var d := Commissions.def(cid)
@@ -1382,12 +1924,14 @@ func alchemy_listed() -> bool:
 
 ## 354：这几件丢进炼金台会得多少尘（[method Alchemy.preview]）
 func alchemy_preview(uids: Array) -> Dictionary:
+	if camp_why("alchemy.preview") != "":
+		return {"count": 0, "dust": 0}
 	return Alchemy.preview(meta, uids, sell_ratio(), null, items)
 
 
 ## 354：分解（后勤「炼金」页）。返回 {"count", "dust"}（分了存档；没开 = 什么也不动）
 func dissolve_items(uids: Array) -> Dictionary:
-	if not alchemy_open():
+	if not alchemy_open() or camp_why("alchemy.dissolve") != "":
 		return {"count": 0, "dust": 0}
 	var got := Alchemy.dissolve(meta, uids, null, items)
 	if int(got["count"]) > 0:
@@ -1524,7 +2068,7 @@ func canteen_delete_menu(i: int) -> bool:
 
 ## 355：出征带进去的那一锅：食堂开着、不是教程章、锅里有东西。空 = 不吃
 func meal_snapshot(chapter: ChapterDef) -> Dictionary:
-	if not canteen_open() or tutorial_chapters().has(chapter):
+	if not canteen_open() or tutorial_chapters().has(chapter) or not camp_on(Mod05CampKeys.CANTEEN_EAT):
 		return {}
 	var meal := {}
 	match meal_mode:
@@ -1547,8 +2091,11 @@ func sync_commissions() -> Array[StringName]:
 	if not commissions_visible():
 		return [] as Array[StringName]
 	Commissions.active = meta.commissions
-	var got := Commissions.auto_take(meta.commissions)
-	var posted := NoticeBoard.first_fill(meta)     # 342 B2：第一次有一方开放常规，告示栏贴第一批
+	var got: Array[StringName] = []
+	var posted := 0
+	if camp_on(Mod05CampKeys.COMMISSIONS):     # MOD-07：委托关了不自动接、不补满告示栏；设施适配照做
+		got = Commissions.auto_take(meta.commissions)
+		posted = NoticeBoard.first_fill(meta)     # 342 B2：第一次有一方开放常规，告示栏贴第一批
 	if not got.is_empty() or posted > 0:
 		save_meta()
 	sync_canteen()     # 355：刚开的食堂（或灰灯升了档）调锅和仓库
@@ -1643,6 +2190,10 @@ func _merge_commissions() -> void:
 	var entrusted := safe != null and not safe.sealed.is_empty()
 	if not mod.paused and run.selected_faith != &"" and formal_run():
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
+	if not mod.paused and result.is_extracted():
+		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+	if not mod.paused:
+		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
 	last_commissions["rows"] = mod.rows.duplicate(true)
 	last_commissions["tracked"] = mod.tracked.duplicate(true)
@@ -1696,6 +2247,8 @@ func sell_ratio() -> float:
 
 
 func sell_item(uid: int) -> int:
+	if camp_why("market.sell") != "":
+		return -1
 	var got := meta.sell_item(uid, sell_ratio())
 	if got >= 0:
 		save_meta()
@@ -1704,6 +2257,8 @@ func sell_item(uid: int) -> int:
 
 ## 225：卖包架上的一只（出售页双击）
 func sell_bag(uid: int) -> int:
+	if camp_why("market.sell") != "":
+		return -1
 	var got := meta.sell_bag(uid, sell_ratio())
 	if got >= 0:
 		save_meta()
@@ -1712,6 +2267,8 @@ func sell_bag(uid: int) -> int:
 
 ## 268：快速出售勾了的那几件
 func sell_selected(uids: Array) -> Dictionary:
+	if camp_why("market.sell") != "":
+		return {"count": 0, "funds": 0, "locked": 0, "favorite": 0}
 	var got := meta.sell_selected(uids, sell_ratio())
 	if int(got["count"]) > 0:
 		save_meta()
@@ -1840,6 +2397,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		var inst := meta.warehouse.get_item(uid)
 		if inst == null or inst.def == null or taken.has(inst):
 			continue
+		if AffixRefresh.held(inst):
+			push_warning("GameFlow.begin：%d 是刷新待选的目标，不带出" % uid)     # P05-4
+			return null
 		taken.append(inst)
 	if difficulty != null and not unlocked(difficulty.requires_unlock):
 		return null     # 没解锁的难度开不了（界面本来就不列，这里是兜底）
@@ -1871,9 +2431,26 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if chapter.id in [&"free_mode", &"clockwork_hourglass"] and spawn_id >= 0 and character != null and difficulty != null \
 			and preset == null and loadout == null and meta != null and meta.core_clears.has(chapter.id):
 		core_seen = CoreEncounter.journal(meta.core_journal).get(String(chapter.id), {})
-	var state := RunState.start(chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken, core_seen)
+	# MOD-07 接 06：写了 map.* 键才走地图开关；先查组合（所有出生点、必经点），拒绝时不扣钱不出发
+	var m06 := mod06_config()
+	var start_chapter := chapter
+	mod06_refusal = []
+	if m06 != null:
+		start_chapter = Mod06Run.chapter_for(chapter, m06)
+		mod06_refusal = Mod06Check.refuse(start_chapter, m06, p_seed, scale)
+		if not mod06_refusal.is_empty():
+			return null
+		inputs[RunState.SWITCH_INPUT] = m06.legacy_switches(inputs.get(RunState.SWITCH_INPUT, {}) if inputs.get(RunState.SWITCH_INPUT) is Dictionary else {})
+		if not m06.on(Mod06Keys.BUDGET):
+			var cd: Dictionary = (inputs.get(CountdownModule.ID, {}) as Dictionary).duplicate() if inputs.get(CountdownModule.ID) is Dictionary else {}
+			cd["carry_value"] = 0
+			inputs[CountdownModule.ID] = cd
+	var state := RunState.start(start_chapter, p_seed, items, enemies, sets, kit, buff_defs, meta_buffs(), character, layout, difficulty, hunter_defs, scale, inputs, cash, taken, core_seen)
 	if state != null and not state.core_reward.is_empty():
 		state.core_reward.known = meta.core_clues.has(CoreRewards.clue_key(state.core_reward))
+	if state != null and m06 != null:
+		Mod06Run.settle(state, m06)
+		state.events.no_elite_chest = not m06.on(Mod06Keys.ELITE_CHEST)
 	if state == null:
 		return null
 	# 182：开局第三页挑好了出生点 —— 直接站上去（和章节的 auto_spawn 同一条路），新的一局不再进挑出生点阶段
@@ -1901,7 +2478,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if ate and meal_mode == MEAL_CELLS:
 		meta.canteen.load_cells(meal_cells)     # 383：自动复用 / 应用配方 —— 这一刻才从食材仓库摆进锅
 		meta.canteen.active = meta.canteen.menu_index(meal_menu) if meal_menu != "" else -1
-	var fed := canteen_open() and not tutorial_chapters().has(chapter)
+	var fed := canteen_open() and not tutorial_chapters().has(chapter) and camp_on(Mod05CampKeys.CANTEEN_EAT)     # MOD-07：关吃饭不清锅、不抹上次
 	if fed and ate:
 		meta.canteen.record_eaten()     # 383：记下这一局吃的是哪种
 	elif fed:
@@ -1918,8 +2495,19 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	if state.selected_faith != &"" and Pantheon.arrived(meta):
 		Pantheon.note_worship(meta, state.selected_faith)
-	JimiePath.plant(state)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核
+	Mod06Run.plant_trial(state, m06)     # 281：局外状态接上了才看得见仓库里有没有那颗元素之核（MOD-07：关特殊试炼不种、不掷）
+	if settings != null and not tutorial_chapters().has(chapter):
+		if settings.earth_share:
+			P07EarthTrial.start(state, settings.save_slot, meta)     # P07-1E / 1F（带账号发现与偏好）：候选开关开着才有「分担防护」试用（出发时定，旧局没有）
+		P07EarthTrial.set_tools(state, settings.earth_drag_preview, settings.earth_pack_layout)
 	_issue_commission_items(state)     # 336：任务信这类发进背包
+	if settings != null and settings.p06_entrust and state.build_sample:
+		state.p06_bags = P06BagAccess.search_tiers(items)     # P06-2A：开着候选来源的新局，魔法废墟普通搜索放行信使背囊与牺牲匣
+	_grant_trial_bags(state)     # P06-1 / P06-2：试验开关开着 —— 还没有的试验包各发一只到地上（P06-2A：开了候选来源就不发）
+	state.p06_parcel = settings != null and settings.p06_entrust     # P06-3 r2：按出发时的开关收尾
+	state.parcel_trip = P06ParcelTrip.start(meta, P06MapParcels.map_of(chapter, tutorial_chapters()))     # P06-4 r2：这张图有包就记下（不看开关）
+	if state.phase != RunState.Phase.PICK_SPAWN:
+		P06ParcelTrip.place(state)     # 出生点已定：随机放一处
 	_grant_keepsakes(chapter)
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
@@ -1964,6 +2552,9 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 		return "章节 %s 还没开：先击败前一张主图的核心" % chapter.id
 	if preset != null and not presets(chapter).has(preset):
 		return "预设 %s 不属于章节 %s" % [preset.id, chapter.id]
+	for row in layout:     # P05-4：刷新待选的目标不能带出
+		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY) or (row.get("state", {}) as Dictionary).has(AffixRefresh.GUARD_KEY)):
+			return "刷新待选的目标不能带出"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""
 	var left := {}
@@ -2016,6 +2607,125 @@ func open_safe(node: MapNode) -> bool:
 		return false
 	_go(Screen.SAFE, {"node": node})
 	return true
+
+
+#region P06-1 信使远程托付
+## 信使背囊的定义 id（试验开关开着时开局发一只，见 [method _grant_trial_bags]）
+const MESSENGER_ID := &"messenger_pack"
+## 整笔做完、存档没写进去（已经退回原样）
+const WHY_SAVE_FAILED := "save_failed"
+## 试验开关关着
+const WHY_OFF := "off"
+
+## 开局直接给的东西（弹窗写给了什么，东西在地上）—— 地图屏开的时候取走（[method take_gifts]）
+var _gifts: Array[ItemInstance] = []
+
+
+## P06 试验开关开着时开局发的包：信使背囊（P06-1）、牺牲匣与旅人的旧背包（P06-2）
+const TRIAL_BAGS: Array[StringName] = [&"messenger_pack", &"sacrifice_box", &"travelers_old_pack"]
+
+
+## P06-1 / P06-2：试验开关开着，[constant TRIAL_BAGS] 里仓库、包架、这次带进来的都还没有的，各发一只放到地上（存档里没有别的入口）。
+## 旧背包带 `unique`：哪儿都没有（[UniqueItems]，另看包架）才发 —— 每档唯一
+func _grant_trial_bags(state: RunState) -> void:
+	if settings == null or not settings.p06_entrust or items == null or state == null or state.storage == null:
+		return
+	if P06BagAccess.source_on():
+		return     # P06-2A：关试验配发、开候选来源（信使背囊、牺牲匣靠探索，旧背包到包架领）
+	for id in TRIAL_BAGS:
+		var def := items.get_def(id)
+		if def == null or _owns_def(state, id) or not UniqueItems.can_give(def, meta, state, items):
+			continue
+		var inst := ItemInstance.create(def, 0)
+		if id == MESSENGER_ID:
+			inst.state[ItemInstance.ISSUED_KEY] = "trial"     # QA-Entrust-Gift：配发的信使背囊本体，结算回收、不能卖（牺牲匣、旧背包按 P06-2 照常结算）
+		if state.storage.insert(inst):
+			state.record_source(inst, "trial")
+			_gifts.append(inst)
+
+
+#region P06-2A 包架领旅人的旧背包
+## 现在能不能领：空串 = 能；否则 [P06BagAccess] 的 WHY_*
+func old_pack_why() -> String:
+	return P06BagAccess.claim_why(meta, items, settings != null and settings.p06_entrust, run != null and not run.is_over())
+
+
+## 领一只旅人的旧背包进包架，和领取记号一起存档；没写进去整笔退回。成了返回空串，否则原因
+func claim_old_pack() -> String:
+	var why := old_pack_why()
+	if why != "":
+		return why
+	var got := P06BagAccess.claim(meta, items)
+	if got.is_empty():
+		return P06BagAccess.WHY_NO_ROOM
+	if not save_meta():
+		P06BagAccess.undo(meta, got)
+		return P06BagAccess.WHY_SAVE_FAILED
+	return ""
+#endregion
+
+
+## 仓库、包架、待置入的棋盘、这一局手上有没有这种东西
+func _owns_def(state: RunState, id: StringName) -> bool:
+	if meta != null:
+		if meta.rack != null and meta.rack.count_of(id) > 0:
+			return true
+		if meta.warehouse.items().any(func(i): return (i as ItemInstance).def.id == id):
+			return true
+		if meta.board != null and meta.board.items().any(func(i): return (i as ItemInstance).def.id == id):
+			return true
+	return state._owned_now().any(func(i): return (i as ItemInstance).def.id == id)
+
+
+## 地图屏开的时候取走开局给的东西（只给一次）
+func take_gifts() -> Array[ItemInstance]:
+	var out := _gifts.duplicate()
+	_gifts.clear()
+	return out
+
+
+## 现在能不能打开信使托付（不看是哪一件）：能 = 空串，否则原因（[constant WHY_OFF] 或 [SafeModule] 的 WHY_*）
+func remote_entrust_why() -> String:
+	if settings == null or not settings.p06_entrust:
+		return WHY_OFF
+	var safe := SafeModule.of(run)
+	if safe == null:
+		return SafeModule.WHY_OVER
+	return safe.remote_why()
+
+
+## 打开信使托付屏（叠在地图上，和托付屏一样）。开不了返回 false
+func open_remote_entrust() -> bool:
+	if remote_entrust_why() != "":
+		return false
+	_go(Screen.MESSENGER, {})
+	return true
+
+
+## 只读预览 [param uid] 远程托付会落在哪（[method SafeModule.remote_plan]）；开关关着 why = off
+func remote_entrust_plan(uid: int) -> Dictionary:
+	var safe := SafeModule.of(run)
+	if settings == null or not settings.p06_entrust or safe == null:
+		return {"why": WHY_OFF if safe != null else SafeModule.WHY_OVER, "uid": uid, "key": ""}
+	return safe.remote_plan(uid)
+
+
+## 确认远程托付：模块里一起做完（拿出、清临时层、放进、封存、记次），再存档。存档写不进就整笔退回原样。
+## 返回原因：空 = 送出并存好了
+func remote_entrust(uid: int, key: String) -> String:
+	if settings == null or not settings.p06_entrust:
+		return WHY_OFF
+	var safe := SafeModule.of(run)
+	if safe == null:
+		return SafeModule.WHY_OVER
+	var done := safe.remote_entrust(uid, key)
+	if String(done["why"]) != "":
+		return String(done["why"])
+	if writable() and not save():
+		safe.undo_remote(done["undo"])
+		return WHY_SAVE_FAILED
+	return ""
+#endregion
 
 
 ## 092（作者定）：关上保险箱 —— 287 起叫托付：新放的几件交出去（拿不回来），屏关掉；没有新放的只是收起。返回交没交
@@ -2221,6 +2931,55 @@ func use_belt(skill_id: StringName) -> String:
 
 
 ## 大地之神【穿行】：攒着那一次时点 3 步之内的点 = 传过去（计一步、和走过去一样进点）。走不了返回 false
+## P07-1E：现在这次普通选牌要不要附「分担防护」试用。返回窗口键（界面留着，跳过 / 接受时原样交回）；不附 = 空串
+func earth_trial_offer() -> String:
+	if run == null or run.is_over():
+		return ""
+	var w := P07EarthTrial.offer(run)
+	if w != "":
+		save()
+	return w
+
+
+## P07-1E：跳过 / 接受这一时机的试用（[param w] = 附试用那一刻的窗口键）。返回 1B 的原因
+func earth_trial_answer(w: String, accept: bool) -> String:
+	if run == null or run.is_over():
+		return ""
+	var why := P07EarthTrial.answer(run, w, accept)
+	save()
+	return why
+
+
+## P07-1F：这一次给的是「选用」（发现过、开了偏好），不是第一次的试用
+func earth_trial_again() -> bool:
+	return P07EarthMemory.preferred(run)
+
+
+## P07-1F：万神院大地页给不给「分担防护」的加入开关（候选开关开着、账号已发现）
+func earth_memory_open() -> bool:
+	return settings != null and settings.earth_share and P07EarthMemory.discovered(meta)
+
+
+## P07-1F：开 / 关「下趟奉大地时可选用」。写不成就退回原值，返回成没成（不追改在途远征）
+func earth_memory_prefer(value: bool) -> bool:
+	if not earth_memory_open():
+		return false
+	var old := meta.earth_share.duplicate()
+	if P07EarthMemory.set_prefer(meta, settings.save_slot, value) != P07EarthDiscovery.REASON_PREFER_SET:
+		return false
+	if old == meta.earth_share:
+		return true
+	if save_meta():
+		return true
+	meta.earth_share = old
+	return false
+
+
+## P07-1E：当前摆法下试用会怎样（选牌框下那一块的内容）
+func earth_trial_rows() -> Array:
+	return P07EarthTrial.preview_rows(run)
+
+
 func earth_walk(id: int) -> bool:
 	if run == null or not EarthHeavenPerk.walk_to(run, id):
 		return false
@@ -2301,19 +3060,49 @@ func chapter_of(id: StringName) -> ChapterDef:
 	return (c if c != null else _by_id(chapters, IdAliases.chapter(id))) as ChapterDef     # 114：老存档里的 chapter_01 = free_mode
 
 
+#region MOD-10 结算与进度写点（先问再交）
+## 替身注入：Callable(key: String) -> bool。给了就只问它（测试用），不给按宿主现有配置读
+var settle_switch: Callable = Callable()
+
+
+## 结算侧某个开关键的有效值：营地键走 [method camp_on]（05 的同一判断），其他键读共享设置里同名布尔，没写 = 开
+func settle_on(key: String) -> bool:
+	if settle_switch.is_valid():
+		var v: Variant = settle_switch.call(key)
+		return not (v is bool) or v
+	if key.begins_with("camp."):
+		return camp_on(key)
+	if run != null and (key.begins_with("progress.") or key.begins_with("assist.")):
+		return run.progress_on(StringName(key))     # MOD-10：进度键按这一趟冻结的 09 配置
+	var raw: Variant = module_switches.get(key, true) if module_switches is Dictionary else true
+	return not (raw is bool) or raw
+
+
+## 这一步跑不跑（[Mod10Settle]）：必需步骤永远跑
+func settle_runs(id: String) -> bool:
+	return Mod10Settle.runs(id, settle_on)
+#endregion
+
+
 ## 一局结束了：算账、进 meta（只进一次）、存 meta、删掉这一局的存档。结算屏拿到的已经是记完账的局外
 func _settle_run() -> void:
 	if result != null:
 		return
 	result = RunResult.settle(run)
+	P07EarthTrial.on_end(run, result.is_extracted())     # P07-1E：胜负都留发现，本趟试用清掉
 	if not _settled:
 		_settled = true
 		last_tutorial_reward = {}
 		last_commissions = {}
+		last_earth_found = false
 		last_arrived = []
 		last_visited = &""
 		# 2026-10-22（作者定）：行囊给的「战败保住几成钱」由 absorb 在战败分支里兑现
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
+		var codex_before: Dictionary = meta.codex.duplicate()
+		var map_id := parcel_map()
+		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
+			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0)     # 统一教程 D2：切片也按阶梯发见识
 		if bool(last_absorbed.get("duplicate", false)):
 			if writable():
@@ -2325,43 +3114,93 @@ func _settle_run() -> void:
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
 				meta.core_clues[CoreRewards.clue_key(run.core_reward)] = true
+		if not settle_runs(Mod10Settle.CODEX):
+			meta.codex = codex_before     # MOD-10：图鉴关 = 本局点亮 0、计数不涨，旧图鉴原样
+			last_absorbed["lit"] = 0
+		result.parcel_done = P06MapParcels.commit(meta, result.parcel_plan)     # P06-3 r2：旧包释放、新包入账和这次结算同一次写盘
 		_record_core_clear()     # 无战利品或中途写盘失败时，与结算同一次提交
-		_merge_commissions()     # 336：委托进度和这一局同一次结算
+		last_earth_found = P07EarthMemory.commit(meta, run)     # P07-1F：本局确实发现了「分担防护」就记进账号（和结算同一次落盘，战败也留）
+		if settle_runs(Mod10Settle.COMMISSION_MERGE):
+			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
 		if formal_run():
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
 			if meta.visiting != &"" and run != null and run.faith_enabled:
 				last_visited = Pantheon.finish_visit(meta)     # 396 第十节：拜访的那一局打完（胜负都算），这位神永久解锁
 			last_arrived = Commissions.arrive(meta.commissions, meta.runs)     # 342 B3：教程后第一次正式探索结算，后来的几方来营地
-			if facility_open(&"nursery"):
+			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
-		if commissions_visible():
+		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
 			NoticeBoard.refresh(meta)     # 342 B2：告示栏扣时限、补位
 		after_run_market()     # 251：一局一换货（撤离、战败都换）
 		# 083：撤离成功给这一章许诺的局外解锁（序章通关开下一张 / 自由模式）
 		if result.is_extracted() and run != null and run.chapter != null and run.chapter.grants_unlock != &"":
 			meta.grant_unlock(run.chapter.grants_unlock)
 		# 统一教程 B（方案 §9）：撤离成功的教程段发固定奖励（和跳过同一个账本；这一局带回来的信物抵名额），和局外一起存
+		var tutorial_got := {}
 		if result.is_extracted() and run != null and tutorial_chapters().has(run.chapter):
+			var held := TutorialRewards.hold(meta)
 			last_tutorial_reward = TutorialRewards.claim(meta, run.chapter, items, TutorialRewards.COMPLETED,
 				meta.board.items() if meta.board != null else [])
+			tutorial_got = TutorialRewards.since(meta, held)
 		# 241：在这一档难度撤离一次，开下一档
 		if result.is_extracted() and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":
 			meta.grant_unlock(run.difficulty.grants_unlock)
-		check_achievements()     # 091：这一局的账记完了，看成就
-		if recorder != null:
+		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
+		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
 			recorder.record_run(result, run)     # 242：对局结果进 runs.jsonl（带版本号）
 		if writable():
-			if MetaSave.write(meta, meta_path) == OK:     # 319：局外存档写成了才删这一局的档（写不成下次还能重新结算这一局）
+			if _write_meta():     # 319：局外存档写成了才删这一局的档（写不成下次还能重新结算这一局）
 				RunSave.remove(save_path)
 			else:
 				push_warning("GameFlow: 局外存档写不了，这一局的档先留着")
+				TutorialRewards.undo(meta, tutorial_got)     # qa-2050：教程奖励退回到磁盘那一版，重试（重新结算 / 读档补领）照账本再发
+				last_tutorial_reward = {}
+#endregion
+
+
+#region 赌徒的赌桌（ROLE-GAMBLER-01）
+## 上一手结了（搜索、回放都看完了才结）
+signal bet_settled(row: Dictionary)
+
+
+## 押下一手，当场存盘；存不上就退回没押的样子。返回空串 = 押上了
+func place_bet(game: String, side: String, stake: int, kind: String = GamblerTable.COIN) -> String:
+	if run == null:
+		return "not_due"
+	if not GamblerTable.active(run):
+		return "not_due"
+	var before := GamblerTable.state(run).duplicate(true)
+	var balance := run.wallet.balance
+	var why := GamblerTable.place(run, game, side, stake, kind)
+	if why != "":
+		return why
+	if writable() and not save():
+		run.map.layout_meta[GamblerTable.KEY] = before
+		if balance > run.wallet.balance:
+			run.wallet.earn(balance - run.wallet.balance, &"bet")
+		return "save_failed"
+	return ""
+
+
+## 后面没有等着看的搜索、回放、天平了就兑付
+func _settle_bet() -> void:
+	if run == null or not GamblerTable.ready(run):
+		return
+	for entry in _queue:
+		if int(entry["screen"]) in [Screen.BATTLE, Screen.SEARCH, Screen.RANSOM, Screen.PREBATTLE] and not _skippable(entry):
+			return
+	bet_settled.emit(GamblerTable.pay(run))
 #endregion
 
 
 #region 地图上的动作
 func pick_spawn(id: int) -> bool:
-	return run != null and run.pick_spawn(id)
+	if run == null or not run.pick_spawn(id):
+		return false
+	if not run.parcel_trip.is_empty() and P06ParcelTrip.place(run) == P06ParcelLocation.SELECTED:
+		save()     # P06-4 r2：落点随局内档走，同一趟读档不换点
+	return true
 
 
 ## 走一步。这一步引发的事件都排进了队，走完按顺序给玩家看
@@ -2447,6 +3286,7 @@ func hide_overlay() -> bool:
 		run.discard_loot()
 		_flush()
 		return true
+	_settle_bet()
 	_go(Screen.MAP, {"minimized": true})
 	return true
 
@@ -2493,6 +3333,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 10-22：「先回地图」的点，点节点 / 放大镜就再弹
 	if exit_here and not exit_closed:
 		return {"screen": Screen.EVENT, "node": here, "rest": true}     # 作者 11-21：没撤的撤离点，只要没关就能再打开
+	if P06ParcelTrip.box_here(run) and run.events.current_search == null and _parcel_restore():
+		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿（4B 判 RESTORE 才给）
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	var altar := AltarModule.of(run)
@@ -2797,13 +3639,23 @@ func _adopt(state: RunState) -> void:
 			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
-		_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
-		var replay_path := _record_replay(state, node, r, won)     # 472：本局回放簿
+		# MOD-10：同一场（事件号）回放与统计只写一次；关着的那项不写，重开不补
+		var replay_path := ""
+		var prog_ev := Mod09Ledger.battle_id(state.run_id, state.travel.history.size() if state.travel != null else 0) + ":" + str(ev.last_battle.get("battle_id", ""))
+		if state.mod09_ledger.claim(prog_ev):
+			if settle_runs(Mod10Settle.DAMAGE_STATS):
+				_record_damage(state, node, r, won)     # 435：伤害统计写进这一局的文件（跳过回放也写）
+			if settle_runs(Mod10Settle.REPLAY):
+				replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
+		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and (settings.earth_battle_facts or not state.earth_trial.is_empty()) else []     # P07-1D：分担防护靠这份记录认出首次发现，战后不写也要记
+		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
+		if settings == null or not settings.earth_battle_facts:
+			earth = []     # 战后不写给了谁；首次发现那一行跟着分担防护走，照写
 		_push({"screen": Screen.BATTLE, "node": node, "result": r, "won": won, "new_reactions": fresh,
 			"speaker": speaker, "bark_memory": bark_before, "bark_mid": BarkDef.mid_lines(b_type),
 			"player": ev.last_battle.get("player", null), "enemy": ev.last_battle.get("enemy", null),
 			"enemy_content": ev.last_battle.get("content", {}), "battle_id": ev.last_battle.get("battle_id", ""),
-			"before": ev.last_battle.get("before", {}), "replay_path": replay_path}))
+			"before": ev.last_battle.get("before", {}), "replay_path": replay_path, "earth": earth, "earth_found": earth_found}))
 	# 合成在整理面板里拖放后确认（314），提示就在面板上，不再排结果屏
 	state.loot_pending.connect(func(container: GridInventory):
 		# 一步之内可能来两份（打赢的尸体 + 搜索收获），RunState 已经并成一份，队里留一个就够
@@ -2929,6 +3781,7 @@ func _push(entry: Dictionary) -> void:
 
 ## 队里下一个该看的；队空了回地图；一局结束了进结算（结束之后只有那一场的回放还值得看）
 func _flush() -> void:
+	_settle_bet()
 	_checkpoint_core_clear()
 	while not _queue.is_empty():
 		var next: Dictionary = _queue.pop_front()
@@ -3117,7 +3970,7 @@ static func load_characters() -> Array[CharacterDef]:
 	var out: Array[CharacterDef] = []
 	out.assign(ContentPaths.load_typed(ContentPaths.CHARACTERS, CharacterDef))
 	# 保留旧角色的顺序及默认选中项。
-	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"tamer"]
+	var extra := [&"astrologer", &"mechanist", &"scavenger", &"gardener", &"gambler", &"collector", &"tamer"]
 	out.sort_custom(func(a: CharacterDef, b: CharacterDef) -> bool:
 		if extra.find(a.id) == extra.find(b.id):
 			return String(a.id) < String(b.id)

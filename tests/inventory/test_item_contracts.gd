@@ -237,8 +237,11 @@ static func run_adjacency_receive(t: TestCase) -> void:
 			var key := (mod as StatModifier).stat
 			if near["self"].total_of(key) != far["self"].total_of(key):
 				changed = true
+		# 受益规则不改属性，挂没挂上看本件身上多出来几条
+		if not item.adjacency.receive_rules.is_empty() and int(near["own_attached"]) == int(far["own_attached"]) + item.adjacency.receive_rules.size():
+			changed = true
 		t.check(changed,
-			"%s 的受益格 %s：邻居站上去自己的属性没有任何变化" % [item.id, cell])
+			"%s 的受益格 %s：邻居站上去自己的属性、规则都没有变化" % [item.id, cell])
 
 
 ## 掉落上下文里战利品效果会改到的量（140 删了 LootContext.snapshot，这里自己列）
@@ -316,6 +319,7 @@ static func _compile_pair(item: ItemDef, neighbor: ItemDef, at: Vector2i) -> Dic
 	if theirs == null:
 		return {}
 	var their_item := spec.item_of(other.uid)
-	return {"self": mine if mine != null else StatSet.new(), "neighbor": theirs,
+	var my_item := spec.item_of(me.uid)
+	return {"own_attached": my_item.attached.size() if my_item != null else 0, "self": mine if mine != null else StatSet.new(), "neighbor": theirs,
 		"attached": their_item.attached.size() if their_item != null else 0}     # 108：增益格挂的规则
 #endregion
