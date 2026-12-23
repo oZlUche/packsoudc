@@ -3301,6 +3301,20 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 		report.error("bag_entrust_uses", "远程托付次数不能为负")     # P06-1
 	if def.bag_homing and not def.is_unique():
 		report.error("bag_homing", "回包架的包要带 unique（每档唯一、不卖、不当材料）")     # P06-2
+	if not def.haul.is_empty():     # BAG-HAUL-01
+		var hk := String(def.haul.get("kind", ""))
+		if not HaulRelief.KINDS.has(hk):
+			report.error("haul.kind", "认不得的搬货器具（rack / strap / return）")
+		elif (hk == HaulRelief.STRAP) == def.is_bag:
+			report.error("haul.kind", "运输架、折返包得是包；肩带不能是包")
+		for k in def.haul:
+			if String(k) == "kind":
+				continue
+			var v = def.haul[k]
+			if not ["cut", "count", "tolerance"].has(String(k)):
+				report.error("haul.%s" % k, "认不得的字段（cut / count / tolerance）")
+			elif not (v is int or v is float) or float(v) != floorf(float(v)) or float(v) < 0.0:
+				report.error("haul.%s" % k, "得是非负整数")
 	for k in def.bag_solo:     # P04 孤王行囊
 		if not ItemAffixes.STATS.has(StringName(String(k))):
 			report.error("bag_solo.%s" % k, "认不得的主属性（damage / block / max_armor）")
