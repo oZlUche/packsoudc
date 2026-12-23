@@ -1270,3 +1270,6 @@ bash tools/warnings.sh           # 共 0 条
 ## 2026-12-16 · retype-enemy-keys 改点留下旧敌人的战利品（修复线）
 
 - `fix/retype-enemy-keys` → main，可测 `b38a23470`，简报 [2026-12-16-claude-retype-enemy-keys.md](2026-12-16-claude-retype-enemy-keys.md)。
+## 2026-12-14 · 检验缺陷修复
+
+- [QA-Shop-Stack](2026-12-14-claude-QA-Shop-Stack.md)：fix/QA-Shop-Stack `9cf7c2ef3`，待排查复测。
