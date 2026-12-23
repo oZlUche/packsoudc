@@ -1,7 +1,7 @@
-## FACTION-01：出征页「阵营专精」那条展开的内容 —— 「不带」一张，声望够试用的各方一张。点一下就选上，回来随时换。
+## FACTION-01：出征页「阵营专精」那条展开的内容 —— 「不带」自己一行，声望够试用的各方一张。点一下就选上，回来随时换。
 ## 只管画和报：能不能选、为什么，由出征页给（[signal picked]，空 id = 不带）
 class_name SpecialtyPicker
-extends HFlowContainer
+extends VBoxContainer
 
 signal picked(faction: StringName, pick: StringName)
 
@@ -12,16 +12,19 @@ const TEXT_W := 326.0
 ## [param why_of] = `func(faction, pick) -> String`：现在不能选的原因，空 = 能选
 func show_choice(book: CommissionBook, faction: StringName, pick: StringName, why_of: Callable, hidden_of: Callable = Callable()) -> void:
 	UiTheme.clear_children(self)
-	add_theme_constant_override("h_separation", 12)
-	add_theme_constant_override("v_separation", 12)
+	add_theme_constant_override("separation", 14)
 	var none := _key(UiText.t("spec.none"), faction == &"", func(): picked.emit(&"", &""))
 	none.name = "Spec_none"
-	none.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	none.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	add_child(none)
+	var cards := HFlowContainer.new()
+	cards.add_theme_constant_override("h_separation", 12)
+	cards.add_theme_constant_override("v_separation", 16)
+	add_child(cards)
 	for f in Specialties.factions():
 		var st := Specialties.status(book, f)
 		if st != Specialties.LOCKED and not (hidden_of.is_valid() and bool(hidden_of.call(f.id))):     # FACTION-02：这张图用不着的不列
-			add_child(_card(f, st, faction == f.id, pick, why_of))
+			cards.add_child(_card(f, st, faction == f.id, pick, why_of))
 
 
 func _card(f: FactionDef, st: StringName, on: bool, pick: StringName, why_of: Callable) -> Control:

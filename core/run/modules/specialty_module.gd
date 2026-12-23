@@ -18,13 +18,13 @@ var started := false
 var hints: Array[Dictionary] = []
 
 
-static func of(run: RunState) -> SpecialtyModule:
-	return run.module(ID) as SpecialtyModule if run != null else null
+static func of(state: RunState) -> SpecialtyModule:
+	return state.module(ID) as SpecialtyModule if state != null else null
 
 
 ## 这一局要不要装：带了专精（[member RunState.module_inputs]），或者存档里有
-static func wanted(run: RunState) -> bool:
-	return run.modules_saved.has(String(ID)) or not run.module_input(ID).is_empty()
+static func wanted(state: RunState) -> bool:
+	return state.modules_saved.has(String(ID)) or not state.module_input(ID).is_empty()
 
 
 func id() -> StringName:
