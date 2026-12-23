@@ -14,10 +14,6 @@
     "regen_stamina": 7
   },
   "vitality_max": 4,
-  "board_size": [
-    8,
-    6
-  ],
   "loan_kit": [
     {
       "id": "bag_kennel",
