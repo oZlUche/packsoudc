@@ -58,22 +58,22 @@ static func run_depart_bare(t: TestCase) -> void:
 	flow = Support.flow(content, PREFIX, 10000.0, null, true)
 	var gardener := load("res://data/characters/gardener.tres") as CharacterDef
 	t.eq(gardener.carry_problem([]), "", "空手不拦出发")
-	var run := flow.begin(content.chapter, null, 5, [] as Array[int], gardener, [])
-	t.not_null(run, "空手开局")
-	if run == null:
+	var rs := flow.begin(content.chapter, null, 5, [] as Array[int], gardener, [])
+	t.not_null(rs, "空手开局")
+	if rs == null:
 		Support.cleanup(PREFIX)
 		return
-	t.check(run.board.items().all(func(i: ItemInstance) -> bool: return not i.def.is_bag), "棋盘上没有包")
-	if run.phase == RunState.Phase.PICK_SPAWN:
-		flow.pick_spawn(run.map.entry_ids[0])
-	var exit_id := Path._nearest(run, &"extract")
+	t.check(rs.board.items().all(func(i: ItemInstance) -> bool: return not i.def.is_bag), "棋盘上没有包")
+	if rs.phase == RunState.Phase.PICK_SPAWN:
+		flow.pick_spawn(rs.map.entry_ids[0])
+	var exit_id := Path._nearest(rs, &"extract")
 	t.check(exit_id >= 0 and Support.walk_to(flow, exit_id, GameFlow.Screen.EVENT), "空手走到撤离点")
 	if flow.screen == GameFlow.Screen.EVENT:
 		flow.choose_event(0)
-	if flow.result == null and not run.is_over():
+	if flow.result == null and not rs.is_over():
 		flow.extract()
 	t.check(flow.result != null and flow.result.is_extracted(), "空手撤离结算")
 	if flow.result != null:
 		flow.finish_result()
-	run.dispose()
+	rs.dispose()
 	Support.cleanup(PREFIX)

@@ -1825,7 +1825,7 @@ func _rebuild_characters() -> void:
 		names.append(n + ("\n" + UiText.t("setup.locked_character") % why if why != "" else ""))
 	_character_btns = _choice_column(_char_box, names, choose_character, 16)
 	var ch_def := chapter()
-	if ch_def != null and ch_def.profile != &"" and _characters.size() < flow.characters.size():
+	if ch_def != null and ch_def.profile != &"" and _characters.size() < flow.characters_for(null).size():     # 未解锁的角色不算章节限选
 		var roster := Label.new()     # 切片 v6.14 D：试玩档案的章节只开放点了名的角色，说一句（羊皮纸栏里，不是裸字）
 		roster.name = "RosterNote"
 		roster.text = UiText.t("setup.roster_one" if _characters.size() == 1 else "setup.roster_some")
