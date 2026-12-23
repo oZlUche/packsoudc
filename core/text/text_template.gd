@@ -237,9 +237,10 @@ const BBCODE_TAGS := [
 
 
 ## 剥掉 BBCode 标签（`[b]` `[color=…]` `[url=…]`……，只认 [constant BBCODE_TAGS] 里的名字），只留文字：搜索、测试比对纯文字用。
-## [method plain] 只剥样式码对应的三种，Label 里 `[url]` 之类要不要留是那边的事
+## [method plain] 只剥样式码对应的三种，Label 里 `[url]` 之类要不要留是那边的事。
+## 表格同一行的两格之间留一个空格（「护甲 20」）
 static func strip_bbcode(text: String) -> String:
-	var out := cached_regex("\\[img[^\\]]*\\][^\\[]*\\[/img\\]").sub(text, "", true)     # 170：行内图标整个去掉（路径不是字）
+	var out := cached_regex("\\[img[^\\]]*\\][^\\[]*\\[/img\\]").sub(text.replace("[/cell][cell", " [/cell][cell"), "", true)     # 170：行内图标整个去掉（路径不是字）
 	return cached_regex("\\[/?(?:%s)(?=[\\]= ])[^\\]]*\\]" % "|".join(BBCODE_TAGS)).sub(out, "", true)
 
 
