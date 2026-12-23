@@ -35,7 +35,6 @@ var _ok: Button
 
 func _init(p_flow: GameFlow) -> void:
 	flow = p_flow
-	add_theme_constant_override("separation", 12)
 	custom_minimum_size.x = WIDTH
 	var run := flow.run
 	_here = T.searching(run)
