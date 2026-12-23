@@ -81,6 +81,7 @@ static func _own_drops() -> Array[String]:
 	return ["res://data/authoring/enemies/flame_wolf.json: pet_ember_pup", "res://data/authoring/enemies/pit_viper.json: pet_viper_hatchling",
 		"res://data/authoring/enemies/thunder_vulture.json: pet_vulture_chick", "res://data/authoring/enemies/tusk_boar.json: pet_tusk_piglet",
 		"res://data/authoring/enemies/winding_doll.json: winding_arm",
+		"res://data/authoring/enemies/crag_ram.json: pet_ram_lamb", "res://data/authoring/enemies/squall_swift.json: pet_swift_chick", "res://data/authoring/enemies/shell_crab.json: pet_crab_hatchling",
 		"res://data/authoring/enemies/storm_harvester.json: storm_rod", "res://data/authoring/enemies/crag_ram.json: ram_hoof",
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
@@ -113,7 +114,8 @@ static func _expected_no_random() -> Array[String]:
 	for id in ["gear_case", "link_pin", "metal_clasp", "rag_bag", "ratchet_hammer", "scrap_armor", "scrap_launcher", "scrap_shield", "scrap_sword", "star_ruler"]:
 		out.append(id)
 	# 收藏家的展示柜、可试借的经尺
-	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick"])
+	out.append_array(["display_case", "bag_star_ruler", "bag_kennel", "pet_ember_pup", "pet_tusk_piglet", "pet_viper_hatchling", "pet_vulture_chick",
+		"pet_ram_lamb", "pet_swift_chick", "pet_crab_hatchling"])
 	# 沙漏人偶身上的弦臂
 	out.append("winding_arm")
 	# ITEM-SLIT-SHIELD：狭缝盾首测只从甲胄铺来（摊位点名）

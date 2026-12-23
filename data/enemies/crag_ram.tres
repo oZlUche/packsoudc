@@ -28,4 +28,7 @@ loadout = SubResource("Resource_2da31")
 board = Vector2i(5, 4)
 species = &"beast"
 bagless = true
+loot_chance = {
+"pet_ram_lamb": 0.05
+}
 signature_only = true
