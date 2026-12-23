@@ -63,9 +63,9 @@ static func start(run: RunState) -> void:
 		run.andreus_ten = {"v": V, "on": true, "seen": [], "foes": {}, "chaos": {}}
 
 
-## LIVE-ANDREUS-01：这一趟出发时明确无信（[P07FaithlessRun] 的出征身份），十牌与它依赖的偷袭、偷取、侦察、脱身默认就有
+## LIVE-ANDREUS-01：安德烈乌斯这一趟出发时明确无信（[P07FaithlessRun] 的出征身份），十牌与它依赖的偷袭、偷取、侦察、脱身默认就有
 static func live(run: RunState) -> bool:
-	return run != null and bool(run.faithless_run.get("declared", false))
+	return P07EncounterActions.is_andreus(run) and bool(run.faithless_run.get("declared", false))
 
 
 static func on(run: RunState) -> bool:

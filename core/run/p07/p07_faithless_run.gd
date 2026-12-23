@@ -89,7 +89,7 @@ static func start(run: RunState, is_declared: bool) -> void:
 	if run == null or has_record(run):
 		return
 	run.faithless_run = {"v": VERSION, "declared": is_declared, "slots": [], "chosen": [], "events": 0, "paid": [], "haggled": []}
-	if is_declared and not P07AndreusTen.on(run):
+	if P07AndreusTen.live(run) and not P07AndreusTen.on(run):
 		P07AndreusTen.start(run)     # LIVE-ANDREUS-01：明确无信 = 十牌默认就接上
 
 

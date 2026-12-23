@@ -2968,6 +2968,10 @@ static func from_dict(
 	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
 	s.theft_settlement = P07TheftSettlement.load_state(d.get("theft_settlement", {}))     # P07-L1-17
 	s.andreus_ten = P07AndreusTen.load_state(d.get("andreus_ten", {}))     # P07-L1-18
+	if P07AndreusTen.live(s) and not P07EncounterActions.on(s):
+		P07EncounterActions.start(s, 0)     # LIVE-ANDREUS-01：出发时开关关着的无信旧档，偷袭与偷取从空账接手
+	if P07AndreusTen.live(s) and not P07TheftSettlement.on(s):
+		P07TheftSettlement.start(s)
 	if s.andreus_ten.is_empty() and P07AndreusTen.live(s):
 		P07AndreusTen.start(s)     # LIVE-ANDREUS-01：旧接法时的无信存档只读回牌号，十牌从空记录接手（不搬旧暗记）
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
