@@ -43,11 +43,24 @@
       "value": "society_alchemy"
     },
     {
+      "id": "alchemy_loss_75",
+      "rep": 75,
+      "kind": "boost",
+      "effect": "alchemy_loss",
+      "value": 0.33
+    },
+    {
       "id": "alchemy_loss",
       "rep": 100,
       "kind": "boost",
       "effect": "alchemy_loss",
       "value": 0.25
+    },
+    {
+      "id": "twin_trial",
+      "rep": 100,
+      "kind": "open",
+      "effect": "twin_trial"
     }
   ],
   "gift_every": 25,
@@ -79,6 +92,87 @@
         3,
         0
       ]
+    }
+  ],
+  "gift_rows": [
+    {
+      "id": "element_sample",
+      "name": "元素标本",
+      "names": {
+        "en": "Element Sample"
+      },
+      "weights": [
+        60,
+        50,
+        40
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal_low",
+        "ice_crystal_low",
+        "lightning_crystal_low"
+      ]
+    },
+    {
+      "id": "lab_leftovers",
+      "name": "实验室余料",
+      "names": {
+        "en": "Lab Leftovers"
+      },
+      "weights": [
+        30,
+        30,
+        25
+      ],
+      "items": {
+        "flint": 2
+      },
+      "pick": 1,
+      "from": [
+        "fire_crystal_low",
+        "ice_crystal_low",
+        "lightning_crystal_low"
+      ],
+      "each": 2
+    },
+    {
+      "id": "stable_crystal",
+      "name": "稳定晶体",
+      "names": {
+        "en": "Stable Crystal"
+      },
+      "weights": [
+        10,
+        18,
+        30
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal",
+        "ice_crystal",
+        "lightning_crystal",
+        "quartz_cluster",
+        "raw_amber"
+      ]
+    },
+    {
+      "id": "kept_specimen",
+      "name": "保管样本",
+      "names": {
+        "en": "Kept Specimen"
+      },
+      "weights": [
+        0,
+        2,
+        5
+      ],
+      "pick": 1,
+      "from": [
+        "fire_crystal_high",
+        "ice_crystal_high",
+        "lightning_crystal_high"
+      ],
+      "extracted": true
     }
   ],
   "facilities": {

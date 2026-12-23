@@ -208,12 +208,14 @@ func convert_faith(god: StringName) -> String:
 	if convert_refusal() != "" or not convert_targets().has(god):
 		return ""
 	var old := _run.selected_faith
-	if _run.select_faith(god) != "":
-		return ""
+	# SCENE-01：先记账再通知 —— 改信的通知一发出来就可能有人存档，那时次数、旧神的牌、待补选都已经是改完的样子
 	_run.faith_converted = true
 	var lv := LevelModule.of(_run)
-	if lv != null and lv.has_method(&"convert_faith"):
-		lv.call(&"convert_faith", old, god)     # 「落实局内成长与经验值」那边接：拿掉旧神的牌、排队重选
+	if lv != null:
+		lv.convert_faith(old, god, false)     # 拿掉旧神的牌、排队重选
+	_run.select_faith(god)     # 能不能改上面已经查过，这里不会再被拒
+	if lv != null:
+		lv.level_changed.emit()
 	var def := _run.faith_defs.get(god, null) as FaithDef
 	var line := UiText.t("altar.converted") % (Names.of(def) if def != null else String(god))
 	noted.emit(line)

@@ -1,0 +1,219 @@
+
+01 start
+   ok  the report shows the trip's lines
+   ok  keys line: 12 keys
+02 t1_walk_a
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+03 t1_walk_c
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 13 keys
+04 t1_walk_b
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 13 keys
+05 t1_probe3
+   ok  the report shows the trip's lines
+   ok  two Marks and peek 3: insight 5, countdown 12-6
+   ok  the history lists every change
+   ok  keys line: 13 keys
+06 t1_walk_e
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+07 t1_ambush
+   ok  the report shows the trip's lines
+   ok  Rush + two Marks: 140 left, foe 3.2 s, own 0.9 s
+   ok  each attack is listed
+   ok  the history lists every change
+   ok  keys line: 10 keys
+08 t1_lose
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+09 t1_tray70
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+10 t1_tray40
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+11 t1_pay
+   ok  the report shows the trip's lines
+   ok  the tray covers 110 of 100: no gold, no use
+   ok  the history lists every change
+   ok  keys line: 8 keys
+12 t1_same
+   ok  the report shows the trip's lines
+   ok  the same request: the first result
+   ok  the history lists every change
+   ok  keys line: 8 keys
+13 map
+   ok  the report shows the trip's lines
+   ok  the map comparison is shown
+   ok  the history lists every change
+   ok  keys line: 8 keys
+14 t2
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+15 t2_walk_a
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+16 t2_probe2
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+17 t2_probe_again
+   ok  the report shows the trip's lines
+   ok  no top-up peek
+   ok  the history lists every change
+   ok  keys line: 14 keys
+18 t2_walk_e
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+19 t2_steal
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 16 keys
+20 t2_pick
+   ok  pick keys shown
+   ok  the report shows the trip's lines
+   ok  Eye showed two
+   ok  the history lists every change
+   ok  keys line: 14 keys
+21 t2_chaos
+   ok  the report shows the trip's lines
+   ok  Vanish succeeded: still here with the loot, no use
+   ok  the history lists every change
+   ok  keys line: 13 keys
+22 t2_walk_b
+   ok  the report shows the trip's lines
+   ok  A—E—B: the second Mark at B
+   ok  the history lists every change
+   ok  keys line: 13 keys
+23 t2_back_e
+   ok  the report shows the trip's lines
+   ok  back at E: second encounter, two steps paid
+   ok  the history lists every change
+   ok  keys line: 14 keys
+24 t2_feint
+   ok  the report shows the trip's lines
+   ok  feint: two sure dodges
+   ok  the history lists every change
+   ok  keys line: 10 keys
+25 t2_win
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 8 keys
+26 t2_unlucky
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+27 t2u_walk_a
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+28 t2u_walk_e
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+29 t2u_steal
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 16 keys
+30 t2u_pick
+   ok  pick keys shown
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 14 keys
+31 t2u_chaos
+   ok  the report shows the trip's lines
+   ok  Vanish failed: the fight starts at once
+   ok  the history lists every change
+   ok  keys line: 10 keys
+32 t3
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 9 keys
+33 t3_walk_a
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 10 keys
+34 t3_walk_e
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 13 keys
+35 t3_feint
+   ok  the report shows the trip's lines
+   ok  Hide 21%
+   ok  the history lists every change
+   ok  keys line: 10 keys
+36 t3_lose
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+37 t3_tray70
+   ok  the report shows the trip's lines
+   ok  70 counts 105: haggle off
+   ok  the history lists every change
+   ok  keys line: 12 keys
+38 t3_off70
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+39 t3_tray40
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+40 t3_haggle
+   ok  the report shows the trip's lines
+   ok  40 counts 60, haggle on
+   ok  the history lists every change
+   ok  keys line: 12 keys
+41 t3_pay
+   ok  the report shows the trip's lines
+   ok  haggle used once, no gold
+   ok  the history lists every change
+   ok  keys line: 8 keys
+42 t3_zero
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 9 keys
+43 t3z_walk_a
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 10 keys
+44 t3z_walk_e
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 13 keys
+45 t3z_fight
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 10 keys
+46 t3z_lose
+   ok  the report shows the trip's lines
+   ok  the history lists every change
+   ok  keys line: 12 keys
+47 t3z_tray40
+   ok  the report shows the trip's lines
+   ok  zero Wits: haggle closed, 40 gold to pay
+   ok  the history lists every change
+   ok  keys line: 12 keys
+48 ids
+   ok  the report shows the trip's lines
+   ok  ten should, none missing
+   ok  the history lists every change
+   ok  keys line: 12 keys
+49 close_window
+   ok  closed
+   ok  item uid counter untouched
+   ok  global random stream untouched
+   ok  files under user:// untouched (0 before, nothing written or added)
+REPLAY OK · 49 steps · 0 mismatches

@@ -53,6 +53,50 @@ gift_pool = Array[Dictionary]([{
 "tilt": [0, 0, 0.5, 1.5, 3],
 "weights": [10, 8, 3, 1, 0.2]
 }])
+gift_rows = Array[Dictionary]([{
+"id": "tanner_share",
+"items": {
+"beast_fang": 1,
+"beast_hide": 2
+},
+"name": "皮匠份额",
+"names": {
+"en": "Tanner's Share"
+},
+"weights": [45, 30, 20]
+}, {
+"id": "winter_meat",
+"items": {
+"boar_belly": 2,
+"wolf_shank": 4
+},
+"name": "冬猎分肉",
+"names": {
+"en": "Winter Hunt Meat"
+},
+"weights": [35, 30, 25]
+}, {
+"each": 2,
+"from": ["antler", "beast_claw", "fine_fur"],
+"id": "bone_pack",
+"name": "骨作包",
+"names": {
+"en": "Bonework Pack"
+},
+"pick": 2,
+"weights": [20, 30, 35]
+}, {
+"each": 3,
+"extracted": true,
+"from": ["fire_gland", "frost_gland", "shock_sac"],
+"id": "strange_beast",
+"name": "异兽标本",
+"names": {
+"en": "Strange Beast Specimen"
+},
+"pick": 1,
+"weights": [0, 10, 20]
+}])
 permit = &"hunters_first_lead"
 regular = Array[Dictionary]([{
 "goal": "defeat_enemies",

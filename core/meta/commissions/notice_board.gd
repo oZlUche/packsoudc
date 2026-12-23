@@ -57,10 +57,13 @@ static func def_of(id: String, note: Dictionary) -> CommissionDef:
 	d.min_rep = 0
 	var f := Commissions.faction(d.faction)
 	d.reputation = maxi(1, f.note_rep) if f != null else 1
+	if JointNotes.is_joint(note):     # JOINT-01
+		d.partner = StringName(String(note["partner"]))
+		d.reputation = JointNotes.REP
 	d.funds = int(note.get("funds", 0))
 	var band := clampi(int(note.get("band", 0)), 0, 2)
 	var nm := Names.pick(note.get("names", {}) if note.get("names", null) is Dictionary else {}, String(note.get("name", "")))
-	d.display_name = UiText.t("commission.band_%d" % band) + " · " + nm
+	d.display_name = nm if d.partner != &"" else UiText.t("commission.band_%d" % band) + " · " + nm
 	var st := CommissionStage.new()
 	st.goal = StringName(String(note.get("goal", "")))
 	st.count = maxi(1, int(note.get("count", 1)))
@@ -120,6 +123,7 @@ static func first_fill(meta: MetaState) -> int:
 static func refresh(meta: MetaState) -> Dictionary:
 	var out := {"expired": 0, "posted": 0}
 	var book := meta.commissions
+	var since := book.note_seq
 	for nid in book.notes.keys():     # 上一局以前办成的纸条清掉（这一局办成的留给结算屏写名字）
 		var done_run := int((book.notes[nid] as Dictionary).get("done_run", -1))
 		if done_run >= 0 and done_run < meta.runs:
@@ -146,6 +150,7 @@ static func refresh(meta: MetaState) -> Dictionary:
 	while posted(book).size() < FLOOR and book.pins.has("") and _post(book, rng, null, open_a):
 		out["posted"] = int(out["posted"]) + 1
 	out["posted"] = int(out["posted"]) + _floor_each(book, rng, open_a)
+	JointNotes.offer(meta, since)     # JOINT-01：有机会把没接的换一张
 	return out
 
 
@@ -153,7 +158,7 @@ static func refresh(meta: MetaState) -> Dictionary:
 static func _floor_each(book: CommissionBook, rng: RandomNumberGenerator, open_a: int = 0) -> int:
 	var n := 0
 	for f in open_factions(book):
-		var mine := posted(book).filter(func(nid: String) -> bool: return _faction_of(book, nid) == String(f.id))
+		var mine := posted(book).filter(func(nid: String) -> bool: return JointNotes.belongs(book.notes.get(nid, {}), String(f.id)))
 		if not mine.is_empty():
 			continue
 		if not book.pins.has(""):
@@ -176,11 +181,15 @@ static func _spare_pin(book: CommissionBook) -> int:
 	var count := {}
 	for nid in posted(book):
 		count[_faction_of(book, nid)] = int(count.get(_faction_of(book, nid), 0)) + 1
+		var partner := String((book.notes.get(nid, {}) as Dictionary).get("partner", ""))
+		if partner != "":
+			count[partner] = int(count.get(partner, 0)) + 1
 	var best := -1
 	var best_left := 1 << 30
 	for i in book.pins.size():
 		var nid := String(book.pins[i])
-		if nid == "" or book.state_of(StringName(nid)) != "" or int(count.get(_faction_of(book, nid), 0)) < 2:
+		if nid == "" or book.state_of(StringName(nid)) != "" or int(count.get(_faction_of(book, nid), 0)) < 2 \
+				or JointNotes.is_joint(book.notes.get(nid, {})):
 			continue
 		var left := int((book.notes.get(nid, {}) as Dictionary).get("left", LIFE))
 		if left < best_left:

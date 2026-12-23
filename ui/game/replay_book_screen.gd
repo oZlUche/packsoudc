@@ -24,6 +24,8 @@ var _filters: HFlowContainer
 var _facts: BattleFactsBox
 var _entries: Array[Dictionary] = []
 var _current := ""
+## 看哪个目录的回放（空 = 这一局的回放簿；陈列室看另存的那一场）
+var _dir := ""
 var _lines: Array[Dictionary] = []
 ## 筛选：哪一方（-1 = 两方都看）、关掉的类型组、只看的道具（side, uid；uid 0 = 不筛）
 var side_filter := -1
@@ -105,13 +107,16 @@ func open(payload: Dictionary) -> void:
 	tree_exiting.connect(func() -> void:
 		if current == self:
 			current = null)
+	_dir = String(payload.get("dir", ""))
 	refresh(String(payload.get("path", "")))
 
 
 #region 公开动作（测试也走这里）
 ## 重新列这一局的场次，选中 [param path]（空 = 最近一场）
 func refresh(path: String = "") -> void:
-	_entries = RunReplays.list(flow.replays_dir()) if flow != null and flow.replays_dir() != "" else [] as Array[Dictionary]
+	if _dir == "" and flow != null:
+		_dir = flow.replays_dir()
+	_entries = RunReplays.list(_dir) if _dir != "" else [] as Array[Dictionary]
 	UiTheme.clear_children(_list)
 	if _entries.is_empty():
 		_list.add_child(_label(UiText.t("replays.none"), 14, UiPalette.DIM))

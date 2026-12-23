@@ -150,12 +150,8 @@ static func pick(
 	return cands[MapRng.pick_index(weights, rng)]     # candidates 只留权重 > 0 的行：总有得抽，不会是 -1
 
 
-## 放不下时最多再试几件来补（候选已按小到大排好；试了这么多件还塞不进，就是棋盘 / 包真的满了）
-const REFILL_TRIES := 24
-
-
 ## 组装：招牌 → 流派 → 通用，摆上棋盘。包先摆；165：相邻组合（[method auto_groups]）整组先摆、其余散件随机摆（[method _arrange]）；
-## 放不下的换一件再试。
+## 放不下的换一件更小的。
 ## 返回 {"content": Dictionary, "dropped": 补完之后还差几件（战斗道具）, "carry_short": 126 携带品放不下跳过了几件,
 ## "ungrouped": 165 摆不开、拆成散件的组数}
 static func build_content(
@@ -226,13 +222,16 @@ static func build_content(
 		defs.append(items.get_def(id))
 	# 211：`loose` 的套路整盘不成组 —— 摆成散件（「学徒把晶石放错了地方」）
 	var groups: Array = [] if build != null and build.loose else auto_groups(order, items, rng, def)
-	# 209：抽来的包摆不下招牌或唯一的武器，就重抽一套包（最多 [constant BAG_ROLLS] 次，取差得最少的那套）
+	# 209：抽来的包摆不下招牌或唯一的武器，或者塞满了还不够件数，就重抽一套包（最多 [constant BAG_ROLLS] 次，取差得最少的那套）
+	var school_pool := school_items(def.schools, items, cap, def, wcap, no_true)
+	var general := school_pool.duplicate()
+	general.append_array(common_items(def.schools, rule, items, cap, def, wcap, no_true))
 	var board: GridInventory
 	var placed: Array = []
 	var got := {}
 	var bag_count := 0
 	var best_miss := -1
-	var bones := signature.size() + skeleton.size()
+	var must := signature.size() + skeleton.size()
 	var best_bare := -1     # 招牌、骨架里差几件
 	for attempt in (BAG_ROLLS_MORE if rolled else 1):
 		if attempt >= BAG_ROLLS and best_bare == 0:
@@ -246,38 +245,24 @@ static func build_content(
 				_try_place(b, bdef, p)
 		var n_bags := p.size()
 		# 165：相邻组合整组摆、散件随机摆（顺序仍是招牌 → 流派 → 其余：散件按这个先后挑位置）
-		var g := _arrange(b, defs, groups, rng, {}, bones)
-		var miss := _arrange_miss(g["left"], defs, sig)
-		var bare: int = (g["left"] as Array).filter(func(i: int) -> bool: return i < bones).size()
-		if best_miss < 0 or (bare < best_bare if attempt >= BAG_ROLLS else miss < best_miss):
+		var g := _arrange(b, defs, groups, rng, {}, must, true)
+		p.append_array(g["placed"])
+		if build == null or not build.loose:
+			_seat_loads(b, p)
+		var short := _refill(b, p, count + n_bags, g["left"], defs, school_pool, general, def.schools, rule.min_school, items, rng)
+		var lost := _lost(g["left"], defs, must)
+		var bare: int = (g["left"] as Array).filter(func(i: int) -> bool: return i < must).size()
+		var miss := _arrange_miss(g["left"], defs, sig) + 1000 * bare + (1000 if lost else 0) + 10 * short
+		if best_miss < 0 or miss < best_miss:
 			board = b
 			placed = p
-			placed.append_array(g["placed"])
 			got = g
 			bag_count = n_bags
 			best_miss = miss
 			best_bare = bare
-		if best_miss == 0:
+		if not lost and short == 0:
 			break
 	count += bag_count     # 包不计入件数：件数说的是包里的东西
-	if build == null or not build.loose:
-		_seat_loads(board, placed)
-	# 放不下就换一件：从同一批候选里按小到大补（同样大的随机排），小件总有地方塞。流派道具不够先补流派的。
-	# 只有棋盘真的满了才会差件数，回报里看得见 —— 那是档位表的棋盘 / 包配小了
-	if placed.size() < count:
-		var school_pool := school_items(def.schools, items, cap, def, wcap, no_true)
-		var refill: Array[StringName] = []
-		if _school_count(placed, items, def.schools) < rule.min_school:
-			refill.append_array(_small_first(school_pool, items, rng))
-		var general := school_pool.duplicate()
-		general.append_array(common_items(def.schools, rule, items, cap, def, wcap, no_true))
-		refill.append_array(_small_first(general, items, rng))
-		var tries := 0
-		for id in refill:
-			if placed.size() >= count or tries >= REFILL_TRIES:
-				break
-			tries += 1
-			_place_random(board, items.get_def(id), placed, rng)
 	# 126：战斗道具摆完再摆携带品（非战斗道具，越值钱越少见）—— 同一块棋盘 / 同一些包，小件先摆，放不下的跳过（计入差件）。
 	# 随机数另起一条（由主随机数的当前状态派生、不消耗它）：加不加携带规则，敌人本身与战斗道具都不变
 	var carry_short := 0
@@ -372,6 +357,7 @@ static func _arrange_miss(left: Array, defs: Array[ItemDef], sig: Array[StringNa
 	if had_weapon and not armed:
 		miss += 10
 	return miss
+
 
 static func roll_enemy_bags(
 	tier: StrengthTier, picks: Array[StringName], items: ItemDatabase, bag_pool: BagPool, rarity_cap: int, rng: RandomNumberGenerator
@@ -509,6 +495,49 @@ static func _place_random(board: GridInventory, idef: ItemDef, placed: Array, rn
 		return false
 	placed.append(_entry(inst))
 	return true
+
+
+## 放不下就换一件更小的（作者 2026-12-23）：从同一批候选里体型更小的随机挑，还放不下再往小里挑，直到够 [param want] 件或包满。
+## 流派道具不够先补流派的。返回还差几件：棋盘真的满了才会有，那是档位表的棋盘 / 包配小了
+static func _refill(
+	board: GridInventory, placed: Array, want: int, left: Array, defs: Array[ItemDef], school_pool: Array[StringName],
+	general: Array[StringName], schools: Array[StringName], min_school: int, items: ItemDatabase, rng: RandomNumberGenerator
+) -> int:
+	var lacks := left.duplicate()
+	while placed.size() < want:
+		var last := lacks.is_empty()     # 逐件换小都换过了还差：只从剩下的空格真收得下的里挑（专用包只收某一类）
+		var gone: ItemDef = null if last else defs[int(lacks.pop_front())]
+		var limit := board.free_cell_count() + 1 if last else gone.cell_count()
+		var pool := general
+		if last:
+			pool = general.filter(func(id: StringName) -> bool: return not _fits(board, items.get_def(id), false).is_empty())
+		if _school_count(placed, items, schools) < min_school and _place_smaller(board, school_pool, limit, items, placed, rng):
+			continue
+		if gone != null and _is_arms(gone):     # 换武器先找更小的武器，换防具先找更小的防具
+			var kind := &"weapon" if gone.tags.has(&"weapon") else &"armor"
+			var same := general.filter(func(id: StringName) -> bool: return items.get_def(id).tags.has(kind))
+			if _place_smaller(board, same, limit, items, placed, rng):
+				continue
+		if not _place_smaller(board, pool, limit, items, placed, rng) and last:
+			break
+	return maxi(0, want - placed.size())
+
+
+## 从 [param pool] 里占格少于 [param limit] 的随机挑一件摆上；放不下就只在比它更小的里再挑。都放不下返回 false。
+## 身上已有的不再补：一个敌人不会补进两件一样的
+static func _place_smaller(
+	board: GridInventory, pool: Array[StringName], limit: int, items: ItemDatabase, placed: Array, rng: RandomNumberGenerator
+) -> bool:
+	while limit > 1:
+		var small := pool.filter(func(c: StringName) -> bool:
+			return items.get_def(c).cell_count() < limit and not placed.any(func(e: Dictionary) -> bool: return e["id"] == String(c)))
+		if small.is_empty():
+			return false
+		var id: StringName = small[rng.randi_range(0, small.size() - 1)]
+		if _place_random(board, items.get_def(id), placed, rng):
+			return true
+		limit = items.get_def(id).cell_count()
+	return false
 
 
 ## 作者 11-07（法师的杖只打基础伤害）：组拆了（包里挤）晶石就成了散件，多半不在杖的装载格上 ——
@@ -967,7 +996,7 @@ static func _draw(
 
 
 #region 165：相邻组合整组摆、散件随机摆
-## 散件有放不下（或组拆了）就整盘重来，最多几次（每次随机数接着用）；都不行再按「整理」那样贴左上摆一遍，还不行按老办法，取摆得最好的
+## 预设图写死的件一件都不能换：散件有放不下（或组拆了）就整盘重来，最多几次（每次随机数接着用）；都不行再按「整理」那样贴左上摆一遍，还不行按老办法，取摆得最好的
 const ARRANGE_TRIES := 4
 
 
@@ -1079,22 +1108,37 @@ static func _loads_from(r: ItemDef, g: ItemDef) -> bool:
 ## 组里有没写的就按相邻关系现搭。散件有放不下、或者组摆不开拆了，就整盘重来（最多 [constant ARRANGE_TRIES] 次）；
 ## 还不行就同样的步骤不随机、每件取第一个放得下的格（「整理」那样贴左上，地方最省）再摆一遍；
 ## 还差件就按老办法（按 defs 的先后逐件第一个放得下的格、不成组）摆一遍。取摆上件数最多、拆的组最少的 —— 件数不会比 165 之前少。
+## [param swap]：随机图的敌人，散件可以换 —— 只随机摆一盘、不回头修正，放不下的留给调用方换小的（作者 2026-12-23）。
 ## 结果留在 [param board] 上。返回 {"placed": [{id, at, rot}]（按 defs 的先后）, "left": [没摆上的下标], "ungrouped": 拆散的组数}
 static func _arrange(
-	board: GridInventory, defs: Array[ItemDef], groups: Array, rng: RandomNumberGenerator, fixed: Dictionary = {}, first: int = 0
+	board: GridInventory, defs: Array[ItemDef], groups: Array, rng: RandomNumberGenerator, fixed: Dictionary = {}, first: int = 0,
+	swap: bool = false
 ) -> Dictionary:
 	var best := {}
-	for attempt in ARRANGE_TRIES:
+	for attempt in (1 if swap else ARRANGE_TRIES):
 		best = _better(best, _attempt(board, defs, groups, rng, fixed, first))
 		if _perfect(best):
 			break
-	if not _perfect(best):
-		best = _better(best, _attempt(board, defs, groups, null, fixed, first))
-	if not (best["left"] as Array).is_empty():
-		var plain := _attempt_first_fit(board, defs)
-		if (plain["left"] as Array).size() < (best["left"] as Array).size():
-			plain["ungrouped"] = groups.size()     # 279：老办法不成组 —— 每一组都算拆了（以前记 0，像是整组摆好了）
-			best = plain
+	if swap:
+		# 普通散件放不下由调用方换小的；只有招牌、骨架、唯一的武器没摆上才换省地方的摆法，摆上了就用
+		if _lost(best["left"], defs, first):
+			for other in [_attempt(board, defs, groups, null, fixed, first), _attempt_first_fit(board, defs)]:
+				if not _lost(other["left"], defs, first):
+					best = other
+					break
+				best = _better(best, other)
+		elif _arms_left(best["left"], defs) > 0:     # 武器、防具换成小件会让敌人变弱：换省地方的摆法多带上几把就用它
+			var tight := _attempt(board, defs, groups, null, fixed, first)
+			if not _lost(tight["left"], defs, first) and _arms_left(tight["left"], defs) < _arms_left(best["left"], defs):
+				best = tight
+	else:
+		if not _perfect(best):
+			best = _better(best, _attempt(board, defs, groups, null, fixed, first))
+		if not (best["left"] as Array).is_empty():
+			var plain := _attempt_first_fit(board, defs)
+			if (plain["left"] as Array).size() < (best["left"] as Array).size():
+				plain["ungrouped"] = groups.size()     # 279：老办法不成组 —— 每一组都算拆了（以前记 0，像是整组摆好了）
+				best = plain
 	# 选中的那一盘落到棋盘上（每一盘试完都撤干净了）
 	var placed: Array = []
 	var spots: Dictionary = best["spots"]
@@ -1105,6 +1149,29 @@ static func _arrange(
 		if board.place(inst, spots[i][0], int(spots[i][1])):
 			placed.append(_entry(inst))
 	return {"placed": placed, "left": best["left"], "ungrouped": int(best["ungrouped"])}
+
+
+## 差了不能换的：前 [param first] 件（招牌、套路骨架）里的，或者唯一的武器
+static func _lost(left: Array, defs: Array[ItemDef], first: int) -> bool:
+	var armed := false
+	var had_weapon := false
+	for i in defs.size():
+		if left.has(i) and i < first:
+			return true
+		if defs[i] != null and defs[i].tags.has(&"weapon"):
+			had_weapon = true
+			armed = armed or not left.has(i)
+	return had_weapon and not armed
+
+
+## 武器和防具：决定敌人强弱的件，先占地方；挤掉了要换省地方的摆法再试
+static func _is_arms(def: ItemDef) -> bool:
+	return def.tags.has(&"weapon") or def.tags.has(&"armor")
+
+
+## 差了几件武器、防具
+static func _arms_left(left: Array, defs: Array[ItemDef]) -> int:
+	return left.filter(func(i: int) -> bool: return _is_arms(defs[i])).size()
 
 
 ## 一件不差、组都没拆
@@ -1174,19 +1241,24 @@ static func _attempt(
 				left.append(int(g[0]))
 			else:
 				_put(board, defs[int(g[0])], _pick(early, rng), insts, int(g[0]))
-		elif not _place_group(board, defs, g, rng, fixed, insts):
-			ungrouped += 1
-			for i in g:
-				loose.append(int(i))
+		else:
+			var apart := _place_core(board, defs, g, rng, fixed, insts)
+			ungrouped += 0 if apart.is_empty() else 1
+			loose.append_array(apart)
 	for g in rest:
-		if not _place_group(board, defs, g, rng, fixed, insts):
-			ungrouped += 1
-			for i in g:
-				loose.append(int(i))
+		var apart := _place_core(board, defs, g, rng, fixed, insts)
+		ungrouped += 0 if apart.is_empty() else 1
+		loose.append_array(apart)
 	for i in defs.size():
 		if not in_group.has(i) and defs[i] != null:
 			loose.append(i)
-	loose.sort()
+	loose.sort_custom(func(a: int, b: int) -> bool:     # 武器、防具先占地方，同类里大件先放：先放小件会把胸甲、大盾挤掉
+		var wa := _is_arms(defs[a])
+		if wa != _is_arms(defs[b]):
+			return wa
+		var ca := defs[a].cell_count()
+		var cb := defs[b].cell_count()
+		return ca > cb if ca != cb else a < b)
 	for i in loose:
 		var fits := _fits(board, defs[i], false)
 		if fits.is_empty():
@@ -1243,61 +1315,30 @@ static func _fits(board: GridInventory, def: ItemDef, all_rots: bool) -> Array:
 	if def == null or def.shape == null or not board.accepts(def):
 		return out
 	var rots := 4 if all_rots and def.adjacency != null else def.shape.distinct_rotation_count()
+	var masked := not board.acts_as_bag(def) and board.size.x * board.size.y <= GridInventory.MASK_CELLS
+	var closed := ~board.open_mask(def) if masked else 0
 	for rot in rots:
 		var sz := def.shape.size_rotated(rot)
+		if sz.x > board.size.x or sz.y > board.size.y:
+			continue
+		var mask := CoreBlock.mask_of(def, Vector2i.ZERO, rot, board.size.x) if masked else 0
 		for y in range(0, board.size.y - sz.y + 1):
 			for x in range(0, board.size.x - sz.x + 1):
-				var o := Vector2i(x, y)
-				if board.can_place_def(def, o, rot):
-					out.append([o, rot])
+				if (mask << (y * board.size.x + x)) & closed == 0 if masked else board.can_place_def(def, Vector2i(x, y), rot):
+					out.append([Vector2i(x, y), rot])
 	return out
 
 
-## 摆一个组：写死了组内位置的整组当刚体（四个朝向）找落点；没写的从锚起现搭 —— 每件都要和组里已摆的某件真的挨着生效。
-## 摆上了写进 [param insts]；摆不开返回 false，棋盘原样
-static func _place_group(
+## 摆一个组：写死了组内位置的照写的摆，没写的由 [CoreBlock] 整块摆。返回没和组摆在一起的下标（空 = 整组都在）
+static func _place_core(
 	board: GridInventory, defs: Array[ItemDef], g: Array, rng: RandomNumberGenerator, fixed: Dictionary, insts: Dictionary
-) -> bool:
-	var all_fixed := true
-	for i in g:
-		if not fixed.has(int(i)):
-			all_fixed = false
-	if all_fixed:
-		return _place_rigid(board, defs, g, rng, fixed, insts)
-	var anchor := int(g[0])
-	var starts := _fits(board, defs[anchor], true)
-	if rng != null:
-		_shuffle(starts, rng)
-	for s in starts:
-		var mine: Array[ItemInstance] = []
-		var a := _put(board, defs[anchor], s, insts, anchor)
-		if a == null:
-			continue
-		mine.append(a)
-		var ok := true
-		for k in range(1, g.size()):
-			var i := int(g[k])
-			var touch := not _pairs_any(defs[i], mine)
-			var opts: Array = []
-			for f in _fits(board, defs[i], true):
-				if _links(defs[i], f[0], int(f[1]), mine, touch):
-					opts.append(f)
-			if opts.is_empty():
-				ok = false
-				break
-			var m := _put(board, defs[i], _pick(opts, rng), insts, i)
-			if m == null:
-				ok = false
-				break
-			mine.append(m)
-		if ok:
-			return true
-		for k in g:
-			var inst: ItemInstance = insts.get(int(k), null)
-			if inst != null:
-				board.remove(inst.uid)
-				insts.erase(int(k))
-	return false
+) -> Array[int]:
+	if g.all(func(i: Variant) -> bool: return fixed.has(int(i))):
+		var apart: Array[int] = []
+		if not _place_rigid(board, defs, g, rng, fixed, insts):
+			apart.assign(g)
+		return apart
+	return CoreBlock.place(board, defs, g, rng, insts)
 
 
 ## 写死了组内位置的组：整组转四个朝向、在棋盘上找所有放得下的锚点，随机挑一个
@@ -1364,24 +1405,6 @@ static func _turn_group(defs: Array[ItemDef], g: Array, fixed: Dictionary, turn:
 	return per
 
 
-## [param def] 和组里已摆的哪件有相邻关系可言（不看位置）。都没有 = 这组是作者硬配的（[member EnemyDef.combos]），挨着就行
-static func _pairs_any(def: ItemDef, mine: Array[ItemInstance]) -> bool:
-	for m in mine:
-		if _gives(def, m.def) or _gives(m.def, def):
-			return true
-	return false
-
-
-## [param def] 摆在 (origin, rot) 时，和组里已摆的某件真的挨着生效（谁给谁都算）；[param touch]：挨着边就算
-static func _links(def: ItemDef, origin: Vector2i, rot: int, mine: Array[ItemInstance], touch: bool) -> bool:
-	for m in mine:
-		if _gives_at(def, origin, rot, m.def, m.origin, m.rotation) or _gives_at(m.def, m.origin, m.rotation, def, origin, rot):
-			return true
-		if touch and _touching(def.cells_rotated(rot), origin, m):
-			return true
-	return false
-
-
 ## g 摆在 (go, gr)、r 摆在 (ro, rr) 时 g 给不给得到 r：g 的增益格压在 r 身上，或 r 的受益格压在 g 身上（同编译器的点亮规则）
 static func _gives_at(g: ItemDef, go: Vector2i, gr: int, r: ItemDef, ro: Vector2i, rr: int) -> bool:
 	var ga := g.adjacency
@@ -1396,15 +1419,6 @@ static func _gives_at(g: ItemDef, go: Vector2i, gr: int, r: ItemDef, ro: Vector2
 		var g_cells := _cell_set(g.cells_rotated(gr), go)
 		for p in r.adjacency.get(pair[1]):
 			if g_cells.has(ro + r.shape.transform_point(p, rr)):
-				return true
-	return false
-
-
-static func _touching(cells: Array[Vector2i], origin: Vector2i, m: ItemInstance) -> bool:
-	var theirs := _cell_set(m.cells(), m.origin)
-	for c in cells:
-		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			if theirs.has(origin + c + d):
 				return true
 	return false
 

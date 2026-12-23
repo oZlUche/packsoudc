@@ -36,6 +36,10 @@ extends Resource
 @export var note_rep: int = 1
 ## 报告 389 第七节：【赠礼】一份从这几样里随机给一样（作者 11-24 16:49）：每条 `{"funds": 金币}` 或 `{"item": 道具 id, "count": 件数}`。内容等作者挑，现在是占位
 @export var gift_pool: Array[Dictionary] = []
+## GIFT-01：回礼新表，一份抽一行（[FactionGifts]）。有它就用它，[member gift_pool] 只管换表前欠的。每行
+## `{"id", "name", "names": {"en"}, "weights": [第 1 份, 第 2～3 份, 第 4 份起], "items": {道具 id: 件数}, "funds": 金币,
+## "pick": 从 "from" 里抽几种, "from": [道具 id], "each": 每种几件, "extracted": 只抽带出过的, "crops": [种得了才发这一行]}`
+@export var gift_rows: Array[Dictionary] = []
 ## 396（万神院）：神殿，按页上的排法。每条 `{"god": 神 id, "blurb": 悬浮窗一句, "blurbs": {"en": …}}`；
 ## 一句没写就空着（作者写）。牌表没写好的神照样列，只是不能解锁（[method Pantheon.temple_ready]）
 @export var temples: Array[Dictionary] = []
