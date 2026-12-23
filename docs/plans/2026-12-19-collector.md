@@ -7,8 +7,10 @@
 > | [ROLE-COLLECTOR-01](../collaboration/推进/发布/2026-12-23-内容首批.md#role-collector-01) | 展示柜、每步收益、三条基础组合、选人与解锁 | fix-02 | `collab/role-collector-01-r1` | 已入 main #3039 |
 > | [COLLECTOR-03](../collaboration/推进/发布/2026-12-23-内容第五批.md#collector-03) | 私人商店、雇佣护卫、私人医生 | fix-02 | `collab/collector-03-r1` | 已指定，待开工 |
 > | [COLLECTOR-04](../collaboration/推进/发布/2026-12-23-内容第九批.md#collector-04) | 其余五项服务 | fix-02 | `collab/collector-04-r1` | 已指定，待开工 |
+> | [COLLECTOR-05](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-05) | 财大气粗、声势、一掷千金 | fix-02 | `collab/collector-05-r1` | 已指定，待开工 |
+> | [COLLECTOR-07](../collaboration/推进/发布/2026-12-23-内容第十二批.md#collector-07) | 轻装布展、策展手册、巡回展览、贵宾通行证、常客 | fix-05 | `collab/collector-07-r1` | 已指定，待开工 |
 >
-> 未接：付费避战、专属牌，以及[投资](2026-12-19-collector-investment.md)一篇。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
+> 未接：悬赏令。[投资](2026-12-19-collector-investment.md)一篇也已接手。[战斗组合](2026-12-19-collector-catalog.md)另有标注。
 
 2026-12-19 · 第六轮文字方案，未实装、未实测。按[角色模板](2026-12-16-character-design-template.md)复审。撤下寻藏、指定缺件、成套才有能力、整套撤离奖金及其旧卡。展示柜和随时召店是角色基础能力。下文具体数值、放置方式、费用与卡牌为首测建议。
 
