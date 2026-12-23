@@ -218,6 +218,28 @@ func _sync_station() -> void:
 	_view.hourglass_station = {"id": _run.hourglass_station_node, "used": _run.hourglass_station_used, "label": label}
 
 
+## MAP05-B：打开火堆（点顶栏的雪花）
+func open_fire() -> bool:
+	return _map_available() and flow.open_fire()
+
+
+## 头一回进有寒意的图：地图空下来时说一句，局外记住，以后不再弹
+func _explain_chill() -> void:
+	var chill := ChillModule.of(_run)
+	if chill != null and flow.meta != null and flow.meta.flag(&"guide_chill") == 0 and _coach == null and _map_available():
+		say_once(&"guide_chill", UiText.t("chill.first") % [chill.rule.steps_per_level, chill.rule.stacks_per_level])
+		if _guide != null:
+			_guide.offset_top = notice_top()     # 让开顶端栏的日晷
+
+
+func _on_chilled(level: int, was: int, vitality: int) -> void:
+	if vitality > 0:
+		_note("[color=#d9534f]　%s[/color]" % (UiText.t("chill.note_vitality") % vitality))
+		_hud_host.notice(UiText.t("chill.note_vitality") % vitality, true)
+	if level != was:
+		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
+
+
 func _init_field_rest() -> void:
 	if _field_rest_button != null:
 		return
@@ -540,6 +562,7 @@ func _process(_delta: float) -> void:
 		_init_field_rest()
 	if _field_rest_button != null:
 		_sync_field_rest()
+	_explain_chill()
 
 
 func _dismiss_sign() -> void:
@@ -1393,6 +1416,9 @@ func _adopt() -> void:
 	if meal != null:
 		meal.warned.connect(func(left: int): _hud_host.notice(UiText.t("notice.meal_warn") % left, true))
 		meal.ended.connect(func(): _hud_host.notice(UiText.t("notice.meal_end"), true))
+	var chill := ChillModule.of(_run)
+	if chill != null:
+		chill.chilled.connect(_on_chilled)
 	# 侵蚀（075）：预警、推进、结算了、终局 —— 都写进日志，地图上垫色。直接接侵蚀场
 	var field := _run.travel.retained_erosion
 	if field != null:

@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -200,7 +200,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE]
 
 
 #region 底屏之间
@@ -3586,6 +3586,9 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
+	if screen == Screen.FIRE:
+		_go(Screen.MAP)     # MAP05-B：不留着藏起来的那一屏，没点着的已经退回背包
+		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
 		run.drop_encounter_loot()     # 作者 11-30：没拿的全落到地上（不再并进搜索的收获箱、下次搜又冒出来）
 		_flush()     # 搜索遭遇打赢的战利品：没拿完也能关，往下走到「再搜 / 走」
@@ -3743,6 +3746,55 @@ func field_rest() -> bool:
 		return false
 	_flush()
 	return true
+
+
+#region MAP05-B 火堆
+## 上一次点火的结果（[method ChillModule.ignite] 那份账；没点成 reason 非空）
+var last_fire: Dictionary = {}
+## 上一次离开火堆屏时，背包放不下、落到地上的几件
+var last_fire_dropped: int = 0
+
+
+## 在地图上打开火堆。这一章没有寒意、有事等着时返回 false
+func open_fire() -> bool:
+	if run == null or screen != Screen.MAP or not _queue.is_empty() or not ChillModule.can_open(run):
+		return false
+	ChillModule.of(run).remember_homes()
+	_go(Screen.FIRE)
+	return true
+
+
+## 收起火堆，回地图。没点着的退回背包，放不下落地
+func close_fire() -> bool:
+	return screen == Screen.FIRE and hide_overlay()
+
+
+## 点火：烧掉、降级、花行动钟，成了立刻存档，再走猎手 / 超时那套流程。存不进去整笔退回，烧掉的东西也回来
+func ignite_fire() -> bool:
+	last_fire = {}
+	if run == null or screen != Screen.FIRE:
+		last_fire = {"ok": false, "reason": "busy"}
+		return false
+	if not writable():
+		last_fire = {"ok": false, "reason": "readonly"}
+		return false
+	var before := run.to_dict().duplicate(true)
+	last_fire = ChillModule.of(run).ignite()
+	if not bool(last_fire["ok"]):
+		return false
+	if run.is_over():
+		_flush()     # 终局由既有结算消费，save() 对终局必定返回 false
+		return true
+	if not save():
+		last_fire = {"ok": false, "reason": "save_failed"}
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return false
+	_flush()
+	return true
+#endregion
 
 
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
@@ -4243,6 +4295,9 @@ func _skippable(entry: Dictionary) -> bool:
 
 
 func _go(s: int, payload: Dictionary = {}) -> void:
+	if screen == Screen.FIRE and s != Screen.FIRE and run != null:
+		var chill := run.module(ChillModule.ID) as ChillModule     # MAP05-B：不管从哪条路离开火堆屏，没点着的都退回去
+		last_fire_dropped = chill.unload() if chill != null else 0
 	screen = s
 	last_payload = payload
 	screen_changed.emit(s, payload)

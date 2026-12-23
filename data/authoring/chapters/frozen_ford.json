@@ -152,5 +152,19 @@
   ],
   "departure_event": "briefing_legion",
   "step_limit": 34,
-  "map_skin": "frozen_ford"
+  "map_skin": "frozen_ford",
+  "chill_rule": {
+    "fuel_materials": [
+      "wood",
+      "cloth"
+    ],
+    "fuel_items": [
+      "wooden_idol",
+      "brocade_tapestry"
+    ],
+    "fixed_fuel": {
+      "pine_resin": 2,
+      "slowburn_wood": 2
+    }
+  }
 }
