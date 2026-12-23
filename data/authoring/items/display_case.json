@@ -1,0 +1,26 @@
+{
+  "id": "display_case",
+  "display_name": "展示柜",
+  "display_names": {
+    "en": "Display Case"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111111",
+    "111111",
+    "111111",
+    "111111",
+    "111111",
+    "111111"
+  ],
+  "rarity": 2,
+  "material": "wood",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ],
+  "bag_exhibit": true
+}

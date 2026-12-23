@@ -202,6 +202,8 @@ func faith_tag() -> StringName:
 @export var bag_solo: Dictionary = {}
 ## 209：仅 is_bag 为真时有效：里面的东西负重倍率（[method ItemWeight.total]、[method ItemWeight.of_in]）
 @export var bag_weight_mult: float = 1.0
+## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）
+@export var bag_exhibit: bool = false
 
 
 ## 410：这个包的战斗效果给不给 [param item]（看 [member bag_target_tags]；空 = 都给）
