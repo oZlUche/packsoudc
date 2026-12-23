@@ -335,6 +335,7 @@ func open(_payload: Dictionary) -> void:
 	_build_nav()
 	_restore_last()
 	_restore_specialty()
+	joint_service = JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
 	_refresh()
 	show_page(0)
@@ -436,8 +437,15 @@ func _build_character_page() -> Control:
 	_spec_picker = SpecialtyPicker.new()     # FACTION-01：阵营专精
 	_spec_picker.custom_minimum_size.x = SPEC_W
 	_spec_picker.picked.connect(choose_specialty)
-	var spec_paper := _bar_paper(_spec_picker)
-	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 44, 20, 28, 24)     # 左边的毛边要让开一点
+	_joint_picker = JointPicker.new()     # JOINT-02：同一条的第二页
+	_joint_picker.custom_minimum_size.x = SPEC_W
+	_joint_picker.picked.connect(choose_joint)
+	_joint_tabs = _hbox(8)
+	var spec_box := _vbox(14)
+	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
+		spec_box.add_child(c)
+	var spec_paper := _bar_paper(spec_box)
+	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
 	_add_bar(BAR_SPECIALTY, spec_paper)
 	return _bar_col
 
@@ -1249,12 +1257,67 @@ func _fill_specialty() -> void:
 		if reserved() != null:
 			parts.append(Names.of(reserved().def))
 		text = " · ".join(parts)
+	var joints := flow.joint_open(chapter())     # JOINT-02
+	if joints:
+		text += "　　%s%s%s" % [UiText.t("joint.title"), UiText.t("tip.colon"), JointServices.name_of(joint_now()) if joint_now() != &"" else UiText.t("joint.none")]
 	var t := UiTheme.make_label(UiText.t("spec.title") + UiText.t("tip.colon") + text, 22, UiTheme.INK)
 	t.name = "HeadText"
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.add_child(t)
 	if bar(BAR_SPECIALTY).open:
 		_spec_picker.show_choice(flow.meta.commissions, f.id if f != null else &"", spec_pick, specialty_why, specialty_hidden)
+		_fill_joint(joints)
+#endregion
+
+
+#region JOINT-02 联合服务
+var _joint_picker: JointPicker = null
+var _joint_tabs: HBoxContainer = null
+## 现在翻在第二页（联合服务）
+var joint_page := false
+var joint_service: StringName = &""
+
+
+## 真正会带的那一种：选过、这一章能选、图上用得着
+func joint_now() -> StringName:
+	return joint_service if joint_service != &"" and joint_why(joint_service) == "" else &""
+
+
+func joint_why(service: StringName) -> String:
+	var c := chapter()
+	if c == null or not flow.joint_open(c) or JointServices.tier(flow.meta.commissions, service) == 0:
+		return UiText.t("joint.no_use")
+	var g := preview_graph(c, scale_id)
+	return UiText.t("joint.no_use") if JointServices.hidden(service, g) else JointServices.why(service, g)
+
+
+func choose_joint(service: StringName) -> bool:
+	if service != &"" and joint_why(service) != "":
+		return false
+	joint_service = service
+	_refresh()
+	_sync_bar_heads()
+	return true
+
+
+func show_joint_page(on: bool) -> void:
+	joint_page = on
+	_fill_specialty()
+
+
+func _fill_joint(joints: bool) -> void:
+	UiTheme.clear_children(_joint_tabs)
+	_joint_tabs.visible = joints
+	_joint_picker.visible = joints and joint_page
+	_spec_picker.visible = not _joint_picker.visible
+	if not joints:
+		return
+	for second: bool in [false, true]:
+		var tab := StoneChip.make(UiText.t("joint.title" if second else "spec.title"), func(): show_joint_page(second))
+		tab.name = "Tab_joint" if second else "Tab_spec"
+		tab.set_pressed_no_signal(second == joint_page)
+		_joint_tabs.add_child(tab)
+	_joint_picker.show_choice(flow.meta.commissions, joint_now(), preview_graph(chapter(), scale_id))
 #endregion
 
 
@@ -2869,6 +2932,7 @@ func _go_now() -> bool:
 	var layout := _star_layout(sources)
 	if keep != null:
 		keep.state.erase(ItemInstance.RESERVED_KEY)
+	flow.joint = joint_now()     # JOINT-02
 	flow.specialty = {"faction": String(spec_faction), "pick": String(spec_pick)} if _spec_effect() != null else {}
 	var run := flow.begin(c, null, run_seed, [] as Array[int], ch, layout, difficulty(), scale_id, carry_value(), spawn_id, carry_funds,
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())

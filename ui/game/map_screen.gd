@@ -235,13 +235,103 @@ func ask_way() -> String:
 #endregion
 
 
+#region JOINT-02 联合服务
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+
+
+## 技能钮上面那颗：还没用、或者留着一份饭时在；和「问路」并排往左
+func _sync_joint() -> void:
+	var mod := JointModule.of(_run)
+	if _joint_panel != null and _joint_panel.at != _run.travel.current_id:
+		_joint_panel.queue_free()     # 走开了，步数和方位都不对了
+		_joint_panel = null
+	if mod == null or not mod.alive():
+		if _joint_key != null:
+			_joint_key.visible = false
+		return
+	if _joint_key == null:
+		_joint_key = ScrollKey.make("", func(): use_joint())
+		_joint_key.name = "JointKey"
+		add_child(_joint_key)
+		_joint_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_joint_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_joint_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_joint_key.offset_bottom = -122
+		mod.updated.connect(_sync_station)
+	_joint_key.offset_right = -24 - _sketch.get_combined_minimum_size().x if _sketch != null and _sketch.visible else -12.0
+	var holding := mod.kept != &""
+	_joint_key.text = UiText.t("joint.eat_kept") % Names.of(mod.item(mod.kept)) if holding else JointServices.name_of(mod.service)
+	var why := mod.why_not() if not holding else "" if mod.kept_ready() else UiText.t("joint.next_rest")
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else "" if holding else JointServices.text_of(mod.service, mod.tier)
+
+
+## 点那颗钮：留着的饭当场吃；没用过就翻开小纸片（再点合上）
+func use_joint() -> void:
+	var mod := JointModule.of(_run)
+	if mod == null or walking():
+		return
+	if _joint_panel != null:
+		close_joint()
+	elif mod.kept != &"":
+		_joint_done(mod.eat_kept())
+	elif mod.why_not() == "":
+		_joint_panel = JointPanel.new(mod, func(at: int) -> String: return SpecialtyBearing.text(self, {"from": _run.travel.current_id, "to": at}))
+		_joint_panel.done.connect(_joint_done)
+		_joint_panel.looked.connect(_view.focus)
+		add_child(_joint_panel)
+		_joint_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_joint_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_joint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_joint_panel.offset_right = -12
+		_joint_panel.offset_bottom = -176
+		_sync_station()
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+		_sync_station()
+
+
+func _joint_done(said: String) -> void:
+	close_joint()
+	if said == "":
+		_view.focus(_run.travel.current_id)     # 没标：转回脚下
+	if said != "":
+		say(said)
+		_hud_host.notice(said, false)
+		flow.save()
+
+
+## 标在地图点下面的字：标过的写步数，正在挑的写编号
+func _joint_tags(into: Dictionary) -> void:
+	var mod := JointModule.of(_run)
+	if mod == null:
+		return
+	var mine := mod.tags()
+	if _joint_panel != null:
+		mine.merge(_joint_panel.numbers)
+	for at in mine:
+		into[at] = "%s · %s" % [into[at], mine[at]] if into.has(at) else mine[at]
+#endregion
+
+
 func _sync_station() -> void:
 	_sync_sketch()
+	_sync_joint()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		var order := MerchantRoute.current_order(_run)     # ROLE-MERCHANT-01：运输单的收货点
 		if not order.is_empty():
 			tags[int(order["to"])] = MerchantRoute.tx("dest_tag")
+		_joint_tags(tags)
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -1044,6 +1134,9 @@ func escape() -> bool:
 		return true     # 240：开场一问得二选一，Esc 不替玩家选
 	if _level_pick_panel != null and _level_pick_panel.layout_open():
 		return true     # P07-1R：试摆窗开着，退出键归它（先取消拖动、再按才回选牌），选牌框不收
+	if _joint_panel != null:
+		close_joint()     # JOINT-02
+		return true
 	if _level_pick != null:
 		close_level_pick()     # 372：先收起来，点经验值管再开
 		return true

@@ -108,6 +108,18 @@ func eat(inst: ItemInstance) -> Dictionary:
 	return {"steps": steps, "stats": stats_of(entry)}
 
 
+## 不在背包里的一份现成的饭，当场吃下（JOINT-02 一锅两吃）。返回同 [method eat]
+func serve(def: ItemDef) -> Dictionary:
+	if _run == null or not is_edible(def):
+		return {}
+	eaten_total += 1
+	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
+	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": 1.0, "fruit": is_fruit(def)}
+	entries.append(entry)
+	food_changed.emit()
+	return {"steps": steps, "stats": stats_of(entry)}
+
+
 ## 这次吃给几步：eat_steps ± SPREAD，至少 1
 static func roll_steps(def: ItemDef, seed_: int) -> int:
 	var r := RandomNumberGenerator.new()
