@@ -7,7 +7,9 @@
 ## ransom goods, carrying the [constant KIT] instead (constructed): a hand axe down the left bag's first column (its
 ## other six cells stay free: two 2x2 gaps), a round shield and three one-cell remedies in the right bag (its first
 ## column's top two cells stay free: with the left bag's last column they make a 2x2 that two bags share).
-## Fights next to the spawn point: a marksman and a pit viper (normal), a flame wolf (elite).
+## Fights next to the spawn point: the real map's normal fights there (lowest ids first) get a marksman and a pit viper,
+## its elite gets a flame wolf (constructed foes on the real map's spots, so a new map layout or enemy pool upstream
+## does not move what the practice is about: the viper's two fangs at one moment).
 ## Text size: PACKSDC_TEXT_SIZE=small|medium|large. Replay ends by checking the sample, the item uid counter, the
 ## global random stream and user:// are untouched.
 extends CliTool
@@ -22,6 +24,9 @@ const KIT_UID := 1_760_000_000
 const STEPS: Array[String] = ["open", "slot_6", "preview_hide", "take_hide", "slot_12", "take_scout", "target", "drop", "peek",
 	"fight", "fill", "again", "fight_filled", "unfill", "reload", "again_reload", "chapter", "peek_viper", "fight_viper", "close"]
 const SEED := 20261218
+## Staged on the real map's spots next to the spawn (see [method _stage])
+const FOES: Array[String] = ["marksman", "pit_viper"]
+const ELITE_FOE := "flame_wolf"
 
 var _shot := ""
 var _lang := "zh"
@@ -68,7 +73,10 @@ func run() -> void:
 ## starts); the caller disposes it
 static func make_sample(char_id: StringName = S.CHAR, kit: bool = true) -> RunState:
 	var r: RunState = T.make_sample(char_id, T.FUNDS, false)
-	if r == null or not kit:
+	if r == null:
+		return r
+	_stage(r)
+	if not kit:
 		return r
 	var saved := ItemInstance._next_uid
 	ItemInstance._next_uid = KIT_UID
@@ -78,6 +86,43 @@ static func make_sample(char_id: StringName = S.CHAR, kit: bool = true) -> RunSt
 			r.board.place(ItemInstance.create(def), k[1], 0)
 	ItemInstance._next_uid = saved
 	return r
+
+
+## The spots next to [param r]'s spawn, found on the real map: {"normal": [ids of normal fights, lowest first], "elite": [..]}
+static func spots(r: RunState) -> Dictionary:
+	var ids := r.map.neighbors(r.travel.current_id)
+	ids.sort()
+	var out := {"normal": [], "elite": []}
+	for id in ids:
+		var n := r.map.get_node(id)
+		if not EnemyKit.has_enemy(n.content):
+			continue
+		if n.type == &"battle":
+			(out["normal"] as Array).append(id)
+		elif n.type == &"elite":
+			(out["elite"] as Array).append(id)
+	return out
+
+
+## Put [constant FOES] on the first normal fights next to the spawn and [constant ELITE_FOE] on the first elite there,
+## each built by the real placer at the spot's own strength (a fixed stream per spot; uid counter and global stream kept)
+static func _stage(r: RunState) -> void:
+	var at := spots(r)
+	var want: Array = []
+	for i in mini(FOES.size(), (at["normal"] as Array).size()):
+		want.append([int(at["normal"][i]), FOES[i]])
+	if not (at["elite"] as Array).is_empty():
+		want.append([int(at["elite"][0]), ELITE_FOE])
+	var saved := ItemInstance._next_uid
+	for w in want:
+		var n := r.map.get_node(int(w[0]))
+		var def := r.enemies.enemy(StringName(String(w[1])))
+		if def == null or String(n.content.get("enemy", "")) == String(w[1]):
+			continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = SEED + int(w[0])
+		n.content = EnemyPlacer.build_content(def, r.pool, r.items, int(n.content.get("strength", 0)), rng, r.carry_rule, r.bag_pool)["content"]
+	ItemInstance._next_uid = saved
 
 
 ## The kit item by id on [param r]'s board (uid, -1 = not there)

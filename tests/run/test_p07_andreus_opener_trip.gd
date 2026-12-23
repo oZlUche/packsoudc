@@ -14,17 +14,49 @@ const E := preload("res://core/run/faith/p07_andreus_opener_effect.gd")
 const TOOL := preload("res://tools/p07/p07_faithless_scout.gd")
 const J := preload("res://tools/p07/earth_convert.gd")
 
-## The 1V sample's map: spawn 3; battles 2 (marksman) and 14 (pit viper) next to it; event 15 and rest 24 next to 14
-const MARKSMAN := 2
-const VIPER := 14
-const EVENT := 15
-const REST := 24
+## The 1V sample's spots, found on the real map by [method _find] (the 1V tool stages the marksman and the pit viper on the
+## first two normal fights next to the spawn): an event next to both the spawn and the viper, a rest next to the viper
+static var MARKSMAN := -1
+static var VIPER := -1
+static var EVENT := -1
+static var REST := -1
+## Other normal fights next to EVENT (they get a side on arrival too)
+static var EVENT_FIGHTS: Array = []
 const PATH_A := ["01P4", "01P1", "g", "01P3", "01S4"]
 const PATH_B := ["01S3", "01S1", "01S4", "01P1", "01P3"]
 
 
 static func _fx(sec: float) -> int:
 	return StatMath.from_float(sec)
+
+
+## Find the spots on [param src]'s real map; false = the map has no such layout (the test then says so)
+static func _find(t: TestCase, src: RunState) -> bool:
+	var at := TOOL.spots(src)
+	var normal: Array = at["normal"]
+	MARKSMAN = int(normal[0]) if normal.size() > 0 else -1
+	VIPER = int(normal[1]) if normal.size() > 1 else -1
+	EVENT = -1
+	REST = -1
+	EVENT_FIGHTS = []
+	if VIPER >= 0:
+		var near := src.map.neighbors(VIPER)
+		near.sort()
+		for id in near:
+			var ty := src.map.get_node(id).type
+			if EVENT < 0 and ty == &"event" and src.map.neighbors(src.travel.current_id).has(id):
+				EVENT = id
+			elif REST < 0 and ty == &"rest":
+				REST = id
+	if EVENT >= 0:
+		var near := src.map.neighbors(EVENT)
+		near.sort()
+		for id in near:
+			if src.map.get_node(id).type == &"battle" and EnemyKit.has_enemy(src.map.get_node(id).content):
+				EVENT_FIGHTS.append([id, EVENT])
+	var ok := MARKSMAN >= 0 and VIPER >= 0 and EVENT >= 0 and REST >= 0
+	t.check(ok, "实图上找到出生旁两个普通战点（%d、%d）、两边都挨着的事件点 %d、毒蛇旁的休息点 %d" % [MARKSMAN, VIPER, EVENT, REST])
+	return ok
 
 
 static func _trip(src: RunState, path: Array) -> P07AndreusOpenerTrip:
@@ -43,6 +75,8 @@ static func run_slots(t: TestCase) -> void:
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
+		return
+	if not _find(t, src):
 		return
 	var s := TR.new(src)
 	s.start()
@@ -79,9 +113,11 @@ static func run_trip_a(t: TestCase) -> void:
 	if src == null:
 		t.check(false, "样例")
 		return
+	if not _find(t, src):
+		return
 	var s := _trip(src, PATH_A)
 	var a := s.arrive(EVENT)
-	t.eq([String(a["why"]), a["added"]], ["", [[VIPER, EVENT], [16, EVENT]]], "到事件点：毒蛇（14）和 16 号战点各记一向")
+	t.eq([String(a["why"]), a["added"]], ["", EVENT_FIGHTS], "到事件点：毒蛇（%d）和事件点旁其余战点各记一向（%s）" % [VIPER, EVENT_FIGHTS])
 	var b := s.arrive(REST)
 	t.check(String(b["why"]) == "" and (b["added"] as Array).has([VIPER, REST]), "到休息点：毒蛇再记一向")
 	t.eq(String(s.arrive(EVENT)["why"]), String(O.M_SEEN), "再到事件点：不加")
@@ -133,6 +169,8 @@ static func run_trip_b(t: TestCase) -> void:
 	if src == null:
 		t.check(false, "样例")
 		return
+	if not _find(t, src):
+		return
 	var s := _trip(src, PATH_B)
 	var clock := s.run.travel.clock.total
 	var look := s.scout(MARKSMAN)
@@ -177,6 +215,8 @@ static func run_isolation(t: TestCase) -> void:
 	var src := TOOL.make_sample()
 	if src == null:
 		t.check(false, "样例")
+		return
+	if not _find(t, src):
 		return
 	var sig := TOOL.sample_sig(src)
 	var uid0 := ItemInstance._next_uid

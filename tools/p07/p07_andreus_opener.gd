@@ -461,6 +461,19 @@ func trip_table() -> String:
 	var src: RunState = SCOUT_TOOL.make_sample()
 	if src == null:
 		return "样例局开不出"
+	var at := SCOUT_TOOL.spots(src)
+	var mark := int(at["normal"][0]) if (at["normal"] as Array).size() > 0 else -1
+	var viper := int(at["normal"][1]) if (at["normal"] as Array).size() > 1 else -1
+	var ev := -1
+	var rest := -1
+	if viper >= 0:
+		var near := src.map.neighbors(viper)
+		near.sort()
+		for id in near:
+			if ev < 0 and src.map.get_node(id).type == &"event" and src.map.neighbors(src.travel.current_id).has(id):
+				ev = id
+			elif rest < 0 and src.map.get_node(id).type == &"rest":
+				rest = id
 	out.append("## 同趟组合（1V 样例：安德烈乌斯真实新局与工具包，真实地图；战斗不掷随机）")
 	out.append("")
 	out.append(_row(["路线", "五个位置（等级:所选）", "暗记到达", "战斗", "做法与偷袭", "藏身（替身 · 1V 账）", "这一战前 2.5 秒（时间 出手 → 打出，挨打，牌的记录）", "首次掉血"]))
@@ -475,19 +488,19 @@ func trip_table() -> String:
 		slots.append("之后:%s" % String(s.advance()["reason"]))
 		var walk: PackedStringArray = []
 		if s.held_cards().has("01P4"):
-			for at in [15, 24, 15]:
-				var a := s.arrive(at)
-				walk.append("%d%s +%s" % [at, "" if String(a["why"]) == "" else "(" + String(a["why"]) + ")", str((a["added"] as Array).map(func(x: Array) -> int: return int(x[0])))])
+			for spot in [ev, rest, ev]:
+				var a := s.arrive(spot)
+				walk.append("%d%s +%s" % [spot, "" if String(a["why"]) == "" else "(" + String(a["why"]) + ")", str((a["added"] as Array).map(func(x: Array) -> int: return int(x[0])))])
 		var est := -1
 		if s.held_cards().has("01S3"):
-			var look := s.scout(2)
+			var look := s.scout(mark)
 			est = int(((look.get("try", {}) as Dictionary).get("loss", {}) as Dictionary).get("t", -1))
-		var plan: Array = [[14, "ambush"], [2, "feint"]] if String(path[0]) == "A" else [[2, "feint"], [14, "rush"]]
+		var plan: Array = [[viper, "ambush"], [mark, "feint"]] if String(path[0]) == "A" else [[mark, "feint"], [viper, "rush"]]
 		for i in plan.size():
 			if String(path[0]) == "A" and i == 1:
 				s.toggle_fill(SCOUT_TOOL.kit_uid(s.run, &"bandage"))
 			var f := s.fight_at(int(plan[i][0]), String(plan[i][1]))
-			var cells := _trip_fight(f, est if int(plan[i][0]) == 2 else -1)
+			var cells := _trip_fight(f, est if int(plan[i][0]) == mark else -1)
 			out.append(_row([String(path[0]) if i == 0 else "", " ".join(slots) if i == 0 else "", " · ".join(walk) if i == 0 else "",
 				"%d%s" % [int(plan[i][0]), "（先用构造填包）" if String(path[0]) == "A" and i == 1 else ""], cells[0], cells[1], cells[2], cells[3]]))
 		for row in s.coverage():
@@ -508,6 +521,6 @@ func trip_table() -> String:
 		var c: Dictionary = covers[cid]
 		out.append(_row([cid, String(c["by"]), "；".join(PackedStringArray(c["m"])) if not (c["m"] as Array).is_empty() else "—", String(c["ref"]), String(gaps.get(String(c["gap"]), c["gap"]))]))
 	out.append("")
-	out.append("地图：出生 3；神射手 2、毒蛇 14 与出生相邻；事件 15、休息 24 与毒蛇相邻。藏身按 1V 的真实空位判定，填包用 1V 的构造（绷带）。")
+	out.append("地图（实图上找的点）：出生 %d；神射手 %d、毒蛇 %d 与出生相邻（两点的对手是构造）；事件 %d、休息 %d 与毒蛇相邻。藏身按 1V 的真实空位判定，填包用 1V 的构造（绷带）。" % [src.travel.current_id, mark, viper, ev, rest])
 	return "\n".join(out)
 #endregion
