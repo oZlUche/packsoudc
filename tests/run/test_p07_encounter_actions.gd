@@ -353,7 +353,7 @@ static func run_keep(t: TestCase) -> void:
 
 
 static func run_preview(t: TestCase) -> void:
-	t.begin("P07-L1-16 A2 · 六张闪避牌：首次升级起同列、仅预览不可拿、不占这次选牌；轻步满层、游走/踩点三份后不再出；交给 L1-18 的快照")
+	t.begin("P07-L1-16 A2 · 六张闪避牌：首次升级起同列（L1-18 A2 起可拿、占这次选牌）；轻步满层、游走/踩点三份后不再出；交给 L1-18 的快照")
 	var c := _content()
 	var f := _begin(c)
 	if f == null:
@@ -363,28 +363,31 @@ static func run_preview(t: TestCase) -> void:
 	var lv := LevelModule.of(run)
 	var id := _normal_pick(lv)
 	t.eq(P07EncounterActions.role_offer(lv), SIX, "第一次普通升级：六张都在")
-	var done := lv.picks_done
-	for card in SIX:
-		t.eq(P07EncounterActions.take(lv, id, card), P07EncounterActions.X_PREVIEW, "%s：仅预览，拿不了" % card)
-	t.eq([lv.picks_done, P07EncounterActions.up_id(lv)], [done, id], "拿不了的不占这次选牌")
-	t.eq(String(((_ledger(run)["ups"] as Dictionary)[id] as Dictionary)["state"]), C.UP_OPEN, "账里这次仍开着")
 	var face := P07EncounterActions.card_face(run, "light_step")
-	t.eq([String(face["name"]), bool(face["live"])], [P07EncounterActions.tx("light_step"), false], "牌面：名字 + 不可选")
+	t.eq([String(face["name"]), bool(face["live"])], [P07EncounterActions.tx("light_step"), true], "牌面：名字 + 可选（L1-18 A2 接上实战）")
 	t.eq(String(face["body"]), C.text("p_light_step", UiText.lang) % [1, 2], "轻步预览从安德鲁斯自带的 1 层起算：1 → 2")
+	var done := lv.picks_done
+	t.eq(P07EncounterActions.take(lv, id, "light_step"), "", "L1-18 A2：轻步拿得了")
+	t.eq([lv.picks_done, int((_ledger(run)["cards"] as Dictionary).get("light_step", 0))], [done + 1, 1], "占这次选牌，记一份")
+	t.eq(P07EncounterActions.take(lv, id, "scurry"), P07EncounterActions.X_STALE, "这次已选过：同一页再拿不了")
+	_normal_pick(lv)
+	t.eq(String(P07EncounterActions.card_face(run, "light_step")["body"]), C.text("p_light_step", UiText.lang) % [2, 3], "下一次：2 → 3")
 	t.check(bool(P07EncounterActions.card_face(run, "keep")["live"]), "「留一手」可选")
 	t.eq(P07EncounterActions.opening_base(run), 1, "开场闪避基数 = 安德鲁斯自带 1")
 	# copies seeded as L1-18 would grant them: light step full at 1 + 7, scurry and case the mark at three
 	var s := _ledger(run)
 	s["cards"] = {"light_step": 7, "scurry": 3, "case_mark": 3, "momentum": 5}
 	run.encounter_actions["ledger"] = s
+	var id2 := P07EncounterActions.up_id(lv)
 	P07EncounterActions.note_generic(lv, 0)
 	lv.pick(0)
 	_normal_pick(lv)
+	t.check(P07EncounterActions.up_id(lv) != id2, "又一次普通升级")
 	t.eq(P07EncounterActions.role_offer(lv), ["momentum", "see_through", "seize"] as Array[String],
 		"轻步满 8 层、游走和踩点三份：不再出；借势可重复")
 	var snap := P07EncounterActions.cards_snapshot(run)
-	t.eq([int((snap["counts"] as Dictionary)["momentum"]), int((snap["ups"] as Array).size())], [5, 2], "快照：份数和每次升级")
-	t.eq(String(((snap["ups"] as Array)[0] as Dictionary)["state"]), C.UP_PICKED, "快照：第一次选了普通牌")
+	t.eq([int((snap["counts"] as Dictionary)["momentum"]), int((snap["ups"] as Array).size())], [5, 2], "快照：份数和开过角色牌的每次升级")
+	t.eq(String(((snap["ups"] as Array)[0] as Dictionary)["state"]), C.UP_PICKED, "快照：第一次选了角色牌")
 	var fb := _begin(c, &"brutus")
 	t.eq(P07EncounterActions.opening_base(fb.run), 0, "别的角色：没有自带的开场闪避")
 

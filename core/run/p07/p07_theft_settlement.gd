@@ -158,6 +158,8 @@ static func case_count(run: RunState) -> int:
 
 ## 目标有没有洞察（L1-18 侦察接上前是带标记的输入：[method mark_insight] 写进本趟记录，只给第二手的踩点加成用）
 static func insight_of(run: RunState, enemy: String) -> bool:
+	if P07AndreusTen.insight_by_key(run, enemy) > 0:
+		return true     # P07-L1-18：真实侦察（暗记 + 探头）；下面带标记的输入只剩样本用
 	return bool((run.theft_settlement.get("insight", {}) as Dictionary).get(enemy, false))
 
 
@@ -184,7 +186,7 @@ static func steal(run: RunState, v: Dictionary) -> Dictionary:
 	var enemy := P07EncounterActions.enemy_key(run, node)
 	var left := P07EncounterActions.chances(run).x
 	var q := {"req": String(v.get("req", "")), "enc": int(v.get("enc", -1)), "hand": int(v.get("hand", -1)), "left": left,
-		"eye": false, "case": case_count(run), "insight": insight_of(run, P07EncounterActions.enemy_key(run, node))}
+		"eye": P07AndreusTen.holds(run, P07AndreusTen.EYE), "case": case_count(run), "insight": insight_of(run, P07EncounterActions.enemy_key(run, node))}
 	var step := H.request(f["pool"], q)
 	var res: Dictionary = step["res"]
 	if not bool(step["ok"]) and String(step["why"]) != X_EMPTY:

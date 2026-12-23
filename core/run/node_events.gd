@@ -1128,6 +1128,28 @@ func refuse_ransom() -> bool:
 ## [param loot_ctx] 没给就问 hook（猎手系统给自己的那份）
 func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx: LootContext = null, from_node: bool = false) -> void:
 	var ctx := loot_ctx if loot_ctx != null else _loot_ctx()
+	var rolled := won_rolled(node, type, content, ctx)
+	var bonus := bounty_drop(node, type)
+	var bonus_in_chest := bonus != &"" and _gets_elite_chest(node, type, ctx)
+	if type == &"core" and boss_ticket != &"" and items != null and items.get_def(boss_ticket) != null:     # 285：核心 BOSS 必掉一张券
+		counted.emit(TICKET_TALLY + String(boss_ticket), 1)     # 作者 11-28 选 B：直接进券夹，不进尸体，死了也不丢
+		ticket_won.emit(node, boss_ticket)
+	if node != null and bool(content.get(DifficultyMap.GUARD_KEY, false)):
+		DifficultyMap.guard_down(graph, node.id)     # 360 A12：首领的增援撤掉（失效版已在 won_rolled 里）
+	var corpse := DropResolver.corpse_of(content, rolled, items)
+	corpse = hooks.won_corpse(node, corpse)     # P07-L1-17：偷过的敌人 = 原批次去掉已偷走的
+	loot_ready.emit(node, corpse)
+	_leave_elite_chest(node, type, content, ctx, bonus if bonus_in_chest else &"")     # 404：战利品屏之后接宝箱
+	_pay_battle_reward(node, content)
+	if type == &"core":
+		boss_defeated.emit(node)
+
+
+## 打赢 [param node] 这一场尸体里会有的东西（只算，不发信号、不动地图）：掉落、劣化版（281）、精英与首领多给的那一件（不进宝箱的）、守卫的失效版、
+## 赐福替换、无信仰剔除、装包。每一步用这个点自己的随机流，同一时刻算几次都一样。P07-L1-17 偷取前锁定原批次用它
+func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootContext = null) -> Dictionary:
+	if ctx == null:
+		ctx = _loot_ctx()
 	# 087：核心点的 BOSS 保底一件金色（DropRule.boss_rarity）
 	var reward: Dictionary = last_battle.get("core_reward", {})
 	last_battle.erase("core_reward")

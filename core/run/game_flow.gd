@@ -2370,6 +2370,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		P07BattleReceipt.start(state, settings.save_slot)     # P07-L1-15：战后金币实收与余额（同一开关，出发时定）
 		P07EncounterActions.start(state, settings.save_slot)     # P07-L1-16：固定战点逃跑、留点再挑战、共享次数与「留一手」（同一开关，出发时定）
 		P07TheftSettlement.start(state)     # P07-L1-17：偷取接真实掉落（同一开关）
+		P07AndreusTen.start(state)     # P07-L1-18：安德烈乌斯十牌的侦察与趁乱脱身（同一开关）
 	elif state.selected_faith == P07HuntRun.HUNT and meta.visiting == P07HuntRun.HUNT and not tutorial_chapters().has(chapter):
 		P07HuntRun.start(state, meta)     # P07-L1-06：确认拜访后关了开关，这一趟狩猎照原承诺带上分标（不开别的候选）
 	if settings != null and P07ExpeditionBags.on(settings.expedition_bags, character, tutorial_chapters().has(chapter)):
@@ -2709,9 +2710,11 @@ func escape_battle(view: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "why": P07EncounterActions.X_OFF}
 	var v := view if not view.is_empty() else escape_view()
 	var snap := P07EncounterActions.snapshot(run)
+	var node := P07EncounterActions.pending_fixed(run)
 	var res := P07EncounterActions.escape(run, v)
 	if not bool(res["ok"]) or bool(res["replay"]):
 		return res
+	P07AndreusTen.acted(run, node)     # P07-L1-18：对它出过手，之后不能再探
 	if String(res["outcome"]) == P07ActionLedger.O_STAY:
 		# QA-Action-Ledger（L1-16）：写成档才算逃掉 —— 没写成就把待战、停留点、次数和这次请求放回去，页面不动，原样可再按
 		if not save():
@@ -2738,7 +2741,10 @@ func steal_view() -> Dictionary:
 func steal(v: Dictionary) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07TheftSettlement.X_OFF}
+	var node := P07EncounterActions.pending_fixed(run)
 	var res := P07TheftSettlement.steal(run, v)
+	if bool(res.get("ok", false)) and not bool(res.get("empty", false)):
+		P07AndreusTen.acted(run, node)     # P07-L1-18：偷过就不能再探
 	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
 		save()
 	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
@@ -2764,6 +2770,93 @@ func steal_pick(key: String) -> ItemInstance:
 	save()
 	_flush()
 	return inst
+
+
+## P07-L1-18：战前屏「趁乱脱身」那一键的样子（[method P07AndreusTen.chaos_view]；不给 = shown 为 false）
+func chaos_view() -> Dictionary:
+	if run == null:
+		return {"shown": false}
+	return P07AndreusTen.chaos_view(run)
+
+
+## P07-L1-18：按「趁乱脱身」（[param v] = 按下时那一页的样子）。成功：留在点上、所得照留、存档回地图；
+## 失败：立刻开战（不再给溜走或假退）。同一确认再按只回第一次的结果。返回 [method P07AndreusTen.chaos] 的结果
+func chaos_escape(v: Dictionary) -> Dictionary:
+	if run == null:
+		return {"ok": false, "why": P07AndreusTen.X_OFF}
+	var snap := _ten_snap()
+	var res := P07AndreusTen.chaos(run, v)
+	if not bool(res["ok"]) or bool(res["replay"]):
+		return res
+	if not save():
+		# QA-Action-Ledger ten-write：写成档才算数 —— 没写成就把次数账、十牌记录和待战放回，不回地图、不开战，这一页原样可再按
+		# （掷骰由这次接敌的种子定，再按结果不变）
+		_ten_restore(snap)
+		return {"ok": false, "why": P07AndreusTen.X_SAVE, "go": "", "pct": int(res["pct"]), "roll": int(res["roll"]), "replay": false}
+	if String(res["go"]) == P07EscapeOddsTry.GO_STAY:
+		if recorder != null:
+			recorder.record(run)
+		_flush()
+	else:
+		start_battle()
+	return res
+
+
+## QA-Action-Ledger ten-write：趁乱脱身会改到的局内状态 —— 次数账与停留点、十牌记录（判定、出过手）、待战。写档没成功时按它放回
+func _ten_snap() -> Dictionary:
+	var out := {"actions": run.encounter_actions.duplicate(true), "ten": run.andreus_ten.duplicate(true)}
+	if run.events != null:
+		out["pending"] = run.events.pending_battle.duplicate(true)
+	return out
+
+
+func _ten_restore(snap: Dictionary) -> void:
+	run.encounter_actions = (snap["actions"] as Dictionary).duplicate(true)
+	run.andreus_ten = (snap["ten"] as Dictionary).duplicate(true)
+	if run.events != null and snap.has("pending"):
+		run.events.pending_battle = (snap["pending"] as Dictionary).duplicate(true)
+
+
+## P07-L1-18 A2：按十牌「抢先一步」（和 L1-08 的 [method rush_battle] 不同）：照偷袭用掉一次，这一场偷袭基础削血改 20%、先出手的那件武器早 1.5 秒（[method P07AndreusTen.arm_rush]）
+func ten_rush_battle() -> String:
+	if run == null or not P07AndreusTen.arm_rush(run):
+		return P07AndreusTen.tx(P07AndreusTen.X_NO_CARD)
+	var why := ambush_battle()
+	if why != "":
+		run.andreus_ten.erase("rush")
+	return why
+
+
+## P07-L1-18 A2：按「假退迎战」：这一场带两次必闪（[method P07AndreusTen.arm_feint]；收掉已立旗的偷袭，不扣次），然后开战
+func feint_fight() -> bool:
+	if run == null or run.events.pending_battle.is_empty() or not P07AndreusTen.arm_feint(run):
+		return false
+	return start_battle()
+
+
+## P07-L1-18：地图上站在目标旁边付 [param n] 点探头（[method P07AndreusTen.probe]）。付了：存档；猎手追上来先打猎手，
+## 倒计时归零照原样判负。返回空串 = 付了；[constant P07AndreusTen.X_SAVE] = 写档没成功，整局已退回付之前（地图页重建）
+func ten_probe(target_id: int, n: int) -> String:
+	if run == null or run.map == null or not run.map.has_node(target_id):
+		return P07AndreusTen.X_OFF
+	var pre := P07AndreusTen.probe_why(run, run.map.get_node(target_id), n)
+	if pre != "":
+		return pre
+	# QA-Action-Ledger ten-write：探头推动时间（倒计时、侵蚀、脚下结算、猎手、走到的记录都跟着走），逐项放回容易漏 ——
+	# 付之前把整局按存档的内容记一份，写档没成功就整局退回这一份（和读档同一条路），地图页重建，探头框说没生效
+	var before := RunSave.to_text(run)
+	var why := P07AndreusTen.probe(run, run.map.get_node(target_id), n)
+	if why != "":
+		return why
+	if not run.is_over() and not save():
+		var back := RunSave.from_text(before, items, enemies, sets)
+		if back != null:
+			_adopt(back)
+			_go(Screen.MAP, {"rebuild": true, "probe_failed": {"target": target_id, "n": n}})
+			return P07AndreusTen.X_SAVE
+		push_warning("GameFlow.ten_probe: 写档没成功，退回付之前也没成（照原样继续）")
+	_flush()
+	return ""
 
 
 ## P07-L1-16：脱身后还站在点上，按「再次挑战」：这一场重新等着开打（战前屏，新一次接敌）。返回空串 = 开了

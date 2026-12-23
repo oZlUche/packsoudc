@@ -266,6 +266,8 @@ var battle_receipt: Dictionary = {}
 var encounter_actions: Dictionary = {}
 ## P07-L1-17：偷取的原批次（每个偷过的敌人一份：锁定的尸体与 L2-15 原池，[P07TheftSettlement]）。同一开关；没有不写键
 var theft_settlement: Dictionary = {}
+## P07-L1-18：安德烈乌斯十牌的侦察（每个目标一份暗记、探头、是否已出手）与趁乱脱身的判定（[P07AndreusTen]）。同一开关；没有不写键
+var andreus_ten: Dictionary = {}
 ## P04：这一局开局时章节开着构筑小样（[member ChapterDef.build_sample]）。读档按存档里的，不看现在的章节。没开不写键
 var build_sample: bool = false
 ## P04：开局写入的生成版本（[constant ItemAffixes.RULES_VERSION]）；0 = 旧局，存档缺键也是 0
@@ -2028,6 +2030,8 @@ func _wire_events() -> void:
 	events.battle_pending.connect(func(n: MapNode, _t: StringName, _c: Dictionary): P07EncounterActions.on_pending(self, n))     # P07-L1-16
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07EncounterActions.on_battle(self, n))
 	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
+	stepped.connect(func(id: int, why: StringName): P07AndreusTen.on_stepped(self, id, why))     # P07-L1-18：暗记看首次走到的点
+	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return P07TheftSettlement.won_corpse(self, n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
@@ -2073,8 +2077,9 @@ func _wire_events() -> void:
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))     # MOD-276：进了点 = 落位，揭示这一圈
 	# 082：技能与信力
 	_ensure_skills()
-	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, _type: StringName) -> void:
-		P07AndreusRushRun.before_battle(self, me, enemy, _type, events.fight_node if events != null else null)     # P07-L1-08：暗记 / 抢先在偷袭旗之前接手
+	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
+		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
+		P07AndreusRushRun.before_battle(self, me, enemy, type, events.fight_node if events != null else null)     # P07-L1-08：暗记 / 抢先在偷袭旗之前接手
 		P07AndreusFeintRun.before_battle(self, me)     # P07-L1-09：假退（放弃偷袭，扣住一件到敌人首击或第 3 秒）
 		map.layout_meta.erase("ward_due")
 		if character_id == &"brutus":
@@ -2087,7 +2092,7 @@ func _wire_events() -> void:
 			var guide: Dictionary = map.layout_meta.get("star_guide", {})
 			const Opening := preload("res://core/run/guide_rewards.gd").KEY_CORE_OPENING_ARMOR_PCT
 			if me.baseline != null and me.baseline.total_of(Opening) > 0:
-				if _type == &"core" and int(guide.get("target", -1)) == travel.current_id and not guide.get("opening_used", false):
+				if type == &"core" and int(guide.get("target", -1)) == travel.current_id and not guide.get("opening_used", false):
 					guide.opening_used = true
 				else:
 					me.baseline.ensure(Opening).base = 0
@@ -2096,6 +2101,9 @@ func _wire_events() -> void:
 			if me.libra:
 				preload("res://core/run/role_rules.gd").sequence_spend(self, "libra")
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
+		P07AndreusTen.ambush_restore(self, raid)
+		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
+		P07AndreusTen.dodge_before(self, me, type)     # P07-L1-18 A2：安德烈乌斯的【闪避】（假退、躲藏、先手准备、普通升级五张）
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)
@@ -2420,6 +2428,8 @@ func to_dict() -> Dictionary:
 		out["encounter_actions"] = P07EncounterActions.save_of(self)     # P07-L1-16
 	if not theft_settlement.is_empty():
 		out["theft_settlement"] = P07TheftSettlement.save_of(self)     # P07-L1-17
+	if not andreus_ten.is_empty():
+		out["andreus_ten"] = P07AndreusTen.save_of(self)     # P07-L1-18
 	if build_sample:
 		out["build_sample"] = build_sample_version
 	if not library.is_empty():
@@ -2872,6 +2882,7 @@ static func from_dict(
 	s.battle_receipt = P07BattleReceipt.load_state(d.get("battle_receipt", {}))     # P07-L1-15
 	s.encounter_actions = P07EncounterActions.load_state(d.get("encounter_actions", {}))     # P07-L1-16
 	s.theft_settlement = P07TheftSettlement.load_state(d.get("theft_settlement", {}))     # P07-L1-17
+	s.andreus_ten = P07AndreusTen.load_state(d.get("andreus_ten", {}))     # P07-L1-18
 	s.build_sample_version = maxi(0, int(d.get("build_sample", 0)))     # 早期 P04 分支存的是 true，读成版本 1
 	s.build_sample = s.build_sample_version > 0
 	s.events.resume_search_rng = s.build_sample
