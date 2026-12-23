@@ -17,7 +17,7 @@ static func kind_of(def: ItemDef) -> String:
 
 ## 能被减重的货：普通材料（不含包、零件、钉住的、石化的）
 static func is_cargo(inst: ItemInstance) -> bool:
-	return inst != null and inst.def != null and not inst.def.is_bag and inst.def.has_tag(&"material") \
+	return inst != null and inst.def != null and not inst.def.is_bag and not inst.def.is_unique() and inst.def.has_tag(&"material") \
 		and not inst.def.has_tag(&"component") and not inst.is_pinned() and not inst.is_stone()
 
 
