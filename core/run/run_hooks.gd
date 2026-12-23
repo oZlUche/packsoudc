@@ -37,6 +37,7 @@ const NAMES := {
 	&"bless_substitute": "AltarModule：战利品 / 搜索里把道具换成赐福过的",
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
+	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
@@ -165,6 +166,11 @@ func skill_ready(id: StringName) -> String:
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0
 func load_level() -> int:
 	return int(_at(&"load_level").call()) if has(&"load_level") else 0
+
+
+## ELITE-01：这一场照哪份敌人内容打。没人接 = 原样
+func enemy_content(content: Dictionary) -> Dictionary:
+	return _at(&"enemy_content").call(content) as Dictionary if has(&"enemy_content") else content
 
 
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:

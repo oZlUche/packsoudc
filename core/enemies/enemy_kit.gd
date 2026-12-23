@@ -47,8 +47,8 @@ static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool =
 		board.set_meta(WILD_META, true)
 	var seq := 0
 	for pair in order:
-		var def: ItemDef = pair[0]
 		var entry: Dictionary = pair[1]
+		var def := MimicWeapon.def_of(pair[0], entry, items)     # ELITE-01：仿剑客学来的那把
 		seq += 1
 		var inst := ItemInstance.create_preview(def, int(entry.get("rot", 0)), seq) if preview else ItemInstance.create(def, int(entry.get("rot", 0)))
 		CrystalRoll.restore(inst, entry)     # 246 补充二：魔晶石剩几次跟着内容
@@ -163,6 +163,15 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
 	if def.id == ThunderFall.BOSS:
 		spec.thunder_damage = ThunderFall.damage_of(spec)
+	elif def.id == BeatClash.ENEMY:     # ELITE-01
+		spec.beat = true
+	elif def.id == OreCarts.ENEMY:
+		spec.ore_cart = StatMath.from_float(OreCarts.FIRST * float(content.get(DMG_MULT, 1.0)))
+	elif def.id == MimicWeapon.ENEMY:
+		spec.mimic = true
+		spec.mimic_of = MimicWeapon.learned_in(content, items)
+	elif def.id == TollKeeper.ENEMY:     # ELITE-02
+		spec.toll = int(content.get(TollKeeper.KEY, 0))
 	return spec
 
 
@@ -186,7 +195,8 @@ static func apply_traits(spec: CombatantSpec, def: EnemyDef) -> void:
 		var buff := reinforce_buff({"buff": String(id)})
 		if buff != null:
 			spec.set_rules.append_array(buff.rules)
-			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], buff.summary()))
+			var told := BrazierFire.note(buff)     # ELITE-02：几条规则合起来才是一件事
+			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], told if told != "" else buff.summary()))
 
 
 static func apply_reinforce(spec: CombatantSpec, content: Dictionary) -> void:

@@ -4,7 +4,7 @@
 ## 正在走的冷却整个顺延这么久，这段时间里也不会被别的事带动出手。对手另受一次雷电伤害；没有金属物品就只有伤害，重 [constant BARE_PCT]%。
 ## 不掷随机数：劈谁在编译期就由摆放定死（[method target_of]），同一场怎么重放都一样。
 ##
-## 两边都可能带一份：首领那份记落雷本身（[member damage]、[member due]），挨劈那份只记自己最高的金属物品和停到几时。
+## 两边都可能带一份：首领那份记落雷本身（[member damage]、[member due]），挨劈那份只记自己最高的金属物品；停住走 [ItemHold]。
 class_name ThunderFall
 extends RefCounted
 
@@ -30,8 +30,6 @@ var warned := false
 var damage := 0
 ## 自己背包里最高的金属物品（uid；0 = 没有）
 var top_metal := 0
-## 那件停到几时（定点）
-var held_until := 0
 
 
 ## 既不会落雷、身上也没有金属物品的一方不用带（null）
@@ -102,17 +100,11 @@ func _advance(ctx: BattleContext, boss: CombatantRuntime) -> void:
 		warned = false
 		due += EVERY
 		if target != 0:
-			victim.thunder.held_until = ctx.now + HOLD
-			ctx.schedule.delay_item(victim.side, target, HOLD)
+			ItemHold.stop(ctx, victim, target, HOLD)
 		ctx.emit(BattleEvent.EFFECT_RESOLVED, victim.side, {"effect": String(EFFECT), "phase": "hit", "target": target})
 		var hit := damage if target != 0 else StatMath.mul(damage, StatMath.from_percent(BARE_PCT))
 		DamageResolver.deal(ctx, victim, hit, DamageTypes.LIGHTNING, boss.side, 0, DamagePacket.Route.ATTACK, ORIGIN)
 		ctx.drain()
-
-
-## 这条规则所在的物品正被劈住（身上状态自己的规则不算）
-static func holds(owner: CombatantRuntime, rt: RuleRuntime, now: int) -> bool:
-	return owner.thunder != null and now < owner.thunder.held_until and rt.buff == null and rt.source_uid == owner.thunder.top_metal
 
 
 static func message(e: BattleEvent, item: String) -> String:

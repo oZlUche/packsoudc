@@ -194,6 +194,14 @@ static func vigor_of(spec: CombatantSpec) -> int:
 	return StatMath.to_int(CombatantRuntime.from_spec(spec, 0).stat(BattleStats.MAX_STAMINA)) if spec != null else 0
 
 
+## ELITE-01：仿剑客、司拍、拉车人各自那一行（别的敌人 = 空）；战前屏直接写出来，也进特殊能力签
+static func elite_intel(spec: CombatantSpec) -> String:
+	for line: String in [MimicWeapon.intel(spec), BeatClash.intel(spec), OreCarts.intel(spec), TollKeeper.intel(spec)]:
+		if line != "":
+			return line
+	return ""
+
+
 ## 特殊能力（battle_stats v2）：免疫的状态各算一条（「免疫流血」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
 static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var out: Array[String] = []
@@ -202,9 +210,9 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var lib := ContentLibrary.buffs()
 	if spec.element_body != &"":
 		out.append(element_body_line(spec.element_body, spec.element_body_taken))     # 426
-	var thunder := ThunderFall.intel(spec)     # MAP03-C：落雷
-	if thunder != "":
-		out.append(thunder)
+	for line: String in [ThunderFall.intel(spec), elite_intel(spec)]:     # MAP03-C 落雷、ELITE-01 三名精英
+		if line != "":
+			out.append(line)
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
 		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))

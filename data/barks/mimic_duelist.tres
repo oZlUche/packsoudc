@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_4ncmv"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_0mc3s"]
+
+[sub_resource type="Resource" id="Resource_vsxt5"]
+script = ExtResource("1_4ncmv")
+key = &"open"
+text = "好兵器。借我看看。"
+texts = {
+"en": "Fine weapon. Let me have a look."
+}
+
+[sub_resource type="Resource" id="Resource_vmoys"]
+script = ExtResource("1_4ncmv")
+key = &"status"
+text = "这一招，我也记下了。"
+texts = {
+"en": "That trick, too, I will remember."
+}
+
+[sub_resource type="Resource" id="Resource_x8c2f"]
+script = ExtResource("1_4ncmv")
+key = &"reaction"
+text = "有意思，再来一次？"
+texts = {
+"en": "Interesting. Once more?"
+}
+
+[sub_resource type="Resource" id="Resource_jkbyx"]
+script = ExtResource("1_4ncmv")
+key = &"armor_break"
+text = "甲是抄来的，不心疼。"
+texts = {
+"en": "The armor was copied. No loss."
+}
+
+[sub_resource type="Resource" id="Resource_p6yyv"]
+script = ExtResource("1_4ncmv")
+key = &"hp_half"
+text = "你比它更会用它。"
+texts = {
+"en": "You wield it better than I do."
+}
+
+[sub_resource type="Resource" id="Resource_agtbt"]
+script = ExtResource("1_4ncmv")
+key = &"hp_low"
+text = "还差……那么一点……"
+texts = {
+"en": "Still missing... something..."
+}
+
+[sub_resource type="Resource" id="Resource_uc0k0"]
+script = ExtResource("1_4ncmv")
+key = &"foe_low"
+text = "现在，谁是原本？"
+texts = {
+"en": "Now, which of us is the original?"
+}
+
+[sub_resource type="Resource" id="Resource_3x328"]
+script = ExtResource("1_4ncmv")
+key = &"win"
+text = "学会了。"
+texts = {
+"en": "Learned."
+}
+
+[sub_resource type="Resource" id="Resource_75t15"]
+script = ExtResource("1_4ncmv")
+key = &"lose"
+text = "终究……是仿的……"
+texts = {
+"en": "Only ever... a copy..."
+}
+
+[resource]
+script = ExtResource("2_0mc3s")
+id = &"mimic_duelist"
+lines = Array[ExtResource("1_4ncmv")]([SubResource("Resource_vsxt5"), SubResource("Resource_vmoys"), SubResource("Resource_x8c2f"), SubResource("Resource_jkbyx"), SubResource("Resource_p6yyv"), SubResource("Resource_agtbt"), SubResource("Resource_uc0k0"), SubResource("Resource_3x328"), SubResource("Resource_75t15")])
