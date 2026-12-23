@@ -51,6 +51,8 @@ func install(run: RunState) -> void:
 static func can_eat(run: RunState, inst: ItemInstance) -> bool:
 	if of(run) == null or inst == null or not is_edible(inst.def) or run.board == null:
 		return false
+	if ShopSession.blocks(run, inst.uid):     # QA-Shop-Eat：没付钱的不能吃
+		return false
 	return run.board.get_item(inst.uid) != null
 
 
