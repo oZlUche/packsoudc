@@ -1,0 +1,51 @@
+## HUNTER-02：敌人的本事里要看玩家才知道的数，按此刻的背包填进 [CombatantSpec]。
+## 战前敌情和开战那一下走同一个函数，写的就是打的；挪动或放下东西再问一次就是新数
+class_name FoePrepare
+extends RefCounted
+
+
+static func apply(run: RunState, foe: CombatantSpec) -> void:
+	if run == null or foe == null:
+		return
+	match foe.trick:
+		&"cargo_weight":
+			foe.trick_value = CargoWeight.percent_of(material_count(run.board))
+		&"rope_cut":
+			foe.trick_uids = bottom_uids(run.board, run.compile_player(true))
+			foe.trick_names.clear()
+			for uid in foe.trick_uids:
+				foe.trick_names.append(Names.of_item(run.board.get_item(uid)))
+
+
+## 身上几件材料：背包里标着材料的，一件算一件（包不算）
+static func material_count(board: GridInventory) -> int:
+	var n := 0
+	for raw in (board.items() if board != null else []):
+		var item := raw as ItemInstance
+		if item.def != null and not board.acts_as_bag(item.def) and item.def.has_tag(&"material"):
+			n += 1
+	return n
+
+
+## 棋盘上有东西的最下面那一行，占着它、又停得下来的那几件（有出手或触发的规则的）；包不算东西。从左到右
+static func bottom_uids(board: GridInventory, me: CombatantSpec) -> Array[int]:
+	var row := -1
+	var at := {}
+	for raw in (board.items() if board != null else []):
+		var item := raw as ItemInstance
+		if item.def == null or board.acts_as_bag(item.def) or not item.def.haul.is_empty() or item.is_benched() or Showcase.shown(board, item):
+			continue
+		for c in item.cells():
+			var p := item.origin + c
+			if p.y > row:
+				row = p.y
+				at.clear()
+			if p.y == row:
+				at[item.uid] = mini(int(at.get(item.uid, p.x)), p.x)
+	var out: Array[int] = []
+	for uid: int in at:
+		var it := me.item_of(uid) if me != null else null
+		if it != null and not it.rules.is_empty():
+			out.append(uid)
+	out.sort_custom(func(a: int, b: int) -> bool: return at[a] < at[b])
+	return out

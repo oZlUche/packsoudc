@@ -245,6 +245,8 @@ func _plan(uid: int, why: String) -> Dictionary:
 		why = WHY_KEPT
 	elif not MetaState.keeps(inst.def):
 		why = WHY_BAG
+	elif inst.is_issued():
+		why = WHY_KEPT     # COLLECTOR-07：借来的贵宾通行证送不走
 	if why != "":
 		out["why"] = why
 		return out

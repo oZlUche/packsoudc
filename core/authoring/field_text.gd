@@ -34,7 +34,7 @@ const LABELS := {
 	"by_self": "只认本方施加", "from": "转化前", "to": "转化成", "ratio": "换算比例", "keep_from": "保留原状态",     # 130
 	"source_tags": "只听带这些标签的", "full": "回满", "crit_only": "只在暴击时", "receive_rules": "受益规则", "min_percent": "至少百分之", "max_percent": "至多百分之",
 	"absolute_min": "至少点数", "absolute_max": "至多点数", "negate": "取反", "percent_of": "按生命比例", "percent_of_target": "比例按谁的生命",
-	"per_target_stack": "乘目标身上的层数", "percent_of_damage": "按这一下伤害的百分比", "all_debuffs": "清光全部减益", "all_buffs": "清光全部增益",     # 132
+	"per_target_stack": "乘目标身上的层数", "stack_bonus_of": "按对手身上这个状态的层数加伤", "stack_bonus": "每层加几点", "stack_bonus_max": "最多算几层", "last": "排在己方别的开战规则后面", "percent_of_damage": "按这一下伤害的百分比", "all_debuffs": "清光全部减益", "all_buffs": "清光全部增益",     # 132
 	"axis": "标准轴", "axes": "每层带的标准轴", "BuffAxis.stacks": "每层带几层",     # 152
 	"element": "元素印", "heal_cut": "截走治疗（%）", "heal_echo": "恢复时叠的状态", "heal_echo_per_point": "每点叠几层",     # 175
 	"heal_cut_tags": "只截这些标签道具的治疗", "regen_cut": "每秒回复少几成（%）", "regen_cut_below": "低于上限百分之几才生效",     # 255
@@ -96,7 +96,7 @@ const TYPE_LABELS := {
 	"on_status_applied": "某状态被施加时", "status_condition": "状态条件", "convert_status": "转化状态",     # 130
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
-	"grant_aegis": "给自己庇护",     # 411
+	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高",     # 411 / GEAR-01
 	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四

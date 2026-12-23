@@ -1,0 +1,68 @@
+{
+  "id": "body_hauler",
+  "lines": [
+    {
+      "key": "open",
+      "text": "背了不少，我闻得到。",
+      "texts": {
+        "en": "You carry plenty. I can smell it."
+      }
+    },
+    {
+      "key": "status",
+      "text": "这点伤，背得动。",
+      "texts": {
+        "en": "I can carry this."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "矿里不许点火！",
+      "texts": {
+        "en": "No fire down here!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "皮破了，骨头还硬。",
+      "texts": {
+        "en": "Skin's split. Bones hold."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "越背越沉了。",
+      "texts": {
+        "en": "It keeps getting heavier."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "这回……谁来背我。",
+      "texts": {
+        "en": "Who carries me... this time."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "躺下吧，我背你出去。",
+      "texts": {
+        "en": "Lie down. I'll carry you out."
+      }
+    },
+    {
+      "key": "win",
+      "text": "又一个，不沉。",
+      "texts": {
+        "en": "One more. Not heavy."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "放我下来……",
+      "texts": {
+        "en": "Put me down..."
+      }
+    }
+  ]
+}

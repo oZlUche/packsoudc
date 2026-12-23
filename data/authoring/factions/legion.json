@@ -34,6 +34,24 @@
           "en": "Borrow a {cells}-cell toolbox. On the way, pack up to {max} of the same material into a bundle. Same weight, opens only once you extract."
         }
       }
+    },
+    {
+      "id": "share_order",
+      "rep": 50,
+      "kind": "open",
+      "effect": "share_order"
+    },
+    {
+      "id": "return_cart",
+      "rep": 75,
+      "kind": "open",
+      "effect": "return_cart"
+    },
+    {
+      "id": "full_load",
+      "rep": 100,
+      "kind": "open",
+      "effect": "full_load"
     }
   ],
   "gift_every": 25,

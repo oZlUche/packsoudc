@@ -7,15 +7,39 @@ extends RefCounted
 
 ## 预设地图放在哪。编辑器的「载入」列表扫的就是这个目录
 const DIR := "res://data/maps"
+## 476：只给测试用的固定地图。和游戏用的分开放，不进章节、不随游戏发布
+const TEST_DIR := "res://tests/fixtures/maps"
 
 
-static func path_for(preset_name: String) -> String:
-	return "%s/%s.json" % [DIR, preset_name]
+static func path_for(preset_name: String, dir: String = DIR) -> String:
+	return "%s/%s.json" % [dir, preset_name]
 
 
 ## 目录里全部预设的名字（不带扩展名），升序。
-static func list() -> Array[String]:
-	return ContentPaths.ids_in(DIR)
+static func list(dir: String = DIR) -> Array[String]:
+	return ContentPaths.ids_in(dir)
+
+
+## 476：去掉制作器的棋盘大小，并把节点挪到贴着左上角 —— 存盘用，返回的是副本。没有棋盘的图原样返回
+static func without_board(graph: MapGraph) -> MapGraph:
+	if graph == null or not graph.layout_meta.has("board"):
+		return graph
+	var out := MapGraph.from_dict(graph.to_dict())
+	out.layout_meta.erase("board")
+	var lo := Vector2i(1 << 20, 1 << 20)
+	for id in out.node_ids():
+		var at := out.get_node(id).layout
+		lo = Vector2i(mini(lo.x, int(at.get("col", 0))), mini(lo.y, int(at.get("row", 0))))
+	for id in out.node_ids():
+		var at := out.get_node(id).layout
+		var n := out.get_node(id)     # 按列的默认档位跟着挪，手改过的不动
+		if n.tier == int(at.get("col", 0)):
+			n.tier -= lo.x
+		if n.erosion_band == int(at.get("col", 0)):
+			n.erosion_band -= lo.x
+		at["col"] = int(at.get("col", 0)) - lo.x
+		at["row"] = int(at.get("row", 0)) - lo.y
+	return out
 
 
 static func save(graph: MapGraph, path: String) -> Error:

@@ -123,7 +123,7 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var thunder_due := ThunderFall.next_due(ctx)
 	if thunder_due >= 0 and (best < 0 or thunder_due < best):
 		best = thunder_due
-	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx)]:     # ELITE-01
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), FoeTrick.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02
 		if elite_due >= 0 and (best < 0 or elite_due < best):
 			best = elite_due
 	for rt in ctx.sides:
@@ -221,6 +221,10 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		BeatClash.resolve_due(ctx)
 	if _both_alive(ctx):
 		OreCarts.resolve_due(ctx)
+	if _both_alive(ctx):
+		FeatherSnatch.resolve_due(ctx)
+	if _both_alive(ctx):
+		FoeTrick.resolve_due(ctx)
 
 	# 弹出所有已到时刻的自发型规则。
 	#

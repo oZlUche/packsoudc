@@ -1,0 +1,40 @@
+{
+  "id": "legion_mine_settle",
+  "display_name": "点清欠货",
+  "display_names": {
+    "en": "Settle the Count"
+  },
+  "faction": "legion",
+  "order": 6,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "legion_mine_haul"
+  ],
+  "stages": [
+    {
+      "goal": "hand_in",
+      "where": "camp",
+      "count": 3,
+      "params": {
+        "ids": [
+          "iron_ore",
+          "rootsilver_ore"
+        ]
+      },
+      "text": "交给军需员三块铁矿石或根银矿",
+      "texts": {
+        "en": "Hand in three pieces of Iron Ore or Rootsilver Ore"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "放秤上。三块，我数着呢。",
+  "quotes": {
+    "en": "On the scale. Three. I'm counting."
+  },
+  "client": "军需员",
+  "clients": {
+    "en": "Quartermaster"
+  }
+}

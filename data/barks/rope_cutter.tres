@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_1lcbi"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_qexts"]
+
+[sub_resource type="Resource" id="Resource_pis0l"]
+script = ExtResource("1_1lcbi")
+key = &"open"
+text = "包背得挺沉啊。"
+texts = {
+"en": "Heavy pack you've got."
+}
+
+[sub_resource type="Resource" id="Resource_v6818"]
+script = ExtResource("1_1lcbi")
+key = &"status"
+text = "手别抖，手别抖……"
+texts = {
+"en": "Steady hands, steady..."
+}
+
+[sub_resource type="Resource" id="Resource_jm74a"]
+script = ExtResource("1_1lcbi")
+key = &"reaction"
+text = "什么动静？"
+texts = {
+"en": "What was that?"
+}
+
+[sub_resource type="Resource" id="Resource_xiyu4"]
+script = ExtResource("1_1lcbi")
+key = &"armor_break"
+text = "甲没了，刀还在。"
+texts = {
+"en": "Armor's gone. Knife isn't."
+}
+
+[sub_resource type="Resource" id="Resource_pnkna"]
+script = ExtResource("1_1lcbi")
+key = &"hp_half"
+text = "山上路滑，你小心点。"
+texts = {
+"en": "Slippery up here. Mind yourself."
+}
+
+[sub_resource type="Resource" id="Resource_yhla6"]
+script = ExtResource("1_1lcbi")
+key = &"hp_low"
+text = "绳子……给我留一根。"
+texts = {
+"en": "Leave me... one rope."
+}
+
+[sub_resource type="Resource" id="Resource_hw27l"]
+script = ExtResource("1_1lcbi")
+key = &"foe_low"
+text = "再割一刀就掉下去了。"
+texts = {
+"en": "One more cut and it all drops."
+}
+
+[sub_resource type="Resource" id="Resource_bmd7c"]
+script = ExtResource("1_1lcbi")
+key = &"win"
+text = "东西归我，路归你。"
+texts = {
+"en": "I keep the goods. You keep the road."
+}
+
+[sub_resource type="Resource" id="Resource_04xdp"]
+script = ExtResource("1_1lcbi")
+key = &"lose"
+text = "该割自己那根的……"
+texts = {
+"en": "Should've cut my own..."
+}
+
+[resource]
+script = ExtResource("2_qexts")
+id = &"rope_cutter"
+lines = Array[ExtResource("1_1lcbi")]([SubResource("Resource_pis0l"), SubResource("Resource_v6818"), SubResource("Resource_jm74a"), SubResource("Resource_xiyu4"), SubResource("Resource_pnkna"), SubResource("Resource_yhla6"), SubResource("Resource_hw27l"), SubResource("Resource_bmd7c"), SubResource("Resource_04xdp")])

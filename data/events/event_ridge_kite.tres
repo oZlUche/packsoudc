@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_lq32o"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_nja3a"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="3_5ax5t"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_bcuwa"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="5_w8myj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_trhxv"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="7_h1bgn"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="8_qciq8"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_kutg6"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_io3y6"]
+
+[sub_resource type="Resource" id="Resource_at420"]
+script = ExtResource("3_5ax5t")
+
+[sub_resource type="Resource" id="Resource_3euhi"]
+script = ExtResource("4_bcuwa")
+item = &"thunder_plume"
+
+[sub_resource type="Resource" id="Resource_701uw"]
+script = ExtResource("5_w8myj")
+pool = &"wrapping_material"
+
+[sub_resource type="Resource" id="Resource_vi7iq"]
+script = ExtResource("6_trhxv")
+text = "风筝的骨架上绑着一根雷纹羽。你连布带绳一起拆了下来：{reward_name}。"
+texts = {
+"en": "A Thunder Plume is tied to the frame. You strip off the cloth and cord as well: {reward_name}."
+}
+
+[sub_resource type="Resource" id="Resource_xl5bd"]
+script = ExtResource("8_qciq8")
+
+[sub_resource type="Resource" id="Resource_r5asj"]
+script = ExtResource("1_lq32o")
+label = "爬过去摘（体力 −{spend_vitality_amount}，{item:thunder_plume} ×{give_item_count}，布材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Climb over and get it (Vitality −{spend_vitality_amount}, {item:thunder_plume} ×{give_item_count}, cloth material ×{give_pool_item_count})"
+}
+requires = Array[ExtResource("7_h1bgn")]([SubResource("Resource_xl5bd")])
+outcomes = Array[ExtResource("2_nja3a")]([SubResource("Resource_at420"), SubResource("Resource_3euhi"), SubResource("Resource_701uw"), SubResource("Resource_vi7iq")])
+
+[sub_resource type="Resource" id="Resource_x60jr"]
+script = ExtResource("9_kutg6")
+
+[sub_resource type="Resource" id="Resource_i3o1e"]
+script = ExtResource("5_w8myj")
+pool = &"wrapping_material"
+
+[sub_resource type="Resource" id="Resource_vd36p"]
+script = ExtResource("6_trhxv")
+text = "扯了半天，风筝散了架。你收起剩下的{reward_name}。"
+texts = {
+"en": "It takes a while, and the kite falls apart. You gather up what is left: {reward_name}."
+}
+
+[sub_resource type="Resource" id="Resource_4k812"]
+script = ExtResource("1_lq32o")
+label = "扯线（倒计时 −{pass_time_actions}，布材料 ×{give_pool_item_count}）"
+labels = {
+"en": "Pull the string (Countdown −{pass_time_actions}, cloth material ×{give_pool_item_count})"
+}
+outcomes = Array[ExtResource("2_nja3a")]([SubResource("Resource_x60jr"), SubResource("Resource_i3o1e"), SubResource("Resource_vd36p")])
+
+[sub_resource type="Resource" id="Resource_dyw2t"]
+script = ExtResource("6_trhxv")
+text = "它往上飞，没有往下落。"
+texts = {
+"en": "It flies up. It does not fall."
+}
+
+[sub_resource type="Resource" id="Resource_ljv7r"]
+script = ExtResource("1_lq32o")
+label = "把线割断，让它走"
+labels = {
+"en": "Cut the string and let it go"
+}
+outcomes = Array[ExtResource("2_nja3a")]([SubResource("Resource_dyw2t")])
+
+[resource]
+script = ExtResource("10_io3y6")
+id = &"event_ridge_kite"
+title = "断线的风筝"
+titles = {
+"en": "The Broken Kite"
+}
+text = "一只风筝卡在崖缝里，线垂下来，还在一下一下地抖。"
+texts = {
+"en": "A kite is wedged in a crack in the cliff. Its string hangs down, still twitching."
+}
+options = Array[ExtResource("1_lq32o")]([SubResource("Resource_r5asj"), SubResource("Resource_4k812"), SubResource("Resource_ljv7r")])

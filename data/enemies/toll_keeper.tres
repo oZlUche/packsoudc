@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_vfo45"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_ginm2"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_w5pyv"]
+
+[sub_resource type="Resource" id="Resource_hjvd3"]
+script = ExtResource("2_ginm2")
+common_tags = Array[StringName]([&"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_w5pyv")
+id = &"toll_keeper"
+display_name = "收路钱的"
+display_names = {
+"en": "Toll Keeper"
+}
+strength = 2
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 3,
+"max_hp": 220
+}
+signature = Array[StringName]([&"toll_ruler"])
+item_tags = Array[StringName]([&"burst", &"food"])
+loadout = SubResource("Resource_hjvd3")

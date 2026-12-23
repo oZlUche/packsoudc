@@ -52,6 +52,9 @@ var trials: Dictionary = {}
 ## FACTION-01：上一局带的专精 {"faction", "pick"}，出征页默认沿用（没带过不写进存档）
 var last_specialty: Dictionary = {}
 
+## FACTION-03：声望福利的状态（[LogisticsDeals]：回营几次、哪一次用掉了拼单、哪一轮改过运输单）。空的不写进存档
+var perks: Dictionary = {}
+
 
 func _init() -> void:
 	Commissions.active = self
@@ -111,7 +114,7 @@ func add_receipt(row: Dictionary) -> void:
 
 
 func is_empty() -> bool:
-	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty()
+	return rep.is_empty() and entries.is_empty() and receipts.is_empty() and clues.is_empty() and grants.is_empty() and not gated and notes.is_empty() and not board_init and arrived.is_empty() and node_news.is_empty() and gifts_claimed.is_empty() and perks.is_empty()
 
 
 ## 存档：字典的键排好序（同一份状态逐字节相同）
@@ -138,6 +141,8 @@ func to_dict() -> Dictionary:
 		out["trials"] = _sorted(trials)
 	if not last_specialty.is_empty():
 		out["last_specialty"] = last_specialty.duplicate()
+	if not perks.is_empty():
+		out["perks"] = _sorted(perks)
 	return out
 
 
@@ -211,5 +216,7 @@ static func from_dict(d: Variant) -> CommissionBook:
 	if src.get("gifts_claimed", null) is Dictionary:     # 389 第七节：老档没有 = 都没领
 		for k in src["gifts_claimed"]:
 			b.gifts_claimed[String(k)] = maxi(0, int(src["gifts_claimed"][k]))
+	if src.get("perks", null) is Dictionary:
+		b.perks = MapGraph.normalize(src["perks"])
 	Commissions.active = b
 	return b

@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_47xm5"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_xhdv5"]
+
+[sub_resource type="Resource" id="Resource_eamdu"]
+script = ExtResource("1_47xm5")
+key = &"open"
+text = "过路钱，按你兜里的算。"
+texts = {
+"en": "Toll's reckoned by what's in your purse."
+}
+
+[sub_resource type="Resource" id="Resource_y3f1j"]
+script = ExtResource("1_47xm5")
+key = &"status"
+text = "动手脚？记你账上。"
+texts = {
+"en": "Playing tricks? That goes on your bill."
+}
+
+[sub_resource type="Resource" id="Resource_g5m1l"]
+script = ExtResource("1_47xm5")
+key = &"status:bleed"
+text = "这血钱，也得你出。"
+texts = {
+"en": "You'll pay for this blood, too."
+}
+
+[sub_resource type="Resource" id="Resource_d38nv"]
+script = ExtResource("1_47xm5")
+key = &"status:chill"
+text = "山上哪天不冷。"
+texts = {
+"en": "When is it ever warm up here?"
+}
+
+[sub_resource type="Resource" id="Resource_a0vo3"]
+script = ExtResource("1_47xm5")
+key = &"reaction"
+text = "这声响，得另算。"
+texts = {
+"en": "That noise costs extra."
+}
+
+[sub_resource type="Resource" id="Resource_53r55"]
+script = ExtResource("1_47xm5")
+key = &"armor_break"
+text = "刚收的钱……白收了。"
+texts = {
+"en": "All that toll... for nothing."
+}
+
+[sub_resource type="Resource" id="Resource_ulfgu"]
+script = ExtResource("1_47xm5")
+key = &"hp_half"
+text = "要不，打个折？"
+texts = {
+"en": "How about a discount?"
+}
+
+[sub_resource type="Resource" id="Resource_lwai3"]
+script = ExtResource("1_47xm5")
+key = &"hp_low"
+text = "不收了，不收了……"
+texts = {
+"en": "No toll, no toll..."
+}
+
+[sub_resource type="Resource" id="Resource_6wl2a"]
+script = ExtResource("1_47xm5")
+key = &"foe_low"
+text = "早交钱，哪有这事。"
+texts = {
+"en": "Should have paid up."
+}
+
+[sub_resource type="Resource" id="Resource_76l2q"]
+script = ExtResource("1_47xm5")
+key = &"win"
+text = "找零就不给了。"
+texts = {
+"en": "No change given."
+}
+
+[sub_resource type="Resource" id="Resource_n4vm0"]
+script = ExtResource("1_47xm5")
+key = &"lose"
+text = "钱……在我左边兜里……"
+texts = {
+"en": "The money's... in my left pocket..."
+}
+
+[resource]
+script = ExtResource("2_xhdv5")
+id = &"toll_keeper"
+lines = Array[ExtResource("1_47xm5")]([SubResource("Resource_eamdu"), SubResource("Resource_y3f1j"), SubResource("Resource_g5m1l"), SubResource("Resource_d38nv"), SubResource("Resource_a0vo3"), SubResource("Resource_53r55"), SubResource("Resource_ulfgu"), SubResource("Resource_lwai3"), SubResource("Resource_6wl2a"), SubResource("Resource_76l2q"), SubResource("Resource_n4vm0")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_na5ok"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_tqq2o"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_btlbt"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_k6sns"]
+
+[resource]
+script = ExtResource("4_k6sns")
+id = &"card_collector_column"
+display_name = "加开一列"
+display_names = {
+"en": "Extra Column"
+}
+tags = Array[StringName]([&"card_collector_column"])

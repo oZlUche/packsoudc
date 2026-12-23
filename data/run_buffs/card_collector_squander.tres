@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_6oorj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_d30ki"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_b2xx6"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_164gh"]
+
+[resource]
+script = ExtResource("4_164gh")
+id = &"card_collector_squander"
+display_name = "千金散尽"
+display_names = {
+"en": "Easy Come, Easy Go"
+}
+tags = Array[StringName]([&"card_collector_squander"])

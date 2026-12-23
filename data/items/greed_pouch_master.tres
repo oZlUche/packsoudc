@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ealvj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_abt4c"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_h7yua"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_4kyea"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_qk403"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_vwelu"]
+
+[sub_resource type="Resource" id="Resource_asbfs"]
+script = ExtResource("6_vwelu")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("5_qk403")
+id = &"greed_pouch_master"
+display_name = "满贯贪婪之囊"
+display_names = {
+"en": "Brimming Greedy Pouch"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_asbfs")
+rarity = 4
+material = "leather"
+is_bag = true
+pack = {
+"armor": 4,
+"cap": 16,
+"kind": "greed",
+"per": 30
+}
