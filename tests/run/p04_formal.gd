@@ -4,6 +4,18 @@ extends RefCounted
 
 const FlowSupport := preload("res://tests/run/flow_support.gd")
 const GAME := "res://ui/game/game.tscn"
+## 固定种子的路线定下之后才进随机池的道具：当作还没解锁，免得每加一件新道具，搜索就整条错位、固定路线搜不到原来那件。
+## 以后有新道具进普通搜索池、固定路线因此翻不出东西，就把它的编号加在这里（新道具自己的来源由各自的套件测）
+const LATER: Array[StringName] = [&"insulated_sleeve_2", &"insulated_sleeve_3", &"insulated_sleeve_4", &"seal_scale_2", &"seal_scale_3", &"seal_scale_4",
+	&"slip_strap", &"slip_strap_padded", &"slip_strap_twin", &"winding_arm", &"cargo_rack", &"cargo_rack_braced", &"cargo_rack_master", &"return_pack"]
+
+
+static func hold_later(items: ItemDatabase) -> void:
+	var ids := LATER.duplicate()
+	for id in items.ids(true):
+		if items.is_locked(id) and not ids.has(id):
+			ids.append(id)
+	items.set_locked(ids)
 
 
 ## 开一个真游戏场景（新档，存档放在 [param prefix] 名下）。走出征页的「跳过剩余教程」（[method GameFlow.skip_remaining_tutorials]）：
@@ -78,7 +90,9 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	var keep_flag := ch.build_sample
 	if build_sample >= 0:
 		ch.build_sample = build_sample == 1
+	hold_later(flow.items)
 	var went := FlowSupport.depart(setup)
+	hold_later(flow.items)
 	ch.build_sample = keep_flag
 	if not went or flow.run == null:
 		return null
