@@ -71,7 +71,7 @@ static func _has_def(events: NodeEvents, id: StringName) -> String:
 	return "missing"
 
 
-## 这一刻的指纹：挂起内容、选项、点、种子、点状态与行动点
+## 这一刻的指纹：挂起内容、选项、点、种子、点状态与行动钟
 static func stamp(events: NodeEvents, i: int) -> String:
 	var node := events.pending_node()
 	if node == null:
@@ -161,7 +161,7 @@ static func _bag(run_events: NodeEvents) -> Dictionary:
 		"clock": run_events.travel.clock.total if run_events.travel != null and run_events.travel.clock != null else 0}
 
 
-## 原 choose 走一次，前后量：挂起内容、event_pending / option_chosen 各几次、点用过没有、钱物与行动点变化。
+## 原 choose 走一次，前后量：挂起内容、event_pending / option_chosen 各几次、点用过没有、钱物与行动钟变化。
 ## [param ticket] 非空时先对指纹；[param cfg] 关 / 非布尔：直接原 choose
 static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod309Config = null) -> Dictionary:
 	var cw := cfg.why() if cfg != null else ""
@@ -192,7 +192,7 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod309C
 		if ok:
 			diff.append("禁选却选上了")
 		if b1 != b0:
-			diff.append("禁选却动了钱物或行动点")
+			diff.append("禁选却动了钱物或行动钟")
 		r["why"] = "locked"
 		return r
 	if chosen.size() != 1:
@@ -204,9 +204,9 @@ static func choose(events: NodeEvents, i: int, ticket: String = "", cfg: Mod309C
 			r["why"] = "hunter"     # 等待步里猎手追上来：选项挂起，之后 resume_held_option 接
 		else:
 			if got != want:
-				diff.append("挂起 %s ≠ 明细 %s" % [JSON.stringify(got), JSON.stringify(want)])
+				diff.append("挂起 %s != 明细 %s" % [JSON.stringify(got), JSON.stringify(want)])
 			if shown != [String(want["event"])]:
-				diff.append("event_pending %s ≠ [%s]" % [str(shown), String(want["event"])])
+				diff.append("event_pending %s != [%s]" % [str(shown), String(want["event"])])
 			if node != null and node.is_visited():
 				diff.append("接了下一事件，点却标了用过")
 	else:
