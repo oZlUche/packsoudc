@@ -1079,7 +1079,7 @@ func caravan_label(n: MapNode) -> String:
 	if caravan_clock == null or not n.content.has("caravan_until") or not CaravanStop.ordinary(n):
 		return ""
 	var left := CaravanStop.time_left(n, caravan_clock)
-	return UiText.pick({"zh":"商队 · 剩 %d 行动点", "en":"Caravan · %d AP left"}) % left if left > 0 else ""
+	return UiText.pick({"zh":"商队 · 剩 %d 步", "en":"Caravan · %d steps left"}) % left if left > 0 else ""
 
 
 func eve_label(n: MapNode) -> String:
@@ -1089,7 +1089,7 @@ func eve_label(n: MapNode) -> String:
 	var names: Dictionary = DisasterEve.MATERIALS.get(n.content.eve.get("item"), {})
 	if names.is_empty():
 		return ""
-	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 行动点", "en":"Disaster Eve · Win %s · %d AP left"}) % [UiText.pick(names), left]
+	return UiText.pick({"zh":"灾变前夜 · 胜取%s · 剩 %d 步", "en":"Disaster Eve · Win %s · %d steps left"}) % [UiText.pick(names), left]
 ## P06-4 r2：调查 = 以偏开的一点为圆心画一片淡圈（落点在圈里、不在圆心）；结案 = 落点一圈加纸签
 func _draw_parcel_clue(pos: Dictionary, grow: Dictionary) -> void:
 	var nid := int(parcel_clue.get("node", -1))

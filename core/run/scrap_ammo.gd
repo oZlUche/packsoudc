@@ -5,16 +5,7 @@ const Rules = preload("res://core/run/role_rules.gd")
 
 
 static func accepts(def: ItemDef) -> bool:
-	if def == null:
-		return false
-	if def.stackable or def.is_unique() or def.is_ticket() or def.is_commission():
-		return false
-	if not def.has_tag(&"material") or def.has_tag(&"component"):
-		return false
-	for tag in [&"food", &"ingredient", &"protected", &"temporary", &"non_consumable", &"unconsumable"]:
-		if def.has_tag(tag):
-			return false
-	return true
+	return LauncherAmmo.accepts(def)
 
 
 static func compile(run: RunState, spec: CombatantSpec) -> void:

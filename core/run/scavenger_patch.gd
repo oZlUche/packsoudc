@@ -1,6 +1,7 @@
 extends RefCounted
 
-const PATCH_KEY := 'scav_patch_cells'
+const PatchedBag = preload("res://core/inventory/patched_bag.gd")
+const PATCH_KEY := PatchedBag.PATCH_KEY
 const MATERIAL_IDS: Array[StringName] = [StringName('linen_bolt'), StringName('wool_cloth'), StringName('tanned_leather')]
 const ScavengerBundle = preload('res://core/run/scavenger_bundle.gd')
 
@@ -66,29 +67,7 @@ static func commit(board: GridInventory, bag: ItemInstance, cell: Vector2i, mate
 
 
 static func restore(bag: ItemInstance) -> void:
-	if bag == null or bag.def == null or bag.def.shape == null:
-		return
-	if not bag.state.has(PATCH_KEY):
-		return
-	var patch_variant: Variant = bag.state.get(PATCH_KEY, [])
-	if not (patch_variant is Array):
-		return
-	var patch: Array = patch_variant as Array
-	var cells: Array[Vector2i] = bag.def.shape.cells.duplicate()
-	for raw_variant in patch:
-		if not (raw_variant is Array):
-			continue
-		var raw: Array = raw_variant as Array
-		if raw.size() < 2:
-			continue
-		var v: Vector2i = Vector2i(int(raw[0]), int(raw[1]))
-		if not cells.has(v):
-			cells.append(v)
-	var new_shape: ItemShape = ItemShape.new()
-	new_shape.cells = cells
-	var new_def: ItemDef = bag.def.duplicate(true) as ItemDef
-	new_def.shape = new_shape
-	bag.def = new_def
+	PatchedBag.restore(bag)
 
 
 static func clear_bag(bag: ItemInstance) -> void:

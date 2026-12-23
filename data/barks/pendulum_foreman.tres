@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_7ihth"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_uiwki"]
+
+[sub_resource type="Resource" id="Resource_k02vx"]
+script = ExtResource("1_7ihth")
+key = &"open"
+text = "嗤——咔。嗒——呼。"
+texts = {
+"en": "Hiss, clack. Tock, swish."
+}
+
+[sub_resource type="Resource" id="Resource_e1aey"]
+script = ExtResource("1_7ihth")
+key = &"status"
+text = "咔……嗤。阀门卡了。"
+texts = {
+"en": "Clack... hiss. Valve stuck."
+}
+
+[sub_resource type="Resource" id="Resource_1xgcp"]
+script = ExtResource("1_7ihth")
+key = &"reaction"
+text = "嗤嗤嗤！蒸汽乱喷！"
+texts = {
+"en": "Hiss-hiss-hiss! Steam bursting!"
+}
+
+[sub_resource type="Resource" id="Resource_1v2fr"]
+script = ExtResource("1_7ihth")
+key = &"armor_break"
+text = "哐。铜板脱落。"
+texts = {
+"en": "Clang. Plating off."
+}
+
+[sub_resource type="Resource" id="Resource_e2cbc"]
+script = ExtResource("1_7ihth")
+key = &"hp_half"
+text = "咔——嗒。摆杆歪了。"
+texts = {
+"en": "Clack, tock. Rod bent."
+}
+
+[sub_resource type="Resource" id="Resource_30k37"]
+script = ExtResource("1_7ihth")
+key = &"hp_low"
+text = "嗤……………咔。"
+texts = {
+"en": "Hiss......... clack."
+}
+
+[sub_resource type="Resource" id="Resource_afvwm"]
+script = ExtResource("1_7ihth")
+key = &"foe_low"
+text = "咔！嗤！咔！嗤！"
+texts = {
+"en": "Clack! Hiss! Clack! Hiss!"
+}
+
+[sub_resource type="Resource" id="Resource_hxeo6"]
+script = ExtResource("1_7ihth")
+key = &"win"
+text = "嗤……摆锤回位。"
+texts = {
+"en": "Hiss... pendulum reset."
+}
+
+[sub_resource type="Resource" id="Resource_csqp0"]
+script = ExtResource("1_7ihth")
+key = &"lose"
+text = "嗤…………哐。"
+texts = {
+"en": "Hiss...... clang."
+}
+
+[resource]
+script = ExtResource("2_uiwki")
+id = &"pendulum_foreman"
+lines = Array[ExtResource("1_7ihth")]([SubResource("Resource_k02vx"), SubResource("Resource_e1aey"), SubResource("Resource_1xgcp"), SubResource("Resource_1v2fr"), SubResource("Resource_e2cbc"), SubResource("Resource_30k37"), SubResource("Resource_afvwm"), SubResource("Resource_hxeo6"), SubResource("Resource_csqp0")])

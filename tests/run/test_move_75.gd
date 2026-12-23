@@ -1,6 +1,6 @@
 extends RefCounted
 
-const GearExpand = preload("res://core/run/gear_expand.gd")
+const GearExpand = preload("res://core/inventory/gear_expand.gd")
 const BagGeometry = preload("res://core/inventory/bag_geometry.gd")
 
 static func run_card(t: TestCase) -> void:

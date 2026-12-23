@@ -23,10 +23,15 @@ static func _has(report: ImportReport, path: String) -> bool:
 	return report.errors.any(func(e: Dictionary) -> bool: return String(e.get("path", "")) == path)
 
 
+static func own_warned(report: ImportReport) -> bool:
+	return report.warnings.any(func(w: Dictionary) -> bool: return String(w.get("path", "")) == "starting_bags")
+
+
 static func run_import(t: TestCase) -> void:
 	t.begin("自备行装 · 导入校验")
 	var bare := _import({"id": "bare_hand", "display_name": "空手"})
-	t.check(_has(bare, "starting_bags"), "【构造】没包没配发也没写自备：照旧报错")
+	t.check(bare.ok() and bare.warnings.any(func(w: Dictionary) -> bool: return String(w.get("path", "")) == "starting_bags"), "【构造】没包没配发也没写自备：放行但提醒（main #3019）")
+	t.check(not own_warned(_import({"id": "own_hand", "display_name": "自备", "own_gear": true})), "【构造】写明自备：不提醒")
 	var own := _import({"id": "own_hand", "display_name": "自备", "own_gear": true})
 	t.check(own.ok(), "【构造】写明自备：放行")
 	var both := _import({"id": "both_hand", "display_name": "两头", "own_gear": true, "starting_bags": ["bag_leather"]})
