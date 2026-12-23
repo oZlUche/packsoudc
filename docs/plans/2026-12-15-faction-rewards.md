@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [NOTE-01](../collaboration/推进/发布/2026-12-23-内容第三批.md#note-01) | 第三节左列，已登场六方各一条 | fix-02 | `collab/note-01-r1` | 已入 main #3051 |
 > | [FACTION-01](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-01) | 随队工匠、勘探员、随行救护，以及专精入口 | fix-06 | `collab/faction-01-r1` | 已指定，待开工 |
-> | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已指定，待开工 |
+> | [FACTION-02](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-02) | 采种人、标本研究、巡礼 | claude-1 | `collab/faction-02-r1` | 已接手，开工（12-23 20:45 UTC） |
 > | [FACTION-03](../collaboration/推进/发布/2026-12-23-内容第十四批.md#faction-03) | 后勤部队、垦户社的 50、75、100 | fix-02 | `collab/faction-03-r1` | 已指定，待开工 |
 >
 > 未接：第一节里其余四方的 50 以上节点、猎盟和使团，第二节的回礼表，第三节右列。
