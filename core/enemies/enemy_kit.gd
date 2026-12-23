@@ -168,8 +168,11 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		spec.clock_vent_valves = ClockVent.valid_valve_uids(spec)
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
+	spec.trick = def.trick     # HUNTER-02
 	if def.id == ThunderFall.BOSS:
 		spec.thunder_damage = ThunderFall.damage_of(spec)
+	elif def.id == FeatherSnatch.BOSS:     # RIDGE-BOSS-02
+		spec.snatcher = true
 	elif def.id == BeatClash.ENEMY:     # ELITE-01
 		spec.beat = true
 	elif def.id == OreCarts.ENEMY:
@@ -177,6 +180,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	elif def.id == MimicWeapon.ENEMY:
 		spec.mimic = true
 		spec.mimic_of = MimicWeapon.learned_in(content, items)
+	elif def.id == TollKeeper.ENEMY:     # ELITE-02
+		spec.toll = int(content.get(TollKeeper.KEY, 0))
 	return spec
 
 
@@ -200,7 +205,8 @@ static func apply_traits(spec: CombatantSpec, def: EnemyDef) -> void:
 		var buff := reinforce_buff({"buff": String(id)})
 		if buff != null:
 			spec.set_rules.append_array(buff.rules)
-			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], buff.summary()))
+			var told := BrazierFire.note(buff)     # ELITE-02：几条规则合起来才是一件事
+			spec.passives.append(PassiveNote.make(buff.id, Names.of(buff), 1, [], told if told != "" else buff.summary()))
 
 
 static func apply_reinforce(spec: CombatantSpec, content: Dictionary) -> void:

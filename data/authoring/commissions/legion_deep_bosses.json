@@ -1,0 +1,43 @@
+{
+  "id": "legion_deep_bosses",
+  "display_name": "三张图，三颗头",
+  "display_names": {
+    "en": "Three Maps, Three Heads"
+  },
+  "faction": "legion",
+  "order": 7,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "legion_permit"
+  ],
+  "chapters": [
+    "thunder_ridge",
+    "sunken_mine",
+    "frozen_ford"
+  ],
+  "stages": [
+    {
+      "goal": "defeat_enemies",
+      "where": "carry",
+      "count": 3,
+      "params": {
+        "kind": "core",
+        "per": "chapter"
+      },
+      "text": "在雷鸣山径、沉根矿井、冰封渡口各击败一次核心首领，先后不限",
+      "texts": {
+        "en": "Defeat a core boss in Thunder Ridge, the Sunken Mine and the Frozen Ford, in any order"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "路是清出来了，走不走得通，看那三个还站不站着。",
+  "quotes": {
+    "en": "The road is cleared. Whether it's any use depends on whether those three are still standing."
+  },
+  "client": "巡路队长",
+  "clients": {
+    "en": "Patrol captain"
+  }
+}

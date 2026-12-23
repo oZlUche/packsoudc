@@ -31,7 +31,7 @@ static func apply(run: RunState) -> Dictionary:
 	var pool: Array[ItemInstance] = []
 	for raw in run.board.items():
 		var inst := raw as ItemInstance
-		if inst != null and not inst.is_staked() and _ok(inst.def) and inst.def.rarity < LEGENDARY and not run.board.is_locked(inst.uid):
+		if inst != null and not inst.is_staked() and not FoldedGoods.held(inst) and _ok(inst.def) and inst.def.rarity < LEGENDARY and not run.board.is_locked(inst.uid):
 			pool.append(inst)
 	if pool.is_empty():
 		return {}

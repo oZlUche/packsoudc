@@ -1,0 +1,13 @@
+{
+  "id": "smith_ram_horn_bow",
+  "output": "ram_horn_bow",
+  "inputs": {
+    "ram_horn": 1,
+    "seasoned_timber": 1
+  },
+  "funds": 60,
+  "group": "bow",
+  "needs_brought": [
+    "ram_horn"
+  ]
+}

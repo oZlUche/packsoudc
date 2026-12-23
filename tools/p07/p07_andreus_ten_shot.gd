@@ -16,6 +16,7 @@ const PREFIX := "p07_andreus_ten_shot"
 var out := ""
 var lang := "zh"
 var a2 := false
+var know := false     # ANDREUS-02：另持眼力与识货（第三个参数 know）
 var tier := "medium"
 var _f := 0
 var _g: Node
@@ -29,7 +30,9 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0: out = args[0]
 	if args.size() > 1: lang = args[1]
-	if args.size() > 2: a2 = args[2] == "a2"
+	if args.size() > 2:
+		a2 = args[2] in ["a2", "know"]
+		know = args[2] == "know"
 	DirAccess.make_dir_recursive_absolute(out)
 	DisplayServer.window_set_size(Vector2i(1600, 1000))
 	GameDirector.fades_allowed = false
@@ -70,6 +73,8 @@ func _process(_d: float) -> bool:
 		tough.base_stats["max_hp"] = 10000.0
 		_run.player_baseline = tough
 		TT._hold(_run, ["01P4", "01S3", "01S5", "01P1", "01P3", "01S4", "01S1"] if a2 else ["01P4", "01S3", "01S5"])
+		if know:
+			TT._hold(_run, ["01P4", "01P5", "01P6", "01S3", "01S5"])
 		var tri := TT._triple(_run)
 		_tgt = tri[2]
 		P07AndreusTen._foe_for(_run, _tgt)["marks"] = [(tri[1] as MapNode).id]     # 构造：一处暗记

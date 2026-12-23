@@ -204,44 +204,11 @@ static func run_economy(t: TestCase) -> void:
 
 static func frame_carry_back(t: TestCase, root: Window) -> void:
 	t.begin("MAP05-E · 正式流程：渡口局里 → 四种材料撤离带回仓库 → 铁匠铺打出手炉 → 回营地随机池收回")
-	Support.cleanup(PREFIX)
-	var p := Support.paths(PREFIX)
-	var game = load(GAME).instantiate()
-	game.save_path = p["run"]
-	game.meta_path = p["meta"]
-	game.settings_path = p["settings"]
-	root.add_child(game)
+	var game = open_ford(t, root, PREFIX)
+	if game == null:
+		return
 	var flow: GameFlow = game.flow
-	Support.pass_tutorials(flow)
-	for ch in flow.chapters:
-		if ch.grants_unlock != &"":
-			flow.meta.grant_unlock(ch.grants_unlock)
-		if ch.requires_unlock != &"":
-			flow.meta.grant_unlock(ch.requires_unlock)
-	flow.meta.grant_unlock(StringName("main:" + String(FORD)))
-	flow.new_run()
-	var setup = game.base()
-	setup.choose_character(0)
-	var picked := false
-	for i in setup._chapters.size():
-		if setup._chapters[i].id == FORD:
-			setup.choose_chapter(i)
-			picked = true
-			break
-	t.check(picked, "能选冰封渡口")
-	if not picked:
-		_close(game)
-		return
-	flow.next_run_seed = 5
-	setup.show_page(2)
-	if setup.needs_spawn():
-		setup.pick_spawn(setup._preview.entry_ids()[0])
-	t.check(Support.depart(setup), "出发")
 	var run: RunState = flow.run
-	if run == null:
-		_close(game)
-		return
-	Support.skip_opening_pick(game.base(), run)
 	for id in LOCAL:
 		t.check(flow.items.ids().has(id), "局里 %s 在随机来源里" % id)
 	for id in [ANTLER, SHARD, WARMER]:
@@ -267,6 +234,49 @@ static func frame_carry_back(t: TestCase, root: Window) -> void:
 
 
 ## ---- 帮手 ----
+
+## 从主菜单走正式流程，出发进冰封渡口；中途不成返回 null（已收好）
+static func open_ford(t: TestCase, root: Window, prefix: String) -> Node:
+	Support.cleanup(prefix)
+	var p := Support.paths(prefix)
+	var game = load(GAME).instantiate()
+	game.save_path = p["run"]
+	game.meta_path = p["meta"]
+	game.settings_path = p["settings"]
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	Support.pass_tutorials(flow)
+	for ch in flow.chapters:
+		if ch.grants_unlock != &"":
+			flow.meta.grant_unlock(ch.grants_unlock)
+		if ch.requires_unlock != &"":
+			flow.meta.grant_unlock(ch.requires_unlock)
+	flow.meta.grant_unlock(StringName("main:" + String(FORD)))
+	flow.new_run()
+	var setup = game.base()
+	setup.choose_character(0)
+	var picked := false
+	for i in setup._chapters.size():
+		if setup._chapters[i].id == FORD:
+			setup.choose_chapter(i)
+			picked = true
+			break
+	t.check(picked, "能选冰封渡口")
+	if not picked:
+		_close(game, prefix)
+		return null
+	flow.next_run_seed = 5
+	setup.show_page(2)
+	if setup.needs_spawn():
+		setup.pick_spawn(setup._preview.entry_ids()[0])
+	t.check(Support.depart(setup), "出发")
+	var run: RunState = flow.run
+	if run == null:
+		_close(game, prefix)
+		return null
+	Support.skip_opening_pick(game.base(), run)
+	return game
+
 
 ## 棋盘上两格见方、都能放东西又都空着的地方（返回左上那格）；没有返回 (-1, -1)
 static func _stack_spot(board: GridInventory) -> Vector2i:
@@ -321,7 +331,7 @@ static func _count(m: MetaState, id: StringName) -> int:
 	return m.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == id).size()
 
 
-static func _close(game) -> void:
+static func _close(game, prefix: String = PREFIX) -> void:
 	game.flow.to_main_menu()
 	game.queue_free()
-	Support.cleanup(PREFIX)
+	Support.cleanup(prefix)

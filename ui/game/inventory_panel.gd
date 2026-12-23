@@ -226,16 +226,18 @@ func _build() -> void:
 		exhibit_line.name = "ExhibitLine"
 		exhibit_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		exhibit_line.custom_minimum_size.x = board_view.get_combined_minimum_size().x
-		var under := Control.new()     # 棋盘的框比棋盘低出一截，读数让开它
-		under.custom_minimum_size.y = STRIP_GAP - 16.0
-		under.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		left.add_child(under)
-		left.add_child(exhibit_line)
+		exhibit_box = VBoxContainer.new()
+		exhibit_box.name = "ExhibitBox"
+		left.add_child(exhibit_box)
+		exhibit_box.add_child(exhibit_line)
 		combo_list = UiTheme.label(Label.new(), 12, UiPalette.DIM)
 		combo_list.name = "ComboList"
 		combo_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		combo_list.custom_minimum_size.x = exhibit_line.custom_minimum_size.x
-		left.add_child(combo_list)
+		exhibit_box.add_child(combo_list)
+		case_bar = CaseSizeBar.new()
+		exhibit_box.add_child(case_bar)
+		case_bar.setup(_run, board_view, func() -> bool: return ground_exit_notice == "")
 		var exhibit_lv := LevelModule.of(_run)
 		if exhibit_lv != null:
 			exhibit_lv.picked.connect(func(_id): _exhibit_refresh())
@@ -300,8 +302,9 @@ func _build() -> void:
 		guard_note.tip = tip
 	board_view.item_double_clicked.connect(quick_move)
 	var field := FieldBagModule.of(_run)
-	if field != null and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
-		board_view.bag_marks = field.ready_uids
+	var packs := PackBagModule.of(_run)
+	if (field != null or packs != null) and ground_exit_notice == "":     # BAG-FIELD-01：战前屏不办路上的事
+		board_view.bag_marks = _bag_marks
 		board_view.bag_mark_pressed.connect(tip.pin_actions)
 	board_view.actions_for = board_actions     # 230：右键 = 钉住悬浮窗（信物奉为主信仰改成按钮）
 	_guard_ground_exit()
@@ -415,6 +418,8 @@ func _honor_note(inst: ItemInstance, from: ItemContainer, target: GridInventory,
 
 ## 249：给拖拽层挂上「棋盘上的不许去地上」那一道门（包在这一屏原有的过滤器外面），松手被拦时说那一句
 func _guard_ground_exit() -> void:
+	if case_bar != null:
+		case_bar.refresh()
 	if _drag == null or _run == null or ground_exit_notice == "" or _exit_guarded:
 		return
 	_exit_guarded = true
@@ -436,6 +441,16 @@ func detach_strip() -> StatsStrip:
 		_strip_box.queue_free()
 		_strip_box = null
 	return strip
+
+
+## COLLECTOR-07：背包窗把展柜那几行摘走自己摆，[param width] 宽。不是收藏家返回 null
+func detach_exhibit(width: float) -> VBoxContainer:
+	if exhibit_box == null:
+		return null
+	exhibit_box.get_parent().remove_child(exhibit_box)
+	for c in [exhibit_line, combo_list, case_bar]:
+		(c as Control).custom_minimum_size.x = width
+	return exhibit_box
 
 
 ## 128：接上导演那一层地（画的是这一局的 storage 才接）：地上的东西能拿起来拖、双击进棋盘；面板占的地方登记上，地上的东西不压着面板
@@ -521,18 +536,40 @@ func board_actions(uid: int) -> Array:
 	return out
 
 
-## BAG-FIELD-01：四只路上办事的背包 —— 办得了就一个选择一颗按钮；办不了一颗灰的，写差什么
+## 有事可办的包（BAG-FIELD-01、BAG-PACK-02）：右上角亮记号
+func _bag_marks() -> Array:
+	var out: Array = []
+	for m in [FieldBagModule.of(_run), PackBagModule.of(_run)]:
+		if m != null:
+			out.append_array(m.ready_uids())
+	return out
+
+
+## BAG-FIELD-01、BAG-PACK-02：有用途的背包 —— 办得了就一个选择一颗按钮；办不了一颗灰的，写差什么。折着的材料一颗「展开」
 func field_actions(inst: ItemInstance) -> Array:
 	var out: Array = []
-	var field := FieldBagModule.of(_run)
-	if field == null or field.paused or ground_exit_notice != "" or FieldBags.kind_of(inst.def) == "":
+	if ground_exit_notice != "":
 		return out
-	for c in field.choices(inst):
+	var packs := PackBagModule.of(_run)
+	var owner_: RunModule = FieldBagModule.of(_run)
+	if FoldedGoods.held(inst) and packs != null and not packs.paused:
+		var act := ItemActions.make(&"unfold", UiText.t("pack.unfold"), func():
+			packs.unfold(inst)
+			board_view.queue_redraw())
+		var no := packs.unfold_why(inst)
+		return [act if no == "" else ItemActions.disable(act, UiText.t(no))]
+	if PackBags.kind_of(inst.def) != "":
+		owner_ = packs
+	elif FieldBags.kind_of(inst.def) == "":
+		return out
+	if owner_ == null or owner_.paused or PackBags.kind_of(inst.def) == PackBags.JOURNAL:     # 日志袋只给看，没有按钮
+		return out
+	for c: Dictionary in owner_.choices(inst):
 		out.append(ItemActions.make(StringName("field_bag_%d" % out.size()), String(c["label"]), func():
 			(c["run"] as Callable).call()
 			board_view.queue_redraw()))
 	if out.is_empty():
-		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), field.tip_line(inst)))
+		out.append(ItemActions.disable(ItemActions.make(&"field_bag", UiText.t("field.act"), Callable()), owner_.tip_line(inst)))
 	return out
 
 
@@ -891,6 +928,12 @@ var vault_value := -1:
 	set(v):
 		vault_value = v
 		_exhibit_refresh()
+## 估值、组合、展柜大小这几行。背包窗把它摘到右栏（[method detach_exhibit]），八行的棋盘下面放不下
+var exhibit_box: VBoxContainer
+const CaseSizeBar := preload("res://ui/game/case_size_bar.gd")
+## COLLECTOR-07 调展示柜大小的那一条
+var case_bar: CaseSizeBar
+const Curation := preload("res://core/run/roles/collector_curation.gd")
 
 
 func _exhibit_refresh() -> void:
@@ -907,7 +950,12 @@ func _exhibit_refresh() -> void:
 		var total := int(Exhibit.close_out(_run.board, 0)["total"])
 		var kept := MetaState.CollectorVault.preview(vault_value, total)
 		text += "\n" + UiText.t("vault.stock") % [total, int(kept["chances"]), int(kept["left"])]
+	var w := Curation.case_weight(_run, _run.buff_context().weight_pct)
+	if w.x != w.y:     # COLLECTOR-07【轻装布展】
+		text += " · " + UiText.pick({"zh": "展品负重 %d → %d", "en": "Exhibit weight %d → %d"}) % [w.x, w.y]
 	exhibit_line.text = text
+	if case_bar != null:
+		case_bar.refresh()
 	if combo_list != null:
 		combo_list.text = combo_text(_run)
 		combo_list.visible = combo_list.text != ""

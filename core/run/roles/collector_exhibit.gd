@@ -24,11 +24,22 @@ const RECIPES := [
 	{"id": "crafted", "need": {&"crafted": 3}, "gold": 15, "xp": 0},
 	{"id": "material", "need": {&"material": 2}, "gold": 0, "xp": 15},
 	{"id": "weapon", "need": {&"weapon": 2}, "gold": 10, "xp": 10},
+	# COLLECTOR-07：后五条要牌。card / at = 哪张牌选到第几级才开（【策展手册】三级、【巡回展览】两级）
+	{"id": "armory", "need": {&"weapon": 1, &"shield": 1}, "gold": 20, "xp": 0, "card": "handbook", "at": 1},
+	{"id": "workshop", "need": {&"component": 2, &"crafted": 1}, "gold": 15, "xp": 15, "card": "handbook", "at": 2},
+	{"id": "nature", "need": {&"nature": 3}, "gold": 0, "xp": 30, "card": "handbook", "at": 3},
+	{"id": "voyage", "need": {&"supply": 1, &"material": 2}, "gold": 20, "xp": 0, "card": "tour", "at": 1},
+	{"id": "quarry", "need": {&"beast_part": 2}, "gold": 15, "xp": 10, "card": "tour", "at": 2},
 ]
 const RECIPE_NAMES := {
 	"crafted": {"zh": "工艺展", "en": "Craft Show"},
 	"material": {"zh": "原料展", "en": "Raw Goods Show"},
 	"weapon": {"zh": "兵器展", "en": "Arms Show"},
+	"armory": {"zh": "武备展", "en": "Armory Show"},
+	"workshop": {"zh": "百工展", "en": "Workshop Show"},
+	"nature": {"zh": "自然展", "en": "Nature Show"},
+	"voyage": {"zh": "远行展", "en": "Voyage Show"},
+	"quarry": {"zh": "猎获展", "en": "Quarry Show"},
 }
 
 
@@ -40,7 +51,7 @@ static func is_collector(run: RunState) -> bool:
 static func eligible(inst: ItemInstance) -> bool:
 	if inst == null or inst.def == null or inst.def.is_bag:
 		return false
-	return not inst.is_pinned() and not inst.state.has("role_loan") and not inst.def.is_commission() and not inst.def.is_bullion()
+	return not inst.is_pinned() and not inst.is_issued() and not inst.state.has("role_loan") and not inst.def.is_commission() and not inst.def.is_bullion()
 
 
 ## 柜内展品（碰到展示柜的、能计价的），uid 升序
@@ -94,8 +105,9 @@ static func show_bonus(run: RunState) -> Dictionary:
 
 
 ## 估一次柜子：{"value": V, "uids": [...], "combos": [配方 id], "gold_pct", "xp_pct", "gold_extra"}。
-## `gold_extra` = 每件价值 × 名下巡展牌的百分点，合计（[param bonus] 见 [method show_bonus]）
-static func appraise(board: GridInventory, bonus: Dictionary = {}) -> Dictionary:
+## `gold_extra` = 每件价值 × 名下巡展牌的百分点，合计（[param bonus] 见 [method show_bonus]）。
+## 要牌的组合按 [param run] 手上的牌开；不给 run 只算基础三条
+static func appraise(board: GridInventory, bonus: Dictionary = {}, run: RunState = null) -> Dictionary:
 	var value := 0
 	var gold_extra := 0
 	var uids: Array = []
@@ -113,7 +125,7 @@ static func appraise(board: GridInventory, bonus: Dictionary = {}) -> Dictionary
 	var gold_pct := 0
 	var xp_pct := 0
 	for r in RECIPES:
-		var ok := true
+		var ok := recipe_open(r, run)
 		for tag in r.need:
 			if int(counts.get(tag, 0)) < int(r.need[tag]):
 				ok = false
@@ -123,6 +135,12 @@ static func appraise(board: GridInventory, bonus: Dictionary = {}) -> Dictionary
 			gold_pct += int(r.gold)
 			xp_pct += int(r.xp)
 	return {"value": value, "uids": uids, "combos": combos, "gold_pct": gold_pct, "xp_pct": xp_pct, "gold_extra": gold_extra}
+
+
+static func recipe_open(recipe: Dictionary, run: RunState) -> bool:
+	if not recipe.has("card"):
+		return true
+	return run != null and preload("res://core/run/role_rules.gd").rank(run, String(recipe["card"])) >= int(recipe["at"])
 
 
 ## 余数（金、经验）
@@ -144,7 +162,7 @@ static func step(appraisal: Dictionary, gold_rem: int, xp_rem: int, halve: int =
 static func preview(run: RunState) -> Dictionary:
 	if not is_collector(run):
 		return {}
-	var a := appraise(run.board, show_bonus(run))
+	var a := appraise(run.board, show_bonus(run), run)
 	var st := state_of(run)
 	var s := step(a, int(st.get("gold_rem", 0)), int(st.get("xp_rem", 0)))
 	a["gold"] = s.gold
@@ -156,7 +174,7 @@ static func preview(run: RunState) -> Dictionary:
 static func lock(run: RunState) -> void:
 	if not is_collector(run):
 		return
-	var a := appraise(run.board, show_bonus(run))
+	var a := appraise(run.board, show_bonus(run), run)
 	run.exhibit["locked"] = {"value": a.value, "gold_pct": a.gold_pct, "xp_pct": a.xp_pct, "gold_extra": a.gold_extra}
 
 
@@ -212,7 +230,7 @@ static func arrive(run: RunState, intent: MoveIntent) -> Dictionary:
 		return {}
 	var locked: Dictionary = run.exhibit.get("locked", {})
 	run.exhibit.erase("locked")
-	var got := forecast(run, stops_of(intent), locked if not locked.is_empty() else appraise(run.board, show_bonus(run)))
+	var got := forecast(run, stops_of(intent), locked if not locked.is_empty() else appraise(run.board, show_bonus(run), run))
 	var gold := int(got["gold"])
 	var xp := int(got["xp"])
 	run.exhibit["gold_rem"] = got["gold_rem"]

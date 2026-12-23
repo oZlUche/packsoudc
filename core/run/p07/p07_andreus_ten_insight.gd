@@ -9,16 +9,19 @@ const C := preload("res://core/run/faith/p07_andreus_combos.gd")
 
 ## 洞察层数（1～5）
 @export var layers: int = 0
+## 每层晚几个十分之一秒（ANDREUS-02 洞若观火每份 +1）
+@export var step: int = C.INSIGHT_STEP
 
 ## 记在规则状态里：推迟过哪些 {uid: [原时刻, 新时刻]}
 const LED := "ten_insight"
 
 
-static func rule_for(n: int) -> AbilityRule:
+static func rule_for(n: int, per: int = C.INSIGHT_STEP) -> AbilityRule:
 	if n <= 0:
 		return null
 	var fx := P07AndreusTenInsight.new()
 	fx.layers = clampi(n, 1, C.INSIGHT_MAX)
+	fx.step = per
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.BATTLE_START] as Array[StringName]
 	var rule := AbilityRule.new()
@@ -29,8 +32,8 @@ static func rule_for(n: int) -> AbilityRule:
 
 
 ## 一次推迟多少（战斗时间单位）
-static func delay_of(n: int) -> int:
-	return StatMath.from_float(float(C.INSIGHT_STEP * clampi(n, 0, C.INSIGHT_MAX)) / 10.0)
+static func delay_of(n: int, per: int = C.INSIGHT_STEP) -> int:
+	return StatMath.from_float(float(per * clampi(n, 0, C.INSIGHT_MAX)) / 10.0)
 
 
 func apply(ctx: RuleContext) -> void:
@@ -42,7 +45,7 @@ func apply(ctx: RuleContext) -> void:
 		return
 	var moved := {}
 	st[LED] = moved
-	var add := delay_of(layers)
+	var add := delay_of(layers, step)
 	for r in ctx.owner.rules:
 		var rt := r as RuleRuntime
 		if not _timed_weapon(ctx.owner, rt):

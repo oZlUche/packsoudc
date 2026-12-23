@@ -747,7 +747,10 @@
     "god_skill_fist": {
       "kind": "god",
       "god": "skill",
-      "qual": true
+      "qual": true,
+      "excludes": [
+        "god_skill_hundred"
+      ]
     },
     "god_skill_fist_up": {
       "kind": "god",
@@ -856,6 +859,77 @@
     "god_skill_see": {
       "kind": "god",
       "god": "skill"
+    },
+    "god_skill_hundred": {
+      "kind": "god",
+      "god": "skill",
+      "qual": true,
+      "when": "skill_hundred",
+      "excludes": [
+        "god_skill_fist"
+      ]
+    },
+    "god_skill_hundred_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.7,
+      "upgrade_of": "god_skill_hundred"
+    },
+    "god_skill_juggle": {
+      "kind": "god",
+      "god": "skill",
+      "after": "god_skill_hundred",
+      "when": "skill_juggle",
+      "once": true,
+      "excludes": [
+        "god_skill_heavy",
+        "god_skill_hold"
+      ]
+    },
+    "god_skill_juggle_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_juggle",
+      "once": true
+    },
+    "god_skill_heavy": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.8,
+      "after": "god_skill_hundred",
+      "when": "skill_heavy",
+      "once": true,
+      "excludes": [
+        "god_skill_juggle",
+        "god_skill_hold"
+      ]
+    },
+    "god_skill_heavy_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_heavy",
+      "once": true
+    },
+    "god_skill_hold": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.8,
+      "after": "god_skill_hundred",
+      "when": "skill_hold",
+      "once": true,
+      "excludes": [
+        "god_skill_juggle",
+        "god_skill_heavy"
+      ]
+    },
+    "god_skill_hold_up": {
+      "kind": "god",
+      "god": "skill",
+      "weight": 0.5,
+      "after": "god_skill_hold",
+      "once": true
     },
     "god_skill_fist_edge": {
       "kind": "god",
@@ -1708,6 +1782,84 @@
       "after": "card_collector_opening",
       "role_text": "展品图录第一级：再开放封瓮、留声机、攻城锤、提神袋、磨牙罐、快拔套六种组合。"
     },
+    "card_collector_light": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 90,
+      "role_text": "展示柜里的展品总重依次降低50%、75%、100%。取出来就恢复原重。"
+    },
+    "card_collector_handbook": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 100,
+      "role_text": "依次开放三种展览。武备展：武器、盾牌各1件，金币+20%。百工展：零件2件、工艺品1件，金币和经验各+15%。自然展：自然物3件，经验+30%。"
+    },
+    "card_collector_tour": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 2,
+      "weight": 85,
+      "role_text": "依次开放两种展览。远行展：补给1件、材料2件，金币+20%。猎获展：野兽部位2件，金币+15%，经验+10%。"
+    },
+    "card_collector_annex": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 80,
+      "role_text": "展示柜最大可以调到7×7，还能继续加宽、加高。在背包里调整大小。"
+    },
+    "card_collector_column": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 0,
+      "weight": 65,
+      "after": "card_collector_annex",
+      "when": "collector_column",
+      "role_text": "展示柜的最大宽度+1，最多到棋盘边。"
+    },
+    "card_collector_row": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 0,
+      "weight": 65,
+      "after": "card_collector_annex",
+      "when": "collector_row",
+      "role_text": "展示柜的最大高度+1，最多到棋盘边。"
+    },
+    "card_collector_demo": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 85,
+      "after": "card_collector_opening",
+      "role_text": "展示柜外正在使用的武器、盾牌、护甲和饰品，也把自己的材质算进战斗组合。它们照常战斗，不计入展柜估值。"
+    },
+    "card_collector_pass": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": true,
+      "max": 0,
+      "weight": 100,
+      "role_text": "借来一张贵宾通行证。放在展示柜外的包里，战斗前可以付钱绕过对手：普通敌人60金，精英180金。对首领和猎手无效。离开时归还。"
+    },
+    "card_collector_regular": {
+      "kind": "explore",
+      "character": "collector",
+      "qual": false,
+      "max": 3,
+      "weight": 75,
+      "after": "card_collector_pass",
+      "role_text": "用贵宾通行证绕行的费用依次降低15%、30%、45%。"
+    },
     "card_collector_wealth": {
       "kind": "explore",
       "character": "collector",
@@ -2031,6 +2183,62 @@
       "max": 0,
       "qual": false,
       "role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
+    },
+    "card_merchant_haggle": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每交一单，本趟在商店买东西便宜百分之四，最多百分之十六。"
+    },
+    "card_merchant_ramp": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "本趟第二单起，每单报酬比上一单多十金。"
+    },
+    "card_merchant_porter": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "承运货不计重。开战时，背包里每件承运货给十二点护甲。"
+    },
+    "card_merchant_regular": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每走进一家没去过的商店，得八金和五点经验。"
+    },
+    "card_merchant_waiver": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "每张图第一次绕行或打发猎手不花代价。"
+    },
+    "card_merchant_choice": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "开新单时，从两个目的地里挑一个，远的那个多十五金。"
+    },
+    "card_merchant_split": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "承运货拆成两个单格包，两个都送到才算交货。"
+    },
+    "card_merchant_double": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": true,
+      "max": 0,
+      "role_text": "可以同时接两单。整张图的单数上限不变。"
     }
   }
 }

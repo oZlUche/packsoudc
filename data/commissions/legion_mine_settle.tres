@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_kjwiv"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_vplle"]
+
+[sub_resource type="Resource" id="Resource_2ngfw"]
+script = ExtResource("2_vplle")
+goal = &"hand_in"
+count = 3
+params = {
+"ids": ["iron_ore", "rootsilver_ore"]
+}
+where = &"camp"
+text = "交给军需员三块铁矿石或根银矿"
+texts = {
+"en": "Hand in three pieces of Iron Ore or Rootsilver Ore"
+}
+
+[resource]
+script = ExtResource("1_kjwiv")
+id = &"legion_mine_settle"
+display_name = "点清欠货"
+display_names = {
+"en": "Settle the Count"
+}
+faction = &"legion"
+order = 6
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"legion_mine_haul"])
+stages = Array[ExtResource("2_vplle")]([SubResource("Resource_2ngfw")])
+funds = 60
+quote = "放秤上。三块，我数着呢。"
+quotes = {
+"en": "On the scale. Three. I'm counting."
+}
+client = "军需员"
+clients = {
+"en": "Quartermaster"
+}

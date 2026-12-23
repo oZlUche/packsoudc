@@ -98,6 +98,9 @@ class TipWindow extends PanelContainer:
 	var headline: RichTextLabel
 	var source_dash: HBoxContainer
 	var source_body: RichTextLabel
+	## ITEM-STORY-01：三道刻痕 —— 脚注下面，固定悬浮窗后才展开
+	var story_dash: HBoxContainer
+	var story_body: RichTextLabel
 	var head_row: HBoxContainer
 	## 作者 11-27（71）：食材的「下锅」小节 —— 和赐福小节同样的带字虚线 + 两列行，在正文前面；没有就藏
 	var pot_dash: HBoxContainer
@@ -268,6 +271,12 @@ class TipWindow extends PanelContainer:
 		set_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		set_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		foot_row.add_child(set_label)
+		story_dash = titled_dash(width)
+		col.add_child(story_dash)
+		story_body = _rich(width)
+		col.add_child(story_body)
+		story_dash.hide()
+		story_body.hide()
 		actions_box = UiTheme.vbox(int(TipButton.GAP))
 		actions_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		actions_box.visible = false
@@ -314,6 +323,9 @@ class TipWindow extends PanelContainer:
 		headline.hide()
 		source_dash.hide()
 		source_body.hide()
+		if story_dash != null:     # 搭架子时先走到这里
+			story_dash.hide()
+			story_body.hide()
 		honor_box.hide()
 		honor_route = ""
 		faith_dash.visible = false
@@ -369,6 +381,8 @@ class TipWindow extends PanelContainer:
 		recipe_body.custom_minimum_size.x = w
 		source_body.custom_minimum_size.x = w
 		source_dash.custom_minimum_size.x = w
+		story_dash.custom_minimum_size.x = w
+		story_body.custom_minimum_size.x = w
 		foot_sep.custom_minimum_size.x = w
 
 	func content_width() -> float:
@@ -467,6 +481,10 @@ class TipWindow extends PanelContainer:
 			UiTheme.set_rich(source_dash.get_child(1), "[font_size=%d][b][color=%s]%s[/color][/b][/font_size]" % [ItemTooltip.SUB_SIZE, ItemTooltip.POT_TITLE, UiText.t("tip.recipe_source")])
 		source_body.visible = source_dash.visible
 		UiTheme.set_rich(source_body, source)
+		UiTheme.set_rich(story_dash.get_child(1), String(full.get("story_title", "")))
+		UiTheme.set_rich(story_body, String(full.get("story", "")))
+		story_dash.hide()
+		story_body.hide()
 		var recipes := String(full.get("recipes", ""))
 		has_recipe = not source.is_empty() or not recipes.is_empty() or body_bb.contains("[url=" + ItemTooltip.RECIPE_META) or body_bb.contains("[url=" + ItemTooltip.ITEM_META)     # 298：道具词也算
 		set_width(full_width)
@@ -530,6 +548,9 @@ class TipWindow extends PanelContainer:
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():
 				UiTheme.set_rich(fight_body, detail)
+		if item_mode and not story_body.text.is_empty():     # ITEM-STORY-01
+			story_dash.show()
+			story_body.show()
 		if item_mode and pot_on_pin and not pot_body.text.is_empty():     # 作者 12-11：固定后展开「下锅」
 			pot_dash.visible = true
 			pot_body.visible = true
@@ -571,6 +592,9 @@ class TipWindow extends PanelContainer:
 		if source_body.visible:
 			parts.append(source_body.text)
 		parts.append(foot.text + (UiText.t("tip.gap") + set_label.text if set_label.text != "" else ""))
+		if story_body.visible:
+			parts.append((story_dash.get_child(1) as RichTextLabel).text)
+			parts.append(story_body.text)
 		return "\n".join(parts)
 
 	func reset_state() -> void:

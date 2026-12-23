@@ -1,0 +1,12 @@
+{
+  "id": "brazier_stoked",
+  "display_name": "旺火",
+  "display_names": {
+    "en": "Stoked"
+  },
+  "mods": [
+    {
+      "amount": 4.0
+    }
+  ]
+}
