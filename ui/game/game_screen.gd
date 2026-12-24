@@ -26,6 +26,8 @@ var _bg_rect: ColorRect = null
 var _drag: DragLayer = null
 ## 停在道具上的悬浮说明（节点屏由 [method _mount_bag] 造；地图屏的背包浮窗自己造）
 var _tip: HoverTip = null
+## 这一屏小棋盘的光标和【撤回】（没有小棋盘 = null）
+var hands: BoardHands = null
 ## 157：叠层的石板框（[method _centered_panel] 造）；底屏没有
 var _overlay_frame: OverlayFrame = null
 ## 157 补充三：底屏的那一整块大石板（[method _slab_screen] 造）；叠层、基地、地图没有
@@ -318,6 +320,17 @@ func _mount_bag(row: Control, other: ContainerView, quick_target: ItemContainer 
 func _tip_double(view: ContainerView, label_key: String) -> void:
 	view.actions_for = func(uid: int) -> Array:
 		return [ItemActions.make(&"quick", UiText.t(label_key), func(): view.item_double_clicked.emit(view, uid))]
+
+
+## BOARD-SAME-01：这一屏的几块棋盘配上光标和【撤回】，键放进 [param keys]（[param at] = 排第几，负数从后数）
+func _board_hands(views: Array, rooms: Callable, keys: Container = null, at: int = -1) -> BoardHands:
+	hands = BoardHands.on(self, _drag, views, rooms)
+	if keys != null:
+		var b := ScrollKey.make(UiText.t("board.undo"), func() -> void: hands.back())
+		hands.bind_key(b)
+		keys.add_child(b)
+		keys.move_child(b, at)
+	return hands
 
 
 ## 230：棋盘上「双击做的那件事」那颗按钮换个名字（放进保险箱、放上祭品台……）；[param ok] = `func(inst) -> String` 不让放的原因，空串 = 能放

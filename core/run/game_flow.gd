@@ -1991,6 +1991,11 @@ func yard_put(id: int, at: Vector2i, rot: int = 0) -> bool:
 	return _yard_step(func() -> bool: return meta.yard.shelve(id) if at == Vector2i(-1, -1) else meta.yard.place(id, at, rot))
 
 
+## BOARD-SAME-01：院子照 [param rows]（[method Yard.rows]）摆回去
+func yard_lay(rows: Dictionary) -> bool:
+	return _yard_step(func() -> bool: return meta.yard.lay(rows))
+
+
 ## 主界面上演了一种动静：头一回记进图鉴
 func yard_seen(id: String) -> bool:
 	return _yard_step(func() -> bool: return meta.yard.note_seen(id))
@@ -3153,6 +3158,11 @@ func plate_meal(meal: Dictionary) -> Dictionary:
 ## RELIC-01：旧物桌上放一块、拿一块（[Relics]），成了就存档
 func relic_put(relic: StringName, i: int, at: Vector2i, rot: int) -> bool:
 	return Relics.put(meta, relic, i, at, rot) and save_meta()
+
+
+## BOARD-SAME-01：旧物桌照 [param table]（[method Relics.on_table]）摆回去
+func relic_lay(relic: StringName, table: Dictionary) -> bool:
+	return Relics.lay(meta, relic, table) and save_meta()
 
 
 func relic_lift(relic: StringName, i: int) -> bool:
