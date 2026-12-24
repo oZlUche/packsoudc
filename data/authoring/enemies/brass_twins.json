@@ -29,6 +29,7 @@
     4
   ],
   "species": "construct",
+  "bagless": true,
   "immune_buffs": [
     "bleed",
     "poison",
@@ -38,7 +39,6 @@
   "loot_filler": [
     "brass_gear"
   ],
-  "bagless": true,
   "signature_only": true,
   "trick": "twin_dolls"
 }
