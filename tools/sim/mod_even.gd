@@ -5,6 +5,8 @@
 ## 机器人是 [code]encumbrance_sim.gd[/code] 那一个；会守规矩：不许丢的不换，一样一件的不拿第二件
 extends "res://tools/sim/encumbrance_sim.gd"
 
+## 比刚好来得及多留几格：路上搜一处最多花四格
+const MARGIN := 4
 const CAP := 2000     # 单件最多按这么多算：偶尔一件唯一或传说会盖过整张图
 
 var _kind: StringName = &""
@@ -44,7 +46,7 @@ func _main() -> void:
 			var sum := 0
 			for it: Array in rec.get("items", []):
 				sum += mini(int(it[6]), CAP)
-			row[String(k)] = [maxi(0, sum - _start) if rec.get("extracted", false) else 0, int(rec.get("extracted", false)), int(rec.get("steps", 0)), rec.get("reason", rec.get("error", ""))]
+			row[String(k)] = [maxi(0, sum - _start) if rec.get("extracted", false) else 0, int(rec.get("extracted", false)), int(rec.get("steps", 0)), String(rec.get("reason", "")) if rec.get("reason", "") != "" else String(rec.get("why", rec.get("error", "")))]
 		print("ROW ", JSON.stringify(row))
 	quit()
 
@@ -58,10 +60,12 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 func _begin(f: GameFlow) -> void:
 	FS.pass_tutorials(f)
 	f.meta.grant_unlock(StringName("main:" + String(c.chapter.id)))
+	f.meta.core_clears.append(c.chapter.id)     # 规矩要打赢过一次首领才立得了；没有规矩的那一趟也一样
 	if Weather.ALL.has(_kind):
 		f.next_weather = _kind
 	if BoardVow.ALL.has(_kind):
-		f.rule = _kind
+		f.vow = _kind
+		assert(f.rule_open(c.chapter), "这张图选不了规矩")
 
 
 ## 每次看路之前问一遍；头一次时把地形换好，记下出发时值多少
@@ -79,7 +83,50 @@ func _nearest_extract(run: RunState) -> Dictionary:
 						node.content.erase(Terrain.KEY)
 					else:
 						node.content[Terrain.KEY] = Terrain.make(_kind, int(node.content[Terrain.KEY].get("seed", 0)))
-	return super(run)
+	if _kind == BoardVow.NO_MONEY:     # 得的钱变成散货落在地上：捡起来
+		for it: ItemInstance in run.storage.items().duplicate():
+			if it.def.id == RuleRunModule.GOODS and not InventoryService.transfer_auto(run.storage, it.uid, run.board):
+				_try_swap(run, run.storage, it)
+	var cd := CountdownModule.of(run)
+	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
+	var out := {}
+	for id in dist.keys():
+		if not _usable(run, id):
+			continue
+		var shuts := PaidExtracts.closes_at(run.map.get_node(id))     # 会关的：得赶在关门以前到
+		var need := int(dist[id]) + (MARGIN if int(dist[id]) > 0 else 0) + (shuts + cd.clock_given() if shuts >= 0 and cd != null else 0)
+		if out.is_empty() or need < int(out["dist"]):
+			out = {"id": id, "dist": need}
+	return out
+
+
+## 这个撤离点现在开着，也付得起（身上没钱那条规矩拿散货付）
+func _usable(run: RunState, id: int) -> bool:
+	var node := run.map.get_node(id)
+	var cd := CountdownModule.of(run)
+	if NodeEvents.effective_type(node) != &"extract" or (cd != null and cd.extract_closed(node)):
+		return false
+	var fee := run.events.extract_fee(node)
+	return fee <= 0 or run.wallet.balance >= fee or run.events.hooks.fee_in_goods(fee, false) > 0
+
+
+## 行动钟走掉一半以前不去找首领：先搜东西
+func _nearest_target(run: RunState, visited: Dictionary) -> int:
+	var cd := CountdownModule.of(run)
+	var early := cd != null and cd.left() * 2 > cd.limit()
+	var hold := {}
+	for id in run.map.node_ids():
+		if early and NodeEvents.effective_type(run.map.get_node(id)) == &"core":
+			hold[id] = true
+	if bool(run.map.layout_meta.get("one_way", false)):     # 雷脊不回头：走过去就再也撤不了的不去
+		var back := {}
+		for id in run.map.node_ids():
+			if _usable(run, id):
+				back.merge(_steps_to(run.map, id))
+		for id in run.map.node_ids():
+			if not back.has(id):
+				hold[id] = true
+	return super(run, visited.merged(hold))
 
 
 func _pick(run: RunState, src: ItemContainer) -> void:
@@ -88,3 +135,10 @@ func _pick(run: RunState, src: ItemContainer) -> void:
 			InventoryService.transfer_auto(src, it.uid, run.board)
 		return
 	super(run, src)
+
+
+## 身上没钱：换东西时留着散货，付费的撤离点要它
+func _worst(run: RunState, pred: Callable = Callable()) -> ItemInstance:
+	if _kind != BoardVow.NO_MONEY:
+		return super(run, pred)
+	return super(run, func(d: ItemDef) -> bool: return d.id != RuleRunModule.GOODS and (not pred.is_valid() or pred.call(d)))

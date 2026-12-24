@@ -159,7 +159,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 			extracted = f.extract()
 			why = "extract_here"
 			break
-		var dist := MapNavigator.distance_map(run.map, target)
+		var dist := _steps_to(run.map, target)
 		var best := -1
 		for nb in run.travel.available_moves():     # 320 F：同样近的里挑侵蚀浅的，侵蚀一层算多走两步
 			if dist.has(nb) and (best < 0 or _cost(run, nb, dist) < _cost(run, best, dist)):
@@ -268,6 +268,25 @@ func _nearest_target(run: RunState, visited: Dictionary) -> int:
 			best_d = d
 			best = id
 	return best
+
+
+## 每个点离 [param target] 几步，只走得过去的方向（雷脊的路不回头）
+static func _steps_to(map: MapGraph, target: int) -> Dictionary:
+	var into := {}
+	for id in map.node_ids():
+		for nb in MapNavigator.available_moves(map, id):
+			if not into.has(nb):
+				into[nb] = []
+			into[nb].append(id)
+	var out := {target: 0}
+	var line := [target]
+	while not line.is_empty():
+		var at: int = line.pop_front()
+		for id: int in into.get(at, []):
+			if not out.has(id):
+				out[id] = int(out[at]) + 1
+				line.append(id)
+	return out
 
 
 ## 320 F：走到相邻点 [param id] 的代价：离目标几步 + 侵蚀层数 × 2

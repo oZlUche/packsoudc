@@ -66,8 +66,13 @@ func _init(p_text: String = "") -> void:
 ## 挂上天候小图标；字给它让出位置
 func hang_weather(kind: StringName) -> WeatherMark:
 	weather = WeatherMark.new(kind)
-	weather.position = Vector2(SIZE.x - 16.0 - WeatherMark.SIDE, (SIZE.y - WeatherMark.SIDE) * 0.5)
 	add_child(weather)
+	weather.anchor_left = 1.0     # 靠右头：英文名长的牌子会变宽
+	weather.anchor_right = 1.0
+	weather.offset_left = -16.0 - WeatherMark.SIDE
+	weather.offset_right = -16.0
+	weather.offset_top = (SIZE.y - WeatherMark.SIDE) * 0.5
+	weather.offset_bottom = weather.offset_top + WeatherMark.SIDE
 	return weather
 
 
