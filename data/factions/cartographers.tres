@@ -75,8 +75,9 @@ gift_pool = Array[Dictionary]([{
 gift_rows = Array[Dictionary]([{
 "id": "old_claim",
 "items": {
-"copper_ore": 4,
-"flint": 2
+"copper_ore": 6,
+"flint": 2,
+"iron_ore": 2
 },
 "name": "旧矿标",
 "names": {
@@ -86,8 +87,8 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "survey_samples",
 "items": {
-"dense_basalt": 1,
-"iron_ore": 2
+"dense_basalt": 2,
+"iron_ore": 3
 },
 "name": "测绘样本",
 "names": {
@@ -97,7 +98,7 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "salt_rubbing",
 "items": {
-"iron_ore": 2,
+"iron_ore": 4,
 "raw_salt": 4
 },
 "name": "盐脉拓片",
@@ -108,8 +109,8 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "silver_report",
 "items": {
-"copper_ore": 2,
-"silver_ore": 2
+"copper_ore": 4,
+"silver_ore": 4
 },
 "name": "银脉报告",
 "names": {

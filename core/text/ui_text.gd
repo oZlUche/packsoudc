@@ -553,6 +553,8 @@ const TEXT := {
 	"commission.opened": {"zh": "%s开放了", "en": "%s is now open"},
 	"commission.rep": {"zh": "声望 %d", "en": "Standing %d"},
 	"commission.rep_next": {"zh": "声望 %d，下一个节点还差 %d", "en": "Standing %d, %d to the next milestone"},
+	"commission.rep_all": {"zh": "看全部", "en": "See all"},     # FAVOR-01
+	"commission.rep_less": {"zh": "收起", "en": "Less"},
 	"node.need": {"zh": "还差 %d 点", "en": "%d more to go"},
 	"node.reached": {"zh": "已到", "en": "Reached"},
 	"node.kind_letter": {"zh": "委托", "en": "Commissions"},
@@ -603,7 +605,7 @@ const TEXT := {
 	"node.effect_share_order": {"zh": "拼单：每次出征回来，可给一笔打造省 10% 工钱，最多 30 金", "en": "Shared order: after each expedition, cut one forging fee by 10%, up to 30 gold"},
 	"node.effect_rack_rental": {"zh": "驮具作坊：出发前可花 25 金租一只 8 格背架，三种形状选一种，回来就还", "en": "Rack workshop: rent an 8-cell rack for 25 gold before setting out. Three shapes, returned after the run"},     # RACK-01
 	"node.effect_return_cart": {"zh": "回程车：每轮告示可把一张后勤纸条改成运输单，带出 2 件指定材料，不用上交", "en": "Return cart: once per board refresh, turn a Logistics notice into a haul of 2 materials you keep"},
-	"node.effect_full_load": {"zh": "整车配载：拼单用在占 4 格以上的大件上，改省 20% 工钱，最多 60 金", "en": "Full load: a shared order on an item of 4+ cells cuts 20% instead, up to 60 gold"},
+	"node.effect_full_load": {"zh": "整车配载：拼单用在占 3 格以上的大件上，改省 20% 工钱，最多 60 金", "en": "Full load: a shared order on an item of 3+ cells cuts 20% instead, up to 60 gold"},
 	# FACTION-04：灰灯和地图协会的 50 到 100
 	"node.effect_cookware": {"zh": "锅具：食堂里能买蒸屉、铁板和长柄勺，摆进锅里用", "en": "Cookware: the canteen sells a steamer, a griddle and a long ladle to set in the pot"},     # POT-01
 	"ware.title": {"zh": "锅具", "en": "Cookware"},
@@ -946,7 +948,7 @@ const TEXT := {
 	"rub.second": {"zh": "用了拓本，就不能选第二份底图", "en": "The second map can't be used with a rubbing"},
 	"atlas.first": {"zh": "底图一", "en": "Map 1"},
 	"atlas.second": {"zh": "底图二", "en": "Map 2"},
-	"node.effect_sluice": {"zh": "水闸所：出发前花 40 金开一道闸，多一条近路，淹一条旧路", "en": "Sluice house: before setting out, pay 40 gold to open a gate. One shortcut opens, one old road floods"},
+	"node.effect_sluice": {"zh": "水闸所：出发前花 30 金开一道闸，多一条近路，淹一条旧路", "en": "Sluice house: before setting out, pay 30 gold to open a gate. One shortcut opens, one old road floods"},
 	"sluice.title": {"zh": "开闸", "en": "Sluice"},
 	"sluice.none": {"zh": "不开", "en": "None"},
 	"sluice.gate": {"zh": "%d 号", "en": "No. %d"},

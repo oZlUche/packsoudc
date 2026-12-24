@@ -84,6 +84,7 @@ gift_pool = Array[Dictionary]([{
 "weights": [60, 15, 4]
 }])
 gift_rows = Array[Dictionary]([{
+"each": 3,
 "from": ["black_bean", "cabbage", "turnip"],
 "id": "trial_seeds",
 "name": "试种袋",
@@ -93,7 +94,7 @@ gift_rows = Array[Dictionary]([{
 "pick": 2,
 "weights": [45, 30, 20]
 }, {
-"each": 2,
+"each": 4,
 "from": ["honey_pomelo", "honeydew", "mountain_pear"],
 "id": "orchard_bag",
 "name": "果圃袋",
@@ -105,9 +106,9 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "herb_pack",
 "items": {
-"dried_herbs": 2,
-"fragrant_root": 1,
-"mint_bundle": 1
+"dried_herbs": 4,
+"fragrant_root": 5,
+"mint_bundle": 4
 },
 "name": "药圃包",
 "names": {
@@ -118,8 +119,8 @@ gift_rows = Array[Dictionary]([{
 "crops": ["datura_flower"],
 "id": "greenhouse_seed",
 "items": {
-"datura_flower": 1,
-"mint_bundle": 1
+"datura_flower": 4,
+"mint_bundle": 2
 },
 "name": "花房留种",
 "names": {

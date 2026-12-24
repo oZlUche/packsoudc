@@ -78,7 +78,7 @@ static func run_every_map(t: TestCase) -> void:
 		var fixed := run.map.node_ids().filter(func(i: int) -> bool: return run.map.get_node(i).type in [&"core", &"extract"])
 		MapRubbing.settle(f.meta, run, true)
 		f.meta.funds = 100
-		t.check(MapRubbing.buy(f.meta) and f.meta.funds == 40, "花 60 金")
+		t.check(MapRubbing.buy(f.meta) and f.meta.funds == 100 - MapRubbing.COST, "花 45 金")
 		f.meta = MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), f.items, f.meta_rules, f.tech_defs)
 		var src := run.chapter.map_source
 		var gen := MapGeneratorRegistry.create(src.generator_id)
@@ -134,10 +134,10 @@ static func run_rules(t: TestCase) -> void:
 	t.check(not f.meta.commissions.perks.has(MapRubbing.OFFER), "声望没到，存档里什么都不多")
 	f.meta.commissions.rep["cartographers"] = 50
 	MapRubbing.settle(f.meta, run, true)
-	f.meta.funds = 59
-	t.check(not MapRubbing.buy(f.meta) and f.meta.funds == 59, "钱不够")
+	f.meta.funds = 44
+	t.check(not MapRubbing.buy(f.meta) and f.meta.funds == 44, "钱不够")
 	f.meta.funds = 200
-	t.check(f.buy_rubbing() and not f.buy_rubbing() and f.meta.funds == 140, "拓一次只扣一次")
+	t.check(f.buy_rubbing() and not f.buy_rubbing() and f.meta.funds == 155, "拓一次只扣一次")
 	t.eq((f.meta.commissions.perks[MapRubbing.BOOK] as Dictionary).size(), 1, "一张图一份")
 	var same := run.map.to_dict()
 	run.dispose()

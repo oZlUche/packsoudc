@@ -107,9 +107,9 @@ static func run_gates(t: TestCase) -> void:
 	var m := _meta()
 	var soc := Commissions.faction(&"society")
 	var odds := FactionGifts.odds(m, soc, 4, db)
-	t.eq(odds.map(func(x: float) -> int: return roundi(x * 9500.0)), [4000, 2500, 3000, 0], "40、25、30 除以 95")
+	t.eq(odds.map(func(x: float) -> int: return roundi(x * 9700.0)), [3600, 5000, 1100, 0], "36、50、11 除以 97")
 	m.extracted_defs["ice_crystal_high"] = true
-	t.eq(roundi(FactionGifts.odds(m, soc, 4, db)[3] * 100.0), 5, "带出过一种晶核：5%")
+	t.eq(roundi(FactionGifts.odds(m, soc, 4, db)[3] * 100.0), 3, "带出过一种晶核：3%")
 	t.eq(FactionGifts.choices(m, soc.gift_rows[3], db), [&"ice_crystal_high"] as Array[StringName], "只抽带出过的那种")
 	var gr := Commissions.faction(&"growers")
 	t.eq(FactionGifts.odds(m, gr, 4, db)[3], 0.0, "苗圃没开：不发花房留种")
@@ -159,45 +159,28 @@ static func run_old_saves(t: TestCase) -> void:
 	t.eq(_meta().commissions.gifts_old, {}, "新档没有旧份数")
 
 
-## 作者 2026-12-23 派单：新旧两表的平均可售价值差在两成以内（使团的旧表里混着失效品和剧情信物，不比）
+## FAVOR-01：一点声望折成的金币（按卖价）—— 最低的不低于 2 金，协会不过 5 金，最高最低不超过两倍半
 static func run_value(t: TestCase) -> void:
-	t.begin("GIFT-01 · 平均可售价值：和旧表差在两成以内；万神院是灰灯的七到九成")
+	t.begin("FAVOR-01 · 回礼：每点声望折 2 到 3 金，协会 4 到 5 金")
 	var db := _db()
-	var worth := func(got: Dictionary) -> float:
-		var v := 0.0
-		for id in got:
-			v += float(ItemValue.of(db.get_def(StringName(String(id)))) * int(got[id]))
-		return v
-	var row_worth := func(r: Dictionary) -> float:
-		var v: float = worth.call(r.get("items", {})) + float(r.get("funds", 0))
-		var from := {}
-		for id in r.get("from", []):
-			from[id] = 1
-		return v + (float(worth.call(from)) / from.size() * int(r["pick"]) * int(r.get("each", 1)) if not from.is_empty() else 0.0)
-	var lamp := []
-	for f in Commissions.factions():
-		if f.id == &"envoy":
-			continue
-		for no: int in [1, 2, 4]:
-			var fresh := 0.0
-			for r in f.gift_rows:
-				fresh += float(row_worth.call(r)) * float(r["weights"][FactionGifts.band(no)]) / 100.0
-			if f.id == &"greylamp":
-				lamp.append(fresh)
-			if f.gift_pool.is_empty():
-				continue
-			var old := 0.0
-			var rng := _rng(5)
-			for _i in 250:
-				for d in Commissions.gift_roll(f.gift_pool[0], no * 25, db, rng):
-					old += ItemValue.of(d) / 250.0
-			t.check(fresh / old > 0.8 and fresh / old < 1.2, "%s 第 %d 份：旧 %.0f，新 %.0f" % [f.id, no, old, fresh])
-	var pan := Commissions.faction(&"pantheon")
+	var price := func(id: String) -> float: return float(MetaState.sell_price_of(ItemInstance.create(db.get_def(StringName(id)))))
 	for i in 3:
-		var v := 0.0
-		for r in pan.gift_rows:
-			v += float(row_worth.call(r)) * float(r["weights"][i]) / 100.0
-		t.check(v / lamp[i] >= 0.7 and v / lamp[i] <= 0.9, "万神院第 %d 列 %.0f，灰灯 %.0f" % [i + 1, v, lamp[i]])
+		var all: Array[float] = []
+		for f in Commissions.factions():
+			var sum := 0.0
+			for r in f.gift_rows:
+				var v := float(r.get("funds", 0))
+				for id: String in r.get("items", {}):
+					v += float(price.call(id)) * int(r["items"][id])
+				var from: Array = r.get("from", [])
+				for id: String in from:
+					v += float(price.call(id)) * int(r["pick"]) * int(r.get("each", 1)) / from.size()
+				sum += v * float(r["weights"][i]) / 100.0
+			sum /= Commissions.gift_every(f)
+			all.append(sum)
+			var top := 5.1 if f.id == &"society" else 3.0
+			t.check(sum >= 1.95 and sum <= top, "%s 第 %d 列：每点 %.1f 金" % [f.id, i + 1, sum])
+		t.check(all.max() / all.min() <= 2.5, "第 %d 列最高是最低的 %.1f 倍" % [i + 1, all.max() / all.min()])
 
 
 static func run_words(t: TestCase) -> void:

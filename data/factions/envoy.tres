@@ -69,7 +69,7 @@ gift_pool = Array[Dictionary]([{
 "weights": [0, 10, 4, 2]
 }])
 gift_rows = Array[Dictionary]([{
-"funds": 30,
+"funds": 45,
 "id": "travel_money",
 "name": "旅费",
 "names": {
@@ -79,9 +79,9 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "post_supplies",
 "items": {
-"linen_bolt": 1,
-"ration": 1,
-"seasoned_timber": 1
+"linen_bolt": 2,
+"ration": 2,
+"seasoned_timber": 2
 },
 "name": "驿站补给",
 "names": {

@@ -138,7 +138,7 @@ static func run_cart(t: TestCase) -> void:
 	var left := int(book.notes["note_1"]["left"])
 	t.check(f.cart_commission(&"note_1"), "改了")
 	var d := Commissions.def(&"note_1")
-	t.eq([d.stages[0].goal, d.stages[0].count, d.funds, int(book.notes["note_1"]["left"])], [&"carry_kinds", 2, 16, left], "带出 2 件、酬金按 2 件、期限不变")
+	t.eq([d.stages[0].goal, d.stages[0].count, d.funds, int(book.notes["note_1"]["left"])], [&"carry_kinds", 2, LogisticsDeals.CART_COUNT * LogisticsDeals.CART_UNIT, left], "带出 2 件、酬金按 2 件、期限不变")
 	t.eq(Commissions.reputation_of(d), 3, "声望照原条")
 	t.check(d.stages[0].text.contains("2") and d.stages[0].text.contains("金属"), "写明带什么")
 	t.check(not f.cart_commission(&"note_2") and not f.cart_commission(&"note_1"), "这一轮用过了")

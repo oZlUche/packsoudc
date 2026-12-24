@@ -28,7 +28,7 @@ static func _bait(s: RunState) -> ItemInstance:
 
 
 static func run_house(t: TestCase) -> void:
-	t.begin("GUILD-02 · 猎饵屋：50 声望才开；30 金一份，有一份就先不卖，钱不够说明原因；没到声望不装模块、不写存档")
+	t.begin("GUILD-02 · 猎饵屋：50 声望才开；24 金一份，有一份就先不卖，钱不够说明原因；没到声望不装模块、不写存档")
 	var fc := _flow(49)
 	var f: GameFlow = fc[0]
 	f.meta.funds = 100
@@ -40,10 +40,10 @@ static func run_house(t: TestCase) -> void:
 	f._settle_run()
 	f.meta.fell[String(low.chapter.id)] = {}     # FELL-01：上面那趟倒下会在下一趟图上留一处记号，这里只比猎饵屋
 	f.meta.commissions.rep["hunters"] = 50
-	t.eq([f.buy_bait(), f.meta.funds], ["", 70], "50：买了，扣 30")
-	t.eq([f.buy_bait(), f.meta.funds], [UiText.t("bait.own"), 70], "有一份：不再卖，不扣钱")
+	t.eq([f.buy_bait(), f.meta.funds], ["", 76], "50：买了，扣 24")
+	t.eq([f.buy_bait(), f.meta.funds], [UiText.t("bait.own"), 76], "有一份：不再卖，不扣钱")
 	f.meta.warehouse.remove(f.meta.warehouse.items()[0].uid)
-	f.meta.funds = 29
+	f.meta.funds = GuildPerks.PRICE - 1
 	t.eq(f.buy_bait(), UiText.t("bait.poor"), "钱不够")
 	t.eq(f.meta.warehouse.item_count(), 0, "没给")
 	var s := _begin(f, fc[1])

@@ -114,9 +114,9 @@
         "en": "Element Sample"
       },
       "weights": [
-        60,
         50,
-        40
+        44,
+        36
       ],
       "pick": 1,
       "from": [
@@ -132,20 +132,14 @@
         "en": "Lab Leftovers"
       },
       "weights": [
-        30,
-        30,
-        25
+        45,
+        46,
+        50
       ],
       "items": {
-        "flint": 2
-      },
-      "pick": 1,
-      "from": [
-        "fire_crystal_low",
-        "ice_crystal_low",
-        "lightning_crystal_low"
-      ],
-      "each": 2
+        "prism_crystal": 2,
+        "flint": 4
+      }
     },
     {
       "id": "stable_crystal",
@@ -154,9 +148,9 @@
         "en": "Stable Crystal"
       },
       "weights": [
-        10,
-        18,
-        30
+        5,
+        9,
+        11
       ],
       "pick": 1,
       "from": [
@@ -175,8 +169,8 @@
       },
       "weights": [
         0,
-        2,
-        5
+        1,
+        3
       ],
       "pick": 1,
       "from": [

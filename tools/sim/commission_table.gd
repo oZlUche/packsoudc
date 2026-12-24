@@ -254,7 +254,7 @@ func _rep(fid: StringName) -> float:
 	var total := 0.0
 	for g: Dictionary in f.gift_rows:
 		var w := float(g["weights"][1])
-		var v := 0.0
+		var v := float(g.get("funds", 0))
 		for id: String in g.get("items", {}):
 			v += _sell(items.get_def(StringName(id))) * int(g["items"][id])
 		var from: Array = g.get("from", [])

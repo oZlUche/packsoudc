@@ -57,7 +57,8 @@ const TRAY_EDGES := [12, 12, 12, 18]
 ## 回执最多列几条
 const RECEIPTS_SHOWN := 6
 ## 389 定稿：声望页每行高、【赠礼】键大小
-const ROW_H := 168.0
+const ROW_H := 112.0
+const REP_BAR := Vector2(360, 10)
 const GIFT_KEY := Vector2(100, 56)
 ## 342 B2：三个子页（键、字表键）
 const SUBS := [["story", "commission.sub_story"], ["regular", "commission.sub_regular"], ["cargo", "commission.sub_cargo"], ["reputation", "commission.sub_reputation"]]
@@ -74,6 +75,8 @@ var _key_btns: Dictionary = {}
 var _sub_btns: Dictionary = {}
 var _sub_pins: Dictionary = {}
 var _faction: StringName = &""
+## FAVOR-01：声望页展开了整条刻度的那一方
+var _rep_all: StringName = &""
 var _sub := "story"
 ## 委托 id → 选中的配方（配方实验）
 var _picks: Dictionary = {}
@@ -718,8 +721,8 @@ class Ticks extends Control:
 				draw_polyline(PackedVector2Array([a, b, c]), RED, 2.0)
 
 
-## 389 定稿（作者 11-24 15:43 选 A）：每个阵营占一整行深石板（高 168），竖着排、整页滚动：左边纹章 72、名字、「声望 N」；
-## 中间声望刻度（[RepScale]）；最右【赠礼】键（[method gift_key]）
+## 389 定稿（作者 11-24 15:43 选 A）：每个阵营占一整行深石板，竖着排、整页滚动：左边纹章 72、名字、「声望 N」；最右【赠礼】键（[method gift_key]）。
+## FAVOR-01：中间只写下一样会开放什么、还差多少（[method _rep_next]）；整条声望刻度（[RepScale]）收进【看全部】，一次展开一方
 func _build_reputation() -> void:
 	var col := UiTheme.vbox(8)
 	col.name = "RepRow"
@@ -744,7 +747,7 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	row.add_child(em)
 	var left := UiTheme.vbox(4)
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.custom_minimum_size.x = 200
+	left.custom_minimum_size.x = 264 if UiText.lang == "zh" else 344     # 最长的那个名字也放得下，各行对齐
 	row.add_child(left)
 	var title := UiTheme.make_label(Names.of(f), 28, LIGHT)
 	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
@@ -757,9 +760,17 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	num.name = "Rep"
 	UiTheme.fixed_color(num, UiTheme.STONE_GOLD)
 	rep_line.add_child(num)
-	var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
-	scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(scale_)
+	if _rep_all == f.id:
+		var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
+		scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(scale_)
+	else:
+		row.add_child(_rep_next(f))
+	var fid := f.id
+	var more := UiTheme.make_stone_button(UiText.t("commission.rep_less" if _rep_all == fid else "commission.rep_all"), func(): show_all_rep(&"" if _rep_all == fid else fid), false, GIFT_KEY, 18)
+	more.name = "AllKey"
+	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(more)
 	if f.id == ExhibitHall.FACTION and ExhibitHall.open(flow.meta):
 		var hall := UiTheme.make_stone_button(UiText.t("exhibit.key"), func(): exhibit_requested.emit(), false, GIFT_KEY, 18)
 		hall.name = "ExhibitKey"
@@ -777,6 +788,59 @@ func rep_row(f: FactionDef) -> PanelContainer:
 		row.add_child(gk)
 	row.add_child(_gap(Vector2(8, 0)))
 	return p
+
+
+## FAVOR-01：展开哪一方的整条刻度（空 = 都收着）
+func show_all_rep(id: StringName) -> void:
+	_rep_all = id
+	rebuild()
+
+
+## FAVOR-01：下一样会开放什么、还差几点；全都开了就空着
+func _rep_next(f: FactionDef) -> Control:
+	var col := UiTheme.vbox(8)
+	col.name = "RepNext"
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var book := flow.meta.commissions
+	var n := Commissions.next_perk(book, f)
+	if n.is_empty():
+		return col
+	var top := UiTheme.hbox(12)
+	col.add_child(top)
+	var medal := RepMedal.make(n, false, flow.faith_defs)
+	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(medal)
+	var what := UiTheme.make_label(Commissions.node_text(n, flow.faith_defs, book, f), 18, LIGHT)
+	what.name = "What"
+	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	what.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	UiTheme.fixed_color(what, LIGHT)
+	top.add_child(what)
+	var need := int(n.get("rep", 0))
+	var low := UiTheme.hbox(12)
+	col.add_child(low)
+	var bar := RepBar.new()
+	bar.part = clampf(float(book.rep_of(f.id)) / float(maxi(1, need)), 0.0, 1.0)
+	bar.custom_minimum_size = REP_BAR
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	low.add_child(bar)
+	var left := UiTheme.make_label(UiText.t("node.need") % (need - book.rep_of(f.id)), 18, UiTheme.STONE_GOLD)
+	left.name = "Need"
+	UiTheme.fixed_color(left, UiTheme.STONE_GOLD)
+	low.add_child(left)
+	return col
+
+
+## 到下一样的进度，颜色和 [RepScale] 的槽一样
+class RepBar extends Control:
+	var part := 0.0
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), RepScale.GROOVE)
+		draw_rect(Rect2(2.0, 2.0, (size.x - 4.0) * part, size.y - 4.0), RepScale.FILL_MID)
 
 
 ## 389 第七节：这一方的【赠礼】键（约 100×56）：有可领的是主键（深底黄铜边金字）、右上红点（多于一份写份数）；没有的灰着，照样能悬停

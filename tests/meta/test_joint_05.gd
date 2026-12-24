@@ -9,7 +9,7 @@ const J := preload("res://core/meta/joint_services.gd")
 const MAP := "two_shops_two_beasts"
 const SHOPS := [2, 3]
 const RESTS := [4, 5]
-const REPS := [50, 75, 100]
+const REPS := [35, 55, 75]
 
 
 static func _begin(c: TestSupport.Content, rep: int, service: StringName) -> Array:
@@ -66,12 +66,12 @@ static func run_assay(t: TestCase) -> void:
 		var mine := E1._give(s, &"fire_crystal_low")
 		t.eq(mod.why_not(), "", "能用")
 		var rows := JointTrade.offers(s, mine, mod.tier)
-		t.eq(rows.map(func(r: Dictionary) -> StringName: return r["id"]), [&"ice_crystal_low"] if rep < 100 else [&"ice_crystal_low", &"lightning_crystal_low"], "货架上有的；三档还能订没有的")
-		if rep == 100:
+		t.eq(rows.map(func(r: Dictionary) -> StringName: return r["id"]), [&"ice_crystal_low"] if rep < 75 else [&"ice_crystal_low", &"lightning_crystal_low"], "货架上有的；三档还能订没有的")
+		if rep == 75:
 			var full := ShopSession.price_for(c.items.get_def(&"lightning_crystal_low"), shop.rules)
 			t.eq([rows[1]["uid"], rows[1]["extra"], rows[1]["pay"] >= rows[1]["extra"]], [0, ceili(full * 0.2), true], "加价两成，向上取整，写在总价里")
-		t.eq(mod.other_shop().get("node", -1), -1 if rep == 50 else SHOPS[1], "二档起能对照另一家")
-		if rep >= 75:
+		t.eq(mod.other_shop().get("node", -1), -1 if rep == 35 else SHOPS[1], "二档起能对照另一家")
+		if rep >= 55:
 			t.eq(JointTrade.compare(s, mine, mod.other_shop()["quotes"]).keys(), [&"lightning_crystal_low"], "另一家有闪电的")
 			var mid := _again(f, s)
 			t.eq(JSON.stringify(JointModule.of(mid).to_dict()), JSON.stringify(mod.to_dict()), "读档还记得")
@@ -142,16 +142,16 @@ static func run_gland(t: TestCase) -> void:
 		var mine := E1._give(s, &"fire_gland", "loot")
 		t.eq(mod.why_not(), "", "能用")
 		var two := JointTrade.splits(s, mine, mod.tier)
-		t.eq(two.size(), 1 if rep == 50 else 2, "一档一种，二档两种")
+		t.eq(two.size(), 1 if rep == 35 else 2, "一档一种，二档两种")
 		t.check(two.all(func(id: StringName) -> bool: return JointTrade.GLANDS.has(id) and id != &"fire_gland" and c.items.get_def(id).rarity == mine.def.rarity and ItemValue.of(c.items.get_def(id)) <= ItemValue.of(mine.def)), "同档的另一种腺体，不比原来贵")
 		var back := _again(f, s)
 		t.eq(JointTrade.splits(back, back.board.get_item(mine.uid), mod.tier), two, "读档再看还是这几种")
 		back.dispose()
 		s.travel.current_id = RESTS[1]
 		t.eq(JointTrade.splits(s, mine, mod.tier), two, "换个休息点也一样")
-		if rep == 50:
+		if rep == 35:
 			t.eq(mod.split(mine.uid, JointTrade.others(s, mine)[1]), "", "没抽中的不给换")
-		if rep < 100:
+		if rep < 75:
 			t.eq(mod.track(mine.uid, two[0]), "", "三档才能留着")
 			var at := mine.origin
 			t.check(mod.split(mine.uid, two[-1]) != "", "换")
@@ -236,8 +236,8 @@ static func run_imprint(t: TestCase) -> void:
 		t.check(not b.lend(0, id, &"nature") and not b.lend(0, &"shortsword", &"brute"), "没见过的神、不在单子上的借不了")
 		var before := JSON.stringify(meta.to_dict())
 		t.check(b.lend(0, id, &"brute") and b.lend(1, id, &"sun"), "两套各带一位")
-		t.eq(b.gods, [&"", &"sun"] if rep == 50 else [&"brute", &"sun"], "一档只留一位，二档并排")
-		if rep == 50:
+		t.eq(b.gods, [&"", &"sun"] if rep == 35 else [&"brute", &"sun"], "一档只留一位，二档并排")
+		if rep == 35:
 			t.check(b.lend(0, id, &"sun"), "同一位两套都能带")
 		t.check(_lay(b, 0) and _lay(b, 1), "摆上")
 		t.eq(JSON.stringify(meta.to_dict()), before, "借和摆：局外存档一个字没动")
@@ -249,7 +249,7 @@ static func run_imprint(t: TestCase) -> void:
 			(after["commissions"] as Dictionary).erase("perks")
 		t.eq(JSON.stringify(after), before, "别的一个字没动：不进仓库、图鉴、委托")
 		t.check(b.save_preset(0) and (meta.bench_carry["rows"] as Array).all(func(r: Dictionary) -> bool: return r["id"] != String(Blessings.variant_id(id, b.gods[0]))), "存成预设不带它")
-		t.eq(ImprintSample.set_want(meta, id), rep == 100, "三档才能记缺件")
+		t.eq(ImprintSample.set_want(meta, id), rep == 75, "三档才能记缺件")
 		b.take_back()
 		t.check(b.boards.all(func(g: GridInventory) -> bool: return not g.has_item(Bench.SAMPLE_UID)) and b.stocks.all(func(w: Warehouse) -> bool: return not w.has_item(Bench.SAMPLE_UID)), "还回去就没了")
 		b.resync()
