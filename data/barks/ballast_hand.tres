@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_o5wvc"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_euqy5"]
+
+[sub_resource type="Resource" id="Resource_bmmg2"]
+script = ExtResource("1_o5wvc")
+key = &"open"
+text = "船歪了，得添点分量。"
+texts = {
+"en": "She's listing. Needs more weight."
+}
+
+[sub_resource type="Resource" id="Resource_a4as8"]
+script = ExtResource("1_o5wvc")
+key = &"status"
+text = "往舱里倒这些？白搭。"
+texts = {
+"en": "Pouring that in my hold? Won't help."
+}
+
+[sub_resource type="Resource" id="Resource_g3iua"]
+script = ExtResource("1_o5wvc")
+key = &"status:scorch"
+text = "别在舱里点火！"
+texts = {
+"en": "No fires in the hold!"
+}
+
+[sub_resource type="Resource" id="Resource_h0xrx"]
+script = ExtResource("1_o5wvc")
+key = &"status:poison"
+text = "舱底水都比这难喝。"
+texts = {
+"en": "Bilge water tastes worse."
+}
+
+[sub_resource type="Resource" id="Resource_5msmp"]
+script = ExtResource("1_o5wvc")
+key = &"status:bleed"
+text = "漏了一点，堵上就行。"
+texts = {
+"en": "Just a small leak."
+}
+
+[sub_resource type="Resource" id="Resource_mrlfh"]
+script = ExtResource("1_o5wvc")
+key = &"reaction"
+text = "船晃了？"
+texts = {
+"en": "Did she roll?"
+}
+
+[sub_resource type="Resource" id="Resource_js0oa"]
+script = ExtResource("1_o5wvc")
+key = &"armor_break"
+text = "压舱石掉了！"
+texts = {
+"en": "There goes the ballast!"
+}
+
+[sub_resource type="Resource" id="Resource_2o24y"]
+script = ExtResource("1_o5wvc")
+key = &"hp_half"
+text = "还稳得住。"
+texts = {
+"en": "Still steady."
+}
+
+[sub_resource type="Resource" id="Resource_ol73r"]
+script = ExtResource("1_o5wvc")
+key = &"hp_low"
+text = "要沉了……"
+texts = {
+"en": "Going under..."
+}
+
+[sub_resource type="Resource" id="Resource_ddml1"]
+script = ExtResource("1_o5wvc")
+key = &"foe_low"
+text = "你比我先沉。"
+texts = {
+"en": "You'll sink before I do."
+}
+
+[sub_resource type="Resource" id="Resource_tugv1"]
+script = ExtResource("1_o5wvc")
+key = &"win"
+text = "这下平了。"
+texts = {
+"en": "There. Level again."
+}
+
+[sub_resource type="Resource" id="Resource_vxluh"]
+script = ExtResource("1_o5wvc")
+key = &"lose"
+text = "轻了……太轻了……"
+texts = {
+"en": "Too light... far too light..."
+}
+
+[resource]
+script = ExtResource("2_euqy5")
+id = &"ballast_hand"
+lines = Array[ExtResource("1_o5wvc")]([SubResource("Resource_bmmg2"), SubResource("Resource_a4as8"), SubResource("Resource_g3iua"), SubResource("Resource_h0xrx"), SubResource("Resource_5msmp"), SubResource("Resource_mrlfh"), SubResource("Resource_js0oa"), SubResource("Resource_2o24y"), SubResource("Resource_ol73r"), SubResource("Resource_ddml1"), SubResource("Resource_tugv1"), SubResource("Resource_vxluh")])

@@ -104,6 +104,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
 		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak",     # MAP06-C
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
+		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
+		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
@@ -173,6 +175,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
+	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out
