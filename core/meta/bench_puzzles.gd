@@ -13,6 +13,9 @@ const UID := 1 << 28
 const FOE_UID := (1 << 28) + 1000
 ## 打赢过任意一位核心首领以后才翻得开的组
 const LATER: Array[String] = ["hold", "odd"]
+## 题里没写的耐力和每秒回复
+const STAMINA := 100.0
+const REGEN := 8.0
 ## 做完、按标准件数做完
 const DONE := 1
 const NEAT := 2
@@ -130,7 +133,7 @@ static func foe_board(p: Dictionary, items: ItemDatabase) -> GridInventory:
 ## 一方的编译结果。食物吃了才算，放在包里不给东西，和出征时一样
 static func spec_of(board: GridInventory, stats: Dictionary) -> CombatantSpec:
 	var base := CombatantBaseline.new()
-	base.base_stats = {"max_hp": float(stats["hp"]), "max_stamina": float(stats.get("stamina", 100.0)), "regen_stamina": float(stats.get("regen", 8.0))}
+	base.base_stats = {"max_hp": float(stats["hp"]), "max_stamina": float(stats.get("stamina", STAMINA)), "regen_stamina": float(stats.get("regen", REGEN))}
 	# 小题里谁也不暴击：打不打得成只看摆法，不看运气
 	var input := CompileInput.of(base, [StatModifier.make(BattleStats.CRIT_CHANCE, StatModifier.Mode.ADD, -1.0)] as Array[StatModifier])
 	input.skip_tags = [FoodModule.TAG]
@@ -146,4 +149,109 @@ static func fight(p: Dictionary, board: GridInventory, items: ItemDatabase, seed
 	var r := BattleSim.run(me, foe, rng, float(p["seconds"]))
 	var down := r.log.any(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DIED and e.side == 0)
 	return {"ok": r.winner == 0 if p["goal"] == BEAT else not down, "seconds": r.duration_sec(), "result": r, "player": me, "enemy": foe}
+
+
+## 那一场打掉对面多少生命
+static func dealt(one: Dictionary) -> float:
+	var sum := 0
+	for e: BattleEvent in (one["result"] as BattleResult).log:
+		if e.name == BattleEvent.DAMAGE and e.side == 1:
+			sum += e.get_int(&"amount")
+	return StatMath.to_float(sum)
+#endregion
+
+
+#region 册子
+## [member MetaState.puzzles]：{"done": {题: 星}, "laid": {题: 摆法}, "paid": [给过东西的组]}；没碰过是空的，不写键
+static func group_open(meta: MetaState, group: String) -> bool:
+	return not LATER.has(group) or (meta != null and not meta.core_kills.is_empty())
+
+
+## 做成过没有、几颗星（0 = 没做成，1 = 做成了，2 = 件数也不多于标准）
+static func stars(meta: MetaState, id: String) -> int:
+	return int((meta.puzzles.get("done", {}) as Dictionary).get(id, 0)) if meta != null else 0
+
+
+static func group_done(meta: MetaState, group: String) -> bool:
+	return in_group(group).all(func(p: Dictionary) -> bool: return stars(meta, p["id"]) >= DONE)
+
+
+## 二十道都做成了：木桩戴上帽子
+static func all_done(meta: MetaState) -> bool:
+	return all().all(func(p: Dictionary) -> bool: return stars(meta, p["id"]) >= DONE)
+
+
+## 这一道上回摆成什么样
+static func kept(meta: MetaState, id: String) -> Array:
+	return (meta.puzzles.get("laid", {}) as Dictionary).get(id, [])
+
+
+## 记下摆法（空 = 忘掉）。返回变没变
+static func keep(meta: MetaState, id: String, rows: Array) -> bool:
+	if kept(meta, id) == rows:
+		return false
+	var at: Dictionary = meta.puzzles.get_or_add("laid", {})
+	if rows.is_empty():
+		at.erase(id)
+		if at.is_empty():
+			meta.puzzles.erase("laid")
+	else:
+		at[id] = rows
+	return true
+
+
+## 做成了一道，用了 [param n] 件：记星；这一组刚好做完就给东西，一组只给一次。返回 {"stars", "more": 星变多了, "def": 给的（没有 null）, "hat": 刚好全做完}
+static func settle(meta: MetaState, p: Dictionary, n: int, items: ItemDatabase) -> Dictionary:
+	var had := stars(meta, p["id"])
+	var wore := all_done(meta)
+	var now := maxi(had, NEAT if n <= int(p["par"]) else DONE)
+	(meta.puzzles.get_or_add("done", {}) as Dictionary)[p["id"]] = now
+	var out := {"stars": now, "more": now > had, "def": null, "hat": not wore and all_done(meta)}
+	var paid: Array = meta.puzzles.get("paid", [])
+	if paid.has(p["group"]) or not group_done(meta, p["group"]):
+		return out
+	for g: Dictionary in groups():
+		var def := items.get_def(StringName(g["reward"])) if g["id"] == p["group"] else null
+		if def != null:
+			meta.puzzles["paid"] = paid + [g["id"]]
+			meta.grant_lossless([def])
+			out["def"] = def
+	return out
+
+
+## 读档：数字还原成整数，坏的丢掉
+static func from_save(raw: Variant) -> Dictionary:
+	var out := {}
+	if not raw is Dictionary:
+		return out
+	var done := {}
+	if raw.get("done") is Dictionary:
+		for id in raw["done"]:
+			if raw["done"][id] is float or raw["done"][id] is int:
+				done[String(id)] = clampi(int(raw["done"][id]), DONE, NEAT)
+	var laid_rows := {}
+	if raw.get("laid") is Dictionary:
+		for id in raw["laid"]:
+			var rows := _rows_from(raw["laid"][id])
+			if not rows.is_empty():
+				laid_rows[String(id)] = rows
+	var paid: Array = []
+	if raw.get("paid") is Array:
+		for g in raw["paid"]:
+			if g is String and not paid.has(g):
+				paid.append(g)
+	for pair in [["done", done], ["laid", laid_rows], ["paid", paid]]:
+		if not pair[1].is_empty():
+			out[pair[0]] = pair[1]
+	return out
+
+
+static func _rows_from(raw: Variant) -> Array:
+	var out: Array = []
+	if not raw is Array:
+		return out
+	for row in raw:
+		if row is Dictionary and row.get("at") is Array and (row["at"] as Array).size() == 2:
+			out.append({"i": int(row.get("i", -1)), "at": [int(row["at"][0]), int(row["at"][1])], "rot": int(row.get("rot", 0))})
+	return out
 #endregion

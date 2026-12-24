@@ -1793,6 +1793,23 @@ func bench_dir(side: int) -> String:
 	return "%s/%d/bench/%d" % [slots.root, slot, side] if slots != null else ""
 
 
+## 小题册（PUZZLE-01）：从头就在，试玩切片不列
+func puzzles_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and items != null
+
+
+## 小题最近一场的回放放哪；没有存档位就不留
+func puzzle_dir() -> String:
+	return "%s/%d/puzzle" % [slots.root, slot] if slots != null else ""
+
+
+## 做成了一道：记星、给东西，当场存盘。返回同 [method BenchPuzzles.settle]
+func settle_puzzle(p: Dictionary, n: int) -> Dictionary:
+	var got := BenchPuzzles.settle(meta, p, n, items)
+	save_meta()
+	return got
+
+
 ## 结算页给不给「做成雕像」
 func statue_open() -> bool:
 	return gallery_listed() and meta.boss_kills > 0 and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
