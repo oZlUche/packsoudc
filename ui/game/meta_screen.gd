@@ -314,8 +314,7 @@ func open(payload: Dictionary) -> void:
 	_caller_key = preload("res://ui/widgets/caller_figure.gd").new()     # GATE-01：门口站着的那位，点了才说话
 	_caller_key.pressed.connect(show_caller)
 	var gate := MarginContainer.new()     # 站在大门外的路中间（背景图画着的那道门）
-	gate.add_theme_constant_override("margin_left", GATE_AT.x)
-	gate.add_theme_constant_override("margin_top", GATE_AT.y)
+	UiTheme.margins(gate, GATE_AT.x, GATE_AT.y, 0, 0)
 	gate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board_col.add_child(gate)
 	_caller_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

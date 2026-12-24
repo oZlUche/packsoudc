@@ -78,7 +78,7 @@ func _pick_item(key: String, want: StringName) -> void:
 		b.name = "Give_%d" % inst.uid
 		b.icon = ItemPainter.art_of(inst.def, 48.0, ItemPainter.variant_of(inst))
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 48)
+		UiTheme.icon_width(b, 48)
 		grid.add_child(b)
 	_body.add_child(UiTheme.make_stone_button(UiText.t("gate.back"), show_choices))
 
