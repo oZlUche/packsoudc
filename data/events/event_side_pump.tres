@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_m306q"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_lvgnx"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/take_side.gd" id="3_ouewr"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_5f82b"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_2wjwi"]
+
+[sub_resource type="Resource" id="Resource_i7qof"]
+script = ExtResource("3_ouewr")
+faction = &"legion"
+against = &"society"
+
+[sub_resource type="Resource" id="Resource_2v0bp"]
+script = ExtResource("1_m306q")
+label = "接着抽。（后勤部队声望 +{take_side_gain}，魔法师协会声望 −{take_side_lose}）"
+labels = {
+"en": "Keep pumping. (Corps Standing +{take_side_gain}, Society Standing −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_lvgnx")]([SubResource("Resource_i7qof")])
+
+[sub_resource type="Resource" id="Resource_r3t2m"]
+script = ExtResource("3_ouewr")
+faction = &"society"
+against = &"legion"
+
+[sub_resource type="Resource" id="Resource_12u1p"]
+script = ExtResource("1_m306q")
+label = "停了听听。（魔法师协会声望 +{take_side_gain}，后勤部队声望 −{take_side_lose}）"
+labels = {
+"en": "Stop it and listen. (Society Standing +{take_side_gain}, Corps Standing −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_lvgnx")]([SubResource("Resource_r3t2m")])
+
+[sub_resource type="Resource" id="Resource_7ewf6"]
+script = ExtResource("1_m306q")
+label = "走开。"
+labels = {
+"en": "Walk away."
+}
+
+[resource]
+script = ExtResource("5_2wjwi")
+id = &"event_side_pump"
+title = "抽水机"
+titles = {
+"en": "The Pump"
+}
+text = "魔法师协会要停了抽水机，听墙后面的声音。工头不肯：「停一个时辰，下面两层就没了。」"
+texts = {
+"en": "The Mages' Society wants the pump stopped so they can listen to the sounds behind the wall. The foreman refuses. “Stop it for an hour or two and the two levels below are gone.”"
+}
+options = Array[ExtResource("1_m306q")]([SubResource("Resource_2v0bp"), SubResource("Resource_12u1p"), SubResource("Resource_7ewf6")])

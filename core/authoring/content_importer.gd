@@ -2363,6 +2363,8 @@ static func import_achievement(data: Dictionary, ctx: Context, report: ImportRep
 		report.error("target", "道具库里没有 %s" % def.target)
 	if def.kind == &"feat" and not Feats.IDS.has(def.target):
 		report.error("target", "没有这件事 '%s'（可用：%s）" % [def.target, ", ".join(Feats.IDS)])
+	if def.kind == &"marks" and not Feats.SETS.has(def.target):
+		report.error("target", "没有这一组 '%s'（可用：%s）" % [def.target, ", ".join(Feats.SETS)])
 	for i in def.grants.size():
 		if def.grants[i] == &"":
 			report.error("grants[%d]" % i, "空的解锁 id")
@@ -2481,8 +2483,10 @@ static func validate_techs(ctx: Context, report: ImportReport) -> void:
 			elif (ctx.techs[d.requires[i]] as TechDef).tree != d.tree:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 在另一棵树上（两棵树互不做前置）" % d.requires[i])     # 319
 		for id in d.needs:     # TECH-FOLD-01：条件里的科技得有、级数够
-			var other := ctx.techs.get(StringName(String(id)), null) as TechDef
-			if other == null or other.max_level() < int(d.needs[id]):
+			for one in TechService.gate_techs(String(id)):
+				var other := ctx.techs.get(one, null) as TechDef
+				if other != null and other.max_level() >= int(d.needs[id]):
+					continue
 				report.error("techs/%s.needs.%s" % [d.id, id], "没有这项科技，或者它没有 %d 级" % int(d.needs[id]))
 	var loop := TechService.cycle_members(defs)
 	if not loop.is_empty():
@@ -2729,6 +2733,12 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 					report.error(at, "声望加减不能是 0")
 				if Commissions.faction((o as ChangeReputation).faction) == null:
 					report.error(at, "找不到阵营 '%s'" % (o as ChangeReputation).faction)
+			elif o is TakeSide:     # DISPUTE-01
+				var ts := o as TakeSide
+				if ts.gain < 1 or ts.lose < 1:
+					report.error(at, "帮一边：加的、减的都至少 1")
+				if Sides.event_of(ts.faction, ts.against) != def.id:
+					report.error(at, "这一则争的不是 '%s' 和 '%s'（core/run/sides.gd 的 ABOUT）" % [ts.faction, ts.against])
 			elif o is GiveItem and not ctx.items.is_empty() and not ctx.items.has((o as GiveItem).item):
 				report.error(at, "找不到道具 '%s'" % (o as GiveItem).item)
 			elif o is GiveItem and not ctx.items.is_empty() and (ctx.items[(o as GiveItem).item] as ItemDef).is_sealed():
@@ -2949,8 +2959,9 @@ static func _validate_node_rules(rules: NodeRules, ctx: Context, report: ImportR
 	for eid in rules.event_factions:     # EVENT-MORE-02
 		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
 			report.error("event_factions", "找不到事件 '%s'" % eid)
-		if Commissions.faction(StringName(String(rules.event_factions[eid]))) == null:
-			report.error("event_factions", "找不到阵营 '%s'" % rules.event_factions[eid])
+		for who in NodeRules.factions_of(rules.event_factions[eid]):
+			if Commissions.faction(who) == null:
+				report.error("event_factions", "找不到阵营 '%s'" % who)
 	for gname in rules.event_groups:
 		var g = rules.event_groups[gname]
 		if not (g is Dictionary) or not ((g as Dictionary).get("events", null) is Dictionary):

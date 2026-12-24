@@ -1,0 +1,32 @@
+{
+  "id": "stagger",
+  "display_name": "错峰装填",
+  "display_names": {
+    "en": "Staggered Start"
+  },
+  "requires": [
+    "shop_refresh"
+  ],
+  "column": 1,
+  "lift": 1,
+  "description": "让几件兵器的第一下错开，免得挤在同一刻抢耐力。",
+  "descriptions": {
+    "en": "Space out opening strikes so your weapons don't drain stamina all at once."
+  },
+  "tree": "mechanism",
+  "effect": {
+    "type": "tech_rule",
+    "rule": "stagger"
+  },
+  "tiers": [
+    {
+      "insight": 1
+    },
+    {
+      "insight": 2
+    },
+    {
+      "insight": 3
+    }
+  ]
+}

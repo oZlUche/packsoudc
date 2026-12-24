@@ -1,0 +1,35 @@
+{
+  "id": "event_mend_clock",
+  "title": "停了的报时钟",
+  "titles": {
+    "en": "The Stopped Clock"
+  },
+  "text": "钟停在四点十分。下面的长椅上放着一把伞，像是等过人。",
+  "texts": {
+    "en": "The clock has stopped at ten past four. An umbrella lies on the bench below, as if someone had been waiting."
+  },
+  "options": [
+    {
+      "label": "{mend_deal}",
+      "labels": {
+        "en": "{mend_deal}"
+      },
+      "outcomes": [
+        {
+          "type": "mend_place"
+        }
+      ]
+    },
+    {
+      "label": "先不修，离开",
+      "labels": {
+        "en": "Leave it for now"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}

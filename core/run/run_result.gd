@@ -68,6 +68,8 @@ var board_size: Vector2i = Vector2i.ZERO
 var value: int = 0
 ## 091：这一局击败了核心（BOSS）没有 —— 成就的条件看它
 var boss_cleared: bool = false
+## NIGHT-01：夜里走的，打赢首领时天亮了
+var dawn := false
 ## ROLE-MERCHANT-01：行商付钱谈判过关（不算击败核心；开下一张主图，不推进难度）
 var core_negotiated: bool = false
 ## ACH-01：成就要记的事（[method Feats.of_run]）
@@ -112,6 +114,8 @@ var exhibit_delivered: Array = []
 var exhibit_total: int = 0
 var exhibit_auction: int = 0
 var collector_cut: int = 0
+## LINK-01：接着走的一趟，第一张图的账（[method LinkedTrip.record]）；平常的一局空。上面的步数、点数、场数都是两张图合计
+var first: Dictionary = {}
 
 
 ## 结束了的一局才算得出账；没结束返回 null
@@ -183,6 +187,13 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 		r.discoveries = maxi(0, state.travel.arrivals.size() - 1)
 		r.exploration = state.travel.exploration
 	r.visited = arrived_count(state)
+	if LinkedTrip.second(state):
+		r.first = state.link["first"]
+		r.steps += int(r.first["steps"])
+		r.distance += int(r.first["distance"])
+		r.discoveries += int(r.first["discoveries"])
+		r.exploration += int(r.first["exploration"])
+		r.visited += int(r.first["visited"])
 	r.battles_won = int(state.tally.get("battles_won", 0))
 	r.battles_lost = int(state.tally.get("battles_lost", 0))
 	r.elite_won = int(state.tally.get("elite_won", 0))
@@ -201,6 +212,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	r.found.sort()
 	r.board_size = state.board.size if state.board != null else Vector2i.ZERO
 	r.boss_cleared = state.boss_cleared
+	r.dawn = Night.chosen(state) and not Night.dark(state)
 	r.core_negotiated = state.core_negotiated
 	r.feats = Feats.of_run(state, extracted)
 	r.scale_id = state.scale_id()
@@ -228,17 +240,18 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var boxed := {}
 	for uid in P06Protection.boxed(state.board):
 		boxed[uid] = true
+	var all_home := extracted and r.reason == SideAreaDef.HOME     # AREA-01：灯灭了，放在地上的也一起回营地
 	for inst: ItemInstance in actual:
 		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
 		if inst.is_issued() or state.issued_by_record(inst):
 			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
-		elif inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
+		elif inst.def.bag_homing and not (extracted and (all_home or state.board.has_item(inst.uid))):
 			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架
 		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
-		elif extracted and state.board.has_item(inst.uid):
+		elif extracted and (all_home or state.board.has_item(inst.uid)):
 			target = "carried"
 		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):
 			target = "sacrificed"     # P06-2：战败时完整在生效的匣里
@@ -263,7 +276,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		RoleRun.of(state).closing(state, r)     # 478
-		for inst in state.board.items():
+		for inst in actual if all_home else state.board.items():
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":
 				continue
@@ -309,7 +322,7 @@ func compute_score(lit: int = 0, rules: ScoreRules = null) -> int:
 		rules = ScoreRules.load_rules()
 	var loot := 0
 	if rules.loot_counts:     # 319：按本局新得的算（带进带出、买来带出不得分）
-		loot = safe_net + (loot_net if is_extracted() else 0)
+		loot = safe_net + int(first.get("sent_net", 0)) + (loot_net if is_extracted() else 0)
 	var normal := maxi(0, battles_won - elite_won - boss_won)
 	var battle := normal * rules.kill_points("normal") + elite_won * rules.kill_points("elite") + boss_won * rules.kill_points("boss")
 	var explore := visited * rules.explore_points("visited") + searches * rules.explore_points("search") \
@@ -357,6 +370,8 @@ func to_dict() -> Dictionary:
 		"faith": faith_top, "score": score, "score_parts": score_parts.duplicate(),
 		"score_v": ScoreRules.load_rules().version, "insight": insight, "run_id": run_id,     # 319
 	}
+	if not first.is_empty():
+		d["first"] = {"chapter": first["chapter"], "sent": (first["sent"] as Array).size(), "sent_value": first["sent_value"]}     # LINK-01
 	if faith_converted:
 		d["converted"] = true
 	if run_level > 1:

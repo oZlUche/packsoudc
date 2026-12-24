@@ -256,7 +256,7 @@ static func run_unlock(t: TestCase) -> void:
 				f.resume()
 				break
 		t.check(f.meta.core_clears.has(FORD), "记下渡口首胜")
-		t.eq(f.meta.pending_maps, [WOOD], "提示新地图一次")
+		t.eq(f.meta.pending_maps, [WOOD, &"empty_market"], "提示新地图一次（AREA-01：连同小型区域）")
 		t.check(_ids(f).has(WOOD), "渡口首胜后能选林海")
 		r.dispose()
 	var old := _fresh(c)

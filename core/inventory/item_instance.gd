@@ -427,6 +427,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BagFold.KEY):     # TECH-FOLD-01：折过角的包先折好，补丁再贴
 		BagFold.restore(inst)
 	BagTune.normalize(inst)     # TECH-TUNE-01
+	Stagger.normalize(inst)     # STAGGER-01
 	if inst.state.has("scav_patch_cells") and found.is_bag:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":
@@ -446,6 +447,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BASIS_KEY):     # 319：本金同理
 		inst.state[BASIS_KEY] = int(inst.state[BASIS_KEY])
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
+	ItemChange.normalize_state(inst.state)     # TRANSFORM-01
 	ItemStory.normalize_state(inst.state)     # ITEM-STORY-01
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])

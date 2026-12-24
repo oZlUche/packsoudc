@@ -16,7 +16,8 @@ static func _natural(t: TestCase, f: GameFlow, c: TestSupport.Content, seeds: Ar
 	for s in seeds:
 		var run := Trip._go(f, c, s)
 		var node := P06ParcelTrip.node_of(run)
-		if node >= 0 and node != run.travel.current_id and Support.walk_to(f, node, GameFlow.Screen.SEARCH) and not run.is_over():
+		if node >= 0 and node != run.travel.current_id and Support.walk_to(f, node, GameFlow.Screen.SEARCH) and not run.is_over() \
+				and not run.current_node().content.has("spot"):     # SEARCH-01：架子、枯井、兽窝没有普通搜索界面，换下一个种子
 			t.eq(f.screen, GameFlow.Screen.SEARCH, "种子 %d：自然走到落点 %d，停在搜索界面" % [s, node])
 			return run
 		if not run.is_over():
@@ -32,7 +33,7 @@ static func _box_count(run: RunState) -> int:
 
 static func run_route_search(t: TestCase) -> void:
 	t.begin("4B 接线 · 路线一：自然走到落点，「暂不开启」不动；搜尽再开，普通搜索与包裹独立；对照先开再搜，搜索次数照旧")
-	var c = NodeScreens._content()
+	var c = NodeScreens._route_content()     # 固定种子的路线
 	for order in ["search_first", "open_first"]:
 		var f := Trip._flow(c)
 		var parcel := Trip._seed_parcel(t, f, c)

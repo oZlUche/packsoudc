@@ -4,6 +4,7 @@ class_name RouteQuoteModule
 extends RunModule
 
 const ID := &"route_quote"
+const DONE := -2     # LINK-01：第一张图已经进过头一家店
 
 ## 问过了（地图上要标出来）
 signal updated()
@@ -36,14 +37,14 @@ func install(run: RunState) -> void:
 
 
 func _on_shop_opened(at: MapNode, session: ShopSession) -> void:
-	if first < 0 and not paused and at != null and session != null and not session.private:
+	if first == -1 and not paused and at != null and session != null and not session.private:
 		first = at.id
 
 
 ## 现在能不能问：开着的正是头一家店，还没问过，前面还有别的店
 func can_ask() -> bool:
 	var shop := _run.events.current_shop if _run != null and _run.events != null else null
-	return not paused and node < 0 and shop != null and shop.node != null and not shop.private and shop.node.id == first and next_shop() != null
+	return not paused and node == -1 and shop != null and shop.node != null and not shop.private and shop.node.id == first and next_shop() != null
 
 
 ## 最近的一家还没去过的别的店
@@ -76,9 +77,12 @@ func stock_kind(shop: MapNode) -> int:
 	var uid := ItemInstance._next_uid
 	var ctx := ev.hooks.run_context()
 	var copy := MapNode.from_dict(shop.to_dict())
-	var session := ShopSession.new(copy, ev.economy, ev.items, Wallet.new(0), ev.depth_at(shop), ctx.shop_price_mult, ev.bag_pool, ctx.scrap_stall)
+	var session := ShopSession.new(copy, ev.economy, ev.items, Wallet.new(0), ev.depth_at(shop), ctx.shop_price_mult, ev.bag_pool, ctx.scrap_stall, Callable(), Sides.FORD_STOCK if Sides.helped(_run, Sides.STONE, &"envoy") else 0, false, ctx.shop_remedy)
 	var count := {}
-	for inst: ItemInstance in session.board.items():
+	var goods := session.board.items()
+	for offer in session.offers:     # SHOP-KIND-01
+		goods.append_array((offer["board"] as GridInventory).items())
+	for inst: ItemInstance in goods:
 		var k := GridTidy.kind_of(inst.def)
 		count[k] = int(count.get(k, 0)) + 1
 	ItemInstance._next_uid = uid

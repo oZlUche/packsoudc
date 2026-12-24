@@ -24,10 +24,13 @@ const DEFAULTS := {
 	"vitality": -1,      # 体力；-1 = 满
 	"strength": -1,      # 敌人强度；-1 = 按章节算
 	"finds": "",         # 搜索点每次搜出什么：一次一段用 / 隔开，一次几件用 , 隔开；空 = 随机
+	"origin": "",        # 精英的来头（[constant EliteOrigin.ALL]）；空 = 没有
 	"spot": "",          # 搜索点换成哪一种：shelf / dry_well / den；空 = 普通搜索
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
 	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
+	"shop": "",          # 商店是哪种怪店：weigh / slab / guess；空 = 普通商店
+	"night": false,      # 夜里（[Night]）
 	"temper": "",        # 宝箱点是哪种箱子：bell_chest / twin_chest / scale_chest；空 = 普通箱子
 	"rarity": -1,        # 宝箱的稀有度 0～5；-1 = 按规则掷
 	"hunters": false,    # 猎手会不会来
@@ -103,6 +106,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有章节 %s" % s["chapter"]
 	if String(s["character"]) != "" and f.character_of(StringName(String(s["character"]))) == null:
 		return "没有角色 %s" % s["character"]
+	if String(s["origin"]) != "" and (kind != "elite" or not EliteOrigin.ALL.has(StringName(String(s["origin"])))):
+		return "没有 %s 这种来头，来头也只给精英" % s["origin"]
 	if String(s["difficulty"]) != "" and f.difficulty_of(StringName(String(s["difficulty"]))) == null:
 		return "没有难度 %s" % s["difficulty"]
 	if String(s["faith"]) != "" and not f.faith_defs.has(StringName(String(s["faith"]))):
@@ -111,6 +116,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有天候 %s" % s["weather"]
 	if String(s["temper"]) != "" and not ChestTemper.ALL.has(StringName(String(s["temper"]))):
 		return "没有 %s 这种箱子" % s["temper"]
+	if String(s["shop"]) != "" and (kind != "shop" or not OddShop.ALL.has(StringName(String(s["shop"])))):
+		return "没有 %s 这种店" % s["shop"]
 	for word in _words(s["items"]):
 		if item_id(f, word) == &"" and f.loadout_of(word) == null:
 			return "没有道具或行装 %s" % word
@@ -163,6 +170,8 @@ static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 		at["event" if String(s["kind"]) == "event" else "enemy"] = String(s["id"])
 	if int(s["strength"]) >= 0:
 		at["strength"] = int(s["strength"])
+	if String(s["shop"]) != "":
+		at[OddShop.KEY] = String(s["shop"])
 	if String(s["spot"]) != "":
 		PuzzleSpot.put(g.get_node(TARGET), String(s["spot"]))
 	if String(s["finds"]) != "":
@@ -187,6 +196,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	var chapter := f.chapter_of(StringName(String(s["chapter"]))).on_fixed_map(path)
 	chapter.intro_event = &""
 	chapter.departure_event = &""
+	chapter.side_area = null     # AREA-01：试一个环节，不管这张小图开没开、钟走完去哪
 	chapter.opening_qual_pick = false     # 开局那次选牌和要试的环节无关
 	f.skip_prologue()
 	f.meta.grant_unlock(StringName("main:" + String(chapter.id)))
@@ -198,6 +208,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	if not bool(s["hunters"]):
 		f.hunter_defs = {}
 	f.next_weather = StringName(String(s["weather"]))
+	f.next_night = bool(s["night"])
 	var hard := f.difficulty_of(StringName(String(s["difficulty"])))
 	if hard != null and hard.requires_unlock != &"":
 		f.meta.grant_unlock(hard.requires_unlock)
@@ -214,6 +225,8 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	node.type = KINDS[String(s["kind"])]     # 开局挂的那些隐藏内容可能改过它
 	if String(s["kind"]) == "event" and String(s["id"]) != "":
 		node.content["event"] = String(s["id"])
+	if String(s["origin"]) != "":
+		node.content[EliteOrigin.KEY] = String(s["origin"])
 	if String(s["kind"]) == "chest":
 		ChestPlacer.roll_one(node, run.events.chest_rules(), run.events.chest_skin)
 		if int(s["rarity"]) >= 0:
@@ -323,6 +336,8 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			var goods := []
 			for inst in shop.board.items():
 				goods.append({"id": String(inst.def.id), "price": shop.price_of(inst.def)})
+			for offer in shop.offers:     # 怪店：一板一个价；猜价的写底价
+				goods.append({"id": "+".join((offer["board"] as GridInventory).items().map(func(i: ItemInstance) -> String: return String(i.def.id))), "price": int(offer.get("price", offer.get("floor", 0)))})
 			shop.leave()
 			if f.screen == GameFlow.Screen.SHOP:
 				f.resume()

@@ -1,0 +1,11 @@
+{
+  "id": "smith_horn_lute",
+  "output": "horn_lute",
+  "inputs": {
+    "hardwood_plank": 2,
+    "antler": 2,
+    "silver_ingot": 1
+  },
+  "funds": 140,
+  "group": "trinket"
+}

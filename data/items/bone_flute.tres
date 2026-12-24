@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_okr2s"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_v4bwc"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_6yn3a"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_onins"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_wudvb"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_mwgyk"]
+[ext_resource type="Script" path="res://core/battle/effects/ring_instrument.gd" id="7_tho03"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_8p0hm"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_etm5v"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_bqq0e"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_4h5vp"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_40sfp"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_mi745"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_rrgf3"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_3w6jm"]
+
+[sub_resource type="Resource" id="Resource_58kqh"]
+script = ExtResource("4_onins")
+
+[sub_resource type="Resource" id="Resource_ok732"]
+script = ExtResource("7_tho03")
+stamina = 4.0
+
+[sub_resource type="Resource" id="Resource_i507v"]
+script = ExtResource("8_8p0hm")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_e6kom"]
+script = ExtResource("3_6yn3a")
+trigger = SubResource("Resource_i507v")
+cadence = SubResource("Resource_58kqh")
+effects = Array[ExtResource("6_mwgyk")]([SubResource("Resource_ok732")])
+
+[sub_resource type="Resource" id="Resource_nvqoc"]
+script = ExtResource("9_etm5v")
+rules = Array[ExtResource("3_6yn3a")]([SubResource("Resource_e6kom")])
+
+[sub_resource type="Resource" id="Resource_6sju5"]
+script = ExtResource("14_rrgf3")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+
+[resource]
+script = ExtResource("13_mi745")
+id = &"bone_flute"
+display_name = "骨笛"
+display_names = {
+"en": "Bone Flute"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_6sju5")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"trinket", &"instrument"])
+material = "bone"
+combat = SubResource("Resource_nvqoc")

@@ -1,4 +1,4 @@
-## TECH-LAB-01：规则写在别处、由用它的地方问 [method TechService.level] 的科技（拆样制模 [PrepList] / [CraftSwap]、路标拓印 [WaymarkModule]）。
+## TECH-LAB-01：规则写在别处、由用它的地方问 [method TechService.level] 的科技（拆样制模 [PrepList] / [CraftSwap]、路标拓印 [WaymarkModule]、错峰装填 [Stagger]）。
 ## 自己不改局外数据，只管说明面板那一行
 class_name TechRule
 extends TechEffect
@@ -19,4 +19,4 @@ func describe_level(level: int, _buff_defs: Dictionary = {}) -> String:
 
 
 func applies_next_run() -> bool:
-	return rule == "waymark"
+	return rule == "waymark" or rule == "stagger"

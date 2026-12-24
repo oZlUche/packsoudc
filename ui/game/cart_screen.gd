@@ -45,16 +45,14 @@ func open(_payload: Dictionary) -> void:
 	_push = ScrollKey.primary(_push_text(), push)
 	_push.name = "Push"
 	keys.add_child(_push)
-	var back := ScrollKey.make(UiText.t("fire.close"), to_map)
-	back.tooltip_text = UiText.pick({"zh": "没推走的退回背包，放不下的放在地上（Esc）", "en": "Items go back to your pack, or to the Ground if there's no room (Esc)"})
-	keys.add_child(back)
+	keys.add_child(_back_key())
 	left.add_child(keys)
 
 	_inv = _mount_bag(row, _view, _cart.bed)
 	_inv.quick_pick = _pick_cart
 	_view.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: take_back(uid))
 	_tip_double(_view, "act.take_back")
-	_tip_quick(_inv, "act.to_cart", why_text)
+	_tip_quick(_inv, _put_key(), why_text)
 	_drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
 		return target != _cart.bed or _cart.why_not(inst) == ""
 	_drag.drag_finished.connect(_on_drag_finished)
@@ -69,6 +67,16 @@ func _title() -> String:
 
 func _push_text() -> String:
 	return UiText.pick({"zh": "推下去", "en": "Push it down"})
+
+
+func _put_key() -> String:
+	return "act.to_cart"
+
+
+func _back_key() -> Button:
+	var back := ScrollKey.make(UiText.t("fire.close"), to_map)
+	back.tooltip_text = UiText.pick({"zh": "没推走的退回背包，放不下的放在地上（Esc）", "en": "Items go back to your pack, or to the Ground if there's no room (Esc)"})
+	return back
 
 
 ## 车斗下面那几行字

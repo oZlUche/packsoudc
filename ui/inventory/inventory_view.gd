@@ -47,6 +47,8 @@ const COLOR_BAD := Color(0.9, 0.3, 0.3, 0.35)
 ## 放得下，但会把别人顶出来。必须和「放不下」区分开 —— 都画成红的，
 ## 玩家会以为这一下没生效；都画成绿的，东西就会不声不响地被挤走。
 const COLOR_DISPLACE := Color(0.95, 0.72, 0.25, 0.38)
+## STACK-01：被压住的格
+const COLOR_COVERED := Color(0.05, 0.05, 0.08, 0.62)
 ## 即将被顶出来的那几件，描一圈边，让人看清代价
 const COLOR_VICTIM := Color(0.98, 0.62, 0.25)
 ## 239 → 作者 10-27：拿起时占格不描框，整格铺一层淡的稀有度色（格与格之间不留缝）；包只铺一层更淡的包灰
@@ -117,6 +119,12 @@ const GROUND_WAREHOUSE := {
 @export var show_adjacency: bool = true
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
+## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
+var first_marks: Dictionary = {}:
+	set(v):
+		if v != first_marks:
+			first_marks = v
+			queue_redraw()
 ## 集市（作者 2026-12-05）：追踪的科技还缺的材料（道具 id → true），左上角画追踪标记
 var tracked_ids: Dictionary = {}
 ## 281：先不画的物品（uid → true）—— 寂灭的黑洞动画自己画那件，演完再交回来。持有方设，改了 queue_redraw
@@ -841,15 +849,22 @@ func _draw() -> void:
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
 	var active_faith := FaithState.board_tag(inventory) if show_adjacency else &""
 	var linked: Dictionary = link_marks()["uids"] if view_mode == VIEW_LINKS else {}     # §6 联动：连上了的道具
-	for inst in inventory.items():
+	var order := inventory.items()
+	var tops := order.filter(func(x: ItemInstance) -> bool: return x.state.has(BoardStack.KEY)) if inventory.shared_count() > 0 else []
+	if not tops.is_empty():     # STACK-01：叠在上面的后画
+		order = order.filter(func(x: ItemInstance) -> bool: return not tops.has(x)) + tops
+	for inst in order:
 		var item := inst as ItemInstance
 		if inventory.acts_as_bag(item.def) or veiled.has(item.uid):
 			continue
+		if not tops.is_empty() and item == tops[0]:
+			_draw_covered()
 		var cells := item.cells()
 		var anchor := cell_origin_px(item.origin)
 		var dormant := show_adjacency and FaithState.is_inert(item.def, active_faith)     # 信仰重构 B：派生赐福版基础层还在，不压灰
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
 		var benched := item.is_benched()
+		dormant = dormant or Boots.idle(inventory, item)     # GLOVE-01：没穿上的靴子变淡
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
 		if view_mode == VIEW_EROSION:
 			muted = muted or erosion_note(item) == ""     # §6 侵蚀：没被侵蚀的压灰
@@ -908,6 +923,8 @@ func _draw() -> void:
 		ItemPainter.draw_quality(self, item, item.rotation, anchor, cell_px, tint)     # 279 补充二：品质：右下角小菱形
 		if picked:
 			ItemPainter.draw_check(self, item, item.rotation, anchor, cell_px)     # 268：勾了的
+		if first_marks.has(item.uid) and not erosion_plate:
+			_draw_erosion_plate(cells, anchor, String(first_marks[item.uid]), COLOR_TEXT)
 		if badges.has(item.uid):
 			var badge := String(badges[item.uid])
 			var box := item.def.shape.size_rotated(item.rotation)
@@ -983,6 +1000,13 @@ func _draw() -> void:
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
 	_draw_bag_marks()
+
+
+## STACK-01：被压住的那几格压暗，看得出下面还有一件
+func _draw_covered() -> void:
+	for low in inventory.items():
+		for c in inventory.shared_cells((low as ItemInstance).uid):
+			draw_rect(Rect2(cell_origin_px(c), Vector2.ONE * cell_px), COLOR_COVERED, true)
 
 
 ## BAG-FIELD-01：现在有事可办的包（uid 数组；持有方给），右上角亮一枚铜记号，点它展开选择
@@ -1472,7 +1496,8 @@ func _collect_overhead(marks: Dictionary, item: ItemInstance) -> void:
 
 func _grant_lit(item: ItemInstance) -> Array[int]:
 	var p := GrowthProfile.adjacency_of(item)
-	return BattleCompiler._lit_neighbors(inventory, item, p.grant_cells, p.grant_filter, p.grant_filter_all) if p.grant_need != "" else [] as Array[int]
+	var none: Array[int] = []
+	return none if p.grant_need == "" else BattleCompiler._lit_neighbors(inventory, item, p.grant_cells, p.grant_filter, p.grant_filter_all)
 
 
 ## 193 补充二（作者 2026-10-18 21:39 定 40）：格位图标的边长 —— 40，格子小了按格宽的 0.67 缩（格 60 时正好 40）

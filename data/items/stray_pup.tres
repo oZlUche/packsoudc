@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_81qtj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_coixs"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_klykm"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_ulkoe"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_y1f6l"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_l1pus"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="7_1uue2"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_01bge"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_hg1si"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_5jav7"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_e7b3q"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_abjte"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_bdehr"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_jboeo"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_uvv30"]
+
+[sub_resource type="Resource" id="Resource_vs0xi"]
+script = ExtResource("4_ulkoe")
+seconds = 2.4
+
+[sub_resource type="Resource" id="Resource_rqwp4"]
+script = ExtResource("7_1uue2")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_klymh"]
+script = ExtResource("8_01bge")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ld01g"]
+script = ExtResource("3_klykm")
+trigger = SubResource("Resource_klymh")
+cadence = SubResource("Resource_vs0xi")
+effects = Array[ExtResource("6_l1pus")]([SubResource("Resource_rqwp4")])
+
+[sub_resource type="Resource" id="Resource_6hmfu"]
+script = ExtResource("9_hg1si")
+base_stats = {
+"damage": 3
+}
+rules = Array[ExtResource("3_klykm")]([SubResource("Resource_ld01g")])
+
+[sub_resource type="Resource" id="Resource_s2ro7"]
+script = ExtResource("14_jboeo")
+
+[resource]
+script = ExtResource("13_bdehr")
+id = &"stray_pup"
+display_name = "跟着你的小狗"
+display_names = {
+"en": "Stray Pup"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_s2ro7")
+rarity = 1
+tags = Array[StringName]([&"pet"])
+material = "flesh"
+combat = SubResource("Resource_6hmfu")

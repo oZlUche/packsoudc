@@ -1,0 +1,20 @@
+{
+  "id": "night_lantern",
+  "display_name": "借来的提灯",
+  "display_names": {
+    "en": "Borrowed Lantern"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "weight": 1,
+  "tags": [
+    "run_only",
+    "crafted"
+  ],
+  "material": "metal"
+}

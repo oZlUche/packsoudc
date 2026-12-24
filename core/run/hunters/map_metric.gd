@@ -14,6 +14,7 @@ var mode: StringName = STEPS
 var positions: Dictionary = {}
 var _graph: MapGraph = null
 var _cache: Dictionary = {}     # from id → distance_map
+var _version := -1     # TRACE-01：路改过就重算
 
 
 func _init(p_graph: MapGraph = null, p_mode: StringName = STEPS) -> void:
@@ -37,6 +38,9 @@ func distance(a: int, b: int) -> float:
 func steps(a: int, b: int) -> int:
 	if _graph == null:
 		return 1 << 20
+	if _version != _graph.version:
+		_cache.clear()
+		_version = _graph.version
 	if not _cache.has(a):
 		_cache[a] = MapNavigator.distance_map(_graph, a)
 	var d: Dictionary = _cache[a]

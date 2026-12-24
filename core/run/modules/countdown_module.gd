@@ -74,7 +74,7 @@ func pause_changed() -> void:
 
 ## 这一局的倒计时总数（行动点）；0 = 没有
 func limit() -> int:
-	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather) if _run != null else 0
+	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather, MendedPlaces.clock_extra(_run) + FellMark.clock_extra(_run), Night.chosen(_run)) if _run != null else 0
 
 
 func has_countdown() -> bool:
@@ -212,12 +212,12 @@ static func penalty_for(p_chapter: ChapterDef, sid: StringName, value: int) -> i
 	return over_for(p_chapter, sid, value) / p_chapter.carry_over_cost
 
 
-## 094：算上超带的倒计时；有倒计时的至少留 1
-static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: StringName = &"") -> int:
-	var base := Weather.stretch(base_limit_for(p_chapter, sid), sky)     # WEATHER-02：钟走慢了
+## 094：算上超带的倒计时；有倒计时的至少留 1。TRACE-01：[param extra] = 报时钟修好以后多的几点
+static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: StringName = &"", extra: int = 0, night: bool = false) -> int:
+	var base := Night.clock(Weather.stretch(base_limit_for(p_chapter, sid), sky), night)     # WEATHER-02：钟走慢了；NIGHT-01：夜里少一点
 	if base <= 0:
 		return 0
-	return maxi(1, base - penalty_for(p_chapter, sid, value))
+	return maxi(1, base + extra - penalty_for(p_chapter, sid, value))
 #endregion
 
 
@@ -252,7 +252,7 @@ func evaluate_status() -> void:
 	var closing := closing_extract_id()
 	if closing >= 0 and rest == PaidExtracts.closes_at(_run.map.get_node(closing)):
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
-	if rest <= 0:
+	if rest <= 0 and not SideAreaModule.returns_home(_run):     # AREA-01：小型区域走完是回营地
 		_run.fail(&"time_out")
 
 

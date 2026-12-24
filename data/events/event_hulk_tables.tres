@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_2i0f6"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_4sogf"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_3i4jn"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_8eape"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_2ao43"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_mr64p"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="7_bndgq"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="8_mln7e"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="9_sd8fl"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_s5kqg"]
+
+[sub_resource type="Resource" id="Resource_1b2s4"]
+script = ExtResource("3_3i4jn")
+
+[sub_resource type="Resource" id="Resource_ncy7g"]
+script = ExtResource("4_8eape")
+item = &"ship_nail"
+count = 2
+
+[sub_resource type="Resource" id="Resource_e6i2t"]
+script = ExtResource("5_2ao43")
+text = "钉子一根根起出来，菜跟着滑走了。"
+texts = {
+"en": "The nails come out one by one. The dinner slides off after the chairs."
+}
+
+[sub_resource type="Resource" id="Resource_sfcps"]
+script = ExtResource("1_2i0f6")
+label = "把钉子起出来（倒计时 −{pass_time_actions}，{item:ship_nail} ×{give_item_count}）"
+labels = {
+"en": "Pull the nails (Countdown −{pass_time_actions}, {item:ship_nail} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_4sogf")]([SubResource("Resource_1b2s4"), SubResource("Resource_ncy7g"), SubResource("Resource_e6i2t")])
+
+[sub_resource type="Resource" id="Resource_ad0e6"]
+script = ExtResource("7_bndgq")
+
+[sub_resource type="Resource" id="Resource_2dbc5"]
+script = ExtResource("4_8eape")
+item = &"linen_bolt"
+
+[sub_resource type="Resource" id="Resource_ypr22"]
+script = ExtResource("8_mln7e")
+amount = 20
+
+[sub_resource type="Resource" id="Resource_fifib"]
+script = ExtResource("5_2ao43")
+text = "桌布底下压着饭钱。看来没有人来收。"
+texts = {
+"en": "The dinner money was tucked under the cloth. No one ever came to collect."
+}
+
+[sub_resource type="Resource" id="Resource_5mws5"]
+script = ExtResource("9_sd8fl")
+
+[sub_resource type="Resource" id="Resource_nxdig"]
+script = ExtResource("1_2i0f6")
+label = "连桌布一起掀了（体力 −{spend_vitality_amount}，{item:linen_bolt} ×{give_item_count}，+{change_money_amount}）"
+labels = {
+"en": "Rip the tablecloth off (Vitality −{spend_vitality_amount}, {item:linen_bolt} ×{give_item_count}, +{change_money_amount})"
+}
+requires = Array[ExtResource("6_mr64p")]([SubResource("Resource_5mws5")])
+outcomes = Array[ExtResource("2_4sogf")]([SubResource("Resource_ad0e6"), SubResource("Resource_2dbc5"), SubResource("Resource_ypr22"), SubResource("Resource_fifib")])
+
+[sub_resource type="Resource" id="Resource_hdmc8"]
+script = ExtResource("1_2i0f6")
+label = "把椅子扶回来，离开"
+labels = {
+"en": "Set the chairs back up and leave"
+}
+
+[resource]
+script = ExtResource("10_s5kqg")
+id = &"event_hulk_tables"
+title = "钉死的餐桌"
+titles = {
+"en": "The Nailed-Down Tables"
+}
+text = "桌子钉在地板上，椅子全滑到了另一头。桌上的菜也还在，用钉子钉着。"
+texts = {
+"en": "The tables are nailed to the floor. The chairs have all slid to the far end. Dinner is still on the tables, nailed down too."
+}
+options = Array[ExtResource("1_2i0f6")]([SubResource("Resource_sfcps"), SubResource("Resource_nxdig"), SubResource("Resource_hdmc8")])
