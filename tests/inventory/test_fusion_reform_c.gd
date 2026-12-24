@@ -325,6 +325,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/sunken_mine.json": ["glowcap", "mycelium_cord", "rootsilver_ore", "false_scale", "turned_mirror"],
 	# MAP06-E：野蜂蜜是缠根林海的特产；两名首领身上的三样
 	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],
+	"res://data/authoring/chapters/bee_slope.json": ["hive_bear_claw"],     # AREA-04
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
 	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来
