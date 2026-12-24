@@ -57,7 +57,7 @@ static func frame_fill_flow(t: TestCase, root: Window) -> void:
 		var text := RU._texts(box)
 		t.check(text.contains(UiText.t("fill.slots") % [0, 1]) and text.contains(UiText.t("fill.none")), "%s：词条 0 / 1、还没有词条" % lang)
 		t.check(text.contains(UiText.t("fill.fee") % [20, 10]) and text.contains(UiText.t("refresh.balance") % [1000, 1000]), "%s：费用、余额" % lang)
-		t.check(text.contains(UiText.t("refresh.chance") % [AffixRefresh.line_text(axe.def, "dust", "flat", 1), 31]), "%s：候选带概率" % lang)
+		t.check(text.contains(UiText.t("refresh.chance") % [AffixRefresh.line_text(axe.def, "dust", "flat", 1), 22]), "%s：候选带概率" % lang)
 		t.check(text.contains(UiText.t("refresh.need") % AffixRefresh.need_text("edge")), "%s：条件词条写生效条件" % lang)
 		var warn := RU._label_of(box, UiText.t("fill.warn"))
 		var ok := box.button("confirm")

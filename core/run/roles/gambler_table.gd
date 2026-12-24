@@ -96,7 +96,7 @@ static func odds(run: RunState, node: MapNode, k: int) -> Array:
 
 
 static func _is_search(node: MapNode) -> bool:
-	return node.type == &"search"
+	return node.type == &"search" and not PuzzleSpot.on(node)     # SEARCH-01：架子、枯井、兽窝不开搜索的赌局
 
 
 ## 本图猜大小的线 ×10：已标明的搜索点首次搜索的平均件数，四舍五入到一位小数。第一次问时定下，不跟着搜过的点变。没有搜索规则 = -1
@@ -395,7 +395,7 @@ static func _open_hand(run: RunState, game: String) -> Dictionary:
 ## 一次普通搜索有了结果：锁进这一手。神明多给的几件（[member SearchSession.bonus_items]）不算进件数
 static func on_search(run: RunState, session: SearchSession, found: Array[StringName], met: Dictionary) -> void:
 	var h := _open_hand(run, SEARCH)
-	if h.is_empty() or session == null or session.kind != SearchSession.KIND_SEARCH or session.detached:
+	if h.is_empty() or session == null or session.kind != SearchSession.KIND_SEARCH or session.detached or PuzzleSpot.on(session.node):
 		return
 	var count := 0
 	if met.is_empty():

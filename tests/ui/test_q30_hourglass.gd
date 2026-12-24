@@ -47,7 +47,9 @@ static func _trip(t: TestCase, game, value: int, mode: String, samples: Array) -
 	for id in r.map.node_ids():
 		var x := r.map.get_node(id)
 		if x != n:
-			other.append([x.id, x.type, x.content])
+			var c: Dictionary = x.content.duplicate(true)
+			c.erase(PuzzleSpot.KEY)     # SEARCH-01：首胜后首领的机关占住几个点，那几个点不换成架子、枯井、兽窝
+			other.append([x.id, x.type, c])
 	var digest := JSON.stringify(other).sha256_text()
 	samples.append(digest)
 	var preview := Q._read(t, r, n)

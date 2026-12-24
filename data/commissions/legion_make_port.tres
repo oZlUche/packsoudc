@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_ayqe4"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_vyqch"]
+
+[sub_resource type="Resource" id="Resource_h3xlt"]
+script = ExtResource("2_vyqch")
+goal = &"carry_kinds"
+count = 4
+params = {
+"ids": ["ship_nail"],
+"per": "item"
+}
+where = &"carry"
+text = "从搁浅船骸带出四枚船钉"
+texts = {
+"en": "Bring four Ship Nails out of the Stranded Hulk"
+}
+
+[resource]
+script = ExtResource("1_ayqe4")
+id = &"legion_make_port"
+display_name = "到港"
+display_names = {
+"en": "Making Port"
+}
+faction = &"legion"
+order = 8
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"legion_forge_token"])
+chapters = Array[StringName]([&"stranded_hulk"])
+stages = Array[ExtResource("2_vyqch")]([SubResource("Resource_h3xlt")])
+funds = 60
+quote = "船没到港，货得到。四枚钉子，单子上还给它留着格。"
+quotes = {
+"en": "The ship never made port. Its cargo will. Four nails; I kept the line open."
+}
+client = "军需员"
+clients = {
+"en": "Quartermaster"
+}

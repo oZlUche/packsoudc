@@ -30,5 +30,8 @@
     "min_school": 0,
     "min_weapons": 0
   },
+  "loot_chance": {
+    "ship_nail": 0.5
+  },
   "trick": "ballast_load"
 }

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_kl010"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_7ist0"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vdche"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_0frpm"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_84s35"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_rprvq"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_wtmcc"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_7855v"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_21l3j"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_1m64v"]
+
+[sub_resource type="Resource" id="Resource_r5yme"]
+script = ExtResource("4_0frpm")
+base_stats = {
+"aegis": 4,
+"block": 2
+}
+
+[sub_resource type="Resource" id="Resource_c4nhm"]
+script = ExtResource("9_21l3j")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("8_7855v")
+id = &"oilskin_umbrella"
+display_name = "油布伞"
+display_names = {
+"en": "Oilskin Umbrella"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_c4nhm")
+rarity = 2
+weight = 2
+tags = Array[StringName]([&"shield"])
+material = "cloth"
+combat = SubResource("Resource_r5yme")

@@ -1,0 +1,41 @@
+{
+  "id": "cartographers_tilted_chart",
+  "display_name": "歪着画的图",
+  "display_names": {
+    "en": "A Chart Drawn Crooked"
+  },
+  "faction": "cartographers",
+  "order": 7,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "cartographers_redraw"
+  ],
+  "chapters": [
+    "stranded_hulk"
+  ],
+  "stages": [
+    {
+      "goal": "visit_nodes",
+      "where": "carry",
+      "count": 2,
+      "params": {
+        "per": "low_side",
+        "one_run": true
+      },
+      "text": "一局里，船往左歪和往右歪时各走到一次低的那一舷，再成功撤离",
+      "texts": {
+        "en": "In one run, reach the low side once while the ship lists left and once while it lists right, then extract"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "船一歪，图上的直线就都是错的。两边低处各站一回，回来说给我听。",
+  "quotes": {
+    "en": "When the ship lists, every straight line is wrong. Stand on each low side once and tell me."
+  },
+  "client": "协会绘图员",
+  "clients": {
+    "en": "Society draughtsman"
+  }
+}
