@@ -1,0 +1,14 @@
+{
+  "id": "six_letters",
+  "display_name": "看完了信",
+  "display_names": {
+    "en": "Every Letter"
+  },
+  "description": "看完守夜人的 {amount} 封信，每封都回了。",
+  "descriptions": {
+    "en": "Read and answer all {amount} of the Night Watch's letters."
+  },
+  "order": 29,
+  "kind": "letters",
+  "amount": 6
+}

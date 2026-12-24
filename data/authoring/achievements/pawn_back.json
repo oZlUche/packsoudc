@@ -1,0 +1,14 @@
+{
+  "id": "pawn_back",
+  "display_name": "赎回来了",
+  "display_names": {
+    "en": "Bought Back"
+  },
+  "description": "在商店的押台押一件东西，同一局里赎回来。",
+  "descriptions": {
+    "en": "Pawn an item at a shop and redeem it in the same run."
+  },
+  "order": 28,
+  "kind": "feat",
+  "target": "pawn_back"
+}

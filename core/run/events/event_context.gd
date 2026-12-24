@@ -63,6 +63,8 @@ var open_safe: bool = false
 var extract: bool = false
 ## 281：寂灭的献祭说完了 —— 当场结算回基地
 var jimie_ascend: bool = false
+## MAP07-F：开的这一场打赢另给一件，至少这个稀有度（-1 = 没有）
+var battle_prize: int = -1
 ## 8-3：这个点从此算这种类型（空 = 不改）
 var new_type: StringName = &""
 ## 8-3：传送到哪个点（-1 = 不传）、花几点

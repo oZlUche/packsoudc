@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_fuv1g"]
+
+[resource]
+script = ExtResource("1_fuv1g")
+id = &"smith_rope_gloves"
+output = &"rope_gloves"
+inputs = {
+"linen_bolt": 1,
+"rope_coil": 2
+}
+funds = 30
+group = "trinket"

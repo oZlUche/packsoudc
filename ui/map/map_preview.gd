@@ -182,6 +182,9 @@ func show_graph(skin_id: StringName, p_graph: MapGraph, scale_id: StringName, an
 	elif layout is LatticeMapLayout:
 		levels = LatticeMapLayout.rows_of(p_graph)
 		scale_id = LATTICE_SCALE
+	elif layout is LineMapLayout:     # AREA-01：小街没有层，照路画全
+		levels = 1
+		scale_id = LATTICE_SCALE
 	else:
 		levels = 0
 	canvas = Rect2(Vector2.ZERO, layout.canvas_size(p_graph)) if levels > 0 else Rect2()
@@ -280,7 +283,7 @@ func preview_zoom() -> float:
 		if room.x <= 0.0 or room.y <= 0.0:
 			return 0.0
 		return minf(room.x / canvas.size.x, room.y / canvas.size.y)
-	if layout is LatticeMapLayout:
+	if layout is LatticeMapLayout or layout is LineMapLayout:
 		return LATTICE_FIT * 2.0 * target_radius() / maxf(canvas.size.x, canvas.size.y)
 	return target_radius() / float(levels) / RingLayoutBase.RING_STEP
 
@@ -348,7 +351,7 @@ func set_entries(p_graph: MapGraph) -> void:
 	hovered = -1
 	zoom_reset(false)
 	var lay := MapLayout.for_graph(p_graph) if p_graph != null else null
-	if lay is RingLayoutBase or lay is LatticeMapLayout:
+	if lay is RingLayoutBase or lay is LatticeMapLayout or lay is LineMapLayout:
 		var area := Rect2(Vector2.ZERO, lay.canvas_size(p_graph))
 		var pos := lay.positions(p_graph, area)
 		for i in p_graph.entry_ids.size():
@@ -625,7 +628,7 @@ func _draw() -> void:
 		return
 	var ink := line_color()
 	var width := ring_width()
-	if layout is LatticeMapLayout:
+	if layout is LatticeMapLayout or layout is LineMapLayout:
 		_draw_paths(ink, width)
 		return
 	var at := to_view(center())

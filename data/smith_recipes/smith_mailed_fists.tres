@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_ox7cv"]
+
+[resource]
+script = ExtResource("1_ox7cv")
+id = &"smith_mailed_fists"
+output = &"mailed_fists"
+inputs = {
+"steel_ingot": 1,
+"tanned_leather": 1
+}
+funds = 90
+group = "trinket"

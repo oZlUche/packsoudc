@@ -18,7 +18,7 @@ display_names = {
 "en": "The One Under the Ice"
 }
 strength = 3
-schools = Array[StringName]([&"burst"])
+schools = Array[StringName]([&"crystal"])
 base_stats = {
 "max_hp": 235
 }

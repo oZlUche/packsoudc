@@ -32,15 +32,14 @@ static func capture(board: RefCounted, identities: Dictionary, db: ItemDatabase)
 				and rec.get("elements") is String and rec.get("active") is bool):
 			return {}
 		var def: ItemDef = db.get_def(id)
-		if def == null or def.id != id or not Items.ELEMENTS.has(def.id):
+		if def == null or def.id != id or Items.letter_of(def) == "":
 			return {}
 		var origin: Vector2i = rec["origin"]
 		var turns: int = rec["turns"]
 		if turns < 0 or turns > 3:
 			return {}
 		var elements: String = rec["elements"]
-		var expected_el: Variant = Items.ELEMENTS[def.id]
-		if not (expected_el is String or expected_el is StringName) or str(expected_el) != elements:
+		if Items.letter_of(def) != elements:
 			return {}
 		var shape: Array = def.cells_rotated(turns)
 		if shape.is_empty():

@@ -1,0 +1,15 @@
+{
+  "id": "local_table",
+  "display_name": "走哪吃哪",
+  "display_names": {
+    "en": "Eat Where You Stand"
+  },
+  "description": "{amount} 道不同的地方菜各吃过一次。",
+  "descriptions": {
+    "en": "Eat {amount} different regional dishes, once each."
+  },
+  "order": 25,
+  "kind": "marks",
+  "amount": 6,
+  "target": "dishes"
+}

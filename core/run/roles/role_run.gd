@@ -72,6 +72,11 @@ func ending(_run: RunState, _extracted: bool) -> void:
 	pass
 
 
+## 这一局回来以后，营地的老相识会为它说哪一句（[Regulars] 里那一句的编号）；空 = 没有专门的话
+func talked_about(_extracted: bool) -> String:
+	return ""
+
+
 ## 成功撤离的结算单：钱已经填好，带回的东西还没点
 func closing(_run: RunState, _result: RunResult) -> void:
 	pass

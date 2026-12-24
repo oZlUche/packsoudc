@@ -1,0 +1,10 @@
+{
+  "id": "smith_mailed_fists",
+  "output": "mailed_fists",
+  "inputs": {
+    "steel_ingot": 1,
+    "tanned_leather": 1
+  },
+  "funds": 90,
+  "group": "trinket"
+}

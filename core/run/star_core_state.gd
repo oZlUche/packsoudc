@@ -11,7 +11,7 @@ var disabled: Dictionary[String, bool] = {}
 
 func _init() -> void:
 	models = {&"bag_star_ruler": "ruler"}
-	elements = STAR_ITEMS.ELEMENTS.merged(STAR_ITEMS.CRYSTALS)
+	elements = STAR_ITEMS.LISTED
 	_rebuild()
 
 
