@@ -254,7 +254,10 @@ static func run_faith(t: TestCase) -> void:
 	run.character_id = &"astrologer"
 	LevelModule.of(run).taken.clear()
 	t.eq(_state(run, knife), [0, 5.0], "没选：没有")
-	t.eq(run.compile_player(true).role, null, "战斗里也没有多出来的东西")
+	var bare := run.compile_player(true)
+	var role := bare.role as AstrologerBattle
+	t.check(role == null or role.first_heal == 0 and role.guide_haste == 0, "战斗里也没有多出来的东西")
+	t.check(_amp(bare, StarColumns.BORROW) == null and _amp(bare, StarColumns.JOIN) == null, "没有多出来的加伤害")
 	for id in [StarColumns.BORROW, StarColumns.JOIN]:
 		t.check(LevelModule.of(run).rules().is_qual(id) and LevelModule.of(run).eligible(id), "%s 能出在质变位" % id)
 	_end(run)

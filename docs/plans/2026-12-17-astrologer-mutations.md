@@ -4,9 +4,14 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
+<<<<<<< HEAD
 > | [ASTRO-MORE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#astro-more-01) | 借星、合相 | fix-01 | `collab/astro-more-01-r1` | 已交 #3257，待合 |
+=======
+> | [ASTRO-MORE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#astro-more-01) | 借星、合相 | fix-01 | `collab/astro-more-01-r1` | 已指定，待开工 |
+> | [ASTRO-GOD-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#astro-god-01) | 渎神 | fix-01 | `collab/astro-god-01-r1` | 已指定，待开工 |
+>>>>>>> origin/main
 >
-> 未接：渎神。其余各张早已实装。
+> 全稿都已接手，其余各张早已实装。
 
 2026-12-18 · 文字提案，未实装。接[开局与地图细则](2026-12-17-astrologer.md)、[角色模板](2026-12-16-character-design-template.md)与[质变总表](2026-12-15-faithless-character-cards.md)。本稿优先于旧星轨效果表。角色成长来自改变地图、路线与背包的关系。普通星轨按长度调节幅度，混用其他角色的固有、普通专属和质变机制。
 
