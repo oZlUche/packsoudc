@@ -91,6 +91,9 @@ func _on_walking(intent: MoveIntent) -> void:
 		if steps < maxi(1, rule.steps_per_root):
 			continue
 		steps = 0
+		if OldMapEvents.root_waits(_run, turns):     # EVENT-MORE-03：门修好了，隔一次长一次
+			turns += 1
+			continue
 		var c := _grow()
 		if c.x >= 0:
 			out.append(c)
@@ -129,6 +132,30 @@ func _grow() -> Vector2i:
 	var at := pool[rng.randi_range(0, pool.size() - 1)]
 	board.add_root(at)
 	return at
+
+
+## EVENT-MORE-03：当场长 [param n] 格，返回真长了几格
+func sprout(n: int) -> int:
+	var out: Array[Vector2i] = []
+	for i in n:
+		var c := _grow()
+		if c.x >= 0:
+			out.append(c)
+	if not out.is_empty():
+		grown.emit(out)
+	return out.size()
+
+
+## EVENT-MORE-03：白收掉 [param n] 格，先收新长的（老的留着还能换材料）。返回真收了几格
+func trim(n: int) -> int:
+	var cells := _run.board.root_cells()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var x := _run.board.root_age(a)
+		var y := _run.board.root_age(b)
+		return x < y if x != y else (a.y < b.y or (a.y == b.y and a.x < b.x)))
+	cells = cells.slice(0, n)
+	_run.board.remove_roots(cells)
+	return cells.size()
 
 
 func _on_ground_changed() -> void:

@@ -212,6 +212,8 @@ func _hit(ctx: RuleContext, st: Dictionary, foe: CombatantRuntime, i: int, hit: 
 	p.crit = crit
 	p.ignore_block_flat = StatMath.from_float(float(hit["cut"]))
 	p.origin = "card:" + String(CARD)
+	if foe.trick != null:
+		foe.trick.extra_strike(ctx.battle, me.side)     # WOOD-BOSS-03
 	DamageResolver.resolve(ctx.battle, p)
 	st["walled"] = not p.cancelled and p.final <= 0
 	var buff: StringName = ELEMENT.get(StringName(String(rows[i]["detail"])), &"")

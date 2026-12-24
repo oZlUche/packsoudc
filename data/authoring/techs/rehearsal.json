@@ -1,0 +1,28 @@
+{
+  "id": "rehearsal",
+  "display_name": "预演",
+  "display_names": {
+    "en": "Rehearsal"
+  },
+  "requires": [
+    "scouting"
+  ],
+  "lift": 2,
+  "description": "遇到看得见敌情的对手，能用现在的摆法先算一遍。",
+  "descriptions": {
+    "en": "When you have intel on a foe, work out how a fight with your current layout would go."
+  },
+  "tree": "mechanism",
+  "effect": {
+    "type": "tech_rule",
+    "rule": "rehearsal"
+  },
+  "tiers": [
+    {
+      "insight": 1
+    },
+    {
+      "insight": 2
+    }
+  ]
+}

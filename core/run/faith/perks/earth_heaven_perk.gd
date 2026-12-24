@@ -704,7 +704,8 @@ static func jade_uid(run: RunState) -> int:
 	var lv := LevelModule.of(run)
 	if lv == null or run.board == null or lv.god() != &"earth" or not lv.has_card(JADE):
 		return -1
-	var t := jade_target(run.board, EarthHeaven.roles(run.board, true))
+	var board := KnackModule.fight_board(run, run.board)
+	var t := jade_target(board, EarthHeaven.roles(board, true))
 	return t.uid if t != null else -1
 
 
