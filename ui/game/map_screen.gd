@@ -468,6 +468,12 @@ func _on_chilled(level: int, was: int, vitality: int) -> void:
 		_note("　" + UiText.t("chill.note_up" if level > was else "chill.note_down") % level)
 
 
+## WEATHER-02 暖冬
+func _on_ice_broke(_a: int, _b: int) -> void:
+	_note("　" + UiText.t("weather.ice_broke"))
+	_hud_host.notice(UiText.t("weather.ice_broke"), true)
+
+
 ## MAP05-E：手炉自动添火，说清烧了什么
 func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	if why != HandWarmer.REASON:
@@ -1917,6 +1923,7 @@ func _adopt() -> void:
 	_sync_station()
 	_init_field_rest()
 	_run.travel.moved.connect(_on_moved)
+	_run.ice_broke.connect(_on_ice_broke)
 	_run.travel.waited.connect(func(actions: int):
 		_note("　原地等待：%s −%d" % [Glossary.COUNTDOWN_WORD, actions])
 		_after_move())

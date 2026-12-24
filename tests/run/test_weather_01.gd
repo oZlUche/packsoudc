@@ -35,7 +35,7 @@ static func _roll(t: TestCase, c: TestSupport.Content) -> void:
 	t.check(not seen.has(Weather.RAIN), "上一趟下雨，这一趟不下")
 	t.check(absi(int(seen.get(&"", 0)) - 200) < 45, "一半晴天（%s）" % seen)
 	for k in [Weather.FOG, Weather.FAIR, Weather.HERDS]:
-		t.check(absi(int(seen.get(k, 0)) - 67) < 30, "%s 等概率" % k)
+		t.check(absi(int(seen.get(k, 0)) - 50) < 30, "%s 等概率" % k)
 	var none := {}
 	for i in 100:
 		none[Weather.roll(&"clockwork_hourglass", i, "r", &"", false)] = true

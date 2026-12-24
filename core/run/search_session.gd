@@ -104,6 +104,8 @@ var extra_searches: int = 0
 var echo_tags: Array[StringName] = []
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
+## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
+var water_searches: int = 0
 
 
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
@@ -113,7 +115,8 @@ func max_total() -> int:
 		base = int(node.content["search_max"])
 	if fewer_searches > 0:
 		base = maxi(mini(base, 1), base - fewer_searches)
-	return base + maxi(0, extra_searches)
+	var total := base + maxi(0, extra_searches)
+	return total + water_searches if water_searches >= 0 else maxi(mini(total, 1), total + water_searches)
 
 
 ## 至少得搜几次才能走（节点内容 `search_min`，083）；0 = 随时可以走

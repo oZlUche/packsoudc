@@ -40,6 +40,7 @@ const NAMES := {
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
+	&"water_searches": "天候（WEATHER-02）：水退了时这个搜索点多搜或少搜几次",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
@@ -195,6 +196,11 @@ func skill_ready(id: StringName) -> String:
 ## MAP05-D：此刻的寒意级数（没有寒意的章节、没人接 = 0）
 func cold_level() -> int:
 	return int(_at(&"cold_level").call()) if has(&"cold_level") else 0
+
+
+## WEATHER-02 水退了：这个搜索点多搜（正）还是少搜（负）几次
+func water_searches(node: MapNode) -> int:
+	return int(_at(&"water_searches").call(node)) if has(&"water_searches") else 0
 
 
 ## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）

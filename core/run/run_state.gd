@@ -211,6 +211,8 @@ signal stepped(node_id: int, reason: StringName)
 signal arrived(node_id: int, first_time: bool)
 ## MAP05-B：人已经挪到新点、侵蚀与惩罚结算完，猎手的回合与这个点的事都还没开始
 signal walking(intent: MoveIntent)
+## WEATHER-02 暖冬：这条冰面走过以后断了
+signal ice_broke(a: int, b: int)
 ## 320 A9：一件道具永久损毁了（侵蚀满值）
 signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
@@ -486,6 +488,7 @@ static func start(
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
+	Weather.light_altar(s)     # WEATHER-02：旧阵回光
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
 	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin)     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
@@ -610,7 +613,7 @@ func _remark_extracts() -> void:
 		PaidExtracts.mark(map, economy)
 	var cd := CountdownModule.of(self)
 	if cd != null and chapter != null and chapter.closing_extract:
-		PaidExtracts.mark_closing(map, cd.limit())
+		Weather.close_early(self, PaidExtracts.mark_closing(map, cd.limit()), cd.limit())
 	_trim_extracts()
 
 
@@ -740,6 +743,12 @@ func _arrival_gate(intent: MoveIntent, _first_visit: bool) -> bool:
 		return false
 	hunters.on_player_step()
 	return events != null and int(events.pending.get("hunter", -1)) >= 0
+
+
+## WEATHER-02 暖冬：走过的冰面断开
+func _melt_ice(intent: MoveIntent, _fresh: bool, _first: bool) -> void:
+	for e in Weather.melt(self, intent):
+		ice_broke.emit(e.from_id, e.to_id)
 
 
 ## 134：有挂起的进点吗（猎手在进点之前追上了，这个点的事还没发生）
@@ -1243,10 +1252,10 @@ func install_modules() -> void:
 		install_module(MarcusVeteranModule.new())
 	GardenerCards.attach(self)     # GARDENER-03
 	if chapter != null and chapter.chill_rule != null:
-		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
+		install_module(ChillModule.make(Weather.chill_rule(self, chapter.chill_rule)))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
 	if chapter != null and chapter.root_rule != null:
-		install_module(RootModule.make(chapter.root_rule))     # MAP06-B：写了根须规则的章节才有
+		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if ShelfModule.wanted(self):
@@ -2305,6 +2314,7 @@ func _wire_events() -> void:
 	hooks.register(&"battle_player_spec", _compile_player.bind(false, true))
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
+	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
@@ -2400,6 +2410,10 @@ func _wire_events() -> void:
 	# 进入的那一次检查插在节点事件前面（bind 把 handle 挂上了，这里再包一层）
 	travel.on_node_event = _on_arrive
 	travel.entering.connect(_role_arrival)
+	if weather == Weather.MILD:
+		travel.entering.connect(_melt_ice)     # WEATHER-02：被猎手拦在路上的不算走过
+	elif weather == Weather.UPDRAFT:
+		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i)     # WEATHER-02
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): MerchantRoute.on_moved(self, i.to_id))     # ROLE-MERCHANT-01：交货 / 货没了     # MOD-276：进了点 = 落位，揭示这一圈

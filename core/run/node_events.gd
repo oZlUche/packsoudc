@@ -1387,6 +1387,7 @@ func _search_session(node: MapNode) -> SearchSession:
 	session.keep_rng = resume_search_rng
 	session.extra_searches = hooks.run_context().extra_searches
 	session.echo_tags = hooks.run_context().search_echo     # WEATHER-01 下雨
+	session.water_searches = hooks.water_searches(node)     # WEATHER-02 水退了
 	session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 	session.produce = node.produce     # 267 B
 	_apply_kind(session, node)     # 267 C

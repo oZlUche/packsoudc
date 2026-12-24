@@ -10,11 +10,23 @@ const FOG := &"fog"
 const RAIN := &"rain"
 const FAIR := &"fair"
 const HERDS := &"herds"
-const ALL: Array[StringName] = [FOG, RAIN, FAIR, HERDS]
+## WEATHER-02（docs/plans/2026-12-23-weather-by-map.md）：每张主图多一种只属于它的，和通用的四种一起抽
+const GLOW := &"ruin_glow"
+const SLOW := &"slow_bells"
+const UPDRAFT := &"updraft"
+const LOW_WATER := &"low_water"
+const MILD := &"mild_winter"
+const SAP := &"sap_season"
+const COMMON: Array[StringName] = [FOG, RAIN, FAIR, HERDS]
+const OWN := {&"free_mode": GLOW, &"clockwork_hourglass": SLOW, &"thunder_ridge": UPDRAFT, &"sunken_mine": LOW_WATER, &"frozen_ford": MILD,
+	&"tangled_wood": SAP}
+const ALL: Array[StringName] = [FOG, RAIN, FAIR, HERDS, GLOW, SLOW, UPDRAFT, LOW_WATER, MILD, SAP]
 ## 开局的输入（[member RunState.module_inputs]）：这一趟是哪种；没有 = 晴天
 const INPUT := &"weather"
 
 const CLEAR_CHANCE := 0.5
+## 地图 `layout_meta` 里的键：暖冬断掉的冰面 [[一头, 另一头], …]
+const MELTED := "melted_ice"
 
 ## 起雾：每个搜索点多搜几次；侦察少看几步（最少一步）
 const FOG_SEARCHES := 1
@@ -28,6 +40,16 @@ const FAIR_BUY := 1.2
 const FAIR_SELL := 1.15
 ## 兽群过境：普通战斗里换成野兽的占几成
 const HERD_SHARE := 0.5
+## 钟走慢了：行动钟总数多几成、每家店少几件货
+const SLOW_TIME := 0.15
+const SLOW_STOCK := -2
+## 水退了：有搜索点的最深一层多搜几次、最浅一层少搜几次（最少一次）
+const WATER_SEARCHES := 1
+## 暖冬：寒意隔几倍的步数才涨一级
+const MILD_STEPS := 2
+## 汁水旺：几格老根换一块、几步长一格
+const SAP_CELLS := 2
+const SAP_STEPS := 2
 
 const BEAST := &"beast"
 const BEAST_PART := &"beast_part"
@@ -65,7 +87,10 @@ static func roll(chapter: StringName, run_seed: int, run_id: String, last: Strin
 	rng.seed = hash("%s:%d:%s:weather" % [chapter, run_seed, run_id])
 	if rng.randf() < CLEAR_CHANCE:
 		return &""
-	var kinds := ALL.filter(func(k: StringName) -> bool: return k != last and (k != HERDS or herds))
+	var kinds := COMMON.duplicate()
+	if OWN.has(chapter):
+		kinds.append(OWN[chapter])
+	kinds = kinds.filter(func(k: StringName) -> bool: return k != last and (k != HERDS or herds))
 	return kinds[rng.randi_range(0, kinds.size() - 1)]
 
 
@@ -95,6 +120,12 @@ static func good(kind: StringName) -> String:
 			return UiText.t("weather.fog_good") % FOG_SEARCHES
 		FAIR:
 			return UiText.t("weather.fair_good") % [FAIR_STOCK, roundi((FAIR_SELL - 1.0) * 100.0)]
+		SLOW:
+			return UiText.t("weather.slow_bells_good") % roundi(SLOW_TIME * 100.0)
+		LOW_WATER:
+			return UiText.t("weather.low_water_good") % WATER_SEARCHES
+		SAP:
+			return UiText.t("weather.sap_season_good") % SAP_CELLS
 	return UiText.t("weather.%s_good" % kind)
 
 
@@ -104,6 +135,12 @@ static func bad(kind: StringName) -> String:
 			return UiText.t("weather.rain_bad") % -RAIN_CAPACITY
 		FAIR:
 			return UiText.t("weather.fair_bad") % roundi((FAIR_BUY - 1.0) * 100.0)
+		SLOW:
+			return UiText.t("weather.slow_bells_bad") % -SLOW_STOCK
+		LOW_WATER:
+			return UiText.t("weather.low_water_bad") % WATER_SEARCHES
+		SAP:
+			return UiText.t("weather.sap_season_bad") % SAP_STEPS
 	return UiText.t("weather.%s_bad" % kind)
 
 
@@ -133,6 +170,124 @@ static func modify(run: RunState, ctx: RunContext) -> void:
 			ctx.fair_sell = FAIR_SELL
 		HERDS:
 			ctx.herd_spoils = true
+		SLOW:
+			ctx.fair_stock = SLOW_STOCK
+
+
+#region 专属的六种（WEATHER-02）
+## 倒计时总数：出发页和局内同一个数
+static func stretch(limit: int, kind: StringName) -> int:
+	return roundi(limit * (1.0 + SLOW_TIME)) if kind == SLOW else limit
+
+
+## 旧阵回光：一处宝箱换成休息点（开着神坛）；整张图不到两处宝箱就拿一处普通搜索点换。在配事件、定宝箱之前
+static func light_altar(run: RunState) -> void:
+	if run.weather != GLOW:
+		return
+	var chests: Array[int] = []
+	var plain: Array[int] = []
+	for id in run.map.node_ids():
+		var node := run.map.get_node(id)
+		if run.map.entry_ids.has(id) or run.map.neighbors(id).any(func(n: int) -> bool: return run.map.get_node(n).type == &"rest"):
+			continue
+		if node.type == &"chest":
+			chests.append(id)
+		elif node.type == &"search" and not ResourceNodes.is_resource(node):
+			plain.append(id)
+	var total := run.map.node_ids().filter(func(id: int) -> bool: return run.map.get_node(id).type == &"chest").size()
+	var pool := chests if total >= 2 and not chests.is_empty() else plain
+	if pool.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:glow" % run.run_seed)
+	var spot := run.map.get_node(pool[rng.randi_range(0, pool.size() - 1)])
+	spot.type = &"rest"
+	spot.content.erase("event")
+	spot.content.erase(ChestPlacer.KEY)
+
+
+## 上升风：半山那个免费撤离点早关一层 —— 倒计时按层数平分，多留出一层的份
+static func close_early(run: RunState, closing: int, limit: int) -> void:
+	var rows := int(run.map.layout_meta.get("rows", 0)) if run != null and run.map != null else 0
+	if run == null or run.weather != UPDRAFT or closing < 0 or rows <= 0:
+		return
+	var at := run.map.get_node(closing)
+	@warning_ignore("integer_division")
+	at.content["closes_at"] = mini(limit - 1, PaidExtracts.closes_at(at) + limit / rows)
+
+
+## 上升风：登上高一层的那一步不花时间
+static func climbs(run: RunState, intent: MoveIntent) -> bool:
+	return run.weather == UPDRAFT and intent.kind == MoveIntent.STEP and _row(run.map, intent.to_id) > _row(run.map, intent.from_id)
+
+
+static func _row(graph: MapGraph, id: int) -> int:
+	return int(graph.get_node(id).layout.get("row", -1)) if graph != null and graph.has_node(id) else -1
+
+
+## 水退了：这个搜索点多搜（正）还是少搜（负）几次
+static func water_searches(run: RunState, node: MapNode) -> int:
+	if now(run) != LOW_WATER or node == null:
+		return 0
+	var rows: Array[int] = []
+	for id in run.map.node_ids():
+		if run.map.get_node(id).type == &"search":
+			rows.append(_row(run.map, id))
+	if rows.is_empty() or rows.min() == rows.max():
+		return 0
+	var here := _row(run.map, node.id)
+	return WATER_SEARCHES if here >= int(rows.max()) else (-WATER_SEARCHES if here <= int(rows.min()) else 0)
+
+
+## 暖冬：寒意慢一半
+static func chill_rule(run: RunState, rule: ChillRule) -> ChillRule:
+	if run.weather != MILD:
+		return rule
+	var out := rule.duplicate(true) as ChillRule
+	out.steps_per_level *= MILD_STEPS
+	return out
+
+
+## 汁水旺：根须长得快，老根换得多
+static func root_rule(run: RunState, rule: RootRule) -> RootRule:
+	if run.weather != SAP:
+		return rule
+	var out := rule.duplicate(true) as RootRule
+	out.steps_per_root = SAP_STEPS
+	out.cells_per_knot = SAP_CELLS
+	return out
+
+
+## 冰面上的路：有一头在河上
+static func is_ice(graph: MapGraph, e: MapEdge) -> bool:
+	var river: Array = graph.layout_meta.get("walls", [])
+	return e != null and not e.is_portal() and [e.from_id, e.to_id].any(func(id: int) -> bool:
+		return graph.has_node(id) and river.has(int(graph.get_node(id).layout.get("col", -1))))
+
+
+## 暖冬：真的走到了以后，刚走过的冰面断开。两头没有别的路连着的那条不断，所以谁也不会被困住。
+## 断掉的记在图上（跟着存档），给地图画裂口。返回这一步断了哪几条
+static func melt(run: RunState, intent: MoveIntent) -> Array[MapEdge]:
+	var out: Array[MapEdge] = []
+	if run.weather != MILD or intent.kind != MoveIntent.STEP:
+		return out
+	var chain: Array[int] = [intent.from_id]
+	chain.append_array(intent.passes_through)
+	chain.append(intent.to_id)
+	for i in chain.size() - 1:
+		var e := run.map.edge_between(chain[i], chain[i + 1])
+		if not is_ice(run.map, e):
+			continue
+		run.map.remove_edge(e)
+		if not run.map.spread({e.from_id: 0}, [e.from_id] as Array[int]).has(e.to_id):
+			run.map.add_edge(e)
+			continue
+		var gone: Array = run.map.layout_meta.get(MELTED, [])
+		gone.append([e.from_id, e.to_id])
+		run.map.layout_meta[MELTED] = gone
+		out.append(e)
+	return out
+#endregion
 
 
 ## 起雾时这个点是什么还看不看得见。首领、撤离点、走过的、出生点、路口照常
