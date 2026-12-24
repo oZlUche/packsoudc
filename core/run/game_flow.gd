@@ -2921,6 +2921,45 @@ func compare_here(line: int) -> Dictionary:
 	return got
 
 
+#region CARGO-01 捎货
+## 上一局的货怎么了（[method Cargo.settle]）
+var last_cargo: Dictionary = {}
+
+
+static func is_cargo_row(row: Variant) -> bool:
+	return row is Dictionary and (row as Dictionary).get("state") is Dictionary \
+		and String(((row as Dictionary)["state"] as Dictionary).get(ItemInstance.ISSUED_KEY, "")) == LoanCase.CARGO
+
+
+## 送得到的图：现在开着的主图
+func cargo_maps() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for c in chapters:
+		if c.main_role != &"" and c.allow_carry_in and unlocked(c.requires_unlock) and main_map_open(c):
+			out.append(c.id)
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return out
+
+
+## 委托板「捎货」一栏现在这件；还没开 = 空
+func cargo_offer() -> Dictionary:
+	return Cargo.offer(meta, cargo_maps()) if commissions_visible() else {}
+
+
+## 去 [param chapter] 要带的那件；没有 = 空
+func cargo_for(chapter: ChapterDef) -> StringName:
+	return Cargo.wanted(meta, chapter.id) if chapter != null and chapter.allow_carry_in and commissions_visible() else &""
+
+
+func take_cargo() -> bool:
+	return commissions_visible() and Cargo.take(meta, cargo_maps()) and save_meta()
+
+
+func drop_cargo() -> bool:
+	return Cargo.give_up(meta) and save_meta()
+#endregion
+
+
 func pause_commission(id: StringName) -> bool:
 	var ok := Commissions.pause(meta.commissions, id)
 	if ok:
@@ -3343,6 +3382,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var guild := GuildPerks.input_of(meta)
 	if not guild.is_empty() and not tutorial_chapters().has(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02
+	if layout.any(is_cargo_row):
+		inputs[CargoModule.ID] = {"pool": Cargo.choices(meta, Cargo.faction_of(StringName(String(meta.cargo["id"]))), items, p_seed)}     # CARGO-01
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
 		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
 	if BellModule.has(meta) and not tutorial_chapters().has(chapter):
@@ -3580,6 +3621,9 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 			if st.has(ItemInstance.PLEDGED_KEY) or (String(st.get(ItemInstance.ISSUED_KEY, "")) == LoanCase.EXHIBIT \
 					and (ExhibitHall.is_out(meta) or StringName(String(row.get("id", ""))) != ExhibitHall.borrowed(meta))):
 				return "借展厅：押着的不能带，展品和借的对不上"
+	var goods := layout.filter(is_cargo_row)     # CARGO-01：只能是接了的那件、那张图
+	if goods.size() > 1 or (goods.size() == 1 and StringName(String(goods[0].get("id", ""))) != cargo_for(chapter)):
+		return "捎的货和接的对不上"
 	var racks := RackRental.count_in(layout)     # RACK-01：一趟一只，声望到了才租得到
 	if racks > 1 or (racks > 0 and not rack_rental_open(chapter)):
 		return "租不了背架"
@@ -4842,6 +4886,7 @@ func _settle_run() -> void:
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
 		if ExhibitHall.is_out(meta):
 			ExhibitHall.release(meta)     # ENVOY-02：展品收回，押的那件还回来（胜负都算）
+		last_cargo = Cargo.settle(meta, run, result.is_extracted(), items)     # CARGO-01
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():

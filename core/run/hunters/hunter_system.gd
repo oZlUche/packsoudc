@@ -370,6 +370,22 @@ func _close_in(h: Hunter) -> void:
 		h.moved += 1
 
 
+## CARGO-01：狗叫了一声 —— 最近的、走得动的猎手朝玩家走近一步
+func lure_one() -> void:
+	if paused():
+		return
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.guarding or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or distance_to_player(h) < distance_to_player(best):
+			best = h
+	if best != null:
+		_close_in(best)
+		changed.emit()
+
+
 ## EXTRACT-01：信号烟点着的那一刻，每名猎手都知道人在哪
 func see_player() -> void:
 	if not paused():

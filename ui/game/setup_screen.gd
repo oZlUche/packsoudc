@@ -1270,7 +1270,7 @@ func _spec_block() -> String:
 func _loan_box() -> ItemInstance:
 	if board != null:
 		for inst: ItemInstance in board.items():
-			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst):
+			if LoanCase.is_loan(inst) and not LoanCase.is_exhibit(inst) and not SecondNotes.is_parcel(inst) and not Cargo.is_cargo(inst):
 				return inst
 	return null
 
@@ -1328,6 +1328,35 @@ func _sync_parcel() -> void:
 	else:
 		board.try_add(LoanCase.make(flow.items.get_def(SecondNotes.PARCEL), flow.meta.allocate_uid()), true)
 	_hold_refresh -= 1
+
+
+## CARGO-01：接了的货送去这张图就摆上棋盘；摆不下说一句要腾多大，腾出来再摆上
+func _sync_cargo() -> void:
+	if board == null:
+		return
+	var on: ItemInstance = null
+	for inst: ItemInstance in board.items():
+		if Cargo.is_cargo(inst):
+			on = inst
+	var want := flow.cargo_for(chapter())
+	if want == &"":
+		_cargo_short = false
+	if (on.def.id if on != null else &"") == want:
+		return
+	var def := flow.items.get_def(want)
+	_hold_refresh += 1
+	if on != null:
+		board.remove(on.uid)
+	var short := def != null and not board.try_add(Cargo.make(def, flow.meta.allocate_uid()), true)
+	_hold_refresh -= 1
+	if short and not _cargo_short:
+		var box := def.shape.size_rotated(0)
+		warn(UiText.t("cargo.no_room") % [Names.of(def), box.x, box.y])
+	_cargo_short = short
+
+
+## 这件货摆不下，已经说过了
+var _cargo_short := false
 
 
 ## 要封存的那一份（没有 = null）
@@ -4036,6 +4065,7 @@ func _refresh() -> void:
 	_sync_loan()
 	_sync_exhibit()
 	_sync_parcel()
+	_sync_cargo()
 	var c := chapter()
 	var ch := character()
 	if _loans_box != null and is_instance_valid(_loans_box):

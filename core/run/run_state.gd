@@ -1321,6 +1321,8 @@ func install_modules() -> void:
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
 	if GuildModule.wanted(self):
 		install_module(GuildModule.new())     # GUILD-02：北境猎盟 50 声望才装
+	if CargoModule.wanted(self):
+		install_module(CargoModule.new())     # CARGO-01：带了难带的货才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)

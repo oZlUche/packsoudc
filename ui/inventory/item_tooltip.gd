@@ -490,6 +490,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(toss)
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
+	if Cargo.is_cargo(inst):     # CARGO-01
+		lines.append(Cargo.temper_of(def.id))
+		var shape := Cargo.state_text(def.id, Cargo.hurt_of(inst))
+		if shape != "":
+			lines.append("[color=@%s]%s[/color]" % ["grant" if Cargo.tier_of(def.id, Cargo.hurt_of(inst)) == 0 else "dim", shape])
 	if LivingBand.held(inst):     # MAP06-E 活根环
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
