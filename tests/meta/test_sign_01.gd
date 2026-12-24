@@ -278,7 +278,7 @@ static func run_where(t: TestCase) -> void:
 
 
 static func run_side(t: TestCase) -> void:
-	t.begin("SIGN-01 · 三张小型区域：立不了，以前立的也不站出来")
+	t.begin("SIGN-01 · 每张小型区域：立不了，以前立的也不站出来")
 	var f := _flow()
 	var seen := 0
 	for c in f.chapters:
@@ -300,7 +300,7 @@ static func run_side(t: TestCase) -> void:
 				run.travel.current_id = id
 				run.map.get_node(id).state = MapNode.State.VISITED
 				t.eq(RoadSigns.why_put(run), RoadSigns.WHY_SPOT, "%s 点 %d" % [c.id, id])
-	t.eq(seen, 3, "三张都看了")
+	t.eq(seen, 4, "四张都看了")
 	FS.cleanup(PREFIX)
 
 
