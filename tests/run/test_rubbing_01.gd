@@ -162,7 +162,7 @@ static func _unwalked(d: Dictionary) -> Dictionary:
 	return d
 
 
-## 出发页：点「用拓本」预览换成那张图，第二份底图和勘探员变灰；换规模就用不了
+## 出发页：点「用拓本」预览换成那张图，第二份底图不列、勘探员变灰；换规模就用不了
 static func frame_setup(t: TestCase, root: Window) -> void:
 	t.begin("RUBBING-01 · 出发页")
 	var f := _flow()
@@ -182,7 +182,7 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	setup.choose_rubbing(true)
 	t.check(setup.rub_now() and not setup.second_map, "用拓本，第二份底图取消")
 	t.eq(_shape(setup.preview_graph(setup.chapter(), setup.scale_id)), _shape(MapGraph.from_dict(rub["map"])), "预览就是拓的那张")
-	t.check((setup.find_child("Atlas_2", true, false) as Button).disabled, "底图二变灰")
+	t.check(setup.find_child("Atlas_2", true, false) == null, "底图二不列")
 	t.eq(setup.specialty_why(&"cartographers", &""), UiText.t("rub.surveyor"), "勘探员说明原因")
 	var other: StringName = setup.scale_options().filter(func(s: StringName) -> bool: return String(s) != rub["scale"])[0]
 	setup.choose_scale(other)

@@ -167,7 +167,6 @@ const BAR_CHARACTER := &"character"
 const BAR_MEAL := &"meal"
 const BAR_FAITH := &"faith"
 const BAR_SPECIALTY := &"specialty"     # FACTION-01
-const BAR_RULE := &"rule"     # RULE-RUN-01
 const BAR_GAP := 6     # 作者 12-03 横条加高：条间距收一点，三条都在、展开角色那条时不压右下按钮
 var _bars: Dictionary = {}
 var _bar_col: VBoxContainer = null
@@ -336,6 +335,7 @@ func open(_payload: Dictionary) -> void:
 		col.add_child(page_)
 		_pages.append(page_)
 	_build_nav()
+	_restore_extras()
 	_restore_last()
 	_pick_wanted()
 	_restore_specialty()
@@ -451,11 +451,6 @@ func _build_character_page() -> Control:
 	var spec_paper := _bar_paper(spec_box)
 	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
 	_add_bar(BAR_SPECIALTY, spec_paper)
-	_rule_picker = RulePicker.new()     # RULE-RUN-01
-	_rule_picker.picked.connect(choose_rule)
-	var rule_paper := _bar_paper(_rule_picker)
-	UiTheme.panel_margins(rule_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 52, 24)
-	_add_bar(BAR_RULE, rule_paper)
 	return _bar_col
 
 
@@ -787,6 +782,8 @@ func _record_trip() -> void:
 		trip["trial"] = String(spec_faction)
 	if _star_loan() != null:
 		trip["star"] = true
+	if second_map:
+		trip["second"] = true     # DEPART-TIDY-01：下回接着用
 	flow.meta.last_trip = trip
 
 
@@ -940,6 +937,7 @@ func _build_map_page() -> Control:
 	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_child(push)
 	_build_side_tip()
+	_build_extras()
 
 	_preview = MapPreview.new()
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -975,6 +973,12 @@ func _build_map_page() -> Control:
 	lines.add_child(_summary)
 	_quick_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quick_note.hide()
+	_extra_note = _label("", 16, UiPalette.FG)
+	_extra_note.name = "ExtraNote"
+	_extra_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_extra_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_extra_note.hide()
+	lines.add_child(_extra_note)
 	lines.add_child(_quick_note)
 	lines.add_child(_build_summary_preset())
 	note.add_child(lines)
@@ -986,6 +990,7 @@ func _build_map_page() -> Control:
 	_diff_block.step_pressed.connect(step_difficulty)
 	_diff_block.open_pressed.connect(_on_plate_pressed)
 	_area.resized.connect(_fit_challenge)
+	_diff_block.item_rect_changed.connect(_fit_challenge)     # DEPART-TIDY-01：便条长高了，这块往下挪，纸跟着短
 	return row
 
 
@@ -1004,8 +1009,6 @@ func bar_shown(id: StringName) -> bool:
 			return flow.pantheon_listed()
 		BAR_SPECIALTY:
 			return flow.specialty_open(chapter())
-		BAR_RULE:
-			return _chapters.any(flow.rule_open)     # 地图在最后一页才挑：有一张能立就给选，挑了不能立的那趟不算
 	return true
 
 
@@ -1037,9 +1040,6 @@ func _on_bar_toggled(id: StringName, on: bool) -> void:
 				_sync_faith()
 				if CoachOverlay.due(flow, GOD_COACH):
 					_open_god_book()     # 377 / 383：第一次展开信仰横条 —— 先翻开「万神院与选神」那页，合上再用教练层指一遍
-		BAR_RULE:
-			if on:
-				_fill_rule()
 		BAR_SPECIALTY:
 			if on:
 				_fill_specialty()
@@ -1087,8 +1087,6 @@ func _sync_bar_heads() -> void:
 		_fill_faith_head()
 	if bar(BAR_SPECIALTY).visible:
 		_fill_specialty()
-	if bar(BAR_RULE).visible:
-		_fill_rule()
 
 
 func _clear_head(id: StringName) -> HBoxContainer:
@@ -1608,7 +1606,6 @@ func _fill_specialty() -> void:
 
 
 #region RULE-RUN-01 立个规矩
-var _rule_picker: RulePicker = null
 ## 选了哪一条（空 = 不立）；每次出发重新选
 var rule_pick: StringName = &""
 
@@ -1625,17 +1622,15 @@ func rule_why(rule: StringName) -> String:
 func choose_rule(rule: StringName) -> void:
 	rule_pick = rule
 	_refresh()
-	_sync_bar_heads()
 
 
-func _fill_rule() -> void:
-	var s := _clear_head(BAR_RULE)
-	var t := UiTheme.make_label(UiText.t("rule.title") + UiText.t("tip.colon") + (BoardVow.name_of(rule_pick) if rule_pick != &"" else UiText.t("rule.none")), 22, UiTheme.INK)
-	t.name = "HeadText"
-	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.add_child(t)
-	if bar(BAR_RULE).open:
-		_rule_picker.show_choice(rule_pick, rule_why)
+func _rule_row() -> Dictionary:
+	var choices: Array = []
+	for r: StringName in [&""] + BoardVow.ALL:
+		var tip := func() -> String: return "\n".join([BoardVow.text_of(r), rule_why(r)]).strip_edges() if r != &"" else ""
+		choices.append({"id": "Rule_none" if r == &"" else String(r), "text": UiText.t("rule.none") if r == &"" else BoardVow.name_of(r), "on": r == rule_pick,
+			"tip": tip, "pick": choose_rule.bind(r)})
+	return {"id": &"rule", "title": UiText.t("rule.title"), "price": 0, "lit": rule_now() != &"", "choices": choices}
 #endregion
 
 
@@ -2045,7 +2040,6 @@ func show_page(i: int) -> void:
 		_pages[k].visible = k == _page
 	if _page == 0:
 		_sync_bar_heads()     # 383：换过角色，这一锅的终值、头上的名字跟着变
-		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(bar(BAR_RULE))]])     # HINT-01
 	if _page == PAGE_MAP and flow.available_difficulties().size() > 1:
 		say_once(&"guide_challenge_seen", UiText.t("guide.challenge"), "challenge_tiers")
 	if _page == 1:
@@ -2066,6 +2060,8 @@ func show_page(i: int) -> void:
 	TextFit.shrink_button(_enter_btn)     # 255 补充一：右下定宽（英文缩字），不往左伸到角色卡上
 	_sync_preview()
 	_refresh()
+	if _page == PAGE_MAP and _extras.row_ids().has(&"rule"):
+		FirstMetNote.offer(self, flow, [[CodexMet.RULE, FirstMetNote.rect_of.bind(_extras.head)]])     # HINT-01
 	_fit_challenge.call_deferred()     # 180 补三：排好版才知道纸能长多长
 
 
@@ -2328,14 +2324,6 @@ func _rebuild_map_list() -> void:
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
-		if not MapRubbing.of(flow.meta, c).is_empty():     # RUBBING-01
-			_map_list.add_child(_rub_row())
-		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
-			_map_list.add_child(_atlas_row())
-		if Night.open(flow.meta, c):     # NIGHT-01
-			_map_list.add_child(_night_row())
-		if Sluice.has(flow.meta) and SideAreas.advances(c):
-			_map_list.add_child(_sluice_row())
 		var opts := scale_options_of(c)
 		if opts.is_empty():
 			continue
@@ -2376,7 +2364,6 @@ func choose_scale(id: StringName) -> void:
 	for k in _scale_btns:
 		(_scale_btns[k] as Button).set_pressed_no_signal(k == scale_id)
 		(_scale_btns[k] as Button).queue_redraw()
-	_sync_night_row()
 	_sync_rubbing()
 	_sync_preview()
 	_refresh()
@@ -2384,6 +2371,100 @@ func choose_scale(id: StringName) -> void:
 
 func scale_options() -> Array:
 	return _scale_btns.keys()
+
+
+#region DEPART-TIDY-01 这趟另外
+var _extras: TripExtras = null
+## 出发摘要里这几样各一行
+var _extra_note: Label = null
+
+
+## 现在选得了的，一样一行；选不了的不列。以后多一样出发前的选项，在这里多接一行
+func extra_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var c := chapter()
+	if c == null:
+		return out
+	if not MapRubbing.of(flow.meta, c).is_empty() and rub_why() == "":     # RUBBING-01
+		out.append(_rub_row())
+	if AtlasPerks.can_choose(flow.meta, c) and not rub_now():     # FACTION-04
+		out.append(_atlas_row())
+	if Night.open(flow.meta, c) and Night.fits(scale_id):     # NIGHT-01
+		out.append(_night_row())
+	var sluice := _sluice_row()
+	if (sluice["choices"] as Array).size() > 1:     # SLUICE-01
+		out.append(sluice)
+	if flow.rule_open(c):     # RULE-RUN-01
+		out.append(_rule_row())
+	return out
+
+
+## 选上的各写一行：叫什么、代价多少
+func extra_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if rub_now():
+		out.append(UiText.t("extra.rub"))
+	elif second_map and AtlasPerks.can_choose(flow.meta, chapter()):
+		out.append(UiText.t("atlas.second"))
+	if night_now():
+		out.append(UiText.t("extra.night") % [roundi((Night.FOE_HP - 1.0) * 100.0), Night.CLOCK_CUT])
+	if sluice_price() > 0:
+		out.append(UiText.t("extra.sluice") % [_sluice + 1, Sluice.PRICE])
+	if rule_now() != &"":
+		out.append(UiText.t("rule.title") + UiText.t("tip.colon") + BoardVow.name_of(rule_now()))
+	return out
+
+
+## 展开 / 折起
+func open_extras(on: bool) -> void:
+	if _extras != null and _extras.visible:
+		_extras.set_open(on)
+
+
+## 上回选的底图接着用。更难的（夜里、规矩）、要花掉东西的（开闸、拓本）不替玩家选
+func _restore_extras() -> void:
+	second_map = flow.meta.last_trip.get("second") == true and AtlasPerks.has(flow.meta, AtlasPerks.SECOND)
+
+
+func _build_extras() -> void:
+	_extras = TripExtras.new()
+	_extras.hinted.connect(_show_extra_tip)
+	_extras.opened.connect(close_guide)     # 头一次的说明也摆在这一带，展开就让开
+	_area.add_child(_extras)
+	_area.resized.connect(_place_extras)
+
+
+func _sync_extras() -> void:
+	if _extras == null:
+		return
+	if _page != PAGE_MAP:
+		_extras.hide()
+		return
+	_extras.show_rows(extra_rows())
+	var text := "\n".join(extra_lines())
+	_extra_note.text = text
+	_extra_note.visible = text != ""
+	_place_extras.call_deferred()
+
+
+## 接在页标题右边，展开时往下盖住地图上头
+func _place_extras() -> void:
+	if _extras != null and _title != null and _title.is_inside_tree():
+		_extras.position = Vector2(_title.get_global_rect().end.x - _area.global_position.x + 24.0, PAGE_MARGIN + 6.0)
+
+
+## 说明写在展开的那张纸下面，不挡着别的选择
+func _show_extra_tip(key: Control, text: String) -> void:
+	if key == null or text == "":
+		hide_bias_tip()
+		return
+	_show_side_tip(key, text)
+	_bias_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bias_tip_label.custom_minimum_size.x = 480.0
+	_bias_tip.reset_size()
+	var paper := _extras.paper.get_global_rect()
+	_bias_tip.global_position = Vector2(paper.position.x, paper.end.y + 6.0).round()
+#endregion
 
 
 #region FACTION-04 第二份底图
@@ -2422,22 +2503,13 @@ func atlas_note(second: bool) -> String:
 	return kinds_line(kinds)
 
 
-func _atlas_row() -> Control:
-	var row := _hbox(8)
-	row.name = "AtlasRow"
-	for i in 2:
-		var second := i == 1
-		var key := StoneChip.make(UiText.t("atlas.second" if second else "atlas.first"), func(): choose_atlas(second))
-		key.name = "Atlas_%d" % (i + 1)
-		key.set_pressed_no_signal(second == second_map and (second or not rub_now()))
-		key.disabled = second and rub_now()
-		var note := func() -> void: _show_side_tip(row, UiText.t("rub.second") if key.disabled else atlas_note(second) + ("\n" + UiText.t("atlas.no_sluice") if second and Sluice.fits(chapter()) else ""))
-		key.mouse_entered.connect(note)
-		key.focus_entered.connect(note)
-		key.mouse_exited.connect(hide_bias_tip)
-		key.focus_exited.connect(hide_bias_tip)
-		row.add_child(key)
-	return row
+func _atlas_row() -> Dictionary:
+	var choices: Array = []
+	for second: bool in [false, true]:
+		var tip := func() -> String: return atlas_note(second) + ("\n" + UiText.t("atlas.no_sluice") if second and Sluice.has(flow.meta) and Sluice.fits(chapter()) else "")
+		choices.append({"id": "Atlas_2" if second else "Atlas_1", "text": UiText.t("atlas.second" if second else "atlas.first"), "on": second == second_map,
+			"tip": tip, "pick": choose_atlas.bind(second)})
+	return {"id": &"atlas", "title": UiText.t("extra.atlas"), "price": 0, "lit": second_map, "choices": choices}
 #endregion
 
 
@@ -2456,34 +2528,12 @@ func choose_night(on: bool) -> void:
 	_refresh()
 
 
-## 换了规模：小型没有夜里
-func _sync_night_row() -> void:
-	if _map_list == null:
-		return
-	for row in _map_list.get_children():
-		if row.name == &"NightRow":
-			(row.get_node("Night_1") as Button).set_pressed_no_signal(not night_now())
-			(row.get_node("Night_2") as Button).set_pressed_no_signal(night_now())
-			(row.get_node("Night_2") as Button).disabled = not Night.fits(scale_id)
-
-
-func _night_row() -> Control:
-	var row := _hbox(8)
-	row.name = "NightRow"
-	for i in 2:
-		var on := i == 1
-		var key := StoneChip.make(UiText.t("night.title" if on else "night.day"), func(): choose_night(on))
-		key.name = "Night_%d" % (i + 1)
-		key.set_pressed_no_signal(on == night_now())
-		key.disabled = on and not Night.fits(scale_id)
-		if on:
-			var note := func() -> void: _show_side_tip(row, UiText.t("night.small") if key.disabled else Night.tip())
-			key.mouse_entered.connect(note)
-			key.focus_entered.connect(note)
-			key.mouse_exited.connect(hide_bias_tip)
-			key.focus_exited.connect(hide_bias_tip)
-		row.add_child(key)
-	return row
+func _night_row() -> Dictionary:
+	var choices: Array = []
+	for on: bool in [false, true]:
+		var tip := func() -> String: return Night.tip() if on else ""
+		choices.append({"id": "Night_2" if on else "Night_1", "text": UiText.t("night.title" if on else "night.day"), "on": on == night_now(), "tip": tip, "pick": choose_night.bind(on)})
+	return {"id": &"night", "title": UiText.t("extra.time"), "price": 0, "lit": night_now(), "choices": choices}
 #endregion
 
 
@@ -2492,7 +2542,6 @@ func _night_row() -> Control:
 var _sluice := -1
 var _sluice_key := ""
 var _sluice_cache := {}
-var _sluice_keys: Array[Button] = []
 
 
 ## 现在这张图的两道闸
@@ -2556,34 +2605,16 @@ func sluice_note(i: int) -> String:
 	return why if why != "" else UiText.t("sluice.tip")
 
 
-func _sluice_row() -> Control:
-	var row := _hbox(8)
-	row.name = "SluiceRow"
-	row.add_child(_label(UiText.t("sluice.title"), 16, UiPalette.FG))
-	row.add_child(CoinLabel.make(Sluice.PRICE, 20))
-	_sluice_keys.clear()
-	for i in range(-1, Sluice.COUNT):
-		var key := StoneChip.make(UiText.t("sluice.none") if i < 0 else UiText.t("sluice.gate") % (i + 1), func() -> void: choose_sluice(i))
-		key.name = "Sluice_%d" % (i + 1)
-		var note := func() -> void: _show_side_tip(row, sluice_note(i))
-		key.mouse_entered.connect(note)
-		key.focus_entered.connect(note)
-		key.mouse_exited.connect(hide_bias_tip)
-		key.focus_exited.connect(hide_bias_tip)
-		row.add_child(key)
-		_sluice_keys.append(key)
-	_sync_sluice_row()
-	return row
-
-
-func _sync_sluice_row() -> void:
+## 只列开得了的；挑好以后钱不够了，那一道留着，好让人退回去
+func _sluice_row() -> Dictionary:
 	var on := _sluice if not sluice_gate().is_empty() else -1
-	for i in _sluice_keys.size():
-		var key := _sluice_keys[i]
-		if is_instance_valid(key):
-			key.disabled = sluice_why(i - 1) != ""
-			key.set_pressed_no_signal(i - 1 == on)
-			key.queue_redraw()
+	var choices: Array = []
+	for i in range(-1, Sluice.COUNT):
+		if sluice_why(i) != "" and i != on:
+			continue
+		choices.append({"id": "Sluice_%d" % (i + 1), "text": UiText.t("sluice.none") if i < 0 else UiText.t("sluice.gate") % (i + 1), "on": i == on,
+			"tip": sluice_note.bind(i), "pick": choose_sluice.bind(i)})
+	return {"id": &"sluice", "title": UiText.t("sluice.title"), "price": Sluice.PRICE, "lit": on >= 0, "choices": choices}
 #endregion
 
 
@@ -2609,21 +2640,10 @@ func choose_rubbing(on: bool) -> void:
 	_refresh()
 
 
-func _rub_row() -> Control:
-	var row := _hbox(8)
-	row.name = "RubRow"
-	var why := rub_why()
-	var key := StoneChip.make(UiText.t("rub.use"), func(): choose_rubbing(not rubbing_on))
-	key.name = "Rubbing"
-	key.set_pressed_no_signal(rub_now())
-	key.disabled = why != ""
-	var tip := UiText.t("rub.use_tip") if why == "" else why
-	key.mouse_entered.connect(func(): _show_side_tip(row, tip))
-	key.focus_entered.connect(func(): _show_side_tip(row, tip))
-	key.mouse_exited.connect(hide_bias_tip)
-	key.focus_exited.connect(hide_bias_tip)
-	row.add_child(key)
-	return row
+func _rub_row() -> Dictionary:
+	var tip := func() -> String: return UiText.t("rub.use_tip")
+	return {"id": &"rub", "title": UiText.t("rub.title"), "price": 0, "lit": rub_now(), "choices": [{"id": "Rubbing", "text": UiText.t("rub.use"), "on": rub_now(),
+		"tip": tip, "pick": func() -> void: choose_rubbing(not rubbing_on)}]}
 
 
 ## 换了规模、难度、专精：能不能用跟着变，图也跟着换
@@ -2692,7 +2712,6 @@ func _sync_preview() -> void:
 		return
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
-	_sync_sluice_row()
 	_sync_peek.call_deferred()
 	if key == _preview_key and _preview.levels > 0:
 		_preview.reroute(preview_graph(c, scale_id), sluice_gate())
@@ -3838,6 +3857,9 @@ func escape() -> bool:
 		return true
 	if _god_coach != null:
 		return true     # 教练层自己认 Esc
+	if _page == PAGE_MAP and _extras != null and _extras.open:     # DEPART-TIDY-01
+		_extras.set_open(false)
+		return true
 	prev_page()
 	return true
 #endregion
@@ -4373,7 +4395,7 @@ func _refresh() -> void:
 	if _summary != null:
 		_summary.text = summary_text()
 	_sync_summary_preset()
-	_sync_sluice_row()
+	_sync_extras()
 	if _preset_box != null and _presets_signature(_preset_list()) != _preset_sig:
 		_rebuild_presets.call_deferred()     # 285：仓库变了，高级预设缺几件跟着变（挂牌可能正在发信号，晚一拍重做）
 	if _enter_btn != null:

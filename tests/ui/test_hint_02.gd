@@ -68,15 +68,20 @@ static func frame_cargo(t: TestCase, root: Window) -> void:
 
 
 static func frame_setup(t: TestCase, root: Window) -> void:
-	t.begin("HINT-02 · 出征页：有「立个规矩」那条才说；背包里有碎块说旧物")
+	t.begin("HINT-02 · 出征页：【这趟另外】里有「立个规矩」才说；背包里有碎块说旧物")
 	var game = Star._game(root)
 	var s = Star._kit_page(game)
 	s.close_guide()
 	for n in root.find_children("*", "FirstMetNote", true, false):
 		n.free()
-	s.show_page(0)
-	t.eq(_due(s, CodexMet.RULE), true, "准备说；那条没露面就不会开口")
-	t.eq(FirstMetNote.rect_of(s.bar(&"rule")).has_area(), s.bar(&"rule").is_visible_in_tree(), "指着那一条")
+	s.show_page(2)
+	t.check(not s._extras.row_ids().has(&"rule") and not _due(s, CodexMet.RULE), "没有这一行：不开口")
+	s.show_page(1)
+	s.close_guide()
+	game.flow.meta.core_clears.append(s.chapter().id)
+	s.show_page(2)
+	t.check(s._extras.row_ids().has(&"rule") and _due(s, CodexMet.RULE), "有了：准备说")
+	t.eq(s._extras.head.is_visible_in_tree(), true, "指着【这趟另外】")     # DEPART-TIDY-01
 	s.board.try_add(ItemInstance.create(game.flow.items.get_def(&"relic_plate_1")), true)
 	var things := FirstMetNote.board_things(game.flow, s.board, s._board_view, true)
 	t.eq(things[0][0] if not things.is_empty() else &"", CodexMet.RELIC, "碎块最先说")
