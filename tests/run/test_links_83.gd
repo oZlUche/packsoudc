@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Rules := preload("res://core/run/role_rules.gd")
+const Moves := preload("res://core/run/roles/scavenger_run.gd")
 const Ledger := preload("res://tests/run/test_p02_ledger.gd")
 
 
@@ -16,17 +18,17 @@ static func run_salvage(t: TestCase) -> void:
 	source.state[ItemAffixes.KEY] = {"v": ItemAffixes.RULES_VERSION, "rolls": [{"id": "flat", "value": ItemAffixes.value_of(&"flat", source.def)}]}
 	t.check(r.board.try_add(source) and r.board.try_add(target), "自有装备")
 	var before := r.board.to_dict()
-	t.check(ScavengerRun.transfer_options(r, source, target).is_empty(), "无牌无入口")
+	t.check(Moves.options(r, source, target).is_empty(), "无牌无入口")
 	lv.taken["card_scavenger_transfer"] = 1
 	lv.taken["card_scavenger_clean"] = 3
 	for i in 4:
 		lv.taken["card_scavenger_retain"] = i
-		var rows := ScavengerRun.transfer_options(r, source, target)
+		var rows := Moves.options(r, source, target)
 		t.eq(rows.size(), 1, "兼容词条唯一空位")
 		if not rows.is_empty():
 			t.eq(rows[0].chance, i * 25, "物尽其用按级")
 			t.eq(rows[0].parts.size(), 2, "只取原表，不叠拆得干净")
-	t.check(ScavengerRun.transfer_options(r, target, source).is_empty(), "非拆分来源拒绝")
+	t.check(Moves.options(r, target, source).is_empty(), "非拆分来源拒绝")
 	t.eq(r.board.to_dict(), before, "保留两件及原词条")
 	r.board = board
 	r.dispose()

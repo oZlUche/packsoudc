@@ -48,7 +48,7 @@ var card: CharacterCard = null
 ## 局内界面布局方案 §6：查看方式（普通 / 联动 / 侵蚀）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
 var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
-var _god_keys: Array[CheckButton] = []
+var _god_keys: Array[StoneChip] = []
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
@@ -151,11 +151,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		views.add_child(try_button)
 	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
 		for id in ["AA", "ABA"]:
-			var toggle := CheckButton.new()
-			toggle.text = UiText.t("bag.star_rule_" + id)
-			toggle.button_pressed = not run.star_core.disabled.has(id)
-			toggle.toggled.connect(func(on): run.star_core.set_enabled(id, on))
-			views.add_child(toggle)
+			views.add_child(_star_key(run, id, UiText.t("bag.star_rule_" + id)))
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
@@ -400,7 +396,18 @@ func set_view(mode: StringName) -> void:
 		(_view_btns[m] as Button).set_pressed_no_signal(m == mode)
 
 
-## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
+## 星轨线路的开关：跟查看方式那排签同一副样子，按下 = 开着
+func _star_key(run: RunState, id: String, text: String) -> StoneChip:
+	var key := StoneChip.make(text, _flip_star.bind(run, id)) as StoneChip
+	key.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+	key.set_pressed_no_signal(not run.star_core.disabled.has(id))
+	return key
+
+
+func _flip_star(run: RunState, id: String) -> void:
+	run.star_core.set_enabled(id, run.star_core.disabled.has(id))
+
+
 ## ASTRO-GOD-01：摆出了渎神的次序才有一个开关，关掉就用回普通星轨
 func _refresh_gods(run: RunState) -> void:
 	for old in _god_keys:
@@ -409,17 +416,15 @@ func _refresh_gods(run: RunState) -> void:
 	_god_keys.clear()
 	for row in StarGods.laid_out(run):
 		var order := String(row[0])
-		if _god_keys.any(func(k: CheckButton) -> bool: return k.name == "God" + order):
+		if _god_keys.any(func(k: StoneChip) -> bool: return k.name == "God" + order):
 			continue
-		var key := CheckButton.new()
+		var key := _star_key(run, order, StarGods.god_name(run, order))
 		key.name = "God" + order
-		key.text = StarGods.god_name(run, order)
-		key.button_pressed = not run.star_core.disabled.has(order)
-		key.toggled.connect(func(on: bool) -> void: run.star_core.set_enabled(order, on))
 		views.add_child(key)
 		_god_keys.append(key)
 
 
+## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
 func _refresh_views(run: RunState) -> void:
 	_refresh_gods(run)
 	var b: Button = _view_btns.get(InventoryView.VIEW_EROSION)

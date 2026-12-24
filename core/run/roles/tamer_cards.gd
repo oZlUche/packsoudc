@@ -71,20 +71,19 @@ static func tamed(run: RunState) -> int:
 	return n
 
 
-## 头狼：最高的一只，同高取靠左（看占的格子）；没有 = 0
-static func lead_of(board: GridInventory, ids: Array[int]) -> int:
-	var best := 0
-	var key := Vector2i(1 << 20, 1 << 20)
+## 按位置排：最高的在前，同高靠左的在前（看占的格子）
+static func by_place(board: GridInventory, ids: Array[int]) -> Array[int]:
+	var top := {}     # uid → 最靠上、再靠左的那一格，写成（行，列）好直接比
 	for uid in ids:
-		var it := board.get_item(uid)
-		var top := Vector2i(1 << 20, 1 << 20)
-		for c in _cells_of(it):
-			if c.y < top.y or (c.y == top.y and c.x < top.x):
-				top = c
-		if top.y < key.y or (top.y == key.y and top.x < key.x):
-			key = top
-			best = uid
-	return best
+		top[uid] = _cells_of(board.get_item(uid)).map(func(c: Vector2i) -> Vector2i: return Vector2i(c.y, c.x)).min()
+	var out := ids.duplicate()
+	out.sort_custom(func(a: int, b: int) -> bool: return top[a] < top[b])
+	return out
+
+
+## 头狼：最高的一只，同高取靠左；没有 = 0
+static func lead_of(board: GridInventory, ids: Array[int]) -> int:
+	return by_place(board, ids)[0] if not ids.is_empty() else 0
 
 
 static func _cells_of(it: ItemInstance) -> Array[Vector2i]:
@@ -113,7 +112,8 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 	var whistle := mini(WHISTLE_MAX, rank(run, "whistle"))
 	if whistle > 0:
 		for uid in ids:
-			TamerBattle.of(spec).early[uid] = StatMath.from_float(WHISTLE_SEC * whistle)
+			var early := TamerBattle.of(spec).early
+			early[uid] = int(early.get(uid, 0)) + StatMath.from_float(WHISTLE_SEC * whistle)     # 和【撒欢】相加
 	if rank(run, "mixed") > 0:
 		for uid in ids:
 			_mix(board, spec, uid)

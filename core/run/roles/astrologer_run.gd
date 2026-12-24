@@ -4,9 +4,9 @@ class_name AstrologerRun
 extends RoleRun
 
 const Roles := preload("res://core/run/role_rules.gd")
+const StarItems := preload("res://core/inventory/star_items.gd")
 const Visits := preload("res://core/run/star_visits.gd")
 const Guide := preload("res://core/run/star_guide.gd")
-const StarItems := preload("res://core/inventory/star_items.gd")
 const Rewards := preload("res://core/run/guide_rewards.gd")
 
 ## 【护星】到了改过的点、还没打的下一场：护甲多加
@@ -27,6 +27,7 @@ func kit_skill() -> Dictionary:
 		"text": {"zh":"每章可改写两处附近未访地点。经尺上排左起连放两件治疗品，首疗额外恢复三点。", "en":"Rechart two nearby unvisited stops per chapter. Two remedies at the top left of the chart add three to the first heal."}}
 
 
+## 借星、合相的牌面后面写着现在借到哪件、哪件吃到
 func card_note(run: RunState, card_id: StringName) -> String:
 	var now := StarColumns.now_text(run, card_id) + StarGods.now_text(run, card_id)
 	return " " + now if now != "" else ""
@@ -47,8 +48,8 @@ func card_taken(run: RunState, card_id: StringName) -> void:
 #region 开战
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := AstrologerBattle.of(spec)
-	StarColumns.compile(run, spec)     # ASTRO-MORE-01
-	StarGods.compile(run, spec)     # ASTRO-GOD-01
+	StarColumns.compile(run, spec)     # 借星、合相
+	StarGods.compile(run, spec)     # 渎神
 	Visits.compile(run, spec)
 	if Roles.rank(run, "guide") > 0:
 		Rewards.compile(run, spec)

@@ -3,7 +3,7 @@
 ## - 【拾光】、引星「征途」：缩短最早那件武器的首次等待，见 [method opening]
 ## - 引星「征途」：直接伤害加成是 [DamageAmp]；进核心战先白打一次，见 [method entered]
 ## - 【连星】：猎户座追加一次、天秤座回一口血
-## - 【借星】【合相】：[StarColumns] 填；加伤害的两条是 [DamageAmp]，不在这里
+## - 【借星】【合相】：第一次有效治疗多回几成，见 [method healing]、[FirstHealMore]；加伤害的两条是 [DamageAmp]
 ## - 【辉映】：武器自主出手少耗耐力；经尺上排两件治疗品：首次治疗多回几点
 class_name AstrologerBattle
 extends RoleBattle
@@ -25,9 +25,12 @@ var libra := false
 ## 【借星】借到水：第一次有效治疗多回百分之几
 var first_heal := 0
 #endregion
-## 场上：借星那次用掉了；【合相】同线的药已经多回过一次的（uid → true）
-var first_done := false
+
+#region 场上（只在这一场里）
+## 上面那次用掉了；【合相】同线的药已经多回过一次的（uid → true）
+var first_heal_spent := false
 var rung: Dictionary = {}
+#endregion
 
 
 ## [CombatantSpec] 或 [CombatantRuntime] 上的那一份；没有就现放一份
@@ -147,9 +150,9 @@ func acted(rc: RuleContext) -> void:
 
 
 func healing(me: CombatantRuntime, amount: int) -> int:
-	if first_heal <= 0 or first_done or amount <= 0 or not hurt_now(me):
+	if first_heal <= 0 or first_heal_spent or amount <= 0 or not hurt_now(me):
 		return amount
-	first_done = true
+	first_heal_spent = true
 	return amount + StatMath.mul(amount, StatMath.from_percent(first_heal))
 
 

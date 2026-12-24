@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_66it8"]
+
+[resource]
+script = ExtResource("1_66it8")
+id = &"smith_whistling_arrows"
+output = &"whistling_arrows"
+inputs = {
+"copper_ore": 1,
+"straight_ash_branch": 1
+}
+funds = 20
+group = "bow"

@@ -4223,6 +4223,16 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	return ""
 
 
+## SCAV-MAKE-01【临时拼装】：照蓝图 [param blue] 用三件原件 [param rows] 做一件，成品放在脚下。返回 {why, item}（why 空串 = 做成了）
+func assemble(rows: Array, blue: String) -> Dictionary:
+	var got: Dictionary = preload("res://core/run/scavenger_make.gd").make(run, rows, blue)
+	if got["why"] == "":
+		if recorder != null:
+			recorder.record(run)
+		save()     # 不换屏：台面留着，可以接着拼下一件
+	return got
+
+
 ## COMM-02：在脚下留下委托要的那一件。返回留下的道具名，没留成 = 空串
 func leave_commission_item() -> String:
 	var mod := CommissionModule.of(run)
@@ -4798,6 +4808,8 @@ func _settle_run() -> void:
 			meta.cloud_learned = true     # HIDDEN-05
 		if run != null and run.root_house.get("entered", false):
 			meta.root_house_learned = true     # HIDDEN-06
+		if run != null and run.rolling_hold.get("entered", false):
+			meta.rolling_hold_learned = true     # HIDDEN-07
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -5257,6 +5269,32 @@ func root_house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
 				last_house_got = RootHouse.cut(run, at)
 		&"leave":
 			ok = RootHouse.leave(run)
+	if not ok:
+		return false
+	save()
+	if run.is_over():
+		_flush()
+	return true
+
+
+## HIDDEN-07 晃货舱：进门、往一边压（[param dir] = [constant RollingHold.DIRS] 的下标）、走。每一下当场存档
+var last_hold_got: Array[ItemInstance] = []
+
+
+func rolling_hold_do(act: StringName, dir: int = 0) -> bool:
+	last_hold_got = []
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = RollingHold.enter(run)
+		&"push":
+			ok = RollingHold.can_push(run, dir)
+			if ok:
+				last_hold_got = RollingHold.push(run, dir)
+		&"leave":
+			ok = RollingHold.leave(run)
 	if not ok:
 		return false
 	save()

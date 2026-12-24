@@ -3007,12 +3007,12 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 				_reserve_uid = uid
 				_sync_bar_heads())
 			out.append(ItemActions.disable(keep, UiText.t("act.reserved")) if reserved() == inst else keep)
-		if tune_levels().values().max() > 0 and BagFold.plain_def(inst.def):     # TECH-FOLD-01 / TECH-TUNE-01：一项都没研究就没有这颗
+		if BagFoldBox.offers(inst.def, tune_levels()):     # TECH-FOLD-01 / TECH-TUNE-01 / STRAP-01：一项都没研究就没有这颗
 			var fold := ItemActions.make(&"fold", UiText.t("act.fold"), func(): open_fold(uid))
 			if _preset_uids.has(uid):
 				ItemActions.disable(fold, UiText.t("fold.why_loan"))
-			elif BagFold.bag_why(inst) != "":
-				ItemActions.disable(fold, UiText.t("fold.why_" + BagFold.bag_why(inst)))
+			elif BagFoldBox.pages(inst, tune_levels()).is_empty():
+				ItemActions.disable(fold, UiText.t("fold.why_" + (BagFold.bag_why(inst) if BagFold.bag_why(inst) != "" else BagFold.X_BAG)))
 			out.append(fold)
 	if board == null and from != board:
 		ItemActions.disable(quick, "")
@@ -3021,7 +3021,7 @@ func item_actions(uid: int, view: ContainerView) -> Array:
 
 ## 改包的三项各研究到几级
 func tune_levels() -> Dictionary:
-	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level}
+	return {BagTune.FOLD: flow.meta.fold_level, BagTune.BALLAST: flow.meta.ballast_level, BagTune.LINING: flow.meta.lining_level, BagTune.STRAP: flow.meta.strap_level}
 
 
 ## TECH-FOLD-01：开改包那一块（没研究、不是能折的包 = 开不了）

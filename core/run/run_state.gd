@@ -49,6 +49,8 @@ var loft := {}
 var cloud := {}
 ## HIDDEN-06 根下人家（[RootHouse]）；没拔出洞口为空
 var root_house := {}
+## HIDDEN-07 晃货舱（[RollingHold]）；没露出门、也没给过提示为空
+var rolling_hold := {}
 var library_destination := -1
 var library_enabled := false
 var library_learned := false
@@ -482,6 +484,8 @@ static func start(
 			FordCore.apply(s, p_difficulty)     # MAP05-D：同上，冰封渡口的两名首领
 		elif p_chapter.id == WoodCore.CHAPTER:
 			WoodCore.apply(s, p_difficulty)     # MAP06-D：同上，缠根林海的两名首领
+		elif p_chapter.id == HulkCore.CHAPTER:
+			HulkCore.apply(s, p_difficulty)     # MAP07-D：同上，搁浅船骸的两名首领
 		elif p_chapter.id == RidgeCore.CHAPTER:
 			RidgeCore.apply(s, p_difficulty)     # RIDGE-BOSS-02：同上
 		if core_seen is Dictionary:
@@ -646,7 +650,7 @@ func _remark_extracts() -> void:
 
 ## 人在隐藏区里（停摆夹层、冰下的路、老班房）：大图上走不了，猎手也不动
 func in_hideout() -> bool:
-	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self) or RootHouse.inside(self)
+	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self) or RootHouse.inside(self) or RollingHold.inside(self)
 
 
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
@@ -2416,6 +2420,7 @@ func _wire_events() -> void:
 	hooks.register(&"unique_owned", func(id: StringName) -> bool: return UniqueItems.owned(id, meta, self))     # 305：寂灭献祭查遍本局
 	hooks.register(&"has_faith", has_active_faith)     # 093：事件条件 faith_active
 	hooks.register(&"active_faith_id", active_faith_id)
+	hooks.register(&"character_id", func() -> StringName: return character_id)
 	hooks.register(&"skill_ready", func(id: StringName) -> String: return skills.can_use(id) if skills != null else UiText.t("log.no_skill"))
 	events.waited.connect(func(_n: MapNode, _actions: int):
 		if hunters != null:
@@ -2450,6 +2455,7 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
+	events.rested.connect(func(_n: MapNode, _got: int): RoleRun.of(self).rested(self))     # 478
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:
@@ -2905,6 +2911,8 @@ func to_dict() -> Dictionary:
 		out["cart"] = cart.bed.to_dict()
 	if not root_house.is_empty():
 		out["root_house"] = root_house.duplicate(true)
+	if not rolling_hold.is_empty():
+		out["rolling_hold"] = rolling_hold.duplicate(true)
 	if not cloud.is_empty():
 		out["cloud"] = cloud.duplicate(true)
 	if not wagon.is_empty():
@@ -3451,6 +3459,8 @@ static func from_dict(
 		MineCart.give_back(s, d.cart)
 	if d.has("root_house"):
 		s.root_house = RootHouse.read(s, d.root_house)
+	if d.has("rolling_hold"):
+		s.rolling_hold = RollingHold.read(s, d.rolling_hold)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
 	if d.has("wagon"):

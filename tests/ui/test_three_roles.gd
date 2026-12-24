@@ -231,6 +231,6 @@ static func _check_pool(t: TestCase, r: RunState, lv: LevelModule) -> void:
 		else:
 			t.check(not lv.eligible(cid), "满级退出 %s" % cid)
 		lv.taken = original.duplicate()
-	t.eq(local, {&"mechanist": 23, &"astrologer": 20, &"scavenger": 17}[r.character_id], "角色独立牌数")
+	t.eq(local, {&"mechanist": 23, &"astrologer": 20, &"scavenger": 22}[r.character_id], "角色独立牌数")
 	for key in [&"gear_case", &"star_ruler", &"rag_bag", &"ratchet_hammer", &"metal_clasp", &"link_pin"]:
 		t.check(key not in r.items.ids(), "专属物不进通用随机库 %s" % key)

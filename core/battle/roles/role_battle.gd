@@ -15,6 +15,7 @@ const CODED: Array[String] = [
 const TOLD: Dictionary[String, String] = {
 	"brutus_burn": "res://core/battle/roles/brutus_battle.gd",
 	"garden_graft": "res://core/battle/roles/gardener_battle.gd",
+	"tamer_swap": "res://core/battle/roles/tamer_battle.gd",
 }
 
 

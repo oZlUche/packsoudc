@@ -129,6 +129,7 @@ static func settle(state: RunState) -> RunResult:
 		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
 	GardenerFungus.revert_all(state, [r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # GARDENER-04：清单定好了再还原
+	MovedAffix.revert_all([r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # SCAV-MOVE-01：离场复原
 	r.compute_score()
 	return r
 
@@ -258,6 +259,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.lost_items.append(inst)
 			TARGET_RECLAIMED:
 				r.reclaimed_items.append(inst)
+	preload("res://core/run/scavenger_make.gd").settle(state, r, actual, extracted, boxed)     # SCAV-MAKE-01：拼装成品拆回原件
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		RoleRun.of(state).closing(state, r)     # 478

@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_blm0e"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_5q5l1"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_y77r6"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_ua2a3"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_f83id"]
+[ext_resource type="Script" path="res://core/battle/effects/arrow_trick.gd" id="6_po0iy"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="7_u0ppv"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_43ew7"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_5hg43"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_ci4sp"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_4ctc5"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_omrmr"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_vi7q2"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_8nbmw"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_vppic"]
+[ext_resource type="Script" path="res://core/inventory/wear_profile.gd" id="16_dqdpm"]
+
+[sub_resource type="Resource" id="Resource_gmwca"]
+script = ExtResource("1_blm0e")
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_uk23i"]
+script = ExtResource("3_y77r6")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_xu516"]
+script = ExtResource("6_po0iy")
+hit_percent = 80
+keep = 40
+
+[sub_resource type="Resource" id="Resource_p283b"]
+script = ExtResource("7_u0ppv")
+direction = 1
+own_only = true
+landed_only = true
+
+[sub_resource type="Resource" id="Resource_t2r3n"]
+script = ExtResource("2_5q5l1")
+trigger = SubResource("Resource_p283b")
+cadence = SubResource("Resource_uk23i")
+effects = Array[ExtResource("5_f83id")]([SubResource("Resource_xu516")])
+
+[sub_resource type="Resource" id="Resource_cvejl"]
+script = ExtResource("8_43ew7")
+feed_mods = Array[ExtResource("1_blm0e")]([SubResource("Resource_gmwca")])
+feed_rules = Array[ExtResource("2_5q5l1")]([SubResource("Resource_t2r3n")])
+feed_filter = Array[StringName]([&"ranged"])
+
+[sub_resource type="Resource" id="Resource_mscij"]
+script = ExtResource("14_8nbmw")
+
+[sub_resource type="Resource" id="Resource_mk148"]
+script = ExtResource("16_dqdpm")
+max_charges = 18
+charge_band = 6
+prefixes = Array[String](["将尽的", "半捆", "满捆"])
+prefixes_by_lang = {
+"en": ["Last of the ", "Half ", "Full "]
+}
+vanish_when_empty = true
+
+[resource]
+script = ExtResource("13_vi7q2")
+id = &"threaded_arrows"
+display_name = "牵线箭"
+display_names = {
+"en": "Tether Arrows"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_mscij")
+rarity = 2
+tags = Array[StringName]([&"ammo", &"nature"])
+material = "wood"
+adjacency = SubResource("Resource_cvejl")
+wear = SubResource("Resource_mk148")

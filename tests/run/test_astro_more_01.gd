@@ -73,7 +73,7 @@ static func run_borrow_out(t: TestCase) -> void:
 		var spec := run.compile_player(true)
 		var got := StarColumns.borrowed(run)
 		t.eq([got["uid"], got["letter"], got["plate"] > 0], [last, row[1], true], "借到盘外的 %s" % row[0])
-		var gain := [_armor(spec) - _armor(plain), AstrologerBattle.of(spec).guide_haste,
+		var gain := [_armor(spec) - _armor(plain), (spec.role as AstrologerBattle).guide_haste if spec.role != null else 0,
 			(spec.role as AstrologerBattle).first_heal if spec.role != null else 0, _amp(spec, StarColumns.BORROW) != null]
 		t.eq(gain, [StatMath.mul(plain.max_hp, StatMath.from_percent(5)) if row[1] == "A" else 0, 25 if row[1] == "D" else 0,
 			25 if row[1] == "B" else 0, row[1] == "C"], "%s 只给自己那一种" % row[1])
@@ -254,7 +254,10 @@ static func run_faith(t: TestCase) -> void:
 	run.character_id = &"astrologer"
 	LevelModule.of(run).taken.clear()
 	t.eq(_state(run, knife), [0, 5.0], "没选：没有")
-	t.eq(run.compile_player(true).role, null, "战斗里也没有多出来的东西")
+	var bare := run.compile_player(true)
+	var role := bare.role as AstrologerBattle
+	t.check(role == null or role.first_heal == 0 and role.guide_haste == 0, "战斗里也没有多出来的东西")
+	t.check(_amp(bare, StarColumns.BORROW) == null and _amp(bare, StarColumns.JOIN) == null, "没有多出来的加伤害")
 	for id in [StarColumns.BORROW, StarColumns.JOIN]:
 		t.check(LevelModule.of(run).rules().is_qual(id) and LevelModule.of(run).eligible(id), "%s 能出在质变位" % id)
 	_end(run)

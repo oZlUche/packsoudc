@@ -28,10 +28,11 @@ static func run_content(t: TestCase) -> void:
 				t.check(not M4._label(s, i, lang).contains("{"), "没有占位符：%s" % M4._label(s, i, lang))
 		s.dispose()
 	for eid in IDS:
-		var last := (c.events[eid] as EventDef).options[2] as EventOption
-		t.check(last.requires.is_empty() and last.outcomes.is_empty(), "%s 第三项什么都不花也不给" % eid)
+		var options := (c.events[eid] as EventDef).options
+		var last := options[options.size() - 1] as EventOption     # 角色专属的那一项插在它前面（EVENT-ROLE-01）
+		t.check(last.requires.is_empty() and last.outcomes.is_empty(), "%s 最后一项什么都不花也不给" % eid)
 		t.eq(int((c.node_rules as NodeRules).event_max_per_map.get(String(eid), -1)), 1, "%s 每图上限 1" % eid)
-		M4._try(t, c, eid, 2, 0, 0, {})
+		M4._try(t, c, eid, options.size() - 1, 0, 0, {})
 		for other in ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine", "frozen_ford"]:
 			t.check(not (E._content(other).chapter.chapter_events.get("event", {}) as Dictionary).has(String(eid)), "%s 不在 %s" % [eid, other])
 

@@ -33,6 +33,10 @@ func _duration(ctx: RuleContext, key: StringName = BattleStats.COOLDOWN, base: f
 	period = maxi(MIN_PERIOD, period)
 	if ctx.owner.trick != null and ctx.runtime.buff == null:
 		period = ctx.owner.trick.period(ctx, period)     # HUNTER-02 上弦匠
+	if key == BattleStats.COOLDOWN and ctx.runtime.buff == null and ctx.battle != null and ctx.battle.sides.size() > 1:
+		var foe := ctx.opponent()
+		if foe != null and foe.trick != null:
+			period = foe.trick.hinder(ctx, period)     # HUNTER-03 下套子的
 	if ctx.owner.role != null:
 		period = ctx.owner.role.period(ctx, period)     # 478
 	if not use_haste:

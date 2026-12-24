@@ -1,65 +1,96 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_hwmmi"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_qt4ii"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/teleport.gd" id="3_mux4t"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_2vflf"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_0r53o"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="6_fq1ld"]
-[ext_resource type="Script" path="res://core/run/events/conditions/steps_within.gd" id="7_cc86l"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_ybr38"]
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_2vflf"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_0r53o"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/teleport.gd" id="3_fq1ld"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_cc86l"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_ybr38"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="6_spbuj"]
+[ext_resource type="Script" path="res://core/run/events/conditions/steps_within.gd" id="7_amt7h"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="8_teja8"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="9_w281a"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="10_t4lpr"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_cfrg2"]
 
-[sub_resource type="Resource" id="Resource_spbuj"]
-script = ExtResource("3_mux4t")
+[sub_resource type="Resource" id="Resource_3y3x1"]
+script = ExtResource("3_fq1ld")
 min_steps = 2
 max_steps = 5
 
-[sub_resource type="Resource" id="Resource_amt7h"]
-script = ExtResource("4_2vflf")
+[sub_resource type="Resource" id="Resource_rja7p"]
+script = ExtResource("4_cc86l")
 text = "风把你卷了进去。"
 texts = {
 "en": "The wind pulls you in."
 }
 
-[sub_resource type="Resource" id="Resource_teja8"]
-script = ExtResource("1_hwmmi")
+[sub_resource type="Resource" id="Resource_lxlwe"]
+script = ExtResource("1_2vflf")
 label = "跳进去（落点随机，倒计时 −{teleport_action_cost}）"
 labels = {
 "en": "Jump in (random landing, Countdown −{teleport_action_cost})"
 }
-outcomes = Array[ExtResource("2_qt4ii")]([SubResource("Resource_spbuj"), SubResource("Resource_amt7h")])
+outcomes = Array[ExtResource("2_0r53o")]([SubResource("Resource_3y3x1"), SubResource("Resource_rja7p")])
 
-[sub_resource type="Resource" id="Resource_w281a"]
-script = ExtResource("3_mux4t")
+[sub_resource type="Resource" id="Resource_cxf71"]
+script = ExtResource("3_fq1ld")
 target = 1
 min_steps = 2
 action_cost = 2
 
-[sub_resource type="Resource" id="Resource_t4lpr"]
-script = ExtResource("6_fq1ld")
+[sub_resource type="Resource" id="Resource_xgis2"]
+script = ExtResource("6_spbuj")
 
-[sub_resource type="Resource" id="Resource_cfrg2"]
-script = ExtResource("7_cc86l")
+[sub_resource type="Resource" id="Resource_rtl2n"]
+script = ExtResource("7_amt7h")
 min_steps = 4
 
-[sub_resource type="Resource" id="Resource_3y3x1"]
-script = ExtResource("1_hwmmi")
+[sub_resource type="Resource" id="Resource_7nw8c"]
+script = ExtResource("1_2vflf")
 label = "顺着风走到最远处（体力 −{spend_vitality_amount}，倒计时 −{teleport_action_cost}）"
 labels = {
 "en": "Ride the wind across (Vitality −{spend_vitality_amount}, Countdown −{teleport_action_cost})"
 }
-requires = Array[ExtResource("5_0r53o")]([SubResource("Resource_cfrg2")])
-outcomes = Array[ExtResource("2_qt4ii")]([SubResource("Resource_w281a"), SubResource("Resource_t4lpr")])
+requires = Array[ExtResource("5_ybr38")]([SubResource("Resource_rtl2n")])
+outcomes = Array[ExtResource("2_0r53o")]([SubResource("Resource_cxf71"), SubResource("Resource_xgis2")])
 
-[sub_resource type="Resource" id="Resource_rja7p"]
-script = ExtResource("1_hwmmi")
+[sub_resource type="Resource" id="Resource_ugf43"]
+script = ExtResource("8_teja8")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_c4ut7"]
+script = ExtResource("9_w281a")
+
+[sub_resource type="Resource" id="Resource_smr46"]
+script = ExtResource("4_cc86l")
+text = "风停了一拍。它好像很久没听人叫过了。"
+texts = {
+"en": "The wind skips a beat. It seems no one has called it that in a long time."
+}
+
+[sub_resource type="Resource" id="Resource_sutqs"]
+script = ExtResource("10_t4lpr")
+character = &"astrologer"
+
+[sub_resource type="Resource" id="Resource_pa5d7"]
+script = ExtResource("1_2vflf")
+label = "报出它的名字（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Say its name (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+}
+hide_when_locked = true
+requires = Array[ExtResource("5_ybr38")]([SubResource("Resource_sutqs")])
+outcomes = Array[ExtResource("2_0r53o")]([SubResource("Resource_ugf43"), SubResource("Resource_c4ut7"), SubResource("Resource_smr46")])
+
+[sub_resource type="Resource" id="Resource_5m81p"]
+script = ExtResource("1_2vflf")
 label = "绕开"
 labels = {
 "en": "Go around"
 }
 
 [resource]
-script = ExtResource("8_ybr38")
+script = ExtResource("11_cfrg2")
 id = &"event_rift"
 title = "裂隙"
 titles = {
@@ -69,4 +100,4 @@ text = "脚下裂开一道深缝，底下有风往上钻。跳下去就能离开
 texts = {
 "en": "Wind rushes up through a crack in the ground. Jump in and you'll end up somewhere else. Where, exactly, is anyone's guess."
 }
-options = Array[ExtResource("1_hwmmi")]([SubResource("Resource_teja8"), SubResource("Resource_3y3x1"), SubResource("Resource_rja7p")])
+options = Array[ExtResource("1_2vflf")]([SubResource("Resource_lxlwe"), SubResource("Resource_7nw8c"), SubResource("Resource_pa5d7"), SubResource("Resource_5m81p")])

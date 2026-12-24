@@ -285,6 +285,11 @@ func steps_refunded(_run: RunState) -> int:
 
 
 #region 进食、体力与信仰
+## 在休息点休息完
+func rested(_run: RunState) -> void:
+	pass
+
+
 ## 实际吃下一件（生吃、篝火边的一餐、当场端来的都算）。返回拨回了几点倒计时
 func ate(_run: RunState) -> int:
 	return 0

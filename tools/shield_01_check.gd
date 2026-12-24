@@ -24,6 +24,7 @@ func run() -> void:
 	]
 	for sec: float in [10.0, 30.0]:
 		_table(db, rows, sec)
+		_wax_all(db, sec)
 	finish(0)
 
 
@@ -43,6 +44,17 @@ func _table(db: ItemDatabase, rows: Array, sec: float) -> void:
 			var both := WH._kit(db, [[&"kite_shield", Vector2i(0, 0)], [&"granite_maul", Vector2i(4, 0)], [extra, Vector2i(2, 0) if extra == &"spring_buckler" else Vector2i(3, 0)]])
 			line += "　%s %+d" % [foe_id, roundi(_net(both, db, foe_id, sec) - _net(solo, db, foe_id, sec))]
 		print(line)
+
+
+## 蜡封盾对搜得到的每一把武器，和同样大小的钢圆盾比，数赢几把
+func _wax_all(db: ItemDatabase, sec: float) -> void:
+	var tally := {1: 0, -1: 0, 0: 0}
+	for id in db.ids():
+		var it := db.get_def(id)
+		if it.tags.has(&"weapon") and not (it.is_no_random_source() or it.is_unique() or it.is_lesser()):
+			var mine := _score(db, &"wax_shield", &"longsword", Vector2i(3, 0), Vector2i.ZERO, id, sec)
+			tally[signi(roundi(mine - _score(db, &"steel_round_shield", &"longsword", Vector2i(5, 0), Vector2i.ZERO, id, sec)))] += 1
+	print("蜡封盾对比钢圆盾，全部武器：赢 %d 输 %d 平 %d" % [tally[1], tally[-1], tally[0]])
 
 
 func _score(db: ItemDatabase, shield: StringName, weapon: StringName, at: Vector2i, shield_at: Vector2i, foe_id: StringName, sec: float) -> float:

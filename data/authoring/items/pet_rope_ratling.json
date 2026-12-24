@@ -1,0 +1,64 @@
+{
+  "id": "pet_rope_ratling",
+  "display_name": "小缆鼠",
+  "display_names": {
+    "en": "Rope Ratling"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 1,
+  "tags": [
+    "no_random_source",
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 3
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.4
+        },
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "receive_cells": [
+      [
+        2,
+        0
+      ]
+    ],
+    "receive_filter": [
+      "pet"
+    ],
+    "receive_rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "self_only": true
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "change_resource",
+            "resource_key": "stamina",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  }
+}
