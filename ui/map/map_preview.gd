@@ -19,6 +19,8 @@ signal entry_pressed(id: int)
 signal blank_pressed
 ## 出生点悬浮窗（作者 11-28）：停到的入口变了（鼠标停上去 / 手柄焦点挪到它；-1 = 移开了）
 signal entry_hovered(id: int)
+## 鼠标停到第几个终点标记（首领图标，[member ends] 的下标）；-1 = 移开了
+signal end_hovered(index: int)
 ## RELIC-01【画错的地图】：点了一个还不知道是什么的点
 signal place_pressed(id: int)
 
@@ -119,6 +121,8 @@ var selected: int = -1:
 		selected = v
 		_redraw_marks()
 var hovered: int = -1
+## 停着的终点标记（-1 = 没有）
+var end_hover: int = -1
 ## 出生点悬浮窗 §2（作者 11-28）：还没挑出生点 —— 所有旗描一圈淡金光，提示能点（开局屏按 needs_spawn 设）
 var beckon: bool = false:
 	set(v):
@@ -407,6 +411,7 @@ func set_entries(p_graph: MapGraph) -> void:
 	entries.clear()
 	selected = -1
 	hovered = -1
+	end_hover = -1
 	zoom_reset(false)
 	var lay := MapLayout.for_graph(p_graph) if p_graph != null else null
 	if lay is RingLayoutBase or lay is LatticeMapLayout or lay is LineMapLayout:
@@ -496,6 +501,15 @@ func end_points() -> Array[Vector2]:
 	return out
 
 
+## 屏上本地点 [param at] 压着第几个终点标记（-1 = 没有；还没化开出来时一律没有）
+func end_at(at: Vector2) -> int:
+	var points := end_points()
+	for i in points.size():
+		if alpha_at(points[i]) >= 0.5 and at.distance_to(points[i]) <= end_mark_size * 0.5:
+			return i
+	return -1
+
+
 ## 以入口 [param id] 及周围为偏移中心微放大（视中心往它挪 [constant ZOOM_SHIFT]、放大到 [constant ZOOM_IN]）；已经放大在它上面就不动
 func zoom_to(id: int, animate: bool = true) -> void:
 	if zoomed_on == id:
@@ -543,7 +557,11 @@ func _gui_input(event: InputEvent) -> void:
 			_place_hover = place
 			_redraw_marks()
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 or place >= 0 else Control.CURSOR_ARROW
+		var end := end_at((event as InputEventMouseMotion).position) if h < 0 and place < 0 else -1
+		if end < 0:
+			set_end_hover(-1)     # 先收首领那张，再出旗子的
 		set_hovered(h)
+		set_end_hover(end)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -577,7 +595,16 @@ func set_hovered(id: int) -> void:
 	entry_hovered.emit(id)
 
 
+func set_end_hover(index: int) -> void:
+	if index == end_hover:
+		return
+	end_hover = index
+	end_hovered.emit(index)
+
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		set_end_hover(-1)
 	if what == NOTIFICATION_MOUSE_EXIT and hovered >= 0:
 		set_hovered(-1)
 	elif what == NOTIFICATION_FOCUS_ENTER and hovered < 0 and not entries.is_empty() \

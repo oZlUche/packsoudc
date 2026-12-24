@@ -121,8 +121,8 @@ static func frame_entry(t: TestCase, root: Window) -> void:
 
 
 static func frame_four_bars(t: TestCase, root: Window) -> void:
-	t.begin("FACTION-01 · 食物、信仰、专精、角色四条都在：展开哪一条都不出屏")
-	var game = _game(root, {"legion": 10, "cartographers": 25, "greylamp": 25})
+	t.begin("FACTION-01 · 八方都到了，食物、信仰、专精、角色四条都在：展开哪一条都不出屏")
+	var game = _game(root, {"legion": 10, "cartographers": 25, "greylamp": 25, "society": 10, "envoy": 25, "growers": 25, "hunters": 25, "pantheon": 25})
 	C355._open(game.flow)
 	game.flow.meta.commissions.arrived[String(Pantheon.FACTION)] = 0
 	var setup = _setup(game)
