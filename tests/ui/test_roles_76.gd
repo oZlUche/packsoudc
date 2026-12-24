@@ -75,7 +75,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var spec := r.compile_player()
 	var fight := preload("res://tests/run/test_fight_70.gd")
 	var actor := fight._spec(100 * StatMath.ONE)
-	actor.toss = spec.toss
+	BrutusBattle.of(actor).toss = BrutusBattle.of(spec).toss
 	var before := r.board.to_dict()
 	var result := fight._run(actor, fight._spec(2 * ItemWeight.of(ore.def) * StatMath.ONE), 6.0)
 	t.eq(result.winner, 0, "正式快照空手投掷击败目标")

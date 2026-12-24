@@ -170,9 +170,12 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		return
 	var pct := streak_pct(run) if has(run, STREAK) else 0
 	if pct > 0 and run.board != null:
+		var weapons := {}
 		for it: ItemInstance in run.board.items():
 			if it.def.has_tag(&"weapon"):
-				spec.streak_pct[it.uid] = pct
+				weapons[it.uid] = pct
+		if not weapons.is_empty():
+			spec.amps.append(DamageAmp.for_items(STREAK, weapons))
 	if has(run, GRIT):
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += grit_armor(run) * StatMath.ONE
 

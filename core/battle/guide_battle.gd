@@ -47,15 +47,13 @@ static func opening(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	RuleEngine._settle(ctx, owner, best_rt, rc, null)
 
 
-static func damage(owner: CombatantRuntime, amount: int) -> int:
-	if owner == null or owner.base == null:
-		return amount
-	var pct: float = float(owner.base.total_of(KEY_CORE_DAMAGE_PCT))
-	if pct <= 0.0:
-		return amount
-	var mult := StatMath.from_float(pct / 100.0)
-	var bonus := StatMath.mul(amount, mult)
-	return amount + bonus
+## 直伤加成：交给增幅器（[DamageAmp]），出手那一刻乘
+static func amps(base: StatSet) -> Array[DamageAmp]:
+	var out: Array[DamageAmp] = []
+	var pct := base.total_of(KEY_CORE_DAMAGE_PCT)
+	if pct > 0:
+		out.append(DamageAmp.make(&"star_guide", pct, DamageAmp.When.ALWAYS, DamageAmp.At.SWING))
+	return out
 
 
 static func _select_earliest_weapon(ctx: BattleContext, owner: CombatantRuntime) -> RuleRuntime:

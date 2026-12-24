@@ -11,10 +11,19 @@ extends RefCounted
 const TRACK := &"track"
 const CAMP := &"camp"
 const DEN := &"den"
+## ENVOY-01：遗骸（取实物或拓印）、证词里说的地方。各标一处，办完才收；走开了还能回来
+const RELIC := &"relic"
+const SITE := &"site"
 ## 和歇脚处一起标出来的线索（看不看随玩家）
 const CLUE := &"clue"
+## GUILD-02：要在旁边观察的野兽（标在普通战斗点上，不改那一场）
+const BEAST := &"beast"
+## 一次标几头：一头被打了还有另一头
+const BEASTS := 2
+## 「观察同一头」要在它旁边看几处
+const LOOKS := 2
 ## 要标点的目标 → 标哪一种
-const GOALS := {&"visit_tracks": TRACK, &"pick_camp": CAMP, &"wild_family": DEN}
+const GOALS := {&"visit_tracks": TRACK, &"pick_camp": CAMP, &"wild_family": DEN, &"testify": RELIC, &"verify": SITE}
 const DEN_EVENT := &"hunters_den"
 ## 足迹比要做的多标几个
 const SPARE := 1
@@ -30,6 +39,9 @@ var marks: Array[Dictionary] = []
 var clues := 0
 ## 标过几批（随机数的盐：重标不会又落在同样的点上）
 var batch := 0
+## GUILD-02：野兽点 → 在它旁边看过的点；放归了的野兽点
+var looks: Dictionary = {}
+var freed: Array[int] = []
 var _mod: WeakRef = null
 
 
@@ -62,7 +74,8 @@ func refresh() -> bool:
 	var before := marks.duplicate(true)
 	var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
 	for goal: StringName in GOALS:
-		_fill(run, GOALS[goal], mod.waiting(goal), dist)
+		_fill(run, GOALS[goal], mod.open_cases(goal), dist)
+	_fill_beasts(run, not mod.waiting(&"near_beast").is_empty(), not mod.waiting(&"watch_beast").is_empty())
 	return before != marks
 
 
@@ -70,7 +83,7 @@ func _fill(run: RunState, kind: StringName, wanted: Array, dist: Dictionary) -> 
 	var here := run.travel.current_id
 	var live := marks.filter(func(m: Dictionary) -> bool:
 		var at_ := int(m["node"])
-		return (m["kind"] == String(kind) or (kind == CAMP and m["kind"] == String(CLUE))) and dist.has(at_) and (at_ != here if kind != DEN else not run.map.get_node(at_).is_visited()))     # 站在母兽跟前、还没选的先留着
+		return (m["kind"] == String(kind) or (kind == CAMP and m["kind"] == String(CLUE))) and dist.has(at_) and (kind in [RELIC, SITE] or at_ != here if kind != DEN else not run.map.get_node(at_).is_visited()))     # 站在母兽跟前、还没选的先留着
 	var rest := marks.filter(func(m: Dictionary) -> bool: return m["kind"] != String(kind) and not (kind == CAMP and m["kind"] == String(CLUE)))
 	if wanted.is_empty():
 		marks.assign(rest)
@@ -98,6 +111,9 @@ func _fill(run: RunState, kind: StringName, wanted: Array, dist: Dictionary) -> 
 					clues = found.size()
 		DEN:
 			if live.is_empty() and prey(run) != null:
+				live = _place(run, kind, 1, dist, rest)
+		RELIC, SITE:
+			if live.is_empty():
 				live = _place(run, kind, 1, dist, rest)
 	marks.assign(rest + live)
 
@@ -135,6 +151,81 @@ static func _candidates(run: RunState, types: Array, dist: Dictionary, used: Dic
 		out.append(id)
 	out.sort_custom(func(a: int, b: int) -> bool: return int(dist[a]) < int(dist[b]) if int(dist[a]) != int(dist[b]) else a < b)
 	return out
+
+
+#region GUILD-02 要观察的野兽
+## 两种纸条共用这几处标记：还看得成的留着，不够 [constant BEASTS] 头就近补
+func _fill_beasts(run: RunState, near: bool, watch: bool) -> void:
+	var live := marks.filter(func(m: Dictionary) -> bool: return m["kind"] == String(BEAST) and (near or watch) and _can_look(run, int(m["node"]), watch))
+	var rest := marks.filter(func(m: Dictionary) -> bool: return m["kind"] != String(BEAST))
+	if near or watch:
+		var dist := MapNavigator.distance_map(run.map, run.travel.current_id)
+		var used := {run.travel.current_id: true}
+		for m in rest + live:
+			used[int(m["node"])] = true
+		for id in _candidates(run, [&"battle"], dist, used):
+			if live.size() >= BEASTS:
+				break
+			if _can_look(run, id, watch):
+				live.append({"node": id, "kind": String(BEAST), "i": 0})
+	marks.assign(rest + live)
+
+
+## 这个点还守着一头野兽（或刚放归），旁边还走得到没看过的点；[param watch] = 要在同一头旁边看够 [constant LOOKS] 处。不算从它身上穿过去的路
+func _can_look(run: RunState, target: int, watch: bool) -> bool:
+	var node := run.map.get_node(target)
+	var gone := freed.has(target)
+	var def := run.enemies.enemy(StringName(String(node.content.get("enemy", "")))) if run.enemies != null else null
+	if def == null or def.species != &"beast" or node.type != &"battle" or (node.is_visited() and not gone):
+		return false
+	var block := -1 if gone else target
+	var seen: Array = looks.get(target, [])
+	var left := beside(run.map, target).filter(func(id: int) -> bool: return not seen.has(id))
+	var here := _reach(run.map, run.travel.current_id, block)
+	var first := left.filter(func(id: int) -> bool: return here.has(id) and id != run.travel.current_id)
+	if not watch or seen.size() >= LOOKS - 1:
+		return not first.is_empty()
+	return first.any(func(u: int) -> bool:
+		var then := _reach(run.map, u, block)
+		return left.any(func(v: int) -> bool: return v != u and then.has(v)))
+
+
+## 挨着 [param target] 的点（单向路的两头都算）
+static func beside(map: MapGraph, target: int) -> Array[int]:
+	var out: Array[int] = []
+	for e in map.edges_of(target):
+		if not e.is_portal() and not out.has(e.other(target)):
+			out.append(e.other(target))
+	return out
+
+
+## 从 [param from] 走得到的点，不踩 [param block]
+static func _reach(map: MapGraph, from: int, block: int) -> Dictionary:
+	var out := {from: true}
+	var queue: Array[int] = [from]
+	while not queue.is_empty():
+		for to in map.neighbors(queue.pop_back()):
+			if to != block and not out.has(to):
+				out[to] = true
+				queue.append(to)
+	return out
+
+
+## 踩上 [param at]：挨着哪几头标着的野兽。返回 [{"node": 野兽点, "full": 在同一头旁边看够了}]
+func look(run: RunState, at_: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for m in marks:
+		var target := int(m["node"])
+		if m["kind"] != String(BEAST) or not beside(run.map, target).has(at_):
+			continue
+		var seen: Array = looks.get(target, [])
+		if seen.has(at_):
+			continue
+		seen.append(at_)
+		looks[target] = seen
+		out.append({"node": target, "full": seen.size() == LOOKS})
+	return out
+#endregion
 
 
 #region 带崽的母兽
@@ -181,16 +272,27 @@ static func arm(run: RunState, node: MapNode) -> bool:
 
 
 func is_empty() -> bool:
-	return marks.is_empty() and batch == 0
+	return marks.is_empty() and batch == 0 and looks.is_empty() and freed.is_empty()
 
 
 func to_dict() -> Dictionary:
-	return {"marks": marks.duplicate(true), "batch": batch, "clues": clues}
+	var out := {"marks": marks.duplicate(true), "batch": batch, "clues": clues}
+	if not looks.is_empty():
+		out["looks"] = {}
+		for id: int in looks:
+			out["looks"][str(id)] = (looks[id] as Array).duplicate()
+	if not freed.is_empty():
+		out["freed"] = freed.duplicate()
+	return out
 
 
 func restore(d: Dictionary) -> void:
 	batch = int(d.get("batch", 0))
 	clues = int(d.get("clues", 0))
+	looks.clear()
+	for id: String in d.get("looks", {}):
+		looks[int(id)] = (d["looks"][id] as Array).map(func(x: Variant) -> int: return int(x))
+	freed.assign((d.get("freed", []) as Array).map(func(x: Variant) -> int: return int(x)))
 	marks.clear()
 	for m in d.get("marks", []):
 		if m is Dictionary:
