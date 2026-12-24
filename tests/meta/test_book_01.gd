@@ -77,17 +77,17 @@ static func run_pages(t: TestCase) -> void:
 	t.check(not Book.unlocked(m), "没研究仓库：没有册子")
 	m.tech_levels["warehouse"] = 1
 	t.check(Book.unlocked(m), "仓库Ⅰ以后有")
-	t.eq(book.add(_board(), "游侠"), -1, "空棋盘不记")
+	t.eq(book.add(_board(), "老兵"), -1, "空棋盘不记")
 	var b := _packed(db, m)
-	t.eq([book.add(b, "游侠"), book.add(b, "游侠"), book.pages[0]["name"], book.pages[1]["name"]], [0, 1, "游侠 1", "游侠 2"], "角色名加数字")
+	t.eq([book.add(b, "老兵"), book.add(b, "老兵"), book.pages[0]["name"], book.pages[1]["name"]], [0, 1, "老兵 1", "老兵 2"], "角色名加数字")
 	t.check(book.rename(0, "  开荒  ") and book.pages[0]["name"] == "开荒", "改名去掉两头空白")
 	t.check(not book.rename(0, " ") and not book.rename(9, "x"), "空名字、没有的页不改")
 	t.check(book.remove(0) and book.pages.size() == 1 and not book.remove(5), "删")
-	t.eq(book.add(b, "游侠"), 1, "空出来的名字接着用")
-	t.eq(book.pages[1]["name"], "游侠 1", "不重名")
+	t.eq(book.add(b, "老兵"), 1, "空出来的名字接着用")
+	t.eq(book.pages[1]["name"], "老兵 1", "不重名")
 	while book.pages.size() < Book.PAGES:
-		book.add(b, "游侠")
-	t.eq(book.add(b, "游侠"), -1, "满了")
+		book.add(b, "老兵")
+	t.eq(book.add(b, "老兵"), -1, "满了")
 	book.note_won(Book.rows_of(b))
 	t.eq([book.pages.size(), book.won["rows"]], [Book.PAGES, book.pages[0]["rows"]], "上次赢的不占页")
 	b.remove(b.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"ration")[0].uid)
@@ -103,7 +103,7 @@ static func run_save(t: TestCase) -> void:
 	var m := _meta()
 	t.check(not m.to_dict().has("layout_book"), "没用过不写")
 	var b := _packed(db, m)
-	m.layout_book.add(b, "游侠")
+	m.layout_book.add(b, "老兵")
 	m.layout_book.note_won(Book.rows_of(b))
 	var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())), db)
 	t.eq([back.layout_book.pages, back.layout_book.won], [m.layout_book.pages, m.layout_book.won], "一样")
@@ -238,7 +238,7 @@ static func run_loans(t: TestCase) -> void:
 static func run_won(t: TestCase) -> void:
 	t.begin("BOOK-01 · 打赢首领自动记一页「上次赢的」；普通战斗、没研究仓库都不记")
 	for kind: String in ["core", "battle", "locked"]:
-		var f := NodeTrial.new_flow("book1_" + kind)
+		var f := NodeTrial.new_flow("user://book1_" + kind)
 		if kind != "locked":
 			f.meta.tech_levels["warehouse"] = 1
 		else:
