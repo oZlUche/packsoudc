@@ -412,7 +412,8 @@ static func art_transform(def: ItemDef, rot: int, anchor: Vector2, cell: float) 
 	var size := Vector2(def.shape.size_rotated(0))
 	var k := posmod(rot, 4)
 	var off: Vector2 = [Vector2.ZERO, Vector2(size.y, 0.0), size, Vector2(0.0, size.x)][k]
-	return Transform2D(k * PI * 0.5, anchor + off * cell)
+	var out := Transform2D(k * PI * 0.5, anchor + off * cell)
+	return out * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(size.x * cell, 0.0)) if IceTwin.is_flipped(def) else out     # FORD-BOSS-03：照来的那件图也左右翻
 
 
 ## 208：剩余次数角标 —— 耐久没满、又没有这一档的变体图时，在当前朝向脚印最靠左下的那一格（y 最大、再 x 最小）

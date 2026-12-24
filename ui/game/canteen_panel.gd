@@ -51,6 +51,11 @@ var _gap_layer: Control = null
 ## 正在改名的那一份（-1 = 没在改）
 var _renaming := -1
 var _dirty := false
+## BREW-01：酿桶（[code]brew_panel.gd[/code]）和换过去的那颗键；开着时锅那两列收起来
+const BrewPanelScript := preload("res://ui/game/brew_panel.gd")
+var brew = null
+var _side: VBoxContainer = null
+var _brew_btn: Button = null
 const HarvestPlan := preload("res://core/meta/menu_harvest_plan.gd")
 var _harvesting := false
 var _menu_version := 0
@@ -72,6 +77,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	side.name = "Side"
 	side.custom_minimum_size.x = SIDE_W
 	add_child(side)
+	_side = side
 	var note := StoneKit.slate(20)
 	note.name = "MealNote"
 	note.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -122,7 +128,23 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_menu_scroll.add_child(_menu_box)
 	if drag != null:
 		drag.drag_finished.connect(func(_uid: int, _dropped: bool): _save_if_dirty())
+	brew = BrewPanelScript.new()
+	brew.setup(flow, drag, font)
+	brew.moved.connect(_on_grid_changed)
+	brew.acted.connect(func():
+		_dirty = false
+		changed.emit())
+	brew.visible = false
+	add_child(brew)
 	refresh()
+
+
+## BREW-01：锅和酿桶之间换着看，食材仓库一直在
+func show_brew(on: bool) -> void:
+	brew.visible = on
+	_pot_box.visible = not on
+	_side.visible = not on
+	_brew_btn.text = UiText.t("brew.back" if on else "brew.go")
 
 
 ## 两块盘换了（灰灯升档、读档）就重建视图；再刷右边的纸条
@@ -132,6 +154,7 @@ func refresh() -> void:
 	var c := flow.meta.canteen
 	if c.store != _store or c.pot != _pot:
 		_rebuild(c)
+	brew.refresh()
 	_fill_note()
 
 
@@ -150,7 +173,12 @@ func _rebuild(c: Canteen) -> void:
 	roast_btn.name = "Roast"
 	roast_btn.tooltip_text = UiText.t("canteen.roast_tip")
 	roast_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_store_box.add_child(roast_btn)
+	var keys := UiTheme.hbox(12)
+	_store_box.add_child(keys)
+	keys.add_child(roast_btn)
+	_brew_btn = UiTheme.make_stone_button(UiText.t("brew.back" if brew.visible else "brew.go"), func(): show_brew(not brew.visible), false, KEY_SIZE, 18)
+	_brew_btn.name = "Brew"
+	keys.add_child(_brew_btn)
 	_roast_note = UiTheme.make_label("", 15, StoneKit.DIM)
 	_roast_note.name = "RoastNote"
 	_store_box.add_child(_roast_note)
@@ -199,7 +227,7 @@ func _board(box: VBoxContainer, grid: GridInventory, head: String, view_name: St
 
 
 func _on_grid_changed() -> void:
-	if _harvesting:     # harvest_replant 已在发布仓格前保存整批
+	if _harvesting or brew.busy:     # harvest_replant 已在发布仓格前保存整批
 		return
 	_dirty = true
 	_fill_note()

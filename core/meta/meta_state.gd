@@ -80,6 +80,8 @@ var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
 var core_kills: Dictionary = {}
+## FORD-BOSS-03：第一次打赢冰下的人时背包的摆法 `{size, layout}`（[method RunState.layout_of]）；空 = 还没赢过
+var twin_layout: Dictionary = {}
 var extracted_faces: Array[StringName] = []
 var feats: Dictionary = {}
 ## DISPUTE-01（[Sides]）：遇到过的「两边都有道理」：事件 id → 帮了哪一方（空串 = 没帮谁）
@@ -106,6 +108,8 @@ var cargo: Dictionary = {}
 var relics: Dictionary = {}
 ## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
 var callers: Dictionary = {}
+## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
+var puzzles: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
@@ -1239,6 +1243,8 @@ func uid_count(uid: int) -> int:
 		lists.append(canteen.store.items())
 	if canteen != null and canteen.pot != null:
 		lists.append(canteen.pot.items())
+	if canteen != null:
+		lists.append(canteen.barrel.grid.items())     # BREW-01
 	for arr in lists:
 		for raw in arr:
 			if raw is ItemInstance and (raw as ItemInstance).uid == uid:
@@ -1343,12 +1349,16 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.duplicate(true)     # RELIC-01
 	if not callers.is_empty():
 		out["callers"] = callers.duplicate(true)     # GATE-01
+	if not puzzles.is_empty():
+		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
 		out["loft_learned"] = true
+	if not twin_layout.is_empty():
+		out["twin_layout"] = twin_layout.duplicate(true)
 	if not core_kills.is_empty():
 		out["core_kills"] = core_kills.duplicate(true)     # ACH-01：只加带默认值的字段，不升版
 	if not extracted_faces.is_empty():
@@ -1538,6 +1548,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))
+	m.twin_layout = TwinPage.clean(d.get("twin_layout"))
 	for id in d.get("extracted_faces", []):
 		Feats._add_face(m, String(id))
 	for id in d.get("feats", {}):
@@ -1639,6 +1650,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
 	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
+	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘
@@ -1658,7 +1670,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	if items != null:
 		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
-	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares:
+	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares + m.canteen.barrel.grid.items():
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for g in m.nursery.fields:
 		for inst in g.items():

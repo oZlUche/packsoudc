@@ -40,13 +40,14 @@ static func dust_value_of(inst: ItemInstance) -> int:
 	return ItemValue.of_instance(inst)
 
 
-## 这件能不能丢进去：空串 = 能。第七节：只有锁定的不能（锁定 = 防手滑，和出售一样）
-static func why_not(inst: ItemInstance, _r: AlchemyRules = null) -> String:
+## 这件能不能丢进去：空串 = 能。第七节：只有锁定的不能（锁定 = 防手滑，和出售一样）；回包架的包和 [member AlchemyRules.refuse_ids] 点名的也不能
+static func why_not(inst: ItemInstance, rules: AlchemyRules = null) -> String:
 	if inst == null or inst.def == null or inst.is_locked_by_player():
 		return WHY_LOCKED
 	if P07ExpeditionBags.is_loan(inst):     # P07-L1-19：借包本体不拆（兜底：借包本来进不了仓库）
 		return WHY_LOCKED
-	if inst.def.bag_homing:
+	var r := rules if rules != null else load_rules()
+	if inst.def.bag_homing or r.refuse_ids.has(inst.def.id):
 		return WHY_HOMING
 	return ""
 

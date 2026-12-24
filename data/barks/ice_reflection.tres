@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_g2clm"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_cqar7"]
+
+[sub_resource type="Resource" id="Resource_hmki0"]
+script = ExtResource("1_g2clm")
+key = &"open"
+text = "……你也停下了。"
+texts = {
+"en": "...You stopped too."
+}
+
+[sub_resource type="Resource" id="Resource_s4hl1"]
+script = ExtResource("1_g2clm")
+key = &"reaction"
+text = "冰上也有一下。"
+texts = {
+"en": "The ice took one too."
+}
+
+[sub_resource type="Resource" id="Resource_briow"]
+script = ExtResource("1_g2clm")
+key = &"hp_half"
+text = "你那边冷吗。"
+texts = {
+"en": "Is it cold on your side?"
+}
+
+[sub_resource type="Resource" id="Resource_c006n"]
+script = ExtResource("1_g2clm")
+key = &"hp_low"
+text = "别凿了，会漏的。"
+texts = {
+"en": "Stop chipping. It will leak."
+}
+
+[sub_resource type="Resource" id="Resource_n5vi7"]
+script = ExtResource("1_g2clm")
+key = &"foe_low"
+text = "慢一点，我跟不上。"
+texts = {
+"en": "Slower. I can't keep up."
+}
+
+[sub_resource type="Resource" id="Resource_cu2us"]
+script = ExtResource("1_g2clm")
+key = &"win"
+text = "现在换我在上面。"
+texts = {
+"en": "Now I'm the one above."
+}
+
+[sub_resource type="Resource" id="Resource_bt6wj"]
+script = ExtResource("1_g2clm")
+key = &"lose"
+text = "灯……先灭的是我这盏。"
+texts = {
+"en": "The lamp... mine went out first."
+}
+
+[resource]
+script = ExtResource("2_cqar7")
+id = &"ice_reflection"
+lines = Array[ExtResource("1_g2clm")]([SubResource("Resource_hmki0"), SubResource("Resource_s4hl1"), SubResource("Resource_briow"), SubResource("Resource_c006n"), SubResource("Resource_n5vi7"), SubResource("Resource_cu2us"), SubResource("Resource_bt6wj")])

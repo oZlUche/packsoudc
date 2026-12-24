@@ -324,6 +324,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
 	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
 	lines.append_array(Boots.tip_lines(inst, board))
 	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
 	if boot_line != "":
@@ -523,6 +524,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append(toss)
 	if def.has_tag(Instruments.TAG):     # INSTR-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.ring_pair") % TextTemplate.num(Instruments.WINDOW_SEC)))
+	if Brews.is_brew(def):     # BREW-01
+		lines.append("[color=@grant]%s[/color]" % UiText.t("brew.drinks"))
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if Cargo.is_cargo(inst):     # CARGO-01
