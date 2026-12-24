@@ -1798,7 +1798,7 @@ var statue_options: Dictionary = {}
 
 ## 打赢过任意一张图的核心才有这一页
 func gallery_listed() -> bool:
-	return profile != SliceProfile.SLICE and meta != null and meta.boss_kills > 0
+	return profile != SliceProfile.SLICE and meta != null and (meta.boss_kills > 0 or Relics.any(meta))     # RELIC-01：有碎块就得有桌子
 
 
 ## 试阵台（BENCH-01）：协会到 50 声望才有这一页
@@ -2697,7 +2697,7 @@ func sync_canteen() -> bool:
 
 ## 355：锅里现在这一锅的汇总（[method Canteen.meal_of]）
 func canteen_meal() -> Dictionary:
-	return meta.canteen.current_meal() if meta != null else {}
+	return plate_meal(meta.canteen.current_meal()) if meta != null else {}
 
 
 ## 355：提示窗、食堂页按谁算终值：上回出征的那位，没有就名单第一位
@@ -2827,7 +2827,30 @@ func meal_snapshot(chapter: ChapterDef) -> Dictionary:
 			meal = Canteen.covered_meal(meta.canteen.coverage(meal_cells))
 		_:
 			meal = meta.canteen.current_meal()
-	return meal if int(meal.get("count", 0)) > 0 else {}
+	return plate_meal(meal) if int(meal.get("count", 0)) > 0 else {}
+
+
+## RELIC-01【宴会上的大盘】：出发前吃的那顿多撑几步
+func plate_meal(meal: Dictionary) -> Dictionary:
+	if meta == null or not Relics.has(meta, Relics.PLATE) or int(meal.get("count", 0)) <= 0:
+		return meal
+	var out := meal.duplicate(true)
+	out["satiety"] = int(meal.get("satiety", 0)) + Relics.MEAL_MORE
+	return out
+
+
+## RELIC-01：旧物桌上放一块、拿一块（[Relics]），成了就存档
+func relic_put(relic: StringName, i: int, at: Vector2i, rot: int) -> bool:
+	return Relics.put(meta, relic, i, at, rot) and save_meta()
+
+
+func relic_lift(relic: StringName, i: int) -> bool:
+	return Relics.lift(meta, relic, i) and save_meta()
+
+
+## RELIC-01【画错的地图】：出发前看清一个点
+func relic_peek(key: String, node: int) -> bool:
+	return Relics.peek(meta, key, node) and save_meta()
 
 
 ## 342 B3：材料倾向开了没有（办成地图协会的《把路画回来》）。456：开了 = 资源点上自己选搜哪一种
@@ -3507,6 +3530,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
+		Relics.place(state, meta)     # RELIC-01：这张图的一块碎块
 		EventChain.place(state)     # CHAIN-01
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
@@ -4886,6 +4910,7 @@ func _settle_run() -> void:
 			_merge_commissions()     # 336：委托进度和这一局同一次结算（MOD-10：委托关 = 不汇入，已接与旧计数不动）
 		if ExhibitHall.is_out(meta):
 			ExhibitHall.release(meta)     # ENVOY-02：展品收回，押的那件还回来（胜负都算）
+		Relics.after_run(meta, run)     # RELIC-01
 		last_cargo = Cargo.settle(meta, run, result.is_extracted(), items)     # CARGO-01
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉

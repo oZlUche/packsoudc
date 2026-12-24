@@ -15,6 +15,8 @@ signal notice(text: String)
 
 ## 这一局从仓库带进来的道具总价值（094；超带换倒计时看它）。开局由 `module_inputs[&"countdown"]["carry_value"]` 给
 var carry_value: int = 0
+## RELIC-01【没有针的钟】：归零以后那一步 —— [code]{"at": 归零时站在哪, "total": 那时的行动钟, "went": 走过了没有}[/code]；空 = 还没归零、没有这口钟
+var last_step: Dictionary = {}
 
 
 ## 这一局的倒计时模块（没装返回 null）
@@ -223,11 +225,12 @@ static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: S
 
 
 func to_dict() -> Dictionary:
-	return {"carry_value": carry_value}
+	return {"carry_value": carry_value} if last_step.is_empty() else {"carry_value": carry_value, "last_step": last_step.duplicate()}
 
 
 func restore(d: Dictionary) -> void:
 	carry_value = int(d.get("carry_value", 0))
+	last_step = (d["last_step"] as Dictionary).duplicate() if d.get("last_step") is Dictionary else {}
 
 
 ## 走完一步看一眼：归零就是行动失败
@@ -253,8 +256,27 @@ func evaluate_status() -> void:
 	var closing := closing_extract_id()
 	if closing >= 0 and rest == PaidExtracts.closes_at(_run.map.get_node(closing)):
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
-	if rest <= 0:
+	if rest <= 0 and not _spare_step():
 		_run.fail(&"time_out")
+
+
+## RELIC-01【没有针的钟】：归零以后还能再走一步。走到撤离点上还来得及撤，走到别处、原地又花了时间就到头
+func _spare_step() -> bool:
+	if not Relics.has(_run.meta, Relics.CLOCK) or _run.travel == null or _run.travel.clock == null:
+		return false
+	var here := _run.travel.current_id
+	var total := _run.travel.clock.total
+	if last_step.is_empty():
+		last_step = {"at": here, "total": total, "went": false}
+		notice.emit(UiText.t("relic.last_step"))
+		return true
+	if int(last_step["total"]) == total and int(last_step["at"]) == here:
+		return true     # 同一刻又看了一眼
+	if bool(last_step["went"]) or int(last_step["at"]) == here:
+		return false
+	last_step = {"at": here, "total": total, "went": true}
+	var node := _run.current_node()
+	return OneWayExits._usable_extract(_run, node) and not _run.hooks.extract_out_of_reach(node)
 
 
 func _holding_appointment_refund_pending() -> bool:

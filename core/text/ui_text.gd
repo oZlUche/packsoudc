@@ -2089,6 +2089,18 @@ const TEXT := {
 	"pantheon.pick_temple": {"zh": "点一座神殿", "en": "Pick a temple"},
 	"pantheon.no_chance": {"zh": "声望再高一些，或做完万神院的委托，就能再解锁一座", "en": "Gain more standing, or finish Senatus commissions, to unlock another"},
 	"pantheon.unlocked": {"zh": "解锁了%s的神殿", "en": "Unlocked the temple of %s"},
+	"relic.title": {"zh": "旧物", "en": "Relics"},     # RELIC-01
+	"relic.floor": {"zh": "雕像", "en": "Statues"},
+	"relic.count": {"zh": "%d/4", "en": "%d/4"},
+	"relic.where": {"zh": "在%s", "en": "In %s"},
+	"relic.none": {"zh": "碎块还没带回来", "en": "No shards brought back yet"},
+	"relic.quote": {"zh": "「%s」", "en": "“%s”"},
+	"relic.last_step": {"zh": "行动钟走完了，还能再走 1 步", "en": "The Countdown has run out. You can take 1 more step"},
+	"relic.peek": {"zh": "挑一个点，看它是什么", "en": "Choose one place to see what it is"},
+	"relic.peeked": {"zh": "看清了一个点：%s", "en": "You made out one place: %s"},
+	"relic.flip": {"zh": "左右翻过来", "en": "Flip Left to Right"},
+	"relic.flip_tip": {"zh": "每趟一次", "en": "Once per run"},
+	"relic.flip_room": {"zh": "翻过来放不下", "en": "There's no room for it once flipped"},
 	"gallery.title": {"zh": "陈列室", "en": "Gallery"},     # GALLERY-01
 	"gallery.make": {"zh": "做成雕像", "en": "Make a Statue"},
 	"gallery.free": {"zh": "第一座免费", "en": "First one is free"},

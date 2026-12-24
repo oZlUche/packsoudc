@@ -436,6 +436,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(BagFold.KEY):     # TECH-FOLD-01：折过角的包先折好，补丁再贴
 		BagFold.restore(inst)
 	BagTune.normalize(inst)     # TECH-TUNE-01
+	Relics.restore(inst)     # RELIC-01：左右翻过来的
 	if inst.state.has("scav_patch_cells") and found.is_bag:
 		preload("res://core/inventory/patched_bag.gd").restore(inst)
 	if inst.state.has("gear_dims") and found.id == &"gear_case":

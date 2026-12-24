@@ -497,8 +497,40 @@ func _build_gallery_page() -> void:     # GALLERY-01：陈列室
 			warn(text)
 		else:
 			say(text))
-	gl_page.add_child(_gallery)
+	var gl_col := _vbox(8)     # RELIC-01：雕像和旧物两页，上面一排牌子切
+	gl_page.add_child(gl_col)
+	_relic_table = preload("res://ui/game/relic_table.gd").new()
+	_relic_table.setup(flow)
+	var gl_head := _hbox(8)
+	gl_col.add_child(gl_head)
+	_gallery.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gl_col.add_child(_gallery)
+	gl_col.add_child(_relic_table)
+	_gallery_btns.clear()
+	for key: String in ["floor", "title"]:
+		var b := UiTheme.make_stone_button(UiText.t("relic." + key), show_relics.bind(key == "title"), false, Vector2.ZERO, ACH_FILTER_FONT)
+		b.toggle_mode = true
+		gl_head.add_child(b)
+		_gallery_btns.append(b)
+	show_relics(flow.meta.boss_kills == 0)
 	_pages["gallery"] = gl_page
+
+
+## RELIC-01：陈列室切到旧物桌 / 切回雕像
+var _relic_table = null
+var _gallery_btns: Array[Button] = []
+
+
+func show_relics(on: bool) -> void:
+	_gallery.visible = not on
+	_relic_table.visible = on
+	_relic_table.refresh()
+	for i in 2:
+		_gallery_btns[i].set_pressed_no_signal((i == 1) == on)
+
+
+func relic_table():
+	return _relic_table
 
 
 func gallery_panel():
@@ -627,6 +659,7 @@ var _old_pack: OldPackClaim = null
 var _old_pack_page: Control = null
 ## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
 var _log_page: Control = null
+var _relics_page: Control = null     # RELIC-01
 var _satchel_key: Button = null
 var _camp_gift_popup: Control = null
 var _letters_page: Control = null
@@ -2214,6 +2247,13 @@ func _build_codex(root: Control) -> Control:
 	log_key.toggle_mode = true
 	head.add_child(log_key)
 	_codex_filter_btns["pages"] = log_key
+	_relics_page = preload("res://ui/widgets/relics_view.gd").new()     # RELIC-01：旧物差哪几块、在哪张图
+	_relics_page.call("setup", flow)
+	page_.add_child(_relics_page)
+	var relic_key := UiTheme.make_stone_button(UiText.t("relic.title"), show_codex_filter.bind("relics"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	relic_key.toggle_mode = true
+	head.add_child(relic_key)
+	_codex_filter_btns["relics"] = relic_key
 	_letters_page = preload("res://ui/widgets/letters_view.gd").new()     # LETTER-01：守夜人的信
 	_letters_page.call("setup", flow)
 	page_.add_child(_letters_page)
@@ -2253,10 +2293,13 @@ func show_codex_filter(key: String) -> void:
 	_journal_page.visible = key == "cores"
 	_log_page.visible = key == "pages"
 	_letters_page.visible = key == "letters"
+	_relics_page.visible = key == "relics"
+	if key == "relics":
+		_relics_page.call("refresh")
 	if key == "letters":
 		_letters_page.call("refresh")
 	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
-	_item_page.visible = not key in ["cores", "pages", "letters"]
+	_item_page.visible = not key in ["cores", "pages", "letters", "relics"]
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)

@@ -877,6 +877,13 @@ func _build_map_page() -> Control:
 	row.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
+	_preview.place_pressed.connect(peek_place)
+	_peek_line = _label("", 20, Color("4a3a28"))
+	_peek_line.name = "PeekLine"
+	_peek_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_peek_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview.add_child(_peek_line)
+	_peek_line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_spawn_tip = SpawnTip.new()
 	add_child(_spawn_tip)
 
@@ -1059,7 +1066,7 @@ func meal_effect() -> Dictionary:
 	match meal_state():
 		Canteen.PLAN_MENU_SHORT, Canteen.PLAN_EMPTY:
 			return {}
-	return _meal.get("meal", {})
+	return flow.plate_meal(_meal.get("meal", {}))     # RELIC-01
 
 
 ## 离开第一屏前要不要弹「食物还没确认」
@@ -2480,6 +2487,7 @@ func _sync_preview() -> void:
 	var animate := _animations_on()
 	var key := _graph_key(c, scale_id)
 	_sync_sluice_row()
+	_sync_peek.call_deferred()
 	if key == _preview_key and _preview.levels > 0:
 		_preview.reroute(preview_graph(c, scale_id), sluice_gate())
 		return     # 同一张图（换难度、回到这一页）：不重新化开，挑好的出生点留着
@@ -2492,6 +2500,27 @@ func _sync_preview() -> void:
 	_preview.reroute(g, sluice_gate())
 
 
+## RELIC-01【画错的地图】：这张图还能看一个点，还是已经看过了
+var _peek_line: Label = null
+
+
+func _sync_peek() -> void:
+	var c := chapter()
+	if _preview == null or c == null:
+		return
+	var on := Relics.has(flow.meta, Relics.MAP) and not _preview.places.is_empty()
+	_preview.peeked = Relics.peeked(flow.meta, _graph_key(c, scale_id)) if on else -1
+	_preview.peeking = on and _preview.peeked < 0
+	_peek_line.visible = on
+	if on:
+		_peek_line.text = UiText.t("relic.peek") if _preview.peeking else UiText.t("relic.peeked") % NodeText.label_of(preview_graph(c, scale_id).get_node(_preview.peeked).type)
+
+
+func peek_place(id: int) -> void:
+	if _preview.places.has(id) and flow.relic_peek(_graph_key(chapter(), scale_id), id):
+		_sync_peek()
+
+
 func preview() -> MapPreview:
 	return _preview
 
@@ -2499,7 +2528,7 @@ func preview() -> MapPreview:
 ## 180：种子进第三页随机取；调试台指定了下一局的种子就用它
 func _reroll_seed() -> void:
 	run_seed = flow.next_run_seed if flow != null and flow.next_run_seed >= 0 else randi() % 1000000
-	if flow != null and flow.next_run_seed < 0 and (AtlasPerks.has(flow.meta, AtlasPerks.SECOND) or Sluice.has(flow.meta)):
+	if flow != null and flow.next_run_seed < 0 and (AtlasPerks.has(flow.meta, AtlasPerks.SECOND) or Sluice.has(flow.meta) or Relics.has(flow.meta, Relics.MAP)):
 		if AtlasPerks.pin_seed(flow.meta, run_seed):     # FACTION-04、SLUICE-01：底图和闸定下来就不再换，回来一次才有新的
 			flow.save_meta()
 		run_seed = AtlasPerks.pinned_seed(flow.meta)

@@ -109,12 +109,32 @@ static func art_id_of(def: ItemDef) -> StringName:
 ## 201：这件的图（没有 → null）。[param cell_px] 是画的时候一格多大：大于 [constant ART_CELL] 取 @2x。
 ## 208：[param variant] 非空且清单里有这张变体就取它（`<id>@<变体>.png`），没有回落本图
 static func art_of(def: ItemDef, cell_px: float = ART_CELL, variant: StringName = &"") -> Texture2D:
+	if Relics.is_flipped(def):     # RELIC-01：左右翻过来的那件，图也翻过来
+		return _flipped_art(def, cell_px, variant)
+	if Relics.is_piece(def):
+		return RelicArt.of(def.id)
 	var id := art_id_of(def)
 	if def == null or def.shape == null or id == &"":
 		return null
 	var file := variant_file(def, variant)
 	var path := ART_DIR + ("@2x/" if cell_px > ART_CELL else "") + (file if file != "" else String(id)) + ".png"
 	return _folded_art(def, path) if def.has_meta(BagFold.META) else _cached(path)
+
+
+static func _flipped_art(def: ItemDef, cell_px: float, variant: StringName) -> Texture2D:
+	var plain := def.duplicate() as ItemDef
+	plain.remove_meta(Relics.FLIP_KEY)
+	var tex := art_of(plain, cell_px, variant)
+	if tex == null:
+		return null
+	var key := "%s|flip" % (tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id()))
+	if not _art.has(key):
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.flip_x()
+		_art[key] = ImageTexture.create_from_image(img)
+	return _art[key]
 
 
 ## TECH-FOLD-01：折过角的包 —— 从原图去掉挪走的角，在新位置缝上一块（一种折法拼一次，之后查表）
