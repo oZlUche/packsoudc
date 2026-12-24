@@ -19,6 +19,10 @@ const FOES := {4: ["raider", "flame_wolf"], 8: ["shieldbearer", "gear_golem"], 1
 ## 自己另加几份普通人的生命（那时候身上不止这几件）；每名角色加的一样多，本来谁多谁少照旧
 const HP := 195.0
 const MINE := {4: 1.0, 8: 1.5, 12: 4.0}
+## 看整个人时，同一套装备交给安德烈乌斯都低于这个数（对手只剩两成血也打不赢），就换低一档的敌人，两边一起换
+const HOPELESS := -1.5
+## 这套装备离了哪张开局质变牌就搭不起来
+const OPENING := {"投料": "card_scavenger_launcher"}
 const COINS := {4: 60, 8: 120, 12: 180}
 const GENERIC := ["card_stamina_flat", "card_stamina_pct", "card_hp_flat", "card_hp_pct", "card_regen", "card_weapon_damage",
 	"card_weapon_haste", "card_weapon_cost", "card_crit_chance", "card_crit_damage"]
@@ -61,7 +65,7 @@ const BUILDS := {
 		"慢锤匣": "knife@0,0 ratchet_hammer@1,0 battle_axe@0,2 round_shield leather_armor"},
 	"scavenger": {
 		"剑盾": "shortsword steel_broadsword round_shield scrap_armor metal_clasp*3",
-		"投料": "scrap_launcher@2,0 shortsword@4,0 round_shield@5,0 copper_ingot@2,0 metal_clasp@2,1 link_pin@3,1 wound_salt@2,2 flint@3,2 leather_armor",
+		"投料": "scrap_launcher@2,0 shortsword@4,0 round_shield@5,0 copper_ingot@2,0 copper_ore@2,1 crystal_shards@3,1 wound_salt@2,2 flint@3,2 leather_armor",
 		"弩": "hand_crossbow@4,0 arrows@4,2 shortsword chain_mail nail_keg metal_clasp*2"},
 	"astrologer": {
 		"疗刃": "salve@0,0 bandage@1,0 knife@2,0 knife@3,0 shortsword@4,0 leather_armor@5,4",
@@ -206,13 +210,20 @@ func _whole(role: String, n: int) -> void:
 	var names: Array = BUILDS[role].keys()
 	var build: String = names[n % names.size()]
 	var deck := _draw(role, build, 12, _rng([role, "whole", n]))
-	print("DECK\t%s\t%s\t%d\t%.4f\t%s" % [role, build, n, _power(role, build, 12, deck), " ".join(deck)])
-	if not bare_too:     # 只改了牌的数字时，对照那边不会变
-		return
 	gear_of = role     # 同一套装备交给安德烈乌斯，差出来的就是角色和牌
-	var bare := _draw("andreus", build, 12, _rng(["andreus", build, n]))
-	print("GEAR\t%s\t%s\t%d\t%.4f" % [role, build, n, _power("andreus", build, 12, bare)])
+	var bare := _draw("andreus", build, 12, _rng(["andreus", build, n])) if bare_too else []
 	gear_of = ""
+	foe_level = 12
+	while bare_too:
+		gear_of = role
+		var got := _power("andreus", build, 12, bare)
+		gear_of = ""
+		if got > HOPELESS or foe_level == LEVELS[0]:
+			print("GEAR\t%s\t%s\t%d\t%.4f\t%d" % [role, build, n, got, foe_level])
+			break
+		foe_level = LEVELS[LEVELS.find(foe_level) - 1]
+	print("DECK\t%s\t%s\t%d\t%.4f\t%s" % [role, build, n, _power(role, build, 12, deck), " ".join(deck)])
+	foe_level = 0
 
 
 func _cards_of(role: String) -> Array[String]:
@@ -254,6 +265,8 @@ func _rng(key: Array) -> RandomNumberGenerator:
 
 #region 搭
 var gear_of := ""
+## 换一档敌人打（0 = 照等级）
+var foe_level := 0
 
 
 ## 站到一场战斗前面，身上换成这套装备
@@ -333,7 +346,10 @@ func _draw(role: String, build: String, level: int, rng: RandomNumberGenerator) 
 		var cards := lv.offer()
 		if cards.is_empty():
 			break
-		var got := lv.pick(0 if always_first else rng.randi_range(0, cards.size() - 1), 0)
+		var at := 0 if always_first else rng.randi_range(0, cards.size() - 1)
+		if out.is_empty() and cards.has(StringName(OPENING.get(build, ""))):
+			at = cards.find(StringName(OPENING[build]))
+		var got := lv.pick(at, 0)
 		if got == &"":
 			break
 		out.append(String(got))
@@ -435,10 +451,11 @@ func _power(role: String, build: String, level: int, deck: Array) -> float:
 	RoleRun.of(journey).fight_stake(journey, spec, 1)
 	var sum := 0.0
 	var n := 0
-	for id: String in FOES[level]:
+	var tier: int = foe_level if foe_level > 0 else level
+	for id: String in FOES[tier]:
 		for s in seeds:
-			var foe: CombatantSpec = foes[[level, id, s]]
-			var at: float = clampf(near.get([level, id, s], -1.5), -4.0, 3.0)     # 从上一次附近找起
+			var foe: CombatantSpec = foes[[tier, id, s]]
+			var at: float = clampf(near.get([tier, id, s], -1.5), -4.0, 3.0)     # 从上一次附近找起
 			var up := _wins(spec, foe, MINE[level], exp(at), s)
 			var step := 0.4
 			while absf(at) < 6.0 and _wins(spec, foe, MINE[level], exp(at + (step if up else -step)), s) == up:
@@ -452,7 +469,7 @@ func _power(role: String, build: String, level: int, deck: Array) -> float:
 					lo = mid
 				else:
 					hi = mid
-			near[[level, id, s]] = (lo + hi) / 2.0
+			near[[tier, id, s]] = (lo + hi) / 2.0
 			sum += (lo + hi) / 2.0
 			n += 1
 	fights[0] += n
