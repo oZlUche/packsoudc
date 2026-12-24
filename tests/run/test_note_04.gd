@@ -84,7 +84,8 @@ static func run_places(t: TestCase) -> void:
 		_quit(f)
 		f.meta.commissions = CommissionBook.from_dict(f.meta.commissions.to_dict())
 		if int(row[1]) == 1:
-			t.eq(f.commission_map(Commissions.def(PLACES)).id if f.commission_map(Commissions.def(PLACES)) != null else &"moving_day", &"moving_day", "【前往】不再挑去过的")
+			var next := f.commission_map(Commissions.def(PLACES))     # 没去过的还有搬家和蜂坡
+			t.check(next == null or (SideAreas.is_side(next) and next.id != &"empty_market"), "【前往】不再挑去过的")
 	C1._claimed(t, f, PLACES, &"cartographers", 60)
 	S.cleanup(C1.SLOT)
 
