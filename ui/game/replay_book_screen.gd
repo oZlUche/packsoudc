@@ -21,6 +21,7 @@ var _log: RichTextLabel
 var _count: Label
 var _filters: HFlowContainer
 var recap_key: Button = null
+var recent_key: Button = null
 ## P04-4（A9）：这一场的战后事实（和战斗屏同一份，从同一份记录算）
 var _facts: BattleFactsBox
 var _entries: Array[Dictionary] = []
@@ -70,6 +71,10 @@ func open(payload: Dictionary) -> void:
 	recap_key = UiTheme.make_button(UiText.t("recap.title"), func() -> void: open_recap(_current), UiTheme.TIER_PLAIN, 15)     # LOSS-01
 	recap_key.name = "RecapKey"
 	left.add_child(recap_key)
+	recent_key = UiTheme.make_button(UiText.t("map.recent_title"), show_recent, UiTheme.TIER_PLAIN, 15)     # NOTICE-01：错过的话在战记旁边翻
+	recent_key.name = "RecentKey"
+	recent_key.visible = String(payload.get("dir", "")) == "" and not NoticeLayer.history().is_empty()
+	left.add_child(recent_key)
 	_facts = BattleFactsBox.new()
 	_facts.fact_pressed.connect(focus_fact)
 	left.add_child(_facts)
@@ -278,6 +283,9 @@ func close() -> void:
 
 
 func escape() -> bool:
+	if recent_open():
+		close_recent()
+		return true
 	if recap != null:
 		recap.close()
 		return true

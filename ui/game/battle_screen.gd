@@ -92,6 +92,7 @@ func open(payload: Dictionary) -> void:
 	col.add_child(_view)
 	_view.set_header_visible(false)
 	_view.finished.connect(_on_finished)
+	notice_layer().hold_while(self)     # NOTICE-01：战斗里只出战斗自己的字，别的等打完
 	_view.fact_pressed.connect(open_fact)     # P04-4（A9）
 	# 109（作者定）：倍速跨局继承 —— 开场按设置里的，切了就写回去
 	if flow.settings != null:

@@ -187,6 +187,7 @@ const TEXT := {
 	"notice.pinned": {"zh": "它是你的随身之物，拿不下来", "en": "It's part of your kit and won't come off"},     # 255：按住随身之物
 	"notice.pin_stays": {"zh": "%s不能离开棋盘", "en": "%s can't leave your board"},     # 256：可以挪的随身之物往外放
 	"notice.pin_bag": {"zh": "包上压着随身之物，先把它挪开", "en": "Your kit item sits on this bag: move it off first"},     # 256
+	"notice.more": {"zh": "还有 %d 件", "en": "%d more"},     # NOTICE-01：排不下的合成一条，点开看
 	"notice.busy": {"zh": "先把眼前的事做完", "en": "Finish what's in front of you first"},
 	"notice.not_extract": {"zh": "这里不是撤离点", "en": "This isn't an extraction point"},
 	"notice.extract_closed": {"zh": "这个撤离点已经关闭了", "en": "This extraction point has closed"},

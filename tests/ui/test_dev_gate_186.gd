@@ -69,7 +69,7 @@ static func frame_player_build(t: TestCase, root: Window) -> void:
 
 
 static func frame_notice_line(t: TestCase, root: Window) -> void:
-	t.begin("186 · 提示行：点不相邻的点写「那里走不过去」（不带数字），开发提示行还有原因；要紧的红、5 秒；第三句挤掉最老的")
+	t.begin("186 · 提示行：点不相邻的点写「那里走不过去」（不带数字），开发提示行还有原因；要紧的红、5 秒；连着几句一句一句换")
 	var game = Pawn._map(root, "gate186b")
 	var map = game.base()
 	if map.screen != GameFlow.Screen.MAP:
@@ -97,17 +97,16 @@ static func frame_notice_line(t: TestCase, root: Window) -> void:
 	if notice != null:
 		map.extract()
 		t.eq(notice.current_text(), "这里不是撤离点", "不在撤离点按撤离")
-		t.eq(notice.lines().size(), 2, "两句叠着")
 		map.warn("倒计时只剩 3 步")
-		t.eq(notice.lines().size(), 2, "第三句来了：还是两卷")
-		t.eq(notice.pending(), ["倒计时只剩 3 步"] as Array[String], "11-30 逐条：第三句排队")
+		t.eq(notice.lines() + notice.pending(), ["那里走不过去", "这里不是撤离点", "倒计时只剩 3 步"] as Array[String], "11-30 逐条：一句一句换，不丢")
 		notice.step(NoticeLayer.HURRY_SEC + 0.1)
-		t.eq(notice.lines()[0], "这里不是撤离点", "最老的挂满 1 秒走了，留下的是第二句")
+		t.eq(notice.lines()[0], "这里不是撤离点", "最老的挂满 1 秒走了，换上第二句")
+		notice.step(NoticeLayer.HURRY_SEC + 0.1)
 		t.check(notice.is_urgent(), "要紧")
 		var last: NoticeScroll = notice.scrolls()[-1]
-		t.check(last.urgent and last.label().text == "倒计时只剩 3 步", "要紧的是朱红那一卷，字写在卷上")
+		t.check(last.urgent and last.label().text == "倒计时只剩 3 步", "换到要紧的那句，字写在纸签上")
 		notice.step(3.5)
-		t.eq(notice.lines(), ["倒计时只剩 3 步"] as Array[String], "普通的 3 秒多一点淡掉，要紧的还在")
+		t.eq(notice.lines(), ["倒计时只剩 3 步"] as Array[String], "普通的 3 秒，要紧的还在")
 		notice.step(2.0)
 		t.check(notice.lines().is_empty() and notice.scrolls().is_empty(), "要紧的 5 秒多一点也走了，卷都收了")
 		t.eq(notice.mouse_filter, Control.MOUSE_FILTER_IGNORE, "不接鼠标")

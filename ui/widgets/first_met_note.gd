@@ -127,6 +127,9 @@ func _init() -> void:
 
 
 func _process(_delta: float) -> void:
+	if NoticeLayer.current() != null and NoticeLayer.current().busy():     # NOTICE-01：同时只说一件，让告示先说完
+		hide()
+		return
 	if id == &"":
 		_waited += 1
 		if _waited > 1 and speak():
@@ -168,7 +171,7 @@ func speak() -> bool:
 func place() -> void:
 	var at: Rect2 = _target.call() if _target.is_valid() else Rect2()
 	visible = at.has_area()
-	if not visible or at == _at:
+	if not at.has_area() or at == _at:
 		return
 	_at = at
 	var keep: Array[Rect2] = [at]

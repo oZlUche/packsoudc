@@ -76,9 +76,14 @@ func notice_layer() -> NoticeLayer:
 	return _own_notices
 
 
-## 给玩家的一句（告示卷轴）
+## 回玩家刚做的事（小纸签）
 func say(text: String) -> void:
 	notice_layer().push(text, false, notice_cap(), notice_beside(), notice_top())
+
+
+## 要你知道的一条（告示卷轴，同时最多一条，战斗和要选的窗完了再出）
+func tell(text: String) -> void:
+	NoticeLayer.post(self, text, false, NoticeLayer.Kind.KNOW)
 
 
 ## 首次操作纸签。固定阅读宽度，允许玩家继续操作或自行合上。
@@ -88,7 +93,7 @@ var _guide: PanelContainer = null
 func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	if flow.meta == null or flow.meta.flag(flag) != 0 or not is_visible_in_tree():
 		return
-	if FirstMetNote.showing() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
+	if FirstMetNote.showing() or notice_layer().busy() or (flow.settings != null and not flow.settings.first_hints):     # HINT-01：同时最多一句；关了就不说
 		return
 	close_guide()
 	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 16, 8, 16, 8)
@@ -115,6 +120,7 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 		keys.add_child(ScrollKey.short(UiText.t("guide.read"), HoverTip.open_codex.bind(help_page)))
 	keys.add_child(ScrollKey.short(UiText.t("coach.ok"), close_guide))
 	flow.meta.set_flag(flag, 1)
+	notice_layer().yield_to_news(paper)
 
 
 ## HINT-01：这一屏上可能头一回见到的东西，要紧的在前（[member FirstMetNote.things]）
@@ -139,7 +145,7 @@ func close_guide() -> void:
 		_guide = null
 
 
-## 要紧的一句（朱红卷、停得久）
+## 回玩家：做不成（朱红字、停得久）
 func warn(text: String) -> void:
 	notice_layer().push(text, true, notice_cap(), notice_beside(), notice_top())
 
@@ -512,6 +518,9 @@ func _shade(alpha: float = 0.7, centered: bool = false) -> ColorRect:
 	var shade := _backdrop(Color(0.04, 0.05, 0.07, alpha))
 	if centered:
 		shade.add_child(_full_center())
+		var layer := NoticeLayer.current() if NoticeLayer.current() != null else _own_notices
+		if is_instance_valid(layer):
+			layer.hold_while(shade)     # NOTICE-01：等你选的时候，别的先不说
 	return shade
 
 
@@ -521,6 +530,51 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 	var frame := OverlayFrame.new(margin)
 	frame.set_title(title)
 	return frame
+
+
+#region 局内界面布局方案 §10：最近记录（暂停菜单和回放簿里翻；新的在前，要紧的朱红；钱照样画金币）
+var _recent: Control = null
+## 最近记录那张纸的宽
+const RECENT_W := 560
+const RECENT_H := 420
+const RECENT_COIN_PX := 16
+const RULES_PAPER_PAD := Vector2i(36, 22)
+
+
+func show_recent() -> void:
+	if _recent != null:
+		return
+	_recent = _shade(0.72, true)
+	var panel := _modal_panel(UiText.t("map.recent_title"), 28)
+	_recent.get_child(0).add_child(panel)
+	var col := _vbox(12)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, RULES_PAPER_PAD.x, RULES_PAPER_PAD.y, RULES_PAPER_PAD.x, RULES_PAPER_PAD.y)
+	paper.name = "RecentPaper"
+	col.add_child(paper)
+	var scroll := UiTheme.vscroll()
+	scroll.custom_minimum_size = Vector2(RECENT_W, RECENT_H)
+	paper.add_child(scroll)
+	var lines := _vbox(8)
+	scroll.add_child(lines)
+	for h in NoticeLayer.history():
+		var text := CoinLabel.inline_bbcode(CoinShort.strip(String(h["text"])) if CoinShort.has(String(h["text"])) else String(h["text"]), RECENT_COIN_PX)
+		lines.add_child(UiTheme.rich_block(RECENT_W - 24, 15, ("[color=%sdanger]%s[/color]" % [TextTemplate.STYLE_PREFIX, text]) if bool(h["urgent"]) else text))
+	var ok := ScrollKey.primary(UiText.t("map.rules_ok"), close_recent)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+
+
+func close_recent() -> void:
+	if _recent == null:
+		return
+	_recent.queue_free()
+	_recent = null
+
+
+func recent_open() -> bool:
+	return _recent != null
+#endregion
 
 
 #region RETURN-01【收拾】（结算第二页、基地「仓库」页共用）
