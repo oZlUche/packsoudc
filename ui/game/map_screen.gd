@@ -584,6 +584,7 @@ func _sync_station() -> void:
 		_view.fields = fields
 		_view.store_labels = tags
 		_sync_merchant()
+		_note_chest_coins()
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -3939,6 +3940,9 @@ func _maybe_bet(coach_first: bool = true) -> void:
 	show_bet()
 
 
+var _chest_coins := -1
+
+
 ## 打开下注窗；[param then_to] = 押定之后接着走去哪个点。不用押、现在开不了返回 false
 func show_bet(then_to: int = -1) -> bool:
 	var short := Gambler.active(_run) and Gambler.Cards.can_step(_run)
@@ -3994,6 +3998,14 @@ func _show_step() -> void:
 		cancel_extract()
 		flow.give_up_step()
 		_maybe_bet.call_deferred(), UiPalette.Tier.MINOR, 14))
+
+
+## 【口袋里的零钱】：开过宝箱回到地图上，记一句多得了几金（比前后两次；刚读档回来不重说）
+func _note_chest_coins() -> void:
+	var now := Gambler.More.chest_coins(_run)
+	if _chest_coins >= 0 and now > _chest_coins:
+		_note(UiText.t("bet.note_change") % (now - _chest_coins))
+	_chest_coins = now
 
 
 func _on_bet_settled(row: Dictionary) -> void:

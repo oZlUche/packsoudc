@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_36dnl"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_lwjmk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_gcvac"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_o008j"]
+
+[resource]
+script = ExtResource("4_o008j")
+id = &"card_gambler_lucky"
+display_name = "手气正好"
+display_names = {
+"en": "Hot Hand"
+}
+tags = Array[StringName]([&"card_gambler_lucky"])

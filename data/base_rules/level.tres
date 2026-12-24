@@ -559,6 +559,20 @@ cards = {
 "qual": true,
 "role_text": "从下一手起，押金币和体力猜中时，净赚的金币变为1.25倍。"
 },
+"card_gambler_change": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每打开一个宝箱，多得6金。最多三次。"
+},
+"card_gambler_eye": {
+"character": "gambler",
+"kind": "explore",
+"max": 1,
+"qual": false,
+"role_text": "每张图第一次猜大小时，桌上多扣一张底牌：少算1件、照实算或者多算1件。押之前先告诉你哪一张不会开。"
+},
 "card_gambler_flip": {
 "character": "gambler",
 "kind": "explore",
@@ -587,6 +601,34 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "每手分出胜负得2点基础经验，猜中再加2点。"
+},
+"card_gambler_lining": {
+"character": "gambler",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "押之前现钱不到30金，赌输退回押金的20%。最多两次。"
+},
+"card_gambler_lucky": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "赌赢以后，下一场战斗自己的武器直接伤害+8%。两场之间赌了几手，只看最后一手的输赢。最多三次。"
+},
+"card_gambler_owed": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "赌输以后，下一场战斗开战多24点护甲。两场之间赌了几手，只看最后一手的输赢。最多三次。"
+},
+"card_gambler_quit": {
+"character": "gambler",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "拿到这张牌以后的头三次赌赢，每次多得5点基础经验。最多三次。"
 },
 "card_gambler_raise": {
 "character": "gambler",
