@@ -119,6 +119,7 @@ static func frame_follow_and_offscreen(t: TestCase, root: Window) -> void:
 	# 复测 #361：靠纸边的点回正时纸仍盖满安全区（顶栏下不露出纸外桌面）
 	var bare := []
 	var z_keep := view.zoom
+	view.content_inset = Rect2(0.0, 72.0, 0.0, 0.0)     # 左下图例几行跟着这一局的地图变，会把安全区压得比纸还扁；这里只看回正的规矩，底边定死
 	view.zoom = view.zoom_min() * 1.1     # 纸只比安全区大一点：离中心稍远的点都会碰到纸边
 	for nid in view.positions():
 		view.focus(int(nid))
