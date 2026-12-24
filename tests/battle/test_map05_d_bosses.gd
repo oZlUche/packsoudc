@@ -194,12 +194,11 @@ static func run_intel_and_clear(t: TestCase) -> void:
 	r.travel.start_at(core.id)
 	r.events.pending_battle = {"node": core.id, "type": "core", "content": core.content, "kind": "node"}
 	var Pre := preload("res://ui/game/prebattle_screen.gd")
-	var level := [3]
-	if not r.hooks.has(&"cold_level"):
-		r.hooks.register(&"cold_level", func() -> int: return int(level[0]))
+	var chill := ChillModule.of(r)     # 真的寒意，不另接一份
+	chill.level = 3
 	var hint := Pre.crown_hint(r, r.events.pending_battle_spec())
 	t.check(hint.contains("寒意 3 级") and hint.contains("带 6 层"), "寒意 3 级：%s" % hint)
-	level[0] = 1     # 烤过火
+	chill.level = 1     # 烤过火
 	var after := Pre.crown_hint(r, r.events.pending_battle_spec())
 	t.check(after.contains("寒意 1 级") and after.contains("带 2 层"), "烤火降到 1 级，立刻变：%s" % after)
 	t.eq(FrostCrown.opening(3), 6, "每级 2 层")

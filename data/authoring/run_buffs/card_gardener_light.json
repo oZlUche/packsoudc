@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_light",
+  "display_name": "轻装采收",
+  "display_names": {
+    "en": "Light Harvest"
+  },
+  "tags": [
+    "card_gardener_light"
+  ]
+}

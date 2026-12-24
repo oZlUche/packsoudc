@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_saveseed",
+  "display_name": "留种",
+  "display_names": {
+    "en": "Seed Saving"
+  },
+  "tags": [
+    "card_gardener_saveseed"
+  ]
+}

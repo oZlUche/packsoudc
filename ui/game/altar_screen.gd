@@ -61,6 +61,7 @@ func open(payload: Dictionary) -> void:
 		_compress_btn.tooltip_text = UiText.t("altar.compress_tip") % EarthHeavenPerk.CRYSTAL_VALUE
 		buttons.add_child(_compress_btn)
 	left.add_child(buttons)
+	_add_joint_key(buttons)
 	# 特殊操作（按等级刷；献祭升了级当场多出来）
 	_actions_box = _vbox(6)
 	left.add_child(_actions_box)
@@ -91,6 +92,73 @@ func _prayed(line: String) -> void:
 	say(line)
 	flow.save()
 	flow.close_altar()
+
+
+#region JOINT-03 神坛上的联合服务
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+
+
+## 「献祭」旁边那颗：这一趟带的是晶石献仪或灯下施食、还没用过时在
+func _add_joint_key(row: Control) -> void:
+	var mod := JointModule.of(flow.run)
+	if mod == null or not mod.alive() or not JointServices.is_altar(mod.service):
+		return
+	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
+	_joint_key.name = "JointKey"
+	row.add_child(_joint_key)
+	flow.run.board.changed.connect(_sync_joint)
+
+
+func _sync_joint() -> void:
+	if _joint_key == null:
+		return
+	_close_joint()     # 背包动过了，挑好的可能已经不在
+	var mod := JointModule.of(flow.run)
+	var why := mod.why_not()
+	_joint_key.visible = mod.alive()
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
+
+
+## 翻开小纸片（再点合上）。台上的东西先回背包，晶石和食物才挑得到
+func use_joint() -> void:
+	if _joint_panel != null:
+		_close_joint()
+		return
+	for inst in _table.items().duplicate():
+		take_back((inst as ItemInstance).uid)
+	var mod := JointModule.of(flow.run)
+	if mod.why_not() != "":
+		return
+	_joint_panel = JointPanel.new(mod)
+	_joint_panel.done.connect(_joint_done)
+	add_child(_joint_panel)
+	_joint_panel.global_position = _table_view.global_position - Vector2(24, 28)     # 盖在空着的祭品台上，背包看得全
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func _close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+
+
+func _joint_done(said: String) -> void:
+	_close_joint()
+	if said == "":
+		return
+	if not _altar_open():     # 晶石献仪占掉了这座神坛的机会：和神坛自己的赐福一样收屏
+		_prayed(said)
+		return
+	say(said)
+	flow.save()
+	_rebuild_actions()
+	_refresh()
+#endregion
 
 
 #region 公开动作
@@ -254,6 +322,9 @@ func to_map() -> bool:
 
 
 func escape() -> bool:
+	if _joint_panel != null:
+		_close_joint()
+		return true
 	if altar_preview() != null:
 		altar_preview().cancel()     # P07-1N：先收起预览
 		return true
@@ -382,6 +453,7 @@ func altar_preview() -> P07AltarPreview:
 
 
 func _refresh() -> void:
+	_sync_joint()
 	var run := flow.run
 	var def := run.active_faith()
 	if _actions_box != null and run.active_faith_id() != _actions_faith:

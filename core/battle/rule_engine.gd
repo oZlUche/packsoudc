@@ -17,6 +17,8 @@ const KIND_CALL := &"call"
 const KIND_COPY := &"copy"
 #endregion
 
+const Garden := preload("res://core/battle/garden_battle.gd")
+
 
 ## 把一条事件派发给双方的所有规则。
 ##
@@ -57,6 +59,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 			_settle(ctx, owner, rt, bonus, null)
 	if fired and rt.buff == null and owner.gear_drives.has(rt.source_uid):
 		_drive(rc, owner.gear_drives[rt.source_uid])
+	if fired and rt.buff == null and owner.shuttle.has(rt.source_uid):
+		ShuttleCase.pull(rc)     # BAG-PACK-03
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
 	_reschedule(ctx, owner, rt, rc)
@@ -155,7 +159,8 @@ static func _settle(
 		return false
 	var recycle := owner.gear_cards.get("recycle", 0) as int
 	var track_payment := rc.opponent() != null and rc.opponent().mirror != null
-	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto else {}
+	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
+	var before := _resources_of(owner) if ctx.trace != null or track_payment or recycle > 0 or team_auto or graft else {}
 	for cost in all_costs:
 		(cost as Cost).pay(rc)
 	var stamina_paid := 0
@@ -190,7 +195,11 @@ static func _settle(
 			_note_loop(ctx, owner, rt, rc)
 
 	# 内容。同一条规则的多个效果共用上面那一次消耗
+	if graft:
+		Garden.begin(owner, rc)
 	_apply_effects(ctx, rc, rule.effects)
+	if graft:
+		Garden.finish(ctx, owner, rc, stamina_paid)
 	if RuleBreakers.echoes(rc):
 		_echo(ctx, owner, rc, rule.effects)
 	if team_auto and relay_request.has("relay_uid"):
@@ -214,6 +223,8 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 		if side.trick != null:
 			side.trick.item_fired(ctx, owner.side, rt.source_uid, owner.tags_of(rt.source_uid).has(&"weapon"))
 	rc.fire_seq = seq
+	WeaponHabits.on_fired(ctx, owner, rt)     # WEAPON-01 拦路长枪
+	WeaponHabits.on_strike(ctx, owner, rt)
 	if rc.paid_positive and rc.opponent() != null and rc.opponent().mirror != null:
 		rc.opponent().mirror.register(rc)
 
@@ -329,6 +340,11 @@ static func _run_marcus_relay(ctx: BattleContext, owner: CombatantRuntime, rc: R
 ## 只有自主发动能驱动 —— 连带、附魔、额外、调用、复制来的都不行（调用不能递归）。成功和拒绝都记进 [member BattleContext.calls]
 static func call_linked(driver: RuleContext) -> bool:
 	var callee := int(driver.owner.item_calls.get(driver.source_uid(), 0))
+	return _call_target(driver, callee, 1.0, true)
+
+
+## BAG-PACK-03 穿梭匣：和 [method call_linked] 同一条路，只是调用谁由匣子定、冷却已经由它走过
+static func call_uid(driver: RuleContext, callee: int) -> bool:
 	return _call_target(driver, callee, 1.0, true)
 
 
@@ -573,7 +589,12 @@ static func _call_target(driver: RuleContext, callee: int, factor: float, linked
 	rec["ok"] = true
 	rec["fire"] = rc.fire_seq
 	_record_call(ctx, owner, rec)
+	var graft := not owner.garden.is_empty() and Garden.grafts(owner, rc)     # GARDENER-03
+	if graft:
+		Garden.begin(owner, rc)
 	_apply_effects(ctx, rc, rt.rule.effects)
+	if graft:
+		Garden.finish(ctx, owner, rc, maxi(0, int(rec["stamina_before"]) - int(rec["stamina_after"])))
 	return true
 
 

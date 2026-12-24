@@ -617,6 +617,156 @@ cards = {
 "qual": true,
 "role_text": "猜大小揭晓后，可以把件数多算或少算1件，每手一次。换成猜中时，净赚最多是押金的一半。只改赌局，不改搜到的东西，押道具时不能用。从下一手起可用。"
 },
+"card_gardener_botany": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每种作物本趟第一次搜到时，依次得到1点、2点、3点经验。",
+"weight": 100
+},
+"card_gardener_bounty": {
+"after": "card_gardener_saveseed",
+"also": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "移栽收获的每件作物，有25%的概率多给一份同种种子。每多选一次，概率再加25%，最多四次。"
+},
+"card_gardener_campfire": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "在背包旁开锅。放入1、2、3件食物，花1、2、3步做出一份料理。合上菜谱的可以带出，其余做成一格野炊料理，吃下后持续3、5、7步。"
+},
+"card_gardener_chew": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "吃过东西后，下一场战斗开场依次获得最大生命3%、6%、9%的护甲。连着吃不叠加。",
+"weight": 90
+},
+"card_gardener_fence": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "被作物围住的道具不计负重，也可以借棋盘或背包的一条边封口。",
+"weight": 80
+},
+"card_gardener_graft": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "武器出手时轮流触发挨着它的作物。主食返还三成耐力，蔬菜把两成伤害变成护甲，水果按伤害的15%治疗，药材把三成伤害变成毒素，三秒内发作。",
+"weight": 100
+},
+"card_gardener_herbalist": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "可以直接服用药材作物，清除一个持续的负面效果。没有可清除的，就在下一场战斗生命首次降到一半时，恢复已损生命的25%。药材也能当蔬菜下锅。"
+},
+"card_gardener_herbs": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "包里没有的作物，搜到的机会依次提高50%、100%、150%。搜到作物的总机会不变。",
+"weight": 85
+},
+"card_gardener_light": {
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "携带的作物重量依次降低10%、20%、30%、40%。",
+"weight": 100
+},
+"card_gardener_pluck": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每个搜索点第一次搜到东西时，依次有15%、30%、45%的机会多得一件水果。",
+"weight": 95
+},
+"card_gardener_prune": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "挨着作物的武器，每场第一次出手的等待依次缩短15%、30%、45%。",
+"weight": 90
+},
+"card_gardener_resow": {
+"after": "card_gardener_saveseed",
+"also": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 4,
+"qual": false,
+"role_text": "首次选择一种方式：收获后在原地再种一轮，或把这一轮带到下一处空白地点种下。之后每多选一次，收获时包里的种子多长1步，最多四次。"
+},
+"card_gardener_saveseed": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "每生吃、下锅或亲手移栽一件完整作物，得到一份同种种子。种子装在包里会慢慢长回原作物，也可以拿去移栽。"
+},
+"card_gardener_sides": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "包里每有一种能直接吃的水果，每场第一次耗耐力的武器出手依次少耗5%、10%、15%，最多算三种。",
+"weight": 85
+},
+"card_gardener_stroll": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "每吃满4件、3件、2件食物，返还1点倒计时。",
+"weight": 75
+},
+"card_gardener_thorn": {
+"character": "gardener",
+"kind": "explore",
+"max": 3,
+"qual": false,
+"role_text": "带着作物时，每场第一次被攻击打掉护甲，依次按掉甲量的25%、50%、75%反击。",
+"weight": 80
+},
+"card_gardener_transplant": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "站在已经结清的空白地点，花1步种下一件完整作物或一份种子，再走3步成熟。回来搜索一次，得到1件原作物和1件其他作物。同一地点可以一直种。"
+},
+"card_gardener_weave": {
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "连在一起的作物算一丛，贴着同一丛的道具彼此算相邻。武器能嫁接整丛作物。",
+"weight": 90
+},
+"card_gardener_woods": {
+"after": "card_gardener_transplant",
+"character": "gardener",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "当前地图每有一处林地或农田，直接伤害和耐力回复各提高2%。没去过的林地、没收过的成熟农田算两处。"
+},
 "card_hp_flat": {
 "kind": "stat"
 },

@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_stroll",
+  "display_name": "饭后赶路",
+  "display_names": {
+    "en": "After-Meal Walk"
+  },
+  "tags": [
+    "card_gardener_stroll"
+  ]
+}

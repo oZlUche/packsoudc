@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_hb5fl"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_xlwbi"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_1nsq3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_m6ob5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_xxkyg"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_vnoo6"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="7_t8dn0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="8_bytsa"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="9_ry1ed"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="10_7yvbv"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_ujw4u"]
+
+[sub_resource type="Resource" id="Resource_q5afe"]
+script = ExtResource("3_1nsq3")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_v7wvy"]
+script = ExtResource("4_m6ob5")
+item = &"ration"
+
+[sub_resource type="Resource" id="Resource_i145o"]
+script = ExtResource("5_xxkyg")
+text = "信纸里包着一份口粮。你写好自己的那封，也写给「下一位」。"
+texts = {
+"en": "A ration is wrapped in the pages. You write a letter of your own, to whoever is next."
+}
+
+[sub_resource type="Resource" id="Resource_gl2iu"]
+script = ExtResource("7_t8dn0")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_w4nyy"]
+script = ExtResource("1_hb5fl")
+label = "拆开看完，再写一封（倒计时 −{pass_time_actions}，{item:ration} ×{give_item_count}）"
+labels = {
+"en": "Read it, then write one back (Countdown −{pass_time_actions}, {item:ration} ×{give_item_count})"
+}
+requires = Array[ExtResource("6_vnoo6")]([SubResource("Resource_gl2iu")])
+outcomes = Array[ExtResource("2_xlwbi")]([SubResource("Resource_q5afe"), SubResource("Resource_v7wvy"), SubResource("Resource_i145o")])
+
+[sub_resource type="Resource" id="Resource_0l5od"]
+script = ExtResource("8_bytsa")
+
+[sub_resource type="Resource" id="Resource_qwhu5"]
+script = ExtResource("9_ry1ed")
+amount = 25
+
+[sub_resource type="Resource" id="Resource_rp5so"]
+script = ExtResource("4_m6ob5")
+item = &"rope_coil"
+
+[sub_resource type="Resource" id="Resource_68mo1"]
+script = ExtResource("5_xxkyg")
+text = "树洞比胳膊深，木刺也多。底下压着几枚钱和一卷绳。"
+texts = {
+"en": "The hollow is deeper than your arm, and full of splinters. At the bottom lie some coins and a coil of rope."
+}
+
+[sub_resource type="Resource" id="Resource_nha7c"]
+script = ExtResource("10_7yvbv")
+
+[sub_resource type="Resource" id="Resource_fxqi6"]
+script = ExtResource("1_hb5fl")
+label = "掏空树洞（体力 −{spend_vitality_amount}，+{change_money_amount}，{item:rope_coil} ×{give_item_count}）"
+labels = {
+"en": "Empty the hollow (Vitality −{spend_vitality_amount}, +{change_money_amount}, {item:rope_coil} ×{give_item_count})"
+}
+requires = Array[ExtResource("6_vnoo6")]([SubResource("Resource_nha7c")])
+outcomes = Array[ExtResource("2_xlwbi")]([SubResource("Resource_0l5od"), SubResource("Resource_qwhu5"), SubResource("Resource_rp5so"), SubResource("Resource_68mo1")])
+
+[sub_resource type="Resource" id="Resource_gxkj4"]
+script = ExtResource("1_hb5fl")
+label = "把信塞回去"
+labels = {
+"en": "Put the letter back"
+}
+
+[resource]
+script = ExtResource("11_ujw4u")
+id = &"event_wood_post"
+title = "树洞邮筒"
+titles = {
+"en": "The Hollow-Tree Postbox"
+}
+text = "树洞里塞着信，最上面那封的墨还没干。收信人写的是「下一位」。"
+texts = {
+"en": "The hollow is stuffed with letters. The ink on the top one is still wet. It is addressed to \"whoever is next\"."
+}
+options = Array[ExtResource("1_hb5fl")]([SubResource("Resource_w4nyy"), SubResource("Resource_fxqi6"), SubResource("Resource_gxkj4")])
