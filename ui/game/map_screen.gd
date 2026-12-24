@@ -3938,6 +3938,8 @@ func _build() -> void:
 	_view.zoom_changed.connect(_remember_zoom)
 	_view.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseMotion and _tip != null:
+			if not _tip.is_showing() and _view.hovered() >= 0:
+				_update_tooltip(_view.hovered())     # MOD-654：背包、暂停盖过之后收掉了，鼠标还在这个点上就再摆出来
 			_tip.follow(get_global_mouse_position()))     # 084：浮窗跟着鼠标走，和道具悬浮窗一样
 	# 226 批二：地图底边那两行（「→ 节点名　倒计时 −N」、敌人摘要）删了 —— 墨路签写步数，节点的事在悬浮窗里
 	_tip = HoverTip.new()
@@ -4257,44 +4259,32 @@ func show_level_pick() -> bool:
 	if trial != "":
 		var box := EarthTrialBox.new(flow, trial)
 		panel.add_child(box)     # 选牌面板本身是竖排：排在三张牌和下面那排键之后
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(box):
-				box.queue_free(), CONNECT_ONE_SHOT)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
+		_close_on_pick(lv, box)     # 这一时机选完了牌：这一块跟着收（没答 = 这次不试，下次普通选牌再给）
 	var hunt := flow.hunt_run_offer()     # P07-L1-03：奉狩猎、见过第一档线索后，普通选牌附一块可跳过的「分标」试用
 	if hunt != "":
 		var hbox := P07HuntRunBox.new(flow, hunt)
 		panel.add_child(hbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(hbox):
-				hbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, hbox)
 	var sun := flow.sun_run_offer()     # P07-L1-05：奉日神、见过昼夜线索（或开着偏好）后，普通选牌附一块可跳过的「借明」
 	if sun != "":
 		var sbox := P07SunRunBox.new(flow, sun)
 		panel.add_child(sbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(sbox):
-				sbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, sbox)
 	var brute := flow.brute_delay_run_offer()     # P07-L1-10：奉蛮神、见过怒气线索后，普通选牌附一块可跳过的「压怒」
 	if brute != "":
 		var bbox := P07BruteDelayRunBox.new(flow, brute)
 		panel.add_child(bbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(bbox):
-				bbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, bbox)
 	var graft := flow.nature_graft_run_offer()     # P07-L1-11：奉自然、见过治疗线索后，普通选牌附一块可跳过的「接枝」
 	if graft != "":
 		var gbox := P07NatureGraftRunBox.new(flow, graft)
 		panel.add_child(gbox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(gbox):
-				gbox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, gbox)
 	var yld := flow.skill_yield_run_offer()     # P07-L1-12：奉技巧、见过两件武器的连击线索后，普通选牌附一块可跳过的「让手」
 	if yld != "":
 		var ybox := P07SkillYieldRunBox.new(flow, yld)
 		panel.add_child(ybox)
-		lv.picked.connect(func(_card: StringName) -> void:
-			if is_instance_valid(ybox):
-				ybox.queue_free(), CONNECT_ONE_SHOT)
+		_close_on_pick(lv, ybox)
 	if CoachOverlay.due(flow, LEVEL_COACH):
 		_show_level_coach.call_deferred()     # 377：第一次升级讲一遍三选一（等这一帧排好版再指）
 	return true
@@ -4312,6 +4302,11 @@ func _show_level_coach() -> void:
 	_coach = CoachOverlay.run_steps(self, LEVEL_COACH, steps, flow, font, func(id: StringName) -> Rect2: return panel.coach_rect(id) if is_instance_valid(panel) else Rect2())
 	if _coach != null:
 		_coach.closed.connect(func(): _coach = null)
+
+
+## 选牌框下附的那块（[param box]）选完牌跟着收。接的是它自己的 queue_free：它先没了（跳过、关掉选牌框）引擎就自己断开，不留抓着已释放节点的回调
+static func _close_on_pick(lv: LevelModule, box: Node) -> void:
+	lv.picked.connect(box.queue_free.unbind(1), CONNECT_ONE_SHOT)
 
 
 func close_level_pick() -> void:
