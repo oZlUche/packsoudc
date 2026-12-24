@@ -187,8 +187,8 @@ func _put(board: GridInventory, item: ItemInstance, rng: RandomNumberGenerator) 
 func _by_weapon(board: GridInventory, item: ItemInstance, at: Vector2i, rot: int) -> bool:
 	for cell: Vector2i in item.def.cells_rotated(rot):
 		for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			var c := at + cell + step
-			var uid := board.cell_uid(c) if board.in_bounds(c) else 0
+			var spot := at + cell + step
+			var uid := board.cell_uid(spot) if board.in_bounds(spot) else 0
 			if uid > 0 and board.get_item(uid).def.tags.has(&"weapon"):
 				return true
 	return false
@@ -220,8 +220,8 @@ func _find(times: int) -> void:
 	for k in SEARCHES:
 		plain.append([all, SearchSession.item_weights(all, rules, c.items, float(k) / SEARCHES, 0, {})])
 	var kinds: Array = []
-	for only: StringName in [&"nature", &"craft", &"magic"]:
-		var some := all.filter(func(id: StringName) -> bool: return SearchSession.in_kind(c.items.get_def(id), [only]))
+	for one: StringName in [&"nature", &"craft", &"magic"]:
+		var some := all.filter(func(id: StringName) -> bool: return SearchSession.in_kind(c.items.get_def(id), [one]))
 		if not some.is_empty():
 			kinds.append([some, SearchSession.item_weights(some, rules, c.items, 0.5, 0, {})])
 	for road: String in ROADS:

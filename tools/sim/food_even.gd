@@ -55,7 +55,7 @@ func _foes(c: TestSupport.Content, mix: Array, n: int) -> Array[CombatantSpec]:
 	var out: Array[CombatantSpec] = []
 	for i in n:
 		var pool := ContentPaths.load_asset("enemy_pools", Even.POOLS[i % Even.POOLS.size()]) as EnemyPool
-		var kind: Array = mix[(i / Even.POOLS.size()) % mix.size()]
+		var kind: Array = mix[floori(float(i) / Even.POOLS.size()) % mix.size()]
 		var ids: Array[StringName] = []
 		for e: EnemyPoolEntry in pool.entries:
 			if not ids.has(e.enemy) and (e.node_types.is_empty() or e.node_types.has(StringName(kind[0]))):
