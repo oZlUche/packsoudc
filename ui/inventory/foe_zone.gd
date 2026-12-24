@@ -1,4 +1,4 @@
-## MAP07-D：首领会碰到背包的哪一块，直接画在棋盘上 —— 司锚人砸的那一列、涨潮夫人的水、监工的灯路、编目的人登记的先后。战前和回放用同一份画法
+## MAP07-D：首领会碰到背包的哪一块，直接画在棋盘上 —— 司锚人砸的那一列、涨潮夫人的水、监工的灯路、编目的人登记的先后、合唱的三段水。战前和回放用同一份画法
 class_name FoeZone
 extends RefCounted
 
@@ -30,6 +30,34 @@ static func draw_plan(view: InventoryView, trick: StringName, low: int) -> void:
 				draw_listed(view, view.inventory, listed[i][1], i + 1, view.cell_px)
 		&"lamp_sweep":     # MINE-BOSS-03
 			draw_lamp_path(view)
+		&"hull_choir":     # HULK-BOSS-03
+			draw_flood_plan(view, low)
+
+
+## 头六次涨水的先后：三段各描边，写着第几次轮到它；越早轮到的水越深
+static func draw_flood_plan(view: InventoryView, low: int) -> void:
+	var stops := HullChoir.plan(view.inventory, CombatantSpec.new(), low)
+	var turns := {}
+	for i in (HullChoir.SHOWN if not stops.is_empty() else 0):
+		var stop := stops[i % stops.size()]
+		var box := Rect2i(int(stop[0]), int(stop[1]), int(stop[2]), int(stop[3]))
+		turns[box] = turns.get(box, PackedStringArray()) + PackedStringArray([str(i + 1)])
+	for box: Rect2i in turns:
+		var on: PackedStringArray = turns[box]
+		draw_flood(view, view.inventory, box, view.cell_px, 1.0 - 0.3 * (int(on[0]) - 1))
+		var area := Rect2(view.cell_origin_px(box.position), Vector2(box.size) * view.cell_px)
+		view.draw_rect(area.grow(-1.5), FOAM, false, 2.0)
+		ItemPainter.draw_badge(view, UiText.t("strip.list_sep").join(on), Rect2(area.position, Vector2(area.size.x, view.cell_px)))
+
+
+## 水淹着 [param box] 这一段；只画在能放东西的格上，每列最上面一格有浪
+static func draw_flood(on: CanvasItem, board: GridInventory, box: Rect2i, cell: float, strength := 1.0) -> void:
+	for x in range(box.position.x, box.end.x):
+		var top := true
+		for y in range(box.position.y, box.end.y):
+			if board.is_covered(Vector2i(x, y)):
+				_water_cell(on, Vector2(x, y) * cell, cell, strength, top)
+				top = false
 
 
 ## 少掉的一小时：每件武器右下角写头两圈各出手几次，「6+5」
@@ -99,12 +127,16 @@ static func draw_water(on: CanvasItem, board: GridInventory, from: int, to: int,
 			if not board.is_covered(Vector2i(x, y)):
 				continue
 			var at := Vector2(x, y) * cell
-			on.draw_rect(Rect2(at, Vector2(cell, cell)), Color(WATER, WATER.a * strength))
-			if row == to:
-				var wave := PackedVector2Array()
-				for k in 9:
-					wave.append(at + Vector2(cell * k / 8.0, sin(k * PI / 2.0) * cell * 0.05 + cell * 0.06))
-				on.draw_polyline(wave, Color(FOAM, FOAM.a * strength), 2.0, true)
+			_water_cell(on, at, cell, strength, row == to)
+
+
+static func _water_cell(on: CanvasItem, at: Vector2, cell: float, strength: float, wavy: bool) -> void:
+	on.draw_rect(Rect2(at, Vector2(cell, cell)), Color(WATER, WATER.a * strength))
+	if wavy:
+		var wave := PackedVector2Array()
+		for k in 9:
+			wave.append(at + Vector2(cell * k / 8.0, sin(k * PI / 2.0) * cell * 0.05 + cell * 0.06))
+		on.draw_polyline(wave, Color(FOAM, FOAM.a * strength), 2.0, true)
 
 
 static func _column_box(view: InventoryView, column: int) -> Rect2:

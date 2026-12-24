@@ -32,6 +32,7 @@ const ALL := {
 	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
 	&"lamp_sweep": "res://core/battle/tricks/lamp_sweep.gd",     # MINE-BOSS-03
 	&"ring_count": "res://core/battle/tricks/ring_count.gd",     # WOOD-BOSS-03
+	&"hull_choir": "res://core/battle/tricks/hull_choir.gd",     # HULK-BOSS-03
 	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
 	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
 	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
