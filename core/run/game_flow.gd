@@ -2641,6 +2641,35 @@ func claim_commission(id: StringName) -> Dictionary:
 	return got
 
 
+## ENVOY-01：营地里核对两份材料，点第 [param line] 处（点错不记）
+func compare_commission(id: StringName, line: int) -> Dictionary:
+	var d := Commissions.def(id)
+	var got := Commissions.compare(meta, d, line, items) if commissions_visible() and d != null else {"ok": false, "step": false, "done": false}
+	if bool(got["ok"]):
+		sync_commissions()
+		save_meta()
+		meta.changed.emit()
+	return got
+
+
+## ENVOY-01：在标出来的点取实物或拓印，存档
+func testify_here(what: StringName) -> ItemInstance:
+	var mod := CommissionModule.of(run) if run != null and not run.is_over() else null
+	var got := mod.testify(run.current_node(), what) if mod != null else null
+	if got != null:
+		save()
+	return got
+
+
+## ENVOY-01：在标出来的点核对，存档。点错返回空
+func compare_here(line: int) -> Dictionary:
+	var mod := CommissionModule.of(run) if run != null and not run.is_over() else null
+	var got := mod.compare(run.current_node(), line) if mod != null else {}
+	if not got.is_empty():
+		save()
+	return got
+
+
 func pause_commission(id: StringName) -> bool:
 	var ok := Commissions.pause(meta.commissions, id)
 	if ok:
@@ -2713,6 +2742,7 @@ func _merge_commissions() -> void:
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
 	if not mod.paused and result.is_extracted():
 		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+		mod.on_testimony()     # ENVOY-01：取到的实物或拓印还在背包里
 	var lacking := mod.tracked.map(func(row: Dictionary) -> String: return String(row["id"])).filter(func(cid: String) -> bool: return mod.trip_lacking(StringName(cid)))
 	if not mod.paused:
 		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
@@ -2989,6 +3019,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	second_map = false
 	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
+	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
+		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if joint_id != &"":

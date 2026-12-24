@@ -1187,7 +1187,8 @@ func specialty_hidden(faction: StringName) -> bool:
 ## 问专精的那几样（[SpecialtyEffect] 的 `ctx`）
 func _spec_ctx(c: ChapterDef) -> Dictionary:
 	return {"graph": preview_graph(c, scale_id), "rules": ContentPaths.load_asset("node_rules", String(c.node_rules)) if c.node_rules != &"" else null,
-		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta, "chapter": c, "enemies": flow.enemies, "scale": scale_id}
+		"board": board, "from": spawn_id, "faith": Pantheon.choice(flow.meta), "meta": flow.meta,
+		"chapter": c, "enemies": flow.enemies, "scale": scale_id}
 
 
 func specialty_picks(faction: StringName) -> Array[StringName]:

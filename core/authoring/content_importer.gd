@@ -1171,6 +1171,9 @@ static func import_commission(data: Dictionary, ctx: Context, report: ImportRepo
 					report.error(at + ".params", "找不到道具 '%s'" % one)
 			if want != &"" and not ctx.items.is_empty() and not ctx.items.has(want):
 				report.error(at + ".params", "找不到道具 '%s'" % want)
+		var wrong := CaseFile.problem(s.goal, s.params)     # ENVOY-01
+		if wrong != "":
+			report.error(at + ".params", wrong)
 		_check_hunter_goal(s, at, ctx, report)     # GUILD-01
 		if s.entrust_ok and s.where != CommissionStage.CARRY:
 			report.error(at + ".entrust_ok", "只有带回的步骤才谈得上托付算不算")
