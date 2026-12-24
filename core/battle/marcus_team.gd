@@ -6,7 +6,7 @@ static func fire(owner: CombatantRuntime, rc: RuleContext, uid: int, paid: int, 
 	var tags := owner.tags_of(uid)
 	var category := int(tags.has(&"melee")) - int(tags.has(&"ranged"))
 	if category != 0 and category == -int(team.get("category", 0)):
-		rc.marcus_bonus = 10 * int(team.combined)
+		rc.amps = [DamageAmp.make(&"marcus_combined", 10 * int(team.combined), DamageAmp.When.ALWAYS, DamageAmp.At.SWING)]
 	var changed: bool = team.has("last") and team.last != uid
 	team.last = uid
 	team.category = category

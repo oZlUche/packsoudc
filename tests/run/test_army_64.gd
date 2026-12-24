@@ -16,7 +16,7 @@ static func run_card(t: TestCase) -> void:
 		var ctx := A._ctx(A._row([a, b]).board)
 		var actor: CombatantRuntime = ctx.sides[0]
 		if dual:
-			actor.ration_pct = 10
+			BrutusBattle.of(actor).ration_pct = 10
 		actor.marcus_team = {"fit": 5, "combined": 2, "rotation": 3}
 		BattleSim.run_context(ctx, 1.6)
 		t.eq(ctx.sides[1].resources.current(BattleStats.RES_HP), (980 if dual else 978) * U, "协同排除双标")

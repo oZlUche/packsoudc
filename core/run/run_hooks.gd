@@ -38,6 +38,8 @@ const NAMES := {
 	&"active_faith_id": "RunState：激活信仰的 id（空 = 没激活）",
 	&"bless_substitute": "AltarModule：战利品 / 搜索里把道具换成赐福过的",
 	&"before_battle": "RunState：开打前改双方的战斗单位（局内技能）",
+	&"fight_stake": "RunState：开打前告诉角色这一场打输要失去几点体力（478）",
+	&"fight_settled": "RunState：打完了，角色在战斗里欠下的现在付（478：燃命）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
@@ -235,6 +237,18 @@ func snatch_plan() -> Dictionary:
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 	if has(&"before_battle"):
 		_at(&"before_battle").call(me, enemy, type)
+
+
+
+## 478：没人接 = 没有角色专属的事
+func fight_stake(me: CombatantSpec, loss_cost: int) -> void:
+	if has(&"fight_stake"):
+		_at(&"fight_stake").call(me, loss_cost)
+
+
+func fight_settled(result: BattleResult) -> void:
+	if has(&"fight_settled"):
+		_at(&"fight_settled").call(result)
 
 
 ## 281：开战前（战前准备屏之前）掷红武劣化版持有，改的是 [param content] 本身。没人接 = 不掷
