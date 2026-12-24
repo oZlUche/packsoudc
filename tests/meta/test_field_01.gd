@@ -108,6 +108,13 @@ static func run_jar(t: TestCase) -> void:
 	t.check(not f.nursery_perk(&"hasten", 0), "水缸帮过的不能再催熟")
 	n = MetaState.from_dict(f.meta.to_dict(), f.items).nursery
 	t.eq(FieldGear.waits(n, 0, near), 3, "读档以后也不再少")
+	f = _flow(t)
+	n = f.meta.nursery
+	near = _sow(t, f, &"cabbage", Vector2i(0, 0))
+	n.growth[near][TradeKits.GRAFTED] = true     # 【构造】接穗剪标过的那株（KIT-03）
+	_put(t, f, FieldGear.JAR, Vector2i(2, 0))
+	Nursery.advance(f.meta, "a")
+	t.eq(n.left_of(near), 4, "接穗剪少等过的也不再看水缸：5 − 1")
 
 
 static func run_scarecrow(t: TestCase) -> void:

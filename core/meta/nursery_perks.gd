@@ -92,12 +92,13 @@ static func bed_plot(n: Nursery) -> int:
 static func can_hasten(meta: MetaState, i: int) -> bool:
 	if not has(meta, HASTEN) or bed_plot(meta.nursery) >= 0:
 		return false
-	return meta.nursery.plants(i).any(func(it: ItemInstance) -> bool: return _can_speed(meta.nursery, it.uid))
+	return meta.nursery.plants(i).any(func(it: ItemInstance) -> bool: return _slow(meta.nursery, it.uid))
 
 
-## 还要不止一局，水缸也没帮过（两样合起来只少一局）
-static func _can_speed(n: Nursery, uid: int) -> bool:
-	return n.left_of(uid) > 1 and not (n.growth[uid] as Dictionary).has(FieldGear.HELPED)
+## 还能催的一株：至少还差 2 局；接穗剪、水缸帮过的这一株不再叠（KIT-03、FIELD-01）
+static func _slow(n: Nursery, uid: int) -> bool:
+	var g: Dictionary = n.growth.get(uid, {})
+	return n.left_of(uid) > 1 and not g.has(TradeKits.GRAFTED) and not g.has(FieldGear.HELPED)
 
 
 ## 催熟第 [param i] 块地：每株少等 1 局，至少还要 1 局
@@ -107,7 +108,7 @@ static func hasten(meta: MetaState, i: int) -> bool:
 	var n := meta.nursery
 	for it in n.plants(i):
 		var g: Dictionary = n.growth[it.uid]
-		if _can_speed(n, it.uid):
+		if _slow(n, it.uid):
 			g["left"] = int(g["left"]) - 1
 			g[FAST] = true
 	meta.changed.emit()

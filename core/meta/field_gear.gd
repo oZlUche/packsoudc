@@ -3,7 +3,7 @@
 ## - 垦户社 25 声望（`field_gear` 节点）开放，苗圃页买，同一种最多 [constant MAX_EACH] 件。买一次一直能用，不进仓库，不能带走，不能卖。
 ## - 摆在地里就占格子（和作物同一块棋盘），随时能搬、能收起来，都不花钱。只有共一条边的才算挨着，斜着不算。
 ## - 一株挨着两件同样的只算一次，挨着不同的都算。
-## - 水缸和催熟床不能让同一株一共少过一局：催熟过的不再看水缸，水缸帮过的（[constant HELPED]）不再催熟。
+## - 水缸和催熟床不能让同一株一共少过一局：催熟过的、接穗剪标过的不再看水缸，水缸帮过的（[constant HELPED]）不再催熟。
 ##
 ## 状态在 [member Nursery.gear]（摆着的：编号 → {"id", "run", "honey"}）和 [member Nursery.shed]（收着的）。没买过就是空的，不写进存档
 class_name FieldGear
@@ -176,7 +176,7 @@ static func waits(n: Nursery, plot: int, uid: int) -> int:
 
 static func _jar_helps(n: Nursery, plot: int, uid: int) -> bool:
 	var g: Dictionary = n.growth.get(uid, {})
-	return not g.has(HELPED) and not g.has(NurseryPerks.FAST) and near(n, plot, uid, JAR)
+	return not g.has(HELPED) and not g.has(NurseryPerks.FAST) and not g.has(TradeKits.GRAFTED) and near(n, plot, uid, JAR)
 
 
 ## 一局推进完之后调：挨着水缸、还没熟的再近一局；蜂箱攒一局

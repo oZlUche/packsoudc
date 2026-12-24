@@ -1,0 +1,28 @@
+{
+  "id": "berry_mead",
+  "display_name": "莓子蜜",
+  "display_names": {
+    "en": "Berry Mead"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "eat_steps": 8,
+  "eat_axes": {
+    "regen_hp": 3
+  },
+  "eat_road": {
+    "root_calm": 3
+  }
+}

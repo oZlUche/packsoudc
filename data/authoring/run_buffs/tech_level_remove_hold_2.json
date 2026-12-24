@@ -1,0 +1,14 @@
+{
+  "id": "tech_level_remove_hold_2",
+  "display_name": "暂缓（科技）",
+  "display_names": {
+    "en": "Hold (Tech)"
+  },
+  "description": "升级选牌可暂缓 {level_defers_times} 次",
+  "scope": "META",
+  "effects": [
+    {
+      "type": "level_defers"
+    }
+  ]
+}

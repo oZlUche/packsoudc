@@ -166,6 +166,7 @@
   "order": 8,
   "requires_unlock": "prologue2_done",
   "main_role": "stage",
+  "main_successor": "stranded_hulk",
   "boss_ticket": "ticket_elite",
   "rules": [
     "林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。",

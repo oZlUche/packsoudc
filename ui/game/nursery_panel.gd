@@ -396,7 +396,7 @@ func _overlay_tip(at: Vector2) -> String:
 	if n.gear.has(uid):
 		return _gear_tip(uid)
 	var crop := n.crop_of(uid)
-	return crop_name(crop) + " · " + (UiText.t("nursery.ripe") if n.unit_ripe(uid) else UiText.t("nursery.left") % FieldGear.waits(n, shown_plot, uid))
+	return crop_name(crop) + " · " + (UiText.t("nursery.ripe") if n.unit_ripe(uid) else UiText.t("nursery.left") % FieldGear.waits(n, shown_plot, uid) + (UiText.t("trade.grafted_plant") % TradeKits.GRAFT_CUT if n.growth[uid].has(TradeKits.GRAFTED) else ""))
 
 
 func _on_field_input(e: InputEvent) -> void:
