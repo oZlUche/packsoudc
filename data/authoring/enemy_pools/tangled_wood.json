@@ -49,6 +49,12 @@
       ]
     },
     {
+      "enemy": "ring_counter",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
       "enemy": "stump_walker",
       "weight": 2.0,
       "node_types": [

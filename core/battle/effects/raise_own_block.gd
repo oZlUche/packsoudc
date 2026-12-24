@@ -9,9 +9,10 @@ const EFFECT := "raise_block"
 
 
 func apply(ctx: RuleContext) -> void:
-	if ctx.owner == null or amount <= 0.0 or not ctx.owner.raise_item_block(ctx.source_uid(), StatMath.from_float(amount)):
+	var gain := ctx.dull(StatMath.from_float(amount)) if ctx.owner != null else 0
+	if gain <= 0 or not ctx.owner.raise_item_block(ctx.source_uid(), gain):
 		return
-	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": EFFECT, "uid": ctx.source_uid(), "amount": StatMath.from_float(amount)})
+	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": EFFECT, "uid": ctx.source_uid(), "amount": gain})
 
 
 func describe() -> String:

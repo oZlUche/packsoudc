@@ -149,6 +149,7 @@ const EVENT_OUTCOMES := {
 	&"take_side": "res://core/run/events/outcomes/take_side.gd",     # DISPUTE-01
 	&"fell_pick": "res://core/run/events/outcomes/fell_pick.gd",     # FELL-01
 	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
+	&"old_map_turn": "res://core/run/events/outcomes/old_map_turn.gd",     # EVENT-MORE-03
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击

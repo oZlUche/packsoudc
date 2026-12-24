@@ -10,7 +10,7 @@ extends CombatEffect
 func apply(ctx: RuleContext) -> void:
 	if ctx.owner == null or ctx.owner.dead or amount <= 0.0:
 		return
-	var gain := StatMath.from_float(amount)
+	var gain := ctx.dull(StatMath.from_float(amount))
 	for who in resolve_targets(ctx, target):
 		if who.dead:
 			continue

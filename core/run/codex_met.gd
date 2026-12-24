@@ -20,7 +20,8 @@ const STAR := &"star_lines"
 const STACK := &"stacking"
 const STRAP := &"strapping"
 const STAGGER := &"staggering"
-const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER]
+const BREW := &"brewing"
+const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW]
 ## 研究了那一项就算
 const TECHS := {STACK: &"board_stack", STRAP: &"bag_strap", STAGGER: &"stagger"}
 
@@ -42,6 +43,8 @@ static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array)
 			return not meta.core_clears.is_empty()     # 打赢主图首领就会问一次
 		SIDE:
 			return chapters.any(func(c: ChapterDef) -> bool: return SideAreas.is_side(c) and SideAreas.found(meta, c))
+		BREW:
+			return not meta.commissions.gated or meta.commissions.grants.has(String(Canteen.ID))
 		WAYS_OUT:
 			return meta.codex_lit(SignalSmoke.ITEM)
 	return TECHS.has(id) and int(meta.tech_levels.get(String(TECHS[id]), 0)) > 0

@@ -62,6 +62,7 @@ const NAMES := {
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
 	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
+	&"catalog_plan": "RunState：几类东西被登记以后各少给多少加成（RUINS-BOSS-03 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"hunter_hear": "HunterSystem：这个点有响动，最近的猎手过来；返回有没有猎手（CHEST-01）",
@@ -84,6 +85,9 @@ const NAMES := {
 	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
 	&"chain_can": "RunState：附近有没有走得到的点能标后一段事件（CHAIN-01）",
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
+	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
+	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
+	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -258,6 +262,20 @@ func chain_can(event: StringName, within: int) -> bool:
 	return has(&"chain_can") and bool(_at(&"chain_can").call(event, within))
 
 
+func old_map_refusal(what: StringName) -> String:
+	return String(_at(&"old_map_refusal").call(what)) if has(&"old_map_refusal") else ""
+
+
+func old_map_turn(what: StringName, ctx: EventContext) -> void:
+	if has(&"old_map_turn"):
+		_at(&"old_map_turn").call(what, ctx)
+
+
+## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数
+func spare_loss(cost: int) -> int:
+	return int(_at(&"spare_loss").call(cost)) if has(&"spare_loss") else cost
+
+
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:
 	return has(&"chain_mark") and bool(_at(&"chain_mark").call(event, within, label, labels))
 
@@ -305,6 +323,10 @@ func snare_target(me: CombatantSpec) -> int:
 
 func snatch_plan() -> Dictionary:
 	return _at(&"snatch_plan").call() as Dictionary if has(&"snatch_plan") else {}
+
+
+func catalog_plan() -> Array[Dictionary]:
+	return _at(&"catalog_plan").call() as Array[Dictionary] if has(&"catalog_plan") else [] as Array[Dictionary]
 
 
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:

@@ -201,6 +201,9 @@ var last_carry: Array = []
 var last_carry_funds: int = 0
 ## BENCH-01 试阵台存下的那一套：{character, rows: [{uid, id, origin, rot}]}，先包后物；出征页【试阵台那套】读它。空 = 没存过，不写键
 var bench_carry: Dictionary = {}
+## BOOK-01 摆法册：记下来的摆法和「上次赢的」。空 = 不写键
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var layout_book := LayoutBook.new()
 ## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
 var last_trip: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
@@ -1368,6 +1371,8 @@ func to_dict() -> Dictionary:
 		out["home_ways"] = home_ways.duplicate()     # RETURN-01：都放仓库就不写
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
+	if not layout_book.untouched():
+		out["layout_book"] = layout_book.to_dict()     # BOOK-01
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
@@ -1602,6 +1607,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
+	m.layout_book = LayoutBook.from_dict(d.get("layout_book"))     # BOOK-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01

@@ -27,10 +27,10 @@ static func stage(run: RunState, node: MapNode) -> int:
 	var chapter_id: StringName = run.chapter.id
 	var enemy: String = run.sign_enemy
 	if chapter_id == &"free_mode":
-		if enemy != "core_guardian" and enemy != "grand_magus":
+		if enemy != "core_guardian" and enemy != "grand_magus" and enemy != "archivist":
 			return 0
 	elif chapter_id == &"clockwork_hourglass":
-		if enemy != "great_clock" and enemy != "pendulum_foreman":
+		if enemy != "great_clock" and enemy != "pendulum_foreman" and enemy != "missing_hour":
 			return 0
 	elif chapter_id == &"sunken_mine":     # MAP04-C
 		if StringName(enemy) not in MineCore.BOSSES:
@@ -99,6 +99,10 @@ static func _clue(key: String, pick := 0) -> Dictionary:
 			if posmod(pick, 2) == 1:
 				return {"zh": "有人在山那边喊，喊的是你刚才说过的话。", "en": "Someone is calling beyond the ridge, and the words are the ones you just said."}
 			return {"zh": "你咳了一声。对面也咳了一声，比你久一点。", "en": "You cough. Across the way something coughs too, a little longer than you did."}
+		"missing_hour":     # HOUR-BOSS-03
+			return {"zh": "四点到五点之间，走廊里没有人说得出发生了什么。", "en": "No one in the corridor can say what happened between four and five o'clock."}
+		"archivist":     # RUINS-BOSS-03
+			return {"zh": "架子上的书都立着。有一格空着，写着你的名字。", "en": "Every book on the shelf stands upright. One slot is empty, and your name is written on it."}
 		"core_guardian":
 			return {"zh": "新铆钉", "en": "Fresh rivets"}
 		"grand_magus":
@@ -123,6 +127,8 @@ static func _clue(key: String, pick := 0) -> Dictionary:
 			return {"zh": "小路两边的树都往一个方向歪", "en": "The trees along the path all lean one way"}
 		"hive_bear":
 			return {"zh": "一路上听得见嗡嗡声", "en": "A buzzing follows you along the way"}
+		"ring_counter":     # WOOD-BOSS-03
+			return {"zh": "树桩一个挨一个，切面上都有手指摸过的印子", "en": "Stump after stump, each cut face worn by fingertips"}
 		"anchor_warden":     # MAP07-D
 			return {"zh": "舷梯上拖着铁链的印子", "en": "Drag marks of a chain down the companionway"}
 		"tide_lady":
@@ -268,6 +274,13 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 				"zh": "驮蜂巢的熊：生命每掉一成放出一群蜂，每群每秒叮你 %s 点；火能赶走蜂" % HiveSwarm.sting_text(spec),
 				"en": "Hive Bear: every 10%% HP lost lets out a swarm stinging you for %s a second; fire drives them off" % HiveSwarm.sting_text(spec),
 			}
+		"ring_counter":     # WOOD-BOSS-03
+			if spec.trick != &"ring_count":
+				return {}
+			return {
+				"zh": "数年轮的樵夫：你的武器每出手 %d 次，他抬手 %d 秒劈一斧 %d；%d 秒不出手他也劈" % [RingCount.FIRST, StatMath.to_int(RingCount.WINDUP), RingCount.damage_of(spec), StatMath.to_int(RingCount.IDLE)],
+				"en": "Ring Counter: every %d strikes from your weapons, he winds up for %ds and chops for %d; go %ds without striking and he chops anyway" % [RingCount.FIRST, StatMath.to_int(RingCount.WINDUP), RingCount.damage_of(spec), StatMath.to_int(RingCount.IDLE)],
+			}
 		"anchor_warden":     # MAP07-D
 			if spec.trick != &"anchor_drop":
 				return {}
@@ -288,6 +301,21 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "雷殿之主：每 %d 秒劈停你最高的金属物品 %d 秒" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
 				"en": "Thunder Sovereign: every %ds lightning halts your highest metal item for %ds" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
+			}
+		"missing_hour":
+			if spec.trick != MissingHour.ID:
+				return {}
+			var from := MissingHour.start_of(spec.trick_value)
+			return {
+				"zh": "少掉的一小时：每 %d 秒一圈，第 %d～%d 秒双方都不能出手" % [StatMath.to_int(MissingHour.ROUND), from, from + StatMath.to_int(MissingHour.GAP)],
+				"en": "The Missing Hour: in every %ds lap, no one can act from second %d to %d" % [StatMath.to_int(MissingHour.ROUND), from, from + StatMath.to_int(MissingHour.GAP)],
+			}
+		"archivist":
+			if spec.trick != BagCatalog.ID:
+				return {}
+			return {
+				"zh": "编目的人：每 %d 秒登记你背包里件数最多的一类，那一类效果 −%d%%；%d 次以后他伤害 +%d%%" % [StatMath.to_int(BagCatalog.EVERY), BagCatalog.CUT, BagCatalog.ROUNDS, BagCatalog.RAGE],
+				"en": "The Archivist: every %ds he enters your most numerous kind of item (effects −%d%%); after %d entries he deals +%d%% damage" % [StatMath.to_int(BagCatalog.EVERY), BagCatalog.CUT, BagCatalog.ROUNDS, BagCatalog.RAGE],
 			}
 		"echo_herald":
 			if spec.trick != &"valley_echo":

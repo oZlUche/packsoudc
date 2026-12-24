@@ -2957,6 +2957,47 @@ var meal_cells: Array = []
 var meal_menu := ""
 
 
+#region 摆法册（BOOK-01）
+func book_open() -> bool:
+	return meta != null and MetaState.LayoutBook.unlocked(meta)
+
+
+## 记下 [param board] 现在的摆法，返回第几页；满了、空的、存不上 = -1
+func book_add(board: GridInventory, who: CharacterDef) -> int:
+	var at := [-1]
+	var ok := _book_step(func() -> bool:
+		at[0] = meta.layout_book.add(board, Names.of(who) if who != null else "")
+		return at[0] >= 0)
+	return at[0] if ok else -1
+
+
+func book_rename(i: int, text: String) -> bool:
+	return _book_step(func() -> bool: return meta.layout_book.rename(i, text))
+
+
+func book_remove(i: int) -> bool:
+	return _book_step(func() -> bool: return meta.layout_book.remove(i))
+
+
+## 做不成、存不上：册子照旧
+func _book_step(step: Callable) -> bool:
+	if not book_open():
+		return false
+	var keep: Dictionary = meta.layout_book.to_dict()
+	if step.call() and save_meta():
+		return true
+	meta.layout_book = MetaState.LayoutBook.from_dict(keep)
+	return false
+
+
+## 打赢首领：开战那一刻的摆法记成「上次赢的」
+func _book_won(state: RunState) -> void:
+	if book_open() and not state.events.core_rows.is_empty():
+		meta.layout_book.note_won(state.events.core_rows)
+		save_meta()
+#endregion
+
+
 func canteen_rename_menu(i: int, p_name: String) -> bool:
 	if not canteen_open() or not meta.canteen.rename_menu(i, p_name):
 		return false
@@ -3792,6 +3833,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
 		HandsTable.place(state)     # HANDS-01：前面占了的点不动
+		OldMapEvents.place(state, meta)     # EVENT-MORE-03
 		FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
@@ -6235,8 +6277,8 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
-	if def != null and Sides.ABOUT.has(def.id):
-		save()     # DISPUTE-01：选完就存，读档不能重来
+	if def != null and (Sides.ABOUT.has(def.id) or OldMapEvents.BY_MAP.values().has(def.id) or def.id == OldMapEvents.PICK):
+		save()     # DISPUTE-01、EVENT-MORE-03：选完就存，读档不能重来
 	_flush()
 	if ask and run != null and screen == Screen.MAP:
 		tutorial_ask.emit()     # 240：书页合上回到地图，紧接着问要不要教程
@@ -6485,6 +6527,8 @@ func _adopt(state: RunState) -> void:
 		if won and meta != null:
 			TwinPage.record(meta, StringName(String(b_content.get("enemy", ""))), ev.last_battle.get("player") as CombatantSpec)     # FORD-BOSS-03
 			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
+		if won and b_type == &"core":
+			_book_won(state)     # BOOK-01
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		# MOD-10 / MOD-186：同一场（持久场次序号，不按步数）回放与统计各自只写一次；关着的那项不写；

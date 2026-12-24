@@ -1,0 +1,68 @@
+{
+  "id": "archivist",
+  "lines": [
+    {
+      "key": "open",
+      "text": "站好。先从件数多的记起。",
+      "texts": {
+        "en": "Hold still. We begin with whatever you have most of."
+      }
+    },
+    {
+      "key": "status",
+      "text": "这一笔记在边上。",
+      "texts": {
+        "en": "That goes in the margin."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "这一条没有先例。",
+      "texts": {
+        "en": "There is no precedent for this entry."
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "封皮破了，里面的字还在。",
+      "texts": {
+        "en": "The cover is torn. The words are still there."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "别急，还没记完。",
+      "texts": {
+        "en": "Patience. The list is not finished."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "最后一页……留给谁？",
+      "texts": {
+        "en": "The last page... who is it for?"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你这一页快写满了。",
+      "texts": {
+        "en": "Your page is nearly full."
+      }
+    },
+    {
+      "key": "win",
+      "text": "归档。",
+      "texts": {
+        "en": "Filed."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "把那一格……空着。",
+      "texts": {
+        "en": "Leave that slot... empty."
+      }
+    }
+  ]
+}

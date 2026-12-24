@@ -53,7 +53,7 @@ static func frame_prebattle(t: TestCase, root: Window) -> void:
 	key.pressed.emit()
 	t.check(rows.get_parent().visible and rows.text.contains("大约") and rows.text.count("\n") == 0 and key.text.contains("1"), rows.text)
 	var knife := of_board(f.run.board, &"knife")
-	var act := _act(pre._inv.item_actions(knife.uid), &"aside")
+	var act := _act(pre._inv.board_actions(knife.uid), &"aside")
 	t.check(act != null and act.enabled, "短刀能先放地上")
 	if act != null:
 		act.run.call()
@@ -61,7 +61,7 @@ static func frame_prebattle(t: TestCase, root: Window) -> void:
 	key.pressed.emit()
 	t.check(rows.text.count("\n") == 1 and key.disabled, rows.text)
 	t.eq(J.Bare.audit(pre, "prebattle"), [], "没有裸字")
-	act = _act(pre._inv.item_actions(knife.uid), &"aside")
+	act = _act(pre._inv.board_actions(knife.uid), &"aside")
 	act.run.call()
 	t.eq(pre._inv.board_view.aside_uid, GridInventory.EMPTY_UID, "拿回来")
 	NodeTrial.leave(f)
@@ -79,7 +79,7 @@ static func frame_rest(t: TestCase, root: Window) -> void:
 		if lv > 0:
 			(camp.find_child("HandleKey", true, false) as Button).pressed.emit()
 			var spear := of_board(f.run.board, &"iron_spear")
-			var acts := SpareHandle.actions(f.run, spear, Callable())
+			var acts := SpareHandle.actions(f.run, spear, func(_why: String) -> void: pass)
 			t.eq(acts.size(), 1, "长矛一颗键")
 			acts[0].run.call()
 			t.eq(spear.cells().size(), 3, "折短了")

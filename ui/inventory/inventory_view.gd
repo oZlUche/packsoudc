@@ -184,6 +184,12 @@ var snare_uid := -1:
 ## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
 var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
+## HOUR-BOSS-03：每件武器头两圈各出手几次，uid → [次数…]（[method MissingHour.preview]）；空 = 不写
+var foe_counts: Dictionary = {}:
+	set(v):
+		if foe_counts != v:
+			foe_counts = v
+			queue_redraw()
 ## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
 var foe_zone: StringName = &"":
 	set(v):
@@ -969,6 +975,7 @@ func _draw() -> void:
 	_draw_straps()
 	_draw_garden()
 	_draw_fungus()
+	_draw_ghosts()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -1010,6 +1017,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if not foe_counts.is_empty() and inventory != null:
+		FoeZone.draw_counts(self, foe_counts)
 	if foe_zone != &"" and inventory != null:
 		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
@@ -1236,6 +1245,52 @@ func _draw_fungus() -> void:
 					if inventory.bag_at(cell + d) == int(p["uid"]):
 						var a := cell_origin_px(cell) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
 						draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, Color(COLOR_BAD, 1.0), 4.0)
+
+
+#region BOOK-01 摆法册的影子
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+const GHOST_ALPHA := 0.35
+const GHOST_LIT := 0.6
+## 正看着的那一页（行号同 [LayoutBook]）；空 = 没在看。已经摆对的那几行不画
+var ghost_rows: Array = []
+var _ghosts: Array[ItemInstance] = []
+## 手里拿着的那种东西：它该去的地方亮起来
+var ghost_held: StringName = &""
+
+
+## 看 [param rows] 的影子，空 = 收起
+func show_ghosts(rows: Array, db: ItemDatabase) -> void:
+	ghost_rows = rows.filter(func(r: Dictionary) -> bool: return db.get_def(StringName(r["id"])) != null)
+	_ghosts.assign(ghost_rows.map(func(r: Dictionary) -> ItemInstance: return LayoutBook.ghost(r, db)))
+	queue_redraw()
+
+
+## 拿起、放下时换亮的那几格
+func follow_drag(drag: DragLayer) -> void:
+	drag.drag_started.connect(func(_uid: int) -> void: _light_ghosts(drag.held_id()))
+	drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void: _light_ghosts(&""))
+
+
+func _light_ghosts(id: StringName) -> void:
+	ghost_held = id
+	queue_redraw()
+
+
+func _draw_ghosts() -> void:
+	if ghost_rows.is_empty() or inventory == null:
+		return
+	for i in LayoutBook.gaps(inventory, ghost_rows):
+		var item := _ghosts[i]
+		var lit := item.def.id == ghost_held
+		var anchor := cell_origin_px(item.origin)
+		for c in item.cells():
+			var box := Rect2(cell_origin_px(item.origin + c), Vector2.ONE * cell_px).grow(-2.0)
+			draw_rect(box, Color(UiPalette.GOOD if lit else UiPalette.FG, 0.3 if lit else 0.1), true)
+			if lit:
+				draw_rect(box, UiPalette.GOOD, false, 2.0)
+		if not item.state.has(BagFold.KEY) and not ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, Color(1, 1, 1, GHOST_LIT if lit else GHOST_ALPHA)):
+			draw_string(ThemeDB.fallback_font, anchor + Vector2(4, 16), Names.of(item.def), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.FG, 0.7))
+#endregion
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）

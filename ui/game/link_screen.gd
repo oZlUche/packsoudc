@@ -61,6 +61,10 @@ func _back_key() -> Button:
 	return home
 
 
+func first_things() -> Array:
+	return [[CodexMet.LINKED, FirstMetNote.rect_of.bind(find_child("Home", true, false))]]
+
+
 func _add_notes(left: Container) -> void:
 	left.add_child(_wrapped(tx("bed"), 16, UiPalette.FG, 420))
 	if _bed().big_id() != &"":     # TROPHY-01：没搬的大件可以占满这块送回去

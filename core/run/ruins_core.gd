@@ -1,6 +1,10 @@
 class_name RuinsCore
 extends RefCounted
 
+## RUINS-BOSS-03：编目的人。不写进敌池（那一份大集市、搬家日也在用），只在这里和原来两位按人数平分
+const ARCHIVIST := &"archivist"
+const HEADCOUNT := 3
+
 
 ## 仅正式准备页传入非空资格，空见闻也可参加。续玩不会经过这里。
 static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
@@ -25,7 +29,8 @@ static func apply(run: RunState, gear: DifficultyDef, seen: Dictionary) -> void:
 			if chosen.enemy == "grand_magus" and gear != null and gear.id == &"normal":
 				chosen["mirror_active"] = true
 			n.content = chosen
-			run.core_reward = CoreRewards.selected(run, n)
+			if chosen.enemy != String(ARCHIVIST):     # 他另有自己的掉落
+				run.core_reward = CoreRewards.selected(run, n)
 			if gear != null and gear.intel_range <= 0:
 				run.sign_node = n.id
 				run.sign_enemy = String(chosen.enemy)
@@ -45,8 +50,25 @@ static func guardian_weight(seen: Dictionary) -> int:
 		return 50
 
 
+## 三位各占一份：掷中他就是他，否则照原来那两位的办法挑（用的随机数和原来一样，没掷中的种子结果不变）
 static func build(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictionary) -> Dictionary:
-	var depth: float = EnemyPlacer.depths_of(run.map).get(n.id, 0.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("ruins:%d:%d:third" % [run.run_seed, n.id])
+	if run.enemies.enemy(ARCHIVIST) != null and rng.randi_range(1, HEADCOUNT) == HEADCOUNT:
+		var third := _placed(run, n, gear, ARCHIVIST, _archivist_entry())
+		if not third.is_empty():
+			return third
+	return build_pair(run, n, gear, seen)
+
+
+static func _archivist_entry() -> EnemyPoolEntry:
+	var entry := EnemyPoolEntry.new()
+	entry.enemy = ARCHIVIST
+	entry.node_types = [&"core"]
+	return entry
+
+
+static func build_pair(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictionary) -> Dictionary:
 	var guardian_content: Dictionary = {}
 	var magus_content: Dictionary = {}
 
@@ -63,39 +85,8 @@ static func build(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictiona
 		if identity == &"grand_magus":
 			if not (&"core" in entry_copy.kinds):
 				entry_copy.kinds.append(&"core")
-		if not entry_copy.fits(n):
-			continue
-
-		var local_pool: EnemyPool = run.pool.duplicate() as EnemyPool
-		var new_entries: Array[EnemyPoolEntry] = [entry_copy]
-		local_pool.entries = new_entries
-
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("ruins:%d:%d:%s" % [run.run_seed, n.id, identity])
-
-		var result: Dictionary = EnemyPlacer.place_one(
-			n,
-			local_pool,
-			run.enemies,
-			run.items,
-			depth,
-			run.chapter.difficulty,
-			run.scale_id(),
-			rng,
-			{},
-			run.carry_rule,
-			run.bag_pool,
-			gear
-		)
-		if result.is_empty():
-			continue
-
-		var content: Dictionary = result.get("content", {})
+		var content := _placed(run, n, gear, identity, entry_copy)
 		if content.is_empty():
-			continue
-		if content.get("enemy", "") != identity:
-			continue
-		if not valid(run, content):
 			continue
 
 		if identity == &"core_guardian":
@@ -117,6 +108,22 @@ static func build(run: RunState, n: MapNode, gear: DifficultyDef, seen: Dictiona
 	if roll <= weight:
 		return _with_guardian_reserve(run, n, guardian_content, gear)
 	return magus_content
+
+
+## 只让 [param entry] 这一位上场配一套；放不下、配不成 = 空
+static func _placed(run: RunState, n: MapNode, gear: DifficultyDef, identity: StringName, entry: EnemyPoolEntry) -> Dictionary:
+	if not entry.fits(n):
+		return {}
+	var local_pool: EnemyPool = run.pool.duplicate() as EnemyPool
+	var entries: Array[EnemyPoolEntry] = [entry]
+	local_pool.entries = entries
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("ruins:%d:%d:%s" % [run.run_seed, n.id, identity])
+	var depth: float = EnemyPlacer.depths_of(run.map).get(n.id, 0.0)
+	var result: Dictionary = EnemyPlacer.place_one(n, local_pool, run.enemies, run.items, depth, run.chapter.difficulty,
+		run.scale_id(), rng, {}, run.carry_rule, run.bag_pool, gear)
+	var content: Dictionary = result.get("content", {})
+	return content if content.get("enemy", "") == identity and valid(run, content) else {}
 
 
 const GUARDIAN_ARMOR_ATTEMPTS := 2
@@ -218,11 +225,13 @@ static func valid(run: RunState, content: Dictionary) -> bool:
 	if typeof(raw_enemy) != TYPE_STRING_NAME and typeof(raw_enemy) != TYPE_STRING:
 		return false
 	var enemy: StringName = StringName(str(raw_enemy))
-	if enemy != &"core_guardian" and enemy != &"grand_magus":
+	if enemy not in [&"core_guardian", &"grand_magus", ARCHIVIST]:
 		return false
 	var spec: CombatantSpec = EnemyKit.spec_of(content, run.enemies, run.pool, run.items, true)
 	if spec == null:
 		return false
+	if enemy == ARCHIVIST:
+		return spec.trick == BagCatalog.ID and not spec.items.is_empty()
 	if enemy == &"core_guardian":
 		var runtime: CombatantRuntime = CombatantRuntime.from_spec(spec, 1)
 		if runtime == null or runtime.stat(BattleStats.BLOCK) <= 0:

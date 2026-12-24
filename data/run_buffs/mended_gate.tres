@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_svvuk"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qiu7q"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ijemt"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_03qe5"]
+
+[resource]
+script = ExtResource("4_03qe5")
+id = &"mended_gate"
+display_name = "修好的门"
+display_names = {
+"en": "The Mended Gate"
+}
+description = "根须长得慢一半"
+descriptions = {
+"en": "Roots grow half as fast"
+}
+tags = Array[StringName]([&"mended_gate"])
