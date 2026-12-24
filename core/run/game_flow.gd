@@ -127,6 +127,7 @@ var tech_defs: Array[TechDef] = []
 var help_pages: Array[HelpPageDef] = []
 var _encyclopedia: Encyclopedia = null
 var _encyclopedia_lang: String = ""
+var _encyclopedia_pages := 0
 var _encyclopedia_faith := true
 ## 101 第 4 刀：成就与解锁的逻辑在这个服务里（纯逻辑：看局外与内容算结果，不碰存盘与转屏）。
 ## 内容与「全部解锁」开关由 [method _sync_achievements] 同步过去
@@ -3181,8 +3182,10 @@ func show_encyclopedia(page: String = "") -> void:
 ## 114：这本百科（第一次用时按手写页 + 当前内容造；「相关道具」按图鉴遮名字）
 func encyclopedia() -> Encyclopedia:
 	var faith := faith_open()
-	if _encyclopedia == null or _encyclopedia_lang != UiText.lang or _encyclopedia_faith != faith:     # 221 F4：标题、正文、链接都按语言，切了语言重造
-		_encyclopedia = Encyclopedia.build(visible_help_pages(), items, recipes)
+	var pages := visible_help_pages()     # CHAIN-02：故事走到了会多出一页
+	if _encyclopedia == null or _encyclopedia_pages != pages.size() or _encyclopedia_lang != UiText.lang or _encyclopedia_faith != faith:     # 221 F4：标题、正文、链接都按语言，切了语言重造
+		_encyclopedia = Encyclopedia.build(pages, items, recipes)
+		_encyclopedia_pages = pages.size()
 		_encyclopedia_lang = UiText.lang
 		_encyclopedia_faith = faith
 	_encyclopedia.lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.codex_lit(id)
@@ -3191,13 +3194,11 @@ func encyclopedia() -> Encyclopedia:
 	return _encyclopedia
 
 
-## 377：百科里列的手写页 —— 万神院没来时讲神、信物、祭坛的页（[member HelpPageDef.needs_faith]）不列
+## 377：百科里列的手写页 —— 万神院没来时讲神、信物、祭坛的页（[member HelpPageDef.needs_faith]）不列；故事没走到的那页（[member HelpPageDef.needs_flag]，CHAIN-02）也不列
 func visible_help_pages() -> Array[HelpPageDef]:
-	if faith_open():
-		return help_pages
 	var out: Array[HelpPageDef] = []
 	for h in help_pages:
-		if h != null and not h.needs_faith:
+		if h != null and (faith_open() or not h.needs_faith) and (h.needs_flag == &"" or names_revealed() or (meta != null and meta.flag(h.needs_flag) > 0)):
 			out.append(h)
 	return out
 
@@ -3441,6 +3442,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	seen_loot.clear()     # 237：新的一局 uid 从 1 重排（RunState.start 清了计数器），上一局记的「亮过」不能算到这一局的东西头上
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
+		UndeliveredLetter.place(state, meta)     # CHAIN-02：身上带着信的这一局，把后一段标出来
 		EventChain.place(state)     # CHAIN-01
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选

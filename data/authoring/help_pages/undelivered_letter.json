@@ -1,0 +1,14 @@
+{
+  "id": "undelivered_letter",
+  "display_name": "没送到的信",
+  "display_names": {
+    "en": "The Undelivered Letter"
+  },
+  "category": "map",
+  "order": 90,
+  "text": "沉根矿井\n\n冰封渡口\n\n缠根林海\n\n送到了。",
+  "texts": {
+    "en": "Sunken Mine\n\nFrozen Ford\n\nTangled Wood\n\nIt was delivered."
+  },
+  "needs_flag": "letter_kept"
+}

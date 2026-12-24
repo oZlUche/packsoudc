@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_vn5fy"]
+
+[resource]
+script = ExtResource("1_vn5fy")
+id = &"undelivered_letter"
+display_name = "没送到的信"
+display_names = {
+"en": "The Undelivered Letter"
+}
+category = &"map"
+order = 90
+text = "沉根矿井
+
+冰封渡口
+
+缠根林海
+
+送到了。"
+texts = {
+"en": "Sunken Mine
+
+Frozen Ford
+
+Tangled Wood
+
+It was delivered."
+}
+needs_flag = &"letter_kept"

@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_yohpr"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_iu0ww"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_4nwny"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_o615t"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_lat2x"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_lnfbv"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="7_80l50"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_xl3yw"]
+
+[sub_resource type="Resource" id="Resource_ilugc"]
+script = ExtResource("3_4nwny")
+flag = &"letter_found"
+
+[sub_resource type="Resource" id="Resource_ijaii"]
+script = ExtResource("4_o615t")
+item = &"wet_letter"
+
+[sub_resource type="Resource" id="Resource_usa36"]
+script = ExtResource("1_yohpr")
+label = "替他送（{item:wet_letter} ×{give_item_count}）"
+labels = {
+"en": "Deliver it for him ({item:wet_letter} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_iu0ww")]([SubResource("Resource_ilugc"), SubResource("Resource_ijaii")])
+
+[sub_resource type="Resource" id="Resource_e88sj"]
+script = ExtResource("3_4nwny")
+flag = &"letter_found"
+
+[sub_resource type="Resource" id="Resource_vs32h"]
+script = ExtResource("3_4nwny")
+flag = &"letter_read"
+
+[sub_resource type="Resource" id="Resource_p64fg"]
+script = ExtResource("4_o615t")
+item = &"wet_letter"
+
+[sub_resource type="Resource" id="Resource_yuoh5"]
+script = ExtResource("6_lnfbv")
+text = "信上只有一行：「灯还亮着吗？」"
+texts = {
+"en": "There is a single line in it: \"Is the light still on?\""
+}
+
+[sub_resource type="Resource" id="Resource_3rett"]
+script = ExtResource("1_yohpr")
+label = "拆开看看（{item:wet_letter} ×{give_item_count}）"
+labels = {
+"en": "Open it and look ({item:wet_letter} ×{give_item_count})"
+}
+outcomes = Array[ExtResource("2_iu0ww")]([SubResource("Resource_e88sj"), SubResource("Resource_vs32h"), SubResource("Resource_p64fg"), SubResource("Resource_yuoh5")])
+
+[sub_resource type="Resource" id="Resource_m4idw"]
+script = ExtResource("3_4nwny")
+flag = &"letter_found"
+
+[sub_resource type="Resource" id="Resource_axfhe"]
+script = ExtResource("3_4nwny")
+flag = &"letter_closed"
+
+[sub_resource type="Resource" id="Resource_q7prk"]
+script = ExtResource("7_80l50")
+
+[sub_resource type="Resource" id="Resource_adump"]
+script = ExtResource("1_yohpr")
+label = "放回他手里（体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Put it back in his hand (Vitality +{restore_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_iu0ww")]([SubResource("Resource_m4idw"), SubResource("Resource_axfhe"), SubResource("Resource_q7prk")])
+
+[resource]
+script = ExtResource("8_xl3yw")
+id = &"event_letter_found"
+title = "一封湿了的信"
+titles = {
+"en": "A Wet Letter"
+}
+text = "井道边坐着一具白骨，靠得很端正。手里有封信，封口还在，地址被水泡掉了一半，只剩一个「渡」字。"
+texts = {
+"en": "A skeleton sits by the shaft, propped up very straight. There is a letter in its hand, still sealed. Water has taken half the address. All that is left is one word: \"Ford\"."
+}
+options = Array[ExtResource("1_yohpr")]([SubResource("Resource_usa36"), SubResource("Resource_3rett"), SubResource("Resource_adump")])
