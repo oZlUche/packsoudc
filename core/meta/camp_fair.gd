@@ -39,10 +39,10 @@ const PAPER: Array[StringName] = [&"blank_book", &"full_book", &"scripture_folde
 ## 抬重：三只包的格子；每次从 [constant PILES] 里抽一堆，三只包都装得成（tests/meta/test_fair_01.gd 逐堆验）
 const PACKS: Array[Vector2i] = [Vector2i(5, 4), Vector2i(6, 3), Vector2i(7, 3)]
 const PILES: Array[Array] = [
-	[&"beat_hammer", &"cracked_shield", &"broadsword", &"felling_axe", &"collapse_pick", &"storm_maul", &"corpse_hook", &"battle_axe", &"cabbage", &"blank_book", &"rice_sack", &"rope_coil"],
-	[&"felling_axe", &"collapse_pick", &"cleaver", &"bloodletter", &"chain_mail", &"copper_ingot", &"warhammer", &"rootsilver_ore", &"blank_book", &"cabbage", &"rice_sack", &"rope_coil"],
+	[&"club", &"cracked_shield", &"broadsword", &"felling_axe", &"collapse_pick", &"storm_maul", &"corpse_hook", &"battle_axe", &"cabbage", &"blank_book", &"rice_sack", &"rope_coil"],
+	[&"felling_axe", &"battle_axe", &"cleaver", &"bloodletter", &"chain_mail", &"copper_ingot", &"warhammer", &"rootsilver_ore", &"blank_book", &"cabbage", &"rice_sack", &"rope_coil"],
 	[&"bloodletter", &"counterweight_maul", &"warhammer", &"felling_axe", &"chain_mail", &"broadsword", &"rootsilver_ore", &"copper_ingot", &"blank_book", &"cabbage", &"rope_coil", &"bandage"],
-	[&"counterweight_maul", &"chain_mail", &"collapse_pick", &"felling_axe", &"gear_arm", &"lead_bob", &"warhammer", &"broadsword", &"big_pumpkin", &"bandage", &"blank_book", &"wild_scallion"],
+	[&"counterweight_maul", &"chain_mail", &"corpse_hook", &"felling_axe", &"gear_arm", &"lead_bob", &"warhammer", &"broadsword", &"big_pumpkin", &"bandage", &"blank_book", &"wild_scallion"],
 	[&"bloodletter", &"broadsword", &"felling_axe", &"brass_plating", &"collapse_pick", &"rootsilver_ore", &"lead_bob", &"flywheel", &"blank_book", &"bandage", &"cabbage", &"rice_sack"],
 	[&"corpse_hook", &"club", &"warhammer", &"cracked_shield", &"storm_maul", &"counterweight_maul", &"battle_axe", &"chain_mail", &"blank_book", &"rope_coil", &"cabbage", &"wild_scallion"],
 	[&"copper_ingot", &"brass_plating", &"heavy_sack", &"ship_anchor", &"battle_axe", &"club", &"storm_maul", &"dense_basalt", &"wild_scallion", &"bandage", &"rope_coil", &"big_pumpkin"],

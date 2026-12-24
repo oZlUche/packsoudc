@@ -17,7 +17,7 @@
     "010"
   ],
   "rarity": 3,
-  "value": 469,
+  "value": 450,
   "weight": 26,
   "tags": [
     "weapon",
@@ -29,7 +29,7 @@
   "material": "stone",
   "combat": {
     "base_stats": {
-      "damage": 82
+      "damage": 126
     },
     "rules": [
       {

@@ -14,9 +14,16 @@
   },
   "damage_scale": 0.57,
   "signature": [
-    "stone_maul",
-    "tower_shield"
+    "stone_maul"
   ],
+  "signature_by_strength": {
+    "0": [
+      "round_shield"
+    ],
+    "2": [
+      "tower_shield"
+    ]
+  },
   "item_tags": [
     "shield",
     "heavy",

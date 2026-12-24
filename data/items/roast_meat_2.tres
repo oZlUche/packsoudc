@@ -1,27 +1,29 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_ta1dt"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ckidk"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_8b5gd"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_qw4wp"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_5sesr"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_yua0x"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="7_rhmdf"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="8_cwds0"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_8b5gd"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qw4wp"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_5sesr"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="4_yua0x"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="5_rhmdf"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="6_cwds0"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="7_qpu2l"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="8_kfggr"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="9_o260w"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="10_nre00"]
 
-[sub_resource type="Resource" id="Resource_qpu2l"]
-script = ExtResource("4_qw4wp")
+[sub_resource type="Resource" id="Resource_hyn7p"]
+script = ExtResource("4_yua0x")
 base_stats = {
 "max_hp": 50,
 "max_stamina": 110
 }
 
-[sub_resource type="Resource" id="Resource_kfggr"]
-script = ExtResource("8_cwds0")
+[sub_resource type="Resource" id="Resource_vhegk"]
+script = ExtResource("9_o260w")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
 
 [resource]
-script = ExtResource("7_rhmdf")
+script = ExtResource("8_kfggr")
 id = &"roast_meat_2"
 display_name = "香烤肉排"
 display_names = {
@@ -30,9 +32,10 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_kfggr")
+shape = SubResource("Resource_vhegk")
 rarity = 2
+value = 30
 tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
 material = "flesh"
-combat = SubResource("Resource_qpu2l")
+combat = SubResource("Resource_hyn7p")
 eat_steps = 8

@@ -73,12 +73,12 @@ static func frame_rest(t: TestCase, root: Window) -> void:
 	for lv: int in [0, 2]:
 		var game = open_game(root, {"spare_handles": lv})
 		var f: GameFlow = game.flow
-		t.eq(NodeTrial.enter(f, {"kind": "rest", "items": "broadsword,iron_spear", "seed": 3}), "", "进休息点")
+		t.eq(NodeTrial.enter(f, {"kind": "rest", "items": "broadsword,toll_pike", "seed": 3}), "", "进休息点")
 		var camp = game.overlay()
 		t.eq(camp.find_child("HandleKey", true, false) != null, lv > 0, "%d 级" % lv)
 		if lv > 0:
 			(camp.find_child("HandleKey", true, false) as Button).pressed.emit()
-			var spear := of_board(f.run.board, &"iron_spear")
+			var spear := of_board(f.run.board, &"toll_pike")
 			var acts := SpareHandle.actions(f.run, spear, func(_why: String) -> void: pass)
 			t.eq(acts.size(), 1, "长矛一颗键")
 			acts[0].run.call()

@@ -17,7 +17,7 @@
     "1"
   ],
   "rarity": 2,
-  "value": 130,
+  "value": 120,
   "weight": 14,
   "tags": [
     "weapon",
@@ -28,7 +28,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 17.0
+      "damage": 22
     },
     "rules": [
       {

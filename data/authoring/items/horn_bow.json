@@ -14,6 +14,7 @@
     "11"
   ],
   "rarity": 2,
+  "value": 150,
   "tags": [
     "weapon",
     "ranged",
@@ -23,7 +24,7 @@
   "material": "bone",
   "combat": {
     "base_stats": {
-      "damage": 7.0
+      "damage": 10
     },
     "rules": [
       {

@@ -17,7 +17,7 @@
     "010"
   ],
   "rarity": 2,
-  "value": 188,
+  "value": 180,
   "weight": 26,
   "tags": [
     "weapon",
@@ -30,7 +30,7 @@
   "material": "bone",
   "combat": {
     "base_stats": {
-      "damage": 43.0
+      "damage": 67
     },
     "rules": [
       {

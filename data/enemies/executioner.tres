@@ -33,7 +33,10 @@ base_stats = {
 "max_hp": 110
 }
 damage_scale = 0.57
-signature = Array[StringName]([&"executioner_axe"])
 item_tags = Array[StringName]([&"heavy", &"armor", &"remedy"])
+signature_by_strength = {
+"0": ["collapse_pick"],
+"1": ["executioner_axe"]
+}
 loadout = SubResource("Resource_87qry")
 builds = Array[ExtResource("1_12u4i")]([SubResource("Resource_h0atr")])

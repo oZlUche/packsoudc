@@ -1,103 +1,60 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_gktdo"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_q05ce"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_s0qja"]
-[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_pyd78"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_23stf"]
-[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_5onnu"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_x8p0a"]
-[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_bgwnj"]
-[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="9_wdld3"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="10_vi7t3"]
-[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="11_q3re3"]
-[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="12_6rpsv"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="13_jynnn"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="14_7jkes"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="15_p4r5r"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="16_ab2eg"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="17_j8f1u"]
-
-[sub_resource type="Resource" id="Resource_fw72x"]
-script = ExtResource("4_pyd78")
-seconds = 0.8
-
-[sub_resource type="Resource" id="Resource_22py4"]
-script = ExtResource("6_5onnu")
-amount = 5.0
-
-[sub_resource type="Resource" id="Resource_qor0n"]
-script = ExtResource("8_bgwnj")
-metadata/part_ref = &"deal_damage"
-
-[sub_resource type="Resource" id="Resource_t02ts"]
-script = ExtResource("4_pyd78")
-seconds = 1.0
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_s0qja"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_pyd78"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_23stf"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_5onnu"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_x8p0a"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_bgwnj"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_wdld3"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_vi7t3"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="9_q3re3"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="10_6rpsv"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="11_jynnn"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="12_7jkes"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="13_p4r5r"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="14_ab2eg"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="15_j8f1u"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="16_fw72x"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="17_22py4"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="18_qor0n"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="19_t02ts"]
 
 [sub_resource type="Resource" id="Resource_fyint"]
-script = ExtResource("8_bgwnj")
-target = 1
-damage_type = &"poison"
-amount = 1.0
-damage_stat = &""
-per_stack = true
+script = ExtResource("4_5onnu")
+seconds = 0.8
 
 [sub_resource type="Resource" id="Resource_6ft7a"]
-script = ExtResource("10_vi7t3")
+script = ExtResource("6_bgwnj")
+amount = 5.0
 
 [sub_resource type="Resource" id="Resource_hnab1"]
-script = ExtResource("3_s0qja")
-trigger = SubResource("Resource_6ft7a")
-cadence = SubResource("Resource_t02ts")
-effects = Array[ExtResource("7_x8p0a")]([SubResource("Resource_fyint")])
-
-[sub_resource type="Resource" id="Resource_vwc70"]
-script = ExtResource("11_q3re3")
-id = &"poison"
-display_name = "中毒"
-display_names = {
-"en": "Poison"
-}
-is_debuff = true
-description = "毒属性持续伤害，可以叠加"
-descriptions = {
-"en": "Toxin damage over time. Stacks."
-}
-rules = Array[ExtResource("3_s0qja")]([SubResource("Resource_hnab1")])
-element = &"poison"
-
-[sub_resource type="Resource" id="Resource_20xs6"]
-script = ExtResource("12_6rpsv")
-buff = SubResource("Resource_vwc70")
-metadata/part_ref = &"apply_status_poison"
-
-[sub_resource type="Resource" id="Resource_dojvk"]
-script = ExtResource("8_bgwnj")
+script = ExtResource("8_vi7t3")
 metadata/part_ref = &"deal_damage"
 
-[sub_resource type="Resource" id="Resource_aceom"]
-script = ExtResource("4_pyd78")
+[sub_resource type="Resource" id="Resource_vwc70"]
+script = ExtResource("4_5onnu")
 seconds = 1.0
 
-[sub_resource type="Resource" id="Resource_bpf62"]
-script = ExtResource("8_bgwnj")
+[sub_resource type="Resource" id="Resource_20xs6"]
+script = ExtResource("8_vi7t3")
 target = 1
 damage_type = &"poison"
 amount = 1.0
 damage_stat = &""
 per_stack = true
 
-[sub_resource type="Resource" id="Resource_ieky8"]
-script = ExtResource("10_vi7t3")
+[sub_resource type="Resource" id="Resource_dojvk"]
+script = ExtResource("10_6rpsv")
 
-[sub_resource type="Resource" id="Resource_teovu"]
-script = ExtResource("3_s0qja")
-trigger = SubResource("Resource_ieky8")
-cadence = SubResource("Resource_aceom")
-effects = Array[ExtResource("7_x8p0a")]([SubResource("Resource_bpf62")])
+[sub_resource type="Resource" id="Resource_aceom"]
+script = ExtResource("3_23stf")
+trigger = SubResource("Resource_dojvk")
+cadence = SubResource("Resource_vwc70")
+effects = Array[ExtResource("7_wdld3")]([SubResource("Resource_20xs6")])
 
-[sub_resource type="Resource" id="Resource_kgx0c"]
-script = ExtResource("11_q3re3")
+[sub_resource type="Resource" id="Resource_bpf62"]
+script = ExtResource("11_jynnn")
 id = &"poison"
 display_name = "中毒"
 display_names = {
@@ -108,38 +65,83 @@ description = "毒属性持续伤害，可以叠加"
 descriptions = {
 "en": "Toxin damage over time. Stacks."
 }
-rules = Array[ExtResource("3_s0qja")]([SubResource("Resource_teovu")])
+rules = Array[ExtResource("3_23stf")]([SubResource("Resource_aceom")])
 element = &"poison"
 
-[sub_resource type="Resource" id="Resource_gc3rb"]
-script = ExtResource("12_6rpsv")
-buff = SubResource("Resource_kgx0c")
+[sub_resource type="Resource" id="Resource_ieky8"]
+script = ExtResource("12_7jkes")
+buff = SubResource("Resource_bpf62")
 metadata/part_ref = &"apply_status_poison"
 
+[sub_resource type="Resource" id="Resource_teovu"]
+script = ExtResource("8_vi7t3")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_kgx0c"]
+script = ExtResource("4_5onnu")
+seconds = 1.0
+
+[sub_resource type="Resource" id="Resource_gc3rb"]
+script = ExtResource("8_vi7t3")
+target = 1
+damage_type = &"poison"
+amount = 1.0
+damage_stat = &""
+per_stack = true
+
 [sub_resource type="Resource" id="Resource_cbjny"]
-script = ExtResource("10_vi7t3")
-metadata/part_ref = &"on_schedule"
+script = ExtResource("10_6rpsv")
 
 [sub_resource type="Resource" id="Resource_naapf"]
-script = ExtResource("3_s0qja")
+script = ExtResource("3_23stf")
 trigger = SubResource("Resource_cbjny")
-cadence = SubResource("Resource_fw72x")
-costs = Array[ExtResource("5_23stf")]([SubResource("Resource_22py4")])
-effects = Array[ExtResource("7_x8p0a")]([SubResource("Resource_qor0n"), SubResource("Resource_20xs6"), SubResource("Resource_dojvk"), SubResource("Resource_gc3rb")])
+cadence = SubResource("Resource_kgx0c")
+effects = Array[ExtResource("7_wdld3")]([SubResource("Resource_gc3rb")])
 
 [sub_resource type="Resource" id="Resource_kgg5f"]
-script = ExtResource("13_jynnn")
-base_stats = {
-"damage": 4
+script = ExtResource("11_jynnn")
+id = &"poison"
+display_name = "中毒"
+display_names = {
+"en": "Poison"
 }
-rules = Array[ExtResource("3_s0qja")]([SubResource("Resource_naapf")])
+is_debuff = true
+description = "毒属性持续伤害，可以叠加"
+descriptions = {
+"en": "Toxin damage over time. Stacks."
+}
+rules = Array[ExtResource("3_23stf")]([SubResource("Resource_naapf")])
+element = &"poison"
 
 [sub_resource type="Resource" id="Resource_0mbxs"]
-script = ExtResource("17_j8f1u")
+script = ExtResource("12_7jkes")
+buff = SubResource("Resource_kgg5f")
+metadata/part_ref = &"apply_status_poison"
+
+[sub_resource type="Resource" id="Resource_axpxm"]
+script = ExtResource("10_6rpsv")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_w55lg"]
+script = ExtResource("3_23stf")
+trigger = SubResource("Resource_axpxm")
+cadence = SubResource("Resource_fyint")
+costs = Array[ExtResource("5_x8p0a")]([SubResource("Resource_6ft7a")])
+effects = Array[ExtResource("7_wdld3")]([SubResource("Resource_hnab1"), SubResource("Resource_ieky8"), SubResource("Resource_teovu"), SubResource("Resource_0mbxs")])
+
+[sub_resource type="Resource" id="Resource_wme62"]
+script = ExtResource("13_p4r5r")
+base_stats = {
+"damage": 7
+}
+rules = Array[ExtResource("3_23stf")]([SubResource("Resource_w55lg")])
+
+[sub_resource type="Resource" id="Resource_ctiw8"]
+script = ExtResource("18_qor0n")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i(1, 2)])
 
 [resource]
-script = ExtResource("16_ab2eg")
+script = ExtResource("17_22py4")
 id = &"viper_twin_stingers"
 display_name = "蛇信双刺"
 display_names = {
@@ -148,10 +150,10 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_0mbxs")
+shape = SubResource("Resource_ctiw8")
 rarity = 3
-value = 340
+value = 300
 weight = 14
 tags = Array[StringName]([&"weapon", &"melee", &"rapid", &"dual", &"poison"])
 material = "metal"
-combat = SubResource("Resource_kgg5f")
+combat = SubResource("Resource_wme62")

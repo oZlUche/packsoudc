@@ -1,47 +1,49 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_3u0yf"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_16r7f"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_bgoj1"]
-[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_ps6ts"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_4guqf"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_crhb2"]
-[ext_resource type="Script" path="res://core/battle/effects/modify_damage.gd" id="7_ehis2"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="8_vkwop"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_k2rrt"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_2h1xq"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_gwyol"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="12_qq5oe"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="13_unbx3"]
-
-[sub_resource type="Resource" id="Resource_0cfpb"]
-script = ExtResource("4_ps6ts")
-metadata/part_ref = &"always"
-
-[sub_resource type="Resource" id="Resource_03mhb"]
-script = ExtResource("7_ehis2")
-percent = -50
-
-[sub_resource type="Resource" id="Resource_14p2a"]
-script = ExtResource("8_vkwop")
-damage_type = &"poison"
-
-[sub_resource type="Resource" id="Resource_m55ky"]
-script = ExtResource("3_bgoj1")
-trigger = SubResource("Resource_14p2a")
-cadence = SubResource("Resource_0cfpb")
-effects = Array[ExtResource("6_crhb2")]([SubResource("Resource_03mhb")])
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_bgoj1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ps6ts"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_4guqf"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_crhb2"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_ehis2"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_vkwop"]
+[ext_resource type="Script" path="res://core/battle/effects/modify_damage.gd" id="7_k2rrt"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="8_2h1xq"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_gwyol"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_qq5oe"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_unbx3"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_0cfpb"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_03mhb"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_14p2a"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_m55ky"]
 
 [sub_resource type="Resource" id="Resource_nqe32"]
-script = ExtResource("9_k2rrt")
-rules = Array[ExtResource("3_bgoj1")]([SubResource("Resource_m55ky")])
+script = ExtResource("4_crhb2")
+metadata/part_ref = &"always"
 
 [sub_resource type="Resource" id="Resource_q7g4k"]
-script = ExtResource("13_unbx3")
+script = ExtResource("7_k2rrt")
+percent = -50
+
+[sub_resource type="Resource" id="Resource_3js4j"]
+script = ExtResource("8_2h1xq")
+damage_type = &"poison"
+
+[sub_resource type="Resource" id="Resource_cna8s"]
+script = ExtResource("3_4guqf")
+trigger = SubResource("Resource_3js4j")
+cadence = SubResource("Resource_nqe32")
+effects = Array[ExtResource("6_vkwop")]([SubResource("Resource_q7g4k")])
+
+[sub_resource type="Resource" id="Resource_jcdwq"]
+script = ExtResource("9_gwyol")
+rules = Array[ExtResource("3_4guqf")]([SubResource("Resource_cna8s")])
+
+[sub_resource type="Resource" id="Resource_aea67"]
+script = ExtResource("14_14p2a")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("12_qq5oe")
+script = ExtResource("13_03mhb")
 id = &"bitter_root"
 display_name = "苦艮根"
 display_names = {
@@ -50,8 +52,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_q7g4k")
+shape = SubResource("Resource_aea67")
 rarity = 1
+value = 12
 tags = Array[StringName]([&"remedy", &"nature"])
 material = "herb"
-combat = SubResource("Resource_nqe32")
+combat = SubResource("Resource_jcdwq")
