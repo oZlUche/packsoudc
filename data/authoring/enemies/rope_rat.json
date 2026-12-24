@@ -29,9 +29,9 @@
   ],
   "species": "beast",
   "bagless": true,
-  "signature_only": true,
-  "trick": "stamina_gnaw",
   "loot_chance": {
     "tarred_rope": 0.5
-  }
+  },
+  "signature_only": true,
+  "trick": "stamina_gnaw"
 }
