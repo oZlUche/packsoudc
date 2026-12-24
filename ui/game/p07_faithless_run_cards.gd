@@ -1,24 +1,10 @@
-## P07-L1-04: Andreus's own cards on the level pick panel, next to the general cards of a normal qual slot. Same
+## P07-L1-04: the face of Andreus's own cards on the level pick panel (on their own pages, four a page). Same
 ## parchment face as the level cards (medallion, name, rules); the ribbon reads 「专属」.
 class_name P07FaithlessRunCards
 extends RefCounted
 
 
-## Own cards for the pick on show of [param panel]'s run, added after the general cards in [param row]. Returns the cards
-## added (name "Own_<id>")
-static func add_to(panel: LevelPickPanel, row: Container) -> Array[Control]:
-	var out: Array[Control] = []
-	var run := panel.level.run_state() if panel != null and panel.level != null else null
-	if run == null:
-		return out
-	for cid in P07FaithlessRun.shown(run):
-		var card := make(cid, func(): panel.choose_own(cid))
-		row.add_child(card)
-		out.append(card)
-	return out
-
-
-## One own card face; [param on_press] takes it
+## One own card face (name "Own_<id>"); [param on_press] takes it
 static func make(cid: String, on_press: Callable) -> Button:
 	var w := LevelPickPanel.CARD_W
 	var btn := Button.new()
