@@ -154,7 +154,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	inp.faith = FaithState.assembled_tag(board) if not twin else &""     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
 	var spec := BattleCompiler.compile(board, inp)
 	if twin:
-		IceTwin.weaken(spec)
+		IceTwin.own_hp(spec)
 	scale_hp(spec, content)
 	scale_stamina(spec, content)
 	scale_damage(spec, content, own_hit(def, content))

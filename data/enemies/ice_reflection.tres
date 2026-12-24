@@ -20,7 +20,7 @@ display_names = {
 strength = 3
 schools = Array[StringName]([&"crystal"])
 base_stats = {
-"max_hp": 235
+"max_hp": 590
 }
 loadout = SubResource("Resource_l1jxq")
 board = Vector2i(5, 4)

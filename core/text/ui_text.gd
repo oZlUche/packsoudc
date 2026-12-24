@@ -2025,7 +2025,7 @@ const TEXT := {
 	"trick.spring_reset": {"zh": "发条松了，扳手回到 %s 秒一下", "en": "The spring runs down: the wrench is back to %s s a swing"},
 	"twin.title": {"zh": "冰下的人", "en": "The One Under the Ice"},
 	"twin.text": {"zh": "你第一次打赢它时的摆法。", "en": "The pack you first beat it with."},
-	"trick.fall": {"zh": "照影：它背着你的包，左右翻过来，伤害、格挡、护甲只有 %d%%。每 %d 秒冰裂一次，它最靠边一列的东西掉下去，先左后右轮着来", "en": "Reflection: it carries your pack flipped left to right, with damage, Block and Armor at %d%%. Every %d s the ice cracks and the outermost column of its pack falls away, left side first, then right, in turn"},
+	"trick.fall": {"zh": "照影：它背着你的包，左右翻过来。每 %d 秒冰裂一次，它最靠边一列的东西掉下去，先左后右轮着来", "en": "Reflection: it carries your pack flipped left to right. Every %d s the ice cracks and the outermost column of its pack falls away, left side first, then right, in turn"},
 	"trick.fall_now": {"zh": "。先掉%s", "en": ". First to fall: %s"},
 	"trick.fall_hit": {"zh": "冰裂了，它的%s掉了下去", "en": "The ice cracks. Its %s falls away"},
 	"trick.rope": {"zh": "割绳：第 %d 秒割断背绳，最下面一行的道具停 %d 秒，只割一次", "en": "Rope cutting: at %d s he cuts your straps and the items on your bottom row stop for %d s, once"},

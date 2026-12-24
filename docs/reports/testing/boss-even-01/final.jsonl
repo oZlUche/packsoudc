@@ -226,18 +226,6 @@
 {"boss": "ring_counter", "change": "bone_battle_axe→kite_shield", "foe_left": 0.0, "killed": 0, "kit": 9, "late": 0, "map": "tangled_wood", "me": [315, 6, 8], "me_left": 0.230687830687831, "n": 30, "name": "流血双斧", "way": 2, "wins": 30}
 {"boss": "ring_counter", "change": "", "foe_left": 0.808297101449275, "killed": 30, "kit": 10, "late": 0, "map": "tangled_wood", "me": [205, 9, 7], "me_left": 0.0, "n": 30, "name": "骑士板甲·塔盾", "way": 2, "wins": 0}
 {"boss": "ring_counter", "change": "", "foe_left": 0.0, "killed": 0, "kit": 11, "late": 0, "map": "tangled_wood", "me": [205, 5, 10], "me_left": 1.0, "n": 30, "name": "反击小盾·守誓剑", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 0, "late": 0, "map": "frozen_ford", "me": [315, 11, 7], "me_left": 0.667301587301587, "n": 30, "name": "刽子手巨斧·板甲", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 1, "late": 0, "map": "frozen_ford", "me": [315, 6, 7], "me_left": 1.0, "n": 30, "name": "陨铁大锤·锁甲", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 2, "late": 0, "map": "frozen_ford", "me": [205, 10, 9], "me_left": 0.587154471544715, "n": 30, "name": "碎骨重锤·钢圆盾", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 3, "late": 0, "map": "frozen_ford", "me": [168, 11, 7], "me_left": 0.613095238095238, "n": 30, "name": "破城矛·鸢盾", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 4, "late": 0, "map": "frozen_ford", "me": [168, 13, 8], "me_left": 0.58531746031746, "n": 30, "name": "双刃·钢圆盾", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 5, "late": 0, "map": "frozen_ford", "me": [205, 9, 10], "me_left": 1.0, "n": 30, "name": "饮血弯刀·盾", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 6, "late": 0, "map": "frozen_ford", "me": [168, 13, 7], "me_left": 0.954365079365079, "n": 30, "name": "连珠弩·穿甲锥", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 7, "late": 0, "map": "frozen_ford", "me": [315, 12, 8], "me_left": 1.0, "n": 30, "name": "细剑·短刃", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "poisoned_knife→steel_greatsword", "foe_left": 0.0, "killed": 0, "kit": 8, "late": 0, "map": "frozen_ford", "me": [168, 12, 7], "me_left": 0.64047619047619, "n": 30, "name": "毒刀毒刺", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 9, "late": 0, "map": "frozen_ford", "me": [315, 11, 8], "me_left": 0.827830687830688, "n": 30, "name": "流血双斧", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 10, "late": 0, "map": "frozen_ford", "me": [205, 9, 7], "me_left": 0.715121951219512, "n": 30, "name": "骑士板甲·塔盾", "way": 2, "wins": 30}
-{"boss": "ice_reflection", "change": "", "foe_left": 0.0, "killed": 0, "kit": 11, "late": 0, "map": "frozen_ford", "me": [205, 5, 10], "me_left": 1.0, "n": 30, "name": "反击小盾·守誓剑", "way": 2, "wins": 30}
 {"boss":"drowned_choir","change":"plate_cuirass→halberd","foe_left":0.0434199669966997,"killed":8,"kit":0,"late":0,"map":"stranded_hulk","me":[315,17,8],"me_left":0.0813852813852814,"n":30,"name":"刽子手巨斧·板甲","way":2,"wins":22}
 {"boss":"drowned_choir","change":"","foe_left":0.643426842684269,"killed":30,"kit":1,"late":0,"map":"stranded_hulk","me":[315,6,7],"me_left":0.0,"n":30,"name":"陨铁大锤·锁甲","way":2,"wins":0}
 {"boss":"drowned_choir","change":"steel_round_shield→halberd","foe_left":0.0,"killed":0,"kit":2,"late":0,"map":"stranded_hulk","me":[205,14,10],"me_left":0.550243902439024,"n":30,"name":"碎骨重锤·钢圆盾","way":2,"wins":30}
@@ -250,3 +238,15 @@
 {"boss":"drowned_choir","change":"","foe_left":0.0,"killed":0,"kit":9,"late":0,"map":"stranded_hulk","me":[315,11,8],"me_left":0.437460317460317,"n":30,"name":"流血双斧","way":2,"wins":30}
 {"boss":"drowned_choir","change":"","foe_left":0.512926292629263,"killed":30,"kit":10,"late":0,"map":"stranded_hulk","me":[205,9,7],"me_left":0.0,"n":30,"name":"骑士板甲·塔盾","way":2,"wins":0}
 {"boss":"drowned_choir","change":"","foe_left":0.0,"killed":0,"kit":11,"late":0,"map":"stranded_hulk","me":[205,5,10],"me_left":0.967592592592592,"n":30,"name":"反击小盾·守誓剑","way":2,"wins":30}
+{"boss":"ice_reflection","foe_left":0.455437853107345,"killed":30,"kit":0,"late":0,"map":"frozen_ford","me":[315,11,7],"me_left":0.0,"n":30,"name":"刽子手巨斧·板甲","way":1,"wins":0}
+{"boss":"ice_reflection","foe_left":0.0,"killed":0,"kit":1,"late":0,"map":"frozen_ford","me":[315,6,7],"me_left":0.51989417989418,"n":30,"name":"陨铁大锤·锁甲","way":1,"wins":30}
+{"boss":"ice_reflection","foe_left":0.384369114877589,"killed":30,"kit":2,"late":0,"map":"frozen_ford","me":[205,10,9],"me_left":0.0,"n":30,"name":"碎骨重锤·钢圆盾","way":1,"wins":0}
+{"boss":"ice_reflection","foe_left":0.727565913370998,"killed":30,"kit":3,"late":0,"map":"frozen_ford","me":[168,11,7],"me_left":0.0,"n":30,"name":"破城矛·鸢盾","way":1,"wins":0}
+{"boss":"ice_reflection","foe_left":0.0,"killed":0,"kit":4,"late":0,"map":"frozen_ford","me":[168,13,8],"me_left":0.791666666666667,"n":30,"name":"双刃·钢圆盾","way":1,"wins":30}
+{"boss":"ice_reflection","foe_left":0.0,"killed":0,"kit":5,"late":0,"map":"frozen_ford","me":[205,9,10],"me_left":1.0,"n":30,"name":"饮血弯刀·盾","way":1,"wins":30}
+{"boss":"ice_reflection","foe_left":0.0,"killed":0,"kit":6,"late":0,"map":"frozen_ford","me":[168,13,7],"me_left":0.775396825396825,"n":30,"name":"连珠弩·穿甲锥","way":1,"wins":30}
+{"boss":"ice_reflection","foe_left":0.0,"killed":0,"kit":7,"late":0,"map":"frozen_ford","me":[315,12,8],"me_left":0.504232804232804,"n":30,"name":"细剑·短刃","way":1,"wins":30}
+{"boss":"ice_reflection","foe_left":0.686440677966102,"killed":30,"kit":8,"late":0,"map":"frozen_ford","me":[168,13,8],"me_left":0.0,"n":30,"name":"毒刀毒刺","way":1,"wins":0}
+{"boss":"ice_reflection","foe_left":0.033545197740113,"killed":6,"kit":9,"late":0,"map":"frozen_ford","me":[315,11,8],"me_left":0.106084656084656,"n":30,"name":"流血双斧","way":1,"wins":24}
+{"boss":"ice_reflection","foe_left":0.372128060263654,"killed":30,"kit":10,"late":0,"map":"frozen_ford","me":[205,9,7],"me_left":0.0,"n":30,"name":"骑士板甲·塔盾","way":1,"wins":0}
+{"boss":"ice_reflection","foe_left":0.0,"killed":0,"kit":11,"late":0,"map":"frozen_ford","me":[205,5,10],"me_left":1.0,"n":30,"name":"反击小盾·守誓剑","way":1,"wins":30}
