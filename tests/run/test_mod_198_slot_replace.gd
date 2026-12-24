@@ -16,6 +16,8 @@ static func _wipe(tag: String) -> void:
 	var s := SaveSlots.new(_root(tag))
 	for n in range(1, SaveSlots.COUNT + 1):
 		s.remove(n)
+		if not DirAccess.dir_exists_absolute("%s/%d" % [_root(tag), n]):
+			continue     # 全新环境里还没有这一位的目录
 		for f in DirAccess.get_files_at("%s/%d" % [_root(tag), n]):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d/%s" % [_root(tag), n, f]))
 	S.cleanup(PREFIX + tag)
