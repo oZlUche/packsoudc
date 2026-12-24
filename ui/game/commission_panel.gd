@@ -21,6 +21,8 @@ signal hand_in_requested(id: StringName)
 signal choice_requested(id: StringName)
 ## ENVOY-01：营地里核对两份材料 —— 营地页弹窗
 signal case_requested(id: StringName)
+## ENVOY-02：点了借展厅
+signal exhibit_requested()
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -563,6 +565,11 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
 	scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(scale_)
+	if f.id == ExhibitHall.FACTION and ExhibitHall.open(flow.meta):
+		var hall := UiTheme.make_stone_button(UiText.t("exhibit.key"), func(): exhibit_requested.emit(), false, GIFT_KEY, 18)
+		hall.name = "ExhibitKey"
+		hall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(hall)
 	var gk := gift_key(f)
 	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐

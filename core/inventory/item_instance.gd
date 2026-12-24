@@ -198,6 +198,15 @@ func is_issued() -> bool:
 	return String(state.get(ISSUED_KEY, "")) != ""
 
 
+## ENVOY-02：押在借展厅的那件（留在仓库里，展品还回去才摘）
+const PLEDGED_KEY := "pledged"
+
+
+## 押着的和借来的展品：谁也解不开锁
+func is_bonded() -> bool:
+	return state.has(PLEDGED_KEY) or String(state.get(ISSUED_KEY, "")) == LoanCase.EXHIBIT
+
+
 func is_staked() -> bool:
 	return bool(state.get(STAKED_KEY, false))
 
@@ -214,7 +223,7 @@ func set_staked(on: bool) -> void:
 
 
 func is_locked_by_player() -> bool:
-	return bool(state.get(LOCKED_KEY, false)) or is_staked() or is_reserved() or is_stone() or FoldedGoods.held(self) or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
+	return bool(state.get(LOCKED_KEY, false)) or is_bonded() or is_staked() or is_reserved() or is_stone() or FoldedGoods.held(self) or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 
 ## 大地之神【基石】：这一件动不了、丢不掉、不能合成（只在这一局里，[method close_run] 去掉）。没成基石不写键

@@ -532,6 +532,29 @@ const TEXT := {
 	"legend.near": {"zh": "旁边：%s", "en": "Nearby: %s"},
 	"legend.count": {"zh": "%s×%d", "en": "%s ×%d"},
 	"node.effect_route_quote": {"zh": "沿途报价：一局里头一家店，可打听一次最近的另一家店在卖哪一类货", "en": "Road quote: at your first shop each run, ask once what kind of goods the nearest other shop sells"},     # ENVOY-01
+	"node.effect_exhibit_hall": {"zh": "借展厅：押一件自己的史诗以上装备，换一件同类的展品试用一趟", "en": "Loan gallery: leave one of your epic or better pieces as a pledge and borrow an exhibit of the same kind for one run"},     # ENVOY-02
+	"node.effect_advance_order": {"zh": "代订：每局一次，先付两成定金留下店里一件现货，到任何一家店补余款取货", "en": "Advance order: once per run, pay a fifth now to reserve one item, then pay the rest at any shop to collect it"},
+	"node.effect_tariff_pact": {"zh": "关税协定：【行商执照】交货时可改成只多一成，货箱留下再交第二件，合计封顶不变", "en": "Tariff pact: a [Trade Licence] delivery may pay a tenth extra instead, keeping the crate for a second item. The total cap stays the same"},
+	"order.key": {"zh": "代订 · 定金 ◎%d", "en": "Reserve · deposit ◎%d"},
+	"order.no": {"zh": "这件不能代订", "en": "This can't be reserved"},
+	"order.booked": {"zh": "%s留下了，到任何一家店补 %d 金取货", "en": "%s reserved. Pay %d gold at any shop to collect it"},
+	"order.collect": {"zh": "取货 ◎%d", "en": "Collect ◎%d"},
+	"order.collected": {"zh": "%s取到了，放在地上", "en": "%s collected and placed on the ground"},
+	"order.tip": {"zh": "你代订的%s。离开这张图还没取，定金不退", "en": "You reserved %s. Leave the map without it and the deposit is lost"},
+	"exhibit.key": {"zh": "借展厅", "en": "Loan gallery"},
+	"exhibit.ask": {"zh": "押一件史诗以上的武器或防具，换一件同类的展品带一趟。结束时展品收回，押的那件还你", "en": "Pledge an epic or better weapon or armor and take an exhibit of the same kind on one run. Afterwards the exhibit goes back and your pledge is returned"},
+	"exhibit.none": {"zh": "仓库里没有能押的史诗以上武器或防具", "en": "No epic or better weapon or armor in the warehouse to pledge"},
+	"exhibit.pledge": {"zh": "押哪一件", "en": "Pledge"},
+	"exhibit.pick": {"zh": "借哪一件", "en": "Exhibit"},
+	"exhibit.pair": {"zh": "押%s，借%s", "en": "Pledge %s, borrow %s"},
+	"exhibit.borrow": {"zh": "押下借走", "en": "Pledge and borrow"},
+	"exhibit.back": {"zh": "还掉", "en": "Give it back"},
+	"exhibit.now": {"zh": "押着%s，借了%s，出征时自动摆上棋盘", "en": "%s is pledged for %s, which goes on your board when you prepare a run"},
+	"exhibit.out": {"zh": "展品带在路上，回来才能还", "en": "The exhibit is out on a run"},
+	"exhibit.pledged": {"zh": "押在借展厅", "en": "Pledged to the loan gallery"},
+	"exhibit.not_this": {"zh": "只收史诗以上的武器和防具，独有的不收", "en": "Only epic or better weapons and armor, no uniques"},
+	"exhibit.taken": {"zh": "现在借不了", "en": "Can't borrow right now"},
+	"exhibit.no_room": {"zh": "展品放不下，先腾出位置，或去借展厅还掉", "en": "No room for the exhibit. Make space or give it back at the loan gallery"},
 	"quote.key": {"zh": "打听", "en": "Ask around"},
 	"quote.tip": {"zh": "问最近的另一家店在卖哪一类货。只在这一局头一家店能问，一次", "en": "Ask what kind of goods the nearest other shop sells. Only at your first shop this run, once"},
 	"quote.said": {"zh": "%d 步外那家店，摆得最多的是%s", "en": "The shop %d steps away mostly sells %s"},
@@ -3823,6 +3846,8 @@ const TEXT := {
 	# FACTION-02：采种人、标本研究、巡礼
 	"spec.two_shops": {"zh": "这条路上走不到两家店", "en": "No two shops within reach"},     # ENVOY-01
 	"spec.deliver": {"zh": "交货 ◎%d", "en": "Deliver ◎%d"},
+	"spec.pact": {"zh": "按协定交货 ◎%d，货箱留着", "en": "Deliver under the pact ◎%d, keep the crate"},     # ENVOY-02
+	"spec.pact_done": {"zh": "%s交掉了，收到 %d 金。货箱还能再封一件", "en": "%s delivered for %d gold. The crate can take one more item"},
 	"spec.other_shop": {"zh": "要交到另一家店", "en": "Deliver it at another shop"},
 	"spec.crated": {"zh": "%s封进货箱，到另一家店交货", "en": "%s crated. Deliver it at another shop"},
 	"spec.delivered": {"zh": "%s交掉了，收到 %d 金", "en": "%s delivered for %d gold"},

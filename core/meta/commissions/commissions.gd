@@ -28,6 +28,7 @@ const EFFECTS: Array[StringName] = [EFFECT_INQUIRY, EFFECT_FINALE, EFFECT_REGULA
 	&"share_order", &"return_cart", &"full_load", &"seed_book", &"hasten_bed", &"crop_rotation",     # FACTION-03
 	&"spare_meal", &"shared_table", &"terrain_legend", &"road_sketch", &"second_map",     # FACTION-04
 	&"route_quote",     # ENVOY-01
+	&"exhibit_hall", &"advance_order", &"tariff_pact",     # ENVOY-02
 	&"pick_still", &"pick_late", &"twin_trial"]     # FACTION-05
 ## 没写 min_rep 的委托按档位默认要多少声望：调查要到 [constant EFFECT_INQUIRY] 那个节点、结案要到 [constant EFFECT_FINALE]（这一方没写就用这两个数）
 const INQUIRY_REP := 10

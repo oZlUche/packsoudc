@@ -476,6 +476,25 @@ func _to_player(inst: ItemInstance) -> void:
 			home_ground.admit(inst)
 
 
+## ENVOY-02 代订：把一件现货从货架上取下来留着，定金 [param paid] 进商人的钱袋。桌上得是空的；做不成返回 null
+func set_aside(uid: int, paid: int) -> ItemInstance:
+	if not active or not table_empty() or not board.has_item(uid) or not _owned.has(uid):
+		return null
+	var inst := board.remove(uid)
+	purse += paid
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return inst
+
+
+## 补的余款进这家的钱袋
+func receive(paid: int) -> void:
+	purse += paid
+	_persist()
+	table_changed.emit()
+
+
 func leave() -> void:
 	if not active:
 		return

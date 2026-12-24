@@ -33,6 +33,8 @@ var _services_btn: Button = null
 const Invest := preload("res://core/run/roles/collector_invest.gd")
 var _invest_btn: Button = null
 var _quote_btn: Button = null
+## ENVOY-02：代订的货在这儿取
+var _collect_btn: Button = null
 var _order_btn: Button = null
 var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
@@ -135,6 +137,13 @@ func open(payload: Dictionary) -> void:
 		_quote_btn.tooltip_text = UiText.t("quote.tip")
 		_quote_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_quote_btn)
+	var order := AdvanceOrderModule.of(flow.run) if flow != null and flow.run != null else null
+	if order != null and order.can_collect():     # ENVOY-02 代订
+		_collect_btn = ScrollKey.make(UiText.t("order.collect") % order.left, collect_order)
+		_collect_btn.name = "CollectKey"
+		_collect_btn.tooltip_text = UiText.t("order.tip") % Names.of(order.goods.def)
+		_collect_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		rsec.add_child(_collect_btn)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -235,6 +244,33 @@ func ask_quote() -> String:
 		_quote_btn.visible = false
 		notice_layer().dismiss(UiText.t("shop.first_visit"))     # 头一回进店那句还挂着，让位
 		notice_layer().push(said, false, notice_cap(), notice_beside(), notice_top(), QUOTE_SEC)
+		flow.save()
+	return said
+
+
+## ENVOY-02 代订：付定金，这件从货架上取下来留着
+func book(uid: int) -> String:
+	var order := AdvanceOrderModule.of(flow.run)
+	var said := order.book(uid) if order != null else ""
+	if said != "":
+		say(said)
+		flow.save()
+	return said
+
+
+## 补余款取货，落在地上
+func collect_order() -> String:
+	var order := AdvanceOrderModule.of(flow.run)
+	if order == null or not order.can_collect():
+		return ""
+	var short := order.left - flow.run.wallet.balance
+	if short > 0:
+		say(UiText.t("shop.gap_short") + CoinShort.coin(short))
+		return ""
+	var said := order.collect()
+	if said != "":
+		_collect_btn.visible = false
+		say(said)
 		flow.save()
 	return said
 
@@ -595,7 +631,7 @@ func _queue_sync() -> void:
 
 func _flush_sync() -> void:
 	_sync_queued = false
-	if _session != null and _session.active:
+	if _session != null and _session.active and flow.run != null:
 		_session.sync()
 
 
@@ -619,7 +655,12 @@ func _merchant_actions(uid: int) -> Array:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
 	a.coin = _session.tag_price(inst)
-	return [a]
+	var order := AdvanceOrderModule.of(flow.run) if flow != null else null
+	if order == null or not order.offered(inst):
+		return [a]
+	var b := ItemActions.make(&"order", UiText.t("order.key") % AdvanceOrderModule.deposit_of(a.coin), func(): book(uid))
+	var why := order.why(inst)
+	return [a, b if why == "" else ItemActions.disable(b, why)]
 
 
 ## 自己那边「双击做的那件事」：你的东西「放上桌 ◎收购价」（不能上桌的灰着写原因），拿过来没成交的「收回」

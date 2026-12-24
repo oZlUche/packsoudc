@@ -46,6 +46,8 @@ static func disable(a: Action, why: String) -> Action:
 ## 锁定 / 解锁这一件。[param after] 锁完叫（存档、刷新）
 static func lock(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
 	var on := inst.is_locked_by_player()
+	if inst.is_bonded():     # ENVOY-02
+		return disable(make(&"lock", UiText.t("act.unlock"), Callable(), false, &"lock"), UiText.t("exhibit.pledged" if inst.state.has(ItemInstance.PLEDGED_KEY) else "act.on_loan"))
 	return make(&"lock", UiText.t("act.unlock" if on else "act.lock"), func():
 		inst.set_locked(not on)
 		_touched(container, after), false, &"lock")
@@ -53,8 +55,8 @@ static func lock(inst: ItemInstance, container: ItemContainer, after: Callable =
 
 ## 锁定同类 ×n / 解锁同类 ×n：[param container] 里同一个 id 的每一件（230 待定 4：同类 = 同 id）。全锁着时是「解锁同类」
 static func lock_same(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
-	var same := same_kind(inst, container)
-	var all_on := same.all(func(i: ItemInstance) -> bool: return i.is_locked_by_player())
+	var same := same_kind(inst, container).filter(func(i: ItemInstance) -> bool: return not i.is_bonded())
+	var all_on := not same.is_empty() and same.all(func(i: ItemInstance) -> bool: return i.is_locked_by_player())
 	return make(&"lock_same", UiText.t("act.unlock_same" if all_on else "act.lock_same") % same.size(), func():
 		for i in same:
 			(i as ItemInstance).set_locked(not all_on)
