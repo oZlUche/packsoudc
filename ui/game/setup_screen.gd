@@ -3037,19 +3037,45 @@ func _apply_preset() -> void:
 	var def := preset()
 	if def == null or board == null:
 		return
-	var missed: Array[String] = []
+	var kit: Array[ItemInstance] = []
 	for id in def.items:
 		var idef := flow.items.get_def(id)
-		if idef == null:
-			continue
-		var inst := ItemInstance.create(idef, 0)
-		inst.uid = flow.meta.allocate_uid()
-		if board.try_add(inst, true):
-			_preset_uids[inst.uid] = true
+		if idef != null:
+			var inst := ItemInstance.create(idef, 0)
+			inst.uid = flow.meta.allocate_uid()
+			kit.append(inst)
+	var left := KitLayout.lay(board, kit)     # START-01
+	while not left.is_empty() and _lay_rack_bag():     # 包不够就从包架再拿一只，整套重摆
+		for inst in kit:
+			if board.has_item(inst.uid):
+				board.remove(inst.uid)
+		left = KitLayout.lay(board, kit)
+	var missed: Array[String] = []
+	for inst in kit:
+		if left.has(inst):
+			missed.append(Names.of(inst.def))
 		else:
-			missed.append(Names.of(idef))
+			_preset_uids[inst.uid] = true
 	if not missed.is_empty():
 		warn(UiText.t("setup.preset_missed") % UiText.t("setup.list_sep").join(missed))
+
+
+## START-01：包架里格子最多的那只普通包摆上棋盘；没有、摆不下返回 false
+func _lay_rack_bag() -> bool:
+	if not _loans_off.is_empty() or loans_on(character()):
+		return false
+	var rack := flow.meta.rack
+	var ids := rack.kinds().filter(func(id: StringName) -> bool: return flow.items.get_def(id) != null and flow.items.get_def(id).bag_accept_tags.is_empty())
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return flow.items.get_def(a).cell_count() > flow.items.get_def(b).cell_count())
+	for id: StringName in ids:
+		var bag := rack.first_of(id)
+		if bag == null or not board.find_first_fit(bag.def)["found"]:
+			continue
+		rack.remove(bag.uid)
+		if board.try_add(bag, true):
+			return true
+		flow.meta.put_bag(bag)
+	return false
 
 
 ## 096：棋盘上预设套的实例
@@ -4119,6 +4145,10 @@ func _rebuild_card() -> void:
 		var row := _entry_row(icon, String(e["name"]), String(e["text"]), "", false)
 		rows.add_child(row)
 		_skill_names.append(row.get_meta(&"name_label"))
+		if not e.has("skill"):
+			var strip := _kit_strip(ch)     # START-01
+			if strip != null:
+				(row.get_child(1) as Control).add_child(strip)
 	for f in ch.fixed_items:
 		var def := flow.items.get_def(f.id) if f != null else null
 		if def != null:
@@ -4188,6 +4218,25 @@ func _entry_row(icon: EntryIcon, title: String, text: String, tail: String, iron
 	return row
 
 
+## START-01：手法下面画出开局就用得上它的那几件 —— 借来的头一只包和放在它里面的东西；一件都没有就不画
+func _kit_strip(ch: CharacterDef) -> Control:
+	if ch.loan_kit.is_empty():
+		return null
+	var row := _hbox(6)
+	row.name = "KitStrip"
+	var home: Dictionary = ch.loan_kit[0]
+	var bag := flow.items.get_def(StringName(home["id"]))
+	for entry in ch.loan_kit:
+		var def := flow.items.get_def(StringName(entry["id"]))
+		if def == null or bag == null or (def != bag and (def.is_bag or not bag.cells_rotated(0).has(Vector2i(entry["x"] - home["x"], entry["y"] - home["y"])))):
+			continue
+		var icon := EntryIcon.pinned(def)
+		icon.tooltip_text = Names.of(def)
+		icon.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.add_child(icon)
+	return row
+
+
 ## 255：右栏 —— 只画形状的棋盘（缺格 + 随身之物，不画包），居中；下面题字、图例、首次赠包小签
 func _build_preview(ch: CharacterDef) -> void:
 	_grooves[2].custom_minimum_size.x = right_width()
@@ -4230,7 +4279,7 @@ func _build_preview(ch: CharacterDef) -> void:
 		_gift_tag = GiftTag.make(gift, right_width() - 2.0 * RIGHT_PAD)
 		_gift_tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_preview_host.add_child(_gift_tag)
-	while _grooves[2].get_combined_minimum_size().y > body_room() and _preview_view.cell_px > PREVIEW_MIN_CELL:
+	while _grooves[2].get_combined_minimum_size().y > minf(PREVIEW_H, body_room()) and _preview_view.cell_px > PREVIEW_MIN_CELL:
 		_preview_view.cell_px -= 4.0     # 383：第一屏条数多了，只看的棋盘格子缩一点（不缩字）
 
 

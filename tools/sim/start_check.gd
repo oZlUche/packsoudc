@@ -1,7 +1,7 @@
 ## START-01：每名角色的开局，头三场普通、头一场精英赢几成。
-##     godot --headless --path . --script res://tools/sim/start_check.gd -- [每格几局] [从第几局起] [只量哪几名，逗号隔开] [只量哪几套，逗号隔开]
+##     godot --headless --path . --script res://tools/sim/start_check.gd -- [每格几局] [从第几局起] [只量哪几名，逗号隔开] [只量哪几套，逗号隔开；写 longsword+salve 就是临时配一套]
 ##
-## 开局照出征页：随身的、借的、预设都用那一页自己的摆法；借来的包装不下时从包架拿皮革包，最多两只，放得下整套为止。
+## 开局照出征页：随身的、借的、预设都用那一页自己的摆法；自带的包装不下时从包架再拿皮革包，最多两只，放得下整套为止。
 ## 摆法随机试 6 种，留试打最好的。安德烈乌斯头两场普通和精英各偷袭一次。
 ## 「自己」那一行 = 不带预设；身上没有武器的，再带仓库第一次发的那几件（standard）。
 ## 路上不捡东西，只升级：每次选牌都拿第一张。打的是这张魔法废墟里离出生点最近的三场普通、最近的一场精英，体力不扣。
@@ -17,6 +17,8 @@ var f: GameFlow
 var sheet: Control
 var started := false
 var foes: Array = []
+## 每种对手打了几场、赢了几场，最后各打一行 FOE
+var by_foe := {}
 
 ## 抄下来的对手放哪
 const COPY_DIR := "/tmp/start_foes"
@@ -66,6 +68,13 @@ func _go() -> void:
 	trial.side_area = null
 	var presets: Array = [null]
 	presets.append_array(f.presets(chapter))
+	for k in kits:     # 试一套没有的：道具 id 用 + 连起来
+		if k.contains("+"):
+			var one := LoadoutDef.new()
+			one.id = StringName(k)
+			for id in k.split("+", false):
+				one.items.append(StringName(id))
+			presets.append(one)
 	for ch in f.characters_for(chapter):
 		if not who.is_empty() and not who.has(String(ch.id)):
 			continue
@@ -73,6 +82,8 @@ func _go() -> void:
 			var name := String(p.id).trim_prefix("preset_") if p != null else "own"
 			if kits.is_empty() or kits.has(name):
 				_cell(trial, ch, p, name, runs, first)
+	for key: String in by_foe:
+		print("FOE\t%s\t%d\t%d" % [key, by_foe[key][0], by_foe[key][1]])
 	NodeTrial.leave(f)
 	sheet.queue_free()
 	finish(0)
@@ -119,7 +130,7 @@ func _lay(chapter: ChapterDef, ch: CharacterDef, p: LoadoutDef) -> Dictionary:
 	rng.seed = hash([ch.id, p.id if p != null else &""])
 	var mine: Array[StringName] = ch.starting_bags.duplicate() if not sheet.loans_on(ch) else [] as Array[StringName]
 	var best := {}
-	for more in range(mine.size(), BAGS + 1):
+	for more in range(mine.size(), mine.size() + BAGS + 1):
 		var bags: Array[StringName] = []
 		for n in more:
 			bags.append(mine[n] if n < mine.size() else &"bag_leather")
@@ -171,11 +182,11 @@ func _in_case(board: GridInventory, it: ItemInstance, at: Vector2i, rot: int) ->
 
 ## 这种摆法打两种对手：打掉他几成 − 自己掉几成
 func _worth(chapter: ChapterDef, laid: Dictionary) -> float:
-	var run := _begin(chapter, laid, 77)
-	if run == null:
+	var trip := _begin(chapter, laid, 77)
+	if trip == null:
 		return -INF
-	_cards(run)
-	var me := run.compile_player(true)
+	_cards(trip)
+	var me := trip.compile_player(true)
 	var sum := 0.0
 	for i in 4:
 		var foe := _foe(["raider", "flame_wolf", "butcher", "smuggler"][i])
@@ -198,12 +209,12 @@ func _foe(id: String) -> CombatantSpec:
 func _begin(chapter: ChapterDef, laid: Dictionary, p_seed: int) -> RunState:
 	NodeTrial.leave(f)
 	RunSave.remove(f.save_path)
-	var run := f.begin(chapter, null, p_seed, [] as Array[int], laid["ch"], (laid["rows"] as Array).duplicate(true))
-	if run == null:
+	var trip := f.begin(chapter, null, p_seed, [] as Array[int], laid["ch"], (laid["rows"] as Array).duplicate(true))
+	if trip == null:
 		push_error("开不了局")
-	elif run.travel.current_id < 0:
-		f.pick_spawn(run.map.entry_ids[p_seed % run.map.entry_ids.size()])
-	return run
+	elif trip.travel.current_id < 0:
+		f.pick_spawn(trip.map.entry_ids[p_seed % trip.map.entry_ids.size()])
+	return trip
 
 
 ## 这个种子的魔法废墟里，离出生点最近的三场普通和最近的一场精英：[内容 × 4]。抄过的记在文件里，几个进程分着用
@@ -212,11 +223,11 @@ func _copy_foes(chapter: ChapterDef, p_seed: int) -> Array:
 	if FileAccess.file_exists(path):
 		return MapGraph.normalize(JSON.parse_string(FileAccess.get_file_as_string(path)))
 	var who := f.character_of(&"andreus")
-	var run := _begin(chapter, {"ch": who, "rows": []}, p_seed)
-	var far := run.map.spread({run.travel.current_id: 0}, [run.travel.current_id] as Array[int])
+	var trip := _begin(chapter, {"ch": who, "rows": []}, p_seed)
+	var far := trip.map.spread({trip.travel.current_id: 0}, [trip.travel.current_id] as Array[int])
 	var out := []
 	for need: Array in [[&"battle", 3], [&"elite", 1]]:
-		var here: Array = run.map.nodes.values().filter(func(n: MapNode) -> bool: return n.type == need[0] and n.content.has("enemy"))
+		var here: Array = trip.map.nodes.values().filter(func(n: MapNode) -> bool: return n.type == need[0] and n.content.has("enemy"))
 		here.sort_custom(func(a: MapNode, b: MapNode) -> bool: return [int(far.get(a.id, 999)), a.id] < [int(far.get(b.id, 999)), b.id])
 		for n: MapNode in here.slice(0, need[1]):
 			out.append(n.content)
@@ -227,24 +238,29 @@ func _copy_foes(chapter: ChapterDef, p_seed: int) -> Array:
 
 ## 一局：[第一场赢, 第二场赢, 第三场赢, 精英赢]
 func _one(chapter: ChapterDef, laid: Dictionary, p_seed: int, them: Array) -> Array:
-	var run := _begin(chapter, laid, p_seed)
-	if run == null:
+	var trip := _begin(chapter, laid, p_seed)
+	if trip == null:
 		return [false, false, false, false]
 	var out := []
-	_cards(run)
-	var node := run.map.get_node(NodeTrial.TARGET)
+	_cards(trip)
+	var node := trip.map.get_node(NodeTrial.TARGET)
 	for i in them.size():
 		var type := &"battle" if i < 3 else &"elite"
 		if i != 2:
-			_ambush(run)
-		out.append(run.events.fight_content(node, type, (them[i] as Dictionary).duplicate(true), null, 0))
-		_cards(run)
+			_ambush(trip)
+		var won := trip.events.fight_content(node, type, (them[i] as Dictionary).duplicate(true), null, 0)
+		out.append(won)
+		var key := "%s\t%d\t%s" % [them[i]["enemy"], int(them[i].get("strength", 0)), type]
+		var sum: Array = by_foe.get_or_add(key, [0, 0])
+		sum[0] += 1
+		sum[1] += int(won)
+		_cards(trip)
 	return out
 
 
 ## 欠着的牌都拿第一张
-func _cards(run: RunState) -> void:
-	var lv := LevelModule.of(run)
+func _cards(trip: RunState) -> void:
+	var lv := LevelModule.of(trip)
 	var guard := 0
 	while lv != null and lv.pending() > 0 and guard < 20 and not lv.offer().is_empty():
 		lv.pick(0)
@@ -252,6 +268,6 @@ func _cards(run: RunState) -> void:
 
 
 ## 安德烈乌斯的偷袭只有三次：头两场普通、精英各用一次
-func _ambush(run: RunState) -> void:
-	if run.skills != null and run.skills.skill(&"ambush") != null and run.skills.can_use(&"ambush") == "":
-		run.skills.use(&"ambush")
+func _ambush(trip: RunState) -> void:
+	if trip.skills != null and trip.skills.skill(&"ambush") != null and trip.skills.can_use(&"ambush") == "":
+		trip.skills.use(&"ambush")
