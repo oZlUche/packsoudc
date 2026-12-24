@@ -243,3 +243,20 @@ static func run_words(t: TestCase) -> void:
 	o.hurry_cycle(3, 2.0, 1.0)
 	t.eq(o.cycles[3][1], 4.0, "提前的那把，画面上的冷却也提前")
 	o.free()
+
+
+static func run_markers(t: TestCase) -> void:
+	t.begin("INSTR-01 · 指着皮鼓时，挨着的格子画得出增益标记（点亮的那格不再报错）")
+	var db := U1._db()
+	var board := U1._board()
+	var drum := U1._put(board, db, &"hide_drum", Vector2i(0, 0))
+	U1._put(board, db, &"greatsword", Vector2i(2, 0))
+	var view := InventoryView.new()
+	view.inventory = board
+	var lit: Array = view._grant_lit(drum)
+	t.eq(lit.get_typed_builtin(), TYPE_INT, "交给邻接规则的是整数数组")
+	var p := drum.def.adjacency
+	var marks := {}
+	view._collect_markers(marks, drum, p.grant_cells, p.grant_filter, p.grant_filter_all, "grant")
+	t.eq([marks[Vector2i(2, 0)], marks[Vector2i(0, 2)]], [[["grant", true]], [["grant", false]]], "双手剑那格点亮，空格没点亮")
+	view.free()

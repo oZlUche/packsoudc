@@ -70,13 +70,15 @@ func _cheer(ctx: RuleContext, percent: int, more: bool = false) -> void:
 			owner.amps.remove_at(i)
 	var amp := DamageAmp.for_items(id_, {})
 	amp.once = true
+	var top := 0
 	for uid: int in uids:
 		var left := 0 if owner.amps_used.has([id_, uid]) else int(had.get(uid, 0))
 		var give := StatMath.from_percent(percent)
 		amp.by_item[uid] = left + give if more else maxi(left, give)
+		top = maxi(top, int(amp.by_item[uid]))
 		owner.amps_used.erase([id_, uid])
 	owner.amps.append(amp)
-	Instruments.note(ctx, Instruments.CHEER, {"percent": percent + (cheer if more else 0)})
+	Instruments.note(ctx, Instruments.CHEER, {"percent": roundi(StatMath.to_float(top) * 100.0)})
 
 
 func _restore(ctx: RuleContext, times: int) -> void:
