@@ -244,8 +244,8 @@ static func run_labels(t: TestCase) -> void:
 	var c := E._content()
 	var want := {
 		&"event_ruin_well": [["1"], ["1"], []],
-		&"event_ruin_toll": [["15", "1"], [], [], []],
-		&"event_ruin_armor": [["2"], [], []],
+		&"event_ruin_toll": [["15", "1"], [], [], ["1", "25"], []],
+		&"event_ruin_armor": [["2"], [], ["1", "25"], []],
 	}
 	for eid in IDS:
 		var s: RunState = _at(c, eid)
