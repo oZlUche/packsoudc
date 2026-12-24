@@ -64,6 +64,8 @@ static func give(run: RunState, node: MapNode, kind: StringName) -> Dictionary:
 	m.data["rest"] = node.id
 	m.data["given"] = String(kind)
 	SpecialtyRoute.point(m, hint)
+	if CommissionModule.of(run) != null:
+		CommissionModule.of(run).on_meal_given()     # NOTE-02：救护交付也算「留给晚到的人」
 	return hint
 
 

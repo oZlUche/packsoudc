@@ -36,6 +36,9 @@ var forge_key: IconButton = null
 signal mode_picked(mode: String)
 ## FACTION-03：点了【拼单】
 signal share_toggled(on: bool)
+## TECH-TREE-03：点了【现炼】/【并排】
+signal smelt_toggled(on: bool)
+signal compare_toggled(on: bool)
 const MODE_FILL := Color("2c2926")
 const MODE_ON := Color("6a3a1c")
 const MODE_LINE := Color("4a4540")
@@ -44,6 +47,10 @@ const MODE_SIZE := Vector2(76, 30)
 var _mode_row: HBoxContainer = null
 var _share: Button = null
 var _cut := 0
+var _smelt: Button = null
+var _compare: Button = null
+## 现炼那几块要的钱（开着才算进工钱）
+var _smelt_funds := 0
 var _mode_keys: Dictionary = {}     # 做法 → Button
 var _notice: Label = null
 ## 小尖横向对准哪里（自己坐标；< 0 = 不画）
@@ -137,6 +144,17 @@ func _build(on_forge: Callable) -> void:
 	_share.visible = false
 	_share.toggled.connect(func(on: bool) -> void: share_toggled.emit(on))
 	need_row.add_child(_share)
+	_smelt = _toggle_key("")     # TECH-TREE-03
+	_smelt.name = "SmeltShort"
+	_smelt.visible = false
+	_smelt.toggled.connect(func(on: bool) -> void: smelt_toggled.emit(on))
+	need_row.add_child(_smelt)
+	_compare = _toggle_key(UiText.t("compare.key"))
+	_compare.name = "Compare"
+	_compare.visible = false
+	_compare.tooltip_text = UiText.t("compare.tip")
+	_compare.toggled.connect(func(on: bool) -> void: compare_toggled.emit(on))
+	need_row.add_child(_compare)
 	_groove = PanelContainer.new()
 	_groove.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	info.add_child(_groove)
@@ -194,6 +212,14 @@ func _toggle_key(text: String) -> Button:
 	return key
 
 
+## 小键跟着整页缩放，宽度按键上的字
+func _fit_key(b: Button) -> void:
+	var ks := maxi(UiTheme.sz(13), roundi(UiTheme.sz(15) * _k))
+	b.add_theme_font_size_override("font_size", ks)
+	var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
+	b.custom_minimum_size = Vector2(maxf(MODE_SIZE.x * _k, tw + 14.0 * _k), maxf(MODE_SIZE.y * _k, ks * 1.5)).floor()
+
+
 ## 整页缩放 [param k]：底板贴满自己的矩形（铁砧原图按同一比例缩，不变形），内容缩进砧面那块，字号、打造键跟着缩
 func fit(k: float) -> void:
 	_k = maxf(0.3, k)
@@ -218,11 +244,8 @@ func fit(k: float) -> void:
 		(l as Label).add_theme_font_size_override("font_size", ts)
 	var ks := maxi(UiTheme.sz(13), roundi(UiTheme.sz(15) * _k))
 	_notice.add_theme_font_size_override("font_size", ks)
-	for key in _mode_keys.values() + [_share]:
-		var b := key as Button
-		b.add_theme_font_size_override("font_size", ks)
-		var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
-		b.custom_minimum_size = Vector2(maxf(MODE_SIZE.x * _k, tw + 14.0 * _k), maxf(MODE_SIZE.y * _k, ks * 1.5)).floor()
+	for key in _mode_keys.values() + [_share, _smelt, _compare]:
+		_fit_key(key)
 	_name.add_theme_font_size_override("font_size", maxi(UiTheme.sz(22), roundi(UiTheme.sz(NAME_SIZE) * _k)))
 	_wage.font_size = ts
 	var g := StyleBoxFlat.new()     # 凹槽：深底、上沿和左沿压暗
@@ -274,7 +297,7 @@ func show_recipe(r: SmithRecipeDef, items: ItemDatabase, got: Dictionary, why: S
 	var n := _mats.get_child_count()
 	for i in n:
 		(_mats.get_child(i) as MatSlot).line_right = i < n - 1
-	_wage.amount = r.funds - (_cut if _share.button_pressed else 0)
+	_wage.amount = r.funds - (_cut if _share.button_pressed else 0) + (_smelt_funds if _smelt.button_pressed else 0)
 	_wage.short = CoinShort.has(why)     # 「金币不够」：工钱那枚金币变红、斜划一道，不写字
 	_dust_row.visible = dust_total > 0
 	_dust_label.text = str(dust_total)
@@ -290,6 +313,33 @@ func show_share(cut: int, on: bool) -> void:
 	_share.set_pressed_no_signal(on and cut > 0)
 	_share.text = UiText.t("deal.share") % cut
 	_share.tooltip_text = UiText.t("deal.share_tip") % cut
+
+
+## TECH-TREE-03【现炼】：[param q] 见 [method GameFlow.smelt_quote]，n = 0 不露；炼不成（缺银锭、钱不够）灰着写原因。在 [method show_recipe] 之前调
+func show_smelt(q: Dictionary, on: bool) -> void:
+	var n := int(q.get("n", 0))
+	_smelt_funds = int(q.get("funds", 0))
+	_smelt.visible = n > 0
+	_smelt.disabled = String(q.get("smelt_why", "")) != ""
+	_smelt.set_pressed_no_signal(on and n > 0 and not _smelt.disabled)
+	_smelt.text = UiText.t("smelt.key") % [n, _smelt_funds]
+	_fit_key(_smelt)
+	_smelt.tooltip_text = UiText.t("smelt.tip") % [int(q.get("silver", 0)), _smelt_funds]
+	if _smelt.disabled:
+		_smelt.tooltip_text += "\n" + String(q["smelt_why"])
+
+
+func show_compare(shown: bool, on: bool) -> void:
+	_compare.visible = shown
+	_compare.set_pressed_no_signal(on)
+
+
+func smelt_key() -> Button:
+	return _smelt
+
+
+func compare_key() -> Button:
+	return _compare
 
 
 func share_key() -> Button:

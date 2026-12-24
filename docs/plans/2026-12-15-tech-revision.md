@@ -4,9 +4,9 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TECH-TREE-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#tech-tree-01) | 讨价、换货、高级货物、行囊 | fix-02 | `collab/tech-tree-01-r1` | 已指定，待开工 |
-> | [TECH-TREE-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#tech-tree-02) | 细搜、侦察、耐久、接应队 | claude-2 | `collab/tech-tree-02-r1` | 已指定，待开工 |
-> | [TECH-TREE-03](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#tech-tree-03) | 扛重、不屈、禁用、高级配方、秘银 | fix-02 | `collab/tech-tree-03-r1` | 已指定，待开工 |
+> | [TECH-TREE-01](../collaboration/推进/发布/2026-12-23-内容第二十批.md#tech-tree-01) | 讨价、换货、高级货物、行囊 | fix-02 | `collab/tech-tree-01-r1` | 已入 main #3199 |
+> | [TECH-TREE-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#tech-tree-02) | 细搜、侦察、耐久、接应队 | claude-2 | `collab/tech-tree-02-r1` | 已开工（12-23） |
+> | [TECH-TREE-03](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#tech-tree-03) | 扛重、不屈、禁用、高级配方、秘银 | fix-02 | `collab/tech-tree-03-r1` | 已入 main #3212 |
 >
 > 未接：其余各行。旧效果一律保留为默认，新选法是另加的。
 

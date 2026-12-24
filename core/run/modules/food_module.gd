@@ -47,6 +47,10 @@ func install(run: RunState) -> void:
 		_wired = run
 		if not run.stepped.is_connected(_on_stepped):
 			run.stepped.connect(_on_stepped)
+		if run.events != null and not run.events.rested.is_connected(_on_rested):
+			run.events.rested.connect(_on_rested)
+	if run.hooks != null:
+		run.hooks.register(&"free_search", _free_search)
 
 
 ## 这件能不能吃（棋盘上、带饱食时长、有战斗属性）
@@ -103,10 +107,12 @@ func eat(inst: ItemInstance) -> Dictionary:
 			entry["sleeve"] = extra
 	_run.board.remove(inst.uid)
 	GardenerSeeds.save_from(_run, def)     # GARDENER-02【留种】：生吃一件完整作物
+	_drop_dish()
 	entries.append(entry)
 	var back := RoleRun.of(_run).ate(_run)     # 478
 	food_changed.emit()
 	_run.refresh_encumbrance()
+	_look()
 	return {"steps": steps, "stats": stats_of(entry), "back": back}
 
 
@@ -117,11 +123,69 @@ func serve(def: ItemDef) -> Dictionary:
 	eaten_total += 1
 	var steps := roll_steps(def, hash("%d:food:%d" % [_run.run_seed, eaten_total]))
 	var entry := {"id": String(def.id), "left": steps, "steps": steps, "mult": 1.0, "fruit": is_fruit(def)}
+	if DishRoad.is_dish(def):
+		_drop_dish()
 	entries.append(entry)
 	RoleRun.of(_run).ate(_run)     # 478
 	food_changed.emit()
 	_run.refresh_encumbrance()
+	_look()
 	return {"steps": steps, "stats": stats_of(entry)}
+
+
+#region DISH-01 地方菜
+## 正在生效的那道地方菜（没有 = 空）
+func dish() -> Dictionary:
+	for e in entries:
+		if DishRoad.is_dish(def_of(e)):
+			return e
+	return {}
+
+
+## 吃下别的：原来那道地方菜整份换掉，没用完的也没了
+func _drop_dish() -> void:
+	var old := dish()
+	if not old.is_empty():
+		entries.erase(old)
+
+
+## [param key] 这一样还剩几次 / 几步
+func road_left(key: StringName) -> int:
+	var e := dish()
+	if paused or e.is_empty():
+		return 0
+	return maxi(0, DishRoad.uses(def_of(e), key) - int((e.get("spent", {}) as Dictionary).get(String(key), 0)))
+
+
+## 用掉 [param n] 次 / 步，用到没有为止
+func use_road(key: StringName, n: int = 1) -> void:
+	var take := mini(n, road_left(key))
+	if take <= 0:
+		return
+	var e := dish()
+	var spent: Dictionary = e.get("spent", {})
+	spent[String(key)] = int(spent.get(String(key), 0)) + take
+	e["spent"] = spent
+	food_changed.emit()
+
+
+## 并进这一局的规则：负重、能看见的距离、第一次休息
+func modify(ctx: RunContext) -> void:
+	var e := dish()
+	if paused or e.is_empty():
+		return
+	var def := def_of(e)
+	ctx.carry_capacity_mult += DishRoad.amount(def, DishRoad.CARRY)
+	ctx.scout_range += DishRoad.amount(def, DishRoad.SCOUT)
+	if road_left(DishRoad.REST) > 0:
+		ctx.rest_bonus += DishRoad.amount(def, DishRoad.REST)
+
+
+## 看得远了：站着的这个点当场再看一圈
+func _look() -> void:
+	if DishRoad.amount(def_of(dish()), DishRoad.SCOUT) > 0:
+		_run.look_around()
+#endregion
 
 
 ## 第 [param i] 份饱食多管几步（JOINT-03 灯下施食）
@@ -241,7 +305,7 @@ func rows() -> Array[Dictionary]:
 			continue
 		var key := String(d.id)
 		if not by.has(key):
-			by[key] = {"id": key, "def": d, "count": 0, "left": int(e["left"]), "sum": {}, "axes": {}, "regen": Vector2.ZERO}
+			by[key] = {"id": key, "def": d, "count": 0, "left": int(e["left"]), "sum": {}, "axes": {}, "regen": Vector2.ZERO, "road": DishRoad.lines(d, e.get("spent", {}))}
 		var row: Dictionary = by[key]
 		row["count"] = int(row["count"]) + 1
 		row["left"] = mini(int(row["left"]), int(e["left"]))
@@ -270,6 +334,8 @@ func rows() -> Array[Dictionary]:
 			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP, roundi(rg.x)), roundi(rg.x)])
 		if roundi(rg.y) > 0:
 			lines.append(UiText.t("tip.eat_axis") % [StatAxes.name_of(StatAxes.REGEN_HP_PCT, roundi(rg.y)), roundi(rg.y)])
+		lines.append_array(row["road"])
+		row.erase("road")
 		row["lines"] = lines
 		out.append(row)
 	return out
@@ -294,6 +360,7 @@ func tick() -> void:
 		return
 	if entries.is_empty():
 		return
+	var had_dish := not dish().is_empty()
 	var i := entries.size() - 1
 	while i >= 0:
 		var left := int(entries[i]["left"]) - 1
@@ -303,10 +370,24 @@ func tick() -> void:
 			entries[i]["left"] = left
 		i -= 1
 	food_changed.emit()
+	if had_dish and dish().is_empty():
+		_run.refresh_encumbrance()     # 崖风翅的负重跟着没了
 
 
 func _on_stepped(_node_id: int, _reason: StringName) -> void:
 	tick()
+
+
+func _on_rested(_node: MapNode, _got: int) -> void:
+	use_road(DishRoad.REST)
+
+
+## DISH-01 发条糖：这次搜索免不免时间；[param commit] = 真的用掉
+func _free_search(commit: bool) -> bool:
+	var ok := road_left(DishRoad.SEARCH) > 0
+	if ok and commit:
+		use_road(DishRoad.SEARCH)
+	return ok
 
 
 func to_dict() -> Dictionary:
@@ -323,4 +404,9 @@ func restore(d: Dictionary) -> void:
 			entries.append({"id": String(ed.get("id", "")), "left": int(ed.get("left", 1)), "steps": int(ed.get("steps", 1)), "mult": float(ed.get("mult", 1.0)), "fruit": bool(ed.get("fruit", false))})
 			if int(ed.get("sleeve", 0)) > 0:
 				entries[-1]["sleeve"] = int(ed["sleeve"])     # JOINT-03：读档后也认得隔热餐套多给过
+			if ed.get("spent") is Dictionary:
+				var spent := {}
+				for k in ed["spent"]:
+					spent[String(k)] = int(ed["spent"][k])
+				entries[-1]["spent"] = spent
 	eaten_total = int(d.get("eaten", 0))

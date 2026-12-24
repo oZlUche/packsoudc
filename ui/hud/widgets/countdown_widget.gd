@@ -423,6 +423,9 @@ func tip_parts() -> Dictionary:
 			lines.append(UiText.t("hud.nearest_closed") % p)
 		else:
 			lines.append(UiText.t("hud.nearest_closes") % (num % PaidExtracts.closes_at(node)))
+	var bell := BellModule.of(run)
+	if bell != null and bell.owed() > 0:
+		lines.append(UiText.t("bell.owed") % [bell.owed(), BellModule.plan_text(bell.parts)])     # BELL-01
 	var ero := erosion_line()
 	if ero != "":     # 11-30：侵蚀一句，粗体红字（悬浮窗是深底，用调色板里随底色变的红，不用刻痕那种暗红）
 		lines.append("[b][color=%shp]%s[/color][/b]" % [p, ero])

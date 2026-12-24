@@ -176,6 +176,8 @@ func open(payload: Dictionary) -> void:
 		flow.run.board.changed.connect(_refresh)     # 报告 428 第 3 条：背包里换了东西，容器里的淡色小锤跟着变
 	if _session != null:
 		_make_swap()
+	elif _container != null:
+		_make_hunt_trade()
 	_stage.item_rect_changed.connect(_layout)
 	_loot.resized.connect(_layout)
 	_inv.board_view.resized.connect(_layout)
@@ -485,6 +487,9 @@ func _make_swap() -> void:
 func _sync_swap() -> void:
 	if _swap == null:
 		return
+	if _session == null:     # KIT-03：都翻开了才问，换过、拿走了就收起
+		_swap.visible = search_done() and not TradeKitModule.of(flow.run).hunt_offers(_container).is_empty()
+		return
 	var h := Gambler.hand(flow.run)
 	_swap.visible = search_done() and h.has("count")
 	if not _swap.visible:
@@ -531,6 +536,47 @@ func close_swap() -> void:
 
 func swap_row() -> HBoxContainer:
 	return _swap
+#endregion
+
+
+#region KIT-03 分猎包
+func _make_hunt_trade() -> void:
+	var trade := TradeKitModule.of(flow.run)
+	if trade == null or trade.hunt_offers(_container).is_empty():
+		return
+	_swap = UiTheme.hbox(12)
+	_stage.add_child(_swap)
+	_swap.add_child(UiTheme.make_button(UiText.t("trade.hunt_ask"), ask_hunt_trade, UiPalette.Tier.SECONDARY, 14))
+
+
+## 先看每份能换成什么；挑一个再问一次，随时可以原样留着
+func ask_hunt_trade(chosen: Dictionary = {}) -> void:
+	close_swap()
+	var trade := TradeKitModule.of(flow.run)
+	var offers := trade.hunt_offers(_container) if trade != null else ([] as Array[Dictionary])
+	if offers.is_empty() or _drag.is_dragging():
+		return
+	_swap_box = _shade(0.7, true)
+	var frame := _modal_panel(UiText.t("trade.hunt_ask"), 24)
+	_swap_box.get_child(0).add_child(frame)
+	var box := UiTheme.vbox(12)
+	frame.content.add_child(box)
+	for o in offers:
+		if not chosen.is_empty() and chosen != o:
+			continue
+		var line := UiText.t("field.lab_act") % [Names.of(_container.get_item(int(o["uid"])).def), Names.of(flow.run.items.get_def(o["to"]))]
+		var go := ask_hunt_trade.bind(o) if chosen.is_empty() else hunt_trade.bind(o)
+		box.add_child(UiTheme.make_stone_button(line if chosen.is_empty() else UiText.t("trade.confirm") % line, go, false, Vector2(420, 54), 16))
+	var keep := UiTheme.make_button(UiText.t("trade.keep"), close_swap, UiPalette.Tier.MINOR, 14)
+	keep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(keep)
+
+
+func hunt_trade(offer: Dictionary) -> void:
+	close_swap()
+	if TradeKitModule.of(flow.run).hunt_swap(_container, int(offer["uid"]), offer["to"]) and flow.writable():
+		flow.save()
+	_refresh()
 #endregion
 
 

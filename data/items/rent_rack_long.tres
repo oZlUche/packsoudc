@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5r7y1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ee3k4"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_l07oy"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_fcudf"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_ukv8c"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_y53bo"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_5phq4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_cordx"]
+
+[sub_resource type="Resource" id="Resource_holhq"]
+script = ExtResource("7_5phq4")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0)])
+
+[resource]
+script = ExtResource("6_y53bo")
+id = &"rent_rack_long"
+display_name = "长条架"
+display_names = {
+"en": "Long Rack"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_holhq")
+tags = Array[StringName]([&"no_random_source"])
+material = "wood"
+is_bag = true

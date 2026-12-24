@@ -31,6 +31,7 @@ const BURNED := "burned"     # MAP05-E：路上手炉要烧掉的几件的名字
 const HUNTERS := "hunters"     # 看得见、这一步之后可能够得着的猎手名字
 const SHOW_GOLD := "show_gold"     # 收藏家：巡展加分红一共到手几金
 const SHOW_XP := "show_xp"
+const BELL := "bell"     # BELL-01：其中有几点是还校钟欠的
 const LOAD_ROOM := "load_room"     # 再重几就到下一档走路倍数（离得远 / 没有下一档 = 0）
 const LOAD_NEXT := "load_next"     # 下一档走一步乘几
 ## §4.3：负重离下一档走路倍数只差上限的这么多成以内才在地图上提（平时留在背包里）
@@ -83,6 +84,10 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var road: Dictionary = RoleRun.of(run).step_state(run)
 	var arrival_refund := 0
 	var chill := ChillModule.of(run)
+	var bell := BellModule.of(run)
+	var debt: Array[int] = []
+	if bell != null:
+		debt.assign(bell.parts)
 	var cold := {}
 	var cold_cost := 0
 	total += wait_cost
@@ -101,6 +106,10 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			places = bill.new_places
 			total += int(bill.actions)
 			var step_end := total
+			var repay := BellModule.due(debt, intent)
+			debt.assign(repay[1])
+			total += int(repay[0])
+			out[BELL] = int(out.get(BELL, 0)) + int(repay[0])
 			if cd != null:
 				var ticket := cd.road_quote(intent, not seen.has(to), step_start, step_end, road)
 				if not ticket.is_empty():
@@ -229,7 +238,9 @@ static func lines(p: Dictionary) -> String:
 		parts.append(UiText.t("preview.countdown") % int(p[COUNTDOWN]))
 	if int(p[LOAD_MULT]) > 1:
 		parts.append(UiText.t("preview.load") % int(p[LOAD_MULT]))
-	elif int(p.get(LOAD_ROOM, 0)) > 0:
+	if int(p.get(BELL, 0)) > 0:
+		parts.append(UiText.t("bell.preview") % int(p[BELL]))
+	if int(p[LOAD_MULT]) <= 1 and int(p.get(LOAD_ROOM, 0)) > 0:
 		parts.append(UiText.t("preview.load_near") % [int(p[LOAD_ROOM]), int(p[LOAD_NEXT])])
 	var ledger := UiText.t("preview.ledger") % [int(p[ACTIONS]), int(p[DISTANCE]), int(p[DISCOVERIES]), int(p[EXPLORATION])]
 	if not parts.is_empty():
