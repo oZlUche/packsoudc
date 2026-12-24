@@ -80,6 +80,9 @@ var bag_pool: BagPool = null
 var difficulty_def: DifficultyDef = null
 ## 320 A1：普通敌人的生命倍率（[method RunState.enemy_hp_mult]）；现造的、开打的都写上，写的是最终值，重复写不叠
 var enemy_hp_mult := 1.0
+## LINK-01：第二张图的掉落更深一层 —— 宝箱按环数，搜索和首领按深度；平常的一局都是 0
+var link_ring := 0
+var link_depth := 0.0
 ## 454：敌人耐力倍率（[method RunState.enemy_stamina_mult]），写法同上
 var enemy_stamina_mult := 1.0
 ## 360 A6：核心点首领的生命倍率（乘在 [member enemy_hp_mult] 上）与速度倍率
@@ -369,7 +372,7 @@ func reveal(node: MapNode) -> StringName:
 		for key in built:
 			node.content[key] = built[key]
 	if type == &"chest":
-		ChestPlacer.roll_one(node, chest_rules(), chest_skin, chest_tempers)     # 154：揭出宝箱时补上生成时那一步
+		ChestPlacer.roll_one(node, chest_rules(), chest_skin, chest_tempers, link_ring)     # 154：揭出宝箱时补上生成时那一步
 	# 揭成什么就按什么类型配事件（生成时随机点没法配）
 	if rules != null and String(node.content.get("event", "")) == "":
 		var eid := EventPlacer.pick_for(node, type, rules, graph)
@@ -1432,7 +1435,7 @@ static func is_regular(type: StringName) -> bool:
 func bounty_drop(node: MapNode, type: StringName) -> StringName:
 	if drop_rule == null or items == null or not type in [&"elite", &"core"]:
 		return &""
-	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"))
+	return DropResolver.bounty_pick(drop_rule, items, type, _rng_for(node, "bounty"), link_depth)
 
 
 ## 按这个点现在的样子造一个搜索会话（随机数、保底、产物、神赐替换、遭遇都接好），不登记、不发信号
@@ -1440,7 +1443,7 @@ func _search_session(node: MapNode) -> SearchSession:
 	var search_rng := _rng_for(node, "search")
 	if resume_search_rng:
 		SearchSession.resume_rng(node, SearchSession.RNG_KEY, search_rng)     # P04-5 返修（A3）：接着这个点上次抽到的地方
-	var session := SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
+	var session := SearchSession.new(node, rules.search, items, search_rng, _loot_depth(node))
 	session.keep_rng = resume_search_rng
 	session.extra_searches = hooks.run_context().extra_searches
 	session.echo_tags = hooks.run_context().search_echo     # WEATHER-01 下雨
@@ -1578,7 +1581,7 @@ func _spot_fill(node: MapNode) -> void:
 	if kind == PuzzleSpot.WELL or s.has("items"):
 		return
 	var rng := _rng_for(node, "spot_items")
-	var ids := PuzzleSpot.items_of(kind, rules.search, items, _depth_of(node), node, SearchSession.floor_for(node, rules.search, difficulty_def), rng)
+	var ids := PuzzleSpot.items_of(kind, rules.search, items, _loot_depth(node), node, SearchSession.floor_for(node, rules.search, difficulty_def), rng)
 	ids.assign(hooks.bless_substitute(ids, rules.search.bless_chance, rules.search.bless_chance_active, rng))     # 095：赐福版照换
 	s["items"] = CrystalRoll.reroll_ids(ids, items, rng).map(func(id: StringName) -> String: return String(id))
 	s["taken"] = []
@@ -1735,7 +1738,7 @@ func chest_rules() -> ChestRules:
 
 ## 踩上宝箱点：没开锁 → 给看开锁画面（没开就走不算用过，回来还能开）；锁开过了（存档时视为离开，收获已经交出去）→ 用过
 func _arrive_chest(node: MapNode) -> void:
-	ChestPlacer.roll_one(node, chest_rules(), chest_skin)     # 预设图里画的、测试里改的：没定就现在定
+	ChestPlacer.roll_one(node, chest_rules(), chest_skin, false, link_ring)     # 预设图里画的、测试里改的：没定就现在定
 	if ChestPlacer.is_opened(node) and not ChestTemper.lower_waiting(node):
 		if current_search != null and current_search.node == node and current_search.active:
 			search_shown.emit(node, current_search)
@@ -1761,7 +1764,7 @@ func open_chest(node: MapNode) -> bool:
 		return false
 	var elite := ChestPlacer.is_elite(node)
 	if not elite:
-		ChestPlacer.roll_one(node, chest_rules(), chest_skin)
+		ChestPlacer.roll_one(node, chest_rules(), chest_skin, false, link_ring)
 	var cr := chest_rules()
 	var rarity := ChestPlacer.rarity_of(node)
 	var temper := ChestTemper.of(node)
@@ -1789,7 +1792,7 @@ func open_chest(node: MapNode) -> bool:
 		var row: Array[int] = []
 		row.resize(cr.lower_items)
 		row.fill(f)
-		ChestTemper.put(node, "lower", SearchSession.draw_items(low, items, _depth_of(node), node.danger, _rng_for(node, "chest_lower"), -1, row, node.produce).map(
+		ChestTemper.put(node, "lower", SearchSession.draw_items(low, items, _loot_depth(node), node.danger, _rng_for(node, "chest_lower"), -1, row, node.produce).map(
 			func(id: StringName) -> String: return String(id)))
 	ChestTemper.put(node, "opened", true)
 	_chest_session(node, _chest_search_rules(n, cr.elite_include_treasure if elite else cr.include_treasure), rng, n if f > 0 else 0, f, fixed)
@@ -1845,7 +1848,7 @@ func _chest_search_rules(n: int, treasure: bool) -> SearchRules:
 
 ## 开宝箱的会话：立刻搜一次、给看收获。前 [param floored] 件不低于 [param f]，[param fixed] 是定好必出的
 func _chest_session(node: MapNode, sr: SearchRules, rng: RandomNumberGenerator, floored: int, f: int, fixed: Array[StringName]) -> void:
-	var session := SearchSession.new(node, sr, items, rng, _depth_of(node))
+	var session := SearchSession.new(node, sr, items, rng, _loot_depth(node))
 	var floor_row: Array[int] = []
 	for i in floored:
 		floor_row.append(f)
@@ -1876,7 +1879,7 @@ func open_dig(node: MapNode, only: Array, rng: RandomNumberGenerator) -> SearchS
 	var sr := rules.search.duplicate() as SearchRules
 	sr.max_searches = 1
 	sr.encounter_curve = [0.0] as Array[float]
-	var session := SearchSession.new(node, sr, items, rng, _depth_of(node) if node != null else 0.0)
+	var session := SearchSession.new(node, sr, items, rng, _loot_depth(node) if node != null else 0.0)
 	session.detached = true
 	session.kind = SearchSession.KIND_DIG     # P04：发掘不是普通搜索
 	session.searches_done = 0
@@ -2165,6 +2168,11 @@ func depth_at(node: MapNode) -> float:
 
 func _depth_of(node: MapNode) -> float:
 	return float(_depths.get(node.id, 0.0))
+
+
+## 搜索、宝箱、发掘抽东西用的深度：接着走的第二张图按更深一环算（LINK-01）
+func _loot_depth(node: MapNode) -> float:
+	return _depth_of(node) + link_depth
 
 
 ## P04-5 返修（A3）：搜索时神赐替换那一条随机数的状态，同 [constant SearchSession.RNG_KEY]

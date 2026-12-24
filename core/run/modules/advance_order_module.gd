@@ -4,6 +4,7 @@ class_name AdvanceOrderModule
 extends RunModule
 
 const ID := &"advance_order"
+const DONE := -2     # LINK-01：第一张图订过了
 const PCT := 20
 
 signal updated()
@@ -61,7 +62,7 @@ func why(inst: ItemInstance) -> String:
 ## 普通现货：不是包、金银，不是你刚卖给他的
 func offered(inst: ItemInstance) -> bool:
 	var shop := _shop()
-	return shop != null and from < 0 and inst != null and shop.board.get_item(inst.uid) == inst and shop.is_merchants(inst.uid) \
+	return shop != null and from == -1 and inst != null and shop.board.get_item(inst.uid) == inst and shop.is_merchants(inst.uid) \
 		and not inst.def.is_bag and not inst.def.is_bullion() and not inst.state.has(ShopSession.SOLD_IN_KEY)
 
 
