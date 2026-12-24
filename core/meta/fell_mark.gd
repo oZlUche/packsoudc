@@ -21,12 +21,6 @@ const CARDS := 1
 const AMP := &"fell_mark"
 ## 普通敌人：战斗点上的和搜索时撞见的
 const PLAIN_TYPES: Array[StringName] = [&"battle", &"search"]
-## 各人绑的东西
-const TOKENS := {
-	&"andreus": &"rope_coil", &"astrologer": &"star_astrolabe", &"brutus": &"beast_hide", &"collector": &"cracked_bell",
-	&"gambler": &"bone_dice", &"gardener": &"thorn_seed", &"marcus": &"round_shield", &"mechanist": &"brass_gear",
-	&"merchant": &"wool_cloth", &"scavenger": &"bandage", &"tamer": &"antler",
-}
 ## 打输了才会这样结束
 const FIGHT_ENDS: Array[StringName] = [&"boss_lost", &"fatal_loss"]
 
@@ -249,7 +243,7 @@ static func words(run: RunState) -> Dictionary:
 	if last.is_empty():
 		return out
 	out["fell_line"] = line(last, run.enemies, run.items)
-	var token := run.items.get_def(TOKENS.get(StringName(String(last["char"])), &"bandage")) if run.items != null else null
+	var token := run.items.get_def(RoleRun.by_id(StringName(String(last["char"]))).fell_token()) if run.items != null else null
 	out["fell_token"] = Names.of(token) if token != null else ""
 	var foe := run.enemies.enemy(StringName(String((last.get("fight", {}) as Dictionary).get("enemy", "")))) if run.enemies != null else null
 	out["fell_foe"] = Names.of(foe) if foe != null else ""
