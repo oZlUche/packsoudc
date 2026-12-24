@@ -17,8 +17,8 @@
       "outcomes": [
         {
           "type": "give_random_item",
-          "rarity_floor": 3,
-          "rarity_cap": 3
+          "rarity_cap": 3,
+          "rarity_floor": 3
         },
         {
           "type": "old_map_turn",
