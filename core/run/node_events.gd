@@ -222,7 +222,7 @@ func _proceed(node: MapNode, type: StringName) -> void:
 			_open_search(node)
 		&"rest":
 			last_handled_id = node.id
-			var got := vitality.restore(rules.rest_restore + hooks.run_context().rest_bonus, &"rest") if vitality != null and rules != null else 0     # 136：野地里长大
+			var got := vitality.restore(rules.rest_restore + hooks.run_context().rest_bonus + hooks.rest_extra(node), &"rest") if vitality != null and rules != null else 0     # 136：野地里长大
 			node.content["used_rest"] = true
 			rested.emit(node, got)
 			settle_rest(node)
@@ -461,6 +461,8 @@ func option_params(i: int) -> Dictionary:
 			var inst := (o as LoseItem).preview(ctx)
 			# 303 复测：一件都拿不走时选项是灰的，也别露出占位符
 			out["lose_name"] = TextTemplate.render("{item:%s}" % inst.def.id, {"_items": items}) if inst != null else UiText.t("event.lose_none")
+		if o is MendPlace:
+			out["mend_deal"] = MendedPlaces.deal_text(ctx)
 	if searches_free(def.options[i] as EventOption):
 		out["pass_time_actions"] = 0     # DISH-01：选项上写的就是这次真花的
 	return out

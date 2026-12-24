@@ -572,6 +572,10 @@ func _sync_station() -> void:
 		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
 			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
+		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
+		for id: int in signs:
+			if not tags.has(id):
+				tags[id] = signs[id]
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -581,6 +585,7 @@ func _sync_station() -> void:
 		_view.fields = fields
 		_view.store_labels = tags
 		_sync_merchant()
+	_view.mended = MendedPlaces.look(_run)
 	_sync_rack()
 	_sync_clock_vent()
 	_sync_magus_lamp()
@@ -3247,6 +3252,17 @@ func _refresh_role_actions() -> void:
 		_garden_buttons()
 	if EscapeBag.context(_run) == EscapeBag.MAP and EscapeBag.offered(_run):     # ESCAPE-BAG-01：带够了步数、现在扔有用才露出来
 		_role_button(EscapeBag.tx("key_map"), open_escape_bag, EscapeBag.tx("key_tip")).name = "EscapeBagKey"
+	if MendedPlaces.can_drop_ladder(_run):     # TRACE-01 山径：脚下有下一层上来的路、这一局还没放过才露出来
+		_role_button(UiText.t("mend.ladder_key"), drop_ladder, UiText.t("mend.ladder_tip")).name = "LadderKey"
+
+
+## TRACE-01：放下绳梯，下面那一层又走得到了
+func drop_ladder() -> void:
+	if _map_available() and flow.drop_ladder():
+		_after_move()
+		_sync_station()
+		_refresh_role_actions()
+		say(UiText.t("mend.ladder_done"))
 
 
 #region GARDENER-02 园丁
