@@ -833,7 +833,7 @@ func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = n
 			cands.clear()
 		var weights: Array[float] = []
 		for id in cands:
-			weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth))
+			weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth) * items.favor_of(id))     # SET-01
 		for _n in want:
 			if cands.is_empty():
 				break

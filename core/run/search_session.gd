@@ -239,7 +239,7 @@ func _raise(got: Array[StringName]) -> void:
 			return up.rarity == d.rarity + 1 and (not same_kind or SearchSession.in_kind(up, only_tags)))
 		var weights: Array[float] = []
 		for id in ids:
-			weights.append(SearchSession.weight_mult(items.get_def(id), produce))
+			weights.append(SearchSession.weight_mult(items.get_def(id), produce) * items.favor_of(id))
 		var k := MapRng.pick_index(weights, roll)
 		if k >= 0:
 			got[i] = ids[k]
@@ -514,7 +514,7 @@ static func item_weights(ids: Array[StringName], p_rules: SearchRules, p_items: 
 	var tier_sum := {}
 	for id in ids:
 		var d := p_items.get_def(id)
-		var m := 1.0 if p_flat.has(id) or p_tier.has(id) else weight_mult(d, p_produce)
+		var m := 1.0 if p_flat.has(id) or p_tier.has(id) else weight_mult(d, p_produce) * p_items.favor_of(id)
 		out.append(m)
 		var t := int(p_tier.get(id, d.rarity))
 		tier_sum[t] = float(tier_sum.get(t, 0.0)) + m

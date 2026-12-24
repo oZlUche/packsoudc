@@ -2574,6 +2574,8 @@ func _wire_events() -> void:
 	faith_power.setup(self)
 	_wire_faith_power()
 	board.changed.connect(refresh_encumbrance)     # 129
+	board.changed.connect(_favor_outfits)     # SET-01
+	_favor_outfits()
 	_encumbrance_level = encumbrance_level()
 	refresh_encumbrance()
 
@@ -2626,6 +2628,12 @@ func _wire_faith_power() -> void:
 		for t in option.tags:
 			tags.append(String(t))
 		faith_power.credit(&"event_choice", {"tags": tags}))
+
+
+## SET-01：身上有一套旧行头里的一件，同一套的另外几件更容易出现
+func _favor_outfits() -> void:
+	if items != null:
+		items.set_favored(Outfits.wanted(board))
 
 
 func _placed(inst: ItemInstance) -> void:
