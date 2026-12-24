@@ -99,6 +99,6 @@ static func _test_escape_charge_plan(t: TestCase) -> void:
 	t.eq(ctx.calls[0].at, StatMath.from_float(3.06), '擒纵后首次调用')
 	t.eq(ctx.calls[1].at, StatMath.from_float(6.66), '第二次调用')
 	var base: int = 16 * U
-	var one: int = roundi(float(base) * pow(2.0, (3.6 - 0.6) / 1.4))
+	var one: int = roundi(float(base) * pow(2.0, (3.6 - 0.6) / 1.5))
 	var expected_damage: int = 4 * U + 2 * one
 	t.eq(1000 * U - ctx.sides[1].resources.current(BattleStats.RES_HP), expected_damage, '原定两拍蓄力实伤')
