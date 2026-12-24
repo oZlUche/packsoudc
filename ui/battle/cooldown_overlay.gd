@@ -31,6 +31,11 @@ var water: int = 0:
 	set(v):
 		water = v
 		queue_redraw()
+## MINE-BOSS-03：监工的灯照着哪一块（[LampSweep]）；空 = 没有灯
+var lamp := Rect2i():
+	set(v):
+		lamp = v
+		queue_redraw()
 var now: float = 0.0:
 	set(v):
 		now = v
@@ -48,6 +53,7 @@ func reset(initial: Dictionary) -> void:
 	_flash.clear()
 	steps.clear()
 	water = 0
+	lamp = Rect2i()
 	for uid in initial:
 		var ready_ := float(initial[uid])
 		cycles[int(uid)] = [0.0, ready_, ready_]
@@ -135,6 +141,8 @@ func _draw() -> void:
 	var cell := InventoryView.CELL
 	if water > 0:
 		FoeZone.draw_water(self, view.inventory, 1, water, cell)
+	if lamp.has_area():
+		FoeZone.draw_dark(self, view.inventory, lamp, cell)
 	for uid in _flash:
 		if not flashing(int(uid)):
 			continue

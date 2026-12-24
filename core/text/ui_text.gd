@@ -1413,6 +1413,7 @@ const TEXT := {
 	"tip.habit_cycle": {"zh": "%d 下一轮，伤害依次 %s", "en": "Cycles %d hits for %s damage"},
 	"tip.habit_wear": {"zh": "每命中一次，这一场自己的伤害 −%s，最低 %s", "en": "Each hit lowers its own damage by %s this battle, down to %s"},
 	"tip.habit_hurry": {"zh": "对手的武器每出手一次，这次冷却缩短 %s 秒", "en": "Each time an opposing weapon strikes, this cooldown shortens by %ss"},
+	"tip.adj_early": {"zh": "挨着的%s每场头 %d 秒【急速】+%s%%", "en": "Adjacent %s: for the first %d s, Haste +%s%%"},     # MINE-BOSS-03
 	"tip.adj_push": {"zh": "命中后，挨着的%s下一次出手提前 %s 秒", "en": "On hit, adjacent %s strike %ss sooner"},
 	"fx.cycle_damage": {"zh": "%d 下一轮，依次 %s%%", "en": "cycling %d hits at %s%%"},
 	"fx.delay_foe_weapon": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒", "en": "On hit, delay the foe's soonest weapon by %ss"},
@@ -1712,6 +1713,14 @@ const TEXT := {
 	"trick.tide_up": {"zh": "水涨到第 %d 行", "en": "The water rises to row %d"},
 	"trick.tide_down": {"zh": "水退到第 %d 行", "en": "The water falls to row %d"},
 	"trick.tide_wet": {"zh": "，泡着%s", "en": ", soaking %s"},
+	"trick.lamp": {"zh": "提灯：灯照着你背包的一块，每 %d 秒照画的路挪到下一块，走完从头来。没照到的东西【急速】−%d%%。他每第 %d 镐敲一次灯，灯多停 %d 秒，他多 %d 护甲。他的生命掉到一半，灯变大，从头走，每 %d 秒一挪", "en": "Lamp: his light covers one patch of your bag and moves on every %d s along the drawn path, then starts over. Items it does not touch: −%d%% Haste. Every swing number %d he knocks the lamp: it stays %d s longer and he gains %d Armor. At half health the light grows, starts over and moves every %d s"},     # MINE-BOSS-03
+	"trick.lamp_small": {"zh": "。你的包小，他的生命多 %d%%", "en": ". Your bag is small, so he has %d%% more health"},
+	"trick.lamp_knock": {"zh": "敲了一下灯，灯多停 %d 秒，护甲 +%d", "en": "He knocks the lamp: it stays %d s longer, Armor +%d"},
+	"trick.lamp_at": {"zh": "灯照到第 %d 块", "en": "The light is on patch %d"},
+	"trick.lamp_big": {"zh": "灯变大了，照到第 %d 块", "en": "The light has grown and is on patch %d"},
+	"trick.lamp_lit": {"zh": "，照着%s", "en": ", on %s"},
+	"trick.lamp_bare": {"zh": "，那里没有会动的东西", "en": ", with nothing there to work"},
+	"trick.lamp_stop": {"zh": "%d 秒", "en": "%d s"},
 	"trick.nest": {"zh": "顺手牵羊：你每回复生命，他也回复你实际回上的 %d%%。生命全满时的治疗不算", "en": "Nest robber: whenever you regain health, he regains %d%% of what you actually got back. Healing at full health does not count"},     # ELITE-04
 	"trick.nest_now": {"zh": "。会让他跟着回的：%s", "en": ". These would feed him: %s"},
 	"trick.nest_none": {"zh": "。你包里现在没有恢复生命的东西", "en": ". Nothing in your bag heals you now"},

@@ -35,6 +35,8 @@ var item_power: Dictionary = {}
 var item_calls: Dictionary = {}
 ## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
 var item_push: Dictionary = {}
+## MINE-BOSS-03：uid → 开战头几秒急速加几成（[member CompiledItem.early]）
+var item_early: Dictionary[int, int] = {}
 ## STAGGER-01：uid → 第一次往后挪多少（[member CompiledItem.late]）
 var item_late: Dictionary = {}
 var hurries := false
@@ -174,6 +176,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.stopped_uids[it.source_uid] = true
 		if not it.push.is_empty():
 			rt.item_push[it.source_uid] = it.push
+		if it.early > 0:
+			rt.item_early[it.source_uid] = it.early
 		if it.late > 0:
 			rt.item_late[it.source_uid] = it.late
 		for r in it.rules:

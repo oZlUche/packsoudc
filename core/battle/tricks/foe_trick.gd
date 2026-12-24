@@ -29,6 +29,7 @@ const ALL := {
 	&"hollow_pack": "res://core/battle/tricks/hollow_pack.gd",
 	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D
 	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
+	&"lamp_sweep": "res://core/battle/tricks/lamp_sweep.gd",     # MINE-BOSS-03
 	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
 	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
 	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
@@ -98,6 +99,11 @@ func describe(_spec: CombatantSpec) -> String:
 
 func line(_e: BattleEvent, _item: Callable) -> String:
 	return ""
+
+
+## MINE-BOSS-03：两边都站好、第一轮冷却还没排：改对面的急速要赶在这时
+func opening(_ctx: BattleContext, _owner: CombatantRuntime) -> void:
+	pass
 
 
 ## 下一次自己到点的时刻（-1 = 没有）和到点做什么

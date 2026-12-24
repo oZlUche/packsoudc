@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_b150a"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_3fp1f"]
+
+[sub_resource type="Resource" id="Resource_ihslx"]
+script = ExtResource("1_b150a")
+key = &"open"
+text = "灯照到哪儿，哪儿干活。"
+texts = {
+"en": "Where the light falls, you work."
+}
+
+[sub_resource type="Resource" id="Resource_wenlj"]
+script = ExtResource("1_b150a")
+key = &"status"
+text = "别晃，影子会乱。"
+texts = {
+"en": "Hold still. You blur the shadows."
+}
+
+[sub_resource type="Resource" id="Resource_fkg5s"]
+script = ExtResource("1_b150a")
+key = &"reaction"
+text = "谁准你在井下点火的！"
+texts = {
+"en": "Who let you light a fire down here!"
+}
+
+[sub_resource type="Resource" id="Resource_dn545"]
+script = ExtResource("1_b150a")
+key = &"hp_half"
+text = "灯芯拨大点。"
+texts = {
+"en": "Turn up the wick."
+}
+
+[sub_resource type="Resource" id="Resource_3m5w0"]
+script = ExtResource("1_b150a")
+key = &"hp_low"
+text = "油……还剩多少……"
+texts = {
+"en": "How much oil... is left..."
+}
+
+[sub_resource type="Resource" id="Resource_mo013"]
+script = ExtResource("1_b150a")
+key = &"foe_low"
+text = "你这一班，到点了。"
+texts = {
+"en": "Your shift is over."
+}
+
+[sub_resource type="Resource" id="Resource_ujrjl"]
+script = ExtResource("1_b150a")
+key = &"win"
+text = "记上，少一个人。"
+texts = {
+"en": "Mark it down. One man short."
+}
+
+[sub_resource type="Resource" id="Resource_xc22f"]
+script = ExtResource("1_b150a")
+key = &"lose"
+text = "灯……别让它灭……"
+texts = {
+"en": "The lamp... don't let it go out..."
+}
+
+[resource]
+script = ExtResource("2_3fp1f")
+id = &"lamp_foreman"
+lines = Array[ExtResource("1_b150a")]([SubResource("Resource_ihslx"), SubResource("Resource_wenlj"), SubResource("Resource_fkg5s"), SubResource("Resource_dn545"), SubResource("Resource_3m5w0"), SubResource("Resource_mo013"), SubResource("Resource_ujrjl"), SubResource("Resource_xc22f")])
