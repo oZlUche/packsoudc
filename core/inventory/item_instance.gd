@@ -451,6 +451,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 	if inst.state.has(QUALITY_V_KEY):     # P05-2：新品质版本同理
 		inst.state[QUALITY_V_KEY] = int(inst.state[QUALITY_V_KEY])
 	_normalize_affixes(inst)     # P04：永久词条读不懂的整份拿掉、值还原成整数
+	MovedAffix.normalize(inst)     # SCAV-MOVE-01
 	for k in [ItemValue.FIXED_KEY, ItemValue.ADD_KEY]:     # 价值的整数部分同理（倍率本来就是小数）
 		if inst.state.has(k):
 			inst.state[k] = int(inst.state[k])

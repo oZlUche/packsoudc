@@ -271,6 +271,21 @@
       "max": 0,
       "role_text": "每三次徒步首访普通点自动成座。同类下战追加武器，两同护甲与回血，三异搜索二选一。"
     },
+    "card_scavenger_transfer": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "拆装备时可放弃全部产物，把它的一条普通词条临时移到另一件同类装备上，占空位或盖住一条。每件只留一条，离场复原。"
+    },
+    "card_scavenger_retain": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 3,
+      "after": "card_scavenger_transfer",
+      "role_text": "取词条时有25%、50%或75%概率留下一件纯零件。"
+    },
     "card_scavenger_stall": {
       "kind": "explore",
       "character": "scavenger",

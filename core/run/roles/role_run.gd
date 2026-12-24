@@ -10,6 +10,7 @@ const ALL := {
 	&"brutus": "res://core/run/roles/brutus_run.gd",
 	&"gambler": "res://core/run/roles/gambler_run.gd",
 	&"merchant": "res://core/run/roles/merchant_run.gd",
+	&"scavenger": "res://core/run/roles/scavenger_run.gd",
 }
 
 static var _made: Dictionary = {}

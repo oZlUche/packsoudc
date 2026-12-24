@@ -552,17 +552,6 @@ static func can_salvage(run: RunState, it: ItemInstance) -> bool:
 		and not it.is_locked_by_player() and not run.board.is_locked(it.uid) and not run._merchant_owns(it.uid)
 
 
-## 仅供拆分界面查询。与正常拆分互斥，不计入拆得干净的额外产物。
-static func transfer_options(run: RunState, source: ItemInstance, target: ItemInstance) -> Array[Dictionary]:
-	if rank(run, "transfer") <= 0 or not can_salvage(run, source) or target == null or target == source:
-		return []
-	if run.board.get_item(target.uid) != target or target.is_pinned() or target.is_locked_by_player():
-		return []
-	if run.board.is_locked(target.uid) or run._merchant_owns(target.uid):
-		return []
-	return preload("res://core/run/salvage_transfer.gd").preview(source, target, run.items, SALVAGE[source.def.id], rank(run, "retain"))
-
-
 static func products(run: RunState, it: ItemInstance) -> Array:
 	var result: Array = SALVAGE[it.def.id].duplicate()
 	var rng := RandomNumberGenerator.new()
