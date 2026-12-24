@@ -378,6 +378,8 @@ func _on_run_changed(state: RunState) -> void:
 			line = packs.tip_line(inst)
 		if GardenerSeeds.is_seed(inst):     # GARDENER-02
 			line = GardenerSeeds.tip_line(state, inst)
+		if FungusBag.is_fungus(inst):     # GARDENER-04
+			line = GardenerFungus.tip(state, inst)
 		if line == "" and kits != null:
 			line = kits.tip_line(inst)
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
