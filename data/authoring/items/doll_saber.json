@@ -1,0 +1,51 @@
+{
+  "id": "doll_saber",
+  "display_name": "偶人刀",
+  "display_names": {
+    "en": "Doll Saber"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 4,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "clockwork",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 13,
+      "crit_chance": 20
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 6.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

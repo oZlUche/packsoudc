@@ -1,16 +1,15 @@
 extends RefCounted
 
+const Numbers := preload("res://core/inventory/star_numbers.gd")
+
 var _enabled := false
-var _extra_a := 0
-var _extra_b := 0
+var _extra := {}
 
 
 func _init(hits: Array) -> void:
 	for hit in hits:
 		if hit is Dictionary and hit.get("id", "") == "BAB":
-			var extra: Dictionary = hit.get("extra", {})
-			_extra_a = maxi(0, int(extra.get("A", 0)))
-			_extra_b = maxi(0, int(extra.get("B", 0)))
+			_extra = hit.get("extra", {})
 			_enabled = true
 			break
 
@@ -34,10 +33,10 @@ func after_damage(ctx: BattleContext, owner: CombatantRuntime, packet: DamagePac
 		return 0
 	_enabled = false
 	var missing: int = max_hp - cur_hp
-	var heal_percent: int = StatMath.from_percent(15 + 5 * _extra_b)
+	var heal_percent: int = StatMath.from_percent(Numbers.main("BAB", _extra))
 	var heal_amount: int = StatMath.mul(missing, heal_percent)
 	var healed: int = heal.call(heal_amount) if heal.is_valid() else owner.heal(ctx, heal_amount)
-	if healed > 0 and _extra_a > 0:
-		var armor_amount: int = StatMath.mul(healed, StatMath.from_percent(10 * _extra_a))
-		owner.resources.change(BattleStats.RES_ARMOR, armor_amount, &"star_guard")
+	var armor := Numbers.side("BAB", _extra)
+	if healed > 0 and armor > 0:
+		DamageResolver.expand_resource(owner, BattleStats.RES_ARMOR, StatMath.mul(healed, StatMath.from_percent(armor)), &"star_guard")
 	return healed

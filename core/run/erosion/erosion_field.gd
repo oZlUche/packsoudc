@@ -111,7 +111,7 @@ func on_action(clock: ActionClock, _graph: MapGraph) -> void:
 func settle(node: MapNode, entered: bool = true) -> void:
 	if paused():
 		return
-	if mechanic == null or run == null or not is_eroded(node):
+	if mechanic == null or run == null or not is_eroded(node) or OldMapEvents.shrugs_cloud(run, entered):
 		return
 	var ctx := ErosionContext.new()
 	ctx.run = run

@@ -475,6 +475,10 @@ func _hover(tag: Control, kind: StringName) -> void:
 
 
 func _load_block(run: RunState) -> Dictionary:
+	return run.on_fight_board(_load_words.bind(run))     # TECH-NEW-01：先放地上的不算
+
+
+func _load_words(run: RunState) -> Dictionary:
 	var weight := run.carry_weight()
 	var cap := run.carry_capacity()
 	var main := "%d / %d" % [weight, cap] if cap > 0 else str(weight)

@@ -171,6 +171,11 @@ func _note_last(me: CombatantRuntime, hp_before: int) -> void:
 	me.amps.append(last_amp)
 
 
+## 【硬撑】和星轨上的同一手
+func own_line(id: String) -> int:
+	return 25 if id == "BAB" and harden else 0
+
+
 ## 硬撑：每场第一次被从 40% 以上打到 40% 以下（没死），回复缺的生命的 25%。用整数比，免得取整挪了界线
 func harden_on(ctx: BattleContext, me: CombatantRuntime, hp_before: int, to_hp: int) -> void:
 	var hp := me.resources.current(BattleStats.RES_HP)

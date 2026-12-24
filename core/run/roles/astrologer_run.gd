@@ -4,7 +4,7 @@ class_name AstrologerRun
 extends RoleRun
 
 const Roles := preload("res://core/run/role_rules.gd")
-const StarItems := preload("res://core/inventory/star_items.gd")
+const Armor := preload("res://core/run/star_armor.gd")
 const Visits := preload("res://core/run/star_visits.gd")
 const Guide := preload("res://core/run/star_guide.gd")
 const Rewards := preload("res://core/run/guide_rewards.gd")
@@ -64,28 +64,13 @@ func compile(run: RunState, spec: CombatantSpec) -> void:
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * ratio)
 
 
-## 经尺按包内局部坐标读取首行，每件只记一次。首个匹配占用蓝色名额。
+## 自己星轨仪上的线：石座、负重前行加开战护甲，别的几条进战斗
 static func _chart(run: RunState, spec: CombatantSpec) -> void:
-	var chart := Roles.bag(run, &"star_ruler")
-	if chart == null:
-		return
-	var seen := {}
-	var line := ""
-	for x in 4:
-		var pos := chart.origin + chart.def.shape.transform_point(Vector2i(x, 0), chart.rotation)
-		var uid := run.board.cell_uid(pos)
-		if seen.has(uid) or run.board.bag_of(uid) != chart.uid:
-			continue
-		seen[uid] = true
-		var it := run.board.get_item(uid)
-		var letter := StarItems.letter_of(it.def, it.rotation)
-		line += letter if letter != "" else "-"
-	for borrowed in StarColumns.tail(run, chart.uid).slice(2):     # 借星：线尾多读盘外一件
-		line += borrowed
-	if line.begins_with("BB"):
-		AstrologerBattle.of(spec).stream = (3 + 2 * (line.count("B") - 2)) * StatMath.ONE
-	elif line.begins_with("AA"):
-		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += (8 + 4 * (line.count("A") - 2)) * StatMath.ONE
+	var hits := StarGods.own_hits(run)
+	var armor := Armor.bonus(hits, run.carry_weight(), run.carry_capacity(), 0.0)
+	if armor > 0.0:
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += StatMath.from_float(armor)
+	StarLinesFill.put(run, spec, hits)
 
 
 ## 【辉映】【异彩】：看参战道具带的元素
@@ -135,6 +120,13 @@ func fight_started(run: RunState, me: CombatantSpec, type: StringName) -> void:
 		AstrologerChart.sequence_spend(run, "orion")
 	if role.libra:
 		AstrologerChart.sequence_spend(run, "libra")
+
+
+## 只有真正进入指引目标的核心战才有额外首攻
+func rehearse(run: RunState, me: CombatantSpec, type: StringName, _loss_cost: int) -> void:
+	var guide: Dictionary = run.map.layout_meta.get("star_guide", {})
+	if me.role is AstrologerBattle and not (type == &"core" and int(guide.get("target", -1)) == run.travel.current_id and not guide.get("opening_used", false)):
+		(me.role as AstrologerBattle).guide_strike = 0
 #endregion
 
 

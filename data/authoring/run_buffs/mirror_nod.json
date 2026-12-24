@@ -1,0 +1,31 @@
+{
+  "id": "mirror_nod",
+  "display_name": "慢半拍的人",
+  "display_names": {
+    "en": "The Late Reflection"
+  },
+  "description": "战败以前，生命头一次低于 {on_resource_below_percent}% 时回 {change_resource_amount} 点",
+  "descriptions": {
+    "en": "Before your next defeat, the first time your HP falls below {on_resource_below_percent}%, heal {change_resource_amount}"
+  },
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_resource_below",
+        "percent": 20
+      },
+      "cadence": "@always",
+      "costs": [
+        {
+          "type": "uses"
+        }
+      ],
+      "effects": [
+        {
+          "type": "change_resource",
+          "amount": 30.0
+        }
+      ]
+    }
+  ]
+}
