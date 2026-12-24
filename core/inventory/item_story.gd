@@ -13,7 +13,12 @@ const KEY := "story"
 const FORGE := "forge"
 const MARKET := "market"
 const SHOP := "shop"
-const FROM_RUN: Array[String] = ["search", "loot", SHOP, "craft", "bet"]
+const CHEST := "chest"
+const DIG := "dig"
+const EVENT := "event"
+## 来历记在 [StoryLedger] 自己账上的几种
+const LEDGER: Array[String] = [CHEST, DIG, EVENT]
+const FROM_RUN: Array[String] = ["search", "loot", SHOP, "craft", "bet", CHEST, DIG, EVENT]
 const FROM_CAMP: Array[String] = [FORGE, MARKET]
 
 const DAMAGE := "damage"

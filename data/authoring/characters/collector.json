@@ -19,6 +19,12 @@
     8,
     8
   ],
+  "starting_bags": [
+    "sack",
+    "sack",
+    "bag_small",
+    "bag_small"
+  ],
   "loan_kit": [
     {
       "id": "display_case",

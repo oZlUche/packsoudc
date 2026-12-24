@@ -20,9 +20,14 @@ static func lanes_of(model: String) -> Array:
 	return []
 
 
+## 试着放一件、还没真放上去的（[method read] 的 ghost），它的 uid
+const GHOST := -1
+
+
+## [param ghost] = 假装放上去的一件：棋盘格 → [字母, 是不是看轻重认出来的]（STAR-READ-01）。
 ## 每条线 {text, uids}。拐弯那格有东西时多一项 turn = [uid, 字母]；
 ## 有武器是看轻重才认出来的，多一项 before = 照旧认法读出来的 {text, uids}
-static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dictionary, sealed: Dictionary, recolor: Dictionary = {}) -> Array:
+static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dictionary, sealed: Dictionary, recolor: Dictionary = {}, ghost: Dictionary = {}) -> Array:
 	if grid == null or bag_uid <= 0:
 		return []
 	var lanes := lanes_of(model)
@@ -60,22 +65,31 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 		if out.is_empty() and TURNS.has(model):
 			turn.append(TURNS[model])
 		for local: Vector2i in lane + turn:
-			var uid: int = grid.cell_uid(origin + bag.def.shape.transform_point(local, rot))
-			if uid <= 0 or uid == bag_uid or sealed.has(uid) or line["uids"].has(uid) or before["uids"].has(uid):
+			var at: Vector2i = origin + bag.def.shape.transform_point(local, rot)
+			var uid: int = grid.cell_uid(at)
+			if uid <= 0 and ghost.has(at):
+				uid = GHOST
+			if uid == 0 or uid == bag_uid or sealed.has(uid) or line["uids"].has(uid) or before["uids"].has(uid):
 				continue
-			if grid.bag_of(uid) != bag_uid:
-				continue
-			var item: ItemInstance = grid.get_item(uid)
-			if item == null or item.def == null:
-				continue
-			var letter: String = Items.letter_of(item.def, item.rotation, elements)
-			var old: String = Items.letter_of(item.def, item.rotation, elements, false)
-			if recolor.has(uid) and int(recolor[uid][0]) == out.size():
-				letter = String(recolor[uid][1])
-				old = letter
-			if item.def.id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
-				letter = Matcher.ANY     # UNIQUE-02 空白铭牌
-				old = letter
+			var letter := ""
+			var old := ""
+			if uid == GHOST:
+				letter = String(ghost[at][0])
+				old = "" if ghost[at][1] else letter
+			else:
+				if grid.bag_of(uid) != bag_uid:
+					continue
+				var item: ItemInstance = grid.get_item(uid)
+				if item == null or item.def == null:
+					continue
+				letter = Items.letter_of(item.def, item.rotation, elements)
+				old = Items.letter_of(item.def, item.rotation, elements, false)
+				if recolor.has(uid) and int(recolor[uid][0]) == out.size():
+					letter = String(recolor[uid][1])
+					old = letter
+				if item.def.id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
+					letter = Matcher.ANY     # UNIQUE-02 空白铭牌
+					old = letter
 			if turn.has(local):
 				if not letter.is_empty():
 					line["turn"] = [uid, letter]

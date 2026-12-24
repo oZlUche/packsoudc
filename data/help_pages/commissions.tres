@@ -17,7 +17,7 @@ text = "完成序章后，在基地打开【委托】。符合条件的剧情委
 
 打开【阵营】可查看声望、下一阶段的奖励和已开放的设施，也可以领取赠礼。"
 texts = {
-"en": "After the prologue, open Commissions at base. You automatically accept Story commissions as you qualify for them. Take regular commissions from the Notice Board. Your notices go into your tray.
+"en": "After the prologue, open Commissions at camp. You automatically accept Story commissions as you qualify for them. Take regular commissions from the Notice Board. Your notices go into your tray.
 
 Each card shows your goal and where to go. For deliveries, select Hand in, choose the items and confirm. For other commissions, select Complete once you meet the goal.
 

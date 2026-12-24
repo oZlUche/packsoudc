@@ -186,7 +186,8 @@ static func _begin(t: TestCase, ids: Array) -> Array:
 		var inst := ItemInstance.create(content.items.get_def(id))
 		flow.meta.warehouse.try_add(inst, true)
 		picks.append(inst.uid)
-	var collector := load("res://data/characters/collector.tres") as CharacterDef
+	var collector := (load("res://data/characters/collector.tres") as CharacterDef).duplicate() as CharacterDef
+	collector.starting_bags = [] as Array[StringName]     # 只留展示柜，柜外的地方由各条自己摆
 	var rs := flow.begin(content.chapter, null, 5, picks, collector, [], null, &"", 0, -1, 0)
 	if rs != null and rs.phase == RunState.Phase.PICK_SPAWN:
 		flow.pick_spawn(rs.map.entry_ids[0])

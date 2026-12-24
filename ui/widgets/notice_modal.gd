@@ -49,6 +49,8 @@ static func open(anchor: Control, title: String, body: String, buttons: Array) -
 		m.keys.append(b)
 		row.add_child(b)
 	host.add_child(m)
+	if NoticeLayer.current() != null:
+		NoticeLayer.current().hold_while(m)
 	return m
 
 

@@ -120,8 +120,10 @@ static func frame_boss_screen(t: TestCase, root: Window) -> void:
 	t.eq(screen.frame_kind(), "boss", "BOSS：黑铁")
 	t.eq(screen.frame_pad("boss"), 36.0, "黑铁外框比格子宽 36")
 	t.eq(screen._extras.size(), 1, "一枚纹章")
-	t.check(screen._close_btn == null and screen._minimize_btn.tooltip_text.contains("撤离结算"), "只有最小化钮 = 收起 = 撤离结算（行为不变）")
-	t.check(not screen.escape(), "Esc 不收（090）")
+	t.check(screen._close_btn == null and not screen._minimize_btn.tooltip_text.contains("撤离结算"), "只有最小化钮 = 收起；之后还会问撤不撤离，不写撤离结算（BOSS-STAY-01）")
+	f.run.chapter = f.run.chapter.duplicate()
+	f.run.chapter.hidden_by_unlock = &"any"     # 【构造】教程：收起就直接结算
+	t.check(not screen.escape(), "收起就结算的，Esc 不收（090）")
 	screen.queue_free()
 	Support.cleanup("boardart2")
 
