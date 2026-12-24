@@ -12,7 +12,7 @@
     {
       "label": "「借一双。」（往上走的 {old_socks} 步，不受雷云影响）",
       "labels": {
-        "en": "\"Borrow a pair.\" (Storm clouds don't affect you for your next {old_socks} steps up)"
+        "en": "\"Borrow a pair.\" (Storm clouds can't touch your next {old_socks} steps up)"
       },
       "outcomes": [
         {
@@ -28,7 +28,7 @@
     {
       "label": "「添点柴。」（交出：{lose_name}，体力 +{restore_vitality_amount}，下次再来这里一定还在）",
       "labels": {
-        "en": "\"Feed the stove.\" (Give up: {lose_name}; Vitality +{restore_vitality_amount}; the hut will be here next time)"
+        "en": "\"Feed the stove.\" ({lose_name}; Vitality +{restore_vitality_amount}; hut returns next run)"
       },
       "requires": [
         {

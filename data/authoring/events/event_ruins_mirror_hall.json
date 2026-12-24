@@ -12,7 +12,7 @@
     {
       "label": "「跟着慢的那个走。」（直接到相邻的一个没去过的点）",
       "labels": {
-        "en": "\"Follow the slow one.\" (Go straight to an adjacent point you haven't visited)"
+        "en": "\"Follow the slow one.\" (To an adjacent unvisited point)"
       },
       "outcomes": [
         {
@@ -37,7 +37,7 @@
     {
       "label": "「对他点点头。」（战败以前，生命头一次低于 {old_low}% 时回 {old_heal} 点）",
       "labels": {
-        "en": "\"Nod to him.\" (Before your next defeat, the first time your HP falls below {old_low}%, heal {old_heal})"
+        "en": "\"Nod to him.\" (Once, below {old_low}% HP: heal {old_heal}; lost on defeat)"
       },
       "outcomes": [
         {

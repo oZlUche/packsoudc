@@ -12,7 +12,7 @@
     {
       "label": "「那是哪一层？」（最深一层的「？」点写着是什么）",
       "labels": {
-        "en": "\"Which floor, then?\" (See what every \"?\" point on the deepest level is)"
+        "en": "\"Which floor, then?\" (Reveals \"?\" points on the deepest level)"
       },
       "outcomes": [
         {
@@ -31,7 +31,7 @@
     {
       "label": "「你在写什么？」（下一次战败，体力少扣一点）",
       "labels": {
-        "en": "\"What are you writing?\" (Your next defeat costs one less Vitality)"
+        "en": "\"What are you writing?\" (Next defeat costs one less Vitality)"
       },
       "outcomes": [
         {
@@ -50,7 +50,7 @@
     {
       "label": "关上门（往下一层，倒计时不动）",
       "labels": {
-        "en": "Close the door (Go down one level without using the countdown)"
+        "en": "Close the door (Down one level; no countdown used)"
       },
       "outcomes": [
         {

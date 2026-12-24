@@ -36,7 +36,7 @@
     {
       "label": "「扔绳子过去。」（要带着绳子，不会用掉；多一座能走的冰桥）",
       "labels": {
-        "en": "\"Throw them a rope.\" (Needs a rope, which you keep; adds an ice bridge you can cross)"
+        "en": "\"Throw them a rope.\" (You keep the rope; adds an ice bridge)"
       },
       "requires": [
         {
