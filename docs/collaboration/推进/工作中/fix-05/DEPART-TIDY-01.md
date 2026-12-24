@@ -4,7 +4,7 @@
 - 线程：fix-05（修复验收返修(五)）　会话 session_011mv65cFJFBmfKzLksshiPu
 - 认领时间：2026-12-24 08:18 UTC
 - 分支：`collab/depart-tidy-01-r1`，从最新 main 起，PR 指向 main，由整合线程合并
-- 状态：在做
+- 状态：已交 #3363
 
 ## 做成什么样
 
@@ -40,6 +40,6 @@
 ## 查了什么
 
 - `tests/ui/test_depart_tidy_01.gd`：每样各选一次、各出发一次，带进局里的只有选的那一样，进的图和预览一样；存读后只记得底图；小型、小型区域不列。
-- 受影响的 167 套跑完，只剩 main 上本来就有的一处（`scrap_launcher` 没有英文说明）。`test_hint_02` 原来在第一页找这一条，已改到新位置。没有跑全量。
+- 并入 main 后，受影响的那些套全过。`test_hint_02` 原来在第一页找这一条，已改到新位置。没有跑全量。
 - 静态警告 0。
 - 1280×720 最大字号，中英文各一组截图在 `/mnt/project-files/fix-05/depart-tidy-01/`，截图工具 `tools/depart_tidy_01_shot.gd`。
