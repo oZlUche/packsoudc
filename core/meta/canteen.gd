@@ -535,7 +535,7 @@ func menu_index(p_name: String) -> int:
 
 
 ## 食材仓库加锅里能凑出 [param cells] 里的哪几格（不动东西）：{"ok": [凑得出的格], "gaps": [缺料的格], "items": [和 ok 一一对应的那几件，算效果用],
-## "foods": 凑得出几份食材, "wares": [缺的锅具 id]}。锅具不算进 gaps：缺了照样能煮。玩家锁着的不算
+## "foods": 凑得出几份食材, "wares": [缺的锅具 id]}。锅具不算进 gaps：缺了照样能做。玩家锁着的不算
 func coverage(cells: Array) -> Dictionary:
 	var pool := {}
 	for inst in store.items() + pot.items().filter(func(it: ItemInstance) -> bool: return not Cookware.is_ware(it.def)) + wares:     # 锅里摆着的出发时也能用（[method load_cells] 先把它们倒回仓库再取）

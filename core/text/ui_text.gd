@@ -528,7 +528,7 @@ const TEXT := {
 	"ware.price": {"zh": "%d 金", "en": "%d gold"},
 	"ware.put": {"zh": "摆上", "en": "Place"},
 	"ware.move_tip": {"zh": "拖动换位置，右键收起", "en": "Drag to move, right-click to put away"},
-	"ware.missing": {"zh": "没有%s，按没有它煮", "en": "Cooking without: %s"},
+	"ware.missing": {"zh": "没有%s，按没有它算", "en": "Cooking without: %s"},
 	"ware.why_locked": {"zh": "现在还买不到", "en": "Not for sale yet"},
 	"ware.why_max": {"zh": "已经买够了", "en": "You own enough of these"},
 	"ware.why_poor": {"zh": "金币不够", "en": "Not enough gold"},

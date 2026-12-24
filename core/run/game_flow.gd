@@ -2539,7 +2539,11 @@ func cookware(act: StringName, id: StringName, uid: int = 0) -> String:
 	var c := meta.canteen
 	var funds := meta.funds
 	var keep := c.wares.duplicate()
-	var placed := Canteen.layout_of(c.pot)
+	var spots := {}     # 摆着的锅具 → 原来在哪
+	for it in c.wares:
+		if c.pot.has_item(it.uid):
+			spots[it.uid] = [it.origin, it.rotation, it.placed_seq]
+	var seq := c.pot.place_seq
 	var why := Cookware.WHY_NONE
 	match act:
 		&"buy": why = Cookware.buy(meta, id)
@@ -2547,10 +2551,14 @@ func cookware(act: StringName, id: StringName, uid: int = 0) -> String:
 		&"stow": why = Cookware.stow(c, uid)
 	if why == "" and not save_meta():
 		meta.funds = funds
+		for it in c.wares:
+			if c.pot.has_item(it.uid) and not spots.has(it.uid):
+				c.pot.remove(it.uid)
+			elif spots.has(it.uid) and not c.pot.has_item(it.uid):
+				c.pot.place(it, spots[it.uid][0], spots[it.uid][1])
+				it.placed_seq = spots[it.uid][2]
+		c.pot.place_seq = seq
 		c.wares.assign(keep)
-		var was := c.active
-		c.load_cells(placed)
-		c.active = was
 		meta.changed.emit()
 		return Cookware.WHY_SAVE
 	return why
