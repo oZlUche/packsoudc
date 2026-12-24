@@ -84,6 +84,9 @@ static func run_fight(t: TestCase) -> void:
 		t.eq(_amp(rs, dagger.uid), 8 * n, "%d 级、420 金：封顶 +%d%%" % [n, 8 * n])
 		rs.wallet.spend(271, &"test")
 		t.eq(_amp(rs, dagger.uid), 2 * n, "花到 149 金：+%d%%" % (2 * n))
+	rs.wallet.balance = 420
+	_rank(rs, "weigh", 1)
+	t.check(LevelModule.of(rs).card_text(&"card_merchant_weigh").contains("+16%"), "牌面写再选一级以后是多少")
 	rs.wallet.balance = 49
 	t.eq(_amp(rs, dagger.uid), 0, "不到 50 金：没有")
 	rs.wallet.balance = 420

@@ -23,7 +23,7 @@ const HAUL_CARDS: Array[String] = ["rush", "hug", "fed"]
 const TEXT := {
 	"sample": {"zh": "样品：+%d 金", "en": "Samples: +%d coins"},
 	"keep": {"zh": "留一手：多摆出 %d 件", "en": "Held Back: %d more on the shelf"},
-	"now_weigh": {"zh": "现在 +%d%%。", "en": "Now +%d%%."},
+	"now_weigh": {"zh": "按现在的钱，选了是 +%d%%。", "en": "With your coins now: +%d%% once taken."},
 	"now_sample": {"zh": "本趟已卖过 %d 种。", "en": "Kinds sold this run: %d."},
 	"now_hug": {"zh": "现在挨着承运货的道具：%d 件。", "en": "Items touching a consignment: %d."},
 }
@@ -40,10 +40,15 @@ static func rank(run: RunState, key: String) -> int:
 #region 开战
 ## 【压秤】现在加几成（百分数）
 static func weigh_pct(run: RunState) -> int:
+	return rank(run, "weigh") * weigh_step(run)
+
+
+## 按身上的钱，每一级给几成
+static func weigh_step(run: RunState) -> int:
 	if run.wallet == null:
 		return 0
 	@warning_ignore("integer_division")
-	return rank(run, "weigh") * mini(WEIGH_MAX, run.wallet.balance / WEIGH_COINS)
+	return mini(WEIGH_MAX, run.wallet.balance / WEIGH_COINS)
 
 
 ## 【贴身货】挨着承运货的道具；挨着两件也只算一次，承运货自己不算
@@ -150,7 +155,7 @@ static func _keep(run: RunState, node: MapNode, session: ShopSession) -> void:
 static func now_text(run: RunState, card_id: StringName) -> String:
 	match String(card_id):
 		"card_merchant_weigh":
-			return tx("now_weigh") % weigh_pct(run)
+			return tx("now_weigh") % (weigh_step(run) * (rank(run, "weigh") + 1))
 		"card_merchant_sample":
 			return tx("now_sample") % sold_kinds(run).size()
 		"card_merchant_hug":
