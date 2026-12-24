@@ -674,7 +674,7 @@ func _merchant_actions(uid: int) -> Array:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
 	a.coin = _session.price_if_taken(inst)
-	var out: Array[ItemActions] = [a]
+	var out := [a]
 	if _session.can_hold(uid) or _session.held_uid == uid:     # TECH-TREE-01：换货时留一件
 		out.append(ItemActions.make(&"hold", UiText.t("shop.unhold" if _session.held_uid == uid else "shop.hold"), func(): _session.toggle_hold(uid)))
 	var order := AdvanceOrderModule.of(flow.run) if flow != null else null
