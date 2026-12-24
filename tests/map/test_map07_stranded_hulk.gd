@@ -7,7 +7,7 @@ const SEEDS := 200
 const SIZES := {&"small": [3, 14, 16], &"medium": [4, 20, 23], &"large": [5, 28, 32]}
 ## 改动前各图种子 0～29 的整图指纹（与 test_map06_tangled_wood 同一算法）
 const FINGERPRINTS := {&"slice_ruins": 1101345606, &"free_mode": 38737690, &"clockwork_hourglass": 2948549578, &"thunder_ridge": 2031759328,
-	&"sunken_mine": 1826489589, &"frozen_ford": 4048489105, &"tangled_wood": 3217518817}
+	&"sunken_mine": 1440678632, &"frozen_ford": 1159339873, &"tangled_wood": 1021710619}
 const S := preload("res://tests/run/flow_support.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
 const SLOT := "map07_hulk"

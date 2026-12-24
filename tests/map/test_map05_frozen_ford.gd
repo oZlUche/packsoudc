@@ -8,7 +8,7 @@ const SIZES := {&"small": [5, 1], &"medium": [6, 2], &"large": [8, 3]}
 const RIVER := 3
 ## 改动前各图种子 0～29 的整图指纹（与 test_map04_sunken_mine 同一算法）；矿井那条是本分支改动前算的
 const FINGERPRINTS := {&"slice_ruins": 1101345606, &"free_mode": 38737690, &"clockwork_hourglass": 2948549578, &"thunder_ridge": 2031759328,
-	&"sunken_mine": 1826489589}
+	&"sunken_mine": 1440678632}
 const S := preload("res://tests/run/flow_support.gd")
 const Base := preload("res://tests/run/test_p00_baseline.gd")
 const SLOT := "map05_ford"

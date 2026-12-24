@@ -21,11 +21,11 @@
       ],
       "rules": {
         "type_weights": {
-          "battle": 3,
-          "search": 3,
+          "battle": 3.6,
+          "search": 3.6,
           "event": 2,
           "random": 2,
-          "elite": 1,
+          "elite": 1.44,
           "chest": 1
         },
         "quota": {
@@ -155,5 +155,6 @@
       "elite": 0.08,
       "core": 0.3
     }
-  }
+  },
+  "loot_depth": 0.3
 }

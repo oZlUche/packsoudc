@@ -2544,6 +2544,7 @@ func _wire_events() -> void:
 	events.difficulty_def = difficulty
 	events.link_ring = LinkedTrip.ring(self)     # LINK-01
 	events.link_depth = LinkedTrip.deeper(self)
+	events.map_depth = chapter.loot_depth if chapter != null else 0.0
 	events.enemy_hp_mult = enemy_hp_mult()
 	events.enemy_stamina_mult = enemy_stamina_mult()     # 454
 	events.battle_hp_mult = Night.foe_hp(self)     # NIGHT-01

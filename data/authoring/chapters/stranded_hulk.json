@@ -11,12 +11,12 @@
       "type": "DeckMapConfig",
       "rules": {
         "type_weights": {
-          "battle": 3,
-          "search": 3,
+          "battle": 4.32,
+          "search": 4.32,
           "event": 2,
           "random": 2,
-          "elite": 1,
-          "chest": 1
+          "elite": 1.73,
+          "chest": 1.73
         },
         "quota": {
           "shop": [
@@ -134,5 +134,6 @@
   "spot_share": 0.2,
   "hands_share": 0.2,
   "later_share": 0.3,
-  "step_limit": 34
+  "step_limit": 34,
+  "loot_depth": 0.8
 }

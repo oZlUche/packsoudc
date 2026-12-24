@@ -87,6 +87,8 @@ var enemy_hp_mult := 1.0
 ## LINK-01：第二张图的掉落更深一层 —— 宝箱按环数，搜索和首领按深度；平常的一局都是 0
 var link_ring := 0
 var link_depth := 0.0
+## MAP-EVEN-01：这张图的收获整体深多少（[member ChapterDef.loot_depth]）
+var map_depth := 0.0
 ## NIGHT-01：普通战斗点再乘几
 var battle_hp_mult := 1.0
 ## 454：敌人耐力倍率（[method RunState.enemy_stamina_mult]），写法同上
@@ -2374,7 +2376,7 @@ func _depth_of(node: MapNode) -> float:
 
 ## 搜索、宝箱、发掘抽东西用的深度：接着走的第二张图按更深一环算（LINK-01）
 func _loot_depth(node: MapNode) -> float:
-	return _depth_of(node) + link_depth
+	return _depth_of(node) + link_depth + map_depth
 
 
 ## P04-5 返修（A3）：搜索时神赐替换那一条随机数的状态，同 [constant SearchSession.RNG_KEY]

@@ -127,6 +127,9 @@ const SHARED := &"shared"
 ## LATER-01：这一局有一则普通事件换成撤离时才知道结果的那三则之一的机会（[LaterEvents]）；0 = 不换
 @export var later_share: float = 0.0
 
+## MAP-EVEN-01：这张图的搜索和宝箱按更深多少算（0 最外 ～ 1 最内，加在点自己的深度上）；0 = 照点的深度
+@export var loot_depth: float = 0.0
+
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条
