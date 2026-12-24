@@ -40,5 +40,23 @@
         "thunder_plume": 2
       }
     }
+  ],
+  "alts": [
+    {
+      "id": "frame",
+      "display_name": "驮架",
+      "display_names": {
+        "en": "Pack Rig"
+      },
+      "from_level": 2,
+      "effect": {
+        "type": "tech_run_buff",
+        "buffs": [
+          "tech_hauling_1",
+          "tech_hauling_frame_2",
+          "tech_hauling_frame_3"
+        ]
+      }
+    }
   ]
 }

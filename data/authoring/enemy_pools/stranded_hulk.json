@@ -19,6 +19,30 @@
       ]
     },
     {
+      "enemy": "rope_rat",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "ballast_hand",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "lamp_jelly",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
       "enemy": "miasma_spider",
       "node_types": [
         "elite"

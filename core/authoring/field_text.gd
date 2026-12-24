@@ -108,6 +108,7 @@ const TYPE_LABELS := {
 	"extra_rolls": "额外掉落次数", "rarity_bias": "稀有度偏移", "category_bias": "类别偏移", "drop_owned_chance": "掉身上有的概率",
 	"vitality_max_bonus": "体力上限加成", "god_card": "神的牌（数）", "keep_on_death": "战败保住钱", "extra_searches": "额外搜索次数", "shop_price_mult": "商店价格倍率", "shop_refresh": "商店换货",
 	"luck_bonus": "幸运加成", "scout_range": "侦察范围", "stealth": "潜行", "flee_bonus": "逃跑加成", "free_losses": "免扣体力次数", "loss_discount": "败仗少扣体力", "stat_bonus": "属性加成", "carry_capacity_bonus": "负重上限加成", "damage_amp": "独立伤害加成",
+	"shop_first_discount": "商店首件折扣", "keep_small": "战败保小钱",
 	"passive": "被动", "assault": "突击", "evade": "躲避",
 	# 136：角色的套装
 	"slip": "脱身", "second_wind": "咬牙", "travel_discount": "熟门熟路（免费步）", "rest_bonus": "休息多回体力", "erosion_resist": "侵蚀少扣体力",
@@ -127,6 +128,7 @@ const TYPE_LABELS := {
 	"faith_active": "激活了信仰", "rest_part_unused": "休息点这一份没用过", "ammo_to_refill": "包里有没满的箭", "refill_ammo": "削箭补回一部分", "open_altar": "打开神坛", "open_forge": "打开铸炉", "forge_unused": "铸炉没用过", "next_event_random": "随机接一个事件", "revisit_later": "先回地图（回来再弹）", "jimie_ready": "寂灭的献祭备齐了", "jimie_sacrifice": "献祭换寂灭", "jimie_ascend": "结算回基地", "vitality_not_full": "体力没满", "recipe_ready": "凑得齐配方原料", "recipe": "局内配方", "give_pool_item": "从奖励池给", "takeable": "只算拿得走的", "family": "赐福版也算", "reward_key": "按哪份奖励定价", "reward_price_mult": "定价倍率", "deep_mult": "最深处倍率", "hard_mult": "每档难度倍率", "min_depth": "最浅深度", "level_rarity_gain": "每档难度偏高稀有度", "level_depth_relax": "每档难度放宽最浅深度", "event_max_per_map": "每张图最多几处", "chapter_events": "本章另加的事件", "low_hp_empower": "低血增伤", "prime_next_hit": "下一下加伤", "hasten_item": "下一次出手提前", "gain_armor": "获得护甲", "fire_enchant": "火焰附魔", "shelf_ready": "公灶有留着的饭", "shelf_eat": "吃公灶留的饭", "rescue_ready": "有封好的口粮能给伤员", "rescue_give": "把口粮给伤员换路",
 	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下",     # WEAPON-01
 	"time_left": "倒计时够花",
+	"change_reputation": "一方的声望加减（一局各一次）", "event_factions": "这一方到了营地才有的事件",     # EVENT-MORE-02
 	"stat_mod": "属性修饰（信仰级）", "enchant_weapons": "武器火焰附魔", "food_armor": "按食物给护甲", "food_double": "食物效果翻倍",
 	"altar_sacrifice_hp": "神坛：献祭生命上限", "altar_pray_fire": "神坛：祈祷火焰", "altar_food_vitality": "献祭食物回体力", "altar_train_board": "神坛：锻炼（棋盘 +1 行）",
 	"altar_reshape_node": "神坛：改造此点", "smite": "秒杀（耗体力）", "extra_drop_by_node": "按点类型必掉额外一件", "gift_on_enter": "踩上点给对应道具", "overtime_regen": "加时阶段回春", "on_axis_at_least": "标准轴到 N 层时", "shift_axis": "改标准轴层数", "axis_boost": "开战带几层标准轴", "undying": "血归零后坚持几秒", "altar_bless": "神坛：祈求赐福", "bless_item": "赐福一件", "mechanic": "战斗机制真发生了几次", "skill_momentum": "技巧：巧劲", "hunt_dismantle": "狩猎：拆解", "earth_heaven": "大地：天地", "brute_rage": "蛮神：怒气", "sun_cycle": "日神：烈日", "nature_regrowth": "自然：生息", "nature_cycle": "自然：枯萎与新生",
@@ -135,12 +137,13 @@ const TYPE_LABELS := {
 	"nothing": "没事", "kill": "击杀", "vanish": "消失", "retreat": "撤退", "expel_and_guard": "驱逐并守卫", "expel": "驱逐（退回上一步）", "random": "按权重随机", "fixed": "固定一档",
 	"damage_item": "损坏道具", "item_layer": "道具侵蚀层数", "drain_money": "掉钱",
 	"warehouse_pages": "仓库加页",     # 110 / 163：局外科技的效果
-	"level_rerolls": "升级选牌可重选次数", "level_removals": "升级选牌可禁用次数", "prayers_left": "神坛还能祷告", "altar_pray": "神坛祷告", "gain_xp": "给经验值",     # 372
+	"level_rerolls": "升级选牌可重选次数", "level_removals": "升级选牌可禁用次数", "level_defers": "升级选牌可暂缓次数", "haul_frame": "驮架", "prayers_left": "神坛还能祷告", "altar_pray": "神坛祷告", "gain_xp": "给经验值",     # 372
 	"belt_slots_bonus": "腰带扩格", "smoke_escape": "烟雾：这一场不打", "mend_vitality": "回体力（随身）", "earth_walk": "穿行（随身）", "earth_camp": "扎营（随身）",     # 147
 	"starting_belt": "开局发随身技能", "tech_belt_grant": "开局发随身技能（科技）", "grant_belt": "给随身技能",     # 160 补一
 	"tech_run_buff": "每级给一条局外 buff", "tech_safe_size": "托付格子扩格",     # 118
 	"tech_board_size": "角色背包扩格",     # 432
-	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板",     # TECH-FOLD-01 / TECH-TUNE-01
+	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板", "tech_run_mode": "这一局的探索规则",     # TECH-FOLD-01 / TECH-TUNE-01
+	"tech_rule": "规则写在代码里，说明照级数取",     # TECH-LAB-01
 	"tech_facility": "基地铺子（集市 / 铁匠铺）",     # 251
 	"tech_recipes": "解锁铁匠铺配方",     # 252
 }
@@ -161,7 +164,8 @@ const ENUM_LABELS := {
 	"blade": "刀剑", "hammer": "斧锤", "bow": "弓", "staff": "法杖", "shield": "盾", "armor": "护甲", "trinket": "饰物", "output_count": "一次出几件（只给冶炼）",     # 251 补充一：铁匠铺配方的大类
 	# 468：独立道具编辑器里还显示成英文字段名的
 	"bag_wear_free": "里面晶石不耗耐久", "bag_value_mult": "包内卖价倍率", "bag_weight_mult": "包内负重倍率", "bag_new_place_every": "每第几次到新地方免一步", "bag_exhibit": "展示柜（里面的东西停用）",
-	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数",
+	"eat_trait": "器官特性", "eat_steps": "吃下后持续步数", "eat_axes": "吃下后带的轴层数", "eat_road": "饱腹期间的走图效果", "learned_at": "从哪一章撤离学会",
+	"rest_vitality": "第一次休息多回体力", "free_search": "免时间的搜索次数", "carry_pct": "负重百分比", "scout": "看得见的距离", "chill_calm": "头几步寒意不涨", "root_calm": "头几步根须不长",
 	"wild": "魔兽持有时的战斗", "wild_applies": "魔兽持有时打中后施加", "enchant": "预置附魔",
 	"grant_need": "增益格要凑成一对（same_tempo 间隔相近 / same_name 同名）", "weapons_only": "只作用于武器", "weapon_auras": "给自己武器的加成",
 	"free_when_loaded": "装着东西时不付消耗", "grant_filter_all": "只给（全要带上的标签）", "grant_limit": "最多给几件（0 = 不限，按增益格先后挑）", "load_cells": "装载格", "load_filter": "能装上来的",
@@ -179,7 +183,7 @@ const CLASS_LABELS := {
 	"ChapterDef": "章节", "CharacterDef": "角色", "EnemyDef": "敌人", "DifficultyDef": "难度", "HunterDef": "猎手", "HunterLossOption": "战败结果档", "FaithDef": "信仰", "RecipeDef": "配方",
 	"AchievementDef": "成就", "TagDef": "标签", "DamageTypeDef": "伤害类型", "LoadoutDef": "开局装备", "NodeRules": "节点规则", "DropRule": "掉落规则", "EconomyRules": "经济规则", "MetaRules": "局外规则",
 	"SearchRules": "搜索规则", "ItemSetDef": "套装", "SetTier": "套装档位", "RunBuffDef": "局外 / 地图增益", "EnemyPool": "敌人池", "StrengthRule": "档位规则",
-	"TechDef": "局外科技", "TechTier": "科技一级", "TechEffect": "科技效果",
+	"TechDef": "局外科技", "TechTier": "科技一级", "TechAlt": "另一种选法", "TechEffect": "科技效果",
 	"BuffAxis": "带标准轴",     # 152
 	"BeltUse": "随身用法", "BeltEffect": "随身效果", "WearProfile": "耐久", "GrowthProfile": "生长", "GrowthStage": "生长的一阶", "GrowthBonus": "额外效果",     # 147 / 148 / 207
 	"ChestRules": "宝箱规则", "ChestSkinDef": "宝箱皮肤",     # 154

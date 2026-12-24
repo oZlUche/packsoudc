@@ -127,6 +127,10 @@ static func _with_guardian_reserve(run: RunState, n: MapNode, content: Dictionar
 		return content
 	if gear == null or gear.level != 0:
 		return content
+	var variant := FoeVariant.roll(run, content)     # FOE-VARIANT-01：同一场最多一种变体
+	if variant != &"":
+		content[FoeVariant.KEY] = String(variant)
+		return content
 	var spec: CombatantSpec = EnemyKit.spec_of(content, run.enemies, run.pool, run.items, true)
 	if spec == null:
 		run.guardian_reserve_reason = "compile_failed"

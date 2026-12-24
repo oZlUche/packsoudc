@@ -100,8 +100,12 @@ func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: 
 
 ## buff 给的额外次数（[RunContext.extra_searches]），开会话时由 NodeEvents 设
 var extra_searches: int = 0
+## WEATHER-01 下雨：这一次翻到带这些标签的，头一件多得一份（空 = 没这回事）
+var echo_tags: Array[StringName] = []
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
+## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
+var water_searches: int = 0
 
 
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
@@ -111,7 +115,8 @@ func max_total() -> int:
 		base = int(node.content["search_max"])
 	if fewer_searches > 0:
 		base = maxi(mini(base, 1), base - fewer_searches)
-	return base + maxi(0, extra_searches)
+	var total := base + maxi(0, extra_searches)
+	return total + water_searches if water_searches >= 0 else maxi(mini(total, 1), total + water_searches)
 
 
 ## 至少得搜几次才能走（节点内容 `search_min`，083）；0 = 随时可以走
@@ -155,6 +160,8 @@ func search() -> Dictionary:
 		got = drawn["got"]
 		normal_drew = bool(drawn["drew"])
 		var crng: RandomNumberGenerator = drawn["crng"]
+		if normal_drew:
+			_echo(got)
 		if not detached:
 			keep_tip(got)
 		found.append_array(got)
@@ -245,12 +252,27 @@ func search() -> Dictionary:
 	return result
 
 
+## WEATHER-01 下雨：[param got] 里头一件对得上标签的再添一份。不掷随机数
+func _echo(got: Array[StringName]) -> void:
+	for id in got:
+		var d := items.get_def(id)
+		if d != null and not d.is_unique() and echo_tags.any(func(t: StringName) -> bool: return d.tags.has(t)):
+			got.append(id)
+			return
+
+
 ## 第 [param k] 次搜（没遇敌）翻到哪几件：{got, drew（是不是照规则抽的）, crng（魔晶石那一条随机数，剧本给的 = null）}。
 ## 只往下走会话自己的随机数，不碰节点和收获箱；真搜（[method search]）与打听（[method peek]）同一套
 func _draw_ids(k: int) -> Dictionary:
 	var got := _scripted_finds(k)
 	if not got.is_empty():
 		return {"got": got, "drew": false, "crng": null}
+	if not detached and kind == KIND_SEARCH:     # TECH-TREE-02：定搜挑好的那一份，不走主随机数
+		got = LookTwo.take(node, items)
+		if not got.is_empty():
+			var look_rng := RandomNumberGenerator.new()
+			look_rng.seed = hash([node.content_seed, "look_crystal"])
+			return {"got": got, "drew": true, "crng": look_rng}
 	# P04：选了材料类的这一次（资源点）不放行，回落到普通候选时也不出（Codex 复验 1）
 	var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 	var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
@@ -289,6 +311,21 @@ func peek() -> Array[StringName]:
 		got.assign(_draw_ids(searches_done)["got"])
 		return got
 	return [] as Array[StringName]
+
+
+## TECH-TREE-02 定搜：照这个点的规则抽一份，不出独一的。只给节点副本上的临时会话用
+func draw_look() -> Array[StringName]:
+	var got: Array[StringName] = []
+	for _i in 20:
+		got.assign(_draw_ids(searches_done)["got"])
+		if not got.any(_is_unique):
+			return got
+	got.assign(got.filter(func(id: StringName) -> bool: return not _is_unique(id)))
+	return got
+
+
+func _is_unique(id: StringName) -> bool:
+	return items.get_def(id).is_unique()
 
 
 ## 打听过的那一件必须真的在：抽到的里没有（中途加了牌、换了随机数的走法），就放回它原来的那一位。只管头一次翻到东西的搜索

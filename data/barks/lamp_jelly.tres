@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_qf2cr"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_6jchc"]
+
+[sub_resource type="Resource" id="Resource_upqey"]
+script = ExtResource("1_qf2cr")
+key = &"open"
+text = "（灯亮了）"
+texts = {
+"en": "(it lights up)"
+}
+
+[sub_resource type="Resource" id="Resource_6mfei"]
+script = ExtResource("1_qf2cr")
+key = &"reaction"
+text = "（灯闪了一下）"
+texts = {
+"en": "(it flickers)"
+}
+
+[sub_resource type="Resource" id="Resource_pmvme"]
+script = ExtResource("1_qf2cr")
+key = &"hp_half"
+text = "（灯暗了些）"
+texts = {
+"en": "(it dims)"
+}
+
+[sub_resource type="Resource" id="Resource_k6jdd"]
+script = ExtResource("1_qf2cr")
+key = &"hp_low"
+text = "（只剩一点光）"
+texts = {
+"en": "(barely a glow)"
+}
+
+[sub_resource type="Resource" id="Resource_7v6og"]
+script = ExtResource("1_qf2cr")
+key = &"win"
+text = "（灯又亮了）"
+texts = {
+"en": "(it glows again)"
+}
+
+[sub_resource type="Resource" id="Resource_la50k"]
+script = ExtResource("1_qf2cr")
+key = &"lose"
+text = "（灯灭了）"
+texts = {
+"en": "(it goes dark)"
+}
+
+[resource]
+script = ExtResource("2_6jchc")
+id = &"lamp_jelly"
+lines = Array[ExtResource("1_qf2cr")]([SubResource("Resource_upqey"), SubResource("Resource_6mfei"), SubResource("Resource_pmvme"), SubResource("Resource_k6jdd"), SubResource("Resource_7v6og"), SubResource("Resource_la50k")])

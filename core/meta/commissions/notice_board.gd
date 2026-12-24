@@ -72,7 +72,7 @@ static func def_of(id: String, note: Dictionary) -> CommissionDef:
 	st.params = (note.get("params", {}) as Dictionary).duplicate(true) if note.get("params", null) is Dictionary else {}
 	st.where = (Commissions.GOALS.get(st.goal, [CommissionStage.FIELD]) as Array)[0]
 	st.text = Names.pick(note.get("texts", {}) if note.get("texts", null) is Dictionary else {}, String(note.get("text", ""))).replace("{n}", str(st.count))
-	st.text += _gate_text(st.params)
+	st.text += _gate_text(st.params) + JointNotes.tried_text(st.params)
 	d.stages = [st] as Array[CommissionStage]
 	return d
 
@@ -107,7 +107,7 @@ static func _ensure_pins(book: CommissionBook) -> void:
 
 
 ## 第一次有一方开放：贴满 [constant FIRST_FILL] 张。返回贴了几张
-static func first_fill(meta: MetaState) -> int:
+static func first_fill(meta: MetaState, items: ItemDatabase = null) -> int:
 	var book := meta.commissions
 	if book.board_init or open_factions(book).is_empty():
 		return 0
@@ -118,11 +118,13 @@ static func first_fill(meta: MetaState) -> int:
 	for _i in FIRST_FILL:
 		if _post(book, rng, null, max_open_a(meta)):
 			n += 1
-	return n + _floor_each(book, rng, max_open_a(meta))
+	n += _floor_each(book, rng, max_open_a(meta))
+	SecondNotes.offer(meta, 0, items)     # NOTE-02
+	return n
 
 
 ## 一局结算后：扣时限、撤下到期的、补位、保底。返回 {"expired": 撤下几张, "posted": 补了几张}
-static func refresh(meta: MetaState) -> Dictionary:
+static func refresh(meta: MetaState, items: ItemDatabase = null) -> Dictionary:
 	var out := {"expired": 0, "posted": 0}
 	var book := meta.commissions
 	var since := book.note_seq
@@ -131,7 +133,7 @@ static func refresh(meta: MetaState) -> Dictionary:
 		if done_run >= 0 and done_run < meta.runs:
 			discard(book, StringName(String(nid)))
 	if not book.board_init:
-		out["posted"] = first_fill(meta)
+		out["posted"] = first_fill(meta, items)
 		return out
 	_ensure_pins(book)
 	for i in book.pins.size():
@@ -152,6 +154,7 @@ static func refresh(meta: MetaState) -> Dictionary:
 	while posted(book).size() < FLOOR and book.pins.has("") and _post(book, rng, null, open_a):
 		out["posted"] = int(out["posted"]) + 1
 	out["posted"] = int(out["posted"]) + _floor_each(book, rng, open_a)
+	SecondNotes.offer(meta, since, items)     # NOTE-02：这一轮的左列新条，有机会换成右列那条
 	JointNotes.offer(meta, since)     # JOINT-01：有机会把没接的换一张
 	return out
 

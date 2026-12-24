@@ -98,6 +98,9 @@ func watch() -> Array[Signal]:
 	var spec := SpecialtyModule.of(run)     # FACTION-01
 	if spec != null:
 		out.append(spec.updated)
+	var modes := TechModeModule.of(run)     # TECH-TREE-02
+	if modes != null:
+		out.append(modes.updated)
 	var joint := JointModule.of(run)     # JOINT-02
 	if joint != null:
 		out.append(joint.updated)
@@ -119,6 +122,17 @@ func status_rows() -> Array[Dictionary]:
 			out.append({"name": UiText.t("spec.hint_name") % SpecialtyRoute.name_of(h),
 				"side": UiText.t("spec.hint_side") % [SpecialtyBearing.text(screen, h), int(h["steps"])], "def": null})
 		out.append_array(spec.rows())
+	var notes := _comm_mod()
+	if notes != null:
+		for w in notes.ways():     # NOTE-02：返程路标
+			out.append({"name": UiText.t("commission.way"), "side": way_text(screen, w), "def": null})
+	var modes := TechModeModule.of(run)     # TECH-TREE-02：余粮、听风
+	if modes != null:
+		if run.vitality.cover > 0:
+			out.append({"name": UiText.t("mode.ration"), "side": UiText.t("mode.ration_side") % run.vitality.cover, "def": null})
+		var heard := modes.heard_nearest()
+		if not heard.is_empty():
+			out.append({"name": UiText.t("mode.listen"), "side": _heard_side(heard), "def": null})
 	var joint := JointModule.of(run)     # JOINT-02：联合服务用没用、留着的饭
 	if joint != null:
 		out.append_array(joint.rows())
@@ -147,6 +161,25 @@ func status_rows() -> Array[Dictionary]:
 		if gm.remedy:
 			out.append({"name": UiText.t("garden.remedy"), "side": "", "def": UiText.t("garden.remedy") + "\n" + UiText.t("garden.herb_heal")})
 	return out
+
+
+## NOTE-02：指定的撤离点在哪边、几步；走不到了照写
+static func way_text(p_screen: Object, w: Dictionary) -> String:
+	if int(w["steps"]) < 0:
+		return UiText.t("commission.way_gone")
+	if int(w["steps"]) == 0:
+		return UiText.t("commission.way_here" if w["rested"] else "commission.way_no_rest")
+	return UiText.t("spec.hint_side") % [SpecialtyBearing.text(p_screen, w), int(w["steps"])]
+
+
+## 听风那一行右边：「东北，近了」
+func _heard_side(heard: Dictionary) -> String:
+	var where := SpecialtyBearing.text(screen, heard) if int(heard["from"]) != int(heard["to"]) else UiText.t("mode.here")
+	var trend := int(heard["trend"])
+	if trend == 0:
+		return where
+	var moved := UiText.t("mode.near" if trend < 0 else "mode.far")
+	return moved if where == "" else UiText.t("mode.join") % [where, moved]
 
 
 ## 科技给的局外 buff（id 按 [constant TechsTable.BUFF_PREFIX] 起头，见 [method TechsTable.generate]）

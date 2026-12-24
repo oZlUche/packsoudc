@@ -12,6 +12,8 @@ const W178 := preload("res://tests/ui/test_base_warehouse_178.gd")
 const Bare := preload("res://tests/ui/test_no_bare_text_226.gd")
 const SLOT := "joint_01"
 const SIDES := ["legion", "cartographers", "greylamp", "growers", "society", "pantheon"]
+## JOINT-01 的五张（猎盟、使团的七张在 test_joint_note_03）
+const FIVE: Array[String] = ["road_width", "test_colors", "split_lamp", "season_soup", "lit_way_home"]
 
 
 ## 六方都开着、声望都是 [param rep] 的局外
@@ -127,7 +129,7 @@ static func run_table(t: TestCase) -> void:
 
 static func run_each(t: TestCase) -> void:
 	t.begin("JOINT-01 · 五张各走一遍：接下 → 少做一样不成 → 战败不记 → 做齐撤离 → 【完成】；两方各 +2、只加一次")
-	for id: String in JointNotes.ROWS:
+	for id: String in FIVE:
 		var f := _camp(id)
 		var book := f.meta.commissions
 		var sides: Array = JointNotes.ROWS[id]["factions"]
@@ -211,7 +213,8 @@ static func run_board(t: TestCase) -> void:
 	print("JOINT-01 贴出 %d / %d = %.3f %s" % [hits, chances, share, by])
 	t.check(share > 0.16 and share < 0.24, "贴出的占比 %.3f" % share)
 	for id: String in by:
-		t.check(int(by[id]) > 0, "%s 会来（%d）" % [id, by[id]])
+		if FIVE.has(id):
+			t.check(int(by[id]) > 0, "%s 会来（%d）" % [id, by[id]])
 
 
 static func run_gate(t: TestCase) -> void:
@@ -231,9 +234,9 @@ static func run_gate(t: TestCase) -> void:
 			same = same and _joints(one.commissions).is_empty()
 	t.check(same, "没到 50：栏上一个字不变")
 	var m := _meta(1, 50)
-	t.eq(JointNotes.eligible(m).size(), 5, "都到 50：五张都能抽")
+	t.eq(JointNotes.eligible(m), FIVE + (["same_make"] as Array[String]), "都到 50：五张都能抽，试阵台开了再加一张")
 	m.commissions.rep["greylamp"] = 49
-	t.eq(JointNotes.eligible(m), ["road_width", "test_colors"] as Array[String], "灰灯差一点：带灰灯的三张不抽")
+	t.eq(JointNotes.eligible(m), ["road_width", "test_colors", "same_make"] as Array[String], "灰灯差一点：带灰灯的三张不抽")
 	m.commissions.rep["greylamp"] = 50
 	m.commissions.notes["note_77"] = JointNotes.note_of("season_soup")
 	t.check(not JointNotes.eligible(m).has("season_soup"), "栏上有了：不再抽同一张")

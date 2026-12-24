@@ -1,19 +1,51 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_safe_size.gd" id="1_lq3wv"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_5f0ld"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_tmqee"]
-
-[sub_resource type="Resource" id="Resource_lrb05"]
-script = ExtResource("1_lq3wv")
-rows = 1
-
-[sub_resource type="Resource" id="Resource_hvujc"]
-script = ExtResource("3_tmqee")
-funds = 300
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_5f0ld"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_safe_size.gd" id="2_tmqee"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_lrb05"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_hvujc"]
 
 [sub_resource type="Resource" id="Resource_0tawc"]
-script = ExtResource("3_tmqee")
+script = ExtResource("2_tmqee")
+cols = 3
+rows = 1
+flat = true
+
+[sub_resource type="Resource" id="Resource_wm8oj"]
+script = ExtResource("1_5f0ld")
+id = &"wide"
+display_name = "长件·横"
+display_names = {
+"en": "Long, wide"
+}
+from_level = 2
+effect = SubResource("Resource_0tawc")
+
+[sub_resource type="Resource" id="Resource_naifp"]
+script = ExtResource("2_tmqee")
+rows = 3
+flat = true
+
+[sub_resource type="Resource" id="Resource_tmlsy"]
+script = ExtResource("1_5f0ld")
+id = &"tall"
+display_name = "长件·竖"
+display_names = {
+"en": "Long, tall"
+}
+from_level = 2
+effect = SubResource("Resource_naifp")
+
+[sub_resource type="Resource" id="Resource_uqcae"]
+script = ExtResource("2_tmqee")
+rows = 1
+
+[sub_resource type="Resource" id="Resource_hm3bo"]
+script = ExtResource("4_hvujc")
+funds = 300
+
+[sub_resource type="Resource" id="Resource_1yjj7"]
+script = ExtResource("4_hvujc")
 funds = 600
 items = {
 "nail_keg": 1,
@@ -22,7 +54,7 @@ items = {
 }
 
 [resource]
-script = ExtResource("2_5f0ld")
+script = ExtResource("3_lrb05")
 id = &"safe_box"
 display_name = "接应队的背囊"
 display_names = {
@@ -33,5 +65,6 @@ description = "接应队能多带些东西了。每级为托付区增加一行�
 descriptions = {
 "en": "The rescue team can carry more. Each level adds one row and one column to the Entrust grid."
 }
-effect = SubResource("Resource_lrb05")
-tiers = Array[ExtResource("3_tmqee")]([SubResource("Resource_hvujc"), SubResource("Resource_0tawc")])
+effect = SubResource("Resource_uqcae")
+tiers = Array[ExtResource("4_hvujc")]([SubResource("Resource_hm3bo"), SubResource("Resource_1yjj7")])
+alts = Array[ExtResource("1_5f0ld")]([SubResource("Resource_wm8oj"), SubResource("Resource_tmlsy")])

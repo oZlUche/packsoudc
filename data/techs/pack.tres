@@ -1,27 +1,42 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="1_34u5n"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_slg58"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_l4xpf"]
-
-[sub_resource type="Resource" id="Resource_3wda7"]
-script = ExtResource("1_34u5n")
-buffs = Array[StringName]([&"tech_pack_1", &"tech_pack_2", &"tech_pack_3"])
-
-[sub_resource type="Resource" id="Resource_al8cp"]
-script = ExtResource("3_l4xpf")
-insight = 1
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_slg58"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="2_l4xpf"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_3wda7"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_al8cp"]
 
 [sub_resource type="Resource" id="Resource_vsc1q"]
-script = ExtResource("3_l4xpf")
-insight = 2
+script = ExtResource("2_l4xpf")
+buffs = Array[StringName]([&"tech_pack_1", &"tech_pack_small_2", &"tech_pack_small_3"])
 
 [sub_resource type="Resource" id="Resource_shidj"]
-script = ExtResource("3_l4xpf")
+script = ExtResource("1_slg58")
+id = &"small"
+display_name = "保小钱"
+display_names = {
+"en": "Small Change"
+}
+from_level = 2
+effect = SubResource("Resource_vsc1q")
+
+[sub_resource type="Resource" id="Resource_obavh"]
+script = ExtResource("2_l4xpf")
+buffs = Array[StringName]([&"tech_pack_1", &"tech_pack_2", &"tech_pack_3"])
+
+[sub_resource type="Resource" id="Resource_bwn11"]
+script = ExtResource("4_al8cp")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_20tr5"]
+script = ExtResource("4_al8cp")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_ijlnk"]
+script = ExtResource("4_al8cp")
 insight = 3
 
 [resource]
-script = ExtResource("2_slg58")
+script = ExtResource("3_3wda7")
 id = &"pack"
 display_name = "行囊"
 display_names = {
@@ -33,5 +48,6 @@ descriptions = {
 "en": "Keep a share of your remaining coins on defeat. Each level saves a larger share."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_3wda7")
-tiers = Array[ExtResource("3_l4xpf")]([SubResource("Resource_al8cp"), SubResource("Resource_vsc1q"), SubResource("Resource_shidj")])
+effect = SubResource("Resource_obavh")
+tiers = Array[ExtResource("4_al8cp")]([SubResource("Resource_bwn11"), SubResource("Resource_20tr5"), SubResource("Resource_ijlnk")])
+alts = Array[ExtResource("1_slg58")]([SubResource("Resource_shidj")])

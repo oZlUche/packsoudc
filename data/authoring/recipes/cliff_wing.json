@@ -1,0 +1,18 @@
+{
+  "id": "cliff_wing",
+  "display_name": "崖风翅",
+  "display_names": {
+    "en": "Cliffwind Wing"
+  },
+  "inputs": [
+    "fowl_wing",
+    "fowl_wing"
+  ],
+  "output": "cliff_wing",
+  "adjacent": true,
+  "learned_at": "thunder_ridge",
+  "note": "把一件禽翅拖到另一件上。",
+  "notes": {
+    "en": "Drag one Fowl Wing onto another."
+  }
+}
