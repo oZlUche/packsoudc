@@ -541,7 +541,7 @@ func _foe_chest(b: Button, opt: EventOption) -> void:
 	b.icon = EventImage.load_texture(ChestLook.load_skin(flow.run.events.chest_skin).closed_for(rarity))
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	b.expand_icon = true
-	b.add_theme_constant_override("icon_max_width", FOE_CHEST_W)
+	UiTheme.icon_width(b, FOE_CHEST_W)
 
 
 ## HUNTER-02：追上来的是本地猎手时那一段敌情（不是 / 不是猎手这一屏 = 空）
