@@ -117,12 +117,15 @@ static func borrowed(run: RunState) -> Dictionary:
 	return first
 
 
-## 借来的那一件接在这块盘哪条线的后面：[第几条, uid, 字母]；没有 = 空。星轨配方读线时用
+## 借来的那一件接在这块盘哪条线的后面：[第几条, uid, 字母, 照旧认法的字母]；没有 = 空。星轨配方读线时用
 static func tail(run: RunState, plate_uid: int) -> Array:
 	if not has(run, BORROW):
 		return []
 	var got := borrowed(run)
-	return [got["line"], got["uid"], got["letter"]] if not got.is_empty() and int(got["plate"]) == plate_uid else []
+	if got.is_empty() or int(got["plate"]) != plate_uid:
+		return []
+	var it := run.battle_board().get_item(int(got["uid"]))
+	return [got["line"], got["uid"], got["letter"], Items.letter_of(it.def, it.rotation, Items.LISTED, false)]
 
 
 static func _give_borrow(run: RunState, spec: CombatantSpec) -> void:

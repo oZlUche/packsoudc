@@ -1,0 +1,72 @@
+{
+  "id": "event_umbrella_return_lost",
+  "title": "还伞",
+  "titles": {
+    "en": "Returning the Umbrella"
+  },
+  "text": "还是那个檐下，还是那个人。这回他手里一把伞都没有。",
+  "texts": {
+    "en": "The same eaves, the same person. This time they have no umbrella at all."
+  },
+  "options": [
+    {
+      "label": "「丢了。」",
+      "labels": {
+        "en": "\"I lost it.\""
+      },
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "umbrella_returned"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "umbrella_coat"
+        },
+        {
+          "type": "say",
+          "text": "「丢了就丢了。伞嘛。」他把自己的外套给了你。",
+          "texts": {
+            "en": "\"If it's lost, it's lost. It's only an umbrella.\" They gave you their own coat."
+          }
+        }
+      ]
+    },
+    {
+      "label": "「陪你站一会儿。」（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "set_flag",
+          "flag": "umbrella_returned"
+        },
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "give_pool_item",
+          "pool": "umbrella_coat"
+        },
+        {
+          "type": "say",
+          "text": "雨停了。\n\n「丢了就丢了。伞嘛。」他把自己的外套给了你。",
+          "texts": {
+            "en": "The rain stopped.\n\n\"If it's lost, it's lost. It's only an umbrella.\" They gave you their own coat."
+          }
+        }
+      ]
+    }
+  ]
+}

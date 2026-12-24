@@ -139,7 +139,7 @@ func open(payload: Dictionary) -> void:
 		for side in 2:
 			var spec: CombatantSpec = payload.get("player" if side == 0 else "enemy", null)
 			if spec != null and spec.board != null:
-				_view.set_board(side, spec.board)
+				_view.set_board(side, spec.board, spec.terrain)
 	var bet: Dictionary = payload.get("bet", {})
 	if result != null and not bet.is_empty():
 		_flip = GamblerFlipKey.new(flow, _view, bet, result.duration_sec())

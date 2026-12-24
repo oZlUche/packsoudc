@@ -21,6 +21,8 @@ const GLOW := Color("ffd98a")
 const LEAF := Color("6f8f45")
 ## 一种动静演多久；开头等多久、两次之间隔多久（秒）
 const LASTS := 7.0
+## 坐在门口的椅子上看见的那个背影（PAGES-03）。只演一次，不算院子里的动静
+const LEAVING := "leaving"
 const FIRST := 5.0
 const GAP := 9.0
 ## 借哪张道具图
@@ -298,6 +300,14 @@ static func paint(ci: CanvasItem, kind: String, box: Rect2, stage: int = 0, alph
 		return
 	var tex := item_art(TREE_ART[stage] if kind == Yard.TREE else String(ART.get(kind, "")))
 	var tint := Color(1, 1, 1, alpha)
+	if kind == Yard.CHAIR:     # 还没有图：两根背柱、一块座板、两条前腿
+		var o := base.position
+		var u := base.size
+		var wood := Color(EDGE, alpha)
+		var w := maxf(1.5, u.x * 0.08)
+		for bar: Array in [[0.3, 0.14, 0.3, 0.86], [0.3, 0.2, 0.42, 0.2], [0.3, 0.36, 0.42, 0.36], [0.42, 0.14, 0.42, 0.56], [0.26, 0.56, 0.74, 0.56], [0.7, 0.56, 0.7, 0.86]]:
+			ci.draw_line(o + u * Vector2(bar[0], bar[1]), o + u * Vector2(bar[2], bar[3]), wood, w)
+		return
 	if tex == null:
 		var font := UiPalette.cjk_font()
 		var text := title(kind)
@@ -333,6 +343,18 @@ func _folk(foot: Vector2, a: float, sitting: bool = false) -> void:
 	var h := cell * (0.7 if sitting else 0.95)
 	draw_colored_polygon(PackedVector2Array([foot + Vector2(-h * 0.24, 0), foot + Vector2(h * 0.24, 0), foot + Vector2(h * 0.14, -h * 0.62), foot + Vector2(-h * 0.14, -h * 0.62)]), Color(FOLK, a))
 	draw_circle(foot + Vector2(0, -h * 0.8), h * 0.18, Color(EDGE.darkened(0.15), a))
+
+
+## 背着包往远处走：越走越小，一直没回头
+func _act_leaving(_a: float) -> void:
+	var k := clampf(time / LASTS, 0.0, 1.0)
+	var a := clampf(minf(time / 0.8, (1.0 - k) * 4.0), 0.0, 1.0)
+	var h := cell * lerpf(1.7, 0.45, k)
+	var foot := size * Vector2(lerpf(0.42, 0.62, k), lerpf(0.98, 0.16, k)) + Vector2(sin(time * 5.0) * h * 0.03, 0.0)
+	draw_colored_polygon(PackedVector2Array([foot + Vector2(-h * 0.24, 0), foot + Vector2(h * 0.24, 0), foot + Vector2(h * 0.14, -h * 0.66), foot + Vector2(-h * 0.14, -h * 0.66)]), Color(FOLK, a))
+	draw_circle(foot + Vector2(0, -h * 0.8), h * 0.16, Color(FOLK, a))
+	draw_rect(Rect2(foot + Vector2(-h * 0.13, -h * 0.56), Vector2(h * 0.26, h * 0.26)), Color(WOOD, a))     # 挎包
+	draw_line(foot + Vector2(-h * 0.13, -h * 0.5), foot + Vector2(h * 0.12, -h * 0.68), Color(EDGE, a), maxf(1.5, h * 0.03))
 
 
 func _act_reader(a: float) -> void:

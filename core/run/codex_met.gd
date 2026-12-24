@@ -21,7 +21,11 @@ const STACK := &"stacking"
 const STRAP := &"strapping"
 const STAGGER := &"staggering"
 const BREW := &"brewing"
-const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW]
+const RULE := &"rule_runs"
+const RELIC := &"relics"
+const CARGO := &"cargo"
+const TROPHY := &"trophies"
+const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER, BREW, RULE, RELIC, CARGO, TROPHY]
 ## 研究了那一项就算
 const TECHS := {STACK: &"board_stack", STRAP: &"bag_strap", STAGGER: &"stagger"}
 
@@ -45,6 +49,14 @@ static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array)
 			return chapters.any(func(c: ChapterDef) -> bool: return SideAreas.is_side(c) and SideAreas.found(meta, c))
 		BREW:
 			return not meta.commissions.gated or meta.commissions.grants.has(String(Canteen.ID))
+		RULE:
+			return RuleRunModule.open_for(meta)
+		RELIC:
+			return Relics.any(meta)
+		CARGO:
+			return Cargo.taken(meta)
+		TROPHY:
+			return not meta.trophies.is_empty()
 		WAYS_OUT:
 			return meta.codex_lit(SignalSmoke.ITEM)
 	return TECHS.has(id) and int(meta.tech_levels.get(String(TECHS[id]), 0)) > 0
@@ -65,11 +77,17 @@ static func in_run(run: RunState) -> Array[StringName]:
 		out.append(SIDE)
 	if bool(run.wagon.get("seen", false)) or not run.smoke.is_empty():
 		out.append(WAYS_OUT)
+	if TrophyModule.of(run) != null:
+		out.append(TROPHY)
+	if CargoModule.of(run) != null:
+		out.append(CARGO)
 	if StarItems.carried(run.board):
 		out.append(STAR)
 	for box: ItemContainer in [run.board, run.storage]:
 		if box != null and not out.has(INSTRUMENT) and box.items().any(func(i: ItemInstance) -> bool: return i.def != null and i.def.has_tag(Instruments.TAG)):
 			out.append(INSTRUMENT)
+		if box != null and not out.has(RELIC) and box.items().any(func(i: ItemInstance) -> bool: return Relics.is_piece(i.def)):
+			out.append(RELIC)
 	for node in _known(run):
 		var here := {
 			PAWN: NodeEvents.effective_type(node) == &"shop", ODD_SHOP: OddShop.of(node) != &"", SPOT: not PuzzleSpot.state(node).is_empty(),

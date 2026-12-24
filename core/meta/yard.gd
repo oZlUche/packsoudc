@@ -1,6 +1,6 @@
 ## YARD-01 门前的院子（docs/plans/2026-12-24-front-yard.md）：主界面门前 8×5 的一块棋盘，摆做过的事换来的东西。没有数值，不提醒。
 ##
-## 十二样各看一条账（[method _earned]），够了就进棚子（[method sync]），得到了不收回。能从别处查到的直接查，查不到的记在 [member pots]、[member harvests]、
+## 十三样各看一条账（[method _earned]），够了就进棚子（[method sync]），得到了不收回。能从别处查到的直接查，查不到的记在 [member pots]、[member harvests]、
 ## [member pets]、[member areas]；老存档头一次由 [method backfill] 照对局记录补。挨着的会有动静（[method happenings]），看见过的记在 [member seen]
 extends RefCounted
 
@@ -9,11 +9,13 @@ const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vec
 const BARREL := "barrel"
 const TREE := "tree"
 const FLAG := "flag"
+const CHAIR := "chair"
 const PET := &"pet"
 ## 哪一样 → 没转时占几格
 const PIECES := {
 	BARREL: Vector2i(1, 1), "bench": Vector2i(3, 1), "line": Vector2i(4, 1), "lamp": Vector2i(1, 2), "garden": Vector2i(2, 2), "mill": Vector2i(2, 2),
 	"scarecrow": Vector2i(1, 2), "well": Vector2i(2, 2), "kennel": Vector2i(1, 1), FLAG: Vector2i(1, 1), "cart": Vector2i(3, 2), TREE: Vector2i(2, 2),
+	CHAIR: Vector2i(1, 1),     # PAGES-03
 }
 const BARRELS := 2
 ## 各要多少
@@ -86,6 +88,7 @@ func _earned(kind: String, meta: MetaState) -> bool:
 		FLAG: return meta.commissions.rep.keys().any(func(f: Variant) -> bool: return meta.commissions.rep_of(StringName(String(f))) >= REP)
 		"cart": return int(meta.feats.get(String(Feats.LAST_CART), 0)) > 0
 		TREE: return meta.runs >= RUNS
+		CHAIR: return meta.flag(LogPages.CHAIR) > 0
 	return false
 
 

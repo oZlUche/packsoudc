@@ -19,6 +19,8 @@ const RULE := 2
 var _items: Array = []
 ## [method wait_until] 停到几时：那以前道具的规则提前不进来，新排的也不早于它
 var _wait := 0
+## [method hold_item] 停着的道具：[哪一方, uid] → 停到几时
+var _holds: Dictionary = {}
 
 
 func is_empty() -> bool:
@@ -35,8 +37,7 @@ func peek_time() -> int:
 
 
 func push(time: int, rule: RuleRuntime) -> void:
-	if time < _wait and _waits(rule):
-		time = _wait
+	time = maxi(time, _floor(rule))
 	_items.append([time, rule.order, rule])
 	var i := _items.size() - 1
 	while i > 0:
@@ -99,6 +100,27 @@ static func _waits(rt: RuleRuntime) -> bool:
 	return rt.buff == null and rt.source_uid != 0
 
 
+## 这条规则最早能排在几时（0 = 不管）
+func _floor(rt: RuleRuntime) -> int:
+	if not _waits(rt):
+		return 0
+	return maxi(_wait, int(_holds.get([rt.owner_side, rt.source_uid], 0))) if not _holds.is_empty() else _wait
+
+
+## TERRAIN-01：同 [method wait_until]，只停 [param side] 方的 [param uid] 这一件
+func hold_item(side: int, uid: int, at: int) -> void:
+	_holds[[side, uid]] = maxi(at, int(_holds.get([side, uid], 0)))
+	for it: Array in _items:
+		var rt := it[RULE] as RuleRuntime
+		if _waits(rt) and rt.owner_side == side and rt.source_uid == uid and int(it[T]) < at:
+			it[T] = at
+			if rt.state.has(CooldownCadence.READY_AT):
+				rt.state[CooldownCadence.READY_AT] = at
+	@warning_ignore("integer_division")
+	for i in range(_items.size() / 2 - 1, -1, -1):
+		_sift_down(i)
+
+
 ## HOUR-BOSS-03：道具的规则在 [param at] 之前到点的，全挪到 [param at]；冷却型的就绪时刻一起改。身上状态的、不属于哪件道具的不动。
 ## 返回两边各挪了多少：[{uid: 差多少}, {…}]（一件有几条时记最多的）
 func wait_until(at: int) -> Array[Dictionary]:
@@ -131,7 +153,7 @@ func advance_time(rt: RuleRuntime, delta: int, now: int) -> int:
 	if index < 0:
 		return -1
 	var old_time := int(_items[index][T])
-	var new_time := maxi(old_time - delta, maxi(now, mini(old_time, _wait)) if _waits(rt) else now)
+	var new_time := maxi(old_time - delta, maxi(now, mini(old_time, _floor(rt))))
 	if new_time != old_time:
 		_items[index][T] = new_time
 		if new_time < old_time:

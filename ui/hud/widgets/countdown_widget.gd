@@ -326,7 +326,7 @@ func erosion_marks() -> Array[float]:
 	if f == null or cd == null or f.is_total() or f.mechanic == null:
 		return out
 	var pct := run.difficulty.countdown_percent if run.difficulty != null else 0
-	var at := f.next_at_action
+	var at := f.next_at_action + BorrowedUmbrella.saved_steps(run)     # CHAIN-03
 	for i in f.max_band - f.eroded_bands:
 		@warning_ignore("integer_division")
 		if at * (100 + maxi(0, pct)) / 100 > cd.limit():

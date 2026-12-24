@@ -28,8 +28,15 @@ var chased: int = 0
 ## CHEST-01：听见哪个点的铃响，正往那边走；-1 = 没有
 var heard: int = -1
 
+## HUNTER-04：他自己的事（空 = 普通猎手）；收拾的人那辆板车
+var errand: Dictionary = {}
+var cart: GridInventory = null
 ## ESCAPE-BAG-01：扔逃生袋引开，还有几次不走
 var stalled: int = 0
+
+
+func is_errand() -> bool:
+	return not errand.is_empty()
 
 
 func to_dict() -> Dictionary:
@@ -40,6 +47,10 @@ func to_dict() -> Dictionary:
 		out["stalled"] = stalled
 	if heard >= 0:
 		out["heard"] = heard
+	if is_errand():
+		out["errand"] = errand.duplicate(true)
+	if cart != null:
+		out["cart"] = cart.to_dict()
 	return out
 
 
@@ -62,4 +73,5 @@ static func from_dict(d: Dictionary) -> Hunter:
 	h.chased = int(d.get("chased", 0))
 	h.stalled = int(d.get("stalled", 0))
 	h.heard = int(d.get("heard", -1))
+	h.errand = (d["errand"] as Dictionary).duplicate(true) if d.get("errand") is Dictionary else {}
 	return h
