@@ -1,7 +1,7 @@
 ## PUZZLE-01 试阵台小题的验证。改过道具数值以后跑一遍，会说哪几道失效：
 ##
 ##   godot --headless --path . -s res://tools/puzzle_check.gd            每道：标准答案打得成、错的那种打不成、少一件就打不成
-##   godot --headless --path . -s res://tools/puzzle_check.gd -- find near_1   把这一道的摆法穷举出来，按打得多好排（出题、改题用）
+##   godot --headless --path . -s res://tools/puzzle_check.gd -- find near_1   把这一道的摆法全试一遍，按打得多好排（出题、改题用）
 ##
 ## 退出码：有失效的题就是 1。
 extends SceneTree
@@ -156,7 +156,7 @@ static func _walk(i: int, full: int, n: int, places: Array, chosen: Array, seen:
 	if i == places.size():
 		count[0] += 1
 		if count[0] > LAYOUT_MAX:
-			push_warning("摆法太多，没穷举完")
+			push_warning("摆法太多，没试完")
 		if n > 0:
 			var bits := 0
 			var spots := ""

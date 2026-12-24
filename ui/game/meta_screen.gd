@@ -527,7 +527,11 @@ func _build_puzzle_page() -> void:     # PUZZLE-01：小题册
 	var pz_page := _cloth()
 	_puzzles = PuzzlePanelScript.new()
 	_puzzles.setup(flow, font)
-	_puzzles.said.connect(func(text: String, is_warn: bool): warn(text) if is_warn else say(text))
+	_puzzles.said.connect(func(text: String, is_warn: bool):
+		if is_warn:
+			warn(text)
+		else:
+			say(text))
 	_puzzles.gifted.connect(func(def: ItemDef):
 		_camp_gift_page(_gift_icon(def), _label(Names.of(def), 18, UiPalette.rarity_color(def.rarity)), UiText.t("letters.stored"))
 		_refresh())
