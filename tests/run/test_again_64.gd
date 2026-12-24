@@ -2,7 +2,6 @@ extends RefCounted
 
 const Setup := preload("res://tests/ui/test_setup_180.gd")
 const S := preload("res://tests/run/flow_support.gd")
-const Rules := preload("res://core/run/role_rules.gd")
 
 
 static func frame_card(t: TestCase, root: Window) -> void:
@@ -79,7 +78,7 @@ static func frame_card(t: TestCase, root: Window) -> void:
 	lv.taken["card_scavenger_again"] = 0
 	_set_history(r, base_len + 1)
 	var before := _uids(r)
-	Rules.revisit(r, MoveIntent.step(b.id, a.id, 1))
+	ScavengerRun.revisit(r, MoveIntent.step(b.id, a.id, 1))
 	var fresh := _fresh(r, before)
 	t.eq(fresh.size(), 0, "缺回头捡不触发")
 	_remove(r, fresh)
@@ -87,26 +86,26 @@ static func frame_card(t: TestCase, root: Window) -> void:
 	lv.taken["card_scavenger_return"] = 1
 	_set_history(r, base_len + 2)
 	before = _uids(r)
-	Rules.revisit(r, MoveIntent.teleport(b.id, a.id, 1))
+	ScavengerRun.revisit(r, MoveIntent.teleport(b.id, a.id, 1))
 	fresh = _fresh(r, before)
 	t.eq(fresh.size(), 0, "传送不触发")
 	_remove(r, fresh)
 
 	before = _uids(r)
-	Rules.revisit(r, MoveIntent.step(a.id, a.id, 1))
+	ScavengerRun.revisit(r, MoveIntent.step(a.id, a.id, 1))
 	fresh = _fresh(r, before)
 	t.eq(fresh.size(), 0, "原地不触发")
 	_remove(r, fresh)
 
 	before = _uids(r)
-	Rules.revisit(r, MoveIntent.step(b.id, 999999, 1))
+	ScavengerRun.revisit(r, MoveIntent.step(b.id, 999999, 1))
 	fresh = _fresh(r, before)
 	t.eq(fresh.size(), 0, "未探索不触发")
 	_remove(r, fresh)
 
 	_set_history(r, base_len + 3)
 	before = _uids(r)
-	Rules.revisit(r, MoveIntent.step(b.id, a.id, 1))
+	ScavengerRun.revisit(r, MoveIntent.step(b.id, a.id, 1))
 	fresh = _fresh(r, before)
 	t.eq(fresh.size(), 1, "回头捡基础一件")
 	if fresh.size() == 1:
@@ -117,7 +116,7 @@ static func frame_card(t: TestCase, root: Window) -> void:
 	_set_history(r, base_len + 4)
 	lv.taken["card_scavenger_again"] = 0
 	before = _uids(r)
-	Rules.revisit(r, MoveIntent.step(b.id, a.id, 1))
+	ScavengerRun.revisit(r, MoveIntent.step(b.id, a.id, 1))
 	var base_fresh := _fresh(r, before)
 	var base_id: StringName = base_fresh[0].def.id if not base_fresh.is_empty() else &""
 	t.eq(base_fresh.size(), 1, "基准首次掉落")
@@ -125,7 +124,7 @@ static func frame_card(t: TestCase, root: Window) -> void:
 
 	lv.taken["card_scavenger_again"] = 3
 	before = _uids(r)
-	Rules.revisit(r, MoveIntent.step(b.id, a.id, 1))
+	ScavengerRun.revisit(r, MoveIntent.step(b.id, a.id, 1))
 	var again_fresh := _fresh(r, before)
 	t.check(again_fresh.size() >= 1 and again_fresh.size() <= 2, "顺眼至多再加一件")
 	if not again_fresh.is_empty():
@@ -148,7 +147,7 @@ static func _round_trips(t: TestCase, r: RunState, a: MapNode, b: MapNode, lv: L
 		var to_node: MapNode = a if i % 2 == 0 else b
 		var from_node: MapNode = b if i % 2 == 0 else a
 		var before := _uids(r)
-		Rules.revisit(r, MoveIntent.step(from_node.id, to_node.id, 1))
+		ScavengerRun.revisit(r, MoveIntent.step(from_node.id, to_node.id, 1))
 		var fresh := _fresh(r, before)
 		if fresh.size() >= 1 and fresh.size() <= 2:
 			extras += fresh.size() - 1

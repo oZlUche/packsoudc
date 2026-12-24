@@ -8,7 +8,6 @@ class_name CountdownModule
 extends RunModule
 
 const ID := &"countdown"
-const RoleRules := preload("res://core/run/role_rules.gd")
 
 ## 只发一次的提醒（撤离点关了）：地图屏听
 signal notice(text: String)
@@ -41,7 +40,7 @@ func install(run: RunState) -> void:
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
 
-## 占星师普通专属「赴约」：实时等级由 RoleRules.rank(run, "appointment") 读，不缓存。
+## 头几个指定的点走到不花倒计时：几个由出征角色说（[method RoleRun.appointments]），每次现问
 func _setup_appointment() -> void:
 	var travel := _run.travel if _run != null else null
 	if travel == null:
@@ -60,11 +59,11 @@ func road_quote(intent: MoveIntent, fresh: bool, start: int, end: int, preview: 
 	return role.step_quote(_run, self, intent, fresh, start, end, role.step_state(_run) if preview == null else preview)
 
 
-## 当前赴约层数（0..3）。仅占星师、有倒计时且未暂停时可用。
+## 现在有几个名额。没有倒计时或者暂停了 = 0
 func appointment_rank() -> int:
-	if paused or _run == null or _run.character_id != &"astrologer" or not has_countdown():
+	if paused or _run == null or not has_countdown():
 		return 0
-	return maxi(0, int(RoleRules.rank(_run, &"appointment")))
+	return maxi(0, RoleRun.of(_run).appointments(_run))
 
 
 #region 这一局的数
@@ -120,7 +119,7 @@ func spent_delta(from_total: int, to_total: int) -> int:
 func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
-		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run) + GardenerCards.refund(_run)     # HIDDEN-02：夹层里拨回来的；GARDENER-03【饭后赶路】
+		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
 		refund += RoleRun.of(_run).steps_refunded(_run)
 	return maxi(0, spent_at(total) - refund)
 

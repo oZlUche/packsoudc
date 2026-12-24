@@ -12,6 +12,7 @@ const Bet := preload("res://core/run/gambler_search_bet.gd")
 const Road := preload("res://core/run/roles/gambler_road.gd")
 const Items := preload("res://core/run/roles/gambler_items.gd")
 const Cards := preload("res://core/run/roles/gambler_cards.gd")
+const More := preload("res://core/run/roles/gambler_more.gd")
 const CHARACTER := &"gambler"
 const KEY := "gambler"
 ## 三种赌局
@@ -138,6 +139,7 @@ static func tie_at(base10: int) -> int:
 
 ## 在这个点上第 [param k] 次搜，押 [param side] 的赔率：`{"p": 猜中, "q": 猜错, "net": 猜中净赚}`。
 ## 净赚 = 押金 × [member EconomyRules.gambler_search_edge] × 猜错 ÷ 猜中，向下取整（越稳赚得越少）。没有规则 = 空
+## 扣着底牌的一手（【看牌的眼睛】）按剩下的可能算，不多赔也不少赔，也没有平时多给的那一成
 ## [param raw] ≥ 0 = 押的是体力：[method heart_quote] 的数 × 猜错 ÷ 猜中，不超过它本身
 static func quote(run: RunState, node: MapNode, k: int, side: String, stake: int, raw: float = -1.0) -> Dictionary:
 	var rows := odds(run, node, k)
@@ -146,15 +148,17 @@ static func quote(run: RunState, node: MapNode, k: int, side: String, stake: int
 	var base := line10(run)
 	var p := 0.0
 	var q := 0.0
+	var cards := More.eye_cards(run)
 	for row in rows:
-		match _search_status(int(row[0]), side, base):
-			WON:
-				p += float(row[1])
-			LOST:
-				q += float(row[1])
+		for by in cards:
+			match _search_status(maxi(0, int(row[0]) + by), side, base):
+				WON:
+					p += float(row[1]) / cards.size()
+				LOST:
+					q += float(row[1]) / cards.size()
 	var net := 0
 	if p > 0.0:
-		net = floori((stake * _edge(run) * q / p if raw < 0.0 else raw * minf(1.0, q / p)) + EPS)
+		net = floori((stake * (_edge(run) if cards.size() == 1 else 1.0) * q / p if raw < 0.0 else raw * minf(1.0, q / p)) + EPS)
 	return {"p": p, "q": q, "net": net}
 
 
@@ -365,8 +369,10 @@ static func place(run: RunState, game: String, side: String, stake: int, kind: S
 	elif kind == ITEM:
 		h["items"] = Items.lock(run, uids)
 		st["last"]["items"] = h["items"].duplicate(true)
-	elif stake > 0 and not run.wallet.spend(stake, &"bet"):
-		return "bad_stake"
+	elif stake > 0:
+		More.lock_refund(run, h)
+		if not run.wallet.spend(stake, &"bet"):
+			return "bad_stake"
 	if game == ROAD:
 		var to := road(run)
 		h.merge({"target": int(to["id"]), "steps": int(to["steps"]), "limit": int(to["limit"]), "origin": run.travel.current_id, "start": run.travel.distance})
@@ -374,6 +380,7 @@ static func place(run: RunState, game: String, side: String, stake: int, kind: S
 	st["seq"] = int(st.get("seq", 0)) + 1
 	h["id"] = st["seq"]
 	Cards.lock(run, h)
+	More.lock_eye(run, h)
 	st["hand"] = h
 	return ""
 #endregion
@@ -393,7 +400,7 @@ static func on_search(run: RunState, session: SearchSession, found: Array[String
 	var count := 0
 	if met.is_empty():
 		count = found.size() - (session.bonus_items if not session.only_tags.is_empty() else 0)
-	count = maxi(0, count)
+	count = maxi(0, count + More.opened(h))
 	h["count"] = count
 	h["status"] = _search_status(count, String(h["side"]), line10(run))
 	var q := quote(run, session.node, session.searches_done - 1, String(h["side"]), int(h["stake"]), float(h.get("raw", -1.0)))
@@ -497,7 +504,8 @@ static func _close_hand(run: RunState, status: String, back: int, last: bool = f
 			if status == WON:
 				row["prizes"] = Items.award(run, st, row, last)
 	Cards.on_close(run, st, row)
-	back += int(row.get("bonus", 0))
+	More.on_close(run, row)
+	back += int(row.get("bonus", 0)) + int(row.get("refund", 0))
 	if back > 0:
 		run.wallet.earn(back, &"bet")
 	if int(row.get("hearts", 0)) > 0:

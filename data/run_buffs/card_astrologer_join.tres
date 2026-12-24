@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_hga5n"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ewtrn"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_1offi"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_s7vvk"]
+
+[resource]
+script = ExtResource("4_s7vvk")
+id = &"card_astrologer_join"
+display_name = "合相"
+display_names = {
+"en": "Conjunction"
+}
+tags = Array[StringName]([&"card_astrologer_join"])

@@ -1,5 +1,6 @@
 {
   "id": "gardener",
+  "order": 4,
   "display_name": "园丁",
   "display_names": {
     "en": "Gardener"

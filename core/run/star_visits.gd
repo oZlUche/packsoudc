@@ -48,7 +48,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 			pending_ct = arr.size()
 	var rank_val := RoleRules.rank(run, "glimmer")
 	var per: int = [0, 4, 6, 8][clampi(rank_val, 0, 3)]
-	spec.glimmer_pct = mini(per * pending_ct, 48)
+	AstrologerBattle.of(spec).glimmer = mini(per * pending_ct, 48)
 
 static func consume(run: RunState) -> void:
 	if run == null or run.map == null:

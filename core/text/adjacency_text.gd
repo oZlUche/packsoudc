@@ -26,7 +26,10 @@ static func effects(mods: Array, rules: Array, p_sep: String = "") -> String:
 		if m != null:
 			parts.append(Glossary.mod_text(m as StatModifier, true))
 	for r in rules:
-		if r != null:
+		var trick := ArrowTrick.of_rule(r as AbilityRule)
+		if trick != null:
+			parts.append(Glossary.cap(trick.describe()))     # ARROW-01：整句自己写，不加「附加：」
+		elif r != null:
 			parts.append(UiText.t("tip.adj_added") % rule_phrase(r as AbilityRule))
 	return (p_sep if p_sep != "" else UiText.t("tip.list_sep")).join(parts)
 

@@ -252,8 +252,9 @@ static func _set_members(it: ItemInstance, members: Array[int]) -> void:
 
 
 static func _store_launcher(spec: CombatantSpec, data: Dictionary) -> void:
-	spec.launcher = data
+	if not data.is_empty():
+		ScavengerBattle.of(spec).launcher = data
 
 
 static func _load_launcher(spec: CombatantSpec) -> Dictionary:
-	return spec.launcher
+	return ScavengerBattle.loaded(spec)

@@ -25,6 +25,13 @@ const ALL := {
 	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
 	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
 	&"lamp_dim": "res://core/battle/tricks/lamp_dim.gd",     # NIGHT-01
+	&"loop_snare": "res://core/battle/tricks/loop_snare.gd",     # HUNTER-03
+	&"hollow_pack": "res://core/battle/tricks/hollow_pack.gd",
+	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D
+	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
+	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
+	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
+	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -122,6 +129,16 @@ func shrug(_ctx: BattleContext, _packet: DamagePacket) -> bool:
 	return false
 
 
+## ELITE-04：对面的一下落过来时自己根本不在：返回真 = 打不中，真实伤害也问
+func dodges(_ctx: BattleContext, _packet: DamagePacket) -> bool:
+	return false
+
+
+## ELITE-04：对面的生命实际回上了 [param amount]；[param direct] 假 = 每秒回血那一份
+func foe_healed(_ctx: BattleContext, _amount: int, _direct: bool) -> void:
+	pass
+
+
 ## 自己受到的伤害（格挡、易伤都算完，扣护甲之前）；真实伤害不问
 func suffer(_ctx: BattleContext, amount: int) -> int:
 	return amount
@@ -135,6 +152,16 @@ func hurt(_ctx: BattleContext, _owner: CombatantRuntime, _amount: int) -> void:
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
 	return base
+
+
+## HUNTER-03：对面的规则这一次的冷却
+func hinder(_rc: RuleContext, base: int) -> int:
+	return base
+
+
+## HUNTER-03：对面的规则到点求值完，排下一次之前（这一轮的冷却在出手前就定好了，要改在这里补）
+func foe_fired(_rc: RuleContext) -> void:
+	pass
 
 
 ## 开战时那一轮冷却走多久（只问一次）
@@ -177,7 +204,10 @@ static func is_mark(buff: StringName) -> bool:
 
 static func show_mark(ctx: BattleContext, owner: CombatantRuntime, def: BuffDef) -> void:
 	var added := owner.apply_buff(def, 1, ctx.now)
-	ctx.emit(BattleEvent.STATUS_STACKED, owner.side, {"buff": String(def.id), "delta": added, "stacks": owner.stacks_of(def.id)})
+	var payload := {"buff": String(def.id), "delta": added, "stacks": owner.stacks_of(def.id)}
+	if def.duration_sec > 0.0:
+		payload.merge(owner.find_buff(def.id).timer_payload())     # 有时限的标记，头上跟着倒数
+	ctx.emit(BattleEvent.STATUS_STACKED, owner.side, payload)
 
 
 static func hide_mark(ctx: BattleContext, owner: CombatantRuntime, mark: StringName) -> void:

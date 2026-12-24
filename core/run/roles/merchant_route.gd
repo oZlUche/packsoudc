@@ -248,7 +248,7 @@ static func pick_dest(run: RunState, n: int, far: bool) -> String:
 
 ## 这一单交货得多少
 static func pay_of(order: Dictionary) -> int:
-	return int(order.get("pay", LOW.pay)) + int(order.get("bonus", 0))
+	return int(order.get("pay", LOW.pay)) + int(order.get("bonus", 0)) + int(order.get("rush", 0))
 
 
 ## 刚选了牌：货还在脚下没动过的单子照新牌重开（开局那次选牌在第一单之后），再把单子补满
@@ -409,6 +409,9 @@ static func on_moved(run: RunState, at: int) -> String:
 
 static func _deliver(run: RunState, order: Dictionary) -> void:
 	_close(run, order, DONE)
+	var rush := MerchantCommon.rush_pay(run)
+	if rush > 0:
+		order["rush"] = rush
 	var pay := pay_of(order)
 	run.wallet.earn(pay, &"merchant_order")
 	var st := state(run)

@@ -1,0 +1,10 @@
+{
+  "id": "card_tamer_share",
+  "display_name": "分食",
+  "display_names": {
+    "en": "Shared Meal"
+  },
+  "tags": [
+    "card_tamer_share"
+  ]
+}

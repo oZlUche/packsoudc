@@ -53,6 +53,35 @@
       ]
     },
     {
+      "label": "报出它的名字（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Say its name (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "astrologer"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "say",
+          "text": "风停了一拍。它好像很久没听人叫过了。",
+          "texts": {
+            "en": "The wind skips a beat. It seems no one has called it that in a long time."
+          }
+        }
+      ]
+    },
+    {
       "label": "绕开",
       "labels": {
         "en": "Go around"

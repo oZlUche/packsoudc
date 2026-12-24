@@ -20,7 +20,7 @@
   "material": "herb",
   "combat": {
     "base_stats": {
-      "block": 10
+      "block": 12
     },
     "rules": [
       {
@@ -28,6 +28,12 @@
           "type": "on_damage"
         },
         "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge",
+            "n": 2
+          }
+        ],
         "effects": [
           {
             "type": "wear_own_block",

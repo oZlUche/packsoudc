@@ -1,0 +1,68 @@
+{
+  "id": "stowaway",
+  "lines": [
+    {
+      "key": "open",
+      "text": "别喊，我就藏一会儿。",
+      "texts": {
+        "en": "Do not shout. I am only hiding."
+      }
+    },
+    {
+      "key": "status",
+      "text": "箱子里比这难受多了。",
+      "texts": {
+        "en": "The crate was worse than this."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "什么东西炸了？",
+      "texts": {
+        "en": "What just blew up?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "外套不要了。",
+      "texts": {
+        "en": "Keep the coat."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "我还没到岸呢。",
+      "texts": {
+        "en": "I am not ashore yet."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "再让我……躲一下……",
+      "texts": {
+        "en": "Let me hide... once more..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "船上少一张嘴也好。",
+      "texts": {
+        "en": "One less mouth on board."
+      }
+    },
+    {
+      "key": "win",
+      "text": "没人看见，对吧？",
+      "texts": {
+        "en": "Nobody saw that, right?"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "原来……早就靠岸了……",
+      "texts": {
+        "en": "So... we had landed long ago..."
+      }
+    }
+  ]
+}

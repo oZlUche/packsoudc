@@ -9,27 +9,27 @@ static func run_clutch(t: TestCase) -> void:
 		var row := A._row([A._callee([A._stamina(8)]), A._callee([A._stamina(8)]), A._driver()])
 		var ctx := A._ctx(row.board)
 		var owner: CombatantRuntime = ctx.sides[0]
-		owner.gear_cards = {"shift": 0, "pressure": 0, "resonance": 0, "pawl": 0,
+		MechanistBattle.of(owner).cards = {"shift": 0, "pressure": 0, "resonance": 0, "pawl": 0,
 			"repeat": 0, "timing": 0, "recycle": rank, "clutch": int(rank > 0)}
 		var rc := RuleContext.create(ctx, owner, RuleEngine._own_rule(owner, row.uids[2]))
-		rc.drive_paid = 4 * StatMath.ONE
+		MechanistBattle.of(owner).driver_paid = 4 * StatMath.ONE
 		A._put(ctx, BattleStats.RES_STAMINA, 0)
 		var left := [row.uids[0], row.uids[1]]
-		RuleEngine._drive(rc, left)
+		MechanistBattle.of(owner).drive(rc, left)
 		t.eq(A._cur(ctx), rank, "两个缺耐只返一次")
-		t.eq(owner.gear_pending.size(), 2 if rank else 0, "每件一笔")
+		t.eq(MechanistBattle.of(owner).pending.size(), 2 if rank else 0, "每件一笔")
 		if rank == 0:
 			continue
-		RuleEngine._drive(RuleContext.create(ctx, owner, rc.runtime), left)
+		MechanistBattle.of(owner).drive(RuleContext.create(ctx, owner, rc.runtime), left)
 		t.eq(ctx.calls.size(), 2, "挂起期间不再触发")
 		A._put(ctx, BattleStats.RES_STAMINA, 8)
-		RuleEngine.resume_clutch(ctx, owner)
-		t.eq(owner.gear_pending.size(), 1, "只够第一件")
+		MechanistBattle.of(owner).interject(ctx, owner)
+		t.eq(MechanistBattle.of(owner).pending.size(), 1, "只够第一件")
 		t.eq(A._cur(ctx), 0, "补发实扣")
 		t.check(ctx.calls.back().ok, "补发成功")
 		A._put(ctx, BattleStats.RES_STAMINA, 20)
-		RuleEngine.resume_clutch(ctx, owner)
-		RuleEngine.resume_clutch(ctx, owner)
+		MechanistBattle.of(owner).interject(ctx, owner)
+		MechanistBattle.of(owner).interject(ctx, owner)
 		t.eq(ctx.calls.size(), 4, "不重复补发")
 		t.eq(A._cur(ctx), 12, "第二件只扣一次")
 
@@ -40,13 +40,13 @@ static func run_paid(t: TestCase) -> void:
 	var row := A._row([A._callee([A._stamina(8)], 5.0), driver])
 	var ctx := A._ctx(row.board)
 	var actor: CombatantRuntime = ctx.sides[0]
-	actor.gear_cards = {"shift": 0, "pressure": 0, "resonance": 0, "pawl": 0,
+	MechanistBattle.of(actor).cards = {"shift": 0, "pressure": 0, "resonance": 0, "pawl": 0,
 		"repeat": 0, "timing": 0, "recycle": 1, "clutch": 1}
-	actor.gear_drives[row.uids[1]] = [row.uids[0]]
+	MechanistBattle.of(actor).drives[row.uids[1]] = [row.uids[0]]
 	BattleSim.run_context(ctx, 1.1)
 	t.eq(ctx.calls.size(), 2, "首次缺耐，返还四点后同刻补发")
 	t.eq(A._cur(ctx), 0, "20 - 16 + 4 - 8")
-	t.check(actor.gear_pending.is_empty(), "补发后重新接回")
+	t.check(MechanistBattle.of(actor).pending.is_empty(), "补发后重新接回")
 
 
 static func run_regen(t: TestCase) -> void:
@@ -61,12 +61,12 @@ static func run_regen(t: TestCase) -> void:
 		var actor: CombatantRuntime = ctx.sides[0]
 		actor.base.set_base(BattleStats.REGEN_STAMINA, 10 * StatMath.ONE)
 		actor.mark_dirty()
-		actor.gear_cards = {"shift": 0, "pressure": 0, "resonance": 0, "pawl": 0,
+		MechanistBattle.of(actor).cards = {"shift": 0, "pressure": 0, "resonance": 0, "pawl": 0,
 			"repeat": 0, "timing": 0, "recycle": 0, "clutch": 1}
-		actor.gear_drives[row.uids[1]] = [row.uids[0]]
+		MechanistBattle.of(actor).drives[row.uids[1]] = [row.uids[0]]
 		BattleSim.run_context(ctx, 1.9)
 		t.eq(ctx.calls.size(), 1 if blocked else 2, "检查其他成本")
-		t.check(actor.gear_pending.is_empty(), "没有遗留挂起")
+		t.check(MechanistBattle.of(actor).pending.is_empty(), "没有遗留挂起")
 		if not blocked and ctx.calls.size() == 2:
 			t.eq(ctx.calls.back().at, 16000, "恢复六点恰在 1.6 秒补发")
 			t.check(ctx.calls.back().ok, "补发成功")
