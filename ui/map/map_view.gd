@@ -866,6 +866,13 @@ func _draw() -> void:
 				width = 1.5
 			_layout.draw_edge(self, graph, e, pos[e.from_id], pos[e.to_id], color, width, rect)
 
+	for pair: Array in graph.layout_meta.get(Weather.MELTED, []):     # WEATHER-02 暖冬：断掉的冰面，两头各留一小截
+		if pos.has(int(pair[0])) and pos.has(int(pair[1])):
+			var a: Vector2 = pos[int(pair[0])]
+			var b: Vector2 = pos[int(pair[1])]
+			for ends: Array in [[a, b], [b, a]]:
+				draw_dashed_line((ends[0] as Vector2).lerp(ends[1], 0.18), (ends[0] as Vector2).lerp(ends[1], 0.36), Color(_ink(UiPalette.DIM), 0.6), EDGE_W, 6.0)
+
 	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
 		var f := 1.0
 		for id in clique:

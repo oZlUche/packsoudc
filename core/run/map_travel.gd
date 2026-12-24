@@ -67,6 +67,8 @@ var debt_due: Callable = Callable()
 ## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
 var step_spare: Callable = Callable()
 var spare_spent: Callable = Callable()
+## WEATHER-02（上升风）：这一步是不是登高一层、不花时间（`func(intent) -> bool`）。[RunState] 设
+var climb_free: Callable = Callable()
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
 var walked: Dictionary = {}
 ## 136：上一次免费之后付过行动点的步数（走一步 / 传送都算；原地等待不算）。跟着存档
@@ -254,6 +256,8 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var had := new_places if places < 0 else places
 	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
 	var gift := fresh and had + 1 >= new_place_every
+	if climb_free.is_valid() and climb_free.call(intent):     # 天候免的这一步不用掉别的免费步，新地方照数
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false}
 	var now := 0 if gift else had + int(fresh)
 	if gift:     # 这一步由挎包免，不动「熟门熟路」的计数，两样不会挤在同一步上
 		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": false}
@@ -315,7 +319,7 @@ func new_places_left() -> int:
 
 ## 有没有会让某一步不花行动点的东西（找路估下界时用）
 func may_step_free() -> bool:
-	return free_step_every > 0 or new_place_every > 0
+	return free_step_every > 0 or new_place_every > 0 or climb_free.is_valid()
 
 
 ## 是否满足「赴约」：付费徒步首访自己改过的节点。refund 按 CountdownModule 提供的前后实差。

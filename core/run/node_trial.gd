@@ -26,7 +26,7 @@ const DEFAULTS := {
 	"finds": "",         # 搜索点每次搜出什么：一次一段用 / 隔开，一次几件用 , 隔开；空 = 随机
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
-	"weather": "",       # 天候：fog / rain / fair / herds；空 = 晴天
+	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
 	"hunters": false,    # 猎手会不会来
 	"seed": 1,
 }
