@@ -6,7 +6,7 @@ static func offer(f: GameFlow, index: int) -> Dictionary:
 	if f == null or f.meta == null or not f.writable() or not f.facility_open(&"canteen") or not f.facility_open(&"nursery"):
 		return {}
 	var c := f.meta.canteen
-	if c.eaten or c.pot.item_count() != 0 or index < 0 or index >= c.menus.size():
+	if c.eaten or c.food_count() != 0 or index < 0 or index >= c.menus.size():
 		return {}
 	var menu := c.menus[index]
 	var need := {}

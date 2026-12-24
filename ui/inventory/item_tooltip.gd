@@ -1431,6 +1431,8 @@ static func set_name_of(id: StringName) -> String:
 ## 加成（金色粗体；百分比的在名字后面挂小字「马库斯 +2.6」= 对当前角色实际加多少，固定值对谁都一样不写）、饱腹（0 不写）；
 ## 器官一条特性一行，好处绿、代价红，好处在前。不是食材 / 表里没有返回空
 static func canteen_line(def: ItemDef) -> String:
+	if Cookware.is_ware(def):
+		return Cookware.does(def.id) + "\n" + UiText.t("ware.move_tip")
 	if not Canteen.is_ingredient(def):
 		return ""
 	var rows: Array = []

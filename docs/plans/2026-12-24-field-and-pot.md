@@ -6,6 +6,8 @@
 > |---|---|---|---|---|
 > | [FIELD-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#field-01) | 田里的四样摆件 | fix-05 | `collab/field-01-r1` | 已交付 |
 > | [POT-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#pot-01) | 三样锅具 | claude-2 | `collab/pot-01-r1` | 已指定，待开工 |
+> | [FIELD-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#field-01) | 田里的四样摆件 | fix-05 | `collab/field-01-r1` | 已指定，待开工 |
+> | [POT-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#pot-01) | 三样锅具 | claude-2 | `collab/pot-01-r1` | 已交 #3240 |
 >
 > 全稿都已接手。
 

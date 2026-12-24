@@ -1582,7 +1582,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	if items != null:
 		m._pocket_placed()
 	m.canteen = Canteen.from_dict(d.get("canteen", null), items)     # 355：老档没有 = 空的
-	for inst in m.canteen.store.items() + m.canteen.pot.items():
+	for inst in m.canteen.store.items() + m.canteen.pot.items() + m.canteen.wares:
 		m._next_uid = maxi(m._next_uid, (inst as ItemInstance).uid + 1)
 	for g in m.nursery.fields:
 		for inst in g.items():
