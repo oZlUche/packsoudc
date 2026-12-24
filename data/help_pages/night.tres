@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_dahec"]
+
+[resource]
+script = ExtResource("1_dahec")
+id = &"night"
+display_name = "夜里出发"
+display_names = {
+"en": "Night Departures"
+}
+category = &"map"
+order = 12
+text = "夜里看不远，只能靠一盏{item:night_lantern}。敌人更硬，倒计时更短，搜到的和店里卖的也更好。
+
+提灯四边每空一格，就能多看一步。打赢首领，天就亮了。"
+texts = {
+"en": "You can't see far at night and rely on a {item:night_lantern}. Foes are tougher and the Countdown is shorter, but finds and shop goods are better.
+
+Each empty cell beside the lantern lets you see one step further. Beating the boss brings the dawn."
+}
+related = Array[String](["weather", "countdown_and_closing", "shop"])
+see_items = Array[StringName]([&"moth_dust"])
+where = "出发页。打赢过首领的主图可以夜里走，小型地图不行。"
+wheres = {
+"en": "On the departure page, for main maps whose boss you have beaten. Small maps have no night."
+}
+met = &"night"

@@ -300,6 +300,7 @@ static func run_once(t: TestCase) -> void:
 	t.check((b["feats"] as Dictionary).erase("second_map"), "记下「还没走够」（ACH-02），别的一次成绩不变")
 	var moved := []
 	var apart := []
+	t.check((b["flags"] as Dictionary).erase("met:linked_trip"), "百科记住走过第二张图（CODEX-01），别的旗标一样")
 	for k in b:
 		if JSON.stringify(a.get(k)) != JSON.stringify(start.get(k)):
 			moved.append(k)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_5rcoh"]
+
+[resource]
+script = ExtResource("1_5rcoh")
+id = &"elite_origins"
+display_name = "精英的来头"
+display_names = {
+"en": "Elite Origins"
+}
+category = &"combat"
+order = 11
+text = "有些精英带着一种来头，写在名字前面。它们更难对付，打赢多得 {rule:origin_xp}% 经验，掉的东西也更多。
+
+每种来头都有弱处，开打前先看敌情。"
+texts = {
+"en": "Some elites have an origin, shown before their name. They are harder to beat, but give {rule:origin_xp}% more XP and drop more loot.
+
+Every origin has a weak side. Check the enemy intel before you fight."
+}
+related = Array[String](["enemy_kinds", "battle_and_prebattle", "node_types"])
+where = "主图里的精英点。"
+wheres = {
+"en": "At elite nodes on main maps."
+}
+met = &"elite_origins"

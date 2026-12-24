@@ -173,6 +173,11 @@ static func _typed(token: String, ctx: Dictionary) -> Variant:
 			if lv == null:
 				return null
 			return _paint(str(lv), String(TYPED_STYLES["item_stat"]))
+		"rule":     # CODEX-01：规则常量里的数（[RuleNumbers]）
+			var num_of: Variant = RuleNumbers.of(arg)
+			if num_of == null:
+				return null
+			return _paint(num(num_of) if num_of is float else str(num_of), String(TYPED_STYLES["item_stat"]))
 		"faith_deed", "faith_offer", "faith_perk":
 			var n: Variant = _faith_stat(kind, arg, ctx)
 			if n == null:

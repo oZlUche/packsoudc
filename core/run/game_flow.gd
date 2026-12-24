@@ -3437,6 +3437,7 @@ func encyclopedia() -> Encyclopedia:
 	_encyclopedia.learned = knows_recipe     # DISH-01
 	_encyclopedia.reaction_lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.reaction_seen(id)     # 175
 	_encyclopedia.extra_lines = func(id: String) -> Array[String]: return Sides.lines(meta) if id == Encyclopedia.FACTION_PAGE else [] as Array[String]     # DISPUTE-01
+	_encyclopedia.met = func(id: StringName) -> bool: return names_revealed() or CodexMet.has(id, meta, run, chapters)     # CODEX-01
 	return _encyclopedia
 
 
@@ -5097,6 +5098,7 @@ func _settle_run() -> void:
 	P07EarthTrial.on_end(run, result.is_extracted())     # P07-1E：胜负都留发现，本趟试用清掉
 	if not _settled:
 		_settled = true
+		CodexMet.keep(meta, run)     # CODEX-01
 		last_tutorial_reward = {}
 		last_commissions = {}
 		last_earth_found = false
@@ -5940,6 +5942,7 @@ func take_link(chapter: ChapterDef) -> String:
 	first["credit"] = rows["credit"]
 	var next := LinkedTrip.carry(run, _next_map(chapter), first, rows["hold"])
 	ItemInstance.reserve_uid_above(mark)     # 新图的道具别用上这一趟用过的编号
+	CodexMet.keep(meta, run)     # CODEX-01：上一张图看见过的，换了图就看不到了
 	if next != null:
 		next.parcel_trip = P06ParcelTrip.start(meta, P06MapParcels.map_of(chapter, tutorial_chapters()))
 		_adopt(next)
