@@ -634,19 +634,25 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 
 
 #region EXTRACT-01 顺路的货车、信号烟
+var _ways_out: VBoxContainer = null     # 「搭车」「点信号烟」上下排在一起
 var _wagon_button: Button = null
 var _smoke_button: Button = null
 var _smoke_note := -1
 
 
-func _ways_out_key(key_name: String, act: Callable, top: float) -> Button:
+func _ways_out_key(key_name: String, act: Callable) -> Button:
+	if _ways_out == null:
+		_ways_out = VBoxContainer.new()
+		_ways_out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_ways_out)
+		_ways_out.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_ways_out.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_ways_out.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_ways_out.offset_bottom = -40
 	var b := _button("", act, 20)
 	b.name = key_name
-	add_child(b)
-	b.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	b.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	b.offset_top = top
-	b.offset_bottom = top + 54
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ways_out.add_child(b)
 	b.hide()
 	return b
 
@@ -656,7 +662,7 @@ func _sync_ways_out() -> void:
 	var free := _map_available() and _coach == null
 	var ride := free and RoadWagon.can_board(_run)
 	if ride and _wagon_button == null:
-		_wagon_button = _ways_out_key("WagonKey", open_wagon, -130)
+		_wagon_button = _ways_out_key("WagonKey", open_wagon)
 		_wagon_button.text = WaysOutText.tx("ride")
 	if _wagon_button != null:
 		_wagon_button.visible = ride
@@ -664,7 +670,7 @@ func _sync_ways_out() -> void:
 	var p := SignalSmoke.preview(_run) if free and not lit else {}
 	var show_smoke: bool = free and (SignalSmoke.can_wait(_run) if lit else p["shown"])
 	if show_smoke and _smoke_button == null:
-		_smoke_button = _ways_out_key("SmokeKey", smoke_act, -190)
+		_smoke_button = _ways_out_key("SmokeKey", smoke_act)
 	if _smoke_button != null:
 		_smoke_button.visible = show_smoke
 		if show_smoke:

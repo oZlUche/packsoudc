@@ -13,13 +13,15 @@ const NEAR := 0.25
 const FAR := 0.7
 const KEY := "wagon"
 const REASON := &"wagon"
+## 测试关掉它：固定种子的老用例验的是商队等别的东西，不该因为这一局掷中货车而改
+static var allowed := true
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 
 
 #region 投放
 ## 开局落位时掷一次；随机数自己一条，没掷中什么也不碰
 static func offer(run: RunState) -> Dictionary:
-	if run.chapter == null or run.travel == null or run.chapter.profile != &"" or FieldRest.is_tutorial(run):
+	if not allowed or run.chapter == null or run.travel == null or run.chapter.profile != &"" or FieldRest.is_tutorial(run):
 		return {}
 	var cd := CountdownModule.of(run)
 	if cd == null or not cd.has_countdown():
