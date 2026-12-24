@@ -74,6 +74,11 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var line := produce_line(node)
 		if line != "":
 			text += "\n" + line
+	if cat == "chest" and run != null and run.travel != null and ChestTemper.seen(run.map, node, run.travel.current_id):     # CHEST-01
+		var temper := ChestTemper.of(node)
+		text = "[b]%s[/b]\n%s" % [UiText.t("chest." + String(temper)), UiText.t("chest.%s_tip" % temper)]
+		if temper == ChestTemper.SCALE:
+			text = text % ChestTemper.needs(node, run.events.chest_rules())
 	# 127：没用过的搜索点 —— 进阶的第一行写明；有保底就加一行「每次至少几件，其中……」
 	if node != null and category_of(node) == "search":
 		if SearchSession.is_advanced(node):
