@@ -30,6 +30,9 @@ const ROOM := &"room"
 
 const NUMERIC := &"numeric"
 const SPACE := &"space"
+## AFFIX-01：联动（看旁边是什么）、代价（多给也多付）
+const LINK := &"link"
+const PRICE := &"price"
 
 ## 主属性 → 战斗属性键
 const STATS := {&"damage": &"damage", &"block": &"block", &"max_armor": &"max_armor"}
@@ -252,8 +255,10 @@ static func _source_problem(row: Dictionary, source: String) -> String:
 
 static func _candidate_problem(id: StringName, row: Dictionary, def: ItemDef, stat: StringName, db: ItemDatabase) -> String:
 	var cat := StringName(String(row.get("category", "")))
-	if cat != NUMERIC and cat != SPACE:
+	if not [NUMERIC, SPACE, LINK, PRICE].has(cat):
 		return "类别 %s 不认识" % cat
+	if AffixKinds.ALL.has(id):
+		return AffixKinds.problem(id, row, def, stat)
 	if id != FLAT and id != PCT and id != EDGE and id != ROOM:
 		return "候选 %s 不认识" % id
 	if id == PCT:
@@ -339,6 +344,8 @@ static func value_of(id: StringName, def: ItemDef, r: Dictionary = rules(), stat
 	var row: Dictionary = (r.get("candidates", {}) as Dictionary).get(String(id), {})
 	if id == PCT:
 		return int(row.get("percent", 0))
+	if row.has("tiers"):
+		return AffixKinds.tier_value(row, stat if stat != &"" else stat_of(def, r), def.rarity)
 	return int((row.get("values", {}) as Dictionary).get(String(stat if stat != &"" else stat_of(def, r)), 0))
 
 
@@ -446,7 +453,7 @@ static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase
 	var complex := 0
 	var rolls: Array = []
 	while rolls.size() < slots:
-		# 先按类别权重抽类别（只在还有候选的类别里），再在类内等权
+		# 先按类别权重抽类别（只在还有候选的类别里），再在类内按 [method weight_in] 抽
 		var by_cat := {}
 		for id in remaining:
 			var cand: Dictionary = table.get(String(id), {})
@@ -470,8 +477,7 @@ static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase
 			if pick < 0.0:
 				chosen = String(cat)
 				break
-		var in_cat: Array = by_cat[chosen]
-		var id := StringName(String(in_cat[rng.randi_range(0, in_cat.size() - 1)]))
+		var id := pick_in(by_cat[chosen], rng, r)
 		rolls.append({"id": String(id), "value": value_of(id, def, r, stat_for(def, source, r))})
 		remaining.erase(id)
 		var row: Dictionary = table.get(String(id), {})
@@ -483,6 +489,21 @@ static func roll(def: ItemDef, seed_value: int, source: String, db: ItemDatabase
 	if rolls.size() < slots:
 		out["miss"] = slots - rolls.size()
 	return out
+
+
+## AFFIX-01：候选在它那一类里的权重（`weight`，不写 = 1）
+static func weight_in(id: StringName, r: Dictionary = rules()) -> float:
+	return maxf(0.0, float(((r.get("candidates", {}) as Dictionary).get(String(id), {}) as Dictionary).get("weight", 1)))
+
+
+## 在一类里抽一条：权重都一样时等概率（随机数的走法和以前一样），不一样时按权重
+static func pick_in(ids: Array, rng: RandomNumberGenerator, r: Dictionary = rules()) -> StringName:
+	var weights: Array[float] = []
+	for id in ids:
+		weights.append(weight_in(StringName(String(id)), r))
+	if weights.max() == weights.min():
+		return StringName(String(ids[rng.randi_range(0, ids.size() - 1)]))
+	return StringName(String(ids[MapRng.pick_index(weights, rng)]))
 
 
 ## 给一件新实物生成一次并写上（已经有词条的不重掷）。返回写上的那份；没写返回空表
