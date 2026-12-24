@@ -375,7 +375,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@dim]%s[/color]" % UiText.t("tip.wild"))
 	var spec := spec_for(inst, board)
 	var compiled: CompiledItem = spec.item_of(inst.uid) if spec != null else null
-	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid)):
+	if compiled == null and spec != null and not spec.items.is_empty() and (board == null or not board.has_item(inst.uid) or Cursed.quiet(board, inst)):
 		compiled = spec.items[0]     # 单独编的那块棋盘上只有它的副本
 	var use_stats: StatSet = spec.stats_with_opening(compiled) if compiled != null else null
 	var weapon := def.tags.has(&"weapon") or wild     # 212：魔兽身上的器官就是它的武器
@@ -1778,7 +1778,7 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 	var wild := is_wild_on(inst, board)
 	if inst == null or inst.def == null or BattleCompiler.profile_of(inst.def, wild) == null:
 		return null
-	if board != null and board.has_item(inst.uid):
+	if board != null and board.has_item(inst.uid) and not Cursed.quiet(board, inst):     # CURSE-01：不出手的，照单独摆着时写
 		if player_spec_probe.is_valid():
 			var player := player_spec_probe.call(board) as CombatantSpec
 			if player != null:
