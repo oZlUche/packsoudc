@@ -3188,7 +3188,10 @@ static func _validate_enemy(def: EnemyDef, ctx: Context, report: ImportReport) -
 		report.error("element_body", "元素之躯 '%s' 不认识（%s）" % [def.element_body, " / ".join(PackedStringArray(EnemyDef.ELEMENT_BODIES))])     # 426
 	if def.element_body_taken < 1.0:
 		report.warn("element_body_taken", "元素之躯的倍率小于 1：另外两种元素反而打得少")
-	for b in def.immune_buffs:     # 210
+	for b in def.halved_buffs:     # AILMENT-01
+		if def.immune_buffs.has(b):
+			report.error("halved_buffs", "状态 '%s' 已经免疫，不用再减半" % b)
+	for b in def.immune_buffs + def.halved_buffs:     # 210
 		if not ctx.buffs.is_empty() and not ctx.buffs.has(b):
 			report.error("immune_buffs", "找不到状态 '%s'" % b)
 	for b in def.traits:     # HOUR-ENEMY-01

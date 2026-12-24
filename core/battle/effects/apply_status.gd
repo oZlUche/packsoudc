@@ -36,6 +36,9 @@ static func give_now(ctx: RuleContext, who: CombatantRuntime, def: BuffDef, n: i
 	if who.is_immune(def.id):
 		who.apply_buff(def, n, ctx.battle.now)     # 210：免疫 —— 印不存在，也就不引发反应；只留追踪那一笔
 		return 0
+	n = who.halve(def.id, n)     # AILMENT-01：和免疫一样在反应前面算
+	if n <= 0:
+		return 0
 	if def.element != &"":
 		n = ReactionResolver.before_status(ctx.battle, who, def, n)
 		if n <= 0 or who.dead:

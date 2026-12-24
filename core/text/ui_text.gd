@@ -2202,6 +2202,7 @@ const TEXT := {
 	"brazier.intel": {"zh": "每 %s 秒添一次火，武器伤害 +%s，最多 %d 次；受到 %d 次冰霜伤害，火灭 %s 秒，灭着不添火，加过的伤害不退", "en": "Stokes the fire every %ss for +%s weapon damage, up to %d times; %d hits of ice damage put it out for %ss: no stoking, but damage already gained stays"},
 	"cart.last": {"zh": "第 %d 车矿撞了过来，这是最后一车", "en": "Ore cart %d comes crashing in, the last of them"},
 	"strip.special_immune": {"zh": "免疫%s", "en": "Immune to %s"},
+	"strip.special_halved": {"zh": "%s减半", "en": "Half %s"},     # AILMENT-01
 	# 426：元素之躯（名字、特殊能力那一行、名牌徽记的悬浮说明）
 	"body.fire": {"zh": "火焰之躯", "en": "Fire Body"},
 	"body.ice": {"zh": "冰霜之躯", "en": "Frost Body"},

@@ -44,6 +44,8 @@ var taken_pct: float = 0.0
 var wild: bool = false
 ## 210：免疫的状态 id（机关不流血不中毒）—— 原样进 [member CombatantSpec.immune_buffs]
 var immune_buffs: Array[StringName] = []
+## AILMENT-01：只吃一半的状态 id —— 原样进 [member CombatantSpec.halved_buffs]
+var halved_buffs: Array[StringName] = []
 ## 281（寂灭的试炼）：只受这一种伤害，其余（真实伤害也算）归零；空 = 不限 —— 原样进 [member CombatantSpec.only_damage_type]
 var only_damage_type: StringName = &""
 ## 426：元素之躯（[member EnemyDef.element_body]）与另外两种元素的倍率 —— 原样进 [member CombatantSpec.element_body]

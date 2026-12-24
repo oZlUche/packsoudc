@@ -228,6 +228,8 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 		immune.append(Names.of(b) if b != null and b.display_name != "" else String(id))
 	if not immune.is_empty():
 		out.append(UiText.t("strip.special_immune") % UiText.t("tip.list_sep").join(immune))
+	if not spec.halved_buffs.is_empty():     # AILMENT-01
+		out.append(UiText.t("strip.special_halved") % UiText.t("tip.list_sep").join(spec.halved_buffs.map(func(id: StringName) -> String: return Names.of(lib.get(id)))))
 	for p in spec.passives:
 		var n := p as PassiveNote
 		var line := n.name

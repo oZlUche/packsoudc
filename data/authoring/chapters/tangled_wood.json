@@ -176,6 +176,20 @@
   "main_role": "stage",
   "main_successor": "stranded_hulk",
   "boss_ticket": "ticket_elite",
+  "map_drops": {
+    "envenomed_gauntlet": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "poison_arrows": {
+      "elite": 0.15,
+      "core": 0.3
+    },
+    "steel_stiletto": {
+      "elite": 0.08,
+      "core": 0.15
+    }
+  },
   "rules": [
     "林子里的空地绕成一圈，挨着的两块之间只有一条小路，去哪块都有两个方向。首领在最远的那块。",
     "空地有三种：猎场战斗多，药圃草木多，旧营宝箱和搜索点多。没走进小路就看得见。",
