@@ -169,6 +169,8 @@ func _fill_head() -> void:
 	go_btn.name = "Go"
 	go_btn.disabled = _foes.is_empty()
 	_head.add_child(go_btn)
+	if BenchPuzzles.all_done(flow.meta):
+		_head.add_child(BenchDummy.make(true))     # PUZZLE-01：二十道小题都做完了
 
 
 func _drop(p_name: String, names: Array, now: int, on_pick: Callable) -> OptionButton:

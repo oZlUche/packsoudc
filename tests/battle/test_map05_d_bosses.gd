@@ -135,9 +135,9 @@ static func run_in_run(t: TestCase) -> void:
 			if f.save() and f.continue_run():
 				t.eq(FordCore.boss_of(f.run), boss, "读档不换首领")
 		f.run.dispose()
-	t.eq(seen.keys().size(), 2, "40 局两名都出现（%s）" % [seen])
+	t.eq(seen.keys().size(), 3, "40 局三位都出现（%s）" % [seen])     # FORD-BOSS-03：冰下的人
 	for k in seen:
-		t.check(int(seen[k]) >= 10, "%s 出现 %d 次，大约各半" % [k, seen[k]])
+		t.check(int(seen[k]) >= 6, "%s 出现 %d 次，大约各三分之一" % [k, seen[k]])
 	t.check(preload("res://ui/game/core_signs.gd")._clue("white_elk").get("zh", "").contains("蹄印"), "鹿王的迹象：成对的深蹄印")
 	t.check(preload("res://ui/game/core_signs.gd")._clue("frost_crown").get("zh", "").contains("火盆"), "霜冠的迹象：火盆全灭")
 	S.cleanup(Mine.SLOT)
@@ -158,7 +158,7 @@ static func _with_boss(t: TestCase, c: TestSupport.Content, want: StringName, wh
 static func run_boss_numbers(t: TestCase) -> void:
 	t.begin("MAP05-D 首领数值（正常难度核心点）：鹿王生命约 600、格挡约 2，顶角 38 / 蹄 12；霜冠生命约 540、格挡约 4，冰棱 22")
 	var c := Base._content()
-	for want: StringName in FordCore.BOSSES:
+	for want: StringName in [&"white_elk", &"frost_crown"]:
 		var got := _with_boss(t, c, want)
 		if got.is_empty():
 			continue

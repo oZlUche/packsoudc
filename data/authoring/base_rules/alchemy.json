@@ -10,6 +10,10 @@
     "commission",
     "ticket"
   ],
+  "refuse_ids": [
+    "wet_letter",
+    "named_envelope"
+  ],
   "no_dust_tags": [
     "crystal"
   ]

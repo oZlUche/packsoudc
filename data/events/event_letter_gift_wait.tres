@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_8bdf2"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_3efcq"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pick_item.gd" id="3_vx2y6"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_wwm4p"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_0qe4d"]
+
+[sub_resource type="Resource" id="Resource_0trwh"]
+script = ExtResource("3_vx2y6")
+key = &"letter"
+
+[sub_resource type="Resource" id="Resource_r48lu"]
+script = ExtResource("1_8bdf2")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_3efcq")]([SubResource("Resource_0trwh")])
+
+[sub_resource type="Resource" id="Resource_lv44m"]
+script = ExtResource("3_vx2y6")
+slot = 1
+key = &"letter"
+
+[sub_resource type="Resource" id="Resource_isko1"]
+script = ExtResource("1_8bdf2")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_3efcq")]([SubResource("Resource_lv44m")])
+
+[sub_resource type="Resource" id="Resource_yxxna"]
+script = ExtResource("3_vx2y6")
+slot = 2
+key = &"letter"
+
+[sub_resource type="Resource" id="Resource_6dixa"]
+script = ExtResource("1_8bdf2")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_3efcq")]([SubResource("Resource_yxxna")])
+
+[resource]
+script = ExtResource("5_0qe4d")
+id = &"event_letter_gift_wait"
+title = "窗口有灯"
+titles = {
+"en": "A Light in the Window"
+}
+text = "有人敲门，三下。你去开，外面没有人，地上有双湿脚印，朝里。"
+texts = {
+"en": "Someone knocks, three times. You open the door. No one is there. There is one set of wet footprints on the floor, leading in."
+}
+options = Array[ExtResource("1_8bdf2")]([SubResource("Resource_r48lu"), SubResource("Resource_isko1"), SubResource("Resource_6dixa")])

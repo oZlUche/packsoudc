@@ -1,0 +1,26 @@
+{
+  "id": "wellkeeper_bucket",
+  "display_name": "守井人的桶",
+  "display_names": {
+    "en": "Wellkeeper's Bucket"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 6,
+  "tags": [
+    "shield"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "block": 7
+    }
+  }
+}

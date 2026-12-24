@@ -232,6 +232,8 @@ class _Narration:
 					_alone(i, e, _who(e.side) + " " + ArrowTrick.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif Gloves.IDS.has(StringName(effect)):     # GLOVE-01
 					_alone(i, e, _who(e.side) + " " + Gloves.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1)))
+				elif effect == Outfits.EFFECT_DODGE or effect == Outfits.EFFECT_FIRE:     # SET-01
+					_alone(i, e, _who(e.side) + " " + Outfits.message(e, _item(e.side, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
 				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
 					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))

@@ -80,6 +80,8 @@ var percent: int = 0
 var inverted: bool = false
 ## 完全取消这一次
 var cancelled: bool = false
+## SET-01：这一下是闪过去的（取消的一种）。同一次出手的几段只有头一段记
+var dodged: bool = false
 ## 426：是被【元素之躯】免疫掉的（飘「免疫」）
 var element_immune: bool = false
 ## 实际被格挡挡掉的量（153：原名 armor；破绽为负）

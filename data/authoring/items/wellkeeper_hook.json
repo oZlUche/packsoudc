@@ -1,0 +1,48 @@
+{
+  "id": "wellkeeper_hook",
+  "display_name": "守井人的钩",
+  "display_names": {
+    "en": "Wellkeeper's Hook"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 5,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "one_hand"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 28
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.2
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 7.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}
