@@ -4,10 +4,8 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ELITE-04](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#elite-04) | 三名精英 | claude-3 | `collab/elite-04-r1` | 已接手（12-24） |
-> | [HUNTER-03](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#hunter-03) | 两名猎手 | claude-4 | `collab/hunter-03-r1` | 已交，等合并 |
-> | [ELITE-04](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#elite-04) | 三名精英 | claude-3 | `collab/elite-04-r1` | 已交 #3261 |
-> | [HUNTER-03](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#hunter-03) | 两名猎手 | claude-4 | `collab/hunter-03-r1` | 已指定，待开工 |
+> | [ELITE-04](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#elite-04) | 三名精英 | claude-3 | `collab/elite-04-r1` | 已入 main #3261 |
+> | [HUNTER-03](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#hunter-03) | 两名猎手 | claude-4 | `collab/hunter-03-r1` | 已入 main #3253 |
 >
 > 全稿都已接手。
 
