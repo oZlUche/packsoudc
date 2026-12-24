@@ -1,0 +1,18 @@
+{
+  "id": "berry_mead",
+  "display_name": "莓子蜜",
+  "display_names": {
+    "en": "Berry Mead"
+  },
+  "inputs": [
+    "candied_fruit",
+    "wild_berry"
+  ],
+  "output": "berry_mead",
+  "adjacent": true,
+  "learned_at": "tangled_wood",
+  "note": "把蜜饯拖到野莓上。",
+  "notes": {
+    "en": "Drag Candied Fruit onto Wild Berries."
+  }
+}

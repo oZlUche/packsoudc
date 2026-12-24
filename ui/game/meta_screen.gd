@@ -292,6 +292,7 @@ func open(payload: Dictionary) -> void:
 	board_col.add_child(_expedition)
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
+	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
 	_new_run_btn = _expedition.start_btn
 	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
@@ -716,6 +717,7 @@ func _rebuild_home() -> void:
 	_expedition = board
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
+	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)
 	_new_run_btn = _expedition.start_btn
 
@@ -1245,6 +1247,24 @@ func _fill_adds(r: SmithRecipeDef, dust: Dictionary) -> bool:
 	return false
 
 
+## TECH-TREE-03【并排】：两件成品的占格、工钱和用料放在一起，下面一句仓库的料够不够两件都打
+func show_compare(a: StringName, b: StringName) -> Control:
+	var ra := SmithRecipeDef.find(flow.smith_recipes, a)
+	var rb := SmithRecipeDef.find(flow.smith_recipes, b)
+	if ra == null or rb == null or _arrival != null:
+		return _arrival
+	var box: Control = load("res://ui/widgets/compare_box.gd").make(flow, ra, rb)
+	_stone_notice(&"", box, box.verdict, [[UiText.t("gift.close"), _close_compare, true]])
+	_arrival.name = "CompareNotice"
+	return _arrival
+
+
+func _close_compare() -> void:
+	if _arrival != null:
+		_arrival.queue_free()
+		_arrival = null
+
+
 ## 点一格：这一行没挑的挑上（满了、别的行挑走了的不加），挑了的取消
 func toggle_forge_pick(key: String, uid: int) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, _forge_id)
@@ -1508,6 +1528,8 @@ func middle_width(p_screen: Vector2) -> float:
 ## 178（待定 2 选 A）：进基地落哪一页 —— 从结算屏回来、带回来的背包还没清空 → 「仓库」页；否则家。
 ## 342 B2：教程刚走完、还有设施没开 → 委托页的剧情（先去把三份引导单办了）
 func initial_tab(payload: Dictionary) -> String:
+	if payload.has("tab"):
+		return String(payload["tab"])
 	if payload.has("result") and flow.meta.has_pending_board():
 		return "warehouse"
 	if not flow.meta.process_pending.is_empty():
@@ -1771,6 +1793,35 @@ func open_nursery_plot(plot: int) -> void:
 		panel.call("show_plot", plot)
 
 
+#region STEWARD-01 照上回再来
+## 点过【照上回再来】、正在先收带回来的东西；翻去别的页就算了
+var _again := false
+
+
+func repeat_trip() -> void:
+	if _again_ready():
+		flow.new_run(true)
+		return
+	show_tab("warehouse")
+	_again = true
+	say(UiText.t("again.clear_first"))
+
+
+## 带回来的收完了、待入库的也放进去了
+func _again_ready() -> bool:
+	if not flow.meta.reward_pending.is_empty():
+		flow.meta.store_pending()
+	return not flow.meta.has_pending_board() and flow.meta.reward_pending.is_empty()
+
+
+func _go_again() -> void:
+	if not _again or not is_inside_tree() or _drag.is_dragging() or not _again_ready():
+		return
+	_again = false
+	flow.new_run(true)
+#endregion
+
+
 ## Q119：从出征页直接打开集市本次补给清单。
 func open_carry_supply() -> void:
 	if _expedition == null or not _expedition.can_offer_carry_supply():
@@ -1791,6 +1842,7 @@ func _build_smithy(root: Control) -> Control:
 	_smithy = SmithyPanelScript.new()
 	_smithy.setup(flow, font)
 	_smithy.changed.connect(_refresh)
+	_smithy.compare_requested.connect(func(a: StringName, b: StringName) -> void: show_compare(a, b))     # TECH-TREE-03
 	_smithy.pick_requested.connect(func(id: StringName): show_forge_pick(id))     # 作者 2026-11-27：打造自己挑料
 	root.add_child(_smithy)
 	return _smithy
@@ -2590,6 +2642,7 @@ func show_tab(p_name: String) -> void:
 		open_shelf(p_name)
 		return
 	close_shelf()
+	_again = false
 	var was := page()
 	if p_name == "sell":
 		p_name = "warehouse"
@@ -2909,6 +2962,8 @@ func close_camp_gift() -> void:
 
 
 func _refresh() -> void:
+	if _again:
+		_go_again.call_deferred()     # STEWARD-01：等这一下放完再走
 	_refresh_satchel_key()
 	_refresh_shelf_labels()
 	if _expedition != null:

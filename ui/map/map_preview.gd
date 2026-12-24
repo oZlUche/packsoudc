@@ -51,6 +51,8 @@ var canvas: Rect2 = Rect2()
 var rect_frame: bool = false
 ## 作者 12-05 (4)：终点（核心点）离画布中心几个环距（和入口的 rel 一样，和尺寸无关）
 var ends: Array[Vector2] = []
+## SLUICE-01：挑了闸 —— 新开的路、淹掉的路（[method Sluice.gates] 里的一道；空 = 没开）
+var gate: Dictionary = {}
 var _veil: Color = Color(0, 0, 0, 0)
 ## 目标半径与现在的半径（都是 × 较短边一半）
 var target_frac: float = 0.0
@@ -93,6 +95,8 @@ const FRAME_MARGIN := SOFTNESS + 12.0
 const FRAME_CORNER := 18.0
 ## 格阵的路上每个点画一个小圆点（只标出路口，不分类型）
 const PATH_DOT := 2.5
+## SLUICE-01：淹掉的路
+const FLOOD := Color("5fb4e6")
 
 ## 383 第七节：出生点的材料偏向 {出生点 id: 方向}（开局屏填）；旗子右边挂这一系的标签图，选中的加一圈黄铜边（UI设计 v2-5）
 var biases: Dictionary = {}:
@@ -191,6 +195,13 @@ func show_graph(skin_id: StringName, p_graph: MapGraph, scale_id: StringName, an
 	_open(skin_id, scale_id, animate)
 
 
+## SLUICE-01：点没动、只换了路：不重新化开，挑好的出生点也留着
+func reroute(p_graph: MapGraph, p_gate: Dictionary) -> void:
+	graph = p_graph
+	gate = p_gate
+	queue_redraw()
+
+
 func _open(skin_id: StringName, scale_id: StringName, animate: bool) -> void:
 	var was_open := radius_frac > 0.0
 	skin = skin_id
@@ -223,6 +234,7 @@ func clear() -> void:
 	levels = 0
 	layout = null
 	graph = null
+	gate = {}
 	canvas = Rect2()
 	rect_frame = false
 	ends.clear()
@@ -643,9 +655,29 @@ func _draw_paths(ink: Color, width: float) -> void:
 		if e.is_portal() or not pos.has(e.from_id) or not pos.has(e.to_id):
 			continue
 		_dashed_line(canvas_to_view(pos[e.from_id]), canvas_to_view(pos[e.to_id]), ink, width)
+	_draw_gate(pos, width)
 	var dot := maxf(PATH_DOT, width) * view_zoom
 	for id in pos:
 		draw_circle(canvas_to_view(pos[id]), dot, ink)
+
+
+## SLUICE-01：新开的路画金色实线，淹掉的路画蓝色水纹
+func _draw_gate(pos: Dictionary, width: float) -> void:
+	if gate.is_empty():
+		return
+	var a := canvas_to_view(pos[int(gate["open"][0])])
+	var b := canvas_to_view(pos[int(gate["open"][1])])
+	draw_line(a, b, Color(UiTheme.INK, 0.8), width + 5.0, true)
+	draw_line(a, b, GLOW_HOVER, width + 2.0, true)
+	a = canvas_to_view(pos[int(gate["flood"][0])])
+	b = canvas_to_view(pos[int(gate["flood"][1])])
+	var side := (b - a).orthogonal().normalized()
+	var wave := PackedVector2Array()
+	var steps := maxi(8, int(a.distance_to(b) / 3.0))
+	for i in steps + 1:
+		wave.append(a.lerp(b, float(i) / steps) + side * sin(float(i) * 3.0 / 14.0 * TAU) * 4.0)
+	draw_polyline(wave, Color(UiTheme.INK, 0.8), width + 5.0, true)
+	draw_polyline(wave, FLOOD, width + 2.0, true)
 
 
 ## 画布上一点 → 预览上画在哪（本地像素，含微放大）

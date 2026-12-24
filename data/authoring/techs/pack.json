@@ -28,5 +28,23 @@
     {
       "insight": 3
     }
+  ],
+  "alts": [
+    {
+      "id": "small",
+      "display_name": "保小钱",
+      "display_names": {
+        "en": "Small Change"
+      },
+      "from_level": 2,
+      "effect": {
+        "type": "tech_run_buff",
+        "buffs": [
+          "tech_pack_1",
+          "tech_pack_small_2",
+          "tech_pack_small_3"
+        ]
+      }
+    }
   ]
 }

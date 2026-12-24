@@ -23,5 +23,25 @@
     {
       "funds": 500
     }
+  ],
+  "alts": [
+    {
+      "id": "ration",
+      "display_name": "余粮",
+      "display_names": {
+        "en": "Rations"
+      },
+      "from_level": 2,
+      "effect": {
+        "type": "tech_run_mode",
+        "mode": "ration",
+        "amounts": [
+          1
+        ],
+        "buffs": [
+          "tech_endurance_1"
+        ]
+      }
+    }
   ]
 }

@@ -22,5 +22,21 @@
     {
       "insight": 2
     }
+  ],
+  "alts": [
+    {
+      "id": "listen",
+      "display_name": "听风",
+      "display_names": {
+        "en": "Listen"
+      },
+      "effect": {
+        "type": "tech_run_mode",
+        "mode": "listen",
+        "amounts": [
+          5
+        ]
+      }
+    }
   ]
 }

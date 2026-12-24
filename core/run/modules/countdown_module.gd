@@ -70,12 +70,12 @@ func appointment_rank() -> int:
 #region 这一局的数
 func pause_changed() -> void:
 	if not paused and _run != null and _run.chapter != null and _run.chapter.closing_extract and closing_extract_id() < 0:
-		PaidExtracts.mark_closing(_run.map, limit())
+		Weather.close_early(_run, PaidExtracts.mark_closing(_run.map, limit()), limit())     # WEATHER-02：上升风早关一层
 
 
 ## 这一局的倒计时总数（行动点）；0 = 没有
 func limit() -> int:
-	return limit_for(_run.chapter, _run.scale_id(), carry_value) if _run != null else 0
+	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather) if _run != null else 0
 
 
 func has_countdown() -> bool:
@@ -214,8 +214,8 @@ static func penalty_for(p_chapter: ChapterDef, sid: StringName, value: int) -> i
 
 
 ## 094：算上超带的倒计时；有倒计时的至少留 1
-static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int) -> int:
-	var base := base_limit_for(p_chapter, sid)
+static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: StringName = &"") -> int:
+	var base := Weather.stretch(base_limit_for(p_chapter, sid), sky)     # WEATHER-02：钟走慢了
 	if base <= 0:
 		return 0
 	return maxi(1, base - penalty_for(p_chapter, sid, value))

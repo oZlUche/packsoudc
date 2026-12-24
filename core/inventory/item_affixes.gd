@@ -27,6 +27,8 @@ const FLAT := &"flat"
 const PCT := &"pct"
 const EDGE := &"edge"
 const ROOM := &"room"
+## RACK-01：只能租一趟的背架。留白看有没有放得下的包时不算它们，不然长武器会抽到回营后就用不上的留白
+const RENTED_BAGS: Array[StringName] = [&"rent_rack_long", &"rent_rack_wide", &"rent_rack_pouch"]
 
 const NUMERIC := &"numeric"
 const SPACE := &"space"
@@ -282,7 +284,7 @@ static func room_possible(def: ItemDef, db: ItemDatabase, min_free: int) -> bool
 	var need := def.shape.cell_count() + min_free
 	for id in db.all_ids():
 		var bag := db.get_def(id)
-		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed() or bag.bag_exhibit:     # 展示柜里的不参战，留白在那儿成立不了
+		if bag == null or not bag.is_bag or bag.shape == null or bag.is_unique() or bag.is_sealed() or bag.bag_exhibit or RENTED_BAGS.has(id):     # 展示柜里的不参战，留白在那儿成立不了
 			continue
 		if not bag.bag_accept_tags.is_empty() and not def.has_any_tag(bag.bag_accept_tags):
 			continue     # 只收别的东西的包（箭囊、药水带）装不进它

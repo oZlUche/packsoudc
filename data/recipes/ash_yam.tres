@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_ly41g"]
+
+[resource]
+script = ExtResource("1_ly41g")
+id = &"ash_yam"
+display_name = "灰煨山薯"
+display_names = {
+"en": "Ash-Baked Yam"
+}
+inputs = Array[StringName]([&"mountain_yam", &"wild_scallion"])
+output = &"ash_yam"
+adjacent = true
+learned_at = &"free_mode"
+note = "把山薯拖到野葱上。"
+notes = {
+"en": "Drag Mountain Yam onto Wild Scallion."
+}

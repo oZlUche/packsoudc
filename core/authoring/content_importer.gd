@@ -2429,8 +2429,45 @@ static func import_tech(data: Dictionary, ctx: Context, report: ImportReport) ->
 				report.error("effect.buffs[%d]" % i, "没有局外 buff %s（data/authoring/run_buffs）" % rb.buffs[i])
 			elif b != null and not b.is_meta():
 				report.error("effect.buffs[%d]" % i, "buff %s 不是局外的（scope 得是 META）" % rb.buffs[i])
+	_check_tech_alts(def, ctx, report)
 	ctx.register_tech(def)
 	return def
+
+
+## TECH-TREE-02：另一种选法 —— id 不重、从第几级起在级数以内、说明或效果至少有一样；带 buff 的每条都得是局外的
+static func _check_tech_alts(def: TechDef, ctx: Context, report: ImportReport) -> void:
+	var seen := {}
+	for i in def.alts.size():
+		var alt := def.alts[i]
+		var at := "alts[%d]" % i
+		if alt == null:
+			report.error(at, "空的一种")
+			continue
+		if alt.id == &"" or seen.has(alt.id):
+			report.error(at + ".id", "得有自己的 id：%s" % alt.id)
+		seen[alt.id] = true
+		if alt.display_name.strip_edges() == "":
+			report.error(at + ".display_name", "得有名字")
+		if alt.from_level < 1 or alt.from_level > def.tiers.size():
+			report.error(at + ".from_level", "科技一共 %d 级" % def.tiers.size())
+		if alt.effect == null and alt.description.strip_edges() == "":
+			report.error(at, "effect 和 description 至少写一样")
+		check_text_refs(alt.description, at + ".description", ctx, report)
+		var buffs: Array[StringName] = []
+		if alt.effect is TechRunBuff:
+			buffs = (alt.effect as TechRunBuff).buffs
+			if buffs.size() != def.tiers.size():
+				report.error(at + ".effect.buffs", "每一级给一条 buff：写了 %d 条，科技有 %d 级" % [buffs.size(), def.tiers.size()])
+		elif alt.effect is TechRunMode:
+			buffs = (alt.effect as TechRunMode).buffs
+			if not TechRunMode.MODES.has((alt.effect as TechRunMode).mode):
+				report.error(at + ".effect.mode", "没有这种规则：%s" % (alt.effect as TechRunMode).mode)
+			if (alt.effect as TechRunMode).amounts.is_empty():
+				report.error(at + ".effect.amounts", "至少写一个数")
+		for id in buffs:
+			var b: RunBuffDef = ctx.run_buffs.get(id, null)
+			if not ctx.run_buffs.is_empty() and (b == null or not b.is_meta()):
+				report.error(at + ".effect.buffs", "没有局外 buff %s（data/authoring/run_buffs）" % id)
 
 
 ## 118：全部科技导完后查树：前置存在、没有环；同列同深度撞位只警告（按 order 左右排）
