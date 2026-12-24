@@ -51,6 +51,8 @@ signal forge_opened(node: MapNode)
 signal chest_shown(node: MapNode)
 ## SEARCH-01：该给玩家看架子 / 枯井 / 兽窝了。[param what] 是刚发生的事：&"" 刚来、&"got" 拿到了、&"lowered" 放下去一层、&"broke" 绳子断了、&"won" 兽窝打赢了
 signal spot_shown(node: MapNode, what: StringName)
+## HANDS-01：该摆开小板子了（[HandsTable]）
+signal hands_opened(node: MapNode)
 ## SEARCH-01：兽窝打赢了，剩下的几件归玩家
 signal spot_cleared(node: MapNode, ids: Array[StringName])
 signal event_resolved(node: MapNode, outcome: StringName, detail: Dictionary)
@@ -588,6 +590,11 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		node.content["revisit_event"] = true
 		safe_opened.emit(node)
 		return true
+	# HANDS-01：摆小板子，没摆成不算用过
+	if ctx.open_hands:
+		node.content["revisit_event"] = true
+		hands_opened.emit(node)
+		return true
 	# 作者 2026-10-12：先回地图 —— 不标用过，记一笔，回到这个点时再弹同一个事件（[method RunState._arrived_again]）
 	if ctx.revisit:
 		node.content["revisit_event"] = true
@@ -640,9 +647,22 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 	return true
 
 
+## HANDS-01：[param table] 摆成了，收工。[param hearts] 见 [method HandsTable.pay]。没摆成返回 false，什么也不动
+func finish_hands(table: HandsTable, hearts: Array = []) -> bool:
+	if over or table == null or travel == null or table.node.id != travel.current_id:
+		return false
+	var ctx := _event_ctx(table.node)
+	if not table.pay(ctx, hearts):
+		return false
+	var def := def_by_id(table.kind)
+	event_resolved.emit(table.node, StringName(def.title_for() if def != null else ""), ctx.detail())
+	_visited(table.node)
+	return true
+
+
 ## 挂起时要记的：之后那段读得到的旗子（只存值，跟着存档走）
 const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "revisit", "open_safe", "extract", "jimie_ascend",
-	"open_altar", "open_forge"]
+	"open_altar", "open_forge", "open_hands"]
 
 
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:

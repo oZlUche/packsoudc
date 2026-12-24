@@ -1,0 +1,30 @@
+{
+  "id": "event_hands_picnic",
+  "title": "摆一桌",
+  "titles": {
+    "en": "A Shared Meal"
+  },
+  "text": "四个人围着一块布，谁都没带吃的。他们看着你。",
+  "texts": {
+    "en": "Four people sit around a cloth. Nobody brought any food. They look at you."
+  },
+  "options": [
+    {
+      "label": "摆吃的上去",
+      "labels": {
+        "en": "Set out some food"
+      },
+      "outcomes": [
+        {
+          "type": "open_hands"
+        }
+      ]
+    },
+    {
+      "label": "走开",
+      "labels": {
+        "en": "Walk away"
+      }
+    }
+  ]
+}

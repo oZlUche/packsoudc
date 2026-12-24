@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, HANDS }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -218,7 +218,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.HANDS]
 
 
 #region 底屏之间
@@ -3524,6 +3524,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 		EventChain.place(state)     # CHAIN-01
 		MendedPlaces.place(state, meta)     # TRACE-01：还没修好的那一处。日志、连环事件先放，剩下的里再挑
+		HandsTable.place(state)     # HANDS-01：最后换，前面占了的点不动
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -5118,7 +5119,7 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
-	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT]:
+	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.HANDS]:
 		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
@@ -5422,7 +5423,7 @@ func open_cart() -> bool:
 
 ## 收起车斗，回地图。没推走的退回背包，放不下落地
 func close_cart() -> bool:
-	return screen in [Screen.CART, Screen.WAGON] and hide_overlay()
+	return screen in [Screen.CART, Screen.WAGON, Screen.HANDS] and hide_overlay()
 
 
 ## 推下去：成了立刻存档、回地图。存不进去整笔退回，东西还在手上。返回空串 = 成了，否则是原因
@@ -5441,6 +5442,27 @@ func push_cart() -> String:
 			_go(Screen.MAP)
 		return "save_failed"
 	_go(Screen.MAP)
+	return ""
+
+
+## HANDS-01：小板子摆成了，收工：立刻存档，给东西、回地图。存不进去整笔退回。返回空串 = 成了，否则是原因
+func finish_hands(hearts: Array = []) -> String:
+	if run == null or screen != Screen.HANDS or not run.cart is HandsTable:
+		return "busy"
+	if not writable():
+		return "readonly"
+	var before := run.to_dict().duplicate(true)
+	if not run.events.finish_hands(run.cart as HandsTable, hearts):
+		return "busy"
+	_go(Screen.MAP)     # 剩下的先退回背包再存
+	if not run.is_over() and not save():
+		_queue.clear()
+		var restored := RunState.from_dict(before, run.chapter, run.items, run.enemies, run.sets, null, module_switches)
+		if restored != null:
+			_adopt(restored)
+			_go(Screen.MAP)
+		return "save_failed"
+	_flush()
 	return ""
 
 
@@ -5956,6 +5978,8 @@ func _adopt(state: RunState) -> void:
 		_push({"screen": Screen.CHEST, "node": node}))     # 154：踩上没开锁的宝箱
 	ev.spot_shown.connect(func(node: MapNode, what: StringName):
 		_push({"screen": Screen.SPOT, "node": node, "what": what}))     # SEARCH-01
+	ev.hands_opened.connect(func(node: MapNode):
+		_push({"screen": Screen.HANDS, "node": node}))     # HANDS-01
 	ev.event_pending.connect(func(node: MapNode, def: EventDef):
 		if Sides.meet(ev.meta, def.id):
 			save_meta()     # DISPUTE-01：一摆到面前就算遇到过
@@ -6149,6 +6173,9 @@ func _skippable(entry: Dictionary) -> bool:
 		Screen.SPOT:
 			var spot_node: MapNode = entry.get("node", null)
 			return run.travel == null or spot_node == null or run.travel.current_id != spot_node.id or not run.events.pending_battle.is_empty()
+		Screen.HANDS:
+			var hands_node: MapNode = entry.get("node", null)
+			return run.travel == null or hands_node == null or run.travel.current_id != hands_node.id or HandsTable.kind_at(hands_node) == &""
 		Screen.FORGE:
 			var forge_node: MapNode = entry.get("node", null)
 			return forge_node == null or not NodeEvents.hearth_open(forge_node)
@@ -6169,9 +6196,11 @@ func _go(s: int, payload: Dictionary = {}) -> void:
 		last_fire_dropped = chill.unload() if chill != null else 0
 	if run != null and s != Screen.LOOT and (screen == Screen.LOOT or screen == Screen.BATTLE):
 		P07BattleReceipt.leave(run, String(last_payload.get("receipt", P07BattleReceipt.page_id(run))))     # P07-L1-15：离开战利品 / 战果页 = 这一笔展示结束（存退不经过这里）
-	if screen in [Screen.CART, Screen.WAGON] and s != screen and run != null and run.cart != null:
+	if screen in [Screen.CART, Screen.WAGON, Screen.HANDS] and s != screen and run != null and run.cart != null:
 		last_cart_dropped = run.cart.unload()     # HIDDEN-04：同火堆，没推走的退回去
 		run.cart = null
+	if s == Screen.HANDS and run != null and run.cart == null:
+		run.cart = HandsTable.open(run)     # HANDS-01
 	screen = s
 	last_payload = payload
 	screen_changed.emit(s, payload)

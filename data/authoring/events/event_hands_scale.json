@@ -1,0 +1,30 @@
+{
+  "id": "event_hands_scale",
+  "title": "两边一样重",
+  "titles": {
+    "en": "An Even Balance"
+  },
+  "text": "一架很大的天平，左边放着一只石头狮子，写着「{hands_weight}」。",
+  "texts": {
+    "en": "A huge pair of scales. On the left sits a stone lion with \"{hands_weight}\" carved into it."
+  },
+  "options": [
+    {
+      "label": "往右边摆",
+      "labels": {
+        "en": "Load the right side"
+      },
+      "outcomes": [
+        {
+          "type": "open_hands"
+        }
+      ]
+    },
+    {
+      "label": "走开",
+      "labels": {
+        "en": "Walk away"
+      }
+    }
+  ]
+}

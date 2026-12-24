@@ -1,0 +1,39 @@
+{
+  "id": "event_hands_window",
+  "title": "漏风的窗",
+  "titles": {
+    "en": "A Drafty Window"
+  },
+  "text": "屋里有人缩在角落。窗户破了三个洞，形状都不一样。",
+  "texts": {
+    "en": "Someone is huddled in the corner of the room. The window has three holes in it, each a different shape."
+  },
+  "options": [
+    {
+      "label": "找东西堵上",
+      "labels": {
+        "en": "Find something to plug them"
+      },
+      "outcomes": [
+        {
+          "type": "open_hands"
+        }
+      ]
+    },
+    {
+      "label": "走开",
+      "labels": {
+        "en": "Walk away"
+      },
+      "outcomes": [
+        {
+          "type": "say",
+          "text": "没事，天快亮了。",
+          "texts": {
+            "en": "\"It's all right. It'll be light soon.\""
+          }
+        }
+      ]
+    }
+  ]
+}
