@@ -142,8 +142,7 @@ func _dress_board() -> void:
 	var ring := GridContainer.new()
 	ring.name = "Ring"
 	ring.columns = 3
-	ring.add_theme_constant_override("h_separation", 8)
-	ring.add_theme_constant_override("v_separation", 4)
+	UiTheme.gaps(ring, 8, 4)
 	col.add_child(ring)
 	col.move_child(ring, framed.get_index())
 	var around := {}
