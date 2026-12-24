@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER, BEES, SIDE_PICK, LINE, BUCKETS }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER, BEES, SIDE_PICK, LINE, BUCKETS, BOSS_LEAVE }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -232,7 +232,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.LINE, Screen.BEES, Screen.SIDE_PICK, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY, Screen.BUCKETS]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.LINE, Screen.BEES, Screen.SIDE_PICK, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY, Screen.BUCKETS, Screen.BOSS_LEAVE]
 
 
 #region 底屏之间
@@ -6078,7 +6078,7 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
-	if screen == Screen.LINK:
+	if screen in [Screen.LINK, Screen.BOSS_LEAVE]:
 		return false     # 回营还是接着走，选了才走
 	if screen == Screen.TROPHY:
 		if not TrophyModule.hauling(run):
@@ -6105,8 +6105,11 @@ func hide_overlay() -> bool:
 		_flush()
 		return true
 	if screen == Screen.LOOT and _boss_extracts():
-		# 087：BOSS 的战利品屏「收起」= 不要剩下的，直接撤离结算
-		run.discard_loot()
+		# 087：BOSS 的战利品屏「收起」= 不要剩下的，直接撤离结算；BOSS-STAY-01：还能留下来的，剩下的放在地上
+		if run.can_stay_after_boss():
+			run.leave_loot()
+		else:
+			run.discard_loot()
 		_flush()
 		return true
 	_settle_bet()
@@ -6128,6 +6131,10 @@ func reopen_node() -> bool:
 		var here := run.current_node()
 		here.content.erase("revisit_event")
 		run.events.handle(here)     # 反馈：没用完的休息点 / 作者 10-22：选了「先回地图」的点（撤离点「再整理一下」），站着再把选项打开
+		_flush()
+		return true
+	if int(entry["screen"]) == Screen.BOSS_LEAVE:
+		run.boss_stay = RunState.BossStay.BACK
 		_flush()
 		return true
 	if int(entry["screen"]) == Screen.TROPHY:
@@ -6170,6 +6177,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿（4B 判 RESTORE 才给）
 	if TrophyModule.of(run) != null and TrophyModule.of(run).can_rethink():
 		return {"screen": Screen.TROPHY}     # TROPHY-01：走回首领那儿，还能改主意
+	if run.boss_stay != RunState.BossStay.ASK and run.at_beaten_boss():
+		return {"screen": Screen.BOSS_LEAVE}     # BOSS-STAY-01
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
 	if ErrandHunter.cart_here(run) != null:
@@ -6578,6 +6587,36 @@ func offer_link() -> bool:
 	save()
 	run.cart = HomeBed.open(run)
 	_go(Screen.LINK)
+	return true
+
+
+## BOSS-STAY-01：没有别的图可接着走的，也问一句撤离还是暂不撤离。先存一次，退出再进还问。问了返回 true
+func offer_boss_leave() -> bool:
+	if run == null or not writable() or not _boss_extracts() or not run.can_stay_after_boss():
+		return false
+	run.cart = null
+	save()
+	_go(Screen.BOSS_LEAVE)
+	return true
+
+
+## 撤离
+func leave_after_boss() -> bool:
+	if run == null or screen != Screen.BOSS_LEAVE or not run.extract_after_boss():
+		return false
+	_show_result()
+	return true
+
+
+## 暂不撤离：回地图接着走。没送出去的退回背包
+func stay_after_boss() -> bool:
+	if run == null or screen not in [Screen.BOSS_LEAVE, Screen.LINK] or not run.stay_after_boss():
+		return false
+	if run.cart != null:
+		run.cart.unload()
+		run.cart = null
+	screen = Screen.MAP
+	_flush()
 	return true
 
 
@@ -7380,7 +7419,7 @@ func _flush() -> void:
 	if run != null and not run.side_pick.is_empty() and SideAreas.is_side(run.chapter) and run.leave_early(SideAreaDef.HOME):
 		_show_result()     # 小型区域挑完就回营地（读档回来也一样）
 		return
-	if offer_trophy() or offer_link():
+	if offer_trophy() or offer_link() or offer_boss_leave():
 		return
 	if run != null and _boss_extracts() and run.extract_after_boss():
 		# 087（作者定）：BOSS 倒下、战利品收完 → 直接撤离结算
@@ -7415,7 +7454,7 @@ func _show_result() -> void:
 
 ## 087：这一局现在是不是「BOSS 已倒下、收完就撤」的状态
 func _boss_extracts() -> bool:
-	return run != null and (run.boss_cleared or run.core_negotiated) and not TrophyModule.hauling(run) and (run.node_rules == null or run.node_rules.boss_extracts)
+	return run != null and run.boss_way_out() and (run.node_rules == null or run.node_rules.boss_extracts)
 
 
 func _skippable(entry: Dictionary) -> bool:

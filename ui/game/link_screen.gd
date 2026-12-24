@@ -11,6 +11,8 @@ const TEXT := {
 		"en": "Enemies have 25% more Health, loot is better, and leveling takes half again as much XP. You recover 1 Vitality now and return to camp after this map."},
 	"go": {"zh": "接着走", "en": "Keep going"},
 	"home": {"zh": "回营", "en": "Return to camp"},
+	"stay": {"zh": "暂不撤离", "en": "Stay for now"},     # BOSS-STAY-01
+	"stay_tip": {"zh": "接着走这张图，之后回到首领这里再撤离", "en": "Keep exploring this map. Come back here to extract."},
 	"home_tip": {"zh": "带着身上的东西成功撤离，摆在左边的也一起带回", "en": "Extract with everything you carry, including items on the left"},
 	"big": {"zh": "把「%s」先送回营，占满这块", "en": "Send \"%s\" home. It takes up all the space."},
 	"big_off": {"zh": "不送「%s」了", "en": "Leave \"%s\" behind"},
@@ -133,6 +135,11 @@ func to_camp() -> bool:
 	return flow.link_home()
 
 
+## 暂不撤离
+func stay() -> bool:
+	return flow.stay_after_boss()
+
+
 ## 只能挑一个，按 Esc 收不起来
 func escape() -> bool:
 	return false
@@ -142,6 +149,10 @@ func escape() -> bool:
 ## 大件只能整个送，拖不进背包
 func open(payload: Dictionary) -> void:
 	super(payload)
+	var later := ScrollKey.make(tx("stay"), stay)
+	later.name = "Stay"
+	later.tooltip_text = tx("stay_tip")
+	find_child("Home", true, false).add_sibling(later)
 	var rest := _drag.drop_filter
 	_drag.drop_filter = func(inst: ItemInstance, target: ItemContainer) -> bool:
 		return (inst != _bed().big or target == _cart.bed) and bool(rest.call(inst, target))

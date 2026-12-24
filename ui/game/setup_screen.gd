@@ -445,7 +445,7 @@ func _build_character_page() -> Control:
 	for c: Control in [_joint_tabs, _spec_picker, _joint_picker]:
 		spec_box.add_child(c)
 	var spec_paper := _bar_paper(spec_box)
-	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 28, 24)     # 左边的毛边要让开一点
+	UiTheme.panel_margins(spec_paper, UiTheme.PANEL_PARCHMENT, 52, 20, 56, 24)     # 两边的毛边都让开
 	_add_bar(BAR_SPECIALTY, spec_paper)
 	return _bar_col
 
@@ -981,6 +981,7 @@ func _build_map_page() -> Control:
 	middle.add_child(_preview)
 	_preview.entry_pressed.connect(pick_spawn)
 	_preview.entry_hovered.connect(_on_entry_hovered)
+	_preview.end_hovered.connect(_on_end_hovered)
 	_preview.place_pressed.connect(peek_place)
 	_peek_line = _label("", 20, Color("4a3a28"))
 	_peek_line.name = "PeekLine"
@@ -1365,7 +1366,7 @@ func _sync_faith() -> void:
 
 
 #region FACTION-01 阵营专精
-const SPEC_W := 1230.0     # FACTION-02：六方都到了也只排两行
+const SPEC_W := SpecialtyPicker.WIDTH
 var _spec_picker: SpecialtyPicker = null
 ## 这一趟选的（空 = 不带）与它再挑的那一种
 var spec_faction: StringName = &""
@@ -2955,7 +2956,10 @@ func _rebuild_presets() -> void:
 	for k in _preset_btns.size():
 		_preset_btns[k].pressed.connect(choose_preset.bind(k - 1))     # 第 0 个是「不带」
 		var tag := _preset_btns[k] as PresetTag
-		tag.focus_entered.connect(func(): _show_side_tip(tag, tag.tooltip_text))
+		tag.focus_entered.connect(func():     # 作者 12-24：鼠标点选只有悬浮窗；纸条只给键盘切过来的（它们没有悬停）
+			if tag.has_focus(true):
+				_show_side_tip(tag, tag.tooltip_text))
+		tag.mouse_entered.connect(hide_bias_tip)
 		tag.focus_exited.connect(hide_bias_tip)
 		_preset_box.add_child(tag)
 	var rows := mini(_preset_btns.size(), PRESET_ROWS)
@@ -3836,6 +3840,18 @@ func _on_entry_hovered(id: int) -> void:
 		close_hint()
 		return
 	_show_hint(id)
+
+
+## 停到首领图标上：说这是地图首领、击败后可以撤离（这张图的规则真是这样才写后一句）
+func _on_end_hovered(index: int) -> void:
+	if index < 0 or _page != PAGE_MAP or _spawn_tip == null:
+		close_hint()
+		return
+	var c := chapter()
+	var rules := ContentPaths.load_asset("node_rules", String(c.node_rules)) as NodeRules if c != null and c.node_rules != &"" else null
+	var leaves := rules == null or rules.boss_extracts
+	var at := _preview.get_global_transform() * _preview.end_points()[index]
+	_spawn_tip.show_for(index, UiText.t("setup.boss_tip"), "", UiText.t("setup.boss_tip_leave") if leaves else "", at, MapPreview.end_mark_size * 0.5 + 10.0, get_global_rect())
 
 
 func close_hint() -> void:

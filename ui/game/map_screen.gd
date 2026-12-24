@@ -94,7 +94,7 @@ var _demo_search: SearchSession = null
 ## P04「试试留空」入口卡（右下角，非阻塞；没出 null）
 var _demo_offer: EmptySlotOffer = null
 ## Q44：原地休整按钮（地图上的直接动作）。
-var _field_rest_button: Button = null
+var _field_rest_button: RestKey = null
 ## Q44：最近一次真正显示给玩家的休整预览；点击时用它判断预览是否已失效。
 var _field_rest_preview: Dictionary = {}
 
@@ -1383,31 +1383,23 @@ func cloud_do(act: StringName, arg: int = 0) -> bool:
 func _init_field_rest() -> void:
 	if _field_rest_button != null:
 		return
-	_field_rest_button = _button("", field_rest, 20)
-	_field_rest_button.name = "FieldRest"
+	_field_rest_button = RestKey.new()
+	_field_rest_button.pressed.connect(field_rest)
+	_field_rest_button.closing_rect = func() -> Rect2: return _view.node_rect(int(_field_rest_preview.get("closing_extract", -1))) if _view != null else Rect2()
 	add_child(_field_rest_button)
-	_field_rest_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_field_rest_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_field_rest_button.offset_top = -312
-	_field_rest_button.offset_bottom = -208
 	_field_rest_button.hide()
 
 
-func _field_rest_label(p: Dictionary) -> String:
+## 纸签上写的 [名字, 会关掉撤离点那句, 代价或不能用的原因]
+func _field_rest_words(p: Dictionary) -> Array[String]:
 	var left := int(p.get("left", -1))
 	var after := int(p.get("left_after", -1))
+	var count: String = UiText.pick({"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"}) % [left, after]
+	var name_: String = UiText.pick({"zh": "原地休整", "en": "Rest here"})
 	if not bool(p.get("enabled", false)):
-		var stopped: String = UiText.pick({"zh": "时间耗尽，无法休整", "en": "Out of time: cannot rest."})
-		if left >= 0 and after >= 0:
-			stopped += "\n" + (UiText.pick({"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"}) % [left, after])
-		return stopped
-	var text: String = UiText.pick({"zh": "原地休整 · 倒计时 −%d，体力 +1", "en": "Rest here · Countdown −%d, Vitality +1"}) % FieldRest.COST
-	if left >= 0 and after >= 0:
-		text += "\n" + (UiText.pick({"zh": "倒计时 %d → %d", "en": "Countdown %d → %d"}) % [left, after])
-	var closing_id := int(p.get("closing_extract", -1))
-	if closing_id >= 0:
-		text += "\n" + (UiText.pick({"zh": "免费撤离点 %d 将关闭", "en": "Free extract %d will close"}) % closing_id)
-	return text
+		return [name_, "", UiText.pick({"zh": "时间不够", "en": "Not enough time"}) + "\n" + count]
+	var closes: String = UiText.pick({"zh": "会关掉一处免费撤离点", "en": "Closes a free extraction point"}) if int(p.get("closing_extract", -1)) >= 0 else ""
+	return [name_, closes, UiText.pick({"zh": "体力 +%d", "en": "Vitality +%d"}) % FieldRest.RESTORE + "\n" + count]
 
 
 func _sync_field_rest() -> void:
@@ -1422,9 +1414,10 @@ func _sync_field_rest() -> void:
 	if not bool(p.get("visible", false)) or not _map_available():
 		_field_rest_button.hide()
 		return
-	_field_rest_button.text = _field_rest_label(p)
-	_field_rest_button.disabled = not bool(p.get("enabled", false)) or not flow.writable()
-	_field_rest_button.tooltip_text = _field_rest_button.text if _field_rest_button.disabled else ""
+	var words := _field_rest_words(p)
+	_field_rest_button.set_state(words[0], words[1], words[2], not bool(p.get("enabled", false)) or not flow.writable())
+	var hearts := _hud_host.rect_of(&"vitality")     # 挂在体力心下面；读数藏了就靠栏的左边
+	_field_rest_button.position = Vector2(hearts.position.x if hearts.has_area() else 80.0, _hud_host.bar_height() + 6.0)
 	_field_rest_button.show()
 
 
@@ -3578,6 +3571,8 @@ func _refresh_kit_marks() -> void:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+	var exits := _run.map.node_ids().filter(func(id: int) -> bool: return NodeTooltip.boss_exit(_run, _run.map.get_node(id))) if _run.boss_stay != RunState.BossStay.ASK else []
+	_view.boss_exit = exits[0] if not exits.is_empty() else -1
 	_view.night = Night.dark(_run)     # NIGHT-01
 	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 
