@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_j1ixo"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_v76sa"]
+
+[sub_resource type="Resource" id="Resource_bsk3q"]
+script = ExtResource("1_j1ixo")
+key = &"open"
+text = "咔。……咔。"
+texts = {
+"en": "Click. ...Click."
+}
+
+[sub_resource type="Resource" id="Resource_2av24"]
+script = ExtResource("1_j1ixo")
+key = &"status"
+text = "嗞，左边冒烟，右边歪头。"
+texts = {
+"en": "Fzzt. The left one smokes, the right one tilts its head."
+}
+
+[sub_resource type="Resource" id="Resource_k4iar"]
+script = ExtResource("1_j1ixo")
+key = &"reaction"
+text = "哐！两个一起晃。"
+texts = {
+"en": "Clang! Both of them sway."
+}
+
+[sub_resource type="Resource" id="Resource_utyei"]
+script = ExtResource("1_j1ixo")
+key = &"armor_break"
+text = "当啷，掉了一片壳。"
+texts = {
+"en": "Clank. A plate drops off."
+}
+
+[sub_resource type="Resource" id="Resource_qxt6x"]
+script = ExtResource("1_j1ixo")
+key = &"hp_half"
+text = "一个慢了半拍，另一个等它。"
+texts = {
+"en": "One falls half a beat behind. The other waits."
+}
+
+[sub_resource type="Resource" id="Resource_elvuj"]
+script = ExtResource("1_j1ixo")
+key = &"hp_low"
+text = "咔……咔……谁先停？"
+texts = {
+"en": "Click... click... which stops first?"
+}
+
+[sub_resource type="Resource" id="Resource_wp3w4"]
+script = ExtResource("1_j1ixo")
+key = &"foe_low"
+text = "两个一起举起了手。"
+texts = {
+"en": "Both raise their arms at once."
+}
+
+[sub_resource type="Resource" id="Resource_nv5la"]
+script = ExtResource("1_j1ixo")
+key = &"win"
+text = "咔。咔。对上了。"
+texts = {
+"en": "Click. Click. In step again."
+}
+
+[sub_resource type="Resource" id="Resource_kdgy2"]
+script = ExtResource("1_j1ixo")
+key = &"lose"
+text = "发条松了，手还牵着。"
+texts = {
+"en": "The springs run down. They are still holding hands."
+}
+
+[resource]
+script = ExtResource("2_v76sa")
+id = &"brass_twins"
+lines = Array[ExtResource("1_j1ixo")]([SubResource("Resource_bsk3q"), SubResource("Resource_2av24"), SubResource("Resource_k4iar"), SubResource("Resource_utyei"), SubResource("Resource_qxt6x"), SubResource("Resource_elvuj"), SubResource("Resource_wp3w4"), SubResource("Resource_nv5la"), SubResource("Resource_kdgy2")])

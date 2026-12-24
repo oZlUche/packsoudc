@@ -71,7 +71,7 @@ static func run_text(t: TestCase) -> void:
 
 
 static func run_bridge(t: TestCase) -> void:
-	t.begin("HANDS-01 · 桥：没连上、太轻都过不去；过去以后标着的最轻那件掉了，别的还你；掉的 5 重给史诗，轻一些的三件稀有里挑一件")
+	t.begin("HANDS-01 · 桥：没连上、太轻都过不去；过去以后标着的最轻那件掉了，别的还你；箱子里三件挑一件，值掉的那件一倍二到一倍六")
 	var f := NodeTrial.new_flow(PREFIX)
 	var table := _open(f, H.BRIDGE, "shortsword,linen_bolt,wooden_stick,rope_coil")
 	t.eq([f.screen, table.bed.size], [GameFlow.Screen.HANDS, Vector2i(5, 2)], "开了 5×2 的板子")
@@ -93,32 +93,59 @@ static func run_bridge(t: TestCase) -> void:
 	var least: int = table._road().map(func(i: ItemInstance) -> int: return ItemWeight.of(i.def)).min()
 	t.eq([doomed.size(), ItemWeight.of(doomed[0].def)], [1, least], "标的是最轻的")
 	var gone: int = doomed[0].uid
-	var prizes := table.prizes.duplicate()
-	t.eq([prizes.size(), prizes.all(func(id: StringName) -> bool: return f.items.get_def(id).rarity == 2 and prizes.count(id) == 1)], [3, true], "对岸三件不重样的稀有")
-	t.eq(table.judge()["epic"], ItemWeight.of(doomed[0].def) >= 5, "够不够重看标着的那件")
-	t.eq(H.open(f.run).prizes, prizes, "再开还是这三件")
-	var heavy: bool = table.judge()["epic"]
+	var prizes: Array = table.box_now()["items"].duplicate()
+	var worth := maxi(60, ItemValue.of_instance(doomed[0]))
+	t.eq([prizes.size(), prizes.all(func(id: StringName) -> bool:
+		var v := ItemValue.of(f.items.get_def(id))
+		return v >= worth * 1.2 and v <= worth * 1.6 and f.items.get_def(id).rarity <= 3 and prizes.count(id) == 1)], [3, true], "箱子里三件不重样，都在一倍二到一倍六")
 	t.eq(f.finish_hands([2]), "", "过去了")
 	var now := _uids(f)
 	t.eq(before.filter(func(u: int) -> bool: return not now.has(u)), [gone], "没了的就是标着的那件")
 	var fresh := f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid))
-	t.eq(fresh.map(func(i: ItemInstance) -> int: return i.def.rarity), [3 if heavy else 2], "多了一件")
-	t.check(heavy or fresh[0].def.id == prizes[2], "轻的那档：给的就是挑的那件")
+	t.eq(fresh.map(func(i: ItemInstance) -> StringName: return i.def.id), [prizes[2]], "多了挑的那件")
 	t.check(f.screen == GameFlow.Screen.EVENT, "结果页")
 	f.resume()
 	t.check(f.run.current_node().is_visited() and not f.reopen_node(), "一局只这一次")
-	# 全用沉的搭：最轻的也有 5 重
-	var bulky: Array = f.items.ids().filter(func(id: StringName) -> bool:
-		var d := f.items.get_def(id)
-		return not d.is_bag and d.rarity <= 2 and not d.is_commission() and ItemWeight.of(d) >= H.BRIDGE_HEAVY and Vector2i(3, 1) in [d.cells_rotated(0).max() + Vector2i.ONE, d.cells_rotated(1).max() + Vector2i.ONE] and MetaState.keeps(d))
-	t.check(not heavy and not bulky.is_empty(), "上面走的是轻的那档")
-	if not bulky.is_empty():
-		var one := String(bulky[0])
-		table = _open(f, H.BRIDGE, "%s,%s" % [one, one])
-		t.check(_solve_real(f) and table.judge()["epic"], "掉的有 5 重")
-		before = _uids(f)
-		f.finish_hands([1])
-		t.eq(f.run._owned_now().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)).map(func(i: ItemInstance) -> int: return i.def.rarity), [3], "给史诗")
+	NodeTrial.leave(f)
+
+
+static func run_bridge_box(t: TestCase) -> void:
+	t.begin("HANDS-02 · 桥的箱子：掉的不到底价按底价算；换一件箱子就换，换回来还是那三件；凑不满放宽，一件没有给钱；读档不变")
+	var f := NodeTrial.new_flow(PREFIX)
+	var table := _open(f, H.BRIDGE, "shortsword,wooden_stick,steel_ingot")
+	var rules := f.run.node_rules.search
+	var box_of := func(from: HandsTable, id: StringName) -> Dictionary:
+		return from.box(ItemInstance.create_preview(f.items.get_def(id), 0, 1), rules, f.items, 0.4)
+	var kinds: Array = f.items.ids().filter(func(id: StringName) -> bool: return not f.items.get_def(id).is_bag)
+	var strict := 0
+	var loose := 0
+	var paid := 0
+	var wrong := []
+	for id: StringName in kinds:
+		var box: Dictionary = box_of.call(table, id)
+		var worth := maxi(60, ItemValue.of(f.items.get_def(id)))
+		var some: Array = box["items"]
+		var values := some.map(func(one: StringName) -> int: return ItemValue.of(f.items.get_def(one)))
+		var inside := values.filter(func(v: int) -> bool: return v >= worth * 1.2 and v <= worth * 1.6).size()
+		if some.is_empty():
+			paid += 1
+			if box["coins"] != roundi(worth * 1.4):
+				wrong.append(id)
+		elif inside == some.size():
+			strict += 1
+		else:
+			loose += 1
+		if values.any(func(v: int) -> bool: return v < worth or v > worth * 2) or some.has(id) or some.any(func(one: StringName) -> bool: return some.count(one) > 1 or f.items.get_def(one).rarity > 3):
+			wrong.append(id)
+		if not some.is_empty() and box["coins"] != 0:
+			wrong.append(id)
+	t.eq(wrong, [], "每一样东西掉下去，箱子里的都在范围里、不高过史诗")
+	t.check(strict > kinds.size() / 2.0 and paid > 0, "多数凑得满，太贵的给钱（%d / %d / %d）" % [strict, loose, paid])
+	var again := H.bare(f.run.current_node())
+	t.eq([box_of.call(again, &"steel_ingot"), box_of.call(again, &"shortsword")], [box_of.call(table, &"steel_ingot"), box_of.call(table, &"shortsword")], "换个先后也是那三件")
+	t.check(box_of.call(again, &"steel_ingot") != box_of.call(again, &"shortsword"), "换一件，箱子跟着换")
+	t.eq(table.box(null, rules, f.items, 0.4), {"items": [], "coins": 60}, "谁也不掉给底价")
+	t.eq(table.box_now(), {}, "没连上是空箱子")
 	NodeTrial.leave(f)
 
 
@@ -276,7 +303,9 @@ static func run_safe(t: TestCase) -> void:
 		inst.set_locked(true)
 	var before := _uids(f)
 	t.eq(table.judge()["doomed"], [], "没有标会掉的")
+	var coins := f.run.wallet.balance
 	f.finish_hands()
+	t.eq(f.run.wallet.balance - coins, 60, "箱子给 60 金")
 	var now := _uids(f)
 	t.check(before.all(func(u: int) -> bool: return now.has(u)), "一件没少")
 	NodeTrial.leave(f)

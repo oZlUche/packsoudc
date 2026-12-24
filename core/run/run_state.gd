@@ -1335,6 +1335,8 @@ func install_modules() -> void:
 		install_module(WaymarkModule.new())     # TECH-LAB-01：研究了路标拓印才装
 	if StaggerModule.wanted(self):
 		install_module(StaggerModule.new())     # STAGGER-01：研究了错峰装填才装
+	if KnackModule.wanted(self):
+		install_module(KnackModule.new())     # TECH-NEW-01：研究了预演、活结、换柄才装
 	if AdvanceOrderModule.wanted(self):
 		install_module(AdvanceOrderModule.new())     # ENVOY-02：边境使团 75 声望才装
 	if BellModule.wanted(self):
@@ -1455,6 +1457,11 @@ func snatch_plan() -> Dictionary:
 	return FeatherSnatch.plan(battle_board(), func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
 
 
+## RUINS-BOSS-03：编目的人每登记一类，别的东西少得多少加成
+func catalog_plan() -> Array[Dictionary]:
+	return BagCatalog.plan(battle_board(), func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
+
+
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
 	if String(content.get("enemy", "")) == String(IceTwin.ENEMY):     # FORD-BOSS-03：照着此刻的背包翻一面
@@ -1478,10 +1485,27 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 ## MAP07-A：这一刻开战时用的摆法 —— 船歪着时东西滑到低的一边（[BoardSlide]），战前敌情、战前准备和开战都问它。
 ## [param low] 不给 = 现在的船身；给了 = 看那一种（−1 左倾、0 放平、1 右倾）。船不会歪的章节就是背包本身。只读
 func battle_board(low: int = NOW) -> GridInventory:
-	var hull := HullModule.of(self)
-	if hull == null or _board_is_slid:
+	if _board_is_slid:
 		return board
-	return BoardSlide.board_of(board, hull.low() if low == NOW else low, hull.rule.slide_limit)
+	var hull := HullModule.of(self)
+	var there := KnackModule.fight_board(self, board)     # TECH-NEW-01【活结】：先放地上的那件不在这一场里
+	if hull == null:
+		return there
+	return BoardSlide.board_of(there, hull.low() if low == NOW else low, hull.rule.slide_limit)
+
+
+## TECH-NEW-01：开战那一刻称包，先放地上的那件不算
+func fight_load_level() -> int:
+	return int(on_fight_board(encumbrance_level))
+
+
+## 照这一场的背包（不含先放地上的那件）问一句只读的话
+func on_fight_board(ask: Callable) -> Variant:
+	var home := board
+	board = KnackModule.fight_board(self, board)
+	var out: Variant = ask.call()
+	board = home
+	return out
 
 
 const NOW := 9
@@ -1576,9 +1600,11 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	ItemChangeRun.read_books(self, spec)     # TRANSFORM-01
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	RoleRun.of(self).compile(self, spec)     # 478
+	star_core.put_lines(self, spec)     # STAR-LINES-01
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
+	StarLinesFill.finish(self, spec)
 	P07MarcusGuardRun.attach(self, spec)     # P07-L1-20：马库斯协防（盾组与独立来源取高；预览与真打同一条）
 	return spec
 
@@ -2192,6 +2218,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 			BagTune.normalize(inst)
 			Relics.restore(inst)     # RELIC-01：翻过来的那件
+			FalseBottom.restore(inst)     # TECH-NEW-01
 		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
@@ -2524,6 +2551,9 @@ func _wire_events() -> void:
 	hooks.register(&"relocate", relocate)
 	hooks.register(&"chain_can", func(e: StringName, within: int) -> bool: return EventChain.can_mark(self, e, within))     # CHAIN-01
 	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
+	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
+	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
+	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2544,6 +2574,7 @@ func _wire_events() -> void:
 				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
 			FellMark.note_battle(self, r, won)     # FELL-01
+		OldMapEvents.after_battle(self, r, won)     # EVENT-MORE-03
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -2629,10 +2660,14 @@ func _wire_events() -> void:
 	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: RoleRun.of(self).shop_opened(self, n, s))
 	# 082：技能与信力
 	_ensure_skills()
-	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"load_level", fight_load_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"fight_span", func(on: bool) -> void:     # TECH-NEW-01
+		if KnackModule.of(self) != null:
+			KnackModule.of(self).fight_span(on))
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
+	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
@@ -2649,6 +2684,7 @@ func _wire_events() -> void:
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
 		P07AndreusTen.dodge_before(self, me, type)     # P07-L1-18 A2：安德烈乌斯的【闪避】（假退、躲藏、先手准备、普通升级五张）
 		FellMark.before_battle(self, me, events.fight_enemy, type)     # FELL-01
+		OldMapEvents.before_battle(self, enemy, events.fight_enemy)     # EVENT-MORE-03
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)

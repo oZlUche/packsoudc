@@ -1,5 +1,5 @@
 ## 十二套构筑打一名首领各赢几成（MINE-BOSS-03）：不改摆法一列，看着他的本事改过一次摆法一列。
-## godot --headless --path . --script res://tools/sim/boss_kits.gd -- lamp_foreman 200 [light]（light = 每套多带一盏铜油灯）
+## godot --headless --path . --script res://tools/sim/boss_kits.gd -- lamp_foreman 200 [light] [fixed]（light = 每套多带一盏铜油灯；fixed = 摆法不影响他，不试别的摆法）
 extends SceneTree
 
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
@@ -50,7 +50,7 @@ func _go() -> void:
 		var a := _rate(c, plain, foes)
 		var best := plain
 		var top: float = _rate(c, plain, foes.slice(0, 3), true)[0]
-		for n in TRIES:
+		for n in (0 if args.has("fixed") else TRIES):
 			var other := _lay(c, ids, rng)
 			var got: float = _rate(c, other, foes.slice(0, 3), true)[0] if other != null else -INF
 			if got > top:

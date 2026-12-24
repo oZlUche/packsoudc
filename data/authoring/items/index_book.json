@@ -1,0 +1,33 @@
+{
+  "id": "index_book",
+  "display_name": "编目册",
+  "display_names": {
+    "en": "Index Book"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "weight": 2,
+  "rarity": 4,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "cloth",
+  "weapon_auras": [
+    {
+      "per": "kind",
+      "mods": [
+        {
+          "mode": "MULT",
+          "amount": 5
+        }
+      ]
+    }
+  ]
+}

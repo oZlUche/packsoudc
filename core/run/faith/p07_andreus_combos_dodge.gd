@@ -69,7 +69,7 @@ const X_ID := "id_kind"           # 同一出手身份换了种类（敌我混�
 ## 一场战斗。[param o]：light 轻步份数、rat 游走份数、lean 借势份数、see 识破份数、wait 乘机份数、insight 洞察层数、
 ## feint 选了假退、hide 躲藏常驻百分点（没有 01P3 为 0）、head 持先手准备、stamina / stamina_max、seed
 static func fresh(o: Dictionary = {}) -> Dictionary:
-	var s := {"v": V, "layers": mini(LAYER_MAX, START_LAYERS + int(o.get("light", 0))), "hide": int(o.get("hide", 0)),
+	var s := {"v": V, "layers": mini(LAYER_MAX, int(o.get("start", START_LAYERS)) + int(o.get("light", 0))), "hide": int(o.get("hide", 0)),
 		"sure": SURE if bool(o.get("feint", false)) else 0, "rat": clampi(int(o.get("rat", 0)), 0, RAT_MAX), "rat_count": 0,
 		"rat_fired": 0, "lean": int(o.get("lean", 0)), "see": int(o.get("see", 0)), "see_used": false,
 		"insight": int(o.get("insight", 0)), "wait": int(o.get("wait", 0)), "wait_done": false, "foe_acted": false,
@@ -206,6 +206,11 @@ static func mine(s0: Dictionary, ev: Dictionary) -> Dictionary:
 	rec["layers_after"] = int(s["layers"])
 	rec["rat_count"] = int(s["rat_count"])
 	return _keep(s, id, rec)
+
+
+## STAR-LINES-01：别处补 [param n] 层，封顶照旧
+static func give(s: Dictionary, n: int) -> void:
+	s["layers"] = mini(LAYER_MAX, int(s["layers"]) + maxi(0, n))
 
 
 ## 其他来源的实际掉血（持续伤害、自损等已在 [method foe] 里的除外）：只为结束先手准备记账

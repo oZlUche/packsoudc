@@ -120,6 +120,13 @@ const GROUND_WAREHOUSE := {
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
 ## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
+## TECH-NEW-01【活结】：这一场先放地上的那件（没有 = −1）
+var aside_uid := -1:
+	set(v):
+		if v != aside_uid:
+			aside_uid = v
+			queue_redraw()
+
 var first_marks: Dictionary = {}:
 	set(v):
 		if v != first_marks:
@@ -179,6 +186,12 @@ var snare_uid := -1:
 ## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
 var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
+## HOUR-BOSS-03：每件武器头两圈各出手几次，uid → [次数…]（[method MissingHour.preview]）；空 = 不写
+var foe_counts: Dictionary = {}:
+	set(v):
+		if foe_counts != v:
+			foe_counts = v
+			queue_redraw()
 ## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
 var foe_zone: StringName = &"":
 	set(v):
@@ -875,7 +888,8 @@ func _draw() -> void:
 		var anchor := cell_origin_px(item.origin)
 		var dormant := show_adjacency and FaithState.is_inert(item.def, active_faith)     # 信仰重构 B：派生赐福版基础层还在，不压灰
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
-		var benched := item.is_benched()
+		var aside := item.uid == aside_uid
+		var benched := item.is_benched() or aside
 		dormant = dormant or Boots.idle(inventory, item)     # GLOVE-01：没穿上的靴子变淡
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
 		if view_mode == VIEW_EROSION:
@@ -896,13 +910,13 @@ func _draw() -> void:
 			text_color = COLOR_TEXT.darkened(0.35)
 		# 201：有图就画图、不写名字（170：名字在悬浮窗）；休眠 / 不参战的压到 55 % 灰；不参战再写一行小字（作者 10-26：休眠只压灰，不写「休眠」）
 		var tint := FILTERED_ART if muted else (DORMANT_ART if (dormant or benched) else Color.WHITE)
-		var note := UiText.t("inv.staked") if item.is_staked() else ("" if FoldedGoods.held(item) else status_note(dormant, benched))
+		var note := UiText.t("inv.staked") if item.is_staked() else ("" if FoldedGoods.held(item) else (UiText.t("knack.aside_note") if aside else status_note(dormant, benched)))
 		var note_color := COLOR_TEXT
 		if view_mode == VIEW_EROSION and erosion_note(item) != "":
 			note = erosion_note(item)     # §6 侵蚀：最要紧的那条（快毁了的侵蚀红字）
 			tint = Color.WHITE
 			note_color = EROSION_COLOR if erosion_critical(item) else COLOR_TEXT
-		var erosion_plate := view_mode == VIEW_EROSION and erosion_note(item) != ""
+		var erosion_plate := aside or (view_mode == VIEW_EROSION and erosion_note(item) != "")     # 【活结】「放地上」也垫一块牌
 		if GardenerSeeds.is_seed(item):     # GARDENER-02
 			ItemPainter.draw_item(self, cells, anchor, cell_px, body, edge)
 			ItemPainter.draw_seed(self, item, anchor, cell_px, tint)
@@ -965,6 +979,7 @@ func _draw() -> void:
 	_draw_straps()
 	_draw_garden()
 	_draw_fungus()
+	_draw_ghosts()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -1006,9 +1021,12 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if not foe_counts.is_empty() and inventory != null:
+		FoeZone.draw_counts(self, foe_counts)
 	if foe_zone != &"" and inventory != null:
 		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
+	_draw_bottom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
 	_draw_bag_marks()
@@ -1068,6 +1086,13 @@ func _draw_straps() -> void:
 			var w := side * cell_px * 0.13
 			var h := dir * cell_px * 0.09
 			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
+
+
+## TECH-NEW-01：夹层那一行，一圈铜线脚
+func _draw_bottom() -> void:
+	var bag := FalseBottom.bag_on(inventory)
+	if bag != null:
+		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
 
 
 func _draw_bag_marks() -> void:
@@ -1224,6 +1249,52 @@ func _draw_fungus() -> void:
 					if inventory.bag_at(cell + d) == int(p["uid"]):
 						var a := cell_origin_px(cell) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
 						draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, Color(COLOR_BAD, 1.0), 4.0)
+
+
+#region BOOK-01 摆法册的影子
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+const GHOST_ALPHA := 0.35
+const GHOST_LIT := 0.6
+## 正看着的那一页（行号同 [LayoutBook]）；空 = 没在看。已经摆对的那几行不画
+var ghost_rows: Array = []
+var _ghosts: Array[ItemInstance] = []
+## 手里拿着的那种东西：它该去的地方亮起来
+var ghost_held: StringName = &""
+
+
+## 看 [param rows] 的影子，空 = 收起
+func show_ghosts(rows: Array, db: ItemDatabase) -> void:
+	ghost_rows = rows.filter(func(r: Dictionary) -> bool: return db.get_def(StringName(r["id"])) != null)
+	_ghosts.assign(ghost_rows.map(func(r: Dictionary) -> ItemInstance: return LayoutBook.ghost(r, db)))
+	queue_redraw()
+
+
+## 拿起、放下时换亮的那几格
+func follow_drag(drag: DragLayer) -> void:
+	drag.drag_started.connect(func(_uid: int) -> void: _light_ghosts(drag.held_id()))
+	drag.drag_finished.connect(func(_uid: int, _dropped: bool) -> void: _light_ghosts(&""))
+
+
+func _light_ghosts(id: StringName) -> void:
+	ghost_held = id
+	queue_redraw()
+
+
+func _draw_ghosts() -> void:
+	if ghost_rows.is_empty() or inventory == null:
+		return
+	for i in LayoutBook.gaps(inventory, ghost_rows):
+		var item := _ghosts[i]
+		var lit := item.def.id == ghost_held
+		var anchor := cell_origin_px(item.origin)
+		for c in item.cells():
+			var box := Rect2(cell_origin_px(item.origin + c), Vector2.ONE * cell_px).grow(-2.0)
+			draw_rect(box, Color(UiPalette.GOOD if lit else UiPalette.FG, 0.3 if lit else 0.1), true)
+			if lit:
+				draw_rect(box, UiPalette.GOOD, false, 2.0)
+		if not item.state.has(BagFold.KEY) and not ItemPainter.draw_art(self, item.def, item.rotation, anchor, cell_px, Color(1, 1, 1, GHOST_LIT if lit else GHOST_ALPHA)):
+			draw_string(ThemeDB.fallback_font, anchor + Vector2(4, 16), Names.of(item.def), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.FG, 0.7))
+#endregion
 
 
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）

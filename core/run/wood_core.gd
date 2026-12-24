@@ -1,10 +1,10 @@
-## MAP06-D：缠根林海的首领 —— 敌池里两名首领（合抱老树、驮蜂巢的熊）权重各半，由正式投放二选一，写进核心点内容，
+## MAP06-D：缠根林海的首领 —— 敌池里三名首领（合抱老树、驮蜂巢的熊、数年轮的樵夫）机会一样，由正式投放选一名，写进核心点内容，
 ## 所以整局固定、读档不变。这里只补入图迹象（和矿井、渡口同一套核心迹象）
 class_name WoodCore
 extends RefCounted
 
 const CHAPTER := &"tangled_wood"
-const BOSSES: Array[StringName] = [BranchSnare.BOSS, HiveSwarm.BOSS]
+const BOSSES: Array[StringName] = [BranchSnare.BOSS, HiveSwarm.BOSS, RingCount.BOSS]
 
 
 ## 仅正式准备页调用。续玩不会经过这里

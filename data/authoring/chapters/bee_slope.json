@@ -21,7 +21,6 @@
   "side_area": {
     "requires_core": "thunder_ridge"
   },
-  "closing_extract": false,
   "bee_rule": {
     "hives": [
       "wild_honey,honey_jar,beeswax",
@@ -71,5 +70,6 @@
       "envenomed_gauntlet",
       "mailed_fists"
     ]
-  }
+  },
+  "closing_extract": false
 }
