@@ -66,7 +66,7 @@ const BUILDS := {
 	"astrologer": {
 		"疗刃": "salve@0,0 bandage@1,0 knife@2,0 knife@3,0 shortsword@4,0 leather_armor@5,4",
 		"法杖": "steam_vent@0,0 whetstone@1,0 bandage@2,0 swift_darts@3,0 fire_jar@3,1 mage_staff@4,0 magic_staff@5,0 leather_armor@5,4",
-		"元素": "fire_crystal_low@0,0 ice_crystal_low@0,1 knife@2,0 knife@3,0 mage_staff@4,0 steel_broadsword@5,0 round_shield"},
+		"元素": "poisoned_knife@0,0 poisoned_knife@1,0 bonefang_dagger@2,0 bonefang_dagger@3,0 fire_crystal_low@4,0 mage_staff@6,0 round_shield"},
 	"collector": {
 		"空手": "copper_ingot@0,0 oak_log@0,1 dried_herbs@1,1 linen_bolt@1,2 crystal_shards@2,1 wound_salt@3,0 beast_hide@1,3 whetstone@4,0 copper_ore@5,0 shortsword@6,0 chain_mail@0,6",
 		"单剑": "copper_ore@0,0 copper_ore@1,0 copper_ore@2,0 copper_ore@3,0 pine_resin@4,0 pine_resin@5,0 ale@0,1 ale@1,1 flint@2,1 bandage@3,1 bandage@4,1 steel_broadsword@6,0 leather_armor@0,6",
@@ -385,7 +385,10 @@ func _history(journey: RunState, level: int) -> void:
 			lv.god_state["tamer_share_due"] = true
 		"merchant":
 			MerchantRoute.offer(journey)
-			for o: Dictionary in MerchantRoute.state(journey).get("orders", []):
+			var orders: Array = MerchantRoute.state(journey).get("orders", [])
+			if orders.is_empty():     # 小地图上挑不出收货点，开不了单；要「手上有单」的牌得有一单
+				orders.append({})
+			for o: Dictionary in orders:
 				o["state"] = MerchantRoute.OPEN
 		"gardener":
 			GardenerCards.on_eat(journey)

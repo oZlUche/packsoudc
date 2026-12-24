@@ -425,10 +425,11 @@ static func run_compile(t: TestCase) -> void:
 	_add(t, rs, &"mountain_pear", Vector2i(1, 0))
 	var spec := rs.compile_player(true)
 	t.eq(GardenerBattle.of(spec).cards(), {"graft": {knife.uid: [{"id": "mountain_pear", "group": "fruit"}]}, "thorn": 25, "prune": {knife.uid: 15}}, "带一只山梨")
-	t.eq(spec.first_cost_pct, 11, "配菜一种")
+	t.eq(spec.first_cost_pct, 6, "配菜一种")
 	for lv in [2, 3]:
 		_take(rs, "sides", lv)
-		t.eq(rs.compile_player(true).first_cost_pct, GardenerCards.SIDES_PCT[lv], "配菜%d" % lv)
+		spec = rs.compile_player(true)
+		t.eq([spec.first_cost_pct, spec.amps[-1].bonus], [GardenerCards.SIDES_PCT[lv], StatMath.from_float(GardenerCards.SIDES_HIT[lv] / 100.0)], "配菜%d：少耗，第一次出手更疼" % lv)
 	t.eq(GardenerCards.tip_lines(knife, rs.board), ["[color=@grant]嫁接：%s治疗[/color]" % Names.of(rs.items.get_def(&"mountain_pear"))], "武器提示写着第一击")
 	rs.board.remove(rs.board.cell_uid(Vector2i(1, 0)))
 	_add(t, rs, &"black_bean", Vector2i(2, 1))

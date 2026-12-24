@@ -912,8 +912,8 @@ cards = {
 "kind": "explore",
 "max": 3,
 "qual": false,
-"role_text": "包里每有一种能直接吃的水果，每场第一次花耐力的武器出手，耐力消耗依次 −11%、−22%、−33%。最多算三种。",
-"role_text_en": "Each kind of fruit you can eat raw in your pack cuts the stamina cost of your first paid weapon strike each battle by 11%, 22%, then 33%. Counts up to three kinds.",
+"role_text": "包里每有一种能直接吃的水果，每场第一次武器出手伤害依次 +10%、+20%、+30%，第一次花耐力的武器出手少耗 6%、12%、18%。最多算三种。",
+"role_text_en": "Each kind of fruit you can eat raw in your pack makes your first weapon strike each battle deal 10%, 20%, then 30% more damage, and cuts the stamina cost of your first paid weapon strike by 6%, 12%, then 18%. Counts up to three kinds.",
 "weight": 85
 },
 "card_gardener_spirit": {
@@ -1375,8 +1375,8 @@ cards = {
 "kind": "explore",
 "max": 0,
 "qual": false,
-"role_text": "手上有运输单时，耐力回复 +6。可以重复选。",
-"role_text_en": "With an order in hand, stamina regen +6. Can be picked again."
+"role_text": "手上有运输单时，耐力回复 +2。可以重复选。",
+"role_text_en": "With an order in hand, stamina regen +2. Can be picked again."
 },
 "card_merchant_haggle": {
 "character": "merchant",

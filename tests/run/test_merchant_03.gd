@@ -109,7 +109,7 @@ static func run_fight(t: TestCase) -> void:
 	_rank(rs, "hug", 0)
 	var regen := _regen(rs)
 	_rank(rs, "fed", 4)
-	t.check(absf(_regen(rs) - regen - 24.0) < 0.001, "四级、手上有单：耐力回复 +24")
+	t.check(absf(_regen(rs) - regen - 8.0) < 0.001, "四级、手上有单：耐力回复 +8")
 	for i in R.MAX_ORDERS:
 		if not R.open_orders(rs).is_empty():
 			R.abandon(rs)
