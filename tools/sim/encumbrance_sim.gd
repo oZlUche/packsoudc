@@ -90,6 +90,11 @@ func _main() -> void:
 	quit(0)
 
 
+## 开局之前还要布置什么（别的脚本接着写）
+func _begin(_f: GameFlow) -> void:
+	pass
+
+
 func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: int) -> Dictionary:
 	var f := FS.flow(c, "encsim", hp)
 	f.settings.battle_trace = false     # 每场写三份日志会越跑越慢
@@ -98,6 +103,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	if night:
 		f.meta.core_clears.append(c.chapter.id)
 		f.night = true
+	_begin(f)
 	var run := f.begin(c.chapter, loadout, p_seed, [] as Array[int], ch, [], difficulty, scale)
 	if run == null:
 		return {"error": "no run", "scale": String(scale), "char": String(ch.id), "seed": p_seed}
