@@ -4,6 +4,7 @@ class_name AstrologerRun
 extends RoleRun
 
 const Roles := preload("res://core/run/role_rules.gd")
+const StarItems := preload("res://core/inventory/star_items.gd")
 const Visits := preload("res://core/run/star_visits.gd")
 const Guide := preload("res://core/run/star_guide.gd")
 const Rewards := preload("res://core/run/guide_rewards.gd")
@@ -68,12 +69,8 @@ static func _chart(run: RunState, spec: CombatantSpec) -> void:
 			continue
 		seen[uid] = true
 		var it := run.board.get_item(uid)
-		if it.def.has_tag(&"remedy"):
-			line += "B"
-		elif it.def.id == &"whetstone" or it.def.has_tag(&"shield"):
-			line += "A"
-		else:
-			line += "-"
+		var letter := StarItems.letter_of(it.def, it.rotation)
+		line += letter if letter != "" else "-"
 	for borrowed in StarColumns.tail(run, chart.uid).slice(2):     # 借星：线尾多读盘外一件
 		line += borrowed
 	if line.begins_with("BB"):

@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "layout_kind": "line",
+  "layout_meta": {},
+  "nodes": [
+    {
+      "id": 0,
+      "type": "spawn",
+      "danger": 0,
+      "zone": 0,
+      "tier": 0,
+      "erosion_band": 0,
+      "content_seed": 100,
+      "content": {
+        "resolved_type": "extract"
+      },
+      "state": 0,
+      "layout": {
+        "col": 1,
+        "row": 3
+      }
+    },
+    {
+      "id": 1,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 101,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 0,
+        "row": 0
+      }
+    },
+    {
+      "id": 2,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 102,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 1,
+        "row": 0
+      }
+    },
+    {
+      "id": 3,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 103,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 2,
+        "row": 0
+      }
+    },
+    {
+      "id": 4,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 104,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 0,
+        "row": 1
+      }
+    },
+    {
+      "id": 5,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 2,
+      "erosion_band": 0,
+      "content_seed": 105,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 1,
+        "row": 1,
+        "centre": true
+      }
+    },
+    {
+      "id": 6,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 106,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 2,
+        "row": 1
+      }
+    },
+    {
+      "id": 7,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 107,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 0,
+        "row": 2
+      }
+    },
+    {
+      "id": 8,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 108,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 1,
+        "row": 2
+      }
+    },
+    {
+      "id": 9,
+      "type": "shop",
+      "danger": 0,
+      "zone": 0,
+      "tier": 1,
+      "erosion_band": 0,
+      "content_seed": 109,
+      "content": {},
+      "state": 0,
+      "layout": {
+        "col": 2,
+        "row": 2
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": 1,
+      "to": 2,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 1,
+      "to": 4,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 2,
+      "to": 5,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 3,
+      "to": 6,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 4,
+      "to": 7,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 5,
+      "to": 8,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 6,
+      "to": 9,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    },
+    {
+      "from": 0,
+      "to": 8,
+      "directed": false,
+      "kind": "",
+      "action_cost": 1,
+      "layout": {}
+    }
+  ],
+  "entry_ids": [
+    0
+  ],
+  "goal_ids": [
+    0
+  ],
+  "zones": [],
+  "routes": []
+}

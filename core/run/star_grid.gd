@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Matcher := preload("res://core/inventory/star_match.gd")
+const Items := preload("res://core/inventory/star_items.gd")
 
 const SIZES := {"ruler": Vector2i(4, 2), "cross": Vector2i(3, 3), "fork": Vector2i(4, 4)}
 
@@ -60,16 +61,10 @@ static func read(grid: GridInventory, bag_uid: int, model: String, elements: Dic
 			var item: ItemInstance = grid.get_item(uid)
 			if item == null or item.def == null:
 				continue
-			var id: StringName = item.def.id
-			var raw: Variant = null
-			if elements.has(id):
-				raw = elements[id]
-			elif elements.has(String(id)):
-				raw = elements[String(id)]
-			var letter: String = _letter(raw, item.rotation)
+			var letter: String = Items.letter_of(item.def, item.rotation, elements)
 			if recolor.has(uid) and int(recolor[uid][0]) == out.size():
 				letter = String(recolor[uid][1])
-			if id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
+			if item.def.id == RuleBreakers.BLANK and item == RuleBreakers.blank(grid):
 				letter = Matcher.ANY     # UNIQUE-02 空白铭牌
 			if letter.is_empty():
 				continue
@@ -84,18 +79,3 @@ static func _line(start: Vector2i, step: Vector2i, n: int) -> Array[Vector2i]:
 	for i: int in range(n):
 		cells.append(start + step * i)
 	return cells
-
-
-static func _letter(raw: Variant, rotation: int) -> String:
-	var t: int = typeof(raw)
-	if t != TYPE_STRING and t != TYPE_STRING_NAME:
-		return ""
-	var s: String = str(raw)
-	if s.length() < 1 or s.length() > 2:
-		return ""
-	for i: int in range(s.length()):
-		if not "ABCD".contains(s[i]):
-			return ""
-	if s.length() == 1:
-		return s
-	return s[posmod(rotation, 2)]

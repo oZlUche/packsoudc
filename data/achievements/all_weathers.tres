@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_np551"]
+
+[resource]
+script = ExtResource("1_np551")
+id = &"all_weathers"
+display_name = "什么天都走"
+display_names = {
+"en": "Any Weather"
+}
+description = "在 {amount} 种不同的天候下各成功撤离一次，晴天不算。"
+descriptions = {
+"en": "Extract once in each of {amount} different kinds of weather. Clear days don't count."
+}
+order = 24
+kind = &"marks"
+amount = 6
+target = &"weathers"

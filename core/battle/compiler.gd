@@ -241,12 +241,15 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	if board != null and not inp.wild:
+		Stagger.compile_into(spec, board)     # STAGGER-01
 	if board != null:
 		FlaskToss.compile_into(spec, board)     # FLASK-01
 	if board != null and board.requires_bag:
 		ShuttleCase.compile_into(spec, board)     # BAG-PACK-03
 	if not inp.wild:
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
+		Gloves.compile_into(spec, board)     # GLOVE-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	# --- 7. 按件（105 3.2）---

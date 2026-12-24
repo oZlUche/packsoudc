@@ -158,6 +158,12 @@ var clock_vent_station: Dictionary = {}:
 	set(v):
 		clock_vent_station = v
 		queue_redraw()
+## TRACE-01：修好的那处画在哪（[method MendedPlaces.look]）
+var mended := {}:
+	set(v):
+		if mended != v:
+			mended = v
+			queue_redraw()
 var store_labels := {}:
 	set(v):
 		if store_labels != v:
@@ -873,6 +879,10 @@ func _draw() -> void:
 			for ends: Array in [[a, b], [b, a]]:
 				draw_dashed_line((ends[0] as Vector2).lerp(ends[1], 0.18), (ends[0] as Vector2).lerp(ends[1], 0.36), Color(_ink(UiPalette.DIM), 0.6), EDGE_W, 6.0)
 
+	var bridge: Array = mended.get("edge", [])     # TRACE-01 废墟：桥板铺在新添的那条路上
+	if bridge.size() == 2 and pos.has(int(bridge[0])) and pos.has(int(bridge[1])) and grow.is_empty():
+		MendMark.draw_bridge(self, _layout.edge_points(graph, graph.edge_between(int(bridge[0]), int(bridge[1])), pos[int(bridge[0])], pos[int(bridge[1])], rect))
+
 	for clique in (junctions["quads"] as Array) + (junctions["tris"] as Array):
 		var f := 1.0
 		for id in clique:
@@ -907,6 +917,9 @@ func _draw() -> void:
 			_draw_grown(graph.get_node(id), to_screen(pos[id]), float(grow.get(id, 1.0)))
 	if _drag_node >= 0 and graph.has_node(_drag_node):
 		_draw_grown(graph.get_node(_drag_node), to_screen(_drag_at), 0.7)
+	for id: int in mended.get("nodes", []):     # TRACE-01：修好的东西立在点的左上角
+		if pos.has(id) and float(grow.get(id, 1.0)) >= 1.0:
+			MendMark.draw_kind(self, String(mended["key"]), Rect2(to_screen(pos[id]) + Vector2(-NODE_RADIUS - 22.0, -NODE_RADIUS - 18.0), Vector2(28, 28)), Color("f7e7c4"))
 	for mark in hunters:
 		var hid := int((mark as Dictionary).get("node", -1))
 		if pos.has(hid) and float(grow.get(hid, 1.0)) >= 1.0:

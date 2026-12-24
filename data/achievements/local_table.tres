@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_f1ufc"]
+
+[resource]
+script = ExtResource("1_f1ufc")
+id = &"local_table"
+display_name = "走哪吃哪"
+display_names = {
+"en": "Eat Where You Stand"
+}
+description = "{amount} 道不同的地方菜各吃过一次。"
+descriptions = {
+"en": "Eat {amount} different regional dishes, once each."
+}
+order = 25
+kind = &"marks"
+amount = 6
+target = &"dishes"

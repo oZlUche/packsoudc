@@ -1118,7 +1118,7 @@ func _on_battle(_n: MapNode, _r: BattleResult, won: bool) -> void:
 	if bool(last.get("smite", false)):
 		return     # 秒杀不算打了一场
 	var kind := StringName(String(last.get("type", "battle")))
-	gain(rules().battle_xp(kind), SRC_BATTLE, String(kind))
+	gain(rules().battle_xp(kind) * EliteOrigin.xp_mult(last.get("content", {})), SRC_BATTLE, String(kind))
 
 
 func pause_changed() -> void:

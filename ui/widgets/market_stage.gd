@@ -67,8 +67,10 @@ func to_local_rect(r: Dictionary) -> Rect2:
 	return Rect2(origin() + Vector2(float(r.get("x", 0)), float(r.get("y", 0))) * k, Vector2(float(r.get("w", 0)), float(r.get("h", 0))) * k)
 
 
-func spots() -> Array:
-	return _layout.get("spots", [])
+## [param n] 件货用哪些货位：比平常的货位多一件（NPC-01 店主多摆的）时后排挤一挤，用 `spots_wide`
+func spots(n: int = 0) -> Array:
+	var usual: Array = _layout.get("spots", [])
+	return _layout.get("spots_wide", usual) if n > usual.size() else usual
 
 
 ## 第 i 个货位的货底中点（控件坐标）

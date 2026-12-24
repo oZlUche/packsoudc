@@ -1,0 +1,19 @@
+{
+  "id": "event_mended_vent",
+  "title": "通风井",
+  "titles": {
+    "en": "The Air Shaft"
+  },
+  "text": "风一下子进来了。远处有几盏灯跟着亮了一点。",
+  "texts": {
+    "en": "The wind comes in all at once. Far off, a few lamps burn a little brighter."
+  },
+  "options": [
+    {
+      "label": "继续赶路",
+      "labels": {
+        "en": "Move on"
+      }
+    }
+  ]
+}

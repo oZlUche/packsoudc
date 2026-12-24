@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_bpdtv"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_js74x"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/take_side.gd" id="3_sbe1x"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_gl8wp"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_h0kn8"]
+
+[sub_resource type="Resource" id="Resource_hnyu4"]
+script = ExtResource("3_sbe1x")
+faction = &"legion"
+against = &"greylamp"
+
+[sub_resource type="Resource" id="Resource_57a6r"]
+script = ExtResource("1_bpdtv")
+label = "让车过去。（后勤部队声望 +{take_side_gain}，灰灯声望 −{take_side_lose}）"
+labels = {
+"en": "Let the cart through. (Corps Standing +{take_side_gain}, Grey Lamp Standing −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_js74x")]([SubResource("Resource_hnyu4")])
+
+[sub_resource type="Resource" id="Resource_klf3g"]
+script = ExtResource("3_sbe1x")
+faction = &"greylamp"
+against = &"legion"
+
+[sub_resource type="Resource" id="Resource_qqh4i"]
+script = ExtResource("1_bpdtv")
+label = "把药留下。（灰灯声望 +{take_side_gain}，后勤部队声望 −{take_side_lose}）"
+labels = {
+"en": "Keep the medicine here. (Grey Lamp Standing +{take_side_gain}, Corps Standing −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_js74x")]([SubResource("Resource_klf3g")])
+
+[sub_resource type="Resource" id="Resource_bso7a"]
+script = ExtResource("1_bpdtv")
+label = "走开。"
+labels = {
+"en": "Walk away."
+}
+
+[resource]
+script = ExtResource("5_h0kn8")
+id = &"event_side_medicine"
+title = "一车药"
+titles = {
+"en": "A Cart of Medicine"
+}
+text = "后勤部队的车停在路中间，灰灯的人拦在前头。「前线在等。」「巷子里也在等。」车上只有一箱药。"
+texts = {
+"en": "A Logistics Corps cart stands in the middle of the road, with people from the Grey Lamp blocking the way. “The front is waiting.” “So are the alleys.” There is only one crate of medicine on the cart."
+}
+options = Array[ExtResource("1_bpdtv")]([SubResource("Resource_57a6r"), SubResource("Resource_qqh4i"), SubResource("Resource_bso7a")])

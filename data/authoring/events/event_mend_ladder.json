@@ -1,0 +1,35 @@
+{
+  "id": "event_mend_ladder",
+  "title": "掉下去的绳梯",
+  "titles": {
+    "en": "The Fallen Rope Ladder"
+  },
+  "text": "绳梯挂在下面那层的树上，够不着。风把它吹得一晃一晃，像有人刚下去。",
+  "texts": {
+    "en": "The ladder hangs in a tree one level down, out of reach. The wind keeps it swaying, as if someone had only just climbed down."
+  },
+  "options": [
+    {
+      "label": "{mend_deal}",
+      "labels": {
+        "en": "{mend_deal}"
+      },
+      "outcomes": [
+        {
+          "type": "mend_place"
+        }
+      ]
+    },
+    {
+      "label": "先不修，离开",
+      "labels": {
+        "en": "Leave it for now"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}

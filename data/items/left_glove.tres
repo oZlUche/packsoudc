@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_30nbb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_dbw6d"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_irb82"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_yi8ps"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_n7iwm"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_2borm"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_j324w"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_rj5dc"]
+
+[sub_resource type="Resource" id="Resource_c63tb"]
+script = ExtResource("7_j324w")
+
+[resource]
+script = ExtResource("6_2borm")
+id = &"left_glove"
+display_name = "左手的手套"
+display_names = {
+"en": "Left-Hand Glove"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_c63tb")
+rarity = 3
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "leather"

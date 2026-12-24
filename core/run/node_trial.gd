@@ -24,6 +24,7 @@ const DEFAULTS := {
 	"vitality": -1,      # 体力；-1 = 满
 	"strength": -1,      # 敌人强度；-1 = 按章节算
 	"finds": "",         # 搜索点每次搜出什么：一次一段用 / 隔开，一次几件用 , 隔开；空 = 随机
+	"origin": "",        # 精英的来头（[constant EliteOrigin.ALL]）；空 = 没有
 	"spot": "",          # 搜索点换成哪一种：shelf / dry_well / den；空 = 普通搜索
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
@@ -103,6 +104,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有章节 %s" % s["chapter"]
 	if String(s["character"]) != "" and f.character_of(StringName(String(s["character"]))) == null:
 		return "没有角色 %s" % s["character"]
+	if String(s["origin"]) != "" and (kind != "elite" or not EliteOrigin.ALL.has(StringName(String(s["origin"])))):
+		return "没有 %s 这种来头，来头也只给精英" % s["origin"]
 	if String(s["difficulty"]) != "" and f.difficulty_of(StringName(String(s["difficulty"]))) == null:
 		return "没有难度 %s" % s["difficulty"]
 	if String(s["faith"]) != "" and not f.faith_defs.has(StringName(String(s["faith"]))):
@@ -187,6 +190,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	var chapter := f.chapter_of(StringName(String(s["chapter"]))).on_fixed_map(path)
 	chapter.intro_event = &""
 	chapter.departure_event = &""
+	chapter.side_area = null     # AREA-01：试一个环节，不管这张小图开没开、钟走完去哪
 	chapter.opening_qual_pick = false     # 开局那次选牌和要试的环节无关
 	f.skip_prologue()
 	f.meta.grant_unlock(StringName("main:" + String(chapter.id)))
@@ -214,6 +218,8 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 	node.type = KINDS[String(s["kind"])]     # 开局挂的那些隐藏内容可能改过它
 	if String(s["kind"]) == "event" and String(s["id"]) != "":
 		node.content["event"] = String(s["id"])
+	if String(s["origin"]) != "":
+		node.content[EliteOrigin.KEY] = String(s["origin"])
 	if String(s["kind"]) == "chest":
 		ChestPlacer.roll_one(node, run.events.chest_rules(), run.events.chest_skin)
 		if int(s["rarity"]) >= 0:

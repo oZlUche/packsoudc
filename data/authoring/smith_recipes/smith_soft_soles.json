@@ -1,0 +1,10 @@
+{
+  "id": "smith_soft_soles",
+  "output": "soft_soles",
+  "inputs": {
+    "fine_fur": 1,
+    "silk_bolt": 1
+  },
+  "funds": 170,
+  "group": "trinket"
+}

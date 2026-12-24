@@ -47,6 +47,8 @@ var stopped: bool = false
 var push: Dictionary = {}
 ## MINE-BOSS-03（监工的灯）：开战头 [constant AdjacencyProfile.EARLY] 秒急速加几成（定点）
 var early: int = 0
+## STAGGER-01：第一次出手往后挪多少（定点）；0 = 照常
+var late: int = 0
 
 
 func is_active() -> bool:
