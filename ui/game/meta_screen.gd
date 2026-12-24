@@ -406,16 +406,9 @@ func _build_nursery_page() -> void:     # 342 B3：苗圃页（左田右表，�
 	_pages["nursery"] = ns_page
 
 
-func _build_alchemy_page() -> void:     # 354：炼金页 —— 右边仓库进勾选模式
-	var al_page := _cloth()     # 作者 2026-11-21 选 C 炼成阵：不垫粗布，墙透出来
+func _build_alchemy_page() -> void:     # 354：炼金页 —— 仓库挪到左边进勾选模式，右边清单
+	var al_page := _cloth()
 	al_page.theme_type_variation = UiTheme.PANEL_BARE
-	var floor_ := TextureRect.new()     # UI设计 2026-11-21：石板地面铺满中列，按比例裁边（同苗圃）
-	floor_.name = "AlchemyFloor"
-	floor_.texture = UiTheme.art("alchemy/bg_floor")
-	floor_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	floor_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	floor_.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	al_page.add_child(floor_)
 	_alchemy = AlchemyPanelScript.new()
 	_alchemy.setup(flow, _shelf)
 	_alchemy.changed.connect(_refresh)
@@ -424,7 +417,10 @@ func _build_alchemy_page() -> void:     # 354：炼金页 —— 右边仓库进
 			warn(text)
 		else:
 			say(text))
+	_alchemy.confirm_asked.connect(func(batch: Array[Dictionary], go: Callable): show_precious(batch, go, "alchemy"))
 	al_page.add_child(_alchemy)
+	_shelf_title.get_parent().add_child(_alchemy.tools)
+	_alchemy.tools.visible = false
 	_pages["alchemy"] = al_page
 
 
@@ -1493,20 +1489,24 @@ func layout() -> void:
 		_deck.fit(room)
 	var half := 0.0
 	if _right.visible:
-		var need: float = {"stall": 470.0}.get(page(), 260.0)
-		half = minf(screen_.x * 0.5 - MARGIN, room.x - COL_GAP - need - rack_room())
+		var need: float = {"stall": 470.0, "alchemy": AlchemyPanelScript.WIDTH}.get(page(), 260.0)
+		half = room.x - COL_GAP - need - rack_room()
+		if page() != "alchemy":     # 炼金页仓库是主角，占满清单剩下的宽
+			half = minf(screen_.x * 0.5 - MARGIN, half)
 		var frame := _frame_margins()
 		_shelf.fit(half - frame.x, room.y - SHELF_HEAD - 8.0 - frame.y)
 		_deck.rack_height = _shelf_frame.get_combined_minimum_size().y
 		_deck.fit_rack()
 		_rack_top.custom_minimum_size.y = maxf(0.0, SHELF_HEAD + 8.0 - _wh.rack_box().get_child(0).get_combined_minimum_size().y)
 		half += rack_room()
+		if page() == "alchemy":
+			half = 0.0     # 仓库多宽就多宽，剩下的都给清单
 	_right.custom_minimum_size.x = half
 
 
 ## 268 补充二：包架窄架连同它和仓库之间的空隙占多宽
 func rack_room() -> float:
-	return (_rack_col.get_combined_minimum_size().x + RACK_GAP) if _rack_col != null else 0.0
+	return (_rack_col.get_combined_minimum_size().x + RACK_GAP) if _rack_col != null and _rack_col.visible else 0.0
 
 
 ## 当前页的宽（右半边收起时 = 全宽）
@@ -1745,7 +1745,8 @@ func _build_tech(root: Control) -> Control:
 
 
 ## 科技稿：要交的材料里有史诗以上的，先问一声 —— 只列会交掉的几样（图标、名字、× 几、库存变成几），默认停在【取消】
-func show_precious(batch: Array[Dictionary], go: Callable) -> Control:
+## [param where]：哪一页问的（字表 `<页>.precious`、`<页>.precious_yes`）
+func show_precious(batch: Array[Dictionary], go: Callable, where: String = "tech") -> Control:
 	if _arrival != null:
 		return _arrival
 	var card := StoneKit.slate(20)
@@ -1773,8 +1774,8 @@ func show_precious(batch: Array[Dictionary], go: Callable) -> Control:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			row.add_child(l)
 		col.add_child(row)
-	_stone_notice(&"", card, UiText.t("tech.precious"), [[UiText.t("hand_in.cancel"), close_precious, false],
-		[UiText.t("tech.precious_yes") % total, func():
+	_stone_notice(&"", card, UiText.t(where + ".precious"), [[UiText.t("hand_in.cancel"), close_precious, false],
+		[UiText.t(where + ".precious_yes") % (total if where == "tech" else _shelf.selected.size()), func():
 			close_precious()
 			go.call(), true]])
 	_arrival.name = "PreciousNotice"
@@ -2711,7 +2712,11 @@ func show_tab(p_name: String) -> void:
 		_stall.resync()     # STALL-01：锁、收藏、食材仓库可能变过
 	if _right != null:
 		_right.visible = SHELF_TABS.has(shown)
-		_deck.lend_rack(_rack_col if _right.visible else null)
+		_cols.move_child(_right, 0 if shown == "alchemy" else 1)     # 炼金定稿：左仓右单
+		if _alchemy != null:
+			_alchemy.tools.visible = shown == "alchemy"
+		_deck.lend_rack(_rack_col if shown == "stall" else null)     # 炼金不炼包，不摆包架
+		_rack_col.visible = shown == "stall"
 	_nav.mark(page())
 	_bar.show_page(UiText.t("meta.camp_title" if p_name == "expedition" else CampNav.text_key(page())), p_name == "expedition")
 	_bar.extras.visible = p_name == "warehouse"

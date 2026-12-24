@@ -64,6 +64,8 @@ func run() -> void:
 			_screen._refresh()],
 		["warehouse_sell", func(): _screen.set_sell_mode(true)],
 		["market", func(): _screen.show_tab("market")],
+		["alchemy", _show_alchemy],
+		["alchemy_precious", func(): _screen.alchemy_panel().press_go()],
 		["nursery", _show_nursery],
 		["nursery_gear", func():
 			_screen.nursery_panel().show_plot(1)
@@ -134,6 +136,20 @@ func _stock(db: ItemDatabase) -> void:
 				for _n in 2:
 					_flow.meta.warehouse.try_add(ItemInstance.create(db.get_def(id)))
 				got += 1
+
+
+## 炼金：筛素材一键勾上，再手勾一件拿不回来的
+func _show_alchemy() -> void:
+	_flow.meta.commissions.rep["society"] = 100
+	_flow.meta.commissions.grants["alchemy"] = true
+	_flow.meta.dust = 1280
+	var core := ItemInstance.create(_flow.items.get_def(&"jimie_core_fire"))
+	_flow.meta.warehouse.try_add(core, true)
+	_screen._refresh()
+	_screen.show_tab("alchemy")
+	_screen.shelf().set_filter(&"material", -1)
+	_screen.alchemy_panel().one_click()
+	_screen.shelf().toggle_select(core.uid)
 
 
 ## 两片地：种上几样、过两局，手里再有几件种苗
