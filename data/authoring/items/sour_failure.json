@@ -1,0 +1,42 @@
+{
+  "id": "sour_failure",
+  "display_name": "酸酒",
+  "display_names": {
+    "en": "Sour Brew"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "value": 16,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_resource_below",
+          "percent": 50
+        },
+        "cadence": "@always",
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "change_resource",
+            "amount": 10.0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -100,10 +100,10 @@ static func _start(t: TestCase, c: TestSupport.Content, run_seed: int, who: Stri
 
 
 static func run_in_run(t: TestCase) -> void:
-	t.begin("MAP04-C 正式开局：首领二选一（各半）、整局固定、读档不换；数值按设计；入图迹象")
+	t.begin("MAP04-C 正式开局：三名首领机会一样、整局固定、读档不换；数值按设计；入图迹象")
 	var c := Base._content()
 	var seen := {}
-	for s in 40:
+	for s in 60:
 		var got := _start(t, c, 100 + s)
 		if got.is_empty():
 			continue
@@ -112,14 +112,14 @@ static func run_in_run(t: TestCase) -> void:
 		var boss := MineCore.boss_of(r)
 		seen[boss] = int(seen.get(boss, 0)) + 1
 		if s == 0:
-			t.check(boss in MineCore.BOSSES, "核心点是两名之一（%s）" % boss)
+			t.check(boss in MineCore.BOSSES, "核心点是三名之一（%s）" % boss)
 			t.eq(r.sign_enemy, String(boss), "入图迹象指向这一名")
 			if f.save() and f.continue_run():
 				t.eq(MineCore.boss_of(f.run), boss, "读档不换首领")
 		f.run.dispose()
-	t.eq(seen.keys().size(), 2, "40 局两名都出现（%s）" % [seen])
+	t.eq(seen.keys().size(), 3, "60 局三名都出现（%s）" % [seen])
 	for k in seen:
-		t.check(int(seen[k]) >= 10, "%s 出现 %d 次，大约各半" % [k, seen[k]])
+		t.check(int(seen[k]) >= 10, "%s 出现 %d 次，大约各三分之一" % [k, seen[k]])
 	S.cleanup(SLOT)
 	S.cleanup(Mine.SLOT)
 
@@ -160,7 +160,7 @@ static func run_boss_numbers(t: TestCase) -> void:
 			t.check(absf(hp - 620.0) <= 31.0, "母体生命 %s" % hp)
 			t.check(absf(block - 3.0) <= 0.5, "母体格挡 %s" % block)
 			t.check(spec.mother_revive, "母体带复苏")
-		else:
+		elif want == &"counterweight_colossus":
 			t.check(absf(hp - 520.0) <= 26.0, "巨像生命 %s" % hp)
 			t.check(absf(block - 5.0) <= 0.5, "巨像格挡 %s" % block)
 			t.check(spec.colossus, "巨像会称包")
