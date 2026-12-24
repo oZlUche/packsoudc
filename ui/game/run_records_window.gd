@@ -6,6 +6,7 @@ extends VBoxContainer
 const LIST_W := 460.0
 const TILE := Vector2(118, 124)
 const ROW_H := 62.0
+const PACK_H := 250.0
 const STAR_W := 52.0
 const FONT_SIZE := 20
 const WIN := UiPalette.GOOD
@@ -161,6 +162,7 @@ func show_detail(i: int) -> void:
 	var low := UiTheme.hbox(12)
 	low.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page.add_child(low)
+	_pack(low, h)
 	_loot(low, h)
 	_picks(low, h)
 	if debug_shown():
@@ -188,12 +190,56 @@ func _block(into: Control, title: String, rows: Array) -> void:
 		_detail_text.append(UiText.t(r[0]) + " " + value)
 
 
+## 出发时的背包（点开看大图），底下是打出伤害最多的几件；没记的老局不摆这一块
+func _pack(into: Control, h: Dictionary) -> void:
+	var hits: Array = h.get("dmg", [])
+	var packed := h.get("depart", null) is Dictionary
+	if not packed and hits.is_empty():
+		return
+	var box := StoneKit.frame(16)
+	box.name = "Pack"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	into.add_child(box)
+	var col := UiTheme.vbox(8)
+	box.add_child(col)
+	if packed:
+		var board := DepartPack.board_of(h["depart"], flow.items)
+		var pic := DepartPack.make(board)
+		pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+		var key := UiTheme.make_stone_button("", func(): _open_pack(h, board), false, Vector2(0, PACK_H))
+		key.name = "Depart"
+		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		key.tooltip_text = UiText.t("records.pack")
+		key.add_child(pic)
+		col.add_child(key)
+	if hits.is_empty():
+		return
+	var top := LedgerRows.new()
+	top.font_size = 18
+	for hit: Array in hits:
+		var def := flow.items.get_def(StringName(String(hit[0])))
+		if def != null:
+			top.add_row(Names.of(def), str(int(hit[1])))
+	_detail_text.append(UiText.t("records.damage"))
+	col.add_child(StoneKit.tag(UiText.t("records.damage"), 16))
+	var scroll := UiTheme.vscroll()
+	col.add_child(scroll)
+	scroll.add_child(top)
+
+
+func _open_pack(h: Dictionary, board: GridInventory) -> void:
+	var host: Node = self
+	while host.get_parent() is Control and not host is GameScreen:
+		host = host.get_parent()
+	preload("res://ui/game/gallery_sheet.gd").open(host as Control, "%s · %s" % [UiText.t("records.run_no") % int(h.get("run_no", 0)), _where(h)], DepartPack.big(board))
+
+
 ## 带出的道具：一样一格，右上角写件数；底下一行合计和托付
 func _loot(into: Control, h: Dictionary) -> void:
 	var items: Array = h.get("items", [])
 	var box := StoneKit.frame(16)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.size_flags_stretch_ratio = 2.2
+	box.size_flags_stretch_ratio = 1.3
 	into.add_child(box)
 	var col := UiTheme.vbox(10)
 	box.add_child(col)

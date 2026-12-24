@@ -5284,6 +5284,8 @@ const TEXT := {
 	"show.take": {"zh": "撤下", "en": "Take down"},
 	"show.add": {"zh": "添一件", "en": "Add a piece"},
 	"records.score": {"zh": "得分", "en": "Score"},
+	"records.pack": {"zh": "出发时的背包", "en": "Pack at departure"},
+	"records.damage": {"zh": "伤害", "en": "Damage"},
 	"records.won": {"zh": "胜", "en": "Won"},
 	"records.lost": {"zh": "负", "en": "Lost"},
 	"records.elites": {"zh": "精英", "en": "Elites"},

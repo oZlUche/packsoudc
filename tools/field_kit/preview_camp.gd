@@ -78,6 +78,7 @@ func run() -> void:
 		["lib", _show_library.bind("")],
 		["lib_codex", _show_library.bind("codex")],
 		["lib_records", _show_library.bind("records")],
+		["lib_records_pack", func(): (_screen.records_window().find_child("Depart", true, false) as Button).pressed.emit()],
 		["lib_case", _show_library.bind("keepsakes")],
 		["lib_case_pick", func(): _screen.showcase().start_picking(4)],
 		["lib_ach", _show_library.bind("achievements")],
@@ -255,6 +256,8 @@ func _show_library(page: String) -> void:
 			for id: StringName in [&"god_sun_sunbath", &"god_sun_dusk", &"god_sun_noon"]:
 				r.cards.append({"id": id, "count": 1 + i % 2})
 			m.absorb(r)
+			m.history[0]["depart"] = {"size": [8, 6], "rows": [["broadsword", 0, 0, 0], ["great_axe", 3, 0, 0], ["longbow", 6, 0, 0]]}
+			m.history[0]["dmg"] = [["great_axe", 1840], ["longbow", 960], ["broadsword", 410]]
 	_screen._refresh()
 	_screen.show_tab("shelf")
 	if page != "":

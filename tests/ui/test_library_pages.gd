@@ -75,3 +75,32 @@ static func frame_achievement_groups(t: TestCase, root: Window) -> void:
 	t.eq(n, f.achievement_defs.size(), "一枚不漏")
 	screen.free()
 	Support._cleanup()
+
+
+static func frame_record_pack(t: TestCase, root: Window) -> void:
+	t.begin("图书馆 · 出征记录：出发时的背包照原样摆、点开看大图；打出伤害最多的几件记进对局记录；老局没记就不摆这一块")
+	var f := Support._flow()
+	Support._run(f.meta, 5)
+	Support._run(f.meta, 6)
+	var log_: GDScript = load("res://core/meta/gallery_log.gd")
+	var run := RunState.new()
+	run.gallery = {"depart": {"size": [8, 6], "rows": [["knife", 2, 1, 0], ["gone_item", 0, 0, 0]]}}
+	log_.commit(f.meta, run, {"items": [{"ref": "knife", "dmg": 120}, {"ref": "bandage"}], "enemies": []})
+	t.eq(f.meta.history[0]["dmg"], [["knife", 120]], "只记打出过伤害的")
+	var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(f.meta.to_dict())), f.items, GameFlow.load_meta_rules())
+	t.eq([back.history[0]["depart"]["rows"].size(), int(back.history[0]["dmg"][0][1])], [2, 120], "存读还在")
+	var screen = Support._screen(f, root)
+	screen.open_shelf("records")
+	var win: RunRecordsWindow = screen.records_window()
+	var key := win.find_child("Depart", true, false) as Button
+	t.not_null(key, "有背包图")
+	var board := DepartPack.board_of(f.meta.history[0]["depart"], f.items)
+	t.eq([board.item_count(), board.items()[0].origin], [1, Vector2i(2, 1)], "照原位摆，删掉的道具空着")
+	key.pressed.emit()
+	var sheet: Node = screen.find_child("GallerySheet", true, false)
+	t.not_null(sheet, "点开大图")
+	sheet.call("close")
+	win.show_detail(1)
+	t.check(win.find_child("Depart", true, false) == null and win.find_child("Pack", true, false) == null, "没记的那局不摆")
+	screen.free()
+	Support._cleanup()

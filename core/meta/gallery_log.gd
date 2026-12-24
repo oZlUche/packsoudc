@@ -3,6 +3,8 @@
 extends RefCounted
 
 const Gallery := preload("res://core/meta/gallery.gd")
+## 对局记录里记几件的伤害（出征记录页「伤害」那一栏）
+const HITS := 8
 const LANGS: Array[String] = ["zh", "en"]
 
 
@@ -130,7 +132,7 @@ static func _pairs(cells: Array[Vector2i]) -> Array:
 	return cells.map(func(c: Vector2i) -> Array: return [c.x, c.y])
 
 
-## 局外记账刚写完（对局记录第一行就是这一局）：打赢次数、出发背包、按先后拿的牌；候选敌人补上「第几次」
+## 局外记账刚写完（对局记录第一行就是这一局）：打赢次数、打出伤害最多的几件、出发背包、按先后拿的牌；候选敌人补上「第几次」
 static func commit(meta: MetaState, run: RunState, options: Dictionary) -> void:
 	if meta == null or run == null:
 		return
@@ -140,6 +142,9 @@ static func commit(meta: MetaState, run: RunState, options: Dictionary) -> void:
 			s["nth"] = int(meta.gallery.wins[s["ref"]])
 	if meta.history.is_empty():
 		return
+	var hits: Array = options.get("items", []).filter(func(s: Dictionary) -> bool: return s.has("dmg"))     # 已按伤害从高到低
+	if not hits.is_empty():
+		meta.history[0]["dmg"] = hits.slice(0, HITS).map(func(s: Dictionary) -> Array: return [s["ref"], s["dmg"]])
 	if run.gallery.has("depart"):
 		meta.history[0]["depart"] = run.gallery["depart"].duplicate(true)
 		var lv := LevelModule.of(run)

@@ -374,9 +374,7 @@ func _fill_wall() -> void:
 			b.clip_contents = true
 			b.add_child(l)
 		else:
-			var pic := BagPic.new()
-			pic.grid = depart_board(rows[i])
-			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var pic := DepartPack.make(depart_board(rows[i]))
 			pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 			b.add_child(pic)
 		g.add_child(b)
@@ -426,26 +424,13 @@ static func card_name(id: String) -> String:
 	return DamageMeter.label(DamageMeter.EFFECT, "card:" + id)
 
 
-## 那一次出发时的背包（只给看：照记录另摆一份，包先铺。删掉的道具就空着）
+## 那一次出发时的背包
 func depart_board(r: Dictionary) -> GridInventory:
-	var d: Dictionary = r["depart"]
-	var bagged: bool = d["rows"].any(func(row: Array) -> bool:
-		var def := flow.items.get_def(StringName(String(row[0])))
-		return def != null and def.is_bag)
-	var grid := GridInventory.new(Vector2i(int(d["size"][0]), int(d["size"][1])), 0, bagged)
-	for bags: bool in [true, false]:
-		for row in d["rows"]:
-			var def := flow.items.get_def(StringName(String(row[0])))
-			if def != null and def.is_bag == bags:
-				grid.place(ItemInstance.create(def, int(row[3])), Vector2i(int(row[1]), int(row[2])), int(row[3]))
-	return grid
+	return DepartPack.board_of(r["depart"], flow.items)
 
 
 func open_depart(r: Dictionary) -> void:
-	var view := InventoryView.make(depart_board(r), UiPalette.cjk_font())
-	view.cell_px = 60.0
-	view.select_mode = true
-	_sheet(r, BoardFrame.wrap(view))
+	_sheet(r, DepartPack.big(depart_board(r)))
 
 
 func open_turn(r: Dictionary) -> void:
@@ -466,27 +451,6 @@ func _sheet(r: Dictionary, content: Control) -> void:
 		if host is GameScreen:
 			break
 	Sheet.open(host as Control, _where(r), content)
-
-
-## 挂着的小图：格子和道具都缩小画
-class BagPic extends Control:
-	var grid: GridInventory = null
-
-	func _draw() -> void:
-		if grid == null:
-			return
-		var px := floorf(minf(size.x / grid.size.x, size.y / grid.size.y))
-		var at := ((size - Vector2(grid.size) * px) * 0.5).floor()
-		draw_rect(Rect2(at, Vector2(grid.size) * px), Color(BoardFrame.BROWN_PAD))
-		for bags: bool in [true, false]:
-			for inst: ItemInstance in grid.items():
-				if inst.def.is_bag != bags:
-					continue
-				var a := at + Vector2(inst.origin) * px
-				var c := UiPalette.rarity_color(inst.rarity(), UiTheme.TONE_DARK)
-				ItemPainter.draw_item(self, inst.def.cells_rotated(inst.rotation), a, px, Color(c.darkened(0.6), 0.35 if bags else 1.0), Color(c, 0.7))
-				if not bags:
-					ItemPainter.draw_art(self, inst.def, inst.rotation, a, px)
 #endregion
 
 
