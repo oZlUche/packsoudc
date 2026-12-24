@@ -2367,6 +2367,7 @@ func _wire_events() -> void:
 	hooks.register(&"unique_owned", func(id: StringName) -> bool: return UniqueItems.owned(id, meta, self))     # 305：寂灭献祭查遍本局
 	hooks.register(&"has_faith", has_active_faith)     # 093：事件条件 faith_active
 	hooks.register(&"active_faith_id", active_faith_id)
+	hooks.register(&"character_id", func() -> StringName: return character_id)
 	hooks.register(&"skill_ready", func(id: StringName) -> String: return skills.can_use(id) if skills != null else UiText.t("log.no_skill"))
 	events.waited.connect(func(_n: MapNode, _actions: int):
 		if hunters != null:

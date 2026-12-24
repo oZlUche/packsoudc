@@ -2750,6 +2750,11 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(cat, "空的条件")
 			elif cond is HasItem and (cond as HasItem).item != &"" and not ctx.items.is_empty() and not ctx.items.has((cond as HasItem).item):
 				report.error(cat, "找不到道具 '%s'" % (cond as HasItem).item)
+			elif cond is CharacterIs:
+				if (cond as CharacterIs).character == &"" or (not ctx.characters.is_empty() and not ctx.characters.has((cond as CharacterIs).character)):
+					report.error(cat, "找不到角色 '%s'" % (cond as CharacterIs).character)
+				if not opt.hide_when_locked:
+					report.error(cat, "角色专属的选项要勾「条件不满足时隐藏」：换了人不该看见它")
 			elif cond is NodeTypeIs:
 				if (cond as NodeTypeIs).types.is_empty():
 					report.error(cat, "节点类型名单是空的：永远不满足")

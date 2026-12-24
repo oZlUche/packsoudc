@@ -2877,6 +2877,7 @@ const TEXT := {
 	"cond.faith_active": {"zh": "需要激活%s", "en": "Needs %s active"},
 	"cond.needs_named": {"zh": "需要「%s」", "en": "Needs \"%s\""},
 	"cond.needs_state": {"zh": "需要特定的状态", "en": "Needs a particular state"},
+	"cond.character": {"zh": "只有%s能选", "en": "Only for %s"},     # EVENT-ROLE-01
 	"cond.not_met": {"zh": "条件还没满足", "en": "Conditions not met yet"},
 	"cond.tagged_item": {"zh": "带「%s」的道具", "en": "an item with \"%s\""},
 	"cond.tag_join": {"zh": "」「", "en": "\", \""},     # MAP03-E：几个标签都要带时的连接

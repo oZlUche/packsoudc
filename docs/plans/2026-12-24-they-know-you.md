@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [EVENT-ROLE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#event-role-01) | 十一名角色的专属选项 | fix-06 | `collab/event-role-01-r1` | 已接手，开工中（fix-06，2026-12-24） |
+> | [EVENT-ROLE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#event-role-01) | 十一名角色的专属选项 | fix-06 | `collab/event-role-01-r1` | 已交（fix-06，2026-12-24） |
 >
 > 全稿都已接手。
 
