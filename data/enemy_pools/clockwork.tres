@@ -89,7 +89,7 @@ node_types = Array[StringName]([&"elite"])
 [sub_resource type="Resource" id="Resource_q36bb"]
 script = ExtResource("1_pij0b")
 enemy = &"brass_twins"
-share = 0.1
+share = 0.2
 node_types = Array[StringName]([&"elite"])
 
 [sub_resource type="Resource" id="Resource_8aquc"]
