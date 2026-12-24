@@ -67,6 +67,7 @@ static func run_nest(t: TestCase) -> void:
 	for g: Array in his_gains:
 		his_all += g[1]
 		t.check(is_equal_approx(g[0], roundf(g[0])), "%.2f 秒是整秒" % g[0])
+	@warning_ignore("integer_division")
 	t.check(mine_all > 0 and his_all > 0 and his_all <= mine_all / 2 and mine_all / 2 - his_all <= StatMath.from_float(4.0), "他回 %d，你回 %d" % [his_all, mine_all])
 	t.eq(Locals._notes(r).size(), 0, "每秒回血不刷战记")
 
