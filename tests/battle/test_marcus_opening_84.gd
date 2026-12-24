@@ -14,7 +14,7 @@ static func run_opening(t: TestCase) -> void:
 	var normal := BattleContext.create(owner, CombatantRuntime.from_spec(foe, 1), RandomNumberGenerator.new())
 	t.eq(normal.schedule.pop()[ScheduleHeap.RULE].source_uid, 12, "无牌照原冷却")
 	t.eq(normal.schedule.pop()[ScheduleHeap.RULE].source_uid, 13, "无牌时远端第二")
-	spec.marcus_opening_directions = {11: 0, 12: 1}
+	MarcusBattle.of(spec).directions = {11: 0, 12: 1}
 	owner = CombatantRuntime.from_spec(spec, 0)
 	var battle := BattleContext.create(owner, CombatantRuntime.from_spec(foe, 1), RandomNumberGenerator.new())
 	var first := battle.schedule.pop()

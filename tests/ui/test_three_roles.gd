@@ -2,7 +2,6 @@ extends RefCounted
 
 const Setup := preload("res://tests/ui/test_setup_180.gd")
 const S := preload("res://tests/run/flow_support.gd")
-const Rules := preload("res://core/run/role_rules.gd")
 
 
 static func frame_roles(t: TestCase, root: Window) -> void:
@@ -91,28 +90,28 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		actor.resources.change(BattleStats.RES_HP, -20 * StatMath.ONE, &"fixture")
 		t.eq(actor.heal(null, StatMath.ONE), 4 * StatMath.ONE, "细流")
 		t.eq(actor.heal(null, StatMath.ONE), StatMath.ONE, "每战一次")
-		var ids := Rules.targets(r)
+		var ids := AstrologerChart.targets(r)
 		t.check(not ids.is_empty(), "改星目标")
 		if not ids.is_empty():
-			var before := Rules.stars(r)
-			t.check(Rules.rechart(r, ids[0], 0), "改星")
-			t.eq(Rules.stars(r), before - 1, "扣次数")
-			t.check(not Rules.rechart(r, ids[0], 0), "不能重复")
+			var before := AstrologerChart.stars(r)
+			t.check(AstrologerChart.rechart(r, ids[0], 0), "改星")
+			t.eq(AstrologerChart.stars(r), before - 1, "扣次数")
+			t.check(not AstrologerChart.rechart(r, ids[0], 0), "不能重复")
 			lv.taken["card_astrologer_fulfill"] = 1
 			lv.taken["card_astrologer_colors"] = 1
 			lv.taken["card_astrologer_glow"] = 1
 			t.not_null(r.compile_player(), "同辉与四色编译")
 			for i in 7:
-				Rules.first_step(r, MoveIntent.step(5, ids[0], 1))
-			t.eq(Rules.stars(r), before - 1, "七站未满")
-			Rules.first_step(r, MoveIntent.step(5, ids[0], 1))
-			t.eq(Rules.stars(r), before, "应验恢复")
+				AstrologerChart.first_step(r, MoveIntent.step(5, ids[0], 1))
+			t.eq(AstrologerChart.stars(r), before - 1, "七站未满")
+			AstrologerChart.first_step(r, MoveIntent.step(5, ids[0], 1))
+			t.eq(AstrologerChart.stars(r), before, "应验恢复")
 			for key in ["fulfill", "colors", "glow"]:
 				lv.taken.erase("card_astrologer_" + key)
 	else:
 		var sword := ItemInstance.create(r.items.get_def(&"shortsword"))
 		r.storage.admit(sword)
-		t.check(not Rules.salvage(r, sword.uid), "不能拆地上物")
+		t.check(not ScavengerRun.salvage(r, sword.uid), "不能拆地上物")
 		_scavenge(t, r)
 	lv.gain(lv.rules().cost_at(1) + 10, &"test")
 	var ordinary := lv.offer().filter(func(cid): return lv.rules().card(cid).has("character"))
@@ -127,7 +126,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		t.eq(recovered.board.items().filter(func(it): return it.is_pinned()).size(), loans.size(), "读档不补发")
 		t.eq(LevelModule.of(recovered).offer(), lv.offer(), "读档不重抽")
 		if id == &"astrologer":
-			t.eq(Rules.stars(recovered), Rules.stars(r), "次数保留")
+			t.eq(AstrologerChart.stars(recovered), AstrologerChart.stars(r), "次数保留")
 		if id == &"scavenger":
 			t.eq(RunResult.estimate(recovered).carried.size(), 2, "整摞带回拆成两件")
 		recovered.dispose()
@@ -182,8 +181,8 @@ static func _scavenge(t: TestCase, r: RunState) -> void:
 	var bundle = preload("res://core/run/scavenger_bundle.gd")
 	var armor := ItemInstance.create(r.items.get_def(&"brass_plating"))
 	t.check(r.board.try_add(armor), "护板入袋")
-	t.check(Rules.salvage(r, armor.uid), "拆分")
-	t.check(not Rules.salvage(r, armor.uid), "不得重复拆分")
+	t.check(ScavengerRun.salvage(r, armor.uid), "拆分")
+	t.check(not ScavengerRun.salvage(r, armor.uid), "不得重复拆分")
 	var parts := r.storage.items().filter(func(it): return it.def.id == &"metal_clasp")
 	t.eq(parts.size(), 2, "双扣件")
 	if parts.size() != 2:
@@ -196,7 +195,7 @@ static func _scavenge(t: TestCase, r: RunState) -> void:
 	var ore := ItemInstance.create(r.items.get_def(&"iron_ore"))
 	t.check(r.board.try_add(ore), "材料入袋")
 	var w: Array[float] = [10.0, 10.0, 10.0]
-	Rules.adjust(r, [&"iron_ore", &"brass_plating", &"shortsword"], w, true)
+	RoleRun.of(r).tilt_search(r, [&"iron_ore", &"brass_plating", &"shortsword"], w, true)
 	t.check(is_equal_approx(w[0], 2 * w[1]) and is_equal_approx(w[0] + w[1], 20) and w[2] == 10, "同档重分")
 	r.board.remove(ore.uid)
 
@@ -227,7 +226,7 @@ static func _check_pool(t: TestCase, r: RunState, lv: LevelModule) -> void:
 			lv.taken["card_mechanist_shift"] = 1
 		t.check(lv.eligible(cid), "满足条件可选 %s" % cid)
 		lv.taken[String(cid)] = maxi(1, int(row.max))
-		if cid in LevelModule.EXPANSIONS:
+		if cid in MechanistCase.EXPANSIONS:
 			t.check(lv.eligible(cid), "尚有空间允许复选 %s" % cid)
 		else:
 			t.check(not lv.eligible(cid), "满级退出 %s" % cid)

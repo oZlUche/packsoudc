@@ -1234,10 +1234,10 @@ static func marcus_opening_hint(run: RunState, spec: CombatantSpec) -> String:
 	var zh := UiText.lang == "zh"
 	var dirs := ["上", "右", "下", "左"] if zh else ["Top", "Right", "Bottom", "Left"]
 	var entries: Array[String] = []
-	for uid in BattleContext.marcus_opening_preview(spec):
+	for uid in MarcusBattle.opening_preview(spec):
 		var item := run.board.get_item(uid)
 		if item != null:
-			entries.append("%s %s" % [dirs[int(spec.marcus_opening_directions[uid])], Names.of(item.def)])
+			entries.append("%s %s" % [dirs[int((spec.role as MarcusBattle).directions[uid])], Names.of(item.def)])
 	if entries.size() < 2:
 		return ""
 	var chain := " → ".join(entries)

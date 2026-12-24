@@ -62,8 +62,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.eq(lv.count_of(card), 1, "续玩保留专属")
 	if gear:
 		var spec := r.compile_player()
-		t.eq(spec.gear_cards.clutch, 1, "离合参与战斗")
-		t.eq(spec.gear_cards.recycle, 1, "回收参与战斗")
+		t.eq(MechanistBattle.of(spec).cards.clutch, 1, "离合参与战斗")
+		t.eq(MechanistBattle.of(spec).cards.recycle, 1, "回收参与战斗")
 		var ctx := BattleContext.create(CombatantRuntime.from_spec(spec, 0), CombatantRuntime.from_spec(r.compile_player(), 1), RandomNumberGenerator.new())
 		ctx.overtime = OvertimeRules.or_default(null)
 		BattleSim.run_context(ctx, 2.0)

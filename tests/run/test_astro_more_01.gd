@@ -5,7 +5,6 @@ extends RefCounted
 const NodeScreens := preload("res://tests/ui/test_node_screens.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const Bags := preload("res://tests/run/test_star_opening.gd")
-const Haste := preload("res://core/battle/guide_battle.gd")
 const PREFIX := "astro_more_01"
 const ONE := StatMath.ONE
 
@@ -74,7 +73,7 @@ static func run_borrow_out(t: TestCase) -> void:
 		var spec := run.compile_player(true)
 		var got := StarColumns.borrowed(run)
 		t.eq([got["uid"], got["letter"], got["plate"] > 0], [last, row[1], true], "借到盘外的 %s" % row[0])
-		var gain := [_armor(spec) - _armor(plain), spec.baseline.total_of(Haste.KEY_CORE_HASTE_PCT),
+		var gain := [_armor(spec) - _armor(plain), AstrologerBattle.of(spec).guide_haste,
 			(spec.role as AstrologerBattle).first_heal if spec.role != null else 0, _amp(spec, StarColumns.BORROW) != null]
 		t.eq(gain, [StatMath.mul(plain.max_hp, StatMath.from_percent(5)) if row[1] == "A" else 0, 25 if row[1] == "D" else 0,
 			25 if row[1] == "B" else 0, row[1] == "C"], "%s 只给自己那一种" % row[1])

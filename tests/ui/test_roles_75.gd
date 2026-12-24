@@ -48,9 +48,9 @@ static func _play(t: TestCase, game: Variant, id: StringName, branch: String) ->
 	t.eq(r.character_id, id, "出征角色")
 	var lv := LevelModule.of(r)
 	S.skip_opening_pick(game.base(), r)
-	var box := LevelModule.GearRole.bag(r, &"gear_case")
+	var box := MechanistCase.Roles.bag(r, &"gear_case")
 	var original := box.def
-	var ids := LevelModule.EXPANSIONS.duplicate()
+	var ids := MechanistCase.EXPANSIONS.duplicate()
 	if branch == "driven":
 		ids.reverse()
 	for i in 2:
@@ -73,15 +73,15 @@ static func _play(t: TestCase, game: Variant, id: StringName, branch: String) ->
 	var dims := preload("res://core/inventory/bag_geometry.gd").dims(box)
 	t.eq(dims, Vector4i(1, 3, 2, 3), "两区分别增长")
 	var spec := r.compile_player()
-	t.check(not spec.gear_period.is_empty(), "右区仍有主动件")
+	t.check(not MechanistBattle.of(spec).periods.is_empty(), "右区仍有主动件")
 	var occupied := 0
 	for y in dims.w:
 		for x in range(dims.x, dims.x + dims.z):
 			if r.board.cell_uid(box.origin + box.def.shape.transform_point(Vector2i(x,y), box.rotation)) != GridInventory.EMPTY_UID:
 				occupied += 1
-	for uid in spec.gear_period:
+	for uid in MechanistBattle.of(spec).periods:
 		var n := r.board.get_item(uid).def.shape.cell_count()
-		t.check(is_equal_approx(spec.gear_period[uid], (0.6 + 0.8 * occupied / 6) * (0.8 + 0.1 * n)), "六格填充率")
+		t.check(is_equal_approx(MechanistBattle.of(spec).periods[uid], (0.6 + 0.8 * occupied / 6) * (0.8 + 0.1 * n)), "六格填充率")
 	Roles._extract(t, game, f)
 
 

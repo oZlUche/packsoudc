@@ -131,19 +131,19 @@ static func run_demo(t: TestCase) -> void:
 	if knife == null:
 		return
 	_take(rs, "opening")
-	t.check(not rs.compile_player().exhibit.has("crossbow"), "一金两木：连弩台差一件")
+	t.check(not CollectorBattle.lit(rs.compile_player()).has("crossbow"), "一金两木：连弩台差一件")
 	var worth := int(X.preview(rs).value)
 	_take(rs, "demo")
 	var spec := rs.compile_player()
-	t.check(spec.exhibit.has("crossbow"), "柜外的刀补上金属：连弩台成立")
+	t.check(CollectorBattle.lit(spec).has("crossbow"), "柜外的刀补上金属：连弩台成立")
 	t.check(spec.item_of(knife.uid) != null, "刀照常参战")
 	t.eq(int(X.preview(rs).value), worth, "不进估值")
 	t.check(not X.close_out(rs.board, 0).delivered.has(knife.uid), "不算交付")
 	knife.set_benched(true)
-	t.check(not rs.compile_player().exhibit.has("crossbow"), "标了不参战：不算")
+	t.check(not CollectorBattle.lit(rs.compile_player()).has("crossbow"), "标了不参战：不算")
 	knife.set_benched(false)
 	rs.select_faith(&"nature")
-	t.check(rs.compile_player().exhibit.is_empty(), "改信：暂停")
+	t.check(CollectorBattle.lit(rs.compile_player()).is_empty(), "改信：暂停")
 	_done(rs)
 
 

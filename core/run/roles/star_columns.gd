@@ -129,7 +129,7 @@ static func _give_borrow(run: RunState, spec: CombatantSpec) -> void:
 			amp.auto_only = true
 			spec.amps.append(amp)
 		"D":
-			spec.baseline.ensure(preload("res://core/battle/guide_battle.gd").KEY_CORE_HASTE_PCT).base += WIND_WAIT     # 和引星、拾光相加
+			AstrologerBattle.of(spec).guide_haste += WIND_WAIT     # 和引星、拾光相加
 #endregion
 
 

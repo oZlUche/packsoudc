@@ -92,41 +92,14 @@ var axes: Dictionary = {}
 var baseline: StatSet = null
 ## 按 source_uid 升序，顺序稳定
 var items: Array[CompiledItem] = []
-var star_discount := {}
-var stream_heal := 0
 ## 独立伤害增幅器（报告 478）：角色牌、道具给的独立加成都放这里，[DamageAmp] 在伤害管线里一次读完
 var amps: Array[DamageAmp] = []
 ## 角色专属的战斗部分（报告 478）；没有 = null
 var role: RoleBattle = null
-var launcher: Dictionary = {}
-## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
-var exhibit: Dictionary = {}
-## GARDENER-03：园丁这一场的嫁接、荆棘、疏枝（[code]core/battle/garden_battle.gd[/code]）
-var garden: Dictionary = {}
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
-var glimmer_pct := 0
-var hold_rank := 0
-var marcus_team := {}
-## MARCUS-02【守纪】：贴着军功牌的盾 uid → true（拿了守纪才有；协防读它把副盾改成 80%、加 120% 保底）
-var marcus_discipline := {}
-## MARCUS-02【守住阵线】：这一方格挡储反攻（[code]core/battle/marcus_line.gd[/code]）
-var marcus_line := false
-var marcus_opening_directions := {}
-var orion := false
 ## SKILL-HUNDRED-01：这一场的【百器】（战前预告、战记里的名字读它；结算走 [member set_rules]）
 var hundred: HundredArms = null
-var libra := false
-var gear_cards := {}
-var gear_drives: Dictionary = {}
-var gear_period: Dictionary = {}
-var gear_bonus: Dictionary = {}
-var gear_preload := false
-var gear_discount := 0
-## TAMER-02【训哨】：宠物 uid → 首次出手提前多少（定点秒；最早为开战时）
-var pet_early: Dictionary = {}
-## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
-var tamer_lead: Dictionary = {}
 ## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
 var breakers: Dictionary = {}
 ## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid

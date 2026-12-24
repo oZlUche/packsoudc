@@ -3,6 +3,10 @@ class_name MerchantRun
 extends RoleRun
 
 
+func card_art() -> String:
+	return "level/card_next_search"
+
+
 ## 废墟首次成功撤离后
 func unlocked(flow: GameFlow) -> bool:
 	return MerchantRoute.unlocked(flow.meta)

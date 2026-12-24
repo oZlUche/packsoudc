@@ -1396,7 +1396,7 @@ func use_magus_lamp() -> bool:
 
 
 func _process(_delta: float) -> void:
-	if _run != null and _run.map != null and _run.map.layout_meta.has(RoleRules.REVEALED) and _map_available():
+	if _run != null and _run.map != null and _run.map.layout_meta.has(AstrologerChart.REVEALED) and _map_available():
 		_triad_panel()
 	_show_sign()
 	if _run != null and _run.clock_vent_node >= 0 and _view != null:
@@ -3231,14 +3231,14 @@ func _refresh_role_actions() -> void:
 			_role_button(UiText.t("role.haul"), _haul_menu, tip).disabled = not can_haul
 	elif _run.character_id == &"astrologer":
 		_guide_controls()
-		var star := UiText.t("role.star_free") if RoleRules.route_free(_run) else UiText.t("role.star") % RoleRules.stars(_run)
-		_role_button(star, _role_menu, RoleRules.sequence_hint(_run))
+		var star := UiText.t("role.star_free") if AstrologerChart.route_free(_run) else UiText.t("role.star") % AstrologerChart.stars(_run)
+		_role_button(star, _role_menu, AstrologerChart.sequence_hint(_run))
 		if RoleRules.rank(_run, "swap") > 0:
 			_role_button(UiText.t("role.swap"), _swap_menu, "")
 		if _has_guide() and not _run.travel.is_holding():
 			_role_button(UiText.t("role.route"), _route_menu, _guide_tip).disabled = _guide_rows.is_empty()
 	elif _run.character_id == &"mechanist" and (RoleRules.rank(_run, "parallel") > 0 or RoleRules.rank(_run, "series") > 0):
-		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
+		_role_button(UiText.t("role.train"), func() -> void: _note(MechanistRun.train_hint(_run)), MechanistRun.train_hint(_run))
 	elif _run.character_id == &"scavenger":
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
 	elif _run.character_id == &"collector":
@@ -4301,9 +4301,9 @@ func _role_menu() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	if star:
-		for id in RoleRules.targets(_run, true):
+		for id in AstrologerChart.targets(_run, true):
 			var node := _run.map.get_node(id)
-			var options := RoleRules.options(_run, node)
+			var options := AstrologerChart.options(_run, node)
 			var labels: Array[String] = []
 			if RoleRules.rank(_run, "oracle") > 0:
 				for kind in options:
@@ -4311,7 +4311,7 @@ func _role_menu() -> void:
 			var result := "／".join(labels) if not labels.is_empty() else ("三解 · 确认后选一" if RoleRules.rank(_run, "triad") > 0 else "随机替换")
 			var caption := "地点 %d　%s → %s" % [id, ROLE_TYPES[node.type], result]
 			var button := _button(caption, _star_confirm.bind(id, options), 14)
-			button.disabled = RoleRules.stars(_run) <= 0 and not RoleRules.route_free(_run)
+			button.disabled = AstrologerChart.stars(_run) <= 0 and not AstrologerChart.route_free(_run)
 			if not labels.is_empty():
 				button.tooltip_text = caption
 				_view.star_forecast[id] = options
@@ -4320,15 +4320,15 @@ func _role_menu() -> void:
 	else:
 		list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
 		for it: ItemInstance in _run.board.items():
-			if RoleRules.can_salvage(_run, it):
+			if ScavengerRun.can_salvage(_run, it):
 				var parts: Array[String] = []
-				for id in RoleRules.products(_run, it):
+				for id in ScavengerRun.products(_run, it):
 					parts.append(Names.of(_run.items.get_def(id)))
 				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
 				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
 				if RoleRules.rank(_run, "transfer") > 0:
 					for target: ItemInstance in _run.board.items():
-						for option in RoleRules.transfer_options(_run, it, target):
+						for option in ScavengerRun.transfer_options(_run, it, target):
 							var old := String(option.covered.get("text", "空槽"))
 							var tip := "拆东补西预览 · %s %s：%s → %s，保留零件概率 %d%%" % [Names.of(target.def), target.origin, old, option.gain.text, option.chance]
 							list.add_child(_label(tip, 14, UiPalette.DIM))
@@ -4338,23 +4338,23 @@ func _role_menu() -> void:
 
 
 func _star_confirm(id: int, quote: Array) -> void:
-	if _confirm == null or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(RoleRules.REVEALED):
+	if _confirm == null or _confirm.has_meta("triad") or flow.run != _run or _run.map.layout_meta.has(AstrologerChart.REVEALED):
 		return
-	if id not in RoleRules.targets(_run) or RoleRules.options(_run, _run.map.get_node(id)) != quote:
+	if id not in AstrologerChart.targets(_run) or AstrologerChart.options(_run, _run.map.get_node(id)) != quote:
 		cancel_extract()
 		say("改星目标已变化，请重新选择")
 		return
 	if RoleRules.rank(_run, "triad") == 0:
 		_role_apply(true, id, 0)
 		return
-	var pool := RoleRules.star_pool(_run, _run.map.get_node(id))
-	var row := RoleRules.Redraw.start(pool, RoleRules.rank(_run, "avoid"))
+	var pool := AstrologerChart.star_pool(_run, _run.map.get_node(id))
+	var row := AstrologerChart.Redraw.start(pool, RoleRules.rank(_run, "avoid"))
 	if row.is_empty():
 		return
 	cancel_extract()
-	_run.map.layout_meta[RoleRules.REVEALED] = {"id": id, "row": row}
+	_run.map.layout_meta[AstrologerChart.REVEALED] = {"id": id, "row": row}
 	if not flow.save():
-		_run.map.layout_meta.erase(RoleRules.REVEALED)
+		_run.map.layout_meta.erase(AstrologerChart.REVEALED)
 		say("未能保存，未揭晓或扣次")
 		return
 	_triad_panel()
@@ -4362,16 +4362,16 @@ func _star_confirm(id: int, quote: Array) -> void:
 
 func _triad_panel() -> void:
 	var meta := _run.map.layout_meta
-	var pending: Dictionary = meta.get(RoleRules.REVEALED, {})
+	var pending: Dictionary = meta.get(AstrologerChart.REVEALED, {})
 	var id := int(pending.get("id", -1))
 	var row: Dictionary = pending.get("row", {})
-	if id not in RoleRules.targets(_run) or not RoleRules.Redraw.valid(RoleRules.star_pool(_run, _run.map.get_node(id)), row, RoleRules.rank(_run, "avoid")):
-		meta.erase(RoleRules.REVEALED)
+	if id not in AstrologerChart.targets(_run) or not AstrologerChart.Redraw.valid(AstrologerChart.star_pool(_run, _run.map.get_node(id)), row, RoleRules.rank(_run, "avoid")):
+		meta.erase(AstrologerChart.REVEALED)
 		say("改星条件已变化，未扣次数")
 		return
 	_confirm = _shade(0.6, true)
 	_confirm.set_meta("triad", true)
-	var price := "免费机会" if RoleRules.route_free(_run) else "改星 1 次"
+	var price := "免费机会" if AstrologerChart.route_free(_run) else "改星 1 次"
 	var panel := _modal_panel("三解 · 地点 %d %s · %s" % [id, ROLE_TYPES[_run.map.get_node(id).type], price], 18)
 	_confirm.get_child(0).add_child(panel)
 	var line := HBoxContainer.new()
@@ -4410,12 +4410,12 @@ func _triad_action(panel: Control, id: int, index: int, redraw: bool) -> void:
 	var prior := meta.duplicate(true)
 	var content := node.content.duplicate(true)
 	if redraw:
-		var pending: Dictionary = meta[RoleRules.REVEALED]
-		var row := RoleRules.Redraw.replace_one(RoleRules.star_pool(_run, node), pending.row, index)
+		var pending: Dictionary = meta[AstrologerChart.REVEALED]
+		var row := AstrologerChart.Redraw.replace_one(AstrologerChart.star_pool(_run, node), pending.row, index)
 		if row.is_empty():
 			return
 		pending.row = row
-	elif not RoleRules.rechart(_run, id, index):
+	elif not AstrologerChart.rechart(_run, id, index):
 		return
 	if not flow.save():
 		meta.clear()
@@ -4435,7 +4435,7 @@ func _role_apply(star: bool, id: int, index: int) -> void:
 	cancel_extract()
 	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
 		return
-	var ok := RoleRules.rechart(_run, id, index) if star else RoleRules.salvage(_run, id)
+	var ok := AstrologerChart.rechart(_run, id, index) if star else ScavengerRun.salvage(_run, id)
 	if ok:
 		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(_run.map.get_node(id))]] if star else "拆分完成，零件已放在脚下")
 		if not flow.save():
@@ -4450,7 +4450,7 @@ func _swap_menu(first := -1, second := -1) -> void:
 		cancel_extract()
 	if not _map_available():
 		return
-	var pairs := RoleRules.swap_pairs(_run)
+	var pairs := AstrologerChart.swap_pairs(_run)
 	if pairs.is_empty() or (first >= 0 and not pairs.has(first)) or (second >= 0 and second not in pairs[first]):
 		_say("换命需要剩余次数及两处同档、不同类型的未访普通地点")
 		return
@@ -4483,7 +4483,7 @@ func _swap_menu(first := -1, second := -1) -> void:
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.custom_minimum_size.x = 415
 			list.add_child(line)
-		var free := RoleRules.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
+		var free := AstrologerChart.route_free(_run) or bool(_run.map.layout_meta.get("star_credit", false))
 		col.add_child(_button("确认交换并锁定两点 · " + ("使用免费机会" if free else "消耗 1 次改星"), _swap_confirm.bind(first, second), 14))
 	col.add_child(_button("取消", cancel_extract, 14))
 
@@ -4497,7 +4497,7 @@ func _swap_confirm(first: int, second: int) -> void:
 	cancel_extract()
 	if not _map_available():
 		return
-	if RoleRules.swap_sites(_run, first, second, flow.save):
+	if AstrologerChart.swap_sites(_run, first, second, flow.save):
 		refresh()
 		_say("已交换地点 %d 和 %d，本章不能再次改动" % [first, second])
 	else:

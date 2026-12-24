@@ -76,7 +76,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"mechanist":
 		var spec := copy.compile_player()
 		for key in keys:
-			t.eq(spec.gear_cards.get(key, 0), 1, "层数进入驱动 %s" % key)
+			t.eq(MechanistBattle.of(spec).cards.get(key, 0), 1, "层数进入驱动 %s" % key)
 	else:
 		_sequence(t, copy, game)
 	copy.dispose()
@@ -84,7 +84,6 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 
 
 static func _sequence(t: TestCase, r: RunState, game: Variant) -> void:
-	const Rules := preload("res://core/run/role_rules.gd")
 	var i := 0
 	for kind in [&"rest", &"rest", &"rest", &"shop", &"event", &"shop", &"rest", &"shop", &"search"]:
 		var n := MapNode.new()
@@ -95,15 +94,15 @@ static func _sequence(t: TestCase, r: RunState, game: Variant) -> void:
 		r.travel.entering.emit(MoveIntent.step(0, n.id, 1), true, true)
 		r.map.nodes.erase(n.id)
 	for k in ["orion", "libra", "traveler"]:
-		t.check(Rules.sequence_ready(r, k), "成座 %s" % k)
+		t.check(AstrologerChart.sequence_ready(r, k), "成座 %s" % k)
 	var loaded := preload("res://tests/run/test_p02_ledger.gd")._reload(r)
 	loaded.character = r.character
 	for k in ["orion", "libra", "traveler"]:
-		t.check(Rules.sequence_ready(loaded, k), "读档保留 %s" % k)
+		t.check(AstrologerChart.sequence_ready(loaded, k), "读档保留 %s" % k)
 	loaded.dispose()
 	var spec := r.compile_player()
-	t.check(spec.libra and spec.orion, "两座带入战斗")
-	t.check(Rules.sequence_ready(r, "libra"), "预览不扣")
+	t.check(AstrologerBattle.of(spec).libra and AstrologerBattle.of(spec).orion, "两座带入战斗")
+	t.check(AstrologerChart.sequence_ready(r, "libra"), "预览不扣")
 	var node := MapNode.new()
 	node.type = &"search"
 	var rng := RandomNumberGenerator.new()
@@ -111,27 +110,27 @@ static func _sequence(t: TestCase, r: RunState, game: Variant) -> void:
 	var session := SearchSession.new(node, r.node_rules.search, r.items, rng)
 	session.sample_owner = weakref(r)
 	session.search()
-	t.eq(session.traveler_options.size(), 2, "同池二选一")
-	if session.traveler_options.size() == 2:
-		var chosen := session.traveler_options[1]
+	t.eq(session.choices.size(), 2, "同池二选一")
+	if session.choices.size() == 2:
+		var chosen := session.choices[1]
 		var before := session.found.size()
-		t.check(not session.take_traveler(&"fake"), "伪造无效")
+		t.check(not session.take_choice(&"fake"), "伪造无效")
 		var view := preload("res://ui/game/container_screen.gd").new()
 		view.flow = game.flow
 		view.screen = GameFlow.Screen.SEARCH
 		view.font = game.base().font
 		game.add_child(view)
 		view.open({"session": session})
-		var row := view.find_child("TravelerChoice", true, false)
+		var row := view.find_child("SearchChoice", true, false)
 		t.not_null(row, "正式搜索屏提供旅人座")
 		if row != null:
 			t.eq(row.get_child_count(), 2, "两项候选")
 			row.get_child(1).pressed.emit()
 			t.eq(session.found.back(), chosen, "按钮领取指定物品")
 		view.free()
-		t.check(not session.take_traveler(chosen), "拒绝重领")
+		t.check(not session.take_choice(chosen), "拒绝重领")
 		t.eq(session.found.size(), before + 1, "只拿一件")
-		t.check(not Rules.sequence_ready(r, "traveler"), "耗尽")
+		t.check(not AstrologerChart.sequence_ready(r, "traveler"), "耗尽")
 
 
 static func run_battle(t: TestCase) -> void:
@@ -140,8 +139,8 @@ static func run_battle(t: TestCase) -> void:
 	var row := A._row([weapon])
 	var ctx := A._ctx(row.board)
 	var me := ctx.sides[0] as CombatantRuntime
-	me.orion = true
-	me.libra = true
+	AstrologerBattle.of(me).orion = true
+	AstrologerBattle.of(me).libra = true
 	var hp := A._cur(ctx, BattleStats.RES_HP)
 	DamageResolver.deal(ctx, me, StatMath.from_float(10.0))
 	t.eq(A._cur(ctx, BattleStats.RES_HP), hp - 8, "首次存活回复已损两成")
@@ -152,7 +151,7 @@ static func run_battle(t: TestCase) -> void:
 	t.eq(A._cur(ctx), 10, "两次自主各付五耐，追加免耐")
 	t.eq(A._cur(ctx, BattleStats.RES_MANA), 14, "追加照付法力")
 	var poor := A._ctx(row.board)
-	poor.sides[0].orion = true
+	AstrologerBattle.of(poor.sides[0]).orion = true
 	A._put(poor, BattleStats.RES_MANA, 2.0)
 	A._run(poor, 1.1)
 	t.eq(A._count(A._fires(poor), row.uids[0], "extra"), 0, "法力不足不能追加")

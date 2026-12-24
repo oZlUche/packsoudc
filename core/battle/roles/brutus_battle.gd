@@ -7,6 +7,7 @@ extends RoleBattle
 ## 信手投掷：隔多久扔一轮（定点秒）、连抛最多几层
 const TOSS_EVERY := 4 * StatMath.ONE
 const TOSS_CHAIN_MAX := 5
+const EFFECT_BURN := "brutus_burn"
 
 #region 牌（开战前填好，场上只读；标了「用掉」的除外）
 ## 【养伤】低于半血时治疗每层 +10%
@@ -142,8 +143,18 @@ func _burn(ctx: BattleContext, me: CombatantRuntime, hp_before: int) -> void:
 		DamageResolver.expand_resource(me, BattleStats.RES_ARMOR, armor, &"brutus_ember")
 	# 回放要有触发那一刻的事件，不能只有一条回血
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, me.side, {
-		"effect": "brutus_burn", "grit_pct": 5 * grit, "uid": 0, "hp": hp, "ember_armor": armor, "ember_level": ember,
+		"effect": EFFECT_BURN, "grit_pct": 5 * grit, "uid": 0, "hp": hp, "ember_armor": armor, "ember_level": ember,
 	})
+
+
+## 战记里【燃命】那一行
+static func told(e: BattleEvent, who: String, _item: String) -> String:
+	var line := UiText.pick({"zh":"%s发动【燃命】，消耗一心，生命回到40%%", "en":"%s spent 1 heart on Burn for Life and returned to 40%% HP."}) % who
+	if e.get_int(&"grit_pct") > 0:
+		line += UiText.pick({"zh":"，咬牙坚持使生命上限和每秒回耐 +%d%%", "en":" Grit raises max HP and stamina regen by %d%%."}) % e.get_int(&"grit_pct")
+	if e.get_int(&"ember_armor") > 0:
+		line += UiText.pick({"zh":"，余烬获得 %s 护甲", "en":" Embers granted %s armor."}) % StatMath.to_float(e.get_int(&"ember_armor"))
+	return line
 
 
 ## 破釜沉舟：第一次从半血以上跌到半血或以下，按那一刻缺的生命锁定倍率；之后治疗不撤销
@@ -217,8 +228,11 @@ func resolve_due(ctx: BattleContext, me: CombatantRuntime) -> void:
 			break
 		var weight := int(goods[toss_idx]["weight"])
 		toss_idx += 1
-		DamageResolver.deal(ctx, foe, StatMath.mul(weight * StatMath.ONE, StatMath.from_percent(200)),
-			DamageTypes.PHYSICAL, me.side, 0, DamagePacket.Route.ATTACK, "brutus_toss")
+		var p := DamagePacket.create(DamageTypes.PHYSICAL, StatMath.mul(weight * StatMath.ONE, StatMath.from_percent(200)),
+			foe, me.side, 0, DamagePacket.Route.ATTACK)
+		p.origin = "brutus_toss"
+		p.quiet = true
+		DamageResolver.resolve(ctx, p)
 		ctx.drain()
 	toss_at = ctx.now + TOSS_EVERY
 
