@@ -432,6 +432,13 @@ static func context_for(run: RunState, node: MapNode = null, extra: Dictionary =
 		ctx["extract_fee"] = (run.events.extract_fee(node) if run != null and run.events != null else PaidExtracts.fee_of(node)) if NodeEvents.effective_type(node) == &"extract" else 0
 		# 336 修（游戏测试 v6.58）：撤离费那一行 —— 钱画金币图（`[coin=N]`，事件屏换成图），免费的点整行不写
 		ctx["extract_fee_line"] = UiText.t("event.extract_fee_line") % int(ctx["extract_fee"]) if int(ctx["extract_fee"]) > 0 else ""
+		ctx["extract_way_line"] = ""     # NOTE-02：带着「返程路标」，写这里是不是指定的那一处
+		var notes := CommissionModule.of(run) if type == &"extract" else null
+		var ways: Array[Dictionary] = []
+		if notes != null:
+			ways = notes.ways()
+		if not ways.is_empty():
+			ctx["extract_way_line"] = UiText.t("event.way_other" if int(ways[0]["to"]) != node.id else "event.way_here" if ways[0]["rested"] else "event.way_no_rest")
 		var content: Dictionary = node.content
 		if EnemyKit.has_enemy(content):
 			_enemy_into(ctx, content, run)

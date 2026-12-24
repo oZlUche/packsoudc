@@ -578,7 +578,7 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 	if String(row["state"]) == "ready":
 		h.add_child(_stamp(UiText.t("result.com_ready")))
 	elif String(row["state"]) == "void":
-		h.add_child(_ink(UiText.t("result.com_void"), 15, LedgerView.INK_DIM))     # NOTE-02
+		h.add_child(_stamp(UiText.t("result.com_void")))     # NOTE-02
 	else:
 		h.add_child(_ink(UiText.t("commission.progress") % [int(row["done"]), int(row["need"])], 15, LedgerView.INK_DIM))
 	return h

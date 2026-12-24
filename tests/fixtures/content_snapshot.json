@@ -610,6 +610,7 @@
     "leather_armor_nature": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],"size":[3,2]},
     "leather_armor_sun": {"bag":false,"cells":6,"shape":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],"size":[3,2]},
     "legion_phalera": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
+    "legion_sealed_bundle": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},
     "legion_silver_banner": {"bag":false,"cells":8,"shape":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[2,0],[2,1]],"size":[3,4]},
     "legion_silver_banner_earth": {"bag":false,"cells":8,"shape":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[2,0],[2,1]],"size":[3,4]},
     "legion_toolbox": {"bag":false,"cells":2,"shape":[[0,0],[1,0]],"size":[2,1]},

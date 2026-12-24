@@ -461,8 +461,10 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(fill)
-	_add_action(row, d)
-	if flow.can_swap_commission(d.id):     # JOINT-01：换了还能再放弃，两个键不并排摆
+	var stuck := flow.can_swap_commission(d.id)
+	if not stuck:     # NOTE-02：办不成的没有【前往】
+		_add_action(row, d)
+	if stuck:     # JOINT-01：换了还能再放弃，两个键不并排摆
 		var sb := ScrollKey.make(UiText.t("commission.swap"), func(): _do(flow.swap_commission(d.id)))
 		sb.name = "Swap_" + String(d.id)
 		sb.tooltip_text = UiText.t("commission.swap_tip" if JointNotes.can_swap(book, d.id) else "commission.swap_back_tip")

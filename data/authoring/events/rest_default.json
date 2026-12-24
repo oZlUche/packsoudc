@@ -227,9 +227,9 @@
       ]
     },
     {
-      "label": "留一份自带的餐食给晚到的人：{note_meal}",
+      "label": "把{note_meal}留给晚到的人",
       "labels": {
-        "en": "Leave a meal for late arrivals: {note_meal}"
+        "en": "Leave {note_meal} for late arrivals"
       },
       "hide_when_locked": true,
       "requires": [
