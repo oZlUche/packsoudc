@@ -2,7 +2,7 @@
 ##
 ## 普通专属（不限信仰）：【同窝】互相占住伙伴格的两只各 +10% 直接伤害 / 次；【训哨】所有宠物首次出手提前 0.4 秒 / 次（3 次封顶，
 ## 最早开战时）；【喂熟】本趟每带走一只幼崽，所有宠物 +4% 直接伤害 / 次；【轻笼】兽栏外的宠物计重减半（[method weight_rule]）。
-## 无信者质变：【头狼】最高（同高取靠左）的宠物自主出手推进其余宠物冷却 10%（[code]core/battle/tamer_lead.gd[/code]）；
+## 无信者质变：【头狼】最高（同高取靠左）的宠物自主出手推进其余宠物冷却 10%（[TamerBattle]）；
 ## 【独狼】棋盘上只有一只宠物：直接伤害 ×3，并当作自己的伙伴格已被占住（写给伙伴的跳过）；【混群】伙伴格也认武器；
 ## 【两手都要】见 [TamerTame]。
 class_name TamerCards
@@ -112,7 +112,8 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 	var whistle := mini(WHISTLE_MAX, rank(run, "whistle"))
 	if whistle > 0:
 		for uid in ids:
-			spec.pet_early[uid] = int(spec.pet_early.get(uid, 0)) + StatMath.from_float(WHISTLE_SEC * whistle)     # 和【撒欢】相加
+			var early := TamerBattle.of(spec).early
+			early[uid] = int(early.get(uid, 0)) + StatMath.from_float(WHISTLE_SEC * whistle)     # 和【撒欢】相加
 	if rank(run, "mixed") > 0:
 		for uid in ids:
 			_mix(board, spec, uid)
@@ -120,8 +121,8 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		_lone(board, spec, ids[0])
 	if rank(run, "lead") > 0 and ids.size() >= 2:
 		var lead := lead_of(board, ids)
-		var rest: Array = ids.filter(func(u: int) -> bool: return u != lead)
-		spec.tamer_lead = {"uid": lead, "pets": rest}
+		TamerBattle.of(spec).lead = lead
+		TamerBattle.of(spec).pack = ids.filter(func(u: int) -> bool: return u != lead)
 
 
 ## 混群：伙伴格上的武器当作那只伙伴 —— 宠物照自己的配合效果生效（受益给自己、增益给武器）

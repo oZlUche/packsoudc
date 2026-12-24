@@ -11,6 +11,12 @@ const ALL := {
 	&"gambler": "res://core/run/roles/gambler_run.gd",
 	&"merchant": "res://core/run/roles/merchant_run.gd",
 	&"tamer": "res://core/run/roles/tamer_run.gd",
+	&"gardener": "res://core/run/roles/gardener_run.gd",
+	&"collector": "res://core/run/roles/collector_run.gd",
+	&"scavenger": "res://core/run/roles/scavenger_run.gd",
+	&"astrologer": "res://core/run/roles/astrologer_run.gd",
+	&"mechanist": "res://core/run/roles/mechanist_run.gd",
+	&"marcus": "res://core/run/roles/marcus_run.gd",
 }
 
 static var _made: Dictionary = {}
@@ -30,10 +36,30 @@ static func by_id(id: StringName) -> RoleRun:
 	return _made[id]
 
 
+## 自己的牌没有单独的图时用哪一张（美术目录里的名字）；空 = 没有
+func card_art() -> String:
+	return ""
+
+
+## 选角色屏上写的随身家伙：{"active": 是不是主动, "name", "text"}（两样都是 zh / en 一对）。空 = 没有要写的
+func kit_skill() -> Dictionary:
+	return {}
+
+
 #region 一局的头尾
 ## 选人页能不能选
 func unlocked(_flow: GameFlow) -> bool:
 	return true
+
+
+## 正在从存档 [param d] 读回来，地图和棋盘还没建
+func restoring(_d: Dictionary) -> void:
+	pass
+
+
+## 一局的模块都装好了（开局、读档都叫），自己要多装的在这里装
+func installed(_run: RunState) -> void:
+	pass
 
 
 ## 新的一趟刚站上出生点（读档不叫）
@@ -43,6 +69,11 @@ func departed(_run: RunState) -> void:
 
 ## 一局马上要结束（[param extracted] = 撤离成功），东西和钱还没结算
 func ending(_run: RunState, _extracted: bool) -> void:
+	pass
+
+
+## 成功撤离的结算单：钱已经填好，带回的东西还没点
+func closing(_run: RunState, _result: RunResult) -> void:
 	pass
 
 
@@ -56,6 +87,16 @@ func modify(_run: RunState, _ctx: RunContext) -> void:
 ## 这张自己的牌现在出出来有没有用
 func card_useful(_run: RunState, _card_id: StringName) -> bool:
 	return true
+
+
+## 想拿这一张：跟着牌一起来的东西在这里先收下。收不下返回 false，这张就不能选
+func card_claimed(_run: RunState, _level: LevelModule, _card_id: StringName, _direction: int) -> bool:
+	return true
+
+
+## 就要拿下这一张，层数还没加；[param direction] = 玩家选的方向（−1 = 没有得选）
+func card_chosen(_run: RunState, _card_id: StringName, _direction: int) -> void:
+	pass
 
 
 ## 刚选下一张
@@ -75,8 +116,8 @@ func compile(_run: RunState, _spec: CombatantSpec) -> void:
 	pass
 
 
-## 真的要开打了：只管用一次的在这里用掉
-func fight_started(_run: RunState, _me: CombatantSpec) -> void:
+## 真的要开打了（[param _type] = 这一场的类型）：只管用一次的在这里用掉
+func fight_started(_run: RunState, _me: CombatantSpec, _type: StringName) -> void:
 	pass
 
 
@@ -92,6 +133,31 @@ func fight_settled(_run: RunState, _result: BattleResult) -> void:
 
 ## 分出胜负了
 func fight_finished(_run: RunState, _result: BattleResult, _won: bool) -> void:
+	pass
+
+
+## 打赢一场、军功也加完了（搜刮和选牌之前）；[param stage_before] = 加之前军功牌的阶
+func honor_added(_run: RunState, _stage_before: int) -> void:
+	pass
+
+
+## 战利品要亮出来了；返回 true = 什么都没掉也照样给一屏
+func loot_ready(_run: RunState, _corpse: GridInventory) -> bool:
+	return false
+
+
+## 待拾取换了容器，或者读档回来
+func loot_moved(_run: RunState) -> void:
+	pass
+
+
+## 玩家点「全拿」：自己处理了就返回拿了几件，−1 = 照平常的来
+func loot_take_all(_run: RunState) -> int:
+	return -1
+
+
+## 战利品屏收了
+func loot_closed(_run: RunState) -> void:
 	pass
 
 
@@ -114,9 +180,34 @@ func load_note(_run: RunState) -> String:
 
 
 #region 走路
+## 刚动身：人已经挪过去、步数花了，猎手的回合和那个点的事都还没来
+func set_out(_run: RunState) -> void:
+	pass
+
+
+## 地图上的一步预览：把自己的那几行填进 [param out]。只看不改
+func step_forecast(_run: RunState, _intents: Array[MoveIntent], _out: Dictionary) -> void:
+	pass
+
+
 ## 走完一步站定了；[param entered] = false：走到了但没进得去
 func moved(_run: RunState, _intent: MoveIntent, _entered: bool) -> void:
 	pass
+
+
+## 头一回站上 [param _intent] 的终点（选牌模块停用时不叫）
+func first_step(_run: RunState, _intent: MoveIntent) -> void:
+	pass
+
+
+## 头一回踩上的点马上要发生它的事
+func node_opened(_run: RunState, _node: MapNode) -> void:
+	pass
+
+
+## 头几个指定的点走到不花倒计时（[method MapTravel._appointment_refund_data]）
+func appointments(_run: RunState) -> int:
+	return 0
 
 
 ## 正在用着、不能被别的效果挪走的点
@@ -125,6 +216,26 @@ func held_nodes(_run: RunState) -> Array[int]:
 
 
 func search_opened(_run: RunState, _session: SearchSession) -> void:
+	pass
+
+
+## 搜索时哪样东西更容易翻到：直接改 [param weights]；[param ordinary] = 普通搜索（不是只找某一类）
+func tilt_search(_run: RunState, _ids: Array[StringName], _weights: Array[float], _ordinary: bool) -> void:
+	pass
+
+
+## 普通搜索点随机翻到了 [param _got]：返回另外多翻到的几件；也可以往 [member SearchSession.choices] 摆几件任选其一
+func search_drew(_run: RunState, _session: SearchSession, _got: Array[StringName]) -> Array[StringName]:
+	return []
+
+
+## 玩家从任选其一里挑了 [param _id]：把机会用掉；false = 已经没有机会了
+func search_choice_taken(_run: RunState, _id: StringName) -> bool:
+	return false
+
+
+## 平安搜完一次、收获还没亮出来：可以往 [param result] 和 [param session] 里添东西。只有在 [method search_opened] 里登记过才叫
+func searched(_run: RunState, _session: SearchSession, _result: Dictionary) -> void:
 	pass
 
 
@@ -142,7 +253,8 @@ func flee_hunter(_run: RunState, _uid: int, _how: StringName) -> int:
 	return -1
 
 
-func arrived(_run: RunState, _intent: MoveIntent, _fresh: bool) -> void:
+## 走进一个点、它的事还没发生：[param _fresh] = 这一步是新走的，[param _first_visit] = 头一回来
+func arrived(_run: RunState, _intent: MoveIntent, _fresh: bool, _first_visit: bool) -> void:
 	pass
 
 
@@ -172,10 +284,15 @@ func steps_refunded(_run: RunState) -> int:
 #endregion
 
 
-#region 体力与信仰
+#region 进食、体力与信仰
 ## 在休息点休息完
 func rested(_run: RunState) -> void:
 	pass
+
+
+## 实际吃下一件（生吃、篝火边的一餐、当场端来的都算）。返回拨回了几点倒计时
+func ate(_run: RunState) -> int:
+	return 0
 
 
 func vitality_spent(_run: RunState, _delta: int, _reason: StringName) -> void:
@@ -183,6 +300,11 @@ func vitality_spent(_run: RunState, _delta: int, _reason: StringName) -> void:
 
 
 func vitality_restored(_run: RunState, _delta: int, _reason: StringName) -> void:
+	pass
+
+
+## 钱包动了一笔（[param delta] 负的是花）
+func money_moved(_run: RunState, _delta: int, _reason: StringName) -> void:
 	pass
 
 

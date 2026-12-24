@@ -109,7 +109,7 @@ func eat(inst: ItemInstance) -> Dictionary:
 	GardenerSeeds.save_from(_run, def)     # GARDENER-02【留种】：生吃一件完整作物
 	_drop_dish()
 	entries.append(entry)
-	var back := GardenerCards.on_eat(_run)     # GARDENER-03
+	var back := RoleRun.of(_run).ate(_run)     # 478
 	food_changed.emit()
 	_run.refresh_encumbrance()
 	_look()
@@ -126,7 +126,7 @@ func serve(def: ItemDef) -> Dictionary:
 	if DishRoad.is_dish(def):
 		_drop_dish()
 	entries.append(entry)
-	GardenerCards.on_eat(_run)     # GARDENER-03
+	RoleRun.of(_run).ate(_run)     # 478
 	food_changed.emit()
 	_run.refresh_encumbrance()
 	_look()

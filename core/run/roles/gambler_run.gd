@@ -6,6 +6,10 @@ const Table := preload("res://core/run/roles/gambler_table.gd")
 const Cards := preload("res://core/run/roles/gambler_cards.gd")
 
 
+func card_art() -> String:
+	return "cost_money"     # 赌徒的牌还没有自己的图：先用钱币
+
+
 ## 从废墟成功撤离过一次
 func unlocked(flow: GameFlow) -> bool:
 	return flow.meta.chapter_extractions_of(&"free_mode") > 0

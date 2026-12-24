@@ -1,5 +1,6 @@
 {
   "id": "mechanist",
+  "order": 2,
   "display_name": "机关师",
   "display_names": {
     "en": "Mechanist"

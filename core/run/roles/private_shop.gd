@@ -180,14 +180,14 @@ static func shooters(run: RunState) -> int:
 	return clampi(int(run.exhibit.get(BOUNTY_KEY, 0)), 0, BOUNTY_MAX) if run != null else 0
 
 
-## 编译这一战的玩家：雇了护卫就带上（[code]core/battle/exhibit_battle.gd[/code] 的 guard 里挡第一下）
+## 编译这一战的玩家：雇了护卫就带上（[method CollectorBattle.shield] 里挡第一下）
 static func compile(run: RunState, spec: CombatantSpec) -> void:
 	if spec == null or not is_collector(run):
 		return
 	if escort_booked(run):
-		spec.exhibit[String(ESCORT)] = {"n": 1}
+		CollectorBattle.of(spec).exhibit[String(ESCORT)] = {"n": 1}
 	if shooters(run) > 0:
-		spec.exhibit[String(BOUNTY)] = {"n": shooters(run)}
+		CollectorBattle.of(spec).exhibit[String(BOUNTY)] = {"n": shooters(run)}
 
 
 ## 打完一战（输赢都算）：护卫和射手只管这一战，没来得及射的箭不退钱

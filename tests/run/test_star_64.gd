@@ -12,7 +12,7 @@ static func run_card(t: TestCase) -> void:
 		var row := A._row([A._def(&"slow", [A._rule(OnSchedule.new(), 3, [A._hit(20)])]), A._def(&"fast", [A._rule(OnSchedule.new(), 2, [A._hit(10)])])])
 		var spec := BattleCompiler.compile(row.board, inp)
 		var enemy := CombatantRuntime.from_spec(spec, 1)
-		spec.glimmer_pct = pct
+		AstrologerBattle.of(spec).glimmer = pct
 		var ctx := BattleContext.create(CombatantRuntime.from_spec(spec, 0), enemy, RandomNumberGenerator.new())
 		ctx.overtime = OvertimeRules.or_default(null)
 		var times := ctx.initial_cooldowns(0)
@@ -32,14 +32,14 @@ static func check_run(t: TestCase, r: RunState) -> void:
 	n.type = &"rest"
 	Star.arrive(r, MoveIntent.teleport(0, n.id, 1), true)
 	Star.arrive(r, step, false)
-	t.eq(r.compile_player().glimmer_pct, 0, "传送与回访无效")
+	t.eq(AstrologerBattle.of(r.compile_player()).glimmer, 0, "传送与回访无效")
 	for kind in [&"event", &"shop", &"search"]:
 		n.type = kind
 		r.travel.entering.emit(step, true, true)
-	t.eq(r.compile_player().glimmer_pct, 12, "三类待用")
+	t.eq(AstrologerBattle.of(r.compile_player()).glimmer, 12, "三类待用")
 	Star.consume(r)
 	Star.arrive(r, step, true)
-	t.eq(r.compile_player().glimmer_pct, 0, "同类不重复")
+	t.eq(AstrologerBattle.of(r.compile_player()).glimmer, 0, "同类不重复")
 	for enabled in [true, false]:
 		n.content.clear()
 		var rng := RandomNumberGenerator.new()

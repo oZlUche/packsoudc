@@ -26,10 +26,10 @@ static func _ctx(shift: int, esc: int, with_preload: bool, with_relay: bool, cha
 	spec.item_of(left_uid).stats.ensure(BattleStats.DAMAGE).base = 10 * U
 	spec.item_of(left_uid).stats.ensure(BattleStats.CRIT_CHANCE).base = 0
 	spec.item_of(uid).stats.ensure(BattleStats.CRIT_CHANCE).base = 0
-	spec.gear_period[uid] = 1.0
-	spec.gear_drives[uid] = [left_uid]
-	spec.gear_preload = with_preload
-	spec.gear_cards = {'charge': charge_layers, 'relay': 1 if with_relay else 0, 'shift': shift, 'timing': 0, 'pressure': 0, 'resonance': 0, 'pawl': 0, 'repeat': 0, 'escape': esc}
+	MechanistBattle.of(spec).periods[uid] = 1.0
+	MechanistBattle.of(spec).drives[uid] = [left_uid]
+	MechanistBattle.of(spec).preload_first = with_preload
+	MechanistBattle.of(spec).cards = {'charge': charge_layers, 'relay': 1 if with_relay else 0, 'shift': shift, 'timing': 0, 'pressure': 0, 'resonance': 0, 'pawl': 0, 'repeat': 0, 'escape': esc}
 	var foe := BattleCompiler.compile(A._row([]).board, inp)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
