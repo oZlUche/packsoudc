@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Teleporters"
   },
-  "category": "map",
-  "order": 8,
+  "group": "map_way",
+  "order": 6,
   "text": "紫色虚线表示传送路线。传送会直接到达另一端，不触发沿途地点的事件。消耗的步数写在路线上。\n\n传送照常计步，推进侵蚀，也会触发目的地的事件。出发处{zone:地上}的东西留在原地。部分地图没有传送路线。",
   "texts": {
     "en": "Purple dashed lines mark teleport routes. Travel straight to the other end for the steps shown, skipping all locations in between.\n\nThose steps still advance Erosion. The destination event triggers as usual. Items on the {zone:地上} stay where you left them. Some maps have no teleport routes."

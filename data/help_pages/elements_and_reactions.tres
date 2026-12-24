@@ -10,7 +10,8 @@ display_names = {
 "en": "Elements and Reactions"
 }
 category = &"combat"
-order = 7
+group = &"combat_rule"
+order = 8
 text = "{b}造成伤害和施加元素是两回事。{/b} 火焰伤害本身不会叠加灼伤。道具说明写明施加状态时，才会叠加对应层数。
 
 火会施加{b}灼伤{/b}，每秒造成火焰伤害。冰的{b}寒冷{/b}延长冷却，雷的{b}麻痹{/b}增加耐力消耗。{b}中毒{/b}和{b}流血{/b}每秒扣除生命，流血层数每次结算后减半。

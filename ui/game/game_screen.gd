@@ -541,6 +541,7 @@ func open_home_tidy(wh: Control) -> Control:
 	body.setup(flow)
 	body.changed.connect(func() -> void: wh.emit_signal("changed"))
 	ModalFocus.open(_home_sheet)
+	FirstMetNote.offer(_home_sheet, flow, [[CodexMet.HOME, FirstMetNote.rect_of.bind(body.find_child("HomeGo", true, false))]])     # HINT-01
 	return _home_sheet
 
 

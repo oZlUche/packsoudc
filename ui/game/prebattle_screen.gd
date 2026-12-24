@@ -1308,9 +1308,15 @@ func lane() -> PrebattleLane:
 #region 218 补充一：战前屏教程
 ## HINT-01
 func first_things() -> Array:
-	if CoachOverlay.due(flow, coach_id()) or flow.run == null or EliteOrigin.of(flow.run.events.pending_battle.get("content", {})) == &"":
-		return []
-	return [[CodexMet.ELITE, FirstMetNote.rect_of.bind(_colossus_note)]]
+	var out: Array = []
+	if CoachOverlay.due(flow, coach_id()) or flow.run == null:
+		return out
+	var fight: Dictionary = flow.run.events.pending_battle.get("content", {})
+	if EliteOrigin.of(fight) != &"":
+		out.append([CodexMet.ELITE, FirstMetNote.rect_of.bind(_colossus_note)])
+	if not Terrain.of(fight).is_empty():
+		out.append([CodexMet.TERRAIN, FirstMetNote.rect_of.bind(_terrain_line)])
+	return out
 
 
 func coach_id() -> StringName:

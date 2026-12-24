@@ -7,11 +7,18 @@ class_name HelpPageDef
 extends Resource
 
 ## 分类（目录里的分组），先后即目录顺序
-const CATEGORIES := ["flow", "bag", "combat", "faith", "map", "meta"]
+const CATEGORIES := ["map", "combat", "bag", "meta", "faith"]
 ## 分类给人看的名字
 const CATEGORY_NAMES := {
-	"flow": {"zh": "流程", "en": "Flow"}, "bag": {"zh": "背包", "en": "Inventory"}, "combat": {"zh": "战斗规则", "en": "Combat"},
-	"faith": {"zh": "信仰", "en": "Faith"}, "map": {"zh": "地图", "en": "Map"}, "meta": {"zh": "局外", "en": "Outside the run"},
+	"map": {"zh": "走图", "en": "On the Road"}, "combat": {"zh": "打架", "en": "Fighting"}, "bag": {"zh": "背包", "en": "Inventory"},
+	"meta": {"zh": "营地", "en": "Camp"}, "faith": {"zh": "人和阵营", "en": "People and Factions"},
+}
+## CODEX-03：一类太长时再分的小组，先后即目录顺序；没列的分类不分组
+const GROUPS := {"map": ["map_way", "map_place", "map_start"], "combat": ["combat_rule", "combat_foe", "combat_play"]}
+const GROUP_NAMES := {
+	"map_way": {"zh": "赶路和撤离", "en": "Travel and Extraction"}, "map_place": {"zh": "路上的地点", "en": "Places on the Map"},
+	"map_start": {"zh": "出发以前", "en": "Before You Leave"},
+	"combat_rule": {"zh": "规则", "en": "Rules"}, "combat_foe": {"zh": "对手和场地", "en": "Foes and Ground"}, "combat_play": {"zh": "特别的打法", "en": "Other Ways to Fight"},
 }
 
 @export var id: StringName = &""
@@ -20,7 +27,9 @@ const CATEGORY_NAMES := {
 ## 别的语言的标题，`{"en": "..."}`
 @export var display_names: Dictionary = {}
 ## 分类：[constant CATEGORIES] 之一
-@export var category: StringName = &"flow"
+@export var category: StringName = &"map"
+## 分类里的小组：[constant GROUPS] 之一；空 = 不进小组，排在这一类最前
+@export var group: StringName = &""
 ## 分类里的先后（小的在前）
 @export var order: int = 0
 ## 正文（多行；占位符与样式码照用，不写阿拉伯数字 —— 数从定义里读）

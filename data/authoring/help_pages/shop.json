@@ -4,8 +4,8 @@
   "display_names": {
     "en": "Shop"
   },
-  "category": "map",
-  "order": 2,
+  "group": "map_place",
+  "order": 18,
   "text": "把商品拖进自己的包，或把要卖的道具拖到商人的棋盘上。双击可自动找空位，右键可取回。{b}点【成交】才算买卖完成。{/b}离开时，没成交的东西各归原主。\n\n天秤左盘是你要买的货，右盘是你要卖的货。差价由出价较低的一方自动用钱补足。钱不够时，【成交】会变红，无法交易。\n\n普通道具卖给商人能收回定价的三成，带回基地卖是五成。离店前可以按卖出价买回。锁定的道具、独一道具、随身之物、券和委托物不能卖。卖包前先清空。\n\n商店不会自动补货。【换货】可让每家商店付费换货一次，【讨价】只降低买价。",
   "texts": {
     "en": "Drag goods into your bag or move items you want to sell onto the merchant’s board. Double-click to find space automatically. Right-click to take an item back. {b}Select Deal to finish the trade.{/b} Leave without trading and both sides keep their goods.\n\nThe left pan holds what you buy, the right what you sell. Whoever offers less automatically adds coins to make up the difference. If either side falls short, Deal turns red and you can’t trade.\n\nShops pay thirty percent of an ordinary item’s value. At camp you get half. You can buy items back at the price you received until you leave the shop. Empty bags before selling them. Locked items, unique items, keepsakes, tickets and commission items can’t be sold.\n\nShops don’t restock automatically. Restock lets you pay to refresh each shop once. Haggling lowers buying prices only."
