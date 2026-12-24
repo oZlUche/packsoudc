@@ -479,10 +479,10 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 
 
 ## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）
-func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
+func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "", said: String = "") -> Control:
 	var page := _shade(0.6, true)
 	page.name = "GiftPopup"
-	var panel := _modal_panel(UiText.t("card_gift.title"), 20)
+	var panel := _modal_panel(title if title != "" else UiText.t("card_gift.title"), 20)
 	panel.custom_minimum_size.x = 360
 	page.get_child(0).add_child(panel)
 	var col := _vbox(10)
@@ -500,7 +500,7 @@ func _gift_page(items: Array[ItemInstance], on_ok: Callable) -> Control:
 		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(name_l)
 		col.add_child(row)
-	var note := _label(UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
+	var note := _label(said if said != "" else UiText.t("card_gift.on_ground"), 14, UiPalette.DIM)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(note)
 	var ok := _button(UiText.t("arrive.ok"), on_ok, 14)

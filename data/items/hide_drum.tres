@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_su6fo"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_68w8r"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_iqbtr"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_fhc86"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="5_0bbc0"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_81o7y"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_tmvsx"]
+[ext_resource type="Script" path="res://core/battle/effects/ring_instrument.gd" id="8_6revy"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_30r5x"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_armie"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_1ww7c"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_idfrl"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_sf8hm"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_s25ge"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_wyk41"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_hn2on"]
+
+[sub_resource type="Resource" id="Resource_3asli"]
+script = ExtResource("3_iqbtr")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(2, 0), Vector2i(-1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2)])
+grant_filter_all = Array[StringName]([&"weapon", &"melee"])
+grant_link = true
+
+[sub_resource type="Resource" id="Resource_hhqhl"]
+script = ExtResource("5_0bbc0")
+seconds = 3.0
+
+[sub_resource type="Resource" id="Resource_pb2x0"]
+script = ExtResource("8_6revy")
+cheer = 15
+
+[sub_resource type="Resource" id="Resource_rdvwu"]
+script = ExtResource("9_30r5x")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ttoc3"]
+script = ExtResource("2_68w8r")
+trigger = SubResource("Resource_rdvwu")
+cadence = SubResource("Resource_hhqhl")
+effects = Array[ExtResource("7_tmvsx")]([SubResource("Resource_pb2x0")])
+
+[sub_resource type="Resource" id="Resource_rmkno"]
+script = ExtResource("10_armie")
+rules = Array[ExtResource("2_68w8r")]([SubResource("Resource_ttoc3")])
+
+[sub_resource type="Resource" id="Resource_h52vh"]
+script = ExtResource("15_wyk41")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("14_s25ge")
+id = &"hide_drum"
+display_name = "皮鼓"
+display_names = {
+"en": "Hide Drum"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_h52vh")
+rarity = 1
+weight = 4
+tags = Array[StringName]([&"trinket", &"instrument"])
+material = "leather"
+combat = SubResource("Resource_rmkno")
+adjacency = SubResource("Resource_3asli")

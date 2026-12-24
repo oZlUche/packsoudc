@@ -753,6 +753,16 @@ static func spacing(c: Control, gap: int) -> Control:
 	return c
 
 
+## 直接写在纸上的输入框和无框按钮：墨字，占位字淡一些
+static func on_paper(c: Control, font_size: int) -> Control:
+	c.add_theme_font_size_override("font_size", sz(font_size))
+	for part in ["font_color", "font_uneditable_color", "caret_color"] if c is LineEdit else ["font_color", "font_hover_color", "font_pressed_color"]:
+		c.add_theme_color_override(part, INK)
+	if c is LineEdit:
+		c.add_theme_color_override("font_placeholder_color", Color(INK, 0.4))
+	return c
+
+
 ## 外边距容器的四边（布局常量，和 [method vbox] 的间距一样不算样式）
 static func margins(m: MarginContainer, left: int, top: int, right: int, bottom: int) -> MarginContainer:
 	m.add_theme_constant_override("margin_left", left)

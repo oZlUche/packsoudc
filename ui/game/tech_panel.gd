@@ -318,7 +318,8 @@ func _refresh() -> void:
 		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_prereq") % UiText.t("hud.buff_sep").join(names), LINE_SIZE, UiPalette.DIM, TEXT_WIDTH))
 	for gate in TechService.gates_left(_meta, def):     # TECH-FOLD-01
 		var need_tech := TechService.find(_flow.tech_defs, gate.get("tech", &""))
-		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_level") % [Names.of(need_tech), gate["level"]] if need_tech != null else UiText.t("tech.deed_%s" % gate.get("deed", "")),
+		var need_names := (gate.get("any", [gate.get("tech", &"")]) as Array).map(func(id: StringName) -> String: return Names.of(TechService.find(_flow.tech_defs, id)))
+		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_level") % [UiText.t("tech.needs_or").join(need_names), gate["level"]] if need_tech != null else UiText.t("tech.deed_%s" % gate.get("deed", "")),
 			LINE_SIZE, UiPalette.DIM, TEXT_WIDTH))
 	_cost.add_child(_rule())
 	if def.is_mechanism():     # 319：机制树只花见识

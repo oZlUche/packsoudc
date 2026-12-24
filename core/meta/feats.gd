@@ -19,9 +19,10 @@ const SMOKE_SEEN := &"smoke_seen"     # ACH-02：等到接应撤离
 const PAWN_BACK := &"pawn_back"     # ACH-02：押出去的东西同一局赎了回来
 const THIRD_DONKEY := &"third_donkey"     # ACH-02：掉队的驴走完第三段
 const QUIET_MARKET := &"quiet_market"     # ACH-02：从没有人的集市成功离开，一件都没直接拿
+const SECOND_MAP := &"second_map"     # ACH-02：接着走，两张图的首领都打赢了
 ## 能写进成就 target 的几件（记的都是最高一次的数）
 const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH, HOLD_CRATES,
-	LAST_CART, SMOKE_SEEN, PAWN_BACK, THIRD_DONKEY, QUIET_MARKET]
+	LAST_CART, SMOKE_SEEN, PAWN_BACK, THIRD_DONKEY, QUIET_MARKET, SECOND_MAP]
 ## 局内计数里记打赢的核心：前缀 + 敌人 id
 const CORE_TALLY := "core_won:"
 const MERCHANT := &"merchant"
@@ -126,6 +127,8 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH, HOLD_CRATES, PAWN_BACK, THIRD_DONKEY]:
 		if int(run.tally.get(String(id), 0)) > 0:
 			did[String(id)] = int(run.tally[String(id)])
+	if LinkedTrip.second(run) and run.boss_cleared and not run.core_negotiated:     # 打赢了第一张图才接得着走
+		did[String(SECOND_MAP)] = 1
 	var marks := {}
 	for key in run.tally:
 		if String(key).begins_with(MARK_TALLY):
@@ -147,12 +150,7 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	if not marks.is_empty():
 		out["marks"] = marks
 	if run.boss_cleared and run.chapter.main_role != &"":
-		var core: Array[String] = []
-		for key in run.tally:
-			var enemy := String(key).trim_prefix(CORE_TALLY)
-			if String(key).begins_with(CORE_TALLY) and enemy != "":
-				core.append(enemy)
-		out["core"] = core     # 老的局内存档没记是谁：空列表，只算打赢过这张图的核心
+		out["core"] = cores_won(run)     # 老的局内存档没记是谁：空列表，只算打赢过这张图的核心
 	return out
 
 
@@ -160,6 +158,21 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 static func kept_quiet(run: RunState) -> bool:
 	return run.travel.clock.total > 0 and LanternRow.laid(run.map) \
 			and not run.map.node_ids().any(func(id: int) -> bool: return LanternRow.is_dark(run.map.get_node(id)))
+
+
+## 这张图上打赢了哪几名核心
+static func cores_won(run: RunState) -> Array[String]:
+	var out: Array[String] = []
+	for key in run.tally:
+		var enemy := String(key).trim_prefix(CORE_TALLY)
+		if String(key).begins_with(CORE_TALLY) and enemy != "":
+			out.append(enemy)
+	return out
+
+
+## LINK-01：接着走的那一刻，第一张图打赢的核心先记下
+static func absorb_leg(meta: MetaState, chapter: String, cores: Array) -> void:
+	_add_kill(meta, chapter, cores)
 
 
 static func absorb(meta: MetaState, result: RunResult) -> void:

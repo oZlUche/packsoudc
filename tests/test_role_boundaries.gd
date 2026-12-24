@@ -29,6 +29,7 @@ const APART := ["core/run/p07/", "core/run/faith/", "core/run/calibration/", "ui
 const CORE_OK := {
 	"core/run/modules/level_module.gd": [1, "牌表里写着这张牌归谁，逐张对编号，和具体哪个角色无关"],
 	"core/run/run_state.gd": [2, "存档里园丁那一格的键名，改了旧存档读不回来"],
+	"core/run/linked_trip.gd": [1, "同上，换图时整份搬的存档键名"],
 	"core/run/run_result.gd": [1, "结算单里收藏家分成的键名"],
 }
 

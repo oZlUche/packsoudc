@@ -1,0 +1,33 @@
+{
+  "id": "moth_lamp",
+  "lines": [
+    {
+      "key": "open",
+      "text": "（扑向灯火）",
+      "texts": {
+        "en": "(they rush the light)"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "（粉落了一地）",
+      "texts": {
+        "en": "(dust drifts down)"
+      }
+    },
+    {
+      "key": "win",
+      "text": "（围着灯转）",
+      "texts": {
+        "en": "(they circle the light)"
+      }
+    },
+    {
+      "key": "lose",
+      "text": "（散进黑里）",
+      "texts": {
+        "en": "(they scatter into the dark)"
+      }
+    }
+  ]
+}
