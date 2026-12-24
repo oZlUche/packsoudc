@@ -255,6 +255,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		Outfits.compile_into(spec, board)     # SET-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
+	Terrain.compile_into(spec, board, inp.terrain)     # TERRAIN-01
+
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
 	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后

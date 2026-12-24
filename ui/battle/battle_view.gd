@@ -307,11 +307,12 @@ func _on_buff_unhovered() -> void:
 
 ## 103 第 7 条：把一方的棋盘交给回放（只读展示）。uid 和日志里的一致（就是编译它的那张，[member CombatantSpec.board]）。
 ## 冷却遮罩盖在上面，跟着回放时刻（含倍速）转
-func set_board(side: int, board: GridInventory) -> void:
+func set_board(side: int, board: GridInventory, terrain := {}) -> void:
 	if side < 0 or side >= _board_slots.size() or board == null:
 		return
 	var view := _boards[side]
 	view.inventory = board
+	view.terrain = terrain
 	_board_slots[side].custom_minimum_size = view.custom_minimum_size * board_scale()
 	view.scale = Vector2.ONE * board_scale()
 	_board_slots[side].visible = true
@@ -811,6 +812,11 @@ func _apply(e: BattleEvent) -> void:
 				if e.payload.has("steps") and e.side < _overlays.size():
 					_overlays[e.side].note_step(e.get_int(&"uid"), e.get_int(&"next"), e.get_int(&"steps"))     # 175：法杖轮读到第几颗
 		BattleEvent.EFFECT_RESOLVED:
+			if e.get_name(&"effect") == Terrain.EFFECT and e.payload.has("moved"):     # TERRAIN-01：地板转了一下
+				var moved: Dictionary = e.payload["moved"]
+				for uid: Variant in moved:
+					_overlays[e.side].hurry_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(int(moved[uid])))
+				return
 			if e.get_name(&"effect") == &"marcus_relay_rotation":
 				if e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].shorten_cycle(

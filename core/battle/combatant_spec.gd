@@ -41,6 +41,8 @@ var snatch_aim := ""
 var snatch_plan: Dictionary = {}
 ## RUINS-BOSS-03 挨登记的一方：每一次登记之后，那类东西给别的东西的加成少多少（[method BagCatalog.plan]）
 var catalog_plan: Array[Dictionary] = []
+## TERRAIN-01：这一方脚下的地形，[method Terrain.compile_into] 写；空 = 平地
+var terrain: Dictionary = {}
 
 ## ELITE-01：司拍敲拍子（[BeatClash]）；拉车人第一车多重（定点；0 = 没有矿车，[OreCarts]）
 var beat := false

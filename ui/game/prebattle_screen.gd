@@ -34,6 +34,7 @@ var _marcus_opening: Label
 ## MAP04-C：秤砣巨像的称包敌情（现在超重几档、它会多多少护甲），放下东西立刻跟着变
 var _colossus_note: Label
 var _echo_line: EchoLine     # RIDGE-BOSS-03
+var _terrain_line: HBoxContainer     # TERRAIN-01
 var _missing_dial: MissingDial     # HOUR-BOSS-03
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
@@ -131,6 +132,8 @@ func open(payload: Dictionary) -> void:
 	_enemy_strip.use_inlay(true, StatsStrip.ORDER_ENEMY)
 	_enemy_strip.tip = tip
 	_left.add_child(_enemy_strip)
+	_terrain_line = TerrainMark.line(WHY_W)
+	_left.add_child(_terrain_line)
 	_colossus_note = _wrapped("", 13, UiTheme.INK, WHY_W)
 	_colossus_note.name = "ColossusWeigh"
 	_colossus_note.visible = false
@@ -856,6 +859,7 @@ func _refresh() -> void:
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	var snared := snare_uid(flow.run, spec, player_spec)
 	if bv is InventoryView:
+		(bv as InventoryView).terrain = flow.run.events.terrain_now() if flow.run != null else {}     # TERRAIN-01
 		(bv as InventoryView).snare_key = "trick.loop_mark" if spec != null and spec.trick == &"loop_snare" else "snare.mark"
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
 		(bv as InventoryView).foe_zone = spec.trick if spec != null else &""     # MAP07-D：司锚人砸哪列、水淹哪几行
@@ -875,6 +879,9 @@ func _refresh() -> void:
 	_missing_dial.show_from(MissingHour.start_of(spec.trick_value) if spec != null and spec.trick == MissingHour.ID else -1)
 	if bv is InventoryView:
 		(bv as InventoryView).foe_counts = flow.run.events.hour_preview(spec) if flow.run != null else {}
+	var fight: Dictionary = flow.run.events.pending_battle.get("content", {}) if flow.run != null else {}
+	TerrainMark.show_on(_terrain_line, fight)     # TERRAIN-01
+	_enemy_view.terrain = Terrain.of(fight)
 	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
 	if origin != "":
 		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")
