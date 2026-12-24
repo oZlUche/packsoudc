@@ -36,8 +36,6 @@ var foe_item := Callable():
 	set(value):
 		foe_item = value
 		_render()
-## 只留开关（见 [method make_compact]）
-var compact := false
 var _scroll: ScrollContainer = null
 ## 展开的四行浮在开关这一行上方（不挤战前页的排版：展开、收起时页面其余部分一格不动）。挂在本页最外层的控件上、排最后
 ## （画在页面最上面）；这一块离树时一起释放
@@ -63,12 +61,13 @@ func _init(p_run: RunState, p_node: MapNode, drag: DragLayer = null) -> void:
 	var box := UiTheme.vbox(2)
 	add_child(box)
 	var head := UiTheme.hbox(10)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(head)
 	_toggle = UiTheme.make_button("", toggle, UiPalette.Tier.MINOR, 12)
 	_toggle.name = "FourToggle"
 	_toggle.focus_mode = Control.FOCUS_ALL
 	_toggle.gui_input.connect(_key_in)
-	head.add_child(_toggle)
+	box.add_child(_toggle)
 	_first = TextureRect.new()
 	_first.name = "FourFirst"
 	_first.custom_minimum_size = Vector2(FIRST_PX, FIRST_PX)
@@ -195,8 +194,10 @@ func _render() -> void:
 	var first: Dictionary = rows.get(F.FOE_FIRST, {})
 	var it: ItemInstance = foe_item.call(int(first.get("uid", 0))) if foe_item.is_valid() and String(first.get("state", "")) == F.SEEN else null
 	_first.texture = ItemPainter.art_of(it.def) if it != null else null
-	_first.visible = _first.texture != null and not compact
-	_summary.text = F.tx("at") % F.secs(int(first["t"])) if _first.texture != null else _said
+	_first.visible = _first.texture != null
+	_summary.visible = _first.visible     # 画不出是哪件时只留开关，整句停上去看，不把角落撑宽
+	_summary.text = F.tx("at") % F.secs(int(first["t"])) if _first.visible else _said
+	_toggle.tooltip_text = "" if _first.visible else _said
 	_first.tooltip_text = _said
 	_summary.tooltip_text = _said
 	_pop.visible = expanded
@@ -221,15 +222,7 @@ func _render() -> void:
 	_place_pop.call_deferred()
 
 
-## 只留开关、不写那句摘要，四行往下展开（对手棋盘高、挪到名牌旁边时用）
-func make_compact() -> void:
-	compact = true
-	_first.visible = false
-	_summary.visible = false
-	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-
-
-## 浮层贴在开关这一行的正上方，左边对齐、至少和这一行一样宽；只留开关的贴在正下方、右边对齐
+## 浮层贴在这一块的正上方、右边对齐（这一块在页面右下角）
 func _place_pop() -> void:
 	if _pop == null or not _pop.visible or not is_inside_tree():
 		return
@@ -237,10 +230,7 @@ func _place_pop() -> void:
 		return
 	_pop.custom_minimum_size.x = size.x
 	_pop.reset_size()
-	if compact:
-		_pop.global_position = global_position + Vector2(size.x - _pop.size.x, size.y + 4.0)
-		return
-	_pop.global_position = global_position - Vector2(0.0, _pop.size.y + 4.0)
+	_pop.global_position = global_position + Vector2(size.x - _pop.size.x, -_pop.size.y - 4.0)
 
 
 ## 展开后的每一行（四行 + 可能的「已分胜负」+ 省略项）；和参照不同的行后面括上变化
