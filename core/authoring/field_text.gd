@@ -129,6 +129,7 @@ const TYPE_LABELS := {
 	"cycle_damage": "几下一轮的伤害", "wear_damage": "越用越钝的伤害", "delay_foe_weapon": "推迟对手最快的武器", "return_hit": "飞回来再打一下", "throw_status": "扔出去的状态", "strip_armor": "打掉护甲",     # WEAPON-01
 	"learn_hit": "学伙伴的伤害", "echo_peck": "造成伤害或学到的伤害",     # TAMER-03
 	"time_left": "倒计时够花",
+	"take_side": "两方争一件事，帮一边（一辈子一次）", "against": "另一方是谁", "gain": "帮的声望加几", "lose": "另一方声望减几",     # DISPUTE-01
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"character_is": "角色是谁", "character": "角色", "win_money": "碰运气赢钱",     # EVENT-ROLE-01
 	"change_reputation": "一方的声望加减（一局各一次）", "event_factions": "这一方到了营地才有的事件",     # EVENT-MORE-02

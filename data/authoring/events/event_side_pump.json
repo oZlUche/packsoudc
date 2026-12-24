@@ -1,0 +1,45 @@
+{
+  "id": "event_side_pump",
+  "title": "抽水机",
+  "titles": {
+    "en": "The Pump"
+  },
+  "text": "魔法师协会要停了抽水机，听墙后面的声音。工头不肯：「停一个时辰，下面两层就没了。」",
+  "texts": {
+    "en": "The Mages' Society wants the pump stopped so they can listen to the sounds behind the wall. The foreman refuses. “Stop it for an hour or two and the two levels below are gone.”"
+  },
+  "options": [
+    {
+      "label": "接着抽。（后勤部队声望 +{take_side_gain}，魔法师协会声望 −{take_side_lose}）",
+      "labels": {
+        "en": "Keep pumping. (Corps Standing +{take_side_gain}, Society Standing −{take_side_lose})"
+      },
+      "outcomes": [
+        {
+          "type": "take_side",
+          "faction": "legion",
+          "against": "society"
+        }
+      ]
+    },
+    {
+      "label": "停了听听。（魔法师协会声望 +{take_side_gain}，后勤部队声望 −{take_side_lose}）",
+      "labels": {
+        "en": "Stop it and listen. (Society Standing +{take_side_gain}, Corps Standing −{take_side_lose})"
+      },
+      "outcomes": [
+        {
+          "type": "take_side",
+          "faction": "society",
+          "against": "legion"
+        }
+      ]
+    },
+    {
+      "label": "走开。",
+      "labels": {
+        "en": "Walk away."
+      }
+    }
+  ]
+}

@@ -3188,6 +3188,7 @@ func encyclopedia() -> Encyclopedia:
 	_encyclopedia.lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.codex_lit(id)
 	_encyclopedia.learned = knows_recipe     # DISH-01
 	_encyclopedia.reaction_lit = func(id: StringName) -> bool: return names_revealed() or meta == null or meta.reaction_seen(id)     # 175
+	_encyclopedia.extra_lines = func(id: String) -> Array[String]: return Sides.lines(meta) if id == Encyclopedia.FACTION_PAGE else [] as Array[String]     # DISPUTE-01
 	return _encyclopedia
 
 
@@ -3295,6 +3296,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.GUEST_INPUT: Commissions.here(meta.commissions) if meta != null else [],     # EVENT-MORE-02：在营地的几方
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
+	if meta != null and not meta.sides.is_empty():
+		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的、帮过谁
 	if second_map and AtlasPerks.can_choose(meta, chapter):
 		inputs[AtlasPerks.MAP_SEED] = AtlasPerks.seed_of(p_seed, true)     # FACTION-04
 	second_map = false
@@ -5545,6 +5548,8 @@ func choose_event(i: int, owe: bool = false) -> bool:
 	save_meta()     # 091：选项可能立了局外旗标（set_flag）
 	if _chosen_option != null and _chosen_option.outcomes.any(func(o: EventOutcome) -> bool: return o is LookTwoStep and (o as LookTwoStep).pick < 0):
 		save()     # TECH-TREE-02：看过两份就存，读档不退次数
+	if def != null and Sides.ABOUT.has(def.id):
+		save()     # DISPUTE-01：选完就存，读档不能重来
 	_flush()
 	if ask and run != null and screen == Screen.MAP:
 		tutorial_ask.emit()     # 240：书页合上回到地图，紧接着问要不要教程
@@ -5849,6 +5854,8 @@ func _adopt(state: RunState) -> void:
 	ev.spot_shown.connect(func(node: MapNode, what: StringName):
 		_push({"screen": Screen.SPOT, "node": node, "what": what}))     # SEARCH-01
 	ev.event_pending.connect(func(node: MapNode, def: EventDef):
+		if Sides.meet(ev.meta, def.id):
+			save_meta()     # DISPUTE-01：一摆到面前就算遇到过
 		var entry := {"screen": Screen.EVENT, "node": node, "def": def}
 		# 084：战利品已经排在队尾时来的事件（「搜索点被余波摧毁」）说的是刚发生的事：先说，再看战利品（东西还在）。
 		# 096（作者反馈）：搜索遭遇**打赢**之后接着搜的那一屏（「再搜 / 走」，pending 带 search_stage）是下一步的选择，
