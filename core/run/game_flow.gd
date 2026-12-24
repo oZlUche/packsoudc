@@ -3115,6 +3115,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[GuildModule.ID] = guild     # GUILD-02
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
 		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
+	if BellModule.has(meta) and not tutorial_chapters().has(chapter):
+		inputs[BellModule.ID] = {"on": true}     # BELL-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
 	if joint_id != &"":
@@ -5171,7 +5173,7 @@ func ignite_fire() -> bool:
 
 
 ## 事件屏上选了第 i 项（063）。选不了返回 false 留在原地；选了按后果往下走
-func choose_event(i: int) -> bool:
+func choose_event(i: int, owe: bool = false) -> bool:
 	if run != null and bool(run.events.pending.get("search_stage", false)):
 		run.drop_encounter_loot()     # 战利品屏没关就到了「再搜 / 走」（读档回来等）：同上
 	if run == null:
@@ -5182,7 +5184,7 @@ func choose_event(i: int) -> bool:
 	_camp_choice = def != null and def.scene == EventDef.SCENE_REST_CAMP
 	_camp_extra = 0
 	camp_rest = {}
-	var ok := run.events.choose(i)
+	var ok := run.events.choose(i, owe)
 	_camp_choice = false
 	if not ok:
 		return false

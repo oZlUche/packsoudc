@@ -670,6 +670,9 @@ func _after_move(was_visited: bool, reason: StringName) -> void:
 		_arrived_again(travel.current_id)
 	skills.on_step()     # 冷却与躲避在猎手的回合之后减：躲 3 步就是 3 个猎手回合够不着（082）
 	stepped.emit(travel.current_id, reason)     # 101：走完一步 —— 模块自己接（赐福、倒计时归零 = 行动失败）
+	var bell := BellModule.of(self)
+	if bell != null and bell.take_turn():
+		events.waited.emit(current_node(), 0)     # BELL-01：欠着的那次等待，猎手和时效的一回合在这里补
 
 
 ## MOD-07：按点暂存没在工作时，地上还有实物 = 无合法归属，按原整理流程留在这个点
@@ -1261,6 +1264,8 @@ func install_modules() -> void:
 		install_module(RouteQuoteModule.new())     # ENVOY-01：边境使团 50 声望才装
 	if AdvanceOrderModule.wanted(self):
 		install_module(AdvanceOrderModule.new())     # ENVOY-02：边境使团 75 声望才装
+	if BellModule.wanted(self):
+		install_module(BellModule.new())     # BELL-01：魔法师协会 75 声望才装
 	if JointModule.wanted(self):
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
 	if GuildModule.wanted(self):
@@ -2706,6 +2711,9 @@ func _set_phase(p: int, reason: StringName) -> void:
 	if phase == p:
 		return
 	if not is_over() and p in [Phase.EXTRACTED, Phase.DEFEATED]:
+		var bell := BellModule.of(self)
+		if bell != null:
+			bell.settle(true)     # BELL-01：欠着的时间算进这一趟
 		GamblerTable.close(self, p == Phase.EXTRACTED)
 		var roots := module(RootModule.ID) as RootModule
 		if roots != null:

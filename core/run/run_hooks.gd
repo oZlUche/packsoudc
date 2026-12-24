@@ -62,6 +62,8 @@ const NAMES := {
 	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
 	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
+	&"owe_refusal": "BellModule：这个点上的这几点时间为什么不能先欠着（空串 = 能，BELL-01）",
+	&"owe_time": "BellModule：先欠着这几点时间，返回成没成（BELL-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -173,6 +175,14 @@ func shelf_ready(node: MapNode, slot: int) -> bool:
 
 func shelf_eat(node: MapNode, slot: int) -> bool:
 	return has(&"shelf_eat") and bool(_at(&"shelf_eat").call(node, slot))
+
+
+func owe_refusal(node: MapNode, actions: int) -> String:
+	return String(_at(&"owe_refusal").call(node, actions)) if has(&"owe_refusal") else UiText.t("bell.no")
+
+
+func owe_time(node: MapNode, actions: int) -> bool:
+	return has(&"owe_time") and bool(_at(&"owe_time").call(node, actions))
 
 
 func level_prayers_left(node: MapNode) -> int:
