@@ -100,6 +100,7 @@ const GOALS := {
 	&"testify": [CommissionStage.CARRY],     # ENVOY-01：在标出来的点取实物（`params.relic`）或拓印（`params.rubbing`），带出哪一样都算
 	&"sell_found": [CommissionStage.FIELD],     # ENVOY-01：在店里卖出本局捡的货，一件记一次
 	&"brew_open": [CommissionStage.CAMP],     # NOTE-04：开出一桶酿成了的酒（没到时候的、酸了的不算）
+	&"trophy_home": [CommissionStage.CARRY],     # NOTE-04：带回一件首领留下的大件（[Trophies]），先送回营也算
 	&"ring_pairs": [CommissionStage.FIELD],     # NOTE-04：一场战斗里两件乐器合上 `params.times` 次，胜负都算
 }
 ## 342 B2：营地当场能办的目标（卡上有【办理】）
