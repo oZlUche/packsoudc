@@ -22,7 +22,6 @@ schools = Array[StringName]([&"crystal"])
 base_stats = {
 "max_hp": 235
 }
-item_tags = Array[StringName]([&"crystal"])
 loadout = SubResource("Resource_l1jxq")
 board = Vector2i(5, 4)
 species = &"elemental"

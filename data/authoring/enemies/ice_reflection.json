@@ -11,9 +11,6 @@
   "base_stats": {
     "max_hp": 235
   },
-  "item_tags": [
-    "crystal"
-  ],
   "loadout": {
     "school_share": 1.0,
     "min_weapons": 0,
