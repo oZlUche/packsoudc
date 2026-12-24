@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [ENDS-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#ends-01) | 跨几趟的事收在一张纸上 | fix-04 | `collab/ends-01-r1` | 已指定，待开工 |
+> | [ENDS-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#ends-01) | 跨几趟的事收在一张纸上 | fix-04 | `collab/ends-01-r1` | 已接手，开工 |
 > | [EVENT-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#event-even-01) | 事件选项强弱普查 | fix-04 | `collab/event-even-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
