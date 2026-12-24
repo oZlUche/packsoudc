@@ -33,6 +33,12 @@ const CATEGORY_NAMES := {
 @export var see_items: Array[StringName] = []
 ## 377：这一页讲的是神、祭坛 —— 万神院到营地之前百科不列（[method GameFlow.visible_help_pages]）
 @export var needs_faith: bool = false
+## CODEX-01：在哪遇到（一两句，规则同正文）。写了的接在正文后面
+@export_multiline var where: String = ""
+## 别的语言的「在哪遇到」
+@export var wheres: Dictionary = {}
+## CODEX-01：这一页讲的东西玩家遇到过才给看正文，之前只有名字和 [member where]。[constant CodexMet.ALL] 之一；空 = 一直能看
+@export var met: StringName = &""
 ## 377：页头的截图（名字；图在 [constant SHOT_DIR]`<语言>/<名字>.png`，中英各一套，`tools/help_shots.gd` 出）
 @export var shots: Array[String] = []
 
@@ -70,7 +76,7 @@ static func image_path(img: String, lang: String = "", exists: Callable = Callab
 	return p if has else "%szh/%s.png" % [SHOT_DIR, img]
 
 
-## 把 `{img:名字}` 换成 BBCode 的图（宽 [param width]，高按比例）。找不到的图整行去掉，不给玩家看记号
+## 把 `{img:名字}` 换成 BBCode 的图（宽 [param width]，高按比例；图本来就窄的照原宽，不拉大）。找不到的图整行去掉，不给玩家看记号
 static func expand_images(bbcode: String, width: int, lang: String = "") -> String:
 	var re := TextTemplate.cached_regex(IMG_PATTERN)
 	var out := ""
@@ -79,7 +85,7 @@ static func expand_images(bbcode: String, width: int, lang: String = "") -> Stri
 		out += bbcode.substr(at, m.get_start() - at)
 		var p := image_path(m.get_string(1), lang)
 		if ResourceLoader.exists(p):
-			out += "[img width=%d]%s[/img]" % [width, p]
+			out += "[img width=%d]%s[/img]" % [mini(width, (load(p) as Texture2D).get_width()), p]
 		at = m.get_end()
 	return out + bbcode.substr(at)
 
@@ -104,6 +110,11 @@ func text_for(lang: String = "") -> String:
 	var l := lang if lang != "" else UiText.lang
 	var v := String(texts.get(l, ""))
 	return v if v != "" else text
+
+
+func where_for(lang: String = "") -> String:
+	var v := String(wheres.get(lang if lang != "" else UiText.lang, ""))
+	return v if v != "" else where
 
 
 ## 分类在当前语言下的名字

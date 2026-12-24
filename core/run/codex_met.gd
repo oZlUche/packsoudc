@@ -1,0 +1,105 @@
+## CODEX-01：百科里那些新去处、新规矩，玩家遇到过没有（[member HelpPageDef.met]）。没遇到过的页只给看名字和「在哪遇到」。
+##
+## 不在路上记：正在走的这一局照局面现看（[method in_run]），一局结束、换图的时候把看到的记成局外旗标（[method keep]）。
+class_name CodexMet
+extends RefCounted
+
+const FLAG := "met:"
+const WEATHER := &"weather"
+const NIGHT := &"night"
+const LINKED := &"linked_trip"
+const SIDE := &"side_areas"
+const WAYS_OUT := &"ways_out"
+const PAWN := &"pawn_board"
+const ODD_SHOP := &"odd_shops"
+const SPOT := &"search_spots"
+const CHEST := &"odd_chests"
+const ELITE := &"elite_origins"
+const INSTRUMENT := &"instruments"
+const STAR := &"star_lines"
+const STACK := &"stacking"
+const STRAP := &"strapping"
+const STAGGER := &"staggering"
+const ALL: Array[StringName] = [WEATHER, NIGHT, LINKED, SIDE, WAYS_OUT, PAWN, ODD_SHOP, SPOT, CHEST, ELITE, INSTRUMENT, STAR, STACK, STRAP, STAGGER]
+## 研究了那一项就算
+const TECHS := {STACK: &"board_stack", STRAP: &"bag_strap", STAGGER: &"stagger"}
+
+const StarItems := preload("res://core/inventory/star_items.gd")
+
+
+## [param chapters] = 全部章节；[param run] 可以是空
+static func has(id: StringName, meta: MetaState, run: RunState, chapters: Array) -> bool:
+	if meta == null or meta.flag(StringName(FLAG + String(id))) > 0:
+		return true
+	if in_run(run).has(id):
+		return true
+	match id:
+		WEATHER:
+			return not meta.weather.is_empty()
+		NIGHT:
+			return chapters.any(func(c: ChapterDef) -> bool: return Night.open(meta, c))
+		LINKED:
+			return not meta.core_clears.is_empty()     # 打赢主图首领就会问一次
+		SIDE:
+			return chapters.any(func(c: ChapterDef) -> bool: return SideAreas.is_side(c) and SideAreas.found(meta, c))
+		WAYS_OUT:
+			return meta.codex_lit(SignalSmoke.ITEM)
+	return TECHS.has(id) and int(meta.tech_levels.get(String(TECHS[id]), 0)) > 0
+
+
+## 这一局里碰见了哪几样
+static func in_run(run: RunState) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if run == null:
+		return out
+	if run.weather != &"":
+		out.append(WEATHER)
+	if not run.night.is_empty():
+		out.append(NIGHT)
+	if LinkedTrip.second(run):
+		out.append(LINKED)
+	if SideAreas.is_side(run.chapter):
+		out.append(SIDE)
+	if bool(run.wagon.get("seen", false)) or not run.smoke.is_empty():
+		out.append(WAYS_OUT)
+	if StarItems.carried(run.board):
+		out.append(STAR)
+	for box: ItemContainer in [run.board, run.storage]:
+		if box != null and not out.has(INSTRUMENT) and box.items().any(func(i: ItemInstance) -> bool: return i.def != null and i.def.has_tag(Instruments.TAG)):
+			out.append(INSTRUMENT)
+	for node in _known(run):
+		var here := {
+			PAWN: NodeEvents.effective_type(node) == &"shop", ODD_SHOP: OddShop.of(node) != &"", SPOT: not PuzzleSpot.state(node).is_empty(),
+			CHEST: ChestTemper.of(node) != &"", ELITE: EliteOrigin.of(node.content) != &"",
+		}
+		for id: StringName in here:
+			if here[id] and not out.has(id):
+				out.append(id)
+	return out
+
+
+## 去过的点，和它们隔壁看得见的点
+static func _known(run: RunState) -> Array[MapNode]:
+	var out: Array[MapNode] = []
+	if run.map == null or run.travel == null or run.phase == RunState.Phase.PICK_SPAWN:
+		return out
+	var ids := {run.travel.current_id: true}
+	for id in run.map.node_ids():
+		if run.map.get_node(id).is_visited():
+			ids[id] = true
+	for id: int in ids.keys():
+		for next in run.map.neighbors(id):
+			ids[next] = true
+	for id: int in ids:
+		if run.map.has_node(id):
+			out.append(run.map.get_node(id))
+	return out
+
+
+## 这一局看到的记到局外
+static func keep(meta: MetaState, run: RunState) -> void:
+	if meta == null:
+		return
+	for id in in_run(run):
+		if meta.flag(StringName(FLAG + String(id))) == 0:
+			meta.set_flag(StringName(FLAG + String(id)))

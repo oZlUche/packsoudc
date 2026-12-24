@@ -1,0 +1,22 @@
+{
+  "id": "strapping",
+  "display_name": "穿带",
+  "display_names": {
+    "en": "Strapwork"
+  },
+  "category": "bag",
+  "order": 13,
+  "text": "一件东西跨在两只包上，平时哪只包都不算。系上穿带，它就整件算进其中一只，吃那只包的加成。\n\n{img:codex_strap}\n\n拿起其中一只包，穿带就松开。",
+  "texts": {
+    "en": "An item lying across two bags normally counts for neither. Strap it, and it counts as fully inside one of them and gains that bag's bonuses.\n\n{img:codex_strap}\n\nLifting either bag loosens the strap."
+  },
+  "where": "科技里研究了这一项以后，改包的时候。",
+  "wheres": {
+    "en": "When modifying a bag, once you research this in Tech."
+  },
+  "met": "strapping",
+  "related": [
+    "bags",
+    "stacking"
+  ]
+}

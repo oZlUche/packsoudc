@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_14pt3"]
+
+[resource]
+script = ExtResource("1_14pt3")
+id = &"ways_out"
+display_name = "货车和信号烟"
+display_names = {
+"en": "Wagon and Signal Smoke"
+}
+category = &"map"
+order = 15
+text = "撤离点以外的两种离开办法，都算成功撤离。
+
+{b}货车{/b}不收钱，但只带得走摆进 {rule:wagon_bed} 车厢的东西。停到时候就开走。
+
+{b}信号烟{/b}能把东西全带走。点着后在原地等 {rule:smoke_wait} 点倒计时，没有猎手的图等 {rule:smoke_quiet} 点。猎手会朝你走来，中途走开就作废。"
+texts = {
+"en": "Two ways to extract without an exit.
+
+{b}The wagon{/b} is free, but you only keep what fits in its {rule:wagon_bed} bed. It leaves when its time is up.
+
+{b}Signal Smoke{/b} saves everything you carry. Light it and wait in place for {rule:smoke_wait} Countdown, or {rule:smoke_quiet} on maps without Hunters. Hunters will head for you, and leaving voids it."
+}
+related = Array[String](["extraction_and_defeat", "countdown_and_closing", "hunters"])
+see_items = Array[StringName]([&"signal_smoke"])
+where = "货车有时停在主图半路的休息点。信号烟在铁匠铺打。"
+wheres = {
+"en": "The wagon sometimes stops at a rest spot partway into a main map. Signal Smoke is made at the smithy."
+}
+met = &"ways_out"

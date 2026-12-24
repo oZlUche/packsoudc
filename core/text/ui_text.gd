@@ -2866,6 +2866,7 @@ const TEXT := {
 	"codex.effects": {"zh": "效果：%s", "en": "Effects: %s"},
 	"codex.reaction_intro": {"zh": "【元素反应】%s：%s碰上%s。%s　两种不同的元素叠在同一个人身上就会起反应，组合不止这一种；打出过的都会在百科里点亮。", "en": "[Element reaction] %s: %s meets %s. %s Two different elements on the same fighter set off a reaction, and there are more pairs than this one; each one you trigger lights up in the Encyclopedia."},
 	"codex.not_triggered": {"zh": "还没有引发过。", "en": "Not triggered yet."},
+	"codex.where": {"zh": "在哪遇到：%s", "en": "Where: %s"},     # CODEX-01
 	"codex.see_also": {"zh": "相关：%s", "en": "See also: %s"},
 	"codex.sep": {"zh": "　", "en": " · "},
 	"codex.from": {"zh": "来自：%s", "en": "From: %s"},

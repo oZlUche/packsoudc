@@ -298,6 +298,7 @@ static func run_once(t: TestCase) -> void:
 	var b := f.meta.to_dict()
 	var moved := []
 	var apart := []
+	t.check((b["flags"] as Dictionary).erase("met:linked_trip"), "百科记住走过第二张图（CODEX-01），别的旗标一样")
 	for k in b:
 		if JSON.stringify(a.get(k)) != JSON.stringify(start.get(k)):
 			moved.append(k)

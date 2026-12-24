@@ -27,5 +27,5 @@ Bags add no Load. Crystals in a {item:rune_pouch} keep their Durability. A {item
 
 Extract to keep bags on your Board. Store them on the Bag Rack at base. You can't entrust bags, and defeat costs you the bags you carry."
 }
-related = Array[String](["drag_and_rotate", "grant_receive_slots", "warehouse"])
+related = Array[String](["drag_and_rotate", "grant_receive_slots", "warehouse", "stacking", "strapping"])
 see_items = Array[StringName]([&"bag_small", &"bag_leather", &"bag_long", &"belt_potion"])
