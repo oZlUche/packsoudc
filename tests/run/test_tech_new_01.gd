@@ -310,8 +310,9 @@ static func run_false_bottom(t: TestCase) -> void:
 	for level: int in [1, 2]:
 		p = _packed(level)
 		run = (p[0] as GameFlow).run
-		var ingot := _drop_in(run, &"iron_ore", Vector2i(1, 1))
-		var out := _drop_in(run, &"iron_ore", Vector2i(1, 2))
+		var ingot := _drop_in(run, &"iron_ore", Vector2i(1, 1), 1)
+		var out := _drop_in(run, &"iron_ore", Vector2i(3, 1))     # 竖着：一格在夹层里、一格在外面
+		t.check(ingot != null and out != null, "两块都摆下了")
 		t.eq([ItemWeight.of_in(ingot, run.board), ItemWeight.of_in(out, run.board)], [0 if level == 2 else ItemWeight.of(ingot.def), ItemWeight.of(out.def)], "%d 级" % level)
 		_close(p[0])
 
