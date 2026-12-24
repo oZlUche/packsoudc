@@ -81,7 +81,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var start_total := total
 	var cd := CountdownModule.of(run)
 	var appointment_used := travel.appointment_used
-	var road: Dictionary = travel.graph.layout_meta.get("brutus_refund", {}).duplicate(true)
+	var road: Dictionary = RoleRun.of(run).step_state(run)
 	var arrival_refund := 0
 	var chill := ChillModule.of(run)
 	var cold := {}
@@ -102,10 +102,10 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			places = bill.new_places
 			total += int(bill.actions)
 			var step_end := total
-			if cd != null and run.character_id == &"brutus":
+			if cd != null:
 				var ticket := cd.road_quote(intent, not seen.has(to), step_start, step_end, road)
-				if not ticket.is_empty() and preload("res://core/run/brutus_refund.gd").commit(road, ticket):
-					arrival_refund += int(ticket.refund)
+				if not ticket.is_empty():
+					arrival_refund += maxi(0, RoleRun.of(run).step_commit(road, ticket))
 			if cd != null and cd.has_countdown() and dest_node != null and intent.kind == MoveIntent.STEP and first_visit and dest_node.content != null and dest_node.content.get("recharted", false) == true and int(bill.actions) > 0 and appointment_used < cd.appointment_rank():
 				arrival_refund += int(cd.spent_delta(step_start, step_end))
 				appointment_used += 1

@@ -913,6 +913,7 @@ func _draw() -> void:
 		_draw_adjacency()
 	_draw_pack_marks()
 	_draw_garden()
+	_draw_fungus()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
 	if _preview_on:
@@ -1114,18 +1115,51 @@ func _draw_rim(cells: Dictionary, color: Color, dash: float) -> void:
 				draw_line(a, b, color, 2.5)
 
 
+## GARDENER-04：每只菌袋前面那一格会怎样（[method GardenerFungus.plans]；持有方给，空 = 不画）
+var fungus_plans: Callable = Callable()
+
+
+## 会长到的格画绿虚线；会被寄生的包整只描绿；长不出去的那条边描红
+func _draw_fungus() -> void:
+	if not fungus_plans.is_valid() or select_mode or inventory == null:
+		return
+	for p: Dictionary in fungus_plans.call():
+		var cell: Vector2i = p["cell"]
+		match p["kind"]:
+			GardenerFungus.GROW:
+				var box := Rect2(cell_origin_px(cell), Vector2.ONE * cell_px).grow(-3.0)
+				draw_rect(box, Color(UiPalette.GOOD, 0.12), true)
+				var at := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+				for i in 4:
+					draw_dashed_line(at[i], at[(i + 1) % 4], UiPalette.GOOD, 2.0, 6.0)
+			GardenerFungus.HOST:
+				_draw_bag_ring(int(p["host"]), UiPalette.GOOD, 0.16)
+			_:
+				for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					if inventory.bag_at(cell + d) == int(p["uid"]):
+						var a := cell_origin_px(cell) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
+						draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, Color(COLOR_BAD, 1.0), 4.0)
+
+
 ## 274：按着 Ctrl 停在包上 = 沿包的外缘描一圈（按包的品质色）
 func _draw_bag_outline(bag: int) -> void:
 	var item := inventory.get_item(bag) if bag != GridInventory.EMPTY_UID else null
 	if item == null:
 		return
 	var col := ItemPainter.rarity_color(item.def, item.rarity()).lightened(0.2)
+	_draw_bag_ring(bag, col)
+
+
+## 沿一只包的外缘描一圈，[param wash] > 0 时格子上再铺一层淡色
+func _draw_bag_ring(bag: int, col: Color, wash: float = 0.0) -> void:
 	for y in inventory.size.y:
 		for x in inventory.size.x:
 			var c := Vector2i(x, y)
 			if inventory.bag_at(c) != bag:
 				continue
 			var o := cell_origin_px(c)
+			if wash > 0.0:
+				draw_rect(Rect2(o, Vector2.ONE * cell_px), Color(col, wash), true)
 			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 				if inventory.bag_at(c + d) == bag:
 					continue

@@ -1721,6 +1721,7 @@ func _gallery_step(step: Callable) -> String:
 		meta.gallery = MetaState.Gallery.from_dict(keep, false)
 		return UiText.t("gallery.failed")
 	if save_meta():
+		check_achievements()     # COMM-02【满座】
 		meta.changed.emit()
 		return ""
 	meta.gallery = MetaState.Gallery.from_dict(keep, false)
@@ -3039,6 +3040,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[RoadSketchModule.ID] = {"on": true}
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
 		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
+	var guild := GuildPerks.input_of(meta)
+	if not guild.is_empty() and not tutorial_chapters().has(chapter):
+		inputs[GuildModule.ID] = guild     # GUILD-02
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"advance_order") and not tutorial_chapters().has(chapter):
 		inputs[AdvanceOrderModule.ID] = {"on": true}     # ENVOY-02
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
@@ -3847,6 +3851,28 @@ func retreat_battle() -> String:
 	return ""
 
 
+## GUILD-02：战前屏的「放归」：这一场不打，然后往下走。返回放没放
+func release_beast() -> bool:
+	var guild := GuildModule.of(run)
+	if guild == null or not guild.release():
+		return false
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return true
+
+
+## GUILD-02：猎饵屋买一份猎饵。返回没买成的原因（空 = 买了，存盘）
+func buy_bait() -> String:
+	var why := camp_why("commission.take")
+	if why == "":
+		why = GuildPerks.buy(meta, items)
+	if why == "":
+		save_meta()
+	return why
+
+
 ## ESCAPE-BAG-01：扔掉逃生袋（[method EscapeBag.throw]）：扔成了存一次，然后往下走。返回空串 = 扔成了，否则是玩家看的原因
 func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String:
 	if run == null:
@@ -3859,6 +3885,21 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	save()
 	_flush()
 	return ""
+
+
+## COMM-02：在脚下留下委托要的那一件。返回留下的道具名，没留成 = 空串
+func leave_commission_item() -> String:
+	var mod := CommissionModule.of(run)
+	var inst := mod.leave_ready() if mod != null else null
+	if inst == null:
+		return ""
+	var said := Names.of(inst.def)
+	mod.leave()
+	if recorder != null:
+		recorder.record(run)
+	save()
+	_flush()
+	return said
 
 
 ## SCENE-01：救援短链这一步（接包裹 / 交包裹）。返回空串 = 做了，否则是玩家看的原因
@@ -3907,7 +3948,7 @@ func merchant_detour() -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.detour(run)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	if recorder != null:
 		recorder.record(run)
 	save()
@@ -3921,7 +3962,7 @@ func merchant_pass() -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.pass_core(run)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	_flush()
 	return ""
@@ -3933,7 +3974,7 @@ func merchant_abandon(n: int = -1) -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.abandon(run, n)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	return ""
 
@@ -3944,7 +3985,7 @@ func merchant_pick(n: int, far: bool) -> String:
 		return UiText.t("log.no_run")
 	var why := MerchantRoute.pick_dest(run, n, far)
 	if why != "":
-		return MerchantRoute.reason_text(why)
+		return MerchantRoute.reason_text(why, run)
 	save()
 	return ""
 
@@ -4417,6 +4458,8 @@ func _settle_run() -> void:
 			meta.bunkhouse_learned = true     # HIDDEN-04
 		if run != null and run.cloud.get("entered", false):
 			meta.cloud_learned = true     # HIDDEN-05
+		if run != null and run.root_house.get("entered", false):
+			meta.root_house_learned = true     # HIDDEN-06
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -4846,6 +4889,32 @@ func cloud_do(act: StringName, arg: int = 0) -> bool:
 		recorder.record(run)
 	save()
 	if act in [&"ride", &"climb"]:
+		_flush()
+	return true
+
+
+## HIDDEN-06 根下人家：进门、砍一刀（[param at] = 2×2 的左上角）、走。每一下当场存档
+var last_house_got: Array[ItemInstance] = []
+
+
+func root_house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
+	last_house_got = []
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = RootHouse.enter(run)
+		&"cut":
+			ok = RootHouse.can_cut(run, at)
+			if ok:
+				last_house_got = RootHouse.cut(run, at)
+		&"leave":
+			ok = RootHouse.leave(run)
+	if not ok:
+		return false
+	save()
+	if run.is_over():
 		_flush()
 	return true
 

@@ -2135,6 +2135,12 @@ func _build_codex(root: Control) -> Control:
 		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cloud.text = CloudStationBox.journal()
 		view.get_child(0).add_child(cloud)
+	if flow.meta.root_house_learned:
+		var house := Label.new()
+		house.name = "RootHouseKnowledge"
+		house.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		house.text = RootHouseBox.journal()
+		view.get_child(0).add_child(house)
 	_journal_page = view
 	page_.add_child(view)
 	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志

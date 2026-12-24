@@ -15,6 +15,9 @@ signal matured(crops: Array[ItemInstance])
 ## 【随行苗圃】到了新的空白点，自动种下
 signal carried(crop: StringName)
 
+## 菌袋长了格或寄生了别的包（[method GardenerFungus.visit]）
+signal spread(events: Array[Dictionary])
+
 ## 【复种】的方向（[constant GardenerField.STAY] / [constant GardenerField.CARRY_ON]，没选 = 空）
 var resow := ""
 ## 吃下的料理，每条 = 料理的 dish 加 `left` 还剩几步、`name` 菜名
@@ -26,6 +29,8 @@ var _mark := -1
 var _wired: RunState = null
 ## 听着这一局的走动没有（只有园丁听）
 var _hooked := false
+## 这次编译里给每件参战道具的修饰
+var _mods: Array[StatModifier] = []
 
 
 static func of(run: RunState) -> GardenModule:
@@ -52,6 +57,7 @@ func install(run: RunState) -> void:
 	run.travel.waited.connect(_on_waited)
 	run.travel.moved.connect(_on_moved)
 	run.events.battle_finished.connect(_on_battle)
+	LevelModule.of(run).picked.connect(_on_picked)
 
 
 func dispose() -> void:
@@ -61,6 +67,7 @@ func dispose() -> void:
 		_wired.travel.waited.disconnect(_on_waited)
 		_wired.travel.moved.disconnect(_on_moved)
 		_wired.events.battle_finished.disconnect(_on_battle)
+		LevelModule.of(_wired).picked.disconnect(_on_picked)
 	_hooked = false
 	_wired = null
 	super()
@@ -93,6 +100,12 @@ func growing() -> bool:
 	return lv != null and not lv.paused
 
 
+## 拿到【共生菌袋】：菌袋落在脚下
+func _on_picked(card: StringName) -> void:
+	if card == GardenerFungus.BAG_CARD:
+		GardenerFungus.give(_run)
+
+
 #region 走表
 func _on_walking(_intent: MoveIntent) -> void:
 	_sync()
@@ -110,6 +123,11 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 	_sync()
 	if intent.kind != MoveIntent.STEP or not growing():
 		return
+	if _run.travel.last_fresh:     # GARDENER-04：菌袋每走到一个新地方攒一点
+		var grew := GardenerFungus.visit(_run, _run.map.get_node(intent.to_id))
+		if not grew.is_empty():
+			_run.refresh_encumbrance()
+			spread.emit(grew)
 	var crop := GardenerField.carry_in(_run)
 	if crop != &"":
 		carried.emit(crop)
@@ -267,6 +285,7 @@ func has_special(id_: String) -> bool:
 
 ## 编译前：料理的百分比、林海
 func compile_into(input: CompileInput) -> void:
+	_mods = input.mods     # 后面还会有人往里加，留着这张表给菌灵用
 	if paused or _run.character_id != GardenerForage.CHARACTER:
 		return
 	var mult := StatModifier.Mode.MULT
@@ -293,6 +312,7 @@ func compile_into(input: CompileInput) -> void:
 func finish(spec: CombatantSpec) -> void:
 	if paused:
 		return
+	GardenerSpore.compile(_run, spec, _mods)     # GARDENER-04
 	spec.meal_regen_hp_pct += bonus("fruit")
 	for on in [remedy, has_special("roast")]:
 		if on:

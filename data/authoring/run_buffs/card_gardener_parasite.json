@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_parasite",
+  "display_name": "寄生",
+  "display_names": {
+    "en": "Parasitism"
+  },
+  "tags": [
+    "card_gardener_parasite"
+  ]
+}

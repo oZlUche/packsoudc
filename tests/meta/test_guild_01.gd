@@ -86,7 +86,7 @@ static func run_content(t: TestCase) -> void:
 	t.eq(all.map(func(d: CommissionDef) -> StringName: return d.id), [TOE, HIDE, LEAD, FIRE, SEED], "先后")
 	t.eq(all.map(func(d: CommissionDef) -> int: return Commissions.reputation_of(d)), [10, 5, 5, 5, 5], "声望照地图协会")
 	t.eq(all.map(func(d: CommissionDef) -> int: return Commissions.required_rep(d)), [0, 0, 10, 10, 25], "要多少声望")
-	t.eq(fac.regular.map(func(r: Dictionary) -> String: return String(r["goal"])), ["defeat_enemies", "hand_in", "visit_tracks"], "三种纸条")
+	t.eq(fac.regular.map(func(r: Dictionary) -> String: return String(r["goal"])), ["defeat_enemies", "hand_in", "visit_tracks", "near_beast", "watch_beast"], "五种纸条（后两种是 GUILD-02）")
 	t.eq(preload("res://ui/game/commission_panel.gd").where_text(all[0]), UiText.t("commission.where_report"), "回营还要答一句的，卡上不说「不用回营」")
 	t.eq(Commissions.validate_all(Commissions.defs(), Commissions.factions()), [] as Array[String], "前置都对得上")
 	for d in all:
