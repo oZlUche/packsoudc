@@ -208,6 +208,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
 			item.rules = quality_rules(profile.rules, board.get_item(uid).quality_power())     # 279 补充二：有品质的改副本；P05-2：新品质不改
+			item.rules = AffixKinds.shift_cost(item.rules, AffixKinds.cost_shift(board, board.get_item(uid), fighters))     # AFFIX-01：配重、坠铁
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
@@ -238,6 +239,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	if board != null:
+		FlaskToss.compile_into(spec, board)     # FLASK-01
 	if board != null and board.requires_bag:
 		ShuttleCase.compile_into(spec, board)     # BAG-PACK-03
 	if not inp.wild:
@@ -539,7 +542,7 @@ static func _apply_adjacency(
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
-				if profile.grant_push > 0.0:
+				if profile.grant_push > 0.0 or profile.grant_link:
 					(pushes.get_or_add(uid, []) as Array).append(other)     # WEAPON-01
 				for mod in profile.grant_mods:
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多
@@ -586,7 +589,7 @@ static func _apply_adjacency(
 			scaled_mod(mod as StatModifier, feed_mult).apply_to(stats[uid], 1)
 		for r in fp.feed_rules:
 			if r != null:
-				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty()):
+				if cycler and (convert_to(r) != &"" or not applies_of(r).is_empty() or ArrowTrick.of_rule(r) != null):
 					continue     # 175：换型也一样，轮到它那一下才换；补充五：施加元素也是，轮到它那一下才施加
 				(attach_pending.get_or_add(uid, []) as Array).append([r, feeder.def.id, other])
 	return loads
@@ -651,12 +654,13 @@ static func cycle_order(board: GridInventory, holder_uid: int, loads: Dictionary
 	keyed.sort()
 	for k in keyed:
 		var feeder := board.get_item(int(k[2]))
-		out.append(loaded_entry_of(feeder.def, feeder.uid, give_mult_of(board, feeder.uid)))
+		out.append(loaded_entry_of(feeder.def, feeder.uid, give_mult_of(board, feeder.uid), ArrowTrick.beside(board, holder)))
 	return out
 
 
 ## 一颗晶石 / 一捆箭在轮读表里的那一条（按定义算；台架给弓弩装箭也用它）。410：[param mult] = 它所在的包给出去的倍率（箭囊）
-static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0) -> Dictionary:
+## ARROW-01：[param beside] = 挨着宿主的武器，只有哨箭用
+static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0, beside: Array[int] = []) -> Dictionary:
 	var fp: AdjacencyProfile = def.adjacency
 	var dmg := StatSet.new()
 	for mod in fp.feed_mods:
@@ -664,15 +668,22 @@ static func loaded_entry_of(def: ItemDef, uid: int, mult: float = 1.0) -> Dictio
 			scaled_mod(mod as StatModifier, mult).apply_to(dmg, 1)
 	var type := &""
 	var applies := {}
+	var trick := {}
 	for r in fp.feed_rules:
+		var own := ArrowTrick.of_rule(r as AbilityRule)
+		if own != null:
+			trick = own.entry(beside)
 		var to := convert_to(r as AbilityRule)
 		if to != &"":
 			type = to
 		var app := applies_of(r as AbilityRule)
 		if not app.is_empty():
 			applies = app
-	return {"uid": uid, "id": def.id, "type": type if type != &"" else DamageTypes.PHYSICAL, "damage": dmg.total_of(BattleStats.DAMAGE),
+	var out := {"uid": uid, "id": def.id, "type": type if type != &"" else DamageTypes.PHYSICAL, "damage": dmg.total_of(BattleStats.DAMAGE),
 		"applies": applies, "true": dmg.total_of(BattleStats.TRUE_DAMAGE)}
+	if not trick.is_empty():
+		out["trick"] = trick
+	return out
 
 
 static func _abs_cells(inst: ItemInstance) -> Array[Vector2i]:

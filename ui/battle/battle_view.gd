@@ -823,6 +823,11 @@ func _apply(e: BattleEvent) -> void:
 				if word != "" and not _suppress_popups and e.side >= 0 and e.side < _panels.size():
 					_panels[e.side].popup_text(word, Color.PALE_GREEN, _popup_scale())
 				return
+			if String(e.payload.get("effect", "")) == FlaskToss.EFFECT:     # FLASK-01：扔中了没用，飘在对手那边
+				var fizzled := FlaskToss.popup(e)
+				if fizzled != "" and not _suppress_popups and e.side >= 0 and 1 - e.side < _panels.size():
+					_panels[1 - e.side].popup_text(fizzled, Color.LIGHT_GRAY, _popup_scale())
+				return
 			if e.get_name(&"effect") in [MotherRevive.EFFECT, ColossusWeigh.EFFECT, ElkAntler.EFFECT, FrostCrown.EFFECT, HiveSwarm.EFFECT]:     # MAP04-C、MAP05-D、MAP06-D
 				if not _suppress_popups and e.side >= 0 and e.side < _panels.size() and e.get_name(&"phase") != &"charge":
 					var text := _boss_line(e)
@@ -852,6 +857,8 @@ func _apply(e: BattleEvent) -> void:
 						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
 				return
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
+				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))

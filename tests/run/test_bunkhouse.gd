@@ -5,8 +5,9 @@ const CS := preload("res://tests/run/test_character_skills.gd")
 const SEEDS := 200
 
 
+## 隐藏区重掷要和开局那次一样，所以这里不放后来才换上去的三种搜索点（SEARCH-01）
 static func _chapter() -> ChapterDef:
-	return load("res://data/chapters/sunken_mine.tres") as ChapterDef
+	return preload("res://tests/run/p04_formal.gd").route_chapter(load("res://data/chapters/sunken_mine.tres") as ChapterDef)
 
 
 static func _start(c: TestSupport.Content, seed_: int, learned := false, on := true) -> RunState:

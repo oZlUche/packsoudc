@@ -1,5 +1,6 @@
 {
   "id": "merchant",
+  "order": 8,
   "display_name": "行商",
   "display_names": {
     "en": "Merchant"

@@ -23,6 +23,9 @@ var rules: Array[AbilityRule] = []
 ## 而且这样战斗层完全不需要认识 [GridInventory]。
 var linked_uids: Array[int] = []
 
+## FLASK-01：屏幕上方挨着的参战道具 uid（只有听上方出手的瓶罐才记，[method FlaskToss.compile_into]）
+var above: Array[int] = []
+
 ## 108（作者定）：**附加规则**的来源 —— 别人挂到我身上的规则（邻居的增益规则、信仰附魔），与 [member rules] 的下标对齐；
 ## 自己写的规则没有条目。`{"rule_index": int, "origin": StringName}`，origin = 道具 def id（邻居给的）
 ## 或 `faith:<id>`（信仰给的）、`forge`（附魔）、`applies`（175 补充五：道具自己的「造成伤害后施加」简写）。规则本身仍平铺在 [member rules] 里，战斗层不用认识它；只给悬浮窗写「← 毒箭」用
@@ -64,7 +67,7 @@ func estimated_dps(with_stats: StatSet = null) -> float:
 		for effect in r.effects:
 			var per_hit := (effect as CombatEffect).estimated_damage(use)
 			if effect is FireLoaded and per_hit > 0.0:
-				per_hit = (per_hit + loaded_damage()) * StatMath.to_float(power_mult)     # 273
+				per_hit = loaded_hit(per_hit) * StatMath.to_float(power_mult)     # 273
 			total += hz * per_hit
 	return total
 
@@ -77,6 +80,16 @@ func loaded_damage() -> float:
 	for e in loaded:
 		sum += int(e.get("damage", 0)) + int(e.get("true", 0))     # 279：箭的真实伤害那段也算
 	return StatMath.to_float(sum) / loaded.size()
+
+
+## 装着的各捆平均一次出手打多少：[param base] 是弓、杖自己那一下。碎石箭分几下、牵线箭轻一些都算进去（ARROW-01）
+func loaded_hit(base: float) -> float:
+	if not loaded.any(func(e: Dictionary) -> bool: return e.has("trick")):
+		return base + loaded_damage()
+	var sum := 0.0
+	for e in loaded:
+		sum += (base + StatMath.to_float(int(e.get("damage", 0)))) * ArrowTrick.hits_of(e) * StatMath.to_float(ArrowTrick.rate_of(e)) + StatMath.to_float(int(e.get("true", 0)))
+	return sum / loaded.size()
 
 
 func _to_string() -> String:

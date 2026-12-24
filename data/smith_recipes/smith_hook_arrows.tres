@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_fd1p4"]
+
+[resource]
+script = ExtResource("1_fd1p4")
+id = &"smith_hook_arrows"
+output = &"hook_arrows"
+inputs = {
+"rope_coil": 1,
+"steel_ingot": 1
+}
+funds = 40
+group = "bow"

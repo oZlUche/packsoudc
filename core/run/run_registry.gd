@@ -95,6 +95,7 @@ const EVENT_CONDITIONS := {
 	&"owned_nowhere": "res://core/run/events/conditions/owned_nowhere.gd",     # 282
 	&"skill_ready": "res://core/run/events/conditions/skill_ready.gd",     # 136
 	&"time_left": "res://core/run/events/conditions/time_left.gd",     # MAP06-F
+	&"character_is": "res://core/run/events/conditions/character_is.gd",     # EVENT-ROLE-01
 	&"vitality_not_full": "res://core/run/events/conditions/vitality_not_full.gd",     # 事件方案 2026-11-11
 	&"recipe_ready": "res://core/run/events/conditions/recipe_ready.gd",     # 309：v5.85 体验 E01
 	&"ammo_to_refill": "res://core/run/events/conditions/ammo_to_refill.gd",     # 453
@@ -107,12 +108,14 @@ const EVENT_OUTCOMES := {
 	&"restore_vitality": "res://core/run/events/outcomes/restore_vitality.gd",
 	&"spend_vitality": "res://core/run/events/outcomes/spend_vitality.gd",
 	&"change_money": "res://core/run/events/outcomes/change_money.gd",
+	&"win_money": "res://core/run/events/outcomes/win_money.gd",     # EVENT-ROLE-01
 	&"grant_map_buff": "res://core/run/events/outcomes/grant_map_buff.gd",
 	&"remove_map_buff": "res://core/run/events/outcomes/remove_map_buff.gd",
 	&"start_battle": "res://core/run/events/outcomes/start_battle.gd",
 	&"open_search": "res://core/run/events/outcomes/open_search.gd",
 	&"open_shop": "res://core/run/events/outcomes/open_shop.gd",
 	&"next_event": "res://core/run/events/outcomes/next_event.gd",
+	&"mark_next_event": "res://core/run/events/outcomes/mark_next_event.gd",     # CHAIN-01
 	&"say": "res://core/run/events/outcomes/say.gd",
 	&"hunter_fight": "res://core/run/events/outcomes/hunter_fight.gd",
 	&"hunter_flee": "res://core/run/events/outcomes/hunter_flee.gd",

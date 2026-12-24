@@ -1,0 +1,46 @@
+{
+  "id": "wax_shield",
+  "display_name": "蜡封盾",
+  "display_names": {
+    "en": "Waxed Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 3,
+  "tags": [
+    "shield"
+  ],
+  "material": "herb",
+  "combat": {
+    "base_stats": {
+      "block": 12
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage"
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "charge",
+            "n": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "wear_own_block",
+            "least": 3
+          }
+        ]
+      }
+    ]
+  }
+}

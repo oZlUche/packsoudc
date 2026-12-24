@@ -25,6 +25,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 			row["stopped"] = true
 		if not it.push.is_empty():     # WEAPON-01：没有的包字节不变
 			row["push"] = it.push.duplicate(true)
+		if not it.above.is_empty():     # FLASK-01：同上
+			row["above"] = it.above.duplicate()
 		items.append(row)
 	var out := {
 		"format": FORMAT, "max_hp": spec.max_hp, "undying_sec": spec.undying_sec, "immune_buffs": spec.immune_buffs.duplicate(),
@@ -62,16 +64,14 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["trick"] = String(spec.trick)
 		out["trick_value"] = spec.trick_value
 		out["trick_uids"] = spec.trick_uids.duplicate()
+		if not spec.trick_rows.is_empty():
+			out["trick_rows"] = spec.trick_rows.duplicate()     # MAP07-D
 	if spec.snatcher:     # RIDGE-BOSS-02
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
-	if not spec.pet_early.is_empty():     # TAMER-02：没有训哨的局字节不变
-		out["pet_early"] = spec.pet_early.duplicate()
-	if not spec.tamer_lead.is_empty():
-		out["tamer_lead"] = spec.tamer_lead.duplicate(true)
-	if not spec.garden.is_empty():     # GARDENER-03
-		out["garden"] = spec.garden.duplicate(true)
+	if spec.role != null:
+		out.merge(spec.role.data())     # 478
 	if spec.elk_antler >= 0:
 		out["elk_antler"] = spec.elk_antler
 	if spec.frost_crown:
@@ -103,14 +103,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.taken_pct = float(d.get("taken_pct", 0.0))     # 395
 	spec.first_cost_pct = int(d.get("first_cost_pct", 0))
 	spec.guardian_reserve = int(d.get("guardian_reserve", 0))
-	var early: Dictionary = d.get("pet_early", {})
-	for k in early:
-		spec.pet_early[int(k)] = int(early[k])
-	var lead: Dictionary = d.get("tamer_lead", {})
-	if not lead.is_empty():
-		spec.tamer_lead = {"uid": int(lead.get("uid", 0)), "pets": (lead.get("pets", []) as Array).map(func(u: Variant) -> int: return int(u))}
+	spec.role = RoleBattle.from_data(d)     # 478
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
-	spec.garden = _garden(d.get("garden", {}))
 	if d.get("magus") is bool:
 		spec.magus_mirror = true
 		spec.magus_short = d.magus
@@ -133,6 +127,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.trick_value = int(d.get("trick_value", 0))
 	for u in d.get("trick_uids", []):
 		spec.trick_uids.append(int(u))
+	for u in d.get("trick_rows", []):
+		spec.trick_rows.append(int(u))
 	spec.snatcher = bool(d.get("snatcher", false))
 	spec.snatch_plan = (d.get("snatch_plan", {}) as Dictionary).duplicate(true)
 	spec.beat = bool(d.get("beat", false))
@@ -168,6 +164,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		it.calls = int(row.get("calls", 0))     # P04-4（MOD-290）：老诊断包没有 = 不调用、不停手（不猜丢掉的关系）
 		it.stopped = bool(row.get("stopped", false))
 		it.push = (row.get("push", {}) as Dictionary).duplicate(true)
+		for u in row.get("above", []):
+			it.above.append(int(u))
 		spec.add(it)
 	spec.set_rules = _rules_at(d.get("set_rules", []), rules)
 	for u in d.get("fed_uids", []):
@@ -216,21 +214,4 @@ static func _rules_at(ids: Array, rules: Array[AbilityRule]) -> Array[AbilityRul
 		var k := int(i)
 		if k >= 0 and k < rules.size() and rules[k] != null:
 			out.append(rules[k])
-	return out
-
-
-## GARDENER-03：JSON 走一圈之后把武器 uid 变回整数
-static func _garden(d: Dictionary) -> Dictionary:
-	var out := {}
-	if d.has("thorn"):
-		out["thorn"] = int(d["thorn"])
-	for key in ["graft", "prune"]:
-		if d.has(key):
-			out[key] = {}
-			for uid in d[key]:
-				var v: Variant = d[key][uid]
-				if v is Array:
-					out[key][int(uid)] = (v as Array).duplicate(true)
-				else:
-					out[key][int(uid)] = int(v)
 	return out

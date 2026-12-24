@@ -961,7 +961,7 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 			if not out.tags.has(&"material"):
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
 		elif not out.is_bag and not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
-			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 包：%s 不是" % def.output)
+			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 箭 / 包：%s 不是" % def.output)
 	if def.output_count < 1:     # MAP04-D
 		report.error("output_count", "一次至少出 1 件")
 	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
@@ -1026,7 +1026,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物；GEAR-01：孢子香囊
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket", &"ammo"]     # ARROW-01：箭也打
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -1695,7 +1695,9 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 		# 比例条要写 percent；定值、边缘、留白要写 values 表（运行时直接读，缺了就是 0 或默认值，不报错）
 		if String(id) == String(ItemAffixes.PCT) and not d.has("percent"):
 			report.error(at, "%s.percent：比例条要写正整数百分点（现在缺）" % path)
-		if String(id) != String(ItemAffixes.PCT) and not d.has("values"):
+		if AffixKinds.ALL.has(StringName(String(id))):     # AFFIX-01：绿～金各一个数
+			_validate_affix_tiers(report, at, path, d)
+		elif String(id) != String(ItemAffixes.PCT) and not d.has("values"):
 			report.error(at, "%s.values：要写「主属性 → 非负整数」的表（现在缺）" % path)
 		if not (d.get("category", null) is String) or not (weights as Dictionary).has(String(d.get("category", ""))):
 			report.error(at, "%s.category：要是 category_weights 里的类别（现在 %s）" % [path, JSON.stringify(d.get("category", null))])
@@ -1734,6 +1736,28 @@ static func _validate_affix_shape(report: ImportReport, r: Dictionary) -> void:
 						report.error(at, "%s.sources：'%s' 不在 sources 白名单里" % [path, src])
 		if d.has("exclusive") and not (d["exclusive"] is bool):
 			report.error(at, "%s.exclusive：要 true / false（现在 %s）" % [path, JSON.stringify(d["exclusive"])])
+
+
+## AFFIX-01：`tiers`（主属性 → 绿～金四个非负整数）、`price`（同样四个）、`weight`（类内权重，正数）
+static func _validate_affix_tiers(report: ImportReport, at: String, path: String, d: Dictionary) -> void:
+	var tiers: Variant = d.get("tiers", null)
+	if not (tiers is Dictionary) or (tiers as Dictionary).is_empty():
+		report.error(at, "%s.tiers：要写「主属性 → 绿～金四个非负整数」（现在 %s）" % [path, JSON.stringify(tiers)])
+		return
+	for stat in tiers:
+		if not ItemAffixes.STATS.has(StringName(String(stat))):
+			report.error(at, "%s.tiers.%s：主属性不认识" % [path, stat])
+		_validate_four(report, at, "%s.tiers.%s" % [path, stat], tiers[stat])
+	if d.has("price"):
+		_validate_four(report, at, "%s.price" % path, d["price"])
+	var w: Variant = d.get("weight", 1)
+	if not (w is int or w is float) or float(w) <= 0.0:
+		report.error(at, "%s.weight：要正数（现在 %s）" % [path, JSON.stringify(w)])
+
+
+static func _validate_four(report: ImportReport, at: String, path: String, list: Variant) -> void:
+	if not (list is Array) or (list as Array).size() != ItemAffixes.RED - 1 or not (list as Array).all(_nonneg_int):
+		report.error(at, "%s：要绿～金四个非负整数（现在 %s）" % [path, JSON.stringify(list)])
 
 
 ## P05-1：品类推主属性表和来源白名单的形状（两样都可以不写：不写照 P04）
@@ -1776,7 +1800,7 @@ static func _validate_affix_sources(report: ImportReport, r: Dictionary) -> void
 
 
 ## P04：运行时认得的候选 id（[ItemAffixes]）
-const AFFIX_CANDIDATES: Array[String] = ["flat", "pct", "edge", "room"]
+const AFFIX_CANDIDATES: Array[String] = ["flat", "pct", "edge", "room", "grip", "abreast", "physic", "counter", "seam", "laden", "bulky", "thin"]
 
 
 ## JSON 的数都是浮点：整数值才算整数（1.5 不算，不截断）
@@ -2755,6 +2779,11 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(cat, "空的条件")
 			elif cond is HasItem and (cond as HasItem).item != &"" and not ctx.items.is_empty() and not ctx.items.has((cond as HasItem).item):
 				report.error(cat, "找不到道具 '%s'" % (cond as HasItem).item)
+			elif cond is CharacterIs:
+				if (cond as CharacterIs).character == &"" or (not ctx.characters.is_empty() and not ctx.characters.has((cond as CharacterIs).character)):
+					report.error(cat, "找不到角色 '%s'" % (cond as CharacterIs).character)
+				if not opt.hide_when_locked:
+					report.error(cat, "角色专属的选项要勾「条件不满足时隐藏」：换了人不该看见它")
 			elif cond is NodeTypeIs:
 				if (cond as NodeTypeIs).types.is_empty():
 					report.error(cat, "节点类型名单是空的：永远不满足")
@@ -3546,7 +3575,7 @@ static func _validate_item(def: ItemDef, report: ImportReport) -> void:
 
 	if def.adjacency != null:
 		var ap := def.adjacency
-		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0:
+		if not ap.grant_cells.is_empty() and ap.grant_mods.is_empty() and ap.grant_rules.is_empty() and ap.grant_push <= 0.0 and not ap.grant_link:
 			report.warn("adjacency.grant", "标了增益格却没有加成也没有附加规则，不会点亮任何东西")
 		if not ap.grant_rules.is_empty() and ap.grant_cells.is_empty():
 			report.warn("adjacency.grant_rules", "写了附加规则却没有增益格，挂不到任何邻居身上")

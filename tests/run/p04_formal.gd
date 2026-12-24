@@ -13,8 +13,9 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"prayer_pouch_2", &"prayer_pouch_3", &"prayer_pouch_4", &"twin_sack_2", &"twin_sack_3", &"twin_sack_4",
 	&"alchemy_pack_2", &"alchemy_pack_3", &"alchemy_pack_4", &"bottomless_sack_2", &"bottomless_sack_3", &"bottomless_sack_4",
 	&"journal_bag_2", &"journal_bag_3", &"journal_bag_4", &"rescue_pack_2", &"rescue_pack_3", &"rescue_pack_4",
-	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling",
+	&"pet_ember_pup", &"pet_tusk_piglet", &"pet_viper_hatchling", &"pet_vulture_chick", &"pet_ram_lamb", &"pet_swift_chick", &"pet_crab_hatchling", &"pet_echo_chick", &"pet_rope_ratling",
 	&"struck_timber", &"ram_horn", &"storm_core", &"lightning_rod", &"crab_pincer", &"crab_shell", &"spore_sac", &"collapse_pick",
+	&"ring_shield", &"wax_shield", &"spiked_board", &"spring_buckler", &"oilskin_umbrella",     # SHIELD-01
 	&"escapement", &"flywheel", &"ratchet_clasp", &"relief_valve",
 	&"drover_whip", &"casting_net", &"stone_flail", &"glazed_knife", &"return_dart", &"toll_pike",
 	&"mirror_pack", &"mirror_pack_fine", &"mirror_pack_master", &"rift_bag", &"rift_bag_long", &"rift_bag_master",
@@ -22,7 +23,9 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"escort_pouch", &"shuttle_case",
 	&"quilted_coat", &"bark_vest", &"bone_harness", &"glazed_scale", &"runecloth_robe", &"stone_mantle", &"wicker_shield", &"mirror_shield",
 	&"tuning_fork", &"lead_bob", &"blank_clasp", &"candle_stub", &"slow_sand", &"twin_knot", &"cracked_bell", &"counting_rods",
-	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4"]
+	&"fire_jar", &"lime_pouch", &"caltrops", &"acid_vial",
+	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4",
+	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows"]
 
 
 static func hold_later(items: ItemDatabase) -> void:
@@ -41,6 +44,7 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 		for id in LATER_EVENTS:
 			(by_type[type] as Dictionary).erase(id)
 	copy.chapter_events = by_type
+	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
 	return copy
 
 
@@ -70,6 +74,10 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	var flow: GameFlow = g.flow
 	hold_later(flow.items)
 	hold_later_enemies(flow.enemies)
+	for i in flow.chapters.size():     # SEARCH-01：同 [method route_chapter]，三种搜索点不进固定路线
+		var plain := flow.chapters[i].duplicate() as ChapterDef
+		plain.spot_share = 0.0
+		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()
 	return g

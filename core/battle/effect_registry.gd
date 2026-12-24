@@ -62,7 +62,13 @@ const COMBAT_EFFECTS := {
 	&"wear_damage": "res://core/battle/effects/wear_damage.gd",
 	&"delay_foe_weapon": "res://core/battle/effects/delay_foe_weapon.gd",
 	&"return_hit": "res://core/battle/effects/return_hit.gd",
+	# FLASK-01：扔出去的状态（免疫写无效）、打掉护甲
+	&"throw_status": "res://core/battle/effects/throw_status.gd",
+	&"strip_armor": "res://core/battle/effects/strip_armor.gd",
 	&"gain_armor": "res://core/battle/effects/gain_armor.gd",
+	# TAMER-03 小学舌鸫：记住伙伴那一下；照记住的打
+	&"learn_hit": "res://core/battle/effects/learn_hit.gd",
+	&"echo_peck": "res://core/battle/effects/echo_peck.gd",
 	&"apply_status": "res://core/battle/effects/apply_status.gd",
 	&"remove_status": "res://core/battle/effects/remove_status.gd",
 	# 130：把目标身上一种状态的层数换成另一种
@@ -79,6 +85,7 @@ const COMBAT_EFFECTS := {
 	&"convert_damage_type": "res://core/battle/effects/convert_damage_type.gd",
 	# 175：法杖按轮读取这一下的晶石，打出它的元素
 	&"fire_loaded": "res://core/battle/effects/fire_loaded.gd",
+	&"arrow_trick": "res://core/battle/effects/arrow_trick.gd",     # ARROW-01
 	# 175 补充四：给目标身上的状态加保底层数（凝毒 / 冻疮）
 	&"guard_status": "res://core/battle/effects/guard_status.gd",
 	# TRINKET-01：对手的武器各停几秒
@@ -88,6 +95,8 @@ const COMBAT_EFFECTS := {
 	# GEAR-01：这面盾自己的格挡加几点
 	&"heal_missing": "res://core/battle/effects/heal_missing.gd",     # GARDENER-02
 	&"raise_own_block": "res://core/battle/effects/raise_own_block.gd",
+	&"wear_own_block": "res://core/battle/effects/wear_own_block.gd",     # SHIELD-01
+	&"push_neighbors": "res://core/battle/effects/push_neighbors.gd",
 }
 
 const TABLES := {

@@ -4,6 +4,7 @@
   "display_names": {
     "en": "Tangled Wood"
   },
+  "local_hunter": "snare_setter",
   "map_source": {
     "generator_id": "glade",
     "generator_config": {
@@ -155,6 +156,7 @@
   "carry_rule": "standard",
   "encumbrance_rules": "standard",
   "node_rules": "standard",
+  "spot_share": 0.2,
   "chapter_events": {
     "event": {
       "event_wood_post": 1,

@@ -23,6 +23,8 @@ var item_base: Dictionary = {}
 
 ## uid -> 与它连结的物品 uid 列表（增益／受益格）。[OnItemFired] 的 LINKED 来源查它。
 var item_links: Dictionary = {}
+## FLASK-01：瓶罐 uid → 上方挨着的 uid（[member CompiledItem.above]）
+var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}
 ## 175：uid → 这把法杖顺时针装着的晶石（[member CompiledItem.loaded]），[FireLoaded] 按轮次取
@@ -34,45 +36,15 @@ var item_calls: Dictionary = {}
 ## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
 var item_push: Dictionary = {}
 var hurries := false
-var star_discount := {}
-var stream_heal := 0
 ## 独立伤害增幅器（[member CombatantSpec.amps]，场上还可以再加）；「只用一次」用掉的：[编号, uid] → true
 var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
 ## 角色专属的战斗部分这一场的一份（[member CombatantSpec.role]）；没有 = null
 var role: RoleBattle = null
-var launcher: Dictionary = {}
-## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
-var exhibit: Dictionary = {}
-var exhibit_state: Dictionary = {}
-## GARDENER-03：园丁的嫁接、荆棘、疏枝与这一场的计数（[code]core/battle/garden_battle.gd[/code]）
-var garden: Dictionary = {}
-var garden_state: Dictionary = {}
+## 被当弹药打出去的实物 uid，按打出的先后
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
 var first_cost_pct := 0
-var glimmer_pct := 0
-var hold_rank := 0
-var marcus_team := {}
-## MARCUS-02【守住阵线】：开着没有、这一场储下的反攻（定点）
-var line_on := false
-var line_store := 0
-var marcus_opening_directions := {}
-var orion := false
-var libra := false
-var gear_material_state: Dictionary = {}
-var gear_cards := {}
-var gear_used := {}
-var gear_pending := {}  # 从动件 UID → 原驱动快照，不持有战场引用
-var gear_drives: Dictionary = {}
-var gear_period: Dictionary = {}
-var gear_bonus: Dictionary = {}
-var gear_preload := false
-var gear_discount := 0
-## TAMER-02【训哨】：宠物 uid → 首次出手提前多少（定点秒；最早为开战时）
-var pet_early: Dictionary = {}
-## TAMER-02【头狼】：{"uid": 头狼, "pets": [其余宠物 uid]}；空 = 没有
-var tamer_lead: Dictionary = {}
 var breakers: Dictionary = {}     # UNIQUE-01（[member CombatantSpec.breakers]）
 var shuttle: Dictionary = {}     # BAG-PACK-03（[member CombatantSpec.shuttle]）
 ## P04-4：停掉自主的件（被调用物）uid → true（[method BattleContext.schedule_rule] 不排它的自发型规则）
@@ -81,6 +53,10 @@ var stopped_uids: Dictionary = {}
 var loaded_holders: Dictionary = {}
 ## 279：uid → 这件攒着的「下一下 +N」（定点，[PrimeNextHit] 写、[DealDamage] 出手时取走；不叠，取较大的）
 var item_primed: Dictionary = {}
+## ARROW-01：这一方的武器上次被钩绳箭推迟的时刻（uid → 定点）
+var hooked_at: Dictionary = {}
+## ARROW-01：这一场已经掷过「收回来」的箭（uid → true）
+var arrow_rolled: Dictionary = {}
 
 ## 标准轴（4.3，103 4e）：axis → [内容层, 系统层]，带符号；结算在 [method _rebuild] 末尾
 var axes: Dictionary = {}
@@ -115,6 +91,8 @@ var thunder: ThunderFall = null
 var held: Dictionary = {}
 ## HUNTER-02：自带的一手本事（没有 = null）
 var trick: FoeTrick = null
+## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
+var slowed: Dictionary = {}
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
@@ -159,30 +137,9 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.side = p_side
 	rt.base = spec.baseline.clone() if spec.baseline != null else StatSet.new()
 	rt.resources = ResourcePool.new()
-	rt.star_discount = spec.star_discount
-	rt.stream_heal = spec.stream_heal
 	rt.amps = spec.amps.duplicate()
-	rt.amps.append_array(preload("res://core/battle/exhibit_battle.gd").amps(spec.exhibit))     # COLLECTOR-08 狩猎旗
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
-	rt.launcher = spec.launcher.duplicate(true)
-	rt.exhibit = spec.exhibit.duplicate(true)
-	rt.garden = spec.garden.duplicate(true)
 	rt.first_cost_pct = spec.first_cost_pct
-	rt.glimmer_pct = spec.glimmer_pct
-	rt.hold_rank = spec.hold_rank
-	rt.marcus_team = spec.marcus_team.duplicate(true)
-	rt.line_on = spec.marcus_line     # MARCUS-02
-	rt.marcus_opening_directions = spec.marcus_opening_directions.duplicate()
-	rt.orion = spec.orion
-	rt.libra = spec.libra
-	rt.gear_cards = spec.gear_cards
-	rt.gear_drives = spec.gear_drives
-	rt.gear_period = spec.gear_period
-	rt.gear_bonus = spec.gear_bonus
-	rt.gear_preload = spec.gear_preload
-	rt.gear_discount = spec.gear_discount
-	rt.pet_early = spec.pet_early.duplicate()
-	rt.tamer_lead = spec.tamer_lead.duplicate(true)
 	rt.breakers = spec.breakers.duplicate(true)
 	rt.shuttle = spec.shuttle.duplicate()
 
@@ -195,6 +152,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.item_base[it.source_uid] = it.stats
 		if not it.linked_uids.is_empty():
 			rt.item_links[it.source_uid] = it.linked_uids
+		if not it.above.is_empty():
+			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
 		if not it.loaded.is_empty():
@@ -298,7 +257,6 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 
 	rt._rebuild()
 	rt._apply_guardian_reserve_opening()
-	rt.amps.append_array(preload("res://core/battle/guide_battle.gd").amps(rt.base))
 	if spec.role != null:
 		rt.role = spec.role.fresh()
 		rt.role.started(rt)
@@ -365,6 +323,9 @@ func _rebuild() -> void:
 				if buff.def.weapons_only and not SkillMomentum.is_weapon(self, uid):
 					continue     # TRINKET-01
 				(mod as StatModifier).apply_to(_merged_items[uid], buff.stacks)
+	for uid: int in slowed:
+		if _merged_items.has(uid):
+			StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, -float(slowed[uid])).apply_to(_merged_items[uid])
 	if not block_layers.is_empty():     # 153：生效的那层（最高），轴的修正在 _apply_axes 里加上去
 		_merged.ensure(BattleStats.BLOCK).base = block_effective_layer()
 	_apply_axes()
@@ -875,12 +836,11 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 	if role != null:
 		amount = role.healing(self, amount)
 	var actual := resources.change(BattleStats.RES_HP, amount, reason) if amount > 0 else 0
-	if actual > 0 and stream_heal > 0:
-		var extra := stream_heal
-		stream_heal = 0
-		actual += resources.change(BattleStats.RES_HP, extra, reason)
-	if ctx != null and actual > 0 and not exhibit.is_empty():
-		preload("res://core/battle/exhibit_battle.gd").on_heal(ctx, self, actual)     # COLLECTOR-02 提神袋
+	var more := role.heal_more(self) if actual > 0 and role != null else 0     # 478
+	if more > 0:
+		actual += resources.change(BattleStats.RES_HP, more, reason)
+	if ctx != null and actual > 0 and role != null:
+		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
 		for b in buffs:
@@ -1025,6 +985,10 @@ func _on_resource_changed(key: StringName, delta: int, reason: StringName) -> vo
 		"key": String(key), "delta": delta, "reason": String(reason),
 		"current": resources.current(key), "max": resources.maximum(key),
 	})
+	if key == BattleStats.RES_HP and delta > 0 and (reason == BattleEvent.REASON_HEAL or reason == BattleEvent.REASON_REGEN):
+		var foe := ctx.opponent_of(self)
+		if foe != null and foe.trick != null:
+			foe.trick.foe_healed(ctx, delta, reason == BattleEvent.REASON_HEAL)     # ELITE-04 掏鸟窝的
 	# 103（衰竭）：生命上限掉到把当前血压成 0 也是倒下。走 mark_dead，所以蛮神的不死照常进坚持期
 	if key == BattleStats.RES_HP and reason == BattleEvent.REASON_MAX_CHANGED:
 		settle_death(ctx)

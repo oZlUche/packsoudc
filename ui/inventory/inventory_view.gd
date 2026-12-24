@@ -166,7 +166,20 @@ var snare_uid := -1:
 		if snare_uid != v:
 			snare_uid = v
 			queue_redraw()
+## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
+var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
+## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
+var foe_zone: StringName = &"":
+	set(v):
+		if foe_zone != v:
+			foe_zone = v
+			queue_redraw()
+var foe_low := BoardSlide.FLAT:
+	set(v):
+		if foe_low != v:
+			foe_low = v
+			queue_redraw()
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -622,11 +635,19 @@ func set_held(def: ItemDef, rot: int) -> void:
 	queue_redraw()
 
 
+const WEAPON_ONLY: Array[StringName] = [&"weapon"]
+
+
 ## 193 §4：一件道具在 [param rot] 朝向下的格位标记（相对它的锚点，和 [method ItemInstance.absolute_cells] 同一套旋转）：
 ## `[[格, 种类, 过滤, 全要过滤]]`，种类 grant / receive / load。拖拽层在棋盘外也按它画
 static func marker_offsets(def: ItemDef, rot: int) -> Array:
 	var out := []
-	if def == null or def.adjacency == null or def.shape == null:
+	if def == null or def.shape == null:
+		return out
+	if FlaskToss.follows(def):     # FLASK-01：头顶那格，不跟着转
+		for o in FlaskToss.cells_over(def, rot):
+			out.append([o, "receive", WEAPON_ONLY, [] as Array[StringName]])
+	if def.adjacency == null:
 		return out
 	var p := def.adjacency
 	if p.has_grant():
@@ -912,6 +933,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	_draw_straps()
 	_draw_garden()
 	_draw_fungus()
 
@@ -955,6 +977,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if foe_zone != &"" and inventory != null:
+		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
@@ -983,6 +1007,31 @@ func _bag_mark_at(p: Vector2) -> int:
 		if bag_mark_rect(int(uid)).has_point(p):
 			return int(uid)
 	return GridInventory.EMPTY_UID
+
+
+## STRAP-01：系着穿带的那件，在两只包相接的地方横一道皮带，扣子在主包那一侧
+func _draw_straps() -> void:
+	for raw in inventory.items():
+		var it := raw as ItemInstance
+		if not it.state.has(BagStrap.KEY):
+			continue
+		var home := BagStrap.home_of(inventory, it)
+		if home == GridInventory.EMPTY_UID:
+			continue
+		for s: Array in BagStrap.seams(inventory, it, home):
+			var a := cell_origin_px(s[0]) + Vector2.ONE * cell_px * 0.5
+			var b := cell_origin_px(s[1]) + Vector2.ONE * cell_px * 0.5
+			var dir := (b - a).normalized()
+			var side := dir.orthogonal()
+			var mid := (a + b) * 0.5
+			var reach := dir * cell_px * 0.34
+			draw_line(mid - reach, mid + reach, Color("2a1a10"), cell_px * 0.24, true)
+			draw_line(mid - reach * 0.94, mid + reach * 0.94, Color("8a5a34"), cell_px * 0.17, true)
+			draw_circle(mid + reach * 0.7, cell_px * 0.035, Color("e8c67a"), true, -1, true)
+			var k := mid - reach * 0.45
+			var w := side * cell_px * 0.13
+			var h := dir * cell_px * 0.09
+			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
 
 
 func _draw_bag_marks() -> void:
@@ -1023,7 +1072,7 @@ func _draw_pickup_fuse() -> void:
 ## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
 	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
-	_draw_fate(snare_uid, SNARE_COLOR, "snare.mark")
+	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
 
 
 func _draw_fate(uid: int, color: Color, key: String) -> void:
@@ -1282,6 +1331,7 @@ func _draw_adjacency() -> void:
 		var item := inst as ItemInstance
 		if focused == null or (item != focused and (not mirrors_focus or item.uid != focused.uid)) or item.def == null:
 			continue
+		_collect_overhead(marks, item)
 		var profile := GrowthProfile.adjacency_of(item)     # 256：军功牌的增益圈跟着阶走
 		if profile == null or inventory.acts_as_bag(item.def):
 			continue
@@ -1336,9 +1386,12 @@ func link_marks() -> Dictionary:
 		if item.def == null or inventory.acts_as_bag(item.def):
 			continue
 		var profile := GrowthProfile.adjacency_of(item)
-		if profile == null:
-			continue
 		var all := {}
+		_collect_overhead(all, item)
+		if profile == null and all.is_empty():
+			continue
+		if profile == null:
+			profile = AdjacencyProfile.new()
 		if profile.has_grant():
 			_collect_markers(all, item, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, "grant")
 		if profile.has_receive():
@@ -1405,6 +1458,16 @@ func _collect_markers(
 		if kind == "grant" and lit and not GrowthProfile.adjacency_of(item).grant_met(inventory, _grant_lit(item)):
 			lit = false     # TRINKET-01：两头没凑成一对，两格都不亮
 		marks[cell].append([kind, lit])
+
+
+## FLASK-01：瓶罐头顶那格
+func _collect_overhead(marks: Dictionary, item: ItemInstance) -> void:
+	if not FlaskToss.follows(item.def):
+		return
+	for o in FlaskToss.cells_over(item.def, item.rotation):
+		var cell := item.origin + o
+		if inventory.in_bounds(cell):
+			(marks.get_or_add(cell, []) as Array).append(["receive", _marker_lit(item, cell, WEAPON_ONLY)])
 
 
 func _grant_lit(item: ItemInstance) -> Array[int]:

@@ -1,0 +1,11 @@
+{
+  "id": "smith_ring_shield",
+  "output": "ring_shield",
+  "inputs": {
+    "silver_ingot": 2,
+    "steel_ingot": 3
+  },
+  "funds": 300,
+  "group": "shield",
+  "level": 3
+}

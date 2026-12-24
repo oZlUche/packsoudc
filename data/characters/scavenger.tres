@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("2_xoyp3")
 id = &"scavenger"
+order = 3
 display_name = "拾荒者"
 display_names = {
 "en": "Scavenger"

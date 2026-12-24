@@ -23,9 +23,12 @@
     "smith_antler_guard": "新地图材料专属（GEAR-02）",
     "smith_frost_wand": "新地图材料专属（GEAR-02）",
     "smith_ember_box": "新地图材料专属（GEAR-02）", "smith_pruning_knife": "章节特产材料（缠根林海的根结）",
+    "smith_signal_smoke": "一趟一次的用品（EXTRACT-01）",
     "smith_belaying_pin": "章节特产材料（搁浅船骸的船钉、油缆）",
     "smith_cargo_net": "章节特产材料（搁浅船骸的油缆）",
-    "smith_signal_smoke": "一趟一次的用品（EXTRACT-01）"},
+    "smith_ring_shield": "只在铁匠铺打（SHIELD-01）", "smith_wax_shield": "只在铁匠铺打（SHIELD-01）", "smith_spiked_board": "只在铁匠铺打（SHIELD-01）", "smith_spring_buckler": "只在铁匠铺打（SHIELD-01）", "smith_oilskin_umbrella": "只在铁匠铺打（SHIELD-01）", "smith_pruning_knife": "章节特产材料（缠根林海的根结）",
+    "smith_fire_jar": "配件不带词条（瓶罐）", "smith_lime_pouch": "配件不带词条（瓶罐）", "smith_caltrops": "配件不带词条（瓶罐）", "smith_acid_vial": "配件不带词条（瓶罐）",
+    "smith_whistling_arrows": "箭不带词条", "smith_hook_arrows": "箭不带词条", "smith_gravel_arrows": "箭不带词条", "smith_threaded_arrows": "箭不带词条"},
   "real_only": {"smith_mage_staff": [{"slot": "gem"}], "smith_magus_staff": [{"slot": "gem"}], "smith_mithril_sword": [{"slot": "gem"}], "smith_grand_magus_staff": [{"slot": "gem"}]},
   "tiers": {
     "0": {"on": true, "gate": "none", "recipes": ["smith_shortsword"]},

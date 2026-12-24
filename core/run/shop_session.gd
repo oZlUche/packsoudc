@@ -116,6 +116,8 @@ var picker: Callable = Callable()
 var smoke_slot := false
 ## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
 var market: MerchantMarket = null
+## 这次成交另外发生的事（角色牌写的），接在成交那句话后面
+var notes: Array[String] = []
 
 ## 319：你卖给商人的东西带这个记号（跟着道具进存档）；刷新只换没有记号的货，你买回来就摘掉
 const SOLD_IN_KEY := "sold_in"
@@ -500,6 +502,7 @@ func deal() -> bool:
 	his_coins = 0
 	_commit_owned()
 	_persist()
+	notes.clear()
 	dealt.emit(got, gave, paid, change)
 	table_changed.emit()
 	return true
@@ -698,6 +701,24 @@ func _swap_goods(seed_key: String, price: int) -> bool:
 	return true
 
 
+## JOINT-04 回程配货：订的那件送到了，摆上货架、挂 [param price]。摆不下就从最小的普通货起撤几件；刷新换货不换掉它
+func bring_in(inst: ItemInstance, price: int) -> bool:
+	inst.set_basis(ItemValue.of_instance(inst))
+	inst.state[SOLD_IN_KEY] = true
+	var goods: Array = board.items().filter(func(i: ItemInstance) -> bool: return not i.def.is_bag and not i.def.is_bullion() and not i.state.has(SOLD_IN_KEY))
+	goods.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		return a.def.cell_count() < b.def.cell_count() or (a.def.cell_count() == b.def.cell_count() and a.uid < b.uid))
+	var ok := board.try_add(inst)
+	while not ok and not goods.is_empty():
+		board.remove((goods.pop_front() as ItemInstance).uid)
+		ok = board.try_add(inst)
+	if ok:
+		resale[inst.uid] = price
+	_commit_owned()
+	_persist()
+	return ok
+
+
 ## COLLECTOR-03：随行商人跟着换了一张图 —— 免费换一批普通货，钱袋、你卖给他的、刷新记录都不动
 func restock_free(seed_key: String) -> bool:
 	if not table_empty() or my_coins > 0 or his_coins > 0:
@@ -708,6 +729,30 @@ func restock_free(seed_key: String) -> bool:
 	_persist()
 	table_changed.emit()
 	return true
+
+
+## 另外摆出 [param n] 件稀有度不低于 [param min_rarity] 的货，不和架上的重样；摆不下的那种换一种。桌上要空着。返回摆上几件
+func add_goods(n: int, min_rarity: int, seed_key: String) -> int:
+	if n <= 0 or rules == null or items == null or not table_empty():
+		return 0
+	var shelf := board.items().map(func(i: ItemInstance) -> StringName: return i.def.id)
+	var ids := candidates(rules, items).filter(func(id: StringName) -> bool: return items.get_def(id).rarity >= min_rarity and not shelf.has(id))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(seed_key)
+	var placed := 0
+	while placed < n and not ids.is_empty():
+		var weights: Array[float] = []
+		for id in ids:
+			weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth))
+		var id: StringName = ids.pop_at(_weighted(rng, weights))
+		var inst := ItemInstance.create(items.get_def(id), 0)
+		inst.set_basis(ItemValue.of_instance(inst))     # 319：花钱买的，带出去不算战利分
+		if board.try_add(inst):
+			placed += 1
+	if placed > 0:
+		_commit_owned()
+		_persist()
+	return placed
 #endregion
 
 

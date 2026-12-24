@@ -4,6 +4,7 @@
   "display_names": {
     "en": "Stranded Hulk"
   },
+  "local_hunter": "wreck_salvor",
   "map_source": {
     "generator_id": "deck",
     "generator_config": {
@@ -130,5 +131,6 @@
     "low_find": "tarred_rope",
     "low_find_chance": 0.5
   },
+  "spot_share": 0.2,
   "step_limit": 34
 }

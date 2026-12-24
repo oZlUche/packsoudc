@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_b0gkn"]
+
+[resource]
+script = ExtResource("1_b0gkn")
+id = &"smith_caltrops"
+output = &"caltrops"
+inputs = {
+"iron_ore": 1,
+"nail_keg": 1
+}
+funds = 20
+group = "trinket"

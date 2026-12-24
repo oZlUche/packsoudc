@@ -16,10 +16,16 @@ func apply(ctx: EventContext) -> void:
 	if rarity_floor >= 0:
 		for i in maxi(0, count):
 			floors.append(rarity_floor)
-	var got := SearchSession.draw_items(ctx.rules.search, ctx.items, ctx.depth, ctx.node.danger if ctx.node != null else 0, ctx.rng, rarity_cap,
-		floors, ctx.node.produce if ctx.node != null else {})     # 267 B
-	if rarity_floor >= 0:
-		got = got.filter(func(id: StringName) -> bool: return ctx.items.get_def(id).rarity >= rarity_floor)
+	var got: Array[StringName] = []
+	# 一次搜索抽几件是随机的，不够 count 就接着抽
+	for tries in 1 + maxi(0, count):
+		if got.size() >= count and tries > 0:
+			break
+		var more := SearchSession.draw_items(ctx.rules.search, ctx.items, ctx.depth, ctx.node.danger if ctx.node != null else 0, ctx.rng, rarity_cap,
+			floors, ctx.node.produce if ctx.node != null else {})     # 267 B
+		if rarity_floor >= 0:
+			more = more.filter(func(id: StringName) -> bool: return ctx.items.get_def(id).rarity >= rarity_floor)
+		got.append_array(more)
 	for i in mini(maxi(0, count), got.size()):
 		ctx.items_given.append(got[i])
 

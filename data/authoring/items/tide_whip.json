@@ -1,0 +1,52 @@
+{
+  "id": "tide_whip",
+  "display_name": "水鞭",
+  "display_names": {
+    "en": "Water Whip"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 2,
+  "tags": [
+    "weapon",
+    "melee",
+    "magic",
+    "ice",
+    "one_hand",
+    "no_random_source"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "damage": 20
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown"
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage",
+            "damage_type": "ice"
+          }
+        ]
+      }
+    ]
+  }
+}

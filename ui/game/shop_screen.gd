@@ -418,15 +418,16 @@ func collect_order() -> String:
 	return said
 
 
-#region JOINT-05 晶货鉴样
+#region JOINT-04、JOINT-05 店里用的联合服务
 var _joint_key: Button = null
 var _joint_panel: JointPanel = null
+var _joint_gift: Control = null
 
 
-## 这一趟带的是晶货鉴样、还没用过时在；随行商人那儿没有
+## 这一趟带的是晶货鉴样、种苗集市或回程配货，还能用时在；随行商人那儿没有
 func _add_joint_key(row: Control) -> void:
 	var mod := JointModule.of(flow.run) if flow != null and flow.run != null else null
-	if mod == null or not mod.alive() or mod.service != JointServices.ASSAY or _session == null or _session.private:
+	if mod == null or not mod.alive() or not mod.service in [JointServices.ASSAY, JointServices.SEEDS, JointServices.ORDER] or _session == null or _session.private:
 		return
 	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
 	_joint_key.name = "JointKey"
@@ -442,7 +443,7 @@ func _sync_joint() -> void:
 		return
 	_close_joint()     # 桌上、背包动过了，报价可能变了
 	var mod := JointModule.of(flow.run)
-	var why := mod.why_not()
+	var why := "" if mod.can_lock() else mod.why_not()
 	_joint_key.visible = mod.alive()
 	_joint_key.disabled = why != ""
 	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
@@ -454,10 +455,11 @@ func use_joint() -> void:
 		_close_joint()
 		return
 	var mod := JointModule.of(flow.run)
-	if mod.why_not() != "":
+	if not mod.can_lock() and mod.why_not() != "":
 		return
 	_joint_panel = JointPanel.new(mod)
 	_joint_panel.done.connect(_joint_done)
+	_joint_panel.traded.connect(_joint_traded)
 	add_child(_joint_panel)
 	_joint_panel.resized.connect(_place_joint)
 	_place_joint()
@@ -484,10 +486,16 @@ func _close_joint() -> void:
 
 func _joint_done(said: String) -> void:
 	_close_joint()
+	_sync_joint()
 	if said != "":
-		_sync_joint()
 		say(said)
-		flow.save()
+	flow.save()
+
+
+func _joint_traded(inst: ItemInstance) -> void:
+	_joint_gift = _gift_page([inst], func():
+		_joint_gift.queue_free()
+		_joint_gift = null)
 #endregion
 
 
@@ -936,7 +944,7 @@ func _on_dealt(got: Array, gave: Array, _paid: int, _change: int) -> void:
 		names.append(Names.of((inst as ItemInstance).def))
 	var line := UiText.t("shop.dealt") % "、".join(names) if not names.is_empty() else UiText.t("shop.dealt_plain")
 	var hint := _first_sale_hint() if not gave.is_empty() else ""
-	say(line + ("　" + hint if hint != "" else ""))
+	say("　".join(([line, hint] + _session.notes).filter(func(s: String) -> bool: return s != "")))
 	_rebuild_belt()
 
 
@@ -1154,10 +1162,9 @@ func _show_stall() -> void:
 	buy.name = "BuyStall"
 	_stall_row.add_child(buy)
 	var info := "单价 %d · 放入前需 %d 格 · 重 %d" % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
-	const Roles := preload("res://core/run/role_rules.gd")
-	if Roles.SALVAGE.has(goods.id):
+	if ScavengerRun.SALVAGE.has(goods.id):
 		var parts: Array[String] = []
-		for id in Roles.SALVAGE[goods.id]:
+		for id in ScavengerRun.SALVAGE[goods.id]:
 			var owned := 0
 			for it: ItemInstance in flow.run.board.items():
 				if it.def.id == id:

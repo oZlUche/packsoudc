@@ -26,7 +26,10 @@ static func effects(mods: Array, rules: Array, p_sep: String = "") -> String:
 		if m != null:
 			parts.append(Glossary.mod_text(m as StatModifier, true))
 	for r in rules:
-		if r != null:
+		var trick := ArrowTrick.of_rule(r as AbilityRule)
+		if trick != null:
+			parts.append(Glossary.cap(trick.describe()))     # ARROW-01：整句自己写，不加「附加：」
+		elif r != null:
 			parts.append(UiText.t("tip.adj_added") % rule_phrase(r as AbilityRule))
 	return (p_sep if p_sep != "" else UiText.t("tip.list_sep")).join(parts)
 
@@ -45,7 +48,7 @@ static func rule_phrase(rule: AbilityRule) -> String:
 
 ## 增益句：「武器增伤 15%」；没有增益返回空
 static func grant(adj: AdjacencyProfile) -> String:
-	if adj == null or not adj.has_grant():
+	if adj == null or not adj.has_grant() or (adj.grant_link and adj.grant_mods.is_empty() and adj.grant_rules.is_empty()):     # SHIELD-01：本件自己的规则里已经写了
 		return ""
 	if adj.grant_need != "":     # TRINKET-01
 		return UiText.t("tip.need_" + adj.grant_need) % effects(adj.grant_mods, adj.grant_rules)

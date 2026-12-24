@@ -41,13 +41,13 @@ static func _fight(level: int, cogs: int, stamina := 20, active := true, branch 
 	var me := ctx.sides[0] as CombatantRuntime
 	var foe := ctx.sides[1] as CombatantRuntime
 	var spec := CombatantSpec.new()
-	spec.gear_cards = {"train": int(active), "shift": 1, "cogs": cogs, "amplify": level}
+	MechanistBattle.of(spec).cards = {"train": int(active), "shift": 1, "cogs": cogs, "amplify": level}
 	if not branch.is_empty():
-		spec.gear_cards[branch] = 1
+		MechanistBattle.of(spec).cards[branch] = 1
 	Train.prepare(row.board, [row.uids[0], row.uids[1]] as Array[int], spec)
-	me.gear_cards = spec.gear_cards
-	me.gear_discount = 24
-	me.gear_drives[row.uids[0]] = [row.uids[1]]
+	MechanistBattle.of(me).cards = MechanistBattle.of(spec).cards
+	MechanistBattle.of(me).discount = 24
+	MechanistBattle.of(me).drives[row.uids[0]] = [row.uids[1]]
 	A._put(ctx, BattleStats.RES_STAMINA, stamina)
 	var hp := foe.resources.current(BattleStats.RES_HP)
 	A._run(ctx, 2.1)

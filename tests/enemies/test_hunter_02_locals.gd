@@ -6,7 +6,8 @@ const Formal := preload("res://tests/run/p04_formal.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
 const Hunt := preload("res://tests/run/test_ridge_hunter_01.gd")
-const LOCALS := {&"thunder_ridge": &"rope_cutter", &"clockwork_hourglass": &"spring_tender", &"sunken_mine": &"body_hauler", &"frozen_ford": &"sled_hound"}
+const LOCALS := {&"thunder_ridge": &"rope_cutter", &"clockwork_hourglass": &"spring_tender", &"sunken_mine": &"body_hauler", &"frozen_ford": &"sled_hound",
+	&"tangled_wood": &"snare_setter", &"stranded_hulk": &"wreck_salvor"}     # 后两名：HUNTER-03
 const SEEDS := 200
 const FIGHTS := 60
 

@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("2_ljnf6")
 id = &"tamer"
+order = 7
 display_name = "驯兽师"
 display_names = {
 "en": "Beast Tamer"

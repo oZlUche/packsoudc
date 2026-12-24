@@ -48,7 +48,6 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.eq(r.character_id, id, "出征角色")
 	var lv := LevelModule.of(r)
 
-	const Rules := preload("res://core/run/role_rules.gd")
 	const Guard := preload("res://tests/ui/test_q115_guardian_rack.gd")
 	const Pick := preload("res://tests/ui/test_roles_80.gd")
 	const AVOID := &"card_astrologer_avoid"
@@ -68,8 +67,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	Guard._finish_map(game)
 	var m: Variant = game.base()
 	var target := -1
-	for n in Rules.targets(r):
-		if Rules.star_pool(r, r.map.get_node(n)).size() >= 4:
+	for n in AstrologerChart.targets(r):
+		if AstrologerChart.star_pool(r, r.map.get_node(n)).size() >= 4:
 			target = n
 			break
 	t.check(target >= 0, "地图有后备候选")
@@ -77,15 +76,15 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		return
 	# 只留一个合法类型，扩大覆盖到不持观星时的单项情况。
 	var original_weights := r.events.rules.random_weights
-	var solo := String(Rules.star_pool(r, r.map.get_node(target))[0])
+	var solo := String(AstrologerChart.star_pool(r, r.map.get_node(target))[0])
 	r.events.rules.random_weights = {solo: 1.0}
-	t.eq(Rules.options(r, r.map.get_node(target)).size(), 1, "只有一张合法候选")
+	t.eq(AstrologerChart.options(r, r.map.get_node(target)).size(), 1, "只有一张合法候选")
 	m._role_menu()
 	t.check(m._view.star_forecast.is_empty(), "单项三解仍须确认后揭晓")
 	m.cancel_extract()
 	r.events.rules.random_weights = original_weights
-	var charges := Rules.stars(r)
-	var pool := Rules.star_pool(r, r.map.get_node(target))
+	var charges := AstrologerChart.stars(r)
+	var pool := AstrologerChart.star_pool(r, r.map.get_node(target))
 	var prefix := "地点 %d　" % target
 	m._role_menu()
 	if not m.confirm_open():
@@ -102,11 +101,11 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	m.cancel_extract()
 	t.check(m._view.star_forecast.is_empty(), "退出预览清除图标")
 	lv.taken.erase("card_astrologer_oracle")
-	t.eq(Rules.stars(r), charges, "取消不收费")
+	t.eq(AstrologerChart.stars(r), charges, "取消不收费")
 	m._role_menu()
 	if not preload("res://tests/ui/test_roles_74.gd")._click(t, m._confirm, prefix):
 		return
-	if not r.map.layout_meta.has(Rules.REVEALED):
+	if not r.map.layout_meta.has(AstrologerChart.REVEALED):
 		t.check(false, "确认后锁定")
 		return
 	var row: Dictionary = r.map.layout_meta.triad_revealed.row
@@ -119,7 +118,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var after: Array = r.map.layout_meta.triad_revealed.row.cards.duplicate()
 	t.eq(String(after[0]), String(pool[3]), "不重复刷新")
 	t.eq(after.slice(1), row.cards.slice(1), "保留另两项")
-	t.eq(Rules.stars(r), charges, "刷新不消耗改星")
+	t.eq(AstrologerChart.stars(r), charges, "刷新不消耗改星")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "待选续玩")
 		return
@@ -134,8 +133,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.check(not _press(m, "roll", 0), "次数耗尽")
 	t.check(_press(m, "pick", 0), "点卡提交")
 	t.eq(NodeEvents.effective_type(r.map.get_node(target)), pool[-1], "选中最后一种")
-	t.eq(Rules.stars(r), charges - 1, "只扣一次")
-	t.check(not r.map.layout_meta.has(Rules.REVEALED), "提交清待选")
+	t.eq(AstrologerChart.stars(r), charges - 1, "只扣一次")
+	t.check(not r.map.layout_meta.has(AstrologerChart.REVEALED), "提交清待选")
 	Roles._extract(t, game, f)
 
 

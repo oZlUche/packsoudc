@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_f86un"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_l3rs0"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7sq3c"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_dggrn"]
+
+[resource]
+script = ExtResource("4_dggrn")
+id = &"card_gambler_change"
+display_name = "口袋里的零钱"
+display_names = {
+"en": "Pocket Change"
+}
+tags = Array[StringName]([&"card_gambler_change"])

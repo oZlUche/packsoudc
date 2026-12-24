@@ -384,6 +384,7 @@ coaches = {
 "map": "free_mode_map"
 }
 departure_event = &"briefing_legion"
+spot_share = 0.2
 step_limit = 36
 build_sample = true
 chest_skin = &"imperial_camp"
