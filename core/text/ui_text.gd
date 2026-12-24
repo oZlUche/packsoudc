@@ -5098,6 +5098,9 @@ const TEXT := {
 	"settings.reveal_names": {"zh": "名字全显", "en": "Show all names"},
 	"settings.reveal_names_state": {"zh": "名字全显：%s", "en": "Show all names: %s"},
 	"settings.reveal_names_desc": {"zh": "百科里图鉴没点亮的道具名本来遮成「？」（配方行、相关道具、反应表都遮）。勾上之后一律显示真名 —— 剧透，自己把握。", "en": "Items you haven't discovered yet show as \"?\" in the encyclopedia (recipe lines, related items, reaction table). Turn this on to always show the real names - spoilers, your call."},
+	"settings.seen_slow_state": {"zh": "见过的也慢慢来：%s", "en": "Take it slow every time: %s"},     # SEEN-01
+	"settings.seen_slow_desc": {"zh": "关着时，见过两次的事件不再翻页，见过三次的箱子开得快。", "en": "When off, events you've seen twice skip the page turn, and chests open faster after the third."},
+	"event.last_time": {"zh": "上回：%s", "en": "Last time: %s"},
 	"settings.first_hints": {"zh": "第一次遇到时的提示", "en": "First-time tips"},     # HINT-01
 	"settings.first_hints_state": {"zh": "第一次遇到时的提示：%s", "en": "First-time tips: %s"},
 	"settings.first_hints_desc": {"zh": "头一次遇到新东西时，旁边说一句现在能做什么。每样只说一次。", "en": "The first time you meet something new, a short tip shows what you can do. Each tip appears once."},

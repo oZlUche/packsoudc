@@ -650,6 +650,8 @@ func _switch_screen(screen: int, payload: Dictionary) -> void:
 		var tw: Tween = null
 		if prev != null:
 			_overlay.call("intro_from", prev)
+		elif bool(turn.get("quick", false)):
+			pass     # SEEN-01：见过的，直接就是新的一页
 		elif not turn.is_empty() and _overlay.has_method("book_rect"):
 			_turn_page(turn)
 		else:
@@ -713,7 +715,15 @@ func _intro_pair(screen: int) -> bool:
 func _page_turn_snapshot(screen: int, payload: Dictionary) -> Dictionary:
 	if screen != GameFlow.Screen.EVENT or _overlay == null or _overlay.screen != GameFlow.Screen.EVENT \
 			or not _overlay.has_method("book_rect") or bool(payload.get("restore", false)) \
-			or not UiMotion.enabled(flow.settings) or DisplayServer.get_name() == "headless":
+			or not UiMotion.enabled(flow.settings):
+		return {}
+	var def := payload.get("def") as EventDef
+	var result := def == null     # 结果页跟着刚选完的那则走
+	if result:
+		def = _overlay.get("_def") as EventDef
+	if def != null and SeenEvents.quick(flow.meta, def.id, flow.settings.seen_slow, result):
+		return {"quick": true}
+	if DisplayServer.get_name() == "headless":
 		return {}
 	var book: Rect2 = _overlay.call("book_rect")
 	var img := get_viewport().get_texture().get_image() if book.has_area() else null
