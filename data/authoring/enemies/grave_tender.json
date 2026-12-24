@@ -22,6 +22,9 @@
     "shield"
   ],
   "signature_by_strength": {
+    "1": [
+      "club"
+    ],
     "2": [
       "round_shield",
       "longsword"

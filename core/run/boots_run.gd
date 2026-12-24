@@ -5,11 +5,34 @@ extends RefCounted
 
 ## 毡靴还能少付几次
 static func cuts_left(run: RunState) -> int:
-	return maxi(0, Boots.FELT_USES - int(run.boots.get("felt", 0))) if Boots.wearing(run.board, Boots.FELT) else 0
+	return maxi(0, Boots.FELT_USES - int(run.boots.get("felt", 0))) if Boots.felt_on(run.board) else 0
 
 
 static func spend_cut(run: RunState) -> void:
 	run.boots["felt"] = int(run.boots.get("felt", 0)) + 1
+
+
+## 踩水靴还能抵几次水、雷云、寒意
+static func rain_left(run: RunState) -> int:
+	return maxi(0, Boots.RAIN_USES - int(run.boots.get("rain", 0))) if Boots.wearing(run.board, Boots.RAIN) else 0
+
+
+## 这一图的侵蚀算不算水或雷云；算就是还能抵几次
+static func dry_left(run: RunState) -> int:
+	return rain_left(run) if run.chapter != null and run.chapter.id in Boots.RAIN_CHAPTERS else 0
+
+
+## 抵掉一次；没得抵 = false
+static func spend_rain(run: RunState) -> bool:
+	if rain_left(run) <= 0:
+		return false
+	run.boots["rain"] = int(run.boots.get("rain", 0)) + 1
+	return true
+
+
+## 踩进水里、雷云里的这一步不算
+static func shrugs(run: RunState, entered: bool) -> bool:
+	return entered and dry_left(run) > 0 and spend_rain(run)
 
 
 ## 钉靴这一场开战多几点护甲
@@ -47,9 +70,10 @@ static func pass_by(run: RunState) -> bool:
 static func from_save(d: Variant) -> Dictionary:
 	var out := {}
 	if d is Dictionary:
-		var n: Variant = (d as Dictionary).get("felt", 0)
-		if (n is int or n is float) and int(n) > 0:
-			out["felt"] = mini(int(n), Boots.FELT_USES)
+		for row: Array in [["felt", Boots.FELT_USES], ["rain", Boots.RAIN_USES]]:
+			var n: Variant = (d as Dictionary).get(row[0], 0)
+			if (n is int or n is float) and int(n) > 0:
+				out[row[0]] = mini(int(n), row[1])
 		if (d as Dictionary).get("soft", false) is bool and bool((d as Dictionary).get("soft", false)):
 			out["soft"] = true
 	return out
@@ -62,6 +86,8 @@ static func tip_line(run: RunState, inst: ItemInstance) -> String:
 	match inst.def.id:
 		Boots.FELT:
 			return "[color=@dim]%s[/color]" % (UiText.t("tip.felt_left") % cuts_left(run))
+		Boots.RAIN:
+			return "[color=@dim]%s[/color]" % (UiText.t("tip.rain_left") % [cuts_left(run), rain_left(run)])
 		Boots.SOFT:
 			return "[color=@dim]%s[/color]" % UiText.t("tip.soft_spent") if run.boots.get("soft", false) else ""
 	return ""

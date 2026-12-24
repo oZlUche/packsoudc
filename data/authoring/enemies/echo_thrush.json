@@ -9,8 +9,9 @@
     "beast_part"
   ],
   "base_stats": {
-    "max_hp": 135
+    "max_hp": 160
   },
+  "damage_scale": 1.2,
   "signature": [
     "thrush_beak"
   ],

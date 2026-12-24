@@ -29,6 +29,10 @@ var _go: Button = null
 var _shelf: VBoxContainer = null
 var _shelf_scroll: ScrollContainer = null
 var _book: VBoxContainer = null
+## AGAIN-01
+const AgainCard := preload("res://ui/widgets/again_card.gd")
+var again: AgainCard = null
+var _ghosts: Control = null
 var _undo: Button = null
 var _grids: Callable
 var hands: BoardHands = null
@@ -77,11 +81,20 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_shelf = UiTheme.vbox(6)
 	_shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_shelf_scroll.add_child(_shelf)
+	var right := UiTheme.vbox(18)
+	row.add_child(right)
+	again = AgainCard.new()
+	again.setup(flow, SameAgain.BREW)
+	again.acted.connect(func() -> void:
+		busy = false
+		refresh.call_deferred()
+		acted.emit())
+	right.add_child(again)
 	var book := StoneKit.slate(20)
 	book.name = "Book"
 	book.custom_minimum_size.x = BOOK_W
 	book.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(book)
+	right.add_child(book)
 	var bcol := UiTheme.vbox(10)
 	book.add_child(bcol)
 	bcol.add_child(StoneKit.head(UiText.t("brew.book")))
@@ -145,6 +158,7 @@ func _rebuild(g: GridInventory) -> void:
 	view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_board.add_child(view)
 	BoardFrame.wrap(view, "", true)
+	_ghosts = GhostCells.over(view)
 	view.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: take_out(uid))
 	view.actions_for = func(uid: int) -> Array: return [] if flow.meta.canteen.barrel.is_sealed() else [ItemActions.make(&"quick", UiText.t("act.take_back"), take_out.bind(uid))]
 	if hands != null:
@@ -165,6 +179,8 @@ func _fill() -> void:
 	_fill_state(b)
 	_fill_shelf(b)
 	_fill_book(b)
+	again.refresh()
+	_ghosts.show_cells(b.gaps_of(AgainDesk.cells(flow, SameAgain.BREW)) if again.armed and not b.is_sealed() else [], flow.items)
 
 
 func _fill_state(b: BrewBarrel) -> void:

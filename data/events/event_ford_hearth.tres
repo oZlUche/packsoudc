@@ -1,80 +1,76 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_a2dea"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_gt0c3"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_i2ob2"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="4_2duvv"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_tt7fv"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_0j6jg"]
-[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_f1oct"]
-[ext_resource type="Script" path="res://core/run/events/conditions/vitality_not_full.gd" id="8_d0i1q"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_25fga"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="10_g00k6"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_mbd6s"]
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_dybms"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_a2dea"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_gt0c3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="4_i2ob2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_2duvv"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_tt7fv"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_0j6jg"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_not_full.gd" id="8_f1oct"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="9_d0i1q"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_25fga"]
 
-[sub_resource type="Resource" id="Resource_h4wuw"]
-script = ExtResource("3_i2ob2")
+[sub_resource type="Resource" id="Resource_g00k6"]
+script = ExtResource("3_gt0c3")
 pick = 2
 tags = Array[StringName]([&"material", &"wood"])
 
-[sub_resource type="Resource" id="Resource_405ue"]
-script = ExtResource("4_2duvv")
+[sub_resource type="Resource" id="Resource_mbd6s"]
+script = ExtResource("4_i2ob2")
 
-[sub_resource type="Resource" id="Resource_b3evq"]
-script = ExtResource("5_tt7fv")
+[sub_resource type="Resource" id="Resource_h4wuw"]
+script = ExtResource("5_2duvv")
 text = "火又旺起来。坐到手脚都暖了，也没有人来。"
 texts = {
 "en": "The fire comes back up. You sit until your hands and feet are warm. No one comes."
 }
 
-[sub_resource type="Resource" id="Resource_d4m0g"]
-script = ExtResource("7_f1oct")
+[sub_resource type="Resource" id="Resource_405ue"]
+script = ExtResource("7_0j6jg")
 takeable = true
 tags = Array[StringName]([&"material", &"wood"])
 
-[sub_resource type="Resource" id="Resource_m05du"]
-script = ExtResource("8_d0i1q")
+[sub_resource type="Resource" id="Resource_b3evq"]
+script = ExtResource("8_f1oct")
 
-[sub_resource type="Resource" id="Resource_jr0hp"]
-script = ExtResource("1_a2dea")
+[sub_resource type="Resource" id="Resource_d4m0g"]
+script = ExtResource("1_dybms")
 label = "添一件木料，坐一会儿（交出：{lose_name}，体力 +{restore_vitality_amount}）"
 labels = {
 "en": "Add some wood and sit a while (give up: {lose_name}; Vitality +{restore_vitality_amount})"
 }
-requires = Array[ExtResource("6_0j6jg")]([SubResource("Resource_d4m0g"), SubResource("Resource_m05du")])
-outcomes = Array[ExtResource("2_gt0c3")]([SubResource("Resource_h4wuw"), SubResource("Resource_405ue"), SubResource("Resource_b3evq")])
+requires = Array[ExtResource("6_tt7fv")]([SubResource("Resource_405ue"), SubResource("Resource_b3evq")])
+outcomes = Array[ExtResource("2_a2dea")]([SubResource("Resource_g00k6"), SubResource("Resource_mbd6s"), SubResource("Resource_h4wuw")])
 
-[sub_resource type="Resource" id="Resource_45jjw"]
-script = ExtResource("9_25fga")
-
-[sub_resource type="Resource" id="Resource_i85s4"]
-script = ExtResource("10_g00k6")
+[sub_resource type="Resource" id="Resource_m05du"]
+script = ExtResource("9_d0i1q")
 item = &"ration"
 
-[sub_resource type="Resource" id="Resource_656vq"]
-script = ExtResource("5_tt7fv")
+[sub_resource type="Resource" id="Resource_jr0hp"]
+script = ExtResource("5_2duvv")
 text = "你包好吃的，又四下找了一圈，没有别的了。"
 texts = {
 "en": "You wrap up the food and search the room once more. There is nothing else."
 }
 
-[sub_resource type="Resource" id="Resource_ue42v"]
-script = ExtResource("1_a2dea")
-label = "拿走桌上的吃的（倒计时 −{pass_time_actions}，{item:ration} ×{give_item_count}）"
+[sub_resource type="Resource" id="Resource_45jjw"]
+script = ExtResource("1_dybms")
+label = "拿走桌上的吃的（{item:ration} ×{give_item_count}）"
 labels = {
-"en": "Take the food on the table (Countdown −{pass_time_actions}, {item:ration} ×{give_item_count})"
+"en": "Take the food on the table ({item:ration} ×{give_item_count})"
 }
-outcomes = Array[ExtResource("2_gt0c3")]([SubResource("Resource_45jjw"), SubResource("Resource_i85s4"), SubResource("Resource_656vq")])
+outcomes = Array[ExtResource("2_a2dea")]([SubResource("Resource_m05du"), SubResource("Resource_jr0hp")])
 
-[sub_resource type="Resource" id="Resource_msib6"]
-script = ExtResource("1_a2dea")
+[sub_resource type="Resource" id="Resource_i85s4"]
+script = ExtResource("1_dybms")
 label = "把碗扣回去，离开"
 labels = {
 "en": "Turn the bowl back over and leave"
 }
 
 [resource]
-script = ExtResource("11_mbd6s")
+script = ExtResource("10_25fga")
 id = &"event_ford_hearth"
 title = "还有余温的灶"
 titles = {
@@ -84,4 +80,4 @@ text = "灶里埋着火种。桌上三只碗，两只扣着，一只翻过来了
 texts = {
 "en": "Embers lie banked in the hearth. Three bowls are on the table: two face down, one turned up, as if waiting for someone."
 }
-options = Array[ExtResource("1_a2dea")]([SubResource("Resource_jr0hp"), SubResource("Resource_ue42v"), SubResource("Resource_msib6")])
+options = Array[ExtResource("1_dybms")]([SubResource("Resource_d4m0g"), SubResource("Resource_45jjw"), SubResource("Resource_i85s4")])

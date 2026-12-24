@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_jr6gu"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_m3r8j"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/open_buckets.gd" id="3_y7e4w"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_dude3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/sky_turn.gd" id="5_0njjg"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_q4417"]
+
+[sub_resource type="Resource" id="Resource_gwymv"]
+script = ExtResource("3_y7e4w")
+
+[sub_resource type="Resource" id="Resource_cc0y3"]
+script = ExtResource("1_jr6gu")
+label = "「我帮你摆。」（接住五处得 {sky_coins} 金，七处再挑一件稀有）"
+labels = {
+"en": "\"I'll help.\" (Five leaks: {sky_coins} gold; all seven: a Rare too)"
+}
+outcomes = Array[ExtResource("2_m3r8j")]([SubResource("Resource_gwymv")])
+
+[sub_resource type="Resource" id="Resource_dxy7g"]
+script = ExtResource("5_0njjg")
+what = &"jar"
+
+[sub_resource type="Resource" id="Resource_7ucv0"]
+script = ExtResource("1_jr6gu")
+label = "「给你一只。」（{sky_jar}换 {sky_remedies} 件同稀有度的药）"
+labels = {
+"en": "\"Take mine.\" ({sky_jar} for {sky_remedies} remedies as rare)"
+}
+outcomes = Array[ExtResource("2_m3r8j")]([SubResource("Resource_dxy7g")])
+
+[sub_resource type="Resource" id="Resource_34yeu"]
+script = ExtResource("5_0njjg")
+what = &"roof"
+
+[sub_resource type="Resource" id="Resource_efhrs"]
+script = ExtResource("1_jr6gu")
+label = "「把屋顶补上。」（交出{sky_patch}，这里能再休息一次）"
+labels = {
+"en": "\"Let's patch it.\" ({sky_patch}; rest here once)"
+}
+outcomes = Array[ExtResource("2_m3r8j")]([SubResource("Resource_34yeu")])
+
+[resource]
+script = ExtResource("6_q4417")
+id = &"event_rain_bucket"
+title = "接雨的"
+titles = {
+"en": "Catching the Rain"
+}
+text = "屋顶漏了七处，他只有四只桶。"
+texts = {
+"en": "The roof leaks in seven places, and he only has four buckets."
+}
+options = Array[ExtResource("1_jr6gu")]([SubResource("Resource_cc0y3"), SubResource("Resource_7ucv0"), SubResource("Resource_efhrs")])

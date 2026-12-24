@@ -21,8 +21,9 @@ display_names = {
 strength = 2
 schools = Array[StringName]([&"rapid", &"burst"])
 base_stats = {
-"max_hp": 160
+"max_hp": 120
 }
+damage_scale = 0.74
 signature = Array[StringName]([&"round_shield"])
 item_tags = Array[StringName]([&"imperial", &"shield", &"armor", &"remedy"])
 builds = Array[ExtResource("1_obb67")]([SubResource("Resource_rfka8")])

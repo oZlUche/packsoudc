@@ -9,8 +9,9 @@
     "magic"
   ],
   "base_stats": {
-    "max_hp": 150
+    "max_hp": 160
   },
+  "damage_scale": 1.05,
   "signature": [
     "storm_rod",
     "knife"

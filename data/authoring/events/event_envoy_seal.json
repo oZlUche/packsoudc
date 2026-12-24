@@ -17,13 +17,13 @@
       "requires": [
         {
           "type": "time_left",
-          "actions": 3
+          "actions": 2
         }
       ],
       "outcomes": [
         {
           "type": "pass_time",
-          "actions": 3
+          "actions": 2
         },
         {
           "type": "change_money",
@@ -48,7 +48,8 @@
         },
         {
           "type": "give_item",
-          "item": "copper_ingot"
+          "item": "copper_ingot",
+          "count": 2
         }
       ]
     },

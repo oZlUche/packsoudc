@@ -34,6 +34,11 @@ func open(_payload: Dictionary) -> void:
 	_build_hive(col)
 
 
+## HINT-01
+func first_things() -> Array:
+	return [[CodexMet.BEE, FirstMetNote.rect_of.bind(_fire)]] if _fire != null else []
+
+
 #region 一只箱
 func _build_hive(col: Container) -> void:
 	_fire = FireBar.new()

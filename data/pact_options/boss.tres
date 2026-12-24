@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_gcd7d"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_wgqsw"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_ov2ej"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_720jq"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_wxfg5"]
+
+[sub_resource type="Resource" id="Resource_712xa"]
+script = ExtResource("4_720jq")
+boss_hp_percent = 25
+boss_speed_percent = 20
+
+[sub_resource type="Resource" id="Resource_0o066"]
+script = ExtResource("1_gcd7d")
+text = "首领生命 +{boss_hp_percent}%、速度 +{boss_speed_percent}%"
+texts = {
+"en": "Bosses +{boss_hp_percent}% HP, +{boss_speed_percent}% speed"
+}
+fields = SubResource("Resource_712xa")
+
+[sub_resource type="Resource" id="Resource_outvr"]
+script = ExtResource("4_720jq")
+boss_upgrades = {
+"core_guardian": {
+"item": "oath_sigil",
+"title": "誓约守卫",
+"titles": {
+"en": "Oathbound Guardian"
+}
+},
+"great_clock": {
+"item": "perpetual_pendulum",
+"title": "永动大钟",
+"titles": {
+"en": "Perpetual Clock"
+}
+}
+}
+
+[sub_resource type="Resource" id="Resource_mmadq"]
+script = ExtResource("1_gcd7d")
+points = 2
+text = "首领换成强化版，多带一件独有道具"
+texts = {
+"en": "Bosses are upgraded and carry a unique item"
+}
+fields = SubResource("Resource_outvr")
+
+[sub_resource type="Resource" id="Resource_nrfo7"]
+script = ExtResource("4_720jq")
+guard_core = {
+"beast": "beast_king_pact",
+"pools": {
+"clockwork": "spare_mainspring",
+"standard_ruins": "rally_horn"
+},
+"reinforce": {
+"beast_king_pact": {
+"fire": "guard_pact_fire",
+"ice": "guard_pact_ice",
+"lightning": "guard_pact_lightning",
+"poison": "guard_pact_poison"
+},
+"rally_horn": "guard_horn",
+"spare_mainspring": "guard_mainspring"
+}
+}
+
+[sub_resource type="Resource" id="Resource_p850l"]
+script = ExtResource("1_gcd7d")
+points = 2
+text = "一名精英守卫首领：守卫活着，首领就有增援"
+texts = {
+"en": "An elite guards the boss: while it lives, the boss gets reinforcements"
+}
+fields = SubResource("Resource_nrfo7")
+
+[resource]
+script = ExtResource("5_wxfg5")
+id = &"boss"
+display_name = "首领"
+display_names = {
+"en": "Bosses"
+}
+order = 9
+ranks = Array[ExtResource("1_gcd7d")]([SubResource("Resource_0o066"), SubResource("Resource_mmadq"), SubResource("Resource_p850l")])

@@ -25,7 +25,8 @@ display_names = {
 }
 schools = Array[StringName]([&"rapid"])
 base_stats = {
-"max_hp": 90
+"max_hp": 75
 }
+damage_scale = 0.86
 item_tags = Array[StringName]([&"rapid", &"melee", &"remedy", &"material", &"component"])
 builds = Array[ExtResource("1_up7ch")]([SubResource("Resource_ngug2"), SubResource("Resource_phgom")])

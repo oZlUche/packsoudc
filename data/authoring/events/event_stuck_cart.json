@@ -10,9 +10,9 @@
   },
   "options": [
     {
-      "label": "抬起轮轴（体力 −{spend_vitality_amount}，{reward_name}）",
+      "label": "抬起轮轴（体力 −{spend_vitality_amount}，{reward_name}，+{change_money_amount}）",
       "labels": {
-        "en": "Lift the axle (Vitality −{spend_vitality_amount}, {reward_name})"
+        "en": "Lift the axle (Vitality −{spend_vitality_amount}, {reward_name}, +{change_money_amount})"
       },
       "requires": [
         {
@@ -26,6 +26,10 @@
         {
           "type": "give_pool_item",
           "pool": "metal_cargo"
+        },
+        {
+          "type": "change_money",
+          "amount": 20
         },
         {
           "type": "say",

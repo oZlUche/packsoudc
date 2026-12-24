@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_7wfnu"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_0v5tk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="3_dfcnd"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pick_item.gd" id="4_isejx"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_sj5ba"]
+[ext_resource type="Script" path="res://core/run/events/conditions/can_afford.gd" id="6_ae2y6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="7_jiysx"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_0d26w"]
+
+[sub_resource type="Resource" id="Resource_rcefr"]
+script = ExtResource("3_dfcnd")
+reward_key = &"price_list:0"
+reward_price_mult = 0.9
+
+[sub_resource type="Resource" id="Resource_4dl63"]
+script = ExtResource("4_isejx")
+key = &"price_list"
+
+[sub_resource type="Resource" id="Resource_uy2ud"]
+script = ExtResource("6_ae2y6")
+reward_key = &"price_list:0"
+reward_price_mult = 0.9
+
+[sub_resource type="Resource" id="Resource_6xt83"]
+script = ExtResource("1_7wfnu")
+label = "买{reward_name}（{reward_price}）"
+labels = {
+"en": "Buy the {reward_name} ({reward_price})"
+}
+requires = Array[ExtResource("5_sj5ba")]([SubResource("Resource_uy2ud")])
+outcomes = Array[ExtResource("2_0v5tk")]([SubResource("Resource_rcefr"), SubResource("Resource_4dl63")])
+
+[sub_resource type="Resource" id="Resource_saul2"]
+script = ExtResource("3_dfcnd")
+reward_key = &"price_list:1"
+reward_price_mult = 0.9
+
+[sub_resource type="Resource" id="Resource_mj3ek"]
+script = ExtResource("4_isejx")
+slot = 1
+key = &"price_list"
+
+[sub_resource type="Resource" id="Resource_ibsn7"]
+script = ExtResource("6_ae2y6")
+reward_key = &"price_list:1"
+reward_price_mult = 0.9
+
+[sub_resource type="Resource" id="Resource_6tfx4"]
+script = ExtResource("1_7wfnu")
+label = "买{reward_name}（{reward_price}）"
+labels = {
+"en": "Buy the {reward_name} ({reward_price})"
+}
+requires = Array[ExtResource("5_sj5ba")]([SubResource("Resource_ibsn7")])
+outcomes = Array[ExtResource("2_0v5tk")]([SubResource("Resource_saul2"), SubResource("Resource_mj3ek")])
+
+[sub_resource type="Resource" id="Resource_wfckg"]
+script = ExtResource("3_dfcnd")
+reward_key = &"price_list:2"
+reward_price_mult = 0.9
+
+[sub_resource type="Resource" id="Resource_ic3bn"]
+script = ExtResource("4_isejx")
+slot = 2
+key = &"price_list"
+
+[sub_resource type="Resource" id="Resource_hyeiq"]
+script = ExtResource("6_ae2y6")
+reward_key = &"price_list:2"
+reward_price_mult = 0.9
+
+[sub_resource type="Resource" id="Resource_r2g3y"]
+script = ExtResource("1_7wfnu")
+label = "买{reward_name}（{reward_price}）"
+labels = {
+"en": "Buy the {reward_name} ({reward_price})"
+}
+requires = Array[ExtResource("5_sj5ba")]([SubResource("Resource_hyeiq")])
+outcomes = Array[ExtResource("2_0v5tk")]([SubResource("Resource_wfckg"), SubResource("Resource_ic3bn")])
+
+[sub_resource type="Resource" id="Resource_c662g"]
+script = ExtResource("7_jiysx")
+event = &"event_night_sleeping_shop"
+
+[sub_resource type="Resource" id="Resource_o6i6t"]
+script = ExtResource("1_7wfnu")
+label = "「再想想。」"
+labels = {
+"en": "\"Let me think.\""
+}
+outcomes = Array[ExtResource("2_0v5tk")]([SubResource("Resource_c662g")])
+
+[resource]
+script = ExtResource("8_0d26w")
+id = &"event_night_price_list"
+title = "打烊了"
+titles = {
+"en": "Closed for the Night"
+}
+text = "价目单上写着三样东西。"
+texts = {
+"en": "Three things are on the price list."
+}
+options = Array[ExtResource("1_7wfnu")]([SubResource("Resource_6xt83"), SubResource("Resource_6tfx4"), SubResource("Resource_r2g3y"), SubResource("Resource_o6i6t")])

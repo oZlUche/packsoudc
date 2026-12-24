@@ -232,9 +232,9 @@ func plate_rows(s: Dictionary) -> Array:
 				out.append(["gallery.affix", row["text"]])
 	if s["map"] != "":
 		out.append(["gallery.map", map_name(s["map"])])
-	var diff := flow.difficulty_of(StringName(String(s["diff"])))
-	if diff != null:
-		out.append(["gallery.diff", Names.of(diff)])
+	var diff := _diff_name(String(s["diff"]))
+	if diff != "":
+		out.append(["gallery.diff", diff])
 	var who := flow.character_of(StringName(String(s["char"])))
 	if who != null:
 		out.append(["gallery.char", Names.of(who)])
@@ -398,14 +398,22 @@ func mark_text(r: Dictionary) -> String:
 	return UiText.t("rule.mark") % [Names.of(who) if who != null else String(r["who"]), map_name(String(r["map"])), int(r["steps"])]
 
 
+## 难度的名字；466：契约难度记成「pact:点数」，写「难度 N 点」
+func _diff_name(id: String) -> String:
+	if id.begins_with(String(Pact.ID) + ":"):
+		return UiText.t("records.pact_points") % int(id.get_slice(":", 1))
+	var diff := flow.difficulty_of(StringName(id))
+	return Names.of(diff) if diff != null else ""
+
+
 func _where(r: Dictionary) -> String:
 	if r.has("portrait"):
 		var sitter := flow.character_of(StringName(String(r["character"])))
 		return Names.of(sitter) if sitter != null else String(r["character"])
 	var parts: Array[String] = [map_name(String(r.get("chapter", "")))]
-	var diff := flow.difficulty_of(StringName(String(r.get("difficulty", ""))))
-	if diff != null:
-		parts.append(Names.of(diff))
+	var diff := _diff_name(Pact.record_id(StringName(String(r.get("difficulty", ""))), int(r.get("pact_points", 0))))
+	if diff != "":
+		parts.append(diff)
 	var who := flow.character_of(StringName(String(r.get("character", ""))))
 	if who != null:
 		parts.append(Names.of(who))

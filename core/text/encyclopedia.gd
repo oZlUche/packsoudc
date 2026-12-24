@@ -91,7 +91,7 @@ static func build(help: Array, item_db: ItemDatabase, p_recipes: Array = []) -> 
 		if def == null or def.id == &"":
 			continue
 		var id := String(def.id)
-		e._pages[id] = {"id": id, "title": Names.of(def), "category": String(def.category), "group": "", "order": def.order,
+		e._pages[id] = {"id": id, "title": Names.of(def), "category": String(def.category), "group": String(def.group), "order": def.order,
 			"text": def.text_for(), "where": def.where_for(), "met": def.met, "related": Array(def.related, TYPE_STRING, "", null), "items": Array(def.see_items, TYPE_STRING_NAME, "", null)}
 		head.append(id)
 		e._links[Names.of(def)] = id     # 机制页的标题压过同名词条（「合成」先跳那一页）
@@ -253,12 +253,12 @@ func toc() -> Array:
 	cats.append(TERMS_CATEGORY)
 	for cat in cats:
 		var groups: Array = []
-		var keys: Array = [""] if cat != TERMS_CATEGORY else GROUP_ORDER
+		var keys: Array = [""] + HelpPageDef.GROUPS.get(cat, []) if cat != TERMS_CATEGORY else GROUP_ORDER
 		for g in keys:
 			var ids_: Array[String] = []
 			for id in _order:
 				var p: Dictionary = _pages[id]
-				if String(p["category"]) == cat and String(p["group"]) == g:
+				if String(p["category"]) == cat and (String(p["group"]) == g or (g == "" and not keys.has(String(p["group"])))):
 					ids_.append(id)
 			if not ids_.is_empty():
 				groups.append({"group": g, "name": group_name(g), "ids": ids_})
@@ -274,7 +274,7 @@ static func category_name(cat: String) -> String:
 
 
 static func group_name(g: String) -> String:
-	return UiText.pick(GROUPS.get(g, null), g) if g != "" else ""
+	return UiText.pick(GROUPS.get(g, HelpPageDef.GROUP_NAMES.get(g, null)), g) if g != "" else ""
 
 
 ## 搜索：标题或正文（去掉记号）里有这段字的页，标题命中的排前面。空查询返回空

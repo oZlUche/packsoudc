@@ -18,7 +18,8 @@ static func run_tooltip(t: TestCase) -> void:
 	var b := Staff._staff_board(db, &"fire_crystal", &"lightning_crystal")
 	var staff: ItemInstance = b["staff"]
 	var text := ItemTooltip.describe(staff, b["board"])
-	t.check(text.contains("可引发：【过载】"), "棋盘上：可引发过载（%s）" % text)
+	var tags := RegEx.create_from_string("\\[/?[a-z][^\\]]*\\]")     # WORDS-01：反应名带链接，去掉标记再看字
+	t.check(tags.sub(text, "", true).contains("可引发：【过载】"), "棋盘上：可引发过载（%s）" % text)
 	t.check(not ItemTooltip.describe(staff).contains("可引发"), "单独看（没装晶石）：不写")
 
 

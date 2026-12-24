@@ -22,6 +22,7 @@ static func _game(root: Window, prefix: String, unlock_all: bool = true) -> Node
 		for d in flow.difficulties:
 			if d.requires_unlock != &"":
 				flow.meta.grant_unlock(d.requires_unlock)
+		flow.meta.grant_unlock(Pact.UNLOCK)     # 466：契约铜板
 	flow.meta.grant_unlock(&"main:clockwork_hourglass")     # 双图已开放的选图夹具
 	flow.new_run()
 	return game
@@ -112,52 +113,27 @@ static func frame_map_page(t: TestCase, root: Window) -> void:
 
 
 static func frame_difficulty_and_memory(t: TestCase, root: Window) -> void:
-	t.begin("180 · 当前难度：大字数字、加减钳在已解锁的档里、红字逐级列挑战；出发记下图 / 规模 / 难度，下次默认；调试台的下局种子只管一局")
+	t.begin("180 / 466 · 契约铜板：首局收着，点开 0 点；加减改选择；出发记下图 / 规模 / 铜板，下次默认；调试台的下局种子只管一局")
 	var game = _game(root, "setup180c")
 	var flow: GameFlow = game.flow
 	var setup = game.base()
 	setup.show_page(2)
-	var ladder := flow.available_difficulties()
-	t.check(ladder.size() >= 2, "解锁后至少两档")
-	t.eq(flow.meta.flag(&"guide_challenge_seen"), 1, "可选进阶的地图页触发首次挑战说明")
-	t.eq(setup._diff_block.flipper.label.text, "", "首局默认 0 级：空白卡（补四「全空更好」）")
-	t.eq(setup._diff_block.flipper.label.get_theme_font_size("font_size"), UiTheme.sz(72), "数字 72 号（258：按字号档）")
-	t.eq(setup._diff_block.counter.theme_type_variation, UiTheme.PANEL_FLIP_COUNTER, "翻页计数器牌面")
-	t.eq(setup._diff_block.flipper.label.get_theme_color("font_color"), Color.WHITE, "白字")
-	t.eq(UiTheme.tone_of(UiTheme.PANEL_FLIP_COUNTER), UiTheme.TONE_DARK, "黑底")
-	t.check(setup._diff_block.minus_btn.disabled and not setup._diff_block.plus_btn.disabled, "0 档：减灰、加亮")
-	t.eq(setup._diff_block.scroll.text(), "", "0 档纸上全空（补四）")
-	t.check(not setup.difficulty_open() and setup._diff_block.open_btn.visible and setup._diff_block.counter.modulate.a == 0.0, "补四：〇级整块收起，只剩「开启挑战」")
-	t.check(not setup._diff_block.open_btn.disabled and setup._diff_block.open_btn.text == "开启挑战", "按钮能点，写「开启挑战」（补四定乙）")
-	t.check(setup._diff_block.open_btn.size.y >= DifficultyBlock.FACE_SIZE.y and setup._diff_block.open_btn.alignment == HORIZONTAL_ALIGNMENT_CENTER, "收起时按钮更高、字居中")
-	var block: DifficultyBlock = setup._diff_block
-	t.check(block.scroll.top_rod.visible and block.scroll.bottom_rod.visible and block.scroll.paper_alpha == 0.0, "按钮背后两根卷好的卷轴（就是羊皮纸那对），中间不露纸")
-	var face := block.face_rect()
-	var rods := Rect2(0.0, block.rods_y, DifficultyBlock.WIDTH, block.scroll.get_combined_minimum_size().y)
-	t.eq(block.scroll.shown_h, 0.0, "定稿：两根卷轴上下边缘相接、不重叠")
-	t.check(absf(rods.get_center().y - face.get_center().y) < 0.5, "压在铜牌后面居中（只露两端轴头）")
-	setup.step_difficulty(-1)
-	t.eq(setup.difficulty_index, 0, "减不下去")
-	for i in ladder.size() + 2:
-		setup.step_difficulty(1)
-	block.finish()     # 展开过渡直接到头
-	t.eq(setup.difficulty(), ladder[ladder.size() - 1], "加到最高的已解锁档就停")
-	t.eq(setup._diff_block.flipper.label.text, TextTemplate.roman(ladder[ladder.size() - 1].level), "罗马数字（%s）" % setup._diff_block.flipper.label.text)
-	t.check(setup._diff_block.plus_btn.disabled, "到顶：加灰")
-	t.check(setup.difficulty_open() and setup._diff_block.counter.modulate.a == 1.0, "≥ Ⅰ：展开")
-	t.check(not setup._diff_block.open_btn.visible, "展开后「开启挑战」收走")
-	for i in range(1, ladder.size()):
-		if ladder[i].challenge != "":
-			t.check(setup._diff_block.scroll.text().contains(ladder[i].challenge), "列出第 %d 级的挑战" % ladder[i].level)
-	t.eq(ladder[1].display_name, "进阶一", "进阶去掉「（占位）」")
-	t.eq(ladder.map(func(d): return (d as DifficultyDef).level), range(ladder.size()), "241 / 320：档位 0 起连着排（%d 档）" % ladder.size())
-	t.check(ladder.size() >= 10, "320：至少到进阶九")
-	t.eq(setup._diff_block.scroll.rows().size(), ladder.size() - 1, "320：纸上一级一行")
-	for row in setup._diff_block.scroll.rows():
-		t.eq(float(row["h"]), ChallengeScroll.ROW_MIN_H, "241：%s 一行高" % row["text"])
-	var top: DifficultyDef = ladder[ladder.size() - 1]
-	t.eq(setup._diff_block.scroll.affixes(), ["+%d%% 敌人生命" % top.enemy_hp_percent, "+%d%% 敌人耐力" % top.enemy_stamina_percent] as Array[String], "454：纸最上面列这一级累计的词缀（暗黑格式）")
-	t.check(setup._diff_block.scroll.content_height() >= setup._diff_block.scroll.affix_height() + ChallengeScroll.ROW_MIN_H * (ladder.size() - 1), "454：词缀占纸的高度")
+	var plate: PactPlate = setup._pact_plate
+	t.check(flow.pact_open(), "解锁后铜板能开")
+	t.eq(flow.meta.flag(&"guide_challenge_seen"), 1, "能开铜板的地图页触发首次挑战说明")
+	t.check(not setup.difficulty_open() and plate.open_btn.visible and not plate.open_btn.disabled, "首局 0 点：收成「开启挑战」铜牌")
+	t.eq(plate.open_btn.text, "开启挑战", "铜牌上的字")
+	t.eq(setup.difficulty().id, &"normal", "0 点 = 普通")
+	plate.open_btn.pressed.emit()
+	plate.finish()
+	t.check(setup.difficulty_open() and not plate.open_btn.visible, "点开：0 点的铜板")
+	t.eq(plate.flipper.label.text, PactPlate.ZERO_MARK, "计数器 0 点")
+	t.eq(plate.rows.size(), Pact.options().size(), "九行")
+	var sel := Pact.legacy(6)
+	setup.set_pact(sel)
+	t.eq(setup.pact_selection, Pact.clean(sel), "摆上一份选择")
+	t.eq(setup.difficulty().points, Pact.points(sel), "难度点数跟铜板走")
+	t.eq(plate.flipper.label.text, PactPlate.counter_text(Pact.points(sel)), "计数器跟着变")
 	setup.choose_scale(&"medium")
 	flow.next_run_seed = 4242
 	setup.show_page(1)
@@ -168,15 +144,17 @@ static func frame_difficulty_and_memory(t: TestCase, root: Window) -> void:
 	t.check(went, "出发")
 	if went:
 		t.eq(flow.run.run_seed, 4242, "这一局用的是它")
+		t.eq(flow.run.difficulty_id, Pact.ID, "这一局挂的是契约难度")
 	t.eq(flow.next_run_seed, -1, "只管一局")
 	t.eq(flow.meta.flag(&"last_map"), setup.chapter().order + 1, "记下图")
 	t.eq(flow.meta.flag(&"last_scale"), 2, "记下规模（中型 = 第二档）")
-	t.eq(flow.meta.flag(&"last_difficulty"), ladder[ladder.size() - 1].level, "记下难度")
+	t.eq(flow.meta.last_pact, Pact.clean(sel), "记下铜板选择")
 	flow.to_main_menu()
 	flow.new_run()
 	var again = game.base()
 	t.eq(again.scale_id, &"medium", "下次默认上次的规模")
-	t.eq(again.difficulty(), ladder[ladder.size() - 1], "下次默认上次的难度")
+	t.eq(again.pact_selection, Pact.clean(sel), "下次默认上次的选择")
+	t.check(again.difficulty_open(), "有点数：下次直接展开")
 	again.show_page(2)
 	game.queue_free()
 	Support.cleanup("setup180c")
@@ -330,107 +308,5 @@ static func frame_supplement_two(t: TestCase, root: Window) -> void:
 	t.eq(setup._back_btn.get_theme_font_size("font_size"), UiTheme.sz(30), "「返回」30 号")
 	t.check(setup._title.wood, "选人页 B：标题牌是木框羊皮纸")
 	t.check(setup._back_btn.get_theme_font_size("font_size") < setup._enter_btn.get_theme_font_size("font_size"), "仍比「出发」小")
-	t.eq(setup.difficulty_numeral(0), "", "0 级空白")
-	t.eq(setup.difficulty_numeral(3), "Ⅲ", "3 级「Ⅲ」")
 	game.queue_free()
 	Support.cleanup("setup180f")
-
-
-static func frame_supplement_three_four(t: TestCase, root: Window) -> void:
-	t.begin("180 补三 / 补四 / 补五（作者 11:22 / 11:32 / 11:38 / 11:49）：翻页有方向；〇级收成「开启挑战」，点开：卷轴并拢下移、按钮换成铜牌 / 计数器 / 加减，再拉开放出 Ⅰ 级一行；收起反过来；过渡中点一下到终态；到头的加减真灰")
-	var game = _game(root, "setup180g")
-	var flow: GameFlow = game.flow
-	flow.settings.ui_fades = true
-	var setup = game.base()
-	setup.show_page(2)
-	var block: DifficultyBlock = setup._diff_block
-	var counter: FlipCounter = setup._diff_block.flipper
-	counter.size = Vector2(120, 100)
-	var closed_y := block.rods_y
-	# 点「开启挑战」：拨到 Ⅰ、展开
-	setup._diff_block.open_btn.pressed.emit()
-	t.eq(setup.difficulty_index, 1, "点按钮 → Ⅰ")
-	t.check(setup.difficulty_open() and block.transitioning(), "开始展开过渡")
-	block._tween.custom_step(DifficultyBlock.MOVE_SEC * 0.5)
-	t.check(block.rods_y > closed_y and block.rods_y < block.open_rods_y(), "第一段：两根卷轴一起往下移（%.1f）" % block.rods_y)
-	t.check(setup._diff_block.open_btn.modulate.a < 1.0 and setup._diff_block.counter.modulate.a > 0.0 and block.title.modulate.a > 0.0, "按钮面淡出，铜牌 / 计数器淡入")
-	t.eq(counter.last_dir, 0, "还没翻页")
-	block._tween.custom_step(DifficultyBlock.MOVE_SEC * 0.5 + 0.01)
-	t.check(absf(block.rods_y - block.open_rods_y()) < 0.5, "卷轴到了纸的位置")
-	t.eq(counter.last_dir, 1, "第二段：空白 → Ⅰ 从下往上翻")
-	t.check(counter.flipping(), "正在翻")
-	t.eq(setup._diff_block.scroll.rows().size(), 1, "纸上一行（〇级没有行）")
-	t.check(setup._diff_block.scroll.shown_h < setup._diff_block.scroll.paper_height(), "两根卷轴正在拉开")
-	block._tween.custom_step(DifficultyBlock.SPREAD_SEC)
-	t.check(not block.transitioning(), "过渡完了")
-	t.check(absf(setup._diff_block.scroll.shown_h - setup._diff_block.scroll.paper_height()) < 0.5, "拉开到一行的高")
-	t.check(not setup._diff_block.open_btn.visible and block.title.modulate.a == 1.0 and setup._diff_block.counter.modulate.a == 1.0, "展开态：铜牌、计数器、加减")
-	t.check(setup._diff_block.minus_btn.theme_type_variation == UiTheme.BUTTON_DIFF_MINUS, "加减用专门的灰态（定稿：四态图）")
-	t.check(not setup._diff_block.minus_btn.disabled, "Ⅰ 级：减可按（回〇级收起）")
-	# 收起：先翻成空白、卷轴合拢，再上移回按钮背后
-	setup.step_difficulty(-1)
-	t.eq(counter.last_dir, -1, "按减：从上往下翻")
-	t.check(not setup.difficulty_open() and block.transitioning(), "开始收起过渡")
-	block._tween.custom_step(DifficultyBlock.SPREAD_SEC * 0.5)
-	t.check(setup._diff_block.scroll.shown_h < setup._diff_block.scroll.paper_height() and absf(block.rods_y - block.open_rods_y()) < 0.5, "先合拢，卷轴还在纸的位置")
-	# 过渡中点一下：直接到终态
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	block._on_shield_input(click)
-	t.check(not block.transitioning() and setup._diff_block.open_btn.visible and setup._diff_block.counter.modulate.a == 0.0, "过渡中点一下：直接收好")
-	t.check(absf(block.rods_y - closed_y) < 0.5 and setup._diff_block.scroll.rows().is_empty() and setup._diff_block.scroll.affixes().is_empty(), "卷轴回到按钮背后，纸空（454 词缀也收走）")
-	t.eq(setup._diff_block.flipper.label.text, "", "计数器翻成空白")
-	# 到头的灰态和平常不一样
-	var off: StyleBox = setup._diff_block.plus_btn.get_theme_stylebox("disabled")
-	var on: StyleBox = setup._diff_block.plus_btn.get_theme_stylebox("normal")
-	var differs: bool = (off is StyleBoxTexture and on is StyleBoxTexture and (off as StyleBoxTexture).texture != (on as StyleBoxTexture).texture) \
-		or (off is StyleBoxFlat and on is StyleBoxFlat and (off as StyleBoxFlat).bg_color != (on as StyleBoxFlat).bg_color)
-	t.check(differs, "灰态的底不同于平常（灰图 / 压到板色）")
-	t.check(setup._diff_block.plus_btn.get_theme_color("font_disabled_color").a <= 0.51, "灰态字暗一半")
-	game.queue_free()
-	Support.cleanup("setup180g")
-
-	# 只解锁了普通：铜牌压灰、悬停提示
-	var g2 = _game(root, "setup180h", false)
-	var s2 = g2.base()
-	s2.show_page(2)
-	t.check(s2._diff_block.open_btn.disabled and s2._diff_block.open_btn.tooltip_text == "通关一次后开放", "一个难度都没解锁：铜牌压灰，提示通关一次后开放")
-	g2.queue_free()
-	Support.cleanup("setup180h")
-
-
-static func frame_challenge_scroll(t: TestCase, root: Window) -> void:
-	t.begin("180 补三 / 补五 · 羊皮纸：每级一行从下到上、新行在最上、数字列固定宽（点对齐）；底卷轴常在，纸长超上限时收束、默认看最新、滚轮滚、加一级回到顶")
-	var sc := ChallengeScroll.new(308)
-	root.add_child(sc)
-	var lines: Array = [[1, "体力上限少一点"], [2, "侵蚀更重，包里的东西会受损，越往深处越严重"], [3, "猎手循着脚步追来"]]
-	sc.set_lines(lines.slice(0, 1), false)
-	sc.set_lines(lines.slice(0, 2), false)
-	t.eq(int(sc.rows()[0]["level"]), 2, "新的一级在最上")
-	t.eq(int(sc.rows()[-1]["level"]), 1, "最低级在最下")
-	var nums: Array = sc.rows().map(func(r: Dictionary) -> Label: return (r["box"] as Control).find_child("Num", true, false))
-	t.check(nums.all(func(l: Label) -> bool: return l.custom_minimum_size.x == ChallengeScroll.NUM_W and l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT), "数字一列固定宽、右对齐 → 点在一条竖线上")
-	t.eq((nums[0] as Label).text, "Ⅱ", "罗马数字")
-	t.check(sc.bottom_rod.visible and not sc.capped(), "补五：没超长也有底卷轴（纸由两根卷轴夹着）")
-	var one := sc.content_height()
-	sc.max_paper = one - 1.0
-	sc.set_lines(lines, false)
-	t.check(sc.capped() and sc.bottom_rod.visible, "超长：底卷轴收束")
-	t.eq(sc.shown_h, sc.max_paper, "纸停在上限")
-	t.eq(sc.bottom_rod.position.y, sc.top_rod.custom_minimum_size.y + sc.max_paper, "底卷轴贴着纸下沿")
-	t.eq(sc.scroll_y, 0.0, "默认看最新的几级")
-	var ev := InputEventMouseButton.new()
-	ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
-	ev.pressed = true
-	sc._on_paper_input(ev)
-	t.check(sc.scroll_y > 0.0, "滚轮往下：看更早的级")
-	for i in 10:
-		sc._on_paper_input(ev)
-	t.eq(sc.scroll_y, sc.max_scroll(), "到底不再动")
-	sc.set_lines(lines.slice(0, 2), false)
-	sc.set_lines(lines, false)
-	t.eq(sc.scroll_y, 0.0, "加一级：回到顶")
-	sc.set_lines(lines.slice(0, 2), true)
-	t.eq(sc.rows().size(), 2, "减一级：最上那行收回")
-	sc.free()

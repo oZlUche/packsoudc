@@ -42,24 +42,27 @@ outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_mxijf")])
 
 [sub_resource type="Resource" id="Resource_lhlca"]
 script = ExtResource("7_lmeut")
-actions = 2
 
 [sub_resource type="Resource" id="Resource_jjf3d"]
+script = ExtResource("6_hmch4")
+item = &"brass_gear"
+count = 2
+
+[sub_resource type="Resource" id="Resource_p6j4h"]
 script = ExtResource("8_eokyc")
 event = &"event_hourglass_spare_pick"
 
-[sub_resource type="Resource" id="Resource_p6j4h"]
-script = ExtResource("9_71k7r")
-actions = 2
-
 [sub_resource type="Resource" id="Resource_dauya"]
+script = ExtResource("9_71k7r")
+
+[sub_resource type="Resource" id="Resource_vjtmw"]
 script = ExtResource("1_4lc4x")
-label = "「再拆一遍。」（倒计时 −{pass_time_actions}，三件稀有的机关零件里挑一件）"
+label = "「再拆一遍。」（倒计时 −{pass_time_actions}，{item:brass_gear} ×{give_item_count}，再从三件稀有的机关零件里挑一件）"
 labels = {
-"en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; pick one of three Rare parts)"
+"en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; {item:brass_gear} ×{give_item_count}, and pick one of three Rare parts)"
 }
-requires = Array[ExtResource("5_nibct")]([SubResource("Resource_p6j4h")])
-outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_lhlca"), SubResource("Resource_jjf3d")])
+requires = Array[ExtResource("5_nibct")]([SubResource("Resource_dauya")])
+outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_lhlca"), SubResource("Resource_jjf3d"), SubResource("Resource_p6j4h")])
 
 [resource]
 script = ExtResource("10_kr1uw")
@@ -72,4 +75,4 @@ text = "有人把整台机器拆了又装回去，手心里还剩一颗螺丝。
 texts = {
 "en": "Someone has taken the whole machine apart and put it back together, and there's still a screw in their palm. They look at you as if you'd know where it goes."
 }
-options = Array[ExtResource("1_4lc4x")]([SubResource("Resource_lhan3"), SubResource("Resource_jjm38"), SubResource("Resource_dauya")])
+options = Array[ExtResource("1_4lc4x")]([SubResource("Resource_lhan3"), SubResource("Resource_jjm38"), SubResource("Resource_vjtmw")])

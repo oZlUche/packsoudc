@@ -112,6 +112,7 @@ rules = Array[String](["几层甲板从上往下叠，每层分左舷、船中�
 departure_event = &"briefing_legion"
 spot_share = 0.2
 hands_share = 0.2
+sky_event_share = 0.45
 later_share = 0.3
 hull_rule = SubResource("Resource_e3yhr")
 step_limit = 34

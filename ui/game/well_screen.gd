@@ -13,6 +13,7 @@ var _pail_view: InventoryView = null
 var _page: Container = null
 var _keep_line: Label = null
 var _ring: BaseButton = null
+var _all: BaseButton = null
 
 
 func open(_payload: Dictionary) -> void:
@@ -52,6 +53,7 @@ func _build_down() -> void:
 		_tip_double(view, "well.to_sack" if view != _sack_view else "well.to_ground")
 		view.item_double_clicked.connect(func(v: ContainerView, uid: int) -> void: swap((v as InventoryView).inventory, uid))
 	_mod.pail.changed.connect(_refresh)
+	_mod.ground.changed.connect(_refresh)
 	_board_hands([_ground_view, _sack_view, _pail_view], _boxes, _build_keys(col), 0)
 	_refresh()
 
@@ -73,6 +75,7 @@ func _build_keys(col: Container) -> Container:
 	col.add_child(keys)
 	var last := "\n" + UiText.t("well.last_tip") % _mod.rule.keep_cells if CountdownModule.of(flow.run).left() <= 1 else ""
 	if _mod.depth() > 0:
+		_all = _key(keys, "TakeAll", "loot.take_all", take_all, UiText.t("well.take_all_tip"))
 		_key(keys, "Up", "well.up", up, UiText.t("well.up_tip"))
 		_ring = _key(keys, "Ring", UiText.t("well.ring") % _mod.rings_left(), ring, UiText.t("well.ring_tip") % [_mod.rule.ring_time, _mod.rings_left()])
 		_key(keys, "Wait", "well.wait", wait, UiText.t("well.wait_tip") + last)
@@ -95,6 +98,8 @@ func _key(row: Container, node_name: String, text: String, act: Callable, tip: S
 func _refresh() -> void:
 	if _ring != null:
 		_ring.disabled = not _mod.can_ring()
+	if _all != null:
+		_all.disabled = _mod.ground.item_count() == 0
 
 
 ## 布袋和吊桶。桶在上面的时候写还要几点钟
@@ -232,6 +237,16 @@ func swap(from: GridInventory, uid: int) -> bool:
 		return true
 	say(UiText.t("well.no_room") % Names.of_item(inst))
 	return false
+
+
+## 这一层的一次拿完（AREA-EVEN-01）；一件都塞不下就说一声
+func take_all() -> bool:
+	if _mod.ground.item_count() == 0:
+		return false
+	if _mod.take_all() == 0:
+		say(UiText.t("well.no_room") % Names.of_item(_mod.ground.items()[0]))
+		return false
+	return true
 
 
 func pick(uid: int) -> bool:

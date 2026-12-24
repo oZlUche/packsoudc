@@ -57,6 +57,7 @@ const NAMES := {
 	&"fight_span": "KnackModule：等着的那一场开打了（true）、打完了（false）（TECH-NEW-01 活结）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
 	&"water_searches": "天候（WEATHER-02）：水退了时这个搜索点多搜或少搜几次",
+	&"search_sooner": "RunState：星轨【留白】让这个点的搜索少花几点时间（STAR-LINES-02）",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
@@ -71,6 +72,7 @@ const NAMES := {
 	&"errand_deal": "HunterSystem：和不追人的猎手说好一件事，返回结果页上的一句（HUNTER-04）",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
+	&"cursed": "RunState：首领、精英、最深一层的宝箱会不会多出一件有毛病的东西（CURSE-01）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
 	&"won_corpse": "RunState：打赢了交出的尸体（P07-L1-17：偷过的敌人给锁定的原批次去掉偷走的）",
 	&"commission_can": "CommissionModule：这个撤离点能不能查验 / 交信（336）",
@@ -90,6 +92,8 @@ const NAMES := {
 	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
 	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
 	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
+	&"sky_refusal": "SkyEvents：夜里、天候里的这件事现在做不做得成，空串 = 能（NIGHT-EVENT-01）",
+	&"sky_turn": "SkyEvents：做夜里、天候里的这件事（NIGHT-EVENT-01）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
 	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
@@ -256,6 +260,11 @@ func water_searches(node: MapNode) -> int:
 	return int(_at(&"water_searches").call(node)) if has(&"water_searches") else 0
 
 
+## STAR-LINES-02：在这个点搜索少花几点时间（最少还花 1 点）。没人接 = 0
+func search_sooner(node: MapNode) -> int:
+	return int(_at(&"search_sooner").call(node)) if has(&"search_sooner") else 0
+
+
 ## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
 func root_cells() -> int:
 	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
@@ -273,6 +282,15 @@ func old_map_refusal(what: StringName) -> String:
 func old_map_turn(what: StringName, ctx: EventContext) -> void:
 	if has(&"old_map_turn"):
 		_at(&"old_map_turn").call(what, ctx)
+
+
+func sky_refusal(what: StringName) -> String:
+	return String(_at(&"sky_refusal").call(what)) if has(&"sky_refusal") else ""
+
+
+func sky_turn(what: StringName, ctx: EventContext) -> void:
+	if has(&"sky_turn"):
+		_at(&"sky_turn").call(what, ctx)
 
 
 ## EVENT-MORE-03：这一次打输实际扣几点；真扣才问，问一次就用掉。没人接 = 原数
@@ -362,6 +380,10 @@ func red_hold(node: MapNode, type: StringName, content: Dictionary) -> void:
 
 
 ## 281：打赢了掷持有的劣化版，掉了放进 [param rolled] 的 dropped。没人接 = 不掉
+func cursed(node: MapNode, source: StringName) -> StringName:
+	return _at(&"cursed").call(node, source) if has(&"cursed") else &""
+
+
 func red_drop(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if has(&"red_drop"):
 		_at(&"red_drop").call(node, content, rolled)

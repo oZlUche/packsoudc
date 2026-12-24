@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_k81mf"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_11xvk"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="3_5jc4l"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_eneqw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/sky_turn.gd" id="5_g8njp"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_ibx4t"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="7_xwam5"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_84qa8"]
+
+[sub_resource type="Resource" id="Resource_rpw7g"]
+script = ExtResource("3_5jc4l")
+event = &"event_night_price_list"
+
+[sub_resource type="Resource" id="Resource_7634t"]
+script = ExtResource("1_k81mf")
+label = "「把钱从门缝塞进去。」（三件史诗，可以买一件，便宜一成）"
+labels = {
+"en": "\"Slide the money in.\" (Buy one of three Epics, {sky_list}% off)"
+}
+outcomes = Array[ExtResource("2_11xvk")]([SubResource("Resource_rpw7g")])
+
+[sub_resource type="Resource" id="Resource_bdk48"]
+script = ExtResource("5_g8njp")
+what = &"knock"
+
+[sub_resource type="Resource" id="Resource_rgm6q"]
+script = ExtResource("6_ibx4t")
+text = "「白天来！」"
+texts = {
+"en": "\"Come back in the daytime!\""
+}
+
+[sub_resource type="Resource" id="Resource_pw0dp"]
+script = ExtResource("1_k81mf")
+label = "「敲门。」（下次白天来，头一家店便宜 {sky_shop}%）"
+labels = {
+"en": "\"Knock.\" (Next daytime visit: first shop {sky_shop}% off)"
+}
+outcomes = Array[ExtResource("2_11xvk")]([SubResource("Resource_bdk48"), SubResource("Resource_rgm6q")])
+
+[sub_resource type="Resource" id="Resource_a8i14"]
+script = ExtResource("7_xwam5")
+
+[sub_resource type="Resource" id="Resource_vekb8"]
+script = ExtResource("6_ibx4t")
+text = "他翻了个身。"
+texts = {
+"en": "He rolls over."
+}
+
+[sub_resource type="Resource" id="Resource_te8c3"]
+script = ExtResource("1_k81mf")
+label = "「替他把门板扶正。」（体力 +{restore_vitality_amount}）"
+labels = {
+"en": "\"Straighten the shutters for him.\" (Vitality +{restore_vitality_amount})"
+}
+outcomes = Array[ExtResource("2_11xvk")]([SubResource("Resource_a8i14"), SubResource("Resource_vekb8")])
+
+[resource]
+script = ExtResource("8_84qa8")
+id = &"event_night_sleeping_shop"
+title = "打烊了"
+titles = {
+"en": "Closed for the Night"
+}
+text = "门板上着，里面的人在打呼噜。门缝下面塞着一张价目单。"
+texts = {
+"en": "The shutters are up, and someone is snoring inside. A price list is tucked under the door."
+}
+options = Array[ExtResource("1_k81mf")]([SubResource("Resource_7634t"), SubResource("Resource_pw0dp"), SubResource("Resource_te8c3")])

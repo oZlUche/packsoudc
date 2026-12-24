@@ -39,20 +39,23 @@
       ]
     },
     {
-      "label": "「再拆一遍。」（倒计时 −{pass_time_actions}，三件稀有的机关零件里挑一件）",
+      "label": "「再拆一遍。」（倒计时 −{pass_time_actions}，{item:brass_gear} ×{give_item_count}，再从三件稀有的机关零件里挑一件）",
       "labels": {
-        "en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; pick one of three Rare parts)"
+        "en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; {item:brass_gear} ×{give_item_count}, and pick one of three Rare parts)"
       },
       "requires": [
         {
-          "type": "time_left",
-          "actions": 2
+          "type": "time_left"
         }
       ],
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 2
+          "type": "pass_time"
+        },
+        {
+          "type": "give_item",
+          "item": "brass_gear",
+          "count": 2
         },
         {
           "type": "next_event",

@@ -125,6 +125,11 @@ static func run_rules(t: TestCase) -> void:
 	t.eq(MapRubbing.why(rub, run.map_scale, null, &""), "", "一致就能用")
 	t.eq(MapRubbing.why(rub, &"large", null, &""), UiText.t("rub.scale"), "规模不同")
 	t.eq(MapRubbing.why(rub, run.map_scale, hard, &""), UiText.t("rub.difficulty"), "难度不同")
+	var pact_rub := rub.merged({"difficulty": String(Pact.ID), "pact": Pact.legacy(3)}, true)
+	pact_rub = JSON.parse_string(JSON.stringify(pact_rub))
+	t.eq(MapRubbing.why(pact_rub, run.map_scale, Pact.compose(Pact.legacy(3)), &""), "", "466：铜板选择一样就能用（存读后也认）")
+	t.eq(MapRubbing.why(pact_rub, run.map_scale, Pact.compose(Pact.legacy(4)), &""), UiText.t("rub.difficulty"), "466：选择不一样就是难度不同")
+	t.eq(MapRubbing.why(rub.merged({"difficulty": "ascension_3"}, true), run.map_scale, Pact.compose(Pact.legacy(3)), &""), "", "466：老拓本的进阶三认对应的选择")
 	t.eq(MapRubbing.why(rub, run.map_scale, null, &"cartographers"), UiText.t("rub.surveyor"), "勘探员")
 	t.eq(MapRubbing.why({}, &"", null, &""), UiText.t("rub.none"), "没有")
 	MapRubbing.settle(f.meta, run, false)
@@ -162,7 +167,7 @@ static func _unwalked(d: Dictionary) -> Dictionary:
 	return d
 
 
-## 出发页：点「用拓本」预览换成那张图，第二份底图和勘探员变灰；换规模就用不了
+## 出发页：点「用拓本」预览换成那张图，第二份底图不列、勘探员变灰；换规模就用不了
 static func frame_setup(t: TestCase, root: Window) -> void:
 	t.begin("RUBBING-01 · 出发页")
 	var f := _flow()
@@ -182,7 +187,7 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 	setup.choose_rubbing(true)
 	t.check(setup.rub_now() and not setup.second_map, "用拓本，第二份底图取消")
 	t.eq(_shape(setup.preview_graph(setup.chapter(), setup.scale_id)), _shape(MapGraph.from_dict(rub["map"])), "预览就是拓的那张")
-	t.check((setup.find_child("Atlas_2", true, false) as Button).disabled, "底图二变灰")
+	t.check(setup.find_child("Atlas_2", true, false) == null, "底图二不列")
 	t.eq(setup.specialty_why(&"cartographers", &""), UiText.t("rub.surveyor"), "勘探员说明原因")
 	var other: StringName = setup.scale_options().filter(func(s: StringName) -> bool: return String(s) != rub["scale"])[0]
 	setup.choose_scale(other)

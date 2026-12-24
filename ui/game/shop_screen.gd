@@ -58,6 +58,11 @@ var npc: NpcBadge = null
 var _sync_queued := false
 ## 盖在地上那一层的待成交标记（地上那一层不归这一屏，走的时候摘掉）
 var _ground_marks: Control = null
+## SIGN-01：这家店收这一件给多少；不收的不写
+func _sell_price(inst: ItemInstance) -> int:
+	return _session.sell_price_of(inst.def, inst)
+
+
 ## 457：钱不够时「成交」染的红；上一次是哪一方不够（换了一方才再说一句）
 const SHORT_TINT := Color(1.0, 0.45, 0.4)
 var _short_said: StringName = &""
@@ -112,6 +117,9 @@ func open(payload: Dictionary) -> void:
 		_odd.setup(self, _session, SHOP_BOARD)
 		shelf.add_child(_odd)
 		shelf.move_child(_odd, 0)
+	if _session != null and _session.odd == &"" and not _session.private and _lantern == null and RoadSigns.shop_open(flow.run, flow.run.travel.current_id):     # SIGN-01「别信他」
+		for v: InventoryView in [_view, _inv.board_view]:
+			preload("res://ui/widgets/price_layer.gd").over(v, _sell_price)
 	_drag.drop_outside_to_stash = false     # 店里放到外面 = 放回原处
 	_drag.drop_filter = _allow_drop
 	_inv.fuse_filter = _allow_craft     # 审查 A1：没成交的货不能拿去合成（会被消耗掉、结不了账）
@@ -676,9 +684,7 @@ func grab() -> bool:
 
 
 func leave() -> void:
-	if _visit_hint_up and _lantern != null:
-		_visit_hint_up = false
-		notice_layer().dismiss(_visit_hint())
+	_drop_visit_hint()
 	if _drag != null and _drag.is_dragging():
 		_drag.cancel()     # PAWN-01：手上那件先回原处，押台才对得上账
 	_flush_pawn()
@@ -1041,7 +1047,15 @@ func _mark(view: ContainerView) -> Control:
 	return m
 
 
+## FIRST-HOUR-01：离店就收 —— 按 Esc 走的没点过鼠标，原来这句会一路跟到地图、战斗和结算
+func _drop_visit_hint() -> void:
+	if _visit_hint_up:
+		_visit_hint_up = false
+		notice_layer().dismiss(_visit_hint())
+
+
 func _exit_tree() -> void:
+	_drop_visit_hint()
 	if _pawn != null and _pawn.board.changed.is_connected(_queue_pawn):
 		_pawn.board.changed.disconnect(_queue_pawn)
 	if _ground_marks != null and is_instance_valid(_ground_marks):

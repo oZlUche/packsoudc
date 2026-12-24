@@ -36,7 +36,6 @@ outcomes = Array[ExtResource("2_0r53o")]([SubResource("Resource_3y3x1"), SubReso
 script = ExtResource("3_fq1ld")
 target = 1
 min_steps = 2
-action_cost = 2
 
 [sub_resource type="Resource" id="Resource_xgis2"]
 script = ExtResource("6_spbuj")

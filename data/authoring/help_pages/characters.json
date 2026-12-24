@@ -4,7 +4,7 @@
   "display_names": {
     "en": "The Three Characters"
   },
-  "order": 7,
+  "category": "faith",
   "text": "角色的基础属性、起始背包和技能各不相同。科技对每个角色都生效，还能与角色技能叠加。出征带的钱由你从仓库拨出。\n\n{b}安德烈乌斯{/b}的生命和体力最低。战前选择【偷袭】，对手开战时就会失去三成生命。次数有限，抵达休息点可补充。失利后若能【求饶】，用金币和道具凑足对方的开价即可免去这次体力损失。核心点不能求饶。\n\n{b}布鲁图斯{/b}没有特殊技能，却拥有最高的生命、体力和负重上限，棋盘也最宽。\n\n{b}马库斯{/b}的耐力回复最快。【操练】让所有武器的重量和耐力消耗降低两成。胜利为军功牌积累军功，击败精英和核心获得更多。军功牌从铜章升至桂冠，能强化周围更大范围的武器，提高伤害和急速，降低耐力消耗。军功牌可移动，不能丢弃。",
   "texts": {
     "en": "Characters differ in base stats, starting bags and skills. Tech bonuses stack with character skills. You choose how many coins to bring from the Warehouse.\n\n{b}Andreus{/b} has the least Health and Vitality. Choose Ambush before battle to strip away thirty percent of the enemy's Health at the start. Rest spots replenish limited uses. If offered a chance to Beg for Mercy after a loss, pay the asking price in coins and items to avoid losing Vitality. You can't bargain at the Core.\n\n{b}Brutus{/b} has no special skills. He has the most Health and Vitality, the highest Load limit and the widest Board.\n\n{b}Marcus{/b} recovers Stamina fastest. Drill cuts weapon weight and Stamina costs by a fifth. Wins earn Honor for his Phalera, especially against elites and the Core. As it rises from Bronze to Laurel, it reaches more weapons, boosting damage and speed while lowering Stamina costs. You can move the Phalera but can't discard it."

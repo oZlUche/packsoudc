@@ -9,7 +9,9 @@ display_name = "战斗与战前准备"
 display_names = {
 "en": "Battle and Pre-battle"
 }
-order = 2
+category = &"combat"
+group = &"combat_rule"
+order = 1
 text = "战斗点、事件和搜索遭遇都可能引发战斗。先在战前准备中查看右侧对手的装备和属性，再整理左侧的棋盘。放在{zone:地上}的道具不参战，战后仍在原处。即使没有能出手的道具，也可以点【开战】。
 
 战斗播放时，时间轴随战况记录每次伤害和倒下的时刻。拖动时间轴查看细节，也可以暂停、调整倍速或跳过。
@@ -22,4 +24,4 @@ During Battle Playback, the timeline records each hit and fall as the fight unfo
 
 Win to claim loot. Losing a normal battle costs Vitality. Elites cost more, and losing at the Core ends your run in defeat. You can't retry a spent battle node. In a search encounter, a loss costs no Vitality and a win lets you keep searching."
 }
-related = Array[String](["auto_battle", "vitality", "extraction_and_defeat"])
+related = Array[String](["auto_battle", "vitality", "extraction_and_defeat", "terrain", "fight_recap"])

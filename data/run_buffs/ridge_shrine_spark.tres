@@ -36,7 +36,7 @@ display_name = "神龛借雷"
 display_names = {
 "en": "Borrowed Thunder"
 }
-description = "本局造成的【雷电】伤害 {modify_damage_percent|signed}%"
+description = "本局造成的雷电伤害 {modify_damage_percent|signed}%"
 descriptions = {
 "en": "Lightning damage dealt {modify_damage_percent|signed}% for this run"
 }
