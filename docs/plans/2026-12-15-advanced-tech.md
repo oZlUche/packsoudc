@@ -8,7 +8,7 @@
 > | [TECH-TUNE-01](../collaboration/推进/发布/2026-12-23-内容第十六批.md#tech-tune-01) | 配重扣、转向衬板 | claude-2 | `collab/tech-tune-01-r1` | 已交（12-23 开工） |
 > | [TECH-LAB-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#tech-lab-01) | 拆样制模、路标拓印 | fix-02 | `collab/tech-lab-01-r1` | 已入 main #3231 |
 > | [STACK-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#stack-01) | 叠放工艺四级 | claude-3 | `collab/stack-01-r1` | 已指定，待开工 |
-> | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `claude/project-thread-jxumuu` | 已交 #PRNO |
+> | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `claude/project-thread-jxumuu` | 已交 #3264 |
 > | [STAGGER-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#stagger-01) | 错峰装填 | fix-02 | `collab/stagger-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
