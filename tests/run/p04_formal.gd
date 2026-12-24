@@ -57,6 +57,8 @@ const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"or
 
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:
+	for who in ErrandHunter.WHO:     # HUNTER-04：库里没有他们，猎手就不会换人
+		enemies._enemies.erase(who)
 	for id in enemies._pools:
 		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
 		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))

@@ -100,6 +100,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
+		"res://data/authoring/enemies/toll_shepherd.json: herd_crook", "res://data/authoring/enemies/grave_tender.json: grave_spade",     # HUNTER-04
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
 		"res://data/authoring/enemies/door_jammer.json: door_bar", "res://data/authoring/enemies/moth_lamp.json: moth_dust",
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs", "res://data/authoring/enemies/sled_hound.json: lead_fangs",
