@@ -5,18 +5,18 @@
     "en": "Pawn Board"
   },
   "category": "map",
-  "order": 16,
+  "order": 17,
   "text": "急着用钱，又舍不得卖，就把东西押在店里。押一件，拿这家店收购价 {rule:pawn_share}% 的现钱。押着的不占背包，也不算重量。\n\n这一局里哪家店都能赎，多付 {rule:pawn_fee}%。离开前没赎的，归商人。",
   "texts": {
     "en": "Need coins but don't want to sell? Pawn an item for {rule:pawn_share}% of what the shop pays. Pawned items take no space and weigh nothing.\n\nRedeem at any shop this run for {rule:pawn_fee}% more. Whatever you don't redeem before leaving goes to the merchant."
   },
+  "related": [
+    "shop",
+    "odd_shops"
+  ],
   "where": "路上的商店，在商人的棋盘旁边。",
   "wheres": {
     "en": "In shops on the road, beside the merchant's board."
   },
-  "met": "pawn_board",
-  "related": [
-    "shop",
-    "odd_shops"
-  ]
+  "met": "pawn_board"
 }
