@@ -1259,6 +1259,12 @@ const TEXT := {
 	"trick.resin_off": {"zh": "树胶震掉了 %d 层", "en": "%d layers of resin are knocked off"},
 	"trick.gnaw": {"zh": "啃绳：每命中你一次，你失去 %d 点耐力", "en": "Gnawing: every hit costs you %d Stamina"},     # MAP07-B
 	"trick.gnaw_hit": {"zh": "被它咬掉 %d 点耐力", "en": "The bite costs %d Stamina"},
+	"trick.loop": {"zh": "下套：你伤害最高的那把武器被套住，每出手一次，冷却多 %s 秒，最多多 %s 秒", "en": "Snare: your hardest-hitting weapon is caught. Each time it strikes, its cooldown grows by %s s, up to %s s more"},     # HUNTER-03
+	"trick.loop_now": {"zh": "。现在会套住%s", "en": ". Would catch now: %s"},
+	"trick.loop_none": {"zh": "。你现在没有会出手的武器", "en": ". You have no weapon that strikes now"},
+	"trick.loop_hit": {"zh": "套子收紧，%s的冷却多 %s 秒", "en": "The snare tightens: %s has %s s more cooldown"},
+	"trick.loop_mark": {"zh": "套住", "en": "Snare"},
+	"trick.hollow": {"zh": "看包：你背包里每空一格，他的伤害多 1，最多多 %d。现在多 %d", "en": "Weighs your pack: +1 damage for every empty cell in your bag, up to %d. Now: +%d"},
 	"trick.ballast": {"zh": "压舱：开战时，按你背包里最重一件的重量，每点得 %d 点【护甲】，最多 %d 点", "en": "Ballast: at battle start he gains %d Armor for each point of weight of the heaviest item in your bag, up to %d"},
 	"trick.ballast_now": {"zh": "。现在最重的是%s，重 %d，得 %d 点", "en": ". Heaviest now: %s, weight %d, %d Armor"},
 	"trick.ballast_none": {"zh": "。你现在没带有重量的东西", "en": ". You carry nothing with weight now"},

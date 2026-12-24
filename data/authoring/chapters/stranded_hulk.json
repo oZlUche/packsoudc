@@ -4,6 +4,7 @@
   "display_names": {
     "en": "Stranded Hulk"
   },
+  "local_hunter": "wreck_salvor",
   "map_source": {
     "generator_id": "deck",
     "generator_config": {

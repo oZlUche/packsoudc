@@ -63,6 +63,8 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 		ShuttleCase.pull(rc)     # BAG-PACK-03
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
+	if rc.opponent() != null and rc.opponent().trick != null:
+		rc.opponent().trick.foe_fired(rc)     # HUNTER-03
 	_reschedule(ctx, owner, rt, rc)
 	if fired and rt.buff == null and not owner.exhibit.is_empty():
 		preload("res://core/battle/exhibit_battle.gd").on_fire(ctx, owner, rt.source_uid)     # COLLECTOR-08 发条盒

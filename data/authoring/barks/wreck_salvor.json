@@ -1,0 +1,68 @@
+{
+  "id": "wreck_salvor",
+  "lines": [
+    {
+      "key": "open",
+      "text": "包这么空，是等我来装？",
+      "texts": {
+        "en": "Such an empty pack. Saving room for me?"
+      }
+    },
+    {
+      "key": "status",
+      "text": "海水泡过的，不怕这个。",
+      "texts": {
+        "en": "I've soaked in worse."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "船又响了？",
+      "texts": {
+        "en": "Was that the ship?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "破了就破了，底下还有。",
+      "texts": {
+        "en": "Let it break. There's more below."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "你比船板硬。",
+      "texts": {
+        "en": "You're tougher than deck planks."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "别把我留在底舱……",
+      "texts": {
+        "en": "Don't leave me in the hold..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你快沉了。",
+      "texts": {
+        "en": "You're going under."
+      }
+    },
+    {
+      "key": "win",
+      "text": "捞着了。",
+      "texts": {
+        "en": "Got a good haul."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "让别人来捞我吧……",
+      "texts": {
+        "en": "Someone else can fish me out..."
+      }
+    }
+  ]
+}

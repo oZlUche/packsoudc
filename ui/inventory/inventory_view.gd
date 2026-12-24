@@ -166,6 +166,8 @@ var snare_uid := -1:
 		if snare_uid != v:
 			snare_uid = v
 			queue_redraw()
+## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
+var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
@@ -1023,7 +1025,7 @@ func _draw_pickup_fuse() -> void:
 ## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
 	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
-	_draw_fate(snare_uid, SNARE_COLOR, "snare.mark")
+	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
 
 
 func _draw_fate(uid: int, color: Color, key: String) -> void:

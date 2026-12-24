@@ -22,6 +22,8 @@ const ALL := {
 	&"stamina_gnaw": "res://core/battle/tricks/stamina_gnaw.gd",     # MAP07-B
 	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
 	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
+	&"loop_snare": "res://core/battle/tricks/loop_snare.gd",     # HUNTER-03
+	&"hollow_pack": "res://core/battle/tricks/hollow_pack.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"
@@ -132,6 +134,16 @@ func hurt(_ctx: BattleContext, _owner: CombatantRuntime, _amount: int) -> void:
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
 	return base
+
+
+## HUNTER-03：对面的规则这一次的冷却
+func hinder(_rc: RuleContext, base: int) -> int:
+	return base
+
+
+## HUNTER-03：对面的规则到点求值完，排下一次之前（这一轮的冷却在出手前就定好了，要改在这里补）
+func foe_fired(_rc: RuleContext) -> void:
+	pass
 
 
 ## 自己的规则到点求值完（[param fired] 假 = 付不起耐力），排下一次之前

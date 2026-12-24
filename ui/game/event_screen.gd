@@ -461,7 +461,12 @@ func _open_local_note() -> void:
 	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)     # 顶端栏盖得住上沿，放下沿
 	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	note.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var rewrite := func() -> void: text.text = _local_intel()
+	var view := _bag.get("board_view") as InventoryView
+	var rewrite := func() -> void:
+		text.text = _local_intel()
+		if view != null:     # HUNTER-03：会被套住的那把描出来
+			view.snare_key = "trick.loop_mark"
+			view.snare_uid = LocalHunter.snared(flow.run, int(flow.run.events.pending.get("hunter", -1)))
 	rewrite.call()
 	var board := flow.run.board
 	board.changed.connect(rewrite)
