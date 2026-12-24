@@ -63,12 +63,14 @@ func _tile(key: String) -> Button:
 	return btn
 
 
-## 拿 [param key]（一次：第二下不发）
+## 拿 [param key]（一次：第二下不发）。没拿成（写档失败，流程已放回原样）就还能再选
 func take(key: String) -> void:
 	if _sent or not key in offer:
 		return
 	_sent = true
 	taken.emit(key)
+	if run != null and P07TheftSettlement.tidying(run) == "":
+		_sent = false
 
 
 func tiles() -> Array[Button]:

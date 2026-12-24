@@ -4687,11 +4687,13 @@ func steal(v: Dictionary) -> Dictionary:
 	if run == null:
 		return {"ok": false, "why": P07TheftSettlement.X_OFF}
 	var node := P07EncounterActions.pending_fixed(run)
+	var snap := _theft_snap()
 	var res := P07TheftSettlement.steal(run, v)
 	if bool(res.get("ok", false)) and not bool(res.get("empty", false)):
 		P07AndreusTen.acted(run, node)     # P07-L1-18：偷过就不能再探
-	if bool(res.get("ok", false)) or bool(res.get("empty", false)):
-		save()
+	if (bool(res.get("ok", false)) or bool(res.get("empty", false))) and not save() and not bool(res.get("replay", false)):
+		_theft_restore(snap)     # QA-Action-Ledger：没写成档 = 这一手没发生（掷骰由这次接敌的种子定，再按结果不变）
+		return {"ok": false, "why": P07TheftSettlement.X_SAVE, "hit": false, "empty": false, "replay": false}
 	if not bool(res.get("replay", false)) and (bool(res.get("empty", false)) or (bool(res.get("ok", false)) and not bool(res.get("hit", false)))):
 		_go(Screen.PREBATTLE, _prebattle_payload())     # 查空 / 失手被抓：这一页重排（偷取灰掉；被抓只剩开战）
 	return res
@@ -4702,6 +4704,7 @@ func steal(v: Dictionary) -> Dictionary:
 func steal_pick(key: String) -> ItemInstance:
 	if run == null:
 		return null
+	var snap := _theft_snap()
 	var inst := P07TheftSettlement.pick(run, key)
 	if inst == null:
 		return null
@@ -4712,9 +4715,33 @@ func steal_pick(key: String) -> ItemInstance:
 		guard += 1
 		box = GridInventory.new(box.size + Vector2i(1, 1), 0, false)
 	run._offer_loot(box, false)     # 锁定时已编号、上过词条：不再上一次
-	save()
+	if not save():
+		_theft_restore(snap)     # QA-Action-Ledger：没写成档 = 没拿，候选还在，可以再选
+		return null
 	_flush()
 	return inst
+
+
+## QA-Action-Ledger：偷取和选物会改到的局内状态 —— [method _ten_snap] 那几样，加上偷取原池、技能次数、待取的战利品、
+## 物品来源和排着的屏。写档没成功时按它放回
+func _theft_snap() -> Dictionary:
+	return _ten_snap().merged({"theft": run.theft_settlement.duplicate(true), "loot": run.pending_loot,
+		"commits": run.loot_commits, "sources": run.item_sources.duplicate(true), "queue": _queue.duplicate(),
+		"uses": run.skills.uses_left.duplicate(true) if run.skills != null else {},
+		"spent": run.skills.spent.duplicate(true) if run.skills != null else {}})
+
+
+func _theft_restore(snap: Dictionary) -> void:
+	_ten_restore(snap)
+	run.theft_settlement = (snap["theft"] as Dictionary).duplicate(true)
+	run.pending_loot = snap["loot"]
+	run.loot_commits = int(snap["commits"])
+	run.item_sources = (snap["sources"] as Dictionary).duplicate(true)
+	_queue.assign(snap["queue"])
+	if run.skills != null:
+		run.skills.uses_left = (snap["uses"] as Dictionary).duplicate(true)
+		run.skills.spent = (snap["spent"] as Dictionary).duplicate(true)
+		run.skills.changed.emit()
 
 
 ## P07-L1-18：战前屏「趁乱脱身」那一键的样子（[method P07AndreusTen.chaos_view]；不给 = shown 为 false）
@@ -6652,10 +6679,11 @@ func take_loot(uid: int) -> bool:
 	if run == null:
 		return false
 	var held := _loot_uids()
+	var stolen := P07TheftSettlement.tidying(run) != ""
 	var ok := run.take_loot(uid)
 	seen_loot.erase(uid)
 	if run.pending_loot == null:
-		_after_loot(held)
+		_after_loot(held, stolen)
 	return ok
 
 
@@ -6663,25 +6691,30 @@ func take_all_loot() -> int:
 	if run == null:
 		return 0
 	var held := _loot_uids()
+	var stolen := P07TheftSettlement.tidying(run) != ""
 	var n := run.take_all_loot()
-	_after_loot(held)
+	_after_loot(held, stolen)
 	return n
 
 
 func discard_loot() -> void:
 	if run == null:
 		return
+	var stolen := P07TheftSettlement.tidying(run) != ""
 	P07TheftSettlement.dropped(run)     # P07-L1-17：偷到的那件正在整理：不要了（不回池、不退次数）
 	var held := _loot_uids()
 	run.discard_loot()
-	_after_loot(held)
+	_after_loot(held, stolen)
 
 
 ## 这一份待拾取处理完了（拿完 / 全拿 / 不要了）：忘掉它里面「亮过」的，往下走
-func _after_loot(held: Array[int]) -> void:
+## [param stolen] = 这一份是偷来、正在整理的那件
+func _after_loot(held: Array[int], stolen: bool) -> void:
 	_forget_seen(held)
 	if run.pending_loot == null:
 		P07TheftSettlement.after_loot(run)     # P07-L1-17：偷到的那件收完了：回到战前屏（同一敌人）
+		if stolen:
+			save()     # QA-Action-Ledger：收完就落盘，不然读最近的档又回到没收
 	_flush()
 
 
@@ -7093,6 +7126,10 @@ func _flush() -> void:
 	if run != null and run.events.pending_event() != null:
 		# 队列空了还有一个等着选的事件（接着放的、或读档回来的）
 		_go(Screen.EVENT, {"node": run.events.pending_node(), "def": run.events.pending_event()})
+		return
+	if run != null and run.pending_loot != null and P07TheftSettlement.tidying(run) != "":
+		# QA-Action-Ledger：偷到的那件还没收（读档回来的）：先收，收完才回战前屏
+		_go(Screen.LOOT, {"container": run.pending_loot})
 		return
 	if run != null and not run.events.pending_battle.is_empty():
 		# 084：等着开打的一场（读档回来的）：停在战前准备屏
