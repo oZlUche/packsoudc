@@ -1339,6 +1339,8 @@ static func import_level_rules(data: Dictionary, ctx: Context, report: ImportRep
 				report.error(at + ".excludes", "互斥的牌 '%s' 不在池里" % x)
 		if float(r.get("weight", 1.0)) < 0.0:
 			report.error(at + ".weight", "不能是负数")
+		if float(r.get("weight_after", 0.0)) < 0.0:
+			report.error(at + ".weight_after", "不能是负数")
 		var req := String(r.get("requires", ""))
 		if req != "" and not [String(LevelRules.REQ_WEAPON), String(LevelRules.REQ_ELEMENT)].has(req) and not ctx.tags.is_empty() and not ctx.tags.has(StringName(req)):
 			report.error(at + ".requires", "认不得的出牌条件 '%s'（weapon / element / 一个标签）" % req)
