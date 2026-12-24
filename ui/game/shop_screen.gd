@@ -58,6 +58,11 @@ var npc: NpcBadge = null
 var _sync_queued := false
 ## 盖在地上那一层的待成交标记（地上那一层不归这一屏，走的时候摘掉）
 var _ground_marks: Control = null
+## SIGN-01：这家店收这一件给多少；不收的不写
+func _sell_price(inst: ItemInstance) -> int:
+	return _session.sell_price_of(inst.def, inst)
+
+
 ## 457：钱不够时「成交」染的红；上一次是哪一方不够（换了一方才再说一句）
 const SHORT_TINT := Color(1.0, 0.45, 0.4)
 var _short_said: StringName = &""
@@ -111,6 +116,9 @@ func open(payload: Dictionary) -> void:
 		_odd.setup(self, _session, SHOP_BOARD)
 		shelf.add_child(_odd)
 		shelf.move_child(_odd, 0)
+	if _session != null and _session.odd == &"" and not _session.private and _lantern == null and RoadSigns.shop_open(flow.run, flow.run.travel.current_id):     # SIGN-01「别信他」
+		for v: InventoryView in [_view, _inv.board_view]:
+			preload("res://ui/widgets/price_layer.gd").over(v, _sell_price)
 	_drag.drop_outside_to_stash = false     # 店里放到外面 = 放回原处
 	_drag.drop_filter = _allow_drop
 	_inv.fuse_filter = _allow_craft     # 审查 A1：没成交的货不能拿去合成（会被消耗掉、结不了账）
