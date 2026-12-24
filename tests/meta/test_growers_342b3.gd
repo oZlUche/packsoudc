@@ -34,7 +34,7 @@ static func run_content(t: TestCase) -> void:
 	var total := 0
 	for c in Commissions.of_faction(&"growers"):
 		total += Commissions.reputation_of(c)
-	t.eq(total, 25, "到 25")
+	t.eq(total, 30, "到 25，NOTE-04《夜里才有的》再加 5")
 	t.eq(String(Commissions.def(&"growers_permit").stages[0].params.get("crop", "")), "bitter_leaf", "许可单：苦叶草")
 	t.eq(Commissions.validate_all(Commissions.defs(), Commissions.factions()), [] as Array[String], "前置、阵营查得过")
 

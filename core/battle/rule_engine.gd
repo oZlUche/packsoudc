@@ -139,7 +139,7 @@ static func _settle(
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
 	var short := unpaid(all_costs, rc)
-	if short != null:
+	if short != null and not RuleBreakers.thins(rc, all_costs, short):
 		if ctx.trace != null:
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
 		_emit_skipped(ctx, owner, rt, rc, short)
@@ -220,6 +220,8 @@ static func _emit_fired(ctx: BattleContext, owner: CombatantRuntime, rt: RuleRun
 		if side.trick != null:
 			side.trick.item_fired(ctx, owner.side, rt.source_uid, owner.tags_of(rt.source_uid).has(&"weapon"))
 	rc.fire_seq = seq
+	if owner.throws != null:
+		owner.throws.acted[rt.source_uid] = true     # THROW-01 扔包
 	WeaponHabits.on_fired(ctx, owner, rt)     # WEAPON-01 拦路长枪
 	WeaponHabits.on_strike(ctx, owner, rt)
 	Gloves.on_fired(owner, rc)     # GLOVE-01 铁手套

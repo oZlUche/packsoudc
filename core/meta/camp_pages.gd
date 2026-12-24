@@ -1,4 +1,4 @@
-## CAMP-TIDY-01：营地「后勤」的十页分在三处；每处上回看的是哪一页、哪些页的红点看过了（[member MetaState.camp_pages]）。
+## CAMP-TIDY-01：营地「后勤」的各页分在三处；每处上回看的是哪一页、哪些页的红点看过了（[member MetaState.camp_pages]）。
 ## 新加的营地页写进 [constant PLACES] 的三处之一，左列不再加键
 class_name CampPages
 extends RefCounted
@@ -7,7 +7,7 @@ const TRADE := "trade"
 const CRAFT := "craft"
 const HALL := "hall"
 const PLACES := {
-	TRADE: ["market", "vault", "gallery"],
+	TRADE: ["market", "vault", "gallery", "stall", "fair"],
 	CRAFT: ["smithy", "alchemy", "nursery", "canteen"],
 	HALL: ["bench", "puzzles", "pantheon"],
 }

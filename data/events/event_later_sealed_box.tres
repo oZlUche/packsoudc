@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_wj4ou"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_4ddoe"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="3_u7eaq"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/later_promise.gd" id="4_jjhnn"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_kpscw"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_p81df"]
+
+[sub_resource type="Resource" id="Resource_yoy1h"]
+script = ExtResource("3_u7eaq")
+item = &"sealed_box"
+
+[sub_resource type="Resource" id="Resource_mkxkr"]
+script = ExtResource("4_jjhnn")
+what = &"box"
+
+[sub_resource type="Resource" id="Resource_a2o08"]
+script = ExtResource("1_wj4ou")
+label = "「好。」（{item:sealed_box}：路上打的仗越多，里面越多）"
+labels = {
+"en": "\"All right.\" ({item:sealed_box}: more battles, more inside)"
+}
+outcomes = Array[ExtResource("2_4ddoe")]([SubResource("Resource_yoy1h"), SubResource("Resource_mkxkr")])
+
+[sub_resource type="Resource" id="Resource_utcvi"]
+script = ExtResource("4_jjhnn")
+what = &"open"
+
+[sub_resource type="Resource" id="Resource_poa4y"]
+script = ExtResource("1_wj4ou")
+label = "「现在就开。」（一件稀有装备）"
+labels = {
+"en": "\"I'll open it now.\" (One rare piece of gear)"
+}
+outcomes = Array[ExtResource("2_4ddoe")]([SubResource("Resource_utcvi")])
+
+[resource]
+script = ExtResource("6_p81df")
+id = &"event_later_sealed_box"
+title = "别打开"
+titles = {
+"en": "Don't Open It"
+}
+text = "一只封好的盒子。「到了门口再打开。提前打开的话，里面的就不是给你的了。」"
+texts = {
+"en": "A sealed box. \"Open it once you reach the way out. Open it early, and what's inside isn't for you.\""
+}
+options = Array[ExtResource("1_wj4ou")]([SubResource("Resource_a2o08"), SubResource("Resource_poa4y")])

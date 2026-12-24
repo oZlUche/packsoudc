@@ -1,0 +1,21 @@
+{
+  "id": "umbrella_coat",
+  "display_name": "檐下那人的外套",
+  "entries": [
+    {
+      "item": "studded_leather"
+    },
+    {
+      "item": "chain_mail"
+    },
+    {
+      "item": "bone_harness"
+    },
+    {
+      "item": "glazed_scale"
+    },
+    {
+      "item": "mourner_coat"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "smith_juggling_axes",
+  "output": "juggling_axes",
+  "inputs": {
+    "ironwood_branch": 1,
+    "steel_ingot": 1
+  },
+  "funds": 60,
+  "group": "hammer",
+  "level": 2
+}

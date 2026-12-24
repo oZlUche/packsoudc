@@ -78,6 +78,8 @@ var perks: Dictionary = {}
 ## FIELD-01：摆着的、收着的田里摆件（[FieldGear]）。没买过就是空的，不写进存档
 var gear: Dictionary = {}
 var shed: Array[Dictionary] = []
+## FAIR-01：种过的作物（String → true），换种子的只给没种过的。老存档从正种着的算起
+var sown: Dictionary = {}
 ## 老档（一畦一种）读回来还没摆进棋盘的：[{"field", "crop", "left"}]，[method adopt_legacy] 摆
 var _legacy: Array[Dictionary] = []
 
@@ -258,6 +260,7 @@ static func plant_dropped(meta: MetaState) -> Array[StringName]:
 				continue
 			var crop := crop_for_seed(it.def)
 			n.growth[it.uid] = _start(crop, TradeKits.grafted(it))
+			n.sown[String(crop)] = true
 			it.state.erase(TradeKits.GRAFTED)
 			n.seq += 1
 			out.append(crop)
@@ -324,6 +327,7 @@ static func sow(meta: MetaState, i: int, crop: StringName, items: ItemDatabase =
 	g.place(inst, where["origin"], int(where["rotation"]))
 	var n := meta.nursery
 	n.growth[inst.uid] = _start(crop, grafted)
+	n.sown[String(crop)] = true
 	n.seq += 1
 	meta.changed.emit()
 	return ""
@@ -544,6 +548,8 @@ func to_dict() -> Dictionary:
 		out["gear"] = FieldGear.placed_to_list(self)
 	if not shed.is_empty():
 		out["shed"] = shed.duplicate(true)
+	if not sown.is_empty():
+		out["sown"] = sown.keys()
 	return out
 
 
@@ -592,6 +598,11 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 	n.seq = int(src.get("seq", 0))
 	if src.get("perks", null) is Dictionary:
 		n.perks = MapGraph.normalize(src["perks"])
+	for crop in src.get("sown", []) if src.get("sown", null) is Array else []:
+		if CROPS.has(StringName(String(crop))):
+			n.sown[String(crop)] = true
+	for uid in n.growth:
+		n.sown[String(n.growth[uid]["crop"])] = true
 	FieldGear.read(n, src)
 	return n
 

@@ -29,11 +29,14 @@ static func _begin(f: GameFlow, chapter: StringName, share: float, p_seed: int =
 	var c := f.chapter_of(chapter)
 	var was := c.old_event_share
 	var hands := c.hands_share
+	var later := c.later_share
 	c.hands_share = 0.0     # HANDS-01 先占普通事件点，这里只看老图这一则
+	c.later_share = 0.0     # LATER-01 也换普通事件点
 	c.old_event_share = share
 	var run := f.begin(c, f.loadout_of(&"standard"), p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
 	c.old_event_share = was
 	c.hands_share = hands
+	c.later_share = later
 	var lv := LevelModule.of(run)
 	while lv != null and lv.pending() > 0:
 		lv.pick(0)

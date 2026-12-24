@@ -28,6 +28,9 @@ func _amount_fp(ctx: RuleContext) -> int:
 		v = ctx.owner.role.price(ctx, resource_key, v)     # 478
 	if _first_cut(ctx):
 		v = roundi(v * (100 - ctx.owner.first_cost_pct) / 100.0)
+	if resource_key == BattleStats.RES_STAMINA:     # HULK-BOSS-03：泡在水里的减半；泡过水的谱子再减半
+		v = roundi(v * (100 - int(ctx.owner.eased.get(ctx.source_uid(), 0))) / 100.0)
+		v = roundi(v * RuleBreakers.THIN_PCT / 100.0) if ctx.thin else v
 	return _numbed(ctx, v)
 
 
@@ -103,6 +106,8 @@ func pay(ctx: RuleContext) -> void:
 		ctx.owner.halve_on(ctx.battle, BuffDef.HALVE_STAMINA_PAID)     # 用完减半
 		if paid_stamina > 0 and ctx.owner.role != null:
 			ctx.owner.role.paid(ctx, resource_key, paid_stamina)     # 478
+		if not ctx.owner.terrain.is_empty():
+			Terrain.paid(ctx, paid_stamina)     # TERRAIN-01
 
 func trace_info(ctx: RuleContext) -> Dictionary:
 	var out := {"cost": "ResourceCost", "resource": String(resource_key), "need": summed if summed >= 0 else _amount_fp(ctx),

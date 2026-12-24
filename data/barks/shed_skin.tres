@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_mnxkg"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_0mjmh"]
+
+[sub_resource type="Resource" id="Resource_h6kky"]
+script = ExtResource("1_mnxkg")
+key = &"open"
+text = "嘶，痒。"
+texts = {
+"en": "Hss. It itches."
+}
+
+[sub_resource type="Resource" id="Resource_gqben"]
+script = ExtResource("1_mnxkg")
+key = &"open"
+text = "嘶……快掉了。"
+texts = {
+"en": "Hss... nearly off."
+}
+
+[sub_resource type="Resource" id="Resource_jsojf"]
+script = ExtResource("1_mnxkg")
+key = &"reaction"
+text = "嘶嘶！"
+texts = {
+"en": "Hsss!"
+}
+
+[sub_resource type="Resource" id="Resource_mytna"]
+script = ExtResource("1_mnxkg")
+key = &"hp_half"
+text = "嘶！轻多了！"
+texts = {
+"en": "Hss! So much lighter!"
+}
+
+[sub_resource type="Resource" id="Resource_32wlj"]
+script = ExtResource("1_mnxkg")
+key = &"hp_low"
+text = "嘶……"
+texts = {
+"en": "Hss..."
+}
+
+[sub_resource type="Resource" id="Resource_8bnfn"]
+script = ExtResource("1_mnxkg")
+key = &"foe_low"
+text = "你的皮也松了。"
+texts = {
+"en": "Your skin's loose too."
+}
+
+[sub_resource type="Resource" id="Resource_xfyhd"]
+script = ExtResource("1_mnxkg")
+key = &"foe_low"
+text = "嘶，剥下来。"
+texts = {
+"en": "Hss. Peel it off."
+}
+
+[sub_resource type="Resource" id="Resource_i6cin"]
+script = ExtResource("1_mnxkg")
+key = &"win"
+text = "新的，合身。"
+texts = {
+"en": "New one. Fits."
+}
+
+[sub_resource type="Resource" id="Resource_jgsuq"]
+script = ExtResource("1_mnxkg")
+key = &"lose"
+text = "…………"
+texts = {
+"en": "..."
+}
+
+[resource]
+script = ExtResource("2_0mjmh")
+id = &"shed_skin"
+lines = Array[ExtResource("1_mnxkg")]([SubResource("Resource_h6kky"), SubResource("Resource_gqben"), SubResource("Resource_jsojf"), SubResource("Resource_mytna"), SubResource("Resource_32wlj"), SubResource("Resource_8bnfn"), SubResource("Resource_xfyhd"), SubResource("Resource_i6cin"), SubResource("Resource_jgsuq")])

@@ -26,7 +26,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 62
+      "damage": 74
     },
     "rules": [
       {

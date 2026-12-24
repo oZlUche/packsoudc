@@ -33,6 +33,7 @@ const KINDS := {
 	&"search_resource": {"glyph": "资", "color": Color("c48a3a")},     # 456
 	&"search_room": {"glyph": "屋", "color": Color("e2c08a")},     # AREA-02
 	&"search_well": {"glyph": "井", "color": Color("8fb0bd")},     # AREA-03
+	&"search_hive": {"glyph": "蜂", "color": Color("e0a83a")},     # AREA-04
 }
 ## 456：还没有自己图标的长相借哪张图
 const ICON_ALIAS := {}
@@ -41,6 +42,7 @@ const KIND_NAMES := {
 	&"search_mine": "矿脉", &"search_grove": "林地", &"search_remains": "遗骸", &"search_runes": "符文堆", &"search_resource": "资源点",
 	&"search_room": "屋子",
 	&"search_well": "井",
+	&"search_hive": "蜂箱",
 }
 
 ## 166（作者定）：左下角图例用的短名（地图上一眼看的那种；岔路口不列）。长名（事件文本、日志）照旧在 [NodeText]。
@@ -92,6 +94,8 @@ static func kind_key(n: MapNode) -> StringName:
 		return &"search_room"     # AREA-02
 	if WellModule.level_of(n) > 0:
 		return &"search_well"     # AREA-03
+	if BeeModule.hive_of(n) > 0:
+		return &"search_hive"     # AREA-04
 	if ResourceNodes.is_resource(n):
 		return &"search_resource"     # 456：材料点都画成资源点
 	return &""

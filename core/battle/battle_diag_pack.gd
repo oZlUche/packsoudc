@@ -39,6 +39,14 @@ static func capture(a: CombatantSpec, b: CombatantSpec, rng: RandomNumberGenerat
 	return pack
 
 
+## 打完补一笔：扔出去的东西这一场出现过的「谁不在」（[ThrowPlan]，用到才算，开打前抓不到）
+func learn(a: CombatantSpec, b: CombatantSpec) -> void:
+	for i in 2:
+		var spec: CombatantSpec = [a, b][i]
+		if spec.throws != null:
+			sides[i]["throws"] = spec.throws.data()
+
+
 ## 按包里的输入重跑一遍
 func rerun() -> BattleResult:
 	var rng := RandomNumberGenerator.new()

@@ -186,6 +186,7 @@ func _rebuild(c: Canteen) -> void:
 	keys.add_child(roast_btn)
 	_brew_btn = UiTheme.make_stone_button(UiText.t("brew.back" if brew.visible else "brew.go"), func(): show_brew(not brew.visible), false, KEY_SIZE, 18)
 	_brew_btn.name = "Brew"
+	_brew_btn.visible = flow.brew_open()     # PACE-01
 	keys.add_child(_brew_btn)
 	_roast_note = UiTheme.make_label("", 15, StoneKit.DIM)
 	_roast_note.name = "RoastNote"

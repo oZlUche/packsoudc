@@ -31,7 +31,8 @@
     "smith_hide_drum": "配件不带词条（乐器）", "smith_bone_flute": "配件不带词条（乐器）", "smith_hand_bell": "配件不带词条（乐器）", "smith_reed_pipe": "配件不带词条（乐器）", "smith_horn_lute": "配件不带词条（乐器）",
     "smith_charm_haste": "纸符不带词条", "smith_charm_silence": "纸符不带词条", "smith_charm_guard": "纸符不带词条",
     "smith_whistling_arrows": "箭不带词条", "smith_hook_arrows": "箭不带词条", "smith_gravel_arrows": "箭不带词条", "smith_threaded_arrows": "箭不带词条",
-    "smith_rope_gloves": "配件不带词条（手套靴子）", "smith_felt_boots": "配件不带词条（手套靴子）", "smith_falconer_glove": "配件不带词条（手套靴子）", "smith_mailed_fists": "配件不带词条（手套靴子）", "smith_nailed_boots": "配件不带词条（手套靴子）", "smith_left_glove": "配件不带词条（手套靴子）", "smith_soft_soles": "配件不带词条（手套靴子）"},
+    "smith_rope_gloves": "配件不带词条（手套靴子）", "smith_felt_boots": "配件不带词条（手套靴子）", "smith_falconer_glove": "配件不带词条（手套靴子）", "smith_mailed_fists": "配件不带词条（手套靴子）", "smith_nailed_boots": "配件不带词条（手套靴子）", "smith_left_glove": "配件不带词条（手套靴子）", "smith_soft_soles": "配件不带词条（手套靴子）",
+    "smith_returning_blade": "只在铁匠铺打（THROW-01）", "smith_fish_spear": "只在铁匠铺打（THROW-01）", "smith_sling_stones": "只在铁匠铺打（THROW-01）", "smith_juggling_axes": "只在铁匠铺打（THROW-01）", "smith_last_resort": "配件不带词条（扔包）"},
   "real_only": {"smith_mage_staff": [{"slot": "gem"}], "smith_magus_staff": [{"slot": "gem"}], "smith_mithril_sword": [{"slot": "gem"}], "smith_grand_magus_staff": [{"slot": "gem"}]},
   "tiers": {
     "0": {"on": true, "gate": "none", "recipes": ["smith_shortsword"]},

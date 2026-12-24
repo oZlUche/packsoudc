@@ -14,6 +14,7 @@ static func _flow(done: Array = []) -> GameFlow:
 		f.meta.grant_unlock(StringName("main:%s" % id))
 	f.meta.grant_unlock(&"prologue_done")
 	f.meta.grant_unlock(&"prologue2_done")
+	f.meta.set_flag(BorrowedUmbrella.CLOSED)     # CHAIN-03 也顶普通事件，这里不让它来
 	for id: StringName in done:
 		_finish(f.meta, id)
 	return f
@@ -24,11 +25,10 @@ static func _finish(meta: MetaState, id: StringName) -> void:
 
 
 static func _begin(f: GameFlow, chapter: StringName, p_seed: int = 7) -> RunState:
-	var c := f.chapter_of(chapter)     # 和出征页一样：先挑好出生点再出发，地图事件在落位之后放
-	var share := c.old_event_share
+	var c := f.chapter_of(chapter).duplicate() as ChapterDef     # 和出征页一样：先挑好出生点再出发，地图事件在落位之后放
 	c.old_event_share = 0.0     # EVENT-MORE-03 也顶普通事件，两样一起抽就分不清是谁改的点
+	c.later_share = 0.0     # LATER-01 同上
 	var run := f.begin(c, null, p_seed, [] as Array[int], null, [], null, &"", 0, c.map_source.resolve(p_seed, &"").entry_ids[0])
-	c.old_event_share = share
 	if run != null and run.phase == RunState.Phase.PICK_SPAWN:
 		f.pick_spawn(run.map.entry_ids[0])
 	var lv := LevelModule.of(run)

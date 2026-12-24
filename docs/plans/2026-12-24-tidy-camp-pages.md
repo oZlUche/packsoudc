@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [CAMP-TIDY-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#camp-tidy-01) | 后勤十页收成三处 | claude-1 | `claude/project-thread-jxumuu` | 做完，等前面的 PR 合并后开 PR |
+> | [CAMP-TIDY-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#camp-tidy-01) | 后勤十页收成三处 | claude-1 | `claude/project-thread-jxumuu` | 做完，已交 #3365 |
 > | [DEPART-TIDY-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#depart-tidy-01) | 出发页的选项收成一栏 | fix-05 | `collab/depart-tidy-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。

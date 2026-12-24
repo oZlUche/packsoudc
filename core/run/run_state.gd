@@ -66,6 +66,8 @@ var bunkhouse_learned := false
 ## 正在装的那一车（[method GameFlow.open_cart] 开着时才有）
 var cart: MineCart = null
 var cloud_learned := false
+## MARK-01：玩家在这张图上插的旗、画的路
+var pen := MapPen.new()
 ## EXTRACT-01：顺路的货车（[RoadWagon]）、点着的信号烟（[SignalSmoke]）；没有为空
 var wagon := {}
 var smoke := {}
@@ -255,6 +257,8 @@ var guests: Array[StringName] = []
 var rep_moves: Dictionary = {}
 ## DISPUTE-01：开局那一刻遇到过的「两边都有道理」和帮了谁（[member MetaState.sides] 的抄本，整局不变）
 var sides: Dictionary = {}
+## PACE-01：开局那一刻还没露面的几样（[Pace] 的 id，整局不变）；空 = 全开着
+var unopened: Array[String] = []
 ## 信仰定义（8-4）：持有方给，名字与说明用；激活规则见 [FaithState]
 var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
@@ -344,8 +348,16 @@ var exhibit: Dictionary = {}
 var pawn: PawnBoard = null
 ## CHAIN-01：地图上标着的后一段事件（[EventChain]）；没有是空的
 var event_chain: Dictionary = {}
+## LATER-01：答应了、撤离时才知道结果的那件事（[LaterEvents]）；没有是空的，不写键
+var later: Dictionary = {}
+@warning_ignore("unused_signal")     # 由 LaterEvents 发
+signal later_changed()
+## 地图上每个点画在哪（点号 → [Vector2]），地图屏给；不存档
+var map_spots: Callable = Callable()
 ## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
 var gardener: Dictionary = {}
+## FAIR-01：从营地大集带来的 {"sugar": 还能甜几场, "coin": 头一家店贵 1 / 便宜 -1}（[CampFair]）。空的不写键
+var fair: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
 var gallery: Dictionary = {}
 const GalleryLog := preload("res://core/meta/gallery_log.gd")
@@ -477,6 +489,8 @@ static func start(
 	s.map_scale = p_scale
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
+	s.unopened = Pace.read(s.module_inputs.get(Pace.INPUT))     # PACE-01：要在定下图上有什么之前
+	s.module_inputs.erase(Pace.INPUT)
 	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
 	s.link = p_module_inputs.get(LinkedTrip.INPUT, {})     # LINK-01：要在敌人、宝箱定下来之前
 	s.module_inputs.erase(LinkedTrip.INPUT)
@@ -534,8 +548,9 @@ static func start(
 				first.dispose()
 			ItemInstance._next_uid = uid
 	EnemyPlacer.arrange_map(s.map, p_items)     # 165：预设图里没写位置的敌人道具（与相邻组）在这里摆一次、记进内容
-	if s.pool != null:
+	if s.pool != null and Pace.on(s, "elite_origins"):
 		EliteOrigin.roll_map(s)     # ELITE-MOD-01：点上是谁都定了、配装也摆好了再抽
+		TerrainRoll.roll_map(s)     # TERRAIN-01
 	if not (p_difficulty != null and p_difficulty.no_paid_extract and p_chapter.profile == &""):
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
@@ -545,7 +560,7 @@ static func start(
 	Night.shut_shops(s)     # NIGHT-01
 	Night.open_market(s)
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
-	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter), LinkedTrip.ring(s))     # 154：宝箱的稀有度与皮肤生成时就定
+	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin, tempers_chests(p_chapter) and Pace.on(s, "odd_chests"), LinkedTrip.ring(s))     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
 	# 局外 buff 在开局那一刻定下来：体力上限、开局钱按它们改（一局里的规则见 buff_context）
 	s.buff_defs = p_buff_defs
@@ -642,29 +657,34 @@ func pick_spawn(id: int) -> bool:
 		RoleRun.of(self).departed(self)     # AREA-01：小型区域不放主图上的那些特殊点
 		_new_departure = false
 	if _new_departure:
-		if ways_out:
+		if ways_out and Pace.on(self, "ways_out"):
 			wagon = RoadWagon.offer(self)     # EXTRACT-01：先挑，后面的特殊点避开它
-		if wagon.is_empty():
+		if wagon.is_empty() and Pace.on(self, "caravan"):
 			CaravanStop.register(self)     # 商队和货车不在同一局
-		DisasterEve.offer(self)
-		if library_enabled:
+		if Pace.on(self, "disaster_eve"):
+			DisasterEve.offer(self)
+		if library_enabled and Pace.on(self, "hidden_places"):
 			library = InvertedLibrary.offer(self, library_learned)
-		race = SupplyRace.offer(self)
+		if Pace.on(self, "supply_race"):
+			race = SupplyRace.offer(self)
 		HourglassStation.choose(self)
 		GuardianRack.choose(self)
 		ClockVentStation.choose(self)
 		MagusLamp.choose(self)
 		RoleRun.of(self).departed(self)     # 478
 		if store_enabled:
-			locked_store = LockedStore.offer(self)
-			RescueParcel.offer(self)     # SCENE-01
-		if library_enabled:
+			if Pace.on(self, "locked_store"):
+				locked_store = LockedStore.offer(self)
+			if Pace.on(self, "rescue_parcel"):
+				RescueParcel.offer(self)     # SCENE-01
+		if library_enabled and Pace.on(self, "hidden_places"):
 			loft = StillLoft.offer(self, loft_learned)     # HIDDEN-02：最后挑，避开前面占了的点
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
-		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
-		if odd_shops:
+		if Pace.on(self, "search_spots"):
+			PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
+		if odd_shops and Pace.on(self, "odd_shops"):
 			OddShop.place(self)     # SHOP-KIND-01：最后掷，避开前面占了的商店
 		guardian_original = {}
 		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
@@ -712,6 +732,7 @@ func step_to(id: int, passing := false) -> bool:
 	LockedStore.departing(self,locked_store,id,passing)
 	var before := travel.distance
 	EscapeBag.depart(self)
+	LaterEvents.depart(self, id)     # LATER-01
 	var ok := travel.step_to(id)
 	if ok:
 		star_core.travel(travel.distance - before)
@@ -937,6 +958,8 @@ func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
 	var guild := GuildModule.of(self)
 	if guild != null:
 		guild.on_loot(node, out)     # GUILD-02：完整剥取
+	if hunters != null:
+		hunters.on_loot(out)     # HUNTER-04
 	return out
 
 
@@ -1321,6 +1344,8 @@ func install_modules() -> void:
 		install_module(MovingModule.make(chapter.moving_rule))     # AREA-02
 	if chapter != null and chapter.well_rule != null:
 		install_module(WellModule.make(chapter.well_rule))     # AREA-03
+	if chapter != null and chapter.bee_rule != null:
+		install_module(BeeModule.make(chapter.bee_rule))     # AREA-04
 	if SideAreas.is_side(chapter):
 		install_module(SideAreaModule.new())     # AREA-01：排在摊子后面，遇敌先掷完才看钟
 	if SpecialtyModule.wanted(self):
@@ -1546,6 +1571,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	if int(fair.get("sugar", 0)) > 0:     # FAIR-01：卖糖的
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(CampFair.SUGAR_STAMINA)))
 	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
 	if warmth > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(warmth)))
@@ -1588,6 +1615,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	input.faith = FaithTags.tag_of(active_faith_id())     # 信仰重构 A：有效信仰显式进编译输入
 	star_core.compile_run(input, self, star_commit)
 	input.adjacency_without = away     # RIDGE-BOSS-02
+	if events != null:
+		input.terrain = events.terrain_now()     # TERRAIN-01
 	if P07EarthTrial.active(self):     # P07-1E：本趟接受了「分担防护」试用
 		input.earth_share = P07EarthTrial.shared_grants
 	# MOD-10：词条、独行、阶段加成任一关 = 编译一块克隆棋盘拿掉那层（原实例与扎根不动）
@@ -2271,6 +2300,8 @@ func _resolve_rules() -> void:
 		node_rules = node_rules.with_chapter_events(chapter.chapter_events)     # 303：地图专属事件并进来（副本，不动共用的那份）
 		node_rules = node_rules.without_absent(guests)     # EVENT-MORE-02
 		node_rules = node_rules.without_events(sides)     # DISPUTE-01：遇到过的不再出
+		if not unopened.is_empty():
+			node_rules = node_rules.without_events(Pace.events_off(self))     # PACE-01
 	economy = _rule_asset("economy_rules", chapter.economy_rules) as EconomyRules
 
 
@@ -2503,7 +2534,7 @@ func _wire_events() -> void:
 	events.vitality = vitality
 	events.rules = node_rules
 	events.chest_skin = chapter.chest_skin if chapter != null else &"ruins"     # 154
-	events.chest_tempers = tempers_chests(chapter)
+	events.chest_tempers = tempers_chests(chapter) and Pace.on(self, "odd_chests")
 	events.pool = pool
 	events.enemies = enemies
 	events.items = items
@@ -2556,6 +2587,11 @@ func _wire_events() -> void:
 	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
 	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
 	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
+	hooks.register(&"later_promise", func(o: LaterPromise, ctx: EventContext) -> void:     # LATER-01
+		if o.what == &"open":
+			LaterEvents.open_now(self, ctx)
+		else:
+			LaterEvents.promise(self, String(o.what), o.stake, o.prize))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2572,6 +2608,7 @@ func _wire_events() -> void:
 		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
+			CampFair.on_battle(self)     # FAIR-01：吃了糖的又打完一场
 			if won:
 				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
@@ -2656,6 +2693,7 @@ func _wire_events() -> void:
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool):
 		Night.stepped(self)
+		pen.walked(i.to_id)     # MARK-01
 		_reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))
@@ -2672,6 +2710,7 @@ func _wire_events() -> void:
 	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
+	hooks.register(&"shop_open", func(node: MapNode) -> void: CampFair.on_shop(self, node))     # FAIR-01
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
 	hooks.register(&"fight_stake", func(me: CombatantSpec, loss_cost: int) -> void: RoleRun.of(self).fight_stake(self, me, loss_cost))     # 478
 	hooks.register(&"fight_settled", func(result: BattleResult) -> void: RoleRun.of(self).fight_settled(self, result))
@@ -2696,6 +2735,10 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, won: bool): ItemChangeRun.on_battle(self, r, won))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): ItemChangeRun.on_moved(self, i))
 	stepped.connect(func(_id: int, _why: StringName): settle_changes())
+	travel.moved.connect(func(_i: MoveIntent, _first: bool): LaterEvents.arrived(self, true))     # LATER-01
+	travel.arrival_cancelled.connect(func(_i: MoveIntent, _first: bool): LaterEvents.arrived(self, false))
+	stepped.connect(func(_id: int, _why: StringName): LaterEvents.stepped(self))
+	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): LaterEvents.fought(self))
 	board.changed.connect(_favor_outfits)     # SET-01
 	_favor_outfits()
 	_encumbrance_level = encumbrance_level()
@@ -3034,16 +3077,22 @@ func to_dict() -> Dictionary:
 	}
 	if weather != &"":
 		out["weather"] = {"kind": String(weather), "seen": fog_seen.keys()}     # WEATHER-01：晴天不写键
+	if not pen.is_empty():
+		out["pen"] = pen.to_dict()     # MARK-01：没做过记号不写键
 	if Night.chosen(self):
 		out["night"] = Night.save(self)     # NIGHT-01：白天不写键
 	if not gallery.is_empty():
 		out["gallery"] = gallery.duplicate(true)
+	if not fair.is_empty():
+		out["fair"] = fair.duplicate()     # FAIR-01
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
 	if PawnBoard.left(self) > 0:
 		out["pawn"] = pawn.to_dict()
 	if not event_chain.is_empty():
 		out["event_chain"] = event_chain.duplicate(true)     # CHAIN-01
+	if not later.is_empty():
+		out["later"] = later.duplicate(true)     # LATER-01
 	if not gardener.is_empty():
 		out["gardener"] = gardener.duplicate(true)
 	if not escape.is_empty():
@@ -3095,6 +3144,8 @@ func to_dict() -> Dictionary:
 		out["rep_moves"] = rep_moves.duplicate()
 	if not sides.is_empty():
 		out["sides"] = sides.duplicate()     # DISPUTE-01
+	if not unopened.is_empty():
+		out["unopened"] = unopened.duplicate()     # PACE-01
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
@@ -3396,11 +3447,13 @@ static func from_dict(
 	s.sets = p_sets
 	s._read_guests(d.get("guests"))     # EVENT-MORE-02
 	s.sides = Sides.read(d.get("sides"))
+	s.unopened = Pace.read(d.get("unopened"))     # PACE-01：先于规则
 	if d.get("rep_moves") is Dictionary:
 		for key in d.rep_moves:
 			s.rep_moves[String(key)] = int(d.rep_moves[key])
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
+	s.pen = MapPen.from_save(d.get("pen"), s.map)     # MARK-01
 	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
@@ -3618,7 +3671,9 @@ static func from_dict(
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
 	s.event_chain = EventChain.from_save(d.get("event_chain", null))     # CHAIN-01
+	s.later = LaterEvents.from_save(d.get("later", null))
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
+	s.fair = MapGraph.normalize(d["fair"]) if d.get("fair", null) is Dictionary else {}     # FAIR-01
 	s.gardener = GardenerCards.read(d.get("gardener", {}))
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01
 	for f: Dictionary in s.gallery.get("fights", []):     # 秒数是小数：整秒读回来别变成整数
@@ -3675,7 +3730,7 @@ static func from_dict(
 	s.ways_out = d.get("ways_out") is bool and d.ways_out
 	s.odd_shops = d.get("odd_shops") is bool and d.odd_shops
 	LinkedTrip.resume(s)
-	s.events.smoke_shop = s.ways_out
+	s.events.smoke_shop = s.ways_out and Pace.on(s, "ways_out")
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
 	return s
 #endregion

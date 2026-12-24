@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/bee_rule.gd" id="1_edvn4"]
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="2_hkhm8"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="3_e30p3"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="4_bin0b"]
+[ext_resource type="Script" path="res://core/run/side_area_def.gd" id="5_gstkt"]
+
+[sub_resource type="Resource" id="Resource_7yn5f"]
+script = ExtResource("1_edvn4")
+hives = Array[String](["wild_honey,honey_jar,beeswax", "wild_honey,wild_honey,honey_jar,beeswax", "*3,wild_honey,honey_jar", "*2,*2,wild_honey,beeswax", "insect_amber,*1,honey_jar", "*3,*3,wild_honey", "*4,insect_amber,wild_honey"])
+
+[sub_resource type="Resource" id="Resource_0rvt1"]
+script = ExtResource("2_hkhm8")
+mode = 1
+preset_path = "res://data/maps/bee_slope.json"
+
+[sub_resource type="Resource" id="Resource_0dd5p"]
+script = ExtResource("5_gstkt")
+requires_core = &"thunder_ridge"
+
+[resource]
+script = ExtResource("4_bin0b")
+id = &"bee_slope"
+display_name = "蜂坡"
+display_names = {
+"en": "Bee Slope"
+}
+map_source = SubResource("Resource_0rvt1")
+enemy_pool = &"standard_ruins"
+drop_rule = &"standard"
+carry_rule = &"standard"
+node_rules = &"standard"
+economy_rules = &"standard"
+order = 53
+requires_unlock = &"prologue2_done"
+auto_spawn = true
+intro_event = &"bee_note"
+opening_qual_pick = false
+side_area = SubResource("Resource_0dd5p")
+bee_rule = SubResource("Resource_7yn5f")
+closing_extract = false

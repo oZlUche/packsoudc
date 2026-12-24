@@ -21,6 +21,8 @@ var statues: Array[Dictionary] = []
 var wins: Dictionary = {}
 ## 从建档起就在数（老存档从半路开始数，「第几次」写不准，铭牌就不写那一行）
 var counted_all := true
+## FAIR-01：画像的画的，每张 {who: 角色, pack: 那次撤离时的背包（{size, rows, run_no}，同出发背包的写法）}
+var portraits: Array[Dictionary] = []
 var _next := 1
 
 
@@ -194,14 +196,22 @@ static func wall(history: Array[Dictionary]) -> Array[Dictionary]:
 	return out
 
 
+## FAIR-01：挂一张画像
+func hang(who: String, pack: Dictionary) -> void:
+	portraits.append({"who": who, "pack": pack.duplicate(true)})
+
+
 #region 存档
 ## 老存档还没碰过陈列室：不写键
 func untouched() -> bool:
-	return statues.is_empty() and wins.is_empty() and not counted_all
+	return statues.is_empty() and wins.is_empty() and portraits.is_empty() and not counted_all
 
 
 func to_dict() -> Dictionary:
-	return {"statues": statues.duplicate(true), "wins": wins.duplicate(), "all": counted_all}
+	var out := {"statues": statues.duplicate(true), "wins": wins.duplicate(), "all": counted_all}
+	if not portraits.is_empty():
+		out["portraits"] = portraits.duplicate(true)
+	return out
 
 
 ## [param fresh] = 这个档还没打过一局（没有这个键时才看）
@@ -215,6 +225,9 @@ static func from_dict(d: Variant, fresh: bool) -> RefCounted:
 	if w is Dictionary:
 		for id in w:
 			g.wins[String(id)] = maxi(0, int(w[id]))
+	for raw in d.get("portraits", []) if d.get("portraits", null) is Array else []:
+		if raw is Dictionary and raw.get("pack") is Dictionary and raw["pack"].get("rows") is Array and raw["pack"].get("size") is Array:
+			g.portraits.append(MapGraph.normalize(raw))
 	var rows: Variant = d.get("statues", [])
 	for raw in rows if rows is Array else []:
 		var s := _clean(raw)

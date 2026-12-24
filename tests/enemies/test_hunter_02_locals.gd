@@ -25,7 +25,7 @@ static func _met(chapter: StringName, local: bool) -> RunState:
 		if not s.hunters.has_spawned:
 			s.hunters.spawn()
 		for h in s.hunters.hunters:
-			if (h.local != &"") == local:
+			if (h.local != &"") == local and not h.is_errand():
 				return s
 		s.dispose()
 	return null
@@ -33,7 +33,7 @@ static func _met(chapter: StringName, local: bool) -> RunState:
 
 static func _hunter(s: RunState, local: bool) -> Hunter:
 	for h in s.hunters.hunters:
-		if (h.local != &"") == local:
+		if (h.local != &"") == local and not h.is_errand():
 			return h
 	return null
 
@@ -73,6 +73,8 @@ static func run_share(t: TestCase) -> void:
 	t.begin("HUNTER-02 · 每张图 200 个种子：本地猎手约占一半；没写的图一只都没有")
 	for chapter: StringName in LOCALS.keys() + [&"slice_ruins", &"free_mode"]:
 		var content := TestSupport.load_content(String(chapter), ["hunter_defs"])
+		for who in ErrandHunter.WHO:     # HUNTER-04 的两位另数
+			content.enemies._enemies.erase(who)
 		var all := 0
 		var hits := 0
 		var odd: Array = []

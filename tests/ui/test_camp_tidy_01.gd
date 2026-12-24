@@ -1,4 +1,4 @@
-## CAMP-TIDY-01：后勤十页收成三处（[CampPages]、[code]ui/game/meta_screen.gd[/code] 的图标排）
+## CAMP-TIDY-01：后勤各页收成三处（[CampPages]、[code]ui/game/meta_screen.gd[/code] 的图标排）
 extends RefCounted
 
 const W178 := preload("res://tests/ui/test_base_warehouse_178.gd")
@@ -6,7 +6,7 @@ const Flow := preload("res://tests/run/flow_support.gd")
 const Bare := preload("res://tests/ui/test_no_bare_text_226.gd")
 
 
-## 十页都开放的一份存档
+## 各页都开放的一份存档
 static func all_open() -> GameFlow:
 	var f := W178._flow()
 	Flow.pass_tutorials(f)
@@ -24,6 +24,8 @@ static func open_up(f: GameFlow) -> void:
 		c.grants[grant] = true
 	f.meta.vault.value = 1
 	f.meta.boss_kills = 1
+	f.meta.extractions = MetaState.FrontStall.OPENS_AT
+	f.meta.fair = {"open": true, "n": 1, "seed": 7, "stalls": CampFair.STALLS.slice(0, 6), "done": {}, "told": true}
 	if f.characters.is_empty():
 		f.characters = GameFlow.load_characters()
 
@@ -42,7 +44,7 @@ static func frame_reach(t: TestCase, root: Window) -> void:
 	var f := all_open()
 	var s: Control = W178._screen(f, root)
 	var icons: Dictionary = s.sub_tab_buttons()
-	t.eq(icons.size(), 10, "十页都在")
+	t.eq(icons.size(), 12, "十二页都在")
 	t.eq(s._place_btns.keys(), [CampPages.TRADE, CampPages.CRAFT, CampPages.HALL], "左列只有三个键")
 	for place: String in CampPages.PLACES:
 		var key := s._place_btns[place] as Button
@@ -173,9 +175,9 @@ static func frame_fit(t: TestCase, root: Window) -> void:
 
 
 static func run_places(t: TestCase) -> void:
-	t.begin("CAMP-TIDY-01 · 十页各归一处，不重不漏；存档里认不得的丢掉")
+	t.begin("CAMP-TIDY-01 · 各页各归一处，不重不漏；存档里认不得的丢掉")
 	var pages := CampPages.pages()
-	t.eq(pages.size(), 10, "十页")
+	t.eq(pages.size(), 12, "十二页")
 	t.check(pages.all(func(p: String) -> bool: return pages.count(p) == 1 and CampPages.place_of(p) != ""), "各在一处")
 	t.eq(CampPages.from_save({"at": "x", "last": {"trade": "smithy", "craft": "alchemy"}, "seen": {"vault": 2.0, "x": 1}}), {"last": {"craft": "alchemy"}, "seen": {"vault": 2}}, "认不得的丢掉")
 	t.eq(CampPages.from_save(null), {}, "老存档没有")
