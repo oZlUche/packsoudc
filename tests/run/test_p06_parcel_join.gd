@@ -16,7 +16,8 @@ static func _natural(t: TestCase, f: GameFlow, c: TestSupport.Content, seeds: Ar
 	for s in seeds:
 		var run := Trip._go(f, c, s)
 		var node := P06ParcelTrip.node_of(run)
-		if node >= 0 and node != run.travel.current_id and Support.walk_to(f, node, GameFlow.Screen.SEARCH) and not run.is_over():
+		if node >= 0 and node != run.travel.current_id and Support.walk_to(f, node, GameFlow.Screen.SEARCH) and not run.is_over() \
+				and not run.current_node().content.has("spot"):     # SEARCH-01：架子、枯井、兽窝没有普通搜索界面，换下一个种子
 			t.eq(f.screen, GameFlow.Screen.SEARCH, "种子 %d：自然走到落点 %d，停在搜索界面" % [s, node])
 			return run
 		if not run.is_over():
