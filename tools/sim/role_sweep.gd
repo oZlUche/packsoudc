@@ -265,31 +265,31 @@ func _enter(role: String, build: String) -> RunState:
 	if why != "":
 		_note(role + "：" + why)
 		return null
-	var run := flow.run
-	run.chapter.opening_qual_pick = true     # 试用台关着开局那次选牌
-	for it: ItemInstance in run.board.items().duplicate():
+	var journey := flow.run
+	journey.chapter.opening_qual_pick = true     # 试用台关着开局那次选牌
+	for it: ItemInstance in journey.board.items().duplicate():
 		if not it.def.is_bag and it.def.id != &"legion_phalera":
-			run.board.remove(it.uid)
+			journey.board.remove(it.uid)
 	var from := gear_of if gear_of != "" else role
 	var spots := Array((refit if refit != "" else String(BUILDS[from][build])).split(" ", false))
 	if gear_of != "" and gear_of != role:
-		run.board = GridInventory.new(Vector2i(12, 9), RunState.BOARD_ID, true)
+		journey.board = GridInventory.new(Vector2i(12, 9), RunState.BOARD_ID, true)
 		spots = spots.map(func(row: String) -> String: return SWAP.get(row.get_slice("@", 0), row)).filter(func(row: String) -> bool: return row != "" and not OWN.any(func(o: String) -> bool: return row.begins_with(o)))
 	for bags in [true, false]:
 		for row: String in spots:
 			var id := row.get_slice("@", 0).get_slice("*", 0)
-			var def := run.items.get_def(StringName(id))
+			var def := journey.items.get_def(StringName(id))
 			if def == null:
 				_note("没有这件 " + id)
 			elif def.is_bag == bags:
 				for _i in maxi(1, int(row.get_slice("*", 1)) if row.contains("*") else 1):
-					_put(run, def, row)
+					_put(journey, def, row)
 		if bags:
-			_fill_bags(run)
-	return run
+			_fill_bags(journey)
+	return journey
 
 
-func _put(run: RunState, def: ItemDef, row: String) -> void:
+func _put(journey: RunState, def: ItemDef, row: String) -> void:
 	var it := ItemInstance.create(def)
 	if def.id == GardenerFungus.BAG:
 		FungusBag.seed_state(it)
@@ -298,38 +298,38 @@ func _put(run: RunState, def: ItemDef, row: String) -> void:
 		var at := row.get_slice("@", 1).split(",")
 		var spot := Vector2i(int(at[0]), int(at[1]))
 		if def.is_bag:
-			for old: ItemInstance in run.board.items().duplicate():
+			for old: ItemInstance in journey.board.items().duplicate():
 				if old.def.is_bag and not old.is_pinned():
-					run.board.remove(old.uid)
-		ok = run.board.place(it, spot, 0)
+					journey.board.remove(old.uid)
+		ok = journey.board.place(it, spot, 0)
 	else:
-		ok = run.board.try_add(it)
+		ok = journey.board.try_add(it)
 	if not ok:
-		_note("%s 摆不下 %s" % [run.character_id, row])
+		_note("%s 摆不下 %s" % [journey.character_id, row])
 
 
 ## 空着的地方都铺上包
-func _fill_bags(run: RunState) -> void:
+func _fill_bags(journey: RunState) -> void:
 	var one := ItemDef.new()     # 边边角角：一格的小包
 	one.id = &"bag_one"
 	one.is_bag = true
 	one.shape = ItemShape.new()
-	for def: ItemDef in [run.items.get_def(&"bag_leather"), run.items.get_def(&"bag_small"), one]:
-		for y in run.board.size.y:
-			for x in run.board.size.x:
+	for def: ItemDef in [journey.items.get_def(&"bag_leather"), journey.items.get_def(&"bag_small"), one]:
+		for y in journey.board.size.y:
+			for x in journey.board.size.x:
 				var it := ItemInstance.create(def)
-				if run.board.can_place_item(it, Vector2i(x, y), 0):
-					run.board.place(it, Vector2i(x, y), 0)
+				if journey.board.can_place_item(it, Vector2i(x, y), 0):
+					journey.board.place(it, Vector2i(x, y), 0)
 
 
 ## 按正式的选牌抽一副：欠几张选几张，三选一随便点一张
 func _draw(role: String, build: String, level: int, rng: RandomNumberGenerator) -> Array:
-	var run := _enter(role, build)
+	var journey := _enter(role, build)
 	var out: Array = []
-	var lv := LevelModule.of(run)
+	var lv := LevelModule.of(journey)
 	lv.xp = lv.rules().total_for(level)
 	lv.draws = rng.randi() % 100000
-	run.wallet.balance = COINS[level]
+	journey.wallet.balance = COINS[level]
 	for _i in 40:
 		if lv.pending() <= 0:
 			break
@@ -343,77 +343,77 @@ func _draw(role: String, build: String, level: int, rng: RandomNumberGenerator) 
 	return out
 
 
-func _claim(run: RunState, cid: String) -> void:
-	var lv := LevelModule.of(run)
-	var role := RoleRun.of(run)
+func _claim(journey: RunState, cid: String) -> void:
+	var lv := LevelModule.of(journey)
+	var role := RoleRun.of(journey)
 	var id := StringName(cid)
-	if not role.card_claimed(run, lv, id, 0) and not role.card_claimed(run, lv, id, 1):
+	if not role.card_claimed(journey, lv, id, 0) and not role.card_claimed(journey, lv, id, 1):
 		_note("拿不了 " + cid)
 		return
-	role.card_chosen(run, id, 0)
+	role.card_chosen(journey, id, 0)
 	lv.taken[cid] = lv.count_of(id) + 1
 	lv._apply_now(id)
 	lv.picked.emit(id)
 
 
 ## 走到这一级时身上会有的：钱、少掉的体力、打过的仗、各角色自己的账
-func _history(run: RunState, level: int) -> void:
+func _history(journey: RunState, level: int) -> void:
 	var tier := LEVELS.find(level)
-	var meta := run.map.layout_meta
-	var lv := LevelModule.of(run)
-	run.wallet.balance = COINS[level]
-	run.vitality.current = maxi(1, run.vitality.maximum - 1 - tier)
-	match String(run.character_id):
+	var meta := journey.map.layout_meta
+	var lv := LevelModule.of(journey)
+	journey.wallet.balance = COINS[level]
+	journey.vitality.current = maxi(1, journey.vitality.maximum - 1 - tier)
+	match String(journey.character_id):
 		"marcus":
 			for i in [3, 6, 10][tier]:
-				run.events.last_battle = {"type": "elite" if i % 4 == 3 else "battle"}
-				(run.module(HonorModule.ID) as HonorModule)._on_battle_finished(null, null, true)
+				journey.events.last_battle = {"type": "elite" if i % 4 == 3 else "battle"}
+				(journey.module(HonorModule.ID) as HonorModule)._on_battle_finished(null, null, true)
 			var grades := {}
 			for i in [3, 5, 8][tier]:
 				grades[["raider", "flame_wolf", "shieldbearer", "gear_golem", "wolf", "bandit", "slime", "bear"][i]] = 2 if i in [2, 3] else 1
-			MarcusVeteranModule.of(run).restore({"grades": grades})
+			MarcusVeteranModule.of(journey).restore({"grades": grades})
 		"brutus":
-			BrutusGrit.lost(meta, -1, &"trap", RoleRules.rank(run, "grit"))
-			meta["ration_ready"] = RoleRules.rank(run, "ration") > 0
-			meta["return_guard"] = RoleRules.rank(run, "return_guard") > 0 and tier > 0
+			BrutusGrit.lost(meta, -1, &"trap", RoleRules.rank(journey, "grit"))
+			meta["ration_ready"] = RoleRules.rank(journey, "ration") > 0
+			meta["return_guard"] = RoleRules.rank(journey, "return_guard") > 0 and tier > 0
 			lv.god_state["brutus_breath"] = [1, 2, 2][tier]
 		"gambler":
-			var st := GamblerTable.state(run)
+			var st := GamblerTable.state(journey)
 			st["book"] = {"streak": [1, 2, 3][tier], "won": 2 + tier, "lost": 1 + tier, "alt": 0, "prev": {}}
-			lv.god_state["gambler_last"] = GamblerTable.WON if RoleRules.rank(run, "lucky") >= RoleRules.rank(run, "owed") else GamblerTable.LOST
+			lv.god_state["gambler_last"] = GamblerTable.WON if RoleRules.rank(journey, "lucky") >= RoleRules.rank(journey, "owed") else GamblerTable.LOST
 		"tamer":
 			for i in [1, 2, 4][tier]:
-				run.item_sources[-100 - i] = {"source": "tame"}
+				journey.item_sources[-100 - i] = {"source": "tame"}
 			lv.god_state["tamer_romp_due"] = true
 			lv.god_state["tamer_share_due"] = true
 		"merchant":
-			MerchantRoute.offer(run)
-			for o: Dictionary in MerchantRoute.state(run).get("orders", []):
+			MerchantRoute.offer(journey)
+			for o: Dictionary in MerchantRoute.state(journey).get("orders", []):
 				o["state"] = MerchantRoute.OPEN
 		"gardener":
-			GardenerCards.on_eat(run)
-			for id: int in run.map.node_ids():     # 小地图上没有林地：把别的点都当成没去过的林地（四到六份）
-				var spot := run.map.get_node(id)
-				if id != run.travel.current_id:
+			GardenerCards.on_eat(journey)
+			for id: int in journey.map.node_ids():     # 小地图上没有林地：把别的点都当成没去过的林地（四到六份）
+				var spot := journey.map.get_node(id)
+				if id != journey.travel.current_id:
 					spot.type = &"search"
 					spot.content["search_kind"] = "grove"
-			if RoleRules.rank(run, "herbalist") > 0:
-				GardenModule.of(run).remedy = true
+			if RoleRules.rank(journey, "herbalist") > 0:
+				GardenModule.of(journey).remedy = true
 		"astrologer":
-			if RoleRules.rank(run, "glimmer") > 0:
+			if RoleRules.rank(journey, "glimmer") > 0:
 				meta["star_glimmer_pending"] = ["battle", "search"]
-			if RoleRules.rank(run, "ward") > 0:
+			if RoleRules.rank(journey, "ward") > 0:
 				meta["ward_due"] = true
-			if RoleRules.rank(run, "guide") > 0:
+			if RoleRules.rank(journey, "guide") > 0:
 				meta["star_guide"] = {"kind": "core" if tier == 2 else "extract", "stars": 3, "deviation": false}
-			if RoleRules.rank(run, "sequence") > 0:
-				AstrologerChart._sequence_state(run, true)["ready"] = {"orion": 1, "libra": 1}
+			if RoleRules.rank(journey, "sequence") > 0:
+				AstrologerChart._sequence_state(journey, true)["ready"] = {"orion": 1, "libra": 1}
 		"collector":
-			run.exhibit["ledger"] = {"goods": [40, 90, 150][tier]}
-			if RoleRules.rank(run, "bounty") > 0:
-				run.exhibit["bounty"] = 1 + mini(tier, 1)
-			if RoleRules.rank(run, "throw") > 0:
-				run.collector_throw = 10
+			journey.exhibit["ledger"] = {"goods": [40, 90, 150][tier]}
+			if RoleRules.rank(journey, "bounty") > 0:
+				journey.exhibit["bounty"] = 1 + mini(tier, 1)
+			if RoleRules.rank(journey, "throw") > 0:
+				journey.collector_throw = 10
 
 
 func _note(why: String) -> void:
@@ -424,15 +424,15 @@ func _note(why: String) -> void:
 #region 打
 ## 这副牌打得过多强的：每个对手把生命放大到刚好打不赢，倍数的对数取平均
 func _power(role: String, build: String, level: int, deck: Array) -> float:
-	var run := _enter(role, build)
-	if run == null:
+	var journey := _enter(role, build)
+	if journey == null:
 		return 0.0
 	for cid: String in deck:
-		_claim(run, cid)
-	_history(run, level)
+		_claim(journey, cid)
+	_history(journey, level)
 	var t0 := Time.get_ticks_usec()
-	var spec := run.compile_player(true)
-	RoleRun.of(run).fight_stake(run, spec, 1)
+	var spec := journey.compile_player(true)
+	RoleRun.of(journey).fight_stake(journey, spec, 1)
 	var sum := 0.0
 	var n := 0
 	for id: String in FOES[level]:
@@ -485,6 +485,6 @@ func _wins(mine: CombatantSpec, foe: CombatantSpec, my_scale: float, foe_scale: 
 	foe.max_hp = keep[1]
 	ctx.overtime = OvertimeRules.or_default(null)
 	var res := BattleSim.run_context(ctx, BattleSim.DEFAULT_TIME_LIMIT)
-	last_time = res.duration if "duration" in res else 0.0
+	last_time = float(res.duration) if "duration" in res else 0.0
 	return res.winner == 0
 #endregion
