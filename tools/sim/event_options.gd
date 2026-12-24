@@ -26,12 +26,15 @@ const SAID := {
 	"old:clock": [45, "time"], "old:show_deepest": [15, "sight"], "old:down": [15, "way"], "old:chill": [-20, "fight"], "old:bridge": [20, "way"],
 	"old:trim": [15, "bag"], "old:glade": [25, "way"], "old:sprout": [-10, "bag"], "old:warm": [10, "later"], "old:read": [0, "later"], "old:write": [5, "later"],
 	"teleport:RANDOM": [25, "way"], "teleport:FARTHEST": [50, "way"], "node": [0, "fight"],
+	"buff:easy_day": [20, "fight"], "buff:eighth_step": [25, "fight"], "buff:counted_steps": [45, "time"], "buff:high_lamp": [15, "sight"],     # NIGHT-EVENT-01
+	"sky:look": [10, "sight"], "sky:stars": [30, "sight"], "sky:thin": [20, "sight"], "sky:xp": [25, "level"], "sky:clock": [15, "time"],
 }
 ## 不量的，各一句为什么
 const SKIPPED := {
 	"tut": "教学，不动", "briefing": "开场白", "search": "搜索点自己的流程", "extract_default": "撤离点", "rest_default": "休息点", "hunters_den": "委托", "lantern_street": "入口", "moving_door": "入口",
 	"well_mouth": "入口", "pantheon_envoy": "委托", "event_ambush": "搜索和路上的遭遇", "event_jimie": "祭坛的试炼", "event_letter": "连环的信，五段算一份", "event_umbrella": "借来的伞，几段算一份", "event_page": "日志，收集用", "event_pages": "日志，收集用",
-	"event_mend": "修了跨趟都有，不是一次的买卖", "event_hands": "自己动手摆，另有一套给法", "event_night_market": "夜市，是商店", "event_side": "两边帮谁一样多", "event_refugee_weaver_slice": "试玩切片",
+	"event_mend": "修了跨趟都有，不是一次的买卖", "event_hands": "自己动手摆，另有一套给法", "event_night_market": "夜市，是商店", "event_night_sleeping": "打烊的店，是商店", "event_night_price": "打烊的店，是商店",
+	"event_rain": "自己动手摆桶，另有一套给法", "event_later": "撤离时才知道结果", "event_side": "两边帮谁一样多", "event_refugee_weaver_slice": "试玩切片",
 }
 ## 故意的赌运气：平均和最差都写，不按平均压
 const GAMBLES: Array[StringName] = [&"event_clock_windup", &"event_ford_line", &"event_mine_lunch", &"event_ruin_armor", &"event_wood_ring", &"event_ford_mark"]
@@ -46,6 +49,8 @@ var unknown := {}
 var rates := {}
 var _held: Array = []
 var _drawn := {}
+## 正在往下数的接续事件
+var _open: Array[StringName] = []
 
 
 func _initialize() -> void:
@@ -200,6 +205,8 @@ func _price(x: EventOutcome, row: Dictionary) -> Array:
 		return _one(row, "rep", (x as ChangeReputation).amount * rates["rep"])
 	if x is GrantMapBuff:
 		return _said(row, "buff:%s" % (x as GrantMapBuff).buff)
+	if x is SkyTurn:
+		return _said(row, "sky:%s" % (x as SkyTurn).what)
 	if x is FellPick:
 		return _said(row, "fell:%s" % (x as FellPick).pick)
 	if x is OldMapTurn:
@@ -242,9 +249,12 @@ func _said(row: Dictionary, key: String) -> Array:
 
 ## 接着的那一则：按里面最好的选
 func _best(def: EventDef, row: Dictionary) -> Array:
+	if def == null or _open.has(def.id):     # 「再想想」绕回来的，不再往下数
+		return [0.0, 0.0]
+	_open.append(def.id)
 	var top: Array = [-INF, -INF]
 	var kept := {}
-	for o in def.options if def != null else []:
+	for o in def.options:
 		if o.requires.any(func(q: EventCondition) -> bool: return _often(q) < 0.9):
 			continue
 		var side := {"gains": {}, "pays": {}}
@@ -252,6 +262,7 @@ func _best(def: EventDef, row: Dictionary) -> Array:
 		if v[0] > top[0]:
 			top = v
 			kept = side
+	_open.pop_back()
 	if kept.is_empty():
 		return [0.0, 0.0]
 	for s: String in ["gains", "pays"]:
