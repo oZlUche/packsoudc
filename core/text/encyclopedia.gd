@@ -57,6 +57,8 @@ var _links: Dictionary = {}
 var items: ItemDatabase = null
 ## 图鉴点亮了没有：`func(id: StringName) -> bool`；无效 = 全当亮了
 var lit: Callable = Callable()
+## DISH-01：`func(配方 id) -> bool` 学会了没；要在某张图学会的配方，没学会不列
+var learned: Callable = Callable()
 ## 140：全部配方（「合成」页列出来）
 var recipes: Array[RecipeDef] = []
 ## 175：反应引发过没有：`func(id: StringName) -> bool`；无效 = 全当引发过。没引发过的反应页只写两种元素，不写效果
@@ -391,7 +393,7 @@ func recipe_lines() -> Array[String]:
 		return out
 	out.append(UiText.t("codex.recipes"))
 	for r in recipes:
-		if r.inputs.size() != 2:
+		if r.inputs.size() != 2 or (r.learned_at != &"" and learned.is_valid() and not bool(learned.call(r.id))):
 			continue
 		var ids_: Array[StringName] = [r.inputs[0], r.inputs[1], r.output]
 		var names: Array[String] = []

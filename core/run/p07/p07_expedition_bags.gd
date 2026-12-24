@@ -194,7 +194,7 @@ static func state_of(board: GridInventory, ch: CharacterDef, trip: int, rack: Ar
 	for it in list:
 		var inst := it as ItemInstance
 		if inst.def.is_bag and not inst.is_pinned():
-			var loan := is_loan(inst)
+			var loan := is_loan(inst) and not RackRental.is_rack(inst)     # RACK-01：租来的背架不占借包的槽
 			(s["bags"] as Array).append({"uid": inst.uid, "id": inst.def.id, "at": inst.origin, "rot": inst.rotation,
 				"slot": slot_of(inst) if loan else OWN_SLOT + str(inst.uid), "kind": L.LOAN if loan else L.OWN,
 				"loan": tag_of(inst)})
@@ -393,7 +393,7 @@ static func depart(meta: MetaState, ch: CharacterDef, run_id: String, board: Gri
 	var slots: Array = []
 	if board != null:
 		for inst in board.items():
-			if is_loan(inst as ItemInstance):
+			if is_loan(inst as ItemInstance) and not RackRental.is_rack(inst as ItemInstance):
 				slots.append(slot_of(inst as ItemInstance))
 	slots.sort()
 	var trip := next_trip(meta, ch)

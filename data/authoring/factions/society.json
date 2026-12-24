@@ -56,6 +56,12 @@
       "value": 0.33
     },
     {
+      "id": "bell_room",
+      "rep": 75,
+      "kind": "open",
+      "effect": "bell_room"
+    },
+    {
       "id": "alchemy_loss",
       "rep": 100,
       "kind": "boost",

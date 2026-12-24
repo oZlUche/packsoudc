@@ -1,4 +1,4 @@
-## PAGES-01：图鉴「巡路员的日志」—— 五张主图各一行，收过的写正文，没收过的只写地图名
+## PAGES-01：图鉴「巡路员的日志」—— 五张主图各一行，收过的写正文，没收过的只写地图名；PAGES-02：收到挎包后多两行
 extends ScrollContainer
 
 const TITLE_FONT := 19
@@ -28,10 +28,10 @@ func setup(flow: GameFlow) -> void:
 ## 每行 [地图名, 正文]；没收过正文是空串
 static func rows(flow: GameFlow) -> Array:
 	var out := []
-	for id in LogPages.PAGES:
+	for id: StringName in LogPages.listed(flow.meta):
 		var chapter := flow.chapter_of(id)
 		if chapter == null:
 			continue
-		var def: EventDef = flow.event_defs.get(LogPages.PAGES[id], null)
+		var def: EventDef = flow.event_defs.get(LogPages.page_of(id), null)
 		out.append([Names.of(chapter), def.text_for() if def != null and LogPages.found(flow.meta, id) else ""])
 	return out

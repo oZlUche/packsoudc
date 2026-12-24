@@ -169,7 +169,11 @@ static func run_undaunted_and_rule(t: TestCase) -> void:
 	var old := ImportReport.new()
 	ContentImporter.import_character({"id": "y", "starting_bags": ["bag_leather"], "skills": [
 		{"type": "passive", "id": "p", "display_name": "p", "passive": [{"type": "free_losses"}]}]}, ctx, old)
-	t.check(old.ok(), "免罚败仗不再撞科技（不屈换成了少扣）")
+	t.check(not old.ok() and old.to_text().contains("tech_undaunted_stop_1"), "TECH-TREE-03：不屈的「止损」就是免罚败仗，角色被动不能再用它")
+	var free := ImportReport.new()
+	ContentImporter.import_character({"id": "z", "starting_bags": ["bag_leather"], "skills": [
+		{"type": "passive", "id": "p", "display_name": "p", "passive": [{"type": "erosion_resist"}]}]}, ctx, free)
+	t.check(free.ok(), "科技没用的效果照常能用 —— " + free.to_text().strip_edges().left(100))
 	for ch in c.characters:
 		var data := ContentExporter.dump(ch)
 		var r := ImportReport.new()

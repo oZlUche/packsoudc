@@ -1,0 +1,28 @@
+{
+  "id": "cliff_wing",
+  "display_name": "崖风翅",
+  "display_names": {
+    "en": "Cliffwind Wing"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "eat_steps": 8,
+  "eat_axes": {
+    "regen_stamina": 5
+  },
+  "eat_road": {
+    "carry_pct": 10
+  }
+}

@@ -21,7 +21,7 @@ static func offer(run: RunState) -> void:
 	var candidates: Array[int] = []
 	for id in run.map.node_ids():
 		var n := run.map.get_node(id)
-		if n.type != &"battle" or n.danger < 1 or not run.intel_visible(id) or n.is_visited() or NodeEvents.effective_type(n) != &"battle":
+		if n.type != &"battle" or n.danger < 1 or not run.intel_known(id) or n.is_visited() or NodeEvents.effective_type(n) != &"battle":
 			continue
 		if n.content.has("caravan_until") or not n.content.has("enemy"):
 			continue
