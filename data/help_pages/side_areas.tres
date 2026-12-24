@@ -9,8 +9,8 @@ display_name = "小型区域"
 display_names = {
 "en": "Side Areas"
 }
-category = &"map"
-order = 15
+group = &"map_place"
+order = 24
 text = "没有首领的小地方，每处有自己的玩法。去那里不算主图出征，也不影响难度。
 
 去过一次，要再完成 {rule:side_wait} 次主图出征才会又开。"
@@ -19,7 +19,7 @@ texts = {
 
 After a visit, complete {rule:side_wait} main map runs before it opens again."
 }
-related = Array[String](["node_types", "extraction_and_defeat"])
+related = Array[String](["node_types", "extraction_and_defeat", "bee_slope"])
 where = "出发页。打赢某些主图的首领以后才会出现。"
 wheres = {
 "en": "On the departure page, after you beat the boss of certain main maps."

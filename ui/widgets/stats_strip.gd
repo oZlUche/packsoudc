@@ -202,7 +202,7 @@ static func elite_intel(spec: CombatantSpec) -> String:
 	return ""
 
 
-## 特殊能力（battle_stats v2）：免疫的状态各算一条（「免疫流血」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
+## 特殊能力（battle_stats v2）：免疫的状态并成一条（「免疫流血、中毒」），再加编译进来的常驻加成（[member CombatantSpec.passives]）；每条一行「名字：效果」
 static func specials_of(spec: CombatantSpec) -> Array[String]:
 	var out: Array[String] = []
 	if spec == null:
@@ -213,11 +213,14 @@ static func specials_of(spec: CombatantSpec) -> Array[String]:
 	for line: String in [ThunderFall.intel(spec), elite_intel(spec)]:     # MAP03-C 落雷、ELITE-01 三名精英
 		if line != "":
 			out.append(line)
+	var immune: Array[String] = []     # WORDS-01：几样免疫并成一行
 	for id in spec.immune_buffs:
 		var b: BuffDef = lib.get(id, null)
-		out.append(UiText.t("strip.special_immune") % (Names.of(b) if b != null and b.display_name != "" else String(id)))
-	for id in spec.halved_buffs:     # AILMENT-01
-		out.append(UiText.t("strip.special_halved") % Names.of(lib.get(id)))
+		immune.append(Names.of(b) if b != null and b.display_name != "" else String(id))
+	if not immune.is_empty():
+		out.append(UiText.t("strip.special_immune") % UiText.t("tip.list_sep").join(immune))
+	if not spec.halved_buffs.is_empty():     # AILMENT-01
+		out.append(UiText.t("strip.special_halved") % UiText.t("tip.list_sep").join(spec.halved_buffs.map(func(id: StringName) -> String: return Names.of(lib.get(id)))))
 	for p in spec.passives:
 		var n := p as PassiveNote
 		var line := n.name
@@ -489,10 +492,14 @@ func _load_words(run: RunState) -> Dictionary:
 		return {"main": main, "sub": UiText.t("strip.load") if _inlay == "narrow" else UiText.t("strip.load_not_counted"), "main_color": _main_color(), "sub_color": _sub_color(), "sub_bold": false,
 			"tip": UiText.t("strip.load_off") % main}
 	var lv := run.encumbrance_level()
+	var used := run.battle_load_level()
+	var eased := "\n" + UiText.t("star.ballast_now") % run.encumbrance.name_of(used) if used < lv else ""     # STAR-LINES-02：星轨【压舱】
+	if _inlay == "narrow":     # 战前屏写这一场实际算的那一档
+		lv = used
 	var level_name := run.encumbrance.name_of(lv)
 	return {"main": main, "sub": level_name,
 		"main_color": _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0,
-		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "")}
+		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "") + eased}
 
 
 ## 出手的几件各自约多少 DPS（3.1 待定：列）

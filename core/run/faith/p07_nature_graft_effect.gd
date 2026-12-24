@@ -115,7 +115,7 @@ func _led(ctx: RuleContext, st: Dictionary) -> Dictionary:
 		_emit(ctx, A_CLOSED, {"why": String(why)})
 		return {}
 	var fx := nature["effect"] as NatureCycle
-	var led := {"nature": nature, "done": false, "ones": 0, "heals": 0, "no_target": false, "graft": {}}
+	var led := {"nature": nature, "done": false, "ones": 0, "heals": 0, "no_target": false, "immune": false, "graft": {}}
 	st[LED] = led
 	_emit(ctx, A_OPEN, {"cycle": fx.cycle_stacks > 0, "guard": fx.guard_every > 0.0, "harvest": fx.harvest_at > 0.0, "min": P07NatureGraft.MIN_GAIN})
 	return led
@@ -148,6 +148,11 @@ func _look(ctx: RuleContext, st: Dictionary, e: BattleEvent) -> void:
 		if not bool(led["no_target"]):
 			led["no_target"] = true
 			_emit(ctx, A_SKIP, {"n": gained, "heal": delta, "why": P07NatureGraft.G_NO_TARGET})
+		return
+	if P07NatureGraft.immune_to_wither(foe):     # QA-Nature-Graft: nothing would take it; once a reason, as for no foe
+		if not bool(led["immune"]):
+			led["immune"] = true
+			_emit(ctx, A_SKIP, {"n": gained, "heal": delta, "why": P07NatureGraft.G_IMMUNE})
 		return
 	var parts := P07NatureGraft.split(gained)
 	var move := int(parts["move"])
@@ -200,6 +205,8 @@ func _end(ctx: RuleContext, st: Dictionary) -> void:
 	var why := P07NatureGraft.E_NO_HEAL
 	if not g.is_empty():
 		why = P07NatureGraft.E_FOUND if int(g["landed"]) > 0 else P07NatureGraft.E_NOT_TAKEN
+	elif bool(led["immune"]):
+		why = P07NatureGraft.E_IMMUNE
 	elif bool(led["no_target"]):
 		why = P07NatureGraft.E_NO_TARGET
 	elif int(led["ones"]) > 0:

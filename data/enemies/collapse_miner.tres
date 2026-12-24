@@ -14,8 +14,9 @@ strength = 1
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 2,
-"max_hp": 190
+"max_hp": 200
 }
+damage_scale = 1.05
 signature = Array[StringName]([&"collapse_pick", &"iron_ore"])
 item_tags = Array[StringName]([&"burst", &"mineral"])
 signature_only = true

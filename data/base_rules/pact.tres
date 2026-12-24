@@ -1,0 +1,177 @@
+[gd_resource type="Resource" script_class="PactRules" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rules.gd" id="1_q3srp"]
+
+[resource]
+script = ExtResource("1_q3srp")
+id = &"pact"
+display_name = "契约难度"
+thresholds = Array[int]([0, 2, 4, 7, 9, 12, 14, 16, 20, 23, 26, 29, 32])
+tiers = Array[Dictionary]([{}, {
+"elite_rarity": 1,
+"held_floor_percent": 25,
+"search_floors": {
+"advanced": [1, 1, 0],
+"normal": [1, 0]
+}
+}, {
+"elite_rarity": 1,
+"held_floor_percent": 30,
+"search_floors": {
+"advanced": [2, 1, 1],
+"normal": [1, 1, 0]
+}
+}, {
+"elite_rarity": 1,
+"held_floor_percent": 35,
+"search_floors": {
+"advanced": [2, 2, 1],
+"normal": [2, 1, 1]
+}
+}, {
+"elite_rarity": 2,
+"held_floor_percent": 40,
+"search_floors": {
+"advanced": [3, 2, 1],
+"normal": [2, 1, 1]
+}
+}, {
+"elite_rarity": 2,
+"held_floor_percent": 50,
+"search_floors": {
+"advanced": [3, 2, 1],
+"normal": [2, 2, 1]
+}
+}, {
+"elite_rarity": 2,
+"held_floor_percent": 60,
+"search_floors": {
+"advanced": [3, 2, 1],
+"normal": [2, 2, 1]
+}
+}, {
+"elite_rarity": 2,
+"held_floor_percent": 70,
+"search_floors": {
+"advanced": [3, 2, 1],
+"normal": [3, 2, 1]
+}
+}, {
+"elite_rarity": 3,
+"held_floor_percent": 80,
+"search_floors": {
+"advanced": [3, 3, 1],
+"normal": [3, 2, 1]
+}
+}, {
+"elite_rarity": 3,
+"held_floor_percent": 80,
+"search_floors": {
+"advanced": [3, 3, 2],
+"normal": [3, 3, 1]
+}
+}, {
+"elite_rarity": 3,
+"held_floor_percent": 80,
+"search_floors": {
+"advanced": [3, 3, 2],
+"normal": [3, 3, 1]
+}
+}, {
+"elite_rarity": 3,
+"held_floor_percent": 80,
+"search_floors": {
+"advanced": [4, 3, 2],
+"normal": [3, 3, 3]
+}
+}, {
+"elite_rarity": 4,
+"held_floor_percent": 80,
+"search_floors": {
+"advanced": [4, 3, 3],
+"normal": [3, 3, 3]
+}
+}])
+legacy = Array[Dictionary]([{}, {
+"gear": 1,
+"vigor": 1
+}, {
+"erosion": 1,
+"gear": 1,
+"vigor": 2
+}, {
+"erosion": 1,
+"gear": 1,
+"hunter": 1,
+"vigor": 3
+}, {
+"erosion": 1,
+"gear": 2,
+"hunter": 1,
+"vigor": 4
+}, {
+"erosion": 1,
+"gear": 2,
+"hunter": 1,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 5
+}, {
+"boss": 1,
+"erosion": 1,
+"gear": 2,
+"hunter": 1,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 6
+}, {
+"boss": 1,
+"erosion": 2,
+"gear": 2,
+"hunter": 1,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 7
+}, {
+"boss": 1,
+"erosion": 2,
+"gear": 3,
+"hunter": 2,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 8
+}, {
+"boss": 1,
+"erosion": 3,
+"gear": 3,
+"hunter": 2,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 9
+}, {
+"boss": 2,
+"erosion": 3,
+"gear": 3,
+"hunter": 2,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 10
+}, {
+"boss": 2,
+"erosion": 3,
+"gear": 3,
+"hunter": 2,
+"intel": 1,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 11
+}, {
+"boss": 3,
+"erosion": 3,
+"gear": 3,
+"hunter": 2,
+"intel": 1,
+"no_paid_exit": 1,
+"rest": 1,
+"vigor": 12
+}])

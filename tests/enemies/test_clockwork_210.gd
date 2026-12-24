@@ -74,7 +74,7 @@ static func run_halved(t: TestCase) -> void:
 	R._apply("numb", 3).apply(R._rc(ctx))
 	t.eq(ctx.sides[1].stacks_of(&"numb"), 3, "没写的照常")
 	var line := "\n".join(StatsStrip.specials_of(spec))
-	t.check(line.contains("流血减半") and line.contains("中毒减半") and not line.contains("免疫流血"), "特殊能力：%s" % line)
+	t.check(line.contains("流血、中毒减半") and not line.contains("免疫流血"), "特殊能力：%s" % line)
 	var rules: Array[AbilityRule] = []
 	var saved := BattleInputCodec.encode(spec, rules, {})
 	t.eq(BattleInputCodec.decode(saved, rules).halved_buffs, spec.halved_buffs, "战斗记录带着")
@@ -102,7 +102,7 @@ static func run_immune(t: TestCase) -> void:
 	t.check(R._reactions(ctx).is_empty() and ctx.sides[1].stacks_of(&"scorch") == 2, "中毒打不上，也就不引发爆燃")
 	t.eq(ctx.sides[1].apply_buff(R._b("scorched_blood"), 3, ctx.now), 0, "燃血不叠")
 	var line := "\n".join(StatsStrip.specials_of(spec))     # 铜面板三屏：免疫归进战前屏敌人「特殊能力」签
-	t.check(line.contains("免疫流血") and line.contains("免疫中毒"), "特殊能力：%s" % line)
+	t.check(line.count("免疫") == 1 and line.contains("流血") and line.contains("中毒"), "特殊能力：%s" % line)
 	t.check(not "\n".join(StatsStrip.specials_of(_spec(c, _build(c, &"clock_keeper", 5)))).contains("免疫"), "人没有免疫")
 
 

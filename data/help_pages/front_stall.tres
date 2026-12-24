@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_3c1sj"]
+
+[resource]
+script = ExtResource("1_3c1sj")
+id = &"front_stall"
+display_name = "门口的小摊"
+display_names = {
+"en": "The Stall at the Gate"
+}
+category = &"meta"
+order = 6
+text = "一张 {rule:stall_size} 的桌子，把仓库里的东西摆上去卖。每出征一次来 {rule:stall_visits} 位客人，每人最多买一件，下次来谁提前写着。
+
+每位客人看的地方不一样：有的挑桌边的，有的要四边空着，有的要两件挨着。没卖掉的一直在，随时能收回。
+
+刚从集市买来的，头一趟没人要。"
+texts = {
+"en": "A {rule:stall_size} table where you lay out items from the warehouse to sell. {rule:stall_visits} customers come each run, each buys one thing at most, and the next ones are listed ahead of time.
+
+Each looks for something different: items near the edge, items with clear sides, or two that touch. Unsold goods stay and can be taken back at any time.
+
+Goods fresh from the market won't sell on the first run."
+}
+related = Array[String](["market", "warehouse"])
+where = "营地的后勤页。成功撤离几次以后才有。"
+wheres = {
+"en": "On the camp's logistics page, after several successful extractions."
+}
+met = &"front_stall"

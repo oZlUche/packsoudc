@@ -5,6 +5,7 @@
     "en": "XP and Levels"
   },
   "category": "faith",
+  "order": 4,
   "text": "赢得战斗、首次进入更深一环、在神坛献祭或祷告都能获得经验值。奉神后，做祂偏爱的事还能获得额外经验值。经验值只累积，不消耗。本局最高 {level:cap} 级，结束后清零。\n\n升级后回到地图，挑一张牌。部分牌能重复选择，效果叠加。万神院提供重选次数，科技提供禁用次数。\n\n开局及达到 {level:qual} 级时，还可选择质变牌。无信者或没有可选质变牌时，改选通用牌。\n\n奉神后，祂的神赐与对应道具的赐福立即生效。把鼠标停在顶栏下方的经验条上，查看等级和经验来源。",
   "texts": {
     "en": "Earn XP by winning battles, reaching a deeper ring for the first time, or making offerings and praying at Altars. Following a god rewards acts they favor. XP accumulates without being spent. The level cap is {level:cap}. XP resets after the run.\n\nChoose a card when you return to the map after leveling up. Some cards stack on repeat picks. The Senatus Panthei grants rerolls. Tech grants bans.\n\nChoose a Transformation card at the start and at levels {level:qual}. If you're Faithless or have no eligible Transformation cards, choose a general card instead.\n\nYour god's gifts and matching item Blessings take effect immediately. Hover over the XP bar below the top bar to see your level and sources of XP."

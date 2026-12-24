@@ -28,7 +28,7 @@ static func run(t: TestCase) -> void:
 static func run_order(t: TestCase) -> void:
 	t.begin("一件算哪一种：从上往下先符合哪条算哪条")
 	var db := TestSupport.load_content().items as ItemDatabase
-	t.eq(Items.LISTED.size(), 16, "名单还是 16 件")
+	t.eq(Items.LISTED.size(), 19, "名单 19 件（STAR-SMALL-01 添了三件）")
 	for id: StringName in OLD:
 		t.eq(Items.letter_of(db.get_def(id)), OLD[id], "名单照旧：%s" % id)
 	for row: Array in [

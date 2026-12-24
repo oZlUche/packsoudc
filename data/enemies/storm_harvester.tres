@@ -27,8 +27,9 @@ display_names = {
 strength = 2
 schools = Array[StringName]([&"magic"])
 base_stats = {
-"max_hp": 150
+"max_hp": 160
 }
+damage_scale = 1.05
 signature = Array[StringName]([&"storm_rod", &"knife"])
 item_tags = Array[StringName]([&"staff", &"crystal", &"dagger", &"armor", &"remedy", &"food"])
 loadout = SubResource("Resource_5iwqf")

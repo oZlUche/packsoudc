@@ -11,6 +11,7 @@ static func frame_pressure(t: TestCase, root: Window) -> void:
 	S.pass_tutorials(owner)
 	owner.meta.funds = 300
 	owner.meta.grant_unlock(&"ascension_3")
+	owner.meta.grant_unlock(Pact.UNLOCK)     # 466：铜板
 	owner.meta.grant_bags([owner.items.get_def(&"bag_leather"),owner.items.get_def(&"bag_leather")])
 	owner.meta.grant([owner.items.get_def(&"chana"),owner.items.get_def(&"shortsword")])
 	t.check(owner.save_meta(),"保存")
@@ -66,7 +67,7 @@ static func _play(t: TestCase, game: Variant, mode: int, starts: Array) -> void:
 	var cd := CountdownModule.of(r)
 	var gear := r.board.items().map(func(it): return [it.uid,it.def.id])
 	print("START ",mode," ",r.difficulty_id," ",r.travel.current_id," ",r.wallet.balance," ",r.vitality.current," gear=",gear)
-	t.eq([r.difficulty_id,r.run_seed,r.travel.current_id,r.wallet.balance,f.meta.funds,r.vitality.current],[&"ascension_3",2,5,100,200,3],"同档正式出发")
+	t.eq([r.difficulty_id,r.run_seed,r.travel.current_id,r.wallet.balance,f.meta.funds,r.vitality.current],[Pact.ID,2,5,100,200,3],"同档正式出发")
 	var losses := []
 	r.vitality.changed.connect(func(_now,_cap,delta,reason): losses.append([delta,reason]))
 	r.wallet.changed.connect(func(now,delta,reason): print("wallet ",now," ",delta," ",reason))

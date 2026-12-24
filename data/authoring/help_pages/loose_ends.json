@@ -1,0 +1,21 @@
+{
+  "id": "loose_ends",
+  "display_name": "手头的事",
+  "display_names": {
+    "en": "Loose Ends"
+  },
+  "group": "map_start",
+  "order": 27,
+  "text": "出发页上的一张纸，写着还没做完的事和下一步，最多 {rule:ends_most} 行。这趟就能做的在前，等时间的在后。\n\n点一行，就跳到去得了的那张图，或者营地里管它的那一页。不想看的可以收起来，在【看全部】里放回。\n\n一件都没有时，这张纸不出现。",
+  "texts": {
+    "en": "A sheet on the departure page listing unfinished business and the next step for each, up to {rule:ends_most} lines. What you can do this run comes first, and what needs time comes last.\n\nClick a line to jump to the right map or camp page. Put away lines you don't want to see, and bring them back under See all.\n\nWith nothing open, the sheet doesn't appear."
+  },
+  "related": [
+    "commissions",
+    "side_areas"
+  ],
+  "where": "出发页，挑地图的那一页。",
+  "wheres": {
+    "en": "On the departure page, where you pick a map."
+  }
+}

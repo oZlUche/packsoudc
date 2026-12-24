@@ -75,16 +75,23 @@ static func board_things(p_flow: GameFlow, board: GridInventory, view: Inventory
 		return out
 	var ring: ItemInstance = null
 	var weapon: ItemInstance = null
+	var met := {}     # CODEX-03：扔得出去的、会变样的，各认第一件
 	var level := TechService.level(p_flow.meta, Stagger.TECH)
 	for it: ItemInstance in board.items():
 		if Relics.is_piece(it.def) and out.is_empty():
 			out.append([CodexMet.RELIC, item_rect.bind(view, it.uid)])
 		if ring == null and it.def.has_tag(Instruments.TAG):
 			ring = it
+		if not met.has(CodexMet.THROW) and CodexMet.throws(it.def):
+			met[CodexMet.THROW] = it.uid
+		if not met.has(CodexMet.CHANGE) and ItemChange.TABLE.has(it.def.id):
+			met[CodexMet.CHANGE] = it.uid
 		if weapon == null and Stagger.action(board, it, level) != null:
 			weapon = it
 	if ring != null:
 		out.append([CodexMet.INSTRUMENT, item_rect.bind(view, ring.uid)])
+	for key: StringName in met:
+		out.append([key, item_rect.bind(view, met[key])])
 	for bag: ItemInstance in board.bags():
 		if CodexMet.StarItems.READERS.has(bag.def.id):
 			out.append([CodexMet.STAR, item_rect.bind(view, bag.uid)])

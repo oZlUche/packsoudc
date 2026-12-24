@@ -4,14 +4,14 @@
   "display_names": {
     "en": "Big Haul"
   },
-  "description": "一局带出总价值至少 {amount} 币的物品，解锁进阶难度。",
+  "description": "一局带出总价值至少 {amount} 币的物品，解锁难度加点。",
   "descriptions": {
-    "en": "Extract with items worth at least {amount} coins in one run to unlock Ascension."
+    "en": "Extract with items worth at least {amount} coins in one run to unlock difficulty options."
   },
   "order": 3,
   "kind": "best_value",
   "amount": 300,
   "grants": [
-    "ascension_1"
+    "pact_open"
   ]
 }

@@ -233,6 +233,18 @@ static func put(meta: MetaState, relic: StringName, i: int, at: Vector2i, rot: i
 	return true
 
 
+## 照 [param table] 整桌摆回去（【撤回】用）；拼好了的不能再动
+static func lay(meta: MetaState, relic: StringName, table: Dictionary) -> bool:
+	if has(meta, relic) or not table.keys().all(func(i: int) -> bool: return have(meta, relic, i)):
+		return false
+	var rows := {}
+	for i: int in table:
+		rows[str(i)] = (table[i] as Array).duplicate()
+	(meta.relics.get_or_add("table", {}) as Dictionary)[String(relic)] = rows
+	meta.changed.emit()
+	return true
+
+
 ## 拿下来一块
 static func lift(meta: MetaState, relic: StringName, i: int) -> bool:
 	var all: Dictionary = meta.relics.get("table", {})

@@ -9,9 +9,10 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 225,
+    "max_hp": 295,
     "block": 1
   },
+  "damage_scale": 1.32,
   "signature": [
     "short_knife"
   ],

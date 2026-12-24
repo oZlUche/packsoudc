@@ -79,13 +79,13 @@ static func run_hut(t: TestCase) -> void:
 	t.check(not bool(st["ok"]) and String(st["why"]).contains("木"), "鹿角不是木材料：置灰写明（%s）" % st["why"])
 	var wood: Array = M._board(s, c, [[&"wooden_stick", Vector2i.ZERO], [&"struck_timber", Vector2i(2, 0)]])
 	t.check(String(s.events.option_params(2).get("lose_name", "")).contains("木棍"), "选项写出交的是木棍")
-	var got := _choose(t, s, 2, 0, 0, 1, "添柴")
+	var got := _choose(t, s, 2, 0, 0, 2, "添柴")
 	t.check(not s.board.has_item(wood[0].uid) and s.board.has_item(wood[1].uid), "只交最不值钱的那件")
 	t.check(_pool_has(&"food_supply", String(got.get("items", [""])[0])), "食物补给")
 
 
 static func run_kite(t: TestCase) -> void:
-	t.begin("RIDGE-EVENT-02 风筝：爬过去 −1 体力得雷纹羽和布材料，体力 1 点置灰；扯线 −1 得布材料；割断只有一句话")
+	t.begin("RIDGE-EVENT-02 风筝：爬过去 −1 体力得雷纹羽和布材料，体力 1 点置灰；扯线 −1 得三件布材料；割断只有一句话")
 	var c := E._content()
 	var s: RunState = M._at(c, KITE)
 	s.vitality.current = 1
@@ -94,7 +94,7 @@ static func run_kite(t: TestCase) -> void:
 	var got := _choose(t, s, 0, 0, -1, 2, "爬过去")
 	t.check((got.get("items", []) as Array).has("thunder_plume"), "雷纹羽")
 	t.check((got.get("items", []) as Array).any(func(id) -> bool: return _pool_has(&"wrapping_material", String(id))), "布材料")
-	got = _choose(t, M._at(c, KITE), 1, 1, 0, 1, "扯线")
+	got = _choose(t, M._at(c, KITE), 1, 1, 0, 3, "扯线")
 	t.check(_pool_has(&"wrapping_material", String(got.get("items", [""])[0])), "布材料")
 	_choose(t, M._at(c, KITE), 2, 0, 0, 0, "割断")
 	t.eq(((c.events[KITE] as EventDef).options[2].outcomes[0] as Say).text, "它往上飞，没有往下落。", "只有这一句")

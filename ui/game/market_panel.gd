@@ -109,6 +109,11 @@ var _shown_market_seed: int = 0
 var _located_view: InventoryView = null
 
 
+## AGAIN-01
+const AgainCard := preload("res://ui/widgets/again_card.gd")
+var again: AgainCard = null
+
+
 func setup(p_flow: GameFlow, p_font: Font) -> void:
 	flow = p_flow
 	font = p_font
@@ -197,6 +202,13 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	wish_list.edit_requested.connect(set_wish)
 	wish_list.plot_requested.connect(_on_plot_requested)
 	wish_list.locate_requested.connect(_on_wish_locate)
+	again = AgainCard.new()
+	again.setup(flow, SameAgain.MARKET)
+	again.acted.connect(func() -> void: changed.emit())
+	var under := Control.new()     # 不占排版：挂在木牌下面
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(under)
+	under.add_child(again)
 	flow.meta.changed.connect(rebuild)
 	if not flow.run_changed.is_connected(_on_run_changed):
 		flow.run_changed.connect(_on_run_changed)
@@ -274,6 +286,8 @@ func rebuild(keep_page: bool = true) -> void:
 	if _stage == null:
 		return
 	_refresh_wishes()
+	again.refresh()
+	_place_again.call_deferred()
 	for id in _stall_keys:
 		var key := _stall_keys[id] as Button
 		key.set_pressed_no_signal(id == _stall_id)
@@ -319,6 +333,12 @@ func rebuild(keep_page: bool = true) -> void:
 		for i in n:
 			_add_spot(i)
 	_place()
+
+
+## AGAIN-01：【照上回】在左列木牌下面，右缘不压货架
+func _place_again() -> void:
+	again.reset_size()
+	again.position = Vector2(minf(0.0, _keys.size.x - again.size.x), 14)
 
 
 func _add_spot(i: int) -> void:
@@ -469,6 +489,7 @@ func _place() -> void:
 			var key := _stall_keys[id] as Button
 			if key is CatKey:
 				(key as CatKey).scale_k = kk
+	_place_again()
 	if _stage.size.x <= 0.0:
 		return
 	var layout := _stage.layout()

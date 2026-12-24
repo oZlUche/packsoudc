@@ -36,6 +36,9 @@ const SPLIT_KEY := "hunt_split"
 ## P07-L1-03 线索的局部文字（中 / 英）
 const CLUE_TEXT := {
 	"armor": {"zh": "护甲 −%d", "en": "Armor −%d"},
+	# QA-Hunt-Split（验收定稿）：护甲真的是 0 时这一档拆不到东西；没有可靠空甲标记、也没拆到时只说本档未削减
+	"armor_empty": {"zh": "护甲已空，本档未削减", "en": "Armor depleted. No armor removed this stage."},
+	"armor_none": {"zh": "本档未削减护甲", "en": "No armor removed this stage."},
 	"regen": {"zh": "每秒恢复 −%d", "en": "Recovery −%d/s"},
 	"tempo": {"zh": "攻击速度 −%d%%", "en": "Attack speed −%d%%"},
 	"exposed": {"zh": "受到伤害 +%d%%", "en": "Damage taken +%d%%"},
@@ -43,8 +46,13 @@ const CLUE_TEXT := {
 	"other": {"zh": "对手还有%s可拆", "en": "The foe still has %s to take apart"},
 	"none": {"zh": "这名对手没有第二种可拆的本领", "en": "This foe has nothing else to take apart"},
 	"or": {"zh": "、", "en": " and "},
-	"split": {"zh": "分标第二档：%s（副目标第一档）。主目标停在第一档：%s", "en": "Split, stage 2: %s (second mark, stage 1). The main mark stays at stage 1: %s"},
-	"split_gone": {"zh": "分标没成：对手的%s已经没有可拆的了，第二档照原加深%s", "en": "Split failed: the foe's %s had nothing left to take apart, so stage 2 deepened %s as usual"},
+	# QA-Hunt-Split（验收 hunt-events）：分标第二档按本场实际写。改拆：「第二档改拆攻击节奏，攻击速度 −9%。主目标护甲已空，第一档未削减。」；
+	# 回退：直接说副目标失效、继续拆主目标和本档实际变化。主目标空甲句照裁定原文
+	"split": {"zh": "第二档改拆%s，%s。%s", "en": "Stage 2 switched to %s. %s. %s"},
+	"split_main": {"zh": "主目标第一档：%s。", "en": "Main target at stage 1: %s."},
+	"split_main_empty": {"zh": "主目标护甲已空，第一档未削减。", "en": "Armor was already depleted at stage 1."},
+	"split_main_none": {"zh": "主目标第一档未削减。", "en": "No reduction on the main target at stage 1."},
+	"split_gone": {"zh": "副目标%s已失效，第二档继续拆%s，%s。", "en": "The second target (%s) is gone. Stage 2 stays on %s. %s."},
 }
 
 static var _buff: BuffDef = null
@@ -124,10 +132,14 @@ func _reach(ctx: RuleContext, foe: CombatantRuntime, stage: int) -> void:
 		return
 	var done := _land(ctx, foe, m, st, total, delta)     # P07-L1-03：这一档实际拆掉多少（线索用）
 	st["done%d" % stage] = done
+	var empty := m == ARMOR and bool(st.get("armor_was_empty", false))     # QA-Hunt-Split：落下时护甲真的是 0
+	var exact := float(st.get("armor_exact", 0.0)) if m == ARMOR else float(done)     # QA-Hunt-Split：护甲按定点精度拆掉多少
+	st["empty%d" % stage] = empty
+	st["exact%d" % stage] = exact
 	ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": "hunt_stage%d" % stage, "arg": "hunt.mark_" + String(m)})
 	if clue and stage == 1:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, ctx.owner.side, {"effect": SkillMomentum.MECHANIC, "key": CLUE_KEY, "mark": String(m),
-			"value": done, "others": others(m, foe)})
+			"value": done, "empty": empty, "exact": exact, "others": others(m, foe)})
 
 
 ## 把 [param m] 这一截削弱（比上一档多出来的 [param delta] 成，累计 [param total] 成）落到 [param foe] 身上；[param st] 记着这个目标的轴层数。
@@ -136,11 +148,16 @@ func _land(ctx: RuleContext, foe: CombatantRuntime, m: StringName, st: Dictionar
 	var done := 0
 	match m:
 		ARMOR:
+			# QA-Hunt-Split：落下这一刻护甲（定点值，不按显示取整）真的是 0 = 已空；只量这一截拆掉的（定点精度另记），
+			# 这一下被护甲吸收的伤害不算
+			var had := foe.resources.current(BattleStats.RES_ARMOR)
+			st["armor_was_empty"] = had <= 0
+			st["armor_exact"] = 0.0
 			var cut := StatMath.mul(foe.resources.maximum(BattleStats.RES_ARMOR), StatMath.from_percent(delta))
 			if cut > 0:
-				var had := foe.resources.current(BattleStats.RES_ARMOR)
 				foe.resources.change(BattleStats.RES_ARMOR, -cut, BattleEvent.REASON_DAMAGE)
 				done = StatMath.to_int(had - foe.resources.current(BattleStats.RES_ARMOR))
+				st["armor_exact"] = StatMath.to_float(had - foe.resources.current(BattleStats.RES_ARMOR))
 		REGEN:
 			var regen := foe.stat(BattleStats.REGEN_HP, 0)
 			var flat := ceili(StatMath.to_float(StatMath.mul(regen, StatMath.from_percent(delta))))
@@ -170,23 +187,49 @@ static func clue_tx(key: String) -> String:
 	return UiText.pick(CLUE_TEXT.get(key, null), key)
 
 
-## 分标第二档那一句：两个目标各自的实际值，各用各的单位，不相加
+## 分标第二档那一句：两个目标各自的实际值，各用各的单位，不相加（QA-Hunt-Split：按本场实际结果写）。
+## 改拆：「第二档改拆攻击节奏，攻击速度 −9%。主目标护甲已空，第一档未削减。」；
+## 回退（副目标到第二档时已失效）：「副目标恢复已失效，第二档继续拆护甲，护甲 −10。」
 static func split_text(payload: Dictionary) -> String:
 	var main := String(payload.get("main", ""))
-	var target := String(payload.get("target", ""))
+	var target := String(payload.get("target", main))
+	var now := _amount(target, int(payload.get("value", 0)), bool(payload.get("empty", false)), float(payload.get("exact", 0.0)))
 	if String(payload.get("kind", "")) != "replace":
-		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + main)]
-	return clue_tx("split") % [_amount(target, int(payload.get("value", 0))), _amount(main, int(payload.get("main_value", 0)))]
+		return clue_tx("split_gone") % [UiText.t("hunt.mark_" + String(payload.get("second", ""))), UiText.t("hunt.mark_" + target), now]
+	return clue_tx("split") % [UiText.t("hunt.mark_" + target), now, _main_part(payload)]
 
 
-static func _amount(m: String, v: int) -> String:
+## 分标那一句里主目标停在第一档的那半句：真空甲照裁定原文；拆到了写实际值；旧载荷没拆到、又没有空甲标记，只说未削减
+static func _main_part(payload: Dictionary) -> String:
+	var main := String(payload.get("main", ""))
+	var v := int(payload.get("main_value", 0))
+	var exact := float(payload.get("main_exact", 0.0))
+	if main == String(ARMOR) and bool(payload.get("main_empty", false)):
+		return clue_tx("split_main_empty")
+	if v <= 0 and exact <= 0.0:
+		return clue_tx("split_main_none")
+	return clue_tx("split_main") % _amount(main, v, false, exact)
+
+
+## 一个目标的实际值，各用各的单位（QA-Hunt-Split，护甲）：真的已空（[param empty]）写「护甲已空，本档未削减」；
+## 拆到不足 1 点按定点精度写（[param exact]）；没拆到、又没有可靠的空甲标记（旧线索）写「本档未削减护甲」。
+## 英文整句自带句号，套进模板前去掉，免得和模板的标点重叠
+static func _amount(m: String, v: int, empty: bool = false, exact: float = 0.0) -> String:
+	if m == String(ARMOR):
+		if empty:
+			return clue_tx("armor_empty").trim_suffix(".")
+		if v <= 0 and exact > 0.0:
+			return clue_tx("armor").replace("%d", String.num(exact, 4))
+		if v <= 0:
+			return clue_tx("armor_none").trim_suffix(".")
 	return clue_tx(m) % v if CLUE_TEXT.has(m) else UiText.t("hunt.mark_" + m)
 
 
-## 战记里那一句：「拆解第一档：护甲 −10。对手还有恢复可拆」/「……这名对手没有第二种可拆的本领」
+## 战记里那一句：「拆解第一档：护甲 −10。对手还有恢复可拆」/「……这名对手没有第二种可拆的本领」；
+## 护甲已空：「拆解第一档：护甲已空，本档未削减。对手还有……」；拆到 0.4：「护甲 −0.4」；旧线索没拆到：「本档未削减护甲」
 static func clue_text(payload: Dictionary) -> String:
 	var m := String(payload.get("mark", ""))
-	var s := clue_tx("head") % _amount(m, int(payload.get("value", 0)))
+	var s := clue_tx("head") % _amount(m, int(payload.get("value", 0)), bool(payload.get("empty", false)), float(payload.get("exact", 0.0)))
 	var rest: Array = payload.get("others", [])
 	if rest.is_empty():
 		return s + clue_tx("none")

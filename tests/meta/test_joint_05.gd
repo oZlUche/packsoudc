@@ -192,9 +192,7 @@ static func run_none(t: TestCase) -> void:
 			f.meta.commissions.rep.merge({"society": rep, "hunters": rep}, true)
 		t.check(JointModule.of(s) == null, "没有模块")
 		var d: Dictionary = JSON.parse_string(RunSave.to_text(s))
-		d.erase("run_id")     # 每局现编的编号
-		(d["battle_receipt"] as Dictionary).erase("run_key")     # 每局现编的编号
-		texts.append(JSON.stringify(d))
+		texts.append(JSON.stringify(d).replace(String(d["run_id"]), "run"))     # 每局现编的编号，战后实收和大地之神那几处也记着
 		s.dispose()
 		Support.cleanup(E1.PREFIX)
 	t.eq(texts[0] == texts[1], true, "一样")

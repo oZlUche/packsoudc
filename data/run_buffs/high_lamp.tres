@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_p2e52"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1n73y"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_53nls"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_fkwbd"]
+
+[resource]
+script = ExtResource("4_fkwbd")
+id = &"high_lamp"
+display_name = "举高的灯"
+display_names = {
+"en": "Raised Lamp"
+}
+description = "提灯照得更远"
+descriptions = {
+"en": "Your lantern reaches farther"
+}
+duration_steps = 3
+tags = Array[StringName]([&"on_foot"])

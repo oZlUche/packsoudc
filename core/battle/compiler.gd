@@ -79,6 +79,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		if not ClearAbove.lit(board, item) or not Fuel.hot(board, item):     # MAP04-D：矿灯头顶被占就熄；MAP05-E：手炉头顶没有燃料就凉。都不参战
 			continue
+		if Cursed.quiet(board, item):     # CURSE-01：挨着武器的剑、上方没空出来的灯
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -109,6 +111,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	BuildLayers.apply_solo_bags(board, fighters, stats)
 	OddBags.apply(board, fighters, stats)     # BAG-PACK-04：分水袋、套娃袋
 	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
+	LineMarks.apply(board, fighters, stats)     # LINE-01：冲过孔的
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---
 	for uid in fighters:
@@ -172,10 +175,11 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		var placed_rules: Array[AbilityRule] = []
 		for pb in board.get_item(uid).def.placement_bonuses:
-			if pb == null or not pb.met(board, uid):
+			var share := pb.times(board, uid) if pb != null else 0
+			if share <= 0:
 				continue
 			for mod in pb.mods:
-				(mod as StatModifier).apply_to(stats[uid], 1)
+				(mod as StatModifier).apply_to(stats[uid], share)
 			placed_rules.append_array(pb.rules)
 		if not placed_rules.is_empty():
 			var with_place: Array[AbilityRule] = []
@@ -254,8 +258,10 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	if not inp.wild:
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
 		Gloves.compile_into(spec, board)     # GLOVE-01
+		TwoInOne.compile_into(spec, board)     # FUSE-01
 		ItemChange.compile_into(spec, board)     # TRANSFORM-01
 		Outfits.compile_into(spec, board)     # SET-01
+		Cursed.compile_into(spec, board)     # CURSE-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	Terrain.compile_into(spec, board, inp.terrain)     # TERRAIN-01
@@ -264,6 +270,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
 	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后
+	if board != null and not inp.wild:
+		Charms.compile_into(spec, board)     # CHARM-01
 
 	# --- 8. 整单位 ---
 	for mod in inp.baseline_mods:     # 基线修饰（食物护甲、`stat_mod(baseline)`）
@@ -355,7 +363,7 @@ static func _apply_weapon_auras(spec: CombatantSpec, board: GridInventory, dorma
 			continue
 		for aura in inst.def.weapon_auras:
 			for item in spec.items:
-				if aura != null and aura.fits(item, giver.source_uid):
+				if aura != null and aura.fits(item, giver.source_uid, board):
 					for mod in aura.mods:
 						mod.apply_to(item.stats, aura.times(board, giver.source_uid))
 
@@ -810,7 +818,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or Cursed.quiet(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":

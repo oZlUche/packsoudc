@@ -1,0 +1,54 @@
+{
+  "id": "event_rain_pick",
+  "title": "接雨的",
+  "titles": {
+    "en": "Catching the Rain"
+  },
+  "text": "一滴也没落在地上。他从柜子里拿出三件东西。",
+  "texts": {
+    "en": "Not a drop hits the floor. He takes three things out of a cupboard."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "rarity": 2,
+          "key": "rain_pick"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "rarity": 2,
+          "slot": 1,
+          "key": "rain_pick"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "rarity": 2,
+          "slot": 2,
+          "key": "rain_pick"
+        }
+      ]
+    }
+  ]
+}

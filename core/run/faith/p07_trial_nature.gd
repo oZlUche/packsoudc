@@ -47,6 +47,7 @@ const G_NO_HEAL := "no_heal"        # no heal at all
 const G_FULL := "full"              # the heals only went over full: no renewal
 const G_ONE := "one_stack"          # only gains of one stack: the chance is kept
 const G_NO_TARGET := "no_target"    # no foe to take it
+const G_IMMUNE := "immune"          # the foe takes no wither: nothing was sent
 const G_NOT_TAKEN := "not_taken"    # sent to the foe, but none landed
 #endregion
 
@@ -177,6 +178,8 @@ static func gaps(a: Dictionary) -> Array:
 			return [G_NOT_TAKEN]
 		P07NatureGraft.E_NO_TARGET:
 			return [G_NO_TARGET]
+		P07NatureGraft.E_IMMUNE:
+			return [G_IMMUNE]
 		P07NatureGraft.E_ONE:
 			return [G_ONE]
 		P07NatureGraft.E_FULL:

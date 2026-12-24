@@ -51,6 +51,7 @@ var _dragging := false
 func setup(p_yard: Yard, stage: int, p_cell: float) -> void:
 	yard = p_yard
 	tree_stage = stage
+	mouse_exited.connect(show_tip.bind(-Vector2.ONE))
 	name = "YardBoard"
 	set_cell(p_cell)
 
@@ -147,10 +148,24 @@ func drag_to(px: Vector2) -> void:
 		return
 	_at = px
 	if not _dragging and px.distance_to(_press) > 6.0:
-		_dragging = true
-		playing = {}
-		z_index = 5
+		lift()
 	queue_redraw()
+
+
+## 真的拿起来了
+func lift() -> void:
+	_dragging = true
+	playing = {}
+	z_index = 5
+	show_tip(-Vector2.ONE)
+	queue_redraw()
+
+
+## 双击：收进棚子
+func shelve_at(px: Vector2) -> void:
+	var p := _on(px)
+	if not p.is_empty():
+		shelved.emit(int(p["id"]))
 
 
 func turn(step: int) -> void:
@@ -206,10 +221,14 @@ func _on(px: Vector2) -> Dictionary:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		drag_to(event.position)
+		show_tip(event.position)
 		if _drag.is_empty():
 			mouse_default_cursor_shape = CURSOR_ARROW if _on(event.position).is_empty() else CURSOR_POINTING_HAND
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
+		if event.pressed and event.double_click:
+			cancel()
+			shelve_at(event.position)
+		elif event.pressed:
 			var p := _on(event.position)
 			if not p.is_empty():
 				grab(p, event.position, event.position - Vector2(Yard.rect_of(p).position) * cell)
@@ -243,9 +262,73 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _get_tooltip(px: Vector2) -> String:
-	var p := _on(px)
-	return title(p["kind"]) if not p.is_empty() and not _dragging else ""
+## 停上去：和背包同一个说明窗
+func show_tip(px: Vector2) -> void:
+	var p := _on(px) if not _dragging else {}
+	var id := int(p.get("id", 0))
+	if id == _tipped:
+		return
+	_tipped = id
+	var tip := HoverTip.host_for(self)
+	if tip == null:
+		return
+	if p.is_empty():
+		tip.hide_tip()
+	else:
+		tip.show_text(title(p["kind"]), get_global_transform() * px)
+
+
+var _tipped := 0
+
+
+## 键盘、手柄：和鼠标同一段拿起、放下
+class Hand extends BoardHand:
+	var b: Control
+	var back: Callable
+
+	func _init(p_board: Control, p_back: Callable) -> void:
+		b = p_board
+		back = p_back
+
+	func size() -> Vector2i:
+		return Yard.SIZE
+
+	func rect(c: Vector2i) -> Rect2:
+		return Rect2(Vector2(c) * b.cell, Vector2.ONE * b.cell)
+
+	func holding() -> bool:
+		return b.is_dragging()
+
+	func pick(c: Vector2i) -> void:
+		var p: Dictionary = b._on(rect(c).get_center())
+		if not p.is_empty():
+			b.grab(p, rect(c).get_center(), rect(c).get_center() - Vector2(Yard.rect_of(p).position) * b.cell)
+			b.lift()
+
+	func hover(c: Vector2i) -> void:
+		b.drag_to(rect(c).get_center())
+
+	func put(c: Vector2i) -> void:
+		hover(c)
+		b.drop()
+
+	func quick(c: Vector2i) -> void:
+		b.shelve_at(rect(c).get_center())
+
+	func turn(step: int) -> void:
+		b.turn(step)
+
+	func cancel() -> void:
+		b.cancel()
+
+	func undo() -> void:
+		back.call()
+
+	func tip(c: Vector2i) -> void:
+		b.show_tip(rect(c).get_center())
+
+	func untip() -> void:
+		b.show_tip(-Vector2.ONE)
 #endregion
 
 

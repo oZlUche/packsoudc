@@ -21,7 +21,7 @@
   "material": "gem",
   "wild": {
     "base_stats": {
-      "damage": 22
+      "damage": 68
     },
     "rules": [
       {

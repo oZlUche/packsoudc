@@ -105,7 +105,7 @@ static func run_weigh(t: TestCase) -> void:
 	t.begin("SHOP-KIND-01 · 论斤的：每 1 重 14 金，收你的每 1 重 5 金，不到 1 算 1，最多收 20 重；只摆重的")
 	var c := TestSupport.load_content()
 	var s := _shop(c, OddShop.WEIGH)
-	t.eq(s.board.items().size(), 6, "六件货")
+	t.eq(s.board.items().size(), 8, "八件货")
 	var pool := OddShop.weigh_pool(s.rules, c.items)
 	for inst: ItemInstance in s.board.items():
 		t.eq(s.tag_price(inst), 14 * maxi(1, ItemWeight.of(inst.def)), "%s 按重量要价" % inst.def.id)
@@ -186,7 +186,7 @@ static func run_slab(t: TestCase) -> void:
 
 
 static func run_guess(t: TestCase) -> void:
-	t.begin("SHOP-KIND-01 · 猜价的：高了、正好都成交，按报的收；低了那件收走；底价六成到九成，读档不变")
+	t.begin("SHOP-KIND-01 · 猜价的：高了、正好都成交，按报的收；低了那件收走；底价六成到八成六，读档不变")
 	var c := TestSupport.load_content()
 	var s := _shop(c, OddShop.GUESS)
 	t.eq(s.offers.size(), 4, "四件货")
@@ -194,8 +194,8 @@ static func run_guess(t: TestCase) -> void:
 	for seed_ in range(1, 81):
 		for o in _shop(c, OddShop.GUESS, seed_).offers:
 			var full := ShopSession.price_for((o["board"].items()[0] as ItemInstance).def, s.rules)
-			var low := ceili(full * (0.6 + 0.075 * int(o["face"])) - 0.000001)
-			var high := ceili(full * (0.6 + 0.075 * (int(o["face"]) + 1)))
+			var low := ceili(full * (0.6 + 0.065 * int(o["face"])) - 0.000001)
+			var high := ceili(full * (0.6 + 0.065 * (int(o["face"]) + 1)))
 			faces[int(o["face"])] = true
 			if int(o["floor"]) < low or int(o["floor"]) > high:
 				t.check(false, "种子 %d 的底价和脸对不上" % seed_)
@@ -239,7 +239,7 @@ static func run_worth(t: TestCase) -> void:
 		for o in _shop(c, OddShop.GUESS, seed_).offers:
 			var full := ItemValue.of((o["board"].items()[0] as ItemInstance).def)
 			add.call("猜价，一律报九成", full, ceili(full * 0.9))
-			add.call("猜价，看得懂脸", full, ceili(full * (0.6 + 0.075 * (int(o["face"]) + 1))))
+			add.call("猜价，看得懂脸", full, ceili(full * (0.6 + 0.065 * (int(o["face"]) + 1))))
 	for key in value:
 		var got := float(value[key]) / float(cost[key])
 		t.check(got >= 0.9 and got <= 1.25, "%s：%.2f 倍" % [key, got])

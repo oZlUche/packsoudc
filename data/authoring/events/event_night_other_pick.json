@@ -1,0 +1,54 @@
+{
+  "id": "event_night_other_pick",
+  "title": "另一盏灯",
+  "titles": {
+    "en": "Another Lamp"
+  },
+  "text": "没有人。地上摆着三件东西。",
+  "texts": {
+    "en": "Nobody's there. Three things are laid out on the ground."
+  },
+  "options": [
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "rarity": 2,
+          "key": "other_lamp"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "rarity": 2,
+          "slot": 1,
+          "key": "other_lamp"
+        }
+      ]
+    },
+    {
+      "label": "拿走{reward_name}",
+      "labels": {
+        "en": "Take the {reward_name}"
+      },
+      "outcomes": [
+        {
+          "type": "give_pick_item",
+          "rarity": 2,
+          "slot": 2,
+          "key": "other_lamp"
+        }
+      ]
+    }
+  ]
+}
