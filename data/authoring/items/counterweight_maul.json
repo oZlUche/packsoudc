@@ -22,7 +22,7 @@
   "material": "metal",
   "wild": {
     "base_stats": {
-      "damage": 34
+      "damage": 81
     },
     "rules": [
       {

@@ -1795,6 +1795,8 @@ static func spec_for(inst: ItemInstance, board: GridInventory) -> CombatantSpec:
 		inp.faith = FaithState.board_tag(board)     # 信仰重构 A：玩家棋盘读记着的选择，敌人棋盘读组装结果
 		var spec := BattleCompiler.compile(board, inp)
 		EnemyKit.scale_damage(spec, {}, float(board.get_meta(EnemyKit.HIT_META, 1.0)))     # FOE-EVEN-01
+		if board.has_meta(EnemyKit.FOE_META):
+			EnemyKit.scale_main_damage(spec, board.get_meta(EnemyKit.FOE_META))
 		return spec
 	return _solo_spec(inst, wild)
 

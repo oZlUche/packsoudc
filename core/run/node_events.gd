@@ -916,6 +916,8 @@ func pending_battle_board() -> GridInventory:
 	var out := EnemyKit.board_of(content, items, true, true)     # QA-Enemy-Preview-UID r2：每次现建只给人看，开战另建正式盘
 	var def := enemies.enemy(StringName(String(content.get("enemy", "")))) if enemies != null else null
 	out.set_meta(EnemyKit.HIT_META, EnemyKit.own_hit(def, content) * float(content.get(EnemyKit.DMG_MULT, 1.0)))
+	if def != null:
+		out.set_meta(EnemyKit.FOE_META, def)
 	return out
 
 

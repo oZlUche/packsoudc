@@ -155,6 +155,9 @@ const ELEMENT_BODIES: Array[StringName] = [&"fire", &"ice", &"lightning", &"pois
 ## 426 第二批：身上只带招牌（元素灵的晶石、软泥怪的毒泥），不按档位件数补别的道具
 @export var signature_only: bool = false
 
+## BOSS-TUNE-01：主武器（[member signature] 的第一件）在它手里伤害乘几倍。玩家也能捡来用的武器只在首领身上改数，玩家那份不动
+@export var main_damage: float = 1.0
+
 ## HUNTER-02：自带的一手本事（[constant FoeTrick.ALL] 的键：`rope_cut` / `cargo_weight`……）。空 = 没有
 @export var trick: StringName = &""
 
