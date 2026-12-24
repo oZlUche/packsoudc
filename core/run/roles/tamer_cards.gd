@@ -185,9 +185,6 @@ static func weight_rule(run: RunState) -> Dictionary:
 static func now_text(run: RunState, card_id: StringName) -> String:
 	if run == null or run.board == null:
 		return ""
-	var extra := TamerRun.now_text(run, card_id)     # TAMER-03
-	if extra != "":
-		return extra
 	var ids := pets(run)
 	match String(card_id):
 		"card_tamer_litter":

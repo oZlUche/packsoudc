@@ -116,7 +116,12 @@ func steps_refunded(run: RunState) -> int:
 
 
 ## 选牌页：这张牌现在的收益，还没拿的按拿一张算（空 = 不是这六张）
-static func now_text(run: RunState, card_id: StringName) -> String:
+func card_note(run: RunState, card_id: StringName) -> String:
+	var line := _now(run, card_id)
+	return " " + line if line != "" else ""
+
+
+static func _now(run: RunState, card_id: StringName) -> String:
 	var key := String(card_id).trim_prefix("card_tamer_")
 	if not key in ["guard", "gnaw", "trail", "share", "romp", "swap"]:
 		return ""

@@ -104,7 +104,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
 		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak", "res://data/authoring/enemies/echo_thrush.json: pet_echo_chick",     # MAP06-C
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
-		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
+		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/rope_rat.json: pet_rope_ratling", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
