@@ -493,7 +493,13 @@ func _build_kit_page() -> Control:
 	left.add_child(_board_host)
 	_star_button = Button.new()     # LIVE-STAR-09：试借经尺，正式入口
 	_star_button.pressed.connect(_toggle_star)
-	left.add_child(_star_button)
+	var loan_row := _hbox(12)
+	left.add_child(loan_row)
+	_star_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	loan_row.add_child(_star_button)
+	_rent_row = RackRentRow.new().setup(flow.items)     # RACK-01：驮具作坊
+	_rent_row.picked.connect(rent_rack)
+	loan_row.add_child(_rent_row)
 	# 255 补充二：两栏 —— 中栏拆了。包架（225）挪进棋盘板、棋盘正下方横一行（九种以内一行），拖包上棋盘只隔一道缝
 	_rack_box = BagRackView.boxed(flow.meta.rack, font, RACK_COLUMNS)
 	_rack_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -718,7 +724,7 @@ func _build_cash_box(parent: Container) -> void:
 func cash_cap() -> int:
 	if flow == null or flow.meta == null:
 		return 0
-	return maxi(0, flow.meta.funds - flow.preset_price(preset()))
+	return maxi(0, flow.meta.funds - flow.preset_price(preset()) - rack_fee())
 
 
 ## 改带入的现金：夹在 0 和仓库余额之间，改完刷读数
@@ -1214,6 +1220,63 @@ func reserved() -> ItemInstance:
 			if first == null:
 				first = inst
 	return first
+
+
+#region RACK-01 驮具作坊
+var _rent_row: RackRentRow = null
+## 想租哪一只（空 = 不租）。棋盘重摆后照它再摆一次
+var rented: StringName = &""
+
+
+## 点一颗键：没租 / 租的别的 → 换成这一只；点着的那只 → 不租了。放不下、钱不够时说一句，棋盘不动
+func rent_rack(id: StringName) -> bool:
+	var want := &"" if id == rented else id
+	var why := ""
+	if board == null or not flow.rack_rental_open(chapter()):
+		return false
+	if want != &"" and rented == &"" and flow.meta.funds < flow.preset_price(preset()) + RackRental.FEE:
+		why = UiText.t("setup.preset_poor")
+	elif not _swap_rack(want):
+		why = UiText.t("rent.no_room")
+	if why != "":
+		warn(why)
+	_refresh()
+	return why == ""
+
+
+## 棋盘上的背架换成 [param want]；架子里放不下的回仓库（上一局带回来的回地上）
+func _swap_rack(want: StringName) -> bool:
+	var next := RackRental.make(flow.items.get_def(want), flow.meta.allocate_uid()) if want != &"" else null
+	var mine := carried().map(func(i: ItemInstance) -> int: return i.uid)
+	_hold_refresh += 1
+	var got := RackRental.swap(board, next, func(uid: int) -> bool: return mine.has(uid))
+	for inst: ItemInstance in got["left"]:
+		_send_back(inst)
+	_hold_refresh -= 1
+	if got["ok"]:
+		rented = want
+	return got["ok"]
+
+
+## 背架跟着选择走：棋盘重摆了就再摆上，换到租不了的图就收走
+func _sync_rack() -> void:
+	if board == null:
+		return
+	var rentable := flow.rack_rental_open(chapter())
+	if _rent_row != null:
+		_rent_row.visible = rentable
+	var now := RackRental.on_board(board)
+	var want := rented if rentable else &""
+	if (now.def.id if now != null else &"") != want and not _swap_rack(want):
+		rented = now.def.id if now != null else &""
+	if _rent_row != null:
+		_rent_row.show_choice(rented)
+
+
+## 出发时要付的租金
+func rack_fee() -> int:
+	return RackRental.FEE if RackRental.on_board(board) != null else 0
+#endregion
 
 
 ## 照上回带之前先让开位子，摆完 [method _refresh] 再放回来
@@ -2214,7 +2277,7 @@ func _sync_presets() -> void:
 
 ## 285：挑着收费预设、仓库的钱不够付
 func preset_poor() -> bool:
-	var price := flow.preset_price(preset())
+	var price := flow.preset_price(preset()) + rack_fee()     # RACK-01：租金同一刻付
 	return price > 0 and flow.meta.funds < price
 
 
@@ -2510,6 +2573,8 @@ func quick_move(view: ContainerView, uid: int) -> bool:
 	elif from == board:
 		if inst.state.has("role_loan"):
 			return return_loan(uid)
+		if RackRental.is_rack(inst):     # RACK-01：双击 = 不租了
+			return rent_rack(inst.def.id)
 		if LoanCase.is_loan(inst):     # FACTION-01：不带了就在「阵营专精」里换
 			why = UiText.t("act.on_loan")
 		elif _preset_uids.has(uid):
@@ -2906,8 +2971,8 @@ func _go_now() -> bool:
 	_hand_meal()     # 383
 	var sources := {}
 	for item: ItemInstance in board.items():
-		if LoanCase.is_loan(item):
-			sources[item.uid] = "loan"     # FACTION-01
+		if LoanCase.is_loan(item) or RackRental.is_rack(item):
+			sources[item.uid] = "loan"     # FACTION-01、RACK-01
 		elif _preset_uids.has(item.uid):
 			sources[item.uid] = "preset"
 		elif _pending.has(item.uid):
@@ -3085,10 +3150,15 @@ func _return_carried() -> void:
 		return
 	for inst in carried():
 		board.remove(inst.uid)
-		if _pending.has(inst.uid) and stash != null:
-			stash.insert(inst)
-		elif not flow.meta.take_back(inst):
-			push_warning("setup: %s 放不回仓库，丢弃" % inst.def.id)
+		_send_back(inst)
+
+
+## 从棋盘上拿下来的一件回它来的地方
+func _send_back(inst: ItemInstance) -> void:
+	if _pending.has(inst.uid) and stash != null:
+		stash.insert(inst)
+	elif not flow.meta.take_back(inst):
+		push_warning("setup: %s 放不回仓库，丢弃" % inst.def.id)
 
 
 ## 225：这块棋盘不要了（换角色、返回基地）—— 带上的先下来（[method _return_carried]），预设套与发的袋子拿掉（重摆时再发），
@@ -3567,6 +3637,7 @@ func _refresh() -> void:
 		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
+	_sync_rack()
 	_sync_loan()
 	var c := chapter()
 	var ch := character()

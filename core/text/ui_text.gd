@@ -508,6 +508,7 @@ const TEXT := {
 	"node.effect_canteen_store": {"zh": "食材仓库变成 %d×%d", "en": "Ingredient store grows to %d×%d"},
 	"node.effect_nursery_plot": {"zh": "苗圃多一片地", "en": "One more nursery field"},
 	"node.effect_share_order": {"zh": "拼单：每次出征回来，可给一笔打造省 10% 工钱，最多 30 金", "en": "Shared order: after each expedition, cut one forging fee by 10%, up to 30 gold"},
+	"node.effect_rack_rental": {"zh": "驮具作坊：出发前可花 25 金租一只 8 格背架，三种形状选一种，回来就还", "en": "Rack workshop: rent an 8-cell rack for 25 gold before setting out. Three shapes, returned after the run"},     # RACK-01
 	"node.effect_return_cart": {"zh": "回程车：每轮告示可把一张后勤纸条改成运输单，带出 2 件指定材料，不用上交", "en": "Return cart: once per board refresh, turn a Logistics notice into a haul of 2 materials you keep"},
 	"node.effect_full_load": {"zh": "整车配载：拼单用在占 4 格以上的大件上，改省 20% 工钱，最多 60 金", "en": "Full load: a shared order on an item of 4+ cells cuts 20% instead, up to 60 gold"},
 	# FACTION-04：灰灯和地图协会的 50 到 100
@@ -1680,6 +1681,8 @@ const TEXT := {
 	"setup.preset_ticket": {"zh": "×1", "en": "×1"},
 	"setup.preset_ticket_tip": {"zh": "要【%s】×1（核心首领掉落）", "en": "Needs %s ×1 (dropped by core bosses)"},
 	"setup.preset_no_ticket": {"zh": "没有【%s】", "en": "No %s"},
+	"rent.title": {"zh": "租背架", "en": "Rent a rack"},     # RACK-01
+	"rent.no_room": {"zh": "放不下，先收起一只包", "en": "No room. Put a bag away first"},
 	"setup.preset_poor": {"zh": "[coin_short]", "en": "[coin_short]"},
 	"setup.summary_preset": {"zh": "预设：%s", "en": "Preset: %s"},
 	"setup.load_head": {"zh": "负重 %d / %d", "en": "Load %d / %d"},     # 作者 11-28 选 B：负重条上方那行

@@ -1059,6 +1059,8 @@ func _patch_select(bag: ItemInstance) -> void:
 	_patch_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if bag == null:
 		for box: ItemInstance in _run.board.bags():
+			if RackRental.is_rack(box):
+				continue     # RACK-01：租来的背架不打补丁
 			for offset in box.cells():
 				_patch_cell(box.origin + offset, "◇", _patch_select.bind(box))
 		return

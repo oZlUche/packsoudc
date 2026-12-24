@@ -171,7 +171,7 @@ static func _commit_impl(board: GridInventory, bag: ItemInstance, cell: Vector2i
 		return false
 	if not board.requires_bag:
 		return false
-	if bag.def == null or not bag.def.is_bag:
+	if bag.def == null or not bag.def.is_bag or RackRental.is_rack(bag):     # RACK-01：租来的背架不加工
 		return false
 	if not _is_material_def(material.def):
 		return false

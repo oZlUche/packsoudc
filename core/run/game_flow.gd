@@ -2978,7 +2978,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	# 2026-10-22（作者定）：这一局带多少现金进来 —— 由开局屏选，从仓库账上扣，死在局内就没了。
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
-	var cost := maxi(0, preset_cost)
+	var cost := maxi(0, preset_cost) + RackRental.fee_of(layout)     # RACK-01：租金也在这一刻付
 	if cost > 0 and (meta == null or meta.funds < cost):
 		return null
 	# 285 第二版：高级预设出发这一刻消耗一张券（没券开不了，界面本来就选不了，这里兜底）
@@ -3140,6 +3140,11 @@ func specialty_open(chapter: ChapterDef) -> bool:
 	return Specialties.factions().any(func(f: FactionDef) -> bool: return Specialties.status(meta.commissions, f) != Specialties.LOCKED)
 
 
+## RACK-01：这张图出发前能不能租背架（教程章不行）
+func rack_rental_open(chapter: ChapterDef) -> bool:
+	return specialty_open(chapter) and RackRental.open(meta)
+
+
 ## 测试报告 12-02 P1：出发成功这一刻就有可以接回的一局 —— 先写局内档，再写局外（扣款、拿走的道具、[member MetaState.departed_run]）。
 ## 两次写之间断掉：局内档的 run_id 对不上局外记的那一局，[method continue_run] 把它作废，局外还是出发前的样子（不会两边都有这笔钱）
 func _checkpoint_departure(state: RunState) -> bool:
@@ -3164,6 +3169,9 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 	for row in layout:     # P05-4：刷新待选的目标不能带出
 		if row is Dictionary and (row.get("state", {}) is Dictionary) and ((row.get("state", {}) as Dictionary).has(AffixRefresh.HOLD_KEY) or (row.get("state", {}) as Dictionary).has(AffixRefresh.GUARD_KEY)):
 			return "刷新待选的目标不能带出"
+	var racks := RackRental.count_in(layout)     # RACK-01：一趟一只，声望到了才租得到
+	if racks > 1 or (racks > 0 and not rack_rental_open(chapter)):
+		return "租不了背架"
 	if chapter.allow_carry_in or layout.is_empty() or items == null:
 		return ""
 	var left := {}
