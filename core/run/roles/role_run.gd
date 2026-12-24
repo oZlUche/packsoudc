@@ -8,6 +8,7 @@ extends RefCounted
 
 const ALL := {
 	&"brutus": "res://core/run/roles/brutus_run.gd",
+	&"tamer": "res://core/run/roles/tamer_run.gd",
 }
 
 static var _made: Dictionary = {}
@@ -89,6 +90,11 @@ func steps_refunded(_run: RunState) -> int:
 
 
 #region 体力与信仰
+## 在休息点休息完
+func rested(_run: RunState) -> void:
+	pass
+
+
 func vitality_spent(_run: RunState, _delta: int, _reason: StringName) -> void:
 	pass
 

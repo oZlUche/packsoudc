@@ -2348,6 +2348,7 @@ func _wire_events() -> void:
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
 	events.rested.connect(func(_n: MapNode, _got: int): skills.on_rest())     # 256：偷袭在休息点补一次
+	events.rested.connect(func(_n: MapNode, _got: int): RoleRun.of(self).rested(self))     # 478
 	events.resume_search_rng = build_sample     # P04-5 返修（A3，Codex 196e8d143）：搜索随机数接着抽只在开了入口的新局里；读档在 from_dict 读完开关后再设一次
 	events.search_opened.connect(func(n: MapNode, s: SearchSession):
 		if s != null:

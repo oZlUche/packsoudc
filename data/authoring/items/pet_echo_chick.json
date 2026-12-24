@@ -1,0 +1,64 @@
+{
+  "id": "pet_echo_chick",
+  "display_name": "小学舌鸫",
+  "display_names": {
+    "en": "Mimic Chick"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "no_random_source",
+    "pet"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 2
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.0
+        },
+        "effects": [
+          {
+            "type": "echo_peck"
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "receive_cells": [
+      [
+        1,
+        0
+      ]
+    ],
+    "receive_filter": [
+      "pet"
+    ],
+    "receive_rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "from_giver": true
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "learn_hit"
+          }
+        ]
+      }
+    ]
+  }
+}

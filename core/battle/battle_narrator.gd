@@ -235,6 +235,8 @@ class _Narration:
 				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
 					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
+				elif effect == TamerBattle.SWAP_EFFECT:     # TAMER-03
+					_alone(i, e, UiText.t("log.tamer_swap") % [_who(e.side), _item(e.side, e.get_int(&"uid"), -1)])
 				elif effect == Garden.EFFECT:     # GARDENER-03
 					_alone(i, e, _who(e.side) + " " + Garden.message(e, _item(e.side, e.get_int(&"uid"), -1)))
 				elif effect == MagusMirror.EFFECT:

@@ -36,6 +36,11 @@ func paid(_rc: RuleContext, _key: StringName, _paid: int) -> void:
 	pass
 
 
+## 自己的一件道具刚自主出手完（消耗付了、效果放了）
+func fired(_rc: RuleContext) -> void:
+	pass
+
+
 ## 挨了一下、扣完血（还没判死）：[param hp_before] 扣之前的生命，[param to_hp] 该落到生命上的量
 func hurt(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket, _hp_before: int, _to_hp: int) -> void:
 	pass
