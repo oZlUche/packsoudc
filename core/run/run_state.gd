@@ -1612,6 +1612,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var meal := MealModule.of(self)
 	if meal != null:
 		fruit_hp += meal.regen_hp()
+		if meal.armor_pct() > 0.0:     # MEAL-WORTH-01
+			input.mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.MULT, meal.armor_pct()))
 	if food != null:
 		fruit_hp += food.regen_hp()
 	if roundi(fruit_hp.x) > 0:

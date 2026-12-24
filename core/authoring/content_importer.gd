@@ -1418,6 +1418,11 @@ static func import_canteen_rules(data: Dictionary, ctx: Context, report: ImportR
 				report.error(at, "找不到道具 '%s'" % key)
 			elif not def.tags.has(Canteen.TAG):
 				report.error(at, "'%s' 没有「食材」标签" % key)
+	for kind in rules.also:     # MEAL-WORTH-01
+		var more: Variant = rules.also[kind]
+		if not CanteenRules.CATEGORIES.has(StringName(String(kind))) or not (more is Dictionary) or not Canteen.STATS.has(StringName(String((more as Dictionary).get("stat", "")))) \
+				or float((more as Dictionary).get("flat", 0)) <= 0.0 or float((more as Dictionary).get("pct", 0)) <= 0.0:
+			report.error("also.%s" % kind, "得写明 stat、flat、pct，倍数是正数")
 	for id in ctx.items:
 		var d := ctx.items[id] as ItemDef
 		if d != null and d.tags.has(Canteen.TAG) and not rules.entries.has(String(id)):

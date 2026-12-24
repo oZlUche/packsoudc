@@ -1,6 +1,18 @@
 {
   "id": "canteen",
   "display_name": "灰灯食堂",
+  "also": {
+    "meat": {
+      "stat": "max_hp",
+      "flat": 3,
+      "pct": 0.6
+    },
+    "veg": {
+      "stat": "max_armor",
+      "flat": 80,
+      "pct": 5
+    }
+  },
   "entries": {
     "bear_liver": {
       "category": "meat",

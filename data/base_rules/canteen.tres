@@ -252,3 +252,15 @@ entries = {
 "satiety": 0
 }
 }
+also = {
+"meat": {
+"flat": 3,
+"pct": 0.6,
+"stat": "max_hp"
+},
+"veg": {
+"flat": 80,
+"pct": 5,
+"stat": "max_armor"
+}
+}

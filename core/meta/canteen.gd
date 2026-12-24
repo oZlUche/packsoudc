@@ -14,13 +14,13 @@ const ID := &"canteen"
 const TAG := &"ingredient"
 const STORE_ID := 103
 const POT_ID := 104
-## 四种属性（负重上限不是战斗属性，单独一个键）
+## 四类各自那一样（负重上限不是战斗属性，单独一个键）；肉、菜另外多加的见 [member CanteenRules.also]
 const CARRY := &"carry"
 const STAT_OF := {
 	CanteenRules.STAPLE: CARRY, CanteenRules.MEAT: BattleStats.MAX_STAMINA,
 	CanteenRules.VEG: BattleStats.REGEN_STAMINA, CanteenRules.FRUIT: BattleStats.REGEN_HP,
 }
-const STATS: Array[StringName] = [CARRY, BattleStats.MAX_STAMINA, BattleStats.REGEN_STAMINA, BattleStats.REGEN_HP]
+const STATS: Array[StringName] = [CARRY, BattleStats.MAX_STAMINA, BattleStats.MAX_HP, BattleStats.REGEN_STAMINA, BattleStats.MAX_ARMOR, BattleStats.REGEN_HP]
 ## 防溢出：每条属性汇总后的上限（固定值、百分数）。整锅放同一件也到不了，只防坏数据
 const CAP_FLAT := 999.0
 const CAP_PCT := 1000.0
@@ -176,11 +176,10 @@ static func meal_of(items: Array, rules: CanteenRules = null, spots: Array = [])
 		count += 1
 		ids[String(it.def.id)] = int(ids.get(String(it.def.id), 0)) + 1
 		satiety += maxi(0, int(e.get("satiety", 0)))
-		var key := String(stat)     # 键用 String：存档读回来一样
-		if e.has("flat"):
-			flat[key] = float(flat.get(key, 0.0)) + float(e["flat"])
-		elif e.has("pct"):
-			pct[key] = float(pct.get(key, 0.0)) + float(e["pct"])
+		for add in adds_of(it.def, r):     # 键用 String：存档读回来一样
+			var into: Dictionary = flat if add.has("flat") else pct
+			var key := String(add["stat"])
+			into[key] = float(into.get(key, 0.0)) + float(add.get("flat", add.get("pct", 0.0)))
 	if not spots.is_empty() and items.any(func(it: ItemInstance) -> bool: return it != null and Cookware.is_ware(it.def)):
 		var more := Cookware.extra(items, spots, r)
 		for k in more["flat"]:
@@ -234,6 +233,21 @@ static func entry_of(def: ItemDef, rules: CanteenRules = null) -> Dictionary:
 		out["flat"] = float(e["flat"])
 	elif e.has("pct"):
 		out["pct"] = float(e["pct"])
+	return out
+
+
+## 一件食材下锅加的每一样 [{"stat", "flat" 或 "pct"}]：自己那一样在前，后面是这一类另外多加的（[member CanteenRules.also]）
+static func adds_of(def: ItemDef, rules: CanteenRules = null) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var r := rules if rules != null else load_rules()
+	var e := entry_of(def, r)
+	var line := "flat" if e.has("flat") else "pct"
+	if not e.has(line):
+		return out
+	out.append({"stat": e["stat"], line: e[line]})
+	var more: Dictionary = r.also.get(String(table_entry(def, r).get("category", "")), {})
+	if not more.is_empty():
+		out.append({"stat": StringName(String(more["stat"])), line: float(e[line]) * float(more[line])})
 	return out
 
 
@@ -306,8 +320,11 @@ static func single_meal(def: ItemDef) -> Dictionary:
 	var e := entry_of(def)
 	if e.is_empty():
 		return {}
-	var k := String(e["stat"])
-	return {"flat": {k: e["flat"]} if e.has("flat") else {}, "pct": {k: e["pct"]} if e.has("pct") else {}, "satiety": int(e.get("satiety", 0))}
+	var out := {"flat": {}, "pct": {}, "satiety": int(e.get("satiety", 0))}
+	for add in adds_of(def):
+		var line := "flat" if add.has("flat") else "pct"
+		out[line][String(add["stat"])] = add[line]
+	return out
 
 
 ## 按 [param ch] 算好的每一行「耐力上限 30 → 34.5」（只列锅里加了的；没有负重的角色不列负重）
@@ -318,11 +335,12 @@ static func final_lines(ch: CharacterDef, meal: Dictionary) -> Array[String]:
 	for stat in STATS:
 		if line_of(meal, stat) == "" or (stat == CARRY and ch.weight_capacity <= 0):
 			continue
-		if stat == BattleStats.REGEN_HP:
-			out.append(line_of(meal, stat))     # 作者 12-12：buff 层数对谁都一样
+		if stat == BattleStats.REGEN_HP or stat == BattleStats.MAX_ARMOR:
+			out.append(line_of(meal, stat))     # 作者 12-12：buff 层数对谁都一样；护甲看穿什么，角色自己没有
 			continue
 		var b := base_of(ch, stat)
-		out.append(UiText.t("canteen.final") % [UiText.t("canteen.stat_" + String(stat)), num(b), num(b + gain_for(ch, meal, stat))])
+		var after := b + gain_for(ch, meal, stat)
+		out.append(UiText.t("canteen.final") % [UiText.t("canteen.stat_" + String(stat)), num(b), num(roundf(after) if stat == BattleStats.MAX_HP else after)])     # 生命一百多，不留小数
 	var traits: Variant = meal.get("traits", {})
 	if traits is Dictionary and not (traits as Dictionary).is_empty():     # 395：器官的特性（好处在前），整局有效
 		out.append(UiText.t("canteen.traits") % OrganTraits.line(traits))
