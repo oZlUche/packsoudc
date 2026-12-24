@@ -125,7 +125,21 @@ static func produce_line(node: MapNode) -> String:
 	return UiText.t("node.hint.produce") % TagRegistry.name_of(StringName(best)) if best != "" else ""
 
 
+## MAP07-A：船身 —— 绳梯现在够不够得着；还没搜的搜索点现在开始搜多几次少几次
+static func _hull_line(run: RunState, node: MapNode, text: String) -> String:
+	var hull := HullModule.of(run)
+	if hull == null or node == null:
+		return text
+	if PaidExtracts.is_ladder(node):
+		return text + "\n[color=%s]%s[/color]" % ["#d9534f" if hull.out_of_reach(node) else "#f0ad4e", UiText.t("hull.ladder_out" if hull.out_of_reach(node) else "hull.ladder")]
+	var delta := hull.search_delta(node) if node.type == &"search" and not node.is_visited() and not node.content.has(HullModule.KEY) else 0
+	if delta != 0:
+		text += "\n[color=%s]%s[/color]" % ["#5cb85c" if delta > 0 else "#f0ad4e", UiText.t("hull.search_more" if delta > 0 else "hull.search_less") % absi(delta)]
+	return text
+
+
 static func _countdown_line(run: RunState, node: MapNode, text: String) -> String:
+	text = _hull_line(run, node, text)
 	# 092：倒计时过半关闭的撤离点，浮窗里说清楚
 	var cd := CountdownModule.of(run)     # 101：倒计时是一局的模块
 	if node != null and PaidExtracts.closes_at(node) >= 0 and cd != null and cd.has_countdown():

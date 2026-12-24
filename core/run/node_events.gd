@@ -520,7 +520,7 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		var closed := hooks.extract_closed(node)
 		if not closed:
 			node.content["revisit_event"] = true
-		var why := UiText.t("notice.extract_closed") if closed else UiText.t("node.extract_unaffordable") % CoinShort.coin(extract_fee(node))
+		var why := UiText.t("notice.extract_closed") if closed else UiText.t("hull.ladder_out") if hooks.extract_out_of_reach(node) else UiText.t("node.extract_unaffordable") % CoinShort.coin(extract_fee(node))
 		event_resolved.emit(node, StringName(UiText.t("node.short.extract")), {"log": [why]})
 		return true
 	# 287：撤离点上选了「托付」：开托付屏，点不算用过（关了站着点 / 走开回来都再弹撤离）
