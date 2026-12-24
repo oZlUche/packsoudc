@@ -104,6 +104,8 @@ var flags: Dictionary = {}
 var letters: Dictionary = {}
 ## FAIR-01：营地大集（[CampFair]）。没来过、没撤离过是空的，不写键
 var fair: Dictionary = {}
+## AGAIN-01：四处各自最近一次怎么做的、做过几次（[SameAgain]）；没做过是空的，不写键
+var same: Dictionary = {}
 ## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
 var puzzles: Dictionary = {}
 ## ENDS-01：出征页【手头的事】上收起了哪几行（[LooseEnds]）；没收起过不写键
@@ -1389,6 +1391,8 @@ func to_dict() -> Dictionary:
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not fair.is_empty():
 		out["fair"] = fair.duplicate(true)     # FAIR-01：同上
+	if not same.is_empty():
+		out["same"] = same.duplicate(true)     # AGAIN-01：同上
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
 	if not cargo.is_empty():
@@ -1716,6 +1720,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.sign_talks = RoadSigns.talks_from_save(d.get("sign_talks", null))
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.fair = CampFair.from_save(d.get("fair"))     # FAIR-01
+	m.same = SameAgain.from_save(d.get("same"))     # AGAIN-01
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.ends_off = LooseEnds.from_save(d.get("ends_off"))     # ENDS-01

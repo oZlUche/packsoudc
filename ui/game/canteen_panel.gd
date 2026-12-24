@@ -56,6 +56,9 @@ const BrewPanelScript := preload("res://ui/game/brew_panel.gd")
 var brew = null
 var _side: VBoxContainer = null
 var _brew_btn: Button = null
+## AGAIN-01
+const AgainCard := preload("res://ui/widgets/again_card.gd")
+var again: AgainCard = null
 const HarvestPlan := preload("res://core/meta/menu_harvest_plan.gd")
 var _harvesting := false
 var _menu_version := 0
@@ -111,6 +114,10 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, p_font: Font) -> void:
 	_eat_btn = UiTheme.make_stone_button(UiText.t("canteen.eat"), func(): eat(), true, KEY_SIZE, 20)
 	_eat_btn.name = "Eat"
 	keys.add_child(_eat_btn)
+	again = AgainCard.new()
+	again.setup(flow, SameAgain.POT)
+	again.acted.connect(_after_menu)
+	side.add_child(again)
 	_build_shelf(side)
 	_menus_card = StoneKit.slate(20)
 	_menus_card.name = "Recipes"
@@ -277,6 +284,7 @@ func _fill_note() -> void:
 	_fill_shelf()
 	_fill_wares()
 	_fill_menus()
+	again.refresh()
 	if _gap_layer != null:
 		_gap_layer.queue_redraw()
 
@@ -490,6 +498,7 @@ func save_menu(p_name: String = "") -> int:
 
 ## 点配方：照这份重做（缺料的格在锅上标出来）；缺料时弹窗提示（383，作者 2026-11-23）
 func load_menu(i: int) -> Array[Dictionary]:
+	again.armed = false
 	var gaps := flow.canteen_load_menu(i)
 	_after_menu()
 	if not gaps.is_empty():
@@ -559,10 +568,15 @@ func _draw_gaps() -> void:
 		var tag := Rect2(box.end - Vector2(wide + 9, 21), Vector2(wide + 6, 18))
 		_gap_layer.draw_rect(tag, BOOST_BACK, true)
 		_gap_layer.draw_string(font, tag.position + Vector2(3, 14), words, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, BOOST_LINE)
-	for g in flow.meta.canteen.gaps() + flow.meta.canteen.ware_gaps():
+	var c := flow.meta.canteen
+	var was := AgainDesk.cells(flow, SameAgain.POT) if again.armed else []
+	for g in c.gaps_of(was) + c.gaps_of(was, true) if again.armed else c.gaps() + c.ware_gaps():
 		var id := StringName(String(g.get("id", "")))
 		var def := Cookware.def(id) if Cookware.SPECS.has(id) else flow.items.get_def(id)
 		if def == null:
+			continue
+		if again.armed:
+			GhostCells.draw_ghost(_gap_layer, pot_view, def, g)
 			continue
 		var at := Vector2i(int(g.get("x", 0)), int(g.get("y", 0)))
 		for cell in def.cells_rotated(int(g.get("rot", 0))):

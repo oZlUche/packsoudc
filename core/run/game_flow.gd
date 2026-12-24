@@ -1527,6 +1527,7 @@ func buy_listed(stall: StringName, id: StringName) -> String:
 	if why == "" and Market.buy_listed(meta, market(), items, st, id) == null:
 		why = UiText.t("market.full")
 	if why == "":
+		_note_bought(id, 1)
 		save_meta()
 	return why
 
@@ -1537,8 +1538,14 @@ func buy_listed_n(stall: StringName, id: StringName, n: int) -> int:
 		return 0
 	var got := Market.buy_listed_n(meta, market(), items, Market.stall(stall), id, n)
 	if got > 0:
+		_note_bought(id, got)
 		save_meta()
 	return got
+
+
+func _note_bought(id: StringName, n: int) -> void:
+	if SameAgain.staple(items.get_def(id)):
+		SameAgain.note_buy(meta.same, id, n, BrewBarrel.now(meta))     # AGAIN-01
 
 
 ## 老档、开发区：有集市却没货就上一次
@@ -1556,6 +1563,7 @@ func buy_market(i: int) -> String:
 	if why == "" and Market.buy(meta, market(), items, i) == null:
 		why = UiText.t("market.full")
 	if why == "":
+		_note_bought(Market.def_at(meta, items, i).id, 1)
 		save_meta()
 	return why
 
@@ -1581,7 +1589,14 @@ func _output_rarity(r: SmithRecipeDef) -> int:
 
 ## 打一张配方；返回空串 = 打了（存盘），否则是原因。354：[param dust] 见 [method Smithy.can_forge]
 func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> String:     # 作者 2026-11-27：picks = 玩家挑的料（键 → uid）
-	var r := SmithRecipeDef.find(smith_recipes, id)
+	var why := forge_one(SmithRecipeDef.find(smith_recipes, id), dust, picks)
+	if why == "":
+		save_meta()
+	return why
+
+
+## [method forge] 不存盘的那一半
+func forge_one(r: SmithRecipeDef, dust: Dictionary = {}, picks: Dictionary = {}) -> String:
 	var why := camp_why("smithy.forge")
 	if why != "":
 		return why
@@ -1595,9 +1610,22 @@ func forge(id: StringName, dust: Dictionary = {}, picks: Dictionary = {}) -> Str
 			why = UiText.t("smithy.full")
 	if why == "":
 		if camp_on(Mod05CampKeys.COMMISSIONS):
-			_credit_forge(id, made)     # 336：配方实验（MOD-07：委托关了不写旁路进度）
-		save_meta()
+			_credit_forge(r.id, made)     # 336：配方实验（MOD-07：委托关了不写旁路进度）
+		if SameAgain.forgeable(made.def):
+			SameAgain.note_forge(meta.same, r.id, dust, BrewBarrel.now(meta))     # AGAIN-01
 	return why
+
+
+## 做一步局外的事再存盘：[param step] 返回 false、存不上都整份退回去。返回空串 = 成了
+func camp_step(step: Callable) -> String:
+	var before := _smith_snapshot()
+	if not step.call():
+		_smith_restore(before)
+		return UiText.t("same.changed")
+	if save_meta():
+		return ""
+	_smith_restore(before)
+	return UiText.t("brew.why_save")
 
 
 ## P05-3 标准制作（清单里开放的白绿配方）：[param mode] = [constant StandardCraft.MODE_DUST] / REAL / MIXED，真料按价值最低补满（[method StandardCraft.auto_picks]）。
@@ -2953,6 +2981,15 @@ func canteen_load_menu(i: int) -> Array[Dictionary]:
 	return gaps
 
 
+## AGAIN-01：锅照上一趟吃的那样摆，缺的空着
+func canteen_again() -> bool:
+	if not AgainDesk.open(self, SameAgain.POT):
+		return false
+	meta.canteen.load_cells(AgainDesk.cells(self, SameAgain.POT))
+	save_meta()
+	return true
+
+
 ## 383：食堂页的【开饭】：这一锅算吃下了，留到下一次出征
 func canteen_eat() -> bool:
 	if not canteen_open() or not meta.canteen.eat():
@@ -3004,13 +3041,18 @@ func brew(act: StringName, arg: Variant = null) -> Dictionary:
 		return {"why": BrewBarrel.WHY_LOCKED, "got": {}}
 	var b := meta.canteen.barrel
 	var before := b.snapshot(meta)
+	var kept := meta.same.duplicate(true)
 	var why := BrewBarrel.WHY_EMPTY
 	var got := {}
 	match act:
 		&"put": why = b.put(meta, int(arg))
 		&"take": why = b.take(meta, int(arg))
 		&"relay": why = b.relay(meta, StringName(String(arg)))
-		&"seal": why = b.seal(meta)
+		&"again": why = b.lay_out(meta, AgainDesk.cells(self, SameAgain.BREW)) if AgainDesk.open(self, SameAgain.BREW) else BrewBarrel.WHY_SHORT
+		&"seal":
+			why = b.seal(meta)
+			if why == "":
+				SameAgain.note_brew(meta.same, b.layout())     # AGAIN-01
 		&"open":
 			got = b.open(meta)
 			if not got.is_empty():
@@ -3018,6 +3060,7 @@ func brew(act: StringName, arg: Variant = null) -> Dictionary:
 				_hand_out_brew(got)
 	if why == "" and not save_meta():
 		b.restore(meta, before)
+		meta.same = kept
 		why = BrewBarrel.WHY_SAVE
 		got = {}
 	if BrewBarrel.is_good(got):
@@ -3967,6 +4010,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	var fed := canteen_open() and not tutorial_chapters().has(chapter) and camp_on(Mod05CampKeys.CANTEEN_EAT)     # MOD-07：关吃饭不清锅、不抹上次
 	if fed and ate:
 		meta.canteen.record_eaten()     # 383：记下这一局吃的是哪种
+		SameAgain.note_pot(meta.same, meta.canteen.last.get("cells", []))     # AGAIN-01
 	elif fed:
 		meta.canteen.last.clear()     # 383：这一局没吃，下次出征食物横条是空的
 	if ate:
