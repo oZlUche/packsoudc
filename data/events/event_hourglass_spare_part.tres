@@ -23,7 +23,7 @@ buff = &"loose_screw"
 script = ExtResource("1_4lc4x")
 label = "「放回去看看。」（倒计时 +{old_clock}，这一局机关敌人攻击速度 +{old_fast}%）"
 labels = {
-"en": "\"Put it back and see.\" (Countdown +{old_clock}; construct enemies get +{old_fast}% attack speed this run)"
+"en": "\"Put it back and see.\" (Countdown +{old_clock}; constructs attack {old_fast}% faster)"
 }
 outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_7obkf"), SubResource("Resource_8ou1q")])
 
@@ -56,7 +56,7 @@ actions = 2
 script = ExtResource("1_4lc4x")
 label = "「再拆一遍。」（倒计时 −{pass_time_actions}，三件稀有的机关零件里挑一件）"
 labels = {
-"en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; pick one of three Rare machine parts)"
+"en": "\"Take it apart again.\" (Countdown −{pass_time_actions}; pick one of three Rare parts)"
 }
 requires = Array[ExtResource("5_nibct")]([SubResource("Resource_p6j4h")])
 outcomes = Array[ExtResource("2_55hgj")]([SubResource("Resource_lhlca"), SubResource("Resource_jjf3d")])

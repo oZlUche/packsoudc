@@ -52,7 +52,7 @@ any_of = Array[StringName]([&"rope_coil", &"tarred_rope"])
 script = ExtResource("1_y2rmr")
 label = "「扔绳子过去。」（要带着绳子，不会用掉；多一座能走的冰桥）"
 labels = {
-"en": "\"Throw them a rope.\" (Needs a rope, which you keep; adds an ice bridge you can cross)"
+"en": "\"Throw them a rope.\" (You keep the rope; adds an ice bridge)"
 }
 requires = Array[ExtResource("6_s5m6w")]([SubResource("Resource_10n4v")])
 outcomes = Array[ExtResource("2_f5csp")]([SubResource("Resource_hntoo"), SubResource("Resource_fypx1")])

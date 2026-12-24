@@ -25,7 +25,7 @@ texts = {
 script = ExtResource("1_qu1n1")
 label = "「敲一下铃。」（收掉 {old_roots} 格根须；没有根须就得{item:dried_herbs} ×{old_roots}）"
 labels = {
-"en": "\"Ring the bell.\" (Clears {old_roots} root cells; with no roots, get {item:dried_herbs} ×{old_roots})"
+"en": "\"Ring the bell.\" (−{old_roots} root cells, or {item:dried_herbs} ×{old_roots})"
 }
 outcomes = Array[ExtResource("2_aok0u")]([SubResource("Resource_e1ey0"), SubResource("Resource_14too")])
 
@@ -41,7 +41,7 @@ what = &"sprout"
 script = ExtResource("1_qu1n1")
 label = "「跨过去。」（直接到下一块空地，背包里长 {old_roots} 格根须）"
 labels = {
-"en": "\"Step over it.\" (Go straight to the next clearing; {old_roots} root cells grow in your pack)"
+"en": "\"Step over it.\" (To the next clearing; +{old_roots} root cells)"
 }
 outcomes = Array[ExtResource("2_aok0u")]([SubResource("Resource_f2mhd"), SubResource("Resource_kc0hd")])
 
