@@ -53,7 +53,8 @@ static func frame_flow(t: TestCase, root: Window) -> void:
 	var flow: GameFlow = game.flow
 	Support.pass_tutorials(flow)
 	flow.new_run()
-	t.check(not game.base().bar_shown(&"rule"), "没打赢过核心：没有这一条")
+	game.base().show_page(2)
+	t.check(not game.base()._extras.row_ids().has(&"rule"), "没打赢过核心：没有这一条")
 	flow.to_main_menu()
 	flow.meta.core_clears.append(&"free_mode")
 	flow.new_run()
@@ -64,8 +65,10 @@ static func frame_flow(t: TestCase, root: Window) -> void:
 	for i in setup._chapters.size():
 		if setup._chapters[i].id == &"free_mode":
 			setup.choose_chapter(i)
-	t.check(setup.open_bar(&"rule"), "有「立个规矩」")
-	t.eq(setup.find_children("rule_*", "", true, false).size(), 5, "五条")
+	setup.show_page(2)
+	setup.open_extras(true)
+	t.check(setup._extras.row_ids().has(&"rule"), "有「立个规矩」")
+	t.eq(setup._extras.find_children("rule_*", "", true, false).size(), 5, "五条")
 	var bags: Array = setup.board.bags()
 	t.eq(bags.filter(func(b: ItemInstance) -> bool: return not b.is_pinned()).size(), 2, "马库斯带着两只包")
 	setup.choose_rule(BoardVow.ONE_BAG)
@@ -73,6 +76,8 @@ static func frame_flow(t: TestCase, root: Window) -> void:
 	t.check(setup.rule_why(BoardVow.ONE_BAG) != "", "写着原因")
 	setup.choose_rule(BoardVow.STILL)
 	t.eq([setup.rule_now(), setup.rule_why(BoardVow.STILL)], [BoardVow.STILL, ""], "换一条")
+	if setup.needs_spawn():
+		setup.pick_spawn(setup.preview().entry_ids()[0])
 	setup.show_page(1)
 	flow.meta.briefing_seen.append(&"briefing_legion")
 	t.check(Support.depart(setup), "出发")
