@@ -1,0 +1,48 @@
+{
+  "id": "envoy_seal_paste",
+  "display_name": "印泥",
+  "display_names": {
+    "en": "Seal Paste"
+  },
+  "faction": "envoy",
+  "order": 2,
+  "reputation": 10,
+  "min_rep": 0,
+  "stages": [
+    {
+      "goal": "compare",
+      "where": "camp",
+      "params": {
+        "stamp": true,
+        "ask": "左边是公开的印样，右边从封条上揭下来。找出不一样的那一格。",
+        "asks": {
+          "en": "On the left, the public seal. On the right, the one off the strip. Find the cell that differs."
+        },
+        "left": {
+          "text": "公开印样",
+          "texts": {
+            "en": "Public seal"
+          }
+        },
+        "right": {
+          "text": "封条上的印",
+          "texts": {
+            "en": "Seal on the strip"
+          }
+        }
+      },
+      "text": "对照两枚印，点出不一样的那一格",
+      "texts": {
+        "en": "Compare the two seals and point out the cell that differs"
+      }
+    }
+  ],
+  "quote": "印泥还没干透，就有人来说封条没动过。你替我看一眼。",
+  "quotes": {
+    "en": "The paste was barely dry when they swore no one touched the strip. Have a look for me."
+  },
+  "client": "使团书记",
+  "clients": {
+    "en": "Envoy clerk"
+  }
+}

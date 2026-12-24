@@ -1,0 +1,100 @@
+{
+  "id": "envoy_two_seals",
+  "display_name": "一柄盾，两枚印",
+  "display_names": {
+    "en": "One Shield, Two Seals"
+  },
+  "faction": "envoy",
+  "order": 1,
+  "reputation": 10,
+  "min_rep": 0,
+  "stages": [
+    {
+      "goal": "compare",
+      "where": "camp",
+      "params": {
+        "ask": "两份证词有一处对不上。盾匠的记录写着：盾背补过鹿皮。点出那一条。",
+        "asks": {
+          "en": "The two accounts disagree once. The armourer's record says the back was patched with deerskin. Point to that line."
+        },
+        "left": {
+          "text": "高地族的证词",
+          "texts": {
+            "en": "The Highland clan's account"
+          },
+          "lines": [
+            {
+              "text": "盾面刻着太阳",
+              "texts": {
+                "en": "A sun is carved on the face"
+              }
+            },
+            {
+              "text": "盾沿包了一圈铜",
+              "texts": {
+                "en": "The rim is bound in copper"
+              }
+            },
+            {
+              "text": "盾背补过一块鹿皮",
+              "texts": {
+                "en": "The back was patched with deerskin"
+              }
+            },
+            {
+              "text": "父亲传给了儿子",
+              "texts": {
+                "en": "Father passed it to son"
+              }
+            }
+          ]
+        },
+        "right": {
+          "text": "河岸族的证词",
+          "texts": {
+            "en": "The River clan's account"
+          },
+          "lines": [
+            {
+              "text": "正面有个太阳记号",
+              "texts": {
+                "en": "There's a sun mark on the front"
+              }
+            },
+            {
+              "text": "边上那圈铜压弯了",
+              "texts": {
+                "en": "The copper edge is dented"
+              }
+            },
+            {
+              "text": "背面补的是羊皮",
+              "texts": {
+                "en": "The patch behind is sheepskin"
+              }
+            },
+            {
+              "text": "家里一代传一代",
+              "texts": {
+                "en": "It came down through the family"
+              }
+            }
+          ]
+        },
+        "odd": 2
+      },
+      "text": "核对两份证词，点出对不上的一处",
+      "texts": {
+        "en": "Compare the two accounts and point out where they disagree"
+      }
+    }
+  ],
+  "quote": "两家都认得盾上的神纹。问问他们，谁认得盾背补过的那块皮。",
+  "quotes": {
+    "en": "Both clans know the god's mark on the shield. Ask which of them knows the patch on its back."
+  },
+  "client": "使团书记",
+  "clients": {
+    "en": "Envoy clerk"
+  }
+}
