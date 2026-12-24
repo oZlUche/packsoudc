@@ -74,10 +74,10 @@ func _lay_out() -> void:
 	var at := _run.map.node_ids().filter(func(n: int) -> bool: return is_room(_run.map.get_node(n)))
 	var things := HouseThings.draw(at.size() * rule.per_room, rng)
 	for i in at.size():
-		var ground := GridInventory.new(rule.floor_size, 0, false)
+		var tray := GridInventory.new(rule.floor_size, 0, false)
 		for key in things.slice(i * rule.per_room, (i + 1) * rule.per_room):
-			ground.try_add(ItemInstance.create(HouseThings.def(key)), true)
-		rooms[at[i]] = ground
+			tray.try_add(ItemInstance.create(HouseThings.def(key)), true)
+		rooms[at[i]] = tray
 	var all: Array[String] = []
 	all.assign(HouseNotes.ids())
 	LanternRow.shuffle(all, rng)

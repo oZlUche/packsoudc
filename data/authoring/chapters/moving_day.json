@@ -21,13 +21,15 @@
   "side_area": {
     "requires_core": "sunken_mine"
   },
+  "moving_rule": {
+    "pick_rarity": [
+      1,
+      2,
+      3,
+      3
+    ]
+  },
   "step_limit": 12,
   "closing_extract": false,
-  "map_skin": "imperial_camp",
-  "moving_rule": {
-    "cart": [
-      6,
-      5
-    ]
-  }
+  "map_skin": "imperial_camp"
 }

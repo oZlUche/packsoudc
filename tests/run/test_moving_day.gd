@@ -122,10 +122,8 @@ static func run_house(t: TestCase) -> void:
 					bad.append([s, k])
 	t.eq(bad, [], "都对")
 	var kg := {}
-	var area := 0
 	for k: String in HouseThings.TABLE:
 		kg[HouseThings.TABLE[k]["kg"]] = true
-		area += HouseThings.def(k).cell_count()
 		t.is_null(c.items.get_def(HouseThings.def(k).id), "%s 不在道具库" % k)
 		t.not_null(c.items.get_def(HouseThings.gift(k)["id"]), "%s 换得成材料" % k)
 	t.eq(kg.size(), HouseThings.TABLE.size(), "重量两两不同")
@@ -211,7 +209,8 @@ static func run_empty(t: TestCase) -> void:
 		t.eq(m.tally, false, "第 %d 步前没结账" % (i + 1))
 		f.step_to([1, 2][i % 2])
 		if f.screen == GameFlow.Screen.MOVING:
-			f.moving_close() if i < 11 else null
+			if i < 11:
+				f.moving_close()
 	t.eq([f.screen, m.tally, CountdownModule.of(r).left()], [GameFlow.Screen.MOVING, false, 0], "钟走完，这间屋还能搬")
 	_pack_cart(m, _car({"bed": [[0, 3], [1, 3], [2, 3], [0, 4], [1, 4], [2, 4]], "quilt": [[3, 3], [4, 3], [3, 4], [4, 4]],
 		"books": [[0, 0], [1, 0]], "pot_mid": [[2, 0], [3, 0], [2, 1]]}))
