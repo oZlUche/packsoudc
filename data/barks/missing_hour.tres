@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_3yflo"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_hxwju"]
+
+[sub_resource type="Resource" id="Resource_uafns"]
+script = ExtResource("1_3yflo")
+key = &"open"
+text = "现在是……几点？"
+texts = {
+"en": "What time is it... now?"
+}
+
+[sub_resource type="Resource" id="Resource_r1kdi"]
+script = ExtResource("1_3yflo")
+key = &"status"
+text = "这也会过去的。"
+texts = {
+"en": "This, too, will pass."
+}
+
+[sub_resource type="Resource" id="Resource_v6hqx"]
+script = ExtResource("1_3yflo")
+key = &"reaction"
+text = "刚才有声音吗？"
+texts = {
+"en": "Was there a sound just now?"
+}
+
+[sub_resource type="Resource" id="Resource_mfqs1"]
+script = ExtResource("1_3yflo")
+key = &"armor_break"
+text = "少了一块。又少了一块。"
+texts = {
+"en": "A piece is gone. Another piece is gone."
+}
+
+[sub_resource type="Resource" id="Resource_hna0n"]
+script = ExtResource("1_3yflo")
+key = &"hp_half"
+text = "你也忘了一会儿吧。"
+texts = {
+"en": "You lost a while too, didn't you."
+}
+
+[sub_resource type="Resource" id="Resource_hsvk3"]
+script = ExtResource("1_3yflo")
+key = &"hp_low"
+text = "还剩……几分？"
+texts = {
+"en": "How many minutes... are left?"
+}
+
+[sub_resource type="Resource" id="Resource_6i2bh"]
+script = ExtResource("1_3yflo")
+key = &"foe_low"
+text = "你的时间不多了。"
+texts = {
+"en": "You are nearly out of time."
+}
+
+[sub_resource type="Resource" id="Resource_ir4wm"]
+script = ExtResource("1_3yflo")
+key = &"win"
+text = "到点了。"
+texts = {
+"en": "Time is up."
+}
+
+[sub_resource type="Resource" id="Resource_rb6c2"]
+script = ExtResource("1_3yflo")
+key = &"lose"
+text = "原来……在这里。"
+texts = {
+"en": "So that is where... it went."
+}
+
+[resource]
+script = ExtResource("2_hxwju")
+id = &"missing_hour"
+lines = Array[ExtResource("1_3yflo")]([SubResource("Resource_uafns"), SubResource("Resource_r1kdi"), SubResource("Resource_v6hqx"), SubResource("Resource_mfqs1"), SubResource("Resource_hna0n"), SubResource("Resource_hsvk3"), SubResource("Resource_6i2bh"), SubResource("Resource_ir4wm"), SubResource("Resource_rb6c2")])

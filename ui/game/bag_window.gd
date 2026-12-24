@@ -151,12 +151,18 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		views.add_child(try_button)
 	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
 		for id in ["AA", "ABA"]:
-			views.add_child(_star_key(run, id, UiText.t("bag.star_rule_" + id)))
+			views.add_child(_star_key(run, id, StarLines.name_of(id)))
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
 		demo_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
 		views.add_child(demo_button)
+	if demo_flow != null and demo_flow.book_open():     # BOOK-01
+		book_chip = StoneChip.make(UiText.t("book.title"), _toggle_book.bind(run)) as StoneChip
+		book_chip.name = "BookChip"
+		book_chip.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(book_chip)
+		panel.board_view.follow_drag(panel._drag)
 	_refresh_views(run)
 	run.board.changed.connect(_refresh_views.bind(run))
 	visibility_changed.connect(func():
@@ -385,6 +391,25 @@ func _build_views() -> void:
 	set_view(InventoryView.VIEW_NORMAL)
 
 
+## BOOK-01 摆法册：局内点一页只看影子，自己照着摆；影子开着再点一下收起
+var book_chip: StoneChip = null
+var book_sheet: LayoutBookSheet = null
+
+
+func _toggle_book(run: RunState) -> void:
+	var view := panel.board_view
+	if book_sheet != null:
+		return
+	if not view.ghost_rows.is_empty():
+		view.show_ghosts([], demo_flow.items)
+		return
+	book_sheet = LayoutBookSheet.open(get_parent() as Control, demo_flow, run.board, run.character, UiText.t("book.look"))
+	book_sheet.chosen.connect(func(rows: Array) -> void: view.show_ghosts(rows, demo_flow.items))
+	book_sheet.closed.connect(func() -> void:
+		book_sheet = null
+		(func() -> void: book_chip.set_pressed_no_signal(not view.ghost_rows.is_empty())).call_deferred())
+
+
 ## §6：切到 [param mode]（[constant InventoryView.VIEW_NORMAL] 等）
 func set_view(mode: StringName) -> void:
 	if panel == null or panel.board_view == null:
@@ -414,6 +439,14 @@ func _refresh_gods(run: RunState) -> void:
 		views.remove_child(old)
 		old.queue_free()
 	_god_keys.clear()
+	for id in StarLinesFill.laid_out(run):     # STAR-LINES-01：摆成了哪条才出哪条的开关
+		if run.star_core.borrowed_uid > 0 and id in ["AA", "ABA"]:
+			continue
+		var line := _star_key(run, id, StarLines.name_of(id))
+		line.name = "Star" + id
+		line.tooltip_text = StarLines.describe(id)
+		views.add_child(line)
+		_god_keys.append(line)
 	for row in StarGods.laid_out(run):
 		var order := String(row[0])
 		if _god_keys.any(func(k: StoneChip) -> bool: return k.name == "God" + order):

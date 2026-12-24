@@ -47,7 +47,7 @@ const LABELS := {
 	"uses": "次数", "one_battle": "只管下一场", "max_uses": "最多次数", "hp_fraction": "生命比例", "rest_recharge": "休息点补几次", "fuel": "靠什么长", "honor_by_type": "各类战斗记几点军功", "honor_default": "别的战斗记几点", "ransom": "求饶", "show_prebattle": "战前屏给键", "direction": "方向", "source": "来源", "weapon_tag": "武器标签", "min_amount": "最少量",
 	"speed": "速度", "cells": "格", "pieces": "件", "tiers": "档位", "count_mode": "计数方式", "common_tags": "通用标签",
 	# 事件
-	"options": "选项", "requires": "条件", "outcomes": "后果", "hide_when_locked": "条件不满足时隐藏", "event": "事件", "node_type": "点的类型", "node_types": "点的类型",
+	"options": "选项", "requires": "条件", "outcomes": "后果", "hide_when_locked": "条件不满足时隐藏", "event": "事件", "node_type": "点的类型", "share": "换成它的机会", "node_types": "点的类型",
 	"min_bracket": "最低段位", "max_bracket": "最高段位", "min_depth": "最浅", "max_depth": "最深", "action_cost": "步数", "actions": "步数",
 	# 章节 / 地图
 	"map_source": "地图来源", "mode": "方式", "preset_path": "预设文件", "generator_id": "生成器", "generator_config": "生成参数",
@@ -106,7 +106,7 @@ const TYPE_LABELS := {
 	"on_status_applied": "某状态被施加时", "status_condition": "状态条件", "convert_status": "转化状态",     # 130
 	"on_status_removed": "某状态掉光时", "on_overtime": "加时开始时", "resource_condition": "资源条件", "axis_condition": "标准轴条件", "axis_cost": "消耗轴层数",
 	"convert_damage_type": "改伤害类型",     # 132
-	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "wear_own_block": "自己的格挡降低", "push_neighbors": "挨着的武器提前出手", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
+	"grant_aegis": "给自己庇护", "raise_own_block": "自己的格挡提高", "wear_own_block": "自己的格挡降低", "swell_next": "挨着的武器下一次命中加伤", "push_neighbors": "挨着的武器提前出手", "heal_missing": "恢复一部分已损生命",     # 411 / GEAR-01
 	"always": "每次都行", "cooldown": "冷却", "every_nth_fire": "每出手 N 次（只数主动出手）",
 	"cycle": "轮读（单次冷却 + 总冷却）", "fire_loaded": "按轮读晶石造成伤害", "arrow_trick": "这种箭的本事", "ring_instrument": "乐器响一次",     # 175
 	"guard_status": "锁定层数（不可解除）",     # 175 补充四
@@ -137,6 +137,7 @@ const TYPE_LABELS := {
 	"learn_hit": "学伙伴的伤害", "echo_peck": "造成伤害或学到的伤害",     # TAMER-03
 	"time_left": "倒计时够花", "mend_place": "交材料修东西", "fell_pick": "看过上回倒下的地方", "pick": "选了哪一项",
 	"take_side": "两方争一件事，帮一边（一辈子一次）", "against": "另一方是谁", "gain": "帮的声望加几", "lose": "另一方声望减几",     # DISPUTE-01
+	"old_map_turn": "老图上才有的那件事", "what": "哪一件", "old_event_share": "老图事件出现的机会",     # EVENT-MORE-03
 	"mark_next_event": "把后一段事件标在地图上",     # CHAIN-01
 	"give_pick_item": "几件里挑的一件", "slot": "第几件（0 起）", "even_kept": "锁着的也交", "any_of": "任意一样就行", "needs_flag": "立过这面旗标才列出",     # CHAIN-02
 	"character_is": "角色是谁", "character": "角色", "win_money": "碰运气赢钱",     # EVENT-ROLE-01

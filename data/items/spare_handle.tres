@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5uauv"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_1ljw2"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_0hf0q"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_3a3vj"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_6a037"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ytphn"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_opjbj"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_undgi"]
+
+[sub_resource type="Resource" id="Resource_moorb"]
+script = ExtResource("7_opjbj")
+
+[resource]
+script = ExtResource("6_ytphn")
+id = &"spare_handle"
+display_name = "柄"
+display_names = {
+"en": "Spare Handle"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_moorb")
+value = 1
+tags = Array[StringName]([&"run_only", &"no_random_source"])
+material = "wood"

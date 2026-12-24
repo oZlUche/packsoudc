@@ -53,7 +53,7 @@ static func run_no_random_source(t: TestCase) -> void:
 	var codex := db.ids(true)
 	t.eq(_pool_leaks(ids, pool, codex), [] as Array[String], "生成池里没有、图鉴照列")
 	made.sort()
-	t.eq(made, ["makeshift_blade", "makeshift_bow", "makeshift_buckler", "makeshift_charm", "makeshift_cleaver", "makeshift_relic", "makeshift_vest"] as Array[String], "只在一趟里现做的七件")
+	t.eq(made, ["makeshift_blade", "makeshift_bow", "makeshift_buckler", "makeshift_charm", "makeshift_cleaver", "makeshift_relic", "makeshift_vest", "spare_handle"] as Array[String], "只在一趟里现做的七件，和折下来的柄（TECH-NEW-01）")
 	t.check(made.all(func(id: String) -> bool: return not pool.has(StringName(id)) and not codex.has(StringName(id))), "现做的七件生成池和图鉴都没有")
 	# 负例：检查本身要能抓到错
 	var swapped := ids.duplicate()
@@ -93,14 +93,18 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/enemies/lamp_foreman.json: foreman_pick",     # MINE-BOSS-03
+		"res://data/authoring/enemies/ring_counter.json: ring_axe", "res://data/authoring/enemies/ring_counter.json: bark_hands",     # WOOD-BOSS-03
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
 		"res://data/authoring/enemies/elder_tree.json: elder_tree_bough", "res://data/authoring/enemies/hive_bear.json: hive_bear_claw",     # MAP06-D
 		"res://data/authoring/enemies/anchor_warden.json: ship_anchor", "res://data/authoring/enemies/tide_lady.json: tide_whip",     # MAP07-D
+		"res://data/authoring/enemies/candle_keeper.json: candle_snuffer", "res://data/authoring/enemies/brass_twins.json: doll_saber", "res://data/authoring/enemies/rope_walker.json: balance_pole",     # ELITE-05
 		"res://data/authoring/enemies/nest_robber.json: long_hook", "res://data/authoring/enemies/moss_armor.json: stone_fist", "res://data/authoring/enemies/stowaway.json: short_knife",     # ELITE-04
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/echo_herald.json: herald_horn", "res://data/authoring/enemies/echo_herald.json: answering_horn",     # RIDGE-BOSS-03
+		"res://data/authoring/enemies/archivist.json: ledger_ruler", "res://data/authoring/enemies/archivist.json: index_book",     # RUINS-BOSS-03
+		"res://data/authoring/enemies/missing_hour.json: handless_dial", "res://data/authoring/enemies/missing_hour.json: spare_hour",     # HOUR-BOSS-03
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
@@ -193,8 +197,9 @@ static func _expected_no_random() -> Array[String]:
 	# 搁浅船骸首领身上的
 	out.append_array(["ship_anchor", "tide_whip"])
 	out.append_array(["long_hook", "stone_fist", "short_knife"])     # ELITE-04
+	out.append_array(["candle_snuffer", "doll_saber", "balance_pole"])     # ELITE-05
 	# 司拍、拉车人、母鹫身上的
-	out.append_array(["beat_hammer", "short_pick", "matriarch_talon", "herald_horn", "answering_horn"])
+	out.append_array(["beat_hammer", "short_pick", "matriarch_talon", "herald_horn", "answering_horn", "ledger_ruler", "index_book", "handless_dial", "spare_hour"])
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
@@ -216,6 +221,7 @@ static func _expected_no_random() -> Array[String]:
 	# EXTRACT-01：信号烟只在商店另掷一次、铁匠铺打
 	out.append("signal_smoke")
 	out.append_array(["foreman_pick", "foreman_lamp"])     # MINE-BOSS-03
+	out.append_array(["ring_axe", "bark_hands", "ringed_stump"])     # WOOD-BOSS-03
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
@@ -285,11 +291,14 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	# MAP05-E：首领各掉一件
 	"res://data/authoring/enemies/lamp_foreman.json": ["foreman_lamp"],     # MINE-BOSS-03
+	"res://data/authoring/enemies/ring_counter.json": ["ringed_stump"],     # WOOD-BOSS-03
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
 	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
 	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
 	"res://data/authoring/enemies/ice_reflection.json": ["clear_ice"],     # FORD-BOSS-03
+	# EVENT-MORE-03：对岸的人招手，带着绳子才多一座冰桥（查身上有没有，不给）
+	"res://data/authoring/events/event_ford_other_side.json": ["tarred_rope"],
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
 	"res://data/authoring/events/event_wood_ring.json": ["glowcap"],
