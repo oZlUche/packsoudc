@@ -19,12 +19,13 @@ amount = -20
 [sub_resource type="Resource" id="Resource_p5e2v"]
 script = ExtResource("4_2sf3g")
 pool = &"mechanism_parts"
+count = 2
 
 [sub_resource type="Resource" id="Resource_nerm7"]
 script = ExtResource("5_cfcj8")
-text = "人偶咔哒一声低头，从柜台下推出{reward_name}。"
+text = "人偶咔哒一声低头，从柜台下推出{reward_names}。"
 texts = {
-"en": "The automaton bows with a click and slides the {reward_name} out from under the counter."
+"en": "The automaton bows with a click and slides the {reward_names} out from under the counter."
 }
 
 [sub_resource type="Resource" id="Resource_f43di"]

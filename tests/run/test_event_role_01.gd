@@ -9,7 +9,7 @@ const ROWS := [
 	["event_cache", "free_mode", "andreus", 1, 0, 0, 0, {"": 1}, "第三下就开了"],
 	["event_rift", "free_mode", "astrologer", 2, 0, 1, 0, {}, "风停了一拍"],
 	["event_clock_pinned", "clockwork_hourglass", "mechanist", 1, 0, 0, 0, {"brass_gear": 1}, "学徒掉下来"],
-	["event_wood_ring", "tangled_wood", "gardener", 1, 0, 0, 0, {"glowcap": 2}, "圈子让开一个缺口"],
+	["event_wood_ring", "tangled_wood", "gardener", 0, 0, 0, 0, {"glowcap": 2}, "圈子让开一个缺口"],
 	["event_supply_bundle", "free_mode", "scavenger", 0, 0, 0, 0, {"": 2}, "你把补给重新码好"],
 	["event_clock_vendor", "clockwork_hourglass", "gambler", 0, null, 0, 0, {}, "它出的总是同一样"],
 	["event_altar", "free_mode", "collector", 0, 0, 0, 15, {}, "你写下一个数字"],

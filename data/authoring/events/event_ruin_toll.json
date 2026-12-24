@@ -16,14 +16,13 @@
       },
       "requires": [
         {
-          "type": "can_afford",
-          "amount": 15
+          "type": "can_afford"
         }
       ],
       "outcomes": [
         {
           "type": "change_money",
-          "amount": -15
+          "amount": -10
         },
         {
           "type": "give_pool_item",
