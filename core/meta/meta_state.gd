@@ -150,6 +150,8 @@ var visiting: StringName = &""
 ## 277 第 2 条：上回出发时从仓库带进去的道具 [{id, origin: [x, y], rot}] 与带入的现金（开局屏「照上回带」读它）；没出发过 = 空 / 0
 var last_carry: Array = []
 var last_carry_funds: int = 0
+## BENCH-01 试阵台存下的那一套：{character, rows: [{uid, id, origin, rot}]}，先包后物；出征页【试阵台那套】读它。空 = 没存过，不写键
+var bench_carry: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
@@ -371,6 +373,18 @@ func salvage(raws: Array, items: ItemDatabase, report: SaveReport = null) -> int
 	if n > 0:
 		changed.emit()
 	return n
+
+
+## BENCH-01：读回来的数字还原成整数；坏的整份丢掉
+static func _bench_carry_of(raw: Variant) -> Dictionary:
+	if not raw is Dictionary or not raw.get("rows") is Array:
+		return {}
+	var kept: Array = []
+	for row in raw["rows"]:
+		if not row is Dictionary or String(row.get("id", "")) == "" or not row.get("origin") is Array or (row["origin"] as Array).size() != 2:
+			return {}
+		kept.append({"uid": int(row.get("uid", 0)), "id": String(row["id"]), "origin": [int(row["origin"][0]), int(row["origin"][1])], "rot": int(row.get("rot", 0))})
+	return {"character": String(raw.get("character", "")), "rows": kept} if not kept.is_empty() else {}
 
 
 ## 局外号段里的下一个 uid（开局屏给初始包编号，免得和仓库里的撞号）
@@ -1242,6 +1256,8 @@ func to_dict() -> Dictionary:
 	}
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not bench_carry.is_empty():
+		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
@@ -1432,6 +1448,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			var o: Array = (e as Dictionary).get("origin", [0, 0])
 			m.last_carry.append({"id": String(e["id"]), "origin": [int(o[0]), int(o[1])] if o.size() >= 2 else [0, 0], "rot": int((e as Dictionary).get("rot", 0))})
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
+	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
