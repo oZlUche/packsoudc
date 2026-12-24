@@ -26,6 +26,7 @@ var _spot_row: Control
 var _strength_row: Control
 var _origin_row: Control
 var _origin_btn: OptionButton
+var _terrain_row: Control
 
 
 func _ready() -> void:
@@ -130,6 +131,8 @@ func _build_settings() -> Control:
 	col.add_child(_strength_row)
 	_origin_row = _pair("来头", _origin_pick())
 	col.add_child(_origin_row)
+	_terrain_row = _pair("地形", _terrain_pick())
+	col.add_child(_terrain_row)
 	_finds_row = _pair("搜出", _line("finds", "一次一段用 / 隔开"))
 	col.add_child(_finds_row)
 	_temper_row = _pair("箱子", _temper_pick())
@@ -215,6 +218,17 @@ func _origin_pick() -> OptionButton:
 	return _origin_btn
 
 
+## TERRAIN-01：普通和精英战斗脚下是什么
+func _terrain_pick() -> OptionButton:
+	var pick := OptionButton.new()
+	pick.add_item("平地")
+	for id in Terrain.ALL:
+		pick.add_item(Terrain.title(id))
+	pick.select(Terrain.ALL.find(StringName(String(spec["terrain"]))) + 1)
+	pick.item_selected.connect(func(i: int) -> void: spec["terrain"] = "" if i == 0 else String(Terrain.ALL[i - 1]))
+	return pick
+
+
 ## SHOP-KIND-01：普通商店还是哪种怪店
 func _shop_pick() -> OptionButton:
 	var pick := OptionButton.new()
@@ -270,6 +284,9 @@ func _pick_kind(kind: String, id: String) -> void:
 	_spot_row.visible = kind == "search"
 	_strength_row.visible = kind in ["battle", "elite"]
 	_origin_row.visible = kind == "elite"
+	_terrain_row.visible = _strength_row.visible
+	if not _terrain_row.visible:
+		spec["terrain"] = ""
 	if kind != "elite":
 		spec["origin"] = ""     # 来头只给精英
 		_origin_btn.select(0)

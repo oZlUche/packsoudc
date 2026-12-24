@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_ap4pc"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_hreol"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_cmxy4"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_5l5k7"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_txbn2"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_54r2v"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="7_w74v3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="8_5px3j"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="9_d32v2"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_d775h"]
+
+[sub_resource type="Resource" id="Resource_r461l"]
+script = ExtResource("3_cmxy4")
+flag = &"umbrella_returned"
+
+[sub_resource type="Resource" id="Resource_23sqy"]
+script = ExtResource("4_5l5k7")
+pool = &"umbrella_coat"
+
+[sub_resource type="Resource" id="Resource_m0had"]
+script = ExtResource("5_txbn2")
+text = "「丢了就丢了。伞嘛。」他把自己的外套给了你。"
+texts = {
+"en": "\"If it's lost, it's lost. It's only an umbrella.\" They gave you their own coat."
+}
+
+[sub_resource type="Resource" id="Resource_oj04m"]
+script = ExtResource("1_ap4pc")
+label = "「丢了。」"
+labels = {
+"en": "\"I lost it.\""
+}
+outcomes = Array[ExtResource("2_hreol")]([SubResource("Resource_r461l"), SubResource("Resource_23sqy"), SubResource("Resource_m0had")])
+
+[sub_resource type="Resource" id="Resource_lempf"]
+script = ExtResource("3_cmxy4")
+flag = &"umbrella_returned"
+
+[sub_resource type="Resource" id="Resource_mm2ni"]
+script = ExtResource("7_w74v3")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_580kl"]
+script = ExtResource("8_5px3j")
+
+[sub_resource type="Resource" id="Resource_ctth8"]
+script = ExtResource("4_5l5k7")
+pool = &"umbrella_coat"
+
+[sub_resource type="Resource" id="Resource_cxgas"]
+script = ExtResource("5_txbn2")
+text = "雨停了。
+
+「丢了就丢了。伞嘛。」他把自己的外套给了你。"
+texts = {
+"en": "The rain stopped.
+
+\"If it's lost, it's lost. It's only an umbrella.\" They gave you their own coat."
+}
+
+[sub_resource type="Resource" id="Resource_o24hf"]
+script = ExtResource("9_d32v2")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_5cx7d"]
+script = ExtResource("1_ap4pc")
+label = "「陪你站一会儿。」（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("6_54r2v")]([SubResource("Resource_o24hf")])
+outcomes = Array[ExtResource("2_hreol")]([SubResource("Resource_lempf"), SubResource("Resource_mm2ni"), SubResource("Resource_580kl"), SubResource("Resource_ctth8"), SubResource("Resource_cxgas")])
+
+[resource]
+script = ExtResource("10_d775h")
+id = &"event_umbrella_return_lost"
+title = "还伞"
+titles = {
+"en": "Returning the Umbrella"
+}
+text = "还是那个檐下，还是那个人。这回他手里一把伞都没有。"
+texts = {
+"en": "The same eaves, the same person. This time they have no umbrella at all."
+}
+options = Array[ExtResource("1_ap4pc")]([SubResource("Resource_oj04m"), SubResource("Resource_5cx7d")])

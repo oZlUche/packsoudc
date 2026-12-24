@@ -480,6 +480,18 @@ func _build_cargo() -> void:
 		keys.add_child(take_)
 	var pin := "pin_" + String(fid)
 	_cards.add_child(_pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty"))
+	if not on and is_visible_in_tree():
+		FirstMetNote.offer(_screen(), flow, [[CodexMet.CARGO, FirstMetNote.rect_of.bind(p)]])     # HINT-01
+
+
+## 这块面板在哪一屏上
+func _screen() -> Control:
+	var c: Node = self
+	while c.get_parent() is Control:
+		c = c.get_parent()
+		if c is GameScreen:
+			break
+	return c as Control
 #endregion
 
 
@@ -902,7 +914,7 @@ func by_status(ds: Array) -> Array:
 
 
 ## 作者 2026-11-21：在营地别处做的那一步 → 【前往】跳到哪一页
-const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nursery_harvest": &"nursery", &"sow_change": &"nursery", &"compare_quotes": &"smithy", &"temple_visit": &"pantheon"}     # 396 第十节：拜访神殿去万神院页
+const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nursery_harvest": &"nursery", &"sow_change": &"nursery", &"brew_open": &"canteen", &"compare_quotes": &"smithy", &"temple_visit": &"pantheon"}     # 396 第十节：拜访神殿去万神院页
 
 
 ## 当场就能【完成】：办成了等点的，或停在营地报到那一步的

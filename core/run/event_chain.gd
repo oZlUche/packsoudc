@@ -160,7 +160,7 @@ static func on_arrived(run: RunState, id: int, first: bool) -> void:
 		run.event_chain = {}
 		return
 	var node := run.map.get_node(id)
-	node.content["event"] = String(run.event_chain["event"])
+	node.content["event"] = String(BorrowedUmbrella.version(run, StringName(String(run.event_chain["event"]))))     # CHAIN-03：看手里有什么
 	if node.type != &"event":
 		node.content.erase(NodeEvents.PEEKED)
 		node.content["resolved_type"] = "event"

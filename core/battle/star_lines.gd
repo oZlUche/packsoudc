@@ -1,15 +1,17 @@
 ## 战斗里的星轨（STAR-LINES-01）：石座、负重前行只加开战护甲，编译时就给了；其余九条在这里，跟着这一方打完一场。
 ## 开战前由 [StarLinesFill] 填好放进 [member CombatantSpec.stars]，开打时每个单位拿一份自己的（[method fresh]）。
 ##
-## - 出手只认武器自己到点的那一下，同一下的几段只算一次；追加、被带动的不算，所以接力多出来的一下碰不到任何一条
+## - 出手只认武器自己到点的那一下，同一下的几段只算一次，加伤也是整下都加；追加、被带动的不算，所以接力多出来的一下碰不到任何一条
 ## - 星轨自己回的生命、返的耐力也不再引出别的星轨
-## - 触发一次就报一条 [constant EFFECT]：那条线上的几件亮一下，战记写名字
+## - 触发一次就报一条 [constant EFFECT]：那条线上的几件亮一下，战记写名字。细流、顺风、整队来得太勤，战记只写头一次（[constant OFTEN]）
+## - 顺风的出手加快在开战前就加到武器上（[method quicken]）
 class_name StarLines
 extends RefCounted
 
 const Numbers := preload("res://core/inventory/star_numbers.gd")
 const Endurance := preload("res://core/battle/star_endurance.gd")
 const EFFECT := "star_line"
+const OFTEN: Array[String] = ["BB", "DD", "ABCDA"]
 ## 在战斗里生效的几条
 const IDS: Array[String] = ["BB", "CC", "DD", "BAB", "CDC", "DCD", "ADBD", "ABCDA", "ADCBA"]
 const REFUND := &"star_refund"
@@ -22,14 +24,20 @@ var places: Dictionary = {}
 #endregion
 
 #region 场上
-## 「每场第一次」用掉了的线（第几条 → true）
-var _spent: Dictionary = {}
+## 战记写过名字的线（第几条 → true）
+var _told: Dictionary = {}
+## 隔几秒一次的线，什么时候又能用：第几条 → 时刻（定点）
+var _ready: Dictionary = {}
 ## 每条硬撑各记各的：第几条 → [code]star_endurance.gd[/code]
 var _guards: Dictionary = {}
-## 第一把打中的武器
-var _first := 0
-## 引火已经给过的：第几条 → {uid: true}
-var _fed: Dictionary = {}
+## 蓄燃：数到第几次命中，数过的那一下（[member DamagePacket.fire_seq]），正在加伤的那一下
+var _hits := 0
+var _counted := -1
+var _kindled := -1
+## 引火点着的火：第几条 → {from: 哪件点的, fed: {uid: 加在它的哪一下}}
+var _flames: Dictionary = {}
+## 整队：换过来的这一件
+var _switched := 0
 ## 热流让这件下一次多打百分之几
 var _hot: Dictionary = {}
 var _rat := 0
@@ -50,6 +58,16 @@ func has(id: String) -> bool:
 
 func drop(id: String) -> void:
 	lines = lines.filter(func(l: Dictionary) -> bool: return l["id"] != id)
+
+
+## 顺风：这一方的武器出手加快。开战编译时调一次
+func quicken(spec: CombatantSpec) -> void:
+	for l in lines:
+		if l["id"] != "DD":
+			continue
+		for item in spec.items:
+			if item.tags.has(&"weapon"):
+				StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, Numbers.side("DD", l["extra"])).apply_to(item.stats)
 
 
 func fresh() -> StarLines:
@@ -93,28 +111,19 @@ func counts(rc: RuleContext) -> bool:
 ## 消耗付完了，还没报「出手」；[param stamina] = 实际付的耐力。顺风、整队返耐力，两样加起来不超过付的
 func launching(rc: RuleContext, stamina: int) -> void:
 	var uid := rc.source_uid()
-	var switched := _last != 0 and _last != uid
+	_switched = uid if _last != 0 and _last != uid else 0
 	_last = uid
-	if stamina <= 0:
-		return
 	var left := stamina
 	for i in lines.size():
-		var back := 0
-		match lines[i]["id"]:
-			"DD":
-				if not _spent.has(i):
-					_spent[i] = true
-					back = _main(i) * StatMath.ONE
-			"ABCDA":
-				if switched:
-					back = StatMath.mul(stamina, StatMath.from_percent(_main(i)))
-		if mini(back, left) <= 0:
+		var id: String = lines[i]["id"]
+		if id != "DD" and (id != "ABCDA" or _switched == 0):
 			continue
-		var got := rc.owner.resources.change(BattleStats.RES_STAMINA, mini(back, left), REFUND)
+		var got := rc.owner.resources.change(BattleStats.RES_STAMINA, mini(StatMath.mul(stamina, StatMath.from_percent(_main(i))), left), REFUND) if left > 0 else 0
 		left -= got
-		if got > 0:
-			_note(rc.battle, rc.owner, i, {"amount": got})
-	_count_rat(rc)
+		if got > 0 or id == "ABCDA":
+			_note(rc.battle, rc.owner, i, {"amount": got} if id == "DD" else {"amount": got, "percent": Numbers.side(id, lines[i]["extra"])})
+	if stamina > 0:
+		_count_rat(rc)
 
 
 ## 游走：只数付了耐力的
@@ -161,39 +170,66 @@ func _again(rc: RuleContext, rt: RuleRuntime, i: int) -> void:
 
 
 #region 打中
-## 确认打得中、还没算格挡：蓄燃、引火、热流的下一次在这里乘
+## 确认打得中、还没算格挡：蓄燃、引火、整队、热流的下一次在这里乘
 func confirm(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> void:
 	if not _own_hit(me, packet) or packet.raw <= 0:
 		return
 	var uid := packet.source_uid
+	if packet.fire_seq < 0 or packet.fire_seq != _counted:
+		_counted = packet.fire_seq
+		_hits += 1
 	for i in lines.size():
+		var fresh_hit := false
 		match lines[i]["id"]:
 			"CC":
-				if _spent.has(i):
+				if _hits % Numbers.KINDLE_EVERY != 0:
 					continue
-				_spent[i] = true
+				fresh_hit = _kindled != packet.fire_seq
+				_kindled = packet.fire_seq
 			"CDC":
-				var fed: Dictionary = _fed.get_or_add(i, {})
-				if _first == 0 or _first == uid or fed.has(uid) or fed.size() >= Numbers.side("CDC", lines[i]["extra"]):
+				var flame: Dictionary = _flames.get(i, {})
+				if flame.is_empty() or flame["from"] == uid:
 					continue
-				fed[uid] = true
+				var fed: Dictionary = flame["fed"]
+				if fed.has(uid) and fed[uid] != packet.fire_seq or not fed.has(uid) and fed.size() >= Numbers.side("CDC", lines[i]["extra"]):
+					continue
+				fresh_hit = not fed.has(uid)
+				if fed.is_empty():
+					_ready[i] = _now(ctx) + StatMath.from_float(Numbers.FLAME_WAIT)
+				fed[uid] = packet.fire_seq
+			"ABCDA":
+				if uid == _switched:
+					_louder(packet, Numbers.side("ABCDA", lines[i]["extra"]))
+				continue
 			_:
 				continue
 		_louder(packet, _main(i))
-		_note(ctx, me, i, {"target": uid, "amount": _main(i)})
+		if fresh_hit:
+			_note(ctx, me, i, {"target": uid, "amount": _main(i)})
 	if _hot.has(uid):
 		_louder(packet, int(_hot[uid]))
 		_hot.erase(uid)
 
 
-## 打中了、扣完了。热流：头一次打中，让等得最久的另一件少等一截；没有别的武器就是自己下一轮
+## 打中了、扣完了。引火：这一件点着火，等别的武器来接；热流：让等得最久的另一件少等一截，没有别的武器就是自己下一轮
 func landed(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> void:
-	if not _own_hit(me, packet) or _first != 0:
+	if not _own_hit(me, packet):
 		return
-	_first = packet.source_uid
 	for i in lines.size():
-		if lines[i]["id"] == "DCD":
-			_hasten(ctx, me, i)
+		if _now(ctx) < int(_ready.get(i, 0)):
+			continue
+		match lines[i]["id"]:
+			"CDC":
+				var flame: Dictionary = _flames.get(i, {})
+				if flame.is_empty() or not flame["fed"].is_empty():
+					_flames[i] = {"from": packet.source_uid, "fed": {}}
+			"DCD":
+				if _hasten(ctx, me, i, packet.source_uid):
+					_ready[i] = _now(ctx) + StatMath.from_float(Numbers.DRAFT_WAIT)
+
+
+static func _now(ctx: BattleContext) -> int:
+	return ctx.now if ctx != null else 0
 
 
 static func _own_hit(me: CombatantRuntime, packet: DamagePacket) -> bool:
@@ -204,19 +240,21 @@ static func _louder(packet: DamagePacket, percent: int) -> void:
 	packet.raw = StatMath.mul(packet.raw, StatMath.ONE + StatMath.from_percent(percent))
 
 
-func _hasten(ctx: BattleContext, me: CombatantRuntime, i: int) -> void:
+## [param from] = 打中的这件。真的提前了才算用掉
+func _hasten(ctx: BattleContext, me: CombatantRuntime, i: int, from: int) -> bool:
 	var best := 0
 	var longest := 0
 	for rt: RuleRuntime in me.rules:
 		var uid := rt.source_uid
-		if uid == _first or not _waits(me, rt):
+		if uid == from or not _waits(me, rt):
 			continue
 		var wait := int(rt.state.get(CooldownCadence.READY_AT, 0)) - ctx.now
 		if wait > longest or wait == longest and wait > 0 and int(places.get(uid, 0)) < int(places.get(best, 0)):
 			longest = wait
 			best = uid
 	if best == 0:
-		best = _first
+		best = from
+	var done := false
 	for rt: RuleRuntime in me.rules:
 		if rt.source_uid != best or not _waits(me, rt):
 			continue
@@ -226,10 +264,12 @@ func _hasten(ctx: BattleContext, me: CombatantRuntime, i: int) -> void:
 			continue
 		ctx.schedule.advance_time(rt, cut, ctx.now)     # 自己正在出手，不在队列里：改好就绪时刻，排下一次时照它
 		rt.state[CooldownCadence.READY_AT] = before - cut
+		done = true
 		_note(ctx, me, i, {"target": best, "amount": cut, "previous_ready": before, "ready_at": before - cut})
 	var hotter := Numbers.side("DCD", lines[i]["extra"])
-	if hotter > 0:
-		_hot[best] = int(_hot.get(best, 0)) + hotter
+	if done and hotter > 0:
+		_hot[best] = hotter
+	return done
 
 
 static func _waits(me: CombatantRuntime, rt: RuleRuntime) -> bool:
@@ -253,11 +293,11 @@ func hurt(ctx: BattleContext, me: CombatantRuntime, packet: DamagePacket) -> voi
 func healed(ctx: BattleContext, me: CombatantRuntime) -> int:
 	var total := 0
 	for i in lines.size():
-		if lines[i]["id"] != "BB" or _healing or _spent.has(i):
+		if lines[i]["id"] != "BB" or _healing or _now(ctx) < int(_ready.get(i, 0)):
 			continue
-		_spent[i] = true
 		var got := me.resources.change(BattleStats.RES_HP, _main(i) * StatMath.ONE, BattleEvent.REASON_HEAL)
 		if got > 0:
+			_ready[i] = _now(ctx) + Numbers.TRICKLE_WAIT * StatMath.ONE
 			_note(ctx, me, i, {"amount": got})
 		total += got
 	return total
@@ -273,6 +313,10 @@ func _note(ctx: BattleContext, me: CombatantRuntime, i: int, more: Dictionary) -
 		return
 	var payload := {"effect": EFFECT, "line": lines[i]["id"], "uids": (lines[i]["uids"] as Array).duplicate()}
 	payload.merge(more)
+	if OFTEN.has(lines[i]["id"]):
+		if _told.has(i):
+			payload["quiet"] = true
+		_told[i] = true
 	ctx.emit(BattleEvent.EFFECT_RESOLVED, me.side, payload)
 
 
@@ -286,10 +330,14 @@ static func describe(id: String, extra: Dictionary = {}) -> String:
 	var n := Numbers.main(id, extra)
 	var more := Numbers.side(id, extra)
 	match id:
-		"BAB", "DCD":
+		"CC", "DD", "ABCDA":
+			return UiText.t("star.do_" + id) % ([Numbers.KINDLE_EVERY, n] if id == "CC" else [n, more])
+		"DCD":
+			return UiText.t("star.do_DCD") % [n, TextTemplate.num(Numbers.DRAFT_WAIT)] + (UiText.t("star.more_DCD") % more if more > 0 else "")
+		"BAB":
 			return UiText.t("star.do_" + id) % n + (UiText.t("star.more_" + id) % more if more > 0 else "")
 		"CDC":
-			return UiText.t("star.do_CDC") % [more, n]
+			return UiText.t("star.do_CDC") % [more, n, TextTemplate.num(Numbers.FLAME_WAIT)]
 		"ADBD":
 			return UiText.t("star.do_ADBD") % [n, more]
 	return UiText.t("star.do_" + id) % n
@@ -301,7 +349,9 @@ static func told(e: BattleEvent, who: String, item: Callable) -> String:
 	var amount := e.get_int(&"amount")
 	var did := ""
 	match id:
-		"BB", "BAB", "DD", "ABCDA":
+		"ABCDA":
+			did = UiText.t("star.log_ABCDA") % e.get_int(&"percent") + (UiText.t("star.log_back") % TextTemplate.num(snappedf(StatMath.to_float(amount), 0.1)) if amount > 0 else "")
+		"BB", "BAB", "DD":
 			did = UiText.t("star.log_" + id) % TextTemplate.num(snappedf(StatMath.to_float(amount), 0.1))
 		"DCD":
 			did = UiText.t("star.log_DCD") % [item.call(e.get_int(&"target")), TextTemplate.num(snappedf(StatMath.to_float(amount), 0.1))]
