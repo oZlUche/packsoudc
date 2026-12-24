@@ -242,6 +242,8 @@ var camp_pages: Dictionary = {}
 var favorites: Array[StringName] = []
 ## 最近几局的 [RunResult.to_dict]，新的在前
 var history: Array[Dictionary] = []
+## 神牌战绩：牌 id → [选过几次, 几局, 撤离几局, 打赢首领撤离几局]（[CardTally]）
+var card_tally: Dictionary = {}
 ## 319：见识 —— 机制树的点数。每局结算按总分阶梯发（[ScoreRules]），撤离失败也发；余额跨局保留
 var insight: int = 0
 ## 319：累计得到、花掉的见识（对账用：余额 = 得到 − 花掉）
@@ -722,6 +724,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 	row["run_no"] = runs
 	row["pinned"] = false
 	history.push_front(row)
+	CardTally.add(card_tally, result, LevelRules.load_rules())
 	_trim_history()
 	changed.emit()
 	return got
@@ -1389,6 +1392,8 @@ func to_dict() -> Dictionary:
 		out["prep"] = String(prep)     # TECH-LAB-01
 	if not tech_modes.is_empty():
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
+	if not card_tally.is_empty():
+		out["card_tally"] = card_tally.duplicate(true)
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
 	if not yard.untouched():
@@ -1681,6 +1686,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	m.camp_pages = CampPages.from_save(d.get("camp_pages"))     # CAMP-TIDY-01
 	m.home_ways = HomeTidy.ways_from_save(d.get("home_ways"))     # RETURN-01
+	m.card_tally = CardTally.from_save(d.get("card_tally"))
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))
 	for id in d.get("coach_done", []):

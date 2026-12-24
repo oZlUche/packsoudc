@@ -71,6 +71,10 @@ func run() -> void:
 		["canteen_brew", func():
 			_screen.canteen_panel().roast_sheet.close()
 			_screen.canteen_panel().show_brew(true)],
+		["pantheon", _show_pantheon],
+		["pantheon_open", func(): _screen.pantheon_panel().select(&"sun")],
+		["god_cards", func(): _screen.pantheon_panel().open_book()],
+		["god_cards_stats", func(): _screen.pantheon_panel().book.toggle_stats()],
 		["nursery", _show_nursery],
 		["nursery_gear", func():
 			_screen.nursery_panel().show_plot(1)
@@ -176,6 +180,22 @@ func _show_canteen() -> void:
 		m.canteen.pot.remove(it.uid)
 	give.call([&"turnip", &"honey_pomelo", &"long_scallion", &"black_bean", &"game_meat", &"game_meat", &"mountain_yam", &"wild_berry"])
 	p.refresh()
+
+
+## 万神院：解锁了两座，日神的牌选过几张
+func _show_pantheon() -> void:
+	var m := _flow.meta
+	if _screen.pantheon_panel() != null and _screen.pantheon_panel().book != null:
+		_screen.pantheon_panel().escape()
+	_flow.faith_defs = FaithDef.load_all()
+	_flow.buff_defs = RunBuffs.load_all()
+	m.temples = [&"brute", &"sun"]
+	m.commissions.rep["pantheon"] = 100
+	m.commissions.entries["pantheon_temple_50"] = {"state": CommissionBook.DONE, "times": 1}
+	m.commissions.entries["pantheon_temple_100"] = {"state": CommissionBook.DONE, "times": 1}
+	m.card_tally = {"god_sun_sunbath": [6, 6, 4, 2], "god_sun_sunbath_up": [3, 3, 3, 2], "god_sun_dusk": [2, 2, 1, 0], "god_sun_noon": [5, 3, 1, 1]}
+	_screen.show_tab("pantheon")
+	_screen.pantheon_panel().refresh()
 
 
 ## 两片地：种上几样、过两局，手里再有几件种苗

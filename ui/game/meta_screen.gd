@@ -2823,6 +2823,8 @@ func escape() -> bool:
 	if sell_mode():     # 268：先退出售模式
 		set_sell_mode(false)
 		return true
+	if _pantheon != null and _pantheon.escape():
+		return true
 	if _shelf_open != "":
 		close_shelf()
 		return true
