@@ -1271,11 +1271,11 @@ func buy_stall_item(id: StringName, count: int, into: GridInventory) -> bool:
 
 
 func _stall_save() -> Dictionary:
-	var offers := {}
+	var left := {}
 	for id in stall_offers:
 		var e: Dictionary = stall_offers[id]
-		offers[String(id)] = {"count": int(e["count"])}
-	return {"v": STALL_SAVE_VERSION, "offers": offers}
+		left[String(id)] = {"count": int(e["count"])}
+	return {"v": STALL_SAVE_VERSION, "offers": left}
 
 
 func _persist_stall() -> void:

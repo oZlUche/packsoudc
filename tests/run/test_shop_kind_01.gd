@@ -50,15 +50,22 @@ static func run_chance(t: TestCase) -> void:
 	t.check(plain.offers.is_empty() and not plain.node.content["shop"].has("offers") and not plain.node.content["shop"].has("weighed"), "普通商店的存档一个键不多")
 
 
+static func _start(c: TestSupport.Content, map: String, seed_: int, on := true) -> RunState:
+	var r := RunState.start(load("res://data/chapters/%s.tres" % map) as ChapterDef, seed_, c.items, c.enemies, c.sets)
+	r.library_enabled = true
+	r.odd_shops = on
+	r.pick_spawn(r.map.entry_ids[0])
+	return r
+
+
 static func run_place(t: TestCase) -> void:
 	t.begin("SHOP-KIND-01 · 正式出发时掷；没掷中的点内容不变，教学没有；走到隔壁看得见店牌")
-	const X := preload("res://tests/run/test_extract_01.gd")
 	var c := TestSupport.load_content()
 	var hit := 0
 	for map in ["free_mode", "sunken_mine"]:
 		for seed_ in [1, 2, 3]:
-			var on := X._start(c, map, seed_)
-			var off := X._start(c, map, seed_, false)
+			var on := _start(c, map, seed_)
+			var off := _start(c, map, seed_, false)
 			var diff := []
 			for id in on.map.node_ids():
 				var a := on.map.get_node(id).to_dict()
@@ -74,8 +81,14 @@ static func run_place(t: TestCase) -> void:
 			t.eq(diff, [], "%s %d：商店点别的内容都没动" % [map, seed_])
 			on.dispose()
 			off.dispose()
+	var run := _start(c, "free_mode", 1)
+	var data := run.to_dict()
+	var back := RunState.from_dict(JSON.parse_string(JSON.stringify(data)), run.chapter, run.items, run.enemies, run.sets)
+	t.check(back.odd_shops, "开关跟着存档走")
+	back.dispose()
+	run.dispose()
 	t.check(hit > 0, "六张图里换了 %d 家" % hit)
-	var r := X._start(c, "free_mode", 1)
+	var r := _start(c, "free_mode", 1)
 	var shop := r.map.get_node(r.map.node_ids().filter(func(id: int) -> bool: return r.map.get_node(id).type == &"shop")[0])
 	shop.content[OddShop.KEY] = "slab"
 	t.check(not OddShop.labels(r).has(shop.id), "还远着看不见")
@@ -104,6 +117,7 @@ static func run_weigh(t: TestCase) -> void:
 	var sword := c.items.get_def(&"shortsword")
 	var each := ItemWeight.of(sword)
 	t.eq(s.sell_price_of(sword, ItemInstance.create(sword)), 5 * each, "短剑 %d 重" % each)
+	@warning_ignore("integer_division")
 	var fit := 20 / each
 	var mine: Array[ItemInstance] = []
 	for i in fit + 1:
@@ -154,7 +168,7 @@ static func run_slab(t: TestCase) -> void:
 	for inst: ItemInstance in slab.items():
 		want[inst.uid] = [inst.origin, inst.rotation]
 	var dealt := []
-	s.dealt.connect(func(got: Array, _g: Array, paid: int, _c: int) -> void: dealt.append([got.size(), paid]))
+	s.dealt.connect(func(bought: Array, _g: Array, paid: int, _c: int) -> void: dealt.append([bought.size(), paid]))
 	t.eq(OddShop.buy_slab(s, 0), "", "腾空了就买得了")
 	var got := {}
 	for inst: ItemInstance in s.home_board.items():

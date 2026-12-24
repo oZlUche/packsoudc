@@ -134,9 +134,11 @@ static func weigh_pool(rules: EconomyRules, items: ItemDatabase) -> Array[ItemDe
 		var tier: Array = by_rarity[rarity]
 		var weights := tier.map(func(d: ItemDef) -> int: return ItemWeight.of(d))
 		weights.sort()
+		@warning_ignore("integer_division")
+		var middle := int(weights[weights.size() / 2])
 		for def: ItemDef in tier:
 			var share := float(weigh_price(def)) / ItemValue.of(def)
-			if ItemWeight.of(def) >= int(weights[weights.size() / 2]) and share >= WEIGH_FLOOR and share <= WEIGH_CEIL:
+			if ItemWeight.of(def) >= middle and share >= WEIGH_FLOOR and share <= WEIGH_CEIL:
 				out.append(def)
 	return out
 
