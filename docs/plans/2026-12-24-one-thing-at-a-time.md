@@ -6,7 +6,6 @@
 > |---|---|---|---|---|
 > | [PACE-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#pace-01) | 新存档里新去处分批露面 | fix-06 | `collab/pace-01-r1` | 已入 main #3347 |
 > | [FIRST-HOUR-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#first-hour-01) | 头一个小时走一遍 | fix-06 | `collab/first-hour-01-r1` | 已入 main #3360 |
-> | [PACE-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#pace-01) | 新存档里新去处分批露面 | fix-06 | `collab/pace-01-r1` | 已交 PR，待合（2026-12-24） |
 > | [WORDS-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#words-01) | 说明读得懂 | fix-06 | `collab/words-01-r1` | 已入 main #3367 |
 > | [FIRST-HOUR-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#first-hour-01) | 头一个小时走一遍 | fix-06 | `collab/first-hour-01-r1` | 已交 #3360 |
 > | [WORDS-01](../collaboration/推进/发布/2026-12-24-内容第三十三批.md#words-01) | 说明读得懂 | fix-06 | `collab/words-01-r1` | 已交 #3367 |
