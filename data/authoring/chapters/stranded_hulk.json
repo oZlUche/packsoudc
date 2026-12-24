@@ -114,5 +114,6 @@
     "第二层左舷有免费撤离点，过半关闭；同一层右舷有付费撤离点，一直开着。"
   ],
   "departure_event": "briefing_legion",
+  "spot_share": 0.2,
   "step_limit": 34
 }
