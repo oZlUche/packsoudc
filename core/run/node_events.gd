@@ -271,12 +271,18 @@ func use_altar(node: MapNode) -> void:
 	settle_rest(node)
 
 
+## SCAV-MAKE-01：休息点是走到第几个点时用完的（还站着没离开过 = 和 [member MapTravel.history] 的长度一样）
+const SPENT_AT := "spent_at"
+
+
 ## 休息点两份都用完了（没激活信仰 = 神坛这一份不算数）才标用过、点变灰；否则不动，走开再回来还能用剩下的
 func settle_rest(node: MapNode) -> void:
 	if node == null or NodeEvents.effective_type(node) != &"rest":
 		return
 	var altar_done := rest_part_used(node, &"altar") or not hooks.has_faith()
 	if rest_part_used(node, &"rest") and altar_done:
+		if travel != null and not node.content.has(SPENT_AT):
+			node.content[SPENT_AT] = travel.history.size()
 		_visited(node)
 
 
@@ -1651,7 +1657,7 @@ func _spot_search(node: MapNode, sr: SearchRules, ids: Array[StringName], well_l
 	current_search = session
 	search_opened.emit(node, session)
 	session.search()
-	session.traveler_options.clear()
+	session.choices.clear()
 	var got := session.haul_box
 	if well_layer > 0:
 		session.haul_box = GridInventory.new(got.size, 0, false)

@@ -30,6 +30,7 @@
 | bag_lining | 转向衬板 | Turning Liner | 机制 | 2 | 0 | 2 | smithy |  | 给包里一件带方向的东西垫上衬板，只转它的箭头，东西本身不转。 | Fit a liner under one item in a bag to turn its arrows without turning the item. | tech_bag_tune | {"kind": "lining"} |  |  |
 | pattern_lab | 拆样制模 | Pattern Workshop | 机制 | 2 | 0 | 3 | smithy | smithy: 2 | 给一张配方把料先留出来；缺一份普通辅料时，还能拿两份差不多的抵上。 | Set aside materials for a recipe, and stand in for a missing common material with two similar ones. | tech_rule | {"rule": "pattern_lab"} |  |  |
 | waymark | 路标拓印 | Waymark Rubbings | 机制 | 0 | 0 | 1 | scouting |  | 在岔路上留个标记，回来时就知道离开以后哪里变了。 | Leave a mark at a fork and learn what changed when you return. | tech_rule | {"rule": "waymark"} |  |  |
+| bag_strap | 穿带工艺 | Strapwork | 机制 | 3 | 0 | 3 |  | warehouse: 2 | 一件东西跨在两只包上时，能指定算进其中一只，吃它的加成。 | An item lying across two bags can count as inside one of them and gain its bonuses. | tech_bag_tune | {"kind": "strap"} |  |  |
 | stagger | 错峰装填 | Staggered Start | 机制 | 1 | 0 | 1 | shop_refresh |  | 让几件兵器的第一下错开，免得挤在同一刻抢耐力。 | Space out opening strikes so your weapons don't drain stamina all at once. | tech_rule | {"rule": "stagger"} |  |  |
 
 ## 等级
@@ -90,6 +91,9 @@
 | waymark | 1 | 0 | 1 |  |  |
 | waymark | 2 | 0 | 2 |  |  |
 | waymark | 3 | 0 | 2 |  |  |
+| bag_strap | 1 | 0 | 1 |  |  |
+| bag_strap | 2 | 0 | 2 |  |  |
+| bag_strap | 3 | 0 | 3 |  |  |
 | stagger | 1 | 0 | 1 |  |  |
 | stagger | 2 | 0 | 2 |  |  |
 | stagger | 3 | 0 | 3 |  |  |

@@ -1,0 +1,20 @@
+{
+  "id": "makeshift_cleaver",
+  "display_name": "拼装重刃",
+  "display_names": {
+    "en": "Makeshift Cleaver"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ]
+}

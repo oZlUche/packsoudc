@@ -1,5 +1,6 @@
 {
   "id": "gambler",
+  "order": 5,
   "display_name": "赌徒",
   "display_names": {
     "en": "Gambler"

@@ -34,9 +34,9 @@ static func _relay(t: TestCase) -> void:
 	var row1 := A._row([A._callee([], 5.0), _driver([], 0.6)])
 	var ctx1 := A._ctx(row1["board"])
 	var owner1: CombatantRuntime = ctx1.sides[0]
-	owner1.gear_cards = _cards()
-	owner1.gear_cards["relay"] = 1
-	owner1.gear_drives[row1["uids"][1]] = [row1["uids"][0]]
+	MechanistBattle.of(owner1).cards = _cards()
+	MechanistBattle.of(owner1).cards["relay"] = 1
+	MechanistBattle.of(owner1).drives[row1["uids"][1]] = [row1["uids"][0]]
 	A._run(ctx1, 0.61)
 	t.eq(ctx1.calls.size(), 1, "全成功第一拍调用成功")
 	var rt1 := A._rt_of(ctx1, row1["uids"][1])
@@ -45,9 +45,9 @@ static func _relay(t: TestCase) -> void:
 	var row2 := A._row([A._callee([A._stamina(20.0)], 5.0), _driver([], 0.6)])
 	var ctx2 := A._ctx(row2["board"])
 	var owner2: CombatantRuntime = ctx2.sides[0]
-	owner2.gear_cards = _cards()
-	owner2.gear_cards["relay"] = 1
-	owner2.gear_drives[row2["uids"][1]] = [row2["uids"][0]]
+	MechanistBattle.of(owner2).cards = _cards()
+	MechanistBattle.of(owner2).cards["relay"] = 1
+	MechanistBattle.of(owner2).drives[row2["uids"][1]] = [row2["uids"][0]]
 	A._put(ctx2, BattleStats.RES_STAMINA, 5.0)
 	A._run(ctx2, 0.61)
 	t.eq(ctx2.calls.size(), 1, "失败第一拍也尝试调用")
@@ -57,9 +57,9 @@ static func _relay(t: TestCase) -> void:
 	var row3 := A._row([A._callee([A._stamina(10.0)], 5.0), _driver([], 0.6)])
 	var ctx3 := A._ctx(row3["board"])
 	var owner3: CombatantRuntime = ctx3.sides[0]
-	owner3.gear_cards = _cards()
-	owner3.gear_cards["relay"] = 1
-	owner3.gear_drives[row3["uids"][1]] = [row3["uids"][0]]
+	MechanistBattle.of(owner3).cards = _cards()
+	MechanistBattle.of(owner3).cards["relay"] = 1
+	MechanistBattle.of(owner3).drives[row3["uids"][1]] = [row3["uids"][0]]
 	A._put(ctx3, BattleStats.RES_STAMINA, 15.0)
 	A._run(ctx3, 1.15)
 	t.eq(ctx3.calls.size(), 2, "成功后再失败：两拍都调用")
@@ -69,9 +69,9 @@ static func _relay(t: TestCase) -> void:
 	var row4 := A._row([A._callee([], 5.0), _driver([], 1.0)])
 	var ctx4 := A._ctx(row4["board"])
 	var owner4: CombatantRuntime = ctx4.sides[0]
-	owner4.gear_cards = _cards()
-	owner4.gear_cards["relay"] = 1
-	owner4.gear_drives[row4["uids"][1]] = [row4["uids"][0]]
+	MechanistBattle.of(owner4).cards = _cards()
+	MechanistBattle.of(owner4).cards["relay"] = 1
+	MechanistBattle.of(owner4).drives[row4["uids"][1]] = [row4["uids"][0]]
 	A._run(ctx4, 2.0)
 	t.eq(ctx4.calls.size(), 2, "连续两次完整轮")
 	var rt4 := A._rt_of(ctx4, row4["uids"][1])
@@ -83,11 +83,11 @@ static func _charge_and_preload(t: TestCase) -> void:
 	var row := A._row([left, _driver([], 1.8)])
 	var ctx := _preloaded(row)
 	var owner: CombatantRuntime = ctx.sides[0]
-	owner.gear_cards = _cards()
-	owner.gear_cards["charge"] = 1
-	owner.gear_preload = true
-	owner.gear_period[row["uids"][1]] = 1.0
-	owner.gear_drives[row["uids"][1]] = [row["uids"][0]]
+	MechanistBattle.of(owner).cards = _cards()
+	MechanistBattle.of(owner).cards["charge"] = 1
+	MechanistBattle.of(owner).preload_first = true
+	MechanistBattle.of(owner).periods[row["uids"][1]] = 1.0
+	MechanistBattle.of(owner).drives[row["uids"][1]] = [row["uids"][0]]
 	A._run(ctx, 0.95)
 	t.eq(ctx.calls.size(), 1, "预紧首拍 1.8→0.9")
 	var foe: CombatantRuntime = ctx.sides[1]
@@ -97,10 +97,10 @@ static func _charge_and_preload(t: TestCase) -> void:
 	var row06 := A._row([left06, _driver([], 0.6)])
 	var ctx06 := A._ctx(row06["board"])
 	var owner06: CombatantRuntime = ctx06.sides[0]
-	owner06.gear_cards = _cards()
-	owner06.gear_cards["charge"] = 1
-	owner06.gear_cards["pressure"] = 1
-	owner06.gear_drives[row06["uids"][1]] = [row06["uids"][0]]
+	MechanistBattle.of(owner06).cards = _cards()
+	MechanistBattle.of(owner06).cards["charge"] = 1
+	MechanistBattle.of(owner06).cards["pressure"] = 1
+	MechanistBattle.of(owner06).drives[row06["uids"][1]] = [row06["uids"][0]]
 	A._run(ctx06, 0.61)
 	t.eq(ctx06.calls.size(), 1, "0.6s 轮次调用一次")
 	var foe06: CombatantRuntime = ctx06.sides[1]
@@ -110,10 +110,10 @@ static func _charge_and_preload(t: TestCase) -> void:
 	var row_sh := A._row([left_sh, _driver([], 0.6)])
 	var ctx_sh := A._ctx(row_sh["board"])
 	var owner_sh: CombatantRuntime = ctx_sh.sides[0]
-	owner_sh.gear_cards = _cards()
-	owner_sh.gear_cards["shift"] = 1
-	owner_sh.gear_cards["charge"] = 1
-	owner_sh.gear_drives[row_sh["uids"][1]] = [row_sh["uids"][0]]
+	MechanistBattle.of(owner_sh).cards = _cards()
+	MechanistBattle.of(owner_sh).cards["shift"] = 1
+	MechanistBattle.of(owner_sh).cards["charge"] = 1
+	MechanistBattle.of(owner_sh).drives[row_sh["uids"][1]] = [row_sh["uids"][0]]
 	A._run(ctx_sh, 1.21)
 	t.eq(ctx_sh.calls.size(), 1, "换挡第一拍跳过，第二拍调用")
 	var expected_sh: float = 1.6 * pow(2.0, (1.2 - 0.6) / 1.2)
@@ -123,18 +123,19 @@ static func _charge_and_preload(t: TestCase) -> void:
 	var rt := A._rt_of(ctx06, row06["uids"][1])
 	var rc_non := RuleContext.create(ctx06, owner06, rt)
 	rc_non.kind = RuleEngine.KIND_CHAIN
-	var cards_non := _cards()
-	cards_non["charge"] = 1
-	t.eq(roundi(RuleEngine._charge_multiplier(rc_non, cards_non, 0, 1) * 1000.0), 1000, "非主动来源按 1 倍")
+	var lone := MechanistBattle.new()
+	lone.cards = _cards()
+	lone.cards["charge"] = 1
+	t.eq(roundi(lone.charge_factor(rc_non, 0) * 1000.0), 1000, "非主动来源按 1 倍")
 
 	var left_rel := _dmg_callee([], 8.0)
 	var row_rel := A._row([left_rel, _driver([], 3.0)])
 	var ctx_rel := A._ctx(row_rel["board"])
 	var owner_rel: CombatantRuntime = ctx_rel.sides[0]
-	owner_rel.gear_cards = _cards()
-	owner_rel.gear_cards["relay"] = 1
-	owner_rel.gear_cards["charge"] = 1
-	owner_rel.gear_drives[row_rel["uids"][1]] = [row_rel["uids"][0]]
+	MechanistBattle.of(owner_rel).cards = _cards()
+	MechanistBattle.of(owner_rel).cards["relay"] = 1
+	MechanistBattle.of(owner_rel).cards["charge"] = 1
+	MechanistBattle.of(owner_rel).drives[row_rel["uids"][1]] = [row_rel["uids"][0]]
 	A._run(ctx_rel, 5.8)
 	t.eq(ctx_rel.calls.size(), 2, "接续后第二个有效轮也调用")
 	var foe_rel: CombatantRuntime = ctx_rel.sides[1]
@@ -149,9 +150,9 @@ static func _preloaded(row: Dictionary) -> BattleContext:
 	var inp := CompileInput.new()
 	inp.baseline = A._baseline()
 	var me := BattleCompiler.compile(row.board, inp)
-	me.gear_preload = true
-	me.gear_period[row.uids[1]] = 1.0
-	me.gear_drives[row.uids[1]] = [row.uids[0]]
+	MechanistBattle.of(me).preload_first = true
+	MechanistBattle.of(me).periods[row.uids[1]] = 1.0
+	MechanistBattle.of(me).drives[row.uids[1]] = [row.uids[0]]
 	var foe := BattleCompiler.compile(GridInventory.new(Vector2i.ONE, 0, false), inp)
 	# 只比较计划倍率，排除默认暴击加成。
 	me.item_of(row.uids[0]).stats.ensure(BattleStats.CRIT_CHANCE).base = 0

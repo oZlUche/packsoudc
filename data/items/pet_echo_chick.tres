@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_8sv6y"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_nycxe"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="3_2onnh"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="4_i2jom"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="5_krwk4"]
+[ext_resource type="Script" path="res://core/battle/effects/learn_hit.gd" id="6_utdft"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="7_5my1u"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="8_5mqju"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="9_v5vma"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="10_bifyu"]
+[ext_resource type="Script" path="res://core/battle/effects/echo_peck.gd" id="11_nl4un"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="12_5cqx1"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="13_e667j"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="14_3edp6"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="15_fai0m"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="16_ns77x"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="17_vnv0b"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="18_4vg1i"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="19_2loxi"]
+
+[sub_resource type="Resource" id="Resource_xk6fk"]
+script = ExtResource("3_2onnh")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_gjro5"]
+script = ExtResource("6_utdft")
+
+[sub_resource type="Resource" id="Resource_ybct8"]
+script = ExtResource("7_5my1u")
+from_giver = true
+
+[sub_resource type="Resource" id="Resource_w1a4b"]
+script = ExtResource("2_nycxe")
+trigger = SubResource("Resource_ybct8")
+cadence = SubResource("Resource_xk6fk")
+effects = Array[ExtResource("5_krwk4")]([SubResource("Resource_gjro5")])
+
+[sub_resource type="Resource" id="Resource_u7i03"]
+script = ExtResource("8_5mqju")
+receive_cells = Array[Vector2i]([Vector2i(1, 0)])
+receive_filter = Array[StringName]([&"pet"])
+receive_rules = Array[ExtResource("2_nycxe")]([SubResource("Resource_w1a4b")])
+
+[sub_resource type="Resource" id="Resource_yw73f"]
+script = ExtResource("10_bifyu")
+
+[sub_resource type="Resource" id="Resource_wngea"]
+script = ExtResource("11_nl4un")
+
+[sub_resource type="Resource" id="Resource_txwng"]
+script = ExtResource("12_5cqx1")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_vrkle"]
+script = ExtResource("2_nycxe")
+trigger = SubResource("Resource_txwng")
+cadence = SubResource("Resource_yw73f")
+effects = Array[ExtResource("5_krwk4")]([SubResource("Resource_wngea")])
+
+[sub_resource type="Resource" id="Resource_ki7sm"]
+script = ExtResource("13_e667j")
+base_stats = {
+"damage": 2
+}
+rules = Array[ExtResource("2_nycxe")]([SubResource("Resource_vrkle")])
+
+[sub_resource type="Resource" id="Resource_qb0n0"]
+script = ExtResource("18_4vg1i")
+
+[resource]
+script = ExtResource("17_vnv0b")
+id = &"pet_echo_chick"
+display_name = "小学舌鸫"
+display_names = {
+"en": "Mimic Chick"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_qb0n0")
+rarity = 1
+tags = Array[StringName]([&"no_random_source", &"pet"])
+material = "flesh"
+combat = SubResource("Resource_ki7sm")
+adjacency = SubResource("Resource_u7i03")

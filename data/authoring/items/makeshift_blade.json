@@ -1,0 +1,20 @@
+{
+  "id": "makeshift_blade",
+  "display_name": "拼装短刃",
+  "display_names": {
+    "en": "Makeshift Blade"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ]
+}

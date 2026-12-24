@@ -48,15 +48,14 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.eq(r.character_id, id, "出征角色")
 	var lv := LevelModule.of(r)
 
-	var rules := preload("res://core/run/role_rules.gd")
-	t.check(rules.swap_pairs(r).is_empty(), "无牌不开放")
+	t.check(AstrologerChart.swap_pairs(r).is_empty(), "无牌不开放")
 	preload("res://tests/ui/test_roles_63.gd")._take(t, game, lv, &"card_astrologer_swap")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
 		return
 	r = f.run
 	var screen: Variant = game.base()
-	var pairs := rules.swap_pairs(r)
+	var pairs := AstrologerChart.swap_pairs(r)
 	t.check(not pairs.is_empty(), "自由地图存在配对")
 	if pairs.is_empty():
 		for n: MapNode in r.map.nodes.values():
@@ -67,19 +66,19 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var a := r.map.get_node(first)
 	var b := r.map.get_node(second)
 	var before := [a.type, b.type, a.content_seed, b.content_seed, a.danger, b.danger, r.travel.current_id]
-	var charges := rules.stars(r)
+	var charges := AstrologerChart.stars(r)
 	var contents := [a.content.duplicate(true), b.content.duplicate(true)]
 	var storage := NodeStorageModule.of(r)
 	if storage != null:
 		storage.nodes[second] = [123]
-		t.check(second not in rules.swap_pairs(r).get(first, []), "托管点不能交换")
+		t.check(second not in AstrologerChart.swap_pairs(r).get(first, []), "托管点不能交换")
 		storage.nodes.erase(second)
 	b.content["task"] = true
-	t.check(second not in rules.swap_pairs(r).get(first, []), "任务点不能交换")
+	t.check(second not in AstrologerChart.swap_pairs(r).get(first, []), "任务点不能交换")
 	b.content.erase("task")
-	t.check(not rules.swap_sites(r, first, second, func(): return false), "模拟保存失败")
+	t.check(not AstrologerChart.swap_sites(r, first, second, func(): return false), "模拟保存失败")
 	t.eq([a.type, b.type, a.content_seed, b.content_seed, a.danger, b.danger, r.travel.current_id], before, "内容和位置回滚")
-	t.eq(rules.stars(r), charges, "退回次数")
+	t.eq(AstrologerChart.stars(r), charges, "退回次数")
 	t.eq([a.content, b.content], contents, "失败后恢复双方完整内容")
 	screen.refresh()
 	if not _click(t, screen._role_box, "换命"):
@@ -88,25 +87,25 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 		return
 	if not _click(t, screen._confirm, "地点 %d　" % second):
 		return
-	t.eq(rules.stars(r), charges, "预览未扣")
+	t.eq(AstrologerChart.stars(r), charges, "预览未扣")
 	if not _click(t, screen._confirm, "确认交换"):
 		return
 	t.eq([a.type, b.type, a.content_seed, b.content_seed, a.danger, b.danger, r.travel.current_id], [before[1], before[0], before[3], before[2], before[4], before[5], before[6]], "交换身份不移动")
-	t.eq(rules.stars(r), charges - 1, "共享扣一次")
+	t.eq(AstrologerChart.stars(r), charges - 1, "共享扣一次")
 	var swapped := [b.content.duplicate(true), a.content.duplicate(true)]
 	for content: Dictionary in swapped:
 		content.erase("recharted")
 	t.eq(swapped, contents, "双方既有内容保持原样")
 	t.check(a.content.get("recharted", false) and not b.content.get("recharted", true), "赴约只认首点")
-	t.check(first not in rules.targets(r) and second not in rules.targets(r), "两端禁改星")
-	t.check(not rules.swap_sites(r, first, second, f.save), "不能重放")
+	t.check(first not in AstrologerChart.targets(r) and second not in AstrologerChart.targets(r), "两端禁改星")
+	t.check(not AstrologerChart.swap_sites(r, first, second, f.save), "不能重放")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "换后续玩")
 		return
 	r = f.run
 	t.eq(r.map.get_node(first).content_seed, before[3], "重载首点种子")
 	t.eq(r.map.get_node(second).type, before[0], "重载次点类型")
-	t.eq(rules.stars(r), charges - 1, "读档不补领")
+	t.eq(AstrologerChart.stars(r), charges - 1, "读档不补领")
 	Roles._extract(t, game, f)
 
 

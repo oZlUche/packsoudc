@@ -944,7 +944,7 @@ func _on_dealt(got: Array, gave: Array, _paid: int, _change: int) -> void:
 		names.append(Names.of((inst as ItemInstance).def))
 	var line := UiText.t("shop.dealt") % "、".join(names) if not names.is_empty() else UiText.t("shop.dealt_plain")
 	var hint := _first_sale_hint() if not gave.is_empty() else ""
-	say(line + ("　" + hint if hint != "" else ""))
+	say("　".join(([line, hint] + _session.notes).filter(func(s: String) -> bool: return s != "")))
 	_rebuild_belt()
 
 
@@ -1162,10 +1162,9 @@ func _show_stall() -> void:
 	buy.name = "BuyStall"
 	_stall_row.add_child(buy)
 	var info := "单价 %d · 放入前需 %d 格 · 重 %d" % [selected.price_each, goods.cell_count() * _stall_qty, ItemWeight.of(goods) * _stall_qty]
-	const Roles := preload("res://core/run/role_rules.gd")
-	if Roles.SALVAGE.has(goods.id):
+	if ScavengerRun.SALVAGE.has(goods.id):
 		var parts: Array[String] = []
-		for id in Roles.SALVAGE[goods.id]:
+		for id in ScavengerRun.SALVAGE[goods.id]:
 			var owned := 0
 			for it: ItemInstance in flow.run.board.items():
 				if it.def.id == id:

@@ -91,6 +91,7 @@ static func frame_prebattle_and_replay(t: TestCase, root: Window) -> void:
 	t.begin("157 / 铜面板三屏 · 战前对阵式与回放：叠层是铜面板（没有标题）、两排嵌槽属性签、两边名牌、棋盘套深色外框、中缝铜章；回放的时间轴刻度、拖动 = seek、跳转不出反馈、战报")
 	var c = NodeScreens._content()
 	var kit: LoadoutDef = NodeScreens._kit(c)
+	GameScreen._duel_min = Vector2.ZERO     # 铜面板记着见过的最大尺寸，别的套件开过更高的会带过来
 	Support.cleanup("s157")
 	var game = (load(GAME) as PackedScene).instantiate()
 	game.save_path = String(Support.paths("s157")["run"])

@@ -1,4 +1,4 @@
-## GAMBLER-04 赌徒的八张无信者牌（docs/plans/2026-12-15-gambler.md「仅无信者 · 八张独立牌」）：五张被动、三种手法。
+## GAMBLER-04 赌徒的八张无信者牌（docs/plans/2026-12-15-gambler.md「仅无信者 · 八张独立牌」）：五张被动、三种手法。谁都能选的六张在 [code]gambler_more.gd[/code]。
 ## 账记在 [GamblerTable] 的 `state["book"]`：`{"streak": 连着猜中几手, "won": 猜中几手, "lost": 猜错几手, "alt": 本图交替几次, "prev": 上一手}`。
 ## 从开局就记，选到牌时直接按已有的数算，只有【赌桌见识】的经验要在选下那一刻补发。
 ## 每一手押定时把当时的牌锁进去（`boost` / `alt` / `tricks`），之后选的牌不改桌上这一手。

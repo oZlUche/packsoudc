@@ -961,7 +961,7 @@ static func import_smith_recipe(data: Dictionary, ctx: Context, report: ImportRe
 			if not out.tags.has(&"material"):
 				report.error("output", "冶炼的产物得是素材：%s 不是" % def.output)
 		elif not out.is_bag and not SMITH_OUTPUT_TAGS.any(func(t: StringName) -> bool: return out.tags.has(t)):
-			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 包：%s 不是" % def.output)
+			report.error("output", "铁匠铺只打武器 / 防具 / 盾 / 插件 / 箭 / 包：%s 不是" % def.output)
 	if def.output_count < 1:     # MAP04-D
 		report.error("output_count", "一次至少出 1 件")
 	elif def.output_count > 1 and def.group != SmithRecipeDef.SMELT:
@@ -1026,7 +1026,7 @@ static func validate_smith_recipe_techs(ctx: Context, report: ImportReport) -> v
 
 
 ## 251：铁匠铺能打的产物得带其中一个标签
-const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket"]     # MAP03-D：零件（避雷针）也能打；MAP04-D：矿灯是饰物；GEAR-01：孢子香囊
+const SMITH_OUTPUT_TAGS: Array[StringName] = [&"weapon", &"armor", &"shield", &"component", &"trinket", &"ammo"]     # ARROW-01：箭也打
 
 
 ## 251：集市的规矩 —— 每级的表等长、格数至少 1、倍数为正。270：散货摊的权重不能是负数、至少一档为正，换货价不能是负数
@@ -2779,6 +2779,11 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(cat, "空的条件")
 			elif cond is HasItem and (cond as HasItem).item != &"" and not ctx.items.is_empty() and not ctx.items.has((cond as HasItem).item):
 				report.error(cat, "找不到道具 '%s'" % (cond as HasItem).item)
+			elif cond is CharacterIs:
+				if (cond as CharacterIs).character == &"" or (not ctx.characters.is_empty() and not ctx.characters.has((cond as CharacterIs).character)):
+					report.error(cat, "找不到角色 '%s'" % (cond as CharacterIs).character)
+				if not opt.hide_when_locked:
+					report.error(cat, "角色专属的选项要勾「条件不满足时隐藏」：换了人不该看见它")
 			elif cond is NodeTypeIs:
 				if (cond as NodeTypeIs).types.is_empty():
 					report.error(cat, "节点类型名单是空的：永远不满足")
