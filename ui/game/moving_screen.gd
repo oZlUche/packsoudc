@@ -108,7 +108,7 @@ func _paint_note() -> void:
 	for id: String in _note_rows:
 		var l := _note_rows[id] as Label
 		l.text = ("✓ " if done.has(id) else "· ") + HouseNotes.text(id)
-		l.add_theme_color_override(&"font_color", DONE if done.has(id) else UiTheme.INK)
+		UiTheme.fixed_color(l, DONE if done.has(id) else UiTheme.INK)
 
 
 func _refresh() -> void:
