@@ -186,7 +186,7 @@ func item_fired(_ctx: BattleContext, _fired_side: int, _uid: int, _weapon: bool)
 	pass
 
 
-## WOOD-BOSS-03：有一方多打了一下，但不发出手事件（百器、星轨的接力）
+## WOOD-BOSS-03：有一方多打了一下，但不发出手事件（百器）
 func extra_strike(_ctx: BattleContext, _fired_side: int) -> void:
 	pass
 
