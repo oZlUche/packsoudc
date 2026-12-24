@@ -129,14 +129,12 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 			t.eq(RunResult.estimate(recovered).carried.size(), 2, "整摞带回拆成两件")
 		recovered.dispose()
 	var pick := LevelPickPanel.new(lv)
-	t.check(pick._pages.visible, "普通牌与专属牌分栏")
-	pick._select_page(pick._pages.get_child_count() - 1)
-	t.check(pick._cards.get_child_count() <= 4, "每页不超四张")
+	t.eq(pick._cards.get_child_count(), lv.rules().choices, "专属牌和普通牌一起只摆三张，不分页")
 	var last := lv.offer().back() as StringName
 	var slot := lv.offer().size() - 1
 	var old_count := lv.count_of(last)
 	pick.choose(slot)
-	t.eq(lv.count_of(last), old_count + 1, "翻页后选牌")
+	t.eq(lv.count_of(last), old_count + 1, "选牌")
 	pick.free()
 	while lv.pending() > 0 and not lv.offer().is_empty():
 		if lv.pick(0) == &"":

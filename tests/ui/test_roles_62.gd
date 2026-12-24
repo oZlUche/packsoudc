@@ -57,7 +57,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	var card := &"card_marcus_march" if id == &"marcus" else &"card_brutus_swing"
 	var other := &"card_brutus_swing" if id == &"marcus" else &"card_marcus_march"
 	lv.gain(lv.rules().cost_at(1) + 10, &"test")
-	var slot := lv.offer().find(card)
+	var slot := S.offer_slot(lv, card)
 	t.check(not lv.eligible(other), "角色隔离")
 	t.check(slot >= 0, "升级出现对应牌")
 	if slot < 0:
@@ -66,7 +66,6 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	_check(t, r, axe.uid, initial, false)
 	var panel := LevelPickPanel.new(lv)
 	game.add_child(panel)
-	panel._select_page(1)
 	panel.choose(slot)
 	panel.free()
 	t.eq(lv.count_of(card), 1, "正式领取")

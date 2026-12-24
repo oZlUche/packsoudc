@@ -382,9 +382,9 @@ func _altar_taken() -> bool:
 	return altar != null and altar.aided_by_other(FOLDER)
 
 
-## 眼下这批里的普通牌（不含角色专属）
+## 眼下这批牌（角色专属牌也是抽出来的，一样能夹、能存）
 static func plain_of(level: LevelModule) -> Array[String]:
-	return level.offer_ids.filter(func(c: String) -> bool: return not level.rules().card(StringName(c)).has("character"))
+	return level.offer_ids
 
 
 ## 能不能夹这一张：第一次重选前随便挑；之后只有金档能换成眼前的另一张
@@ -426,7 +426,7 @@ func after_reroll(level: LevelModule, held: String, old_at: int) -> void:
 		ids[old_at] = held
 
 
-## 可以被顶掉的一格（没有 = -1）：不动唯一的神牌、不动唯一的保底牌（放进来的那张自己就能补上保底的不算）
+## 可以被顶掉的一格（没有 = -1）：不动唯一的神牌、唯一的专属牌、唯一的保底牌（放进来的那张自己就能补上保底的不算）
 static func spare_slot(level: LevelModule, held: String) -> int:
 	var r := level.rules()
 	var plain := plain_of(level)
@@ -437,7 +437,9 @@ static func spare_slot(level: LevelModule, held: String) -> int:
 		var god_ok := r.god_of(StringName(cid)) == &"" or others.any(func(c: String) -> bool: return r.god_of(StringName(c)) != &"")
 		var by := String(r.card(StringName(cid)).get("guaranteed_by", ""))
 		var by_ok := by == "" or level.count_of(StringName(by)) <= 0 or others.any(func(c: String) -> bool: return String(r.card(StringName(c)).get("guaranteed_by", "")) == by)
-		if god_ok and by_ok:
+		var mine := func(c: String) -> bool: return r.card(StringName(c)).has("character")
+		var mine_ok: bool = not mine.call(cid) or others.any(mine)     # 作者 12-24：角色专属牌也保底一张
+		if god_ok and by_ok and mine_ok:
 			return i
 	return -1
 

@@ -104,6 +104,12 @@ static func _walk(run: RunState) -> Array[String]:
 
 
 ## 十张专属牌里去掉拿过的（表序）
+## 摆出来的正好三张，都在能拿的里面，再问一次不变
+static func _three(run: RunState) -> bool:
+	var got := P07FaithlessRun.shown(run)
+	return got.size() == 3 and got == P07FaithlessRun.shown(run) and got.all(func(c: String) -> bool: return P07FaithlessRun.open_cards(run).has(c))
+
+
 static func _rest(taken: Array) -> Array[String]:
 	var out: Array[String] = []
 	for cid in P07AndreusTen.LIVE:
@@ -182,7 +188,7 @@ static func run_slots(t: TestCase) -> void:
 	t.check(not past.is_empty() and past.all(func(k): return k == F.K_NORMAL), "升到 6 级：先选完 2～6 级的普通牌（%s）" % [past])
 	var st := P07FaithlessRun.slot(run)
 	t.eq([String(st["kind"]), int(st["level"]), bool(st["open"])], [F.K_SLOT, 6, true], "6 级质变位开专属牌")
-	t.eq(P07FaithlessRun.shown(run), _rest([]), "十张专属牌都摆")
+	t.eq([P07FaithlessRun.open_cards(run), _three(run)], [_rest([]), true], "十张专属牌都摆，随机摆三张")
 	var general := lv.offer()
 	t.eq(general.size(), lv.rules().choices, "原通用回退照摆 %d 张" % lv.rules().choices)
 	var qd := lv.qual_done
@@ -195,22 +201,22 @@ static func run_slots(t: TestCase) -> void:
 	t.eq(P07FaithlessRun.take(run, "01S2"), F.X_NOT_SLOT, "同一位不能再拿第二张")
 	_to_level(lv, 12)
 	_walk(run)
-	t.eq(P07FaithlessRun.shown(run), _rest(["01P2"]), "12 级：拿走谈判后剩九张可选")
+	t.eq([P07FaithlessRun.open_cards(run), _three(run)], [_rest(["01P2"]), true], "12 级：拿走谈判后剩九张可选，随机摆三张")
 	var got := P07FaithlessRun.pick_generic(lv, 0)
 	t.check(got != &"" and not P07FaithlessRun.chosen(run).has("01S2"), "12 级选通用牌 %s" % got)
 	var rows := P07FaithlessRun.slots(run)
 	t.eq(rows.map(func(r): return [int(r["level"]), bool(r["card"])]), [[6, true], [12, false]], "本趟记录：6 级专属、12 级通用")
 	_to_level(lv, 18)
 	_walk(run)
-	t.eq(P07FaithlessRun.shown(run), _rest(["01P2"]), "通用位不补发：18 级照常给这九张")
+	t.eq([P07FaithlessRun.open_cards(run), _three(run)], [_rest(["01P2"]), true], "通用位不补发：18 级照常给这九张，随机摆三张")
 	t.eq(P07FaithlessRun.take(run, "01S2"), "", "18 级拿讨个价")
 	_to_level(lv, 24)
 	_walk(run)
-	t.eq(P07FaithlessRun.shown(run), _rest(["01P2", "01S2"]), "24 级：拿走讨个价后剩八张")
+	t.eq([P07FaithlessRun.open_cards(run), _three(run)], [_rest(["01P2", "01S2"]), true], "24 级：拿走讨个价后剩八张，随机摆三张")
 	t.eq(P07FaithlessRun.take(run, "01P1"), "", "24 级拿先手准备")
 	_to_level(lv, 30)
 	_walk(run)
-	t.eq(P07FaithlessRun.shown(run), _rest(["01P2", "01S2", "01P1"]), "30 级：拿走先手准备后剩七张")
+	t.eq([P07FaithlessRun.open_cards(run), _three(run)], [_rest(["01P2", "01S2", "01P1"]), true], "30 级：拿走先手准备后剩七张，随机摆三张")
 	t.eq(P07FaithlessRun.take(run, "01S4"), "", "30 级拿 01S4")
 	t.eq(P07FaithlessRun.chosen(run), ["01P2", "01S2", "01P1", "01S4"] as Array[String], "四张接进实局的牌按拿的先后都记下")
 	t.eq(P07FaithlessRun.slots(run).size(), 5, "五个质变位各记一笔（12 级那笔是通用牌）")
@@ -234,7 +240,7 @@ static func run_order_and_jump(t: TestCase) -> void:
 	_walk(run)
 	var st := P07FaithlessRun.slot(run)
 	t.eq([int(st["level"]), bool(st["open"])], [12, true], "再到 12 级那一位，照样开")
-	t.eq(P07FaithlessRun.shown(run), _rest(["01S2"]), "12 级：拿走讨个价后剩九张")
+	t.eq([P07FaithlessRun.open_cards(run), _three(run)], [_rest(["01S2"]), true], "12 级：拿走讨个价后剩九张，随机摆三张")
 	t.eq(P07FaithlessRun.take(run, "01P2"), "", "再拿谈判")
 	t.eq(P07FaithlessRun.chosen(run), ["01S2", "01P2"] as Array[String], "两张都在，先后照拿的顺序")
 	_walk(run)

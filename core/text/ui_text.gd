@@ -424,7 +424,7 @@ const TEXT := {
 	"astro.join_line": {"zh": "【%s】主属性 +20%%，首次生效再加 50%%", "en": "%s: main stat +20%%, first use +50%% more"},
 	"astro.join_sep": {"zh": "；", "en": "; "},
 	"astro.name_sep": {"zh": "、", "en": ", "},
-	"astro.god_row": {"zh": "%s：【%s】%s。", "en": "%s: %s. %s."},
+	"astro.god_row": {"zh": "%s：【%s】", "en": "%s: 【%s】"},
 	"astro.god_sep": {"zh": " ", "en": " "},
 	"astro.god_on": {"zh": "（已借到）", "en": " (active)"},
 	"astro.god_off": {"zh": "（已停用）", "en": " (turned off)"},
@@ -2238,7 +2238,7 @@ const TEXT := {
 	"card.desc_vitality": {"zh": "体力在各场战斗之间保留。战斗失利可能损失体力，体力耗尽就会战败。", "en": "Vitality carries over between battles. Losing a fight can cost Vitality. If it runs out, your run ends in defeat."},
 	# ui/game/level_up_panel.gd、ui/hud/widgets/level_widget.gd（372）
 	"level.title": {"zh": "升到 %d 级", "en": "Level %d"},
-	"level.title_opening": {"zh": "进入对局", "en": "Run start"},
+	"level.title_opening": {"zh": "选一张质变牌", "en": "Pick a Transformation"},
 	"level.pick_of": {"zh": "这一张是第 %d 级的", "en": "This pick is for level %d"},
 	"level.convert_pick": {"zh": "改信重选：还剩 %d 次", "en": "Conversion repick: %d left"},
 	"level.left": {"zh": "还要选 %d 次", "en": "%d more to pick"},
