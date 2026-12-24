@@ -1025,6 +1025,8 @@ func coach_rect(id: StringName) -> Rect2:
 	match id:
 		&"cards":
 			return _cards.get_global_rect()
+		&"pages":     # FIRST-HOUR-01
+			return _pages.get_global_rect() if _pages.visible else Rect2()
 		&"reroll":
 			return _reroll.get_global_rect() if _reroll.visible else Rect2()
 		&"remove":
@@ -1035,6 +1037,8 @@ func coach_rect(id: StringName) -> Rect2:
 ## 434：键没摆出来（没次数）的讲解步骤不讲
 func coach_shown(id: StringName) -> bool:
 	match id:
+		&"pages":
+			return _pages.visible
 		&"reroll":
 			return _reroll.visible
 		&"remove":

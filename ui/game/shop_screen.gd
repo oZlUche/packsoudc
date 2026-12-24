@@ -683,9 +683,7 @@ func grab() -> bool:
 
 
 func leave() -> void:
-	if _visit_hint_up and _lantern != null:
-		_visit_hint_up = false
-		notice_layer().dismiss(_visit_hint())
+	_drop_visit_hint()
 	if _drag != null and _drag.is_dragging():
 		_drag.cancel()     # PAWN-01：手上那件先回原处，押台才对得上账
 	_flush_pawn()
@@ -1048,7 +1046,15 @@ func _mark(view: ContainerView) -> Control:
 	return m
 
 
+## FIRST-HOUR-01：离店就收 —— 按 Esc 走的没点过鼠标，原来这句会一路跟到地图、战斗和结算
+func _drop_visit_hint() -> void:
+	if _visit_hint_up:
+		_visit_hint_up = false
+		notice_layer().dismiss(_visit_hint())
+
+
 func _exit_tree() -> void:
+	_drop_visit_hint()
 	if _pawn != null and _pawn.board.changed.is_connected(_queue_pawn):
 		_pawn.board.changed.disconnect(_queue_pawn)
 	if _ground_marks != null and is_instance_valid(_ground_marks):

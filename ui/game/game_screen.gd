@@ -95,9 +95,10 @@ func say_once(flag: StringName, text: String, help_page: String = "") -> void:
 	paper.z_index = 25
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(paper)
-	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)     # FIRST-HOUR-01：原来挂在上边，压住各页的标题和第一排卡片
 	paper.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	paper.offset_top = 82
+	paper.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	paper.offset_bottom = -20
 	var col := UiTheme.vbox(4)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	paper.add_child(col)

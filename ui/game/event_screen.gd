@@ -256,6 +256,10 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.size = tr_.size
 	col.custom_minimum_size = tr_.size
 	page.add_child(col)
+	var heading := intro_heading()
+	if heading.contains(title):     # FIRST-HOUR-01：章节名里已经有这个名字（「序章二：岔路」），不上下写两遍，正文也多出一行
+		title = heading
+		heading = ""
 	var head := _frame_title(title)
 	_fit_title(head, tr_.size.x)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
@@ -263,7 +267,6 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	var under := Control.new()     # 花饰线在图里：正文从 title_h + 22 起
 	under.custom_minimum_size.y = 22.0 - 14.0
 	col.add_child(under)
-	var heading := intro_heading()
 	if heading != "":
 		col.add_child(_heading_label(heading, tr_.size.x))
 	var scroll := UiTheme.vscroll()

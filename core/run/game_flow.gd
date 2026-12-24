@@ -1857,7 +1857,7 @@ func puzzles_listed() -> bool:
 #region 营地大集（FAIR-01）
 ## 大集开着没有。试玩切片没有
 func fair_open() -> bool:
-	return profile != SliceProfile.SLICE and items != null and CampFair.is_open(meta)
+	return profile != SliceProfile.SLICE and items != null and CampFair.is_open(meta) and Pace.open(meta, "camp_fair")
 
 
 ## 在大集上做一件事（[CampFair] 的一个方法，返回空串 = 成了），当场存盘；存不上整份退回去
@@ -3847,8 +3847,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
 		RunState.GUEST_INPUT: Commissions.here(meta.commissions) if meta != null else [],     # EVENT-MORE-02：在营地的几方
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
-	if not PuzzleSpot._fixed_map(chapter) and not Pace.closed(meta).is_empty():
-		inputs[Pace.INPUT] = Pace.closed(meta)     # PACE-01：固定地图照画的来
+	if (not PuzzleSpot._fixed_map(chapter) or tutorial_chapters().has(chapter)) and not Pace.closed(meta).is_empty():
+		inputs[Pace.INPUT] = Pace.closed(meta)     # PACE-01：固定地图照画的来（FIRST-HOUR-01：序章的商店也不摆押台）
 	if meta != null and not meta.sides.is_empty():
 		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的、帮过谁
 	if chapter.lantern_rule != null:
