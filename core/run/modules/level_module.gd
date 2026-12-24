@@ -436,7 +436,6 @@ const GearRole := preload("res://core/run/role_rules.gd")
 
 
 const Buckle := preload("res://core/inventory/gear_buckle.gd")
-const GamblerCards := preload("res://core/run/roles/gambler_cards.gd")
 
 
 const Evolution := preload("res://core/inventory/gear_evolution.gd")
@@ -541,7 +540,6 @@ func pick(i: int, direction := -1) -> StringName:
 	offer_ids.clear()
 	offer_qual = false
 	_apply_now(cid)
-	MerchantRoute.on_picked(_run)     # MERCHANT-02：脚下没动过的单子照新牌重开、补第二单
 	picked.emit(cid)
 	level_changed.emit()
 	return cid
@@ -693,8 +691,8 @@ func eligible(card_id: StringName) -> bool:
 			return false
 		if (r.is_qual(card_id) or row.has("after")) and god() != &"":
 			return false
-		if StringName(row.character) == MerchantRoute.CHARACTER and not MerchantCards.useful(_run, card_id):
-			return false     # MERCHANT-02：单子开完了，跑单的牌不再出
+		if not RoleRun.of(_run).card_useful(_run, card_id):
+			return false     # 478
 	if row.is_empty() or removed.has(String(card_id)) or bool(row.get("hidden", false)):
 		return false     # hidden：不进牌池（初种的后几阶、继续培育 / 采摘）
 	if _run != null and not _run.buff_defs.is_empty() and not _run.buff_defs.has(card_id):
@@ -879,7 +877,7 @@ func _apply_now(cid: StringName) -> void:
 		god_state["miracle_last"] = Miracle.apply(_run)     # 388 日神【奇迹】
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
-	GamblerCards.on_pick(_run, cid)
+	RoleRun.of(_run).card_taken(_run, cid)     # 478
 	if cid == &"card_collector_pass":
 		preload("res://core/run/roles/collector_curation.gd").grant_pass(_run)     # COLLECTOR-07：借来的通行证落地
 	if god() == &"nature":
@@ -938,8 +936,6 @@ func card_text(card_id: StringName) -> String:
 				return role_text + " " + now
 		if String(card_id).begins_with("card_gardener_"):
 			return role_text + GardenModule.now_line(_run, card_id)     # GARDENER-02
-		if _run != null and _run.character_id == &"gambler":
-			return role_text + GamblerCards.now_line(_run, card_id)
 		if String(card_id).begins_with("card_collector_"):
 			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
 			if extra != "":
@@ -948,11 +944,7 @@ func card_text(card_id: StringName) -> String:
 			var now := GardenerCards.now_text(_run, card_id)     # GARDENER-03
 			if now != "":
 				return role_text + " " + now
-		if String(card_id).begins_with("card_merchant_"):
-			var now := MerchantCards.now_text(_run, card_id)     # MERCHANT-02
-			if now != "":
-				return role_text + " " + now
-		return role_text
+		return role_text + RoleRun.of(_run).card_note(_run, card_id)     # 478
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
 	var r := rules()
