@@ -1,9 +1,10 @@
-## MAP07-D：首领会碰到背包的哪一块，直接画在棋盘上 —— 司锚人砸的那一列、涨潮夫人的水。战前和回放用同一份画法
+## 首领会碰到背包的哪一块，直接画在棋盘上 —— 司锚人砸的那一列、涨潮夫人的水、编目的人登记的先后。战前和回放用同一份画法
 class_name FoeZone
 extends RefCounted
 
 const ANCHOR := Color("c98a3a")
 const WATER := Color(0.20, 0.52, 0.72, 0.42)
+const INK := Color("5a3a78")
 const FOAM := Color(0.75, 0.92, 0.98, 0.85)
 
 
@@ -21,6 +22,25 @@ static func draw_plan(view: InventoryView, trick: StringName, low: int) -> void:
 		&"tide_rise":     # 先淹的画得深
 			for i in TideRise.ROWS:
 				draw_water(view, view.inventory, i + 1, i + 1, view.cell_px, 1.0 - 0.28 * i)
+		BagCatalog.ID:     # 第几个被登记，写在每件的右下角
+			var listed := BagCatalog.order(view.inventory)
+			for i in listed.size():
+				draw_listed(view, view.inventory, listed[i][1], i + 1, view.cell_px)
+
+
+## 编目的人：[param uids] 是第 [param round_] 个被登记的
+static func draw_listed(on: CanvasItem, board: GridInventory, uids: Array, round_: int, cell: float) -> void:
+	for uid: int in uids:
+		var item := board.get_item(uid)
+		if item == null:
+			continue
+		var last := Vector2i(-1, -1)
+		for c in item.cells():
+			var at := Vector2(item.origin + c) * cell
+			on.draw_rect(Rect2(at, Vector2(cell, cell)), Color(INK, 0.34 - 0.08 * round_))
+			if c.y > last.y or (c.y == last.y and c.x > last.x):
+				last = c
+		ItemPainter.draw_badge(on, str(round_), Rect2(Vector2(item.origin + last) * cell, Vector2(cell, cell)))
 
 
 ## 从最下面数第 [param from]～[param to] 行的水面；只画在能放东西的格上

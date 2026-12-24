@@ -33,6 +33,7 @@ const ALL := {
 	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
 	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
 	&"valley_echo": "res://core/battle/tricks/valley_echo.gd",     # RIDGE-BOSS-03
+	&"bag_catalog": "res://core/battle/tricks/bag_catalog.gd",     # RUINS-BOSS-03
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"

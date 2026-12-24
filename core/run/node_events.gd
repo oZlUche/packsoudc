@@ -1178,6 +1178,8 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 	fight_node = node     # P07-L1-08：开战钩子要知道这一场是哪个点的
 	if enemy.snatcher:     # RIDGE-BOSS-02：开战那一刻定下抓哪件
 		me.snatch_plan = hooks.snatch_plan()
+	if enemy.trick == BagCatalog.ID:
+		me.catalog_plan = hooks.catalog_plan()     # RUINS-BOSS-03
 	if enemy.snares:     # MAP06-D：枝条缠哪把，和战前标的同一个函数
 		me.snare_target = hooks.snare_target(me)
 	hooks.before_battle(me, enemy, type)

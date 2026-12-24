@@ -27,7 +27,7 @@ static func stage(run: RunState, node: MapNode) -> int:
 	var chapter_id: StringName = run.chapter.id
 	var enemy: String = run.sign_enemy
 	if chapter_id == &"free_mode":
-		if enemy != "core_guardian" and enemy != "grand_magus":
+		if enemy != "core_guardian" and enemy != "grand_magus" and enemy != "archivist":
 			return 0
 	elif chapter_id == &"clockwork_hourglass":
 		if enemy != "great_clock" and enemy != "pendulum_foreman":
@@ -99,6 +99,8 @@ static func _clue(key: String, pick := 0) -> Dictionary:
 			if posmod(pick, 2) == 1:
 				return {"zh": "有人在山那边喊，喊的是你刚才说过的话。", "en": "Someone is calling beyond the ridge, and the words are the ones you just said."}
 			return {"zh": "你咳了一声。对面也咳了一声，比你久一点。", "en": "You cough. Across the way something coughs too, a little longer than you did."}
+		"archivist":     # RUINS-BOSS-03
+			return {"zh": "架子上的书都立着。有一格空着，写着你的名字。", "en": "Every book on the shelf stands upright. One slot is empty, and your name is written on it."}
 		"core_guardian":
 			return {"zh": "新铆钉", "en": "Fresh rivets"}
 		"grand_magus":
@@ -273,11 +275,18 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 				"zh": "雷殿之主：每 %d 秒劈停你最高的金属物品 %d 秒" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
 				"en": "Thunder Sovereign: every %ds lightning halts your highest metal item for %ds" % [StatMath.to_int(ThunderFall.EVERY), StatMath.to_int(ThunderFall.HOLD)],
 			}
+		"archivist":
+			if spec.trick != BagCatalog.ID:
+				return {}
+			return {
+				"zh": "编目的人：每 %d 秒登记你背包里件数最多的一类，那一类效果 −%d%%；%d 次以后他伤害 +%d%%" % [StatMath.to_int(BagCatalog.EVERY), BagCatalog.CUT, BagCatalog.ROUNDS, BagCatalog.RAGE],
+				"en": "The Archivist: every %ds he enters your most numerous kind of item (effects −%d%%); after %d entries he deals +%d%% damage" % [StatMath.to_int(BagCatalog.EVERY), BagCatalog.CUT, BagCatalog.ROUNDS, BagCatalog.RAGE],
+			}
 		"echo_herald":
 			if spec.trick != &"valley_echo":
 				return {}
 			return {
-				"zh": "喊山的人：你的武器打中他，%d 秒后还你 %d%%；那时另一把同名的武器正好出手就弹回去" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
+				"zh": "喊山的人：你的武器命中他，%d 秒后还你 %d%%；那时另一把同名的武器正好出手就弹回去" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
 				"en": "Mountain Caller: your weapon hits echo back after %ds for %d%%; strike with another weapon of the same name right then to bounce it" % [StatMath.to_int(ValleyEcho.WAIT), ValleyEcho.SHARE],
 			}
 		"storm_matriarch":

@@ -45,6 +45,8 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			foe.trick_names.clear()
 			for uid in foe.trick_uids:
 				foe.trick_names.append(Names.of_item(board.get_item(uid)))
+		BagCatalog.ID:     # RUINS-BOSS-03
+			BagCatalog.mark(foe, run.battle_board())
 		&"tide_rise":
 			var wet := TideRise.reach(run.battle_board(), run.compile_player(true))
 			var order: Array = wet.keys()

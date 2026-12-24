@@ -74,6 +74,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["snatcher"] = true
 	if not spec.snatch_plan.is_empty():
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
+	if not spec.catalog_plan.is_empty():     # RUINS-BOSS-03
+		out["catalog_plan"] = spec.catalog_plan.duplicate(true)
 	if spec.role != null:
 		out.merge(spec.role.data())     # 478
 	if spec.elk_antler >= 0:
@@ -137,6 +139,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		spec.trick_rows.append(int(u))
 	spec.snatcher = bool(d.get("snatcher", false))
 	spec.snatch_plan = (d.get("snatch_plan", {}) as Dictionary).duplicate(true)
+	for one: Dictionary in d.get("catalog_plan", []):
+		spec.catalog_plan.append(one.duplicate(true))
 	spec.beat = bool(d.get("beat", false))
 	spec.ore_cart = int(d.get("ore_cart", 0))
 	for u in d.get("clock_vent_valves", []):

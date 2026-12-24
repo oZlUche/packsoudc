@@ -104,6 +104,9 @@ var slowed: Dictionary = {}
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
+## RUINS-BOSS-03：被登记的道具 uid → 效果少百分之几（[method dull]）；登记之后给别人的加成少多少
+var dulled: Dictionary = {}
+var catalog_plan: Array[Dictionary] = []
 var away_uid := 0
 var away_until := 0
 ## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
@@ -235,6 +238,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.snatcher:
 		rt.snatcher = FeatherSnatch.new()
 	rt.snatch_plan = spec.snatch_plan
+	rt.catalog_plan = spec.catalog_plan
 	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
@@ -631,6 +635,11 @@ func links_of(uid: int) -> Array[int]:
 ## 132：某件物品的标签（没有 = 空）
 func tags_of(uid: int) -> Array[StringName]:
 	return item_tags.get(uid, [] as Array[StringName])
+
+
+## RUINS-BOSS-03：[param uid] 给出的 [param value]（定点）登记过就少几成
+func dull(uid: int, value: int) -> int:
+	return StatMath.mul(value, StatMath.from_percent(100 - int(dulled[uid]))) if dulled.has(uid) else value
 
 
 ## 某件物品是哪种道具（不认得 = 空）

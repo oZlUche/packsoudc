@@ -100,6 +100,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/nest_robber.json: long_hook", "res://data/authoring/enemies/moss_armor.json: stone_fist", "res://data/authoring/enemies/stowaway.json: short_knife",     # ELITE-04
 		"res://data/authoring/enemies/storm_matriarch.json: matriarch_talon",
 		"res://data/authoring/enemies/echo_herald.json: herald_horn", "res://data/authoring/enemies/echo_herald.json: answering_horn",     # RIDGE-BOSS-03
+		"res://data/authoring/enemies/archivist.json: ledger_ruler", "res://data/authoring/enemies/archivist.json: index_book",     # RUINS-BOSS-03
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
@@ -175,7 +176,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["ship_anchor", "tide_whip"])
 	out.append_array(["long_hook", "stone_fist", "short_knife"])     # ELITE-04
 	# 司拍、拉车人、母鹫身上的
-	out.append_array(["beat_hammer", "short_pick", "matriarch_talon", "herald_horn", "answering_horn"])
+	out.append_array(["beat_hammer", "short_pick", "matriarch_talon", "herald_horn", "answering_horn", "ledger_ruler", "index_book"])
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])

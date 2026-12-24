@@ -1,0 +1,51 @@
+{
+  "id": "ledger_ruler",
+  "display_name": "硬木尺",
+  "display_names": {
+    "en": "Ruler"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 2,
+  "tags": [
+    "weapon",
+    "melee",
+    "one_hand",
+    "imperial",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "base_stats": {
+      "damage": 30
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage"
+          }
+        ]
+      }
+    ]
+  }
+}

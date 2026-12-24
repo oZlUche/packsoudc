@@ -875,6 +875,9 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
+				if e.payload.has("listed") and e.side >= 0 and e.side < _overlays.size():     # RUINS-BOSS-03
+					_overlays[e.side].listed[e.get_int(&"round")] = e.payload["listed"]
+					_overlays[e.side].queue_redraw()
 				if e.payload.has("phase") and e.payload.has("weapon") and not _suppress_popups and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].flash(e.get_int(&"weapon"), StatMath.to_float(e.time), ECHO_FLASH)     # RIDGE-BOSS-03：回声用的是哪件
 				for uid in e.payload.get("stopped", []):

@@ -26,6 +26,8 @@ var _flash_sec: Dictionary = {}
 var flashes: int = 0
 ## 175：轮读的法杖 uid → 下一下读第几颗（1 起），格子左上角标罗马数字（第一下出手之前不标）
 var steps: Dictionary = {}
+## RUINS-BOSS-03：登记过的几件，第几次 → [uid…]
+var listed: Dictionary = {}
 ## MAP07-D：背包最下面被淹了几行（[TideRise]）
 var water: int = 0:
 	set(v):
@@ -48,6 +50,7 @@ func reset(initial: Dictionary) -> void:
 	_flash.clear()
 	steps.clear()
 	water = 0
+	listed.clear()
 	for uid in initial:
 		var ready_ := float(initial[uid])
 		cycles[int(uid)] = [0.0, ready_, ready_]
@@ -133,6 +136,8 @@ func _draw() -> void:
 	if view == null or view.inventory == null:
 		return
 	var cell := InventoryView.CELL
+	for i: int in listed:
+		FoeZone.draw_listed(self, view.inventory, listed[i], i, cell)
 	if water > 0:
 		FoeZone.draw_water(self, view.inventory, 1, water, cell)
 	for uid in _flash:

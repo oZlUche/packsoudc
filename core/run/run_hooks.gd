@@ -60,6 +60,7 @@ const NAMES := {
 	&"snatch_aim": "RunState：雷羽母鹫第一次会抓走哪一件的名字（RIDGE-BOSS-02 战前敌情）",
 	&"snare_target": "RunState：合抱老树的枝条会缠哪把武器（MAP06-D 开战用）",
 	&"snatch_plan": "RunState：那件被抓走之后别的东西差多少（RIDGE-BOSS-02 开战用）",
+	&"catalog_plan": "RunState：几类东西被登记以后各少给多少加成（RUINS-BOSS-03 开战用）",
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"hunter_hear": "HunterSystem：这个点有响动，最近的猎手过来；返回有没有猎手（CHEST-01）",
@@ -297,6 +298,10 @@ func snare_target(me: CombatantSpec) -> int:
 
 func snatch_plan() -> Dictionary:
 	return _at(&"snatch_plan").call() as Dictionary if has(&"snatch_plan") else {}
+
+
+func catalog_plan() -> Array[Dictionary]:
+	return _at(&"catalog_plan").call() as Array[Dictionary] if has(&"catalog_plan") else [] as Array[Dictionary]
 
 
 func before_battle(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:

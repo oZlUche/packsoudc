@@ -1686,7 +1686,16 @@ const TEXT := {
 	"trick.roots": {"zh": "吸根：开战时，你背包里每有一格根须，它得 %d 点【护甲】。现在 %d 格，得 %d 点", "en": "Drinks roots: at battle start it gains %d Armor for every root cell in your bag. Now: %d cells, %d Armor"},     # MAP06-C
 	"trick.roots_hit": {"zh": "%d 格根须的水都被吸走了，【护甲】+%d", "en": "It drinks %d root cells dry: +%d Armor"},
 	"trick.echo": {"zh": "学舌：连着两下来自同一把武器时，后一下伤害减 %d%%。换着武器打就不减", "en": "Mimicry: when two hits in a row come from the same weapon, the second deals %d%% less. Alternate weapons to avoid it"},
-	"trick.valley": {"zh": "回声：你每件武器打中他，%d 秒后还你一下，伤害 %d%%。同一把连着打中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他，同一种武器每 %d 秒最多弹一下。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him, at most once every %d s for each kind of weapon. Below half health the wait is %d s"},     # RIDGE-BOSS-03
+	"trick.valley": {"zh": "回声：你每件武器命中他，%d 秒后还你一下，伤害 %d%%。同一把连着命中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他，同一种武器每 %d 秒最多弹一下。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him, at most once every %d s for each kind of weapon. Below half health the wait is %d s"},     # RIDGE-BOSS-03
+	"trick.catalog": {"zh": "编目：每 %d 秒把你背包里件数最多、还没登记的一类记进册子，那一类的伤害、格挡、庇护、治疗、回复和给别的东西的加成 −%d%%，直到打完。第 %d 次记完他合上册子，伤害 +%d%%。空白铭牌和它正上方那件不登记", "en": "Catalog: every %d s he enters your most numerous unlisted kind of item. Its damage, block, aegis, healing, regen and bonuses to other items: −%d%% for the fight. After entry %d he shuts the book: +%d%% damage. A Blank Tag and the item right above it are never entered"},
+	"trick.catalog_now": {"zh": "。先后：%s", "en": ". Order: %s"},
+	"trick.catalog_in": {"zh": "%s登记在册，效果 −%d%%", "en": "%s entered in the book: effects −%d%%"},
+	"trick.catalog_shut": {"zh": "册子合上了，伤害 +%d%%", "en": "The book is shut: +%d%% damage"},
+	"catalog.weapon": {"zh": "武器", "en": "Weapons"},
+	"catalog.guard": {"zh": "盾甲", "en": "Shields and armor"},
+	"catalog.trinket": {"zh": "饰物", "en": "Trinkets"},
+	"catalog.pet": {"zh": "宠物", "en": "Pets"},
+	"catalog.other": {"zh": "其余", "en": "Everything else"},
 	"trick.valley_back": {"zh": "回声用%s还了一下", "en": "The echo answers with %s"},
 	"trick.valley_met": {"zh": "%s的回声被抵掉，弹了回去", "en": "The echo of %s is met and bounces back"},
 	"trick.echo_hit": {"zh": "这一下它学过了，伤害减 %d%%", "en": "It has heard that one before: %d%% less damage"},
@@ -3543,8 +3552,10 @@ const TEXT := {
 	"aura.weapons": {"zh": "你的全部武器", "en": "All your weapons"},
 	"aura.arcane": {"zh": "你的法杖和带元素的武器", "en": "Your staves and elemental weapons"},
 	"aura.per_material": {"zh": "棋盘上每有一种不同的材质", "en": "For each different material on the Board"},
+	"aura.per_kind": {"zh": "武器、盾甲、饰物、宠物、其余，棋盘上每有一类", "en": "For each kind on the Board (weapon, guard, trinket, pet, other)"},
 	"aura.per_empty_side": {"zh": "上下左右每空一格", "en": "For each empty cell beside it"},
 	"aura.now_material": {"zh": "（现在 %d 种，%s）", "en": " (now %d: %s)"},
+	"aura.now_kind": {"zh": "（现在 %d 类，%s）", "en": " (now %d: %s)"},
 	"aura.now_empty_side": {"zh": "（现在 %d 格，%s）", "en": " (now %d: %s)"},
 	"fx.stagger_weapons": {"zh": "对手的全部武器停 %s 秒", "en": "all of the opponent's weapons stall for %ss"},
 	"log.stagger_weapons": {"zh": "%s的%s响了，%s的武器停了 %s 秒", "en": "%s: %s rings. %s: weapons stall for %ss"},

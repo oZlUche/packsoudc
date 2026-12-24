@@ -65,6 +65,11 @@ func item_stat(key: StringName, fallback: int = 0) -> int:
 	return value
 
 
+## RUINS-BOSS-03：这条规则给出的 [param value]（定点）按来源道具被压低几成；邻居挂过来的规则认给它的那件
+func dull(value: int) -> int:
+	return owner.dull(runtime.giver if runtime.giver != 0 else runtime.source_uid, value)
+
+
 ## 117：取随机数并记进内部日志（[method BattleContext.roll]）。战斗里的掷骰都走它
 func roll(purpose: String, lo: int, hi: int, need: int = -1) -> int:
 	return battle.roll(purpose, lo, hi, need)
