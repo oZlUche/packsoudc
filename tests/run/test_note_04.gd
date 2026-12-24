@@ -1,5 +1,5 @@
-## NOTE-04（docs/plans/2026-12-24-help-for-new-things.md 第三节）：五张委托（「急不得」拆成连着的两张）各从接下走到领取 —— 做不到也接得下；
-## 跨几局按不同的小型区域、不同的来头记，同一样不重复；读档不丢也不重记；没接的时候照常玩。「抬回来再说」等首领大件
+## NOTE-04（docs/plans/2026-12-24-help-for-new-things.md 第三节）：六张委托（「急不得」拆成连着的两张）各从接下走到领取 —— 做不到也接得下；
+## 跨几局按不同的小型区域、不同的来头记，同一样不重复；读档不丢也不重记；没接的时候照常玩。
 extends RefCounted
 
 const S := preload("res://tests/run/flow_support.gd")
@@ -11,10 +11,13 @@ const H := preload("res://tests/battle/test_weapon_habits.gd")
 const PLACES := &"cartographers_small_places"
 const BARREL := &"greylamp_slow_barrel"
 const ROAD := &"greylamp_brew_road"
+const HEAVY := &"legion_heavy_thing"
+const Trophy := preload("res://tests/run/test_trophy_01.gd")
+const Link := preload("res://tests/run/test_link_01.gd")
 const BELLS := &"society_two_bells"
 const MOTHS := &"growers_night_moths"
 const NAMED := &"hunters_named_elites"
-const ALL: Array[StringName] = [PLACES, BARREL, BELLS, MOTHS, NAMED]
+const ALL: Array[StringName] = [PLACES, BARREL, HEAVY, BELLS, MOTHS, NAMED]
 
 
 ## 只接着这五张；[param taken] 假 = 一张都没接
@@ -51,7 +54,7 @@ static func _reloaded(r: RunState) -> CommissionModule:
 
 
 static func run_defs(t: TestCase) -> void:
-	t.begin("NOTE-04 · 五张自动接上，什么都没解锁也接得下；中英文都有；60 金、5 点声望（「急不得」的 60 金在接着的那张）")
+	t.begin("NOTE-04 · 六张自动接上，什么都没解锁也接得下；中英文都有；60 金、5 点声望（「急不得」的 60 金在接着的那张）")
 	t.eq(Commissions.validate_all(Commissions.defs(), Commissions.factions()), [] as Array[String], "前置都对得上")
 	var f := _camp()
 	for id in ALL:
@@ -194,6 +197,41 @@ static func run_bells(t: TestCase) -> void:
 	_quit(f)
 	C1._claimed(t, f, BELLS, &"society", 60)
 	S.cleanup(C1.SLOT)
+
+
+## 打赢首领、带着这张委托，停在问搬不搬大件那一屏
+static func _won(t: TestCase) -> GameFlow:
+	var f := Trophy._won(t, Trophy._content())
+	f.meta.commissions.entries[String(HEAVY)] = {"state": CommissionBook.TAKEN, "stage": 0, "progress": 0, "keys": [], "times": 0, "pick": "", "seq": 0}
+	Commissions.active = f.meta.commissions
+	CommissionModule.of(f.run).track([{"id": String(HEAVY), "stage": 0}])
+	return f
+
+
+static func run_heavy(t: TestCase) -> void:
+	t.begin("NOTE-04 · 抬回来再说：搬着撤离算，先送回营再接着走也算；没搬走、搬着倒下不算")
+	for how: String in ["搬着撤离", "搬着倒下", "没搬", "先送回营"]:
+		var f := _won(t)
+		if how.begins_with("搬着"):
+			t.check(Trophy._pick_up(f) and f.haul_trophy(), "搬上")
+		else:
+			f.leave_trophy()
+		match how:
+			"搬着撤离":
+				f.run.force_extract()
+				f._flush()
+			"搬着倒下":
+				_quit(f)
+			"没搬":
+				t.check(f.link_home(), "回营")
+			"先送回营":
+				t.check((f.run.cart as HomeBed).toggle_big(), "放上")
+				t.eq(f.take_link(f.link_targets()[0]), "", "接着走")
+		var good := how in ["搬着撤离", "先送回营"]
+		t.eq(f.meta.commissions.state_of(HEAVY), CommissionBook.READY if good else CommissionBook.TAKEN, how)
+		if good:
+			C1._claimed(t, f, HEAVY, &"legion", 60)
+		S.cleanup(Link.PREFIX)
 
 
 static func run_none(t: TestCase) -> void:

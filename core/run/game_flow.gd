@@ -3289,6 +3289,8 @@ func _merge_commissions() -> void:
 		mod.on_faith_run()     # 396：万神院的引导委托「奉着神出征」（第九节：战败也算；一步没走的不算，和拜访一样）
 	if not mod.paused and result.is_extracted():
 		mod.on_extract(result.carried)     # NOTE-01：「带出几种」只看成功带出的
+		if not last_trophy.is_empty():
+			mod.on_trophy()     # NOTE-04
 		mod.on_testimony()     # ENVOY-01：取到的实物或拓印还在背包里
 	var lacking := mod.tracked.map(func(row: Dictionary) -> String: return String(row["id"])).filter(func(cid: String) -> bool: return mod.trip_lacking(StringName(cid)))
 	if not mod.paused:
@@ -5993,7 +5995,7 @@ func take_link(chapter: ChapterDef) -> String:
 	if bed.big != null:
 		first["trophy"] = String(bed.big.def.id)     # TROPHY-01：先送回营的大件
 	var notes := CommissionModule.of(run)
-	var rows := notes.split_leg(LinkedTrip.sent_items(first, items)) if notes != null else {"credit": [], "hold": []}
+	var rows := notes.split_leg(LinkedTrip.sent_items(first, items), bed.big != null) if notes != null else {"credit": [], "hold": []}
 	first["credit"] = rows["credit"]
 	var next := LinkedTrip.carry(run, _next_map(chapter), first, rows["hold"])
 	ItemInstance.reserve_uid_above(mark)     # 新图的道具别用上这一趟用过的编号

@@ -683,12 +683,15 @@ func on_home(carried: Array) -> Array:
 
 ## LINK-01：离开第一张图 —— 当场算数的和送回营的先并进局外；要整趟带回去的、「同一局」没凑够的留到最后。
 ## 一份委托前面的留着，后面的也留着（并的时候按步走）。返回 {"credit": [...], "hold": [...]}
-func split_leg(sent: Array) -> Dictionary:
+## [param big] = 首领的大件也送回去了（NOTE-04）
+func split_leg(sent: Array, big: bool = false) -> Dictionary:
 	var out := {"credit": [], "hold": []}
 	if paused:
 		return out
 	var from := rows.size()
 	on_home(sent)
+	if big:
+		on_trophy()
 	var held := {}
 	for i in rows.size():
 		var row := rows[i]
@@ -705,6 +708,11 @@ func split_leg(sent: Array) -> Dictionary:
 		else:
 			out["credit"].append(row.duplicate())
 	return out
+
+
+## NOTE-04：首领留下的大件带回营地了。撤离时由 [method GameFlow._merge_commissions] 调，先送回营的由 [method split_leg] 调
+func on_trophy() -> Array:
+	return [] if paused or _run == null else _once(&"trophy_home", "trophy")
 
 
 ## NOTE-01：成功撤离时带出的东西 —— 带着的「带出几种」各按自己的条件记：同一种只记一次（`per` = "item" 时按件记）。
