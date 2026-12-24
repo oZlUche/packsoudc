@@ -298,7 +298,8 @@ func _facilities() -> PanelContainer:
 		facs.sort()
 		for fac in facs:
 			rows.append([f, StringName(String(fac))])
-	if rows.is_empty():
+	var bait := GuildPerks.has(flow.meta, GuildPerks.HOUSE)
+	if rows.is_empty() and not bait:
 		return null
 	var p := _paper()
 	p.name = "Facilities"
@@ -324,7 +325,28 @@ func _facilities() -> PanelContainer:
 			var b := ScrollKey.make(UiText.t("commission.go_story"), func(): show_story(fid))
 			b.name = "Story_" + String(key)
 			row.add_child(b)
+	if bait:     # GUILD-02：猎饵屋没有自己的页，在这一行里买
+		var row := UiTheme.hbox(8)
+		row.name = "BaitHouse"
+		col.add_child(row)
+		row.add_child(emblem(GuildPerks.FACTION, 28))
+		var name_ := UiTheme.make_label(UiText.t("bait.house"), 16, INK)
+		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_)
+		var why := GuildPerks.buy_why(flow.meta, flow.items)
+		var b := ScrollKey.make(UiText.t("bait.buy") % GuildPerks.PRICE, func(): buy_bait())
+		b.name = "BuyBait"
+		b.disabled = why != ""
+		b.tooltip_text = why
+		row.add_child(b)
 	return p
+
+
+## 买一份猎饵；返回没买成的原因
+func buy_bait() -> String:
+	var why := flow.buy_bait()
+	_do(why == "")
+	return why
 
 
 ## 剧情卡露不露：接着的、办成过的、现在就能接的（要先选配方的那种）才露；还够不着的不露

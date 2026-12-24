@@ -10,7 +10,7 @@ extends Resource
 ## 条件种类 → 看局外的哪个数
 const KINDS: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_value", &"score", &"funds", &"codex_count",
 	&"codex_has", &"chapter_extractions", &"boss_kills", &"battles_won", &"unlock", &"keepsake",
-	&"core_kill", &"core_pair", &"core_maps", &"faces", &"feat"]
+	&"core_kill", &"core_pair", &"core_maps", &"faces", &"feat", &"statues"]
 ## 要写 target 的种类
 const TARGETED: Array[StringName] = [&"codex_has", &"chapter_extractions", &"unlock", &"keepsake", &"core_kill", &"feat"]
 ## 只看有没有、不看次数的种类（进度 0 / 1）
@@ -32,7 +32,8 @@ const DIRECT: Array[StringName] = [&"extractions", &"runs", &"deaths", &"best_va
 @export var order: int = 0
 ## 条件种类（见 KINDS）：撤离次数 / 局数 / 战败次数 / 单局最高价值 / 累计价值 / 攒的钱 / 图鉴点亮数 / 图鉴里有某件 /
 ## 某章撤离次数 / 击败核心次数 / 打赢场数 / 有某个解锁 / 有某件特殊道具 /
-## 打赢过某张主图的核心 / 同一张主图打赢过几名首领 / 打赢过几张主图的核心 / 几名角色撤离过 / 一局里做成的事的最高一次（[constant Feats.IDS]）
+## 打赢过某张主图的核心 / 同一张主图打赢过几名首领 / 打赢过几张主图的核心 / 几名角色撤离过 / 一局里做成的事的最高一次（[constant Feats.IDS]）/
+## 陈列室地台上现在摆着几座雕像
 @export var kind: StringName = &"extractions"
 ## 要达到的数（BINARY 种类不看）
 @export var amount: int = 1
@@ -74,6 +75,8 @@ func progress(meta: MetaState) -> int:
 			return meta.extracted_faces.size()
 		&"feat":
 			return int(meta.feats.get(String(target), 0))
+		&"statues":
+			return meta.gallery.statues.filter(MetaState.Gallery.placed).size()
 	return 0
 
 

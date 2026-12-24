@@ -50,7 +50,7 @@ static func finish(ctx: BattleContext, owner: CombatantRuntime, rc: RuleContext,
 				got = owner.resources.change(BattleStats.RES_STAMINA, _pct(paid, STAPLE_PCT), BattleEvent.REASON_REGEN) if paid > 0 else 0
 		"veg":
 			got = _pct(dealt, VEG_PCT)
-			DamageResolver._expand_resource(owner, BattleStats.RES_ARMOR, got, &"gardener_graft")
+			DamageResolver.expand_resource(owner, BattleStats.RES_ARMOR, got, &"gardener_graft")
 		"fruit":
 			var hp := owner.resources.current(BattleStats.RES_HP)
 			if dealt > 0:

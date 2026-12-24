@@ -1,0 +1,14 @@
+{
+  "id": "full_house",
+  "display_name": "满座",
+  "display_names": {
+    "en": "Full House"
+  },
+  "description": "陈列室的地台上同时摆着 {amount} 座雕像。",
+  "descriptions": {
+    "en": "Have {amount} statues standing on the showroom floor at once."
+  },
+  "order": 20,
+  "kind": "statues",
+  "amount": 10
+}
