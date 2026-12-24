@@ -112,6 +112,7 @@ static func _kind_row(inst: ItemInstance, board: GridInventory, fighters: Array[
 		row["note"] = UiText.t("affix.with") % Names.of_item(board.get_item(int(got["with"])))
 		if id == AffixKinds.ABREAST and not top_block(board, inst.uid):
 			row["note"] += UiText.t("affix.not_top")
+			row["hint"] = UiText.t("affix.not_top").trim_prefix("；").trim_prefix("; ")     # 词条栏里单写这一句
 	return row
 
 

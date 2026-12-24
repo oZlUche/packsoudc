@@ -1,9 +1,9 @@
-## SET-01：三套旧行头（设计稿 docs/plans/2026-12-24-old-outfits.md）。一套三件，凑齐了还要摆对才有额外的效果；
-## 同一套有两种图样，摆成哪种就是哪种的效果，两种都满足时取靠前的。
+## SET-01：三套旧行头（设计稿 docs/plans/2026-12-24-old-outfits.md）。一套三件，背包里凑齐就有额外的效果，
+## 怎么摆都行（作者 12-24）。
 ##
-## - 只看这三件的相对位置，别的东西不管；转了方向照认。不参战的、当展品摆着的不算
-## - 同名带了几件：随便哪三件摆对了都算，一套只算一次
-## - 图样在编译那一刻认好，写进 [member CombatantSpec.breakers] 的 [constant KEY]，战斗里不回看背包
+## - 不参战的、当展品摆着的不算
+## - 同名带了几件：每种只认一件，品质高的优先；一套只算一次
+## - 凑没凑齐在编译那一刻认好，写进 [member CombatantSpec.breakers] 的 [constant KEY]，战斗里不回看背包
 ## - 这里也管【闪避】：身上每双 [constant DODGE] 里的鞋给几个百分点，对手的一次出手只掷一次，那次出手的几段一起闪过
 class_name Outfits
 extends RefCounted
@@ -26,14 +26,7 @@ const SETS := {
 	JUGGLER: [KNIVES, BALL, SHOES],
 	WELLKEEPER: [HOOK, BUCKET, ROPE],
 }
-## 提示里画的样子：每套两张，数字是那一件在 [constant SETS] 里的序号，点是空格。只是一种摆法，满足条件的都算
-const PICTURES := {
-	MOURNER: [["110.", "1102", "110.", "..0."], ["2.0", "110", "110", "110"]],
-	JUGGLER: [["220", "110", "11."], ["0..22", "0....", "..11.", "..11."]],
-	WELLKEEPER: [["000", "22.", "11.", "11."], ["000.", "2...", "2...", "..11", "..11"]],
-}
-
-## [member CombatantSpec.breakers] 的键：{套: 第几种图样（1 起）}
+## [member CombatantSpec.breakers] 的键：{凑齐的套: true}
 const KEY := "outfits"
 ## 对手低于一半生命时锹加几成：{锹 uid: 百分数}
 const LOW := "outfit_low"
@@ -53,7 +46,6 @@ const THROW_EVERY := 3
 const THROW_MORE := 2
 const BLOCKS := 4
 const BUCKET_BLOCK := 8
-const HOOK_SLOW := 5
 ## 身上有一件时，同一套里还没有的那几件出现的机会乘几
 const FIND_MULT := 2.0
 
@@ -61,7 +53,7 @@ const EFFECT_DODGE := "outfit_dodge"
 const EFFECT_FIRE := "outfit_fire"
 
 
-#region 摆法
+#region 凑齐
 static func set_of(id: StringName) -> StringName:
 	for key: StringName in SETS:
 		if (SETS[key] as Array).has(id):
@@ -73,99 +65,19 @@ static func _usable(board: GridInventory, it: ItemInstance) -> bool:
 	return it != null and it.def != null and not it.is_benched() and not Showcase.shown(board, it)
 
 
-## 身上能用的这一套，每种各有哪几件（uid 升序）
-static func _found(board: GridInventory, key: StringName) -> Array:
-	var out := [[], [], []]
+## 身上能用的这一套，每种认哪一件（和 [constant SETS] 同序，没有的是 null）：品质高的优先，一样就认先拿到的
+static func pieces(board: GridInventory, key: StringName) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = [null, null, null]
+	if board == null:
+		return out
 	for it: ItemInstance in board.items():
 		var k := (SETS[key] as Array).find(it.def.id) if it.def != null else -1
-		if k >= 0 and _usable(board, it):
-			(out[k] as Array).append(it)
-	for row: Array in out:
-		row.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.uid < b.uid)
-	return out
-
-
-## 这一套现在摆成了第几种：{"on": 1 或 2, "items": 摆对的那三件}；没摆成是空的
-static func worn(board: GridInventory, key: StringName) -> Dictionary:
-	if board == null:
-		return {}
-	var have := _found(board, key)
-	for on: int in [1, 2]:
-		for a: ItemInstance in have[0]:
-			for b: ItemInstance in have[1]:
-				for c: ItemInstance in have[2]:
-					if _fits(board, key, on, a, b, c):
-						return {"on": on, "items": [a, b, c]}
-	return {}
-
-
-static func _fits(board: GridInventory, key: StringName, on: int, a: ItemInstance, b: ItemInstance, c: ItemInstance) -> bool:
-	match key:
-		MOURNER:
-			return _between(a, b, c) if on == 1 else _above(c, b) and _touch(a, b)
-		JUGGLER:
-			var n := int(_touch(a, b)) + int(_touch(b, c)) + int(_touch(a, c))
-			return n == 3 if on == 1 else n == 0
-		WELLKEEPER:
-			return _stacked(a, c, b) if on == 1 else _at_bottom(board, b) and not _touch(a, b) and not _touch(c, b)
-	return false
-
-
-static func _cells(it: ItemInstance) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for local in it.cells():
-		out.append(it.origin + local)
-	return out
-
-
-static func _touch(a: ItemInstance, b: ItemInstance) -> bool:
-	return RuleBreakers.DIRS.any(func(d: Vector2i) -> bool: return _meets(a, b, d))
-
-
-## [param b] 有一格正好在 [param a] 某一格往 [param d] 走一步的地方
-static func _meets(a: ItemInstance, b: ItemInstance, d: Vector2i) -> bool:
-	var there := _cells(b)
-	return _cells(a).any(func(p: Vector2i) -> bool: return there.has(p + d))
-
-
-## 三件排成一条、[param mid] 在中间：另外两件贴在它相对的两边
-static func _between(mid: ItemInstance, b: ItemInstance, c: ItemInstance) -> bool:
-	for d: Vector2i in RuleBreakers.DIRS:
-		if _meets(mid, b, d) and _meets(mid, c, -d):
-			return true
-	return false
-
-
-## [param up] 有一格就压在 [param low] 的正上方
-static func _above(up: ItemInstance, low: ItemInstance) -> bool:
-	return _meets(up, low, Vector2i.DOWN)
-
-
-## 有一列从上到下正好是这三件，中间不断开
-static func _stacked(top: ItemInstance, mid: ItemInstance, low: ItemInstance) -> bool:
-	var tops := _cells(top)
-	var mids := _cells(mid)
-	var lows := _cells(low)
-	for p in tops:
-		var q := p + Vector2i.DOWN
-		if not mids.has(q):
+		if k < 0 or not _usable(board, it):
 			continue
-		while mids.has(q):
-			q += Vector2i.DOWN
-		if lows.has(q):
-			return true
-	return false
-
-
-## 碰到背包能放东西的最下一排
-static func _at_bottom(board: GridInventory, it: ItemInstance) -> bool:
-	var last := -1
-	for y in board.size.y:
-		for x in board.size.x:
-			var p := Vector2i(x, y)
-			if not board.is_blocked(p) and (not board.requires_bag or board.is_covered(p)):
-				last = y
-	return _cells(it).any(func(p: Vector2i) -> bool: return p.y == last)
+		var best := out[k]
+		if best == null or it.quality() > best.quality() or (it.quality() == best.quality() and it.uid < best.uid):
+			out[k] = it
+	return out
 #endregion
 
 
@@ -198,38 +110,34 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 		spec.breakers[DODGE_PCT] = dodge
 	var on := {}
 	for key: StringName in SETS:
-		var row := worn(board, key)
-		if row.is_empty():
+		var row := pieces(board, key)
+		if row.has(null):
 			continue
 		var items: Array[CompiledItem] = []
-		for it: ItemInstance in row["items"]:
+		for it: ItemInstance in row:
 			items.append(spec.item_of(it.uid))
 		if items.has(null):
 			continue
-		on[String(key)] = row["on"]
-		_dress(spec, key, int(row["on"]), items)
+		on[String(key)] = true
+		_dress(spec, key, items)
 	if not on.is_empty():
 		spec.breakers[KEY] = on
 
 
-static func _dress(spec: CombatantSpec, key: StringName, on: int, items: Array[CompiledItem]) -> void:
-	match [key, on]:
-		[MOURNER, 1]:
+static func _dress(spec: CombatantSpec, key: StringName, items: Array[CompiledItem]) -> void:
+	match key:
+		MOURNER:
 			spec.breakers[LOW] = {items[0].source_uid: LOW_PCT}
-		[MOURNER, 2]:
 			items[1].rules.append(_last_coat())
-		[JUGGLER, 1]:
+		JUGGLER:
 			items[0].rules.append(_three_knives(items[0].source_uid))
-		[JUGGLER, 2]:
 			spec.breakers[DODGE_FIRE] = items[0].source_uid
-		[WELLKEEPER, 1]:
+		WELLKEEPER:
 			spec.breakers[BLOCK_FIRE] = {"uid": items[0].source_uid, "n": 0}
-		[WELLKEEPER, 2]:
 			StatModifier.make(BattleStats.BLOCK, StatModifier.Mode.ADD, float(BUCKET_BLOCK)).apply_to(items[1].stats, 1)
-			StatModifier.make(BattleStats.HASTE, StatModifier.Mode.MULT, -float(HOOK_SLOW)).apply_to(items[0].stats, 1)
 
 
-## 送葬人 · 铃在外套上头：自己头一次低于一半生命，补一份护甲
+## 送葬人：自己头一次低于一半生命，补一份护甲
 static func _last_coat() -> AbilityRule:
 	var low := OnResourceBelow.new()
 	low.percent = COAT_BELOW
@@ -238,7 +146,7 @@ static func _last_coat() -> AbilityRule:
 	return _rule(low, Always.new(), [UsesCost.new()] as Array[Cost], [armor] as Array[CombatEffect])
 
 
-## 杂耍艺人 · 挤成一团：飞刀每第 3 次自己出手，多扔两把
+## 杂耍艺人：飞刀每第 3 次自己出手，多扔两把
 static func _three_knives(uid: int) -> AbilityRule:
 	var fired := OnItemFired.new()
 	fired.include_self = true
@@ -260,7 +168,7 @@ static func _rule(trigger: Trigger, cadence: Cadence, costs: Array[Cost], effect
 	return r
 
 
-## 送葬人 · 排成一条：对手低于一半生命时锹的伤害加几倍
+## 送葬人：对手低于一半生命时锹的伤害加几倍
 static func amps(breakers: Dictionary) -> Array[DamageAmp]:
 	if not breakers.has(LOW):
 		return [] as Array[DamageAmp]
@@ -325,7 +233,7 @@ static func message(e: BattleEvent, target: String) -> String:
 	return UiText.t("log.outfit_block" if String(e.payload.get("why", "")) == String(BUCKET) else "log.outfit_dodged") % target
 
 
-## 悬浮窗：闪避一行、两种图样各一行（左边是样子，右边是效果），摆成的那种亮着
+## 悬浮窗：闪避一行、三件各是什么（背包里有的亮着，缺的暗着）、两个效果各一行（凑齐了亮着）
 static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]:
 	var out: Array[String] = []
 	var key := set_of(inst.def.id) if inst != null and inst.def != null else &""
@@ -335,14 +243,18 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 		out.append(UiText.t("tip.outfit_dodge") % int(DODGE[inst.def.id]))
 	var grid := board as GridInventory
 	var here := grid != null and grid.requires_bag and grid.has_item(inst.uid)
-	var row := worn(grid, key) if here else {}
-	var lit := int(row["on"]) if not row.is_empty() and (row["items"] as Array).has(inst) else 0
-	out.append("[color=@dim]%s[/color]" % (UiText.t("tip.outfit_head") % UiText.t("tip.list_sep").join(
-		(SETS[key] as Array).map(_short))))
-	for on: int in [1, 2]:
-		out.append("[table=2][cell]%s[/cell][cell][color=%s]%s[/color][/cell][/table]" % [
-			picture(key, on, (SETS[key] as Array).find(inst.def.id)), "@grant" if lit == on else "@dim", says(key, on)])
+	var have := pieces(grid if here else null, key)
+	var names: Array[String] = []
+	for k in have.size():
+		names.append(_lit(_short(SETS[key][k]), have[k] != null))
+	out.append(_lit(UiText.t("tip.outfit_head"), false) % _lit(UiText.t("tip.list_sep"), false).join(names))
+	for n: int in [1, 2]:
+		out.append(says(key, n, not have.has(null)))
 	return out
+
+
+static func _lit(text: String, on: bool) -> String:
+	return "[color=%s]%s[/color]" % ["@grant" if on else "@dim", text]
 
 
 ## 去掉「送葬人的」这半截，只留是什么
@@ -354,39 +266,19 @@ static func _short(id: StringName) -> String:
 	return full
 
 
-static func says(key: StringName, on: int) -> String:
-	var line := UiText.t("tip.outfit_%s_%d" % [key, on])
-	match [key, on]:
+## 第 [param n] 个效果（1 起）。以数值结尾的排成两列，数值靠右
+static func says(key: StringName, n: int, on: bool = false) -> String:
+	var line := UiText.t("tip.outfit_%s_%d" % [key, n])
+	match [key, n]:
 		[MOURNER, 1]:
-			return line % (1 + floori(LOW_PCT / 100.0))
+			return EffectRows.mark(_lit(line % (1 + floori(LOW_PCT / 100.0)), on))
 		[MOURNER, 2]:
-			return line % COAT_ARMOR
+			return EffectRows.mark(_lit(line % COAT_ARMOR, on))
 		[JUGGLER, 1]:
-			return line % [THROW_EVERY, THROW_MORE + 1]
+			return _lit(line % [THROW_EVERY, THROW_MORE + 1], on)
 		[WELLKEEPER, 1]:
-			return line % BLOCKS
+			return _lit(line % BLOCKS, on)
 		[WELLKEEPER, 2]:
-			return line % [BUCKET_BLOCK, HOOK_SLOW]
-	return line
-
-
-const TILE := 12
-const MINE := "#d8b25a"
-const OTHERS: Array[String] = ["#7f8c9a", "#a08672"]
-const HOLE := "#00000040"
-const LINE := "#1a1612"
-
-
-## 图样画成小格子：手上这件用亮色，另外两件各一种暗色
-static func picture(key: StringName, on: int, mine: int) -> String:
-	var rows: Array = PICTURES[key][on - 1]
-	var cells := ""
-	for line: String in rows:
-		for ch in line:
-			var color := HOLE
-			if ch != ".":
-				var k := ch.to_int()
-				color = MINE if k == mine else OTHERS[posmod(k - mine, 3) - 1]
-			cells += "[cell bg=%s border=%s][img=%dx%d]res://assets/ui/tip/blank.png[/img][/cell]" % [color, LINE, TILE, TILE]
-	return "[font_size=1][table=%d]%s[/table][/font_size]" % [(rows[0] as String).length(), cells]
+			return EffectRows.mark(_lit(line % BUCKET_BLOCK, on))
+	return _lit(line, on)
 #endregion
