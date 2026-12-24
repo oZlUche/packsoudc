@@ -1,0 +1,49 @@
+{
+  "id": "mourner_spade",
+  "display_name": "送葬人的锹",
+  "display_names": {
+    "en": "Mourner's Spade"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 7,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "polearm"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 50
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 11.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

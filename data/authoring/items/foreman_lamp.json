@@ -1,0 +1,51 @@
+{
+  "id": "foreman_lamp",
+  "display_name": "监工的灯",
+  "display_names": {
+    "en": "Foreman's Lamp"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 4,
+  "weight": 3,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "grant_early": 30.0
+  }
+}

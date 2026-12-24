@@ -757,6 +757,7 @@ func show_slots() -> void:
 func _reset_run() -> void:
 	if items != null:
 		items.set_local([])     # HOUR-ITEM-01
+		items.set_favored({})     # SET-01
 	_drop_run(null)
 	run = null
 	result = null
@@ -1798,6 +1799,23 @@ func bench_dir(side: int) -> String:
 	return "%s/%d/bench/%d" % [slots.root, slot, side] if slots != null else ""
 
 
+## 小题册（PUZZLE-01）：从头就在，试玩切片不列
+func puzzles_listed() -> bool:
+	return profile != SliceProfile.SLICE and meta != null and items != null
+
+
+## 小题最近一场的回放放哪；没有存档位就不留
+func puzzle_dir() -> String:
+	return "%s/%d/puzzle" % [slots.root, slot] if slots != null else ""
+
+
+## 做成了一道：记星、给东西，当场存盘。返回同 [method BenchPuzzles.settle]
+func settle_puzzle(p: Dictionary, n: int) -> Dictionary:
+	var got := BenchPuzzles.settle(meta, p, n, items)
+	save_meta()
+	return got
+
+
 ## 结算页给不给「做成雕像」
 func statue_open() -> bool:
 	return gallery_listed() and meta.boss_kills > 0 and result != null and result.run_id != "" and not meta.gallery.made(result.run_id) \
@@ -2796,6 +2814,44 @@ func cookware(act: StringName, id: StringName, uid: int = 0) -> String:
 	return why
 
 
+## BREW-01：酿桶（[BrewBarrel]）——【放进】(uid)、【拿出】(uid)、照方子摆（种类）、封、开。做了就存档，存不上整份退回去。
+## 返回 {"why": 原因（空 = 成了）, "got": 开出来的那几瓶 [method BrewBarrel.yields]}
+func brew(act: StringName, arg: Variant = null) -> Dictionary:
+	if not canteen_open() or camp_why("canteen.edit") != "":
+		return {"why": BrewBarrel.WHY_LOCKED, "got": {}}
+	var b := meta.canteen.barrel
+	var before := b.snapshot(meta)
+	var why := BrewBarrel.WHY_EMPTY
+	var got := {}
+	match act:
+		&"put": why = b.put(meta, int(arg))
+		&"take": why = b.take(meta, int(arg))
+		&"relay": why = b.relay(meta, StringName(String(arg)))
+		&"seal": why = b.seal(meta)
+		&"open":
+			got = b.open(meta)
+			if not got.is_empty():
+				why = ""
+				_hand_out_brew(got)
+	if why == "" and not save_meta():
+		b.restore(meta, before)
+		why = BrewBarrel.WHY_SAVE
+		got = {}
+	meta.changed.emit()
+	return {"why": why, "got": got}
+
+
+func _hand_out_brew(got: Dictionary) -> void:
+	var def := items.get_def(got["id"])
+	for k in int(got["count"]):
+		var inst := ItemInstance.create(def, 0)
+		inst.uid = meta.allocate_uid()
+		if not meta.stash_item(inst):
+			meta.reward_pending.append(inst)
+	if got["id"] != BrewBarrel.EARLY:
+		meta.light_codex(def)
+
+
 ## FACTION-04：锅里这一锅存进公灶。成了就存档
 func shelf_put() -> bool:
 	if not canteen_open() or not HearthShelf.put(meta):
@@ -3235,6 +3291,8 @@ func show_encyclopedia(page: String = "") -> void:
 func encyclopedia() -> Encyclopedia:
 	var faith := faith_open()
 	var pages := visible_help_pages()     # CHAIN-02：故事走到了会多出一页
+	if meta != null and not meta.twin_layout.is_empty():
+		pages.append(TwinPage.page())     # FORD-BOSS-03：赢过冰下的人才有那一页
 	if _encyclopedia == null or _encyclopedia_pages != pages.size() or _encyclopedia_lang != UiText.lang or _encyclopedia_faith != faith:     # 221 F4：标题、正文、链接都按语言，切了语言重造
 		_encyclopedia = Encyclopedia.build(pages, items, recipes)
 		_encyclopedia_pages = pages.size()
@@ -3651,6 +3709,8 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 			if st.has(ItemInstance.PLEDGED_KEY) or (String(st.get(ItemInstance.ISSUED_KEY, "")) == LoanCase.EXHIBIT \
 					and (ExhibitHall.is_out(meta) or StringName(String(row.get("id", ""))) != ExhibitHall.borrowed(meta))):
 				return "借展厅：押着的不能带，展品和借的对不上"
+	if items != null and Brews.count(layout.map(func(row: Variant) -> ItemDef: return items.get_def(StringName(String(row.get("id", "")))) if row is Dictionary else null)) > Brews.CARRY:
+		return "酒水一趟最多带 %d 瓶" % Brews.CARRY     # BREW-01
 	var racks := RackRental.count_in(layout)     # RACK-01：一趟一只，声望到了才租得到
 	if racks > 1 or (racks > 0 and not rack_rental_open(chapter)):
 		return "租不了背架"
@@ -4824,6 +4884,7 @@ func meta_buffs() -> Array[StringName]:
 func finish_result() -> void:
 	if items != null:
 		items.set_local([])     # HOUR-ITEM-01：回营地，章节特产退出随机来源
+		items.set_favored({})     # SET-01
 	meta.drop_empty_board()     # 作者 2026-10-13：结算屏里搬空的棋盘留着显示，离开时才丢
 	save_meta()
 	_go(Screen.META, {"result": result})
@@ -6078,6 +6139,7 @@ func _adopt(state: RunState) -> void:
 			speaker = &""
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if won and meta != null:
+			TwinPage.record(meta, StringName(String(b_content.get("enemy", ""))), ev.last_battle.get("player") as CombatantSpec)     # FORD-BOSS-03
 			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))

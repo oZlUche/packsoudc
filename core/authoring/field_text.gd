@@ -36,7 +36,7 @@ const LABELS := {
 	"absolute_min": "至少点数", "absolute_max": "至多点数", "negate": "取反", "percent_of": "按生命比例", "percent_of_target": "比例按谁的生命",
 	"per_target_stack": "乘目标身上的层数", "stack_bonus_of": "按对手身上这个状态的层数加伤", "stack_bonus": "每层加几点", "stack_bonus_max": "最多算几层", "last": "排在己方别的开战规则后面", "percent_of_damage": "按这一下伤害的百分比", "all_debuffs": "清光全部减益", "all_buffs": "清光全部增益",     # 132
 	"axis": "标准轴", "axes": "每层带的标准轴", "BuffAxis.stacks": "每层带几层",     # 152
-	"element": "元素印", "heal_cut": "截走治疗（%）", "heal_echo": "恢复时叠的状态", "heal_echo_per_point": "每点叠几层",     # 175
+	"element": "元素印", "heal_cut": "截走治疗（%）", "heal_boost": "有效治疗多几成（%）", "any_debuff": "任意一种减益", "heal_echo": "恢复时叠的状态", "heal_echo_per_point": "每点叠几层",     # 175
 	"heal_cut_tags": "只截这些标签道具的治疗", "regen_cut": "每秒回复少几成（%）", "regen_cut_below": "低于上限百分之几才生效",     # 255
 	"seconds_per_stack": "每层持续几秒（按层计时）", "decay_halve_on": "层数减半的时机", "per_stack_percent": "每层百分之几", "damage_taken_by_type": "受到某类伤害每层加成（%）",
 	"pure": "真实伤害", "overflow_to": "满了溢出到", "guard": "保底层数",     # 175 补充四
@@ -182,6 +182,7 @@ const ENUM_LABELS := {
 	"stamina": "回几点耐力", "purge": "去掉几层减益", "hurry": "剩余等待缩短百分之几",     # INSTR-01
 	"cheer": "挨着的武器下一次加伤", "delay": "推迟几秒", "delay_every": "同一件隔几秒", "hits": "一箭几下", "hit_percent": "每下几成伤害", "keep": "收回来的机会",     # ARROW-01
 	"grant_link": "只记下点亮了谁，给自己的规则用", "least": "最低减到几",     # SHIELD-01
+	"grant_early": "点亮的邻居每场头 8 秒急速加百分之几",     # MINE-BOSS-03
 	"grant_push": "命中后点亮的邻居提前几秒出手", "hurry_on_foe": "对手武器每出手一次缩短几秒冷却", "step_percents": "一轮每下的伤害百分数", "wear": "每命中一次伤害减几点", "wear_floor": "减到几点为止",     # WEAPON-01
 	"power_mult": "威力系数", "penetration": "穿透（跳过护甲）", "hp_percent": "生命百分比", "source_uids": "来源实例（制作内容用不上）", "broken_into": "归零换成",
 	"BuffDef.system": "系统效果（不可解除）", "ChargeCost.n": "次数", "ExtraRolls.rolls": "多抽几次", "FaithBonus.notes": "补充一句", "GodCard.values": "数值表",
