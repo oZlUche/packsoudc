@@ -300,11 +300,12 @@ static func on_run(meta: MetaState, run: RunState, result: RunResult) -> void:
 		"first_core": result.boss_cleared,
 		"big_haul": out and result.balance >= BIG_HAUL,
 		"three_losses": losses >= LOSSES,
-		"merchant_out": out and result.character_id == &"merchant",
 		"left_pawn": PawnBoard.left(run) > 0,
 		"tried_loan": run.tally.has(REFUSED),
-		"collector_run": result.character_id == &"collector",
 	}
+	var own := RoleRun.by_id(result.character_id).talked_about(out)
+	if own != "":
+		deeds[own] = true
 	for id: String in deeds:
 		if deeds[id]:
 			_owe(meta, id)
