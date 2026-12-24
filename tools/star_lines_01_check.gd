@@ -1,7 +1,8 @@
 ## STAR-LINES-01：十一条星轨，谁凑得出来、有了它胜率多几成、哪条占得太多。
 ## 身上的东西和 STAR-ELEM-01 同一套（角色 × 五种流派 × 四个阶段）；「凑得出来」= 重摆一遍，盘上摆得出这条线。
 ## 胜率 = 每一身东西对同一批对手（同阶段的另一身东西）各打一遍，只差有没有这条线。不管这身凑不凑得出都给，不然少见的几条没有几场可比
-##     godot --headless --path . --script res://tools/star_lines_01_check.gd -- [每格种子数] [每身打几场]
+##     godot --headless --path . --script res://tools/star_lines_01_check.gd -- [每格种子数] [每身打几场] [只量哪几个角色，逗号隔开]
+## 每个角色量完打一行 RAW（累计的原始数），分开跑时按行相加
 extends "res://tools/star_elem_01_check.gd"
 
 const Numbers := preload("res://core/inventory/star_numbers.gd")
@@ -12,6 +13,7 @@ func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var seeds := int(args[0]) if args.size() > 0 else 4
 	var fights := int(args[1]) if args.size() > 1 else 6
+	var only := args[2].split(",") if args.size() > 2 else PackedStringArray()
 	db.load_dir()
 	var pool := ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool
 	var brackets := BalanceMatrix.brackets_of("ascension_3")
@@ -29,6 +31,8 @@ func run() -> void:
 			continue
 		var ch := who.duplicate() as CharacterDef
 		shift += 1000
+		if not only.is_empty() and not only.has(String(who.id)):
+			continue
 		for a in ArchetypeBuilder.ARCHETYPES:
 			for k in brackets.size():
 				for s in seeds:
@@ -51,7 +55,7 @@ func run() -> void:
 						plain += int(_beat(d, foe, "", f))
 						for id in Numbers.IDS:
 							rows[id]["won"] += int(_beat(d, foe, id, f))
-		print("… ", who.id)
+		print("RAW ", JSON.stringify([String(who.id), kits, formed, fought, plain, rows]))
 	print("共 %d 身东西，%d 身至少凑得出一条；没有线时 %d 场赢 %.1f%%" % [kits, formed, fought, 100.0 * plain / fought])
 	print("| 线 | 凑得出的身数 | 凑得出的角色 | 有这条线的胜率 | 比没有高 | 占成线的几成 |\n|---|---:|---:|---:|---:|---:|")
 	for id in Numbers.IDS:
