@@ -332,11 +332,11 @@ func _joint_done(said: String) -> void:
 ## 标在地图点下面的字：标过的写步数，正在挑的写编号
 func _joint_tags(into: Dictionary) -> void:
 	var mod := JointModule.of(_run)
-	if mod == null:
-		return
-	var mine := mod.tags()
+	var mine := mod.tags() if mod != null else {}
 	if _joint_panel != null:
 		mine.merge(_joint_panel.numbers)
+	if _way_panel != null:
+		mine.merge(_way_panel.numbers)     # TECH-LAB-01
 	for at in mine:
 		into[at] = "%s · %s" % [into[at], mine[at]] if into.has(at) else mine[at]
 #endregion
@@ -415,10 +415,129 @@ func close_case() -> void:
 #endregion
 
 
+#region TECH-LAB-01 路标拓印
+var _way_key: Button = null
+var _way_panel: WaymarkPanel = null
+
+
+## 技能钮上面那颗：站在岔路上有走过的路可标、或者两处标记能比回程时在，排在最左边
+func _sync_waymark() -> void:
+	var mod := WaymarkModule.of(_run)
+	if _way_panel != null and (mod == null or _way_panel.at != _run.travel.current_id):
+		close_waymark()
+	if mod != null and not mod.returned.is_connected(_on_waymark_back):
+		mod.returned.connect(_on_waymark_back)
+		mod.updated.connect(_refresh_kit_marks)
+	var shown := mod != null and (not mod.choices().is_empty() or mod.level >= 3 and not mod.compared and mod.marks.size() >= 2)
+	if not shown:
+		if _way_key != null:
+			_way_key.visible = false
+		return
+	if _way_key == null:
+		_way_key = ScrollKey.make(UiText.t("waymark.key"), func(): use_waymark())
+		_way_key.name = "WaymarkKey"
+		_way_key.tooltip_text = UiText.t("waymark.tip")
+		add_child(_way_key)
+		_way_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_way_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_way_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_way_key.offset_bottom = -122
+	var right := -12.0
+	for b: Button in [_sketch, _joint_key, _case_key]:
+		if b != null and b.visible:
+			right -= b.get_combined_minimum_size().x + 12.0
+	_way_key.offset_right = right
+	_way_key.visible = true
+
+
+## 点那颗钮：翻开小纸片（再点合上）
+func use_waymark() -> void:
+	var mod := WaymarkModule.of(_run)
+	if mod == null or walking():
+		return
+	if _way_panel != null:
+		close_waymark()
+		return
+	close_joint()
+	close_case()
+	_way_panel = WaymarkPanel.new(mod, _run.travel.current_id, _way_side)
+	_way_panel.closed.connect(close_waymark)
+	_way_panel.picked.connect(func(_to: int): flow.save())
+	_way_panel.compare_asked.connect(compare_ways)
+	add_child(_way_panel)
+	_sync_station()
+	_way_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_way_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_way_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_way_panel.offset_right = -12
+	_way_panel.offset_bottom = -176
+
+
+func waymark_panel() -> WaymarkPanel:
+	return _way_panel
+
+
+func close_waymark() -> void:
+	if _way_panel != null:
+		_way_panel.queue_free()
+		_way_panel = null
+		_sync_station()
+
+
+func _way_side(from: int, to: int) -> String:
+	return SpecialtyBearing.text(self, {"from": from, "to": to})
+
+
+## 「南（战斗）」：同一边有两条路时靠头一个点分得开
+func _way_name(mark: Dictionary) -> String:
+	var type := NodeEvents.shown_type(_run.map.get_node(int(mark["to"])))
+	return UiText.t("waymark.name") % [_way_side(int(mark["fork"]), int(mark["to"])), NodeText.label_of(type)]
+
+
+## 回到标记的岔口：说一句那条路上哪些点变了
+func _on_waymark_back(mark: Dictionary, rows: Array[Dictionary]) -> void:
+	var said := UiText.t("waymark.back") % [_way_name(mark), WaymarkModule.text_of(rows)]
+	say(said)
+	_hud_host.notice(said, false)
+
+
+## 【比回程】：两条各要付什么、哪条省；用掉两处标记
+func compare_ways() -> String:
+	var mod := WaymarkModule.of(_run)
+	var got := mod.compare() if mod != null and not walking() else {}
+	if got.is_empty():
+		return ""
+	var parts: Array[String] = []
+	var sides: Array[String] = []
+	for w: Dictionary in got["ways"]:
+		var side := _way_name(w["mark"])
+		sides.append(side)
+		var line := UiText.t("waymark.way") % [side, int(w["steps"]), int(w["actions"])]
+		if int(w["vitality"]) > 0:
+			line += UiText.t("tip.list_sep") + UiText.t("preview.vitality") % int(w["vitality"])
+		if int(w["money"]) > 0:
+			line += UiText.t("tip.list_sep") + UiText.t("waymark.money") % int(w["money"])
+		if not bool(w["sure"]):
+			line += UiText.t("tip.list_sep") + UiText.t("waymark.unsure")
+		parts.append(line)
+	var better := int(got["better"])
+	parts.append(UiText.t("waymark.better") % sides[better] if better >= 0 else UiText.t("waymark.even" if better == -1 else "waymark.mixed"))
+	var said := "\n".join(parts)
+	if _way_panel != null:
+		_way_panel.show_result(parts)
+	else:
+		say(said)
+	_sync_station()
+	flow.save()
+	return said
+#endregion
+
+
 func _sync_station() -> void:
 	_sync_sketch()
 	_sync_joint()
 	_sync_case()
+	_sync_waymark()
 	if _view != null:
 		var tags := LockedStoreView.labels(_run)
 		for order in MerchantRoute.open_orders(_run):     # ROLE-MERCHANT-01：运输单的收货点
@@ -454,6 +573,8 @@ func _sync_station() -> void:
 			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
 			if house_tag != "":
 				tags[int(_run.root_house.node)] = house_tag
+		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
+			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -645,6 +766,100 @@ func _on_warmer_burned(inst: ItemInstance, why: StringName) -> void:
 	var line := UiText.t("chill.warmer") % Names.of(inst.def)
 	_note("　" + line)
 	_hud_host.notice(line, true)
+
+
+#region EXTRACT-01 顺路的货车、信号烟
+var _ways_out: VBoxContainer = null     # 「搭车」「点信号烟」上下排在一起
+var _wagon_button: Button = null
+var _smoke_button: Button = null
+var _smoke_note := -1
+
+
+func _ways_out_key(key_name: String, act: Callable) -> Button:
+	if _ways_out == null:
+		_ways_out = VBoxContainer.new()
+		_ways_out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_ways_out)
+		_ways_out.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_ways_out.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_ways_out.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_ways_out.offset_bottom = -40
+	var b := _button("", act, 20)
+	b.name = key_name
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ways_out.add_child(b)
+	b.hide()
+	return b
+
+
+## 站在货车旁亮出「搭车」；带着信号烟、点得着时亮出「点信号烟」，点着以后换成「接着等」
+func _sync_ways_out() -> void:
+	var free := _map_available() and _coach == null
+	var ride := free and RoadWagon.can_board(_run)
+	if ride and _wagon_button == null:
+		_wagon_button = _ways_out_key("WagonKey", open_wagon)
+		_wagon_button.text = WaysOutText.tx("ride")
+	if _wagon_button != null:
+		_wagon_button.visible = ride
+	var lit := SignalSmoke.burning(_run)
+	var p := SignalSmoke.preview(_run) if free and not lit else {}
+	var show_smoke: bool = free and (SignalSmoke.can_wait(_run) if lit else p["shown"])
+	if show_smoke and _smoke_button == null:
+		_smoke_button = _ways_out_key("SmokeKey", smoke_act)
+	if _smoke_button != null:
+		_smoke_button.visible = show_smoke
+		if show_smoke:
+			_smoke_button.text = WaysOutText.wait_key(_run) if lit else WaysOutText.light_key(p)
+			_smoke_button.disabled = not flow.writable() or (not lit and p["why"] != "")
+	if not _run.smoke.is_empty():
+		var left := int(_run.smoke["left"])
+		if left == -1 and _smoke_note >= 0:     # 刚刚作废
+			say(WaysOutText.tx("void"))
+			_note("　" + WaysOutText.tx("void"))
+		_smoke_note = left
+
+
+func open_wagon() -> bool:
+	return _map_available() and flow.open_wagon()
+
+
+## 点烟先问一声（写明等多久、走开就作废）；已经点着就接着等
+func smoke_act() -> bool:
+	if not _map_available():
+		return false
+	if SignalSmoke.burning(_run):
+		flow.wait_smoke()
+		if is_inside_tree() and not _run.is_over():
+			_after_move()
+		return true
+	var p := SignalSmoke.preview(_run)
+	if not p["shown"] or p["why"] != "":
+		return false
+	_confirm = _shade(0.7, true)
+	_confirm.name = "SmokeAsk"
+	var panel := _modal_panel(WaysOutText.tx("smoke"), 20)
+	_confirm.get_child(0).add_child(panel)
+	var col := _vbox(12)
+	panel.content.add_child(col)
+	col.add_child(_wrapped(WaysOutText.smoke_ask(_run, p), 16, UiPalette.FG, 420))
+	var keys := _hbox(8)
+	col.add_child(keys)
+	var go := ScrollKey.primary(WaysOutText.tx("light"), light_smoke)
+	go.name = "Light"
+	keys.add_child(go)
+	keys.add_child(ScrollKey.make(WaysOutText.tx("no"), cancel_extract))
+	return true
+
+
+func light_smoke() -> bool:
+	cancel_extract()
+	if not flow.light_smoke():
+		return false
+	_smoke_note = int(_run.smoke["left"])
+	if is_inside_tree() and not _run.is_over():
+		_after_move()
+	return true
+#endregion
 
 
 #region HIDDEN-04 老班房
@@ -1211,6 +1426,8 @@ func _process(_delta: float) -> void:
 		_sync_cloud()
 	if _run != null and not _run.root_house.is_empty():
 		_sync_house()
+	if _run != null:
+		_sync_ways_out()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -1682,6 +1899,9 @@ func _open_confirm(node: MapNode) -> void:
 			if def.rarity >= 2:
 				rare += 1
 		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, left_value, UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
+	var pawned := PawnBoard.left(_run)
+	if pawned > 0:     # PAWN-01：离开前提醒一次，没赎的归商人
+		ledger.add_row(UiText.t("map.row_pawn"), UiText.tn("map.row_items", pawned) % [pawned, PawnBoard.left_value(_run), ""], UiPalette.STAMINA)
 	var buttons := _hbox(8)
 	var go := _button(UiText.t("map.extract_confirm"), func(): confirm_extract(), 14)
 	go.disabled = not affordable
@@ -2236,6 +2456,7 @@ func _adopt() -> void:
 			_note("[color=#d9534f]　附近有动静……%s[/color]" % ("（" + def.display_name + "）" if def != null and seen else ""))
 			_hud_host.notice(UiText.t("notice.hunter_sensed"), true))
 		_run.retained_hunters.hurried.connect(func(_h: Hunter): _hud_host.notice(UiText.t("hunter.greed"), true))     # BAG-PACK-01
+		_run.retained_hunters.heard.connect(func(_h: Hunter): _hud_host.notice(UiText.t("chest.heard"), true))     # CHEST-01
 		_run.retained_hunters.changed.connect(_refresh_hunter_marks)
 		_run.retained_hunters.player_expelled.connect(func(to: int):
 			_note("[color=#d9534f]　被赶回了点 %d[/color]" % to)
@@ -2809,6 +3030,8 @@ func node_tip_text(id: int) -> String:
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
 	if library == "":
 		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
+	if library == "" and RoadWagon.visible_to_player(_run) and int(_run.wagon.node) == id:
+		library = WaysOutText.wagon_tip(_run)     # EXTRACT-01
 	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library != "":
@@ -2952,6 +3175,7 @@ func _refresh_kit_marks() -> void:
 	var out: Dictionary = (kits.tools.marks() as Dictionary).duplicate() if kits != null else {}
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
 		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
+		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
 		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {}]     # ENVOY-01：问到的那家店卖哪一类
 	for add: Dictionary in more:
 		for id: int in add:

@@ -95,9 +95,10 @@ static func can_hasten(meta: MetaState, i: int) -> bool:
 	return meta.nursery.plants(i).any(func(it: ItemInstance) -> bool: return _slow(meta.nursery, it.uid))
 
 
-## 还能催的一株：至少还差 2 局；接穗剪已经少等过的这一株不再叠（KIT-03）
+## 还能催的一株：至少还差 2 局；接穗剪（KIT-03）、水缸（FIELD-01）已经少等过的这一株不再叠
 static func _slow(n: Nursery, uid: int) -> bool:
-	return n.left_of(uid) > 1 and not bool((n.growth.get(uid, {}) as Dictionary).get(TradeKits.GRAFTED, false))
+	var g: Dictionary = n.growth.get(uid, {})
+	return n.left_of(uid) > 1 and not bool(g.get(TradeKits.GRAFTED, false)) and not g.has(FieldGear.HELPED)
 
 
 ## 催熟第 [param i] 块地：每株少等 1 局，至少还要 1 局

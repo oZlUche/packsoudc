@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_1iwee"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ut7da"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_c04mi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_34tp4"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_khdll"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ojbe3"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_q8qde"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_pqo0l"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="9_cixsa"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="10_i5ulj"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="11_65b62"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="12_bwno7"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="13_3eq7o"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="14_i8spn"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="15_bfxa8"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="16_xfcfw"]
+
+[sub_resource type="Resource" id="Resource_wlibd"]
+script = ExtResource("7_q8qde")
+
+[sub_resource type="Resource" id="Resource_qwa07"]
+script = ExtResource("10_i5ulj")
+seconds = 1.1
+
+[sub_resource type="Resource" id="Resource_sc4pj"]
+script = ExtResource("12_bwno7")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_3c0p3"]
+script = ExtResource("14_i8spn")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_gn4pp"]
+script = ExtResource("15_bfxa8")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_sbvo6"]
+script = ExtResource("9_cixsa")
+trigger = SubResource("Resource_gn4pp")
+cadence = SubResource("Resource_qwa07")
+costs = Array[ExtResource("11_65b62")]([SubResource("Resource_sc4pj")])
+effects = Array[ExtResource("13_3eq7o")]([SubResource("Resource_3c0p3")])
+
+[sub_resource type="Resource" id="Resource_7hkxw"]
+script = ExtResource("16_xfcfw")
+base_stats = {
+"crit_chance": 0.15,
+"damage": 8
+}
+rules = Array[ExtResource("9_cixsa")]([SubResource("Resource_sbvo6")])
+
+[resource]
+script = ExtResource("6_ojbe3")
+id = &"rat_teeth"
+display_name = "缆鼠门牙"
+display_names = {
+"en": "Rope Rat Teeth"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_wlibd")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"material", &"nature", &"beast_part", &"no_random_source"])
+material = "bone"
+wild = SubResource("Resource_7hkxw")
