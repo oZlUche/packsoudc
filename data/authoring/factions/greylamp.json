@@ -134,8 +134,8 @@
         20
       ],
       "items": {
-        "vegetable_soup": 6,
-        "ration": 6
+        "vegetable_soup": 10,
+        "ration": 10
       }
     },
     {
@@ -167,8 +167,8 @@
         35
       ],
       "items": {
-        "salted_meat": 6,
-        "dried_fruit": 6
+        "salted_meat": 8,
+        "dried_fruit": 8
       }
     },
     {
@@ -215,7 +215,7 @@
         "material": "cloth"
       },
       "cap": 3,
-      "u": 8,
+      "u": 13,
       "name": "收布料",
       "names": {
         "en": "Cloth Wanted"
@@ -248,7 +248,7 @@
         ],
         "one_run": true
       },
-      "u": 12,
+      "u": 15,
       "name": "添碗汤",
       "names": {
         "en": "Another Bowl"

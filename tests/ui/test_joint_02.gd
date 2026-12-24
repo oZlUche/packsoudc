@@ -12,9 +12,9 @@ static func _reps(n: int) -> Dictionary:
 
 
 static func run_tiers(t: TestCase) -> void:
-	t.begin("JOINT-02 · 档位：双方 49 / 50 / 75 / 100，只看低的那一方")
+	t.begin("JOINT-02 · 档位：双方 34 / 35 / 55 / 75，只看低的那一方")
 	var book := CommissionBook.new()
-	for row in [[49, 49, 0], [50, 49, 0], [50, 50, 1], [100, 74, 1], [75, 75, 2], [100, 99, 2], [100, 100, 3]]:
+	for row in [[34, 34, 0], [35, 34, 0], [35, 35, 1], [100, 54, 1], [55, 55, 2], [100, 74, 2], [75, 75, 3]]:
 		for s in J.ALL:
 			book.rep[String(J.PAIRS[s][0])] = row[0]
 			book.rep[String(J.PAIRS[s][1])] = row[1]
@@ -24,19 +24,19 @@ static func run_tiers(t: TestCase) -> void:
 
 
 static func frame_setup(t: TestCase, root: Window) -> void:
-	t.begin("JOINT-02 · 出征页：和专精同一条、分两页；49 不出现，50 能选；两边同时带；下一趟沿用")
-	var game = F._game(root, _reps(49))
+	t.begin("JOINT-02 · 出征页：和专精同一条、分两页；34 不出现，35 能选；两边同时带；下一趟沿用")
+	var game = F._game(root, _reps(34))
 	var flow: GameFlow = game.flow
 	var setup = F._setup(game)
-	t.check(not flow.joint_open(setup.chapter()) and not setup.choose_joint(J.HOTPOT), "49：没有")
+	t.check(not flow.joint_open(setup.chapter()) and not setup.choose_joint(J.HOTPOT), "34：没有")
 	setup.open_bar(setup.BAR_SPECIALTY)
 	t.check(not setup._joint_tabs.visible and setup._spec_picker.visible, "没有第二页")
-	flow.meta.commissions.rep.merge(_reps(50), true)
+	flow.meta.commissions.rep.merge(_reps(35), true)
 	setup._sync_bar_heads()
-	t.check(setup._joint_tabs.visible, "50：有第二页")
+	t.check(setup._joint_tabs.visible, "35：有第二页")
 	setup.show_joint_page(true)
 	t.check(setup._joint_picker.visible and not setup._spec_picker.visible, "翻过去")
-	t.eq(J.open(flow.meta.commissions), [J.WAYBILL, J.HOTPOT, J.REFUGE] as Array[StringName], "四方都到 50：三种（万神院没到，JOINT-03 那两种不出）")
+	t.eq(J.open(flow.meta.commissions), [J.WAYBILL, J.HOTPOT, J.REFUGE] as Array[StringName], "四方都到 35：三种（万神院没到，JOINT-03 那两种不出）")
 	for s in J.ALL:
 		t.eq(setup._joint_picker.find_child("Joint_%s" % s, true, false) != null, J.open(flow.meta.commissions).has(s), "列着 %s" % s)
 	t.check(setup.choose_specialty(&"legion") and setup.choose_joint(J.WAYBILL) and setup.choose_joint(J.REFUGE), "专精和联合服务各选一项，能改")
@@ -89,7 +89,7 @@ static func _go(t: TestCase, root: Window, rep: int, service: StringName) -> Arr
 
 
 static func frame_waybill(t: TestCase, root: Window) -> void:
-	for rep in [50, 75, 100]:
+	for rep in [35, 55, 75]:
 		t.begin("JOINT-02 · 行路图走一趟（%d）" % rep)
 		var got := _go(t, root, rep, J.WAYBILL)
 		var game = got[0]
@@ -105,15 +105,15 @@ static func frame_waybill(t: TestCase, root: Window) -> void:
 		t.eq(String(map.map_view().store_labels.get(int(places[0]["node"]), "")), "1", "编号对得上")
 		panel.toggle(int(places[1]["node"]))
 		panel.toggle(int(places[0]["node"]))
-		t.eq(panel.chosen.size(), 1 if rep == 50 else 2, "一档一处，二档两处")
+		t.eq(panel.chosen.size(), 1 if rep == 35 else 2, "一档一处，二档两处")
 		panel._mark()
 		t.check(map.joint_panel() == null and mod.used and not map._joint_key.visible, "标上就收，一局一次")
 		t.check(not mod.mark([int(places[0]["node"])] as Array[int]), "再标不行")
 		for m in mod.marks:
-			t.eq(int(m["extra"]) != -2, rep == 100, "三档才写多花多少：%s" % mod.line_of(m))
+			t.eq(int(m["extra"]) != -2, rep == 75, "三档才写多花多少：%s" % mod.line_of(m))
 			t.check(String(map.map_view().store_labels.get(int(m["node"]), "")).contains(mod.line_of(m)), "写在图上")
 			var goal := RoadSketchModule.nearest_exit(run, int(m["node"]))
-			if rep == 100 and int(m["extra"]) >= 0:
+			if rep == 75 and int(m["extra"]) >= 0:
 				t.check(int(m["extra"]) >= int(m["exit"]), "倒计时翻倍：至少多花一步一点")
 			run.travel.current_id = int(m["node"])
 			t.eq(_walk(run, int(goal["id"])), int(m["exit"]), "走出来也是这么多步")
@@ -124,7 +124,7 @@ static func frame_waybill(t: TestCase, root: Window) -> void:
 
 
 static func frame_refuge(t: TestCase, root: Window) -> void:
-	for rep in [50, 75, 100]:
+	for rep in [35, 55, 75]:
 		t.begin("JOINT-02 · 避难小径走一趟（%d）" % rep)
 		var got := _go(t, root, rep, J.REFUGE)
 		var game = got[0]
@@ -136,7 +136,7 @@ static func frame_refuge(t: TestCase, root: Window) -> void:
 			ids.append(int(p["node"]))
 		t.check(mod.mark(ids), "标上 %d 处" % ids.size())
 		var goal := RoadSketchModule.nearest_exit(run, ids[0])
-		t.eq(mod.line_of(mod.marks[0]).contains(UiText.t("joint.exit") % int(goal["steps"])), rep >= 75, "二档才写到撤离点几步")
+		t.eq(mod.line_of(mod.marks[0]).contains(UiText.t("joint.exit") % int(goal["steps"])), rep >= 55, "二档才写到撤离点几步")
 		var want := RoadSketchModule.unknown_between(run, ids[0], int(goal["id"]))
 		if want == null:     # 【构造】回程上放一个未知点
 			for n in run.map.neighbors(ids[0]):
@@ -147,14 +147,14 @@ static func frame_refuge(t: TestCase, root: Window) -> void:
 					break
 		t.eq(_walk(run, ids[0]), int(places[0]["steps"]), "走过去也是这么多步")
 		if want != null:
-			t.eq(not JointServices.is_unknown(want), rep == 100, "三档走到了才看清回程上一处")
-		t.eq(mod.scouted, rep == 100, "只有三档")
+			t.eq(not JointServices.is_unknown(want), rep == 75, "三档走到了才看清回程上一处")
+		t.eq(mod.scouted, rep == 75, "只有三档")
 		F._close(game)
 
 
 static func frame_refuge_told(t: TestCase, root: Window) -> void:
 	t.begin("JOINT-02 · 避难小径：勘探员指过的休息点不再列")
-	var game = F._game(root, _reps(75))
+	var game = F._game(root, _reps(55))
 	var setup = F._setup(game)
 	t.check(setup.choose_specialty(&"cartographers", &"rest") and setup.choose_joint(J.REFUGE), "两样都带")
 	var run: RunState = F._depart(t, game, setup)
@@ -169,7 +169,7 @@ static func _give(flow: GameFlow, run: RunState, id: StringName) -> int:
 
 
 static func frame_hotpot(t: TestCase, root: Window) -> void:
-	for rep in [50, 75, 100]:
+	for rep in [35, 55, 75]:
 		t.begin("JOINT-02 · 一锅两吃走一趟（%d）" % rep)
 		var got := _go(t, root, rep, J.HOTPOT)
 		var game = got[0]
@@ -184,13 +184,13 @@ static func frame_hotpot(t: TestCase, root: Window) -> void:
 		var b := _give(flow, run, &"black_bean")
 		t.eq(mod.why_not(), UiText.t("joint.need_food"), "要两种")
 		var c := _give(flow, run, &"sour_wheat")
-		t.eq(mod.dishes().size(), 2 if rep == 50 else 3, "几样可换")
+		t.eq(mod.dishes().size(), 2 if rep == 35 else 3, "几样可换")
 		t.eq(mod.cook([a, b] as Array[int], &"ration"), "", "同一种两份不收")
-		if rep == 50:
+		if rep == 35:
 			t.eq(mod.cook([a, c] as Array[int], &"roast_meat_0"), "", "二档才有烤肉块")
-		t.eq(mod.cook([a, c] as Array[int], &"ration", true) != "", rep == 100, "三档才能留")
+		t.eq(mod.cook([a, c] as Array[int], &"ration", true) != "", rep == 75, "三档才能留")
 		var food := FoodModule.of(run)
-		if rep == 100:
+		if rep == 75:
 			t.check(food.entries.is_empty() and mod.kept == &"ration" and mod.eat_kept() == "", "留着，原地吃不了")
 			var back := RunSave.from_text(RunSave.to_text(run), flow.items, flow.enemies, flow.sets)
 			t.eq(JointModule.of(back).kept, &"ration", "读档还留着")

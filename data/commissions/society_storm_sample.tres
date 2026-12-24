@@ -10,9 +10,9 @@ params = {
 "ids": ["struck_timber"]
 }
 where = &"carry"
-text = "带出一根雷击木"
+text = "带出一根雷击木。雷鸣山径的「一排铁杆」那里，能用铁矿石换到"
 texts = {
-"en": "Bring out one piece of Struck Timber"
+"en": "Bring out a Struck Timber. At \"A Row of Iron Rods\" on Thunder Ridge, iron ore can be traded for one"
 }
 
 [resource]
@@ -28,6 +28,7 @@ reputation = 5
 min_rep = 10
 requires = Array[StringName]([&"society_first_survey"])
 stages = Array[ExtResource("2_edbje")]([SubResource("Resource_gfj1l")])
+funds = 15
 quote = "别用湿手拿。我是说真的。"
 quotes = {
 "en": "Don't touch it with wet hands. I mean it."

@@ -12,9 +12,9 @@ params = {
 "per": "low_side"
 }
 where = &"carry"
-text = "一局里，船往左歪和往右歪时各走到一次低的那一舷，再成功撤离"
+text = "同一局里，搁浅船骸左倾、右倾时各到一次低舷，再成功撤离"
 texts = {
-"en": "In one run, reach the low side once while the ship lists left and once while it lists right, then extract"
+"en": "In one run on the Stranded Hulk, reach the low side once while it lists left and once while it lists right, then extract"
 }
 
 [resource]

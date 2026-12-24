@@ -1,6 +1,6 @@
 ## JOINT-02（docs/plans/2026-12-15-joint-rewards.md 第一节）：两个阵营一起给的服务。每趟最多选一种，也可以空着，和阵营专精各选各的。
 ##
-## 只看短板：双方都到了营地、声望都到 50 / 75 / 100 才开一、二、三档（[method tier]）。选了哪一种记在 [member CommissionBook.perks]，
+## 只看短板：双方都到了营地、声望都到 35 / 55 / 75（FAVOR-01 前是 50 / 75 / 100）才开一、二、三档（[method tier]）。选了哪一种记在 [member CommissionBook.perks]，
 ## 下一趟默认沿用。局内的那一半在 [JointModule]
 class_name JointServices
 extends RefCounted
@@ -35,7 +35,7 @@ const PAIRS := {
 	ASSAY: [&"society", &"envoy"],
 	GLAND: [&"hunters", &"society"],
 }
-const REPS: Array[int] = [50, 75, 100]
+const REPS: Array[int] = [35, 55, 75]
 const LAST := "joint"
 
 

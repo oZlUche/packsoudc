@@ -56,12 +56,12 @@ static func _again(flow: GameFlow, run: RunState) -> RunState:
 
 static func frame_setup(t: TestCase, root: Window) -> void:
 	t.begin("JOINT-03 · 出征页：无信者选不了；赐福没开选不了晶石献仪；不赐福的神也选不了")
-	var game = F._game(root, _reps(50))
+	var game = F._game(root, _reps(35))
 	var setup = F._setup(game)
 	t.eq(setup.joint_why(J.LAMP), UiText.t("spec.no_faith"), "没奉神")
 	Formal.open_temple(setup.flow, &"brute")
 	Pantheon.choose(setup.flow.meta, &"brute")
-	t.eq(setup.joint_why(J.RITE), UiText.t("field.prayer_locked"), "万神院 50：神坛还不能赐福")
+	t.eq(setup.joint_why(J.RITE), UiText.t("field.prayer_locked"), "万神院 35：神坛还不能赐福")
 	t.check(not setup.choose_joint(J.RITE) and setup.choose_joint(J.LAMP), "灯下施食照样能选")
 	setup.flow.meta.commissions.rep["pantheon"] = 75
 	t.check(setup.choose_joint(J.RITE), "75：能选")
@@ -71,7 +71,7 @@ static func frame_setup(t: TestCase, root: Window) -> void:
 
 
 static func frame_rite(t: TestCase, root: Window) -> void:
-	for rep in [50, 75, 100]:
+	for rep in [35, 55, 75]:
 		t.begin("JOINT-03 · 晶石献仪走一趟（%d）" % rep)
 		var got := _go(t, root, rep, J.RITE)
 		var game = got[0]
@@ -87,20 +87,20 @@ static func frame_rite(t: TestCase, root: Window) -> void:
 		t.eq(mod.rite(crystal.uid, best.uid), "", "硬献不收")
 		t.check(run.board.has_item(crystal.uid) and AltarModule.of(run).is_open(), "晶石还在，神坛还开着")
 		var ice := _drop(run, &"frost_fang")
-		t.eq(mod.why_not() == "", rep == 100, "只有带冰霜的：三档才行")
+		t.eq(mod.why_not() == "", rep == 75, "只有带冰霜的：三档才行")
 		var pool: Array[int] = []
 		for id: StringName in [&"flame_execution_blade", &"flame_bonesteel_broadsword", &"flame_composite_bow"]:
 			pool.append(_drop(run, id).uid)     # 地上的也算
 		t.eq(mod.why_not(), "", "能用")
 		var options := JointAltar.rite_options(run, crystal, mod.tier)
 		var fires: Array = options[&"fire"].map(func(i: ItemInstance) -> int: return i.uid)
-		t.eq(fires.size(), 1 if rep == 50 else 2, "一档一件，二档两件")
+		t.eq(fires.size(), 1 if rep == 35 else 2, "一档一件，二档两件")
 		t.check(fires.all(func(u: int) -> bool: return pool.has(u)) and not fires.has(best.uid), "都带火焰，原本那件不算")
-		t.eq(options.has(&"ice"), rep == 100, "三档才能改挑别的元素")
+		t.eq(options.has(&"ice"), rep == 75, "三档才能改挑别的元素")
 		t.eq(JSON.stringify(JointAltar.rite_options(run, crystal, mod.tier)[&"fire"].map(func(i: ItemInstance) -> int: return i.uid)), JSON.stringify(fires), "再看一遍还是这几件")
 		var other: int = pool.filter(func(u: int) -> bool: return not fires.has(u))[0]
 		t.eq(mod.rite(crystal.uid, other), "", "没抽中的不能挑")
-		var target: int = ice.uid if rep == 100 else fires[-1]
+		var target: int = ice.uid if rep == 75 else fires[-1]
 		var home := run.holder_of(target)
 		var second := _put(run, &"fire_crystal_low")
 		t.check(mod.rite(crystal.uid, target) != "", "献上")
@@ -117,7 +117,7 @@ static func frame_rite(t: TestCase, root: Window) -> void:
 
 static func frame_rite_staff(t: TestCase, root: Window) -> void:
 	t.begin("JOINT-03 · 元素认得全：施加的、标签写着的、附魔盖印的；没有元素的不算")
-	var got := _go(t, root, 75, J.RITE)
+	var got := _go(t, root, 55, J.RITE)
 	var run: RunState = got[1]
 	_clear(run)
 	var plain := _put(run, run.items.ids().filter(func(i: StringName) -> bool: return run.items.get_def(i).has_tag(&"weapon") and run.items.get_def(i).cell_count() <= 2 and Blessings.eligible(run.items.get_def(i)))[0])
@@ -132,7 +132,7 @@ static func frame_rite_staff(t: TestCase, root: Window) -> void:
 
 static func frame_one_aid(t: TestCase, root: Window) -> void:
 	t.begin("JOINT-03 · 同一座神坛只用一种：行愿袋、抄经夹、巡礼、晶石献仪；下一座照常")
-	var got := _go(t, root, 75, J.RITE)
+	var got := _go(t, root, 55, J.RITE)
 	var run: RunState = got[1]
 	var mod := JointModule.of(run)
 	var altar := AltarModule.of(run)
@@ -159,7 +159,7 @@ static func frame_one_aid(t: TestCase, root: Window) -> void:
 
 
 static func frame_lamp(t: TestCase, root: Window) -> void:
-	for rep in [50, 75, 100]:
+	for rep in [35, 55, 75]:
 		t.begin("JOINT-03 · 灯下施食走一趟（%d）" % rep)
 		var got := _go(t, root, rep, J.LAMP)
 		var game = got[0]
@@ -180,8 +180,8 @@ static func frame_lamp(t: TestCase, root: Window) -> void:
 		var was := food.entries.map(func(e: Dictionary) -> int: return int(e["left"]))
 		t.eq(mod.lamp(give.uid, [2] as Array[int]), "", "带坏处的不能延长")
 		t.eq(mod.lamp(give.uid, [0, 1, 3] as Array[int]), "", "三份不行")
-		var want := [1, 0, 0, 0] if rep == 50 else [2, 0, 0, 0]
-		if rep == 100:
+		var want := [1, 0, 0, 0] if rep == 35 else [2, 0, 0, 0]
+		if rep == 75:
 			want = [1, 1, 0, 0]
 			t.check(mod.lamp(give.uid, [0, 1] as Array[int]) != "", "两份各多 1 步")
 		else:

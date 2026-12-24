@@ -12,16 +12,11 @@ static func shortfall(meta: MetaState, def: TechDef) -> Dictionary:
 	if tier == null:
 		return {}
 	var out := {"insight": maxi(0, tier.insight - meta.insight) if def.is_mechanism() else 0, "items": {}}
-	var owned := {}
-	for inst in meta.warehouse.items():
-		var it := inst as ItemInstance
-		if it.def != null:
-			owned[String(it.def.id)] = int(owned.get(String(it.def.id), 0)) + 1
 	var need := TechService.needed(meta, def)
 	var keys := need.keys()
 	keys.sort()
-	for key in keys:
-		var short := int(need[key]) - int(owned.get(key, 0))
+	for key: String in keys:
+		var short := int(need[key]) - meta.warehouse.items().filter(func(it: ItemInstance) -> bool: return TechService.accepts(key, it.def)).size()
 		if short > 0:
 			(out["items"] as Dictionary)[key] = short
 	return out

@@ -19,8 +19,8 @@ const STRAP := "strap"
 const KINDS: Array[String] = [FOLD, BALLAST, LINING, STRAP]
 const MAX_LEVEL := 3
 
-const PCT := 10
-const EVEN_PCT := 20
+const PCT := 25
+const EVEN_PCT := 40
 ## 两边差不超过重的那侧的几分之一算平衡
 const EVEN_PART := 4
 

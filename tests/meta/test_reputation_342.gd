@@ -102,7 +102,10 @@ static func frame_panel(t: TestCase, root: Window) -> void:
 	p.show_sub("reputation")
 	t.check(p.find_child("Go_smithy", true, false) == null, "声望页不再放设施")
 	var row: Control = p.find_child("Rep_legion", true, false)
-	t.check(row != null and row.find_child("RepScale", true, false) != null and row.find_child("Gift_legion", true, false) != null, "389 定稿：每方一行，刻度 + 【赠礼】")
+	t.check(row != null and row.find_child("RepScale", true, false) == null and row.find_child("RepNext", true, false) != null and row.find_child("Gift_legion", true, false) != null, "FAVOR-01：每方一行，只写下一样 + 【看全部】【赠礼】")
+	p.show_all_rep(&"legion")
+	row = p.find_child("Rep_legion", true, false)
+	t.check(row.find_child("RepScale", true, false) != null, "【看全部】：整条刻度")
 	var gift := p.find_child("Gift_legion", true, false) as Button
 	var due := Commissions.gifts_due(f.meta, Commissions.faction(&"legion"))
 	t.check(gift != null and gift.disabled == (due <= 0), "【赠礼】没有可领就灰着（可领 %d）" % due)

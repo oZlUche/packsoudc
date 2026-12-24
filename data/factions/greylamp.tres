@@ -93,8 +93,8 @@ gift_pool = Array[Dictionary]([{
 gift_rows = Array[Dictionary]([{
 "id": "soup_basket",
 "items": {
-"ration": 6,
-"vegetable_soup": 6
+"ration": 10,
+"vegetable_soup": 10
 },
 "name": "热汤篮",
 "names": {
@@ -116,8 +116,8 @@ gift_rows = Array[Dictionary]([{
 }, {
 "id": "night_meal",
 "items": {
-"dried_fruit": 6,
-"salted_meat": 6
+"dried_fruit": 8,
+"salted_meat": 8
 },
 "name": "夜班餐",
 "names": {
@@ -169,7 +169,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in cloth materials: {n}"
 },
-"u": 8
+"u": 13
 }, {
 "goal": "defeat_enemies",
 "name": "护送",
@@ -199,5 +199,5 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Bring back {n} kinds of ingredients in one run"
 },
-"u": 12
+"u": 15
 }])

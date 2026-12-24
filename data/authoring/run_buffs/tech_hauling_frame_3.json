@@ -4,13 +4,14 @@
   "display_names": {
     "en": "Pack Rig (Tech)"
   },
-  "description": "负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%",
+  "description": "负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%；背得轻时耐力回复 +{haul_frame_light}%",
   "scope": "META",
   "effects": [
     {
       "type": "haul_frame",
       "percent": 30,
-      "cap": 25
+      "cap": 25,
+      "light": 3
     }
   ]
 }

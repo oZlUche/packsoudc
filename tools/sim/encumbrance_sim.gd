@@ -108,6 +108,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	_prepare(f)
 	if difficulty != null and difficulty.requires_unlock != &"":
 		f.meta.grant_unlock(difficulty.requires_unlock)
+	f.meta.grant_unlock(StringName("main:" + String(c.chapter.id)))
 	if night:
 		f.meta.core_clears.append(c.chapter.id)
 		f.night = true

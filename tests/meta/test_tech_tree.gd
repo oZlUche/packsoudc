@@ -357,7 +357,7 @@ static func frame_owned_count_quick_submit(t: TestCase, root: Window) -> void:
 	t.eq(steel.text if steel != null else "", "交 2", "k = min(还差 2, 拥有 5)")
 	steel.pressed.emit()
 	t.eq(TechService.deposited(m, &"undaunted", &"steel_ingot"), 2, "交齐两块")
-	t.eq(panel._owned_counts().get("steel_ingot", 0), 3, "仓库剩三块")
+	t.eq(m.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"steel_ingot").size(), 3, "仓库剩三块")
 	t.is_null(panel.submit_button(&"steel_ingot"), "交齐：按钮没了")
 	t.check(String(panel.panel_texts()["cost"]).contains("　✓　2 / 2"), "账目行：名称打 ✓、已交 / 需要 2 / 2：%s" % panel.panel_texts()["cost"])
 	t.check(panel.line_text().contains("交了 2 件"), "提示：%s" % panel.line_text())

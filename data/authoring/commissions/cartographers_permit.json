@@ -25,5 +25,6 @@
   "client": "协会绘图员",
   "clients": {
     "en": "Society draughtsman"
-  }
+  },
+  "funds": 15
 }

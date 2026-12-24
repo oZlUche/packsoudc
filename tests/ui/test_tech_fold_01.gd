@@ -201,9 +201,9 @@ static func run_tech(t: TestCase) -> void:
 	t.not_null(def, "有这项科技")
 	if def == null:
 		return
-	t.eq(def.tiers.map(func(x: TechTier) -> int: return x.insight), [1, 2, 2], "价钱")
+	t.eq(def.tiers.map(func(x: TechTier) -> int: return x.insight), [1, 1, 2], "价钱")
 	var m := MetaState.new(GameFlow.load_meta_rules())
-	m.insight = 5
+	m.insight = 4
 	t.eq(TechService.gates_left(m, def).size(), 2, "两个条件都差")
 	t.check(not TechService.upgrade(m, def), "升不了")
 	m.tech_levels["hauling"] = 1
@@ -214,7 +214,7 @@ static func run_tech(t: TestCase) -> void:
 		t.check(TechService.upgrade(m, def), "升到 %d" % lv)
 		t.eq(m.fold_level, lv, "能折到 %d 级" % lv)
 		t.check(def.effect.describe_level(lv) != "", "写着这一级能做什么")
-	t.eq(m.insight, 0, "共花 5 点见识")
+	t.eq(m.insight, 0, "共花 4 点见识")
 	t.check(not m.to_dict().has("fold_level"), "等级推算，不入档")
 
 

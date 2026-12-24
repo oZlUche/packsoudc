@@ -184,7 +184,7 @@
         "material": "metal"
       },
       "cap": 3,
-      "u": 8,
+      "u": 13,
       "name": "收金属",
       "names": {
         "en": "Metal Wanted"
@@ -200,7 +200,7 @@
         "material": "wood"
       },
       "cap": 2,
-      "u": 8,
+      "u": 13,
       "name": "收木料",
       "names": {
         "en": "Timber Wanted"

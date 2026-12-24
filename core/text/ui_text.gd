@@ -577,6 +577,8 @@ const TEXT := {
 	"commission.opened": {"zh": "%s开放了", "en": "%s is now open"},
 	"commission.rep": {"zh": "声望 %d", "en": "Standing %d"},
 	"commission.rep_next": {"zh": "声望 %d，下一个节点还差 %d", "en": "Standing %d, %d to the next milestone"},
+	"commission.rep_all": {"zh": "看全部", "en": "See all"},     # FAVOR-01
+	"commission.rep_less": {"zh": "收起", "en": "Less"},
 	"node.need": {"zh": "还差 %d 点", "en": "%d more to go"},
 	"node.reached": {"zh": "已到", "en": "Reached"},
 	"node.kind_letter": {"zh": "委托", "en": "Commissions"},
@@ -627,7 +629,7 @@ const TEXT := {
 	"node.effect_share_order": {"zh": "拼单：每次出征回来，可给一笔打造省 10% 工钱，最多 30 金", "en": "Shared order: after each expedition, cut one forging fee by 10%, up to 30 gold"},
 	"node.effect_rack_rental": {"zh": "驮具作坊：出发前可花 25 金租一只 8 格背架，三种形状选一种，回来就还", "en": "Rack workshop: rent an 8-cell rack for 25 gold before setting out. Three shapes, returned after the run"},     # RACK-01
 	"node.effect_return_cart": {"zh": "回程车：每轮告示可把一张后勤纸条改成运输单，带出 2 件指定材料，不用上交", "en": "Return cart: once per board refresh, turn a Logistics notice into a haul of 2 materials you keep"},
-	"node.effect_full_load": {"zh": "整车配载：拼单用在占 4 格以上的大件上，改省 20% 工钱，最多 60 金", "en": "Full load: a shared order on an item of 4+ cells cuts 20% instead, up to 60 gold"},
+	"node.effect_full_load": {"zh": "整车配载：拼单用在占 3 格以上的大件上，改省 20% 工钱，最多 60 金", "en": "Full load: a shared order on an item of 3+ cells cuts 20% instead, up to 60 gold"},
 	# FACTION-04：灰灯和地图协会的 50 到 100
 	"node.effect_cookware": {"zh": "锅具：食堂里能买蒸屉、铁板和长柄勺，摆进锅里用", "en": "Cookware: the canteen sells a steamer, a griddle and a long ladle to set in the pot"},     # POT-01
 	"ware.title": {"zh": "锅具", "en": "Cookware"},
@@ -969,7 +971,7 @@ const TEXT := {
 	"rub.surveyor": {"zh": "拓本和勘探员不能一起用", "en": "A rubbing and the Surveyor can't be used together"},
 	"atlas.first": {"zh": "底图一", "en": "Map 1"},
 	"atlas.second": {"zh": "底图二", "en": "Map 2"},
-	"node.effect_sluice": {"zh": "水闸所：出发前花 40 金开一道闸，多一条近路，淹一条旧路", "en": "Sluice house: before setting out, pay 40 gold to open a gate. One shortcut opens, one old road floods"},
+	"node.effect_sluice": {"zh": "水闸所：出发前花 30 金开一道闸，多一条近路，淹一条旧路", "en": "Sluice house: before setting out, pay 30 gold to open a gate. One shortcut opens, one old road floods"},
 	"sluice.title": {"zh": "开闸", "en": "Sluice"},
 	"sluice.none": {"zh": "不开", "en": "None"},
 	"sluice.gate": {"zh": "%d 号", "en": "No. %d"},
@@ -4642,6 +4644,8 @@ const TEXT := {
 	"bonus.damage_amp_always": {"zh": "直接伤害 +%d%%", "en": "Direct damage +%d%%"},
 	"bonus.damage_amp_self_half": {"zh": "生命不高于一半时，直接伤害 +%d%%", "en": "Direct damage +%d%% at or below half HP"},
 	"bonus.damage_amp_foe_under_half": {"zh": "对手生命低于一半时，直接伤害 +%d%%", "en": "Direct damage +%d%% against foes below half HP"},
+	"bonus.light": {"zh": "；背得轻时耐力回复 +%d%%", "en": "; +%d%% Stamina regen while not burdened"},
+	"strip.light": {"zh": "背得轻：耐力回复 +%d%%", "en": "Traveling light: +%d%% Stamina regen"},
 	"bonus.carry_cap": {"zh": "负重上限 %s", "en": "Max Load %s"},
 	"bonus.erosion_resist": {"zh": "侵蚀让你失去的体力少 %d 点", "en": "Erosion costs %d less Vitality"},
 	"bonus.extra_searches": {"zh": "每个搜索点多搜 %d 次", "en": "Extra searches per search spot: %d"},
@@ -5362,8 +5366,8 @@ const TEXT := {
 	"tune.tab_fold": {"zh": "折角", "en": "Fold"},
 	"tune.tab_ballast": {"zh": "配重扣", "en": "Buckles"},
 	"tune.tab_lining": {"zh": "衬板", "en": "Liner"},
-	"tune.ballast_1": {"zh": "两件材料贴着包相对的两边，合计减重 10%", "en": "Two materials against opposite edges weigh 10% less together"},
-	"tune.ballast_2": {"zh": "两边相差不超过重的那侧四分之一时，减重 20%", "en": "20% less when the two differ by at most a quarter of the heavier"},
+	"tune.ballast_1": {"zh": "两件材料贴着包相对的两边，合计减重 25%", "en": "Two materials against opposite edges weigh 25% less together"},
+	"tune.ballast_2": {"zh": "两边相差不超过重的那侧四分之一时，减重 40%", "en": "40% less when the two differ by at most a quarter of the heavier"},
 	"tune.ballast_3": {"zh": "两边平衡时可以不减重，抵掉这一趟的下一次超重移动，每趟一次", "en": "While balanced, you may skip the saving to cancel the extra cost of your next overloaded move, once per run"},
 	"tune.lining_1": {"zh": "把包里一件的箭头顺时针转 90°", "en": "Turn one item's arrows 90° clockwise"},
 	"tune.lining_2": {"zh": "也能逆时针转，或者掉头", "en": "Also counterclockwise, or all the way around"},
@@ -5420,6 +5424,10 @@ const TEXT := {
 	"tech.material_tip": {"zh": "%s：已交 %d / 需要 %d（上交即消耗，交了不能退）", "en": "%s: handed in %d / need %d (handed-in items are used up; no refunds)"},
 	"tech.material_done": {"zh": "　✓", "en": " ✓"},
 	"tech.owned": {"zh": "拥有 %d", "en": "Owned %d"},
+	"tech.any_part": {"zh": "史诗兽材任选一种：%s", "en": "Any epic beast part: %s"},
+	"tech.any_epic": {"zh": "任选一种史诗兽材", "en": "Any epic beast part"},
+	"tech.any_switch": {"zh": "点一下换一种交", "en": "Click to pay with another"},
+	"tech.pays_with": {"zh": "交 %s", "en": "Pays with %s"},
 	"tech.submit_k": {"zh": "交 %d", "en": "Hand in %d"},
 	"tech.light_up": {"zh": "点亮", "en": "Light up"},
 	"tech.upgrade": {"zh": "升级", "en": "Upgrade"},
@@ -5717,6 +5725,18 @@ const TEXT := {
 	"tip.stone_none": {"zh": "基石：这一类道具没有加成", "en": "Cornerstone: no bonus for this kind of item"},
 	"tip.role_pillar_text": {"zh": "既不是大地也不是穹顶的道具（夹在中间那几圈）。", "en": "An item that is neither Earth nor Dome (in the rings between)."},
 	"tip.pinned": {"zh": "随身：拿不下、丢不掉", "en": "Kit: can't be removed or dropped"},     # 255：悬浮窗最后一行灰小字
+	# USE-01：悬浮窗「哪里用得到」展开的那一列、仓库筛选
+	"uses.short": {"zh": "差 %d 份", "en": "%d short"},
+	"uses.funds": {"zh": "差 %d 金币", "en": "%d gold short"},
+	"uses.ready": {"zh": "料齐了", "en": "Ready"},
+	"uses.dust": {"zh": "%d 尘", "en": "%d dust"},
+	"uses.any_canteen": {"zh": "下锅", "en": "Cook it"},
+	"uses.any_brew": {"zh": "入桶", "en": "Brew it"},
+	"uses.any_alchemy": {"zh": "炼成尘", "en": "Melt it to dust"},
+	"uses.rest": {"zh": "另有 %d 条", "en": "%d more"},
+	"uses.rest_more": {"zh": "另有 %d 条，还有别的用处", "en": "%d more, and other uses"},
+	"uses.more": {"zh": "还有别的用处", "en": "Has other uses too"},
+	"meta.filter_now": {"zh": "眼下用得到", "en": "Needed now"},
 	"tip.pin_moves": {"zh": "随身：棋盘上能挪，丢不掉", "en": "Kit: moves around your board, can't be dropped"},     # 256：军功牌
 	"meta.sell_skipped": {"zh": "（跳过 %d 件锁定的）", "en": " (skipped %d locked)"},
 	"meta.sell_skip_fav": {"zh": "（跳过收藏 %d 件）", "en": " (keeps %d favorites)"},     # 265：一键出售的预览与结果

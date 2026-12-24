@@ -122,7 +122,8 @@
         "black_bean",
         "cabbage",
         "turnip"
-      ]
+      ],
+      "each": 3
     },
     {
       "id": "orchard_bag",
@@ -141,7 +142,7 @@
         "honeydew",
         "mountain_pear"
       ],
-      "each": 2
+      "each": 4
     },
     {
       "id": "herb_pack",
@@ -155,9 +156,9 @@
         35
       ],
       "items": {
-        "dried_herbs": 2,
-        "mint_bundle": 1,
-        "fragrant_root": 1
+        "dried_herbs": 4,
+        "mint_bundle": 4,
+        "fragrant_root": 5
       }
     },
     {
@@ -172,8 +173,8 @@
         20
       ],
       "items": {
-        "datura_flower": 1,
-        "mint_bundle": 1
+        "datura_flower": 4,
+        "mint_bundle": 2
       },
       "crops": [
         "datura_flower"
@@ -191,7 +192,7 @@
         "material": "herb"
       },
       "cap": 2,
-      "u": 8,
+      "u": 10,
       "name": "收草药",
       "names": {
         "en": "Herbs Wanted"
@@ -199,7 +200,21 @@
       "text": "交 {n} 件草药",
       "texts": {
         "en": "Hand in herbs: {n}"
-      }
+      },
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
     },
     {
       "goal": "hand_in",
@@ -207,7 +222,7 @@
         "material": "wood"
       },
       "cap": 2,
-      "u": 8,
+      "u": 13,
       "name": "收篱木",
       "names": {
         "en": "Fence Timber"

@@ -77,6 +77,17 @@ static func temper_of(id: StringName) -> String:
 	return UiText.pick(ROWS[id]["temper"]) if ROWS.has(id) else ""
 
 
+## 这件货喜欢挨着什么：冻鱼挨着冰霜的不化，猎犬挨着食物不乱跑
+static func likes(id: StringName, def: ItemDef) -> bool:
+	return (id == FISH and icy(def)) or (id == HOUND and def.has_tag(&"food"))
+
+
+## 挨着它的货不化：冰霜的东西
+static func icy(def: ItemDef) -> bool:
+	return def.has_tag(&"ice") or def.crystal_family == &"frost" \
+		or def.applies.any(func(a: ElementApply) -> bool: return a != null and a.buff != null and a.buff.element == &"ice")
+
+
 #region 坏了几档
 static func hurt_of(inst: ItemInstance) -> int:
 	return maxi(0, int(inst.state.get(HURT, 0))) if inst != null else 0
