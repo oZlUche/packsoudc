@@ -7,9 +7,11 @@ extends VBoxContainer
 signal closed
 signal submitted(uid: int)
 signal cancelled
+## 正在看的那件换了（战前屏在背包上描出它）
+signal looked(uid: int)
 
 const WIDTH := 460.0
-const KEY_SIZE := Vector2(150, 34)
+const KEY_SIZE := Vector2(200, 34)
 
 var data: Dictionary = {}
 ## 这一场已定的那件（0 = 还没定）
@@ -62,7 +64,7 @@ func select(uid: int) -> int:
 			var wid := int(row["uid"])
 			var ok := String(row["why"]) == ""
 			var on := wid == current
-			var k := UiTheme.flat_key(String(row["name"]), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
+			var k := UiTheme.flat_key(String(row["label"]), UiTheme.PAPER, LevelPickPanel.KEY_HOVER if on else LevelPickPanel.KEY_LINE,
 				LevelPickPanel.KEY_HOVER, UiTheme.INK if on else UiTheme.INK_SOFT, KEY_SIZE, 15)
 			k.name = "SunWeapon_%d" % wid
 			k.disabled = not ok or chosen > 0     # 定了先取消再换
@@ -97,6 +99,7 @@ func select(uid: int) -> int:
 	shut.name = "SunClose"
 	shut.pressed.connect(func() -> void: closed.emit())
 	foot.add_child(shut)
+	looked.emit(current)
 	return current
 
 
@@ -112,7 +115,7 @@ func _can(uid: int) -> bool:
 func _name_of(uid: int) -> String:
 	for row in data.get("rows", []):
 		if int(row["uid"]) == uid:
-			return String(row["name"])
+			return String(row["label"])
 	return "?"
 
 

@@ -117,7 +117,7 @@ static func run_cargo(t: TestCase) -> void:
 	t.eq(L.all_rows(f), [] as Array[Dictionary], "不带了，不划线")
 	f.last_cargo = {"id": "cargo_eggs", "end": "lost"}
 	t.eq(L.all_rows(f), [] as Array[Dictionary], "丢了，不划线")
-	f.last_cargo = {"id": "cargo_eggs", "end": "delivered"}
+	L.won(f.meta, "cargo:cargo_eggs")
 	_struck(t, f, "cargo:cargo_eggs")
 	_done(f)
 
@@ -290,7 +290,7 @@ static func run_paper(t: TestCase) -> void:
 	t.eq([_ids(L.paper(f)), L.all_rows(f).size()], [_ids(all).slice(1, 6), 7], "收起一行，后面的补上")
 	var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())), f.items, m.rules)
 	t.eq(back.ends_off, ["cargo:cargo_eggs"] as Array[String], "读回来")
-	t.eq(m.to_dict().keys().filter(func(k: String) -> bool: return k.begins_with("ends")), ["ends_off"], "只存收起了哪几行")
+	t.eq(m.to_dict().keys().filter(func(k: String) -> bool: return k.begins_with("ends")), ["ends_off"], "没出发过，只存收起了哪几行")
 	L.set_off(f, "cargo:cargo_eggs", false)
 	t.eq([_ids(L.paper(f)), m.to_dict().has("ends_off")], [_ids(all).slice(0, 5), false], "放回来")
 	L.set_off(f, "cargo:cargo_eggs", true)
@@ -300,9 +300,16 @@ static func run_paper(t: TestCase) -> void:
 	for raw: Variant in [null, 3, {}, [1, null], "x"]:
 		t.eq(L.from_save(raw), [] as Array[String], "坏档")
 	L.depart(f)
-	f.ends_save = "别的存档"
 	m.letters = {"came": 1, "said": [0]}
-	t.eq(L.done_rows(f), [] as Array[Dictionary], "换了存档，不划别人的")
+	var struck := L.done_rows(f)
+	f.meta = MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())), f.items, m.rules)
+	var again := L.done_rows(f)
+	t.eq([_ids(struck), _ids(again)], [["watch:0"], ["watch:0"]], "关掉再开，划着的还在")
+	for k: String in ["name", "map", "tab", "done"]:
+		t.eq(str(again[0][k]), str(struck[0][k]), "读回来一样：%s" % k)
+	t.eq(String(again[0]["art"]["tab"]), String(struck[0]["art"]["tab"]), "图也在")
+	for raw: Variant in [null, 3, {}, [1, null, {}, {"id": 2}, {"id": "a", "name": "b", "art": 1}], "x"]:
+		t.eq(L.last_from_save(raw), [] as Array[Dictionary], "坏档没有纸")
 	_done(f)
 
 
@@ -318,7 +325,9 @@ static func run_trip(t: TestCase) -> void:
 	kit.id = &"ends"
 	kit.items = [&"bag_leather", UndeliveredLetter.LETTER] as Array[StringName]
 	t.check(f.begin(f.chapter_of(&"free_mode"), kit, 7) != null, "出发")
-	t.eq([_ids(f.ends_last), f.ends_save == f.meta.session_id()], [["letter"], true], "记下这一张纸")
+	t.eq(_ids(f.meta.ends_last), ["letter"], "记下这一张纸")
+	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(f.meta_path))
+	t.eq(_ids(L.last_from_save(disk.get("meta", disk).get("ends_last"))), ["letter"], "出发就写进存档")
 	f.meta.set_flag(UndeliveredLetter.HOME, 1)
 	t.eq(_ids(L.done_rows(f)), ["letter"], "回来划掉")
 	NodeTrial.leave(f)

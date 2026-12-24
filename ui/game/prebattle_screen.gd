@@ -252,6 +252,8 @@ func open(payload: Dictionary) -> void:
 	if P07SunRun.active(flow.run):
 		_sun_btn = _button(_sun_label(), func(): open_sun_pick(), 14)
 		_sun_btn.name = "SunRunKey"
+		_sun_btn.mouse_entered.connect(func(): _mark_sun(int(P07SunRun.plan_now(flow.run).get("uid", 0))))     # 指着键，背包上描出定了的那件
+		_sun_btn.mouse_exited.connect(func(): _mark_sun(0))
 		buttons.add_child(_sun_btn)
 	# P07-L1-12：本趟接受了技巧「让手」—— 多一枚「让手」键，按下弹选择（选一件让出、一件接手）
 	if P07SkillYieldRun.pick_open(flow.run):
@@ -898,6 +900,8 @@ func _refresh() -> void:
 		_hundred.text = UiText.t("hundred.key") % UiText.t("hundred.mode_" + String(SkillHundredPerk.mode_of(LevelModule.of(flow.run))))
 		if _hundred_box != null:
 			_hundred_box.refresh()
+	if _sun_btn != null:
+		_sun_btn.text = _sun_label()     # 定了的那件拿出背包就不算了
 	_marcus_opening.text = marcus_opening_hint(flow.run, player_spec)
 	_marcus_opening.visible = _marcus_opening.text != ""
 	_show_wealth()
@@ -1054,6 +1058,8 @@ func open_sun_pick() -> P07SunRunPick:
 	var pick := P07SunRunPick.new(P07SunRun.receivers(flow.run), int(P07SunRun.plan_now(flow.run).get("uid", 0)), P07SunRun.last_line(flow.run))
 	frame.content.add_child(pick)
 	pick.closed.connect(close_sun_pick)
+	pick.looked.connect(_mark_sun)
+	_mark_sun(pick.current)
 	pick.submitted.connect(func(uid: int) -> void:
 		flow.sun_run_submit(uid)
 		_sun_btn.text = _sun_label())
@@ -1073,6 +1079,12 @@ func close_sun_pick() -> void:
 	if _sun_page != null:
 		_sun_page.queue_free()
 		_sun_page = null
+	_mark_sun(0)
+
+
+## 背包上描出正在看的那件（0 = 收掉），借选中的描边
+func _mark_sun(uid: int) -> void:
+	_inv.board_view.set_selection([uid] if uid > 0 else [])
 
 
 ## P07-L1-12：弹「让手」（遮罩 + 石板）。返回那一块（没接受让手 = null）
