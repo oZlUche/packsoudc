@@ -48,7 +48,10 @@ func _go() -> void:
 	var steps: Array[int] = [to, here, to, here]
 	for i in steps.size():
 		var said := int(ActionPreview.of(rs, [steps[i]] as Array[int])[ActionPreview.ACTIONS])
-		f.travel_to(steps[i]) if f.has_method("travel_to") else rs.travel.step_to(steps[i])
+		if f.has_method("travel_to"):
+			f.travel_to(steps[i])
+		else:
+			rs.travel.step_to(steps[i])
 		S.settle(f)
 		f._flush()
 		print("STEP %d 预览 %d 真走 %d 剩 %d" % [i, said, rs.travel.last_cost, HaulRelief.backs_left(rs)])
