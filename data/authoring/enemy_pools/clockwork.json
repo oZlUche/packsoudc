@@ -93,7 +93,7 @@
     },
     {
       "enemy": "brass_twins",
-      "share": 0.1,
+      "share": 0.2,
       "node_types": [
         "elite"
       ]
