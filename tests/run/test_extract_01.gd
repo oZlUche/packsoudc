@@ -322,7 +322,7 @@ static func run_sources(t: TestCase) -> void:
 			n.id = 1
 			n.type = &"shop"
 			n.content_seed = 1000 + i
-			var s := ShopSession.new(n, rules, c.items, Wallet.new(100), 0.5, 1.0, null, false, Callable(), on)
+			var s := ShopSession.new(n, rules, c.items, Wallet.new(100), 0.5, 1.0, null, false, Callable(), 0, on)
 			shelves.append(s.board.items().map(func(x: ItemInstance) -> Array: return [x.def.id, x.origin, x.rotation]))
 		if shelves[0] != shelves[1]:
 			hits += 1
