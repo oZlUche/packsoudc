@@ -1,0 +1,72 @@
+{
+  "id": "aged_herb_bitters",
+  "display_name": "陈酿药草苦酒",
+  "display_names": {
+    "en": "Aged Herb Bitters"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 8,
+  "tags": [
+    "remedy",
+    "crafted",
+    "no_random_source",
+    "brew"
+  ],
+  "material": "clay",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.8
+        },
+        "costs": [
+          {
+            "type": "status_condition",
+            "any_debuff": true,
+            "on_self": true,
+            "negate": true
+          }
+        ],
+        "effects": [
+          {
+            "type": "change_resource"
+          }
+        ]
+      },
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.8
+        },
+        "costs": [
+          {
+            "type": "status_condition",
+            "any_debuff": true,
+            "on_self": true
+          }
+        ],
+        "effects": [
+          {
+            "type": "remove_status",
+            "any_debuff": true,
+            "stacks": 4
+          },
+          {
+            "type": "change_resource",
+            "amount": 10.0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_pr1ug"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_gsx3r"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_h1suy"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_udp5m"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_qfsm1"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_1md5t"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="7_ppvm1"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="8_f0jgj"]
+[ext_resource type="Script" path="res://core/battle/effects/apply_status.gd" id="9_vt74d"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_battle_start.gd" id="10_m2ebw"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="11_wc513"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="12_vk001"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="13_qhcha"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="14_ivcbf"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="15_o7e35"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="16_jqjxl"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="17_eqveu"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="18_2booj"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="19_atmcc"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="20_nqskd"]
+
+[sub_resource type="Resource" id="Resource_cildb"]
+script = ExtResource("4_udp5m")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_56n8s"]
+script = ExtResource("8_f0jgj")
+id = &"aged_mead_balm"
+display_name = "陈酿蜂蜜滋养"
+display_names = {
+"en": "Aged Honey Balm"
+}
+stackable = false
+heal_boost = 56
+
+[sub_resource type="Resource" id="Resource_gr7xb"]
+script = ExtResource("9_vt74d")
+target = 1
+buff = SubResource("Resource_56n8s")
+
+[sub_resource type="Resource" id="Resource_n0evv"]
+script = ExtResource("10_m2ebw")
+metadata/part_ref = &"on_battle_start"
+
+[sub_resource type="Resource" id="Resource_faju8"]
+script = ExtResource("3_h1suy")
+trigger = SubResource("Resource_n0evv")
+cadence = SubResource("Resource_cildb")
+effects = Array[ExtResource("6_1md5t")]([SubResource("Resource_gr7xb")])
+
+[sub_resource type="Resource" id="Resource_03ws6"]
+script = ExtResource("11_wc513")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_tf2ag"]
+script = ExtResource("12_vk001")
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_38pb0"]
+script = ExtResource("13_qhcha")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_oi7n8"]
+script = ExtResource("3_h1suy")
+trigger = SubResource("Resource_38pb0")
+cadence = SubResource("Resource_03ws6")
+effects = Array[ExtResource("6_1md5t")]([SubResource("Resource_tf2ag")])
+
+[sub_resource type="Resource" id="Resource_omj7c"]
+script = ExtResource("14_ivcbf")
+rules = Array[ExtResource("3_h1suy")]([SubResource("Resource_faju8"), SubResource("Resource_oi7n8")])
+
+[sub_resource type="Resource" id="Resource_5u1el"]
+script = ExtResource("19_atmcc")
+
+[resource]
+script = ExtResource("18_2booj")
+id = &"aged_honey_mead"
+display_name = "陈酿蜂蜜酒"
+display_names = {
+"en": "Aged Honey Wine"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_5u1el")
+rarity = 3
+value = 8
+tags = Array[StringName]([&"remedy", &"crafted", &"no_random_source", &"brew"])
+material = "clay"
+combat = SubResource("Resource_omj7c")

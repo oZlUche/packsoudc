@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_srntw"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_ew20m"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_3nhiv"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_a8tus"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_nlwlt"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_v8npa"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_hn3f6"]
+[ext_resource type="Script" path="res://core/battle/effects/shift_axis.gd" id="8_1p81m"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_u5mc8"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_u8yd7"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_dxcql"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_4kyt2"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_86toq"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_o3dqy"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_14cq4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_8l7ek"]
+
+[sub_resource type="Resource" id="Resource_c54xx"]
+script = ExtResource("4_a8tus")
+seconds = 6.0
+use_haste = false
+
+[sub_resource type="Resource" id="Resource_ayln4"]
+script = ExtResource("6_v8npa")
+metadata/part_ref = &"uses_1"
+
+[sub_resource type="Resource" id="Resource_bcjhi"]
+script = ExtResource("8_1p81m")
+target = 0
+axis = &"attack_speed"
+delta = -4
+
+[sub_resource type="Resource" id="Resource_ewglf"]
+script = ExtResource("9_u5mc8")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_lbol2"]
+script = ExtResource("3_3nhiv")
+trigger = SubResource("Resource_ewglf")
+cadence = SubResource("Resource_c54xx")
+costs = Array[ExtResource("5_nlwlt")]([SubResource("Resource_ayln4")])
+effects = Array[ExtResource("7_hn3f6")]([SubResource("Resource_bcjhi")])
+
+[sub_resource type="Resource" id="Resource_yk5fu"]
+script = ExtResource("10_u8yd7")
+rules = Array[ExtResource("3_3nhiv")]([SubResource("Resource_lbol2")])
+
+[sub_resource type="Resource" id="Resource_r2e8v"]
+script = ExtResource("15_14cq4")
+
+[resource]
+script = ExtResource("14_o3dqy")
+id = &"mourner_bell"
+display_name = "送葬人的铃"
+display_names = {
+"en": "Mourner's Bell"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_r2e8v")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "metal"
+combat = SubResource("Resource_yk5fu")

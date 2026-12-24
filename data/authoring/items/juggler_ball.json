@@ -1,0 +1,40 @@
+{
+  "id": "juggler_ball",
+  "display_name": "杂耍艺人的彩球",
+  "display_names": {
+    "en": "Juggler's Ball"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 2,
+  "tags": [
+    "trinket"
+  ],
+  "material": "leather",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5,
+          "use_haste": false
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "resource_key": "stamina",
+            "amount": 10.0
+          }
+        ]
+      }
+    ]
+  }
+}
