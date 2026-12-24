@@ -1075,6 +1075,9 @@ static func import_market_stall(data: Dictionary, ctx: Context, report: ImportRe
 	for id in def.staple_ids:
 		if not ctx.items.is_empty() and not ctx.items.has(id):
 			report.error("staple_ids", "找不到道具 '%s'" % id)
+	for id: String in def.staple_from:
+		if not ctx.items.is_empty() and not ctx.items.has(StringName(id)):
+			report.error("staple_from", "找不到道具 '%s'" % id)
 	return def
 
 
