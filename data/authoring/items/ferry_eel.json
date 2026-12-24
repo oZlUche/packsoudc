@@ -1,0 +1,30 @@
+{
+  "id": "ferry_eel",
+  "display_name": "摆渡鳗",
+  "display_names": {
+    "en": "Ferryman's Eel"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "value": 48,
+  "eat_steps": 8,
+  "eat_axes": {
+    "regen_stamina": 8
+  },
+  "eat_road": {
+    "chill_calm": 3
+  }
+}

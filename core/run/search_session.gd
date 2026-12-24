@@ -100,8 +100,12 @@ func _init(p_node: MapNode, p_rules: SearchRules, p_items: ItemDatabase, p_rng: 
 
 ## buff 给的额外次数（[RunContext.extra_searches]），开会话时由 NodeEvents 设
 var extra_searches: int = 0
+## WEATHER-01 下雨：这一次翻到带这些标签的，头一件多得一份（空 = 没这回事）
+var echo_tags: Array[StringName] = []
 ## FACTION-01（勘探员）：规则给的次数里少几次，最少留 1 次；buff 给的照加
 var fewer_searches: int = 0
+## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
+var water_searches: int = 0
 
 
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
@@ -111,7 +115,8 @@ func max_total() -> int:
 		base = int(node.content["search_max"])
 	if fewer_searches > 0:
 		base = maxi(mini(base, 1), base - fewer_searches)
-	return base + maxi(0, extra_searches)
+	var total := base + maxi(0, extra_searches)
+	return total + water_searches if water_searches >= 0 else maxi(mini(total, 1), total + water_searches)
 
 
 ## 至少得搜几次才能走（节点内容 `search_min`，083）；0 = 随时可以走
@@ -155,6 +160,8 @@ func search() -> Dictionary:
 		got = drawn["got"]
 		normal_drew = bool(drawn["drew"])
 		var crng: RandomNumberGenerator = drawn["crng"]
+		if normal_drew:
+			_echo(got)
 		if not detached:
 			keep_tip(got)
 		found.append_array(got)
@@ -243,6 +250,15 @@ func search() -> Dictionary:
 		_end(&"encounter")
 	# 搜满了不在这里结束：屏还要把最后一次的收获亮出来给玩家拖，玩家按「离开」才算走（084）
 	return result
+
+
+## WEATHER-01 下雨：[param got] 里头一件对得上标签的再添一份。不掷随机数
+func _echo(got: Array[StringName]) -> void:
+	for id in got:
+		var d := items.get_def(id)
+		if d != null and not d.is_unique() and echo_tags.any(func(t: StringName) -> bool: return d.tags.has(t)):
+			got.append(id)
+			return
 
 
 ## 第 [param k] 次搜（没遇敌）翻到哪几件：{got, drew（是不是照规则抽的）, crng（魔晶石那一条随机数，剧本给的 = null）}。

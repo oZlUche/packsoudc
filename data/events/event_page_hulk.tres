@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_rpgt8"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_s5h1v"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="3_7cbfp"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_r3jye"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_10blt"]
+
+[sub_resource type="Resource" id="Resource_dx4pf"]
+script = ExtResource("3_7cbfp")
+flag = &"event_page_hulk"
+
+[sub_resource type="Resource" id="Resource_fgmv0"]
+script = ExtResource("1_rpgt8")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+outcomes = Array[ExtResource("2_s5h1v")]([SubResource("Resource_dx4pf")])
+
+[sub_resource type="Resource" id="Resource_ldsgk"]
+script = ExtResource("1_rpgt8")
+label = "放回原处"
+labels = {
+"en": "Put it back"
+}
+
+[resource]
+script = ExtResource("5_10blt")
+id = &"event_page_hulk"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「没有路了，前面是水。我把最后一块路标立在船头，朝着来的方向。」"
+texts = {
+"en": "\"There is no more road, only water. I set the last signpost at the bow, facing the way I came.\""
+}
+options = Array[ExtResource("1_rpgt8")]([SubResource("Resource_fgmv0"), SubResource("Resource_ldsgk")])

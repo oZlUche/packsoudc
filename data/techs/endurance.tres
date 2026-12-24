@@ -1,23 +1,41 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="1_ywjs2"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_sl5kv"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_qqmiq"]
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_qqmiq"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_run_mode.gd" id="2_2ojyd"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="3_jxqi0"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="4_boy6c"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="5_531px"]
 
-[sub_resource type="Resource" id="Resource_2ojyd"]
-script = ExtResource("1_ywjs2")
+[sub_resource type="Resource" id="Resource_hspbx"]
+script = ExtResource("2_2ojyd")
+mode = &"ration"
+amounts = Array[int]([1])
+buffs = Array[StringName]([&"tech_endurance_1"])
+
+[sub_resource type="Resource" id="Resource_q6q6j"]
+script = ExtResource("1_qqmiq")
+id = &"ration"
+display_name = "余粮"
+display_names = {
+"en": "Rations"
+}
+from_level = 2
+effect = SubResource("Resource_hspbx")
+
+[sub_resource type="Resource" id="Resource_187be"]
+script = ExtResource("3_jxqi0")
 buffs = Array[StringName]([&"tech_endurance_1", &"tech_endurance_2"])
 
-[sub_resource type="Resource" id="Resource_jxqi0"]
-script = ExtResource("3_qqmiq")
+[sub_resource type="Resource" id="Resource_5ccus"]
+script = ExtResource("5_531px")
 funds = 200
 
-[sub_resource type="Resource" id="Resource_boy6c"]
-script = ExtResource("3_qqmiq")
+[sub_resource type="Resource" id="Resource_nav3k"]
+script = ExtResource("5_531px")
 funds = 500
 
 [resource]
-script = ExtResource("2_sl5kv")
+script = ExtResource("4_boy6c")
 id = &"endurance"
 display_name = "耐久"
 display_names = {
@@ -28,5 +46,6 @@ description = "提高体力上限，让你在废墟里多撑一阵。"
 descriptions = {
 "en": "Raise your maximum Vitality to last longer in the ruins."
 }
-effect = SubResource("Resource_2ojyd")
-tiers = Array[ExtResource("3_qqmiq")]([SubResource("Resource_jxqi0"), SubResource("Resource_boy6c")])
+effect = SubResource("Resource_187be")
+tiers = Array[ExtResource("5_531px")]([SubResource("Resource_5ccus"), SubResource("Resource_nav3k")])
+alts = Array[ExtResource("1_qqmiq")]([SubResource("Resource_q6q6j")])

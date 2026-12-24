@@ -57,6 +57,8 @@ static func run_board_rises(t: TestCase) -> void:
 		var n: Dictionary = b2.notes[id]
 		var prm: Dictionary = n["params"]
 		var goal := StringName(String(n["goal"]))
+		if SecondNotes.ROWS.values().any(func(r: Dictionary) -> bool: return StringName(String(r["goal"])) == goal):
+			continue     # NOTE-02 的新纸条不分档
 		var span: Array = NoticeBoard.BANDS[goal][int(n["band"])]
 		seen += 1
 		if goal == &"hand_in":

@@ -173,12 +173,12 @@ static func crops() -> Array[String]:
 #region 换回普通纸条
 ## 这一趟的图上没有要去的地方：记下来，回营能换
 static func mark_stuck(book: CommissionBook, id: StringName) -> void:
-	if book.state_of(id) == CommissionBook.TAKEN and is_joint(book.notes.get(String(id), {})):
+	if book.state_of(id) == CommissionBook.TAKEN and (is_joint(book.notes.get(String(id), {})) or SecondNotes.is_second(book.notes.get(String(id), {}))):
 		(book.notes[String(id)] as Dictionary)["stuck"] = true
 
 
 static func can_swap(book: CommissionBook, id: StringName) -> bool:
-	return book.state_of(id) == CommissionBook.TAKEN and bool((book.notes.get(String(id), {}) as Dictionary).get("stuck", false))
+	return book.state_of(id) == CommissionBook.TAKEN and is_joint(book.notes.get(String(id), {})) and bool((book.notes[String(id)] as Dictionary).get("stuck", false))
 
 
 ## 手头这张免费换成两方之一的普通纸条，直接接在手头。没换成（两方都没有能贴的）原样留着

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_4bq5a"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_013cs"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_3bjrf"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_3nbwd"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_k22sx"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_cmla0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_pif0q"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_6uxyj"]
+
+[sub_resource type="Resource" id="Resource_sdirj"]
+script = ExtResource("7_pif0q")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+
+[resource]
+script = ExtResource("6_cmla0")
+id = &"legion_sealed_bundle"
+display_name = "借来的货捆"
+display_names = {
+"en": "Borrowed Bundle"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_sdirj")
+tags = Array[StringName]([&"commission"])
+material = "cloth"

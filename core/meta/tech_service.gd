@@ -211,8 +211,7 @@ static func upgrade(meta: MetaState, def: TechDef) -> bool:
 	meta.spend_insight(tier.insight)     # 319：机制树只花见识
 	meta.tech_deposits.erase(String(def.id))
 	meta.tech_levels[String(def.id)] = level(meta, def.id) + 1
-	if def.effect != null:
-		def.effect.derive(meta, level(meta, def.id))
+	derive_one(meta, def)
 	meta.changed.emit()
 	return true
 
@@ -222,17 +221,82 @@ static func upgrade(meta: MetaState, def: TechDef) -> bool:
 static func derive(meta: MetaState, defs: Array) -> void:
 	if meta == null:
 		return
+	meta.tech_alts_on.clear()
+	meta.tech_run_modes.clear()
 	for d in defs:
 		var def := d as TechDef
-		if def != null and def.effect != null:
-			def.effect.derive(meta, level(meta, def.id))
+		if def != null:
+			derive_one(meta, def)
 	# 118：科技给的 buff 里不属于任何科技的（科技删了 / 改了 buff id）清掉，免得一局悄悄多一条
 	var owned := {}
 	for d in defs:
 		var def := d as TechDef
-		if def != null and def.effect is TechRunBuff:
-			for id in (def.effect as TechRunBuff).buffs:
-				owned[id] = true
+		if def == null:
+			continue
+		var effects: Array = [def.effect]
+		for alt in def.alts:
+			effects.append(alt.effect)
+		for e in effects:
+			if e is TechRunBuff or e is TechRunMode:
+				for id in e.buffs:
+					owned[id] = true
 	for id in meta.tech_buffs.duplicate():
 		if not owned.has(id):
 			meta.tech_buffs.erase(id)
+
+
+#region 另一种选法（TECH-TREE-02）
+## 一项科技按现在的级数和选法推算一遍：先把每一种都清掉，再按在用的那一种来
+static func derive_one(meta: MetaState, def: TechDef) -> void:
+	var lv := level(meta, def.id)
+	meta.tech_alts_on.erase(String(def.id))
+	var alt := alt_of(meta, def)
+	if not def.alts.is_empty():
+		if def.effect != null:
+			def.effect.derive(meta, 0)
+		for a in def.alts:
+			if a.effect != null:
+				a.effect.derive(meta, 0)
+	if alt != null:
+		meta.tech_alts_on[String(def.id)] = String(alt.id)
+	var used := effect_of(def, alt)
+	if used != null:
+		used.derive(meta, lv)
+
+
+## 换了选法、级数也够的那一种；用的是标准的返回 null。[param at_level] 给了就按那一级看（下一级会怎样）
+static func alt_of(meta: MetaState, def: TechDef, at_level: int = -1) -> TechAlt:
+	if meta == null or def == null:
+		return null
+	var picked := String(meta.tech_modes.get(String(def.id), ""))
+	var lv := at_level if at_level >= 0 else level(meta, def.id)
+	for a in def.alts:
+		if String(a.id) == picked and lv >= a.from_level:
+			return a
+	return null
+
+
+static func effect_of(def: TechDef, alt: TechAlt) -> TechEffect:
+	return alt.effect if alt != null and alt.effect != null else def.effect
+
+
+## 这项科技现在用的是不是另一种（[param alt] 空 = 哪一种都算）。不用拿到定义，规则里直接问
+static func alt_on(meta: MetaState, id: StringName, alt: StringName = &"") -> bool:
+	if meta == null:
+		return false
+	var on := String(meta.tech_alts_on.get(String(id), ""))
+	return on != "" and (alt == &"" or on == String(alt))
+
+
+## 换选法，[param alt] 空 = 换回标准的。没这一种、级数不够返回 false。推算和存盘由 [method GameFlow.choose_tech] 做
+static func choose(meta: MetaState, def: TechDef, alt: StringName) -> bool:
+	if meta == null or def == null:
+		return false
+	if alt == &"":
+		return meta.tech_modes.erase(String(def.id))
+	for a in def.alts:
+		if a.id == alt and level(meta, def.id) >= a.from_level and meta.tech_modes.get(String(def.id), "") != String(alt):
+			meta.tech_modes[String(def.id)] = String(alt)
+			return true
+	return false
+#endregion
