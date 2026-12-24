@@ -426,6 +426,22 @@ func option_state(i: int) -> Dictionary:
 	return {"ok": why == "", "why": why}
 
 
+## BELL-01：选第 i 项要在原地花几点时间。会免掉这份时间的效果在这里减，校钟和界面都问它
+func option_time(i: int) -> int:
+	var def := pending_event()
+	var n := 0
+	if def != null and i >= 0 and i < def.options.size():
+		for o in (def.options[i] as EventOption).outcomes:
+			if o is PassTime:
+				n += maxi(0, (o as PassTime).actions)
+	return n
+
+
+## BELL-01：第 i 项的时间为什么不能先欠着（空串 = 能）
+func owe_refusal(i: int) -> String:
+	return hooks.owe_refusal(pending_node(), option_time(i)) if int(pending.get("hunter", -1)) < 0 else UiText.t("bell.no")
+
+
 ## 303：第 i 个选项文字里要看一局才知道的占位符 —— `{lose_name}`（会被拿走的那一件，[method LoseItem.preview]）
 func option_params(i: int) -> Dictionary:
 	var def := pending_event()
@@ -439,19 +455,26 @@ func option_params(i: int) -> Dictionary:
 			var inst := (o as LoseItem).preview(ctx)
 			# 303 复测：一件都拿不走时选项是灰的，也别露出占位符
 			out["lose_name"] = TextTemplate.render("{item:%s}" % inst.def.id, {"_items": items}) if inst != null else UiText.t("event.lose_none")
+	if searches_free(def.options[i] as EventOption):
+		out["pass_time_actions"] = 0     # DISH-01：选项上写的就是这次真花的
 	return out
 
 
+## DISH-01：选这个会搜索，而且这一次不花时间
+func searches_free(option: EventOption) -> bool:
+	return option.outcomes.any(func(o: Variant) -> bool: return o is OpenSearch) and hooks.free_search()
+
+
 ## 玩家选了第 i 个选项：条件过了就依次执行后果，然后按旗子往下走（接下一个事件 / 开搜索 / 开店 / 开战 / 点用过）。
-## 返回 false = 没有待选的事件、选项不存在、条件没过
-func choose(i: int) -> bool:
+## [param owe] = 用校钟把这一项的时间先欠着（BELL-01）。返回 false = 没有待选的事件、选项不存在、条件没过、欠不了
+func choose(i: int, owe: bool = false) -> bool:
 	var def := pending_event()
 	var node := pending_node()
 	if def == null or node == null or i < 0 or i >= def.options.size():
 		return false
 	var option := def.options[i] as EventOption
 	var ctx := _event_ctx(node)
-	if option.locked_reason(ctx) != "":
+	if option.locked_reason(ctx) != "" or (owe and owe_refusal(i) != ""):
 		return false
 	var type := StringName(String(pending.get("type", String(node.type))))
 	var hunter_uid := int(pending.get("hunter", -1))
@@ -485,6 +508,11 @@ func choose(i: int) -> bool:
 		node.content["resolved_type"] = String(ctx.new_type)
 		type = ctx.new_type
 		type_changed.emit(node, type)
+	if ctx.open_search and ctx.wait_actions > 0 and hooks.free_search(true):
+		ctx.wait_actions = 0     # DISH-01 发条糖
+	if owe and ctx.wait_actions > 0 and hooks.owe_time(node, ctx.wait_actions):     # BELL-01：钟不走，侵蚀和猎手也不动
+		ctx.owed_actions = ctx.wait_actions
+		ctx.wait_actions = 0
 	event_resolved.emit(node, StringName(option.label_for()), ctx.detail())
 	return _wait_then(node, type, ctx, fled, search_stage, saved_encounter)
 
@@ -1296,6 +1324,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
 		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
+	var spoil := Weather.herd_drop(content, enemies, items) if hooks.run_context().herd_spoils else &""     # WEATHER-01 兽群过境
+	if spoil != &"":
+		(rolled["treasure"] as Array).append(spoil)
 	var decision := {}
 	if eligible:
 		var level := difficulty_def.level if difficulty_def != null else 0
@@ -1396,6 +1427,8 @@ func _search_session(node: MapNode) -> SearchSession:
 	var session := SearchSession.new(node, rules.search, items, search_rng, _depth_of(node))
 	session.keep_rng = resume_search_rng
 	session.extra_searches = hooks.run_context().extra_searches
+	session.echo_tags = hooks.run_context().search_echo     # WEATHER-01 下雨
+	session.water_searches = hooks.water_searches(node)     # WEATHER-02 水退了
 	session.search_floor = SearchSession.floor_for(node, rules.search, difficulty_def)     # 127
 	session.produce = node.produce     # 267 B
 	_apply_kind(session, node)     # 267 C
@@ -1811,9 +1844,12 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		_visited(node)
 		return
 	var private := depth >= 0.0
-	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), hooks.run_context().shop_price_mult, bag_pool,
-		hooks.run_context().scrap_stall and not private, picker)
+	var ctx := hooks.run_context()     # WEATHER-01 赶集：随行商人不赶集
+	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), ctx.shop_price_mult * (1.0 if private else ctx.fair_buy), bag_pool,
+		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock)
+	session.sell_mult = 1.0 if private else ctx.fair_sell
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
+	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】
 	session.private = private
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
 	session.restocked.connect(func(price: int) -> void:

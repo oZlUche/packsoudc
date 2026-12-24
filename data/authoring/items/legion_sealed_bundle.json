@@ -1,0 +1,18 @@
+{
+  "id": "legion_sealed_bundle",
+  "display_name": "借来的货捆",
+  "display_names": {
+    "en": "Borrowed Bundle"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "tags": [
+    "commission"
+  ],
+  "material": "cloth"
+}

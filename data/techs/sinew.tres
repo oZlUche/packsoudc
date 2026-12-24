@@ -1,23 +1,24 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="1_8p1qr"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_2akh8"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_s3t8l"]
-
-[sub_resource type="Resource" id="Resource_qe3gl"]
-script = ExtResource("1_8p1qr")
-buffs = Array[StringName]([&"tech_sinew_1", &"tech_sinew_2", &"tech_sinew_3"])
-
-[sub_resource type="Resource" id="Resource_xa3ph"]
-script = ExtResource("3_s3t8l")
-funds = 300
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_2akh8"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="2_s3t8l"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_qe3gl"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_xa3ph"]
 
 [sub_resource type="Resource" id="Resource_m7w3s"]
-script = ExtResource("3_s3t8l")
-funds = 700
+script = ExtResource("2_s3t8l")
+buffs = Array[StringName]([&"tech_sinew_1", &"tech_sinew_2", &"tech_sinew_3"])
 
 [sub_resource type="Resource" id="Resource_7qvsl"]
-script = ExtResource("3_s3t8l")
+script = ExtResource("4_xa3ph")
+funds = 300
+
+[sub_resource type="Resource" id="Resource_8bnkc"]
+script = ExtResource("4_xa3ph")
+funds = 700
+
+[sub_resource type="Resource" id="Resource_2oku2"]
+script = ExtResource("4_xa3ph")
 funds = 1200
 items = {
 "bonesplit_claw": 1,
@@ -25,7 +26,7 @@ items = {
 }
 
 [resource]
-script = ExtResource("2_2akh8")
+script = ExtResource("3_qe3gl")
 id = &"sinew"
 display_name = "筋骨"
 display_names = {
@@ -38,5 +39,5 @@ description = "按角色的基础生命上限，额外增加一定比例的生�
 descriptions = {
 "en": "Gain bonus maximum Health based on a percentage of your character's base Health."
 }
-effect = SubResource("Resource_qe3gl")
-tiers = Array[ExtResource("3_s3t8l")]([SubResource("Resource_xa3ph"), SubResource("Resource_m7w3s"), SubResource("Resource_7qvsl")])
+effect = SubResource("Resource_m7w3s")
+tiers = Array[ExtResource("4_xa3ph")]([SubResource("Resource_7qvsl"), SubResource("Resource_8bnkc"), SubResource("Resource_2oku2")])

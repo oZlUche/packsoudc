@@ -369,6 +369,7 @@ func _on_run_changed(state: RunState) -> void:
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
+	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)
@@ -383,6 +384,9 @@ func _on_run_changed(state: RunState) -> void:
 			line = GardenerFungus.tip(state, inst)
 		if line == "" and kits != null:
 			line = kits.tip_line(inst)
+		var trade := TradeKitModule.of(state)     # KIT-03
+		if line == "" and trade != null:
+			line = trade.tip_line(inst)
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
 		var more := spec.tip(inst) if spec != null else ""
 		return "\n".join([line, more]).strip_edges() if more != "" else line

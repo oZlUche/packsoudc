@@ -27,5 +27,20 @@
         "bone_dice": 1
       }
     }
+  ],
+  "alts": [
+    {
+      "id": "stop",
+      "display_name": "止损",
+      "display_names": {
+        "en": "Cut Losses"
+      },
+      "effect": {
+        "type": "tech_run_buff",
+        "buffs": [
+          "tech_undaunted_stop_1"
+        ]
+      }
+    }
   ]
 }

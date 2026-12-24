@@ -27,6 +27,7 @@ const DEFAULTS := {
 	"spot": "",          # 搜索点换成哪一种：shelf / dry_well / den；空 = 普通搜索
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
+	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
 	"hunters": false,    # 猎手会不会来
 	"seed": 1,
 }
@@ -104,6 +105,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有难度 %s" % s["difficulty"]
 	if String(s["faith"]) != "" and not f.faith_defs.has(StringName(String(s["faith"]))):
 		return "没有信仰 %s" % s["faith"]
+	if String(s["weather"]) != "" and not Weather.ALL.has(StringName(String(s["weather"]))):
+		return "没有天候 %s" % s["weather"]
 	for word in _words(s["items"]):
 		if item_id(f, word) == &"" and f.loadout_of(word) == null:
 			return "没有道具或行装 %s" % word
@@ -190,6 +193,7 @@ static func enter(f: GameFlow, spec: Dictionary) -> String:
 		who = open[0] if not open.is_empty() else null
 	if not bool(s["hunters"]):
 		f.hunter_defs = {}
+	f.next_weather = StringName(String(s["weather"]))
 	if f.begin(chapter, _kit(f, s["items"]), int(s["seed"]), [] as Array[int], who, [],
 			f.difficulty_of(StringName(String(s["difficulty"]))), &"", 0, SPAWN) == null:
 		return "开不了局"

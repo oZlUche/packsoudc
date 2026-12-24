@@ -24,5 +24,22 @@
     {
       "insight": 3
     }
+  ],
+  "alts": [
+    {
+      "id": "hold",
+      "display_name": "暂缓",
+      "display_names": {
+        "en": "Hold"
+      },
+      "from_level": 2,
+      "effect": {
+        "type": "tech_run_buff",
+        "buffs": [
+          "tech_level_remove_1",
+          "tech_level_remove_hold_2"
+        ]
+      }
+    }
   ]
 }

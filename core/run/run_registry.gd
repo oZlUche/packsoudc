@@ -15,9 +15,13 @@ const RUN_EFFECTS := {
 	&"god_card": "res://core/run/effects/god_card.gd",     # 388
 	&"level_rerolls": "res://core/run/effects/level_rerolls.gd",     # 372
 	&"level_removals": "res://core/run/effects/level_removals.gd",     # 372
+	&"level_defers": "res://core/run/effects/level_defers.gd",     # TECH-TREE-03【暂缓】
+	&"haul_frame": "res://core/run/effects/haul_frame_bonus.gd",     # TECH-TREE-03【驮架】
 	&"keep_on_death": "res://core/run/effects/keep_on_death.gd",
 	&"extra_searches": "res://core/run/effects/extra_searches.gd",
 	&"shop_price_mult": "res://core/run/effects/shop_price_mult.gd",
+	&"shop_first_discount": "res://core/run/effects/shop_first_discount.gd",     # TECH-TREE-01【大单】
+	&"keep_small": "res://core/run/effects/keep_small.gd",     # TECH-TREE-01【保小钱】
 	&"luck_bonus": "res://core/run/effects/luck_bonus.gd",
 	&"scout_range": "res://core/run/effects/scout_range.gd",
 	&"stealth": "res://core/run/effects/stealth.gd",
@@ -239,6 +243,7 @@ const TECH_EFFECTS := {
 	&"tech_board_size": "res://core/meta/techs/tech_board_size.gd",     # 432
 	&"tech_bag_fold": "res://core/meta/techs/tech_bag_fold.gd",     # TECH-FOLD-01
 	&"tech_bag_tune": "res://core/meta/techs/tech_bag_tune.gd",     # TECH-TUNE-01
+	&"tech_run_mode": "res://core/meta/techs/tech_run_mode.gd",     # TECH-TREE-02
 }
 
 
