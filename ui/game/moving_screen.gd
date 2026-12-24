@@ -153,6 +153,7 @@ func _build_tally() -> void:
 		var ids := _mod.offer(_mod.picked).map(func(d: ItemDef) -> StringName: return d.id)
 		var row := StillLoftBox.drawer_row(flow.run, ids, "", true, func(_act: StringName, i: int) -> void: pick(i))
 		col.add_child(row)
+		_drawer_tips(row, ids)
 	elif not _mod.gifted:
 		_line(col, "Ask", UiText.t("moving.gift"))
 		_build_gifts(col)
@@ -205,14 +206,19 @@ func _next() -> void:
 	_build_tally()
 
 
-## 弹「获得」，确认了再往下
+## 挑到手的先记着，都挑完了一次弹「获得」（AREA-EVEN-01：不用每件都确认一遍）
+var _got: Array[ItemInstance] = []
+
+
 func _show_got(items: Array[ItemInstance]) -> void:
-	if items.is_empty():
+	_got.append_array(items)
+	if _got.is_empty() or not _mod.settled():
 		_next()
 		return
 	var page: Array[Control] = [null]
-	page[0] = _gift_page(items, func() -> void:
+	page[0] = _gift_page(_got, func() -> void:
 		page[0].queue_free()
+		_got.clear()
 		_next())
 #endregion
 

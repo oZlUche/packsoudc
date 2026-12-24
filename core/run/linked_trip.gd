@@ -33,7 +33,7 @@ const TRIP: Array[String] = ["version", "run_id", "departed", "character", "reso
 const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
 	"map", "travel", "storage", "rng", "events", "pending_loot", "boss_cleared", "searched_nodes", "module_switches", "module_manifest",
 	"paused_modules", "module_skipped", "held_hunter", "mod06", "ground_kept", "weather", "library", "library_destination", "loft", "ice_road",
-	"bunkhouse", "cart", "root_house", "rolling_hold", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
+	"bunkhouse", "cart", "root_house", "rolling_hold", "side_pick", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
 	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain", "sides", "boots", "night"]
 ## 记在旧图 [member MapGraph.layout_meta] 里、却是整趟的几样：翻出过的碎块、镜子用过没有、来客写给这一趟的

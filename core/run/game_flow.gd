@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, SIDE_PICK }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -226,7 +226,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY, Screen.SIDE_PICK]
 
 
 #region 底屏之间
@@ -5353,7 +5353,7 @@ func step_to(id: int, passing := false) -> bool:
 ## 在撤离点上撤离。付不起、不在撤离点返回 false
 func extract() -> bool:
 	if run == null or not run.try_extract():
-		if MovingModule.of(run) != null and MovingModule.of(run).tally:     # AREA-02：转去结账
+		if (MovingModule.of(run) != null and MovingModule.of(run).tally) or SidePick.pending(run):     # AREA-02：转去结账；AREA-EVEN-01：先挑一件
 			_flush()
 			return true
 		return false
@@ -5399,8 +5399,9 @@ func moving_gift(key: String) -> Array[ItemInstance]:
 
 ## 账结完了，回营地
 func moving_go() -> bool:
-	if run == null or MovingModule.of(run) == null or not MovingModule.of(run).settled() or not run.leave_early(SideAreaDef.HOME):
+	if run == null or MovingModule.of(run) == null or not MovingModule.of(run).settled():
 		return false
+	run.leave_early(SideAreaDef.HOME)     # 还有一件没挑的先挑（[SidePick]），挑完再走
 	_flush()
 	return true
 #endregion
@@ -5452,10 +5453,27 @@ func _well_did(done: bool) -> bool:
 
 ## 到了井口，回营地
 func well_go() -> bool:
-	if _well() == null or _well().stage != WellModule.Stage.DONE or not run.leave_early(SideAreaDef.HOME):
+	if _well() == null or _well().stage != WellModule.Stage.DONE:
 		return false
+	run.leave_early(SideAreaDef.HOME)
 	_flush()
 	return true
+#endregion
+
+
+#region 三选一（AREA-EVEN-01，规则在 [SidePick]）
+func side_pick_take(i: int) -> ItemInstance:
+	var got := SidePick.take(run, i) if screen == Screen.SIDE_PICK else null
+	if got != null:
+		save()
+	return got
+
+
+## 看过「获得」了：在小型区域就回营地，在主图上回地图
+func side_pick_go() -> void:
+	if run == null or screen != Screen.SIDE_PICK or SidePick.pending(run):
+		return
+	_flush()
 #endregion
 
 
@@ -6694,6 +6712,13 @@ func _flush() -> void:
 	if run != null and run.finish_library_visit():
 		save()
 		_flush()
+		return
+	if SidePick.pending(run):
+		save()
+		_go(Screen.SIDE_PICK)     # AREA-EVEN-01
+		return
+	if run != null and not run.side_pick.is_empty() and SideAreas.is_side(run.chapter) and run.leave_early(SideAreaDef.HOME):
+		_show_result()     # 小型区域挑完就回营地（读档回来也一样）
 		return
 	if offer_trophy() or offer_link():
 		return

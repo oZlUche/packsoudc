@@ -3129,6 +3129,7 @@ const TEXT := {
 	"moving.go": {"zh": "回营地", "en": "Back to camp"},
 	"moving.gone_all": {"zh": "车走得很慢。她一次都没回头。", "en": "The cart rolls slowly. She doesn't look back once."},
 	"moving.gone": {"zh": "车走得很慢。她回了一次头。", "en": "The cart rolls slowly. She looks back, once."},
+	"side_pick.title": {"zh": "带走一件", "en": "Take One"},     # AREA-EVEN-01
 	"well.title": {"zh": "一口旧井", "en": "The Old Well"},     # AREA-03
 	"well.level": {"zh": "第 %d 层", "en": "Level %d"},
 	"well.level_tip": {"zh": "井下第 %d 层", "en": "Level %d of the well"},
@@ -3147,6 +3148,7 @@ const TEXT := {
 	"well.up": {"zh": "上去", "en": "Climb out"},
 	"well.up_tip": {"zh": "不花行动钟，布袋和桶里的都带走，不能再下来", "en": "Costs no actions. You keep the sack and the bucket, but you can't come back down"},
 	"well.last_tip": {"zh": "钟走完绳子就收，手里只留得住 %d 格", "en": "When the clock runs out the rope pulls you up and you can only hold on to %d cells"},
+	"well.take_all_tip": {"zh": "先装进吊桶，装不下的进布袋", "en": "Into the bucket first, then the sack"},
 	"well.to_sack": {"zh": "装进布袋", "en": "Put in the sack"},
 	"well.to_ground": {"zh": "放下", "en": "Put down"},
 	"well.no_room": {"zh": "「%s」放不下", "en": "No room for \"%s\""},

@@ -90,9 +90,15 @@ func _main() -> void:
 	quit(0)
 
 
+## 开局之前还要备好什么（别的脚本接着写）
+func _prepare(_f: GameFlow) -> void:
+	pass
+
+
 func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: int) -> Dictionary:
 	var f := FS.flow(c, "encsim", hp)
 	f.settings.battle_trace = false     # 每场写三份日志会越跑越慢
+	_prepare(f)
 	if difficulty != null and difficulty.requires_unlock != &"":
 		f.meta.grant_unlock(difficulty.requires_unlock)
 	if night:

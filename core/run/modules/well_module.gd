@@ -162,6 +162,15 @@ func pail_wait() -> int:
 	return 0 if pail_here() else pail_back - _now()
 
 
+## 脚下这一层的都拿上：桶在手边先装桶，再装布袋。返回拿了几件
+func take_all() -> int:
+	var n := 0
+	for inst: ItemInstance in ground.items().duplicate():
+		if (pail_here() and InventoryService.transfer_auto(ground, inst.uid, pail)) or InventoryService.transfer_auto(ground, inst.uid, sack):
+			n += 1
+	return n
+
+
 func rings_left() -> int:
 	return rule.bell_pulls - rung
 
