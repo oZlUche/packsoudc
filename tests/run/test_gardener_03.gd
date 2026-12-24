@@ -446,11 +446,11 @@ static func run_search(t: TestCase) -> void:
 	for lv in [1, 2, 3]:
 		_take(rs, "herbs", lv)
 		var w: Array[float] = [2.0, 2.0, 3.0, 4.0]
-		preload("res://core/run/role_rules.gd").adjust(rs, ids, w, true)
+		RoleRun.of(rs).tilt_search(rs, ids, w, true)
 		_near(t, w[1] / w[0], 1.0 + GardenerCards.HERBS_PCT[lv] / 100.0, 0.001, "辨草%d：没带的更容易" % lv)
 		t.eq([snappedf(w[0] + w[1], 0.001), w[2], w[3]], [4.0, 3.0, 4.0], "作物合计和别的都不变")
 	var plain: Array[float] = [2.0, 2.0, 3.0, 4.0]
-	preload("res://core/run/role_rules.gd").adjust(rs, ids, plain, false)
+	RoleRun.of(rs).tilt_search(rs, ids, plain, false)
 	t.eq(plain, [2.0, 2.0, 3.0, 4.0] as Array[float], "定向搜不变")
 
 	LevelModule.of(rs).taken.clear()

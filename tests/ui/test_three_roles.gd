@@ -112,7 +112,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	else:
 		var sword := ItemInstance.create(r.items.get_def(&"shortsword"))
 		r.storage.admit(sword)
-		t.check(not Rules.salvage(r, sword.uid), "不能拆地上物")
+		t.check(not ScavengerRun.salvage(r, sword.uid), "不能拆地上物")
 		_scavenge(t, r)
 	lv.gain(lv.rules().cost_at(1) + 10, &"test")
 	var ordinary := lv.offer().filter(func(cid): return lv.rules().card(cid).has("character"))
@@ -182,8 +182,8 @@ static func _scavenge(t: TestCase, r: RunState) -> void:
 	var bundle = preload("res://core/run/scavenger_bundle.gd")
 	var armor := ItemInstance.create(r.items.get_def(&"brass_plating"))
 	t.check(r.board.try_add(armor), "护板入袋")
-	t.check(Rules.salvage(r, armor.uid), "拆分")
-	t.check(not Rules.salvage(r, armor.uid), "不得重复拆分")
+	t.check(ScavengerRun.salvage(r, armor.uid), "拆分")
+	t.check(not ScavengerRun.salvage(r, armor.uid), "不得重复拆分")
 	var parts := r.storage.items().filter(func(it): return it.def.id == &"metal_clasp")
 	t.eq(parts.size(), 2, "双扣件")
 	if parts.size() != 2:
@@ -196,7 +196,7 @@ static func _scavenge(t: TestCase, r: RunState) -> void:
 	var ore := ItemInstance.create(r.items.get_def(&"iron_ore"))
 	t.check(r.board.try_add(ore), "材料入袋")
 	var w: Array[float] = [10.0, 10.0, 10.0]
-	Rules.adjust(r, [&"iron_ore", &"brass_plating", &"shortsword"], w, true)
+	RoleRun.of(r).tilt_search(r, [&"iron_ore", &"brass_plating", &"shortsword"], w, true)
 	t.check(is_equal_approx(w[0], 2 * w[1]) and is_equal_approx(w[0] + w[1], 20) and w[2] == 10, "同档重分")
 	r.board.remove(ore.uid)
 

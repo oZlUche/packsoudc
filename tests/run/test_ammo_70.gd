@@ -75,11 +75,11 @@ static func _members_are(it: ItemInstance, expected: Array) -> bool:
 
 
 static func _set_launcher(spec: CombatantSpec, data: Dictionary) -> void:
-	spec.launcher = data
+	ScavengerBattle.of(spec).launcher = data
 
 
 static func _launcher_of(spec: CombatantSpec) -> Dictionary:
-	return spec.launcher
+	return ScavengerBattle.loaded(spec)
 
 
 static func _case(def: ItemDef, t: TestCase) -> Dictionary:
@@ -138,7 +138,7 @@ static func _check_compile_loading(items: ItemDatabase, def: ItemDef, t: TestCas
 	_grant_roles(run)
 	var spec := CombatantSpec.new()
 	Scrap.compile(run, spec)
-	var data: Dictionary = spec.launcher
+	var data: Dictionary = ScavengerBattle.loaded(spec)
 	t.check(not data.is_empty(), "装填回归：正式编译生成 launcher")
 	t.eq(String(data.get("mode", "")), "normal", "装填回归：模式为 normal")
 	var raw_ammo = data.get("ammo", [])

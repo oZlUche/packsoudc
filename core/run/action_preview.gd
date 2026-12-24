@@ -11,7 +11,6 @@
 class_name ActionPreview
 extends RefCounted
 
-const CollectorExhibit := preload("res://core/run/roles/collector_exhibit.gd")
 
 ## 预测结果的键
 const COUNTDOWN := "countdown"     # 倒计时实际扣几（没有倒计时 = -1）
@@ -147,13 +146,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]
 	out[LOAD_NEXT] = room[1]
-	if wait_cost == 0 and CollectorExhibit.is_collector(run):
-		var shown: Array[int] = []
-		for intent in intents:
-			shown.append_array(CollectorExhibit.stops_of(intent))
-		var got := CollectorExhibit.forecast(run, shown, CollectorExhibit.appraise(run.board, CollectorExhibit.show_bonus(run), run))
-		out[SHOW_GOLD] = int(got["gold"]) + int(got["dividend"])
-		out[SHOW_XP] = int(got["xp"])
+	if wait_cost == 0:
+		RoleRun.of(run).step_forecast(run, intents, out)     # 478
 	return out
 
 

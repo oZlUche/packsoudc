@@ -256,16 +256,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.reclaimed_items.append(inst)
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
-		if state.character_id == &"collector":
-			var close := preload("res://core/run/roles/collector_exhibit.gd").close_out(state.board, r.balance)
-			r.exhibit_delivered = close.delivered
-			r.exhibit_total = int(close.total)
-			r.exhibit_auction = int(close.auction)
-			r.collector_cut = int(close.collector)
-			r.balance = int(close.player)
-			for uid in r.exhibit_delivered:
-				if r.destinations.has(uid):
-					r.destinations[uid]["target"] = "delivered"     # 交给收藏家：不进带回棋盘、仓库、托付
+		RoleRun.of(state).closing(state, r)     # 478
 		for inst in state.board.items():
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":

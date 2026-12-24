@@ -185,13 +185,12 @@ static func _route(t: TestCase, r: RunState) -> void:
 
 static func _shop(t: TestCase, r: RunState) -> void:
 	t.check(r.buff_context().scrap_stall, "破烂摊带入")
-	const Rules := preload("res://core/run/role_rules.gd")
 	t.check(r.board.try_add(ItemInstance.create(r.items.get_def(&"bag_leather"))), "增装皮革包")
 	var expected := {&"scrap_sword": [&"metal_clasp", &"link_pin"], &"scrap_shield": [&"nail_keg"], &"scrap_armor": [&"tanned_leather", &"metal_clasp"]}
 	for key in expected:
 		t.check(key not in r.items.ids(), "废品不进普通池")
 		var it := ItemInstance.create(r.items.get_def(key))
 		t.check(r.board.try_add(it), "废品可放入")
-		t.eq(Rules.products(r, it), expected[key], "拆分表 %s" % key)
-		t.check(Rules.salvage(r, it.uid), "可拆分 %s" % key)
-		t.check(not Rules.salvage(r, it.uid), "不能重复拆分")
+		t.eq(ScavengerRun.products(r, it), expected[key], "拆分表 %s" % key)
+		t.check(ScavengerRun.salvage(r, it.uid), "可拆分 %s" % key)
+		t.check(not ScavengerRun.salvage(r, it.uid), "不能重复拆分")

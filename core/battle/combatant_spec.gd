@@ -98,9 +98,6 @@ var stream_heal := 0
 var amps: Array[DamageAmp] = []
 ## 角色专属的战斗部分（报告 478）；没有 = null
 var role: RoleBattle = null
-var launcher: Dictionary = {}
-## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
-var exhibit: Dictionary = {}
 ## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
 var first_cost_pct := 0
 var glimmer_pct := 0

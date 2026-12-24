@@ -41,10 +41,7 @@ var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
 ## 角色专属的战斗部分这一场的一份（[member CombatantSpec.role]）；没有 = null
 var role: RoleBattle = null
-var launcher: Dictionary = {}
-## COLLECTOR-02：展柜组合（数值）与这一场的计数、冷却（[code]core/battle/exhibit_battle.gd[/code]）
-var exhibit: Dictionary = {}
-var exhibit_state: Dictionary = {}
+## 被当弹药打出去的实物 uid，按打出的先后
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
 var first_cost_pct := 0
@@ -155,10 +152,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	rt.star_discount = spec.star_discount
 	rt.stream_heal = spec.stream_heal
 	rt.amps = spec.amps.duplicate()
-	rt.amps.append_array(preload("res://core/battle/exhibit_battle.gd").amps(spec.exhibit))     # COLLECTOR-08 狩猎旗
 	rt.amps.append_array(RuleBreakers.amps(spec.breakers))     # UNIQUE-01 逆秤
-	rt.launcher = spec.launcher.duplicate(true)
-	rt.exhibit = spec.exhibit.duplicate(true)
 	rt.first_cost_pct = spec.first_cost_pct
 	rt.glimmer_pct = spec.glimmer_pct
 	rt.hold_rank = spec.hold_rank
@@ -869,8 +863,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		var extra := stream_heal
 		stream_heal = 0
 		actual += resources.change(BattleStats.RES_HP, extra, reason)
-	if ctx != null and actual > 0 and not exhibit.is_empty():
-		preload("res://core/battle/exhibit_battle.gd").on_heal(ctx, self, actual)     # COLLECTOR-02 提神袋
+	if ctx != null and actual > 0 and role != null:
+		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:
 		var echoes: Array = []     # [[状态, 层数], …] —— 先记下再施加：施加可能引发反应、改动 buffs
 		for b in buffs:

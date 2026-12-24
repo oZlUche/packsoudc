@@ -45,10 +45,6 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 			MarcusShieldArray.apply(run.board, spec, {"discipline": rank(run, "discipline"), "rearguard": rank(run, "rearguard"),
 				"cover": rank(run, "cover"), "line": rank(run, "line"), "array": rank(run, "array"), "wall": rank(run, "wall")})     # MARCUS-02 盾阵
 	RoleRun.of(run).compile(run, spec)     # 478：搬进角色基类的都从这里走
-	if run.character_id == &"collector":
-		preload("res://core/run/roles/collector_catalog.gd").compile(run, spec)     # COLLECTOR-02 展柜组合
-		preload("res://core/run/roles/private_shop.gd").compile(run, spec)     # COLLECTOR-03 雇来的护卫
-		preload("res://core/run/roles/collector_wealth.gd").compile(run, spec)     # COLLECTOR-05 持金流
 	if run.character_id == &"astrologer":
 		preload("res://core/run/star_visits.gd").compile(run, spec)
 		if rank(run, "guide") > 0:
@@ -62,12 +58,6 @@ static func before_battle(run: RunState, spec: CombatantSpec) -> void:
 	if run.character_id == &"astrologer" and rank(run, "ward") > 0:
 		var ratio := stars(run) * 0.05 + (0.15 if run.map.layout_meta.get("ward_due", false) else 0.0)
 		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * ratio)
-	if run.character_id == &"scavenger" and rank(run, "launcher") > 0:
-		preload("res://core/run/scrap_ammo.gd").compile(run, spec)
-	if run.character_id == &"scavenger" and rank(run, "ballast") > 0 and run.carry_capacity() > 0:
-		var w := preload("res://core/run/scavenger_bundle.gd").weight(run, true)
-		var armor := floori(spec.max_hp_int() * 0.5 * w / run.carry_capacity())
-		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += armor * StatMath.ONE
 	if run.character_id != &"mechanist":
 		return
 	var box := bag(run, &"gear_case")
@@ -353,16 +343,6 @@ static func stars(run: RunState) -> int:
 
 
 const COMMON := [&"battle", &"search", &"event", &"shop", &"rest"]
-const SALVAGE := {
-	&"scrap_sword": [&"metal_clasp", &"link_pin"],
-	&"scrap_shield": [&"nail_keg"],
-	&"scrap_armor": [&"tanned_leather", &"metal_clasp"],
-	&"brass_plating": [&"metal_clasp", &"metal_clasp"],
-	&"shortsword": [&"metal_clasp", &"link_pin"],
-	&"bronze_lamp_stand": [&"metal_clasp", &"metal_clasp", &"metal_clasp"],
-}
-
-
 static func targets(run: RunState, preview := false) -> Array[int]:
 	var out: Array[int] = []
 	if run.character_id != &"astrologer" or run.phase != RunState.Phase.ON_MAP or run.map == null or run.chapter == null or run.chapter.map_source == null or (stars(run) <= 0 and not route_free(run) and not (preview and rank(run, "oracle") > 0)) or run.chapter.map_source.mode == MapSource.Mode.PRESET:
@@ -453,141 +433,6 @@ static func rechart(run: RunState, id: int, index: int) -> bool:
 		node.content["route_free"] = true
 	elif not run.map.layout_meta.erase("star_credit"):
 		run.map.layout_meta["stars_used"] = int(run.map.layout_meta.get("stars_used", 0)) + 1
-	return true
-
-
-static func samples(run: RunState) -> Dictionary:
-	var result := {}
-	var sack := bag(run, &"rag_bag")
-	if sack != null:
-		for uid in run.board.contents_of(sack.uid):
-			var def := run.board.get_item(uid).def
-			if def.has_tag(&"material"):
-				result[def.id] = true
-			elif def.has_tag(&"component") and rank(run, "sample") > 0:
-				result[def.id] = true
-				for key in SALVAGE:
-					if def.id in SALVAGE[key]:
-						result[key] = true
-	return result
-
-
-static func adjust(run: RunState, ids: Array[StringName], weights: Array[float], ordinary: bool) -> void:
-	RoleRun.of(run).tilt_search(run, ids, weights, ordinary)     # 478
-	if run == null or run.character_id != &"scavenger" or ids.is_empty():
-		return
-	var match_ids := samples(run)
-	var multiplier := 2.0 + 0.5 * rank(run, "sample")
-	var eye := 0.25 * rank(run, "eye") if ordinary else 0.0
-	var before := {}
-	var after := {}
-	for i in ids.size():
-		var tier := run.items.get_def(ids[i]).rarity
-		before[tier] = float(before.get(tier, 0.0)) + weights[i]
-		if match_ids.has(ids[i]):
-			weights[i] *= multiplier
-		if SALVAGE.has(ids[i]) or run.items.get_def(ids[i]).has_tag(&"component"):
-			weights[i] *= 1.0 + eye
-		after[tier] = float(after.get(tier, 0.0)) + weights[i]
-	for i in ids.size():
-		var tier := run.items.get_def(ids[i]).rarity
-		if after[tier] > 0.0:
-			weights[i] *= float(before[tier]) / float(after[tier])
-
-
-static func revisit(run: RunState, intent: MoveIntent) -> void:
-	if run == null or intent == null or run.character_id != &"scavenger" or intent.kind != MoveIntent.STEP or intent.from_id == intent.to_id or not run.searched_nodes.has(intent.to_id) or rank(run, "return") == 0:
-		return
-	var node := run.map.get_node(intent.to_id)
-	if node == null or NodeEvents.effective_type(node) != &"search":
-		return
-	var rules := run.events.rules.search
-	var pool := SearchSession.candidates(rules, run.items).filter(func(id: StringName) -> bool: return run.items.get_def(id).has_any_tag([&"material", &"component"]))
-	if pool.is_empty():
-		return
-	var weights := SearchSession.item_weights(pool, rules, run.items, run.events._depth_of(node), node.danger, node.produce)
-	adjust(run, pool, weights, false)
-	var rng := run.events._rng_for(node, "return_%d" % run.travel.history.size())
-	var picked: Array[StringName] = [SearchSession._pick(pool, weights, rng)]
-	var again := rank(run, "again")
-	if again > 0 and rng.randf() < minf(float(again) * 0.25, 0.75):
-		picked.append(SearchSession._pick(pool, weights, rng))
-	var added := _revisit_admit(run, picked)
-	if added.is_empty():
-		return
-	var level := LevelModule.of(run)
-	for it in added:
-		run.record_source(it, "revisit")
-		if level != null:
-			level.note_gift(it, true)
-
-
-static func _revisit_admit(run: RunState, ids: Array[StringName]) -> Array[ItemInstance]:
-	var added: Array[ItemInstance] = []
-	for id in ids:
-		var def := run.items.get_def(id)
-		if def == null or not run.storage.can_admit(def):
-			return added
-	for id in ids:
-		var it := ItemInstance.create(run.items.get_def(id))
-		if not run.storage.admit(it):
-			for previous in added:
-				run.storage.remove(previous.uid)
-			added.clear()
-			return added
-		added.append(it)
-	return added
-
-
-static func can_salvage(run: RunState, it: ItemInstance) -> bool:
-	return run.character_id == &"scavenger" and run.phase == RunState.Phase.ON_MAP and it != null \
-		and run.board.get_item(it.uid) == it and SALVAGE.has(it.def.id) and not it.is_pinned() \
-		and not it.is_locked_by_player() and not run.board.is_locked(it.uid) and not run._merchant_owns(it.uid)
-
-
-## 仅供拆分界面查询。与正常拆分互斥，不计入拆得干净的额外产物。
-static func transfer_options(run: RunState, source: ItemInstance, target: ItemInstance) -> Array[Dictionary]:
-	if rank(run, "transfer") <= 0 or not can_salvage(run, source) or target == null or target == source:
-		return []
-	if run.board.get_item(target.uid) != target or target.is_pinned() or target.is_locked_by_player():
-		return []
-	if run.board.is_locked(target.uid) or run._merchant_owns(target.uid):
-		return []
-	return preload("res://core/run/salvage_transfer.gd").preview(source, target, run.items, SALVAGE[source.def.id], rank(run, "retain"))
-
-
-static func products(run: RunState, it: ItemInstance) -> Array:
-	var result: Array = SALVAGE[it.def.id].duplicate()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:salvage:%d" % [run.run_seed, it.uid])
-	if rng.randi_range(1, 100) <= [0, 20, 35, 50][rank(run, "clean")]:
-		result.append(result[rng.randi_range(0, result.size() - 1)])
-	return result
-
-
-static func salvage(run: RunState, uid: int) -> bool:
-	var original := run.board.get_item(uid)
-	if not can_salvage(run, original):
-		return false
-	var created: Array[ItemInstance] = []
-	for id in products(run, original):
-		var def := run.items.get_def(id)
-		if def == null or not run.storage.can_admit(def):
-			return false
-		created.append(ItemInstance.create(def))
-	var added: Array[ItemInstance] = []
-	for part in created:
-		if not run.storage.admit(part):
-			for previous in added:
-				run.storage.remove(previous.uid)
-			return false
-		added.append(part)
-	if run.board.remove(uid) == null:
-		for part in added:
-			run.storage.remove(part.uid)
-		return false
-	for part in added:
-		run.record_source(part, "salvage", [uid])
 	return true
 
 

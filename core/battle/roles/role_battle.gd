@@ -66,6 +66,11 @@ func healing(_me: CombatantRuntime, amount: int) -> int:
 	return amount
 
 
+## 真的回上了 [param actual] 点生命
+func healed(_ctx: BattleContext, _me: CombatantRuntime, _actual: int) -> void:
+	pass
+
+
 ## 刚付了 [param paid] 点（定点）资源 [param key]
 func paid(_rc: RuleContext, _key: StringName, _paid: int) -> void:
 	pass
@@ -87,6 +92,17 @@ func after_effects(_rc: RuleContext, _stamina: int) -> void:
 
 ## 自己的一件自主出手成了，下一次也排好了（状态的规则不算）
 func fired(_rc: RuleContext) -> void:
+	pass
+
+
+## 挨了一下（持续伤害也算），格挡和减伤都算完、还没扣护甲：返回改过的量
+func shield(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket, amount: int) -> int:
+	return amount
+
+
+## 场上有人（[param victim]，可能是自己也可能是对手）挨了一下、扣完了：什么伤害都算。先叫挨打的一方，再叫另一方。
+## [param hp_before]、[param hp_now] = 这一下前后的生命
+func landed(_ctx: BattleContext, _me: CombatantRuntime, _victim: CombatantRuntime, _packet: DamagePacket, _hp_before: int, _hp_now: int) -> void:
 	pass
 
 

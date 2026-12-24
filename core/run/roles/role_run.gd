@@ -12,6 +12,8 @@ const ALL := {
 	&"merchant": "res://core/run/roles/merchant_run.gd",
 	&"tamer": "res://core/run/roles/tamer_run.gd",
 	&"gardener": "res://core/run/roles/gardener_run.gd",
+	&"collector": "res://core/run/roles/collector_run.gd",
+	&"scavenger": "res://core/run/roles/scavenger_run.gd",
 }
 
 static var _made: Dictionary = {}
@@ -37,6 +39,11 @@ func unlocked(_flow: GameFlow) -> bool:
 	return true
 
 
+## 正在从存档 [param d] 读回来，地图和棋盘还没建
+func restoring(_d: Dictionary) -> void:
+	pass
+
+
 ## 一局的模块都装好了（开局、读档都叫），自己要多装的在这里装
 func installed(_run: RunState) -> void:
 	pass
@@ -52,6 +59,11 @@ func ending(_run: RunState, _extracted: bool) -> void:
 	pass
 
 
+## 成功撤离的结算单：钱已经填好，带回的东西还没点
+func closing(_run: RunState, _result: RunResult) -> void:
+	pass
+
+
 ## 改动一局的规则：物价、重量、上限（每次现算，见 [method RunState.buff_context]）
 func modify(_run: RunState, _ctx: RunContext) -> void:
 	pass
@@ -61,6 +73,11 @@ func modify(_run: RunState, _ctx: RunContext) -> void:
 #region 选牌
 ## 这张自己的牌现在出出来有没有用
 func card_useful(_run: RunState, _card_id: StringName) -> bool:
+	return true
+
+
+## 想拿这一张：跟着牌一起来的东西在这里先收下。收不下返回 false，这张就不能选
+func card_claimed(_run: RunState, _level: LevelModule, _card_id: StringName, _direction: int) -> bool:
 	return true
 
 
@@ -145,6 +162,16 @@ func load_note(_run: RunState) -> String:
 
 
 #region 走路
+## 刚动身：人已经挪过去、步数花了，猎手的回合和那个点的事都还没来
+func set_out(_run: RunState) -> void:
+	pass
+
+
+## 地图上的一步预览：把自己的那几行填进 [param out]。只看不改
+func step_forecast(_run: RunState, _intents: Array[MoveIntent], _out: Dictionary) -> void:
+	pass
+
+
 ## 走完一步站定了；[param entered] = false：走到了但没进得去
 func moved(_run: RunState, _intent: MoveIntent, _entered: bool) -> void:
 	pass
@@ -224,6 +251,11 @@ func vitality_spent(_run: RunState, _delta: int, _reason: StringName) -> void:
 
 
 func vitality_restored(_run: RunState, _delta: int, _reason: StringName) -> void:
+	pass
+
+
+## 钱包动了一笔（[param delta] 负的是花）
+func money_moved(_run: RunState, _delta: int, _reason: StringName) -> void:
 	pass
 
 

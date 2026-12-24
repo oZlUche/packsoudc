@@ -10,8 +10,6 @@
 class_name RunState
 extends RefCounted
 
-const CollectorWealth := preload("res://core/run/roles/collector_wealth.gd")
-const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
 ## 存档从第一天就写版本号（7.2）
 const SAVE_VERSION := 9
@@ -708,8 +706,6 @@ func _arrived_again(id: int) -> void:
 
 func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 	EscapeBag.entered(self, intent, fresh)
-	if character_id == &"collector":
-		preload("res://core/run/roles/collector_exhibit.gd").arrive(self, intent)
 	RoleRun.of(self).arrived(self, intent, fresh)
 	if character_id == &"astrologer":
 		if first_visit:
@@ -728,8 +724,7 @@ func _role_arrival(intent: MoveIntent, fresh: bool, first_visit: bool) -> void:
 ## 134：旅程的进点闸门 —— 人已经挪到点上、步数花了、惩罚结算了，这个点的事发生之前：先过猎手的回合（出现、移动、感知、开打）。
 ## 有猎手够得着（开打前的事件屏排上了）就挂起这次进点，等那一场了结后 [method resume_arrival] 接着进；输给驱逐档的取消（视为没进）
 func _arrival_gate(intent: MoveIntent, _first_visit: bool) -> bool:
-	if character_id == &"collector":
-		preload("res://core/run/roles/collector_exhibit.gd").lock(self)     # 发起移动时锁定柜内清单；挂起后挪物不改这一趟
+	RoleRun.of(self).set_out(self)     # 478
 	walking.emit(intent)
 	if hunters == null or is_over():
 		return false
@@ -1052,9 +1047,6 @@ func active_buff_defs() -> Array:
 ## 一局的规则被 buff 改成了什么样（每次算，便宜）
 func buff_context() -> RunContext:
 	var ctx := RunBuffs.context(active_buff_defs())
-	if character_id == &"scavenger":
-		ctx.scrap_stall = preload("res://core/run/role_rules.gd").rank(self, "stall") > 0
-		ctx.bundle_rank = preload("res://core/run/role_rules.gd").rank(self, "bundle")
 	# 进阶难度的数值修饰、角色的被动技能走同一条路（069 / 072）
 	if difficulty != null:
 		for e in difficulty.run_effects():
@@ -1552,10 +1544,6 @@ func set_character(ch: CharacterDef) -> void:
 func carry_weight() -> int:
 	var rules := buff_context().weight_pct
 	var discount := RoleRun.of(self).weight_relief(self, rules)
-	if character_id == &"scavenger" and board != null:
-		discount = preload("res://core/run/scavenger_bundle.gd").weight(self, false, true)
-	elif character_id == &"collector" and board != null:
-		discount = preload("res://core/run/roles/collector_curation.gd").weight_relief(self, rules)     # COLLECTOR-07【轻装布展】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
 	var roots := RootModule.of(self)
 	if roots != null and board != null:
@@ -1809,15 +1797,8 @@ func take_all_loot() -> int:
 	var own := RoleRun.of(self).loot_take_all(self)     # 478
 	if own >= 0:
 		return own
-	var bundled := 0
-	if character_id == &"scavenger":
-		for it: ItemInstance in pending_loot.items().duplicate():
-			for target: ItemInstance in board.items():
-				if preload("res://core/run/scavenger_bundle.gd").join(self, it, pending_loot, target, board) and not pending_loot.has_item(it.uid):
-					bundled += 1
-					break
 	var got := InventoryService.transfer_all_prefer(pending_loot, board, storage)
-	var n: int = got["board"] + got["storage"] + bundled
+	var n: int = got["board"] + got["storage"]
 	discard_loot()
 	return n
 
@@ -2304,14 +2285,10 @@ func _wire_events() -> void:
 			hunters.on_player_step()
 		stepped.emit(travel.current_id, &"wait"))
 	events.battle_finished.connect(func(n: MapNode, r: BattleResult, won: bool):
-		if character_id == &"scavenger" and not r.fired.is_empty():
-			var player: CombatantSpec = events.last_battle.get("player")
-			if not preload("res://core/run/scrap_ammo.gd").settle(self, player, r.fired):
-				push_error("投射材料清单与战前不符，未扣除物品")
+		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
 			GalleryLog.on_battle(self, r, won)
-		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -2350,7 +2327,6 @@ func _wire_events() -> void:
 			_offer_loot(corpse, not corpse.has_meta(P07TheftSettlement.STAMPED)))     # P07-L1-17：锁定的原批次早已编号、上过词条
 	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): StoryLedger.note_battle(self, r))     # ITEM-STORY-01
-	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): PrivateShop.after_battle(self))     # COLLECTOR-03 护卫只管一战
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
 		if session != null:
 			# 290：桌上退回的东西回自己的棋盘、放不下到地上
@@ -2408,7 +2384,6 @@ func _wire_events() -> void:
 				preload("res://core/run/role_rules.gd").sequence_spend(self, "orion")
 			if me.libra:
 				preload("res://core/run/role_rules.gd").sequence_spend(self, "libra")
-		CollectorWealth.pay(self, me)     # COLLECTOR-05【一掷千金】：锁定之后才扣钱
 		skills.prepare_battle(me, enemy)     # 开打前：立了旗的技能改双方的战斗单位
 		P07AndreusTen.ambush_restore(self, raid)
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
@@ -2418,9 +2393,6 @@ func _wire_events() -> void:
 	faith_power.setup(self)
 	_wire_faith_power()
 	board.changed.connect(refresh_encumbrance)     # 129
-	if character_id == &"scavenger":
-		board.changed.connect(_check_stitches)
-		storage.changed.connect(_check_stitches)
 	_encumbrance_level = encumbrance_level()
 	refresh_encumbrance()
 
@@ -2428,7 +2400,7 @@ func _wire_events() -> void:
 ## 信力的行为（082）：一局里的事喂给激活信仰的行为构件。哪些事、载荷长什么样见 [FaithDeed]
 func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
-	wallet.changed.connect(func(_b: int, delta: int, r: StringName): CollectorWealth.record(self, delta, r))     # COLLECTOR-05 消费账本
+	wallet.changed.connect(func(_b: int, delta: int, r: StringName): RoleRun.of(self).money_moved(self, delta, r))     # 478
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
 		if r == &"bet" or (r == FoePrepare.SNATCHED and delta < 0):
 			return     # 赌桌上来回的钱不算赚到、花掉
@@ -2472,25 +2444,6 @@ func _wire_faith_power() -> void:
 		for t in option.tags:
 			tags.append(String(t))
 		faith_power.credit(&"event_choice", {"tags": tags}))
-
-
-var _splitting_stitches := false
-
-
-func _check_stitches() -> void:
-	const Bundle := preload("res://core/run/scavenger_bundle.gd")
-	if _splitting_stitches or LevelModule.of(self) == null or LevelModule.of(self).count_of(&"card_scavenger_stitch") == 0:
-		return
-	_splitting_stitches = true
-	for it: ItemInstance in board.items() + storage.items():
-		if not it.state.has(Bundle.KEY) or (board.has_item(it.uid) and Bundle.Patch.covered(board, it)):
-			continue
-		var cap := Bundle.capacity(self, it.def)
-		if cap > 1 and it.stack_count() > cap:
-			storage.begin_batch()
-			Bundle.Patch.trim(self, it, cap)
-			storage.end_batch()
-	_splitting_stitches = false
 
 
 func _placed(inst: ItemInstance) -> void:
@@ -3078,7 +3031,7 @@ static func from_dict(
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
 	_reserve_shop_uids(s.map)     # 290：开过的店，棋盘上的道具存在节点里 —— 之后新建的 uid 别和它们撞号
-	PrivateShop.reserve_uids(d.get("exhibit", {}) if d.get("exhibit", {}) is Dictionary else {})     # COLLECTOR-03 随行商人的棋盘跟着存档
+	RoleRun.by_id(StringName(String(d.get("character", "")))).restoring(d)     # 478
 	s.travel = MapTravel.from_dict(d.get("travel", {}), s.map)
 	HourglassStation.sanitize(s)
 	if s.hourglass_station_node >= 0 and s.hourglass_station_node == s.travel.current_id:

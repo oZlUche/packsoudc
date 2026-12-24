@@ -1310,27 +1310,7 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
-	if character.id == &"collector":
-		return collector_unlocked()
 	return RoleRun.by_id(character.id).unlocked(self)     # 478
-
-
-## ROLE-COLLECTOR-01（docs/plans/2026-12-19-collector.md 开局表「解锁」一行）：图鉴开放（教程走完）且实际带出过两种普通物品。
-## 读图鉴计数，旧记录直接追认
-const COLLECTOR_COMMON_KINDS := 2
-
-
-func collector_unlocked() -> bool:
-	if meta == null or items == null or not tutorials_done():
-		return false
-	var kinds := 0
-	for key in meta.codex:
-		var def := items.get_def(StringName(String(key)))
-		if def != null and def.rarity == 0 and not def.is_bag and int(meta.codex[key]) > 0:
-			kinds += 1
-			if kinds >= COLLECTOR_COMMON_KINDS:
-				return true
-	return false
 
 
 ## 098：读不出来、已经备份下来的那一句（没发生过返回空）。读取存档屏与主菜单各显示一次

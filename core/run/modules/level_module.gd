@@ -522,16 +522,8 @@ func pick(i: int, direction := -1) -> StringName:
 			return &""
 		if not Expand.commit(_run.board, _run.storage, GearRole.bag(_run, &"gear_case"), cid == EXPANSIONS[1], vertical):
 			return &""
-	if cid == &"card_scavenger_launcher":
-		if _run == null or _run.items == null or _run.storage == null or not eligible(cid):
-			return &""
-		var bag_def := _run.items.get_def(&"scrap_launcher")
-		if bag_def == null or not _run.storage.can_admit(bag_def):
-			return &""
-		var pack := ItemInstance.create(bag_def)
-		if not _run.storage.admit(pack):
-			return &""
-		_run.record_source(pack, "launcher")
+	if _run != null and not RoleRun.of(_run).card_claimed(_run, self, cid, direction):     # 478
+		return &""
 	StillPick.on_pick(self, cid)     # FACTION-05
 	RoleRun.of(_run).card_chosen(_run, cid, direction)     # 478
 	taken[String(cid)] = count_of(cid) + 1
@@ -877,8 +869,6 @@ func _apply_now(cid: StringName) -> void:
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
 	RoleRun.of(_run).card_taken(_run, cid)     # 478
-	if cid == &"card_collector_pass":
-		preload("res://core/run/roles/collector_curation.gd").grant_pass(_run)     # COLLECTOR-07：借来的通行证落地
 	if god() == &"nature":
 		NatureCyclePerk.on_pick(self, cid)
 	if god() == &"earth":
@@ -927,12 +917,6 @@ func card_text(card_id: StringName) -> String:
 		var role_text: String = rules().card(card_id).role_text
 		if card_id == &"card_marcus_relay" and picks_done >= rules().level_cap - 1:
 			return role_text + " 本趟普通选牌已用完，无法再选轮番上阵。"
-		if card_id == &"card_collector_catalog":
-			return role_text + preload("res://core/run/roles/collector_catalog.gd").next_text(count_of(card_id))     # COLLECTOR-08
-		if String(card_id).begins_with("card_collector_"):
-			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
-			if extra != "":
-				return role_text + " " + extra
 		return role_text + RoleRun.of(_run).card_note(_run, card_id)     # 478
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
@@ -1159,8 +1143,6 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 		return
 	if _first:
 		preload("res://core/run/role_rules.gd").first_step(_run, intent)
-	else:
-		preload("res://core/run/role_rules.gd").revisit(_run, intent)
 	var tier := _run.map.get_node(intent.to_id).tier
 	if tier > depth_reached:
 		var rings := tier - maxi(0, depth_reached)
@@ -1171,7 +1153,7 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 	if paused:
 		return
-	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer", GardenerCards.CHARACTER]:
+	if session != null and not session.detached:
 		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
 	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点

@@ -63,8 +63,6 @@ static func fire_scheduled(ctx: BattleContext, owner: CombatantRuntime, rt: Rule
 	if owner.trick != null:
 		owner.trick.after_fire(rc, fired)     # HUNTER-02
 	_reschedule(ctx, owner, rt, rc)
-	if fired and rt.buff == null and not owner.exhibit.is_empty():
-		preload("res://core/battle/exhibit_battle.gd").on_fire(ctx, owner, rt.source_uid)     # COLLECTOR-08 发条盒
 	if fired and rt.buff == null and owner.role != null:
 		owner.role.fired(rc)     # 478
 	if not relay_followers.is_empty():

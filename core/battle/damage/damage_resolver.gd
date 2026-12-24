@@ -188,19 +188,9 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		if victim.trick != null:
 			amount = maxi(0, victim.trick.suffer(ctx, amount))     # RUINS-FOE-01 堵门的
 	packet.final = amount
-	if not victim.exhibit.is_empty():
-		amount = preload("res://core/battle/exhibit_battle.gd").guard(victim, packet, amount)     # COLLECTOR-02 替身衣
+	if victim.role != null:
+		amount = victim.role.shield(ctx, victim, packet, amount)     # 478
 		packet.final = amount
-
-	# 拾荒者 07B02 护身弹：敌方直接攻击命中、扣护甲前，消耗下一件材料抵挡至多原单发伤害，按实际抵挡量反击
-	if amount > 0 and packet.origin != "brutus_toss" and packet.is_attack() and not pure and packet.source_side >= 0 and packet.source_side != victim.side:
-		var guard := ScrapFire.guard_reduce(victim, amount)
-		amount = maxi(0, int(guard.get("amount", amount)))
-		packet.final = amount
-		if int(guard.get("counter", 0)) > 0:
-			var guard_attacker := _side_of(ctx, packet.source_side)
-			if guard_attacker != null and guard_attacker.is_alive():
-				deal(ctx, guard_attacker, int(guard["counter"]), DamageTypes.PHYSICAL, victim.side, 0, DamagePacket.Route.EFFECT, &"scrap_guard")
 
 	# --- 4. 护甲吸收（305）：最终伤害先扣护甲，扣到见底；治疗、不吃护甲的类型、真实伤害、穿透都不碰 ---
 	if amount > 0 and td.armor_absorbable and not pure and not packet.penetration and victim.resources.has(BattleStats.RES_ARMOR):
@@ -257,7 +247,12 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if victim.role != null:
 		victim.role.hurt(ctx, victim, packet, hp_before_land, to_hp)     # 478：角色专属的受伤反应
 
-	preload("res://core/battle/exhibit_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # COLLECTOR-02 碎晶炮、封瓮、猎宴、留声机、磨牙罐
+	var other := ctx.opponent_of(victim)
+	var hp_landed := victim.resources.current(BattleStats.RES_HP)
+	if victim.role != null:
+		victim.role.landed(ctx, victim, victim, packet, hp_before_land, hp_landed)
+	if other != null and other.role != null:
+		other.role.landed(ctx, other, victim, packet, hp_before_land, hp_landed)
 	if victim.hive != null:
 		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
 

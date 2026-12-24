@@ -13,9 +13,6 @@
 class_name BattleSim
 extends RefCounted
 
-## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
-const Exhibit = preload("res://core/battle/exhibit_battle.gd")
-
 ## 安全上限（103）：加时与衰竭保证有限时间内必有人倒下，这条只防内容配坏了（比如衰竭被关掉）时死循环。
 ## 到了就 push_warning、判平局 —— 正常的战斗永远到不了这里
 const DEFAULT_TIME_LIMIT := 600.0
@@ -117,12 +114,6 @@ static func _next_instant(ctx: BattleContext) -> int:
 		var role_due := (one as CombatantRuntime).role.next_due(ctx, one) if (one as CombatantRuntime).role != null else -1
 		if role_due >= 0 and (best < 0 or role_due < best):
 			best = role_due
-	var scrap_due := ScrapFire.next_due(ctx)
-	if scrap_due >= 0 and (best < 0 or scrap_due < best):
-		best = scrap_due
-	var exhibit_due := Exhibit.next_due(ctx)
-	if exhibit_due >= 0 and (best < 0 or exhibit_due < best):
-		best = exhibit_due
 	var back_due := WeaponHabits.next_due(ctx)     # WEAPON-01
 	if back_due >= 0 and (best < 0 or back_due < best):
 		best = back_due
@@ -206,17 +197,6 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 		for one in ctx.sides:
 			if (one as CombatantRuntime).role != null:
 				(one as CombatantRuntime).role.resolve_due(ctx, one)
-		ctx.drain()
-
-	if _both_alive(ctx):
-		Exhibit.resolve_due(ctx)     # COLLECTOR-02
-		ctx.drain()
-
-	if _both_alive(ctx):
-		ScrapFire.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
-			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, &"scrap_launcher")
-			ctx.drain()
-		)
 		ctx.drain()
 
 	if _both_alive(ctx):

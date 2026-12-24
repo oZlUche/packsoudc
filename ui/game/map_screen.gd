@@ -4065,15 +4065,15 @@ func _role_menu() -> void:
 	else:
 		list.add_child(_label("拆分会失去原件及其强化。点击下方条目确认。", 14, UiPalette.DIM))
 		for it: ItemInstance in _run.board.items():
-			if RoleRules.can_salvage(_run, it):
+			if ScavengerRun.can_salvage(_run, it):
 				var parts: Array[String] = []
-				for id in RoleRules.products(_run, it):
+				for id in ScavengerRun.products(_run, it):
 					parts.append(Names.of(_run.items.get_def(id)))
 				var caption := "%s %s → %s" % [Names.of(it.def), it.origin, "、".join(parts)]
 				list.add_child(_button(caption, _role_apply.bind(false, it.uid, 0), 14))
 				if RoleRules.rank(_run, "transfer") > 0:
 					for target: ItemInstance in _run.board.items():
-						for option in RoleRules.transfer_options(_run, it, target):
+						for option in ScavengerRun.transfer_options(_run, it, target):
 							var old := String(option.covered.get("text", "空槽"))
 							var tip := "拆东补西预览 · %s %s：%s → %s，保留零件概率 %d%%" % [Names.of(target.def), target.origin, old, option.gain.text, option.chance]
 							list.add_child(_label(tip, 14, UiPalette.DIM))
@@ -4180,7 +4180,7 @@ func _role_apply(star: bool, id: int, index: int) -> void:
 	cancel_extract()
 	if flow.screen != GameFlow.Screen.MAP or flow.run != _run:
 		return
-	var ok := RoleRules.rechart(_run, id, index) if star else RoleRules.salvage(_run, id)
+	var ok := RoleRules.rechart(_run, id, index) if star else ScavengerRun.salvage(_run, id)
 	if ok:
 		_say("地点 %d 改为%s" % [id, ROLE_TYPES[NodeEvents.effective_type(_run.map.get_node(id))]] if star else "拆分完成，零件已放在脚下")
 		if not flow.save():

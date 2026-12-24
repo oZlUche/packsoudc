@@ -448,8 +448,8 @@ static func draw_items(
 				kind_c.append(cands[j])
 	var kind_w := item_weights(kind_c, p_rules, p_items, p_depth, danger, p_produce)
 	if owner != null:
-		preload("res://core/run/role_rules.gd").adjust(owner, cands, weights, p_only.is_empty())
-		preload("res://core/run/role_rules.gd").adjust(owner, kind_c, kind_w, false)
+		RoleRun.of(owner).tilt_search(owner, cands, weights, p_only.is_empty())
+		RoleRun.of(owner).tilt_search(owner, kind_c, kind_w, false)
 	var n := p_rng.randi_range(p_rules.items_per_search.x, p_rules.items_per_search.y)
 	if not p_floor.is_empty():
 		n = maxi(n, p_floor.size())
