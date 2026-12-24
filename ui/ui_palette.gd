@@ -145,6 +145,11 @@ static func sized(bbcode: String) -> String:
 #endregion
 
 
+## STAR-READ-01：星轨上四种元素的颜色（A 地、B 水、C 火、D 风），水、火、风和元素图标同色
+static func star_color(letter: String) -> Color:
+	return {"A": Color("b98a5a"), "B": damage_color(&"ice"), "C": damage_color(&"fire"), "D": damage_color(&"lightning")}.get(letter, Color.WHITE)
+
+
 static func damage_color(type: StringName, tone: StringName = &"dark") -> Color:
 	var dmg: Dictionary = text_colors()["damage"]
 	if dmg.has(String(type)):

@@ -97,6 +97,7 @@ func open(payload: Dictionary) -> void:
 
 	_loot = LootView.new()
 	_loot.label_font = font
+	_loot.marks_stars = true
 	_loot.inventory = _container
 	if _boss and _container != null and _container == flow.run.pending_loot and _container == flow.run.core_reward_box:
 		_loot.show_core_reward(flow.run, _loot_frame)
