@@ -1,0 +1,20 @@
+{
+  "id": "cargo_ice_fish",
+  "display_name": "冰着的鱼",
+  "display_names": {
+    "en": "Fish on Ice"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "weight": 8,
+  "tags": [
+    "commission"
+  ],
+  "material": "flesh"
+}

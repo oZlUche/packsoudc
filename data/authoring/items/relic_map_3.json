@@ -1,0 +1,21 @@
+{
+  "id": "relic_map_3",
+  "display_name": "地图碎块三",
+  "display_names": {
+    "en": "Map Shard 3"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "001"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "unique"
+  ],
+  "material": "cloth"
+}

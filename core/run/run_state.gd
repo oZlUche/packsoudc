@@ -1154,6 +1154,7 @@ func buff_context() -> RunContext:
 	Weather.modify(self, ctx)     # WEATHER-01
 	ctx.rest_bonus += UndeliveredLetter.rest_bonus(self)     # CHAIN-02
 	Sides.modify(self, ctx)     # DISPUTE-01
+	GateCallers.modify(self, ctx)     # GATE-01
 	Night.modify(self, ctx)     # NIGHT-01
 	return ctx
 
@@ -1340,6 +1341,8 @@ func install_modules() -> void:
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
 	if GuildModule.wanted(self):
 		install_module(GuildModule.new())     # GUILD-02：北境猎盟 50 声望才装
+	if CargoModule.wanted(self):
+		install_module(CargoModule.new())     # CARGO-01：带了难带的货才装
 	if difficulty != null:
 		for m in difficulty.mechanics:
 			install_module(m as RunModule)
@@ -1517,6 +1520,9 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var boot_armor := BootsRun.armor(self)     # GLOVE-01 钉靴
 	if boot_armor > 0:
 		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_ARMOR, StatModifier.Mode.ADD, float(boot_armor)))
+	var warmth := GateCallers.warmth(self)     # GATE-01：唱曲的住了一晚
+	if warmth > 0:
+		input.baseline_mods.append(StatModifier.make(BattleStats.MAX_STAMINA, StatModifier.Mode.ADD, float(warmth)))
 	var altar := AltarModule.of(self)     # 093：信仰级效果往编译器的入参里放东西（顺序 = 文件里的顺序）
 	if altar != null:
 		var bonus := altar.axes()     # 祈祷攒的轴层数（105）
@@ -2183,6 +2189,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			inst.state = (saved_state as Dictionary).duplicate(true)
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 			BagTune.normalize(inst)
+			Relics.restore(inst)     # RELIC-01：翻过来的那件
 		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:

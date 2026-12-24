@@ -547,6 +547,11 @@ func board_actions(uid: int) -> Array:
 		var why := String(remote_entrust_why.call()) if remote_entrust_why.is_valid() else ""
 		var send := ItemActions.make(&"remote_entrust", UiText.t("act.remote_entrust"), func(): remote_entrust.call())
 		out.append(ItemActions.disable(send, MessengerScreen.why_text(why)) if why != "" else send)
+	var flip_why := Relics.flip_why(_run, inst)     # RELIC-01【照不见人的镜子】
+	if flip_why != "no" and ground_exit_notice == "":
+		var flip_act := ItemActions.make(&"flip", UiText.t("relic.flip"), func(): Relics.flip(_run, inst))
+		flip_act.reason = UiText.t("relic.flip_tip")
+		out.append(flip_act if flip_why == "" else ItemActions.disable(flip_act, UiText.t("relic.flip_room")))
 	if BruteRagePerk.can_eat(_run, inst):
 		var eat_act := ItemActions.make(&"eat", UiText.t("act.eat"), func(): eat(inst))     # 388 啖肉吮血：没拿这张牌就没有这一项
 		eat_act.reason = BruteRagePerk.eat_tip(_run, inst.def)     # 395：悬浮提示写吃了给什么（器官好处在前）

@@ -1428,6 +1428,10 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 	_bless_rolled(node, rolled)
 	if node != null and type == &"elite":     # ELITE-MOD-01：有来头的多掉一两件，随机数另起一条
 		(rolled["treasure"] as Array).append_array(EliteOrigin.extra_drops(content, rolled["dropped"], drop_rule, items, _rng_for(node, "elite_origin")))
+	if node != null and node.content.has(GateCallers.MORE_KEY):     # GATE-01：老猎人说的那个多掉一件
+		var told := DropResolver.bounty_pick(drop_rule, items, &"elite", _rng_for(node, "gate_more"))
+		if told != &"":
+			(rolled["treasure"] as Array).append(told)
 	if not faith_enabled:
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
@@ -2272,6 +2276,11 @@ static func search_label(original: String, lang: String, kind_name: String, temp
 		cut = original.find(" (")
 	return (tpl % kind_name) + (original.substr(cut) if cut >= 0 else "")
 #endregion
+
+
+## GATE-01：把 [param node] 当 [param as_type] 造一个敌人（不动这个点）
+func enemy_as(node: MapNode, as_type: StringName, rng: RandomNumberGenerator) -> Dictionary:
+	return _enemy_for(node, as_type, rng)
 
 
 ## 现造一个敌人：把这个点当 [param as_type] 看（随机点揭成战斗、搜索点遭遇）

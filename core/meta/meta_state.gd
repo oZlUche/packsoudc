@@ -104,6 +104,12 @@ var flags: Dictionary = {}
 var letters: Dictionary = {}
 ## PUZZLE-01：小题册做到哪了（[BenchPuzzles]）；没碰过是空的
 var puzzles: Dictionary = {}
+## CARGO-01：接了的那件难带的货（[Cargo]）—— {"id", "chapter": 送到哪张图}；没接是空的
+var cargo: Dictionary = {}
+## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
+var relics: Dictionary = {}
+## GATE-01：营地门口的来客（[GateCallers]）；还没正式出征过 = 空、不写存档
+var callers: Dictionary = {}
 ## TRACE-01：六张主图各修了多少（[MendedPlaces]）
 var mended: Dictionary = {}
 ## FELL-01：每张主图上回倒下的那一次（[FellMark]）；空字典 = 看过了或撤离过
@@ -730,7 +736,7 @@ static func best_run_of(result: RunResult, run_no: int) -> Dictionary:
 
 ## 图鉴登记一件：计数加一，第一次带出算点亮（记进 got["lit"]）
 func _record_codex(inst: ItemInstance, got: Dictionary) -> void:
-	if inst.def.is_token():
+	if inst.def.is_token() or Relics.is_piece(inst.def):     # RELIC-01：旧物碎块图鉴另有一页
 		return     # 175：铸牌不是常规道具，不进图鉴
 	var key := String(inst.def.id)
 	if int(codex.get(key, 0)) == 0:
@@ -799,7 +805,10 @@ func _adopt(inst: ItemInstance) -> bool:
 
 
 ## 作者 11-28：券不占仓库格子 —— 是券就记一张（摞起来的按摞数），返回 true（调用方别再往棋盘里放）；不是券 false
+## RELIC-01：旧物的碎块也不占，收进陈列室
 func pocket(inst: ItemInstance) -> bool:
+	if Relics.collect(self, inst):
+		return true
 	if inst == null or inst.def == null or not inst.def.is_ticket():
 		return false
 	add_ticket(inst.def.id, inst.stack_count())
@@ -1340,6 +1349,12 @@ func to_dict() -> Dictionary:
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not puzzles.is_empty():
 		out["puzzles"] = puzzles.duplicate(true)     # PUZZLE-01：同上
+	if not cargo.is_empty():
+		out["cargo"] = cargo.duplicate()     # CARGO-01
+	if not relics.is_empty():
+		out["relics"] = relics.duplicate(true)     # RELIC-01
+	if not callers.is_empty():
+		out["callers"] = callers.duplicate(true)     # GATE-01
 	if not bench_carry.is_empty():
 		out["bench_carry"] = bench_carry.duplicate(true)     # BENCH-01
 	if library_learned:
@@ -1643,6 +1658,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.fell = FellMark.from_save(d.get("fell", null))     # FELL-01
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.puzzles = BenchPuzzles.from_save(d.get("puzzles"))     # PUZZLE-01
+	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
+	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
+	m.callers = GateCallers.from_save(d.get("callers", null))     # GATE-01
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘

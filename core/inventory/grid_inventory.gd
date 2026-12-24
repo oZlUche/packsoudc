@@ -438,6 +438,8 @@ func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 		return false
 	if vow != null and not vow.may_place(self, inst, origin, rot):
 		return false
+	if inst.kept_rotation() >= 0 and rot != inst.kept_rotation():
+		return false     # CARGO-01
 	if inst.is_pinned() and not inst.state.has("role_loan") and requires_bag and not acts_as_bag(inst.def):
 		return _pin_fits(inst.def.cells_rotated(rot), origin, inst.uid, not inst.is_anchored(), inst.def)
 	if can_place_def(inst.def, origin, rot, inst.uid):
@@ -1310,6 +1312,12 @@ func try_add(inst: ItemInstance, allow_rotate: bool = true) -> bool:
 	if vow != null and vow.is_set(inst):     # RULE-RUN-01：定过位置的只回原处
 		var spot := BoardVow.spot_of(inst)
 		return place(inst, Vector2i(spot[0], spot[1]), spot[2])
+	if inst.kept_rotation() >= 0:     # CARGO-01：转不得，只找位置
+		for y in size.y:
+			for x in size.x:
+				if place(inst, Vector2i(x, y), inst.kept_rotation()):
+					return true
+		return false
 	var fit := find_first_fit(inst.def, allow_rotate)
 	if not fit["found"]:
 		return false

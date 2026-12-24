@@ -362,3 +362,27 @@ static func run_stacked(t: TestCase) -> void:
 	r.chapter.hull_rule = hulk.hull_rule
 	r.install_modules()
 	t.check(r.board.stack_shut, "会歪的船上不能新叠")
+
+
+static func run_newcomers(t: TestCase) -> void:
+	t.begin("LINK-01 + CARGO-01 / RELIC-01 / GATE-01 · 没送到的货在新图另定收货点；镜子一趟一次、来客写给这一趟的跟着走；碎块的账记在第一张图上")
+	var c := _content()
+	var f := _linked(t, c, [], func(g: GameFlow) -> void:
+		var r0 := g.run
+		r0.board.try_add(Cargo.make(r0.items.get_def(Cargo.EGGS), ItemInstance._next_uid + 500), true)
+		var put := CargoModule.new()
+		r0.modules[CargoModule.ID] = put
+		put.install(r0)
+		put.to = r0.travel.current_id
+		r0.map.layout_meta.merge({Relics.MIRROR_USED: true, GateCallers.IN_RUN: {"shop": 1, "warm": 1}}, true))
+	var r := f.run
+	var mod := CargoModule.of(r)
+	t.check(mod != null and mod.item() != null and mod.to == -1, "货跟着，收货点还没定")
+	t.check(r.map.layout_meta.get(Relics.MIRROR_USED) == true and GateCallers._has(r, "shop"), "镜子用过了、店里还是多一件")
+	f.pick_spawn(r.map.entry_ids[0])
+	t.check(mod.to >= 0 and CargoModule.DEST_TYPES.has(r.map.get_node(mod.to).type), "站上出生点，定在新图上")
+	var first := StringName(String(r.link["first"]["chapter"]))
+	var was := [Relics.dry(f.meta, first), Relics.dry(f.meta, NEXT)]
+	Relics.after_run(f.meta, r)
+	t.eq([Relics.dry(f.meta, first), Relics.dry(f.meta, NEXT)], [was[0] + 1, was[1]], "只有第一张图欠一趟")
+	Support.cleanup(PREFIX)
