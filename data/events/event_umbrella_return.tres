@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_bv811"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_tut86"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_c8bu8"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="4_aoqg1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="5_mypyx"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_gaw8x"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="7_5sie2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="8_yo7i3"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="9_tnj7b"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_78ery"]
+
+[sub_resource type="Resource" id="Resource_3dgsv"]
+script = ExtResource("3_c8bu8")
+item = &"lent_umbrella"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_6tlvi"]
+script = ExtResource("4_aoqg1")
+flag = &"umbrella_returned"
+
+[sub_resource type="Resource" id="Resource_c2xa4"]
+script = ExtResource("5_mypyx")
+event = &"event_umbrella_gift"
+
+[sub_resource type="Resource" id="Resource_mpbwm"]
+script = ExtResource("1_bv811")
+label = "「还你。」（交出{item:lent_umbrella}，三件史诗里挑一件）"
+labels = {
+"en": "\"Here you go.\" (Give it back; choose one of three Epics)"
+}
+outcomes = Array[ExtResource("2_tut86")]([SubResource("Resource_3dgsv"), SubResource("Resource_6tlvi"), SubResource("Resource_c2xa4")])
+
+[sub_resource type="Resource" id="Resource_eqr5t"]
+script = ExtResource("3_c8bu8")
+item = &"lent_umbrella"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_kxrpj"]
+script = ExtResource("4_aoqg1")
+flag = &"umbrella_returned"
+
+[sub_resource type="Resource" id="Resource_sopeq"]
+script = ExtResource("7_5sie2")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_uu3to"]
+script = ExtResource("8_yo7i3")
+
+[sub_resource type="Resource" id="Resource_6at4p"]
+script = ExtResource("5_mypyx")
+event = &"event_umbrella_gift_wait"
+
+[sub_resource type="Resource" id="Resource_lxtiy"]
+script = ExtResource("9_tnj7b")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_3dc7o"]
+script = ExtResource("1_bv811")
+label = "「陪你站一会儿。」（倒计时 −{pass_time_actions}，也还伞、挑史诗，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; same, Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("6_gaw8x")]([SubResource("Resource_lxtiy")])
+outcomes = Array[ExtResource("2_tut86")]([SubResource("Resource_eqr5t"), SubResource("Resource_kxrpj"), SubResource("Resource_sopeq"), SubResource("Resource_uu3to"), SubResource("Resource_6at4p")])
+
+[resource]
+script = ExtResource("10_78ery")
+id = &"event_umbrella_return"
+title = "还伞"
+titles = {
+"en": "Returning the Umbrella"
+}
+text = "还是那个檐下，还是那个人。这回他手里一把伞都没有。"
+texts = {
+"en": "The same eaves, the same person. This time they have no umbrella at all."
+}
+options = Array[ExtResource("1_bv811")]([SubResource("Resource_mpbwm"), SubResource("Resource_3dc7o")])

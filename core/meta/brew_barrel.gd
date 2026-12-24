@@ -222,6 +222,11 @@ func open(meta: MetaState) -> Dictionary:
 	return got
 
 
+## [method yields] 开出来的算不算酿成了：没到时候的、酸了的不算
+static func is_good(got: Dictionary) -> bool:
+	return not got.is_empty() and not [EARLY, SOUR, aged_id(SOUR)].has(StringName(String(got["id"])))
+
+
 func _layout() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for it: ItemInstance in grid.items():

@@ -192,6 +192,12 @@ var foe_counts: Dictionary = {}:
 		if foe_counts != v:
 			foe_counts = v
 			queue_redraw()
+## TERRAIN-01：这一场的地形（[TerrainMark]）；空 = 平地
+var terrain: Dictionary = {}:
+	set(v):
+		if terrain != v:
+			terrain = v
+			queue_redraw()
 ## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
 var foe_zone: StringName = &"":
 	set(v):
@@ -865,6 +871,8 @@ func _draw() -> void:
 		)
 
 	_draw_roots()
+	if not terrain.is_empty():
+		TerrainMark.draw_floor(self, terrain)
 	if idle_tint:
 		_draw_idle_tints()     # 299：平时每格垫一层稀有度底色，压在图下面；拿起时也留着，239 那层再叠在图上（作者 12-05 调亮后，拿起不能反而变淡）
 	# 物品。休眠的信仰道具（8-4：不是激活的那个信仰）画灰、标「休眠」
@@ -1018,6 +1026,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if not terrain.is_empty():
+		TerrainMark.draw_edge(self, terrain)
 	if not foe_counts.is_empty() and inventory != null:
 		FoeZone.draw_counts(self, foe_counts)
 	if foe_zone != &"" and inventory != null:
@@ -1085,6 +1095,13 @@ func _draw_straps() -> void:
 			draw_polyline(PackedVector2Array([k - w - h, k + w - h, k + w + h, k - w + h, k - w - h]), Color("e8c67a"), cell_px * 0.045, true)
 
 
+## TECH-NEW-01：夹层那一行，一圈铜线脚
+func _draw_bottom() -> void:
+	var bag := FalseBottom.bag_on(inventory)
+	if bag != null:
+		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
+
+
 ## STAR-TUNE-01：星轨盘上排读完，拐到正下方那一格的一小段弯线（五枚的线才用得到）
 func _draw_star_turns() -> void:
 	for raw in inventory.bags():
@@ -1102,13 +1119,6 @@ func _draw_star_turns() -> void:
 		draw_polyline(points, Color("2a1a10"), cell_px * 0.09, true)
 		draw_polyline(points, Color("e8c67a"), cell_px * 0.045, true)
 		draw_circle(b, cell_px * 0.055, Color("e8c67a"), true, -1, true)
-
-
-## TECH-NEW-01：夹层那一行，一圈铜线脚
-func _draw_bottom() -> void:
-	var bag := FalseBottom.bag_on(inventory)
-	if bag != null:
-		_draw_rim(FalseBottom.cells_of(bag), Color("e8c67a"), cell_px * 0.16)
 
 
 func _draw_bag_marks() -> void:

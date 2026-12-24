@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_wlksi"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_aulgq"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_nyues"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_3geom"]
+
+[sub_resource type="Resource" id="Resource_lvnof"]
+script = ExtResource("1_wlksi")
+label = "收起来"
+labels = {
+"en": "Keep it"
+}
+
+[resource]
+script = ExtResource("4_3geom")
+id = &"event_page_market"
+title = "巡路员的日志"
+titles = {
+"en": "The Warden's Log"
+}
+text = "「东西都摆着，没有人。我照着价牌放了钱。走出去回头看，钱不见了，多了一只苹果。」"
+texts = {
+"en": "\"Everything was laid out and there was nobody there. I left what the price tags asked. On my way out I looked back. The money was gone, and there was an apple.\""
+}
+options = Array[ExtResource("1_wlksi")]([SubResource("Resource_lvnof")])

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_qebf2"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_clcw6"]
+
+[sub_resource type="Resource" id="Resource_5cs64"]
+script = ExtResource("2_clcw6")
+goal = &"defeat_enemies"
+count = 3
+params = {
+"per": "origin"
+}
+text = "打赢三种不同来头的精英"
+texts = {
+"en": "Defeat elites with three different epithets"
+}
+
+[resource]
+script = ExtResource("1_qebf2")
+id = &"hunters_named_elites"
+display_name = "叫得出名字的"
+display_names = {
+"en": "The Ones with Names"
+}
+faction = &"hunters"
+order = 6
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"hunters_missing_toe"])
+stages = Array[ExtResource("2_clcw6")]([SubResource("Resource_5cs64")])
+funds = 60
+quote = "能让人给它起个名，总有缘故。去会会。"
+quotes = {
+"en": "Nobody names a thing without a reason. Go and meet a few."
+}
+client = "猎盟领队"
+clients = {
+"en": "League huntmaster"
+}

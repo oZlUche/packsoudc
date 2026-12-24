@@ -113,6 +113,9 @@ var snatch_plan: Dictionary = {}
 ## RUINS-BOSS-03：被登记的道具 uid → 效果少百分之几（[method dull]）；登记之后给别人的加成少多少
 var dulled: Dictionary = {}
 var catalog_plan: Array[Dictionary] = []
+## TERRAIN-01：脚下的地形；[member terrain_beats] = 地板转了几次、厚苔回了几口
+var terrain: Dictionary = {}
+var terrain_beats := 0
 var away_uid := 0
 var away_until := 0
 ## ELITE-01：司拍的拍子、拉车人的矿车；没有 = 空
@@ -248,6 +251,7 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 		rt.snatcher = FeatherSnatch.new()
 	rt.snatch_plan = spec.snatch_plan
 	rt.catalog_plan = spec.catalog_plan
+	rt.terrain = spec.terrain
 	rt.trick = FoeTrick.from_spec(spec, p_side)
 	rt.guardian_reserve = spec.guardian_reserve
 	rt.guardian_reserve_due = spec.guardian_reserve_due
