@@ -1480,6 +1480,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
 		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
+	var odd := hooks.cursed(node, type) if node != null else &""     # CURSE-01
+	if odd != &"":
+		(rolled["treasure"] as Array).append(odd)
 	var prize := _event_prize(node, content)
 	if prize != &"":
 		(rolled["treasure"] as Array).append(prize)
@@ -1948,6 +1951,9 @@ func open_chest(node: MapNode) -> bool:
 		for id in [ChestPlacer.prize_of(node), ChestPlacer.bonus_of(node)]:     # 404：必出的那一件；413：多给的那一件
 			if items.get_def(id) != null:
 				fixed.append(id)
+	var odd := hooks.cursed(node, CursedRun.DEEP_CHEST) if not elite else &""     # CURSE-01：最深一层才有
+	if odd != &"":
+		fixed.append(odd)
 	if temper == ChestTemper.TWIN:     # 夹层里是什么这时就定，读档、走开再回来都一样
 		var low := _chest_search_rules(cr.lower_items, cr.include_treasure)
 		var row: Array[int] = []

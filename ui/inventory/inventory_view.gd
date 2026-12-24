@@ -178,6 +178,12 @@ var doom_uid := -1:
 		if doom_uid != v:
 			doom_uid = v
 			queue_redraw()
+## CURSE-01：打完这一场饿匣子会吃的那件（-1 = 没有）
+var meal_uid := -1:
+	set(v):
+		if meal_uid != v:
+			meal_uid = v
+			queue_redraw()
 const DOOM_COLOR := Color("e0574f")
 ## MAP06-D 合抱老树：第一下会缠住的那把武器（-1 = 没有）：描绿框、贴「枝条」牌
 var snare_uid := -1:
@@ -1168,6 +1174,7 @@ func _draw_pickup_fuse() -> void:
 
 ## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
+	_draw_fate(meal_uid, DOOM_COLOR, "curse.meal_mark")
 	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
 	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
 

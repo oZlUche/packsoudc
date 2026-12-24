@@ -244,6 +244,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
+	out.append_array(["jealous_blade", "hungry_box", "wandering_ring", "heavy_heart", "upside_lamp", "last_page"])     # CURSE-01
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	out.append("snow_broom")     # FOE-NEW-01 扫雪的

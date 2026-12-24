@@ -1,0 +1,27 @@
+{
+  "id": "heavy_heart",
+  "display_name": "沉甸甸的心",
+  "display_names": {
+    "en": "Heavy Heart"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "weight": 8,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "stone",
+  "combat": {
+    "base_stats": {
+      "max_armor": 96
+    }
+  }
+}

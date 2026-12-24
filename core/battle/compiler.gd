@@ -78,6 +78,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		if not ClearAbove.lit(board, item) or not Fuel.hot(board, item):     # MAP04-D：矿灯头顶被占就熄；MAP05-E：手炉头顶没有燃料就凉。都不参战
 			continue
+		if Cursed.quiet(board, item):     # CURSE-01：挨着武器的剑、上方没空出来的灯
+			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue
 		if not inp.wild and FaithState.is_dormant(item.def, active_faith):
@@ -258,6 +260,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		TwoInOne.compile_into(spec, board)     # FUSE-01
 		ItemChange.compile_into(spec, board)     # TRANSFORM-01
 		Outfits.compile_into(spec, board)     # SET-01
+		Cursed.compile_into(spec, board)     # CURSE-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	Terrain.compile_into(spec, board, inp.terrain)     # TERRAIN-01
@@ -814,7 +817,7 @@ static func _lit_neighbors(
 		var other_inst := board.get_item(other)
 		# 244：标了「不参战」= 不在场，既不给邻接也不受；补充一（作者 08:15）：休眠的也视为不存在
 		#（留着通用效果的自己照打，对别人等于没有）。当前信仰只在碰到信仰道具时才查
-		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
+		if other_inst == null or other_inst.is_benched() or Showcase.shown(board, other_inst) or not ClearAbove.lit(board, other_inst) or Cursed.quiet(board, other_inst) or not Fuel.hot(board, other_inst) or not (AdjacencyProfile.accepts(filter, other_inst.def) or RuleBreakers.stands_in(board, other_inst, filter)) or not AdjacencyProfile.accepts_all(filter_all, other_inst.def):
 			continue
 		if other_inst.def.has_faith():
 			if active == &"?":
