@@ -1428,7 +1428,7 @@ const TEXT := {
 	"thunder.hit": {"zh": "落雷劈中%s，停 %d 秒", "en": "Thunderfall strikes %s, halting it for %d s"},
 	"thunder.hit_bare": {"zh": "落雷劈下，没有金属物品可劈", "en": "Thunderfall strikes, finding no metal item"},
 	"hunter.local": {"zh": "追上来的是本地的%s。%s", "en": "The one who caught up is a local: %s. %s"},
-	"trick.hands": {"zh": "左手的剑先出，右手还在找位置：副手第一次出手晚 %d 秒，剑第一次打中后，下一剑也晚 %d 秒", "en": "The left-hand sword comes first; the right is still finding its place: the off-hand's first swing is %d s late, and after the sword's first hit its next swing is %d s late too"},
+	"trick.hands": {"zh": "左手的剑先出，右手还在找位置：副手第一次出手晚 %d 秒，剑第一次命中后，下一剑也晚 %d 秒", "en": "The left-hand sword comes first; the right is still finding its place: the off-hand's first swing is %d s late, and after the sword's first hit its next swing is %d s late too"},
 	"trick.hands_off": {"zh": "第二把武器（%s）在 %s 秒才第一次出手", "en": "The second weapon (%s) does not swing until %s s"},
 	"trick.hands_main": {"zh": "%s收得慢，下一次出手晚 %d 秒", "en": "%s is slow to recover: its next swing comes %d s late"},
 	"trick.teeth": {"zh": "两片钟摆不再同时落下：第二片的第一下晚它自己的半个间隔，次数不变", "en": "The two pendulums no longer fall together: the second one's first swing is half its own interval late, with no extra swings"},
