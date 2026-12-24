@@ -23,19 +23,22 @@
   "combat": {
     "rules": [
       {
-        "trigger": {
-          "type": "on_resource_below",
-          "percent": 50
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5.0
         },
-        "cadence": "@always",
         "costs": [
-          "@uses_1"
+          {
+            "type": "uses",
+            "max_uses": 4
+          }
         ],
         "effects": [
           {
             "type": "apply_status",
             "buff": "chill",
-            "stacks": 10
+            "stacks": 4
           }
         ]
       }

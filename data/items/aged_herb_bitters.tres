@@ -20,6 +20,7 @@
 
 [sub_resource type="Resource" id="Resource_6vdga"]
 script = ExtResource("4_july5")
+seconds = 2.8
 
 [sub_resource type="Resource" id="Resource_irnsb"]
 script = ExtResource("6_tku3b")
@@ -43,6 +44,7 @@ effects = Array[ExtResource("7_cs6oa")]([SubResource("Resource_sinvd")])
 
 [sub_resource type="Resource" id="Resource_75b01"]
 script = ExtResource("4_july5")
+seconds = 2.8
 
 [sub_resource type="Resource" id="Resource_rjwjk"]
 script = ExtResource("6_tku3b")
@@ -51,6 +53,7 @@ any_debuff = true
 
 [sub_resource type="Resource" id="Resource_mbnyq"]
 script = ExtResource("10_6x5lr")
+stacks = 4
 any_debuff = true
 
 [sub_resource type="Resource" id="Resource_om5ud"]

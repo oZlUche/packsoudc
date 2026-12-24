@@ -53,6 +53,7 @@ any_debuff = true
 
 [sub_resource type="Resource" id="Resource_k2hba"]
 script = ExtResource("10_ivi8r")
+stacks = 3
 any_debuff = true
 
 [sub_resource type="Resource" id="Resource_bi3ug"]

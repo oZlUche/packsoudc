@@ -58,7 +58,8 @@
         "effects": [
           {
             "type": "remove_status",
-            "any_debuff": true
+            "any_debuff": true,
+            "stacks": 3
           },
           {
             "type": "change_resource",

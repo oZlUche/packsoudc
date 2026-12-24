@@ -25,7 +25,8 @@
       {
         "trigger": "@on_schedule",
         "cadence": {
-          "type": "cooldown"
+          "type": "cooldown",
+          "seconds": 2.8
         },
         "costs": [
           {
@@ -44,7 +45,8 @@
       {
         "trigger": "@on_schedule",
         "cadence": {
-          "type": "cooldown"
+          "type": "cooldown",
+          "seconds": 2.8
         },
         "costs": [
           {
@@ -56,7 +58,8 @@
         "effects": [
           {
             "type": "remove_status",
-            "any_debuff": true
+            "any_debuff": true,
+            "stacks": 4
           },
           {
             "type": "change_resource",
