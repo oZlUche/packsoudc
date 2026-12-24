@@ -1902,6 +1902,7 @@ const TEXT := {
 	"tip.free_loaded_hint": {"zh": "（装上魔晶石就不耗）", "en": " (free once a Crystal is loaded)"},
 	"tip.power": {"zh": "威力", "en": "Power"},
 	# 417（作者 11-28 选 B）：武器悬浮窗的「战斗」小节
+	"tip.affix_title": {"zh": "词条", "en": "Affixes"},
 	"tip.f_title": {"zh": "战斗", "en": "Combat"},
 	"tip.f_damage": {"zh": "伤害", "en": "Damage"},
 	"tip.f_true": {"zh": "其中真实伤害", "en": "of which True"},

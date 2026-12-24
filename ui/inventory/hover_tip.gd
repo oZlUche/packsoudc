@@ -96,6 +96,8 @@ class TipWindow extends PanelContainer:
 	var honor_remaining: RichTextLabel
 	var honor_route := ""
 	var plain_body := ""
+	## 固定后换上的正文（格挡、护甲拆成「原值 +多出来的」）；空 = 和没固定时一样
+	var pinned_body := ""
 	var pinned_fight: Callable
 	var header_tags: RichTextLabel
 	var headline: RichTextLabel
@@ -113,6 +115,9 @@ class TipWindow extends PanelContainer:
 	var pot_on_pin := false
 	## P04：构筑三层的详情（固定后接在正文后面）
 	var build_detail := ""
+	## 作者 12-24：「词条」小节 —— 正文后面，和「战斗」同样的带字虚线；一条都没有就藏
+	var affix_dash: HBoxContainer
+	var affix_body: RichTextLabel
 	## 257：道具窗的赐福小节 —— 居中神名的虚线（[method titled_dash]）+ 两列行；没有就藏
 	var faith_dash: HBoxContainer
 	var faith_title: RichTextLabel
@@ -247,6 +252,10 @@ class TipWindow extends PanelContainer:
 		progress_column.add_child(honor_remaining)
 		body = _rich(width)
 		col.add_child(body)
+		affix_dash = titled_dash(width)
+		col.add_child(affix_dash)
+		affix_body = _rich(width)
+		col.add_child(affix_body)
 		faith_dash = titled_dash(width)
 		faith_title = faith_dash.get_child(1) as RichTextLabel
 		col.add_child(faith_dash)
@@ -338,6 +347,8 @@ class TipWindow extends PanelContainer:
 			story_body.hide()
 		honor_box.hide()
 		honor_route = ""
+		affix_dash.hide()
+		affix_body.hide()
 		faith_dash.visible = false
 		faith_body.visible = false
 		pot_dash.visible = false
@@ -484,6 +495,7 @@ class TipWindow extends PanelContainer:
 		queue_redraw()
 		var body_bb := String(full.get("body", ""))
 		plain_body = body_bb
+		pinned_body = String(full.get("pinned_body", ""))
 		var honor: Dictionary = full.get("honor", {})
 		honor_box.visible = not honor.is_empty()
 		honor_route = honor.get("route", "")
@@ -546,6 +558,11 @@ class TipWindow extends PanelContainer:
 		body.visible = has_body
 		if pinned:
 			show_pinned_details()
+		var affix := String(full.get("affix", ""))
+		affix_dash.visible = affix != ""
+		affix_body.visible = affix != ""
+		UiTheme.set_rich(affix_dash.get_child(1), String(full.get("affix_title", "")))
+		UiTheme.set_rich(affix_body, affix)
 		var faith := String(full.get("faith", ""))     # 257：赐福小节
 		faith_dash.visible = faith != ""
 		faith_body.visible = faith != ""
@@ -559,14 +576,13 @@ class TipWindow extends PanelContainer:
 
 	func show_pinned_details() -> void:
 		if item_mode:
-			uses.expand()
-		if item_mode and not honor_route.is_empty():
-			UiTheme.set_rich(body, plain_body + "\n" + honor_route)
-		if item_mode and not build_detail.is_empty():     # P04：固定后展开构筑加成的分列详情（读原文，重复固定不重复接）
-			var raw := String(body.get_meta(&"raw", ""))
-			if not raw.ends_with(build_detail):
-				UiTheme.set_rich(body, (raw + "\n" if raw != "" else "") + build_detail)
-			body.visible = true
+			uses.expand()     # USE-01
+		if item_mode:     # 每次都从原文拼起，重复固定不重复接；P04：构筑加成的分列详情接在最后
+			var parts := [pinned_body if pinned_body != "" else plain_body, honor_route, build_detail].filter(func(x: String) -> bool: return x != "")
+			var full_body := "\n".join(parts)
+			if full_body != plain_body:
+				UiTheme.set_rich(body, full_body)
+				body.visible = true
 		if item_mode and pinned_fight.is_valid():
 			var detail := String(pinned_fight.call())
 			if not detail.is_empty():
@@ -1340,9 +1356,9 @@ func _refit() -> void:
 	_panel.snap_frame_height()
 	if _panel.pinned:
 		_panel.position = at
-		if _panel.honor_box.visible:
-			var height := get_viewport_rect().size.y
-			if _panel.size.y > height and _panel.body.fit_content:
+		var height := get_viewport_rect().size.y
+		if _panel.honor_box.visible or (_panel.item_mode and _panel.size.y > height):     # 比屏幕还高：正文收短、里面能滚
+			if _panel.size.y > height:
 				var available := maxf(32.0, _panel.body.size.y - (_panel.size.y - height) - 4.0)
 				_panel.body.fit_content = false
 				_panel.body.scroll_active = true
