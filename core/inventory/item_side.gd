@@ -3,7 +3,8 @@
 class_name ItemSide
 extends RefCounted
 
-const UP_IDS: Array[StringName] = [Cursed.LAMP, MarcusAward.PHALERA, RuleBreakers.BLANK]
+## 军功牌的号写在这里：背包这一层不认识一局里的类（core/run），和 marcus_award.gd 的 PHALERA 是同一件
+const UP_IDS: Array[StringName] = [Cursed.LAMP, &"legion_phalera", RuleBreakers.BLANK]
 const UP_PLACES: Array[String] = [PlacementBonus.ABOVE_CLEAR, PlacementBonus.EACH_ABOVE]
 
 
