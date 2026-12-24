@@ -560,7 +560,7 @@ func _fill_order() -> void:
 			_order.select(i)
 
 
-func order(kind: StringName) -> bool:
+func order_kind(kind: StringName) -> bool:
 	var ok := flow.order_market(kind)
 	rebuild()
 	return ok

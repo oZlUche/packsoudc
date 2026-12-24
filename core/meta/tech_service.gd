@@ -236,8 +236,3 @@ static func derive(meta: MetaState, defs: Array) -> void:
 	for id in meta.tech_buffs.duplicate():
 		if not owned.has(id):
 			meta.tech_buffs.erase(id)
-
-
-## STUB TT1
-static func alt_on(meta: MetaState, id: StringName) -> bool:
-	return bool(meta.get_meta("alt_" + String(id), false))
