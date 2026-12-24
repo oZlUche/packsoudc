@@ -122,6 +122,9 @@ func _open_result(payload: Dictionary) -> void:
 		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：神坛祷告
 	if int(detail.get("money", 0)) != 0:
 		lines.append(UiText.t("event.money") % int(detail["money"]))
+	for fid in detail.get("rep", {}):     # EVENT-MORE-02
+		var fac := Commissions.faction(StringName(String(fid)))
+		lines.append(UiText.t("event.rep") % [Names.of(fac) if fac != null else String(fid), int(detail["rep"][fid])])
 	for id in detail.get("buffs", []):
 		var bd: RunBuffDef = flow.buff_defs.get(StringName(String(id)), null)
 		lines.append(UiText.t("event.buff_gained") % (Names.of(bd) if bd != null else String(id)))

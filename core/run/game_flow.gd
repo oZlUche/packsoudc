@@ -2983,6 +2983,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		CommissionModule.ID: {"tracked": commission_snapshot(chapter)},     # 336：接着的委托带进局
 		MealModule.ID: {"meal": meal_snapshot(chapter), "warn_at": Canteen.load_rules().warn_at},     # 355：这一局吃的那一锅
 		RunState.FAITH_INPUT: access,     # 377：信仰开关
+		RunState.GUEST_INPUT: Commissions.here(meta.commissions) if meta != null else [],     # EVENT-MORE-02：在营地的几方
 		RunState.BOARD_INPUT: {"bonus": [board_bonus().x, board_bonus().y]}}     # 432：科技给角色背包加的行列
 	if second_map and AtlasPerks.can_choose(meta, chapter):
 		inputs[AtlasPerks.MAP_SEED] = AtlasPerks.seed_of(p_seed, true)     # FACTION-04

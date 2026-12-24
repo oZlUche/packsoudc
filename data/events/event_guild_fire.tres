@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_q44sv"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_2nyg5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_7uao1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="4_k64r6"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_reputation.gd" id="5_j4g3o"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_d1d2o"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_434yr"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="8_acpdw"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="9_40vij"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_ymf6j"]
+
+[sub_resource type="Resource" id="Resource_0me8r"]
+script = ExtResource("3_7uao1")
+item = &"ale"
+
+[sub_resource type="Resource" id="Resource_3wm07"]
+script = ExtResource("4_k64r6")
+
+[sub_resource type="Resource" id="Resource_04lsc"]
+script = ExtResource("5_j4g3o")
+faction = &"hunters"
+
+[sub_resource type="Resource" id="Resource_bokuw"]
+script = ExtResource("7_434yr")
+item = &"ale"
+takeable = true
+
+[sub_resource type="Resource" id="Resource_en0yl"]
+script = ExtResource("1_q44sv")
+label = "给他麦酒（{item:ale} −{lose_item_count}，体力 +{restore_vitality_amount}，猎盟声望 +{change_reputation_amount|abs}）"
+labels = {
+"en": "Hand over the ale ({item:ale} −{lose_item_count}, Vitality +{restore_vitality_amount}, Hunters' League standing +{change_reputation_amount|abs})"
+}
+requires = Array[ExtResource("6_d1d2o")]([SubResource("Resource_bokuw")])
+outcomes = Array[ExtResource("2_2nyg5")]([SubResource("Resource_0me8r"), SubResource("Resource_3wm07"), SubResource("Resource_04lsc")])
+
+[sub_resource type="Resource" id="Resource_unsxw"]
+script = ExtResource("8_acpdw")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_tj06h"]
+script = ExtResource("4_k64r6")
+
+[sub_resource type="Resource" id="Resource_bciw4"]
+script = ExtResource("9_40vij")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_owaw8"]
+script = ExtResource("1_q44sv")
+label = "蹲下来帮他打（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "Crouch down and help (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("6_d1d2o")]([SubResource("Resource_bciw4")])
+outcomes = Array[ExtResource("2_2nyg5")]([SubResource("Resource_unsxw"), SubResource("Resource_tj06h")])
+
+[sub_resource type="Resource" id="Resource_0vbki"]
+script = ExtResource("1_q44sv")
+label = "指个方向，走开"
+labels = {
+"en": "Point somewhere and walk off"
+}
+
+[resource]
+script = ExtResource("10_ymf6j")
+id = &"event_guild_fire"
+title = "猎人借火"
+titles = {
+"en": "A Hunter's Fire"
+}
+text = "猎人蹲在一堆湿柴前面，火镰打了十几下。「你有酒吗？什么酒都行，浇上去就着。」"
+texts = {
+"en": "A hunter crouches over a pile of wet wood and has struck the flint a dozen times. “Got any drink on you? Anything will do. Pour it on and it'll catch.”"
+}
+options = Array[ExtResource("1_q44sv")]([SubResource("Resource_en0yl"), SubResource("Resource_owaw8"), SubResource("Resource_0vbki")])

@@ -1,0 +1,64 @@
+{
+  "id": "event_envoy_toast",
+  "title": "听不懂的祝酒",
+  "titles": {
+    "en": "A Toast in Three Tongues"
+  },
+  "text": "三个使节围着一张折叠桌，用三种话争着什么，看见你就一起举杯。桌上只剩一个空位。",
+  "texts": {
+    "en": "Three envoys sit around a folding table, arguing in three languages. They see you and raise their cups together. One seat is left."
+  },
+  "options": [
+    {
+      "label": "坐下，跟着举杯（体力 −{spend_vitality_amount}，随机一件，稀有以上）",
+      "labels": {
+        "en": "Sit down and raise a cup (Vitality −{spend_vitality_amount}, one random item, Rare or better)"
+      },
+      "requires": [
+        {
+          "type": "vitality_at_least",
+          "amount": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "spend_vitality",
+          "amount": 1
+        },
+        {
+          "type": "give_random_item",
+          "rarity_floor": 2
+        }
+      ]
+    },
+    {
+      "label": "拿出口粮添一道菜（{item:ration} −{lose_item_count}，+{change_money_amount}）",
+      "labels": {
+        "en": "Add your ration to the table ({item:ration} −{lose_item_count}, +{change_money_amount})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "ration",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "ration"
+        },
+        {
+          "type": "change_money",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "label": "摆摆手，走过去",
+      "labels": {
+        "en": "Wave and walk past"
+      }
+    }
+  ]
+}

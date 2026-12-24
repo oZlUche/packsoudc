@@ -1,0 +1,69 @@
+{
+  "id": "event_guild_fire",
+  "title": "猎人借火",
+  "titles": {
+    "en": "A Hunter's Fire"
+  },
+  "text": "猎人蹲在一堆湿柴前面，火镰打了十几下。「你有酒吗？什么酒都行，浇上去就着。」",
+  "texts": {
+    "en": "A hunter crouches over a pile of wet wood and has struck the flint a dozen times. “Got any drink on you? Anything will do. Pour it on and it'll catch.”"
+  },
+  "options": [
+    {
+      "label": "给他麦酒（{item:ale} −{lose_item_count}，体力 +{restore_vitality_amount}，猎盟声望 +{change_reputation_amount|abs}）",
+      "labels": {
+        "en": "Hand over the ale ({item:ale} −{lose_item_count}, Vitality +{restore_vitality_amount}, Hunters' League standing +{change_reputation_amount|abs})"
+      },
+      "requires": [
+        {
+          "type": "has_item",
+          "item": "ale",
+          "takeable": true
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "ale"
+        },
+        {
+          "type": "restore_vitality",
+          "amount": 1
+        },
+        {
+          "type": "change_reputation",
+          "faction": "hunters",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "label": "蹲下来帮他打（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "Crouch down and help (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "restore_vitality",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "label": "指个方向，走开",
+      "labels": {
+        "en": "Point somewhere and walk off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "event_envoy_seal",
+  "title": "掉在路上的官印",
+  "titles": {
+    "en": "A Seal in the Road"
+  },
+  "text": "泥里露出一角青铜。擦干净了，是使团的官印。印面还沾着红泥，掉了没多久。",
+  "texts": {
+    "en": "A corner of bronze shows in the mud. Wiped clean, it is the envoys' official seal. Red paste still clings to its face. It hasn't been here long."
+  },
+  "options": [
+    {
+      "label": "沿车辙追上去还给他们（倒计时 −{pass_time_actions}，+{change_money_amount}，使团声望 +{change_reputation_amount|abs}）",
+      "labels": {
+        "en": "Follow the wheel tracks and return it (Countdown −{pass_time_actions}, +{change_money_amount}, Envoys' standing +{change_reputation_amount|abs})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 3
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "pass_time",
+          "actions": 3
+        },
+        {
+          "type": "change_money",
+          "amount": 40
+        },
+        {
+          "type": "change_reputation",
+          "faction": "envoy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "label": "砸扁了当铜卖（使团声望 −{change_reputation_amount|abs}，{item:copper_ingot} ×{give_item_count}）",
+      "labels": {
+        "en": "Flatten it for the copper (Envoys' standing −{change_reputation_amount|abs}, {item:copper_ingot} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "change_reputation",
+          "faction": "envoy",
+          "amount": -1
+        },
+        {
+          "type": "give_item",
+          "item": "copper_ingot"
+        }
+      ]
+    },
+    {
+      "label": "放在显眼的石头上",
+      "labels": {
+        "en": "Set it on a stone where it can be seen"
+      }
+    }
+  ]
+}

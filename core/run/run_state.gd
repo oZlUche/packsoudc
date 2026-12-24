@@ -223,6 +223,10 @@ var hunter_defs: Dictionary = {}
 ## 地图上每个点画在哪（节点 id → 归一化坐标，单位 = 一层 / 一环的间距）：地图屏从布局算出来注入，core 不认识布局。
 ## 大地之神【穿行】按它量「几个点的距离」（不看路）。不存档；没注入（无头、沙盒）是空，量法退回图上的步数
 var map_positions: Dictionary = {}
+## EVENT-MORE-02：开局那一刻已经在营地的几方（没到的，它们的事件不进池子）。跟着存档；测试和工具直接开的局 = 谁都没到
+var guests: Array[StringName] = []
+## 这一局事件动过的声望，`{"阵营 id:+" / "阵营 id:-": 动了多少}`：同一方加一次、减一次为止
+var rep_moves: Dictionary = {}
 ## 信仰定义（8-4）：持有方给，名字与说明用；激活规则见 [FaithState]
 var faith_defs: Dictionary = {}
 ## 信仰重构 A：玩家**显式选择**的信仰 id（空 = 不奉神）。只有 [method select_faith] 改它；拾取、移动、整理、交易、合成都不改。
@@ -249,6 +253,8 @@ var faith_temples: Array[StringName] = []
 var faith_converted := false
 ## P07-L1-04：无信者这一趟的出征身份与专属牌记录（[P07FaithlessRun]）。空 = 旧档或没建（不猜成无信）
 var faithless_run: Dictionary = {}
+## EVENT-MORE-02：开局时在营地的几方，阵营 id 的数组
+const GUEST_INPUT := &"guests"
 ## 报告 377：开局模块输入里信仰开关那一格的键（`{"enabled", "bless", "xp_bonus"}`）
 const FAITH_INPUT := &"faith_access"
 ## 432：开局模块输入里科技给角色棋盘加的列、行（{"bonus": [列, 行]}，[method GameFlow.character_board_size]）
@@ -438,6 +444,7 @@ static func start(
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
+	s._read_guests(p_module_inputs.get(GUEST_INPUT))
 	s._resolve_rules()
 	s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
 	if s.map == null:
@@ -1309,6 +1316,24 @@ func module_input(mid: StringName) -> Dictionary:
 	return d as Dictionary if d is Dictionary else {}
 
 
+func _read_guests(raw: Variant) -> void:
+	guests.clear()
+	if raw is Array:
+		for id in raw:
+			guests.append(StringName(String(id)))
+
+
+## EVENT-MORE-02：事件动一方的声望，当场写进局外的账。同一方这一局加过（减过）就不再加（减）；返回真的动了多少
+func move_rep(faction: StringName, amount: int) -> int:
+	var key := "%s:%s" % [faction, "+" if amount > 0 else "-"]
+	if amount == 0 or rep_moves.has(key):
+		return 0
+	var got := Commissions.move_rep(events.meta, faction, amount, items)
+	if got != 0:
+		rep_moves[key] = got
+	return got
+
+
 ## 激活的 buff 里有没有带这个标记的（事件选项的条件查它）
 func has_buff_tag(tag: StringName) -> bool:
 	return RunBuffs.has_tag(active_buff_defs(), tag)
@@ -2059,6 +2084,7 @@ func _resolve_rules() -> void:
 	node_rules = _rule_asset("node_rules", chapter.node_rules) as NodeRules
 	if node_rules != null:
 		node_rules = node_rules.with_chapter_events(chapter.chapter_events)     # 303：地图专属事件并进来（副本，不动共用的那份）
+		node_rules = node_rules.without_absent(guests)     # EVENT-MORE-02
 	economy = _rule_asset("economy_rules", chapter.economy_rules) as EconomyRules
 
 
@@ -2292,6 +2318,7 @@ func _wire_events() -> void:
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
 	hooks.register(&"has_buff_tag", has_buff_tag)
+	hooks.register(&"move_rep", move_rep)
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
 	hooks.register(&"red_drop", func(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
@@ -2816,6 +2843,10 @@ func to_dict() -> Dictionary:
 		out["library_destination"] = library_destination
 	if ballast_spent:
 		out["ballast_spent"] = true     # TECH-TUNE-01：没用过不写键
+	if not guests.is_empty():
+		out["guests"] = guests.map(func(id: StringName) -> String: return String(id))     # EVENT-MORE-02
+	if not rep_moves.is_empty():
+		out["rep_moves"] = rep_moves.duplicate()
 	if not loft.is_empty():
 		out["loft"] = loft.duplicate(true)
 	if not ice_road.is_empty():
@@ -3091,6 +3122,10 @@ static func from_dict(
 		p_items.set_local(p_chapter.local_items if p_chapter != null else [])     # HOUR-ITEM-01：读档同开局
 	s.enemies = p_enemies
 	s.sets = p_sets
+	s._read_guests(d.get("guests"))     # EVENT-MORE-02
+	if d.get("rep_moves") is Dictionary:
+		for key in d.rep_moves:
+			s.rep_moves[String(key)] = int(d.rep_moves[key])
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
 	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
