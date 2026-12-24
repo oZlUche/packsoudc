@@ -21,6 +21,7 @@ const MODULES := {
 	&"kits": ["局内器具 / Kits", "暂停餐套、封蜡秤和四件赶路器具，已用的次数、已封的价、标出的点都保留。", "Pause sleeves, seals and the four travel tools. Used charges, sealed prices and map marks are kept."],
 	&"field_bags": ["路上用途的背包 / Field bags", "暂停带着走的步数和各自的用途，已走的步数和已用的次数保留。", "Pause their step counts and uses. Steps walked and uses spent are kept."],
 	&"pack_bags": ["炼金、无底、日志、救援背包 / Utility packs", "暂停这四种背包的用途，已走的步数、折着的材料和已用的次数保留。", "Pause these four packs. Steps walked, folded materials and uses spent are kept."],
+	&"trade_kits": ["换猎获和作物的器具 / Trading kits", "暂停分猎包、接穗剪和育苗匣，已走的步数、已用的次数和做过的标记保留。", "Pause the share pack, graft shears and seedling case. Steps walked, uses spent and marks are kept."],
 }
 
 var _flow: GameFlow
