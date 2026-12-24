@@ -93,10 +93,10 @@ func take_line() -> String:
 ## 地图上每一摊下面写的字：卖哪一类；灯灭了的不写
 func marks() -> Dictionary:
 	var out := {}
-	for id in _run.map.node_ids():
-		var node := _run.map.get_node(id)
+	for at in _run.map.node_ids():
+		var node := _run.map.get_node(at)
 		if LanternRow.is_stall(node) and not LanternRow.is_dark(node):
-			out[id] = LanternRow.kind_name(node)
+			out[at] = LanternRow.kind_name(node)
 	return out
 #endregion
 

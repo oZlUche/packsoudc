@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_rchow"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_3g51k"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7g6p3"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_mqicf"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_hqp05"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_xf0im"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_s845l"]
+[ext_resource type="Script" path="res://core/battle/effects/strip_armor.gd" id="8_mhqfg"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="9_vfqjk"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_w5twb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_t0lyf"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_tr6ia"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_bi4im"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_ep0o4"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_ujcjv"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_wgfh0"]
+
+[sub_resource type="Resource" id="Resource_7bcad"]
+script = ExtResource("4_mqicf")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_hawcl"]
+script = ExtResource("6_xf0im")
+
+[sub_resource type="Resource" id="Resource_ntclk"]
+script = ExtResource("8_mhqfg")
+
+[sub_resource type="Resource" id="Resource_232gp"]
+script = ExtResource("9_vfqjk")
+source = 2
+source_tags = Array[StringName]([&"weapon"])
+
+[sub_resource type="Resource" id="Resource_b8sdc"]
+script = ExtResource("3_7g6p3")
+trigger = SubResource("Resource_232gp")
+cadence = SubResource("Resource_7bcad")
+costs = Array[ExtResource("5_hqp05")]([SubResource("Resource_hawcl")])
+effects = Array[ExtResource("7_s845l")]([SubResource("Resource_ntclk")])
+
+[sub_resource type="Resource" id="Resource_18ubc"]
+script = ExtResource("10_w5twb")
+rules = Array[ExtResource("3_7g6p3")]([SubResource("Resource_b8sdc")])
+
+[sub_resource type="Resource" id="Resource_ghal6"]
+script = ExtResource("15_ujcjv")
+
+[resource]
+script = ExtResource("14_ep0o4")
+id = &"acid_vial"
+display_name = "蚀甲瓶"
+display_names = {
+"en": "Acid Vial"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ghal6")
+rarity = 3
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "clay"
+combat = SubResource("Resource_18ubc")

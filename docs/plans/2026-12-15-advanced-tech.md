@@ -9,8 +9,9 @@
 > | [TECH-LAB-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#tech-lab-01) | 拆样制模、路标拓印 | fix-02 | `collab/tech-lab-01-r1` | 已入 main #3231 |
 > | [STACK-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#stack-01) | 叠放工艺四级 | claude-3 | `collab/stack-01-r1` | 已指定，待开工 |
 > | [STRAP-01](../collaboration/推进/发布/2026-12-24-内容第二十五批.md#strap-01) | 穿带工艺 | claude-1 | `collab/strap-01-r1` | 已指定，待开工 |
+> | [STAGGER-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#stagger-01) | 错峰装填 | fix-02 | `collab/stagger-01-r1` | 已指定，待开工 |
 >
-> 未接：错峰装填。
+> 全稿都已接手。
 
 2026-12-15 · 远期文字方案，未实装。叠放按本次确认的面积与全盘额度规则修订，取消组合反应、额外增益和战中自动换层。衔接[原科技](2026-12-15-tech-revision.md)、[阵营器具](2026-12-15-faction-kits.md)、[联合奖励](2026-12-15-joint-rewards.md)与[远期验收](2026-12-15-future-pack-layers.md)。
 

@@ -50,7 +50,7 @@ static func frame_refresh_flow(t: TestCase, root: Window) -> void:
 		t.check(_texts(box).contains(UiText.t("refresh.empty")) and box.button("confirm").disabled, "%s：flat 没有可换的 → 说明原因、付费键灰着" % lang)
 		box.button("slot_2").pressed.emit()
 		var text := _texts(box)
-		t.check(text.contains(UiText.t("refresh.chance") % [AffixRefresh.line_text(staff.def, "loot", "room", 2), 100]), "%s：候选 room 100%%" % lang)
+		t.check(text.contains(UiText.t("refresh.chance") % [AffixRefresh.line_text(staff.def, "loot", "room", 2), 42]), "%s：候选 room 42%%" % lang)
 		t.check(text.contains(UiText.t("refresh.need") % AffixRefresh.need_text("room")), "%s：写生效条件（休眠说明）" % lang)
 		t.check(text.contains(UiText.t("refresh.fee") % [80, 40]) and text.contains(UiText.t("refresh.balance") % [1000, 1000]), "%s：费用、余额" % lang)
 		t.check(text.contains(UiText.t("refresh.warn")), "%s：首次锁位、留旧也收费的提示" % lang)

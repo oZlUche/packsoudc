@@ -51,6 +51,8 @@ const SAME_NAME := "same_name"
 const TEMPO_GAP := 0.3
 ## WEAPON-01（赶车鞭）：本件每次命中后，点亮的邻居下一次出手提前几秒
 @export var grant_push: float = 0.0
+## SHIELD-01（弹簧圆盾）：只记下增益格上站着谁，给本件自己的规则用（[PushNeighbors]）
+@export var grant_link: bool = false
 
 @export_group("受益：邻居给我加成")
 @export var receive_cells: Array[Vector2i] = []
@@ -80,7 +82,7 @@ const DEFAULT_LOAD: Array[StringName] = [&"crystal"]
 
 
 func has_grant() -> bool:
-	return not grant_cells.is_empty() and (not grant_mods.is_empty() or not grant_rules.is_empty() or grant_push > 0.0)
+	return not grant_cells.is_empty() and (not grant_mods.is_empty() or not grant_rules.is_empty() or grant_push > 0.0 or grant_link)
 
 
 ## TRINKET-01：[member grant_need] 满足没有。[param lit] = 现在站在增益格上、合条件的那几件

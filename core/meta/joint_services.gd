@@ -12,17 +12,25 @@ const REFUGE := &"refuge"     # 地图 × 灰灯：避难小径
 const RITE := &"rite"     # 魔协 × 万神院：晶石献仪
 const LAMP := &"lamp"     # 万神院 × 灰灯：灯下施食
 
+const ECOLOGY := &"ecology"     # 地图 × 猎盟：生态分布图（JOINT-04，看野兽的两种规则在 [JointTrail]，店里的两种在 [JointMarket]）
+const TRAIL := &"trail"     # 猎盟 × 垦户：兽径护田
+const SEEDS := &"seeds"     # 垦户 × 使团：种苗集市
+const ORDER := &"order"     # 使团 × 后勤：回程配货
 const IMPRINT := &"imprint"     # 后勤 × 万神院：刻印试样
 const ASSAY := &"assay"     # 魔协 × 使团：晶货鉴样
 const GLAND := &"gland"     # 猎盟 × 魔协：腺体分离
 
-const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP, IMPRINT, ASSAY, GLAND]
+const ALL: Array[StringName] = [WAYBILL, HOTPOT, REFUGE, RITE, LAMP, ECOLOGY, TRAIL, SEEDS, ORDER, IMPRINT, ASSAY, GLAND]
 const PAIRS := {
 	WAYBILL: [&"legion", &"cartographers"],
 	HOTPOT: [&"greylamp", &"growers"],
 	REFUGE: [&"cartographers", &"greylamp"],
 	RITE: [&"society", &"pantheon"],
 	LAMP: [&"pantheon", &"greylamp"],
+	ECOLOGY: [&"cartographers", &"hunters"],
+	TRAIL: [&"hunters", &"growers"],
+	SEEDS: [&"growers", &"envoy"],
+	ORDER: [&"envoy", &"legion"],
 	IMPRINT: [&"legion", &"pantheon"],
 	ASSAY: [&"society", &"envoy"],
 	GLAND: [&"hunters", &"society"],
@@ -66,11 +74,17 @@ static func pair_text(service: StringName) -> String:
 	return " × ".join(pair(service).map(func(f: FactionDef) -> String: return Names.of(f)))
 
 
-## 这张图上根本没有用得上的地点：出征页不列
-static func hidden(service: StringName, graph: MapGraph) -> bool:
+## 这张图上根本没有用得上的地点：出征页不列。[param ctx] = 出征页的那份（[method SpecialtyEffect.picks_in] 同一份）：看野兽的两种要知道这张图有没有野兽
+static func hidden(service: StringName, graph: MapGraph, ctx: Dictionary = {}) -> bool:
 	if graph == null or service == IMPRINT:
 		return false
-	var kind := SpecialtyRoute.RESOURCE if service == WAYBILL else &"shop" if service == ASSAY else &"rest"
+	if service in [ECOLOGY, TRAIL]:
+		return ctx.has("enemies") and (Specialties.effect_of(&"hunters").picks_in(ctx) as Array).is_empty()
+	if service == ORDER:
+		var from := int(ctx.get("from", -1))
+		var starts: Array = [from] if from >= 0 else graph.entry_ids
+		return not starts.any(func(id: int) -> bool: return Specialties.effect_of(&"envoy").two_shops(graph, id))
+	var kind := SpecialtyRoute.RESOURCE if service == WAYBILL else &"shop" if service in [ASSAY, SEEDS] else &"rest"
 	return not graph.node_ids().any(func(id: int) -> bool: return SpecialtyRoute.is_kind(graph.get_node(id), kind))
 
 

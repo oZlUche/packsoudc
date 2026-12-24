@@ -25,7 +25,7 @@ static func run_content(t: TestCase) -> void:
 	var d := Commissions.def(REDRAW)
 	t.eq([d.reputation, d.stages[0].goal, d.stages[0].where], [10, &"camp_report", CommissionStage.CAMP], "首单 +10，营地办理")
 	var all := Commissions.of_faction(&"cartographers")
-	t.eq(all.slice(4).map(func(c: CommissionDef) -> String: return String(c.id)), ["cartographers_ridge", "cartographers_glades"], "COMM-01、COMM-02：后来两份排在许可单后面，不影响到 25")
+	t.eq(all.slice(4).map(func(c: CommissionDef) -> String: return String(c.id)), ["cartographers_ridge", "cartographers_glades", "cartographers_tilted_chart"], "COMM-01 到 COMM-03：后来三份排在许可单后面，不影响到 25")
 	var chain := all.slice(0, 4)
 	var total := 0
 	for c in chain:

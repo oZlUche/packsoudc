@@ -11,8 +11,10 @@ const LIGHT_ELITE := &"light_elite"       # 开战时背包里只有一件，打
 const BURNED_WORTH := &"burned_worth"     # 火堆里烧掉过的单件最高估价（几金算「烧得起」写在成就的 amount 里）
 const ROOT_CLUSTER := &"root_cluster"     # COMM-02：一次拔掉的一片根须最多几格
 const ROOTS_KEPT := &"roots_kept"     # COMM-02：长根须的图里从头到尾没拔过，成功撤离
+const STEADY_DECK := &"steady_deck"     # COMM-03：船歪着打赢核心首领，背包里一件都没滑
+const PIN_FINISH := &"pin_finish"     # COMM-03：最后一击是滑过的系缆棒打的，记它滑了几格
 ## 能写进成就 target 的几件（记的都是最高一次的数）
-const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT]
+const IDS: Array[StringName] = [EMPTY_HANDED, LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, ROOTS_KEPT, STEADY_DECK, PIN_FINISH]
 ## 局内计数里记打赢的核心：前缀 + 敌人 id
 const CORE_TALLY := "core_won:"
 const MERCHANT := &"merchant"
@@ -43,6 +45,20 @@ static func on_won(run: RunState, last: Dictionary, at_start: int) -> void:
 				run.tally[String(LIGHT_ELITE)] = 1
 
 
+## COMM-03：船歪着打赢了一场（秒杀不算）。开战时哪几件滑了几格是 [method HullModule.note_fight] 记下的
+static func on_tilted_win(run: RunState, last: Dictionary, r: BattleResult) -> void:
+	var hull := HullModule.of(run)
+	if hull == null or hull.fought_low == BoardSlide.FLAT or bool(last.get("smite", false)):
+		return
+	if String(last.get("type", "")) == "core" and hull.fought_moved.is_empty():
+		run.tally[String(STEADY_DECK)] = 1
+	var uid: int = load("res://core/meta/gallery_log.gd").last_hit(r)     # 那边引用 RunResult，预载会成环
+	var me := last.get("player") as CombatantSpec
+	var by := me.board.get_item(uid) if uid > 0 and me != null and me.board != null else null
+	if by != null and by.def.slide_damage > 0.0 and hull.fought_moved.has(uid):
+		run.tally[String(PIN_FINISH)] = maxi(int(hull.fought_moved[uid]), int(run.tally.get(String(PIN_FINISH), 0)))
+
+
 ## 火堆点着了，[param fuel] 是烧掉的几件。一摞按单件算
 static func on_burned(run: RunState, fuel: Array) -> void:
 	for i in fuel:
@@ -64,7 +80,7 @@ static func of_run(run: RunState, extracted: bool) -> Dictionary:
 	if run == null or run.chapter == null or is_tutorial(run.chapter) or not SideAreas.advances(run.chapter):
 		return out
 	var did := {}
-	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER]:
+	for id in [LIGHT_ELITE, BURNED_WORTH, ROOT_CLUSTER, STEADY_DECK, PIN_FINISH]:
 		if int(run.tally.get(String(id), 0)) > 0:
 			did[String(id)] = int(run.tally[String(id)])
 	if extracted:
