@@ -1,0 +1,20 @@
+{
+  "id": "mailed_fists",
+  "display_name": "铁手套",
+  "display_names": {
+    "en": "Mailed Fists"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "trinket"
+  ],
+  "material": "metal"
+}

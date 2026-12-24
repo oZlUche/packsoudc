@@ -26,7 +26,8 @@ var depth: float = 0.0
 var encounter_builder: Callable = Callable()
 
 var sample_owner: WeakRef
-var forage_owner: WeakRef
+## 出征角色要在搜完时插一手（[method RoleRun.searched]）的那一局；null = 不用
+var role_owner: WeakRef
 var searches_done: int = 0
 ## 这个会话里找到过的全部（拿走了也还在这里记着）
 var found: Array[StringName] = []
@@ -62,7 +63,9 @@ var kind: StringName = KIND_SEARCH
 var last_new: Array[ItemInstance] = []
 var encounter: Dictionary = {}
 var active: bool = true
-var traveler_options: Array[StringName] = []
+## 出征角色摆出来任选其一的几件（[method RoleRun.search_drew]）；没选之前不能再搜。[member choice_from] = 牌面上的来历
+var choices: Array[StringName] = []
+var choice_from := ""
 ## 095：翻到的东西按概率换成赐福版 `func(ids) -> ids`（NodeEvents 接）
 var substitute: Callable = Callable()
 ## 127：每次搜的逐件稀有度下限（[method floor_for]，开会话时由 NodeEvents 设）；空 = 不保底
@@ -108,6 +111,9 @@ var echo_tags: Array[StringName] = []
 var fewer_searches: int = 0
 ## WEATHER-02 水退了：再多几次（正）或少几次（负，最少留 1 次）
 var water_searches: int = 0
+## DISPUTE-01（[method Sides.search]）：头一次搜到东西时多给的一件（空 = 没有）；抽到的每一件换成高一档的
+var gift: StringName = &""
+var raise_tier := false
 
 
 ## 一共能搜几次：规则的上限 + buff 给的；节点内容里的 `search_max` 覆盖规则（083 序章的教程点）
@@ -141,7 +147,7 @@ func encounter_chance_at(k: int) -> float:
 
 
 func can_search() -> bool:
-	return active and traveler_options.is_empty() and rules != null and searches_done < max_total()
+	return active and choices.is_empty() and rules != null and searches_done < max_total()
 
 
 ## 搜一次。返回 {"found": [...], "encounter": {}}；不能搜时返回空字典
@@ -164,6 +170,10 @@ func search() -> Dictionary:
 		var crng: RandomNumberGenerator = drawn["crng"]
 		if normal_drew:
 			_echo(got)
+			if gift != &"":     # DISPUTE-01 药圃：一处多给一回
+				got.append(gift)
+				gift = &""
+				node.content[Sides.GIVEN] = true
 		if not detached:
 			keep_tip(got)
 			var hidden := Relics.take_from(node)     # RELIC-01：藏在这里的碎块，头一次搜就翻出来
@@ -182,62 +192,23 @@ func search() -> Dictionary:
 				last_new.append(inst)
 		if crng != null:
 			CrystalRoll.roll_charges_of(haul_box.items().filter(func(i: ItemInstance) -> bool: return not before.has(i.uid)), crng)
-		# 星罗：本图累计三种首访后，普通随机掉落的搜索点额外生成同池道具
-		var extra_star: Array[StringName] = []
+		# 478：普通随机掉落的搜索点搜完一次，出征角色可以再添几件、或者摆出几件任选其一（[member choices]）
 		var owner: RunState = sample_owner.get_ref() as RunState if sample_owner != null else null
-		if owner != null and owner.character_id == &"astrologer" and owner.map != null and normal_drew and not detached and node != null and NodeEvents.effective_type(node) == &"search" and only_tags.is_empty():
-			if kind == KIND_SEARCH and preload("res://core/run/role_rules.gd").sequence_ready(owner, "traveler"):
-				_offer_traveler()
-			var meta := owner.map.layout_meta
-			if meta.get("star_constellation_ready", false) and not meta.get("star_constellation_done", false):
-				var rank_val := preload("res://core/run/role_rules.gd").rank(owner, "constellation")
-				if rank_val > 0:
-					var extra_rng := RandomNumberGenerator.new()
-					extra_rng.seed = hash([rng.state, searches_done, "star_constellation"])
-					var allow_star: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
-					var pool := SearchSession.candidates(rules, items, -1, allow_star)
-					var weights := SearchSession.item_weights(pool, rules, items, depth, node.danger if node != null else 0, produce, allow_star)
-					var blocked := {}
-					for fid in fixed_finds:
-						blocked[fid] = true
-					for gid in got:
-						var gdef := items.get_def(gid)
-						if gdef != null and gdef.is_unique():
-							blocked[gid] = true
-					var filtered_pool: Array[StringName] = []
-					var filtered_w: Array[float] = []
-					for i in pool.size():
-						var pid: StringName = pool[i]
-						if blocked.has(pid):
-							continue
-						var pdef := items.get_def(pid)
-						if pdef != null and pdef.is_unique():
-							continue
-						filtered_pool.append(pid)
-						filtered_w.append(weights[i])
-					for _k in range(rank_val):
-						if filtered_pool.is_empty():
-							break
-						var idx := MapRng.pick_index(filtered_w, extra_rng)
-						if idx < 0:
-							idx = extra_rng.randi_range(0, filtered_pool.size() - 1)
-						var chosen: StringName = filtered_pool[idx]
-						extra_star.append(chosen)
-			if not extra_star.is_empty():
-				found.append_array(extra_star)
-				got.append_array(extra_star)
-				var before_extra := {}
+		if owner != null and owner.map != null and normal_drew and not detached and node != null and NodeEvents.effective_type(node) == &"search" and only_tags.is_empty():
+			var more := RoleRun.of(owner).search_drew(owner, self, got)
+			if not more.is_empty():
+				found.append_array(more)
+				got.append_array(more)
+				var before_more := {}
 				for inst in haul_box.items():
-					before_extra[(inst as ItemInstance).uid] = true
-				var packed_extra := LootPacker.add(haul_box, extra_star, items, _haul_size().y)
-				if packed_extra["board"] != haul_box:
-					haul_box = packed_extra["board"]
+					before_more[(inst as ItemInstance).uid] = true
+				var packed_more := LootPacker.add(haul_box, more, items, _haul_size().y)
+				if packed_more["board"] != haul_box:
+					haul_box = packed_more["board"]
 					haul_changed.emit(haul_box)
 				for inst in haul_box.items():
-					if not before_extra.has((inst as ItemInstance).uid):
+					if not before_more.has((inst as ItemInstance).uid):
 						last_new.append(inst)
-				owner.map.layout_meta["star_constellation_done"] = true
-				owner.map.layout_meta["star_constellation_ready"] = false
 	searches_done += 1
 	if node != null and not detached:
 		node.content["searches"] = searches_done
@@ -245,16 +216,36 @@ func search() -> Dictionary:
 			keep_rng_state(node, RNG_KEY, rng)
 	encounter = met
 	var result := {"found": got, "encounter": met}
-	if met.is_empty() and forage_owner != null:
-		var gardener := forage_owner.get_ref() as RunState
-		if gardener != null:
-			var forage := GardenerForage.apply(self, gardener, result)
-			GardenerCards.after_search(self, gardener, result, forage)     # GARDENER-03 顺手采摘、百草识
+	if met.is_empty() and role_owner != null:
+		var whose := role_owner.get_ref() as RunState
+		if whose != null:
+			RoleRun.of(whose).searched(whose, self, result)     # 478
 	searched.emit(got, met)
 	if not met.is_empty():
 		_end(&"encounter")
 	# 搜满了不在这里结束：屏还要把最后一次的收获亮出来给玩家拖，玩家按「离开」才算走（084）
 	return result
+
+
+## DISPUTE-01：每一件换成高一档的同类（资源点还是那一种）。那一档抽不到就不换；随机数另起一条，不挪主随机数
+func _raise(got: Array[StringName]) -> void:
+	var roll := RandomNumberGenerator.new()
+	roll.seed = hash([rng.state, searches_done, "side_raise"])
+	var pool := SearchSession.candidates(rules, items)
+	for i in got.size():
+		var d := items.get_def(got[i])
+		if d == null or d.is_bag or rules.rarity_weight(d.rarity + 1, depth, node.danger if node != null else 0) <= 0.0:
+			continue
+		var same_kind := not only_tags.is_empty() and SearchSession.in_kind(d, only_tags)
+		var ids: Array[StringName] = pool.filter(func(id: StringName) -> bool:
+			var up := items.get_def(id)
+			return up.rarity == d.rarity + 1 and (not same_kind or SearchSession.in_kind(up, only_tags)))
+		var weights: Array[float] = []
+		for id in ids:
+			weights.append(SearchSession.weight_mult(items.get_def(id), produce))
+		var k := MapRng.pick_index(weights, roll)
+		if k >= 0:
+			got[i] = ids[k]
 
 
 ## WEATHER-01 下雨：[param got] 里头一件对得上标签的再添一份。不掷随机数
@@ -284,6 +275,8 @@ func _draw_ids(k: int) -> Dictionary:
 	var allow: Array[StringName] = extra_ids if only_tags.is_empty() else ([] as Array[StringName])
 	var tier := extra_tier if only_tags.is_empty() else {}     # P06-2A：同上，资源点不放行
 	got = draw_items(rules, items, depth, node.danger if node != null else 0, rng, -1, search_floor, produce, only_tags, other_share, allow, tier, sample_owner.get_ref() if sample_owner != null else null)
+	if raise_tier:
+		_raise(got)
 	var drew := not got.is_empty()
 	if bonus_items > 0 and not only_tags.is_empty():
 		var extra := _bonus_draw(bonus_items)
@@ -492,8 +485,8 @@ static func draw_items(
 				kind_c.append(cands[j])
 	var kind_w := item_weights(kind_c, p_rules, p_items, p_depth, danger, p_produce)
 	if owner != null:
-		preload("res://core/run/role_rules.gd").adjust(owner, cands, weights, p_only.is_empty())
-		preload("res://core/run/role_rules.gd").adjust(owner, kind_c, kind_w, false)
+		RoleRun.of(owner).tilt_search(owner, cands, weights, p_only.is_empty())
+		RoleRun.of(owner).tilt_search(owner, kind_c, kind_w, false)
 	var n := p_rng.randi_range(p_rules.items_per_search.x, p_rules.items_per_search.y)
 	if not p_floor.is_empty():
 		n = maxi(n, p_floor.size())
@@ -619,31 +612,14 @@ static func candidates(p_rules: SearchRules, p_items: ItemDatabase, rarity_cap: 
 	return out
 
 
-func _offer_traveler() -> void:
-	var pool := candidates(rules, items, -1, extra_ids)
-	var weights := item_weights(pool, rules, items, depth, node.danger, produce, extra_ids)
-	for i in range(pool.size() - 1, -1, -1):
-		if items.get_def(pool[i]).is_unique() or fixed_finds.has(pool[i]) or weights[i] <= 0:
-			pool.remove_at(i)
-			weights.remove_at(i)
-	if pool.size() < 2:
-		return
-	var draw := RandomNumberGenerator.new()
-	draw.seed = hash([rng.state, searches_done, "traveler"])
-	for i in 2:
-		var idx := MapRng.pick_index(weights, draw)
-		traveler_options.append(pool[idx])
-		pool.remove_at(idx)
-		weights.remove_at(idx)
-
-
-func take_traveler(id: StringName) -> bool:
-	if not active or not traveler_options.has(id) or sample_owner == null:
+## 从 [member choices] 里拿走一件；角色不认账（机会已经用掉）返回 false
+func take_choice(id: StringName) -> bool:
+	if not active or not choices.has(id) or sample_owner == null:
 		return false
 	var owner := sample_owner.get_ref() as RunState
-	if owner == null or not preload("res://core/run/role_rules.gd").sequence_spend(owner, "traveler"):
+	if owner == null or not RoleRun.of(owner).search_choice_taken(owner, id):
 		return false
-	traveler_options.clear()
+	choices.clear()
 	var extra: Array[StringName] = [id]
 	var packed := LootPacker.add(haul_box, extra, items, _haul_size().y)
 	found.append(id)

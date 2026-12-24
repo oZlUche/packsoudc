@@ -1,0 +1,20 @@
+{
+  "id": "nailed_boots",
+  "display_name": "钉靴",
+  "display_names": {
+    "en": "Hobnailed Boots"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11"
+  ],
+  "rarity": 2,
+  "weight": 4,
+  "tags": [
+    "trinket"
+  ],
+  "material": "leather"
+}

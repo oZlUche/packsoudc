@@ -591,6 +591,9 @@ func board_actions(uid: int) -> Array:
 		out.append_array(_guild_actions(inst))
 	if can_bench(inst):
 		out.append(ItemActions.bench(inst, _run.board))     # 2026-10-22：不参战（战前整备用）
+	var late := Stagger.action(_run.board, inst, StaggerModule.level_of(_run))     # STAGGER-01
+	if late != null:
+		out.append(late)
 	if extra_actions.is_valid():
 		out.append_array(extra_actions.call(inst))
 	return out
@@ -1051,6 +1054,7 @@ func _refresh_readout() -> void:
 	if strip != null:
 		strip.set_width(strip_width())
 		var spec := _run.compile_player()
+		board_view.first_marks = Stagger.marks(spec)     # STAGGER-01
 		strip.refresh(spec, _run)     # 129：超重那张的档名变色由数值栏管
 		if guard_note != null:
 			guard_note.show_spec(spec, _run.items)     # P07-L1-20
@@ -1149,7 +1153,7 @@ var _patch_material: ItemInstance
 
 
 func _patch_enabled() -> bool:
-	return _patch_bar != null and ground_exit_notice == "" and not _drag.is_dragging() and LevelModule.GearRole.rank(_run, "patch") > 0
+	return _patch_bar != null and ground_exit_notice == "" and not _drag.is_dragging() and ScavengerRun.Rules.rank(_run, "patch") > 0
 
 
 func _patch_button(caption: String, action: Callable) -> Button:

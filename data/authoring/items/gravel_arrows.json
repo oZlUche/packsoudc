@@ -1,0 +1,65 @@
+{
+  "id": "gravel_arrows",
+  "display_name": "碎石箭",
+  "display_names": {
+    "en": "Gravel Arrows"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "ammo",
+    "nature"
+  ],
+  "material": "stone",
+  "wear": {
+    "max_charges": 20,
+    "charge_band": 7,
+    "prefixes": [
+      "将尽的",
+      "半捆",
+      "满捆"
+    ],
+    "prefixes_by_lang": {
+      "en": [
+        "Last of the ",
+        "Half ",
+        "Full "
+      ]
+    },
+    "vanish_when_empty": true
+  },
+  "adjacency": {
+    "feed_mods": [
+      {
+        "amount": 6.0
+      }
+    ],
+    "feed_filter": [
+      "ranged"
+    ],
+    "feed_rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "direction": "DEALT",
+          "own_only": true,
+          "landed_only": true
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "arrow_trick",
+            "hits": 2,
+            "hit_percent": 60
+          }
+        ]
+      }
+    ]
+  }
+}

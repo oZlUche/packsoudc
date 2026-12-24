@@ -1,5 +1,6 @@
 {
   "id": "collector",
+  "order": 6,
   "display_name": "收藏家",
   "display_names": {
     "en": "Collector"

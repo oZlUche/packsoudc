@@ -1,5 +1,6 @@
 {
   "id": "tamer",
+  "order": 7,
   "display_name": "驯兽师",
   "display_names": {
     "en": "Beast Tamer"

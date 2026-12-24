@@ -258,6 +258,12 @@ func open(payload: Dictionary) -> void:
 	_toss_btn.tooltip_text = EscapeBag.tx("key_tip")
 	_toss_btn.visible = EscapeBag.offered(flow.run)
 	buttons.add_child(_toss_btn)
+	# GLOVE-01：穿着软底鞋走过去；战前挪靴子会变，露不露每次刷新再问
+	_past_btn = _button(UiText.t("pre.walk_past"), func(): walk_past(), 14)
+	_past_btn.name = "WalkPastKey"
+	_past_btn.tooltip_text = UiText.t("pre.walk_past_tip")
+	_past_btn.visible = BootsRun.can_pass(flow.run)
+	buttons.add_child(_past_btn)
 	# P07-L1-17：偷取 —— 普通固定战点、安德烈乌斯：从敌人身上拿一件（打赢后不再掉）
 	_steal_view = flow.steal_view()
 	if bool(_steal_view.get("shown", false)):
@@ -621,6 +627,21 @@ func private_shop_button() -> Button:
 	return _shop_btn
 
 
+## GLOVE-01：「轻轻走过」键
+var _past_btn: Button = null
+
+
+func walk_past_button() -> Button:
+	return _past_btn
+
+
+func walk_past() -> bool:
+	_past_btn.disabled = true
+	var gone := flow.walk_past()
+	_past_btn.disabled = gone
+	return gone
+
+
 ## ESCAPE-BAG-01：「抛包脱身」键与它的确认框
 var _toss_btn: Button = null
 var _toss_shade: ColorRect = null
@@ -825,10 +846,12 @@ func _refresh() -> void:
 	var spec := flow.run.events.pending_battle_spec() if flow.run != null else null
 	var snared := snare_uid(flow.run, spec, player_spec)
 	if bv is InventoryView:
+		(bv as InventoryView).snare_key = "trick.loop_mark" if spec != null and spec.trick == &"loop_snare" else "snare.mark"
 		(bv as InventoryView).snare_uid = snared     # MAP06-D：老树第一下会缠哪把，挪动跟着变
+		(bv as InventoryView).foe_zone = spec.trick if spec != null else &""     # MAP07-D：司锚人砸哪列、水淹哪几行
 	if _inv != null and _inv.hull_view != null:
 		_inv.hull_view.refresh()
-	if snared > 0:
+	if snared > 0 and spec.snares:
 		spec.snare_aim = Names.of_item(flow.run.board.get_item(snared))
 	if spec != null:
 		_enemy_strip.refresh(spec, null)
@@ -837,10 +860,15 @@ func _refresh() -> void:
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":
 		_colossus_note.text = StatsStrip.elite_intel(spec)
+	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
+	if origin != "":
+		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")
 	_colossus_note.visible = _colossus_note.text != ""     # battle_stats v2：原来那行「生命 / DPS」和「免疫」都归进敌人那排签（免疫在特殊能力签的悬浮窗里）
 	_even_columns()
 	if _toss_btn != null:
 		_toss_btn.visible = EscapeBag.offered(flow.run)
+	if _past_btn != null:
+		_past_btn.visible = BootsRun.can_pass(flow.run)
 	var why := can_start()
 	_start_btn.disabled = why != ""
 	if _lane != null:
@@ -875,9 +903,13 @@ static func crown_hint(run: RunState, spec: CombatantSpec) -> String:
 
 ## MAP06-D：对手是合抱老树时，第一下会缠玩家的哪把（uid；别的敌人、没得缠 = -1）
 static func snare_uid(run: RunState, foe: CombatantSpec, me: CombatantSpec) -> int:
-	if run == null or foe == null or not foe.snares:
+	if run == null or foe == null:
 		return -1
-	var uid := BranchSnare.target_of(run.battle_board(), me)
+	var uid := 0
+	if foe.trick == &"loop_snare":     # HUNTER-03 下套子的
+		uid = FoePrepare.strongest_uid(run.battle_board(), me)
+	elif foe.snares:
+		uid = BranchSnare.target_of(run.battle_board(), me)
 	return uid if uid > 0 else -1
 
 
@@ -1234,10 +1266,10 @@ static func marcus_opening_hint(run: RunState, spec: CombatantSpec) -> String:
 	var zh := UiText.lang == "zh"
 	var dirs := ["上", "右", "下", "左"] if zh else ["Top", "Right", "Bottom", "Left"]
 	var entries: Array[String] = []
-	for uid in BattleContext.marcus_opening_preview(spec):
+	for uid in MarcusBattle.opening_preview(spec):
 		var item := run.board.get_item(uid)
 		if item != null:
-			entries.append("%s %s" % [dirs[int(spec.marcus_opening_directions[uid])], Names.of(item.def)])
+			entries.append("%s %s" % [dirs[int((spec.role as MarcusBattle).directions[uid])], Names.of(item.def)])
 	if entries.size() < 2:
 		return ""
 	var chain := " → ".join(entries)

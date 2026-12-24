@@ -74,12 +74,18 @@ var boss_kills: int = 0
 var core_clears: Array[StringName] = []
 ## WEATHER-01：每张主图下一趟的天候 {图: 种类}，空串 = 晴天，没记 = 还没定过（也是晴天）
 var weather: Dictionary = {}
+## AREA-01：小型区域还要完成几次主图出征才又开（[SideAreas]），章节 id → 次数
+var side_waits: Dictionary = {}
 var pending_maps: Array[StringName] = []
 var battles_won: int = 0
 ## ACH-01（[Feats]）：主图 id（字符串）→ 打赢过的核心首领 id 列表（补算出来、不知道是谁的是空列表）；撤离过的角色；做成的事 id → 最高一次的数
 var core_kills: Dictionary = {}
 var extracted_faces: Array[StringName] = []
 var feats: Dictionary = {}
+## DISPUTE-01（[Sides]）：遇到过的「两边都有道理」：事件 id → 帮了哪一方（空串 = 没帮谁）
+var sides: Dictionary = {}
+## ACH-02：跨局攒的「不同的几样」，{组: [哪样]}，组见 [constant Feats.SETS]
+var feat_marks: Dictionary = {}
 ## 091：看过「本图规则」卡的章节 id（第一次进图弹，之后不弹）
 var seen_rules: Array[StringName] = []
 ## 166：看过的界面教程（[CoachOverlay] 的步骤 id，序章是 `prologue_map`）—— 每个存档位放一次，调试台里能重放
@@ -98,6 +104,8 @@ var letters: Dictionary = {}
 var cargo: Dictionary = {}
 ## RELIC-01：旧物的碎块、桌上拼到哪、拼好了哪几件（[Relics]）；空 = 不写存档
 var relics: Dictionary = {}
+## TRACE-01：六张主图各修了多少（[MendedPlaces]）
+var mended: Dictionary = {}
 ## 110：局外科技等级 —— 科技 id（字符串）→ 已到第几级（没有 = 0）。怎么升见 [TechService]
 var tech_levels: Dictionary = {}
 ## 110：上交中的材料 —— 科技 id（字符串）→ {道具 id（字符串）→ 已交件数}。上交即消耗；升级成功后清这一项
@@ -142,6 +150,7 @@ var ice_road_learned := false     # HIDDEN-03：走过冰下的路
 var bunkhouse_learned := false     # HIDDEN-04：进过老班房
 var cloud_learned := false     # HIDDEN-05：进过云上驿站
 var root_house_learned := false     # HIDDEN-06：进过根下人家
+var rolling_hold_learned := false     # HIDDEN-07：进过晃货舱
 var core_journal: Dictionary = {}
 var core_clues := {}
 var market_wishes: Dictionary = {}
@@ -149,6 +158,8 @@ var market_stall: StringName = &""
 ## 282：NPC 最近说过的句（NPC id → 句 id 队列，旧的在前，最多 [constant NpcChatter.RECENT] 句）与做过的专属对话（id → true）
 var npc_said: Dictionary = {}
 var npc_done: Dictionary = {}
+## NPC-01：三位老相识办到哪一段、说过哪几句（[Regulars]）；空 = 从第一段开始
+var regulars: Dictionary = {}
 ## 423: what each talking opponent remembers of its last fight (speaker id -> {won: it beat the player, by: what beat it}; [BarkScript.remember])
 var bark_memory: Dictionary = {}
 ## 撤离带出来的钱累计。局外货币怎么花（15 节第 4 项）还没定，先攒着
@@ -1298,6 +1309,8 @@ func to_dict() -> Dictionary:
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not mended.is_empty():
+		out["mended"] = mended.duplicate(true)     # TRACE-01：没交过就不写键
 	if not letters.is_empty():
 		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if not cargo.is_empty():
@@ -1316,6 +1329,12 @@ func to_dict() -> Dictionary:
 		out["extracted_faces"] = _names_of(extracted_faces)
 	if not feats.is_empty():
 		out["feats"] = feats.duplicate()
+	if not sides.is_empty():
+		out["sides"] = sides.duplicate()     # DISPUTE-01
+	if not side_waits.is_empty():
+		out["side_waits"] = side_waits.duplicate()     # AREA-01
+	if not feat_marks.is_empty():
+		out["feat_marks"] = feat_marks.duplicate(true)
 	if ice_road_learned:
 		out["ice_road_learned"] = true
 	if bunkhouse_learned:
@@ -1324,6 +1343,8 @@ func to_dict() -> Dictionary:
 		out["cloud_learned"] = true
 	if root_house_learned:
 		out["root_house_learned"] = true
+	if rolling_hold_learned:
+		out["rolling_hold_learned"] = true
 	if not core_clues.is_empty():
 		out["core_clues"] = core_clues.duplicate()
 	if not core_journal.is_empty():
@@ -1346,6 +1367,8 @@ func to_dict() -> Dictionary:
 		out["found_defs"] = found_list()     # P05-3 蓝档：没有不写键（老档逐字节不变）
 	if not extracted_defs.is_empty():
 		out["extracted_defs"] = extracted_list()     # P05-3 紫档：同上
+	if not regulars.is_empty():
+		out["regulars"] = regulars.duplicate(true)     # NPC-01
 	if not deeds.is_empty():
 		out["deeds"] = deeds.duplicate()     # TECH-FOLD-01：同上
 	var folds := rack.folds_to_save()
@@ -1452,6 +1475,9 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	for key in ["codex", "achievements", "chapter_extractions", "flags"]:
 		for k in d.get(key, {}):
 			(m.get(key) as Dictionary)[String(k)] = int((d[key] as Dictionary)[k])
+	for k in d["side_waits"] if d.get("side_waits") is Dictionary else {}:
+		if int(d["side_waits"][k]) > 0:
+			m.side_waits[String(k)] = int(d["side_waits"][k])     # AREA-01
 	for k in d["weather"] if d.get("weather") is Dictionary else {}:
 		m.weather[String(k)] = String(d["weather"][k])     # WEATHER-01
 	for key in ["score", "runs", "extractions", "deaths", "best_value", "boss_kills", "battles_won", "market_seed",
@@ -1482,6 +1508,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.bunkhouse_learned = d.get("bunkhouse_learned") is bool and d.bunkhouse_learned
 	m.cloud_learned = d.get("cloud_learned") is bool and d.cloud_learned
 	m.root_house_learned = d.get("root_house_learned") is bool and d.root_house_learned
+	m.rolling_hold_learned = d.get("rolling_hold_learned") is bool and d.rolling_hold_learned
 	m.core_clues = CoreRewards.clean_clues(d.get("core_clues"))
 	m.core_journal = CoreEncounter.journal(d.get("core_journal"))
 	m.core_kills = Feats.clean_kills(d.get("core_kills"))
@@ -1489,6 +1516,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		Feats._add_face(m, String(id))
 	for id in d.get("feats", {}):
 		m.feats[String(id)] = int(d["feats"][id])
+	m.sides = Sides.read(d.get("sides"))
+	m.feat_marks = Feats.clean_kills(d.get("feat_marks"))
 	var wishes: Variant = d.get("market_wishes", {})
 	if wishes is Dictionary:
 		for key in wishes:
@@ -1537,6 +1566,8 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		if items != null and items.get_def(id) == null:
 			continue
 		m.market_stock.append({"id": String(id), "sold": bool((row as Dictionary).get("sold", false)), "locked": bool((row as Dictionary).get("locked", false))})     # 270：老档没锁
+		if Regulars.is_extra(row):
+			m.market_stock[-1]["regular"] = true     # NPC-01
 		if (row as Dictionary).get("order", false) is bool and (row as Dictionary).get("order", false):
 			m.market_stock[-1]["order"] = true     # TECH-TREE-01
 	m.market_order = StringName(String(d.get("market_order", "")))
@@ -1575,6 +1606,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.mended = MendedPlaces.from_save(d.get("mended", null))     # TRACE-01
 	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.cargo = Cargo.from_save(d.get("cargo", null))     # CARGO-01
 	m.relics = Relics.from_save(d.get("relics", null))     # RELIC-01
@@ -1614,6 +1646,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 		for k in barks:
 			if barks[k] is Dictionary:
 				m.bark_memory[String(k)] = {"won": bool((barks[k] as Dictionary).get("won", false)), "by": String((barks[k] as Dictionary).get("by", ""))}
+	m.regulars = Regulars.read(d.get("regulars", {}))     # NPC-01
 	var done_ = d.get("npc_done", {})
 	if done_ is Dictionary:
 		for k in done_:

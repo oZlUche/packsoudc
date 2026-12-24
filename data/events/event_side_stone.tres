@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_tfjvw"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_vk766"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/take_side.gd" id="3_cynq3"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_chtk8"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_6a47q"]
+
+[sub_resource type="Resource" id="Resource_qr1tb"]
+script = ExtResource("3_cynq3")
+faction = &"cartographers"
+against = &"envoy"
+
+[sub_resource type="Resource" id="Resource_1qb3w"]
+script = ExtResource("1_tfjvw")
+label = "挖出来。（地图协会声望 +{take_side_gain}，使团声望 −{take_side_lose}）"
+labels = {
+"en": "Dig it out. (Cartographers Standing +{take_side_gain}, Envoys Standing −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_vk766")]([SubResource("Resource_qr1tb")])
+
+[sub_resource type="Resource" id="Resource_1en2f"]
+script = ExtResource("3_cynq3")
+faction = &"envoy"
+against = &"cartographers"
+
+[sub_resource type="Resource" id="Resource_tmf3d"]
+script = ExtResource("1_tfjvw")
+label = "别动它。（使团声望 +{take_side_gain}，地图协会声望 −{take_side_lose}）"
+labels = {
+"en": "Leave it be. (Envoys Standing +{take_side_gain}, Cartographers Standing −{take_side_lose})"
+}
+outcomes = Array[ExtResource("2_vk766")]([SubResource("Resource_1en2f")])
+
+[sub_resource type="Resource" id="Resource_l6um7"]
+script = ExtResource("1_tfjvw")
+label = "走开。"
+labels = {
+"en": "Walk away."
+}
+
+[resource]
+script = ExtResource("5_6a47q")
+id = &"event_side_stone"
+title = "界碑"
+titles = {
+"en": "The Boundary Stone"
+}
+text = "冰里冻着一块界碑。地图协会想挖出来量一量，使团请他们别动：「它在那儿，两边就都不用过河。」"
+texts = {
+"en": "A boundary stone is frozen in the ice. The Cartographers want to dig it out and measure it. The Envoys ask them to leave it be. “As long as it is there, neither side has to cross the river.”"
+}
+options = Array[ExtResource("1_tfjvw")]([SubResource("Resource_1qb3w"), SubResource("Resource_tmf3d"), SubResource("Resource_l6um7")])

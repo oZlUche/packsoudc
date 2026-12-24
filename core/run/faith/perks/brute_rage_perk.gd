@@ -187,7 +187,7 @@ static func eat(run: RunState, inst: ItemInstance) -> Dictionary:
 	if not can_eat(run, inst) or run.board == null or run.board.get_item(inst.uid) == null:
 		return {}
 	var lv := LevelModule.of(run)
-	GardenerCards.on_eat(run)     # GARDENER-03
+	RoleRun.of(run).ate(run)     # 478
 	if is_organ(inst.def):
 		run.board.remove(inst.uid)
 		var eaten: Dictionary = (lv.god_state.get(ORGANS_KEY, {}) as Dictionary).duplicate() if lv.god_state.get(ORGANS_KEY, {}) is Dictionary else {}

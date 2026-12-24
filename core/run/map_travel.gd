@@ -71,6 +71,9 @@ var step_spare: Callable = Callable()
 ## CARGO-01（庙里的钟）：超重多花的里面免几点（`func(多花几点, 付过几步) -> int`）。[CargoModule] 写
 var step_waive: Callable = Callable()
 var spare_spent: Callable = Callable()
+## GLOVE-01（毡靴）：超重多付的行动点还能少付几次（`func() -> int`，每次少 1）；真少付了一次叫 [member cut_spent]。[RunState] 写
+var load_cuts: Callable = Callable()
+var cut_spent: Callable = Callable()
 ## WEATHER-02（上升风）：这一步是不是登高一层、不花时间（`func(intent) -> bool`）。[RunState] 设
 var climb_free: Callable = Callable()
 ## BAG-HAUL-01：实际步行走过的路段（两端 id 小的在前，"a:b"）。传送不记。跟着存档；旧档没有 = 从读档后开始记
@@ -158,6 +161,8 @@ func apply(intent: MoveIntent) -> bool:
 	clock.spend(last_cost, intent.kind)
 	if bill.spared and spare_spent.is_valid():
 		spare_spent.call()
+	if int(bill.cut) > 0 and cut_spent.is_valid():
+		cut_spent.call()
 	var end_total := clock.total if clock != null else 0
 	if debt_due.is_valid():
 		clock.spend(int(debt_due.call(intent)), &"bell")     # BELL-01：早于侵蚀推进，返还（赴约等）不看它
@@ -265,16 +270,17 @@ func least_cost_of(intent: MoveIntent) -> int:
 ## 一段实际路线算一条边（含直达传送），不按耗时或两点直线间隔计。
 ## 免费步影响时间，不影响移动。探索行为只计步行首次落地，传送只发现终点。
 ## PAGES-01：连着算几步的预览要自己带上 [param places]（走到过几处新地方）与 [param seen]（预览里已经到过的点）；不给就按现在的
+## GLOVE-01：[param cuts] = 预览里已经少付过几次（毡靴）；账单里的 `cut` = 这一步少付的
 ## MAP07-A：[param at] = 迈这一步时的行动钟（连着算几步的预览要给），不给就是现在
-func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1) -> Dictionary:
+func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {}, at: int = -1, cuts: int = 0) -> Dictionary:
 	var had := new_places if places < 0 else places
 	var fresh := new_place_every > 0 and intent.kind == MoveIntent.STEP and not arrivals.has(intent.to_id) and not seen.has(intent.to_id)
 	var gift := fresh and had + 1 >= new_place_every
 	if climb_free.is_valid() and climb_free.call(intent):     # 天候免的这一步不用掉别的免费步，新地方照数
-		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false}
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": had + int(fresh), "spared": false, "cut": 0}
 	var now := 0 if gift else had + int(fresh)
 	if gift:     # 这一步由挎包免，不动「熟门熟路」的计数，两样不会挤在同一步上
-		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": false}
+		return {"actions": 0, "paid": paid, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": false, "cut": 0}
 	var free := next_step_free(paid)
 	var mult := action_cost_mult
 	if step_mult.is_valid():
@@ -285,10 +291,13 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var more := 0
 	if step_extra.is_valid() and not free:
 		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
-	if step_waive.is_valid() and not free and mult > 1:
-		more -= int(step_waive.call(intent.action_cost * (mult - 1), paid))
-	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) + more,
-		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared}
+	var cut := 0
+	if not free and mult > 1 and intent.action_cost > 0 and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
+		cut = 1
+	if step_waive.is_valid() and not free and intent.action_cost * (mult - 1) > cut:     # CARGO-01：靴子免掉的那一点先算
+		more -= int(step_waive.call(intent.action_cost * (mult - 1) - cut, paid))
+	return {"actions": 0 if free else intent.action_cost * maxi(1, mult) - cut + more,
+		"paid": 0 if free else paid + 1, "distance": 1 + intent.passes_through.size(), "new_places": now, "spared": spared, "cut": cut}
 
 
 ## BAG-HAUL-01：路段的键（不分方向）

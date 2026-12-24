@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_00lss"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_lg7ay"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_jwju6"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_34q8c"]
+
+[resource]
+script = ExtResource("4_34q8c")
+id = &"card_tamer_romp"
+display_name = "撒欢"
+display_names = {
+"en": "Romp"
+}
+tags = Array[StringName]([&"card_tamer_romp"])

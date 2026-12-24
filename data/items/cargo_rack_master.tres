@@ -1,18 +1,20 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_t6voc"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_77f3k"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_1fqkf"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_hysrg"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="5_1e5r8"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="6_l4alp"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_1fqkf"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_hysrg"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_1e5r8"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_l4alp"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_e3pe7"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_ixw5q"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_5iqrc"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_nnbqg"]
 
-[sub_resource type="Resource" id="Resource_e3pe7"]
-script = ExtResource("6_l4alp")
+[sub_resource type="Resource" id="Resource_0xgkf"]
+script = ExtResource("7_5iqrc")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
 
 [resource]
-script = ExtResource("5_1e5r8")
+script = ExtResource("6_ixw5q")
 id = &"cargo_rack_master"
 display_name = "精工运输架"
 display_names = {
@@ -21,7 +23,7 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_e3pe7")
+shape = SubResource("Resource_0xgkf")
 rarity = 4
 material = "wood"
 is_bag = true

@@ -41,6 +41,9 @@ static func stage(run: RunState, node: MapNode) -> int:
 	elif chapter_id == WoodCore.CHAPTER:     # MAP06-D
 		if StringName(enemy) not in WoodCore.BOSSES:
 			return 0
+	elif chapter_id == HulkCore.CHAPTER:     # MAP07-D
+		if StringName(enemy) not in HulkCore.BOSSES:
+			return 0
 	elif chapter_id == RidgeCore.CHAPTER:     # RIDGE-BOSS-02
 		if StringName(enemy) not in RidgeCore.BOSSES:
 			return 0
@@ -112,6 +115,10 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "小路两边的树都往一个方向歪", "en": "The trees along the path all lean one way"}
 		"hive_bear":
 			return {"zh": "一路上听得见嗡嗡声", "en": "A buzzing follows you along the way"}
+		"anchor_warden":     # MAP07-D
+			return {"zh": "舷梯上拖着铁链的印子", "en": "Drag marks of a chain down the companionway"}
+		"tide_lady":
+			return {"zh": "舱壁上的水印一层比一层高", "en": "Waterlines on the bulkhead, each higher than the last"}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			return {"zh": "岩壁上成排的焦痕", "en": "Rows of scorch marks on the cliff"}
 		"storm_matriarch":
@@ -240,6 +247,20 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "驮蜂巢的熊：生命每掉一成放出一群蜂，每群每秒叮你 %s 点；火能赶走蜂" % HiveSwarm.sting_text(spec),
 				"en": "Hive Bear: every 10%% HP lost lets out a swarm stinging you for %s a second; fire drives them off" % HiveSwarm.sting_text(spec),
+			}
+		"anchor_warden":     # MAP07-D
+			if spec.trick != &"anchor_drop":
+				return {}
+			return {
+				"zh": "司锚人：每 %d 秒砸中你占格最多的一列，那一列的武器停 %d 秒" % [StatMath.to_int(AnchorDrop.EVERY), StatMath.to_int(AnchorDrop.HOLD)],
+				"en": "Anchor Warden: every %ds it smashes your fullest column, halting weapons there for %ds" % [StatMath.to_int(AnchorDrop.EVERY), StatMath.to_int(AnchorDrop.HOLD)],
+			}
+		"tide_lady":
+			if spec.trick != &"tide_rise":
+				return {}
+			return {
+				"zh": "涨潮夫人：每 %d 秒水从背包底下淹上一行，碰到水的武器急速 −%d%%" % [StatMath.to_int(TideRise.EVERY), TideRise.SLOW],
+				"en": "Lady of the Tide: every %ds water floods one more row of your bag; weapons it touches lose %d%% Haste" % [StatMath.to_int(TideRise.EVERY), TideRise.SLOW],
 			}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			if ThunderFall.intel(spec) == "":

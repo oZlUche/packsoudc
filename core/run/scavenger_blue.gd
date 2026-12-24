@@ -127,7 +127,7 @@ static func _eligible(run: RunState, it: ItemInstance) -> bool:
 static func _is_legal_def(def: ItemDef) -> bool:
 	if def == null:
 		return false
-	return def.has_tag(&"material") or def.has_tag(&"component")
+	return (def.has_tag(&"material") or def.has_tag(&"component")) and not def.is_commission()
 
 
 static func _blocked(run: RunState, it: ItemInstance) -> bool:
@@ -137,7 +137,7 @@ static func _blocked(run: RunState, it: ItemInstance) -> bool:
 		return true
 	if it.is_locked_by_player() or it.is_stone() or it.is_pinned():
 		return true
-	if it.is_benched():
+	if it.is_benched() or it.is_issued() or it.is_loan() or run.issued_by_record(it):
 		return true
 	if run._merchant_owns(it.uid):
 		return true

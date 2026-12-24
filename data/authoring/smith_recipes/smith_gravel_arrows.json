@@ -1,0 +1,10 @@
+{
+  "id": "smith_gravel_arrows",
+  "output": "gravel_arrows",
+  "inputs": {
+    "seasoned_timber": 1,
+    "flint": 1
+  },
+  "funds": 20,
+  "group": "bow"
+}

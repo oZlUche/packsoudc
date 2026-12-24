@@ -210,6 +210,18 @@ func escape_bag_modal(on_close: Callable) -> ColorRect:
 	return shade
 
 
+## SCAV-MAKE-01：营地、地图共用的【拼装】台面；[param on_close] 收框
+func assemble_modal(on_close: Callable) -> ColorRect:
+	var shade := _shade(0.7, true)
+	shade.name = "Assemble"
+	var panel := _modal_panel(AssembleBox.Make.tx("title"), 20)
+	shade.get_child(0).add_child(panel)
+	var box := AssembleBox.new(flow)
+	panel.content.add_child(box)
+	box.closed.connect(on_close)
+	return shade
+
+
 ## 背包整理面板叠在这一屏上，再按一次收起：有背包浮窗的屏各自写（开、收时各屏另有自己的事），开走 [method _open_bag]、收走 [method _close_bag]
 func toggle_bag() -> void:
 	pass
@@ -300,7 +312,7 @@ func _enemy_name(content: Dictionary) -> String:
 	var def := flow.enemies.enemy(StringName(String(content.get("enemy", "")))) if not content.is_empty() else null
 	if def == null:
 		return UiText.t("screen.enemy")
-	return EnemyRank.prefix(def, _enemy_metal(content)) + EnemyKit.title_of(content, def)     # 360 A10 title, 365 age prefix
+	return EnemyKit.title_of(content, def, EnemyRank.prefix(def, _enemy_metal(content)))     # 360 A10 title, 365 age prefix
 
 
 ## 365: this fight's rank (difficulty level + node type; a guard flag in the content is always gold)
@@ -322,7 +334,7 @@ func _enemy_plate(content: Dictionary) -> Nameplate:
 		return blank
 	var metal := _enemy_metal(content)
 	var art := Nameplate.enemy_layers(id, metal)
-	var plate := Nameplate.new().setup(EnemyRank.prefix(def, metal) + EnemyKit.title_of(content, def), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
+	var plate := Nameplate.new().setup(EnemyKit.title_of(content, def, EnemyRank.prefix(def, metal)), "", art["face"], Nameplate.COMPACT_PORTRAIT, art["frame"], art["overlay"])
 	plate.portrait_slot.set_mirrored(true)     # author 2026-11-21: the opponent stands on the right, so it faces left
 	if def.element_body != &"":     # 426: the body icon (white, tinted by element) sits in the badge slot, hover explains the trait
 		plate.set_badge(Nameplate.body_icon(def.element_body), StatsStrip.element_body_line(def.element_body, def.element_body_taken),

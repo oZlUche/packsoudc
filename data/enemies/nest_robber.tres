@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_kfntd"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_f02cr"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_ebdlr"]
+
+[sub_resource type="Resource" id="Resource_tkrvo"]
+script = ExtResource("2_f02cr")
+common_tags = Array[StringName]([&"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_ebdlr")
+id = &"nest_robber"
+display_name = "掏鸟窝的"
+display_names = {
+"en": "Nest Robber"
+}
+strength = 2
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 2,
+"max_hp": 235
+}
+signature = Array[StringName]([&"long_hook"])
+item_tags = Array[StringName]([&"burst", &"food"])
+loadout = SubResource("Resource_tkrvo")
+trick = &"nest_rob"

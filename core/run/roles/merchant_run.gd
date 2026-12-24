@@ -3,6 +3,10 @@ class_name MerchantRun
 extends RoleRun
 
 
+func card_art() -> String:
+	return "level/card_next_search"
+
+
 ## 废墟首次成功撤离后
 func unlocked(flow: GameFlow) -> bool:
 	return MerchantRoute.unlocked(flow.meta)
@@ -91,3 +95,8 @@ func flee_hunter(run: RunState, uid: int, how: StringName) -> int:
 ## 卖过哪些东西是整趟的账，改信不清
 func kept_on_convert(god_state: Dictionary) -> Dictionary:
 	return {MerchantCommon.SOLD_KEY: god_state[MerchantCommon.SOLD_KEY]} if god_state.has(MerchantCommon.SOLD_KEY) else {}
+
+
+## 见 [method RoleRun.talked_about]
+func talked_about(extracted: bool) -> String:
+	return "merchant_out" if extracted else ""

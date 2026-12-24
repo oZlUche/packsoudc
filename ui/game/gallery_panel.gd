@@ -28,6 +28,7 @@ var _shelf: HFlowContainer
 var _filters: HBoxContainer
 var _plate: VBoxContainer
 var _wall: VBoxContainer
+var _plaque: PanelContainer
 
 
 func setup(p_flow: GameFlow) -> void:
@@ -75,6 +76,8 @@ func setup(p_flow: GameFlow) -> void:
 	right.add_child(w)
 	_wall = UiTheme.vbox(8)
 	w.add_child(_wall)
+	_plaque = _paper("Plaque")
+	right.add_child(_plaque)
 	refresh()
 
 
@@ -96,6 +99,26 @@ func refresh() -> void:
 	_fill_shelf()
 	_fill_plate()
 	_fill_wall()
+	_fill_plaque()
+
+
+## TRACE-01：六张图的那处都修好了，多一块木牌：六个地名、修好的日子
+func _fill_plaque() -> void:
+	UiTheme.clear_children(_plaque)
+	var rows := MendedPlaces.plaque(flow.meta)
+	_plaque.visible = not rows.is_empty()
+	if rows.is_empty():
+		return
+	var col := UiTheme.vbox(4)
+	_plaque.add_child(col)
+	col.add_child(_title(UiText.t("gallery.plaque")))
+	for r: Array in rows:
+		var line := UiTheme.hbox(8)
+		var place := UiTheme.make_label(map_name(String(r[0])), 17, INK)
+		place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(place)
+		line.add_child(UiTheme.make_label(String(r[1]), 15, LedgerView.INK_DIM))
+		col.add_child(line)
 
 
 func select(id: int) -> void:

@@ -1,0 +1,11 @@
+{
+  "id": "smith_nailed_boots",
+  "output": "nailed_boots",
+  "inputs": {
+    "nail_keg": 1,
+    "steel_ingot": 1,
+    "tanned_leather": 1
+  },
+  "funds": 90,
+  "group": "trinket"
+}

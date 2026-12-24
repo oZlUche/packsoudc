@@ -117,6 +117,12 @@ const GROUND_WAREHOUSE := {
 @export var show_adjacency: bool = true
 ## 085：物品右上角的小记号（uid → 文字），比如配了对等着合成的「合」。持有方设，改了 queue_redraw
 var badges: Dictionary = {}
+## STAGGER-01：调过第一次的那几件，下沿写它第几秒动（uid → 字）
+var first_marks: Dictionary = {}:
+	set(v):
+		if v != first_marks:
+			first_marks = v
+			queue_redraw()
 ## 集市（作者 2026-12-05）：追踪的科技还缺的材料（道具 id → true），左上角画追踪标记
 var tracked_ids: Dictionary = {}
 ## 281：先不画的物品（uid → true）—— 寂灭的黑洞动画自己画那件，演完再交回来。持有方设，改了 queue_redraw
@@ -166,7 +172,20 @@ var snare_uid := -1:
 		if snare_uid != v:
 			snare_uid = v
 			queue_redraw()
+## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
+var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
+## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
+var foe_zone: StringName = &"":
+	set(v):
+		if foe_zone != v:
+			foe_zone = v
+			queue_redraw()
+var foe_low := BoardSlide.FLAT:
+	set(v):
+		if foe_low != v:
+			foe_low = v
+			queue_redraw()
 ## 419（大地之神【天地】，作者 11-30：道具图上盖一层遮罩）：uid → 大地 / 穹顶 / 支柱；空 = 不画（没奉大地之神）
 var earth_roles: Dictionary = {}:
 	set(v):
@@ -837,6 +856,7 @@ func _draw() -> void:
 		var dormant := show_adjacency and FaithState.is_inert(item.def, active_faith)     # 信仰重构 B：派生赐福版基础层还在，不压灰
 		# 2026-10-22（作者）：标了「不参战」的也压灰、写小字 —— 不然看不出这一场为什么没算它
 		var benched := item.is_benched()
+		dormant = dormant or Boots.idle(inventory, item)     # GLOVE-01：没穿上的靴子变淡
 		var muted := dim_filter.is_valid() and not bool(dim_filter.call(item))
 		if view_mode == VIEW_EROSION:
 			muted = muted or erosion_note(item) == ""     # §6 侵蚀：没被侵蚀的压灰
@@ -895,6 +915,8 @@ func _draw() -> void:
 		ItemPainter.draw_quality(self, item, item.rotation, anchor, cell_px, tint)     # 279 补充二：品质：右下角小菱形
 		if picked:
 			ItemPainter.draw_check(self, item, item.rotation, anchor, cell_px)     # 268：勾了的
+		if first_marks.has(item.uid) and not erosion_plate:
+			_draw_erosion_plate(cells, anchor, String(first_marks[item.uid]), COLOR_TEXT)
 		if badges.has(item.uid):
 			var badge := String(badges[item.uid])
 			var box := item.def.shape.size_rotated(item.rotation)
@@ -964,6 +986,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if foe_zone != &"" and inventory != null:
+		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
 	_draw_bag_outline(_hover_bag())
 	_draw_selection()     # 402
@@ -1057,7 +1081,7 @@ func _draw_pickup_fuse() -> void:
 ## 玉石俱焚要消耗的那件：红框 + 右下角「消耗」；老树会缠的那把：绿框 + 「枝条」
 func _draw_doom() -> void:
 	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
-	_draw_fate(snare_uid, SNARE_COLOR, "snare.mark")
+	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
 
 
 func _draw_fate(uid: int, color: Color, key: String) -> void:

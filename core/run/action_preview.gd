@@ -11,7 +11,6 @@
 class_name ActionPreview
 extends RefCounted
 
-const CollectorExhibit := preload("res://core/run/roles/collector_exhibit.gd")
 
 ## 预测结果的键
 const COUNTDOWN := "countdown"     # 倒计时实际扣几（没有倒计时 = -1）
@@ -21,6 +20,7 @@ const DISCOVERIES := "discoveries"
 const EXPLORATION := "exploration"
 const STEPS := "steps"     # 走几步
 const LOAD_MULT := "load_mult"     # 负重倍数（>1 才说）
+const CUTS := "load_cuts"     # GLOVE-01：毡靴少付了几点
 const VITALITY := "vitality"     # 侵蚀一定扣的体力
 const VITALITY_MAYBE := "vitality_maybe"     # 侵蚀可能扣的体力（有概率的效果）
 const MONEY := "money"
@@ -72,6 +72,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var total := travel.clock.total if travel.clock != null else 0
 	var paid := travel.paid_steps
 	var places := travel.new_places
+	var cuts := 0
 	var field: ErosionField = travel.erosion
 	var bands := field.eroded_bands if field != null else -1
 	var next_at := field.next_at_action if field != null else 0
@@ -101,7 +102,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 			var dest_node := run.map.get_node(to)
 			var first_visit := dest_node != null and dest_node.state == MapNode.State.UNVISITED and not seen.has(to)
 			var step_start := total
-			var bill := travel.quote(intent, paid, places, seen, total)
+			var bill := travel.quote(intent, paid, places, seen, total, cuts)
+			cuts += int(bill.cut)
 			paid = bill.paid
 			if bill.spared and intents.size() == 1:
 				out[LOAD_MULT] = 1     # TECH-TUNE-01：配重扣抵掉了
@@ -147,6 +149,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				out[ITEM_LAYER] = maxi(int(out[ITEM_LAYER]), int(hit[ITEM_LAYER]))
 				out[ITEM_LOSS] = maxi(int(out[ITEM_LOSS]), int(hit[ITEM_LOSS]))
 	out[DISCOVERIES] = seen.size() - travel.arrivals.size()
+	out[CUTS] = cuts
 	if wait_cost > 0:
 		out[ITEM_LAYER] = 0
 		out[LOAD_MULT] = 1
@@ -162,13 +165,8 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var room := load_room(run) if wait_cost == 0 else [0, 0]
 	out[LOAD_ROOM] = room[0]
 	out[LOAD_NEXT] = room[1]
-	if wait_cost == 0 and CollectorExhibit.is_collector(run):
-		var shown: Array[int] = []
-		for intent in intents:
-			shown.append_array(CollectorExhibit.stops_of(intent))
-		var got := CollectorExhibit.forecast(run, shown, CollectorExhibit.appraise(run.board, CollectorExhibit.show_bonus(run), run))
-		out[SHOW_GOLD] = int(got["gold"]) + int(got["dividend"])
-		out[SHOW_XP] = int(got["xp"])
+	if wait_cost == 0:
+		RoleRun.of(run).step_forecast(run, intents, out)     # 478
 	return out
 
 
@@ -250,6 +248,8 @@ static func lines(p: Dictionary) -> String:
 		parts.append(UiText.t("preview.countdown") % int(p[COUNTDOWN]))
 	if int(p[LOAD_MULT]) > 1:
 		parts.append(UiText.t("preview.load") % int(p[LOAD_MULT]))
+	if int(p.get(CUTS, 0)) > 0:
+		parts.append(UiText.t("preview.load_cut") % int(p[CUTS]))
 	if int(p.get(BELL, 0)) > 0:
 		parts.append(UiText.t("bell.preview") % int(p[BELL]))
 	if int(p[LOAD_MULT]) <= 1 and int(p.get(LOAD_ROOM, 0)) > 0:

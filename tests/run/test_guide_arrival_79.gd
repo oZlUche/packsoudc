@@ -2,7 +2,6 @@ extends RefCounted
 
 const Ledger := preload("res://tests/run/test_p02_ledger.gd")
 const Guide := preload("res://core/run/star_guide.gd")
-const Rules := preload("res://core/run/role_rules.gd")
 
 
 static func run_routes(t: TestCase) -> void:
@@ -11,7 +10,7 @@ static func run_routes(t: TestCase) -> void:
 	t.check(s.pick_spawn(s.map.entry_ids[0]), "出生")
 	s.character_id = &"astrologer"
 	for kind in [&"core", &"extract"]:
-		var plan := Rules.guide_plan(s, kind)
+		var plan := AstrologerChart.guide_plan(s, kind)
 		t.check(not plan.is_empty(), "生成实图路线 %s" % kind)
 		if plan.is_empty():
 			continue
@@ -29,7 +28,7 @@ static func run_routes(t: TestCase) -> void:
 		s.map.layout_meta.erase("star_guide")
 		trial.travel.arrival_gate = func(_intent, _first): return true
 		t.check(trial.travel.step_to(path.front()) and trial.travel.is_holding(), "猎手拦截")
-		t.check(Rules.guide_plan(trial, kind).is_empty(), "强制交互不能重排")
+		t.check(AstrologerChart.guide_plan(trial, kind).is_empty(), "强制交互不能重排")
 		for finish in [false, true]:
 			var saved := Ledger._reload(trial)
 			saved.travel.on_node_event = func(_n): pass

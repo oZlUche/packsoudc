@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_8r1im"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_qhe17"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="3_6em0y"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="4_0c20n"]
+
+[sub_resource type="Resource" id="Resource_1ulcg"]
+script = ExtResource("1_8r1im")
+label = "继续赶路"
+labels = {
+"en": "Move on"
+}
+
+[resource]
+script = ExtResource("4_0c20n")
+id = &"event_mended_clock"
+title = "报时钟"
+titles = {
+"en": "The Striking Clock"
+}
+text = "钟响了四下，又补了一下。长椅上的伞不见了。"
+texts = {
+"en": "The clock strikes four, then once more to catch up. The umbrella is gone from the bench."
+}
+options = Array[ExtResource("1_8r1im")]([SubResource("Resource_1ulcg")])

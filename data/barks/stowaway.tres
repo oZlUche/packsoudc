@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_kyco5"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_2ms7e"]
+
+[sub_resource type="Resource" id="Resource_3ktn1"]
+script = ExtResource("1_kyco5")
+key = &"open"
+text = "别喊，我就藏一会儿。"
+texts = {
+"en": "Do not shout. I am only hiding."
+}
+
+[sub_resource type="Resource" id="Resource_5thnv"]
+script = ExtResource("1_kyco5")
+key = &"status"
+text = "箱子里比这难受多了。"
+texts = {
+"en": "The crate was worse than this."
+}
+
+[sub_resource type="Resource" id="Resource_uph6h"]
+script = ExtResource("1_kyco5")
+key = &"reaction"
+text = "什么东西炸了？"
+texts = {
+"en": "What just blew up?"
+}
+
+[sub_resource type="Resource" id="Resource_bn8ty"]
+script = ExtResource("1_kyco5")
+key = &"armor_break"
+text = "外套不要了。"
+texts = {
+"en": "Keep the coat."
+}
+
+[sub_resource type="Resource" id="Resource_nylgy"]
+script = ExtResource("1_kyco5")
+key = &"hp_half"
+text = "我还没到岸呢。"
+texts = {
+"en": "I am not ashore yet."
+}
+
+[sub_resource type="Resource" id="Resource_7ij03"]
+script = ExtResource("1_kyco5")
+key = &"hp_low"
+text = "再让我……躲一下……"
+texts = {
+"en": "Let me hide... once more..."
+}
+
+[sub_resource type="Resource" id="Resource_vejds"]
+script = ExtResource("1_kyco5")
+key = &"foe_low"
+text = "船上少一张嘴也好。"
+texts = {
+"en": "One less mouth on board."
+}
+
+[sub_resource type="Resource" id="Resource_gveyq"]
+script = ExtResource("1_kyco5")
+key = &"win"
+text = "没人看见，对吧？"
+texts = {
+"en": "Nobody saw that, right?"
+}
+
+[sub_resource type="Resource" id="Resource_hplr2"]
+script = ExtResource("1_kyco5")
+key = &"lose"
+text = "原来……早就靠岸了……"
+texts = {
+"en": "So... we had landed long ago..."
+}
+
+[resource]
+script = ExtResource("2_2ms7e")
+id = &"stowaway"
+lines = Array[ExtResource("1_kyco5")]([SubResource("Resource_3ktn1"), SubResource("Resource_5thnv"), SubResource("Resource_uph6h"), SubResource("Resource_bn8ty"), SubResource("Resource_nylgy"), SubResource("Resource_7ij03"), SubResource("Resource_vejds"), SubResource("Resource_gveyq"), SubResource("Resource_hplr2")])

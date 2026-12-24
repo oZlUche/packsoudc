@@ -1,79 +1,109 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_bpgwe"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_1ih24"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="3_xav8k"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_j4rob"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="5_hoq6g"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_lmspo"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="7_gdbdj"]
-[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="8_v1nm5"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_h6t7y"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_u14gy"]
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_xav8k"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_j4rob"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="3_hoq6g"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pool_item.gd" id="4_lmspo"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="5_gdbdj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="6_v1nm5"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="7_h6t7y"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="8_u14gy"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_f2pua"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="10_f6mvd"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="11_fghan"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="12_j7c2d"]
 
-[sub_resource type="Resource" id="Resource_f2pua"]
-script = ExtResource("3_xav8k")
+[sub_resource type="Resource" id="Resource_n8dnc"]
+script = ExtResource("3_hoq6g")
 
-[sub_resource type="Resource" id="Resource_f6mvd"]
-script = ExtResource("4_j4rob")
+[sub_resource type="Resource" id="Resource_18ocu"]
+script = ExtResource("4_lmspo")
 pool = &"mechanism_parts"
 
-[sub_resource type="Resource" id="Resource_fghan"]
-script = ExtResource("5_hoq6g")
+[sub_resource type="Resource" id="Resource_df7nv"]
+script = ExtResource("5_gdbdj")
 amount = 15
 
-[sub_resource type="Resource" id="Resource_j7c2d"]
-script = ExtResource("6_lmspo")
+[sub_resource type="Resource" id="Resource_ctyjd"]
+script = ExtResource("6_v1nm5")
 text = "衣角拉开了，你的手背被齿刃刮了一道。他把{reward_name}和几枚钱塞给你，又低头去上弦。"
 texts = {
 "en": "The cloth tears and a gear tooth grazes your hand. He presses the {reward_name} and a few coins into your palm, then goes back to his watch."
 }
 
-[sub_resource type="Resource" id="Resource_n8dnc"]
-script = ExtResource("8_v1nm5")
+[sub_resource type="Resource" id="Resource_wdjhp"]
+script = ExtResource("8_u14gy")
 
-[sub_resource type="Resource" id="Resource_18ocu"]
-script = ExtResource("1_bpgwe")
+[sub_resource type="Resource" id="Resource_bbmi3"]
+script = ExtResource("1_xav8k")
 label = "硬拽出来（体力 −{spend_vitality_amount}，机关零件 ×{give_pool_item_count}，+{change_money_amount}）"
 labels = {
 "en": "Yank him free (Vitality −{spend_vitality_amount}, mechanism part ×{give_pool_item_count}, +{change_money_amount})"
 }
-requires = Array[ExtResource("7_gdbdj")]([SubResource("Resource_n8dnc")])
-outcomes = Array[ExtResource("2_1ih24")]([SubResource("Resource_f2pua"), SubResource("Resource_f6mvd"), SubResource("Resource_fghan"), SubResource("Resource_j7c2d")])
+requires = Array[ExtResource("7_h6t7y")]([SubResource("Resource_wdjhp")])
+outcomes = Array[ExtResource("2_j4rob")]([SubResource("Resource_n8dnc"), SubResource("Resource_18ocu"), SubResource("Resource_df7nv"), SubResource("Resource_ctyjd")])
 
-[sub_resource type="Resource" id="Resource_df7nv"]
-script = ExtResource("9_h6t7y")
+[sub_resource type="Resource" id="Resource_v1k7d"]
+script = ExtResource("9_f2pua")
 actions = 2
 
-[sub_resource type="Resource" id="Resource_ctyjd"]
-script = ExtResource("4_j4rob")
+[sub_resource type="Resource" id="Resource_rrogf"]
+script = ExtResource("4_lmspo")
 pool = &"mechanism_fasteners"
 count = 2
 
-[sub_resource type="Resource" id="Resource_wdjhp"]
-script = ExtResource("6_lmspo")
+[sub_resource type="Resource" id="Resource_te6s0"]
+script = ExtResource("6_v1nm5")
 text = "你卸下一圈齿轮，衣角松开了。拆下来的{reward_name}他说用不上，让你拿走。"
 texts = {
 "en": "You take off a ring of gears and the sleeve comes free. He says he has no use for the {reward_name} you removed and lets you keep it."
 }
 
-[sub_resource type="Resource" id="Resource_bbmi3"]
-script = ExtResource("1_bpgwe")
+[sub_resource type="Resource" id="Resource_w4oq5"]
+script = ExtResource("1_xav8k")
 label = "一颗颗卸齿轮（倒计时 −{pass_time_actions}，固定件材料 ×{give_pool_item_count}）"
 labels = {
 "en": "Take the gears off one by one (Countdown −{pass_time_actions}, fasteners ×{give_pool_item_count})"
 }
-outcomes = Array[ExtResource("2_1ih24")]([SubResource("Resource_df7nv"), SubResource("Resource_ctyjd"), SubResource("Resource_wdjhp")])
+outcomes = Array[ExtResource("2_j4rob")]([SubResource("Resource_v1k7d"), SubResource("Resource_rrogf"), SubResource("Resource_te6s0")])
 
-[sub_resource type="Resource" id="Resource_v1k7d"]
-script = ExtResource("1_bpgwe")
+[sub_resource type="Resource" id="Resource_rnoo4"]
+script = ExtResource("9_f2pua")
+
+[sub_resource type="Resource" id="Resource_1fn0k"]
+script = ExtResource("10_f6mvd")
+item = &"brass_gear"
+
+[sub_resource type="Resource" id="Resource_hlyob"]
+script = ExtResource("6_v1nm5")
+text = "学徒掉下来，先去看机器有没有坏。你也是。"
+texts = {
+"en": "The apprentice drops free and checks the machine for damage first. So do you."
+}
+
+[sub_resource type="Resource" id="Resource_7ry0n"]
+script = ExtResource("11_fghan")
+character = &"mechanist"
+
+[sub_resource type="Resource" id="Resource_8glq3"]
+script = ExtResource("1_xav8k")
+label = "让整台机器倒转半圈（倒计时 −{pass_time_actions}，{item:brass_gear} ×{give_item_count}）"
+labels = {
+"en": "Reverse the machine (Countdown −{pass_time_actions}, {item:brass_gear} ×{give_item_count})"
+}
+hide_when_locked = true
+requires = Array[ExtResource("7_h6t7y")]([SubResource("Resource_7ry0n")])
+outcomes = Array[ExtResource("2_j4rob")]([SubResource("Resource_rnoo4"), SubResource("Resource_1fn0k"), SubResource("Resource_hlyob")])
+
+[sub_resource type="Resource" id="Resource_w8clw"]
+script = ExtResource("1_xav8k")
 label = "帮他把表递近一点，离开"
 labels = {
 "en": "Hand him the watch a little closer, then leave"
 }
 
 [resource]
-script = ExtResource("10_u14gy")
+script = ExtResource("12_j7c2d")
 id = &"event_clock_pinned"
 title = "卡在齿间的学徒"
 titles = {
@@ -83,4 +113,4 @@ text = "「衣角被咬住了。」他说得很平静，另一只手还在给一
 texts = {
 "en": "“My sleeve got caught.” He says it calmly, still winding a pocket watch with his free hand. “Go on with your business. It turns one tooth every quarter hour. I've done the sums—I'll be out in time for dinner.”"
 }
-options = Array[ExtResource("1_bpgwe")]([SubResource("Resource_18ocu"), SubResource("Resource_bbmi3"), SubResource("Resource_v1k7d")])
+options = Array[ExtResource("1_xav8k")]([SubResource("Resource_bbmi3"), SubResource("Resource_w4oq5"), SubResource("Resource_8glq3"), SubResource("Resource_w8clw")])

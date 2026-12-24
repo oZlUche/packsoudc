@@ -59,6 +59,31 @@
       "max": 0,
       "role_text": "出发时负重低于一半，每徒步初访3个地点返还1点倒计时。免费步攒满后下次同类付费步兑现。"
     },
+    "card_scavenger_assemble": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "休息点可用三件材料或零件拼出一件临时装备，离场时变回原件。立即学会单手武器、小盾牌和配件三张蓝图。"
+    },
+    "card_scavenger_book": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 2,
+      "role_text": "随机学会两张没学过的蓝图：双手武器、远程武器、护甲、特殊装备。",
+      "after": "card_scavenger_assemble",
+      "weight": 0.8
+    },
+    "card_scavenger_polish": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 2,
+      "role_text": "拼装时品质最低的一件按高一档／两档换算，最高算红色。实物不变。",
+      "after": "card_scavenger_assemble",
+      "weight": 0.75
+    },
     "card_scavenger_stitch": {
       "kind": "explore",
       "character": "scavenger",
@@ -270,6 +295,21 @@
       "qual": true,
       "max": 0,
       "role_text": "每三次徒步首访普通点自动成座。同类下战追加武器，两同护甲与回血，三异搜索二选一。"
+    },
+    "card_scavenger_transfer": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "拆装备时可放弃全部产物，把它的一条普通词条临时移到另一件同类装备上，占空位或盖住一条。每件只留一条，离场复原。"
+    },
+    "card_scavenger_retain": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 3,
+      "after": "card_scavenger_transfer",
+      "role_text": "取词条时有25%、50%或75%概率留下一件纯零件。"
     },
     "card_scavenger_stall": {
       "kind": "explore",
@@ -1730,6 +1770,20 @@
       "max": 3,
       "role_text": "开战时，棋盘上每种不同元素每级提供生命上限百分之一的护甲。"
     },
+    "card_astrologer_borrow": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "星轨线尾多读盘外紧挨着的一件，开战再按它的元素给一种增益：地加护甲，水加首次治疗，火加首次命中，风缩短首次等待。"
+    },
+    "card_astrologer_join": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "三件不同元素的道具紧挨着排成一行或一列，中间那件主属性提高百分之二十。三件都在同一条星轨上时，中间那件每战首次生效再加百分之五十。"
+    },
     "card_brutus_fury": {
       "kind": "explore",
       "character": "brutus",
@@ -2113,6 +2167,48 @@
       "max": 1,
       "role_text": "兽栏外的宠物计重减少一半。"
     },
+    "card_tamer_guard": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 0,
+      "role_text": "开战时，每只宠物给你六点护甲。可以重复选择。"
+    },
+    "card_tamer_gnaw": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "宠物每自主出手四次，自己的下一次直接伤害加百分之四十。最多三次。"
+    },
+    "card_tamer_trail": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 2,
+      "role_text": "带着两只以上宠物时，每张图头两步不花倒计时。最多两次。"
+    },
+    "card_tamer_share": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "在休息点休息后，下一场开战时每只宠物给你八点护甲。最多三次。"
+    },
+    "card_tamer_romp": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 2,
+      "role_text": "打赢一场以后，下一场宠物首次出手提前零点五秒，最早为开战时。最多两次。"
+    },
+    "card_tamer_swap": {
+      "kind": "explore",
+      "character": "tamer",
+      "qual": false,
+      "max": 3,
+      "role_text": "开战十秒时，出手最少的宠物立刻出手一次。一样少时取靠上靠左的。最多三次。"
+    },
     "card_tamer_lead": {
       "kind": "explore",
       "character": "tamer",
@@ -2232,6 +2328,48 @@
       "qual": true,
       "max": 0,
       "role_text": "赌输赢的战斗播放到一半之前，可以改押另一边，每手一次。改押后猜中只赚一半。押道具时不能用。从下一手起可用。"
+    },
+    "card_gambler_lucky": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 3,
+      "role_text": "赌赢以后，下一场战斗自己的武器直接伤害+8%。两场之间赌了几手，只看最后一手的输赢。最多三次。"
+    },
+    "card_gambler_owed": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 3,
+      "role_text": "赌输以后，下一场战斗开战多24点护甲。两场之间赌了几手，只看最后一手的输赢。最多三次。"
+    },
+    "card_gambler_change": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 3,
+      "role_text": "每打开一个宝箱，多得6金。最多三次。"
+    },
+    "card_gambler_quit": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 3,
+      "role_text": "拿到这张牌以后的头三次赌赢，每次多得5点基础经验。最多三次。"
+    },
+    "card_gambler_lining": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 2,
+      "role_text": "押之前现钱不到30金，赌输退回押金的20%。最多两次。"
+    },
+    "card_gambler_eye": {
+      "kind": "explore",
+      "character": "gambler",
+      "qual": false,
+      "max": 1,
+      "role_text": "每张图第一次猜大小时，桌上多扣一张底牌：少算1件、照实算或者多算1件。押之前先告诉你哪一张不会开。"
     },
     "card_marcus_discipline": {
       "character": "marcus",

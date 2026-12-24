@@ -129,6 +129,7 @@ static func settle(state: RunState) -> RunResult:
 		r.extracted_found = certify(state, r)
 		r.erosion_cleared = ItemErosion.clear_all(r.carried) + ItemErosion.clear_all(r.safe_items)     # 320 A9：正常撤离，带出来的幸存道具侵蚀清零；战败不清
 	GardenerFungus.revert_all(state, [r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # GARDENER-04：清单定好了再还原
+	MovedAffix.revert_all([r.carried, r.safe_items, r.sacrifice_items, r.homed_items])     # SCAV-MOVE-01：离场复原
 	r.compute_score()
 	return r
 
@@ -227,17 +228,18 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 	var boxed := {}
 	for uid in P06Protection.boxed(state.board):
 		boxed[uid] = true
+	var all_home := extracted and r.reason == SideAreaDef.HOME     # AREA-01：灯灭了，放在地上的也一起回营地
 	for inst: ItemInstance in actual:
 		if inst.def.id == &"scrap_launcher" or inst.is_pinned() or inst.def.is_commission() or state._merchant_owns(inst.uid):
 			continue
 		var target := "lost"
 		if inst.is_issued() or state.issued_by_record(inst):
 			target = TARGET_RECLAIMED     # QA-Entrust-Gift：配发的本体先回收（不入账、不变现、不当遗失），包里的东西各自结算
-		elif inst.def.bag_homing and not (extracted and state.board.has_item(inst.uid)):
+		elif inst.def.bag_homing and not (extracted and (all_home or state.board.has_item(inst.uid))):
 			target = "homed"     # P06-2：旧背包丢在地上或战败，包体回包架
 		elif safe != null and safe.is_sealed(inst.uid) and safe.inventory.has_item(inst.uid):
 			target = "entrusted"
-		elif extracted and state.board.has_item(inst.uid):
+		elif extracted and (all_home or state.board.has_item(inst.uid)):
 			target = "carried"
 		elif boxed.has(inst.uid) and MetaState.keeps(inst.def):
 			target = "sacrificed"     # P06-2：战败时完整在生效的匣里
@@ -258,19 +260,11 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.lost_items.append(inst)
 			TARGET_RECLAIMED:
 				r.reclaimed_items.append(inst)
+	preload("res://core/run/scavenger_make.gd").settle(state, r, actual, extracted, boxed)     # SCAV-MAKE-01：拼装成品拆回原件
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
-		if state.character_id == &"collector":
-			var close := preload("res://core/run/roles/collector_exhibit.gd").close_out(state.board, r.balance)
-			r.exhibit_delivered = close.delivered
-			r.exhibit_total = int(close.total)
-			r.exhibit_auction = int(close.auction)
-			r.collector_cut = int(close.collector)
-			r.balance = int(close.player)
-			for uid in r.exhibit_delivered:
-				if r.destinations.has(uid):
-					r.destinations[uid]["target"] = "delivered"     # 交给收藏家：不进带回棋盘、仓库、托付
-		for inst in state.board.items():
+		RoleRun.of(state).closing(state, r)     # 478
+		for inst in actual if all_home else state.board.items():
 			var item := inst as ItemInstance
 			if r.destinations.get(item.uid, {}).get("target") != "carried":
 				continue

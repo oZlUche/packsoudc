@@ -1,0 +1,10 @@
+{
+  "id": "card_scavenger_book",
+  "display_name": "图样册",
+  "display_names": {
+    "en": "Pattern Book"
+  },
+  "tags": [
+    "card_scavenger_book"
+  ]
+}

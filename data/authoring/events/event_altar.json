@@ -94,6 +94,32 @@
       ]
     },
     {
+      "label": "估个价（经验 +{gain_xp_amount}）",
+      "labels": {
+        "en": "Appraise it (XP +{gain_xp_amount})"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "character_is",
+          "character": "collector"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "gain_xp",
+          "amount": 15
+        },
+        {
+          "type": "say",
+          "text": "你写下一个数字，又划掉，写了『不卖』。",
+          "texts": {
+            "en": "You write down a number, cross it out, and write \"Not for sale.\""
+          }
+        }
+      ]
+    },
+    {
       "label": "离开",
       "labels": {
         "en": "Leave"

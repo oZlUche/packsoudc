@@ -1,0 +1,35 @@
+{
+  "id": "event_mend_light",
+  "title": "灭了的灯塔",
+  "titles": {
+    "en": "The Dark Lighthouse"
+  },
+  "text": "灯塔不高，梯子上每一级都磨出了脚印的形状。",
+  "texts": {
+    "en": "It is not a tall lighthouse. Every rung of the ladder is worn to the shape of a foot."
+  },
+  "options": [
+    {
+      "label": "{mend_deal}",
+      "labels": {
+        "en": "{mend_deal}"
+      },
+      "outcomes": [
+        {
+          "type": "mend_place"
+        }
+      ]
+    },
+    {
+      "label": "先不修，离开",
+      "labels": {
+        "en": "Leave it for now"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}

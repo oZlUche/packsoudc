@@ -91,7 +91,7 @@ static func attack_cost(def: ItemDef) -> float:
 ## 这件的词条让每次攻击多耗几点耐力（少耗为负）；没有 = 0
 static func cost_shift(board: GridInventory, inst: ItemInstance, fighters: Array[int]) -> float:
 	var out := 0.0
-	for raw in ItemAffixes.of(inst).get("rolls", []):
+	for raw in MovedAffix.live(inst, board).get("rolls", []):
 		var id := StringName(String((raw as Dictionary).get("id", "")))
 		if id == LADEN:
 			out += price_of(LADEN, inst.def)
@@ -102,7 +102,7 @@ static func cost_shift(board: GridInventory, inst: ItemInstance, fighters: Array
 
 ## 这件带不带改攻击耗耐的词条（提示要照编译后的规则写消耗）
 static func moves_cost(inst: ItemInstance) -> bool:
-	return (ItemAffixes.of(inst).get("rolls", []) as Array).any(func(r: Variant) -> bool:
+	return (MovedAffix.live(inst).get("rolls", []) as Array).any(func(r: Variant) -> bool:
 		return [COUNTER, LADEN].has(StringName(String((r as Dictionary).get("id", "")))))
 
 
@@ -126,7 +126,7 @@ static func shift_cost(rules: Array[AbilityRule], shift: float) -> Array[Ability
 #region 重量
 ## 【笨重】让这件重几
 static func weight_add(inst: ItemInstance) -> int:
-	for raw in ItemAffixes.of(inst).get("rolls", []):
+	for raw in MovedAffix.live(inst).get("rolls", []):
 		if String((raw as Dictionary).get("id", "")) == String(BULKY):
 			return price_of(BULKY, inst.def)
 	return 0

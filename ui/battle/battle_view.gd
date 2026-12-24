@@ -816,6 +816,9 @@ func _apply(e: BattleEvent) -> void:
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
 				return
+			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
+				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
+				return
 			if e.get_name(&"effect") in [RuleBreakers.CLASP, RuleBreakers.TURNED, RuleBreakers.FLAME]:     # UNIQUE-02
 				if e.payload.has("ready_at") and e.payload.has("uid") and e.side >= 0 and e.side < _overlays.size():
 					_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
@@ -857,6 +860,8 @@ func _apply(e: BattleEvent) -> void:
 						_overlays[e.side].flash(e.get_int(&"target"), StatMath.to_float(e.time), StatMath.to_float(BranchSnare.HOLD))
 				return
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
+				if e.payload.has("water") and e.side >= 0 and e.side < _overlays.size():
+					_overlays[e.side].water = e.get_int(&"water")     # MAP07-D
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
 						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))

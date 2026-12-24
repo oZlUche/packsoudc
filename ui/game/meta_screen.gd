@@ -2238,6 +2238,12 @@ func _build_codex(root: Control) -> Control:
 		house.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		house.text = RootHouseBox.journal()
 		view.get_child(0).add_child(house)
+	if flow.meta.rolling_hold_learned:
+		var hold := Label.new()
+		hold.name = "RollingHoldKnowledge"
+		hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hold.text = RollingHoldBox.journal()
+		view.get_child(0).add_child(hold)
 	_journal_page = view
 	page_.add_child(view)
 	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志

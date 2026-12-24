@@ -6,7 +6,6 @@ const Setup := preload("res://tests/ui/test_setup_180.gd")
 const S := preload("res://tests/run/flow_support.gd")
 const Guard := preload("res://tests/ui/test_q115_guardian_rack.gd")
 const Take := preload("res://tests/ui/test_roles_80.gd")
-const RoleRules := preload("res://core/run/role_rules.gd")
 
 ## 角色 → 栏里应有的按钮（中文）
 const WANT := {
@@ -202,7 +201,7 @@ static func _execute(t: TestCase, game: Variant, id: StringName) -> void:
 	var m: Variant = game.base()
 	var r: RunState = game.flow.run
 	if id == &"astrologer":
-		var left := RoleRules.stars(r)
+		var left := AstrologerChart.stars(r)
 		for b in m._confirm.find_children("*", "Button", true, false):
 			if (b as Button).text.begins_with("地点 ") and not (b as Button).disabled:
 				(b as Button).pressed.emit()
@@ -212,7 +211,7 @@ static func _execute(t: TestCase, game: Variant, id: StringName) -> void:
 				if not (b as Button).text.begins_with("取消") and not (b as Button).disabled:
 					(b as Button).pressed.emit()
 					break
-		t.eq(RoleRules.stars(r), left - 1, "改星扣一次")
+		t.eq(AstrologerChart.stars(r), left - 1, "改星扣一次")
 	elif id == &"scavenger":
 		var n := r.board.items().size()
 		for b in m._confirm.find_children("*", "Button", true, false):

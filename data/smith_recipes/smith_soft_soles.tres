@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_e7njb"]
+
+[resource]
+script = ExtResource("1_e7njb")
+id = &"smith_soft_soles"
+output = &"soft_soles"
+inputs = {
+"fine_fur": 1,
+"silk_bolt": 1
+}
+funds = 170
+group = "trinket"

@@ -1,0 +1,19 @@
+{
+  "id": "event_mended_light",
+  "title": "灯塔",
+  "titles": {
+    "en": "The Lighthouse"
+  },
+  "text": "灯亮了。对岸过了很久，也亮了一盏。",
+  "texts": {
+    "en": "The lamp is lit. A long while later, one lights on the far shore too."
+  },
+  "options": [
+    {
+      "label": "继续赶路",
+      "labels": {
+        "en": "Move on"
+      }
+    }
+  ]
+}

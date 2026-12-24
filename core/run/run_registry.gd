@@ -95,6 +95,7 @@ const EVENT_CONDITIONS := {
 	&"owned_nowhere": "res://core/run/events/conditions/owned_nowhere.gd",     # 282
 	&"skill_ready": "res://core/run/events/conditions/skill_ready.gd",     # 136
 	&"time_left": "res://core/run/events/conditions/time_left.gd",     # MAP06-F
+	&"character_is": "res://core/run/events/conditions/character_is.gd",     # EVENT-ROLE-01
 	&"vitality_not_full": "res://core/run/events/conditions/vitality_not_full.gd",     # 事件方案 2026-11-11
 	&"recipe_ready": "res://core/run/events/conditions/recipe_ready.gd",     # 309：v5.85 体验 E01
 	&"ammo_to_refill": "res://core/run/events/conditions/ammo_to_refill.gd",     # 453
@@ -107,6 +108,7 @@ const EVENT_OUTCOMES := {
 	&"restore_vitality": "res://core/run/events/outcomes/restore_vitality.gd",
 	&"spend_vitality": "res://core/run/events/outcomes/spend_vitality.gd",
 	&"change_money": "res://core/run/events/outcomes/change_money.gd",
+	&"win_money": "res://core/run/events/outcomes/win_money.gd",     # EVENT-ROLE-01
 	&"grant_map_buff": "res://core/run/events/outcomes/grant_map_buff.gd",
 	&"remove_map_buff": "res://core/run/events/outcomes/remove_map_buff.gd",
 	&"start_battle": "res://core/run/events/outcomes/start_battle.gd",
@@ -141,6 +143,8 @@ const EVENT_OUTCOMES := {
 	&"give_pool_item": "res://core/run/events/outcomes/give_pool_item.gd",     # 事件方案 2026-11-11 §8.4
 	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
 	&"change_reputation": "res://core/run/events/outcomes/change_reputation.gd",     # EVENT-MORE-02
+	&"take_side": "res://core/run/events/outcomes/take_side.gd",     # DISPUTE-01
+	&"mend_place": "res://core/run/events/outcomes/mend_place.gd",     # TRACE-01
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击

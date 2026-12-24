@@ -1,0 +1,10 @@
+{
+  "id": "card_gambler_eye",
+  "display_name": "看牌的眼睛",
+  "display_names": {
+    "en": "Card Reader's Eye"
+  },
+  "tags": [
+    "card_gambler_eye"
+  ]
+}

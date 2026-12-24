@@ -8,7 +8,6 @@ class_name CountdownModule
 extends RunModule
 
 const ID := &"countdown"
-const RoleRules := preload("res://core/run/role_rules.gd")
 
 ## 只发一次的提醒（撤离点关了）：地图屏听
 signal notice(text: String)
@@ -43,7 +42,7 @@ func install(run: RunState) -> void:
 	run.hooks.register(&"extract_closed", extract_closed)     # 反馈 11-21：撤离点事件的「撤离」看它灰掉
 
 
-## 占星师普通专属「赴约」：实时等级由 RoleRules.rank(run, "appointment") 读，不缓存。
+## 头几个指定的点走到不花倒计时：几个由出征角色说（[method RoleRun.appointments]），每次现问
 func _setup_appointment() -> void:
 	var travel := _run.travel if _run != null else null
 	if travel == null:
@@ -62,11 +61,11 @@ func road_quote(intent: MoveIntent, fresh: bool, start: int, end: int, preview: 
 	return role.step_quote(_run, self, intent, fresh, start, end, role.step_state(_run) if preview == null else preview)
 
 
-## 当前赴约层数（0..3）。仅占星师、有倒计时且未暂停时可用。
+## 现在有几个名额。没有倒计时或者暂停了 = 0
 func appointment_rank() -> int:
-	if paused or _run == null or _run.character_id != &"astrologer" or not has_countdown():
+	if paused or _run == null or not has_countdown():
 		return 0
-	return maxi(0, int(RoleRules.rank(_run, &"appointment")))
+	return maxi(0, RoleRun.of(_run).appointments(_run))
 
 
 #region 这一局的数
@@ -77,7 +76,7 @@ func pause_changed() -> void:
 
 ## 这一局的倒计时总数（行动点）；0 = 没有
 func limit() -> int:
-	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather) if _run != null else 0
+	return limit_for(_run.chapter, _run.scale_id(), carry_value, _run.weather, MendedPlaces.clock_extra(_run)) if _run != null else 0
 
 
 func has_countdown() -> bool:
@@ -122,7 +121,7 @@ func spent_delta(from_total: int, to_total: int) -> int:
 func net_spent_at(total: int) -> int:
 	var refund := 0
 	if _run != null and _run.travel != null:
-		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run) + GardenerCards.refund(_run)     # HIDDEN-02：夹层里拨回来的；GARDENER-03【饭后赶路】
+		refund = _run.travel.appointment_refund_countdown + StillLoft.refund(_run)     # HIDDEN-02：夹层里拨回来的
 		refund += RoleRun.of(_run).steps_refunded(_run)
 	return maxi(0, spent_at(total) - refund)
 
@@ -215,12 +214,12 @@ static func penalty_for(p_chapter: ChapterDef, sid: StringName, value: int) -> i
 	return over_for(p_chapter, sid, value) / p_chapter.carry_over_cost
 
 
-## 094：算上超带的倒计时；有倒计时的至少留 1
-static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: StringName = &"") -> int:
+## 094：算上超带的倒计时；有倒计时的至少留 1。TRACE-01：[param extra] = 报时钟修好以后多的几点
+static func limit_for(p_chapter: ChapterDef, sid: StringName, value: int, sky: StringName = &"", extra: int = 0) -> int:
 	var base := Weather.stretch(base_limit_for(p_chapter, sid), sky)     # WEATHER-02：钟走慢了
 	if base <= 0:
 		return 0
-	return maxi(1, base - penalty_for(p_chapter, sid, value))
+	return maxi(1, base + extra - penalty_for(p_chapter, sid, value))
 #endregion
 
 
@@ -256,7 +255,7 @@ func evaluate_status() -> void:
 	var closing := closing_extract_id()
 	if closing >= 0 and rest == PaidExtracts.closes_at(_run.map.get_node(closing)):
 		notice.emit(UiText.t("hud.notice_extract_closed"))     # 186：玩家用语（不写点号）
-	if rest <= 0 and not _spare_step():
+	if rest <= 0 and not SideAreaModule.returns_home(_run) and not _spare_step():     # AREA-01：小型区域走完是回营地
 		_run.fail(&"time_out")
 
 

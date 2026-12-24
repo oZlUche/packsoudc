@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_ymslr"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_qdyrs"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/mend_place.gd" id="3_kn37f"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_y2ufc"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/revisit_later.gd" id="5_wvo8j"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="6_px7mf"]
+
+[sub_resource type="Resource" id="Resource_rwip8"]
+script = ExtResource("3_kn37f")
+
+[sub_resource type="Resource" id="Resource_rnok1"]
+script = ExtResource("1_ymslr")
+label = "{mend_deal}"
+labels = {
+"en": "{mend_deal}"
+}
+outcomes = Array[ExtResource("2_qdyrs")]([SubResource("Resource_rwip8")])
+
+[sub_resource type="Resource" id="Resource_g7h6w"]
+script = ExtResource("5_wvo8j")
+
+[sub_resource type="Resource" id="Resource_lx3tl"]
+script = ExtResource("1_ymslr")
+label = "先不修，离开"
+labels = {
+"en": "Leave it for now"
+}
+outcomes = Array[ExtResource("2_qdyrs")]([SubResource("Resource_g7h6w")])
+
+[resource]
+script = ExtResource("6_px7mf")
+id = &"event_mend_clock"
+title = "停了的报时钟"
+titles = {
+"en": "The Stopped Clock"
+}
+text = "钟停在四点十分。下面的长椅上放着一把伞，像是等过人。"
+texts = {
+"en": "The clock has stopped at ten past four. An umbrella lies on the bench below, as if someone had been waiting."
+}
+options = Array[ExtResource("1_ymslr")]([SubResource("Resource_rnok1"), SubResource("Resource_lx3tl")])

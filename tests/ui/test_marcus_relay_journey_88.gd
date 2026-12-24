@@ -56,7 +56,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	lv.picks_done = lv.rules().level_cap - 1
 	t.check(lv.card_text(RELAY).contains("普通选牌已用完"), "末次普通选择后预告无法取得次生牌")
 	lv.picks_done = picks_before
-	t.check(not r.compile_player().marcus_team.has("relay"), "未取得时不开接力")
+	t.check(not MarcusBattle.of(r.compile_player()).team.has("relay"), "未取得时不开接力")
 	Pick._take(t, game, lv, FORMATION)
 	Pick._take(t, game, lv, RELAY)
 	t.check(not lv.eligible(FORMATION) and not lv.eligible(RELAY), "质变取得后退出候选")
@@ -89,14 +89,14 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	t.eq(lv.count_of(RELAY), 1, "续玩持有接力")
 	t.eq(lv.count_of(ROTATION), 5, "续玩持有轮番上阵")
 	var spec := f.run.compile_player()
-	t.eq(spec.marcus_team.get("rotation_relay", 0), 5, "出战编译轮番上阵档位")
-	t.check(spec.marcus_team.get("formation", false) and spec.marcus_team.get("relay", false), "出战编译同时启用两张")
+	t.eq(MarcusBattle.of(spec).team.get("rotation_relay", 0), 5, "出战编译轮番上阵档位")
+	t.check(MarcusBattle.of(spec).team.get("formation", false) and MarcusBattle.of(spec).team.get("relay", false), "出战编译同时启用两张")
 	var foe := CombatantSpec.new()
 	foe.max_hp = StatMath.from_float(1000.0)
 	foe.baseline = StatSet.new()
 	var result := BattleSim.run(spec, foe, RandomNumberGenerator.new(), 0.76)
 	var control := f.run.compile_player()
-	control.marcus_team.erase("rotation_relay")
+	MarcusBattle.of(control).team.erase("rotation_relay")
 	var without_rotation := BattleSim.run(control, foe, RandomNumberGenerator.new(), 0.76)
 	var first_volley := _fired_by_kind(without_rotation, &"auto")
 	var advanced := _fired_by_kind(result, &"auto")
@@ -110,8 +110,8 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	)
 	t.eq(advances.size(), 2, "回放只记录实际推进的两件武器")
 	lv.paused = true
-	t.check(not f.run.compile_player().marcus_team.get("relay", false), "暂停停用接力")
-	t.eq(f.run.compile_player().marcus_team.get("rotation_relay", 0), 0, "暂停停用轮番上阵")
+	t.check(not MarcusBattle.of(f.run.compile_player()).team.get("relay", false), "暂停停用接力")
+	t.eq(MarcusBattle.of(f.run.compile_player()).team.get("rotation_relay", 0), 0, "暂停停用轮番上阵")
 	lv.paused = false
 	Roles._extract(t, game, f)
 

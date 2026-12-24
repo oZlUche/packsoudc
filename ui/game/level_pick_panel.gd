@@ -275,10 +275,10 @@ func rebuild() -> void:
 				_cards.add_child(_advance_card(i, ids))
 			else:
 				_cards.add_child(_card(i, ids[i]))
-	if _page == 0 and not removing and level.can_evolve():
+	if _page == 0 and not removing and MechanistCase.can_evolve(level):
 		var button := Button.new()
 		button.name = "Evolve"
-		var stage := level.evolution_stage()
+		var stage := MechanistCase.stage(level.run_state())
 		var caption: String = ["蓝 → 紫 · 活扣", "紫 → 金 · 伸缩架", "金 → 红 · 双轨", "红 · 续改"][mini(stage, 3)]
 		button.text = "机关匣进化\n%s\n待选 %d" % [caption, floori(float(level.current_pick().level) / 5.0) - stage]
 		button.pressed.connect(_evolve_menu)
@@ -694,10 +694,8 @@ func _icon_of(cid: StringName) -> Texture2D:
 
 ## 388：一张牌的图标（神恩区、顶端栏小图标也用）—— 自己的图 / 属性轴的图；神的牌都没有就用这位神的徽记（`faith/<神>`）
 static func role_icon(role: String) -> Texture2D:
-	if role == "gambler":
-		return UiTheme.art_cached("cost_money")     # 赌徒的牌还没有自己的图：先用钱币
-	var icon := String({"brutus": "card_vitality", "marcus": "card_vitality", "astrologer": "card_element_echo", "mechanist": "card_weapon_haste", "scavenger": "card_next_search", "collector": "card_next_search", "tamer": "card_weapon_haste", "gambler": "card_next_search", "merchant": "card_next_search", "gardener": "card_next_search"}.get(role, ""))
-	return UiTheme.art_cached("level/" + icon) if icon != "" else null
+	var art := RoleRun.by_id(StringName(role)).card_art()
+	return UiTheme.art_cached(art) if art != "" else null
 
 
 static func card_icon(p_level: LevelModule, cid: StringName) -> Texture2D:
@@ -735,7 +733,7 @@ func _select_page(i: int) -> void:
 
 
 func _evolve_menu() -> void:
-	if not level.can_evolve():
+	if not MechanistCase.can_evolve(level):
 		rebuild()
 		return
 	for child in _cards.get_children():
@@ -743,17 +741,17 @@ func _evolve_menu() -> void:
 		child.queue_free()
 	_keys.hide()
 	_pages.hide()
-	if level.evolution_stage() > 0:
+	if MechanistCase.stage(level.run_state()) > 0:
 		_upgrade_menu()
 		return
 	_title.text = "活扣 · 原匣升紫，可扩展一个区域"
 	_note.text = "扩展与升品共用本次选择，取消不会消耗"
 	for idx in 2:
-		var cid: StringName = LevelModule.EXPANSIONS[idx]
+		var cid: StringName = MechanistCase.EXPANSIONS[idx]
 		var button := Button.new()
 		button.text = "主动区" if idx == 0 else "从动区"
 		button.name = "Active" if idx == 0 else "Driven"
-		button.disabled = level.expansion_plan(cid, false).is_empty() and level.expansion_plan(cid, true).is_empty()
+		button.disabled = MechanistCase.expansion_plan(level.run_state(), cid, false).is_empty() and MechanistCase.expansion_plan(level.run_state(), cid, true).is_empty()
 		button.pressed.connect(_expand_options.bind(-1, cid))
 		_cards.add_child(button)
 	var only := Button.new()
@@ -768,7 +766,7 @@ func _evolve_menu() -> void:
 
 
 func _finish_evolve(choice: int) -> void:
-	if not level.evolve(choice):
+	if not MechanistCase.evolve(level, choice):
 		rebuild()
 		return
 	_keys.show()
@@ -790,7 +788,7 @@ func _expand_options(i: int, cid: StringName) -> void:
 		button.name = "Vertical" if tall else "Horizontal"
 		button.text = "纵向增加一行" if tall else "横向增加一列"
 		column.add_child(button)
-		var plan := level.expansion_plan(cid, tall)
+		var plan := MechanistCase.expansion_plan(level.run_state(), cid, tall)
 		button.disabled = plan.is_empty()
 		if button.disabled:
 			column.add_child(UiTheme.make_label("空间不足或有固定物", 16))
@@ -841,7 +839,7 @@ func _pick_way(i: int, direction: int) -> void:
 func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictionary) -> void:
 	var run := level.run_state()
 	var board := run.board
-	var box := LevelModule.GearRole.bag(run, &"gear_case").layout_copy()
+	var box := MechanistCase.Roles.bag(run, &"gear_case").layout_copy()
 	box.container_id = 0
 	var geometry := preload("res://core/inventory/bag_geometry.gd")
 	var old := geometry.dims(box)
@@ -850,7 +848,7 @@ func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictiona
 		for x in range(old.x, old.x + old.z):
 			if board.cell_uid(box.origin + box.def.shape.transform_point(Vector2i(x, y), box.rotation)) != GridInventory.EMPTY_UID:
 				filled += 1
-	var dims: Vector4i = plan.get("dims", geometry.expanded(box, cid == LevelModule.EXPANSIONS[1], tall))
+	var dims: Vector4i = plan.get("dims", geometry.expanded(box, cid == MechanistCase.EXPANSIONS[1], tall))
 	geometry.apply(box, dims)
 	column.add_child(UiTheme.make_label("从动 %d×%d  主动 %d×%d" % [dims.x,dims.y,dims.z,dims.w], 15))
 	column.add_child(UiTheme.make_label("填充间隔倍率 %.2f → %.2f" % [0.6 + 0.8 * filled / (old.z * old.w), 0.6 + 0.8 * filled / (dims.z * dims.w)], 15))
@@ -878,12 +876,12 @@ func _preview(column: VBoxContainer, cid: StringName, tall: bool, plan: Dictiona
 
 func _confirm_expand(i: int, cid: StringName, tall: bool, plan: Dictionary) -> void:
 	if i == -1:
-		if level.expansion_plan(cid, tall) != plan:
+		if MechanistCase.expansion_plan(level.run_state(), cid, tall) != plan:
 			rebuild()
 			return
-		_finish_evolve(2 * LevelModule.EXPANSIONS.find(cid) + int(tall))
+		_finish_evolve(2 * MechanistCase.EXPANSIONS.find(cid) + int(tall))
 		return
-	if i >= level.offer().size() or level.offer()[i] != cid or level.expansion_plan(cid, tall) != plan:
+	if i >= level.offer().size() or level.offer()[i] != cid or MechanistCase.expansion_plan(level.run_state(), cid, tall) != plan:
 		rebuild()
 		return
 	level.pick(i, int(tall))
@@ -916,7 +914,7 @@ func choose(i: int) -> void:
 				NoticeLayer.post(self, why)
 		else:
 			level.remove(i)
-	elif i >= 0 and i < level.offer().size() and level.offer()[i] in LevelModule.EXPANSIONS:
+	elif i >= 0 and i < level.offer().size() and level.offer()[i] in MechanistCase.EXPANSIONS:
 		_expand_options(i, level.offer()[i])
 		return
 	elif i >= 0 and i < level.offer().size() and level.offer()[i] == GardenModule.RESOW_CARD and GardenModule.of(level.run_state()).resow == "":
@@ -1049,7 +1047,7 @@ func offered() -> Array[StringName]:
 
 
 func _upgrade_menu() -> void:
-	var stage := level.evolution_stage()
+	var stage := MechanistCase.stage(level.run_state())
 	_title.text = ["伸缩架 · 升金", "双轨 · 升红", "续改 · 扩容或改造"][mini(stage, 3) - 1]
 	_note.text = "选择方案预览，确认后占用一次普通选牌"
 	var choices := VBoxContainer.new()
@@ -1061,7 +1059,7 @@ func _upgrade_menu() -> void:
 		"主动横 + 从动横","主动纵 + 从动横","主动横 + 从动纵","主动纵 + 从动纵",
 		"节能 · 从动耐力 ×90%", "减损 · 传动损失 ×80%"]
 	for choice in range(-1, 14):
-		var plan := level.evolution_plan(choice)
+		var plan := MechanistCase.evolution_plan(level, choice)
 		if plan.is_empty():
 			continue
 		var button := Button.new()
@@ -1079,7 +1077,7 @@ func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, capt
 	for child in column.get_children():
 		column.remove_child(child)
 		child.queue_free()
-	if choice == 13 and LevelModule.GearRole.rank(level.run_state(), "train") == 0:
+	if choice == 13 and MechanistCase.Roles.rank(level.run_state(), "train") == 0:
 		column.add_child(UiTheme.make_label("传动未激活，减损暂不生效", 16))
 	if choice >= 0 and choice < 12:
 		_preview(column, &"", false, plan)
@@ -1087,7 +1085,7 @@ func _upgrade_preview(column: VBoxContainer, choice: int, plan: Dictionary, capt
 	confirm.name = "ConfirmUpgrade"
 	confirm.text = "确认 · " + caption
 	confirm.pressed.connect(func():
-		if level.evolution_plan(choice) == plan:
+		if MechanistCase.evolution_plan(level, choice) == plan:
 			_finish_evolve(choice)
 		else:
 			rebuild())

@@ -47,8 +47,15 @@ static var kit_probe: Callable = Callable()
 static var hundred_probe: Callable = Callable()
 ## 408（作者 12-12）：拿了蛮神【啖肉吮血】时一件【血肉】的三样 —— `{"eat": 吃了给什么 [[名称, 数值]…], "sell": 带回基地卖多少}`；吃不了 / 没接 = 空
 static var flesh_probe: Callable = Callable()
+## GLOVE-01：穿着的靴子这一图还剩几次（`func(inst) -> String`）。没有局 = 不写
+static var boots_probe: Callable = Callable()
 ## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
 static var new_place_probe: Callable = Callable()
+## STAR-ELEM-01：这一局的棋盘（`func() -> GridInventory`）—— 带着星轨仪时，悬停哪里的道具都写它在星轨上算哪一种
+static var star_probe: Callable = Callable()
+const StarItems := preload("res://core/inventory/star_items.gd")
+## 星轨四种元素的行首图标：和晶石的火、冰、雷用同一张，地用石头
+const STAR_ICONS := {"A": "stone", "B": "ice", "C": "fire", "D": "lightning"}
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -240,6 +247,16 @@ static func bag_effect_line(def: ItemDef) -> String:
 	return UiText.t("tip.bag_target") % [UiText.t("tip.and_sep").join(_names(def.bag_target_tags)), what]
 
 
+## STAR-ELEM-01：这件在星轨上算哪一种（图标 + 一个词）；没带能读星轨的盘、或者不算 = 空
+static func star_line(inst: ItemInstance, board: GridInventory) -> String:
+	if not StarItems.carried(board) and not (star_probe.is_valid() and StarItems.carried(star_probe.call() as GridInventory)):
+		return ""
+	var letter := StarItems.letter_of(inst.def, inst.rotation)
+	if letter == "":
+		return ""
+	return "[img=%d]%s[/img] %s" % [TAG_ICON_SIZE, TagRegistry.icon_path(StringName(String(STAR_ICONS[letter]))), UiText.t("tip.star") % UiText.t("kit.star_" + letter)]
+
+
 ## 410：倍率写成「+25」这两段（符号、百分数）
 static func _pct_parts(mult: float) -> Array:
 	return ["+" if mult > 1.0 else "", roundi((mult - 1.0) * 100.0)]
@@ -298,6 +315,11 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	lines.append_array(escape_lines(inst, board).map(EffectRows.mark))     # ESCAPE-BAG-01
 	lines.append_array(flesh_lines(inst))
 	lines.append_array(RuleBreakers.tip_lines(inst, board))     # UNIQUE-01
+	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(Boots.tip_lines(inst, board))
+	var boot_line: String = boots_probe.call(inst) if boots_probe.is_valid() and Boots.is_boots(def) else ""
+	if boot_line != "":
+		lines.append(boot_line)
 	lines.append_array(GardenerCards.tip_lines(inst, board))     # GARDENER-03
 	if FieldBags.kind_of(inst.def) != "":
 		lines.append(EffectRows.mark(FieldBags.rule_line(inst.def)))     # BAG-FIELD-01
@@ -381,8 +403,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
-			if rule == null:
-				continue
+			if rule == null or (Makeshift.is_product(inst) and not weapon):
+				continue     # SCAV-MAKE-01：拼出来的盾、甲、配件按三个位置写（[method Makeshift.tip_lines]），不再写一遍规则
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
 				var crystals: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
 				if compiled != null:
@@ -497,6 +519,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			lines.append("[color=@%s]%s[/color]" % ["grant" if Cargo.tier_of(def.id, Cargo.hurt_of(inst)) == 0 else "dim", shape])
 	if LivingBand.held(inst):     # MAP06-E 活根环
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
+	for made in Makeshift.tip_lines(inst):     # SCAV-MAKE-01：三件投料各给了什么
+		lines.append("[color=@grant]%s[/color]" % made)
+	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
@@ -515,7 +541,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var adj := GrowthProfile.adjacency_of(inst)     # 256：军功牌的增益跟着阶走
 	if adj != null and not wild:
 		var g := AdjacencyText.grant(adj)
-		if g != "" and honor.is_empty():
+		if g != "" and honor.is_empty() and not Makeshift.is_product(inst):
 			lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("grant"), g]))
 		var rv := AdjacencyText.receive(adj)
 		if rv != "":
@@ -527,6 +553,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			else:
 				lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("load"), line]))
 				lines.append(load_status_line(inst, board, spec))
+	if not wild:     # STAR-ELEM-01
+		var star := star_line(inst, board)
+		if star != "":
+			lines.append(star)
 	if not wild:     # GEAR-01：摆法条件 —— 在棋盘上、现在没满足的灰着
 		for pb in def.placement_bonuses:
 			if pb != null:
@@ -686,7 +716,7 @@ static func fight_stats(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 			# 装了：每颗那一下写在装载行（照旧），轮法写一句；小节里写耐力和每秒伤害
 			var total := 0.0
 			for e in loaded:
-				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult) + StatMath.to_float(int(e.get("true", 0)))
+				total += _powered(float(b[0]), stats, StatMath.to_float(int(e.get("damage", 0))), mult * StatMath.to_float(ArrowTrick.rate_of(e))) * ArrowTrick.hits_of(e) + StatMath.to_float(int(e.get("true", 0)))
 			var round_s := p.y if shoots_ammo(rule) or loaded.size() == 1 else p.x * float(loaded.size() - 1) + p.y
 			var shots := 1.0 if shoots_ammo(rule) else float(loaded.size())
 			out["dps"] = (total / float(loaded.size()) * shots) / maxf(0.01, round_s)
@@ -1382,9 +1412,11 @@ static func cycle_shots(rule: AbilityRule, stats: StatSet, loaded: Array[Diction
 	var base := float(b[0])
 	var out: Array[String] = []
 	for e in loaded:
-		var dmg := _powered(base, stats, StatMath.to_float(int(e.get("damage", 0))), mult)     # 273：整下乘威力系数
+		var dmg := _powered(base, stats, StatMath.to_float(int(e.get("damage", 0))), mult * StatMath.to_float(ArrowTrick.rate_of(e)))     # 273：整下乘威力系数
 		var pure := int(e.get("true", 0))     # 279：箭的真实伤害另算一下，句子写总数和其中几点
 		var shot := UiText.t("tip.shot") % [_num(dmg + StatMath.to_float(pure)), _damage_words(StringName(e.get("type", b[1])))]
+		if ArrowTrick.hits_of(e) > 1:
+			shot = UiText.t("tip.shot_split") % [shot, ArrowTrick.hits_of(e)]     # ARROW-01
 		if pure > 0:
 			shot += UiText.t("tip.sep") + UiText.t("fx.deal_true") % _num(StatMath.to_float(pure))
 		var give := _loaded_apply(e)

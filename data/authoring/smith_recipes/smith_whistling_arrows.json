@@ -1,0 +1,10 @@
+{
+  "id": "smith_whistling_arrows",
+  "output": "whistling_arrows",
+  "inputs": {
+    "straight_ash_branch": 1,
+    "copper_ore": 1
+  },
+  "funds": 20,
+  "group": "bow"
+}
