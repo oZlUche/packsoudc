@@ -453,6 +453,7 @@ func _sync_station() -> void:
 			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
 			if house_tag != "":
 				tags[int(_run.root_house.node)] = house_tag
+		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
 		_joint_tags(tags)
 		var fields := {}
 		for id in GardenerField.planted(_run):     # GARDENER-02：园丁的田
@@ -2781,6 +2782,8 @@ func node_tip_text(id: int) -> String:
 		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
 	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
+	if library == "":
+		library = SpotScreen.label(_run, id, true)     # SEARCH-01
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报

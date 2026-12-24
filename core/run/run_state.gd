@@ -592,6 +592,7 @@ func pick_spawn(id: int) -> bool:
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
+		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -918,12 +919,12 @@ func _abandon_sessions() -> void:
 ## 作者 2026-10-16（关搜索屏时左边的道具直接掉到地上；离开点不该再弹提醒）：搜索收获箱 [param haul] 里亮过的倒到这个点的地上
 ## （包最后放，同 [method _drop_pending_loot]）；没亮过的留在箱里 —— 还开着的会话下次再搜接着揭示，会话收了就算没搜到。
 ## 没接 [member loot_seen] = 都算亮过。返回倒了几件
-func drop_seen_haul(haul: GridInventory) -> int:
+func drop_seen_haul(haul: GridInventory, all_seen := false) -> int:
 	if haul == null or storage == null:
 		return 0
 	var n := 0
 	for inst in _bags_last(haul):
-		if loot_seen.is_valid() and not bool(loot_seen.call(inst.uid)):
+		if not all_seen and loot_seen.is_valid() and not bool(loot_seen.call(inst.uid)):
 			continue
 		haul.remove(inst.uid)
 		storage.admit(inst)
@@ -1898,6 +1899,16 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 	_stamp_new(session.last_new, "search", node.id if node != null else -1, session.searches_done - 1)
 
 
+## SEARCH-01：兽窝打赢了，剩下的几件和搜出来的一样记来源、生成词条，落到脚下
+func _spot_spoils(node: MapNode, ids: Array[StringName]) -> void:
+	var box := LootPacker.add(GridInventory.new(Vector2i(6, 4), 0, false), ids, items)["board"] as GridInventory
+	for inst in box.items():
+		record_source(inst, "search")
+		note_found(inst)
+	_stamp_new(box.items(), "search", node.id, PuzzleSpot.WAKE.size())
+	drop_seen_haul(box, true)
+
+
 ## P04：给这次提交的新实物各生成一次词条（只在构筑小样的新局里）。序号按摆放位置和定义排，不看编号
 func _stamp_new(fresh: Array, source: String, node_id: int, commit: int) -> void:
 	if not build_sample or items == null or not item_on(Mod08ItemKeys.AFFIX_NEW):
@@ -2371,7 +2382,8 @@ func _wire_events() -> void:
 			loot_pending.emit(corpse)
 		else:
 			_offer_loot(corpse, not corpse.has_meta(P07TheftSettlement.STAMPED)))     # P07-L1-17：锁定的原批次早已编号、上过词条
-	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
+	events.spot_cleared.connect(_spot_spoils)     # SEARCH-01
+	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, why: StringName): drop_seen_haul(haul, why == PuzzleSpot.REASON))     # 作者 2026-10-16：不再弹战利品屏
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): StoryLedger.note_battle(self, r))     # ITEM-STORY-01
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): PrivateShop.after_battle(self))     # COLLECTOR-03 护卫只管一战
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):

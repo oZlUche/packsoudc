@@ -149,6 +149,7 @@ map_drops = {
 }
 rules = Array[String](["一条冻住的大河，两岸都能走，中间只有几处冰桥能过河。首领在最上头，两岸都到得了。", "左边林岸木料多、野兽多；右边冰岸宝箱和搜索点多，没有木料。", "入口上一层有免费撤离点，过半关闭；中间层的冰岸有付费渡船，一直开着。"])
 departure_event = &"briefing_legion"
+spot_share = 0.2
 chill_rule = SubResource("Resource_1ffcf")
 step_limit = 34
 map_skin = &"frozen_ford"
