@@ -264,6 +264,7 @@ static func run_extra(t: TestCase) -> void:
 	Market.restock(f.meta, f.market(), f.items)
 	t.eq([f.meta.market_stock.size() - 1, f.meta.market_stock[-1]["id"]], [at, id], "锁着的留下，不会越来越多")
 	var again := MetaState.from_dict(f.meta.to_dict(), f.items)
+	again.facility_levels[&"market"] = 3
 	Market.restock(again, f.market(), f.items)
 	t.eq([again.market_stock.size() - 1, again.market_stock[-1]["id"]], [at, id], "读档再换货，锁着的还在")
 	f.meta.funds = 100000
