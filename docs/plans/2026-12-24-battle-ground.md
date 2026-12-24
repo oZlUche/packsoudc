@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [TERRAIN-01](../collaboration/推进/发布/2026-12-24-内容第三十二批.md#terrain-01) | 六种战场地形 | claude-3 | `collab/terrain-01-r1` | 已指定，待开工 |
+> | [TERRAIN-01](../collaboration/推进/发布/2026-12-24-内容第三十二批.md#terrain-01) | 六种战场地形 | claude-3 | `claude/project-thread-3zv1xb` | 已交 #3312 |
 >
 > 全稿都已接手。
 
