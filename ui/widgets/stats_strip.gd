@@ -161,7 +161,8 @@ func refresh(spec: CombatantSpec, run: RunState) -> void:
 	var e := StaminaEstimate.of(spec)
 	var rating := String(e["rating"])
 	var soft := _sub_color()
-	_blocks[STAMINA] = {"main": UiText.t(RATING_KEYS[rating]) if RATING_KEYS.has(rating) else rating, "sub": UiText.t("strip.stamina_sub") % [e["cost"], e["regen"]],
+	var rated := UiText.t(RATING_KEYS[rating]) if RATING_KEYS.has(rating) else rating
+	_blocks[STAMINA] = {"main": net_text(float(e["regen"]) - float(e["cost"])) if _inlay == "narrow" else rated, "sub": UiText.t("strip.stamina_sub") % [e["cost"], e["regen"]],
 		"main_color": _rating_ink(rating), "sub_color": soft, "sub_bold": false,
 		"tip": StaminaEstimate.describe(spec, CombatantSpec.item_names(spec, run.items) if run != null else {})}     # 289：两段来源用棋盘上的名字
 	var dps := spec.rough_dps()
@@ -187,6 +188,14 @@ func refresh(spec: CombatantSpec, run: RunState) -> void:
 	_relayout()
 	for kind in ALL:
 		(_tags[kind] as Control).queue_redraw()
+
+
+## SMALL-READ-01：战前的耗气签只写每秒净变化 ——「+3」「−2.5」，不多不少写「0」
+static func net_text(net: float) -> String:
+	var n := snappedf(net, 0.1)
+	if is_zero_approx(n):
+		return "0"
+	return ("+" if n > 0.0 else "−") + String.num(absf(n), 1).trim_suffix(".0")
 
 
 ## 耐力上限（开场那一池，和回放里耐力条的上限同一个数）
@@ -385,6 +394,8 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 	var main_pos := _vec(main.get("pos_in_tag", [36, 22] if narrow else [50, 23]))
 	var sub_pos := _vec(sub.get("pos_in_tag", [36, 37] if narrow else [50, 38]))
 	var main_size := int(main.get("size", 17 if narrow else 19))
+	if narrow:
+		main_size = UiTheme.sz(main_size)     # SMALL-READ-01：只剩一个数，跟着字号设置变
 	var sub_size := int(sub.get("size", 11 if narrow else 12))
 	if _inlay == "":
 		main_size = maxi(20, main_size)
@@ -420,7 +431,7 @@ func _draw_tag(tag: Control, kind: StringName) -> void:
 		var lines := sub_lines(kind)
 		for i in lines.size():
 			_draw_fit(tag, text_font(lines[i], sub_bold), sub_pos + Vector2(0, line_h * i), lines[i], sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
-	else:
+	elif not narrow:     # SMALL-READ-01：战前签上只有图标和一个数，小字那行在悬浮窗里
 		_draw_fit(tag, text_font(String(b["sub"]), sub_bold), sub_pos, String(b["sub"]), sub_size, tag.size.x - sub_pos.x - TEXT_RIGHT_PAD, b["sub_color"])
 	var seal := UiTheme.art_cached(ART + String(SEAL_ART[kind]))
 	if seal != null:
@@ -489,7 +500,7 @@ func _load_words(run: RunState) -> Dictionary:
 	var lv := run.encumbrance_level()
 	var level_name := run.encumbrance.name_of(lv)
 	return {"main": main, "sub": level_name,
-		"main_color": _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0,
+		"main_color": _load_ink(level_name, lv) if _inlay == "narrow" and lv > 0 else _main_color(), "sub_color": _load_ink(level_name, lv), "sub_bold": lv > 0,
 		"tip": line + ("\n" + run.encumbrance.effect_text(lv) if lv > 0 else "")}
 
 

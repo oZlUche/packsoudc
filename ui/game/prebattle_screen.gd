@@ -426,6 +426,7 @@ func open(payload: Dictionary) -> void:
 		col.add_child(_ten_peek)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
+		_four.foe_item = func(uid: int) -> ItemInstance: return _enemy_view.inventory.get_item(uid)     # SMALL-READ-01
 		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
 		if _enemy_view.inventory.size.y >= TALL_ENEMY:
 			_four.make_compact()
