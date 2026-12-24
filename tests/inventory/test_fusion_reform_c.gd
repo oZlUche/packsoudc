@@ -259,6 +259,8 @@ const _ALLOWED_DIRS := ["items", "recipes", "smith_recipes", "tags", "difficulti
 ## MAP05-F：渡船给慢燃木、钓线给雪绒，只放行这两则事件
 ## HOUR-ITEM-01：章节特产只许它那一章的章节文件点名（local_items）
 const _ALLOWED_FILES := {
+	# PUZZLE-01：小题册里摆的都是现造的样品，拿不走；做完第三组送一件棘轮扣，只送一次
+	"res://data/authoring/puzzles/bench_puzzles.json": ["escapement", "flywheel", "hollow_ring", "pet_ram_lamb", "pet_swift_chick", "pet_tusk_piglet", "pet_viper_hatchling", "ratchet_clasp", "snapped_string", "tally_stick"],
 	# COMM-01：矿井两份委托点名要根银矿（交货，不是来源）
 	"res://data/authoring/commissions/legion_mine_haul.json": ["rootsilver_ore"],
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
