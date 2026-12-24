@@ -149,13 +149,13 @@ static func run_hide(t: TestCase) -> void:
 	var o := P07AndreusTen.dodge_setup(run)
 	t.eq(int(o["hide"]), int(h["pct"]), "开战快照带上")
 	# 偷后再迎战：整理时留下一件 1 格的东西 = 空格少一格、负重多它那一份；丢回去 = 原样
-	var ale := ItemInstance.create(run.items.get_def(&"ale"))
+	var ale := ItemInstance.create(run.items.get_def(&"salve"))
 	var spot := Vector2i(-1, -1)
 	for y in run.board.size.y:
 		for x in run.board.size.x:
 			if spot.x < 0 and run.board.can_place_item(ale, Vector2i(x, y), 0):
 				spot = Vector2i(x, y)
-	t.check(spot.x >= 0 and run.board.place(ale, spot, 0), "整理：留下一格的麦酒")
+	t.check(spot.x >= 0 and run.board.place(ale, spot, 0), "整理：留下一格的药膏")
 	var kept := P07AndreusTen.hide_of(run)
 	var by_kept := clampi(floori(10.0 * float(cap - run.carry_weight()) / float(cap)), 0, 10) if cap > 0 else 0
 	t.eq([int(kept["cells"]), int(kept["pct"])], [free - 1, 10 + mini(10, free - 1) + by_kept],

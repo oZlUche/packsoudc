@@ -50,7 +50,8 @@ static func custom(rows: Dictionary) -> Dictionary:
 	keys.sort()
 	for k in keys:
 		var row: Array = rows[k]
-		var inst := ItemInstance.create(P.items().get_def(StringName(String(row[0]))), int(row[2]))
+		var def: ItemDef = row[0] if row[0] is ItemDef else P.items().get_def(StringName(String(row[0])))
+		var inst := ItemInstance.create(def, int(row[2]))
 		var ok := b.place(inst, row[1] as Vector2i, int(row[2]))
 		built["placed"][k] = ok
 		if ok:
@@ -91,7 +92,9 @@ static func run_contact(t: TestCase) -> void:
 	var standing := P.board_of("line", 1, {"axe": [Vector2i(4, 0), 0]})
 	t.eq([bool(standing["placed"]["axe"]), named(standing)["right"]], [true, "axe"], "axe standing upright at (4,0): its bottom cell still touches right")
 	# a C-shaped bow around the phalera: up, left, down are one item
-	var bow := custom({"bow": ["crude_bow", Vector2i(2, 1), 0], "axe": ["hand_axe", Vector2i(4, 2), 1]})
+	var bent := P.items().get_def(&"crude_bow").duplicate() as ItemDef     # 上下都绕过来的弯形：现在没有这种武器，借弓改一把
+	bent.shape = ItemShape.from_ascii(["11", "10", "11"])
+	var bow := custom({"bow": [bent, Vector2i(2, 1), 0], "axe": ["hand_axe", Vector2i(4, 2), 1]})
 	var wc := F.contacts(bow["board"] as GridInventory)
 	t.eq(wc["items"][uid(bow, "bow")], ["up", "down", "left"], "a C-shaped bow touches up, down and left as one item")
 
@@ -132,7 +135,9 @@ static func run_cover(t: TestCase) -> void:
 	var hook := P.board_of("hook")
 	var hc := F.cover(hook["board"] as GridInventory, F.contacts(hook["board"] as GridInventory))
 	t.eq([hc["uids"], String(hc["v"]["why"])], [[uid(hook, "cleaver"), uid(hook, "axe")], "half"], "hook: the cleaver (left) and the axe (right)")
-	var bow := custom({"bow": ["crude_bow", Vector2i(2, 1), 0], "axe": ["hand_axe", Vector2i(4, 2), 1]})
+	var bent := P.items().get_def(&"crude_bow").duplicate() as ItemDef     # 上下都绕过来的弯形：现在没有这种武器，借弓改一把
+	bent.shape = ItemShape.from_ascii(["11", "10", "11"])
+	var bow := custom({"bow": [bent, Vector2i(2, 1), 0], "axe": ["hand_axe", Vector2i(4, 2), 1]})
 	var bc := F.cover(bow["board"] as GridInventory, F.contacts(bow["board"] as GridInventory))
 	t.eq([String(bc["v"]["why"]), String(bc["h"]["why"]), bc["uids"]], ["one_item", "", [uid(bow, "bow"), uid(bow, "axe")]],
 		"the bow up and down is one item (no pair); left bow / right axe is a pair; the bow counted once")

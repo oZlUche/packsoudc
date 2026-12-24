@@ -48,19 +48,16 @@ static func _fill(m: MetaState, big: bool) -> void:
 
 
 static func frame_stele(t: TestCase, root: Window) -> void:
-	t.begin("260 · 家页只立一座军功碑：碑额金币 + 仓库总价值（补充一；补充六默认罗马两段，点一下换 K / M / B）、军功牌按次数分阶（阈值从数据读，碑面不写阶名）、碑脚累计账")
+	t.begin("260 · 军功碑：碑额金币 + 仓库总价值（补充一；补充六默认罗马两段，点一下换 K / M / B）、军功牌按次数分阶（阈值从数据读，碑面不写阶名）、碑脚累计账")
 	var f := _flow()
 	_fill(f.meta, false)
 	for id in [&"knife", &"iron_ore", &"hardwood_plank"]:
 		f.meta.warehouse.try_add(ItemInstance.create(f.items.get_def(id), f.meta.allocate_uid()), true)
-	var screen = _screen(f, root)
-	var stele: RecordsStele = screen._stele
-	t.not_null(stele, "家页有碑")
-	if stele == null:
-		screen.free()
-		_cleanup()
-		return
-	t.check((screen._pages["expedition"] as Control).is_ancestor_of(stele), "碑在出征页里（264，原家页）")
+	var screen := Control.new()     # 12-24 总览重排：碑不在出征页了，直接摆一座
+	root.add_child(screen)
+	var stele := RecordsStele.new()
+	screen.add_child(stele)
+	stele.setup(f)
 	t.check(stele.custom_minimum_size.x <= MIDDLE.x and stele.custom_minimum_size.y <= MIDDLE.y, "碑 %s 放得进中列 %s" % [stele.custom_minimum_size, MIDDLE])
 	var worth := f.meta.warehouse_value()
 	t.check(worth > 0, "仓库有三件：总价值 %d" % worth)
@@ -263,8 +260,11 @@ static func run_warehouse_value(t: TestCase) -> void:
 static func frame_empty_and_big(t: TestCase, root: Window) -> void:
 	t.begin("260 · 空仓碑额写「—」；满档碑额、碑脚三档字号都放得下（缩字）")
 	var f := _flow()
-	var screen = _screen(f, root)
-	var stele: RecordsStele = screen._stele
+	var screen := Control.new()
+	root.add_child(screen)
+	var stele := RecordsStele.new()
+	screen.add_child(stele)
+	stele.setup(f)
 	t.eq(stele.worth_text(), "—", "空仓：碑额「—」")
 	for i in stele.row_count():
 		t.eq(stele.row(i)["count"], 0, "第 %d 枚 0 次" % i)

@@ -10,10 +10,11 @@
   },
   "shape": [
     "11",
-    "10",
+    "11",
     "11"
   ],
   "rarity": 1,
+  "value": 60,
   "tags": [
     "weapon",
     "ranged",
@@ -51,7 +52,7 @@
   "adjacency": {
     "load_cells": [
       [
-        1,
+        2,
         1
       ]
     ],

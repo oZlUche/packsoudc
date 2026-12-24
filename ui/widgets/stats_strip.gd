@@ -77,6 +77,13 @@ var _row: Dictionary = {}
 var _comparison := preload("res://ui/widgets/equipment_comparison.gd").new()
 var _spec: CombatantSpec = null
 var _run: RunState = null
+var _player_row := false
+
+
+## 两个玩家棋盘共享紧凑双行签，不影响战前、商店和纸签的尺寸。
+func use_player_row() -> void:
+	_player_row = true
+	use_inlay(false)
 
 
 func _init() -> void:
@@ -168,6 +175,12 @@ func refresh(spec: CombatantSpec, run: RunState) -> void:
 	var dps := spec.rough_dps()
 	_blocks[DPS] = {"main": "%.1f" % dps, "sub": "DPS", "main_color": _main_color(), "sub_color": soft, "sub_bold": false,
 		"tip": _dps_tip(spec, run)}
+	if _player_row:
+		var sources := {}
+		for item in spec.active_items():
+			if spec.estimated_dps_of(item) > 0.0:
+				sources[item.source_uid] = true
+		_blocks[DPS]["sources"] = sources.size()
 	var hp := spec.max_hp_int()
 	_blocks[HP] = {"main": str(hp), "sub": UiText.t("strip.hp"), "main_color": _main_color(), "sub_color": soft, "sub_bold": false,
 		"tip": UiText.t("strip.hp_tip") % hp}
@@ -288,7 +301,13 @@ func tag_rect(kind: StringName) -> Rect2:
 	return Rect2(t.position, t.size)
 
 
+func _roomy_row() -> bool:
+	return _player_row and _width >= 720.0
+
+
 func strip_height() -> float:
+	if _roomy_row():
+		return 72.0
 	return float(_strip().get("tag_top_in_strip", 6)) * 2.0 + paper_h() if _inlay == "" else float(_strip().get("height", 58))
 
 
@@ -373,6 +392,8 @@ func _relayout() -> void:
 		return
 	var w := float(s.get("tag_w", 152))
 	var gap := float(s.get("tag_gap", 12))
+	if _player_row and not _shown.is_empty():
+		w = maxf(w, floorf((_width + gap) / _shown.size()) - gap)
 	var total := w * _shown.size() + gap * maxi(0, _shown.size() - 1)
 	var span := maxf(_width, total)     # 签宽固定（图不拉伸）：棋盘比三张签窄时整条撑到签那么宽
 	var x := floorf((span - total) * 0.5)
@@ -382,7 +403,7 @@ func _relayout() -> void:
 		var tag := _tags[kind] as Control
 		tag.visible = true
 		tag.position = Vector2(x, top)
-		tag.size = Vector2(w, paper_h() if _inlay == "" else TAG_H)
+		tag.size = Vector2(w, paper_h() if _inlay == "" else (60.0 if _roomy_row() else TAG_H))
 		x += w + gap
 	custom_minimum_size = Vector2(span, strip_height())
 	size = custom_minimum_size
@@ -390,6 +411,9 @@ func _relayout() -> void:
 
 func _draw_tag(tag: Control, kind: StringName) -> void:
 	var b: Dictionary = _blocks[kind]
+	if _player_row:
+		_draw_player_tag(tag, kind, b)
+		return
 	var pieces: Dictionary = _layout.get("pieces", {})
 	# 字的位置与字号：窄嵌槽读这一行的版式（[member _row]），宽嵌槽与纸签读整套版式
 	var narrow := _inlay == "narrow"
@@ -596,3 +620,30 @@ static func _read_layout() -> Dictionary:
 
 static func _vec(a) -> Vector2:
 	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2.ZERO
+
+
+func _draw_player_tag(tag: Control, kind: StringName, block: Dictionary) -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("38291f")
+	box.border_color = Color("b18c59")
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(6)
+	tag.draw_style_box(box, Rect2(Vector2.ZERO, tag.size))
+	var large := _roomy_row()
+	var seal := UiTheme.art_cached(ART + String(SEAL_ART[kind]))
+	if seal != null:
+		tag.draw_texture_rect(seal, Rect2(6, 5, 50, 50) if large else Rect2(4, 3, 40, 40), false)
+	var heading := UiText.t({STAMINA:"pack.stamina", DPS:"pack.damage", LOAD:"strip.load"}[kind])
+	var main := String(block["main"])
+	var sub := UiText.t("pack.sources") % int(block.get("sources", 0)) if kind == DPS else String(block["sub"])
+	var left := 60.0 if large else 47.0
+	var room := tag.size.x - left - (14.0 if large else 9.0)
+	var px := 22 if large else 18
+	var sub_px := 17 if large else 15
+	var baseline := 25.0 if large else 20.0
+	var bold := text_font(main, true)
+	var value_w := minf(room * 0.60, ceilf(bold.get_string_size(main, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x))
+	var label_w := room - value_w - 6.0
+	_draw_fit(tag, text_font(heading, false), Vector2(left, baseline), heading, sub_px, label_w, Color("f5dab0"))
+	_draw_fit(tag, bold, Vector2(left + room - value_w, baseline), main, px, value_w, block["sub_color"] if kind == LOAD and block["sub_bold"] else block["main_color"])
+	_draw_fit(tag, text_font(sub, block["sub_bold"]), Vector2(left, 50 if large else 39), sub, sub_px, room, block["sub_color"])

@@ -16,6 +16,13 @@ const SCROLL_PAD_R := 12
 ## 嵌在暂停菜单里时的「返回」；空 = 独立的一屏，回主菜单
 var back: Callable = Callable()
 
+## 图书馆稿：真 = 图书馆里的一页（没有压暗和窗框，铺满、正文更宽，回总览的键在顶栏）
+var in_page := false
+
+const PAGE_TEXT := 1080.0
+## 目录里翻开着的那一类；搜索时不分类
+var _open_cat := ""
+
 var book: Encyclopedia = null
 var _ctx: Dictionary = {}
 var _current: String = ""
@@ -23,6 +30,8 @@ var _history: Array[String] = []
 var _query: String = ""
 
 var _search: LineEdit
+## 分类键（图书馆稿：一直都在，写着几页）；底下 [member _toc] 只列翻开着的那一类
+var _cats: GridContainer
 var _toc: VBoxContainer
 var _title: Label
 var _body: RichTextLabel
@@ -35,18 +44,26 @@ var _prev_btn: Button
 func open(payload: Dictionary) -> void:
 	book = flow.encyclopedia()
 	_ctx = TextTemplate.context_for(flow.run) if flow.run != null else {"_items": flow.items, "_faiths": flow.faith_defs}
-	_backdrop(Color(0.04, 0.05, 0.07, 0.96))
-	var panel := _centered_panel(Vector2(TOC_WIDTH + PAGE_WIDTH + 80, 820), 20)
+	var panel: Container
+	if in_page:
+		panel = UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)
+		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(panel)
+	else:
+		_backdrop(Color(0.04, 0.05, 0.07, 0.96))
+		panel = _centered_panel(Vector2(TOC_WIDTH + PAGE_WIDTH + 80, 820), 20)
+		_frame_title(UiText.t("menu.encyclopedia"))     # 157：标题在石板框的标题条上
 	var row := _hbox(20)
 	panel.add_child(row)
 
 	var left := _vbox(8)
 	left.custom_minimum_size.x = TOC_WIDTH
 	row.add_child(left)
-	_frame_title(UiText.t("menu.encyclopedia"))     # 157：标题在石板框的标题条上
 	_search = StoneField.new(UiText.t("codex.search"))     # 乙 石刻：刻槽输入框 + 放大镜
 	_search.text_changed.connect(set_query)
 	left.add_child(_search)
+	_cats = UiTheme.grid(2, 4)
+	left.add_child(_cats)
 	var toc_scroll := UiTheme.vscroll()
 	left.add_child(toc_scroll)
 	_toc = _vbox(2)
@@ -54,10 +71,12 @@ func open(payload: Dictionary) -> void:
 	toc_scroll.add_child(_toc)
 	var back_key := ScrollKey.make(UiText.t("setup.back") if back.is_valid() else UiText.t("setup.main_menu"), go_back)     # 乙 石刻
 	back_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back_key.visible = not in_page
 	left.add_child(back_key)
 
 	var right := _vbox(10)
 	right.custom_minimum_size.x = PAGE_WIDTH
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(right)
 	_prev_btn = ScrollKey.short(UiText.t("codex.prev"), go_previous)
@@ -84,7 +103,7 @@ func open(payload: Dictionary) -> void:
 	_shots = _vbox(8)     # 377：页头截图（这一页写了 shots 才有）
 	_shots.name = "Shots"
 	page_col.add_child(_shots)
-	_body = UiTheme.rich_block(body_width(), UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
+	_body = UiTheme.rich_block(_text_width(), UiTheme.RICH_BODY_SIZE)     # 121：正文档（现 20 号、行距 8）
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.meta_underlined = true
 	_body.meta_clicked.connect(func(meta: Variant): open_page(String(meta)))
@@ -110,11 +129,12 @@ func open_page(id: String, remember: bool = true) -> bool:
 	_current = id
 	_title.text = String(book.page(id)["title"])
 	# 169：颜色名按所在的底取版；467：正文里的插图按正文宽画
-	UiTheme.set_rich(_body, HelpPageDef.expand_images(_gold_links(book.render(id, _ctx)), int(body_width())))
+	UiTheme.set_rich(_body, HelpPageDef.expand_images(_gold_links(book.render(id, _ctx)), int(_text_width())))
 	_body.theme_type_variation = CodexPage.FRAMED_BODY if id == Encyclopedia.STATS_PAGE else UiTheme.RICH_BODY
 	_paper.set_motif(String(book.page(id).get("category", Encyclopedia.TERMS_CATEGORY)))
 	_fill_shots(id)
 	_prev_btn.disabled = _history.is_empty()
+	_show_category(_category_of(id))
 	for c in _toc.get_children():
 		if c is Button and c.has_meta("page"):
 			(c as Button).set_pressed_no_signal(String(c.get_meta("page")) == id)
@@ -124,6 +144,10 @@ func open_page(id: String, remember: bool = true) -> bool:
 ## 正文那一栏的宽（插图按它缩）
 static func body_width() -> float:
 	return PAGE_WIDTH - 20 - 2 * PAPER_PAD - CodexPage.BODY_GAP
+
+
+func _text_width() -> float:
+	return PAGE_TEXT if in_page else body_width()
 
 
 ## 右边缩进一层（滚动条贴边，内容退回原来的位置；缩多少在 [method CodexPage.page_theme]）
@@ -157,7 +181,7 @@ func _fill_shots(id: String) -> void:
 	if def == null:
 		_shots.visible = false
 		return
-	var w := body_width()
+	var w := _text_width()
 	for p in def.shot_paths():
 		var tex := load(p) as Texture2D if ResourceLoader.exists(p) else null
 		if tex == null:
@@ -238,6 +262,7 @@ func escape() -> bool:
 
 func _fill_toc() -> void:
 	UiTheme.clear_children(_toc)
+	UiTheme.clear_children(_cats)
 	if _query.strip_edges() != "":
 		var hits := book.search(_query, _ctx)
 		# 226 批二：「找到 N 页」删了（命中的就是下面这几条）
@@ -245,16 +270,49 @@ func _fill_toc() -> void:
 			_toc.add_child(_page_button(id))
 		return
 	for cat in book.toc():
-		_toc.add_child(HeaderTag.new(String(cat["name"])))     # 226 批二：分类名上段头签，分组名删了
+		var ids: Array = []
+		var members: Array[Control] = []
 		for g in cat["groups"]:
 			if HelpPageDef.GROUP_NAMES.has(g["group"]):     # CODEX-03：一类太长的分小组，组名一行小字
 				var plate := PanelContainer.new()     # 226：没有裸字，小组名坐在一小块牌上
 				plate.theme_type_variation = UiTheme.PANEL_HOME_CHIP
 				plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 				plate.add_child(_label(String(g["name"]), 16, UiPalette.FG))
-				_toc.add_child(plate)
+				members.append(plate)
 			for id in g["ids"]:
-				_toc.add_child(_page_button(id))
+				ids.append(id)
+				members.append(_page_button(id))
+		# 图书馆稿：目录按类收着，一次翻开一类，类名后面写几页
+		var key := String(cat["category"])
+		var head := UiTheme.make_stone_button("", _show_category.bind(key), false, Vector2(0, 34), 16)
+		head.toggle_mode = true
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.set_meta("category", key)
+		head.text = "%s　%d" % [cat["name"], ids.size()]
+		_cats.add_child(head)
+		for m in members:
+			m.set_meta("in", key)
+			_toc.add_child(m)
+	_show_category(_open_cat)
+
+
+## 翻开目录里的一类，别的收起来
+func _show_category(key: String) -> void:
+	_open_cat = key
+	for c in _toc.get_children():
+		if c.has_meta("in"):
+			(c as Control).visible = String(c.get_meta("in")) == key
+	for c in _cats.get_children():
+		(c as Button).set_pressed_no_signal(String(c.get_meta("category")) == key)
+
+
+## 这一页在目录的哪一类
+func _category_of(id: String) -> String:
+	for cat in book.toc():
+		for g in cat["groups"]:
+			if (g["ids"] as Array).has(id):
+				return String(cat["category"])
+	return _open_cat
 
 
 func _page_button(id: String) -> Button:

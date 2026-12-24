@@ -24,6 +24,10 @@ base_stats = {
 "max_hp": 110
 }
 damage_scale = 0.57
-signature = Array[StringName]([&"stone_maul", &"tower_shield"])
+signature = Array[StringName]([&"stone_maul"])
 item_tags = Array[StringName]([&"shield", &"heavy", &"burst", &"remedy", &"food"])
+signature_by_strength = {
+"0": ["round_shield"],
+"2": ["tower_shield"]
+}
 loadout = SubResource("Resource_048aa")

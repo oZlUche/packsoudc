@@ -14,8 +14,7 @@
   },
   "damage_scale": 0.57,
   "signature": [
-    "stone_maul",
-    "tower_shield"
+    "stone_maul"
   ],
   "item_tags": [
     "shield",
@@ -24,6 +23,14 @@
     "remedy",
     "food"
   ],
+  "signature_by_strength": {
+    "0": [
+      "round_shield"
+    ],
+    "2": [
+      "tower_shield"
+    ]
+  },
   "loadout": {
     "common_tags": [
       "remedy",

@@ -162,9 +162,9 @@ static func run_quick_release(t: TestCase) -> void:
 
 static func run_spare_handles(t: TestCase) -> void:
 	t.begin("换柄一级：折短一格、伤害 −15%；同一次休息装不回去，读档不变，下次休息装回去；不在休息点不行")
-	var f := _flow({&"spare_handles": 1}, {"kind": "rest", "items": "broadsword,iron_spear,knife"})
+	var f := _flow({&"spare_handles": 1}, {"kind": "rest", "items": "broadsword,toll_pike,knife"})
 	var run := f.run
-	var spear := _item(f, &"iron_spear")
+	var spear := _item(f, &"toll_pike")
 	var def := spear.def
 	var full := _damage(run, spear)
 	t.eq(SpareHandle.choices(run, _item(f, &"knife")), [], "短的不行")
@@ -177,19 +177,19 @@ static func run_spare_handles(t: TestCase) -> void:
 	var text := _json(run)
 	f.continue_run()
 	run = f.run
-	spear = _item(f, &"iron_spear")
+	spear = _item(f, &"toll_pike")
 	t.eq(JSON.parse_string(_json(run)), JSON.parse_string(text), "存读一样")
 	t.eq([spear.cells().size(), SpareHandle.by_of(spear)], [3, SpareHandle.CUT], "还是短的")
 	run.travel.history.append(run.travel.current_id)
 	t.check(SpareHandle.act(run, spear, "back") != "", "下次休息装回去")
-	t.eq([spear.def, spear.state.has(SpareHandle.KEY), run.board.has_item(spear.uid)], [def if spear.def == def else run.items.get_def(&"iron_spear"), false, true], "原样")
+	t.eq([spear.def, spear.state.has(SpareHandle.KEY), run.board.has_item(spear.uid)], [def if spear.def == def else run.items.get_def(&"toll_pike"), false, true], "原样")
 	t.check(absf(_damage(run, spear) - full) <= 0.01, "伤害回来")
 	_close(f)
 
 	t.begin("换柄二级：折下来的留在原来那一格，装在另一件上 +10%、长一格；下次卸下来，再装回原主")
-	f = _flow({&"spare_handles": 2}, {"kind": "rest", "items": "broadsword,iron_spear"})
+	f = _flow({&"spare_handles": 2}, {"kind": "rest", "items": "broadsword,toll_pike"})
 	run = f.run
-	spear = _item(f, &"iron_spear")
+	spear = _item(f, &"toll_pike")
 	var sword := _item(f, &"broadsword")
 	var cells := TestSupport.cells_of(spear)
 	var base := _damage(run, sword)

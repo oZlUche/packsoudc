@@ -44,7 +44,7 @@ static func run_numbers(t: TestCase) -> void:
 		t.eq(d.rarity, red.rarity, "%s：同档" % id)
 		t.eq(d.cell_count(), red.cell_count(), "%s：同格" % id)
 		t.eq(d.combat.base_stats, red.combat.base_stats, "%s：面板同红武" % id)
-		t.eq(ItemValue.of(d), ItemValue.BASE_PER_CELL[4] * 2 * d.cell_count(), "%s：价值 = 橙 × 2" % id)
+		t.eq(ItemValue.of(d), ItemValue.of(red) * 2, "%s：价值 = 对应红武 × 2" % id)
 		t.check(not items.ids().has(id) and items.ids(true).has(id), "%s：不进随机池，图鉴照列" % id)
 		var inst := ItemInstance.create(d)
 		t.check(not Forge.accepts(inst) and not Blessings.eligible(d), "%s：不附魔、不赐福" % id)

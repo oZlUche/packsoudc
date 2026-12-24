@@ -18,6 +18,7 @@ static func run(t: TestCase) -> void:
 	t.check(&"gardener" not in character_ids.call(flow), "未开苗圃时不可选")
 	flow.meta.commissions.grants["nursery"] = true
 	t.check(&"gardener" not in character_ids.call(flow), "只开苗圃仍不可选")
+	flow.meta.funds += 10
 	t.eq(flow.sow_crop(0, &"rope_hemp"), "", "正式播种默认作物")
 	flow = Support.flow(content, PREFIX, 10000.0, null, true)
 	t.check(&"gardener" in character_ids.call(flow), "播种存档读回后可选")

@@ -110,6 +110,9 @@ static func run_each(t: TestCase) -> void:
 			var before := _have(f, id)
 			var got: Dictionary = f.brew(&"open")["got"]
 			t.eq([got["id"], got["count"], _have(f, id) - before], [id, 1 if wait < need else bottles, 1 if wait < need else bottles], "%s 放 %d 趟" % [k, wait])
+			for it: ItemInstance in f.meta.warehouse.items().duplicate():     # 麦酒一瓶四格，量完就收走，仓库别满
+				if it.def.id == id:
+					f.meta.warehouse.remove(it.uid)
 			t.eq([b.grid.item_count(), b.is_sealed(), b.brewed(k)], [0, false, wait >= need], "桶空了；放够了才记进方子")
 			t.eq(f.meta.codex_lit(id), wait >= need or f.meta.codex_lit(BrewBarrel.EARLY), "图鉴")
 	t.check(b.brewed(BrewBarrel.AGED), "陈酿也记下")

@@ -1,30 +1,38 @@
-## 基地的「科技」页（110；118 作者定「树 + 说明板」；229 作者定：右半边仓库收起、整页一张树，左树右板）：
+## 基地的「科技」页（科技稿 docs/plans/2026-12-21-navigation/tech.html，作者 12-21）：左树右详情，仓库不露。
 ## [codeblock]
-## 左：树区 —— 一整张绷开的羊皮（`tech/tech_tree_hide`，原大 936 × 700，放不下等比缩），科技树（TechTreeView）放在羊皮的双线框里；
-##     深度 0 在最下面、往上点亮；每列顶上一枚段头签。点一个节点，右边的说明板切到它
-## 右：说明板，一整条羊皮纸（226 §1.4）——  名牌：名称 + Lv n / m（单级写已点亮 / 未点亮）
-##                                         效果：一句总述；「现在：……」「下一级：……」
-##                                         账目行：钱 需要｜持有；材料每种一行 名称｜已交 / 需要｜拥有 n｜【交 k】；锁住的写「需要先点亮：……」；满级写「已满级」
-##                                         【点亮】/【升级】
-## [endcodeblock]
-## 229：上交区删了 —— 材料行的【交 k】（138）是唯一的上交路，**上交即消耗**（交了不能退）；钱在按按钮时一次扣，
+## 左：浅石框 —— 两枚页签（数值成长 / 机制成长），下面一张绷开的羊皮，科技树（TechTreeView）放在羊皮的双线框里；深度 0 在最下面、往上点亮
+## 右：浅石框，从上往下 —— 名称、等级小签（停上去看每一级）、【追踪】
+##                       一句总述、什么时候生效；深石板一条「当前 → 升级后」；另一种选法那几颗键
+##                       升级条件：前置、要求、金币 / 见识，够了打 ✓
+##                       材料表：图标和名称｜已交 / 需要｜库存｜缺口｜【交 k】，表头【一键交付 n 件】
+##                       最下面：还缺什么｜【升级至 n 级】/【点亮】
+## [/codeblock]
+## 材料**上交即消耗**（交了不能退，史诗以上先问一声 [signal confirm_asked]）；钱在按按钮时一次扣，
 ## 前置点亮、材料交齐且钱够按钮才亮。逻辑全在 [TechService]。
 extends MarginContainer
 
 signal changed()
+## 要交的里面有史诗以上的：[MetaScreen] 弹窗问一声，点了确认调 [param go]。[param batch]：`[{"def", "n", "own"}]`
+signal confirm_asked(batch: Array[Dictionary], go: Callable)
 
-const PANEL_WIDTH := 320.0
-## 说明板里正文的宽（纸的左右内边距让掉）
-const TEXT_WIDTH := PANEL_WIDTH - 48.0
-## 账目行三栏的宽：数（右对齐）、拥有
-const NUM_W := 64.0
-## 作者 10-26：说明板的字整体大一号、标题加粗（名牌 24 粗体 / 正文 17 / 现在·下一级 16 / 小字 15 / 账目数 19）
-const NAME_SIZE := 24
-const BODY_SIZE := 17
-const LINE_SIZE := 16
-const SMALL_SIZE := 15
-const NUM_SIZE := 19
-const OWN_W := 72.0
+const PANEL_WIDTH := 720.0
+## 详情里正文的宽（框的左右内边距让掉）
+const TEXT_WIDTH := PANEL_WIDTH - 60.0
+## 作者 10-26：说明板的字大一号、标题加粗
+const NAME_SIZE := 28
+const BODY_SIZE := 18
+const LINE_SIZE := 18
+const SMALL_SIZE := 16
+## 材料表四列的宽：已交 / 需要、库存、缺口、交
+const COL_GIVEN := 116.0
+const COL_HAVE := 60.0
+const COL_SHORT := 60.0
+const COL_KEY := 118.0
+const ICON := 34.0
+const ROW_H := 42.0
+const ACTION := Vector2(230, 64)
+## 这个稀有度起，交之前先问一声
+const PRECIOUS := 3
 
 var _flow: GameFlow = null
 var _meta: MetaState = null
@@ -34,6 +42,11 @@ var _area: TreeArea
 var _plate: PanelContainer
 var _name: Label
 var _level: Label
+var _chip: PanelContainer
+## 还缺什么（主键左边那句）
+var _why: Label
+## 【一键交付】：表头那颗，没东西可交不摆
+var _submit_all: Button = null
 var _effect: VBoxContainer
 var _cost: VBoxContainer
 var _action: Button
@@ -90,18 +103,20 @@ func tree_tab(tree_id: StringName) -> Button:
 
 
 func _build() -> void:
-	var row := UiTheme.hbox(12)
+	var row := UiTheme.hbox(14)
 	add_child(row)
 
-	var left := UiTheme.vbox(8)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
-	var tabs := UiTheme.hbox(8)     # 319：两棵树两枚页签，字写在木牌上
-	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	var box := StoneKit.frame(18)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(box)
+	var left := UiTheme.vbox(10)
+	box.add_child(left)
+	var tabs := UiTheme.hbox(10)     # 319：两棵树两枚页签
 	left.add_child(tabs)
 	for tree_id in TechDef.TREES:
-		var tab := UiTheme.make_stone_button("", show_tree.bind(tree_id), false, Vector2.ZERO, 18)
+		var tab := UiTheme.make_stone_button("", show_tree.bind(tree_id), false, Vector2(170, 48), 19)
+		KeyWalk.aside(tab)
 		tabs.add_child(tab)
 		_tabs[tree_id] = tab
 	_area = TreeArea.new()
@@ -113,41 +128,53 @@ func _build() -> void:
 	_tree.setup(_meta, TechService.of_tree(_flow.tech_defs, _tree_id), _font)
 	_tree.selected.connect(_on_tree_selected)
 
-	var board := UiTheme.panel(PanelContainer.new(), 24, UiTheme.PANEL_PARCHMENT)
+	var board := StoneKit.frame(24)
 	board.custom_minimum_size.x = PANEL_WIDTH
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(board)
-	var col := UiTheme.vbox(10)
+	var col := UiTheme.vbox(12)
 	board.add_child(col)
-	# 226 §2.7：名称 + 等级进名牌（铜名牌，深底浅字）
-	_plate = UiTheme.panel(PanelContainer.new(), 14, UiTheme.PANEL_NAMEPLATE)
-	if UiTheme.tone_of(UiTheme.PANEL_NAMEPLATE) == UiTheme.TONE_DARK:
-		_plate.theme = UiTheme.bright_text_theme()     # 铜名牌深底：不继承纸上的墨字
-	col.add_child(_plate)
-	var plate_col := UiTheme.vbox(2)
-	_plate.add_child(plate_col)
-	_name = UiTheme.make_label("", NAME_SIZE, UiPalette.FG)
+	var head := UiTheme.hbox(14)
+	col.add_child(head)
+	_plate = PanelContainer.new()
+	_plate.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_plate)
+	var plate_row := UiTheme.hbox(14)
+	_plate.add_child(plate_row)
+	_name = UiTheme.make_label("", NAME_SIZE, UiTheme.STONE_INK)
 	_name.theme_type_variation = UiTheme.LABEL_NOTE_TITLE     # 作者 10-26：标题加粗（只换粗体，字号颜色照旧）
-	plate_col.add_child(_name)
-	_level = UiTheme.make_label("", SMALL_SIZE, UiPalette.DIM)
-	plate_col.add_child(_level)
-	_effect = UiTheme.vbox(4)
-	col.add_child(_effect)
-	_cost = UiTheme.vbox(2)
-	col.add_child(_cost)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(spacer)
-	var keys := UiTheme.hbox(8)
-	keys.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_child(keys)
-	_action = UiTheme.make_stone_button("", func(): upgrade(_selected), true)     # 乙 石刻：升级 = 主档木牌
-	KeyWalk.risky(_action)
-	_action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	keys.add_child(_action)
-	_track = UiTheme.make_stone_button("", func(): track(_selected), false, Vector2.ZERO, 16)     # 319 D：追踪 = 次档木牌
+	plate_row.add_child(_name)
+	_chip = StoneKit.strip([14, 4, 14, 4])
+	_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_chip.mouse_filter = Control.MOUSE_FILTER_STOP
+	plate_row.add_child(_chip)
+	_level = UiTheme.make_label("", SMALL_SIZE, UiTheme.STONE_INK)
+	_chip.add_child(_level)
+	_track = UiTheme.make_stone_button("", func(): track(_selected), false, Vector2(0, 44), 17)     # 319 D：追踪
+	_track.toggle_mode = true
 	_track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	keys.add_child(_track)
+	head.add_child(_track)
+	var pane := UiTheme.vscroll()     # 大字号英文放不下时中间这段滚，标题和主键不动
+	col.add_child(pane)
+	var mid := UiTheme.vbox(12)
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pane.add_child(mid)
+	_effect = UiTheme.vbox(10)
+	mid.add_child(_effect)
+	_cost = UiTheme.vbox(8)
+	mid.add_child(_cost)
+	var foot := UiTheme.hbox(14)
+	foot.custom_minimum_size.y = ACTION.y
+	col.add_child(foot)
+	_why = UiTheme.make_label("", BODY_SIZE, StoneKit.RED)
+	_why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_why)
+	_action = UiTheme.make_stone_button("", func(): upgrade(_selected), true, ACTION, 22)
+	KeyWalk.risky(_action)
+	foot.add_child(_action)
 
 
 #region 公开动作
@@ -193,6 +220,45 @@ func submit_many(item_id: StringName, k: int) -> int:
 	return done
 
 
+## 现在交得进的：材料 id → 几件
+func givable() -> Dictionary:
+	var out := {}
+	var def := _flow.tech_of(_selected)
+	var tier := TechService.next_tier(_meta, def) if def != null else null
+	if tier == null or not TechService.prereqs_met(_meta, def):
+		return out
+	var keys: Array = tier.items.keys()
+	keys.sort()
+	for key in keys:
+		var short := int(tier.items[key]) - TechService.deposited(_meta, def.id, StringName(String(key)))
+		var n := mini(short, TechService.payable(_meta, String(key), _pay_with.get(String(key), &"")).size())
+		if n > 0:
+			out[String(key)] = n
+	return out
+
+
+## 点了【交 k】/【一键交付】：里面有史诗以上的先问一声，没有就直接交
+func ask_submit(want: Dictionary) -> void:
+	var batch: Array[Dictionary] = []
+	var tally := {}
+	for key: String in want:
+		for inst: ItemInstance in TechService.payable(_meta, key, _pay_with.get(key, &"")).slice(0, int(want[key])):
+			tally[inst.def] = int(tally.get(inst.def, 0)) + 1
+	for def: ItemDef in tally:
+		batch.append({"def": def, "n": tally[def], "own": _meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def == def).size()})
+	var go := func() -> void:
+		for key: String in want:
+			submit_many(StringName(key), int(want[key]))
+	if batch.any(func(b: Dictionary) -> bool: return (b["def"] as ItemDef).rarity >= PRECIOUS) and not confirm_asked.get_connections().is_empty():
+		confirm_asked.emit(batch, go)
+	else:
+		go.call()
+
+
+func submit_all_button() -> Button:
+	return _submit_all
+
+
 ## 材料行的【交 k】按钮（测试看）；没有 null
 func submit_button(item_id: StringName) -> Button:
 	return _submit_buttons.get(String(item_id), null)
@@ -222,10 +288,10 @@ func upgrade_button(id: StringName) -> Button:
 	return _action if id == _selected and _action.visible else null
 
 
-## 右板三区的文字（测试看）：{name（名牌：名称　等级）, effect, cost（账目行一行一行，栏间全角空格）}
+## 右板三区的文字（测试看）：{name（名牌：名称　等级）, effect, cost（账目行一行一行，栏间全角空格）, why}
 func panel_texts() -> Dictionary:
 	var name_ := UiText.t("tech.name_level") % [_name.text, _level.text] if _name.text != "" else ""
-	return {"name": name_, "effect": _texts_of(_effect), "cost": _texts_of(_cost)}
+	return {"name": name_, "effect": _texts_of(_effect), "cost": _texts_of(_cost), "why": _why.text}
 
 
 func tree() -> TechTreeView:
@@ -282,6 +348,8 @@ func _refresh() -> void:
 	UiTheme.clear_children(_effect)
 	UiTheme.clear_children(_cost)
 	_submit_buttons.clear()
+	_submit_all = null
+	_why.text = ""
 	var def := _flow.tech_of(_selected)
 	_plate.visible = def != null     # 226：没选中时空态整块不画
 	if def == null:
@@ -292,54 +360,137 @@ func _refresh() -> void:
 		return
 	_track.visible = TechService.next_tier(_meta, def) != null
 	_track.text = UiText.t("tech.untrack") if _meta.tracked_tech == def.id else UiText.t("tech.track")
+	_track.set_pressed_no_signal(_meta.tracked_tech == def.id)
 	var lv := TechService.level(_meta, def.id)
 	var tier := TechService.next_tier(_meta, def)
 	_name.text = Names.of(def)
 	_level.text = TechTreeView.level_text(_meta, def)
+	_chip.tooltip_text = _ladder(def, lv)
+	_fill_effect(def, lv, tier)
+	_action.visible = tier != null
+	if tier == null:
+		_cost.add_child(UiTheme.make_label(UiText.t("tech.maxed"), BODY_SIZE, UiPalette.GOOD.darkened(0.35)))
+		return
+	_fill_conditions(def, tier)
+	_fill_materials(def, tier)
+	_action.text = UiText.t("tech.light_up") if def.max_level() <= 1 else UiText.t("tech.upgrade_to") % (lv + 1)     # 单级「点亮」、多级「升级至 n 级」
+	_action.disabled = not TechService.ready(_meta, def)
 
-	# 效果：一句总述 + 现在 / 下一级
+
+## 等级小签停上去：每一级给什么，现在的、下一级的标出来
+func _ladder(def: TechDef, lv: int) -> String:
+	if def.effect == null:
+		return ""
+	var lines: Array[String] = []
+	for n in range(1, def.max_level() + 1):
+		var mark := "●" if n == lv else ("→" if n == lv + 1 else "　")
+		lines.append("%s %s　%s" % [mark, UiText.t("tech.lv_n") % n, _effect_text(def, n)])
+	return "\n".join(lines)
+
+
+## 一句总述、什么时候生效；深石板一条：当前 → 升级后；另一种选法
+func _fill_effect(def: TechDef, lv: int, tier: TechTier) -> void:
 	var desc := Names.description_of(def)
 	if desc.strip_edges() != "":
-		_effect.add_child(UiTheme.make_wrapped(TextTemplate.plain(desc, {}), BODY_SIZE, UiPalette.FG, TEXT_WIDTH))
+		_effect.add_child(UiTheme.make_wrapped(TextTemplate.plain(desc, {}), BODY_SIZE, UiTheme.STONE_INK, TEXT_WIDTH))
 	_alt_row(def, lv)
-	if def.effect != null:
-		if lv >= 1:
-			_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.now") % _effect_text(def, lv), LINE_SIZE, UiPalette.GOOD, TEXT_WIDTH))
-		if tier != null:
-			_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.next") % _effect_text(def, lv + 1), LINE_SIZE, UiPalette.FG, TEXT_WIDTH))
-			if def.effect.applies_next_run():     # 319：开局才定的效果，买了下一局才看得到
-				_effect.add_child(UiTheme.make_wrapped(UiText.t("tech.next_run"), SMALL_SIZE, UiPalette.DIM, TEXT_WIDTH))
-
-	# 费用：账目行
-	if tier == null:
-		_cost.add_child(UiTheme.make_label(UiText.t("tech.maxed"), BODY_SIZE, UiPalette.GOOD))
-		_action.visible = false
+	if def.effect == null:
 		return
+	var band := StoneKit.slate(16)
+	band.name = "Band"
+	_effect.add_child(band)
+	var row := UiTheme.hbox(16)
+	band.add_child(row)
+	var one := def.max_level() <= 1
+	if lv >= 1:
+		row.add_child(_stage(UiText.t("tech.lit") if one else UiText.t("tech.now_lv") % lv, _effect_text(def, lv), StoneKit.TEXT))
+	if lv >= 1 and tier != null:
+		var arrow := UiTheme.make_label("→", 26, StoneKit.BRASS)
+		arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(arrow)
+	if tier != null:
+		row.add_child(_stage(UiText.t("tech.next_light") if one else UiText.t("tech.next_lv") % (lv + 1), _effect_text(def, lv + 1), StoneKit.GOLD))
+		var when := UiTheme.make_label(UiText.t("tech.next_run" if def.effect.applies_next_run() else "tech.at_once"), SMALL_SIZE, UiPalette.DIM)     # 319：开局才定的效果，买了下一局才看得到
+		when.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_effect.add_child(when)
+
+
+func _stage(head: String, text: String, ink: Color) -> Control:
+	var col := UiTheme.vbox(4)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(UiTheme.fixed_color(UiTheme.make_label(head, SMALL_SIZE, StoneKit.DIM), StoneKit.DIM))
+	var l := UiTheme.fixed_color(UiTheme.make_label(text, BODY_SIZE + 2, ink), ink)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(l)
+	return col
+
+
+## 升级条件：还没满足的前置、要求，再是金币 / 见识
+func _fill_conditions(def: TechDef, tier: TechTier) -> void:
+	_cost.add_child(_section(UiText.t("tech.conditions")))
 	var missing := TechService.missing_prereqs(_meta, def, _flow.tech_defs)
 	if not missing.is_empty():
 		var names: Array[String] = []
 		for m in missing:
 			names.append(Names.of(m))
-		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_prereq") % UiText.t("hud.buff_sep").join(names), LINE_SIZE, UiPalette.DIM, TEXT_WIDTH))
+		_cost.add_child(_unmet(UiText.t("tech.needs_prereq") % UiText.t("hud.buff_sep").join(names)))
 	for gate in TechService.gates_left(_meta, def):     # TECH-FOLD-01
 		var need_tech := TechService.find(_flow.tech_defs, gate.get("tech", &""))
 		var need_names := (gate.get("any", [gate.get("tech", &"")]) as Array).map(func(id: StringName) -> String: return Names.of(TechService.find(_flow.tech_defs, id)))
-		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.needs_level") % [UiText.t("tech.needs_or").join(need_names), gate["level"]] if need_tech != null else UiText.t("tech.deed_%s" % gate.get("deed", "")),
-			LINE_SIZE, UiPalette.DIM, TEXT_WIDTH))
-	_cost.add_child(_rule())
-	if def.is_mechanism():     # 319：机制树只花见识
-		_cost.add_child(_ledger_row(UiText.t("tech.insight"), str(tier.insight), UiText.t("tech.owned") % _meta.insight,
-			_meta.insight >= tier.insight, UiText.t("tech.insight_tip") % [tier.insight, _meta.insight]))
-		_cost.add_child(UiTheme.make_wrapped(UiText.t("tech.insight_how"), SMALL_SIZE, UiPalette.DIM, TEXT_WIDTH))
+		_cost.add_child(_unmet(UiText.t("tech.needs_level") % [UiText.t("tech.needs_or").join(need_names), gate["level"]] if need_tech != null else UiText.t("tech.deed_%s" % gate.get("deed", ""))))
+	var insight := def.is_mechanism()     # 319：机制树只花见识
+	var need := tier.insight if insight else tier.funds
+	var own := _meta.insight if insight else _meta.funds
+	var row := UiTheme.hbox(10)
+	row.name = "Price"
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.tooltip_text = UiText.t("tech.insight_tip" if insight else "tech.funds_tip") % [need, own] + ("\n" + UiText.t("tech.insight_how") if insight else "")
+	if insight:
+		row.add_child(UiTheme.make_label(UiText.t("tech.insight"), BODY_SIZE, UiTheme.STONE_INK))
 	else:
-		var rich := _meta.funds >= tier.funds
-		var funds_row := _ledger_row("", str(tier.funds), UiText.t("tech.owned") % _meta.funds, rich,
-			UiText.t("tech.funds_tip") % [tier.funds, _meta.funds])
-		_coin_head(funds_row)
-		_cost.add_child(funds_row)
+		var coin := UiTheme.picture(CoinLabel.coin_icon(roundi(BODY_SIZE * CoinLabel.COIN_SCALE)), TextureRect.STRETCH_KEEP_CENTERED)
+		coin.name = "Coin"
+		coin.custom_minimum_size = Vector2(28, 28)
+		coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(coin)
+	row.add_child(_num("%d / %d" % [own, need], own >= need, 0.0))
+	if own >= need:
+		row.add_child(_tick())
+	_cost.add_child(row)
+
+
+## 材料表；不要材料的整块不摆
+func _fill_materials(def: TechDef, tier: TechTier) -> void:
 	var keys: Array = tier.items.keys()
 	keys.sort()
-	var open := missing.is_empty()
+	if keys.is_empty():
+		return
+	var open := TechService.prereqs_met(_meta, def)
+	var card := StoneKit.slate(14)
+	card.name = "Materials"
+	_cost.add_child(card)
+	var table := UiTheme.vbox(4)
+	card.add_child(table)
+	var head := UiTheme.hbox(8)
+	table.add_child(head)
+	head.add_child(_cell(UiText.t("tech.col_item"), StoneKit.HEAD_FONT + 1, StoneKit.BRASS, 0.0))
+	for pair in [["tech.col_given", COL_GIVEN], ["tech.col_have", COL_HAVE], ["tech.col_lack", COL_SHORT]]:
+		head.add_child(_cell(UiText.t(pair[0]), StoneKit.HEAD_FONT + 1, StoneKit.BRASS, pair[1]))
+	var give := givable()
+	var total := 0
+	for key in give:
+		total += int(give[key])
+	var slot := Control.new()
+	slot.custom_minimum_size = Vector2(COL_KEY, 40)
+	if give.size() > 1:     # 只有一样可交时，那一行的【交 k】就够了
+		slot.free()
+		_submit_all = UiTheme.make_stone_button(UiText.t("tech.submit_all") % total, func(): ask_submit(give), true, Vector2(COL_KEY, 40), 16)
+		_submit_all.name = "SubmitAll"
+		head.add_child(_submit_all)
+	else:
+		head.add_child(slot)
+	var lacks: Array[String] = []
 	for key in keys:
 		var id := StringName(String(key))
 		var need := int(tier.items[key])
@@ -347,23 +498,92 @@ func _refresh() -> void:
 		var item_def := _flow.items.get_def(id) if _flow.items != null else null
 		var name_ := Names.of(item_def) if item_def != null else String(key)
 		var pays := TechService.payable(_meta, String(key), _pay_with.get(String(key), &""))
-		var own := pays.size()
-		var row := _ledger_row(name_ + (UiText.t("tech.material_done") if have >= need else ""), "%d / %d" % [have, need],
-			UiText.t("tech.owned") % own, have >= need, UiText.t("tech.material_tip") % [name_, have, need])
-		var k := mini(maxi(0, need - have), own)
-		if open and k > 0:
-			var btn := UiTheme.make_stone_button(UiText.t("tech.submit_k") % k, submit_many.bind(id, k), false, Vector2.ZERO, 16)     # 乙 石刻：木牌
+		var lack := maxi(0, need - have - pays.size())
+		if lack > 0:
+			lacks.append("%s ×%d" % [name_, lack])
+		var row := UiTheme.hbox(8)
+		row.name = "Mat_" + String(key)
+		row.custom_minimum_size.y = ROW_H
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = UiText.t("tech.material_tip") % [name_, have, need]
+		row.draw.connect(func(): row.draw_line(Vector2(0, -2), Vector2(row.size.x, -2), StoneKit.RULE, 1.0))
+		table.add_child(row)
+		var icon := ForgeDrawer.MatIcon.new()
+		icon.def = item_def if item_def != null else (pays[0].def if not pays.is_empty() else null)
+		icon.custom_minimum_size = Vector2(ICON, ICON)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
+		row.add_child(_cell(name_, LINE_SIZE, StoneKit.TEXT, 0.0))
+		row.add_child(_cell("%d / %d" % [have, need], LINE_SIZE, StoneKit.TEXT, COL_GIVEN))
+		row.add_child(_cell(str(pays.size()), LINE_SIZE, StoneKit.TEXT, COL_HAVE))
+		row.add_child(_cell(str(lack) if lack > 0 else "", LINE_SIZE, LACK_INK, COL_SHORT))
+		if have >= need:
+			var done := _tick()
+			done.custom_minimum_size.x = COL_KEY
+			row.add_child(done)
+		elif open and give.has(String(key)):
+			var k := int(give[String(key)])
+			var btn := UiTheme.make_stone_button(UiText.t("tech.submit_k") % k, func(): ask_submit({String(key): k}), false, Vector2(COL_KEY, 36), 16)
 			btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(btn)
-			(row.get_child(1) as Control).custom_minimum_size.x = 48.0     # 有键的一行紧一点，名字才写得下
-			(row.get_child(2) as Control).custom_minimum_size.x = 0.0
 			_submit_buttons[String(key)] = btn
-		_cost.add_child(row)
+		else:
+			var blank := Control.new()
+			blank.custom_minimum_size.x = COL_KEY
+			row.add_child(blank)
 		if TechService.is_any_part(String(key)) and have < need:
-			_any_row(row, String(key), pays, pays.slice(0, k))
-	_action.visible = true
-	_action.text = UiText.t("tech.light_up") if def.max_level() <= 1 else UiText.t("tech.upgrade")     # 单级「点亮」、多级「升级」
-	_action.disabled = not TechService.ready(_meta, def)
+			_any_row(table, row, String(key), pays, pays.slice(0, int(give.get(String(key), 0))))
+	if not lacks.is_empty():
+		_why.text = UiText.t("tech.short") % UiText.t("hud.buff_sep").join(lacks)
+
+
+const LACK_INK := Color("ff8a70")
+
+
+## 详情里的段头：石上墨字，下面一道细线
+func _section(text: String) -> Control:
+	var col := UiTheme.vbox(3)
+	col.add_child(UiTheme.make_label(text, SMALL_SIZE, UiPalette.DIM))
+	var line := ColorRect.new()
+	line.color = Color(UiTheme.INK, 0.35)
+	line.custom_minimum_size = Vector2(0, 1)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(line)
+	return col
+
+
+func _unmet(text: String) -> Label:
+	return UiTheme.make_wrapped(text, BODY_SIZE, StoneKit.RED, TEXT_WIDTH)
+
+
+## 表里一格：[param w] = 0 是名称（占满、放不下收成省略号），别的右对齐
+func _cell(text: String, font: int, ink: Color, w: float) -> Label:
+	var l := UiTheme.fixed_color(UiTheme.make_label(text, font, ink), ink)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if w > 0.0:
+		l.custom_minimum_size.x = w
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return l
+
+
+## 账单那套数字
+func _num(text: String, enough: bool, w: float) -> Label:
+	var n := UiTheme.make_label(text, BODY_SIZE + 2, UiTheme.STONE_INK if enough else StoneKit.RED)
+	n.add_theme_font_override("font", UiPalette.numeral_font())
+	n.custom_minimum_size.x = w
+	return n
+
+
+func _tick() -> Label:
+	var l := UiTheme.make_label("✓", LINE_SIZE + 2, UiPalette.GOOD)
+	l.name = "Tick"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return l
 
 
 ## 到 [param at] 级时，按现在的选法给什么
@@ -426,57 +646,8 @@ func alt_keys() -> Dictionary:
 	return _alt_keys
 
 
-## 226 §1.5 账目行：名称（左）｜数（右对齐，数字字体）｜拥有 n；行下一道淡墨线。[param done] = 这一项够了（数写成绿）
-func _ledger_row(label: String, number: String, own: String, done: bool, tip: String) -> HBoxContainer:
-	var row := UiTheme.hbox(8)
-	row.tooltip_text = tip
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	var l := UiTheme.make_label(label, BODY_SIZE, UiPalette.FG)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.clip_text = true
-	row.add_child(l)
-	var n := Label.new()
-	n.text = number
-	var ls := LabelSettings.new()     # 账单那套数字：Cinzel Bold（缺的字落到思源宋体 Bold）
-	ls.font = UiPalette.numeral_font()
-	ls.font_size = UiTheme.sz(NUM_SIZE)
-	ls.font_color = UiPalette.GOOD.darkened(0.35) if done else UiTheme.INK
-	n.label_settings = ls
-	n.custom_minimum_size.x = NUM_W
-	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(n)
-	var o := UiTheme.make_label(own, SMALL_SIZE, UiPalette.DIM)
-	o.custom_minimum_size.x = OWN_W
-	o.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(o)
-	row.draw.connect(func(): row.draw_line(Vector2(0, row.size.y + 1), Vector2(row.size.x, row.size.y + 1), Color(UiTheme.INK, 0.25), 1.0))     # 行下一道淡墨线
-	return row
-
-
-## 钱那一行的名称格放一枚金币，不写「钱」字（作者 10-24：钱 = 金币图标 + 数字）
-func _coin_head(row: HBoxContainer) -> void:
-	var head := row.get_child(0) as Label
-	var coin := TextureRect.new()
-	coin.name = "Coin"
-	coin.texture = CoinLabel.coin_icon(roundi(BODY_SIZE * CoinLabel.COIN_SCALE))
-	coin.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(coin)
-	coin.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-
-
-## 一道淡墨线（账目表头的上沿）
-func _rule() -> ColorRect:
-	var r := ColorRect.new()
-	r.color = Color(UiTheme.INK, 0.35)
-	r.custom_minimum_size = Vector2(0, 1)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return r
-
-
 ## TECH-PAY-01：能任选的材料下面多一小行 —— 一枚记号 + 接下来交的是哪种；停上去列出能用的几种。手里不止一种时，点这两行换着交
-func _any_row(row: HBoxContainer, key: String, pays: Array[ItemInstance], next: Array[ItemInstance]) -> void:
+func _any_row(table: Container, row: HBoxContainer, key: String, pays: Array[ItemInstance], next: Array[ItemInstance]) -> void:
 	var names: Array[String] = []
 	for id in _flow.items.ids():
 		var d := _flow.items.get_def(id)
@@ -490,12 +661,12 @@ func _any_row(row: HBoxContainer, key: String, pays: Array[ItemInstance], next: 
 		tip += "\n" + UiText.t("tech.any_switch")
 	var line := UiTheme.hbox(6)
 	line.name = "Any"
-	line.add_child(CampGlyph.alone("any", 18.0, UiPalette.DIM))
+	line.add_child(CampGlyph.alone("any", 18.0, StoneKit.DIM))
 	var using := {}
 	for inst in next:
 		using[Names.of(inst.def)] = true
-	line.add_child(UiTheme.make_label(UiText.t("tech.pays_with") % UiText.t("hud.buff_sep").join(using.keys()) if not using.is_empty() else UiText.t("tech.any_epic"), SMALL_SIZE, UiPalette.DIM))
-	_cost.add_child(line)
+	line.add_child(UiTheme.make_label(UiText.t("tech.pays_with") % UiText.t("hud.buff_sep").join(using.keys()) if not using.is_empty() else UiText.t("tech.any_epic"), SMALL_SIZE, StoneKit.DIM))
+	table.add_child(line)
 	for one: Control in [row, line]:
 		one.tooltip_text = tip if one == line else one.tooltip_text + "\n" + tip
 		one.mouse_filter = Control.MOUSE_FILTER_STOP if kinds.size() > 1 else Control.MOUSE_FILTER_PASS
@@ -519,26 +690,23 @@ func switch_pay(key: StringName) -> StringName:
 	return _pay_with[String(key)]
 
 
-static func _texts_of(box: Container) -> String:
+## 一块里写的字：横排的一行用全角空格隔开，竖排的一行一行
+static func _texts_of(box: Control) -> String:
 	var parts: Array[String] = []
 	for c in box.get_children():
-		if c is Label:
-			parts.append((c as Label).text)
-		elif c is HBoxContainer:     # 账目行：名称 / 数 / 拥有 n
-			var row: Array[String] = []
-			for l in c.get_children():
-				if l is Label:
-					row.append((l as Label).text)
-			parts.append("　".join(row))
-	return "\n".join(parts)
+		var text := (c as Label).text if c is Label else (_texts_of(c) if c is Container else "")
+		if text != "":
+			parts.append(text)
+	return ("　" if box is HBoxContainer else "\n").join(parts)
 
 
-## 229 树区：羊皮底纸（固定背景，原大 936 × 700，放不下等比缩、居中）+ 一个滚动窗口，铺在羊皮的双线框里（离图边 `content_inset`）；
+## 229 树区：羊皮底纸（固定背景，原大 936 × 700，等比铺满、居中）+ 一个滚动窗口，铺在羊皮的双线框里（离图边 `content_inset`）；
 ## 树在窗口里居中，比窗口高才滚
 class TreeArea:
 	extends Control
 
 	const PAPER := "tech/tech_tree_hide"
+	const MAX_SCALE := 1.18
 	const PAPER_SIZE := Vector2(936, 700)
 	const INSET := 72.0
 	## 最小：原大的九成
@@ -566,9 +734,9 @@ class TreeArea:
 		UiTheme.set_tone(self, UiTheme.TONE_LIGHT)
 		resized.connect(_arrange)
 
-	## 底纸在本控件里的框（等比、不放大）
+	## 底纸在本控件里的框（等比，最多放大 [constant MAX_SCALE]）
 	func paper_rect() -> Rect2:
-		var k := minf(1.0, minf(size.x / PAPER_SIZE.x, size.y / PAPER_SIZE.y))
+		var k := minf(MAX_SCALE, minf(size.x / PAPER_SIZE.x, size.y / PAPER_SIZE.y))
 		var s := PAPER_SIZE * k
 		return Rect2(((size - s) * 0.5).floor(), s.floor())
 

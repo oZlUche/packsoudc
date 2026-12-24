@@ -570,9 +570,10 @@ func deal() -> bool:
 	return true
 
 
-## 不成交：你给的东西先回自己的棋盘（放不下到地上），腾出原位；你拿的货再放回他棋盘原位（放不下就找空位）；钱收回、随身格撤下
+## 双方先收回未成交的货，再放回各自棋盘，避免临时占格把原有物品挤到地上。
 func cancel_table() -> void:
 	returning = true
+	var mine: Array[ItemInstance] = []
 	for v in board.items():
 		var inst := v as ItemInstance
 		if _owned.has(inst.uid):
@@ -587,8 +588,13 @@ func cancel_table() -> void:
 		if inst == null:
 			continue
 		var at: Array = _owned[uid]
-		if not board.place(inst, at[0], int(at[1])):
-			board.try_add(inst)
+		if not board.place(inst, at[0], int(at[1])) and not board.try_add(inst):
+			if home_ground != null:
+				home_ground.admit(inst)
+	for inst in mine:
+		if home_board == null or not home_board.try_add(inst, true):
+			if home_ground != null:
+				home_ground.admit(inst)
 	belt_on.clear()
 	my_coins = 0
 	his_coins = 0

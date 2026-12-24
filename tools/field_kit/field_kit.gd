@@ -44,7 +44,7 @@ func _ready() -> void:
 	db.load_dir()
 	art.install(db)
 	for id in Art.ITEMS + Art.CLOTH.keys():
-		if ItemPainter.art_of(db.get_def(id), CELL) == null:
+		if ItemPainter.art_of(Art.legacy_def(db,id), CELL) == null:
 			push_error("Missing kit texture: " + id)
 			failed = true
 	board.position = AT
@@ -83,7 +83,7 @@ func _load_stage(n: int) -> void:
 	var grid := GridInventory.new(Vector2i(8,6), 1, true)
 	var entries: Array = [EARLY, EARLY + MID, LATE][n-1]
 	for entry in entries:
-		var inst := ItemInstance.create(db.get_def(entry[0]))
+		var inst := ItemInstance.create(Art.legacy_def(db,entry[0]))
 		if not grid.place(inst, Vector2i(entry[1],entry[2]), entry[3] if entry.size() > 3 else 0):
 			push_error("Cannot place " + str(entry))
 			failed = true

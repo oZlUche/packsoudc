@@ -165,7 +165,7 @@ static func run_note(t: TestCase) -> void:
 	t.eq(U._effect(r, "drowned_note").size(), 1, "只记第二下")
 	t.eq((hits.call(fight.call([with[0]], 18.0, 0.0)) as Array).size(), 1, "没带：一下就停")
 	t.eq(U._effect(fight.call(with, 500.0, 50.0), "drowned_note").size(), 0, "耐力够：照旧")
-	var both: BattleResult = fight.call(with + [["snapped_string", Vector2i(0, 0)]], 18.0, 0.0)
+	var both: BattleResult = fight.call(with + [["snapped_string", Vector2i(1, 0)]], 18.0, 0.0)
 	t.check(U._effect(both, "drowned_note").is_empty() and U._effect(both, "snapped_string").size() > 1, "贴着断弦的先付生命")
 	var d := db.get_def(&"drowned_note")
 	t.eq([d.cell_count(), d.weight, d.rarity, d.description, d.is_no_random_source()], [2, 1, 4, "", true], "两格、重 1、传说、说明空、搜不出来")

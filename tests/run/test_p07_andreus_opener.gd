@@ -148,7 +148,7 @@ static func run_weapons(t: TestCase) -> void:
 	t.eq(O.spec_why(plain["spec"], plain["other"]), O.W_NOT_WEAPON, "盾不是武器")
 	t.eq(O.spec_why(plain["spec"], 12345), O.W_NONE, "不在身上")
 	var caller := _sword(func(r: AbilityRule) -> void: r.effects.append(CallItem.new()))
-	var called := _spec_with(caller, Vector2i(2, 0))
+	var called := _spec_with(caller, Vector2i(1, 0))
 	t.eq(O.spec_why(called["spec"], called["club"]), O.W_CALLED, "被右边的件调用：左侧调用件")
 	t.eq(O.spec_why(called["spec"], called["other"]), O.W_OK, "调用它的那件自己照样能选")
 	var passive := _sword(func(r: AbilityRule) -> void: r.trigger = OnBattleStart.new())

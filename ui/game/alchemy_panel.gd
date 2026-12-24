@@ -1,67 +1,51 @@
-## 354：后勤「炼金」页（[Alchemy]）。作者 2026-11-21 选 C 炼成阵、尘图标 A（UI设计，`assets/ui/alchemy/layout.json`）：
-## 顶上一块小木牌写现有的尘；地上一个炼成阵，三角的三个角各放一件勾了的素材（多于三件轮流叠到三个角上，角下 ×n）；
-## 阵心是要得的尘（叠在光晕上，没勾时不画）；下面一张纸条：「→ 尘 +N」、「卖掉 金币 N · 折损 N%」、【一键炼金】【炼化】（两步确认）。
-## 右边仓库进勾选模式（[method rule]）。不垫粗布，墙透出来；版面按中列宽等比缩（同苗圃页）。
-## 第七节（作者 2026-11-21 11:39）：仓库里每一件都勾得上（锁定的除外）；勾了剧情独有 / 委托要交的，纸条上红字写「拿不回来」，第一下【炼化】再说一遍。
-## 尘牌下面一行筛选（标签 + 稀有度，和仓库页筛选牌是同一个筛选）；【一键炼金】= 勾上合筛选的、跳过锁定 / 收藏 / 独有 / 委托 / 出征携带（[method Alchemy.auto_picks]），
-## 纸条写跳过几件；没选标签或一件可炼都没有时暗着
-extends VBoxContainer
+## 354：「炼金」页（[Alchemy]）。炼金定稿（docs/plans/2026-12-21-navigation/alchemy.html 第六轮，作者 12-21）：左仓右单。
+## [codeblock]
+## 左：仓库进勾选模式（[method rule]），挂牌右边一排筛选（标签、稀有度，和仓库页是同一个筛选）和【一键炼金】（[member tools]，[MetaScreen] 摆上去）
+## 右：浅石框 —— 已选材料：几种几件
+##               深石板清单，同种跨页合一行：图标和名字｜−[数量]+｜出售价｜×（悬停名字看各页几件）；拿不回来的名字写红
+##               深石板：尘 现在 → 炼完、+N；出售能得多少、折损
+##               【清空】【炼化 n 件】
+## [/codeblock]
+## 清单按先后排，加减不换行序：加先拿当前页的，跳过锁定、收藏、独有、委托要交和出征携带的（[method Alchemy.auto_picks]）；减到零就去掉这一行。
+## 【炼化】两步确认，改了清单就重来；里面有拿不回来的（第七节）改成弹窗一样样列出来（[signal confirm_asked]）
+extends MarginContainer
 
 signal changed()
 ## 有话要说（炼了多少；不能炼的原因）
 signal said(text: String, warn: bool)
+## 里面有拿不回来的：[MetaScreen] 弹窗列出来，点了确认调 [param go]。[param batch]：`[{"def", "n", "own"}]`
+signal confirm_asked(batch: Array[Dictionary], go: Callable)
 
 const ART := "alchemy/"
 const CONFIRM_SEC := 2.0
-## 版面（layout.json，中列宽 392）
-const W := 392.0
-const TOP_Y := 24.0
-const CIRCLE := 340.0
-const CIRCLE_CY := 330.0
-const RADIUS := 136.0
-const ANGLES: Array[float] = [-90.0, 30.0, 150.0]
-const NODE := 76.0
-const ITEM := 60.0
-const PEEK := 6.0
-const GLOW := 128.0
-const CENTER_DUST := 70.0
-const SLIP_Y := 590.0
-const SLIP_H := 260.0
-## 第七节：筛选那一行
-const FILTER_GAP := 8.0
-const TAG_W := 160.0
-const RARITY_W := 138.0
-const FILTER_H := 34.0
-const NOTE_FONT := 15
-## 358（UI设计 A，作者选定）：拿不回来那件的角套红圈；纸条上的警告带
-const RING := 96.0
-const BAND_INSET := 22.0
-const BAND_ICON := 26.0
-const BAND_BAR := 4.0
-## 警告带里名字那一栏最宽多少（纸条内宽 − 两边缩进 − 竖线、小图），再长就折行
-const BAND_NAME_W := 200.0
-const BAND_BG := Color(0.604, 0.184, 0.133, 0.08)
-const H := SLIP_Y + SLIP_H + 20.0
-const LIGHT := Color("f1e3c2")
-const LOSS_RED := Color("9a2f22")
+const WIDTH := 640.0
+const ICON := 42.0
+const ROW_H := 54.0
+const FONT := 18
+const COL_COUNT := 156.0
+const COL_SELL := 80.0
+const COL_X := 40.0
+const TAG_W := 170.0
+const RARITY_W := 150.0
+const FILTER_H := 40.0
+const LOSS_RED := Color("ff8a70")
 
 var flow: GameFlow = null
 var shelf: WarehousePages = null
+## 仓库挂牌右边那一排：筛选和【一键炼金】
+var tools: HBoxContainer = null
 var go_btn: Button = null
 var auto_btn: Button = null
+var clear_btn: Button = null
 var tag_pick: OptionButton = null
 var rarity_pick: OptionButton = null
-var _danger: Label = null
-var _band: Control = null
-var _band_icon: TextureRect = null
-var _slip: PanelContainer = null
-var _skip: Label = null
 var confirm_left := 0.0
-var _frame: Control = null
-var _stage: Control = null
+var _skip: Label = null
+var _sum: Label = null
+var _list: VBoxContainer = null
+## 道具 id → 那一行，按先后
+var _rows: Dictionary = {}
 var _have: Label = null
-var _nodes: Array[Control] = []
-var _center: Control = null
 var _gain: Label = null
 var _funds: CoinLabel = null
 var _loss: Label = null
@@ -73,201 +57,147 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> void:
 	name = "AlchemyPanel"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(scroll)
-	_frame = Control.new()
-	_frame.name = "StageFrame"
-	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_frame.custom_minimum_size = Vector2(0, H)
-	scroll.add_child(_frame)
-	_stage = Control.new()
-	_stage.name = "Stage"
-	_stage.size = Vector2(W, H)
-	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiTheme.set_tone(_stage, UiTheme.TONE_DARK)
-	_frame.add_child(_stage)
-	_frame.resized.connect(_fit)
+	_build_tools()
 	_build()
-	shelf.selection_changed.connect(refresh)
+	shelf.selection_changed.connect(_on_picked)
 	shelf.filter_changed.connect(refresh)
 	flow.meta.warehouse.changed.connect(_refresh_tags)
 	visibility_changed.connect(_reset_confirm)
+	tree_exiting.connect(func():
+		if is_queued_for_deletion() and is_instance_valid(tools) and tools.get_parent() == null:
+			tools.queue_free())
 	_refresh_tags()
 	refresh()
 
 
-## 版面按中列宽等比缩（最大 1 倍），横向居中
-func _fit() -> void:
-	var k := clampf(_frame.size.x / W, 0.3, 1.0) if _frame.size.x > 0.0 else 1.0
-	_stage.scale = Vector2(k, k)
-	_stage.position = Vector2((_frame.size.x - W * k) * 0.5, 0.0)
-	_frame.custom_minimum_size.y = H * k
+func _build_tools() -> void:
+	tools = UiTheme.hbox(8)
+	tools.name = "AlchemyTools"
+	tools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiTheme.set_tone(tools, UiTheme.TONE_LIGHT)
+	tag_pick = _pick("AlchemyTag", TAG_W)
+	tag_pick.item_selected.connect(func(i: int): shelf.set_filter(StringName(String(tag_pick.get_item_metadata(i))), shelf.filter_rarity))
+	rarity_pick = _pick("AlchemyRarity", RARITY_W)
+	WarehouseTools.fill_rarities(rarity_pick)
+	rarity_pick.item_selected.connect(func(i: int): shelf.set_filter(shelf.filter_tag, int(WarehouseTools.RARITIES[i][1])))
+	var skip_tag := StoneKit.tag("", 15)     # 跳过几件写在小签里（字不裸）
+	skip_tag.name = "Skipped"
+	skip_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_skip = skip_tag.get_node("Text") as Label
+	tools.add_child(skip_tag)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_child(gap)
+	auto_btn = UiTheme.make_stone_button(UiText.t("alchemy.auto"), one_click, false, Vector2(140, FILTER_H), FONT)
+	auto_btn.name = "AlchemyAuto"
+	auto_btn.tooltip_text = UiText.t("alchemy.auto_tip")
+	auto_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tools.add_child(auto_btn)
+
+
+func _pick(node_name: String, w: float) -> OptionButton:
+	var p := OptionButton.new()
+	p.name = node_name
+	p.custom_minimum_size = Vector2(w, FILTER_H)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.fit_to_longest_item = false     # 宽定死，字长了缩字号
+	p.clip_text = true
+	UiTheme.dress_wood_option(p, 16)
+	tools.add_child(p)
+	return p
 
 
 func _build() -> void:
-	var plaque := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 18, 6, 18, 6)     # 顶上一小块：现有的尘
-	plaque.name = "Have"
-	UiTheme.set_tone(plaque, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
-	var head := UiTheme.hbox(8)
-	head.alignment = BoxContainer.ALIGNMENT_CENTER
-	head.add_child(dust_icon(42.0))
-	_have = UiTheme.make_label("", 30, UiTheme.INK)
-	_have.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	head.add_child(_have)
-	plaque.add_child(head)
-	plaque.tooltip_text = UiText.t("alchemy.dust")
-	plaque.mouse_filter = Control.MOUSE_FILTER_PASS
-	_stage.add_child(plaque)
-	plaque.resized.connect(func(): plaque.position = Vector2((W - plaque.size.x) * 0.5, TOP_Y))
-	var filters := UiTheme.hbox(8)     # 第七节：筛选（和仓库页筛选牌同一个）；358 A：尘牌正下方两块浅色木签下拉
-	filters.name = "Filter"
-	filters.alignment = BoxContainer.ALIGNMENT_CENTER
-	filters.size = Vector2(W, FILTER_H)
-	UiTheme.set_tone(filters, UiTheme.TONE_LIGHT)
-	plaque.resized.connect(func(): filters.position = Vector2(0, TOP_Y + plaque.size.y + FILTER_GAP))
-	tag_pick = OptionButton.new()
-	tag_pick.name = "AlchemyTag"
-	tag_pick.custom_minimum_size = Vector2(TAG_W, FILTER_H)
-	tag_pick.fit_to_longest_item = false     # 宽定死，字长了缩字号（英文大字不撑出中列）
-	tag_pick.clip_text = true
-	tag_pick.item_selected.connect(func(i: int): shelf.set_filter(StringName(String(tag_pick.get_item_metadata(i))), shelf.filter_rarity))
-	UiTheme.dress_wood_option(tag_pick, 16)
-	filters.add_child(tag_pick)
-	rarity_pick = OptionButton.new()
-	rarity_pick.name = "AlchemyRarity"
-	rarity_pick.custom_minimum_size = Vector2(RARITY_W, FILTER_H)
-	rarity_pick.fit_to_longest_item = false
-	rarity_pick.clip_text = true
-	WarehouseTools.fill_rarities(rarity_pick)
-	rarity_pick.item_selected.connect(func(i: int): shelf.set_filter(shelf.filter_tag, int(WarehouseTools.RARITIES[i][1])))
-	UiTheme.dress_wood_option(rarity_pick, 16)
-	filters.add_child(rarity_pick)
-	_stage.add_child(filters)
-	var c := Vector2(W * 0.5, CIRCLE_CY)
-	_stage.add_child(_pic("circle", Rect2(c - Vector2(CIRCLE, CIRCLE) * 0.5, Vector2(CIRCLE, CIRCLE))))
-	for a in ANGLES:
-		var at := c + Vector2(cos(deg_to_rad(a)), sin(deg_to_rad(a))) * RADIUS
-		var n := Control.new()
-		n.name = "Node%d" % _nodes.size()
-		n.position = at - Vector2(NODE, NODE) * 0.5
-		n.size = Vector2(NODE, NODE)
-		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		n.add_child(_pic("node", Rect2(Vector2.ZERO, Vector2(NODE, NODE))))
-		_stage.add_child(n)
-		_nodes.append(n)
-	_center = Control.new()
-	_center.name = "Center"
-	_center.position = c - Vector2(GLOW, GLOW) * 0.5
-	_center.size = Vector2(GLOW, GLOW)
-	_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_center.add_child(_pic("center_glow", Rect2(Vector2.ZERO, Vector2(GLOW, GLOW))))
-	var cd := dust_icon(CENTER_DUST)
-	cd.position = Vector2(GLOW - CENTER_DUST, GLOW - CENTER_DUST) * 0.5
-	cd.size = Vector2(CENTER_DUST, CENTER_DUST)
-	_center.add_child(cd)
-	_stage.add_child(_center)
-	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 20, 16, 20, 16)     # 纸条
-	slip.name = "Slip"
-	UiTheme.set_tone(slip, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
-	slip.position = Vector2(20, SLIP_Y)
-	slip.custom_minimum_size.x = W - 40.0
-	_stage.add_child(slip)
-	_slip = slip
-	var col := UiTheme.vbox(10)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	slip.add_child(col)
-	var gain := UiTheme.hbox(8)
-	gain.name = "Gain"
-	gain.alignment = BoxContainer.ALIGNMENT_CENTER
-	gain.add_child(UiTheme.make_label("→", 28, UiTheme.INK_SOFT))
-	gain.add_child(dust_icon(44.0))
-	_gain = UiTheme.make_label("", 32, UiTheme.INK)
-	_gain.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	gain.add_child(_gain)
-	col.add_child(gain)
-	var line2 := UiTheme.hbox(6)
-	line2.alignment = BoxContainer.ALIGNMENT_CENTER
-	line2.add_child(UiTheme.make_label(UiText.t("alchemy.or_sell"), 18, UiTheme.INK_SOFT))
-	_funds = CoinLabel.make(0, UiTheme.sz(18), UiTheme.INK_SOFT)
+	var box := StoneKit.frame(20)
+	box.custom_minimum_size.x = WIDTH
+	add_child(box)
+	var col := UiTheme.vbox(12)
+	box.add_child(col)
+	var head := UiTheme.hbox(14)
+	col.add_child(head)
+	var title := UiTheme.make_label(UiText.t("alchemy.picked"), 24, UiTheme.STONE_INK)
+	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
+	head.add_child(title)
+	_sum = UiTheme.make_label("", FONT, UiTheme.STONE_INK)
+	_sum.name = "Sum"
+	_sum.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_sum)
+
+	var card := StoneKit.slate(14)
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(card)
+	var table := UiTheme.vbox(4)
+	card.add_child(table)
+	var cols := UiTheme.hbox(10)
+	table.add_child(cols)
+	cols.add_child(_cell(UiText.t("alchemy.col_item"), 16, StoneKit.BRASS, 0.0))
+	cols.add_child(_cell(UiText.t("alchemy.col_count"), 16, StoneKit.BRASS, COL_COUNT))
+	cols.add_child(_cell(UiText.t("alchemy.col_sell"), 16, StoneKit.BRASS, COL_SELL))
+	cols.add_child(_cell("", 16, StoneKit.BRASS, COL_X))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	table.add_child(scroll)
+	_list = UiTheme.vbox(4)
+	_list.name = "Picked"
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_list)
+
+	var result := StoneKit.slate(14)
+	result.name = "Result"
+	col.add_child(result)
+	var lines := UiTheme.vbox(8)
+	result.add_child(lines)
+	var dust := UiTheme.hbox(10)
+	lines.add_child(dust)
+	dust.add_child(dust_icon(46.0))
+	dust.add_child(_cell(UiText.t("alchemy.dust"), FONT, StoneKit.TEXT, 0.0))
+	_have = _cell("", 24, StoneKit.TEXT, 1.0)
+	dust.add_child(_have)
+	_gain = _cell("", 24, StoneKit.GOLD, 1.0)
+	_gain.name = "Gain"
+	dust.add_child(_gain)
+	var sell := UiTheme.hbox(8)
+	lines.add_child(sell)
+	var or_sell := _cell(UiText.t("alchemy.or_sell"), 16, StoneKit.DIM, 1.0)
+	sell.add_child(or_sell)
+	_funds = CoinLabel.make(0, UiTheme.sz(16), StoneKit.TEXT)
 	_funds.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	line2.add_child(_funds)
-	line2.add_child(UiTheme.make_label("·", 18, UiTheme.INK_SOFT))
-	_loss = UiTheme.make_label("", 18, LOSS_RED)
+	_funds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sell.add_child(_funds)
+	_loss = _cell("", 16, LOSS_RED, 1.0)
 	_loss.name = "Loss"
 	_loss.mouse_filter = Control.MOUSE_FILTER_PASS
-	line2.add_child(_loss)
-	col.add_child(line2)
-	col.add_child(_build_band())
-	_skip = UiTheme.make_label("", NOTE_FONT, UiTheme.INK_SOFT)
-	_skip.name = "Skipped"
-	_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_skip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_skip)
-	var row := UiTheme.hbox(12)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	auto_btn = UiTheme.make_stone_button(UiText.t("alchemy.auto"), one_click, false, Vector2(132, 48), 18)
-	auto_btn.name = "AlchemyAuto"
-	auto_btn.tooltip_text = UiText.t("alchemy.auto_tip")
-	row.add_child(auto_btn)
-	go_btn = UiTheme.make_stone_button(UiText.t("alchemy.go"), press_go, true, Vector2(140, 52), 20)
+	sell.add_child(_loss)
+
+	var foot := UiTheme.hbox(12)
+	col.add_child(foot)
+	clear_btn = UiTheme.make_stone_button(UiText.t("alchemy.clear"), func(): shelf.clear_selection(), false, Vector2(140, 60), FONT)
+	clear_btn.name = "AlchemyClear"
+	foot.add_child(clear_btn)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(gap)
+	go_btn = UiTheme.make_stone_button(UiText.t("alchemy.go"), press_go, true, Vector2(250, 60), 22)
 	KeyWalk.risky(go_btn)
 	go_btn.name = "AlchemyGo"
 	RightCancel.bind(go_btn, disarm)     # 409 第 2 条：等第二下时右键 = 立刻回弹
-	row.add_child(go_btn)
-	col.add_child(row)
+	foot.add_child(go_btn)
 
 
-## 358 A：警告带 —— 左右各缩 [constant BAND_INSET]；左边红竖线、淡红底（[Band] 自己画）；里面小图 + 粗体红名字 + 红字「炼了拿不回来」
-func _build_band() -> Control:
-	var row := UiTheme.hbox(0)
-	row.name = "DangerRow"
-	var pad_l := Control.new()
-	pad_l.custom_minimum_size.x = BAND_INSET
-	row.add_child(pad_l)
-	var band := Band.new()
-	band.name = "Band"
-	band.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(band)
-	var pad_r := Control.new()
-	pad_r.custom_minimum_size.x = BAND_INSET
-	row.add_child(pad_r)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(BAND_BAR + 4.0, BAND_ICON + 12.0)
-	band.add_child(gap)
-	_band_icon = TextureRect.new()
-	_band_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_band_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_band_icon.custom_minimum_size = Vector2(BAND_ICON, BAND_ICON)
-	_band_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	band.add_child(_band_icon)
-	_danger = UiTheme.make_label("", NOTE_FONT, LOSS_RED)
-	_danger.name = "Danger"
-	_danger.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	var words := HFlowContainer.new()     # 名字后面跟「炼了拿不回来」；放不下整句挪到下一行，不从字中间断
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	band.add_child(words)
-	_danger.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	words.add_child(_danger)
-	var tail := UiTheme.make_label(UiText.t("alchemy.guard_tail"), NOTE_FONT - 1, LOSS_RED)
-	tail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	words.add_child(tail)
-	var end := Control.new()
-	end.custom_minimum_size.x = 4.0
-	band.add_child(end)
-	_band = row
-	return row
-
-
-## 警告带的底：淡红底 + 左边红竖线
-class Band extends HBoxContainer:
-	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), BAND_BG)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(BAND_BAR, size.y)), LOSS_RED)
+## 一格字：[param w] = 0 占满、左对齐、放不下收成省略号；别的右对齐
+func _cell(text: String, font: int, ink: Color, w: float) -> Label:
+	var l := UiTheme.fixed_color(UiTheme.make_label(text, font, ink), ink)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if w > 0.0:
+		l.custom_minimum_size.x = w
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return l
 
 
 static func dust_icon(side: float) -> TextureRect:
@@ -282,28 +212,22 @@ static func dust_icon(side: float) -> TextureRect:
 	return r
 
 
-func _pic(file: String, rect: Rect2) -> TextureRect:
-	var r := TextureRect.new()
-	r.texture = UiTheme.art(ART + file)
-	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.position = rect.position
-	r.size = rect.size
-	return r
-
-
 ## 勾选模式里能勾哪件（[method WarehousePages.set_select_mode] 的规矩）：第七节起锁定的以外都能
 static func rule() -> Callable:
 	return func(it: ItemInstance) -> bool: return Alchemy.can_dissolve(it)
 
 
-## 第七节：一键炼金看的范围 = 仓库里合筛选的
-func auto_pool() -> Array:
+## 主仓库加食材仓库（355：筛「食材」也能一键炼）
+func _stock() -> Array:
 	var pool: Array = flow.meta.warehouse.items()
 	if flow.meta.canteen_open():
-		pool.append_array(flow.meta.canteen.store.items())     # 355：食材仓库里的也算（筛「食材」一键炼）
-	return pool.filter(func(it) -> bool: return shelf.matches(it as ItemInstance))
+		pool.append_array(flow.meta.canteen.store.items())
+	return pool
+
+
+## 第七节：一键炼金看的范围 = 仓库里合筛选的
+func auto_pool() -> Array:
+	return _stock().filter(func(it) -> bool: return shelf.matches(it as ItemInstance))
 
 
 ## 第七节：一键炼金会勾哪些、跳过几件（[method Alchemy.auto_picks]）；没选标签 = 不圈范围，什么都不勾
@@ -320,7 +244,7 @@ func auto_selected(plan: Dictionary = {}) -> bool:
 	return not uids.is_empty() and uids.size() == shelf.selected.size() and uids.all(func(u) -> bool: return shelf.selected.has(int(u)))
 
 
-## 【一键炼金】：勾上这一批（预览在纸条上，再按【炼化】）；已经勾着这一批再点 = 全不选
+## 【一键炼金】：勾上这一批（清单里看过再按【炼化】）；已经勾着这一批再点 = 全不选
 func one_click() -> void:
 	var plan := auto_plan()
 	if auto_selected(plan):
@@ -339,18 +263,147 @@ func _refresh_tags() -> void:
 	WarehouseTools.sync_picks(shelf, tag_pick, rarity_pick)
 
 
-## 【炼化】：第一下变「再点一次」，再点才炼。返回 {"count", "dust"}（只点了第一下 = 空）
+#region 清单
+## 勾着的按种类归拢：道具 id → [ItemInstance]，照勾的先后
+func picked() -> Dictionary:
+	var out := {}
+	for uid in shelf.selected:
+		var it := Alchemy.held(flow.meta, int(uid))
+		if it == null:
+			continue
+		if not out.has(it.def.id):
+			out[it.def.id] = []
+		(out[it.def.id] as Array).append(it)
+	return out
+
+
+## 这一种还能再加哪几件（当前页的在前）
+func more_of(id: StringName) -> Array:
+	var same := _stock().filter(func(it: ItemInstance) -> bool: return it.def.id == id)
+	var out: Array = (Alchemy.auto_picks(flow.meta, same)["uids"] as Array).filter(func(u) -> bool: return not shelf.selected.has(int(u)))
+	return _near_first(out)
+
+
+func _near_first(uids: Array) -> Array:
+	var here := shelf.current_page()
+	var near := uids.filter(func(u) -> bool: return here != null and here.has_item(int(u)))
+	return near + uids.filter(func(u) -> bool: return not near.has(u))
+
+
+## 这一种要炼几件：多了按能加的截住，0 = 去掉这一行。返回定下的件数
+func set_count(id: StringName, n: int) -> int:
+	var now: Array = picked().get(id, [])
+	var uids: Array = now.map(func(it: ItemInstance) -> int: return it.uid)
+	var add := n - uids.size()
+	if add == 0:
+		return n
+	var keep: Array = shelf.selected.keys()
+	if add > 0:
+		keep.append_array(more_of(id).slice(0, add))
+	else:
+		uids.reverse()     # 后勾的先放回去
+		for u in _near_first(uids).slice(0, -add):
+			keep.erase(u)
+	shelf.select_only(keep)
+	return (picked().get(id, []) as Array).size()
+
+
+## 清单里那一行（测试看）
+func row_of(id: StringName) -> PickRow:
+	return _rows.get(id, null)
+
+
+func _sync_rows(now: Dictionary, risky: Array[ItemInstance]) -> void:
+	for id: StringName in _rows.keys():
+		if not now.has(id):
+			(_rows[id] as PickRow).queue_free()
+			_rows.erase(id)
+	for id: StringName in now:
+		if not _rows.has(id):
+			var row := PickRow.new()
+			row.build(self, id)
+			_list.add_child(row)
+			_rows[id] = row
+		var items: Array = now[id]
+		(_rows[id] as PickRow).show_items(items, more_of(id).size(), risky.any(func(it: ItemInstance) -> bool: return it.def.id == id))
+
+
+## 清单一行。原地改数，不重建：正打着字的数量框不丢焦点
+class PickRow extends HBoxContainer:
+	var panel: Object = null
+	var id: StringName = &""
+	var step: CountStepper = null
+	var title: Label = null
+	var sell: Label = null
+	var icon: ForgeDrawer.MatIcon = null
+
+	func build(p_panel: Object, p_id: StringName) -> void:
+		panel = p_panel
+		id = p_id
+		name = "Pick_" + String(id)
+		custom_minimum_size.y = ROW_H
+		add_theme_constant_override("separation", 10)
+		draw.connect(func(): draw_line(Vector2(0, -2), Vector2(size.x, -2), StoneKit.RULE, 1.0))
+		icon = ForgeDrawer.MatIcon.new()
+		icon.custom_minimum_size = Vector2(ICON, ICON)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		add_child(icon)
+		title = panel._cell("", FONT, StoneKit.TEXT, 0.0)
+		title.mouse_filter = Control.MOUSE_FILTER_PASS
+		add_child(title)
+		step = CountStepper.new()
+		step.custom_minimum_size.x = COL_COUNT
+		step.wanted.connect(func(n: int): panel.set_count(id, n))
+		add_child(step)
+		sell = panel._cell("", FONT, StoneKit.GOLD, COL_SELL)
+		add_child(sell)
+		var x := UiTheme.make_stone_button("×", func(): panel.set_count(id, 0), false, Vector2(COL_X, CountStepper.STEP.y), 20)
+		x.name = "Drop"
+		x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		add_child(x)
+
+	func show_items(items: Array, more: int, risky: bool) -> void:
+		var first := items[0] as ItemInstance
+		icon.def = first.def
+		icon.queue_redraw()
+		title.text = Names.of(first.def)
+		title.add_theme_color_override("font_color", LOSS_RED if risky else StoneKit.TEXT)
+		title.tooltip_text = panel.where_text(items, risky)
+		step.show_count(items.size(), more > 0)
+		sell.text = str(int(panel.flow.alchemy_preview(items.map(func(it: ItemInstance) -> int: return it.uid))["funds"]))
+
+
+## 名字的悬停：各页选了几件；拿不回来的再写一句
+func where_text(items: Array, risky: bool) -> String:
+	var lines: Array[String] = [Names.of((items[0] as ItemInstance).def)]
+	for i in flow.meta.warehouse.pages.size():
+		var n := items.filter(func(it: ItemInstance) -> bool: return flow.meta.warehouse.pages[i].has_item(it.uid)).size()
+		if n > 0:
+			lines.append(UiText.t("alchemy.on_page") % [i + 1, n])
+	if risky:
+		lines.append(UiText.t("alchemy.guard_tail"))
+	return "\n".join(lines)
+#endregion
+
+
+## 【炼化】：第一下变「再点一次」，再点才炼；有拿不回来的改问一声。返回 {"count", "dust"}（还没炼 = 空）
 func press_go() -> Dictionary:
 	if shelf.selected.is_empty():
+		return {}
+	var risky := Alchemy.guarded_of(flow.meta, shelf.selected.keys())
+	if not risky.is_empty():
+		confirm_asked.emit(_batch_of(risky), dissolve)
 		return {}
 	if confirm_left <= 0.0:
 		confirm_left = CONFIRM_SEC
 		go_btn.text = UiText.t("act.confirm")
 		TextFit.shrink_button(go_btn, 12)
-		var risky := Alchemy.guarded_of(flow.meta, shelf.selected.keys())
-		if not risky.is_empty():
-			said.emit(_danger_text(risky), true)     # 第七节：危险确认 —— 第一下再说一遍拿不回来
 		return {}
+	return dissolve()
+
+
+## 勾着的都炼了
+func dissolve() -> Dictionary:
 	_reset_confirm()
 	var got := flow.dissolve_items(shelf.selected.keys())
 	shelf.clear_selection()
@@ -359,6 +412,18 @@ func press_go() -> Dictionary:
 	refresh()
 	changed.emit()
 	return got
+
+
+## 弹窗里列的：拿不回来的几样，各炼几件、现有几件
+func _batch_of(risky: Array[ItemInstance]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for it in risky:
+		var at := out.find_custom(func(b: Dictionary) -> bool: return b["def"] == it.def)
+		if at >= 0:
+			out[at]["n"] += 1
+		else:
+			out.append({"def": it.def, "n": 1, "own": _stock().filter(func(o: ItemInstance) -> bool: return o.def == it.def).size()})
+	return out
 
 
 ## 409 第 2 条：不等了，马上回弹。返回原来是不是在等
@@ -383,8 +448,8 @@ func tick(delta: float) -> void:
 
 func _reset_confirm() -> void:
 	confirm_left = 0.0
-	if go_btn != null:
-		go_btn.text = UiText.t("alchemy.go")
+	if go_btn != null and shelf != null:
+		go_btn.text = UiText.t("alchemy.go_n") % shelf.selected.size() if not shelf.selected.is_empty() else UiText.t("alchemy.go")
 		TextFit.shrink_button(go_btn, 12)
 
 
@@ -392,119 +457,35 @@ func preview() -> Dictionary:
 	return flow.alchemy_preview(shelf.selected.keys())
 
 
-## 勾了的几件按勾的先后轮流分到三个角：角号 → [ItemInstance]（后勾的在后）
-func corners() -> Array:
-	var out: Array = [[], [], []]
-	var k := 0
-	for uid in shelf.selected:
-		var it := Alchemy.held(flow.meta, int(uid))
-		if it == null:
-			continue
-		(out[k % 3] as Array).append(it)
-		k += 1
-	return out
+## 清单一变，等第二下的那次不算
+func _on_picked() -> void:
+	_reset_confirm()
+	refresh()
 
 
 func refresh() -> void:
-	if flow == null or flow.meta == null or _have == null:
+	if flow == null or flow.meta == null or _have == null or not shelf.select_mode and not shelf.selected.is_empty():
 		return
-	_have.text = str(flow.meta.dust)
-	var groups := corners()
-	var hand_in := Alchemy.hand_in_uids(flow.meta)
-	for i in _nodes.size():
-		_fill_node(_nodes[i], groups[i] as Array, hand_in)
+	var now := picked()
+	_sync_rows(now, Alchemy.guarded_of(flow.meta, shelf.selected.keys()))
 	var p := preview()
-	_center.visible = int(p["count"]) > 0
-	_gain.text = "+%d" % int(p["dust"])
+	var some := int(p["count"]) > 0
+	_sum.text = UiText.t("alchemy.sum") % [now.size(), int(p["count"])] if some else ""
+	_have.text = "%d → %d" % [flow.meta.dust, flow.meta.dust + int(p["dust"])] if some else str(flow.meta.dust)
+	_gain.text = "+%d" % int(p["dust"]) if some else ""
 	_funds.amount = int(p["funds"])
 	_loss.text = UiText.t("alchemy.loss") % roundi(Alchemy.loss(flow.meta) * 100.0)
 	_loss.tooltip_text = UiText.t("alchemy.loss_tip")
-	var risky := Alchemy.guarded_of(flow.meta, shelf.selected.keys())
-	_danger.text = _danger_names(risky)
-	_band_icon.texture = ShelfView.item_art((risky[0] as ItemInstance).def) if not risky.is_empty() else null
-	_band.visible = not risky.is_empty()
 	var plan := auto_plan()
 	var on := auto_selected(plan)
 	auto_btn.text = UiText.t("sell.select_none" if on else "alchemy.auto")
 	auto_btn.disabled = not on and (plan["uids"] as Array).is_empty()
-	_skip.text = UiText.t("alchemy.skipped") % int(plan["skipped"]) if int(plan["skipped"]) > 0 else ""
-	_skip.visible = _skip.text != ""
+	_skip.text = UiText.t("alchemy.skipped") % int(plan["skipped"])
+	(_skip.get_parent() as Control).visible = int(plan["skipped"]) > 0
 	WarehouseTools.sync_picks(shelf, tag_pick, rarity_pick)
-	go_btn.disabled = shelf.selected.is_empty()
-	if go_btn.disabled:
+	go_btn.disabled = not some
+	clear_btn.disabled = not some
+	if confirm_left <= 0.0:
 		_reset_confirm()
-	_fit_text()
-	_slip.size = Vector2(W - 40.0, 0.0)     # 纸条照内容收高
-
-
-## 定宽的键、下拉、警告带名字：字放不下就缩字号 / 折行，不撑宽（英文大字）
-func _fit_text() -> void:
 	for b in [tag_pick, rarity_pick, auto_btn, go_btn]:
 		TextFit.shrink_button(b as Button, 12)
-	var font := _danger.get_theme_font("font")
-	var px := _danger.get_theme_font_size("font_size")
-	var wide := font.get_string_size(_danger.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x if font != null else 0.0
-	_danger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide > BAND_NAME_W else TextServer.AUTOWRAP_OFF
-	_danger.custom_minimum_size.x = minf(wide, BAND_NAME_W) if wide > BAND_NAME_W else 0.0
-
-
-## 一个角：最新的一件在最上，前面的往左上各错 [constant PEEK]（最多画三件）；两件以上角下写 ×n。
-## 358 A：其中有一件拿不回来，角上（底图之上、道具之下）套红圈
-func _fill_node(n: Control, items: Array, hand_in: Dictionary = {}) -> void:
-	for c in n.get_children().slice(1):
-		n.remove_child(c)
-		c.queue_free()
-	if items.any(func(it) -> bool: return Alchemy.guarded(flow.meta, it as ItemInstance, null, hand_in)):
-		var ring := _pic("guard_ring", Rect2(Vector2(NODE - RING, NODE - RING) * 0.5, Vector2(RING, RING)))
-		ring.name = "GuardRing"
-		n.add_child(ring)
-	var shown := items.slice(maxi(0, items.size() - 3))
-	for j in shown.size():
-		var it := shown[j] as ItemInstance
-		var back := shown.size() - 1 - j
-		var r := TextureRect.new()
-		r.texture = ShelfView.item_art(it.def)
-		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.position = Vector2(NODE - ITEM, NODE - ITEM) * 0.5 - Vector2(PEEK, PEEK) * back
-		r.size = Vector2(ITEM, ITEM)
-		r.mouse_filter = Control.MOUSE_FILTER_PASS
-		r.tooltip_text = "%s · %d" % [Names.of(it.def), Alchemy.dust_value_of(it)]
-		if back > 0:
-			r.modulate = Color(0.8, 0.8, 0.8)
-		n.add_child(r)
-	if items.size() >= 2:
-		var l := UiTheme.make_label("×%d" % items.size(), 16, LIGHT)
-		l.name = "Count"
-		l.set_meta(&"exempt_bare_text", true)     # 写在墙上的小字（版面如此）
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.position = Vector2(0, NODE + 2.0)
-		l.size = Vector2(NODE, 20)
-		n.add_child(l)
-
-
-## 「A ×2、B、C 等 N 件 炼了拿不回来」（同名的合成一条）
-static func _danger_text(risky: Array) -> String:
-	if risky.is_empty():
-		return ""
-	return UiText.t("alchemy.guard") % _danger_names(risky)
-
-
-## 「A ×2、B、C 等 N 件」
-static func _danger_names(risky: Array) -> String:
-	if risky.is_empty():
-		return ""
-	var order: Array[String] = []     # 同名的合成「名字 ×n」
-	var count := {}
-	for it in risky:
-		var n := Names.of((it as ItemInstance).def)
-		if not count.has(n):
-			order.append(n)
-		count[n] = int(count.get(n, 0)) + 1
-	var names := PackedStringArray()
-	for i in mini(3, order.size()):
-		names.append(order[i] + (" ×%d" % int(count[order[i]]) if int(count[order[i]]) > 1 else ""))
-	var who := UiText.t("tip.list_sep").join(names)
-	if order.size() > 3:
-		who += UiText.t("alchemy.guard_more") % risky.size()
-	return who

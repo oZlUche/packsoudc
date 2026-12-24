@@ -27,6 +27,5 @@ func _go() -> void:
 	var panel: Control = game.base().commission_panel()
 	panel.show_sub("reputation")
 	await _shot("next", 30)
-	panel.show_all_rep(&"greylamp")
 	await _shot("all", 30)
 	quit()

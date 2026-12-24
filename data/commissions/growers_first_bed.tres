@@ -22,6 +22,7 @@ display_names = {
 faction = &"growers"
 reputation = 10
 stages = Array[ExtResource("2_qxhxh")]([SubResource("Resource_0g6dj")])
+funds = 10
 opens = &"nursery"
 client = "垦户社的老农"
 clients = {

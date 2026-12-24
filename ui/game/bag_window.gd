@@ -1,14 +1,5 @@
-## 背包浮窗（216 补充，作者 2026-10-20 选乙：一格 72）：地图 / 事件 / 休息屏按 B 开的那一块。
-##
-## 定尺寸的石板窗，全按 `assets/ui/stats_strip/layout.json` 的 `bag_window`（窗左上起的设计像素）摆：
-## 标题行不写字、整行是拖动把手，右上用毛笔叉收起；标题行下一条分隔线（左右各缩 `gap`）；
-## 皮带外框（九宫格）里 72 一格的棋盘，道具图取 @2x 缩到 72；棋盘下居中一条数值栏（[StatsStrip]）。
-## 包把棋盘撑大时窗跟着长（左、右、下边距不变）。
-## 223（作者 16:07 选蜡板、甲 角色卡）：窗加宽到 984，原来整扇 660 一字不动；x 660 一条竖分隔线，右栏（`col`）放名牌和 [CharacterCard]，
-## 棋盘变宽时竖线和右栏整体右移同样的量。
-## 232（作者 19:23 选 2）：石板窗换成一只背包 —— 四件皮料（包身九宫格、翻盖、提手徽、两只侧环，`assets/ui/bag/layout.json`）
-## 垫在画布底下（[member _back]）。385（作者定局内石刻）：背包皮换成一整块浅石框（`assets/ui/hud/topbar2/ivory`，里面浅石底），
-## 窗顶标题行是拖动把手，不再凸出窗外；名牌、角色卡换深石板，查看方式换石页签，收起键与其他局内叠层共用毛笔叉
+## 同一张羊皮纸承载玩家棋盘和属性。进阶难度额外提供身体页签。
+## 棋盘一格 72 px，至少预留九列，名牌和属性随棋盘宽度右移。
 class_name BagWindow
 extends FloatingWindow
 
@@ -17,9 +8,6 @@ const ART_DIR := "res://assets/ui/stats_strip/"
 const LAYOUT := ART_DIR + "layout.json"
 ## 收起键的点击范围沿用原布局，按 `minimize.scale` 缩放
 const MINIMIZE_SIDE := 56.0
-## 232：背包皮的图与摆位
-const DIVIDER_COLOR := Color("786e64")
-const DIVIDER_W := 1.2
 ## 没有 `layout.json` 时的摆位（和精修稿同一份）
 const DEFAULTS := {
 	"cell": 72, "board": [8, 6], "window_size": [984, 620], "window_center": [800, 510], "gap": 26, "header_h": 52,
@@ -48,13 +36,15 @@ var card: CharacterCard = null
 ## 局内界面布局方案 §6：查看方式（普通 / 联动 / 侵蚀）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
 var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
+var _tools_open := false
+var _trial_button: Button
 var _god_keys: Array[StoneChip] = []
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
-## 381：名牌缩到原来的 72%，下面的角色卡列全属性；名牌和卡之间隔多远
-const PLATE_SCALE := 0.72
-const CARD_GAP := 10.0
+## 381：名牌与角色卡等宽，下面的角色卡列全属性；名牌和卡之间隔多远
+const PLATE_SCALE := 72.0 / 112.0
+const CARD_GAP := 4.0
 ## 388：神恩栏离角色卡那一栏多远
 const FAVOR_GAP := 20.0
 ## 385：名牌头像外圈黄铜
@@ -71,8 +61,44 @@ var exhibit: VBoxContainer = null
 const EXHIBIT_W := 440.0
 var _font: Font = null
 var _spec: Dictionary = {}
-## 385：石框（画在 [member _canvas] 底下）；没图 null
+## 窗口唯一的纸面底图
 var _back: NinePatchRect = null
+
+enum Sidebar { STATS, BODY, BOTH }
+const PAGE := preload("res://assets/ui/board/journal_page.png")
+var sidebar := Sidebar.STATS
+var show_fold := true:
+	set(value):
+		show_fold = value
+		if _canvas != null:
+			_canvas.queue_redraw()
+var _tabs: HBoxContainer
+
+
+func set_sidebar(mode: Sidebar) -> void:
+	if body_board == null:
+		return
+	sidebar = mode
+	card.visible = mode != Sidebar.BODY
+	nameplate.visible = card.visible
+	body_board.visible = mode != Sidebar.STATS
+	for i in _tabs.get_child_count():
+		(_tabs.get_child(i) as Button).set_pressed_no_signal(i == mode)
+	_layout()
+
+
+func _build_sidebar() -> void:
+	_tabs = HBoxContainer.new()
+	var group := ButtonGroup.new()
+	_tabs.add_theme_constant_override("separation", 4)
+	_canvas.add_child(_tabs)
+	for key_ in ["pack.tab_stats", "pack.tab_body", "pack.tab_all"]:
+		var tab := StoneChip.make(UiText.t(key_), set_sidebar.bind(_tabs.get_child_count())) as StoneChip
+		tab.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		tab.button_group = group
+		_tabs.add_child(tab)
+	_tabs.reset_size()
+
 
 
 ## 搭好整块窗并返回里面的面板。[param drag] 同 [method InventoryPanelScript.setup]；[param hint_sink] 是面板回话的去处
@@ -93,20 +119,19 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	var grip := Control.new()     # 标题行空着，整行都是把手
 	grip.name = "Grip"
 	_grip(grip)
+	grip.tooltip_text = UiText.t("pack.header_hint")
 	_canvas.add_child(grip)
 
-	var fs: Dictionary = _spec["board_frame"]
-	frame = UiTheme.nine_rect(EventImage.load_texture(ART_DIR + String(fs.get("file", "frame_player_72.png"))), int(fs.get("margin", 54)), NinePatchRect.AXIS_STRETCH_MODE_TILE)
-	frame.name = "Frame_player"
+	frame = BoardFrame.player_frame()
 	_canvas.add_child(frame)
 
 	panel = InventoryPanelScript.new()
 	panel.cell_px = float(_spec["cell"])
 	panel.hint_sink = hint_sink
 	panel.setup(run, font, drag)
-	BoardFrame.mark(panel.board_view, frame, BoardFrame.brown_seams())     # 227：外框是上面那张 72 px 皮带框；作者 10-27：内垫统一战斗那块棕
+	BoardFrame.dress_player(panel.board_view, frame)
 	if panel.strip != null:
-		panel.strip.use_stone()     # 385：三枚属性签换浅石小格
+		panel.strip.use_player_row()
 	panel.hold_nine()     # 255 补充一：棋盘坐进九格宽的位子，窗不随棋盘宽窄变
 	_canvas.add_child(panel)
 	exhibit = panel.detach_exhibit(EXHIBIT_W)
@@ -115,19 +140,26 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 
 	var ch := run.character
 	nameplate = Nameplate.new().setup(Names.of(ch) if ch != null else UiText.t("battle.me"), "", Nameplate.character_face(ch.id) if ch != null else null,
-		Nameplate.PORTRAIT_SIZE, PLATE_FRAME)
-	UiTheme.stone(nameplate, UiTheme.ART_STONE_SLATE)     # 385：深石板、头像外圈黄铜
+		Nameplate.COMPACT_PORTRAIT, PLATE_FRAME)
+	var pad := StyleBoxEmpty.new()
+	pad.content_margin_left = 16
+	nameplate.add_theme_stylebox_override("panel", pad)
+	nameplate.name_label.add_theme_color_override("font_color", Color("fff0cc"))
+	nameplate.name_label.add_theme_font_override("font", UiPalette.cjk_font_bold())
+	nameplate.name_label.add_theme_font_size_override("font_size", 23)
+	nameplate.badge_slot.hide()
 	_canvas.add_child(nameplate)
 	card = CharacterCard.new()
 	card.tip = panel.tip
 	_canvas.add_child(card)
 	card.refresh(run)
-	run.board.changed.connect(card.refresh.bind(run))
+	run.board.changed.connect(card.refresh.bind(run))     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
 	if panel.guard_note != null:     # P07-L1-20：协防那一行挪到人物卡下面（棋盘下的数值栏已经贴着窗底）
 		panel.guard_note.get_parent().remove_child(panel.guard_note)
-		_canvas.add_child(panel.guard_note)     # 局外 / 一局里的加成跟包无关，但开着窗时便宜地跟一下
-	body_board = BodyPanel.new().setup(font)     # 465 试做
-	_canvas.add_child(body_board)
+		_canvas.add_child(panel.guard_note)
+	if run.difficulty != null and run.difficulty.level > 0:
+		body_board = BodyPanel.new().setup(font)
+		_canvas.add_child(body_board)
 	favor = FavorPanel.new()     # 388：奉神时右边加一栏神恩
 	favor.name = "Favor"
 	favor.tip = panel.tip
@@ -144,11 +176,11 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 
 	_build_views()
 	if run.progress_on(Mod09Keys.TRIAL):     # MOD-10：试算关 = 不给试算台，直接在真背包上摆
-		var try_button := StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
-		try_button.name = "TrialChip"
-		try_button.toggle_mode = false
-		try_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
-		views.add_child(try_button)
+		_trial_button = StoneChip.make(UiText.t("trial.open"), _open_trial.bind(run)) as StoneChip
+		_trial_button.name = "TrialChip"
+		_trial_button.toggle_mode = false
+		_trial_button.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)
+		views.add_child(_trial_button)
 	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
 		for id in ["AA", "ABA"]:
 			views.add_child(_star_key(run, id, StarLines.name_of(id)))
@@ -166,6 +198,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	_refresh_views(run)
 	run.board.changed.connect(_refresh_views.bind(run))
 	visibility_changed.connect(func():
+		_tools_open = false
 		if visible:
 			_refresh_views(run))
 
@@ -179,7 +212,13 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 	panel.board_view.resized.connect(_layout)
 	card.resized.connect(_layout)
 	resized.connect(_clamp)
-	_layout()
+	if not is_inside_tree():
+		tree_entered.connect(_layout, CONNECT_ONE_SHOT)
+	if body_board != null:
+		_build_sidebar()
+		set_sidebar(sidebar)
+	else:
+		_layout()
 	return panel
 
 
@@ -227,12 +266,9 @@ func control_rect(id: StringName) -> Rect2:
 	return strip.get_global_transform() * strip.tag_rect(kind)
 
 
-## 385（作者定局内石刻）：窗框换浅石框（里面浅石底），跟窗一样大、画在 [member _canvas] 底下；没图不画
+## 封皮和内页都位于窗口控件下方。
 func _build_back() -> void:
-	var tex := UiTheme.art_cached("hud/topbar2/ivory")
-	if tex == null:
-		return
-	_back = UiTheme.nine_rect(tex, [40, 40, 40, 40])
+	_back = UiTheme.nine_rect(PAGE, 36)
 	_back.name = "Stone"
 	add_child(_back)
 	UiTheme.set_tone(self, UiTheme.art_tone(UiTheme.ART_STONE_FRAME))
@@ -261,10 +297,40 @@ static func spec() -> Dictionary:
 
 
 ## 窗多大：精修稿是 8×6 棋盘的尺寸，按 [method board_slot] 比它多出的格子数 × 一格；388：有神恩栏再加它那么宽
+## 以 1920×1080 对应的 1778×1000 逻辑画布为参考，按可用空间分配格宽。
+func _fit_cells() -> void:
+	var area := _area() if is_inside_tree() else DESIGN
+	if area.x <= 0 or area.y <= 0:
+		area = DESIGN
+	var extra := body_width()
+	if favor != null and favor.visible:
+		extra += FavorPanel.W + FAVOR_GAP
+	var slot := board_slot()
+	var room := area - Vector2(532 + extra, 268)
+	var cell := clampf(floorf(minf(room.x / slot.x, room.y / slot.y)), 60, 96)
+	if panel.cell_px == cell:
+		return
+	panel.cell_px = cell
+	panel.board_view.cell_px = cell
+	panel.strip.set_width(panel.strip_width())
+
+
+func _info_scale() -> float:
+	var height := board_slot().y * panel.cell_px + 2.0 * (float(_spec["board_frame"]["cells_offset"]) - BoardFrame.RECESS_INSET)
+	var fit := (height - 18.0 - CARD_GAP) / (card.size.y + Nameplate.COMPACT_PORTRAIT)
+	return minf(fit, clampf(panel.cell_px / 72.0, 1.0, 1.25))
+
+
+func _info_extra() -> float:
+	return 272.0 * (_info_scale() - 1.0)
+
+
 func window_size() -> Vector2:
 	var cell := float(_spec["cell"])
 	var drawn: Vector2 = _vec(_spec["board"]) * cell
-	var w := _vec(_spec["window_size"]) + (Vector2(board_slot()) * cell - drawn)
+	var w := _vec(_spec["window_size"]) + (Vector2(board_slot()) * panel.cell_px - drawn)
+	w.x += _info_extra()
+	w.y = maxf(w.y, 620.0 * _info_scale())
 	w.x += body_width()
 	if favor != null and favor.visible:
 		w.x += FavorPanel.W + FAVOR_GAP
@@ -273,7 +339,11 @@ func window_size() -> Vector2:
 
 ## 465：身体棋盘那一栏加的窗宽（含间距；没有 = 0）
 func body_width() -> float:
-	return body_board.custom_minimum_size.x + BODY_GAP if body_board != null else 0.0
+	if body_board == null:
+		return 0.0
+	if sidebar != Sidebar.BOTH:
+		return maxf(96.0, _tabs.get_combined_minimum_size().x - 214.0)
+	return maxf(360.0, body_board.custom_minimum_size.x) + BODY_GAP
 
 
 ## 388：神恩栏重算；出现 / 藏起来时窗宽跟着变
@@ -321,6 +391,7 @@ func hold_hull(c: Control) -> void:
 func _layout() -> void:
 	if panel == null:
 		return
+	_fit_cells()
 	var want := window_size()
 	_canvas.custom_minimum_size = want
 	_layout_back(want)
@@ -328,34 +399,41 @@ func _layout() -> void:
 	_header.position = grip.position
 	_header.size = grip.size
 	var cells := board_cells_at()
-	var cells_size := Vector2(panel.board_view.inventory.size) * float(_spec["cell"])
+	var cells_size := Vector2(panel.board_view.inventory.size) * panel.cell_px
 	var off := float((_spec["board_frame"] as Dictionary).get("cells_offset", 24))
-	var shift := Vector2(BoardNine.offset_for(panel.board_view.inventory.size.x, float(_spec["cell"])), 0.0)     # 九格的位子里居中
+	var shift := Vector2(BoardNine.offset_for(panel.board_view.inventory.size.x, panel.cell_px), 0.0)     # 九格的位子里居中
 	frame.position = cells + shift - Vector2(off, off)
 	frame.size = cells_size + Vector2(off, off) * 2.0
 	panel.position = cells     # 棋盘的九格位子在面板左上
 	var grow := want - _vec(_spec["window_size"])     # 棋盘比精修稿大多出来的
 	if favor != null and favor.visible:
 		grow.x -= FavorPanel.W + FAVOR_GAP     # 神恩栏加的宽不挪右栏，只挪收起键
-	grow.x -= body_width()     # 465：身体棋盘加的宽也不挪右栏
+	grow.x -= body_width() + _info_extra()     # 465：身体棋盘加的宽也不挪右栏
 	var col: Dictionary = _spec["col"]
 	var col_x := float(col.get("x", 686)) + grow.x
+	var inset := body_width() * 0.5 if sidebar != Sidebar.BOTH else 0.0
+	var zoom := _info_scale()
+	if _tabs != null:
+		_tabs.position = Vector2(col_x, 23)
 	var plate: Dictionary = col.get("nameplate", {})
-	nameplate.position = Vector2(col_x, float(plate.get("y", 78)))
-	# 名牌自己最矮是 96 肖像 + 上下边；精修稿要 272×112 —— 整块等比缩到那么高，宽按缩后撑到 272
-	var want_plate := _vec(plate.get("size", [272, 112])) * PLATE_SCALE
+	nameplate.position = Vector2(col_x + inset, frame.position.y + BoardFrame.RECESS_INSET + 10.0)
+	# 保持名牌和属性等宽，只缩减名牌高度。
+	var want_plate := _vec(plate.get("size", [272, 112]))
+	want_plate.y *= PLATE_SCALE
 	var k := minf(1.0, want_plate.y / maxf(1.0, nameplate.get_combined_minimum_size().y))
-	nameplate.scale = Vector2(k, k)
+	nameplate.scale = Vector2(k, k) * zoom
+	card.scale = Vector2.ONE * zoom
 	nameplate.custom_minimum_size = Vector2(want_plate.x / k, 0.0)
 	nameplate.size = Vector2(want_plate.x / k, want_plate.y / k)
-	card.position = Vector2(col_x, float(plate.get("y", 78)) + want_plate.y + CARD_GAP)
+	card.position = Vector2(col_x + inset, nameplate.position.y + want_plate.y * zoom + CARD_GAP)
 	if panel.guard_note != null and panel.guard_note.get_parent() == _canvas:
-		panel.guard_note.position = card.position + Vector2(0.0, card.get_combined_minimum_size().y + CARD_GAP)
+		panel.guard_note.position = card.position + Vector2(0.0, card.get_combined_minimum_size().y * card.scale.y + CARD_GAP)
 	if _held_note != null and is_instance_valid(_held_note):
 		_held_note.position = card.position     # 拖着时盖在人物卡上（卡下面没地方放几行）
-	var right_x := col_x + float(col.get("width", 272))
+	var right_x := col_x + float(col.get("width", 272)) + _info_extra()
 	if body_board != null:
-		body_board.position = Vector2(right_x + BODY_GAP, float(plate.get("y", 78)) - 18.0)
+		var compact_x := col_x + (272.0 + _info_extra() + body_width() - body_board.frame.size.x) * 0.5
+		body_board.position = Vector2(right_x + BODY_GAP if sidebar == Sidebar.BOTH else compact_x, 79)
 		body_board.size = body_board.custom_minimum_size
 		right_x += body_width()
 	if exhibit != null:
@@ -377,6 +455,36 @@ func _layout() -> void:
 	close_button.position = _vec(at) + Vector2(want.x - _vec(_spec["window_size"]).x, 0.0)     # 贴着窗右上（含神恩栏）
 	_canvas.queue_redraw()
 	reset_size()
+
+
+func _on_header_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT and not is_dragging() and not panel.drag_layer().is_dragging():
+		_tools_open = not _tools_open
+		_sync_tools()
+		_header.accept_event()
+		return
+	super._on_header_input(event)
+
+
+func _input(event: InputEvent) -> void:
+	if not _tools_open or not event is InputEventMouseButton or not event.pressed:
+		return
+	if not views.get_global_rect().has_point(event.position) and not (_header.get_global_rect().has_point(event.position) and event.button_index == MOUSE_BUTTON_RIGHT):
+		_tools_open = false
+		_sync_tools()
+
+
+func _sync_tools() -> void:
+	if _trial_button == null:
+		return
+	var links := view_mode() == InventoryView.VIEW_LINKS
+	views.visible = _tools_open or links or _view_btns[InventoryView.VIEW_EROSION].visible
+	_view_btns[InventoryView.VIEW_LINKS].visible = _tools_open or links
+	_trial_button.visible = _tools_open
+	if demo_button != null:
+		demo_button.visible = _tools_open
+	views.reset_size()
 
 
 
@@ -426,6 +534,8 @@ func set_view(mode: StringName) -> void:
 		panel.hull_view.refresh()     # MAP07-A：滑过以后的那层跟着换查看方式
 	for m in _view_btns:
 		(_view_btns[m] as Button).set_pressed_no_signal(m == mode)
+	_tools_open = false
+	_sync_tools()
 
 
 ## 星轨线路的开关：跟查看方式那排签同一副样子，按下 = 开着
@@ -476,18 +586,29 @@ func _refresh_views(run: RunState) -> void:
 	b.visible = ItemErosion.in_play(run)
 	if not b.visible and view_mode() == InventoryView.VIEW_EROSION:
 		set_view(InventoryView.VIEW_NORMAL)
+	_sync_tools()
 
 
 func view_mode() -> StringName:
 	return panel.board_view.view_mode if panel != null and panel.board_view != null else InventoryView.VIEW_NORMAL
 
 
-## 223：棋盘右边一条竖线（跟着棋盘右移、下端跟着窗长；232：标题行下那条横线不画，翻盖下沿就是分隔）
+## 属性底板跟随凹槽可见边缘，底部统计条单独布局。
+func attribute_rect() -> Rect2:
+	var board := frame.get_rect().grow(-BoardFrame.RECESS_INSET)
+	return Rect2(nameplate.position.x, board.position.y, card.size.x * card.scale.x, board.size.y)
+
+
 func _draw_divider() -> void:
-	var v := divider_v()
-	_canvas.draw_line(v[0], v[1], DIVIDER_COLOR, DIVIDER_W)
-	for tip in v:
-		_canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2.UP * 8, tip + Vector2.RIGHT * 4, tip + Vector2.DOWN * 8, tip + Vector2.LEFT * 4]), DIVIDER_COLOR)
+	if card != null and card.visible:
+		var slate := StyleBoxFlat.new()
+		slate.bg_color = Color("352d28")
+		slate.set_corner_radius_all(8)
+		_canvas.draw_style_box(slate, attribute_rect())
+	if show_fold:
+		var x := divider_v()[0].x
+		_canvas.draw_line(Vector2(x, 20), Vector2(x, size.y - 20), Color("733e2140"), 2)
+		_canvas.draw_line(Vector2(x + 2, 20), Vector2(x + 2, size.y - 20), Color("fff7dc99"), 2)
 
 
 ## 223：竖分隔线的两端（窗里的设计像素）
@@ -496,7 +617,7 @@ func divider_v() -> Array[Vector2]:
 	var grow := window_size() - _vec(_spec["window_size"])
 	if favor != null and favor.visible:
 		grow.x -= FavorPanel.W + FAVOR_GAP     # 388：神恩栏加的宽不挪竖线
-	grow.x -= body_width()     # 465
+	grow.x -= body_width() + _info_extra()     # 465
 	var x := float(dv.get("x", 660)) + grow.x
 	return [Vector2(x, float(dv.get("y0", 66))), Vector2(x, float(dv.get("y1", 606)) + grow.y)] as Array[Vector2]
 
@@ -505,6 +626,8 @@ static func _vec(a) -> Vector2:
 	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2.ZERO
 
 func _open_demo(run: RunState) -> void:
+	_tools_open = false
+	_sync_tools()
 	if panel.drag_layer().is_dragging():
 		return
 	EmptySlotOffer.open_demo(self, run, demo_flow, func(text: String): panel._hint_text(text))
@@ -513,6 +636,8 @@ func _open_demo(run: RunState) -> void:
 func _open_trial(run: RunState) -> void:
 	if not run.progress_on(Mod09Keys.TRIAL):
 		return
+	_tools_open = false
+	_sync_tools()
 	if panel.drag_layer().is_dragging() or run.is_over() or run.events.current_shop != null:
 		panel._hint_text(UiText.t("trial.stale"))
 		return

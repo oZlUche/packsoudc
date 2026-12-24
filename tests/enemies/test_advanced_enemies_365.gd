@@ -50,7 +50,7 @@ static func run_roster(t: TestCase) -> void:
 			var nt := (in_ruins[id] as EnemyPoolEntry).node_types
 			t.check(nt.size() == 1 and nt[0] == &"elite", "%s only at elite nodes" % id)
 	var ex := enemies.enemy(&"executioner")
-	t.check(ex != null and ex.signature.has(&"executioner_axe"), "executioner carries the executioner axe (bonus hit on low-HP targets)")
+	t.check(ex != null and ex.signature_at(0).has(&"collapse_pick") and ex.signature_at(1).has(&"executioner_axe"), "executioner carries the executioner axe from strength 1 on (a pick before that, the axe outgrows its small bag) (bonus hit on low-HP targets)")
 	t.check(enemies.enemy(&"warden").display_name == "看守", "warden is now 看守")
 
 

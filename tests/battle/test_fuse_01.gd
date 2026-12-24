@@ -38,7 +38,7 @@ static func run_make(t: TestCase) -> void:
 	var pool := s.items.ids()
 	for id: StringName in MADE:
 		var row: Array = MADE[id]
-		s.board.clear()
+		s.board = GridInventory.new(Vector2i(6, 5), 1, false)     # 钟摆刃五格高
 		var a := F._put(s.board, s.items, row[0], Vector2i(0, 0))
 		var b := F._put(s.board, s.items, row[1], Vector2i(4, 0))
 		var parts := ItemValue.of_instance(a) + ItemValue.of_instance(b)
@@ -197,7 +197,7 @@ static func run_twin(t: TestCase) -> void:
 	var b := U._board()
 	var stone := U._put(b, db, &"whetstone", Vector2i(0, 0))
 	var mirror := U._put(b, db, &"twin_mirror", Vector2i(1, 0))
-	var sword := U._put(b, db, &"greatsword", Vector2i(4, 0))
+	var sword := U._put(b, db, &"greatsword", Vector2i(3, 0))     # 剑身贴着镜子右边两格
 	t.eq(U._dmg(_spec(b), sword), 30.0, "双手剑隔着镜子吃到磨刀石：29 + 1")
 	t.eq(RuleBreakers.bridge_links(b), [[stone.uid, sword.uid, "grant"]], "界面画的也是这一条")
 	b.remove(mirror.uid)

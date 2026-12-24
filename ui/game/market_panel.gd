@@ -2,7 +2,7 @@
 ## 的货位 foot / scale，按级数取前 4 / 6 / 8 个），每个货位是一块只有那件大小的小棋盘（作者 10-31「集市的物品格子要设计成透明的」：不套框、不铺内垫、不画格缝，货直接摆在桌上），货前面平放一张金币价签（[PriceTag] 金币式），卖掉的盖「已售」；
 ## 钱袋读数是金币 + 数字（[CoinLabel]）。页面上不写等级（在科技页）；没点出集市只画空棚 + 一块签说去科技页点。
 ## 买法不变：双击 / 右键「买下」（价钱是金币 + 数字）；买到的进仓库（包进包架），钱不够 / 仓库满说一句。
-## 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库」）：整页，右列仓库收起（[constant MetaScreen.FULL_TABS]），告示说「进了仓库」；底图 1300×950 定稿
+## 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库」）：整页，不露仓库（[constant MetaScreen.SHELF_TABS] 里没有它），告示说「进了仓库」；底图 1300×950 定稿
 ## 270（作者 2026-10-31）分摊位：左列六颗摊位木牌（铁匠铺那套 [CatKey]），记住上次看的（[member MetaState.market_stall]）。
 ## 固定摊 → [StallView]（通用底图 + 货格 + 翻页，货单 [method Market.catalogue]，不断货）；散货摊 → 这座木凉棚，钱牌下多一颗【换货】（[RefreshKey]），
 ## 货的右键菜单多「锁定 / 解锁」，锁着的货左上一枚小锁（230 那枚）
@@ -18,7 +18,7 @@ class PreviewStallView extends StallView:
 		_views.clear()
 		_prices.clear()
 		_ids.clear()
-		var from := page * per_page()
+		var from := first_index()
 		for j in range(from, mini(_defs.size(), from + per_page())):
 			var def := _defs[j]
 			var grid := GridInventory.new(def.shape.size_rotated(0) if def.shape != null else Vector2i.ONE, 0, false)
@@ -58,14 +58,14 @@ const LIE_MAX_W := 240.0
 ## 卖掉的货压多灰（UI替换美术 10-25：货还在、压灰，章盖在价签上）
 const SOLD_TINT := Color(0.55, 0.55, 0.55, 0.75)
 ## 补充二（12.1 补二）：「每局回来换一批货」钉在左柱上的便条（底图里没画；设计像素、略斜），便条按整页缩放整块缩
-const RESTOCK_AT := Rect2(66, 297, 190, 78)
+const RESTOCK_AT := Rect2(66, 250, 190, 78)
 const RESTOCK_TILT := -0.06
 ## 便条最高挪到这（设计像素：凉棚横梁下沿）
 const RESTOCK_TOP := 180.0
 ## 钱牌上金币 + 数字的字号 = 钱牌高的这么多倍（整页跟着缩放）
 const FUNDS_FONT := 0.55
 ## 270：【换货】键的左上角（凉棚底图像素，钱牌正下方）
-const REFRESH_AT := Vector2(1076, 326)
+const REFRESH_AT := Vector2(1076, 196)
 ## 摊位木牌之间的空、木牌列与摊之间的空（原尺寸）
 const KEY_GAP := 6.0
 const KEYS_GAP := 12
@@ -81,6 +81,8 @@ var _extra: OptionButton = null
 var font: Font = null
 var _stage: MarketStage = null
 var _funds: CoinLabel = null
+var _capacity: PanelContainer
+var _capacity_text: Label
 var _note: PanelContainer = null
 var _restock: PanelContainer = null
 var _views: Array[InventoryView] = []
@@ -150,6 +152,12 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stall.on_buy = func(id: StringName): ask_qty(id)     # 作者 12-05：双击 / 右键弹「按数量买」
 	_stall.actions_for = _listed_actions
 	_body.add_child(_stall)
+	_capacity = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 4, 12, 4)
+	_capacity_text = Label.new()
+	_capacity.add_child(_capacity_text)
+	_body.add_child(_capacity)
+	flow.meta.warehouse.changed.connect(_update_capacity)
+	_stall.stage.resized.connect(_place_capacity)
 	_funds = CoinLabel.make(0, 18)
 	_funds.centered = true
 	_funds.tooltip_text = UiText.t("hud.wallet")
@@ -220,6 +228,25 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 
 
 ## 270：翻到这个摊（左列的木牌）；记下来，下回进集市还是它
+func _update_capacity() -> void:
+	var free := 0
+	var total := 0
+	for page in flow.meta.warehouse.pages:
+		free += page.free_cell_count()
+		total += page.usable_cell_count()
+	_capacity_text.text = UiText.t("market.capacity") % [free, total]
+	_place_capacity()
+
+
+func _place_capacity() -> void:
+	if _capacity == null:
+		return
+	var surface := _stage if on_loose() else _stall.stage
+	var funds := surface.to_local_rect(surface.layout().get("funds", {}))
+	_capacity.size = _capacity.get_combined_minimum_size()
+	_capacity.position = (surface.position + Vector2(funds.position.x - 18 - _capacity.size.x, funds.get_center().y - _capacity.size.y * 0.5)).round()
+
+
 func show_stall(id: StringName) -> void:
 	if not _stall_keys.has(id):
 		return
@@ -304,7 +331,7 @@ func rebuild(keep_page: bool = true) -> void:
 			defs.append(flow.items.get_def(id))
 		_stall.tooltip_text = UiText.t("market.stall_tip")
 		_stall.tracked = tracked_ids()
-		_stall.show_stall(defs, func(d: ItemDef) -> int: return Market.price_of(flow.market(), d), flow.meta.funds, keep_page)
+		_stall.show_stall(defs, func(d: ItemDef) -> int: return Market.price_of(flow.market(), d), flow.meta.funds, keep_page, _stall_id)
 	for f in _frames:
 		f.queue_free()
 	for p in _prices:
@@ -320,6 +347,7 @@ func rebuild(keep_page: bool = true) -> void:
 	_shown_market_seed = int(flow.meta.market_seed)
 	_stage.tooltip_text = UiText.t("market.restock_tip")
 	_funds.amount = flow.meta.funds
+	_update_capacity()
 	_refresh.price = Market.refresh_cost(flow.meta, flow.market())
 	_refresh.poor = Market.can_refresh(flow.meta, flow.market(), flow.items) != ""
 	_fill_order()
@@ -496,6 +524,7 @@ func _place() -> void:
 	var fr := _stage.to_local_rect(layout.get("funds", {}))
 	_funds.size = fr.size
 	_funds.position = fr.position
+	_place_capacity()
 	_funds.font_size = maxi(14, roundi(fr.size.y * FUNDS_FONT))
 	if npc != null and layout.has("npc"):
 		npc.fit(_stage.to_local_rect(layout["npc"]))
@@ -514,14 +543,46 @@ func _place() -> void:
 		_note.position = Vector2((_stage.size.x - ns.x) * 0.5, _stage.size.y * 0.4)
 	var spots := _stage.spots(_views.size())
 	_slot_spot = spot_order(_views.map(func(v: InventoryView) -> Vector2i: return v.inventory.size), spots)
+	# 前后排各自留出价签高度。沿用货位的左右顺序和透视比例。
 	var cells: Array[float] = []
 	var feet: Array[Vector2] = []
+	var scale_k := _stage.scale_factor()
+	var tag_h := 0.0
+	for price in _prices:
+		price.max_w = floorf((LIE_MAX_W - 12) * scale_k)
+		tag_h = maxf(tag_h, price.size.y)
 	for i in _views.size():
-		cells.append(_stage.cell_of(spots[_slot_spot[i]]))
-		feet.append(_stage.foot_of(spots[_slot_spot[i]]))
-	var k := fit_scale(feet, _views.map(func(v: InventoryView) -> Vector2i: return v.inventory.size), cells)
-	for i in cells.size():
-		cells[i] = maxf(CELL_MIN, floorf(cells[i] * k))
+		var spot: Dictionary = spots[_slot_spot[i]]
+		var foot := _stage.foot_of(spot)
+		var def := Market.def_at(flow.meta, flow.items, i)
+		if def != null and not def.tags.has(&"weapon"):
+			cells.append(InventoryView.CELL)
+			feet.append(foot)
+			continue
+		feet.append(foot)
+		# 每件只受自身货位约束，单格小物保留所在排的原始格径。
+		var shape := _views[i].inventory.size
+		var available := 207 * scale_k - tag_h - TAG_GAP - 12.0
+		var limit := minf((LIE_MAX_W - 12) * scale_k / shape.x, available / shape.y)
+		cells.append(maxf(CELL_MIN, floorf(minf(_stage.cell_of(spot), limit))))
+	# 后排先给大件留足净高，前排的物品顶部避开所有后排价签。
+	# 同排四格宽的大件相邻时，只平移货位，不压缩道具。
+	var sorted := range(feet.size())
+	sorted.sort_custom(func(a: int, b: int): return feet[a].x < feet[b].x)
+	var edges := [0.0, 0.0]
+	for i in sorted:
+		var row := 0 if spots[_slot_spot[i]].foot[1] < 600 else 1
+		var half: float = maxf(cells[i] * _views[i].inventory.size.x, _prices[i].size.x) * 0.5
+		feet[i].x = maxf(feet[i].x, edges[row] + half + 4)
+		edges[row] = feet[i].x + half
+	var front_top := 0.0
+	for i in feet.size():
+		if spots[_slot_spot[i]].foot[1] < 600:
+			feet[i].y = maxf(feet[i].y, _stage.at(Vector2(0, 320)).y + cells[i] * _views[i].inventory.size.y)
+			front_top = maxf(front_top, feet[i].y + TAG_GAP + tag_h + 8)
+	for i in feet.size():
+		if spots[_slot_spot[i]].foot[1] >= 600:
+			feet[i].y = maxf(feet[i].y, front_top + cells[i] * _views[i].inventory.size.y)
 	var order: Array = []
 	for i in _views.size():
 		var foot := feet[i]
@@ -530,7 +591,6 @@ func _place() -> void:
 		frame.size = frame.get_combined_minimum_size()
 		frame.position = Vector2(foot.x - frame.size.x * 0.5, foot.y - frame.size.y)
 		var price := _prices[i]
-		price.max_w = floorf(LIE_MAX_W * _stage.scale_factor())
 		price.position = Vector2(foot.x - price.size.x * 0.5, foot.y + TAG_GAP)
 		order.append([foot.y, i])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -642,7 +702,9 @@ func ask_qty(id: StringName) -> QtyBuyModal:
 		_say_bought(flow.items.get_def(id), why)
 		return null
 	var def := flow.items.get_def(id)
-	qty_modal = QtyBuyModal.open(self, def, Market.price_of(flow.market(), def), Market.qty_limits(flow.meta, flow.market(), def), font,
+	var limits := Market.qty_limits(flow.meta, flow.market(), def)
+	limits["capacity"] = _capacity_text.text
+	qty_modal = QtyBuyModal.open(self, def, Market.price_of(flow.market(), def), limits, font,
 		func(n: int) -> void: buy_listed_n(id, n))
 	return qty_modal
 

@@ -2,8 +2,8 @@
 ## - [constant PICK]：出征第一屏信仰横条展开后的内容（383：不再是【开始探索】时跳出的弹窗；万神院到了营地才有这一条）。第一项是【无信者】（不奉神，只是一个选项），
 ##   再按档位列六位神；没解锁的神写「？？？？」、不露神像，点不了。点一位就是这一局奉祂（[signal picked]）。
 ## - [constant VIEW]：营地后勤里的万神院页（396，作者 11-25 19:25）：六座神殿，没解锁的是黑色剪影、名字「？？？？」，悬浮窗写一句神的样子；
-##   手里有解锁机会时点一座选中，底下深石板右边【确认解锁】（[method confirm]）。牌表没写好的神选中了也解锁不了，左边写「神殿尚未落成」。
-## 排版按作者定稿（11-25 23:08 / 23:18）的 UI设计 s396 规格：顶上浅石牌、六座一排、底下深石板「还可以拜访 N 次神殿」。
+##   手里有解锁机会时点一座选中，底下写它的资料，右边【确认拜访】（[method confirm]）。牌表没写好的神选中了也解锁不了，左边写「神殿尚未落成」。
+## 排版按万神院稿第七轮（docs/plans/2026-12-21-navigation/pantheon.html）：顶上一条声望、六座一排、点中那座的资料、底下【神牌图鉴】【确认拜访】。
 extends VBoxContainer
 
 signal picked(faith_id: StringName)
@@ -18,6 +18,7 @@ const SHRINE_H := 200.0
 const TEMPLE_W := 190.0
 const TEMPLE_H := 250.0
 const NAME_H := 34.0
+const STATE_H := 24.0
 ## 神徽嵌在山墙的圆位里（美术给的数：190 × 250 图上的圆心，圆位内径 30）
 const MEDAL := 30.0
 const MEDAL_AT := {&"": Vector2(95.0, 77.0), &"brute": Vector2(95.0, 77.0), &"nature": Vector2(95.0, 76.0), &"sun": Vector2(95.0, 77.0),
@@ -30,6 +31,8 @@ const NAME_PICKED := Color("9b7630")
 const BAR_INK := Color("e8dcc0")
 const NOT_BUILT := Color("e8a08a")
 const ICON := 72.0
+## 声望条、资料、底下那条一样宽
+const STAGE_W := 1230.0
 const DIM := Color(1, 1, 1, 0.45)
 const PICK := &"pick"
 const VIEW := &"view"
@@ -39,6 +42,7 @@ var mode := VIEW
 var _body: VBoxContainer = null
 ## 396：营地页上点中的那座（还没确认）
 var selected: StringName = &""
+var book: GodCardsWindow = null
 
 
 func setup(p_flow: GameFlow, p_mode: StringName = VIEW) -> void:
@@ -65,9 +69,9 @@ func refresh() -> void:
 		_body.remove_child(c)
 		c.queue_free()
 	if mode == VIEW:
+		if not Pantheon.gods().has(selected):
+			selected = _first()
 		_body.add_child(_head())
-		if not Pantheon.gods().has(selected) or flow.meta.temples.has(selected) or flow.meta.visiting == selected:
-			selected = &""
 	var row := UiTheme.hbox(14)
 	row.name = "Shrines"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -77,6 +81,7 @@ func refresh() -> void:
 	for fid in Pantheon.gods(flow.faith_defs):
 		row.add_child(_shrine(fid) if mode == PICK else _temple(fid))
 	if mode == VIEW:
+		_body.add_child(_info())
 		_body.add_child(_unlock_bar())
 		var prefs := UiTheme.vbox(10)     # P07-L1-01：「推荐分担」与「下次暂避」并列（上下两块，暂避的牌多，横排放不下）
 		prefs.name = "EarthPrefs"
@@ -101,21 +106,111 @@ func refresh() -> void:
 			prefs.free()
 
 
-## 顶上的牌：徽、名字、声望刻度（只在营地那一页）
+## 顶上一条：徽、声望条、解锁了几座、还能拜访几次（拜访着的时候不写次数，底下那句写着）
 func _head() -> Control:
-	var p := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 14, 8, 14, 8)
-	UiTheme.set_tone(p, UiTheme.tone_of(UiTheme.PANEL_PARCHMENT))
+	var p := StoneKit.strip([20, 8, 24, 8])
 	p.name = "Head"
+	p.custom_minimum_size.x = STAGE_W
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var row := UiTheme.hbox(12)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var row := UiTheme.hbox(16)
 	p.add_child(row)
-	row.add_child(CP.emblem(Pantheon.FACTION, 50))
+	row.add_child(CP.emblem(Pantheon.FACTION, 44))
 	var f := Pantheon.faction()
-	var title := UiTheme.make_label(Names.of(f) if f != null else UiText.t("pantheon.title"), 28, INK)
-	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	row.add_child(title)
-	return p     # 396 样张：声望刻度只在委托簿的声望页
+	if f != null:
+		var bar := RepBar.new()
+		bar.setup(flow.meta.commissions, f, Vector2(440, 16))
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.mouse_filter = Control.MOUSE_FILTER_STOP
+		bar.tooltip_text = "%d" % flow.meta.commissions.rep_of(Pantheon.FACTION)
+		row.add_child(bar)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(gap)
+	var gods := Pantheon.gods()
+	row.add_child(UiTheme.make_label(UiText.t("pantheon.opened") % [gods.filter(func(g: StringName) -> bool: return flow.meta.temples.has(g)).size(), gods.size()], 18, UiTheme.STONE_INK))
+	if flow.meta.visiting == &"":
+		var parts := UiText.t("pantheon.visits").split("%d")
+		var visits := UiTheme.hbox(8)
+		row.add_child(visits)
+		for i in parts.size():
+			if parts[i].strip_edges() != "":
+				visits.add_child(UiTheme.make_label(parts[i].strip_edges(), 18, UiTheme.STONE_INK))
+			if i == 0:
+				var num := UiTheme.make_display(str(Pantheon.chances(flow.meta)), 28)
+				num.name = "Chances"
+				visits.add_child(num)
+	return p
+
+
+## 点中的那座：左边线索 / 核心机制，右边怎么解锁 / 神坛赐福
+func _info() -> Control:
+	var p := StoneKit.slate(20)
+	p.name = "Info"
+	p.custom_minimum_size = Vector2(STAGE_W, 128)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var row := UiTheme.hbox(36)
+	p.add_child(row)
+	var def := flow.faith_defs.get(selected, null) as FaithDef
+	if flow.meta.temples.has(selected) and def != null:
+		row.add_child(_note("pantheon.core", Names.pick(def.core_lines, def.core_line)))
+		row.add_child(_note("pantheon.bless", bless_text(def), _bless_wait(def)))
+	else:
+		row.add_child(_note("pantheon.clue", Pantheon.blurb(selected)))
+		row.add_child(_note("pantheon.how", UiText.t("pantheon.how_text" if flow.temple_ready(selected) else "pantheon.not_built")))
+	return p
+
+
+## 赐福还没开：写声望几点开（开了、没有赐福的神不写）
+func _bless_wait(def: FaithDef) -> String:
+	if def.blessings.is_empty() or Pantheon.has_service(flow.meta, Pantheon.SERVICE_BLESS):
+		return ""
+	for n in Commissions.nodes_of(Pantheon.faction()):
+		if String(n.get("effect", "")) == String(Pantheon.SERVICE_BLESS):
+			return "　" + UiText.t("pantheon.bless_at") % int(n.get("rep", 0))
+	return ""
+
+
+func _note(head: String, text: String, more: String = "") -> Control:
+	var col := UiTheme.vbox(8)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(StoneKit.head(UiText.t(head) + more))
+	var l := UiTheme.make_label(text, 17, StoneKit.TEXT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(l)
+	return col
+
+
+## 神坛赐福给什么：能赐福的几类和加成，声望没到再写几点开
+static func bless_text(def: FaithDef) -> String:
+	var lines := PackedStringArray()
+	for b in def.blessings:
+		if b == null:
+			continue
+		var tags: Array[String] = []
+		for t in b.tags:
+			tags.append(Glossary.tag_name(t))
+		var gain: Array[String] = []
+		for fb in b.faith_bonuses:
+			gain.append((fb as FaithBonus).effect_text().strip_edges().replace("\n", UiText.t("tip.list_sep")))
+		var who := UiText.t("tip.list_sep").join(tags)
+		if who == "" and b.min_cells > 0:
+			who = UiText.t("pantheon.bless_cells") % b.min_cells
+		lines.append(who + "　" + UiText.t("tip.list_sep").join(gain))
+	return "\n".join(lines) if not lines.is_empty() else UiText.t("pantheon.no_bless")
+
+
+## 进页面先点着哪座：有机会就是头一座能拜访的，不然是头一座解锁了的
+func _first() -> StringName:
+	var gods := Pantheon.gods()
+	for g in gods:
+		if flow.can_visit(g):
+			return g
+	for g in gods:
+		if flow.meta.temples.has(g):
+			return g
+	return gods[0] if not gods.is_empty() else &""
 
 
 ## 一座神龛（[param fid] 空 = 无信者，只在选神界面）
@@ -185,7 +280,7 @@ func _temple(fid: StringName) -> Control:
 	b.name = "Temple_" + String(fid)
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H + NAME_H)
+	b.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H + NAME_H + STATE_H)
 	b.tooltip_text = temple_tip(fid)
 	b.pressed.connect(select.bind(fid))
 	var col := UiTheme.vbox(4)
@@ -202,10 +297,10 @@ func _temple(fid: StringName) -> Control:
 	pic.custom_minimum_size = Vector2(TEMPLE_W, TEMPLE_H)
 	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if fid == selected and not open:     # 选中：剪影外描一圈黄铜光
+	if fid == selected:     # 选中：外面描一圈黄铜光
 		var halo := Halo.new()
 		halo.name = "Halo"
-		halo.texture = pic.texture
+		halo.texture = UiTheme.art_cached("pantheon/temple_%s_sil" % fid)
 		halo.set_anchors_preset(Control.PRESET_FULL_RECT)
 		halo.show_behind_parent = true
 		halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -228,6 +323,13 @@ func _temple(fid: StringName) -> Control:
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(nm)
+	if not open:     # 能拜访 / 还没落成
+		var built := flow.temple_ready(fid)
+		var st := UiTheme.make_label(UiText.t("pantheon.can_visit") if built and flow.can_visit(fid) else ("" if built else UiText.t("pantheon.not_built_short")), 15, NAME_PICKED if built else NAME_LOCKED)
+		st.name = "State"
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(st)
 	return b
 
 
@@ -245,22 +347,24 @@ func temple_tip(fid: StringName) -> String:
 	return "\n".join(lines)
 
 
-## 396 定稿：底下的深石板 —— 左边「还可以拜访 N 次神殿」（作者 11-25 23:18；N 金色大字，是手里的解锁机会数），
-## 右边【确认拜访】（396 第十节：拜访 → 下一局奉祂 → 打完永久解锁）；选中没落成的神殿时键灰着、键左边写「神殿尚未落成」；
-## 拜访着的时候左边换成「正在拜访某神」那一句
+## 底下一条：左边【神牌图鉴】（解锁了的神才有），右边【确认拜访】（396 第十节：拜访 → 下一局奉祂 → 打完永久解锁）；
+## 选中没落成的神殿时键灰着、键左边写「神殿尚未落成」；拜访着的时候写「正在拜访某神」那一句
 func _unlock_bar() -> Control:
 	var p := PanelContainer.new()
 	p.name = "UnlockBar"
 	UiTheme.stone(p, UiTheme.ART_STONE_SLATE)
-	p.custom_minimum_size = Vector2(940, 96)
+	p.custom_minimum_size = Vector2(STAGE_W, 88)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var pad := UiTheme.margins(MarginContainer.new(), 40, 10, 40, 10)
+	var pad := UiTheme.margins(MarginContainer.new(), 28, 10, 28, 10)
 	p.add_child(pad)
 	var row := UiTheme.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	pad.add_child(row)
-	var parts := UiText.t("pantheon.visits").split("%d")
 	var n := Pantheon.chances(flow.meta)
+	if flow.meta.temples.has(selected) and not GodCardsWindow.groups(selected).is_empty():
+		var book_key := UiTheme.make_stone_button(UiText.t("pantheon.cards"), open_book, false, Vector2(180, 56), 20)
+		book_key.name = "Cards"
+		row.add_child(book_key)
 	if flow.meta.visiting != &"":
 		var d := flow.faith_defs.get(flow.meta.visiting, null) as FaithDef
 		var vis := UiTheme.fixed_color(UiTheme.make_label(UiText.t("pantheon.visiting") % (Names.of(d) if d != null else String(flow.meta.visiting)), 20, UiTheme.STONE_GOLD), UiTheme.STONE_GOLD)
@@ -269,14 +373,6 @@ func _unlock_bar() -> Control:
 		vis.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vis.custom_minimum_size.x = 520.0
 		row.add_child(vis)
-		parts = PackedStringArray()
-	for i in parts.size():
-		if parts[i].strip_edges() != "":
-			row.add_child(UiTheme.fixed_color(UiTheme.make_label(parts[i].strip_edges(), 20, UiTheme.STONE_GOLD), BAR_INK))
-		if i == 0:
-			var num := UiTheme.fixed_color(UiTheme.make_display(str(n), 40), UiTheme.STONE_GOLD)
-			num.name = "Chances"
-			row.add_child(num)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -308,19 +404,40 @@ func _unlock_bar() -> Control:
 	return p
 
 
-## 396：点一座神殿（解锁了的、拜访着的点了不选中）
+## 点一座神殿：底下换成它的资料
 func select(fid: StringName) -> void:
 	if mode != VIEW:
 		return
-	selected = &"" if flow.meta.temples.has(fid) or flow.meta.visiting == fid or selected == fid else fid
+	selected = fid
 	refresh()
+
+
+## 开点中那位神的神牌图鉴，盖在整屏上
+func open_book() -> GodCardsWindow:
+	var host: Control = self
+	var up: Node = self
+	while up != null:
+		if up is Control:
+			host = up as Control
+		if up is GameScreen:
+			break
+		up = up.get_parent()
+	book = GodCardsWindow.open(host, flow, selected)
+	return book
+
+
+## Esc：先收神牌图鉴。收了没有
+func escape() -> bool:
+	if not is_instance_valid(book) or book.is_queued_for_deletion():
+		return false
+	book.close()
+	return true
 
 
 ## 396 第十节【确认拜访】：用掉一次机会，下一局出征锁定奉这位神，打完永久解锁。返回拜访成了没有
 func confirm() -> bool:
 	if mode != VIEW or selected == &"" or not flow.visit_god(selected):
 		return false
-	selected = &""
 	flow.save()
 	refresh()
 	unlocked.emit()

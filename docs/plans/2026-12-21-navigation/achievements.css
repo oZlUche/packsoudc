@@ -1,0 +1,38 @@
+#award-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 10px;color:#e3eae6;font-size:14px}
+#award-controls[hidden]{display:none}
+#award-controls button{padding:5px 11px;color:#e3eae6;background:#2c3b35;border-color:#789087}
+#award-controls button.active{background:#e8eee8;color:#234039}
+#award-controls [data-aw-sample="live"]{margin-left:18px}
+.awards{display:grid;grid-template-rows:44px minmax(0,1fr);gap:14px;min-height:0;font-variant-numeric:tabular-nums}
+.awards button{font-size:16px;padding:8px 12px}
+.awards nav{gap:8px}
+.aw-heading{grid-column:1/-1}
+.aw-table{grid-template-columns:230px minmax(0,1fr)}
+.aw-menu{padding:16px 12px}
+.aw-menu h2{padding:0 6px 12px}
+.aw-menu button{display:flex;width:100%;margin-bottom:8px}
+.aw-table-main{display:grid;grid-template-rows:auto minmax(0,1fr);padding:0 13px}
+.aw-row{display:grid;grid-template-columns:minmax(0,1fr) 240px 265px;gap:20px;align-items:center;min-height:78px;padding:10px 13px;border-bottom:1px solid #dce5db}
+.aw-table-title{min-height:51px;background:#e8efe7;margin-right:15px}
+.aw-goal b,.aw-goal small,.aw-reward b,.aw-reward small{display:block}
+.aw-goal b{font-size:18px}
+.aw-goal small,.aw-reward small{margin-top:5px;line-height:1.35}
+.aw-progress{font-size:16px}
+.aw-progress-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.aw-progress progress{width:100%;height:9px;display:block;margin-top:6px;appearance:none}.aw-progress progress::-webkit-progress-bar{background:#e2e8e2;border-radius:4px}.aw-progress progress::-webkit-progress-value{background:#4b8672;border-radius:4px}
+.aw-state-0 .aw-status{color:#744911;background:#f4e8cc}
+.aw-state-1 .aw-status{color:#52645e;background:#e8ede8}.aw-muted{color:#63776d}
+.aw-state-2 .aw-status{color:#205d4a;background:#ddede3}
+.aw-reward{display:flex;gap:10px;align-items:center;font-size:16px}
+.aw-reward img{width:42px;height:42px;object-fit:contain}
+.aw-none{padding:20px 12px;color:#63776d}
+.aw-table-list{scrollbar-gutter:stable}
+.aw-menu button{justify-content:space-between}
+.aw-status{display:inline-block;justify-self:start;padding:4px 8px;border-radius:4px;font-size:15px;font-weight:600;white-space:nowrap;line-height:1.15}
+.aw-number{font-size:17px;color:#51665d;white-space:nowrap}
+.aw-number strong{color:#173e34;font-size:21px}
+.aw-reward-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;background:#edf2eb;border:1px solid #d5e0d5;border-radius:5px}
+.aw-tier{font-size:27px;font-weight:700;color:#386b57}
+.aw-reward b{font-size:17px;line-height:1.25}
+.aw-reward small{font-size:14px}
+.aw-badge{padding-left:56px;color:#63776d;font-size:14px}

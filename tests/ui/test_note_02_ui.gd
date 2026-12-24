@@ -98,10 +98,10 @@ static func frame_smithy(t: TestCase, root: Window) -> void:
 	var p = s.smithy_panel()
 	p.open_recipe(&"smith_shortsword")
 	var had := [f.meta.funds, f.meta.dust]
-	var sc: RecipeScroll = p.recipe_scroll()
-	sc.mode_key(StandardCraft.MODE_DUST).pressed.emit()
+	var sc: ForgeDrawer = p.drawer()
+	sc.options.mode_key(StandardCraft.MODE_DUST).pressed.emit()
 	t.eq(f.meta.commissions.state_of(&"note_1"), CommissionBook.TAKEN, "只看了一种")
-	sc.mode_key(StandardCraft.MODE_REAL).pressed.emit()
+	sc.options.mode_key(StandardCraft.MODE_REAL).pressed.emit()
 	t.eq(f.meta.commissions.state_of(&"note_1"), CommissionBook.READY, "两种都看了")
 	t.eq([f.meta.funds, f.meta.dust], had, "没扣东西")
 	s.queue_free()

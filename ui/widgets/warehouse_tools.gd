@@ -4,18 +4,17 @@
 ## 268（作者 10-30 15:23 定 C；补充一 15:27）：出售页删了 —— 筛选牌下面一颗【快速出售】主档木牌键（按下态 = 出售模式开着：
 ## 键下面露出「出售条」[SellStrip]、右边仓库单击勾选；开关由 [MetaScreen] 接 [signal sell_mode_toggled]）。
 ## 268 补充二（作者 10-31 11:25）：快速出售只改右边仓库的勾选状态 —— 模式里筛选牌照常可用，就是出售的筛选（压灰与【全选】的范围跟着它）
+## 导航稿（作者 12-21）：横成一条，摆在仓库下面那一排；券夹 [member ticket_plate] 交给顶栏
 class_name WarehouseTools
-extends VBoxContainer
+extends HBoxContainer
 
 ## 268：【快速出售】按下 / 抬起
 signal sell_mode_toggled(on: bool)
 
-const WIDTH := 228.0
-const FILTER_H := 192.0
 const FONT := 16
-const CLEAR_SIZE := Vector2(96, 36)
+const CLEAR_SIZE := Vector2(76, 40)
 ## 268：【快速出售】
-const QUICK_SIZE := Vector2(228, 56)
+const QUICK_SIZE := Vector2(130, 50)
 const QUICK_FONT := 18
 ## 稀有度下拉：[文本键, 稀有度上限]，第一项「全部」（出售页那几档反过来摆）
 const RARITIES := [["meta.all", -1], ["meta.sell_white", 0], ["meta.sell_green", 1], ["meta.sell_blue", 2], ["meta.sell_purple", 3], ["meta.sell_gold", 4]]
@@ -43,40 +42,40 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
 	flow = p_flow
 	meta = p_flow.meta
 	shelf = p_shelf
-	add_theme_constant_override("separation", 20)
-	filter_plate = _plate(FILTER_H)
-	var fcol := _col(filter_plate)
-	fcol.add_child(HeaderTag.new(UiText.t("meta.filter")))
+	add_theme_constant_override("separation", 12)
+	filter_plate = StoneKit.frame(8)
+	add_child(filter_plate)
+	var fcol := UiTheme.hbox(6)
+	filter_plate.add_child(fcol)
 	tag_pick = OptionButton.new()
 	tag_pick.item_selected.connect(func(i: int): set_filter(StringName(String(tag_pick.get_item_metadata(i))), shelf.filter_rarity))
 	UiTheme.dress_wood_option(tag_pick, FONT)
+	tag_pick.fit_to_longest_item = false     # 宽跟着选中的那项走：最长的标签不把整排撑出屏
 	fcol.add_child(tag_pick)
 	rarity_pick = OptionButton.new()
 	fill_rarities(rarity_pick)
 	rarity_pick.item_selected.connect(func(i: int): set_filter(shelf.filter_tag, int(RARITIES[i][1])))
 	UiTheme.dress_wood_option(rarity_pick, FONT)
+	rarity_pick.fit_to_longest_item = false
 	fcol.add_child(rarity_pick)
-	now_btn = UiTheme.make_stone_button(UiText.t("meta.filter_now"), func(): set_now(now_btn.button_pressed), false, Vector2(0, CLEAR_SIZE.y), FONT)
+	now_btn = UiTheme.make_stone_button(UiText.t("meta.filter_now"), func(): set_now(now_btn.button_pressed), false, CLEAR_SIZE, FONT)
 	now_btn.name = "FilterNow"
 	now_btn.toggle_mode = true
 	fcol.add_child(now_btn)
-	var keys := UiTheme.hbox(8)
-	fcol.add_child(keys)
-	fav_btn = UiTheme.make_stone_button(UiText.t("meta.filter_fav"), func(): set_filter(shelf.filter_tag, shelf.filter_rarity, fav_btn.button_pressed), false, Vector2(0, CLEAR_SIZE.y), FONT)
+	fav_btn = UiTheme.make_stone_button(UiText.t("meta.filter_fav"), func(): set_filter(shelf.filter_tag, shelf.filter_rarity, fav_btn.button_pressed), false, CLEAR_SIZE, FONT)
 	fav_btn.toggle_mode = true
-	fav_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	keys.add_child(fav_btn)
+	fcol.add_child(fav_btn)
 	clear_btn = UiTheme.make_stone_button(UiText.t("meta.filter_clear"), clear, false, CLEAR_SIZE, FONT)
-	clear_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
-	keys.add_child(clear_btn)
+	fcol.add_child(clear_btn)
 	quick_btn = UiTheme.make_stone_button(UiText.t("wh.quick_sell"), func(): sell_mode_toggled.emit(quick_btn.button_pressed), true, QUICK_SIZE, QUICK_FONT)
 	quick_btn.toggle_mode = true
+	quick_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	quick_btn.tooltip_text = UiText.t("wh.quick_sell_tip")
 	add_child(quick_btn)
-	ticket_plate = _plate(0)     # 券夹在【快速出售】下面（出售条展开时插在两者之间）
+	ticket_plate = StoneKit.strip([14, 6, 14, 6])
+	ticket_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ticket_row = UiTheme.hbox(14)
-	ticket_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_col(ticket_plate).add_child(ticket_row)
+	ticket_plate.add_child(ticket_row)
 	meta.warehouse.changed.connect(refresh)
 	meta.changed.connect(refresh)
 	shelf.filter_changed.connect(func():     # 354 第七节：炼金页也改得了筛选
@@ -84,19 +83,6 @@ func setup(p_flow: GameFlow, p_shelf: WarehousePages) -> WarehouseTools:
 		_refresh_clear())
 	refresh()
 	return self
-
-
-## 一块小木牌（内边距是九宫格的框宽）；返回牌，[method _col] 取里面那一列
-func _plate(h: float) -> PanelContainer:
-	var p := StoneKit.frame(18)     # 作者 11-23 选 B：小木牌换浅石框
-	p.custom_minimum_size = Vector2(WIDTH, h)
-	add_child(p)
-	p.add_child(UiTheme.vbox(6))
-	return p
-
-
-static func _col(p: PanelContainer) -> VBoxContainer:
-	return p.get_child(0)
 
 
 ## 设筛选（标签已经不在仓库里了就回「不限」）
@@ -222,13 +208,10 @@ func _refresh_clear() -> void:
 	clear_btn.disabled = not shelf.filtering()
 
 
-## 268：出售模式开 / 关 —— 键的按下态跟着、出售条 [param strip] 挂在键下面露出来；筛选牌不动（补充二）
+## 268：出售模式开 / 关 —— 键的按下态跟着、出售条 [param strip] 露出来；筛选牌不动（补充二）
 func set_sell_mode(on: bool, strip: Control = null) -> void:
 	quick_btn.set_pressed_no_signal(on)
 	if strip != null:
-		if strip.get_parent() != self:
-			add_child(strip)
-		move_child(strip, quick_btn.get_index() + 1)
 		strip.visible = on
 
 

@@ -195,3 +195,36 @@ static func seams_of(p_kind: String) -> Dictionary:
 	var d := light_seams()
 	d.merge(piece(p_kind, false).get("seams", {}), true)
 	return d
+
+## 玩家棋盘：保留原来的 24 px 布局余量，边缘只画上暗下亮的凹槽。
+const RECESS_INSET := 6.0
+static var _recess: Texture2D
+
+
+static func player_frame() -> NinePatchRect:
+	if _recess == null:
+		var img := Image.create(80, 80, false, Image.FORMAT_RGBA8)
+		var half_inner := Vector2.ONE * (40.0 - RECESS_INSET - 6.0)
+		for y in 80:
+			for x in 80:
+				var p := Vector2(x, y) - Vector2(39.5, 39.5)
+				var side := (p.abs() - half_inner).max(Vector2.ZERO) * p.sign()
+				var d := side.length() - 6.0
+				var light := side.normalized().dot(Vector2(0.45, 0.89))
+				var c := Color("624732")
+				if d > -1.5:
+					c = Color("5a3822").lerp(Color("fff0ca"), (light + 1.0) * 0.5)
+				elif d > -6.0:
+					c = c.lerp(Color("261609"), (1.0 - light) * (d + 6.0) / 10.0)
+				c.a = clampf(0.5 - d, 0.0, 1.0)
+				img.set_pixel(x, y, c)
+		_recess = ImageTexture.create_from_image(img)
+	var frame := UiTheme.nine_rect(_recess, 30)
+	frame.name = "Frame_player"
+	return frame
+
+
+static func dress_player(view: InventoryView, frame: NinePatchRect) -> void:
+	view.idle_tint = false
+	mark(view, frame, {"seam":"301b11", "hi":"e1b581", "seam_alpha":0.55,
+		"hi_alpha":0.25, "empty_alpha":0.25, "seam_w":1.0, "hi_offset":1.0})

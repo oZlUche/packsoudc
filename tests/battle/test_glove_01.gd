@@ -132,9 +132,9 @@ static func run_fists(t: TestCase) -> void:
 	t.begin("铁手套 · 武器出手后 1 秒里格挡 +3，过了就没；加在取完最高的那面之上")
 	var db := U._db()
 	var b := U._board()
-	U._put(b, db, &"greatsword", Vector2i(1, 1))     # 2 秒一下
+	U._put(b, db, &"greatsword", Vector2i(0, 0))     # 2 秒一下
 	U._put(b, db, &"round_shield", Vector2i(5, 1))
-	U._put(b, db, &"mailed_fists", Vector2i(1, 4))
+	U._put(b, db, &"mailed_fists", Vector2i(3, 4))
 	var spec := _spec(b)
 	var rng := RandomNumberGenerator.new()
 	var ctx := BattleContext.create(CombatantRuntime.from_spec(spec, 0), CombatantRuntime.from_spec(U._dummy(), 1), rng)

@@ -2741,6 +2741,22 @@ func sow_crop(plot: int, crop: StringName, at: Vector2i = Vector2i(-1, -1), rot:
 	return why
 
 
+## 一键播种：这一种在这一片种到摆不下、没种苗或付不起为止，只存一次档。返回种了几株
+func sow_fill(plot: int, crop: StringName) -> int:
+	if not facility_open(&"nursery") or camp_why("nursery.sow") != "" or meta.nursery.field(plot) == null:
+		return 0
+	var before := SecondNotes.before_sow(meta.nursery, plot)
+	var n := 0
+	while Nursery.sow(meta, plot, crop, items) == "":
+		n += 1
+		if n == 1 and camp_on(Mod05CampKeys.COMMISSIONS):
+			SecondNotes.sown(meta, plot, before, crop, items)     # NOTE-02：换季
+		_credit_nursery(&"nursery_plant", crop)
+	if n > 0:
+		save_meta()
+	return n
+
+
 ## 作者 11-28：拖进苗圃地里的【可播种】种苗就地种下（[method Nursery.plant_dropped]）。返回种下了几株（种了存档）
 func plant_dropped() -> int:
 	if meta == null or not facility_open(&"nursery") or camp_why("nursery.sow") != "":
@@ -2839,6 +2855,7 @@ func harvest_replant(plot: int, expected: Dictionary, compost: Dictionary = {}) 
 	for page in meta.warehouse.pages:
 		draft.warehouse.pages.append(page.layout_copy())
 	draft.canteen.store = meta.canteen.store.layout_copy()
+	draft.funds = meta.funds
 	var got := Nursery.apply_replant(draft, plot, items, expected, compost)
 	if got["why"] != "":
 		return got
@@ -2855,6 +2872,8 @@ func harvest_replant(plot: int, expected: Dictionary, compost: Dictionary = {}) 
 	var nursery := meta.nursery
 	var book := meta.commissions
 	var next_uid := meta._next_uid
+	var funds := meta.funds
+	meta.funds = draft.funds
 	meta.warehouse.pages = draft.warehouse.pages
 	meta.canteen.store = draft.canteen.store
 	meta.nursery = draft.nursery
@@ -2867,6 +2886,7 @@ func harvest_replant(plot: int, expected: Dictionary, compost: Dictionary = {}) 
 	meta.commissions = book
 	if not saved:
 		meta._next_uid = next_uid
+		meta.funds = funds
 		return {"why": "save"}
 	book.entries = draft.commissions.entries
 	book.receipts = draft.commissions.receipts

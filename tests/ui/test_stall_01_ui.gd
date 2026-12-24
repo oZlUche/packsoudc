@@ -30,7 +30,7 @@ static func frame_stall(t: TestCase, root: Window) -> void:
 	var panel = meta.stall_panel()
 	t.check(meta._right.visible, "仓库露着")
 	t.not_null(panel.find_child("child", true, false).find_child("Shake", true, false), "桌子空着：摇头")
-	meta._on_shelf_double_clicked(meta._shelf.view, berry.uid)
+	meta._shelf.view.item_double_clicked.emit(meta._shelf.view, berry.uid)
 	t.check(flow.meta.stall.grid.has_item(berry.uid) and not flow.meta.warehouse.has_item(berry.uid), "双击：摆上去")
 	sword.set_locked(true)
 	t.check(not panel.put(sword.uid) and flow.meta.warehouse.has_item(sword.uid), "锁着的不动")

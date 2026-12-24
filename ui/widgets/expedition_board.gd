@@ -1,18 +1,18 @@
-## 264 §二：基地「出征」页碑右边那一列 —— 「上回出征」与右下【开始探索】主键（原左下「再来一局」）。
+## 导航稿（作者 12-21）：基地总览右上那张「准备出征」—— 上回出征照旧，【开始探索】大主键收进卡底。
 ## 383（作者 2026-11-22 22:57）：「军需」删了 —— 随身技能挪到开局第二屏，局外加成并进第一屏角色卡，选神改成第一屏的信仰横条。
 ## 作者 2026-11-23 18:02 选 B：换石刻（UI设计 基地例图 1）—— 浅石框里一枚浅石小签「上回出征」，下面一块深石板卡：
 ## 肖像 + 角色名、「地图 · 规模 · 难度」一行灰字；「结果」段：撤离 / 战败与带回价值、打赢几场、带回几件（读对局记录第一行）。
-## 【开始探索】= 深石板金字主键。作者 11-28：放在屏幕右下角，和开局屏【继续】/【出发】同一个位置、一样大
+## 【开始探索】= 深石板金字主键
 class_name ExpeditionBoard
 extends VBoxContainer
 
-const WIDTH := 560.0
-const LAST_H := 340.0
-## 作者 11-28：和开局屏右下那颗【继续】一样大（宽 SetupScreen.GO_BTN_W、高 SetupScreen.NAV_BTN_H），离屏右、屏底各 [constant START_INSET]；
-## 作者 12-06 放大（样图 C2）
-const START := Vector2(290, 150)
-const START_INSET := 36.0
-const START_FONT := 52
+const WIDTH := 440.0
+const LAST_H := 200.0
+const START := Vector2(0, 78)
+const START_FONT := 34
+## 【照上回再来】：主键右边窄的一颗
+const AGAIN := Vector2(116, 78)
+const AGAIN_FONT := 20
 const PORTRAIT := 72
 const NAME_FONT := 22
 const LINE_FONT := 17
@@ -42,32 +42,32 @@ func setup(p_flow: GameFlow) -> ExpeditionBoard:
 	add_theme_constant_override("separation", 22)
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var nxt := flow.tutorial_gate()
+	var plate := _plate("meta.tutorial" if nxt != null else "meta.prepare")
 	if nxt != null:
-		tutorial_plate = _plate(LAST_H, "meta.tutorial")
-		_fill_tutorial(_col(tutorial_plate), nxt)
+		tutorial_plate = plate
+		_fill_tutorial(_col(plate), nxt)
 	else:
-		last_plate = _plate(LAST_H, "meta.last_expedition")
-		_fill_last(_col(last_plate))
+		last_plate = plate
+		_col(plate).add_child(StoneKit.head(UiText.t("meta.last_expedition")))
+		_fill_last(_col(plate))
 		_supply_slot = UiTheme.vbox(4)
 		_supply_slot.name = "CarrySupplySlot"
-		_col(last_plate).add_child(_supply_slot)
+		_col(plate).add_child(_supply_slot)
 		refresh_supply_entry()
-		if _can_repeat():
-			quick_btn = UiTheme.make_stone_button(UiText.t("again.key"), _quick, false, Vector2(260, 68), 24)
-			add_child(quick_btn)
 		if flow.legacy_tutorial() != null:
-			_fill_try(_col(last_plate))
+			_fill_try(_col(plate))
 	start_btn = UiTheme.make_stone_button(UiText.t("meta.new_run"), flow.new_run, true, START, START_FONT)
 	start_btn.name = "StartButton"
-	start_btn.top_level = true     # 不跟木牌那一列排：锚在屏幕右下（藏不藏仍跟出征页走）
-	add_child(start_btn)
-	start_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	start_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	start_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	start_btn.offset_left = -START_INSET - START.x
-	start_btn.offset_top = -START_INSET - START.y
-	start_btn.offset_right = -START_INSET
-	start_btn.offset_bottom = -START_INSET
+	start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var keys := UiTheme.hbox(10)
+	keys.add_child(start_btn)
+	(plate.get_child(0) as Control).add_child(keys)
+	if _can_repeat():
+		quick_btn = UiTheme.make_stone_button(UiText.t("again.key"), _quick, false, AGAIN, AGAIN_FONT)
+		quick_btn.name = "AgainButton"
+		quick_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		quick_btn.size_flags_vertical = Control.SIZE_FILL
+		keys.add_child(quick_btn)
 	return self
 
 
@@ -112,16 +112,17 @@ func _quick() -> void:
 
 
 ## 浅石框：左上一枚浅石小签，下面一块深石板卡；返回框，[method _col] 取卡里那一列
-func _plate(h: float, title_key: String) -> PanelContainer:
+func _plate(title_key: String) -> PanelContainer:
 	var p := StoneKit.frame(22)
 	p.name = "Plate"
-	p.custom_minimum_size = Vector2(WIDTH, h)
+	p.custom_minimum_size.x = WIDTH
 	add_child(p)
 	var col := UiTheme.vbox(14)
 	p.add_child(col)
 	col.add_child(StoneKit.tag(UiText.t(title_key)))
 	var card := StoneKit.slate(18)
 	card.name = "Card"
+	card.custom_minimum_size.y = LAST_H
 	col.add_child(card)
 	card.add_child(UiTheme.vbox(10))
 	return p

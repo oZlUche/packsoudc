@@ -31,7 +31,7 @@ static func _seen(game: Node, runs: int) -> Dictionary:
 	f.show_meta()
 	var camp = game.base()
 	camp.show_tab("commissions")
-	return {"cargo": camp.sub_tab_buttons("commissions").has("commission_cargo") and camp._commissions.find_child("Sub_cargo", true, false) != null,
+	return {"cargo": camp._commissions.find_child("Sub_cargo", true, false) != null,
 		"puzzles": camp.sub_tab_buttons().has("puzzles"),
 		"again": camp.expedition_board().quick_btn != null,
 		"news": camp.news_keys.size()}

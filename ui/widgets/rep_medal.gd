@@ -4,6 +4,7 @@
 class_name RepMedal
 extends Control
 
+const SIDE := 40.0
 const LIT_BG := Color("2e2a24")
 const LIT_RING := Color("c9a04e")
 const LIT_ICON := Color("ffd776")
@@ -14,8 +15,6 @@ const HID_RING := Color("8f866f")
 
 var node: Dictionary = {}
 var lit := false
-## 同一个声望数上第几颗（0 = 最下面）
-var stack := 0
 ## 外发光（通知里那颗）
 var glow := false
 var _god: Texture2D = null
@@ -29,12 +28,26 @@ static func make(n: Dictionary, p_lit: bool, _faith_defs: Dictionary = {}) -> Re
 	m.lit = p_lit
 	m.name = "Node_" + String(n.get("id", ""))
 	m.mouse_filter = Control.MOUSE_FILTER_STOP
-	m.custom_minimum_size = Vector2(RepScale.MEDAL, RepScale.MEDAL)
+	m.custom_minimum_size = Vector2(SIDE, SIDE)
 	if icon_of(n) == "god":
 		m._god = UiTheme.art_cached("faith/" + String(n.get("value", "")))
 	m.mouse_entered.connect(m._show_tip)
 	m.mouse_exited.connect(m._hide_tip)
 	return m
+
+
+## 悬停：「声望数 · 种类」/ 效果（留空的不写）/ 已到 或 还差 N 点
+static func tip_of(n: Dictionary, faith_defs: Dictionary, book: CommissionBook, f: FactionDef) -> String:
+	var k := int(n.get("rep", 0))
+	var rep := book.rep_of(f.id)
+	var lines: PackedStringArray = []
+	if Commissions.is_placeholder(n):
+		lines.append("%d · %s" % [k, UiText.t("node.unknown")])
+	else:
+		lines.append("%d · %s" % [k, UiText.t("node.kind_" + icon_of(n))])
+		lines.append(Commissions.node_text(n, faith_defs, book, f))
+	lines.append(UiText.t("node.reached") if rep >= k and not Commissions.is_placeholder(n) else UiText.t("node.need") % maxi(0, k - rep))
+	return "\n".join(lines)
 
 
 ## 悬浮窗的头 / 正文（[member tip] 第一行 / 其余）

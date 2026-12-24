@@ -9,9 +9,11 @@
     "en": ""
   },
   "shape": [
-    "1"
+    "11",
+    "11"
   ],
   "rarity": 4,
+  "value": 200,
   "tags": [
     "food",
     "nature",

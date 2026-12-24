@@ -15,12 +15,12 @@ const HP := 200.0
 ## 敌人 → 比胜负的档位、所在的图、敌池
 const WHERE := {MIMIC: [2, &"free_mode", &"standard_ruins"], BEAT: [3, &"clockwork_hourglass", &"clockwork"], HAULER: [3, &"sunken_mine", &"sunken_mine"]}
 const KITS := {
-	"匕首在上": [["knife", Vector2i(0, 0)], ["siege_hammer", Vector2i(1, 1)], ["steel_broadsword", Vector2i(5, 1)]],
-	"带盾": [["steel_round_shield", Vector2i(0, 0)], ["siege_hammer", Vector2i(0, 2)], ["steel_broadsword", Vector2i(4, 2)]],
-	"高爆发": [["warhammer", Vector2i(0, 0)], ["siege_hammer", Vector2i(3, 2)], ["knife", Vector2i(7, 0)]],
+	"匕首在上": [["knife", Vector2i(0, 0)], ["granite_maul", Vector2i(1, 1)], ["steel_broadsword", Vector2i(5, 1)]],
+	"带盾": [["steel_round_shield", Vector2i(0, 0)], ["granite_maul", Vector2i(0, 2)], ["steel_broadsword", Vector2i(4, 2)]],
+	"高爆发": [["warhammer", Vector2i(0, 0)], ["granite_maul", Vector2i(3, 2)], ["knife", Vector2i(7, 0)]],
 }
 ## 和「匕首在上」同样三件，只把锤子换到最上面
-const HAMMER_TOP := [["siege_hammer", Vector2i(0, 0)], ["knife", Vector2i(4, 1)], ["steel_broadsword", Vector2i(5, 1)]]
+const HAMMER_TOP := [["granite_maul", Vector2i(0, 0)], ["knife", Vector2i(4, 1)], ["steel_broadsword", Vector2i(5, 1)]]
 
 
 static func _c() -> TestSupport.Content:
@@ -85,7 +85,7 @@ static func run_mimic_target(t: TestCase) -> void:
 static func run_mimic_copy(t: TestCase) -> void:
 	t.begin("ELITE-01 · 学到的写在这一场的副本里：八成基础伤害、同样的冷却；原内容、玩家那把、道具库都没动")
 	var c := _c()
-	var hammer := c.items.get_def(&"siege_hammer")
+	var hammer := c.items.get_def(&"granite_maul")
 	var damage := float(hammer.combat.base_stats["damage"])
 	var own := float(c.items.get_def(&"longsword").combat.base_stats["damage"])
 	var board := _board(t, c, HAMMER_TOP)
@@ -94,7 +94,7 @@ static func run_mimic_copy(t: TestCase) -> void:
 	var before := content.duplicate(true)
 	var fought := MimicWeapon.learn(content, board)
 	t.eq(content, before, "节点上的内容没动")
-	t.eq(String(_named("longsword", fought).get(MimicWeapon.KEY, "")), "siege_hammer", "副本写着学到了哪把")
+	t.eq(String(_named("longsword", fought).get(MimicWeapon.KEY, "")), "granite_maul", "副本写着学到了哪把")
 	var spec := EnemyKit.spec_of(fought, c.enemies, c.pool, c.items)
 	var sword: CompiledItem = null
 	for it in spec.items:

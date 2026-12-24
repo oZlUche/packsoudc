@@ -88,7 +88,7 @@ var ground: GroundLayer = null
 var notices: NoticeLayer = null
 ## 地上在这些屏里画（一局里、在某个点上的界面）；战斗回放、结算、局外都不画
 const GROUND_SCREENS := [
-	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
+	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
 	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT, GameFlow.Screen.TENDER, GameFlow.Screen.LINK, GameFlow.Screen.HANDS, GameFlow.Screen.LINE, GameFlow.Screen.BUCKETS, GameFlow.Screen.TROPHY, GameFlow.Screen.SIDE_PICK,
 ]

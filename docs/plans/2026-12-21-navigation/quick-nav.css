@@ -1,0 +1,16 @@
+#ui{position:relative}
+#ui>header>h1{margin:0 0 0 26px;white-space:nowrap;flex-shrink:0;font-size:28px}
+#ui>header>[data-quick]{min-width:145px}
+.directions{display:flex;gap:4px;margin-left:12px}
+.directions .picked{color:#143932;background:#e6ede7}
+.quick-layer{position:absolute;inset:0;z-index:20;padding:10px 36px 0}
+#ui .quick-menu{box-sizing:border-box;display:flex;align-items:center;gap:9px;padding:12px 18px;background:#fffefa;border:1px solid #79988d;border-radius:6px;box-shadow:0 6px 16px #16392f30;width:100%;height:76px;color:#203a36}
+#ui .quick-menu b{font-size:16px;color:#536c62;margin:0 8px}
+#ui .quick-menu b+b,#ui .quick-menu b:nth-of-type(2){border-left:1px solid #bdcbc3;padding-left:17px}
+#ui .quick-menu :is(a,button){text-align:center;flex:1;padding:10px 5px;text-decoration:none;background:#fffefa;color:#203a36;border:1px solid #aeb9b5;border-radius:4px;font:inherit;cursor:pointer}
+#ui .quick-menu :disabled{background:#e4e9e5;color:#62726b;cursor:default;border-color:#d6ded9}
+#ui .quick-menu [aria-current]{background:#21574e;color:white}
+#ui .quick-menu a:hover{outline:2px solid #c38a43}
+#ui .quick-menu.vertical{width:205px;height:auto;flex-direction:column;align-items:stretch;padding:14px;gap:7px}
+#ui .vertical b:nth-of-type(2){border:0;border-top:1px solid #bdcbc3;padding:10px 0 0;margin-top:5px}
+#ui .vertical :is(a,button){padding:8px 18px;text-align:left}

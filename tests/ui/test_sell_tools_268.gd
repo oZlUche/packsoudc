@@ -25,9 +25,8 @@ static func frame_quick_sell(t: TestCase, root: Window) -> void:
 	var shelf: WarehousePages = screen.shelf()
 	var key := tools.quick_btn
 	t.not_null(key, "工具列有【快速出售】")
-	t.eq(key.get_index(), tools.filter_plate.get_index() + 1, "接在筛选牌下面")
+	t.eq(key.get_index(), tools.filter_plate.get_index() + 1, "接在筛选牌后面")
 	t.eq(key.theme_type_variation, UiTheme.BUTTON_STONE_PRIMARY, "主档（作者 11-23 选 B：石刻）")
-	t.eq(key.custom_minimum_size, WarehouseTools.QUICK_SIZE, "228 × 56")
 	t.check(key.toggle_mode and not key.button_pressed, "可按下，起初抬着")
 	var strip: SellStrip = screen.sell_strip()
 	t.check(not strip.is_visible_in_tree(), "出售条起初藏着")
@@ -36,14 +35,13 @@ static func frame_quick_sell(t: TestCase, root: Window) -> void:
 	key.pressed.emit()
 	t.check(screen.sell_mode() and shelf.select_mode and shelf.view.select_mode, "按下：进出售模式")
 	t.check(strip.is_visible_in_tree() and key.button_pressed, "出售条露出、键按着")
-	t.eq(strip.get_index(), key.get_index() + 1, "出售条挂在键下面")
+	t.check(not screen._wh.tidy_row().is_visible_in_tree(), "【整理】那一行让给出售条")
 	t.check(tools.filter_plate.is_visible_in_tree() and screen._wh.rack_box().is_visible_in_tree(), "补充二：筛选牌、包架都不收")
 	t.eq(shelf.filter_rarity, 2, "补充二：筛选照用筛选牌的（不另起一套）")
 	t.check(not tools.clear_btn.disabled, "筛选牌照常能点（【清除】亮着）")
 	tools.set_filter(&"", -1)
 	t.eq(strip.summary_text(), UiText.t("sell.picked") % 0, "已选 0 件")
 	t.check(strip.sell_button().disabled, "0 件：【出售】压灰")
-	t.eq(strip.custom_minimum_size.x, SellStrip.WIDTH, "出售条 228 宽")
 	t.eq(UiTheme.tone_of(UiTheme.PANEL_HOME_PLAQUE_SMALL), UiTheme.TONE_LIGHT, "小木牌浅底")
 	# 点格子
 	shelf.view.item_picked.emit(shelf.view, k1.uid)
@@ -125,7 +123,7 @@ static func frame_quick_sell(t: TestCase, root: Window) -> void:
 	strip.cancel_button().pressed.emit()
 	t.check(not screen.sell_mode(), "【取消】：退出")
 	screen.set_sell_mode(true)
-	screen.show_tab("logistics")
+	screen.show_tab("market")
 	t.check(not screen.sell_mode(), "切到别页：退出")
 	screen.queue_free()
 	ItemFavorites.attach(null)
@@ -201,51 +199,46 @@ static func frame_sell_page_gone(t: TestCase, root: Window) -> void:
 
 
 static func frame_tools_fit(t: TestCase, root: Window) -> void:
-	t.begin("268 · 工具列多了快速出售仍放得下：中英 × 三档字号，平常（筛选牌 + 键）与出售模式（筛选牌 + 键 + 出售条）都不超过屏高、不撑宽中列")
-	var f := W178._flow()
-	f.meta.grant_bags([f.items.get_def(&"sack")])
+	t.begin("268 · 仓库页放得下：中英 × 三档字号，待入库与左右两页，平常与出售模式都不超出 1920 × 1080")
 	for lang in ["zh", "en"]:
 		UiText.lang = lang
-		for tier in [&"small", &"medium", &"large"]:
-			UiTheme.with_text_size(tier, func():
-				var sc: Control = W178._screen(f, root)
-				sc.show_tab("warehouse")
-				sc.layout()
-				var col: Control = sc._wh._rack_col
-				var room: float = 1000.0 - 2.0 * sc.MARGIN
-				t.check(col.get_combined_minimum_size().y <= room, "%s %s：工具列 %.0f 高放得进 %.0f" % [lang, tier, col.get_combined_minimum_size().y, room])
-				sc.set_sell_mode(true)
-				sc.layout()
-				t.check(col.get_combined_minimum_size().y <= room, "%s %s：出售模式（筛选牌 + 键 + 出售条）%.0f 高放得进 %.0f" % [lang, tier, col.get_combined_minimum_size().y, room])
-				var w: float = sc._wh.get_combined_minimum_size().x
-				t.check(w <= sc.middle_width(Vector2(1600, 1000)), "%s %s：出售条不撑宽中列（%.0f ≤ %.0f）" % [lang, tier, w, sc.middle_width(Vector2(1600, 1000))])
-				sc.free())
+		for pending in [false, true]:
+			var f := W178._flow()
+			f.meta.grant_bags([f.items.get_def(&"sack")])
+			f.meta.tech_levels["warehouse"] = 1
+			f.derive_techs()
+			if pending:
+				W178._with_board(f)
+			for tier in [&"small", &"medium", &"large"]:
+				UiTheme.with_text_size(tier, func():
+					var sc: Control = W178._screen(f, root)
+					sc.size = Vector2(1920, 1080)
+					sc.show_tab("warehouse")
+					for on in [false, true]:
+						sc.set_sell_mode(on)
+						sc.layout()
+						var need: Vector2 = sc._margin.get_combined_minimum_size()
+						t.check(need.x <= 1920.0 and need.y <= 1080.0, "%s %s 待入库=%s 出售=%s：%s" % [lang, tier, pending, on, need])
+					sc.free())
 	UiText.lang = "zh"
 	W178._cleanup()
 
 
 static func frame_rack_beside_board(t: TestCase, root: Window) -> void:
-	t.begin("268 补充二 · 包架独立：贴右边仓库棋盘左边、框顶和仓库木架框顶齐平；右半边加宽一截给它、仓库格子不缩；中列窄布只剩 筛选牌 /【快速出售】/【整理】；结算页包架不动")
+	t.begin("268 补充二 · 包架：仓库页在两块之间；苗圃 / 炼金借到右边那块仓库旁；结算页还在面板里")
 	var f := W178._flow()
 	f.meta.grant_bags([f.items.get_def(&"sack")])
 	var sc = W178._screen(f, root)
-	sc.size = Vector2(1600, 1000)
 	sc.show_tab("warehouse")
-	sc.layout()
+	var deck: WarehouseDeck = sc.warehouse_deck()
 	var rack: Control = sc._wh.rack_box()
-	t.eq(rack.get_parent(), sc._rack_col, "包架挂在右半边的包架窄架里")
-	t.check(sc._rack_col.get_parent().get_parent() == sc._right, "包架窄架在右半边")
-	t.check(sc._rack_col.get_index() < sc._shelf_frame.get_parent().get_index(), "在仓库左边")
-	var tag_h: float = rack.get_child(0).get_combined_minimum_size().y
-	t.eq(sc._rack_top.custom_minimum_size.y + tag_h, sc.SHELF_HEAD + 8.0, "包架框顶（让开挂牌 %.0f）和仓库木架框顶（标题行 + 间距）齐平" % tag_h)
-	var half: float = minf(1600.0 * 0.5 - sc.MARGIN, 1600.0 - 2.0 * sc.MARGIN - sc.LEFT_W - 2.0 * sc.COL_GAP)
-	t.eq(sc._right.custom_minimum_size.x, half + sc.rack_room(), "右半边 = 原来的半屏 + 包架那一截（格子按原来的半屏算，不缩）")
-	t.check(sc.rack_room() <= 120.0, "包架那一截 %.0f 窄（格 60 + 边 + 空隙）" % sc.rack_room())
-	t.eq(sc._wh._rack_col.get_children(), [sc.warehouse_tools()], "中列那一列只剩筛选牌那一组")
-	var kids: Array = sc.warehouse_tools().get_children().filter(func(c: Control) -> bool: return c.visible)
-	t.eq(kids, [sc.warehouse_tools().filter_plate, sc.warehouse_tools().quick_btn], "筛选牌 /【快速出售】（出售条模式里才露）")
-	t.check(sc._wh._tidy_btn.is_visible_in_tree(), "下面【整理】")
-	t.check(sc.middle_width(Vector2(1600, 1000)) >= sc.WH_NARROW, "中列还放得下窄布")
+	t.check(rack.is_visible_in_tree() and deck.is_ancestor_of(rack), "包架在仓库页")
+	var col: Node = rack.get_parent()
+	t.check(col.get_index() == 1 and deck.get_child_count() == 3, "在左右两块中间")
+	deck.lend_rack(sc._rack_col)
+	t.eq(rack.get_parent(), sc._rack_col, "借到右半边")
+	deck.lend_rack(null)
+	t.eq(rack.get_parent(), col, "收回来")
 	sc.queue_free()
 	var result_wh = load("res://ui/game/warehouse_panel.gd").new()
 	root.add_child(result_wh)

@@ -6,7 +6,7 @@
 ## **右 ≥ 左「成交」才亮**。457（作者 2026-12-05）：差价自动补（[method ShopSession.settle]），两个钱袋只显示不能点；
 ## 哪一方的钱不够，「成交」变红按不下，店主说一句（[method NpcBadge.remark]）。离开（Esc 同）= 桌上的各回各家。
 ## 账全在 [ShopSession]：这里挪东西、挪完叫 [method ShopSession.sync]，画天秤与标色。
-## 160 补一：「随身」两格（头像下面那条空地）：点一格放上桌，成交才进腰带
+## 货架下的随身格：点一格放上桌，成交才进腰带
 extends GameScreen
 
 const ServicePages := preload("res://ui/game/service_pages.gd")
@@ -31,6 +31,8 @@ var _odd: OddCounter = null
 var _belt_btns: Array[Control] = []
 var _scale: ShopScale = null
 var _deal_btn: Button = null
+const COLUMN_WIDTH := 680.0
+var _clear_btn: Button
 ## 319：「换一批货」币座键（点了「局内商店刷新」科技才有）
 var _refresh_btn: Button = null
 ## COLLECTOR-03：服务键与服务页（没开 = null）
@@ -56,8 +58,8 @@ var _inv: InventoryPanelScript
 ## 282：店主
 var npc: NpcBadge = null
 var _sync_queued := false
-## 盖在地上那一层的待成交标记（地上那一层不归这一屏，走的时候摘掉）
-var _ground_marks: Control = null
+const INSET := 88
+var _tray: ShopTray
 ## SIGN-01：这家店收这一件给多少；不收的不写
 func _sell_price(inst: ItemInstance) -> int:
 	return _session.sell_price_of(inst.def, inst)
@@ -78,14 +80,20 @@ func open(payload: Dictionary) -> void:
 	_close_corner(UiText.t("shop.leave_tip" if _lantern == null else "lantern.leave_tip"), leave)     # 作者 12-05：右上角 ×，右下角的「离开」删了
 	var row := _hbox(24)
 	col.add_child(row)
-	# 左：头像 + 随身格（一竖条），商人的棋盘
-	var left := _hbox(14)
+	# 两侧各占一半，格子首行对齐。商人框内缩 16，玩家框内缩 24。
+	var left := _vbox(18)
+	left.custom_minimum_size.x = COLUMN_WIDTH - INSET
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
-	var pcol := _vbox(18)
+	_inset_column(row, left, "margin_left")
+	var shelf := MarginContainer.new()
+	shelf.add_theme_constant_override("margin_top", 8)
+	shelf.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	left.add_child(shelf)
+	var pcol := _hbox(16)
+	pcol.alignment = BoxContainer.ALIGNMENT_CENTER
 	left.add_child(pcol)
 	if _lantern == null and flow != null and flow.run != null:
-		npc = NpcBadge.make(NpcDef.SHOPKEEPER, flow.meta, flow.run.items, flow.run)
+		npc = NpcBadge.make(NpcDef.SHOPKEEPER, flow.meta, flow.run.items, flow.run, 72)
 		npc.flow = flow     # NPC-01
 		npc.on_done = _regular_done
 		npc.watch = func(v: InventoryView): _tip.watch(v)
@@ -94,10 +102,9 @@ func open(payload: Dictionary) -> void:
 			npc.greet_text = UiText.t("oddshop.%s_say" % _session.odd)
 		npc.greet_quiet = func() -> Array: return [_view, _inv.board_view if _inv != null else null]     # 指针进了哪块棋盘就收
 		npc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN     # UI设计 11-07：随身格比头像宽时别把头像拉成横椭圆
-		pcol.add_child(npc)
 	_belt_row = _hbox(10)
 	pcol.add_child(_belt_row)
-	BoardFrame.wrap(_belt_row, SHOP_BOARD)     # UI设计 15:38：随身两格放头像下面，放棋盘下面整屏会高出帐篷
+	BoardFrame.wrap(_belt_row, SHOP_BOARD)
 	pcol.visible = _lantern == null
 	if _lantern == null and _session != null and flow != null and flow.run != null and Pace.on(flow.run, "pawn_board"):
 		pcol.add_child(_make_pawn())
@@ -106,17 +113,22 @@ func open(payload: Dictionary) -> void:
 	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_view.item_double_clicked.connect(func(_v: ContainerView, uid: int): _double_merchant(uid))
 	_view.actions_for = _merchant_actions
-	var shelf := _vbox(12)
-	left.add_child(shelf)
-	shelf.add_child(_view)
+	var goods_col := _vbox(12)
+	shelf.add_child(goods_col)
+	goods_col.add_child(_view)
 	BoardFrame.wrap(_view, SHOP_BOARD)
 	# 右：自己的背包（棋盘 + 地上），和商人的棋盘共用一层拖拽；双击自己的东西 = 放上他的棋盘
-	_inv = _mount_bag(row, _view, _session.board if _session != null else null)
+	var right := _vbox(0)
+	right.custom_minimum_size.x = COLUMN_WIDTH - INSET
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inset_column(row, right, "margin_right")
+	_inv = _mount_bag(right, _view, _session.board if _session != null else null)
+	_inv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if _session != null and _session.odd != &"":
 		_odd = OddCounter.new()
 		_odd.setup(self, _session, SHOP_BOARD)
-		shelf.add_child(_odd)
-		shelf.move_child(_odd, 0)
+		goods_col.add_child(_odd)
+		goods_col.move_child(_odd, 0)
 	if _session != null and _session.odd == &"" and not _session.private and _lantern == null and RoadSigns.shop_open(flow.run, flow.run.travel.current_id):     # SIGN-01「别信他」
 		for v: InventoryView in [_view, _inv.board_view]:
 			preload("res://ui/widgets/price_layer.gd").over(v, _sell_price)
@@ -130,23 +142,23 @@ func open(payload: Dictionary) -> void:
 		_tip.watch(_pawn_view)
 	_mark(_view)
 	_mark(_inv.board_view)
-	var ground := GroundLayer.current()
-	if ground != null:
-		_ground_marks = _mark(ground)     # UI设计 11-07：地上的待成交道具也描金
 
 	if _session != null and _session.stall_active:
 		_stall_row = HFlowContainer.new()
 		col.add_child(_stall_row)
 		_show_stall()
 
-	# 底：商人钱袋 | 天秤（站在「成交」上）| 自己钱袋
+	# 两侧保留等宽空间，让成交和天秤固定在中央。
 	var bottom := _hbox(14)
 	col.add_child(bottom)
-	var lsec := _hbox(14)
+	var lsec := _hbox(8)
 	lsec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(lsec)
 	_his_pouch = CoinPouch.new()
 	lsec.add_child(_bottom_hold(_his_pouch))
+	if npc != null:
+		npc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lsec.add_child(npc)
 	_his_pouch.visible = _lantern == null
 	if _session != null and _session.market != null:     # TRADE-01：这家店想要什么
 		var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 6, 12, 6) as PanelContainer
@@ -156,8 +168,14 @@ func open(payload: Dictionary) -> void:
 		_wants = UiTheme.label(Label.new(), 15, UiPalette.FG)
 		slip.add_child(_wants)
 		lsec.add_child(slip)
+	var pivot := Control.new()
+	pivot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_child(pivot)
 	_scale = ShopScale.new()
-	bottom.add_child(_scale)
+	pivot.add_child(_scale)
+	_scale.scale = Vector2.ONE * 0.9
+	_scale.size = _scale.custom_minimum_size
+	pivot.custom_minimum_size = _scale.size * _scale.scale
 	_deal_btn = ScrollKey.make(UiText.t("shop.deal"), deal)
 	_deal_btn.name = "DealKey"
 	_scale.add_child(_deal_btn)
@@ -197,20 +215,41 @@ func open(payload: Dictionary) -> void:
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
-		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_END
+		_refresh_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_refresh_btn.tooltip_text = UiText.t("shop.private_refresh_tip" if _session.private else "shop.refresh_tip")
 		if _session.private and Invest.order_open(flow.run):     # COLLECTOR-06【定向进货】：叠在刷新键上面
 			var refresh_box := _vbox(4)
-			refresh_box.size_flags_vertical = Control.SIZE_SHRINK_END
+			refresh_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			_order_btn = _button("", cycle_order, 14)
 			_order_btn.name = "OrderKey"
 			_order_btn.tooltip_text = UiText.t("shop.order_tip")
 			refresh_box.add_child(_order_btn)
 			refresh_box.add_child(_refresh_btn)
-			rsec.add_child(refresh_box)
+			pcol.add_child(refresh_box)
 			_show_order()
 		else:
-			rsec.add_child(_refresh_btn)
+			pcol.add_child(_refresh_btn)
+	_clear_btn = ScrollKey.make(UiText.t("shop.clear_order"), clear_order)
+	_clear_btn.name = "ClearOrder"
+	_clear_btn.visible = false
+	_scale.add_child(_clear_btn)
+	_clear_btn.size = _clear_btn.get_combined_minimum_size()
+	_clear_btn.position = Vector2(_deal_btn.position.x + _deal_btn.size.x + 12, _deal_btn.position.y)
+	_tray = ShopTray.new()
+	pivot.add_child(_tray)
+	_tray.position = Vector2(410, -20)
+	_tray.setup(flow.run.storage, font)
+	_drag.register_view(_tray)
+	_tray.item_double_clicked.connect(func(view: ContainerView, uid: int):
+		if pending(uid):
+			withdraw(uid)
+		else:
+			_inv.quick_move(view, uid))
+	_tray.actions_for = func(uid: int) -> Array:
+		if pending(uid):
+			return [_offer_action(flow.run.storage.get_item(uid))]
+		return [ItemActions.make(&"quick", UiText.t("act.take"), func(): _inv.quick_move(_tray, uid))]
+	_mark(_tray)
 	_pouch = CoinPouch.new()
 	rsec.add_child(_bottom_hold(_pouch))
 	if _lantern != null:
@@ -269,7 +308,7 @@ func _first_visit_hint() -> bool:
 	if _session == null or not _session.offers.is_empty() or flow == null or flow.meta == null or flow.meta.coach_seen.has(seen):
 		return false
 	flow.meta.coach_seen.append(seen)
-	notice_layer().push(_visit_hint(), false, notice_cap(), notice_beside(), notice_top(), VISIT_HINT_SEC)
+	notice_layer().push(_visit_hint(), false, notice_cap(), notice_beside(), (get_viewport_rect().size.y if is_inside_tree() else 1000.0) * 0.91, VISIT_HINT_SEC)
 	_visit_hint_up = true
 	return true
 
@@ -590,7 +629,7 @@ func take(uid: int) -> bool:
 	return true
 
 
-## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、钱袋（有「换一批货」就是它）左边那条空地的底上，别压住天秤和钱袋
+## 包里放不下、落到地上的那件放在自己这边（UI设计 11-07）：天秤右边、钱袋左边那条空地的底上，别压住天秤和钱袋
 func _ground_spot(inst: ItemInstance) -> Vector2:
 	var vp := get_viewport_rect().size if is_inside_tree() else Vector2.ZERO
 	if vp.x <= 0.0 or vp.y <= 0.0 or _scale == null or not _scale.is_inside_tree():
@@ -600,8 +639,6 @@ func _ground_spot(inst: ItemInstance) -> Vector2:
 	var lo := _scale.get_global_rect().end.x + 16.0
 	var hi := lo + w
 	var right_key: Control = _pouch
-	if _refresh_btn != null:
-		right_key = _refresh_btn
 	if right_key != null and right_key.is_inside_tree():
 		hi = right_key.get_global_rect().position.x - 16.0
 	var x := (lo + hi - w) * 0.5 if hi - lo >= w else lo     # 空地够宽就放正中，不够就贴天秤右边
@@ -671,6 +708,12 @@ func deal() -> bool:
 			say(UiText.t("shop.gap_short") + CoinShort.coin(int(st["n"])))
 		return false
 	return true
+
+
+func clear_order() -> void:
+	if _session == null or not _session.active or _drag.is_dragging():
+		return
+	_session.cancel_table()
 
 
 ## AREA-01：什么都不放，拿走台面外的那一件，这一摊就收了
@@ -1047,6 +1090,14 @@ func _mark(view: ContainerView) -> Control:
 	return m
 
 
+func _inset_column(row: HBoxContainer, column: Control, side: String) -> void:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override(side, INSET)
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(margin)
+	margin.add_child(column)
+
+
 ## FIRST-HOUR-01：离店就收 —— 按 Esc 走的没点过鼠标，原来这句会一路跟到地图、战斗和结算
 func _drop_visit_hint() -> void:
 	if _visit_hint_up:
@@ -1058,9 +1109,6 @@ func _exit_tree() -> void:
 	_drop_visit_hint()
 	if _pawn != null and _pawn.board.changed.is_connected(_queue_pawn):
 		_pawn.board.changed.disconnect(_queue_pawn)
-	if _ground_marks != null and is_instance_valid(_ground_marks):
-		_ground_marks.queue_free()
-	_ground_marks = null
 
 
 class PendingMarks extends Control:
@@ -1184,6 +1232,7 @@ func _refresh() -> void:
 	_scale.right_coins = _session.my_coins
 	var st := _session.status()
 	_scale.plate = plate_text(st)
+	_clear_btn.visible = _session.taken.size() + _session.given.size() + _session.belt_on.size() > 1
 	_deal_btn.disabled = not _session.can_deal()
 	if _grab_btn != null:
 		var mod := LanternModule.of(flow.run)
@@ -1212,16 +1261,163 @@ func _refresh() -> void:
 			price.sold = tile.sold
 
 
-## 差额牌上的字：还差 N / 够了 / 找你 N / 他只付得起 N（钱写成 [method CoinShort.coin] 记号，秤上画成金币；空桌写空）
+## 自动补差后两盘相等，按玩家视角显示实际收付，缺钱时显示还缺多少。
 func plate_text(st: Dictionary) -> String:
 	if _session == null or _session.table_empty():
 		return ""
 	if _session.split_pair():     # BAG-PACK-01
 		return UiText.t("shop.gap_pair")
-	var key := {"short": "shop.gap_short", "change": "shop.gap_change", "cant_pay": "shop.gap_cant_pay"}.get(String(st["kind"]), "") as String
-	if key == "":
-		return UiText.t("shop.gap_even")
-	return UiText.t(key) + CoinShort.coin(int(st["n"]))
+	var net := _session.goods_left() - _session.goods_right()
+	match String(st["kind"]):
+		"short":
+			return UiText.t("shop.gap_short") + CoinShort.coin(int(st["n"]))
+		"cant_pay":
+			return UiText.t("shop.merchant_short") + CoinShort.coin(-net - int(st["n"]))
+	if net == 0:
+		return UiText.t("shop.net_even")
+	return UiText.t("shop.net_pay" if net > 0 else "shop.net_receive") + CoinShort.coin(absi(net))
+
+
+## 商店内按页展示同一份地面物品。横放只改变显示，不写回旋转、落点或背包。
+class ShopTray extends GroundLayer:
+	const CELL := 54.0
+	const GRID := Vector2i(6, 3)
+	const OFFSET := Vector2(10, 40)
+	var pages: Array[Dictionary] = []
+	var page := 0
+	var previous: Button
+	var following: Button
+	var title: Label
+	var last_count := 0
+
+	func setup(items: ItemStash, f: Font) -> void:
+		size = Vector2(344, 212)
+		title = Label.new()
+		title.position = Vector2(12, 5)
+		title.add_theme_font_override("font", f)
+		title.add_theme_font_size_override("font_size", 20)
+		title.add_theme_color_override("font_color", Color("50371e"))
+		add_child(title)
+		previous = _arrow("<", 262, -1)
+		following = _arrow(">", 301, 1)
+		stash = items
+		_repack()
+
+	func _arrow(caption: String, x: int, step: int) -> Button:
+		var b := Button.new()
+		b.text = caption
+		b.position = Vector2(x, 4)
+		b.size = Vector2(33, 32)
+		b.pressed.connect(func():
+			page = clampi(page + step, 0, pages.size() - 1)
+			_update_page())
+		add_child(b)
+		return b
+
+	# 地面模拟由导演持有的全屏层负责。此视图不重复模拟或修改地面坐标。
+	func _sync_norms() -> void:
+		pass
+
+	func wake_bumps(_landed: Array = []) -> void:
+		pass
+
+	func _on_stash_changed() -> void:
+		_repack.call_deferred()
+
+	func _repack() -> void:
+		pages = [{}]
+		var used: Array[Dictionary] = [{}]
+		var ordered := stash.items().duplicate()
+		# 先排大件和长件，空隙留给小物；不改地面清单的实际顺序。
+		ordered.sort_custom(func(a: ItemInstance, b: ItemInstance):
+			var x := a.def.shape.size_rotated(0)
+			var y := b.def.shape.size_rotated(0)
+			if x.x * x.y != y.x * y.y:
+				return x.x * x.y > y.x * y.y
+			if maxi(x.x, x.y) != maxi(y.x, y.y):
+				return maxi(x.x, x.y) > maxi(y.x, y.y)
+			return a.uid < b.uid)
+		for v in ordered:
+			var inst := v as ItemInstance
+			var rot := inst.rotation
+			var span := inst.def.shape.size_rotated(rot)
+			if span.y > span.x:
+				rot = (rot + 1) % 4
+				span = inst.def.shape.size_rotated(rot)
+			var box := Vector2i(mini(span.x, GRID.x), mini(span.y, GRID.y))
+			var index := 0
+			var origin := _space(used[index], box)
+			while origin.x < 0:
+				index += 1
+				if index == pages.size():
+					pages.append({})
+					used.append({})
+				origin = _space(used[index], box)
+			for y in box.y:
+				for x in box.x:
+					used[index][origin + Vector2i(x, y)] = true
+			var cell := CELL * minf(float(box.x) / span.x, float(box.y) / span.y)
+			var extent := Vector2(span) * cell
+			var pos := OFFSET + Vector2(origin) * CELL + (Vector2(box) * CELL - extent) * 0.5
+			pages[index][inst.uid] = {"rect": Rect2(pos, extent), "rot": rot, "cell": cell}
+		page = mini(page, pages.size() - 1)
+		if ordered.size() > last_count:
+			var newest: ItemInstance = stash.items().back()
+			for i in pages.size():
+				if pages[i].has(newest.uid):
+					page = i
+		last_count = ordered.size()
+		_update_page()
+
+	func _space(used: Dictionary, box: Vector2i) -> Vector2i:
+		for y in GRID.y - box.y + 1:
+			for x in GRID.x - box.x + 1:
+				var free := true
+				for dy in box.y:
+					for dx in box.x:
+						if used.has(Vector2i(x + dx, y + dy)):
+							free = false
+				if free:
+					return Vector2i(x, y)
+		return Vector2i(-1, -1)
+
+	func _update_page() -> void:
+		visible = last_count > 0
+		title.text = UiText.t("shop.tray") + "  " + str(last_count)
+		previous.visible = pages.size() > 1
+		following.visible = previous.visible
+		if previous.visible:
+			title.text += "     %d / %d" % [page + 1, pages.size()]
+		previous.disabled = page == 0
+		following.disabled = page == pages.size() - 1
+		queue_redraw()
+
+	func item_rect(uid: int) -> Rect2:
+		return pages[page][uid].rect if not pages.is_empty() and pages[page].has(uid) else Rect2()
+
+	func uid_at_local(p: Vector2) -> int:
+		for uid in pages[page]:
+			if item_rect(uid).has_point(p):
+				return uid
+		return -1
+
+	func grab_cell_at(uid: int, local: Vector2) -> Vector2i:
+		var slot: Dictionary = pages[page][uid]
+		var inst := stash.get_item(uid)
+		var point := Vector2i(((local - item_rect(uid).position) / float(slot.cell)).floor())
+		return inst.def.shape.transform_point(inst.def.shape.untransform_point(point, slot.rot), inst.rotation)
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("dcc192"))
+		draw_rect(Rect2(OFFSET, Vector2(GRID) * CELL), Color("9b724d"))
+		for uid in pages[page]:
+			var inst := stash.get_item(uid)
+			if inst == null:
+				continue
+			var slot: Dictionary = pages[page][uid]
+			var at := item_rect(uid).position
+			if not ItemPainter.draw_art(self, inst.def, slot.rot, at, slot.cell, ItemPainter.runs_tint(inst), Transform2D.IDENTITY, ItemPainter.variant_of(inst)):
+				ItemPainter.draw_item(self, inst.def.cells_rotated(slot.rot), at, slot.cell, ItemPainter.body_color(inst.def, inst.rarity()), ItemPainter.rarity_color(inst.def, inst.rarity()))
 
 
 ## 破烂摊不占用天秤或普通商人的格子。只有选中后按购买键才扣钱。

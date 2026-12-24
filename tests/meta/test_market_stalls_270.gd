@@ -212,7 +212,7 @@ static func run_old_save(t: TestCase) -> void:
 
 
 static func frame_market_stalls(t: TestCase, root: Window) -> void:
-	t.begin("270 §三：集市页左列六颗木牌；固定摊 = 通用底图 + 货格（每格一件、价签金币式），多于 21 件翻页；买了货单不减；散货摊多【换货】键、能锁；记住上回看的摊；字都不裸")
+	t.begin("270 §三：集市页左列六颗木牌；固定摊 = 通用底图 + 货格（每格一件、价签金币式），按摊位规格翻页；买了货单不减；散货摊多【换货】键、能锁；记住上回看的摊；字都不裸")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	f.meta.tech_levels = {"bargain": 1, "warehouse": 1, "safe_box": 1, "pack": 1, "market": 2, "smithy": 0}
@@ -236,23 +236,89 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 		coins_ok = coins_ok and sv.prices()[j].coin == Market.price_of(f.market(), f.items.get_def(cat[j]))
 	t.check(coins_ok, "价签金币式")
 	t.check(not sv.stage.get_children().any(func(c: Node) -> bool: return c is HeaderTag), "作者 14:56 选 A：柜顶不挂摊名（左边亮着的键就写着）")
-	sv.size = Vector2(1100, 760)
+	sv.size = Vector2(1521, 884)     # 1920 × 1080 窗口里固定摊的实际大小
 	var box: Rect2 = sv.cell_rect(0)
 	var v0 := sv.views()[0] as Control
 	var k := sv.stage.scale_factor()
-	t.check(absf(v0.position.y + v0.size.y - sv.stage.at(box.end).y) < 1.0 and v0.size.x <= box.size.x * k + 1.0, "货底对齐格底、缩进格里")
+	t.check((v0.position + v0.size * 0.5).distance_to(sv.stage.at(box.get_center())) < 1 and v0.size.x <= box.size.x * k + 1, "药铺货位居中")
+	t.check(sv.views().all(func(v: InventoryView): return v.cell_px == InventoryView.CELL), "药铺道具按背包尺寸")
 	var n := f.meta.warehouse.item_count()
 	t.eq(p.buy_listed(cat[0]), "", "买第一件")
 	t.eq(f.meta.warehouse.item_count(), n + 1, "进了仓库")
 	t.eq(p.stall_view().ids(), cat, "货单不减")
 	var act: ItemActions.Action = p._listed_action(cat[0])
 	t.eq([act.label, act.coin], [UiText.t("act.buy_coin"), Market.price_of(f.market(), f.items.get_def(cat[0]))], "右键「买下」+ 金币价钱")
+	t.eq(sv.per_page(), 8, "药铺八件同排")
+	var remedy := sv.slot_rect(0).size
+	p.show_stall(&"armor")
+	t.eq(sv.per_page(), 10, "甲胄铺两行")
+	var armor := sv.slot_rect(0).size
+	t.check(armor.x > remedy.x and armor.y > remedy.y, "甲胄货位比药铺宽且高")
+	for i in sv.per_page():
+		t.eq(sv.slot_rect(i).size.x, armor.x, "塔盾与普通甲胄同宽")
+	var worn: Array[StringName] = []
+	for i in sv.page_count():
+		sv.show_page(i)
+		for id in sv.ids():
+			if not worn.has(id):
+				worn.append(id)     # 按行翻，末页会带着上一页的行
+	t.eq(worn, Market.catalogue(f.market(), f.items, Market.stall(&"armor"), 3), "满级甲胄一件一格，翻完不漏")
+	p.show_stall(&"arms")
+	t.eq(sv.per_page(), 5, "兵器铺照最长的六格枪定高，一行五件")
+	t.check(sv.views().all(func(v: InventoryView): return v.cell_px == InventoryView.CELL), "兵器也按背包里的原尺寸画")
+	var all_arms: Array[StringName] = []
+	for i in sv.page_count():
+		sv.show_page(i)
+		all_arms.append_array(sv.ids())
+	t.eq(all_arms, Market.catalogue(f.market(), f.items, Market.stall(&"arms"), 3), "整本兵器货单顺序与内容不变")
+	t.check(sv.filters.visible, "兵器铺显示筛选")
+	t.eq(StallView.weapon_group(f.items.get_def(&"pendulum_blade")), &"two", "无手数标签的重型钟摆刃归双手")
+	t.eq(StallView.weapon_group(f.items.get_def(&"arrows")), &"range", "弹药归远程")
+	sv.select_category(&"single")
+	t.eq(sv.first_row, 0, "从长货单末行切换到多页分类回顶")
+	sv.select_category(&"all")
+	var normal := sv.slot_rect(0).size
+	sv.select_category(&"pole")
+	var pole := sv.slot_rect(0).size
+	t.eq(sv.per_page(), 8, "长柄都是一格宽，一行八件")
+	t.check(is_equal_approx(pole.x * 8, remedy.x * 8) and is_equal_approx(pole.x * 8, armor.x * 5), "各柜同宽，按商品改变每行数量")
+	t.check(pole.x < normal.x and pole.y == normal.y, "长柄按自己最宽的那件收窄，高照最长的枪")
+	sv.select_category(&"all")
+	t.eq(sv.slot_rect(0).size, normal, "解除筛选恢复列宽")
+	var filtered: Array[StringName] = []
+	for key in StallView.GROUPS.slice(1):
+		sv.select_category(key)
+		t.eq(sv.page, 0, "切换类别回第一页")
+		t.eq(sv.scroll.visible, sv.page_count() > 1, "单页隐藏滚动条")
+		for i in sv.page_count():
+			sv.show_page(i)
+			filtered.append_array(sv.ids())
+		p.rebuild()
+		t.check(sv.category == key and sv.page == sv.page_count() - 1, "刷新保留筛选和页码")
+	filtered.sort()
+	all_arms.sort()
+	t.eq(filtered, all_arms, "分类不漏货、不重复")
 	p.show_stall(&"goods")
+	t.check(not sv.filters.visible and sv.category == &"all", "离开兵器铺清除筛选")
+	t.eq(sv.stage.layout().grid.cols, 5, "杂货铺按三格宽商品分成五列")
 	var goods := Market.catalogue(f.market(), f.items, Market.stall(&"goods"), 3)
-	t.eq(sv.page_count(), ceili(goods.size() / 21.0), "杂货铺 %d 件：%d 页" % [goods.size(), sv.page_count()])
-	t.check(sv.tabs.visible and sv.tabs.get_child_count() == sv.page_count(), "页签在")
-	sv.show_page(sv.page_count() - 1)
-	t.eq(sv.views().size(), goods.size() - (sv.page_count() - 1) * 21, "最后一页剩下的")
+	t.check(sv.scroll.visible, "多页显示滚动条")
+	var expected := goods.slice(5, 5 + sv.per_page())
+	sv.scroll.value = 1
+	t.eq(sv.ids(), expected, "逐行滚动后对应正确商品")
+	p.rebuild()
+	t.eq(sv.ids(), expected, "重建保留非整页滚动位置")
+	var tallest := 0
+	for id in goods:
+		tallest = maxi(tallest, f.items.get_def(id).shape.size_rotated(0).y)
+	var goods_h := tallest * InventoryView.CELL / sv.stage.scale_factor() + 96
+	t.check(sv.stage.heights.all(func(h: float) -> bool: return is_equal_approx(h, goods_h)), "每行一样高：整摊最高的商品加价签留边")
+	var shown_goods: Array[StringName] = []
+	for i in sv.page_count():
+		sv.show_page(i)
+		shown_goods.append_array(sv.ids())
+		t.check(sv.views().all(func(v: InventoryView): return v.cell_px == InventoryView.CELL), "杂货铺原尺寸")
+	t.eq(shown_goods, goods, "杂货铺一件一格，货单和顺序不变")
 	t.eq(Bare.audit(s, "market270_stall"), [] as Array[String], "固定摊没有裸字")
 	p.show_stall(Market.LOOSE)
 	t.check(p.stage().visible and not sv.visible, "散货摊：木凉棚")
@@ -264,7 +330,7 @@ static func frame_market_stalls(t: TestCase, root: Window) -> void:
 		var v := p.views()[i] as InventoryView
 		if d.tags.has(&"weapon"):
 			lie_ok = lie_ok and v.inventory.size.x >= v.inventory.size.y
-		lie_ok = lie_ok and v.inventory.size.x * v.cell_px <= maxf(p.LIE_MAX_W * p.stage().scale_factor(), v.inventory.size.x * BoardFrame.MIN_SIDE) + 0.5
+			lie_ok = lie_ok and v.inventory.size.x * v.cell_px <= maxf(p.LIE_MAX_W * p.stage().scale_factor(), v.inventory.size.x * BoardFrame.MIN_SIDE) + 0.5
 	t.check(lie_ok, "作者 14:56：武器横放（长边贴桌面），一件不宽过 LIE_MAX_W")
 	p.stage().size = Vector2(1300, 950)     # 按底图原尺寸摆（测试窗太小，货都缩到最小格）
 	p._place()

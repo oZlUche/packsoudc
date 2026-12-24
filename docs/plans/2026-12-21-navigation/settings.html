@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>设置布局草图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a,select{font:inherit;color:inherit;background:#fffefa;border:1px solid #aeb9b5;border-radius:4px;padding:8px 13px}button,a{cursor:pointer}a{text-decoration:none}button:hover:not(:disabled),button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #b67a38;outline-offset:-2px}button:disabled,select:disabled{color:#65776c;background:#e6ebe5}.active,.primary{background:#21574e;color:#fff;border-color:#21574e}h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:24px}b{font-weight:650}small{font-size:16px;color:#5d7167}aside{padding:10px 2%;font-size:14px;color:#e3eae6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}aside button{background:#283631;border-color:#75867b;padding:6px 12px;color:#e3eae6}aside button.active{background:#e8eee8;color:#234039}i{flex:1}
+#wrap{margin:auto;position:relative;overflow:hidden}#ui{position:relative;transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 30px;display:grid;grid-template-rows:77px minmax(0,1fr);gap:18px}header,.line{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #6c857b}
+.layout{display:grid;grid-template-columns:244px minmax(0,1fr);gap:18px;min-height:0}section,nav{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;min-height:0}nav{display:flex;flex-direction:column;gap:8px;padding:14px}nav button{text-align:left;padding:13px 15px}
+.content{overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+.group{padding:22px 26px 8px;scroll-margin-top:12px}
+.group h2{padding-bottom:14px;border-bottom:1px solid #b9c9bf}
+.row{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.3fr);align-items:center;gap:20px;min-height:82px;padding:12px 0;border-bottom:1px solid #dfe6dc}
+.row:last-child{border-bottom:0}
+.row small{display:block;margin-top:6px;line-height:1.55}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls button{min-width:60px}
+.controls select{min-width:225px}
+.chip{display:flex;align-items:center;gap:6px}
+.swatch{width:15px;height:15px;border:1px solid #97a59b;border-radius:3px}
+.option-warn{color:#814a24}
+.preview-text{display:flex;align-items:center;min-height:42px}
+.volume output{min-width:70px;text-align:right;font-size:20px;font-variant-numeric:tabular-nums}
+.compact{grid-template-columns:minmax(0,1fr);grid-template-rows:58px minmax(0,1fr)}
+.compact nav{flex-direction:row;align-items:center;padding:6px 10px}
+.compact nav button{padding:9px 14px}
+.compact .group{max-width:1120px;margin:0 auto 6px}
+.return-view{display:grid;place-content:center;justify-items:center;gap:20px}
+.return-view a{display:block}
+.shade{position:absolute;inset:0;background:#122822a0;display:grid;place-items:center;z-index:5}
+.dialog{width:580px;background:#fffefa;border:1px solid #a5b8ab;border-radius:8px;padding:28px}
+.dialog p{margin:15px 0 24px;line-height:1.6}
+.dialog .line{justify-content:flex-end}
+.notice{color:#32654f}
+</style>
+<aside aria-label="设置草图评审控件">
+ <button data-layout="side">A · 左栏分类</button><button data-layout="scroll">B · 一页分组</button><i></i>
+ <button data-context="main">从主菜单进入</button><button data-context="pause">从暂停菜单进入</button>
+</aside>
+<div id="wrap"><main id="ui"></main></div>
+<script>
+const ui=document.querySelector('#ui');
+const param=new URLSearchParams(location.search);
+let layout=param.get('layout')==='scroll'?'scroll':'side',context=param.get('from')==='pause'?'pause':'main';
+let tab='display',returned=false,confirm=false,notice='';
+const current={mode:'window',resolution:'1920 × 1080',text:'中',theme:'石墨',fade:true,volume:80,close:false,dial:'剩得少时显示',warn:true,cursor:'秘银',unlock:false,names:false};
+const categories={display:'显示',sound:'声音',play:'游玩',advanced:'进阶与工具'};
+const themes={'石墨':'#262b33','深夜':'#101216','石板':'#1b2028','暮色':'#2a2733','苔绿':'#1f2a24','雾灰':'#3a3f48'};
+function options(key,labels){
+ return Object.entries(labels).map(([value,label])=>`<button data-setting="${key}" data-value="${value}" class="${current[key]===value?'active':''}" aria-pressed="${current[key]===value}">${label}</button>`).join('');
+}
+function choices(key,...labels){return options(key,Object.fromEntries(labels.map(label=>[label,label])));}
+function toggle(key){return `<button data-toggle="${key}" aria-pressed="${current[key]}" class="${current[key]?'active':''}">${current[key]?'开':'关'}</button>`;}
+function row(name,control,help='',style=''){
+ return `<div class="row"><div><b>${name}</b>${help?`<small class="${style}">${help}</small>`:''}</div><div class="controls">${control}</div></div>`;
+}
+function group(key){
+ const {mode,resolution,text,volume}=current;
+ const full=mode==='full';
+ const volumeControl=`<div class="line volume"><button data-volume="-10" aria-label="降低音效音量" ${volume===0?'disabled':''}>−</button><output>${volume}%</output><button data-volume="10" aria-label="提高音效音量" ${volume===100?'disabled':''}>＋</button></div>`;
+ const sections={
+ display:()=>row('窗口模式',options('mode',{window:'窗口',full:'全屏'}))+
+ row('分辨率',`<select id="resolution" aria-label="分辨率" ${full?'disabled':''}>${full?'<option>随桌面分辨率</option>':['1280 × 720','1600 × 900','1920 × 1080','1280 × 800'].map(value=>`<option ${resolution===value?'selected':''}>${value}</option>`).join('')}</select>`,full?'全屏按桌面分辨率显示。':'')+
+ row('字号',choices('text','小','中','大')+`<span class="preview-text" style="font-size:${{小:16,中:18,大:21}[text]}px">仓库剩余 38 格</span>`)+
+ row('背景底色',options('theme',Object.fromEntries(Object.entries(themes).map(([name,value])=>[name,`<span class="chip"><span class="swatch" style="background:${value}"></span>${name}</span>`]))))+
+ row('换屏淡入',toggle('fade')),
+ sound:()=>row('音效音量',volumeControl),
+ play:()=>row('拿走最后一件后自动关闭',toggle('close'),'适用于战利品和容器窗口。')+
+ row('日晷读数',choices('dial','剩得少时显示','始终显示'))+
+ row('离开时提醒地上的东西',toggle('warn'))+
+ row('光标',choices('cursor','秘银','铁','皮革')),
+ advanced:()=>row('全部解锁',toggle('unlock'),'开启后开放章节、难度和道具，期间不计成就。','option-warn')+
+ row('名字全显',toggle('names'),'在百科中显示尚未点亮的相关道具名称。')+
+ row('导出平衡数据','<button data-export>导出</button>','供查看游戏平衡数据。')
+ };
+ return `<div class="group" id="group-${key}"><h2>${categories[key]}</h2>${sections[key]()}</div>`;
+}
+function render(){
+ document.querySelectorAll('aside button').forEach(button=>button.classList.toggle('active',button.dataset.layout===layout||button.dataset.context===context));
+ const target=context==='pause'?'暂停菜单':'主菜单';
+ if(returned){
+  ui.innerHTML=`<header><i></i><h1>${target}</h1></header><section class="return-view"><button data-reopen class="primary">设置</button>${context==='pause'?'<small>出征仍处于暂停状态</small>':''}<a href="index.html">打开导航总览</a></section>`;
+  return;
+ }
+ const keys=Object.keys(categories);
+ const nav=`<nav aria-label="设置分类">${keys.map(key=>`<button data-tab="${key}" aria-pressed="${tab===key}" class="${tab===key?'active':''}">${categories[key]}</button>`).join('')}</nav>`;
+ const body=`<div class="layout ${layout==='scroll'?'compact':''}">${nav}<section class="content" aria-label="设置选项">${(layout==='scroll'?keys:[tab]).map(group).join('')}</section></div>`;
+ ui.innerHTML=`<header><button data-back>← ${target}</button><i></i>${notice?'<small role="status" class="notice">'+notice+'</small>':''}<h1>设置</h1></header>${body}
+ ${confirm?`<div class="shade"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><h2 id="confirm-title">开启全部解锁？</h2><p>章节、难度与道具将开放。开启期间，完成条件不会计入成就。</p><div class="line"><button data-dismiss>取消</button><button data-enable class="primary">开启</button></div></section></div>`:''}`;
+ if(confirm){ui.querySelector('header').inert=true;ui.querySelector('.layout').inert=true;ui.querySelector('[data-dismiss]').focus();}
+}
+function refresh(focus=''){
+ const previous=ui.querySelector('.content')?.scrollTop||0;
+ render();
+ const panel=ui.querySelector('.content');
+ if(panel)panel.scrollTop=previous;
+ if(focus)ui.querySelector(focus)?.focus({preventScroll:true});
+}
+function back(){returned=true;notice='';render();ui.querySelector('[data-reopen]').focus();}
+function fit(){const scale=Math.min(innerWidth*.97/1440,(innerHeight-document.querySelector('aside').offsetHeight-24)/810);const wrap=document.querySelector('#wrap');wrap.style.width=1440*scale+'px';wrap.style.height=810*scale+'px';ui.style.transform='scale('+scale+')';}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const data=button.dataset;
+ if(data.layout){layout=data.layout;render();return;}
+ if(data.context){context=data.context;confirm=false;returned=false;notice='';render();return;}
+ if(data.tab){tab=data.tab;notice='';render();if(layout==='scroll')document.querySelector('#group-'+tab)?.scrollIntoView({block:'start'});return;}
+ if(button.hasAttribute('data-back')){back();return;}
+ if(button.hasAttribute('data-reopen')){returned=false;render();return;}
+ if(data.setting){current[data.setting]=data.value;notice='';refresh(`[data-setting="${data.setting}"][data-value="${data.value}"]`);return;}
+ if(data.toggle){
+  if(data.toggle==='unlock'&&!current.unlock){confirm=true;refresh();return;}
+  current[data.toggle]=!current[data.toggle];notice='';refresh(`[data-toggle="${data.toggle}"]`);return;
+ }
+ if(data.volume){current.volume=Math.max(0,Math.min(100,current.volume+Number(data.volume)));refresh(`[data-volume="${data.volume}"]`);return;}
+ if(button.hasAttribute('data-export')){notice='导出动作示例';refresh('[data-export]');return;}
+ if(button.hasAttribute('data-dismiss')||button.hasAttribute('data-enable')){
+  if(button.hasAttribute('data-enable'))current.unlock=true;
+  confirm=false;refresh('[data-toggle="unlock"]');
+ }
+});
+document.addEventListener('change',event=>{if(event.target.id==='resolution')current.resolution=event.target.value;});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ if(confirm){event.preventDefault();ui.querySelector('[data-dismiss]').click();}
+ else if(!returned){event.preventDefault();back();}
+});
+render();fit();addEventListener('resize',fit);
+</script>
+</html>

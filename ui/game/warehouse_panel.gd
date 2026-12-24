@@ -49,6 +49,9 @@ var _board_scroll: ScrollContainer = null
 var _last_said := ""
 var _store_btn: Button
 var _tidy_btn: Button
+## 导航稿：【置入选中】（带回来的背包里框选的那几件）与整理那一排（基地里由 [WarehouseDeck] 摆）
+var _pick_btn: Button = null
+var _tidy_row: HBoxContainer = null
 var _home_btn: Button
 ## SETTLE-01【照这样收拾】（只在结算页）和它一共得多少
 var _same_btn: Button = null
@@ -139,20 +142,30 @@ func _build() -> void:
 		_same_worth.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		buttons.add_child(_same_worth)
 	_store_btn = _small_button(UiText.t("wh.store_all"), store_all)
+	if not _own_shelf:     # 导航稿（作者 12-21）：【置入选中】在左、【一键置入】在右
+		_pick_btn = _small_button(UiText.t("wh.store_picked"), store_picked)
+		buttons.add_child(_pick_btn)
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(gap)
+		_store_btn.theme_type_variation = UiTheme.BUTTON_STONE_PRIMARY
 	KeyWalk.home(_store_btn, 3)
 	_home_btn = _small_button(UiText.t("home.key"), home_asked.emit)     # RETURN-01
 	_home_btn.name = "HomeKey"
 	_home_btn.tooltip_text = UiText.t("home.key_tip")
 	buttons.add_child(_home_btn)
 	buttons.add_child(_store_btn)
-	_tidy_btn = _small_button(UiText.t("wh.tidy"), tidy)
-	buttons.add_child(_tidy_btn)
+	_tidy_btn = _small_button(UiText.t("wh.tidy" if _own_shelf else "wh.tidy_all"), tidy)
 	_sort_bar = TidySortBar.build(_sort_button, _meta.tidy_sort)     # 430
 	_sort_bar.chosen.connect(choose_sort)
-	if art_buttons:
+	_tidy_row = buttons if _own_shelf else UiTheme.hbox(8)     # 基地「仓库」页：整理那几颗归右边仓库下面（[WarehouseDeck] 摆）
+	if _own_shelf:
+		buttons.add_child(_tidy_btn)
 		buttons.add_child(_sort_bar)
 	else:
-		col.add_child(_sort_bar)     # 基地「仓库」页：中列是根窄布，排法键另起一行放整理下面，不撑宽中列
+		_tidy_row.alignment = BoxContainer.ALIGNMENT_END
+		_tidy_row.add_child(_sort_bar)
+		_tidy_row.add_child(_tidy_btn)
 
 	if _drag == null:
 		_drag = DragLayer.new()
@@ -180,7 +193,7 @@ func _build() -> void:
 func _small_button(text: String, handler: Callable) -> Button:
 	if art_buttons:
 		return UiTheme.make_home_button(text, handler, false, RESULT_BUTTON_SIZE, RESULT_BUTTON_FONT_EN if UiText.lang == "en" else RESULT_BUTTON_FONT)
-	return UiTheme.make_stone_button(text, handler)     # 基地「仓库」页：作者 11-23 选 B 换石刻
+	return UiTheme.make_stone_button(text, handler, false, Vector2(0, 50), 19)     # 基地「仓库」页：作者 11-23 选 B 换石刻
 
 
 ## 430：排法键 —— 比整理键窄，同一种料
@@ -301,9 +314,9 @@ func rack_room() -> float:
 	return (_rack_col.get_combined_minimum_size().x + ROW_GAP) if _rack_col != null else 0.0
 
 
-## 264 §六：那一列挂一块（基地「仓库」页的筛选牌那一列）
-func add_rack_tools(c: Control) -> void:
-	_rack_col.add_child(c)
+## 导航稿：整理那一排（排法三枚 + 【整理全部分页】）
+func tidy_row() -> HBoxContainer:
+	return _tidy_row
 
 
 ## 264 §六：有没有带回来的棋盘（没有时基地「仓库」页的粗布缩成一根窄布）
@@ -369,6 +382,16 @@ func store_all() -> Dictionary:
 		_say(store_text(got))
 	changed.emit()
 	return got
+
+
+## 导航稿：把带回来的背包里选中的那几件放进仓库 / 包架；返回放进了几件
+func store_picked() -> int:
+	var n := 0
+	if _board_view != null:
+		for uid in _board_view.selected_uids():
+			if quick_move(_board_view, uid):
+				n += 1
+	return n
 
 
 func discard_board() -> void:

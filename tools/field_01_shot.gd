@@ -62,7 +62,7 @@ func tick(_delta: float) -> bool:
 			(_screen.nursery_panel().find_child("Compost", true, false) as Button).pressed.emit()
 		3:
 			_save("compost")
-			(_screen.nursery_panel()._body.get_parent().get_parent() as ScrollContainer).scroll_vertical = 2000
+			_screen.nursery_panel().list_scroll().scroll_vertical = 2000
 		4:
 			_save("slips")
 			_screen.show_tab("commissions")

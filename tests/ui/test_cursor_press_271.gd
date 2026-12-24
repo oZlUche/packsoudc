@@ -44,5 +44,5 @@ static func frame_director(t: TestCase, _root: Window) -> void:
 	t.check(not UiCursor.pressed, "滚轮不算按下")
 	d.free()
 	var meta: GDScript = load("res://ui/game/meta_screen.gd")
-	t.eq(meta.SCENES.get("expedition"), "home/scene_expedition", "出征页场景图位")
-	t.eq(meta.backdrop_of("expedition"), "home/scene_expedition", "出征页铺自己的场景图")
+	t.eq(meta.SCENES.get("expedition"), "market/scene", "出征页场景图位")
+	t.eq(meta.backdrop_of("expedition"), "market/scene", "总览铺营地场景图")

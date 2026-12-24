@@ -55,4 +55,5 @@ signature_by_strength = {
 "2": ["iron_spear"]
 }
 loadout = SubResource("Resource_2jekw")
+board = Vector2i(7, 6)
 builds = Array[ExtResource("1_jnt66")]([SubResource("Resource_nl3uq"), SubResource("Resource_3uwoe"), SubResource("Resource_5xiu1")])

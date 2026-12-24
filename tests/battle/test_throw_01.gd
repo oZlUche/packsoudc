@@ -125,7 +125,7 @@ static func run_pack(t: TestCase) -> void:
 	var pack := U1._put(board, db, &"last_resort", Vector2i(0, 0))
 	var log_ := U1._put(board, db, &"oak_log", Vector2i(2, 0))
 	var coat := U1._put(board, db, &"plate_cuirass", Vector2i(4, 0))
-	U1._put(board, db, &"warhammer", Vector2i(0, 3))
+	U1._put(board, db, &"warhammer", Vector2i(0, 3), 1)
 	t.check(pack != null and log_ != null and coat != null, "摆得下")
 	var spec := U1._spec(board, 120.0, 1000.0, 100.0)
 	var foe := W1._kit(db, [[&"steel_broadsword", Vector2i(0, 0)], [&"steel_broadsword", Vector2i(3, 0)]])

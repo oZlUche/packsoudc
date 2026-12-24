@@ -283,16 +283,16 @@ static func frame_smithy(t: TestCase, root: Window) -> void:
 	s.show_tab("smithy")
 	var sp = s.smithy_panel()
 	sp.open_recipe(SWORD)
-	var scroll: RecipeScroll = sp.recipe_scroll()
+	var scroll: ForgeDrawer = sp.drawer()
 	var fee := scroll.wage()
-	t.check(scroll.smelt_key().visible and not scroll.smelt_key().disabled and scroll.forge_key.disabled, "差料：有【现炼】，还打不了")
-	scroll.smelt_key().button_pressed = true
-	t.check(not scroll.forge_key.disabled and scroll.wage() == fee + 300, "按下：能打了，工钱多 300")
+	t.check(scroll.options.smelt_key().visible and not scroll.options.smelt_key().disabled and scroll.why() != "", "差料：有【现炼】，还打不了")
+	scroll.options.smelt_key().button_pressed = true
+	t.check(scroll.why() == "" and scroll.wage() == fee + 300, "按下：能打了，工钱多 300")
 	t.eq(sp.dust_choice(), {"mithril_ingot": 2}, "选料窗不用挑秘银")
 	sp.open_recipe(SWORD)
 	sp.open_recipe(SWORD)
-	t.check(not scroll.smelt_key().button_pressed, "收起再打开：回到没按")
-	scroll.compare_key().button_pressed = true
+	t.check(not scroll.options.smelt_key().button_pressed, "收起再打开：回到没按")
+	scroll.options.compare_key().button_pressed = true
 	sp.open_recipe(&"smith_warhammer")
 	t.not_null(s.find_child("CompareBox", true, false), "弹出并排")
 	t.eq(sp.opened(), SWORD, "打造界面还是原来那张")

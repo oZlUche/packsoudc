@@ -13,9 +13,13 @@
     "1",
     "1",
     "1",
+    "1",
+    "1",
     "1"
   ],
   "rarity": 2,
+  "value": 150,
+  "weight": 19,
   "tags": [
     "weapon",
     "melee",
@@ -26,7 +30,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "damage": 84
+      "damage": 94
     },
     "rules": [
       {

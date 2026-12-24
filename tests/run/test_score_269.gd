@@ -129,9 +129,9 @@ static func frame_records_score(t: TestCase, root: Window) -> void:
 	t.eq(String(win.row_columns(0)[5]), UiText.t("records.col_score") % "353", "新局：分一栏写 353")
 	t.eq(String(win.row_columns(1)[5]), UiText.t("records.no_score"), "老行只写「—」（游戏测试 v4.86：不写「— 分」）")
 	win.show_detail(0)
-	t.check(win.detail_text().contains(UiText.t("records.detail_score") + " " + UiText.t("records.detail_score_v") % [353, 0, 300, 53]), "详情写总分与三项（%s）" % win.detail_text())
+	t.check([["records.total", 353], ["records.loot", 0], ["records.battle", 300], ["records.explore", 53]].all(func(p: Array) -> bool: return win.detail_text().contains("%s %d" % [UiText.t(p[0]), p[1]])), "详情写总分与三项（%s）" % win.detail_text())
 	win.show_detail(1)
-	t.check(win.detail_text().contains(UiText.t("records.detail_score") + " " + UiText.t("records.no_score")), "老行详情：「—」")
+	t.check(win.detail_text().contains(UiText.t("records.total") + " " + UiText.t("records.no_score")), "老行详情：「—」")
 	screen.queue_free()
 	Records._cleanup()
 

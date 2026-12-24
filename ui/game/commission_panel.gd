@@ -1,11 +1,11 @@
 ## 336 W1（阵营与委托，报告 335 第五节）：基地「委托」页。
-## 342 B2：上面三颗子页键 —— 剧情 / 常规 / 声望，默认剧情，记住上次看的（当前那颗钉金钉）。
-## - 剧情：三方的剧情单一起钉在板上，一排三张（够格就自动接上、常驻到办成；营地当场那一步卡上有【办理】），下面回执；
-## - 常规：手头的纸条、告示栏上没接的纸条（报告 350）；没开的那方一张短纸条写差什么；
-## - 声望：每方一张 —— 纹章、档名、五颗菱点、到下一档的细条，下面这一方管的设施（开了点过去，没开点到那份剧情）。
+## 委托稿（docs/plans/2026-12-21-navigation/commission.html，作者 12-21 暂定）：上面一排子页键，右头【委托记录】；默认剧情，记住上次看的（当前那颗钉金钉）。
+## - 剧情：各方的剧情单一起钉在板上，三列、首屏三行：左上阵营、右上去哪办，名字、做什么，下沿报酬和那颗键；能办的排最前、纸色不同；
+## - 常规：告示栏六个钉位、下面手头三只托盘（报告 350）；没开的那方一张短纸条写差什么；
+## - 声望：每方一行 —— 一条等宽进度条，刻度是各档门槛，右边写下一样开放什么；停上去看这一方全部效果；有赠礼可领才有【赠礼】；
+## - 委托记录：办成了哪几份、各处设施是哪份开的。
 ##
-## 任务卡：纹章、名字、替谁办、做什么、在哪完成、报酬（金币图 + 声望）、状态与进度；钉子用这一方的颜色。
-## 美术（UI设计，作者 2026-11-20 选 A 告示板，`assets/ui/commission/`）：深木板 + 毛边羊皮纸条 + 图钉、纹章、菱点、锁、沙漏
+## 美术（UI设计，作者 2026-11-20 选 A 告示板，`assets/ui/commission/`）：深木板 + 纸卡 + 图钉、纹章、菱点、锁、沙漏
 extends VBoxContainer
 
 signal changed()
@@ -32,8 +32,10 @@ const KEY_SIZE := Vector2(182, 46)
 const KEY_FONT := 18
 const KEYS_GAP := 20.0
 const CARD_W := 640.0
-## 剧情一排三张的宽
-const STORY_W := 370.0
+## 纸卡至少这么宽、字按这么宽折行（一排三张，平分整块板）
+const STORY_W := 420.0
+## 剧情、告示的纸卡至少这么高：首屏放得下三行
+const CARD_H := 224.0
 ## 剩几局时沙漏那句标红
 const RED := Color("9a2f22")
 const ART := "commission/"
@@ -55,10 +57,13 @@ const TRAY_H := 150.0
 const TRAY_GAP := 16
 const TRAY_EDGES := [12, 12, 12, 18]
 ## 回执最多列几条
-const RECEIPTS_SHOWN := 6
+const RECEIPTS_SHOWN := 20
 ## 389 定稿：声望页每行高、【赠礼】键大小
 const ROW_H := 112.0
-const REP_BAR := Vector2(360, 10)
+const REP_BAR := Vector2(420, 14)
+## 悬浮窗出在这一行左边起多远
+const REP_TIP_X := 430.0
+const NEXT_W := 520.0
 const GIFT_KEY := Vector2(100, 56)
 ## 342 B2：三个子页（键、字表键）
 const SUBS := [["story", "commission.sub_story"], ["regular", "commission.sub_regular"], ["cargo", "commission.sub_cargo"], ["reputation", "commission.sub_reputation"]]
@@ -75,8 +80,9 @@ var _key_btns: Dictionary = {}
 var _sub_btns: Dictionary = {}
 var _sub_pins: Dictionary = {}
 var _faction: StringName = &""
-## FAVOR-01：声望页展开了整条刻度的那一方
-var _rep_all: StringName = &""
+## 正看着委托记录
+var _log := false
+var _log_key: Button = null
 var _sub := "story"
 ## 委托 id → 选中的配方（配方实验）
 var _picks: Dictionary = {}
@@ -117,6 +123,16 @@ func setup(p_flow: GameFlow) -> void:
 		var tag := _pinned(b, "pin_empty")
 		_sub_pins[key] = tag.pin
 		subs.add_child(tag)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	subs.add_child(gap)
+	_log_key = UiTheme.make_stone_button(UiText.t("commission.log"), func(): show_log(not _log), false, Vector2(150, 46), KEY_FONT)
+	_log_key.name = "LogKey"
+	_log_key.toggle_mode = true
+	_log_key.size_flags_vertical = Control.SIZE_SHRINK_END
+	KeyWalk.aside(_log_key)
+	subs.add_child(_log_key)
 	_keys = UiTheme.vbox(8)     # 342 B2 A 告示板：阵营列表去掉，留一个空列给旧引用
 	_keys.visible = false
 	inner.add_child(_keys)
@@ -239,9 +255,16 @@ func show_sub(key: String) -> void:
 	if not _sub_btns.has(key):
 		return
 	_sub = key
+	_log = false
 	last_sub = key
 	rebuild()
 	sub_changed.emit(key)
+
+
+## 开 / 合委托记录
+func show_log(on: bool) -> void:
+	_log = on
+	rebuild()
 
 
 func sub() -> String:
@@ -268,8 +291,10 @@ func rebuild() -> void:
 	if _cards == null or not is_instance_valid(_cards):
 		return
 	for k in _sub_btns:
-		(_sub_btns[k] as Button).set_pressed_no_signal(k == _sub)
-		(_sub_pins[k] as TextureRect).texture = UiTheme.art(ART + ("pin_gold" if k == _sub else "pin_empty"))
+		var at: bool = k == _sub and not _log
+		(_sub_btns[k] as Button).set_pressed_no_signal(at)
+		(_sub_pins[k] as TextureRect).texture = UiTheme.art(ART + ("pin_gold" if at else "pin_empty"))
+	_log_key.set_pressed_no_signal(_log)
 	for k in _key_btns:
 		(_key_btns[k] as Button).set_pressed_no_signal(k == _faction)
 	for c in _cards.get_children():
@@ -280,6 +305,9 @@ func rebuild() -> void:
 	for pair in [["story", 1], ["regular", 0]]:     # 作者 2026-12-05：页里的「剧情」「告示栏」页签也挂「可完成」小图
 		if _sub_btns.has(pair[0]):
 			ReadyMark.attach(_sub_btns[pair[0]] as Button, Commissions.finishable_count(flow.meta.commissions, int(pair[1])) > 0, 20.0, ReadyMark.DONE_ART, UiText.t("commission.done_mark"))
+	if _log:
+		_build_log()
+		return
 	match _sub:
 		"regular":
 			_build_regular()
@@ -292,8 +320,9 @@ func rebuild() -> void:
 
 
 func _build_story() -> void:
-	var grid := UiTheme.grid(3, CARD_GAP)     # 三方的剧情单一起钉在板上，一排三张
+	var grid := UiTheme.grid(BOARD_COLS, CARD_GAP)     # 各方的剧情单一起钉在板上，一排三张
 	grid.name = "StoryGrid"
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards.add_child(grid)
 	var ds: Array = []
 	for f in Commissions.story_factions():     # 396 第九节：还没来的万神院，接应它的剧情委托也钉在这里
@@ -302,19 +331,33 @@ func _build_story() -> void:
 				ds.append(d)
 	for d in by_status(ds):     # 作者 2026-12-03：能【完成】的排最前，再是接着的，最后没接的
 		grid.add_child(_card(d, STORY_W))
+	var more := HFlowContainer.new()     # 各方开了才有的：猎饵屋、同一条路、旧地图册
+	more.name = "StoryMore"
+	more.add_theme_constant_override("h_separation", CARD_GAP)
+	more.add_theme_constant_override("v_separation", CARD_GAP)
+	if GuildPerks.has(flow.meta, GuildPerks.HOUSE):
+		more.add_child(_bait_house())
+	if flow.road_open():
+		more.add_child(_road_board())
+	if MapRubbing.open(flow.meta):
+		more.add_child(_atlas_book())
+	if more.get_child_count() > 0:
+		_cards.add_child(more)
+	else:
+		more.free()
+
+
+## 委托记录：各处设施是哪份开的，再是最近办成的
+func _build_log() -> void:
 	var fac := _facilities()
 	if fac != null:
 		_cards.add_child(fac)
-	if flow.road_open():
-		_cards.add_child(_road_board())
-	if MapRubbing.open(flow.meta):
-		_cards.add_child(_atlas_book())
 	var rc := _receipts()
 	if rc != null:
 		_cards.add_child(rc)
 
 
-## 389 定稿：设施那几行（开了【去看看】；没开写办成哪份开、【去办】）从声望页挪到剧情页，一张纸列各方的
+## 389 定稿：设施那几行（开了【去看看】；没开写办成哪份开、【去办】）一张纸列各方的，收在委托记录里
 func _facilities() -> PanelContainer:
 	var rows: Array = []
 	for f in Commissions.listed_factions():
@@ -322,8 +365,7 @@ func _facilities() -> PanelContainer:
 		facs.sort()
 		for fac in facs:
 			rows.append([f, StringName(String(fac))])
-	var bait := GuildPerks.has(flow.meta, GuildPerks.HOUSE)
-	if rows.is_empty() and not bait:
+	if rows.is_empty():
 		return null
 	var p := _paper()
 	p.name = "Facilities"
@@ -349,20 +391,25 @@ func _facilities() -> PanelContainer:
 			var b := ScrollKey.make(UiText.t("commission.go_story"), func(): show_story(fid))
 			b.name = "Story_" + String(key)
 			row.add_child(b)
-	if bait:     # GUILD-02：猎饵屋没有自己的页，在这一行里买
-		var row := UiTheme.hbox(8)
-		row.name = "BaitHouse"
-		col.add_child(row)
-		row.add_child(emblem(GuildPerks.FACTION, 28))
-		var name_ := UiTheme.make_label(UiText.t("bait.house"), 16, INK)
-		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_)
-		var why := GuildPerks.buy_why(flow.meta, flow.items)
-		var b := ScrollKey.make(UiText.t("bait.buy") % GuildPerks.PRICE, func(): buy_bait())
-		b.name = "BuyBait"
-		b.disabled = why != ""
-		b.tooltip_text = why
-		row.add_child(b)
+	return p
+
+
+## GUILD-02：猎饵屋没有自己的页，在剧情下面买
+func _bait_house() -> PanelContainer:
+	var p := _paper()
+	p.name = "BaitHouse"
+	var row := UiTheme.hbox(8)
+	p.add_child(row)
+	row.add_child(emblem(GuildPerks.FACTION, 28))
+	var name_ := UiTheme.make_label(UiText.t("bait.house"), 16, INK)
+	name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_)
+	var why := GuildPerks.buy_why(flow.meta, flow.items)
+	var b := ScrollKey.make(UiText.t("bait.buy") % GuildPerks.PRICE, func(): buy_bait())
+	b.name = "BuyBait"
+	b.disabled = why != ""
+	b.tooltip_text = why
+	row.add_child(b)
 	return p
 
 
@@ -538,11 +585,12 @@ func _build_regular() -> void:
 	var book := flow.meta.commissions
 	var pins := UiTheme.grid(BOARD_COLS, CARD_GAP)
 	pins.name = "BoardRow"
+	pins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards.add_child(pins)
 	for f in Commissions.listed_factions():
 		if Commissions.regular_open(book, f):
 			continue
-		var p := _paper(STORY_W)     # 没开的那方：纹章、名字、锁、差什么、五菱点
+		var p := _wide(_paper(STORY_W)) as PanelContainer     # 没开的那方：纹章、名字、锁、差什么、五菱点
 		p.name = "Regular_" + String(f.id)
 		var col := UiTheme.vbox(4)
 		p.add_child(col)
@@ -559,7 +607,7 @@ func _build_regular() -> void:
 			16, INK_DIM, STORY_W - 2.0 * PAD_X - 26.0))
 		col.add_child(lock_row)
 		col.add_child(UiTheme.make_label(UiText.t("commission.rep") % book.rep_of(f.id), 16, INK))
-		pins.add_child(_pinned(p, "pin_empty"))
+		pins.add_child(_wide(_pinned(p, "pin_empty")))
 	var notes := NoticeBoard.posted(book)
 	for nid in notes:     # 栏上没接的纸条
 		var d := Commissions.def(StringName(nid))
@@ -572,6 +620,7 @@ func _build_regular() -> void:
 		cell.name = "EmptyPin_%d" % k
 		cell.use_top_left = false
 		cell.custom_minimum_size = Vector2(STORY_W, EMPTY_PIN_H)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(hole)
 		pins.add_child(cell)
@@ -604,6 +653,7 @@ func _tray(i: int, d: CommissionDef) -> Control:
 	var tray := MarginContainer.new()
 	tray.name = "Tray_%d" % i
 	tray.custom_minimum_size = Vector2(STORY_W, TRAY_H)
+	tray.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiTheme.set_tone(tray, UiTheme.TONE_DARK)
 	var art := UiTheme.art(ART + "hand_tray")
 	if art != null:
@@ -722,8 +772,9 @@ class Ticks extends Control:
 				draw_polyline(PackedVector2Array([a, b, c]), RED, 2.0)
 
 
-## 389 定稿（作者 11-24 15:43 选 A）：每个阵营占一整行深石板，竖着排、整页滚动：左边纹章 72、名字、「声望 N」；最右【赠礼】键（[method gift_key]）。
-## FAVOR-01：中间只写下一样会开放什么、还差多少（[method _rep_next]）；整条声望刻度（[RepScale]）收进【看全部】，一次展开一方
+## 389 定稿（作者 11-24 15:43 选 A）：每个阵营占一整行深石板：左边纹章 72、名字、「声望 N」。
+## 委托稿第四轮：中间一条等宽进度条（[RepBar]，按这一方最后一档归一，细刻度 = 各档门槛），右边只写下一样开放什么；
+## 整行停上去看实际声望、还差几点、每一档的效果；【赠礼】有可领的才摆，没有的留空
 func _build_reputation() -> void:
 	var col := UiTheme.vbox(8)
 	col.name = "RepRow"
@@ -761,48 +812,58 @@ func rep_row(f: FactionDef) -> PanelContainer:
 	num.name = "Rep"
 	UiTheme.fixed_color(num, UiTheme.STONE_GOLD)
 	rep_line.add_child(num)
-	if _rep_all == f.id:
-		var scale_ := RepScale.make(flow.meta.commissions, f, flow.faith_defs)
-		scale_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(scale_)
-	else:
-		row.add_child(_rep_next(f))
-	var fid := f.id
-	var more := UiTheme.make_stone_button(UiText.t("commission.rep_less" if _rep_all == fid else "commission.rep_all"), func(): show_all_rep(&"" if _rep_all == fid else fid), false, GIFT_KEY, 18)
-	more.name = "AllKey"
-	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(more)
+	var bar := RepBar.new()
+	bar.name = "RepBar"
+	bar.setup(flow.meta.commissions, f, REP_BAR)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(bar)
+	row.add_child(_gap(Vector2(24, 0)))
+	row.add_child(_rep_next(f))
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.mouse_entered.connect(func():     # 作者 2026-11-28：石刻悬浮窗，不用系统小黄条
+		var host := HoverTip.host_for(p)
+		if host != null:
+			var lines := rep_tip(f).split("\n")
+			host.show_status({"head": lines[0], "body": "\n".join(lines.slice(1))}, p.global_position + Vector2(REP_TIP_X, p.size.y + 4.0)))
+	p.mouse_exited.connect(func():
+		var host := HoverTip.host_for(p)
+		if host != null:
+			host.release())
 	if f.id == ExhibitHall.FACTION and ExhibitHall.open(flow.meta):
 		var hall := UiTheme.make_stone_button(UiText.t("exhibit.key"), func(): exhibit_requested.emit(), false, GIFT_KEY, 18)
 		hall.name = "ExhibitKey"
 		hall.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(hall)
-	var gk := gift_key(f)
-	gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if Commissions.gift_every(f) <= 0:     # 450：没有赠礼的一方（万神院）不放键，留同样宽的空位，各行刻度对齐
-		var hole := Control.new()
-		hole.name = "GiftHole"
-		hole.custom_minimum_size = gk.get_combined_minimum_size()
-		gk.free()
-		row.add_child(hole)
-	else:
+	if Commissions.gifts_due(flow.meta, f) > 0:
+		var gk := gift_key(f)
+		gk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(gk)
+	else:     # 没有可领的：留同样宽的空位，各行对齐
+		var hole := _gap(GIFT_KEY)
+		hole.name = "GiftHole"
+		row.add_child(hole)
 	row.add_child(_gap(Vector2(8, 0)))
 	return p
 
 
-## FAVOR-01：展开哪一方的整条刻度（空 = 都收着）
-func show_all_rep(id: StringName) -> void:
-	_rep_all = id
-	rebuild()
+## 停在一行上：声望、下一份赠礼，再是每一档的效果（到了的打 ✓）
+func rep_tip(f: FactionDef) -> String:
+	var book := flow.meta.commissions
+	var lines: Array[String] = ["%s　%s" % [Names.of(f), UiText.t("commission.rep") % book.rep_of(f.id)]]
+	if Commissions.gift_every(f) > 0:
+		lines.append(UiText.t("gift.tip_next") % Commissions.rep_to_next_gift(flow.meta, f))
+	for n in Commissions.nodes_of(f):
+		lines.append("%s %d　%s" % ["✓" if Commissions.reached(book, f, n) else "　", int(n.get("rep", 0)), Commissions.node_text(n, flow.faith_defs, book, f)])
+	return "\n".join(lines)
 
 
 ## FAVOR-01：下一样会开放什么、还差几点；全都开了就空着
 func _rep_next(f: FactionDef) -> Control:
-	var col := UiTheme.vbox(8)
+	var col := UiTheme.vbox(4)
 	col.name = "RepNext"
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.custom_minimum_size.x = NEXT_W
 	var book := flow.meta.commissions
 	var n := Commissions.next_perk(book, f)
 	if n.is_empty():
@@ -810,38 +871,22 @@ func _rep_next(f: FactionDef) -> Control:
 	var top := UiTheme.hbox(12)
 	col.add_child(top)
 	var medal := RepMedal.make(n, false, flow.faith_defs)
-	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medal.tip = RepMedal.tip_of(n, flow.faith_defs, book, f)
 	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(medal)
+	var words := UiTheme.vbox(2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(words)
 	var what := UiTheme.make_label(Commissions.node_text(n, flow.faith_defs, book, f), 18, LIGHT)
 	what.name = "What"
 	what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	what.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UiTheme.fixed_color(what, LIGHT)
-	top.add_child(what)
-	var need := int(n.get("rep", 0))
-	var low := UiTheme.hbox(12)
-	col.add_child(low)
-	var bar := RepBar.new()
-	bar.part = clampf(float(book.rep_of(f.id)) / float(maxi(1, need)), 0.0, 1.0)
-	bar.custom_minimum_size = REP_BAR
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	low.add_child(bar)
-	var left := UiTheme.make_label(UiText.t("node.need") % (need - book.rep_of(f.id)), 18, UiTheme.STONE_GOLD)
+	words.add_child(what)
+	var left := UiTheme.make_label(UiText.t("node.need") % (int(n.get("rep", 0)) - book.rep_of(f.id)), 16, UiTheme.STONE_GOLD)
 	left.name = "Need"
 	UiTheme.fixed_color(left, UiTheme.STONE_GOLD)
-	low.add_child(left)
+	words.add_child(left)
 	return col
-
-
-## 到下一样的进度，颜色和 [RepScale] 的槽一样
-class RepBar extends Control:
-	var part := 0.0
-
-	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), RepScale.GROOVE)
-		draw_rect(Rect2(2.0, 2.0, (size.x - 4.0) * part, size.y - 4.0), RepScale.FILL_MID)
 
 
 ## 389 第七节：这一方的【赠礼】键（约 100×56）：有可领的是主键（深底黄铜边金字）、右上红点（多于一份写份数）；没有的灰着，照样能悬停
@@ -865,6 +910,19 @@ func _paper(w: float = CARD_W) -> PanelContainer:
 	p.custom_minimum_size.x = w
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return p
+
+
+## 和同一排的平分整块板
+static func _wide(c: Control) -> Control:
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return c
+
+
+## 按 [param w] 折行，板宽了跟着宽
+static func _text(text: String, font: int, ink: Color, w: float) -> Label:
+	var l := UiTheme.make_wrapped(text, font, ink, w)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
 
 
 func _row(col: VBoxContainer, label_key: String, text: String, w: float = CARD_W) -> void:
@@ -896,35 +954,47 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	var p := _paper(w)
 	p.name = "Card_" + String(d.id)
 	tint(p, status_of(d))
+	p.custom_minimum_size.y = CARD_H
+	_wide(p)
+	var inner := w - 2.0 * PAD_X
+	var note := NoticeBoard.is_note(d.id)
 	var col := UiTheme.vbox(6)
 	p.add_child(col)
-	var top := UiTheme.hbox(8)
-	_emblems(top, d, 40)
-	var title := UiTheme.make_wrapped(Names.of(d), 20, INK, w - 2.0 * PAD_X - (48.0 if d.partner == &"" else 96.0))
-	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
-	top.add_child(title)
-	col.add_child(top)
-	var quote := d.reply(String(book.entry(d.id).get("pick", ""))) if book.state_of(d.id) == CommissionBook.READY else ""     # GUILD-01：办成了的写回话
-	if quote == "":
-		quote = Names.pick(d.quotes, d.quote)
-	if quote != "":
-		col.add_child(UiTheme.make_wrapped("「%s」" % quote, 16, INK_DIM, w - 2.0 * PAD_X))
-	var note := NoticeBoard.is_note(d.id)     # 报告 350 C：栏上的纸条只写做什么、金币和声望
-	if note:
-		col.add_child(UiTheme.make_wrapped(task_text(d), 16, INK, w - 2.0 * PAD_X))
-	else:
-		_row(col, "commission.client", Names.pick(d.clients, d.client), w)
-		_row(col, "commission.task", task_text(d, String(book.entry(d.id).get("pick", ""))), w)
-		_row(col, "commission.where", where_text(d), w)
-	var reward := UiTheme.hbox(10)
+	var top := UiTheme.hbox(8)     # 左上谁的，右上去哪办 / 还剩几局
+	top.name = "Top"
+	_emblems(top, d, 28)
+	var who := UiTheme.make_label(Names.of(Commissions.faction(d.faction)), 15, INK_DIM)
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(who)
 	if not note:
-		reward.add_child(UiTheme.make_label(UiText.t("commission.reward") + "：", 16, INK))
+		var where := UiTheme.make_label(where_text(d), 15, INK_DIM)
+		where.name = "Where"
+		top.add_child(where)
+	col.add_child(top)
+	var title := _text(Names.of(d), 20, INK, inner)
+	title.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
+	col.add_child(title)
+	var quote := d.reply(String(book.entry(d.id).get("pick", ""))) if book.state_of(d.id) == CommissionBook.READY else ""     # GUILD-01：办成了的写回话
+	if quote != "":
+		col.add_child(_text("「%s」" % quote, 16, INK_DIM, inner))
+	else:
+		quote = Names.pick(d.quotes, d.quote)
+	if not note:     # 谁托的、怎么说的：停上去看
+		p.tooltip_text = "\n".join([Names.pick(d.clients, d.client), "「%s」" % quote if quote != "" else ""].filter(func(t: String) -> bool: return t != ""))
+	col.add_child(_text(task_text(d, String(book.entry(d.id).get("pick", ""))), 16, INK, inner))
+	var reward := HFlowContainer.new()
+	reward.name = "Reward"
+	reward.add_theme_constant_override("h_separation", 10)
+	reward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reward.size_flags_vertical = Control.SIZE_SHRINK_END
 	if d.funds > 0:
 		reward.add_child(CoinLabel.make(d.funds, 16, INK))
 	for id: Variant in d.items:     # COMM-03：给东西的也写明给什么
 		reward.add_child(UiTheme.make_label(UiText.t("gift.item") % [Names.of(flow.items.get_def(StringName(String(id)))), int(d.items[id])], 16, INK))
 	reward.add_child(UiTheme.make_label(rep_text(d), 16, INK))
-	col.add_child(reward)
+	var opens := opens_of(d)
+	if opens != &"":
+		reward.add_child(UiTheme.make_label(UiText.t("commission.opens") % UiText.t(String(FACILITY_TEXT.get(opens, String(opens)))), 16, INK))
 	var st := book.state_of(d.id)
 	if st == CommissionBook.TAKEN and Commissions.needs_pick(d):     # 作者 2026-11-21 选 A：接下以后写明照哪张配方、现在还差什么
 		_pick_line(col, d, w)
@@ -939,9 +1009,13 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	push.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(push)
-	var keys := HFlowContainer.new()
+	var foot := UiTheme.hbox(10)     # 左下报酬，右下那颗键
+	col.add_child(foot)
+	foot.add_child(reward)
+	var keys := UiTheme.hbox(8)
 	keys.name = "Keys"
-	col.add_child(keys)
+	keys.size_flags_vertical = Control.SIZE_SHRINK_END
+	foot.add_child(keys)
 	match st:
 		CommissionBook.TAKEN:
 			var s := Commissions.current_stage(book, d.id)
@@ -977,9 +1051,18 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 					lrow.add_child(UiTheme.make_label(UiText.t("commission.left") % left, 16, INK_DIM))
 					if left <= 1:
 						lrow.modulate = RED
-					keys.add_child(lrow)
+					top.add_child(lrow)
 	var pin := "pin_" + String(d.faction) if d.partner == &"" else "pin_gold"
-	return _pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty")
+	return _wide(_pinned(p, pin if UiTheme.art(ART + pin) != null else "pin_empty"))
+
+
+## 办成这一份开哪处设施（没有 = 空）
+static func opens_of(d: CommissionDef) -> StringName:
+	var f := Commissions.faction(d.faction)
+	for fac in f.facilities if f != null else {}:
+		if StringName(String(f.facilities[fac])) == d.id:
+			return StringName(String(fac))
+	return &""
 
 
 ## 作者 2026-12-03：卡的三种状态 —— 能【完成】的、接着在办的、栏上没接的；纸色分开，排序也按这个
@@ -1188,12 +1271,12 @@ func _do(ok: bool) -> void:
 	rebuild()
 
 
-## 回执：这一方最近几条（谁收到了什么、哪一步要重做）
+## 回执：最近几条（谁收到了什么、哪一步要重做）
 func _receipts() -> PanelContainer:
 	var rows: Array = []
 	for r in flow.meta.commissions.receipts:
 		var d := Commissions.def(StringName(String(r.get("id", ""))))
-		if d != null and (d.faction == _faction or d.partner == _faction):
+		if d != null:
 			rows.append(receipt_text(r))
 		if rows.size() >= RECEIPTS_SHOWN:
 			break

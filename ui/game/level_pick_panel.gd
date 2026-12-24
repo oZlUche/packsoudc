@@ -815,7 +815,7 @@ static func _ribbon_of(kind: String) -> String:
 
 
 ## 牌的图标：先找这张牌自己的图（`level/card_<id>`，美术出），再退回它第一条属性加成的那根轴的图（`effects/axis_<stat>_pos`）；都没有就空着，圆章照画
-static func _icon_of_def(def: RunBuffDef) -> Texture2D:
+static func icon_of_def(def: RunBuffDef) -> Texture2D:
 	if def == null:
 		return null
 	var own := "level/" + String(def.id)
@@ -845,7 +845,7 @@ static func role_icon(role: String) -> Texture2D:
 
 static func card_icon(p_level: LevelModule, cid: StringName) -> Texture2D:
 	var run := p_level.run_state() if p_level != null else null
-	var tex := _icon_of_def(run.buff_defs.get(cid, null) if run != null else null)
+	var tex := icon_of_def(run.buff_defs.get(cid, null) if run != null else null)
 	if tex == null and p_level != null:
 		var role := String(p_level.rules().card(cid).get("character", ""))
 		if role != "":

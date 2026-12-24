@@ -27,15 +27,15 @@ static func frame_keys(t: TestCase, root: Window) -> void:
 	s.show_tab("smithy")
 	var p = s.smithy_panel()
 	p.open_recipe(&"smith_plate_cuirass")
-	var sc: RecipeScroll = p.recipe_scroll()
-	t.check(sc.share_key().visible and sc.share_key().text.contains("24"), "拼单键写省多少（%s）" % sc.share_key().text)
+	var sc: ForgeDrawer = p.drawer()
+	t.check(sc.options.share_key().visible and sc.options.share_key().text.contains("24"), "拼单键写省多少（%s）" % sc.options.share_key().text)
 	t.eq(sc.wage(), 120, "没开：原价")
-	sc.share_key().button_pressed = true
+	sc.options.share_key().button_pressed = true
 	t.eq([D.share_on(f.meta), sc.wage()], [true, 96], "点开：工钱变 96")
 	p.forge(&"smith_plate_cuirass")
 	p.open_recipe(&"smith_plate_cuirass")
 	p.open_recipe(&"smith_plate_cuirass")
-	t.check(not sc.share_key().visible, "用掉了：键收起来")
+	t.check(not sc.options.share_key().visible, "用掉了：键收起来")
 	s.show_tab("commissions")
 	var cp = s.commission_panel()
 	cp.show_sub("regular")
@@ -70,7 +70,7 @@ static func frame_hidden(t: TestCase, root: Window) -> void:
 	var s: Control = got[1]
 	s.show_tab("smithy")
 	s.smithy_panel().open_recipe(&"smith_plate_cuirass")
-	t.check(not s.smithy_panel().recipe_scroll().share_key().visible, "没有拼单")
+	t.check(not s.smithy_panel().drawer().options.share_key().visible, "没有拼单")
 	s.show_tab("commissions")
 	s.commission_panel().show_sub("regular")
 	t.check(_key(s, "Cart_note_1") == null, "没有改运输")

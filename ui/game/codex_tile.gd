@@ -33,6 +33,10 @@ const TAG_FONT := 11
 const STACK_UNLIT := Color("d3c6ae")
 
 static var _boxes := {}
+## 图书馆稿：道具底下铺不铺占格（按稀有度淡淡一层，缺角照缺）
+static var show_cells := true
+const CELL_FILL := 0.34
+const CELL_FILL_DARK := 0.10
 
 var def: ItemDef = null
 var lit: bool = false
@@ -120,11 +124,15 @@ func _draw() -> void:
 	var inset := Vector2(absf(STACK_OFFSET.x), absf(STACK_OFFSET.y)) * float(layers)
 	var area := Vector2(size.x - PAD * 2, size.y - PAD * 2 - maxf(NAME_H, UiTheme.sz(name_size) + 6.0)) - inset
 	var cell := minf(area.x / maxf(1.0, float(box.x)), area.y / maxf(1.0, float(box.y)))
-	cell = minf(cell, 40.0)
+	cell = minf(cell, 40.0 * size.x / SIZE.x)     # 格子放大，图跟着放大
 	var anchor := Vector2(PAD + (area.x - cell * box.x) * 0.5, PAD + inset.y + (area.y - cell * box.y) * 0.5)
 	var body := ItemPainter.body_color(def) if lit else ItemPainter.body_color(def) * ART_UNLIT
 	var edge := ItemPainter.rarity_color(def).lightened(0.2) if lit else COLOR_DARK_EDGE
 	_draw_variant_stack(cells, anchor, cell, layers)
+	if show_cells:
+		var tint := Color(ItemPainter.rarity_color(def), CELL_FILL) if lit else Color(INK_UNLIT, CELL_FILL_DARK)
+		for c in cells:
+			draw_rect(Rect2(anchor + Vector2(c) * cell, Vector2.ONE * cell).grow(-1.0), tint, true)
 	# 201：有图就画图；没点亮的压成暗影（还看得出形，看不出细节）。异体叠影照旧用色块（错位叠图会花）
 	if not ItemPainter.draw_art(self, def, 0, anchor, cell, Color.WHITE if lit else ART_UNLIT):
 		ItemPainter.draw_item(self, cells, anchor, cell, body, edge)
@@ -133,7 +141,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ONE * 2, size - Vector2.ONE * 4), Color("806011"), false, 3.0)
 	# 名字
 	var name_ := shown_name()
-	draw_string(font, Vector2(NAME_X, size.y - NAME_BASE), name_, HORIZONTAL_ALIGNMENT_LEFT, int(size.x - NAME_X * 2), UiTheme.sz(name_size), INK_LIT if lit else INK_UNLIT)
+	draw_string(font, Vector2(NAME_X, size.y - NAME_BASE), name_, HORIZONTAL_ALIGNMENT_CENTER, int(size.x - NAME_X * 2), UiTheme.sz(name_size), INK_LIT if lit else INK_UNLIT)
 	# 095：异体角标「1/3」（点亮几个 / 共几个）
 	if variant_count() > 0:
 		_draw_tag("%d/%d" % [variants_lit(), variants.size()], font, false, BADGE_ART, BADGE_INK)

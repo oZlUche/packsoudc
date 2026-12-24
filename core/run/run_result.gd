@@ -409,6 +409,9 @@ func to_dict() -> Dictionary:
 		"faith": faith_top, "score": score, "score_parts": score_parts.duplicate(),
 		"score_v": ScoreRules.load_rules().version, "insight": insight, "run_id": run_id,     # 319
 	}
+	if not cards.is_empty():     # 出征记录里「本局选牌」：没拿过牌的局不写
+		d["level"] = run_level
+		d["cards"] = cards.map(func(c: Dictionary) -> Dictionary: return {"id": String(c["id"]), "count": int(c["count"])})
 	if not first.is_empty():
 		d["first"] = {"chapter": first["chapter"], "sent": (first["sent"] as Array).size(), "sent_value": first["sent_value"]}     # LINK-01
 	if faith_converted:

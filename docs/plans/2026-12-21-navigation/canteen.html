@@ -1,0 +1,215 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>11 · 食堂布局草图</title>
+<link rel="stylesheet" href="quick-nav.css"><style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:9px 14px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #c38a43;outline-offset:-2px}button:disabled{cursor:default;color:#62726b;background:#e4e9e5;border-color:#d6ded9}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line,nav{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:78px 1fr;gap:18px}header{border-bottom:1px solid #6c857b}h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:21px}small,.muted{color:#60736b;font-size:16px}
+section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;padding:18px 22px;min-height:0}
+
+
+article{display:grid;grid-template-columns:634px 394px 1fr;gap:14px;min-height:0}
+section{display:flex;flex-direction:column;padding:19px;gap:14px}
+section>.line{min-height:37px}
+.board{position:relative;margin:auto;display:grid;background:#ecf0e9;grid-auto-rows:var(--cell);outline:1px solid #8da49a}
+.cell{box-shadow:inset 0 0 0 .6px #b6c6bd;grid-area:var(--pos)}
+.food,.gap{grid-area:var(--pos);display:grid;place-items:center}
+.food{padding:3px;background:transparent;border:0;z-index:1}
+.food:disabled{background:transparent}
+.food img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
+.food:hover:not(:disabled){background:#d9e7da}
+.gap,.warn{color:#9e3b17}.gap{background:#ffdfcd;font-size:15px}
+footer{border-top:1px solid #d5dcd5;padding-top:16px;min-height:63px}
+footer .primary{flex:1}
+.effects{background:#243e38;color:#fffefa;padding:16px 19px;border-radius:4px}
+.effects .line{height:36px}.effects b{color:#ffe0a6}
+.effects .line:first-child{border-bottom:1px solid #607c71;padding-bottom:10px;margin-bottom:8px}
+.recipes{overflow:auto;min-height:0;scrollbar-color:#879e95 transparent}
+.recipes button{display:flex;align-items:center;width:100%;border:0;border-bottom:1px solid #dae1d9;padding:14px 9px;border-radius:0}
+.recipes .chosen{background:#dfebe2;color:#184d40;font-weight:bold}
+.recipes small{font-weight:400}.note{height:28px;text-align:center}
+article>section{padding:16px;gap:8px}
+article>section:last-child{gap:12px}
+.gap{position:relative;background:#fae6d9;padding:3px}
+.gap img{opacity:.42;object-fit:contain;min-height:0;width:100%;height:100%}
+.shade{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#11272260}
+.shade.pop{background:transparent;display:block}
+.pop section{position:absolute;width:168px;padding:8px;gap:3px;box-shadow:0 6px 24px #13271933}
+.pop button{text-align:left;border:none}
+.pop small{padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.manage{outline:2px solid #b67734;outline-offset:-2px}
+.dialog{width:472px;padding:26px;gap:22px}
+.dialog footer{justify-content:flex-end}
+.dialog input{font:inherit;padding:10px;border:1px solid #83998c;color:inherit;border-radius:4px}
+.roaster{width:570px;padding:24px;gap:14px}
+.stocklist{max-height:348px;overflow:auto;scrollbar-color:#879e95 transparent}
+.raw{display:grid;grid-template-columns:1fr 90px 174px;align-items:center;text-align:center;height:58px;border-bottom:1px solid #d8dfd8}
+.raw>span,.result{display:flex;align-items:center;gap:10px;text-align:left}
+.raw img,.result img{width:46px;height:46px;object-fit:contain}
+.raw input{width:54px;text-align:center;padding:6px 0;margin:0 4px}
+.raw button{width:34px;padding:6px 0}
+.raw.labels{height:36px;color:#49615a;background:#edf2ed;padding-left:4px;font-size:16px}
+.result{background:#edf2ed;padding:6px 12px;min-height:58px}
+.result b{margin-right:12px}
+</style><aside>11　食堂草图<i></i><button data-s="0">初始空锅</button><button data-s="1">配方备餐</button><button data-s="2">配方缺料</button><button data-s="3">满级满锅</button><button data-s="4">开饭后</button><i></i></aside>
+<div id="wrap"><main id="ui"></main></div><script src="quick-nav.js"></script><script>
+const db={"wild_scallion":["野葱",1,1,"veg",0.1,null,0],"fat_fowl_leg":["肥禽腿",1,2,"meat",null,7,0],"long_scallion":["长葱",1,3,"veg",0.4,null,0],"fire_gland":["火焰腺",1,1,"meat",null,null,0],"mountain_yam":["山薯",1,2,"staple",3,null,11],"bear_liver":["熊肝",1,2,"meat",null,null,0],"honey_pomelo":["蜜柚",2,2,"fruit",null,5,0],"turnip":["大头菜",2,2,"veg",0.6,null,0],"mountain_pear":["山梨",1,2,"fruit",2,null,0],"bitter_endive":["苦苣",1,2,"veg",null,6,0],"wolf_heart":["狼心",1,1,"meat",null,null,0],"golden_wheat":["金穗麦",1,2,"staple",4,null,12],"wild_berry":["野莓",1,1,"fruit",1,null,0],"black_bean":["黑豆",1,1,"staple",null,2,5],"lizard_tail":["蜥尾肉",1,3,"meat",7,null,1],"wolf_shank":["狼腿肉",1,2,"meat",3,null,0],"coarse_wheat_bundle":["粗麦捆",2,2,"staple",null,12,24],"fat_fowl":["肥禽",2,2,"meat",null,17,2],"honey_jar":["蜂蜜罐",1,1,"fruit",null,1,0],"frost_gland":["霜腺",1,1,"meat",null,null,0],"big_pumpkin":["大南瓜",2,2,"staple",7,null,24],"boar_belly":["野猪腩",1,2,"meat",3,null,0],"fowl_wing":["禽翅",1,1,"meat",null,2,0],"prime_beast_leg":["上等兽腿",2,2,"meat",10,null,2],"mane_loin":["鬃兽脊肉",1,3,"meat",7,null,1],"mint_bundle":["薄荷叶束",1,1,"veg",null,2.5,0],"honeydew":["蜜瓜",2,2,"fruit",5,null,0],"viper_gall":["蛇胆",1,1,"meat",null,null,0],"beast_haunch":["大块兽肉",2,2,"meat",7,null,2],"beast_ribs":["兽肋排",1,3,"meat",5,null,1],"cabbage":["卷心菜",2,2,"veg",null,13,0],"vulture_breast":["鹫胸肉",1,2,"meat",null,9,0],"red_berry_cluster":["红果串",1,2,"fruit",null,2,0],"sour_wheat":["酸麦",1,1,"staple",1,null,5],"prime_game_meat":["上等兽肉",1,2,"meat",4,null,0],"spider_leg_meat":["蛛腿肉",1,2,"meat",6,null,0],"game_meat":["兽肉",1,2,"meat",3,null,0],"whole_fowl":["整禽",2,2,"meat",null,12,2],"toad_leg":["蟾腿",1,1,"meat",1,null,0],"eel_cut":["鳗段",1,2,"meat",4,null,0],"fragrant_root":["香根",1,2,"veg",0.25,null,0],"viper_gland":["蝰蛇毒腺",1,1,"meat",null,null,0],"jade_yam":["白玉薯",1,2,"staple",null,7,12],"rice_sack":["糙米袋",1,2,"staple",null,5,11],"fowl_leg":["禽腿",1,2,"meat",null,5,0],"viper_cut":["蛇段",1,2,"meat",3,null,0],"meat_scrap":["小块兽肉",1,1,"meat",1,null,0]},$=id=>document.getElementById(id);
+const basic='big_pumpkin beast_haunch mountain_pear fragrant_root wild_berry mint_bundle'.split(' ');
+const feast='big_pumpkin beast_haunch cabbage honeydew mountain_pear fragrant_root golden_wheat boar_belly jade_yam red_berry_cluster fat_fowl_leg bitter_endive wild_berry mint_bundle honey_jar black_bean'.split(' ');
+const extra='beast_ribs coarse_wheat_bundle rice_sack long_scallion whole_fowl turnip honey_pomelo wolf_shank wild_scallion fowl_wing game_meat sour_wheat fat_fowl black_bean mountain_yam meat_scrap'.split(' ');
+let store,pot,menus,chosen,locked,note,mode;
+const area=a=>a.w*a.h,used=b=>b.items.reduce((s,a)=>s+(a.gap?0:area(a)),0);
+function put(b,k,pos){
+ const [name,w,h]=db[k];
+ for(let i=pos??0;i<(pos==null?b.w*b.h:pos+1);i++){
+  const x=i%b.w,y=Math.floor(i/b.w);
+  if(x+w>b.w||y+h>b.h||b.items.some(a=>x<a.x+a.w&&x+w>a.x&&y<a.y+a.h&&y+h>a.y))continue;
+  b.items.push({k,name,x,y,w,h});return true
+ }
+ return false
+}
+function reset(s){
+ mode=s;chosen=null;locked=false;note='';
+ const [w,h,p]=[[6,6,4],[8,8,5],[8,8,5],[10,8,6],[10,8,6]][s];
+ store={w,h,items:[]};pot={w:p,h:p,items:[]};
+ menus=[['林地炖锅',basic],['山野鲜汤',['honey_pomelo','beast_ribs','mountain_pear','golden_wheat','mint_bundle']],['行军干粮',['rice_sack','golden_wheat','jade_yam']],['鲜果拼盘',['wild_berry','mountain_pear','red_berry_cluster']],['猎人晚餐',['whole_fowl','wolf_shank']],['清蔬汤',['cabbage','fragrant_root']],['麦香南瓜',['big_pumpkin','coarse_wheat_bundle']],['炖兽肉',['beast_haunch','boar_belly']]].slice(0,s===0?2:s<3?5:8);
+ if(p===6)menus[0]=['远征盛宴',feast];
+ if(s)chosen=menus[0];
+ for(const k of (s?chosen[1]:basic)){put(s?pot:store,k);if(s===2&&['beast_haunch','mountain_pear'].includes(k))pot.items.at(-1).gap=true}
+ for(const k of ['fat_fowl_leg','fat_fowl_leg','beast_ribs','beast_ribs',...extra,...feast,...extra])if((s>=3||used(store)<w*h-(s?16:6))&&(s!==2||!['beast_haunch','mountain_pear'].includes(k)))put(store,k);
+ locked=s===4;if(locked)note='已锁定这一锅，出征时消耗';render()
+}
+function missing(m){
+ const pool=[...store.items,...pot.items.filter(a=>!a.gap)];
+ return m[1].filter(k=>{const i=pool.findIndex(a=>a.k===k);if(i<0)return true;pool.splice(i,1);return false})
+}
+function apply(m){
+ const pool=[...pot.items.filter(a=>!a.gap),...store.items],next={...pot,items:[]},rest={...store,items:[]};
+ for(const k of m[1]){
+  const i=pool.findIndex(a=>a.k===k);
+  if(!put(next,k,m[2]?.[next.items.length])){note='锅中空间不足';return}
+  if(i>=0)pool.splice(i,1);else next.items.at(-1).gap=true
+ }
+ for(const a of pool.sort((a,b)=>area(b)-area(a)))if(!put(rest,a.k)){note='食材仓空间不足';return}
+ pot=next;store=rest;chosen=m;note=''
+}
+function board(b,id){
+ const pos=(x,y,w=1,h=1)=>'style="--pos:'+(y+1)+'/'+(x+1)+'/span '+h+'/span '+w+'"';
+ return '<div class="board" id="'+id+'" style="--cell:'+(mode===0?80:60)+'px;grid-template-columns:repeat('+b.w+',var(--cell))">'+
+ Array.from({length:b.w*b.h},(_,i)=>'<div class="cell" '+pos(i%b.w,Math.floor(i/b.w))+'></div>').join('')+
+ b.items.map(({x,y,w,h,k,name,gap},i)=>gap?'<div class="gap" '+pos(x,y,w,h)+' title="缺少'+name+'"><img alt="缺少'+name+'" src="../../../assets/items/'+k+'.png"></div>':'<button class="food" '+pos(x,y,w,h)+' title="'+name+'" data-'+id+'="'+i+'" '+(locked?'disabled':'')+'><img alt="'+name+'" src="../../../assets/items/'+k+'.png"></button>').join('')+'</div>'
+}
+
+function effects(){
+ const sums={staple:[0,0],meat:[0,0],veg:[0,0],fruit:[0,0]};let sat=0;
+ for(const {k,gap} of pot.items)if(!gap){
+  const [,,,t,f,p,s]=db[k];sums[t][0]+=f;sums[t][1]+=p;sat+=s
+ }
+ const row=(name,value)=>'<div class="line">'+name+'<i></i><b>'+value+'</b></div>';
+ const val=([f,p])=>[f?'+'+Number(f.toFixed(2)):'',p?'+'+p+'%':''].filter(Boolean).join('　')||'—';
+ return row('饱腹度',sat)+row('负重上限',val(sums.staple))+row('耐力上限',val(sums.meat))+row('耐力回复',val(sums.veg))+row('回春',sums.fruit[0]+' 层')+row('再生',sums.fruit[1]+' 层')
+}
+function safe(name){const el=document.createElement('span');el.textContent=name;return el.innerHTML}
+function render(){
+ const top=document.querySelector('.recipes')?.scrollTop||0;
+ const gaps=pot.items.filter(a=>a.gap).length;
+ const head=(name,b)=>'<div class="line"><h2>'+name+'</h2><i></i><small>'+used(b)+' / '+b.w*b.h+' 格</small></div>';
+ const btn=(id,label,off)=>'<button id="'+id+'" '+(off?'disabled':'')+'>'+label+'</button>';
+ $('ui').innerHTML='<header><a href="base.html">← 基地</a>'+quickNav.trigger+'<i></i><h1>食堂</h1></header><article>'+
+ '<section>'+head('食材仓库',store)+board(store,'stock')+'<div class="note"><small>'+(note||'点击食材下锅，点击锅中食材放回仓库')+'</small></div><footer><i></i>'+btn('roast','烤制生肉',locked||!raw().length)+'</footer></section>'+
+ '<section>'+head('这一锅',pot)+board(pot,'pan')+'<div class="note">'+safe(chosen?.[0]||'自由搭配')+(gaps?'<span class="warn">　缺 '+gaps+' 件</span>':'')+'</div><footer>'+btn('save','记为配方',locked||!used(pot)||menus.length>=8||gaps)+'<button class="primary" id="eat" '+(locked||!used(pot)?'disabled':'')+'>'+(locked?'已开饭 · 待出征':'开饭')+'</button></footer></section>'+
+ '<section><div class="line"><h2>出征效果</h2></div><div class="effects">'+effects()+'</div><div class="line"><h2>收藏配方</h2><small>右键管理</small><i></i><small>'+menus.length+' / 8'+'</small></div><div class="recipes">'+menus.map((m,i)=>{
+ const n=missing(m).length;return '<button title="右键管理配方" data-menu="'+i+'" class="'+(chosen===m?'chosen':'')+'" '+(locked?'disabled':'')+'>'+safe(m[0])+'<i></i><small class="'+(n?'warn':'')+'">'+(n?'缺 '+n+' 件':chosen===m?'使用中':'应用')+'</small></button>'
+ }).join('')+'</div></section></article>';
+ document.querySelector('.recipes').scrollTop=top;
+ document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('active',+b.dataset.s===mode))
+}
+function closeBox(){
+ document.querySelector('.shade')?.remove();
+ document.querySelector('.manage')?.classList.remove('manage');
+ for(const el of document.querySelectorAll('#ui>header,#ui>article'))el.inert=false
+}
+function box(content,pop=false){
+ closeBox();
+ for(const el of document.querySelectorAll('#ui>header,#ui>article'))el.inert=true;
+ $('ui').insertAdjacentHTML('beforeend','<div class="shade '+(pop?'pop':'')+'">'+content+'</div>');
+ const layer=document.querySelector('.shade');
+ layer.onclick=e=>{e.stopPropagation();if(e.target===layer||e.target.closest('[data-close]'))closeBox()};
+ return layer
+}
+document.oncontextmenu=e=>{
+ const b=e.target.closest('[data-menu]');if(!b)return;
+ e.preventDefault();if(locked||document.querySelector('.shade'))return;
+ const m=menus[+b.dataset.menu],rect=b.getBoundingClientRect(),frame=$('ui').getBoundingClientRect(),scale=frame.width/1440;
+ const layer=box('<section role="menu"><small></small><button id="rename">重命名</button><button class="warn" id="del">删除配方</button></section>',true);
+ b.classList.add('manage');
+ layer.querySelector('small').textContent=m[0];
+ const panel=layer.firstChild;
+ panel.style.left=((rect.left-frame.left)/scale-176)+'px';
+ panel.style.top=Math.min((rect.top-frame.top)/scale,690-panel.offsetHeight)+'px';
+ $('rename').onclick=()=>manage(m,true);$('del').onclick=()=>manage(m,false)
+};
+function manage(m,rename){
+ const layer=box('<section class="dialog" role="dialog"><h2>'+(rename?'重命名配方':'删除这份配方？')+'</h2>'+(rename?'<input id="title" maxlength="10" aria-label="配方名称"><small>最多 10 个字</small>':'<p></p><small>锅里的食材会保留。</small>')+'<footer><button data-close>取消</button><button id="ok" class="'+(rename?'primary':'warn')+'">'+(rename?'保存':'确认删除')+'</button></footer></section>');
+ if(rename){
+  const t=$('title');t.value=m[0];t.select();t.oninput=()=>$('ok').disabled=!t.value.trim();
+  t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('ok').click()}
+ }else layer.querySelector('p').textContent=m[0];
+ $('ok').onclick=()=>{
+  if(rename)m[0]=$('title').value.trim();
+  else{menus.splice(menus.indexOf(m),1);if(m===chosen){chosen=null;pot.items=pot.items.filter(a=>!a.gap)}}
+  render()
+ }
+}
+// 当前示例库存中可烤的食材，值为对应的成品档位。
+const tiers={beast_ribs:0,whole_fowl:0,wolf_shank:0,meat_scrap:0,fowl_wing:0,game_meat:0,beast_haunch:0,boar_belly:0,fat_fowl_leg:1,fat_fowl:1};
+const raw=()=>store.items.filter(a=>Object.hasOwn(tiers,a.k));
+function roast(){
+ const list=[...new Set(raw().map(a=>a.k))].map(k=>({k,max:raw().filter(a=>a.k===k).length,n:0}));
+ const icon=k=>'<img alt="" src="../../../assets/items/'+k+'.png">';
+ const result=t=>icon('roast_meat_'+t)+['烤肉块','烤肉排'][t];
+ const layer=box('<section class="dialog roaster" role="dialog"><div class="line"><h2>烤制生肉</h2><i></i><button id="all">全部选中</button></div><div class="raw labels"><span>食材仓库</span>库存<div>烤制数量</div></div><div class="stocklist">'+list.map(({k,max},i)=>'<div class="raw"><span>'+icon(k)+db[k][0]+'</span>'+max+'<div><button data-dec="'+i+'">−</button><input inputmode="numeric" aria-label="'+db[k][0]+'数量" value="0"><button data-inc="'+i+'">＋</button></div></div>').join('')+'</div><div class="result" id="result"></div><footer><small>成品送至主仓库</small><i></i><button data-close>取消</button><button class="primary" id="cook"></button></footer></section>');
+ const fields=[...layer.querySelectorAll('input')];
+ function update(){
+  const out=[0,0];let total=0;
+  list.forEach(({k,n,max},i)=>{
+   total+=n;out[tiers[k]]+=n;
+   const field=fields[i];if(field!==document.activeElement||field.value!=='')field.value=n;
+   field.previousElementSibling.disabled=n===0;field.nextElementSibling.disabled=n===max
+  });
+  $('result').innerHTML=total?'预计获得　'+out.map((n,t)=>n?result(t)+'<b>× '+n+'</b>':'').join(''):'尚未选择生肉';
+  $('cook').disabled=!total;$('cook').textContent='烤制 '+total+' 件';
+  $('all').textContent=list.every(a=>a.n===a.max)?'清空选择':'全部选中'
+ }
+ fields.forEach((f,i)=>{
+  const a=list[i];
+  f.previousElementSibling.onclick=()=>{a.n--;update()};f.nextElementSibling.onclick=()=>{a.n++;update()};
+  f.onfocus=()=>f.select();f.onblur=()=>f.value=a.n;
+  f.oninput=()=>{if(/^\d*$/.test(f.value))a.n=Math.min(a.max,Number(f.value));update()};
+  f.onwheel=e=>{if(document.activeElement!==f||e.ctrlKey)return;e.preventDefault();a.n=Math.max(0,Math.min(a.max,a.n-Math.sign(e.deltaY)));f.value=a.n;update()}
+ });
+ $('all').onclick=()=>{const clear=list.every(a=>a.n===a.max);list.forEach(a=>a.n=clear?0:a.max);update()};
+ $('cook').onclick=()=>{
+  note=$('result').innerText.replace('预计获得','已送至主仓库　').replace(/\s+/g,' ');
+  for(const a of list)for(let i=0;i<a.n;i++)store.items.splice(store.items.findIndex(it=>it.k===a.k),1);
+  render()
+ };
+ update()
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const {s,menu,stock,pan}=b.dataset;
+ if(s!=null)return reset(+s);
+ if(locked)return;
+ if(menu!=null)apply(menus[+menu]);
+ else if(stock!=null||pan!=null){
+  const [from,to,i]=stock!=null?[store,pot,+stock]:[pot,store,+pan];
+  const clean={...to,items:to.items.filter(a=>!a.gap)};
+  if(put(clean,from.items[i].k)){to.items=clean.items;from.items.splice(i,1);pot.items=pot.items.filter(a=>!a.gap);chosen=null;note=''}
+  else note='没有足够的连续空格'
+ }else if(b.id==='save'){chosen=['自选配方 '+(menus.length+1),pot.items.map(a=>a.k),pot.items.map(a=>a.y*pot.w+a.x)];menus.push(chosen)}
+ else if(b.id==='eat'){locked=true;note='已锁定这一锅，出征时消耗'}
+ else if(b.id==='roast')return roast();
+ else return;
+ render()
+};
+onkeydown=e=>{if(e.key==='Escape'){if(document.querySelector('.shade'))closeBox();else location.href='base.html'}};
+function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
+reset(2);onresize=fit;fit();
+</script></html>

@@ -46,7 +46,7 @@ func _ready() -> void:
 				if id == "book":
 					def.shape.cells = [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]
 			else:
-				def = db.get_def(id)
+				def = Art.legacy_def(db,id)
 			_place(def,x,y,0)
 	for side in 2:
 		var view := InventoryView.new()

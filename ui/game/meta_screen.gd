@@ -3,15 +3,14 @@
 ## 139（作者定）：开发开关、局外解锁、科技等级、最近几局收进「调试台」抽屉（[DevDrawer]，箭头在右上角）。
 ## 带回来的背包没清空之前「再来一局」是灰的（作者：提示玩家清空背包再配置）。
 ##
-## 164（作者定）：三列 —— 左列（[constant LEFT_W]）：「基地」、四个页签竖排（图鉴、成就、出售、科技；再点一次选中的回「家」），
-## 左下角「再来一局」（主档）；中列：当前页，默认「家」（这一局、战绩、带回来的背包与一键置入 / 整理）；
-## 右半边：仓库（163 的 [WarehousePages]）常驻，10 × 8 整块可见（格子按宽高取小，40 ～ 80）。双击仓库一件按当前页：家 → 置入带回来的背包、
-## 出售 → 卖、科技 → 上交、图鉴 / 成就 → 不做事。整屏一层拖拽，中列与右半边之间能拖。背景、按钮、文本框、仓库木架用「家」套件（`assets/ui/home/`）
+## 导航稿（docs/plans/2026-12-21-navigation，作者 12-21；12-24「将草图内容用现有的组件实现」）：左列导航没了 —— 顶上一条 [CampBar]
+## （【基地】回总览、【快捷导航】下拉 [CampNav]、金币、【系统】、页名），下面整块是当前页：
+## 基地总览 = 营地图 [CampMap] + 准备出征 / 回营事项两张卡；仓库 = [WarehouseDeck]；苗圃、炼金两页右边照旧露一块仓库（163 的 [WarehousePages] 与包架）。
+## 整屏一层拖拽。背景、按钮、文本框、仓库木架用「家」套件（`assets/ui/home/`）
 extends GameScreen
 
 const SettingsScreenScript := preload("res://ui/game/settings_screen.gd")
 const EncyclopediaScreenScript := preload("res://ui/game/encyclopedia_screen.gd")
-const WarehousePanelScript := preload("res://ui/game/warehouse_panel.gd")
 const TechPanelScript := preload("res://ui/game/tech_panel.gd")
 const MarketPanelScript := preload("res://ui/game/market_panel.gd")     # 251
 const SmithyPanelScript := preload("res://ui/game/smithy_panel.gd")     # 251
@@ -27,69 +26,38 @@ const PuzzlePanelScript := preload("res://ui/game/puzzle_panel.gd")     # PUZZLE
 const GalleryPanelScript := preload("res://ui/game/gallery_panel.gd")     # GALLERY-01
 const PantheonPanelScript := preload("res://ui/game/pantheon_panel.gd")     # 377
 ## 图鉴缩略图之间的空隙；一行几个按宽度算（139）
-const CODEX_GAP := 8
-## 左列宽、整屏外边距、三列之间的空
-const LEFT_W := 220.0
+## 整屏外边距、列之间的空、顶栏和页之间的空
 const MARGIN := 24.0
 const COL_GAP := 24.0
+const BAR_GAP := 12.0
 ## 右半边标题行的高（「仓库　N 件」与调试台箭头）
 const SHELF_HEAD := 44.0
 ## 268 补充二：包架窄架和仓库木架框之间的空隙
 const RACK_GAP := 14.0
-## 268 补充二：带回来的背包最小格（比仓库的 [constant WarehousePages.CELL_MIN] 小一点：1600 宽上筛选牌那一列 + 背包 + 包架 + 仓库要放得下）
-const BOARD_CELL_MIN := 34.0
 ## 仓库分页签（挂牌）多高，同开局屏第二页
 const SHELF_TAB_H := 60.0
-## 基地页签字左边的图标（`home/tabs/tab_<页签名>`，36 × 36 墨色剪影；没图就只有字）
-const TAB_ICON_ART := "home/tabs/tab_"
-## 左列五个页签（页签名、字）；「家」不在里面 —— 再点一次选中的页签回家。
-## 178（作者 2026-10-16，待定 1 选 A）：加「仓库」，顺序 仓库 / 出售 / 科技 / 图鉴 / 成就 —— 右半边有仓库的三页挨着
-## 262（作者 14:19）：集市、铁匠铺默认就有，和出售并成「后勤」一页；261 补充一（作者 16:37）：科技并进书架 —— 左列只剩 仓库 / 后勤 / 书架
-## 264（作者 16:43「按推荐来」）：加「出征」放第一、默认选中（军功碑 + 上回出征 + 军需 + 【开始探索】），「家」页没了 —— 页签单选
-## 336：「委托」页签（统一教程没走完 / 试玩切片不列，[method GameFlow.commissions_visible]）
-## 342 B1：科技从书架搬出来当一级页签；顺序 出征 / 仓库 / 科技 / 委托 / 后勤 / 书架
-const TABS := [["expedition", "meta.tab_expedition"], ["warehouse", "meta.tab_warehouse"], ["tech", "meta.tab_tech"], ["commissions", "meta.tab_commissions"], ["logistics", "meta.tab_logistics"], ["shelf", "meta.tab_shelf"]]
-## 262（待定 1 选 A 左列折叠）：「后勤」选中时页签底下滑出缩进的小键（268：出售页删了，只剩集市 / 铁匠铺两颗）（分页名、字）；三页本身一个像素不动。
-## 264 §四：「书架」也一样滑出五颗（书架格的顺序，油灯那格没有键）—— 点一颗 = 书架页 + 开那扇窗，窗开着那颗按下
-const SUB_TABS := {
-	"logistics": [[CampPages.TRADE, "meta.sub_trade"], [CampPages.CRAFT, "meta.sub_craft"], [CampPages.HALL, "meta.sub_hall"]],     # CAMP-TIDY-01：各页收成三处，页在上面那排图标里（[constant PAGE_TEXT]）
-	"commissions": [["commission_story", "commission.sub_story"], ["commission_regular", "commission.sub_regular"], ["commission_cargo", "commission.sub_cargo"], ["commission_reputation", "commission.sub_reputation"]],     # 作者 2026-11-28：委托页的三个子页也挂到左列
-	"shelf": [["codex", "meta.sub_codex"], ["records", "meta.sub_records"], ["keepsakes", "meta.sub_keepsakes"], ["achievements", "meta.sub_achievements"], ["encyclopedia", "menu.encyclopedia"]],
-}
-## CAMP-TIDY-01：后勤各页的名字；分在哪一处、什么次序看 [constant CampPages.PLACES]
-const PAGE_TEXT := {"market": "market.title", "vault": "vault.title", "gallery": "gallery.title", "stall": "stall.title", "fair": "fair.title",
-	"smithy": "smithy.title", "alchemy": "alchemy.title", "nursery": "nursery.title", "canteen": "canteen.title",
-	"bench": "bench.title", "puzzles": "puzzle.title", "pantheon": "pantheon.title"}
-const PAGE_KEY := Vector2(60, 50)
-const SUB_TAB_SIZE := Vector2(170, 44)
-const SUB_TAB_FONT := 17
-const SUB_TAB_INDENT := 28
-## 178：这几页不显示右半边的仓库，中列吃满。264：出征页也收起 —— 碑 + 560 宽的两块木牌要 1308 宽的中列（露着仓库中列只剩 508）
-const NO_SHELF_TABS := ["shelf", "expedition", "commissions", "tech", "locked"]
+## 右边露一块仓库和包架的页（苗圃收获进仓库、炼金勾素材、小摊摆货）；别的页吃满整宽
+const SHELF_TABS := ["alchemy", "stall"]
 ## 261（作者 14:13）：「图鉴」页签改「书架」—— 两层三格，点开各一扇窗；补充一（作者 16:37）：上 图鉴 / 对局记录 / 特殊道具，
 ## 下 成就 / 旧背包静物（342 B1：科技搬回一级页签）/ 油灯静物（墨水瓶去掉）。
 ## 作者 2026-12-10「把百科加到书架里」：旧背包那格改成百科 —— 点开不是书架窗，是整本百科（同系统菜单那本，[method open_shelf]）
 const SHELF_CELLS := ["codex", "records", "keepsakes", "achievements", "encyclopedia", ""]
 const SHELF_BOOK := "encyclopedia"
-const SHELF_WIN := Vector2(1100, 820)
-## 251 补充二 §12.1（作者 10-25 14:20「集市里不需要显示仓库，铁匠铺里也不需要」）：整页的两页 —— 右列（仓库木架 + 挂牌）收起、中列吃满。
-## 只是藏：仓库视图照旧在，买下 / 打好的照样进仓库
-const FULL_TABS := ["market", "smithy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles", "fair"]     # 355：食堂页自己带两块盘，右边仓库收起；377：万神院页不露仓库
 ## 264 §三（作者 17:01 定稿）：集市 / 铁匠铺两页换整屏背景（`market/scene`、`smithy/scene`，cover），别的页回基地底图；换时淡入淡出 [constant SCENE_FADE] 秒。
 ## 有场景图的页不垫粗布
-const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "home/scene_expedition", "nursery": "nursery/scene"}     # 271：出征页也有自己的场景图（UI替换美术 出图）
+const SCENES := {"market": "market/scene", "smithy": "smithy/scene", "expedition": "market/scene", "nursery": "nursery/scene"}     # 作者 12-24：总览换成 PR 904 重绘的营地，和集市同一张
 const SCENE_FADE := 0.25
 
 var _wh = null
-## 260：出征页（264 前是家页）的军功碑；264：碑右边那一列（上回出征、军需、【开始探索】）
-var _stele: RecordsStele = null
+## 264：总览右上那张「准备出征」（上回出征、【开始探索】）
 var _expedition: ExpeditionBoard = null
-var _new_run_btn: Button
-## 264 §六：仓库页的筛选牌那一列（268 补充二：筛选牌 /【快速出售】/ 出售条）
-var _wh_tools: WarehouseTools = null
-## 268 补充二：快速出售的出售条（【快速出售】下面，模式里才露）
-var _sell_strip: SellStrip = null
-var _wh_page: PanelContainer = null
+## 导航稿：顶栏、快捷导航下拉、营地图、回营事项、仓库页
+var _bar: CampBar = null
+var _nav: CampNav = null
+var _map: CampMap = null
+var _todo: CampTodo = null
+var _deck: WarehouseDeck = null
+var _free_cells: Label = null
 ## 264 §三：整屏背景那张图、现在铺的是哪张、淡入中的上层
 var _home_bg: TextureRect = null
 var _home_bg_name := ""
@@ -98,29 +66,14 @@ var _buff_btns: Dictionary = {}
 var _unlock_btns: Dictionary = {}
 ## 119：开发区的科技等级数字框，科技 id → SpinBox（导出包里空）
 var _tech_spins: Dictionary = {}
-## 页签名 → 那一页的控件；`_tab_btns` 页签名 → 按钮
+## 页名 → 那一页的控件；`_tab_btns` 页名 → 去那页的键（"expedition" = 顶栏【基地】，别的在快捷导航里）
 var _pages: Dictionary = {}
 var _tab_btns: Dictionary = {}
-var _nav: ScrollContainer = null
-var _nav_content: VBoxContainer = null
-var _nav_arrows: Dictionary = {}
-var _expanded_group := ""
 var _settings_text_size: StringName = &""
 var _tab: String = ""
-## 262：「后勤」里翻着的分页（第一次是集市，以后照存档里记的）；分页名 → 图标键；
-## CAMP-TIDY-01：左列三处的小键与那一列；中列上方那排图标，排尾写这一页的名字
+## 262：设施页（内部归在 "logistics" 下）翻着哪一页，照存档里记的；页名 → 快捷导航里那颗键
 var _sub: String = CampPages.FIRST
 var _sub_btns: Dictionary = {}
-var _place_btns: Dictionary = {}
-var _strip: HBoxContainer = null
-var _strip_name: HeaderTag = null
-var _sub_box: VBoxContainer = null
-## 264 §四：书架底下五颗小键（格名 → 键）与那一列
-var _shelf_sub_btns: Dictionary = {}
-var _shelf_sub_box: VBoxContainer = null
-## 作者 2026-11-28：「委托」底下三颗小键（"commission_<子页>" → 键）与那一列
-var _comm_sub_btns: Dictionary = {}
-var _comm_sub_box: VBoxContainer = null
 ## 261：书架格 → 格上的小牌（按钮）；窗（压暗层）；开着的那扇
 var _shelf_view: ShelfView = null
 var _shelf_windows: Dictionary = {}
@@ -137,17 +90,20 @@ var _codex_tiles: Array[CodexTile] = []
 var _variants_popup: Control = null
 var _variant_tiles: Array[CodexTile] = []
 var _codex_tip: HoverTip = null
-## 091：成就页的筛选（"all" / "done" / "todo"）、列表与现在列着的行
-var _ach_filter: String = "all"
-## 图鉴「全部 / 收藏 / 核心见闻」
+## 图书馆：四页的壳子放在这一块里（和壁龛同一处）；图鉴、陈列柜、成就三页
+var _shelf_holder: Control = null
+var _codex: LibraryCodex = null
+var _showcase: LibraryShowcase = null
+var _achievements: LibraryAchievements = null
+## 图鉴里几本见闻、道具那页和顶上的键（都在 [LibraryCodex] 里，测试从这里拿）
 var _journal_page: Control
+var _letters_page: Control
+var _relics_page: Control
+var _songs_page: Control
+var _yard_page: Control
 var _item_page: Control
-var _codex_filter: String = "all"
 var _codex_filter_btns: Dictionary = {}
 var _ach_filter_btns: Dictionary = {}
-var _ach_list: VBoxContainer = null
-var _ach_warn: HeaderTag = null
-var _ach_rows: Array = []
 ## 139：调试台抽屉
 var _drawer: DevDrawer = null
 var _debug_btn: Button = null
@@ -182,74 +138,28 @@ func open(payload: Dictionary) -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		_margin.add_theme_constant_override("margin_" + side, int(MARGIN))
 	add_child(_margin)
+	var whole := _vbox(int(BAR_GAP))
+	_margin.add_child(whole)
+	_bar = CampBar.new()
+	whole.add_child(_bar)
+	_bar.setup(func(): show_tab("expedition"), func(): _nav.toggle(_bar.nav_btn.get_global_rect()), toggle_system_menu)
+	_nav = CampNav.new()
+	_nav.picked.connect(show_tab)
+	_tab_btns["expedition"] = _bar.back_btn
+	_sync_nav()
 	_cols = _hbox(int(COL_GAP))
-	_margin.add_child(_cols)
+	_cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	whole.add_child(_cols)
 	_drag = DragLayer.new()
 	_drag.label_font = font
 
-	# 左列单独滚动，子项展开不把内容页和出征按钮推出屏。
-	_nav = UiTheme.vscroll()
-	_nav.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_nav.custom_minimum_size.x = LEFT_W
-	_cols.add_child(_nav)
-	var left := _vbox(12)
-	left.custom_minimum_size.x = LEFT_W
-	_nav_content = left
-	_nav.add_child(left)
-	# 226 批二：「基地」二字删了（页签已说明在哪）
-	for pair in TABS:
-		var key: String = pair[0]
-		if not SliceProfile.keeps_tab(flow.profile, key):
-			continue     # 313：试玩切片的基地只留出征、仓库
-		if key == "commissions" and not flow.commissions_visible():
-			continue     # 336：教程没走完不列
-		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): toggle_tab(key))
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(LEFT_W * 0.8, 56)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		var icon := UiTheme.art_cached(TAB_ICON_ART + key)     # 作者 2026-10-24 选乙 平墨图标：字左边一枚墨色小图
-		if icon != null:
-			b.icon = icon
-			b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			var lit := UiTheme.art_cached(TAB_ICON_ART + key + "_on")     # 选中 = 深石板：换金色那枚
-			b.toggled.connect(func(on: bool): b.icon = lit if on and lit != null else icon)
-		_tab_btns[key] = b
-		KeyWalk.aside(b)
-		if SUB_TABS.has(key):
-			var line := _hbox(4)
-			left.add_child(line)
-			line.add_child(b)
-			var arrow := UiTheme.make_button("▸", func(): toggle_group(key), UiPalette.Tier.MINOR, 18)
-			arrow.name = "Expand_" + key
-			KeyWalk.aside(arrow)
-			arrow.custom_minimum_size = Vector2(36, 44)
-			line.add_child(arrow)
-			_nav_arrows[key] = arrow
-		else:
-			left.add_child(b)
-		if SUB_TABS.has(key):
-			_build_sub_tabs(left, key)
-	var tab_w := LEFT_W * 0.8     # 英文页签加了图标放不下：几个页签一样宽，取最宽的那个
-	for key in _tab_btns:
-		tab_w = maxf(tab_w, (_tab_btns[key] as Button).get_combined_minimum_size().x)
-	for key in _tab_btns:
-		(_tab_btns[key] as Button).custom_minimum_size.x = tab_w
-	# 作者 10-31：选中页签左上角那枚五角小木牌（164 tab_mark）删了 —— 「很难看而且没有意义」，选中只看按下态
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(spacer)
-	# 226 批二：左下「带回来的背包还有 N 件……」那句删了（[method pending_text] 留给「仓库」页签的悬浮窗）
-	# 264：左下「再来一局」搬进出征页改叫【开始探索】
-	# 作者 2026-11-27：右下「回主菜单」删了，回主菜单走 Esc 的系统菜单（[method toggle_system_menu]）
-
-	# 中列：当前页
+	# 当前页
 	_middle = _vbox(10)
 	_middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_cols.add_child(_middle)
-	_build_strip()
 
-	# 右半边：仓库（先建 —— 家页的带回来背包、科技页的上交区都要和它同一层拖拽）
+	# 右半边：仓库（只在 [constant SHELF_TABS] 露）
 	_right = _vbox(8)
 	_cols.add_child(_right)
 	var right_row := _hbox(int(RACK_GAP))
@@ -276,6 +186,9 @@ func open(payload: Dictionary) -> void:
 		_drawer.arrow.offset_right = -MARGIN
 		_drawer.arrow.offset_top = MARGIN
 		_drawer.arrow.offset_bottom = MARGIN + SHELF_HEAD
+		var arrow_room := Control.new()     # 顶栏右端给箭头留出来
+		arrow_room.custom_minimum_size.x = arrow_w
+		_bar.add_child(arrow_room)
 	_shelf_frame = UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_SHELF)
 	_shelf_frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	shelf_col.add_child(_shelf_frame)
@@ -285,46 +198,36 @@ func open(payload: Dictionary) -> void:
 	_shelf_frame.add_child(_shelf)
 	_shelf.setup(m.warehouse, font, _drag, TechWarehousePages.plan_of(flow.tech_defs))
 	_drag.register_view(_shelf.view)
-	_shelf.view.item_double_clicked.connect(_on_shelf_double_clicked)
-	_shelf.view.actions_for = func(uid: int) -> Array: return _wh.warehouse_actions(uid, _tab == "warehouse") if _wh != null else []     # 230
+	_shelf.view.item_double_clicked.connect(func(_v: ContainerView, uid: int):
+		if page() == "stall" and _stall != null:
+			_stall.put(uid))     # STALL-01
+	_shelf.view.actions_for = func(uid: int) -> Array: return _wh.warehouse_actions(uid, false) if _wh != null else []     # 230
 	m.warehouse.changed.connect(_refresh_shelf_title)
 
-	# 264：出征页（原「家」页）—— 左边军功碑（260 原样，碑顶山墙上沿在设计坐标 y 52），右边上回出征 / 军需两块木牌与【开始探索】
-	var home := _hbox(52)
+	# 导航稿：基地总览 —— 左边营地图，右边准备出征、回营事项
+	var home := _hbox(int(COL_GAP))
 	home.name = "ExpeditionPage"
 	home.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_middle.add_child(home)
 	_pages["expedition"] = home
-	var stele_col := _vbox(0)
-	home.add_child(stele_col)
-	var stele_gap := Control.new()
-	stele_gap.custom_minimum_size.y = 28.0     # 24 + 28 = 52
-	stele_col.add_child(stele_gap)
-	_stele = RecordsStele.new()
-	stele_col.add_child(_stele)
-	_stele.setup(flow)
-	var board_col := _vbox(0)
-	home.add_child(board_col)
-	var board_gap := Control.new()
-	board_gap.custom_minimum_size.y = 36.0     # 木牌顶在 y 60
-	board_col.add_child(board_gap)
+	_map = CampMap.new()
+	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_map.picked.connect(show_tab)
+	home.add_child(_map)
+	var cards := _vbox(16)
+	home.add_child(cards)
 	_expedition = ExpeditionBoard.new()
-	board_col.add_child(_expedition)
+	cards.add_child(_expedition)
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
 	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
-	_new_run_btn = _expedition.start_btn
-	KeyWalk.home(_new_run_btn)
-	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
-	pantheon_link.name = "VisitPantheon"
-	pantheon_link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	pantheon_link.disabled = not flow.pantheon_listed()
-	if pantheon_link.disabled:
-		pantheon_link.tooltip_text = UiText.t("meta.pantheon_not_here")
-	var link_row := _hbox(18)
-	board_col.add_child(link_row)
-	link_row.add_child(pantheon_link)
+	KeyWalk.home(_expedition.start_btn)
+	var link_row := HFlowContainer.new()     # 守夜人的信、两个人在聊的、大集：有才露
+	link_row.name = "CampNews"
+	link_row.add_theme_constant_override("h_separation", 12)
+	cards.add_child(link_row)
 	_letter_key = UiTheme.make_stone_button(UiText.t("letters.key"), show_letter, false, Vector2.ZERO, 18)     # LETTER-01：有没回的信才露
 	_letter_key.name = "LetterKey"
 	_letter_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -341,44 +244,35 @@ func open(payload: Dictionary) -> void:
 	link_row.add_child(_flower)
 	_caller_key = preload("res://ui/widgets/caller_figure.gd").new()     # GATE-01：门口站着的那位，点了才说话
 	_caller_key.pressed.connect(show_caller)
-	var gate := MarginContainer.new()     # 站在大门外的路中间（背景图画着的那道门）
-	UiTheme.margins(gate, GATE_AT.x, GATE_AT.y, 0, 0)
-	gate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	board_col.add_child(gate)
-	_caller_key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	gate.add_child(_caller_key)
-	# 178：「仓库」页 —— 带回来的背包（一键置入 / 整理 / 提示行）；没有带回来的就一行字（整理照旧管右边当前页）
-	var wh_page := _cloth()
-	_pages["warehouse"] = wh_page
-	_wh_page = wh_page
-	var wh_col := _vbox(10)
-	wh_page.add_child(wh_col)
-	# 226 批二：空态「没有带回来的东西」删了
-	_wh = WarehousePanelScript.new()
-	_wh.sell_one = sell
-	_wh.setup(flow, font, _shelf, _drag)
+	_map.add_child(_caller_key)     # 站在营地入口
+	_map.gate = _caller_key
+	_todo = CampTodo.new()
+	_todo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_todo.picked.connect(show_tab)
+	cards.add_child(_todo)
+	_todo.setup(flow)
+	# 导航稿：仓库页 —— 待入库 | 包架 | 库存，都入库了换成两页并排
+	_deck = WarehouseDeck.new()
+	_deck.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_middle.add_child(_deck)
+	_deck.setup(flow, font, _drag, sell, say)
+	_pages["warehouse"] = _deck
+	_wh = _deck.panel
+	_deck.changed.connect(_refresh)
 	_wh.home_asked.connect(open_home_tidy.bind(_wh))     # RETURN-01
-	_wh.changed.connect(_refresh)
-	wh_col.add_child(_wh)
-	_rack_col.add_child(_wh.rack_box())     # 268 补充二：包架独立出来，贴右边仓库棋盘左边
-	_wh_tools = WarehouseTools.new()     # 264 §六：筛选牌那一列；268：下面【快速出售】
-	_wh.add_rack_tools(_wh_tools)
-	_wh_tools.setup(flow, _shelf)
-	_old_pack = OldPackClaim.new()     # P06-2A：包架免费领旅人的旧背包（挂在筛选牌那一组最下面；试验开关关着不露，268 的中列不变）
-	_wh_tools.add_child(_old_pack)
+	_old_pack = OldPackClaim.new()     # P06-2A：包架免费领旅人的旧背包（试验开关关着不露）
+	_deck.add_rack_key(_old_pack)
 	_old_pack.setup(flow)
 	_old_pack.claim_asked.connect(show_old_pack)
 	_satchel_key = UiTheme.make_stone_button("", _remake_satchel, false, OldPackClaim.SIZE, OldPackClaim.FONT)     # PAGES-01：弄丢的挎包在包架下面重做
 	_satchel_key.name = "SatchelRemake"
-	_wh_tools.add_child(_satchel_key)
-	_sell_strip = SellStrip.new()     # 268 补充二：出售条，挂在【快速出售】下面，模式里才露
-	_sell_strip.setup(flow, _shelf, say)
-	_sell_strip.visible = false
-	_wh_tools.set_sell_mode(false, _sell_strip)
-	_wh_tools.sell_mode_toggled.connect(set_sell_mode)
-	_sell_strip.cancelled.connect(func(): set_sell_mode(false))
+	_deck.add_rack_key(_satchel_key)
+	_free_cells = _bar.add_reading(UiText.t("wh.free_all"))
+	_bar.extras.add_child(_deck.tools.ticket_plate)
+	_deck.tools.sell_mode_toggled.connect(set_sell_mode)
+	_deck.strip.cancelled.connect(func(): set_sell_mode(false))
 	_shelf.refused.connect(_on_pick_refused)
-	m.changed.connect(_fit_wh_cloth)
+	_deck.right.refused.connect(_on_pick_refused)
 
 	if _drawer != null:
 		_build_dev_drawer(m)
@@ -399,7 +293,6 @@ func open(payload: Dictionary) -> void:
 		_commissions.road_requested.connect(func(kind: StringName): RoadSheet.open(self, flow, kind))     # DAILY-01
 		_commissions.sub_changed.connect(func(_k: String):
 			close_guide()
-			_sync_comm_sub()
 			_commission_guide.call_deferred())
 		cm_page.add_child(_commissions)
 		_pages["commissions"] = cm_page
@@ -410,7 +303,11 @@ func open(payload: Dictionary) -> void:
 	_locked.name = "LockedFacility"
 	_pages["locked"] = _locked
 	# 342 B1：科技页 —— 页签头一回打开才建（[method _ensure_tech]）
-	_tech_cloth = _cloth()
+	_tech_cloth = PanelContainer.new()     # 科技稿：左右两块各有自己的框，外面不再套
+	_tech_cloth.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_tech_cloth.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tech_cloth.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_middle.add_child(_tech_cloth)
 	_tech_cloth.name = "TechPage"
 	_pages["tech"] = _tech_cloth
 	_pages["shelf"] = _build_shelf(_middle)     # 261 补充二：石砌壁龛直接立在墙上（透明处是墙），不垫粗布
@@ -426,11 +323,12 @@ func open(payload: Dictionary) -> void:
 	if _drawer != null:
 		_drawer.wrap_contents()
 		add_child(_drawer)
-		_drawer.toggled.connect(func(_on: bool): _sync_primary_action())
 		_drawer.dock(MARGIN + SHELF_HEAD + 8.0, MARGIN)
 		add_child(_drawer.arrow)
-	add_child(_drag)     # 164：整屏一层拖拽，盖在三列上（残影画在最上面）
+	add_child(_drag)     # 164：整屏一层拖拽，盖在页面上（残影画在最上面）
 	_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_nav)     # 下拉盖在页面上
+	_nav.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_shelf_windows()     # 261：书架的窗盖在最上面，先藏着（342 B1：科技搬出去了，剩四扇）
 	resized.connect(layout)
 	show_tab(String(payload.get("tab", initial_tab(payload))))
@@ -440,15 +338,11 @@ func open(payload: Dictionary) -> void:
 		_nursery.shown_plot = int(payload["nursery_plot"])
 		_nursery.group = StringName(payload.get("nursery_group", "herb"))
 		_nursery.refresh()
-		_nursery._body.get_parent().get_parent().set_deferred("scroll_vertical", int(payload.get("nursery_scroll", 0)))
+		_nursery.list_scroll().set_deferred("scroll_vertical", int(payload.get("nursery_scroll", 0)))
 	if _commissions != null and payload.has("commission_sub"):
 		_commissions.show_sub(String(payload["commission_sub"]))
-	_nav.set_deferred("scroll_vertical", int(payload.get("navigation_scroll", 0)))
 	if payload.has("warehouse_page"):
-		_shelf.show_page(int(payload["warehouse_page"]))
-	if payload.has("expanded_group"):
-		_expanded_group = String(payload["expanded_group"])
-		_sync_group_arrows()
+		_deck.right.show_page(int(payload["warehouse_page"]))
 	if bool(payload.get("system_menu", false)):
 		toggle_system_menu()
 		var settings_button := _sys_menu.find_child("SystemSettings", true, false) as Control
@@ -484,26 +378,21 @@ func _light_news() -> void:
 			tw.tween_property(key, "self_modulate", Color.WHITE, NEWS_BEAT)
 
 
-## 门口的来客亮他自己；子页收着的亮它上面那颗
+## 门口的来客亮他自己；总览上亮营地图那一处，别的页上亮【快捷导航】
 func _news_key(row: Dictionary) -> Control:
-	var where: String = row["camp"]
-	if row["id"] == "callers" and _caller_key != null and _expedition != null and _expedition.is_visible_in_tree():
+	var on_map: bool = _map != null and _map.is_visible_in_tree()
+	if row["id"] == "callers" and _caller_key != null and on_map:
 		return _caller_key
-	for group: String in ["logistics", "commissions"]:
-		var subs := sub_tab_buttons(group)
-		if subs.has(where):
-			if _expanded_group != group:
-				return _tab_btns.get(group)
-			if group == "logistics" and CampPages.place_of(where) != CampPages.place_of(_sub):
-				return _place_btns.get(CampPages.place_of(where))     # CAMP-TIDY-01：那一页的图标这会儿没露着
-			return subs[where]
-	return _tab_btns.get(where)
+	var where := String(row["camp"])
+	if where.begins_with("commission"):
+		where = "commissions"
+	return _map.keys().get(where, _bar.nav_btn) if on_map else _bar.nav_btn
 #endregion
 
 
 #region 三列与仓库的大小（164）
 ## 中列一页的底：一块粗布，占满中列
-func _build_nursery_page() -> void:     # 342 B3：苗圃页（右边照常露仓库，收获进仓库）
+func _build_nursery_page() -> void:     # 342 B3：苗圃页（左田右表，不露仓库；收获进仓库）
 	var ns_page := _cloth()     # 作者 2026-11-21 选 B 花槽：不垫粗布
 	ns_page.theme_type_variation = UiTheme.PANEL_BARE     # 作者 2026-11-27：农田背景铺满整屏（SCENES["nursery"]），不再只铺中列
 	_nursery = NurseryPanelScript.new()
@@ -518,16 +407,9 @@ func _build_nursery_page() -> void:     # 342 B3：苗圃页（右边照常露�
 	_pages["nursery"] = ns_page
 
 
-func _build_alchemy_page() -> void:     # 354：炼金页 —— 右边仓库进勾选模式
-	var al_page := _cloth()     # 作者 2026-11-21 选 C 炼成阵：不垫粗布，墙透出来
+func _build_alchemy_page() -> void:     # 354：炼金页 —— 仓库挪到左边进勾选模式，右边清单
+	var al_page := _cloth()
 	al_page.theme_type_variation = UiTheme.PANEL_BARE
-	var floor_ := TextureRect.new()     # UI设计 2026-11-21：石板地面铺满中列，按比例裁边（同苗圃）
-	floor_.name = "AlchemyFloor"
-	floor_.texture = UiTheme.art("alchemy/bg_floor")
-	floor_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	floor_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	floor_.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	al_page.add_child(floor_)
 	_alchemy = AlchemyPanelScript.new()
 	_alchemy.setup(flow, _shelf)
 	_alchemy.changed.connect(_refresh)
@@ -536,7 +418,10 @@ func _build_alchemy_page() -> void:     # 354：炼金页 —— 右边仓库进
 			warn(text)
 		else:
 			say(text))
+	_alchemy.confirm_asked.connect(func(batch: Array[Dictionary], go: Callable): show_precious(batch, go, "alchemy"))
 	al_page.add_child(_alchemy)
+	_shelf_title.get_parent().add_child(_alchemy.tools)
+	_alchemy.tools.visible = false
 	_pages["alchemy"] = al_page
 
 
@@ -724,19 +609,41 @@ func _tell_stall() -> void:
 	flow.stall_sold = Vector2i.ZERO
 
 
-## 测试 v7.55：后勤里苗圃 / 炼金 / 食堂的小键和页 —— 建屏时没开、营地里刚开的，这里补上（键按 [constant SUB_TABS] 的顺序插）
+## 测试 v7.55：苗圃 / 炼金 / 食堂 / 万神院的键和页 —— 建屏时没开、营地里刚开的，这里补上
 const LATE_PAGES := ["nursery", "alchemy", "canteen", "pantheon", "vault", "gallery", "bench", "puzzles", "fair", "stall"]
 
 
+## 快捷导航、营地图按现在列得出来的补齐
+func _sync_nav() -> void:
+	_nav.sync(_listed)
+	for key in _nav.buttons():
+		(_sub_btns if CampNav.is_facility(key) else _tab_btns)[key] = _nav.buttons()[key]
+	if _map != null:
+		_map.sync(_listed, _opened)
+
+
+## 这一页现在列不列（切片档只留它那几页；教程没走完没有委托；阵营还没到营地的设施不列）
+func _listed(key: String) -> bool:
+	if CampNav.is_facility(key):
+		return SliceProfile.keeps_tab(flow.profile, "logistics") and _sub_listed(key)
+	return SliceProfile.keeps_tab(flow.profile, key) and (key != "commissions" or flow.commissions_visible())
+
+
+func _opened(key: String) -> bool:
+	return not Commissions.opens_known(StringName(key)) or flow.facility_open(StringName(key))
+
+
+## 去 [param key] 那页的两颗键：快捷导航里的、营地图上的（红点、熟了、可完成都挂这两处）
+func _entries(key: String) -> Array[Button]:
+	var out: Array[Button] = []
+	for from in [_nav.buttons(), _map.keys() if _map != null else {}]:
+		if (from as Dictionary).has(key):
+			out.append(from[key])
+	return out
+
+
 func _sync_sub_pages() -> void:
-	if _strip != null:
-		for key in CampPages.pages():
-			if not _sub_btns.has(key) and _sub_listed(key):
-				_add_page_btn(key)
-		for place: String in _place_btns:
-			(_place_btns[place] as Button).visible = not pages_in(place).is_empty()
-		if not _sub_btns.has(_sub):
-			_sub = CampPages.FIRST
+	_sync_nav()
 	for key in LATE_PAGES:
 		if _sub_btns.has(key) and not _pages.has(key):
 			match key:
@@ -772,43 +679,45 @@ func _cloth() -> PanelContainer:
 
 
 
-## 264 §六：仓库页没有带回来的棋盘时，粗布缩成一根窄布（包架 + 筛选牌 + 账牌那一列），有了再铺满中列
-const WH_NARROW := 260.0
-var _wh_wide := false
-
-
-func _fit_wh_cloth() -> void:
-	if _wh_page == null or _wh == null:
-		return
-	var wide: bool = _wh.has_board()
-	if wide != _wh_wide:
-		_wh_wide = wide
-		layout.call_deferred()     # 带回来的背包来了 / 清了：中列要的宽变了
-	_wh_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL if wide else Control.SIZE_SHRINK_BEGIN
-	_wh_page.custom_minimum_size.x = 0.0 if wide else WH_NARROW
-
-
 func warehouse_tools() -> WarehouseTools:
-	return _wh_tools
+	return _deck.tools
+
+
+func warehouse_deck() -> WarehouseDeck:
+	return _deck
+
+
+func camp_bar() -> CampBar:
+	return _bar
+
+
+func camp_nav() -> CampNav:
+	return _nav
+
+
+func camp_map() -> CampMap:
+	return _map
+
+
+func camp_todo() -> CampTodo:
+	return _todo
 
 
 #region 268 快速出售模式
 ## 开 / 关：【快速出售】按下态、出售条露出、右边仓库进勾选模式；关了勾选全清。
 ## 268 补充二：只改右边仓库的勾选状态 —— 筛选牌照常用、就是出售的筛选；包架、带回来的背包板都不收
 func set_sell_mode(on: bool) -> void:
-	if _sell_strip == null or on == sell_mode():
-		_wh_tools.set_sell_mode(sell_mode(), _sell_strip)
-		return
-	_shelf.set_select_mode(on)
-	_wh_tools.set_sell_mode(on, _sell_strip)
+	if on != sell_mode():
+		_deck.right.set_select_mode(on)
+	_deck.tools.set_sell_mode(on, _deck.strip)
 
 
 func sell_mode() -> bool:
-	return _shelf != null and _shelf.select_mode and not _shelf.select_rule.is_valid()
+	return _deck != null and _deck.right.select_mode
 
 
 func sell_strip() -> SellStrip:
-	return _sell_strip
+	return _deck.strip
 
 
 ## 点了一件勾不上的：告示说为什么
@@ -828,13 +737,8 @@ func expedition_board() -> ExpeditionBoard:
 var _old_pack: OldPackClaim = null
 var _old_pack_page: Control = null
 ## PAGES-01：图鉴里的日志页、重做挎包的键、营地送东西的「获得」弹窗
-var _log_page: Control = null
-var _relics_page: Control = null     # RELIC-01
-var _songs_page: VBoxContainer = null     # GATE-01
 var _satchel_key: Button = null
 var _camp_gift_popup: Control = null
-var _letters_page: Control = null
-var _yard_page: Control = null
 var _letter_key: Button = null
 var _fair_key: Button = null
 var _flower: Control = null
@@ -918,17 +822,11 @@ func skip_tutorial_open() -> bool:
 func confirm_skip_tutorial() -> void:
 	close_skip_tutorial()
 	if flow.skip_remaining_tutorials():     # 内含存局外、回基地
-		_rebuild_home()     # 游戏测试 v6.38：已经在基地屏时 show_meta 不重摆 —— 碑上的钱、出征页木牌这里换新
+		_rebuild_home()     # 游戏测试 v6.38：已经在基地屏时 show_meta 不重摆 —— 准备出征那张卡这里换新
 
 
-## 出征页的碑和木牌按现在的局外重摆（放在原位）
+## 「准备出征」那张卡按现在的局外重摆（放在原位）
 func _rebuild_home() -> void:
-	var stele := RecordsStele.new()
-	_stele.get_parent().add_child(stele)
-	_stele.get_parent().move_child(stele, _stele.get_index())
-	_stele.queue_free()
-	_stele = stele
-	_stele.setup(flow)
 	var board := ExpeditionBoard.new()
 	_expedition.get_parent().add_child(board)
 	_expedition.get_parent().move_child(board, _expedition.get_index())
@@ -938,8 +836,7 @@ func _rebuild_home() -> void:
 	_expedition.supply_requested.connect(open_carry_supply)
 	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)
-	_new_run_btn = _expedition.start_btn
-	KeyWalk.home(_new_run_btn)
+	KeyWalk.home(_expedition.start_btn)
 
 
 func close_skip_tutorial() -> void:
@@ -1385,88 +1282,6 @@ func close_hand_in() -> void:
 	_hand_sel = []
 
 
-#region 作者 2026-11-27（待确认 77「要」）：铁匠铺打造自己挑料 —— 和交货窗同一套
-## 选料窗开着的是哪张配方、每一行挑了哪几件（键同 [method Smithy.line_keys] → uid 数组）
-var _forge_id: StringName = &""
-var _forge_sel: Dictionary = {}
-
-
-## 点【打造】：石刻窗，每一样料一行 —— 深石签上这一格的样子 + 「已选 x / 要几」，下面一块格子区摆仓库里能顶的（价值低的在前），
-## 别的行挑走的压灰；用尘补齐的行不列。深石板写产物名。【打造】（每行挑够才亮）、【填满】（每行按价值最低补满）、【取消】
-func show_forge_pick(id: StringName) -> Control:
-	if _arrival != null and _forge_id != id:
-		return _arrival
-	var r := SmithRecipeDef.find(flow.smith_recipes, id)
-	if r == null or _smithy == null:
-		return null
-	if _arrival != null:
-		_arrival.queue_free()
-		_arrival = null
-	if _forge_id != id:
-		_forge_sel = {}
-	_forge_id = id
-	var dust: Dictionary = _smithy.dust_choice()
-	var used := {}
-	for key in _forge_sel:
-		for u in _forge_sel[key]:
-			used[int(u)] = String(key)
-	var col := UiTheme.vbox(8)
-	col.name = "ForgeLines"
-	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var lines: Array[String] = []
-	for k in Smithy.line_keys(r):
-		if Smithy.line_need(r, k, dust) > 0:
-			lines.append(k)
-	var slots := r.slots()
-	for key in lines:
-		var need := Smithy.line_need(r, key, dust)
-		var sel: Array = _forge_sel.get(key, [])
-		var head := PanelContainer.new()
-		head.name = "Line_" + key.replace(":", "_")
-		UiTheme.stone(head, UiTheme.ART_STONE_SLATE, 6)
-		head.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		var hrow := UiTheme.hbox(8)
-		head.add_child(hrow)
-		var sample: ItemDef = SmithRecipeDef.slot_sample(slots[int(key.substr(5))], flow.items) if key.begins_with("slot:") else flow.items.get_def(StringName(key))
-		var icon := TextureRect.new()
-		icon.texture = ItemPainter.art_of(sample) if sample != null else null
-		icon.custom_minimum_size = Vector2(32, 32)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hrow.add_child(icon)
-		var lab := UiTheme.make_label(UiText.t("hand_in.picked") % [sel.size(), need], 16, UiTheme.STONE_GOLD)
-		UiTheme.fixed_color(lab, UiTheme.STONE_GOLD)
-		hrow.add_child(lab)
-		col.add_child(head)
-		var dim := {}
-		for u in used:
-			if String(used[u]) != key:
-				dim[u] = true
-		var line_key := key
-		var tray := _pick_tray(Smithy.line_choices(flow.meta, r, key), sel, dim, 1 if lines.size() > 1 else HAND_ROWS,
-			func(uid: int): toggle_forge_pick(line_key, uid))
-		tray.name = "Tray_" + key.replace(":", "_")
-		col.add_child(tray)
-	var out := flow.items.get_def(r.output)
-	var name_ := r.shown_name(out)
-	var keys: Array = [[UiText.t("smithy.forge"), confirm_forge_pick, true], [UiText.t("hand_in.fill"), fill_forge_pick, false],
-		[UiText.t("hand_in.cancel"), close_forge_pick, false]]
-	_stone_notice(&"", col, name_, keys)
-	_arrival.name = "ForgePickNotice"
-	(_arrival.find_child("Key_0", true, false) as Button).disabled = not Smithy.picks_ok(flow.meta, r, _forge_sel, dust)
-	(_arrival.find_child("Key_1", true, false) as Button).disabled = not _fill_adds(r, dust)
-	return _arrival
-
-
-## 【填满】还补不补得上一件
-func _fill_adds(r: SmithRecipeDef, dust: Dictionary) -> bool:
-	var filled := Smithy.fill_picks(flow.meta, r, _forge_sel, dust)
-	for key in filled:
-		if (filled[key] as Array).size() > (_forge_sel.get(key, []) as Array).size():
-			return true
-	return false
-
-
 ## TECH-TREE-03【并排】：两件成品的占格、工钱和用料放在一起，下面一句仓库的料够不够两件都打
 func show_compare(a: StringName, b: StringName) -> Control:
 	var ra := SmithRecipeDef.find(flow.smith_recipes, a)
@@ -1485,93 +1300,35 @@ func _close_compare() -> void:
 		_arrival = null
 
 
-## 点一格：这一行没挑的挑上（满了、别的行挑走了的不加），挑了的取消
-func toggle_forge_pick(key: String, uid: int) -> void:
-	var r := SmithRecipeDef.find(flow.smith_recipes, _forge_id)
-	if r == null:
-		return
-	var sel: Array = _forge_sel.get(key, [])
-	if sel.has(uid):
-		sel.erase(uid)
-	else:
-		for k in _forge_sel:
-			if (_forge_sel[k] as Array).has(uid):
-				return
-		if sel.size() >= Smithy.line_need(r, key, _smithy.dust_choice()):
-			return
-		sel.append(uid)
-	_forge_sel[key] = sel
-	show_forge_pick(_forge_id)
-
-
-## 【填满】：挑了的留着，每一行按价值最低补满
-func fill_forge_pick() -> void:
-	var r := SmithRecipeDef.find(flow.smith_recipes, _forge_id)
-	if r == null:
-		return
-	_forge_sel = Smithy.fill_picks(flow.meta, r, _forge_sel, _smithy.dust_choice())
-	show_forge_pick(_forge_id)
-
-
-## 【打造】：照挑的打（先关窗）。返回 [method GameFlow.forge] 的原因（空 = 打了）
-func confirm_forge_pick() -> String:
-	var id := _forge_id
-	var sel := _forge_sel.duplicate(true)
-	close_forge_pick()
-	if id == &"" or _smithy == null:
-		return UiText.t("smithy.no_recipe")
-	return _smithy.forge(id, sel)
-
-
-func close_forge_pick() -> void:
-	if _arrival != null:
-		_arrival.queue_free()
-		_arrival = null
-	_forge_id = &""
-	_forge_sel = {}
-#endregion
-
-
-## 389 定稿：「委托」导航键右上的红点 —— 各方可领赠礼的合计（[RedDot]）
+## 389 定稿：「委托」两处入口右上的红点 —— 各方可领赠礼的合计（[RedDot]）
 func _sync_gift_dot() -> void:
-	if _tab_btns.has("commissions"):
-		RedDot.attach(_tab_btns["commissions"] as Button, Commissions.gifts_due_total(flow.meta))
-	if _comm_sub_btns.has("commission_reputation"):     # 左列「阵营」小键同一个数
-		RedDot.attach(_comm_sub_btns["commission_reputation"] as Button, Commissions.gifts_due_total(flow.meta))
+	for b in _entries("commissions"):
+		RedDot.attach(b, Commissions.gifts_due_total(flow.meta))
 	_sync_done_mark()
 
 
-## 作者 2026-12-05：有委托能点【完成】—— 跟苗圃一样，「委托」导航键（26）和装着它的那个子键（剧情 / 告示栏，20）挂「可完成」小图
+## 作者 2026-12-05：有委托能点【完成】—— 跟苗圃一样，「委托」入口挂「可完成」小图
 func _sync_done_mark() -> void:
-	var story := Commissions.finishable_count(flow.meta.commissions, 1)
-	var regular := Commissions.finishable_count(flow.meta.commissions, 0)
-	var tip := UiText.t("commission.done_mark")
-	if _tab_btns.has("commissions"):
-		ReadyMark.attach(_tab_btns["commissions"] as Button, story + regular > 0, 26.0, ReadyMark.DONE_ART, tip)
-	for pair in [["commission_story", story], ["commission_regular", regular]]:
-		if _comm_sub_btns.has(pair[0]):
-			ReadyMark.attach(_comm_sub_btns[pair[0]] as Button, int(pair[1]) > 0, 20.0, ReadyMark.DONE_ART, tip)
+	for b in _entries("commissions"):
+		ReadyMark.attach(b, Commissions.finishable_count(flow.meta.commissions) > 0, 24.0, ReadyMark.DONE_ART, UiText.t("commission.done_mark"))
 
 
-## CAMP-TIDY-01：后勤的红点只为三种事挂 —— 能领的（神殿、收藏家）、做好了等着拿的（熟了的地、付过费还没挑的词条）、头一次开放。
-## 看过就没，再多出来才又挂；三处和「后勤」写里面各页的合计
+## CAMP-TIDY-01：设施的红点只为三种事挂 —— 能领的（神殿、收藏家）、做好了等着拿的（熟了的地、付过费还没挑的词条）、头一次开放。
+## 看过就没，再多出来才又挂；【快捷导航】写合计
 func _sync_page_dots() -> void:
 	var meta := flow.meta
 	CampPages.begin(meta, _sub_btns.keys().filter(_page_open))
-	var sums := {}
+	var sum := 0
 	for key: String in _sub_btns:
 		var due := _due_of(key)
 		var opened := _page_open(key)
 		if key == page() and is_visible_in_tree():
 			CampPages.look(meta, key, due, opened)
 		var n := CampPages.dot(meta, key, due, opened)
-		RedDot.attach(_sub_btns[key] as Button, n)
-		var place := CampPages.place_of(key)
-		sums[place] = int(sums.get(place, 0)) + n
-	for place: String in _place_btns:
-		RedDot.attach(_place_btns[place] as Button, int(sums.get(place, 0)))
-	if _tab_btns.has("logistics"):
-		RedDot.attach(_tab_btns["logistics"] as Button, sums.values().reduce(func(a: int, n: int) -> int: return a + n, 0))
+		for btn in _entries(key):
+			RedDot.attach(btn, n)
+		sum += n
+	RedDot.attach(_bar.nav_btn, sum)
 
 
 ## 这一页开放了没有（列着、又不是「还没开放」的说明板）
@@ -1677,7 +1434,7 @@ func tour_steps() -> Array:
 		if target == "warehouse_page":
 			return flow.meta.has_pending_board()
 		if target.begins_with("tab_"):
-			return _tab_btns.has(target.trim_prefix("tab_"))
+			return target == "tab_expedition" or _listed(target.trim_prefix("tab_"))
 		return true)
 
 
@@ -1705,80 +1462,53 @@ func tour() -> CoachOverlay:
 func tour_rect(id: StringName) -> Rect2:
 	var c: Control = null
 	match String(id):
-		"warehouse_page":     # FIRST-HOUR-01：只框到【一键置入】那一排，底下的空白留给纸条，不然纸条压住带回来的东西
-			if _wh_page == null or _wh == null or not _wh_page.is_visible_in_tree():
+		"warehouse_page":     # FIRST-HOUR-01：只框到【一键置入】那一排，底下的空白留给纸条
+			if not _wh.is_visible_in_tree():
 				return Rect2()
-			var r: Rect2 = _wh_page.get_global_rect()
-			var keys: Rect2 = _wh.store_key().get_global_rect()
-			return Rect2(r.position, Vector2(r.size.x, keys.end.y + 8.0 - r.position.y)) if _wh.store_key().is_visible_in_tree() else r
-		_:
-			if String(id).begins_with("tab_"):
-				c = _tab_btns.get(String(id).trim_prefix("tab_"))
+			var r: Rect2 = _wh.get_global_rect()
+			var store: Rect2 = _wh.store_key().get_global_rect()
+			return Rect2(r.position, Vector2(r.size.x, store.end.y + 8.0 - r.position.y)) if _wh.store_key().is_visible_in_tree() else r
+		"tab_expedition": c = _bar.back_btn if _bar.back_btn.visible else _expedition.start_btn
+		_:     # 总览上指营地图那一处，别的页上指【快捷导航】
+			c = _map.keys().get(String(id).trim_prefix("tab_")) if _map.is_visible_in_tree() else _bar.nav_btn
 	return c.get_global_rect() if c != null and is_instance_valid(c) and c.is_visible_in_tree() else Rect2()
 #endregion
 
 
-## 按屏幕大小排：右半边占屏宽一半，仓库格子按右半边的宽高取小（40 ～ 80）；带回来的背包与右边同一个格子大小（中列放不下再缩）
+## 按屏幕大小排：仓库页自己分左右（[method WarehouseDeck.fit]）；炼金、寄卖摊右半边占屏宽一半，格子按宽高取小（40 ～ 80）
 func layout() -> void:
 	if _right == null:
 		return
 	var screen_ := size if size.x > 0.0 and size.y > 0.0 else (get_viewport_rect().size if is_inside_tree() else Vector2(1920, 1080))
-	# 229：科技页也收起右半边，中列的页都按中列宽自己排（图鉴按宽算列数），右半边只按半屏算
-	var half := maxf(0.0, minf(screen_.x * 0.5 - MARGIN, screen_.x - 2.0 * MARGIN - navigation_width() - 2.0 * COL_GAP))
-	# 268 补充二：右半边另加包架那一截（格子不缩）；中列放不下窄布（有带回来的背包时：筛选牌那一列 + 最小格的背包）才从仓库那半边让
-	_nav.custom_minimum_size.x = navigation_width()
-	var rack := rack_room()
-	half = minf(half, screen_.x - 2.0 * MARGIN - navigation_width() - 2.0 * COL_GAP - middle_need() - rack)
-	var frame := _frame_margins()
-	var c := _shelf.fit(half - frame.x, screen_.y - 2.0 * MARGIN - SHELF_HEAD - 8.0 - frame.y)     # 收起时也按半屏算，切回来格子不变
-	if _rack_top != null:
-		_rack_top.custom_minimum_size.y = maxf(0.0, SHELF_HEAD + 8.0 - _wh.rack_box().get_child(0).get_combined_minimum_size().y) if _wh != null else 0.0
-	half += rack
-	if not _right.visible:
-		half = 0.0     # 178：图鉴 / 成就页（229：科技页）收起右半边，中列吃满
+	var room := screen_ - Vector2(2.0 * MARGIN, 2.0 * MARGIN + CampBar.HEIGHT + BAR_GAP)
+	if _tab == "warehouse":
+		_deck.fit(room)
+	var half := 0.0
+	if _right.visible:
+		var need: float = {"stall": 470.0, "alchemy": AlchemyPanelScript.WIDTH}.get(page(), 260.0)
+		half = room.x - COL_GAP - need - rack_room()
+		if page() != "alchemy":     # 炼金页仓库是主角，占满清单剩下的宽
+			half = minf(screen_.x * 0.5 - MARGIN, half)
+		var frame := _frame_margins()
+		_shelf.fit(half - frame.x, room.y - SHELF_HEAD - 8.0 - frame.y)
+		_deck.rack_height = _shelf_frame.get_combined_minimum_size().y
+		_deck.fit_rack()
+		_rack_top.custom_minimum_size.y = maxf(0.0, SHELF_HEAD + 8.0 - _wh.rack_box().get_child(0).get_combined_minimum_size().y)
+		half += rack_room()
+		if page() == "alchemy":
+			half = 0.0     # 仓库多宽就多宽，剩下的都给清单
 	_right.custom_minimum_size.x = half
-	_margin.add_theme_constant_override("margin_right", int(MARGIN + right_gutter()))
-	var mid_w := middle_width(screen_)
-	if _nursery != null and _tab == "logistics" and _sub == "nursery":
-		_nursery.fit_width(mid_w)
-	if _wh != null and flow.meta.board != null:
-		_wh.set_board_cell(minf(c, maxf(BOARD_CELL_MIN, floorf((mid_w - 50.0 - _wh.rack_room() - 2.0 * _wh.BOARD_FRAME_PAD) / float(maxi(CharacterDef.BOARD_MAX_W, flow.meta.board.size.x))))))
-
-
-## 268 补充二：仓库页中列至少要多宽 —— 窄布；有带回来的背包时 = 筛选牌那一列 + 背包按最小格（不然右边仓库被挤出屏）
-func middle_need() -> float:
-	if _tab == "logistics" and _sub == "nursery":
-		return 350.0     # 4格农田 + 框/内边距；按钮和纸条在窄列纵排
-	if _tab == "logistics" and _sub == "stall":
-		return 470.0     # 5 格桌子 / 一行客人 + 内边距
-	if _wh == null or flow.meta.board == null:
-		return maxf(WH_NARROW, _wh_page.get_combined_minimum_size().x) if _tab == "warehouse" and _wh_page != null else WH_NARROW
-	return 50.0 + _wh.rack_room() + 2.0 * _wh.BOARD_FRAME_PAD + BOARD_CELL_MIN * float(maxi(CharacterDef.BOARD_MAX_W, flow.meta.board.size.x))
 
 
 ## 268 补充二：包架窄架连同它和仓库之间的空隙占多宽
 func rack_room() -> float:
-	return (_rack_col.get_combined_minimum_size().x + RACK_GAP) if _rack_col != null else 0.0
+	return (_rack_col.get_combined_minimum_size().x + RACK_GAP) if _rack_col != null and _rack_col.visible else 0.0
 
 
-## 178：右半边收起时，右边空出调试台箭头那一条（箭头钉在屏幕右上，别压在中列上）
-func right_gutter() -> float:
-	if _right.visible or _drawer == null:
-		return 0.0
-	return _drawer.arrow.get_combined_minimum_size().x + 8.0
-
-
-## 178：中列的宽（右半边收起时 = 全宽减左列、减箭头那一条）
-func navigation_width() -> float:
-	if _nav_content == null:
-		return LEFT_W
-	return maxf(LEFT_W, _nav_content.get_combined_minimum_size().x + 16.0)
-
-
+## 当前页的宽（右半边收起时 = 全宽）
 func middle_width(p_screen: Vector2) -> float:
-	if not _right.visible:
-		return p_screen.x - 2.0 * MARGIN - navigation_width() - COL_GAP - right_gutter()
-	return p_screen.x - 2.0 * MARGIN - navigation_width() - _right.custom_minimum_size.x - 2.0 * COL_GAP
+	var w := p_screen.x - 2.0 * MARGIN
+	return w - _right.custom_minimum_size.x - COL_GAP if _right.visible else w
 
 
 ## 178（待定 2 选 A）：进基地落哪一页 —— 从结算屏回来、带回来的背包还没清空 → 「仓库」页；否则家。
@@ -1860,9 +1590,9 @@ func _frame_margins() -> Vector2:
 	return Vector2(box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT), box.get_margin(SIDE_TOP) + box.get_margin(SIDE_BOTTOM))
 
 
-## 右半边的仓库（测试看）
+## 现在这页上的仓库（仓库页 = 右边那块主的；测试看）
 func shelf() -> WarehousePages:
-	return _shelf
+	return _deck.right if _tab == "warehouse" else _shelf
 
 
 func drag_layer() -> DragLayer:
@@ -1874,12 +1604,6 @@ func _refresh_shelf_title() -> void:
 		_shelf_title.tooltip_text = UiText.t("meta.shelf_title") % [UiText.count(flow.meta.warehouse.item_count(), "unit.item"), UiText.count(flow.meta.warehouse.page_count(), "unit.page")]
 
 
-## 双击右边仓库的一件：仓库页 → 置入带回来的背包（178：原来在家页）；别的页不做事（268：出售页删了，卖走悬浮窗或工具列一键出售）
-func _on_shelf_double_clicked(view: ContainerView, uid: int) -> void:
-	if page() == "warehouse":
-		_wh.quick_move(view, uid)
-	elif page() == "stall" and _stall != null:
-		_stall.put(uid)     # STALL-01
 #endregion
 
 
@@ -2011,8 +1735,55 @@ func _build_tech(root: Control) -> Control:
 	_tech.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tech.setup(flow, font)
 	_tech.changed.connect(_refresh)
+	_tech.confirm_asked.connect(show_precious)
 	root.add_child(_tech)
 	return _tech
+
+
+## 科技稿：要交的材料里有史诗以上的，先问一声 —— 只列会交掉的几样（图标、名字、× 几、库存变成几），默认停在【取消】
+## [param where]：哪一页问的（字表 `<页>.precious`、`<页>.precious_yes`）
+func show_precious(batch: Array[Dictionary], go: Callable, where: String = "tech") -> Control:
+	if _arrival != null:
+		return _arrival
+	var card := StoneKit.slate(20)
+	card.name = "Precious"
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var col := UiTheme.vbox(8)
+	card.add_child(col)
+	var total := 0
+	for b in batch:
+		var def := b["def"] as ItemDef
+		total += int(b["n"])
+		var row := UiTheme.hbox(12)
+		row.custom_minimum_size = Vector2(480, 44)
+		var icon := ForgeDrawer.MatIcon.new()
+		icon.def = def
+		icon.custom_minimum_size = Vector2(40, 40)
+		row.add_child(icon)
+		var ink := UiPalette.rarity_color(def.rarity)
+		var name_ := UiTheme.fixed_color(UiTheme.make_label(Names.of(def), 19, ink), ink)
+		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_)
+		for text: String in ["×%d" % int(b["n"]), "%d → %d" % [int(b["own"]), int(b["own"]) - int(b["n"])]]:
+			var l := UiTheme.fixed_color(UiTheme.make_label(text, 19, StoneKit.TEXT), StoneKit.TEXT)
+			l.custom_minimum_size.x = 90.0
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			row.add_child(l)
+		col.add_child(row)
+	_stone_notice(&"", card, UiText.t(where + ".precious"), [[UiText.t("hand_in.cancel"), close_precious, false],
+		[UiText.t(where + ".precious_yes") % (total if where == "tech" else _shelf.selected.size()), func():
+			close_precious()
+			go.call(), true]])
+	_arrival.name = "PreciousNotice"
+	KeyWalk.home(_arrival.find_child("Key_0", true, false) as Button)
+	KeyWalk.risky(_arrival.find_child("Key_1", true, false) as Button)
+	return _arrival
+
+
+func close_precious() -> void:
+	if _arrival != null and _arrival.name == &"PreciousNotice":
+		_arrival.queue_free()
+		_arrival = null
 
 
 func _ensure_tech() -> void:
@@ -2103,7 +1874,6 @@ func _build_smithy(root: Control) -> Control:
 	_smithy.setup(flow, font)
 	_smithy.changed.connect(_refresh)
 	_smithy.compare_requested.connect(func(a: StringName, b: StringName) -> void: show_compare(a, b))     # TECH-TREE-03
-	_smithy.pick_requested.connect(func(id: StringName): show_forge_pick(id))     # 作者 2026-11-27：打造自己挑料
 	root.add_child(_smithy)
 	return _smithy
 
@@ -2145,15 +1915,11 @@ func alchemy_mode() -> bool:
 	return _shelf != null and _shelf.select_mode and _shelf.select_rule.is_valid()
 
 
-## 342 B3：苗圃里有熟的 —— 图标排上苗圃那颗换成「可收获」小图（作者 2026-11-21 选 2 芽加金星），悬停多一行「可收获」；不弹窗。
-## 左列只挂红点（CAMP-TIDY-01）
+## 342 B3：苗圃里有熟的 —— 苗圃两处入口的字后面挂一个「可收获」小图（作者 2026-11-21 选 2 芽加金星），
+## 悬停写「可收获」；不弹窗
 func _sync_ripe_mark() -> void:
-	if _sub_btns.has("nursery"):
-		var b := _sub_btns["nursery"] as Button
-		var ripe := flow.nursery_ripe()
-		(b.get_node("Glyph") as Control).visible = not ripe
-		b.icon = UiTheme.art_cached("nursery/ripe_mark") if ripe else null
-		b.tooltip_text = UiText.t(PAGE_TEXT["nursery"]) + ("\n" + UiText.t("nursery.ripe") if ripe else "")
+	for b in _entries("nursery"):
+		ReadyMark.attach(b, flow.nursery_ripe(), 24.0, "nursery/ripe_mark", UiText.t("nursery.ripe"), "RipeMark")
 	if _nursery != null:
 		_nursery.refresh()
 	if _pantheon != null:
@@ -2176,34 +1942,6 @@ func market_panel():
 
 func smithy_panel():
 	return _smithy
-
-
-## 262：「后勤」底下三颗缩进的小键（木牌键皮小号字，选中的按下）；只在「后勤」选中时露出来。
-## 264 §四：「书架」底下五颗（点 = [method show_tab] 那一格的别名：书架页 + 开窗）
-func _build_sub_tabs(left: VBoxContainer, tab_key: String) -> void:
-	var row := _hbox(0)
-	left.add_child(row)
-	var indent := Control.new()
-	indent.custom_minimum_size.x = SUB_TAB_INDENT
-	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(indent)
-	var box := _vbox(6)
-	row.add_child(box)
-	var btns := _place_btns if tab_key == "logistics" else sub_tab_buttons(tab_key)
-	for pair in SUB_TABS[tab_key]:
-		var key: String = pair[0]
-		if key == "commission_cargo" and not Pace.open(flow.meta, "cargo"):
-			continue
-		var b := _sub_btn(key, pair[1])
-		btns[key] = b
-		box.add_child(b)
-	row.visible = false
-	if tab_key == "logistics":
-		_sub_box = box
-	elif tab_key == "commissions":
-		_comm_sub_box = box
-	else:
-		_shelf_sub_box = box
 
 
 ## 后勤这一格现在列不列
@@ -2232,91 +1970,14 @@ func _sub_listed(key: String) -> bool:
 	return true
 
 
-func _sub_btn(key: String, text_key: String) -> Button:
-	var b := UiTheme.make_stone_button(UiText.t(text_key), func(): show_tab(key), false, SUB_TAB_SIZE, SUB_TAB_FONT)
-	b.toggle_mode = true
-	KeyWalk.aside(b)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	return b
+## 测试看：快捷导航里的设施键
+func sub_tab_buttons() -> Dictionary:
+	return _sub_btns
 
 
-#region CAMP-TIDY-01 图标排
-## 中列最上面一排：这一处的几页各一颗图标键，排尾写着现在是哪页。只有一页时不露
-func _build_strip() -> void:
-	_strip = _hbox(8)
-	_strip.name = "PageStrip"
-	_strip.visible = false
-	_middle.add_child(_strip)
-	_strip_name = HeaderTag.new()
-	_strip_name.name = "PageName"
-	_strip_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_strip.add_child(_strip_name)
-
-
-## 补一颗图标键，插在 [constant CampPages.PLACES] 里它该在的位置
-func _add_page_btn(key: String) -> void:
-	var b := UiTheme.make_stone_button("", func(): show_tab(key), false, PAGE_KEY)
-	b.name = "Page_" + key
-	b.toggle_mode = true
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.tooltip_text = UiText.t(PAGE_TEXT[key])
-	b.accessibility_name = b.tooltip_text
-	CampGlyph.on(b, key)
-	KeyWalk.aside(b)
-	var at := 0
-	for other in CampPages.pages():
-		if other == key:
-			break
-		if _sub_btns.has(other):
-			at += 1
-	_strip.add_child(b)
-	_strip.move_child(b, at)
-	_sub_btns[key] = b
-
-
-## 这一处现在列着的几页
+## 这一处（[constant CampPages.PLACES]）现在列着的几页
 func pages_in(place: String) -> Array:
 	return CampPages.PLACES[place].filter(func(key: String) -> bool: return _sub_btns.has(key))
-
-
-func _sync_strip() -> void:
-	var place := CampPages.place_of(_sub)
-	_strip.visible = _tab == "logistics" and pages_in(place).size() > 1
-	for key: String in _sub_btns:
-		var b := _sub_btns[key] as Button
-		b.visible = CampPages.place_of(key) == place
-		b.set_pressed_no_signal(key == _sub)
-		(b.get_node("Glyph") as Control).queue_redraw()
-	var row := pages_in(place)
-	for i in range(1, row.size()):     # 手柄、方向键左右在这一排里走
-		var a := _sub_btns[row[i - 1]] as Button
-		var b := _sub_btns[row[i]] as Button
-		a.focus_neighbor_right = a.get_path_to(b)
-		b.focus_neighbor_left = b.get_path_to(a)
-	for key: String in _place_btns:
-		(_place_btns[key] as Button).set_pressed_no_signal(_tab == "logistics" and key == place)
-	_strip_name.text = UiText.t(PAGE_TEXT[_sub])
-#endregion
-
-
-## 测试看：后勤各页的图标键（264：或书架的分页小键）
-func sub_tab_buttons(tab_key: String = "logistics") -> Dictionary:
-	if tab_key == "commissions":
-		return _comm_sub_btns
-	return _sub_btns if tab_key == "logistics" else _shelf_sub_btns
-
-
-## 作者 2026-11-28：委托小键按下态跟着委托页翻着的子页（页里上面那排键点了也跟）
-func _sync_comm_sub() -> void:
-	var cur := "commission_" + String(_commissions.sub()) if _commissions != null else ""
-	for key in _comm_sub_btns:
-		(_comm_sub_btns[key] as Button).set_pressed_no_signal(key == cur)
-
-
-## 264 §四：书架小键按下态跟着开着的窗
-func _sync_shelf_sub() -> void:
-	for key in _shelf_sub_btns:
-		(_shelf_sub_btns[key] as Button).set_pressed_no_signal(key == _shelf_open)
 #endregion
 
 
@@ -2337,317 +1998,92 @@ func sell(uid: int) -> int:
 
 
 #region 成就页（091，作者定）
-## 成就页：每枚一行 —— 名字、解锁途径、进度、完成给什么；「全部 / 已解锁 / 未解锁」切
+## 成就页（[LibraryAchievements]）
 func _build_achievements(root: Control) -> Control:
-	var page_ := _vbox(8)
-	page_.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(page_)
-	var head := _hbox(8)
-	page_.add_child(head)
-	for pair in [["all", "meta.all"], ["done", "meta.ach_filter_done"], ["todo", "meta.ach_filter_todo"]]:
-		var key: String = pair[0]
-		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): show_achievement_filter(key), false, Vector2.ZERO, ACH_FILTER_FONT)     # 乙 石刻：木牌，选中 = 按下的那块
-		b.toggle_mode = true
-		_ach_filter_btns[key] = b
-		head.add_child(b)
-	_ach_warn = HeaderTag.new(UiText.t("meta.ach_unlock_all_on"))     # 226 批三：「全部解锁开着」改一枚警示签；「完成 N / N」进「全部」钮
-	_ach_warn.visible = false
-	head.add_child(_ach_warn)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 300
-	page_.add_child(scroll)
-	_ach_list = _vbox(8)
-	_ach_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_ach_list)
-	show_achievement_filter("all")
-	return page_
+	_achievements = LibraryAchievements.new()
+	_achievements.setup(flow)
+	root.add_child(_achievements)
+	_ach_filter_btns = _achievements.filter_btns
+	return _achievements
 
 
 ## 切「全部 / 已解锁 / 未解锁」（"all" / "done" / "todo"）并重列
 func show_achievement_filter(key: String) -> void:
 	_fill_shelf("achievements")
-	if not _ach_filter_btns.has(key):
-		key = "all"
-	_ach_filter = key
-	for k in _ach_filter_btns:
-		(_ach_filter_btns[k] as Button).set_pressed_no_signal(k == key)
-	_fill_achievements()
+	_achievements.show_filter(key)
 
 
 ## 现在列着的：[{id, done}]（测试看）
 func achievement_rows() -> Array:
 	_fill_shelf("achievements")
-	return _ach_rows.duplicate()
-
-
-func _fill_achievements() -> void:
-	if _ach_list == null:
-		return
-	UiTheme.clear_children(_ach_list)
-	_ach_rows.clear()
-	var m := flow.meta
-	var total := flow.achievement_defs.size()
-	var done_n := 0
-	for def in flow.achievement_defs:
-		if m.has_achievement(def.id):
-			done_n += 1
-	if _ach_warn != null:
-		_ach_warn.visible = flow.settings != null and flow.settings.unlock_all
-	if _ach_filter_btns.has("all"):
-		(_ach_filter_btns["all"] as Button).text = UiText.t("meta.ach_all_count") % [done_n, total]
-	if total == 0:
-		return     # 226 批二：空态的字删了
-	for def in flow.achievement_defs:
-		var done := m.has_achievement(def.id)
-		if _ach_filter == "done" and not done or _ach_filter == "todo" and done:
-			continue
-		_ach_rows.append({"id": def.id, "done": done})
-		_ach_list.add_child(_achievement_row(def, done))
-
-
-func _achievement_row(def: AchievementDef, done: bool) -> Control:
-	var m := flow.meta
-	var panel := _panel(10)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var col := _vbox(4)
-	panel.add_child(col)
-	var secret := def.hidden and not done
-	var head := _hbox(12)
-	col.add_child(head)
-	head.add_child(_label((UiText.t("meta.secret") if secret else Names.of(def)), 22, UiPalette.GOOD if done else UiPalette.FG))
-	var status := ""
-	if done:
-		var t := m.achievement_time(def.id)
-		status = UiText.t("meta.ach_done") + (UiText.t("meta.ach_done_date") % Time.get_date_string_from_unix_time(t) if t > 0 else "")
-	elif secret:
-		status = UiText.t("meta.ach_not_done")
-	else:
-		status = UiText.t("meta.ach_progress") % def.progress_text(m)
-	head.add_child(_label(status, 18, UiPalette.GOOD if done else UiPalette.DIM))
-	col.add_child(_wrapped(UiText.t("meta.ach_how") % (UiText.t("meta.secret") if secret else Names.description_of(def)), 20, UiPalette.FG, 700))
-	var opens: Array[String] = []
-	for g in def.grants:
-		opens.append_array(flow.unlock_names(g))
-		if flow.unlock_names(g).is_empty():
-			opens.append(UiText.t("meta.unlock_id") % g)
-	col.add_child(_wrapped(UiText.t("meta.ach_grants") % (UiText.t("hud.buff_sep").join(opens) if not opens.is_empty() else UiText.t("meta.ach_badge_only")), 18, UiPalette.DIM, 700))
-	return panel
+	return _achievements.rows.duplicate()
 #endregion
 
 
-## 088 / 089：图鉴页 —— 跟棋盘的格子无关：所有能获得的道具按稀有度排成**缩略图网格**（一行几个按宽度算，139；能上下滚），
-## 带出过的亮着（右上角写累计件数），没获得的灰的；停在一格上开悬浮窗看属性。特殊道具另起一段
+## 088 / 089：图鉴页（[LibraryCodex]）：所有能获得的道具，带出过的亮着，没获得的灰的；停在一格上开悬浮窗看属性
 func _build_codex(root: Control) -> Control:
-	var m := flow.meta
-	var page_ := _vbox(8)
-	page_.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(page_)
-	var ids: Array = flow.items.ids(true)     # 091：锁着的也列（灰的，写着怎么解锁）
-	if not flow.faith_open():     # 377：万神院没来，图鉴不列信物、赐福版这类信仰道具
-		ids = ids.filter(func(i: StringName) -> bool: return not flow.items.get_def(i).has_faith())
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool:
-		var da := flow.items.get_def(a)
-		var db := flow.items.get_def(b)
-		return da.rarity < db.rarity if da.rarity != db.rarity else String(a) < String(b))
-	# 095（作者定）：派生的赐福版并进原件那一格（ids() 本来就不列赐福版），格子叠影 + 角标，点开弹异体列表
-	# 226 批二：说明行（「图鉴　带出过的点亮 N / N……」）删了
-	# 265：「全部 / 收藏」两块木牌（同成就页那一排）
-	var head := _hbox(8)
-	page_.add_child(head)
-	for pair in [["all", "meta.all"], ["fav", "meta.codex_fav"]]:
-		var key: String = pair[0]
-		var b := UiTheme.make_stone_button(UiText.t(pair[1]), func(): show_codex_filter(key), false, Vector2.ZERO, ACH_FILTER_FONT)
-		b.toggle_mode = true
-		_codex_filter_btns[key] = b
-		head.add_child(b)
-	var title := UiText.pick({"zh":"核心见闻", "en":"Core encounters"})
-	var journal := UiTheme.make_stone_button(title, show_codex_filter.bind("cores"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	journal.toggle_mode = true
-	head.add_child(journal)
-	_codex_filter_btns["cores"] = journal
-	var view := preload("res://ui/widgets/core_journal.gd").new()
-	view.setup(flow)
-	if flow.meta.library_learned:
-		var knowledge := Label.new()
-		knowledge.name = "LibraryKnowledge"
-		knowledge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		knowledge.text = preload("res://ui/game/inverted_library_view.gd").journal()
-		view.get_child(0).add_child(knowledge)
-	if flow.meta.loft_learned:
-		var loft := Label.new()
-		loft.name = "LoftKnowledge"
-		loft.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		loft.text = StillLoftBox.journal()
-		view.get_child(0).add_child(loft)
-	if flow.meta.ice_road_learned:
-		var ice := Label.new()
-		ice.name = "IceRoadKnowledge"
-		ice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ice.text = IceRoadBox.journal()
-		view.get_child(0).add_child(ice)
-	if flow.meta.bunkhouse_learned:
-		var bunks := Label.new()
-		bunks.name = "BunkhouseKnowledge"
-		bunks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bunks.text = BunkhouseBox.journal()
-		view.get_child(0).add_child(bunks)
-	if flow.meta.cloud_learned:
-		var cloud := Label.new()
-		cloud.name = "CloudKnowledge"
-		cloud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		cloud.text = CloudStationBox.journal()
-		view.get_child(0).add_child(cloud)
-	if flow.meta.root_house_learned:
-		var house := Label.new()
-		house.name = "RootHouseKnowledge"
-		house.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		house.text = RootHouseBox.journal()
-		view.get_child(0).add_child(house)
-	if flow.meta.rolling_hold_learned:
-		var hold := Label.new()
-		hold.name = "RollingHoldKnowledge"
-		hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hold.text = RollingHoldBox.journal()
-		view.get_child(0).add_child(hold)
-	_journal_page = view
-	page_.add_child(view)
-	_log_page = preload("res://ui/widgets/log_pages_view.gd").new()     # PAGES-01：巡路员的日志
-	_log_page.call("setup", flow)
-	page_.add_child(_log_page)
-	var log_key := UiTheme.make_stone_button(UiText.t("pages.title"), show_codex_filter.bind("pages"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	log_key.toggle_mode = true
-	head.add_child(log_key)
-	_codex_filter_btns["pages"] = log_key
-	_relics_page = preload("res://ui/widgets/relics_view.gd").new()     # RELIC-01：旧物差哪几块、在哪张图
-	_relics_page.call("setup", flow)
-	page_.add_child(_relics_page)
-	var relic_key := UiTheme.make_stone_button(UiText.t("relic.title"), show_codex_filter.bind("relics"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	relic_key.toggle_mode = true
-	head.add_child(relic_key)
-	_codex_filter_btns["relics"] = relic_key
-	_letters_page = preload("res://ui/widgets/letters_view.gd").new()     # LETTER-01：守夜人的信
-	_letters_page.call("setup", flow)
-	page_.add_child(_letters_page)
-	var letters_btn := UiTheme.make_stone_button(UiText.t("letters.title"), show_codex_filter.bind("letters"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	letters_btn.toggle_mode = true
-	head.add_child(letters_btn)
-	_codex_filter_btns["letters"] = letters_btn
-	_songs_page = UiTheme.vbox(18)     # GATE-01：唱曲的唱过的几段
-	page_.add_child(_songs_page)
-	var songs_btn := UiTheme.make_stone_button(UiText.t("gate.songs"), show_codex_filter.bind("songs"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	songs_btn.toggle_mode = true
-	head.add_child(songs_btn)
-	_codex_filter_btns["songs"] = songs_btn
-	_yard_page = preload("res://ui/widgets/yard_notes.gd").new()     # YARD-01：院子里见过的动静
-	_yard_page.call("setup", flow)
-	page_.add_child(_yard_page)
-	var yard_btn := UiTheme.make_stone_button(UiText.t("yard.title"), show_codex_filter.bind("yard"), false, Vector2.ZERO, ACH_FILTER_FONT)
-	yard_btn.toggle_mode = true
-	head.add_child(yard_btn)
-	_codex_filter_btns["yard"] = yard_btn
-	var scroll := UiTheme.vscroll()
-	_item_page = scroll
-	scroll.custom_minimum_size.y = 300
-	page_.add_child(scroll)
-	var inner := _vbox(10)
-	scroll.add_child(inner)
-	var grid := GridContainer.new()
-	grid.add_theme_constant_override("h_separation", CODEX_GAP)
-	grid.add_theme_constant_override("v_separation", CODEX_GAP)
-	inner.add_child(grid)
-	_codex_grids.append(grid)
-	for id in ids:
-		var def := flow.items.get_def(id)
-		var tile := _codex_tile_for(def)
-		grid.add_child(tile)
-		_codex_tiles.append(tile)
-	show_codex_filter("all")
-	if not m.changed.is_connected(_refilter_codex):
-		m.changed.connect(_refilter_codex)     # 收藏变了：「收藏」档跟着增减
-	fit_codex_to_width(SHELF_WIN.x)     # 进树之前先给个列数，布局好了按真宽度重算
-	scroll.resized.connect(func(): fit_codex_to_width(scroll.size.x))
-	return page_
+	_codex = LibraryCodex.new()
+	_codex.setup(flow, _codex_tile_for)
+	root.add_child(_codex)
+	_codex_tiles.append_array(_codex.tiles)
+	_codex_filter_btns = _codex.keys
+	_codex_grids.append(_codex.grid)
+	_journal_page = _codex.books["cores"]
+	_letters_page = _codex.books["letters"]
+	_relics_page = _codex.books["relics"]
+	_songs_page = _codex.books["songs"]
+	_yard_page = _codex.books["yard"]
+	_item_page = _codex.item_page
+	if not flow.meta.changed.is_connected(_refilter_codex):
+		flow.meta.changed.connect(_refilter_codex)     # 收藏变了：「收藏」档跟着增减
+	return _codex
 
 
-## 265：图鉴切「全部 / 收藏」（"all" / "fav"）：收藏档只露收藏了的种类（异体并在原件格里，任一收藏就露）
+## 265：图鉴切「全部 / 已点亮 / 未点亮 / 收藏」或一本见闻（[method LibraryCodex.show_page]）
 func show_codex_filter(key: String) -> void:
 	_fill_shelf("codex")
-	if not _codex_filter_btns.has(key):
-		key = "all"
-	_journal_page.visible = key == "cores"
-	_log_page.visible = key == "pages"
-	_letters_page.visible = key == "letters"
-	_relics_page.visible = key == "relics"
-	if key == "relics":
-		_relics_page.call("refresh")
-	if key == "letters":
-		_letters_page.call("refresh")
-	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
-	_item_page.visible = not key in ["cores", "pages", "letters", "relics", "songs", "yard"]
-	_songs_page.visible = key == "songs"
-	(_codex_filter_btns["songs"] as Button).visible = GateCallers.songs(flow.meta) > 0
-	if key == "songs":
-		UiTheme.clear_children(_songs_page)
-		for i in GateCallers.songs(flow.meta):
-			_songs_page.add_child(UiTheme.make_wrapped(UiText.pick(GateCallers.SONGS[i]), 20, UiPalette.FG, 700.0))
-	_yard_page.visible = key == "yard"
-	if key == "yard":
-		_yard_page.call("refresh")
-	(_codex_filter_btns["yard"] as Button).visible = not flow.meta.yard.seen.is_empty()     # 一样没见过就不列
-	_codex_filter = key
-	for k in _codex_filter_btns:
-		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
-	_refilter_codex()
+	_codex.show_page(key)
 
 
 func codex_filter() -> String:
-	return _codex_filter
+	return _codex.shown if _codex != null else "all"
 
 
 func _refilter_codex() -> void:
-	if _codex_grids.is_empty():
-		return
-	for tile in (_codex_grids[0] as GridContainer).get_children():
-		var t := tile as CodexTile
-		t.visible = _codex_filter != "fav" or t.variants.any(func(v): return v != null and ItemFavorites.has((v as ItemDef).id)) or (t.def != null and ItemFavorites.has(t.def.id))
+	if _codex != null:
+		_codex.refilter()
 
 
-## 特殊道具（088）：不进背包、不能生成，拿到过的点亮。261：原来在图鉴页底下一段，搬进书架上自己那一格的窗
+## 特殊道具（088）归陈列柜（[LibraryShowcase]）：不进背包、不能生成，拿到过的点亮
 func _build_keepsakes(root: Control) -> Control:
-	var m := flow.meta
-	var page_ := _vbox(8)
-	page_.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(page_)
-	var keeps: Array = flow.items.keepsake_ids()
-	keeps.sort()
-	var kgrid := UiTheme.grid(_codex_grids[0].columns, CODEX_GAP)
-	page_.add_child(kgrid)
-	_codex_grids.append(kgrid)
-	for id in keeps:
-		var def := flow.items.get_def(id)
-		var tile := CodexTile.new(def, m.has_keepsake(id), 0, font)
+	_showcase = LibraryShowcase.new()
+	_showcase.setup(flow, func(def: ItemDef, lit: bool) -> CodexTile:
+		var tile := CodexTile.new(def, lit, 0, font)
 		_wire_tile(tile)
-		kgrid.add_child(tile)
-		_codex_tiles.append(tile)
-	return page_
+		return tile)
+	root.add_child(_showcase)
+	_codex_tiles.append_array(_showcase.keep_tiles)
+	return _showcase
 
 
-## 139：图鉴一行放几个 —— 让缩略图占满 [param width]（扣掉竖滚动条），至少一个
+func showcase() -> LibraryShowcase:
+	_fill_shelf("keepsakes")
+	return _showcase
+
+
+## 139：图鉴一行放几个（[method LibraryCodex.columns_for]）
 static func codex_columns_for(width: float) -> int:
-	return maxi(1, floori((width - 14.0 + CODEX_GAP) / (CodexTile.SIZE.x + CODEX_GAP)))
+	return LibraryCodex.columns_for(width)
 
 
 func fit_codex_to_width(width: float) -> void:
 	_fill_shelf("codex")
-	var cols := codex_columns_for(width)
-	for g in _codex_grids:
-		g.columns = cols
+	_codex.fit(width)
 
 
 func codex_columns() -> int:
 	_fill_shelf("codex")
-	return _codex_grids[0].columns if not _codex_grids.is_empty() else 0
+	return _codex.grid.columns
 
 
 ## 095：一件（含它的异体）的格子：原件在前、各神的赐福版按 id 排；任一点亮格子就亮
@@ -2776,6 +2212,7 @@ func _build_shelf(root: Control) -> Control:
 	_shelf_view.open_requested.connect(open_shelf)
 	holder.add_child(_shelf_view)
 	holder.resized.connect(_fit_shelf_view)
+	_shelf_holder = holder
 	_refresh_shelf_labels()
 	return holder
 
@@ -2842,38 +2279,21 @@ func shelf_view() -> ShelfView:
 	return _shelf_view
 
 
-## 四扇窗：压暗的底 + 居中一块石板（1100 × 820），标题 + 右上「关」；内容照原来那几页
+## 图书馆四页（百科另开，见 [method open_shelf]）：和壁龛同一块地方，翻到哪页哪页露出来；内容头一回翻到才建
 func _build_shelf_windows() -> void:
 	_shelf_windows.clear()
 	for pair in [["codex", _build_codex], ["records", _build_records], ["keepsakes", _build_keepsakes], ["achievements", _build_achievements]]:
 		var key: String = pair[0]
-		var shade := ColorRect.new()
-		shade.name = "ShelfWindow_" + key
-		shade.z_index = 10
-		shade.color = Color(0.04, 0.05, 0.07, OVERLAY_SHADE)
-		shade.mouse_filter = Control.MOUSE_FILTER_STOP
-		add_child(shade)
-		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		shade.gui_input.connect(func(e: InputEvent):     # 点窗外 = 关
-			if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-				close_shelf())
-		var center := CenterContainer.new()
-		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		shade.add_child(center)
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var frame := OverlayFrame.new(16)
-		frame.custom_minimum_size = SHELF_WIN
-		frame.set_title(UiText.t("shelf.title_" + key))
-		frame.add_slot(KeyWalk.aside(UiTheme.make_stone_button(UiText.t("meta.close"), close_shelf)))
-		center.add_child(frame)
-		var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)     # 窗里垫原来那块粗布（浅底墨字），内容照旧
-		cloth.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		cloth.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		frame.content.add_child(cloth)
+		var cloth := UiTheme.panel(PanelContainer.new(), -1, UiTheme.PANEL_HOME_BOX)
+		cloth.name = "ShelfWindow_" + key
+		cloth.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cloth.visible = false
+		_shelf_holder.add_child(cloth)
 		_shelf_pending[key] = (pair[1] as Callable).bind(cloth)
-		shade.visible = false
-		_shelf_windows[key] = shade
-	_codex_tip = HoverTip.new()     # 图鉴、信物两扇窗共用的悬浮窗，压在窗上面
+		_shelf_windows[key] = cloth
+	for key: String in ["codex", "records", "keepsakes", "achievements", SHELF_BOOK]:
+		_bar.add_tab(key, UiText.t("menu.encyclopedia" if key == SHELF_BOOK else "shelf.title_" + key), open_shelf.bind(key))
+	_codex_tip = HoverTip.new()     # 图鉴、陈列柜共用的悬浮窗
 	add_child(_codex_tip)
 
 
@@ -2882,7 +2302,7 @@ func _fill_shelf(key: String) -> void:
 	if not _shelf_pending.has(key):
 		return
 	if key == "keepsakes":
-		_fill_shelf("codex")     # 信物窗的网格跟着图鉴窗的列数走（_codex_grids[0] 一直是图鉴那块）
+		_fill_shelf("codex")     # 计数按图鉴在前、特殊道具在后
 	var build: Callable = _shelf_pending[key]
 	_shelf_pending.erase(key)
 	build.call()
@@ -2900,8 +2320,8 @@ func records_window() -> RunRecordsWindow:
 	return _records
 
 
-## 开书架上一格的窗（"codex" / "records" / "keepsakes" / "achievements"）；不在书架页就先切过去。
-## "encyclopedia"（作者 2026-12-10）：开整本百科，盖在基地上，「返回」/ Esc 关掉回书架
+## 翻到图书馆的一页（"codex" / "records" / "keepsakes" / "achievements" / "encyclopedia"）；不在图书馆就先切过去。
+## 图书馆稿：五页和总览同一块地方，顶上一排页签互相跳，【图书馆】/ Esc 回总览
 func open_shelf(key: String) -> void:
 	if not _shelf_windows.has(key) and key != SHELF_BOOK:
 		return
@@ -2909,43 +2329,49 @@ func open_shelf(key: String) -> void:
 		show_tab("shelf")
 	close_shelf()
 	_shelf_open = key
+	_shelf_view.visible = false
+	_bar.show_tabs(key, close_shelf, UiText.t("meta.tab_shelf"))
 	if key == SHELF_BOOK:
 		var book = EncyclopediaScreenScript.new()
 		book.screen = GameFlow.Screen.ENCYCLOPEDIA
 		book.flow = flow
 		book.font = font
 		book.back = close_shelf
-		book.z_index = 10
+		book.in_page = true
 		_shelf_book = book
-		add_child(book)
+		_shelf_holder.add_child(book)
+		book.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		book.open({})
-		_sync_shelf_sub()
-		ModalFocus.open(_shelf_book)
 		return
 	_fill_shelf(key)
-	if key == "codex":
-		show_codex_filter(_codex_filter)     # LETTER-01：窗只建一次，来了新信这里补上
 	(_shelf_windows[key] as Control).visible = true
-	if key == "records" and _records != null:
-		_records.show_list()
-	_sync_shelf_sub()
-	ModalFocus.open(_shelf_windows[key])
+	match key:
+		"codex":
+			_codex.show_page(_codex.shown)     # LETTER-01：页只建一次，来了新信这里补上
+		"records":
+			_records.show_list()
+		"keepsakes":
+			_showcase.refresh()
+		"achievements":
+			_achievements.refresh()
 
 
+## 收起翻开的那页，回到壁龛总览
 func close_shelf() -> void:
 	if _shelf_book != null:
-		ModalFocus.close(_shelf_book)
+		_shelf_holder.remove_child(_shelf_book)
 		_shelf_book.queue_free()
 		_shelf_book = null
-	elif _shelf_open != "":
-		ModalFocus.close(_shelf_windows[_shelf_open])
 	close_variants()
 	if _codex_tip != null:
 		_codex_tip.release()
 	for k in _shelf_windows:
 		(_shelf_windows[k] as Control).visible = false
 	_shelf_open = ""
-	_sync_shelf_sub()
+	if _shelf_view != null:
+		_shelf_view.visible = true
+	if _bar != null:
+		_bar.hide_tabs()
 
 
 func shelf_open() -> String:
@@ -3012,11 +2438,12 @@ func show_tab(p_name: String) -> void:
 	if p_name != "warehouse" and sell_mode():
 		set_sell_mode(false)     # 268：离开仓库页就退出售模式
 	_sync_sub_pages()     # 测试 v7.55：营地里刚开的设施，键和页补上再切
-	if _comm_sub_btns.has(p_name):     # 作者 2026-11-28：左列委托小键 = 委托页 + 那个子页
+	_nav.close()
+	if p_name.begins_with("commission_"):     # 委托页 + 那个子页
 		if _commissions != null:
 			_commissions.show_sub(p_name.trim_prefix("commission_"))
 		p_name = "commissions"
-	if _place_btns.has(p_name):     # CAMP-TIDY-01：左列三处 = 那一处上回看的页
+	if CampPages.PLACES.has(p_name):     # CAMP-TIDY-01：三处 = 那一处上回看的页
 		p_name = CampPages.last_in(flow.meta, p_name, pages_in(p_name))
 	if _sub_btns.has(p_name):
 		_sub = p_name
@@ -3035,7 +2462,6 @@ func show_tab(p_name: String) -> void:
 		KeyWalk.anew()
 		close_guide()
 		notice_layer().clear_replies()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
-	_expanded_group = p_name if SUB_TABS.has(p_name) else "logistics"     # CAMP-TIDY-01：没有子键的页上，后勤三处一直露着，去哪页都不过两下
 	_tab = p_name
 	_swap_backdrop(backdrop_of(shown))
 	for key in _pages:
@@ -3049,23 +2475,18 @@ func show_tab(p_name: String) -> void:
 	if shown == "stall" and _stall != null:
 		_stall.resync()     # STALL-01：锁、收藏、食材仓库可能变过
 	if _right != null:
-		_right.visible = not (NO_SHELF_TABS.has(shown) or FULL_TABS.has(shown))     # 262：后勤的集市 / 铁匠铺收起
-	for key in _tab_btns:
-		var b := _tab_btns[key] as Button
-		if b.button_pressed != (key == p_name):
-			b.button_pressed = key == p_name     # 发 toggled：图标跟着换（按键本身没连 toggled 之外的回调）
-	if _sub_box != null:
-		_sub_box.get_parent().visible = _expanded_group == "logistics"
-		_sync_strip()
-		if p_name == "logistics":
-			CampPages.look(flow.meta, _sub, _due_of(_sub), _page_open(_sub))
-		_sync_page_dots()
-	if _shelf_sub_box != null:
-		_shelf_sub_box.get_parent().visible = _expanded_group == "shelf"
-	if _comm_sub_box != null:
-		_comm_sub_box.get_parent().visible = _expanded_group == "commissions"
-		_sync_comm_sub()
-	_sync_group_arrows()
+		_right.visible = SHELF_TABS.has(shown)
+		_cols.move_child(_right, 0 if shown == "alchemy" else 1)     # 炼金定稿：左仓右单
+		if _alchemy != null:
+			_alchemy.tools.visible = shown == "alchemy"
+		_deck.lend_rack(_rack_col if shown == "stall" else null)     # 炼金不炼包，不摆包架
+		_rack_col.visible = shown == "stall"
+	_nav.mark(page())
+	_bar.show_page(UiText.t("meta.camp_title" if p_name == "expedition" else CampNav.text_key(page())), p_name == "expedition")
+	_bar.extras.visible = p_name == "warehouse"
+	if p_name == "logistics":
+		CampPages.look(flow.meta, _sub, _due_of(_sub), _page_open(_sub))
+	_sync_page_dots()
 	if shown == "commissions" and _commissions != null:
 		_commission_guide.call_deferred()
 	elif shown in ["nursery", "alchemy", "canteen"]:
@@ -3112,40 +2533,14 @@ func follow_use(kind: StringName, id: StringName) -> void:
 			show_tab("commission_cargo")
 
 
-## KEYS-01：按键翻页：先翻上面那排图标，翻到头再翻左列（展开的小键也算）
+## KEYS-01：按键翻页，照快捷导航的次序：总览、设施、管理
 func key_page(by: int) -> bool:
-	return _turn_in(_strip, by) or _turn_in(_nav_content, by)
-
-
-func _turn_in(row: Control, by: int) -> bool:
-	var keys: Array[Button] = []
-	var at := -1
-	for b: Button in row.find_children("*", "Button", true, false):
-		if not b.toggle_mode or not b.is_visible_in_tree() or b.disabled:
-			continue
-		if b.button_pressed:
-			at = keys.size()
-		keys.append(b)
-	if at < 0:
+	var order: Array = ["expedition"] + _nav.order()
+	var at := order.find(page()) + by
+	if at < 0 or at >= order.size():
 		return false
-	at += by
-	while at >= 0 and at < keys.size() and keys[at].button_pressed:
-		at += by
-	if at < 0 or at >= keys.size():
-		return false
-	keys[at].pressed.emit()
+	show_tab(order[at])
 	return true
-
-
-## 164：点左列一个页签。264：页签单选 —— 再点选中的不动（没有「家」了），只把按下态补回来
-func toggle_tab(key: String) -> void:
-	if _tab == key:
-		(_tab_btns[key] as Button).button_pressed = true
-		if SUB_TABS.has(key):
-			_expanded_group = key
-			_sync_group_arrows()
-		return
-	show_tab(key)
 
 
 func tab() -> String:
@@ -3185,11 +2580,21 @@ func escape() -> bool:
 	if _letter_sheet != null:     # LETTER-01：合上，信留着
 		close_letter()
 		return true
+	if _arrival != null and _arrival.name == &"PreciousNotice":
+		close_precious()
+		return true
+	if _nav.visible:
+		_nav.close()
+		return true
 	if sell_mode():     # 268：先退出售模式
 		set_sell_mode(false)
 		return true
+	if _pantheon != null and _pantheon.escape():
+		return true
 	if _shelf_open != "":
 		close_shelf()
+		return true
+	if page() == "smithy" and _smithy.visible and _smithy.escape():     # 先收选料、再收详情
 		return true
 	if _tab != "expedition":
 		show_tab("expedition")
@@ -3211,13 +2616,11 @@ func toggle_system_menu() -> void:
 		ModalFocus.close(_sys_menu)
 		_sys_menu.queue_free()
 		_sys_menu = null
-		_sync_primary_action()
 		return
 	notice_layer().clear_replies()
 	_sys_menu = _shade(0.72, true)
 	_sys_menu.name = "SystemMenu"
 	_sys_menu.z_index = 10
-	_sync_primary_action()
 	var panel := _modal_panel(UiText.t("meta.system_title"), 28)
 	_sys_menu.get_child(0).add_child(panel)
 	var col := _vbox(12)
@@ -3252,12 +2655,11 @@ func close_system_settings() -> void:
 	refresh_backdrop()     # 设置里可能换了底色
 	if flow.settings.text_size != _settings_text_size:
 		# 自绘字号和控件覆写不会随主题自动改，保留会话选择再重建基地。
-		remake_requested.emit({"tab": _sub if _tab == "logistics" else _tab, "expanded_group": _expanded_group,
-			"warehouse_page": _shelf.current(), "last_logistics_sub": _sub, "navigation_scroll": _nav.scroll_vertical,
+		remake_requested.emit({"tab": _sub if _tab == "logistics" else _tab, "warehouse_page": _deck.right.current(), "last_logistics_sub": _sub,
 			"commission_sub": _commissions.sub() if _commissions != null else "story",
 			"nursery_plot": _nursery.shown_plot if _nursery != null else 0,
 			"nursery_group": String(_nursery.group) if _nursery != null else "herb",
-			"nursery_scroll": _nursery._body.get_parent().get_parent().scroll_vertical if _nursery != null else 0, "system_menu": true})
+			"nursery_scroll": _nursery.list_scroll().scroll_vertical if _nursery != null else 0, "system_menu": true})
 
 
 func system_settings_open() -> bool:
@@ -3295,7 +2697,7 @@ func _embed_in_system(script: GDScript, screen_id: int, payload: Dictionary, on_
 #endregion
 
 
-## 178：「再来一局」上面那句 —— 带回来的背包还没清空就指向「仓库」页（点一下过去）
+## 带回来的背包还没清空那句（仓库入口的悬浮窗）
 func pending_text() -> String:
 	if not flow.meta.has_pending_board():
 		return ""
@@ -3414,7 +2816,6 @@ func _camp_gift_page(icon: Control, title: Control, note_text: String) -> void:
 
 
 #region GATE-01 营地门口有人（[GateCallers]）
-const GATE_AT := Vector2i(252, 66)
 var _caller_key: Button = null
 var _caller_sheet = null
 
@@ -3599,10 +3000,13 @@ func _refresh() -> void:
 	_refresh_shelf_labels()
 	if _expedition != null:
 		_expedition.refresh_supply_entry()
-	_fit_wh_cloth()
+	_bar.funds.amount = flow.meta.funds
+	var free := _deck.free_cells()
+	_free_cells.text = UiText.t("wh.free_n") % [free.x, free.y]
+	_todo.refresh()
 	# 090：带回来的没清不再拦，只提示（开局屏里到地上，出发就没了）
-	if _tab_btns.has("warehouse"):
-		(_tab_btns["warehouse"] as Button).tooltip_text = pending_text()     # 226 批二：那句提示挪进页签的悬浮窗
+	for b in _entries("warehouse"):
+		b.tooltip_text = pending_text()
 	_sync_sub_pages()     # 测试 v7.55
 	_tell_stall()     # STALL-01
 	_sync_ripe_mark()     # 342 B3（苗圃页也一起刷：熟了【收获】跟着亮）
@@ -3617,27 +3021,3 @@ func _refresh() -> void:
 		_canteen.refresh()     # 355
 	for id in _tech_spins:     # 119：科技页点亮 / 升级了，开发区的数字框跟上
 		(_tech_spins[id] as SpinBox).set_value_no_signal(TechService.level(flow.meta, id))
-
-
-## 箭头只改变导航，不切页、不关闭窗口，也不改变当前子页。
-func toggle_group(key: String) -> void:
-	_expanded_group = "" if _expanded_group == key else key
-	_sync_group_arrows()
-
-
-func _sync_group_arrows() -> void:
-	for key in _nav_arrows:
-		var on: bool = _expanded_group == key
-		var b := _nav_arrows[key] as Button
-		b.text = "▼" if on else "▸"
-		b.tooltip_text = UiText.t("meta.nav_collapse" if on else "meta.nav_expand") % (_tab_btns[key] as Button).text
-		b.accessibility_name = b.tooltip_text
-	for pair in [["logistics", _sub_box], ["shelf", _shelf_sub_box], ["commissions", _comm_sub_box]]:
-		if pair[1] != null:
-			(pair[1] as Control).get_parent().visible = _expanded_group == pair[0]
-
-
-## 出征主键脱离容器锚在屏幕右下；模态/抽屉打开期间不能露到覆盖页上。
-func _sync_primary_action() -> void:
-	if _new_run_btn != null:
-		_new_run_btn.visible = _sys_menu == null and (_drawer == null or not _drawer.visible)

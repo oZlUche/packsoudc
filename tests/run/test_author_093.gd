@@ -128,7 +128,7 @@ static func run_deeds_and_summary(t: TestCase) -> void:
 	t.eq(float(s["healed"]), 4.0, "我方回血 4（敌方的、扣血的不算）")
 	t.eq(int(s["fired_total"]), 2, "我方出手 2 次（敌方的不算）")
 	var fi: Array = s["fired_items"]
-	t.check(fi.size() == 1 and int(fi[0]["count"]) == 2 and (fi[0]["tags"] as Array).has("nature") and int(fi[0]["cells"]) == 6, "出手的那件：长弓，带 nature，6 格（143），2 次")
+	t.check(fi.size() == 1 and int(fi[0]["count"]) == 2 and (fi[0]["tags"] as Array).has("nature") and int(fi[0]["cells"]) == 8, "出手的那件：长弓，带 nature，连弦 8 格，2 次")
 
 
 

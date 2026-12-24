@@ -79,18 +79,18 @@ static func run_times(t: TestCase) -> void:
 static func run_dark(t: TestCase) -> void:
 	t.begin("没照到的急速 −50%，有一格照到就照常；开战第一轮就算；敲灯加 40 护甲")
 	var c := D._c()
-	var board := _grid(t, c, Vector2i(6, 5), [["knife", Vector2i(0, 0)], ["steel_great_axe", Vector2i(2, 0)], ["steel_axe", Vector2i(5, 0)]])
+	var board := _grid(t, c, Vector2i(6, 5), [["knife", Vector2i(0, 0)], ["stone_flail", Vector2i(2, 0)], ["steel_axe", Vector2i(5, 0)]])
 	var me := D._me(board, 90000.0)
 	var foe := _boss(c, board, me)
 	var rt := CombatantRuntime.from_spec(me, 0)
 	var boss := CombatantRuntime.from_spec(foe, 1)
 	var ctx := BattleContext.create(rt, boss, Trio._rng("dark"))
 	var rate := func(id: StringName) -> float: return StatMath.to_float(rt.item_stat(_uid(board, id), BattleStats.HASTE, StatMath.ONE))
-	t.eq([rate.call(&"knife"), rate.call(&"steel_great_axe"), rate.call(&"steel_axe")], [1.0, 1.0, 0.5], "第一块：小刀整件在里面，巨斧一列在里面，斧头在外面")
+	t.eq([rate.call(&"knife"), rate.call(&"stone_flail"), rate.call(&"steel_axe")], [1.0, 1.0, 0.5], "第一块：小刀整件在里面，石链锤一列在里面，斧头在外面")
 	t.eq(ctx.initial_cooldowns(0)[_uid(board, &"steel_axe")], StatMath.from_float(1.8), "斧头第一下 0.9 秒变 1.8 秒")
 	boss.trick.resolve(ctx, boss)
 	boss.trick.resolve(ctx, boss)
-	t.eq([rate.call(&"knife"), rate.call(&"steel_great_axe"), rate.call(&"steel_axe")], [0.5, 1.0, 1.0], "挪到第二块")
+	t.eq([rate.call(&"knife"), rate.call(&"stone_flail"), rate.call(&"steel_axe")], [0.5, 1.0, 1.0], "挪到第二块")
 	var had := boss.resources.maximum(BattleStats.RES_ARMOR) if boss.resources.has(BattleStats.RES_ARMOR) else 0
 	var rule: RuleRuntime = boss.rules.filter(func(x: RuleRuntime) -> bool: return boss.tags_of(x.source_uid).has(&"weapon"))[0]
 	for i in 4:
@@ -126,9 +126,9 @@ static func run_lamps(t: TestCase) -> void:
 	t.begin("五种灯：整件贴在它四周一圈里的一直亮，伸出去一格就不算")
 	var c := D._c()
 	for id in LampSweep.LAMPS:
-		var board := _grid(t, c, Vector2i(8, 7), [[String(id), Vector2i(4, 4)], ["knife", Vector2i(3, 4)], ["steel_great_axe", Vector2i(6, 4)], ["quenched_dagger", Vector2i(0, 0)]])
+		var board := _grid(t, c, Vector2i(8, 7), [[String(id), Vector2i(4, 4)], ["knife", Vector2i(3, 4)], ["stone_flail", Vector2i(6, 4)], ["quenched_dagger", Vector2i(0, 0)]])
 		var dark := LampSweep.dimmed(board, D._me(board))
-		t.eq([dark.has(_uid(board, &"knife")), dark.has(_uid(board, &"steel_great_axe")), dark.has(_uid(board, &"quenched_dagger"))], [false, true, true], String(id))
+		t.eq([dark.has(_uid(board, &"knife")), dark.has(_uid(board, &"stone_flail")), dark.has(_uid(board, &"quenched_dagger"))], [false, true, true], String(id))
 
 
 static func run_small(t: TestCase) -> void:

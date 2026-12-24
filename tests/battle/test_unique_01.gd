@@ -91,7 +91,7 @@ static func run_string(t: TestCase) -> void:
 	t.begin("UNIQUE-01 · 断弦：耐力不够照样出手，差几点扣几点生命；不算受伤；不会把自己扣死")
 	var db := _db()
 	var board := _board()
-	var sword := _put(board, db, &"greatsword", Vector2i(1, 0))
+	var sword := _put(board, db, &"greatsword", Vector2i(0, 0))
 	_put(board, db, &"snapped_string", Vector2i(0, 0))
 	var other := _put(board, db, &"greatsword", Vector2i(5, 0))
 	var spec := _spec(board, 100.0, 12.0)
@@ -115,9 +115,9 @@ static func run_string(t: TestCase) -> void:
 	t.check(texts.any(func(s: String) -> bool: return s.contains("双手剑") and s.contains("断弦") and s.contains("12 点生命")), "战记写明是谁、付了几点生命")
 	var two := _board()
 	_put(two, db, &"snapped_string", Vector2i(0, 0))
-	_put(two, db, &"greatsword", Vector2i(1, 0))
+	_put(two, db, &"greatsword", Vector2i(0, 0))
 	_put(two, db, &"snapped_string", Vector2i(3, 0))
-	_put(two, db, &"greatsword", Vector2i(4, 0))
+	_put(two, db, &"greatsword", Vector2i(3, 0))
 	t.eq((_spec(two).breakers["snapped"] as Dictionary).size(), 1, "带两件：只有一件起作用")
 
 
@@ -126,7 +126,7 @@ static func run_string_codec(t: TestCase) -> void:
 	var db := _db()
 	var board := _board()
 	var rules: Array[AbilityRule] = []
-	_put(board, db, &"greatsword", Vector2i(1, 0))
+	_put(board, db, &"greatsword", Vector2i(0, 0))
 	t.check(not BattleInputCodec.encode(_spec(board), rules, {}).has("breakers"), "没带：不写")
 	_put(board, db, &"snapped_string", Vector2i(0, 0))
 	var spec := _spec(board)
@@ -144,9 +144,9 @@ static func run_mirror(t: TestCase) -> void:
 	t.begin("UNIQUE-01 · 搭桥镜：贴着它的两件算相邻，过滤照查，军功牌不算，拿走立刻没有，同名第二件不搭")
 	var db := _db()
 	var board := _board()
-	# 磨刀石竖在 (0,0)-(0,1)，镜子竖在 (1,0)-(1,2)，双手剑在 (2,0)-(3,2)
+	# 磨刀石竖在 (0,0)-(0,1)，镜子竖在 (1,0)-(1,2)，双手剑的剑身在 (2,0)-(2,3)
 	var stone := _put(board, db, &"whetstone", Vector2i(0, 0))
-	var sword := _put(board, db, &"greatsword", Vector2i(2, 0))
+	var sword := _put(board, db, &"greatsword", Vector2i(1, 0))
 	var charm := _put(board, db, &"warding_charm", Vector2i(0, 2))
 	t.eq(_dmg(_spec(board), sword), 29.0, "没有镜子：隔着一列，不吃磨刀石")
 	var mirror := _put(board, db, &"bridge_mirror", Vector2i(1, 0))
@@ -159,7 +159,7 @@ static func run_mirror(t: TestCase) -> void:
 
 	var medal := _board()
 	_put(medal, db, &"legion_phalera", Vector2i(0, 0))
-	var s2 := _put(medal, db, &"greatsword", Vector2i(2, 0))
+	var s2 := _put(medal, db, &"greatsword", Vector2i(1, 0))
 	var before := _dmg(_spec(medal), s2)
 	_put(medal, db, &"bridge_mirror", Vector2i(1, 0))
 	t.eq(_dmg(_spec(medal), s2), before, "授勋位不受影响")
@@ -170,7 +170,7 @@ static func run_mirror(t: TestCase) -> void:
 	var m1 := _put(chain, db, &"bridge_mirror", Vector2i(1, 0))
 	_put(chain, db, &"whetstone", Vector2i(0, 0))
 	_put(chain, db, &"bridge_mirror", Vector2i(2, 0))
-	var s3 := _put(chain, db, &"greatsword", Vector2i(3, 0))
+	var s3 := _put(chain, db, &"greatsword", Vector2i(2, 0))
 	t.eq(RuleBreakers.active(chain, &"bridge_mirror"), m1, "起作用的是先拿到的那面")
 	t.eq(_dmg(_spec(chain), s3), 29.0, "两面镜子不连成一座桥")
 
@@ -197,13 +197,13 @@ static func run_mirror_view(t: TestCase) -> void:
 	var db := _db()
 	var board := _board()
 	var stone := _put(board, db, &"whetstone", Vector2i(0, 0))
-	var sword := _put(board, db, &"greatsword", Vector2i(2, 0))
+	var sword := _put(board, db, &"greatsword", Vector2i(1, 0))
 	var mirror := db.get_def(&"bridge_mirror")
 	t.eq(RuleBreakers.bridge_links(board, mirror, 0, Vector2i(1, 0)), [[stone.uid, sword.uid, "grant"]], "拿着镜子")
 	var v := DM._view(board, Vector2.ZERO)
 	v.set_held(mirror, 0)
 	v.set_preview(mirror.cells_rotated(0), Vector2i(1, 0), true)
-	t.check(v.preview_markers().has([Vector2i(2, 0), "grant", true]), "预览在双手剑上点亮增益")
+	t.check(v.preview_markers().has([Vector2i(1, 4), "grant", true]), "预览在双手剑上点亮增益")
 	v.free()
 	board.remove(stone.uid)
 	_put(board, db, &"bridge_mirror", Vector2i(1, 0))
@@ -404,7 +404,7 @@ static func run_compare(t: TestCase) -> void:
 	var rows := {}
 	for k: String in ["none", "good", "bad"]:
 		var b := _board()
-		_put(b, db, &"greatsword", Vector2i(1, 0))
+		_put(b, db, &"greatsword", Vector2i(0, 0))
 		if k == "good":
 			_put(b, db, &"snapped_string", Vector2i(0, 0))
 		elif k == "bad":
@@ -413,15 +413,15 @@ static func run_compare(t: TestCase) -> void:
 	t.check(rows["good"] > rows["none"] and rows["bad"] == rows["none"], "断弦打出的伤害：没有 %d，贴着 %d，没贴 %d" % [rows["none"], rows["good"], rows["bad"]])
 	# 断弦的代价：血换来的
 	var pay := _board()
-	_put(pay, db, &"greatsword", Vector2i(1, 0))
+	_put(pay, db, &"greatsword", Vector2i(0, 0))
 	_put(pay, db, &"snapped_string", Vector2i(0, 0))
 	var bare := _board()
-	_put(bare, db, &"greatsword", Vector2i(1, 0))
+	_put(bare, db, &"greatsword", Vector2i(0, 0))
 	t.check(_versus(pay, 5000.0).duration < _versus(bare, 5000.0).duration, "打不完的强敌：付血的一方更早倒下")
 	# 搭桥镜：桥两头是磨刀石和武器 / 两头没有可连的
 	for k: String in ["none", "good", "bad"]:
 		var b := _board()
-		var s := _put(b, db, &"greatsword", Vector2i(2, 0))
+		var s := _put(b, db, &"greatsword", Vector2i(1, 0))
 		_put(b, db, &"warding_charm" if k == "bad" else &"whetstone", Vector2i(0, 0))
 		if k != "none":
 			_put(b, db, &"bridge_mirror", Vector2i(1, 0))

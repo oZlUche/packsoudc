@@ -134,6 +134,7 @@ static func run_shears(t: TestCase) -> void:
 			f.meta.store_all()
 			var held := Nursery._seed_sources(f.meta).filter(func(i: ItemInstance) -> bool: return TradeKits.grafted(i))
 			t.eq(held.size(), 2 if tier == 4 else 1, "带回来的标着")
+			f.meta.funds = 100
 			t.eq(Nursery.sow(f.meta, 0, &"black_bean", f.items), "", "种下")
 			var n := f.meta.nursery
 			var unit := n.plants(0)[0]

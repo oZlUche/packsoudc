@@ -1,16 +1,13 @@
 ## 270：集市的固定摊（药铺 / 粮铺 / 兵器铺 / 甲胄铺 / 杂货铺）—— UI替换美术 B 格子柜定稿：通用底图 `market/stall`（1100 × 760，浅面）
-## + `market/stall.json` 的货格（7 列 × 3 行，一格一件，货按原比例缩进格里、底对齐，格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
-## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。多于一页（21 件）在底图右边外面竖排页签（同仓库的挂牌木签）。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
+## + `market/stall.json` 的货格（同摊的格一样宽一样高，按这一摊最宽、最高的那件定；一格一件，都按背包里的原尺寸画、居中留白，作者 12-24；格下金币价签 [PriceTag]）、右上钱牌（金币 + 数）；
+## 柜顶不挂摊名（作者 14:56 选 A：左边亮着的摊位键就写着）。超出柜高时按行滚动。格子透明（作者 10-31：集市的物品格子不套框、不画格缝）。
 ## 买法由持有方给：[member on_buy]（`func(id)`）双击买，[member actions_for]（`func(id) -> Array`）右键菜单
 class_name StallView
 extends Control
 
 const LAYOUT := "market/stall"
 const CLEAR_SEAMS := {"seam_alpha": 0.0, "hi_alpha": 0.0, "empty_alpha": 0.0}
-## 页签（同仓库）
-const TAB_W := 52.0
-const TAB_H := 60.0
-const TAB_GAP := 8.0
+const SCROLL_MARGIN := 60.0
 ## 钱牌上的字号（原尺寸）
 const FUNDS_FONT := 22
 
@@ -18,9 +15,10 @@ var font: Font = null
 var tip: HoverTip = null
 var on_buy: Callable = Callable()
 var actions_for: Callable = Callable()
-var stage: MarketStage = null
+var stage: ShelfStage = null
 var funds: CoinLabel = null
-var tabs: VBoxContainer = null
+var scroll := VScrollBar.new()
+var first_row := 0
 ## 当前页
 var page := 0
 ## 作者 2026-12-05：追踪的科技还缺的材料（道具 id → true），货上画追踪标记；持有方在 [method show_stall] 前设
@@ -33,30 +31,112 @@ var _prices: Array[PriceTag] = []
 var _ids: Array[StringName] = []
 
 
+const GROUPS := [&"all", &"single", &"dual", &"two", &"pole", &"range", &"staff"]
+var filters := HBoxContainer.new()
+var category: StringName = &"all"
+var _catalogue: Array[ItemDef] = []
+var _stall_id: StringName
+
+static func weapon_group(def: ItemDef) -> StringName:
+	if def.tags.has(&"ammo") or def.tags.has(&"ranged"):
+		return &"range"
+	if def.tags.has(&"dual"):
+		return &"dual"
+	if def.tags.has(&"polearm"):
+		return &"pole"
+	if def.tags.has(&"staff"):
+		return &"staff"
+	if def.tags.has(&"two_hand") or (def.tags.has(&"heavy") and not def.tags.has(&"one_hand")):
+		return &"two"
+	return &"single"
+
+
+func _init_filters() -> void:
+	var selected := StyleBoxFlat.new()
+	selected.bg_color = UiPalette.BTN_PRIMARY
+	selected.set_corner_radius_all(5)
+	filters.add_theme_constant_override("separation", 6)
+	stage.add_child(filters)
+	for key in GROUPS:
+		var b := Button.new()
+		b.text = UiText.t("market.filter_" + String(key))
+		UiPalette.style_button(b, UiPalette.Tier.MINOR, 16)
+		b.custom_minimum_size = Vector2(76, 38)
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		filters.add_child(b)
+		b.add_theme_stylebox_override("pressed", selected)
+		b.add_theme_stylebox_override("hover_pressed", selected)
+		b.add_theme_color_override("font_hover_pressed_color", UiPalette.BTN_PRIMARY_TEXT)
+		b.add_theme_color_override("font_pressed_color", UiPalette.BTN_PRIMARY_TEXT)
+		b.pressed.connect(select_category.bind(key))
+
+
+func select_category(key: StringName) -> void:
+	if not filters.visible or not GROUPS.has(key):
+		return
+	if key != &"all" and not _catalogue.any(func(d: ItemDef): return weapon_group(d) == key):
+		return
+	if key != category:
+		first_row = 0
+		category = key
+	_update_listing()
+
+
+func _update_listing() -> void:
+	_defs.clear()
+	if category != &"all" and not _catalogue.any(func(d: ItemDef): return weapon_group(d) == category):
+		category = &"all"
+	var counts := {}
+	for def in _catalogue:
+		var group := weapon_group(def)
+		counts[group] = int(counts.get(group, 0)) + 1
+		if category == &"all" or group == category:
+			_defs.append(def)
+	for i in GROUPS.size():
+		var b := filters.get_child(i) as Button
+		var key: StringName = GROUPS[i]
+		b.visible = key == &"all" or counts.has(key)
+		b.set_pressed_no_signal(key == category)
+	stage.configure(_defs)
+	scroll.visible = page_count() > 1
+	scroll.set_block_signals(true)
+	scroll.max_value = stage.heights.size()
+	scroll.page = stage.heights.size() - stage.starts[-1]
+	scroll.set_block_signals(false)
+	_show_row(first_row)
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	stage = MarketStage.new(LAYOUT, LAYOUT)
+	stage = ShelfStage.new()
 	add_child(stage)
+	_init_filters()
 	funds = CoinLabel.make(0, FUNDS_FONT)
 	funds.centered = true
 	funds.mouse_filter = Control.MOUSE_FILTER_STOP
 	funds.tooltip_text = UiText.t("hud.wallet")
 	stage.add_child(funds)
-	tabs = UiTheme.vbox(4)
-	add_child(tabs)
+	scroll.step = 1
+	scroll.custom_step = 1
+	scroll.value_changed.connect(func(value: float): _show_row(roundi(value)))
+	add_child(scroll)
+	stage.gui_input.connect(_scroll_input)
 	resized.connect(_place)
 
 
 ## 摆一个摊：[param defs] 是货单（按顺序），[param price_of] = `func(def) -> int`；换了摊回第一页
-func show_stall(defs: Array[ItemDef], price_of: Callable, coins: int, keep_page: bool = false) -> void:
-	_defs = defs
+func show_stall(defs: Array[ItemDef], price_of: Callable, coins: int, keep_page: bool = false, stall_id: StringName = &"") -> void:
+	_stall_id = stall_id
+	_catalogue = defs
+	filters.visible = stall_id == &"arms"
+	if not keep_page or not filters.visible:
+		category = &"all"
 	_price_of = price_of
 	funds.amount = coins
 	if not keep_page:
-		page = 0
-	page = clampi(page, 0, page_count() - 1)
-	_build_tabs()
-	_build_page()
+		first_row = 0
+	_update_listing()
 
 
 func per_page() -> int:
@@ -65,36 +145,31 @@ func per_page() -> int:
 
 
 func page_count() -> int:
-	return maxi(1, ceili(_defs.size() / float(per_page())))
+	return maxi(1, stage.starts.size())
 
 
 func show_page(i: int) -> void:
-	page = clampi(i, 0, page_count() - 1)
-	_mark_tabs()
+	_show_row(stage.starts[clampi(i, 0, page_count() - 1)])
+
+
+func _scroll_input(event: InputEvent) -> void:
+	if not scroll.visible or not event is InputEventMouseButton or not event.pressed:
+		return
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		scroll.value += 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		stage.accept_event()
+
+
+func _show_row(row: int) -> void:
+	first_row = clampi(row, 0, stage.starts[-1])
+	page = stage.starts.bsearch(first_row, false) - 1
+	stage.show_rows(first_row)
+	scroll.set_value_no_signal(first_row)
 	_build_page()
 
 
-func _build_tabs() -> void:
-	UiTheme.clear_children(tabs)
-	tabs.visible = page_count() > 1
-	if not tabs.visible:
-		return
-	for i in page_count():
-		var b := Button.new()
-		UiPalette.style_button(b, UiPalette.Tier.MINOR, 14)
-		b.toggle_mode = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(TAB_W, TAB_H)
-		b.theme_type_variation = UiTheme.BUTTON_SETUP_TAB
-		b.text = WarehousePages.numeral(i)
-		b.pressed.connect(show_page.bind(i))
-		tabs.add_child(b)
-	_mark_tabs()
-
-
-func _mark_tabs() -> void:
-	for i in tabs.get_child_count():
-		(tabs.get_child(i) as Button).set_pressed_no_signal(i == page)
+func first_index() -> int:
+	return first_row * int(stage.layout().grid.cols)
 
 
 func _build_page() -> void:
@@ -105,9 +180,9 @@ func _build_page() -> void:
 	_views.clear()
 	_prices.clear()
 	_ids.clear()
-	var from := page * per_page()
-	for j in range(from, mini(_defs.size(), from + per_page())):
-		var def := _defs[j]
+	var first := first_index()
+	for i in range(first, mini(first + per_page(), _defs.size())):
+		var def := _defs[i]
 		var grid := GridInventory.new(def.shape.size_rotated(0) if def.shape != null else Vector2i.ONE, 0, false)
 		grid.place(ItemInstance.create(def, 0), Vector2i.ZERO, 0)
 		var view := InventoryView.make(grid, font)
@@ -131,48 +206,50 @@ func _build_page() -> void:
 	_place()
 
 
-## 一格的矩形（设计像素）：第 c 列 r 行
+func slot_rect(slot: int) -> Rect2:
+	return stage.slot(slot)
+
+
 func cell_rect(slot: int) -> Rect2:
-	var g: Dictionary = stage.layout().get("grid", {})
-	var cols := int(g.get("cols", 7))
-	var rows := int(g.get("rows", 3))
-	var cell := float(g.get("cell", 110))
-	var cw := float(g.get("w", 1020)) / cols
-	var rh := float(g.get("h", 560)) / rows
-	var c := slot % cols
-	@warning_ignore("integer_division")
-	var r := slot / cols
-	return Rect2(float(g.get("x", 40)) + c * cw + (cw - cell) * 0.5, float(g.get("y", 160)) + r * rh + float(g.get("cell_top", 14)), cell, cell)
+	var rect := slot_rect(slot)
+	return Rect2(rect.position + Vector2(10, 12), rect.size - Vector2(20, 94))
 
 
 func _place() -> void:
 	if size.x <= 0.0:
 		return
-	var tab_w := TAB_W + TAB_GAP if tabs.visible else 0.0
 	stage.position = Vector2.ZERO
-	stage.size = Vector2(maxf(0.0, size.x - tab_w), size.y)
+	stage.size = Vector2(maxf(0.0, size.x - SCROLL_MARGIN), size.y)
 	var k := stage.scale_factor()
+	if not _defs.is_empty() and not is_equal_approx(k, stage.fitted_k):
+		_update_listing()     # 格子的设计尺寸跟着整棚缩放走，窗口变了重排（排完会再进来一次）
+		return
 	var lay := stage.layout()
 	var fr := stage.to_local_rect(lay.get("funds", {}))
 	funds.position = fr.position
 	funds.size = fr.size
 	funds.font_size = maxi(12, roundi(UiTheme.sz(FUNDS_FONT) * k))
 	var gap := float(lay.get("price_gap", 4)) * k
+	if filters.visible:
+		filters.size = filters.get_combined_minimum_size()
+		filters.position = stage.at(Vector2(40, 78))
+		filters.scale = Vector2.ONE * minf(k, 575 * k / maxf(filters.size.x, 1))
 	for j in _views.size():
+		var price := _prices[j]
 		var cr := cell_rect(j)
+		price.max_w = floorf(slot_rect(j).size.x - 12)
+		price.scale = Vector2.ONE * minf(k, 70.0 * k / price.size.y)
 		var box := Rect2(stage.at(cr.position), cr.size * k)
 		var view := _views[j]
-		var shape := view.inventory.size
-		view.cell_px = maxf(BoardFrame.MIN_SIDE, floorf(minf(box.size.x / shape.x, box.size.y / shape.y)))
+		view.cell_px = stage.cell_px
 		view.size = view.get_combined_minimum_size()
-		view.position = Vector2(box.get_center().x - view.size.x * 0.5, box.end.y - view.size.y)
-		var price := _prices[j]
-		price.max_w = floorf(float((lay.get("grid", {}) as Dictionary).get("w", 1020)) / maxf(1.0, float((lay.get("grid", {}) as Dictionary).get("cols", 7))) * k) - 4.0
-		price.position = Vector2(box.get_center().x - price.size.x * 0.5, box.end.y + gap)
+		view.position = (box.get_center() - view.size * 0.5).round()
+		price.position = Vector2(box.get_center().x - price.size.x * price.scale.x * 0.5, box.end.y + gap)
 	for p in _prices:
-		stage.move_child(p, -1)     # 价签压在货上（大件不挡价签）
-	var d := stage.design_size() * k
-	tabs.position = stage.origin() + Vector2(d.x + TAB_GAP, float((lay.get("grid", {}) as Dictionary).get("y", 160)) * k)
+		stage.move_child(p, -1)
+	var interior := stage.interior()
+	scroll.position = Vector2(interior.end.x + 2 * k, interior.position.y)
+	scroll.size = Vector2(20 * k, interior.size.y)
 
 
 ## 测试看
@@ -186,3 +263,111 @@ func prices() -> Array[PriceTag]:
 
 func ids() -> Array[StringName]:
 	return _ids
+
+
+## 只重排内柜。复制布局，避免影响其他摊位或共享的美术元数据。
+class ShelfStage extends MarketStage:
+	func _init() -> void:
+		super("market/stall", "market/stall")
+		_layout = _layout.duplicate(true)
+
+
+	const INNER_WIDTH := 1020.0
+	## 柜子上沿（顶棚和横梁）、底座的高
+	const TOP := 160.0
+	const BASE := 15.0
+
+	## 柜子里的高，每个摊都一样，切换时不移动横梁和钱牌。两行最高的甲胄放得下，底座落在整屏底边以内（比自己的矩形往下多伸一点）。
+	const INNER_HEIGHT := 605.0
+
+
+	func interior() -> Rect2:
+		return Rect2(at(Vector2(40, TOP)), Vector2(INNER_WIDTH, INNER_HEIGHT) * scale_factor())
+
+
+	func origin() -> Vector2:
+		return Vector2(super.origin().x, 0.0)
+
+
+	## 货单里最宽、最高的那件决定每一格的宽高。只绘制能完整放下的行。
+	const MIN_TAG_WIDTH := 126.0
+	const PADDING := Vector2(24, 96)
+	var heights: Array[float] = []
+	var starts: Array[int] = []
+	var offsets: Array[float] = []
+
+	## 货的格子边长（控件像素）：背包里的原尺寸；窗口小到最高的一件放不下时，全摊一起缩
+	var cell_px: float = InventoryView.CELL
+	## 上次排格子时的整棚缩放
+	var fitted_k := 0.0
+
+
+	func configure(defs: Array[ItemDef]) -> void:
+		fitted_k = scale_factor()
+		var most := Vector2.ONE
+		for def in defs:
+			if def.shape != null:
+				most = most.max(Vector2(def.shape.size_rotated(0)))
+		var room := (Vector2(INNER_WIDTH, INNER_HEIGHT) - PADDING) * fitted_k / most
+		cell_px = maxf(1.0, floorf(minf(InventoryView.CELL, minf(room.x, room.y))))
+		var box := most * cell_px / fitted_k + PADDING
+		var cols := maxi(1, floori(INNER_WIDTH / maxf(MIN_TAG_WIDTH, box.x)))
+		_layout.grid = {"cols": cols, "x": 40, "y": 160, "w": INNER_WIDTH}
+		heights.clear()
+		for i in ceili(float(defs.size()) / cols):
+			heights.append(box.y)
+		starts.assign([0])
+		var used := 0.0
+		for row in heights.size():
+			if used + heights[row] > INNER_HEIGHT and used > 0:
+				starts.append(row)
+				used = 0.0
+			used += heights[row]
+
+
+	func show_rows(first: int) -> void:
+		offsets.assign([0.0])
+		for i in range(first, heights.size()):
+			var bottom := offsets[-1] + heights[i]
+			if bottom > INNER_HEIGHT:
+				break
+			offsets.append(bottom)
+		_layout.grid.rows = offsets.size() - 1
+		_layout.grid.h = offsets[-1]
+		queue_redraw()
+
+
+	func slot(slot_index: int) -> Rect2:
+		var cols := int(_layout.grid.cols)
+		var row := floori(float(slot_index) / cols)
+		var width := INNER_WIDTH / cols
+		return Rect2(40 + slot_index % cols * width, 160 + offsets[row], width, offsets[row + 1] - offsets[row])
+
+
+	func _draw() -> void:
+		var texture := UiTheme.art_cached(_bg)
+		if texture == null:
+			return
+		var grid: Dictionary = _layout.grid
+		var k := scale_factor()
+		# 保留顶棚和横梁，柜体和底座独立于商品行数。
+		draw_texture_rect_region(texture, Rect2(origin(), Vector2(1100, 140) * k), Rect2(0, 0, 1100, 140))
+		var body := interior()
+		var start := body.position - Vector2(40, 20) * k
+		var h := body.size.y + 20 * k
+		draw_texture_rect_region(texture, Rect2(start, Vector2(40 * k, h)), Rect2(0, 140, 40, 580))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(body.size.x + 40 * k, 0), Vector2(40 * k, h)), Rect2(1060, 140, 40, 580))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(40 * k, 0), Vector2(body.size.x, h)), Rect2(183, 166, 5, 170))
+		draw_texture_rect_region(texture, Rect2(start + Vector2(0, h), Vector2(body.size.x + 80 * k, BASE * k)), Rect2(0, 720, 1100, 40))
+		for y in grid.rows:
+			for x in grid.cols:
+				var rect := slot(y * int(grid.cols) + x)
+				_draw_slot(texture, at(rect.position), rect.size * k, k)
+
+
+	func _draw_slot(texture: Texture2D, origin_px: Vector2, extent: Vector2, k: float) -> void:
+		var pos := origin_px + Vector2(4, 1) * k
+		var w := extent.x - 8 * k
+		var h := extent.y - 62 * k
+		draw_texture_rect_region(texture, Rect2(pos, Vector2(w, h)), Rect2(44, 161, 138, 122))
+		draw_texture_rect_region(texture, Rect2(pos + Vector2(0, h), Vector2(w, 54 * k)), Rect2(44, 283, 138, 57))

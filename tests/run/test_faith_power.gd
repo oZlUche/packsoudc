@@ -29,12 +29,14 @@ static func _start(items: ItemDatabase) -> RunState:
 
 
 ## 一件某信仰的道具（有的话）
+## 这位神的道具里占格最少的一件：开局的小背包装得下
 static func _item_of_faith(db: ItemDatabase, fid: StringName) -> ItemDef:
+	var out: ItemDef = null
 	for id in db.ids():
 		var d := db.get_def(id)
-		if d.has_faith() and not d.is_blessed() and FaithTags.id_of_tag(d.faith_tag()) == fid:
-			return d
-	return null
+		if d.has_faith() and not d.is_blessed() and FaithTags.id_of_tag(d.faith_tag()) == fid and (out == null or d.cell_count() < out.cell_count()):
+			out = d
+	return out
 
 
 static func _expected_gain(def: FaithDef, event: StringName, payload: Dictionary) -> int:
@@ -94,7 +96,7 @@ static func run_credit(t: TestCase) -> void:
 	var b: ItemDef = null
 	for id in defs:
 		var d := _item_of_faith(db, id)
-		if d == null:
+		if d == null or d.cell_count() > 6:     # 太大的开局背包装不下
 			continue
 		if a == null:
 			a = d
@@ -180,10 +182,7 @@ static func run_compiler_bonuses(t: TestCase) -> void:
 	if with_bonus == null:
 		return
 	var tag := with_bonus.faith_tag()
-	var board := GridInventory.new(Vector2i(8, 6), 1, true)
-	for bag_id in [&"bag_long", &"bag_leather", &"bag_small"]:
-		var bag := ItemInstance.create(db.get_def(bag_id), 0)
-		board.try_add(bag, true)
+	var board := GridInventory.new(Vector2i(8, 6), 1, false)
 	var inst := ItemInstance.create(with_bonus, 0)
 	assert(board.try_add(inst, true), "放不下")
 	board.select_faith(&"")

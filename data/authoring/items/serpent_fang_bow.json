@@ -10,11 +10,12 @@
   },
   "shape": [
     "11",
-    "10",
-    "10",
+    "11",
+    "11",
     "11"
   ],
   "rarity": 3,
+  "value": 450,
   "tags": [
     "weapon",
     "ranged",
@@ -24,7 +25,7 @@
   "material": "bone",
   "combat": {
     "base_stats": {
-      "damage": 10
+      "damage": 16
     },
     "rules": [
       {
@@ -66,11 +67,11 @@
   "adjacency": {
     "load_cells": [
       [
-        1,
+        2,
         1
       ],
       [
-        1,
+        2,
         2
       ]
     ],

@@ -60,12 +60,12 @@ static func run_catalog(t: TestCase) -> void:
 static func run_codec(t: TestCase) -> void:
 	t.begin("UNIQUE-02 · 战斗输入写出再读回，三件的效果还在；同名第二件不多给")
 	var db := U1._db()
-	var rows := [[&"greatsword", Vector2i(1, 0)], [&"late_clasp", Vector2i(0, 0)], [&"turned_mirror", Vector2i(4, 0)], [&"borrowed_flame", Vector2i(7, 0)]]
+	var rows := [[&"greatsword", Vector2i(0, 0)], [&"late_clasp", Vector2i(0, 0)], [&"turned_mirror", Vector2i(5, 0)], [&"borrowed_flame", Vector2i(7, 0)]]
 	var spec := _kit(db, rows)
 	t.eq(spec.breakers.keys(), ["clasped", "turn_at", "borrow"], "三件都读进去了")
 	var rules: Array[AbilityRule] = []
 	t.eq(BattleInputCodec.decode(BattleInputCodec.encode(spec, rules, {}), rules).breakers, spec.breakers, "写出再读回一样")
-	var two := _kit(db, rows + [[&"greatsword", Vector2i(1, 3)], [&"late_clasp", Vector2i(0, 3)], [&"turned_mirror", Vector2i(4, 3)], [&"borrowed_flame", Vector2i(7, 3)]])
+	var two := _kit(db, rows + [[&"greatsword", Vector2i(3, 0)], [&"late_clasp", Vector2i(3, 0)], [&"turned_mirror", Vector2i(5, 2)], [&"borrowed_flame", Vector2i(7, 3)]])
 	t.eq((two.breakers["clasped"] as Dictionary).size(), 1, "两枚扣：只有一枚起作用")
 #endregion
 
@@ -148,12 +148,12 @@ static func run_clasp(t: TestCase) -> void:
 	t.begin("UNIQUE-02 · 迟到扣：攒的次数和原间隔对得上，隔 0.2 秒一下，打完接回原来的节拍；没贴着的不管")
 	var db := U1._db()
 	for row: Array in [
-		[&"greatsword", [4.0, 4.2, 6.0, 8.0], [2.0, 4.0, 6.0, 8.0]],     # 2 秒：攒 2 下，第 4 秒那一下也算
-		[&"warhammer", [4.0, 5.0, 7.5], [2.5, 5.0, 7.5]],     # 2.5 秒：攒 1 下，下一次还是第 5 秒
-		[&"bengshan_lesser", [6.0], [6.0]],     # 6 秒：没有攒下的，照原样
+		[&"greatsword", [4.0, 4.2, 6.0, 8.0], [2.0, 4.0, 6.0, 8.0], Vector2i(0, 0), 0],     # 2 秒：攒 2 下，第 4 秒那一下也算
+		[&"warhammer", [4.0, 5.0, 7.5], [2.5, 5.0, 7.5], Vector2i(1, 0), 0],     # 2.5 秒：攒 1 下，下一次还是第 5 秒
+		[&"bengshan_lesser", [6.0], [6.0], Vector2i(1, 0), 1],     # 6 秒：没有攒下的，照原样
 	]:
-		var free := _kit(db, [[row[0], Vector2i(1, 0)], [&"late_clasp", Vector2i(7, 4)]])
-		var held := _kit(db, [[row[0], Vector2i(1, 0)], [&"late_clasp", Vector2i(0, 0)]])
+		var free := _kit(db, [[row[0], row[3], row[4]], [&"late_clasp", Vector2i(7, 4)]])
+		var held := _kit(db, [[row[0], row[3], row[4]], [&"late_clasp", Vector2i(0, 0)]])
 		t.eq(_fires(U1._fight(free, U1._dummy(), 8.1)), row[2], "%s 没贴着" % row[0])
 		t.eq(_fires(U1._fight(held, U1._dummy(), 8.1)), row[1], "%s 贴着" % row[0])
 	var knife := U1._fight(_kit(db, [[&"knife", Vector2i(1, 0)], [&"late_clasp", Vector2i(0, 0)]]), U1._dummy(), 6.1)
@@ -164,7 +164,7 @@ static func run_clasp(t: TestCase) -> void:
 static func run_clasp_power(t: TestCase) -> void:
 	t.begin("UNIQUE-02 · 迟到扣：攒了几下，那几下每下就加几个 20%；之后恢复；耐力不够就停，剩下的作废")
 	var db := U1._db()
-	var rows := [[&"greatsword", Vector2i(1, 0)], [&"late_clasp", Vector2i(0, 0)]]
+	var rows := [[&"greatsword", Vector2i(0, 0)], [&"late_clasp", Vector2i(0, 0)]]
 	var hits := U1._fight(_kit(db, rows), U1._dummy(), 8.1).log.filter(func(e: BattleEvent) -> bool: return e.name == BattleEvent.DAMAGE and e.side == 1 and not e.get_bool(&"crit"))
 	var dealt: Array = hits.map(func(e: BattleEvent) -> int: return roundi(StatMath.to_float(e.get_int(&"amount")) * 10.0))
 	t.eq([dealt[0], dealt[1], dealt[-1]], [406, 406, 290], "29 → 40.6，打完恢复 29（暴击的不看）")
@@ -176,7 +176,7 @@ static func run_clasp_power(t: TestCase) -> void:
 	t.check(texts.any(func(s: String) -> bool: return s.contains("迟到扣") and s.contains("匕首") and s.contains("6 下")), "战记写明攒了几下")
 	t.check(texts.any(func(s: String) -> bool: return s.contains("剩下 4 下作废")), "战记写明作废几下")
 	# 两件武器各攒各的
-	var both := _kit(db, [[&"greatsword", Vector2i(1, 0)], [&"late_clasp", Vector2i(3, 0)], [&"knife", Vector2i(4, 0)]])
+	var both := _kit(db, [[&"greatsword", Vector2i(0, 0)], [&"late_clasp", Vector2i(2, 0)], [&"knife", Vector2i(3, 0)]])
 	var counts := {}
 	for e in U1._effect(U1._fight(both, U1._dummy(), 5.0), "late_clasp"):
 		if e.payload["phase"] == "burst":

@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10 · 炼金布局</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202927;color:#203a36;font:18px "Microsoft YaHei",sans-serif}button,a{font:inherit;text-decoration:none;cursor:pointer;background:#fffefa;color:inherit;padding:9px 14px;border:1px solid #aeb9b5;border-radius:4px}button:hover:not(:disabled),button:focus-visible,a:hover{outline:2px solid #c38a43;outline-offset:-2px}button:disabled{cursor:default;color:#62726b;background:#e4e9e5;border-color:#d6ded9}.primary,.active{background:#21574e;color:#fff;border-color:#21574e}aside,header,footer,.line,nav{display:flex;align-items:center;gap:12px}aside{padding:10px 2%;font-size:14px;color:#e3eae6;flex-wrap:wrap}aside button{background:transparent;padding:7px 13px;border-color:#6f817d}aside .active{color:#143932;background:#e6ede7}i{flex:1}#wrap{margin:auto;position:relative;overflow:hidden}main{transform-origin:top left;width:1440px;height:810px;background:#f2f2ed;padding:0 36px 34px;display:grid;grid-template-rows:78px 1fr;gap:18px}header{border-bottom:1px solid #6c857b}h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:21px}small,.muted{color:#60736b;font-size:16px}
+section{background:#fffefa;border:1px solid #bdcbc3;border-radius:6px;padding:18px 22px;min-height:0}
+
+article{display:grid;grid-template-columns:1fr 544px;gap:24px;min-height:0}
+section{display:flex;flex-direction:column;gap:10px}
+h2{font-size:22px}button:disabled,select:disabled{background:#e5ebe6;color:#67736d}
+button,select{padding:9px 15px}
+select{font:inherit;border:1px solid #acbdb4;border-radius:4px;background:#fffefa;color:inherit}
+.inventory{padding:12px 22px;gap:6px}
+.inventory>small{text-align:center}
+.preview{gap:9px;padding:16px 18px}
+.preview>.line{height:40px;flex-shrink:0}
+.entry{display:grid;grid-template-columns:1fr 148px 84px 38px;align-items:center;height:46px;gap:6px;border-bottom:1px solid #dfe5dc;padding:0 6px}
+.entry>:nth-child(3){text-align:right;padding-right:10px;font-variant-numeric:tabular-nums}
+.entry>:nth-child(2),.entry>:last-child{text-align:center}
+.entry>div{display:flex;align-items:center;gap:8px}
+.entry .quantity{justify-content:center;gap:0}
+.entry img{width:44px;height:40px;object-fit:contain}
+.entry button{font-size:16px;padding:6px 4px}
+.quantity button{width:34px;height:32px;padding:0;font-size:20px}
+.quantity input{width:64px;height:32px;text-align:center;font-family:inherit;font-size:19px;font-weight:600;color:inherit;background:white;border:1px solid #b5c3bb;border-radius:4px;margin:0 4px}
+.quantity input:focus{outline:2px solid #206452;outline-offset:-2px}
+.entry button:last-child[data-a^="remove:"]{font-size:23px;padding:0;width:32px;height:32px;justify-self:center}
+.labels{height:36px;font-size:16px;background:#edf2ed;color:#465d54;flex-shrink:0}
+.review{height:368px;overflow-y:auto;scrollbar-color:#819c93 #e3e7e1}
+.review::-webkit-scrollbar{width:8px}.review::-webkit-scrollbar-thumb{background:#819c93;border-radius:4px}
+.review::-webkit-scrollbar-track{background:#e3e7e1}
+.listbox{border-bottom:1px solid #c7d2ca}
+.review p{text-align:center;padding:145px 8px 0}
+.entry.guarded{background:#fff3e5}
+.guarded b{color:#934421}
+.summary{background:#eaf1ea;padding:11px 14px;border-radius:4px;line-height:1.75}
+.summary img{width:33px;height:33px;object-fit:contain}
+.summary strong{font-size:22px;color:#1e5b4b}
+.good{color:#246150}
+.preview>.notice{height:23px}
+.warning{color:#934421;background:#faeddd;padding:10px 12px;border-radius:4px;font-size:17px}
+.actions{margin-top:auto;border-top:1px solid #c7d2ca;padding-top:13px}
+.actions button{min-width:125px}.actions .go{min-width:190px}
+.danger{background:#934421;border-color:#934421;color:white}
+.board{width:640px;height:512px;flex-shrink:0;align-self:center;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(8,1fr);gap:2px;padding:2px;background:#becbc2}
+.slot{background:#edf1e9}
+.tile{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:1px;background:#f8f6ec}
+.tile img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+.tile.selected{background:#d4e9dc;box-shadow:inset 0 0 0 3px #206452}
+.tile.special{background:#f8e1d0;box-shadow:inset 0 0 0 3px #a84c2b}
+.tile span{position:absolute;right:0;bottom:0;background:#246150;color:#fff;padding:1px 5px;font-size:14px}
+.tile.special span{background:#a84c2b}
+.tile:disabled img{opacity:.45}.tile.muted{opacity:.4}
+.inventory .line{min-height:44px}.inventory button:not(.tile),.inventory select{padding-block:6px}.filters{justify-content:space-between}
+.filters button{font-size:17px}.filters select{font-size:17px}
+.dim{color:#cedad3;font-size:14px;padding:8px 2%}
+.flag{font-size:16px;color:#984321}
+.shade{position:absolute;inset:0;display:grid;place-items:center;background:#12242080;z-index:5}
+.dialog{width:604px;padding:26px;gap:16px}
+.protected{overflow:auto;max-height:300px}
+.protected .line{height:60px;border-top:1px solid #ccd7ce}
+.protected img{width:56px;height:48px;object-fit:contain}
+.protected span{width:92px;text-align:right;color:#934421}
+</style>
+<link rel="stylesheet" href="quick-nav.css">
+<aside><strong>10　炼金草图</strong><i></i><button data-a="reset:0">未选材料</button><button data-a="reset:1">手动选取</button><button data-a="reset:2">批量选取</button><button data-a="reset:3">重要物品</button><button data-a="reset:25">25 种混选</button><i></i></aside>
+<div id="wrap"><main id="ui"></main></div>
+<script src="quick-nav.js"></script>
+<div class="dim">评审工具　·　同类合并，悬停名称可查来源分页。仓库物品与余额为演示数据，炼化仅在本页生效。</div>
+<script>
+const db={"copper_ore":{"name":"铜矿石","r":0,"w":1,"h":1,"v":5,"guard":false,"tags":["material","nature","mineral"]},"iron_ore":{"name":"铁矿石","r":1,"w":1,"h":2,"v":24,"guard":false,"tags":["material","nature","mineral"]},"silver_ore":{"name":"银矿石","r":2,"w":1,"h":1,"v":30,"guard":false,"tags":["material","nature","mineral"]},"copper_ingot":{"name":"铜锭","r":1,"w":2,"h":1,"v":24,"guard":false,"tags":["material","crafted","supply"]},"steel_ingot":{"name":"钢锭","r":2,"w":2,"h":1,"v":60,"guard":false,"tags":["material","crafted","supply"]},"mithril_ingot":{"name":"秘银锭","r":3,"w":2,"h":1,"v":150,"guard":false,"tags":["material","crafted","supply"]},"rivet_box":{"name":"铆钉盒","r":2,"w":1,"h":1,"v":30,"guard":false,"tags":["component","crafted","supply"]},"tanned_leather":{"name":"熟皮革","r":1,"w":2,"h":1,"v":24,"guard":false,"tags":["material","crafted","supply"]},"hardwood_plank":{"name":"硬木板","r":2,"w":2,"h":1,"v":60,"guard":false,"tags":["material","crafted","supply"]},"rope_coil":{"name":"麻绳卷","r":0,"w":1,"h":1,"v":5,"guard":false,"tags":["material","crafted"]},"dried_herbs":{"name":"干草药束","r":0,"w":1,"h":1,"v":5,"guard":false,"tags":["material","nature","plant","plantable"]},"nail_keg":{"name":"铁钉桶","r":1,"w":2,"h":2,"v":48,"guard":false,"tags":["component","crafted","supply"]},"beast_hide":{"name":"生兽皮","r":1,"w":3,"h":2,"v":72,"guard":false,"tags":["material","nature","beast_part"]},"silk_bolt":{"name":"丝绸卷","r":3,"w":3,"h":1,"v":225,"guard":false,"tags":["material","crafted"]},"bonesplit_claw":{"name":"裂骨爪","r":3,"w":1,"h":2,"v":150,"guard":false,"tags":["material","nature","bleed","beast_part"]},"brass_compass":{"name":"罗盘","r":3,"w":1,"h":1,"v":270,"guard":true,"tags":["valuable","crafted","treasure"]},"healing_draught":{"name":"治愈药剂","r":3,"w":1,"h":2,"v":150,"guard":false,"tags":["remedy","nature"]},"silver_brooch":{"name":"银质胸针","r":3,"w":1,"h":1,"v":280,"guard":true,"tags":["valuable","crafted","treasure"]},"blood_ruby":{"name":"血色红宝石","r":5,"w":1,"h":1,"v":1100,"guard":true,"tags":["valuable","treasure","nature"]},"commission_letter":{"name":"未署名的信","r":0,"w":1,"h":1,"v":5,"guard":true,"tags":["commission","crafted"]},"golden_horn":{"name":"黄金号角","r":4,"w":3,"h":1,"v":1000,"guard":true,"tags":["valuable","crafted","treasure"]},"sour_wheat":{"name":"酸麦","r":0,"w":1,"h":1,"v":5,"guard":false,"tags":["ingredient","nature","plant"]},"big_pumpkin":{"name":"大南瓜","r":0,"w":2,"h":2,"v":20,"guard":false,"tags":["ingredient","nature","plant","plantable"]},"wild_berry":{"name":"野莓","r":0,"w":1,"h":1,"v":5,"guard":false,"tags":["ingredient","nature","plant"]},"mountain_pear":{"name":"山梨","r":0,"w":1,"h":2,"v":10,"guard":false,"tags":["ingredient","nature","plant","plantable"]}},keys=Object.keys(db),$=id=>document.getElementById(id);
+const B=(s,a,c='',off=false)=>'<button data-a="'+a+'" class="'+c+'" '+(off?'disabled':'')+'>'+s+'</button>';
+const image=k=>'<img alt="'+db[k].name+'" src="../../../assets/items/'+k+'.png">';
+const rarities=['普通','优良','稀有','史诗','传说','神话'],tags={material:'材料',component:'零件',ingredient:'食材',valuable:'贵重品',remedy:'药剂',commission:'委托物品'};
+let rowOrder=[];
+let inventory,page,selected,dust,tag,tier,armed,timer,feedback,scene;
+function pack(numbers,page){
+ const occupied=new Set();
+ return numbers.map(index=>{
+  const k=keys[index],{w,h}=db[k];
+  for(let n=0;n<80;n++){
+   if(n%10+w>10||Math.floor(n/10)+h>8)continue;
+   let cells=Array.from({length:w*h},(_,j)=>n+Math.floor(j/w)*10+j%w);
+   if(cells.some(c=>occupied.has(c)))continue;
+   cells.forEach(c=>occupied.add(c));
+   return {id:page*100+n,k,page,n,...db[k]}
+  }
+ }).filter(Boolean)
+}
+function reset(i){
+ clearTimeout(timer);scene=i;dust=1280;tag='';tier='';page=0;feedback='';confirming=armed=false;offset=0;
+ inventory=pack([3,4,0,1,2,5,6,7,8,10,9,11,12,16,19,15,17,18,14,13,22,23,21,24,20,0,2,6,16,9,10,7,8,1,3],0).concat(pack([8,10,1,12,3,7,16,9,11,22,23,20,15,24],1));
+ inventory[2].mark='锁';inventory[5].mark='藏';inventory[7].mark='携';
+ rowOrder=[];selected=[];
+ if(i===1)selected=[inventory[1],inventory[8],inventory[10]];
+ if(i===2){tag='material';selected=plan()}
+ if(i===3)selected=[inventory[1],inventory[6],inventory.find(a=>a.k==='commission_letter'),inventory.find(a=>a.k==='blood_ruby'),inventory.find(a=>a.page===1&&a.k==='brass_compass')];
+ if(i>=16){
+  const pool=inventory.filter(a=>a.mark!=='锁');
+  const kinds=[...new Set(pool.map(a=>a.k))].slice(0,i);
+  selected=pool.filter(a=>kinds.includes(a.k))
+ }
+ render()
+}
+const match=a=>(!tag||a.tags.includes(tag))&&(tier===''||a.r===+tier);
+const plan=()=>tag?inventory.filter(a=>match(a)&&!a.guard&&!a.mark):[];
+const same=batch=>batch.length&&batch.length===selected.length&&batch.every(a=>selected.includes(a));
+function stock(){
+ let html='',batch=plan();
+ const area=(n,w=1,h=1)=>'grid-area:'+(Math.floor(n/10)+1)+' / '+(n%10+1)+' / span '+h+' / span '+w;
+ for(let n=0;n<80;n++)html+='<div class="slot" style="'+area(n)+'"></div>';
+ for(const a of inventory.filter(a=>a.page===page)){
+  const on=selected.includes(a);
+  html+='<button data-a="item:'+a.id+'" style="'+area(a.n,a.w,a.h)+'" class="tile '+(on?(a.guard?'special':'selected'):match(a)?'':'muted')+'" aria-pressed="'+on+'" title="'+a.name+(on?' · 点击取消选择':'')+' · '+rarities[a.r]+' · 售价 '+a.v+(a.guard?' · 重要物品':'')+'" '+(a.mark==='锁'?'disabled':'')+'>'+image(a.k)+((on||a.mark)?'<span>'+(on?'✓':a.mark)+'</span>':'')+'</button>'
+ }
+ const filter=(key,label,opts,value)=>'<select aria-label="'+label+'" id="'+key+'"><option value="">'+label+'</option>'+Object.entries(opts).map(([v,s])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+s+'</option>').join('')+'</select>';
+ return '<section class="inventory"><div class="line"><h2>仓库选料</h2><i></i>'+[0,1].map(n=>B('第 '+(n+1)+' 页 · 已选 '+selected.filter(a=>a.page===n).length,'page:'+n,n===page?'active':'')).join('')+'</div><div class="line filters">'+filter('tag','选择标签',tags,tag)+filter('tier','全部稀有度',rarities,tier)+'<i></i>'+B(same(batch)?'取消批选':'批量选择 '+batch.length+' 件','auto','',!batch.length)+'</div><div class="board">'+html+'</div><small>'+(tag?'跨页匹配 '+inventory.filter(match).length+' 件，批选跳过 '+(inventory.filter(match).length-batch.length)+' 件。':'点击物品可跨页选择，批量选择需先指定标签。')+'　锁 · 锁定　藏 · 收藏　携 · 出征携带</small></section>'
+}
+
+let confirming=false,offset=0;
+const gainOf=value=>Math.max(selected.length,Math.floor(value*.6));
+function confirmation(risk,gain){
+ const rows=risk.map(a=>'<div class="line">'+image(a.k)+'<b>'+a.name+'</b><i></i><small>第 '+(a.page+1)+' 页</small><span>'+(a.tags.includes('commission')?'委托物品':'珍贵物品')+'</span></div>').join('');
+ return '<div class="shade"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="ask"><h2 id="ask">确认炼化重要物品？</h2><p>共选中 '+selected.length+' 件，其中以下 '+risk.length+' 件需要特别确认。</p><div class="protected">'+rows+'</div><div class="warning">炼化后无法取回，请确认不再需要这些物品。</div><div class="line"><span>万物之尘　+'+gain+'</span><i></i><b>'+dust+' → '+(dust+gain)+'</b></div><footer class="actions">'+B('返回选料','back')+'<i></i>'+B('确认炼化全部 '+selected.length+' 件','accept','danger')+'</footer></section></div>'
+}
+function byKind(items){
+ const groups=new Map();
+ for(const a of items){
+  if(!groups.has(a.k))groups.set(a.k,[]);
+  groups.get(a.k).push(a)
+ }
+ return groups
+}
+function candidate(k,adding){
+ const pool=adding?inventory.filter(a=>a.k===k&&!a.mark&&!selected.includes(a)):selected.filter(a=>a.k===k).reverse();
+ return pool.find(a=>a.page===page)||pool[0]
+}
+function materialRow([k,units]){
+ const name=db[k].name,price=units.reduce((s,a)=>s+a.v,0),guarded=units.some(a=>a.guard);
+ const pages=[0,1].map(n=>'第 '+(n+1)+' 页 '+units.filter(a=>a.page===n).length+' 件').join('，');
+ const adjust=(cmd,text,off)=>'<button data-a="'+cmd+':'+k+'" aria-label="'+name+(cmd==='remove'?'整行移除':text)+'" '+(off?'disabled':'')+'>'+text+'</button>';
+ return '<div class="entry '+(guarded?'guarded':'')+'" data-key="'+k+'"><div title="'+pages+'">'+image(k)+'<b>'+name+'</b></div><div class="quantity">'+adjust('minus','−',false)+'<input inputmode="numeric" autocomplete="off" aria-label="'+name+'数量" title="输入数量，聚焦后滚轮调节，0 取消整行" data-qty="'+k+'" value="'+units.length+'">'+adjust('plus','＋',!candidate(k,true))+'</div><span>'+price+'</span>'+adjust('remove','×',false)+'</div>'
+}
+function render(){
+ const count=selected.length,value=selected.reduce((sum,a)=>sum+a.v,0),gain=gainOf(value),risk=selected.filter(a=>a.guard);
+ const groups=byKind(selected);
+ rowOrder=[...new Set([...rowOrder.filter(k=>groups.has(k)),...groups.keys()])];
+ const rows=rowOrder.map(k=>materialRow([k,groups.get(k)])).join('');
+ const tip=risk.length?'<span class="flag">含 '+risk.length+' 件重要物品</span>':'';
+ const summary='<div class="summary"><div class="line"><img src="../../../assets/ui/alchemy/dust.png" alt=""><b>万物之尘</b><i></i><strong>'+dust+' → '+(dust+gain)+'</strong><b class="good">+'+gain+'</b></div><div class="line"><span>出售可得 '+value+' 金币</span><i></i><span>炼化折损 40%</span></div></div>';
+ const preview='<section class="preview"><div class="line"><h2>已选材料</h2><b>'+groups.size+' 种 · '+count+' 件</b><i></i>'+tip+'</div><div class="listbox"><div class="entry labels"><span>材料名称</span><span>选中数量</span><span>售价小计</span><span>操作</span></div><div class="review">'+(rows||'<p class="muted">从左侧仓库点选物品，或按标签批量选择</p>')+'</div></div><div class="line notice"><small class="good" role="status">'+(feedback||(armed?'请在 2 秒内再次确认':'点选仓库物品可增减，× 取消整行。'))+'</small><i></i><small id="range"></small></div>'+summary+'<footer class="actions">'+B('清空选择','clear','',!count)+'<i></i>'+B(armed?'再次确认炼化':'炼化 '+count+' 件','go','go '+(risk.length?'danger':'primary'),!count)+'</footer></section>';
+ const blocked=confirming?' inert':'';
+ $('ui').innerHTML='<header'+blocked+'><a href="base.html">← 基地</a>'+quickNav.trigger+'<i></i><h1>炼金</h1></header><article'+blocked+'>'+stock()+preview+'</article>'+(confirming?confirmation(risk,gain):'');
+ const list=document.querySelector('.review'),range=$('range');
+ if(list)list.scrollTop=offset;
+ if(groups.size>8){
+  const showRange=()=>{const h=list.firstElementChild.offsetHeight;
+   range.textContent=(1+Math.floor((list.scrollTop+1)/h))+'–'+Math.min(groups.size,Math.ceil((list.scrollTop+list.clientHeight-1)/h))+' / '+groups.size
+  };
+  list.onscroll=showRange;showRange()
+ }
+ if(confirming)document.querySelector('[data-a=back]').focus();
+ document.querySelectorAll('aside [data-a]').forEach(b=>b.classList.toggle('active',b.dataset.a==='reset:'+scene))
+}
+function dissolve(){
+ cancel();confirming=false;offset=0;
+ const gain=gainOf(selected.reduce((n,a)=>n+a.v,0));
+ dust+=gain;feedback='已炼化 '+selected.length+' 件，获得 '+gain+' 万物之尘';
+ inventory=inventory.filter(a=>!selected.includes(a));selected=[];
+}
+function cancel(){clearTimeout(timer);armed=false}
+function setAmount(field,value){
+ const k=field.dataset.qty;
+ offset=document.querySelector('.review').scrollTop;
+ cancel();
+ let n=selected.filter(a=>a.k===k).length;
+ while(n!==value){
+  const adding=value>n,unit=candidate(k,adding);
+  if(!unit)break;
+  if(adding)selected.push(unit);else selected.splice(selected.indexOf(unit),1);
+  n+=adding?1:-1
+ }
+ feedback=db[k].name+(n===0?' 已取消选择':(n<value?' 最多可选 ':' 已选 ')+n+' 件');
+ render();
+ const next=document.querySelector('[data-qty="'+k+'"]');
+ if(next){next.focus({preventScroll:true});if(n<value)next.select();else next.setSelectionRange(String(n).length,String(n).length)}
+}
+document.addEventListener('focusin',e=>{if(e.target.dataset.qty)e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.dataset.qty)e.target.value=selected.filter(a=>a.k===e.target.dataset.qty).length});
+document.oninput=e=>{
+ const f=e.target;if(!f.dataset.qty)return;
+ if(armed){cancel();document.querySelector('.go').textContent='炼化 '+selected.length+' 件';document.querySelector('[role=status]').textContent=''}
+ if(!f.value)return;
+ if(!/^\d+$/.test(f.value)){f.value=selected.filter(a=>a.k===f.dataset.qty).length;f.select();return}
+ setAmount(f,Number(f.value))
+};
+document.addEventListener('wheel',e=>{
+ const f=e.target;
+ if(!f.dataset.qty||document.activeElement!==f||!e.deltaY||e.ctrlKey)return;
+ e.preventDefault();
+ setAmount(f,Math.max(0,selected.filter(a=>a.k===f.dataset.qty).length-Math.sign(e.deltaY)))
+},{passive:false});
+document.onchange=e=>{offset=document.querySelector('.review')?.scrollTop??offset;if(e.target.id==='tag')tag=e.target.value;else if(e.target.id==='tier')tier=e.target.value;else return;cancel();feedback='';render()};
+document.onclick=e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const [a,k]=b.dataset.a.split(':');
+ offset=document.querySelector('.review')?.scrollTop??offset;
+ if(confirming){
+  if(a==='accept')dissolve();else if(a==='back')confirming=false;else return;
+  render();return
+ }
+ if(a==='reset')return reset(+k);
+ if(a==='auto'||a==='clear')offset=0;
+ if(a!=='go')cancel();feedback='';
+ if(a==='page')page=+k;
+ if(a==='item'){const item=inventory.find(t=>t.id===+k);if(!item||item.mark==='锁')return;selected=selected.includes(item)?selected.filter(v=>v!==item):[...selected,item]}
+ if(a==='auto'){const pool=plan();selected=same(pool)?[]:pool}
+ if(a==='clear')selected=[];
+ if(a==='remove')selected=selected.filter(item=>item.k!==k);
+ if(a==='plus'||a==='minus'){
+  const adding=a==='plus',unit=candidate(k,adding);
+  if(!unit)return;
+  selected=adding?[...selected,unit]:selected.filter(item=>item!==unit);
+  feedback=unit.name+(adding?' +1':' −1')+'　·　第 '+(unit.page+1)+' 页';
+ }
+
+ if(a==='go'&&selected.length){
+  if(selected.some(a=>a.guard))confirming=true;
+  else if(!armed){armed=true;timer=setTimeout(()=>{offset=document.querySelector('.review')?.scrollTop??offset;cancel();render()},2000)}
+  else dissolve()
+ }
+ render()
+}
+window.addEventListener('click',e=>{if(armed&&e.target.closest('[data-quick],[data-dir]')){cancel();$('ui').querySelector('.go').textContent='炼化 '+selected.length+' 件';const tip=$('ui').querySelector('.warning,[role=status]');tip.textContent=tip.classList.contains('warning')?tip.textContent.replace('再次确认　',''):''}},true);
+onkeydown=e=>{if(e.target.dataset.qty&&['Enter','Escape'].includes(e.key)){e.preventDefault();e.target.blur();return}if(e.key==='Escape'){if(armed||confirming){cancel();confirming=false;render()}else location.href='base.html'}};
+function fit(){let k=Math.max(.15,Math.min(innerWidth*32/33/1440,(innerHeight-document.querySelector('aside').offsetHeight-54)/810));$('wrap').style.cssText='width:'+1440*k+'px;height:'+810*k+'px';$('ui').style.transform='scale('+k+')'}
+reset(2);onresize=fit;fit()
+</script></html>

@@ -2,7 +2,7 @@
 ##
 ## 生肉 = 食堂表里归「肉」的食材，器官（带进食特性的）不算。一件生肉烤成一件烤肉，大小、种类都不管。
 ## - 局内：站在休息点（篝火）上，背包里的生肉多一个【烤】/【全部烤】（[method roast_on_board]）：就地换成烤肉，原位放不下就找空位，再放不下落到地上。
-## - 局外：食堂页【烤肉】把食材仓库里的生肉全烤了，烤肉进仓库（[method roast_pantry]）。
+## - 局外：食堂页【烤肉】把食材仓库里选的生肉烤了，烤肉进仓库（[method roast_pantry]）。
 ## 纯逻辑，界面在 [InventoryPanel] / [CanteenPanel]
 class_name Roast
 extends RefCounted
@@ -83,16 +83,33 @@ static func raw_on_board(run: RunState) -> int:
 	return n
 
 
-## 局外：食材仓库里的生肉全烤了，烤肉进仓库。返回 {烤肉 id: 件数}
-static func roast_pantry(meta: MetaState, items: ItemDatabase) -> Dictionary:
+## 食材仓库里有哪些生肉：{生肉 id: 件数}
+static func raw_in_pantry(meta: MetaState) -> Dictionary:
+	var out := {}
+	if meta == null or meta.canteen == null or meta.canteen.store == null:
+		return out
+	for it: ItemInstance in meta.canteen.store.items():
+		if is_raw_meat(it.def):
+			out[it.def.id] = int(out.get(it.def.id, 0)) + 1
+	return out
+
+
+## 局外：食材仓库里的生肉烤了，烤肉进仓库。[param want] = 每种烤几件（{生肉 id: 件数}），空的 = 全烤。返回 {烤肉 id: 件数}
+static func roast_pantry(meta: MetaState, items: ItemDatabase, want: Dictionary = {}) -> Dictionary:
 	var out := {}
 	if meta == null or meta.canteen == null or meta.canteen.store == null or items == null:
 		return out
 	var raw: Array[ItemInstance] = []
+	var left := want.duplicate()
 	for it in meta.canteen.store.items():
 		var inst := it as ItemInstance
-		if is_raw_meat(inst.def):
-			raw.append(inst)
+		if not is_raw_meat(inst.def):
+			continue
+		if not want.is_empty():
+			if int(left.get(inst.def.id, 0)) <= 0:
+				continue
+			left[inst.def.id] -= 1
+		raw.append(inst)
 	for inst in raw:
 		var def := items.get_def(roast_id(inst.def))
 		if def == null:

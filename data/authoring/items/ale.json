@@ -9,8 +9,10 @@
     "en": ""
   },
   "shape": [
-    "1"
+    "11",
+    "11"
   ],
+  "value": 5,
   "tags": [
     "food",
     "crafted"

@@ -4,36 +4,14 @@ const Support := preload("res://tests/ui/test_run_records_261.gd")
 
 
 static func frame_navigation(t: TestCase, root: Window) -> void:
-	t.begin("UI audit · independent group folding preserves page and modal state")
+	t.begin("UI audit · system modal covers the overview; badges stay with their host")
 	var f := Support._flow()
 	preload("res://tests/run/flow_support.gd").pass_tutorials(f)
 	var screen = Support._screen(f, root)
-	for group in ["commissions", "logistics", "shelf"]:
-		screen.show_tab(group)
-		for i in 3:
-			var sub: String = screen.sub_tab()
-			screen.toggle_group(group)
-			t.eq(screen.tab(), group, "fold keeps active group")
-			t.eq(screen.sub_tab(), sub, "fold keeps active subpage")
-			t.eq(screen._expanded_group, "", "arrow folds")
-			screen.toggle_group(group)
-			t.eq(screen._expanded_group, group, "arrow expands")
-			t.eq(screen.tab(), group, "expand keeps content")
-		screen.toggle_group(group)
-		screen.toggle_tab(group)
-		t.eq(screen._expanded_group, group, "label reopens collapsed active group")
-	screen.show_tab("warehouse")
-	t.eq(screen._expanded_group, "logistics", "CAMP-TIDY-01: pages without a group show the three camp places")
-	t.check(screen.navigation_width() >= screen._nav_content.get_combined_minimum_size().x, "budget uses real navigation minimum")
-	screen.show_tab("expedition")
 	screen.toggle_system_menu()
-	t.check(not screen._new_run_btn.visible, "system modal blocks detached expedition action")
-	screen.system_settings()
-	t.check(not screen._new_run_btn.visible, "nested settings cannot expose expedition action")
-	screen.close_system_settings()
-	t.check(not screen._new_run_btn.visible, "returning to system menu keeps background action hidden")
+	t.check(screen._sys_menu.get_index() > screen._margin.get_index() or screen._sys_menu.z_index > 0, "system modal covers the expedition action")
 	screen.toggle_system_menu()
-	t.check(screen._new_run_btn.visible, "closing system modal restores action")
+	t.check(screen.expedition_board().start_btn.is_visible_in_tree(), "closing system modal restores action")
 	var host := Button.new()
 	screen.add_child(host)
 	for count in [0, 1, 24]:
@@ -75,7 +53,7 @@ static func frame_records(t: TestCase, root: Window) -> void:
 		t.check(not records._item_tip.is_showing(), "closing window releases tooltip even if pinned")
 		records.show()
 		records.show_list()
-		t.eq(records._item_tip, null, "returning list releases tooltip owner")
+		t.check(not records._item_tip.is_showing(), "relisting leaves no tooltip open")
 	root.remove_child(records)
 	records.free()
 	Support._cleanup()
@@ -91,19 +69,14 @@ static func _tiles(node: Node) -> Array[CodexTile]:
 
 
 static func frame_nursery(t: TestCase, root: Window) -> void:
-	t.begin("UI audit · nursery follows assigned width, not its inflated container width")
+	t.begin("UI audit · 苗圃：左田右表在整页宽里放得下，换栏后地还接着拖拽层")
 	var f := Support._flow()
 	var panel = load("res://ui/game/nursery_panel.gd").new()
 	root.add_child(panel)
 	panel.setup(f)
-	var view: InventoryView = panel.field_view
-	for width in [350.0, 700.0, 350.0]:
-		panel._body.size.x = 1000.0
-		panel.fit_width(width)
-		t.check(panel.get_combined_minimum_size().x <= width, "responsive minimum fits assigned column")
-		t.eq(panel._slips.columns, 1 if width < 400 else 3, "columns use budget even when old body is too wide")
-		t.eq(panel._field_row.vertical, width < 400, "harvest moves below field in narrow layout")
-		t.eq(panel.field_view, view, "resize preserves registered drag target")
+	t.check(panel.get_combined_minimum_size().x <= 1700.0, "最窄宽度放得进整页（%s）" % panel.get_combined_minimum_size())
+	t.check(panel.field_view.is_inside_tree() and panel.field_view.inventory == f.meta.nursery.field(0), "地在")
+	t.eq(panel.list_scroll().horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "表不横着滚")
 	root.remove_child(panel)
 	panel.free()
 	Support._cleanup()
@@ -160,18 +133,20 @@ static func frame_modal_focus_scroll_key(t: TestCase, root: Window) -> void:
 
 
 static func frame_record_text(t: TestCase, root: Window) -> void:
-	t.begin("UI audit · long record columns reflow without shrinking the selected text tier")
-	var row := RecordRow.new()
-	root.add_child(row)
-	row.size = Vector2(700, 44)
-	row.setup(["Run 1000", "11-30 18:59", "A long English chapter name", "Andreus", "Extracted", "979 points", "Worth 9999 · 999 coins", "999 steps"], UiPalette.GOOD)
-	row._reflow()
-	t.check(row.custom_minimum_size.y > 44.0, "long columns add height instead of losing characters")
-	for i in row.columns.size():
-		t.eq(row.column_size(i), UiTheme.sz(20), "column keeps selected font size")
-		t.check(row._paragraph(i).get_size().y + 16.0 <= row.custom_minimum_size.y, "wrapped content fits measured row")
-	root.remove_child(row)
-	row.free()
+	t.begin("UI audit · long record entries reflow without shrinking the selected text tier")
+	var cols := ["Run 1000", "11-30 18:59", "A long English chapter name", "Andreus", "Defeated · lost to the core after a long fight", "979 points"]
+	var row := RunRecordsWindow.entry_of(cols, func(): pass)
+	var short := RunRecordsWindow.entry_of(["Run 1", "11-30 18:59", "", "", "Extracted", "9 points"], func(): pass)
+	for r: Button in [row, short]:
+		root.add_child(r)
+		r.size = Vector2(300, 44)
+		r.notification(CanvasItem.NOTIFICATION_DRAW)     # 按键画的时候才按现宽折行（平时下一帧自己画）
+	t.check(row.autowrap_mode != TextServer.AUTOWRAP_OFF and not row.clip_text, "long entries wrap, never clip")
+	t.check(row.get_minimum_size().y > short.get_minimum_size().y, "long entries add height instead of losing characters")
+	t.eq(row.get_theme_font_size("font_size"), short.get_theme_font_size("font_size"), "entry keeps selected font size")
+	for r: Button in [row, short]:
+		root.remove_child(r)
+		r.free()
 
 
 static func frame_settings_remake(t: TestCase, root: Window) -> void:
@@ -184,7 +159,6 @@ static func frame_settings_remake(t: TestCase, root: Window) -> void:
 	preload("res://tests/run/flow_support.gd").pass_tutorials(f)
 	var screen = Support._screen(f, root)
 	screen.show_tab("smithy")
-	screen.toggle_group("logistics")
 	var payloads: Array[Dictionary] = []
 	screen.remake_requested.connect(func(payload: Dictionary): payloads.append(payload))
 	screen.toggle_system_menu()
@@ -197,7 +171,6 @@ static func frame_settings_remake(t: TestCase, root: Window) -> void:
 	t.eq(payloads.size(), 1, "changed explicit font size requests exactly one reconstruction")
 	if not payloads.is_empty():
 		t.eq(payloads[0]["tab"], "smithy", "current facility survives reconstruction")
-		t.eq(payloads[0]["expanded_group"], "", "collapsed navigation stays collapsed")
 		t.check(payloads[0]["system_menu"], "settings returns to system menu")
 	root.remove_child(screen)
 	screen.free()

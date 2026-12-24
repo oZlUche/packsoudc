@@ -157,7 +157,7 @@ static func run_migration(t: TestCase) -> void:
 
 
 static func frame_page(t: TestCase, root: Window) -> void:
-	t.begin("342 B3 · 后勤「苗圃」：垦户社没来不列；来了没办首单是说明板；开了能种，熟了后勤页签挂「可收获」；字不裸")
+	t.begin("342 B3 · 后勤「苗圃」：垦户社没来不列；来了没办首单是说明板；开了能种，熟了苗圃键挂「可收获」；字不裸")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	Support.pass_tutorials(f)
@@ -178,9 +178,10 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	s = W178._screen(f, root)
 	s.show_tab("nursery")
 	t.check(not s.locked_page().visible and s.nursery_panel().is_visible_in_tree(), "开了：苗圃页")
-	var tab := (s.sub_tab_buttons() as Dictionary).get("nursery", null) as Button
-	t.check(tab != null and tab.icon != null, "苗圃那颗图标换成「可收获」小图（CAMP-TIDY-01）")
-	t.check(tab.tooltip_text.contains(UiText.t("nursery.ripe")), "悬停写「可收获」")
+	var tab := s.sub_tab_buttons().get("nursery", null) as Button
+	var mark := tab.get_node_or_null("RipeMark") as TextureRect if tab != null else null
+	t.check(mark != null and mark.visible and mark.texture != null, "苗圃键挂「可收获」小图")
+	t.eq(tab.tooltip_text, UiText.t("nursery.ripe"), "悬停写「可收获」")
 	var p = s.nursery_panel()
 	t.check(p != null and p.find_child("Harvest_0", true, false) != null, "有【收获】")
 	t.eq(s.backdrop_name(), "nursery/scene", "作者 11-27：农田背景铺满整屏")
@@ -192,7 +193,7 @@ static func frame_page(t: TestCase, root: Window) -> void:
 		t.check(why_l.text.contains("干草药束"), "写明缺哪样：%s" % why_l.text)
 	t.eq(Bare.audit(p, "nursery342"), [] as Array[String], "字不裸")
 	p.harvest(0)
-	t.check(tab.icon == null, "收了：换回来")
+	t.check(not (tab.get_node("RipeMark") as Control).visible, "收了：小图摘掉")
 	s.queue_free()
 	W178._cleanup()
 

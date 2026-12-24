@@ -230,19 +230,19 @@ static func frame_smithy(t: TestCase, root: Window) -> void:
 	s.show_tab("smithy")
 	var sp = s.smithy_panel()
 	sp.open_recipe(BOW)
-	var scroll: RecipeScroll = sp.recipe_scroll()
-	t.check(scroll.prep_key().visible and scroll.swap_keys().size() == 2 and scroll.forge_key.disabled, "两颗【抵】、一颗【备料】")
-	scroll.prep_key().button_pressed = true
+	var scroll: ForgeDrawer = sp.drawer()
+	t.check(scroll.options.prep_key().visible and scroll.options.swap_keys().size() == 2 and scroll.why() != "", "两颗【抵】、一颗【备料】")
+	scroll.options.prep_key().button_pressed = true
 	t.eq(f.meta.prep, BOW, "留上了")
-	t.check(scroll.prep_key().button_pressed and scroll.notice_label().visible, "写还差：%s" % scroll.notice_label().text)
-	scroll.swap_keys()[0].button_pressed = true
+	t.check(scroll.options.prep_key().button_pressed and scroll.options.notice_label().visible, "写还差：%s" % scroll.options.notice_label().text)
+	scroll.options.swap_keys()[0].button_pressed = true
 	t.eq(sp.swapped_lines(), ["ironwood_branch"] as Array[String], "抵铁木")
-	scroll.swap_keys()[1].button_pressed = true
+	scroll.options.swap_keys()[1].button_pressed = true
 	t.eq(sp.swapped_lines(), ["rope_coil"] as Array[String], "2 级：换成抵绳子")
 	_add(f, &"ironwood_branch")
 	sp.rebuild()
-	t.check(not scroll.forge_key.disabled, "能打了")
+	t.check(scroll.why() == "", "能打了")
 	t.eq(sp.dust_choice(), {"rope_coil": 1}, "选料窗少挑一卷")
-	scroll.prep_key().button_pressed = false
+	scroll.options.prep_key().button_pressed = false
 	t.eq(f.meta.prep, &"", "放开")
 	s.queue_free()
