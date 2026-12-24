@@ -203,6 +203,8 @@ var last_carry_funds: int = 0
 var bench_carry: Dictionary = {}
 ## STEWARD-01：上一趟怎么出的门（角色、图、规模、难度、信仰、预设、包与道具各在哪格），【照上回再来】照它摆（[RepeatTrip]）。没出发过 = 空，不写键
 var last_trip: Dictionary = {}
+## DAILY-01：今天的路、这周的路最近几次最好的分，和领过的头一次（[SameRoad]）
+var roads: Dictionary = {}
 ## 430（作者 2026-12-04）：仓库「整理」上回选的排法（[constant GridTidy.SORT_KIND] / SIZE / RARITY），默认按类型
 var tidy_sort: int = 0
 ## 265（作者 2026-10-29 16:43）：收藏的道具种类（id）。只做标记与筛选 —— 一键出售 / 出售同类跳过，仓库「只看收藏」、图鉴「收藏」档（[ItemFavorites]）
@@ -1428,6 +1430,8 @@ func to_dict() -> Dictionary:
 		out["bag_tunes"] = tunes     # TECH-TUNE-01：同上
 	if old_pack_claimed:
 		out["old_pack_claimed"] = true     # P06-2A：只加带默认值的键，不升版
+	if not roads.is_empty():
+		out["roads"] = roads.duplicate(true)     # DAILY-01：走成过才写
 	if not last_trip.is_empty():
 		out["last_trip"] = last_trip.duplicate(true)     # STEWARD-01：同上
 	P06MapParcels.to_save(self, out)     # P06-3 r2
@@ -1597,6 +1601,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	m.last_carry_funds = maxi(0, int(d.get("last_carry_funds", 0)))
 	m.bench_carry = _bench_carry_of(d.get("bench_carry", {}))     # BENCH-01
 	m.last_trip = RepeatTrip.from_save(d.get("last_trip"))
+	m.roads = SameRoad.read(d.get("roads"))
 	m.tidy_sort = clampi(int(d.get("tidy_sort", 0)), 0, 2)     # 430
 	for id in d.get("coach_seen", []):
 		m.coach_seen.append(String(id))

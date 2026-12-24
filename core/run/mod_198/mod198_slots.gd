@@ -13,7 +13,7 @@ extends RefCounted
 
 static func _files(s: SaveSlots, n: int) -> Array:
 	var out: Array = []
-	for p in [s.meta_path(n), s.run_path(n), s.repair_path(n)]:
+	for p: String in [s.meta_path(n), s.run_path(n), s.repair_path(n)] + RoadTrip.files(s.run_path(n), s.meta_path(n)):
 		out.append(p)
 		out.append(AtomicFile.prev_path(p))
 	return out

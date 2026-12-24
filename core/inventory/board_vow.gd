@@ -22,7 +22,9 @@ const KEYS: Array[String] = [SOLE_KEY, KEPT_KEY, SPOT_KEY]
 ## 一样一件：这两类不算
 const FREE_TAGS: Array[StringName] = [&"material", &"ammo"]
 
+## 守着哪一条；这周的路（DAILY-01）一次守两条，写成「a+b」
 var rule: StringName = &""
+var _on := {}
 ## 定了不动：现在能不能重新摆 `func() -> bool`（休息点、商店）
 var calm: Callable = Callable()
 ## 一只包：还没有那一只（空手出门的角色）
@@ -31,12 +33,41 @@ var open := false
 
 func _init(p_rule: StringName = &"") -> void:
 	rule = p_rule
+	for part in parts(p_rule):
+		_on[part] = true
+
+
+#region 一次守几条
+static func parts(p_rule: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for s in String(p_rule).split("+", false):
+		out.append(StringName(s))
+	return out
+
+
+static func join(list: Array) -> StringName:
+	return StringName("+".join(PackedStringArray(list.map(func(r: StringName) -> String: return String(r)))))
+
+
+## 每一条都认得（空的不算）
+static func valid(p_rule: StringName) -> bool:
+	var list := parts(p_rule)
+	return not list.is_empty() and list.all(ALL.has)
+
+
+static func holds(p_rule: StringName, one: StringName) -> bool:
+	return p_rule == one or parts(p_rule).has(one)
+
+
+func on(one: StringName) -> bool:
+	return _on.has(one)
+#endregion
 
 
 #region 棋盘问的
 ## 这个定义在盘上算不算包：一只包的时候只有带着记号的算；空手出门的，头一只算
 func is_live_bag(def: ItemDef) -> bool:
-	return rule != ONE_BAG or open or is_sole(def)
+	return not on(ONE_BAG) or open or is_sole(def)
 
 
 static func is_sole(def: ItemDef) -> bool:
@@ -45,7 +76,7 @@ static func is_sole(def: ItemDef) -> bool:
 
 ## 同名的已经有一件了（[param uid] 自己不算）
 func has_twin(board: GridInventory, def: ItemDef, uid: int) -> bool:
-	if rule != EACH_ONCE or def == null or counts_free(def):
+	if not on(EACH_ONCE) or def == null or counts_free(def):
 		return false
 	for it: ItemInstance in board.items():
 		if it.uid != uid and it.def.id == def.id:
@@ -67,7 +98,7 @@ func may_place(board: GridInventory, inst: ItemInstance, origin: Vector2i, rot: 
 
 ## 定了不动：这一件的位置已经定下，现在也不能重摆
 func is_set(inst: ItemInstance) -> bool:
-	return rule == STILL and spot_of(inst).size() == 3 and not is_calm()
+	return on(STILL) and spot_of(inst).size() == 3 and not is_calm()
 
 
 func is_calm() -> bool:
@@ -81,11 +112,11 @@ static func spot_of(inst: ItemInstance) -> Array:
 
 ## 摆好了，记一笔
 func note_placed(inst: ItemInstance) -> void:
-	if rule == NO_DROP and not inst.is_pinned():
+	if on(NO_DROP) and not inst.is_pinned():
 		inst.state[KEPT_KEY] = true
-	elif rule == STILL:
+	if on(STILL):
 		inst.state[SPOT_KEY] = [inst.origin.x, inst.origin.y, posmod(inst.rotation, 4)]
-	elif rule == ONE_BAG and open and inst.def.is_bag:
+	if on(ONE_BAG) and open and inst.def.is_bag:
 		open = false
 		mark_sole(inst)
 
@@ -100,7 +131,7 @@ static func is_kept(inst: ItemInstance) -> bool:
 ## 棋盘变了之后对一遍：那一只包的定义被换过（长了格、拆了衬）也还认得出
 static func sync(c: ItemContainer) -> void:
 	var g := c as GridInventory
-	if g == null or g.vow == null or g.vow.rule != ONE_BAG:
+	if g == null or g.vow == null or not g.vow.on(ONE_BAG):
 		return
 	var any := false
 	for it: ItemInstance in g.items():
@@ -136,9 +167,9 @@ static func wipe(inst: ItemInstance) -> void:
 #region 出发前
 ## 这样带能不能守这一条（空 = 能），原因写成一句。[param items] = 棋盘上的全部
 static func start_why(p_rule: StringName, items: Array) -> String:
-	if p_rule == ONE_BAG and items.filter(func(i: ItemInstance) -> bool: return i.def.is_bag and not i.is_pinned() and not i.state.has("role_loan")).size() > 1:
+	if holds(p_rule, ONE_BAG) and items.filter(func(i: ItemInstance) -> bool: return i.def.is_bag and not i.is_pinned() and not i.state.has("role_loan")).size() > 1:
 		return UiText.t("rule.start_one_bag")
-	if p_rule == EACH_ONCE:
+	if holds(p_rule, EACH_ONCE):
 		var seen := {}
 		for it: ItemInstance in items:
 			if counts_free(it.def) or it.is_pinned():
@@ -157,13 +188,13 @@ func refusal(board: GridInventory, inst: ItemInstance) -> String:
 		return UiText.t("rule.stop_each_once") % Names.of(inst.def)
 	if is_set(inst):
 		return UiText.t("rule.stop_still_hands") % Names.of(inst.def)
-	return UiText.t("rule.stop_no_drop") % Names.of(inst.def) if rule == NO_DROP and is_kept(inst) else ""
+	return UiText.t("rule.stop_no_drop") % Names.of(inst.def) if on(NO_DROP) and is_kept(inst) else ""
 
 
 static func name_of(p_rule: StringName) -> String:
-	return UiText.t("rule.name_" + String(p_rule).trim_prefix("rule_"))
+	return UiText.t("rule.and").join(PackedStringArray(parts(p_rule).map(func(r: StringName) -> String: return UiText.t("rule.name_" + String(r).trim_prefix("rule_")))))
 
 
 static func text_of(p_rule: StringName) -> String:
-	return UiText.t("rule.text_" + String(p_rule).trim_prefix("rule_"))
+	return "\n".join(PackedStringArray(parts(p_rule).map(func(r: StringName) -> String: return UiText.t("rule.text_" + String(r).trim_prefix("rule_")))))
 #endregion

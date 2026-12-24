@@ -736,7 +736,7 @@ func keeps(uid: int) -> bool:
 
 ## 「拿了就是拿了」：这一件（或者这只包里的哪一件）进过包，丢不掉、卖不了
 func vow_keeps(uid: int) -> bool:
-	return vow != null and vow.rule == BoardVow.NO_DROP and BoardVow.is_kept(get_item(uid))
+	return vow != null and vow.on(BoardVow.NO_DROP) and BoardVow.is_kept(get_item(uid))
 
 
 ## [method keeps] 里不算规矩的那一半：这一件连用掉都不行
@@ -1029,7 +1029,7 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 				break
 		if not ok or (vow != null and not vow.may_place(self, inst, s["origin"], int(s["rot"]))):
 			fallen.append(inst)
-	if vow != null and vow.rule == BoardVow.NO_DROP and fallen.any(BoardVow.is_kept):
+	if vow != null and vow.on(BoardVow.NO_DROP) and fallen.any(BoardVow.is_kept):
 		return failed     # RULE-RUN-01：挪包也不能把拿了的抖掉
 	return {"ok": true, "fallen": fallen}
 
@@ -1393,7 +1393,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 	inv.loose_cells = bool(d.get("loose_cells", false))     # 12-10：摆东西之前读 —— 空格上的东西要放得回原位
 	inv.stack_quota = maxi(0, int(d.get("stack_quota", 0)))
 	var rule := StringName(String(d.get("vow", "")))
-	if rule == BoardVow.ONE_BAG:
+	if BoardVow.holds(rule, BoardVow.ONE_BAG) and BoardVow.valid(rule):
 		inv.vow = BoardVow.new(rule)     # 摆东西之前就要知道哪只算包；别的几条摆完再立
 		inv.vow.open = not d.get("items", []).any(func(r: Dictionary) -> bool: return r.get("state", {}).has(BoardVow.SOLE_KEY))
 	# 140：老存档里的 accept_tags（恒为空）不读了
@@ -1442,7 +1442,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 			"GridInventory.from_dict: uid %d 无法放回 %s，已丢弃（存档与当前定义不一致？）"
 			% [inst.uid, inst.origin]
 		)
-	if BoardVow.ALL.has(rule) and inv.vow == null:
+	if BoardVow.valid(rule) and inv.vow == null:
 		inv.vow = BoardVow.new(rule)
 	for r in d.get("roots", []):
 		if r is Array and (r as Array).size() == 3:
