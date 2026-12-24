@@ -334,6 +334,7 @@ func open(payload: Dictionary) -> void:
 	_wh = WarehousePanelScript.new()
 	_wh.sell_one = sell
 	_wh.setup(flow, font, _shelf, _drag)
+	_wh.home_asked.connect(open_home_tidy.bind(_wh))     # RETURN-01
 	_wh.changed.connect(_refresh)
 	wh_col.add_child(_wh)
 	_rack_col.add_child(_wh.rack_box())     # 268 补充二：包架独立出来，贴右边仓库棋盘左边
@@ -2929,6 +2930,9 @@ func escape() -> bool:
 		return _sys_settings.escape()
 	if _sys_menu != null:
 		toggle_system_menu()
+		return true
+	if home_sheet() != null:     # RETURN-01
+		close_home_tidy()
 		return true
 	if caller_sheet() != null:     # GATE-01：合上，人还在
 		close_caller()

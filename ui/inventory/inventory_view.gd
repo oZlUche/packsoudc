@@ -870,6 +870,7 @@ func _draw() -> void:
 			self, bag_cells, bag_anchor, cell_px, Names.of(b.def), font, 11, Color("79839a")
 		)
 
+	OddBagMarks.under(self)     # BAG-PACK-04
 	_draw_roots()
 	if not terrain.is_empty():
 		TerrainMark.draw_floor(self, terrain)
@@ -980,6 +981,7 @@ func _draw() -> void:
 	elif show_adjacency:
 		_draw_adjacency()
 	_draw_pack_marks()
+	OddBagMarks.over(self)     # BAG-PACK-04
 	_draw_straps()
 	_draw_star_turns()
 	_draw_garden()

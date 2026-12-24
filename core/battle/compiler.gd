@@ -106,6 +106,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	# --- 3b. P04：永久词条、孤王行囊（[BuildLayers]，试摆与提示共用）---
 	BuildLayers.apply_affixes(board, fighters, stats)
 	BuildLayers.apply_solo_bags(board, fighters, stats)
+	OddBags.apply(board, fighters, stats)     # BAG-PACK-04：分水袋、套娃袋
 	HandleShape.apply(board, fighters, stats)     # TECH-NEW-01：折短、加长
 
 	# --- 4. 整单位的修饰：套装与一局 buff 给每一件参战道具（规则在第 8 步收）---

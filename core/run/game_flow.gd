@@ -3455,6 +3455,50 @@ func sell_selected(uids: Array) -> Dictionary:
 	return got
 
 
+#region RETURN-01【收拾】（[HomeTidy]）
+## 刚收拾完的那次（各几件、得了多少、怎么退回）；没收拾过、退回了、离开这一页 = 空
+var home_done: Dictionary = {}
+
+
+## 营地现在能不能卖、炼、送食堂
+func home_open() -> Dictionary:
+	return {"sell": camp_why("market.sell") == "", "dust": alchemy_open() and camp_why("alchemy.dissolve") == "", "canteen": canteen_open()}
+
+
+## 照 [param ways]（类 → 做法）一次收拾好、存档。仓库放不下 = 什么也没动，返回里写着差几格
+func tidy_home(ways: Dictionary) -> Dictionary:
+	if not HomeTidy.ready(meta):
+		return {"ok": false, "short": 0}
+	var open := home_open()
+	var sorted: Dictionary = HomeTidy.piles(meta, tech_defs)["piles"]
+	var use := {}
+	for kind: StringName in sorted:
+		var way := StringName(ways.get(kind, HomeTidy.STORE))
+		use[kind] = way if HomeTidy.ways_for(kind, sorted[kind], open).has(way) else HomeTidy.STORE
+	var got := HomeTidy.run(meta, use, sell_ratio(), items, tech_defs)
+	if bool(got["ok"]):
+		home_done = got
+		meta.changed.emit()     # 做完了才有得退：键跟着留下
+		note_action(ACTION_STORE)
+		save_meta()
+	return got
+
+
+func can_undo_home() -> bool:
+	return not home_done.is_empty() and HomeTidy.can_undo(meta, home_done["undo"])
+
+
+## 【全部退回】：东西回到带回来的棋盘，钱和尘退掉
+func undo_home() -> bool:
+	if not can_undo_home():
+		return false
+	HomeTidy.revert(meta, home_done["undo"], items)
+	home_done = {}
+	save_meta()
+	return true
+#endregion
+
+
 ## 局外 buff 的开关（占位：将来由任务系统、局外科技决定）。改了就存
 func toggle_meta_buff(id: StringName) -> bool:
 	var on := meta.toggle_buff(id)
@@ -6909,6 +6953,7 @@ func _go(s: int, payload: Dictionary = {}) -> void:
 	if screen in [Screen.CART, Screen.WAGON, Screen.LINK, Screen.HANDS, Screen.TROPHY] and s != screen and run != null and run.cart != null:
 		last_cart_dropped = run.cart.unload()     # HIDDEN-04：同火堆，没推走的退回去
 		run.cart = null
+	home_done = {}     # RETURN-01：离开这一页就退不回了
 	if s == Screen.HANDS and run != null and run.cart == null:
 		run.cart = HandsTable.open(run)     # HANDS-01
 	screen = s

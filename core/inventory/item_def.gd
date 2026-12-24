@@ -243,7 +243,7 @@ func faith_tag() -> StringName:
 ## ESCAPE-BAG-01 逃生者的背袋：仅 is_bag 为真时有效。能连里面的东西一起扔掉换一次脱身（[EscapeBag]）
 @export var bag_escape: bool = false
 
-## BAG-PACK-01 改变摆法的包（[PackRules]）：仅 is_bag 为真时有效。空 = 不是。`kind` 是 `mirror` / `rift` / `patch` / `greed`，其余字段见 [constant PackRules.FIELDS]
+## BAG-PACK-01 改变摆法的包（[PackRules]）：仅 is_bag 为真时有效。空 = 不是。`kind` 见 [constant PackRules.KINDS]，其余字段见 [constant PackRules.FIELDS]
 @export var pack: Dictionary = {}
 
 

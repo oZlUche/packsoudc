@@ -2707,6 +2707,10 @@ func _adopt() -> void:
 		CargoModule.of(_run).said.connect(func(text: String):
 			say(text)
 			_hud_host.notice(text, false))
+	if PackBagModule.of(_run) != null:     # BAG-PACK-04：井口袋掉了东西
+		PackBagModule.of(_run).said.connect(func(text: String):
+			say(text)
+			_hud_host.notice(text, false))
 	if JointModule.of(_run) != null:
 		JointModule.of(_run).noticed.connect(func(text: String):     # JOINT-05：见到缺件
 			say(text)

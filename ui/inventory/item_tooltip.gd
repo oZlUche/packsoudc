@@ -205,6 +205,8 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.frame_cut") % int(frame["cuts"][inst.uid])))
 	if HaulRelief.held(board as GridInventory, inst):
 		out.append("[color=@dim]%s[/color]" % UiText.t("tip.haul_held"))
+	if OddBags.hung(board, inst):     # BAG-PACK-04
+		out.append("[color=@dim]%s[/color]" % UiText.t("tip.odd_well_loose" if OddBags.loose(board).has(inst) else "tip.odd_well_hung"))
 	var cuts := HaulRelief.cuts(board)
 	var given := 0
 	for v: Dictionary in cuts.values():
