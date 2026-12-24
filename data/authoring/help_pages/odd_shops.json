@@ -5,7 +5,7 @@
     "en": "Odd Shops"
   },
   "category": "map",
-  "order": 17,
+  "order": 18,
   "text": "有些商店不照平常的规矩做买卖。\n\n{b}论斤的{/b}：买和卖都只看重量。\n{b}一板一板的{/b}：摆好的 {rule:slab} 一整板一起卖，不拆。\n{b}猜价的{/b}：不写价，每件只能报一次。报低了，他就把那件收走。",
   "texts": {
     "en": "Some shops don't trade the usual way.\n\n{b}By the Pound{/b}: buys and sells by weight alone.\n{b}By the Board{/b}: sells whole {rule:slab} boards, already packed. No splitting.\n{b}Name Your Price{/b}: no price tags and one offer per item. Go too low and he puts it away."

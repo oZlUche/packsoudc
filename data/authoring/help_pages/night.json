@@ -5,7 +5,7 @@
     "en": "Night Departures"
   },
   "category": "map",
-  "order": 12,
+  "order": 13,
   "text": "夜里看不远，只能靠一盏{item:night_lantern}。敌人更硬，倒计时更短，搜到的和店里卖的也更好。\n\n提灯四边每空一格，就能多看一步。打赢首领，天就亮了。",
   "texts": {
     "en": "You can't see far at night and rely on a {item:night_lantern}. Foes are tougher and the Countdown is shorter, but finds and shop goods are better.\n\nEach empty cell beside the lantern lets you see one step further. Beating the boss brings the dawn."
