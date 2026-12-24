@@ -134,6 +134,10 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			if reserve_text != "":
 				zh += " · " + reserve_text
 				en += " · " + reserve_text
+			var hands_text := FoeTrick.intel(spec)     # FOE-VARIANT-01
+			if hands_text != "":
+				zh += " · " + hands_text
+				en += " · " + hands_text
 			return {"zh": zh, "en": en}
 		"grand_magus":
 			# 法杖按循环顺序的第一枚晶石元素
@@ -174,6 +178,10 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 					zh_bits.append(vent_zh)
 				if vent_en != "":
 					en_bits.append(vent_en)
+			var teeth_text := FoeTrick.intel(spec)     # FOE-VARIANT-01
+			if teeth_text != "":
+				zh_bits.append(teeth_text)
+				en_bits.append(teeth_text)
 			if zh_bits.is_empty():
 				return {}
 			return {"zh": " · ".join(zh_bits), "en": " · ".join(en_bits)}

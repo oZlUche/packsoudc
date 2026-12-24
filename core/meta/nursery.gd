@@ -1,7 +1,7 @@
 ## 342 B3：河滩垦户社的苗圃 —— 局外的几片地（[member MetaState.nursery]），后勤里播种、收获。
 ##
 ## 作者 2026-11-21 19:07：每片地是一块棋盘（[member fields]），作物照收成的形状一株一株摆进去，摆得下几株就种几株；
-## 每种作物自己的成熟局数（[constant CROPS] 的 runs），每株各长各的（[member growth]）。以后田里还能摆增产、催熟相邻作物的特殊道具。
+## 每种作物自己的成熟局数（[constant CROPS] 的 runs），每株各长各的（[member growth]）。田里还能摆水缸、蜂箱这些摆件（[FieldGear]）。
 ##
 ## - 一次有实际探索的正式出征结算推进一格（胜败都算，[method advance]，和这一局的其他结果同一次并入，按局号防重复）；
 ##   重载、没走出起点的空跑、教程局、试玩切片不推进。
@@ -75,6 +75,9 @@ var last_run := ""
 var seq := 0
 ## FACTION-03：留种、轮作的状态（[NurseryPerks]）。空的不写进存档
 var perks: Dictionary = {}
+## FIELD-01：摆着的、收着的田里摆件（[FieldGear]）。没买过就是空的，不写进存档
+var gear: Dictionary = {}
+var shed: Array[Dictionary] = []
 ## 老档（一畦一种）读回来还没摆进棋盘的：[{"field", "crop", "left"}]，[method adopt_legacy] 摆
 var _legacy: Array[Dictionary] = []
 
@@ -149,16 +152,16 @@ func ripe_units(i: int) -> Array[ItemInstance]:
 	return out
 
 
-## 第 [param i] 片有熟了的
+## 第 [param i] 片有能收的（熟了的作物、蜂箱里的蜜）
 func is_ripe(i: int) -> bool:
-	return not ripe_units(i).is_empty()
+	return not ripe_units(i).is_empty() or FieldGear.honey(self, i) > 0
 
 
-## 熟了的一共几株
+## 能收的一共几份
 func ripe_count() -> int:
 	var n := 0
 	for i in fields.size():
-		n += ripe_units(i).size()
+		n += ripe_units(i).size() + FieldGear.honey(self, i)
 	return n
 
 
@@ -168,14 +171,14 @@ func plants(i: int) -> Array[ItemInstance]:
 	var g := field(i)
 	if g != null:
 		for inst in g.items():
-			out.append(inst as ItemInstance)
+			if not gear.has((inst as ItemInstance).uid):     # FIELD-01：摆件不是作物
+				out.append(inst as ItemInstance)
 	return out
 
 
-## 第 [param i] 片一株也没种
+## 第 [param i] 片一株也没种（只有摆件也算）
 func is_empty(i: int) -> bool:
-	var g := field(i)
-	return g == null or g.item_count() == 0
+	return plants(i).is_empty()
 #endregion
 
 
@@ -246,7 +249,7 @@ static func plant_dropped(meta: MetaState) -> Array[StringName]:
 	for g in n.fields:
 		for inst in g.items():
 			var it := inst as ItemInstance
-			if n.growth.has(it.uid):
+			if n.growth.has(it.uid) or n.gear.has(it.uid):
 				continue
 			if why_not_seed(meta, it.def) != "":
 				g.remove(it.uid)
@@ -344,29 +347,35 @@ static func advance(meta: MetaState, run_id: String) -> bool:
 		var g: Dictionary = n.growth[uid]
 		if int(g["left"]) > 0:
 			g["left"] = int(g["left"]) - 1
+	FieldGear.advance(n)
 	return true
 
 
 ## 收获第 [param i] 片熟了的全部：都放进仓库才算，放不下整体退回、地里照旧。
-## 返回 {"why": 原因（空 = 收了）, "crop": 收的第一种作物, "crops": {作物: 几株}, "items": 几件}
-static func harvest(meta: MetaState, i: int, items: ItemDatabase) -> Dictionary:
+## 返回 {"why": 原因（空 = 收了）, "crop": 收的第一种作物, "crops": {作物: 几株}, "items": 几件}。
+## [param compost]：堆肥箱这一笔（[method FieldGear.compost_ok]），空 = 不交
+static func harvest(meta: MetaState, i: int, items: ItemDatabase, compost: Dictionary = {}) -> Dictionary:
 	var regular: Array[ItemInstance] = []
-	var got := _harvest(meta, i, items, regular)
-	if String(got["why"]) == "":
+	var got := _harvest(meta, i, items, regular, compost)
+	if String(got["why"]) == "" and String(got["crop"]) != "":
 		NurseryPerks.after_harvest(meta, i, items, regular, got)
 	return got
 
 
 ## 普通收获与复种共用一个生成顺序。单独保留普通产物实物，额外收成不能用作种苗。
-static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Array[ItemInstance]) -> Dictionary:
+static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Array[ItemInstance], compost: Dictionary = {}) -> Dictionary:
 	var out := {"why": "", "crop": "", "crops": {}, "items": 0}
 	if meta == null or items == null or meta.nursery.field(i) == null:
 		out["why"] = WHY_UNKNOWN
 		return out
 	var n := meta.nursery
 	var ripe := n.ripe_units(i)
-	if ripe.is_empty():
+	var honey := FieldGear.honey(n, i)
+	if ripe.is_empty() and honey == 0:
 		out["why"] = WHY_UNRIPE
+		return out
+	if not compost.is_empty() and not FieldGear.compost_ok(meta, i, compost):
+		out["why"] = FieldGear.WHY_COMPOST
 		return out
 	var rng := RandomNumberGenerator.new()     # 355：少量额外收成，按流水号定（同一档读回来收一样多）
 	rng.seed = hash([n.seq, i, "bonus"])
@@ -384,9 +393,15 @@ static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Arra
 			defs.append(unit.def)
 		var bonus: Dictionary = spec.get("bonus", {})
 		var bd := items.get_def(StringName(bonus.get("id", &""))) if not bonus.is_empty() else null
-		if bd != null and rng.randf() < float(bonus.get("chance", 0.0)):
+		if bd != null and rng.randf() < float(bonus.get("chance", 0.0)) + FieldGear.bonus_chance(n, i, unit.uid):
 			extras[defs.size()] = true
 			defs.append(bd)
+		if unit.uid == int(compost.get("to", 0)):
+			extras[defs.size()] = true
+			defs.append(unit.def)
+	for _k in honey:
+		extras[defs.size()] = true
+		defs.append(items.get_def(FieldGear.HONEY))
 	var added: Array[ItemInstance] = []
 	for d in defs:
 		var inst := ItemInstance.create(d, 0)
@@ -402,6 +417,9 @@ static func _harvest(meta: MetaState, i: int, items: ItemDatabase, regular: Arra
 		if not extras.has(added.size()):
 			regular.append(inst)
 		added.append(inst)
+	if not compost.is_empty():
+		_take(meta, int(compost["give"]))
+	FieldGear.empty_hives(n, i)
 	var g := n.field(i)
 	for unit in ripe:
 		g.remove(unit.uid)
@@ -443,13 +461,13 @@ static func replant_quote(meta: MetaState, i: int, items: ItemDatabase) -> Dicti
 
 
 ## 仅在副本上执行。先装下全部收成，再从本批普通实物扣种，免费作物也要复种。
-static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected: Dictionary) -> Dictionary:
+static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected: Dictionary, compost: Dictionary = {}) -> Dictionary:
 	var quote: Dictionary = replant_quote(meta, i, items)
 	if String(quote.get("why", "")) != "" or quote != expected:
 		return {"why": "stale"}
 	var rows: Array = quote.get("rows", [])
 	var regular: Array[ItemInstance] = []
-	var got: Dictionary = _harvest(meta, i, items, regular)
+	var got: Dictionary = _harvest(meta, i, items, regular, compost)
 	if String(got.get("why", "")) != "":
 		return got
 	var cursor: int = 0
@@ -512,13 +530,20 @@ static func apply_replant(meta: MetaState, i: int, items: ItemDatabase, expected
 func to_dict() -> Dictionary:
 	var fs: Array = []
 	for g in fields:
-		fs.append(g.to_dict())
+		var row := g.to_dict()
+		if not gear.is_empty():
+			row["items"] = (row["items"] as Array).filter(func(e: Dictionary) -> bool: return not gear.has(int(e["uid"])))
+		fs.append(row)
 	var gr := {}
 	for uid in growth:
 		gr[str(uid)] = (growth[uid] as Dictionary).duplicate()
 	var out := {"fields": fs, "growth": gr, "last_run": last_run, "seq": seq}
 	if not perks.is_empty():
 		out["perks"] = perks.duplicate(true)
+	if not gear.is_empty():
+		out["gear"] = FieldGear.placed_to_list(self)
+	if not shed.is_empty():
+		out["shed"] = shed.duplicate(true)
 	return out
 
 
@@ -553,6 +578,8 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 					n.growth[it.uid][NurseryPerks.FAST] = true
 				if bool((e as Dictionary).get(TradeKits.GRAFTED, false)):
 					n.growth[it.uid][TradeKits.GRAFTED] = true
+				if bool((e as Dictionary).get(FieldGear.HELPED, false)):
+					n.growth[it.uid][FieldGear.HELPED] = true
 	var raw: Array = src.get("plots", []) if src.get("plots", null) is Array else []
 	while n.fields.size() < mini(raw.size(), MAX_PLOTS):
 		n.fields.append(_field(n.fields.size()))
@@ -565,6 +592,7 @@ static func from_dict(d: Variant, items: ItemDatabase = null) -> Nursery:
 	n.seq = int(src.get("seq", 0))
 	if src.get("perks", null) is Dictionary:
 		n.perks = MapGraph.normalize(src["perks"])
+	FieldGear.read(n, src)
 	return n
 
 

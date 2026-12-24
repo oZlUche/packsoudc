@@ -988,6 +988,7 @@
     "siege_spear_brute": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
     "siege_spear_earth": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
     "siege_spear_sun": {"bag":false,"cells":5,"shape":[[0,0],[0,1],[0,2],[0,3],[0,4]],"size":[1,5]},
+    "signal_smoke": {"bag":false,"cells":1,"shape":[[0,0]],"size":[1,1]},
     "silent_blade": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "silent_blade_brute": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},
     "silent_blade_sun": {"bag":false,"cells":2,"shape":[[0,0],[0,1]],"size":[1,2]},

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_3bc4k"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_2jibx"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_crroi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_ob20m"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_3orqy"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_cjk13"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_m4qhj"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_y73lb"]
+
+[sub_resource type="Resource" id="Resource_fo7gx"]
+script = ExtResource("7_m4qhj")
+
+[resource]
+script = ExtResource("6_cjk13")
+id = &"signal_smoke"
+display_name = "信号烟"
+display_names = {
+"en": "Signal Smoke"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_fo7gx")
+rarity = 2
+tags = Array[StringName]([&"trinket", &"crafted", &"no_random_source"])
+material = "cloth"

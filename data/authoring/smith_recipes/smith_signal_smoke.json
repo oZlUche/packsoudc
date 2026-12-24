@@ -1,0 +1,16 @@
+{
+  "id": "smith_signal_smoke",
+  "output": "signal_smoke",
+  "material_slots": [
+    {
+      "material": "wood",
+      "count": 1
+    },
+    {
+      "material": "cloth",
+      "count": 1
+    }
+  ],
+  "funds": 25,
+  "group": "trinket"
+}

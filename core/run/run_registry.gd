@@ -139,6 +139,7 @@ const EVENT_OUTCOMES := {
 	&"jimie_ascend": "res://core/run/events/outcomes/jimie_ascend.gd",     # 281
 	&"give_pool_item": "res://core/run/events/outcomes/give_pool_item.gd",     # 事件方案 2026-11-11 §8.4
 	&"refill_ammo": "res://core/run/events/outcomes/refill_ammo.gd",     # 453：休息点削箭
+	&"change_reputation": "res://core/run/events/outcomes/change_reputation.gd",     # EVENT-MORE-02
 }
 
 ## 局内技能（082）：被动常驻 + 可选的主动一击
@@ -244,6 +245,7 @@ const TECH_EFFECTS := {
 	&"tech_bag_fold": "res://core/meta/techs/tech_bag_fold.gd",     # TECH-FOLD-01
 	&"tech_bag_tune": "res://core/meta/techs/tech_bag_tune.gd",     # TECH-TUNE-01
 	&"tech_run_mode": "res://core/meta/techs/tech_run_mode.gd",     # TECH-TREE-02
+	&"tech_rule": "res://core/meta/techs/tech_rule.gd",     # TECH-LAB-01
 }
 
 
