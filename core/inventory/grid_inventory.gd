@@ -46,6 +46,14 @@ var _occ: PackedInt32Array = PackedInt32Array()
 var _bag_owner: PackedInt32Array = PackedInt32Array()
 var _items: Dictionary = {}  # uid -> ItemInstance
 var _blocked: PackedByteArray = PackedByteArray()
+## STACK-01：叠着的格 → 被压在下面那件的 uid。[member _occ] 上写的是上面那件，所以别处看到的都只有上面的
+var _under: Dictionary = {}
+## STACK-01：全盘能共用几格（叠放工艺的等级，[method BoardStack.quota_for]）；0 = 不能叠。跟着棋盘存
+var stack_quota: int = 0
+## STACK-01：玩家正选着「叠放」：落在别的东西上时先试叠上去。只在界面拖动时开，不存
+var stack_mode := false
+## STACK-01：这张图不能新叠（船骸会歪），已经叠着的不动。不存，装船身模块时设
+var stack_shut := false
 ## 置入序号的计数（8-4）：道具从别的容器进来时 +1 并盖到它身上（[member ItemInstance.placed_seq]）；同容器内挪位置不盖。跟着存档走
 ## 082：一件道具从别的容器置入了本容器（信力的「置入道具」听它；同容器内挪位置不发）
 signal placed(inst: ItemInstance)
@@ -78,7 +86,7 @@ func layout_key() -> int:
 	for inst: ItemInstance in items():
 		if inst.is_benched():
 			off.append(inst.uid)
-	return hash([size, _occ, _bag_owner, off])
+	return hash([size, _occ, _bag_owner, off] if _under.is_empty() else [size, _occ, _bag_owner, off, _under])
 #endregion
 
 
@@ -98,6 +106,26 @@ func cell_uid(c: Vector2i) -> int:
 	if not in_bounds(c):
 		return EMPTY_UID
 	return _occ[_idx(c)]
+
+
+## STACK-01：这一格下面还压着哪件，没叠着 = [constant EMPTY_UID]
+func under_uid(c: Vector2i) -> int:
+	return int(_under.get(_idx(c), EMPTY_UID)) if in_bounds(c) else EMPTY_UID
+
+
+## STACK-01：[param uid] 被压住的那几格
+func shared_cells(uid: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for i: int in _under:
+		if _under[i] == uid:
+			@warning_ignore("integer_division")
+			out.append(Vector2i(i % size.x, i / size.x))
+	return out
+
+
+## STACK-01：全盘现在共用着几格
+func shared_count() -> int:
+	return _under.size()
 
 
 ## 覆盖该格的包 uid。自由容器恒为 [constant EMPTY_UID]。
@@ -389,7 +417,18 @@ func can_place_item(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
 		return false     # CARGO-01
 	if inst.is_pinned() and not inst.state.has("role_loan") and requires_bag and not acts_as_bag(inst.def):
 		return _pin_fits(inst.def.cells_rotated(rot), origin, inst.uid, not inst.is_anchored(), inst.def)
-	return can_place_def(inst.def, origin, rot, inst.uid)
+	if can_place_def(inst.def, origin, rot, inst.uid):
+		return true
+	if stack_quota <= 0 or acts_as_bag(inst.def):
+		return false
+	if stack_mode and can_stack(inst, origin, rot):
+		return true
+	return not _items.has(inst.uid) and BoardStack.rejoins(self, inst, origin, rot)     # 放回原处、跟着包搬
+
+
+## STACK-01：照「叠放」摆在这里行不行
+func can_stack(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
+	return BoardStack.why(self, inst, origin, rot) == ""
 
 
 ## 255：随身之物自带底板 —— 不要包，只要格子在盘内、不是缺格、没有包、没被别的东西占着。
@@ -432,11 +471,11 @@ func displaced_by(def: ItemDef, origin: Vector2i, rot: int, ignore_uid: int = EM
 		var p := origin + c
 		if not in_bounds(p):
 			continue
-		var occupant := _occ[_idx(p)]
-		if occupant == EMPTY_UID or occupant == ignore_uid or seen.has(occupant):
-			continue
-		seen[occupant] = true
-		out.append(occupant)
+		for occupant: int in [_occ[_idx(p)], under_uid(p)]:     # STACK-01：叠着的一格上下两件都挡路
+			if occupant == EMPTY_UID or occupant == ignore_uid or seen.has(occupant):
+				continue
+			seen[occupant] = true
+			out.append(occupant)
 	out.sort()
 	return out
 #endregion
@@ -541,7 +580,15 @@ func place(inst: ItemInstance, origin: Vector2i, rot: int = 0) -> bool:
 
 	var table := _table_for(inst.def)
 	for c in inst.def.cells_rotated(rot):
-		table[_idx(origin + c)] = inst.uid
+		var i := _idx(origin + c)
+		var there := table[i]
+		if there != EMPTY_UID and there != inst.uid:     # STACK-01：只有叠得上才走到这里（[method can_place_item]）
+			if int(get_item(there).state.get(BoardStack.KEY, 0)) == inst.uid:
+				_under[i] = inst.uid     # 回到原来压着它的几件底下
+				continue
+			_under[i] = there
+			inst.state[BoardStack.KEY] = there
+		table[i] = inst.uid
 
 	# 从别的容器进来的才算「置入」（同容器内挪位置、原样放回都先把 container_id 设回本容器）
 	var arrived := inst.container_id != id
@@ -577,7 +624,10 @@ func remove(uid: int) -> ItemInstance:
 	for c in inst.def.cells_rotated(inst.rotation):
 		var i := _idx(inst.origin + c)
 		if table[i] == uid:
-			table[i] = EMPTY_UID
+			table[i] = int(_under.get(i, EMPTY_UID))     # STACK-01：露出下面那件
+			_under.erase(i)
+		elif not _under.is_empty() and _under.get(i, EMPTY_UID) == uid:
+			_under.erase(i)     # 拿走下面的，上面的留在原格
 	_items.erase(uid)
 	inst.container_id = 0
 	_notify_changed()
@@ -616,6 +666,7 @@ func clear() -> void:
 	_items.clear()
 	_occ.fill(EMPTY_UID)
 	_bag_owner.fill(EMPTY_UID)
+	_under.clear()
 	_roots.clear()
 	_pulled = {}
 	_notify_changed()
@@ -914,9 +965,9 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 		var g := to_global(bag, locals[i], inst, origin, rot)
 		for c in inst.def.cells_rotated(int(g["rot"])):
 			var p: Vector2i = (g["origin"] as Vector2i) + c
-			if not covered.has(p) or _occ[_idx(p)] != EMPTY_UID or taken.has(p):
+			if not covered.has(p) or _occ[_idx(p)] != EMPTY_UID or (taken.has(p) and not _stacked_pair(taken[p], inst)):
 				return failed     # 按本地坐标转过来还落在包外，说明载荷本身不对
-			taken[p] = true
+			taken[p] = inst
 
 	var fallen: Array = []
 	for s in straddlers:
@@ -935,6 +986,11 @@ func bag_fit_report(payload: Dictionary, origin: Vector2i, rot: int) -> Dictiona
 		if not ok:
 			fallen.append(inst)
 	return {"ok": true, "fallen": fallen}
+
+
+## STACK-01：跟着包一起搬的两件原来就叠着
+static func _stacked_pair(a: ItemInstance, b: ItemInstance) -> bool:
+	return int(a.state.get(BoardStack.KEY, 0)) == b.uid or int(b.state.get(BoardStack.KEY, 0)) == a.uid
 
 
 ## 把载荷放到 origin，**依附不上的脱落**并交还给调用方。
@@ -1055,9 +1111,9 @@ func replace_bag_plan(victim_uid: int, bag: ItemInstance, payload: Dictionary, o
 			var g := to_global(bag, locals[i], inst, origin, rot)
 			for c in inst.def.cells_rotated(int(g["rot"])):
 				var p: Vector2i = (g["origin"] as Vector2i) + c
-				if not cover.has(p) or taken.has(p):
+				if not cover.has(p) or (taken.has(p) and not _stacked_pair(taken[p], inst)):
 					return failed
-				taken[p] = true
+				taken[p] = inst
 	var carried_fallen: Array = []
 	for s in payload.get("straddlers", []):
 		var inst: ItemInstance = s["inst"]
@@ -1187,6 +1243,7 @@ func room_for(def: ItemDef, limit: int) -> int:
 	copy.only_tags = only_tags.duplicate()
 	copy.reject_tags = reject_tags.duplicate()
 	copy._occ = _occ.duplicate()
+	copy._under = _under.duplicate()
 	copy._bag_owner = _bag_owner.duplicate()
 	copy._blocked = _blocked.duplicate()
 	copy._items = _items.duplicate()
@@ -1255,6 +1312,8 @@ func to_dict() -> Dictionary:
 	}
 	if loose_cells:
 		out["loose_cells"] = true     # 12-10：开着才写（别的容器字节不变）
+	if stack_quota > 0:
+		out["stack_quota"] = stack_quota     # STACK-01：研究了才写
 	if not _roots.is_empty():
 		out["roots"] = root_cells().map(func(c: Vector2i) -> Array: return [c.x, c.y, _roots[c]])     # MAP06-B：有根须才写
 	# 147：有标签准入才写（老存档与别的容器字节不变）
@@ -1278,6 +1337,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 	)
 
 	inv.loose_cells = bool(d.get("loose_cells", false))     # 12-10：摆东西之前读 —— 空格上的东西要放得回原位
+	inv.stack_quota = maxi(0, int(d.get("stack_quota", 0)))
 	# 140：老存档里的 accept_tags（恒为空）不读了
 	for t in d.get("only_tags", []):
 		inv.only_tags.append(StringName(String(t)))
@@ -1299,6 +1359,11 @@ static func from_dict(d: Dictionary, db: ItemDatabase, size_override: Vector2i =
 			bags_first.append(inst)
 		else:
 			rest.append(inst)
+
+	# STACK-01：先放下面的、再放压在上面的
+	var under: Array = rest.filter(func(x: ItemInstance) -> bool: return not x.state.has(BoardStack.KEY))
+	under.append_array(rest.filter(func(x: ItemInstance) -> bool: return x.state.has(BoardStack.KEY)))
+	rest = under
 
 	# 放回去会盖新序号，所以先记住存档里的序号，放完再写回；计数以存档为准（没存就取最大的）
 	var saved_seq := {}
@@ -1373,6 +1438,7 @@ func _reset_cells() -> void:
 	_bag_owner.fill(EMPTY_UID)
 	_blocked.resize(total)
 	_blocked.fill(0)
+	_under.clear()
 	_roots.clear()
 	_items.clear()
 #endregion
@@ -1381,7 +1447,7 @@ func _reset_cells() -> void:
 ## MAP07-A：把一件普通物品平移 [param by]，朝向不变；落不下就不动。只给 [method layout_copy] 出来的副本用，不发 changed
 func shift(uid: int, by: Vector2i) -> bool:
 	var inst: ItemInstance = _items.get(uid, null)
-	if inst == null or acts_as_bag(inst.def) or not can_place_item(inst, inst.origin + by, inst.rotation):
+	if inst == null or acts_as_bag(inst.def) or not can_place_def(inst.def, inst.origin + by, inst.rotation, uid):
 		return false
 	var cells := inst.cells()
 	for c in cells:
@@ -1403,6 +1469,8 @@ func layout_copy() -> GridInventory:
 	grid.lock_all = lock_all
 	grid._blocked = _blocked.duplicate()
 	grid._occ = _occ.duplicate()
+	grid._under = _under.duplicate()
+	grid.stack_quota = stack_quota
 	grid._bag_owner = _bag_owner.duplicate()
 	grid._roots = _roots.duplicate()
 	grid.place_seq = place_seq

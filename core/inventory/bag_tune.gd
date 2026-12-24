@@ -110,6 +110,8 @@ static func _whole(v: Variant) -> bool:
 
 #region 配重扣
 static func set_ballast(board: GridInventory, bag: ItemInstance, level: int, spare: bool) -> Dictionary:
+	if BoardStack.in_bag(board, bag):
+		return {"ok": false, "why": BagFold.X_STACK, "item": null}
 	if not ["", BALLAST].has(kind_of(bag)):
 		var r0 := clear(board, bag)
 		if not r0["ok"]:
@@ -334,6 +336,8 @@ static func set_lining(board: GridInventory, bag: ItemInstance, item: ItemInstan
 
 
 static func lining_why(board: GridInventory, bag: ItemInstance, item: ItemInstance, turn: int, level: int) -> String:
+	if BoardStack.in_bag(board, bag):
+		return BagFold.X_STACK
 	if item == null or board.bag_of(item.uid) != bag.uid or marks_kind(plain(item.def)) == "" or item.is_loan():
 		return X_LINE
 	if not turns_for(item.def, level).has(turn):

@@ -615,6 +615,9 @@ func _sync_station() -> void:
 		var wants := MerchantMarket.labels(_run)     # TRADE-01：看见过的店想要什么
 		for id in wants:
 			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
+		var odd := OddShop.labels(_run)     # SHOP-KIND-01：走到隔壁就看得出是哪种店
+		for id in odd:
+			tags[id] = odd[id] if not tags.has(id) else "%s · %s" % [odd[id], tags[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
 		tags.merge(GateCallers.labels(_run))     # GATE-01
@@ -646,6 +649,7 @@ func _sync_station() -> void:
 		if RoadWagon.visible_to_player(_run):     # EXTRACT-01
 			tags[int(_run.wagon.node)] = WaysOutText.wagon_label(_run)
 		tags.merge(SpotScreen.labels(_run))     # SEARCH-01
+		tags.merge(FellMark.marks(_run))     # FELL-01
 		var signs := MendedPlaces.signs(_run)     # TRACE-01 林海：路牌修好了，「？」点写着是什么
 		for id: int in signs:
 			if not tags.has(id):
@@ -905,6 +909,13 @@ func _on_chilled(level: int, was: int, vitality: int) -> void:
 func _on_ice_broke(_a: int, _b: int) -> void:
 	_note("　" + UiText.t("weather.ice_broke"))
 	_hud_host.notice(UiText.t("weather.ice_broke"), true)
+
+
+## NIGHT-01：天亮了、灯暗了、店关着门
+func _on_night(key: String) -> void:
+	_note("　" + UiText.t(key))
+	_hud_host.notice(UiText.t(key), true)
+	_refresh_hud()
 
 
 ## MAP05-E：手炉自动添火，说清烧了什么
@@ -1788,6 +1799,7 @@ func _after_open() -> void:
 	if flow.rules_card_pending():
 		show_rules(true)     # 091：第一次进这一章：本图规则卡
 	_maybe_level_pick.call_deferred()     # 372：欠着选牌就弹（388：开局那次质变先选，选完再讲地图）
+	_maybe_changed.call_deferred()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：读档回来还欠着的那次搜索
 	_maybe_coach.call_deferred()     # 166：开场没有事件压着就直接放
 
@@ -2526,6 +2538,8 @@ func _adopt() -> void:
 	_init_field_rest()
 	_run.travel.moved.connect(_on_moved)
 	_run.ice_broke.connect(_on_ice_broke)
+	_run.night_told.connect(_on_night)     # NIGHT-01
+	_run.events.shop_shut.connect(func(_n: MapNode) -> void: _on_night("night.shut"))
 	_run.travel.waited.connect(func(actions: int):
 		_note("　原地等待：%s −%d" % [Glossary.COUNTDOWN_WORD, actions])
 		_after_move())
@@ -2538,6 +2552,7 @@ func _adopt() -> void:
 			_hud_host.notice(UiText.t("still.back") % (Names.of(bd) if bd != null else String(cid)), false))
 		lvm.gifted.connect(_on_card_gift)     # 作者 12-05：牌直接给的道具：弹窗，东西在地上
 		lvm.picked.connect(_on_card_picked)     # 日神【奇迹】：换了哪件说一声
+	_run.item_changed.connect(func(): _maybe_changed.call_deferred())     # TRANSFORM-01
 	var belt := _run.modules.get(BeltModule.ID) as BeltModule
 	if belt != null:
 		belt.used.connect(func(sid: StringName):     # 大地之神【穿行】：备好了就把 3 个点距离之内的点标出来
@@ -2869,6 +2884,7 @@ func _after_move() -> void:
 	_refresh_skills()     # ROLE-ACTIONS-01：取货额度、星路进度跟着每一步变（原来只有占星师跟着刷）
 	_refresh_parcel_clue()
 	_maybe_level_pick()     # 372：走进更深一环升了级
+	_maybe_changed.call_deferred()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】还欠着（叠层收掉回到地图）
 	_refresh_stay()     # P07-L1-16
 	_refresh_probe()     # P07-L1-18
@@ -3216,6 +3232,9 @@ func node_tip_text(id: int) -> String:
 	if tip_def != null:
 		var heard := UiText.t("shop.intel_node") % Names.of(tip_def)
 		stash = heard if stash == "" else stash + "\n" + heard
+	if OddShop.seen(_run.map, node, _run.travel.current_id):     # SHOP-KIND-01
+		var odd := UiText.t("oddshop.%s_tip" % OddShop.of(node))
+		stash = odd if stash == "" else stash + "\n" + odd
 	var wants := String(MerchantMarket.labels(_run).get(id, ""))     # TRADE-01
 	if wants != "":
 		stash = wants if stash == "" else stash + "\n" + wants
@@ -3354,11 +3373,13 @@ func _refresh_kit_marks() -> void:
 		LanternModule.of(_run).marks() if LanternModule.of(_run) != null else {},     # AREA-01：每一摊卖哪一类
 		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
 		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {},     # ENVOY-01：问到的那家店卖哪一类
-		EventChain.marks(_run)]     # CHAIN-01：连环事件的后一段
+		EventChain.marks(_run),     # CHAIN-01：连环事件的后一段
+		Night.marks(_run)]     # NIGHT-01：关门的店、夜市
 	for add: Dictionary in more:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+	_view.night = Night.dark(_run)     # NIGHT-01
 	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 
 
@@ -3687,6 +3708,7 @@ func _build() -> void:
 		if s != GameFlow.Screen.MAP and _tip != null:
 			_tip.hide_tip()     # 193 §3.2：换屏（进点开事件屏……）那一刻收掉浮窗，不等鼠标事件
 		if s == GameFlow.Screen.MAP:
+			_maybe_changed.call_deferred()
 			_maybe_dig.call_deferred()     # 作者 12-05：走进点时弹的选牌里拿了【发掘】，那一刻是点的界面；回到地图再开
 			_maybe_bet.call_deferred()
 			_maybe_coach.call_deferred())
@@ -4046,6 +4068,7 @@ func _drop_level_pick() -> void:
 	_level_pick = null
 	_level_pick_panel = null
 	_refresh_hud()
+	_maybe_changed.call_deferred()
 	_maybe_dig.call_deferred()     # 大地之神【发掘】：选完牌当场搜一次
 	_maybe_bet.call_deferred()
 	_maybe_coach.call_deferred()     # 388：选完（或收起）才轮到地图讲解
@@ -4077,7 +4100,21 @@ func close_gifts() -> void:
 	if _gift_popup != null:
 		_gift_popup.queue_free()
 		_gift_popup = null
+		_maybe_changed.call_deferred()
 		_maybe_bet.call_deferred()
+
+
+## TRANSFORM-01：东西变样了、口袋开了。地图空下来（没有别的窗压着）才弹，一次一条
+func _maybe_changed() -> void:
+	if _run.change_news.is_empty() or _gift_popup != null or not _gift_queue.is_empty() or _level_pick != null or _coach != null or _rules != null or _ask != null or _pause != null or _confirm != null or _bag != null or revealing():
+		return
+	if flow.screen != GameFlow.Screen.MAP or not is_visible_in_tree():
+		return
+	var row: Dictionary = _run.change_news.pop_front()
+	if row["inst"] != null:
+		_gift_popup = _gift_page([row["inst"]] as Array[ItemInstance], close_gifts, UiText.t("change.title"), "%s → %s" % [Names.of(row["was"]), Names.of((row["inst"] as ItemInstance).def)])
+	else:
+		_gift_popup = _gift_page(row["gifts"], close_gifts)
 
 
 func gift_popup() -> Control:

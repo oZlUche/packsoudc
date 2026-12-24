@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_1vhl2"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_jiveg"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_nk4pq"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_bnawb"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_0e3jq"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_p1es8"]
+[ext_resource type="Script" path="res://core/battle/effects/ring_instrument.gd" id="7_bmuwg"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_j3gxl"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_gx5vy"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_o1yl3"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_fjy1e"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_2gs0o"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_v3ldw"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_2en2e"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_kdd88"]
+
+[sub_resource type="Resource" id="Resource_07qt1"]
+script = ExtResource("4_bnawb")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_oy541"]
+script = ExtResource("7_bmuwg")
+purge = 2
+
+[sub_resource type="Resource" id="Resource_i7a24"]
+script = ExtResource("8_j3gxl")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_72fbm"]
+script = ExtResource("3_nk4pq")
+trigger = SubResource("Resource_i7a24")
+cadence = SubResource("Resource_07qt1")
+effects = Array[ExtResource("6_p1es8")]([SubResource("Resource_oy541")])
+
+[sub_resource type="Resource" id="Resource_vd657"]
+script = ExtResource("9_gx5vy")
+rules = Array[ExtResource("3_nk4pq")]([SubResource("Resource_72fbm")])
+
+[sub_resource type="Resource" id="Resource_ip5id"]
+script = ExtResource("14_2en2e")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2)])
+
+[resource]
+script = ExtResource("13_v3ldw")
+id = &"reed_pipe"
+display_name = "芦管"
+display_names = {
+"en": "Reed Pipe"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_ip5id")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket", &"instrument"])
+material = "wood"
+combat = SubResource("Resource_vd657")

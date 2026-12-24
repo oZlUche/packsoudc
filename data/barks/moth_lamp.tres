@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_re0up"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_6f0y1"]
+
+[sub_resource type="Resource" id="Resource_2bcjj"]
+script = ExtResource("1_re0up")
+key = &"open"
+text = "（扑向灯火）"
+texts = {
+"en": "(they rush the light)"
+}
+
+[sub_resource type="Resource" id="Resource_11i4k"]
+script = ExtResource("1_re0up")
+key = &"hp_low"
+text = "（粉落了一地）"
+texts = {
+"en": "(dust drifts down)"
+}
+
+[sub_resource type="Resource" id="Resource_i7hv0"]
+script = ExtResource("1_re0up")
+key = &"win"
+text = "（围着灯转）"
+texts = {
+"en": "(they circle the light)"
+}
+
+[sub_resource type="Resource" id="Resource_s520o"]
+script = ExtResource("1_re0up")
+key = &"lose"
+text = "（散进黑里）"
+texts = {
+"en": "(they scatter into the dark)"
+}
+
+[resource]
+script = ExtResource("2_6f0y1")
+id = &"moth_lamp"
+lines = Array[ExtResource("1_re0up")]([SubResource("Resource_2bcjj"), SubResource("Resource_11i4k"), SubResource("Resource_i7hv0"), SubResource("Resource_s520o")])

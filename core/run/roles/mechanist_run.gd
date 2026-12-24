@@ -135,3 +135,8 @@ static func train_hint(run: RunState) -> String:
 		lines.append("%s → %s ×%.3f（%s）" % [via.join(inputs), name_of.call(uid), power, suffix])
 		return true)
 	return "当前没有可传动的匣外道具。" if lines.size() == 1 else "\n".join(lines)
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"brass_gear"

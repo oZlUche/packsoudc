@@ -334,14 +334,14 @@ static func after_run(meta: MetaState, run: RunState) -> void:
 	if meta == null or run == null or run.map == null or run.chapter == null:
 		return
 	var id := String(run.map.layout_meta.get(PLACED, ""))
-	var chapter := String(run.chapter.id)
-	if id == "" and missing(meta, run.chapter.id).is_empty():
+	var chapter := String(run.chapter.id) if run.link.is_empty() else String(run.link["first"]["chapter"])     # LINK-01：碎块只藏在第一张图里
+	if id == "" and missing(meta, StringName(chapter)).is_empty():
 		return
 	if id != "":
 		_note(meta, "seen", id)
 	if not meta.relics.has("dry"):
 		meta.relics["dry"] = {}
-	(meta.relics["dry"] as Dictionary)[chapter] = 0 if id != "" else dry(meta, run.chapter.id) + 1
+	(meta.relics["dry"] as Dictionary)[chapter] = 0 if id != "" else dry(meta, StringName(chapter)) + 1
 
 
 ## 搜这个点第一次翻出来的碎块（拿走就没了）；没有 = 空

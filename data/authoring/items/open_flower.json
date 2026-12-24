@@ -1,0 +1,84 @@
+{
+  "id": "open_flower",
+  "display_name": "开了的花",
+  "display_names": {
+    "en": "Opened Flower"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "combat": {
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 5.0
+        },
+        "effects": [
+          {
+            "type": "change_resource",
+            "amount": 4.0
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_mods": [
+      {
+        "stat": "haste",
+        "mode": "MULT",
+        "amount": 15.0
+      }
+    ]
+  }
+}

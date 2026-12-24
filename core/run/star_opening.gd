@@ -27,25 +27,42 @@ func compile_into(input: CompileInput, run: RunState, commit: bool, native_armor
 	var bag := run.board.get_item(active_uid)
 	if bag == null or bag.def == null or not models.has(bag.def.id):
 		return 0.0
-	var lines := Grid.read(run.board, active_uid, models[bag.def.id], elements, sealed, recolor)
-	if lines.is_empty():
-		return 0.0
-	if not tail.is_empty():
-		lines[tail[0]]["text"] += String(tail[2])
-		lines[tail[0]]["uids"].append(int(tail[1]))
-	var hits := distance.evaluate(lines.map(func(l: Dictionary) -> Dictionary: return _hit(l, recipes, run.board)), commit, calibration)
-	for i in hits.size():
-		var locked := distance.locked_id(i)
-		if hits[i].is_empty() and not locked.is_empty():
-			var allowed := recipes.filter(func(r): return r is Dictionary and r.get("id") == locked)
-			hits[i] = _hit(lines[i], allowed, run.board)
-	var amount := Armor.bonus(hits, run.carry_weight(), run.carry_capacity(), native_armor)
+	var amount := Armor.bonus(hits(run, commit), run.carry_weight(), run.carry_capacity(), native_armor)
 	if amount > 0.0:
 		var mod := StatModifier.new()
 		mod.stat = BattleStats.MAX_ARMOR
 		mod.amount = amount
 		input.baseline_mods.append(mod)
 	return amount
+
+
+## 这块盘现在的每条线：{text, uids}，接上借星的线尾
+func lines(run: RunState) -> Array:
+	var bag := run.board.get_item(active_uid)
+	return with_tail(Grid.read(run.board, active_uid, models[bag.def.id], elements, sealed, recolor), tail) if bag != null else []
+
+
+static func with_tail(read: Array, extra: Array) -> Array:
+	if not extra.is_empty() and not read.is_empty():
+		read[extra[0]]["text"] += String(extra[2])
+		read[extra[0]]["uids"].append(int(extra[1]))
+	return read
+
+
+## 每条线对上谁（换名还在冷却的，照旧名再对一次）
+func hits(run: RunState, commit: bool) -> Array:
+	return name_lines(lines(run), recipes, distance, commit, run.board)
+
+
+## [param dist] = 这块盘自己的换名记录
+func name_lines(read: Array, rows: Array, dist: Distance, commit: bool, board: GridInventory) -> Array:
+	var out := dist.evaluate(read.map(func(l: Dictionary) -> Dictionary: return _hit(l, rows, board)), commit, calibration)
+	for i in out.size():
+		var locked := dist.locked_id(i)
+		if out[i].is_empty() and not locked.is_empty():
+			var allowed := rows.filter(func(r): return r is Dictionary and r.get("id") == locked)
+			out[i] = _hit(read[i], allowed, board)
+	return out
 
 
 ## 这条线对上哪张配方。不在名单上的道具断开了原来的线时，按只认名单的读法再对一次：旧摆法已经成形的线不会少（STAR-ELEM-01）

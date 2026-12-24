@@ -74,6 +74,8 @@ const CRYSTAL := &"crystal"
 ## 250：材质 —— 不再是标签，十选一（[ItemMaterials.IDS]），不显示。重量（[ItemWeight]）、音效（[SfxMaterial]）、
 ## 铸炉的材质行（[ForgeTable]）读它；素材类必填，其余可空（空 = 按「其余」算）
 @export_enum("metal", "wood", "leather", "cloth", "bone", "stone", "gem", "clay", "flesh", "herb") var material: String = ""
+## NIGHT-01：打造时能当哪一类材料用（写标签，比如 `plant`）；空 = 只当自己
+@export var stands_for: StringName = &""
 ## 250：特殊道具代表的能力 id（望远镜写 `node_tooltips`：地图上点的情报）
 @export var keepsake_abilities: Array[StringName] = []
 
