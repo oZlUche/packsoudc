@@ -178,6 +178,9 @@ var smoke_shop := false
 var race_cargo := {}
 var race_wounded := false
 var last_battle: Dictionary = {}
+## BOOK-01：首领战开打那一刻包里的摆法（打的时候东西可能被抓走、用掉）；别的战斗 = 空
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var core_rows: Array[Dictionary] = []
 ## 最近一次「发生过事」的点（打了、搜了、开了店、休息了、出了事件）：走出它时地上清空（3.4 / 058）。
 ## 只是路过的点、出生点、岔路、撤离点不算。跟着存档走；离开后由 RunState 清回 -1
 var last_handled_id: int = -1
@@ -1172,6 +1175,7 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		me.snatch_plan = hooks.snatch_plan()
 	if enemy.snares:     # MAP06-D：枝条缠哪把，和战前标的同一个函数
 		me.snare_target = hooks.snare_target(me)
+	core_rows = LayoutBook.rows_of(me.board) if type == &"core" else ([] as Array[Dictionary])     # BOOK-01
 	hooks.before_battle(me, enemy, type)
 	hooks.fight_stake(me, loss_cost_for(type, content, loss_cost))
 	fight_node = null

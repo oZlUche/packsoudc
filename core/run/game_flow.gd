@@ -2827,6 +2827,47 @@ var meal_cells: Array = []
 var meal_menu := ""
 
 
+#region 摆法册（BOOK-01）
+func book_open() -> bool:
+	return meta != null and MetaState.LayoutBook.unlocked(meta)
+
+
+## 记下 [param board] 现在的摆法，返回第几页；满了、空的、存不上 = -1
+func book_add(board: GridInventory, who: CharacterDef) -> int:
+	var at := [-1]
+	var ok := _book_step(func() -> bool:
+		at[0] = meta.layout_book.add(board, Names.of(who) if who != null else "")
+		return at[0] >= 0)
+	return at[0] if ok else -1
+
+
+func book_rename(i: int, text: String) -> bool:
+	return _book_step(func() -> bool: return meta.layout_book.rename(i, text))
+
+
+func book_remove(i: int) -> bool:
+	return _book_step(func() -> bool: return meta.layout_book.remove(i))
+
+
+## 做不成、存不上：册子照旧
+func _book_step(step: Callable) -> bool:
+	if not book_open():
+		return false
+	var keep: Dictionary = meta.layout_book.to_dict()
+	if step.call() and save_meta():
+		return true
+	meta.layout_book = MetaState.LayoutBook.from_dict(keep)
+	return false
+
+
+## 打赢首领：开战那一刻的摆法记成「上次赢的」
+func _book_won(state: RunState) -> void:
+	if book_open() and not state.events.core_rows.is_empty():
+		meta.layout_book.note_won(state.events.core_rows)
+		save_meta()
+#endregion
+
+
 func canteen_rename_menu(i: int, p_name: String) -> bool:
 	if not canteen_open() or not meta.canteen.rename_menu(i, p_name):
 		return false
@@ -6077,6 +6118,8 @@ func _adopt(state: RunState) -> void:
 		var bark_before: Dictionary = (meta.bark_memory.get(String(speaker), {}) as Dictionary).duplicate() if meta != null and speaker != &"" and BarkDef.remembers(b_type) else {}
 		if won and meta != null:
 			TamerTame.note_win(meta, state.enemies, StringName(String(b_content.get("enemy", ""))))     # ROLE-TAMER-01：解锁按打赢过几种野兽
+		if won and b_type == &"core":
+			_book_won(state)     # BOOK-01
 		if meta != null and r != null and speaker != &"" and BarkDef.remembers(b_type):
 			meta.note_bark(speaker, BarkScript.remember(r.log, won, r.buffs))
 		# MOD-10 / MOD-186：同一场（持久场次序号，不按步数）回放与统计各自只写一次；关着的那项不写；

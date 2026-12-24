@@ -460,6 +460,8 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## Esc：开着背包就关背包，否则 = 点路标（继续赶路）
 func escape() -> bool:
+	if _close_book():
+		return true
 	if _bench != null:
 		close_assemble()
 		return true
