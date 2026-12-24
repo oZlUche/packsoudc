@@ -1272,6 +1272,13 @@ func lane() -> PrebattleLane:
 
 
 #region 218 补充一：战前屏教程
+## HINT-01
+func first_things() -> Array:
+	if CoachOverlay.due(flow, coach_id()) or flow.run == null or EliteOrigin.of(flow.run.events.pending_battle.get("content", {})) == &"":
+		return []
+	return [[CodexMet.ELITE, FirstMetNote.rect_of.bind(_colossus_note)]]
+
+
 func coach_id() -> StringName:
 	return flow.run.chapter.coach_for(&"prebattle") if flow.run != null and flow.run.chapter != null else &""
 
