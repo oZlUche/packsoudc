@@ -122,7 +122,7 @@ func _on_battle_finished(_node: MapNode, _result: BattleResult, won: bool) -> vo
 	var safe := SafeModule.of(_run)
 	for raw in _run.board.items():
 		var inst := raw as ItemInstance
-		if LivingBand.held(inst) and not inst.is_staked() and (safe == null or not safe.is_sealed(inst.uid)):
+		if LivingBand.held(inst) and not inst.is_staked() and not KnackModule.is_aside(_run, inst.uid) and (safe == null or not safe.is_sealed(inst.uid)):
 			if LivingBand.grow(_run.board, inst, _run.run_seed):
 				grown.emit(inst.uid, LivingBand.count(inst))
 

@@ -5,7 +5,7 @@
     "en": "Strapwork"
   },
   "column": 3,
-  "lift": 3,
+  "lift": 4,
   "description": "一件东西跨在两只包上时，能指定算进其中一只，吃它的加成。",
   "descriptions": {
     "en": "An item lying across two bags can count as inside one of them and gain its bonuses."

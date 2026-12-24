@@ -1333,6 +1333,8 @@ func install_modules() -> void:
 		install_module(WaymarkModule.new())     # TECH-LAB-01：研究了路标拓印才装
 	if StaggerModule.wanted(self):
 		install_module(StaggerModule.new())     # STAGGER-01：研究了错峰装填才装
+	if KnackModule.wanted(self):
+		install_module(KnackModule.new())     # TECH-NEW-01：研究了预演、活结、换柄才装
 	if AdvanceOrderModule.wanted(self):
 		install_module(AdvanceOrderModule.new())     # ENVOY-02：边境使团 75 声望才装
 	if BellModule.wanted(self):
@@ -1476,10 +1478,27 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 ## MAP07-A：这一刻开战时用的摆法 —— 船歪着时东西滑到低的一边（[BoardSlide]），战前敌情、战前准备和开战都问它。
 ## [param low] 不给 = 现在的船身；给了 = 看那一种（−1 左倾、0 放平、1 右倾）。船不会歪的章节就是背包本身。只读
 func battle_board(low: int = NOW) -> GridInventory:
-	var hull := HullModule.of(self)
-	if hull == null or _board_is_slid:
+	if _board_is_slid:
 		return board
-	return BoardSlide.board_of(board, hull.low() if low == NOW else low, hull.rule.slide_limit)
+	var hull := HullModule.of(self)
+	var there := KnackModule.fight_board(self, board)     # TECH-NEW-01【活结】：先放地上的那件不在这一场里
+	if hull == null:
+		return there
+	return BoardSlide.board_of(there, hull.low() if low == NOW else low, hull.rule.slide_limit)
+
+
+## TECH-NEW-01：开战那一刻称包，先放地上的那件不算
+func fight_load_level() -> int:
+	return int(on_fight_board(encumbrance_level))
+
+
+## 照这一场的背包（不含先放地上的那件）问一句只读的话
+func on_fight_board(ask: Callable) -> Variant:
+	var home := board
+	board = KnackModule.fight_board(self, board)
+	var out: Variant = ask.call()
+	board = home
+	return out
 
 
 const NOW := 9
@@ -2190,6 +2209,7 @@ static func place_layout(board_: GridInventory, layout: Array, items_: ItemDatab
 			BagFold.restore(inst)     # TECH-FOLD-01：折过的包，形状跟着带进来
 			BagTune.normalize(inst)
 			Relics.restore(inst)     # RELIC-01：翻过来的那件
+			FalseBottom.restore(inst)     # TECH-NEW-01
 		if not BoardStack.put(board_, inst, Vector2i(int(at[0]), int(at[1])), int(row.get("rot", 0)), row.get("top") == true) and not board_.try_add(inst, true) and overflow != null:
 			overflow.admit(inst)
 		if owner != null:
@@ -2627,7 +2647,10 @@ func _wire_events() -> void:
 	events.shop_opened.connect(func(n: MapNode, s: ShopSession) -> void: RoleRun.of(self).shop_opened(self, n, s))
 	# 082：技能与信力
 	_ensure_skills()
-	hooks.register(&"load_level", encumbrance_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"load_level", fight_load_level)     # MAP04-C：秤砣巨像开战称包
+	hooks.register(&"fight_span", func(on: bool) -> void:     # TECH-NEW-01
+		if KnackModule.of(self) != null:
+			KnackModule.of(self).fight_span(on))
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)

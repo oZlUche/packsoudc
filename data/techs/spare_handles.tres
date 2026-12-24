@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="TechDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_471sw"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_rule.gd" id="2_cla83"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_5gn8k"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_s86mn"]
+
+[sub_resource type="Resource" id="Resource_0gj1v"]
+script = ExtResource("2_cla83")
+rule = "spare_handles"
+
+[sub_resource type="Resource" id="Resource_c08dt"]
+script = ExtResource("4_s86mn")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_j6uny"]
+script = ExtResource("4_s86mn")
+insight = 2
+
+[resource]
+script = ExtResource("3_5gn8k")
+id = &"spare_handles"
+display_name = "换柄"
+display_names = {
+"en": "Spare Handles"
+}
+requires = Array[StringName]([&"smithy"])
+column = 2
+lift = 4
+description = "局内休息点能把一件长条形的武器折短一格，下次休息能装回去。"
+descriptions = {
+"en": "Shorten a long weapon by one cell at a rest stop, and refit it at the next."
+}
+tree = &"mechanism"
+needs = {
+"smithy": 2
+}
+effect = SubResource("Resource_0gj1v")
+tiers = Array[ExtResource("4_s86mn")]([SubResource("Resource_c08dt"), SubResource("Resource_j6uny")])

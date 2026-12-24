@@ -219,6 +219,11 @@ static func haul_lines(inst: ItemInstance, board: ItemContainer) -> Array[String
 		out.append(BagFoldBox.strap_text(board as GridInventory, BagStrap.item_of(board as GridInventory, inst)))
 	elif given > 0:
 		out.append("[color=@grant]%s[/color]" % (UiText.t("tip.haul_given") % given))
+	if FalseBottom.is_on(inst):     # TECH-NEW-01
+		out.append("[color=@grant]%s[/color]" % UiText.t("bottom.on_%d" % FalseBottom.level_of(inst)))
+		out.append("[color=@dim]%s[/color]" % UiText.t("bottom.cost"))
+	elif FalseBottom.holds(board, inst):
+		out.append("[color=@grant]%s[/color]" % UiText.t("bottom.inside"))
 	if inst.state.has(BagStrap.KEY) and board is GridInventory and BagStrap.home_of(board, inst) != GridInventory.EMPTY_UID:
 		out.append("[color=@grant]%s[/color]" % BagFoldBox.strap_text(board as GridInventory, inst))
 	if inst.def.has_meta(BagTune.META):
@@ -536,6 +541,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % made)
 	if Stagger.steps_of(inst) > 0 and not wild:     # STAGGER-01
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("stagger.tip") % Stagger.sec(Stagger.seconds_of(inst))))
+	if SpareHandle.tip_line(inst) != "":     # TECH-NEW-01
+		lines.append("[color=@grant]%s[/color]" % SpareHandle.tip_line(inst))
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
