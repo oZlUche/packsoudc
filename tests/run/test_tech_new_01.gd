@@ -321,12 +321,12 @@ static func run_false_bottom(t: TestCase) -> void:
 		p = _packed(1)
 		f = p[0]
 		run = f.run
-		var kept := _drop_in(run, &"iron_ore", Vector2i(1, 1))
-		var lost := _drop_in(run, &"iron_ore", Vector2i(1, 2))
-		var tall := _drop_in(run, &"knife", Vector2i(2, 1), 0)
-		var pup := _drop_in(run, &"stray_pup", Vector2i(3, 1))
-		if tall != null:
-			t.check(not FalseBottom.holds(run.board, tall) or tall.size().y == 1, "竖着的刀不整件在里面")
+		var kept := _drop_in(run, &"iron_ore", Vector2i(1, 1), 1)     # 横着，整件在第一行
+		var lost := _drop_in(run, &"iron_ore", Vector2i(1, 2), 1)
+		var tall := _drop_in(run, &"iron_ore", Vector2i(3, 1))     # 竖着，跨出夹层一格
+		t.check(kept != null and lost != null and tall != null, "三块都摆下了")
+		t.check(FalseBottom.holds(run.board, kept) and not FalseBottom.holds(run.board, lost) and not FalseBottom.holds(run.board, tall), "只有横在第一行的那块整件在里面")
+		t.check(not FalseBottom.fits(ItemInstance.create(run.items.get_def(&"stray_pup"), 0)), "活物不算")
 		if how == &"extracted":
 			run.force_extract()
 		else:
@@ -338,7 +338,7 @@ static func run_false_bottom(t: TestCase) -> void:
 			t.check(r.carried.has(kept) and r.carried.has(lost), "照平常带回")
 		else:
 			t.eq([home, r.tucked], [[kept.uid], 1], "%s：只有整件在里面的" % how)
-			t.check(r.lost_items.has(lost) and (pup == null or r.lost_items.has(pup)) and r.lost_items.has(p[1]), "别的连包都丢了")
+			t.check(r.lost_items.has(lost) and r.lost_items.has(tall) and r.lost_items.has(p[1]), "别的连包都丢了")
 		var had := f.meta.warehouse.items().filter(func(i: ItemInstance) -> bool: return i.def.id == &"iron_ore").size()
 		f.meta.absorb(r)
 		if how != &"extracted":
