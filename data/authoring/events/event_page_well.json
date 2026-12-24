@@ -1,0 +1,19 @@
+{
+  "id": "event_page_well",
+  "title": "巡路员的日志",
+  "titles": {
+    "en": "The Warden's Log"
+  },
+  "text": "「井底能听见上面的人说话。有人在喊一个名字，喊了很久。快到顶的时候才听出来，是我的。」",
+  "texts": {
+    "en": "\"From the bottom of the well you can hear people talking up above. Someone was calling a name, over and over. I was nearly at the top before I made it out. It was mine.\""
+  },
+  "options": [
+    {
+      "label": "收起来",
+      "labels": {
+        "en": "Keep it"
+      }
+    }
+  ]
+}

@@ -132,7 +132,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				cover -= spared
 				cold_cost += int(cold["vitality"]) - spared
 		if field != null and field.mechanic != null:
-			while bands < field.max_band and run.module_actions(&"erosion", total) >= next_at:
+			while bands < field.max_band and field.counted(total) >= next_at:
 				bands += 1
 				next_at += maxi(1, field.mechanic.interval_actions)
 			stops.append(to)

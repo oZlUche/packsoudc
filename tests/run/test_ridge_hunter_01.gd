@@ -13,6 +13,8 @@ static func _diff() -> DifficultyDef:
 
 static func _begin(chapter_id: StringName, run_seed: int, scale: StringName) -> RunState:
 	var c := TestSupport.load_content(String(chapter_id), ["hunter_defs"])
+	for who in ErrandHunter.WHO:     # HUNTER-04：库里没有他们，猎手就不会换人，比的还是原来的轨迹
+		c.enemies._enemies.erase(who)
 	var s := RunState.start(c.chapter, run_seed, c.items, c.enemies, c.sets, [&"bag_leather", &"shortsword"] as Array[StringName],
 		{}, [] as Array[StringName], null, [], _diff(), c.hunter_defs, scale)
 	if s != null:

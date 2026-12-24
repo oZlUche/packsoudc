@@ -1,4 +1,4 @@
-## YARD-01（docs/plans/2026-12-24-front-yard.md）：门前的院子 —— 十二样各怎么来、旧存档补发、摆转收读档、八种动静
+## YARD-01（docs/plans/2026-12-24-front-yard.md）：门前的院子 —— 十三样各怎么来、旧存档补发、摆转收读档、八种动静
 extends RefCounted
 
 const Support := preload("res://tests/run/flow_support.gd")
@@ -26,7 +26,7 @@ static func _id(y: Yard, kind: String) -> int:
 
 
 static func run_earn(t: TestCase) -> void:
-	t.begin("YARD-01 · 十二样各得到一次：差一点不给，够了给一样，再叫不多给；得到了不收回；木桶一开始就有两只")
+	t.begin("YARD-01 · 十三样各得到一次：差一点不给，够了给一样，再叫不多给；得到了不收回；木桶一开始就有两只")
 	var f := _flow()
 	var m := f.meta
 	var y := m.yard
@@ -47,13 +47,14 @@ static func run_earn(t: TestCase) -> void:
 		["flag", func() -> void: m.commissions.rep["growers"] = 49, func() -> void: m.commissions.rep["growers"] = 50],
 		["cart", func() -> void: m.feats.clear(), func() -> void: m.feats["last_cart"] = 1],
 		["tree", func() -> void: m.runs = 49, func() -> void: m.runs = 50],
+		["chair", func() -> void: m.flags.erase(String(LogPages.CHAIR)), func() -> void: m.set_flag(LogPages.CHAIR)],     # PAGES-03
 	]
 	for s: Array in steps:
 		(s[1] as Callable).call()
 		t.eq(y.sync(m), [] as Array[String], "%s：差一点" % s[0])
 		(s[2] as Callable).call()
 		t.eq(y.sync(m), [s[0]] as Array[String], "%s：够了" % s[0])
-	t.eq([y.sync(m), y.pieces.size(), steps.size() + 1], [[] as Array[String], 13, Yard.PIECES.size()], "十二样都有了")
+	t.eq([y.sync(m), y.pieces.size(), steps.size() + 1], [[] as Array[String], 14, Yard.PIECES.size()], "十三样都有了")
 	m.commissions.rep["growers"] = 0
 	y.sync(m)
 	t.check(_reload(f).has("flag"), "声望掉了不收回")
@@ -125,8 +126,8 @@ static func run_backfill(t: TestCase) -> void:
 		var ids := ["wild_berry", "wild_scallion", "honey_jar", "meat_scrap"].filter(func(k: String) -> bool: return (i + 1) & (1 << ["wild_berry", "wild_scallion", "honey_jar", "meat_scrap"].find(k)) != 0)
 		m.canteen.menus.append({"name": "m%d" % i, "cells": ids.map(func(k: String) -> Dictionary: return {"id": k, "x": 0, "y": 0, "rot": 0})})
 	f.yard_sync()
-	var want := Yard.PIECES.keys().filter(func(k: String) -> bool: return not k in ["garden", "scarecrow"])
-	t.eq(Yard.PIECES.keys().filter(m.yard.has), want, "够的都补上，只差小菜地和稻草人")
+	var want := Yard.PIECES.keys().filter(func(k: String) -> bool: return not k in ["garden", "scarecrow", Yard.CHAIR])
+	t.eq(Yard.PIECES.keys().filter(m.yard.has), want, "够的都补上，只差小菜地、稻草人和坐过才有的椅子")
 	t.eq([m.yard.pets, m.yard.areas, m.yard.harvests, m.feat_marks["spots"]], [5, 1, 0, ["chest"]], "补出来的数")
 	f.yard_sync()
 	t.eq([m.yard.pets, m.yard.pieces.size()], [5, 11], "再叫一次不重复补")

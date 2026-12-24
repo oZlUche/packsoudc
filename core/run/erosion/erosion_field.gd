@@ -67,11 +67,16 @@ func depth_of(node: MapNode) -> int:
 	return eroded_bands - node.erosion_band if is_eroded(node) else -1
 
 
+## 走了 [param total] 点，侵蚀自己算几点（CHAIN-03：带着伞少算一点）
+func counted(total: int) -> int:
+	return maxi(0, run.module_actions(&"erosion", total) - BorrowedUmbrella.saved_steps(run)) if run != null else total
+
+
 ## 距下一次推进还有几个行动点；终局了返回 -1
 func actions_left() -> int:
 	if is_total() or run == null or run.travel == null or run.travel.clock == null:
 		return -1
-	return maxi(0, next_at_action - run.module_actions(&"erosion", run.travel.clock.total))
+	return maxi(0, next_at_action - counted(run.travel.clock.total))
 
 
 ## 下一档要被侵蚀的带（终局了 -1）
@@ -87,7 +92,7 @@ func on_action(clock: ActionClock, _graph: MapGraph) -> void:
 		return
 	if mechanic == null:
 		return
-	var total := run.module_actions(&"erosion", clock.total) if run != null else clock.total
+	var total := counted(clock.total)
 	while not is_total() and total >= next_at_action:
 		eroded_bands += 1
 		next_at_action += maxi(1, mechanic.interval_actions)

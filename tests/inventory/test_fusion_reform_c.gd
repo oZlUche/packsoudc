@@ -53,8 +53,8 @@ static func run_no_random_source(t: TestCase) -> void:
 	var codex := db.ids(true)
 	t.eq(_pool_leaks(ids, pool, codex), [] as Array[String], "生成池里没有、图鉴照列")
 	made.sort()
-	t.eq(made, ["makeshift_blade", "makeshift_bow", "makeshift_buckler", "makeshift_charm", "makeshift_cleaver", "makeshift_relic", "makeshift_vest", "spare_handle"] as Array[String], "只在一趟里现做的七件，和折下来的柄（TECH-NEW-01）")
-	t.check(made.all(func(id: String) -> bool: return not pool.has(StringName(id)) and not codex.has(StringName(id))), "现做的七件生成池和图鉴都没有")
+	t.eq(made, ["lost_sheep", "makeshift_blade", "makeshift_bow", "makeshift_buckler", "makeshift_charm", "makeshift_cleaver", "makeshift_relic", "makeshift_vest", "spare_handle"] as Array[String], "只在一趟里有的：现做的七件、折下来的柄（TECH-NEW-01）、走丢的羊（HUNTER-04）")
+	t.check(made.all(func(id: String) -> bool: return not pool.has(StringName(id)) and not codex.has(StringName(id))), "只在一趟里有的，生成池和图鉴都没有")
 	# 负例：检查本身要能抓到错
 	var swapped := ids.duplicate()
 	swapped.erase("messenger_pack")
@@ -107,6 +107,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/missing_hour.json: handless_dial", "res://data/authoring/enemies/missing_hour.json: spare_hour",     # HOUR-BOSS-03
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
+		"res://data/authoring/enemies/toll_shepherd.json: herd_crook", "res://data/authoring/enemies/grave_tender.json: grave_spade",     # HUNTER-04
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
 		"res://data/authoring/enemies/door_jammer.json: door_bar", "res://data/authoring/enemies/moth_lamp.json: moth_dust",
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs", "res://data/authoring/enemies/sled_hound.json: lead_fangs",
@@ -122,6 +123,13 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
 		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/rope_rat.json: pet_rope_ratling", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
 		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
+		"res://data/authoring/events/event_umbrella_lend.json: lent_umbrella",
+		"res://data/authoring/events/event_umbrella_other.json: lent_umbrella",
+		"res://data/authoring/events/event_umbrella_other.json: child_button",
+		"res://data/authoring/events/event_umbrella_return.json: lent_umbrella",
+		"res://data/authoring/events/event_umbrella_return_button.json: child_button",
+		"res://data/authoring/events/event_umbrella_return_button.json: kept_umbrella",
+		"res://data/authoring/base_rules/alchemy.json: lent_umbrella", "res://data/authoring/base_rules/alchemy.json: child_button",     # CHAIN-03
 		"res://data/authoring/events/event_letter_ferry.json: named_envelope",     # CHAIN-02：信物只从这几段事件来；灯只看带没带，不发
 		"res://data/authoring/events/event_letter_ferry.json: wet_letter",
 		"res://data/authoring/events/event_letter_found.json: wet_letter",
@@ -159,6 +167,7 @@ static func _expected_no_random() -> Array[String]:
 	# P06-1 信使背囊
 	out.append("messenger_pack")
 	out.append("hunting_bait")     # GUILD-02：只在猎饵屋买
+	out.append_array(["herd_crook", "sheep_cheese", "grave_spade"])     # HUNTER-04：赶羊的卖的奶酪、两位手里的家伙
 	# P06-2 牺牲匣
 	out.append("sacrifice_box")
 	# 三角色的 10 件（main #3019 等）：借件 4、破烂摊废品 3、拆解零件 2、投射背包 1
@@ -181,6 +190,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append("wardens_satchel")
 	# CHAIN-02：没送到的信，只从那三段事件来
 	out.append_array(["wet_letter", "named_envelope"])
+	out.append_array(["lent_umbrella", "kept_umbrella", "child_button"])     # CHAIN-03：只从借伞的那几段来
 	# RACK-01：出征时租的三种背架
 	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
@@ -276,6 +286,9 @@ const _ALLOWED_FILES := {
 	# COMM-01：矿井两份委托点名要根银矿（交货，不是来源）
 	"res://data/authoring/commissions/legion_mine_haul.json": ["rootsilver_ore"],
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
+	# NOTE-04：两份委托点名要自己酿的酒、夜里的蛾粉（带回来，不是来源）
+	"res://data/authoring/commissions/greylamp_brew_road.json": ["aged_berry_wine", "aged_frost_cider", "aged_herb_bitters", "aged_honey_mead", "aged_mushroom_brew", "aged_smoked_stout", "berry_wine", "frost_cider", "herb_bitters", "honey_mead", "mushroom_brew", "smoked_stout"],
+	"res://data/authoring/commissions/growers_night_moths.json": ["moth_dust"],
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
 	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror", "blank_tag"],
 	# COMM-03 船骸委托点名要船钉（交货）；MAP07-B/E：缆鼠掉油缆、压舱工掉船钉（设计点名）

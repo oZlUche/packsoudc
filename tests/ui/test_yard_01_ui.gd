@@ -150,3 +150,29 @@ static func frame_happenings(t: TestCase, root: Window) -> void:
 	meta.show_codex_filter("yard")
 	t.eq(meta._yard_page._list.get_children().filter(func(n: Node) -> bool: return n is Label and not n.is_queued_for_deletion()).map(func(l: Label) -> String: return l.text), order.map(func(id: String) -> String: return UiText.t("yard.see_" + id)), "八行")
 	_done(game)
+
+
+static func frame_chair(t: TestCase, root: Window) -> void:
+	t.begin("PAGES-03 · 四页日志齐了：棚子旁边有把椅子；坐一下，演一个走远的背影，椅子进棚子，不记进院子的动静")
+	var game := _open(root)
+	var flow: GameFlow = game.flow
+	flow.meta.extractions = 1
+	flow.save_meta()
+	t.is_null(_menu(game).yard.chair, "没齐：没有")
+	for page: StringName in LogPages.PAGES.values() + LogPages.LATER.values() + LogPages.SIDE.values():
+		flow.meta.set_flag(page, LogPages.READ)
+	flow.meta.set_flag(LogPages.GIVEN)
+	flow.meta.set_flag(LogPages.MENDED)
+	var corner = _menu(game).yard
+	t.eq([corner.chair.tooltip_text, corner.chair.get_parent() == corner.key.get_parent()], ["旧椅子", true], "在棚子旁边")
+	corner.key.pressed.emit()
+	var had: int = corner._chips.get_child_count()
+	corner.chair.gui_input.emit(_button(true))
+	t.is_null(corner.chair, "坐过就不在门口了")
+	t.eq([corner.board.playing.get("id"), corner._chips.get_child_count(), flow.meta.yard.has(Yard.CHAIR)], [Board.LEAVING, had + 1, true], "演背影，棚子里多一样")
+	t.check(not flow.meta.yard.seen.has(Board.LEAVING), "不算院子的动静")
+	corner.board._process(Board.LASTS + 0.1)
+	t.check(corner.board.playing.is_empty(), "演完收场")
+	t.is_null(_menu(game).yard.chair, "再回来也没有第二把")
+	game.queue_free()
+	Support.cleanup(PREFIX)

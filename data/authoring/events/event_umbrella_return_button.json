@@ -1,0 +1,76 @@
+{
+  "id": "event_umbrella_return_button",
+  "title": "还伞",
+  "titles": {
+    "en": "Returning the Umbrella"
+  },
+  "text": "还是那个檐下，还是那个人。这回他手里一把伞都没有。",
+  "texts": {
+    "en": "The same eaves, the same person. This time they have no umbrella at all."
+  },
+  "options": [
+    {
+      "label": "「伞我给别人了。」（三件史诗里挑一件）",
+      "labels": {
+        "en": "\"I gave it to someone else.\" (Choose one of three Epics)"
+      },
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "child_button",
+          "even_kept": true
+        },
+        {
+          "type": "give_item",
+          "item": "kept_umbrella"
+        },
+        {
+          "type": "set_flag",
+          "flag": "umbrella_returned"
+        },
+        {
+          "type": "next_event",
+          "event": "event_umbrella_gift_button"
+        }
+      ]
+    },
+    {
+      "label": "「陪你站一会儿。」（倒计时 −{pass_time_actions}，也挑史诗，体力 +{restore_vitality_amount}）",
+      "labels": {
+        "en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; same, Vitality +{restore_vitality_amount})"
+      },
+      "requires": [
+        {
+          "type": "time_left",
+          "actions": 2
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "lose_item",
+          "item": "child_button",
+          "even_kept": true
+        },
+        {
+          "type": "give_item",
+          "item": "kept_umbrella"
+        },
+        {
+          "type": "set_flag",
+          "flag": "umbrella_returned"
+        },
+        {
+          "type": "pass_time",
+          "actions": 2
+        },
+        {
+          "type": "restore_vitality"
+        },
+        {
+          "type": "next_event",
+          "event": "event_umbrella_gift_button_wait"
+        }
+      ]
+    }
+  ]
+}

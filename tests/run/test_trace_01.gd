@@ -14,6 +14,7 @@ static func _flow(done: Array = []) -> GameFlow:
 		f.meta.grant_unlock(StringName("main:%s" % id))
 	f.meta.grant_unlock(&"prologue_done")
 	f.meta.grant_unlock(&"prologue2_done")
+	f.meta.set_flag(BorrowedUmbrella.CLOSED)     # CHAIN-03 也顶普通事件，这里不让它来
 	for id: StringName in done:
 		_finish(f.meta, id)
 	return f
