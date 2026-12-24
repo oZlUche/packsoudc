@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_2j4su"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_kyidi"]
+
+[sub_resource type="Resource" id="Resource_khmj2"]
+script = ExtResource("1_2j4su")
+key = &"open"
+text = "别抬头，看着脚。"
+texts = {
+"en": "Don't look up. Watch the feet."
+}
+
+[sub_resource type="Resource" id="Resource_d01fi"]
+script = ExtResource("1_2j4su")
+key = &"status"
+text = "手滑了一下，没事。"
+texts = {
+"en": "A slip of the hand. It's nothing."
+}
+
+[sub_resource type="Resource" id="Resource_ww227"]
+script = ExtResource("1_2j4su")
+key = &"reaction"
+text = "绳子在抖！"
+texts = {
+"en": "The rope is shaking!"
+}
+
+[sub_resource type="Resource" id="Resource_jkxvi"]
+script = ExtResource("1_2j4su")
+key = &"armor_break"
+text = "垫肩掉下去了，听不见响。"
+texts = {
+"en": "There goes the padding. I never heard it land."
+}
+
+[sub_resource type="Resource" id="Resource_suxk2"]
+script = ExtResource("1_2j4su")
+key = &"hp_half"
+text = "走到中间才算走。"
+texts = {
+"en": "It only counts once you reach the middle."
+}
+
+[sub_resource type="Resource" id="Resource_brv5p"]
+script = ExtResource("1_2j4su")
+key = &"hp_low"
+text = "风大了……"
+texts = {
+"en": "The wind is picking up..."
+}
+
+[sub_resource type="Resource" id="Resource_8l14d"]
+script = ExtResource("1_2j4su")
+key = &"foe_low"
+text = "你站得不稳。"
+texts = {
+"en": "You are not steady on your feet."
+}
+
+[sub_resource type="Resource" id="Resource_5av0l"]
+script = ExtResource("1_2j4su")
+key = &"win"
+text = "到头了，转身。"
+texts = {
+"en": "That's the end of it. Turn around."
+}
+
+[sub_resource type="Resource" id="Resource_vsbgr"]
+script = ExtResource("1_2j4su")
+key = &"lose"
+text = "原来下面这么深。"
+texts = {
+"en": "So that is how deep it goes."
+}
+
+[resource]
+script = ExtResource("2_kyidi")
+id = &"rope_walker"
+lines = Array[ExtResource("1_2j4su")]([SubResource("Resource_khmj2"), SubResource("Resource_d01fi"), SubResource("Resource_ww227"), SubResource("Resource_jkxvi"), SubResource("Resource_suxk2"), SubResource("Resource_brv5p"), SubResource("Resource_8l14d"), SubResource("Resource_5av0l"), SubResource("Resource_vsbgr")])

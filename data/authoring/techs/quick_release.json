@@ -1,0 +1,28 @@
+{
+  "id": "quick_release",
+  "display_name": "活结",
+  "display_names": {
+    "en": "Slipknot"
+  },
+  "requires": [
+    "level_remove"
+  ],
+  "column": 3,
+  "description": "战斗开始前能把一件东西放在地上，打完原样回到原来的格子。",
+  "descriptions": {
+    "en": "Set an item on the ground before a fight. It goes back to its exact spot afterward."
+  },
+  "tree": "mechanism",
+  "effect": {
+    "type": "tech_rule",
+    "rule": "quick_release"
+  },
+  "tiers": [
+    {
+      "insight": 1
+    },
+    {
+      "insight": 2
+    }
+  ]
+}

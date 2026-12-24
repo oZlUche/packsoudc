@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_meata"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_cfi8y"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_kimue"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_k72gx"]
+
+[resource]
+script = ExtResource("4_k72gx")
+id = &"loose_screw"
+display_name = "装回去的螺丝"
+display_names = {
+"en": "The Screw Put Back"
+}
+description = "机关敌人攻击速度快半成"
+descriptions = {
+"en": "Construct enemies attack one-twentieth faster"
+}
+tags = Array[StringName]([&"loose_screw"])

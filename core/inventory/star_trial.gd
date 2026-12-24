@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Matcher := preload("res://core/inventory/star_match.gd")
+const Numbers := preload("res://core/inventory/star_numbers.gd")
 const NAMES := {"AA": "石座", "BB": "细流", "CC": "蓄燃", "DD": "顺风", "ABA": "负重前行", "BAB": "硬撑"}
 var disabled := {}
 var armor := 0.0
@@ -30,13 +31,12 @@ func start(hits: Array, weight: float, limit: float) -> void:
 			continue
 		var extra: Dictionary = hit.extra
 		match hit.id:
-			"AA": armor += 8 + 4 * extra.get("A", 0)
-			"BB": heal_bonus += 3 + 2 * extra.get("B", 0)
-			"CC": hit_percent += 20 + 10 * extra.get("C", 0)
-			"DD": refund += 1 + extra.get("D", 0)
+			"AA": armor += Numbers.main("AA", extra)
+			"BB": heal_bonus += Numbers.main("BB", extra)
+			"CC": hit_percent += Numbers.main("CC", extra)
+			"DD": refund += Numbers.main("DD", extra)
 			"ABA":
-				var percent: int = 30 + 10 * extra.get("A", 0) + 5 * extra.get("B", 0)
-				armor += maxf(0.0, minf(weight, limit)) * percent / 100.0
+				armor += maxf(0.0, minf(weight, limit)) * Numbers.main("ABA", extra) / 100.0
 
 
 func heal(amount: int, missing: int) -> int:

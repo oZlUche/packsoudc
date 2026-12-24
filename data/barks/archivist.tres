@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_sbbvr"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_mj86q"]
+
+[sub_resource type="Resource" id="Resource_jo5d4"]
+script = ExtResource("1_sbbvr")
+key = &"open"
+text = "站好。先从件数多的记起。"
+texts = {
+"en": "Hold still. We begin with whatever you have most of."
+}
+
+[sub_resource type="Resource" id="Resource_iare3"]
+script = ExtResource("1_sbbvr")
+key = &"status"
+text = "这一笔记在边上。"
+texts = {
+"en": "That goes in the margin."
+}
+
+[sub_resource type="Resource" id="Resource_5bmhq"]
+script = ExtResource("1_sbbvr")
+key = &"reaction"
+text = "这一条没有先例。"
+texts = {
+"en": "There is no precedent for this entry."
+}
+
+[sub_resource type="Resource" id="Resource_ode1n"]
+script = ExtResource("1_sbbvr")
+key = &"armor_break"
+text = "封皮破了，里面的字还在。"
+texts = {
+"en": "The cover is torn. The words are still there."
+}
+
+[sub_resource type="Resource" id="Resource_2d8et"]
+script = ExtResource("1_sbbvr")
+key = &"hp_half"
+text = "别急，还没记完。"
+texts = {
+"en": "Patience. The list is not finished."
+}
+
+[sub_resource type="Resource" id="Resource_2g1r5"]
+script = ExtResource("1_sbbvr")
+key = &"hp_low"
+text = "最后一页……留给谁？"
+texts = {
+"en": "The last page... who is it for?"
+}
+
+[sub_resource type="Resource" id="Resource_sbmqt"]
+script = ExtResource("1_sbbvr")
+key = &"foe_low"
+text = "你这一页快写满了。"
+texts = {
+"en": "Your page is nearly full."
+}
+
+[sub_resource type="Resource" id="Resource_c8coy"]
+script = ExtResource("1_sbbvr")
+key = &"win"
+text = "归档。"
+texts = {
+"en": "Filed."
+}
+
+[sub_resource type="Resource" id="Resource_dcy4v"]
+script = ExtResource("1_sbbvr")
+key = &"lose"
+text = "把那一格……空着。"
+texts = {
+"en": "Leave that slot... empty."
+}
+
+[resource]
+script = ExtResource("2_mj86q")
+id = &"archivist"
+lines = Array[ExtResource("1_sbbvr")]([SubResource("Resource_jo5d4"), SubResource("Resource_iare3"), SubResource("Resource_5bmhq"), SubResource("Resource_ode1n"), SubResource("Resource_2d8et"), SubResource("Resource_2g1r5"), SubResource("Resource_sbmqt"), SubResource("Resource_c8coy"), SubResource("Resource_dcy4v")])

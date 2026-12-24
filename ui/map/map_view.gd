@@ -584,6 +584,23 @@ func positions() -> Dictionary:
 	return _layout.positions(graph, canvas_rect())
 
 
+## HINT-01：一个点在屏幕上占的地方（全局坐标）；不在图上、滚出去了 = 空
+func node_rect(id: int) -> Rect2:
+	var pos := positions()
+	return _node_box(pos[id]) if is_visible_in_tree() and pos.has(id) and visible_rect().has_point(to_screen(pos[id])) else Rect2()
+
+
+func node_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for at: Vector2 in positions().values():
+		out.append(_node_box(at))
+	return out
+
+
+func _node_box(canvas: Vector2) -> Rect2:
+	return Rect2(get_global_transform() * to_screen(canvas), Vector2.ZERO).grow(NODE_RADIUS)
+
+
 ## 归一化坐标：画布坐标除以一环的间距（= 格阵的层距）——猎手的绝对距离、大地之神【穿行】的「几个点的距离」都用这把尺
 func unit_positions() -> Dictionary:
 	var out := {}

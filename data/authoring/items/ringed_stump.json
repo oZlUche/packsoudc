@@ -1,0 +1,84 @@
+{
+  "id": "ringed_stump",
+  "display_name": "有年轮的木墩",
+  "display_names": {
+    "en": "Ringed Stump"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 4,
+  "weight": 8,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "wood",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "source": "LINKED",
+          "source_tags": [
+            "weapon"
+          ]
+        },
+        "cadence": {
+          "type": "every_nth_fire",
+          "n": 12
+        },
+        "effects": [
+          {
+            "type": "swell_next"
+          }
+        ]
+      }
+    ]
+  },
+  "adjacency": {
+    "grant_cells": [
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "grant_filter": [
+      "weapon"
+    ],
+    "grant_link": true
+  }
+}

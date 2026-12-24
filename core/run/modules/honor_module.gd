@@ -47,7 +47,7 @@ func _add_points(won: bool) -> void:
 	var any := false
 	for raw in _run.board.items():
 		var inst := raw as ItemInstance
-		if inst == null or inst.def == null or inst.def.growth == null or not inst.def.growth.runs_on_honor():
+		if inst == null or inst.def == null or inst.def.growth == null or not inst.def.growth.runs_on_honor() or KnackModule.is_aside(_run, inst.uid):
 			continue
 		var pts := inst.def.growth.honor_for(type)
 		if pts <= 0:

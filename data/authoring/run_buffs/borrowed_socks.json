@@ -1,0 +1,15 @@
+{
+  "id": "borrowed_socks",
+  "display_name": "借来的袜子",
+  "display_names": {
+    "en": "Borrowed Socks"
+  },
+  "description": "往上走的时候不受雷云影响，只有往上走的步数才算",
+  "descriptions": {
+    "en": "Storm clouds don't affect you while climbing. Only steps up are counted."
+  },
+  "duration_steps": 3,
+  "tags": [
+    "uphill"
+  ]
+}
