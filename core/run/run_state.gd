@@ -344,6 +344,7 @@ var pawn: PawnBoard = null
 var event_chain: Dictionary = {}
 ## LATER-01：答应了、撤离时才知道结果的那件事（[LaterEvents]）；没有是空的，不写键
 var later: Dictionary = {}
+@warning_ignore("unused_signal")     # 由 LaterEvents 发
 signal later_changed()
 ## 地图上每个点画在哪（点号 → [Vector2]），地图屏给；不存档
 var map_spots: Callable = Callable()

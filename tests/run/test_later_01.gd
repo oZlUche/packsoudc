@@ -151,14 +151,14 @@ static func run_forks(t: TestCase) -> void:
 		t.eq(run.later, {"kind": "goat", "side": c[2]}, "走完 %s" % [c])
 		run.step_to(2)
 		t.eq(run.later["side"], c[2], "退回来不算")
-	var run := _at(f, GOAT_EVENT)
+	var last := _at(f, GOAT_EVENT)
 	f.choose_event(0)
-	_fork(run, [-5, 5])
-	run.map_spots = Callable()
-	t.eq(L.lean(run, 2, 3, 1), 0, "没画地图不算")
-	run.later["turn"] = 1
-	run.travel.arrival_cancelled.emit(MoveIntent.step(2, 3, 1), true)
-	t.eq(run.later, {"kind": "goat", "side": 0}, "没进成那个点不算")
+	_fork(last, [-5, 5])
+	last.map_spots = Callable()
+	t.eq(L.lean(last, 2, 3, 1), 0, "没画地图不算")
+	last.later["turn"] = 1
+	last.travel.arrival_cancelled.emit(MoveIntent.step(2, 3, 1), true)
+	t.eq(last.later, {"kind": "goat", "side": 0}, "没进成那个点不算")
 	_done(f)
 
 
@@ -246,10 +246,10 @@ static func run_box_opened(t: TestCase) -> void:
 			t.check(not _ground(run).has(L.SEALED_BOX), "回去盒子也不在了")
 		var r := _end(run, "extract")
 		t.eq([r.later, _got(r)], ["", []], "后来没有")
-	var run := _at(f, BOX_EVENT)
+	var last := _at(f, BOX_EVENT)
 	f.choose_event(0)
-	var r := _end(run, "extract")
-	t.eq([_got(r), r.later], [[], UiText.t("later.end_box_gone")], "没捡起来就撤离")
+	var final := _end(last, "extract")
+	t.eq([_got(final), final.later], [[], UiText.t("later.end_box_gone")], "没捡起来就撤离")
 	_done(f)
 
 
