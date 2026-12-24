@@ -26,6 +26,8 @@ static func rule_for(o: Dictionary) -> AbilityRule:
 	fx.setup = o.duplicate(true)
 	var trig := FaithMechanicTrigger.new()
 	trig.events = [BattleEvent.BATTLE_START, BattleEvent.ITEM_FIRED, BattleEvent.BEFORE_DAMAGE, BattleEvent.DAMAGE] as Array[StringName]
+	if o.get("star", false):     # STAR-LINES-01：星轨【游走】补的层也记在这份账里
+		trig.events.append(BattleEvent.EFFECT_RESOLVED)
 	trig.sees_pure = true     # 附在被闪过的那一下上的真实伤害一起落空
 	var rule := AbilityRule.new()
 	rule.trigger = trig
@@ -49,6 +51,8 @@ func apply(ctx: RuleContext) -> void:
 		if st.has(KEY):
 			return
 		st[KEY] = D.fresh(setup)
+		if setup.has("start"):
+			return     # 只有星轨补的层，开战没什么可报
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": P07AndreusTenText.KEY, "act": P07AndreusTenText.A_READY,
 			"line": String(D.panel(st[KEY], UiText.lang)["line"]), "feint": bool(setup.get("feint", false))})     # LIVE-ANDREUS-01：战记写这一场的闪避
 		var see := int(setup.get("see", 0))
@@ -58,6 +62,9 @@ func apply(ctx: RuleContext) -> void:
 	if not st.has(KEY):
 		return
 	match e.name:
+		BattleEvent.EFFECT_RESOLVED:
+			if e.side == me.side and String(e.payload.get("effect", "")) == StarLines.EFFECT and e.payload.has("layers"):
+				D.give(st[KEY], e.get_int(&"layers"))
 		BattleEvent.ITEM_FIRED:
 			_fired(ctx, st, e)
 		BattleEvent.BEFORE_DAMAGE:

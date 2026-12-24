@@ -151,7 +151,7 @@ func setup_bag(run: RunState, font: Font, on_close: Callable, drag: DragLayer = 
 		views.add_child(try_button)
 	if run.star_core.borrowed_uid > 0:     # LIVE-STAR-09：借了经尺才有，停用 / 恢复两条线路
 		for id in ["AA", "ABA"]:
-			views.add_child(_star_key(run, id, UiText.t("bag.star_rule_" + id)))
+			views.add_child(_star_key(run, id, StarLines.name_of(id)))
 	if run.build_sample and EmptySlotDemo.available(run):     # P04：帮助重看「试试留空」
 		demo_button = StoneChip.make(UiText.t("trial.demo_open"), _open_demo.bind(run)) as StoneChip
 		demo_button.toggle_mode = false
@@ -414,6 +414,14 @@ func _refresh_gods(run: RunState) -> void:
 		views.remove_child(old)
 		old.queue_free()
 	_god_keys.clear()
+	for id in StarLinesFill.laid_out(run):     # STAR-LINES-01：摆成了哪条才出哪条的开关
+		if run.star_core.borrowed_uid > 0 and id in ["AA", "ABA"]:
+			continue
+		var line := _star_key(run, id, StarLines.name_of(id))
+		line.name = "Star" + id
+		line.tooltip_text = StarLines.describe(id)
+		views.add_child(line)
+		_god_keys.append(line)
 	for row in StarGods.laid_out(run):
 		var order := String(row[0])
 		if _god_keys.any(func(k: StoneChip) -> bool: return k.name == "God" + order):

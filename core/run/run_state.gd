@@ -1526,9 +1526,11 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 		SkillHundredPerk.graft(self, spec)     # SKILL-HUNDRED-01【百器成招】：包里的东西轮流出招
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	RoleRun.of(self).compile(self, spec)     # 478
+	star_core.put_lines(self, spec)     # STAR-LINES-01
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
+	StarLinesFill.finish(self, spec)
 	P07MarcusGuardRun.attach(self, spec)     # P07-L1-20：马库斯协防（盾组与独立来源取高；预览与真打同一条）
 	return spec
 

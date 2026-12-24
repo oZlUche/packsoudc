@@ -103,6 +103,9 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 
 	# 478：确认打得中才乘的那几条（稳手、破釜沉舟）
 	DamageAmp.apply(DamageAmp.At.CONFIRMED, _side_of(ctx, packet.source_side), packet)
+	var lit := _side_of(ctx, packet.source_side)
+	if lit != null and lit.stars != null:
+		lit.stars.confirm(ctx, lit, packet)     # STAR-LINES-01
 
 	# --- 3. 计算受伤量 ---
 	var amount := packet.pending()
@@ -266,6 +269,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 			by.role.dealt(ctx, by, packet, hp_before_land)
 		if victim.role != null:
 			victim.role.struck(ctx, victim, packet)
+		if by.stars != null:
+			by.stars.landed(ctx, by, packet)     # STAR-LINES-01
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:
@@ -278,6 +283,8 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 		victim.role.aftermath(ctx, victim, victim, packet)     # 478
 	if other != null and other.role != null:
 		other.role.aftermath(ctx, other, victim, packet)
+	if victim.stars != null:
+		victim.stars.hurt(ctx, victim, packet)     # STAR-LINES-01
 	if packet.mirror_before > 0:
 		victim.mirror._note(ctx,victim.side,"hit",packet)
 	victim.settle_death(ctx)

@@ -43,6 +43,11 @@ func fresh() -> RoleBattle:
 	return get_script().new() as RoleBattle
 
 
+## STAR-LINES-01：角色自己就有星轨 [param _id] 那一手时，写它的百分数；没有 = 0。两份只算强的
+func own_line(_id: String) -> int:
+	return 0
+
+
 ## 单位建好、属性算完之后
 func started(_me: CombatantRuntime) -> void:
 	pass
