@@ -10,7 +10,7 @@ const MAPS: Array[String] = ["free_mode", "clockwork_hourglass", "thunder_ridge"
 const TIERS := {"普通": [&"battle", 2], "精英": [&"elite", 3], "首领": [&"core", 3]}
 const SIZE := Vector2i(6, 5)
 const BODY := {"max_hp": 330.0, "max_stamina": 140.0, "regen_stamina": 11.0}
-const TRIES := 60
+const TRIES := 40
 ## 每条路两套：只靠它、拿它当搭头；最后两套不靠状态
 const KITS := {
 	"流血·只靠": ["bloodletter", "bonefang_dagger", "bonefang_dagger", "bloodlust_bracer", "thorn_seed", "leather_armor"],
@@ -24,6 +24,7 @@ const KITS := {
 	"雷电·只靠": ["mage_staff", "lightning_crystal", "lightning_crystal", "lightning_crystal", "leather_armor"],
 	"雷电·搭头": ["steel_broadsword", "magic_staff", "lightning_crystal_low", "round_shield", "leather_armor"],
 	"对照·剑盾": ["steel_broadsword", "shortsword", "steel_round_shield", "leather_armor"],
+	"旁证·快刀": ["steel_stiletto", "quenched_dagger", "quenched_dagger", "leather_armor"],     # 流血、中毒两套都是快刀底子：看强的是状态还是刀
 	"对照·巨剑": ["steel_greatsword", "quenched_dagger", "round_shield", "leather_armor"],
 }
 
@@ -70,7 +71,7 @@ func _fights(n: int, part: int, parts: int) -> void:
 ## 挑摆法用的几名：什么都不免疫。混进一名元素之躯，对应的那套就会挑成不装晶石的摆法
 func _plain_foes() -> Array[CombatantSpec]:
 	var all := _foes(ContentPaths.load_asset("enemy_pools", "standard_ruins") as EnemyPool, &"battle", 2, 20)
-	return all.filter(func(f: CombatantSpec) -> bool: return f.element_body == &"" and f.immune_buffs.is_empty()).slice(0, 3)
+	return all.filter(func(f: CombatantSpec) -> bool: return f.element_body == &"" and f.immune_buffs.is_empty()).slice(0, 5)
 
 
 ## 按敌池的份量抽 [param n] 个对手；各名按份量排开取，不靠运气
@@ -152,6 +153,8 @@ func _best(ids: Array, foes: Array[CombatantSpec]) -> CombatantSpec:
 	var top := -INF
 	for i in TRIES:
 		var spec := _lay(ids, rng)
+		if spec != null and spec.loads.is_empty() and ids.any(func(id: String) -> bool: return id.contains("crystal")):
+			continue     # 晶石没装进法杖，就不是这条路了
 		var got := _rate(spec, foes, 0.6, true) if spec != null else -INF
 		if got > top:
 			top = got

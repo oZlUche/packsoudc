@@ -71,6 +71,8 @@ static func run_halved(t: TestCase) -> void:
 		R._apply("poison", n).apply(R._rc(ctx))
 		seen.append(ctx.sides[1].stacks_of(&"poison"))
 	t.eq(seen, [0, 1, 2, 3, 4] as Array[int], "一层一层叠也正好一半")
+	ctx = R._run([])     # 换一场：雷碰上毒会起反应
+	ctx.sides[1].halved_buffs = spec.halved_buffs
 	R._apply("numb", 3).apply(R._rc(ctx))
 	t.eq(ctx.sides[1].stacks_of(&"numb"), 3, "没写的照常")
 	var line := "\n".join(StatsStrip.specials_of(spec))
