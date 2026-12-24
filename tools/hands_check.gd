@@ -56,7 +56,7 @@ static func survey(seeds: int, when: Array = [false, true], which: Array[StringN
 					wins += 1
 					for inst: ItemInstance in table.judge()["doomed"]:
 						lost += ItemValue.of_instance(inst)
-					got += _worth(table, items)
+					got += _worth(table, items, rules)
 				row["rate"] = wins / float(seeds)
 				row["lost"] = roundi(lost / maxi(1, wins))
 				row["got"] = roundi(got / maxi(1, wins))
@@ -82,12 +82,17 @@ static func _made(items: ItemDatabase, ids: Array) -> Array:
 	return out
 
 
-## 得到的东西折多少钱：按那一档道具的平均价
-static func _worth(table: HandsTable, items: ItemDatabase) -> float:
+## 得到的东西折多少钱：桥按箱子里最贵的那件，别的按那一档道具的平均价
+static func _worth(table: HandsTable, items: ItemDatabase, rules: NodeRules) -> float:
 	var got := table.judge()
 	match table.kind:
 		HandsTable.BRIDGE:
-			return _mean(items, 3 if got["epic"] else 2)
+			var doomed: Array = got["doomed"]
+			var box := table.box(null if doomed.is_empty() else doomed[0], rules.search, items, 0.4)
+			var best := 0
+			for id: StringName in box["items"]:
+				best = maxi(best, ItemValue.of(items.get_def(id)))
+			return maxi(best, box["coins"])
 		HandsTable.SCALE:
 			return HandsTable.SCALE_COINS + (_mean(items, 2) if int(got["off"]) == 0 else 0.0)
 		HandsTable.WINDOW:
