@@ -444,7 +444,7 @@ func _lifted() -> void:
 func quick_move(view: ContainerView, uid: int) -> bool:
 	var from := view.container()
 	var inst := from.get_item(uid)
-	if inst == null:
+	if inst == null or board == null:     # 包还没选
 		return false
 	var ok := InventoryService.transfer_auto(from, uid, pile if from == board else board)
 	if not ok and from == pile:

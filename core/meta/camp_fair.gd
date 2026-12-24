@@ -223,15 +223,15 @@ static func grind(meta: MetaState, uid: int, slot: int, items: ItemDatabase) -> 
 #region 称重的
 ## 仓库里有重量的东西，一种一行（按编号排，看不出轻重）
 static func weigh_kinds(meta: MetaState) -> Array[ItemDef]:
-	var seen := {}
+	var kinds := {}
 	for inst: ItemInstance in meta.warehouse.items():
 		if inst.def != null and not BagRack.holds(inst.def) and ItemWeight.of(inst.def) > 0:
-			seen[String(inst.def.id)] = inst.def
-	var ids := seen.keys()
+			kinds[String(inst.def.id)] = inst.def
+	var ids := kinds.keys()
 	ids.sort()
 	var out: Array[ItemDef] = []
 	for id in ids:
-		out.append(seen[id])
+		out.append(kinds[id])
 	return out
 
 
@@ -346,7 +346,7 @@ static func swap_books(meta: MetaState, picks: Array, items: ItemDatabase) -> St
 	var near := left.filter(func(r: RecipeDef) -> bool: return r.inputs.any(func(id: StringName) -> bool: return meta.lore.has_met(id)))
 	if not near.is_empty():
 		left.assign(near)
-	var r := left[_rng(_seed_of(meta), "books").randi_range(0, left.size() - 1)]
+	var told := left[_rng(_seed_of(meta), "books").randi_range(0, left.size() - 1)]
 	for p: Dictionary in picks:
 		if p.has("ticket"):
 			meta.tickets[p["ticket"]] = meta.ticket_count(StringName(String(p["ticket"]))) - 1
@@ -354,8 +354,8 @@ static func swap_books(meta: MetaState, picks: Array, items: ItemDatabase) -> St
 				meta.tickets.erase(p["ticket"])
 		else:
 			meta.warehouse.remove(int(p["uid"]))
-	meta.lore.learn_recipe(r.id)
-	_finish(meta, "books", {"inputs": r.inputs.map(func(id: StringName) -> String: return String(id)), "output": String(r.output)})
+	meta.lore.learn_recipe(told.id)
+	_finish(meta, "books", {"inputs": told.inputs.map(func(id: StringName) -> String: return String(id)), "output": String(told.output)})
 	return ""
 #endregion
 

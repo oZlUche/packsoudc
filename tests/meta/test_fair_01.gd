@@ -313,7 +313,7 @@ static func run_value(t: TestCase) -> void:
 		rings += _best_rings(f, CampFair.lumps(f.meta, f.items), false) * f.meta_rules.sell_ratio / 40.0
 	var bag := 0.0
 	for def in CampFair.lift_prizes(f.items):
-		bag += f.meta.sell_price_of(ItemInstance.create(def, 0), f.meta_rules.sell_ratio) / float(CampFair.lift_prizes(f.items).size())
+		bag += MetaState.sell_price_of(ItemInstance.create(def, 0), f.meta_rules.sell_ratio) / float(CampFair.lift_prizes(f.items).size())
 	var fee: Dictionary = AffixRefresh.fee(2)
 	var each := {"grind": float(fee["funds"]), "weigh": 50.0, "rings": rings - 10.0, "lift": bag, "sugar": -5.0}
 	var sum := 0.0
