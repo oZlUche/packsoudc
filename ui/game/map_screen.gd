@@ -282,6 +282,10 @@ func _sync_station() -> void:
 			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
 			if cloud_tag != "":
 				tags[int(_run.cloud.node)] = cloud_tag
+		if not _run.root_house.is_empty():     # HIDDEN-06
+			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
+			if house_tag != "":
+				tags[int(_run.root_house.node)] = house_tag
 		_view.store_labels = tags
 		_sync_merchant()
 	_sync_rack()
@@ -350,8 +354,80 @@ func pull_roots(at: Vector2i) -> bool:
 		return true
 	for inst: ItemInstance in got["items"]:
 		_on_card_gift(inst, true)
+	_tell_house(got.get("house", &""))
 	_refresh_hud()
 	return true
+#endregion
+
+
+#region HIDDEN-06 根下人家
+var _house_button: Button = null
+var _house_shade: Control = null
+var _house_box: RootHouseBox = null
+
+
+## 拔起一片之后：露出洞口，或者差一点
+func _tell_house(what: StringName) -> void:
+	if what == &"":
+		return
+	var line := RootHouseBox.clue() if what == &"open" else RootHouseBox.hint()
+	_say(line)
+	_note("　" + line)
+	_hud_host.notice(line)
+	_sync_station()
+
+
+## 站在洞口上亮出键；人在里面时窗就开着
+func _sync_house() -> void:
+	if _house_button == null:
+		_house_button = _button(RootHouseBox.enter_text(), _open_house, 20)
+		_house_button.name = "RootHouse"
+		add_child(_house_button)
+		_house_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_house_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_house_button.offset_top = -130
+		_house_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	_house_button.visible = free and RootHouse.can_enter(_run)
+	if free and RootHouse.inside(_run):
+		_open_house()
+
+
+func _open_house() -> void:
+	if not RootHouse.inside(_run) and not (_map_available() and _coach == null and RootHouse.can_enter(_run)):
+		return
+	_confirm = _shade(0.7, true)
+	_house_shade = _confirm
+	var panel := _modal_panel(RootHouseBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_house_box = RootHouseBox.new()
+	_house_box.setup(_run, func(act: StringName, at: Vector2i) -> void: house_do(act, at))
+	panel.content.add_child(_house_box)
+
+
+func house_box() -> RootHouseBox:
+	return _house_box if _confirm != null and _confirm == _house_shade else null
+
+
+func house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
+	if house_box() != null:
+		cancel_extract()
+	if act == &"cancel":
+		return true
+	var ok := flow.root_house_do(act, at)
+	if not is_inside_tree():
+		return ok
+	if ok:
+		_after_move()
+		for inst in flow.last_house_got:
+			_on_card_gift(inst, true)
+		if act == &"leave":
+			_note("　" + RootHouseBox.bye())
+			_hud_host.notice(RootHouseBox.bye())
+			_sync_station()
+	if RootHouse.inside(_run) and _map_available():
+		_open_house()
+	return ok
 #endregion
 
 
@@ -942,6 +1018,8 @@ func _process(_delta: float) -> void:
 		_sync_bunkhouse()
 	if _run != null and not _run.cloud.is_empty():
 		_sync_cloud()
+	if _run != null and not _run.root_house.is_empty():
+		_sync_house()
 	if _station_button != null:
 		if HourglassStation.visible_to_player(_run) == _view.hourglass_station.is_empty():
 			_sync_station()
@@ -2468,6 +2546,8 @@ func node_tip_text(id: int) -> String:
 		library = BunkhouseBox.label(_run, id, true)     # HIDDEN-04
 	if library == "":
 		library = CloudStationBox.label(_run, id, true)     # HIDDEN-05
+	if library == "":
+		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
 	if library != "":
 		stash = library if stash == "" else stash + "\n" + library
 	var tip_def := PrivateServices.tip_item(_run, node)     # COLLECTOR-04：收买情报
