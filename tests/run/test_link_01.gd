@@ -108,7 +108,10 @@ static func run_offer(t: TestCase) -> void:
 				g.run.chapter.map_source = g.run.chapter.map_source.duplicate()
 				g.run.chapter.map_source.mode = MapSource.Mode.PRESET
 		_win(g)
-		t.eq(g.screen, GameFlow.Screen.RESULT, "%s：直接结算" % how)
+		if how != "negotiated":     # 谈判过关的直接结算
+			t.eq(g.screen, GameFlow.Screen.BOSS_LEAVE, "%s：不问接着走，只问撤不撤离" % how)
+			g.leave_after_boss()
+		t.eq(g.screen, GameFlow.Screen.RESULT, "%s：结算" % how)
 	Support.cleanup(PREFIX)
 
 
@@ -297,7 +300,8 @@ static func run_once(t: TestCase) -> void:
 	f.pick_spawn(f.run.map.entry_ids[0])
 	Support.settle(f)
 	_win(f)
-	t.eq([f.screen, f.result.reason], [GameFlow.Screen.RESULT, &"boss"], "第二张图打赢直接回营，不再问")
+	t.check(f.leave_after_boss(), "撤离")     # BOSS-STAY-01
+	t.eq([f.screen, f.result.reason], [GameFlow.Screen.RESULT, &"boss"], "第二张图打赢就回营，不再问接着走")
 	var b := f.meta.to_dict()
 	t.check((b["feats"] as Dictionary).erase("second_map"), "记下「还没走够」（ACH-02），别的一次成绩不变")
 	var moved := []
