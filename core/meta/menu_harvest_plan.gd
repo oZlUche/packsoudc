@@ -17,7 +17,7 @@ static func offer(f: GameFlow, index: int) -> Dictionary:
 		return {}
 	for plot in f.meta.nursery.fields.size():
 		var quote := Nursery.replant_quote(f.meta, plot, f.items)
-		if quote.why != "":
+		if quote.why != "" or FieldGear.honey(f.meta.nursery, plot) > 0:     # 蜂箱里有蜜，收下的就不止配方要的
 			continue
 		var kept := {}
 		if _matches(f, quote, need, kept):

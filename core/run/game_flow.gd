@@ -2391,12 +2391,12 @@ func plant_dropped() -> int:
 
 
 ## 342 B3：苗圃收获：全进仓库才收。返回 [method Nursery.harvest] 的结果（收了存档）
-func harvest_crop(plot: int) -> Dictionary:
+func harvest_crop(plot: int, compost: Dictionary = {}) -> Dictionary:
 	if not facility_open(&"nursery"):
 		return {"why": Nursery.WHY_UNKNOWN, "crop": "", "items": 0}
 	if camp_why("nursery.harvest") != "":
 		return {"why": camp_why("nursery.harvest"), "crop": "", "items": 0}
-	var got := Nursery.harvest(meta, plot, items)
+	var got := Nursery.harvest(meta, plot, items, compost)
 	if String(got["why"]) == "":
 		for c in got["crops"]:
 			_credit_nursery(&"nursery_harvest", StringName(String(c)))
@@ -2423,8 +2423,29 @@ func nursery_perk(act: StringName, plot: int = -1) -> bool:
 	return ok
 
 
+## FIELD-01：田里的摆件（[FieldGear]）—— 买、摆、收，做了就存档；存不上全退回去。返回原因（空 = 成了）
+func field_gear(act: StringName, id: StringName, plot: int, uid: int = 0, at: Vector2i = Vector2i(-1, -1), rot: int = 0) -> String:
+	if meta == null or not facility_open(&"nursery"):
+		return FieldGear.WHY_LOCKED
+	if camp_why("nursery.sow") != "":
+		return camp_why("nursery.sow")
+	var keep := meta.nursery.to_dict()
+	var funds := meta.funds
+	var why := FieldGear.WHY_NONE
+	match act:
+		&"buy": why = FieldGear.buy(meta, id)
+		&"put": why = FieldGear.put(meta, plot, id, at, rot)
+		&"stow": why = FieldGear.stow(meta, uid)
+	if why == "" and not save_meta():
+		meta.nursery = Nursery.from_dict(keep, items)
+		meta.funds = funds
+		meta.changed.emit()
+		return FieldGear.WHY_SAVE
+	return why
+
+
 ## Q15 只在副本上收种。写成前不发布容器信号，失败时不碰原档或已绑定的棋盘。
-func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
+func harvest_replant(plot: int, expected: Dictionary, compost: Dictionary = {}) -> Dictionary:
 	if not writable():
 		return {"why": "readonly"}
 	if meta == null or not facility_open(&"nursery") or meta.nursery.field(plot) == null:
@@ -2440,11 +2461,13 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	draft.nursery.seq = meta.nursery.seq
 	draft.nursery.last_run = meta.nursery.last_run
 	draft.nursery.perks = meta.nursery.perks.duplicate(true)
+	draft.nursery.gear = meta.nursery.gear.duplicate(true)
+	draft.nursery.shed = meta.nursery.shed.duplicate(true)
 	draft.warehouse.pages.clear()
 	for page in meta.warehouse.pages:
 		draft.warehouse.pages.append(page.layout_copy())
 	draft.canteen.store = meta.canteen.store.layout_copy()
-	var got := Nursery.apply_replant(draft, plot, items, expected)
+	var got := Nursery.apply_replant(draft, plot, items, expected, compost)
 	if got["why"] != "":
 		return got
 	# 与普通收获一次、再依次播种的流水号相同。
@@ -2478,6 +2501,7 @@ func harvest_replant(plot: int, expected: Dictionary) -> Dictionary:
 	nursery.growth = draft.nursery.growth
 	nursery.seq = draft.nursery.seq
 	nursery.perks = draft.nursery.perks
+	nursery.gear = draft.nursery.gear
 	var targets := pages.duplicate()
 	targets.append_array([store, nursery.field(plot)])
 	var sources := draft.warehouse.pages.duplicate()
