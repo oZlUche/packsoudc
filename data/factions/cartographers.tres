@@ -43,6 +43,11 @@ nodes = Array[Dictionary]([{
 "kind": "open",
 "rep": 50
 }, {
+"effect": "map_rubbing",
+"id": "map_rubbing",
+"kind": "open",
+"rep": 50
+}, {
 "effect": "road_sketch",
 "id": "road_sketch",
 "kind": "open",

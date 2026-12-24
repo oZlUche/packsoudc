@@ -117,6 +117,8 @@ var map_reveal: Dictionary = {}
 var second_map := false
 ## SLUICE-01：这一趟开的闸（[method Sluice.gates] 里的一道）；空 = 不开。[method begin] 取走就清
 var sluice: Dictionary = {}
+## RUBBING-01：这一趟用掉这张图的拓本（同上，读一次就清掉）
+var use_rubbing := false
 ## 091：成就的定义（按 order 排）。什么时候算见 [method check_achievements]
 var achievement_defs: Array[AchievementDef] = []
 ## 110：局外科技的定义（按 order 排）。等级与上交记录在 [MetaState]，逻辑在 [TechService]
@@ -2113,6 +2115,19 @@ func set_share_order(on: bool) -> void:
 	LogisticsDeals.set_share(meta, on)
 
 
+## RUBBING-01：把刚走过的路拓下来；存不上就退回没拓的样子
+func buy_rubbing() -> bool:
+	var before := meta.commissions.perks.duplicate(true)
+	var funds := meta.funds
+	if not MapRubbing.buy(meta):
+		return false
+	if writable() and not _write_meta():
+		meta.commissions.perks = before
+		meta.funds = funds
+		return false
+	return true
+
+
 ## 342 B2：基地设施（`smithy` / `tech` / `market`）开没开。试玩切片、教程没走完、不是新档开始的进度（老档）都开着；
 ## 其余要办成开它的那份剧情（[member CommissionDef.opens]）
 func facility_open(facility: StringName) -> bool:
@@ -3116,7 +3131,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if character != null and not _character_available(character) and not _playtest_roster(chapter):
 		return null
 	var refused := start_refusal(chapter, layout, preset)
-	var gate := sluice if Sluice.has(meta) and Sluice.fits(chapter) and not second_map else {}
+	var gate := sluice if Sluice.has(meta) and Sluice.fits(chapter) and not second_map and not use_rubbing else {}
 	sluice = {}
 	var spec := specialty
 	specialty = {}
@@ -3176,6 +3191,13 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	next_weather = &""
 	if sky != &"":
 		inputs[Weather.INPUT] = String(sky)     # WEATHER-01
+	var rub := MapRubbing.of(meta, chapter) if use_rubbing else {}
+	use_rubbing = false
+	if not rub.is_empty():
+		if MapRubbing.why(rub, scale, difficulty, spec_def.id if spec_def != null else &"") != "" or mod06_config() != null:
+			return null     # 出征页本来就选不了，这里兜底
+		inputs[MapRubbing.INPUT] = rub
+		inputs.erase(AtlasPerks.MAP_SEED)
 	if AtlasPerks.has(meta, AtlasPerks.SKETCH) and not tutorial_chapters().has(chapter):
 		inputs[RoadSketchModule.ID] = {"on": true}
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
@@ -3268,6 +3290,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		ImprintSample.release(meta)     # JOINT-05：下一趟重新算
 	if specialty_open(chapter):
 		meta.commissions.last_specialty = {"faction": String(spec_def.id), "pick": String(spec_mod.pick)} if spec_mod != null else {}
+	if not rub.is_empty():
+		MapRubbing.spend(meta, chapter)     # RUBBING-01
+	meta.commissions.perks.erase(MapRubbing.OFFER)
 	var warehouse := meta.warehouse
 	var pages := {}
 	for inst in taken:
@@ -3300,7 +3325,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if not tutorial_chapters().has(chapter):
 		LogPages.place(state, meta)     # PAGES-01：这张图的那页日志，还没收过才有
 	_adopt(state)
-	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter))     # 456：倾向开了，资源点上自己选
+	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
 	P07FaithlessRun.start(state, P07FaithlessRun.declared(meta, state.selected_faith, faith_open(), tutorial_chapters().has(chapter)))     # P07-L1-04：出征身份
 	P07MarcusGuardRun.start(state, tutorial_chapters().has(chapter))     # LIVE-MARCUS-01：马库斯协防默认生效（出发时定，教程章除外）
@@ -4637,6 +4662,7 @@ func _settle_run() -> void:
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
+			MapRubbing.settle(meta, run, result.is_extracted())     # RUBBING-01
 			if result.is_extracted():
 				meta.commissions.formal_extractions += 1     # 377：万神院按成功撤离的局数来
 			if meta.visiting != &"" and run != null and run.faith_enabled and (meta.visiting != P07HuntRun.HUNT or run.selected_faith == P07HuntRun.HUNT):
