@@ -359,7 +359,7 @@ static func run_mine(t: TestCase) -> void:
 
 
 static func run_ford(t: TestCase) -> void:
-	t.begin("EVENT-MORE-03 · 对岸的人招手：史诗换一级寒意；要绳子，多一座走得过去的桥、读档还在；不理他什么都没有")
+	t.begin("EVENT-MORE-03 · 对岸的人招手：稀有换一级寒意；要绳子，多一座走得过去的桥、读档还在；不理他什么都没有")
 	var f := _flow()
 	var run := _begin(f, FORD, 1.0)
 	_stand(run)
@@ -367,7 +367,7 @@ static func run_ford(t: TestCase) -> void:
 	var level := cold.level
 	_try(t, f, 0)
 	t.eq(cold.level, level + 1, "寒意升一级")
-	t.eq(_ground(run).map(func(id: StringName) -> int: return f.items.get_def(id).rarity), [3], "一件史诗")
+	t.eq(_ground(run).map(func(id: StringName) -> int: return f.items.get_def(id).rarity), [2], "一件稀有")
 	run = _begin(f, FORD, 1.0)
 	var at := _stand(run)
 	t.check(not f.choose_event(1), "没有绳子扔不了")

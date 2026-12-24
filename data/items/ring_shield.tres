@@ -16,7 +16,7 @@
 script = ExtResource("1_mjttp")
 stat = &"haste"
 mode = 1
-amount = 30.0
+amount = 60.0
 
 [sub_resource type="Resource" id="Resource_jcae4"]
 script = ExtResource("3_ocg5b")
@@ -26,7 +26,7 @@ grant_mods = Array[ExtResource("1_mjttp")]([SubResource("Resource_crneb")])
 [sub_resource type="Resource" id="Resource_htxc2"]
 script = ExtResource("5_7tl5x")
 base_stats = {
-"block": 9
+"block": 10
 }
 
 [sub_resource type="Resource" id="Resource_xci0q"]

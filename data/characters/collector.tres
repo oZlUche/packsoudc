@@ -23,6 +23,7 @@ base_stats = {
 }
 vitality_max = 2
 board_size = Vector2i(8, 8)
+starting_bags = Array[StringName]([&"sack", &"sack", &"bag_small", &"bag_small"])
 loan_kit = Array[Dictionary]([{
 "id": "display_case",
 "x": 0,

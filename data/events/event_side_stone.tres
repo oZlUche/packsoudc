@@ -15,7 +15,7 @@ against = &"envoy"
 script = ExtResource("1_tfjvw")
 label = "挖出来。（地图协会声望 +{take_side_gain}，使团声望 −{take_side_lose}）"
 labels = {
-"en": "Dig it out. (Cartographers Standing +{take_side_gain}, Envoys Standing −{take_side_lose})"
+"en": "Dig it out. (Standing: Cartographers +{take_side_gain}, Envoys −{take_side_lose})"
 }
 outcomes = Array[ExtResource("2_vk766")]([SubResource("Resource_qr1tb")])
 
@@ -28,7 +28,7 @@ against = &"cartographers"
 script = ExtResource("1_tfjvw")
 label = "别动它。（使团声望 +{take_side_gain}，地图协会声望 −{take_side_lose}）"
 labels = {
-"en": "Leave it be. (Envoys Standing +{take_side_gain}, Cartographers Standing −{take_side_lose})"
+"en": "Leave it be. (Standing: Envoys +{take_side_gain}, Cartographers −{take_side_lose})"
 }
 outcomes = Array[ExtResource("2_vk766")]([SubResource("Resource_1en2f")])
 
