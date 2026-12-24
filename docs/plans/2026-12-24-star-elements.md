@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [STAR-ELEM-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#star-elem-01) | 按类别认元素 | fix-01 | `collab/star-elem-01-r1` | 已指定，待开工 |
+> | [STAR-ELEM-01](../collaboration/推进/发布/2026-12-24-内容第二十六批.md#star-elem-01) | 按类别认元素 | fix-01 | `collab/star-elem-01-r1` | 已交 #3272，待合 |
 >
 > 全稿都已接手。
 

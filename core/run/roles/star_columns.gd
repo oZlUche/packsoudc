@@ -1,12 +1,12 @@
 ## ASTRO-MORE-01（docs/plans/2026-12-17-astrologer-mutations.md「列宿」）：占星师的两张牌 —— 借星、合相。
 ## 都是开战编译时从棋盘上现算，不存东西；所以改信就停、恢复无信接着算，读档和预览也是同一个结果。
 ##
-## 道具算什么元素、线怎么读，照现在的星轨规则（[code]star_items.gd[/code]、[code]star_grid.gd[/code]，
-## 加上占星师星轨仪原有的「药剂算水、盾算地」）；折着的、封着的不算
+## 道具算什么元素、线怎么读，照现在的星轨规则（[code]star_items.gd[/code]、[code]star_grid.gd[/code]）；折着的、封着的不算
 class_name StarColumns
 extends RefCounted
 
 const Grid := preload("res://core/run/star_grid.gd")
+const Items := preload("res://core/inventory/star_items.gd")
 const Rules := preload("res://core/run/role_rules.gd")
 
 const BORROW := &"card_astrologer_borrow"
@@ -35,12 +35,7 @@ static func has(run: RunState, id: StringName) -> bool:
 static func letter_of(run: RunState, it: ItemInstance) -> String:
 	if it == null or it.def == null or it.def.is_bag or _shut(run, it):
 		return ""
-	var known: Dictionary = run.star_core.elements
-	if known.has(it.def.id):
-		return Grid._letter(known[it.def.id], it.rotation)
-	if it.def.has_tag(&"remedy"):
-		return "B"
-	return "A" if it.def.has_tag(&"shield") else ""
+	return Items.letter_of(it.def, it.rotation)
 
 
 static func _shut(run: RunState, it: ItemInstance) -> bool:
