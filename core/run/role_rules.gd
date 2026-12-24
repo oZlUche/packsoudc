@@ -1,6 +1,8 @@
 ## 出征角色的局内规则。仅在自己的棋盘上读配发实物，临时战斗数值不写回定义。
 extends RefCounted
 
+const StarItems := preload("res://core/inventory/star_items.gd")
+
 
 static func rank(run: RunState, key: String) -> int:
 	var lv := LevelModule.of(run)
@@ -153,12 +155,8 @@ static func _chart(run: RunState, spec: CombatantSpec) -> void:
 			continue
 		seen[uid] = true
 		var it := run.board.get_item(uid)
-		if it.def.has_tag(&"remedy"):
-			line += "B"
-		elif it.def.id == &"whetstone" or it.def.has_tag(&"shield"):
-			line += "A"
-		else:
-			line += "-"
+		var letter := StarItems.letter_of(it.def, it.rotation)
+		line += letter if letter != "" else "-"
 	for borrowed in StarColumns.tail(run, chart.uid).slice(2):     # ASTRO-MORE-01 借星：线尾多读盘外一件
 		line += borrowed
 	if line.begins_with("BB"):

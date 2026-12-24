@@ -3761,6 +3761,7 @@ const TEXT := {
 	"kit.prism_lane": {"zh": "晶石要放在星轨的线上", "en": "Put the crystal on a star line"},
 	"kit.prism_on": {"zh": "在这条线上当作%s", "en": "Counts as %s on this line"},
 	"kit.prism_away": {"zh": "分光没生效，还是%s", "en": "Not split, still %s"},
+	"tip.star": {"zh": "星轨属性：%s", "en": "Chart element: %s"},     # STAR-ELEM-01
 	"kit.star_A": {"zh": "地", "en": "earth"},
 	"kit.star_B": {"zh": "水", "en": "water"},
 	"kit.star_C": {"zh": "火", "en": "fire"},

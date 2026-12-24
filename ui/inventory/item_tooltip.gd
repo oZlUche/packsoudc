@@ -49,6 +49,11 @@ static var hundred_probe: Callable = Callable()
 static var flesh_probe: Callable = Callable()
 ## PAGES-02：包每第几次走到新地方免一步（ItemDef → int，挎包变好后比表里早一次）；没接上照表里的写
 static var new_place_probe: Callable = Callable()
+## STAR-ELEM-01：这一局的棋盘（`func() -> GridInventory`）—— 带着星轨仪时，悬停哪里的道具都写它在星轨上算哪一种
+static var star_probe: Callable = Callable()
+const StarItems := preload("res://core/inventory/star_items.gd")
+## 星轨四种元素的行首图标：和晶石的火、冰、雷用同一张，地用石头
+const STAR_ICONS := {"A": "stone", "B": "ice", "C": "fire", "D": "lightning"}
 const DIM_HEX := "8b93a1"
 ## 作者 11-27 定稿（71）：「下锅」小节的颜色 —— 标题黄铜、数金色、角色名灰、角色实得浅、器官好处绿 / 代价红
 const POT_TITLE := "#C9A04E"
@@ -234,6 +239,16 @@ static func bag_effect_line(def: ItemDef) -> String:
 	if def.bag_target_tags.is_empty():
 		return UiText.t("tip.bag_contents") % what
 	return UiText.t("tip.bag_target") % [UiText.t("tip.and_sep").join(_names(def.bag_target_tags)), what]
+
+
+## STAR-ELEM-01：这件在星轨上算哪一种（图标 + 一个词）；没带能读星轨的盘、或者不算 = 空
+static func star_line(inst: ItemInstance, board: GridInventory) -> String:
+	if not StarItems.carried(board) and not (star_probe.is_valid() and StarItems.carried(star_probe.call() as GridInventory)):
+		return ""
+	var letter := StarItems.letter_of(inst.def, inst.rotation)
+	if letter == "":
+		return ""
+	return "[img=%d]%s[/img] %s" % [TAG_ICON_SIZE, TagRegistry.icon_path(StringName(String(STAR_ICONS[letter]))), UiText.t("tip.star") % UiText.t("kit.star_" + letter)]
 
 
 ## 410：倍率写成「+25」这两段（符号、百分数）
@@ -518,6 +533,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			else:
 				lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("load"), line]))
 				lines.append(load_status_line(inst, board, spec))
+	if not wild:     # STAR-ELEM-01
+		var star := star_line(inst, board)
+		if star != "":
+			lines.append(star)
 	if not wild:     # GEAR-01：摆法条件 —— 在棋盘上、现在没满足的灰着
 		for pb in def.placement_bonuses:
 			if pb != null:
