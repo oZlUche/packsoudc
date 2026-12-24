@@ -4142,7 +4142,7 @@ const TEXT := {
 	"garden.took_cure": {"zh": "服下%s，%s消失了", "en": "Took %s. %s is gone"},
 	"garden.took": {"zh": "服下%s。%s", "en": "Took %s. %s"},
 	"food.note_left": {"zh": "最短的一份饱腹度还剩 %d", "en": "First serving to expire: %d Satiety left"},
-	"dish.name_rest_vitality": {"zh": "第一次休息多回体力", "en": "Extra Vitality at your first rest"},     # DISH-01 地方菜
+	"dish.name_rest_vitality": {"zh": "第一次休息多恢复体力", "en": "Extra Vitality at your first rest"},     # DISH-01 地方菜
 	"dish.value_rest_vitality": {"zh": "+%d", "en": "+%d"},
 	"dish.name_free_search": {"zh": "搜索不花时间", "en": "Searches that take no time"},
 	"dish.value_free_search": {"zh": "%d 次", "en": "%d"},
