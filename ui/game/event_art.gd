@@ -38,6 +38,8 @@ const KEYS := {
 	&"event_pages_home_later": &"pages_home",     # PAGES-02：与五页纸同一张
 	&"event_donkey_home_fed": &"donkey_home",     # CHAIN-01：喂过的和没喂的同一张
 	&"event_letter_home_read": &"letter_home", &"event_letter_gift": &"letter_home", &"event_letter_gift_wait": &"letter_home",     # CHAIN-02：树根中间那间屋子，前后同一张
+	&"event_umbrella_return": &"umbrella_lend", &"event_umbrella_return_button": &"umbrella_lend", &"event_umbrella_return_lost": &"umbrella_lend", &"event_umbrella_gift": &"umbrella_lend",
+	&"event_umbrella_gift_button": &"umbrella_lend", &"event_umbrella_gift_wait": &"umbrella_lend", &"event_umbrella_gift_button_wait": &"umbrella_lend",     # CHAIN-03：同一个檐下
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 

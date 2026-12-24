@@ -1,0 +1,22 @@
+{
+  "id": "kept_umbrella",
+  "display_name": "归你的伞",
+  "display_names": {
+    "en": "Umbrella of Your Own"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "weight": 2,
+  "tags": [
+    "valuable",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}
