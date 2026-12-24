@@ -66,6 +66,8 @@ var step_mult: Callable = Callable()
 var debt_due: Callable = Callable()
 ## MAP07-A：这一步在走路倍数之外再多花几点（`func(intent, total) -> int`，total = 迈这一步时的行动钟）。免费的一步连它也免。[HullModule] 写
 var step_extra: Callable = Callable()
+## HUNTER-04：羊群占着的点，走过去多花几点（`func(to_id) -> int`）。免费的一步连它也免。[HunterSystem] 写
+var crowd: Callable = Callable()
 ## TECH-TUNE-01（配重扣）：这一步的超重代价能不能免（`func(intent) -> bool`）；真免了一次叫 [member spare_spent]。[RunState] 写
 var step_spare: Callable = Callable()
 var spare_spent: Callable = Callable()
@@ -259,9 +261,12 @@ func cost_of(intent: MoveIntent) -> int:
 ## 这一步不管船身时花几点（找路时的下界用）
 func least_cost_of(intent: MoveIntent) -> int:
 	var extra := step_extra
+	var herd := crowd
 	step_extra = Callable()
+	crowd = Callable()
 	var out := cost_of(intent)
 	step_extra = extra
+	crowd = herd
 	return out
 
 
@@ -289,6 +294,8 @@ func quote(intent: MoveIntent, paid: int, places: int = -1, seen: Dictionary = {
 	var more := 0
 	if step_extra.is_valid() and not free:
 		more = int(step_extra.call(intent, at if at >= 0 else (clock.total if clock != null else 0)))
+	if crowd.is_valid() and not free and intent.kind == MoveIntent.STEP:
+		more += int(crowd.call(intent.to_id))
 	var cut := 0
 	if not free and mult > 1 and intent.action_cost > 0 and load_cuts.is_valid() and int(load_cuts.call()) > cuts:
 		cut = 1

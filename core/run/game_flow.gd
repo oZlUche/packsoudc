@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, TENDER }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -221,7 +221,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.LINK, Screen.MOVING]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.LINK, Screen.MOVING, Screen.TENDER]
 
 
 #region 底屏之间
@@ -4890,7 +4890,7 @@ func _settle_run() -> void:
 		# 319：见识按总分阶梯发（试玩切片不发）；这一局结算过（重复结算）absorb 什么也不动
 		var codex_before: Dictionary = meta.codex.duplicate()
 		var map_id := parcel_map()
-		if P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
+		if not (run != null and run.tally.has(ErrandHunter.NO_PARCEL)) and P06MapParcels.active_for(map_id, run != null and run.p06_parcel, settings != null and settings.p06_entrust, meta):
 			result.parcel_plan = P06MapParcels.plan(result, meta, items, map_id)     # P06-3 r2：只读，absorb 之前算（独有扫描看的是入账前的局外）
 		statue_options = GalleryLog.candidates(run, result, items, enemies)     # GALLERY-01：入账会给道具换编号，先算
 		last_absorbed = meta.absorb(result, run.buff_context().death_refund_percent if run != null else 0, true,
@@ -5184,7 +5184,7 @@ func hide_overlay() -> bool:
 		return false
 	if screen == Screen.LINK:
 		return false     # 回营还是接着走，选了才走
-	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT]:
+	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER]:
 		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
@@ -5263,6 +5263,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.LOOT, "container": run.parcel_box}     # P06-4 r2：开过的遗失包裹，回来接着拿（4B 判 RESTORE 才给）
 	if ChestPlacer.waiting(here):
 		return {"screen": Screen.CHEST, "node": here}     # 154：没开锁的宝箱，站着随时能再开（404：精英留下的也算）
+	if ErrandHunter.cart_here(run) != null:
+		return {"screen": Screen.TENDER, "node": here}     # HUNTER-04：板车就在脚下
 	if PuzzleSpot.waiting(here):
 		return {"screen": Screen.SPOT, "node": here}     # SEARCH-01：没拿完的架子、枯井、兽窝，站着随时能再开
 	var altar := AltarModule.of(run)
@@ -5510,6 +5512,15 @@ func push_cart() -> String:
 		return "save_failed"
 	_go(Screen.MAP)
 	return ""
+
+
+## HUNTER-04：和收拾的人换一件，或者从他留下的那一堆里买一件；成了就存
+func tender_deal(his_uid: int, my_uid: int) -> bool:
+	var h := ErrandHunter.cart_here(run) if screen == Screen.TENDER else null
+	if h == null or not (ErrandHunter.swap(run, h, his_uid, my_uid) if h.alive else ErrandHunter.buy(run, h, his_uid)):
+		return false
+	save()
+	return true
 
 
 #region EXTRACT-01 另外两种离开的办法
@@ -6137,6 +6148,12 @@ func _adopt(state: RunState) -> void:
 		_push({"screen": Screen.CHEST, "node": node}))     # 154：踩上没开锁的宝箱
 	ev.spot_shown.connect(func(node: MapNode, what: StringName):
 		_push({"screen": Screen.SPOT, "node": node, "what": what}))     # SEARCH-01
+	if state.retained_hunters != null:     # HUNTER-04：和收拾的人说「看看」；走到他留下的那一堆
+		state.retained_hunters.cart_opened.connect(func(): _push({"screen": Screen.TENDER, "node": state.current_node()}))
+		state.arrived.connect(func(_id: int, _first: bool):
+			var cart := ErrandHunter.cart_here(state)
+			if cart != null and not cart.alive:
+				_push({"screen": Screen.TENDER, "node": state.current_node()}))
 	ev.event_pending.connect(func(node: MapNode, def: EventDef):
 		if Sides.meet(ev.meta, def.id):
 			save_meta()     # DISPUTE-01：一摆到面前就算遇到过
@@ -6340,6 +6357,8 @@ func _skippable(entry: Dictionary) -> bool:
 		Screen.SPOT:
 			var spot_node: MapNode = entry.get("node", null)
 			return run.travel == null or spot_node == null or run.travel.current_id != spot_node.id or not run.events.pending_battle.is_empty()
+		Screen.TENDER:
+			return ErrandHunter.cart_here(run) == null
 		Screen.FORGE:
 			var forge_node: MapNode = entry.get("node", null)
 			return forge_node == null or not NodeEvents.hearth_open(forge_node)

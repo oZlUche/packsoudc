@@ -120,6 +120,7 @@ const EVENT_OUTCOMES := {
 	&"say": "res://core/run/events/outcomes/say.gd",
 	&"hunter_fight": "res://core/run/events/outcomes/hunter_fight.gd",
 	&"hunter_flee": "res://core/run/events/outcomes/hunter_flee.gd",
+	&"errand_deal": "res://core/run/events/outcomes/errand_deal.gd",     # HUNTER-04
 	&"flee_encounter": "res://core/run/events/outcomes/flee_encounter.gd",
 	&"teleport": "res://core/run/events/outcomes/teleport.gd",
 	&"change_node_type": "res://core/run/events/outcomes/change_node_type.gd",

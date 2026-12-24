@@ -61,6 +61,7 @@ const NAMES := {
 	&"fight_hunter": "HunterSystem：迎战追上来的猎手",
 	&"flee_hunter": "HunterSystem：从猎手那里逃跑",
 	&"hunter_hear": "HunterSystem：这个点有响动，最近的猎手过来；返回有没有猎手（CHEST-01）",
+	&"errand_deal": "HunterSystem：和不追人的猎手说好一件事，返回结果页上的一句（HUNTER-04）",
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
@@ -441,4 +442,8 @@ func flee_hunter(node: MapNode, uid: int, ctx: EventContext) -> bool:
 
 func hunter_hear(node_id: int) -> bool:
 	return bool(_at(&"hunter_hear").call(node_id)) if has(&"hunter_hear") else false
+
+
+func errand_deal(act: StringName) -> String:
+	return String(_at(&"errand_deal").call(act)) if has(&"errand_deal") else ""
 #endregion

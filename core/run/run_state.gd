@@ -934,6 +934,8 @@ func _won_corpse(node: MapNode, corpse: GridInventory) -> GridInventory:
 	var guild := GuildModule.of(self)
 	if guild != null:
 		guild.on_loot(node, out)     # GUILD-02：完整剥取
+	if hunters != null:
+		hunters.on_loot(out)     # HUNTER-04
 	return out
 
 

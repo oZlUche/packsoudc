@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_yoltg"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_wemmb"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_cknr8"]
+
+[sub_resource type="Resource" id="Resource_k53d7"]
+script = ExtResource("2_wemmb")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_cknr8")
+id = &"toll_shepherd"
+display_name = "赶羊的"
+display_names = {
+"en": "Toll Shepherd"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"max_hp": 110
+}
+signature = Array[StringName]([&"herd_crook"])
+item_tags = Array[StringName]([&"burst", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"2": ["round_shield"]
+}
+loadout = SubResource("Resource_k53d7")

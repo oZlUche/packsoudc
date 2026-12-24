@@ -25,7 +25,7 @@ static func _met(chapter: StringName, local: bool) -> RunState:
 		if not s.hunters.has_spawned:
 			s.hunters.spawn()
 		for h in s.hunters.hunters:
-			if (h.local != &"") == local:
+			if (h.local != &"") == local and not h.is_errand():
 				return s
 		s.dispose()
 	return null
@@ -33,7 +33,7 @@ static func _met(chapter: StringName, local: bool) -> RunState:
 
 static func _hunter(s: RunState, local: bool) -> Hunter:
 	for h in s.hunters.hunters:
-		if (h.local != &"") == local:
+		if (h.local != &"") == local and not h.is_errand():
 			return h
 	return null
 
