@@ -117,6 +117,8 @@ static func _clue(key: String) -> Dictionary:
 			return {"zh": "小路两边的树都往一个方向歪", "en": "The trees along the path all lean one way"}
 		"hive_bear":
 			return {"zh": "一路上听得见嗡嗡声", "en": "A buzzing follows you along the way"}
+		"ring_counter":     # WOOD-BOSS-03
+			return {"zh": "树桩一个挨一个，切面上都有手指摸过的印子", "en": "Stump after stump, each cut face worn by fingertips"}
 		"anchor_warden":     # MAP07-D
 			return {"zh": "舷梯上拖着铁链的印子", "en": "Drag marks of a chain down the companionway"}
 		"tide_lady":
@@ -256,6 +258,13 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "驮蜂巢的熊：生命每掉一成放出一群蜂，每群每秒叮你 %s 点；火能赶走蜂" % HiveSwarm.sting_text(spec),
 				"en": "Hive Bear: every 10%% HP lost lets out a swarm stinging you for %s a second; fire drives them off" % HiveSwarm.sting_text(spec),
+			}
+		"ring_counter":     # WOOD-BOSS-03
+			if spec.trick != &"ring_count":
+				return {}
+			return {
+				"zh": "数年轮的樵夫：你的武器每出手 %d 次，他抬手 %d 秒劈一斧 %d；%d 秒不出手他也劈" % [RingCount.FIRST, StatMath.to_int(RingCount.WINDUP), RingCount.damage_of(spec), StatMath.to_int(RingCount.IDLE)],
+				"en": "Ring Counter: every %d strikes from your weapons, he winds up for %ds and chops for %d; go %ds without striking and he chops anyway" % [RingCount.FIRST, StatMath.to_int(RingCount.WINDUP), RingCount.damage_of(spec), StatMath.to_int(RingCount.IDLE)],
 			}
 		"anchor_warden":     # MAP07-D
 			if spec.trick != &"anchor_drop":

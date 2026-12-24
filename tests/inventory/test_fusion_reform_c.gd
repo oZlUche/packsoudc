@@ -92,6 +92,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/squall_swift.json: swift_beak", "res://data/authoring/enemies/mycelium_mother.json: mycelium_lash",
 		"res://data/authoring/enemies/counterweight_colossus.json: counterweight_maul",
 		"res://data/authoring/enemies/lamp_foreman.json: foreman_pick",     # MINE-BOSS-03
+		"res://data/authoring/enemies/ring_counter.json: ring_axe", "res://data/authoring/enemies/ring_counter.json: bark_hands",     # WOOD-BOSS-03
 		"res://data/authoring/enemies/thunder_sovereign.json: thunder_maul",
 		"res://data/authoring/enemies/white_elk.json: elk_king_antler", "res://data/authoring/enemies/white_elk.json: elk_king_hoof",
 		"res://data/authoring/enemies/frost_crown.json: crown_icicle",
@@ -195,6 +196,7 @@ static func _expected_no_random() -> Array[String]:
 	# EXTRACT-01：信号烟只在商店另掷一次、铁匠铺打
 	out.append("signal_smoke")
 	out.append_array(["foreman_pick", "foreman_lamp"])     # MINE-BOSS-03
+	out.append_array(["ring_axe", "bark_hands", "ringed_stump"])     # WOOD-BOSS-03
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["snare_sickle", "salvage_fork"])     # HUNTER-03
@@ -257,6 +259,7 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/frozen_ford.json": ["slowburn_wood", "snow_down", "borrowed_flame"],
 	# MAP05-E：首领各掉一件
 	"res://data/authoring/enemies/lamp_foreman.json": ["foreman_lamp"],     # MINE-BOSS-03
+	"res://data/authoring/enemies/ring_counter.json": ["ringed_stump"],     # WOOD-BOSS-03
 	"res://data/authoring/enemies/white_elk.json": ["white_antler"],
 	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
 	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
