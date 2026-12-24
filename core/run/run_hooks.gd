@@ -33,6 +33,7 @@ const NAMES := {
 	&"extract_out_of_reach": "HullModule：船歪着，这处绳梯现在够不着（MAP07-A）",
 	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
+	&"rest_extra": "MendedPlaces：这个休息点多回几点体力（TRACE-01）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
 	&"move_rep": "RunState：一方的声望加减，返回真的动了多少（EVENT-MORE-02）",
 	&"take_side": "RunState：两方争一件事时帮一边，返回两方声望各动了多少（DISPUTE-01）",
@@ -367,6 +368,11 @@ func extract_closed(node: MapNode) -> bool:
 ## MAP06-F：再花几点倒计时还有剩的吗。没人接（没有倒计时）= 够
 func time_enough(actions: int) -> bool:
 	return bool(_at(&"time_enough").call(actions)) if has(&"time_enough") else true
+
+
+## TRACE-01：这个休息点多回几点体力。没人接 = 0
+func rest_extra(node: MapNode) -> int:
+	return int(_at(&"rest_extra").call(node)) if has(&"rest_extra") else 0
 
 
 ## EVENT-MORE-02：一方的声望加减，返回真的动了多少。没人接 = 不动

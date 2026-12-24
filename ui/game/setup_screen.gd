@@ -2153,6 +2153,8 @@ func _rebuild_map_list() -> void:
 		for k in opts.size():
 			var o: Dictionary = opts[k].duplicate()
 			o["step_limit"] = Weather.stretch(int(o.get("step_limit", 0)), sky)     # WEATHER-02：钟走慢了，出发前就算上
+			if int(o["step_limit"]) > 0:
+				o["step_limit"] = int(o["step_limit"]) + mended_clock(c)
 			var sid: StringName = o["id"]
 			var seal := ScaleSeal.new(String(o["display_name"]), k + 1, int(o.get("step_limit", 0)))
 			seal.name = "ScaleSeal_" + String(sid)
@@ -3124,8 +3126,13 @@ func carry_value() -> int:
 	return v
 
 
+## TRACE-01：报时钟修好以后，这张图的倒计时多几点
+func mended_clock(c: ChapterDef) -> int:
+	return MendedPlaces.CLOCK_EXTRA if c != null and c.id == &"clockwork_hourglass" and flow.mended_here(c) else 0
+
+
 ## 094：预算那一行。180：「带入预算 420 / 600」/「带入预算 750 / 600　超出 150 → 倒计时 −3（36 → 33）」（不写「已带」）
-static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringName = &"") -> String:
+static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringName = &"", extra: int = 0) -> String:
 	var budget := CountdownModule.budget_for(c, sid)
 	if budget <= 0:
 		return ""
@@ -3134,8 +3141,10 @@ static func carry_text(c: ChapterDef, sid: StringName, value: int, sky: StringNa
 		return "[color=#5cb85c]%s[/color]" % (UiText.t("setup.budget") % [value, budget])
 	var penalty := CountdownModule.penalty_for(c, sid, value)
 	var base := Weather.stretch(CountdownModule.base_limit_for(c, sid), sky)
+	if base > 0:
+		base += extra     # TRACE-01：报时钟修好了
 	if base > 0 and penalty > 0:
-		return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over_countdown") % [value, budget, over, penalty, base, CountdownModule.limit_for(c, sid, value, sky)])
+		return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over_countdown") % [value, budget, over, penalty, base, CountdownModule.limit_for(c, sid, value, sky, extra)])
 	return "[color=#f0ad4e]%s[/color]" % (UiText.t("setup.budget_over") % [value, budget, over])
 
 
@@ -4054,7 +4063,7 @@ func _refresh() -> void:
 		_readout.clear()
 		var lines: Array[String] = []
 		if c != null and CountdownModule.budget_for(c, scale_id) > 0:
-			lines.append(carry_text(c, scale_id, carry_value(), Weather.of(flow.meta, c)))
+			lines.append(carry_text(c, scale_id, carry_value(), Weather.of(flow.meta, c), mended_clock(c)))
 		_readout.append_text("\n".join(lines))
 		_readout.visible = not lines.is_empty()
 	_sync_box_note()

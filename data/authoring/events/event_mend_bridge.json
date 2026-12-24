@@ -1,0 +1,35 @@
+{
+  "id": "event_mend_bridge",
+  "title": "断了的木桥",
+  "titles": {
+    "en": "The Broken Bridge"
+  },
+  "text": "桥板少了一半。剩下的一半上有人用粉笔写了「小心」。",
+  "texts": {
+    "en": "Half the planks are gone. On one that is left, someone has chalked \"Careful\"."
+  },
+  "options": [
+    {
+      "label": "{mend_deal}",
+      "labels": {
+        "en": "{mend_deal}"
+      },
+      "outcomes": [
+        {
+          "type": "mend_place"
+        }
+      ]
+    },
+    {
+      "label": "先不修，离开",
+      "labels": {
+        "en": "Leave it for now"
+      },
+      "outcomes": [
+        {
+          "type": "revisit_later"
+        }
+      ]
+    }
+  ]
+}
