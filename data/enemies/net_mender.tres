@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_tu54u"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_phegj"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_x2r7l"]
+
+[sub_resource type="Resource" id="Resource_oel4m"]
+script = ExtResource("2_phegj")
+common_tags = Array[StringName]([&"food"])
+school_share = 0.0
+min_school = 0
+min_weapons = 0
+
+[resource]
+script = ExtResource("3_x2r7l")
+id = &"net_mender"
+display_name = "补网的"
+display_names = {
+"en": "Net Mender"
+}
+strength = 1
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"block": 1,
+"max_hp": 165
+}
+signature = Array[StringName]([&"casting_net"])
+item_tags = Array[StringName]([&"burst", &"food", &"material"])
+loadout = SubResource("Resource_oel4m")
+loot_chance = {
+"rope_coil": 0.5
+}
+trick = &"net_throw"

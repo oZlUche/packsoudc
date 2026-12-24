@@ -94,7 +94,7 @@ func open(payload: Dictionary) -> void:
 	pcol.add_child(_belt_row)
 	BoardFrame.wrap(_belt_row, SHOP_BOARD)     # UI设计 15:38：随身两格放头像下面，放棋盘下面整屏会高出帐篷
 	pcol.visible = _lantern == null
-	if _lantern == null and _session != null and flow != null and flow.run != null:
+	if _lantern == null and _session != null and flow != null and flow.run != null and Pace.on(flow.run, "pawn_board"):
 		pcol.add_child(_make_pawn())
 	_view = InventoryView.make(_session.board if _session != null else GridInventory.new(ShopSession.BOARD_SIZE, 0, false), font)
 	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

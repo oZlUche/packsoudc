@@ -3,7 +3,7 @@ extends RefCounted
 
 const U1 := preload("res://tests/battle/test_unique_01.gd")
 const WH := preload("res://tests/battle/test_weapon_habits.gd")
-const NEW := {&"ring_shield": [8, 3, 7, 8.0], &"wax_shield": [4, 2, 3, 12.0], &"spiked_board": [3, 1, 4, 3.0],
+const NEW := {&"ring_shield": [8, 3, 7, 9.0], &"wax_shield": [4, 2, 3, 12.0], &"spiked_board": [3, 1, 4, 3.0],
 	&"spring_buckler": [4, 2, 4, 5.0], &"oilskin_umbrella": [3, 2, 2, 2.0]}
 
 

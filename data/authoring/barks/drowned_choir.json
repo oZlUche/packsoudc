@@ -1,0 +1,61 @@
+{
+  "id": "drowned_choir",
+  "lines": [
+    {
+      "key": "open",
+      "text": "……一起唱。",
+      "texts": {
+        "en": "...Sing with us."
+      }
+    },
+    {
+      "key": "status",
+      "text": "换气……",
+      "texts": {
+        "en": "Breathe..."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶——！",
+      "texts": {
+        "en": "Hsss—!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "少了一个低音。",
+      "texts": {
+        "en": "We have lost our bass."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "只剩……两个人了……",
+      "texts": {
+        "en": "Only... two of us left..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的声音真好。",
+      "texts": {
+        "en": "You have a lovely voice."
+      }
+    },
+    {
+      "key": "win",
+      "text": "六个人了。",
+      "texts": {
+        "en": "Now we are six."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "唱完了……",
+      "texts": {
+        "en": "The song... is over..."
+      }
+    }
+  ]
+}

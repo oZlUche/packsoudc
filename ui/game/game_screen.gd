@@ -181,6 +181,9 @@ func refresh() -> void:
 ## 叠层：搜索 / 商店 / 战利品收起回地图（最小化），事件屏关背包、结果页继续；底屏：地图关对话框 / 背包，开局 / 基地 / 设置 / 读取存档回主菜单。
 ## 默认不接（战前准备与等着选的事件必须处理，主菜单没有可回的）
 func escape() -> bool:
+	if home_sheet() != null:     # RETURN-01
+		close_home_tidy()
+		return true
 	return false
 
 
@@ -506,6 +509,39 @@ func _modal_panel(title: String, margin: int = 16) -> OverlayFrame:
 	return frame
 
 
+#region RETURN-01【收拾】（结算第二页、基地「仓库」页共用）
+var _home_sheet: Control = null
+
+
+func open_home_tidy(wh: Control) -> Control:
+	if home_sheet() != null:
+		return _home_sheet
+	_home_sheet = _shade(0.72, true)
+	_home_sheet.name = "HomeTidyPage"
+	_home_sheet.z_index = 10
+	var body = preload("res://ui/game/home_tidy_sheet.gd").new()
+	var panel := _modal_panel(UiText.t("home.title"), 24)
+	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_home_tidy))
+	_home_sheet.get_child(0).add_child(panel)
+	panel.content.add_child(body)
+	body.setup(flow)
+	body.changed.connect(func() -> void: wh.emit_signal("changed"))
+	ModalFocus.open(_home_sheet)
+	return _home_sheet
+
+
+func home_sheet() -> Control:
+	return _home_sheet if _home_sheet != null and is_instance_valid(_home_sheet) and not _home_sheet.is_queued_for_deletion() else null
+
+
+func close_home_tidy() -> void:
+	if home_sheet() != null:
+		ModalFocus.close(_home_sheet)
+		_home_sheet.queue_free()
+	_home_sheet = null
+#endregion
+
+
 ## 「获得」弹窗（作者 12-05）：直接给的东西一件一行，写明已经放在地上。返回整张遮罩（已经加进本屏）
 func _gift_page(items: Array[ItemInstance], on_ok: Callable, title: String = "", said: String = "") -> Control:
 	var page := _shade(0.6, true)
@@ -733,4 +769,52 @@ func _reopen(payload: Dictionary = {}) -> void:
 	if focus_guard != null:
 		add_child(focus_guard)
 		focus_guard.focus_first.call_deferred()
+#endregion
+
+
+#region 看看这一场（LOSS-01）
+## 开着的那页（没开 null）
+var recap: FightRecapSheet = null
+
+
+## 打开回放簿里的一场（[param path]）；读不了返回 null
+func open_recap(path: String) -> FightRecapSheet:
+	var doc := RunReplays.read(path)
+	var result := RunReplays.result_of(path, doc, _known_buffs()) if not doc.is_empty() else null
+	if result == null:
+		return null
+	if is_instance_valid(recap):
+		recap.close()
+	recap = FightRecapSheet.open(self, doc, result, [_side_name(doc), _enemy_name(doc.get("enemy_content", {}))], flow.items if flow != null else null)
+	recap.closed.connect(func() -> void: recap = null)
+	return recap
+
+
+## 我方名字：存的那一局的角色（没有角色写「我」）
+func _side_name(doc: Dictionary) -> String:
+	var ch := flow.character_of(StringName(String(doc.get("character", "")))) if flow != null else null
+	return Names.of(ch) if ch != null else UiText.t("battle.me")
+
+
+## 读档回来的场次只存了 buff id：定义从道具能施加的 + 数据目录里的 buff 查回来（查不到的不画图标）
+func _known_buffs() -> Dictionary:
+	var out := {}
+	if flow != null:
+		out.merge(flow.buff_defs)
+	if flow != null and flow.items != null:
+		for id in flow.items.ids():
+			var found := Glossary.buffs_in_item(flow.items.get_def(id))
+			for bid in found:
+				out[StringName(String(bid))] = found[bid]
+	for f in DirAccess.get_files_at("res://data/buffs"):
+		var name_ := String(f).trim_suffix(".remap")
+		if not name_.ends_with(".tres"):
+			continue
+		var def := load("res://data/buffs/" + name_) as BuffDef
+		if def != null:
+			out[def.id] = def
+	var decay := OvertimeRules.or_default(null).decay_buff()
+	if decay != null:
+		out[decay.id] = decay
+	return out
 #endregion

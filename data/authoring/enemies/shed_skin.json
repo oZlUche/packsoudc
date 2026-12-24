@@ -1,0 +1,39 @@
+{
+  "id": "shed_skin",
+  "display_name": "蜕皮的",
+  "display_names": {
+    "en": "Skin Shedder"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 130
+  },
+  "signature": [
+    "beast_fang",
+    "beast_fang"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_filler": [
+    "meat_scrap"
+  ],
+  "loot_chance": {
+    "beast_hide": 0.5
+  },
+  "trick": "skin_shed"
+}

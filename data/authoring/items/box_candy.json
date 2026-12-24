@@ -1,0 +1,26 @@
+{
+  "id": "box_candy",
+  "display_name": "糖",
+  "display_names": {
+    "en": "Candy"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "combat": {
+    "base_stats": {
+      "max_hp": 10
+    }
+  },
+  "eat_steps": 3
+}

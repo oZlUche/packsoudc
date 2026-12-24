@@ -37,6 +37,7 @@ const NAMES := {
 	&"moving_arrive": "MovingModule：走进老房子的一间屋；返回这个点归不归它（AREA-02）",
 	&"moving_leave": "MovingModule：要离开老房子了，还有账没结就先结账、返回 true（AREA-02）",
 	&"well_arrive": "WellModule：到了井口或井下一层；返回这个点归不归它（AREA-03）",
+	&"bee_arrive": "BeeModule：到了坡下或一只蜂箱；返回这个点归不归它（AREA-04）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"rest_extra": "MendedPlaces：这个休息点多回几点体力（TRACE-01）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
@@ -91,6 +92,7 @@ const NAMES := {
 	&"old_map_refusal": "OldMapEvents：老图上的这件事现在做不做得成，空串 = 能（EVENT-MORE-03）",
 	&"old_map_turn": "OldMapEvents：做老图上的这件事（EVENT-MORE-03）",
 	&"spare_loss": "OldMapEvents：打输了这一次实际扣几点体力（EVENT-MORE-03）",
+	&"later_promise": "LaterEvents：答应一件撤离时才知道结果的事（LATER-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -284,6 +286,11 @@ func spare_loss(cost: int) -> int:
 	return int(_at(&"spare_loss").call(cost)) if has(&"spare_loss") else cost
 
 
+func later_promise(o: LaterPromise, ctx: EventContext) -> void:
+	if has(&"later_promise"):
+		_at(&"later_promise").call(o, ctx)
+
+
 func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:
 	return has(&"chain_mark") and bool(_at(&"chain_mark").call(event, within, label, labels))
 
@@ -430,6 +437,10 @@ func moving_leave() -> bool:
 ## AREA-03：井口、井下的一层由它开，返回 true
 func well_arrive(node: MapNode) -> bool:
 	return bool(_at(&"well_arrive").call(node)) if has(&"well_arrive") else false
+
+
+func bee_arrive(node: MapNode) -> bool:
+	return bool(_at(&"bee_arrive").call(node)) if has(&"bee_arrive") else false
 
 
 func extract_closed(node: MapNode) -> bool:

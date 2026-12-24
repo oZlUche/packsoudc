@@ -215,6 +215,8 @@ func handle(node: MapNode) -> void:
 		return
 	if hooks.well_arrive(node):     # AREA-03
 		return
+	if hooks.bee_arrive(node):     # AREA-04
+		return
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
 	if PuzzleSpot.waiting(node):
 		offer_spot(node)
@@ -1257,7 +1259,11 @@ func _fight(node: MapNode, type: StringName, content: Dictionary, loot_ctx: Loot
 		_write_trace(trace, result, node, fought, me, enemy, limit, rng_seed)
 	if diag != null:
 		diag.expected = BattleDiagPack.summary(result)
+		diag.learn(me, enemy)
 		BattleDiagnostics.write(diag, BattleDiagnostics.stem_of(diag.meta))
+	for fighter: CombatantSpec in [me, enemy]:
+		if fighter.throws != null:
+			fighter.throws.close()     # THROW-01
 	var won := result.winner == 0
 	if not race_cargo.is_empty():
 		var ratio: Variant = BattleMetrics.hp_ratio(result,1)
