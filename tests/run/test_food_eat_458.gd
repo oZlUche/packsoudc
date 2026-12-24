@@ -114,8 +114,8 @@ static func run_spent_steps(t: TestCase) -> void:
 		return
 	f.pick_spawn(run.map.entry_ids[0])
 	var fm := FoodModule.of(run)
-	var put := func(left: int) -> void:
-		fm.entries.assign([{"id": "ration", "left": left, "steps": left, "mult": 1.0, "fruit": false}])
+	var put := func(n: int) -> void:
+		fm.entries.assign([{"id": "ration", "left": n, "steps": n, "mult": 1.0, "fruit": false}])
 	var left := func() -> int: return int(fm.entries[0]["left"]) if fm.count() > 0 else 0
 	put.call(5)
 	run.wait_in_place(2)
