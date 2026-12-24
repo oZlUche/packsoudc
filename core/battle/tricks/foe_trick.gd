@@ -38,6 +38,8 @@ const ALL := {
 	&"candle_guard": "res://core/battle/tricks/candle_guard.gd",     # ELITE-05
 	&"twin_dolls": "res://core/battle/tricks/twin_dolls.gd",
 	&"rope_walk": "res://core/battle/tricks/rope_walk.gd",
+	&"bag_catalog": "res://core/battle/tricks/bag_catalog.gd",     # RUINS-BOSS-03
+	&"missing_hour": "res://core/battle/tricks/missing_hour.gd",     # HOUR-BOSS-03
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"

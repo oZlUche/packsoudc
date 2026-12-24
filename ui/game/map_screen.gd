@@ -2818,6 +2818,7 @@ func _adopt() -> void:
 		_refresh_hud()
 		_refresh_skills())     # 挑完出生点技能才能用：按钮跟着阶段亮
 	if countdown != null:
+		countdown.given.connect(_refresh_hud)     # HOUR-BOSS-03
 		countdown.notice.connect(func(text: String):
 			_note("[color=#d9534f]　" + text + "[/color]")     # 092
 			_hud_host.notice(text, true))     # 186：撤离点关了

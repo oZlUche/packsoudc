@@ -184,6 +184,12 @@ var snare_uid := -1:
 ## 牌上写什么：老树是「枝条」，下套子的是「套住」（HUNTER-03）
 var snare_key := "snare.mark"
 const SNARE_COLOR := Color("7fae4a")
+## HOUR-BOSS-03：每件武器头两圈各出手几次，uid → [次数…]（[method MissingHour.preview]）；空 = 不写
+var foe_counts: Dictionary = {}:
+	set(v):
+		if foe_counts != v:
+			foe_counts = v
+			queue_redraw()
 ## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
 var foe_zone: StringName = &"":
 	set(v):
@@ -1009,6 +1015,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, grid_px), COLOR_BORDER, false, 2.0)
 	_draw_fuse_marks()
 	_draw_pickup_fuse()
+	if not foe_counts.is_empty() and inventory != null:
+		FoeZone.draw_counts(self, foe_counts)
 	if foe_zone != &"" and inventory != null:
 		FoeZone.draw_plan(self, foe_zone, foe_low)
 	_draw_doom()
