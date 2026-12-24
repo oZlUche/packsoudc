@@ -22,6 +22,10 @@ var _page_w := 0.0
 var _hints: Array[String] = []
 
 
+## BELL-01：校钟按下了（花时间的选项都先欠着）
+var _owe := false
+
+
 var _payload: Dictionary = {}
 ## 157：结果页的「收获」行（这次给的、还在地上的那几件，能直接拖进棋盘）与它用的那层拖拽
 var _harvest: HarvestRow = null
@@ -62,7 +66,7 @@ func _open_options() -> void:
 	var col := _frame(EventArt.path_for(_def), title, body)     # 433：画面键的图 → 事件自己配的图 → 占位
 	for i in _def.options.size():
 		var opt := _def.options[i] as EventOption
-		var state := {"ok": true, "why": ""} if is_briefing() else flow.run.events.option_state(i)
+		var state := {"ok": true, "why": ""} if is_briefing() else BellKey.state(flow, i, flow.run.events.option_state(i), _owe)
 		var ok := bool(state["ok"])
 		var hint := TextTemplate.plain(opt.hint_for(), ctx) if opt.hint_when_hidden != "" else ""
 		if not ok and opt.hide_when_locked:
@@ -77,6 +81,7 @@ func _open_options() -> void:
 		var label := TextTemplate.plain(opt.label_for(), octx)
 		if flow.run != null and _searches(opt):
 			label = GamblerPanel.search_label(flow.run, _node, label)
+		label = BellKey.label(flow, i, label, _owe)
 		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
@@ -87,6 +92,12 @@ func _open_options() -> void:
 			col.add_child(_label("　" + (hint if hint != "" else String(state["why"])), 13, UiPalette.DIM))
 	for line in _hints:
 		col.add_child(_wrapped(line, 13, UiPalette.DIM, 420))
+	if not is_briefing() and BellKey.offered(flow, _node):
+		var bell := BellKey.dress(InkOption.make(BellKey.text(_owe), toggle_bell), flow)
+		bell.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(bell)
+		if bell.disabled:
+			col.add_child(_label("　" + BellKey.why(flow), 13, UiPalette.DIM))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
@@ -142,6 +153,8 @@ func _open_result(payload: Dictionary) -> void:
 		lines.append(UiText.t("event.items_dropped") % UiText.t("setup.list_sep").join(dropped))
 	if int(detail.get("waited", 0)) > 0:
 		lines.append(UiText.t("event.waited") % int(detail["waited"]))
+	if int(detail.get("owed", 0)) > 0:
+		lines.append(UiText.t("bell.owed") % [int(detail["owed"]), BellModule.plan_text(BellModule.split(int(detail["owed"])))])
 	if String(detail.get("type_changed", "")) != "":
 		lines.append(UiText.t("event.type_changed") % MapNodeStyle.of(StringName(String(detail["type_changed"])))["label"])
 	if int(detail.get("teleported", -1)) >= 0:
@@ -345,7 +358,7 @@ func choose(i: int) -> bool:
 	if _bet_first(i):
 		_open_bet(i)     # 赌徒：上一手结了，接着搜之前先押下一手
 		return true
-	if flow.choose_event(i):
+	if flow.choose_event(i, BellKey.applies(flow, i, _owe)):
 		return true
 	# 作者 10-22：点了选项没反应 —— 这一屏的事件已经不是局里等着选的那个了（死页）：照局里的状态往下走，日志里记一笔
 	var pend: EventDef = flow.run.events.pending_event() if flow.run != null else null
@@ -400,6 +413,12 @@ func close_bet() -> void:
 	if _bet != null:
 		_bet.queue_free()
 		_bet = null
+
+
+## BELL-01：按下 / 松开校钟，选项跟着改字
+func toggle_bell() -> void:
+	_owe = not _owe
+	_rebuild()
 
 
 ## 通用的「往下走」：选项页选第一个能选的，结果页继续

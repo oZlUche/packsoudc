@@ -1,23 +1,24 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_facility.gd" id="1_d5560"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_0s05x"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_spmt7"]
-
-[sub_resource type="Resource" id="Resource_6vd07"]
-script = ExtResource("1_d5560")
-facility = &"smithy"
-
-[sub_resource type="Resource" id="Resource_lt0dw"]
-script = ExtResource("3_spmt7")
-insight = 1
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_0s05x"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_facility.gd" id="2_spmt7"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_6vd07"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_lt0dw"]
 
 [sub_resource type="Resource" id="Resource_cox8h"]
-script = ExtResource("3_spmt7")
+script = ExtResource("2_spmt7")
+facility = &"smithy"
+
+[sub_resource type="Resource" id="Resource_q020t"]
+script = ExtResource("4_lt0dw")
+insight = 1
+
+[sub_resource type="Resource" id="Resource_aygt5"]
+script = ExtResource("4_lt0dw")
 insight = 3
 
 [resource]
-script = ExtResource("2_0s05x")
+script = ExtResource("3_6vd07")
 id = &"smithy"
 display_name = "高级配方"
 display_names = {
@@ -29,5 +30,5 @@ descriptions = {
 "en": "Upgrade the Smithy to unlock higher-tier recipes."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_6vd07")
-tiers = Array[ExtResource("3_spmt7")]([SubResource("Resource_lt0dw"), SubResource("Resource_cox8h")])
+effect = SubResource("Resource_cox8h")
+tiers = Array[ExtResource("4_lt0dw")]([SubResource("Resource_q020t"), SubResource("Resource_aygt5")])

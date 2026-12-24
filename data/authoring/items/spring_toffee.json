@@ -1,0 +1,28 @@
+{
+  "id": "spring_toffee",
+  "display_name": "发条糖",
+  "display_names": {
+    "en": "Spring Toffee"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "food",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "herb",
+  "eat_steps": 6,
+  "eat_axes": {
+    "regen_stamina": 4
+  },
+  "eat_road": {
+    "free_search": 1
+  }
+}

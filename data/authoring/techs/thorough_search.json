@@ -23,5 +23,22 @@
     {
       "insight": 2
     }
+  ],
+  "alts": [
+    {
+      "id": "look",
+      "display_name": "定搜",
+      "display_names": {
+        "en": "Pick"
+      },
+      "effect": {
+        "type": "tech_run_mode",
+        "mode": "look",
+        "amounts": [
+          2,
+          4
+        ]
+      }
+    }
   ]
 }

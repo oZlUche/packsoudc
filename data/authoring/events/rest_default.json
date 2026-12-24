@@ -227,6 +227,25 @@
       ]
     },
     {
+      "label": "把{note_meal}留给晚到的人",
+      "labels": {
+        "en": "Leave {note_meal} for late arrivals"
+      },
+      "hide_when_locked": true,
+      "requires": [
+        {
+          "type": "commission_ready",
+          "action": "donate"
+        }
+      ],
+      "outcomes": [
+        {
+          "type": "commission_act",
+          "action": "donate"
+        }
+      ]
+    },
+    {
       "label": "不算用掉",
       "labels": {
         "en": "Not now"

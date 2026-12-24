@@ -43,6 +43,7 @@ const NAMES := {
 	&"fight_settled": "RunState：打完了，角色在战斗里欠下的现在付（478：燃命）",
 	&"load_level": "RunState：玩家此刻的负重档（MAP04-C 秤砣巨像开战称包）",
 	&"cold_level": "寒意规则（MAP05-B）：此刻的寒意级数（MAP05-D 霜冠战前敌情按它写开场层数）",
+	&"water_searches": "天候（WEATHER-02）：水退了时这个搜索点多搜或少搜几次",
 	&"root_cells": "根须规则（MAP06-B）：此刻背包里有几格根须（MAP06-C 树桩开战按它得护甲）",
 	&"enemy_content": "RunState：这一场的敌人内容（ELITE-01 仿剑客学玩家最左上那把武器；返回副本，节点上的不动）",
 	&"prepare_foe": "RunState：把敌人本事里要看玩家背包才知道的数填进去（HUNTER-02，战前敌情和开战同一份）",
@@ -61,8 +62,11 @@ const NAMES := {
 	&"level_prayers_left": "LevelModule：这座神坛还能祷告几次（372）",
 	&"level_gain": "LevelModule：事件直接给经验值，返回实际加了几点（372）",
 	&"rescue_ready": "SpecialtyModule：随行救护现在能不能拿口粮换这种点的方位（FACTION-01）",
+	&"free_search": "FoodModule：这次搜索免不免时间（DISH-01 发条糖；true = 当场用掉）",
 	&"shelf_ready": "ShelfModule：公灶第几份饭现在能不能吃（FACTION-04）",
 	&"shelf_eat": "ShelfModule：吃掉公灶第几份饭，返回成没成（FACTION-04）",
+	&"owe_refusal": "BellModule：这个点上的这几点时间为什么不能先欠着（空串 = 能，BELL-01）",
+	&"owe_time": "BellModule：先欠着这几点时间，返回成没成（BELL-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -176,6 +180,14 @@ func shelf_eat(node: MapNode, slot: int) -> bool:
 	return has(&"shelf_eat") and bool(_at(&"shelf_eat").call(node, slot))
 
 
+func owe_refusal(node: MapNode, actions: int) -> String:
+	return String(_at(&"owe_refusal").call(node, actions)) if has(&"owe_refusal") else UiText.t("bell.no")
+
+
+func owe_time(node: MapNode, actions: int) -> bool:
+	return has(&"owe_time") and bool(_at(&"owe_time").call(node, actions))
+
+
 func level_prayers_left(node: MapNode) -> int:
 	return int(_at(&"level_prayers_left").call(node)) if has(&"level_prayers_left") else 0
 
@@ -200,9 +212,19 @@ func cold_level() -> int:
 	return int(_at(&"cold_level").call()) if has(&"cold_level") else 0
 
 
+## WEATHER-02 水退了：这个搜索点多搜（正）还是少搜（负）几次
+func water_searches(node: MapNode) -> int:
+	return int(_at(&"water_searches").call(node)) if has(&"water_searches") else 0
+
+
 ## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
 func root_cells() -> int:
 	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
+
+
+## DISH-01：这次搜索免不免时间。[param commit] = 真的用掉一次；没人接 = 不免
+func free_search(commit: bool = false) -> bool:
+	return bool(_at(&"free_search").call(commit)) if has(&"free_search") else false
 
 
 ## MAP04-C：玩家此刻的负重档（0 = 没超重）。没人接 = 0

@@ -6,12 +6,14 @@ extends TechEffect
 @export_range(0, 5) var cols: int = 1
 ## 每级加几行
 @export_range(0, 5) var rows: int = 0
+## TECH-TREE-02 长件托付：[member cols]、[member rows] 是总数，不按级数翻倍
+@export var flat: bool = false
 
 
 ## 120：到 [param level] 级 = 每级的格子 × 级数
 func derive(meta: MetaState, level: int) -> void:
 	if meta != null:
-		meta.safe_bonus = Vector2i(cols, rows) * maxi(0, level)
+		meta.safe_bonus = _total(level)
 
 
 func describe() -> String:
@@ -19,7 +21,12 @@ func describe() -> String:
 
 
 func describe_level(level: int, _buff_defs: Dictionary = {}) -> String:
-	return UiText.t("tech.safe_total") % _text(cols * level, rows * level)
+	var add := _total(level)
+	return UiText.t("tech.safe_total") % _text(add.x, add.y)
+
+
+func _total(level: int) -> Vector2i:
+	return Vector2i(cols, rows) * (mini(1, maxi(0, level)) if flat else maxi(0, level))
 
 
 static func _text(c: int, r: int) -> String:

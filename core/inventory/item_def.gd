@@ -297,6 +297,8 @@ func bag_targets(item: ItemDef) -> bool:
 @export var eat_steps: int = 0
 ## 458 补充（作者 12-06，酒水等）：吃下后每场开战带的标准轴层数 {轴: 层}（[StatAxes]，可正可负：酒是加攻也易伤）
 @export var eat_axes: Dictionary = {}
+## DISH-01：饱腹期间只在走图时有用的效果 {键: 数}，键见 [DishRoad]。空 = 没有
+@export var eat_road: Dictionary = {}
 
 @export_group("魔兽持有")
 ## 212：**一件道具两套逻辑** —— 魔兽（[member EnemyDef.species] 不是 human）自己持有这件时用它代替 [member combat]；
