@@ -1,0 +1,46 @@
+{
+  "id": "lime_pouch",
+  "display_name": "石灰包",
+  "display_names": {
+    "en": "Lime Pouch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "cloth",
+  "combat": {
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_item_fired",
+          "source": "ABOVE",
+          "source_tags": [
+            "weapon"
+          ]
+        },
+        "cadence": "@always",
+        "costs": [
+          {
+            "type": "uses"
+          }
+        ],
+        "effects": [
+          {
+            "type": "throw_status",
+            "buff": "lime_blind",
+            "stacks": 3
+          }
+        ]
+      }
+    ]
+  }
+}

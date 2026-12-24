@@ -160,9 +160,9 @@ func measure(target: GridInventory = board) -> Dictionary:
 		for key in it.stats.keys():
 			stats[key] = it.stats.total_of(key)
 		values[uid] = stats
-		for other in it.linked_uids:
-			if it.source_uid < other and item(other) != null:
-				links[["adj", it.source_uid, other]] = true
+		for other in it.linked_uids + it.above:
+			if (it.source_uid < other or it.above.has(other)) and item(other) != null:
+				links[["adj", mini(it.source_uid, other), maxi(it.source_uid, other)]] = true
 		for rule in it.rules:
 			var line := Glossary.rule_text(rule)
 			if not line.is_empty():

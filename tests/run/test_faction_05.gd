@@ -108,6 +108,7 @@ static func run_twin(t: TestCase) -> void:
 
 static func run_twin_gate(t: TestCase) -> void:
 	t.begin("FACTION-05 · 对照试验：没到 100 没有；只有一种结果时不卖；待选被改坏只能留旧；不能选没有的第二条")
+	ItemAffixes.set_rules_for_test(TestSupport.p04_affix_rules())     # 这里要「只有一种结果」的位子
 	var c := R._content()
 	var staff := R._staff(c.items, ["flat", "pct", "edge"])
 	var f := R._flow(c, [staff])
@@ -137,6 +138,7 @@ static func run_twin_gate(t: TestCase) -> void:
 		t.eq(g.choose_refresh(1, true), UiText.t("refresh.pending_bad"), "%s：不能换新" % bad)
 		t.eq(g.choose_refresh(1, false), "", "%s：能留旧" % bad)
 		S.cleanup(R.SLOT)
+	ItemAffixes.set_rules_for_test({})
 
 
 #region 静思、复诵

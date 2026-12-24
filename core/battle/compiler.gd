@@ -208,6 +208,7 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 		var profile := profile_of(def, inp.wild)
 		if profile != null:
 			item.rules = quality_rules(profile.rules, board.get_item(uid).quality_power())     # 279 补充二：有品质的改副本；P05-2：新品质不改
+			item.rules = AffixKinds.shift_cost(item.rules, AffixKinds.cost_shift(board, board.get_item(uid), fighters))     # AFFIX-01：配重、坠铁
 			var in_bag := bag_fx_of(board, uid)
 			if in_bag != null:
 				item.rules = amount_scaled_rules(item.rules, in_bag.bag_amount_mult)     # 410：药草囊里的药回得多
@@ -238,6 +239,8 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			set_.ensure(BattleStats.LOAD_STEPS).base = item.loaded.size() * StatMath.ONE     # 175：一轮几下，[CycleCadence] 读它
 		spec.add(item)
 	resolve_calls(board, spec)     # P04-4
+	if board != null:
+		FlaskToss.compile_into(spec, board)     # FLASK-01
 	if board != null and board.requires_bag:
 		ShuttleCase.compile_into(spec, board)     # BAG-PACK-03
 	if not inp.wild:
@@ -539,7 +542,7 @@ static func _apply_adjacency(
 				if not stats.has(other):
 					continue  # 不参战的（比如包）跳过
 				_link(links, uid, other)
-				if profile.grant_push > 0.0:
+				if profile.grant_push > 0.0 or profile.grant_link:
 					(pushes.get_or_add(uid, []) as Array).append(other)     # WEAPON-01
 				for mod in profile.grant_mods:
 					scaled_mod(mod as StatModifier, give).apply_to(stats[other], 1)     # 410：工具卷里的配件给得多

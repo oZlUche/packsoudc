@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_aw3f1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qpaew"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_bvrcs"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="4_pdrgy"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_eqnkn"]
+[ext_resource type="Script" path="res://core/battle/costs/uses_cost.gd" id="6_vm64v"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_syhj5"]
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="8_tqils"]
+[ext_resource type="Script" path="res://core/battle/costs/status_stack_cost.gd" id="9_sf3tg"]
+[ext_resource type="Script" path="res://core/battle/effects/modify_damage.gd" id="10_s1twh"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="11_2xfrw"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="12_qwpqs"]
+[ext_resource type="Script" path="res://core/battle/effects/throw_status.gd" id="13_6cbbs"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_item_fired.gd" id="14_qx2xp"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="15_fx2ir"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="16_7v7sb"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="17_xynji"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="18_73u5h"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="19_0cmms"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="20_dib6x"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="21_m4kin"]
+
+[sub_resource type="Resource" id="Resource_c00c8"]
+script = ExtResource("4_pdrgy")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_1sygv"]
+script = ExtResource("6_vm64v")
+
+[sub_resource type="Resource" id="Resource_8cjxp"]
+script = ExtResource("4_pdrgy")
+
+[sub_resource type="Resource" id="Resource_p7msk"]
+script = ExtResource("9_sf3tg")
+buff_id = &"lime_blind"
+
+[sub_resource type="Resource" id="Resource_pfxje"]
+script = ExtResource("10_s1twh")
+percent = -50
+
+[sub_resource type="Resource" id="Resource_etkve"]
+script = ExtResource("11_2xfrw")
+direction = 1
+route_filter = 1
+
+[sub_resource type="Resource" id="Resource_04l5x"]
+script = ExtResource("3_bvrcs")
+trigger = SubResource("Resource_etkve")
+cadence = SubResource("Resource_8cjxp")
+costs = Array[ExtResource("5_eqnkn")]([SubResource("Resource_p7msk")])
+effects = Array[ExtResource("7_syhj5")]([SubResource("Resource_pfxje")])
+
+[sub_resource type="Resource" id="Resource_aav57"]
+script = ExtResource("12_qwpqs")
+id = &"lime_blind"
+display_name = "蒙眼"
+display_names = {
+"en": "Limed Eyes"
+}
+is_debuff = true
+rules = Array[ExtResource("3_bvrcs")]([SubResource("Resource_04l5x")])
+
+[sub_resource type="Resource" id="Resource_oas87"]
+script = ExtResource("13_6cbbs")
+buff = SubResource("Resource_aav57")
+stacks = 3
+
+[sub_resource type="Resource" id="Resource_lqeks"]
+script = ExtResource("14_qx2xp")
+source = 2
+source_tags = Array[StringName]([&"weapon"])
+
+[sub_resource type="Resource" id="Resource_r5thq"]
+script = ExtResource("3_bvrcs")
+trigger = SubResource("Resource_lqeks")
+cadence = SubResource("Resource_c00c8")
+costs = Array[ExtResource("5_eqnkn")]([SubResource("Resource_1sygv")])
+effects = Array[ExtResource("7_syhj5")]([SubResource("Resource_oas87")])
+
+[sub_resource type="Resource" id="Resource_mg1mv"]
+script = ExtResource("15_fx2ir")
+rules = Array[ExtResource("3_bvrcs")]([SubResource("Resource_r5thq")])
+
+[sub_resource type="Resource" id="Resource_nw53o"]
+script = ExtResource("20_dib6x")
+
+[resource]
+script = ExtResource("19_0cmms")
+id = &"lime_pouch"
+display_name = "石灰包"
+display_names = {
+"en": "Lime Pouch"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_nw53o")
+rarity = 1
+weight = 1
+tags = Array[StringName]([&"trinket"])
+material = "cloth"
+combat = SubResource("Resource_mg1mv")
