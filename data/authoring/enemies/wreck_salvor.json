@@ -1,0 +1,38 @@
+{
+  "id": "wreck_salvor",
+  "display_name": "捞货的",
+  "display_names": {
+    "en": "Wreck Salvor"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 95
+  },
+  "signature": [
+    "salvage_fork"
+  ],
+  "item_tags": [
+    "burst",
+    "remedy",
+    "armor",
+    "food",
+    "shield"
+  ],
+  "signature_by_strength": {
+    "2": [
+      "round_shield"
+    ]
+  },
+  "loadout": {
+    "common_tags": [
+      "armor",
+      "remedy"
+    ],
+    "school_share": 0.0,
+    "min_school": 0
+  },
+  "trick": "hollow_pack"
+}

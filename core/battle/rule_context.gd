@@ -23,12 +23,9 @@ var parent: int = -1
 var root: int = -1
 var fire_seq: int = -1
 ## P04-4（A7）：这一下已经调用过了（同一下带两个 [CallItem] 也只调一次）
-var outer_drive := false
 var drive_mult := 1.0
 ## UNIQUE-02【迟到扣】：这一下是攒着打出来的，道具自己的伤害 ×几
 var clasp_mult := 1.0
-var drive_paid := 0
-var drive_short := false
 var call_done: bool = false
 ## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
 var landed := false
@@ -61,7 +58,8 @@ func event_on(p_event: BattleEvent, on_self: bool) -> bool:
 func item_stat(key: StringName, fallback: int = 0) -> int:
 	var value := owner.item_stat(runtime.source_uid, key, fallback)
 	if kind == RuleEngine.KIND_CALL and key == BattleStats.DAMAGE and value > 0:
-		return roundi(value * drive_mult * (100 + int(owner.gear_bonus.get(runtime.source_uid, 0))) / 100.0)
+		var hit := value * drive_mult
+		return roundi(owner.role.call_damage(self, hit) if owner.role != null else hit)     # 478
 	if clasp_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
 		return roundi(value * clasp_mult)
 	return value

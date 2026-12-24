@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_788qb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_84a2v"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_l83mp"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_hjwn1"]
+
+[resource]
+script = ExtResource("4_hjwn1")
+id = &"card_merchant_sample"
+display_name = "样品"
+display_names = {
+"en": "Samples"
+}
+tags = Array[StringName]([&"card_merchant_sample"])

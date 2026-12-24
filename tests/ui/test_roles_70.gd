@@ -39,7 +39,7 @@ static func _play(t: TestCase, game: Variant, branch: String) -> void:
 	if bags.size() != 1:
 		return
 	var bag: ItemInstance = bags[0]
-	t.check(r.compile_player(true).launcher.get("ammo", []).is_empty(), "在地面无效果")
+	t.check(ScavengerBattle.loaded(r.compile_player(true)).get("ammo", []).is_empty(), "在地面无效果")
 	r.storage.remove(bag.uid)
 	if not r.board.try_add(bag, false):
 		t.check(false, "装上投射包")
@@ -61,15 +61,15 @@ static func _play(t: TestCase, game: Variant, branch: String) -> void:
 		t.eq(lv.count_of(StringName("card_scavenger_" + String(key))), 1, "续玩保留 " + String(key))
 	t.check(not lv.eligible(PickFixture.Salvo if branch == "guard" else PickFixture.Guard), "分支互斥")
 	var spec := r.compile_player(true)
-	t.eq(spec.launcher.get("mode", ""), branch, "进阶方向")
-	if spec.launcher.is_empty():
+	t.eq(ScavengerBattle.loaded(spec).get("mode", ""), branch, "进阶方向")
+	if ScavengerBattle.loaded(spec).is_empty():
 		return
-	t.eq(spec.launcher.ammo.size(), 2, "两摞")
-	if spec.launcher.ammo.size() != 2:
+	t.eq(ScavengerBattle.loaded(spec).ammo.size(), 2, "两摞")
+	if ScavengerBattle.loaded(spec).ammo.size() != 2:
 		return
-	t.eq(spec.launcher.ammo[0].damage, StatMath.from_float(27.6), "三格白料加压")
+	t.eq(ScavengerBattle.loaded(spec).ammo[0].damage, StatMath.from_float(27.6), "三格白料加压")
 	lv.paused = true
-	t.check(r.compile_player(true).launcher.get("ammo", []).is_empty(), "暂停")
+	t.check(ScavengerBattle.loaded(r.compile_player(true)).get("ammo", []).is_empty(), "暂停")
 	lv.paused = false
 	var copy := preload("res://tests/run/test_p02_ledger.gd")._reload(r)
 	copy.character = r.character

@@ -1147,7 +1147,7 @@ var _patch_material: ItemInstance
 
 
 func _patch_enabled() -> bool:
-	return _patch_bar != null and ground_exit_notice == "" and not _drag.is_dragging() and LevelModule.GearRole.rank(_run, "patch") > 0
+	return _patch_bar != null and ground_exit_notice == "" and not _drag.is_dragging() and ScavengerRun.Rules.rank(_run, "patch") > 0
 
 
 func _patch_button(caption: String, action: Callable) -> Button:

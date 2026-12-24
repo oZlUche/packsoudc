@@ -33,7 +33,7 @@ const TRIP: Array[String] = ["version", "run_id", "departed", "character", "reso
 const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "intel_seen", "intel_at", "hunters", "erosion", "phase", "end_reason",
 	"map", "travel", "storage", "rng", "events", "pending_loot", "boss_cleared", "searched_nodes", "module_switches", "module_manifest",
 	"paused_modules", "module_skipped", "held_hunter", "mod06", "ground_kept", "weather", "library", "library_destination", "loft", "ice_road",
-	"bunkhouse", "cart", "root_house", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
+	"bunkhouse", "cart", "root_house", "rolling_hold", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
 	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain"]
 ## 两边都有份的：[method _mix] 里各写各的
@@ -158,7 +158,7 @@ static func learned(run: RunState) -> Array:
 	var out: Array = []
 	if int(run.library.get("stage", 0)) >= 2:
 		out.append("library")
-	for key in ["loft", "ice_road", "bunkhouse", "cloud", "root_house"]:
+	for key in ["loft", "ice_road", "bunkhouse", "cloud", "root_house", "rolling_hold"]:
 		if bool((run.get(key) as Dictionary).get("entered", false)):
 			out.append(key)
 	return out

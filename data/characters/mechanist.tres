@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("2_1o7bh")
 id = &"mechanist"
+order = 2
 display_name = "机关师"
 display_names = {
 "en": "Mechanist"

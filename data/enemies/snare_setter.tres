@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_t26vt"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_jbevy"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_j3ksc"]
+
+[sub_resource type="Resource" id="Resource_1dgwn"]
+script = ExtResource("2_jbevy")
+common_tags = Array[StringName]([&"armor", &"remedy"])
+school_share = 0.0
+min_school = 0
+
+[resource]
+script = ExtResource("3_j3ksc")
+id = &"snare_setter"
+display_name = "下套子的"
+display_names = {
+"en": "Snare Setter"
+}
+strength = 1
+schools = Array[StringName]([&"rapid"])
+base_stats = {
+"max_hp": 80
+}
+signature = Array[StringName]([&"snare_sickle"])
+item_tags = Array[StringName]([&"rapid", &"remedy", &"armor", &"food", &"shield"])
+signature_by_strength = {
+"2": ["round_shield"]
+}
+loadout = SubResource("Resource_1dgwn")
+trick = &"loop_snare"

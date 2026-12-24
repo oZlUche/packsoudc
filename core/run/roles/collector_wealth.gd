@@ -90,7 +90,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		return
 	var snap := snapshot(run, run.collector_throw)
 	if int(snap["armor"]) + int(snap["physical"]) + int(snap["stake"]) > 0:
-		spec.exhibit["wealth"] = {"armor": snap["armor"], "physical": snap["physical"], "stake": snap["stake"]}
+		CollectorBattle.of(spec).exhibit["wealth"] = {"armor": snap["armor"], "physical": snap["physical"], "stake": snap["stake"]}
 
 
 ## 真的开打了：按锁定的投入扣一次钱。付不出就不打这份真实伤害
@@ -98,7 +98,7 @@ static func pay(run: RunState, spec: CombatantSpec) -> void:
 	if run == null:
 		return
 	run.collector_throw = 0
-	var w: Dictionary = spec.exhibit.get("wealth", {}) if spec != null else {}
+	var w: Dictionary = CollectorBattle.lit(spec).get("wealth", {}) if spec != null else {}
 	var stake := int(w.get("stake", 0))
 	if stake > 0 and not run.wallet.spend(stake, THROW_REASON):
 		w["stake"] = 0

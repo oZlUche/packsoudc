@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_5idmk"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_vnohy"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_0lgd6"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_h4y8u"]
+
+[resource]
+script = ExtResource("4_h4y8u")
+id = &"card_gambler_quit"
+display_name = "见好就收"
+display_names = {
+"en": "Quit While Ahead"
+}
+tags = Array[StringName]([&"card_gambler_quit"])

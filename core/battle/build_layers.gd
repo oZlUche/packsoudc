@@ -24,7 +24,7 @@ static func apply_affixes(board: GridInventory, fighters: Array[int], stats: Dic
 	var r := ItemAffixes.rules()
 	for uid in fighters:
 		var inst := board.get_item(uid)
-		var data := ItemAffixes.of(inst)
+		var data := MovedAffix.live(inst, board)     # SCAV-MOVE-01：临时移入的也算
 		if data.is_empty():
 			continue
 		var stat := ItemAffixes.stat_for(inst.def, String(data.get("src", "")), r)     # P05-3：按品类的来源落在品类主属性上

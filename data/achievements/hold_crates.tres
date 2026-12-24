@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_mlv36"]
+
+[resource]
+script = ExtResource("1_mlv36")
+id = &"hold_crates"
+display_name = "货物齐全"
+display_names = {
+"en": "All Cargo Accounted For"
+}
+description = "在晃货舱里拿到 {amount} 只箱子。"
+descriptions = {
+"en": "Take {amount} crates from the Rolling Hold."
+}
+order = 21
+kind = &"feat"
+amount = 4
+target = &"hold_crates"

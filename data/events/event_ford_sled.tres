@@ -1,79 +1,112 @@
 [gd_resource type="Resource" script_class="EventDef" format=3]
 
-[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_0e70v"]
-[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_q8n1w"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_ucix1"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="4_c28c5"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_8tbki"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_nm4fi"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="7_v456u"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_wy7xj"]
-[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="9_qs3dw"]
-[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_1dolo"]
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_ucix1"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_c28c5"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_8tbki"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="4_nm4fi"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="5_v456u"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_wy7xj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/spend_vitality.gd" id="7_qs3dw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="8_1dolo"]
+[ext_resource type="Script" path="res://core/run/events/conditions/vitality_at_least.gd" id="9_14gwb"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="10_qmbub"]
+[ext_resource type="Script" path="res://core/run/events/conditions/character_is.gd" id="11_kfnru"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="12_tepqk"]
 
-[sub_resource type="Resource" id="Resource_14gwb"]
-script = ExtResource("3_ucix1")
+[sub_resource type="Resource" id="Resource_dbiui"]
+script = ExtResource("3_8tbki")
 actions = 2
 
-[sub_resource type="Resource" id="Resource_qmbub"]
-script = ExtResource("4_c28c5")
+[sub_resource type="Resource" id="Resource_ujjm7"]
+script = ExtResource("4_nm4fi")
 rarity_floor = 2
 
-[sub_resource type="Resource" id="Resource_kfnru"]
-script = ExtResource("5_8tbki")
+[sub_resource type="Resource" id="Resource_ltyg1"]
+script = ExtResource("5_v456u")
 text = "一拉就开。绑货的人本来就打算很快回来。"
 texts = {
 "en": "One pull and it opens. Whoever tied it meant to be back soon."
 }
 
-[sub_resource type="Resource" id="Resource_tepqk"]
-script = ExtResource("1_0e70v")
+[sub_resource type="Resource" id="Resource_gvp8m"]
+script = ExtResource("1_ucix1")
 label = "解开绳结（倒计时 −{pass_time_actions}，随机一件，稀有以上）"
 labels = {
 "en": "Undo the knots (Countdown −{pass_time_actions}, one random item, Rare or better)"
 }
-outcomes = Array[ExtResource("2_q8n1w")]([SubResource("Resource_14gwb"), SubResource("Resource_qmbub"), SubResource("Resource_kfnru")])
+outcomes = Array[ExtResource("2_c28c5")]([SubResource("Resource_dbiui"), SubResource("Resource_ujjm7"), SubResource("Resource_ltyg1")])
 
-[sub_resource type="Resource" id="Resource_dbiui"]
-script = ExtResource("7_v456u")
+[sub_resource type="Resource" id="Resource_woiia"]
+script = ExtResource("7_qs3dw")
 
-[sub_resource type="Resource" id="Resource_ujjm7"]
-script = ExtResource("8_wy7xj")
+[sub_resource type="Resource" id="Resource_m86dt"]
+script = ExtResource("8_1dolo")
 item = &"slowburn_wood"
 count = 2
 
-[sub_resource type="Resource" id="Resource_ltyg1"]
-script = ExtResource("8_wy7xj")
+[sub_resource type="Resource" id="Resource_ts8up"]
+script = ExtResource("8_1dolo")
 item = &"snow_down"
 
-[sub_resource type="Resource" id="Resource_gvp8m"]
-script = ExtResource("5_8tbki")
+[sub_resource type="Resource" id="Resource_1p2mw"]
+script = ExtResource("5_v456u")
 text = "滑板是好木头，座垫里塞的也是好绒。"
 texts = {
 "en": "The runners are good wood, and the seat was stuffed with good down."
 }
 
-[sub_resource type="Resource" id="Resource_woiia"]
-script = ExtResource("9_qs3dw")
+[sub_resource type="Resource" id="Resource_tksyf"]
+script = ExtResource("9_14gwb")
 
-[sub_resource type="Resource" id="Resource_m86dt"]
-script = ExtResource("1_0e70v")
+[sub_resource type="Resource" id="Resource_jdlp7"]
+script = ExtResource("1_ucix1")
 label = "拆了雪橇（体力 −{spend_vitality_amount}，{item:slowburn_wood} ×{give_item_count}，外加{item:snow_down}一份）"
 labels = {
-"en": "Break up the sled (Vitality −{spend_vitality_amount}, {item:slowburn_wood} ×{give_item_count}, plus one {item:snow_down})"
+"en": "Break it up (Vitality −{spend_vitality_amount}, {item:slowburn_wood} ×{give_item_count}, {item:snow_down})"
 }
-requires = Array[ExtResource("6_nm4fi")]([SubResource("Resource_woiia")])
-outcomes = Array[ExtResource("2_q8n1w")]([SubResource("Resource_dbiui"), SubResource("Resource_ujjm7"), SubResource("Resource_ltyg1"), SubResource("Resource_gvp8m")])
+requires = Array[ExtResource("6_wy7xj")]([SubResource("Resource_tksyf")])
+outcomes = Array[ExtResource("2_c28c5")]([SubResource("Resource_woiia"), SubResource("Resource_m86dt"), SubResource("Resource_ts8up"), SubResource("Resource_1p2mw")])
 
-[sub_resource type="Resource" id="Resource_ts8up"]
-script = ExtResource("1_0e70v")
+[sub_resource type="Resource" id="Resource_cv88h"]
+script = ExtResource("3_8tbki")
+
+[sub_resource type="Resource" id="Resource_li3r3"]
+script = ExtResource("10_qmbub")
+
+[sub_resource type="Resource" id="Resource_qsyt8"]
+script = ExtResource("8_1dolo")
+item = &"smoked_fish"
+
+[sub_resource type="Resource" id="Resource_lk62v"]
+script = ExtResource("5_v456u")
+text = "远处有东西应了一声，没有过来。绳套里还留着一条鱼。"
+texts = {
+"en": "Something far off answers, but does not come. There is still a fish in the harness."
+}
+
+[sub_resource type="Resource" id="Resource_pjb30"]
+script = ExtResource("11_kfnru")
+character = &"tamer"
+
+[sub_resource type="Resource" id="Resource_wjbw2"]
+script = ExtResource("1_ucix1")
+label = "吹一声口哨（倒计时 −{pass_time_actions}，体力 +{restore_vitality_amount}，{item:smoked_fish} ×{give_item_count}）"
+labels = {
+"en": "Whistle (Countdown −{pass_time_actions}, Vitality +{restore_vitality_amount}, {item:smoked_fish} ×{give_item_count})"
+}
+hide_when_locked = true
+requires = Array[ExtResource("6_wy7xj")]([SubResource("Resource_pjb30")])
+outcomes = Array[ExtResource("2_c28c5")]([SubResource("Resource_cv88h"), SubResource("Resource_li3r3"), SubResource("Resource_qsyt8"), SubResource("Resource_lk62v")])
+
+[sub_resource type="Resource" id="Resource_m88c3"]
+script = ExtResource("1_ucix1")
 label = "把绳套摆正，离开"
 labels = {
 "en": "Straighten the harness and leave"
 }
 
 [resource]
-script = ExtResource("10_1dolo")
+script = ExtResource("12_tepqk")
 id = &"event_ford_sled"
 title = "没人拉的雪橇"
 titles = {
@@ -83,4 +116,4 @@ text = "绳套是空的，雪上只有往这边来的脚印。货绑得很仔细
 texts = {
 "en": "The harness is empty, and the only tracks in the snow lead here. The load is tied with care, in slip knots."
 }
-options = Array[ExtResource("1_0e70v")]([SubResource("Resource_tepqk"), SubResource("Resource_m86dt"), SubResource("Resource_ts8up")])
+options = Array[ExtResource("1_ucix1")]([SubResource("Resource_gvp8m"), SubResource("Resource_jdlp7"), SubResource("Resource_wjbw2"), SubResource("Resource_m88c3")])

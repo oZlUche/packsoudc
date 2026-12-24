@@ -3,7 +3,6 @@
 extends RefCounted
 
 const Cat := preload("res://core/run/roles/collector_catalog.gd")
-const XB := preload("res://core/battle/exhibit_battle.gd")
 const H := preload("res://tests/battle/test_effect_system.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 const PREFIX := "collector_catalog"
@@ -42,7 +41,7 @@ static func _player(exhibit: Dictionary, items: Array = []) -> CombatantSpec:
 	s.baseline = StatSet.new()
 	s.baseline.set_base(BattleStats.MAX_ARMOR, 0)
 	s.baseline.set_base(BattleStats.MAX_STAMINA, 100 * ONE)
-	s.exhibit = exhibit
+	CollectorBattle.arm(s, exhibit)
 	return s
 
 
@@ -171,7 +170,7 @@ static func run_replay(t: TestCase) -> void:
 	var b := BattleSim.run_context(_ctx(_player(ex), _foe(400.0, 30, [_gun(9, 1.5, 12.0)])))
 	t.eq([a.winner, a.duration, a.log.size()], [b.winner, b.duration, b.log.size()], "胜负、时长、日志条数一样")
 	var ctx := _ctx(_player({}), _foe(100.0))
-	t.eq(XB.next_due(ctx), -1, "没有组合：不进主循环")
+	t.eq(CollectorBattle.of(ctx.sides[0]).next_due(ctx, ctx.sides[0]), -1, "没有组合：不进主循环")
 
 
 ## 一局：收藏家带展品出征
@@ -205,7 +204,7 @@ static func run_flow(t: TestCase) -> void:
 		return
 	var have := Cat.counts(rs.board)
 	t.eq([int(have.get(&"metal", 0)), int(have.get(&"wood", 0)), int(have.get(&"stone", 0))], [2, 2, 1], "柜里：金 2、木 2、石 1")
-	t.eq(rs.compile_player().exhibit, {}, "没拿开幕献礼：不亮")
+	t.eq(CollectorBattle.lit(rs.compile_player()), {}, "没拿开幕献礼：不亮")
 	t.eq(Cat.board_rows(rs), [] as Array[Dictionary], "没拿牌：展柜旁不列")
 	var lv := LevelModule.of(rs)
 	t.check(lv.eligible(Cat.CARD_OPENING), "无信者：开幕献礼能出")
@@ -213,7 +212,7 @@ static func run_flow(t: TestCase) -> void:
 	lv.taken[String(Cat.CARD_OPENING)] = 1
 	t.check(lv.eligible(Cat.CARD_CATALOG), "拿了开幕献礼：图录能出")
 	var spec := rs.compile_player()
-	t.eq(spec.exhibit.keys(), ["crossbow", "wall"], "亮连弩台、铁壁（攻城锤要图录）")
+	t.eq(CollectorBattle.lit(spec).keys(), ["crossbow", "wall"], "亮连弩台、铁壁（攻城锤要图录）")
 	t.check(spec.items.is_empty(), "展品不当武器（空手）")
 	var rows := Cat.board_rows(rs)
 	t.eq(rows.filter(func(r: Dictionary) -> bool: return bool(r["lit"])).map(func(r: Dictionary) -> String: return String(r["key"])), ["crossbow", "wall"], "展柜旁列已亮的")
@@ -226,8 +225,8 @@ static func run_flow(t: TestCase) -> void:
 		t.eq(r.winner, 0, "空手靠连弩台和铁壁打赢普通敌人（%.1f 秒）" % StatMath.to_float(r.duration))
 	lv.taken[String(Cat.CARD_CATALOG)] = 1
 	t.check(lv.eligible(Cat.CARD_CATALOG), "图录选了一级：还能再选")
-	t.eq(rs.compile_player().exhibit.keys(), ["crossbow", "wall", "ram"], "图录开了：攻城锤亮")
+	t.eq(CollectorBattle.lit(rs.compile_player()).keys(), ["crossbow", "wall", "ram"], "图录开了：攻城锤亮")
 	t.check(String(preload("res://ui/game/inventory_panel.gd").combo_text(rs)).contains(Cat.combo_name("ram")), "列表写出攻城锤")
 	rs.selected_faith = &"brute"
-	t.eq(rs.compile_player().exhibit, {}, "改信（奉了神）：已选的暂停")
+	t.eq(CollectorBattle.lit(rs.compile_player()), {}, "改信（奉了神）：已选的暂停")
 	Support.cleanup(PREFIX)
