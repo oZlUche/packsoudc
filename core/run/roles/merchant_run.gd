@@ -40,9 +40,10 @@ func card_note(run: RunState, card_id: StringName) -> String:
 	return " " + now if now != "" else ""
 
 
-## 【分运】
+## 【分运】【压秤】【贴身货】【路上吃饱】
 func compile(run: RunState, spec: CombatantSpec) -> void:
 	MerchantCards.compile(run, spec)
+	MerchantCommon.compile(run, spec)
 
 
 ## 交货，或者货没了；没进得去的点不算到
@@ -59,9 +60,10 @@ func held_nodes(run: RunState) -> Array[int]:
 	return out
 
 
-## 【熟客】和行情
+## 【熟客】【样品】【留一手】和行情
 func shop_opened(run: RunState, node: MapNode, session: ShopSession) -> void:
 	MerchantCards.on_shop(run, node, session)
+	MerchantCommon.on_shop(run, node, session)
 	MerchantMarket.attach(run, node, session)
 
 
@@ -88,3 +90,8 @@ func flee_hunter(run: RunState, uid: int, how: StringName) -> int:
 	if how != MerchantBribe.COIN and how != MerchantBribe.GOODS:
 		return -1
 	return 1 if MerchantRoute.bribe(run, uid, how == MerchantBribe.COIN) == "" else 0
+
+
+## 卖过哪些东西是整趟的账，改信不清
+func kept_on_convert(god_state: Dictionary) -> Dictionary:
+	return {MerchantCommon.SOLD_KEY: god_state[MerchantCommon.SOLD_KEY]} if god_state.has(MerchantCommon.SOLD_KEY) else {}

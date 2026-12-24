@@ -46,14 +46,15 @@ static func rank(run: RunState, key: String) -> int:
 ## 这张牌在现在这一局还有没有用（没用的不进选牌）
 static func useful(run: RunState, card_id: StringName) -> bool:
 	var key := String(card_id).trim_prefix("card_merchant_")
-	if not ORDER_CARDS.has(key) and not HAUL_CARDS.has(key):
+	var hauls := HAUL_CARDS.has(key) or MerchantCommon.HAUL_CARDS.has(key)
+	if not ORDER_CARDS.has(key) and not hauls:
 		return true
 	if MerchantRoute.tier(run).is_empty():
 		return false
 	var opened: Array = MerchantRoute.state(run).get("orders", [])
 	if opened.size() < MerchantRoute.MAX_ORDERS:
 		return true
-	return HAUL_CARDS.has(key) and not MerchantRoute.open_orders(run).is_empty()
+	return hauls and not MerchantRoute.open_orders(run).is_empty()
 
 
 #region 花钱
@@ -138,4 +139,4 @@ static func now_text(run: RunState, card_id: StringName) -> String:
 			return tx("now_porter") % carried(run)
 		"card_merchant_choice", "card_merchant_split", "card_merchant_double":
 			return tx("now_left") % maxi(0, MerchantRoute.MAX_ORDERS - orders.size())
-	return ""
+	return MerchantCommon.now_text(run, card_id)
