@@ -25,7 +25,8 @@
           "actions": 3
         },
         {
-          "type": "restore_vitality"
+          "type": "restore_vitality",
+          "amount": 2
         },
         {
           "type": "say",
@@ -81,13 +82,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "food_supply"
+          "pool": "food_supply",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "柴堆后面藏着{reward_name}，是留给添柴的人的。",
+          "text": "柴堆后面藏着{reward_names}，是留给添柴的人的。",
           "texts": {
-            "en": "Behind the woodpile sits the {reward_name}, left for whoever adds to it."
+            "en": "Behind the woodpile sits the {reward_names}, left for whoever adds to it."
           }
         }
       ]

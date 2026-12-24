@@ -23,10 +23,10 @@
   },
   "moving_rule": {
     "pick_rarity": [
-      1,
-      2,
       3,
-      3
+      3,
+      2,
+      2
     ]
   },
   "step_limit": 12,

@@ -9,9 +9,10 @@
     "fire"
   ],
   "base_stats": {
-    "max_hp": 125,
+    "max_hp": 115,
     "regen_stamina": 10
   },
+  "damage_scale": 0.93,
   "signature": [
     "beast_fang",
     "beast_fang",

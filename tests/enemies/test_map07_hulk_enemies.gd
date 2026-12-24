@@ -23,7 +23,7 @@ static func run_defs(t: TestCase) -> void:
 		var spec := Base._foe(c, id, 1)
 		t.check(FoeTrick.intel(spec) != "" and "\n".join(StatsStrip.specials_of(spec)).contains(FoeTrick.intel(spec)), "%s 的本事写在战前敌情里" % id)
 		var d := c.enemies.enemy(id)
-		t.eq([d.base_stats.get("max_hp"), d.base_stats.get("block", 0)], [[130, 1], [185, 2], [160, 0]][i].map(func(x: int) -> Variant: return x), "%s 的生命和格挡" % id)
+		t.eq([d.base_stats.get("max_hp"), d.base_stats.get("block", 0)], [[155, 1], [195, 2], [190, 0]][i].map(func(x: int) -> Variant: return x), "%s 的生命和格挡" % id)
 		var one := ItemInstance.create(c.items.get_def(ARMS[i]))
 		t.check(one.def.is_no_random_source() and one.def.description == "" and ItemValue.of_instance(one) > 0, "%s 只从敌人身上掉、说明留空、卖得掉" % ARMS[i])
 		t.check(ResourceLoader.exists("res://data/barks/%s.tres" % id), "%s 有短句" % id)

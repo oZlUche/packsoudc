@@ -21,7 +21,7 @@ strength = 1
 schools = Array[StringName]([&"rapid"])
 base_stats = {
 "block": 1,
-"max_hp": 140
+"max_hp": 155
 }
 signature = Array[StringName]([&"strap_cutter"])
 item_tags = Array[StringName]([&"rapid", &"remedy", &"armor", &"food", &"shield"])

@@ -1,0 +1,21 @@
+{
+  "id": "charm_silence",
+  "display_name": "静字符",
+  "display_names": {
+    "en": "Hush Slip"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "tags": [
+    "charm",
+    "magic",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

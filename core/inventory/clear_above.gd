@@ -12,10 +12,26 @@ static func lit(board: GridInventory, inst: ItemInstance) -> bool:
 		return true
 	if board == null or not board.has_item(inst.uid):
 		return true
+	return clear(board, inst)
+
+
+## 要留空的那几格是不是都空着，不管这件要不要（灯钩的摆法条件也走这里）
+static func clear(board: GridInventory, inst: ItemInstance) -> bool:
 	for c in cells_above(inst):
 		if not board.is_covered(c) or board.cell_uid(c) != GridInventory.EMPTY_UID:
 			return false
 	return true
+
+
+## 每一列从头顶往上数，连着空几格，加起来（灯钩）；碰到东西、包外或者边就停
+static func depth(board: GridInventory, inst: ItemInstance) -> int:
+	var n := 0
+	for start in cells_above(inst):
+		var c := start
+		while board.is_covered(c) and board.cell_uid(c) == GridInventory.EMPTY_UID:
+			n += 1
+			c += Vector2i.UP
+	return n
 
 
 ## 要留空的那几格（棋盘坐标）：每一列最上面那格的上一格

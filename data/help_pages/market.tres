@@ -23,4 +23,4 @@ The Bazaar under the wooden canopy changes stock after each run. Look for gear, 
 
 Lock goods in their tooltips to keep them through a refresh. Buying unlocks the slot. Purchases go to the Warehouse and bags to the Bag Rack."
 }
-related = Array[String](["warehouse", "tech_tree", "shop"])
+related = Array[String](["warehouse", "tech_tree", "shop", "front_stall"])

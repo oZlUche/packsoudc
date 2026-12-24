@@ -9,8 +9,9 @@
     "bleed"
   ],
   "base_stats": {
-    "max_hp": 135
+    "max_hp": 95
   },
+  "damage_scale": 0.69,
   "signature": [
     "knife"
   ],

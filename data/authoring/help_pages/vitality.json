@@ -4,7 +4,8 @@
   "display_names": {
     "en": "Vitality"
   },
-  "order": 5,
+  "group": "map_way",
+  "order": 3,
   "text": "体力耗尽，本局就会战败。生命和耐力每场战斗都会重置，体力则一直保留到本局结束。{char}的剩余体力显示在地图上。\n\n输给普通敌人或猎手会损失体力，输给精英损失更多。输掉核心战斗则直接战败。侵蚀区和某些事件也可能消耗体力。\n\n休息能恢复体力，扎营会用更多倒计时换取更多体力。角色、章节和局外加成会影响体力上限。\n\n安德烈乌斯可在允许求饶时用钱物抵消体力损失。科技【不屈】能减少败仗造成的体力损失，最低仍扣一点。",
   "texts": {
     "en": "Run out of Vitality and your run ends in defeat. Health and Stamina reset each battle. Vitality carries over. Check {char}'s remaining Vitality on the map.\n\nLosing to a regular enemy or Hunter costs Vitality. Elites cost more. Losing at the Core ends your run outright. Erosion and certain events can also drain Vitality.\n\nRest to recover Vitality. Camping restores more but costs more time. Your character, chapter and permanent bonuses determine your maximum.\n\nWhen Beg for Mercy is available, Andreus can pay in coins and items to avoid losing Vitality. Undaunted reduces the cost of a lost battle to a minimum of one."

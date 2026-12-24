@@ -1,0 +1,9 @@
+{
+  "id": "fuse_sap_blade",
+  "inputs": [
+    "tapping_knife",
+    "glazed_knife"
+  ],
+  "output": "sap_blade",
+  "adjacent": true
+}

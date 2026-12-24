@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PactOptionDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/pact/pact_rank.gd" id="1_i13pe"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="2_ll7t6"]
+[ext_resource type="Script" path="res://core/run/run_mechanic.gd" id="3_cky4d"]
+[ext_resource type="Script" path="res://core/run/difficulty_def.gd" id="4_rhj6b"]
+[ext_resource type="Script" path="res://core/run/pact/pact_option_def.gd" id="5_wre3a"]
+
+[sub_resource type="Resource" id="Resource_blfth"]
+script = ExtResource("4_rhj6b")
+advanced_percent = 15
+
+[sub_resource type="Resource" id="Resource_jeb51"]
+script = ExtResource("1_i13pe")
+text = "普通战斗点里 {advanced_percent}% 换成更强的一种敌人（前两场不换）"
+texts = {
+"en": "{advanced_percent}% of normal battles use a stronger enemy kind (not the first two)"
+}
+fields = SubResource("Resource_blfth")
+
+[sub_resource type="Resource" id="Resource_bj86b"]
+script = ExtResource("4_rhj6b")
+advanced_percent = 15
+
+[sub_resource type="Resource" id="Resource_roaf5"]
+script = ExtResource("1_i13pe")
+text = "换成更强敌人的份额再加 {advanced_percent}%"
+texts = {
+"en": "Share raised by another {advanced_percent}%"
+}
+fields = SubResource("Resource_bj86b")
+
+[resource]
+script = ExtResource("5_wre3a")
+id = &"advanced"
+display_name = "强种混入"
+display_names = {
+"en": "Stronger Breeds"
+}
+order = 3
+ranks = Array[ExtResource("1_i13pe")]([SubResource("Resource_jeb51"), SubResource("Resource_roaf5")])

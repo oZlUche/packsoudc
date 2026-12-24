@@ -187,6 +187,7 @@ func _open_result(payload: Dictionary) -> void:
 		_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(_drag)
 		_drag.register_view(_harvest)
+		col.add_child(_option_button(UiText.t("event.take_on"), take_on))     # CLICKS-01
 	col.add_child(_option_button(UiText.t("menu.continue"), proceed))
 	# 441（作者 12-05）：有收获不再自动打开背包 —— 东西在收获行（地上），双击进包、想摆位置再自己开背包
 
@@ -201,6 +202,23 @@ func _harvest_to_bag(uid: int) -> bool:
 	if InventoryService.transfer_auto(run.storage, uid, run.board):
 		return true
 	return _ground_to_bag(uid)
+
+
+## CLICKS-01：收获都进包再继续；放不下的留在地上，说一句
+func take_on() -> void:
+	var run := flow.run
+	var got := 0
+	var left := 0
+	for uid in _harvest_uids(_payload.get("detail", {})):
+		if InventoryService.transfer_auto(run.storage, uid, run.board):
+			got += 1
+		else:
+			left += 1
+	if got > 0:
+		AudioHub.play(&"loot.take_all")
+	if left > 0:
+		NoticeLayer.post(self, UiText.t("loot.took_partial") % [got, left])
+	proceed()
 
 
 ## 157：这次给的东西里还在地上的那几件（[RunState] 收到地上时把 uid 记进了 detail）
@@ -257,6 +275,10 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	col.size = tr_.size
 	col.custom_minimum_size = tr_.size
 	page.add_child(col)
+	var heading := intro_heading()
+	if heading.contains(title):     # FIRST-HOUR-01：章节名里已经有这个名字（「序章二：岔路」），不上下写两遍，正文也多出一行
+		title = heading
+		heading = ""
 	var head := _frame_title(title)
 	_fit_title(head, tr_.size.x)
 	head.custom_minimum_size.y = float(meta.get("title_h", 52))
@@ -264,7 +286,6 @@ func _book_page(panel: Container, image_path: String, title: String, body: Strin
 	var under := Control.new()     # 花饰线在图里：正文从 title_h + 22 起
 	under.custom_minimum_size.y = 22.0 - 14.0
 	col.add_child(under)
-	var heading := intro_heading()
 	if heading != "":
 		col.add_child(_heading_label(heading, tr_.size.x))
 	var scroll := UiTheme.vscroll()

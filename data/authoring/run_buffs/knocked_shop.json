@@ -1,0 +1,14 @@
+{
+  "id": "knocked_shop",
+  "display_name": "敲过的门",
+  "display_names": {
+    "en": "The Door You Knocked On"
+  },
+  "description": "头一家店便宜两成",
+  "descriptions": {
+    "en": "The first shop you visit is a fifth cheaper"
+  },
+  "tags": [
+    "knocked_shop"
+  ]
+}

@@ -57,7 +57,7 @@ func to_dict() -> Dictionary:
 		if learned.get(id, false):
 			known_out.append(id)
 	for id: String in RULE_IDS + StarGods.ORDERS.keys():
-		if disabled.get(id, false):
+		if disabled.get(id, false) and not disabled_out.has(id):
 			disabled_out.append(id)
 	var dist: Dictionary = {}
 	if distance != null:
@@ -161,7 +161,7 @@ func put_lines(run: RunState, spec: CombatantSpec) -> void:
 	_found = []
 
 
-## 十一条普通星轨的配方，不管借没借经尺；[param all] = 停用的也算上
+## 十七条普通星轨的配方，不管借没借经尺；[param all] = 停用的也算上
 func plain_rows(all: bool = false) -> Array:
 	return RULE_IDS.map(func(id: String) -> Dictionary: return {"id": id, "pattern": id, "boost": id,
 		"learned": true, "available": true, "enabled": all or not disabled.has(id)})

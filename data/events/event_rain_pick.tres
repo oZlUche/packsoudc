@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_c143m"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ot02t"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_pick_item.gd" id="3_ovde7"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_gprww"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="5_5hthc"]
+
+[sub_resource type="Resource" id="Resource_muxtj"]
+script = ExtResource("3_ovde7")
+rarity = 2
+key = &"rain_pick"
+
+[sub_resource type="Resource" id="Resource_nkovr"]
+script = ExtResource("1_c143m")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_ot02t")]([SubResource("Resource_muxtj")])
+
+[sub_resource type="Resource" id="Resource_x8yc3"]
+script = ExtResource("3_ovde7")
+rarity = 2
+slot = 1
+key = &"rain_pick"
+
+[sub_resource type="Resource" id="Resource_oo0wl"]
+script = ExtResource("1_c143m")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_ot02t")]([SubResource("Resource_x8yc3")])
+
+[sub_resource type="Resource" id="Resource_vaaed"]
+script = ExtResource("3_ovde7")
+rarity = 2
+slot = 2
+key = &"rain_pick"
+
+[sub_resource type="Resource" id="Resource_75efl"]
+script = ExtResource("1_c143m")
+label = "拿走{reward_name}"
+labels = {
+"en": "Take the {reward_name}"
+}
+outcomes = Array[ExtResource("2_ot02t")]([SubResource("Resource_vaaed")])
+
+[resource]
+script = ExtResource("5_5hthc")
+id = &"event_rain_pick"
+title = "接雨的"
+titles = {
+"en": "Catching the Rain"
+}
+text = "一滴也没落在地上。他从柜子里拿出三件东西。"
+texts = {
+"en": "Not a drop hits the floor. He takes three things out of a cupboard."
+}
+options = Array[ExtResource("1_c143m")]([SubResource("Resource_nkovr"), SubResource("Resource_oo0wl"), SubResource("Resource_75efl")])

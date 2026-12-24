@@ -5,7 +5,7 @@
     "en": "Special Rites"
   },
   "category": "faith",
-  "order": 2,
+  "order": 6,
   "text": "神坛上的特殊操作取决于你奉的神。若可【祈求赐福】，神会从包里挑出符合条件且价值最高的道具，换成祂的赐福版。\n\n蛮神允许你献出生命上限，换取经验值，或提高伤害与急速。向日神祈祷能增强火焰伤害。大地之神的锻炼可为棋盘增加行数。这些属性加成只在本局生效。\n\n每座神坛只能使用一次。先看清代价和收益，再决定献祭还是举行特殊仪式。",
   "texts": {
     "en": "Available rites depend on your god. If Pray for a Blessing is available, it replaces the most valuable eligible item in your bags with that god's Blessed version.\n\nOffer maximum Health to the Brute for XP or for damage and Haste. Pray to the Sun God for stronger Fire damage. Train with the God of the Earth to add rows to your Board. These stat bonuses last for the current run.\n\nEach Altar can be used once. Check the cost and reward before choosing between an offering and a rite."

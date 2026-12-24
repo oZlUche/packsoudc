@@ -19,7 +19,7 @@ static func frame_street(t: TestCase, root: Window) -> void:
 			s.choose_chapter(i)
 	s.next_page()
 	s.next_page()
-	t.eq([s._diff_block.visible, s.needs_spawn()], [false, false], "没有难度，也不用挑出生点")
+	t.eq([s._pact_plate.visible, s.needs_spawn()], [false, false], "没有难度，也不用挑出生点")
 	t.check(s.preview().levels > 0 and s.preview().rect_frame and s.preview().layout is LineMapLayout, "预览画出整条街")
 	s.set_run_seed(7)
 	t.check(S.depart(s), "出发")

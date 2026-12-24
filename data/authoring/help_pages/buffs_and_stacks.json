@@ -5,7 +5,8 @@
     "en": "Buffs and Stacks"
   },
   "category": "combat",
-  "order": 3,
+  "group": "combat_rule",
+  "order": 4,
   "text": "状态会改变属性，也能触发效果。比如每层灼伤都会每秒造成火焰伤害。战斗结束时，所有战斗状态都会清空。\n\n除非另有说明，状态可以不限层数地叠加，持续到被清除或战斗结束。不能叠加的状态只有一层。上限提高时，当前值增加同样的量。上限降低时，超出的部分会被扣除。\n\n加速和减速、强攻和虚弱等相反状态会逐层抵消。状态栏显示抵消后的层数。鏖战带来的层数不能驱散。\n\n有些道具能在你施加流血或中毒时强化自身，有些会消耗累积的层数造成伤害，还有些会对流血的敌人造成额外伤害。搭配使用，往往比单靠持续伤害更有效。",
   "texts": {
     "en": "Statuses can change stats or trigger effects. Each stack of Burn, for instance, deals Fire damage every second. All combat statuses clear after battle.\n\nUnless specified, stacks have no cap and last until removed or the battle ends. A status that can't stack stays at one stack. Raising a maximum raises the current value by the same amount. Lowering it removes any excess.\n\nOpposing statuses such as Haste and Slow or Might and Weak cancel stack for stack. The status bar shows what's left. Overtime stacks can't be dispelled.\n\nSome items grow stronger when you inflict Bleed or Poison. Others consume stacks for a burst of damage or hit bleeding enemies harder. Try combining these effects."

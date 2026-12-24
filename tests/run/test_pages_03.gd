@@ -38,7 +38,9 @@ static func _trip(f: GameFlow, chapter: StringName, how: String) -> void:
 	if how == "defeat":
 		run.fail(&"defeat")
 	else:
-		run.leave_early(SideAreaDef.HOME)
+		if not run.leave_early(SideAreaDef.HOME):     # AREA-EVEN-01：先挑一件再走
+			SidePick.take(run, 0)
+			run.leave_early(SideAreaDef.HOME)
 	f._flush()
 
 

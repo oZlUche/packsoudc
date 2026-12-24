@@ -13,7 +13,7 @@ static func run_coach_data(t: TestCase) -> void:
 	t.begin("166 补充二 · 战斗教程是数据：四步按看屏幕的顺序（220 压了步），目标都在 BattleView.COACH_TARGETS 里、都有字；只有序章一写了")
 	var steps := CoachOverlay.load_steps(&"prologue_battle")
 	var targets: Array = steps.map(func(s: Dictionary) -> String: return String(s["target"]))
-	t.eq(targets, ["timeline", "play_button", "buffs_mine", "next_button"], "220：四步按顺序（播放 / 倍速 / 跳过并成一步）")
+	t.eq(targets, ["timeline", "speed_button", "buffs_mine", "next_button"], "220：四步按顺序（倍速 / 跳过并成一步）")
 	t.eq(CoachOverlay.problems(steps, BattleView.COACH_TARGETS), [] as Array[String], "目标都认得、都有字")
 	t.check(not CoachOverlay.problems(steps).is_empty(), "拿地图屏的读数部件去对：对不上（两套目标分开认）")
 	var bad := CoachOverlay.problems([{"target": "vitality", "text": "x", "texts": {"en": "x"}}], BattleView.COACH_TARGETS)

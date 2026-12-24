@@ -39,7 +39,7 @@ func _on_battle_finished(_node: MapNode, result: BattleResult, _won: bool) -> vo
 	var spec := last.get("player", null) as CombatantSpec
 	if spec == null or _run.board == null:
 		return
-	for uid in Brews.drunk(spec):     # BREW-01：喝掉的酒水没了
+	for uid in Brews.drunk(spec) + Charms.burnt(spec):     # BREW-01：喝掉的酒水没了；CHARM-01：贴上的纸符烧了
 		if _run.board.get_item(uid) != null:
 			_run.board.remove(uid)
 	var left := {}

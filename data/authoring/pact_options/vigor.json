@@ -1,0 +1,135 @@
+{
+  "id": "vigor",
+  "display_name": "体魄",
+  "display_names": {
+    "en": "Vigor"
+  },
+  "order": 1,
+  "ranks": [
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    },
+    {
+      "text": "所有敌人生命、耐力 +{enemy_hp_percent}%",
+      "texts": {
+        "en": "All enemies +{enemy_hp_percent}% HP and stamina"
+      },
+      "fields": {
+        "enemy_hp_percent": 10,
+        "enemy_stamina_percent": 10
+      }
+    }
+  ],
+  "total_text": "所有敌人生命、耐力 +{total}%",
+  "total_texts": {
+    "en": "All enemies +{total}% HP and stamina"
+  },
+  "total_field": "enemy_hp_percent"
+}

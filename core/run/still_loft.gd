@@ -239,6 +239,8 @@ static func depart(run: RunState) -> bool:
 	var to := exit_node(run)
 	run.loft.at = OUTSIDE
 	run.loft.done = true
+	if run.loft.taken != "":
+		SidePick.offer(run, &"loft")     # 拨钟那边多出来的六步已经够抵
 	if to >= 0:
 		run.relocate(MoveIntent.teleport(run.travel.current_id, to, 0))
 	return true

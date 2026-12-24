@@ -122,6 +122,7 @@ func open(payload: Dictionary) -> void:
 		tame_btn.name = "TameKey"
 		tame_btn.tooltip_text = UiText.t("loot.tame_tip")
 		_stage.add_child(tame_btn)
+	_make_quick()
 	if _session != null:
 		# 作者 12-10（反复搜索修复）：搜索屏右上角只有【关闭】—— 揭示中、揭示完都回「再搜 / 走」。
 		# v10.57 揭示完换成【收起】（回地图）后，鼠标再也点不到「再搜一次」
@@ -297,6 +298,9 @@ func _layout() -> void:
 	if _swap != null:     # 收获框底下正中
 		var wide := _swap.get_combined_minimum_size()
 		_swap.position = Vector2(loot_cells.x + (loot_size.x - wide.x) * 0.5, loot_cells.y + loot_size.y + lp + 10.0).floor()
+	if _quick != null:     # CLICKS-01：【全部拾取】右边一列
+		var tall := _quick.get_combined_minimum_size().y
+		_quick.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 14.0, (_take_btn.get_combined_minimum_size().y - tall) * 0.5)).floor()
 	if tame_btn != null:
 		tame_btn.position = (_take_btn.position + Vector2(_take_btn.get_combined_minimum_size().x + 16.0, (_take_btn.get_combined_minimum_size().y - tame_btn.get_combined_minimum_size().y) * 0.5)).floor()
 	if _strip != null:     # 255 补充一：数值栏按九格的位子摆，不跟棋盘宽窄
@@ -467,6 +471,61 @@ func is_search() -> bool:
 #endregion
 
 
+#region 少点几下（CLICKS-01，规则在 [QuickSteps]）
+var _quick: VBoxContainer = null
+
+
+## 搜索：【都拿，再搜】【都拿，离开】；战利品：【都拿，离开】，搜索时招来的那一场后面还能再搜的也两颗都有。原来的【全部拾取】和右上角那颗照旧。
+## 不给的：首领的战利品（收起 = 撤离）、能带走幼崽的（要先选）、教程里自己写的那几次搜索
+func _make_quick() -> void:
+	if flow.run == null or _boss or tame_btn != null:
+		return
+	if _session == null and (_container == null or _container != flow.run.pending_loot):
+		return
+	var next := QuickSteps.after_search(_session, flow.run.events) if _session != null else QuickSteps.after_loot(flow)
+	if next.is_empty():
+		return
+	var rows: Array = [["QuickLeave", quick_leave.bind(false)]]
+	if next["again"] != null:
+		rows.push_front(["QuickAgain", quick_leave.bind(true)])
+	_quick = UiTheme.vbox(6)
+	_quick.name = "Quick"
+	for row in rows:
+		var b := UiTheme.make_stone_button("", row[1], false, Vector2(0, 38), 15)
+		b.name = row[0]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_quick.add_child(b)
+		if row[0] == "QuickAgain":
+			EventCostIcons.attach(b, next["again"])
+	_stage.add_child(_quick)
+	_sync_quick()
+
+
+## 里面空了就不写「都拿」
+func _sync_quick() -> void:
+	if _quick == null:
+		return
+	_quick.visible = _session == null or _session.choices.is_empty()
+	var empty := _container == null or _container.item_count() == 0
+	for b: Button in _quick.get_children():
+		var key := "loot.quick_again" if b.name == "QuickAgain" else "loot.quick_leave"
+		b.text = UiText.t(key + "_empty" if empty else key)
+
+
+## 都拿（放不下的落在地上，同【全部拾取】），然后收起、接着搜或离开
+func quick_leave(again: bool) -> void:
+	if _container == null or _drag.is_dragging() or (_session != null and not _session.choices.is_empty()):
+		return
+	if _container.item_count() > 0:
+		take_all()
+	if _session != null:
+		close_search()
+	elif flow.run.pending_loot == _container:     # 设置里开了「拿完自动关」的，上面那一下已经关了
+		to_map()
+	QuickSteps.go_on(flow, again)
+#endregion
+
+
 #region 赌徒【偷换底牌】
 const Gambler := preload("res://core/run/roles/gambler_table.gd")
 
@@ -628,6 +687,7 @@ func _refresh() -> void:
 		_loot.inventory = _container
 	_sync_swap()
 	_sync_pickup_fuse()
+	_sync_quick()
 
 
 func _loot_actions(uid: int) -> Array:

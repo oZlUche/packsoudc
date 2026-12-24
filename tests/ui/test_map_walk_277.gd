@@ -125,3 +125,47 @@ static func frame_walk_through_visited(t: TestCase, root: Window) -> void:
 	t.check(not map.walking(), "走完不再连走")
 	game.queue_free()
 	Support.cleanup(PREFIX)
+
+
+static func frame_stop_drops_old_timer(t: TestCase, root: Window) -> void:
+	t.begin("MOD-553 · 连走停下马上再走：上一次留下的计时不替新路线催步")
+	var c := GF._content()
+	var p := Support.paths(PREFIX + "b")
+	Support.cleanup(PREFIX + "b")
+	var game = load(GAME).instantiate()
+	game.save_path = p["run"]
+	game.meta_path = p["meta"]
+	game.settings_path = p["settings"]
+	root.add_child(game)
+	var flow: GameFlow = game.flow
+	flow.settings.ui_fades = false
+	Support.pass_tutorials(flow)
+	flow.begin(c.chapter, GF._loadout(c, &"standard"), 7, [] as Array[int], null)
+	var map = game.base()
+	var run: RunState = flow.run
+	map.pick_spawn(run.map.entry_ids[0])
+	map._walk.assign([1, 2])     # 正走着：还剩两步，计时已经约好
+	var old: int = map._walk_no
+	t.check(map.stop_walk(), "停下")
+	var far := -1
+	for id in run.map.node_ids():
+		run.map.get_node(id).state = MapNode.State.VISITED
+	for id in run.map.node_ids():
+		if map.walk_path(id).size() >= 3:
+			far = id
+			break
+	var fades := GameDirector.fades_allowed     # 测试里平时关着；连走的计时只在开着动画时才有
+	GameDirector.fades_allowed = true
+	flow.settings.ui_fades = true
+	t.check(far >= 0 and map.walk_to(far), "马上去别处")
+	if map.walking():
+		var at := run.travel.current_id
+		map._walk_on(old)
+		t.eq(run.travel.current_id, at, "旧计时到点：不多走一步")
+		map._walk_on(map._walk_no)
+		t.check(run.travel.current_id != at, "自己的计时照常走下一步")
+	else:
+		t.check(false, "动画开着，应当还在路上")
+	GameDirector.fades_allowed = fades
+	game.queue_free()
+	Support.cleanup(PREFIX + "b")

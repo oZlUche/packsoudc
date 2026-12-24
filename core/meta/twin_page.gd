@@ -35,6 +35,7 @@ static func page() -> HelpPageDef:
 	var p := HelpPageDef.new()
 	p.id = PAGE
 	p.category = &"map"
+	p.group = &"map_place"
 	p.order = 900
 	p.display_name = UiText.TEXT["twin.title"]["zh"]
 	p.display_names = {"en": UiText.TEXT["twin.title"]["en"]}

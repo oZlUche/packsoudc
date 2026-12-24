@@ -46,18 +46,18 @@
       },
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 3
+          "type": "pass_time"
         },
         {
           "type": "give_pool_item",
-          "pool": "workshop_supplies"
+          "pool": "workshop_supplies",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "门终于松了，里面只剩{reward_name}。金色的那点光，是门内侧一块铜片的反光。",
+          "text": "门终于松了，里面只剩{reward_names}。金色的那点光，是门内侧一块铜片的反光。",
           "texts": {
-            "en": "The door finally gives. All that's inside is the {reward_name}. The glint of gold was just a brass plate on the inside of the door."
+            "en": "The door finally gives. All that's inside is the {reward_names}. The glint of gold was just a brass plate on the inside of the door."
           }
         }
       ]

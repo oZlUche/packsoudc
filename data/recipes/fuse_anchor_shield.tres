@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_cdbim"]
+
+[resource]
+script = ExtResource("1_cdbim")
+id = &"fuse_anchor_shield"
+inputs = Array[StringName]([&"belaying_pin", &"crab_shield"])
+output = &"anchor_shield"
+adjacent = true

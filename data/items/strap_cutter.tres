@@ -1,57 +1,59 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_tmhmw"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_bugga"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_7w6vj"]
-[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_5c54i"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_wwrry"]
-[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_asx4q"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_5f6hc"]
-[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_gddon"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_ta0e0"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_upxxe"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_wm4hw"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_80xhy"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_0ykjj"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_tima5"]
-
-[sub_resource type="Resource" id="Resource_exk74"]
-script = ExtResource("4_5c54i")
-seconds = 1.6
-
-[sub_resource type="Resource" id="Resource_sjuar"]
-script = ExtResource("6_asx4q")
-amount = 7.0
-
-[sub_resource type="Resource" id="Resource_jmupb"]
-script = ExtResource("8_gddon")
-metadata/part_ref = &"deal_damage"
-
-[sub_resource type="Resource" id="Resource_muyvq"]
-script = ExtResource("9_ta0e0")
-metadata/part_ref = &"on_schedule"
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_7w6vj"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_5c54i"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_wwrry"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_asx4q"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_5f6hc"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_gddon"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_ta0e0"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_upxxe"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_wm4hw"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_80xhy"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_0ykjj"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_tima5"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_exk74"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_sjuar"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_jmupb"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_muyvq"]
 
 [sub_resource type="Resource" id="Resource_v5jw3"]
-script = ExtResource("3_7w6vj")
-trigger = SubResource("Resource_muyvq")
-cadence = SubResource("Resource_exk74")
-costs = Array[ExtResource("5_wwrry")]([SubResource("Resource_sjuar")])
-effects = Array[ExtResource("7_5f6hc")]([SubResource("Resource_jmupb")])
+script = ExtResource("4_asx4q")
+seconds = 1.6
 
 [sub_resource type="Resource" id="Resource_g7fw7"]
-script = ExtResource("10_upxxe")
-base_stats = {
-"crit_chance": 0.15,
-"damage": 13
-}
-rules = Array[ExtResource("3_7w6vj")]([SubResource("Resource_v5jw3")])
+script = ExtResource("6_gddon")
+amount = 7.0
 
 [sub_resource type="Resource" id="Resource_l21c5"]
-script = ExtResource("14_tima5")
+script = ExtResource("8_upxxe")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_jx8mn"]
+script = ExtResource("9_wm4hw")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_ltl0f"]
+script = ExtResource("3_wwrry")
+trigger = SubResource("Resource_jx8mn")
+cadence = SubResource("Resource_v5jw3")
+costs = Array[ExtResource("5_5f6hc")]([SubResource("Resource_g7fw7")])
+effects = Array[ExtResource("7_ta0e0")]([SubResource("Resource_l21c5")])
+
+[sub_resource type="Resource" id="Resource_20tqg"]
+script = ExtResource("10_80xhy")
+base_stats = {
+"crit_chance": 0.15,
+"damage": 11
+}
+rules = Array[ExtResource("3_wwrry")]([SubResource("Resource_ltl0f")])
+
+[sub_resource type="Resource" id="Resource_wiyxx"]
+script = ExtResource("15_jmupb")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("13_0ykjj")
+script = ExtResource("14_sjuar")
 id = &"strap_cutter"
 display_name = "割绳短刃"
 display_names = {
@@ -60,7 +62,7 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_l21c5")
+shape = SubResource("Resource_wiyxx")
 tags = Array[StringName]([&"weapon", &"melee", &"rapid", &"one_hand", &"no_random_source"])
 material = "metal"
-combat = SubResource("Resource_g7fw7")
+combat = SubResource("Resource_20tqg")

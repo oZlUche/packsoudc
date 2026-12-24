@@ -11,6 +11,9 @@ const MASK := Color(0.0, 0.0, 0.0, 0.55)
 const FLASH := Color(1.0, 0.95, 0.7, 0.4)
 const FLASH_SEC := 0.15
 const LINK_SEC := 0.6
+## FOE-READ-01：机关图标亮多久、多大
+const SIGN_SEC := 0.8
+const SIGN_PX := 44.0
 const LINK_W := 4.0
 ## FORD-BOSS-03：掉到冰下的那几件
 const FALLEN := Color(0.05, 0.1, 0.16, 0.8)
@@ -180,6 +183,19 @@ func flash(uid: int, at: float, sec: float = FLASH_SEC) -> void:
 	queue_redraw()
 
 
+## FOE-READ-01：机关发动时，图标在那件上亮一下：[uid, 图标, 框里的数, 到几秒]
+var _sign: Array = []
+
+
+func show_sign(uid: int, kind: StringName, number: int, at: float) -> void:
+	_sign = [uid, kind, number, at + SIGN_SEC]
+	queue_redraw()
+
+
+func signing() -> bool:
+	return not _sign.is_empty() and now < float(_sign[3]) and now >= float(_sign[3]) - SIGN_SEC
+
+
 func flashing(uid: int) -> bool:
 	return _flash.has(uid) and now < float(_flash[uid]) and now >= float(_flash[uid]) - float(_flash_sec[uid])
 
@@ -243,6 +259,10 @@ func _draw() -> void:
 			draw_line(a, b, Color(0.0, 0.0, 0.0, 0.5 * fade), LINK_W + 4.0, true)
 			draw_line(a, b, Color(FLASH, fade), LINK_W, true)
 	_draw_steps(int(cell))
+	var signed := view.inventory.get_item(int(_sign[0])) if signing() else null
+	if signed != null:
+		var middle := (Vector2(signed.origin) + Vector2(signed.size()) * 0.5) * cell
+		FoeSignLayer.paint(self, Rect2(middle - Vector2.ONE * SIGN_PX * 0.5, Vector2.ONE * SIGN_PX), _sign[1], int(_sign[2]))
 
 
 ## 175：法杖第一格左上角的罗马数字（Ⅰ Ⅱ …，和倍速同一套字形）
