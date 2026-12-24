@@ -174,7 +174,7 @@ func submit_many(item_id: StringName, k: int) -> int:
 	var uids: Array[int] = []
 	for inst in _meta.warehouse.items():
 		var it := inst as ItemInstance
-		if uids.size() < k and it.def != null and it.def.id == item_id:
+		if uids.size() < k and it.def != null and it.def.id == item_id and not it.is_prepped():
 			uids.append(it.uid)
 	var done := 0
 	for uid in uids:

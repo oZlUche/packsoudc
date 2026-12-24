@@ -140,6 +140,7 @@ const TYPE_LABELS := {
 	"tech_run_buff": "每级给一条局外 buff", "tech_safe_size": "托付格子扩格",     # 118
 	"tech_board_size": "角色背包扩格",     # 432
 	"tech_bag_fold": "给背包折角", "tech_bag_tune": "给背包装配重扣、衬板",     # TECH-FOLD-01 / TECH-TUNE-01
+	"tech_rule": "规则写在代码里，说明照级数取",     # TECH-LAB-01
 	"tech_facility": "基地铺子（集市 / 铁匠铺）",     # 251
 	"tech_recipes": "解锁铁匠铺配方",     # 252
 }

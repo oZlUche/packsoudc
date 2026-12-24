@@ -73,6 +73,9 @@ var _dust: Dictionary = {}
 ## TECH-TREE-03：缺的秘银锭现炼不现炼；现在的报价（[method GameFlow.smelt_quote]）
 var _smelt := false
 var _smelt_quote: Dictionary = {}
+## TECH-LAB-01：开着抵的那几样；现在的报价（[method GameFlow.swap_quote]）
+var _swaps: Array[String] = []
+var _swap_quote: Dictionary = {}
 ## TECH-TREE-03：点了【并排】、等着点第二件的那张
 var _compare_from: StringName = &""
 ## P05-3：打开的配方在标准制作清单里时选的做法（空 = 补缺，原来的「仅补缺料」，默认）
@@ -140,6 +143,8 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_scroll.mode_picked.connect(pick_mode)
 	_scroll.smelt_toggled.connect(set_smelt)
 	_scroll.compare_toggled.connect(func(on: bool) -> void: start_compare(on))
+	_scroll.prep_toggled.connect(set_prep)
+	_scroll.swap_toggled.connect(set_swap)
 	_scroll.share_toggled.connect(func(on: bool) -> void: flow.set_share_order(on))
 	_dust_have = UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 10, 2, 10, 2)     # 354
 	_dust_have.name = "DustHave"
@@ -222,6 +227,8 @@ func open_recipe(id: StringName) -> void:
 		return
 	_compare_from = &""
 	_smelt = false
+	_swaps.clear()
+	flow.top_up_prep()     # TECH-LAB-01：新买的料补留
 	if r != null and r.group != _group:
 		_group = r.group
 	_open = &"" if _open == id else id
@@ -356,6 +363,8 @@ func rebuild() -> void:
 		_smelt = _smelt and int(_smelt_quote["n"]) > 0 and String(_smelt_quote["smelt_why"]) == ""
 		_scroll.show_smelt(_smelt_quote, _smelt)
 		_scroll.show_compare(SmithCompare.open(flow.meta) and SmithCompare.fits(flow.meta, open_recipe_def, flow.items), _compare_from == open_recipe_def.id)
+	if open_recipe_def != null:
+		_show_swaps(open_recipe_def)
 	if open_recipe_def != null and _mode != "" and StandardCraft.listed(open_recipe_def, flow.items):
 		_show_standard(open_recipe_def)
 	elif open_recipe_def != null:
@@ -366,13 +375,17 @@ func rebuild() -> void:
 			if not (picks[i] as Array).is_empty():
 				mat_defs[i] = ((picks[i] as Array)[0] as ItemInstance).def
 		var got := Smithy.have(flow.meta, open_recipe_def)
+		for key in _swaps:
+			got[key] = int(got.get(key, 0)) + 1     # TECH-LAB-01：抵上的那份
 		var lines := dust_lines(open_recipe_def, got)
 		if _smelt:
 			got[SMELTED] = int(got.get(SMELTED, 0)) + int(_smelt_quote["n"])
 			lines.erase(SMELTED)
-		var cant := String(_smelt_quote["why"]) if _smelt else Smithy.can_forge(flow.meta, open_recipe_def, flow.items, _dust)
+		var cant := String(_smelt_quote["why"]) if _smelt else String(_swap_quote["why"]) if not _swaps.is_empty() else Smithy.can_forge(flow.meta, open_recipe_def, flow.items, _dust)
 		_scroll.show_recipe(open_recipe_def, flow.items, got, cant, mat_defs,
 			lines, Alchemy.dust_cost(open_recipe_def, flow.items, _dust))
+	if open_recipe_def != null:
+		_show_prep(open_recipe_def)
 	_aim_pointer.call_deferred()
 
 
@@ -593,7 +606,7 @@ func _aim_pointer() -> void:
 ## P05-3：清单里的配方按选的做法报价（[method StandardCraft.plan]，预览和提交共用）：材料格画会扣的真料件数和尘补件数，尘、说明、打造键跟着报价
 func _show_standard(r: SmithRecipeDef) -> void:
 	_dust.clear()
-	var p: Dictionary = _smelt_quote["plan"] if _smelt else StandardCraft.plan(flow.meta, r, _mode, flow.items)
+	var p: Dictionary = _smelt_quote["plan"] if _smelt else _swap_quote["plan"] if not _swaps.is_empty() else StandardCraft.plan(flow.meta, r, _mode, flow.items)
 	var used := {}
 	var mat_defs := {}
 	var picks: Dictionary = p["picks"]
@@ -630,6 +643,7 @@ func pick_mode(mode: String) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, _open) if _open != &"" else null
 	_mode = mode if StandardCraft.MODES.has(mode) and r != null and StandardCraft.listed(r, flow.items) else ""     # 清单外的没有做法，留补缺
 	_dust.clear()
+	_swaps.clear()
 	rebuild()
 
 
@@ -678,10 +692,13 @@ func toggle_dust(key: String) -> void:
 
 ## 选料窗不用再挑的那几件：用尘补的，加上现炼的（TECH-TREE-03）
 func dust_choice() -> Dictionary:
-	if not _smelt:
+	if not _smelt and _swaps.is_empty():
 		return _dust
 	var out := _dust.duplicate()
-	out[SMELTED] = int(out.get(SMELTED, 0)) + int(_smelt_quote["n"])
+	if _smelt:
+		out[SMELTED] = int(out.get(SMELTED, 0)) + int(_smelt_quote["n"])
+	for key in _swaps:
+		out[key] = int(out.get(key, 0)) + 1     # TECH-LAB-01
 	return out
 
 
@@ -691,8 +708,61 @@ const SMELTED := "mithril_ingot"
 
 func set_smelt(on: bool) -> void:
 	_smelt = on
+	_swaps.clear()
 	_dust.erase(SMELTED)     # 现炼和用尘补二选一
 	rebuild()
+
+
+## TECH-LAB-01【备料】：给这一张留料 / 放开
+func set_prep(on: bool) -> void:
+	var why := flow.set_prep(_open, on)
+	if why != "":
+		NoticeLayer.post(self, why)
+	rebuild()
+
+
+## TECH-LAB-01【抵】：这一样抵不抵；超过一次能抵的样数就换掉先开的那样
+func set_swap(key: String, on: bool) -> void:
+	_swaps.erase(key)
+	if on:
+		_smelt = false
+		_dust.erase(key)     # 同一份不用再拿尘补
+		while _swaps.size() >= maxi(1, CraftSwap.limit(flow.meta)):
+			_swaps.pop_front()
+		_swaps.append(key)
+	rebuild()
+
+
+func swapped_lines() -> Array[String]:
+	return _swaps
+
+
+func _show_swaps(r: SmithRecipeDef) -> void:
+	var std := _mode if StandardCraft.listed(r, flow.items) else ""
+	var rows := CraftSwap.options(flow.meta, r, std)
+	for row in rows:
+		row["name"] = Names.of(flow.items.get_def(StringName(row["key"])))
+		row["tip"] = UiText.t("swap.tip") % [CraftSwap.COST, Names.of(flow.items.get_def(row["alt"])), row["name"]]
+	_swaps = _swaps.filter(func(k: String) -> bool: return rows.any(func(x: Dictionary) -> bool: return x["key"] == k and x["why"] == ""))
+	_scroll.show_swaps(rows, _swaps)
+	_swap_quote = flow.swap_quote(r.id, _swaps, _dust, std) if not _swaps.is_empty() else {}
+
+
+func _show_prep(r: SmithRecipeDef) -> void:
+	var meta := flow.meta
+	var open := PrepList.open_in(meta) and Smithy.knows(meta, r) and r.level <= Smithy.level(meta)
+	var on := PrepList.is_on(meta, r)
+	var note := ""
+	var tip := UiText.t("prep.tip")
+	if on:
+		var short := PrepList.short_text(PrepList.rows(meta, r, flow.items))
+		note = UiText.t("prep.short") % short if short != "" else UiText.t("prep.full")
+		tip = note
+	elif meta.prep != &"":
+		var other := SmithRecipeDef.find(flow.smith_recipes, meta.prep)
+		if other != null:
+			tip += "\n" + UiText.t("prep.other") % Names.of(flow.items.get_def(other.output))
+	_scroll.show_prep(open, on, tip, note)
 
 
 func start_compare(on: bool) -> void:
@@ -723,10 +793,11 @@ func forge(id: StringName, picks: Dictionary = {}) -> String:
 	var def := flow.items.get_def(r.output) if r != null else null
 	var std := r != null and id == _open and _mode != "" and StandardCraft.listed(r, flow.items)
 	var dust := _dust if id == _open else {}
-	var why := flow.forge_smelting(id, dust, picks, _mode if std else "", _quote) if _smelt and id == _open else flow.standard_craft(id, _mode, _quote) if std else flow.forge(id, dust, picks)
+	var why := flow.forge_smelting(id, dust, picks, _mode if std else "", _quote) if _smelt and id == _open else flow.forge_swapping(id, _swaps, dust, picks, _mode if std else "", _quote) if not _swaps.is_empty() and id == _open else flow.standard_craft(id, _mode, _quote) if std else flow.forge(id, dust, picks)
 	if why == "":
 		_dust.clear()
 		_smelt = false
+		_swaps.clear()
 	if std and why != "":
 		rebuild()     # U2 / U3：报价过期、存盘失败撤回后，卷轴照仓库现状重新报价
 	var name_ := (Names.of(def) if def != null else String(id)) + (r.count_text() if r != null else "")     # MAP04-D：炼一次出两块

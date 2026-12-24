@@ -100,6 +100,8 @@ var tech_buffs: Array[StringName] = []
 var safe_bonus: Vector2i = Vector2i.ZERO
 ## TECH-TREE-02：科技页上选了另一种的（科技 id → [member TechAlt.id]，都是字符串）；没写 = 标准的
 var tech_modes: Dictionary = {}
+## TECH-LAB-01【备料单】：现在给哪张配方留着料（空 = 没有；[PrepList]）。留的那几件自己身上记着
+var prep: StringName = &""
 ## 同上，真的在用的那些（级数够了才算）。由 [method TechService.derive] 推算，不入档
 var tech_alts_on: Dictionary = {}
 ## 同上，给一局的探索规则（[TechRunMode.mode] → 数）。推算出来的，不入档
@@ -736,6 +738,8 @@ func _adopt(inst: ItemInstance) -> bool:
 	GrowthProfile.on_leave(inst)     # 207：带回基地 = 离开了作战棋盘，长到哪一阶都清零（reset_on_leave）
 	LivingBand.shrink(inst)     # MAP06-E：活根环缩回一格
 	inst.state.erase(ItemInstance.RESERVED_KEY)     # FACTION-01：封存的口粮回了营地就是普通口粮
+	if inst.prep_for() != prep:
+		inst.state.erase(ItemInstance.PREP_KEY)     # TECH-LAB-01：那张已经打好、换掉了
 	inst.set_benched(false)     # 244：「不参战」是这一局的事，回了基地就摘掉
 	inst.close_run()     # 281：带进去过的法杖回了基地（撤离或保险箱）算一次完整进出
 	inst.state.erase(ItemInstance.BASIS_KEY)     # 319：本金只在一局里有
@@ -1268,6 +1272,8 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if prep != &"":
+		out["prep"] = String(prep)     # TECH-LAB-01
 	if not tech_modes.is_empty():
 		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
@@ -1369,6 +1375,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	# 1. 进度表
 	for key in d.get("tech_levels", {}):
 		m.tech_levels[String(key)] = int((d["tech_levels"] as Dictionary)[key])
+	m.prep = StringName(String(d.get("prep", "")))     # TECH-LAB-01
 	var modes: Variant = d.get("tech_modes", {})     # TECH-TREE-02
 	if modes is Dictionary:
 		for key in modes:

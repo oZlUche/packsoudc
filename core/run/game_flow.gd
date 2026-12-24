@@ -1621,7 +1621,7 @@ func _smith_snapshot() -> Dictionary:
 	var kept := {}
 	for inst in meta.warehouse.items():
 		var it := inst as ItemInstance
-		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": meta.warehouse.page_of(it.uid)}
+		kept[it.uid] = {"inst": it, "origin": it.origin, "rotation": it.rotation, "page": meta.warehouse.page_of(it.uid), "prep": it.prep_for()}
 	# QA-Craft-Order：放回去的会排到末尾、重盖序号 —— 撤回时连顺序一起还原
 	return {"sid": meta.session_id(), "meta": meta.to_dict(), "kept": kept, "order": meta.warehouse.order_snapshot()}
 
@@ -1639,6 +1639,8 @@ func _smith_restore(snap: Dictionary) -> void:
 		var e: Dictionary = kept[uid]
 		if warehouse.get_item(int(uid)) == null:
 			warehouse.place(e["inst"], e["origin"], int(e["rotation"]), int(e["page"]))
+		if e["prep"] != &"":
+			(e["inst"] as ItemInstance).state[ItemInstance.PREP_KEY] = String(e["prep"])     # TECH-LAB-01：打成时收了单，撤回也还回去
 	warehouse.restore_order(snap["order"])
 	warehouse.end_batch()
 	meta = MetaState.from_dict(snap["meta"], items, meta_rules, tech_defs)
@@ -1682,6 +1684,75 @@ func forge_smelting(id: StringName, dust: Dictionary = {}, picks: Dictionary = {
 	if camp_on(Mod05CampKeys.COMMISSIONS):
 		for it in made:
 			_credit_forge(SmeltShort.RECIPE, it)
+		_credit_forge(id, out)
+	if save_meta():
+		return ""
+	_smith_restore(before)
+	return UiText.t("craft.save_failed")
+
+
+## TECH-LAB-01【备料单】：给这一张留料（[param on] 假 = 放开）。留了、放开了返回空串并存盘，否则是原因
+func set_prep(id: StringName, on: bool) -> String:
+	var why := camp_why("smithy.forge")
+	if why != "":
+		return why
+	if not on:
+		PrepList.clear(meta)
+	elif not PrepList.start(meta, SmithRecipeDef.find(smith_recipes, id)):
+		return UiText.t("smithy.no_recipe")
+	meta.warehouse.changed.emit()
+	save_meta()
+	return ""
+
+
+## TECH-LAB-01：仓库进了新东西，给备料单补留
+func top_up_prep() -> int:
+	return PrepList.top_up(meta, SmithRecipeDef.find(smith_recipes, meta.prep)) if meta != null and meta.prep != &"" else 0
+
+
+## TECH-LAB-01【替代料】的报价：在局外进度的副本里抵上 [param keys] 那几样再报一遍。{why, plan（标准制作）, picks（补上抵的那几份；没挑料为空）}
+func swap_quote(id: StringName, keys: Array[String], dust: Dictionary = {}, mode: String = "", picks: Dictionary = {}) -> Dictionary:
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	var copy := MetaState.from_dict(meta.to_dict(), items, meta_rules, tech_defs)
+	copy.save_id = meta.session_id()
+	var out := {"why": "", "plan": {}, "picks": {}}
+	var made := CraftSwap.apply(copy, r, items, keys, mode, picks)
+	if made.is_empty():
+		out["why"] = UiText.t("swap.short")
+	elif mode != "":
+		out["plan"] = StandardCraft.plan(copy, r, mode, items)
+		out["why"] = out["plan"]["why"]
+	else:
+		out["why"] = Smithy.can_forge(copy, r, items, dust)
+		if not picks.is_empty():
+			out["picks"] = CraftSwap.with_made(picks, made)
+			if String(out["why"]) == "" and not Smithy.picks_ok(copy, r, out["picks"], dust):
+				out["why"] = UiText.t("smithy.missing")
+	return out
+
+
+## TECH-LAB-01：用替代料抵上再打这一张，同一次做完。返回空串 = 做了（存盘），否则是原因，一样也没动。参数同 [method forge_smelting]
+func forge_swapping(id: StringName, keys: Array[String], dust: Dictionary = {}, picks: Dictionary = {}, mode: String = "", seen: String = "") -> String:
+	var why := camp_why("smithy.forge")
+	if why != "":
+		return why
+	if keys.is_empty():
+		return standard_craft(id, mode, seen) if mode != "" else forge(id, dust, picks)
+	var q := swap_quote(id, keys, dust, mode, picks)
+	if mode != "" and not (q["plan"] as Dictionary).is_empty() and StandardCraft.quote_key(q["plan"]) != seen:
+		return UiText.t("process.expired" if StandardCraft.foreign(meta, seen) else "craft.quote_changed")
+	if String(q["why"]) != "":
+		return String(q["why"])
+	var r := SmithRecipeDef.find(smith_recipes, id)
+	var before := _smith_snapshot()
+	var out: ItemInstance = null
+	var made := CraftSwap.apply(meta, r, items, keys, mode, picks)
+	if not made.is_empty():
+		out = StandardCraft.craft(meta, r, mode, items) if mode != "" else Smithy.forge(meta, r, items, dust, CraftSwap.with_made(picks, made))
+	if out == null:
+		_smith_restore(before)
+		return UiText.t("smithy.missing")
+	if camp_on(Mod05CampKeys.COMMISSIONS):
 		_credit_forge(id, out)
 	if save_meta():
 		return ""
@@ -3117,6 +3188,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[RoadSketchModule.ID] = {"on": true}
 	if Commissions.has_effect(meta.commissions if meta != null else null, Commissions.faction(&"envoy"), &"route_quote") and not tutorial_chapters().has(chapter):
 		inputs[RouteQuoteModule.ID] = {"on": true}     # ENVOY-01
+	if TechService.level(meta, WaymarkModule.TECH) > 0 and not tutorial_chapters().has(chapter):
+		inputs[WaymarkModule.ID] = {"level": TechService.level(meta, WaymarkModule.TECH)}     # TECH-LAB-01
 	var guild := GuildPerks.input_of(meta)
 	if not guild.is_empty() and not tutorial_chapters().has(chapter):
 		inputs[GuildModule.ID] = guild     # GUILD-02
@@ -4566,6 +4639,7 @@ func _settle_run() -> void:
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
 			NoticeBoard.refresh(meta)     # 342 B2：告示栏扣时限、补位
+		top_up_prep()     # TECH-LAB-01：带回来的料先给备料单留
 		after_run_market()     # 251：一局一换货（撤离、战败都换）
 		# 083：撤离成功给这一章许诺的局外解锁（序章通关开下一张 / 自由模式）
 		if result.is_extracted() and run != null and run.chapter != null and run.chapter.grants_unlock != &"":

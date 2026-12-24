@@ -53,6 +53,10 @@ static func lock(inst: ItemInstance, container: ItemContainer, after: Callable =
 	var on := inst.is_locked_by_player()
 	if inst.is_bonded():     # ENVOY-02
 		return disable(make(&"lock", UiText.t("act.unlock"), Callable(), false, &"lock"), UiText.t("exhibit.pledged" if inst.state.has(ItemInstance.PLEDGED_KEY) else "act.on_loan"))
+	if inst.is_prepped() and not inst.is_held():     # TECH-LAB-01：放开给配方留的那件，要点两下
+		return make(&"lock", UiText.t("prep.release"), func():
+			inst.state.erase(ItemInstance.PREP_KEY)
+			_touched(container, after), true, &"lock")
 	return make(&"lock", UiText.t("act.unlock" if on else "act.lock"), func():
 		inst.set_locked(not on)
 		_touched(container, after), false, &"lock")
@@ -61,7 +65,7 @@ static func lock(inst: ItemInstance, container: ItemContainer, after: Callable =
 ## 锁定同类 ×n / 解锁同类 ×n：[param container] 里同一个 id 的每一件（230 待定 4：同类 = 同 id）。全锁着时是「解锁同类」
 static func lock_same(inst: ItemInstance, container: ItemContainer, after: Callable = Callable()) -> Action:
 	var same := same_kind(inst, container).filter(func(i: ItemInstance) -> bool: return not i.is_bonded())
-	var all_on := not same.is_empty() and same.all(func(i: ItemInstance) -> bool: return i.is_locked_by_player())
+	var all_on := not same.is_empty() and same.all(func(i: ItemInstance) -> bool: return i.is_held())
 	return make(&"lock_same", UiText.t("act.unlock_same" if all_on else "act.lock_same") % same.size(), func():
 		for i in same:
 			(i as ItemInstance).set_locked(not all_on)
@@ -90,7 +94,7 @@ static func sell(inst: ItemInstance, price: int, do_sell: Callable) -> Action:
 	if inst.is_loan():     # P07-L1-19：借包本体不卖
 		return disable(a, UiText.t("act.loan"))
 	if inst.is_locked_by_player():
-		return disable(a, UiText.t("act.locked"))
+		return disable(a, UiText.t("act.locked" if inst.is_held() else "prep.held"))
 	if inst.def != null:
 		a.sale_rates = preload("res://core/inventory/sale_rates.gd").calculate(price, inst.def.cell_count(), ItemWeight.of(inst.def))
 	return a
@@ -113,7 +117,7 @@ static func sell_same(inst: ItemInstance, container: ItemContainer, price_of: Ca
 	if inst.def != null and (inst.def.is_ticket() or inst.def.is_unique() or inst.def.is_commission()):     # 285 测试 11-07：券（和独一的）成批也卖不了 —— 键灰着，不挂价钱
 		a.coin = -1
 		return disable(a, UiText.t("act.ticket") if inst.def.is_ticket() else (UiText.t(no_sale(inst.def)) if inst.def.is_commission() else UiText.t("act.unique")))
-	return disable(a, UiText.t("act.locked")) if same.is_empty() else a
+	return disable(a, UiText.t("act.locked" if inst.is_held() else "prep.held")) if same.is_empty() else a
 
 
 ## 255：随身之物的按钮全灰（不参战 / 锁定 / 出售 / 丢到地上 / 献祭 / 进铸炉），理由一句「随身之物」。悬浮窗拿按钮时过一道（[HoverTip]）
