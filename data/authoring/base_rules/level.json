@@ -2791,8 +2791,8 @@
       "qual": false,
       "max": 3,
       "weight": 85,
-      "role_text": "包里每有一种能直接吃的水果，每场第一次花耐力的武器出手，耐力消耗依次 −15%、−30%、−45%。最多算三种。",
-      "role_text_en": "Each kind of fruit you can eat raw in your pack cuts the stamina cost of your first paid weapon strike each battle by 15%, 30%, then 45%. Counts up to three kinds."
+      "role_text": "包里每有一种能直接吃的水果，每场第一次花耐力的武器出手，耐力消耗依次 −11%、−22%、−33%。最多算三种。",
+      "role_text_en": "Each kind of fruit you can eat raw in your pack cuts the stamina cost of your first paid weapon strike each battle by 11%, 22%, then 33%. Counts up to three kinds."
     },
     "card_gardener_thorn": {
       "kind": "explore",
