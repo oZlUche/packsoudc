@@ -55,6 +55,8 @@ var _note_text := ""
 var _board: Control = null
 var _board_text: RichTextLabel = null
 var _scroll: Control = null
+## SCAV-MAKE-01【拼装】的遮罩；没开着是 null
+var _bench: ColorRect = null
 
 
 ## 236 第三项：整屏底图盖死地图
@@ -211,6 +213,14 @@ func _build_footer() -> void:
 	add_child(row)
 	if flow.run != null:
 		row.add_child(ScrollKey.short(UiText.t("event.sort_pack"), toggle_bag))     # 和事件屏一样能整理背包
+		if AssembleBox.Make.learned(flow.run) and AssembleBox.Make.why_not(flow.run) != "x_left":     # SCAV-MAKE-01
+			var key := ScrollKey.short(AssembleBox.Make.tx("title"), open_assemble)
+			key.name = "AssembleKey"
+			key.tooltip_text = AssembleBox.Make.tx("key_tip")
+			row.add_child(key)
+			var last := AssembleBox.Make.rest_note(flow.run)
+			if last != "" and AssembleBox.Make.why_not(flow.run) == "":
+				row.add_child(UiTheme.make_label(last, 14, UiPalette.HP))
 	if not _done and flow.run != null and BellKey.offered(flow, _node):
 		row.add_child(BellKey.dress(ScrollKey.short(BellKey.text(_owe), toggle_bell), flow))
 	for b in _extra_btns:
@@ -361,6 +371,22 @@ func rest_note() -> String:
 
 
 #region 公开动作
+## SCAV-MAKE-01【拼装】台面；关上时营地重画（带的东西变了，条件可能跟着变）
+func open_assemble() -> bool:
+	if flow.run == null or _bench != null:
+		return false
+	_tip.hide_tip()
+	_bench = assemble_modal(close_assemble)
+	return true
+
+
+func close_assemble() -> void:
+	if _bench != null:
+		_bench.queue_free()
+		_bench = null
+		_reopen(_payload)
+
+
 ## 点一件造物。路标 = 继续赶路；两份用完的那一屏路标回地图、铁炉照开。点不动返回 false
 func click(p: StringName) -> bool:
 	var piece_: CampPiece = _pieces.get(p, null)
@@ -434,6 +460,9 @@ func ground_double_clicked(uid: int) -> bool:
 
 ## Esc：开着背包就关背包，否则 = 点路标（继续赶路）
 func escape() -> bool:
+	if _bench != null:
+		close_assemble()
+		return true
 	if _bag != null:
 		toggle_bag()
 		return true
@@ -442,7 +471,7 @@ func escape() -> bool:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+	if key == null or not key.pressed or key.echo or _bench != null:
 		return
 	if key.keycode == KEY_B:
 		toggle_bag()
@@ -616,7 +645,7 @@ func _build_rest_summary() -> void:
 	add_child(panel)
 
 
-## 只读预留，不转移原件。发放成品与离场还原接通前没有制作按钮。
+## 只读看料，不动原件；真做在 `scavenger_make.gd`
 static func assembly_preview(run: RunState, node: MapNode, slots: Array, blueprint: String = "") -> Dictionary:
 	if run == null or run.character_id != &"scavenger" or node == null or run.travel == null:
 		return {}

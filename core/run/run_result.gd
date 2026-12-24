@@ -258,6 +258,7 @@ static func _count(state: RunState, extracted: bool) -> RunResult:
 				r.lost_items.append(inst)
 			TARGET_RECLAIMED:
 				r.reclaimed_items.append(inst)
+	preload("res://core/run/scavenger_make.gd").settle(state, r, actual, extracted, boxed)     # SCAV-MAKE-01：拼装成品拆回原件
 	if r.outcome == &"extracted":
 		r.balance = state.wallet.balance if state.wallet != null else 0
 		RoleRun.of(state).closing(state, r)     # 478

@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [SCAV-MAKE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#scav-make-01) | 临时拼装、图样册、精修 | fix-04 | `collab/scav-make-01-r1` | 已指定，待开工 |
+> | [SCAV-MAKE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#scav-make-01) | 临时拼装、图样册、精修 | fix-04 | `collab/scav-make-01-r1` | 已交 #3238 |
 > | [SCAV-MOVE-01](../collaboration/推进/发布/2026-12-24-内容第二十四批.md#scav-move-01) | 拆东补西、物尽其用 | fix-05 | `collab/scav-move-01-r1` | 已指定，待开工 |
 >
 > 未接：无。其余十七张早已实装。

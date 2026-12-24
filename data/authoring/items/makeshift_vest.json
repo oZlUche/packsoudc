@@ -1,0 +1,20 @@
+{
+  "id": "makeshift_vest",
+  "display_name": "拼装胸甲",
+  "display_names": {
+    "en": "Makeshift Vest"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11",
+    "11"
+  ],
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ]
+}

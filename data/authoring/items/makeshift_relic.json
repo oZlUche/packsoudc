@@ -1,0 +1,19 @@
+{
+  "id": "makeshift_relic",
+  "display_name": "拼装佩件",
+  "display_names": {
+    "en": "Makeshift Keepsake"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ]
+}

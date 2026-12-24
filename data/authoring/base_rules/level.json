@@ -59,6 +59,31 @@
       "max": 0,
       "role_text": "出发时负重低于一半，每徒步初访3个地点返还1点倒计时。免费步攒满后下次同类付费步兑现。"
     },
+    "card_scavenger_assemble": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": true,
+      "max": 0,
+      "role_text": "休息点可用三件材料或零件拼出一件临时装备，离场时变回原件。立即学会单手武器、小盾牌和配件三张蓝图。"
+    },
+    "card_scavenger_book": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 2,
+      "role_text": "随机学会两张没学过的蓝图：双手武器、远程武器、护甲、特殊装备。",
+      "after": "card_scavenger_assemble",
+      "weight": 0.8
+    },
+    "card_scavenger_polish": {
+      "kind": "explore",
+      "character": "scavenger",
+      "qual": false,
+      "max": 2,
+      "role_text": "拼装时品质最低的一件按高一档／两档换算，最高算红色。实物不变。",
+      "after": "card_scavenger_assemble",
+      "weight": 0.75
+    },
     "card_scavenger_stitch": {
       "kind": "explore",
       "character": "scavenger",

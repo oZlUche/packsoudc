@@ -377,8 +377,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 			own_rules = compiled.rules.slice(0, profile.rules.size())
 		for r in own_rules:
 			var rule := r as AbilityRule
-			if rule == null:
-				continue
+			if rule == null or (Makeshift.is_product(inst) and not weapon):
+				continue     # SCAV-MAKE-01：拼出来的盾、甲、配件按三个位置写（[method Makeshift.tip_lines]），不再写一遍规则
 			if weapon and fight.is_empty():     # 417（作者 11-28 选 B）：第一条自己出手的规则写成「战斗」小节，不再写武器句
 				var crystals: Array[Dictionary] = []     # 写成三目会丢掉元素类型：不参战的武器（展示柜里的、换下来的）没有编译结果，提示就整块空了
 				if compiled != null:
@@ -488,6 +488,8 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环
 		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.living_band") % [LivingBand.count(inst), LivingBand.MAX_CELLS]))
+	for made in Makeshift.tip_lines(inst):     # SCAV-MAKE-01：三件投料各给了什么
+		lines.append("[color=@grant]%s[/color]" % made)
 	if inst.is_benched() and not FoldedGoods.held(inst):     # 2026-10-22：标了不参战 —— 写清楚，不然读数掉下来不知道为什么
 		lines.append("[color=#%s]%s[/color]" % [DIM_HEX, UiText.t("tip.staked" if inst.is_staked() else "tip.benched")])
 	var kept := MarcusAward.keep_of(inst)     # MARCUS-03：论功行赏留在这件上的
@@ -506,7 +508,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	var adj := GrowthProfile.adjacency_of(inst)     # 256：军功牌的增益跟着阶走
 	if adj != null and not wild:
 		var g := AdjacencyText.grant(adj)
-		if g != "" and honor.is_empty():
+		if g != "" and honor.is_empty() and not Makeshift.is_product(inst):
 			lines.append(EffectRows.mark("%s[color=@grant]%s[/color]" % [icon("grant"), g]))
 		var rv := AdjacencyText.receive(adj)
 		if rv != "":
