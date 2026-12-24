@@ -177,16 +177,16 @@ func tags() -> Dictionary:
 #region 看野兽的两种（[JointTrail]）
 func _trail_tags(out: Dictionary) -> void:
 	for a in areas:
-		for id: int in a["nodes"]:
-			if not _run.map.get_node(id).is_visited():
-				out[id] = UiText.t("joint.area") % beast_name(StringName(String(a["beast"])))
+		for at: int in a["nodes"]:
+			if not _run.map.get_node(at).is_visited():
+				out[at] = UiText.t("joint.area") % beast_name(StringName(String(a["beast"])))
 	var path: Array = detour.get("path", [])
 	for i in path.size():
 		if not _run.map.get_node(int(path[i])).is_visited():
 			out[int(path[i])] = UiText.t("joint.detour_tag") % (i + 1)
-	for id: int in seen:
-		if not _run.map.get_node(id).is_visited():
-			out[id] = UiText.t("joint.saw_%s" % seen[id])
+	for at: int in seen:
+		if not _run.map.get_node(at).is_visited():
+			out[at] = UiText.t("joint.saw_%s" % seen[at])
 
 
 func beast_name(id_: StringName) -> String:
@@ -227,8 +227,8 @@ func track(crop: int, ways: Array[int]) -> String:
 		seen[w] = JointTrail.look(_run, w)
 		if next >= 0 and not ways.has(next):
 			seen[next] = JointTrail.look(_run, next)
-	for id: int in seen:     # 后揭开的点上有野兽：先看过的那几个跟着改
-		seen[id] = JointTrail.look(_run, id)
+	for at: int in seen:     # 后揭开的点上有野兽：先看过的那几个跟着改
+		seen[at] = JointTrail.look(_run, at)
 	_run.refresh_encumbrance()
 	updated.emit()
 	return UiText.t("joint.marked")
