@@ -35,6 +35,8 @@ var item_power: Dictionary = {}
 var item_calls: Dictionary = {}
 ## WEAPON-01：uid → 命中后推动谁（[member CompiledItem.push]）；有没有「对手出手就缩短冷却」的武器
 var item_push: Dictionary = {}
+## STAGGER-01：uid → 第一次往后挪多少（[member CompiledItem.late]）
+var item_late: Dictionary = {}
 var hurries := false
 var star_discount := {}
 var stream_heal := 0
@@ -211,6 +213,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.stopped_uids[it.source_uid] = true
 		if not it.push.is_empty():
 			rt.item_push[it.source_uid] = it.push
+		if it.late > 0:
+			rt.item_late[it.source_uid] = it.late
 		for r in it.rules:
 			var cd := r.cadence as CooldownCadence if r != null else null
 			rt.hurries = rt.hurries or (cd != null and cd.hurry_on_foe > 0.0)

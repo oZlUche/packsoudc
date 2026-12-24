@@ -25,6 +25,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 			row["stopped"] = true
 		if not it.push.is_empty():     # WEAPON-01：没有的包字节不变
 			row["push"] = it.push.duplicate(true)
+		if it.late != 0:     # STAGGER-01：没调过的包字节不变
+			row["late"] = it.late
 		if not it.above.is_empty():     # FLASK-01：同上
 			row["above"] = it.above.duplicate()
 		items.append(row)
@@ -170,6 +172,7 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 		it.calls = int(row.get("calls", 0))     # P04-4（MOD-290）：老诊断包没有 = 不调用、不停手（不猜丢掉的关系）
 		it.stopped = bool(row.get("stopped", false))
 		it.push = (row.get("push", {}) as Dictionary).duplicate(true)
+		it.late = int(row.get("late", 0))
 		for u in row.get("above", []):
 			it.above.append(int(u))
 		spec.add(it)

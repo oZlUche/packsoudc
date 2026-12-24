@@ -45,6 +45,8 @@ var calls: int = 0
 var stopped: bool = false
 ## WEAPON-01：命中后把谁的下一次出手提前多少 —— `{uids: Array[int], delta: int（定点）}`；空 = 没有
 var push: Dictionary = {}
+## STAGGER-01：第一次出手往后挪多少（定点）；0 = 照常
+var late: int = 0
 
 
 func is_active() -> bool:
