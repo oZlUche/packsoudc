@@ -3410,6 +3410,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.library_learned = meta != null and meta.library_learned
 		state.ways_out = state.library_enabled     # EXTRACT-01
 		state.events.smoke_shop = state.ways_out
+		state.odd_shops = state.library_enabled     # SHOP-KIND-01
 		state.starting_faith = faith     # SCENE-01
 		state.loft_learned = meta != null and meta.loft_learned
 		state.ice_road_learned = meta != null and meta.ice_road_learned
