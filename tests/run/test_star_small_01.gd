@@ -3,6 +3,8 @@
 extends RefCounted
 
 const T1 := preload("res://tests/run/test_trinket_01.gd")
+const Astro := preload("res://tests/run/test_astro_more_01.gd")
+const Tune := preload("res://tests/run/test_star_tune_01.gd")
 const Items := preload("res://core/inventory/star_items.gd")
 ## id → [占格, 稀有度, 重量, 材质, 星轨]
 const SHEET := {
@@ -27,9 +29,9 @@ static func run_boundary(t: TestCase) -> void:
 	t.begin("界石：各 6 护甲；挨着另一块各多 4，挨两块也只多 4；斜着、隔开都不算")
 	var db := T1._db()
 	var armor := func(rows: Array) -> Array:
-		var g := T1._board(db, rows)
-		var spec := BattleCompiler.compile_board(g)
-		return T1._uids(g, "boundary_stone").map(func(u: int) -> int: return StatMath.to_int(spec.stats_of(u).total_of(BattleStats.MAX_ARMOR)))
+		var laid := T1._board(db, rows)
+		var spec := BattleCompiler.compile_board(laid)
+		return T1._uids(laid, "boundary_stone").map(func(u: int) -> int: return StatMath.to_int(spec.stats_of(u).total_of(BattleStats.MAX_ARMOR)))
 	t.eq(armor.call([["boundary_stone", 0, 0]]), [6], "一块")
 	t.eq(armor.call([["boundary_stone", 0, 0], ["boundary_stone", 1, 0]]), [10, 10], "挨着")
 	t.eq(armor.call([["boundary_stone", 0, 0], ["boundary_stone", 1, 1]]), [6, 6], "斜着")
@@ -61,3 +63,17 @@ static func run_whirl(t: TestCase) -> void:
 	var g := T1._board(db, [["paper_whirl", 3, 3]])
 	var line := db.get_def(&"paper_whirl").weapon_auras[0].describe(g, T1._uids(g, "paper_whirl")[0])
 	t.check(line.contains("同一行的武器") and line.contains("现在 4 格") and line.contains("+8%"), line)
+
+
+static func run_five(t: TestCase) -> void:
+	t.begin("五枚的线：一格的地、风摆进星轨仪，整队、接力都读得出来")
+	var r := Astro._start(t, [])
+	for order: Array in [["ABCDA", ["boundary_stone", "bandage", "steam_vent", "paper_whirl"], "sinker_stone"], ["ADCBA", ["sinker_stone", "paper_whirl", "steam_vent", "bandage"], "boundary_stone"]]:
+		for it: ItemInstance in r.board.items():
+			if not it.def.is_bag:
+				r.board.remove(it.uid)
+		for x in 4:
+			Astro._put(t, r, StringName(String(order[1][x])), Vector2i(x, 0))
+		Astro._put(t, r, StringName(String(order[2])), Vector2i(3, 1))
+		t.eq(Tune._ids(r), [order[0]], order[0])
+	Astro._end(r)
