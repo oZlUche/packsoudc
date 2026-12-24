@@ -4,13 +4,13 @@ extends RefCounted
 
 ## 事件、章节、角色、倒计时、钱、体力、经验、道具（id → 件数；空 id = 从奖励池来的）、句子开头
 const ROWS := [
-	["event_stuck_cart", "free_mode", "brutus", 2, 0, 0, 0, {"": 2}, "车主看着你把车放下来"],
+	["event_stuck_cart", "free_mode", "brutus", 2, 0, 0, 0, {"": 7}, "车主看着你把车放下来"],
 	["event_ruin_armor", "free_mode", "marcus", 1, 25, 0, 0, {}, "你站直了"],
-	["event_cache", "free_mode", "andreus", 1, 0, 0, 0, {"": 1}, "第三下就开了"],
+	["event_cache", "free_mode", "andreus", 1, 0, 0, 0, {"": 2}, "第三下就开了"],
 	["event_rift", "free_mode", "astrologer", 2, 0, 1, 0, {}, "风停了一拍"],
-	["event_clock_pinned", "clockwork_hourglass", "mechanist", 1, 0, 0, 0, {"brass_gear": 1}, "学徒掉下来"],
+	["event_clock_pinned", "clockwork_hourglass", "mechanist", 1, 0, 0, 0, {"brass_gear": 3}, "学徒掉下来"],
 	["event_wood_ring", "tangled_wood", "gardener", 0, 0, 0, 0, {"glowcap": 2}, "圈子让开一个缺口"],
-	["event_supply_bundle", "free_mode", "scavenger", 0, 0, 0, 0, {"": 2}, "你把补给重新码好"],
+	["event_supply_bundle", "free_mode", "scavenger", 0, 0, 0, 0, {"": 4}, "你把补给重新码好"],
 	["event_clock_vendor", "clockwork_hourglass", "gambler", 0, null, 0, 0, {}, "它出的总是同一样"],
 	["event_altar", "free_mode", "collector", 0, 0, 0, 15, {}, "你写下一个数字"],
 	["event_ruin_toll", "free_mode", "merchant", 1, 25, 0, 0, {}, "三个人都没卖出东西"],

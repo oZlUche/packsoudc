@@ -16,12 +16,12 @@ script = ExtResource("3_7vgp8")
 [sub_resource type="Resource" id="Resource_evkt5"]
 script = ExtResource("4_eo3r8")
 item = &"smoked_fish"
-count = 2
+count = 3
 
 [sub_resource type="Resource" id="Resource_n7e6g"]
 script = ExtResource("4_eo3r8")
 item = &"snow_down"
-count = 2
+count = 3
 
 [sub_resource type="Resource" id="Resource_3hy2t"]
 script = ExtResource("5_c6u5t")
@@ -50,9 +50,9 @@ script = ExtResource("8_ax820")
 
 [sub_resource type="Resource" id="Resource_eapg4"]
 script = ExtResource("1_ukyi6")
-label = "一把扯上来（一半可能铁钩换来二十金，一半可能体力减一）"
+label = "一把扯上来（一半可能铁钩换来一百金，一半可能体力减一）"
 labels = {
-"en": "Yank it up (even odds: an iron hook worth twenty gold, or lose a Vitality)"
+"en": "Yank it up (even odds: a hundred gold, or lose a Vitality)"
 }
 requires = Array[ExtResource("6_pa55k")]([SubResource("Resource_m8hal")])
 outcomes = Array[ExtResource("2_41vhj")]([SubResource("Resource_fw4xe")])

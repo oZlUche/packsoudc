@@ -13,7 +13,6 @@
 
 [sub_resource type="Resource" id="Resource_xp6vp"]
 script = ExtResource("3_v2ku5")
-actions = 2
 
 [sub_resource type="Resource" id="Resource_5tm6j"]
 script = ExtResource("4_obdgd")
@@ -21,7 +20,7 @@ item = &"smoked_fish"
 
 [sub_resource type="Resource" id="Resource_kpjcy"]
 script = ExtResource("5_k7hds")
-amount = 15
+amount = 40
 
 [sub_resource type="Resource" id="Resource_edui3"]
 script = ExtResource("6_xwg1j")
@@ -50,9 +49,9 @@ script = ExtResource("9_tnea1")
 
 [sub_resource type="Resource" id="Resource_yqdbe"]
 script = ExtResource("1_cnwbe")
-label = "走直线（得四十金，一半可能体力减一）"
+label = "走直线（一半得六十金，一半得四十金、体力减一）"
 labels = {
-"en": "Go straight across (forty gold; even odds you lose a Vitality)"
+"en": "Go straight (sixty gold, or forty and lose a Vitality)"
 }
 requires = Array[ExtResource("7_q0jvb")]([SubResource("Resource_7pk72")])
 outcomes = Array[ExtResource("2_n3ycp")]([SubResource("Resource_7b7h4")])

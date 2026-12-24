@@ -92,10 +92,10 @@ static func run_labels(t: TestCase) -> void:
 	t.begin("HOUR-EVENT-01 · 选项照事件屏的拼法拼出来：占位符都填上，写出得失的数（中英文）")
 	var c := E._content()
 	var want := {
-		&"event_clock_pinned": [["1", "15"], ["2"], ["1"], []],
+		&"event_clock_pinned": [["1", "45"], ["2", "3"], ["1", "3"], []],
 		&"event_clock_vendor": [["20"], [], ["10", "25"], []],
-		&"event_clock_lockers": [[], ["3"], []],
-		&"event_clock_windup": [["10"], [], []],
+		&"event_clock_lockers": [["2"], ["6"], []],
+		&"event_clock_windup": [["20"], [], []],
 	}
 	for eid in IDS:
 		var s := _at(c, eid)
@@ -118,7 +118,7 @@ static func run_labels(t: TestCase) -> void:
 
 
 static func run_pinned(t: TestCase) -> void:
-	t.begin("HOUR-EVENT-01 · 学徒：硬拽体力 −1、机关零件 ×1 落地、+15；卸齿轮倒计时 −2、固定件材料 ×2；体力只剩 1 时硬拽灰掉")
+	t.begin("HOUR-EVENT-01 · 学徒：硬拽体力 −1、机关零件 ×1 落地、+45；卸齿轮倒计时 −2、固定件材料 ×3；体力只剩 1 时硬拽灰掉")
 	var c := E._content()
 	var def: EventDef = c.events[&"event_clock_pinned"]
 	var s := _at(c, &"event_clock_pinned")
@@ -129,14 +129,14 @@ static func run_pinned(t: TestCase) -> void:
 	var parts := EventRewards.frozen(n, &"mechanism_parts")
 	t.eq(parts.size(), 1, "机关零件冻结一件")
 	t.check(bool(s.events.option_state(0)["ok"]), "体力够：硬拽能选")
-	t.eq(int((_out(def, 0, ChangeMoney) as ChangeMoney).amount), 15, "定义写 +15")
+	t.eq(int((_out(def, 0, ChangeMoney) as ChangeMoney).amount), 45, "定义写 +45")
 	var v := s.vitality.current
 	var gold := s.wallet.balance
 	var ground := _ground_ids(s)
 	var got := _detail(s)
 	t.check(s.events.choose(0), "硬拽")
 	t.eq(s.vitality.current, v - 1, "体力 −1")
-	t.eq(s.wallet.balance, gold + 15, "+15")
+	t.eq(s.wallet.balance, gold + 45, "+45")
 	var after := _ground_ids(s)
 	t.eq(after.size(), ground.size() + 1, "多一件落在地上")
 	t.check(after.has(String(parts[0])), "落地的是冻结的机关零件")
@@ -148,15 +148,15 @@ static func run_pinned(t: TestCase) -> void:
 	var fast := EventRewards.frozen(s2.events.pending_node(), &"mechanism_fasteners")
 	var pt := _out(def, 1, PassTime) as PassTime
 	t.eq(int(pt.actions), 2, "定义写倒计时 2")
-	t.eq(int((_out(def, 1, GivePoolItem) as GivePoolItem).count), 2, "定义写固定件 ×2")
+	t.eq(int((_out(def, 1, GivePoolItem) as GivePoolItem).count), 3, "定义写固定件 ×3")
 	var clock := s2.travel.clock.total
 	var v2 := s2.vitality.current
 	var g2 := _ground_ids(s2)
 	t.check(s2.events.choose(1), "卸齿轮")
 	t.eq(s2.travel.clock.total, clock + 2, "倒计时 −2")
 	t.eq(s2.vitality.current, v2, "体力不动")
-	t.eq(_ground_ids(s2).size(), g2.size() + 2, "两件落地")
-	t.eq(fast.size(), 2, "冻结两件固定件")
+	t.eq(_ground_ids(s2).size(), g2.size() + 3, "三件落地")
+	t.eq(fast.size(), 3, "冻结三件固定件")
 	s2.dispose()
 	# 体力只剩 1：硬拽会耗光体力，灰掉并写原因；其余能选
 	var s3 := _at(c, &"event_clock_pinned")
@@ -231,7 +231,7 @@ static func run_lockers(t: TestCase) -> void:
 	t.check(s.events.choose(0), "装回去")
 	t.check(not s.storage.has_item(gears[1].uid) and not s.board.has_item(gears[1].uid), "交出没锁的那枚")
 	t.check(s.storage.has_item(gears[0].uid), "锁着的那枚还在")
-	t.eq((got[0] as Dictionary).get("items", []), [String(curio[0])], "得冻结的金属旧物")
+	t.eq((got[0] as Dictionary).get("items", []), curio.map(func(id: StringName) -> String: return String(id)), "得冻结的金属旧物")
 	t.check(_ground_ids(s).has(String(curio[0])), "落在地上")
 	s.dispose()
 	var s2 := _at(c, &"event_clock_lockers")
@@ -240,7 +240,7 @@ static func run_lockers(t: TestCase) -> void:
 	var clock := s2.travel.clock.total
 	t.check(s2.events.choose(1), "慢慢撬")
 	t.eq(s2.travel.clock.total, clock + 1, "倒计时 −1")
-	t.eq(sup.size(), 3, "冻结了三件")
+	t.eq(sup.size(), 6, "冻结了六件")
 	t.check(_ground_ids(s2).has(String(sup[0])), "加工材料落地")
 	s2.dispose()
 
@@ -258,7 +258,7 @@ static func run_windup(t: TestCase) -> void:
 		return
 	var gold := s.wallet.balance
 	t.check(s.events.choose(0), "拧一圈")
-	t.eq(s.wallet.balance, gold + 10, "+10")
+	t.eq(s.wallet.balance, gold + 20, "+20")
 	s.dispose()
 	var tally := {&"event_clock_windup_gift": 0, &"event_clock_windup_snap": 0}
 	for k in 40:
@@ -284,7 +284,7 @@ static func run_windup(t: TestCase) -> void:
 		t.check(r.events.choose(0), "收下结果")
 		if sub.id == &"event_clock_windup_gift":
 			t.eq(r.vitality.current, v, "得物：体力不动")
-			t.eq(_ground_ids(r).size(), g.size() + 1, "得物：一件落地")
+			t.eq(_ground_ids(r).size(), g.size() + 3, "得物：三件落地")
 		else:
 			t.eq(r.vitality.current, v - 1, "打伤：体力 −1")
 			t.eq(_ground_ids(r).size(), g.size(), "打伤：什么也不给")

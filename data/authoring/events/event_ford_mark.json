@@ -16,8 +16,7 @@
       },
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 2
+          "type": "pass_time"
         },
         {
           "type": "give_item",
@@ -25,7 +24,7 @@
         },
         {
           "type": "change_money",
-          "amount": 15
+          "amount": 40
         },
         {
           "type": "say",
@@ -37,9 +36,9 @@
       ]
     },
     {
-      "label": "走直线（得四十金，一半可能体力减一）",
+      "label": "走直线（一半得六十金，一半得四十金、体力减一）",
       "labels": {
-        "en": "Go straight across (forty gold; even odds you lose a Vitality)"
+        "en": "Go straight (sixty gold, or forty and lose a Vitality)"
       },
       "requires": [
         {

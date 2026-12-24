@@ -17,6 +17,8 @@ script = ExtResource("3_op7e7")
 [sub_resource type="Resource" id="Resource_ukd1x"]
 script = ExtResource("4_jlyur")
 rarity_cap = 2
+count = 2
+rarity_floor = 1
 
 [sub_resource type="Resource" id="Resource_6ddp2"]
 script = ExtResource("5_eybb5")
@@ -43,6 +45,8 @@ script = ExtResource("8_smgla")
 [sub_resource type="Resource" id="Resource_d37cd"]
 script = ExtResource("4_jlyur")
 rarity_cap = 2
+count = 2
+rarity_floor = 1
 
 [sub_resource type="Resource" id="Resource_uh7ry"]
 script = ExtResource("5_eybb5")

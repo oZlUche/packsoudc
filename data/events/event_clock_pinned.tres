@@ -22,7 +22,7 @@ pool = &"mechanism_parts"
 
 [sub_resource type="Resource" id="Resource_df7nv"]
 script = ExtResource("5_gdbdj")
-amount = 15
+amount = 45
 
 [sub_resource type="Resource" id="Resource_ctyjd"]
 script = ExtResource("6_v1nm5")
@@ -50,13 +50,13 @@ actions = 2
 [sub_resource type="Resource" id="Resource_rrogf"]
 script = ExtResource("4_lmspo")
 pool = &"mechanism_fasteners"
-count = 2
+count = 3
 
 [sub_resource type="Resource" id="Resource_te6s0"]
 script = ExtResource("6_v1nm5")
-text = "你卸下一圈齿轮，衣角松开了。拆下来的{reward_name}他说用不上，让你拿走。"
+text = "你卸下一圈齿轮，衣角松开了。拆下来的{reward_names}他说用不上，让你拿走。"
 texts = {
-"en": "You take off a ring of gears and the sleeve comes free. He says he has no use for the {reward_name} you removed and lets you keep it."
+"en": "You take off a ring of gears and the sleeve comes free. He says he has no use for the {reward_names} you removed and lets you keep it."
 }
 
 [sub_resource type="Resource" id="Resource_w4oq5"]
@@ -73,6 +73,7 @@ script = ExtResource("9_f2pua")
 [sub_resource type="Resource" id="Resource_1fn0k"]
 script = ExtResource("10_f6mvd")
 item = &"brass_gear"
+count = 3
 
 [sub_resource type="Resource" id="Resource_hlyob"]
 script = ExtResource("6_v1nm5")

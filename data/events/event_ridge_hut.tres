@@ -15,7 +15,7 @@
 
 [sub_resource type="Resource" id="Resource_h027w"]
 script = ExtResource("3_lkn82")
-actions = 3
+actions = 2
 
 [sub_resource type="Resource" id="Resource_i5j1v"]
 script = ExtResource("4_jrh57")
@@ -67,7 +67,7 @@ tags = Array[StringName]([&"material", &"wood"])
 [sub_resource type="Resource" id="Resource_ba70s"]
 script = ExtResource("10_0xvcm")
 pool = &"food_supply"
-count = 2
+count = 4
 
 [sub_resource type="Resource" id="Resource_rl6xq"]
 script = ExtResource("5_iwfvi")

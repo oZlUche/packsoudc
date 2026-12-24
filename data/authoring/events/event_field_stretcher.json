@@ -21,8 +21,7 @@
       ],
       "outcomes": [
         {
-          "type": "pass_time",
-          "actions": 2
+          "type": "pass_time"
         },
         {
           "type": "restore_vitality"
@@ -46,14 +45,13 @@
           "type": "vitality_not_full"
         },
         {
-          "type": "can_afford",
-          "amount": 15
+          "type": "can_afford"
         }
       ],
       "outcomes": [
         {
           "type": "change_money",
-          "amount": -15
+          "amount": -10
         },
         {
           "type": "restore_vitality"

@@ -2,39 +2,40 @@
 
 [ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_4kead"]
 [ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_ltr3f"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="3_th54m"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="4_1y0n8"]
-[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_uel88"]
-[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="6_mged3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="3_th54m"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="4_1y0n8"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="5_uel88"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/change_money.gd" id="6_mged3"]
 [ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="7_xusqc"]
 [ext_resource type="Script" path="res://core/run/events/event_def.gd" id="8_nvhy3"]
 
 [sub_resource type="Resource" id="Resource_ecbl2"]
 script = ExtResource("3_th54m")
-
-[sub_resource type="Resource" id="Resource_t3ubf"]
-script = ExtResource("4_1y0n8")
 text = "多走了一段，背包里的东西一件没少。"
 texts = {
 "en": "It takes longer, but nothing falls out of your pack."
 }
 
-[sub_resource type="Resource" id="Resource_duo0a"]
+[sub_resource type="Resource" id="Resource_t3ubf"]
 script = ExtResource("1_4kead")
-label = "绕稳路走（倒计时 −{pass_time_actions}）"
+label = "绕稳路走"
 labels = {
-"en": "Take the safe path (Countdown −{pass_time_actions})"
+"en": "Take the safe path"
 }
-outcomes = Array[ExtResource("2_ltr3f")]([SubResource("Resource_ecbl2"), SubResource("Resource_t3ubf")])
+outcomes = Array[ExtResource("2_ltr3f")]([SubResource("Resource_ecbl2")])
 
-[sub_resource type="Resource" id="Resource_g8c6x"]
-script = ExtResource("6_mged3")
+[sub_resource type="Resource" id="Resource_duo0a"]
+script = ExtResource("5_uel88")
 pick = 4
 where = 0
 to_ground = true
 
+[sub_resource type="Resource" id="Resource_g8c6x"]
+script = ExtResource("6_mged3")
+amount = 35
+
 [sub_resource type="Resource" id="Resource_vcmel"]
-script = ExtResource("4_1y0n8")
+script = ExtResource("3_th54m")
 text = "翻过檐口时背包一歪，有东西滑了出去，落在你脚边的雪里。"
 texts = {
 "en": "As you haul yourself over, your pack tilts and something slides out, landing in the snow at your feet."
@@ -47,12 +48,12 @@ takeable = true
 
 [sub_resource type="Resource" id="Resource_4w0is"]
 script = ExtResource("1_4kead")
-label = "直接翻上去（背包最上面一行随机一件掉到地上）"
+label = "直接翻上去（背包最上面一行随机一件掉到地上，+{change_money_amount}）"
 labels = {
-"en": "Climb straight over (a random item in the top row of your pack falls to the ground)"
+"en": "Climb over (a random top-row item falls out; +{change_money_amount})"
 }
-requires = Array[ExtResource("5_uel88")]([SubResource("Resource_wbnuu")])
-outcomes = Array[ExtResource("2_ltr3f")]([SubResource("Resource_g8c6x"), SubResource("Resource_vcmel")])
+requires = Array[ExtResource("4_1y0n8")]([SubResource("Resource_wbnuu")])
+outcomes = Array[ExtResource("2_ltr3f")]([SubResource("Resource_duo0a"), SubResource("Resource_g8c6x"), SubResource("Resource_vcmel")])
 
 [resource]
 script = ExtResource("8_nvhy3")
@@ -65,4 +66,4 @@ text = "路在这里分成两条。一条贴着山壁绕远，另一条从积雪
 texts = {
 "en": "The trail splits here. One path hugs the cliff and winds the long way round. The other climbs straight over a snowy cornice, with a deep gorge below."
 }
-options = Array[ExtResource("1_4kead")]([SubResource("Resource_duo0a"), SubResource("Resource_4w0is")])
+options = Array[ExtResource("1_4kead")]([SubResource("Resource_t3ubf"), SubResource("Resource_4w0is")])

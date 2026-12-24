@@ -10,41 +10,42 @@
   },
   "options": [
     {
-      "label": "购买{reward_name}（{reward_price}）",
+      "label": "购买{reward_names}（{reward_price}）",
       "labels": {
-        "en": "Buy the {reward_name} ({reward_price})"
+        "en": "Buy the {reward_names} ({reward_price})"
       },
       "requires": [
         {
           "type": "can_afford",
           "reward_key": "med",
-          "reward_price_mult": 0.6
+          "reward_price_mult": 0.3
         }
       ],
       "outcomes": [
         {
           "type": "change_money",
           "reward_key": "med",
-          "reward_price_mult": 0.6
+          "reward_price_mult": 0.3
         },
         {
           "type": "give_pool_item",
           "pool": "medicine",
-          "key": "med"
+          "key": "med",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "他收好钱，将封好的{reward_name}放到你面前。",
+          "text": "他收好钱，将封好的{reward_names}放到你面前。",
           "texts": {
-            "en": "He pockets the coins and sets the sealed {reward_name} in front of you."
+            "en": "He pockets the coins and sets the sealed {reward_names} in front of you."
           }
         }
       ]
     },
     {
-      "label": "用{item:dried_herbs} ×{has_item_count}换{reward_name}",
+      "label": "用{item:dried_herbs} ×{has_item_count}换{reward_names}",
       "labels": {
-        "en": "Trade {has_item_count} {item:dried_herbs} for the {reward_name}"
+        "en": "Trade {has_item_count} {item:dried_herbs} for the {reward_names}"
       },
       "requires": [
         {
@@ -63,13 +64,14 @@
         {
           "type": "give_pool_item",
           "pool": "medicine",
-          "key": "med"
+          "key": "med",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "药贩闻了闻草束，把{reward_name}推了过来。",
+          "text": "药贩闻了闻草束，把{reward_names}推了过来。",
           "texts": {
-            "en": "The seller sniffs the bundle and pushes the {reward_name} across."
+            "en": "The seller sniffs the bundle and pushes the {reward_names} across."
           }
         }
       ]

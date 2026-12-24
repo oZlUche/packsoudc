@@ -10,6 +10,7 @@
 
 [sub_resource type="Resource" id="Resource_4jqsn"]
 script = ExtResource("3_c3mjw")
+amount = 20
 
 [sub_resource type="Resource" id="Resource_5wqqg"]
 script = ExtResource("4_di1mb")
@@ -35,9 +36,9 @@ events = {
 
 [sub_resource type="Resource" id="Resource_euklq"]
 script = ExtResource("1_mu6h6")
-label = "拧两圈（六成得一件金属旧物，四成被发条打伤、体力减一）"
+label = "拧两圈（六成得三件金属旧物，四成被发条打伤、体力减一）"
 labels = {
-"en": "Wind it twice (three in five: a metal curio; two in five: the spring hits you, lose a Vitality)"
+"en": "Wind it twice (three in five: three metal curios; else lose a Vitality)"
 }
 outcomes = Array[ExtResource("2_vl7v6")]([SubResource("Resource_8cykx")])
 

@@ -10,14 +10,11 @@
   },
   "options": [
     {
-      "label": "绕稳路走（倒计时 −{pass_time_actions}）",
+      "label": "绕稳路走",
       "labels": {
-        "en": "Take the safe path (Countdown −{pass_time_actions})"
+        "en": "Take the safe path"
       },
       "outcomes": [
-        {
-          "type": "pass_time"
-        },
         {
           "type": "say",
           "text": "多走了一段，背包里的东西一件没少。",
@@ -28,9 +25,9 @@
       ]
     },
     {
-      "label": "直接翻上去（背包最上面一行随机一件掉到地上）",
+      "label": "直接翻上去（背包最上面一行随机一件掉到地上，+{change_money_amount}）",
       "labels": {
-        "en": "Climb straight over (a random item in the top row of your pack falls to the ground)"
+        "en": "Climb over (a random top-row item falls out; +{change_money_amount})"
       },
       "requires": [
         {
@@ -45,6 +42,10 @@
           "pick": "TOP_ROW",
           "where": "BOARD",
           "to_ground": true
+        },
+        {
+          "type": "change_money",
+          "amount": 35
         },
         {
           "type": "say",
