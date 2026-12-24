@@ -16,6 +16,8 @@ signal player_expelled(to_id: int)
 signal changed()
 ## BAG-PACK-01：贪婪之囊到了上限，[param h] 下一步会多走一步
 signal hurried(h: Hunter)
+## CHEST-01：听见铃响，往那个点去了
+signal heard(h: Hunter)
 
 const STREAM := &"hunters"
 const ENCOUNTER_PREFIX := "hunter_encounter:"
@@ -51,6 +53,7 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 	one_way = has_one_way_roads(run.map)
 	run.hooks.register(&"fight_hunter", fight)
 	run.hooks.register(&"flee_hunter", flee)
+	run.hooks.register(&"hunter_hear", hear)
 	if run.events != null:
 		for id in defs:
 			for o in (defs[id] as HunterDef).options():
@@ -317,10 +320,44 @@ func _move(h: Hunter) -> void:
 		h.moved += 1
 
 
+## CHEST-01：[param node_id] 那个点响了一声 —— 最近的、走得动的猎手过去看，领地不再拦它。没有这样的猎手返回 false
+func hear(node_id: int) -> bool:
+	if paused():
+		return false
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.guarding or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or metric.distance(h.node_id, node_id) < metric.distance(best.node_id, node_id):
+			best = h
+	if best == null:
+		return false
+	best.heard = node_id
+	best.territory.clear()
+	heard.emit(best)
+	return true
+
+
+## 听见铃响的朝那个点走；到了、或者感知到玩家了，就照自己的行动逻辑来
+func _toward_noise(h: Hunter, options: Array[int]) -> int:
+	if h.heard >= 0 and (h.heard == h.node_id or senses_player(h)):
+		h.heard = -1
+	if h.heard < 0:
+		return -1
+	var best := h.node_id
+	for id in options:
+		if metric.distance(id, h.heard) < metric.distance(best, h.heard):
+			best = id
+	return best
+
+
 ## 按行动逻辑走一小步（只走合法的相邻点）。没走成返回 false
 func _step(h: Hunter, def: HunterDef) -> bool:
 	var options := allowed_moves(h)
-	var next := def.behavior.next_node(h, self, options) if def.behavior != null else h.node_id
+	var next := _toward_noise(h, options)
+	if next < 0:
+		next = def.behavior.next_node(h, self, options) if def.behavior != null else h.node_id
 	if next == h.node_id or not options.has(next):
 		return false
 	h.node_id = next

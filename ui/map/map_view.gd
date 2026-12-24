@@ -1219,6 +1219,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	var caravan := caravan_label(n)
 	if caravan != "":
 		_tag_queue.append([caravan, p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
+	if ChestTemper.seen(graph, n, current_id) and ChestPlacer.waiting(n):     # CHEST-01：走到隔壁就看得出是哪种箱子
+		_tag_queue.append([UiText.t("chest." + String(ChestTemper.of(n))), p - Vector2(0, NODE_RADIUS + 8.0 + TAG_H * 0.5), UiPalette.STAMINA.darkened(0.55)])
 	if not hourglass_station.is_empty() and int(hourglass_station.get("id", -1)) == n.id:
 		var station_used := bool(hourglass_station.get("used", false))
 		var station_text := String(hourglass_station.get("label", ""))
