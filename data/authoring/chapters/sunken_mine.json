@@ -117,6 +117,7 @@
   "hands_share": 0.2,
   "old_event_share": 0.35,
   "sky_event_share": 0.6,
+  "later_share": 0.3,
   "chapter_events": {
     "event": {
       "event_mine_scale": 1,

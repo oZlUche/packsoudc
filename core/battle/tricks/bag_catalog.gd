@@ -161,7 +161,7 @@ func resolve(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	var foe := ctx.opponent_of(owner)
 	var listed: Array = _plan.get(_done, [])
 	if not listed.is_empty():
-		_enter(foe, listed)
+		Throws.aside(foe, _enter.bind(foe, listed))     # THROW-01
 		note(ctx, foe.side, {"listed": listed.duplicate(), "kind": String(listed_kinds(value)[_done - 1]), "round": _done})
 	if _done == ROUNDS:
 		owner.amps.append(DamageAmp.make(AMP, RAGE))

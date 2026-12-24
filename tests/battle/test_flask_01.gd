@@ -119,7 +119,7 @@ static func run_row(t: TestCase) -> void:
 		t.eq(H._fires(r, me, id), first, "%s 同一下扔出去" % id)
 	var two := H._kit(db, [rows[0], [JAR, Vector2i(0, 1)], [JAR, Vector2i(1, 1)]])
 	var burns := _applied(U1._fight(two, U1._dummy(), 3.0), &"scorch")
-	t.eq(burns.map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [10, 10], "同一种垫两只：各算各的")
+	t.eq(burns.map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [8, 8], "同一种垫两只：各算各的")
 
 
 static func run_tired(t: TestCase) -> void:
@@ -137,7 +137,7 @@ static func run_fire(t: TestCase) -> void:
 	var db := U1._db()
 	var me := _armed(db, JAR)
 	var r := U1._fight(me, U1._dummy(), 6.0)
-	t.eq(_applied(r, &"scorch").map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [10], "十层，一次")
+	t.eq(_applied(r, &"scorch").map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [8], "八层，一次")
 	t.eq(_notes(r, FlaskToss.VOID_STATUS).size(), 0, "沾上了不写无效")
 	var iron := U1._dummy()
 	iron.immune_buffs = [&"scorch"] as Array[StringName]

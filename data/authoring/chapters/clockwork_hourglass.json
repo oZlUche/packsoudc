@@ -125,6 +125,7 @@
   "hands_share": 0.2,
   "old_event_share": 0.35,
   "sky_event_share": 0.75,
+  "later_share": 0.3,
   "chapter_events": {
     "event": {
       "event_clock_oiler": 1,

@@ -445,6 +445,8 @@ static func run_enemy_identity(t: TestCase) -> void:
 					# 212：魔兽没有武器，会自己出手的器官（wild 面有规则）就算
 					if def.is_wild() and BattleCompiler.profile_of(idef, true) != null and not BattleCompiler.profile_of(idef, true).rules.is_empty():
 						armed = true
+				if def.trick == &"barnacle_grow":
+					armed = true     # FOE-NEW-01：藤壶箱子不出手，裂开那一下就是它的武器
 				# 211：坏套路本来就可以没武器（「根本不成套」）
 				var b := def.build_of(StringName(String(content.get("build", ""))))
 				if b == null or not b.is_bad():

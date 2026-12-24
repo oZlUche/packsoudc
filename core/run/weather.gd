@@ -65,7 +65,7 @@ static func applies(chapter: ChapterDef) -> bool:
 
 ## 这张图下一趟的天候；空 = 晴天
 static func of(meta: MetaState, chapter: ChapterDef) -> StringName:
-	if meta == null or not applies(chapter):
+	if meta == null or not applies(chapter) or not Pace.open(meta, "weather"):
 		return &""
 	var kind := StringName(String(meta.weather.get(String(chapter.id), "")))
 	return kind if ALL.has(kind) else &""

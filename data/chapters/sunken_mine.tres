@@ -128,5 +128,6 @@ spot_share = 0.2
 hands_share = 0.2
 old_event_share = 0.35
 sky_event_share = 0.6
+later_share = 0.3
 step_limit = 38
 map_skin = &"sunken_mine"

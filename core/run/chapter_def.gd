@@ -126,6 +126,9 @@ const SHARED := &"shared"
 ## NIGHT-EVENT-01：夜里、天候里的事件这一局露不露面的机会（[SkyEvents]）；0 = 不出
 @export var sky_event_share: float = 0.0
 
+## LATER-01：这一局有一则普通事件换成撤离时才知道结果的那三则之一的机会（[LaterEvents]）；0 = 不换
+@export var later_share: float = 0.0
+
 @export_group("一局的模块（101）")
 ## 101 第 0 刀：这一局装哪些**本体模块**（[RunModule] 构件，各带参数）。空 = 用默认清单（[method RunModules.standard]）。
 ## 难度开的机制是另一层（[member DifficultyDef.mechanics]），两层叠加。加一种玩法 = 一个子类 + 注册表一行 + 这里一条
@@ -150,6 +153,8 @@ const SHARED := &"shared"
 @export var moving_rule: MovingRule = null
 ## 一口旧井的数。空 = 没有井（AREA-03）
 @export var well_rule: WellRule = null
+## 蜂坡的数。空 = 没有蜂箱（AREA-04）
+@export var bee_rule: BeeRule = null
 
 @export_group("全局倒计时与保险箱（092，作者定）")
 ## 全局倒计时：这一局一共能花多少行动点（每走一步 -1，边的 action_cost 大于 1 就多扣）；归零 = 行动失败（战败结算，只有保险箱里的带得出）。0 = 这一章没有倒计时。

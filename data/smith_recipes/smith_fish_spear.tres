@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_cp52b"]
+
+[resource]
+script = ExtResource("1_cp52b")
+id = &"smith_fish_spear"
+output = &"fish_spear"
+inputs = {
+"rope_coil": 2,
+"steel_ingot": 2
+}
+funds = 70
+group = "blade"

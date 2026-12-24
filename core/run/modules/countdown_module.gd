@@ -193,10 +193,15 @@ func closes_between(left_now: int, left_after: int) -> int:
 
 ## 这个撤离点关了没（倒计时剩的 ≤ 它的 closes_at）
 func extract_closed(node: MapNode) -> bool:
+	return closed_at(node, left())
+
+
+## 倒计时剩 [param rest] 时它关着没（MARK-01 的预告也问这里）
+func closed_at(node: MapNode, rest: int) -> bool:
 	if paused:
 		return false
 	var at := PaidExtracts.closes_at(node)
-	return has_countdown() and at >= 0 and left() <= at + clock_given()     # 多给的钟不会让关了的点再开
+	return has_countdown() and at >= 0 and rest <= at + clock_given()     # 多给的钟不会让关了的点再开
 #endregion
 
 

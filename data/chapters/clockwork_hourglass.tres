@@ -138,6 +138,7 @@ spot_share = 0.2
 hands_share = 0.2
 old_event_share = 0.35
 sky_event_share = 0.75
+later_share = 0.3
 step_limit = 40
 chest_skin = &"clockwork"
 map_skin = &"clockwork"

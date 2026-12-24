@@ -1,0 +1,31 @@
+{
+  "id": "well_bag",
+  "display_name": "井口袋",
+  "display_names": {
+    "en": "Well-Mouth Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111",
+    "1111",
+    "1111"
+  ],
+  "rarity": 2,
+  "value": 360,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "well",
+    "hole": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "sides": 4
+  }
+}

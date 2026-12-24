@@ -1,0 +1,35 @@
+{
+  "id": "net_mender",
+  "display_name": "补网的",
+  "display_names": {
+    "en": "Net Mender"
+  },
+  "strength": 1,
+  "schools": [
+    "burst"
+  ],
+  "base_stats": {
+    "max_hp": 165,
+    "block": 1
+  },
+  "signature": [
+    "casting_net"
+  ],
+  "item_tags": [
+    "burst",
+    "food",
+    "material"
+  ],
+  "loadout": {
+    "common_tags": [
+      "food"
+    ],
+    "school_share": 0.0,
+    "min_school": 0,
+    "min_weapons": 0
+  },
+  "loot_chance": {
+    "rope_coil": 0.5
+  },
+  "trick": "net_throw"
+}

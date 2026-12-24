@@ -20,6 +20,10 @@ signal empty_pressed
 signal node_dropped(id: int, at: Vector2)
 ## 409：右键按下（左键没按着时；连走途中右键停）
 signal right_pressed
+## MARK-01：按住画路的键时，左键在点上按下、拖到了另一个点、松开
+signal pen_pressed(id: int)
+signal pen_dragged(id: int)
+signal pen_released
 ## 玩家滚轮缩放了（游戏屏记进设置，下次进图沿用）
 signal zoom_changed(zoom: float)
 ## 作者 11-28：走一步的那一跳播完了（进点的界面等它再开，见 [method GameDirector._on_screen_changed]）
@@ -308,6 +312,7 @@ var _dragging := false
 const DRAG_SLOP := 6.0
 ## 左键按着、还没定是点还是拖
 var _left_down := false
+var _pen_down := false     # MARK-01：这次左键在画路
 var _left_from := Vector2.ZERO
 var _left_shift := false
 ## 409：左键按下时的平移（右键取消拖动时弹回这里）
@@ -678,6 +683,9 @@ func _notification(what: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if graph == null:
 		return
+	if _pen_event(event):
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if _left_down and not _dragging and drag_nodes and _drag_node < 0 and mm.position.distance_to(_left_from) > DRAG_SLOP:
@@ -758,6 +766,61 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	press(to_canvas(mb.position), mb.button_index, mb.shift_pressed)
 	accept_event()
+
+
+## MARK-01：按住画路的键，左键就是笔。空处按下照旧拖地图。用掉了返回 true
+func _pen_event(event: InputEvent) -> bool:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if not mb.pressed and _pen_down:
+			_pen_down = false
+			pen_released.emit()
+			return true
+		if mb.pressed and pen != null and InputKeys.held(InputKeys.MAP_PEN) and node_at(to_canvas(mb.position)) >= 0:
+			_pen_down = true
+			pen_pressed.emit(node_at(to_canvas(mb.position)))
+			return true
+	if _pen_down and event is InputEventMouseMotion:
+		var over := node_at(to_canvas((event as InputEventMouseMotion).position))
+		if over >= 0:
+			pen_dragged.emit(over)
+		return true
+	return false
+
+
+## 现在停在哪个点上；没有 -1
+func hovered() -> int:
+	return _hover_id
+
+
+## 手柄停到 [param id] 上，和鼠标停上去一样
+func point_at(id: int) -> void:
+	if id < 0 or id == _hover_id:
+		return
+	_hover_id = id
+	if not visible_rect().has_point(to_screen(positions()[id])):
+		focus(id)
+	node_hovered.emit(id)
+	queue_redraw()
+
+
+## [param from] 往 [param dir] 那边最近的点；那边没有就是它自己
+func next_node(from: int, dir: Vector2) -> int:
+	var pos := positions()
+	if not pos.has(from):
+		return from
+	var best := from
+	var least := INF
+	for id: int in pos:
+		var gap: Vector2 = pos[id] - pos[from]
+		var ahead := gap.dot(dir)
+		if id == from or ahead <= 0.0:
+			continue
+		var side := absf(gap.dot(dir.orthogonal()))
+		if side <= ahead and ahead + side * 2.0 < least:
+			least = ahead + side * 2.0
+			best = id
+	return best
 
 
 ## 围着屏幕上的某一点缩放：那一点底下的东西缩放前后不动。
@@ -953,6 +1016,8 @@ func _draw() -> void:
 	# 雾盖在节点上面（作者 11-30：遮住节点），玩家棋子、标签在雾上面；快被侵蚀的那一档一圈闪的红环（必须预警）也在雾上面
 	if not erosion.is_empty() and grow.is_empty():
 		_draw_erosion(pos, rect)
+	if grow.is_empty():
+		PenMarks.draw(self, pos, rect)     # MARK-01
 	_draw_player_layer(pos, grow, rect)
 	if grow.is_empty():
 		_draw_guide(pos, rect)
@@ -1173,6 +1238,9 @@ func _draw_hunter(p: Vector2, label: String) -> void:
 
 
 var library: Dictionary = {}
+## MARK-01：图上的记号（[MapPen]）和照现在算出来的钟（[method MapPen.bill]）
+var pen: MapPen = null
+var pen_bill: Dictionary = {}
 var guide_path: Array[int] = []
 ## 赌徒赶路的目的地：{"id", "label"}；空 = 没有
 var bet_goal: Dictionary = {}:

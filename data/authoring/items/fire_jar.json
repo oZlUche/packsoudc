@@ -38,7 +38,7 @@
           {
             "type": "throw_status",
             "buff": "scorch",
-            "stacks": 10
+            "stacks": 8
           }
         ]
       }

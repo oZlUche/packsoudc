@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_atk61"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_pfb4c"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_ac67x"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_7ujnl"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_2btdw"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_w3400"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_shxck"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_3noao"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_28qe4"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_gywcb"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_lsuly"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_atqyn"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_6jai5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_xuqdf"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_t8jh4"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_6axfq"]
+
+[sub_resource type="Resource" id="Resource_7hrcx"]
+script = ExtResource("4_7ujnl")
+seconds = 2.2
+
+[sub_resource type="Resource" id="Resource_b3wkf"]
+script = ExtResource("6_w3400")
+amount = 7.0
+
+[sub_resource type="Resource" id="Resource_l6arr"]
+script = ExtResource("8_3noao")
+metadata/part_ref = &"deal_damage"
+
+[sub_resource type="Resource" id="Resource_3g6ud"]
+script = ExtResource("9_28qe4")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_181c2"]
+script = ExtResource("3_ac67x")
+trigger = SubResource("Resource_3g6ud")
+cadence = SubResource("Resource_7hrcx")
+costs = Array[ExtResource("5_2btdw")]([SubResource("Resource_b3wkf")])
+effects = Array[ExtResource("7_shxck")]([SubResource("Resource_l6arr")])
+
+[sub_resource type="Resource" id="Resource_re7yi"]
+script = ExtResource("10_gywcb")
+base_stats = {
+"crit_chance": 0.15,
+"damage": 15
+}
+rules = Array[ExtResource("3_ac67x")]([SubResource("Resource_181c2")])
+
+[sub_resource type="Resource" id="Resource_c3ii1"]
+script = ExtResource("15_t8jh4")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)])
+
+[resource]
+script = ExtResource("14_xuqdf")
+id = &"snow_broom"
+display_name = "扫雪帚"
+display_names = {
+"en": "Snow Broom"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_c3ii1")
+weight = 3
+tags = Array[StringName]([&"weapon", &"melee", &"burst", &"one_hand", &"no_random_source"])
+material = "wood"
+combat = SubResource("Resource_re7yi")

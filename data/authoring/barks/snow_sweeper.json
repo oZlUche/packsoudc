@@ -1,0 +1,96 @@
+{
+  "id": "snow_sweeper",
+  "lines": [
+    {
+      "key": "open",
+      "text": "路刚扫出来，别踩。",
+      "texts": {
+        "en": "I just cleared this. Don't step on it."
+      }
+    },
+    {
+      "key": "open",
+      "text": "你身上那层亮的，也得扫。",
+      "texts": {
+        "en": "That shine on you has to go too."
+      }
+    },
+    {
+      "key": "status",
+      "text": "倒什么都一样，扫掉就是。",
+      "texts": {
+        "en": "Whatever that is, I'll sweep it up."
+      }
+    },
+    {
+      "key": "status:chill",
+      "text": "雪？我就吃这碗饭。",
+      "texts": {
+        "en": "Snow? That's my job."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "化了更难扫！",
+      "texts": {
+        "en": "Slush is worse to sweep!"
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "地面炸了？白扫了！",
+      "texts": {
+        "en": "All that sweeping, for nothing!"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "棉袄开了，进风。",
+      "texts": {
+        "en": "My coat's split. That's a draft."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "帚毛快掉光了。",
+      "texts": {
+        "en": "The bristles are going."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "扫不动了……雪还下……",
+      "texts": {
+        "en": "Can't keep up... still snowing..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "再来一下，你就干净了。",
+      "texts": {
+        "en": "One more pass and you're gone."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "让开，挡着道了。",
+      "texts": {
+        "en": "Move. You're in the way."
+      }
+    },
+    {
+      "key": "win",
+      "text": "好了，路通了。",
+      "texts": {
+        "en": "There. The road's open."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "谁来……接着扫……",
+      "texts": {
+        "en": "Someone... finish the path..."
+      }
+    }
+  ]
+}
