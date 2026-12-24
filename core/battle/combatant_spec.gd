@@ -100,6 +100,8 @@ var toss: Dictionary = {}
 var launcher: Dictionary = {}
 ## COLLECTOR-02：这一场亮着的展柜组合 → 数值（[code]core/run/roles/collector_catalog.gd[/code] 开战前锁定）
 var exhibit: Dictionary = {}
+## GARDENER-03：园丁这一场的嫁接、荆棘、疏枝（[code]core/battle/garden_battle.gd[/code]）
+var garden: Dictionary = {}
 var brutus_recover := false
 var brutus_harden := false
 var brutus_burn := false
@@ -112,6 +114,8 @@ var streak_pct := {}  # 武器 uid → 赌徒连胜给的直接伤害百分点
 var brutus_swing := {}  # 武器 uid → 实付耐力返还百分比
 var unload_fp := 0
 var ration_pct := 0
+## GARDENER-02：第一件要耗耐力的武器头一次出手少付百分之几（葱香豆饭、【配菜】），用过就没了
+var first_cost_pct := 0
 var glimmer_pct := 0
 var hold_rank := 0
 var steady_uids := {}
@@ -137,6 +141,8 @@ var pet_early: Dictionary = {}
 var tamer_lead: Dictionary = {}
 ## UNIQUE-01：打破规则的装备这一场管着谁（[RuleBreakers] 的键）；没带为空
 var breakers: Dictionary = {}
+## BAG-PACK-03 穿梭匣（[ShuttleCase]）：右边的武器 uid → 左件 uid
+var shuttle: Dictionary = {}
 
 ## 套装带来的规则。不属于任何物品，来源 uid 为 0，取属性时退回单位级。
 var set_rules: Array[AbilityRule] = []

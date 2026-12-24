@@ -1,0 +1,87 @@
+{
+  "id": "hunters_missing_toe",
+  "display_name": "缺了一趾的印",
+  "display_names": {
+    "en": "The Missing Toe"
+  },
+  "faction": "hunters",
+  "order": 1,
+  "reputation": 10,
+  "min_rep": 0,
+  "stages": [
+    {
+      "goal": "visit_tracks",
+      "count": 2,
+      "params": {
+        "found": [
+          {
+            "text": "三只爪都踩得实，右后那只浅了一半。",
+            "texts": {
+              "en": "Three paws press deep. The right hind barely marks."
+            }
+          },
+          {
+            "text": "右后爪的印里少一趾，伤口早就长好了。",
+            "texts": {
+              "en": "The right hind print lacks a toe. The wound healed long ago."
+            }
+          }
+        ]
+      },
+      "text": "查看地图上标出的两处足迹，回营认出是哪头野兽",
+      "texts": {
+        "en": "Check two marked sets of tracks, then name the beast at camp"
+      }
+    }
+  ],
+  "quote": "先别拔刀。这串脚印有一只后爪没踩实。",
+  "quotes": {
+    "en": "Keep the blade in. One hind paw isn't landing right."
+  },
+  "client": "猎盟领队",
+  "clients": {
+    "en": "League huntmaster"
+  },
+  "report": {
+    "ask": "这串脚印是谁留下的？",
+    "asks": {
+      "en": "Who left these tracks?"
+    },
+    "options": [
+      {
+        "id": "boar",
+        "text": "左前蹄裂开的野猪",
+        "texts": {
+          "en": "A boar with a split left fore hoof"
+        },
+        "say": "野猪踩出来的是蹄印，对不上。",
+        "says": {
+          "en": "Boars leave hoof marks. That's not it."
+        }
+      },
+      {
+        "id": "wolf",
+        "text": "右后爪缺趾的老狼",
+        "texts": {
+          "en": "An old wolf missing a right hind toe"
+        },
+        "say": "就是它。伤是旧的，它走这条路很久了。",
+        "says": {
+          "en": "That's the one. An old wound, and an old road."
+        },
+        "right": true
+      },
+      {
+        "id": "lynx",
+        "text": "左前爪带伤的猞猁",
+        "texts": {
+          "en": "A lynx with a hurt left forepaw"
+        },
+        "say": "伤在前爪，可浅的是后爪。再看看。",
+        "says": {
+          "en": "Wrong paw. The shallow print is a hind one."
+        }
+      }
+    ]
+  }
+}

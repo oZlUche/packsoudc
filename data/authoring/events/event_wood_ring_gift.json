@@ -1,0 +1,32 @@
+{
+  "id": "event_wood_ring_gift",
+  "title": "蘑菇圈",
+  "titles": {
+    "en": "The Mushroom Ring"
+  },
+  "text": "草尖指着的地方，土是松的。",
+  "texts": {
+    "en": "Where the grass points, the soil is loose."
+  },
+  "options": [
+    {
+      "label": "挖出来（随机一件，稀有以上）",
+      "labels": {
+        "en": "Dig it up (one random item, Rare or better)"
+      },
+      "outcomes": [
+        {
+          "type": "give_random_item",
+          "rarity_floor": 2
+        },
+        {
+          "type": "say",
+          "text": "埋得不深。放东西的人想让它被找到。",
+          "texts": {
+            "en": "It was not buried deep. Whoever left it wanted it found."
+          }
+        }
+      ]
+    }
+  ]
+}

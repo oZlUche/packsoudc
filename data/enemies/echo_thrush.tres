@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_sv7xd"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_nljdm"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_vxm1v"]
+
+[sub_resource type="Resource" id="Resource_e6qv5"]
+script = ExtResource("2_nljdm")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_vxm1v")
+id = &"echo_thrush"
+display_name = "学舌鸫"
+display_names = {
+"en": "Mimic Thrush"
+}
+strength = 1
+schools = Array[StringName]([&"beast_part"])
+base_stats = {
+"max_hp": 135
+}
+signature = Array[StringName]([&"thrush_beak"])
+item_tags = Array[StringName]([&"beast_part"])
+loadout = SubResource("Resource_e6qv5")
+board = Vector2i(4, 3)
+species = &"beast"
+bagless = true
+signature_only = true
+trick = &"echo_guard"

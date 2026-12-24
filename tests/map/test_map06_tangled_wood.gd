@@ -273,7 +273,7 @@ static func run_unlock(t: TestCase) -> void:
 
 
 static func run_in_run(t: TestCase) -> void:
-	t.begin("MAP06-A 真开局：入口隔壁免费、过半关闭；另一边付费、一直开；战点是野猪和坑蝰，首领是合抱老树或驮蜂巢的熊；从入口走得动")
+	t.begin("MAP06-A 真开局：入口隔壁免费、过半关闭；另一边付费、一直开；战点都是林海敌池里的，首领是合抱老树或驮蜂巢的熊；从入口走得动")
 	var c := Base._content()
 	for sid: StringName in SIZES:
 		var f := _fresh(c)
@@ -302,8 +302,8 @@ static func run_in_run(t: TestCase) -> void:
 		fees.sort()
 		t.eq(fees, [false, true], "%s 一处免费一处付费" % sid)
 		t.check((foes.get("core", {}) as Dictionary).size() == 1 and WoodCore.boss_of(r) in WoodCore.BOSSES, "%s 首领是两名之一（MAP06-D）" % sid)
-		t.check((foes.get("battle", {}) as Dictionary).keys().all(func(e: String) -> bool: return e in ["tusk_boar", "pit_viper"]),
-			"%s 战点只有野猪和坑蝰 %s" % [sid, foes])
+		t.check((foes.get("battle", {}) as Dictionary).keys().all(func(e: String) -> bool: return e in ["tusk_boar", "pit_viper", "stump_walker", "echo_thrush", "resin_tapper"]),
+			"%s 战点没有精英点的敌人 %s" % [sid, foes])
 		var back := MapGraph.from_dict(JSON.parse_string(JSON.stringify(r.map.to_dict())))
 		t.eq(GladeMapGenerator.ring_of(back.layout_meta["glades"]), GladeMapGenerator.ring_of(r.map.layout_meta["glades"]), "%s 存档往返" % sid)
 		r.dispose()

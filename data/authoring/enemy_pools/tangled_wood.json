@@ -47,6 +47,30 @@
       "node_types": [
         "core"
       ]
+    },
+    {
+      "enemy": "stump_walker",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "echo_thrush",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "resin_tapper",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
     }
   ],
   "tiers": [

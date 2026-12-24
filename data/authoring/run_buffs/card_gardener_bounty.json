@@ -1,0 +1,10 @@
+{
+  "id": "card_gardener_bounty",
+  "display_name": "丰收",
+  "display_names": {
+    "en": "Bounty"
+  },
+  "tags": [
+    "card_gardener_bounty"
+  ]
+}

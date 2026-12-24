@@ -107,7 +107,8 @@ static func _cores(t: TestCase, c: TestSupport.Content) -> void:
 	t.begin("ACH-01 · 首领五项：各图首胜、两名首领、六张主图；输了、只打赢一名、差一张都不算；再打一次不再提示")
 	var meta := MetaState.new()
 	var bosses := {&"free_mode": &"core_guardian", &"clockwork_hourglass": &"great_clock", &"thunder_ridge": &"thunder_sovereign",
-		&"sunken_mine": &"mycelium_mother", &"frozen_ford": &"mycelium_mother", &"tangled_wood": &"elder_tree"}
+		&"sunken_mine": &"mycelium_mother", &"frozen_ford": &"mycelium_mother",
+		&"tangled_wood": &"hive_bear"}
 	var want := {&"thunder_ridge": &"ridge_summit", &"sunken_mine": &"mine_bottom", &"frozen_ford": &"ford_crossed"}
 	var f := _flow(c, meta)
 	_begin(f, &"thunder_ridge")

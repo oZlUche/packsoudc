@@ -1,0 +1,21 @@
+{
+  "id": "escort_pouch",
+  "display_name": "护送夹袋",
+  "display_names": {
+    "en": "Escort Pouch"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 2,
+  "material": "cloth",
+  "is_bag": true,
+  "haul": {
+    "kind": "escort"
+  }
+}

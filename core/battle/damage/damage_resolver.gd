@@ -180,6 +180,10 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		amount = victim.mirror.resolve(ctx,packet,amount,pure)
 	if packet.inverted:
 		amount = -amount
+	# MAP06-C：敌人自带的本事挨打时改这一下（学舌鸫、割胶人），排在格挡前
+	if amount > 0 and packet.is_attack() and victim.trick != null and packet.source_side >= 0 and packet.source_side != victim.side:
+		var after := victim.trick.struck(ctx, packet, amount)
+		amount = amount if pure else after
 	# 格挡只动伤害，不动治疗。106 第八节（作者定）：**只减直接伤害**（武器造成的），
 	# buff 造成的灼烧 / 中毒 / 流血不吃格挡 —— 按来源判，不再按伤害类型的护甲列。
 	# 格挡为负（破绽）时倒贴：10 点打成 13（作者定），所以负值不走 min。
@@ -340,6 +344,9 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	preload("res://core/battle/exhibit_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # COLLECTOR-02 碎晶炮、封瓮、猎宴、留声机、磨牙罐
 	if victim.hive != null:
 		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
+
+	if not victim.garden.is_empty() or packet.source_side >= 0 and not _side_of(ctx, packet.source_side).garden.is_empty():
+		preload("res://core/battle/garden_battle.gd").after_land(ctx, victim, packet, hp_before_land)     # GARDENER-03 嫁接、荆棘
 
 	# --- 6. 受伤后 ---
 	if ctx.trace != null:

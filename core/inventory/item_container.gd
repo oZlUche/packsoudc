@@ -38,6 +38,7 @@ func end_batch() -> void:
 	_batch_depth = maxi(0, _batch_depth - 1)
 	if _batch_depth == 0 and _dirty:
 		_dirty = false
+		BagTune.sync(self)     # TECH-TUNE-01：衬板跟着摆法走
 		changed.emit()
 
 
@@ -50,6 +51,7 @@ func _notify_changed() -> void:
 	if _batch_depth > 0:
 		_dirty = true
 	else:
+		BagTune.sync(self)
 		changed.emit()
 #endregion
 

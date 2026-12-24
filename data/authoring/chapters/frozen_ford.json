@@ -142,7 +142,9 @@
     "event": {
       "event_ford_ferry": 1,
       "event_ford_hearth": 1,
-      "event_ford_line": 1
+      "event_ford_line": 1,
+      "event_ford_sled": 1,
+      "event_ford_mark": 1
     }
   },
   "economy_rules": "standard",

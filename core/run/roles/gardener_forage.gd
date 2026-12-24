@@ -151,28 +151,34 @@ static func apply(session: SearchSession, run: RunState, result: Dictionary) -> 
 	var r := settle(ledger, session.node.id, placed, ctx)
 	if r["status"] != GRANTED:
 		return r
-	var add: Array[StringName] = [r["grant"]]
+	if not put(session, r["grant"], result):
+		ledger.erase(str(session.node.id))
+		return {"status": "no_room", "grant": &"", "pool": r["pool"]}
+	return r
+
+
+## 把 [param id] 补进这一批收获（同一个 haul_box，并入 found / last_new）；满盒时加高，保留已摆好的实物和 uid。返回放进去没有
+static func put(session: SearchSession, id: StringName, result: Dictionary) -> bool:
+	var add: Array[StringName] = [id]
 	var before := {}
 	for inst in session.haul_box.items():
 		before[(inst as ItemInstance).uid] = true
 	var packed := LootPacker.add(session.haul_box, add, session.items, session._haul_size().y)
-	# 满盒时加高现有收获盒，保留已摆好的实物和 UID。
 	if not (packed["left"] as Array).is_empty():
 		var room: GridInventory = packed["board"]
-		var crop_size := session.items.get_def(add[0]).shape.size_rotated(0)
+		var crop_size := session.items.get_def(id).shape.size_rotated(0)
 		packed = LootPacker.add(room, add, session.items, room.size.y + maxi(crop_size.x, crop_size.y))
 		if not (packed["left"] as Array).is_empty():
-			ledger.erase(str(session.node.id))
-			return {"status": "no_room", "grant": &"", "pool": r["pool"]}
+			return false
 	if packed["board"] != session.haul_box:
 		session.haul_box = packed["board"]
 		session.haul_changed.emit(session.haul_box)
 	for inst in session.haul_box.items():
 		if not before.has((inst as ItemInstance).uid):
 			session.last_new.append(inst)
-	session.found.append(r["grant"])
-	(result["found"] as Array).append(r["grant"])
-	return r
+	session.found.append(id)
+	(result["found"] as Array).append(id)
+	return true
 
 
 static func _group(id: StringName) -> StringName:

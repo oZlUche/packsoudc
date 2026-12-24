@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_7bba8"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_n3alk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_w6nbe"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_78s1w"]
+
+[resource]
+script = ExtResource("4_78s1w")
+id = &"card_gardener_pluck"
+display_name = "顺手采摘"
+display_names = {
+"en": "Passing Pick"
+}
+tags = Array[StringName]([&"card_gardener_pluck"])

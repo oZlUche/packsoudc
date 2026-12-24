@@ -1,0 +1,48 @@
+{
+  "id": "return_dart",
+  "display_name": "回旋骨镖",
+  "display_names": {
+    "en": "Returning Bone Dart"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "10"
+  ],
+  "rarity": 2,
+  "tags": [
+    "weapon",
+    "ranged",
+    "burst"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "damage": 24
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.7
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 6.0
+          }
+        ],
+        "effects": [
+          "@deal_damage",
+          {
+            "type": "return_hit"
+          }
+        ]
+      }
+    ]
+  }
+}
