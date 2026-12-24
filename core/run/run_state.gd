@@ -66,6 +66,8 @@ var bunkhouse_learned := false
 ## 正在装的那一车（[method GameFlow.open_cart] 开着时才有）
 var cart: MineCart = null
 var cloud_learned := false
+## MARK-01：玩家在这张图上插的旗、画的路
+var pen := MapPen.new()
 ## EXTRACT-01：顺路的货车（[RoadWagon]）、点着的信号烟（[SignalSmoke]）；没有为空
 var wagon := {}
 var smoke := {}
@@ -2678,6 +2680,7 @@ func _wire_events() -> void:
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool):
 		Night.stepped(self)
+		pen.walked(i.to_id)     # MARK-01
 		_reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, true))     # 478
 	travel.arrival_cancelled.connect(func(i: MoveIntent, _first: bool): RoleRun.of(self).moved(self, i, false))
@@ -3061,6 +3064,8 @@ func to_dict() -> Dictionary:
 	}
 	if weather != &"":
 		out["weather"] = {"kind": String(weather), "seen": fog_seen.keys()}     # WEATHER-01：晴天不写键
+	if not pen.is_empty():
+		out["pen"] = pen.to_dict()     # MARK-01：没做过记号不写键
 	if Night.chosen(self):
 		out["night"] = Night.save(self)     # NIGHT-01：白天不写键
 	if not gallery.is_empty():
@@ -3428,6 +3433,7 @@ static func from_dict(
 			s.rep_moves[String(key)] = int(d.rep_moves[key])
 	s._resolve_rules()
 	s.map = MapGraph.from_dict(d.get("map", {}))
+	s.pen = MapPen.from_save(d.get("pen"), s.map)     # MARK-01
 	_drop_safe_nodes(s.map)     # 456：保险箱点删了，老档里的改成岔路
 	if int(d.get("battle_scale", 0)) < BATTLE_SCALE:
 		_rescale_battle_numbers(s.map)
