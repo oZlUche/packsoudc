@@ -3176,7 +3176,8 @@ func _refresh_kit_marks() -> void:
 	var more: Array = [CommissionModule.of(_run).marks() if CommissionModule.of(_run) != null else {},
 		SpecialtyRoute.marks(SpecialtyModule.of(_run)),     # GUILD-01：足迹、歇脚处、母兽；追迹者的踪迹
 		WaymarkModule.of(_run).tags() if WaymarkModule.of(_run) != null else {},     # TECH-LAB-01
-		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {}]     # ENVOY-01：问到的那家店卖哪一类
+		RouteQuoteModule.of(_run).marks() if RouteQuoteModule.of(_run) != null else {},     # ENVOY-01：问到的那家店卖哪一类
+		EventChain.marks(_run)]     # CHAIN-01：连环事件的后一段
 	for add: Dictionary in more:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])

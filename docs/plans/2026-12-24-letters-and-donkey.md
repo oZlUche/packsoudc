@@ -6,6 +6,8 @@
 > |---|---|---|---|---|
 > | [LETTER-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#letter-01) | 六封信 | fix-06 | `collab/letter-01-r1` | 已入 main #3236 |
 > | [CHAIN-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#chain-01) | 三段连着的事件 | fix-06 | `collab/chain-01-r1` | 已指定，待开工 |
+> | [LETTER-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#letter-01) | 六封信 | fix-06 | `collab/letter-01-r1` | 已指定，待开工 |
+> | [CHAIN-01](../collaboration/推进/发布/2026-12-24-内容第二十三批.md#chain-01) | 三段连着的事件 | fix-06 | `collab/chain-01-r1` | 已交 #3243（fix-06，2026-12-24） |
 >
 > 全稿都已接手。
 

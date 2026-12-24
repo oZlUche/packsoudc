@@ -558,6 +558,7 @@ const TEXT := {
 	"shelf.same": {"zh": "公灶里已经有一样的饭", "en": "The stove already holds this meal"},
 	"shelf.ate": {"zh": "吃了公灶留的饭", "en": "Ate the meal from the shared stove"},
 	"cond.shelf": {"zh": "没有留着的饭", "en": "No stored meal"},
+	"event.chain_no_way": {"zh": "附近没有走得到的地方", "en": "Nowhere nearby to go"},     # CHAIN-01
 	"event.shelf": {"zh": "吃公灶留的饭", "en": "Eat the stored meal"},
 	"legend.near": {"zh": "旁边：%s", "en": "Nearby: %s"},
 	"legend.count": {"zh": "%s×%d", "en": "%s ×%d"},
