@@ -85,6 +85,7 @@ func _open_options() -> void:
 		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
+		_foe_chest(b, opt)
 		_option_btns.append(b)
 		if not is_briefing():     # SEEN-01
 			b.stepped = SeenEvents.last(flow.meta, _def.id) == i
@@ -393,7 +394,8 @@ func _fit_option(b: Button) -> void:
 	var box := b.get_theme_stylebox("normal")
 	var room := _page_w - (box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT) if box != null else 0.0)
 	if b.icon != null:
-		room -= float(b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
+		var most := b.get_theme_constant("icon_max_width")
+		room -= float(mini(b.icon.get_width(), most) if most > 0 else b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
 	if (b as InkOption).stepped:
 		room -= InkOption.STEP_W
 	TextFit.shrink_button_to(b, room)
@@ -511,6 +513,23 @@ func toggle_bag() -> void:
 	if shared != null:
 		move_child(shared, -1)
 	_open_local_note()
+
+
+const FOE_CHEST_W := 44
+const ChestLook := preload("res://ui/game/chest_screen.gd")
+
+
+## HUNTER-BAG-01：迎战那一项右头画出打赢他能得的那只箱子
+func _foe_chest(b: Button, opt: EventOption) -> void:
+	if flow.run == null or is_briefing() or flow.run.hunters == null or not opt.outcomes.any(func(o: EventOutcome) -> bool: return o is HunterFight):
+		return
+	var rarity := flow.run.hunters.chest_of(flow.run.hunters.by_uid(int(flow.run.events.pending.get("hunter", -1))))
+	if rarity < 0:
+		return
+	b.icon = EventImage.load_texture(ChestLook.load_skin(flow.run.events.chest_skin).closed_for(rarity))
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", FOE_CHEST_W)
 
 
 ## HUNTER-02：追上来的是本地猎手时那一段敌情（不是 / 不是猎手这一屏 = 空）
