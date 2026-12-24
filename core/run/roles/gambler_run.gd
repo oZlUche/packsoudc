@@ -37,7 +37,7 @@ func compile(run: RunState, spec: CombatantSpec) -> void:
 	More.compile(run, spec)
 
 
-func fight_started(run: RunState, _me: CombatantSpec) -> void:
+func fight_started(run: RunState, _me: CombatantSpec, _type: StringName) -> void:
 	More.on_fight(run)
 
 

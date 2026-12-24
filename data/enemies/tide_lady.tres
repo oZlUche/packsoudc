@@ -28,5 +28,8 @@ item_tags = Array[StringName]([&"magic"])
 loadout = SubResource("Resource_5rqnd")
 board = Vector2i(5, 4)
 bagless = true
+loot_chance = {
+"figurehead": 1
+}
 signature_only = true
 trick = &"tide_rise"

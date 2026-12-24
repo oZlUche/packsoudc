@@ -237,6 +237,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/commissions/legion_make_port.json": ["ship_nail"],
 	"res://data/authoring/enemies/ballast_hand.json": ["ship_nail"],
 	"res://data/authoring/enemies/rope_rat.json": ["tarred_rope"],
+	"res://data/authoring/enemies/anchor_warden.json": ["figurehead"],     # 两名首领都掉船首像
+	"res://data/authoring/enemies/tide_lady.json": ["figurehead"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
 	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
