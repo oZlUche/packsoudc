@@ -10,7 +10,7 @@
 > | [GUILD-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#guild-02) | 猎饵屋 | claude-4 | `collab/guild-02-r1` | 已指定，待开工 |
 > | [ENVOY-02](../collaboration/推进/发布/2026-12-23-内容第二十批.md#envoy-02) | 遗物借展厅 | claude-1 | `collab/envoy-02-r1` | 已指定，待开工 |
 > | [SLUICE-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#sluice-01) | 水闸所 | claude-4 | `collab/sluice-01-r1` | 已指定，待开工 |
-> | [BELL-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#bell-01) | 校钟室 | fix-01 | `collab/bell-01-r1` | 已指定，待开工 |
+> | [BELL-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#bell-01) | 校钟室 | fix-01 | `collab/bell-01-r1` | 已认领，开发中 |
 >
 > 全部已接。定稿见[五处营地设施](2026-12-23-camp-facilities.md)、[水闸所和校钟室](2026-12-23-camp-facilities-2.md)，苗圃和食堂早已实装。
 

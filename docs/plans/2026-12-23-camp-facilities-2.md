@@ -5,7 +5,7 @@
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
 > | [SLUICE-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#sluice-01) | 水闸所 | claude-4 | `collab/sluice-01-r1` | 已指定，待开工 |
-> | [BELL-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#bell-01) | 校钟室 | fix-01 | `collab/bell-01-r1` | 已指定，待开工 |
+> | [BELL-01](../collaboration/推进/发布/2026-12-23-内容第二十一批.md#bell-01) | 校钟室 | fix-01 | `collab/bell-01-r1` | 已认领，开发中 |
 >
 > 全稿都已接手。
 
