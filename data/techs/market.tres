@@ -1,23 +1,24 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_facility.gd" id="1_y4mcm"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_f76vl"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_l1jbx"]
-
-[sub_resource type="Resource" id="Resource_eelas"]
-script = ExtResource("1_y4mcm")
-facility = &"market"
-
-[sub_resource type="Resource" id="Resource_f80tu"]
-script = ExtResource("3_l1jbx")
-insight = 2
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_f76vl"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_facility.gd" id="2_l1jbx"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_eelas"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_f80tu"]
 
 [sub_resource type="Resource" id="Resource_3mobv"]
-script = ExtResource("3_l1jbx")
+script = ExtResource("2_l1jbx")
+facility = &"market"
+
+[sub_resource type="Resource" id="Resource_3q5oc"]
+script = ExtResource("4_f80tu")
+insight = 2
+
+[sub_resource type="Resource" id="Resource_a4i6j"]
+script = ExtResource("4_f80tu")
 insight = 3
 
 [resource]
-script = ExtResource("2_f76vl")
+script = ExtResource("3_eelas")
 id = &"market"
 display_name = "高级货物"
 display_names = {
@@ -30,5 +31,5 @@ descriptions = {
 "en": "Unlock green and blue goods at regular stalls and more slots at the Bazaar."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_eelas")
-tiers = Array[ExtResource("3_l1jbx")]([SubResource("Resource_f80tu"), SubResource("Resource_3mobv")])
+effect = SubResource("Resource_3mobv")
+tiers = Array[ExtResource("4_f80tu")]([SubResource("Resource_3q5oc"), SubResource("Resource_a4i6j")])
