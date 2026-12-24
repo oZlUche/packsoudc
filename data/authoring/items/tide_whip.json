@@ -32,8 +32,7 @@
       {
         "trigger": "@on_schedule",
         "cadence": {
-          "type": "cooldown",
-          "seconds": 2.0
+          "type": "cooldown"
         },
         "costs": [
           {

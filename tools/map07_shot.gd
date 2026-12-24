@@ -34,7 +34,7 @@ func _pack(rs: RunState) -> void:
 		rs.board.place(ItemInstance.create(rs.items.get_def(row[0])), Vector2i(row[1], row[2]), 0)
 
 
-func _boss(f: GameFlow, game: Node, boss: StringName) -> void:
+func _boss(f: GameFlow, boss: StringName) -> void:
 	var rs := f.run
 	var core := HulkCore.core_node(rs)
 	core.content = EnemyPlacer.build_content(rs.enemies.enemy(boss), rs.pool, rs.items, 3, RandomNumberGenerator.new(), rs.carry_rule)["content"]
@@ -96,7 +96,7 @@ func _go(part: String, scale: StringName) -> void:
 			await _shot("bag_flat")
 			game.base().bag_panel().hull_view.show_low(BoardSlide.LEFT)
 		elif StringName(part) in HulkCore.BOSSES:
-			await _boss(f, game, StringName(part))
+			await _boss(f, StringName(part))
 		elif part == "prebattle":
 			for id: int in rs.map.node_ids():
 				var n := rs.map.get_node(id)
