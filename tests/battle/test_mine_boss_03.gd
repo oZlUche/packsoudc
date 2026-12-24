@@ -38,7 +38,7 @@ static func _moves(r: BattleResult) -> Array[BattleEvent]:
 static func run_path(t: TestCase) -> void:
 	t.begin("灯路：从左上开始之字形往下；边上不满 3×3 的照样算一块；整块没有格子的跳过；再接 4×4 那一趟")
 	var c := D._c()
-	var at := func(plan: Array[Array], side: int) -> Array: return plan.filter(func(b: Array) -> bool: return b[0] == side).map(func(b: Array) -> Array: return b.slice(1, 5))
+	var at := func(rows: Array[Array], side: int) -> Array: return rows.filter(func(b: Array) -> bool: return b[0] == side).map(func(b: Array) -> Array: return b.slice(1, 5))
 	var plan := LampSweep.plan(_grid(t, c, Vector2i(8, 7), []), CombatantSpec.new())
 	t.eq(at.call(plan, 3), [[0, 0, 3, 3], [3, 0, 3, 3], [6, 0, 2, 3], [6, 3, 2, 3], [3, 3, 3, 3], [0, 3, 3, 3], [0, 6, 3, 1], [3, 6, 3, 1], [6, 6, 2, 1]], "8×7 分九块")
 	t.eq(at.call(plan, 4), [[0, 0, 4, 4], [4, 0, 4, 4], [4, 4, 4, 3], [0, 4, 4, 3]], "变大以后四块")
