@@ -2169,6 +2169,9 @@ func _commission_maps(d: CommissionDef) -> Array[ChapterDef]:
 		var c := chapter_of(id)
 		if c != null:
 			out.append(c)
+	var s := Commissions.current_stage(meta.commissions, d.id) if d != null else -1
+	if s >= 0 and bool(d.stages[s].params.get("side", false)):     # NOTE-04：去小型区域，哪一处都行
+		out.append_array(chapters.filter(SideAreas.is_side))
 	return out
 
 
@@ -2630,6 +2633,11 @@ func harvest_replant(plot: int, expected: Dictionary, compost: Dictionary = {}) 
 
 ## 342 B3：苗圃里种了 / 收了一畦 —— 正停在这一步的剧情记一次（流水号去重）
 func _credit_nursery(goal: StringName, crop: StringName, draft: MetaState = null) -> void:
+	_credit_camp(goal, "nursery:%d" % (draft if draft != null else meta).nursery.seq, crop, draft)
+
+
+## 营地里做的一步：带着的 [param goal] 各记一次（`params.crop` 写了哪种就只认 [param crop] 是那种）
+func _credit_camp(goal: StringName, key: String, crop: StringName = &"", draft: MetaState = null) -> void:
 	if not camp_on(Mod05CampKeys.COMMISSIONS):
 		return     # MOD-07：委托关了不写播种 / 收获的旁路进度
 	var target := draft if draft != null else meta
@@ -2641,7 +2649,7 @@ func _credit_nursery(goal: StringName, crop: StringName, draft: MetaState = null
 		var want := String(d.stages[s].params.get("crop", ""))
 		if want != "" and want != String(crop):
 			continue
-		Commissions.credit(target, d, s, "nursery:%d" % target.nursery.seq, items)
+		Commissions.credit(target, d, s, key, items)
 	if draft == null:
 		sync_commissions()
 
@@ -2837,6 +2845,9 @@ func brew(act: StringName, arg: Variant = null) -> Dictionary:
 		b.restore(meta, before)
 		why = BrewBarrel.WHY_SAVE
 		got = {}
+	if BrewBarrel.is_good(got):
+		_credit_camp(&"brew_open", "brew:%d" % BrewBarrel.now(meta))     # NOTE-04
+		save_meta()
 	meta.changed.emit()
 	return {"why": why, "got": got}
 

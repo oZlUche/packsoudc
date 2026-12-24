@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [CODEX-01](../collaboration/推进/发布/2026-12-24-内容第三十批.md#codex-01) | 图鉴补页 | fix-06 | `collab/codex-01-r1` | 已指定，待开工 |
 > | [HINT-01](../collaboration/推进/发布/2026-12-24-内容第三十批.md#hint-01) | 第一次遇到时的一句话 | fix-06 | `collab/hint-01-r1` | 已指定，待开工 |
-> | [NOTE-04](../collaboration/推进/发布/2026-12-24-内容第三十批.md#note-04) | 六张新委托 | fix-06 | `collab/note-04-r1` | 已接手，开工中（2026-12-24） |
+> | [NOTE-04](../collaboration/推进/发布/2026-12-24-内容第三十批.md#note-04) | 六张新委托 | fix-06 | `collab/note-04-r1` | 五张已交（2026-12-24），「抬回来再说」等 TROPHY-01 |
 >
 > 全稿都已接手。
 
@@ -37,7 +37,7 @@
 | 编号 · 名称 | 阵营 | 步骤 |
 |---|---|---|
 | `cartographers_small_places` 图上没有的地方 | 地图协会 | 去过两处不同的小型区域 |
-| `greylamp_slow_barrel` 急不得 | 灰灯互助会 | 酿成一桶酒，再带着它成功撤离一次 |
+| `greylamp_slow_barrel` 急不得 | 灰灯互助会 | 酿成一桶酒。每份委托只有一步，后半步拆成接着的 `greylamp_brew_road` 路上喝的：带着它成功撤离一次，60 金在这张 |
 | `legion_heavy_thing` 抬回来再说 | 后勤部队 | 带回一件首领留下的大件 |
 | `society_two_bells` 同时响 | 魔法师协会 | 一场战斗里让两件乐器合上 3 次 |
 | `growers_night_moths` 夜里才有的 | 垦户社 | 夜里出发，带回 2 份蛾粉 |

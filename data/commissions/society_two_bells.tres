@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_lpocl"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_1y7qe"]
+
+[sub_resource type="Resource" id="Resource_e5elw"]
+script = ExtResource("2_1y7qe")
+goal = &"ring_pairs"
+params = {
+"times": 3
+}
+text = "一场战斗里让两件乐器合上三次"
+texts = {
+"en": "Have two instruments ring together three times in one battle"
+}
+
+[resource]
+script = ExtResource("1_lpocl")
+id = &"society_two_bells"
+display_name = "同时响"
+display_names = {
+"en": "Ring as One"
+}
+faction = &"society"
+order = 8
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"society_first_survey"])
+stages = Array[ExtResource("2_1y7qe")]([SubResource("Resource_e5elw")])
+funds = 60
+quote = "一件一件的我都听过了。这回要它们一起响。"
+quotes = {
+"en": "I've heard them one at a time. This time I want them together."
+}
+client = "协会研究员"
+clients = {
+"en": "Society researcher"
+}
