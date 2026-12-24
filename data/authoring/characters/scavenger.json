@@ -1,5 +1,6 @@
 {
   "id": "scavenger",
+  "order": 3,
   "display_name": "拾荒者",
   "display_names": {
     "en": "Scavenger"

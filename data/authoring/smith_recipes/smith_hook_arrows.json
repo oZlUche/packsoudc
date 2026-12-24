@@ -1,0 +1,10 @@
+{
+  "id": "smith_hook_arrows",
+  "output": "hook_arrows",
+  "inputs": {
+    "steel_ingot": 1,
+    "rope_coil": 1
+  },
+  "funds": 40,
+  "group": "bow"
+}

@@ -1,4 +1,4 @@
-## TECH-TUNE-01 改包：普通矩形包上的配重扣与转向衬板。和折角（[BagFold]）三选一，记在包的实例状态里。
+## TECH-TUNE-01 改包：普通矩形包上的配重扣与转向衬板。和折角（[BagFold]）、穿带（[BagStrap]）四选一，记在包的实例状态里。
 ##
 ## - 配重扣：[code]state["tune"] = {"kind": "ballast", "lv": 级数, "spare": 省不省着}[/code]。哪两件材料作配重不记，
 ##   每次照棋盘现看（[method ballast_of]）：各贴一条相对的边、减得最多的那一对。拿走一件就没了
@@ -15,7 +15,8 @@ const META := &"bag_lining"
 const FOLD := "fold"
 const BALLAST := "ballast"
 const LINING := "lining"
-const KINDS: Array[String] = [FOLD, BALLAST, LINING]
+const STRAP := "strap"
+const KINDS: Array[String] = [FOLD, BALLAST, LINING, STRAP]
 const MAX_LEVEL := 3
 
 const PCT := 10
@@ -58,14 +59,15 @@ static func clear(board: GridInventory, bag: ItemInstance) -> Dictionary:
 			return r
 	if bag.state.has(KEY):
 		_drop_lining(board, bag)
+		BagStrap.drop(board, bag)
 		bag.state.erase(KEY)
 		board.touch()
 	return {"ok": true, "why": "", "item": null}
 
 
-## 收进包架时带走什么：配重扣跟着包，衬板指着的那件已经不在了
+## 收进包架时带走什么：配重扣跟着包；衬板指着的那件、穿带的另一只包已经不在了
 static func on_rack(bag: ItemInstance) -> void:
-	if kind_of(bag) == LINING:
+	if [LINING, STRAP].has(kind_of(bag)):
 		bag.state.erase(KEY)
 
 
@@ -83,14 +85,16 @@ static func normalize(inst: ItemInstance) -> void:
 		return
 	if inst.state.has(KEY):
 		var m := _mark(inst)
-		var ok := [BALLAST, LINING].has(String(m.get("kind", ""))) and _whole(m.get("lv", null)) and int(m["lv"]) in range(1, MAX_LEVEL + 1) \
-			and BagFold.plain_def(inst.def) and not inst.state.has(BagFold.KEY)
-		if ok and m["kind"] == LINING:
-			ok = m.get("id", null) is String
+		var ok := [BALLAST, LINING, STRAP].has(String(m.get("kind", ""))) and _whole(m.get("lv", null)) and int(m["lv"]) in range(1, MAX_LEVEL + 1) \
+			and (BagStrap.bag_def_ok(inst.def) if m["kind"] == STRAP else BagFold.plain_def(inst.def)) and not inst.state.has(BagFold.KEY)
+		if ok and m["kind"] != BALLAST:
+			ok = m.get("id", null) is String and (m["kind"] == LINING or m.get("main", null) is bool)
 		if ok:
 			m["lv"] = int(m["lv"])
 		else:
 			inst.state.erase(KEY)
+	if inst.state.has(BagStrap.KEY) and not inst.state[BagStrap.KEY] is String:
+		inst.state.erase(BagStrap.KEY)
 	if inst.state.has(LINING_KEY):
 		var l: Variant = inst.state[LINING_KEY]
 		if l is Dictionary and l.get("id", null) is String and _whole(l.get("turn", null)) and int(l["turn"]) in [1, 2, 3] and turned(inst.def, int(l["turn"])) != null:
@@ -106,7 +110,7 @@ static func _whole(v: Variant) -> bool:
 
 #region 配重扣
 static func set_ballast(board: GridInventory, bag: ItemInstance, level: int, spare: bool) -> Dictionary:
-	if kind_of(bag) == FOLD or kind_of(bag) == LINING:
+	if not ["", BALLAST].has(kind_of(bag)):
 		var r0 := clear(board, bag)
 		if not r0["ok"]:
 			return r0

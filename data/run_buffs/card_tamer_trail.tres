@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_feni0"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_i5m6j"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_4tjik"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="4_y86nn"]
+
+[resource]
+script = ExtResource("4_y86nn")
+id = &"card_tamer_trail"
+display_name = "认路"
+display_names = {
+"en": "Know the Way"
+}
+tags = Array[StringName]([&"card_tamer_trail"])

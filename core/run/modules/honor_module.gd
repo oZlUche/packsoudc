@@ -34,7 +34,7 @@ func _on_battle_finished(_node: MapNode, _result: BattleResult, won: bool) -> vo
 	var before := GrowthProfile.stage_of(MarcusAward.phalera_of(_run)) if won else 0
 	_add_points(won)
 	if won:
-		MarcusAward.settle(_run, before)     # MARCUS-03：论功行赏在军功加完之后记账（搜刮与选牌之前）
+		RoleRun.of(_run).honor_added(_run, before)     # 478
 
 
 func _add_points(won: bool) -> void:

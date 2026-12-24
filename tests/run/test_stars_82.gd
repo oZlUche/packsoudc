@@ -10,15 +10,15 @@ static func run_card(t: TestCase) -> void:
 	var run: RunState = _run_state(&"core", 3, false, false)
 	var spec: CombatantSpec = _spec([A._def(&"w", [A._rule(OnSchedule.new(), 1.0, [A._hit(10.0)])])])
 	G.compile(run, spec)
-	t.eq(float(spec.baseline.total_of(G.KEY_CORE_DAMAGE_PCT)), 15.0, "核心三颗星伤害+15%")
-	t.eq(float(spec.baseline.total_of(G.KEY_CORE_HASTE_PCT)), 15.0, "第三星首次等待缩短15%")
+	t.eq(float(AstrologerBattle.of(spec).guide_damage), 15.0, "核心三颗星伤害+15%")
+	t.eq(float(AstrologerBattle.of(spec).guide_haste), 15.0, "第三星首次等待缩短15%")
 	run.dispose()
 
 	run = _run_state(&"core", 7, false, false)
 	spec = _spec([A._def(&"w", [A._rule(OnSchedule.new(), 1.0, [A._hit(10.0)])])])
 	G.compile(run, spec)
-	t.eq(float(spec.baseline.total_of(G.KEY_CORE_DAMAGE_PCT)), 30.0, "核心伤害上限30%")
-	t.eq(float(spec.baseline.total_of(G.KEY_CORE_HASTE_PCT)), 30.0, "首次等待缩短上限30%")
+	t.eq(float(AstrologerBattle.of(spec).guide_damage), 30.0, "核心伤害上限30%")
+	t.eq(float(AstrologerBattle.of(spec).guide_haste), 30.0, "首次等待缩短上限30%")
 	run.dispose()
 
 	run = _run_state(&"extract", 6, false, false)
@@ -33,7 +33,7 @@ static func run_card(t: TestCase) -> void:
 		spec = _spec([A._def(&"w", [A._rule(OnSchedule.new(), 1.0, [A._hit(10.0)])])])
 		G.compile(run, spec)
 		var expected_deviation: float = 0.0 if bad else 15.0
-		t.eq(float(spec.baseline.total_of(G.KEY_CORE_DAMAGE_PCT)), expected_deviation, "偏航不享受路线加成" if bad else "偏差状态通过")
+		t.eq(float(AstrologerBattle.of(spec).guide_damage), expected_deviation, "偏航不享受路线加成" if bad else "偏差状态通过")
 		run.dispose()
 
 	for bad_faith: bool in [false, true]:
@@ -43,7 +43,7 @@ static func run_card(t: TestCase) -> void:
 		spec = _spec([A._def(&"w", [A._rule(OnSchedule.new(), 1.0, [A._hit(10.0)])])])
 		G.compile(run, spec)
 		var expected_faith: float = 0.0 if bad_faith else 15.0
-		t.eq(float(spec.baseline.total_of(G.KEY_CORE_DAMAGE_PCT)), expected_faith, "角色不符无奖励" if bad_faith else "占星师可用")
+		t.eq(float(AstrologerBattle.of(spec).guide_damage), expected_faith, "角色不符无奖励" if bad_faith else "占星师可用")
 		run.dispose()
 
 	t.begin("引星奖励·首次等待与伤害")
@@ -80,8 +80,8 @@ static func run_card(t: TestCase) -> void:
 	owner = ctx.sides[0] as CombatantRuntime
 	var uid := int(row["uids"][0])
 	var before_open := ctx.initial_cooldowns(0)
-	G.opening(ctx, owner)
-	G.opening(ctx, owner)
+	owner.role.entered(ctx, owner)
+	owner.role.entered(ctx, owner)
 	var fires := A._fires(ctx)
 	t.eq(A._count(fires, uid, "extra"), 1, "核心开战额外发动一次主力武器且二次不重复")
 	t.eq(int(ctx.initial_cooldowns(0)[uid]), int(before_open[uid]), "额外发动不重置正常初动")
@@ -93,8 +93,8 @@ static func run_card(t: TestCase) -> void:
 	ctx = _ctx_for_spec(spec)
 	owner = ctx.sides[0] as CombatantRuntime
 	var armor_before := owner.resources.maximum(BattleStats.RES_ARMOR)
-	G.opening(ctx, owner)
-	G.opening(ctx, owner)
+	owner.role.entered(ctx, owner)
+	owner.role.entered(ctx, owner)
 	var armor_expected := armor_before + StatMath.mul(owner.resources.maximum(BattleStats.RES_HP), StatMath.from_float(0.10))
 	t.eq(owner.resources.maximum(BattleStats.RES_ARMOR), armor_expected, "无合格武器改为10%最大生命临时护甲且二次不重复")
 	run.dispose()
@@ -119,10 +119,10 @@ static func run_card(t: TestCase) -> void:
 	run = _run_state(&"core", 3, true, false)
 	var s1: CombatantSpec = _spec([A._def(&"w", [A._rule(OnSchedule.new(), 1.0, [A._hit(10.0)])])])
 	G.compile(run, s1)
-	var pct1: float = float(s1.baseline.total_of(G.KEY_CORE_OPENING_ARMOR_PCT))
+	var pct1: float = float(AstrologerBattle.of(s1).guide_strike)
 	var s2: CombatantSpec = _spec([A._def(&"w", [A._rule(OnSchedule.new(), 1.0, [A._hit(10.0)])])])
 	G.compile(run, s2)
-	var pct2: float = float(s2.baseline.total_of(G.KEY_CORE_OPENING_ARMOR_PCT))
+	var pct2: float = float(AstrologerBattle.of(s2).guide_strike)
 	t.eq(pct1, 10.0, "首次预览有开战额外护甲")
 	t.eq(pct2, 10.0, "二次预览不丢开战额外护甲")
 	t.check(not (run.map.layout_meta["star_guide"] as Dictionary).has("sg_core_opening_issued"), "compile不写进度")

@@ -125,7 +125,7 @@ static func frame_den(t: TestCase, root: Window) -> void:
 		flow.run.events.offer_spot(flow.run.current_node())
 		flow._flush()
 		var text := _texts(game._overlay._overlay_frame)
-		var han := RegEx.create_from_string("[\\u4e00-\\u9fff]")
+		var han := RegEx.create_from_string("[\\x{4E00}-\\x{9FFF}]")
 		t.check(han.search(text) == null, "%s 英文没有漏的：%s" % [kind, text])
 	UiText.lang = "zh"
 	LS._close(game)

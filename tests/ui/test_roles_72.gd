@@ -76,12 +76,12 @@ static func _play(t: TestCase, game: Variant, id: StringName, branch: String) ->
 	lv = LevelModule.of(r)
 	t.eq(lv.count_of(&"card_mechanist_retrofit"), 1, "续玩保留改装")
 	var spec := r.compile_player()
-	var material: Dictionary = spec.gear_cards.get("materials", {})
+	var material: Dictionary = MechanistBattle.of(spec).cards.get("materials", {})
 	t.eq(material.get(poison.uid, ""), "poison", "毒料编译")
 	t.eq(material.get(gear.uid, ""), "gear", "齿轮编译")
 	lv.paused = true
 	var disabled := r.compile_player()
-	t.check(not disabled.gear_cards.has("materials"), "暂停改装")
+	t.check(not MechanistBattle.of(disabled).cards.has("materials"), "暂停改装")
 	lv.paused = false
 	var actor := CombatantRuntime.from_spec(spec, 0)
 	var target := CombatantRuntime.from_spec(disabled, 1)
