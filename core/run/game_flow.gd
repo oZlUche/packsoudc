@@ -113,6 +113,8 @@ var next_run_seed: int = -1
 var map_reveal: Dictionary = {}
 ## FACTION-04：这一趟走第二份底图（出征页选；开局那一刻读一次就清掉）
 var second_map := false
+## SLUICE-01：这一趟开的闸（[method Sluice.gates] 里的一道）；空 = 不开。[method begin] 取走就清
+var sluice: Dictionary = {}
 ## 091：成就的定义（按 order 排）。什么时候算见 [method check_achievements]
 var achievement_defs: Array[AchievementDef] = []
 ## 110：局外科技的定义（按 order 排）。等级与上交记录在 [MetaState]，逻辑在 [TechService]
@@ -2935,6 +2937,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if character != null and not _character_available(character) and not _playtest_roster(chapter):
 		return null
 	var refused := start_refusal(chapter, layout, preset)
+	var gate := sluice if Sluice.has(meta) and Sluice.fits(chapter) and not second_map else {}
+	sluice = {}
 	var spec := specialty
 	specialty = {}
 	specialty_why = ""
@@ -3001,6 +3005,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	# 夹在 0 和仓库余额之间：界面本来就按余额封顶，这里是兜底（存档改过、并发调用都不至于扣成负数）
 	# 285：收费预设出发这一刻付钱（钱不够开不了，界面本来就灰着出发键，这里兜底）；带入现金在付完之后的余额里封顶
 	var cost := maxi(0, preset_cost)
+	if not gate.is_empty():
+		inputs[Sluice.INPUT] = gate
+		cost += Sluice.PRICE     # SLUICE-01：和收费预设一样，真出发才扣
 	if cost > 0 and (meta == null or meta.funds < cost):
 		return null
 	# 285 第二版：高级预设出发这一刻消耗一张券（没券开不了，界面本来就选不了，这里兜底）
@@ -3069,7 +3076,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if cash > 0:
 		meta.spend_funds(cash)     # 撤离时 absorb() 会把局内余额 1:1 加回来；战败不加 = 这笔钱就丢在局里了
 	if cost > 0:
-		meta.spend_funds(cost)     # 285：收费预设的钱付给军需官，不进这一局
+		meta.spend_funds(cost)     # 285：收费预设的钱付给军需官，不进这一局；开闸的钱也在里面
 	if ticket_used:
 		meta.spend_ticket(preset_ticket)     # 285：券交给军需官，不退
 	if MealModule.of(state) == null:

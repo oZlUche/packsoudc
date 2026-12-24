@@ -528,6 +528,8 @@ static func start(
 		if not s.board.try_add(copy, true) and not s.storage.admit(copy):
 			return null
 		s.record_source(copy, "warehouse", [], inst.uid)
+	if p_module_inputs.has(Sluice.INPUT) and not Sluice.apply(s.map, p_module_inputs[Sluice.INPUT]):
+		return null     # SLUICE-01：点和内容都定了才改路；预览上那两条路对不上就不出发
 	s.travel = MapTravel.new(s.map, ActionClock.new())
 	s._start_pauses()
 	s._wire_events()
