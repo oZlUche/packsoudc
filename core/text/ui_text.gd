@@ -3355,6 +3355,15 @@ const TEXT := {
 	"fx.deal": {"zh": "造成 %s%s伤害", "en": "deal %s %s damage"},     # amount, type name
 	"fx.deal_true": {"zh": "其中 %s 点真实伤害", "en": "%s of it as true damage"},
 	"fx.deal_pure": {"zh": "造成 %s 点真实伤害", "en": "deal %s true damage"},
+	# ARROW-01 四种箭
+	"fx.arrow_cheer": {"zh": "命中后，挨着弓的武器下一次直接伤害 +%d%%", "en": "on hit, weapons touching the bow deal +%d%% on their next direct hit"},
+	"fx.arrow_delay": {"zh": "命中后，对手最快就绪的武器推迟 %s 秒，同一件每 %s 秒最多一次", "en": "on hit, delay the foe's soonest-ready weapon by %ss, at most once every %ss per weapon"},
+	"fx.arrow_split": {"zh": "一箭打 %d 下，每下 %d%% 伤害", "en": "each shot hits %d times for %d%% damage"},
+	"fx.arrow_weak": {"zh": "伤害 -%d%%", "en": "damage -%d%%"},
+	"fx.arrow_keep": {"zh": "每场首次命中时，%d%% 的机会这一场不耗箭", "en": "on the first hit of a battle, %d%% chance to use up no arrow this battle"},
+	"log.arrow_cheer": {"zh": "%s：挨着弓的武器下一次直接伤害 +%d%%", "en": "%s: weapons touching the bow deal +%d%% on their next direct hit"},
+	"log.arrow_keep": {"zh": "%s收回来了，这一场不耗箭", "en": "%s recovered: no arrow used up this battle"},
+	"tip.shot_split": {"zh": "%s，打 %d 下", "en": "%s, %d times"},
 	"fx.prime_next": {"zh": "这件的下一次伤害 +%s（不叠加）", "en": "this item's next hit deals +%s damage (does not stack)"},
 	"fx.hasten_item": {"zh": "这件的下一次出手提前 %s 秒", "en": "this item's next use comes %ss sooner"},
 	"fx.fire_ammo": {"zh": "射出装填的箭，加上它的伤害、施加它的效果；两捆按顺时针轮流射；没箭时造成%s伤害", "en": "shoot the loaded Arrows, adding their damage and effect; two bundles take turns clockwise; with no Arrows, deal %s damage"},

@@ -85,6 +85,10 @@ var stopped_uids: Dictionary = {}
 var loaded_holders: Dictionary = {}
 ## 279：uid → 这件攒着的「下一下 +N」（定点，[PrimeNextHit] 写、[DealDamage] 出手时取走；不叠，取较大的）
 var item_primed: Dictionary = {}
+## ARROW-01：这一方的武器上次被钩绳箭推迟的时刻（uid → 定点）
+var hooked_at: Dictionary = {}
+## ARROW-01：这一场已经掷过「收回来」的箭（uid → true）
+var arrow_rolled: Dictionary = {}
 
 ## 标准轴（4.3，103 4e）：axis → [内容层, 系统层]，带符号；结算在 [method _rebuild] 末尾
 var axes: Dictionary = {}
