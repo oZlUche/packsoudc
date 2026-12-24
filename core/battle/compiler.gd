@@ -249,10 +249,12 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 	if not inp.wild:
 		RuleBreakers.compile_into(spec, board)     # UNIQUE-01
 		Gloves.compile_into(spec, board)     # GLOVE-01
+		ItemChange.compile_into(spec, board)     # TRANSFORM-01
 		_apply_weapon_auras(spec, board, dormant)     # ARMOR-01
 
 	# --- 7. 按件（105 3.2）---
 	_apply_scoped(spec, board, inp)
+	BoardStack.compile_into(spec, board)     # STACK-01：被压着的按露出来的面积折减，放在加成都算完之后
 
 	# --- 8. 整单位 ---
 	for mod in inp.baseline_mods:     # 基线修饰（食物护甲、`stat_mod(baseline)`）

@@ -31,7 +31,7 @@ const TREES: Array[StringName] = [TREE_STAT, TREE_MECHANISM]
 @export var descriptions: Dictionary = {}
 ## 319：属于哪棵树（[constant TREES]）
 @export var tree: StringName = TREE_STAT
-## TECH-FOLD-01：另一棵树上的科技要先到几级（科技 id 字符串 → 级数）。只当条件，不连线
+## TECH-FOLD-01：另一棵树上的科技要先到几级（科技 id 字符串 → 级数；`a|b` = 有一样就行）。只当条件，不连线
 @export var needs: Dictionary = {}
 ## TECH-FOLD-01：先做过一次的事（[constant DEEDS]；[member MetaState.deeds] 记着）。空 = 不要
 @export var deed: StringName = &""

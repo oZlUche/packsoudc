@@ -290,7 +290,7 @@ static func run_effects(t: TestCase) -> void:
 		var cold := _stacks(r, BattleEvent.STATUS_STACKED, 1, &"chill")
 		t.eq(cold.map(func(e: BattleEvent) -> Array: return [H._sec(e.time), e.get_int(&"delta")]), [[5.0, row[1]], [10.0, row[1]], [15.0, row[1]], [20.0, row[1]]], "%s：每五秒一次，共四次" % row[0])
 		var numb := String(row[0]).replace("frost_cider", "cider_numb")
-		t.eq(_stacks(r, BattleEvent.STATUS_APPLIED, 1, StringName(numb)).size(), 1, "开战就冻手")
+		t.eq(_stacks(r, BattleEvent.STATUS_STACKED, 1, StringName(numb)).size(), 1, "开战就冻手")
 		var b := ReactionResolver.mark_buff(StringName(numb))
 		t.eq([b.duration_sec, b.is_debuff, b.mods[0].stat, b.mods[0].amount], [15.0, true, &"haste", -float(row[2])], "15 秒内出手慢 %d%%" % row[2])
 

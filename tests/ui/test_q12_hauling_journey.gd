@@ -132,6 +132,7 @@ static func _play(t: TestCase, game: Variant, upgrade: bool) -> Dictionary:
 	for uid in materials:
 		t.eq(saved.warehouse.has_item(uid), not upgrade, "不返还投料")
 	game.base().proceed()
+	f.meta.weather = {}     # WEATHER-01：打完一趟天气会变，下雨带得少；这里只量科技
 	f.new_run()
 	var next: Variant = game.base()
 	next.choose_character(0)

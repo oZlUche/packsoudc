@@ -1,0 +1,43 @@
+{
+  "id": "mended_shield",
+  "display_name": "锔好的盾",
+  "display_names": {
+    "en": "Mended Shield"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "tags": [
+    "shield",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "block": 9
+    },
+    "rules": [
+      {
+        "trigger": {
+          "type": "on_damage",
+          "blocked_only": true,
+          "stopped_only": true
+        },
+        "cadence": "@always",
+        "effects": [
+          {
+            "type": "change_resource",
+            "resource_key": "stamina",
+            "amount": 1.0
+          }
+        ]
+      }
+    ]
+  }
+}
