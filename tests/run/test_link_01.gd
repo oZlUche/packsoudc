@@ -149,17 +149,17 @@ static func run_carry(t: TestCase) -> void:
 	var c := _content()
 	var was := {}
 	var f := _linked(t, c, [], func(g: GameFlow) -> void:
-		var r := g.run
-		r.wallet.earn(123, &"loot")
-		r.vitality.change(-3, &"test")
-		LevelModule.of(r).gain(80.0, &"battle")
+		var r0 := g.run
+		r0.wallet.earn(123, &"loot")
+		r0.vitality.change(-3, &"test")
+		LevelModule.of(r0).gain(80.0, &"battle")
 		for i in 2:
-			r.board.try_add(ItemInstance.create(r.items.get_def(&"round_shield")), true)
-		var it: ItemInstance = r.board.items().back()
+			r0.board.try_add(ItemInstance.create(r0.items.get_def(&"round_shield")), true)
+		var it: ItemInstance = r0.board.items().back()
 		it.state["erosion"] = 2
-		r.travel.clock.spend(7)
-		was.merge({"items": _rows(r), "cash": r.wallet.balance, "hp": r.vitality.current, "lv": LevelModule.of(r).level(), "xp": LevelModule.of(r).xp,
-			"id": r.run_id, "cards": LevelModule.of(r).taken.duplicate(), "next": ItemInstance._next_uid}))
+		r0.travel.clock.spend(7)
+		was.merge({"items": _rows(r0), "cash": r0.wallet.balance, "hp": r0.vitality.current, "lv": LevelModule.of(r0).level(), "xp": LevelModule.of(r0).xp,
+			"id": r0.run_id, "cards": LevelModule.of(r0).taken.duplicate(), "next": ItemInstance._next_uid}))
 	var r := f.run
 	t.eq(r.chapter.id, NEXT, "到了下一张图")
 	t.eq(r.phase, RunState.Phase.PICK_SPAWN, "先挑从哪边进")
