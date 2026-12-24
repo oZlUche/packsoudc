@@ -16,6 +16,6 @@ display_name = "保小钱（科技）"
 display_names = {
 "en": "Small Change (Tech)"
 }
-description = "战败时保住身上一部分钱"
+description = "战败时身上前 {keep_small_head} 金保住 {keep_small_keep}%，超出的保住 {keep_small_percent}%"
 scope = 0
 effects = Array[ExtResource("1_s48j7")]([SubResource("Resource_n5e1j")])

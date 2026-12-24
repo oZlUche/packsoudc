@@ -1416,6 +1416,21 @@ func upgrade_tech(id: StringName) -> bool:
 	return ok
 
 
+## TECH-TREE-02：科技页上换一种选法（[param alt] 空 = 标准的）。一局还没了结时换不了；换了就存
+func choose_tech(id: StringName, alt: StringName) -> bool:
+	if tech_choice_locked() or camp_why("tech.upgrade") != "" or not TechService.choose(meta, tech_of(id), alt):
+		return false
+	derive_techs()
+	meta.changed.emit()
+	save_meta()
+	return true
+
+
+## 出征后锁定：这一局带走的是出发那一刻的选法
+func tech_choice_locked() -> bool:
+	return run != null and not run.is_over()
+
+
 ## 319 D：追踪一项科技（再点同一项 = 取消；空 = 取消）。没这项返回 false
 func track_tech(id: StringName) -> bool:
 	if id != &"" and tech_of(id) == null:

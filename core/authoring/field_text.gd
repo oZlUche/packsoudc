@@ -173,7 +173,7 @@ const CLASS_LABELS := {
 	"ChapterDef": "章节", "CharacterDef": "角色", "EnemyDef": "敌人", "DifficultyDef": "难度", "HunterDef": "猎手", "HunterLossOption": "战败结果档", "FaithDef": "信仰", "RecipeDef": "配方",
 	"AchievementDef": "成就", "TagDef": "标签", "DamageTypeDef": "伤害类型", "LoadoutDef": "开局装备", "NodeRules": "节点规则", "DropRule": "掉落规则", "EconomyRules": "经济规则", "MetaRules": "局外规则",
 	"SearchRules": "搜索规则", "ItemSetDef": "套装", "SetTier": "套装档位", "RunBuffDef": "局外 / 地图增益", "EnemyPool": "敌人池", "StrengthRule": "档位规则",
-	"TechDef": "局外科技", "TechTier": "科技一级", "TechEffect": "科技效果",
+	"TechDef": "局外科技", "TechTier": "科技一级", "TechAlt": "另一种选法", "TechEffect": "科技效果",
 	"BuffAxis": "带标准轴",     # 152
 	"BeltUse": "随身用法", "BeltEffect": "随身效果", "WearProfile": "耐久", "GrowthProfile": "生长", "GrowthStage": "生长的一阶", "GrowthBonus": "额外效果",     # 147 / 148 / 207
 	"ChestRules": "宝箱规则", "ChestSkinDef": "宝箱皮肤",     # 154

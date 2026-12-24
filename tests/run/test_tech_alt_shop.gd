@@ -3,6 +3,7 @@ extends RefCounted
 
 const Shop := preload("res://tests/run/test_shop_barter_290.gd")
 const Ladder := preload("res://tests/meta/test_meta_progression_319c.gd")
+const AltTree := preload("res://tests/meta/test_tech_tree_02.gd")
 
 
 ## 一家店，架上只放这几样
@@ -133,7 +134,7 @@ static func _market(kind: StringName, seed_: int = 0) -> MetaState:
 
 
 static func _on(m: MetaState) -> MetaState:
-	m.set_meta("alt_market", true)
+	m.tech_alts_on["market"] = "order"
 	return m
 
 
@@ -193,3 +194,31 @@ static func run_order_lock(t: TestCase) -> void:
 	var back := MetaState.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())), db, MetaRules.new())
 	t.eq(back.market_order, m.market_order, "存读一样")
 	t.check(not _market(&"").to_dict().has("market_order"), "没订不写键")
+
+
+static func run_choose(t: TestCase) -> void:
+	t.begin("TECH-TREE-01 · 在科技页换：默认标准；大单 1 级、订货格和保小钱 2 级起；按级给对的局外 buff；换回来和没换过一样")
+	var f := AltTree._flow({"bargain": 1, "market": 1, "pack": 1})
+	var m := f.meta
+	var plain := m.tech_buffs.duplicate()
+	t.check(plain.has(&"tech_bargain_1") and plain.has(&"tech_pack_1"), "默认都是标准的")
+	t.check(not f.choose_tech(&"market", &"order") and not f.choose_tech(&"pack", &"small"), "1 级还选不了")
+	t.check(f.choose_tech(&"bargain", &"bulk"), "讨价 1 级就能换")
+	t.check(m.tech_buffs.has(&"tech_bargain_bulk_1") and not m.tech_buffs.has(&"tech_bargain_1"), "两种不叠加")
+	for lv in [2, 3]:
+		f.dev_set_tech_level(&"pack", lv)
+		if lv == 2:
+			t.check(f.choose_tech(&"pack", &"small"), "行囊 2 级能换")
+		var mine := m.tech_buffs.filter(func(id: StringName) -> bool: return String(id).begins_with("tech_pack"))
+		t.eq(mine, [StringName("tech_pack_small_%d" % lv)], "%d 级只有保小钱那一条" % lv)
+	f.dev_set_tech_level(&"pack", 1)
+	t.check(m.tech_buffs.has(&"tech_pack_1") and not m.tech_buffs.has(&"tech_pack_small_2"), "退回 1 级：照标准的")
+	f.dev_set_tech_level(&"market", 2)
+	t.check(not Market.order_on(m), "高级货物 2 级：默认没有订货格")
+	var size: int = m.facility_levels[&"market"]
+	t.check(f.choose_tech(&"market", &"order") and Market.order_on(m), "换上")
+	t.eq(m.facility_levels[&"market"], size, "摊子等级没变")
+	for id in [&"bargain", &"market", &"pack"]:
+		f.choose_tech(id, &"")
+	t.check(not Market.order_on(m), "换回标准")
+	t.eq([m.tech_buffs.size(), plain.all(func(id: StringName) -> bool: return m.tech_buffs.has(id))], [plain.size(), true], "局外 buff 和没换过一样")

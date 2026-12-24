@@ -158,7 +158,7 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_order.fit_to_longest_item = false
 	_order.tooltip_text = UiText.t("market.order_tip")
 	UiTheme.dress_wood_option(_order, 15)
-	_order.item_selected.connect(func(i: int) -> void: order(StringName(String(_order.get_item_metadata(i)))))
+	_order.item_selected.connect(func(i: int) -> void: order_kind(StringName(String(_order.get_item_metadata(i)))))
 	_stage.add_child(_order)
 	_tip = HoverTip.new()
 	_tip.top_level = true     # 不占排版

@@ -4,7 +4,7 @@
   "display_names": {
     "en": "Small Change (Tech)"
   },
-  "description": "战败时保住身上一部分钱",
+  "description": "战败时身上前 {keep_small_head} 金保住 {keep_small_keep}%，超出的保住 {keep_small_percent}%",
   "scope": "META",
   "effects": [
     {

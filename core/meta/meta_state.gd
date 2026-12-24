@@ -98,6 +98,12 @@ var tech_deposits: Dictionary = {}
 var tech_buffs: Array[StringName] = []
 ## 118：科技给保险箱加的列 / 行（[TechSafeSize]），开局 `GameFlow.safe_size()` 加上
 var safe_bonus: Vector2i = Vector2i.ZERO
+## TECH-TREE-02：科技页上选了另一种的（科技 id → [member TechAlt.id]，都是字符串）；没写 = 标准的
+var tech_modes: Dictionary = {}
+## 同上，真的在用的那些（级数够了才算）。由 [method TechService.derive] 推算，不入档
+var tech_alts_on: Dictionary = {}
+## 同上，给一局的探索规则（[TechRunMode.mode] → 数）。推算出来的，不入档
+var tech_run_modes: Dictionary = {}
 ## TECH-FOLD-01：折角背架几级（0 = 没研究，看不到折角）。由科技等级推算，不入档
 var fold_level: int = 0
 ## TECH-FOLD-01：做过的事（[member TechDef.deed]），做过一次就一直算；没有不写键
@@ -1243,6 +1249,8 @@ func to_dict() -> Dictionary:
 		"visiting": String(visiting),     # 396 第十节：同上
 		# 120：tech_buffs、safe_bonus 和仓库页数（163）都由 tech_levels 推算，不入档（字段去掉、不升版本，098）
 	}
+	if not tech_modes.is_empty():
+		out["tech_modes"] = tech_modes.duplicate()     # TECH-TREE-02：老存档没有这一键 = 全用标准的
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
 	if library_learned:
@@ -1335,6 +1343,10 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 	# 1. 进度表
 	for key in d.get("tech_levels", {}):
 		m.tech_levels[String(key)] = int((d["tech_levels"] as Dictionary)[key])
+	var modes: Variant = d.get("tech_modes", {})     # TECH-TREE-02
+	if modes is Dictionary:
+		for key in modes:
+			m.tech_modes[String(key)] = String(modes[key])
 	for key in d.get("tech_deposits", {}):
 		var got := {}
 		var src = (d["tech_deposits"] as Dictionary)[key]
