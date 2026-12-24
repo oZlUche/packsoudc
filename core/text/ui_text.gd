@@ -1686,7 +1686,7 @@ const TEXT := {
 	"trick.roots": {"zh": "吸根：开战时，你背包里每有一格根须，它得 %d 点【护甲】。现在 %d 格，得 %d 点", "en": "Drinks roots: at battle start it gains %d Armor for every root cell in your bag. Now: %d cells, %d Armor"},     # MAP06-C
 	"trick.roots_hit": {"zh": "%d 格根须的水都被吸走了，【护甲】+%d", "en": "It drinks %d root cells dry: +%d Armor"},
 	"trick.echo": {"zh": "学舌：连着两下来自同一把武器时，后一下伤害减 %d%%。换着武器打就不减", "en": "Mimicry: when two hits in a row come from the same weapon, the second deals %d%% less. Alternate weapons to avoid it"},
-	"trick.valley": {"zh": "回声：你每件武器打中他，%d 秒后还你一下，伤害 %d%%。同一把连着打中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他，同一种武器每 %d 秒最多弹一下。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him, at most once every %d s for each kind of weapon. Below half health the wait is %d s"},     # RIDGE-BOSS-03
+	"trick.valley": {"zh": "回声：你每件武器命中他，%d 秒后还你一下，伤害 %d%%。同一把连着命中，只还后一下。回声到的前后半秒里，你有另一把同名的武器出手，这一下就弹回给他，同一种武器每 %d 秒最多弹一下。他的生命一半以后改成 %d 秒", "en": "Echo: each weapon hit on him comes back at you after %d s for %d%% damage. Hits in a row from one weapon echo only once. If another weapon of the same name strikes within half a second of the echo, it bounces back at him, at most once every %d s for each kind of weapon. Below half health the wait is %d s"},     # RIDGE-BOSS-03
 	"trick.valley_back": {"zh": "回声用%s还了一下", "en": "The echo answers with %s"},
 	"trick.valley_met": {"zh": "%s的回声被抵掉，弹了回去", "en": "The echo of %s is met and bounces back"},
 	"trick.echo_hit": {"zh": "这一下它学过了，伤害减 %d%%", "en": "It has heard that one before: %d%% less damage"},
