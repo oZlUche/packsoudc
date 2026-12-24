@@ -89,4 +89,4 @@ func rarity_weight(rarity: int, depth: float, danger: int) -> float:
 		return 0.0
 	var base := rarity_weights[clampi(rarity, 0, rarity_weights.size() - 1)]
 	var r := float(maxi(0, rarity))
-	return maxf(0.0, base * (1.0 + depth_gain * clampf(depth, 0.0, 1.0) * r) * (1.0 + danger_gain * float(maxi(0, danger)) * r))
+	return maxf(0.0, base * (1.0 + depth_gain * maxf(depth, 0.0) * r) * (1.0 + danger_gain * float(maxi(0, danger)) * r))

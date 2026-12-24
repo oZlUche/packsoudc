@@ -34,6 +34,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.CART: "res://ui/game/cart_screen.gd",     # HIDDEN-04：矿车的车斗（叠层）
 	GameFlow.Screen.WAGON: "res://ui/game/wagon_screen.gd",     # EXTRACT-01：货车的车厢（叠层）
 	GameFlow.Screen.SPOT: "res://ui/game/spot_screen.gd",     # SEARCH-01：架子、枯井、兽窝（叠层）
+	GameFlow.Screen.LINK: "res://ui/game/link_screen.gd",     # LINK-01：回营还是接着走（叠层）
 	GameFlow.Screen.MOVING: "res://ui/game/moving_screen.gd",     # AREA-02：板车（叠层）
 	GameFlow.Screen.WELL: "res://ui/game/well_screen.gd",     # AREA-03：井（叠层）
 }
@@ -81,7 +82,7 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON, GameFlow.Screen.SPOT, GameFlow.Screen.LINK,
 ]
 
 
@@ -392,6 +393,8 @@ func _on_run_changed(state: RunState) -> void:
 		var trade := TradeKitModule.of(state)     # KIT-03
 		if line == "" and trade != null:
 			line = trade.tip_line(inst)
+		if line == "":
+			line = Night.lamp_line(state, inst)     # NIGHT-01
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
 		var more := spec.tip(inst) if spec != null else ""
 		return "\n".join([line, more]).strip_edges() if more != "" else line

@@ -91,6 +91,8 @@ static func why_not(board: GridInventory, bag: ItemInstance, item: ItemInstance,
 	var other := _other(board, item, bag.uid)
 	if not bag_ok(bag) or not bag_ok(other) or item.is_loan():
 		return X_BAG
+	if BoardStack.in_bag(board, bag) or BoardStack.in_bag(board, other):
+		return BagFold.X_STACK     # STACK-01：里面有叠着的，两只包都不能改
 	var busy := {}
 	for b: ItemInstance in board.bags():
 		var on := item_of(board, b)

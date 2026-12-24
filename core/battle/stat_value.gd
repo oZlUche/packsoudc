@@ -57,6 +57,14 @@ func total() -> int:
 	return _cached
 
 
+## STACK-01：整项只留 [param n]/[param d]（基础值和加算一起）
+func cut(n: int, d: int) -> void:
+	@warning_ignore("integer_division")
+	base = base * n / d
+	@warning_ignore("integer_division")
+	flat = flat * n / d
+
+
 ## 终值取整，用于应用伤害或显示。
 func total_int() -> int:
 	return StatMath.to_int(total())

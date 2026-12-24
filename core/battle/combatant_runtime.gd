@@ -57,6 +57,10 @@ var loaded_holders: Dictionary = {}
 var item_primed: Dictionary = {}
 ## ARROW-01：这一方的武器上次被钩绳箭推迟的时刻（uid → 定点）
 var hooked_at: Dictionary = {}
+## INSTR-01：上次被手铃推迟的时刻（uid → 定点）；带着的乐器（uid → 名字）；刚响过的（[Instruments]）
+var rung_at: Dictionary = {}
+var instruments: Dictionary = {}
+var rings: Array = []
 ## ARROW-01：这一场已经掷过「收回来」的箭（uid → true）
 var arrow_rolled: Dictionary = {}
 
@@ -158,6 +162,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 			rt.item_above[it.source_uid] = it.above
 		if not it.tags.is_empty():
 			rt.item_tags[it.source_uid] = it.tags
+			if it.tags.has(Instruments.TAG):
+				rt.instruments[it.source_uid] = it.def_id
 		if not it.loaded.is_empty():
 			rt.item_loaded[it.source_uid] = it.loaded
 		if it.power_mult != StatMath.ONE:

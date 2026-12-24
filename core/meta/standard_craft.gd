@@ -325,6 +325,8 @@ static func _choices(meta: MetaState, recipe: SmithRecipeDef, key: String) -> Ar
 	out.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
 		if a.is_prepped() != b.is_prepped() and not a.is_locked_for(recipe.id) and not b.is_locked_for(recipe.id):
 			return a.is_prepped()     # TECH-LAB-01：给这张留的先用
+		if (a.def.stands_for == &"") != (b.def.stands_for == &""):
+			return a.def.stands_for == &""     # NIGHT-01：什么都能顶的最后用
 		var va := ItemValue.of_instance(a)
 		var vb := ItemValue.of_instance(b)
 		if va != vb:

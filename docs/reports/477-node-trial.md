@@ -28,6 +28,7 @@ godot --headless --path . --script res://tools/trial.gd -- --list=events
 |---|---|
 | `--kind` | event、battle、elite、search、shop、chest、rest、extract |
 | `--id` | 事件或敌人 id，不写就随机 |
+| `--shop` | 配 `--kind=shop`：weigh 论斤、slab 一板一板、guess 猜价，不写是普通商店 |
 | `--pick=0,1` | 事件依次选第几项，从 0 数；选不了就挑第一个能选的 |
 | `--runs=20` | 种子依次加一，连跑 20 次，最后给输赢合计 |
 | `--reload` | 站到点上后先读一次档再走，看存档续玩 |

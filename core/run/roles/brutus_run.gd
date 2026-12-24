@@ -131,3 +131,8 @@ func kept_on_convert(god_state: Dictionary) -> Dictionary:
 	var breath := int(god_state.get(BREATH_KEY, 0))
 	return {BREATH_KEY: breath} if breath > 0 else {}
 #endregion
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"beast_hide"
