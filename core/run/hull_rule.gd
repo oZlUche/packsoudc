@@ -11,3 +11,6 @@ extends Resource
 @export var search_shift: int = 1
 ## 歪着时，背包里的东西开战最多滑几格
 @export var slide_limit: int = 2
+## MAP07-E：低舷的点头一次搜，有 [member low_find_chance] 的机会多翻出这一件。空 = 没有
+@export var low_find: StringName = &""
+@export var low_find_chance: float = 0.0

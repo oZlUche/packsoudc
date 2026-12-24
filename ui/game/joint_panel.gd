@@ -9,6 +9,8 @@ extends PanelContainer
 signal done(said: String)
 ## 挑上了图上这个点：地图转过去让人看见
 signal looked(node: int)
+## 种苗集市换来的那件，要弹窗说
+signal traded(inst: ItemInstance)
 
 const MOST := 8     # 情报最多列几个（近的在前）
 
@@ -25,7 +27,10 @@ var target := 0
 var want: StringName = &""
 ## 情报：{点号: "1"}，地图照着写在点下面
 var numbers := {}
+var _corner := Vector2.INF
 var _bearing: Callable
+## JOINT-04：回程配货挑的几种；生态分布图挑的野兽、种苗集市要换的也记在 want（空 = 最近的两片 / 还没挑）
+var goods: Array[StringName] = []
 
 
 ## [param bearing] = `func(点号) -> String`：在脚下的哪一边
@@ -38,6 +43,9 @@ func _init(p_mod: JointModule, bearing: Callable = Callable()) -> void:
 	if mod.is_route():
 		for p in mod.places().slice(0, MOST):
 			numbers[int(p["node"])] = str(numbers.size() + 1)
+	elif mod.service == JointServices.TRAIL:
+		for id in JointTrail.ways(mod.run_state()).slice(0, MOST):
+			numbers[id] = str(numbers.size() + 1)
 	_fill()
 
 
@@ -56,6 +64,17 @@ func _fill() -> void:
 	elif mod.service == JointServices.LAMP:
 		_fill_lamp(col)
 		foot.add_child(_do("Give", UiText.t("joint.give"), offering == 0 or chosen.is_empty(), _give))
+	elif mod.service == JointServices.ECOLOGY:
+		_fill_beasts(col)
+		foot.add_child(_do("Mark", UiText.t("joint.mark"), false, _survey))
+	elif mod.service == JointServices.TRAIL:
+		_fill_trail(col)
+		foot.add_child(_do("Give", UiText.t("joint.hand_in"), offering == 0 or chosen.is_empty(), _follow))
+	elif mod.service == JointServices.SEEDS:
+		_fill_seeds(col)
+		foot.add_child(_do("Swap", UiText.t("joint.swap"), want == &"", _swap_seeds))
+	elif mod.service == JointServices.ORDER:
+		_fill_order(col, foot)
 	elif mod.service == JointServices.ASSAY:
 		_fill_assay(col)
 		foot.add_child(_do("Swap", UiText.t("joint.swap"), want == &"", _swap))
@@ -77,7 +96,22 @@ func _fill() -> void:
 			foot.add_child(_do("Keep", UiText.t("joint.keep"), not full, _cook.bind(true)))
 	foot.add_child(_do("Close", UiText.t("role.cancel"), false, func(): done.emit("")))
 	col.add_child(foot)
-	reset_size.call_deferred()
+	_refit.call_deferred()
+
+
+## 贴着屏幕右下角摆：右、下各留 [param right]、[param bottom]。内容变宽变窄都往左上长
+func pin(right: float, bottom: float) -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_corner = Vector2(right, bottom)
+	_refit()
+
+
+func _refit() -> void:
+	reset_size()
+	if _corner != Vector2.INF and get_parent_control() != null:
+		position = get_parent_control().size - _corner - size
 
 
 func _fill_places(col: Control) -> void:
@@ -234,7 +268,7 @@ func pick_offering(uid: int) -> void:
 		return     # 翻开以后从背包里拿走了
 	offering = uid
 	want = &""
-	if mod.service in [JointServices.ASSAY, JointServices.GLAND]:
+	if mod.service in [JointServices.ASSAY, JointServices.GLAND, JointServices.TRAIL]:
 		_fill()
 		return
 	var options := _options()
@@ -268,9 +302,9 @@ func toggle(what: int) -> void:
 		chosen.erase(what)
 	else:
 		chosen.append(what)
-		if mod.is_route():
+		if mod.is_route() or mod.service == JointServices.TRAIL:
 			looked.emit(what)
-		var most := mod.room() if mod.is_route() else JointAltar.lamp_room(mod.tier) if mod.service == JointServices.LAMP else JointModule.NEED
+		var most := mod.room() if mod.is_route() or mod.service == JointServices.TRAIL else JointAltar.lamp_room(mod.tier) if mod.service == JointServices.LAMP else JointModule.NEED
 		if chosen.size() > most:
 			chosen.pop_front()
 	_fill()
@@ -290,6 +324,152 @@ func _cook(keep: bool) -> void:
 	var said := mod.cook(chosen, dish, keep)
 	if said != "":
 		done.emit(said)
+
+
+#region JOINT-04 生态分布图、兽径护田、种苗集市、回程配货
+func _fill_beasts(col: Control) -> void:
+	var run := mod.run_state()
+	col.add_child(UiTheme.make_label(UiText.t("joint.pick_area" if mod.tier >= 2 else "joint.two_areas"), 14, UiPalette.DIM))
+	if mod.tier < 2:
+		return
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_child(_chip("Beast_any", UiText.t("joint.areas_near"), want == &"", func(): pick_want(&"")))
+	for who in JointTrail.kinds(run).slice(0, MOST):
+		grid.add_child(_chip("Beast_%s" % who, mod.beast_name(who), want == who, func(): pick_want(who)))
+	col.add_child(grid)
+
+
+func _survey() -> void:
+	var said := mod.survey(want)
+	if said != "":
+		looked.emit(int(mod.areas[0]["nodes"][0]))
+		done.emit(said)
+
+
+func _fill_trail(col: Control) -> void:
+	_fill_offerings(col, "joint.pick_crop", JointMarket.crops(mod.run_state()), func(_inst: ItemInstance) -> bool: return false)
+	col.add_child(UiTheme.make_label(UiText.t("joint.pick_way") % mod.room(), 14, UiPalette.DIM))
+	var row := UiTheme.hbox(6)
+	for id: int in numbers:
+		row.add_child(_chip("Way_%d" % id, "%s · %s" % [numbers[id], _bearing.call(id)], chosen.has(id), func(): toggle(id)))
+	col.add_child(row)
+
+
+func _follow() -> void:
+	var said := mod.follow(offering, chosen)
+	if said != "":
+		done.emit(said)
+
+
+## 一种一颗，写着有几件、挑了几件。三档能两种各交一件
+func _fill_seeds(col: Control) -> void:
+	var run := mod.run_state()
+	col.add_child(UiTheme.make_label(UiText.t("joint.pick_crops" if mod.tier < 3 else "joint.pick_crops_any"), 14, UiPalette.DIM))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	var kinds := {}
+	for inst in JointMarket.crops(run):
+		(kinds.get_or_add(inst.def.id, []) as Array).append(inst)
+	for id: StringName in kinds:
+		var mine: Array = kinds[id]
+		var n := mine.filter(func(i: ItemInstance) -> bool: return chosen.has(i.uid)).size()
+		var text := "%s ×%d" % [Names.of((mine[0] as ItemInstance).def), mine.size()]
+		var key := _chip("Crop_%s" % id, text + " · " + UiText.t("joint.handing") % n if n > 0 else text, n > 0, func(): toggle_crop(id))
+		key.disabled = mod.tier < 3 and mine.size() < JointMarket.GIVE
+		grid.add_child(key)
+	col.add_child(grid)
+	var given: Array[ItemInstance] = []
+	given.assign(JointMarket.crops(run).filter(func(i: ItemInstance) -> bool: return chosen.has(i.uid)))
+	var out := JointMarket.swaps(run, mod.tier, given)
+	if not out.has(want):
+		want = out[0] if out.size() == 1 else &""
+	if given.size() < JointMarket.GIVE:
+		return
+	col.add_child(UiTheme.make_label(UiText.t("joint.pick_seed" if not out.is_empty() else "joint.no_seed"), 14, UiPalette.DIM))
+	var row := UiTheme.hbox(6)
+	for id in out:
+		row.add_child(_chip("Seed_%s" % id, Names.of(mod.item(id)), want == id, func(): pick_want(id)))
+	col.add_child(row)
+
+
+## 前两档点一下就是同种两件；三档点一下加一件，这一种没得加了就全放下
+func toggle_crop(id: StringName) -> void:
+	var mine := JointMarket.crops(mod.run_state()).filter(func(i: ItemInstance) -> bool: return i.def.id == id)
+	var left := mine.filter(func(i: ItemInstance) -> bool: return not chosen.has(i.uid))
+	if mod.tier < 3:
+		var had := left.size() < mine.size()
+		chosen.clear()
+		if not had:
+			for i in mini(JointMarket.GIVE, mine.size()):
+				chosen.append((mine[i] as ItemInstance).uid)
+	elif left.is_empty() or chosen.size() >= JointMarket.GIVE:
+		var others := chosen.filter(func(uid: int) -> bool: return not mine.any(func(i: ItemInstance) -> bool: return i.uid == uid))
+		if others.size() == chosen.size():     # 挑满了别的：换掉最早那件
+			others.pop_front()
+			others.append((left[0] as ItemInstance).uid)
+		chosen.assign(others)
+	else:
+		chosen.append((left[0] as ItemInstance).uid)
+	_fill()
+
+
+func _swap_seeds() -> void:
+	var got := mod.swap_crops(chosen, want)
+	if got != null:
+		traded.emit(got)
+		done.emit("")
+
+
+## 没问：挑几种问。问过：写着各有没有；二档起能付定金锁一件
+func _fill_order(col: Control, foot: Control) -> void:
+	var run := mod.run_state()
+	var grid := GridContainer.new()
+	grid.columns = 2
+	if mod.order.is_empty():
+		col.add_child(UiTheme.make_label(UiText.t("joint.pick_goods") % mod.order_room(), 14, UiPalette.DIM))
+		for id in JointMarket.listed(run, JointMarket.next_shop(run)):
+			grid.add_child(_chip("Goods_%s" % id, mod.item_name(id), goods.has(id), func(): toggle_goods(id, mod.order_room())))
+		col.add_child(grid)
+		foot.add_child(_do("Ask", UiText.t("joint.ask"), goods.is_empty(), _ask))
+		return
+	for r: Dictionary in mod.order["asked"]:
+		var id := StringName(String(r["id"]))
+		var key := _chip("Goods_%s" % id, UiText.t("joint.in_stock" if bool(r["has"]) else "joint.not_in_stock") % mod.item_name(id), goods.has(id), func(): toggle_goods(id, 1))
+		key.disabled = not bool(r["has"]) or not mod.can_lock()
+		grid.add_child(key)
+	col.add_child(grid)
+	if not mod.can_lock():
+		return
+	var cost := 0
+	for r: Dictionary in mod.order["asked"]:
+		if goods.has(StringName(String(r["id"]))):
+			cost = JointMarket.deposit(int(r["price"]))
+			col.add_child(UiTheme.make_label(UiText.t("joint.lock_price") % [cost, int(r["price"]) - cost], 14, UiPalette.FG))
+	col.add_child(UiTheme.make_label(UiText.t("joint.lock_warn"), 14, UiPalette.DIM))
+	foot.add_child(_do("Lock", UiText.t("joint.lock"), cost == 0 or not run.wallet.can_afford(cost), _lock))
+
+
+func toggle_goods(id: StringName, most: int) -> void:
+	if goods.has(id):
+		goods.erase(id)
+	else:
+		goods.append(id)
+		if goods.size() > most:
+			goods.pop_front()
+	_fill()
+
+
+func _ask() -> void:
+	if mod.ask(goods):
+		goods.clear()
+		_fill()
+
+
+func _lock() -> void:
+	if not goods.is_empty() and mod.lock(goods[0]):
+		done.emit(mod.order_line())
+#endregion
 
 
 func _chip(p_name: String, text: String, on: bool, handler: Callable) -> Button:

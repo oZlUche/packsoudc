@@ -184,6 +184,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
+	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
+	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	return out
 
 
@@ -224,6 +226,10 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/commissions/legion_mine_settle.json": ["rootsilver_ore"],
 	"res://data/authoring/balance/p06_bags.json": ["messenger_pack", "sacrifice_box"],
 	"res://data/authoring/chapters/clockwork_hourglass.json": ["escapement", "flywheel", "ratchet_clasp", "relief_valve", "bridge_mirror", "blank_tag"],
+	# COMM-03 船骸委托点名要船钉（交货）；MAP07-B/E：缆鼠掉油缆、压舱工掉船钉（设计点名）
+	"res://data/authoring/commissions/legion_make_port.json": ["ship_nail"],
+	"res://data/authoring/enemies/ballast_hand.json": ["ship_nail"],
+	"res://data/authoring/enemies/rope_rat.json": ["tarred_rope"],
 	# UNIQUE-01：四件专属道具只在各自那张图的精英、首领身上掉（map_drops）
 	"res://data/authoring/chapters/free_mode.json": ["snapped_string"],
 	"res://data/authoring/chapters/thunder_ridge.json": ["hollow_ring", "late_clasp"],
@@ -242,6 +248,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
+	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来
+	"res://data/authoring/chapters/stranded_hulk.json": ["tarred_rope", "ship_nail"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap", "wild_honey"],
 }

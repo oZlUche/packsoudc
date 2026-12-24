@@ -325,6 +325,8 @@ var andreus_ten: Dictionary = {}
 var exhibit: Dictionary = {}
 ## PAWN-01 店里的押台；没押过 = null，没东西押着不写键
 var pawn: PawnBoard = null
+## CHAIN-01：地图上标着的后一段事件（[EventChain]）；没有是空的
+var event_chain: Dictionary = {}
 ## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
 var gardener: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
@@ -624,6 +626,7 @@ func pick_spawn(id: int) -> bool:
 			ice_road = IceRoad.offer(self, ice_road_learned)     # HIDDEN-03
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
+		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
 		guardian_original = {}
 		_new_departure = false
 	_set_phase(Phase.ON_MAP, &"spawn")
@@ -960,12 +963,12 @@ func _abandon_sessions() -> void:
 ## 作者 2026-10-16（关搜索屏时左边的道具直接掉到地上；离开点不该再弹提醒）：搜索收获箱 [param haul] 里亮过的倒到这个点的地上
 ## （包最后放，同 [method _drop_pending_loot]）；没亮过的留在箱里 —— 还开着的会话下次再搜接着揭示，会话收了就算没搜到。
 ## 没接 [member loot_seen] = 都算亮过。返回倒了几件
-func drop_seen_haul(haul: GridInventory) -> int:
+func drop_seen_haul(haul: GridInventory, all_seen := false) -> int:
 	if haul == null or storage == null:
 		return 0
 	var n := 0
 	for inst in _bags_last(haul):
-		if loot_seen.is_valid() and not bool(loot_seen.call(inst.uid)):
+		if not all_seen and loot_seen.is_valid() and not bool(loot_seen.call(inst.uid)):
 			continue
 		haul.remove(inst.uid)
 		storage.admit(inst)
@@ -1436,8 +1439,10 @@ func _compile_player(preview: bool, star_commit: bool, away := 0) -> CombatantSp
 	var home := board
 	board = battle_board()
 	_board_is_slid = true
+	_home_board = home
 	var spec := _compile_on_board(preview, star_commit, away)
 	_board_is_slid = false
+	_home_board = null
 	board = home
 	return spec
 
@@ -1453,6 +1458,7 @@ func battle_board(low: int = NOW) -> GridInventory:
 
 const NOW := 9
 var _board_is_slid := false
+var _home_board: GridInventory = null
 
 
 func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> CombatantSpec:
@@ -1514,6 +1520,8 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	var chill := ChillModule.of(self)
 	if chill != null:
 		chill.apply(input)     # MAP05-B：寒意每级开战带几层【寒冷】
+	if HullModule.of(self) != null and _home_board != null:
+		HullModule.compile_into(input, _home_board, board)     # MAP07-E：系缆棒
 	var roots := RootModule.of(self)
 	if roots != null:
 		roots.compile_into(input)     # MAP06-B：挨着武器的根须拖慢它
@@ -2017,6 +2025,16 @@ func _search_found(_found: Array[StringName], _met: Dictionary, node: MapNode) -
 	_stamp_new(session.last_new, "search", node.id if node != null else -1, session.searches_done - 1)
 
 
+## SEARCH-01：兽窝打赢了，剩下的几件和搜出来的一样记来源、生成词条，落到脚下
+func _spot_spoils(node: MapNode, ids: Array[StringName]) -> void:
+	var box := LootPacker.add(GridInventory.new(Vector2i(6, 4), 0, false), ids, items)["board"] as GridInventory
+	for inst in box.items():
+		record_source(inst, "search")
+		note_found(inst)
+	_stamp_new(box.items(), "search", node.id, PuzzleSpot.WAKE.size())
+	drop_seen_haul(box, true)
+
+
 ## P04：给这次提交的新实物各生成一次词条（只在构筑小样的新局里）。序号按摆放位置和定义排，不看编号
 func _stamp_new(fresh: Array, source: String, node_id: int, commit: int) -> void:
 	if not build_sample or items == null or not item_on(Mod08ItemKeys.AFFIX_NEW):
@@ -2452,6 +2470,8 @@ func _wire_events() -> void:
 		JimiePath.reward(content, self, rolled))     # 281：寂灭的试炼打赢了给元素之核
 	hooks.register(&"bracket", func() -> int: return hunters.bracket() if hunters != null else -1)
 	hooks.register(&"relocate", relocate)
+	hooks.register(&"chain_can", func(e: StringName, within: int) -> bool: return EventChain.can_mark(self, e, within))     # CHAIN-01
+	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2470,6 +2490,8 @@ func _wire_events() -> void:
 				push_error("投射材料清单与战前不符，未扣除物品")
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
+			if won:
+				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
 		RoleRun.of(self).fight_finished(self, r, won)     # 478
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
@@ -2487,6 +2509,9 @@ func _wire_events() -> void:
 	events.battle_pending.connect(func(n: MapNode, _t: StringName, _c: Dictionary): P07EncounterActions.on_pending(self, n))     # P07-L1-16
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07EncounterActions.on_battle(self, n))
 	stepped.connect(func(_id: int, _why: StringName): P07EncounterActions.on_moved(self))
+	leaving.connect(func(_id: int): EventChain.sync(self))     # CHAIN-01
+	stepped.connect(func(_id: int, _why: StringName): EventChain.sync(self))
+	arrived.connect(func(id: int, first: bool): EventChain.on_arrived(self, id, first))
 	stepped.connect(func(id: int, why: StringName): P07AndreusTen.on_stepped(self, id, why))     # P07-L1-18：暗记看首次走到的点
 	events.battle_finished.connect(func(n: MapNode, _r: BattleResult, _won: bool): P07AndreusTen.on_battle(self, n))
 	hooks.register(&"won_corpse", func(n: MapNode, corpse: GridInventory) -> GridInventory: return _won_corpse(n, corpse))     # P07-L1-17
@@ -2510,7 +2535,8 @@ func _wire_events() -> void:
 			loot_pending.emit(corpse)
 		else:
 			_offer_loot(corpse, not corpse.has_meta(P07TheftSettlement.STAMPED)))     # P07-L1-17：锁定的原批次早已编号、上过词条
-	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, _why: StringName): drop_seen_haul(haul))     # 作者 2026-10-16：不再弹战利品屏
+	events.spot_cleared.connect(_spot_spoils)     # SEARCH-01
+	events.search_closed.connect(func(_n: MapNode, haul: GridInventory, why: StringName): drop_seen_haul(haul, why == PuzzleSpot.REASON))     # 作者 2026-10-16：不再弹战利品屏
 	events.battle_finished.connect(func(_n: MapNode, r: BattleResult, _won: bool): StoryLedger.note_battle(self, r))     # ITEM-STORY-01
 	events.battle_finished.connect(func(_n: MapNode, _r: BattleResult, _won: bool): PrivateShop.after_battle(self))     # COLLECTOR-03 护卫只管一战
 	events.shop_opened.connect(func(shop_node: MapNode, session: ShopSession):
@@ -2558,6 +2584,8 @@ func _wire_events() -> void:
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
 		_bag_count_at_battle = Feats.bag_count(self)
+		if HullModule.of(self) != null:
+			HullModule.of(self).note_fight()     # COMM-03
 		map.layout_meta.erase("ward_due")
 		RoleRun.of(self).fight_started(self, me)
 		if character_id == GardenerCards.CHARACTER:
@@ -2927,6 +2955,8 @@ func to_dict() -> Dictionary:
 		out["exhibit"] = exhibit.duplicate(true)
 	if PawnBoard.left(self) > 0:
 		out["pawn"] = pawn.to_dict()
+	if not event_chain.is_empty():
+		out["event_chain"] = event_chain.duplicate(true)     # CHAIN-01
 	if not gardener.is_empty():
 		out["gardener"] = gardener.duplicate(true)
 	if not escape.is_empty():
@@ -3483,6 +3513,7 @@ static func from_dict(
 	s.earth_tools = P07EarthTrial.load_tools(d.get("earth_tools", {}))
 	s.earth_pref = P07EarthMemory.load_pref(d.get("earth_pref", {}), s.earth_trial) if not s.earth_trial.is_empty() else {}     # P07-1F
 	s.escape = EscapeBag.from_save(d.get("escape_bag", {}))
+	s.event_chain = EventChain.from_save(d.get("event_chain", null))     # CHAIN-01
 	s.exhibit = (d.get("exhibit", {}) as Dictionary).duplicate(true) if d.get("exhibit", {}) is Dictionary else {}
 	s.gardener = GardenerCards.read(d.get("gardener", {}))
 	s.gallery = MapGraph.normalize(d["gallery"]) if d.get("gallery", null) is Dictionary else {}     # GALLERY-01

@@ -754,6 +754,8 @@ func _card(d: CommissionDef, w: float = CARD_W) -> Control:
 		reward.add_child(UiTheme.make_label(UiText.t("commission.reward") + "：", 16, INK))
 	if d.funds > 0:
 		reward.add_child(CoinLabel.make(d.funds, 16, INK))
+	for id: Variant in d.items:     # COMM-03：给东西的也写明给什么
+		reward.add_child(UiTheme.make_label(UiText.t("gift.item") % [Names.of(flow.items.get_def(StringName(String(id)))), int(d.items[id])], 16, INK))
 	reward.add_child(UiTheme.make_label(rep_text(d), 16, INK))
 	col.add_child(reward)
 	var st := book.state_of(d.id)

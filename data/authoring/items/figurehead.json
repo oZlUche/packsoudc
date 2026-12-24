@@ -1,0 +1,24 @@
+{
+  "id": "figurehead",
+  "display_name": "船首像",
+  "display_names": {
+    "en": "Figurehead"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "value": 420,
+  "weight": 7,
+  "tags": [
+    "material",
+    "crafted",
+    "no_random_source"
+  ],
+  "material": "wood"
+}
