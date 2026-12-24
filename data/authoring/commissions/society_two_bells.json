@@ -1,0 +1,35 @@
+{
+  "id": "society_two_bells",
+  "display_name": "同时响",
+  "display_names": {
+    "en": "Ring as One"
+  },
+  "faction": "society",
+  "order": 8,
+  "reputation": 5,
+  "min_rep": 10,
+  "requires": [
+    "society_first_survey"
+  ],
+  "stages": [
+    {
+      "goal": "ring_pairs",
+      "params": {
+        "times": 3
+      },
+      "text": "一场战斗里让两件乐器合上三次",
+      "texts": {
+        "en": "Have two instruments ring together three times in one battle"
+      }
+    }
+  ],
+  "funds": 60,
+  "quote": "一件一件的我都听过了。这回要它们一起响。",
+  "quotes": {
+    "en": "I've heard them one at a time. This time I want them together."
+  },
+  "client": "协会研究员",
+  "clients": {
+    "en": "Society researcher"
+  }
+}

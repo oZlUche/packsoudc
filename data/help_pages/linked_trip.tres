@@ -19,7 +19,7 @@ texts = {
 
 Lose there and you still lose what you carry. Put what you can't risk in the {rule:trip_box} grid to send it home first."
 }
-related = Array[String](["extraction_and_defeat", "settlement_and_warehouse"])
+related = Array[String](["extraction_and_defeat", "settlement_and_warehouse", "trophies", "rule_runs"])
 where = "在主图打赢首领、收完战利品以后。"
 wheres = {
 "en": "After you beat a main map's boss and collect the loot."

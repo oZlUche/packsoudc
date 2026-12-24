@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_sdpnn"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_m5jgj"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_0xwrx"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_item.gd" id="4_8q4m2"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="5_67fat"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="6_mv62h"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="7_txdk1"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="8_83nr4"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/restore_vitality.gd" id="9_olqer"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="10_08qyt"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_7fk2y"]
+
+[sub_resource type="Resource" id="Resource_lgccw"]
+script = ExtResource("3_0xwrx")
+item = &"child_button"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_qnxlb"]
+script = ExtResource("4_8q4m2")
+item = &"kept_umbrella"
+
+[sub_resource type="Resource" id="Resource_dd11y"]
+script = ExtResource("5_67fat")
+flag = &"umbrella_returned"
+
+[sub_resource type="Resource" id="Resource_21aqa"]
+script = ExtResource("6_mv62h")
+event = &"event_umbrella_gift_button"
+
+[sub_resource type="Resource" id="Resource_wwej1"]
+script = ExtResource("1_sdpnn")
+label = "「伞我给别人了。」（三件史诗里挑一件）"
+labels = {
+"en": "\"I gave it to someone else.\" (Choose one of three Epics)"
+}
+outcomes = Array[ExtResource("2_m5jgj")]([SubResource("Resource_lgccw"), SubResource("Resource_qnxlb"), SubResource("Resource_dd11y"), SubResource("Resource_21aqa")])
+
+[sub_resource type="Resource" id="Resource_4781e"]
+script = ExtResource("3_0xwrx")
+item = &"child_button"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_6aa60"]
+script = ExtResource("4_8q4m2")
+item = &"kept_umbrella"
+
+[sub_resource type="Resource" id="Resource_6vsbm"]
+script = ExtResource("5_67fat")
+flag = &"umbrella_returned"
+
+[sub_resource type="Resource" id="Resource_chwys"]
+script = ExtResource("8_83nr4")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_wlo52"]
+script = ExtResource("9_olqer")
+
+[sub_resource type="Resource" id="Resource_t4fck"]
+script = ExtResource("6_mv62h")
+event = &"event_umbrella_gift_button_wait"
+
+[sub_resource type="Resource" id="Resource_odtfw"]
+script = ExtResource("10_08qyt")
+actions = 2
+
+[sub_resource type="Resource" id="Resource_rr52j"]
+script = ExtResource("1_sdpnn")
+label = "「陪你站一会儿。」（倒计时 −{pass_time_actions}，也挑史诗，体力 +{restore_vitality_amount}）"
+labels = {
+"en": "\"I'll wait with you.\" (Countdown −{pass_time_actions}; same, Vitality +{restore_vitality_amount})"
+}
+requires = Array[ExtResource("7_txdk1")]([SubResource("Resource_odtfw")])
+outcomes = Array[ExtResource("2_m5jgj")]([SubResource("Resource_4781e"), SubResource("Resource_6aa60"), SubResource("Resource_6vsbm"), SubResource("Resource_chwys"), SubResource("Resource_wlo52"), SubResource("Resource_t4fck")])
+
+[resource]
+script = ExtResource("11_7fk2y")
+id = &"event_umbrella_return_button"
+title = "还伞"
+titles = {
+"en": "Returning the Umbrella"
+}
+text = "还是那个檐下，还是那个人。这回他手里一把伞都没有。"
+texts = {
+"en": "The same eaves, the same person. This time they have no umbrella at all."
+}
+options = Array[ExtResource("1_sdpnn")]([SubResource("Resource_wwej1"), SubResource("Resource_rr52j")])

@@ -1,0 +1,21 @@
+{
+  "id": "lost_sheep",
+  "display_name": "走丢的羊",
+  "display_names": {
+    "en": "Lost Sheep"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "weight": 6,
+  "tags": [
+    "run_only",
+    "no_random_source"
+  ],
+  "material": "flesh"
+}

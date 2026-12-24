@@ -25,6 +25,7 @@ var selected := 0
 var map_filter := ""
 var kind_filter := ""
 var turn_mode := false
+var portrait_mode := false     # FAIR-01：墙上看画像
 ## RULE-RUN-01：墙上现在挂的是规矩那一面
 var rule_mode := false
 var _shelf: HFlowContainer
@@ -322,20 +323,24 @@ func _fill_wall() -> void:
 	head.add_child(_title(UiText.t("gallery.wall")))
 	turn_mode = turn_mode and turns_open()
 	rule_mode = rule_mode and rules_open()
+	portrait_mode = portrait_mode and not flow.meta.gallery.portraits.is_empty()
 	var pages: Array = ["Bags"]
 	if turns_open():
 		pages.append("Turns")
 	if rules_open():
 		pages.append("Rules")
+	if not flow.meta.gallery.portraits.is_empty():
+		pages.append("Portraits")     # FAIR-01
 	if pages.size() > 1:
 		for page: String in pages:
-			var b := UiTheme.make_stone_button(UiText.t({"Bags": "gallery.bags", "Turns": "gallery.turns", "Rules": "rule.wall"}[page]), func() -> void:
+			var b := UiTheme.make_stone_button(UiText.t({"Bags": "gallery.bags", "Turns": "gallery.turns", "Rules": "rule.wall", "Portraits": "gallery.portraits"}[page]), func() -> void:
 				turn_mode = page == "Turns"
 				rule_mode = page == "Rules"
+				portrait_mode = page == "Portraits"
 				_fill_wall.call_deferred(), true, Vector2(96, 36), 16)
 			b.name = page
 			b.toggle_mode = true
-			b.set_pressed_no_signal(page == ("Turns" if turn_mode else "Rules" if rule_mode else "Bags"))
+			b.set_pressed_no_signal(page == ("Turns" if turn_mode else "Rules" if rule_mode else "Portraits" if portrait_mode else "Bags"))
 			head.add_child(b)
 	if rule_mode:
 		var wall := RuleWall.new()
@@ -343,7 +348,7 @@ func _fill_wall() -> void:
 		_wall.add_child(wall)
 		wall.show_marks(flow.meta.rule_marks, mark_text, func(r: StringName) -> bool: return RuleMarks.is_full(flow.meta, r, flow.characters))
 		return
-	var rows := Gallery.wall(flow.meta.history)
+	var rows := _portrait_rows() if portrait_mode else Gallery.wall(flow.meta.history)
 	if turn_mode:
 		rows = rows.filter(func(r: Dictionary) -> bool: return r.has("turn"))
 	if rows.is_empty():
@@ -374,6 +379,14 @@ func _fill_wall() -> void:
 		g.add_child(b)
 
 
+## 画像（大集上画的，新的在前）排成和出征墙一样的行
+func _portrait_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p: Dictionary in flow.meta.gallery.portraits:
+		out.push_front({"depart": p["pack"], "character": p["who"], "portrait": true})
+	return out.slice(0, Gallery.WALL)
+
+
 ## RULE-RUN-01：能立规矩了才有这一面
 func rules_open() -> bool:
 	return RuleRunModule.open_for(flow.meta)
@@ -385,6 +398,9 @@ func mark_text(r: Dictionary) -> String:
 
 
 func _where(r: Dictionary) -> String:
+	if r.has("portrait"):
+		var sitter := flow.character_of(StringName(String(r["character"])))
+		return Names.of(sitter) if sitter != null else String(r["character"])
 	var parts: Array[String] = [map_name(String(r.get("chapter", "")))]
 	var diff := flow.difficulty_of(StringName(String(r.get("difficulty", ""))))
 	if diff != null:
