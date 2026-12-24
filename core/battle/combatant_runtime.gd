@@ -23,7 +23,7 @@ var item_base: Dictionary = {}
 
 ## uid -> 与它连结的物品 uid 列表（增益／受益格）。[OnItemFired] 的 LINKED 来源查它。
 var item_links: Dictionary = {}
-## FLASK-01：瓶罐 uid → 上方挨着的 uid（[member CompiledItem.above]）
+## FLASK-01：瓶罐 uid → 它指着的 uid（[member CompiledItem.above]）
 var item_above: Dictionary = {}
 ## 132：uid → 道具标签（`on_item_fired.source_tags`）
 var item_tags: Dictionary = {}

@@ -1,6 +1,6 @@
 ## MAP04-D：沉根矿井的根银矿、菌丝绳、夜光菌盖、矿灯。
 ## 三件材料是矿井特产（只在矿井的随机来源里出，回营地收回）；根银矿在铁匠铺炼成银锭 ×2；矿灯 = 根银矿 + 菌丝绳，
-## 头顶（屏幕上方）一格空着才亮：放上东西立刻熄，拿开又亮，转了朝向还是看屏幕上方；亮着开战 12 护甲、每 3 秒清 1 层中毒。
+## 头顶（屏幕上方）一格空着才亮：放上东西立刻熄，拿开又亮，转了就看另一边；亮着开战 12 护甲、每 3 秒清 1 层中毒。
 ## 炼银和出售不能循环赚钱
 extends RefCounted
 
@@ -66,7 +66,7 @@ static func run_local(t: TestCase) -> void:
 
 
 static func run_lamp_lit(t: TestCase) -> void:
-	t.begin("MAP04-D · 矿灯：头顶空着才亮；放上东西立刻熄，拿开又亮；转了朝向还是看屏幕上方；贴棋盘上沿不算空")
+	t.begin("MAP04-D · 矿灯：头顶空着才亮；放上东西立刻熄，拿开又亮；转了就看另一边；贴棋盘上沿不算空")
 	var db := T110._db()
 	var board := GridInventory.new(Vector2i(3, 3), 1, false)
 	var lamp := ItemInstance.create(db.get_def(LAMP))
@@ -85,9 +85,9 @@ static func run_lamp_lit(t: TestCase) -> void:
 	for rot in 4:
 		board.remove(lamp.uid)
 		t.check(board.place(lamp, Vector2i(1, 1), rot), "转 %d 次放回去" % rot)
-		t.eq(ClearAbove.cells_above(lamp), [Vector2i(1, 0)] as Array[Vector2i], "转 %d 次：量的还是屏幕上方那格" % rot)
+		t.eq(ItemSide.of(lamp), [[Vector2i(1, 0), Vector2i(2, 1), Vector2i(1, 2), Vector2i(0, 1)][rot]] as Array[Vector2i], "转 %d 次：指着的那格" % rot)
 		board.place(cap, Vector2i(1, 0), 0)
-		t.check(not ClearAbove.lit(board, lamp), "转 %d 次：头顶有东西照样熄" % rot)
+		t.eq(ClearAbove.lit(board, lamp), rot != 0, "转 %d 次：上方有东西" % rot)
 		board.remove(cap.uid)
 	board.remove(lamp.uid)
 	board.place(lamp, Vector2i(1, 0), 0)
@@ -98,10 +98,10 @@ static func run_lamp_lit(t: TestCase) -> void:
 	var bar := ItemInstance.create(tall)
 	var b2 := GridInventory.new(Vector2i(3, 4), 1, false)
 	b2.place(bar, Vector2i(0, 1), 0)
-	t.eq(ClearAbove.cells_above(bar), [Vector2i(0, 0)] as Array[Vector2i], "竖着：只看最上面那格的头顶")
+	t.eq(ItemSide.of(bar), [Vector2i(0, 0)] as Array[Vector2i], "竖着：只看最上面那格的头顶")
 	b2.remove(bar.uid)
 	b2.place(bar, Vector2i(0, 1), 1)
-	t.eq(ClearAbove.cells_above(bar), [Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], "横着：两列的头顶都要空")
+	t.eq(ItemSide.of(bar), [Vector2i(2, 1)] as Array[Vector2i], "转一下：看右边那格")
 
 
 static func run_lamp_battle(t: TestCase) -> void:

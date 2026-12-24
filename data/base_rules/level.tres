@@ -996,8 +996,8 @@ cards = {
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "军功牌正上方一格是授勋位。开战时，放在那里的武器主属性提高，铜、银、金、鎏金、桂冠依次为 10%、15%、20%、25%、30%。",
-"role_text_en": "The cell above the Phalera is the place of honor. At battle start, the weapon there gains main stat: 10%, 15%, 20%, 25%, 30% for a Bronze, Silver, Gold, Gilt or Laurel Phalera."
+"role_text": "军功牌指着的一格是授勋位。开战时，放在那里的武器主属性提高，铜、银、金、鎏金、桂冠依次为 10%、15%、20%、25%、30%。",
+"role_text_en": "The cell the Phalera points at is the place of honor. At battle start, the weapon there gains main stat: 10%, 15%, 20%, 25%, 30% for a Bronze, Silver, Gold, Gilt or Laurel Phalera."
 },
 "card_marcus_combined": {
 "character": "marcus",
@@ -1085,8 +1085,8 @@ cards = {
 "kind": "explore",
 "max": 0,
 "qual": true,
-"role_text": "军功牌正上方一格是授勋位。每次晋阶，那里的武器主属性提高并留住，挪开也不掉：银、金、鎏金、桂冠依次 7.5%、10%、12.5%、15%。空着时先欠着，之后每赢一场补一笔。",
-"role_text_en": "The cell above the Phalera is the place of honor. Each rank-up raises the main stat of the weapon there for the run, even if moved: Silver 7.5%, Gold 10%, Gilt 12.5%, Laurel 15%. If empty, it's owed and paid one per win."
+"role_text": "军功牌指着的一格是授勋位。每次晋阶，那里的武器主属性提高并留住，挪开也不掉：银、金、鎏金、桂冠依次 7.5%、10%、12.5%、15%。空着时先欠着，之后每赢一场补一笔。",
+"role_text_en": "The cell the Phalera points at is the place of honor. Each rank-up raises the main stat of the weapon there for the run, even if moved: Silver 7.5%, Gold 10%, Gilt 12.5%, Laurel 15%. If empty, it's owed and paid one per win."
 },
 "card_marcus_opening": {
 "character": "marcus",
