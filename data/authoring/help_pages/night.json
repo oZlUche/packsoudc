@@ -10,11 +10,6 @@
   "texts": {
     "en": "You can't see far at night and rely on a {item:night_lantern}. Foes are tougher and the Countdown is shorter, but finds and shop goods are better.\n\nEach empty cell beside the lantern lets you see one step further. Beating the boss brings the dawn."
   },
-  "where": "出发页。打赢过首领的主图可以夜里走，小型地图不行。",
-  "wheres": {
-    "en": "On the departure page, for main maps whose boss you have beaten. Small maps have no night."
-  },
-  "met": "night",
   "related": [
     "weather",
     "countdown_and_closing",
@@ -22,5 +17,10 @@
   ],
   "see_items": [
     "moth_dust"
-  ]
+  ],
+  "where": "出发页。打赢过首领的主图可以夜里走，小型地图不行。",
+  "wheres": {
+    "en": "On the departure page, for main maps whose boss you have beaten. Small maps have no night."
+  },
+  "met": "night"
 }

@@ -1,0 +1,20 @@
+{
+  "id": "cargo_seal_box",
+  "display_name": "封条匣子",
+  "display_names": {
+    "en": "Sealed Case"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "weight": 3,
+  "tags": [
+    "commission"
+  ],
+  "material": "wood"
+}

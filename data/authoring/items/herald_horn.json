@@ -1,0 +1,44 @@
+{
+  "id": "herald_horn",
+  "display_name": "喊山号",
+  "display_names": {
+    "en": "Herald's Horn"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "001"
+  ],
+  "rarity": 2,
+  "tags": [
+    "weapon",
+    "ranged",
+    "no_random_source"
+  ],
+  "material": "bone",
+  "combat": {
+    "base_stats": {
+      "damage": 52
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": "@cooldown_2s",
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          {
+            "type": "deal_damage"
+          }
+        ]
+      }
+    ]
+  }
+}

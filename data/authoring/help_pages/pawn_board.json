@@ -10,13 +10,13 @@
   "texts": {
     "en": "Need coins but don't want to sell? Pawn an item for {rule:pawn_share}% of what the shop pays. Pawned items take no space and weigh nothing.\n\nRedeem at any shop this run for {rule:pawn_fee}% more. Whatever you don't redeem before leaving goes to the merchant."
   },
+  "related": [
+    "shop",
+    "odd_shops"
+  ],
   "where": "路上的商店，在商人的棋盘旁边。",
   "wheres": {
     "en": "In shops on the road, beside the merchant's board."
   },
-  "met": "pawn_board",
-  "related": [
-    "shop",
-    "odd_shops"
-  ]
+  "met": "pawn_board"
 }

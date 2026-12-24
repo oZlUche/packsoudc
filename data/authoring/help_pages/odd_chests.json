@@ -10,14 +10,14 @@
   "texts": {
     "en": "Three chests that open in their own ways.\n\n{b}Belled Chest{/b}: opening it rings the bell and draws a Hunter or a fight. Wrap the bell in cloth first to keep it quiet.\n{b}False-Bottom Chest{/b}: take the top layer, then spend {rule:pry} Countdown to pry open the one below.\n{b}Scale Chest{/b}: no lock. Put enough weight on the scale and it opens. You don't get those items back."
   },
-  "where": "路上的宝箱，有一部分会换成这三种。走到隔壁的点就认得出。",
-  "wheres": {
-    "en": "Some chests on the road are one of these three. You can tell from the next node."
-  },
-  "met": "odd_chests",
   "related": [
     "node_types",
     "search_spots",
     "hunters"
-  ]
+  ],
+  "where": "路上的宝箱，有一部分会换成这三种。走到隔壁的点就认得出。",
+  "wheres": {
+    "en": "Some chests on the road are one of these three. You can tell from the next node."
+  },
+  "met": "odd_chests"
 }

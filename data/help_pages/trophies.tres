@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_6bxiu"]
+
+[resource]
+script = ExtResource("1_6bxiu")
+id = &"trophies"
+display_name = "首领留下的大件"
+display_names = {
+"en": "What the Boss Leaves Behind"
+}
+category = &"map"
+order = 22
+text = "打赢首领后，地上会多一件很大的东西。带着它不能从首领那里直接离开，得自己走到一个还开着的撤离点。
+
+搬起来以后，猎手一直知道你在哪，倒计时多给 {rule:trophy_clock} 步。每件还有自己的麻烦，搬之前先看清楚。不想要就照旧离开。"
+texts = {
+"en": "After you beat a boss, something huge is left on the ground. You can't leave from the boss's spot while carrying it. Walk to an extraction point that is still open.
+
+Once you pick it up, hunters always know where you are, and the countdown gives you {rule:trophy_clock} extra steps. Each one brings its own trouble, so read it before you lift. Don't want it? Leave as usual."
+}
+related = Array[String](["extraction_and_defeat", "countdown_and_closing", "hunters"])
+where = "在主图打赢首领、收完战利品以后。"
+wheres = {
+"en": "After you beat a main map's boss and collect the loot."
+}
+met = &"trophies"

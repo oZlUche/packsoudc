@@ -235,7 +235,7 @@ func on_player_step() -> void:
 		if h.stalled > 0:
 			h.stalled -= 1     # ESCAPE-BAG-01：扔包引开了，这一次不走
 			continue
-		if SignalSmoke.burning(run):
+		if SignalSmoke.burning(run) or TrophyModule.hunted(run):
 			_close_in(h)
 			continue
 		if Night.hunter_rests(run, h, senses_player(h)):
@@ -372,6 +372,22 @@ func _close_in(h: Hunter) -> void:
 		h.moved += 1
 
 
+## CARGO-01：狗叫了一声 —— 最近的、走得动的猎手朝玩家走近一步
+func lure_one() -> void:
+	if paused():
+		return
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.guarding or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or distance_to_player(h) < distance_to_player(best):
+			best = h
+	if best != null:
+		_close_in(best)
+		changed.emit()
+
+
 ## EXTRACT-01：信号烟点着的那一刻，每名猎手都知道人在哪
 func see_player() -> void:
 	if not paused():
@@ -456,7 +472,7 @@ func greed_hint(h: Hunter) -> String:
 
 func _update_sense() -> void:
 	for h in alive():
-		var now := senses_player(h) or SignalSmoke.burning(run)
+		var now := senses_player(h) or SignalSmoke.burning(run) or TrophyModule.hunted(run)
 		if now and not h.sensed:
 			sensed.emit(h)
 		h.sensed = now

@@ -10,13 +10,13 @@
   "texts": {
     "en": "Three search spots with their own ways to take things. Each move takes as long as one search.\n\n{b}Toppled Shelf{/b}: {rule:shelf_shown} silhouettes. Judge by shape and take {rule:shelf_takes}.\n{b}Dry Well{/b}: {rule:well_layers} layers. Deeper is better, but the rope is likelier to snap and take the bucket with it.\n{b}Sleeping Den{/b}: everything is in plain sight. The more you take, the likelier the beast wakes."
   },
+  "related": [
+    "search_point",
+    "odd_chests"
+  ],
   "where": "主图里的搜索点，有一部分会换成这三种。",
   "wheres": {
     "en": "Some search spots on main maps are one of these three."
   },
-  "met": "search_spots",
-  "related": [
-    "search_point",
-    "odd_chests"
-  ]
+  "met": "search_spots"
 }

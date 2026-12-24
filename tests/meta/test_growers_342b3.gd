@@ -68,6 +68,7 @@ static func run_cycle(t: TestCase) -> void:
 	var got := f.harvest_crop(0)
 	t.eq([String(got["why"]), int(got["items"])], ["", 2], "两株各收一件")
 	t.eq(_count(f.meta, &"rope_coil"), 2, "仓库里两卷麻绳")
+	t.eq(f.meta.yard.harvests, 1, "YARD-01：一片收一次记一次")
 	t.check(f.meta.nursery.is_empty(0), "地空了")
 	f.claim_commission(&"growers_first_harvest")
 	t.check(f.meta.commissions.is_done(&"growers_first_harvest"), "《收获》办成")

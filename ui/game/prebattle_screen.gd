@@ -33,6 +33,7 @@ var _why: Label
 var _marcus_opening: Label
 ## MAP04-C：秤砣巨像的称包敌情（现在超重几档、它会多多少护甲），放下东西立刻跟着变
 var _colossus_note: Label
+var _echo_line: EchoLine     # RIDGE-BOSS-03
 ## 256 补（架构 2026-10-26 17:05）：「为什么开不了 / 空棋盘」那句写在旗旁边的一张便条上 —— 不另起一行（铜面板不超出顶端栏下面），226 落在纸上
 var _why_note: PanelContainer = null
 const WHY_W := 200.0
@@ -133,6 +134,10 @@ func open(payload: Dictionary) -> void:
 	_colossus_note.name = "ColossusWeigh"
 	_colossus_note.visible = false
 	_left.add_child(_colossus_note)
+	_echo_line = EchoLine.new()
+	_echo_line.name = "EchoLine"
+	_echo_line.visible = false
+	_left.add_child(_echo_line)
 
 	_lane = PrebattleLane.new()
 	_lane.center_on = _overlay_frame
@@ -861,6 +866,7 @@ func _refresh() -> void:
 	_colossus_note.text = colossus_hint(flow.run, spec) + crown_hint(flow.run, spec)     # MAP05-D：霜冠的寒意敌情同一张便条
 	if _colossus_note.text == "":
 		_colossus_note.text = StatsStrip.elite_intel(spec)
+	_echo_line.show_line(flow.run.events.echo_preview(spec) if flow.run != null else {}, flow.run.battle_board() if flow.run != null else null)
 	var origin := EliteOrigin.intel(flow.run.events.pending_battle.get("content", {})) if flow.run != null else ""     # ELITE-MOD-01
 	if origin != "":
 		_colossus_note.text = origin + ("\n" + _colossus_note.text if _colossus_note.text != "" else "")

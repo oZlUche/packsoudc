@@ -10,11 +10,6 @@
   "texts": {
     "en": "Two ways to extract without an exit.\n\n{b}The wagon{/b} is free, but you only keep what fits in its {rule:wagon_bed} bed. It leaves when its time is up.\n\n{b}Signal Smoke{/b} saves everything you carry. Light it and wait in place for {rule:smoke_wait} Countdown, or {rule:smoke_quiet} on maps without Hunters. Hunters will head for you, and leaving voids it."
   },
-  "where": "货车有时停在主图半路的休息点。信号烟在铁匠铺打。",
-  "wheres": {
-    "en": "The wagon sometimes stops at a rest spot partway into a main map. Signal Smoke is made at the smithy."
-  },
-  "met": "ways_out",
   "related": [
     "extraction_and_defeat",
     "countdown_and_closing",
@@ -22,5 +17,10 @@
   ],
   "see_items": [
     "signal_smoke"
-  ]
+  ],
+  "where": "货车有时停在主图半路的休息点。信号烟在铁匠铺打。",
+  "wheres": {
+    "en": "The wagon sometimes stops at a rest spot partway into a main map. Signal Smoke is made at the smithy."
+  },
+  "met": "ways_out"
 }

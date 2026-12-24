@@ -19,6 +19,8 @@ signal entry_pressed(id: int)
 signal blank_pressed
 ## 出生点悬浮窗（作者 11-28）：停到的入口变了（鼠标停上去 / 手柄焦点挪到它；-1 = 移开了）
 signal entry_hovered(id: int)
+## RELIC-01【画错的地图】：点了一个还不知道是什么的点
+signal place_pressed(id: int)
 
 const SHADER := preload("res://ui/map/ink_reveal.gdshader")
 ## 化开半径：× 自己较短边的一半
@@ -190,9 +192,12 @@ func show_graph(skin_id: StringName, p_graph: MapGraph, scale_id: StringName, an
 	canvas = Rect2(Vector2.ZERO, layout.canvas_size(p_graph)) if levels > 0 else Rect2()
 	rect_frame = levels > 0 and layout.preview_shape() == &"rect"
 	ends.clear()
+	places.clear()
 	if levels > 0:
 		var pos := layout.positions(p_graph, canvas)
 		for id in p_graph.node_ids():
+			if pos.has(id) and not p_graph.entry_ids.has(id) and not p_graph.get_node(id).type in [&"core", &"junction", &"spawn"]:
+				places[id] = ((pos[id] as Vector2) - canvas.get_center()) / RingLayoutBase.RING_STEP
 			if p_graph.get_node(id).type == &"core" and pos.has(id):
 				ends.append(((pos[id] as Vector2) - canvas.get_center()) / RingLayoutBase.RING_STEP)
 	_open(skin_id, scale_id, animate)
@@ -241,6 +246,7 @@ func clear() -> void:
 	canvas = Rect2()
 	rect_frame = false
 	ends.clear()
+	places.clear()
 	target_frac = 0.0
 	radius_frac = 0.0
 	set_entries(null)
@@ -340,6 +346,58 @@ static func ring_style(scale_id: StringName) -> Dictionary:
 		"gap": lerpf(float(a.get("gap", DASH_GAP)), float(b.get("gap", DASH_GAP)), k),
 		"color": ca.lerp(cb, k),
 	}
+
+
+#region RELIC-01【画错的地图】：挑一个点看它是什么
+## 能挑的点：点 → 离画布中心几个环距
+var places: Dictionary = {}
+## 还能挑（画出每个点）；挑过的那个（-1 = 没有）
+var peeking := false:
+	set(v):
+		peeking = v
+		_redraw_marks()
+var peeked: int = -1:
+	set(v):
+		peeked = v
+		_redraw_marks()
+var _place_hover := -1
+const PLACE_R := 6.0
+const PLACE_SLOP := 14.0
+const PLACE_ICON := 34.0
+
+
+func place_point(id: int) -> Vector2:
+	return to_view(center() + (places[id] as Vector2) * ring_gap())
+
+
+func place_at(at: Vector2) -> int:
+	var best := -1
+	var near := PLACE_SLOP
+	if peeking and marks_alpha() > 0.0:
+		for id: int in places:
+			var d := at.distance_to(place_point(id))
+			if d <= near and alpha_at(place_point(id)) >= 0.5:
+				best = id
+				near = d
+	return best
+
+
+func _draw_places() -> void:
+	if peeking:
+		for id: int in places:
+			var p := place_point(id)
+			var a := alpha_at(p)
+			_marks.draw_circle(p, PLACE_R, Color(MARK_PAPER, a))
+			_marks.draw_arc(p, PLACE_R, 0.0, TAU, 20, Color(RING_HOVER, a), 2.0, true)
+			if id == _place_hover:
+				_draw_glow(p, GLOW_HOVER, 8.0, a)
+	if places.has(peeked) and graph != null and graph.has_node(peeked):
+		var p := place_point(peeked)
+		var a := alpha_at(p)
+		if a > 0.5:
+			var type := graph.get_node(peeked).type
+			MapNodeStyle.draw_seal(_marks, p, PLACE_ICON * 0.5, MapNodeStyle.of(type)["color"], MapNodeStyle.icon(type))
+#endregion
 
 
 #region 182：入口印记与微放大
@@ -480,7 +538,11 @@ func _tween_view(animate: bool) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var h := entry_at((event as InputEventMouseMotion).position)
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 else Control.CURSOR_ARROW
+		var place := place_at((event as InputEventMouseMotion).position) if h < 0 else -1
+		if place != _place_hover:
+			_place_hover = place
+			_redraw_marks()
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if h >= 0 or place >= 0 else Control.CURSOR_ARROW
 		set_hovered(h)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -488,6 +550,8 @@ func _gui_input(event: InputEvent) -> void:
 			var hit := entry_at(mb.position)
 			if hit >= 0:
 				entry_pressed.emit(hit)
+			elif place_at(mb.position) >= 0:
+				place_pressed.emit(place_at(mb.position))
 			else:
 				blank_pressed.emit()
 			accept_event()
@@ -533,6 +597,7 @@ func _draw_marks() -> void:
 	if marks_alpha() <= 0.0:
 		return
 	_draw_ends()
+	_draw_places()
 	for e in entries:
 		var id := int(e["id"])
 		var p := entry_point(id)

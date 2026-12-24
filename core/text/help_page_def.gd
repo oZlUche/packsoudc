@@ -33,14 +33,14 @@ const CATEGORY_NAMES := {
 @export var see_items: Array[StringName] = []
 ## 377：这一页讲的是神、祭坛 —— 万神院到营地之前百科不列（[method GameFlow.visible_help_pages]）
 @export var needs_faith: bool = false
+## CHAIN-02：立过这面局外旗标才列出（空 = 一直在）
+@export var needs_flag: StringName = &""
 ## CODEX-01：在哪遇到（一两句，规则同正文）。写了的接在正文后面
 @export_multiline var where: String = ""
 ## 别的语言的「在哪遇到」
 @export var wheres: Dictionary = {}
 ## CODEX-01：这一页讲的东西玩家遇到过才给看正文，之前只有名字和 [member where]。[constant CodexMet.ALL] 之一；空 = 一直能看
 @export var met: StringName = &""
-## CHAIN-02：立过这面局外旗标才列出（空 = 一直在）
-@export var needs_flag: StringName = &""
 ## 377：页头的截图（名字；图在 [constant SHOT_DIR]`<语言>/<名字>.png`，中英各一套，`tools/help_shots.gd` 出）
 @export var shots: Array[String] = []
 

@@ -10,14 +10,14 @@
   "texts": {
     "en": "Two items in the same plain bag can share a cell or two.\n\n{img:codex_stack}\n\nThe one on top works in full. The one below works by the share of its cells left showing. Stamina costs and weight stay the same."
   },
-  "where": "科技里研究了这一项以后，摆东西的时候。",
-  "wheres": {
-    "en": "When placing items, once you research this in Tech."
-  },
-  "met": "stacking",
   "related": [
     "bags",
     "drag_and_rotate",
     "strapping"
-  ]
+  ],
+  "where": "科技里研究了这一项以后，摆东西的时候。",
+  "wheres": {
+    "en": "When placing items, once you research this in Tech."
+  },
+  "met": "stacking"
 }

@@ -20,6 +20,8 @@ signal gathered(items: Array[ItemInstance])
 const KNIFE := &"pruning_knife"
 
 var rule: RootRule = null
+## TROPHY-01：这张图本来不长根须，只有搬着的大件会让它长
+var only_grown := false
 ## 离上次长攒了几步
 var steps: int = 0
 ## 该长几次了（长不出来的也算），挑格子的种子用它
@@ -83,7 +85,7 @@ func _on_walking(intent: MoveIntent) -> void:
 		food.use_road(DishRoad.ROOTS, intent.passes_through.size() + 1)
 	for i in intent.passes_through.size() + 1:
 		_run.board.age_roots(1)
-		if i < calm:
+		if i < calm or only_grown:
 			continue
 		steps += 1
 		if steps < maxi(1, rule.steps_per_root):
@@ -95,6 +97,14 @@ func _on_walking(intent: MoveIntent) -> void:
 	if not out.is_empty():
 		grown.emit(out)
 	_gather()
+
+
+## TROPHY-01：另外长一格。长出来了返回 true
+func grow_one() -> bool:
+	var c := _grow()
+	if c.x >= 0:
+		grown.emit([c] as Array[Vector2i])
+	return c.x >= 0
 
 
 ## 长一格；没有空格返回 (−1, −1)，这一次就算过去了

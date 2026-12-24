@@ -9,6 +9,7 @@ const Gallery := preload("res://core/meta/gallery.gd")
 const Floor := preload("res://ui/game/gallery_floor.gd")
 const Pick := preload("res://ui/game/statue_pick.gd")
 const Sheet := preload("res://ui/game/gallery_sheet.gd")
+const Picture := preload("res://ui/widgets/seven_carriers.gd")
 const INK := Color("2e2219")
 const CELL := 78.0
 const SHELF_TILE := 74.0
@@ -24,6 +25,8 @@ var selected := 0
 var map_filter := ""
 var kind_filter := ""
 var turn_mode := false
+## RULE-RUN-01：墙上现在挂的是规矩那一面
+var rule_mode := false
 var _shelf: HFlowContainer
 var _filters: HBoxContainer
 var _plate: VBoxContainer
@@ -148,8 +151,8 @@ func _fill_shelf() -> void:
 	if not maps.has(map_filter):
 		map_filter = ""
 	_filters.add_child(_drop("MapFilter", [""] + maps, map_filter, func(k: String) -> String: return UiText.t("gallery.all_maps") if k == "" else map_name(k), func(k: String) -> void: map_filter = k))
-	_filters.add_child(_drop("KindFilter", ["", Gallery.ENEMY, Gallery.ITEM], kind_filter,
-		func(k: String) -> String: return UiText.t({"": "gallery.all_kinds", Gallery.ENEMY: "gallery.enemies", Gallery.ITEM: "gallery.items"}[k]), func(k: String) -> void: kind_filter = k))
+	_filters.add_child(_drop("KindFilter", ["", Gallery.ENEMY, Gallery.ITEM] + ([Gallery.TROPHY] if not flow.meta.trophies.is_empty() else []), kind_filter,
+		func(k: String) -> String: return UiText.t({"": "gallery.all_kinds", Gallery.ENEMY: "gallery.enemies", Gallery.ITEM: "gallery.items", Gallery.TROPHY: "gallery.trophies"}[k]), func(k: String) -> void: kind_filter = k))
 	for s in shelved():
 		_shelf.add_child(_tile(s))
 	if flow.meta.gallery.statues.is_empty():
@@ -234,6 +237,8 @@ func plate_rows(s: Dictionary) -> Array:
 	var who := flow.character_of(StringName(String(s["char"])))
 	if who != null:
 		out.append(["gallery.char", Names.of(who)])
+	if s["kind"] == Gallery.TROPHY:     # TROPHY-01
+		out.append(["gallery.brought", UiText.t("gallery.brought_v") % Trophies.count(flow.meta, StringName(String(s["ref"])))])
 	if s.has("dmg"):
 		out.append(["gallery.dmg", str(int(s["dmg"]))])
 	if s.has("sec"):
@@ -251,6 +256,10 @@ func _fill_plate() -> void:
 	if s.is_empty():
 		_plate.add_child(_title(UiText.t("gallery.title")))
 		_plate.add_child(UiTheme.make_wrapped(UiText.t("gallery.hint"), 18, INK, PLATE_W))
+		if Trophies.all_home(flow.meta):
+			var picture := Picture.new()     # TROPHY-01：七件都带回过
+			picture.name = "SevenCarriers"
+			_plate.add_child(picture)
 		return
 	var head := UiTheme.make_wrapped(Floor.title(s), 24, UiPalette.rarity_color(int(s.get("rarity", 0)), UiTheme.TONE_LIGHT) if s["kind"] == Gallery.ITEM else INK, PLATE_W)
 	head.theme_type_variation = UiTheme.LABEL_NOTE_TITLE
@@ -266,6 +275,8 @@ func _fill_plate() -> void:
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(v)
 		_plate.add_child(line)
+	if s["ref"] == String(TrophyModule.SLAB):
+		_plate.add_child(UiTheme.make_wrapped(UiText.pick(Trophies.SLAB_LINE), 17, LedgerView.INK_DIM, PLATE_W))
 	var keys := UiTheme.hflow(8)
 	_plate.add_child(keys)
 	if has_fight(s):
@@ -310,15 +321,28 @@ func _fill_wall() -> void:
 	_wall.add_child(head)
 	head.add_child(_title(UiText.t("gallery.wall")))
 	turn_mode = turn_mode and turns_open()
+	rule_mode = rule_mode and rules_open()
+	var pages: Array = ["Bags"]
 	if turns_open():
-		for on: bool in [false, true]:
-			var b := UiTheme.make_stone_button(UiText.t("gallery.turns" if on else "gallery.bags"), func() -> void:
-				turn_mode = on
+		pages.append("Turns")
+	if rules_open():
+		pages.append("Rules")
+	if pages.size() > 1:
+		for page: String in pages:
+			var b := UiTheme.make_stone_button(UiText.t({"Bags": "gallery.bags", "Turns": "gallery.turns", "Rules": "rule.wall"}[page]), func() -> void:
+				turn_mode = page == "Turns"
+				rule_mode = page == "Rules"
 				_fill_wall.call_deferred(), true, Vector2(96, 36), 16)
-			b.name = "Turns" if on else "Bags"
+			b.name = page
 			b.toggle_mode = true
-			b.set_pressed_no_signal(turn_mode == on)
+			b.set_pressed_no_signal(page == ("Turns" if turn_mode else "Rules" if rule_mode else "Bags"))
 			head.add_child(b)
+	if rule_mode:
+		var wall := RuleWall.new()
+		wall.name = "RuleWall"
+		_wall.add_child(wall)
+		wall.show_marks(flow.meta.rule_marks, mark_text, func(r: StringName) -> bool: return RuleMarks.is_full(flow.meta, r, flow.characters))
+		return
 	var rows := Gallery.wall(flow.meta.history)
 	if turn_mode:
 		rows = rows.filter(func(r: Dictionary) -> bool: return r.has("turn"))
@@ -348,6 +372,16 @@ func _fill_wall() -> void:
 			pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 			b.add_child(pic)
 		g.add_child(b)
+
+
+## RULE-RUN-01：能立规矩了才有这一面
+func rules_open() -> bool:
+	return RuleRunModule.open_for(flow.meta)
+
+
+func mark_text(r: Dictionary) -> String:
+	var who := flow.character_of(StringName(String(r["who"])))
+	return UiText.t("rule.mark") % [Names.of(who) if who != null else String(r["who"]), map_name(String(r["map"])), int(r["steps"])]
 
 
 func _where(r: Dictionary) -> String:

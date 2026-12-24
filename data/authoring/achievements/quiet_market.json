@@ -1,0 +1,14 @@
+{
+  "id": "quiet_market",
+  "display_name": "没有人喊我",
+  "display_names": {
+    "en": "Nobody Called Out"
+  },
+  "description": "从没有人的集市成功离开，一件都没直接拿。",
+  "descriptions": {
+    "en": "Leave the Empty Market safely without simply taking anything."
+  },
+  "order": 33,
+  "kind": "feat",
+  "target": "quiet_market"
+}

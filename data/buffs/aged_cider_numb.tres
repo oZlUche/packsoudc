@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_4cvag"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_uft8r"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_nfj6u"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_5ejts"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="5_0dfuj"]
+
+[sub_resource type="Resource" id="Resource_4cvag"]
+script = ExtResource("2_uft8r")
+stat = &"haste"
+mode = 1
+amount = -13.0
+
+[resource]
+script = ExtResource("5_0dfuj")
+id = &"aged_cider_numb"
+display_name = "陈酿冻手"
+display_names = {
+"en": "Aged Numb Hands"
+}
+is_debuff = true
+stackable = false
+duration_sec = 15.0
+mods = Array[ExtResource("2_uft8r")]([SubResource("Resource_4cvag")])

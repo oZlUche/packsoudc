@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_862o5"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_4ktop"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_cj566"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_rk16k"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_7gmqs"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_itr8g"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_gbeyi"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_5872i"]
+
+[sub_resource type="Resource" id="Resource_d57sq"]
+script = ExtResource("7_gbeyi")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("6_itr8g")
+id = &"trophy_anvil"
+display_name = "雷打过的砧"
+display_names = {
+"en": "Struck Anvil"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_d57sq")
+rarity = 3
+weight = 30
+tags = Array[StringName]([&"run_only", &"no_random_source"])
+material = "metal"

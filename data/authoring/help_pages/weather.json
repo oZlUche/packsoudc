@@ -10,13 +10,13 @@
   "texts": {
     "en": "The weather on a main map can change between runs. Each kind brings one benefit and one drawback for the whole run.\n\nA map's weather only changes after you visit it. Leave it alone and the weather stays."
   },
+  "related": [
+    "night",
+    "node_types"
+  ],
   "where": "出发页的图名旁边。",
   "wheres": {
     "en": "Beside the map name on the departure page."
   },
-  "met": "weather",
-  "related": [
-    "night",
-    "node_types"
-  ]
+  "met": "weather"
 }

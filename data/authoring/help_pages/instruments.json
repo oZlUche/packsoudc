@@ -10,11 +10,6 @@
   "texts": {
     "en": "Instruments sound at regular intervals. They deal no damage and cost no Stamina. Each sound helps you or slows the enemy.\n\nWhen two different instruments sound within {rule:ring_window} s of each other, they ring together and both effects are doubled."
   },
-  "where": "搜索和商店。",
-  "wheres": {
-    "en": "From searches and shops."
-  },
-  "met": "instruments",
   "related": [
     "stamina_and_cooldown",
     "staggering"
@@ -25,5 +20,10 @@
     "hand_bell",
     "reed_pipe",
     "horn_lute"
-  ]
+  ],
+  "where": "搜索和商店。",
+  "wheres": {
+    "en": "From searches and shops."
+  },
+  "met": "instruments"
 }

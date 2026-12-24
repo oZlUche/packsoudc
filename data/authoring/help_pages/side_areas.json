@@ -10,13 +10,13 @@
   "texts": {
     "en": "Small places without a boss, each with rules of its own. Visits don't count as main map runs or affect difficulty.\n\nAfter a visit, complete {rule:side_wait} main map runs before it opens again."
   },
+  "related": [
+    "node_types",
+    "extraction_and_defeat"
+  ],
   "where": "出发页。打赢某些主图的首领以后才会出现。",
   "wheres": {
     "en": "On the departure page, after you beat the boss of certain main maps."
   },
-  "met": "side_areas",
-  "related": [
-    "node_types",
-    "extraction_and_defeat"
-  ]
+  "met": "side_areas"
 }
