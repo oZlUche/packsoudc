@@ -23,15 +23,20 @@ static func _on_cooldown(rt: RuleRuntime) -> bool:
 
 ## 赶车鞭：打中之后，点亮的那几把下一次出手提前。推动不算出手，不会引出别的跟随；被停住的那件最早推到放开那一刻
 static func after_hit(ctx: RuleContext) -> void:
+	push(ctx, int((ctx.owner.item_push.get(ctx.source_uid(), {}) as Dictionary).get("delta", 0)))
+
+
+## 本件点亮的那几把下一次出手提前 [param delta]（弹簧圆盾也走这里）
+static func push(ctx: RuleContext, delta: int) -> void:
 	var owner := ctx.owner
-	var push: Dictionary = owner.item_push.get(ctx.source_uid(), {})
-	if push.is_empty():
+	var lit: Dictionary = owner.item_push.get(ctx.source_uid(), {})
+	if lit.is_empty() or delta <= 0:
 		return
-	for uid: int in push["uids"]:
+	for uid: int in lit["uids"]:
 		var moved := 0
 		for rt: RuleRuntime in owner.rules:
 			if rt.source_uid == uid and _on_cooldown(rt) and not owner.stopped_uids.has(uid):
-				moved = maxi(moved, _advance(ctx.battle, rt, int(push["delta"]), int(owner.held.get(uid, 0))))
+				moved = maxi(moved, _advance(ctx.battle, rt, delta, int(owner.held.get(uid, 0))))
 		if moved > 0:
 			_note(ctx.battle, owner.side, PUSH, ctx.source_uid(), {"target": uid, "fp": moved})
 

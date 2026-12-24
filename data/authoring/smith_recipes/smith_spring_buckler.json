@@ -1,0 +1,11 @@
+{
+  "id": "smith_spring_buckler",
+  "output": "spring_buckler",
+  "inputs": {
+    "mainspring": 1,
+    "steel_ingot": 1
+  },
+  "funds": 80,
+  "group": "shield",
+  "level": 2
+}

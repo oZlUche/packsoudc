@@ -1,0 +1,47 @@
+{
+  "id": "event_donkey_rope",
+  "title": "断了的缰绳",
+  "titles": {
+    "en": "The Broken Halter"
+  },
+  "text": "路边的木桩上拴着半截缰绳，断口是咬出来的。地上一串蹄印，走得不慌不忙。",
+  "texts": {
+    "en": "Half a halter is tied to a post by the road. The end has been chewed through. A line of hoofprints leads off, in no hurry at all."
+  },
+  "options": [
+    {
+      "label": "跟着蹄印走",
+      "labels": {
+        "en": "Follow the hoofprints"
+      },
+      "outcomes": [
+        {
+          "type": "mark_next_event",
+          "event": "event_donkey_found",
+          "label": "蹄印",
+          "labels": {
+            "en": "Hoofprints"
+          }
+        }
+      ]
+    },
+    {
+      "label": "解下缰绳带走（{item:rope_coil} ×{give_item_count}）",
+      "labels": {
+        "en": "Untie the halter and take it ({item:rope_coil} ×{give_item_count})"
+      },
+      "outcomes": [
+        {
+          "type": "give_item",
+          "item": "rope_coil"
+        }
+      ]
+    },
+    {
+      "label": "不管",
+      "labels": {
+        "en": "Leave it"
+      }
+    }
+  ]
+}

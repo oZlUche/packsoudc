@@ -1,0 +1,23 @@
+{
+  "id": "tarred_rope",
+  "display_name": "油缆",
+  "display_names": {
+    "en": "Tarred Rope"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "no_random_source"
+  ],
+  "material": "cloth",
+  "slide_hold": "beside"
+}

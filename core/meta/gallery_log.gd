@@ -38,14 +38,14 @@ static func on_battle(run: RunState, r: BattleResult, won: bool) -> void:
 	if fought:
 		f["sec"] = snappedf(r.duration_sec(), 0.1)
 		f["used"] = used
-		var hit := _last_hit(r)
+		var hit := last_hit(r)
 		if names.has(hit):
 			f["last"] = String(names[hit])
 	(run.gallery.get_or_add("fights", []) as Array).append(f)
 
 
 ## 最后让对手掉血的那一下是哪件打的（uid；不是道具打的 0）
-static func _last_hit(r: BattleResult) -> int:
+static func last_hit(r: BattleResult) -> int:
 	for i in range(r.log.size() - 1, -1, -1):
 		var e := r.log[i] as BattleEvent
 		if e.name == BattleEvent.DAMAGE and e.side == 1 and e.get_int(&"amount") > 0:

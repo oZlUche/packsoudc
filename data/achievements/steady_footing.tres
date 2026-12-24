@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_ylel1"]
+
+[resource]
+script = ExtResource("1_ylel1")
+id = &"steady_footing"
+display_name = "站得稳"
+display_names = {
+"en": "Steady Footing"
+}
+description = "船歪着时打赢核心首领，背包里没有一件东西滑动。"
+descriptions = {
+"en": "Beat the core boss while the ship lists, without a single item in your pack sliding."
+}
+order = 22
+kind = &"feat"
+target = &"steady_deck"

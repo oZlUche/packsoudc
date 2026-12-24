@@ -622,11 +622,19 @@ func set_held(def: ItemDef, rot: int) -> void:
 	queue_redraw()
 
 
+const WEAPON_ONLY: Array[StringName] = [&"weapon"]
+
+
 ## 193 §4：一件道具在 [param rot] 朝向下的格位标记（相对它的锚点，和 [method ItemInstance.absolute_cells] 同一套旋转）：
 ## `[[格, 种类, 过滤, 全要过滤]]`，种类 grant / receive / load。拖拽层在棋盘外也按它画
 static func marker_offsets(def: ItemDef, rot: int) -> Array:
 	var out := []
-	if def == null or def.adjacency == null or def.shape == null:
+	if def == null or def.shape == null:
+		return out
+	if FlaskToss.follows(def):     # FLASK-01：头顶那格，不跟着转
+		for o in FlaskToss.cells_over(def, rot):
+			out.append([o, "receive", WEAPON_ONLY, [] as Array[StringName]])
+	if def.adjacency == null:
 		return out
 	var p := def.adjacency
 	if p.has_grant():
@@ -1282,6 +1290,7 @@ func _draw_adjacency() -> void:
 		var item := inst as ItemInstance
 		if focused == null or (item != focused and (not mirrors_focus or item.uid != focused.uid)) or item.def == null:
 			continue
+		_collect_overhead(marks, item)
 		var profile := GrowthProfile.adjacency_of(item)     # 256：军功牌的增益圈跟着阶走
 		if profile == null or inventory.acts_as_bag(item.def):
 			continue
@@ -1336,9 +1345,12 @@ func link_marks() -> Dictionary:
 		if item.def == null or inventory.acts_as_bag(item.def):
 			continue
 		var profile := GrowthProfile.adjacency_of(item)
-		if profile == null:
-			continue
 		var all := {}
+		_collect_overhead(all, item)
+		if profile == null and all.is_empty():
+			continue
+		if profile == null:
+			profile = AdjacencyProfile.new()
 		if profile.has_grant():
 			_collect_markers(all, item, profile.grant_cells, profile.grant_filter, profile.grant_filter_all, "grant")
 		if profile.has_receive():
@@ -1405,6 +1417,16 @@ func _collect_markers(
 		if kind == "grant" and lit and not GrowthProfile.adjacency_of(item).grant_met(inventory, _grant_lit(item)):
 			lit = false     # TRINKET-01：两头没凑成一对，两格都不亮
 		marks[cell].append([kind, lit])
+
+
+## FLASK-01：瓶罐头顶那格
+func _collect_overhead(marks: Dictionary, item: ItemInstance) -> void:
+	if not FlaskToss.follows(item.def):
+		return
+	for o in FlaskToss.cells_over(item.def, item.rotation):
+		var cell := item.origin + o
+		if inventory.in_bounds(cell):
+			(marks.get_or_add(cell, []) as Array).append(["receive", _marker_lit(item, cell, WEAPON_ONLY)])
 
 
 func _grant_lit(item: ItemInstance) -> Array[int]:
