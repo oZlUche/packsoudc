@@ -1255,6 +1255,11 @@ const TEXT := {
 	"weather.hidden": {"zh": "{c:dim}雾里看不清是什么。{/c}", "en": "{c:dim}The fog hides what this is.{/c}"},
 	"map.extract_closed": {"zh": "已关闭", "en": "Closed"},
 	"map.extract_closes_at": {"zh": Glossary.COUNTDOWN_WORD + "剩 %d 时关闭", "en": "Closes at Countdown %d"},
+	"pen.about": {"zh": Glossary.COUNTDOWN_WORD + "约 −%d", "en": "Countdown about −%d"},
+	"pen.about_free": {"zh": "约 %d 点行动", "en": "About %d actions"},
+	"pen.full": {"zh": "最多插 %d 面旗", "en": "Up to %d flags"},
+	"pen.long": {"zh": "最多画 %d 步", "en": "Up to %d steps"},
+	"pen.wipe": {"zh": "擦掉路线", "en": "Erase Route"},
 	"map.tag_teleport": {"zh": "传送", "en": "Teleport"},
 	"map.tag_steps": {"zh": "计%s步", "en": "%s steps"},
 	"map.count_words": {"zh": "零,一,二,三,四,五,六,七,八,九,十", "en": "zero,one,two,three,four,five,six,seven,eight,nine,ten"},     # 用「,」分隔，下标 = 数

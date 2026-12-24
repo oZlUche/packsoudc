@@ -26,6 +26,7 @@ const PREVIEW_LINES := 2
 const LOG_HEIGHT := 220
 
 var _run: RunState = null
+var _marks: MapMarks = null
 var _view: MapView
 ## 150（作者定）：顶上的读数（倒计时、行动点、体力、货币、信仰……）都是能摆放的组件，按布局文件摆在地图那一块上
 var _hud_host: HudHost
@@ -3014,6 +3015,9 @@ func stay_box() -> P07EncounterActionsStay:
 
 
 func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
+	if button == MOUSE_BUTTON_RIGHT and not _covered():
+		_marks.flag(id)
+		return
 	if button != MOUSE_BUTTON_LEFT or _bag != null or _confirm != null or _pause != null or _rules != null or _ask != null:
 		return
 	if _run.phase == RunState.Phase.PICK_SPAWN:
@@ -3034,6 +3038,11 @@ func _on_node_pressed(id: int, button: int, _shift: bool) -> void:
 		open_oneway_warn(id)     # MAP03-A：这一步切断免费撤离、钱又不够付费点，先问一句
 	else:
 		_after_oneway(id)
+
+
+## 图上面盖着别的
+func _covered() -> bool:
+	return _bag != null or _confirm != null or _pause != null or _rules != null or _ask != null
 
 
 func _after_oneway(id: int) -> void:
@@ -3439,6 +3448,7 @@ func _refresh_hud() -> void:
 	_hud_host.refresh()
 	_view.bet_goal = GamblerPanel.goal_mark(_run)     # 赌徒：赶路的目的地
 	_refresh_kit_marks()
+	_marks.sync()     # MARK-01
 	if _ground_line != null:
 		_ground_line.text = "地上 %d 件" % _run.storage.item_count()     # 166：在调试台里
 
@@ -3770,7 +3780,9 @@ func _build() -> void:
 	_view.node_pressed.connect(_on_node_pressed)
 	_view.settled.connect(func(): _maybe_level_pick.call_deferred())     # 作者 11-30：在地图上升了级，棋子站定了再弹选牌
 	_view.settled.connect(func(): _maybe_bet.call_deferred())
-	_view.right_pressed.connect(stop_walk)
+	_marks = MapMarks.new()     # MARK-01：右键插旗，连走途中的右键照旧只是停下
+	_marks.setup(self, _view)
+	add_child(_marks)
 	_view.node_hovered.connect(_on_node_hovered)
 	_view.zoom_changed.connect(_remember_zoom)
 	_view.gui_input.connect(func(event: InputEvent):
@@ -3945,6 +3957,13 @@ func save_hud_layout(path: String = "") -> bool:
 func reset_hud_layout() -> void:
 	_hud_host.reset()
 	_hud_host.set_editing(_hud_host.editing)
+
+
+## MARK-01：手柄做记号
+func _unhandled_input(event: InputEvent) -> void:
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed and not _covered() and not revealing() and is_visible_in_tree() and _marks.pad(pad.button_index):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
