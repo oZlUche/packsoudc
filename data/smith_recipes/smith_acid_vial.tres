@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_o7cpo"]
+
+[resource]
+script = ExtResource("1_o7cpo")
+id = &"smith_acid_vial"
+output = &"acid_vial"
+inputs = {
+"glazed_vase": 1,
+"ooze_sludge": 2
+}
+funds = 120
+group = "trinket"

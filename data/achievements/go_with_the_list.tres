@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AchievementDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/achievement_def.gd" id="1_x2p4f"]
+
+[resource]
+script = ExtResource("1_x2p4f")
+id = &"go_with_the_list"
+display_name = "顺水推舟"
+display_names = {
+"en": "Going with the List"
+}
+description = "用滑过 {amount} 格的系缆棒打出最后一击。"
+descriptions = {
+"en": "Land the final blow with a Belaying Pin that slid {amount} cells."
+}
+order = 23
+kind = &"feat"
+amount = 2
+target = &"pin_finish"

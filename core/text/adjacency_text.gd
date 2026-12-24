@@ -45,7 +45,7 @@ static func rule_phrase(rule: AbilityRule) -> String:
 
 ## 增益句：「武器增伤 15%」；没有增益返回空
 static func grant(adj: AdjacencyProfile) -> String:
-	if adj == null or not adj.has_grant():
+	if adj == null or not adj.has_grant() or (adj.grant_link and adj.grant_mods.is_empty() and adj.grant_rules.is_empty()):     # SHIELD-01：本件自己的规则里已经写了
 		return ""
 	if adj.grant_need != "":     # TRINKET-01
 		return UiText.t("tip.need_" + adj.grant_need) % effects(adj.grant_mods, adj.grant_rules)

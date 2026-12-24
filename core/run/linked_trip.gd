@@ -35,7 +35,7 @@ const MAP: Array[String] = ["seed", "chapter", "map_scale", "field_rest_used", "
 	"paused_modules", "module_skipped", "held_hunter", "mod06", "ground_kept", "weather", "library", "library_destination", "loft", "ice_road",
 	"bunkhouse", "cart", "root_house", "cloud", "wagon", "smoke", "supply", "supply_check", "core_sign", "station_destination", "hourglass_station",
 	"rack_destination", "guardian_rack", "clock_vent_destination", "clock_vent", "locked_store", "scene", "magus_lamp_destination", "magus_lamp",
-	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link"]
+	"core_reward", "core_encounter", "parcel_trip", "parcel_box", "core_negotiated", "link", "event_chain"]
 ## 两边都有份的：[method _mix] 里各写各的
 const MIXED: Array[String] = ["vitality", "tally", "exhibit", "encounter_actions", "theft_settlement", "andreus_ten", "modules"]
 

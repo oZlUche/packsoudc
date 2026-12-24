@@ -113,6 +113,7 @@ const EVENT_OUTCOMES := {
 	&"open_search": "res://core/run/events/outcomes/open_search.gd",
 	&"open_shop": "res://core/run/events/outcomes/open_shop.gd",
 	&"next_event": "res://core/run/events/outcomes/next_event.gd",
+	&"mark_next_event": "res://core/run/events/outcomes/mark_next_event.gd",     # CHAIN-01
 	&"say": "res://core/run/events/outcomes/say.gd",
 	&"hunter_fight": "res://core/run/events/outcomes/hunter_fight.gd",
 	&"hunter_flee": "res://core/run/events/outcomes/hunter_flee.gd",

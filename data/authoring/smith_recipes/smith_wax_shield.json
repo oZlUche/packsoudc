@@ -1,0 +1,11 @@
+{
+  "id": "smith_wax_shield",
+  "output": "wax_shield",
+  "inputs": {
+    "beeswax": 2,
+    "dried_herbs": 2
+  },
+  "funds": 80,
+  "group": "shield",
+  "level": 2
+}

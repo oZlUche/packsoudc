@@ -49,6 +49,10 @@ signal altar_opened(node: MapNode)
 signal forge_opened(node: MapNode)
 ## 154：踩上没开锁的宝箱（开锁画面由持有方画；锁开了调 [method open_chest]）
 signal chest_shown(node: MapNode)
+## SEARCH-01：该给玩家看架子 / 枯井 / 兽窝了。[param what] 是刚发生的事：&"" 刚来、&"got" 拿到了、&"lowered" 放下去一层、&"broke" 绳子断了、&"won" 兽窝打赢了
+signal spot_shown(node: MapNode, what: StringName)
+## SEARCH-01：兽窝打赢了，剩下的几件归玩家
+signal spot_cleared(node: MapNode, ids: Array[StringName])
 signal event_resolved(node: MapNode, outcome: StringName, detail: Dictionary)
 ## 到了撤离点。fee > 0 = 付费的（PaidExtracts），撤离动作（M6）先 pay_extract_fee
 signal extract_reached(node: MapNode, fee: int)
@@ -199,6 +203,9 @@ func handle(node: MapNode) -> void:
 	if node == null:
 		return
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
+	if PuzzleSpot.waiting(node):
+		offer_spot(node)
+		return
 	var def := _event_for(node, type)
 	if def != null:
 		last_handled_id = node.id
@@ -287,6 +294,7 @@ func retype(node: MapNode, type: StringName) -> void:
 	node.content.erase("outcome")
 	# retype-enemy-keys: drop every key the old enemy wrote (spoils, build and the beast flag too), the stamps and the
 	# old pre-084 bag keys; before, spoils / build / wild stayed and a new enemy without spoils dropped the old beast's
+	node.content.erase(PuzzleSpot.KEY)
 	for key in EnemyPlacer.CONTENT_KEYS:
 		node.content.erase(key)
 	for key in [EnemyKit.HP_MULT, EnemyKit.STAMINA_MULT, "bags", "bag"]:
@@ -515,6 +523,11 @@ func choose(i: int, owe: bool = false) -> bool:
 		ctx.owed_actions = ctx.wait_actions
 		ctx.wait_actions = 0
 	event_resolved.emit(node, StringName(option.label_for()), ctx.detail())
+	return _wait_then(node, type, ctx, fled, search_stage, saved_encounter)
+
+
+## 原地耗时，再做选项剩下的事
+func _wait_then(node: MapNode, type: StringName, ctx: EventContext, fled := false, search_stage := false, saved_encounter := {}) -> bool:
 	# 8-3：原地耗时：计数、侵蚀推进、站的这个点照结算 —— 可能把体力耗光，所以在判战败之前
 	if ctx.wait_actions > 0 and travel != null:
 		travel.wait(ctx.wait_actions, &"event")
@@ -755,8 +768,11 @@ func _after_battle(node: MapNode, kind: String, won: bool) -> void:
 				search_shown.emit(node, session)
 			return
 		_finish_search(node, session, &"encounter")
+	if kind == PuzzleSpot.DEN and won:
+		_spot_won(node)
+		return
 	_visited(node)
-	if kind == "search" and not over:
+	if kind in ["search", PuzzleSpot.DEN] and not over:
 		# 084：搜索点被余波摧毁，不能再搜 —— 配了就说一声
 		var def := _search_event(node, null, "destroyed")
 		if def != null:
@@ -1479,6 +1495,9 @@ func _open_search(node: MapNode, auto: bool = false) -> void:
 	if rules == null or rules.search == null:
 		_visited(node)
 		return
+	if auto and PuzzleSpot.on(node):
+		_spot_go(node)
+		return
 	var session := current_search
 	if session == null or session.node != node:
 		session = _search_session(node)
@@ -1542,6 +1561,169 @@ func _search_event(node: MapNode, session: SearchSession, which: String) -> Even
 			if id == "" and sr != null:
 				id = String(sr.destroyed_event)
 	return def_by_id(StringName(id)) if id != "" else null
+
+
+#region 架子、枯井、兽窝（SEARCH-01，规则在 [PuzzleSpot]）
+## 走到了，或者站着再打开
+func offer_spot(node: MapNode) -> bool:
+	if over or not PuzzleSpot.waiting(node) or rules == null or rules.search == null or items == null:
+		return false
+	last_handled_id = node.id
+	_spot_fill(node)
+	spot_shown.emit(node, &"")
+	return true
+
+
+## 第一次看见时定下架子、窝里有什么
+func _spot_fill(node: MapNode) -> void:
+	var kind := PuzzleSpot.kind_of(node)
+	var s := PuzzleSpot.state(node)
+	if kind == PuzzleSpot.WELL or s.has("items"):
+		return
+	var rng := _rng_for(node, "spot_items")
+	var ids := PuzzleSpot.items_of(kind, rules.search, items, _loot_depth(node), node, SearchSession.floor_for(node, rules.search, difficulty_def), rng)
+	ids.assign(hooks.bless_substitute(ids, rules.search.bless_chance, rules.search.bless_chance_active, rng))     # 095：赐福版照换
+	s["items"] = CrystalRoll.reroll_ids(ids, items, rng).map(func(id: StringName) -> String: return String(id))
+	s["taken"] = []
+	if kind == PuzzleSpot.DEN:
+		s["foe"] = String(_den_foe(node).get("enemy", ""))
+
+
+## 架子多拿几件
+func spot_extra() -> int:
+	return hooks.run_context().extra_searches
+
+
+## 动一次手：和搜一次一样先花时间，时间里猎手追上来就先打猎手，回来接着做（[method resume_held_option]）
+func spot_act(node: MapNode, act: StringName, arg := 0) -> bool:
+	if over or node == null or not pending.is_empty() or not pending_battle.is_empty() or not pending_ransom.is_empty():
+		return false
+	if travel == null or travel.current_id != node.id or not PuzzleSpot.can_act(node, act, arg, spot_extra()):
+		return false
+	_spot_fill(node)
+	PuzzleSpot.state(node)["next"] = arg
+	var ctx := _event_ctx(node)
+	ctx.wait_actions = SPOT_ACTIONS
+	ctx.open_search = true
+	return _wait_then(node, &"search", ctx)
+
+
+## 和搜索事件的「倒计时 −1」一样
+const SPOT_ACTIONS := 1
+
+
+func _spot_go(node: MapNode) -> void:
+	var s := PuzzleSpot.state(node)
+	if not s.has("next"):
+		return
+	var arg := int(s["next"])
+	s.erase("next")
+	if PuzzleSpot.kind_of(node) == PuzzleSpot.WELL:
+		_well_lower(node, s)
+		return
+	var wakes := PuzzleSpot.kind_of(node) == PuzzleSpot.DEN and spot_goes_wrong(node)
+	(s["taken"] as Array).append(arg)
+	_spot_search(node, rules.search, [StringName(String(s["items"][arg]))])
+	if wakes:
+		_battle_at(node, &"search", _den_foe(node), PuzzleSpot.DEN, 0)
+		return
+	if PuzzleSpot.takes_left(node, spot_extra()) == 0:
+		end_spot(node)
+	spot_shown.emit(node, &"got")     # 拿完了也看一眼最后那件是什么
+
+
+## 这一手会不会惊醒野兽、扯断绳子：概率就是界面上写的那个，按种子和第几手定
+func spot_goes_wrong(node: MapNode) -> bool:
+	var well := PuzzleSpot.kind_of(node) == PuzzleSpot.WELL
+	var k := PuzzleSpot.layer(node) if well else PuzzleSpot.taken(node).size()
+	return _rng_for(node, "spot_luck:%d" % k).randf() < (PuzzleSpot.rope_chance(node) if well else PuzzleSpot.wake_chance(node))
+
+
+## 搜一次。[param ids] 空 = 照 [param sr] 抽。东西落到脚下；[param well_layer] > 0 = 枯井的这一层，不落地，交给调用的人
+func _spot_search(node: MapNode, sr: SearchRules, ids: Array[StringName], well_layer := 0) -> GridInventory:
+	var session := _search_session(node)
+	var k := session.searches_done
+	session.rules = sr.duplicate()
+	session.rules.max_searches = k + 1
+	session.rules.encounter_curve = [0.0] as Array[float]
+	session.rng = _rng_for(node, "spot:%d" % k)     # 一手一条，和前几手抽了多少无关
+	session.keep_rng = false
+	session.given = ids
+	if well_layer > 0:
+		session.search_floor = PuzzleSpot.layer_floors(session.search_floor, well_layer)
+	current_search = session
+	search_opened.emit(node, session)
+	session.search()
+	session.traveler_options.clear()
+	var got := session.haul_box
+	if well_layer > 0:
+		session.haul_box = GridInventory.new(got.size, 0, false)
+	searches_closed -= k     # 会话记的是这个点累计几次，前几手已经进过总账
+	_finish_search(node, session, PuzzleSpot.REASON)
+	return got
+
+
+func _well_lower(node: MapNode, s: Dictionary) -> void:
+	var n := PuzzleSpot.layer(node) + 1
+	if spot_goes_wrong(node):
+		s.erase("found")
+		s.erase("bucket")
+		end_spot(node)
+		spot_shown.emit(node, &"broke")
+		return
+	var found := _spot_search(node, PuzzleSpot.layer_rules(rules.search, n), [] as Array[StringName], n)
+	s["layer"] = n
+	PuzzleSpot.keep_boxes(node, found, PuzzleSpot.box(node, "bucket", items))
+	spot_shown.emit(node, &"lowered")
+
+
+## 提上来：桶里的落到脚下，这口井结束
+func well_raise(node: MapNode) -> bool:
+	if over or PuzzleSpot.kind_of(node) != PuzzleSpot.WELL or not PuzzleSpot.waiting(node) or PuzzleSpot.layer(node) == 0:
+		return false
+	if travel == null or travel.current_id != node.id or not pending.is_empty():
+		return false
+	var bucket := PuzzleSpot.box(node, "bucket", items)
+	PuzzleSpot.state(node).erase("found")
+	PuzzleSpot.state(node).erase("bucket")
+	end_spot(node)
+	search_closed.emit(node, bucket, PuzzleSpot.REASON)
+	return true
+
+
+func end_spot(node: MapNode) -> void:
+	PuzzleSpot.state(node)["done"] = true
+	_visited(node)
+
+
+## 窝里那一只：这个点打得到的普通野兽里按权重抽，档位照搜索遭遇（走得越远越强）
+func _den_foe(node: MapNode) -> Dictionary:
+	var some := pool.duplicate() as EnemyPool if pool != null else null
+	if some == null:
+		return {}
+	some.entries = PuzzleSpot.beasts(pool, enemies, node)
+	var who := String(PuzzleSpot.state(node).get("foe", ""))
+	if who != "":
+		some.entries = some.entries.filter(func(e: EnemyPoolEntry) -> bool: return String(e.enemy) == who)
+	var whole := pool
+	pool = some
+	var out := _enemy_for(node, &"battle", _rng_for(node, "spot_foe"))
+	pool = whole
+	return out
+
+
+func _spot_won(node: MapNode) -> void:
+	var s := PuzzleSpot.state(node)
+	var rest: Array[StringName] = []
+	for i in (s["items"] as Array).size():
+		if not (s["taken"] as Array).has(i):
+			rest.append(StringName(String(s["items"][i])))
+			(s["taken"] as Array).append(i)
+	end_spot(node)
+	if not rest.is_empty():
+		spot_cleared.emit(node, rest)
+	spot_shown.emit(node, &"won")
+#endregion
 
 
 #region 宝箱（154）

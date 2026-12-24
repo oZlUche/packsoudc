@@ -21,6 +21,7 @@ var _items: LineEdit
 var _finds_row: Control
 var _temper_row: Control
 var _rarity_row: Control
+var _spot_row: Control
 var _strength_row: Control
 
 
@@ -130,6 +131,8 @@ func _build_settings() -> Control:
 	col.add_child(_temper_row)
 	_rarity_row = _number("稀有度", "rarity", "按规则")
 	col.add_child(_rarity_row)
+	_spot_row = _pair("哪一种", _spots())
+	col.add_child(_spot_row)
 	var hunters := CheckBox.new()
 	hunters.text = "猎手会来"
 	hunters.button_pressed = bool(spec["hunters"])
@@ -190,6 +193,17 @@ func _temper_pick() -> OptionButton:
 	return pick
 
 
+## 普通搜索点，还是架子、枯井、兽窝
+func _spots() -> Control:
+	var pick := OptionButton.new()
+	pick.add_item("普通搜索")
+	for kind in PuzzleSpot.KINDS:
+		pick.add_item(SpotScreen.title_of(kind))
+	pick.select(PuzzleSpot.KINDS.find(String(spec["spot"])) + 1)
+	pick.item_selected.connect(func(i: int) -> void: spec["spot"] = PuzzleSpot.KINDS[i - 1] if i > 0 else "")
+	return pick
+
+
 func _line(key: String, tip: String) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.placeholder_text = tip
@@ -220,6 +234,7 @@ func _pick_kind(kind: String, id: String) -> void:
 	_finds_row.visible = kind == "search"
 	_temper_row.visible = kind == "chest"
 	_rarity_row.visible = kind == "chest"
+	_spot_row.visible = kind == "search"
 	_strength_row.visible = kind in ["battle", "elite"]
 	_status.text = ""
 	_filter.text = ""
