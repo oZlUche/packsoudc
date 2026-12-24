@@ -488,6 +488,11 @@ func on_visit(node: MapNode) -> Array:
 			if glade < 0:
 				continue
 			key = "glade:%d" % glade
+		elif String(d.stages[s].params.get("per", "")) == "low_side":     # COMM-03：船往哪边歪就算哪边，一边只记一次；放平、船中、高舷不算
+			var hull := HullModule.of(_run)
+			if hull == null or not hull.on_low(node):
+				continue
+			key = "low:%d" % hull.low()
 		var want := String(d.stages[s].params.get("type", ""))
 		if want != "" and String(NodeEvents.effective_type(node)) != want and String(node.type) != want:
 			continue

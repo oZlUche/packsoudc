@@ -2412,6 +2412,8 @@ func _wire_events() -> void:
 				push_error("投射材料清单与战前不符，未扣除物品")
 		if mod09_ledger.claim(String(battle_seq(n, r, won)["key"]) + TALLY_TAG):     # MOD-186：同一场（场次序号）胜负只记一次
 			_tally_battle(won)
+			if won:
+				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
 		if character_id == GamblerTable.CHARACTER:
 			GamblerTable.on_battle(self, r)
@@ -2503,6 +2505,8 @@ func _wire_events() -> void:
 	hooks.register(&"before_battle", func(me: CombatantSpec, enemy: CombatantSpec, type: StringName) -> void:
 		var raid := P07AndreusTen.ambush_boost(self, type)     # P07-L1-18：暗记让这一次偷袭多削（与基础合并只取整一次）
 		_bag_count_at_battle = Feats.bag_count(self)
+		if HullModule.of(self) != null:
+			HullModule.of(self).note_fight()     # COMM-03
 		map.layout_meta.erase("ward_due")
 		RoleRun.of(self).fight_started(self, me)
 		if character_id == GardenerCards.CHARACTER:

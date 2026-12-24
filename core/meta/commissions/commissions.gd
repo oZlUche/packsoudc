@@ -64,7 +64,7 @@ const GOALS := {
 	&"camp_report": [CommissionStage.CAMP],     # 342 B2：营地里找对应的人办一次（委托页卡上的【办理】）
 	&"hand_in": [CommissionStage.CAMP],     # 342 B2：营地交货 —— 仓库里合格的几件（`params` 的 material / min，或 id），可以分批
 	&"defeat_enemies": [CommissionStage.FIELD, CommissionStage.CARRY],     # 342 B2：打赢 N 场（`params.kind` = normal 只认普通敌人、core 只认核心首领；`params.enemy` 认一种；COMM-01：`params.per` = "chapter" 每张图只记一次）
-	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层；COMM-02：`params.per` = "glade" 同一块空地只记一次
+	&"visit_nodes": [CommissionStage.FIELD, CommissionStage.CARRY],     # COMM-01：`params.top` = 只认最上一层；COMM-02：`params.per` = "glade" 同一块空地只记一次；COMM-03："low_side" 船歪着时走到低的那一舷，左右各记一次
 	&"nursery_plant": [CommissionStage.CAMP],     # 342 B3：苗圃里种下一畦（`params.crop` 认一种）
 	&"nursery_harvest": [CommissionStage.CAMP],     # 342 B3：苗圃里收一畦     # 342 B2：到访 N 处（`params.type` = 节点类型），同一局同一处只记一次
 	&"altar_offer": [CommissionStage.FIELD],     # 377：在休息点的神坛献祭（每座神坛记一次）
