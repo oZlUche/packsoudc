@@ -54,6 +54,11 @@ nodes = Array[Dictionary]([{
 "rep": 75,
 "value": 0.33
 }, {
+"effect": "bell_room",
+"id": "bell_room",
+"kind": "open",
+"rep": 75
+}, {
 "effect": "alchemy_loss",
 "id": "alchemy_loss",
 "kind": "boost",

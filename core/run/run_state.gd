@@ -157,6 +157,9 @@ var core_reward_box: GridInventory
 var intel_seen: Dictionary = {}
 ## 360 A11：上一次按落位揭示时站的点（跟着存档走；读回与脚下不符 = 旧档或漏记，按脚下补一次）
 var _intel_at := -2
+## WEATHER-01：这一趟的天候（空 = 晴天），进图时定下、整局不变；起雾时已经看清的点
+var weather: StringName = &""
+var fog_seen: Dictionary = {}
 ## 320 A4：开局换了哪些点（诊断用，不进存档）
 var advanced_report: Dictionary = {}
 ## 101 第 0 刀：这一局装了哪些模块（id → [RunModule]）。**本类不认识任何具体模块** —— 加一种玩法不用改这里。
@@ -210,6 +213,8 @@ signal stepped(node_id: int, reason: StringName)
 signal arrived(node_id: int, first_time: bool)
 ## MAP05-B：人已经挪到新点、侵蚀与惩罚结算完，猎手的回合与这个点的事都还没开始
 signal walking(intent: MoveIntent)
+## WEATHER-02 暖冬：这条冰面走过以后断了
+signal ice_broke(a: int, b: int)
 ## 320 A9：一件道具永久损毁了（侵蚀满值）
 signal item_destroyed(inst: ItemInstance, reason: StringName)
 ## 信仰重构 A：选择或联系状态变了（改信、不奉神、主信物移出 / 放回 / 标了不参战）。HUD 与悬浮窗听
@@ -401,6 +406,8 @@ var meta: MetaState = null:
 		meta = v
 		if events != null:
 			events.meta = v
+		if travel != null:
+			travel.new_place_every = _new_place_every()     # PAGES-02：读档回来才接上局外，挎包变没变好这时才知道
 ## 事件层（063）：定义表由持有方给（id → EventDef，存档只写 id）。空表 = 每个点踩上去直接发生
 var event_defs: Dictionary = {}:
 	set(v):
@@ -439,9 +446,14 @@ static func start(
 	s.map_scale = p_scale
 	s.module_inputs = p_module_inputs.duplicate(true)
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
+	s.weather = StringName(String(p_module_inputs.get(Weather.INPUT, "")))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
-	s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
+	if p_module_inputs.has(MapRubbing.INPUT):
+		s.map = MapRubbing.build(p_module_inputs[MapRubbing.INPUT], p_chapter.map_source, p_seed)     # RUBBING-01：照拓本铺
+		s.module_inputs.erase(MapRubbing.INPUT)
+	else:
+		s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
 	if s.map == null:
 		return null
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额
@@ -450,6 +462,7 @@ static func start(
 	if s.pool != null:
 		EnemyPlacer.fill(s.map, s.pool, p_enemies, p_items, p_chapter.difficulty, s.scale_id(), s.carry_rule, s.bag_pool,
 			p_difficulty if p_chapter.profile == &"" else null)     # 360 第二批：A1 / A4 / A8 配装变好（有档案的章不吃）
+		Weather.bring_herds(s, p_difficulty if p_chapter.profile == &"" else null)     # WEATHER-01：兽群过境。在首领、守卫之前，后面的照常改
 		if p_chapter.id == MineCore.CHAPTER:
 			MineCore.apply(s, p_difficulty)     # MAP04-C：首领由敌池二选一，这里只补入图迹象（不看见闻）
 		elif p_chapter.id == FordCore.CHAPTER:
@@ -483,6 +496,7 @@ static func start(
 		PaidExtracts.mark(s.map, s.economy)     # 360 A5：不设付费撤离点
 	if p_difficulty != null and p_chapter.profile == &"":
 		DifficultyMap.trim_rests(s.map, p_difficulty.rest_keep_percent, p_seed)     # 360 A5：休息点变少
+	Weather.light_altar(s)     # WEATHER-02：旧阵回光
 	EventPlacer.fill(s.map, s.node_rules, s.faith_enabled)
 	ChestPlacer.roll(s.map, s.node_rules.chest if s.node_rules != null else null, p_chapter.chest_skin)     # 154：宝箱的稀有度与皮肤生成时就定
 	s.rng = RunRNG.new(p_seed)
@@ -530,6 +544,8 @@ static func start(
 		if not s.board.try_add(copy, true) and not s.storage.admit(copy):
 			return null
 		s.record_source(copy, "warehouse", [], inst.uid)
+	if p_module_inputs.has(Sluice.INPUT) and not Sluice.apply(s.map, p_module_inputs[Sluice.INPUT]):
+		return null     # SLUICE-01：点和内容都定了才改路；预览上那两条路对不上就不出发
 	s.travel = MapTravel.new(s.map, ActionClock.new())
 	s._start_pauses()
 	s._wire_events()
@@ -607,7 +623,7 @@ func _remark_extracts() -> void:
 		PaidExtracts.mark(map, economy)
 	var cd := CountdownModule.of(self)
 	if cd != null and chapter != null and chapter.closing_extract:
-		PaidExtracts.mark_closing(map, cd.limit())
+		Weather.close_early(self, PaidExtracts.mark_closing(map, cd.limit()), cd.limit())
 	_trim_extracts()
 
 
@@ -665,6 +681,9 @@ func _after_move(was_visited: bool, reason: StringName) -> void:
 		_arrived_again(travel.current_id)
 	skills.on_step()     # 冷却与躲避在猎手的回合之后减：躲 3 步就是 3 个猎手回合够不着（082）
 	stepped.emit(travel.current_id, reason)     # 101：走完一步 —— 模块自己接（赐福、倒计时归零 = 行动失败）
+	var bell := BellModule.of(self)
+	if bell != null and bell.take_turn():
+		events.waited.emit(current_node(), 0)     # BELL-01：欠着的那次等待，猎手和时效的一回合在这里补
 
 
 ## MOD-07：按点暂存没在工作时，地上还有实物 = 无合法归属，按原整理流程留在这个点
@@ -736,6 +755,12 @@ func _arrival_gate(intent: MoveIntent, _first_visit: bool) -> bool:
 		return false
 	hunters.on_player_step()
 	return events != null and int(events.pending.get("hunter", -1)) >= 0
+
+
+## WEATHER-02 暖冬：走过的冰面断开
+func _melt_ice(intent: MoveIntent, _fresh: bool, _first: bool) -> void:
+	for e in Weather.melt(self, intent):
+		ice_broke.emit(e.from_id, e.to_id)
 
 
 ## 134：有挂起的进点吗（猎手在进点之前追上了，这个点的事还没发生）
@@ -1066,6 +1091,9 @@ func buff_context() -> RunContext:
 	var meal := MealModule.of(self)     # 355：灰灯食堂的那一锅（饱腹没了就不加）
 	if meal != null:
 		meal.modify(ctx)
+	var food := FoodModule.of(self)     # DISH-01：地方菜的负重、眼力、休息
+	if food != null:
+		food.modify(ctx)
 	# 马库斯「行军」：所有信仰；装备（weapon、shield、armor）每层减 5%，五层封顶，乘在原操练之后。
 	if character_id == &"marcus":
 		var lv := LevelModule.of(self)
@@ -1090,6 +1118,7 @@ func buff_context() -> RunContext:
 		var haul := MerchantCards.weight_rule(self)
 		if not haul.is_empty():
 			ctx.weight_pct.append(haul)
+	Weather.modify(self, ctx)     # WEATHER-01
 	return ctx
 
 
@@ -1241,10 +1270,10 @@ func install_modules() -> void:
 		install_module(MarcusVeteranModule.new())
 	GardenerCards.attach(self)     # GARDENER-03
 	if chapter != null and chapter.chill_rule != null:
-		install_module(ChillModule.make(chapter.chill_rule))     # MAP05-B：写了寒意规则的章节才有
+		install_module(ChillModule.make(Weather.chill_rule(self, chapter.chill_rule)))     # MAP05-B：写了寒意规则的章节才有
 		HandWarmer.attach(self)     # MAP05-E：手炉自动添火
 	if chapter != null and chapter.root_rule != null:
-		install_module(RootModule.make(chapter.root_rule))     # MAP06-B：写了根须规则的章节才有
+		install_module(RootModule.make(Weather.root_rule(self, chapter.root_rule)))     # MAP06-B：写了根须规则的章节才有
 	if SpecialtyModule.wanted(self):
 		install_module(SpecialtyModule.new())     # FACTION-01：带了阵营专精才装
 	if ShelfModule.wanted(self):
@@ -1255,6 +1284,8 @@ func install_modules() -> void:
 		install_module(RouteQuoteModule.new())     # ENVOY-01：边境使团 50 声望才装
 	if AdvanceOrderModule.wanted(self):
 		install_module(AdvanceOrderModule.new())     # ENVOY-02：边境使团 75 声望才装
+	if BellModule.wanted(self):
+		install_module(BellModule.new())     # BELL-01：魔法师协会 75 声望才装
 	if JointModule.wanted(self):
 		install_module(JointModule.new())     # JOINT-02：选了联合服务才装
 	if GuildModule.wanted(self):
@@ -1568,10 +1599,18 @@ func carry_weight() -> int:
 	elif character_id == GardenerCards.CHARACTER and board != null:
 		discount = GardenerCards.weight_relief(board, rules)     # GARDENER-03【篱笆】【轻装采收】
 	discount += HaulRelief.total(board)     # BAG-HAUL-01：运输架、肩带
+	discount += int(haul_frame()["total"])     # TECH-TREE-03【驮架】
 	var roots := RootModule.of(self)
 	if roots != null and board != null:
 		discount -= roots.weight()     # MAP06-B
 	return maxi(0, ItemWeight.total_scaled(board, rules) + EarthHeavenPerk.extra_weight(self) - discount)     # 256：操练的武器减重；大地之神【磐石】大地加重
+
+
+## TECH-TREE-03【驮架】现在减了哪只包里的哪几件（[method HaulFrame.plan]）；没有这一项全是 0
+func haul_frame() -> Dictionary:
+	var ctx := buff_context()
+	var base := character.weight_capacity if character != null else 0
+	return HaulFrame.plan(board, floori(base * ctx.haul_frame_cap / 100.0), ctx.weight_pct)
 
 
 ## 负重上限 = 角色的 ×（1 + 科技的百分比）+ 加算（[method RunContext.carry_capacity_of]，149）。0 = 不算负重（没角色、角色没配）
@@ -1602,7 +1641,7 @@ func encumbrance_line() -> String:
 
 ## 算超重耗时用的重量：护送夹袋护着的那件不算（BAG-PACK-03）。级数和携带上限照旧按 [method carry_weight]
 func road_weight() -> int:
-	return maxi(0, carry_weight() - HaulRelief.escort_weight(board))
+	return maxi(0, carry_weight() - HaulRelief.escort_weight(board, haul_frame()["cuts"]))
 
 
 ## 重算级数：写进走路的倍数，级数真变了才发 [signal encumbrance_changed]。棋盘变了、换了角色、开局 / 读档后调
@@ -1633,7 +1672,7 @@ func _spend_spare() -> void:
 func _new_place_every() -> int:
 	var best := 0
 	for bag in board.bags() if board != null else []:
-		var n := (bag as ItemInstance).def.bag_new_place_every
+		var n := LogPages.every_of((bag as ItemInstance).def, meta)     # PAGES-02
 		if n > 0 and (best == 0 or n < best):
 			best = n
 	return best
@@ -1644,7 +1683,7 @@ func _step_mult(intent: MoveIntent) -> int:
 	var base := travel.action_cost_mult if travel != null else 1
 	if encumbrance == null or travel == null or not travel.walks_back(intent):
 		return base
-	var half := HaulRelief.return_half(board)
+	var half := HaulRelief.return_half(board, haul_frame()["cuts"])
 	if half <= 0:
 		return base
 	return encumbrance.travel_mult_of(encumbrance.level_of(maxi(0, road_weight() - half), carry_capacity()))
@@ -2141,6 +2180,11 @@ func difficulty_from_snapshot() -> DifficultyDef:
 ## 开了：揭示过的看得见（落位时离脚下 [member DifficultyDef.intel_range] + 侦察距离步以内的记进来）。
 ## MOD-276：只读 —— 查询（浮窗、预览）不改已见，揭示只在 [method _reveal_intel]（实际落位）
 func intel_visible(id: int) -> bool:
+	return not Weather.hidden(self, id) and intel_known(id)
+
+
+## 不管天候，只看难度的敌情范围
+func intel_known(id: int) -> bool:
 	if not _intel_on():
 		return true
 	return intel_seen.has(id)
@@ -2154,7 +2198,7 @@ func _intel_on() -> bool:
 ## 被挂起还没进的点（猎手先追上）不揭示，进了（[signal MapTravel.moved]）才揭示
 ## [param at] = 落的那个点（[signal MapTravel.moved] 给的目的地：进点的事当场又把人挪走时也不漏）；不给 = 脚下
 func _reveal_intel(at: int = -1) -> void:
-	if not _intel_on() or travel == null or map == null:
+	if travel == null or map == null:
 		return
 	if at < 0:
 		if travel.is_holding():
@@ -2162,12 +2206,20 @@ func _reveal_intel(at: int = -1) -> void:
 		at = travel.current_id
 	if at < 0 or not map.has_node(at):
 		return
+	Weather.look(self, at)
+	if not _intel_on():
+		return
 	_intel_at = at
 	var reach := difficulty.intel_range + int(floor(hooks.run_context().scout_range))
 	var dist := MapNavigator.distance_map(map, at)
 	for id in dist:
 		if int(dist[id]) <= reach:
 			intel_seen[int(id)] = true
+
+
+## DISH-01：看得远了，站着的这个点再看一圈
+func look_around() -> void:
+	_reveal_intel()
 
 
 ## 320 A1：这一局普通敌人的生命倍率（有档案的章不吃）
@@ -2300,6 +2352,7 @@ func _wire_events() -> void:
 	hooks.register(&"battle_player_spec", _compile_player.bind(false, true))
 	hooks.register(&"loot_context", _loot_context)
 	hooks.register(&"run_context", buff_context)
+	hooks.register(&"water_searches", func(node: MapNode) -> int: return Weather.water_searches(self, node))
 	hooks.register(&"has_buff_tag", has_buff_tag)
 	hooks.register(&"red_hold", func(node: MapNode, _type: StringName, content: Dictionary) -> void:
 		RedSources.arm(content, self, events._rng_for(node, "red_hold")))
@@ -2395,6 +2448,10 @@ func _wire_events() -> void:
 	# 进入的那一次检查插在节点事件前面（bind 把 handle 挂上了，这里再包一层）
 	travel.on_node_event = _on_arrive
 	travel.entering.connect(_role_arrival)
+	if weather == Weather.MILD:
+		travel.entering.connect(_melt_ice)     # WEATHER-02：被猎手拦在路上的不算走过
+	elif weather == Weather.UPDRAFT:
+		travel.climb_free = func(i: MoveIntent) -> bool: return Weather.climbs(self, i)     # WEATHER-02
 	travel.arrival_gate = _arrival_gate     # 134：猎手战插在进点的事件队列前面
 	travel.moved.connect(func(i: MoveIntent, _first: bool): _reveal_intel(i.to_id))
 	travel.moved.connect(func(i: MoveIntent, _first: bool): MerchantRoute.on_moved(self, i.to_id))     # ROLE-MERCHANT-01：交货 / 货没了     # MOD-276：进了点 = 落位，揭示这一圈
@@ -2692,6 +2749,9 @@ func _set_phase(p: int, reason: StringName) -> void:
 	if phase == p:
 		return
 	if not is_over() and p in [Phase.EXTRACTED, Phase.DEFEATED]:
+		var bell := BellModule.of(self)
+		if bell != null:
+			bell.settle(true)     # BELL-01：欠着的时间算进这一趟
 		GamblerTable.close(self, p == Phase.EXTRACTED)
 		var roots := module(RootModule.ID) as RootModule
 		if roots != null:
@@ -2775,6 +2835,8 @@ func to_dict() -> Dictionary:
 		"module_skipped": _saved_skips(),
 		"modules": _modules_to_dict(),     # 101：每个模块自己的状态；加模块 = 新键、带默认值，不升版
 	}
+	if weather != &"":
+		out["weather"] = {"kind": String(weather), "seen": fog_seen.keys()}     # WEATHER-01：晴天不写键
 	if not gallery.is_empty():
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
@@ -3091,6 +3153,10 @@ static func from_dict(
 	s.faithless_run = P07FaithlessRun.restore(d.get("faithless_run", null))     # P07-L1-04
 	for raw in d.get("intel_seen", []):     # 360 A11；旧档没有 = 空（开局之后走一步就补上）
 		s.intel_seen[int(raw)] = true
+	if d.get("weather") is Dictionary and Weather.ALL.has(StringName(String(d.weather.get("kind", "")))):     # WEATHER-01
+		s.weather = StringName(String(d.weather["kind"]))
+		for raw in d.weather.get("seen", []):
+			s.fog_seen[int(raw)] = true
 	s._intel_at = int(d.get("intel_at", -2))     # MOD-276：旧档没有 = -2（读完按脚下补）
 	s.hunters_saved = d.get("hunters", {}) if d.get("hunters", {}) is Dictionary else {}
 	s.erosion_saved = d.get("erosion", {}) if d.get("erosion", {}) is Dictionary else {}

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_lr4y2"]
+[ext_resource type="Script" path="res://core/run/effects/haul_frame_bonus.gd" id="2_e2lhh"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_6tajs"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_g65mi"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_m3md3"]
+
+[sub_resource type="Resource" id="Resource_8omob"]
+script = ExtResource("2_e2lhh")
+percent = 30
+cap = 25
+
+[resource]
+script = ExtResource("5_m3md3")
+id = &"tech_hauling_frame_3"
+display_name = "驮架（科技）"
+display_names = {
+"en": "Pack Rig (Tech)"
+}
+description = "负重上限 +{haul_frame_percent}%，一只包里的普通材料减重一半，最多减基础负重的 {haul_frame_cap}%"
+scope = 0
+effects = Array[ExtResource("1_lr4y2")]([SubResource("Resource_8omob")])
