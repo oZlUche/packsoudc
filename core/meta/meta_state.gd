@@ -90,6 +90,8 @@ var briefing_seen: Array[StringName] = []
 ## 091（计划书阶段 3）：剧情 / 事件的**局外旗标**（名字 → 数）。事件的条件 `has_flag` 看它、后果 `set_flag` 立它；跟局外存档。
 ## 「剧情推进到哪」「见过谁」就记在这里，营地对话、章节开场按它挑话
 var flags: Dictionary = {}
+## LETTER-01：守夜人的信（[WatchLetters]）—— {"came": 来过几封, "said": [每封选了哪种回法]}；没来过是空的
+var letters: Dictionary = {}
 ## 110：局外科技等级 —— 科技 id（字符串）→ 已到第几级（没有 = 0）。怎么升见 [TechService]
 var tech_levels: Dictionary = {}
 ## 110：上交中的材料 —— 科技 id（字符串）→ {道具 id（字符串）→ 已交件数}。上交即消耗；升级成功后清这一项
@@ -553,6 +555,7 @@ func absorb(result: RunResult, death_refund_percent: int = 0, grant_insight: boo
 			got["funds"] = refund
 	for tid in result.tickets:     # 作者 11-28 选 B：局内掉的券不论胜负都进券夹
 		add_ticket(StringName(String(tid)), int(result.tickets[tid]))
+	WatchLetters.after_run(self, result.run_id)     # LETTER-01：胜负都算一次出征
 	if result.star_funds > 0:     # 作者 11-26 日神【众星】：不论胜负
 		funds += result.star_funds
 		got["funds"] = int(got.get("funds", 0)) + result.star_funds
@@ -1246,6 +1249,8 @@ func to_dict() -> Dictionary:
 	}
 	if not gallery.untouched():
 		out["gallery"] = gallery.to_dict()     # GALLERY-01：老存档没碰过就不写键
+	if not letters.is_empty():
+		out["letters"] = letters.duplicate(true)     # LETTER-01：没来过信就不写键
 	if library_learned:
 		out["library_learned"] = true
 	if loft_learned:
@@ -1496,6 +1501,7 @@ static func from_dict(d: Dictionary, items: ItemDatabase, p_rules: MetaRules = n
 			m._next_uid = maxi(m._next_uid, inst.uid + 1)
 	P06MapParcels.from_save(m, d, items)     # P06-3 r2：老档没有 = 没有包，不凭空造；第一轮的遗失行囊按原图迁移一次
 	m.commissions = CommissionBook.from_dict(d.get("commissions", null))     # 336：老档没有 = 全空
+	m.letters = WatchLetters.from_save(d.get("letters", null))     # LETTER-01：老存档从第一封开始
 	m.vault = CollectorVault.from_dict(d.get("collector_vault", null), items, m.vault.per_chance)     # VAULT-01：老档没有 = 从零开始
 	m.gallery = Gallery.from_dict(d.get("gallery", null), int(d.get("runs", 0)) == 0)     # GALLERY-01：老存档打开是空的
 	m.nursery = Nursery.from_dict(d.get("nursery", null), items)     # 342 B3；作者 11-21：每片地是一块棋盘

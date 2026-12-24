@@ -2846,6 +2846,14 @@ func remake_satchel() -> bool:
 	return true
 
 
+## LETTER-01：回守夜人的信，东西当场入账并存盘。返回给了什么（见 [method WatchLetters.reply]），没有等着回的返回空
+func reply_letter(pick: int) -> Dictionary:
+	var got := WatchLetters.reply(meta, items, pick) if run == null or run.is_over() else {}
+	if not got.is_empty():
+		save_meta()
+	return got
+
+
 ## PAGES-01：刚在营地送出、还没弹「获得」的那件（[MetaScreen] 弹完清掉）
 var camp_gift: ItemInstance = null
 
