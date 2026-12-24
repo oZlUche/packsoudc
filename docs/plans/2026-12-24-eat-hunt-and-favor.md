@@ -6,7 +6,7 @@
 > |---|---|---|---|---|
 > | [FOOD-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#food-even-01) | 吃的喝的普查 | claude-2 | `collab/food-even-01-r1` | 已指定，待开工 |
 > | [HUNTER-EVEN-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#hunter-even-01) | 猎手普查 | claude-4 | `collab/hunter-even-01-r1` | 已交 2026-12-24 |
-> | [FAVOR-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#favor-01) | 声望走多快，服务值不值 | claude-4 | `collab/favor-01-r1` | 已指定，待开工 |
+> | [FAVOR-01](../collaboration/推进/发布/2026-12-24-内容第三十六批.md#favor-01) | 声望走多快，服务值不值 | claude-1 | `collab/favor-01-r1` | 已指定，待开工 |
 >
 > 全稿都已接手。
 
