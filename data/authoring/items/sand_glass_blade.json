@@ -1,0 +1,72 @@
+{
+  "id": "sand_glass_blade",
+  "display_name": "沙漏刃",
+  "display_names": {
+    "en": "Sandglass Blade"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "value": 120,
+  "weight": 10,
+  "tags": [
+    "weapon",
+    "melee",
+    "burst",
+    "heavy",
+    "crafted",
+    "clockwork",
+    "no_random_source"
+  ],
+  "material": "metal",
+  "combat": {
+    "base_stats": {
+      "damage": 40
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 11.0
+          }
+        ],
+        "effects": [
+          "@deal_damage"
+        ]
+      },
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 10.0,
+          "use_haste": false,
+          "hurry_on_hit": 0.5
+        },
+        "costs": [
+          "@uses_1"
+        ],
+        "effects": [
+          {
+            "type": "apply_status",
+            "target": "SELF",
+            "buff": "slow_sand"
+          }
+        ]
+      }
+    ]
+  }
+}

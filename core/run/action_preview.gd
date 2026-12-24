@@ -94,6 +94,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	var cold := {}
 	var cold_cost := 0
 	var socks := OldMapEvents.sock_steps(run)
+	var soles := BootsRun.dry_left(run) if wait_cost == 0 else 0     # FUSE-01：踩水靴
 	var cover := run.vitality.cover if run.vitality != null else 0     # TECH-TREE-02：余粮先抵
 	total += wait_cost
 	for i in path.size():
@@ -143,6 +144,9 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 				var node := run.map.get_node(id)
 				if node == null or bands < 0 or node.erosion_band > bands or dry:
 					continue
+				if soles > 0:
+					soles -= 1
+					continue
 				var hit := _erosion_at(run, field, bands - node.erosion_band, bands >= field.max_band, balance, vit_left)
 				var saved := mini(cover, int(hit[VITALITY]))
 				cover -= saved
@@ -164,7 +168,7 @@ static func _preview(run: RunState, intents: Array[MoveIntent], path: Array[int]
 	if not cold.is_empty() and (int(cold["level"]) != chill.level or cold_cost > 0):
 		out[CHILL] = [chill.level, int(cold["level"]), cold_cost]
 	if int(cold.get("spared", 0)) > 0:
-		for it in HandWarmer.fuel_of(run).slice(0, int(cold["spared"])):
+		for it in HandWarmer.fuel_of(run).slice(0, maxi(0, int(cold["spared"]) - BootsRun.rain_left(run))):
 			(out[BURNED] as Array[String]).append(Names.of(it.def))
 	out[HUNTERS] = _hunters_near(run, path)
 	var room := load_room(run) if wait_cost == 0 else [0, 0]

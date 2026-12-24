@@ -1,0 +1,9 @@
+{
+  "id": "fuse_echo_gloves",
+  "inputs": [
+    "left_glove",
+    "falconer_glove"
+  ],
+  "output": "echo_gloves",
+  "adjacent": true
+}

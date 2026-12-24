@@ -328,6 +328,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.def.id == CountdownModule.SPARE_HOUR:
 		lines.append(UiText.t("tip.spare_hour") % CountdownModule.SPARE_CLOCK)     # HOUR-BOSS-03
 	lines.append_array(Gloves.tip_lines(inst, board))     # GLOVE-01
+	lines.append_array(TwoInOne.tip_lines(inst, board))     # FUSE-01
 	lines.append_array(Outfits.tip_lines(inst, board))     # SET-01
 	lines.append_array(BorrowedUmbrella.tip_lines(inst))     # CHAIN-03
 	lines.append_array(LaterEvents.tip_lines(inst))     # LATER-01

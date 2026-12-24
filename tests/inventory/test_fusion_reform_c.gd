@@ -250,6 +250,8 @@ static func _expected_no_random() -> Array[String]:
 	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
 	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	out.append_array(["moth_dust"])     # NIGHT-01 蛾子身上的粉
+	# FUSE-01：八件只能合出来
+	out.append_array(["bell_hammer", "anchor_shield", "lamp_hook", "sand_glass_blade", "rain_boots", "echo_gloves", "sap_blade", "twin_mirror"])
 	return out
 
 

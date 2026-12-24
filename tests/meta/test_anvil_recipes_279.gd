@@ -2,6 +2,7 @@
 ## 14 张拼接（两件贴着、点锤合 —— `RecipeDef.adjacent`，拖上去合的查不到它们）
 extends RefCounted
 
+const TestFuse01 := preload("res://tests/battle/test_fuse_01.gd")     # FUSE-01 的八张在那边测
 const TestReformC := preload("res://tests/inventory/test_fusion_reform_c.gd")
 
 const T110 := preload("res://tests/meta/test_tech.gd")
@@ -123,7 +124,7 @@ static func run_fusions(t: TestCase) -> void:
 	var db := T110._db()
 	var fuse: Array[RecipeDef] = []
 	for r in RecipeDef.load_all():
-		if String(r.id).begins_with("fuse_") and not TestReformC.NEW.has(r.id):     # 310：改造 C 批新加的六张另测（tests/inventory/test_fusion_reform_c.gd）；迁过来的 9 张生存配方不是 fuse_*
+		if String(r.id).begins_with("fuse_") and not TestReformC.NEW.has(r.id) and not TestFuse01.MADE.has(r.output):     # 310：改造 C 批新加的六张另测（tests/inventory/test_fusion_reform_c.gd）；迁过来的 9 张生存配方不是 fuse_*
 			fuse.append(r)
 	t.eq(fuse.size(), 14, "14 张")
 	for r in fuse:
