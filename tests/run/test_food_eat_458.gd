@@ -87,7 +87,7 @@ static func run_eat_once(t: TestCase) -> void:
 	t.eq(float(fm.stats_of(pouch)[BattleStats.MAX_STAMINA]), 100.0, "药草囊里吃的口粮：80 × 1.25")
 	# 走步：每步少一步，到 0 没了
 	for k in 8:
-		run.stepped.emit(run.travel.current_id, &"test")
+		run.wait_in_place(1)
 	t.eq(fm.count(), 0, "走 8 步之后都过期了")
 	t.eq(_stamina(run), base, "过期后耐力上限回到原样")
 	# 敌人：不跳过食物（编译入参不填 skip_tags），带着照旧给
@@ -101,6 +101,40 @@ static func run_eat_once(t: TestCase) -> void:
 		est += StatMath.to_float((it as CompiledItem).stats.total_of(BattleStats.MAX_STAMINA))
 	t.eq(est, 80.0, "敌人带着的口粮照旧给 80")
 	Support.cleanup(PREFIX)
+
+
+static func run_spent_steps(t: TestCase) -> void:
+	t.begin("MOD-656 食物按花掉的行动点减：一次等两点减二、免费不减、负重一步花两点减二、暂停期间不补扣、吃之前花的不算")
+	var c = NodeScreens._content()
+	var f := Support.flow(c, PREFIX + "_c")
+	var run := f.begin(c.chapter, NodeScreens._kit(c), 4)
+	if run == null:
+		t.check(false, "开局")
+		Support.cleanup(PREFIX + "_c")
+		return
+	f.pick_spawn(run.map.entry_ids[0])
+	var fm := FoodModule.of(run)
+	var put := func(left: int) -> void:
+		fm.entries.assign([{"id": "ration", "left": left, "steps": left, "mult": 1.0, "fruit": false}])
+	var left := func() -> int: return int(fm.entries[0]["left"]) if fm.count() > 0 else 0
+	put.call(5)
+	run.wait_in_place(2)
+	t.eq(left.call(), 3, "一次等两点：5 → 3")
+	run.travel.wait(1, &"bell")     # 原样结清欠的钟：不发「走完一步」
+	t.eq(left.call(), 2, "补付的时间也算")
+	run.stepped.emit(run.travel.current_id, &"step")
+	t.eq(left.call(), 2, "免费的一步不减")
+	run.travel.clock.spend(2)
+	t.eq(left.call(), 2, "走到之前还没扣")
+	run.stepped.emit(run.travel.current_id, &"step")
+	t.eq(fm.count(), 0, "一步花两点：刚好用完就没了")
+	put.call(3)
+	run.set_module_enabled(&"food", false)
+	run.wait_in_place(2)
+	run.set_module_enabled(&"food", true)
+	run.wait_in_place(1)
+	t.eq(left.call(), 2, "暂停期间花的不补扣")
+	Support.cleanup(PREFIX + "_c")
 
 
 static func run_fruit_drinks_roast(t: TestCase) -> void:

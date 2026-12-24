@@ -3,7 +3,7 @@
 ## - 能吃的是 [member ItemDef.eat_steps] > 0 的道具（口粮、腌肉干、熏鱼、行军军粮……），还有水果（作者 12-06「让水果可以生吃」：
 ##   食堂表里归「水果」的食材，生吃给它下锅那一行的每秒回血，持续 [constant FRUIT_STEPS] 步；作者 12-12 起换成【回春】/【再生】层数，和那顿饭相加）。
 ## - 酒水这类另有 [member ItemDef.eat_axes]：每份每场开战带几层标准轴。吃下去这件就从棋盘上拿走，
-##   它 [member ItemDef.combat] 的基础属性变成一份「饱食」，走 N 步（每花一个行动点 −1，和地图 buff 同一个计时）后没了。
+##   它 [member ItemDef.combat] 的基础属性变成一份「饱食」，走 N 步后没了：每花一个行动点 −1，休息花两点就减二，免费的一步不减（MOD-656）。
 ## - N = eat_steps ± [constant SPREAD]（随机，至少 1）；同一种吃几次就叠几份，各自倒数，不封顶。
 ## - 吃的时候这件在对口的包里（药草囊），数值 × 包的 [member ItemDef.bag_amount_mult]（药草囊 = 量更多）。
 ## - 自然【食物翻倍】（[FoodDoublePerk]）把饱食的数值翻倍（急速除外）；按食物件数算的自然效果改数「生效中的饱食」（[method count]）。
@@ -28,6 +28,8 @@ signal food_changed()
 var entries: Array[Dictionary] = []
 ## 一局吃过几次（随机种子用，读档接着数）
 var eaten_total: int = 0
+## 花掉了、还没从各份上扣的行动点。走一步等到走完（[signal RunState.stepped]）再扣，进点那一下还算吃着
+var _due: int = 0
 var _wired: RunState = null
 
 
@@ -47,6 +49,9 @@ func install(run: RunState) -> void:
 		_wired = run
 		if not run.stepped.is_connected(_on_stepped):
 			run.stepped.connect(_on_stepped)
+		if run.travel != null:
+			run.travel.clock.advanced.connect(func(_total: int, delta: int) -> void: _due += delta)
+			run.travel.waited.connect(func(_actions: int) -> void: _settle())     # 原地耗时当场扣
 		if run.events != null and not run.events.rested.is_connected(_on_rested):
 			run.events.rested.connect(_on_rested)
 	if run.hooks != null:
@@ -356,16 +361,16 @@ func compile_into(input: CompileInput) -> void:
 			input.shift_axis(StringName(String(a)), int(ax[a]))
 
 
-## 花掉一个行动点：每份少一步，到 0 就没了
-func tick() -> void:
+## 花掉 [param n] 个行动点：每份少 n 步，到 0 就没了
+func tick(n: int = 1) -> void:
 	if paused:
 		return
-	if entries.is_empty():
+	if n <= 0 or entries.is_empty():
 		return
 	var had_dish := not dish().is_empty()
 	var i := entries.size() - 1
 	while i >= 0:
-		var left := int(entries[i]["left"]) - 1
+		var left := int(entries[i]["left"]) - n
 		if left <= 0:
 			entries.remove_at(i)
 		else:
@@ -377,7 +382,13 @@ func tick() -> void:
 
 
 func _on_stepped(_node_id: int, _reason: StringName) -> void:
-	tick()
+	_settle()
+
+
+func _settle() -> void:
+	var n := _due
+	_due = 0     # 暂停期间花的不补扣
+	tick(n)
 
 
 func _on_rested(_node: MapNode, _got: int) -> void:
