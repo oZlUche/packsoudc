@@ -591,6 +591,9 @@ func _after_option(node: MapNode, type: StringName, ctx: EventContext, fled: boo
 		else:
 			var fight_type := type if type in [&"battle", &"elite", &"core"] else &"battle"
 			var content := node.content if EnemyKit.has_enemy(node.content) else _enemy_for(node, &"battle", _rng_for(node, "event_enemy"))
+			if ctx.battle_prize >= 0:
+				content = content.duplicate(true)
+				content[PRIZE_KEY] = ctx.battle_prize
 			_battle_at(node, fight_type, content, "node")
 	elif ctx.proceed:
 		_proceed(node, type)
@@ -624,6 +627,8 @@ const HELD_FLAGS := ["open_search", "open_shop", "start_battle", "proceed", "rev
 func _hold_of(node: MapNode, type: StringName, ctx: EventContext, fled: bool, search_stage: bool, saved_encounter: Dictionary) -> Dictionary:
 	var d := {"node": node.id, "type": String(type), "fled": fled, "search_stage": search_stage,
 		"next_event": String(ctx.next_event), "teleport_to": ctx.teleport_to, "teleport_cost": ctx.teleport_cost}
+	if ctx.battle_prize >= 0:
+		d[PRIZE_KEY] = ctx.battle_prize
 	for f in HELD_FLAGS:
 		if bool(ctx.get(f)):
 			d[f] = true
@@ -651,6 +656,7 @@ func resume_held_option() -> bool:
 	ctx.next_event = StringName(String(held.get("next_event", "")))
 	ctx.teleport_to = int(held.get("teleport_to", -1))
 	ctx.teleport_cost = int(held.get("teleport_cost", 0))
+	ctx.battle_prize = int(held.get(PRIZE_KEY, -1))
 	var enc: Dictionary = held.get("encounter", {}) if held.get("encounter", {}) is Dictionary else {}
 	return _after_option(node, StringName(String(held.get("type", ""))), ctx, bool(held.get("fled", false)),
 		bool(held.get("search_stage", false)), enc)
@@ -1296,6 +1302,8 @@ func _settle_won(node: MapNode, type: StringName, content: Dictionary, loot_ctx:
 
 ## [method won_rolled] 把核心奖励的裁定放在这个键里交回（[method _settle_won] 取走，不进尸体）
 const CORE_DECISION := "_core_decision"
+## MAP07-F：事件里开的这一场，打赢另给一件搜索物，记的是保底稀有度（[member StartBattle.prize_rarity]）
+const PRIZE_KEY := "event_prize"
 
 
 ## 打赢 [param node] 这一场尸体里会有的东西（只算，不发信号、不动地图）：掉落、劣化版（281）、精英与首领多给的那一件（不进宝箱的）、守卫的失效版、
@@ -1324,6 +1332,9 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 		_strip_faith(rolled)
 	if node != null:     # UNIQUE-01：专属掉落（只有精英、首领有几率）另掷，随机数另起一条，不挪别的掉落
 		(rolled["treasure"] as Array).append_array(map_drop_ids(node, type))
+	var prize := _event_prize(node, content)
+	if prize != &"":
+		(rolled["treasure"] as Array).append(prize)
 	var spoil := Weather.herd_drop(content, enemies, items) if hooks.run_context().herd_spoils else &""     # WEATHER-01 兽群过境
 	if spoil != &"":
 		(rolled["treasure"] as Array).append(spoil)
@@ -1336,6 +1347,17 @@ func won_rolled(node: MapNode, type: StringName, content: Dictionary, ctx: LootC
 	if eligible:
 		rolled[CORE_DECISION] = decision
 	return rolled
+
+
+## MAP07-F：事件里说好打赢另给的那一件（没说 = 空）。随机数另起一条，不挪别的掉落
+func _event_prize(node: MapNode, content: Dictionary) -> StringName:
+	if node == null or not content.has(PRIZE_KEY) or rules == null or rules.search == null or items == null:
+		return &""
+	var least := int(content[PRIZE_KEY])
+	for id in SearchSession.draw_items(rules.search, items, _depth_of(node), node.danger, _rng_for(node, PRIZE_KEY), -1, [least] as Array[int], node.produce):
+		if items.get_def(id).rarity >= least:
+			return id
+	return &""
 
 
 ## UNIQUE-01：精英 / 首领这一场掷中的专属掉落
