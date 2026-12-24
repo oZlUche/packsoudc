@@ -9,8 +9,9 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 110
+    "max_hp": 100
   },
+  "damage_scale": 0.93,
   "signature": [
     "knife"
   ],

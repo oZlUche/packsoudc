@@ -9,8 +9,9 @@
     "crystal"
   ],
   "base_stats": {
-    "max_hp": 170
+    "max_hp": 165
   },
+  "damage_scale": 0.96,
   "signature": [
     "fire_crystal",
     "fire_crystal",

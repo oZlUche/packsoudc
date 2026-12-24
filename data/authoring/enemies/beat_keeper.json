@@ -9,9 +9,10 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 240,
+    "max_hp": 205,
     "block": 3
   },
+  "damage_scale": 0.86,
   "signature": [
     "beat_hammer",
     "brass_plating"

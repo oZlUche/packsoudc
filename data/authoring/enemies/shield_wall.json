@@ -9,9 +9,10 @@
     "rapid"
   ],
   "base_stats": {
-    "max_hp": 175,
+    "max_hp": 140,
     "block": 2
   },
+  "damage_scale": 0.8,
   "signature": [
     "round_shield"
   ],

@@ -20,8 +20,9 @@ display_names = {
 strength = 3
 schools = Array[StringName]([&"poison"])
 base_stats = {
-"max_hp": 300
+"max_hp": 170
 }
+damage_scale = 0.57
 signature = Array[StringName]([&"ooze_sludge", &"ooze_sludge", &"ooze_sludge", &"ooze_sludge"])
 item_tags = Array[StringName]([&"poison"])
 gold_signature = Array[StringName]([&"miasma_source"])

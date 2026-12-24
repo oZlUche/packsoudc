@@ -20,8 +20,9 @@ display_names = {
 schools = Array[StringName]([&"clockwork"])
 base_stats = {
 "block": 1,
-"max_hp": 100
+"max_hp": 110
 }
+damage_scale = 1.11
 signature = Array[StringName]([&"winding_arm"])
 item_tags = Array[StringName]([&"clockwork"])
 loadout = SubResource("Resource_wwb4v")

@@ -9,9 +9,10 @@
     "polearm"
   ],
   "base_stats": {
-    "max_hp": 175,
+    "max_hp": 215,
     "block": 3
   },
+  "damage_scale": 1.23,
   "signature": [
     "rimed_spear"
   ],

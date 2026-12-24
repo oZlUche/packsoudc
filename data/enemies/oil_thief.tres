@@ -13,8 +13,9 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"rapid"])
 base_stats = {
-"max_hp": 165
+"max_hp": 140
 }
+damage_scale = 0.86
 signature = Array[StringName]([&"knife", &"knife", &"salve"])
 item_tags = Array[StringName]([&"rapid", &"melee", &"treasure", &"remedy"])
 traits = Array[StringName]([&"oil_skim"])
