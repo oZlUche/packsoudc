@@ -40,7 +40,8 @@ static func _plain_event(run: RunState, node: MapNode) -> bool:
 	return node.type == &"event" and not node.is_visited() and not node.content.has("event_group") and table.has(String(node.content.get("event", "")))
 
 
-static func _free(run: RunState, node: MapNode) -> bool:
+## 能不能在这个点上再加一段：没走过、没被别的特殊点占着
+static func free_spot(run: RunState, node: MapNode) -> bool:
 	if node.is_visited() or not SPOTS.has(node.type) or run.map.entry_ids.has(node.id) or run.map.goal_ids.has(node.id) or _eroded(run, node):
 		return false
 	var comm := CommissionModule.of(run)
@@ -68,7 +69,7 @@ static func _open_from(run: RunState, from: int, within: int) -> Array[int]:
 	var out: Array[int] = []
 	var near := _reach(run, from, within)
 	for id: int in near:
-		if id != from and _free(run, run.map.get_node(id)):
+		if id != from and free_spot(run, run.map.get_node(id)):
 			out.append(id)
 	out.sort()
 	return out

@@ -102,7 +102,7 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/rope_cutter.json: strap_cutter", "res://data/authoring/enemies/spring_tender.json: spring_wrench",     # HUNTER-02
 		"res://data/authoring/enemies/snare_setter.json: snare_sickle", "res://data/authoring/enemies/wreck_salvor.json: salvage_fork",     # HUNTER-03
 		"res://data/authoring/enemies/coin_snatcher.json: sleeve_knife", "res://data/authoring/enemies/tally_man.json: tally_stick",     # RUINS-FOE-01
-		"res://data/authoring/enemies/door_jammer.json: door_bar",
+		"res://data/authoring/enemies/door_jammer.json: door_bar", "res://data/authoring/enemies/moth_lamp.json: moth_dust",
 		"res://data/authoring/enemies/body_hauler.json: corpse_hook", "res://data/authoring/enemies/sled_hound.json: sled_fangs", "res://data/authoring/enemies/sled_hound.json: lead_fangs",
 		"res://data/authoring/enemies/beat_keeper.json: beat_hammer", "res://data/authoring/enemies/ore_hauler.json: short_pick",
 		"res://data/authoring/enemies/cage_carrier.json: mine_mattock", "res://data/authoring/enemies/ice_listener.json: ice_pick",     # ELITE-03
@@ -122,6 +122,7 @@ static func _own_drops() -> Array[String]:
 ## 独立写下的「不进随机来源」清单（按来由分组，新增一件要在这里点名）
 static func _expected_no_random() -> Array[String]:
 	var out: Array[String] = []
+	out.append_array(["bare_sword", "open_flower", "mended_shield", "grown_dog", "full_book"])     # TRANSFORM-01：只由没变样的那件变来
 	# 局内限定与材料打造
 	out.append_array(["imperial_sword", "flame_fang", "frost_fang",
 		"flame_berserker_twin_axes", "flame_bonesteel_broadsword", "flame_bonesteel_spear", "flame_composite_bow",
@@ -203,6 +204,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
 	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
+	out.append_array(["moth_dust"])     # NIGHT-01 蛾子身上的粉
 	return out
 
 

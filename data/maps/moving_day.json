@@ -1,0 +1,242 @@
+{
+ "version": 1,
+ "layout_kind": "line",
+ "layout_meta": {},
+ "nodes": [
+  {
+   "id": 0,
+   "type": "spawn",
+   "danger": 0,
+   "zone": 0,
+   "tier": 0,
+   "erosion_band": 0,
+   "content_seed": 200,
+   "content": {
+    "resolved_type": "extract"
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 3
+   }
+  },
+  {
+   "id": 1,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 201,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 2
+   }
+  },
+  {
+   "id": 2,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 202,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 2
+   }
+  },
+  {
+   "id": 3,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 203,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 1
+   }
+  },
+  {
+   "id": 4,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 204,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 0,
+    "row": 0
+   }
+  },
+  {
+   "id": 5,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 205,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 1,
+    "row": 0
+   }
+  },
+  {
+   "id": 6,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 206,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 2,
+    "row": 0
+   }
+  },
+  {
+   "id": 7,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 207,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 2,
+    "row": 1
+   }
+  },
+  {
+   "id": 8,
+   "type": "search",
+   "danger": 0,
+   "zone": 0,
+   "tier": 1,
+   "erosion_band": 0,
+   "content_seed": 208,
+   "content": {
+    "house_room": true
+   },
+   "state": 0,
+   "layout": {
+    "col": 2,
+    "row": 2
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": 0,
+   "to": 1,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 1,
+   "to": 2,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 5,
+   "to": 6,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  },
+  {
+   "from": 8,
+   "to": 1,
+   "directed": false,
+   "kind": "",
+   "action_cost": 1,
+   "layout": {}
+  }
+ ],
+ "entry_ids": [
+  0
+ ],
+ "goal_ids": [
+  0
+ ],
+ "zones": [],
+ "routes": []
+}

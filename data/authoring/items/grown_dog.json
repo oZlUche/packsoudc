@@ -1,0 +1,38 @@
+{
+  "id": "grown_dog",
+  "display_name": "长大的狗",
+  "display_names": {
+    "en": "Grown Dog"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11",
+    "11"
+  ],
+  "rarity": 3,
+  "tags": [
+    "pet",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "combat": {
+    "base_stats": {
+      "damage": 22
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 2.4
+        },
+        "effects": [
+          "@deal_damage"
+        ]
+      }
+    ]
+  }
+}

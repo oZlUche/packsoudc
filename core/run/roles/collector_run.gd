@@ -116,3 +116,8 @@ func closing(run: RunState, r: RunResult) -> void:
 ## 见 [method RoleRun.talked_about]
 func talked_about(_extracted: bool) -> String:
 	return "collector_run"
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"cracked_bell"

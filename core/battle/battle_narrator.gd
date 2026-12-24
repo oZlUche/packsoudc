@@ -235,6 +235,8 @@ class _Narration:
 				elif effect == WeaponHabits.EFFECT:     # WEAPON-01：点名的是对手还是自己的武器，看是推迟还是推动
 					var habit_target := 1 - e.side if String(e.payload.get("phase", "")) == WeaponHabits.DELAY else e.side
 					_alone(i, e, _who(e.side) + " " + WeaponHabits.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(habit_target, e.get_int(&"target"), -1) if e.payload.has("target") else ""))
+				elif effect == Instruments.EFFECT:     # INSTR-01
+					_alone(i, e, _who(e.side) + " " + Instruments.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(Instruments.target_side(e), e.get_int(&"target"), -1) if e.payload.has("target") else ""))
 				elif effect == FlaskToss.EFFECT:     # FLASK-01
 					_alone(i, e, _who(e.side) + " " + FlaskToss.message(e, _item(e.side, e.get_int(&"uid"), -1), _who(1 - e.side), Glossary.status_name(e.get_name(&"buff"))))
 				elif effect == MagusMirror.EFFECT:

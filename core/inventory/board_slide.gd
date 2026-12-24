@@ -33,7 +33,7 @@ static func moved(board: GridInventory, side: int, limit: int) -> Dictionary:
 
 ## 这一件歪了也不动：包、钉在身上的、扎了根的、锁住的、油缆拴着的、货网兜着的
 static func stays(board: GridInventory, inst: ItemInstance) -> bool:
-	return inst.def == null or board.acts_as_bag(inst.def) or inst.is_pinned() or board.is_locked(inst.uid) or tied(board, inst)
+	return inst.def == null or board.acts_as_bag(inst.def) or inst.is_pinned() or board.is_locked(inst.uid) or tied(board, inst) or BoardStack.in_stack(board, inst.uid)     # STACK-01：叠着的互相卡住，不滑
 
 
 const BESIDE := &"beside"

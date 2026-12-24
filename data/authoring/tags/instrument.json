@@ -1,0 +1,14 @@
+{
+  "id": "instrument",
+  "display_name": "乐器",
+  "display_names": {
+    "en": "Instrument"
+  },
+  "description": "每隔一段时间响一次。两种不同的乐器几乎同时响起时，效果都加倍。",
+  "descriptions": {
+    "en": "Sounds at a steady interval. When two different instruments sound almost together, both effects are doubled."
+  },
+  "tip": false,
+  "category": "internal",
+  "internal": true
+}

@@ -2483,8 +2483,10 @@ static func validate_techs(ctx: Context, report: ImportReport) -> void:
 			elif (ctx.techs[d.requires[i]] as TechDef).tree != d.tree:
 				report.error("techs/%s.requires[%d]" % [d.id, i], "前置科技 %s 在另一棵树上（两棵树互不做前置）" % d.requires[i])     # 319
 		for id in d.needs:     # TECH-FOLD-01：条件里的科技得有、级数够
-			var other := ctx.techs.get(StringName(String(id)), null) as TechDef
-			if other == null or other.max_level() < int(d.needs[id]):
+			for one in TechService.gate_techs(String(id)):
+				var other := ctx.techs.get(one, null) as TechDef
+				if other != null and other.max_level() >= int(d.needs[id]):
+					continue
 				report.error("techs/%s.needs.%s" % [d.id, id], "没有这项科技，或者它没有 %d 级" % int(d.needs[id]))
 	var loop := TechService.cycle_members(defs)
 	if not loop.is_empty():

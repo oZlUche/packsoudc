@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_46mtk"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_lb7su"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_aer3b"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_cb4t4"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="5_ijfch"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_y47d4"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_xgaxx"]
+[ext_resource type="Script" path="res://core/battle/effects/change_resource.gd" id="8_w4fq2"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_20i5w"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_fm8if"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_ihfrw"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_gsq8c"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_hpmvw"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_cvflt"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_fmmgr"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_cj2w3"]
+
+[sub_resource type="Resource" id="Resource_crb7p"]
+script = ExtResource("1_46mtk")
+stat = &"haste"
+mode = 1
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_agli7"]
+script = ExtResource("3_aer3b")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(2, 0), Vector2i(-1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_mods = Array[ExtResource("1_46mtk")]([SubResource("Resource_crb7p")])
+
+[sub_resource type="Resource" id="Resource_sijpo"]
+script = ExtResource("5_ijfch")
+seconds = 5.0
+
+[sub_resource type="Resource" id="Resource_8yeul"]
+script = ExtResource("8_w4fq2")
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_7tcvn"]
+script = ExtResource("9_20i5w")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_r1771"]
+script = ExtResource("2_lb7su")
+trigger = SubResource("Resource_7tcvn")
+cadence = SubResource("Resource_sijpo")
+effects = Array[ExtResource("7_xgaxx")]([SubResource("Resource_8yeul")])
+
+[sub_resource type="Resource" id="Resource_rbkv2"]
+script = ExtResource("10_fm8if")
+rules = Array[ExtResource("2_lb7su")]([SubResource("Resource_r1771")])
+
+[sub_resource type="Resource" id="Resource_uuhp3"]
+script = ExtResource("15_fmmgr")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("14_cvflt")
+id = &"open_flower"
+display_name = "开了的花"
+display_names = {
+"en": "Opened Flower"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_uuhp3")
+rarity = 3
+tags = Array[StringName]([&"trinket", &"no_random_source"])
+material = "herb"
+combat = SubResource("Resource_rbkv2")
+adjacency = SubResource("Resource_agli7")

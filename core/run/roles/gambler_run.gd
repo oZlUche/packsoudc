@@ -74,3 +74,8 @@ func faith_changed(run: RunState) -> void:
 
 func kept_on_convert(god_state: Dictionary) -> Dictionary:
 	return More.kept(god_state)
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"bone_dice"
