@@ -173,15 +173,6 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	_body = right
 	var p := AffixRefresh.plan(meta, uid, slot, flow.items, ItemAffixes.rules(), twin)
 	quote = String(p["key"])
-	var cands: Array = p["cands"]
-	if not cands.is_empty():
-		_line(UiText.t("refresh.cands"), SMALL)
-		for id in cands:
-			var pct := roundi(float((p["odds"] as Dictionary)[id]) * 100.0)
-			_line("  " + UiText.t("refresh.chance") % [AffixRefresh.line_text(inst.def, String(data.get("src", "")), String(id), int((p["values"] as Dictionary)[id])), pct], SMALL)
-			var need := AffixRefresh.need_text(String(id))
-			if need != "":
-				_line("    " + UiText.t("refresh.need") % need, SMALL, UiTheme.INK_WARN_DEFAULT)
 	# 确认区：费用、余额、（首次）锁位 / 留旧也收费的提示，然后才是【付费刷新】—— 先看到限制再看到付款键（QA-Refresh-Warn）
 	var area := UiTheme.vbox(6)
 	area.name = "ConfirmArea"
@@ -215,6 +206,16 @@ func _item_view(inst: ItemInstance, right: VBoxContainer) -> void:
 	var tail := Control.new()     # 底边留几像素：滚动值取整会少滚不到 1 像素，别让付款键底边被裁
 	tail.custom_minimum_size = Vector2(0, 6)
 	_body.add_child(tail)
+	_body = right     # 候选列在确认区下面：八条新词缀后最多七条，列在上面会把付款键挤出视口（AFFIX-01，和补一条同一排法）
+	var cands: Array = p["cands"]
+	if not cands.is_empty():
+		_line(UiText.t("refresh.cands"), SMALL)
+		for id in cands:
+			var pct := roundi(float((p["odds"] as Dictionary)[id]) * 100.0)
+			_line("  " + UiText.t("refresh.chance") % [AffixRefresh.line_text(inst.def, String(data.get("src", "")), String(id), int((p["values"] as Dictionary)[id])), pct], SMALL)
+			var need := AffixRefresh.need_text(String(id))
+			if need != "":
+				_line("    " + UiText.t("refresh.need") % need, SMALL, UiTheme.INK_WARN_DEFAULT)
 	_area = area
 	_want_reveal = true
 	_gen += 1

@@ -25,7 +25,7 @@ static func capture(spec: CombatantSpec, run: RunState) -> Dictionary:
 		var src: int = item.source_uid
 		if not names.has(src):
 			continue
-		for dst: int in item.linked_uids:
+		for dst: int in item.linked_uids + item.above:
 			if dst == src or not names.has(dst):
 				continue
 			var edge: Vector2i = Vector2i(mini(src, dst), maxi(src, dst))

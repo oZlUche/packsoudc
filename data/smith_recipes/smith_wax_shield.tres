@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SmithRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/smith_recipe_def.gd" id="1_xiyms"]
+
+[resource]
+script = ExtResource("1_xiyms")
+id = &"smith_wax_shield"
+output = &"wax_shield"
+inputs = {
+"beeswax": 2,
+"dried_herbs": 2
+}
+funds = 80
+group = "shield"
+level = 2

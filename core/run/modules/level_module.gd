@@ -1245,7 +1245,7 @@ func _on_search_opened(_n: MapNode, session: SearchSession) -> void:
 	if session != null and not session.detached and _run.character_id in [&"scavenger", &"astrologer", GardenerCards.CHARACTER]:
 		session.sample_owner = weakref(_run)
 	EarthHeavenPerk.on_search(self, session)     # 大地之神【大地共鸣】
-	if session != null and not session.detached and pending_searches > 0:     # 发掘那一次只搜一次，攒着的留给下一个搜索点
+	if session != null and not session.detached and not PuzzleSpot.on(session.node) and pending_searches > 0:     # SEARCH-01：三种特殊搜索点不吃，留给下一个； 发掘那一次只搜一次，攒着的留给下一个搜索点
 		session.extra_searches += pending_searches
 		pending_searches = 0
 		level_changed.emit()

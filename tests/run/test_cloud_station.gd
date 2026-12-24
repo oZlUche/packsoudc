@@ -21,7 +21,9 @@ static func _start(c: TestSupport.Content, seed_: int, scale: StringName = &"", 
 
 
 static func _content() -> TestSupport.Content:
-	return TestSupport.load_content("thunder_ridge", ["hunter_defs", "characters"])
+	var c := TestSupport.load_content("thunder_ridge", ["hunter_defs", "characters"])
+	c.chapter = preload("res://tests/run/p04_formal.gd").route_chapter(c.chapter)     # 重掷要和开局那次一样：不放后来才换上去的三种搜索点（SEARCH-01）
+	return c
 
 
 static func _copy(r: RunState) -> RunState:

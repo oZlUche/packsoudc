@@ -73,6 +73,8 @@ const NAMES := {
 	&"owe_time": "BellModule：先欠着这几点时间，返回成没成（BELL-01）",
 	&"look_left": "TechModeModule：定搜这一局还剩几次（TECH-TREE-02）",
 	&"look_two": "TechModeModule：在这个搜索点上定下两份，返回成没成（TECH-TREE-02）",
+	&"chain_can": "RunState：附近有没有走得到的点能标后一段事件（CHAIN-01）",
+	&"chain_mark": "RunState：把后一段事件标在地图上，返回标没标成（CHAIN-01）",
 	&"rescue_give": "SpecialtyModule：把封存的口粮交给伤员，返回成没成（FACTION-01）",
 }
 
@@ -235,6 +237,15 @@ func water_searches(node: MapNode) -> int:
 ## MAP06-B：此刻背包里有几格根须（没有根须的章节、没人接 = 0）
 func root_cells() -> int:
 	return int(_at(&"root_cells").call()) if has(&"root_cells") else 0
+
+
+## CHAIN-01：没人接 = 标不了
+func chain_can(event: StringName, within: int) -> bool:
+	return has(&"chain_can") and bool(_at(&"chain_can").call(event, within))
+
+
+func chain_mark(event: StringName, within: int, label: String, labels: Dictionary) -> bool:
+	return has(&"chain_mark") and bool(_at(&"chain_mark").call(event, within, label, labels))
 
 
 ## DISH-01：这次搜索免不免时间。[param commit] = 真的用掉一次；没人接 = 不免

@@ -77,6 +77,8 @@ var bonus_items: int = 0
 var bonus_cb: Callable = Callable()
 ## 404：第一次搜必出的这几件（精英宝箱的保底），排在抽到的后面，不换赐福版
 var fixed_finds: Array[StringName] = []
+## SEARCH-01：这一次就给这几件，不抽（架子、兽窝里玩家指的那一件）
+var given: Array[StringName] = []
 ## 大地之神【发掘】开的那一次：借这个点的深度、危险、产物表抽，但不算这个点搜过的次数、不读节点内容里的教程设置
 var detached: bool = false
 ## P04（Q-P04-1 答复）：这次普通搜索额外放行的包（规则默认不出包；资源点、选了材料类的那一次不放行）。只进主抽，档内各取基础权重 1，不吃产物表；
@@ -292,6 +294,8 @@ func _echo(got: Array[StringName]) -> void:
 ## 第 [param k] 次搜（没遇敌）翻到哪几件：{got, drew（是不是照规则抽的）, crng（魔晶石那一条随机数，剧本给的 = null）}。
 ## 只往下走会话自己的随机数，不碰节点和收获箱；真搜（[method search]）与打听（[method peek]）同一套
 func _draw_ids(k: int) -> Dictionary:
+	if not given.is_empty():
+		return {"got": given.duplicate(), "drew": false, "crng": rng}
 	var got := _scripted_finds(k)
 	if not got.is_empty():
 		return {"got": got, "drew": false, "crng": null}

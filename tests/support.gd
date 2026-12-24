@@ -127,6 +127,15 @@ static func event_run(c: Content, eid: StringName, run_seed: int = 1) -> Diction
 	return {"run": s, "next": next}
 
 
+## 只留 P04 那四条词缀的规则表：考旧抽法、旧流程的用例用它，后来加的词条不搅进来（AFFIX-01）
+static func p04_affix_rules() -> Dictionary:
+	var r := (ItemAffixes.load_rules(ItemAffixes.PATH) as Dictionary).duplicate(true)
+	for id in AffixKinds.ALL:
+		(r["candidates"] as Dictionary).erase(String(id))
+	r["category_weights"] = {"numeric": 40, "space": 25}
+	return r
+
+
 ## 敌人目录里的全部敌人 id（`EnemyDatabase.load_all` 装的就是这些；140 删了库上只有测试用的 enemy_ids）
 static func enemy_ids() -> Array:
 	return _ids_in(EnemyDatabase.ENEMY_DIR, EnemyDef)

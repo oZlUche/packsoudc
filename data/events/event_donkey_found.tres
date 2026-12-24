@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_liitw"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_hhb52"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/mark_next_event.gd" id="3_j1rr3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="4_fwu1j"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="5_bej1y"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/give_random_item.gd" id="6_gfm8j"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="7_emsa0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="8_505qx"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="9_f3xak"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="10_7tklc"]
+
+[sub_resource type="Resource" id="Resource_424b0"]
+script = ExtResource("3_j1rr3")
+event = &"event_donkey_home"
+label = "货袋上的地址"
+labels = {
+"en": "The address on the bags"
+}
+
+[sub_resource type="Resource" id="Resource_184c7"]
+script = ExtResource("4_fwu1j")
+
+[sub_resource type="Resource" id="Resource_8i4e0"]
+script = ExtResource("1_liitw")
+label = "牵上它，照货袋上的地址送回去（倒计时 −{pass_time_actions}）"
+labels = {
+"en": "Lead it to the address on the bags (Countdown −{pass_time_actions})"
+}
+outcomes = Array[ExtResource("2_hhb52")]([SubResource("Resource_424b0"), SubResource("Resource_184c7")])
+
+[sub_resource type="Resource" id="Resource_u86a3"]
+script = ExtResource("6_gfm8j")
+
+[sub_resource type="Resource" id="Resource_5f4co"]
+script = ExtResource("7_emsa0")
+text = "驴轻了一半，自己走了。"
+texts = {
+"en": "Half as heavy now, the donkey walks off on its own."
+}
+
+[sub_resource type="Resource" id="Resource_tp5k3"]
+script = ExtResource("1_liitw")
+label = "卸下一只货袋（随机搜索物 ×{give_random_item_count}）"
+labels = {
+"en": "Take one of the bags off (random find ×{give_random_item_count})"
+}
+outcomes = Array[ExtResource("2_hhb52")]([SubResource("Resource_u86a3"), SubResource("Resource_5f4co")])
+
+[sub_resource type="Resource" id="Resource_r3ybx"]
+script = ExtResource("8_505qx")
+item = &"ration"
+
+[sub_resource type="Resource" id="Resource_2tsmj"]
+script = ExtResource("3_j1rr3")
+event = &"event_donkey_home_fed"
+label = "货袋上的地址"
+labels = {
+"en": "The address on the bags"
+}
+
+[sub_resource type="Resource" id="Resource_qyvhg"]
+script = ExtResource("9_f3xak")
+item = &"ration"
+takeable = true
+
+[sub_resource type="Resource" id="Resource_qnaow"]
+script = ExtResource("1_liitw")
+label = "喂它一份口粮，再牵（交出{item:ration} ×{lose_item_count}）"
+labels = {
+"en": "Feed it a ration first, then lead it (hand over {item:ration} ×{lose_item_count})"
+}
+requires = Array[ExtResource("5_bej1y")]([SubResource("Resource_qyvhg")])
+outcomes = Array[ExtResource("2_hhb52")]([SubResource("Resource_r3ybx"), SubResource("Resource_2tsmj")])
+
+[resource]
+script = ExtResource("10_7tklc")
+id = &"event_donkey_found"
+title = "它在吃东西"
+titles = {
+"en": "It's Eating"
+}
+text = "一头驴，背上两只鼓鼓的货袋，正在吃别人晾着的被单。它看了你一眼，继续吃。"
+texts = {
+"en": "A donkey with two bulging bags on its back is eating someone's bedsheet off the line. It looks at you, then goes on eating."
+}
+options = Array[ExtResource("1_liitw")]([SubResource("Resource_8i4e0"), SubResource("Resource_tp5k3"), SubResource("Resource_qnaow")])

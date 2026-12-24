@@ -20,7 +20,7 @@ static func rows(inst: ItemInstance, board: GridInventory = null, fighters: Arra
 	var on_board := board != null and board.has_item(inst.uid)
 	if on_board and fighters.is_empty():
 		fighters = fighters_of(board)
-	_affix_rows(inst, board if on_board else null, out)
+	_affix_rows(inst, board if on_board else null, out, fighters)
 	if on_board:
 		_solo_rows(inst, board, fighters, out)
 		_guard_rows(inst, board, fighters, faith_id, out)
@@ -44,7 +44,7 @@ static func _stat_word(def: ItemDef) -> String:
 
 #region 永久词条
 ## 每行带 affix = 这一行对应的词条 id（flat / pct / edge / room），界面不显示，按 id 对行用
-static func _affix_rows(inst: ItemInstance, board: GridInventory, out: Array[Dictionary]) -> void:
+static func _affix_rows(inst: ItemInstance, board: GridInventory, out: Array[Dictionary], fighters: Array[int] = []) -> void:
 	var data := ItemAffixes.of(inst)
 	if data.is_empty():
 		return
@@ -89,6 +89,43 @@ static func _affix_rows(inst: ItemInstance, board: GridInventory, out: Array[Dic
 					var ok := free >= need
 					out.append({"layer": PERM, "affix": String(id), "text": text, "ok": ok,
 						"why": "" if ok else UiText.t("build.room_short") % [free, need], "note": UiText.t("build.room_have") % [free, need] if ok else ""})
+			_:
+				if AffixKinds.ALL.has(id):
+					out.append(_kind_row(inst, board, fighters, id, AffixKinds.text(id, inst.def, value, word, r)))
+
+
+## AFFIX-01 八条的一行：代价条常在；联动条写挨着谁、差什么
+static func _kind_row(inst: ItemInstance, board: GridInventory, fighters: Array[int], id: StringName, text: String) -> Dictionary:
+	var row := {"layer": PERM, "affix": String(id), "text": text, "ok": null, "why": ""}
+	if not AffixKinds.LINKED.has(id):
+		if board != null:
+			row["ok"] = true
+		return row
+	if board == null:
+		row["why"] = AffixKinds.need(id)
+		return row
+	var got := AffixKinds.link(board, inst.uid, id, fighters)
+	row["ok"] = got["ok"]
+	row["why"] = AffixKinds.why(board, id, got)
+	if bool(got["ok"]):
+		row["note"] = UiText.t("affix.with") % Names.of_item(board.get_item(int(got["with"])))
+		if id == AffixKinds.ABREAST and not top_block(board, inst.uid):
+			row["note"] += UiText.t("affix.not_top")
+	return row
+
+
+## 这面盾的格挡现在是不是最高的（格挡只算最高的一面）
+static func top_block(board: GridInventory, uid: int) -> bool:
+	var inp := CompileInput.new()
+	var spec := BattleCompiler.compile(board, inp)
+	var mine := 0
+	var most := 0
+	for it in spec.items:
+		var v := it.stats.total_of(BattleStats.BLOCK)
+		most = maxi(most, v)
+		if it.source_uid == uid:
+			mine = v
+	return mine >= most
 #endregion
 
 

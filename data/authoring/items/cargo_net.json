@@ -1,0 +1,23 @@
+{
+  "id": "cargo_net",
+  "display_name": "货网",
+  "display_names": {
+    "en": "Cargo Net"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "111",
+    "111"
+  ],
+  "rarity": 2,
+  "value": 80,
+  "tags": [
+    "no_random_source"
+  ],
+  "material": "cloth",
+  "is_bag": true,
+  "slide_hold": "inside"
+}

@@ -108,3 +108,28 @@ static func run_bags(t: TestCase) -> void:
 	t.check(right.get_item(a.uid) != a and is_same(right.get_item(a.uid).state, a.state), "位置分开，状态是同一份")
 	t.eq(BoardSlide.moved(g, BoardSlide.RIGHT, 2), {a.uid: 2, r.uid: 1}, "滑了几格")
 	t.eq([a.origin, r.origin, e.origin], [Vector2i(3, 0), Vector2i(3, 1), Vector2i(5, 1)], "真背包不动")
+
+
+## 给图上字母 [param key] 那件配上滑动规则
+static func _holds(key: String, how: StringName) -> Callable:
+	return func(g: GridInventory) -> void:
+		for inst: ItemInstance in g.items():
+			if inst.def.id == StringName(key):
+				inst.def.slide_hold = how
+
+
+static func run_rope(t: TestCase) -> void:
+	t.begin("MAP07-E 油缆：它自己和贴边挨着的不滑，斜对角照滑；照开战前的位置算")
+	_slides(t, ["..ra..."], ["xxxxxxx"], ["..ra..."], ["..ra..."], "横着挨", _holds("r", &"beside"))
+	_slides(t, ["..a..", "..r..", "..b.."], ["xxxxx", "xxxxx", "xxxxx"], ["..a..", "..r..", "..b.."], ["..a..", "..r..", "..b.."], "上下挨", _holds("r", &"beside"))
+	_slides(t, ["...a...", "..r....", "...b..."], ["xxxxxxx", "xxxxxxx", "xxxxxxx"], [".a.....", "..r....", ".b....."], [".....a.", "..r....", ".....b."], "斜对角照滑", _holds("r", &"beside"))
+	_slides(t, ["..aa...", "...a...", "...r..."], ["xxxxxxx", "xxxxxxx", "xxxxxxx"], ["..aa...", "...a...", "...r..."], ["..aa...", "...a...", "...r..."], "大件只要有一格挨着", _holds("r", &"beside"))
+	_slides(t, ["..r..a.."], ["xxxxxxxx"], ["..ra...."], ["..r....a"], "隔着的滑过来挨上，也挡得住", _holds("r", &"beside"))
+	_slides(t, ["..rab..."], ["xxxxxxxx"], ["..rab..."], ["..ra..b."], "只拴挨着的，不往下传", _holds("r", &"beside"))
+
+
+static func run_net(t: TestCase) -> void:
+	t.begin("MAP07-E 货网：里面的不滑，外面的也滑不进去；跨着网边的算在网里")
+	_slides(t, [".b..a...c"], ["xxxnnnyyy"], ["b...a.c.."], ["..b.a...c"], "网里网外", _holds("n", &"inside"))
+	_slides(t, ["..aa.."], ["xxxnnn"], ["..aa.."], ["..aa.."], "跨着网边", _holds("n", &"inside"))
+	_slides(t, ["..aa.."], ["xxxyyy"], ["aa...."], ["....aa"], "普通包照滑")

@@ -111,6 +111,7 @@
   "carry_rule": "standard",
   "encumbrance_rules": "standard",
   "node_rules": "standard",
+  "spot_share": 0.2,
   "chapter_events": {
     "event": {
       "event_ridge_shrine": 1,

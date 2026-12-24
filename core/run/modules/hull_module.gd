@@ -111,5 +111,46 @@ func _on_search(node: MapNode, session: SearchSession) -> void:
 	node.content[KEY] = delta     # 放平时开搜也记：之后船歪了不变
 	if delta > 0:
 		session.extra_searches += delta
+		if finds_at(node):
+			session.fixed_finds.append(rule.low_find)
 	elif delta < 0:
 		session.fewer_searches += -delta
+
+
+## MAP07-E：低舷这个点头一次搜会不会多翻出油缆（只看点的种子：读档、重开都一样）
+func finds_at(node: MapNode) -> bool:
+	if rule.low_find == &"":
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:hull_find" % node.content_seed)
+	return rng.randf() < rule.low_find_chance
+
+
+## MAP07-E 系缆棒：从 [param home]（真背包）滑到 [param slid]（开战的摆法）动了几格，这一场就加多少伤害
+static func compile_into(input: CompileInput, home: GridInventory, slid: GridInventory) -> void:
+	if home == slid:
+		return
+	for inst: ItemInstance in slid.items():
+		if inst.def.slide_damage <= 0.0 or not home.has_item(inst.uid):
+			continue
+		var gain := minf(inst.def.slide_damage * absi(inst.origin.x - home.get_item(inst.uid).origin.x), inst.def.slide_damage_max)
+		if gain <= 0.0:
+			continue
+		var mods: Array = input.item_mods.get(inst.uid, [])
+		mods.append(StatModifier.make(&"damage", StatModifier.Mode.ADD, gain))
+		input.item_mods[inst.uid] = mods
+
+
+## COMM-03：这个点现在在低的那一舷（放平、船中都不是）
+func on_low(node: MapNode) -> bool:
+	return node != null and low() != BoardSlide.FLAT and signi(int(node.layout.get("side", 0))) == low()
+
+
+## COMM-03：最近一场开战那一刻船往哪边歪、哪几件滑了几格（uid → 格数）。成就看，不进存档：一场打完就用掉
+var fought_low := BoardSlide.FLAT
+var fought_moved := {}
+
+
+func note_fight() -> void:
+	fought_low = low()
+	fought_moved = BoardSlide.moved(_run.board, fought_low, rule.slide_limit)

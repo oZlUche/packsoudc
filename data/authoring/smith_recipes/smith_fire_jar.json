@@ -1,0 +1,10 @@
+{
+  "id": "smith_fire_jar",
+  "output": "fire_jar",
+  "inputs": {
+    "clay_pot": 1,
+    "pine_resin": 2
+  },
+  "funds": 60,
+  "group": "trinket"
+}

@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="1_08g10"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="2_1ruat"]
+[ext_resource type="Script" path="res://core/battle/adjacency_profile.gd" id="3_1bq28"]
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="4_rr8dd"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="5_whv5b"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_gtmxi"]
+[ext_resource type="Script" path="res://core/battle/costs/charge_cost.gd" id="7_h43g5"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="8_uogx0"]
+[ext_resource type="Script" path="res://core/battle/effects/push_neighbors.gd" id="9_khi4t"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_damage.gd" id="10_ys7r1"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="11_1s667"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="12_pdvpf"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="13_p6fiu"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="14_wrwqi"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="15_o6aku"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="16_qviwt"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="17_86ced"]
+
+[sub_resource type="Resource" id="Resource_7wbyf"]
+script = ExtResource("3_1bq28")
+grant_cells = Array[Vector2i]([Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(1, 2), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(-1, 0)])
+grant_filter = Array[StringName]([&"weapon"])
+grant_link = true
+
+[sub_resource type="Resource" id="Resource_dmkkm"]
+script = ExtResource("5_whv5b")
+metadata/part_ref = &"always"
+
+[sub_resource type="Resource" id="Resource_pujll"]
+script = ExtResource("7_h43g5")
+n = 4
+
+[sub_resource type="Resource" id="Resource_tn6k8"]
+script = ExtResource("9_khi4t")
+
+[sub_resource type="Resource" id="Resource_sq82h"]
+script = ExtResource("10_ys7r1")
+blocked_only = true
+
+[sub_resource type="Resource" id="Resource_m4g0k"]
+script = ExtResource("2_1ruat")
+trigger = SubResource("Resource_sq82h")
+cadence = SubResource("Resource_dmkkm")
+costs = Array[ExtResource("6_gtmxi")]([SubResource("Resource_pujll")])
+effects = Array[ExtResource("8_uogx0")]([SubResource("Resource_tn6k8")])
+
+[sub_resource type="Resource" id="Resource_0imlv"]
+script = ExtResource("11_1s667")
+base_stats = {
+"block": 5
+}
+rules = Array[ExtResource("2_1ruat")]([SubResource("Resource_m4g0k")])
+
+[sub_resource type="Resource" id="Resource_s170t"]
+script = ExtResource("16_qviwt")
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+
+[resource]
+script = ExtResource("15_o6aku")
+id = &"spring_buckler"
+display_name = "弹簧圆盾"
+display_names = {
+"en": "Spring Buckler"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_s170t")
+rarity = 2
+weight = 4
+tags = Array[StringName]([&"shield"])
+material = "metal"
+combat = SubResource("Resource_0imlv")
+adjacency = SubResource("Resource_7wbyf")

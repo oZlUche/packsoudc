@@ -1,0 +1,28 @@
+{
+  "id": "oilskin_umbrella",
+  "display_name": "油布伞",
+  "display_names": {
+    "en": "Oilskin Umbrella"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1",
+    "1"
+  ],
+  "rarity": 2,
+  "weight": 2,
+  "tags": [
+    "shield"
+  ],
+  "material": "cloth",
+  "combat": {
+    "base_stats": {
+      "block": 2,
+      "aegis": 4
+    }
+  }
+}
