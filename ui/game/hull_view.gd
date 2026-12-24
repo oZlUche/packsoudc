@@ -92,6 +92,8 @@ func refresh() -> void:
 	_over.ground = _real.ground
 	_over.snare_key = _real.snare_key
 	_over.snare_uid = _real.snare_uid
+	_over.foe_zone = _real.foe_zone     # MAP07-D：标在歪过去以后的那块上
+	_over.foe_low = low
 	_over.doom_uid = _real.doom_uid
 	_cover(true)
 

@@ -88,6 +88,8 @@ static func resolve(ctx: BattleContext, packet: DamagePacket) -> int:
 		packet.cancelled = true
 		packet.element_immune = true
 
+	if victim.trick != null and not packet.cancelled and packet.source_side != victim.side and victim.trick.dodges(ctx, packet):
+		packet.cancelled = true     # ELITE-04 偷渡客躲在箱子里
 	if victim.trick != null and not packet.cancelled and not pure and packet.source_side != victim.side and victim.trick.shrug(ctx, packet):
 		packet.cancelled = true     # RUINS-FOE-01 数数的人
 
@@ -256,7 +258,7 @@ static func _land(ctx: BattleContext, packet: DamagePacket, td: DamageTypeDef, v
 	if victim.hive != null:
 		victim.hive.after_land(ctx, victim, packet)     # MAP06-D
 	if victim.trick != null and amount > 0:
-		victim.trick.hurt(ctx, victim, amount)     # MAP07-B 灯水母
+		victim.trick.hurt(ctx, victim, amount)     # MAP07-B 灯水母、MAP07-D 涨潮夫人
 
 	if packet.is_attack() and packet.source_side >= 0 and packet.source_side != victim.side:     # 478
 		var by := _side_of(ctx, packet.source_side)

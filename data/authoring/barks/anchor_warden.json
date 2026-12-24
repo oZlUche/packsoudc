@@ -1,0 +1,61 @@
+{
+  "id": "anchor_warden",
+  "lines": [
+    {
+      "key": "open",
+      "text": "船还没走。你先留下。",
+      "texts": {
+        "en": "The ship hasn't sailed. You stay."
+      }
+    },
+    {
+      "key": "status",
+      "text": "晃不倒我。",
+      "texts": {
+        "en": "I've stood worse swells."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶……咸水浇伤口。",
+      "texts": {
+        "en": "Tch... salt in the wound."
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "链子松了一环。",
+      "texts": {
+        "en": "One link's gone."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "锚……抓不住了……",
+      "texts": {
+        "en": "The anchor... won't hold..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "沉下去吧。",
+      "texts": {
+        "en": "Go under."
+      }
+    },
+    {
+      "key": "win",
+      "text": "抛稳了。",
+      "texts": {
+        "en": "Moored fast."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "起锚……吧……",
+      "texts": {
+        "en": "Weigh... anchor..."
+      }
+    }
+  ]
+}

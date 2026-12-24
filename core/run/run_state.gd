@@ -484,6 +484,8 @@ static func start(
 			FordCore.apply(s, p_difficulty)     # MAP05-D：同上，冰封渡口的两名首领
 		elif p_chapter.id == WoodCore.CHAPTER:
 			WoodCore.apply(s, p_difficulty)     # MAP06-D：同上，缠根林海的两名首领
+		elif p_chapter.id == HulkCore.CHAPTER:
+			HulkCore.apply(s, p_difficulty)     # MAP07-D：同上，搁浅船骸的两名首领
 		elif p_chapter.id == RidgeCore.CHAPTER:
 			RidgeCore.apply(s, p_difficulty)     # RIDGE-BOSS-02：同上
 		if core_seen is Dictionary:
