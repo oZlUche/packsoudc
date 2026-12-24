@@ -3313,6 +3313,8 @@ static func _validate_enemy_pool(pool: EnemyPool, ctx: Context, report: ImportRe
 			continue
 		if e.weight <= 0.0:
 			report.error(at + ".weight", "权重应为正")
+		if e.hunter_hp <= 0.0:
+			report.error(at + ".hunter_hp", "倍数应为正")
 		for nt in e.node_types:
 			if not pool.combat_types.has(nt):
 				report.error(at + ".node_types", "'%s' 不在池的 combat_types 里，永远不会出现" % nt)
