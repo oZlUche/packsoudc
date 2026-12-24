@@ -1,0 +1,11 @@
+{
+  "id": "smith_last_resort",
+  "output": "last_resort",
+  "inputs": {
+    "linen_bolt": 2,
+    "rope_coil": 2,
+    "tanned_leather": 1
+  },
+  "funds": 50,
+  "group": "trinket"
+}

@@ -259,6 +259,10 @@ class _Narration:
 					_alone(i, e, _who(e.side) + " " + EliteOriginBattle.message(e))
 				elif effect == String(FeatherSnatch.EFFECT):
 					_alone(i, e, FeatherSnatch.message(e, _item(e.side, e.get_int(&"target"), -1)))
+				elif effect == Throws.EFFECT:     # THROW-01
+					var said_throw := Throws.message(e, _item(e.side, e.get_int(&"uid"), -1), _item(e.side, e.get_int(&"target"), -1))
+					if said_throw != "":
+						_alone(i, e, said_throw)
 				elif effect == String(BeatClash.EFFECT):
 					_alone(i, e, BeatClash.message(e, _who(e.get_int(&"loser", -1)) if e.get_int(&"loser", -1) >= 0 else ""))
 				elif effect == String(OreCarts.EFFECT):

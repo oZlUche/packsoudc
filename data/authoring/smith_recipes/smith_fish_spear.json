@@ -1,0 +1,10 @@
+{
+  "id": "smith_fish_spear",
+  "output": "fish_spear",
+  "inputs": {
+    "rope_coil": 2,
+    "steel_ingot": 2
+  },
+  "funds": 70,
+  "group": "blade"
+}

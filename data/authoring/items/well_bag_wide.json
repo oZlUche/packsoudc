@@ -1,0 +1,31 @@
+{
+  "id": "well_bag_wide",
+  "display_name": "加宽井口袋",
+  "display_names": {
+    "en": "Wide Well-Mouth Bag"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "11111",
+    "11111",
+    "11111",
+    "11111"
+  ],
+  "rarity": 3,
+  "value": 1200,
+  "material": "leather",
+  "is_bag": true,
+  "pack": {
+    "kind": "well",
+    "hole": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "sides": 4
+  }
+}

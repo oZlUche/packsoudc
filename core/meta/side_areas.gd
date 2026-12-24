@@ -17,7 +17,7 @@ static func found(meta: MetaState, chapter: ChapterDef, all_open: bool = false) 
 	if not is_side(chapter):
 		return true
 	var need := chapter.side_area.requires_core
-	return all_open or need == &"" or (meta != null and meta.core_clears.has(need))
+	return all_open or (Pace.open(meta, "side_areas") and (need == &"" or (meta != null and meta.core_clears.has(need))))
 
 
 ## 还要完成几次主图出征才又开（0 = 现在就能去）

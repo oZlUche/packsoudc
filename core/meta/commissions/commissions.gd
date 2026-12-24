@@ -616,6 +616,8 @@ static func why_not(book: CommissionBook, d: CommissionDef, pick: StringName = &
 	var st := book.state_of(d.id)
 	if st == CommissionBook.TAKEN or st == CommissionBook.READY:
 		return WHY_TAKEN
+	if book.unopened.has(String(d.id)):
+		return WHY_HIDDEN     # PACE-01
 	if NoticeBoard.is_note(d.id) and not book.pins.has(String(d.id)):     # 342 B2：纸条只能从栏上接
 		return WHY_HIDDEN
 	if book.is_done(d.id) and d.tier != CommissionDef.TEMPLATE:
