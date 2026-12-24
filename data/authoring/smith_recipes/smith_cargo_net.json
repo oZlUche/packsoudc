@@ -1,0 +1,13 @@
+{
+  "id": "smith_cargo_net",
+  "output": "cargo_net",
+  "inputs": {
+    "rope_coil": 1,
+    "tarred_rope": 2
+  },
+  "funds": 90,
+  "group": "trinket",
+  "needs_brought": [
+    "tarred_rope"
+  ]
+}

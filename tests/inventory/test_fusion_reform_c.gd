@@ -175,6 +175,8 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
+	# MAP07-E 搁浅船骸：三种材料、系缆棒、货网
+	out.append_array(["tarred_rope", "ship_nail", "figurehead", "belaying_pin", "cargo_net"])
 	return out
 
 
@@ -233,6 +235,8 @@ const _ALLOWED_FILES := {
 	"res://data/authoring/chapters/tangled_wood.json": ["wild_honey"],
 	"res://data/authoring/enemies/hive_bear.json": ["wild_honey", "living_band"],
 	"res://data/authoring/enemies/elder_tree.json": ["heartwood", "living_band"],
+	# MAP07-E：船钉是船骸的特产，油缆在低舷翻出来
+	"res://data/authoring/chapters/stranded_hulk.json": ["tarred_rope", "ship_nail"],
 	# MAP04-D：夜光菌盖是食堂食材（设计稿「食堂食材」），食材表按 id 登记
 	"res://data/authoring/base_rules/canteen.json": ["glowcap", "wild_honey"],
 }

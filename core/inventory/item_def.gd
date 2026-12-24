@@ -222,6 +222,12 @@ func faith_tag() -> StringName:
 @export var needs_clear_above: bool = false
 ## MAP05-E 手炉：头顶（同上）放着能烧的东西才热，凉着不参战（[Fuel]）
 @export var needs_fuel_above: bool = false
+## MAP07-E 船歪着开战时什么不滑（[BoardSlide]）：`beside` 油缆 —— 它自己和贴边挨着的（斜对角不算）；`inside` 货网（仅 is_bag 为真时有效）——
+## 里面的，外面的也滑不进来。空 = 不管
+@export var slide_hold: StringName = &""
+## MAP07-E 系缆棒：开战时每滑过一格，这一场伤害加多少，最多加到 [member slide_damage_max]（[HullModule]）
+@export var slide_damage: float = 0.0
+@export var slide_damage_max: float = 0.0
 ## PAGES-01 巡路员的挎包：仅 is_bag 为真时有效。带在棋盘上时，每第几次步行走到没去过的地方，那一步不花行动点（[MapTravel]）。0 = 没有
 @export var bag_new_place_every: int = 0
 ## ROLE-COLLECTOR-01 展示柜：仅 is_bag 为真时有效。碰到这个包的东西是展品 —— 不参战、不给不受邻接、不凑套装、不定信仰（[Showcase]）

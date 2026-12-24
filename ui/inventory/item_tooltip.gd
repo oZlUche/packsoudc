@@ -460,6 +460,10 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if def.needs_fuel_above and not wild:     # MAP05-E 手炉：头顶有燃料才热
 		var hot := Fuel.hot(board, inst)
 		lines.append("[color=@%s]%s%s[/color]" % ["grant" if hot else "dim", UiText.t("tip.fuel_above"), "" if hot else UiText.t("tip.fuel_above_off")])
+	if def.slide_hold != &"" and not wild:     # MAP07-E 油缆、货网、系缆棒
+		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.slide_" + String(def.slide_hold)))
+	if def.slide_damage > 0.0 and not wild:
+		lines.append("[color=@grant]%s[/color]" % (UiText.t("tip.slide_damage") % [roundi(def.slide_damage), roundi(def.slide_damage_max)]))
 	if def.id == RootModule.KNIFE:     # MAP06-E 修枝刀
 		lines.append("[color=@grant]%s[/color]" % UiText.t("tip.pruning_knife"))
 	if LivingBand.held(inst):     # MAP06-E 活根环
