@@ -37,6 +37,7 @@ const KEYS := {
 	&"event_page_mine": &"log_page", &"event_page_ford": &"log_page", &"event_page_wood": &"log_page", &"event_page_hulk": &"log_page",     # PAGES-01、PAGES-02：七页日志共用一张
 	&"event_pages_home_later": &"pages_home",     # PAGES-02：与五页纸同一张
 	&"event_donkey_home_fed": &"donkey_home",     # CHAIN-01：喂过的和没喂的同一张
+	&"event_letter_home_read": &"letter_home", &"event_letter_gift": &"letter_home", &"event_letter_gift_wait": &"letter_home",     # CHAIN-02：树根中间那间屋子，前后同一张
 	&"hunter_1": &"hunter_stalker", &"hunter_2": &"hunter_warden",
 }
 

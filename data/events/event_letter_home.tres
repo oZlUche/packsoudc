@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="EventDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/events/event_option.gd" id="1_7m6pd"]
+[ext_resource type="Script" path="res://core/run/events/event_outcome.gd" id="2_u8y8i"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/lose_item.gd" id="3_0xqck"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/set_flag.gd" id="4_j6od3"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/next_event.gd" id="5_ermrk"]
+[ext_resource type="Script" path="res://core/run/events/event_condition.gd" id="6_sspc0"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/say.gd" id="7_cdmfn"]
+[ext_resource type="Script" path="res://core/run/events/conditions/has_item.gd" id="8_3phxw"]
+[ext_resource type="Script" path="res://core/run/events/outcomes/pass_time.gd" id="9_n03gt"]
+[ext_resource type="Script" path="res://core/run/events/conditions/time_left.gd" id="10_k3d6b"]
+[ext_resource type="Script" path="res://core/run/events/event_def.gd" id="11_n6eln"]
+
+[sub_resource type="Resource" id="Resource_qp2io"]
+script = ExtResource("3_0xqck")
+item = &"wet_letter"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_ygst0"]
+script = ExtResource("3_0xqck")
+item = &"named_envelope"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_n0gbu"]
+script = ExtResource("4_j6od3")
+flag = &"letter_home"
+
+[sub_resource type="Resource" id="Resource_6b771"]
+script = ExtResource("4_j6od3")
+flag = &"letter_kept"
+
+[sub_resource type="Resource" id="Resource_uwphx"]
+script = ExtResource("5_ermrk")
+event = &"event_letter_gift"
+
+[sub_resource type="Resource" id="Resource_61l0v"]
+script = ExtResource("1_7m6pd")
+label = "把信放在落灰的那副碗旁边（三件史诗里挑一件）"
+labels = {
+"en": "Lay the letter by the dusty bowl (choose one of three Epic items)"
+}
+outcomes = Array[ExtResource("2_u8y8i")]([SubResource("Resource_qp2io"), SubResource("Resource_ygst0"), SubResource("Resource_n0gbu"), SubResource("Resource_6b771"), SubResource("Resource_uwphx")])
+
+[sub_resource type="Resource" id="Resource_5rlxn"]
+script = ExtResource("3_0xqck")
+item = &"wet_letter"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_cdeap"]
+script = ExtResource("3_0xqck")
+item = &"named_envelope"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_ak1wq"]
+script = ExtResource("4_j6od3")
+flag = &"letter_home"
+
+[sub_resource type="Resource" id="Resource_w1nxt"]
+script = ExtResource("4_j6od3")
+flag = &"letter_lit"
+
+[sub_resource type="Resource" id="Resource_hatdd"]
+script = ExtResource("7_cdmfn")
+text = "灯亮了一整夜。你知道，因为你在外面坐了一整夜。"
+texts = {
+"en": "The light burned all night. You know, because you sat outside all night."
+}
+
+[sub_resource type="Resource" id="Resource_mx0jo"]
+script = ExtResource("8_3phxw")
+any_of = Array[StringName]([&"oil_lamp", &"silver_oil_lamp", &"miners_lamp", &"gilded_palace_lamp", &"borrowed_flame", &"fire_jar"])
+
+[sub_resource type="Resource" id="Resource_5e2fu"]
+script = ExtResource("1_7m6pd")
+label = "把灯添满油（以后每趟林海，头一个休息点多回一点体力）"
+labels = {
+"en": "Fill the lamp (every later run in the Tangled Wood, the first rest site restores one more Vitality)"
+}
+hint_when_hidden = "身上要有灯或者火油"
+hints_when_hidden = {
+"en": "You need a lamp or lamp oil"
+}
+requires = Array[ExtResource("6_sspc0")]([SubResource("Resource_mx0jo")])
+outcomes = Array[ExtResource("2_u8y8i")]([SubResource("Resource_5rlxn"), SubResource("Resource_cdeap"), SubResource("Resource_ak1wq"), SubResource("Resource_w1nxt"), SubResource("Resource_hatdd")])
+
+[sub_resource type="Resource" id="Resource_i6ccn"]
+script = ExtResource("3_0xqck")
+item = &"wet_letter"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_bxivo"]
+script = ExtResource("3_0xqck")
+item = &"named_envelope"
+even_kept = true
+
+[sub_resource type="Resource" id="Resource_xgnt8"]
+script = ExtResource("4_j6od3")
+flag = &"letter_home"
+
+[sub_resource type="Resource" id="Resource_d4qwr"]
+script = ExtResource("4_j6od3")
+flag = &"letter_kept"
+
+[sub_resource type="Resource" id="Resource_8mr4v"]
+script = ExtResource("4_j6od3")
+flag = &"letter_lit"
+
+[sub_resource type="Resource" id="Resource_4rk22"]
+script = ExtResource("9_n03gt")
+actions = 3
+
+[sub_resource type="Resource" id="Resource_e43is"]
+script = ExtResource("5_ermrk")
+event = &"event_letter_gift_wait"
+
+[sub_resource type="Resource" id="Resource_c10xm"]
+script = ExtResource("10_k3d6b")
+actions = 3
+
+[sub_resource type="Resource" id="Resource_6x5l4"]
+script = ExtResource("1_7m6pd")
+label = "坐下来，等一会儿（倒计时 −{pass_time_actions}，上面两样都给）"
+labels = {
+"en": "Sit down and wait a while (Countdown −{pass_time_actions}, both of the above)"
+}
+requires = Array[ExtResource("6_sspc0")]([SubResource("Resource_c10xm")])
+outcomes = Array[ExtResource("2_u8y8i")]([SubResource("Resource_i6ccn"), SubResource("Resource_bxivo"), SubResource("Resource_xgnt8"), SubResource("Resource_d4qwr"), SubResource("Resource_8mr4v"), SubResource("Resource_4rk22"), SubResource("Resource_e43is")])
+
+[resource]
+script = ExtResource("11_n6eln")
+id = &"event_letter_home"
+title = "窗口有灯"
+titles = {
+"en": "A Light in the Window"
+}
+text = "树根中间有间屋子，窗口亮着灯。门没锁。桌上摆着两副碗筷，有一副落了灰。"
+texts = {
+"en": "There is a house among the roots, with a light in the window. The door is not locked. Two places are set at the table, and one has gathered dust."
+}
+options = Array[ExtResource("1_7m6pd")]([SubResource("Resource_61l0v"), SubResource("Resource_5e2fu"), SubResource("Resource_6x5l4")])
