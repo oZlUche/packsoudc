@@ -1239,10 +1239,15 @@ func _refresh_item() -> void:
 
 
 ## 300 §2.5（作者 2026-11-11）：右键单击做的事 —— 悬浮窗按钮里排第一的那颗（各屏都让它 = 双击动作）。
-## 灰着、要两步确认（放到地上、出售……）、没有按钮 → null，右键照旧钉窗：丢东西不该一下就发生
+## 灰着、要两步确认（放到地上、出售……）→ null，右键照旧钉窗：丢东西不该一下就发生。
+## 这一屏没给按钮、只接了双击（练习的样品、试阵台……）→ 右键就做双击那件事；双击也没接才钉窗
 static func quick_action(view: ContainerView, uid: int) -> ItemActions.Action:
-	if view == null or not view.actions_for.is_valid():
+	if view == null:
 		return null
+	if not view.actions_for.is_valid():
+		if view.item_double_clicked.get_connections().is_empty():
+			return null
+		return ItemActions.make(&"quick", "", view.item_double_clicked.emit.bind(view, uid))
 	var c := view.container()
 	var inst := c.get_item(uid) if c != null else null
 	var acts := ItemActions.pinned_guard(inst, view.actions_for.call(uid))

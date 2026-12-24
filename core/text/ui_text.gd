@@ -3162,6 +3162,8 @@ const TEXT := {
 	"setup.no_character": {"zh": "没有角色可选", "en": "No character to choose"},
 	"setup.no_map": {"zh": "这一章生成不出图：%s", "en": "This chapter couldn't generate a map: %s"},
 	"setup.no_map_source": {"zh": "没有地图来源", "en": "no map source"},
+	"setup.boss_tip": {"zh": "地图首领", "en": "Map boss"},
+	"setup.boss_tip_leave": {"zh": "击败后可以撤离", "en": "Beat it and you can extract"},
 	"setup.pick_spawn_flag": {"zh": "先在地图上点一面旗，选出生点", "en": "Pick a starting flag"},     # 出生点悬浮窗 §2
 	"setup.character": {"zh": "角色", "en": "Character"},
 	"setup.stat_hp": {"zh": "生命", "en": "Health"},
