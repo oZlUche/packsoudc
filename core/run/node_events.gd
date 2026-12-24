@@ -1638,6 +1638,7 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		ctx.scrap_stall and not private, picker, 0 if private else ctx.fair_stock)
 	session.sell_mult = 1.0 if private else ctx.fair_sell
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
+	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】
 	session.private = private
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
 	session.restocked.connect(func(price: int) -> void:

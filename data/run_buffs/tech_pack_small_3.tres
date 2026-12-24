@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RunBuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="1_wbofy"]
+[ext_resource type="Script" path="res://core/run/effects/keep_small.gd" id="2_ywsq1"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="3_e5tww"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_21kpk"]
+[ext_resource type="Script" path="res://core/run/run_buff_def.gd" id="5_rsut1"]
+
+[sub_resource type="Resource" id="Resource_b17vr"]
+script = ExtResource("2_ywsq1")
+head = 200
+percent = 20
+
+[resource]
+script = ExtResource("5_rsut1")
+id = &"tech_pack_small_3"
+display_name = "保小钱（科技）"
+display_names = {
+"en": "Small Change (Tech)"
+}
+description = "战败时身上前 {keep_small_head} 金保住 {keep_small_keep}%，超出的保住 {keep_small_percent}%"
+scope = 0
+effects = Array[ExtResource("1_wbofy")]([SubResource("Resource_b17vr")])

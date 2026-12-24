@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_board_size.gd" id="1_x1aef"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_tebes"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_kl854"]
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_tebes"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_board_size.gd" id="2_kl854"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_p8juj"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_bhlbq"]
 
-[sub_resource type="Resource" id="Resource_p8juj"]
-script = ExtResource("1_x1aef")
+[sub_resource type="Resource" id="Resource_xyv6h"]
+script = ExtResource("2_kl854")
 cols = 1
 
-[sub_resource type="Resource" id="Resource_bhlbq"]
-script = ExtResource("3_kl854")
+[sub_resource type="Resource" id="Resource_7gd8i"]
+script = ExtResource("4_bhlbq")
 funds = 1500
 items = {
 "permafrost_marrow": 1,
@@ -17,8 +18,8 @@ items = {
 "tanned_leather": 2
 }
 
-[sub_resource type="Resource" id="Resource_xyv6h"]
-script = ExtResource("3_kl854")
+[sub_resource type="Resource" id="Resource_g4ita"]
+script = ExtResource("4_bhlbq")
 funds = 3000
 items = {
 "hardwood_plank": 2,
@@ -29,7 +30,7 @@ items = {
 }
 
 [resource]
-script = ExtResource("2_tebes")
+script = ExtResource("3_p8juj")
 id = &"board_cols"
 display_name = "加宽背架"
 display_names = {
@@ -42,5 +43,5 @@ description = "每级在棋盘右侧增加一列。棋盘越高，新增的格�
 descriptions = {
 "en": "Each level adds a column to the right of your Board. Taller boards gain more cells."
 }
-effect = SubResource("Resource_p8juj")
-tiers = Array[ExtResource("3_kl854")]([SubResource("Resource_bhlbq"), SubResource("Resource_xyv6h")])
+effect = SubResource("Resource_xyv6h")
+tiers = Array[ExtResource("4_bhlbq")]([SubResource("Resource_7gd8i"), SubResource("Resource_g4ita")])
