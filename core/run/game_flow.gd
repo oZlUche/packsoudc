@@ -3881,6 +3881,16 @@ func throw_bag(bag_uid: int, effect: String, target: int, key: String) -> String
 	return ""
 
 
+## SCAV-MAKE-01【临时拼装】：照蓝图 [param blue] 用三件原件 [param rows] 做一件，成品放在脚下。返回 {why, item}（why 空串 = 做成了）
+func assemble(rows: Array, blue: String) -> Dictionary:
+	var got: Dictionary = preload("res://core/run/scavenger_make.gd").make(run, rows, blue)
+	if got["why"] == "":
+		if recorder != null:
+			recorder.record(run)
+		save()     # 不换屏：台面留着，可以接着拼下一件
+	return got
+
+
 ## COMM-02：在脚下留下委托要的那一件。返回留下的道具名，没留成 = 空串
 func leave_commission_item() -> String:
 	var mod := CommissionModule.of(run)

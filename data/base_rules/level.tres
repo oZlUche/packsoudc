@@ -1211,6 +1211,13 @@ cards = {
 "qual": false,
 "role_text": "持有回头捡时，每次有效回访有25%、50%或75%概率再捡一件同池材料或零件。"
 },
+"card_scavenger_assemble": {
+"character": "scavenger",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "休息点可用三件材料或零件拼出一件临时装备，离场时变回原件。立即学会单手武器、小盾牌和配件三张蓝图。"
+},
 "card_scavenger_ballast": {
 "character": "scavenger",
 "kind": "explore",
@@ -1224,6 +1231,15 @@ cards = {
 "max": 3,
 "qual": false,
 "role_text": "每级增加白色每摞上限两件、绿色一件。"
+},
+"card_scavenger_book": {
+"after": "card_scavenger_assemble",
+"character": "scavenger",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "随机学会两张没学过的蓝图：双手武器、远程武器、护甲、特殊装备。",
+"weight": 0.8
 },
 "card_scavenger_bundle": {
 "character": "scavenger",
@@ -1275,6 +1291,15 @@ cards = {
 "max": 0,
 "qual": true,
 "role_text": "整理时消耗亚麻布卷、羊毛呢或熟皮革，在包边缝一格。本趟有效。"
+},
+"card_scavenger_polish": {
+"after": "card_scavenger_assemble",
+"character": "scavenger",
+"kind": "explore",
+"max": 2,
+"qual": false,
+"role_text": "拼装时品质最低的一件按高一档／两档换算，最高算红色。实物不变。",
+"weight": 0.75
 },
 "card_scavenger_pressure": {
 "after": "card_scavenger_launcher",

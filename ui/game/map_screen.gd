@@ -1373,6 +1373,14 @@ func open_escape_bag() -> bool:
 	return true
 
 
+## SCAV-MAKE-01【拼装】：在休息点能动手，别处只看图
+func open_assemble() -> bool:
+	if not _map_available() or not AssembleBox.Make.learned(_run):
+		return false
+	_confirm = assemble_modal(cancel_extract)
+	return true
+
+
 ## COLLECTOR-03 收藏家【私人商店】：叫随行商人来
 func private_shop() -> bool:
 	if flow.screen != GameFlow.Screen.PREBATTLE and not _map_available():     # 战前准备屏上顶栏这颗键还露着，也能叫
@@ -2986,6 +2994,9 @@ func _refresh_role_actions() -> void:
 		_role_button(UiText.t("role.train"), func() -> void: _note(RoleRules.train_hint(_run)), RoleRules.train_hint(_run))
 	elif _run.character_id == &"scavenger":
 		_role_button(UiText.t("role.salvage"), _role_menu, "")
+		if AssembleBox.Make.learned(_run):     # SCAV-MAKE-01：不在休息点也能看图
+			var last := AssembleBox.Make.rest_note(_run)
+			_role_button(AssembleBox.Make.tx("title"), open_assemble, AssembleBox.Make.tx("key_tip") + ("\n" + last if last != "" else "")).name = "AssembleKey"
 	elif _run.character_id == &"collector":
 		_role_button(UiText.t("role.private_shop"), private_shop, UiText.t("role.private_shop_tip")).name = "PrivateShopKey"
 	elif _run.character_id == GardenerForage.CHARACTER:
