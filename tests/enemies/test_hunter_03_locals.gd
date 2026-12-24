@@ -5,6 +5,7 @@ extends RefCounted
 const Locals := preload("res://tests/enemies/test_hunter_02_locals.gd")
 const Trio := preload("res://tests/enemies/test_map03_ridge_enemies.gd")
 const Bosses := preload("res://tests/enemies/test_map03_ridge_bosses.gd")
+const S := preload("res://tests/run/flow_support.gd")
 const PREFIX := "user://test_hunter_03"
 
 
@@ -118,3 +119,37 @@ static func frame_trial(t: TestCase, root: Window) -> void:
 		t.check(fought[0].winner >= 0, "%s 打完了" % row[0])
 	NodeTrial.leave(f)
 	game.queue_free()
+
+
+static func frame_meet(t: TestCase, root: Window) -> void:
+	t.begin("HUNTER-03 · 遇到下套子的、整理背包：会被套住的那把描着，拿走它就换一把")
+	var game = preload("res://tests/ui/test_setup_180.gd")._game(root, "hunter_03_meet")
+	var f: GameFlow = game.flow
+	f.meta.grant_unlock(&"main:tangled_wood")
+	f.hunter_defs = HunterSystem.load_all()
+	var h: Hunter = null
+	for run_seed in range(1, 60):
+		f.new_run()
+		var rs := f.begin(f.chapter_of(&"tangled_wood"), null, run_seed, [] as Array[int], null, [], Locals.Hunt._diff())
+		f.pick_spawn(rs.map.entry_ids[0])
+		if not rs.hunters.has_spawned:
+			rs.hunters.spawn()
+		h = Locals._hunter(rs, true)
+		if h != null:
+			break
+	var board := f.run.board
+	board.clear()
+	for id: StringName in [&"bag_leather", &"shortsword", &"knife"]:
+		board.try_add(ItemInstance.create(f.run.items.get_def(id)))
+	h.node_id = f.run.travel.current_id
+	h.cooldown = 0
+	t.check(f.run.hunters.check_engagement(), "撞上了")
+	f.resume()
+	var screen = game.overlay() if game.overlay() != null else game.base()
+	screen.toggle_bag()
+	var view: InventoryView = screen.bag_panel().board_view
+	t.eq([board.get_item(view.snare_uid).def.id, view.snare_key], [&"shortsword", "trick.loop_mark"], "描着短剑，牌上写「套住」")
+	board.remove(view.snare_uid)
+	t.eq(board.get_item(view.snare_uid).def.id, &"knife", "拿走短剑：换成匕首")
+	game.queue_free()
+	S.cleanup("hunter_03_meet")

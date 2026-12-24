@@ -461,7 +461,7 @@ func _open_local_note() -> void:
 	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)     # 顶端栏盖得住上沿，放下沿
 	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	note.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var view := _bag.get("board_view") as InventoryView
+	var view := _bag_panel.get("board_view") as InventoryView
 	var rewrite := func() -> void:
 		text.text = _local_intel()
 		if view != null:     # HUNTER-03：会被套住的那把描出来
