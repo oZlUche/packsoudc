@@ -549,7 +549,7 @@ class _Narration:
 	## 一行自成一组
 	func _alone(i: int, e: BattleEvent, body: String) -> Dictionary:
 		var g := {"side": e.side, "uid": 0, "step": -1, "id": -1, "lines": 0}
-		_put(i, e, g, body)
+		_put(i, e, g, FoeSigns.log_mark(e) + body)     # FOE-READ-01
 		return g
 
 	func _put(i: int, e: BattleEvent, g: Dictionary, body: String) -> void:

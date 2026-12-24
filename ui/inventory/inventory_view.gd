@@ -201,6 +201,12 @@ var terrain: Dictionary = {}:
 			terrain = v
 			queue_redraw()
 ## MAP07-D：对手会砸哪一列、淹哪几行（[FoeZone]，认敌人的那一手）；空 = 不画。[member foe_low] = 这块棋盘是船往哪边歪的样子
+var foe_hits: Array[int] = []:     ## FOE-READ-01：对手头一下会碰到我的哪几件，描边挂图标
+	set(v):
+		if foe_hits != v:
+			foe_hits = v
+			queue_redraw()
+var foe_hit_kind: StringName = &""
 var foe_zone: StringName = &"":
 	set(v):
 		if foe_zone != v:
@@ -1168,6 +1174,11 @@ func _draw_pickup_fuse() -> void:
 func _draw_doom() -> void:
 	_draw_fate(doom_uid, DOOM_COLOR, "pre.jade_mark")
 	_draw_fate(snare_uid, SNARE_COLOR, snare_key)
+	for hit in foe_hits:
+		if inventory != null and inventory.has_item(hit):
+			var hit_box := item_rect(hit)
+			draw_rect(hit_box.grow(-2.0), SNARE_COLOR, false, 3.0)
+			FoeSignLayer.paint(self, Rect2(hit_box.position + Vector2(2, 2), Vector2.ONE * FoeSignLayer.PX), foe_hit_kind, 0)
 
 
 func _draw_fate(uid: int, color: Color, key: String) -> void:
