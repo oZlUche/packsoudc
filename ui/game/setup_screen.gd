@@ -510,6 +510,10 @@ func _build_kit_page() -> Control:
 	left.add_child(loan_row)
 	_star_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	loan_row.add_child(_star_button)
+	_book_key = UiTheme.make_stone_button(UiText.t("book.title"), toggle_book, false, Vector2(112, 34), 15)     # BOOK-01
+	_book_key.name = "BookKey"
+	_book_key.toggle_mode = true
+	loan_row.add_child(_book_key)
 	_rent_row = RackRentRow.new().setup(flow.items)     # RACK-01：驮具作坊
 	_rent_row.picked.connect(rent_rack)
 	loan_row.add_child(_rent_row)
@@ -691,6 +695,66 @@ func lay_bench() -> int:
 	if missed > 0:
 		warn(UiText.t("setup.repeat_missed") % missed)
 	return missed
+
+
+#region 摆法册（BOOK-01）
+const LayoutBook := preload("res://core/meta/layout_book.gd")
+var _book_key: Button = null
+var book_sheet: LayoutBookSheet = null
+
+
+## 影子开着 = 收起；没开 = 翻开册子
+func toggle_book() -> void:
+	if book_sheet != null or board == null:
+		return
+	if not _board_view.ghost_rows.is_empty():
+		_board_view.show_ghosts([], flow.items)
+		_sync_book()
+		return
+	book_sheet = LayoutBookSheet.open(self, flow, board, character(), UiText.t("book.use"))
+	book_sheet.chosen.connect(use_layout)
+	book_sheet.closed.connect(func() -> void:
+		book_sheet = null
+		_sync_book())
+
+
+func _sync_book() -> void:
+	if _book_key != null:
+		_book_key.visible = board != null and flow.book_open()
+		_book_key.set_pressed_no_signal(_board_view != null and not _board_view.ghost_rows.is_empty())
+
+
+## 照一页摆：包里原来的先放回仓库，仓库里有的摆上，缺的留影子并说明
+func use_layout(rows: Array) -> void:
+	_hold_refresh += 1
+	_lift_loan()
+	_clear_preset()
+	var mine := {}
+	for inst: ItemInstance in board.items():
+		if LayoutBook.keeps(inst) and not _pending.has(inst.uid):
+			mine[inst.uid] = true
+	var got := LayoutBook.lay(flow.meta, board, rows, mine, character(), chapter() != null and chapter().allow_carry_in, tune_levels())
+	_apply_preset()
+	ensure_bag()
+	_apply_supply()
+	_hold_refresh -= 1
+	_board_view.show_ghosts(got["missing"].map(func(m: Dictionary) -> Dictionary: return m["row"]), flow.items)
+	_refresh()
+	var lines: Array[String] = []
+	var sep := UiText.t("setup.list_sep")
+	if not got["missing"].is_empty():
+		lines.append(UiText.t("book.missing") % sep.join(got["missing"].map(_missing_text)))
+	if not got["stuck"].is_empty():
+		lines.append(UiText.t("book.stuck") % sep.join(got["stuck"].map(func(i: ItemInstance) -> String: return Names.of_item(i))))
+	if not lines.is_empty():
+		warn("\n".join(lines))
+
+
+func _missing_text(m: Dictionary) -> String:
+	var def := flow.items.get_def(StringName(m["row"]["id"]))
+	var why := UiText.t("book.barred" if m["why"] == LayoutBook.BARRED else "again.why_" + String(m["why"]))
+	return UiText.t("book.missing_one") % [Names.of(def) if def != null else UiText.t("again.unknown"), why]
+#endregion
 
 
 ## 277 第 2 条：出发时记下这回从仓库带的（照上回带读）
@@ -2048,7 +2112,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null:
+	if _god_book != null or _god_coach != null or _notice_up() or _fold_box != null or repeat_sheet != null or book_sheet != null:
 		return     # 383：翻着书、讲着教练层、弹着窗时回车不翻页
 	var focused := get_viewport().gui_get_focus_owner()
 	if _page == 1 and focused is PresetTag and key.is_action_pressed(InputKeys.CONFIRM):
@@ -3754,6 +3818,9 @@ func cancel() -> void:
 
 ## 090：Esc = 第一页回基地（同「返回」按钮）。161：第二、三页的 Esc = 回上一页
 func escape() -> bool:
+	if book_sheet != null:
+		book_sheet.close()
+		return true
 	if repeat_sheet != null:     # STEWARD-01：关掉差额单，留在出发页
 		repeat_sheet.close()
 		return true
@@ -3901,6 +3968,7 @@ func _rebuild_board() -> void:
 		_board_host.add_child(_loans_box)
 	_drag.register_view(_board_view)
 	_board_view.actions_for = item_actions.bind(_board_view)     # 230：右键 = 钉住悬浮窗，信物奉为主信仰改成按钮
+	_board_view.follow_drag(_drag)     # BOOK-01
 	_board_view.item_double_clicked.connect(quick_move)     # 109：每次重建棋盘视图都要重新接
 	board.changed.connect(_refresh)
 	_apply_preset()     # 096：挑着的预设套跟着角色换过来
@@ -4266,6 +4334,7 @@ func _refresh() -> void:
 	if _star_button != null:
 		_star_button.visible = _star_loan() != null or (chapter() != null and chapter().allow_carry_in and flow.tutorial_number(chapter()) == 0)
 		_star_button.text = UiText.t("setup.star_return" if _star_loan() != null else "setup.star_borrow")
+	_sync_book()
 	if _hold_refresh > 0:
 		return     # 一批改动的中途（换预设 / 换角色），做完统一刷一次
 	_sync_rack()

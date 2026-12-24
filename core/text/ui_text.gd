@@ -4573,6 +4573,16 @@ const TEXT := {
 	"meta.new_run": {"zh": "开始探索", "en": "Set out"},     # 264：出征页的主档木牌（原左下「再来一局」）
 	"meta.tab_expedition": {"zh": "出征", "en": "Expedition"},
 	"meta.last_expedition": {"zh": "上回出征", "en": "Last expedition"},
+	"book.title": {"zh": "摆法册", "en": "Layouts"},     # BOOK-01
+	"book.add": {"zh": "记下现在的摆法 %d/%d", "en": "Record this layout %d/%d"},
+	"book.close": {"zh": "合上", "en": "Close"},
+	"book.won": {"zh": "上次赢的", "en": "Last win"},
+	"book.use": {"zh": "照着摆", "en": "Pack"},
+	"book.look": {"zh": "看影子", "en": "Show"},
+	"book.missing": {"zh": "缺%s", "en": "Missing: %s"},
+	"book.missing_one": {"zh": "%s（%s）", "en": "%s (%s)"},
+	"book.barred": {"zh": "这里不能带", "en": "not allowed here"},
+	"book.stuck": {"zh": "%s没有动", "en": "Left in place: %s"},
 	"again.key": {"zh": "照上回再来", "en": "Same again"},     # STEWARD-01
 	"again.clear_first": {"zh": "先把带回来的东西收好，收完接着出发", "en": "Put away what you brought back first; you'll set out right after"},
 	"again.title": {"zh": "和上回不一样的地方", "en": "What's different this time"},
