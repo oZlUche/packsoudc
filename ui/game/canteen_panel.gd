@@ -156,6 +156,9 @@ func refresh() -> void:
 	var c := flow.meta.canteen
 	if c.store != _store or c.pot != _pot:
 		_rebuild(c)
+		store_view.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: brew.put_in(uid))
+		brew.refresh()
+		brew.set_hands(func() -> Array: return [store_view, brew.view, pot_view])
 	brew.refresh()
 	_fill_note()
 

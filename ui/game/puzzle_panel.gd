@@ -35,6 +35,8 @@ var _foe_host: HFlowContainer
 var _me: Label
 var _lines: VBoxContainer
 var _dirty := false
+var _undo_btn: Button = null
+var hands: BoardHands = null
 var _moved := false
 
 
@@ -113,6 +115,9 @@ func _build_middle() -> Control:
 		b.name = row[0]
 		keys.add_child(b)
 	replay_btn = keys.get_node("Replay")
+	_undo_btn = UiTheme.make_stone_button(UiText.t("board.undo"), func() -> void: hands.back(), false, Vector2(100, 48), 16)
+	keys.add_child(_undo_btn)
+	keys.move_child(_undo_btn, 1)
 	_lines = UiTheme.vbox(3)
 	_lines.name = "Result"
 	_lines.custom_minimum_size.y = 78
@@ -212,6 +217,8 @@ func choose(id: String) -> void:
 	_me.text = UiText.t("puzzle.me") % [TextTemplate.num(me["hp"]), TextTemplate.num(me.get("stamina", BenchPuzzles.STAMINA)), TextTemplate.num(me.get("regen", BenchPuzzles.REGEN))]
 	_fill_foe()
 	_deal(BenchPuzzles.kept(flow.meta, id))
+	hands.settle()
+	hands.undo.forget()     # 换了一题，上一题的步数不算
 	_fill_book()
 
 
@@ -249,6 +256,11 @@ func _deal(rows: Array) -> void:
 			tray.try_add(inst, true)
 	board_view = _view(_board_host, board, minf(CELL_MAX, floorf(minf(BOARD_BOX.x / board.size.x, BOARD_BOX.y / board.size.y))))
 	tray_view = _view(_tray_host, tray, TRAY_CELL)
+	if hands == null:
+		hands = BoardHands.on(self, drag, [board_view, tray_view], func() -> Array: return [[board, tray]])
+		hands.bind_key(_undo_btn)
+	else:
+		hands.rewire([board_view, tray_view])
 	_sync()
 
 
