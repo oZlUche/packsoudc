@@ -85,6 +85,8 @@ var _reveal_tween: Tween = null
 var _floating: Array[Control] = []
 ## 277 第 3 条：连走还剩的点（第一个是下一步）；空 = 没在连走
 var _walk: Array[int] = []
+## 第几次动身：上一次留下的计时到点时对不上号，就不替这一次催步（MOD-553）
+var _walk_no := 0
 ## 277 第 3 条：连走两步之间等多久（棋子跳完落地；动画关着不等）
 const WALK_PAUSE_SEC := 0.05
 ## P04「试试留空」：这次开的搜索会话是不是新版废墟的普通搜索（是 = 会话本身，结算时看要不要给入口卡）
@@ -2027,6 +2029,7 @@ func walk_path(to_id: int) -> Array[int]:
 ## 277 第 3 条：沿 [method walk_path] 一步一步走过去，每步照常走 [method step]（扣步数、推猎手 / 侵蚀、存档）；
 ## 走完一步不在地图上了（有事弹出来）、走不动了就停。返回动没动身
 func walk_to(to_id: int) -> bool:
+	_walk_no += 1
 	_walk = walk_path(to_id)
 	if _walk.is_empty():
 		return false
@@ -2075,6 +2078,11 @@ func stop_walk() -> bool:
 	return true
 
 
+func _walk_on(no: int) -> void:
+	if no == _walk_no:
+		_walk_next()
+
+
 func _walk_next() -> void:
 	if _walk.is_empty() or _run == null or not is_inside_tree():
 		_walk.clear()
@@ -2089,7 +2097,7 @@ func _walk_next() -> void:
 	if _walk.is_empty():
 		return
 	if _animate_moves():
-		get_tree().create_timer(_view.settle_left() + WALK_PAUSE_SEC).timeout.connect(_walk_next)     # 作者 12-05：一步的时长按路长定，等这一步站定再走下一步
+		get_tree().create_timer(_view.settle_left() + WALK_PAUSE_SEC).timeout.connect(_walk_on.bind(_walk_no))     # 作者 12-05：一步的时长按路长定，等这一步站定再走下一步
 	else:
 		_walk_next()
 
