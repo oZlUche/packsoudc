@@ -575,12 +575,12 @@ func on_trip(altar: MapNode, carried: Array = [], shop: MapNode = null, here: Ma
 		var s := int(pair[1])
 		var parts: Array = d.stages[s].params.get("parts", [])
 		for i in parts.size():
-			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and (_part_done(parts[i], altar, carried) or trip.done(_run, parts[i], d.stages[s].params, shop, here, carried)):
+			if not _has_row(d.id, s, "%s/part:%d" % [_run.run_id, i]) and (_part_done(parts[i], altar) or trip.done(_run, parts[i], d.stages[s].params, shop, here, carried)):
 				out.append(_add(d, s, "part:%d" % i, "self"))
 	return out
 
 
-func _part_done(part: Dictionary, altar: MapNode, carried: Array) -> bool:
+func _part_done(part: Dictionary, altar: MapNode) -> bool:
 	if part.has("visit"):
 		return _count_kind(String(part["visit"]), _run.travel.arrivals.keys()) >= int(part.get("count", 1))
 	if part.has("altar"):

@@ -554,6 +554,7 @@ const TEXT := {
 	"sketch.steps": {"zh": "离最近的撤离点 %d 步，路上没有未知点", "en": "Nearest exit is %d steps away, no unknown spots on the way"},
 	"joint.title": {"zh": "联合服务", "en": "Joint service"},
 	"joint.tried": {"zh": "（已试过：%s）", "en": " (Tried: %s)"},     # NOTE-03
+	"joint.tried_more": {"zh": "（已试过：%s等 %d 件）", "en": " (Tried: %s; %d in all)"},
 	"joint.tried_sep": {"zh": "、", "en": ", "},
 	"joint.none": {"zh": "不选", "en": "None"},
 	"joint.waybill": {"zh": "行路图", "en": "Route Map"},

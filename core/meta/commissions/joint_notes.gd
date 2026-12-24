@@ -15,6 +15,8 @@ const GOAL := &"one_trip"
 const ArrayBench := preload("res://core/run/array_bench.gd")
 ## 要先在试阵台打赢一场的那一张
 const SAMPLE := "same_make"
+## 纸条上最多写几件试过的
+const TRIED_SHOWN := 2
 ## 同一局里能拿来问价、看神坛的元素晶石
 const CRYSTALS: Array[String] = ["fire_crystal_low", "fire_crystal", "fire_crystal_high", "ice_crystal_low", "ice_crystal", "ice_crystal_high",
 	"lightning_crystal_low", "lightning_crystal", "lightning_crystal_high"]
@@ -265,12 +267,15 @@ static func record_sample(meta: MetaState, board: GridInventory) -> bool:
 	return changed
 
 
-## 纸条后面补一句试过哪几件（没试过 = 空）
+## 纸条后面补一句试过哪几件（没试过 = 空）。只写最近两件，再多的写件数，纸条不会越写越长；认的仍是全部
 static func tried_text(params: Dictionary) -> String:
 	var names: Array[String] = []
 	for id in params.get("tried", []):
 		var def := ContentPaths.load_asset("items", String(id)) as ItemDef
 		if def != null:
 			names.append(Names.of(def))
-	return UiText.t("joint.tried") % UiText.t("joint.tried_sep").join(names) if not names.is_empty() else ""
+	if names.is_empty():
+		return ""
+	var last := UiText.t("joint.tried_sep").join(names.slice(-TRIED_SHOWN))
+	return UiText.t("joint.tried") % last if names.size() <= TRIED_SHOWN else UiText.t("joint.tried_more") % [last, names.size()]
 #endregion
