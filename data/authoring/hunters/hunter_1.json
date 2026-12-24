@@ -9,7 +9,6 @@
     "en": "Someone is following you. When you stop, you hear two more footfalls. Then silence, close behind."
   },
   "near_range": 4.0,
-  "drop_mult": 3.2,
   "behavior": {
     "type": "approach"
   },
@@ -45,6 +44,7 @@
       ]
     }
   ],
+  "drop_mult": 3.2,
   "enemy_pool": "hunters",
   "strength_by_bracket": [
     0,

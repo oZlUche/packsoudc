@@ -219,7 +219,7 @@ static func run_later(t: TestCase) -> void:
 	t.eq(int(name_["spent"]), int(plain["spent"]) - 1, "输了少扣一点（平时 %d）" % plain["spent"])
 	t.check(not _has(name_["run"], O.NAME), "只管一次")
 	t.eq(O.spare_loss(name_["run"], 2), 2, "用掉以后照原数扣")
-	var win := _fight(f, O.NAME, "bag_leather,shortsword,knife,round_shield", "ember_wisp", 1)
+	var win := _fight(f, O.NAME, "bag_leather,shortsword,shortsword,round_shield", "ember_wisp", 0)
 	t.check(win["won"] and _has(win["run"], O.NAME), "赢了不算用掉")
 	for id: StringName in [&"flame_wolf", &"clockwork_sentry", &"arc_coil"]:
 		var foe := CombatantSpec.new()
