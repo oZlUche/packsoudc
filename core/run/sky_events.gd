@@ -137,7 +137,9 @@ static func spare(run: RunState, ids: Array[StringName]) -> ItemInstance:
 
 
 static func _hand_over(run: RunState, inst: ItemInstance, ctx: EventContext) -> bool:
-	var from: ItemContainer = run.board if run.board.has_item(inst.uid) else run.storage
+	var from: ItemContainer = run.storage
+	if run.board.has_item(inst.uid):
+		from = run.board
 	if from.remove(inst.uid) == null:
 		return false
 	ctx.items_lost.append(Names.of(inst.def))
