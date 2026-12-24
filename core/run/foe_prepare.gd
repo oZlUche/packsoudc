@@ -49,6 +49,9 @@ static func apply(run: RunState, foe: CombatantSpec) -> void:
 			LampSweep.aim(foe, run.battle_board(), run.compile_player(true))
 		&"ring_count":     # WOOD-BOSS-03
 			RingCount.aim(foe, run.compile_player(true))
+		&"hull_choir":     # HULK-BOSS-03
+			var tilt := HullModule.of(run)
+			HullChoir.aim(foe, run.battle_board(), run.compile_player(true), tilt.low() if tilt != null else BoardSlide.FLAT)
 		&"tide_rise":
 			var wet := TideRise.reach(run.battle_board(), run.compile_player(true))
 			var order: Array = wet.keys()

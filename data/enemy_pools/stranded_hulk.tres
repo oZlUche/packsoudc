@@ -58,15 +58,20 @@ node_types = Array[StringName]([&"core"])
 
 [sub_resource type="Resource" id="Resource_p0krs"]
 script = ExtResource("1_gg36f")
+enemy = &"drowned_choir"
+node_types = Array[StringName]([&"core"])
+
+[sub_resource type="Resource" id="Resource_hpfw4"]
+script = ExtResource("1_gg36f")
 enemy = &"stowaway"
 weight = 1.5
 node_types = Array[StringName]([&"elite"])
 
-[sub_resource type="Resource" id="Resource_hpfw4"]
+[sub_resource type="Resource" id="Resource_75b8y"]
 script = ExtResource("2_7ch1m")
 common_tags = Array[StringName]([&"armor", &"shield", &"remedy", &"food", &"part"])
 
-[sub_resource type="Resource" id="Resource_75b8y"]
+[sub_resource type="Resource" id="Resource_m7x2s"]
 script = ExtResource("4_6ghq6")
 type_bonus = {
 "core": 1,
@@ -78,7 +83,7 @@ by_scale = {
 steps_per_tier = 10
 searches_per_tier = 4
 
-[sub_resource type="Resource" id="Resource_m7x2s"]
+[sub_resource type="Resource" id="Resource_x2sn0"]
 script = ExtResource("5_ytjev")
 board = Vector2i(5, 3)
 stat_scale = {
@@ -88,7 +93,7 @@ rarity_cap = 1
 weapon_rarity_cap = 0
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_x2sn0"]
+[sub_resource type="Resource" id="Resource_xfrjj"]
 script = ExtResource("5_ytjev")
 strength = 1
 item_count = Vector2i(3, 4)
@@ -101,7 +106,7 @@ rarity_cap = 2
 weapon_rarity_cap = 1
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_xfrjj"]
+[sub_resource type="Resource" id="Resource_rjfsn"]
 script = ExtResource("5_ytjev")
 strength = 2
 item_count = Vector2i(4, 6)
@@ -114,7 +119,7 @@ bag_count = Vector2i(2, 3)
 weapon_rarity_cap = 2
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_rjfsn"]
+[sub_resource type="Resource" id="Resource_dreeb"]
 script = ExtResource("5_ytjev")
 strength = 3
 item_count = Vector2i(6, 8)
@@ -130,7 +135,7 @@ weapon_rarity_cap = 3
 script = ExtResource("3_nrerw")
 id = &"stranded_hulk"
 display_name = "搁浅船骸敌池"
-entries = Array[ExtResource("1_gg36f")]([SubResource("Resource_sxj8p"), SubResource("Resource_wiqvw"), SubResource("Resource_4d15g"), SubResource("Resource_ecedm"), SubResource("Resource_yfft3"), SubResource("Resource_u4vyf"), SubResource("Resource_i0rnb"), SubResource("Resource_hauyi"), SubResource("Resource_jahvt"), SubResource("Resource_p0krs")])
-tiers = Array[ExtResource("5_ytjev")]([SubResource("Resource_m7x2s"), SubResource("Resource_x2sn0"), SubResource("Resource_xfrjj"), SubResource("Resource_rjfsn")])
-strength_rule = SubResource("Resource_75b8y")
-loadout = SubResource("Resource_hpfw4")
+entries = Array[ExtResource("1_gg36f")]([SubResource("Resource_sxj8p"), SubResource("Resource_wiqvw"), SubResource("Resource_4d15g"), SubResource("Resource_ecedm"), SubResource("Resource_yfft3"), SubResource("Resource_u4vyf"), SubResource("Resource_i0rnb"), SubResource("Resource_hauyi"), SubResource("Resource_jahvt"), SubResource("Resource_p0krs"), SubResource("Resource_hpfw4")])
+tiers = Array[ExtResource("5_ytjev")]([SubResource("Resource_x2sn0"), SubResource("Resource_xfrjj"), SubResource("Resource_rjfsn"), SubResource("Resource_dreeb")])
+strength_rule = SubResource("Resource_m7x2s")
+loadout = SubResource("Resource_75b8y")

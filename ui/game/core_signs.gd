@@ -129,6 +129,8 @@ static func _clue(key: String, pick := 0) -> Dictionary:
 			return {"zh": "舷梯上拖着铁链的印子", "en": "Drag marks of a chain down the companionway"}
 		"tide_lady":
 			return {"zh": "舱壁上的水印一层比一层高", "en": "Waterlines on the bulkhead, each higher than the last"}
+		"drowned_choir":     # HULK-BOSS-03
+			return {"zh": "有人在船底下唱歌，唱到一半总要换气", "en": "Someone sings beneath the hull, and always stops halfway for breath"}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			return {"zh": "岩壁上成排的焦痕", "en": "Rows of scorch marks on the cliff"}
 		"storm_matriarch":
@@ -290,6 +292,13 @@ static func _fact(run: RunState, spec: CombatantSpec, node: MapNode = null) -> D
 			return {
 				"zh": "涨潮夫人：每 %d 秒水从背包底下淹上一行，碰到水的武器急速 −%d%%" % [StatMath.to_int(TideRise.EVERY), TideRise.SLOW],
 				"en": "Lady of the Tide: every %ds water floods one more row of your bag; weapons it touches lose %d%% Haste" % [StatMath.to_int(TideRise.EVERY), TideRise.SLOW],
+			}
+		"drowned_choir":     # HULK-BOSS-03
+			if spec.trick != &"hull_choir":
+				return {}
+			return {
+				"zh": "船底的合唱：每 %d 秒淹你背包左、中、右一段，水里的东西急速 −%d%%，耐力消耗减半；背包空出整列，他们唱得轻" % [StatMath.to_int(HullChoir.EVERY), HullChoir.SLOW],
+				"en": "Drowned Choir: every %ds water floods the left, middle or right of your bag. Items in it lose %d%% Haste but cost half the Stamina. Empty columns quiet the singing" % [StatMath.to_int(HullChoir.EVERY), HullChoir.SLOW],
 			}
 		"thunder_sovereign":     # RIDGE-BOSS-02
 			if ThunderFall.intel(spec) == "":

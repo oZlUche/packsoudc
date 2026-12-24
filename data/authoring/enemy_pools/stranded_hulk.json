@@ -67,6 +67,12 @@
       ]
     },
     {
+      "enemy": "drowned_choir",
+      "node_types": [
+        "core"
+      ]
+    },
+    {
       "enemy": "stowaway",
       "weight": 1.5,
       "node_types": [

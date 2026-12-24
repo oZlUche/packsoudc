@@ -139,7 +139,7 @@ static func _settle(
 	for cost in all_costs:
 		(cost as Cost).on_attempt(rc)
 	var short := unpaid(all_costs, rc)
-	if short != null:
+	if short != null and not RuleBreakers.thins(rc, all_costs, short):
 		if ctx.trace != null:
 			_trace(ctx, rt, rc, BattleTrace.RULE_SKIP, {"reason": "cost", "cost": short.trace_info(rc), "kind": String(rc.kind), "parent": rc.parent})
 		_emit_skipped(ctx, owner, rt, rc, short)

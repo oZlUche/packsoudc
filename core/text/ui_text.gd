@@ -1396,6 +1396,7 @@ const TEXT := {
 	"tip.frame_cut": {"zh": "驮架：减重 %d", "en": "Pack rig: %d less weight"},
 	"tip.haul_cut": {"zh": "%s：减重 %d", "en": "%s: %d less weight"},
 	"tip.snapped_string": {"zh": "贴着它的武器耐力不够时照样出手，差多少耐力就扣多少生命；生命不够付时等耐力", "en": "Weapons touching it act even without enough Stamina, paying the missing amount in HP; if HP can't cover it, they wait"},
+	"tip.drowned_note": {"zh": "武器耐力不够时，消耗耐力减半，照样出手，这一下伤害也减半；减半也不够时等耐力", "en": "A weapon without enough Stamina still acts for half the cost and half the damage; if even that is too much, it waits"},
 	"tip.bridge_mirror": {"zh": "贴着它的道具彼此都算相邻；指定方向的格子不算", "en": "Items touching it all count as adjacent to each other; fixed-direction slots don't"},
 	"tip.hollow_ring": {"zh": "正中那一格的道具每次发动结算两次，次数和耐力只扣一次", "en": "The item in the center resolves twice each time it activates, spending uses and Stamina once"},
 	"tip.false_scale": {"zh": "超重不再降低耐力回复；地图上走路照旧变慢", "en": "Being overloaded no longer lowers Stamina regen; map travel still slows down"},
@@ -1466,6 +1467,7 @@ const TEXT := {
 	"tip.breaker_now": {"zh": "现在：%s", "en": "Now: %s"},
 	"tip.breaker_spare": {"zh": "背包里已有一件在起作用", "en": "Another one in the pack is already in effect"},
 	"log.snapped_string": {"zh": "%s靠【断弦】出手，付了 %d 点生命", "en": "%s acted through Snapped String, paying %d HP"},
+	"log.drowned_note": {"zh": "%s照【泡过水的谱子】出手，消耗耐力和伤害减半", "en": "%s followed the Drowned Score: half the Stamina, half the damage"},
 	# FLASK-01 瓶罐
 	"trig.above_fired": {"zh": "上方挨着的%s出手时", "en": "When the %s directly above activates"},
 	"fx.strip_armor": {"zh": "打掉对手现有护甲的 %d%%，至少 %s 点", "en": "strip %d%% of the foe's current armor, at least %s"},
@@ -1819,6 +1821,10 @@ const TEXT := {
 	"trick.rings_raise": {"zh": "数到 %d，抬起了斧子", "en": "He counts to %d and raises the axe"},
 	"trick.rings_idle": {"zh": "等得不耐烦，抬起了斧子", "en": "He grows impatient and raises the axe"},
 	"trick.rings_bare": {"zh": "扔了斧子，不数了", "en": "He drops the axe and stops counting"},
+	"trick.choir": {"zh": "合唱：每 %d 秒有一段涨水，先后画在你的背包上。水里的东西【急速】−%d%%，消耗耐力 −%d%%。他们每 2 秒唱一声，第一声 %d，水每涨一次加 %d，最多到 %d。你背包每空一整列，少一个声音，伤害 −%d，最多少 %d 个", "en": "Choir: every %d s one part of your bag floods, in the order drawn on it. Items in the water: −%d%% Haste, −%d%% Stamina cost. They sing every 2 s for %d, +%d with each flood, up to %d. Each fully empty column in your bag silences a voice: −%d damage, at most %d voices"},
+	"trick.choir_muted": {"zh": "。现在少 %d 个声音，第一声 %d", "en": ". Voices silenced now: %d. The first note deals %d"},
+	"trick.choir_full": {"zh": "。现在没有空列，五个声音都在", "en": ". No empty column now, so all five voices sing"},
+	"trick.choir_flood": {"zh": "第 %d 次涨水", "en": "Flood %d"},
 	"trick.nest": {"zh": "顺手牵羊：你每回复生命，他也回复你实际回上的 %d%%。生命全满时的治疗不算", "en": "Nest robber: whenever you regain health, he regains %d%% of what you actually got back. Healing at full health does not count"},     # ELITE-04
 	"trick.nest_now": {"zh": "。会让他跟着回的：%s", "en": ". These would feed him: %s"},
 	"trick.nest_none": {"zh": "。你包里现在没有恢复生命的东西", "en": ". Nothing in your bag heals you now"},

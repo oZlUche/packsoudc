@@ -31,7 +31,7 @@ var trick_uids: Array[int] = []
 var trick_names: Array[String] = []
 ## MAP07-D 涨潮夫人：和 [member trick_uids] 一一对应，水涨到第几行碰到它（[TideRise]）
 var trick_rows: Array[int] = []
-## MINE-BOSS-03 提灯的监工：灯依次照哪几块（[method LampSweep.plan]）
+## MINE-BOSS-03 提灯的监工：灯依次照哪几块（[method LampSweep.plan]）；船底的合唱：水依次淹哪几段（[method HullChoir.plan]）。每块前面是数，最后一格是 uid
 var trick_blocks: Array[Array] = []
 
 ## RIDGE-BOSS-02 俯冲（[FeatherSnatch]）：这一方会不会抓东西；战前敌情写第一次抓哪件（只给人看）

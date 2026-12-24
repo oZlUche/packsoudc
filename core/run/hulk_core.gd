@@ -1,10 +1,10 @@
-## MAP07-D：搁浅船骸的首领 —— 敌池里两名首领（司锚人、涨潮夫人）权重各半，由正式投放二选一，写进核心点内容，
+## MAP07-D：搁浅船骸的首领 —— 敌池里三名首领（司锚人、涨潮夫人、船底的合唱）机会一样，由正式投放选一名，写进核心点内容，
 ## 所以整局固定、读档不变。这里只补入图迹象（和矿井、渡口、林海同一套核心迹象）
 class_name HulkCore
 extends RefCounted
 
 const CHAPTER := &"stranded_hulk"
-const BOSSES: Array[StringName] = [&"anchor_warden", &"tide_lady"]
+const BOSSES: Array[StringName] = [&"anchor_warden", &"tide_lady", HullChoir.BOSS]
 
 
 ## 仅正式准备页调用。续玩不会经过这里

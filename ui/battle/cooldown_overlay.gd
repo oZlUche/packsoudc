@@ -40,6 +40,11 @@ var lamp := Rect2i():
 	set(v):
 		lamp = v
 		queue_redraw()
+## HULK-BOSS-03：水淹着哪一段（[HullChoir]）；空 = 没有水
+var flood := Rect2i():
+	set(v):
+		flood = v
+		queue_redraw()
 var now: float = 0.0:
 	set(v):
 		now = v
@@ -59,6 +64,7 @@ func reset(initial: Dictionary) -> void:
 	fallen.clear()
 	water = 0
 	lamp = Rect2i()
+	flood = Rect2i()
 	for uid in initial:
 		var ready_ := float(initial[uid])
 		cycles[int(uid)] = [0.0, ready_, ready_]
@@ -156,6 +162,8 @@ func _draw() -> void:
 	var cell := InventoryView.CELL
 	if water > 0:
 		FoeZone.draw_water(self, view.inventory, 1, water, cell)
+	if flood.has_area():
+		FoeZone.draw_flood(self, view.inventory, flood, cell)
 	if lamp.has_area():
 		FoeZone.draw_dark(self, view.inventory, lamp, cell)
 	for uid in _flash:

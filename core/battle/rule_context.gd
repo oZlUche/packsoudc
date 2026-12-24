@@ -26,6 +26,8 @@ var fire_seq: int = -1
 var drive_mult := 1.0
 ## UNIQUE-02【迟到扣】：这一下是攒着打出来的，道具自己的伤害 ×几
 var clasp_mult := 1.0
+## HULK-BOSS-03 泡过水的谱子：这一下耐力不够，减半付、减半打（[method RuleBreakers.thins]）
+var thin := false
 var call_done: bool = false
 ## WEAPON-01：这一次的伤害打中了没有。写在伤害后面的效果据此决定跟不跟
 var landed := false
@@ -60,6 +62,8 @@ func item_stat(key: StringName, fallback: int = 0) -> int:
 	if kind == RuleEngine.KIND_CALL and key == BattleStats.DAMAGE and value > 0:
 		var hit := value * drive_mult
 		return roundi(owner.role.call_damage(self, hit) if owner.role != null else hit)     # 478
+	if thin and key == BattleStats.DAMAGE and value > 0:
+		value = roundi(value * RuleBreakers.THIN_PCT / 100.0)
 	if clasp_mult != 1.0 and key == BattleStats.DAMAGE and value > 0:
 		return roundi(value * clasp_mult)
 	return value

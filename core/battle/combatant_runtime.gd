@@ -105,6 +105,8 @@ var fallen: Dictionary = {}
 var trick: FoeTrick = null
 ## MAP07-D：急速被压低的道具：uid → 百分之几（[TideRise] 泡在水里的武器）
 var slowed: Dictionary = {}
+## HULK-BOSS-03：耐力消耗被减掉的道具：uid → 百分之几（[HullChoir] 泡在水里的）
+var eased: Dictionary = {}
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
 var snatcher: FeatherSnatch = null
 var snatch_plan: Dictionary = {}
