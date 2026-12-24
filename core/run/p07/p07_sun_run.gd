@@ -44,6 +44,7 @@ const TEXT := {
 	"cancel": {"zh": "取消借明", "en": "Cancel"},
 	"close": {"zh": "收起", "en": "Close"},
 	"key": {"zh": "借明", "en": "Borrow"},
+	"where": {"zh": "%s（%d 行 %d 列）", "en": "%s (row %d, col %d)"},
 	"key_set": {"zh": "借明：%s", "en": "Borrow: %s"},
 	"last": {"zh": "上一场：让出 %s，取回 %s，对目标多造成 %s。", "en": "Last fight: gave up %s, took back %s, %s more to the target."},
 	"known": {"zh": "已发现【借明】", "en": "Discovered [Borrowed Light]"},
@@ -285,9 +286,17 @@ static func receivers(run: RunState) -> Dictionary:
 		var it := inst as ItemInstance
 		if it == null or it.def == null or not who.item_base.has(it.uid) or not who.tags_of(it.uid).has(&"weapon"):
 			continue
-		rows.append({"uid": it.uid, "name": Names.of_item(it), "why": String(P07SunCarry.receiver_why(who, it.uid))})
+		rows.append({"uid": it.uid, "name": Names.of_item(it), "label": label_of(run.board, it), "why": String(P07SunCarry.receiver_why(who, it.uid))})
 	out["rows"] = rows
 	return out
+
+
+## 那件的叫法：背包里同名的不止一件时，带上它左上角那格（从 1 数）。只管显示，绑定和存档照旧认 uid
+static func label_of(board: GridInventory, inst: ItemInstance) -> String:
+	var shown := Names.of_item(inst)
+	if board.items().filter(func(i: ItemInstance) -> bool: return Names.of_item(i) == shown).size() < 2:
+		return shown
+	return tx("where") % [shown, inst.origin.y + 1, inst.origin.x + 1]
 
 
 ## 这一局神坛里日神的核心 perk（没奉日神 = null）

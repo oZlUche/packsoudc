@@ -3363,9 +3363,6 @@ func compare_here(line: int) -> Dictionary:
 #region CARGO-01 捎货
 ## 上一局的货怎么了（[method Cargo.settle]）
 var last_cargo: Dictionary = {}
-## ENDS-01：上次出发时手头的事（[LooseEnds]）和那是哪个存档的，出征页据此划掉做完的。只在内存里
-var ends_last: Array[Dictionary] = []
-var ends_save := ""
 
 
 static func is_cargo_row(row: Variant) -> bool:
@@ -5670,6 +5667,8 @@ func _settle_run() -> void:
 		if Pace.on(run, "relics"):
 			Relics.after_run(meta, run)     # RELIC-01
 		last_cargo = Cargo.settle(meta, run, result.is_extracted(), items)     # CARGO-01
+		if last_cargo.get("end", "") == "delivered":
+			LooseEnds.won(meta, "cargo:%s" % last_cargo["id"])     # ENDS-01
 		if ShelfModule.of(run) != null:
 			HearthShelf.settle(meta, ShelfModule.of(run).eaten)     # FACTION-04：路上吃掉的那份划掉
 		if formal_run():
