@@ -94,6 +94,7 @@ static func frame_dots(t: TestCase, root: Window) -> void:
 	s.show_tab("expedition")
 	f.meta.vault.add_closing("a", 100, 50)
 	f.meta.vault.add_closing("b", 100, 50)
+	f.meta.funds += 10
 	f.sow_crop(0, &"rope_hemp")
 	for k in 3:
 		Nursery.advance(f.meta, "x%d" % k)

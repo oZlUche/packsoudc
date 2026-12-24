@@ -20,6 +20,7 @@ static func frame_replant(t: TestCase, root: Window) -> void:
 	var f := W._flow()
 	S.pass_tutorials(f)
 	G._open(f)
+	f.meta.funds += 100     # 种苗钱
 	f.meta.commissions.rep["growers"] = 50
 	f.sync_commissions()
 	C.give(f, &"dried_herbs", 1)
@@ -107,9 +108,8 @@ static func run_atomic(t: TestCase) -> void:
 		if not f.meta.warehouse.try_add(item):
 			break
 		fill.append(item.uid)
-	f.meta.warehouse.remove(fill.pop_back())
 	before = MetaSave.to_text(f.meta)
-	t.eq(f.harvest_replant(0, q).why, Nursery.WHY_FULL, "净得放得下，整批放不下")
+	t.eq(f.harvest_replant(0, q).why, Nursery.WHY_FULL, "留完种，净得的也放不下")
 	t.check(MetaSave.to_text(f.meta) == before, "满仓不改")
 	for uid in fill:
 		f.meta.warehouse.remove(uid)

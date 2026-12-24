@@ -4,9 +4,9 @@
 ## 左：浅石框 —— 上面片键（两片以上，写这一片熟了几株；在地里滚滚轮也换片）；中间这一片地的棋盘，熟的描金边、没熟的右下角写还差几局；
 ##     下面堆肥和垦户社的手艺（有才摆），最底：空余几格｜【收获本片】【全部收获】【收获并复种】
 ## 右：浅石框 —— 栏键（药材 / 主食 / 蔬菜 / 水果 / 摆件；食堂没开只有药材），一栏一张表：
-##     作物｜种苗库存｜占格｜成熟｜每株收成｜【种下】；种不了的名字下面写原因
+##     作物｜种苗库存｜种苗钱｜占格｜成熟｜每株收成｜【种下】【种满】；种不了的名字下面写原因
 ## [/codeblock]
-## 种法：【种下】摆进第一个空处（作者 2026-11-27）；作者 11-28 的拖种照旧，改成从表里拖种苗图标进地里，落在哪就种在哪
+## 种法：【种下】摆进第一个空处（作者 2026-11-27），【种满】一直种到摆不下、没种苗或付不起；作者 11-28 的拖种照旧，改成从表里拖种苗图标进地里，落在哪就种在哪
 ## （[method GameFlow.plant_dropped]），松手没落进地里就回仓库。种下的拿不出来
 extends VBoxContainer
 
@@ -19,17 +19,22 @@ const INK := Color("2e2219")
 const LIGHT := Color("f1e3c2")
 ## 深石板上「种不了」的原因、库存不够
 const LACK_INK := Color("ff8a70")
-const CELL := 116.0
+const CELL := 70.0
 const FIELD_WIDTH := 640.0
-## 表里各列的宽（作物那列占满）：种苗库存、占格、成熟、每株收成、键
+## 表里各列的宽（作物那列占满）：种苗库存、种苗钱、占格、成熟、每株收成、键
 const COL_SEED := 96.0
 const COL_SIZE := 84.0
 const COL_RUNS := 84.0
 const COL_YIELD := 130.0
+const COL_FEE := 64.0
 const COL_KEY := 118.0
+## 【种下】【种满】各多宽
+const SOW_W := 84.0
 const ROW_H := 74.0
 const ICON := 48.0
 const FONT := 18
+## 地里「还差几局」的字：一格的作物也写得下
+const LEFT_FONT := 15
 const RIPE := Color("e8c25a")
 ## FIELD-01：纸条的「摆件」这一栏
 const GROUP_GEAR := &"gear"
@@ -60,7 +65,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer = null) -> void:
 			if FieldGear.is_gear(inst.def):
 				return field_view != null and target == field_view.inventory     # 摆件只在这片地里挪
 			if target != null and field_view != null and target == field_view.inventory:
-				return Nursery.why_not_seed(flow.meta, inst.def) == ""
+				return Nursery.why_not_plant(flow.meta, inst.def) == ""
 			return not prev.is_valid() or bool(prev.call(inst, target))
 		drag.drag_finished.connect(_on_drag_finished)
 	name = "NurseryPanel"
@@ -278,6 +283,8 @@ func _add_harvest(i: int) -> void:
 	var label := UiTheme.make_label(note, 16, INK)
 	label.name = "ReplantQuote"
 	info.add_child(label)
+	if int(quote.get("fee", 0)) > 0:
+		info.add_child(CoinLabel.make(int(quote["fee"]), 16, INK))
 
 
 ## FACTION-03：留种、催熟、轮作的键（[NurseryPerks]），声望没到就不露
@@ -430,10 +437,10 @@ func _draw_growth() -> void:
 			continue
 		_overlay.draw_rect(r.grow(-2.0), Color(0, 0, 0, 0.3), true)
 		var t := UiText.t("nursery.runs") % FieldGear.waits(n, shown_plot, it.uid)
-		var wide := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x
-		var plate := Rect2(r.end - Vector2(wide + 20.0, 32.0), Vector2(wide + 16.0, 28.0))
+		var wide := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, LEFT_FONT).x
+		var plate := Rect2(r.end - Vector2(wide + 14.0, 27.0), Vector2(wide + 10.0, 23.0))
 		_overlay.draw_rect(plate, Color(0.1, 0.09, 0.08, 0.85), true)
-		_overlay.draw_string(font, plate.position + Vector2(8.0, 20.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, LIGHT)
+		_overlay.draw_string(font, plate.position + Vector2(5.0, 17.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, LEFT_FONT, LIGHT)
 
 
 ## 悬停一株：名字、还差几局 / 可收获
@@ -535,9 +542,12 @@ func _add_table(i: int) -> void:
 	var head := UiTheme.hbox(12)
 	_table.add_child(head)
 	head.add_child(_cell(UiText.t("nursery.col_crop"), 16, StoneKit.BRASS, 0.0))
-	for pair in [["nursery.col_seed", COL_SEED], ["nursery.col_size", COL_SIZE], ["nursery.col_runs", COL_RUNS], ["nursery.col_yield", COL_YIELD]]:
+	head.add_child(_cell(UiText.t("nursery.col_seed"), 16, StoneKit.BRASS, COL_SEED))
+	head.add_child(_blank(COL_FEE))     # 金币图标自己说明白
+	for pair in [["nursery.col_size", COL_SIZE], ["nursery.col_runs", COL_RUNS], ["nursery.col_yield", COL_YIELD]]:
 		head.add_child(_cell(UiText.t(pair[0]), 16, StoneKit.BRASS, pair[1]))
-	head.add_child(_blank(COL_KEY))
+	head.add_child(_blank(SOW_W))
+	head.add_child(_blank(SOW_W))
 	for c in Nursery.crops_in(group):
 		_table.add_child(_crop_row(i, c))
 
@@ -641,6 +651,11 @@ func _crop_row(i: int, crop: StringName) -> Control:
 	var free := Nursery.is_default(crop) or NurseryPerks.seed_for(flow.meta.nursery, crop)
 	var stock := Nursery.seed_stock(flow.meta, crop)
 	row.add_child(_cell(UiText.t("nursery.no_seed") if free else str(stock), FONT if not free else 16, LACK_INK if not free and stock == 0 else StoneKit.TEXT, COL_SEED))
+	var fee := CoinLabel.make(Nursery.fee(crop), 16, StoneKit.TEXT)
+	fee.name = "Fee"
+	fee.short = flow.meta.funds < Nursery.fee(crop)
+	fee.custom_minimum_size.x = COL_FEE
+	row.add_child(fee)
 	var shape := ShapePic.new()
 	shape.cells = product.cells_rotated(0) if product != null else ([] as Array[Vector2i])
 	shape.custom_minimum_size = Vector2(COL_SIZE, ROW_H)
@@ -665,12 +680,18 @@ func _crop_row(i: int, crop: StringName) -> Control:
 		more.modulate.a = 0.75
 		more.tooltip_text = UiText.t("nursery.bonus") % Names.of(bonus)
 		got.add_child(more)
-	var b := UiTheme.make_stone_button(UiText.t("nursery.sow"), func(): sow(i, crop), false, Vector2(COL_KEY, 42), 16)
+	var b := UiTheme.make_stone_button(UiText.t("nursery.sow"), func(): sow(i, crop), false, Vector2(SOW_W, 42), 16)
 	b.name = "Sow_%d_%s" % [i, String(crop)]
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.disabled = why != ""
 	b.tooltip_text = why_text(crop, why) if why != "" else ""
 	row.add_child(b)
+	var fill := UiTheme.make_stone_button(UiText.t("nursery.fill"), func(): sow_fill(i, crop), false, Vector2(SOW_W, 42), 16)
+	fill.name = "Fill_%d_%s" % [i, String(crop)]
+	fill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fill.disabled = why != ""
+	fill.tooltip_text = b.tooltip_text
+	row.add_child(fill)
 	return row
 
 
@@ -743,6 +764,14 @@ func sow(i: int, crop: StringName) -> String:
 	return why
 
 
+## 【种满】：这一种在这一片一直种下去
+func sow_fill(i: int, crop: StringName) -> int:
+	var n := flow.sow_fill(i, crop)
+	refresh()
+	changed.emit()
+	return n
+
+
 ## 每一片熟了的都收；仓库放不下的留在地里
 func harvest_all() -> void:
 	for i in flow.meta.nursery.fields.size():
@@ -756,6 +785,8 @@ func harvest(i: int) -> Dictionary:
 	compost = {}
 	if String(got["why"]) != "":
 		said.emit(UiText.t("nursery.why_" + String(got["why"])), true)
+	elif int(got.get("left", 0)) > 0:
+		said.emit(UiText.t("nursery.why_full"), true)     # 收了一部分，放不下的还在地里
 	var told: Array[String] = []
 	for k in [["swapped", "perk.said_swap"], ["kept", "perk.said_kept"]]:
 		if got.has(k[0]):

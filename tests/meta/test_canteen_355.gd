@@ -32,6 +32,7 @@ static func _open(f: GameFlow) -> void:
 	f.meta.commissions.rep["greylamp"] = 25
 	f.sync_commissions()
 	f.report_commission(&"greylamp_canteen")
+	f.meta.funds = maxi(f.meta.funds, 100)     # 种苗钱
 
 
 static func _inst(db: ItemDatabase, id: StringName, uid: int) -> ItemInstance:
@@ -290,7 +291,7 @@ static func run_audit(t: TestCase) -> void:
 
 
 static func run_nursery(t: TestCase) -> void:
-	t.begin("355 第三批 / 389 · 苗圃：垦户社 50 声望开第二片、100 开第三片；每片 4×4 棋盘按形状摆；各作物成熟局数不同；主食蔬菜水果灰灯食堂开了才种、种苗白给；收成进食材仓库、偶尔多收优良的；三片存读一样")
+	t.begin("355 第三批 / 389 · 苗圃：垦户社 50 声望开第二片、100 开第三片；每片 8×8 棋盘按形状摆；各作物成熟局数不同；主食蔬菜水果灰灯食堂开了才种、种苗白给；收成进食材仓库、偶尔多收优良的；三片存读一样")
 	var pb := CommissionBook.new()
 	var plots := func(r: int) -> int:
 		pb.rep["growers"] = r
@@ -301,7 +302,7 @@ static func run_nursery(t: TestCase) -> void:
 	Support.pass_tutorials(f)
 	G342._open(f)
 	t.eq(f.meta.nursery.fields.size(), 1, "刚开：一片")
-	t.eq(f.meta.nursery.field(0).size, Nursery.FIELD, "一片是 4×4")
+	t.eq(f.meta.nursery.field(0).size, Nursery.FIELD, "一片是 8×8")
 	t.eq(f.sow_crop(0, &"sour_wheat"), Nursery.WHY_CANTEEN, "食堂没开：主食种不了")
 	f.meta.commissions.rep["growers"] = 50
 	f.sync_commissions()
@@ -327,6 +328,7 @@ static func run_nursery(t: TestCase) -> void:
 	var bonus := 0
 	var m := T110._meta()
 	m.commissions.grants[String(Canteen.ID)] = true
+	m.funds = 1000
 	for k in 40:
 		m.nursery = Nursery.new()
 		m.nursery.seq = k

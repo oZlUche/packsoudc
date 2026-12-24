@@ -3074,6 +3074,7 @@ const TEXT := {
 	"nursery.seed_free": {"zh": "种苗由垦户社给", "en": "seedlings from the Growers"},
 	"nursery.crop_line": {"zh": "%s → %s ×%d，%d 局后熟", "en": "%s → %s ×%d, ripe after %d runs"},
 	"nursery.sow": {"zh": "种下", "en": "Sow"},
+	"nursery.fill": {"zh": "种满", "en": "Fill"},
 	"nursery.sow_to": {"zh": "种到第 %d 片", "en": "Sowing in field %d"},
 	"nursery.col_crop": {"zh": "作物", "en": "Crop"},
 	"nursery.col_seed": {"zh": "种苗库存", "en": "Seedlings"},

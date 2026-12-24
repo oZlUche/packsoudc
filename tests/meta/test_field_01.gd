@@ -65,7 +65,7 @@ static func run_move(t: TestCase) -> void:
 	var other := _put(t, f, FieldGear.JAR, Vector2i(1, 1), 0, 1)
 	t.eq([FieldGear.placed(n, 0).size(), FieldGear.placed(n, 1).size(), n.is_empty(1)], [0, 1, true], "摆到第二片，只在第二片；只有摆件的地算空地")
 	t.check(not FieldGear.near(n, 0, crop, FieldGear.JAR), "第一片的作物挨不着第二片的")
-	t.eq(f.meta.funds, had, "搬来搬去没花钱")
+	t.eq(f.meta.funds, had - Nursery.fee(&"wild_scallion"), "只付了种苗钱，搬来搬去没花钱")
 	var back := MetaState.from_dict(f.meta.to_dict(), f.items)
 	t.eq(back.nursery.to_dict(), n.to_dict(), "存读一样")
 	t.eq(back.nursery.field(1).get_item(other).def.id, FieldGear.JAR, "读回来还在原处")
@@ -138,6 +138,12 @@ static func run_scarecrow(t: TestCase) -> void:
 	t.check(absf(hits[0] / 600.0 - 0.15) < 0.04 and absf(hits[1] / 600.0 - 0.30) < 0.05, "600 次里多收 %d → %d" % hits)
 
 
+## 过 [param runs] 局
+static func _wait(f: GameFlow, id: String, runs: int) -> void:
+	for k in runs:
+		Nursery.advance(f.meta, "%s_%d" % [id, k])
+
+
 static func run_compost(t: TestCase) -> void:
 	t.begin("FIELD-01 · 堆肥：交什么扣什么，多收选中的那株一件；不交不扣；每次收获一次；仓库放不下整体退回")
 	var f := _flow(t)
@@ -146,7 +152,7 @@ static func run_compost(t: TestCase) -> void:
 	var a := _sow(t, f, &"wild_scallion", Vector2i(0, 0))
 	var far := _sow(t, f, &"wild_scallion", Vector2i(3, 3))
 	t.check(FieldGear.compost_targets(n, 0).is_empty(), "没熟的不算")
-	Nursery.advance(f.meta, "r1")
+	_wait(f, "r1", 2)
 	M.t_add(f, &"turnip")
 	M.t_add(f, &"rope_coil")
 	var feed := FieldGear.compost_feed(f.meta)
@@ -156,11 +162,11 @@ static func run_compost(t: TestCase) -> void:
 	var got := f.harvest_crop(0, {"give": feed[0].uid, "to": a})
 	t.eq([got["why"], got["items"], M._count(f, &"wild_scallion"), M._count(f, &"turnip")], ["", 3, 3, 0], "扣 1 件大头菜，野葱多 1 件")
 	_sow(t, f, &"wild_scallion", Vector2i(0, 0))
-	Nursery.advance(f.meta, "r2")
+	_wait(f, "r2", 2)
 	t.eq([f.harvest_crop(0)["items"], M._count(f, &"wild_scallion")], [1, 4], "没选就不交")
 
 	a = _sow(t, f, &"wild_scallion", Vector2i(0, 0))
-	Nursery.advance(f.meta, "r3")
+	_wait(f, "r3", 2)
 	M.t_add(f, &"turnip")
 	var quote := Nursery.replant_quote(f.meta, 0, f.items)
 	var before := [M._count(f, &"wild_scallion"), M._count(f, &"turnip")]

@@ -6,6 +6,7 @@
   },
   "faction": "growers",
   "reputation": 10,
+  "funds": 10,
   "stages": [
     {
       "goal": "camp_report",

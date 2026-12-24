@@ -110,7 +110,7 @@ static func frame_trip(t: TestCase, root: Window) -> void:
 		t.check(target >= 0 and S.walk_to(f, target, GameFlow.Screen.EVENT) and f.extract(), "实走撤离")
 		print("Q15 home ", _plants(f), " result ", f.result)
 		for row in _plants(f):
-			t.eq(row[2], 2 if take and row[1] == &"black_bean" else 0, "回营生长")
+			t.eq(row[2], int(Nursery.CROPS[row[1]]["runs"]) - 1 if take else 0, "回营生长")
 		game.free()
 		S.cleanup("menu53")
 
