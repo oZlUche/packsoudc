@@ -18,7 +18,7 @@ display_names = {
 "en": "Lady of the Tide"
 }
 strength = 3
-schools = Array[StringName]([&"crystal"])
+schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 0.571,
 "max_hp": 241.67
