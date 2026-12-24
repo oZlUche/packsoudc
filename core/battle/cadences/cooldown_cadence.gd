@@ -57,6 +57,8 @@ func next_time(ctx: RuleContext, now: int) -> int:
 			first = ctx.owner.role.first_wait(ctx, first)     # 478
 		if ctx.owner.trick != null and ctx.runtime.buff == null:
 			first = ctx.owner.trick.first(ctx, first)     # FOE-VARIANT-01
+		if ctx.owner.item_late.has(ctx.source_uid()) and ctx.runtime.buff == null and ctx.runtime.rule.trigger.is_self_driven():
+			first += int(ctx.owner.item_late[ctx.source_uid()])     # STAGGER-01：只挪第一次
 		st[READY_AT] = now + first
 	return int(st[READY_AT])
 

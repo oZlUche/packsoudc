@@ -146,6 +146,7 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 	scale_speed(spec, content)
 	apply_traits(spec, def)
 	apply_reinforce(spec, content)
+	EliteOrigin.configure(spec, content)     # ELITE-MOD-01
 	GuardianReserve.configure_spec(spec, content)
 	if def.id == &"mycelium_mother":     # MAP04-C
 		spec.mother_revive = true
@@ -297,7 +298,11 @@ static func stamp_speed(content: Dictionary, k: float) -> void:
 
 
 static func scale_speed(spec: CombatantSpec, content: Dictionary) -> void:
-	var k := float(content.get(SPEED_MULT, 1.0))
+	speed_by(spec, float(content.get(SPEED_MULT, 1.0)), true)
+
+
+## 每件的触发速度乘 [param k]；[param regen] 真 = 耐力回复也乘
+static func speed_by(spec: CombatantSpec, k: float, regen: bool) -> void:
 	if spec == null or k <= 0.0 or k == 1.0:
 		return
 	var f := StatMath.from_float(k)
@@ -306,7 +311,7 @@ static func scale_speed(spec: CombatantSpec, content: Dictionary) -> void:
 			var v := it.stats.ensure(BattleStats.HASTE)
 			v.base = StatMath.mul(v.base, f)
 			v.flat = StatMath.mul(v.flat, f)
-	if spec.baseline != null and spec.baseline.has(BattleStats.REGEN_STAMINA):
+	if regen and spec.baseline != null and spec.baseline.has(BattleStats.REGEN_STAMINA):
 		var r := spec.baseline.ensure(BattleStats.REGEN_STAMINA)
 		r.base = StatMath.mul(r.base, f)
 		r.flat = StatMath.mul(r.flat, f)
@@ -318,12 +323,14 @@ static func scale_hp(spec: CombatantSpec, content: Dictionary) -> void:
 		spec.max_hp = roundi(float(spec.max_hp) * k)
 
 
-## 360 A10：名牌上的名字 —— 强化版首领的内容里写了 `title`（别的语言 `titles`）就用它，否则用敌人定义的名字
-static func title_of(content: Dictionary, def: EnemyDef) -> String:
+## 360 A10：名牌上的名字 —— 强化版首领的内容里写了 `title`（别的语言 `titles`）就用它，否则用敌人定义的名字。
+## ELITE-MOD-01：精英的来头写在最前面，[param rank] = 夹在中间的品阶（[method EnemyRank.prefix]）
+static func title_of(content: Dictionary, def: EnemyDef, rank: String = "") -> String:
+	var head := EliteOrigin.prefix(content) + rank
 	if String(content.get("title", "")) != "":
 		var titles: Variant = content.get("titles", {})
-		return Names.pick(titles as Dictionary if titles is Dictionary else {}, String(content["title"]))
-	return Names.of(def) if def != null else ""
+		return head + Names.pick(titles as Dictionary if titles is Dictionary else {}, String(content["title"]))
+	return head + Names.of(def) if def != null else ""
 
 
 ## 一行给人看的摘要：名字、生命、几件、都是什么（2026-10-17：档位、流派键、DPS 是内部读数，不给玩家看）
@@ -348,4 +355,7 @@ static func summary(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		line += "\n" + reserve_line
 	if content.has(FoeVariant.KEY) and FoeTrick.intel(spec) != "":     # FOE-VARIANT-01
 		line += "\n" + FoeTrick.intel(spec)
+	var origin := EliteOrigin.intel(content)     # ELITE-MOD-01
+	if origin != "":
+		line += "\n" + origin
 	return line

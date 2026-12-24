@@ -1,0 +1,10 @@
+{
+  "id": "smith_falconer_glove",
+  "output": "falconer_glove",
+  "inputs": {
+    "fine_fur": 1,
+    "tanned_leather": 1
+  },
+  "funds": 80,
+  "group": "trinket"
+}

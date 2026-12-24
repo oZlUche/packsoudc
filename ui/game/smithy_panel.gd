@@ -179,6 +179,8 @@ func setup(p_flow: GameFlow, p_font: Font) -> void:
 	_stage.add_child(_transfer)
 	npc = NpcBadge.make(NpcDef.BLACKSMITH, flow.meta, flow.items)     # 282
 	npc.on_given = _say_given
+	npc.flow = flow     # NPC-01
+	npc.on_done = func(_got: ItemInstance): changed.emit()
 	_stage.add_child(npc)
 	_group = REFRESH if not flow.meta.process_pending.is_empty() else SmithRecipeDef.GROUPS[0]     # P05-4：有待选直接回到刷新页签
 	flow.meta.changed.connect(rebuild)
@@ -338,7 +340,7 @@ func rebuild() -> void:
 	if _fletch_bar.visible:
 		var total := Fletching.total_cost(flow.meta, flow.market())
 		_fletch_cost.amount = total
-		_fletch_all.disabled = flow.meta.funds < Fletching.cost_of(flow.market(), arrows[0])
+		_fletch_all.disabled = flow.meta.funds < Fletching.price_of(flow.meta, flow.market(), arrows[0])
 		_fletch_bar.reset_size()
 		_place_fletch_bar()
 	if open_recipe_def == null:
@@ -544,7 +546,7 @@ func transfer_box() -> TransferBox:
 func _arrow_cell(inst: ItemInstance, i: int) -> RecipeCell:
 	var key := StringName("arrow_%d" % i)
 	var name_ := Names.of_item(inst)
-	var cost := Fletching.cost_of(flow.market(), inst)
+	var cost := Fletching.price_of(flow.meta, flow.market(), inst)
 	var c := RecipeCell.make(key, inst.def, name_, _cell_px, _cell_k)
 	c.lit = flow.meta.funds >= cost
 	c.tooltip_text = name_ + "\n" + UiText.t("fletch.tip") % [inst.charges(), inst.def.wear.max_charges, cost]

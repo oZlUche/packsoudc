@@ -1,0 +1,20 @@
+{
+  "id": "left_glove",
+  "display_name": "左手的手套",
+  "display_names": {
+    "en": "Left-Hand Glove"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "weight": 1,
+  "tags": [
+    "trinket"
+  ],
+  "material": "leather"
+}

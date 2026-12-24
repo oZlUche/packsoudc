@@ -190,3 +190,8 @@ func hurt(_ctx: BattleContext, _me: CombatantRuntime, _packet: DamagePacket, _hp
 ## 场上有人挨了一下，事件都发完了（还没判死）：什么伤害都算。先叫挨打的一方，再叫另一方
 func aftermath(_ctx: BattleContext, _me: CombatantRuntime, _victim: CombatantRuntime, _packet: DamagePacket) -> void:
 	pass
+
+
+## 生命归零、要倒下了：返回真 = 这一次不倒（自己把生命补回 1 点以上）。排在别的免死前面
+func saves(_ctx: BattleContext, _me: CombatantRuntime) -> bool:
+	return false
