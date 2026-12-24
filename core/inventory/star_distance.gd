@@ -3,8 +3,8 @@ extends RefCounted
 const LANE_COUNT: int = 3
 const COOLDOWNS: Dictionary = {2: 2, 3: 4, 4: 6, 5: 10, 6: 15}
 
-## 存档里认的名字：普通两条、星轨仪的细流、渎神的四条
-const NAMES: Array[String] = ["AA", "ABA", "BB", "BADA", "DACA", "CABDC", "CDBAC"]
+## 存档里认的名字：普通十一条、渎神的四条
+const NAMES: Array[String] = ["AA", "BB", "CC", "DD", "ABA", "BAB", "CDC", "DCD", "ADBD", "ABCDA", "ADCBA", "BADA", "DACA", "CABDC", "CDBAC"]
 
 var _last_ids: Array[String] = ["", "", ""]
 var _remaining: Array[int] = [0, 0, 0]

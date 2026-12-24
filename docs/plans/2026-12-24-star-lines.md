@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [STAR-LINES-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#star-lines-01) | 九条星轨接进正式战斗 | fix-01 | `collab/star-lines-01-r1` | 已指定，待开工 |
+> | [STAR-LINES-01](../collaboration/推进/发布/2026-12-24-内容第二十八批.md#star-lines-01) | 九条星轨接进正式战斗 | fix-01 | `collab/star-lines-01-r1` | 已交 #3322，待合 |
 >
 > 全稿都已接手。
 

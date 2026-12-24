@@ -47,6 +47,8 @@ var amps: Array[DamageAmp] = []
 var amps_used: Dictionary = {}
 ## 角色专属的战斗部分这一场的一份（[member CombatantSpec.role]）；没有 = null
 var role: RoleBattle = null
+## 星轨这一场的一份；没有 = null
+var stars: StarLines = null
 ## 被当弹药打出去的实物 uid，按打出的先后
 var fired: Array[int] = []
 ## GARDENER-02、GARDENER-03：第一次耗耐力的武器出手少耗百分之几，用过一次就清零
@@ -280,6 +282,8 @@ static func from_spec(spec: CombatantSpec, p_side: int) -> CombatantRuntime:
 	if spec.role != null:
 		rt.role = spec.role.fresh()
 		rt.role.started(rt)
+	if spec.stars != null:
+		rt.stars = spec.stars.fresh()
 	return rt
 
 
@@ -869,6 +873,8 @@ func heal(ctx: BattleContext, amount: int, reason: StringName = BattleEvent.REAS
 		more += StatMath.mul(actual, StatMath.from_percent(boost))
 	if more > 0:
 		actual += resources.change(BattleStats.RES_HP, more, reason)
+	if actual > 0 and stars != null:
+		actual += stars.healed(ctx, self)
 	if ctx != null and actual > 0 and role != null:
 		role.healed(ctx, self, actual)
 	if ctx != null and actual > 0:

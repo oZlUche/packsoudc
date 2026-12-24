@@ -80,6 +80,8 @@ static func encode(spec: CombatantSpec, rules: Array[AbilityRule], index: Dictio
 		out["snatch_plan"] = spec.snatch_plan.duplicate(true)
 	if spec.role != null:
 		out.merge(spec.role.data())     # 478
+	if spec.stars != null:     # STAR-LINES-01：没有星轨的局字节不变
+		out["stars"] = spec.stars.data()
 	if spec.elk_antler >= 0:
 		out["elk_antler"] = spec.elk_antler
 	if spec.frost_crown:
@@ -112,6 +114,8 @@ static func decode(d: Dictionary, rules: Array[AbilityRule]) -> CombatantSpec:
 	spec.first_cost_pct = int(d.get("first_cost_pct", 0))
 	spec.guardian_reserve = int(d.get("guardian_reserve", 0))
 	spec.role = RoleBattle.from_data(d)     # 478
+	if d.has("stars"):
+		spec.stars = StarLines.from_data(d["stars"])
 	spec.guardian_reserve_due = int(d.get("guardian_reserve_due", -1))
 	if d.get("magus") is bool:
 		spec.magus_mirror = true

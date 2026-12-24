@@ -64,6 +64,8 @@ const BOARD_SCALE := 1.0
 const LOG_BOARD_SCALE := 2.0 / 3.0
 ## 272：铜面板里战记栏的高（面板仍放得进 1000 高）
 const LOG_HEIGHT := 106.0
+## 星轨触发时那条线亮多久（秒）
+const STAR_FLASH := 0.8
 ## 451（作者 12-05「上下两行被遮蔽了，字调到容纳三到四行」）：战记的字号（再按字号档放大）、栏的上下内边距
 const LOG_FONT_SIZE := 16
 const LOG_PAD_Y := 4
@@ -816,6 +818,14 @@ func _apply(e: BattleEvent) -> void:
 						e.get_int(&"uid"), StatMath.to_float(e.get_int(&"previous_ready")),
 						StatMath.to_float(e.get_int(&"ready_at"))
 					)
+				return
+			if String(e.payload.get("effect", "")) == StarLines.EFFECT:     # STAR-LINES-01：那条线上的几件一起亮
+				if e.side >= 0 and e.side < _overlays.size():
+					if e.payload.has("previous_ready"):
+						_overlays[e.side].shorten_cycle(e.get_int(&"target"), StatMath.to_float(e.get_int(&"previous_ready")), StatMath.to_float(e.get_int(&"ready_at")))
+					if not _suppress_popups:
+						for uid: int in e.payload.get("uids", []):
+							_overlays[e.side].flash(uid, StatMath.to_float(e.time), STAR_FLASH)
 				return
 			if e.get_name(&"effect") == Gloves.FALCON and e.side >= 0 and e.side < _overlays.size():     # GLOVE-01：手套上转着歇的那几秒
 				_overlays[e.side].note_cycle(e.get_int(&"uid"), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"ready_at")))
