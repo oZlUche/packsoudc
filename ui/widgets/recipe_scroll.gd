@@ -36,6 +36,12 @@ var forge_key: IconButton = null
 signal mode_picked(mode: String)
 ## FACTION-03：点了【拼单】
 signal share_toggled(on: bool)
+## TECH-TREE-03：点了【现炼】/【并排】
+signal smelt_toggled(on: bool)
+signal compare_toggled(on: bool)
+## TECH-LAB-01：点了【备料】/ 某一样的【抵】
+signal prep_toggled(on: bool)
+signal swap_toggled(key: String, on: bool)
 const MODE_FILL := Color("2c2926")
 const MODE_ON := Color("6a3a1c")
 const MODE_LINE := Color("4a4540")
@@ -44,6 +50,13 @@ const MODE_SIZE := Vector2(76, 30)
 var _mode_row: HBoxContainer = null
 var _share: Button = null
 var _cut := 0
+var _smelt: Button = null
+var _compare: Button = null
+var _prep: Button = null
+## 至多两颗：现在能抵的那几样
+var _swaps: Array[Button] = []
+## 现炼那几块要的钱（开着才算进工钱）
+var _smelt_funds := 0
 var _mode_keys: Dictionary = {}     # 做法 → Button
 var _notice: Label = null
 ## 小尖横向对准哪里（自己坐标；< 0 = 不画）
@@ -137,9 +150,39 @@ func _build(on_forge: Callable) -> void:
 	_share.visible = false
 	_share.toggled.connect(func(on: bool) -> void: share_toggled.emit(on))
 	need_row.add_child(_share)
+	_smelt = _toggle_key("")     # TECH-TREE-03
+	_smelt.name = "SmeltShort"
+	_smelt.visible = false
+	_smelt.toggled.connect(func(on: bool) -> void: smelt_toggled.emit(on))
+	need_row.add_child(_smelt)
+	_compare = _toggle_key(UiText.t("compare.key"))
+	_compare.name = "Compare"
+	_compare.visible = false
+	_compare.tooltip_text = UiText.t("compare.tip")
+	_compare.toggled.connect(func(on: bool) -> void: compare_toggled.emit(on))
+	need_row.add_child(_compare)
+	_prep = _toggle_key(UiText.t("prep.key"))     # TECH-LAB-01
+	_prep.name = "PrepList"
+	_prep.visible = false
+	_prep.toggled.connect(func(on: bool) -> void: prep_toggled.emit(on))
+	var lab := HFlowContainer.new()     # 摆在料槽右边：做法那一行放不下英文
+	lab.name = "LabKeys"
+	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lab.add_child(_prep)
+	for i in 2:
+		var sk := _toggle_key("")
+		sk.name = "Swap%d" % i
+		sk.visible = false
+		sk.toggled.connect(func(on: bool) -> void: swap_toggled.emit(String(sk.get_meta(&"line", "")), on))
+		lab.add_child(sk)
+		_swaps.append(sk)
 	_groove = PanelContainer.new()
 	_groove.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	info.add_child(_groove)
+	var groove_row := UiTheme.hbox(14)
+	info.add_child(groove_row)
+	groove_row.add_child(_groove)
+	groove_row.add_child(lab)
 	_mats = HBoxContainer.new()
 	_mats.add_theme_constant_override("separation", 0)
 	_groove.add_child(_mats)
@@ -194,6 +237,14 @@ func _toggle_key(text: String) -> Button:
 	return key
 
 
+## 小键跟着整页缩放，宽度按键上的字
+func _fit_key(b: Button) -> void:
+	var ks := maxi(UiTheme.sz(13), roundi(UiTheme.sz(15) * _k))
+	b.add_theme_font_size_override("font_size", ks)
+	var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
+	b.custom_minimum_size = Vector2(maxf(MODE_SIZE.x * _k, tw + 14.0 * _k), maxf(MODE_SIZE.y * _k, ks * 1.5)).floor()
+
+
 ## 整页缩放 [param k]：底板贴满自己的矩形（铁砧原图按同一比例缩，不变形），内容缩进砧面那块，字号、打造键跟着缩
 func fit(k: float) -> void:
 	_k = maxf(0.3, k)
@@ -218,11 +269,8 @@ func fit(k: float) -> void:
 		(l as Label).add_theme_font_size_override("font_size", ts)
 	var ks := maxi(UiTheme.sz(13), roundi(UiTheme.sz(15) * _k))
 	_notice.add_theme_font_size_override("font_size", ks)
-	for key in _mode_keys.values() + [_share]:
-		var b := key as Button
-		b.add_theme_font_size_override("font_size", ks)
-		var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ks).x
-		b.custom_minimum_size = Vector2(maxf(MODE_SIZE.x * _k, tw + 14.0 * _k), maxf(MODE_SIZE.y * _k, ks * 1.5)).floor()
+	for key in _mode_keys.values() + [_share, _smelt, _compare, _prep] + _swaps:
+		_fit_key(key)
 	_name.add_theme_font_size_override("font_size", maxi(UiTheme.sz(22), roundi(UiTheme.sz(NAME_SIZE) * _k)))
 	_wage.font_size = ts
 	var g := StyleBoxFlat.new()     # 凹槽：深底、上沿和左沿压暗
@@ -274,7 +322,7 @@ func show_recipe(r: SmithRecipeDef, items: ItemDatabase, got: Dictionary, why: S
 	var n := _mats.get_child_count()
 	for i in n:
 		(_mats.get_child(i) as MatSlot).line_right = i < n - 1
-	_wage.amount = r.funds - (_cut if _share.button_pressed else 0)
+	_wage.amount = r.funds - (_cut if _share.button_pressed else 0) + (_smelt_funds if _smelt.button_pressed else 0)
 	_wage.short = CoinShort.has(why)     # 「金币不够」：工钱那枚金币变红、斜划一道，不写字
 	_dust_row.visible = dust_total > 0
 	_dust_label.text = str(dust_total)
@@ -290,6 +338,68 @@ func show_share(cut: int, on: bool) -> void:
 	_share.set_pressed_no_signal(on and cut > 0)
 	_share.text = UiText.t("deal.share") % cut
 	_share.tooltip_text = UiText.t("deal.share_tip") % cut
+
+
+## TECH-TREE-03【现炼】：[param q] 见 [method GameFlow.smelt_quote]，n = 0 不露；炼不成（缺银锭、钱不够）灰着写原因。在 [method show_recipe] 之前调
+func show_smelt(q: Dictionary, on: bool) -> void:
+	var n := int(q.get("n", 0))
+	_smelt_funds = int(q.get("funds", 0))
+	_smelt.visible = n > 0
+	_smelt.disabled = String(q.get("smelt_why", "")) != ""
+	_smelt.set_pressed_no_signal(on and n > 0 and not _smelt.disabled)
+	_smelt.text = UiText.t("smelt.key") % [n, _smelt_funds]
+	_fit_key(_smelt)
+	_smelt.tooltip_text = UiText.t("smelt.tip") % [int(q.get("silver", 0)), _smelt_funds]
+	if _smelt.disabled:
+		_smelt.tooltip_text += "\n" + String(q["smelt_why"])
+
+
+func show_compare(shown: bool, on: bool) -> void:
+	_compare.visible = shown
+	_compare.set_pressed_no_signal(on)
+
+
+func smelt_key() -> Button:
+	return _smelt
+
+
+## TECH-LAB-01【备料】：[param on] = 正给这一张留着；[param note] = 还差什么（没有别的说明时写在名字右边）
+func show_prep(shown: bool, on: bool = false, tip: String = "", note: String = "") -> void:
+	_prep.visible = shown
+	_prep.set_pressed_no_signal(on)
+	_prep.tooltip_text = tip
+	if on and note != "" and not _notice.visible:
+		_notice.visible = true
+		_notice.text = note
+		_notice.tooltip_text = note
+
+
+## TECH-LAB-01【抵】：[param rows] 见 [method CraftSwap.options]，多带一个 name；[param on] = 开着的几样
+func show_swaps(rows: Array[Dictionary], on: Array[String]) -> void:
+	for i in _swaps.size():
+		var b := _swaps[i]
+		b.visible = i < rows.size()
+		if not b.visible:
+			continue
+		var r := rows[i]
+		b.set_meta(&"line", r["key"])
+		b.text = UiText.t("swap.key") % r["name"]
+		b.tooltip_text = r["tip"] + ("\n" + String(r["why"]) if String(r["why"]) != "" else "")
+		b.disabled = String(r["why"]) != ""
+		b.set_pressed_no_signal(on.has(String(r["key"])))
+		_fit_key(b)
+
+
+func prep_key() -> Button:
+	return _prep
+
+
+func swap_keys() -> Array[Button]:
+	return _swaps.filter(func(b: Button) -> bool: return b.visible)
+
+
+func compare_key() -> Button:
+	return _compare
 
 
 func share_key() -> Button:

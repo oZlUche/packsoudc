@@ -37,6 +37,8 @@ var difficulty_level: int = 0
 var open_search: bool = false
 ## 456：资源点上选了搜哪一种（[OpenSearch] 写）
 var search_kind: String = ""
+## TECH-TREE-02：先看两份再搜，看完回到哪个事件（[LookTwoStep] 写）
+var look_two: StringName = &""
 var open_shop: bool = false
 var start_battle: bool = false
 var next_event: StringName = &""
@@ -68,6 +70,8 @@ var teleport_to: int = -1
 var teleport_cost: int = 0
 ## 8-3：原地耗掉几个行动点（侵蚀照推进）
 var wait_actions: int = 0
+## BELL-01：这一次先欠着的时间（没欠 = 0）
+var owed_actions: int = 0
 
 ## 后果做了什么（给结果页与日志）
 var items_given: Array[StringName] = []
@@ -83,6 +87,8 @@ var restored: int = 0
 var xp_gained: int = 0
 var spent: int = 0
 var money: int = 0
+## EVENT-MORE-02：声望真的动了多少，`{阵营 id: 加减}`
+var reputation: Dictionary = {}
 var buffs_granted: Array[String] = []
 var buffs_removed: Array[String] = []
 @warning_ignore("shadowed_global_identifier")
@@ -117,7 +123,8 @@ static func has_tags(def: ItemDef, all_tags: Array) -> bool:
 
 ## 事件方案 2026-11-11 §2.6：事件能不能把这件拿走 —— 玩家锁定的（230：锁住的不献祭）、独一的（281）不拿，包默认不拿（包没了里面全散）
 static func takeable(inst: ItemInstance, include_bags: bool = false) -> bool:
-	return inst != null and not inst.is_locked_by_player() and not inst.def.has_tag(&"unique") and (include_bags or not inst.def.is_bag) and not P07ExpeditionBags.is_loan(inst)     # P07-L1-19：借包本体事件拿不走
+	return inst != null and not inst.is_locked_by_player() and not inst.def.has_tag(&"unique") and (include_bags or not inst.def.is_bag) and not P07ExpeditionBags.is_loan(inst) \
+		and not LoanCase.is_loan(inst)     # P07-L1-19：借包本体事件拿不走；NOTE-02：借来的货捆、箱子也不
 
 
 func containers(where: int) -> Array:
@@ -151,12 +158,16 @@ func detail() -> Dictionary:
 		d["spent"] = spent
 	if money != 0:
 		d["money"] = money
+	if not reputation.is_empty():
+		d["rep"] = reputation.duplicate()
 	if not buffs_granted.is_empty():
 		d["buffs"] = buffs_granted.duplicate()
 	if not buffs_removed.is_empty():
 		d["buffs_removed"] = buffs_removed.duplicate()
 	if wait_actions > 0:
 		d["waited"] = wait_actions
+	if owed_actions > 0:
+		d["owed"] = owed_actions
 	if new_type != &"":
 		d["type_changed"] = String(new_type)
 	if teleport_to >= 0:

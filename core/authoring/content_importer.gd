@@ -2405,8 +2405,45 @@ static func import_tech(data: Dictionary, ctx: Context, report: ImportReport) ->
 				report.error("effect.buffs[%d]" % i, "没有局外 buff %s（data/authoring/run_buffs）" % rb.buffs[i])
 			elif b != null and not b.is_meta():
 				report.error("effect.buffs[%d]" % i, "buff %s 不是局外的（scope 得是 META）" % rb.buffs[i])
+	_check_tech_alts(def, ctx, report)
 	ctx.register_tech(def)
 	return def
+
+
+## TECH-TREE-02：另一种选法 —— id 不重、从第几级起在级数以内、说明或效果至少有一样；带 buff 的每条都得是局外的
+static func _check_tech_alts(def: TechDef, ctx: Context, report: ImportReport) -> void:
+	var seen := {}
+	for i in def.alts.size():
+		var alt := def.alts[i]
+		var at := "alts[%d]" % i
+		if alt == null:
+			report.error(at, "空的一种")
+			continue
+		if alt.id == &"" or seen.has(alt.id):
+			report.error(at + ".id", "得有自己的 id：%s" % alt.id)
+		seen[alt.id] = true
+		if alt.display_name.strip_edges() == "":
+			report.error(at + ".display_name", "得有名字")
+		if alt.from_level < 1 or alt.from_level > def.tiers.size():
+			report.error(at + ".from_level", "科技一共 %d 级" % def.tiers.size())
+		if alt.effect == null and alt.description.strip_edges() == "":
+			report.error(at, "effect 和 description 至少写一样")
+		check_text_refs(alt.description, at + ".description", ctx, report)
+		var buffs: Array[StringName] = []
+		if alt.effect is TechRunBuff:
+			buffs = (alt.effect as TechRunBuff).buffs
+			if buffs.size() != def.tiers.size():
+				report.error(at + ".effect.buffs", "每一级给一条 buff：写了 %d 条，科技有 %d 级" % [buffs.size(), def.tiers.size()])
+		elif alt.effect is TechRunMode:
+			buffs = (alt.effect as TechRunMode).buffs
+			if not TechRunMode.MODES.has((alt.effect as TechRunMode).mode):
+				report.error(at + ".effect.mode", "没有这种规则：%s" % (alt.effect as TechRunMode).mode)
+			if (alt.effect as TechRunMode).amounts.is_empty():
+				report.error(at + ".effect.amounts", "至少写一个数")
+		for id in buffs:
+			var b: RunBuffDef = ctx.run_buffs.get(id, null)
+			if not ctx.run_buffs.is_empty() and (b == null or not b.is_meta()):
+				report.error(at + ".effect.buffs", "没有局外 buff %s（data/authoring/run_buffs）" % id)
 
 
 ## 118：全部科技导完后查树：前置存在、没有环；同列同深度撞位只警告（按 order 左右排）
@@ -2663,6 +2700,11 @@ static func import_event(data: Dictionary, ctx: Context, report: ImportReport) -
 				report.error(at, "按奖励定价的钱：这个事件里没有 key 为 '%s' 的池奖励" % (o as ChangeMoney).reward_key)
 			elif o is LoseItem and not _option_checks_takeable(opt, o as LoseItem):
 				report.error(at, "失去道具前得有一条 takeable 的 has_item 挡着（锁定、独一的拿不走，条件和扣除要看同一批）")
+			elif o is ChangeReputation:     # EVENT-MORE-02
+				if (o as ChangeReputation).amount == 0:
+					report.error(at, "声望加减不能是 0")
+				if Commissions.faction((o as ChangeReputation).faction) == null:
+					report.error(at, "找不到阵营 '%s'" % (o as ChangeReputation).faction)
 			elif o is GiveItem and not ctx.items.is_empty() and not ctx.items.has((o as GiveItem).item):
 				report.error(at, "找不到道具 '%s'" % (o as GiveItem).item)
 			elif o is GiveItem and not ctx.items.is_empty() and (ctx.items[(o as GiveItem).item] as ItemDef).is_sealed():
@@ -2875,6 +2917,11 @@ static func _validate_node_rules(rules: NodeRules, ctx: Context, report: ImportR
 			report.error("event_max_per_map", "'%s' 的上限至少 1（不想出现就别写进 events_by_type）" % eid)
 		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
 			report.error("event_max_per_map", "找不到事件 '%s'" % eid)
+	for eid in rules.event_factions:     # EVENT-MORE-02
+		if not ctx.events.is_empty() and not ctx.events.has(StringName(String(eid))):
+			report.error("event_factions", "找不到事件 '%s'" % eid)
+		if Commissions.faction(StringName(String(rules.event_factions[eid]))) == null:
+			report.error("event_factions", "找不到阵营 '%s'" % rules.event_factions[eid])
 	for gname in rules.event_groups:
 		var g = rules.event_groups[gname]
 		if not (g is Dictionary) or not ((g as Dictionary).get("events", null) is Dictionary):

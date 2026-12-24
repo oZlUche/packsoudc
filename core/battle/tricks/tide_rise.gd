@@ -60,7 +60,7 @@ func resolve(ctx: BattleContext, owner: CombatantRuntime) -> void:
 		_set_level(ctx, owner, level + 1)
 
 
-func hurt(ctx: BattleContext, owner: CombatantRuntime) -> void:
+func hurt(ctx: BattleContext, owner: CombatantRuntime, _amount: int) -> void:
 	var hp := owner.resources.current(BattleStats.RES_HP)
 	var full := owner.resources.maximum(BattleStats.RES_HP)
 	if hp <= 0 or full <= 0:

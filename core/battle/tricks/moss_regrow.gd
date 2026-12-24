@@ -26,7 +26,7 @@ func resolve(ctx: BattleContext, owner: CombatantRuntime) -> void:
 	_next += EVERY
 
 
-func hurt(ctx: BattleContext, owner: CombatantRuntime) -> void:
+func hurt(ctx: BattleContext, owner: CombatantRuntime, _amount: int) -> void:
 	if _next < 0 or owner.resources.current(BattleStats.RES_ARMOR) > 0:
 		return
 	_next = -1

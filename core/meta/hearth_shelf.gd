@@ -58,7 +58,7 @@ static func why_not(meta: MetaState) -> String:
 	if slots(meta) == 0:
 		return UiText.t("shelf.locked")
 	var c := meta.canteen
-	if c.pot.item_count() == 0:
+	if c.food_count() == 0:
 		return UiText.t("canteen.menu_empty_pot")
 	if c.eaten:
 		return UiText.t("canteen.eaten_note")
@@ -85,7 +85,7 @@ static func put(meta: MetaState) -> bool:
 	p[SHELF_SEQ] = row["n"]
 	p[SHELF] = meals(meta) + [row]
 	p[SHELF_AT] = int(p.get(LogisticsDeals.RETURNS, 0))
-	meta.canteen.pot.clear()
+	meta.canteen.cook_off()
 	meta.canteen.active = -1
 	meta.changed.emit()
 	return true

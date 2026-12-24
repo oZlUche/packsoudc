@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://core/inventory/recipe_def.gd" id="1_4fjdh"]
+
+[resource]
+script = ExtResource("1_4fjdh")
+id = &"cliff_wing"
+display_name = "崖风翅"
+display_names = {
+"en": "Cliffwind Wing"
+}
+inputs = Array[StringName]([&"fowl_wing", &"fowl_wing"])
+output = &"cliff_wing"
+adjacent = true
+learned_at = &"thunder_ridge"
+note = "把一件禽翅拖到另一件上。"
+notes = {
+"en": "Drag one Fowl Wing onto another."
+}

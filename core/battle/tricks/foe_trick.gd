@@ -11,6 +11,8 @@ const ALL := {
 	&"rope_cut": "res://core/battle/tricks/rope_cut.gd",
 	&"cargo_weight": "res://core/battle/tricks/cargo_weight.gd",
 	&"cold_bite": "res://core/battle/tricks/cold_bite.gd",
+	&"two_hands": "res://core/battle/tricks/two_hands.gd",     # FOE-VARIANT-01
+	&"split_teeth": "res://core/battle/tricks/split_teeth.gd",
 	&"root_drink": "res://core/battle/tricks/root_drink.gd",     # MAP06-C
 	&"echo_guard": "res://core/battle/tricks/echo_guard.gd",
 	&"resin_coat": "res://core/battle/tricks/resin_coat.gd",
@@ -19,6 +21,9 @@ const ALL := {
 	&"door_guard": "res://core/battle/tricks/door_guard.gd",
 	&"cage_song": "res://core/battle/tricks/cage_song.gd",
 	&"ice_crack": "res://core/battle/tricks/ice_crack.gd",
+	&"stamina_gnaw": "res://core/battle/tricks/stamina_gnaw.gd",     # MAP07-B
+	&"ballast_load": "res://core/battle/tricks/ballast_load.gd",
+	&"lamp_mend": "res://core/battle/tricks/lamp_mend.gd",
 	&"anchor_drop": "res://core/battle/tricks/anchor_drop.gd",     # MAP07-D
 	&"tide_rise": "res://core/battle/tricks/tide_rise.gd",
 	&"nest_rob": "res://core/battle/tricks/nest_rob.gd",     # ELITE-04
@@ -136,13 +141,18 @@ func suffer(_ctx: BattleContext, amount: int) -> int:
 	return amount
 
 
-## MAP07-D：自己挨完一下，血已经扣掉（还没判倒下）
-func hurt(_ctx: BattleContext, _owner: CombatantRuntime) -> void:
+## MAP07-B：自己挨完一下（[param amount] = 减伤、格挡算完的量，含被护甲挡掉的；持续伤害、真实伤害都算）
+func hurt(_ctx: BattleContext, _owner: CombatantRuntime, _amount: int) -> void:
 	pass
 
 
 ## 自己的规则这一次的冷却
 func period(_rc: RuleContext, base: int) -> int:
+	return base
+
+
+## 开战时那一轮冷却走多久（只问一次）
+func first(_rc: RuleContext, base: int) -> int:
 	return base
 
 

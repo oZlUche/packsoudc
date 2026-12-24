@@ -30,7 +30,7 @@ static func attach(panel: Control, run: RunState, p_low: int) -> HullView:
 func _build() -> void:
 	name = "HullView"
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	add_theme_constant_override("separation", 6)
+	UiTheme.spacing(self, 6)
 	for at in LOWS:
 		var b := StoneChip.make("", show_low.bind(at)) as StoneChip
 		b.restone(UiTheme.ART_STONE_TAB, UiTheme.ART_STONE_TAB_ON)

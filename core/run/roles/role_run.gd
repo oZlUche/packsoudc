@@ -8,6 +8,8 @@ extends RefCounted
 
 const ALL := {
 	&"brutus": "res://core/run/roles/brutus_run.gd",
+	&"gambler": "res://core/run/roles/gambler_run.gd",
+	&"merchant": "res://core/run/roles/merchant_run.gd",
 }
 
 static var _made: Dictionary = {}
@@ -15,12 +17,55 @@ static var _made: Dictionary = {}
 
 ## 这一局出征角色的那一份；还没搬过来的角色（和没有角色的局）拿到什么都不做的这个基类
 static func of(run: RunState) -> RoleRun:
-	var id: StringName = run.character_id if run != null else &""
+	return by_id(run.character_id if run != null else &"")
+
+
+## 还没开局时（选人页）按角色编号拿
+static func by_id(id: StringName) -> RoleRun:
 	if not ALL.has(id):
 		id = &""
 	if not _made.has(id):
 		_made[id] = load(ALL[id]).new() if ALL.has(id) else RoleRun.new()
 	return _made[id]
+
+
+#region 一局的头尾
+## 选人页能不能选
+func unlocked(_flow: GameFlow) -> bool:
+	return true
+
+
+## 新的一趟刚站上出生点（读档不叫）
+func departed(_run: RunState) -> void:
+	pass
+
+
+## 一局马上要结束（[param extracted] = 撤离成功），东西和钱还没结算
+func ending(_run: RunState, _extracted: bool) -> void:
+	pass
+
+
+## 改动一局的规则：物价、重量、上限（每次现算，见 [method RunState.buff_context]）
+func modify(_run: RunState, _ctx: RunContext) -> void:
+	pass
+#endregion
+
+
+#region 选牌
+## 这张自己的牌现在出出来有没有用
+func card_useful(_run: RunState, _card_id: StringName) -> bool:
+	return true
+
+
+## 刚选下一张
+func card_taken(_run: RunState, _card_id: StringName) -> void:
+	pass
+
+
+## 接在牌面后面的「现在有多少」，要空格自己带；空 = 不写
+func card_note(_run: RunState, _card_id: StringName) -> String:
+	return ""
+#endregion
 
 
 #region 开战
@@ -42,6 +87,16 @@ func fight_stake(_run: RunState, _me: CombatantSpec, _loss_cost: int) -> void:
 ## 打完了，战斗里欠下的在这里付
 func fight_settled(_run: RunState, _result: BattleResult) -> void:
 	pass
+
+
+## 分出胜负了
+func fight_finished(_run: RunState, _result: BattleResult, _won: bool) -> void:
+	pass
+
+
+## 增益栏里多出来的格子
+func battle_notes(_run: RunState) -> Array[PassiveNote]:
+	return []
 #endregion
 
 
@@ -58,6 +113,34 @@ func load_note(_run: RunState) -> String:
 
 
 #region 走路
+## 走完一步站定了；[param entered] = false：走到了但没进得去
+func moved(_run: RunState, _intent: MoveIntent, _entered: bool) -> void:
+	pass
+
+
+## 正在用着、不能被别的效果挪走的点
+func held_nodes(_run: RunState) -> Array[int]:
+	return []
+
+
+func search_opened(_run: RunState, _session: SearchSession) -> void:
+	pass
+
+
+func shop_opened(_run: RunState, _node: MapNode, _session: ShopSession) -> void:
+	pass
+
+
+## 遇到猎手时，迎战和逃跑之外多出来的选项。选项会随时变，所以有的话每次重新合
+func hunter_options(_run: RunState) -> Array[EventOption]:
+	return []
+
+
+## 用角色自己的办法（[param how]，见 [member EventContext.flee_skill]）摆脱猎手：1 成了，0 没成，−1 不是角色的办法
+func flee_hunter(_run: RunState, _uid: int, _how: StringName) -> int:
+	return -1
+
+
 func arrived(_run: RunState, _intent: MoveIntent, _fresh: bool) -> void:
 	pass
 
@@ -94,6 +177,11 @@ func vitality_spent(_run: RunState, _delta: int, _reason: StringName) -> void:
 
 
 func vitality_restored(_run: RunState, _delta: int, _reason: StringName) -> void:
+	pass
+
+
+## 选的或正生效的信仰变了
+func faith_changed(_run: RunState) -> void:
 	pass
 
 

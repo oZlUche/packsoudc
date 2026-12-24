@@ -32,6 +32,7 @@ const SCREEN_SCRIPTS := {
 	GameFlow.Screen.MESSENGER: "res://ui/game/messenger_screen.gd",     # P06-1：信使托付（叠层）
 	GameFlow.Screen.FIRE: "res://ui/game/fire_screen.gd",     # MAP05-B：火堆（叠层）
 	GameFlow.Screen.CART: "res://ui/game/cart_screen.gd",     # HIDDEN-04：矿车的车斗（叠层）
+	GameFlow.Screen.WAGON: "res://ui/game/wagon_screen.gd",     # EXTRACT-01：货车的车厢（叠层）
 }
 ## 196：`scene = rest_camp` 的事件（休息点）演成夜晚营地
 const CAMP_SCRIPT := "res://ui/game/rest_camp_screen.gd"
@@ -77,7 +78,7 @@ var notices: NoticeLayer = null
 const GROUND_SCREENS := [
 	GameFlow.Screen.MAP, GameFlow.Screen.LOOT, GameFlow.Screen.SEARCH, GameFlow.Screen.SHOP, GameFlow.Screen.EVENT,
 	GameFlow.Screen.PREBATTLE, GameFlow.Screen.SAFE, GameFlow.Screen.ALTAR, GameFlow.Screen.FORGE,
-	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART,
+	GameFlow.Screen.RANSOM, GameFlow.Screen.FIRE, GameFlow.Screen.CART, GameFlow.Screen.WAGON,
 ]
 
 
@@ -165,6 +166,7 @@ func _ready() -> void:
 	ItemTooltip.recipe_probe = flow.knows_recipe     # 305：悬浮窗只列玩家知道的配方
 	ItemTooltip.item_probe = flow.has_met
 	flow.run_changed.connect(_on_run_changed)     # 101 第 5 刀：只属于一局的 UI 接线（信仰探针）
+	ItemTooltip.new_place_probe = _tooltip_new_place     # PAGES-02：挎包变好后悬浮窗跟着写；营地里也要
 	flow.derive_techs()     # 110 / 120：新档也按进度表推算科技派生值
 	flow.check_achievements()     # 091：读档后补算（老存档、新加的成就）
 	flow.apply_item_locks()
@@ -367,6 +369,7 @@ func _on_run_changed(state: RunState) -> void:
 		state.vitality.changed.connect(_on_vitality_changed)
 	ItemTooltip.faith_probe = Callable() if state == null else flow.faith_status
 	ItemTooltip.player_spec_probe = Callable() if state == null else _tooltip_player_spec
+	ItemTooltip.frame_probe = Callable() if state == null else state.haul_frame
 	ItemTooltip.weight_probe = Callable() if state == null else func() -> Array: return state.buff_context().weight_pct
 	ItemTooltip.kit_probe = Callable() if state == null else func(inst: ItemInstance) -> String:
 		var kits := KitModule.of(state)
@@ -381,11 +384,18 @@ func _on_run_changed(state: RunState) -> void:
 			line = GardenerFungus.tip(state, inst)
 		if line == "" and kits != null:
 			line = kits.tip_line(inst)
+		var trade := TradeKitModule.of(state)     # KIT-03
+		if line == "" and trade != null:
+			line = trade.tip_line(inst)
 		var spec := SpecialtyModule.of(state)     # FACTION-01：借来的箱子里封着什么
 		var more := spec.tip(inst) if spec != null else ""
 		return "\n".join([line, more]).strip_edges() if more != "" else line
 	ItemTooltip.hundred_probe = Callable() if state == null else func(inst: ItemInstance) -> String: return SkillHundredPerk.tip_line(state, inst)
 	ItemTooltip.flesh_probe = Callable() if state == null else _tooltip_flesh     # 408：绑在本节点上，节点没了探针就失效（lambda 会留着已释放的引用）
+
+
+func _tooltip_new_place(def: ItemDef) -> int:
+	return LogPages.every_of(def, flow.meta) if flow != null else def.bag_new_place_every
 
 
 func _tooltip_flesh(inst: ItemInstance) -> Dictionary:

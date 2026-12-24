@@ -292,6 +292,7 @@ func open(payload: Dictionary) -> void:
 	board_col.add_child(_expedition)
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
+	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)     # 统一教程 D
 	_new_run_btn = _expedition.start_btn
 	var pantheon_link := UiTheme.make_stone_button(UiText.t("meta.visit_pantheon"), func(): show_tab("pantheon"), false, Vector2.ZERO, 18)
@@ -300,7 +301,15 @@ func open(payload: Dictionary) -> void:
 	pantheon_link.disabled = not flow.pantheon_listed()
 	if pantheon_link.disabled:
 		pantheon_link.tooltip_text = UiText.t("meta.pantheon_not_here")
-	board_col.add_child(pantheon_link)
+	var link_row := _hbox(18)
+	board_col.add_child(link_row)
+	link_row.add_child(pantheon_link)
+	_letter_key = UiTheme.make_stone_button(UiText.t("letters.key"), show_letter, false, Vector2.ZERO, 18)     # LETTER-01：有没回的信才露
+	_letter_key.name = "LetterKey"
+	_letter_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	link_row.add_child(_letter_key)
+	_flower = preload("res://ui/widgets/window_flower.gd").new()     # LETTER-01：六封都回完，信的位置换成这盆花
+	link_row.add_child(_flower)
 	# 178：「仓库」页 —— 带回来的背包（一键置入 / 整理 / 提示行）；没有带回来的就一行字（整理照旧管右边当前页）
 	var wh_page := _cloth()
 	_pages["warehouse"] = wh_page
@@ -620,6 +629,10 @@ var _old_pack_page: Control = null
 var _log_page: Control = null
 var _satchel_key: Button = null
 var _camp_gift_popup: Control = null
+var _letters_page: Control = null
+var _letter_key: Button = null
+var _flower: Control = null
+var _letter_sheet: Control = null
 const OLD_PACK_PAD := Vector2i(36, 22)
 const OLD_PACK_W := 540.0
 
@@ -716,6 +729,7 @@ func _rebuild_home() -> void:
 	_expedition = board
 	_expedition.setup(flow)
 	_expedition.supply_requested.connect(open_carry_supply)
+	_expedition.again_asked.connect(repeat_trip)
 	_expedition.skip_asked.connect(show_skip_tutorial)
 	_new_run_btn = _expedition.start_btn
 
@@ -1245,6 +1259,24 @@ func _fill_adds(r: SmithRecipeDef, dust: Dictionary) -> bool:
 	return false
 
 
+## TECH-TREE-03【并排】：两件成品的占格、工钱和用料放在一起，下面一句仓库的料够不够两件都打
+func show_compare(a: StringName, b: StringName) -> Control:
+	var ra := SmithRecipeDef.find(flow.smith_recipes, a)
+	var rb := SmithRecipeDef.find(flow.smith_recipes, b)
+	if ra == null or rb == null or _arrival != null:
+		return _arrival
+	var box: Control = load("res://ui/widgets/compare_box.gd").make(flow, ra, rb)
+	_stone_notice(&"", box, box.verdict, [[UiText.t("gift.close"), _close_compare, true]])
+	_arrival.name = "CompareNotice"
+	return _arrival
+
+
+func _close_compare() -> void:
+	if _arrival != null:
+		_arrival.queue_free()
+		_arrival = null
+
+
 ## 点一格：这一行没挑的挑上（满了、别的行挑走了的不加），挑了的取消
 func toggle_forge_pick(key: String, uid: int) -> void:
 	var r := SmithRecipeDef.find(flow.smith_recipes, _forge_id)
@@ -1508,6 +1540,8 @@ func middle_width(p_screen: Vector2) -> float:
 ## 178（待定 2 选 A）：进基地落哪一页 —— 从结算屏回来、带回来的背包还没清空 → 「仓库」页；否则家。
 ## 342 B2：教程刚走完、还有设施没开 → 委托页的剧情（先去把三份引导单办了）
 func initial_tab(payload: Dictionary) -> String:
+	if payload.has("tab"):
+		return String(payload["tab"])
 	if payload.has("result") and flow.meta.has_pending_board():
 		return "warehouse"
 	if not flow.meta.process_pending.is_empty():
@@ -1771,6 +1805,35 @@ func open_nursery_plot(plot: int) -> void:
 		panel.call("show_plot", plot)
 
 
+#region STEWARD-01 照上回再来
+## 点过【照上回再来】、正在先收带回来的东西；翻去别的页就算了
+var _again := false
+
+
+func repeat_trip() -> void:
+	if _again_ready():
+		flow.new_run(true)
+		return
+	show_tab("warehouse")
+	_again = true
+	say(UiText.t("again.clear_first"))
+
+
+## 带回来的收完了、待入库的也放进去了
+func _again_ready() -> bool:
+	if not flow.meta.reward_pending.is_empty():
+		flow.meta.store_pending()
+	return not flow.meta.has_pending_board() and flow.meta.reward_pending.is_empty()
+
+
+func _go_again() -> void:
+	if not _again or not is_inside_tree() or _drag.is_dragging() or not _again_ready():
+		return
+	_again = false
+	flow.new_run(true)
+#endregion
+
+
 ## Q119：从出征页直接打开集市本次补给清单。
 func open_carry_supply() -> void:
 	if _expedition == null or not _expedition.can_offer_carry_supply():
@@ -1791,6 +1854,7 @@ func _build_smithy(root: Control) -> Control:
 	_smithy = SmithyPanelScript.new()
 	_smithy.setup(flow, font)
 	_smithy.changed.connect(_refresh)
+	_smithy.compare_requested.connect(func(a: StringName, b: StringName) -> void: show_compare(a, b))     # TECH-TREE-03
 	_smithy.pick_requested.connect(func(id: StringName): show_forge_pick(id))     # 作者 2026-11-27：打造自己挑料
 	root.add_child(_smithy)
 	return _smithy
@@ -2150,6 +2214,13 @@ func _build_codex(root: Control) -> Control:
 	log_key.toggle_mode = true
 	head.add_child(log_key)
 	_codex_filter_btns["pages"] = log_key
+	_letters_page = preload("res://ui/widgets/letters_view.gd").new()     # LETTER-01：守夜人的信
+	_letters_page.call("setup", flow)
+	page_.add_child(_letters_page)
+	var letters_btn := UiTheme.make_stone_button(UiText.t("letters.title"), show_codex_filter.bind("letters"), false, Vector2.ZERO, ACH_FILTER_FONT)
+	letters_btn.toggle_mode = true
+	head.add_child(letters_btn)
+	_codex_filter_btns["letters"] = letters_btn
 	var scroll := UiTheme.vscroll()
 	_item_page = scroll
 	scroll.custom_minimum_size.y = 300
@@ -2181,7 +2252,11 @@ func show_codex_filter(key: String) -> void:
 		key = "all"
 	_journal_page.visible = key == "cores"
 	_log_page.visible = key == "pages"
-	_item_page.visible = key != "cores" and key != "pages"
+	_letters_page.visible = key == "letters"
+	if key == "letters":
+		_letters_page.call("refresh")
+	(_codex_filter_btns["letters"] as Button).visible = WatchLetters.came(flow.meta) > 0     # 一封没来过就不列
+	_item_page.visible = not key in ["cores", "pages", "letters"]
 	_codex_filter = key
 	for k in _codex_filter_btns:
 		(_codex_filter_btns[k] as Button).set_pressed_no_signal(k == key)
@@ -2510,6 +2585,8 @@ func open_shelf(key: String) -> void:
 		ModalFocus.open(_shelf_book)
 		return
 	_fill_shelf(key)
+	if key == "codex":
+		show_codex_filter(_codex_filter)     # LETTER-01：窗只建一次，来了新信这里补上
 	(_shelf_windows[key] as Control).visible = true
 	if key == "records" and _records != null:
 		_records.show_list()
@@ -2590,6 +2667,7 @@ func show_tab(p_name: String) -> void:
 		open_shelf(p_name)
 		return
 	close_shelf()
+	_again = false
 	var was := page()
 	if p_name == "sell":
 		p_name = "warehouse"
@@ -2693,6 +2771,9 @@ func escape() -> bool:
 		return _sys_settings.escape()
 	if _sys_menu != null:
 		toggle_system_menu()
+		return true
+	if _letter_sheet != null:     # LETTER-01：合上，信留着
+		close_letter()
 		return true
 	if sell_mode():     # 268：先退出售模式
 		set_sell_mode(false)
@@ -2872,6 +2953,22 @@ func _show_camp_gift() -> void:
 	flow.camp_gift = null
 	if inst == null or inst.def == null:
 		return
+	var icon := _gift_icon(inst.def, ItemPainter.variant_of(inst))
+	_camp_gift_page(icon, _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity)), UiText.t("card_gift.on_rack"))
+
+
+func _gift_icon(def: ItemDef, variant: StringName = &"") -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = ItemPainter.art_of(def, 56.0, variant)
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.visible = icon.texture != null     # 还没画图的不留空格
+	return icon
+
+
+## 「获得」小窗：一行图（可空）加名字，下面一行放哪儿了（可空）
+func _camp_gift_page(icon: Control, title: Control, note_text: String) -> void:
 	close_camp_gift()
 	_camp_gift_popup = _shade(0.6, true)
 	_camp_gift_popup.name = "CampGift"
@@ -2882,24 +2979,90 @@ func _show_camp_gift() -> void:
 	var col := _vbox(10)
 	panel.content.add_child(col)
 	var row := _hbox(12)
-	var icon := TextureRect.new()
-	icon.texture = ItemPainter.art_of(inst.def, 56.0, ItemPainter.variant_of(inst))
-	icon.custom_minimum_size = Vector2(56, 56)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.visible = icon.texture != null     # 还没画图的不留空格
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(icon)
-	var name_l := _label(Names.of(inst.def), 18, UiPalette.rarity_color(inst.def.rarity))
-	name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(name_l)
+	if icon != null:
+		row.add_child(icon)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(title)
 	col.add_child(row)
-	var note := _label(UiText.t("card_gift.on_rack"), 14, UiPalette.DIM)
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(note)
+	if note_text != "":
+		var note := _label(note_text, 14, UiPalette.DIM)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(note)
 	var ok := _button(UiText.t("arrive.ok"), close_camp_gift, 14)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ok)
+
+
+#region LETTER-01 守夜人的信（[WatchLetters]）
+const LETTER_W := 620.0
+
+
+## 出征页上那枚信键：有没回的信才露，挂红点；六封都回完了换成那盆花
+func _sync_letter() -> void:
+	if _letter_key == null:
+		return
+	var due := WatchLetters.waiting(flow.meta) >= 0
+	_letter_key.visible = due
+	RedDot.attach(_letter_key, 1 if due else 0)
+	if _tab_btns.has("expedition"):     # 进营地有时先停在别的页
+		var dot := RedDot.attach(_tab_btns["expedition"] as Button, 1 if due else 0)
+		dot.keep_in = true
+		dot._place()
+	_flower.visible = WatchLetters.bloomed(flow.meta)
+
+
+## 打开等着回的那封：信写在纸上，下面两种回法；合上不回也行，信留着
+func show_letter() -> Control:
+	var at := WatchLetters.waiting(flow.meta)
+	if at < 0 or _letter_sheet != null:
+		return _letter_sheet
+	_letter_sheet = _shade(0.72, true)
+	_letter_sheet.name = "LetterSheet"
+	_letter_sheet.z_index = 10
+	var panel := _modal_panel(UiText.t("letters.to"), 24)
+	panel.add_slot(UiTheme.make_stone_button(UiText.t("meta.close"), close_letter))
+	_letter_sheet.get_child(0).add_child(panel)
+	var col := _vbox(16)
+	panel.content.add_child(col)
+	var paper := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, OLD_PACK_PAD.x, OLD_PACK_PAD.y, OLD_PACK_PAD.x, OLD_PACK_PAD.y)
+	col.add_child(paper)
+	var text := UiTheme.rich_block(LETTER_W, 19, WatchLetters.text_of(flow.meta, at))
+	text.name = "LetterText"
+	paper.add_child(text)
+	var says := WatchLetters.replies_of(at)
+	for i in says.size():
+		var key := UiTheme.make_stone_button(says[i], reply_letter.bind(i), false, Vector2(CHOICE_KEY.x, 50), 19)
+		key.name = "Reply_%d" % i
+		key.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(key)
+	ModalFocus.open(_letter_sheet)
+	return _letter_sheet
+
+
+func close_letter() -> void:
+	if _letter_sheet != null:
+		ModalFocus.close(_letter_sheet)
+		_letter_sheet.queue_free()
+		_letter_sheet = null
+
+
+## 寄出去：信合上，弹「获得」
+func reply_letter(pick: int) -> void:
+	close_letter()
+	var got := flow.reply_letter(pick)
+	if got.is_empty():
+		return
+	if got["flower"]:
+		_camp_gift_page(preload("res://ui/widgets/window_flower.gd").new(), _label(UiText.t("letters.flower"), 18, UiPalette.FG), "")
+	elif got["def"] != null:
+		var def: ItemDef = got["def"]
+		var title := Names.of(def) if int(got["n"]) == 1 else "%s ×%d" % [Names.of(def), int(got["n"])]
+		_camp_gift_page(_gift_icon(def), _label(title, 18, UiPalette.rarity_color(def.rarity)), UiText.t("letters.stored"))
+	else:
+		_camp_gift_page(null, CoinLabel.make(int(got["funds"]), 26), "")
+	_refresh()
+#endregion
 
 
 func close_camp_gift() -> void:
@@ -2909,6 +3072,8 @@ func close_camp_gift() -> void:
 
 
 func _refresh() -> void:
+	if _again:
+		_go_again.call_deferred()     # STEWARD-01：等这一下放完再走
 	_refresh_satchel_key()
 	_refresh_shelf_labels()
 	if _expedition != null:
@@ -2921,6 +3086,7 @@ func _refresh() -> void:
 	_sync_ripe_mark()     # 342 B3（苗圃页也一起刷：熟了【收获】跟着亮）
 	_sync_gift_dot()     # 389 第七节
 	_sync_temple_dot()     # 396
+	_sync_letter()     # LETTER-01
 	if _alchemy != null:
 		_alchemy.refresh()     # 354
 	if _canteen != null:

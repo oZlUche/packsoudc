@@ -1,23 +1,39 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="1_gjmtc"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_ww1fp"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_kl40i"]
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_kl40i"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_run_mode.gd" id="2_76y06"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_run_buff.gd" id="3_p6knc"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="4_qym8b"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="5_vcmo7"]
 
-[sub_resource type="Resource" id="Resource_76y06"]
-script = ExtResource("1_gjmtc")
+[sub_resource type="Resource" id="Resource_hibiq"]
+script = ExtResource("2_76y06")
+mode = &"look"
+amounts = Array[int]([2, 4])
+
+[sub_resource type="Resource" id="Resource_yiou8"]
+script = ExtResource("1_kl40i")
+id = &"look"
+display_name = "定搜"
+display_names = {
+"en": "Pick"
+}
+effect = SubResource("Resource_hibiq")
+
+[sub_resource type="Resource" id="Resource_vkup7"]
+script = ExtResource("3_p6knc")
 buffs = Array[StringName]([&"tech_thorough_search_1", &"tech_thorough_search_2"])
 
-[sub_resource type="Resource" id="Resource_p6knc"]
-script = ExtResource("3_kl40i")
+[sub_resource type="Resource" id="Resource_3rfwm"]
+script = ExtResource("5_vcmo7")
 insight = 1
 
-[sub_resource type="Resource" id="Resource_qym8b"]
-script = ExtResource("3_kl40i")
+[sub_resource type="Resource" id="Resource_jn41v"]
+script = ExtResource("5_vcmo7")
 insight = 2
 
 [resource]
-script = ExtResource("2_ww1fp")
+script = ExtResource("4_qym8b")
 id = &"thorough_search"
 display_name = "细搜"
 display_names = {
@@ -28,5 +44,6 @@ descriptions = {
 "en": "Search more times at each search spot."
 }
 tree = &"mechanism"
-effect = SubResource("Resource_76y06")
-tiers = Array[ExtResource("3_kl40i")]([SubResource("Resource_p6knc"), SubResource("Resource_qym8b")])
+effect = SubResource("Resource_vkup7")
+tiers = Array[ExtResource("5_vcmo7")]([SubResource("Resource_3rfwm"), SubResource("Resource_jn41v")])
+alts = Array[ExtResource("1_kl40i")]([SubResource("Resource_yiou8")])

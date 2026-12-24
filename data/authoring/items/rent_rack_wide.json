@@ -1,0 +1,20 @@
+{
+  "id": "rent_rack_wide",
+  "display_name": "宽板架",
+  "display_names": {
+    "en": "Wide Rack"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1111",
+    "1111"
+  ],
+  "material": "wood",
+  "is_bag": true,
+  "tags": [
+    "no_random_source"
+  ]
+}

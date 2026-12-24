@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="TechDef" format=3]
 
-[ext_resource type="Script" path="res://core/meta/techs/tech_board_size.gd" id="1_o0hrp"]
-[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="2_8clma"]
-[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="3_7agmm"]
+[ext_resource type="Script" path="res://core/meta/tech_alt.gd" id="1_8clma"]
+[ext_resource type="Script" path="res://core/meta/techs/tech_board_size.gd" id="2_7agmm"]
+[ext_resource type="Script" path="res://core/meta/tech_def.gd" id="3_3gh3d"]
+[ext_resource type="Script" path="res://core/meta/tech_tier.gd" id="4_ham3k"]
 
-[sub_resource type="Resource" id="Resource_3gh3d"]
-script = ExtResource("1_o0hrp")
+[sub_resource type="Resource" id="Resource_p8hmp"]
+script = ExtResource("2_7agmm")
 rows = 1
 
-[sub_resource type="Resource" id="Resource_ham3k"]
-script = ExtResource("3_7agmm")
+[sub_resource type="Resource" id="Resource_4nd1f"]
+script = ExtResource("4_ham3k")
 funds = 1500
 items = {
 "molten_scale": 1,
@@ -17,8 +18,8 @@ items = {
 "tanned_leather": 2
 }
 
-[sub_resource type="Resource" id="Resource_p8hmp"]
-script = ExtResource("3_7agmm")
+[sub_resource type="Resource" id="Resource_uvpw1"]
+script = ExtResource("4_ham3k")
 funds = 3000
 items = {
 "hardwood_plank": 2,
@@ -29,7 +30,7 @@ items = {
 }
 
 [resource]
-script = ExtResource("2_8clma")
+script = ExtResource("3_3gh3d")
 id = &"board_rows"
 display_name = "加高背架"
 display_names = {
@@ -40,5 +41,5 @@ description = "每级在棋盘底部增加一行。棋盘越宽，新增的格�
 descriptions = {
 "en": "Each level adds a row to the bottom of your Board. Wider boards gain more cells."
 }
-effect = SubResource("Resource_3gh3d")
-tiers = Array[ExtResource("3_7agmm")]([SubResource("Resource_ham3k"), SubResource("Resource_p8hmp")])
+effect = SubResource("Resource_p8hmp")
+tiers = Array[ExtResource("4_ham3k")]([SubResource("Resource_4nd1f"), SubResource("Resource_uvpw1")])

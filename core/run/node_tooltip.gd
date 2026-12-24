@@ -57,6 +57,8 @@ static func default_for(cat: String) -> String:
 
 ## 渲染好的浮窗文字（BBCode）
 static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> String:
+	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
+		return TextTemplate.render(UiText.t("weather.hidden"), {})
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁
 		return _countdown_line(run, node, _guard_line(run, node, TextTemplate.render(UiText.t("node.tip.unknown_enemy"), TextTemplate.context_for(run, null))))
 	if node != null and node.content.has(NodeEvents.PEEKED) and NodeEvents.shown_type(node) != node.type:
@@ -74,6 +76,11 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		var line := produce_line(node)
 		if line != "":
 			text += "\n" + line
+	if cat == "chest" and run != null and run.travel != null and ChestTemper.seen(run.map, node, run.travel.current_id):     # CHEST-01
+		var temper := ChestTemper.of(node)
+		text = "[b]%s[/b]\n%s" % [UiText.t("chest." + String(temper)), UiText.t("chest.%s_tip" % temper)]
+		if temper == ChestTemper.SCALE:
+			text = text % ChestTemper.needs(node, run.events.chest_rules())
 	# 127：没用过的搜索点 —— 进阶的第一行写明；有保底就加一行「每次至少几件，其中……」
 	if node != null and category_of(node) == "search":
 		if SearchSession.is_advanced(node):

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_o0xhe"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_qn2jk"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="3_v3lvi"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="4_4qfdc"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="5_e26sp"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="6_p1d2e"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="7_eoec5"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="8_wvhki"]
+
+[sub_resource type="Resource" id="Resource_hiuxy"]
+script = ExtResource("7_eoec5")
+
+[resource]
+script = ExtResource("6_p1d2e")
+id = &"berry_mead"
+display_name = "莓子蜜"
+display_names = {
+"en": "Berry Mead"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_hiuxy")
+rarity = 2
+tags = Array[StringName]([&"food", &"nature", &"no_random_source"])
+material = "herb"
+eat_steps = 8
+eat_axes = {
+"regen_hp": 3
+}
+eat_road = {
+"root_calm": 3
+}

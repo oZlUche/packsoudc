@@ -1,0 +1,48 @@
+{
+  "id": "jelly_tendril",
+  "display_name": "水母触须",
+  "display_names": {
+    "en": "Jelly Tendril"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 1,
+  "weight": 1,
+  "tags": [
+    "material",
+    "nature",
+    "beast_part",
+    "no_random_source"
+  ],
+  "material": "flesh",
+  "wild": {
+    "base_stats": {
+      "damage": 10,
+      "crit_chance": 15
+    },
+    "rules": [
+      {
+        "trigger": "@on_schedule",
+        "cadence": {
+          "type": "cooldown",
+          "seconds": 1.6
+        },
+        "costs": [
+          {
+            "type": "resource",
+            "amount": 5.0
+          }
+        ],
+        "effects": [
+          "@deal_damage",
+          "@apply_status_poison"
+        ]
+      }
+    ]
+  }
+}

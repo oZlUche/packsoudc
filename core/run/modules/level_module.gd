@@ -59,6 +59,8 @@ var level_seen: int = 1
 var taken: Dictionary = {}
 ## 这一局删掉的牌（不再出）
 var removed: Array[String] = []
+## TECH-TREE-03【暂缓】过的牌：id → 还要避开几次（[LevelDefer]）
+var deferred: Dictionary = {}
 ## 现在摆着的三张（空 = 没在选，或者还没抽）
 var offer_ids: Array[String] = []
 ## 388：摆着的这一批是不是质变位的
@@ -224,6 +226,10 @@ func repicks_left() -> int:
 
 
 ## 正在重选哪一种：质变先选完再选基础牌（不在重选 = 空）
+func repicking() -> bool:
+	return _repick_mode() != ""
+
+
 func _repick_mode() -> String:
 	if int(god_state.get(REPICK_QUAL, 0)) > 0:
 		return REPICK_QUAL
@@ -277,6 +283,8 @@ func _consume(qual: bool) -> void:
 	if KitModule.of(_run) != null:
 		KitModule.of(_run).tools.offer_closed()     # KIT-02 抄经夹：只认当前这一批
 	var mode := _repick_mode()
+	if mode == "":
+		LevelDefer.on_close(self, qual)     # TECH-TREE-03
 	StillPick.on_close(self, not qual and mode == "")     # FACTION-05
 	if mode != "":
 		god_state[mode] = int(god_state[mode]) - 1
@@ -395,6 +403,16 @@ func removals_total() -> int:
 	return ctx.level_removals
 
 
+func title_of(cid: StringName) -> String:
+	var def: RunBuffDef = _run.buff_defs.get(cid, null) if _run != null else null
+	return Names.of(def) if def != null else String(cid)
+
+
+## TECH-TREE-03：这几次是【暂缓】，不是禁用
+func defers() -> bool:
+	return _run != null and _run.buff_context().level_defers
+
+
 func removals_left() -> int:
 	return maxi(0, removals_total() - removals_used)
 
@@ -436,7 +454,6 @@ const GearRole := preload("res://core/run/role_rules.gd")
 
 
 const Buckle := preload("res://core/inventory/gear_buckle.gd")
-const GamblerCards := preload("res://core/run/roles/gambler_cards.gd")
 
 
 const Evolution := preload("res://core/inventory/gear_evolution.gd")
@@ -541,7 +558,6 @@ func pick(i: int, direction := -1) -> StringName:
 	offer_ids.clear()
 	offer_qual = false
 	_apply_now(cid)
-	MerchantRoute.on_picked(_run)     # MERCHANT-02：脚下没动过的单子照新牌重开、补第二单
 	picked.emit(cid)
 	level_changed.emit()
 	return cid
@@ -558,8 +574,16 @@ func skip() -> bool:
 	_consume(offer_qual)     # 跳过献祭换来的 / 改信重选的那一次：这次就算用掉了
 	offer_ids.clear()
 	offer_qual = false
+	_tell_aid()
 	level_changed.emit()
 	return true
+
+
+## NOTE-02：重选、跳过了一次 —— 带着的「记下选择」记上
+func _tell_aid() -> void:
+	var mod := CommissionModule.of(_run)
+	if mod != null:
+		mod.on_aid()
 
 
 ## P07-L1-16：这一次普通选牌拿的是角色牌（「留一手」等，由 [P07EncounterActions] 记账、发效果）—— 这一级照样算选过，
@@ -595,6 +619,7 @@ func reroll() -> bool:
 	if held != "":
 		tools.after_reroll(self, held, held_at)
 	StillPick.on_reroll(self)     # FACTION-05
+	_tell_aid()
 	level_changed.emit()
 	return true
 
@@ -602,6 +627,38 @@ func reroll() -> bool:
 ## 眼下摆着的是普通选牌（不是质变位、初种、甄选）
 func plain_offer() -> bool:
 	return not paused and not offer_ids.is_empty() and not offer_qual and not seed_offer() and not EarthHeavenPerk.select_offer(self)
+
+
+## TECH-TREE-03【暂缓】第 [param i] 张（[LevelDefer]），补位同 [method remove]。返回空串 = 缓了，否则是原因，什么也不动
+func defer_card(i: int) -> String:
+	var cards := offer()
+	if paused or i < 0 or i >= cards.size() or removals_left() <= 0 or seed_offer() or EarthHeavenPerk.select_offer(self):
+		return UiText.t("level.none_left")
+	var gone := offer_ids[i]
+	var why := LevelDefer.why_not(self, gone)
+	if why != "":
+		return why
+	deferred[gone] = LevelDefer.ROUNDS + 1     # 这一次也算
+	var keep: Array[String] = offer_ids.duplicate()
+	keep.remove_at(i)
+	var fill: Array[String] = []
+	if not rules().card(StringName(gone)).has("character"):
+		var before := draws
+		fill = _draw(1, keep, offer_qual, false, true)
+		if fill.is_empty() or keep.has(fill[0]) or fill[0] == gone:
+			fill.clear()
+			draws = before
+	if keep.is_empty() and fill.is_empty():
+		deferred.erase(gone)
+		return UiText.t("level.defer_only")
+	removals_used += 1
+	StillPick.on_removed(self, gone)
+	if fill.is_empty():
+		offer_ids.remove_at(i)
+	else:
+		offer_ids[i] = fill[0]
+	level_changed.emit()
+	return ""
 
 
 ## 删除第 [param i] 张：这一局不再出，空位当场补一张（这一级照常选）。次数不够返回 false
@@ -693,8 +750,8 @@ func eligible(card_id: StringName) -> bool:
 			return false
 		if (r.is_qual(card_id) or row.has("after")) and god() != &"":
 			return false
-		if StringName(row.character) == MerchantRoute.CHARACTER and not MerchantCards.useful(_run, card_id):
-			return false     # MERCHANT-02：单子开完了，跑单的牌不再出
+		if not RoleRun.of(_run).card_useful(_run, card_id):
+			return false     # 478
 	if row.is_empty() or removed.has(String(card_id)) or bool(row.get("hidden", false)):
 		return false     # hidden：不进牌池（初种的后几阶、继续培育 / 采摘）
 	if _run != null and not _run.buff_defs.is_empty() and not _run.buff_defs.has(card_id):
@@ -769,12 +826,13 @@ func _draw(n: int, avoid: Array[String], qual: bool = false, god_only: bool = fa
 	if use_quals and forced_next() != &"":
 		draws += 1
 		return [String(forced_next())] as Array[String]     # 388：只有那一张
+	var away := LevelDefer.hidden(self, use_quals)     # TECH-TREE-03
 	var pool: Array[String] = []
 	var spare: Array[String] = []
 	var gods: Array[String] = []
 	var role: Array[String] = []
 	for cid in r.card_ids():
-		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)):
+		if not eligible(cid) or r.is_qual(cid) != use_quals or shun.has(String(cid)) or away.has(String(cid)):
 			continue
 		if r.card(cid).has("character"):
 			if not generic_only and not god_only:
@@ -879,7 +937,7 @@ func _apply_now(cid: StringName) -> void:
 		god_state["miracle_last"] = Miracle.apply(_run)     # 388 日神【奇迹】
 	if String(row.get("oneshot", "")) == String(LevelRules.ONESHOT_SACRIFICE):
 		BruteRagePerk.sacrifice(self, cid)     # 396 蛮神【献祭】
-	GamblerCards.on_pick(_run, cid)
+	RoleRun.of(_run).card_taken(_run, cid)     # 478
 	if cid == &"card_collector_pass":
 		preload("res://core/run/roles/collector_curation.gd").grant_pass(_run)     # COLLECTOR-07：借来的通行证落地
 	if god() == &"nature":
@@ -938,8 +996,6 @@ func card_text(card_id: StringName) -> String:
 				return role_text + " " + now
 		if String(card_id).begins_with("card_gardener_"):
 			return role_text + GardenModule.now_line(_run, card_id)     # GARDENER-02
-		if _run != null and _run.character_id == &"gambler":
-			return role_text + GamblerCards.now_line(_run, card_id)
 		if String(card_id).begins_with("card_collector_"):
 			var extra := preload("res://core/run/roles/collector_wealth.gd").now_text(_run, card_id)     # COLLECTOR-05
 			if extra != "":
@@ -948,11 +1004,7 @@ func card_text(card_id: StringName) -> String:
 			var now := GardenerCards.now_text(_run, card_id)     # GARDENER-03
 			if now != "":
 				return role_text + " " + now
-		if String(card_id).begins_with("card_merchant_"):
-			var now := MerchantCards.now_text(_run, card_id)     # MERCHANT-02
-			if now != "":
-				return role_text + " " + now
-		return role_text
+		return role_text + RoleRun.of(_run).card_note(_run, card_id)     # 478
 	if EarthHeavenPerk.SELECT_SLOTS.has(card_id):
 		return EarthHeavenPerk.select_text(self, card_id)     # 大地之神【甄选】：牌面写那件道具
 	var r := rules()
@@ -1208,6 +1260,8 @@ func to_dict() -> Dictionary:
 		out["still"] = still.duplicate()
 	if still_used:
 		out["still_used"] = true
+	if not deferred.is_empty():     # TECH-TREE-03
+		out["deferred"] = deferred.duplicate()
 	return out
 
 
@@ -1228,6 +1282,11 @@ func restore(d: Dictionary) -> void:
 		for k in t:
 			if int(t[k]) > 0:
 				taken[String(k)] = int(t[k])
+	deferred.clear()
+	var away: Variant = d.get("deferred", {})
+	if away is Dictionary:
+		for k in away:
+			deferred[String(k)] = clampi(int(away[k]), 0, LevelDefer.ROUNDS + 1)
 	removed.clear()
 	for s in d.get("removed", []):
 		removed.append(String(s))
