@@ -13,7 +13,7 @@ const BREATH_KEY := "brutus_breath"
 const SWING_MOST := 5
 const SWING_PCT := 8
 ## 压舱：武器每点重量加百分之几
-const WEIGHT_PCT := 2
+const WEIGHT_PCT := 1.6
 
 
 func card_art() -> String:

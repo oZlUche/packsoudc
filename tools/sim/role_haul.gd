@@ -3,7 +3,7 @@
 ## 同一组种子，拿和不拿各走一遍。另给每名角色随机抽若干副第 12 级的牌，看整个人。
 ##
 ## 平时跑 `python3 tools/sim/role_sweep.py`。单独跑：
-##     godot --headless --path . --script res://tools/sim/role_haul.gd -- <第几份>/<几份> <几局> <随机几副> [角色,角色] [牌,牌]
+##     godot --headless --path . --script res://tools/sim/role_haul.gd -- <第几份>/<几份> <几局> <随机几副> [角色,角色] [牌,牌] [small|medium]
 ##
 ## 机器人不会押注、改星、种地、逛商店，这些牌按「一次值多少 × 一趟用几次」算（见报告），不在这里。
 extends "res://tools/sim/encumbrance_sim.gd"
@@ -25,6 +25,7 @@ const AFTER := {"again": "return"}
 
 var deck: Array = []
 var who := &""
+var scale := &"small"
 
 
 func _main() -> void:
@@ -36,6 +37,8 @@ func _main() -> void:
 	var only: Array = Array(String(args[4]).split(",", false)) if args.size() > 4 else []
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters",
 		"hunter_defs", "difficulties", "meta_rules"])
+	if args.size() > 5:
+		scale = StringName(args[5])
 	var kit: LoadoutDef = c.loadouts.filter(func(l: LoadoutDef) -> bool: return l.id == &"standard")[0]
 	var job := -1
 	for ch: CharacterDef in c.characters:
@@ -48,7 +51,7 @@ func _main() -> void:
 				continue
 			var plain := {}
 			for g: String in GENERIC:
-				if g == "" or only.is_empty():
+				if g == "" or only.is_empty() or only.has(g):
 					var got := _trip(ch, kit, i, [g] if g != "" else [])
 					if g == "":
 						plain = got
@@ -78,7 +81,7 @@ func _trip(ch: CharacterDef, kit: LoadoutDef, i: int, cards: Array) -> Dictionar
 	deck = cards
 	var seed_ := 1000 + i * 7919
 	rng.seed = seed_ * 31 + 7
-	var snap := _one_run(&"small", ch, kit, seed_)
+	var snap := _one_run(scale, ch, kit, seed_)
 	if int(snap.get("steps", 0)) < 5:
 		printerr("SHORT\t%s\t%d\t%s\t%s" % [who, i, cards, String(snap.get("why", "")) + " " + String(snap.get("reason", ""))])
 	return {"value": int(snap.get("got", 0)), "xp": float(snap.get("xp", 0.0)), "steps": int(snap.get("steps", 0))}

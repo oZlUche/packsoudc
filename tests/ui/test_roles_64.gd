@@ -77,7 +77,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"brutus":
 		for i in 4:
 			r.travel.entering.emit(MoveIntent.step(i, i + 1, 1), true, true)
-		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 5, "存前四步")
+		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 6, "存前四步")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
 		return
@@ -100,7 +100,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	if id == &"scavenger":
 		Roles._scavenge(t, r)
 	if id == &"brutus":
-		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 5, "读档后仍有一份口粮")
+		t.eq(BrutusBattle.of(r.compile_player()).ration_pct, 6, "读档后仍有一份口粮")
 		preload("res://core/run/brutus_road.gd").consume(r)
 		preload("res://tests/run/road_64_checks.gd").check_run(t, r)
 	if id == &"astrologer":

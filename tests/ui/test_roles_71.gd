@@ -71,8 +71,8 @@ static func _play(t: TestCase, game: Variant, id: StringName, grit := false) -> 
 		t.eq(BrutusBattle.of(r.compile_player(true)).grit_open, 0, "上限截断不计")
 		r.vitality.spend(1, &"event")
 		r.vitality.restore(1, &"heal")
-		t.eq(BrutusBattle.of(r.compile_player(true)).grit_open, 5, "扣心后恢复不抵消")
-		t.eq(BrutusBattle.of(r.compile_player(true)).grit_open, 5, "预览不消费")
+		t.eq(BrutusBattle.of(r.compile_player(true)).grit_open, 4, "扣心后恢复不抵消")
+		t.eq(BrutusBattle.of(r.compile_player(true)).grit_open, 4, "预览不消费")
 	if not f.save_and_quit() or not f.continue_run():
 		t.check(false, "正式存退续玩")
 		return
@@ -84,13 +84,13 @@ static func _play(t: TestCase, game: Variant, id: StringName, grit := false) -> 
 	copy.character = r.character
 	var pre := preload("res://ui/game/prebattle_screen.gd")
 	var hint := pre.burn_hint(copy, &"battle", {"loss_cost": 1})
-	t.check(hint.contains("40%"), "战前提示自动燃命")
-	t.check(not pre.burn_hint(copy, &"battle", {"loss_cost": 0}).contains("40%"), "无风险战斗不提示扣心")
+	t.check(hint.contains("32%"), "战前提示自动燃命")
+	t.check(not pre.burn_hint(copy, &"battle", {"loss_cost": 0}).contains("32%"), "无风险战斗不提示扣心")
 	var spec := copy.compile_player(true)
 	t.check(BrutusBattle.of(spec).recover and BrutusBattle.of(spec).burn, "续玩两张质变均生效")
 	if grit:
 		t.eq(BrutusBattle.of(spec).grit, 1, "咬牙坚持一级")
-		t.eq(BrutusBattle.of(spec).grit_open, 5, "续玩保留战外实付")
+		t.eq(BrutusBattle.of(spec).grit_open, 4, "续玩保留战外实付")
 	t.eq(BrutusBattle.of(spec).ember, 1, "余烬一级")
 	lv.paused = true
 	var paused := r.compile_player(true)
@@ -108,7 +108,7 @@ static func _play(t: TestCase, game: Variant, id: StringName, grit := false) -> 
 			t.check(BrutusBattle.of(seen[0]).spent_life and BrutusBattle.of(seen[0]).settled, "实际触发并支付")
 			t.eq(copy.vitality.current, before - (1 if won else 2), "燃命与战败分别扣心")
 			var lines := BattleNarrator.lines(BattleResult.from_dict(seen[0].to_dict()), ["A", "B"])
-			var notices := lines.filter(func(line): return BattleNarrator.plain(line).contains("40%") and (BattleNarrator.plain(line).contains("余烬") or BattleNarrator.plain(line).contains("Embers")))
+			var notices := lines.filter(func(line): return BattleNarrator.plain(line).contains("32%") and (BattleNarrator.plain(line).contains("余烬") or BattleNarrator.plain(line).contains("Embers")))
 			t.eq(notices.size(), 1, "回放仅一次标明燃命和余烬")
 			if grit:
 				t.check(notices.size() == 1 and (BattleNarrator.plain(notices[0]).contains("咬牙坚持") or BattleNarrator.plain(notices[0]).contains("Grit")), "回放含咬牙坚持")
@@ -120,8 +120,8 @@ static func _play(t: TestCase, game: Variant, id: StringName, grit := false) -> 
 			t.eq(again.vitality.current, after, "战后读档不再扣心")
 			if grit:
 				var road := preload("res://core/run/brutus_grit_road.gd")
-				t.eq(BrutusBattle.of(snap.player).grit_open, 5, "战前实付随战斗快照保留")
-				t.eq(road.pending(again.map.layout_meta), 0 if won else 5, "战败转下场，燃命不重复")
+				t.eq(BrutusBattle.of(snap.player).grit_open, 4, "战前实付随战斗快照保留")
+				t.eq(road.pending(again.map.layout_meta), 0 if won else 4, "战败转下场，燃命不重复")
 			again.dispose()
 	else:
 		t.check(false, "缺少实战节点")

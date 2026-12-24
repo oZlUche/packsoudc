@@ -147,13 +147,13 @@ static func _send_parallel(cards: Dictionary, graph: Dictionary, sources: Array[
 				var from: int = queued.get("from", -1)
 				if not seen_from.has(from):
 					seen_from[from] = true
-					total += queued.power * 0.5
+					total += queued.power * 0.6
 		done[uid] = true
 		if cards.has("preview"):
 			trace[uid] = {"from": path.from, "power": path.power, "left": path.left, "inputs": {path.from: path.power}}
 			for other in open:
 				if other.id == uid and other.from != path.from:
-					trace[uid].inputs[other.from] = other.power * 0.5
+					trace[uid].inputs[other.from] = other.power * 0.6
 
 		var entry: Dictionary = graph[uid]
 		if entry.relay > 0 and cards.get("materials", {}).has(uid):

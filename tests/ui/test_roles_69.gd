@@ -87,7 +87,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	for item in copy.board.items():
 		if item.def.id == &"berserker_twin_axes":
 			found = true
-			t.eq(Amps.by_item(spec, &"brutus_weight").get(item.uid, 0), 2 * ItemWeight.of_in(item, copy.board), "四格武器实际重量")
+			t.check(absf(float(Amps.by_item(spec, &"brutus_weight").get(item.uid, 0)) - BrutusRun.WEIGHT_PCT * ItemWeight.of_in(item, copy.board)) <= 0.5, "四格武器实际重量")
 	t.check(found, "双斧进入编译")
 	var saved := LevelModule.of(copy)
 	saved.convert_faith(&"", &"sun")

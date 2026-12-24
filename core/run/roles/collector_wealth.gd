@@ -18,8 +18,8 @@ const GILDED := &"card_collector_gilded"
 const WORTH := &"card_collector_worth"
 ## 财大气粗的比例：没有声势、声势 Ⅰ～Ⅲ
 const PCT: Array[int] = [5, 7, 9, 11]
-## 金甲每级占 W 的百分比
-const GILDED_PCT := 1
+## 金甲每级占 W 的千分比
+const GILDED_PERMILLE := 12
 ## 一掷千金每级多开放的一档
 const TIERS: Array[int] = [10, 25, 50]
 ## 钱包流水的理由：服务一律 `service_*`，另外这些也算消费
@@ -78,7 +78,7 @@ static func snapshot(run: RunState, throw_pct: int = 0) -> Dictionary:
 		@warning_ignore("integer_division")
 		physical = (2 * w + (s if _rank(run, SQUANDER) > 0 else 0)) * pct / 200
 	@warning_ignore("integer_division")
-	var armor := w * GILDED_PCT * _rank(run, GILDED) / 100
+	var armor := w * GILDED_PERMILLE * _rank(run, GILDED) / 1000
 	@warning_ignore("integer_division")
 	var stake := b * throw_pct / 100 if tiers(run).has(throw_pct) else 0
 	return {"balance": b, "spent": s, "armor": armor, "physical": physical, "stake": stake}

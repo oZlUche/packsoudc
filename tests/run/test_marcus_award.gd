@@ -282,7 +282,7 @@ static func run_cross(t: TestCase) -> void:
 
 
 static func run_upkeep(t: TestCase) -> void:
-	t.begin("MARCUS-03 · 军械保养：每种不同的武器或盾，所有装备主属性 +2%（每选每种再 +2）；同名只算一次；非装备不受益")
+	t.begin("MARCUS-03 · 军械保养：每种不同的武器或盾，所有装备主属性 +1.6%（每选每种再 +1.6）；同名只算一次；非装备不受益")
 	var c := C256._content()
 	var f := _board(c)
 	var g := _board(c, "m03u")
@@ -299,13 +299,13 @@ static func run_upkeep(t: TestCase) -> void:
 	var base := C256._stat_of(g.run, ref.uid, BattleStats.DAMAGE)
 	var b0 := C256._stat_of(g.run, rsh.uid, BattleStats.BLOCK)
 	_take(run, UPKEEP)
-	t.check(_near(C256._stat_of(run, k1.uid, BattleStats.DAMAGE), base * 1.04), "两种（刀、圆盾）：刀 +4%")
-	t.check(_near(C256._stat_of(run, k2.uid, BattleStats.DAMAGE), base * 1.04), "同名第二把也是 +4%")
-	t.check(_near(C256._stat_of(run, sh.uid, BattleStats.BLOCK), b0 * 1.04), "盾的格挡 +4%")
+	t.check(_near(C256._stat_of(run, k1.uid, BattleStats.DAMAGE), base * 1.032), "两种（刀、圆盾）：刀 +3.2%")
+	t.check(_near(C256._stat_of(run, k2.uid, BattleStats.DAMAGE), base * 1.032), "同名第二把也是 +3.2%")
+	t.check(_near(C256._stat_of(run, sh.uid, BattleStats.BLOCK), b0 * 1.032), "盾的格挡 +3.2%")
 	_take(run, UPKEEP, 2)
-	t.check(_near(C256._stat_of(run, k1.uid, BattleStats.DAMAGE), base * 1.08), "两选：每种 +4，共 +8%")
+	t.check(_near(C256._stat_of(run, k1.uid, BattleStats.DAMAGE), base * 1.064), "两选：每种 +3.2，共 +6.4%")
 	run.board.remove(sh.uid)
-	t.check(_near(C256._stat_of(run, k1.uid, BattleStats.DAMAGE), base * 1.04), "拿掉盾只剩一种：+4%")
+	t.check(_near(C256._stat_of(run, k1.uid, BattleStats.DAMAGE), base * 1.032), "拿掉盾只剩一种：+3.2%")
 	Support.cleanup(PREFIX)
 	Support.cleanup("m03u")
 

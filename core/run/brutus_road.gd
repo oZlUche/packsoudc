@@ -28,9 +28,9 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 	var me := BrutusBattle.of(spec)
 	var meta := run.map.layout_meta
 	if meta.get("ration_ready", false):
-		me.ration_pct = 5 * mini(5, Roles.rank(run, "ration"))
+		me.ration_pct = 6 * mini(5, Roles.rank(run, "ration"))
 	if meta.get("return_guard", false):
-		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.03 * Roles.rank(run, "return_guard"))
+		spec.baseline.ensure(BattleStats.MAX_ARMOR).base += roundi(spec.max_hp * 0.036 * Roles.rank(run, "return_guard"))
 	var reserve_rank := clampi(Roles.rank(run, "reserve"), 0, 5)
 	if reserve_rank > 0:
 		var hearts := maxi(0, int(run.vitality.current))
@@ -41,7 +41,7 @@ static func compile(run: RunState, spec: CombatantSpec) -> void:
 		var capacity := maxi(0, run.carry_capacity())
 		var weight := clampi(run.carry_weight(), 0, capacity)
 		if weight > 0:
-			me.unload_fp += roundi(float(weight * StatMath.ONE) * 0.2 * unload_rank)
+			me.unload_fp += roundi(float(weight * StatMath.ONE) * 0.24 * unload_rank)
 
 
 static func consume(run: RunState) -> void:

@@ -61,7 +61,7 @@ static func _play(t: TestCase, game: Variant, id: StringName) -> void:
 	panel.free()
 	t.eq(lv.count_of(&"card_marcus_armor"), 1, "正式领取")
 	var hp := r.compile_player().max_hp
-	var expected := before + roundi(hp * 0.03)
+	var expected := before + roundi(hp * 0.036)
 	print("hp=", hp, " armor=", before, " -> ", _armor(r))
 	t.eq(_armor(r), expected, "开战实甲")
 	t.eq(_armor(r), expected, "再次编译不多算")

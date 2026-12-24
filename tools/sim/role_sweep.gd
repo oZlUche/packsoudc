@@ -2,7 +2,7 @@
 ## 再给每名角色随机抽若干副第 12 级的牌，看整个人。走图、搜索、买卖的一半在 role_haul.gd。
 ##
 ## 平时跑 `python3 tools/sim/role_sweep.py`（分几个进程一起跑，再汇总成表）。单独跑：
-##     godot --headless --path . --script res://tools/sim/role_sweep.gd -- --shard=0/4 [--roles=marcus,brutus] [--cards=a,b] [--decks=2] [--random=0]
+##     godot --headless --path . --script res://tools/sim/role_sweep.gd -- --shard=0/4 [--roles=marcus,brutus] [--builds=剑盾] [--cards=a,b] [--decks=2] [--random=0] [--bare=0] [--skill] [--first=marcus --times=12]
 ##
 ## 量的是「打得过多强的对手」：同一个对手把生命放大到刚好打不赢，记下倍数的对数。拿牌前后一减就是这张牌值多少，
 ## 不用打几百场数赢了几场。汇总时按「对手强弱在一半到两倍之间一样多」折成胜率的百分点。
@@ -26,6 +26,7 @@ const GENERIC := ["card_stamina_flat", "card_stamina_pct", "card_hp_flat", "card
 ## 这些不管打仗，战斗的一半不量（见 role_haul.gd 和报告）
 const WALK := {
 	"astrologer": "avoid echo swap route appointment constellation renew reach oracle triad fulfill",
+	"mechanist": "expand_active expand_driven",
 	"brutus": "roads haul home light packer",
 	"scavenger": "assemble book polish stitch patch transfer retain stall again bundle sample eye return bind clean light",
 	"marcus": "march",
@@ -56,7 +57,7 @@ const BUILDS := {
 		"扛货": "longsword shortsword leather_armor steel_ingot*7 iron_ore*3"},
 	"mechanist": {
 		"双刀匣": "ratchet_hammer@0,0 knife@1,0 knife@2,0 shortsword@0,2 leather_armor salve",
-		"料匣": "brass_gear@0,0 fire_gland@0,1 knife@1,0 knife@2,0 shortsword@0,2 chain_mail",
+		"传动匣": "knife@0,0 ratchet_hammer@1,0 knife@2,0 brass_gear@0,2 shortsword@1,2 shortsword@0,3 brass_gear@2,2 leather_armor",
 		"慢锤匣": "knife@0,0 ratchet_hammer@1,0 battle_axe@0,2 round_shield leather_armor"},
 	"scavenger": {
 		"剑盾": "shortsword steel_broadsword round_shield scrap_armor metal_clasp*3",
@@ -64,12 +65,12 @@ const BUILDS := {
 		"弩": "hand_crossbow@4,0 arrows@4,2 shortsword chain_mail nail_keg metal_clasp*2"},
 	"astrologer": {
 		"疗刃": "salve@0,0 bandage@1,0 knife@2,0 knife@3,0 shortsword@4,0 leather_armor@5,4",
-		"法杖": "whetstone@0,0 bandage@1,0 steam_vent@2,0 knife@3,0 mage_staff@4,0 magic_staff@5,0 leather_armor@5,4",
+		"法杖": "steam_vent@0,0 whetstone@1,0 bandage@2,0 swift_darts@3,0 fire_jar@3,1 mage_staff@4,0 magic_staff@5,0 leather_armor@5,4",
 		"元素": "fire_crystal_low@0,0 ice_crystal_low@0,1 knife@2,0 knife@3,0 mage_staff@4,0 steel_broadsword@5,0 round_shield"},
 	"collector": {
 		"空手": "copper_ingot@0,0 oak_log@0,1 dried_herbs@1,1 linen_bolt@1,2 crystal_shards@2,1 wound_salt@3,0 beast_hide@1,3 whetstone@4,0 copper_ore@5,0 shortsword@6,0 chain_mail@0,6",
-		"单剑": "copper_ingot@0,0 oak_log@0,1 dried_herbs@1,1 linen_bolt@1,2 crystal_shards@2,1 wound_salt@3,0 beast_hide@1,3 steel_broadsword@6,0 leather_armor@0,6",
-		"剑盾": "copper_ingot@0,0 crystal_shards@2,1 beast_hide@1,3 crystal_shards@3,1 steel_broadsword@6,0 shortsword@7,0 round_shield@6,4 chain_mail@0,6"},
+		"单剑": "copper_ore@0,0 copper_ore@1,0 copper_ore@2,0 copper_ore@3,0 pine_resin@4,0 pine_resin@5,0 ale@0,1 ale@1,1 flint@2,1 bandage@3,1 bandage@4,1 steel_broadsword@6,0 leather_armor@0,6",
+		"剑盾": "pine_resin@0,0 pine_resin@1,0 crystal_shards@2,1 crystal_shards@3,1 flint@4,1 dried_herbs@5,1 steel_broadsword@6,0 shortsword@7,0 round_shield@6,4 chain_mail@0,6"},
 	"gambler": {
 		"快刀": "steel_twin_blades knife knife leather_armor bandage",
 		"剑盾": "steel_broadsword shortsword steel_round_shield chain_mail",
@@ -88,6 +89,24 @@ const BUILDS := {
 		"弩": "merchant_cargo@1,3 steel_crossbow@0,1 iron_arrows@0,0 hand_crossbow@3,1 arrows@3,0 round_shield@6,4"},
 }
 
+## 要换一套摆法才用得上的牌：拿了的那边用这一套，没拿的那边还是原来那套
+const REFIT := {
+	"card_mechanist_retrofit": "brass_gear@0,0 fire_gland@0,1 knife@1,0 knife@2,0 shortsword@0,2 chain_mail"}
+## 三套常见装备里都碰不上的牌：拿和不拿都用这一套
+const KITS := {
+	"card_mechanist_resonance": "swift_darts@0,0 swift_darts@0,1 ratchet_hammer@1,0 knife@2,0 shortsword@0,2 leather_armor",
+	"card_mechanist_cogs": "knife@0,0 ratchet_hammer@1,0 knife@2,0 shortsword@0,2 shortsword@1,2 shortsword@2,2 leather_armor",
+	"card_marcus_cross": "steel_broadsword@2,0 knife@3,0 shortsword@5,1 shortsword@6,1 battle_axe@3,3 chain_mail@0,4",
+	"card_marcus_each": "steel_round_shield@3,0 steel_broadsword@2,0 shortsword@4,2 battle_axe@3,3 chain_mail@0,4",
+	"card_marcus_rearguard": "knife@3,0 round_shield@4,2 steel_round_shield@1,2 steel_broadsword@3,3 shortsword@6,1 knife@5,4 chain_mail@0,4",
+	"card_gardener_weave": "steel_broadsword@0,0 honey_pomelo@1,0 cabbage@3,0 dried_herbs@5,0 mint_bundle@5,1 round_shield@6,0 leather_armor@5,4",
+}
+## 单拿没用、但选牌时不拦的搭档
+const PAIRS := {"card_mechanist_amplify": "card_mechanist_shift", "card_gardener_weave": "card_gardener_graft"}
+
+var refit := ""
+var always_first := false
+var bare_too := true
 var flow: GameFlow
 var pool: EnemyPool
 var foes := {}
@@ -101,9 +120,11 @@ func run() -> void:
 	var decks := int(opts.get("decks", 2))
 	var random := int(opts.get("random", 0))
 	var only := String(opts.get("cards", "")).split(",", false)
+	var builds := String(opts.get("builds", "")).split(",", false)
 	var roles: Array = Array(String(opts.get("roles", "")).split(",", false))
 	if roles.is_empty():
 		roles = BUILDS.keys()
+	bare_too = opts.get("bare", "1") == "1"
 	seeds = int(opts.get("seeds", 2))
 	flow = NodeTrial.new_flow("user://role_sweep_%s" % part[0])
 	flow.settings.battle_trace = false
@@ -114,7 +135,7 @@ func run() -> void:
 				foes[[lv, id, s]] = _foe(id, 300 + s)
 	var job := -1
 	for role: String in roles:
-		for build: String in BUILDS[role]:
+		for build: String in BUILDS[role].keys().filter(func(b: String) -> bool: return builds.is_empty() or builds.has(b)):
 			for lv: int in LEVELS:
 				for d in decks:
 					job += 1
@@ -125,6 +146,27 @@ func run() -> void:
 			job += 1
 			if job % int(part[1]) == int(part[0]):
 				_whole(role, n)
+	if opts.has("skill"):     # 一张牌都不拿：强弱里有多少是角色自己的
+		for role: String in roles:
+			for build: String in BUILDS[role]:
+				job += 1
+				if job % int(part[1]) == int(part[0]):
+					var mine := _power(role, build, 12, [])
+					gear_of = role
+					print("SKILL\t%s\t%s\t%.4f" % [role, build, mine - _power("andreus", build, 12, [])])
+					gear_of = ""
+	for role: String in opts.get("first", "").split(",", false):     # 新手：三选一永远点第一张，对照随便点
+		for lv: int in LEVELS:
+			for n in int(opts.get("times", 12)):
+				job += 1
+				if job % int(part[1]) == int(part[0]):
+					var names: Array = BUILDS[role].keys()
+					var build: String = names[n % names.size()]
+					var got: Array[float] = []
+					for first in [true, false]:
+						always_first = first
+						got.append(_power(role, build, lv, _draw(role, build, lv, _rng([role, "first", lv, n]))))
+					print("FIRST\t%s\t%d\t%d\t%.4f\t%.4f" % ([role, lv, n] + got))
 	print("TIME\t%.1f\t%d ms" % [float(fights[1]) / maxi(1, fights[0]), fights[2] / 1000])
 	for why: String in bad:
 		printerr("NOTE\t%s\t%d" % [why, bad[why]])
@@ -141,7 +183,7 @@ func _cell(role: String, build: String, lv: int, d: int, only: PackedStringArray
 	var rules := LevelRules.load_rules()
 	var plain := _power(role, build, lv, deck)
 	var seen := {"|".join(deck): plain}
-	for g: String in GENERIC:     # 同一副底牌里换进普通牌，汇总时取中间那张当尺子
+	for g: String in GENERIC if only.is_empty() else []:     # 同一副底牌里换进普通牌，汇总时取中间那张当尺子
 		print("ROW\t%s\t%s\t%d\t%d\t%s\t%.4f" % [role, build, lv, d, g, _power(role, build, lv, deck + [g]) - plain])
 	for cid in _cards_of(role):
 		if only.is_empty() and cid.trim_prefix("card_" + role + "_") in String(WALK.get(role, "")).split(" "):
@@ -153,10 +195,13 @@ func _cell(role: String, build: String, lv: int, d: int, only: PackedStringArray
 		for c in need:
 			if not base.has(c):
 				base.append(c)
-		var key := "|".join(base)
+		refit = KITS.get(cid, "")
+		var key := refit + "|".join(base)
 		if not seen.has(key):
 			seen[key] = _power(role, build, lv, base)
+		refit = REFIT.get(cid, refit)
 		print("ROW\t%s\t%s\t%d\t%d\t%s\t%.4f" % [role, build, lv, d, cid, _power(role, build, lv, base + [cid]) - float(seen[key])])
+		refit = ""
 
 
 ## 随机一副第 12 级的牌：三套装备轮着来
@@ -165,6 +210,8 @@ func _whole(role: String, n: int) -> void:
 	var build: String = names[n % names.size()]
 	var deck := _draw(role, build, 12, _rng([role, "whole", n]))
 	print("DECK\t%s\t%s\t%d\t%.4f\t%s" % [role, build, n, _power(role, build, 12, deck), " ".join(deck)])
+	if not bare_too:     # 只改了牌的数字时，对照那边不会变
+		return
 	gear_of = role     # 同一套装备交给安德烈乌斯，差出来的就是角色和牌
 	var bare := _draw("andreus", build, 12, _rng(["andreus", build, n]))
 	print("GEAR\t%s\t%s\t%d\t%.4f" % [role, build, n, _power("andreus", build, 12, bare)])
@@ -188,8 +235,8 @@ func _needs(rules: LevelRules, cid: String) -> Array:
 		var up := String(row.get(key, ""))
 		if up != "":
 			out = _needs(rules, up) + [up] + out
-	if cid == "card_mechanist_amplify":
-		out.append("card_mechanist_shift")
+	if PAIRS.has(cid):
+		out.append(PAIRS[cid])
 	return out
 
 
@@ -224,7 +271,7 @@ func _enter(role: String, build: String) -> RunState:
 		if not it.def.is_bag and it.def.id != &"legion_phalera":
 			run.board.remove(it.uid)
 	var from := gear_of if gear_of != "" else role
-	var spots := Array(String(BUILDS[from][build]).split(" ", false))
+	var spots := Array((refit if refit != "" else String(BUILDS[from][build])).split(" ", false))
 	if gear_of != "" and gear_of != role:
 		run.board = GridInventory.new(Vector2i(12, 9), RunState.BOARD_ID, true)
 		spots = spots.map(func(row: String) -> String: return SWAP.get(row.get_slice("@", 0), row)).filter(func(row: String) -> bool: return row != "" and not OWN.any(func(o: String) -> bool: return row.begins_with(o)))
@@ -289,7 +336,7 @@ func _draw(role: String, build: String, level: int, rng: RandomNumberGenerator) 
 		var cards := lv.offer()
 		if cards.is_empty():
 			break
-		var got := lv.pick(rng.randi_range(0, cards.size() - 1), 0)
+		var got := lv.pick(0 if always_first else rng.randi_range(0, cards.size() - 1), 0)
 		if got == &"":
 			break
 		out.append(String(got))

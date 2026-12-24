@@ -4225,7 +4225,7 @@ const TEXT := {
 	"tamer.now_trail_off": {"zh": "现在不到两只宠物，没有作用。", "en": "Fewer than two pets now: no effect."},
 	"tamer.now_strikers": {"zh": "现在自己会出手的宠物：%d 只。", "en": "Pets that strike on their own now: %d."},
 	"tamer.now_litter": {"zh": "现在互相占住的宠物：%d 只。", "en": "Pets pairing each other now: %d."},
-	"tamer.now_whistle": {"zh": "现在提前 %.1f 秒。", "en": "Now %.1f s earlier."},
+	"tamer.now_whistle": {"zh": "现在提前 %.2f 秒。", "en": "Now %.2f s earlier."},
 	"tamer.now_fed": {"zh": "本趟已带走 %d 只，现在加 %d%%。", "en": "Cubs taken this run: %d, now +%d%%."},
 	"tamer.now_cage": {"zh": "现在兽栏外有 %d 只宠物。", "en": "Pets outside the kennel now: %d."},
 	"tamer.now_lead": {"zh": "现在的头狼：%s。", "en": "Leader now: %s."},
