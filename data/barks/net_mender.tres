@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_6sr57"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_gy2r4"]
+
+[sub_resource type="Resource" id="Resource_qsf7e"]
+script = ExtResource("1_6sr57")
+key = &"open"
+text = "别动，我看看你漏不漏。"
+texts = {
+"en": "Hold still. Let me see where you leak."
+}
+
+[sub_resource type="Resource" id="Resource_rftwo"]
+script = ExtResource("1_6sr57")
+key = &"open"
+text = "这网刚补好，正缺个试网的。"
+texts = {
+"en": "Fresh mended. I need something to test it on."
+}
+
+[sub_resource type="Resource" id="Resource_f4xpb"]
+script = ExtResource("1_6sr57")
+key = &"status"
+text = "沾湿了也不碍事。"
+texts = {
+"en": "A wet net still holds."
+}
+
+[sub_resource type="Resource" id="Resource_lg73j"]
+script = ExtResource("1_6sr57")
+key = &"status:scorch"
+text = "火星子离网远点！"
+texts = {
+"en": "Keep sparks off my net!"
+}
+
+[sub_resource type="Resource" id="Resource_7w7m6"]
+script = ExtResource("1_6sr57")
+key = &"reaction"
+text = "又破一个洞！"
+texts = {
+"en": "Another hole!"
+}
+
+[sub_resource type="Resource" id="Resource_4vr71"]
+script = ExtResource("1_6sr57")
+key = &"armor_break"
+text = "破了，回头补。"
+texts = {
+"en": "Torn. I'll mend it later."
+}
+
+[sub_resource type="Resource" id="Resource_fu8if"]
+script = ExtResource("1_6sr57")
+key = &"hp_half"
+text = "线不够了。"
+texts = {
+"en": "Running out of twine."
+}
+
+[sub_resource type="Resource" id="Resource_rdu5u"]
+script = ExtResource("1_6sr57")
+key = &"hp_low"
+text = "结……打不紧了……"
+texts = {
+"en": "The knot... won't hold..."
+}
+
+[sub_resource type="Resource" id="Resource_ajynp"]
+script = ExtResource("1_6sr57")
+key = &"foe_low"
+text = "兜住了，跑不掉。"
+texts = {
+"en": "Got you. No slipping out."
+}
+
+[sub_resource type="Resource" id="Resource_6pjin"]
+script = ExtResource("1_6sr57")
+key = &"foe_low"
+text = "挣什么，越挣越紧。"
+texts = {
+"en": "Stop thrashing. It only tightens."
+}
+
+[sub_resource type="Resource" id="Resource_3ikvh"]
+script = ExtResource("1_6sr57")
+key = &"win"
+text = "这一网不亏。"
+texts = {
+"en": "A fair catch."
+}
+
+[sub_resource type="Resource" id="Resource_r7tv3"]
+script = ExtResource("1_6sr57")
+key = &"lose"
+text = "漏了……全漏了……"
+texts = {
+"en": "Leaking... all of it..."
+}
+
+[resource]
+script = ExtResource("2_gy2r4")
+id = &"net_mender"
+lines = Array[ExtResource("1_6sr57")]([SubResource("Resource_qsf7e"), SubResource("Resource_rftwo"), SubResource("Resource_f4xpb"), SubResource("Resource_lg73j"), SubResource("Resource_7w7m6"), SubResource("Resource_4vr71"), SubResource("Resource_fu8if"), SubResource("Resource_rdu5u"), SubResource("Resource_ajynp"), SubResource("Resource_6pjin"), SubResource("Resource_3ikvh"), SubResource("Resource_r7tv3")])

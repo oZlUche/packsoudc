@@ -1,0 +1,36 @@
+{
+  "id": "barnacle_pack",
+  "display_name": "长满藤壶的箱子",
+  "display_names": {
+    "en": "Barnacled Crate"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 190
+  },
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "construct",
+  "bagless": true,
+  "signature_only": true,
+  "loot_filler": [
+    "ship_nail"
+  ],
+  "loot_chance": {
+    "tarred_rope": 0.5
+  },
+  "trick": "barnacle_grow"
+}

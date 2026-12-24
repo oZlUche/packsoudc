@@ -63,21 +63,33 @@ node_types = Array[StringName]([&"battle", &"elite"])
 
 [sub_resource type="Resource" id="Resource_fqukg"]
 script = ExtResource("1_ohyr3")
+enemy = &"seed_spitter"
+weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
+
+[sub_resource type="Resource" id="Resource_6ct8m"]
+script = ExtResource("1_ohyr3")
+enemy = &"shed_skin"
+weight = 2.0
+node_types = Array[StringName]([&"battle", &"elite"])
+
+[sub_resource type="Resource" id="Resource_ylww3"]
+script = ExtResource("1_ohyr3")
 enemy = &"nest_robber"
 weight = 1.5
 node_types = Array[StringName]([&"elite"])
 
-[sub_resource type="Resource" id="Resource_6ct8m"]
+[sub_resource type="Resource" id="Resource_mhlni"]
 script = ExtResource("1_ohyr3")
 enemy = &"moss_armor"
 weight = 1.5
 node_types = Array[StringName]([&"elite"])
 
-[sub_resource type="Resource" id="Resource_ylww3"]
+[sub_resource type="Resource" id="Resource_umxer"]
 script = ExtResource("2_hu47m")
 common_tags = Array[StringName]([&"armor", &"shield", &"remedy", &"food", &"part"])
 
-[sub_resource type="Resource" id="Resource_mhlni"]
+[sub_resource type="Resource" id="Resource_rwwsd"]
 script = ExtResource("4_ml417")
 type_bonus = {
 "core": 1,
@@ -89,7 +101,7 @@ by_scale = {
 steps_per_tier = 10
 searches_per_tier = 4
 
-[sub_resource type="Resource" id="Resource_umxer"]
+[sub_resource type="Resource" id="Resource_cynwv"]
 script = ExtResource("5_vdur1")
 board = Vector2i(5, 3)
 stat_scale = {
@@ -99,7 +111,7 @@ rarity_cap = 1
 weapon_rarity_cap = 0
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_rwwsd"]
+[sub_resource type="Resource" id="Resource_y2eh8"]
 script = ExtResource("5_vdur1")
 strength = 1
 item_count = Vector2i(3, 4)
@@ -112,7 +124,7 @@ rarity_cap = 2
 weapon_rarity_cap = 1
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_cynwv"]
+[sub_resource type="Resource" id="Resource_6x5oe"]
 script = ExtResource("5_vdur1")
 strength = 2
 item_count = Vector2i(4, 6)
@@ -125,7 +137,7 @@ bag_count = Vector2i(2, 3)
 weapon_rarity_cap = 2
 weapon_no_true_damage = true
 
-[sub_resource type="Resource" id="Resource_y2eh8"]
+[sub_resource type="Resource" id="Resource_hhwmg"]
 script = ExtResource("5_vdur1")
 strength = 3
 item_count = Vector2i(6, 8)
@@ -141,7 +153,7 @@ weapon_rarity_cap = 3
 script = ExtResource("3_foxvo")
 id = &"tangled_wood"
 display_name = "缠根林海敌池"
-entries = Array[ExtResource("1_ohyr3")]([SubResource("Resource_rhcaq"), SubResource("Resource_q0wyb"), SubResource("Resource_3ffdl"), SubResource("Resource_urkwr"), SubResource("Resource_k1h7k"), SubResource("Resource_h13h7"), SubResource("Resource_xmhe6"), SubResource("Resource_r2ea0"), SubResource("Resource_lmrw4"), SubResource("Resource_ihha8"), SubResource("Resource_fqukg"), SubResource("Resource_6ct8m")])
-tiers = Array[ExtResource("5_vdur1")]([SubResource("Resource_umxer"), SubResource("Resource_rwwsd"), SubResource("Resource_cynwv"), SubResource("Resource_y2eh8")])
-strength_rule = SubResource("Resource_mhlni")
-loadout = SubResource("Resource_ylww3")
+entries = Array[ExtResource("1_ohyr3")]([SubResource("Resource_rhcaq"), SubResource("Resource_q0wyb"), SubResource("Resource_3ffdl"), SubResource("Resource_urkwr"), SubResource("Resource_k1h7k"), SubResource("Resource_h13h7"), SubResource("Resource_xmhe6"), SubResource("Resource_r2ea0"), SubResource("Resource_lmrw4"), SubResource("Resource_ihha8"), SubResource("Resource_fqukg"), SubResource("Resource_6ct8m"), SubResource("Resource_ylww3"), SubResource("Resource_mhlni")])
+tiers = Array[ExtResource("5_vdur1")]([SubResource("Resource_cynwv"), SubResource("Resource_y2eh8"), SubResource("Resource_6x5oe"), SubResource("Resource_hhwmg")])
+strength_rule = SubResource("Resource_rwwsd")
+loadout = SubResource("Resource_umxer")

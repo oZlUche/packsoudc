@@ -1,0 +1,41 @@
+{
+  "id": "bell_seal",
+  "display_name": "挂铃铛的海豹",
+  "display_names": {
+    "en": "Belled Seal"
+  },
+  "strength": 1,
+  "schools": [
+    "beast_part"
+  ],
+  "base_stats": {
+    "max_hp": 145
+  },
+  "signature": [
+    "beast_tail",
+    "beast_fang",
+    "beast_fang"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_filler": [
+    "meat_scrap",
+    "game_meat"
+  ],
+  "loot_chance": {
+    "beast_hide": 0.5
+  },
+  "trick": "bell_dive"
+}

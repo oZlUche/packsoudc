@@ -35,6 +35,12 @@ const ALL := {
 	&"moss_regrow": "res://core/battle/tricks/moss_regrow.gd",
 	&"crate_hide": "res://core/battle/tricks/crate_hide.gd",
 	&"valley_echo": "res://core/battle/tricks/valley_echo.gd",     # RIDGE-BOSS-03
+	&"snow_sweep": "res://core/battle/tricks/snow_sweep.gd",     # FOE-NEW-01
+	&"bell_dive": "res://core/battle/tricks/bell_dive.gd",
+	&"seed_spit": "res://core/battle/tricks/seed_spit.gd",
+	&"skin_shed": "res://core/battle/tricks/skin_shed.gd",
+	&"barnacle_grow": "res://core/battle/tricks/barnacle_grow.gd",
+	&"net_throw": "res://core/battle/tricks/net_throw.gd",
 }
 ## 战记、战斗画面认这一条：效果名都是它，`trick` 写是哪一手
 const EFFECT := &"foe_trick"

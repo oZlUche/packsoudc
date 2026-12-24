@@ -73,6 +73,22 @@
       ]
     },
     {
+      "enemy": "seed_spitter",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
+      "enemy": "shed_skin",
+      "weight": 2.0,
+      "node_types": [
+        "battle",
+        "elite"
+      ]
+    },
+    {
       "enemy": "nest_robber",
       "weight": 1.5,
       "node_types": [

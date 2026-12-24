@@ -55,7 +55,8 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 
 ## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
 const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler",
-	&"coin_snatcher", &"tally_man", &"door_jammer"]     # RUINS-FOE-01
+	&"coin_snatcher", &"tally_man", &"door_jammer",     # RUINS-FOE-01
+	&"snow_sweeper", &"bell_seal", &"seed_spitter", &"shed_skin", &"barnacle_pack", &"net_mender"]     # FOE-NEW-01
 
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:

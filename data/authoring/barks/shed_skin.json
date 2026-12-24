@@ -1,0 +1,68 @@
+{
+  "id": "shed_skin",
+  "lines": [
+    {
+      "key": "open",
+      "text": "嘶，痒。",
+      "texts": {
+        "en": "Hss. It itches."
+      }
+    },
+    {
+      "key": "open",
+      "text": "嘶……快掉了。",
+      "texts": {
+        "en": "Hss... nearly off."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "嘶嘶！",
+      "texts": {
+        "en": "Hsss!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "嘶！轻多了！",
+      "texts": {
+        "en": "Hss! So much lighter!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "嘶……",
+      "texts": {
+        "en": "Hss..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你的皮也松了。",
+      "texts": {
+        "en": "Your skin's loose too."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "嘶，剥下来。",
+      "texts": {
+        "en": "Hss. Peel it off."
+      }
+    },
+    {
+      "key": "win",
+      "text": "新的，合身。",
+      "texts": {
+        "en": "New one. Fits."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}
