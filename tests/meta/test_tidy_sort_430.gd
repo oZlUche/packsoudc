@@ -18,14 +18,14 @@ static func _pool(db: ItemDatabase) -> Array:
 	var biggest: ItemDef = null
 	for id in db.ids():
 		var d := db.get_def(id)
-		if d == null or GridTidy.kind_of(d) == 0 or d.cell_count() > 12:
+		if d == null or d.is_bag or GridTidy.kind_of(d) == 0 or d.cell_count() > 12:
 			continue
 		if biggest == null or d.cell_count() > biggest.cell_count():
 			biggest = d
 	var rarest: ItemDef = null
 	for id in db.ids():
 		var d := db.get_def(id)
-		if d == null or GridTidy.kind_of(d) == 0 or d.cell_count() >= biggest.cell_count():
+		if d == null or d.is_bag or GridTidy.kind_of(d) == 0 or d.cell_count() >= biggest.cell_count():
 			continue
 		if d.rarity <= maxi(knife.rarity, biggest.rarity):
 			continue

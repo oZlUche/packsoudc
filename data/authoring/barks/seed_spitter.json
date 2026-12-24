@@ -1,0 +1,68 @@
+{
+  "id": "seed_spitter",
+  "lines": [
+    {
+      "key": "open",
+      "text": "噗。",
+      "texts": {
+        "en": "Pfft."
+      }
+    },
+    {
+      "key": "open",
+      "text": "沙沙，噗。",
+      "texts": {
+        "en": "Rustle... pfft."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "沙！",
+      "texts": {
+        "en": "Rustle!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "沙沙沙！",
+      "texts": {
+        "en": "Rustle rustle!"
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "沙……",
+      "texts": {
+        "en": "Rustle..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "噗噗噗！",
+      "texts": {
+        "en": "Pft-pft-pft!"
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "噗——",
+      "texts": {
+        "en": "Pffft."
+      }
+    },
+    {
+      "key": "win",
+      "text": "沙沙，沙沙。",
+      "texts": {
+        "en": "Rustle, rustle."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "…………",
+      "texts": {
+        "en": "..."
+      }
+    }
+  ]
+}

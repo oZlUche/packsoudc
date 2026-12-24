@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BarkDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/barks/bark_line.gd" id="1_2ttas"]
+[ext_resource type="Script" path="res://core/battle/barks/bark_def.gd" id="2_4p2pw"]
+
+[sub_resource type="Resource" id="Resource_721dq"]
+script = ExtResource("1_2ttas")
+key = &"open"
+text = "……一起唱。"
+texts = {
+"en": "...Sing with us."
+}
+
+[sub_resource type="Resource" id="Resource_umaxb"]
+script = ExtResource("1_2ttas")
+key = &"status"
+text = "换气……"
+texts = {
+"en": "Breathe..."
+}
+
+[sub_resource type="Resource" id="Resource_gwr37"]
+script = ExtResource("1_2ttas")
+key = &"reaction"
+text = "嘶——！"
+texts = {
+"en": "Hsss—!"
+}
+
+[sub_resource type="Resource" id="Resource_5xlkl"]
+script = ExtResource("1_2ttas")
+key = &"hp_half"
+text = "少了一个低音。"
+texts = {
+"en": "We have lost our bass."
+}
+
+[sub_resource type="Resource" id="Resource_ekd2y"]
+script = ExtResource("1_2ttas")
+key = &"hp_low"
+text = "只剩……两个人了……"
+texts = {
+"en": "Only... two of us left..."
+}
+
+[sub_resource type="Resource" id="Resource_waxmj"]
+script = ExtResource("1_2ttas")
+key = &"foe_low"
+text = "你的声音真好。"
+texts = {
+"en": "You have a lovely voice."
+}
+
+[sub_resource type="Resource" id="Resource_p421l"]
+script = ExtResource("1_2ttas")
+key = &"win"
+text = "六个人了。"
+texts = {
+"en": "Now we are six."
+}
+
+[sub_resource type="Resource" id="Resource_v60d2"]
+script = ExtResource("1_2ttas")
+key = &"lose"
+text = "唱完了……"
+texts = {
+"en": "The song... is over..."
+}
+
+[resource]
+script = ExtResource("2_4p2pw")
+id = &"drowned_choir"
+lines = Array[ExtResource("1_2ttas")]([SubResource("Resource_721dq"), SubResource("Resource_umaxb"), SubResource("Resource_gwr37"), SubResource("Resource_5xlkl"), SubResource("Resource_ekd2y"), SubResource("Resource_waxmj"), SubResource("Resource_p421l"), SubResource("Resource_v60d2")])

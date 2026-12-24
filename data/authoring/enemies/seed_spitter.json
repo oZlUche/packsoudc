@@ -1,0 +1,36 @@
+{
+  "id": "seed_spitter",
+  "display_name": "吐籽的花",
+  "display_names": {
+    "en": "Seed Spitter"
+  },
+  "strength": 1,
+  "schools": [
+    "poison"
+  ],
+  "base_stats": {
+    "max_hp": 125
+  },
+  "signature": [
+    "spore_sac",
+    "spore_sac"
+  ],
+  "item_tags": [
+    "beast_part"
+  ],
+  "loadout": {
+    "school_share": 1.0,
+    "min_weapons": 0,
+    "single_faith": false
+  },
+  "board": [
+    4,
+    3
+  ],
+  "species": "beast",
+  "bagless": true,
+  "loot_chance": {
+    "dried_herbs": 0.5
+  },
+  "trick": "seed_spit"
+}

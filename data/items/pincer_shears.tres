@@ -1,57 +1,58 @@
 [gd_resource type="Resource" script_class="ItemDef" format=3]
 
-[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_sn01v"]
-[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_t7h8r"]
-[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_xj2rg"]
-[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_vonpw"]
-[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_htej1"]
-[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_ohhxd"]
-[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_ne7ao"]
-[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_of01b"]
-[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_ebnos"]
-[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_c0ytr"]
-[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_7g5kd"]
-[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_43lee"]
-[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_gixu5"]
-[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_qhnb5"]
-[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_1k4g7"]
-
-[sub_resource type="Resource" id="Resource_3kabp"]
-script = ExtResource("4_vonpw")
-seconds = 1.6
-
-[sub_resource type="Resource" id="Resource_kpd0w"]
-script = ExtResource("6_ohhxd")
-amount = 9.0
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_t7h8r"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_xj2rg"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_vonpw"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_htej1"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_ohhxd"]
+[ext_resource type="Script" path="res://core/battle/costs/resource_cost.gd" id="6_ne7ao"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="7_of01b"]
+[ext_resource type="Script" path="res://core/battle/effects/deal_damage.gd" id="8_ebnos"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="9_c0ytr"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="10_7g5kd"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="11_43lee"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="12_gixu5"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="13_qhnb5"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="14_1k4g7"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="15_3kabp"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="16_kpd0w"]
 
 [sub_resource type="Resource" id="Resource_hdopq"]
-script = ExtResource("8_of01b")
-pierce_block_every = 3
+script = ExtResource("4_htej1")
+seconds = 1.6
 
 [sub_resource type="Resource" id="Resource_cwtvu"]
-script = ExtResource("9_ebnos")
-metadata/part_ref = &"on_schedule"
+script = ExtResource("6_ne7ao")
+amount = 9.0
 
 [sub_resource type="Resource" id="Resource_4rtfr"]
-script = ExtResource("3_xj2rg")
-trigger = SubResource("Resource_cwtvu")
-cadence = SubResource("Resource_3kabp")
-costs = Array[ExtResource("5_htej1")]([SubResource("Resource_kpd0w")])
-effects = Array[ExtResource("7_ne7ao")]([SubResource("Resource_hdopq")])
+script = ExtResource("8_ebnos")
+pierce_block_every = 3
 
 [sub_resource type="Resource" id="Resource_q7h57"]
-script = ExtResource("10_c0ytr")
-base_stats = {
-"damage": 20
-}
-rules = Array[ExtResource("3_xj2rg")]([SubResource("Resource_4rtfr")])
+script = ExtResource("9_c0ytr")
+metadata/part_ref = &"on_schedule"
 
 [sub_resource type="Resource" id="Resource_djbcq"]
-script = ExtResource("15_1k4g7")
+script = ExtResource("3_vonpw")
+trigger = SubResource("Resource_q7h57")
+cadence = SubResource("Resource_hdopq")
+costs = Array[ExtResource("5_ohhxd")]([SubResource("Resource_cwtvu")])
+effects = Array[ExtResource("7_of01b")]([SubResource("Resource_4rtfr")])
+
+[sub_resource type="Resource" id="Resource_x3o7t"]
+script = ExtResource("10_7g5kd")
+base_stats = {
+"damage": 19
+}
+rules = Array[ExtResource("3_vonpw")]([SubResource("Resource_djbcq")])
+
+[sub_resource type="Resource" id="Resource_qtu65"]
+script = ExtResource("15_3kabp")
 cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)])
 
 [resource]
-script = ExtResource("14_qhnb5")
+script = ExtResource("14_1k4g7")
 id = &"pincer_shears"
 display_name = "蟹钳剪"
 display_names = {
@@ -60,9 +61,9 @@ display_names = {
 descriptions = {
 "en": ""
 }
-shape = SubResource("Resource_djbcq")
+shape = SubResource("Resource_qtu65")
 rarity = 1
 weight = 6
 tags = Array[StringName]([&"weapon", &"melee", &"burst", &"one_hand", &"nature", &"no_random_source"])
 material = "bone"
-combat = SubResource("Resource_q7h57")
+combat = SubResource("Resource_x3o7t")

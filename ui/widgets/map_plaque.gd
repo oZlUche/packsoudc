@@ -30,6 +30,12 @@ var locked := false:
 ## WEATHER-01：名牌右头的天候小图标（晴天没有）
 var weather: WeatherMark = null
 
+## ENDS-01：指着【手头的事】里去这张图的那一行时亮着
+var pointed := false:
+	set(v):
+		pointed = v
+		queue_redraw()
+
 static var _wood: GradientTexture2D = null
 
 
@@ -80,12 +86,12 @@ static func wood() -> GradientTexture2D:
 
 
 func lit() -> bool:
-	return is_hovered() or has_focus()
+	return is_hovered() or has_focus() or pointed
 
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	if button_pressed:     # 外面一圈淡金光
+	if button_pressed or pointed:     # 外面一圈淡金光
 		for i in 3:
 			var g := StyleBoxFlat.new()
 			g.draw_center = false
@@ -98,10 +104,10 @@ func _draw() -> void:
 	base.bg_color = WOOD_BOTTOM
 	base.set_corner_radius_all(RADIUS)
 	draw_style_box(base, r)
-	draw_texture_rect(wood(), r.grow(-2.0), false, Color(1.12, 1.12, 1.12) if lit() else Color.WHITE)
+	draw_texture_rect(wood(), r.grow(-2.0), false, Color(1.5, 1.45, 1.3) if pointed else (Color(1.12, 1.12, 1.12) if lit() else Color.WHITE))
 	var outer := StyleBoxFlat.new()
 	outer.draw_center = false
-	outer.border_color = BRASS if button_pressed else EDGE
+	outer.border_color = BRASS if button_pressed or pointed else EDGE
 	outer.set_border_width_all(2)
 	outer.set_corner_radius_all(RADIUS)
 	draw_style_box(outer, r)

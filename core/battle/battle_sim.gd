@@ -121,7 +121,7 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var thunder_due := ThunderFall.next_due(ctx)
 	if thunder_due >= 0 and (best < 0 or thunder_due < best):
 		best = thunder_due
-	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), FoeTrick.next_due(ctx), BranchSnare.next_due(ctx), HiveSwarm.next_due(ctx), Terrain.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02、MAP06-D
+	for elite_due: int in [BeatClash.next_due(ctx), OreCarts.next_due(ctx), FeatherSnatch.next_due(ctx), Throws.next_due(ctx), FoeTrick.next_due(ctx), BranchSnare.next_due(ctx), HiveSwarm.next_due(ctx), Terrain.next_due(ctx)]:     # ELITE-01、RIDGE-BOSS-02、HUNTER-02、MAP06-D
 		if elite_due >= 0 and (best < 0 or elite_due < best):
 			best = elite_due
 	for rt in ctx.sides:
@@ -199,6 +199,7 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 
 	if _both_alive(ctx):
 		WeaponHabits.resolve_due(ctx)     # WEAPON-01：飞回来的先于这一刻的出手
+		Throws.resolve_due(ctx)     # THROW-01：打完那一下才回到原位
 
 	# 落雷先于出手：正好这一刻到点的那件也被劈住
 	if _both_alive(ctx):

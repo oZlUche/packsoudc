@@ -4,7 +4,9 @@ const Fixture := preload("res://tests/ui/test_setup_180.gd")
 const Support := preload("res://tests/run/flow_support.gd")
 
 
-static func frame_quick(t: TestCase, root: Window) -> void:
+## 每趟之间真的过几帧：换下来的页要到帧末才放掉，二十一趟挤在一帧里会吃到五个 G
+static func wait_quick(t: TestCase, root: Window) -> void:
+	t.hold()
 	t.begin("Q119 · 结算回营再出征")
 	var game = Fixture._game(root, "q119", false)
 	var f: GameFlow = game.flow
@@ -67,8 +69,11 @@ static func frame_quick(t: TestCase, root: Window) -> void:
 		if not f.extract():
 			t.check(false, "撤离")
 			break
+		await root.get_tree().process_frame
+		await root.get_tree().process_frame
 	print("Q119 us ", samples)
 	t.eq(samples[1].size(), 10, "十次快捷")
 	t.eq(samples[0].size(), 10, "十次普通")
 	game.free()
 	Support.cleanup("q119")
+	t.release()

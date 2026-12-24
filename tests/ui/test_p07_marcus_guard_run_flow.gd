@@ -24,6 +24,7 @@ static func _go(root: Window, who: StringName, keep := false) -> Array:
 	for i in setup._characters.size():
 		if setup._characters[i].id == who:
 			setup.choose_character(i)
+	setup.set_run_seed(5)     # 随机的图里四十张有一张没有普通战斗，这里要真实敌人
 	var went := Formal.FlowSupport.depart(setup)
 	return [g, flow, flow.run if went else null]
 

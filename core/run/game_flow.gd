@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, LINK, MOVING, HANDS, WELL, TROPHY, TENDER, BEES }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -230,12 +230,13 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.TENDER, Screen.BEES, Screen.LINK, Screen.MOVING, Screen.HANDS, Screen.WELL, Screen.TROPHY]
 
 
 #region 底屏之间
 func to_main_menu() -> void:
 	_reset_run()
+	leave_road()
 	yard_sync()
 	run_changed.emit(null)     # 096：局外悬浮窗不按信仰状态上色（UI 摘掉探针）
 	if slots == null or slots.exists(slot):
@@ -248,6 +249,7 @@ func to_main_menu() -> void:
 func use_slot(n: int) -> void:
 	if slots == null:
 		return
+	leave_road()
 	# 101 第 4 刀：建目录、算路径、读局外、读不出来先备份（098）都在 SaveSlots.open 里；这里只管当前位与这一局
 	var opened := slots.open(n, items, meta_rules, tech_defs)
 	slot = int(opened["slot"])
@@ -898,6 +900,8 @@ func set_module_enabled(mid: StringName, enabled: bool) -> bool:
 func continue_run() -> bool:
 	if newer_slot > 0:
 		return false
+	if RoadTrip.saved(self):
+		road = RoadTrip.enter(self)     # DAILY-01
 	var report := SaveReport.new()     # 173：对账、挪位、打捞 —— 记进这一位的 last_repair.json
 	var state := RunSave.read(items, enemies, sets, save_path, report, module_switches)
 	if state == null and RunSave.exists(save_path):
@@ -920,6 +924,8 @@ func continue_run() -> bool:
 	if state != null:
 		_restore_mod06(state)
 		_adopt(state)
+		if road != null:
+			road.read(state)
 		if MendedPlaces.reconcile(meta, state):
 			save_meta()     # TRACE-01：交过的材料以局内档为准
 		_commit_leg()     # LINK-01：换完图、局外还没写上就断了 —— 补上
@@ -932,6 +938,7 @@ func continue_run() -> bool:
 			P06ParcelTrip.place(state)     # 旧档没记落点：这时候放
 		_flush()     # 读档回来：等着选的事件还在这一屏；结束了的直接进结算；否则回地图
 		return true
+	leave_road()
 	return false
 
 
@@ -1138,6 +1145,8 @@ func _sync_achievements() -> Achievements:
 ## 「全部解锁」开着不计（作者定 10.2 第 4 条）；一局结算之后与读档之后各算一次
 func check_achievements() -> Array[AchievementDef]:
 	var got: Array[AchievementDef] = []
+	if road != null:
+		return got     # DAILY-01：不算成就
 	Feats.backfill(meta, chapters, enemies)     # ACH-01：老存档有据可查的补上（幂等）
 	yard_sync()
 	if settle_on(Mod10Settle.KEY_ACHIEVEMENTS):     # MOD-10：成就关 = 不检查、不授予；补发难度解锁照常
@@ -1344,7 +1353,7 @@ func _playtest_roster(chapter: ChapterDef) -> bool:
 
 
 func _character_available(character: CharacterDef) -> bool:
-	return RoleRun.by_id(character.id).unlocked(self)     # 478
+	return road != null or RoleRun.by_id(character.id).unlocked(self)     # 478
 
 
 ## 098：读不出来、已经备份下来的那一句（没发生过返回空）。读取存档屏与主菜单各显示一次
@@ -2004,6 +2013,16 @@ func _yard_step(step: Callable, undo: Callable = Callable()) -> bool:
 	if undo.is_valid():
 		undo.call()
 	return false
+#endregion
+
+
+#region 门口的小摊（STALL-01）
+## 刚回来时小摊卖了几件、收了多少（营地说过一句就清）
+var stall_sold := Vector2i.ZERO
+
+
+func stall_open() -> bool:
+	return profile != SliceProfile.SLICE and MetaState.FrontStall.open(meta)
 #endregion
 
 
@@ -3238,6 +3257,9 @@ func compare_here(line: int) -> Dictionary:
 #region CARGO-01 捎货
 ## 上一局的货怎么了（[method Cargo.settle]）
 var last_cargo: Dictionary = {}
+## ENDS-01：上次出发时手头的事（[LooseEnds]）和那是哪个存档的，出征页据此划掉做完的。只在内存里
+var ends_last: Array[Dictionary] = []
+var ends_save := ""
 
 
 static func is_cargo_row(row: Variant) -> bool:
@@ -3470,6 +3492,50 @@ func sell_selected(uids: Array) -> Dictionary:
 	return got
 
 
+#region RETURN-01【收拾】（[HomeTidy]）
+## 刚收拾完的那次（各几件、得了多少、怎么退回）；没收拾过、退回了、离开这一页 = 空
+var home_done: Dictionary = {}
+
+
+## 营地现在能不能卖、炼、送食堂
+func home_open() -> Dictionary:
+	return {"sell": camp_why("market.sell") == "", "dust": alchemy_open() and camp_why("alchemy.dissolve") == "", "canteen": canteen_open()}
+
+
+## 照 [param ways]（类 → 做法）一次收拾好、存档。仓库放不下 = 什么也没动，返回里写着差几格
+func tidy_home(ways: Dictionary) -> Dictionary:
+	if not HomeTidy.ready(meta):
+		return {"ok": false, "short": 0}
+	var open := home_open()
+	var sorted: Dictionary = HomeTidy.piles(meta, tech_defs)["piles"]
+	var use := {}
+	for kind: StringName in sorted:
+		var way := StringName(ways.get(kind, HomeTidy.STORE))
+		use[kind] = way if HomeTidy.ways_for(kind, sorted[kind], open).has(way) else HomeTidy.STORE
+	var got := HomeTidy.run(meta, use, sell_ratio(), items, tech_defs)
+	if bool(got["ok"]):
+		home_done = got
+		meta.changed.emit()     # 做完了才有得退：键跟着留下
+		note_action(ACTION_STORE)
+		save_meta()
+	return got
+
+
+func can_undo_home() -> bool:
+	return not home_done.is_empty() and HomeTidy.can_undo(meta, home_done["undo"])
+
+
+## 【全部退回】：东西回到带回来的棋盘，钱和尘退掉
+func undo_home() -> bool:
+	if not can_undo_home():
+		return false
+	HomeTidy.revert(meta, home_done["undo"], items)
+	home_done = {}
+	save_meta()
+	return true
+#endregion
+
+
 ## 局外 buff 的开关（占位：将来由任务系统、局外科技决定）。改了就存
 func toggle_meta_buff(id: StringName) -> bool:
 	var on := meta.toggle_buff(id)
@@ -3632,6 +3698,14 @@ func save_settings() -> bool:
 ## 两条路都在开局那一刻存 meta：带进去的从仓库拿走（按 uid 带入时保留来源和实物状态），撤离了回来，死了就是真没了。
 ## 生成不出图返回 null，停在开局屏
 ## AREA-01：集市的对手从已经开放的主图里抽，稀罕货是那几张图的特产
+func bee_input(who: CharacterDef) -> Dictionary:
+	var later := characters.filter(func(c: CharacterDef) -> bool: return not _character_available(c))
+	if later.is_empty() and who != null and not characters.is_empty():
+		var at := characters.find(who)
+		later = [characters[(at + 1) % characters.size()]]
+	return {"thanked": meta != null and meta.flag(BeeModule.THANKED) > 0, "signed": Names.of(later[0]) if not later.is_empty() else ""}
+
+
 func lantern_input() -> Dictionary:
 	var pools: Array[String] = []
 	var rare: Array[String] = []
@@ -3679,9 +3753,9 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	joint = &""
 	if joint_open(chapter) and ImprintSample.used(meta) and joint_id != JointServices.IMPRINT:
 		joint_id = &""     # JOINT-05：这一趟的已经用在试阵台上了
-	var rule := vow if rule_open(chapter) and BoardVow.ALL.has(vow) else &""
+	var rule := vow if rule_open(chapter) and BoardVow.valid(vow) else &""
 	vow = &""
-	if rule == BoardVow.NO_MONEY:
+	if BoardVow.holds(rule, BoardVow.NO_MONEY):
 		carry_funds = 0     # RULE-RUN-01：钱留在家里
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
@@ -3736,6 +3810,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[Sides.INPUT] = meta.sides.duplicate()     # DISPUTE-01：遇到过的、帮过谁
 	if chapter.lantern_rule != null:
 		inputs[LanternModule.ID] = lantern_input()     # AREA-01
+	if chapter.bee_rule != null:
+		inputs[BeeModule.ID] = bee_input(character)     # AREA-04
 	if meta != null and meta.stack_level > 0:
 		inputs[RunState.BOARD_INPUT]["stack"] = meta.stack_level     # STACK-01
 	if second_map and AtlasPerks.can_choose(meta, chapter):
@@ -3918,8 +3994,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		if Pace.on(state, "hands"):
 			HandsTable.place(state)     # HANDS-01：前面占了的点不动
 		OldMapEvents.place(state, meta)     # EVENT-MORE-03
+		LaterEvents.place(state)     # LATER-01
 		if Pace.on(state, "fell_mark"):
 			FellMark.place(state, meta)     # FELL-01：叠在一个普通点上，不占它；放在最后，避开上面几样
+	LooseEnds.depart(self, state.board.items().map(func(i: ItemInstance) -> StringName: return i.def.id) if state.board != null else [])     # ENDS-01
 	_adopt(state)
 	state.set_resource_pick(bias_open() and not tutorial_chapters().has(chapter) and rub.is_empty())     # 456：倾向开了，资源点上自己选
 	state.choose_starting_faith(faith)     # 信仰重构 A：开局屏显式选的神（没选 = 不奉神；不按载入顺序猜）；377：万神院里选的
@@ -3964,6 +4042,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	if tutorial_chapters().has(chapter):
 		TutorialRewards.mark(meta, chapter.id, TutorialRewards.STARTED)     # 统一教程 B：账本记「打到一半」（跳过时照样补这一段）
 	GalleryLog.on_depart(state)     # GALLERY-01：出征墙挂的就是这一刻的背包
+	if road != null:
+		road.stamp(state)
 	if not _checkpoint_departure(state):
 		_reset_run()
 		meta = MetaState.from_dict(before, items, meta_rules, tech_defs)
@@ -4002,7 +4082,7 @@ func rack_rental_open(chapter: ChapterDef) -> bool:
 ## JOINT-02：这一章能不能选联合服务
 ## RULE-RUN-01：这张图出发前能不能立规矩
 func rule_open(chapter: ChapterDef) -> bool:
-	return meta != null and RuleRunModule.open_for(meta) and RuleRunModule.applies(chapter) and not tutorial_chapters().has(chapter)
+	return meta != null and (road != null or RuleRunModule.open_for(meta)) and RuleRunModule.applies(chapter) and not tutorial_chapters().has(chapter)
 
 
 func joint_open(chapter: ChapterDef) -> bool:
@@ -4070,8 +4150,69 @@ func start_refusal(chapter: ChapterDef, layout: Array, preset: LoadoutDef) -> St
 	return ""
 
 
+#region DAILY-01 今天的路、这周的路（规则 [SameRoad]，走着的那一趟 [RoadTrip]）
+## 正走着的那一趟；null = 不在走
+var road: RoadTrip = null
+## 这周的路头一次撤离给的那件，还没弹「获得」（[MetaScreen] 弹完清掉）
+var road_gift: ItemDef = null
+var _road_plans: Dictionary = {}
+
+
+## 木牌挂没挂出来：地图协会到了营地、教程走完了
+func road_open() -> bool:
+	return meta != null and tutorials_done() and commissions_visible() and Commissions.listed_factions().any(func(f: FactionDef) -> bool: return f.id == AtlasPerks.FACTION)
+
+
+## 某一天、某一周那一趟带什么（[method SameRoad.plan]）。[param key] 没给 = 眼下的
+func road_plan(kind: StringName, key: String = "") -> Dictionary:
+	var at := key if key != "" else SameRoad.key_of(kind, SameRoad.today())
+	var id := SameRoad.paid_key(kind, at)
+	if not _road_plans.has(id):
+		_road_plans[id] = SameRoad.plan(kind, at, chapters, characters, items)
+	return _road_plans[id]
+
+
+## 出发。返回开没开成
+func start_road(kind: StringName) -> bool:
+	if road != null or (run != null and not run.is_over()) or not writable() or has_save():
+		return false
+	var plan := road_plan(kind)
+	var chapter := chapter_of(plan.get("chapter", &""))
+	var who := character_of(plan.get("character", &""))
+	if chapter == null or who == null or (plan["layout"] as Array).is_empty() or not save_meta():
+		return false
+	road = RoadTrip.enter(self, plan)
+	for left in ["specialty", "sluice"]:
+		set(left, {})
+	joint = &""
+	second_map = false
+	use_rubbing = false
+	night = false
+	next_night = false
+	next_weather = &""
+	vow = BoardVow.join(plan["rules"])
+	var graph := chapter.map_source.resolve(int(plan["seed"]), plan["scale"])
+	var spawn := SameRoad.spawn(graph, int(plan["seed"]))
+	var state := begin(chapter, null, int(plan["seed"]), [] as Array[int], who, (plan["layout"] as Array).duplicate(true), difficulty_of(SameRoad.DIFFICULTY), plan["scale"], 0, spawn)
+	if state == null:
+		RoadTrip.drop_files(save_path, meta_path)
+		leave_road()
+	return state != null
+
+
+## 换回真的局外（没在走就什么也不做）。走到一半离开的，档留在盘上
+func leave_road() -> void:
+	if road == null:
+		return
+	if RunSave.exists(save_path):
+		save_meta()
+	road.leave(self)
+	road = null
+#endregion
+
+
 func has_save() -> bool:
-	return RunSave.exists(save_path)
+	return RunSave.exists(save_path) or RoadTrip.saved(self)
 
 
 func save() -> bool:
@@ -5214,6 +5355,11 @@ func meta_buffs() -> Array[StringName]:
 
 ## 结算看完了：去局外（账在进结算屏之前就记了，见 _settle_run）。224：地上剩的撤离时就没了，不卖
 func finish_result() -> void:
+	if road != null:     # DAILY-01：什么也没带回来，直接回营地
+		_reset_run()
+		leave_road()
+		_go(Screen.META)
+		return
 	if items != null:
 		items.set_local([])     # HOUR-ITEM-01：回营地，章节特产退出随机来源
 		items.set_favored({})     # SET-01
@@ -5268,6 +5414,11 @@ func _settle_run() -> void:
 	if result != null:
 		return
 	result = RunResult.settle(run)
+	if road != null:
+		if not _settled:
+			_settled = true
+			road.settle(self)
+		return
 	P07EarthTrial.on_end(run, result.is_extracted())     # P07-1E：胜负都留发现，本趟试用清掉
 	if not _settled:
 		_settled = true
@@ -5303,6 +5454,8 @@ func _settle_run() -> void:
 		GalleryLog.commit(meta, run, statue_options)     # GALLERY-01
 		SideAreas.after_run(meta, run.chapter if run != null else null, result.steps)     # AREA-01
 		LogPages.settle(meta, run.chapter if run != null else null, result.steps)     # PAGES-03
+		if BeeModule.of(run) != null and result.steps > 0:
+			meta.set_flag(BeeModule.THANKED, int(BeeModule.of(run).thanked))     # AREA-04
 		if formal_run():
 			Regulars.on_run(meta, run, result)     # NPC-01
 		FellMark.after_run(meta, run, result)     # FELL-01：同一次落盘
@@ -5342,6 +5495,8 @@ func _settle_run() -> void:
 			LogisticsDeals.on_return(meta, result.run_id)     # FACTION-03：又有一次拼单
 			if SideAreas.advances(run.chapter) and Pace.open(meta, "callers"):
 				cat_left = GateCallers.after_run(meta, result.run_id, caller_maps(), items)     # GATE-01
+				if stall_open():
+					stall_sold = meta.stall.after_run(meta, result.run_id, sell_ratio())     # STALL-01
 			if facility_open(&"nursery") and settle_runs(Mod10Settle.NURSERY_ADVANCE):
 				Nursery.advance(meta, result.run_id)     # 342 B3：苗圃推进一格（同一局只推一次）
 		if commissions_visible() and settle_runs(Mod10Settle.COMMISSION_BOARD):
@@ -5643,6 +5798,37 @@ func well_go() -> bool:
 #endregion
 
 
+#region 蜂坡（AREA-04，规则在 [BeeModule]）
+func _bees() -> BeeModule:
+	return BeeModule.of(run) if screen == Screen.BEES else null
+
+
+## 收起来看地图；没盖的箱还能再打开
+func bee_close() -> bool:
+	if _bees() == null or _bees().stage != BeeModule.Stage.SLOPE:
+		return false
+	_bees().close()
+	_flush()
+	return true
+
+
+## 盖上这一箱
+func bee_shut() -> bool:
+	if _bees() == null or not _bees().shut():
+		return false
+	_flush()
+	return true
+
+
+## 下坡，回营地
+func bee_go() -> bool:
+	if _bees() == null or not _bees().go_home():
+		return false
+	_flush()
+	return true
+#endregion
+
+
 ## 叠层看完了（战斗回放、事件、休息）：看下一个，没有就回地图
 func resume() -> void:
 	_flush()
@@ -5776,6 +5962,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.MOVING, "node": here}     # AREA-02：脚下这间屋，或者门口的板车
 	if WellModule.of(run) != null:
 		return {"screen": Screen.WELL, "node": here}     # AREA-03
+	if BeeModule.of(run) != null:
+		return {"screen": Screen.BEES, "node": here} if BeeModule.of(run).can_show() else {}     # AREA-04
 	var exit_here := here != null and NodeEvents.effective_type(here) == &"extract"
 	var exit_closed := exit_here and run.hooks.extract_closed(here)     # 反馈 11-21：关了的撤离点不再弹（地图屏说已关闭）
 	if here != null and bool(here.content.get("revisit_event", false)) and not exit_closed:
@@ -6145,7 +6333,7 @@ func offer_link() -> bool:
 ## 能接着走去哪几张：开着的主图，刚走过的那张除外。不能接着走 = 空
 func link_targets() -> Array[ChapterDef]:
 	var out: Array[ChapterDef] = []
-	if meta == null or not writable() or not _boss_extracts() or not LinkedTrip.allowed(run) or not Pace.on(run, "linked_trip"):
+	if meta == null or road != null or not writable() or not _boss_extracts() or not LinkedTrip.allowed(run) or not Pace.on(run, "linked_trip"):
 		return out
 	for c in available_chapters():
 		if c.main_role != &"" and c.profile == run.chapter.profile and c.id != run.chapter.id:
@@ -6527,6 +6715,19 @@ func _record_damage(state: RunState, node: MapNode, r: BattleResult, won: bool) 
 	return DamageStatsLog.append_battle(path, state.run_id, r, info, CombatantSpec.item_names(ev.last_battle.get("player", null), items))
 
 
+## LOSS-01：刚输的那一场 [回放文件, 哪一局, 第几步]；打赢了是空的
+var _lost_fight: Array = []
+
+
+## 这一局就是倒在哪一场上的（回放文件）；不是打输的（走不动了、时间到了）给空
+func lost_fight() -> String:
+	return String(_lost_fight[0]) if run != null and _lost_fight.size() == 3 and _lost_fight[1] == run.run_id and int(_lost_fight[2]) == _step_of(run) else ""
+
+
+static func _step_of(state: RunState) -> int:
+	return state.travel.history.size() if state.travel != null else 0
+
+
 ## 472（作者 12-12）：这一场的回放存进这一局的回放簿（[RunReplays]；跳过回放也写）。这一局的头一场顺手清掉这个存档位上别的局
 func _record_replay(state: RunState, node: MapNode, r: BattleResult, won: bool) -> String:
 	if slots == null or state == null or r == null:
@@ -6536,7 +6737,7 @@ func _record_replay(state: RunState, node: MapNode, r: BattleResult, won: bool) 
 	if RunReplays.count(dir) == 0:
 		RunReplays.keep_only(slot_dir, dir.get_file())
 	var ev := state.events
-	var info := {"step": state.travel.history.size() if state.travel != null else 0, "node": node.id if node != null else -1,
+	var info := {"step": _step_of(state), "node": node.id if node != null else -1,
 		"type": String(ev.last_battle.get("type", "")), "won": won, "character": String(state.character_id),
 		"enemy_content": (ev.last_battle.get("content", {}) as Dictionary).duplicate(true)}
 	return RunReplays.append(dir, r, info, ev.last_battle.get("player", null), ev.last_battle.get("enemy", null), items)
@@ -6696,6 +6897,7 @@ func _adopt(state: RunState) -> void:
 			replay_path = _record_replay(state, node, r, won)     # 472：本局回放簿
 			if replay_path != "":
 				state.mod09_ledger.claim(b_key + REPLAY_TAG)
+				_lost_fight = [] if won else [replay_path, state.run_id, _step_of(state)]
 		var earth := P07EarthEvents.receive(state, settings.save_slot, ev.last_battle, won) if settings != null and (settings.earth_battle_facts or not state.earth_trial.is_empty()) else []     # P07-1D：分担防护靠这份记录认出首次发现，战后不写也要记
 		var earth_found := P07EarthTrial.on_battle(state, earth)     # P07-1E：普通 / 试用后传递交 1B；首次因试用多得防护 = 新发现
 		if settings == null or not settings.earth_battle_facts:
@@ -6913,6 +7115,10 @@ func _flush() -> void:
 		save()
 		_go(Screen.WELL, {"node": run.current_node()})     # AREA-03
 		return
+	if BeeModule.of(run) != null and BeeModule.of(run).open():
+		save()
+		_go(Screen.BEES, {"node": run.current_node()})     # AREA-04
+		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	IceRoad.notice(run)     # HIDDEN-03
 	Bunkhouse.notice(run)     # HIDDEN-04
@@ -6987,6 +7193,7 @@ func _go(s: int, payload: Dictionary = {}) -> void:
 	if screen in [Screen.CART, Screen.WAGON, Screen.LINK, Screen.HANDS, Screen.TROPHY] and s != screen and run != null and run.cart != null:
 		last_cart_dropped = run.cart.unload()     # HIDDEN-04：同火堆，没推走的退回去
 		run.cart = null
+	home_done = {}     # RETURN-01：离开这一页就退不回了
 	if s == Screen.HANDS and run != null and run.cart == null:
 		run.cart = HandsTable.open(run)     # HANDS-01
 	screen = s

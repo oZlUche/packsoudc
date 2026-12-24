@@ -1,0 +1,44 @@
+{
+  "id": "event_later_goat",
+  "title": "帮我看着点",
+  "titles": {
+    "en": "Keep an Eye Out"
+  },
+  "text": "「我去找点水。你要是路过岔口，看见一只羊，别让它往右走。」",
+  "texts": {
+    "en": "\"I'm off to find some water. If you come to a fork and see a goat, don't let it go right.\""
+  },
+  "options": [
+    {
+      "label": "「行。」（岔口走最左边，羊离家近一步；最右边，远一步）",
+      "labels": {
+        "en": "\"Sure.\" (Leftmost road brings it closer; rightmost, farther)"
+      },
+      "outcomes": [
+        {
+          "type": "later_promise",
+          "what": "goat"
+        }
+      ]
+    },
+    {
+      "label": "「我不往那边走。」（+{change_money_amount}）",
+      "labels": {
+        "en": "\"I'm not going that way.\" (+{change_money_amount})"
+      },
+      "outcomes": [
+        {
+          "type": "change_money",
+          "amount": 20
+        },
+        {
+          "type": "say",
+          "text": "「那也行。」",
+          "texts": {
+            "en": "\"That's fine too.\""
+          }
+        }
+      ]
+    }
+  ]
+}

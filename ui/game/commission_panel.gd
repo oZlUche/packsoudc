@@ -23,6 +23,8 @@ signal choice_requested(id: StringName)
 signal case_requested(id: StringName)
 ## ENVOY-02：点了借展厅
 signal exhibit_requested()
+## DAILY-01：看【今天的路】【这周的路】
+signal road_requested(kind: StringName)
 ## 作者 2026-11-28：翻了子页（左列那三颗小键跟着按下）
 signal sub_changed(key: String)
 
@@ -289,6 +291,8 @@ func _build_story() -> void:
 	var fac := _facilities()
 	if fac != null:
 		_cards.add_child(fac)
+	if flow.road_open():
+		_cards.add_child(_road_board())
 	if MapRubbing.open(flow.meta):
 		_cards.add_child(_atlas_book())
 	var rc := _receipts()
@@ -353,6 +357,25 @@ func buy_bait() -> String:
 	var why := flow.buy_bait()
 	_do(why == "")
 	return why
+
+
+## DAILY-01：地图协会的木牌，两块：今天的、这周的，各写自己眼下最好的分
+func _road_board() -> PanelContainer:
+	var p := _paper()
+	p.name = "RoadBoard"
+	var row := UiTheme.hbox(18)
+	p.add_child(row)
+	row.add_child(emblem(AtlasPerks.FACTION, 28))
+	for kind in SameRoad.KINDS:
+		var best := SameRoad.best(flow.meta, kind, SameRoad.key_of(kind, SameRoad.today()))
+		var text := UiText.t("road.name_" + String(kind))
+		if not best.is_empty():
+			text += "　" + UiText.t("road.best") % int(best["total"])
+		row.add_child(UiTheme.make_label(text, 16, INK))
+		var b := ScrollKey.make(UiText.t("road.look"), func(): road_requested.emit(kind))
+		b.name = "Road_" + String(kind)
+		row.add_child(b)
+	return p
 
 
 #region RUBBING-01 旧地图册
