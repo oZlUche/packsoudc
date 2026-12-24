@@ -137,6 +137,27 @@ func set_blocked(c: Vector2i, blocked: bool) -> bool:
 	return true
 
 
+## AREA-03：这一格湿了。和 [method set_blocked] 一样不能再放东西，但已经压着的那件留在原处，拿走以后才放不回来
+func soak(c: Vector2i) -> void:
+	if in_bounds(c) and not is_blocked(c):
+		_blocked[_idx(c)] = 1
+		_notify_changed()
+
+
+## AREA-03：没搬成，放回刚才压着的地方。那几格湿了也算数（只有搬运失败的退回用它）
+func put_back(inst: ItemInstance, origin: Vector2i, rot: int) -> bool:
+	var wet: Array[int] = []
+	for c in inst.def.cells_rotated(rot):
+		if in_bounds(origin + c) and is_blocked(origin + c):
+			wet.append(_idx(origin + c))
+	for i in wet:
+		_blocked[i] = 0
+	var ok := place(inst, origin, rot)
+	for i in wet:
+		_blocked[i] = 1
+	return ok
+
+
 ## 255：缺格数（[method is_blocked] 的格）
 func blocked_count() -> int:
 	var n := 0

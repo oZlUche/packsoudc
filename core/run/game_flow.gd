@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, MOVING }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON, SPOT, MOVING, WELL }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -218,7 +218,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.MOVING]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON, Screen.SPOT, Screen.MOVING, Screen.WELL]
 
 
 #region 底屏之间
@@ -5113,6 +5113,59 @@ func moving_go() -> bool:
 #endregion
 
 
+#region 一口旧井（AREA-03，规则在 [WellModule]）
+func _well() -> WellModule:
+	return WellModule.of(run) if screen == Screen.WELL else null
+
+
+## 收起井屏回地图
+func well_close() -> bool:
+	if _well() == null or _well().stage != WellModule.Stage.DOWN:
+		return false
+	_well().close()
+	_flush()
+	return true
+
+
+## 再下一层
+func well_down() -> bool:
+	var to := _well().next_id() if _well() != null else -1
+	return to >= 0 and well_close() and step_to(to)
+
+
+func well_wait() -> bool:
+	return _well_did(_well() != null and _well().wait())
+
+
+func well_ring() -> bool:
+	return _well_did(_well() != null and _well().ring())
+
+
+## 上去。桶里没拉走的也一起带着
+func well_up() -> bool:
+	return _well_did(_well() != null and _well().go_up())
+
+
+## 钟走完了，留下挑好的那几件
+func well_confirm() -> bool:
+	return _well_did(_well() != null and _well().confirm())
+
+
+func _well_did(done: bool) -> bool:
+	if done:
+		_flush()
+	return done
+
+
+## 到了井口，回营地
+func well_go() -> bool:
+	if _well() == null or _well().stage != WellModule.Stage.DONE or not run.leave_early(SideAreaDef.HOME):
+		return false
+	_flush()
+	return true
+#endregion
+
+
 ## 叠层看完了（战斗回放、事件、休息）：看下一个，没有就回地图
 func resume() -> void:
 	_flush()
@@ -5235,6 +5288,8 @@ func _reopen_entry() -> Dictionary:
 	var here := run.current_node()
 	if MovingModule.of(run) != null and (MovingModule.of(run).ground() != null or MovingModule.of(run).at_door()):
 		return {"screen": Screen.MOVING, "node": here}     # AREA-02：脚下这间屋，或者门口的板车
+	if WellModule.of(run) != null:
+		return {"screen": Screen.WELL, "node": here}     # AREA-03
 	var exit_here := here != null and NodeEvents.effective_type(here) == &"extract"
 	var exit_closed := exit_here and run.hooks.extract_closed(here)     # 反馈 11-21：关了的撤离点不再弹（地图屏说已关闭）
 	if here != null and bool(here.content.get("revisit_event", false)) and not exit_closed:
@@ -6157,6 +6212,10 @@ func _flush() -> void:
 	if MovingModule.of(run) != null and MovingModule.of(run).open():
 		save()
 		_go(Screen.MOVING, {"node": run.current_node()})     # AREA-02
+		return
+	if WellModule.of(run) != null and WellModule.of(run).open():
+		save()
+		_go(Screen.WELL, {"node": run.current_node()})     # AREA-03
 		return
 	StillLoft.notice(run)     # HIDDEN-02：搜完那个点，认出夹层的入口
 	IceRoad.notice(run)     # HIDDEN-03

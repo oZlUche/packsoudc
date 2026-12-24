@@ -61,6 +61,8 @@ static func text_for(run: RunState, chapter: ChapterDef, node: MapNode) -> Strin
 		return "[b]%s[/b]%s" % [UiText.t("lantern.title") % LanternRow.kind_name(node), "\n" + UiText.t("lantern.dark") if LanternRow.is_dark(node) else ""]
 	if MovingModule.is_room(node):     # AREA-02
 		return UiText.t("node.hint.search_room")
+	if WellModule.level_of(node) > 0:     # AREA-03
+		return UiText.t("well.level_tip") % WellModule.level_of(node)
 	if node != null and Weather.hidden(run, node.id):     # WEATHER-01：雾里只说看不清
 		return TextTemplate.render(UiText.t("weather.hidden"), {})
 	if hides_enemy(run, node):     # 360 A11：远处只说是什么点，不说是谁

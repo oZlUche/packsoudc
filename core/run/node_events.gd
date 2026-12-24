@@ -201,6 +201,8 @@ func handle(node: MapNode) -> void:
 		return
 	if hooks.moving_arrive(node):     # AREA-02
 		return
+	if hooks.well_arrive(node):     # AREA-03
+		return
 	var type := reveal(node) if node.type == &"random" else effective_type(node)     # 改过类型的（神坛改造、【扎营】）按改过的算
 	if PuzzleSpot.waiting(node):
 		offer_spot(node)

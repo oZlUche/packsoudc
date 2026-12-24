@@ -1443,7 +1443,7 @@ func _restore() -> void:
 			push_error("DragLayer: 包 uid %d 连内容物放不回源容器，已丢失" % _inst.uid)
 		return
 	_inst.container_id = (_source as GridInventory).id     # 099：原样放回不算重新置入（取消拖拽不切信仰、不记信力）
-	if (_source as GridInventory).place(_inst, _src_origin, _src_rot):
+	if (_source as GridInventory).place(_inst, _src_origin, _src_rot) or (_source as GridInventory).put_back(_inst, _src_origin, _src_rot):     # AREA-03：压着湿格子的也回得去
 		return
 	# 原位没了（顶替之后取消，多半如此）。依次退而求其次，
 	# 每一级都比上一级更不合玩家心意，但都好过物品凭空消失。
@@ -1462,7 +1462,7 @@ func _restore_group() -> void:
 	for e in _group:
 		var it: ItemInstance = e["inst"]
 		it.container_id = grid.id
-		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])):
+		if grid.place(it, e["origin"] as Vector2i, int(e["rot"])) or grid.put_back(it, e["origin"] as Vector2i, int(e["rot"])):
 			continue
 		push_warning("DragLayer: uid %d 无法放回原位，改为自动装填" % it.uid)
 		if not grid.admit(it) and not (stash != null and stash.admit(it)):

@@ -141,6 +141,8 @@ const SHARED := &"shared"
 @export var lantern_rule: LanternRule = null
 ## 帮人搬家的数。空 = 没有板车（AREA-02）
 @export var moving_rule: MovingRule = null
+## 一口旧井的数。空 = 没有井（AREA-03）
+@export var well_rule: WellRule = null
 
 @export_group("全局倒计时与保险箱（092，作者定）")
 ## 全局倒计时：这一局一共能花多少行动点（每走一步 -1，边的 action_cost 大于 1 就多扣）；归零 = 行动失败（战败结算，只有保险箱里的带得出）。0 = 这一章没有倒计时。

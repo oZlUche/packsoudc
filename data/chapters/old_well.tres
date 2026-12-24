@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="1_4ep17"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="2_vttna"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="3_wrhdt"]
+[ext_resource type="Script" path="res://core/run/side_area_def.gd" id="4_yyspc"]
+[ext_resource type="Script" path="res://core/run/well_rule.gd" id="5_ed0nn"]
+
+[sub_resource type="Resource" id="Resource_pl3im"]
+script = ExtResource("1_4ep17")
+mode = 1
+preset_path = "res://data/maps/old_well.json"
+
+[sub_resource type="Resource" id="Resource_64s2c"]
+script = ExtResource("4_yyspc")
+requires_core = &"tangled_wood"
+
+[sub_resource type="Resource" id="Resource_rlhow"]
+script = ExtResource("5_ed0nn")
+
+[resource]
+script = ExtResource("3_wrhdt")
+id = &"old_well"
+display_name = "一口旧井"
+display_names = {
+"en": "The Old Well"
+}
+map_source = SubResource("Resource_pl3im")
+enemy_pool = &"standard_ruins"
+drop_rule = &"standard"
+carry_rule = &"standard"
+node_rules = &"standard"
+economy_rules = &"standard"
+order = 52
+requires_unlock = &"prologue2_done"
+auto_spawn = true
+intro_event = &"well_mouth"
+opening_qual_pick = false
+side_area = SubResource("Resource_64s2c")
+well_rule = SubResource("Resource_rlhow")
+step_limit = 14
+closing_extract = false

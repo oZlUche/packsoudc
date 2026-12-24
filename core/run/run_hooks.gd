@@ -34,6 +34,7 @@ const NAMES := {
 	&"lantern_arrive": "LanternModule：踩上、回到一个没有人的摊子（或那儿的遇敌打完了）；返回这个点归不归它（AREA-01）",
 	&"moving_arrive": "MovingModule：走进老房子的一间屋；返回这个点归不归它（AREA-02）",
 	&"moving_leave": "MovingModule：要离开老房子了，还有账没结就先结账、返回 true（AREA-02）",
+	&"well_arrive": "WellModule：到了井口或井下一层；返回这个点归不归它（AREA-03）",
 	&"extract_closed": "CountdownModule：这个撤离点被倒计时关掉了没（092）",
 	&"rest_extra": "MendedPlaces：这个休息点多回几点体力（TRACE-01）",
 	&"time_enough": "CountdownModule：再花几点倒计时还有剩的吗（MAP06-F）",
@@ -371,6 +372,11 @@ func moving_arrive(node: MapNode) -> bool:
 ## AREA-02：离开老房子之前先结账。返回 true = 账还没结完，这一下先不走
 func moving_leave() -> bool:
 	return bool(_at(&"moving_leave").call()) if has(&"moving_leave") else false
+
+
+## AREA-03：井口、井下的一层由它开，返回 true
+func well_arrive(node: MapNode) -> bool:
+	return bool(_at(&"well_arrive").call(node)) if has(&"well_arrive") else false
 
 
 func extract_closed(node: MapNode) -> bool:
