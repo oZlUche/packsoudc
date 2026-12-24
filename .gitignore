@@ -27,3 +27,6 @@ desktop.ini
 
 # 构建标识（tools/stamp_build.sh 生成，BuildInfo 读）
 /build_id.txt
+
+# Godot 给文档里的截图生成的导入文件
+docs/**/*.import

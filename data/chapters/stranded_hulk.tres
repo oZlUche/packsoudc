@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/run/hull_rule.gd" id="1_cfqhy"]
+[ext_resource type="Script" path="res://core/map/generators/lattice_type_rules.gd" id="2_5i8re"]
+[ext_resource type="Script" path="res://core/map/generators/deck_scale.gd" id="3_bdvkd"]
+[ext_resource type="Script" path="res://core/map/generators/deck_map_config.gd" id="4_0uu0c"]
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="5_lfmyh"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="6_bwxay"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="7_ldogw"]
+
+[sub_resource type="Resource" id="Resource_e3yhr"]
+script = ExtResource("1_cfqhy")
+
+[sub_resource type="Resource" id="Resource_3p4b3"]
+script = ExtResource("2_5i8re")
+type_weights = {
+"battle": 3,
+"chest": 1,
+"elite": 1,
+"event": 2,
+"random": 2,
+"search": 3
+}
+quota = {
+"elite": [0, 2],
+"rest": [0, 1],
+"shop": [0, 1]
+}
+coverage = {
+"rest": 7,
+"shop": 9
+}
+extract_min_distance = 2
+
+[sub_resource type="Resource" id="Resource_t7mly"]
+script = ExtResource("3_bdvkd")
+id = &"small"
+display_name = "小型"
+display_names = {
+"en": "Small"
+}
+decks = 3
+points = Vector2i(14, 16)
+step_limit = 22
+
+[sub_resource type="Resource" id="Resource_gqeyc"]
+script = ExtResource("3_bdvkd")
+id = &"medium"
+display_name = "中型"
+display_names = {
+"en": "Medium"
+}
+decks = 4
+points = Vector2i(20, 23)
+step_limit = 34
+
+[sub_resource type="Resource" id="Resource_0oyuh"]
+script = ExtResource("3_bdvkd")
+id = &"large"
+display_name = "大型"
+display_names = {
+"en": "Large"
+}
+decks = 5
+points = Vector2i(28, 32)
+coverage = {
+"rest": 5,
+"shop": 8
+}
+step_limit = 48
+
+[sub_resource type="Resource" id="Resource_igsa4"]
+script = ExtResource("4_0uu0c")
+rules = SubResource("Resource_3p4b3")
+scales = Array[ExtResource("3_bdvkd")]([SubResource("Resource_t7mly"), SubResource("Resource_gqeyc"), SubResource("Resource_0oyuh")])
+
+[sub_resource type="Resource" id="Resource_eg20o"]
+script = ExtResource("5_lfmyh")
+generator_id = &"deck"
+generator_config = SubResource("Resource_igsa4")
+
+[resource]
+script = ExtResource("7_ldogw")
+id = &"stranded_hulk"
+display_name = "搁浅船骸"
+display_names = {
+"en": "Stranded Hulk"
+}
+map_source = SubResource("Resource_eg20o")
+enemy_pool = &"stranded_hulk"
+drop_rule = &"standard"
+carry_rule = &"standard"
+encumbrance_rules = &"standard"
+node_rules = &"standard"
+economy_rules = &"standard"
+order = 9
+requires_unlock = &"prologue2_done"
+main_role = &"stage"
+boss_ticket = &"ticket_elite"
+rules = Array[String](["几层甲板从上往下叠，每层分左舷、船中、右舷，层与层之间有两到三处舷梯。入口在最上层，首领在最底层。", "第二层左舷有免费的绳梯，过半关闭，船往右歪时够不着；同一层右舷有付费的吊臂，一直能用。", "船每 4 时换一次：左倾、放平、右倾、放平。歪着时，往高的一边走多花 1 时；低舷多搜 1 次，高舷少搜 1 次。", "歪着时开战，背包里的东西往低的一边滑，最多 2 格，碰到别的东西就停。打完回到原位。"])
+departure_event = &"briefing_legion"
+hull_rule = SubResource("Resource_e3yhr")
+step_limit = 34

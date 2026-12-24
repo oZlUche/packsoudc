@@ -1,0 +1,89 @@
+{
+  "id": "ballast_hand",
+  "lines": [
+    {
+      "key": "open",
+      "text": "船歪了，得添点分量。",
+      "texts": {
+        "en": "She's listing. Needs more weight."
+      }
+    },
+    {
+      "key": "status",
+      "text": "往舱里倒这些？白搭。",
+      "texts": {
+        "en": "Pouring that in my hold? Won't help."
+      }
+    },
+    {
+      "key": "status:scorch",
+      "text": "别在舱里点火！",
+      "texts": {
+        "en": "No fires in the hold!"
+      }
+    },
+    {
+      "key": "status:poison",
+      "text": "舱底水都比这难喝。",
+      "texts": {
+        "en": "Bilge water tastes worse."
+      }
+    },
+    {
+      "key": "status:bleed",
+      "text": "漏了一点，堵上就行。",
+      "texts": {
+        "en": "Just a small leak."
+      }
+    },
+    {
+      "key": "reaction",
+      "text": "船晃了？",
+      "texts": {
+        "en": "Did she roll?"
+      }
+    },
+    {
+      "key": "armor_break",
+      "text": "压舱石掉了！",
+      "texts": {
+        "en": "There goes the ballast!"
+      }
+    },
+    {
+      "key": "hp_half",
+      "text": "还稳得住。",
+      "texts": {
+        "en": "Still steady."
+      }
+    },
+    {
+      "key": "hp_low",
+      "text": "要沉了……",
+      "texts": {
+        "en": "Going under..."
+      }
+    },
+    {
+      "key": "foe_low",
+      "text": "你比我先沉。",
+      "texts": {
+        "en": "You'll sink before I do."
+      }
+    },
+    {
+      "key": "win",
+      "text": "这下平了。",
+      "texts": {
+        "en": "There. Level again."
+      }
+    },
+    {
+      "key": "lose",
+      "text": "轻了……太轻了……",
+      "texts": {
+        "en": "Too light... far too light..."
+      }
+    }
+  ]
+}

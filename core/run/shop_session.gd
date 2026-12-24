@@ -55,6 +55,9 @@ var depth: float = 0.0
 var price_mult: float = 1.0
 ## 07A06：拾荒者「按捆卖」等级（0 = 没有；1/2/3 = 同一摞至少两件整批卖价 +10%/+20%/+30%）
 var bundle_rank: int = 0
+## WEATHER-01 赶集：货架多摆几件；收你的东西贵几成（1 = 平常价）
+var more_stock: int = 0
+var sell_mult: float = 1.0
 ## 209：章节的包池（开张时可能摆一个包）；null = 不卖包
 var bag_pool: BagPool = null
 ## 160 补一：往腰带里放（`func(id, count) -> int`，[NodeEvents] 接 `belt_grant` hook）；没接 = 随身格上不了桌
@@ -92,6 +95,13 @@ var resale: Dictionary = {}
 ## 319：这家店能刷新几次（科技给的，[RunContext.shop_refreshes]；开店的人填）、已经刷了几次（进存档，离店读档都不重置）
 var refreshes: int = 0
 var refreshed: int = 0
+## TECH-TREE-01【大单】：这家店头一件货按几折买（1 = 没有这一条；[RunContext.shop_first_mult]，开店的人填）、用掉没有（进存档）。
+## 桌上拿了几件时，最贵的那一件算头一件（[member first_uid]），别的原价；买回自己卖掉的、金银和贵重品不算
+var first_mult: float = 1.0
+var first_used: bool = false
+var first_uid: int = -1
+## TECH-TREE-01：换货时留下不换的那一件（uid；-1 = 没锁）
+var held_uid: int = -1
 ## COLLECTOR-03：收藏家的随行商人（[code]core/run/roles/private_shop.gd[/code]）。刷新不限次数；店里多一个「服务」键
 var private := false
 ## 服务页的行：Callable() -> Array[{id, name, price, why}]；没给 = 没有服务页
@@ -102,6 +112,8 @@ var buy_service: Callable = Callable()
 var service_options: Callable = Callable()
 ## COLLECTOR-06：普通货自己抽 `func(候选 id, rng, 几件) -> Array[ItemDef]`（随行商人按铺子等级）；没接 = 稀有度 × 深度权重
 var picker: Callable = Callable()
+## EXTRACT-01：这家店开张时会不会有信号烟
+var smoke_slot := false
 ## TRADE-01：行商的行情（[MerchantMarket]）；null = 没有，一律照平常价收
 var market: MerchantMarket = null
 
@@ -111,9 +123,11 @@ const SOLD_IN_KEY := "sold_in"
 
 func _init(
 	p_node: MapNode, p_rules: EconomyRules, p_items: ItemDatabase, p_wallet: Wallet, p_depth: float = 0.0, p_price_mult: float = 1.0,
-	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable()
+	p_bag_pool: BagPool = null, p_stall: bool = false, p_picker: Callable = Callable(), p_more: int = 0, p_smoke: bool = false
 ) -> void:
+	more_stock = p_more
 	picker = p_picker
+	smoke_slot = p_smoke
 	bag_pool = p_bag_pool
 	node = p_node
 	rules = p_rules
@@ -127,6 +141,7 @@ func _init(
 		board = GridInventory.from_dict(saved["board"], items, BOARD_SIZE)
 		purse = int(saved.get("purse", 0))
 		refreshed = int(saved.get("refreshed", 0))
+		first_used = bool(saved.get("first_used", false))
 		for i in saved.get("belt_sold", []):
 			belt_sold.append(int(i))
 		_roll_belt()
@@ -163,6 +178,11 @@ static func price_of_value(def: ItemDef, v: int, p_rules: EconomyRules, p_mult: 
 ## 246 补充二：给了 [param inst] 且它碎了，单件定价按 [member WearProfile.broken_value_ratio] 打折。
 ## 319：buff 的倍数（讨价）只管买价，卖价按不打折的定价算
 func sell_price_of(def: ItemDef, inst: ItemInstance = null) -> int:
+	var plain := _plain_sell_price(def, inst)
+	return plain if sell_mult == 1.0 else floori(plain * sell_mult + 0.000001)
+
+
+func _plain_sell_price(def: ItemDef, inst: ItemInstance) -> int:
 	if def != null and SCRAP_TO_INTACT.has(String(def.id)):
 		return _sell_price_of_scrap(def, inst)
 	var base := sell_price_for(def, inst, rules)
@@ -198,6 +218,44 @@ func goods_price(inst: ItemInstance) -> int:
 	if ItemValue.damaged(inst):
 		p = maxi(1, roundi(float(p) * inst.def.wear.broken_value_ratio))
 	return p * inst.stack_count()
+
+
+## 【大单】：这一件当头一件买要多少（只有一只打折，一摞的其余原价）；没有这一条、用掉了、不算头一件的给 [method tag_price]
+func first_price(inst: ItemInstance) -> int:
+	var full := tag_price(inst)
+	if inst == null or first_mult >= 1.0 or first_used or resale.has(inst.uid) or inst.def.is_bullion() or inst.def.is_valuable():
+		return full
+	var one := price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult)
+	var cut := price_of_value(inst.def, ItemValue.unit_of(inst), rules, price_mult * first_mult)
+	if ItemValue.damaged(inst):
+		one = maxi(1, roundi(float(one) * inst.def.wear.broken_value_ratio))
+		cut = maxi(1, roundi(float(cut) * inst.def.wear.broken_value_ratio))
+	return full - maxi(0, one - cut)
+
+
+## 现在把这一件拿上秤，它自己要多少（桌上已经有更贵的头一件，它就是原价）
+func price_if_taken(inst: ItemInstance) -> int:
+	if inst == null:
+		return 0
+	if taken.has(inst.uid):
+		return int(taken[inst.uid])
+	var full := tag_price(inst)
+	var lead := _find_home(first_uid) if first_uid >= 0 else null
+	return full if lead != null and tag_price(lead) >= full else first_price(inst)
+
+
+## 桌上哪一件是头一件：能省的里面挂价最高的（同价取编号小的）；没有 -1
+func _pick_first() -> int:
+	var best := -1
+	var top := 0
+	for uid: int in taken:
+		var inst := _find_home(uid)
+		if inst == null or first_price(inst) >= int(taken[uid]):
+			continue
+		if best < 0 or int(taken[uid]) > top or (int(taken[uid]) == top and uid < best):
+			best = uid
+			top = int(taken[uid])
+	return best
 
 
 ## 160 补一：随身技能的售价 = 它的标价 × 规则与 buff 的倍数
@@ -267,6 +325,9 @@ func sync() -> void:
 		given[it.uid] = sell_price_of(it.def, it)
 	if market != null:
 		given = market.quote(_offered())
+	first_uid = _pick_first()
+	if first_uid >= 0:
+		taken[first_uid] = first_price(_find_home(first_uid))
 	settle()
 	table_changed.emit()
 
@@ -418,6 +479,8 @@ func deal() -> bool:
 		market.settle(taken.keys().map(func(uid: int) -> ItemInstance: return _find_home(uid)), _offered())
 	var got: Array = []
 	var gave: Array = []
+	first_used = first_used or first_uid >= 0
+	first_uid = -1
 	for uid in taken:
 		var inst := _find_home(uid)
 		if inst != null:
@@ -514,10 +577,35 @@ func set_aside(uid: int, paid: int) -> ItemInstance:
 	return inst
 
 
+## JOINT-05 晶货鉴样：[param uid] 从货架上换走（0 = 货架上没有），[param mine] 摆到它的位置，差价 [param paid] 进钱袋。桌上得是空的。返回换走的那件
+func barter(uid: int, mine: ItemInstance, paid: int) -> ItemInstance:
+	var got := board.get_item(uid)
+	if got != null:
+		board.remove(uid)
+		got.state.erase(SOLD_IN_KEY)
+	mine.state[SOLD_IN_KEY] = true
+	if got == null or not board.place(mine, got.origin, got.rotation):
+		board.try_add(mine, true)     # 摆不下就收进里屋
+	purse += paid
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return got
+
+
 ## 补的余款进这家的钱袋
 func receive(paid: int) -> void:
 	purse += paid
 	_persist()
+	table_changed.emit()
+
+
+## PAWN-01 押台：付出（负）或收进一笔现钱。秤上摆着东西也行：存档里那份只改钱袋，棋盘还是开张 / 上次成交时的
+func move_cash(delta: int) -> void:
+	purse += delta
+	if node != null and node.content.get("shop", null) is Dictionary:
+		node.content["shop"]["purse"] = purse
+	settle()
 	table_changed.emit()
 
 
@@ -549,6 +637,25 @@ func refresh_reason() -> String:
 	return ""
 
 
+## 换货时这一件能不能留下：商人的普通货，而且不止它一件（只剩一件就只能全换）
+func can_hold(uid: int) -> bool:
+	var inst := board.get_item(uid)
+	return active and refreshes > 0 and refreshed < refreshes and inst != null and _owned.has(uid) and _is_goods(inst) \
+		and board.items().filter(func(i: ItemInstance) -> bool: return _owned.has(i.uid) and _is_goods(i)).size() > 1
+
+
+## 锁上 / 解开一件（最多锁一件，锁新的旧的就松开）；返回现在锁没锁
+func toggle_hold(uid: int) -> bool:
+	held_uid = uid if held_uid != uid and can_hold(uid) else -1
+	table_changed.emit()
+	return held_uid == uid
+
+
+## 换货时会换掉的那种（你卖进来的、包和金银本来就留原位）
+static func _is_goods(inst: ItemInstance) -> bool:
+	return not inst.state.has(SOLD_IN_KEY) and not inst.def.is_bag and not inst.def.is_bullion()
+
+
 ## 换一次货：你卖进来的东西、包和金银原位不动，其余的普通货换成新抽的一批（种子跟着第几次刷新走，同一局同一家店刷出来一样）；
 ## 商人的钱袋、随身格不动。新货一件都摆不上就什么都不改、不收钱（返回 false）。扣钱、换棋盘、记次数一起提交
 func refresh() -> bool:
@@ -557,6 +664,7 @@ func refresh() -> bool:
 	if not _swap_goods("%d:shop:refresh%d" % [node.content_seed if node != null else 0, refreshed + 1], refresh_price()):
 		return false
 	refreshed += 1
+	held_uid = -1
 	restocked.emit(refresh_price())
 	_commit_owned()
 	_persist()
@@ -567,16 +675,17 @@ func refresh() -> bool:
 ## 换掉普通货（你卖进来的、包和金银原位不动），新货按 [param seed_key] 抽；[param price] > 0 时收这么多。
 ## 新货一件都摆不上或钱不够就什么都不改，返回 false
 func _swap_goods(seed_key: String, price: int) -> bool:
+	var held := board.get_item(held_uid) if price > 0 and can_hold(held_uid) else null
 	var old: Array = []     # 换下来的货 [道具, 原位, 朝向]：失败时原样放回
 	for v in board.items():
 		var inst := v as ItemInstance
-		if not inst.state.has(SOLD_IN_KEY) and not inst.def.is_bag and not inst.def.is_bullion():     # 包和金银那一格留原位
+		if _is_goods(inst) and inst != held:     # 包和金银那一格留原位；TECH-TREE-01：锁着的那件也留
 			old.append([inst, inst.origin, inst.rotation])
 	board.begin_batch()
 	for o in old:
 		board.remove((o[0] as ItemInstance).uid)
 	var before := board.items().map(func(i: ItemInstance) -> int: return i.uid)
-	var placed := _fill(board, seed_key, false)
+	var placed := _fill(board, seed_key, false, held.def if held != null else null)
 	if placed == 0 or (price > 0 and not wallet.spend(price, &"shop_refresh")):
 		for v in board.items():     # 一样都不改：新摆的拿掉，原来的放回原位
 			if not before.has((v as ItemInstance).uid):
@@ -613,7 +722,8 @@ func _stock() -> void:
 
 ## 往 [param into] 上摆一批货（开张与 319 刷新共用）：[param seed_key] 定随机数；[param first] = 开张（写死的货架只在开张时摆）。
 ## 返回摆上了几件
-func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
+## [param held] = 留着没换的那一件：少进一件、也不再进同一种
+func _fill(into: GridInventory, seed_key: String, first: bool, held: ItemDef = null) -> int:
 	if rules == null or items == null:
 		return 0
 	var seed_ := node.content_seed if node != null else 0
@@ -625,13 +735,17 @@ func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
 		picks = fixed_stock(node.content, items)     # 313：节点写死的货架，不抽、不加包和金银
 	else:
 		var cands := candidates(rules, items)
+		var want := rules.shop_stock + more_stock
+		if held != null:
+			cands.erase(held.id)
+			want -= 1
 		if picker.is_valid():
-			picks = picker.call(cands, rng, rules.shop_stock)
+			picks = picker.call(cands, rng, want)
 			cands.clear()
 		var weights: Array[float] = []
 		for id in cands:
 			weights.append(rules.shop_rarity_weight(items.get_def(id).rarity, depth))
-		for _n in rules.shop_stock:
+		for _n in want:
 			if cands.is_empty():
 				break
 			var k := _weighted(rng, weights)
@@ -646,6 +760,9 @@ func _fill(into: GridInventory, seed_key: String, first: bool) -> int:
 			gold = _roll_bullion(seed_)
 			if gold != null:
 				picks.append(gold)
+			var smoke := _roll_smoke(seed_)
+			if smoke != null:
+				picks.append(smoke)
 	var order := range(picks.size())
 	order.sort_custom(func(a: int, b: int) -> bool:
 		var ca := picks[a].shape.cells_rotated(0).size() if picks[a].shape != null else 1
@@ -732,6 +849,18 @@ func _roll_bag(seed_: int) -> ItemDef:
 	if cands.is_empty():
 		return null
 	return items.get_def(cands[_weighted(rng, weights)].bag)
+
+
+## EXTRACT-01：开张时按 [constant SMOKE_CHANCE] 加一支信号烟。随机数另起一条，没掷中的店货架不变
+const SMOKE_CHANCE := 0.15
+
+
+func _roll_smoke(seed_: int) -> ItemDef:
+	if not smoke_slot:
+		return null
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:shop_smoke" % seed_)
+	return items.get_def(SignalSmoke.ITEM) if rng.randf() < SMOKE_CHANCE else null
 
 
 ## 244：按 [member EconomyRules.bullion_slot_chance] 加一件金银：补充一，按深度混合的权重表抽（外环银、内环金）
@@ -1087,5 +1216,7 @@ func _persist() -> void:
 		node.content["shop"] = {"v": SAVE_VERSION, "board": board.to_dict(), "purse": purse, "belt_sold": belt_sold.duplicate()}
 		if refreshed > 0:
 			node.content["shop"]["refreshed"] = refreshed     # 319：没刷过不写键（老档逐字节不变）
+		if first_used:
+			node.content["shop"]["first_used"] = true     # TECH-TREE-01：同上
 		if stall_active:
 			node.content["stall"] = _stall_save()

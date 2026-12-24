@@ -2,7 +2,8 @@
 ## 仓库里自己的东西摆成 A、B 两套，对同一个打赢过的敌人各打一场。
 ##
 ## 每一场都在**一份局外的副本**里走正式的开局和开战（[method GameFlow.begin] → [method GameFlow.step_to] → [method GameFlow.start_battle]），
-## 打完整份丢掉：弹药、药品、仓库、胜场、图鉴、委托、成就都记在副本上，真的那份一个字不动。
+## 打完整份丢掉：弹药、药品、仓库、胜场、图鉴、委托、成就都记在副本上，真的那份一个字不动
+## （手头有「照着样子来」那张纸条时，赢了会记下用的是哪几件，[method JointNotes.record_sample]）。
 extends RefCounted
 
 const Self := preload("res://core/run/array_bench.gd")
@@ -19,6 +20,8 @@ const TMP := "user://array_bench"
 const SPAWN := 1
 const TARGET := 2
 const EXIT := 3
+## 刻印试样借来的那件在两套里的编号
+const SAMPLE_UID := 1 << 29
 
 var flow: GameFlow = null
 var character: CharacterDef = null
@@ -28,6 +31,9 @@ var boards: Array[GridInventory] = [null, null]
 var stocks: Array[Warehouse] = [null, null]
 ## 两套上一场的结果（[method fight] 的返回；空 = 还没打）
 var results: Array[Dictionary] = [{}, {}]
+## JOINT-05 刻印试样（[ImprintSample]）：借的哪一件蓝装（空 = 没借），两套各带哪位神的赐福（空 = 这一套不带）
+var sample: StringName = &""
+var gods: Array[StringName] = [&"", &""]
 
 
 #region 开没开、能打谁
@@ -114,11 +120,14 @@ func reset(side: int) -> void:
 	boards[side] = board
 	stocks[side] = stock
 	results[side] = {}
+	_hand(side)
 
 
 ## 把另一套照抄过来
 func copy_from(other: int) -> void:
 	var side := 1 - other
+	if gods[other] != &"":
+		gods[side] = gods[other]
 	reset(side)
 	_clear(side)
 	_lay(side, rows(other))
@@ -195,7 +204,8 @@ func rows(side: int) -> Array:
 ## 把这一套存下来给出征页用。存不上退回去，返回 false
 func save_preset(side: int) -> bool:
 	var before := flow.meta.bench_carry
-	flow.meta.bench_carry = {"character": String(character.id), "rows": rows(side)}
+	var own := rows(side).filter(func(r: Dictionary) -> bool: return r["uid"] != SAMPLE_UID)     # 借来的带不走
+	flow.meta.bench_carry = {"character": String(character.id), "rows": own}
 	if flow.save_meta():
 		return true
 	flow.meta.bench_carry = before
@@ -208,19 +218,78 @@ func ready(side: int) -> bool:
 #endregion
 
 
+#region JOINT-05 刻印试样
+## 给这一套借 [param id]，带着 [param god] 的赐福（空 = 这一套不带）。两套借的是同一件；一档两套只能是同一位神
+func lend(side: int, id: StringName, god: StringName) -> bool:
+	if god != &"" and (ImprintSample.tier(flow.meta) == 0 or not ImprintSample.pool(flow.meta, flow.items, flow.faith_defs).has(id) \
+			or not ImprintSample.gods(flow.meta, flow.faith_defs).has(god) or Blessings.variant_of(flow.items, id, god) == null):
+		return false
+	var other := 1 - side
+	if god != &"" and (id != sample or (ImprintSample.tier(flow.meta) < 2 and gods[other] != god)):
+		gods[other] = &""
+	if god != &"":
+		sample = id
+	gods[side] = god
+	if gods.all(func(g: StringName) -> bool: return g == &""):
+		sample = &""
+	for i in SIDES:
+		_hand(i)
+	return true
+
+
+## 都还回去
+func take_back() -> void:
+	sample = &""
+	gods = [&"", &""]
+	for i in SIDES:
+		_hand(i)
+
+
+## 按 [member gods] 把这一套的试样换对：在棋盘上就原位换，没有就放在旁边
+func _hand(side: int) -> void:
+	var def := Blessings.variant_of(flow.items, sample, gods[side]) if gods[side] != &"" else null
+	var home: ItemContainer = stocks[side]
+	if boards[side].has_item(SAMPLE_UID):
+		home = boards[side]
+	var old := home.get_item(SAMPLE_UID)
+	if old != null and def == old.def:
+		return
+	if old != null:
+		home.remove(SAMPLE_UID)
+	if def == null:
+		return
+	var mark := ItemInstance._next_uid
+	var lent := ItemInstance.create(def)
+	ItemInstance._next_uid = mark
+	lent.uid = SAMPLE_UID
+	if home != boards[side] or old.def.blessed_of != sample or not boards[side].place(lent, old.origin, old.rotation):
+		stocks[side].rescue(lent)
+
+
+## 这一套打的时候奉谁：试样摆上了才算
+func god_of(side: int) -> StringName:
+	return gods[side] if boards[side].has_item(SAMPLE_UID) else &""
+#endregion
+
+
 #region 打
 func fight(side: int) -> Dictionary:
 	var sources := {}
 	for inst: ItemInstance in boards[side].items():
-		sources[inst.uid] = "warehouse" if MetaState.keeps(inst.def) else "character"
-	results[side] = run_fight(flow, character, RunState.layout_of(boards[side], {}, sources), foe, SEED)
+		sources[inst.uid] = "warehouse" if MetaState.keeps(inst.def) and inst.uid != SAMPLE_UID else "character"
+	results[side] = run_fight(flow, character, RunState.layout_of(boards[side], {}, sources), foe, SEED, god_of(side))
+	if god_of(side) != &"" and not results[side].is_empty() and not ImprintSample.used(flow.meta):
+		ImprintSample.spend(flow.meta)     # 这一趟的联合服务用在这儿了
+		flow.save_meta()
 	if not results[side].is_empty():
 		results[side].merge({"foe": foe, "rows": rows(side)})
+		if bool(results[side]["won"]) and JointNotes.record_sample(flow.meta, boards[side]):     # NOTE-03「照着样子来」
+			flow.save_meta()
 	return results[side]
 
 
-## 在副本里打一场。返回 {won, draw, seconds, breaks, top: [{name, amount}], result, player, enemy, content}，开不了返回空
-static func run_fight(real: GameFlow, ch: CharacterDef, layout: Array, foe_id: StringName, p_seed: int) -> Dictionary:
+## 在副本里打一场（[param god] = 奉着这位神打，空 = 照万神院选的）。返回 {won, draw, seconds, breaks, top: [{name, amount}], result, player, enemy, content}，开不了返回空
+static func run_fight(real: GameFlow, ch: CharacterDef, layout: Array, foe_id: StringName, p_seed: int, god: StringName = &"") -> Dictionary:
 	var def := real.enemies.enemy(foe_id)
 	if def == null or ch == null:
 		return {}
@@ -233,6 +302,11 @@ static func run_fight(real: GameFlow, ch: CharacterDef, layout: Array, foe_id: S
 	BattleArchive.enabled = false
 	BattleDiagnostics.enabled = false
 	var f := _copy_of(real)
+	if god != &"":
+		f.meta.visiting = &""
+		if not f.meta.temples.has(god):
+			f.meta.temples.append(god)
+		f.meta.pantheon_choice = god
 	var out := _fight_in(f, ch, layout, def, p_seed)
 	if f.run != null:
 		f.run.dispose()

@@ -61,6 +61,8 @@ func open(payload: Dictionary) -> void:
 	_r = payload.get("result", flow.result)
 	_step = 1
 	_build()
+	if _r != null and _r.pawn_lost > 0:
+		say(UiText.tn("pawn.lost", _r.pawn_lost) % _r.pawn_lost)     # PAWN-01
 	show_map_notice()
 
 
@@ -577,6 +579,8 @@ static func _commission_row(row: Dictionary) -> HBoxContainer:
 	h.add_child(nm)
 	if String(row["state"]) == "ready":
 		h.add_child(_stamp(UiText.t("result.com_ready")))
+	elif String(row["state"]) == "void":
+		h.add_child(_stamp(UiText.t("result.com_void")))     # NOTE-02
 	else:
 		h.add_child(_ink(UiText.t("commission.progress") % [int(row["done"]), int(row["need"])], 15, LedgerView.INK_DIM))
 	return h
@@ -624,6 +628,8 @@ static func commission_rows(got: Dictionary, meta: MetaState) -> Array[Dictionar
 		else:
 			continue     # 已结案（营地交货当场结案，出征里碰不到）
 		out.append(row)
+	for v: Dictionary in got.get("void", []):     # NOTE-02：借的货捆没带回来
+		out.append(v.merged({"state": "void", "done": 0, "need": 1}))
 	return out
 
 

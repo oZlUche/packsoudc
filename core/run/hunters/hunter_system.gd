@@ -16,6 +16,8 @@ signal player_expelled(to_id: int)
 signal changed()
 ## BAG-PACK-01：贪婪之囊到了上限，[param h] 下一步会多走一步
 signal hurried(h: Hunter)
+## CHEST-01：听见铃响，往那个点去了
+signal heard(h: Hunter)
 
 const STREAM := &"hunters"
 const ENCOUNTER_PREFIX := "hunter_encounter:"
@@ -51,6 +53,7 @@ func setup(p_run: RunState, p_config: HunterMechanic, p_defs: Dictionary) -> voi
 	one_way = has_one_way_roads(run.map)
 	run.hooks.register(&"fight_hunter", fight)
 	run.hooks.register(&"flee_hunter", flee)
+	run.hooks.register(&"hunter_hear", hear)
 	if run.events != null:
 		for id in defs:
 			for o in (defs[id] as HunterDef).options():
@@ -232,6 +235,9 @@ func on_player_step() -> void:
 		if h.stalled > 0:
 			h.stalled -= 1     # ESCAPE-BAG-01：扔包引开了，这一次不走
 			continue
+		if SignalSmoke.burning(run):
+			_close_in(h)
+			continue
 		_move(h)
 		if not fresh:
 			_chase(h)
@@ -317,10 +323,66 @@ func _move(h: Hunter) -> void:
 		h.moved += 1
 
 
+## CHEST-01：[param node_id] 那个点响了一声 —— 最近的、走得动的猎手过去看，领地不再拦它。没有这样的猎手返回 false
+func hear(node_id: int) -> bool:
+	if paused():
+		return false
+	var best: Hunter = null
+	for h in alive():
+		var def := def_of(h)
+		if def == null or def.speed <= 0 or h.guarding or h.uid == run.race.get("uid", -1):
+			continue
+		if best == null or metric.distance(h.node_id, node_id) < metric.distance(best.node_id, node_id):
+			best = h
+	if best == null:
+		return false
+	best.heard = node_id
+	best.territory.clear()
+	heard.emit(best)
+	return true
+
+
+## 听见铃响的朝那个点走；到了、或者感知到玩家了，就照自己的行动逻辑来
+func _toward_noise(h: Hunter, options: Array[int]) -> int:
+	if h.heard >= 0 and (h.heard == h.node_id or senses_player(h)):
+		h.heard = -1
+	if h.heard < 0:
+		return -1
+	var best := h.node_id
+	for id in options:
+		if metric.distance(id, h.heard) < metric.distance(best, h.heard):
+			best = id
+	return best
+
+
+## EXTRACT-01：信号烟点着了 —— 不管领地和行动逻辑，抄近路朝玩家走一步。够得着了就不走；本来就不动的照旧不动
+func _close_in(h: Hunter) -> void:
+	var def := def_of(h)
+	if def == null or h.guarding or def.speed <= 0 or distance_to_player(h) <= def.engage_range:
+		return
+	var home := h.territory
+	h.territory = [] as Array[int]
+	var options := allowed_moves(h)
+	h.territory = home
+	var next := closest_to_player(options, h.node_id)
+	if next != h.node_id:
+		h.node_id = next
+		h.moved += 1
+
+
+## EXTRACT-01：信号烟点着的那一刻，每名猎手都知道人在哪
+func see_player() -> void:
+	if not paused():
+		_update_sense()
+		changed.emit()
+
+
 ## 按行动逻辑走一小步（只走合法的相邻点）。没走成返回 false
 func _step(h: Hunter, def: HunterDef) -> bool:
 	var options := allowed_moves(h)
-	var next := def.behavior.next_node(h, self, options) if def.behavior != null else h.node_id
+	var next := _toward_noise(h, options)
+	if next < 0:
+		next = def.behavior.next_node(h, self, options) if def.behavior != null else h.node_id
 	if next == h.node_id or not options.has(next):
 		return false
 	h.node_id = next
@@ -392,7 +454,7 @@ func greed_hint(h: Hunter) -> String:
 
 func _update_sense() -> void:
 	for h in alive():
-		var now := senses_player(h)
+		var now := senses_player(h) or SignalSmoke.burning(run)
 		if now and not h.sensed:
 			sensed.emit(h)
 		h.sensed = now
@@ -446,7 +508,8 @@ func _engage(h: Hunter, def: HunterDef) -> void:
 ## 134：每一档一份（id 带档名），正文写「输了会怎样」，让「迎战还是逃跑」有依据（140：不带档的那份删了，老存档由 RunMigrations v3 → v4 处理）
 func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef:
 	var id := StringName(ENCOUNTER_PREFIX + String(def.id) + ("/" + String(option.id) if option != null else ""))
-	if run.events.extra_defs.has(id) and not MerchantRoute.is_merchant(run):     # 行商的选项跟着【免单条款】变，每次重合
+	var own := RoleRun.of(run).hunter_options(run)     # 478：角色自己的办法
+	if run.events.extra_defs.has(id) and own.is_empty():
 		return run.events.extra_defs[id]
 	var ev := EventDef.new()
 	ev.id = id
@@ -475,19 +538,7 @@ func _encounter_def(def: HunterDef, option: HunterLossOption = null) -> EventDef
 		out.skill = slip.id
 		slip_opt.outcomes.append(out)
 		ev.options.append(slip_opt)
-	if MerchantRoute.is_merchant(run):     # ROLE-MERCHANT-01：行商付 10 金或交一件普通货物打发
-		var free := MerchantCards.free_ready(run)
-		for coin in [true] if free else [true, false]:
-			var bribe_opt := EventOption.new()
-			bribe_opt.label = MerchantRoute.tx("bribe_free") if free else MerchantRoute.tx("bribe_coin") % MerchantRoute.HUNTER_FEE if coin else MerchantRoute.tx("bribe_goods")
-			var can := MerchantCanBribe.new()
-			can.coin = coin
-			can.free = free
-			bribe_opt.requires.append(can)
-			var out := MerchantBribe.new()
-			out.coin = coin
-			bribe_opt.outcomes.append(out)
-			ev.options.append(bribe_opt)
+	ev.options.append_array(own)
 	run.events.extra_defs[id] = ev
 	return ev
 #endregion
@@ -553,10 +604,10 @@ func flee(node: MapNode, uid: int, ctx: EventContext) -> bool:
 	var def := def_of(h) if h != null else null
 	if h == null or def == null:
 		return false
-	if ctx != null and (ctx.flee_skill == MerchantBribe.COIN or ctx.flee_skill == MerchantBribe.GOODS):
-		var paid: bool = MerchantRoute.bribe(run, uid, ctx.flee_skill == MerchantBribe.COIN) == ""     # ROLE-MERCHANT-01：打发成了算逃掉
+	var own := RoleRun.of(run).flee_hunter(run, uid, ctx.flee_skill) if ctx != null else -1     # 478
+	if own >= 0:
 		changed.emit()
-		return paid
+		return own == 1
 	var chance := clampf(def.flee_chance + run.buff_context().flee_bonus, 0.0, 1.0)
 	if ctx != null and ctx.flee_skill != &"" and run.skills != null and run.skills.consume(ctx.flee_skill) == "":
 		chance = 1.0     # 136：脱身
@@ -665,6 +716,9 @@ func expel_player() -> void:
 	run.travel.current_id = to
 	hist.append(to)
 	player_expelled.emit(to)
+	var bell := BellModule.of(run)
+	if bell != null:
+		bell.settle(false)     # BELL-01：败退当场结清
 #endregion
 
 

@@ -285,6 +285,8 @@ func _build_story() -> void:
 	var fac := _facilities()
 	if fac != null:
 		_cards.add_child(fac)
+	if MapRubbing.open(flow.meta):
+		_cards.add_child(_atlas_book())
 	var rc := _receipts()
 	if rc != null:
 		_cards.add_child(rc)
@@ -347,6 +349,71 @@ func buy_bait() -> String:
 	var why := flow.buy_bait()
 	_do(why == "")
 	return why
+
+
+#region RUBBING-01 旧地图册
+var _rub_ask := false
+
+
+## 刚走过的路拓不拓、册子里有哪几张。盖旧的之前问一声
+func _atlas_book() -> PanelContainer:
+	var p := _paper()
+	p.name = "AtlasBook"
+	var col := UiTheme.vbox(6)
+	p.add_child(col)
+	var head := UiTheme.hbox(8)
+	col.add_child(head)
+	head.add_child(emblem(MapRubbing.FACTION, 28))
+	head.add_child(UiTheme.make_label(UiText.t("rub.title"), 16, INK))
+	var got := MapRubbing.offer(flow.meta)
+	var book: Dictionary = flow.meta.commissions.perks.get(MapRubbing.BOOK, {})
+	var row := UiTheme.hbox(8)
+	col.add_child(row)
+	if got.is_empty():
+		row.add_child(UiTheme.make_wrapped(UiText.t("rub.empty"), 16, INK_DIM, CARD_W - 2.0 * PAD_X))
+	else:
+		var old: bool = book.has(got["chapter"])
+		row.add_child(UiTheme.make_wrapped(UiText.t("rub.replace") if _rub_ask else UiText.t("rub.offer") % rub_name(got), 16, INK, CARD_W - 2.0 * PAD_X - 260.0))
+		var b := ScrollKey.make(UiText.t("rub.replace_yes") if _rub_ask else UiText.t("rub.take") % MapRubbing.COST, func(): take_rubbing())
+		b.name = "TakeRubbing"
+		b.disabled = flow.meta.funds < MapRubbing.COST
+		row.add_child(b)
+		if _rub_ask and old:
+			var keep := ScrollKey.make(UiText.t("rub.replace_no"), func():
+				_rub_ask = false
+				rebuild())
+			keep.name = "KeepRubbing"
+			row.add_child(keep)
+	for id in book:
+		col.add_child(UiTheme.make_wrapped(UiText.t("rub.held") % rub_name(book[id]), 16, INK_DIM, CARD_W - 2.0 * PAD_X))
+	return p
+
+
+func rub_name(rub: Dictionary) -> String:
+	var bits: Array[String] = []
+	for c in flow.chapters:
+		if c.id == StringName(String(rub["chapter"])):
+			bits.append(Names.of(c))
+			for o in c.map_source.scale_options():
+				if String(o["id"]) == String(rub["scale"]):
+					bits.append(String(o["display_name"]))
+	for d in flow.difficulties:
+		if d.id == StringName(String(rub["difficulty"])):
+			bits.append(Names.of(d))
+	return " · ".join(bits)
+
+
+func take_rubbing() -> void:
+	var got := MapRubbing.offer(flow.meta)
+	if got.is_empty():
+		return
+	if not _rub_ask and (flow.meta.commissions.perks.get(MapRubbing.BOOK, {}) as Dictionary).has(got["chapter"]):
+		_rub_ask = true
+	else:
+		_rub_ask = false
+		flow.buy_rubbing()
+	rebuild()
+#endregion
 
 
 ## 剧情卡露不露：接着的、办成过的、现在就能接的（要先选配方的那种）才露；还够不着的不露
@@ -481,7 +548,9 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	else:
 		task.add_child(UiTheme.make_label(UiText.t("commission.progress") % [got, need], 16, INK))
 	col.add_child(task)
-	var row := UiTheme.hbox(10)
+	var row: Container = UiTheme.hbox(10)
+	if d.partner != &"":
+		row = HFlowContainer.new()     # NOTE-03：两方的声望写得长，大字时键落到下一行，不撑宽托盘
 	col.add_child(row)
 	if d.funds > 0:
 		row.add_child(CoinLabel.make(d.funds, 16, INK))
@@ -490,11 +559,13 @@ func _slip(d: CommissionDef, w: float) -> PanelContainer:
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(fill)
-	_add_action(row, d)
-	if JointNotes.can_swap(book, d.id):     # JOINT-01：换了还能再放弃，两个键不并排摆
+	var stuck := flow.can_swap_commission(d.id)
+	if not stuck:     # NOTE-02：办不成的没有【前往】
+		_add_action(row, d)
+	if stuck:     # JOINT-01：换了还能再放弃，两个键不并排摆
 		var sb := ScrollKey.make(UiText.t("commission.swap"), func(): _do(flow.swap_commission(d.id)))
 		sb.name = "Swap_" + String(d.id)
-		sb.tooltip_text = UiText.t("commission.swap_tip")
+		sb.tooltip_text = UiText.t("commission.swap_tip" if JointNotes.can_swap(book, d.id) else "commission.swap_back_tip")
 		row.add_child(sb)
 	elif not Commissions.is_ready(book, d.id):
 		var ab := ScrollKey.make(UiText.t("commission.abandon"), func(): _do(flow.abandon_commission(d.id)))
@@ -772,7 +843,7 @@ func by_status(ds: Array) -> Array:
 
 
 ## 作者 2026-11-21：在营地别处做的那一步 → 【前往】跳到哪一页
-const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nursery_harvest": &"nursery", &"temple_visit": &"pantheon"}     # 396 第十节：拜访神殿去万神院页
+const GO_TO := {&"smith_forge": &"smithy", &"nursery_plant": &"nursery", &"nursery_harvest": &"nursery", &"sow_change": &"nursery", &"compare_quotes": &"smithy", &"temple_visit": &"pantheon"}     # 396 第十节：拜访神殿去万神院页
 
 
 ## 当场就能【完成】：办成了等点的，或停在营地报到那一步的

@@ -26,6 +26,11 @@ static func trim_rests(graph: MapGraph, keep_percent: int, p_seed: int) -> int:
 		var t := rests[i]
 		rests[i] = rests[j]
 		rests[j] = t
+	var walked := rests.filter(func(id: int) -> bool: return graph.get_node(id).layout.has(MapRubbing.WALKED))     # RUBBING-01：拓本上走过的先留
+	if not walked.is_empty():
+		walked.append_array(rests.filter(func(id: int) -> bool: return not walked.has(id)))
+		rests.assign(walked)
+		keep = maxi(keep, rests.filter(func(id: int) -> bool: return graph.get_node(id).layout.has(MapRubbing.WALKED)).size())
 	var removed := 0
 	for k in range(keep, rests.size()):
 		_to_junction(graph.get_node(rests[k]))

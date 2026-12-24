@@ -104,6 +104,8 @@ static func _own_drops() -> Array[String]:
 		"res://data/authoring/enemies/snow_lynx.json: lynx_hind_leg", "res://data/authoring/enemies/snow_lynx.json: lynx_claw",
 		"res://data/authoring/enemies/stump_walker.json: stump_foot", "res://data/authoring/enemies/echo_thrush.json: thrush_beak",     # MAP06-C
 		"res://data/authoring/enemies/resin_tapper.json: tapping_knife",
+		"res://data/authoring/enemies/rope_rat.json: rat_teeth", "res://data/authoring/enemies/ballast_hand.json: ballast_hook",     # MAP07-B
+		"res://data/authoring/enemies/lamp_jelly.json: jelly_tendril",
 		"res://data/authoring/enemies/snow_lynx.json: snow_down"]
 
 
@@ -145,8 +147,12 @@ static func _expected_no_random() -> Array[String]:
 	out.append("merchant_crate")
 	# PAGES-01：五页日志凑齐才送
 	out.append("wardens_satchel")
+	# RACK-01：出征时租的三种背架
+	out.append_array(["rent_rack_long", "rent_rack_wide", "rent_rack_pouch"])
 	# HOUR-ITEM-01 沙漏特产：只在沙漏那一章进随机来源（章节的 local_items）
 	out.append_array(["escapement", "flywheel", "ratchet_clasp", "relief_valve"])
+	# DISH-01 六道地方菜：只能自己合
+	out.append_array(["ash_yam", "spring_toffee", "cliff_wing", "lamp_soup", "ferry_eel", "berry_mead"])
 	# 冰封渡口首领身上的
 	out.append_array(["elk_king_antler", "elk_king_hoof", "crown_icicle"])
 	# 缠根林海首领身上的
@@ -170,9 +176,12 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["toll_ruler", "brazier_hook"])
 	# MAP06-E 缠根林海：三种材料、修枝刀、活根环
 	out.append_array(["root_knot", "wild_honey", "heartwood", "pruning_knife", "living_band"])
+	# EXTRACT-01：信号烟只在商店另掷一次、铁匠铺打
+	out.append("signal_smoke")
 	out.append_array(["mine_mattock", "ice_pick"])     # ELITE-03
 	out.append_array(["strap_cutter", "spring_wrench", "corpse_hook", "sled_fangs", "lead_fangs"])     # HUNTER-02 本地猎手的武器
 	out.append_array(["stump_foot", "thrush_beak", "tapping_knife"])     # MAP06-C 缠根林海三种敌人身上的
+	out.append_array(["rat_teeth", "ballast_hook", "jelly_tendril"])     # MAP07-B 船骸三种敌人身上的
 	# UNIQUE-02 又四件
 	out.append_array(["blank_tag", "late_clasp", "turned_mirror", "borrowed_flame"])
 	return out

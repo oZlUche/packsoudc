@@ -1,0 +1,207 @@
+{
+	"edges": [
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 1,
+			"kind": "",
+			"layout": {},
+			"to": 2
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 2,
+			"kind": "",
+			"layout": {},
+			"to": 3
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 3,
+			"kind": "",
+			"layout": {},
+			"to": 4
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 4,
+			"kind": "",
+			"layout": {},
+			"to": 5
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 5,
+			"kind": "",
+			"layout": {},
+			"to": 6
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 6,
+			"kind": "",
+			"layout": {},
+			"to": 7
+		},
+		{
+			"action_cost": 1,
+			"directed": false,
+			"from": 7,
+			"kind": "",
+			"layout": {},
+			"to": 8
+		}
+	],
+	"entry_ids": [
+		1
+	],
+	"goal_ids": [
+		8
+	],
+	"layout_kind": "line",
+	"layout_meta": {},
+	"nodes": [
+		{
+			"content": {},
+			"content_seed": 1201650000,
+			"danger": 0,
+			"erosion_band": 0,
+			"id": 1,
+			"layout": {
+				"col": 0,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 0,
+			"type": "spawn",
+			"zone": 0
+		},
+		{
+			"content": {
+				"shop_stock": [
+					"ice_crystal_low",
+					"shortsword"
+				]
+			},
+			"content_seed": 1201650001,
+			"danger": 0,
+			"erosion_band": 1,
+			"id": 2,
+			"layout": {
+				"col": 1,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 1,
+			"type": "shop",
+			"zone": 0
+		},
+		{
+			"content": {
+				"shop_stock": [
+					"lightning_crystal_low",
+					"shortsword"
+				]
+			},
+			"content_seed": 1201650002,
+			"danger": 0,
+			"erosion_band": 2,
+			"id": 3,
+			"layout": {
+				"col": 2,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 2,
+			"type": "shop",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1201650003,
+			"danger": 0,
+			"erosion_band": 3,
+			"id": 4,
+			"layout": {
+				"col": 3,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 3,
+			"type": "rest",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1201650004,
+			"danger": 0,
+			"erosion_band": 4,
+			"id": 5,
+			"layout": {
+				"col": 4,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 4,
+			"type": "rest",
+			"zone": 0
+		},
+		{
+			"content": {
+				"enemy": "pit_viper"
+			},
+			"content_seed": 1201650005,
+			"danger": 0,
+			"erosion_band": 5,
+			"id": 6,
+			"layout": {
+				"col": 5,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 5,
+			"type": "battle",
+			"zone": 0
+		},
+		{
+			"content": {
+				"enemy": "frost_toad"
+			},
+			"content_seed": 1201650006,
+			"danger": 0,
+			"erosion_band": 6,
+			"id": 7,
+			"layout": {
+				"col": 6,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 6,
+			"type": "battle",
+			"zone": 0
+		},
+		{
+			"content": {},
+			"content_seed": 1201650007,
+			"danger": 0,
+			"erosion_band": 7,
+			"id": 8,
+			"layout": {
+				"col": 7,
+				"row": 0
+			},
+			"state": 0,
+			"tier": 7,
+			"type": "extract",
+			"zone": 0
+		}
+	],
+	"routes": [],
+	"version": 1,
+	"zones": []
+}

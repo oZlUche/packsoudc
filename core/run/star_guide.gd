@@ -102,7 +102,7 @@ static func _collect_paths(travel: MapTravel, start: int, target: int, budget: i
 			var intent: MoveIntent = MapNavigator.resolve_step(graph, node, next)
 			if intent == null or intent.kind != MoveIntent.STEP:
 				continue
-			var quote: Dictionary = travel.quote(intent, int(cur['paid']), int(cur['places']), cur_visited)
+			var quote: Dictionary = travel.quote(intent, int(cur['paid']), int(cur['places']), cur_visited, (travel.clock.total if travel.clock != null else 0) + int(cur['cost']))
 			var actions: int = int(quote.get('actions', 0))
 			var new_cost: int = int(cur['cost']) + actions
 			if not bounds.has(next):
@@ -139,7 +139,7 @@ static func _bounds(travel: MapTravel, target: int) -> Dictionary:
 				continue
 			var cost := int(dist[node])
 			if not travel.may_step_free():
-				cost += travel.cost_of(step)
+				cost += travel.least_cost_of(step)
 			if cost < int(dist.get(prev, MAX_COST)):
 				dist[prev] = cost
 				pending.append(prev)

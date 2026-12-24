@@ -130,7 +130,7 @@ static func _choices(run: RunState, inst: ItemInstance) -> Array:
 
 func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if m.data.has("swapped"):
+	if m.data.has("swapped") or TradeKits.touched(inst):     # KIT-03：分猎包换过的那件不再换
 		return out
 	for id in (m.data.get("swap", {}) as Dictionary).get(str(inst.uid), []):
 		var def := m.run().items.get_def(StringName(String(id)))
@@ -143,7 +143,7 @@ func actions(m: SpecialtyModule, inst: ItemInstance) -> Array[Dictionary]:
 ## 换掉这一件：原位摆得下就在原位，不然另找地方；都放不下就不换、不扣这一次
 func swap_part(m: SpecialtyModule, inst: ItemInstance, def: ItemDef) -> String:
 	var run := m.run()
-	if m.data.has("swapped") or not run.board.has_item(inst.uid):
+	if m.data.has("swapped") or TradeKits.touched(inst) or not run.board.has_item(inst.uid):
 		return ""
 	if not replace(run, inst, def):
 		return UiText.t("spec.trail_full") % Names.of(def)

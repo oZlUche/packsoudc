@@ -19,6 +19,8 @@ var _hint: Label
 var _status: Label
 var _items: LineEdit
 var _finds_row: Control
+var _temper_row: Control
+var _rarity_row: Control
 var _strength_row: Control
 
 
@@ -114,6 +116,7 @@ func _build_settings() -> Control:
 	col.add_child(_choice("角色", "character", _flow.characters, "这一章的第一个"))
 	col.add_child(_choice("难度", "difficulty", _flow.difficulties, "不加"))
 	col.add_child(_choice("信仰", "faith", _flow.faith_defs.values(), "没有"))
+	col.add_child(_weather_choice())
 	_items = _line("items", "标准行装")
 	_items.tooltip_text = "道具名字或 id，几件用 , 隔开"
 	col.add_child(_pair("带什么", _items))
@@ -123,6 +126,10 @@ func _build_settings() -> Control:
 	col.add_child(_strength_row)
 	_finds_row = _pair("搜出", _line("finds", "一次一段用 / 隔开"))
 	col.add_child(_finds_row)
+	_temper_row = _pair("箱子", _temper_pick())
+	col.add_child(_temper_row)
+	_rarity_row = _number("稀有度", "rarity", "按规则")
+	col.add_child(_rarity_row)
 	var hunters := CheckBox.new()
 	hunters.text = "猎手会来"
 	hunters.button_pressed = bool(spec["hunters"])
@@ -134,6 +141,16 @@ func _build_settings() -> Control:
 	_status = UiTheme.make_wrapped("", 13, UiPalette.HP, SIDE_WIDTH + 30)
 	col.add_child(_status)
 	return panel
+
+
+func _weather_choice() -> Control:
+	var pick := OptionButton.new()
+	pick.add_item("晴天")
+	for kind in Weather.ALL:
+		pick.add_item(Weather.title(kind))
+	pick.select(Weather.ALL.find(StringName(String(spec["weather"]))) + 1)
+	pick.item_selected.connect(func(i: int) -> void: spec["weather"] = String(Weather.ALL[i - 1]) if i > 0 else "")
+	return _pair("天候", pick)
 
 
 func _pair(text: String, control: Control) -> Control:
@@ -161,6 +178,16 @@ func _choice(text: String, key: String, defs: Array, none: String) -> Control:
 	pick.select(maxi(0, ids.find(String(spec[key]))))
 	pick.item_selected.connect(func(i: int) -> void: spec[key] = ids[i])
 	return _pair(text, pick)
+
+
+## CHEST-01：宝箱点是哪种箱子
+func _temper_pick() -> OptionButton:
+	var pick := OptionButton.new()
+	pick.add_item("普通箱子")
+	for t in ChestTemper.ALL:
+		pick.add_item(UiText.t("chest." + String(t)))
+	pick.item_selected.connect(func(i: int) -> void: spec["temper"] = "" if i == 0 else String(ChestTemper.ALL[i - 1]))
+	return pick
 
 
 func _line(key: String, tip: String) -> LineEdit:
@@ -191,6 +218,8 @@ func _pick_kind(kind: String, id: String) -> void:
 	_list.visible = listed
 	_hint.visible = not listed
 	_finds_row.visible = kind == "search"
+	_temper_row.visible = kind == "chest"
+	_rarity_row.visible = kind == "chest"
 	_strength_row.visible = kind in ["battle", "elite"]
 	_status.text = ""
 	_filter.text = ""

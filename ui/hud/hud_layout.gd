@@ -52,7 +52,7 @@ static func default_for(p_screen: String) -> HudLayout:
 	l.screen = p_screen
 	if p_screen == "map":
 		l.entries.append(entry(&"hud_bar", "top", Vector2.ZERO))
-		for id in [&"vitality", &"meal", &"chill", &"wallet", &"stars"]:     # 473：生存一组在前，钱一组在后     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
+		for id in [&"vitality", &"meal", &"chill", &"hull", &"wallet", &"stars"]:     # 473：生存一组在前，钱一组在后     # 382：饱腹收进栏里（没吃饭不显示）；星辰挨着货币（没拿众星不显示）
 			l.entries.append(entry(id, "bar_left", Vector2.ZERO, 0, "double"))
 		l.entries.append(entry(&"countdown", "bar_center", Vector2.ZERO, 0, "large"))
 		for id in [&"level", &"faith"]:     # 382 A：成长一组紧挨日晷右边
@@ -84,9 +84,9 @@ const BELT_OFFSET := Vector2(-8, -8)
 ## 作者 11-27（85 A）：状态 / 委托石板在左上（顶端栏下面，1600×900 下约 left 14、top 110）
 const SLATE_OFFSET := Vector2(14, 12)
 ## 336：后来才加的件 —— 旧布局文件里没有就按默认补上（不升 [constant VERSION]，玩家摆过的别的件照旧）
-const ADDED_LATER: Array[StringName] = [&"status_slate", &"meal", &"level", &"xp_bar", &"stars", &"replays_button", &"role_actions", &"chill"]
+const ADDED_LATER: Array[StringName] = [&"status_slate", &"meal", &"level", &"xp_bar", &"stars", &"replays_button", &"role_actions", &"chill", &"hull"]
 ## 补上的件插在谁后面（同一组里的顺序就是横排顺序）；没写的补在最后
-const ADD_AFTER := {&"role_actions": &"replays_button", &"chill": &"meal"}
+const ADD_AFTER := {&"role_actions": &"replays_button", &"chill": &"meal", &"hull": &"chill"}
 ## 浮在地图上面的件：不算进地图要躲开的上边（[method HudHost.top_inset]）。382：经验值条贴着栏下沿，宿主自己摆（不进组）
 const FLOATS: Array[StringName] = [&"xp_bar"]
 const XP_BAR := &"xp_bar"

@@ -222,7 +222,31 @@ func set_staked(on: bool) -> void:
 		state.erase(STAKED_KEY)
 
 
+## TECH-LAB-01【备料单】：留给哪张配方（配方 id）。卖、交、别的制作都碰不到；打那一张时照用（[PrepList]）
+const PREP_KEY := "prep"
+## TECH-LAB-01：用两份替代料抵上的那份材料（只在同一次打造里存在，[CraftSwap]）
+const SWAPPED_KEY := "swapped"
+
+
+func is_prepped() -> bool:
+	return state.has(PREP_KEY)
+
+
+func prep_for() -> StringName:
+	return StringName(String(state.get(PREP_KEY, "")))
+
+
 func is_locked_by_player() -> bool:
+	return is_prepped() or is_held()
+
+
+## 打 [param recipe_id] 这一张时能不能用：给它留着的不算锁
+func is_locked_for(recipe_id: StringName) -> bool:
+	return is_held() or (is_prepped() and prep_for() != recipe_id)
+
+
+## 除了备料单以外的各种锁
+func is_held() -> bool:
 	return bool(state.get(LOCKED_KEY, false)) or is_bonded() or is_staked() or is_reserved() or is_stone() or FoldedGoods.held(self) or state.has(AffixRefresh.HOLD_KEY) or state.has(AffixRefresh.GUARD_KEY)     # P05-4：刷新待选的目标同样保护（玩家解锁解不开）
 
 

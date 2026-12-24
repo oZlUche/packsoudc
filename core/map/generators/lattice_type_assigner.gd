@@ -210,7 +210,7 @@ func _enforce_coverage() -> void:
 func _haven_ok(row: int) -> bool:
 	if _rules.haven_from_row <= 0:
 		return true
-	return row >= _rules.haven_from_row and not _by_row[row].any(func(id: int) -> bool: return _rules.coverage.has(String(_g.get_node(id).type)))
+	return row >= _rules.haven_from_row and _by_row[row].filter(func(id: int) -> bool: return _rules.coverage.has(String(_g.get_node(id).type))).size() < _rules.haven_per_row
 
 
 func _quota_allows(r: int, type: StringName) -> bool:

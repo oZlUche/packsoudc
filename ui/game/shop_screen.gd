@@ -40,6 +40,10 @@ var _services: Control = null
 ## 右下角自己的钱袋、左下角商人的钱袋
 var _pouch: CoinPouch = null
 var _his_pouch: CoinPouch = null
+## PAWN-01：押台（几家店共用的 3×3 小棋盘）
+var _pawn: PawnBoard = null
+var _pawn_view: InventoryView = null
+var _pawn_queued := false
 ## TRADE-01：这家店想要什么（只有行商有）
 var _wants: Label = null
 var _inv: InventoryPanelScript
@@ -77,6 +81,8 @@ func open(payload: Dictionary) -> void:
 	_belt_row = _hbox(10)
 	pcol.add_child(_belt_row)
 	BoardFrame.wrap(_belt_row, SHOP_BOARD)     # UI设计 15:38：随身两格放头像下面，放棋盘下面整屏会高出帐篷
+	if _session != null and flow != null and flow.run != null:
+		pcol.add_child(_make_pawn())
 	_view = InventoryView.make(_session.board if _session != null else GridInventory.new(ShopSession.BOARD_SIZE, 0, false), font)
 	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_view.item_double_clicked.connect(func(_v: ContainerView, uid: int): _double_merchant(uid))
@@ -89,7 +95,10 @@ func open(payload: Dictionary) -> void:
 	_drag.drop_filter = _allow_drop
 	_inv.fuse_filter = _allow_craft     # 审查 A1：没成交的货不能拿去合成（会被消耗掉、结不了账）
 	_inv.quick_action = _offer_action
-	_inv.extra_actions = func(_inst: ItemInstance) -> Array: return []
+	_inv.extra_actions = _pawn_actions
+	if _pawn_view != null:
+		_drag.register_view(_pawn_view)
+		_tip.watch(_pawn_view)
 	_mark(_view)
 	_mark(_inv.board_view)
 	var ground := GroundLayer.current()
@@ -154,6 +163,7 @@ func open(payload: Dictionary) -> void:
 		_collect_btn.tooltip_text = UiText.t("order.tip") % Names.of(order.goods.def)
 		_collect_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_collect_btn)
+	_add_joint_key(rsec)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -229,6 +239,129 @@ func _input(event: InputEvent) -> void:
 		notice_layer().dismiss(UiText.t("shop.first_visit"))
 
 
+#region 押台（PAWN-01）
+const PAWN_CELL := 40.0
+
+
+func _make_pawn() -> Control:
+	_pawn = PawnBoard.of(flow.run)
+	var box := _vbox(6)
+	box.name = "Pawn"
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var slip := UiTheme.panel_margins(PanelContainer.new(), UiTheme.PANEL_PARCHMENT, 12, 4, 12, 4) as PanelContainer
+	slip.name = "PawnSlip"
+	slip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	slip.tooltip_text = UiText.t("pawn.tip") % [PawnBoard.SHARE_PCT, PawnBoard.FEE_PCT]
+	var title := UiTheme.label(Label.new(), 15, UiPalette.FG)
+	title.text = UiText.t("pawn.title")
+	slip.add_child(title)
+	box.add_child(slip)
+	_pawn_view = InventoryView.make(_pawn.board, font)
+	_pawn_view.name = "PawnView"
+	_pawn_view.cell_px = PAWN_CELL
+	_pawn_view.item_double_clicked.connect(func(_v: ContainerView, uid: int): redeem(uid))
+	_pawn_view.actions_for = _redeem_actions
+	box.add_child(_pawn_view)
+	BoardFrame.wrap(_pawn_view, SHOP_BOARD)
+	var shade := PawnShade.new()
+	shade.screen = self
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pawn_view.add_child(shade)
+	_pawn.board.changed.connect(_queue_pawn)
+	return box
+
+
+func pawn_view() -> InventoryView:
+	return _pawn_view
+
+
+## 押身上的一件（自动找位）。返回原因，空串 = 押了
+func pawn(uid: int) -> String:
+	var home := flow.run.holder_of(uid)
+	var inst := home.get_item(uid) if home != null else null
+	var why := _pawn.pawn(flow.run, _session, uid)
+	if why != "":
+		say(why)
+	else:
+		_say_pawned(inst)
+	return why
+
+
+## 赎回一件。返回原因，空串 = 赎了
+func redeem(uid: int) -> String:
+	var inst := _pawn.board.get_item(uid)
+	var price := _pawn.redeem_price(uid)
+	var why := _pawn.redeem(flow.run, _session, uid)
+	say(why if why != "" else UiText.t("pawn.got") % [Names.of(inst.def), price])
+	return why
+
+
+## 赎不起的那几件压暗
+func can_redeem(uid: int) -> bool:
+	return not _pawn.cash.has(uid) or flow.run.wallet.can_afford(_pawn.redeem_price(uid))
+
+
+func _say_pawned(inst: ItemInstance) -> void:
+	say(UiText.t("pawn.done") % [Names.of(inst.def), int(_pawn.cash.get(inst.uid, 0)), _pawn.redeem_price(inst.uid)])
+
+
+func _pawn_actions(inst: ItemInstance) -> Array:
+	if _pawn == null or _session == null or _session.is_merchants(inst.uid):
+		return []
+	var a := ItemActions.make(&"pawn", UiText.t("pawn.key"), func(): pawn(inst.uid))
+	var why := PawnBoard.refuse(_session, inst)
+	if why != "":
+		return [ItemActions.disable(a, why)]
+	a.coin = PawnBoard.offer_of(_session, inst)
+	return [a]
+
+
+func _redeem_actions(uid: int) -> Array:
+	if not _pawn.cash.has(uid):
+		return []
+	var a := ItemActions.make(&"redeem", UiText.t("pawn.redeem"), func(): redeem(uid))
+	a.coin = _pawn.redeem_price(uid)
+	return [a if can_redeem(uid) else ItemActions.disable(a, _pawn.short_text(flow.run, uid))]
+
+
+## 拖完等这一帧挪完再收付钱；离店前没等到的当场算（[method leave]）
+func _queue_pawn() -> void:
+	if _pawn_queued:
+		return
+	_pawn_queued = true
+	_flush_pawn.call_deferred()
+
+
+func _flush_pawn() -> void:
+	_pawn_queued = false
+	if _pawn == null or _session == null or not _session.active or flow.run == null:
+		return
+	var done := _pawn.sync(flow.run, _session)
+	if String(done["why"]) != "":
+		say(done["why"])
+	elif not (done["pawned"] as Array).is_empty():
+		_say_pawned((done["pawned"] as Array).back())
+	elif not (done["redeemed"] as Array).is_empty():
+		say(UiText.t("pawn.got") % [Names.of(((done["redeemed"] as Array).back() as ItemInstance).def), int(done["paid"])])
+
+
+class PawnShade extends Control:
+	var screen = null
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if screen == null or not is_instance_valid(screen) or screen._pawn == null:
+			return
+		for v in screen._pawn.board.items():
+			var uid := (v as ItemInstance).uid
+			if not screen.can_redeem(uid):
+				draw_rect(screen._pawn_view.item_rect(uid), Color(0.05, 0.04, 0.03, 0.55))
+#endregion
+
+
 func _bottom_hold(c: Control) -> Control:
 	var hold := CenterContainer.new()
 	hold.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -283,6 +416,79 @@ func collect_order() -> String:
 		say(said)
 		flow.save()
 	return said
+
+
+#region JOINT-05 晶货鉴样
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+
+
+## 这一趟带的是晶货鉴样、还没用过时在；随行商人那儿没有
+func _add_joint_key(row: Control) -> void:
+	var mod := JointModule.of(flow.run) if flow != null and flow.run != null else null
+	if mod == null or not mod.alive() or mod.service != JointServices.ASSAY or _session == null or _session.private:
+		return
+	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
+	_joint_key.name = "JointKey"
+	_joint_key.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(_joint_key)
+	_session.table_changed.connect(_sync_joint)
+	flow.run.board.changed.connect(_sync_joint)
+	_sync_joint()
+
+
+func _sync_joint() -> void:
+	if _joint_key == null or _session == null or not _session.active:
+		return
+	_close_joint()     # 桌上、背包动过了，报价可能变了
+	var mod := JointModule.of(flow.run)
+	var why := mod.why_not()
+	_joint_key.visible = mod.alive()
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
+
+
+## 翻开小纸片（再点合上）
+func use_joint() -> void:
+	if _joint_panel != null:
+		_close_joint()
+		return
+	var mod := JointModule.of(flow.run)
+	if mod.why_not() != "":
+		return
+	_joint_panel = JointPanel.new(mod)
+	_joint_panel.done.connect(_joint_done)
+	add_child(_joint_panel)
+	_joint_panel.resized.connect(_place_joint)
+	_place_joint()
+
+
+## 盖在货架上，右边不压背包（英文长，就往左让）
+func _place_joint() -> void:
+	if _joint_panel == null:
+		return
+	var at := _view.global_position - Vector2(24, 28)
+	at.x = maxf(0.0, minf(at.x, _inv.board_view.global_position.x - 28.0 - _joint_panel.size.x))
+	_joint_panel.global_position = at
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func _close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+
+
+func _joint_done(said: String) -> void:
+	_close_joint()
+	if said != "":
+		_sync_joint()
+		say(said)
+		flow.save()
+#endregion
 
 
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）
@@ -393,6 +599,9 @@ func deal() -> bool:
 
 
 func leave() -> void:
+	if _drag != null and _drag.is_dragging():
+		_drag.cancel()     # PAWN-01：手上那件先回原处，押台才对得上账
+	_flush_pawn()
 	if _session != null:
 		_session.leave()
 
@@ -405,6 +614,9 @@ func to_map() -> bool:
 
 ## 090：Esc = 离开
 func escape() -> bool:
+	if _joint_panel != null:
+		_close_joint()     # JOINT-05
+		return true
 	return to_map()
 
 
@@ -602,6 +814,15 @@ func pending(uid: int) -> bool:
 	return _session != null and (_session.taken.has(uid) or _session.given.has(uid))
 
 
+## TECH-TREE-01：这件上面压哪张小签（打折的头一件、换货时留下的那件；没有空串）
+func badge_of(uid: int) -> String:
+	if _session == null:
+		return ""
+	if uid == _session.first_uid:
+		return UiText.t("shop.first")
+	return UiText.t("shop.held") if uid == _session.held_uid and _session.board.has_item(uid) else ""
+
+
 ## 226 批一：最新一句告示（测试看）
 func line_text() -> String:
 	return notice_layer().current_text()
@@ -612,6 +833,18 @@ func line_text() -> String:
 func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	if _session == null or inst == null or not _session.active:
 		return false
+	var pawned := _pawn != null and _pawn.cash.has(inst.uid)
+	if _pawn != null and target == _pawn.board:     # PAWN-01
+		var no := "" if pawned else (UiText.t("act.bag_full") if _drag != null and _drag.carrying_contents() else PawnBoard.refuse(_session, inst))
+		if no != "":
+			say(no)
+		return no == ""
+	if pawned:
+		if target == _session.board:
+			return false
+		if not can_redeem(inst.uid):
+			say(_pawn.short_text(flow.run, inst.uid))
+			return false
 	if target == _session.board:
 		if _session.is_merchants(inst.uid):
 			return true
@@ -626,9 +859,9 @@ func _allow_drop(inst: ItemInstance, target: ItemContainer) -> bool:
 	return target == flow.run.board or target == flow.run.storage
 
 
-## 审查 A1：没成交的东西（他的货、你放上桌的）不能压上去合成；QA-Shop-Stack：也不能叠成一摞（拿着没付的、放上秤的都算）
+## PAWN-01：押着的也不行（叠上去就等于没付钱赎走）。审查 A1：没成交的东西（他的货、你放上桌的）不能压上去合成；QA-Shop-Stack：也不能叠成一摞（拿着没付的、放上秤的都算）
 func _allow_craft(inst: ItemInstance) -> bool:
-	return _session == null or inst == null or not (_session.is_merchants(inst.uid) or _session.board.has_item(inst.uid) or pending(inst.uid))
+	return _session == null or inst == null or not ((_pawn != null and _pawn.cash.has(inst.uid)) or _session.is_merchants(inst.uid) or _session.board.has_item(inst.uid) or pending(inst.uid))
 
 
 ## 拖完、双击完、按钮挪完：等这一帧挪完再重算一次桌上（几个容器的 changed 合成一次）
@@ -664,13 +897,16 @@ func _merchant_actions(uid: int) -> Array:
 	if inst == null:
 		return []
 	var a := ItemActions.make(&"take", UiText.t("shop.take"), func(): take(uid))
-	a.coin = _session.tag_price(inst)
+	a.coin = _session.price_if_taken(inst)
+	var out := [a]
+	if _session.can_hold(uid) or _session.held_uid == uid:     # TECH-TREE-01：换货时留一件
+		out.append(ItemActions.make(&"hold", UiText.t("shop.unhold" if _session.held_uid == uid else "shop.hold"), func(): _session.toggle_hold(uid)))
 	var order := AdvanceOrderModule.of(flow.run) if flow != null else null
-	if order == null or not order.offered(inst):
-		return [a]
-	var b := ItemActions.make(&"order", UiText.t("order.key") % AdvanceOrderModule.deposit_of(a.coin), func(): book(uid))
-	var why := order.why(inst)
-	return [a, b if why == "" else ItemActions.disable(b, why)]
+	if order != null and order.offered(inst):     # ENVOY-02
+		var b := ItemActions.make(&"order", UiText.t("order.key") % AdvanceOrderModule.deposit_of(_session.tag_price(inst)), func(): book(uid))
+		var why := order.why(inst)
+		out.append(b if why == "" else ItemActions.disable(b, why))
+	return out
 
 
 ## 自己那边「双击做的那件事」：你的东西「放上桌 ◎收购价」（不能上桌的灰着写原因），拿过来没成交的「收回」
@@ -716,6 +952,8 @@ func _mark(view: ContainerView) -> Control:
 
 
 func _exit_tree() -> void:
+	if _pawn != null and _pawn.board.changed.is_connected(_queue_pawn):
+		_pawn.board.changed.disconnect(_queue_pawn)
 	if _ground_marks != null and is_instance_valid(_ground_marks):
 		_ground_marks.queue_free()
 	_ground_marks = null
@@ -733,6 +971,9 @@ class PendingMarks extends Control:
 			return
 		for v in view.container().items():
 			var inst := v as ItemInstance
+			var badge: String = screen.badge_of(inst.uid)
+			if badge != "":
+				_draw_badge(view.item_rect(inst.uid), badge)
 			if not screen.pending(inst.uid):
 				continue
 			var r: Rect2 = view.item_rect(inst.uid)
@@ -743,6 +984,15 @@ class PendingMarks extends Control:
 			var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
 			for i in 4:
 				draw_dashed_line(pts[i], pts[i + 1], PENDING_GOLD, PENDING_DASH, 9.0)
+
+	## 左上角一张小签
+	func _draw_badge(r: Rect2, text: String) -> void:
+		var f := UiPalette.cjk_font_bold()
+		var fs := 15
+		var box := Rect2(r.position + Vector2(2, 2), f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs) + Vector2(10, 2))
+		draw_rect(box, Color("2a1d0c"))
+		draw_rect(box, PENDING_GOLD, false, 1.0)
+		draw_string(f, box.position + Vector2(5, f.get_ascent(fs) + 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PENDING_GOLD)
 
 
 ## 160 补一：「随身」那几格：每种一格（图标，没图写名字头一个字），格下挂价签；点一下放上桌 / 撤下，卖掉的变灰

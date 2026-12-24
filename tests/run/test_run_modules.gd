@@ -369,7 +369,7 @@ static func run_follow_config(t: TestCase) -> void:
 	var flags := {"hunters": false, "erosion": false}
 	for m in RunModules.standard():
 		flags[String(m.id())] = false
-	t.eq(flags.size(), 20, "完整清单（GARDENER-02 加了园丁的田，KIT-01 加了器具、BAG-FIELD-01 和 BAG-PACK-02 加了有用途的背包）")
+	t.eq(flags.size(), 21, "完整清单（GARDENER-02 加了园丁的田，KIT-01、KIT-03 加了器具、BAG-FIELD-01 和 BAG-PACK-02 加了有用途的背包）")
 	var data := RunSave.to_text(s)
 	var back := RunSave.from_text(data, c.items, c.enemies, c.sets, null, flags)
 	back.difficulty = diff

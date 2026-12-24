@@ -3,6 +3,8 @@
 ## - 行路图：挑材料点，标出从那儿到最近能用的撤离点几步；二档挑两个，三档再写按现在的负重多花多少倒计时。
 ## - 避难小径：挑休息点，标出离脚下几步；二档挑两个并写各自到撤离点几步；三档走到其中一处时揭开回程上一个未知点。
 ## - 晶石献仪、灯下施食：在神坛上用，规则在 [JointAltar]。
+## - 晶货鉴样、腺体分离：拿一件换一件，规则在 [JointTrade]。
+## - 刻印试样：在试阵台里用（[ImprintSample]），局内只记着三档带来的缺件，见到时提一句。
 ## - 一锅两吃：站在休息点交两种普通食材，换一份现成的吃掉；二档多一样可选；三档可以留到下一处休息点吃。
 class_name JointModule
 extends RunModule
@@ -12,6 +14,8 @@ const DISHES: Array[StringName] = [&"vegetable_soup", &"ration", &"roast_meat_0"
 const NEED := 2     # 一锅两吃收几种食材
 
 signal updated()
+## 路上要说的一句
+signal noticed(text: String)
 
 var service: StringName = &""
 var tier := 0
@@ -23,6 +27,10 @@ var kept: StringName = &""
 var kept_at := -1
 ## 三档避难小径：揭过了
 var scouted := false
+## 晶货鉴样：进过的店各报过什么 [{"node", "quotes": [method JointTrade.quotes]}]，后进的在后
+var shops: Array[Dictionary] = []
+## 刻印试样：要找的那件（空 = 没带）
+var want: StringName = &""
 
 
 static func of(run: RunState) -> JointModule:
@@ -44,8 +52,16 @@ func install(run: RunState) -> void:
 	if service == &"":
 		service = StringName(String(run.module_input(ID).get("service", "")))
 		tier = int(run.module_input(ID).get("tier", 0))
+		want = StringName(String(run.module_input(ID).get("want", "")))
 	if run.travel != null and not run.travel.moved.is_connected(_on_moved):
 		run.travel.moved.connect(_on_moved)
+	if service == JointServices.ASSAY and run.events != null and not run.events.shop_opened.is_connected(_on_shop):
+		run.events.shop_opened.connect(_on_shop)
+	if service == JointServices.IMPRINT and run.events != null and not run.loot_pending.is_connected(_look_in):
+		run.loot_pending.connect(_look_in)
+		run.events.shop_opened.connect(_on_shop)
+		run.board.changed.connect(_look_around)
+		run.storage.changed.connect(_look_around)
 
 
 func _on_moved(intent: MoveIntent, _first: bool) -> void:
@@ -57,6 +73,41 @@ func _on_moved(intent: MoveIntent, _first: bool) -> void:
 	if node != null:
 		_run.events.reveal(node)
 	updated.emit()
+
+
+func _on_shop(at: MapNode, session: ShopSession) -> void:
+	if service == JointServices.IMPRINT:
+		_look_in(session.board)
+	elif not paused and at != null and not session.private:
+		_note_shop(session)
+		var wr: WeakRef = weakref(session)     # 237：不让会话绑住自己
+		session.closed.connect(func(): _note_shop(wr.get_ref() as ShopSession))     # 走的时候货架可能变了
+
+
+func _note_shop(session: ShopSession) -> void:
+	if session == null:
+		return
+	shops = shops.filter(func(s: Dictionary) -> bool: return int(s["node"]) != session.node.id)
+	shops.append({"node": session.node.id, "quotes": JointTrade.quotes(session)})
+
+
+#region 刻印试样：找缺件
+func _look_around() -> void:
+	_look_in(_run.board)
+	_look_in(_run.storage)
+
+
+## 头一回见到就提一句，以后不再提
+func _look_in(where_: ItemContainer) -> void:
+	if paused or used or want == &"" or where_ == null:
+		return
+	for inst: ItemInstance in where_.items():
+		if ImprintSample.is_it(inst.def, want):
+			used = true
+			updated.emit()
+			noticed.emit(UiText.t("joint.found") % Names.of(inst.def))
+			return
+#endregion
 
 
 #region 两种情报
@@ -136,6 +187,8 @@ func tag_of(node: int) -> String:
 
 
 func line_of(m: Dictionary) -> String:
+	if service == JointServices.GLAND:
+		return UiText.t("joint.maybe") % Names.of(_run.items.get_def(StringName(String(m["want"]))))
 	var exit := UiText.t("joint.exit") % int(m["exit"]) if int(m["exit"]) >= 0 else UiText.t("joint.no_exit")
 	if service == JointServices.REFUGE:
 		var here := UiText.t("joint.steps") % int(m["steps"])
@@ -236,6 +289,37 @@ func _dish_name(dish: StringName) -> String:
 #endregion
 
 
+#region 换一件（[JointTrade]）
+## 二档起：最近进过的另一家店 {"node", "quotes"}（没有 = 空）
+func other_shop() -> Dictionary:
+	if tier >= 2:
+		for i in range(shops.size() - 1, -1, -1):
+			if int(shops[i]["node"]) != where():
+				return shops[i]
+	return {}
+
+
+func assay(crystal: int, target: StringName) -> String:
+	return _spent(JointTrade.assay(_run, tier, crystal, target) if service == JointServices.ASSAY and why_not() == "" else "")
+
+
+func split(gland: int, target: StringName) -> String:
+	return _spent(JointTrade.split(_run, tier, gland, target) if service == JointServices.GLAND and why_not() == "" else "")
+
+
+## 三档：原件留着，标出一处可能有 [param target] 的战斗点
+func track(gland: int, target: StringName) -> String:
+	var inst := _run.board.get_item(gland)
+	if service != JointServices.GLAND or tier < 3 or why_not() != "" or not JointTrade.glands(_run).has(inst) or not JointTrade.others(_run, inst).has(target):
+		return ""
+	var at := JointTrade.lair(_run, target)
+	if at < 0:
+		return ""
+	marks = [{"node": at, "want": String(target)}]
+	return _spent(UiText.t("joint.marked"))
+#endregion
+
+
 #region 神坛上的两种（[JointAltar]）
 func run_state() -> RunState:
 	return _run
@@ -267,8 +351,14 @@ func why_not() -> String:
 		return JointAltar.rite_why(_run, tier)
 	if service == JointServices.LAMP:
 		return JointAltar.lamp_why(_run, tier)
+	if service == JointServices.ASSAY:
+		return JointTrade.assay_why(_run, tier)
+	if service == JointServices.IMPRINT:
+		return UiText.t("joint.in_bench")
 	if not _at_rest():
 		return UiText.t("joint.at_rest")
+	if service == JointServices.GLAND:
+		return JointTrade.split_why(_run, tier)
 	var ids := {}
 	for i in ingredients():
 		ids[i.def.id] = true
@@ -277,7 +367,7 @@ func why_not() -> String:
 
 ## 地图上那颗钮还要不要：没用过，或者还留着一份饭
 func alive() -> bool:
-	return not paused and service != &"" and (not used or kept != &"")
+	return not paused and service not in [&"", JointServices.IMPRINT] and (not used or kept != &"")
 
 
 ## 状态里的行
@@ -287,13 +377,16 @@ func rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kept != &"":
 		out.append({"name": JointServices.name_of(service), "side": UiText.t("joint.kept") % _dish_name(kept), "def": null})
+	elif not used and want != &"":
+		out.append({"name": JointServices.name_of(service), "side": UiText.t("joint.seek") % _dish_name(want), "def": null})
 	elif not used:
 		out.append({"name": JointServices.name_of(service), "side": UiText.t("joint.unused"), "def": JointServices.text_of(service, tier)})
 	return out
 
 
 func to_dict() -> Dictionary:
-	return {"service": String(service), "tier": tier, "used": used, "marks": marks.duplicate(true), "kept": String(kept), "kept_at": kept_at, "scouted": scouted}
+	return {"service": String(service), "tier": tier, "used": used, "marks": marks.duplicate(true), "kept": String(kept), "kept_at": kept_at, "scouted": scouted,
+		"shops": shops.duplicate(true), "want": String(want)}
 
 
 func restore(d: Dictionary) -> void:
@@ -303,6 +396,11 @@ func restore(d: Dictionary) -> void:
 	kept = StringName(String(d.get("kept", "")))
 	kept_at = int(d.get("kept_at", -1))
 	scouted = bool(d.get("scouted", false))
+	want = StringName(String(d.get("want", "")))
+	shops.clear()
+	for s in d.get("shops", []):
+		if s is Dictionary and s.get("quotes") is Dictionary:
+			shops.append(MapGraph.normalize(s))
 	marks.clear()
 	for m in d.get("marks", []):
 		if m is Dictionary:
@@ -312,4 +410,10 @@ func restore(d: Dictionary) -> void:
 func dispose() -> void:
 	if _run != null and _run.travel != null and _run.travel.moved.is_connected(_on_moved):
 		_run.travel.moved.disconnect(_on_moved)
+	if _run != null and _run.events != null and _run.events.shop_opened.is_connected(_on_shop):
+		_run.events.shop_opened.disconnect(_on_shop)
+	if _run != null and _run.loot_pending.is_connected(_look_in):
+		_run.loot_pending.disconnect(_look_in)
+		_run.board.changed.disconnect(_look_around)
+		_run.storage.changed.disconnect(_look_around)
 	super()

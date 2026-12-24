@@ -41,6 +41,8 @@ var _def: EventDef = null
 var _payload: Dictionary = {}
 ## 两份都用完了：没有待选的事件，只剩路标（和还没铸过的铁炉）
 var _done := false
+## BELL-01：校钟按下了（花时间的几件都先欠着）
+var _owe := false
 var _layout: Dictionary = {}
 var _scene: CampScene = null
 ## 造物 id → [CampPiece]
@@ -159,7 +161,7 @@ func _build_pieces() -> void:
 		var state := _state(i, p)
 		piece_.enabled = bool(state["ok"])
 		var opt := _def.options[i] as EventOption if i >= 0 else null
-		piece_.effect = TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)) if opt != null else UiText.t("camp.leave")
+		piece_.effect = BellKey.label(flow, i, TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)), _owe and not _done) if opt != null else UiText.t("camp.leave")
 		piece_.why = String(state["why"])
 		piece_.pieces = _layout.get("pieces", {})
 		if p == &"altar" and flow.run != null and flow.run.active_faith_id() != &"":
@@ -189,7 +191,7 @@ func _state(i: int, p: StringName) -> Dictionary:
 		if p == &"forge" and NodeEvents.hearth_open(_node):     # 铸炉没铸过就能进
 			return {"ok": true, "why": ""}
 		return {"ok": false, "why": UiText.t("camp.used")}
-	return flow.run.events.option_state(i) if flow.run != null else {"ok": false, "why": ""}
+	return BellKey.state(flow, i, flow.run.events.option_state(i), _owe) if flow.run != null else {"ok": false, "why": ""}
 
 
 ## 对不上造物的选项（以后作者加的别的后果）：屏下方一排普通按钮，不丢功能
@@ -198,7 +200,7 @@ func _extra_option(i: int, ctx: Dictionary) -> void:
 	var state := _state(i, &"")
 	if opt.hide_when_locked and not bool(state["ok"]):
 		return     # 372：锁着就藏的（神坛祷告用完了）不出按钮
-	var b := ScrollKey.make(TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)), func(): choose(i))
+	var b := ScrollKey.make(BellKey.label(flow, i, TextTemplate.plain(opt.label_for(), TextTemplate.option_context(ctx, opt)), _owe and not _done), func(): choose(i))
 	b.disabled = not bool(state["ok"])
 	_extra_btns.append(b)
 
@@ -219,6 +221,8 @@ func _build_footer() -> void:
 			var last := AssembleBox.Make.rest_note(flow.run)
 			if last != "" and AssembleBox.Make.why_not(flow.run) == "":
 				row.add_child(UiTheme.make_label(last, 14, UiPalette.HP))
+	if not _done and flow.run != null and BellKey.offered(flow, _node):
+		row.add_child(BellKey.dress(ScrollKey.short(BellKey.text(_owe), toggle_bell), flow))
 	for b in _extra_btns:
 		row.add_child(b)
 
@@ -410,7 +414,14 @@ func proceed() -> void:
 
 ## 选第 i 项（数字键、对不上造物的按钮也走这里）
 func choose(i: int) -> bool:
-	return flow.choose_event(i)
+	return flow.choose_event(i, BellKey.applies(flow, i, _owe))
+
+
+## BELL-01：按下 / 松开校钟，营地原地重画
+func toggle_bell() -> void:
+	_owe = not _owe
+	_tip.hide_tip()
+	_reopen(_payload)
 
 
 ## 造物（测试看）

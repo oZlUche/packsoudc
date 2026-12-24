@@ -135,6 +135,35 @@
       4.0,
       0.35,
       0.08
+    ],
+    "scale_weights": [
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "scale_items": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ]
     ]
   },
   "loss_cost": {
@@ -171,7 +200,9 @@
       "event_herbalist": 1,
       "event_stuck_cart": 1,
       "event_field_stretcher": 1,
-      "event_refugee_weaver": 1
+      "event_refugee_weaver": 1,
+      "event_guild_fire": 1,
+      "event_envoy_toast": 1
     },
     "extract": {
       "extract_default": 1
@@ -212,7 +243,17 @@
     "event_ford_mark": 1,
     "event_wood_post": 1,
     "event_wood_ribbons": 1,
-    "event_wood_ring": 1
+    "event_wood_ring": 1,
+    "event_guild_drying": 1,
+    "event_guild_fire": 1,
+    "event_envoy_seal": 1,
+    "event_envoy_toast": 1
+  },
+  "event_factions": {
+    "event_guild_drying": "hunters",
+    "event_guild_fire": "hunters",
+    "event_envoy_seal": "envoy",
+    "event_envoy_toast": "envoy"
   },
   "search_kinds": {
     "mine": {
