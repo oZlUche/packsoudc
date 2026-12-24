@@ -308,6 +308,8 @@ var theft_settlement: Dictionary = {}
 var andreus_ten: Dictionary = {}
 ## ROLE-COLLECTOR-01 收藏家巡展：金币 / 经验余数 `gold_rem` / `xp_rem`，发起移动时锁定的估值 `locked`（[CollectorExhibit]）。空 = 不写键
 var exhibit: Dictionary = {}
+## PAWN-01 店里的押台；没押过 = null，没东西押着不写键
+var pawn: PawnBoard = null
 ## GARDENER-03：园丁的牌跟着这一局走的数（[GardenerCards]）。空的不写进存档
 var gardener: Dictionary = {}
 ## GALLERY-01 营地陈列室要的：出发背包、打赢的战斗、每件打出的伤害（[code]core/meta/gallery_log.gd[/code]）。空 = 不写键
@@ -2453,8 +2455,8 @@ func _wire_faith_power() -> void:
 	board.placed.connect(_placed)
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName): CollectorWealth.record(self, delta, r))     # COLLECTOR-05 消费账本
 	wallet.changed.connect(func(_b: int, delta: int, r: StringName):
-		if r == &"bet" or (r == FoePrepare.SNATCHED and delta < 0):
-			return     # 赌桌上来回的钱不算赚到、花掉
+		if r == &"bet" or r == PawnBoard.PAWN or r == PawnBoard.REDEEM or (r == FoePrepare.SNATCHED and delta < 0):
+			return     # 赌桌、押台上来回的钱不算赚到、花掉
 		if delta > 0:
 			faith_power.credit(&"earn_money", {"amount": delta})
 		elif delta < 0:
@@ -2546,7 +2548,7 @@ func _grant_temp(inst: ItemInstance) -> void:
 func _drop_temp_on_convert() -> void:
 	if temp_issued.is_empty() or selected_faith == TempLayers.EARTH:
 		return
-	for inst in _owned_now():
+	for inst in _owned_now() + (pawn.board.items() if pawn != null else []):
 		TempLayers.clear(inst as ItemInstance)
 
 
@@ -2779,6 +2781,8 @@ func to_dict() -> Dictionary:
 		out["gallery"] = gallery.duplicate(true)
 	if not exhibit.is_empty():
 		out["exhibit"] = exhibit.duplicate(true)
+	if PawnBoard.left(self) > 0:
+		out["pawn"] = pawn.to_dict()
 	if not gardener.is_empty():
 		out["gardener"] = gardener.duplicate(true)
 	if not escape.is_empty():
@@ -3130,6 +3134,7 @@ static func from_dict(
 		s.star_core.restore(d.star_core)
 	s.board = GridInventory.from_dict(d.get("board", {}), p_items, Vector2i.ZERO, lost)
 	s.storage = ItemStash.from_dict(d.get("storage", {}), p_items)
+	s.pawn = PawnBoard.from_save(d.get("pawn", null), p_items, lost)
 	for inst in lost:
 		s.rehome(inst, s.board, "board")
 	# 正式读档传当前配置（空表也有效）。未传配置的回放和工具按原快照还原。
@@ -3329,7 +3334,7 @@ static func from_dict(
 	s.events.resume_search_rng = s.build_sample
 	s.loot_commits = int(d.get("loot_commits", 0))
 	s.p06_bags = read_p06_bags(d.get("p06_bags", {}), s.build_sample, s.items)
-	for inst in s._owned_now():
+	for inst in s._owned_now() + (s.pawn.board.items() if s.pawn != null else []):
 		var why := TempLayers.sanitize(inst as ItemInstance)
 		if not why.is_empty():
 			push_warning("RunState.from_dict: %s 的临时层%s" % [(inst as ItemInstance).def.id, why])

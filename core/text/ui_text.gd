@@ -391,6 +391,7 @@ const TEXT := {
 	"map.row_coins": {"zh": "带出的钱", "en": "Coins you leave with"},
 	"map.row_coin_value": {"zh": "[coin]%d", "en": "[coin]%d"},
 	"map.row_ground": {"zh": "留在地上", "en": "Left on the Ground"},
+	"map.row_pawn": {"zh": "押着没赎", "en": "Still Pawned"},     # PAWN-01
 	"map.row_items": {"zh": "%d 件 · 值 [coin]%d%s", "en": "%d items · worth [coin]%d%s"},
 	"map.row_items_one": {"zh": "%d 件 · 值 [coin]%d%s", "en": "%d item · worth [coin]%d%s"},
 	"map.extract_ground_tip": {"zh": "地上不参战也不出关，留在地上的不带出去。想带走先放进棋盘（B）", "en": "The Ground doesn't fight and doesn't leave; what's left there stays behind. To take it, put it on the Board (B)"},
@@ -2670,6 +2671,19 @@ const TEXT := {
 	"shop.gap_change": {"zh": "找你", "en": "Change"},
 	"shop.gap_cant_pay": {"zh": "他只付得起", "en": "He only has"},
 	"shop.belt_tip": {"zh": "%s\n%s\n买了直接进腰带（右下角）", "en": "%s\n%s\nGoes straight into your Belt (bottom right)"},
+	"pawn.title": {"zh": "押台", "en": "Pawn"},     # PAWN-01
+	"pawn.tip": {"zh": "押一件，拿这家店收购价 %d%% 的现钱。押着的不占背包，也不算重量。\n这一局里哪家店都能赎，多付 %d%%。离开前没赎的归商人。", "en": "Pawn an item for %d%% of what this shop pays. Pawned items take no space and weigh nothing.\nRedeem at any shop this run for %d%% more. Anything left when you leave the map is the merchant's."},
+	"pawn.key": {"zh": "押", "en": "Pawn"},
+	"pawn.redeem": {"zh": "赎回", "en": "Redeem"},
+	"pawn.unpaid": {"zh": "还没付钱，先成交或拿回来", "en": "Not paid for yet: trade or take it back first"},
+	"pawn.worthless": {"zh": "押不出钱", "en": "Worth nothing here"},
+	"pawn.purse": {"zh": "商人的钱不够押它", "en": "The merchant can't cover it"},
+	"pawn.full": {"zh": "押台放不下了", "en": "No room on the pawn board"},
+	"pawn.done": {"zh": "押了「%s」，拿到 %d 金，赎回要 %d 金", "en": "Pawned %s for %d gold. Redeem for %d gold"},
+	"pawn.got": {"zh": "赎回「%s」，付了 %d 金", "en": "Redeemed %s for %d gold"},
+	"pawn.lost": {"zh": "押在店里的 %d 件没赎，归商人了", "en": "%d pawned items stayed with the merchant"},
+	"pawn.lost_one": {"zh": "押在店里的 %d 件没赎，归商人了", "en": "%d pawned item stayed with the merchant"},
+	"pawn.leave": {"zh": "，押着没赎的 %d 件也不要了", "en": ", giving up %d pawned"},
 	"shop.no_shop": {"zh": "没有店", "en": "No shop here"},
 	"shop.cant_buy": {"zh": "「%s」买不了：%s", "en": "Can't buy \"%s\": %s"},
 	# —— 221 F5a：forge ——

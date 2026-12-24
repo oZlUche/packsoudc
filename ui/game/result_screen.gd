@@ -61,6 +61,8 @@ func open(payload: Dictionary) -> void:
 	_r = payload.get("result", flow.result)
 	_step = 1
 	_build()
+	if _r != null and _r.pawn_lost > 0:
+		say(UiText.tn("pawn.lost", _r.pawn_lost) % _r.pawn_lost)     # PAWN-01
 	show_map_notice()
 
 

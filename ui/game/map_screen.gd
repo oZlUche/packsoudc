@@ -1658,6 +1658,9 @@ func _open_confirm(node: MapNode) -> void:
 			if def.rarity >= 2:
 				rare += 1
 		ledger.add_row(UiText.t("map.row_ground"), UiText.tn("map.row_items", left) % [left, left_value, UiText.t("map.extract_ground_rare") % rare if rare > 0 else ""], UiPalette.STAMINA)
+	var pawned := PawnBoard.left(_run)
+	if pawned > 0:     # PAWN-01：离开前提醒一次，没赎的归商人
+		ledger.add_row(UiText.t("map.row_pawn"), UiText.tn("map.row_items", pawned) % [pawned, PawnBoard.left_value(_run), ""], UiPalette.STAMINA)
 	var buttons := _hbox(8)
 	var go := _button(UiText.t("map.extract_confirm"), func(): confirm_extract(), 14)
 	go.disabled = not affordable

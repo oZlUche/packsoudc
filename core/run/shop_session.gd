@@ -521,6 +521,15 @@ func receive(paid: int) -> void:
 	table_changed.emit()
 
 
+## PAWN-01 押台：付出（负）或收进一笔现钱。秤上摆着东西也行：存档里那份只改钱袋，棋盘还是开张 / 上次成交时的
+func move_cash(delta: int) -> void:
+	purse += delta
+	if node != null and node.content.get("shop", null) is Dictionary:
+		node.content["shop"]["purse"] = purse
+	settle()
+	table_changed.emit()
+
+
 func leave() -> void:
 	if not active:
 		return
