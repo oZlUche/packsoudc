@@ -6,8 +6,8 @@
 ## 出征页问：[method picks] / [method why] / [method loan] / [method can_reserve]；局内问：[method start]（开局一次）、
 ## [method wire]（开局与读档各一次，接信号）、[method on_moved]、[method on_search]、[method rows]、[method actions]；结算问：[method redeem]。
 ##
-## [param ctx]（出征页给的）：`{"graph": 这张图的预览（可能是 null）, "rules": 节点规则, "board": 出征的棋盘, "from": 挑的出生点（-1 = 没挑）, "faith": 选的神（空 = 不奉神）, "meta": 局外存档,
-## "chapter": 图, "enemies": 敌人库, "scale": 规模}`
+## [param ctx]（出征页给的）：`{"graph": 这张图的预览（可能是 null）, "rules": 节点规则, "board": 出征的棋盘, "from": 挑的出生点（-1 = 没挑）,
+## "faith": 选的神（空 = 不奉神）, "meta": 局外存档, "chapter": 图, "enemies": 敌人库, "scale": 规模}`
 class_name SpecialtyEffect
 extends RefCounted
 

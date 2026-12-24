@@ -13,7 +13,6 @@
 class_name BattleSim
 extends RefCounted
 
-const Toss = preload("res://core/battle/brutus_toss.gd")
 ## COLLECTOR-02：展柜组合的定时部分（铁壁、连弩台、攻城锤、回春香）
 const Exhibit = preload("res://core/battle/exhibit_battle.gd")
 const Garden = preload("res://core/battle/garden_battle.gd")
@@ -101,7 +100,7 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 	result.final = ctx.snapshot()
 	var player_rt := ctx.sides[0] as CombatantRuntime
 	result.fired = player_rt.fired.duplicate()
-	result.brutus_paid = player_rt.brutus_paid
+	result.role = player_rt.role
 	if ctx.trace != null:
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "结束", "state": result.final, "winner": result.winner})
 	ctx.emit(BattleEvent.BATTLE_END, -1, {"winner": result.winner})
@@ -115,9 +114,10 @@ static func _next_instant(ctx: BattleContext) -> int:
 	var sys := _next_system_instant(ctx)
 	if sys >= 0 and (best < 0 or sys < best):
 		best = sys
-	var toss_due := Toss.next_due(ctx)
-	if toss_due >= 0 and (best < 0 or toss_due < best):
-		best = toss_due
+	for one in ctx.sides:
+		var role_due := (one as CombatantRuntime).role.next_due(ctx, one) if (one as CombatantRuntime).role != null else -1
+		if role_due >= 0 and (best < 0 or role_due < best):
+			best = role_due
 	var scrap_due := ScrapFire.next_due(ctx)
 	if scrap_due >= 0 and (best < 0 or scrap_due < best):
 		best = scrap_due
@@ -204,10 +204,9 @@ static func _resolve_instant(ctx: BattleContext) -> void:
 			ctx.drain()
 
 	if _both_alive(ctx):
-		Toss.resolve_due(ctx, func(victim: CombatantRuntime, source_side: int, damage: int):
-			DamageResolver.deal(ctx, victim, damage, DamageTypes.PHYSICAL, source_side, 0, DamagePacket.Route.ATTACK, "brutus_toss")
-			ctx.drain()
-		)
+		for one in ctx.sides:
+			if (one as CombatantRuntime).role != null:
+				(one as CombatantRuntime).role.resolve_due(ctx, one)
 		ctx.drain()
 
 	if _both_alive(ctx):
