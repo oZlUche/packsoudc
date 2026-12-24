@@ -23,9 +23,9 @@ script = ExtResource("5_1v11y")
 
 [sub_resource type="Resource" id="Resource_3rgmd"]
 script = ExtResource("1_7tpc1")
-label = "打开来吃（一半对一半：体力加一，或者体力减一）"
+label = "打开来吃（一半对一半：体力加二，或者体力减一）"
 labels = {
-"en": "Open it and eat (even odds: gain a Vitality, or lose one)"
+"en": "Open it and eat (even odds: gain two Vitality, or lose one)"
 }
 requires = Array[ExtResource("4_86bkk")]([SubResource("Resource_1oikl")])
 outcomes = Array[ExtResource("2_31ghu")]([SubResource("Resource_dktti")])

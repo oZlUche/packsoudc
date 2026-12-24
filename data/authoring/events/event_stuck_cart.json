@@ -29,7 +29,7 @@
         },
         {
           "type": "change_money",
-          "amount": 20
+          "amount": 45
         },
         {
           "type": "say",
@@ -48,13 +48,14 @@
       "outcomes": [
         {
           "type": "give_pool_item",
-          "pool": "light_salvage"
+          "pool": "light_salvage",
+          "count": 4
         },
         {
           "type": "say",
-          "text": "车主摆摆手，你收起了路边的{reward_name}。",
+          "text": "车主摆摆手，你收起了路边的{reward_names}。",
           "texts": {
-            "en": "The owner waves you on, and you pick up the {reward_name} by the road."
+            "en": "The owner waves you on, and you pick up the {reward_names} by the road."
           }
         }
       ]
@@ -79,7 +80,7 @@
         {
           "type": "give_pool_item",
           "pool": "workshop_supplies",
-          "count": 2
+          "count": 7
         },
         {
           "type": "say",

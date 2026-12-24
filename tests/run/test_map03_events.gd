@@ -137,7 +137,7 @@ static func run_shrine_take(t: TestCase) -> void:
 
 
 static func run_cornice_safe(t: TestCase) -> void:
-	t.begin("MAP03-E · 岔口：绕稳路耗 1 个行动点，背包一件不动")
+	t.begin("MAP03-E · 岔口：绕稳路不花倒计时，背包一件不动")
 	var c := E._content()
 	var s := _at(c, &"event_ridge_cornice")
 	if s == null:
@@ -146,12 +146,12 @@ static func run_cornice_safe(t: TestCase) -> void:
 	var items := _board(s, c, [[&"shortsword", Vector2i.ZERO], [&"salve", Vector2i(2, 0)]])
 	var clock := s.travel.clock.total
 	t.check(s.events.choose(0), "绕路")
-	t.eq(s.travel.clock.total, clock + 1, "耗 1")
+	t.eq(s.travel.clock.total, clock, "不耗时")
 	t.check(s.board.has_item(items[0].uid) and s.board.has_item(items[1].uid), "一件不少")
 
 
 static func run_cornice_climb(t: TestCase) -> void:
-	t.begin("MAP03-E · 岔口：直上不耗时；只掉最上面一行的一件（跨行的也算），掉在地上、能捡回来；包不掉；同种子同一件")
+	t.begin("MAP03-E · 岔口：直上不耗时、+35；只掉最上面一行的一件（跨行的也算），掉在地上、能捡回来；包不掉；同种子同一件")
 	var c := E._content()
 	var seen := {}
 	for k in 12:
@@ -169,9 +169,11 @@ static func run_cornice_climb(t: TestCase) -> void:
 				bag_uid = inst.uid
 		var got := _detail(s)
 		var clock := s.travel.clock.total
+		var gold: int = s.wallet.balance
 		var before := s.board.items().size() + s.storage.items().size()
 		t.check(s.events.choose(1), "直上")
 		t.eq(s.travel.clock.total, clock, "不耗时")
+		t.eq(s.wallet.balance, gold + 35, "+35")
 		var gone: Array = []
 		for uid in top:
 			if not s.board.has_item(uid):

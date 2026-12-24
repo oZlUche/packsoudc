@@ -17,13 +17,14 @@
       "outcomes": [
         {
           "type": "give_pool_item",
-          "pool": "metal_curios"
+          "pool": "metal_curios",
+          "count": 3
         },
         {
           "type": "say",
-          "text": "底板下面压着{reward_name}。",
+          "text": "底板下面压着{reward_names}。",
           "texts": {
-            "en": "Under the panel lies the {reward_name}."
+            "en": "Under the panel lies the {reward_names}."
           }
         }
       ]

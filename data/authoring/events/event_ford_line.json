@@ -21,12 +21,12 @@
         {
           "type": "give_item",
           "item": "smoked_fish",
-          "count": 2
+          "count": 3
         },
         {
           "type": "give_item",
           "item": "snow_down",
-          "count": 2
+          "count": 3
         },
         {
           "type": "say",
@@ -38,9 +38,9 @@
       ]
     },
     {
-      "label": "一把扯上来（一半可能铁钩换来二十金，一半可能体力减一）",
+      "label": "一把扯上来（一半可能铁钩换来一百金，一半可能体力减一）",
       "labels": {
-        "en": "Yank it up (even odds: an iron hook worth twenty gold, or lose a Vitality)"
+        "en": "Yank it up (even odds: a hundred gold, or lose a Vitality)"
       },
       "requires": [
         {

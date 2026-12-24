@@ -29,7 +29,7 @@
         },
         {
           "type": "change_money",
-          "amount": 15
+          "amount": 45
         },
         {
           "type": "say",
@@ -53,13 +53,13 @@
         {
           "type": "give_pool_item",
           "pool": "mechanism_fasteners",
-          "count": 2
+          "count": 3
         },
         {
           "type": "say",
-          "text": "你卸下一圈齿轮，衣角松开了。拆下来的{reward_name}他说用不上，让你拿走。",
+          "text": "你卸下一圈齿轮，衣角松开了。拆下来的{reward_names}他说用不上，让你拿走。",
           "texts": {
-            "en": "You take off a ring of gears and the sleeve comes free. He says he has no use for the {reward_name} you removed and lets you keep it."
+            "en": "You take off a ring of gears and the sleeve comes free. He says he has no use for the {reward_names} you removed and lets you keep it."
           }
         }
       ]
@@ -82,7 +82,8 @@
         },
         {
           "type": "give_item",
-          "item": "brass_gear"
+          "item": "brass_gear",
+          "count": 3
         },
         {
           "type": "say",

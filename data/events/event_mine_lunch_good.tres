@@ -9,6 +9,7 @@
 
 [sub_resource type="Resource" id="Resource_64g7x"]
 script = ExtResource("3_pb6ip")
+amount = 2
 
 [sub_resource type="Resource" id="Resource_5dmqs"]
 script = ExtResource("4_vjifo")

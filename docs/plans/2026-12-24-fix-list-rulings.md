@@ -9,6 +9,9 @@
 > | [SMALL-READ-01](../collaboration/推进/发布/2026-12-24-内容第三十七批.md#small-read-01) | 小字看得清 | fix-06 | `collab/small-read-01-r1` | 已入 main #3386 |
 > | [LANG-HOUR-01](../collaboration/推进/发布/2026-12-24-内容第三十七批.md#lang-hour-01) | 英文和大字号的头一个小时 | fix-06 | `collab/lang-hour-01-r1` | 已入 main #3396 |
 > | [EVENT-EVEN-02](../collaboration/推进/发布/2026-12-24-内容第三十七批.md#event-even-02) | 三十则偏弱的事件 | fix-06 | `collab/event-even-02-r1` | 已指定，待开工 |
+> | [SMALL-READ-01](../collaboration/推进/发布/2026-12-24-内容第三十七批.md#small-read-01) | 小字看得清 | fix-06 | `collab/small-read-01-r1` | 已指定，待开工 |
+> | [LANG-HOUR-01](../collaboration/推进/发布/2026-12-24-内容第三十七批.md#lang-hour-01) | 英文和大字号的头一个小时 | fix-06 | `collab/lang-hour-01-r1` | 已指定，待开工 |
+> | [EVENT-EVEN-02](../collaboration/推进/发布/2026-12-24-内容第三十七批.md#event-even-02) | 三十则偏弱的事件 | fix-06 | `collab/event-even-02-r1` | 已交 |
 >
 > 全稿都已接手。
 

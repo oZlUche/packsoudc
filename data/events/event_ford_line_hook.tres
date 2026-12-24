@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="Resource_p2tkv"]
 script = ExtResource("3_t65dn")
-amount = 20
+amount = 100
 
 [sub_resource type="Resource" id="Resource_hmd80"]
 script = ExtResource("4_e8e5s")

@@ -28,13 +28,14 @@
         },
         {
           "type": "give_pool_item",
-          "pool": "metal_curios"
+          "pool": "metal_curios",
+          "count": 2
         },
         {
           "type": "say",
-          "text": "齿轮咬上了，锁芯转了半圈。门里放着{reward_name}，名牌上的名字已经磨平了。",
+          "text": "齿轮咬上了，锁芯转了半圈。门里放着{reward_names}，名牌上的名字已经磨平了。",
           "texts": {
-            "en": "The gear catches and the lock turns half a circle. Inside lies the {reward_name}. The name on the plate has worn away."
+            "en": "The gear catches and the lock turns half a circle. Inside lies the {reward_names}. The name on the plate has worn away."
           }
         }
       ]
@@ -51,7 +52,7 @@
         {
           "type": "give_pool_item",
           "pool": "workshop_supplies",
-          "count": 3
+          "count": 6
         },
         {
           "type": "say",

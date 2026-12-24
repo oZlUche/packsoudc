@@ -15,7 +15,7 @@ script = ExtResource("3_20dn0")
 [sub_resource type="Resource" id="Resource_gc2cq"]
 script = ExtResource("4_ji4er")
 pool = &"food_supply"
-count = 3
+count = 4
 
 [sub_resource type="Resource" id="Resource_22ivb"]
 script = ExtResource("5_ufieh")
@@ -35,12 +35,13 @@ outcomes = Array[ExtResource("2_6kmoh")]([SubResource("Resource_b3fum"), SubReso
 [sub_resource type="Resource" id="Resource_yqdlg"]
 script = ExtResource("4_ji4er")
 pool = &"wrapping_material"
+count = 3
 
 [sub_resource type="Resource" id="Resource_xrapl"]
 script = ExtResource("5_ufieh")
-text = "你收起还能使用的{reward_name}，留下没有拆开的内包。"
+text = "你收起还能使用的{reward_names}，留下没有拆开的内包。"
 texts = {
-"en": "You keep the {reward_name} that's still usable and leave the inner pack unopened."
+"en": "You keep the {reward_names} that's still usable and leave the inner pack unopened."
 }
 
 [sub_resource type="Resource" id="Resource_2a650"]
@@ -55,7 +56,7 @@ outcomes = Array[ExtResource("2_6kmoh")]([SubResource("Resource_yqdlg"), SubReso
 script = ExtResource("4_ji4er")
 pool = &"wrapping_material"
 key = &"oilcloth"
-count = 2
+count = 4
 
 [sub_resource type="Resource" id="Resource_vc41v"]
 script = ExtResource("5_ufieh")

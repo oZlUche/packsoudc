@@ -17,12 +17,13 @@ item = &"brass_gear"
 [sub_resource type="Resource" id="Resource_r375v"]
 script = ExtResource("4_kn8u2")
 pool = &"metal_curios"
+count = 2
 
 [sub_resource type="Resource" id="Resource_s2oky"]
 script = ExtResource("5_si1ck")
-text = "齿轮咬上了，锁芯转了半圈。门里放着{reward_name}，名牌上的名字已经磨平了。"
+text = "齿轮咬上了，锁芯转了半圈。门里放着{reward_names}，名牌上的名字已经磨平了。"
 texts = {
-"en": "The gear catches and the lock turns half a circle. Inside lies the {reward_name}. The name on the plate has worn away."
+"en": "The gear catches and the lock turns half a circle. Inside lies the {reward_names}. The name on the plate has worn away."
 }
 
 [sub_resource type="Resource" id="Resource_n70wd"]
@@ -45,7 +46,7 @@ script = ExtResource("8_rixhy")
 [sub_resource type="Resource" id="Resource_wq3bt"]
 script = ExtResource("4_kn8u2")
 pool = &"workshop_supplies"
-count = 3
+count = 6
 
 [sub_resource type="Resource" id="Resource_xwxlh"]
 script = ExtResource("5_si1ck")

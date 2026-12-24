@@ -49,6 +49,8 @@ var unknown := {}
 var rates := {}
 var _held: Array = []
 var _drawn := {}
+## 按奖励定价付钱的选项，这一份奖励有几件（价钱是几件合起来的）
+var _priced := 1
 ## 正在往下数的接续事件
 var _open: Array[StringName] = []
 
@@ -149,13 +151,17 @@ func _short(label: String) -> String:
 	var out := label.get_slice("（", 0)
 	for id: StringName in c.items.ids():
 		out = out.replace("{item:%s}" % id, Names.of(c.items.get_def(id)))
-	return out.replace("{reward_name}", "那一件").replace("{lose_name}", "一件").replace(" ×{lose_item_count}", "").replace(" ×{has_item_count}", "").replace("{change_money_amount|abs} ", "")
+	return out.replace("{reward_name}", "那一件").replace("{reward_names}", "那几件").replace("{lose_name}", "一件").replace(" ×{lose_item_count}", "").replace(" ×{has_item_count}", "").replace("{change_money_amount|abs} ", "")
 
 
 ## 一个选项的 [平均, 最差]
 func _sum(o: EventOption, row: Dictionary) -> Array:
 	var mean := 0.0
 	var worst := 0.0
+	_priced = 1
+	for x in o.outcomes:
+		if x is GivePoolItem:
+			_priced = (x as GivePoolItem).count
 	for x in o.outcomes:
 		var v := _price(x, row)
 		mean += v[0]
@@ -179,7 +185,7 @@ func _price(x: EventOutcome, row: Dictionary) -> Array:
 		return [0.0, 0.0]
 	if x is ChangeMoney:
 		var m := x as ChangeMoney
-		return _one(row, "coin", -_pool(&"medicine", 1, true) * m.reward_price_mult if m.reward_key != &"" else float(m.amount))
+		return _one(row, "coin", -_pool(&"medicine", _priced, true) * m.reward_price_mult if m.reward_key != &"" else float(m.amount))
 	if x is WinMoney:
 		_add(row, "coin", (x as WinMoney).amount * (x as WinMoney).chance)
 		return [(x as WinMoney).amount * (x as WinMoney).chance, 0.0]
