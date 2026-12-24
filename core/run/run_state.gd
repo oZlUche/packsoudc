@@ -3843,6 +3843,11 @@ func dispose() -> void:
 		if o != null:
 			_cut_signals(o)
 	loot_seen = Callable()
+	# 行进那头挂着的函数抓着这一局（压舱、免费步……）：不放手，这一局连图带道具一直留在内存里
+	if travel != null:
+		for p in travel.get_property_list():
+			if p["type"] == TYPE_CALLABLE:
+				travel.set(p["name"], Callable())
 
 
 ## 把 [param o] 身上所有信号的所有连接断掉
