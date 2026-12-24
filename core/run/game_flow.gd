@@ -4823,6 +4823,8 @@ func _settle_run() -> void:
 			meta.cloud_learned = true     # HIDDEN-05
 		if run != null and run.root_house.get("entered", false):
 			meta.root_house_learned = true     # HIDDEN-06
+		if run != null and run.rolling_hold.get("entered", false):
+			meta.rolling_hold_learned = true     # HIDDEN-07
 		if run != null and not run.core_encounter.is_empty():
 			meta.core_journal = CoreEncounter.merge(meta.core_journal, run.core_encounter)
 			if run.core_reward.get("result", {}).get("kind") == "clue" and run.core_reward.spent:
@@ -5282,6 +5284,32 @@ func root_house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
 				last_house_got = RootHouse.cut(run, at)
 		&"leave":
 			ok = RootHouse.leave(run)
+	if not ok:
+		return false
+	save()
+	if run.is_over():
+		_flush()
+	return true
+
+
+## HIDDEN-07 晃货舱：进门、往一边压（[param dir] = [constant RollingHold.DIRS] 的下标）、走。每一下当场存档
+var last_hold_got: Array[ItemInstance] = []
+
+
+func rolling_hold_do(act: StringName, dir: int = 0) -> bool:
+	last_hold_got = []
+	if screen != Screen.MAP or run == null:
+		return false
+	var ok := false
+	match act:
+		&"enter":
+			ok = RollingHold.enter(run)
+		&"push":
+			ok = RollingHold.can_push(run, dir)
+			if ok:
+				last_hold_got = RollingHold.push(run, dir)
+		&"leave":
+			ok = RollingHold.leave(run)
 	if not ok:
 		return false
 	save()

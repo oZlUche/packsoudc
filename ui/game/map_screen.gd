@@ -565,6 +565,10 @@ func _sync_station() -> void:
 			var cloud_tag := CloudStationBox.label(_run, int(_run.cloud.node))
 			if cloud_tag != "":
 				tags[int(_run.cloud.node)] = cloud_tag
+		if RollingHold.found(_run):     # HIDDEN-07
+			var hold_tag := RollingHoldBox.label(_run, int(_run.rolling_hold.node))
+			if hold_tag != "":
+				tags[int(_run.rolling_hold.node)] = hold_tag
 		if not _run.root_house.is_empty():     # HIDDEN-06
 			var house_tag := RootHouseBox.label(_run, int(_run.root_house.node))
 			if house_tag != "":
@@ -720,6 +724,77 @@ func house_do(act: StringName, at: Vector2i = Vector2i.ZERO) -> bool:
 			_sync_station()
 	if RootHouse.inside(_run) and _map_available():
 		_open_house()
+	return ok
+#endregion
+
+
+#region HIDDEN-07 晃货舱
+var _hold_button: Button = null
+var _hold_shade: Control = null
+var _hold_box: RollingHoldBox = null
+
+
+## 地图空下来时：门露出来了、或欠着一句提示就说；站在门口亮出键；人在里面时窗就开着
+func _sync_hold() -> void:
+	if _hold_button == null:
+		_hold_button = _button(RollingHoldBox.enter_text(), _open_hold, 20)
+		_hold_button.name = "RollingHold"
+		add_child(_hold_button)
+		_hold_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_hold_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_hold_button.offset_top = -130
+		_hold_button.offset_bottom = -76
+	var free := _map_available() and _coach == null
+	_hold_button.visible = free and RollingHold.can_enter(_run)
+	if not free:
+		return
+	var news := RollingHold.news(_run)
+	if news != &"":
+		var line := RollingHoldBox.clue() if news == &"open" else RollingHoldBox.hint()
+		_say(line)
+		_note("　" + line)
+		_hud_host.notice(line)
+		flow.save()
+	if RollingHold.inside(_run):
+		_open_hold()
+
+
+func _open_hold() -> void:
+	if not RollingHold.inside(_run) and not (_map_available() and _coach == null and RollingHold.can_enter(_run)):
+		return
+	_confirm = _shade(0.7, true)
+	_hold_shade = _confirm
+	var panel := _modal_panel(RollingHoldBox.title(), 20)
+	_confirm.get_child(0).add_child(panel)
+	_hold_box = RollingHoldBox.new()
+	_hold_box.setup(_run, func(act: StringName, dir: int) -> void: hold_do(act, dir))
+	panel.content.add_child(_hold_box)
+
+
+func hold_box() -> RollingHoldBox:
+	return _hold_box if _confirm != null and _confirm == _hold_shade else null
+
+
+func hold_do(act: StringName, dir: int = 0) -> bool:
+	if hold_box() != null:
+		cancel_extract()
+	if act == &"cancel":
+		return true
+	var coins := _run.wallet.balance
+	var ok := flow.rolling_hold_do(act, dir)
+	if not is_inside_tree():
+		return ok
+	if ok:
+		_after_move()
+		for inst in flow.last_hold_got:
+			_on_card_gift(inst, true)
+		if _run.wallet.balance > coins:
+			_hud_host.notice(RollingHoldBox.coins_text(_run.wallet.balance - coins))
+		if act == &"leave":
+			_note("　" + RollingHoldBox.bye())
+			_hud_host.notice(RollingHoldBox.bye())
+	if RollingHold.inside(_run) and _map_available():
+		_open_hold()
 	return ok
 #endregion
 
@@ -1423,6 +1498,8 @@ func _process(_delta: float) -> void:
 		_sync_cloud()
 	if _run != null and not _run.root_house.is_empty():
 		_sync_house()
+	if _run != null and not _run.rolling_hold.is_empty():
+		_sync_hold()
 	if _run != null:
 		_sync_ways_out()
 	if _station_button != null:
@@ -3029,6 +3106,8 @@ func node_tip_text(id: int) -> String:
 		library = RootHouseBox.label(_run, id, true)     # HIDDEN-06
 	if library == "" and RoadWagon.visible_to_player(_run) and int(_run.wagon.node) == id:
 		library = WaysOutText.wagon_tip(_run)     # EXTRACT-01
+	if library == "":
+		library = RollingHoldBox.label(_run, id, true)     # HIDDEN-07
 	if library == "":
 		library = GardenerField.label(_run, id)     # GARDENER-02
 	if library == "":

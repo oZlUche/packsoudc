@@ -51,6 +51,8 @@ var loft := {}
 var cloud := {}
 ## HIDDEN-06 根下人家（[RootHouse]）；没拔出洞口为空
 var root_house := {}
+## HIDDEN-07 晃货舱（[RollingHold]）；没露出门、也没给过提示为空
+var rolling_hold := {}
 var library_destination := -1
 var library_enabled := false
 var library_learned := false
@@ -648,7 +650,7 @@ func _remark_extracts() -> void:
 
 ## 人在隐藏区里（停摆夹层、冰下的路、老班房）：大图上走不了，猎手也不动
 func in_hideout() -> bool:
-	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self) or RootHouse.inside(self)
+	return StillLoft.inside(self) or IceRoad.inside(self) or Bunkhouse.inside(self) or CloudStation.inside(self) or RootHouse.inside(self) or RollingHold.inside(self)
 
 
 ## 走一步。开着的商店 / 搜索先关掉（随时可以离开）；没拿的战利品、地上的东西都留在这个点上（3.4 / 084：离开就是清的时机）；
@@ -3013,6 +3015,8 @@ func to_dict() -> Dictionary:
 		out["cart"] = cart.bed.to_dict()
 	if not root_house.is_empty():
 		out["root_house"] = root_house.duplicate(true)
+	if not rolling_hold.is_empty():
+		out["rolling_hold"] = rolling_hold.duplicate(true)
 	if not cloud.is_empty():
 		out["cloud"] = cloud.duplicate(true)
 	if not wagon.is_empty():
@@ -3559,6 +3563,8 @@ static func from_dict(
 		MineCart.give_back(s, d.cart)
 	if d.has("root_house"):
 		s.root_house = RootHouse.read(s, d.root_house)
+	if d.has("rolling_hold"):
+		s.rolling_hold = RollingHold.read(s, d.rolling_hold)
 	if d.has("cloud"):
 		s.cloud = CloudStation.read(s, d.cloud)
 	if d.has("wagon"):
