@@ -53,23 +53,23 @@ static func _trip(t: TestCase, game, ruins: bool, rest: bool, invalid: bool) -> 
 		m._view.finish_hop()
 		m._view.finish_land()
 		m._process(0.1)
-		var btn: Button = m._field_rest_button
+		var btn: RestKey = m._field_rest_button
 		if btn == null or not btn.is_visible_in_tree() or btn.disabled:
 			print("unavailable ", f.field_rest_preview(), " ", r.current_node().is_visited())
 			t.check(false, "地图入口可用")
 			return
-		print("preview ", btn.text.replace("\n", " "))
+		print("preview ", btn.tip_words())
 		if invalid:
 			if not ruins:
 				var cd := CountdownModule.of(r)
 				var closing := r.map.get_node(cd.closing_extract_id())
 				r.travel.clock.spend(cd.left() - PaidExtracts.closes_at(closing) - 1)
 				var observed := r.travel.clock.total
-				var old := btn.text
+				var old := btn.tip_words()
 				btn.pressed.emit()
-				print("stale ", old, " now ", btn.text, " used ", r.field_rest_used, " time ", observed, " -> ", r.travel.clock.total)
-				t.check(not r.field_rest_used and observed == r.travel.clock.total and before == r.vitality.current and btn.text != old, "提示已变只刷新")
-				t.check(str(closing.id) in btn.text, "预告关闭的出口")
+				print("stale ", old, " now ", btn.tip_words(), " used ", r.field_rest_used, " time ", observed, " -> ", r.travel.clock.total)
+				t.check(not r.field_rest_used and observed == r.travel.clock.total and before == r.vitality.current and btn.tip_words() != old, "提示已变只刷新")
+				t.check(btn.closing and int(m._field_rest_preview["closing_extract"]) == closing.id, "预告关闭的出口")
 				btn.pressed.emit()
 				t.check(r.field_rest_used and cd.extract_closed(closing) and r.travel.clock.total == observed + 2, "复核后点击才关闭出口")
 				return
