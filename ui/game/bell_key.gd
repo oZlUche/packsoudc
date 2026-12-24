@@ -33,10 +33,10 @@ static func applies(flow: GameFlow, i: int, on: bool) -> bool:
 
 
 ## 选项的字：欠着的时候写明之后怎么还
-static func label(flow: GameFlow, i: int, text: String, on: bool) -> String:
+static func label(flow: GameFlow, i: int, plain: String, on: bool) -> String:
 	if not applies(flow, i, on):
-		return text
-	return UiText.t("bell.option") % [text, BellModule.plan_text(BellModule.split(flow.run.events.option_time(i)))]
+		return plain
+	return UiText.t("bell.option") % [plain, BellModule.plan_text(BellModule.split(flow.run.events.option_time(i)))]
 
 
 ## 选项的状态（[method NodeEvents.option_state] 的形状）：本来能选、但欠不起的灰掉
