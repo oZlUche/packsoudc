@@ -2,16 +2,21 @@
 ## 图标就是地图上的那一枚（155：`assets/nodes/<type>.png`，按类型色着色；缺图画圆里一个字），名字是 [constant MapNodeStyle.NAMES] 的短名。
 ## 184：最上面一行「你」是玩家的小兵棋子，「出生」那一行是 182 的小旗（原色不着色）
 ## 267：材料节点（矿脉 / 林地 / 遗骸 / 符文堆）各算一行（图上有才列，排在「搜索」后面）；
-## 最下面一段「产物」：由外到内每种环一行，写产物表里倍率 ≥ 1.5 的标签名
+## SMALL-READ-01：「产物」那一段（由外到内每种环一行，写产物表里倍率 ≥ 1.5 的标签名）收进「资源点」那一行的悬浮说明
 ##
 ## 作者 2026-11-21：像卷轴一样收起 —— 挂杆下第一行写「图例」，点一下整幅卷起（只剩挂杆、「图例」和旗尾），再点放下；
 ## 卷起 / 放下约 0.2 秒（关了动效就直接切）。默认放下，记在设置里（[member GameSettings.legend_open]）。
 ## 教程要指名字时可以 [method set_expanded] 临时放下
 extends HudWidget
 
-const ICON := 24.0
+const ICON := 28.0
+## SMALL-READ-01：字号（按设置放大）；一列最高这么高，再多就两列，还放不下只留图标
+const FONT_SIZE := 20
+const COLUMN_H := 440.0
+const ICON_COLUMNS := 4
 const ROW_GAP := 4.0
 const TEXT_GAP := 8.0
+const COLUMN_GAP := 18.0
 ## 232（作者 19:23 选 10）：图例的底是一面双尾旗（`hud/legend_pennant` 九宫格，钉子、绳、横杆都在图里），白字；最窄这么宽，英文长名往宽撑
 const PENNANT := "hud/legend_pennant"
 ## 385：深石板底的内边距
@@ -22,7 +27,9 @@ const SCROLL_SEC := 0.2
 
 static var _dark_theme: Theme = null
 
-var _rows: VBoxContainer
+var _rows: HBoxContainer
+## 这会儿的每一行（分列以前的顺序）
+var _list: Array[Control] = []
 ## 挂杆下的「图例」
 var _title: Label
 ## 卷起来的那一截：裁掉露在高度外的行
@@ -46,6 +53,7 @@ func _init() -> void:
 	_title.name = "Title"
 	_title.theme_type_variation = UiTheme.LABEL_HUD
 	_title.text = UiText.t("hud.legend")
+	_title.add_theme_font_size_override("font_size", UiTheme.sz(FONT_SIZE))
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_title)
@@ -54,7 +62,7 @@ func _init() -> void:
 	_clip.clip_contents = true
 	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_clip)
-	_rows = UiTheme.vbox(int(ROW_GAP))
+	_rows = UiTheme.hbox(int(COLUMN_GAP))
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clip.add_child(_rows)
 
@@ -138,6 +146,34 @@ func _gui_input(event: InputEvent) -> void:
 	super(event)
 
 
+## SMALL-READ-01：分列 —— 一列放得下就一列，不然两列，再不然只留图标（停上去出名字）
+func _lay_out() -> void:
+	var cols := 1
+	if _column_h(_list.size()) > COLUMN_H:
+		cols = 2
+	if _column_h(ceili(_list.size() / 2.0)) > COLUMN_H:
+		cols = ICON_COLUMNS
+		for row in _list:
+			var name_ := row.get_child(-1) as Label
+			if row.get_child_count() > 1:
+				name_.visible = false
+				row.mouse_filter = Control.MOUSE_FILTER_PASS
+				row.tooltip_text = name_.text if row.tooltip_text == "" else name_.text + "\n" + row.tooltip_text
+	var each := ceili(_list.size() / float(cols))
+	for c in cols:
+		var col := UiTheme.vbox(int(ROW_GAP))
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rows.add_child(col)
+		for row in _list.slice(c * each, (c + 1) * each):
+			col.add_child(row)
+
+
+## 这么多行叠起来多高
+func _column_h(count: int) -> float:
+	var line := maxf(ICON, get_theme_default_font().get_height(UiTheme.sz(FONT_SIZE)))
+	return count * (line + ROW_GAP)
+
+
 ## 产物段只写倍率到这么高的标签
 const PRODUCE_SHOWN := 1.5
 
@@ -150,6 +186,10 @@ func types() -> Array[StringName]:
 	var have := {}
 	for id_ in run.map.node_ids():
 		var n := run.map.get_node(id_)
+		if Weather.hidden(run, id_):     # SMALL-READ-01：现在看不清的不列；起雾时地图上画的是问号，夜里只有一个点
+			if not Night.dark(run):
+				have[&"random"] = true
+			continue
 		have[MapNodeStyle.key_of(n)] = true     # 揭开了的随机点按揭开的算；267：材料节点按种类
 	for t in MapNodeStyle.STYLES:
 		if have.has(t) and MapNodeStyle.NAMES.has(t):
@@ -214,35 +254,38 @@ func refresh() -> void:
 	if _rows == null:
 		return
 	UiTheme.clear_children(_rows)
+	_list.clear()
 	if run == null:
 		return
 	if run.map != null:
 		_add_row(&"", UiText.t("hud.you"), UiTheme.ART_LEGEND_PAWN)
-	for t in types():
+	var kinds := types()
+	var produce := produce_lines()
+	var source: StringName = &"search_resource" if kinds.has(&"search_resource") else &"search"
+	for t in kinds:
 		_add_row(t, MapNodeStyle.name_of(t), UiTheme.ART_LEGEND_FLAG if t == &"spawn" else "")
+		if t == source and not produce.is_empty():     # SMALL-READ-01：哪一环多产什么，停在这一行上看
+			_list[-1].mouse_filter = Control.MOUSE_FILTER_PASS
+			_list[-1].tooltip_text = UiText.t("hud.produce") + "\n" + "\n".join(produce)
 	if run.weather != &"":     # WEATHER-01：这一趟的天候，停上去看一好一坏
 		_add_row(&"", Weather.title(run.weather), "")
-		var row := _rows.get_child(-1) as Control
+		var row := _list[-1]
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.tooltip_text = Weather.tip(run.weather)
 		(row.get_child(0) as _Mark).weather = run.weather
 	var look := MendedPlaces.look(run)
 	if not look.is_empty():     # TRACE-01：这张图修好的那处，停上去看它带来什么
 		_add_row(&"", UiText.t("mend." + String(look["key"])), "")
-		var row := _rows.get_child(-1) as Control
+		var row := _list[-1]
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.tooltip_text = UiText.t("mend.%s_tip" % look["key"])
 		(row.get_child(0) as _Mark).mended = String(look["key"])
 	if Night.dark(run):     # NIGHT-01
 		_add_row(&"", UiText.t("night.title"), "", false)
-		var row := _rows.get_child(-1) as Control
+		var row := _list[-1]
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.tooltip_text = Night.tip()
-	var produce := produce_lines()
-	if not produce.is_empty():
-		_add_row(&"", UiText.t("hud.produce"), "", false)
-		for line in produce:
-			_add_row(&"", line, "", false)
+	_lay_out()
 	_apply_expanded()
 
 
@@ -258,17 +301,16 @@ func _add_row(type: StringName, p_text: String, art_name: String, with_mark: boo
 	var name_ := Label.new()
 	name_.theme_type_variation = UiTheme.LABEL_HUD
 	name_.text = p_text
+	name_.add_theme_font_size_override("font_size", UiTheme.sz(FONT_SIZE))
 	name_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(name_)
-	_rows.add_child(row)
+	_list.append(row)
 
 
 ## 一行的名字（测试看）
 func row_names() -> Array[String]:
 	var out: Array[String] = []
-	if _rows == null:
-		return out
-	for row in _rows.get_children():
+	for row in _list:
 		out.append((row.get_child(row.get_child_count() - 1) as Label).text)
 	return out
 
