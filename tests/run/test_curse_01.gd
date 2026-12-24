@@ -67,7 +67,7 @@ static func run_blade(t: TestCase) -> void:
 
 
 static func run_lamp(t: TestCase) -> void:
-	t.begin("倒着点的灯 · 上方整列空着才亮，空几格回几份；隔一格有东西也灭；顶在最上面也灭；横放要两列都空")
+	t.begin("倒着点的灯 · 指着的那条空着才亮，空几格回几份；隔一格有东西也灭；顶在最上面也灭；转了看另一边")
 	var db := U1._db()
 	var made := func(at: Vector2i, rot: int, block: Vector2i) -> Array:
 		var board := U1._board()
@@ -80,8 +80,8 @@ static func run_lamp(t: TestCase) -> void:
 	t.eq(made.call(Vector2i(2, 3), 0, Vector2i(-1, -1)), [3, true, 36.0], "上面空 3 格：每次 36")
 	t.eq(made.call(Vector2i(2, 3), 0, Vector2i(2, 0)), [0, false, 0.0], "最顶上有一件：灭")
 	t.eq(made.call(Vector2i(2, 0), 0, Vector2i(-1, -1)), [0, false, 0.0], "顶在最上面：灭")
-	t.eq(made.call(Vector2i(2, 4), 1, Vector2i(-1, -1)), [8, true, 96.0], "横放：两列共 8 格")
-	t.eq(made.call(Vector2i(2, 4), 1, Vector2i(3, 0)), [0, false, 0.0], "横放，有一列被占：灭")
+	t.eq(made.call(Vector2i(2, 4), 1, Vector2i(-1, -1)), [4, true, 48.0], "转一下朝右：数到右边沿")
+	t.eq(made.call(Vector2i(2, 4), 1, Vector2i(5, 4)), [0, false, 0.0], "朝右，右边有东西：灭")
 
 
 static func run_page(t: TestCase) -> void:

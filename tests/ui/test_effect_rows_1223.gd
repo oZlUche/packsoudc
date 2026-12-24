@@ -4,6 +4,7 @@ extends RefCounted
 
 static func run(t) -> void:
 	_test_mark(t)
+	_test_says(t)
 	_test_prose(t)
 	_test_layout(t)
 	_test_items(t)
@@ -20,6 +21,17 @@ static func _test_mark(t) -> void:
 	t.eq(_rows("耐久 5 / 5\n用完就碎"), ["耐久|5 / 5", "用完就碎"], "剩余 / 上限是一个数；没有数的行照旧")
 	t.eq(_rows("[格挡挡下攻击时] 每 3.0 秒最多一次，【强攻】×2"), ["[格挡挡下攻击时] 每 3.0 秒最多一次，【强攻】|×2"], "冷却的数不拆开")
 	t.eq(_rows("[color=@grant]护甲 +8、生命 +20[/color]"), ["[color=@grant]护甲[/color]|[color=@grant]+8[/color]", "[color=@grant]　生命[/color]|[color=@grant]+20[/color]"], "跨段的颜色补齐")
+
+
+## 作者 12-24：效果写明对象和动作，加和去同一种写法；条件带数的，条件一行、效果另起一行
+static func _test_says(t) -> void:
+	var opp := CombatEffect.Target.OPPONENT
+	t.eq(EffectSays.gain(CombatEffect.Target.SELF, EffectSays.axis(StatAxes.REGEN_HP, 1)), "自身获得【回春】×1", "给自己")
+	t.eq(EffectSays.gain(opp, EffectSays.stacks("流血", 2, true)), "对手获得流血×2", "给对手；元素状态不加书名号")
+	t.eq(EffectSays.lose(opp, EffectSays.stacks("加速", 2)), "对手失去【加速】×2", "去掉")
+	t.eq(_rows("[出手时] 自身获得【回春】×1"), ["[出手时] 自身获得【回春】|×1"], "层数在右列")
+	t.eq(Array(EffectRows.mark_tail("[出手时] 若对手流血至少 3 层，自身获得【血怒】×1，对手失去【加速】×2").replace(EffectRows.SEP, "|").split("\n")),
+		["[出手时] 若对手流血至少 3 层", "　自身获得【血怒】|×1", "　对手失去【加速】|×2"], "条件自己一行，效果一项一行")
 
 
 static func _test_prose(t) -> void:

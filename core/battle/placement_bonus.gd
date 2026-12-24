@@ -7,9 +7,9 @@ extends Resource
 const RIGHT_CLEAR := "right_clear"
 ## 占着棋盘最上一行
 const TOP_ROW := "top_row"
-## 正上方那一排都空着（同矿灯，[ClearAbove]）
+## 指着的那格空着（同矿灯，[ClearAbove]；没转时朝上）
 const ABOVE_CLEAR := "above_clear"
-## 往上每连着空一格给一份，最多 [member most] 份
+## 指着的方向每连着空一格给一份，最多 [member most] 份
 const EACH_ABOVE := "each_above"
 
 @export_enum("right_clear", "top_row", "above_clear", "each_above") var when: String = RIGHT_CLEAR

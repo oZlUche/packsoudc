@@ -1,8 +1,8 @@
-## FLASK-01 瓶罐（docs/plans/2026-12-24-shields-and-flasks.md 第二节）：自己不出手，上方挨着的那件武器第一次出手时跟着扔出去。
+## FLASK-01 瓶罐（docs/plans/2026-12-24-shields-and-flasks.md 第二节）：自己不出手，指着的那件武器第一次出手时跟着扔出去。
 ##
 ## 效果都写在道具自己的规则里（[OnItemFired] 的 ABOVE 来源 + 每场一次），这里只放共用的三件事：
-## 头顶是谁、没起作用时写一笔、战记和提示上的句子。
-## 「上方」按屏幕算，不跟着道具转，左右和下方都不算。
+## 指着谁、没起作用时写一笔、战记和提示上的句子。
+## 没转时朝上，跟着道具转（[ItemSide]），别的三边都不算。
 class_name FlaskToss
 extends RefCounted
 
@@ -12,7 +12,7 @@ const VOID_ARMOR := "void_armor"       # 对手没有护甲
 const STRIP := "strip"                 # 打掉了多少护甲
 
 
-## 这种东西是不是跟着上方出手的
+## 这种东西是不是跟着指着的那件出手的
 static func follows(def: ItemDef) -> bool:
 	return def != null and def.combat != null and listens(def.combat.rules)
 
@@ -21,33 +21,19 @@ static func listens(rules: Array[AbilityRule]) -> bool:
 	return rules.any(func(r: AbilityRule) -> bool: return r != null and r.trigger is OnItemFired and (r.trigger as OnItemFired).source == OnItemFired.Source.ABOVE)
 
 
-## 头顶那几格（相对原点）：每一列最上面那格的上一格，转了朝向也还是屏幕上方
-static func cells_over(def: ItemDef, rot: int) -> Array[Vector2i]:
-	var top := {}
-	for c in def.cells_rotated(rot):
-		if not top.has(c.x) or c.y < int(top[c.x]):
-			top[c.x] = c.y
-	var xs := top.keys()
-	xs.sort()
-	var out: Array[Vector2i] = []
-	for x: int in xs:
-		out.append(Vector2i(x, int(top[x]) - 1))
-	return out
-
-
-## 头顶挨着的道具 uid，从左到右，不重复
+## 指着的道具 uid，不重复
 static func above(board: GridInventory, inst: ItemInstance) -> Array[int]:
 	var out: Array[int] = []
 	if board == null or inst == null or inst.def == null or not board.has_item(inst.uid):
 		return out
-	for c in cells_over(inst.def, inst.rotation):
-		var uid := board.cell_uid(inst.origin + c)
+	for c in ItemSide.of(inst):
+		var uid := board.cell_uid(c)
 		if uid != GridInventory.EMPTY_UID and uid != inst.uid and not out.has(uid):
 			out.append(uid)
 	return out
 
 
-## 编译时记下每只瓶罐听谁：头顶那件这一场真的参战才算
+## 编译时记下每只瓶罐听谁：指着的那件这一场真的参战才算
 static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 	for item in spec.items:
 		if listens(item.rules):

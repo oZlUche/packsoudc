@@ -95,6 +95,9 @@ static func run_blank(t: TestCase) -> void:
 	t.eq(BagCatalog.kinds_of(board), {&"weapon": [board.items()[1].uid]}, "只剩另一把")
 	board = Bosses._board(t, c, [["knife", Vector2i(2, 0)], ["blank_tag", Vector2i(3, 0)]])
 	t.eq((BagCatalog.kinds_of(board).get(&"weapon", []) as Array).size(), 1, "贴在旁边不算")
+	board = Bosses._board(t, c, [["knife", Vector2i(2, 0)]])
+	t.check(board.place(ItemInstance.create(c.items.get_def(&"blank_tag")), Vector2i(3, 0), 3), "铭牌转朝左")
+	t.check(not BagCatalog.kinds_of(board).has(&"weapon"), "指着左边那把：不算")
 
 
 static func run_each(t: TestCase) -> void:

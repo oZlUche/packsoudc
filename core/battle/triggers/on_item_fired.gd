@@ -8,7 +8,7 @@ extends Trigger
 enum Source {
 	ANY,     ## 符合 same_side 的任何物品
 	LINKED,  ## 只听通过增益／受益格与本物品连结的物品
-	ABOVE,   ## FLASK-01：只听屏幕上方挨着的那件（[FlaskToss]），不跟着道具转
+	ABOVE,   ## FLASK-01：只听它指着的那件（[FlaskToss]）：没转时朝上，跟着道具转
 }
 
 @export var same_side: bool = true

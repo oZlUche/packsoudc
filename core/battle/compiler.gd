@@ -77,9 +77,9 @@ static func compile(board: GridInventory, input: CompileInput = null) -> Combata
 			continue
 		if Showcase.shown(board, item):     # ROLE-COLLECTOR-01：展示柜里的是展品，不参战
 			continue
-		if not ClearAbove.lit(board, item) or not Fuel.hot(board, item):     # MAP04-D：矿灯头顶被占就熄；MAP05-E：手炉头顶没有燃料就凉。都不参战
+		if not ClearAbove.lit(board, item) or not Fuel.hot(board, item):     # MAP04-D：矿灯指着的那格被占就熄；MAP05-E：手炉没指着燃料就凉。都不参战
 			continue
-		if Cursed.quiet(board, item):     # CURSE-01：挨着武器的剑、上方没空出来的灯
+		if Cursed.quiet(board, item):     # CURSE-01：挨着武器的剑、指着的那条没空出来的灯
 			continue
 		if not inp.skip_tags.is_empty() and item.def.has_any_tag(inp.skip_tags):     # 458：食物吃了才算
 			continue

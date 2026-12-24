@@ -1,4 +1,4 @@
-## CHARM-01：准备界面里，这一场被纸符贴上的那件东西亮一个小字（贴给谁在 [Charms] 里定）。画在纸符底下那一格的上边，纸符往下垂一小截
+## CHARM-01：准备界面里，这一场被纸符贴上的那件东西亮一个小字（贴给谁在 [Charms] 里定）。画在那一格挨着纸符的那条边上，像纸符垂过来一小截
 class_name CharmMarks
 extends RefCounted
 
@@ -24,8 +24,10 @@ static func over(view: InventoryView) -> void:
 		view.draw_string(font, Vector2(box.position.x + (box.size.x - size.x) * 0.5, box.position.y + PAD.y + font.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, INK)
 
 
-## 小字那块纸在哪：纸符正下方那一格的顶上居中
+## 小字那块纸在哪：纸符指着的那一格里，贴着靠纸符的那条边居中
 static func box_of(view: InventoryView, row: Dictionary, word: Vector2) -> Rect2:
-	var cell := view.inventory.get_item(row["uid"]).origin + Vector2i.DOWN
+	var charm := view.inventory.get_item(row["uid"])
+	var way := Vector2(ItemSide.way(charm.def, charm.rotation))
 	var size := word + PAD * 2.0
-	return Rect2(view.cell_origin_px(cell) + Vector2((view.cell_px - size.x) * 0.5, 1.0), size)
+	var room := Vector2.ONE * view.cell_px - size
+	return Rect2(view.cell_origin_px(ItemSide.of(charm)[0]) + room * 0.5 - way * (room * 0.5 - Vector2.ONE), size)
