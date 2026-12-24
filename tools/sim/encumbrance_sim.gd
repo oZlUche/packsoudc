@@ -95,6 +95,7 @@ func _one_run(scale: StringName, ch: CharacterDef, loadout: LoadoutDef, p_seed: 
 	f.settings.battle_trace = false     # 每场写三份日志会越跑越慢
 	if difficulty != null and difficulty.requires_unlock != &"":
 		f.meta.grant_unlock(difficulty.requires_unlock)
+	f.meta.grant_unlock(StringName("main:" + String(c.chapter.id)))
 	if night:
 		f.meta.core_clears.append(c.chapter.id)
 		f.night = true
