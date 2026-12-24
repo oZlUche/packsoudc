@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [FOE-READ-01](../collaboration/推进/发布/2026-12-24-内容第三十四批.md#foe-read-01) | 战前把对手的手法画在棋盘上 | claude-4 | `collab/foe-read-01-r1` | 已开工 2026-12-24 |
+> | [FOE-READ-01](../collaboration/推进/发布/2026-12-24-内容第三十四批.md#foe-read-01) | 战前把对手的手法画在棋盘上 | claude-4 | `collab/foe-read-01-r1` | 已入 main #3374 |
 >
 > 全稿都已接手。
 

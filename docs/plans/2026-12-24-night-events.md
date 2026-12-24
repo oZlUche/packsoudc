@@ -4,7 +4,7 @@
 >
 > | 卡 | 接手部分 | 持有人 | 分支 | 状态 |
 > |---|---|---|---|---|
-> | [NIGHT-EVENT-01](../collaboration/推进/发布/2026-12-24-内容第三十一批.md#night-event-01) | 六件挑时候的事 | claude-2 | `collab/night-event-01-r1` | 已交 #3375 |
+> | [NIGHT-EVENT-01](../collaboration/推进/发布/2026-12-24-内容第三十一批.md#night-event-01) | 六件挑时候的事 | claude-2 | `collab/night-event-01-r1` | 已入 main #3375 |
 >
 > 全稿都已接手。
 
