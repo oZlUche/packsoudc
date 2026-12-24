@@ -9,7 +9,7 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 95
+    "max_hp": 120
   },
   "signature": [
     "salvage_fork"
@@ -22,6 +22,9 @@
     "shield"
   ],
   "signature_by_strength": {
+    "1": [
+      "club"
+    ],
     "2": [
       "round_shield"
     ]
