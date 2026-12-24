@@ -188,3 +188,19 @@ static func _pair_start(actions: Array, j: int) -> bool:
 	var x: Action = actions[j]
 	return x.pair != &"" and x.pair == (actions[j + 1] as Action).pair
 #endregion
+
+
+## STACK-01：叠着的一对换个上下。没叠着 = null；换不了的灰掉、写原因
+static func swap_layers(board: GridInventory, uid: int, done: Callable = Callable()) -> Action:
+	if not BoardStack.in_stack(board, uid):
+		return null
+	var act := make(&"stack_swap", UiText.t("stack.swap"), func():
+		if BoardStack.swap(board, uid) and done.is_valid():
+			done.call())
+	var why := BoardStack.swap_why(board, uid)
+	if why == "":
+		return act
+	var up := BoardStack.lower_of(board, uid)
+	var next: ItemInstance = board.get_item(uid) if up != null else BoardStack.uppers_of(board, uid)[0]
+	var line := UiText.t("stack.why_" + why)
+	return disable(act, line % Names.of(next.def) if "%s" in line else line)

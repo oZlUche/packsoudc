@@ -196,3 +196,8 @@ static func _now(run: RunState, card_id: StringName) -> String:
 ## 自己会出手的宠物（雏鹫、幼蟹只跟着伙伴动）
 static func _strikes(def: ItemDef) -> bool:
 	return def.combat != null and def.combat.rules.any(func(r: AbilityRule) -> bool: return r.trigger.is_self_driven())
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"antler"

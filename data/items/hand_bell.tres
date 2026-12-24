@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/element_apply.gd" id="1_5b4ik"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_effxv"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="3_yddov"]
+[ext_resource type="Script" path="res://core/battle/cadences/cooldown_cadence.gd" id="4_fhlbp"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="5_0a8on"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="6_o6n0n"]
+[ext_resource type="Script" path="res://core/battle/effects/ring_instrument.gd" id="7_ub8gh"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_schedule.gd" id="8_nkhb3"]
+[ext_resource type="Script" path="res://core/battle/combat_profile.gd" id="9_tyy1e"]
+[ext_resource type="Script" path="res://core/effects/effect.gd" id="10_8734l"]
+[ext_resource type="Script" path="res://core/battle/faith_bonus.gd" id="11_4q1i5"]
+[ext_resource type="Script" path="res://core/battle/placement_bonus.gd" id="12_4p7ra"]
+[ext_resource type="Script" path="res://core/inventory/item_def.gd" id="13_17sq0"]
+[ext_resource type="Script" path="res://core/inventory/item_shape.gd" id="14_62ke8"]
+[ext_resource type="Script" path="res://core/battle/weapon_aura.gd" id="15_8li7f"]
+
+[sub_resource type="Resource" id="Resource_c5k32"]
+script = ExtResource("4_fhlbp")
+seconds = 4.0
+
+[sub_resource type="Resource" id="Resource_fmnuq"]
+script = ExtResource("7_ub8gh")
+delay = 0.2
+
+[sub_resource type="Resource" id="Resource_ua5w7"]
+script = ExtResource("8_nkhb3")
+metadata/part_ref = &"on_schedule"
+
+[sub_resource type="Resource" id="Resource_4pxib"]
+script = ExtResource("3_yddov")
+trigger = SubResource("Resource_ua5w7")
+cadence = SubResource("Resource_c5k32")
+effects = Array[ExtResource("6_o6n0n")]([SubResource("Resource_fmnuq")])
+
+[sub_resource type="Resource" id="Resource_w1oda"]
+script = ExtResource("9_tyy1e")
+rules = Array[ExtResource("3_yddov")]([SubResource("Resource_4pxib")])
+
+[sub_resource type="Resource" id="Resource_rpvp1"]
+script = ExtResource("14_62ke8")
+
+[resource]
+script = ExtResource("13_17sq0")
+id = &"hand_bell"
+display_name = "手铃"
+display_names = {
+"en": "Hand Bell"
+}
+descriptions = {
+"en": ""
+}
+shape = SubResource("Resource_rpvp1")
+rarity = 2
+weight = 1
+tags = Array[StringName]([&"trinket", &"instrument"])
+material = "metal"
+combat = SubResource("Resource_w1oda")

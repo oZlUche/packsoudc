@@ -37,6 +37,8 @@ enum Direction {
 @export var landed_only: bool = false
 ## 366：只认被格挡减掉了至少 1 点的直接攻击（伤害事件的 `block` > 0 且 `direct`）—— 反击小盾、守誓徽记用。只对「受到」有意义
 @export var blocked_only: bool = false
+## TRANSFORM-01：只认格挡把这一下整个挡住的（生命、护甲都没掉）。配 [member blocked_only]
+@export var stopped_only: bool = false
 
 ## 411（作者 11-28）：按**造成者**筛，从规则主人看 —— 自己 / 敌人 / 无来源（持续伤害、环境）。不限 = 都认
 enum SourceFilter { ANY, SELF, ENEMY, NONE }
@@ -67,6 +69,8 @@ func matches(ctx: RuleContext, event: BattleEvent) -> bool:
 	if landed_only and event.get_bool(&"cancelled", false):
 		return false
 	if blocked_only and (event.get_int(&"block") <= 0 or not DamagePacket.event_is_attack(event)):
+		return false
+	if stopped_only and (event.get_int(&"amount") > 0 or event.get_int(&"absorbed") > 0 or event.get_bool(&"cancelled", false)):
 		return false
 	if not _source_ok(ctx, event.get_int(&"source_side", -1)):
 		return false
@@ -115,7 +119,7 @@ func describe() -> String:
 	else:
 		line = _type_line(taken) % Glossary.damage_type_name(damage_type)
 	if blocked_only:
-		line = UiText.t("trig.blocked")
+		line = UiText.t("trig.stopped" if stopped_only else "trig.blocked")
 	if route_filter != RouteFilter.DEFAULT and route_filter != RouteFilter.ATTACK:
 		line = UiText.t("trig.route_only") % [line, UiText.t("trig.route_%d" % int(route_filter))]
 	if source_filter != SourceFilter.ANY:

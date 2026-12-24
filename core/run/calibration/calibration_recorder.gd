@@ -186,6 +186,8 @@ static func scoped_of(snap: Dictionary) -> Array[ScopedMod]:
 static func board_of(snap: Dictionary, items: ItemDatabase) -> GridInventory:
 	var size_raw: Array = snap.get("board_size", [8, 6])
 	var board := GridInventory.new(Vector2i(int(size_raw[0]), int(size_raw[1])), RunState.BOARD_ID, bool(snap.get("requires_bag", true)))
+	if (snap.get("layout", []) as Array).any(func(r: Variant) -> bool: return r is Dictionary and r.get("top") == true):
+		board.stack_quota = BoardStack.MAX_LEVEL     # STACK-01：当时叠着的照样叠着
 	RunState.place_layout(board, snap.get("layout", []), items)
 	return board
 

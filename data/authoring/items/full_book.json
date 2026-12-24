@@ -1,0 +1,21 @@
+{
+  "id": "full_book",
+  "display_name": "写满的册子",
+  "display_names": {
+    "en": "Filled Book"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1",
+    "1"
+  ],
+  "rarity": 3,
+  "tags": [
+    "trinket",
+    "no_random_source"
+  ],
+  "material": "cloth"
+}

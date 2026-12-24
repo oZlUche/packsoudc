@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ChapterDef" format=3]
+
+[ext_resource type="Script" path="res://core/map/map_source.gd" id="1_juxpw"]
+[ext_resource type="Script" path="res://core/run/run_module.gd" id="2_vkorg"]
+[ext_resource type="Script" path="res://core/run/moving_rule.gd" id="3_0dv8t"]
+[ext_resource type="Script" path="res://core/run/chapter_def.gd" id="4_21b2p"]
+[ext_resource type="Script" path="res://core/run/side_area_def.gd" id="5_mu41a"]
+
+[sub_resource type="Resource" id="Resource_f8tu5"]
+script = ExtResource("1_juxpw")
+mode = 1
+preset_path = "res://data/maps/moving_day.json"
+
+[sub_resource type="Resource" id="Resource_bjrj8"]
+script = ExtResource("3_0dv8t")
+
+[sub_resource type="Resource" id="Resource_a82v5"]
+script = ExtResource("5_mu41a")
+requires_core = &"sunken_mine"
+
+[resource]
+script = ExtResource("4_21b2p")
+id = &"moving_day"
+display_name = "帮人搬家"
+display_names = {
+"en": "Moving Day"
+}
+map_source = SubResource("Resource_f8tu5")
+enemy_pool = &"standard_ruins"
+drop_rule = &"standard"
+carry_rule = &"standard"
+node_rules = &"standard"
+economy_rules = &"standard"
+order = 51
+requires_unlock = &"prologue2_done"
+auto_spawn = true
+intro_event = &"moving_door"
+opening_qual_pick = false
+side_area = SubResource("Resource_a82v5")
+moving_rule = SubResource("Resource_bjrj8")
+step_limit = 12
+closing_extract = false
+map_skin = &"imperial_camp"

@@ -25,6 +25,8 @@ const X_SPLIT := "split"
 const X_EDGE := "edge"
 const X_OVER := "over"
 const X_ITEM := "item"
+## STACK-01：包里有叠着的
+const X_STACK := "stack"
 
 
 #region 形状
@@ -172,6 +174,8 @@ static func check(board: GridInventory, bag: ItemInstance, moves: Array, level: 
 	var why := bag_why(bag)
 	if why == "" and not moves.is_empty():
 		why = shape_why(size_of(bag), moves, level)
+	if why == "" and not moves.is_empty() and BoardStack.in_bag(board, bag):
+		why = X_STACK
 	if why != "":
 		return _no(why)
 	var now := {}

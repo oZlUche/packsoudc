@@ -365,3 +365,8 @@ static func _kept_part(run: RunState, source: ItemInstance, row: Dictionary) -> 
 	var parts: Array = row["parts"]
 	return ItemInstance.create(run.items.get_def(parts[rng.randi_range(0, parts.size() - 1)]))
 #endregion
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"bandage"

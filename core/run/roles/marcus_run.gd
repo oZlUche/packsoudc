@@ -122,3 +122,8 @@ static func _steady(board: GridInventory, spec: CombatantSpec, layers: int) -> v
 		amp.once = true
 		spec.amps.append(amp)
 #endregion
+
+
+## 见 [method RoleRun.fell_token]
+func fell_token() -> StringName:
+	return &"round_shield"
