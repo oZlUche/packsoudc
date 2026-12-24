@@ -363,8 +363,8 @@ static func run_twin(t: TestCase) -> void:
 		t.eq(m.why(bag), "field.twin_sealed", "封过蜡的不能成对卖")
 		KitModule.of(run).seals.clear()
 		var sum := shop.sell_price_of(a.def, a) + shop.sell_price_of(b.def, b)
-		var pct: int = {2: 8, 3: 10, 4: 12}[tier]
-		var cap: int = {2: 12, 3: 18, 4: 24}[tier]
+		var pct: int = {2: 20, 3: 25, 4: 30}[tier]
+		var cap: int = {2: 40, 3: 80, 4: 160}[tier]
 		t.eq(m.twin_bonus(bag), mini(cap, floori(sum * pct / 100.0)), "多得按档算、不超 %d" % cap)
 		t.check(m.twin_bonus(bag) <= cap and m.twin_bonus(bag) > 0, "有得多")
 		var bonus := m.twin_bonus(bag)

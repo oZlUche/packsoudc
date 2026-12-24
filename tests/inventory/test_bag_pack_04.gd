@@ -185,7 +185,7 @@ static func run_tide(t: TestCase) -> void:
 			var got := []
 			for it: ItemInstance in [up, on, down]:
 				got.append([snappedf(_stat(g, it, BattleStats.HASTE), 0.01), roundi(_stat(g, it, BattleStats.STAMINA_COST))])
-			t.eq(got, [[1.0 + float(bag.def.pack["fast"]) / 100.0, 100], [1.0, 100], [1.0, 100 - int(bag.def.pack["save"])]], "%s 转 %d" % [id, rot])
+			t.eq(got, [[snappedf(1.0 + float(bag.def.pack["fast"]) / 100.0, 0.01), 100], [1.0, 100], [1.0, 100 - int(bag.def.pack["save"])]], "%s 转 %d" % [id, rot])
 	var g2 := _grid()
 	_put(t, g2, db.get_def(&"tide_line_bag"), Vector2i(0, 0))
 	t.eq(OddBags.tide_side(g2, _put(t, g2, _thing("1\n1\n1", true), Vector2i(0, 0))), 0, "跨在线上")

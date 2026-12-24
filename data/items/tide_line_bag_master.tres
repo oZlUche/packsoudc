@@ -28,8 +28,8 @@ rarity = 4
 material = "cloth"
 is_bag = true
 pack = {
-"fast": 10,
+"fast": 15,
 "kind": "tide",
 "line": 2,
-"save": 19
+"save": 26
 }

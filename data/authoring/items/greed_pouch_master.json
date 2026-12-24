@@ -18,7 +18,7 @@
   "pack": {
     "kind": "greed",
     "per": 30,
-    "armor": 4,
-    "cap": 16
+    "armor": 8,
+    "cap": 48
   }
 }

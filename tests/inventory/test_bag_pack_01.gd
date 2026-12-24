@@ -152,7 +152,7 @@ static func run_patch(t: TestCase) -> void:
 	for i in 3:
 		var def := db.get_def(TIERS["patch"][i])
 		t.eq([PackRules.patch_armor(def, 2), PackRules.patch_armor(def, 3), PackRules.patch_armor(def, 4), PackRules.patch_armor(def, 5)],
-			[0, 8, 14 if i > 0 else 8, [8, 14, 20][i]], "%s 各类数" % def.id)
+			[0, 20, 32 if i > 0 else 20, [20, 32, 45][i]], "%s 各类数" % def.id)
 	t.eq([PackRules.class_of(db.get_def(&"round_shield")), PackRules.class_of(db.get_def(&"leather_armor")), PackRules.class_of(db.get_def(&"shortsword")),
 		PackRules.class_of(db.get_def(goods[0])), PackRules.class_of(db.get_def(goods[2])), PackRules.class_of(db.get_def(goods[3]))],
 		[&"shield", &"armor", &"weapon", &"material", &"food", &"remedy"], "主类")
@@ -164,26 +164,26 @@ static func run_patch(t: TestCase) -> void:
 		d.shape = ItemShape.from_bits("1")
 		d.tags = [[&"weapon", &"food", &"material"][i]] as Array[StringName]
 		_put(t, g, d, Vector2i(i, 0))
-	t.eq([PackRules.classes_in(g, bag.uid), PackRules.armor(g, 0)], [3, 8], "三类 +8")
+	t.eq([PackRules.classes_in(g, bag.uid), PackRules.armor(g, 0)], [3, 20], "三类 +20")
 	var bag2 := _put(t, g, db.get_def(&"patch_bag"), Vector2i(4, 0))
-	t.eq([PackRules.classes_in(g, bag2.uid), PackRules.armor(g, 0)], [0, 8], "多铺一只空的不多给")
+	t.eq([PackRules.classes_in(g, bag2.uid), PackRules.armor(g, 0)], [0, 20], "多铺一只空的不多给")
 	g.remove(g.cell_uid(Vector2i(2, 0)))
 	t.eq(PackRules.armor(g, 0), 0, "拿走一类：没有")
 
 
 static func run_greed_armor(t: TestCase) -> void:
-	t.begin("BAG-PACK-01 · 贪婪之囊：每 30 金币 +4，上限 8 / 12 / 16；一局里按这一刻的现钱编译")
+	t.begin("BAG-PACK-01 · 贪婪之囊：每 30 金币 +8，上限 24 / 32 / 48；一局里按这一刻的现钱编译")
 	var db := _db()
 	for i in 3:
 		var def := db.get_def(TIERS["greed"][i])
-		t.eq([PackRules.greed_armor(def, 0), PackRules.greed_armor(def, 29), PackRules.greed_armor(def, 30), PackRules.greed_armor(def, 9999)], [0, 0, 4, 8 + 4 * i], "%s" % def.id)
+		t.eq([PackRules.greed_armor(def, 0), PackRules.greed_armor(def, 29), PackRules.greed_armor(def, 30), PackRules.greed_armor(def, 9999)], [0, 0, 8, [24, 32, 48][i]], "%s" % def.id)
 	var s := _run()
 	var before := _armor(s)
 	_lay_greed(t, s, db)
 	s.wallet = Wallet.new(45)
-	t.check(is_equal_approx(_armor(s) - before, 4.0), "45 金币：+4")
+	t.check(is_equal_approx(_armor(s) - before, 8.0), "45 金币：+8")
 	s.wallet.earn(500)
-	t.check(is_equal_approx(_armor(s) - before, 8.0), "钱多了：封顶 +8")
+	t.check(is_equal_approx(_armor(s) - before, 24.0), "钱多了：封顶 +24")
 	s.wallet.spend(545)
 	t.check(is_equal_approx(_armor(s) - before, 0.0), "花光：没有")
 
@@ -295,7 +295,7 @@ static func run_greed_hunter(t: TestCase) -> void:
 	for run: RunState in [plain, s]:
 		run.hunters.on_player_step()
 	t.eq([s.hunters.greed, told.size()], ["", 0], "没钱：不预告")
-	s.wallet.earn(59)
+	s.wallet.earn(89)
 	for run: RunState in [plain, s]:
 		run.hunters.on_player_step()
 	t.eq(s.hunters.greed, "", "59 金币还没加满")

@@ -21,7 +21,7 @@
   "pack": {
     "kind": "tide",
     "line": 2,
-    "fast": 10,
-    "save": 19
+    "fast": 15,
+    "save": 26
   }
 }

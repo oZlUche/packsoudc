@@ -12,7 +12,7 @@ const KINDS: Array[String] = [ALCHEMY, SACK, JOURNAL, RESCUE]
 ## 档位（稀有度）→ 两件挨着走几个新地点、一趟合几次
 const ALCHEMY_TIERS := {2: {"steps": 3, "uses": 1}, 3: {"steps": 2, "uses": 1}, 4: {"steps": 2, "uses": 2}}
 ## 一组最多几件
-const SACK_TIERS := {2: {"group": 2}, 3: {"group": 3}, 4: {"group": 4}}
+const SACK_TIERS := {2: {"group": 3}, 3: {"group": 5}, 4: {"group": 7}}
 ## 最多看到第几层：1 最近的出口多远，2 各出口要花多少倒计时，3 各出口收多少钱
 const JOURNAL_TIERS := {2: {"level": 1}, 3: {"level": 2}, 4: {"level": 3}}
 const RESCUE_TIERS := {2: {"uses": 1, "soup": false}, 3: {"uses": 1, "soup": true}, 4: {"uses": 2, "soup": true}}
