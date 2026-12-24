@@ -1,0 +1,10 @@
+{
+  "id": "card_merchant_keep",
+  "display_name": "留一手",
+  "display_names": {
+    "en": "Held Back"
+  },
+  "tags": [
+    "card_merchant_keep"
+  ]
+}

@@ -944,7 +944,7 @@ func _on_dealt(got: Array, gave: Array, _paid: int, _change: int) -> void:
 		names.append(Names.of((inst as ItemInstance).def))
 	var line := UiText.t("shop.dealt") % "、".join(names) if not names.is_empty() else UiText.t("shop.dealt_plain")
 	var hint := _first_sale_hint() if not gave.is_empty() else ""
-	say(line + ("　" + hint if hint != "" else ""))
+	say("　".join(([line, hint] + _session.notes).filter(func(s: String) -> bool: return s != "")))
 	_rebuild_belt()
 
 

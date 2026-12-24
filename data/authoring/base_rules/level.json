@@ -2277,6 +2277,48 @@
       "qual": false,
       "role_text": "需要守纪。阵内每面盾每有一面共边的阵内友盾，自身格挡提高10%，每选一次再加10%。同一邻盾只计一次。"
     },
+    "card_merchant_weigh": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": false,
+      "max": 3,
+      "role_text": "开战时身上每有 50 金，武器伤害 +1%，最多 +8%。每级再加一份。"
+    },
+    "card_merchant_sample": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": false,
+      "max": 3,
+      "role_text": "这一趟头一次卖出的东西，每种多得 4 金。每级再加 4 金。"
+    },
+    "card_merchant_rush": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": false,
+      "max": 3,
+      "role_text": "交货时行动钟还剩一半以上，多得 12 金。每级再加 12 金。"
+    },
+    "card_merchant_hug": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": false,
+      "max": 3,
+      "role_text": "背包里挨着承运货的道具，急速 +10%。每级再加 10%。"
+    },
+    "card_merchant_fed": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": false,
+      "max": 0,
+      "role_text": "手上有运输单时，耐力回复 +2。可以反复选。"
+    },
+    "card_merchant_keep": {
+      "kind": "explore",
+      "character": "merchant",
+      "qual": false,
+      "max": 2,
+      "role_text": "每家店第一次成交后，店里多摆出 1 件稀有以上的货。每级再加 1 件。"
+    },
     "card_merchant_haggle": {
       "kind": "explore",
       "character": "merchant",
