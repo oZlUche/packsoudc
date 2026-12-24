@@ -9,8 +9,9 @@
     "poison"
   ],
   "base_stats": {
-    "max_hp": 300
+    "max_hp": 170
   },
+  "damage_scale": 0.57,
   "signature": [
     "ooze_sludge",
     "ooze_sludge",

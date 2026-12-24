@@ -56,6 +56,8 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		ctx.trace.record(ctx.now, -1, BattleTrace.SNAPSHOT, {"label": "开战", "state": ctx.snapshot()})
 		ctx.trace.next_snapshot = ctx.now + BattleTrace.SNAPSHOT_EVERY
 
+	for rt in ctx.sides:
+		Charms.hold(ctx, rt)     # CHARM-01：静字符、封字符
 	ctx.emit(BattleEvent.BATTLE_START, -1, {})
 	ctx.drain()
 	for rt in ctx.sides:     # MAP04-C：巨像开战称包，战记先写这一笔
@@ -63,6 +65,7 @@ static func run_context(ctx: BattleContext, time_limit_sec: float = DEFAULT_TIME
 		if weighed.colossus_load >= 0:
 			ctx.emit(BattleEvent.EFFECT_RESOLVED, weighed.side, {"effect": String(ColossusWeigh.EFFECT), "levels": weighed.colossus_load, "armor": ColossusWeigh.bonus(weighed.colossus_load)})
 		RuleBreakers.opening(ctx, weighed)     # UNIQUE-01 逆秤
+		Charms.announce(ctx, weighed)     # CHARM-01
 	ctx.drain()
 	for side in ctx.sides:
 		if _both_alive(ctx):

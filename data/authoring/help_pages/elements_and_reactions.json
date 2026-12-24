@@ -5,7 +5,8 @@
     "en": "Elements and Reactions"
   },
   "category": "combat",
-  "order": 7,
+  "group": "combat_rule",
+  "order": 8,
   "text": "{b}造成伤害和施加元素是两回事。{/b} 火焰伤害本身不会叠加灼伤。道具说明写明施加状态时，才会叠加对应层数。\n\n火会施加{b}灼伤{/b}，每秒造成火焰伤害。冰的{b}寒冷{/b}延长冷却，雷的{b}麻痹{/b}增加耐力消耗。{b}中毒{/b}和{b}流血{/b}每秒扣除生命，流血层数每次结算后减半。\n\n对同一目标施加另一种元素，就可能引发{b}反应{/b}。通常会消耗双方的部分层数，消耗越多，反应越强。剩余的新元素照常叠加。反应不会连锁。\n\n机关免疫中毒和流血，无法触发与这两种状态有关的反应。触发过的反应会在百科中点亮。",
   "texts": {
     "en": "{b}Dealing damage and applying an element are separate effects.{/b} Fire damage alone won't apply Burn. Check the item for an effect that adds stacks.\n\nFire inflicts {b}Burn{/b}, dealing Fire damage every second. Ice inflicts {b}Chill{/b}, extending cooldowns. Volt inflicts {b}Paralysis{/b}, raising Stamina costs. {b}Poison{/b} and {b}Bleed{/b} drain Health every second. Bleed stacks halve after each tick.\n\nApplying a different element to the same target can trigger a {b}Reaction{/b}. Usually both elements lose stacks. More stacks consumed mean a stronger reaction. Remaining new stacks apply normally. Reactions don't chain.\n\nClockwork enemies are immune to Poison and Bleed, so reactions involving either can't occur on them. Discover reactions in battle to reveal their entries."

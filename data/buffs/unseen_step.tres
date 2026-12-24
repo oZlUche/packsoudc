@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://core/battle/buff_axis.gd" id="1_hmdrb"]
+[ext_resource type="Script" path="res://core/battle/stat_modifier.gd" id="2_y2b4a"]
+[ext_resource type="Script" path="res://core/battle/combat_effect.gd" id="3_5a708"]
+[ext_resource type="Script" path="res://core/battle/ability_rule.gd" id="4_g7bn7"]
+[ext_resource type="Script" path="res://core/battle/cadences/always.gd" id="5_grkce"]
+[ext_resource type="Script" path="res://core/battle/cost.gd" id="6_c0phr"]
+[ext_resource type="Script" path="res://core/battle/effects/modify_damage.gd" id="7_ooxxo"]
+[ext_resource type="Script" path="res://core/battle/triggers/on_before_damage.gd" id="8_fyp6g"]
+[ext_resource type="Script" path="res://core/battle/buff_def.gd" id="9_6l64u"]
+
+[sub_resource type="Resource" id="Resource_w5gpn"]
+script = ExtResource("5_grkce")
+
+[sub_resource type="Resource" id="Resource_e8763"]
+script = ExtResource("7_ooxxo")
+cancel = true
+
+[sub_resource type="Resource" id="Resource_ixua5"]
+script = ExtResource("8_fyp6g")
+route_filter = 1
+
+[sub_resource type="Resource" id="Resource_37mne"]
+script = ExtResource("4_g7bn7")
+trigger = SubResource("Resource_ixua5")
+cadence = SubResource("Resource_w5gpn")
+effects = Array[ExtResource("3_5a708")]([SubResource("Resource_e8763")])
+
+[resource]
+script = ExtResource("9_6l64u")
+id = &"unseen_step"
+display_name = "看不见人"
+display_names = {
+"en": "Unseen"
+}
+stackable = false
+duration_sec = 3.0
+rules = Array[ExtResource("4_g7bn7")]([SubResource("Resource_37mne")])

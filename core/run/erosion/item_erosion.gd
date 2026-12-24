@@ -9,9 +9,9 @@ const LIMIT_KEY := "erosion_limit"
 const DEFAULT_LIMIT := 3
 
 
-## Q46 仅正式高进阶停用旧累层，其他自定义效果按原规则。
+## Q46 仅正式高进阶停用旧累层，其他自定义效果按原规则。466：契约难度（`pact`）一律停用 —— 道具永久损毁不能复活
 static func retired(run: RunState) -> bool:
-	return run != null and run.difficulty_id in [&"ascension_9", &"ascension_10", &"ascension_11", &"ascension_12"]
+	return run != null and run.difficulty_id in [&"ascension_9", &"ascension_10", &"ascension_11", &"ascension_12", Pact.ID]
 
 
 static func count(inst: ItemInstance) -> int:

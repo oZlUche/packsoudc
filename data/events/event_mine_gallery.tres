@@ -14,7 +14,7 @@ script = ExtResource("3_be5tl")
 [sub_resource type="Resource" id="Resource_tofrf"]
 script = ExtResource("4_w7mb3")
 item = &"glowcap"
-count = 2
+count = 6
 
 [sub_resource type="Resource" id="Resource_bp7gp"]
 script = ExtResource("5_hm12t")
@@ -33,12 +33,12 @@ outcomes = Array[ExtResource("2_4ihte")]([SubResource("Resource_6um72"), SubReso
 
 [sub_resource type="Resource" id="Resource_oebn5"]
 script = ExtResource("3_be5tl")
-actions = 3
+actions = 2
 
 [sub_resource type="Resource" id="Resource_tqyca"]
 script = ExtResource("4_w7mb3")
 item = &"mycelium_cord"
-count = 2
+count = 4
 
 [sub_resource type="Resource" id="Resource_rdbjo"]
 script = ExtResource("5_hm12t")

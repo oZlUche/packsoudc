@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="HelpPageDef" format=3]
+
+[ext_resource type="Script" path="res://core/text/help_page_def.gd" id="1_3c1w7"]
+
+[resource]
+script = ExtResource("1_3c1w7")
+id = &"terrain"
+display_name = "战场地形"
+display_names = {
+"en": "Battle Terrain"
+}
+category = &"combat"
+group = &"combat_foe"
+order = 12
+text = "背包上有几格会染上淡色，那就是脚下的地。一场最多一种，打完就没了，对手的棋盘也照样算。
+
+{img:codex_terrain}
+
+从左到右，先上后下：
+{b}窄道{/b}　两边的武器头 {rule:pass_sec} 秒不能出手。
+{b}齐踝的水{/b}　底下的东西省耐力，出手慢。
+{b}碎石坡{/b}　压着石头的武器可能多付一份耐力，三格都空着就多一些护甲。
+{b}顺风口{/b}　最上面的轻武器出手快。
+{b}会转的地板{/b}　隔一阵转一下，中间的武器少等一会儿。
+{b}厚苔{/b}　角上不放武器，就会慢慢恢复生命。
+
+开打前可以照着重新摆。"
+texts = {
+"en": "Some cells of your pack may be tinted: that's the ground you stand on. Each battle has one kind at most, it's gone afterwards, and your opponent's board follows the same rule.
+
+{img:codex_terrain}
+
+From left to right, top row first:
+{b}Narrow Pass{/b} — weapons at both sides can't act for the first {rule:pass_sec} seconds.
+{b}Ankle-Deep Water{/b} — items at the bottom cost less Stamina but act slower.
+{b}Loose Gravel{/b} — weapons on stones may pay Stamina twice. Leave the stones empty for some armor.
+{b}Tailwind{/b} — light weapons in the top row act faster.
+{b}Turning Floor{/b} — it turns now and then, and weapons in the middle wait less.
+{b}Soft Moss{/b} — keep weapons off the corner to recover health slowly.
+
+You can rearrange your pack before the fight."
+}
+related = Array[String](["battle_and_prebattle", "node_types", "enemy_kinds"])
+where = "主图上一部分普通和精英战斗点。地图上那个点旁边有小记号。"
+wheres = {
+"en": "Some normal and elite battles on main maps. A small mark on the map shows which."
+}
+met = &"terrain"

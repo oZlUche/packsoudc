@@ -14,6 +14,7 @@
 [sub_resource type="Resource" id="Resource_27dve"]
 script = ExtResource("3_jqgkn")
 reward_key = &"med"
+reward_price_mult = 0.6
 
 [sub_resource type="Resource" id="Resource_4tyt0"]
 script = ExtResource("4_83rmk")
@@ -30,6 +31,7 @@ texts = {
 [sub_resource type="Resource" id="Resource_d781a"]
 script = ExtResource("7_w6fwf")
 reward_key = &"med"
+reward_price_mult = 0.6
 
 [sub_resource type="Resource" id="Resource_vwu1g"]
 script = ExtResource("1_pmprw")

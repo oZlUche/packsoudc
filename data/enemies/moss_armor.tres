@@ -22,8 +22,9 @@ schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 3,
 "max_armor": 140,
-"max_hp": 170
+"max_hp": 225
 }
+damage_scale = 1.32
 signature = Array[StringName]([&"stone_fist"])
 item_tags = Array[StringName]([&"heavy"])
 loadout = SubResource("Resource_brqg1")

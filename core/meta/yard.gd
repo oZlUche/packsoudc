@@ -193,6 +193,24 @@ func place(id: int, at: Vector2i, rot: int) -> bool:
 	return true
 
 
+## 每样在哪儿：{编号: [左上角, 转几次]}，在棚子里的是 []（【撤回】用）
+func rows() -> Dictionary:
+	var out := {}
+	for p in pieces:
+		out[p["id"]] = [(p["at"] as Array).duplicate(), p["rot"]] if placed(p) else []
+	return out
+
+
+## 照 [param to] 摆回去
+func lay(to: Dictionary) -> bool:
+	if to.keys() != rows().keys():
+		return false
+	for p in pieces:
+		p["at"] = []
+	return to.keys().all(func(id: int) -> bool:
+		return to[id].is_empty() or place(id, Vector2i(int(to[id][0][0]), int(to[id][0][1])), to[id][1]))
+
+
 func shelve(id: int) -> bool:
 	var p := piece(id)
 	if p.is_empty() or not placed(p):

@@ -12,6 +12,7 @@
 ## - 借命灯：每场一次，生命归零后再打 5 秒（[method borrow]）
 ##
 ## HULK-BOSS-03 泡过水的谱子：武器自己到点、耐力不够，耗耐改成一半照样出手，伤害也减半（[method thins]）；断弦、竭力付得起时先走它们
+## FUSE-01（docs/plans/2026-12-24-two-become-one.md）的对镜：反面镜那条照旧，再给紧挨着它的两件东西搭桥（[method twin_pair]）
 ##
 ## 摆法在编译那一刻读成 [member CombatantSpec.breakers]，战斗里不回看背包
 class_name RuleBreakers
@@ -26,7 +27,8 @@ const CLASP := &"late_clasp"
 const TURNED := &"turned_mirror"
 const FLAME := &"borrowed_flame"
 const NOTE := &"drowned_note"
-const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE, BLANK, CLASP, TURNED, FLAME, NOTE]
+const TWIN := &"twin_mirror"
+const IDS: Array[StringName] = [STRING, MIRROR, RING, SCALE, BLANK, CLASP, TURNED, FLAME, NOTE, TWIN]
 
 ## [member CombatantSpec.breakers] 的键
 const SNAPPED := "snapped"     # {武器 uid: true}
@@ -34,6 +36,7 @@ const HOLLOW := "hollow"       # 环心那件的 uid
 const HEAVY := "heavy_pct"     # 直接伤害加百分之几
 const CLASPED := "clasped"     # {武器 uid: true}
 const TURN := "turn_at"        # 反面镜下一次就绪的时刻
+const TURNER := "turned_by"    # 不是反面镜转的时候，是哪件
 const BORROW := "borrow"       # 借命灯这一场还没用
 
 const NOTED := "noted"         # 带着泡过水的谱子
@@ -96,16 +99,61 @@ static func peers(board: GridInventory, uid: int) -> Array[int]:
 	return out
 
 
-## 因为搭桥镜而和 [param uid] 算相邻的道具；它没贴着镜子就是空。镜子自己不传
+## 因为搭桥镜、对镜而和 [param uid] 算相邻的道具；它没贴着镜子就是空。镜子自己不传
 static func mirror_peers(board: GridInventory, uid: int) -> Array[int]:
+	var out: Array[int] = []
 	var mirror := active(board, MIRROR)
-	if mirror == null or mirror.uid == uid:
-		return [] as Array[int]
-	var group := touching(board, mirror)
-	if not group.has(uid):
-		return [] as Array[int]
-	group.erase(uid)
-	return group
+	for group: Array[int] in [touching(board, mirror), twin_pair(board)]:
+		if group.has(uid):
+			for other in group:
+				if other != uid and not out.has(other):
+					out.append(other)
+	return out
+
+
+## 对镜连上的那两件：贴得最长的两件，一样长算靠上、再算靠左的；不到两件 = 空。
+## [param held] 给了 = 正拿着这件往 [param origin] 放：拿着对镜看它会连哪两件，拿着别的看轮不轮得到它（记 -1）
+static func twin_pair(board: GridInventory, held: ItemDef = null, rot: int = 0, origin: Vector2i = Vector2i.ZERO) -> Array[int]:
+	var out: Array[int] = []
+	var twin := active(board, TWIN)
+	var mine := {}
+	var other := {}
+	if twin != null:
+		mine = _cells_of(twin.def, twin.rotation, twin.origin)
+		other = _cells_of(held, rot, origin) if held != null else {}
+	elif held != null and held.id == TWIN:
+		mine = _cells_of(held, rot, origin)
+	var rows: Array = []     # [贴着几格, 角, uid]
+	for uid in _around(board, mine, twin.uid if twin != null else -1):
+		var it := board.get_item(uid)
+		if it != null and not it.is_benched() and not Showcase.shown(board, it):
+			rows.append([_edge(mine, _cells_of(it.def, it.rotation, it.origin)), _corner(_cells_of(it.def, it.rotation, it.origin)), uid])
+	if _edge(mine, other) > 0:
+		rows.append([_edge(mine, other), _corner(other), -1])
+	if rows.size() < 2:
+		return out
+	rows.sort_custom(func(a: Array, b: Array) -> bool:
+		if a[0] != b[0]:
+			return a[0] > b[0]
+		return a[1].y < b[1].y or (a[1].y == b[1].y and a[1].x < b[1].x))
+	out.assign([rows[0][2], rows[1][2]])
+	return out
+
+
+static func _edge(mine: Dictionary, other: Dictionary) -> int:
+	var n := 0
+	for c: Vector2i in mine:
+		n += DIRS.filter(func(d: Vector2i) -> bool: return other.has(c + d)).size()
+	return n
+
+
+## 最上面一排里最左的那格
+static func _corner(cells: Dictionary) -> Vector2i:
+	var best := Vector2i(1 << 20, 1 << 20)
+	for c: Vector2i in cells:
+		if c.y < best.y or (c.y == best.y and c.x < best.x):
+			best = c
+	return best
 
 
 ## 这组标记格是不是「相邻」：把道具的每个邻格都标上才算；只标几格的是指定方向，照旧要真的占住
@@ -146,6 +194,9 @@ static func bridge_links(board: GridInventory, held: ItemDef = null, rot: int = 
 			if held != null:
 				group.append(-1)
 			_group_links(out, board, group, held, rot, origin, held != null and held.id != MIRROR)
+	var two := twin_pair(board, held, rot, origin)
+	if not two.is_empty() and (held == null or held.id == TWIN or two.has(-1)):
+		_group_links(out, board, two, held, rot, origin, held != null and held.id != TWIN)
 	var garden := board.garden_view()
 	for i in (garden.get("clusters", []) as Array).size():     # GARDENER-03【连根】
 		var group: Array[int] = []
@@ -234,6 +285,9 @@ static func compile_into(spec: CombatantSpec, board: GridInventory) -> void:
 			spec.breakers[pair[1]] = on
 	if active(board, TURNED) != null:
 		spec.breakers[TURN] = 0
+	elif active(board, TWIN) != null:     # 两件都带着也只有一份
+		spec.breakers[TURN] = 0
+		spec.breakers[TURNER] = String(TWIN)
 	if active(board, NOTE) != null:
 		spec.breakers[NOTED] = true
 	if active(board, FLAME) != null:
@@ -314,7 +368,7 @@ static func turns(ctx: RuleContext, who: CombatantRuntime) -> bool:
 static func turn(ctx: RuleContext, who: CombatantRuntime, give: Callable) -> void:
 	var battle := ctx.battle
 	who.breakers[TURN] = battle.now + TURN_EVERY
-	battle.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": String(TURNED), "ready_at": who.breakers[TURN]})
+	battle.emit(BattleEvent.EFFECT_RESOLVED, who.side, {"effect": who.breakers.get(TURNER, String(TURNED)), "ready_at": who.breakers[TURN]})
 	battle.turning += 1
 	give.call(RuleContext.create(battle, who, RuleRuntime.create(null, 0, null, who.side)), battle.opponent_of(who))
 	battle.turning -= 1
@@ -377,6 +431,8 @@ static func message(e: BattleEvent, item: String) -> String:
 					return UiText.t("log.late_clasp_lost") % [item, e.get_int(&"count")]
 		TURNED:
 			return UiText.t("log.turned_mirror")
+		TWIN:
+			return UiText.t("log.twin_mirror")
 		FLAME:
 			return UiText.t("log.borrowed_%s" % e.payload.get("phase", "lit"))
 	return ""
@@ -393,7 +449,7 @@ static func popup(e: BattleEvent) -> String:
 			return UiText.t("pop.late_clasp_lost")
 		"lit":
 			return UiText.t("pop.borrowed_flame")
-	return UiText.t("pop.turned_mirror") if e.get_name(&"effect") == TURNED else ""
+	return UiText.t("pop.%s" % e.get_name(&"effect")) if e.get_name(&"effect") in [TURNED, TWIN] else ""
 
 
 ## 悬浮窗：规则一行；摆在棋盘上时再写现在管着谁，同名的第二件写明不起作用
@@ -401,6 +457,8 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 	var out: Array[String] = []
 	if inst == null or inst.def == null or not IDS.has(inst.def.id):
 		return out
+	if inst.def.id == TWIN:
+		out.append(UiText.t("tip.turned_mirror"))
 	var rule := UiText.t("tip.%s" % inst.def.id)
 	out.append(rule % LateClasp.EACH_PCT if inst.def.id == CLASP else rule)
 	if inst.def.id == SCALE:
@@ -421,6 +479,8 @@ static func tip_lines(inst: ItemInstance, board: ItemContainer) -> Array[String]
 			who = [center_uid(grid)] as Array[int]
 		MIRROR:
 			who = touching(grid, inst)
+		TWIN:
+			who = twin_pair(grid)
 	var names: Array[String] = []
 	for uid in who:
 		if grid.has_item(uid):

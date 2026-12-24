@@ -1,0 +1,45 @@
+{
+  "id": "fallen_stars",
+  "display_name": "数星星的人递过来的晶石",
+  "entries": [
+    {
+      "item": "smoky_crystal",
+      "weight": 3.0
+    },
+    {
+      "item": "mist_crystal",
+      "weight": 3.0
+    },
+    {
+      "item": "ice_crystal_low",
+      "weight": 2.0
+    },
+    {
+      "item": "lightning_crystal_low",
+      "weight": 2.0
+    },
+    {
+      "item": "fire_crystal_low",
+      "weight": 2.0
+    },
+    {
+      "item": "prism_crystal",
+      "weight": 2.0
+    },
+    {
+      "item": "ice_crystal"
+    },
+    {
+      "item": "lightning_crystal"
+    },
+    {
+      "item": "fire_crystal"
+    },
+    {
+      "item": "raw_amber"
+    },
+    {
+      "item": "quartz_cluster"
+    }
+  ]
+}

@@ -10,7 +10,8 @@ display_names = {
 "en": "Star Lines"
 }
 category = &"combat"
-order = 12
+group = &"combat_play"
+order = 15
 text = "星轨仪的上排是一条线。线上的东西从左往右读，各算一种元素：盾和护甲算地，药品算水，带火、冰、雷的武器和饰物算火、水、风，不带的武器 {rule:star_heavy} 重以上算火、{rule:star_light} 重以下算风。
 
 {img:codex_star}

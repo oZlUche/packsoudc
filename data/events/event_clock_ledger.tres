@@ -15,7 +15,7 @@ script = ExtResource("3_lyu2w")
 
 [sub_resource type="Resource" id="Resource_7hdfd"]
 script = ExtResource("4_obbr2")
-amount = 20
+amount = 45
 
 [sub_resource type="Resource" id="Resource_w7exh"]
 script = ExtResource("5_axu7l")
@@ -37,25 +37,29 @@ script = ExtResource("7_aalld")
 item = &"linen_bolt"
 
 [sub_resource type="Resource" id="Resource_y27lr"]
+script = ExtResource("4_obbr2")
+amount = 15
+
+[sub_resource type="Resource" id="Resource_35ei6"]
 script = ExtResource("8_fxbhr")
 buff = &"late_book"
 
-[sub_resource type="Resource" id="Resource_35ei6"]
+[sub_resource type="Resource" id="Resource_f847o"]
 script = ExtResource("5_axu7l")
 text = "封皮底下垫着一卷布。撕纸的声音传得很远。"
 texts = {
 "en": "A roll of cloth pads the cover. The sound of tearing carries a long way."
 }
 
-[sub_resource type="Resource" id="Resource_f847o"]
-script = ExtResource("1_rse50")
-label = "撕走空白页（{item:linen_bolt} ×{give_item_count}，下一场敌人先有二十点护甲）"
-labels = {
-"en": "Tear out the blank page ({item:linen_bolt} ×{give_item_count}; the next enemy starts with twenty Armor)"
-}
-outcomes = Array[ExtResource("2_kq0sf")]([SubResource("Resource_wst8v"), SubResource("Resource_y27lr"), SubResource("Resource_35ei6")])
-
 [sub_resource type="Resource" id="Resource_ma8xm"]
+script = ExtResource("1_rse50")
+label = "撕走空白页（{item:linen_bolt} ×{give_item_count}，+{change_money_amount}，下一场敌人先有二十点护甲）"
+labels = {
+"en": "Tear out the blank page ({item:linen_bolt} ×{give_item_count}, +{change_money_amount}; the next enemy starts with twenty Armor)"
+}
+outcomes = Array[ExtResource("2_kq0sf")]([SubResource("Resource_wst8v"), SubResource("Resource_y27lr"), SubResource("Resource_35ei6"), SubResource("Resource_f847o")])
+
+[sub_resource type="Resource" id="Resource_gl1ui"]
 script = ExtResource("1_rse50")
 label = "合上"
 labels = {
@@ -73,4 +77,4 @@ text = "摊开的那一页写满了名字，理由一栏全是「路上」。最
 texts = {
 "en": "The open page is full of names. Under “reason”, every line says “on the way”. The last line is blank, and the pen is still wet."
 }
-options = Array[ExtResource("1_rse50")]([SubResource("Resource_hgpu1"), SubResource("Resource_f847o"), SubResource("Resource_ma8xm")])
+options = Array[ExtResource("1_rse50")]([SubResource("Resource_hgpu1"), SubResource("Resource_ma8xm"), SubResource("Resource_gl1ui")])

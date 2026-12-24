@@ -47,12 +47,14 @@ script = ExtResource("9_kutg6")
 [sub_resource type="Resource" id="Resource_i3o1e"]
 script = ExtResource("5_w8myj")
 pool = &"wrapping_material"
+key = &"line"
+count = 3
 
 [sub_resource type="Resource" id="Resource_vd36p"]
 script = ExtResource("6_trhxv")
-text = "扯了半天，风筝散了架。你收起剩下的{reward_name}。"
+text = "扯了半天，风筝散了架。你收起剩下的{reward_names}。"
 texts = {
-"en": "It takes a while, and the kite falls apart. You gather up what is left: {reward_name}."
+"en": "It takes a while, and the kite falls apart. You gather up what is left: {reward_names}."
 }
 
 [sub_resource type="Resource" id="Resource_4k812"]

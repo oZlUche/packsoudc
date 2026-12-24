@@ -28,10 +28,13 @@ strength = 1
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 1,
-"max_hp": 105
+"max_hp": 130
 }
 signature = Array[StringName]([&"spring_wrench"])
 item_tags = Array[StringName]([&"clockwork", &"component", &"remedy", &"armor", &"shield"])
+signature_by_strength = {
+"2": ["pendulum_blade"]
+}
 loadout = SubResource("Resource_cdab6")
 builds = Array[ExtResource("1_jynpv")]([SubResource("Resource_7k2ae")])
 trick = &"spring_wind"

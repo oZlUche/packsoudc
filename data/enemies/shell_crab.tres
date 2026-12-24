@@ -21,8 +21,9 @@ strength = 1
 schools = Array[StringName]([&"burst"])
 base_stats = {
 "block": 3,
-"max_hp": 130
+"max_hp": 155
 }
+damage_scale = 1.2
 signature = Array[StringName]([&"crab_pincer", &"crab_shell"])
 item_tags = Array[StringName]([&"beast_part"])
 loadout = SubResource("Resource_xajf4")

@@ -20,7 +20,7 @@ static func run_settings(t: TestCase) -> void:
 		var one := GameSettings.new()
 		one.set(k, true)
 		var back := GameSettings.from_dict(JSON.parse_string(JSON.stringify(one.to_dict())))
-		t.eq([_on(back), back.earth_trial], [[k], false], "只开 %s：存了再读还是只开它，大地不动" % k)
+		t.eq([_on(back), back.earth_trial], [[k], true], "只开 %s：存了再读还是只开它，大地照默认" % k)
 	s.earth_trial = true
 	t.eq(_on(s), [], "大地六项一起开：一线三项不动")
 	t.eq(_on(GameSettings.from_dict(s.to_dict())), [], "存了再读也不动")
@@ -63,7 +63,7 @@ static func frame_settings_page(t: TestCase, root: Window) -> void:
 	for k in GameSettings.P07_SWITCHES:
 		var key: Button = page._p07_btns[StringName(k)]
 		key.pressed.emit()
-		t.eq([_on(f.settings), key.button_pressed, f.settings.earth_trial], [[k], true, false], "只拨 %s" % k)
+		t.eq([_on(f.settings), key.button_pressed, f.settings.earth_trial], [[k], true, true], "只拨 %s，大地六项不动" % k)
 		key.pressed.emit()
 	t.eq(_on(f.settings), [], "再拨一次都关回去")
 	page.queue_free()

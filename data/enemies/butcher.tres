@@ -21,8 +21,9 @@ display_names = {
 strength = 1
 schools = Array[StringName]([&"bleed"])
 base_stats = {
-"max_hp": 135
+"max_hp": 95
 }
+damage_scale = 0.69
 signature = Array[StringName]([&"knife"])
 item_tags = Array[StringName]([&"bleed", &"melee", &"remedy"])
 builds = Array[ExtResource("1_iedgn")]([SubResource("Resource_juunp")])

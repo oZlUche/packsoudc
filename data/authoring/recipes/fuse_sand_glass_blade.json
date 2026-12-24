@@ -1,0 +1,9 @@
+{
+  "id": "fuse_sand_glass_blade",
+  "inputs": [
+    "slow_sand",
+    "pendulum_blade"
+  ],
+  "output": "sand_glass_blade",
+  "adjacent": true
+}

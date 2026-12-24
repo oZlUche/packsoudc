@@ -449,6 +449,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		preload("res://core/inventory/bag_geometry.gd").restore(inst)
 	if inst.state.has(FungusBag.KEY):     # GARDENER-04：菌袋长出来的格子
 		FungusBag.restore(inst)
+	LineMarks.normalize(inst)     # LINE-01
 	FoldedGoods.restore(inst)     # BAG-PACK-02：折着的还是占一格
 	LivingBand.restore(inst)     # MAP06-E：长开的活根环
 	BoardVow.restore(inst)     # RULE-RUN-01：哪只是「那一只包」
@@ -464,6 +465,7 @@ static func from_dict(d: Dictionary, db: ItemDatabase) -> ItemInstance:
 		inst.state[BASIS_KEY] = int(inst.state[BASIS_KEY])
 	GrowthProfile.normalize_state(inst.state)     # 207：生长计数同理
 	ItemChange.normalize_state(inst.state)     # TRANSFORM-01
+	Cursed.normalize_state(inst.state)     # CURSE-01
 	ItemStory.normalize_state(inst.state)     # ITEM-STORY-01
 	if inst.state.has(QUALITY_KEY):     # 279：品质同理
 		inst.state[QUALITY_KEY] = int(inst.state[QUALITY_KEY])

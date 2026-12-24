@@ -139,7 +139,7 @@ static func run_answers(t: TestCase) -> void:
 	var wins := {}
 	for row: Array in [["plain", PLAIN], ["hold", HOLD], ["race", RACE]]:
 		var kit: Array[String] = row[1]
-		var me := _player(k, kit, 230.0)
+		var me := _player(k, kit, 150.0)     # FOE-EVEN-01：他的伤害少了两成半，身子也跟着薄
 		var w := 0
 		for i in FIGHTS:
 			var content: Dictionary = _build(k, 1, i)["content"]

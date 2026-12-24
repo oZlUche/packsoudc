@@ -18,6 +18,8 @@ extends MarginContainer
 signal changed()
 ## RETURN-01：按了【收拾】（由所在的屏弹单子，[method GameScreen.open_home_tidy]）
 signal home_asked()
+## SETTLE-01【照这样收拾】
+signal same_asked()
 
 ## 两块格子之间的空隙
 const ROW_GAP := 20.0
@@ -48,6 +50,9 @@ var _last_said := ""
 var _store_btn: Button
 var _tidy_btn: Button
 var _home_btn: Button
+## SETTLE-01【照这样收拾】（只在结算页）和它一共得多少
+var _same_btn: Button = null
+var _same_worth: HBoxContainer = null
 ## 430：整理旁的三枚排法键
 var _sort_bar: TidySortBar = null
 ## 224 / 228：结算屏第二页 —— 仓库连同分页签右对齐、分页签换开局那款木签、「一键置入」「整理」木牌拉到 180 × 67，按钮行间隔 14；在 [method setup] 之前设
@@ -126,12 +131,19 @@ func _build() -> void:
 	var buttons := UiTheme.hbox(14 if art_buttons else 8)
 	_buttons = buttons
 	col.add_child(buttons)
+	if art_buttons:     # SETTLE-01：结算页先问怎么收拾
+		_same_btn = _small_button(UiText.t("settle.same"), same_asked.emit)
+		_same_btn.name = "HomeSame"
+		buttons.add_child(_same_btn)
+		_same_worth = UiTheme.hbox(6)
+		_same_worth.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		buttons.add_child(_same_worth)
 	_store_btn = _small_button(UiText.t("wh.store_all"), store_all)
-	buttons.add_child(_store_btn)
 	_home_btn = _small_button(UiText.t("home.key"), home_asked.emit)     # RETURN-01
 	_home_btn.name = "HomeKey"
 	_home_btn.tooltip_text = UiText.t("home.key_tip")
 	buttons.add_child(_home_btn)
+	buttons.add_child(_store_btn)
 	_tidy_btn = _small_button(UiText.t("wh.tidy"), tidy)
 	buttons.add_child(_tidy_btn)
 	_sort_bar = TidySortBar.build(_sort_button, _meta.tidy_sort)     # 430
@@ -196,6 +208,25 @@ func _say(text: String) -> void:
 ## 最近一句回话（测试看）
 func line_text() -> String:
 	return _last_said
+
+
+## SETTLE-01：照上回的做法要卖、要炼的，动手前先写明一共得多少
+func _show_same_worth() -> void:
+	UiTheme.clear_children(_same_worth)
+	if not _same_btn.visible:
+		return
+	var funds := 0
+	var dust := 0
+	var piles: Dictionary = HomeTidy.piles(_meta, _flow.tech_defs)["piles"]
+	for kind: StringName in piles:
+		var got := HomeTidy.worth(_meta, piles[kind], HomeTidy.way_of(_meta, kind, piles[kind], _flow.home_open()), _flow.sell_ratio(), _flow.items)
+		funds += int(got["funds"])
+		dust += int(got["dust"])
+	if funds > 0:
+		_same_worth.add_child(CoinLabel.make(funds, 20, UiPalette.FG))
+	if dust > 0:
+		_same_worth.add_child(preload("res://ui/game/alchemy_panel.gd").dust_icon(24.0))
+		_same_worth.add_child(UiTheme.make_label(str(dust), 20, UiPalette.FG))
 
 
 ## 224：按钮那一行（结算屏把「继续」靠右放进来）
@@ -310,6 +341,10 @@ func shelf() -> WarehousePages:
 ## 仓库当前页的视图
 func warehouse_view() -> InventoryView:
 	return _shelf.view if _shelf != null else null
+
+
+func store_key() -> Button:
+	return _store_btn
 
 
 ## 一键置入的提示行。177 补 1.1：放不下的跳过了，列出卡住的名字（最多三个，多的写「等」）
@@ -463,6 +498,9 @@ func _refresh() -> void:
 	var pending := _meta.has_pending_board()
 	_store_btn.disabled = not pending
 	_home_btn.visible = HomeTidy.ready(_meta) or not _flow.home_done.is_empty()     # RETURN-01：做完了留着，离开前还能退回
+	if _same_btn != null:
+		_same_btn.visible = HomeTidy.ready(_meta) and _flow.home_done.is_empty()
+		_show_same_worth()
 	_store_btn.visible = _meta.board != null     # 178：没有带回来的背包就不摆「一键置入」（基地「仓库」页只剩整理）
 	_tidy_btn.disabled = _meta.warehouse == null or _meta.warehouse.item_count() <= 1     # 302：按整个仓库
 	if _sort_bar != null:

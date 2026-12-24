@@ -1,0 +1,26 @@
+{
+  "id": "unseen_step",
+  "display_name": "看不见人",
+  "display_names": {
+    "en": "Unseen"
+  },
+  "stackable": false,
+  "duration_sec": 3.0,
+  "rules": [
+    {
+      "trigger": {
+        "type": "on_before_damage",
+        "route_filter": "ATTACK"
+      },
+      "cadence": {
+        "type": "always"
+      },
+      "effects": [
+        {
+          "type": "modify_damage",
+          "cancel": true
+        }
+      ]
+    }
+  ]
+}

@@ -7,12 +7,26 @@ extends Resource
 const RIGHT_CLEAR := "right_clear"
 ## 占着棋盘最上一行
 const TOP_ROW := "top_row"
+## 正上方那一排都空着（同矿灯，[ClearAbove]）
+const ABOVE_CLEAR := "above_clear"
+## 往上每连着空一格给一份，最多 [member most] 份
+const EACH_ABOVE := "each_above"
 
-@export_enum("right_clear", "top_row") var when: String = RIGHT_CLEAR
+@export_enum("right_clear", "top_row", "above_clear", "each_above") var when: String = RIGHT_CLEAR
 ## 施加给这件道具的属性修饰
 @export var mods: Array[StatModifier] = []
 ## 多出来的规则
 @export var rules: Array[AbilityRule] = []
+## 按格数给的最多几份
+@export var most: int = 1
+
+
+## 现在的摆法给几份修饰；没满足 = 0
+func times(board: GridInventory, uid: int) -> int:
+	if when == EACH_ABOVE:
+		var inst := board.get_item(uid) if board != null else null
+		return mini(most, ClearAbove.depth(board, inst)) if inst != null else 0
+	return int(met(board, uid))
 
 
 ## [param uid] 现在的摆法满不满足
@@ -31,6 +45,10 @@ func met(board: GridInventory, uid: int) -> bool:
 			return true
 		TOP_ROW:
 			return inst.cells().any(func(c: Vector2i) -> bool: return inst.origin.y + c.y == 0)
+		ABOVE_CLEAR:
+			return ClearAbove.clear(board, inst)
+		EACH_ABOVE:
+			return ClearAbove.depth(board, inst) > 0
 	return false
 
 
@@ -42,4 +60,5 @@ func describe() -> String:
 	for r in rules:
 		if r != null:
 			bits.append(Glossary.rule_text(r))
-	return UiText.t("place.%s" % when) + UiText.t("tip.colon") + UiText.t("repair.sep").join(bits)
+	return UiText.t("place.%s" % when) + UiText.t("tip.colon") + UiText.t("repair.sep").join(bits) \
+		+ (UiText.t("place.most") % most if when == EACH_ABOVE else "")

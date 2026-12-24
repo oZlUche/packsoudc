@@ -89,6 +89,8 @@ func resync() -> void:
 		if drag != null:
 			drag.register_view(pantry)
 	refresh()
+	if drag != null and is_visible_in_tree():
+		FirstMetNote.offer(drag.get_parent(), flow, [[CodexMet.STALL, FirstMetNote.rect_of.bind(_notes)]])     # HINT-01
 
 
 func _store() -> GridInventory:

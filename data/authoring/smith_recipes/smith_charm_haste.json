@@ -1,0 +1,10 @@
+{
+  "id": "smith_charm_haste",
+  "output": "charm_haste",
+  "inputs": {
+    "crystal_shards": 2,
+    "linen_bolt": 1
+  },
+  "output_count": 2,
+  "group": "charm"
+}

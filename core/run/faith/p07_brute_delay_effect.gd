@@ -30,10 +30,16 @@ const A_ENTER := "enter"          # n, due, end, late
 const A_NOW_END := "now_end"      # the split batch is gone (its own end)
 const A_HELD_END := "held_end"    # the held part is gone
 const A_HIT := "hit"              # uid, active, held, plain, delta, armor, raw, after
-const A_FOUND := "found"          # uid, at, delta, armor, amount
-const A_NO_EFFECT := "no_effect"  # uid, at, why (the hit took nothing)
+const A_FOUND := "found"          # uid, at, delta, armor, amount, lost, shield (lost / shield = Health / armour really taken more)
+const A_NO_EFFECT := "no_effect"  # uid, at, delta, armor, why (W_*; amount, lost, shield when worked out)
 const A_LAPSE := "lapse"          # why, later (the held part never came in)
 const A_END := "end"              # why: found / no_hit / no_source / not_in / no_split
+
+## Why a hit after the plain end is not the find (QA-Brute-Delay)
+const W_CANCELLED := "cancelled"  # the hit was called off
+const W_NOTHING := "nothing"      # the hit took nothing
+const W_SAME := "same"            # without the held stacks the target loses just as much (a 1-Health finish, a block)
+const W_UNSURE := "unsure"        # the hit cannot be worked out again: only the reckoned difference is shown
 
 const E_FOUND := "found"
 const E_NO_HIT := "no_hit"
@@ -130,7 +136,7 @@ func _led(ctx: RuleContext, st: Dictionary) -> Dictionary:
 		if o != null and o.role == LOOK:
 			look = r
 	var led := {"rage": rage, "look": look, "dur": StatMath.from_float(fx.duration_sec), "sources": P07BruteDelay.sources_of(fx),
-		"split": {}, "held": null, "lapse": "", "pending": {}, "found": {}, "now_gone": false, "held_gone": false, "gains": 0}
+		"split": {}, "held": null, "lapse": "", "pending": [], "found": {}, "now_gone": false, "held_gone": false, "gains": 0}
 	st[LED] = led
 	_emit(ctx, A_OPEN, {"dur": led["dur"], "sources": (led["sources"] as Array).duplicate(), "min": P07BruteDelay.MIN_GAIN,
 		"looks": look != null})
@@ -244,23 +250,49 @@ func _before(ctx: RuleContext, led: Dictionary) -> void:
 	_emit(ctx, A_HIT, {"uid": p.source_uid, "active": active, "held": waiting, "plain": plain, "delta": delta, "armor": armor,
 		"raw": p.raw, "after": after, "sure": sure})
 	if after and held_alive and (delta > 0 or armor > 0) and (led["found"] as Dictionary).is_empty():
-		led["pending"] = {"uid": p.source_uid, "at": ctx.battle.now, "delta": delta, "armor": armor}
+		# QA-Brute-Delay: the hit itself and the target as it was, to tell later what the held stacks really changed
+		(led["pending"] as Array).append({"uid": p.source_uid, "at": ctx.battle.now, "delta": delta, "armor": armor,
+			"packet": p, "look": P07BruteDelay.look_of(p)})
 
 
-## The hit that may be the find has landed (or not)
+## The hit that may be the find has landed (or not). The find is the change the held stacks really made in this one hit
+## (QA-Brute-Delay, acceptance brute-rules 7): the same hit worked out again without them, on the target as it was; more
+## Health or armour lost counts, a hit that takes just as much either way does not, and when the hit cannot be worked out
+## again only the reckoned difference is shown
 func _landed(ctx: RuleContext, led: Dictionary, e: BattleEvent) -> void:
-	var pend: Dictionary = led["pending"]
-	if pend.is_empty() or e.get_int(&"uid") != int(pend["uid"]):
+	var rows: Array = led["pending"]
+	var at := -1
+	for i in rows.size():
+		var p := (rows[i] as Dictionary).get("packet", null) as DamagePacket
+		if int(rows[i]["uid"]) == e.get_int(&"uid") and p != null and p.raw == e.get_int(&"raw") and -p.applied == e.get_int(&"amount") \
+				and p.absorbed == e.get_int(&"absorbed") and p.cancelled == e.get_bool(&"cancelled"):
+			at = i
+			break
+	if at < 0:
 		return
-	led["pending"] = {}
+	var pend: Dictionary = rows[at]
+	rows.remove_at(at)
+	var fields := {"uid": pend["uid"], "at": pend["at"], "delta": pend["delta"], "armor": pend["armor"]}
 	var amount := e.get_int(&"amount") + e.get_int(&"absorbed")
 	if e.get_bool(&"cancelled") or amount <= 0:
-		_emit(ctx, A_NO_EFFECT, {"uid": pend["uid"], "at": pend["at"], "why": "cancelled" if e.get_bool(&"cancelled") else "nothing"})
+		fields["why"] = W_CANCELLED if e.get_bool(&"cancelled") else W_NOTHING
+		_emit(ctx, A_NO_EFFECT, fields)
 		return
-	var row := pend.duplicate()
-	row["amount"] = amount
-	led["found"] = row
-	_emit(ctx, A_FOUND, row)
+	var same := P07BruteDelay.same_hit(pend["packet"] as DamagePacket, pend["look"], int(pend["delta"]), int(pend["armor"]))
+	fields["amount"] = amount
+	if not bool(same["sure"]):
+		fields["why"] = W_UNSURE
+		_emit(ctx, A_NO_EFFECT, fields)
+		return
+	fields["lost"] = same["hp"]
+	fields["shield"] = same["armor"]
+	if int(same["hp"]) <= 0 and int(same["armor"]) <= 0:
+		fields["why"] = W_SAME
+		_emit(ctx, A_NO_EFFECT, fields)
+		return
+	rows.clear()
+	led["found"] = fields
+	_emit(ctx, A_FOUND, fields)
 
 
 ## Item [param uid]'s damage on [param who] as if the rage had [param k] stacks (fixed point; the shown stacks are put back,

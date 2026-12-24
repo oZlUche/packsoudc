@@ -30,10 +30,11 @@ const LATER: Array[StringName] = [&"survey_wheel_2", &"survey_wheel_3", &"survey
 	&"share_pack_2", &"share_pack_3", &"share_pack_4", &"graft_shears_2", &"graft_shears_3", &"graft_shears_4", &"seedling_case_2", &"seedling_case_3", &"seedling_case_4",
 	&"whistling_arrows", &"hook_arrows", &"gravel_arrows", &"threaded_arrows",
 	&"hide_drum", &"bone_flute", &"hand_bell", &"reed_pipe", &"horn_lute",
+	&"jealous_blade", &"hungry_box", &"wandering_ring", &"heavy_heart", &"upside_lamp", &"last_page",     # CURSE-01
 	&"rusty_sword", &"closed_bud", &"cracked_shield", &"heavy_sack", &"stray_pup", &"blank_book",     # TRANSFORM-01
 	&"mourner_spade", &"mourner_coat", &"mourner_bell", &"juggler_knives", &"juggler_ball", &"juggler_shoes", &"wellkeeper_hook", &"wellkeeper_bucket", &"wellkeeper_rope",     # SET-01
-	&"boundary_stone", &"sinker_stone", &"paper_whirl",     # STAR-SMALL-01
-	&"returning_blade", &"fish_spear", &"sling_stones", &"juggling_axes", &"last_resort"]     # THROW-01
+	&"returning_blade", &"fish_spear", &"sling_stones", &"juggling_axes", &"last_resort",     # THROW-01
+	&"boundary_stone", &"sinker_stone", &"paper_whirl"]     # STAR-SMALL-01
 
 
 static func hold_later(items: ItemDatabase) -> void:
@@ -42,7 +43,8 @@ static func hold_later(items: ItemDatabase) -> void:
 
 
 ## 后来才加进这一章的事件：固定种子的路线用这份章节，路上抽到的事件和以前一样（作用同 [constant LATER]）
-const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor"]
+const LATER_EVENTS: Array[String] = ["event_ruin_well", "event_ruin_toll", "event_ruin_armor",
+	&"charm_haste", &"charm_double", &"charm_silence", &"charm_borrow", &"charm_guard", &"charm_seal", &"charm_blank"]
 
 
 static func route_chapter(chapter: ChapterDef) -> ChapterDef:
@@ -53,8 +55,10 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 			(by_type[type] as Dictionary).erase(id)
 	copy.chapter_events = by_type
 	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
+	copy.line_share = 0.0     # LINE-01
 	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
 	copy.old_event_share = 0.0     # EVENT-MORE-03
+	copy.sky_event_share = 0.0     # NIGHT-EVENT-01
 	copy.later_share = 0.0     # LATER-01：同上
 	return copy
 
@@ -94,8 +98,10 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 	for i in flow.chapters.size():     # SEARCH-01：同 [method route_chapter]，三种搜索点不进固定路线
 		var plain := flow.chapters[i].duplicate() as ChapterDef
 		plain.spot_share = 0.0
+		plain.line_share = 0.0
 		plain.hands_share = 0.0
 		plain.old_event_share = 0.0     # EVENT-MORE-03
+		plain.sky_event_share = 0.0     # NIGHT-EVENT-01
 		plain.later_share = 0.0
 		flow.chapters[i] = plain
 	if not keep:
@@ -126,6 +132,7 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 				d = x
 		if d != null and d.requires_unlock != &"":
 			flow.meta.grant_unlock(d.requires_unlock)
+		flow.meta.grant_unlock(Pact.UNLOCK)     # 466：进阶改成铜板选择，开铜板
 	flow.new_run()
 	var setup = g.base()
 	for i in setup._chapters.size():
@@ -133,12 +140,11 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 			setup.choose_chapter(i)
 	setup.choose_scale(&"")
 	if difficulty != &"":
-		var avail := flow.available_difficulties()
 		var picked := false
-		for i in avail.size():
-			if avail[i].id == difficulty:
-				setup.choose_difficulty(i)
-				picked = true
+		for x in flow.difficulties:     # 466：旧进阶 N 摆成铜板上对应的选择（[method Pact.legacy]）
+			if x.id == difficulty and x.level > 0:
+				setup.choose_difficulty(x.level)
+				picked = setup.difficulty().points > 0
 		if not picked:     # Codex 196e8d143：选不中不许退回默认档
 			push_warning("p04_formal: 出发页没有难度 %s" % difficulty)
 			return null
@@ -162,7 +168,7 @@ static func depart(g: Node, run_seed: int, difficulty: StringName = &"", build_s
 	ch.build_sample = keep_flag
 	if not went or flow.run == null:
 		return null
-	if difficulty != &"" and flow.run.difficulty_id != difficulty:
+	if difficulty != &"" and flow.run.difficulty_id != Pact.ID:     # 466：进阶出发的一局挂契约难度
 		push_warning("p04_formal: 选的是 %s，这一局是 %s" % [difficulty, flow.run.difficulty_id])
 		return null
 	var map = g.base()

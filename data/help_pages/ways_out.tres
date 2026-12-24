@@ -9,8 +9,8 @@ display_name = "货车和信号烟"
 display_names = {
 "en": "Wagon and Signal Smoke"
 }
-category = &"map"
-order = 16
+group = &"map_way"
+order = 10
 text = "撤离点以外的两种离开办法，都算成功撤离。
 
 {b}货车{/b}不收钱，但只带得走摆进 {rule:wagon_bed} 车厢的东西。停到时候就开走。

@@ -355,7 +355,7 @@ func grab_free(inst: ItemInstance, home: ItemContainer, home_at: Vector2i, home_
 	UiCursor.set_drag(true)     # 157
 	_show_footprints(true)
 	if is_inside_tree():
-		update_preview(get_global_mouse_position())
+		update_preview(pointer())
 	queue_redraw()
 	AudioHub.play(SfxMaterial.pick_cue(inst.def))     # 206
 	drag_started.emit(inst.uid)
@@ -366,15 +366,17 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion:
-		record_motion(get_global_mouse_position())
-		update_preview(get_global_mouse_position())
+		if (event as InputEventMouseMotion).relative != Vector2.ZERO:
+			_pointed = Vector2.INF     # 又用鼠标了
+		record_motion(pointer())
+		update_preview(pointer())
 		queue_redraw()
 		return
 
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
-			drop_at(get_global_mouse_position())
+			drop_at(pointer())
 			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			# 402 补：手上拿着却没按着左键（被顶出来的那件 [method grab_free]）—— 这一按是「点一下放下」的前半下，
@@ -383,7 +385,7 @@ func _input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			cancel()
 			get_viewport().set_input_as_handled()     # 099：取消就是取消，别再被容器视图读成「右键奉为主信仰」
-		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _over_scroller(get_global_mouse_position()):
+		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _over_scroller(pointer()):
 			rotate_dragged(1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1)     # 277 第 5 条：拖着时滚轮转向，上滚顺时针、下滚逆时针
 			get_viewport().set_input_as_handled()
 		return
@@ -404,6 +406,21 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+## BOARD-SAME-01：键盘、手柄按格走时手停在哪儿（全局坐标；没在用 = [constant Vector2.INF]，照鼠标）
+var _pointed := Vector2.INF
+
+
+func pointer() -> Vector2:
+	return _pointed if _pointed.is_finite() else get_global_mouse_position()
+
+
+## 手挪到 [param global_pos]，落点和残影跟着换，直到鼠标再动
+func point_at(global_pos: Vector2) -> void:
+	_pointed = global_pos
+	update_preview(global_pos)
+	queue_redraw()
+
+
 ## 拖拽中转一步：[param step] 为 1 顺时针、-1 逆时针。
 ##
 ## 包也能转。内容物不跟着转，仍按原偏移画在残影上 —— 落到新轮廓之外的那些
@@ -421,7 +438,7 @@ func rotate_dragged(step: int = 1) -> void:
 		plain_bag_turned.emit()     # TECH-FOLD-01
 	# 测试里本控件不在场景树内，取不到鼠标；那时由调用方自行刷新预览
 	if is_inside_tree():
-		update_preview(get_global_mouse_position())
+		update_preview(pointer())
 	queue_redraw()
 
 
@@ -431,7 +448,7 @@ func toggle_stacking() -> void:
 		return
 	stacking = not stacking
 	if is_inside_tree():
-		update_preview(get_global_mouse_position())
+		update_preview(pointer())
 	queue_redraw()
 
 
@@ -1572,6 +1589,7 @@ func _end_drag() -> void:
 	_motion.clear()
 	_cell = InventoryView.CELL
 	drop_hint = ""
+	_pointed = Vector2.INF
 	_source = null
 	_src_index = -1
 	_src_spot = ItemStash.NO_SPOT
@@ -1594,7 +1612,7 @@ func _draw() -> void:
 	if not is_dragging():
 		return
 	var cells := _inst.def.cells_rotated(_rot)
-	var mouse := get_global_mouse_position()
+	var mouse := pointer()
 	var anchor := ghost_anchor(mouse)
 	var cell := ghost_cell(mouse)
 	if is_group_drag():

@@ -5,7 +5,8 @@
     "en": "Multipliers"
   },
   "category": "combat",
-  "order": 6,
+  "group": "combat_rule",
+  "order": 7,
   "text": "每项道具属性只有一个乘区。包、邻接、信仰和状态提供的百分比加成先相加，再用基础值乘以（一加加成之和）。若倍率低于零，按零算。最后加上固定值。\n\n固定加成不受这些百分比影响。角色身上的属性倍率在道具属性算完后生效。中间步骤保留精度，到扣除生命或显示数值时才取整。\n\n伤害类型还各有一条单位级乘区：物理【锋锐】、火焰【炽烈】、冰霜【凛冽】、雷电【雷鸣】、毒素【烈毒】（负面依次是卷刃、熄火、回暖、绝缘、稀释），一次伤害只受自己类型的那一条影响。持续伤害使用受伤者对手的乘区；流血是真实伤害，不受乘区影响。\n\n有【元素之躯】时，受到另外两种元素的伤害会加重。先算易伤和剧毒，再乘以元素之躯的倍率。",
   "texts": {
     "en": "Each item stat has a single multiplier. Add percentage bonuses from bags, adjacency, faith and statuses. Multiply the base stat by one plus that sum, with a minimum multiplier of zero. Then add flat bonuses.\n\nThese percentages don't affect flat bonuses. Character multipliers apply to the resulting item stat. Rounding happens only when applying Health changes or displaying values.\n\nEach damage type also has its own unit-level multiplier: Physical Honed, Fire Blaze, Ice Bitter Cold, Lightning Thunder, Poison Venom (the negatives are Dulled, Doused, Thaw, Grounded and Diluted). A hit only uses the one for its own type. Damage over time uses the multiplier of the victim's opponent; Bleed is true damage and takes no multiplier.\n\nWith Elemental Body, you take extra damage from the other two elements. Apply the Elemental Body multiplier after Vulnerable and Virulent."

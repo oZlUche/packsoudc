@@ -31,7 +31,7 @@ const DEFAULTS := {
 }
 const DESIGN := Vector2(1600, 1000)
 ## 218 补充一（217 批三）：背包窗教程能指的地方（[method control_rect]）
-const COACH_TARGETS: Array[StringName] = [&"board", &"strip_stamina", &"strip_dps", &"strip_load", &"character_card"]
+const COACH_TARGETS: Array[StringName] = [&"board", &"strip_stamina", &"strip_dps", &"strip_load", &"strips", &"character_card"]
 
 ## 窗里那块背包面板
 var panel: InventoryPanelScript = null
@@ -213,6 +213,13 @@ func control_rect(id: StringName) -> Rect2:
 		return panel.board_view.get_global_rect() if panel.board_view.is_visible_in_tree() else Rect2()
 	if id == &"character_card":
 		return card.get_global_rect() if card != null and card.is_visible_in_tree() else Rect2()
+	if id == &"strips":     # FIRST-HOUR-01：一步讲三枚签，就框三枚
+		var all := Rect2()
+		for one: StringName in [&"strip_stamina", &"strip_dps", &"strip_load"]:
+			var r := control_rect(one)
+			if r.size != Vector2.ZERO:
+				all = r if all.size == Vector2.ZERO else all.merge(r)
+		return all
 	var kind := StringName(String(id).trim_prefix("strip_"))
 	var strip: StatsStrip = panel.strip
 	if not COACH_TARGETS.has(id) or strip == null or not strip.is_visible_in_tree() or not strip.shown().has(kind):

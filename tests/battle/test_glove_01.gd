@@ -28,7 +28,7 @@ static func run_catalog(t: TestCase) -> void:
 	var smith := SmithRecipeDef.load_all().map(func(r: SmithRecipeDef) -> StringName: return r.output)
 	var want := {&"rope_gloves": [2, 1, 1, "cloth"], &"falconer_glove": [2, 1, 2, "leather"], &"mailed_fists": [2, 4, 2, "metal"], &"left_glove": [1, 1, 3, "leather"],
 		&"felt_boots": [2, 2, 1, "cloth"], &"nailed_boots": [2, 4, 2, "leather"], &"soft_soles": [2, 1, 3, "leather"]}
-	t.eq(want.keys(), Gloves.IDS + Boots.IDS, "就这七件")
+	t.eq(want.keys(), (Gloves.IDS + Boots.IDS).filter(func(id: StringName) -> bool: return not id in [Gloves.ECHO, Boots.RAIN]), "就这七件（合出来的两件在 test_fuse_01）")
 	for id: StringName in want:
 		var d := db.get_def(id)
 		t.eq([d.cell_count(), d.weight, d.rarity, d.material, d.description], want[id] + [""], String(id))

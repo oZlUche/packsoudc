@@ -398,6 +398,8 @@ const RUNS_DIM_TINT := Color(0.35, 0.34, 0.37)
 
 
 static func runs_tint(inst: ItemInstance) -> Color:
+	if LineMarks.dyed(inst):
+		return LineMarks.tint(inst)     # LINE-01：染过的盖住旧颜色
 	if inst == null or not ItemInstance.tracks_runs(inst.def) or inst.runs() <= ItemInstance.RUNS_TINT_FROM:
 		return Color.WHITE
 	if inst.runs() >= ItemInstance.RUNS_BLACK:

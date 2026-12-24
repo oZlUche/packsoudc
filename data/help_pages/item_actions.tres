@@ -27,4 +27,4 @@ Locked items can move and extract with you. You can't sell, drop, offer or melt 
 
 Locking or selling matching items affects only items of the same name in that container."
 }
-related = Array[String](["quick_place", "shop", "warehouse"])
+related = Array[String](["quick_place", "shop", "warehouse", "changing"])

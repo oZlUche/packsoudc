@@ -22,8 +22,9 @@ strength = 2
 schools = Array[StringName]([&"rapid"])
 base_stats = {
 "block": 1,
-"max_hp": 225
+"max_hp": 295
 }
+damage_scale = 1.32
 signature = Array[StringName]([&"short_knife"])
 item_tags = Array[StringName]([&"rapid", &"food"])
 loadout = SubResource("Resource_g25ci")

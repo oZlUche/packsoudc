@@ -9,8 +9,8 @@ display_name = "猎手"
 display_names = {
 "en": "Hunters"
 }
-category = &"map"
-order = 6
+group = &"map_way"
+order = 7
 text = "部分进阶难度会出现猎手。你每走一步，猎手就行动一次。它们会在各自的领地里追踪、游荡、埋伏或巡逻。侦察能让你更早发现隐形的猎手。
 
 进入感知范围时，留意地图日志。被追上后，可以迎战或尝试逃跑。逃跑失败会损失体力，还得迎战。

@@ -9,9 +9,10 @@
     "burst"
   ],
   "base_stats": {
-    "max_hp": 130,
+    "max_hp": 155,
     "block": 1
   },
+  "damage_scale": 1.2,
   "signature": [
     "tally_stick"
   ],

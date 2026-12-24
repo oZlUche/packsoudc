@@ -1,4 +1,4 @@
-## CODEX-01：百科里的小棋盘图（叠放、穿带、星轨），用正式棋盘画，不写字，中英共用。棋盘改了样子就重跑：
+## CODEX-01：百科里的小棋盘图（叠放、穿带、星轨、地形），用正式棋盘画，不写字，中英共用。棋盘改了样子就重跑：
 ##
 ##     xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/help_boards.gd
 extends SceneTree
@@ -8,8 +8,9 @@ const PAD := 14
 const GAP := 48
 
 var _db := ItemDatabase.new()
-var _names := ["codex_stack", "codex_strap", "codex_star"]
+var _names := ["codex_stack", "codex_strap", "codex_star", "codex_terrain"]
 var _at := -1
+var _grounds := {}     # 棋盘 → 地形
 var _wait := 0
 
 
@@ -31,9 +32,11 @@ func _process(_d: float) -> bool:
 	for c in root.get_children():
 		if c is Control:
 			c.free()
-	var row := HBoxContainer.new()
+	var row := GridContainer.new()
+	row.columns = 3
 	row.position = Vector2(PAD, PAD)
-	row.add_theme_constant_override("separation", GAP)
+	row.add_theme_constant_override("h_separation", GAP)
+	row.add_theme_constant_override("v_separation", PAD)
 	root.add_child(row)
 	for board: GridInventory in call("_" + _names[_at]):
 		var v := InventoryView.new()
@@ -41,6 +44,7 @@ func _process(_d: float) -> bool:
 		v.show_adjacency = false
 		v.ground = InventoryView.GROUND_WAREHOUSE
 		v.inventory = board
+		v.terrain = _grounds.get(board, {})
 		row.add_child(v)
 	_wait = 12
 	return false
@@ -106,3 +110,16 @@ func _codex_star() -> Array:
 	_put(b, &"bandage", Vector2i(2, 0))
 	_put(b, &"riposte_buckler", Vector2i(3, 0))
 	return [b]
+
+
+## 六种地形各一块空背包，次序同图鉴那一页的字
+func _codex_terrain() -> Array:
+	var out := []
+	for id: StringName in Terrain.ALL:
+		var b := _board(Vector2i(4, 4))
+		var bag := _db.get_def(&"bag_leather").duplicate() as ItemDef
+		bag.shape = ItemShape.from_ascii(["1111", "1111", "1111", "1111"])
+		b.place(ItemInstance.create(bag), Vector2i.ZERO, 0)
+		_grounds[b] = Terrain.make(id, 3)
+		out.append(b)
+	return out

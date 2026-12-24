@@ -23,6 +23,7 @@ const R_NO_NATURE := &"no_nature"     # no nature rule on this side
 ## Why a heal's renewal is not grafted
 const G_ONE := "one_stack"            # one stack only (the chance is kept)
 const G_NO_TARGET := "no_target"      # no foe to take it (the renewal stays, the chance is kept)
+const G_IMMUNE := "immune"            # QA-Nature-Graft: the foe takes no Withering Blight at all (the renewal stays, the chance is kept)
 
 ## How a fight ended for the trial
 const E_FOUND := "found"              # grafted and the foe really took wither
@@ -30,8 +31,21 @@ const E_NOT_TAKEN := "not_taken"      # grafted, but no wither landed on the foe
 const E_ONE := "one_stack"            # only one-stack gains
 const E_FULL := "full"                # heals only went over full: no renewal
 const E_NO_TARGET := "no_target"      # no foe to take it
+const E_IMMUNE := "immune"            # the foe took no Withering Blight at all
 const E_NO_HEAL := "no_heal"          # no heal at all
 #endregion
+
+
+## QA-Nature-Graft (ruling 2026-12-16, 5): [param foe] surely takes no Withering Blight at all, the way a status is refused
+## ([method CombatantRuntime.apply_buff]): then the graft gives it nothing (no points, stacks, marks, decay or reaping),
+## keeps the renewal and does not use the fight's chance
+static func immune_to_wither(foe: CombatantRuntime) -> bool:
+	if foe == null:
+		return false
+	if foe.is_immune(NatureCycle.WITHER):
+		return true
+	var def := NatureCycle.buff_of(NatureCycle.WITHER)
+	return def != null and foe.has_element_aura(def.element)
 
 
 #region the nature rule
