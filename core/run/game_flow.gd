@@ -3056,6 +3056,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 	specialty_why = ""
 	var joint_id := joint if joint_open(chapter) and JointServices.tier(meta.commissions, joint) > 0 else &""
 	joint = &""
+	if joint_open(chapter) and ImprintSample.used(meta) and joint_id != JointServices.IMPRINT:
+		joint_id = &""     # JOINT-05：这一趟的已经用在试阵台上了
 	if refused != "":
 		push_warning("GameFlow.begin：%s" % refused)
 		return null
@@ -3120,7 +3122,10 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		inputs[BellModule.ID] = {"on": true}     # BELL-01
 	if canteen_open() and not tutorial_chapters().has(chapter) and not HearthShelf.meals(meta).is_empty():
 		inputs[ShelfModule.ID] = {"meals": HearthShelf.meals(meta).duplicate(true)}     # FACTION-04：公灶里留的饭
-	if joint_id != &"":
+	if joint_id == JointServices.IMPRINT:
+		if ImprintSample.want(meta) != &"":     # 三档带了缺件清单才有局内那一半
+			inputs[JointModule.ID] = {"service": String(joint_id), "tier": ImprintSample.tier(meta), "want": String(ImprintSample.want(meta))}
+	elif joint_id != &"":
 		inputs[JointModule.ID] = {"service": String(joint_id), "tier": JointServices.tier(meta.commissions, joint_id)}     # JOINT-02
 	if spec_def != null:
 		inputs[SpecialtyModule.ID] = {"faction": String(spec_def.id), "pick": String(spec.get("pick", ""))}
@@ -3190,6 +3195,7 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		meta.commissions.trials[String(spec_def.id)] = true
 	if joint_open(chapter):
 		meta.commissions.perks[JointServices.LAST] = String(joint_id)
+		ImprintSample.release(meta)     # JOINT-05：下一趟重新算
 	if specialty_open(chapter):
 		meta.commissions.last_specialty = {"faction": String(spec_def.id), "pick": String(spec_mod.pick)} if spec_mod != null else {}
 	var warehouse := meta.warehouse
