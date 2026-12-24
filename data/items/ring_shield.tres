@@ -26,7 +26,7 @@ grant_mods = Array[ExtResource("1_mjttp")]([SubResource("Resource_crneb")])
 [sub_resource type="Resource" id="Resource_htxc2"]
 script = ExtResource("5_7tl5x")
 base_stats = {
-"block": 8
+"block": 9
 }
 
 [sub_resource type="Resource" id="Resource_xci0q"]

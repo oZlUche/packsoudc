@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_xklbv"]
 script = ExtResource("2_dhus4")
 mode = 1
-amount = 20.0
+amount = 17.0
 
 [resource]
 script = ExtResource("5_m57gl")

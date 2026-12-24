@@ -137,7 +137,7 @@ static func run_fire(t: TestCase) -> void:
 	var db := U1._db()
 	var me := _armed(db, JAR)
 	var r := U1._fight(me, U1._dummy(), 6.0)
-	t.eq(_applied(r, &"scorch").map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [10], "十层，一次")
+	t.eq(_applied(r, &"scorch").map(func(e: BattleEvent) -> int: return e.get_int(&"delta")), [8], "八层，一次")
 	t.eq(_notes(r, FlaskToss.VOID_STATUS).size(), 0, "沾上了不写无效")
 	var iron := U1._dummy()
 	iron.immune_buffs = [&"scorch"] as Array[StringName]

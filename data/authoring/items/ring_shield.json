@@ -21,7 +21,7 @@
   "material": "metal",
   "combat": {
     "base_stats": {
-      "block": 8
+      "block": 9
     }
   },
   "adjacency": {
