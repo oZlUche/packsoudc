@@ -79,9 +79,9 @@ func line(row: Dictionary, off: bool) -> Control:
 
 
 ## 图标：道具图、那一方的纹章、头像、页签图；没有图的留空一格，行照样对齐
-static func icon_of(art: Dictionary, items: ItemDatabase) -> Texture2D:
+static func icon_of(art: Dictionary, db: ItemDatabase) -> Texture2D:
 	if art.has("item"):
-		var tex := ItemPainter.art_of(items.get_def(art["item"])) if items != null else null
+		var tex := ItemPainter.art_of(db.get_def(art["item"])) if db != null else null
 		return tex if tex != null else UiTheme.art_cached("home/tabs/tab_warehouse")
 	if art.has("faction"):
 		var emblem := UiTheme.art("commission/emblem_" + String(art["faction"]))

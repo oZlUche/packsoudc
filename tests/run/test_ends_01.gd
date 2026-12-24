@@ -321,7 +321,7 @@ static func frame_page(t: TestCase, root: Window) -> void:
 	f.meta.letters = {"came": 1, "said": []}
 	f.meta.set_flag(&"event_page_ruins", 1)
 	f.meta.canteen.barrel.sealed = {"kind": "smoked_stout", "at": 0}
-	f.meta.commissions.entries[String(Commissions.opener_of(Canteen.ID).id)] = {"state": CommissionBook.DONE, "times": 1}     # 食堂开了
+	f.meta.commissions.grants[String(Canteen.ID)] = 1     # 食堂开了
 	s._sync_loose()
 	t.check(s.loose.visible and s.loose.grid.get_child_count() == 4, "四行，没有【看全部】")
 	var keys: Array = s.loose.grid.get_children().map(func(c: Node) -> Button: return c.get_child(0))

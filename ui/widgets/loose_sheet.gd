@@ -53,11 +53,11 @@ func _build() -> void:
 ## [param rows] = [method LooseEnds.all_rows]，[param off] = 收起了哪几行
 func fill(rows: Array[Dictionary], off: Array[String]) -> void:
 	UiTheme.clear_children(_list)
-	for hidden: bool in [false, true]:
+	for away: bool in [false, true]:
 		for row in rows:
-			if off.has(row["id"]) == hidden:
-				var line := paper.line(row, hidden)
-				line.modulate.a = 0.65 if hidden else 1.0
+			if off.has(row["id"]) == away:
+				var line := paper.line(row, away)
+				line.modulate.a = 0.65 if away else 1.0
 				_list.add_child(line)
 	_fit.call_deferred()
 
