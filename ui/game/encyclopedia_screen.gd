@@ -226,7 +226,11 @@ func _fill_toc() -> void:
 		_toc.add_child(HeaderTag.new(String(cat["name"])))     # 226 批二：分类名上段头签，分组名删了
 		for g in cat["groups"]:
 			if HelpPageDef.GROUP_NAMES.has(g["group"]):     # CODEX-03：一类太长的分小组，组名一行小字
-				_toc.add_child(_label(String(g["name"]), 16, UiPalette.FG))
+				var plate := PanelContainer.new()     # 226：没有裸字，小组名坐在一小块牌上
+				plate.theme_type_variation = UiTheme.PANEL_HOME_CHIP
+				plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				plate.add_child(_label(String(g["name"]), 16, UiPalette.FG))
+				_toc.add_child(plate)
 			for id in g["ids"]:
 				_toc.add_child(_page_button(id))
 
