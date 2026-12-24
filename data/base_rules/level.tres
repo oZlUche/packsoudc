@@ -78,6 +78,13 @@ cards = {
 "qual": false,
 "role_text": "武器自主出手时，每件同元素的其他物品降低百分之二耐力消耗。每级再降百分之二，最多计五件。"
 },
+"card_astrologer_god": {
+"character": "astrologer",
+"kind": "explore",
+"max": 0,
+"qual": true,
+"role_text": "四件或五件道具按次序接进一条星轨，就借来神明的一张牌，仍算无信者。"
+},
 "card_astrologer_guide": {
 "character": "astrologer",
 "kind": "explore",

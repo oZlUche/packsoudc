@@ -1737,6 +1737,13 @@
       "max": 0,
       "role_text": "星轨线尾多读盘外紧挨着的一件，开战再按它的元素给一种增益：地加护甲，水加首次治疗，火加首次命中，风缩短首次等待。"
     },
+    "card_astrologer_god": {
+      "kind": "explore",
+      "character": "astrologer",
+      "qual": true,
+      "max": 0,
+      "role_text": "四件或五件道具按次序接进一条星轨，就借来神明的一张牌，仍算无信者。"
+    },
     "card_astrologer_join": {
       "kind": "explore",
       "character": "astrologer",

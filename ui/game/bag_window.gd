@@ -48,6 +48,7 @@ var card: CharacterCard = null
 ## 局内界面布局方案 §6：查看方式（普通 / 联动 / 侵蚀）。381（作者 21:27）：管的是棋盘，所以贴在棋盘框左上角当三个小页签
 var views: HBoxContainer = null
 var _view_btns: Dictionary = {}
+var _god_keys: Array[CheckButton] = []
 ## 381：页签离棋盘框左边多远、压进框上沿多少
 const VIEWS_INSET := 18.0
 const VIEWS_OVERLAP := 4.0
@@ -400,7 +401,27 @@ func set_view(mode: StringName) -> void:
 
 
 ## 作者 11-30：「侵蚀」签只在本局有道具侵蚀时出现（[method ItemErosion.in_play]）；藏起来时正看着侵蚀就退回普通
+## ASTRO-GOD-01：摆出了渎神的次序才有一个开关，关掉就用回普通星轨
+func _refresh_gods(run: RunState) -> void:
+	for old in _god_keys:
+		views.remove_child(old)
+		old.queue_free()
+	_god_keys.clear()
+	for row in StarGods.laid_out(run):
+		var order := String(row[0])
+		if _god_keys.any(func(k: CheckButton) -> bool: return k.name == "God" + order):
+			continue
+		var key := CheckButton.new()
+		key.name = "God" + order
+		key.text = StarGods.god_name(run, order)
+		key.button_pressed = not run.star_core.disabled.has(order)
+		key.toggled.connect(func(on: bool) -> void: run.star_core.set_enabled(order, on))
+		views.add_child(key)
+		_god_keys.append(key)
+
+
 func _refresh_views(run: RunState) -> void:
+	_refresh_gods(run)
 	var b: Button = _view_btns.get(InventoryView.VIEW_EROSION)
 	if b == null:
 		return

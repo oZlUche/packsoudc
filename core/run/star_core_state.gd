@@ -5,6 +5,8 @@ const RULE_IDS: Array[String] = ["AA", "ABA"]
 const MAX_UID: int = 2147483647
 
 var borrowed_uid: int = 0
+## 占星师自己那块星轨仪的换名记录（借来的经尺用 [member distance]）
+var own := Distance.new()
 var learned: Dictionary[String, bool] = {}
 var disabled: Dictionary[String, bool] = {}
 
@@ -38,7 +40,7 @@ func release(uid: int) -> bool:
 
 
 func set_enabled(id: String, on: bool) -> void:
-	if not RULE_IDS.has(id):
+	if not RULE_IDS.has(id) and not StarGods.ORDERS.has(id):
 		return
 	if on:
 		disabled.erase(id)
@@ -53,18 +55,33 @@ func to_dict() -> Dictionary:
 	for id: String in RULE_IDS:
 		if learned.get(id, false):
 			known_out.append(id)
+	for id: String in RULE_IDS + StarGods.ORDERS.keys():
 		if disabled.get(id, false):
 			disabled_out.append(id)
 	var dist: Dictionary = {}
 	if distance != null:
 		dist = distance.to_dict()
-	return {
+	var out := {
 		"borrowed_uid": borrowed_uid,
 		"active_uid": active_uid,
 		"known": known_out,
 		"disabled": disabled_out,
 		"distance": dist,
 	}
+	if own.locked_name(0) != "":
+		out["own"] = own.to_dict()     # 没用过渎神不写键，旧档逐字节不变
+	return out
+
+
+## 有东西要存吗
+func used() -> bool:
+	return borrowed_uid > 0 or not learned.is_empty() or not disabled.is_empty() or own.locked_name(0) != ""
+
+
+## 实走了 [param n] 点
+func travel(n: int) -> void:
+	distance.travel(n)
+	own.travel(n)
 
 
 func restore(data: Dictionary) -> void:
@@ -79,6 +96,7 @@ func restore(data: Dictionary) -> void:
 		var dist_value: Variant = data.get("distance", {})
 		var dist: Dictionary = dist_value if dist_value is Dictionary else {}
 		distance.restore(dist)
+	own.restore(data.get("own", {}) if data.get("own", {}) is Dictionary else {})
 	_rebuild()
 
 
@@ -104,7 +122,7 @@ func _read_ids(value: Variant, into: Dictionary[String, bool]) -> void:
 		if typeof(item) != TYPE_STRING:
 			continue
 		var id: String = item
-		if RULE_IDS.has(id):
+		if RULE_IDS.has(id) or into == disabled and StarGods.ORDERS.has(id):
 			into[id] = true
 
 
@@ -122,17 +140,21 @@ func _parse_uid(value: Variant) -> int:
 			return 0
 
 func compile_run(input: CompileInput, run: RunState, commit: bool) -> void:
+	if ready_for(run):
+		compile_into(input, run, commit, 0.0)
+
+
+## 借来的经尺读得了吗；读得了就把封着的、改过色的、借星的、渎神的都按现在重算一遍
+func ready_for(run: RunState) -> bool:
 	if borrowed_uid <= 0 or borrowed_uid != active_uid:
-		return
+		return false
 	var bag := run.board.get_item(active_uid)
 	if bag == null or not bag.is_pinned() or bag.state.get("star_loan") != true:
-		return
-	sealed.clear()
-	var safe := SafeModule.of(run)
-	for item: ItemInstance in run.board.items():
-		if FoldedGoods.held(item) or (safe != null and safe.is_sealed(item.uid)):     # BAG-PACK-02：折着的不供星轨
-			sealed[item.uid] = true
+		return false
+	sealed = StarColumns.shut_uids(run)     # BAG-PACK-02：折着的不供星轨
 	var kits := KitModule.of(run)
 	recolor = kits.tools.prism_map() if kits != null and not kits.paused else {}     # KIT-02 分光镜
 	tail = StarColumns.tail(run, active_uid)     # ASTRO-MORE-01 借星
-	compile_into(input, run, commit, 0.0)
+	_rebuild()
+	recipes.append_array(StarGods.rows(run))     # ASTRO-GOD-01 渎神
+	return true

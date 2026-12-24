@@ -669,7 +669,7 @@ func step_to(id: int, passing := false) -> bool:
 	EscapeBag.depart(self)
 	var ok := travel.step_to(id)
 	if ok:
-		star_core.distance.travel(travel.distance - before)
+		star_core.travel(travel.distance - before)
 		_after_move(was_visited, &"step")
 	return ok
 
@@ -2960,7 +2960,7 @@ func to_dict() -> Dictionary:
 		out["core_negotiated"] = true     # ROLE-MERCHANT-01
 	if not faithless_run.is_empty():
 		out["faithless_run"] = faithless_run.duplicate(true)     # P07-L1-04：没有不写键，旧档逐字节不变
-	if star_core.borrowed_uid > 0 or not star_core.learned.is_empty():
+	if star_core.used():
 		out["star_core"] = star_core.to_dict()
 	if not p06_bags.is_empty():
 		var bags := {}
