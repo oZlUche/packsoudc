@@ -1457,6 +1457,11 @@ func snatch_plan() -> Dictionary:
 	return FeatherSnatch.plan(battle_board(), func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
 
 
+## RUINS-BOSS-03：编目的人每登记一类，别的东西少得多少加成
+func catalog_plan() -> Array[Dictionary]:
+	return BagCatalog.plan(battle_board(), func(away: int) -> CombatantSpec: return _compile_player(true, false, away))
+
+
 ## ELITE-01：这一场照哪份敌人内容打 —— 仿剑客拿到写着「学了哪把」的副本，别的敌人原样
 func fought_content(content: Dictionary) -> Dictionary:
 	if String(content.get("enemy", "")) == String(IceTwin.ENEMY):     # FORD-BOSS-03：照着此刻的背包翻一面
@@ -1595,9 +1600,11 @@ func _compile_on_board(preview: bool, star_commit: bool, away := 0) -> Combatant
 	ItemChangeRun.read_books(self, spec)     # TRANSFORM-01
 	spec.amps.append_array(ctx.amps)     # 478：牌、科技给的独立伤害加成
 	RoleRun.of(self).compile(self, spec)     # 478
+	star_core.put_lines(self, spec)     # STAR-LINES-01
 	if not preview:
 		P07SkillYieldRun.attach_armed(self, spec)     # P07-L1-12：开战锁定的「让手」放上这一方（只在真打；预览、估算不放）
 	spec.passives = BattlePassives.of(self, input)     # 103：常驻加成也进 buff 栏（编译带的轴层数一起）
+	StarLinesFill.finish(self, spec)
 	P07MarcusGuardRun.attach(self, spec)     # P07-L1-20：马库斯协防（盾组与独立来源取高；预览与真打同一条）
 	return spec
 
@@ -2546,6 +2553,9 @@ func _wire_events() -> void:
 	hooks.register(&"relocate", relocate)
 	hooks.register(&"chain_can", func(e: StringName, within: int) -> bool: return EventChain.can_mark(self, e, within))     # CHAIN-01
 	hooks.register(&"chain_mark", func(e: StringName, within: int, label: String, labels: Dictionary) -> bool: return EventChain.mark(self, e, within, label, labels))
+	hooks.register(&"old_map_refusal", func(what: StringName) -> String: return OldMapEvents.refusal(self, what))     # EVENT-MORE-03
+	hooks.register(&"old_map_turn", func(what: StringName, ctx: EventContext) -> void: OldMapEvents.turn(self, what, ctx))
+	hooks.register(&"spare_loss", func(cost: int) -> int: return OldMapEvents.spare_loss(self, cost))
 	hooks.register(&"exit_cut", func() -> int: return EscapeBag.cut_of(self))     # ESCAPE-BAG-01
 	hooks.register(&"request_extract", try_extract)     # 085：撤离点的对话里选「撤离」
 	hooks.register(&"jimie_ascend", extract_by_jimie)     # 281
@@ -2566,6 +2576,7 @@ func _wire_events() -> void:
 				Feats.on_tilted_win(self, events.last_battle, r)     # COMM-03
 			GalleryLog.on_battle(self, r, won)
 			FellMark.note_battle(self, r, won)     # FELL-01
+		OldMapEvents.after_battle(self, r, won)     # EVENT-MORE-03
 		if chapter != null and n != null and n.type == &"core" and map.get_node(n.id) == n:
 			var record := CoreEncounter.observe(chapter.id, n, events.last_battle, r)
 			if not record.is_empty() and enemies != null and enemies.enemy(StringName(record.enemy)) != null:
@@ -2658,6 +2669,7 @@ func _wire_events() -> void:
 	hooks.register(&"prepare_foe", func(foe: CombatantSpec) -> void: FoePrepare.apply(self, foe))     # HUNTER-02
 	hooks.register(&"snatch_aim", snatch_aim)     # RIDGE-BOSS-02：雷羽母鹫
 	hooks.register(&"snatch_plan", snatch_plan)
+	hooks.register(&"catalog_plan", catalog_plan)     # RUINS-BOSS-03
 	hooks.register(&"preview_spec", compile_player.bind(true))     # RIDGE-BOSS-03
 	hooks.register(&"snare_target", func(me: CombatantSpec) -> int: return BranchSnare.target_of(battle_board(), me))     # MAP06-D：合抱老树
 	hooks.register(&"enemy_content", fought_content)     # ELITE-01：仿剑客学最左上那把
@@ -2674,6 +2686,7 @@ func _wire_events() -> void:
 		P07AndreusTen.before_battle(self, enemy, type)     # P07-L1-18：洞察让敌方首动推迟
 		P07AndreusTen.dodge_before(self, me, type)     # P07-L1-18 A2：安德烈乌斯的【闪避】（假退、躲藏、先手准备、普通升级五张）
 		FellMark.before_battle(self, me, events.fight_enemy, type)     # FELL-01
+		OldMapEvents.before_battle(self, enemy, events.fight_enemy)     # EVENT-MORE-03
 		EarthHeavenPerk.consume_jade(self))     # 大地之神【玉石俱焚】：伤害已经编进去了，这一下把那件消耗掉
 	faith_power = FaithPower.new()
 	faith_power.setup(self)

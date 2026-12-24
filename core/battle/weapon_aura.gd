@@ -10,10 +10,12 @@ const ARCANE := "arcane"
 const SELF := "self"
 const MATERIAL := "material"
 const EMPTY_SIDE := "empty_side"
+const KIND := "kind"
 
 ## weapons：每一把武器、法杖；arcane：法杖，和现在带元素的武器；self：只给这件自己（耐力回复这类归到角色身上的属性）
 @export_enum("weapons", "arcane", "self") var who: String = WEAPONS
-## 空 = 一份；material：棋盘上每有一种不同的材质一份（包不算）；empty_side：上下左右每空一格一份（能放东西却没放的，棋盘外不算）
+## 空 = 一份；material：棋盘上每有一种不同的材质一份（包不算）；empty_side：上下左右每空一格一份（能放东西却没放的，棋盘外不算）；
+## kind：棋盘上每有一类不同的东西一份（武器、盾甲、饰物、宠物、其余，[method BagCatalog.kinds_of]）
 @export var per: String = ""
 @export var mods: Array[StatModifier] = []
 
@@ -36,6 +38,8 @@ func times(board: GridInventory, uid: int) -> int:
 	var inst := board.get_item(uid) if board != null else null
 	if inst == null:
 		return 0
+	if per == KIND:
+		return BagCatalog.kinds_of(board).size()
 	var seen := {}
 	if per == MATERIAL:
 		for raw in board.items():

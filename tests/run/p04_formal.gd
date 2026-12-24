@@ -53,15 +53,19 @@ static func route_chapter(chapter: ChapterDef) -> ChapterDef:
 	copy.spot_share = 0.0     # SEARCH-01：固定路线定下之后才有的三种搜索点
 	copy.line_share = 0.0     # LINE-01
 	copy.hands_share = 0.0     # HANDS-01：同上，要动手摆的四则
+	copy.old_event_share = 0.0     # EVENT-MORE-03
 	return copy
 
 
 ## 同上，固定路线定下之后才进敌人池的精英（ELITE-01）：从这份敌人库的池子副本里拿掉它们的行，免得固定种子的精英点换人
 const LATER_ENEMIES: Array[StringName] = [&"mimic_duelist", &"beat_keeper", &"ore_hauler",
-	&"coin_snatcher", &"tally_man", &"door_jammer"]     # RUINS-FOE-01
+	&"coin_snatcher", &"tally_man", &"door_jammer",     # RUINS-FOE-01
+	&"candle_keeper", &"brass_twins", &"rope_walker"]     # ELITE-05
 
 
 static func hold_later_enemies(enemies: EnemyDatabase) -> void:
+	enemies._enemies.erase(&"archivist")     # RUINS-BOSS-03：不在池里，正式开局另掷
+	enemies._enemies.erase(&"missing_hour")     # HOUR-BOSS-03：同上
 	for id in enemies._pools:
 		var pool := (enemies._pools[id] as EnemyPool).duplicate() as EnemyPool     # 池子资源各套件共用，只改副本
 		pool.entries = pool.entries.filter(func(e: EnemyPoolEntry) -> bool: return not LATER_ENEMIES.has(e.enemy))
@@ -87,6 +91,7 @@ static func game(root: Window, prefix: String, keep := false) -> Node:
 		plain.spot_share = 0.0
 		plain.line_share = 0.0
 		plain.hands_share = 0.0
+		plain.old_event_share = 0.0     # EVENT-MORE-03
 		flow.chapters[i] = plain
 	if not keep:
 		flow.skip_remaining_tutorials()

@@ -118,7 +118,7 @@ static func wanted_strength(
 static func candidates(pool: EnemyPool, enemies: EnemyDatabase, node: MapNode, wanted: int) -> Array[EnemyPoolEntry]:
 	var fitting: Array[EnemyPoolEntry] = []
 	for e in pool.entries:
-		if e == null or e.weight <= 0.0 or not e.fits(node):
+		if e == null or e.weight <= 0.0 or e.share > 0.0 or not e.fits(node):
 			continue
 		if enemies.enemy(e.enemy) == null:
 			continue
@@ -147,7 +147,20 @@ static func pick(
 	var weights: Array[float] = []
 	for e in cands:
 		weights.append(e.weight)
-	return cands[MapRng.pick_index(weights, rng)]     # candidates 只留权重 > 0 的行：总有得抽，不会是 -1
+	var usual := cands[MapRng.pick_index(weights, rng)]     # candidates 只留权重 > 0 的行：总有得抽，不会是 -1
+	return _visitor(pool, enemies, node, usual)
+
+
+## ELITE-05：写了 [member EnemyPoolEntry.share] 的几位另掷一次，和上面那条随机流无关
+static func _visitor(pool: EnemyPool, enemies: EnemyDatabase, node: MapNode, usual: EnemyPoolEntry) -> EnemyPoolEntry:
+	for e in pool.entries:
+		if e == null or e.share <= 0.0 or not e.fits(node) or enemies.enemy(e.enemy) == null:
+			continue
+		var roll := RandomNumberGenerator.new()
+		roll.seed = hash("%d:visitor:%s" % [node.content_seed, e.enemy])
+		if roll.randf() < e.share:
+			return e
+	return usual
 
 
 ## 组装：招牌 → 流派 → 通用，摆上棋盘。包先摆；165：相邻组合（[method auto_groups]）整组先摆、其余散件随机摆（[method _arrange]）；

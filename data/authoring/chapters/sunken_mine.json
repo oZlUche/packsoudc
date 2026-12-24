@@ -116,6 +116,7 @@
   "spot_share": 0.2,
   "hands_share": 0.2,
   "line_share": 0.15,
+  "old_event_share": 0.35,
   "chapter_events": {
     "event": {
       "event_mine_scale": 1,

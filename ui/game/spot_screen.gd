@@ -89,6 +89,13 @@ func open(payload: Dictionary) -> void:
 		say(UiText.t("gift.got") % Names.of(_def(ids[PuzzleSpot.taken(node).back()])))
 
 
+func first_things() -> Array:
+	if _over():
+		return []
+	var at: Control = {PuzzleSpot.SHELF: find_child("Item2", true, false), PuzzleSpot.WELL: find_child("Lower", true, false), PuzzleSpot.DEN: _found_view}.get(kind)
+	return [[StringName("spot_" + kind), FirstMetNote.rect_of.bind(at)]]
+
+
 func _over() -> bool:
 	return not PuzzleSpot.waiting(node)
 

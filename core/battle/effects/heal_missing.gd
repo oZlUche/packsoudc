@@ -10,7 +10,7 @@ func apply(ctx: RuleContext) -> void:
 	if me == null or me.dead:
 		return
 	var lost := maxi(0, me.resources.maximum(BattleStats.RES_HP) - me.resources.current(BattleStats.RES_HP))
-	var got := me.heal(ctx.battle, StatMath.mul(lost, StatMath.from_percent(percent)), BattleEvent.REASON_HEAL, ctx.owner.tags_of(ctx.source_uid()))
+	var got := me.heal(ctx.battle, ctx.dull(StatMath.mul(lost, StatMath.from_percent(percent))), BattleEvent.REASON_HEAL, ctx.owner.tags_of(ctx.source_uid()))
 	if got > 0:
 		ctx.battle.emit(BattleEvent.EFFECT_RESOLVED, me.side, {"effect": "change_resource", "uid": ctx.source_uid(),
 			"target_side": me.side, "key": String(BattleStats.RES_HP), "amount": got, "origin": origin_of(ctx)})

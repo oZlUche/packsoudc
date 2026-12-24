@@ -183,6 +183,11 @@ func is_dragging() -> bool:
 	return _inst != null
 
 
+## BOOK-01：手里这件是什么；没在拖 = 空
+func held_id() -> StringName:
+	return _inst.def.id if _inst != null else &""
+
+
 ## 402：正在整组拖
 func is_group_drag() -> bool:
 	return _inst != null and not _group.is_empty()

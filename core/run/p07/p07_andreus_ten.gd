@@ -585,6 +585,7 @@ static func dodge_before(run: RunState, me: CombatantSpec, type: StringName) -> 
 	if me == null or type == &"":
 		return
 	var o := dodge_setup(run, feint)
+	StarLinesFill.join_dodge(me, o)
 	if not o.is_empty():
 		me.set_rules.append(P07AndreusTenDodge.rule_for(o))
 #endregion
