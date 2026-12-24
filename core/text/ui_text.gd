@@ -1876,6 +1876,15 @@ const TEXT := {
 	"trick.lamp_lit": {"zh": "，照着%s", "en": ", on %s"},
 	"trick.lamp_bare": {"zh": "，那里没有会动的东西", "en": ", with nothing there to work"},
 	"trick.lamp_stop": {"zh": "%d 秒", "en": "%d s"},
+	"trick.rings": {"zh": "数年轮：你的武器每出手 %d 次，他劈一斧 %d，抬手 %d 秒。每劈一斧，下一斧少数 1 次，最少 %d 次。你 %d 秒没出手，他也过来劈一斧。生命掉到 %d%%，他扔了斧子改用手，不再数", "en": "Ring counting: every %d strikes from your weapons he chops for %d after winding up for %d s. Each chop needs one strike fewer than the last, down to %d. Go %d s without striking and he chops anyway. At %d%% health he drops the axe, fights bare-handed and stops counting"},     # WOOD-BOSS-03
+	"trick.rings_when": {"zh": "。按现在的背包，大约第 %s 秒落第一斧", "en": ". With this bag the first chop lands around %s s"},
+	"trick.rings_never": {"zh": "。按现在的背包，他来不及劈第一斧", "en": ". With this bag he never gets to chop"},
+	"trick.rings_bear": {"zh": "，第 %d 斧会劈倒你", "en": "; chop number %d would fell you"},
+	"trick.rings_most": {"zh": "，你能挨 %d 斧以上", "en": "; you can take %d chops or more"},
+	"trick.rings_count": {"zh": "你的武器出手的次数。第一斧数到 %d，每劈一斧少数 1 次，最少 %d 次", "en": "Strikes from your weapons. The first chop comes at %d, each later one a strike sooner, down to %d"},
+	"trick.rings_raise": {"zh": "数到 %d，抬起了斧子", "en": "He counts to %d and raises the axe"},
+	"trick.rings_idle": {"zh": "等得不耐烦，抬起了斧子", "en": "He grows impatient and raises the axe"},
+	"trick.rings_bare": {"zh": "扔了斧子，不数了", "en": "He drops the axe and stops counting"},
 	"trick.nest": {"zh": "顺手牵羊：你每回复生命，他也回复你实际回上的 %d%%。生命全满时的治疗不算", "en": "Nest robber: whenever you regain health, he regains %d%% of what you actually got back. Healing at full health does not count"},     # ELITE-04
 	"trick.nest_now": {"zh": "。会让他跟着回的：%s", "en": ". These would feed him: %s"},
 	"trick.nest_none": {"zh": "。你包里现在没有恢复生命的东西", "en": ". Nothing in your bag heals you now"},
@@ -3853,6 +3862,7 @@ const TEXT := {
 	"fx.heal_missing": {"zh": "恢复已损生命的 %d%%", "en": "restore %d%% of lost health"},
 	"fx.raise_block": {"zh": "这面盾的【格挡】+%s", "en": "this shield gains +%s Block"},
 	"fx.wear_block": {"zh": "这面盾的【格挡】−%s（最低 %s）", "en": "this shield loses %s Block (min %s)"},
+	"fx.swell_next": {"zh": "挨着的武器里，下一次命中的那一下伤害 +%d%%", "en": "the next hit from an adjacent weapon deals +%d%% damage"},     # WOOD-BOSS-03
 	"fx.push_neighbors": {"zh": "挨着的武器下一次出手提前 %s 秒", "en": "adjacent weapons strike %ss sooner next time"},
 	"fx.stack_bonus": {"zh": "对手每有 1 层%s，伤害 +%s", "en": "Each %s stack on the opponent adds %s damage"},
 	"fx.stack_bonus_max": {"zh": "，最多 +%s", "en": " (up to +%s)"},
