@@ -430,3 +430,101 @@ static func run_drag_bag_rotate_no_stash(t: TestCase) -> void:
 	bv.free()
 	drag.free()
 #endregion
+
+
+## MOD-668：两块都塞满、没有地面，顶出来的那件取消时没处放 —— 整个交换退回
+static func run_cancel_undoes_swap(t: TestCase) -> void:
+	t.begin("MOD-668 · 顶出来的那件没地方放，右键取消：交换整个退回，一件不少")
+	ItemInstance.reset_uid_counter()
+	var dot := _def("dot", ["1"])
+	var full := GridInventory.new(Vector2i(2, 1), 2)
+	var left := ItemInstance.create(dot)
+	var right := ItemInstance.create(dot)
+	full.place(left, Vector2i(0, 0), 0)
+	full.place(right, Vector2i(1, 0), 0)
+	var src := GridInventory.new(Vector2i(1, 1), 1)
+	var comer := ItemInstance.create(dot)
+	src.place(comer, Vector2i.ZERO, 0)
+	var view_a := _view(src, Vector2.ZERO)
+	var view_b := _view(full, Vector2(400, 0))
+	var drag := DragLayer.new()
+	drag.register_view(view_a)
+	drag.register_view(view_b)
+	var seats := func() -> Array: return [src.cell_uid(Vector2i.ZERO), full.cell_uid(Vector2i(0, 0)), full.cell_uid(Vector2i(1, 0))]
+	var before: Array = seats.call()
+
+	view_a.grab_requested.emit(view_a, comer.uid, Vector2(24, 24))
+	t.check(drag.drop_at(_center(view_b, Vector2i(0, 0))) and drag._inst == left, "顶出左边那件，拿在手上")
+	drag.cancel()
+	t.eq(seats.call(), before, "取消：两件各回原处")
+	t.check(not drag.is_dragging(), "手空了")
+
+	view_a.grab_requested.emit(view_a, comer.uid, Vector2(24, 24))
+	drag.drop_at(_center(view_b, Vector2i(0, 0)))
+	drag.drop_at(_center(view_b, Vector2i(1, 0)))
+	t.check(drag._inst == right, "拿着左边那件又顶出右边那件")
+	drag.cancel()
+	t.eq(seats.call(), before, "连着顶了两次再取消：三件各回原处")
+
+	view_a.grab_requested.emit(view_a, comer.uid, Vector2(24, 24))
+	drag.drop_at(_center(view_b, Vector2i(0, 0)))
+	drag.drop_at(_center(view_a, Vector2i.ZERO))
+	t.eq([src.cell_uid(Vector2i.ZERO), full.cell_uid(Vector2i(0, 0))], [left.uid, comer.uid], "有地方放就照常放下，交换算数")
+	for v in [view_a, view_b]:
+		v.free()
+	drag.free()
+
+
+static func run_cancel_undoes_bag_swap(t: TestCase) -> void:
+	t.begin("MOD-668 · 换下棋盘上装着东西的包，再取消：新包回去，旧包连东西回原位")
+	ItemInstance.reset_uid_counter()
+	var dot := _def("dot", ["1"])
+	var bag := _bag_def("bag4", ["11", "11"])
+	var board := GridInventory.new(Vector2i(2, 2), 1, true)
+	var worn := ItemInstance.create(bag)
+	var inside := ItemInstance.create(dot)
+	board.place(worn, Vector2i.ZERO, 0)
+	board.place(inside, Vector2i(1, 1), 0)
+	var full := GridInventory.new(Vector2i(2, 2), 2)
+	var spare := ItemInstance.create(bag)
+	full.place(spare, Vector2i.ZERO, 0)
+	var view_a := _view(board, Vector2.ZERO)
+	var view_b := _view(full, Vector2(400, 0))
+	var drag := DragLayer.new()
+	drag.register_view(view_a)
+	drag.register_view(view_b)
+	view_b.grab_requested.emit(view_b, spare.uid, Vector2(24, 24))
+	t.check(drag.drop_at(_center(view_a, Vector2i.ZERO)) and drag._inst == worn, "换上新包，旧包在手上")
+	t.eq(board.cell_uid(Vector2i(1, 1)), inside.uid, "包里的东西留在原位")
+	drag.cancel()
+	t.check(board.has_item(worn.uid) and worn.origin == Vector2i.ZERO, "旧包回原位")
+	t.eq(board.cell_uid(Vector2i(1, 1)), inside.uid, "包里的东西还在")
+	t.check(full.has_item(spare.uid) and not board.has_item(spare.uid), "新包回去")
+	for v in [view_a, view_b]:
+		v.free()
+	drag.free()
+
+
+static func frame_scroll_moves_landing(t: TestCase, root: Window) -> void:
+	t.begin("MOD-665 · 拿着东西滚动，鼠标不动：绿格跟着换到真会落下的那一行")
+	ItemInstance.reset_uid_counter()
+	var board := GridInventory.new(Vector2i(4, 8), 1)
+	var item := ItemInstance.create(_def("dot", ["1"]))
+	board.place(item, Vector2i.ZERO, 0)
+	var view := _view(board, Vector2.ZERO)
+	root.add_child(view)
+	var drag := DragLayer.new()
+	root.add_child(drag)
+	drag.register_view(view)
+	view.grab_requested.emit(view, item.uid, Vector2(24, 24))
+	var at := _center(view, Vector2i(2, 3))
+	drag.point_at(at)
+	t.eq(view._preview_origin, Vector2i(2, 3), "滚动前")
+	view.position.y -= CELL
+	drag._process(0.0)
+	t.eq(view._preview_origin, Vector2i(2, 4), "滚了一行")
+	t.check(drag.drop_at(at), "放得下")
+	t.eq(item.origin, Vector2i(2, 4), "落在绿格那儿")
+	view.free()
+	drag.free()
+
