@@ -25,12 +25,15 @@ const BANDS := {
 	&"hand_in": [[1, 2], [3, 5], [6, 8]],
 	&"visit_nodes": [[1, 1], [2, 2], [3, 4]],
 	&"visit_tracks": [[1, 1], [2, 2], [3, 3]],     # GUILD-01：到访足迹点
+	&"near_beast": [[1, 1], [2, 2], [3, 3]],     # GUILD-02：野兽旁边的点
+	&"watch_beast": [[1, 1], [1, 1], [2, 2]],     # GUILD-02：观察几头野兽
 	&"altar_offer": [[1, 1], [2, 2], [3, 3]],     # 377：万神院
 	&"faith_levels": [[3, 4], [5, 7], [8, 10]],
 	&"carry_kinds": [[1, 1], [2, 2], [3, 3]],     # NOTE-01：带出几种 / 晶石计件
 	&"visit_kinds": [[2, 2], [3, 3], [4, 4]],     # NOTE-01：到访几种
 	&"nursery_harvest": [[1, 1], [2, 2], [3, 3]],     # NOTE-01：苗圃收获几次
 	&"altar_visit": [[1, 1], [1, 1], [2, 2]],     # NOTE-01：到访几座神坛
+	&"sell_found": [[1, 2], [3, 4], [5, 6]],     # ENVOY-01：卖出几件本局捡的
 }
 ## NOTE-01：每方贴纸条时先试新模板（模板里 `"fresh": true` 的）的机会；其余照旧从老模板里抽
 const FRESH_CHANCE := 0.3
@@ -241,7 +244,7 @@ static func _post_from(book: CommissionBook, rng: RandomNumberGenerator, f: Fact
 		if not BANDS.has(goal):
 			continue
 		var band := rng.randi_range(0, 2)
-		var span: Array = BANDS[goal][band]
+		var span: Array = tpl.get("bands", BANDS[goal])[band]     # ENVOY-01：模板可以自己写三档
 		var count := rng.randi_range(int(span[0]), int(span[1]))
 		var params := (tpl.get("params", {}) as Dictionary).duplicate(true)
 		count += apply_step(goal, params, _roll_step(step_of(book, f), rng), int(tpl.get("cap", 0)), open_a)     # 449

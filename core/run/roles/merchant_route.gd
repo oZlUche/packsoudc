@@ -1,11 +1,12 @@
 ## ROLE-MERCHANT-01 行商：零本金跑单，付钱过首领（docs/collaboration/推进/发布/2026-12-23-内容第二批.md#role-merchant-01，
-## 数值见 docs/plans/2026-12-15-character-values.md 第 5 节低档）。首版只在废墟（free_mode）。
+## 数值见 docs/plans/2026-12-15-character-values.md 第 5 节低档）。TRADE-01 起
+## 机关沙漏（中档）、沉根矿井和冰封渡口（高档）也跑，三档见 [constant TIERS]；雷鸣山径上去下不来，不开。
 ##
-## - 运输单：出生点上放第一件承运货（2 格、重 4、委托物：不能卖、不带回）。带着它走到单上写的地点 = 交货，+35 金、+10 经验，
+## - 运输单：出生点上放第一件承运货（2 格、重 4、委托物：不能卖、不带回）。带着它走到单上写的地点 = 交货，低、中档 +35 金，高档 +40、+10 经验，
 ##   当场开下一单（货放在交货点的地上），最多 4 单。货没了 / 放弃这单 = 这单作废，下一单在当时站的点开。
 ## - 绕行：普通战斗多花 1 行动钟、精英多花 2；人留在点上，敌人还在（这一场清掉，点不算打过）。
 ## - 打发猎手：付 10 金，或交一件普通货物（背包里最便宜的白、绿普通道具）；猎手歇几步，像逃掉一样。
-## - 谈判过关：站在首领面前，本图净收益（钱包 − 出发时带的钱）满 40 且现钱够 50，付 50 = 谈判过关：
+## - 谈判过关：站在首领面前，本图净收益（钱包 − 出发时带的钱）满这一档的门槛、现钱也够，付钱 = 谈判过关：
 ##   开下一张主图，不发首领掉落、击杀数、击败券，也不推进难度；付完直接撤离结算。
 ## - MERCHANT-02 八张牌见 [MerchantCards]：同时两单、拆成两包、挑终点、报酬递增都记在单子自己身上（接下时定死，改信不影响）。
 ## 账本放在 `map.layout_meta[KEY]`（随地图存读），不另开存档键
@@ -13,19 +14,21 @@ class_name MerchantRoute
 extends RefCounted
 
 const CHARACTER := &"merchant"
-const CHAPTER := &"free_mode"
+const CHAPTER := &"free_mode"     # 解锁看这一章
+const LOW := {"profit": 40, "price": 50, "pay": 35}
+const MID := {"profit": 70, "price": 80, "pay": 35}
+## 高档四单要在八成时间里跑完：收货点连绕行算在内最多花 5 时间（渡口的时间最紧）
+const HIGH := {"profit": 100, "price": 120, "pay": 40, "time": 5}
+const TIERS := {&"free_mode": LOW, &"clockwork_hourglass": MID, &"sunken_mine": HIGH, &"frozen_ford": HIGH}
 const KEY := "merchant_route"
 const V := 1
 const CARGO := &"merchant_cargo"
 const PACK := &"merchant_pack"     # MERCHANT-02【拆包】：单格包，一单两个
 const CARGO_TAG := &"consignment"
-const PAY := 35
 const XP := 10.0
 const MAX_ORDERS := 4
 const DETOUR := {&"battle": 1, &"elite": 2}
 const HUNTER_FEE := 10
-const PASS_PROFIT := 40
-const PASS_PRICE := 50
 ## 收货点：不去首领、撤离、战斗点
 const DEST_TYPES: Array[StringName] = [&"search", &"rest", &"shop", &"event", &"chest", &"random"]
 const DEST_MIN := 3
@@ -89,9 +92,14 @@ static func tx(key: String) -> String:
 	return UiText.pick(TEXT[key], key) if TEXT.has(key) else key
 
 
-## 这一趟是行商在废墟
+## 这张图的一档：过关要的净收益、谈判价、每单报酬；这张图不跑商 = {}
+static func tier(run: RunState) -> Dictionary:
+	return TIERS.get(run.chapter.id, {}) if run != null and run.chapter != null else {}
+
+
+## 这一趟是行商在能跑商的图上
 static func applies(run: RunState) -> bool:
-	return run != null and run.character_id == CHARACTER and run.chapter != null and run.chapter.id == CHAPTER and run.map != null
+	return run != null and run.character_id == CHARACTER and run.map != null and not tier(run).is_empty()
 
 
 static func is_merchant(run: RunState) -> bool:
@@ -114,6 +122,7 @@ static func offer(run: RunState) -> void:
 		"passed": false}
 	run.map.layout_meta[KEY] = st
 	fill(run, run.travel.current_id)
+	MerchantMarket.look(run, run.travel.current_id)
 
 
 ## 手上能同时有几单（【两头跑】两单）
@@ -142,9 +151,9 @@ static func _open_order(run: RunState, at: int) -> bool:
 	var uids := _put_cargo(run, MerchantCards.rank(run, "split") > 0)
 	if uids.is_empty():
 		return false
-	var pay := PAY
+	var pay := int(tier(run).get("pay", LOW.pay))
 	if not orders.is_empty() and MerchantCards.rank(run, "ramp") > 0:
-		pay = int((orders[-1] as Dictionary).get("pay", PAY)) + MerchantCards.RAMP
+		pay = int((orders[-1] as Dictionary).get("pay", pay)) + MerchantCards.RAMP
 	var order := {"n": n, "from": at, "to": to, "state": OPEN, "uid": uids[0], "pay": pay}
 	if uids.size() > 1:
 		order["uids"] = uids
@@ -239,7 +248,7 @@ static func pick_dest(run: RunState, n: int, far: bool) -> String:
 
 ## 这一单交货得多少
 static func pay_of(order: Dictionary) -> int:
-	return int(order.get("pay", PAY)) + int(order.get("bonus", 0))
+	return int(order.get("pay", LOW.pay)) + int(order.get("bonus", 0))
 
 
 ## 刚选了牌：货还在脚下没动过的单子照新牌重开（开局那次选牌在第一单之后），再把单子补满
@@ -281,9 +290,28 @@ static func destination(run: RunState, from: int, n: int, taken: Array[int] = []
 			far = int(id)
 	if near.is_empty():
 		return far
+	if tier(run).has("time"):
+		var took := times(run, from)
+		var quick := near.filter(func(id: int) -> bool: return int(took[id]) <= int(tier(run)["time"]))
+		if not quick.is_empty():
+			near = quick
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:merchant:%d:%d" % [run.run_seed, n, from])
 	return near[rng.randi_range(0, near.size() - 1)]
+
+
+## 从 [param from] 到各点最少花多少时间：一步 1，遇上战斗点另加绕行的
+static func times(run: RunState, from: int) -> Dictionary:
+	var best := {from: 0}
+	var todo: Array[int] = [from]
+	while not todo.is_empty():
+		var at: int = todo.pop_front()
+		for n in run.map.neighbors(at):
+			var cost := int(best[at]) + 1 + int(DETOUR.get(NodeEvents.effective_type(run.map.get_node(n)), 0))
+			if cost < int(best.get(n, 1 << 30)):
+				best[n] = cost
+				todo.append(n)
+	return best
 
 
 ## 进行中的单子（从早到晚）
@@ -355,6 +383,7 @@ static func _stores(run: RunState) -> Array:
 ## 每走到一个点（[signal MapTravel.moved]）：到了收货点、货在背包里 = 交货（拆包可以分两趟，两个都到才算）；
 ## 货没了（拆包少一个也算）= 作废。有单子结了就在这里开下一单
 static func on_moved(run: RunState, at: int) -> String:
+	MerchantMarket.look(run, at)
 	var out := ""
 	for order in open_orders(run):
 		if at != int(order["from"]):
@@ -491,15 +520,24 @@ static func pass_reason(run: RunState) -> String:
 		return X_NO_BATTLE
 	if String(run.events.pending_battle.get("type", "")) != "core":
 		return X_NOT_CORE
-	if profit(run) < PASS_PROFIT:
+	if profit(run) < pass_profit(run):
 		return X_PROFIT
-	if run.wallet == null or not run.wallet.can_afford(PASS_PRICE):
+	if run.wallet == null or not run.wallet.can_afford(pass_price(run)):
 		return X_FUNDS
 	return ""
 
 
-static func reason_text(why: String) -> String:
-	return tx(why) % PASS_PROFIT if why == X_PROFIT else tx(why)
+## 谈判要的净收益 / 要付的钱
+static func pass_profit(run: RunState) -> int:
+	return int(tier(run).get("profit", LOW.profit))
+
+
+static func pass_price(run: RunState) -> int:
+	return int(tier(run).get("price", LOW.price))
+
+
+static func reason_text(why: String, run: RunState = null) -> String:
+	return tx(why) % pass_profit(run) if why == X_PROFIT else tx(why)
 
 
 ## 谈判过关：付钱、这一场清掉、记「谈判过关」（[member RunState.core_negotiated]）。返回原因（空 = 过了）
@@ -507,11 +545,11 @@ static func pass_core(run: RunState) -> String:
 	var why := pass_reason(run)
 	if why != "":
 		return why
-	if not run.wallet.spend(PASS_PRICE, &"merchant_pass"):
+	if not run.wallet.spend(pass_price(run), &"merchant_pass"):
 		return X_FUNDS
 	var st := state(run)
 	st["passed"] = true
-	st["paid"] = int(st.get("paid", 0)) + PASS_PRICE
+	st["paid"] = int(st.get("paid", 0)) + pass_price(run)
 	run.map.layout_meta[KEY] = st
 	run.events.pending_battle = {}
 	run.core_negotiated = true

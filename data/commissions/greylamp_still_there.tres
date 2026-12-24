@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="CommissionDef" format=3]
+
+[ext_resource type="Script" path="res://core/meta/commissions/commission_def.gd" id="1_wlf8g"]
+[ext_resource type="Script" path="res://core/meta/commissions/commission_stage.gd" id="2_uipjk"]
+
+[sub_resource type="Resource" id="Resource_rfh11"]
+script = ExtResource("2_uipjk")
+goal = &"leave_item"
+params = {
+"id": "ration",
+"type": "rest"
+}
+text = "带一份口粮进缠根林海，在休息点留下"
+texts = {
+"en": "Take a Ration into the Tangled Wood and leave it at a rest point"
+}
+
+[resource]
+script = ExtResource("1_wlf8g")
+id = &"greylamp_still_there"
+display_name = "有人还住在那儿"
+display_names = {
+"en": "Someone Still Lives There"
+}
+faction = &"greylamp"
+order = 7
+reputation = 5
+min_rep = 10
+requires = Array[StringName]([&"greylamp_check_scale"])
+chapters = Array[StringName]([&"tangled_wood"])
+stages = Array[ExtResource("2_uipjk")]([SubResource("Resource_rfh11")])
+funds = 40
+items = {
+"bandage": 2
+}
+quote = "别去敲门。放下就走，他们会看见的。"
+quotes = {
+"en": "Don't knock. Put it down and go. They'll see it."
+}
+client = "灰灯的老会员"
+clients = {
+"en": "Old Grey Lamp member"
+}
