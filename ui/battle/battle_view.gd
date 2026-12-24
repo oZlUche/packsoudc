@@ -859,6 +859,9 @@ func _apply(e: BattleEvent) -> void:
 			if e.get_name(&"effect") == FoeTrick.EFFECT:     # HUNTER-02 割绳人：停住的几件亮着、冷却往后推
 				for uid in e.payload.get("stopped", []):
 					if e.side >= 0 and e.side < _overlays.size():
+						if e.payload.has("fell"):     # FORD-BOSS-03：掉到冰下的不会再回来
+							_overlays[e.side].fall(int(uid), StatMath.to_float(e.time))
+							continue
 						_overlays[e.side].delay_cycle(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))
 						if not _suppress_popups:
 							_overlays[e.side].flash(int(uid), StatMath.to_float(e.time), StatMath.to_float(e.get_int(&"hold")))

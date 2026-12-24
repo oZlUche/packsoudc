@@ -48,11 +48,12 @@ static func board_of(content: Dictionary, items: ItemDatabase, find_room: bool =
 	var seq := 0
 	for pair in order:
 		var entry: Dictionary = pair[1]
-		var def := MimicWeapon.def_of(pair[0], entry, items)     # ELITE-01：仿剑客学来的那把
+		var def := IceTwin.def_of(MimicWeapon.def_of(pair[0], entry, items), entry, items)     # ELITE-01：仿剑客学来的那把；FORD-BOSS-03：照来的翻一面
 		seq += 1
 		var inst := ItemInstance.create_preview(def, int(entry.get("rot", 0)), seq) if preview else ItemInstance.create(def, int(entry.get("rot", 0)))
 		CrystalRoll.restore(inst, entry)     # 246 补充二：魔晶石剩几次跟着内容
 		inst.set_quality(int(entry.get(ItemInstance.QUALITY_KEY, 0)))     # 360 第二批：A8 起敌人武器带品质
+		IceTwin.dress(inst, entry)     # FORD-BOSS-03
 		if not entry.has("at"):
 			if not board.try_add(inst):
 				push_warning("敌人的道具摆不下：%s（棋盘 %s）" % [def.id, size])
@@ -132,14 +133,17 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		return null
 	var tier := pool.tier_of(int(content.get("strength", 0))) if pool != null else null
 	var inp := CompileInput.of(baseline_of(def, tier, content))
-	inp.wild = def.is_wild()     # 212：魔兽 / 机关用道具的 wild 面
+	var twin := def.id == IceTwin.ENEMY     # FORD-BOSS-03：手里是玩家那几件，用平常那一面；它不奉神
+	inp.wild = def.is_wild() and not twin     # 212：魔兽 / 机关用道具的 wild 面
 	inp.immune_buffs = def.immune_buffs     # 210
 	inp.element_body = def.element_body     # 426
 	inp.element_body_taken = def.element_body_taken
 	inp.only_damage_type = StringName(String(content.get(JimiePath.ONLY_KEY, "")))     # 281：寂灭的试炼
 	var board := board_of(content, items, true, preview)
-	inp.faith = FaithState.assembled_tag(board)     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
+	inp.faith = FaithState.assembled_tag(board) if not twin else &""     # 信仰重构 A：敌人信谁由组装结果定（一个敌人只信一个神），不看置入先后
 	var spec := BattleCompiler.compile(board, inp)
+	if twin:
+		IceTwin.weaken(spec)
 	scale_hp(spec, content)
 	scale_stamina(spec, content)
 	scale_damage(spec, content)
@@ -173,6 +177,8 @@ static func spec_of(content: Dictionary, enemies: EnemyDatabase, pool: EnemyPool
 		if not spec.clock_vent_valves.is_empty():
 			spec.clock_vent_vented = ClockVent.vented_in_content(content)
 	spec.trick = def.trick     # HUNTER-02
+	if twin:
+		IceTwin.arm(spec, board)
 	FoeVariant.configure(spec, content, def.id, items)     # FOE-VARIANT-01
 	if def.id == ThunderFall.BOSS:
 		spec.thunder_damage = ThunderFall.damage_of(spec)

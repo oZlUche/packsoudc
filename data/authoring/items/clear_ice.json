@@ -1,0 +1,24 @@
+{
+  "id": "clear_ice",
+  "display_name": "不化的冰",
+  "display_names": {
+    "en": "Unmelting Ice"
+  },
+  "description": "",
+  "descriptions": {
+    "en": ""
+  },
+  "shape": [
+    "1"
+  ],
+  "rarity": 3,
+  "value": 320,
+  "weight": 2,
+  "tags": [
+    "material",
+    "magic",
+    "ice",
+    "no_random_source"
+  ],
+  "material": "gem"
+}

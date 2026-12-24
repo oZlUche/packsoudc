@@ -162,6 +162,7 @@ static func _expected_no_random() -> Array[String]:
 	out.append_array(["sleeve_knife", "tally_stick", "door_bar"])     # RUINS-FOE-01 废墟三种敌人的武器
 	# MAP05-E 冰封渡口的材料
 	out.append_array(["slowburn_wood", "snow_down", "white_antler", "crown_shard", "hand_warmer"])
+	out.append("clear_ice")     # FORD-BOSS-03
 	# MAP04-D：矿灯只从铁匠铺来
 	out.append("miners_lamp")
 	# UNIQUE-01 四件打破规则的专属道具
@@ -239,6 +240,7 @@ const _ALLOWED_FILES := {
 	# GIFT-01：万神院「祭后分餐」里的烤肉块（设计点名）
 	"res://data/authoring/factions/pantheon.json": ["roast_meat_0"],
 	"res://data/authoring/enemies/frost_crown.json": ["crown_shard"],
+	"res://data/authoring/enemies/ice_reflection.json": ["clear_ice"],     # FORD-BOSS-03
 	"res://data/authoring/events/event_ford_ferry.json": ["slowburn_wood"],
 	"res://data/authoring/events/event_ford_line.json": ["snow_down"],
 	"res://data/authoring/events/event_wood_ring.json": ["glowcap"],

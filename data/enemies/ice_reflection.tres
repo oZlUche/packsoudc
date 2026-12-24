@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://core/enemies/enemy_build.gd" id="1_67ny6"]
+[ext_resource type="Script" path="res://core/enemies/enemy_loadout.gd" id="2_pqfqc"]
+[ext_resource type="Script" path="res://core/enemies/enemy_def.gd" id="3_hylbe"]
+
+[sub_resource type="Resource" id="Resource_l1jxq"]
+script = ExtResource("2_pqfqc")
+school_share = 1.0
+min_weapons = 0
+single_faith = false
+
+[resource]
+script = ExtResource("3_hylbe")
+id = &"ice_reflection"
+display_name = "冰下的人"
+display_names = {
+"en": "The One Under the Ice"
+}
+strength = 3
+schools = Array[StringName]([&"burst"])
+base_stats = {
+"max_hp": 235
+}
+item_tags = Array[StringName]([&"crystal"])
+loadout = SubResource("Resource_l1jxq")
+board = Vector2i(5, 4)
+species = &"elemental"
+bagless = true
+loot_chance = {
+"clear_ice": 1
+}
+signature_only = true
+trick = &"ice_fall"

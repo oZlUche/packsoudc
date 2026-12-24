@@ -142,6 +142,12 @@ func _fill_shots(id: String) -> void:
 	for c in _shots.get_children():
 		_shots.remove_child(c)
 		c.queue_free()
+	if id == String(TwinPage.PAGE) and flow != null:     # FORD-BOSS-03：那一页画的是当时的背包
+		var pack := InventoryView.make(TwinPage.board_of(flow.meta, flow.items), get_theme_default_font())
+		pack.name = "Pack"
+		_shots.add_child(pack)
+		_shots.visible = true
+		return
 	var def := flow.help_page(StringName(id)) if flow != null else null
 	if def == null:
 		_shots.visible = false

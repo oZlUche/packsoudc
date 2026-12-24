@@ -115,6 +115,8 @@ var clock_vent: ClockVent = null
 var thunder: ThunderFall = null
 ## 被停住的道具：uid → 停到几时（[ItemHold]）
 var held: Dictionary = {}
+## FORD-BOSS-03：掉下去、这一场再也不动的几件（uid → true，[IceFall]）；它们挂在邻居身上的规则也停
+var fallen: Dictionary = {}
 ## HUNTER-02：自带的一手本事（没有 = null）
 var trick: FoeTrick = null
 ## RIDGE-BOSS-02：会俯冲的一方；挨抓的一方抓哪件的差额、这会儿不在的那件（uid；0 = 都在）和几时回来
