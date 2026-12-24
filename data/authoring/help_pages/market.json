@@ -6,7 +6,7 @@
   },
   "category": "meta",
   "order": 5,
-  "text": "在后勤的集市里，药铺、粮铺、兵器铺、甲胄铺和杂货铺常备固定货品，买走后仍有库存。升级【高级货物】能买到更多绿色和蓝色货品。杂货铺还出售基础打造材料。\n\n木棚下的散货摊每局回来都会换货。这里能买到装备、药品、材料、零件和珍宝。稀有度越高，越难遇到。也可以花金币换货，费用逐次上涨，出征回来后重置。\n\n在道具说明里锁定想买的货，换货时就会保留。买下后自动解锁。道具送入仓库，包放上包架。",
+  "text": "在集市里，药铺、粮铺、兵器铺、甲胄铺和杂货铺常备固定货品，买走后仍有库存。升级【高级货物】能买到更多绿色和蓝色货品。杂货铺还出售基础打造材料。\n\n木棚下的散货摊每局回来都会换货。这里能买到装备、药品、材料、零件和珍宝。稀有度越高，越难遇到。也可以花金币换货，费用逐次上涨，出征回来后重置。\n\n在道具说明里锁定想买的货，换货时就会保留。买下后自动解锁。道具送入仓库，包放上包架。",
   "texts": {
     "en": "The Market under Logistics has five stalls with permanent stock. The Apothecary, Grocer, Arms Dealer, Armourer and General Goods never run out. Upgrade Finer Goods for more green and blue stock. General Goods also sells basic smithing materials.\n\nThe Bazaar under the wooden canopy changes stock after each run. Look for gear, medicines, materials, parts and treasures. Rarer finds appear less often. Pay to Restock at any time. The price rises with each refresh and resets after a run.\n\nLock goods in their tooltips to keep them through a refresh. Buying unlocks the slot. Purchases go to the Warehouse and bags to the Bag Rack."
   },

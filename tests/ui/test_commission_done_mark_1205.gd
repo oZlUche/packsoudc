@@ -40,7 +40,7 @@ static func run_count(t: TestCase) -> void:
 
 
 static func frame_marks(t: TestCase, root: Window) -> void:
-	t.begin("作者 12-05 · 委托能【完成】：「委托」导航键 + 左列「剧情」子键 + 页里「剧情」页签挂「可完成」小图；都点了【完成】摘掉")
+	t.begin("作者 12-05 · 委托能【完成】：「委托」导航键 + 营地图上那颗 + 页里「剧情」页签挂「可完成」小图；都点了【完成】摘掉")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	Support.pass_tutorials(f)
@@ -51,12 +51,10 @@ static func frame_marks(t: TestCase, root: Window) -> void:
 	var s: Control = W178._screen(f, root)
 	s.show_tab("commissions")
 	var tab := (s._tab_btns as Dictionary).get("commissions", null) as Button
-	var story := (s._comm_sub_btns as Dictionary).get("commission_story", null) as Button
-	var regular := (s._comm_sub_btns as Dictionary).get("commission_regular", null) as Button
+	var on_map := s.camp_map().keys().get("commissions", null) as Button
 	t.check(_on(tab), "「委托」导航键挂小图")
 	t.eq(tab.tooltip_text if tab != null else "", UiText.t("commission.done_mark"), "悬停写「可完成」")
-	t.check(_on(story), "左列「剧情」挂小图")
-	t.check(regular == null or not _on(regular), "左列「告示栏」没有能完成的：不挂")
+	t.check(on_map == null or _on(on_map), "营地图上的「委托」也挂")
 	var p = s.commission_panel()
 	var in_story := (p._sub_btns as Dictionary).get("story", null) as Button if p != null else null
 	t.check(_on(in_story), "页里「剧情」页签也挂")
@@ -68,6 +66,5 @@ static func frame_marks(t: TestCase, root: Window) -> void:
 	s._refresh()
 	t.eq(_finishable(f), [] as Array[StringName], "都点完了")
 	t.check(not _on(tab), "点了【完成】：导航键摘掉")
-	t.check(not _on(story), "左列「剧情」摘掉")
 	s.queue_free()
 	W178._cleanup()

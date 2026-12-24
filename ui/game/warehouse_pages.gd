@@ -16,6 +16,8 @@ signal filter_changed
 const TAB_W := 52.0
 const TAB_H := 52.0
 const HOVER_SEC := 0.4
+## 横排页签不多于这么多个时写全「第一页 · 余 N 格」，再多只写页码和余数
+const WIDE_TABS := 3
 ## 164：基地右半边按宽高两个约束取小，夹在这两个数之间（40 保证 1280 × 720 下 10 × 8 整块可见、不滚）
 const CELL_MIN := 40.0
 const CELL_MAX := 80.0
@@ -28,7 +30,11 @@ var warehouse: Warehouse = null
 var view: InventoryView = null
 ## 拖拽层（拖着东西悬停页签切页用；不给就不切）
 var drag: DragLayer = null
-var tab_box: VBoxContainer = null
+var tab_box: BoxContainer = null
+## 导航稿仓库页（作者 12-21）：页签横排摆进这一条（[method setup] 之前给；空 = 照旧竖排在格子左边）。没解锁的只列下一页
+var tab_host: Control = null
+## 并排的两块仓库：这一块的勾选、筛选跟着它走（[method follow]）
+var leader: WarehousePages = null
 ## 180 定稿：页签换皮（开局屏第二页的挂牌，选中是按下态的图、没解锁是灰态的图，字色在变体里）；空 = 原来的平面按钮
 var tab_variation: StringName = &""
 ## 页签多高（挂牌 60，绳子在上面）
@@ -69,8 +75,11 @@ func setup(p_warehouse: Warehouse, font: Font, p_drag: DragLayer = null, plan: D
 	_max_pages = int(plan.get("max", 0))
 	_per_level = maxi(1, int(plan.get("per_level", 1)))
 	_tech_name = String(plan.get("name", _tech_name))
-	tab_box = UiTheme.vbox(4)
-	add_child(tab_box)
+	if tab_host == null:
+		tab_box = UiTheme.vbox(4)
+	else:
+		tab_box = UiTheme.hbox(6)
+	(self if tab_host == null else tab_host).add_child(tab_box)
 	view = InventoryView.make(null, font)
 	view.ground = InventoryView.GROUND_WAREHOUSE     # 224：棕底、浅格线在道具下面、外圈深色细边（三处一样）
 	view.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -94,7 +103,7 @@ func setup(p_warehouse: Warehouse, font: Font, p_drag: DragLayer = null, plan: D
 
 func _finish_setup() -> void:
 	view.selected = selected
-	view.item_picked.connect(func(_v: InventoryView, uid: int): toggle_select(uid))
+	view.item_picked.connect(func(_v: InventoryView, uid: int): (leader if leader != null else self).toggle_select(uid))
 	warehouse.changed.connect(_prune_selection)
 	warehouse.changed.connect(_refresh)
 	_refresh()
@@ -140,8 +149,27 @@ func fit(width: float, height: float) -> float:
 	if view == null or warehouse == null:
 		return InventoryView.CELL
 	var pad := frame_pad()
-	view.cell_px = cell_for(width - pad.x, height - pad.y, warehouse.size)
+	var spare := 0.0 if tab_host == null else TAB_W + GAP     # 页签不占左边那一列
+	view.cell_px = cell_for(width - pad.x + spare, height - pad.y, warehouse.size)
 	return view.cell_px
+
+
+## 并排的第二块：筛选、勾选模式、勾了哪些都跟 [param main]
+func follow(main: WarehousePages) -> void:
+	leader = main
+	selected = main.selected
+	view.selected = selected
+	var copy := func() -> void:
+		select_mode = main.select_mode
+		select_rule = main.select_rule
+		view.select_mode = select_mode
+		filter_tag = main.filter_tag
+		filter_rarity = main.filter_rarity
+		filter_fav = main.filter_fav
+		_apply_dim()
+		_refresh()
+	main.filter_changed.connect(copy)
+	main.selection_changed.connect(copy)
 
 
 ## 切到第 [param i] 页。没解锁 / 越界返回 false
@@ -434,6 +462,8 @@ func _refresh() -> void:
 	if warehouse == null:
 		return
 	var want := maxi(warehouse.page_count(), _max_pages)
+	if tab_host != null:
+		want = mini(want, warehouse.page_count() + 1)
 	if want != _tabs.size():
 		_rebuild_tabs(want)
 	_place_extra_tab()
@@ -443,6 +473,9 @@ func _refresh() -> void:
 		b.disabled = locked
 		b.text = "%s\n%s" % [numeral(i), "　" if locked else (UiText.t("wh.tab_picked") % [selected_on(i), warehouse.page(i).item_count()] if select_mode else UiText.t("wh.tab_count") % match_count(i))]     # 锁着的第二行留空给锁；264：筛选时写匹配数；268：勾选模式写 勾了 / 本页
 		b.tooltip_text = UiText.t("wh.tab_locked_tip") % [_tech_name, ceili(float(i) / float(_per_level))] if locked else (UiText.t("wh.tab_picked_tip") % [numeral(i), selected_on(i), warehouse.page(i).item_count()] if select_mode else UiText.t("wh.tab_tip") % [numeral(i), warehouse.page(i).item_count()])
+		if tab_host != null and not locked and not select_mode and not filtering():
+			var free := warehouse.page(i).free_cell_count()
+			b.text = UiText.t("wh.tab_free") % [numeral(i), free] if want <= WIDE_TABS else UiText.t("wh.tab_free_short") % [numeral(i), free]
 		b.queue_redraw()
 	if is_locked(_current) or view.inventory == null:
 		show_page(clampi(_current, 0, warehouse.page_count() - 1))

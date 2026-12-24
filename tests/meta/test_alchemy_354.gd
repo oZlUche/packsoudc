@@ -320,7 +320,7 @@ static func run_dust_forge(t: TestCase) -> void:
 
 
 static func frame_smithy_dust(t: TestCase, root: Window) -> void:
-	t.begin("354 第二批 · 铁匠铺：钱牌下露尘数；打造过的配方点一样缺的素材切换用尘补，数牌写「有几+补几 / 要几」、工钱下写尘；打了扣尘")
+	t.begin("354 第二批 · 铁匠铺：打造过的配方点一样缺的素材切换用尘补，数牌写「有几+补几 / 要几」、工钱下写要几点尘 / 有几点；打了扣尘")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	Support.pass_tutorials(f)
@@ -333,13 +333,12 @@ static func frame_smithy_dust(t: TestCase, root: Window) -> void:
 	s.show_tab("smithy")
 	var sp = s.smithy_panel()
 	sp.open_recipe(&"smith_warhammer")
-	t.check(sp._dust_have.visible and sp._dust_have_label.text == "100", "钱牌下：尘 100")
 	sp.toggle_dust("iron_ore")
 	sp.toggle_dust("oak_log")
 	t.eq(sp.dust_choice(), {"iron_ore": 2, "oak_log": 1}, "缺的全用尘补")
-	var lines: Array[String] = sp.recipe_scroll().material_lines()
+	var lines: Array[String] = sp.drawer().material_lines()
 	t.check(lines.has("0+2 / 2") and lines.has("0+1 / 1"), "数牌写「有几+补几 / 要几」")
-	t.check(sp.recipe_scroll()._dust_row.visible and sp.recipe_scroll()._dust_label.text == "63", "工钱下：尘 63")
+	t.check(sp.drawer()._dust_row.visible and sp.drawer()._dust_label.text == "63 / 100", "工钱下：要 63 点尘、有 100")
 	t.eq(sp.forge(&"smith_warhammer"), "", "打了")
 	t.eq(f.meta.dust, 37, "扣了 63 尘")
 	t.check(sp.dust_choice().is_empty(), "打完清掉")

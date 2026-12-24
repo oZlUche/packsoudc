@@ -48,39 +48,24 @@ static func run_migrate_v3(t: TestCase) -> void:
 
 
 static func frame_logistics_tab(t: TestCase, root: Window) -> void:
-	t.begin("262 · 左列三个页签；「后勤」下两颗小键只在选中时露（268：出售页删了）；第一次落集市、之后落上次的分页；集市 / 铁匠铺收起右列；老名字是别名，sell 落仓库页")
+	t.begin("262 · 快捷导航：设施和管理两组；点设施键进那页、收起导航；集市 / 铁匠铺整页不带仓库；sell 落仓库页；中英 × 三档字号放得进屏")
 	ItemInstance.reset_uid_counter()
 	var f := W178._flow()
 	var s: Control = W178._screen(f, root)
-	t.eq(s._tab_btns.keys(), ["expedition", "warehouse", "tech", "commissions", "logistics", "shelf"], "出征（264）/ 仓库 / 科技（342 B1）/ 委托（336）/ 后勤 / 书架")
-	t.eq((s._tab_btns["logistics"] as Button).text, UiText.t("meta.tab_logistics"), "页签写「后勤」")
 	var subs: Dictionary = s.sub_tab_buttons()
-	t.eq(subs.keys(), ["market", "smithy"], "268：两颗分页小键：集市 / 铁匠铺")
-	t.check(not (subs["market"] as Button).is_visible_in_tree(), "在出征页：小键收着")
-	s.toggle_tab("logistics")
-	t.check(s.tab() == "logistics" and s.sub_tab() == "market", "第一次进后勤：集市")
-	t.check(subs.values().all(func(b: Button) -> bool: return b.is_visible_in_tree()), "选中后勤：小键露出来")
-	t.check((subs["market"] as Button).button_pressed and not (subs["smithy"] as Button).button_pressed, "集市那颗按下")
-	t.check((s._pages["market"] as Control).visible and not (s._pages["smithy"] as Control).visible, "中列是集市")
-	t.check(not s._right.visible, "集市：右列仓库收起")
-	(subs["smithy"] as Button).pressed.emit()
-	t.check(s.tab() == "logistics" and s.sub_tab() == "smithy" and not s._right.visible, "点铁匠铺小键：后勤 / 铁匠铺，右列收起")
-	t.check((s._tab_btns["logistics"] as Button).button_pressed, "后勤页签还按着")
+	t.eq(subs.keys(), ["market", "smithy"], "没有别的势力来：设施只有集市 / 铁匠铺")
+	for key in ["market", "smithy"]:
+		s.camp_nav().toggle(Rect2(0, 0, 100, 40))
+		(subs[key] as Button).pressed.emit()
+		t.check(s.page() == key and s.sub_tab() == key and (s._pages[key] as Control).visible, "点 %s：进那页" % key)
+		t.check(not s.camp_nav().visible and not s._right.visible, "%s：导航收起、不露仓库" % key)
+		t.eq(s.camp_bar().title(), UiText.t(key + ".title"), "顶栏写这页的名字")
 	s.show_tab("sell")
-	t.check(s.tab() == "warehouse" and s._right.visible, "268：老名字 sell → 仓库页，右列仓库露着")
-	s.show_tab("smithy")
-	t.check(s.tab() == "logistics" and s.sub_tab() == "smithy" and not s._right.visible, "别名 smithy → 后勤 / 铁匠铺，右列收起")
-	s.toggle_tab("warehouse")
-	t.check(not (subs["market"] as Button).is_visible_in_tree(), "换到仓库：小键收回")
-	t.eq(s.sub_tab(), "", "不在后勤：没有分页")
-	s.toggle_tab("logistics")
-	t.eq(s.sub_tab(), "smithy", "再进后勤：落上次看的铁匠铺")
-	s.toggle_tab("logistics")
-	t.eq(s.tab(), "logistics", "264：再点一次选中的后勤不动（单选）")
+	t.check(s.tab() == "warehouse" and s.shelf().is_visible_in_tree(), "268：老名字 sell → 仓库页")
+	t.eq(s.sub_tab(), "", "不在设施页")
 	t.check(s.escape() and s.tab() == "expedition", "Esc 回出征页（264）")
-	var left: Control = (s._tab_btns["logistics"] as Button).get_parent()
-	s.show_tab("logistics")
-	t.eq(Bare.audit(left, "logistics262"), [] as Array[String], "左列没有裸字")
+	s.camp_nav().toggle(Rect2(0, 0, 100, 40))
+	t.eq(Bare.audit(s, "logistics262"), [] as Array[String], "没有裸字")
 	s.queue_free()
 	W178._cleanup()
 	for lang in ["zh", "en"]:
@@ -88,14 +73,11 @@ static func frame_logistics_tab(t: TestCase, root: Window) -> void:
 		for tier in [&"small", &"medium", &"large"]:
 			UiTheme.with_text_size(tier, func():
 				var sc: Control = W178._screen(f, root)
-				sc.show_tab("logistics")
-				var col: Control = (sc._tab_btns["logistics"] as Button).get_parent()
-				var room: float = 1000.0 - 2.0 * sc.MARGIN
-				t.check(col.get_combined_minimum_size().y <= room, "%s %s：左列（后勤展开）%.0f 高放得进 %.0f" % [lang, tier, col.get_combined_minimum_size().y, room])
-				var sub_w := 0.0
-				for b in (sc.sub_tab_buttons() as Dictionary).values():
-					sub_w = maxf(sub_w, (b as Button).get_combined_minimum_size().x + sc.SUB_TAB_INDENT)
-				t.check(sub_w <= sc.LEFT_W, "%s %s：分页小键 %.0f 宽放得进左列 %.0f" % [lang, tier, sub_w, sc.LEFT_W])
+				for key in ["expedition", "warehouse", "smithy"]:
+					sc.show_tab(key)
+					sc.layout()
+					var need: Vector2 = sc._margin.get_combined_minimum_size()
+					t.check(need.x <= 1920.0 and need.y <= 1080.0, "%s %s：%s 页 %s 放得进 1920 × 1080" % [lang, tier, key, need])
 				sc.free())
 	UiText.lang = "zh"
 	W178._cleanup()

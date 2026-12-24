@@ -225,7 +225,7 @@ static func frame_shelf_art(t: TestCase, root: Window) -> void:
 				_settle(sc)
 				var v: ShelfView = sc.shelf_view()
 				var r := v.get_global_rect()
-				t.check(r.end.x <= 1600.0 - sc.MARGIN + 0.5 and r.end.y <= 1000.0 - sc.MARGIN + 0.5 and r.position.x >= sc.LEFT_W + sc.MARGIN, "%s %s：整座书架在中列里（%s）" % [lang, tier, r])
+				t.check(r.end.x <= 1600.0 - sc.MARGIN + 0.5 and r.end.y <= 1000.0 - sc.MARGIN + 0.5 and r.position.x >= sc.MARGIN - 0.5 and r.position.y >= sc.MARGIN + CampBar.HEIGHT, "%s %s：整座书架在中列里（%s）" % [lang, tier, r])
 				t.check(v.scale.x > 0.85, "%s %s：缩得不多（%.2f）" % [lang, tier, v.scale.x])
 				sc.free())
 	UiText.lang = "zh"

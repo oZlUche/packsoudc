@@ -44,7 +44,7 @@ static func frame_warehouse_page(t: TestCase, root: Window) -> void:
 	var f := _flow()
 	_with_board(f)
 	var screen = _screen(f, root)
-	t.eq(screen._tab_btns.keys(), ["expedition", "warehouse", "tech", "commissions", "logistics", "shelf"], "页签：出征（264）/ 仓库 / 科技（342 B1）/ 委托（336）/ 后勤（262）/ 书架（261）")
+	t.eq(screen._tab_btns.keys(), ["expedition", "tech", "commissions", "shelf", "warehouse"], "管理：基地总览 / 科技 / 委托 / 书架 / 仓库")
 	t.eq((screen._tab_btns["warehouse"] as Button).text, "仓库", "页签字")
 	var page: Control = screen._pages["warehouse"]
 	t.check(page.is_ancestor_of(screen._wh), "带回来的背包在「仓库」页")
@@ -69,36 +69,29 @@ static func frame_warehouse_page(t: TestCase, root: Window) -> void:
 
 
 static func frame_shelf_hidden(t: TestCase, root: Window) -> void:
-	t.begin("178 · 图鉴 / 成就页收起右半边，中列宽 = 全宽减左列；切回仓库页右半边回来、翻到的那页不变；调试台箭头还在")
+	t.begin("178 · 图鉴 / 成就页不露仓库；切回仓库页翻到的那页不变；图鉴宽了多排几列；调试台箭头还在")
 	var f := _flow()
 	f.meta.tech_levels["warehouse"] = 3
 	f.derive_techs()
 	var screen = _screen(f, root)
 	var full: Vector2 = root.get_visible_rect().size
-	var shelf: WarehousePages = screen.shelf()
 	screen.show_tab("warehouse")
-	screen.layout()
-	t.check(screen._wh.get_combined_minimum_size().x <= screen.middle_width(full), "268：工具列加了一键出售也不撑宽中列（%.0f ≤ %.0f）" % [screen._wh.get_combined_minimum_size().x, screen.middle_width(full)])
+	var shelf: WarehousePages = screen.shelf()
 	t.check(shelf.tab_count() > 1, "有好几页（%d）" % shelf.tab_count())
 	shelf.show_page(1)
-	var shown_w: float = screen.middle_width(full)
 	for k in ["codex", "achievements"]:
 		screen.show_tab(k)
 		screen.layout()
-		t.check(not screen._right.visible, "%s：右半边收起" % k)
-		t.eq(screen.middle_width(full), full.x - 2.0 * screen.MARGIN - screen.navigation_width() - screen.COL_GAP - screen.right_gutter(), "%s：中列 = 全宽减左列（右边只留箭头一条）" % k)
-		t.check(screen.right_gutter() > 0.0 and screen.right_gutter() < 80.0, "%s：箭头那条窄（%.0f）" % [k, screen.right_gutter()])
-		t.check(screen.middle_width(full) > shown_w, "%s：比有右半边时宽" % k)
+		t.check(not screen._right.visible and not shelf.is_visible_in_tree(), "%s：不露仓库" % k)
+		t.eq(screen.middle_width(full), full.x - 2.0 * screen.MARGIN, "%s：吃满整宽" % k)
 		t.check(screen.dev_drawer().arrow.is_visible_in_tree(), "%s：调试台箭头还在" % k)
-	screen.fit_codex_to_width(screen.middle_width(full))
+	screen.fit_codex_to_width(1500.0)
 	var wide: int = screen.codex_columns()
-	screen.fit_codex_to_width(shown_w)
+	screen.fit_codex_to_width(700.0)
 	t.check(wide > screen.codex_columns(), "图鉴吃满宽多排几列（%d > %d）" % [wide, screen.codex_columns()])
 	screen.show_tab("warehouse")
-	screen.layout()
-	t.check(screen._right.visible and shelf.is_visible_in_tree(), "切回仓库：右半边回来")
+	t.check(shelf.is_visible_in_tree(), "切回仓库：回来")
 	t.eq(shelf.current(), 1, "翻到的那页不变")
-	t.eq(screen.middle_width(full), shown_w, "中列宽回原样")
 	screen.queue_free()
 	_cleanup()
 

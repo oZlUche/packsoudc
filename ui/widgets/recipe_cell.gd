@@ -2,7 +2,7 @@
 ## 格子区是一块深铁框（`smithy/grid_frame` 九宫格，四边 22，铆钉 + 浅纸内衬），里面固定 5 列 × 2 行铺满、格线 #8a7a62 一像素（只画格与格之间）；
 ## 一格 = 道具图居中（不要灰卡）+ 底下一块纸名牌（格宽 − 40，#efe6d2，粗墨字 20，最多两行，全文见提示）。不能打的（[member lit] 假）：名牌 #cfc8b6、字 #5a5145、图压灰；
 ## 选中的描一圈 #d4401c 三像素。点一下发 [signal clicked]（铁匠铺展开 / 收起下方铁砧）；打完 [method flash] 亮一下。
-## 不到 10 张配方的空位用 [method blank] 补（只有格线）
+## 导航稿（作者 12-21）：名牌多一行工钱。不满一屏的空位用 [method blank] 补（只有格线）
 class_name RecipeCell
 extends Control
 
@@ -20,6 +20,7 @@ const PLATE_OFF := Color("cfc8b6")
 const INK := Color("2e2219")
 const INK_OFF := Color("5a5145")
 const NAME_SIZE := 20
+const SUB_SIZE := 16
 const SELECT := Color("d4401c")
 const SELECT_W := 3.0
 ## 压灰的道具图
@@ -30,6 +31,9 @@ const ART_FILL := 0.78
 var recipe_id: StringName = &""
 var def: ItemDef = null
 var title := ""
+## 导航稿：名牌第二行 —— 大类（「全部」里才写）与工钱（金币 + 数字）；-1 = 不写这一行
+var kind := ""
+var wage := -1
 var lit := true:
 	set(v):
 		lit = v
@@ -94,8 +98,13 @@ func is_blank() -> bool:
 ## 名牌那块（自己坐标）
 func plate_rect() -> Rect2:
 	var w := maxf(24.0, size.x - PLATE_INSET * _k)
-	var h := minf(maxf(PLATE_H * _k, size.y - 2.0 * PLATE_GAP * _k), UiPalette.cjk_font_bold().get_height(UiTheme.sz(NAME_SIZE)) * 2.0 + 8.0)
+	var h := minf(maxf(PLATE_H * _k, size.y - 2.0 * PLATE_GAP * _k), UiPalette.cjk_font_bold().get_height(UiTheme.sz(NAME_SIZE)) * 2.0 + 8.0) + _sub_h()
 	return Rect2(Vector2((size.x - w) * 0.5, size.y - PLATE_GAP * _k - h), Vector2(w, h))
+
+
+## 第二行多高
+func _sub_h() -> float:
+	return UiPalette.cjk_font().get_height(UiTheme.sz(SUB_SIZE)) + 2.0 if wage >= 0 else 0.0
 
 
 ## 道具图那块（自己坐标；名牌上面那块按图的比例缩进去、居中）
@@ -149,9 +158,27 @@ func _draw() -> void:
 	draw_rect(pr.grow(-0.5), INK, false, 1.0)
 	var room := pr.size.x - 8.0 * _k
 	var caption := name_paragraph(room)
-	caption.draw(get_canvas_item(), Vector2(pr.position.x + 4.0 * _k, pr.get_center().y - caption.get_size().y * 0.5), INK if lit else INK_OFF)
+	caption.draw(get_canvas_item(), Vector2(pr.position.x + 4.0 * _k, pr.get_center().y - (caption.get_size().y + _sub_h()) * 0.5), INK if lit else INK_OFF)
+	if wage >= 0:
+		_draw_sub(pr, pr.get_center().y + (caption.get_size().y - _sub_h()) * 0.5)
 	if selected:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-SELECT_W * 0.5), SELECT, false, SELECT_W)
+
+
+## 第二行居中：大类、金币小图、工钱
+func _draw_sub(pr: Rect2, y: float) -> void:
+	var f := UiPalette.cjk_font()
+	var fs := UiTheme.sz(SUB_SIZE)
+	var ink := INK if lit else INK_OFF
+	var left := kind + "　" if kind != "" else ""
+	var lw := f.get_string_size(left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var num := str(wage)
+	var nw := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var x := pr.get_center().x - (lw + fs + 4.0 + nw) * 0.5
+	var base := y + f.get_ascent(fs)
+	draw_string(f, Vector2(x, base), left, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+	CoinLabel.draw_coin(self, Rect2(Vector2(x + lw, y + (f.get_height(fs) - fs) * 0.5), Vector2(fs, fs)))
+	draw_string(f, Vector2(x + lw + fs + 4.0, base), num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
 ## 最多两行，长名称省略后由已有全文提示补全；字号不随场景缩回小字。
