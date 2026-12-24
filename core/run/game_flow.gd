@@ -13,7 +13,7 @@ extends RefCounted
 const GamblerTable := preload("res://core/run/roles/gambler_table.gd")
 const PrivateShop := preload("res://core/run/roles/private_shop.gd")
 
-enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART }
+enum Screen { MAIN_MENU, SETUP, MAP, BATTLE, LOOT, SEARCH, SHOP, EVENT, RESULT, META, SETTINGS, PREBATTLE, SLOTS, SAFE, ALTAR, ENCYCLOPEDIA, CHEST, FORGE, RANSOM, MESSENGER, FIRE, CART, WAGON }
 
 signal screen_changed(screen: int, payload: Dictionary)
 ## 101 第 5 刀：当前的这一局换了（开局 / 读档 / 回主菜单时 `null`）。UI 据此把只属于一局的东西挂上 / 摘掉
@@ -212,7 +212,7 @@ func _init(p_items: ItemDatabase = null, p_enemies: EnemyDatabase = null, p_sets
 
 
 static func is_overlay(s: int) -> bool:
-	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART]
+	return s in [Screen.BATTLE, Screen.LOOT, Screen.SEARCH, Screen.SHOP, Screen.EVENT, Screen.PREBATTLE, Screen.SAFE, Screen.ALTAR, Screen.CHEST, Screen.FORGE, Screen.RANSOM, Screen.MESSENGER, Screen.FIRE, Screen.CART, Screen.WAGON]
 
 
 #region 底屏之间
@@ -1137,7 +1137,7 @@ func backfill_difficulty_unlocks() -> Array[StringName]:
 		return out
 	var won := {}
 	for row in meta.history + [meta.best_run]:
-		if String((row as Dictionary).get("outcome", "")) == "extracted" and not bool((row as Dictionary).get("negotiated", false)):
+		if String((row as Dictionary).get("outcome", "")) == "extracted" and not bool((row as Dictionary).get("negotiated", false)) and not bool((row as Dictionary).get("wagon", false)):
 			won[String((row as Dictionary).get("difficulty", ""))] = true
 	for d in difficulties:
 		if d.grants_unlock != &"" and won.has(String(d.id)) and meta.grant_unlock(d.grants_unlock):
@@ -2716,6 +2716,8 @@ func _merge_commissions() -> void:
 	var lacking := mod.tracked.map(func(row: Dictionary) -> String: return String(row["id"])).filter(func(cid: String) -> bool: return mod.trip_lacking(StringName(cid)))
 	if not mod.paused:
 		mod.drop_short_runs()     # NOTE-01：「同一局」没凑够的不并
+	if result.reason in [RoadWagon.REASON, SignalSmoke.REASON]:     # EXTRACT-01：写明要从撤离点走的不算
+		mod.rows = mod.rows.filter(func(row: Dictionary) -> bool: return not JointNotes.needs_exit(meta.commissions.notes.get(String(row["id"]), {})))
 	last_commissions = Commissions.merge_run(meta, mod.rows, result.is_extracted(), entrusted, items)
 	for cid: String in lacking:     # JOINT-01：图上没有要去的地方，回营能免费换
 		JointNotes.mark_stuck(meta.commissions, StringName(cid))
@@ -3040,6 +3042,8 @@ func begin(chapter: ChapterDef, loadout: LoadoutDef, p_seed: int, from_warehouse
 		state.store_enabled = preset == null and loadout == null and character != null
 		state.library_enabled = preset == null and loadout == null and character != null and meta != null
 		state.library_learned = meta != null and meta.library_learned
+		state.ways_out = state.library_enabled     # EXTRACT-01
+		state.events.smoke_shop = state.ways_out
 		state.starting_faith = faith     # SCENE-01
 		state.loft_learned = meta != null and meta.loft_learned
 		state.ice_road_learned = meta != null and meta.ice_road_learned
@@ -4394,7 +4398,7 @@ func _settle_run() -> void:
 				meta.board.items() if meta.board != null else [])
 			tutorial_got = TutorialRewards.since(meta, held)
 		# 241：在这一档难度撤离一次，开下一档
-		if result.is_extracted() and not result.core_negotiated and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":     # ROLE-MERCHANT-01：谈判过关不推进难度
+		if result.is_extracted() and not result.core_negotiated and result.reason != RoadWagon.REASON and run != null and run.difficulty != null and run.difficulty.grants_unlock != &"":     # ROLE-MERCHANT-01：谈判过关不推进难度
 			meta.grant_unlock(run.difficulty.grants_unlock)
 		check_achievements()     # 091：这一局的账记完了，看成就（MOD-10：成就开关在里面问，补发难度解锁照常）
 		if recorder != null and settle_runs(Mod10Settle.RUN_RECORD):
@@ -4558,7 +4562,7 @@ func start_battle() -> bool:
 func hide_overlay() -> bool:
 	if run == null or run.is_over() or not is_overlay(screen):
 		return false
-	if screen in [Screen.FIRE, Screen.CART]:
+	if screen in [Screen.FIRE, Screen.CART, Screen.WAGON]:
 		_go(Screen.MAP)     # MAP05-B / HIDDEN-04：不留着藏起来的那一屏，没点着、没推走的已经退回背包
 		return true
 	if screen == Screen.LOOT and run.events.pending_event() != null and bool(run.events.pending.get("search_stage", false)):
@@ -4622,6 +4626,8 @@ func _reopen_entry() -> Dictionary:
 		return {"screen": Screen.SHOP, "node": ev.current_shop.node, "session": ev.current_shop}
 	if run.pending_loot != null:
 		return {"screen": Screen.LOOT, "container": run.pending_loot}
+	if SignalSmoke.burning(run):
+		return {}     # EXTRACT-01：等人来接的时候不能搜、不能做这个点上的事
 	var here := run.current_node()
 	var exit_here := here != null and NodeEvents.effective_type(here) == &"extract"
 	var exit_closed := exit_here and run.hooks.extract_closed(here)     # 反馈 11-21：关了的撤离点不再弹（地图屏说已关闭）
@@ -4798,7 +4804,7 @@ func open_cart() -> bool:
 
 ## 收起车斗，回地图。没推走的退回背包，放不下落地
 func close_cart() -> bool:
-	return screen == Screen.CART and hide_overlay()
+	return screen in [Screen.CART, Screen.WAGON] and hide_overlay()
 
 
 ## 推下去：成了立刻存档、回地图。存不进去整笔退回，东西还在手上。返回空串 = 成了，否则是原因
@@ -4818,6 +4824,52 @@ func push_cart() -> String:
 		return "save_failed"
 	_go(Screen.MAP)
 	return ""
+
+
+#region EXTRACT-01 另外两种离开的办法
+## 打开货车的车厢挑要带的（叠层）。没收拾完就收起的退回原处（[method close_cart]）
+func open_wagon() -> bool:
+	if run == null or screen != Screen.MAP or not _queue.is_empty() or not RoadWagon.can_board(run):
+		return false
+	run.cart = WagonBed.open(run)
+	_go(Screen.WAGON)
+	return true
+
+
+## 搭车离开：车厢外的都丢掉，去结算。返回空串 = 走了，否则是原因
+func leave_by_wagon() -> String:
+	if run == null or screen != Screen.WAGON:
+		return "busy"
+	if not writable():
+		return "readonly"
+	if not RoadWagon.depart(run):
+		return "busy"
+	if recorder != null:
+		recorder.record(run)
+	_flush()
+	return ""
+
+
+## 点着信号烟，接着就开始等。返回点没点着
+func light_smoke() -> bool:
+	if run == null or screen != Screen.MAP or not _queue.is_empty() or not writable() or not SignalSmoke.light(run):
+		return false
+	wait_smoke()
+	return true
+
+
+## 接着等，直到等满或有事找上门。返回等了几点
+func wait_smoke() -> int:
+	if run == null or screen != Screen.MAP or not _queue.is_empty() or not writable():
+		return 0
+	var n := SignalSmoke.wait(run)
+	if recorder != null:
+		recorder.record(run)
+	if not run.is_over():
+		save()
+	_flush()
+	return n
+#endregion
 
 
 ## Q115：地图上卸扣一次。只在正式入口的同一次显式调用中生效并立刻存档。
@@ -5407,6 +5459,9 @@ func _flush() -> void:
 		# 084：没拿完的战利品还在这个点上就接着给看（只有「收起」走 hide_overlay 才回地图不看它）
 		_go(Screen.LOOT, {"container": run.pending_loot})
 		return
+	if run != null and SignalSmoke.finish(run):
+		_show_result()     # EXTRACT-01：等满了，猎手也打完了
+		return
 	if run != null and LockedStore.settle(run,run.locked_store):
 		save()
 		_flush()
@@ -5481,7 +5536,7 @@ func _go(s: int, payload: Dictionary = {}) -> void:
 		last_fire_dropped = chill.unload() if chill != null else 0
 	if run != null and s != Screen.LOOT and (screen == Screen.LOOT or screen == Screen.BATTLE):
 		P07BattleReceipt.leave(run, String(last_payload.get("receipt", P07BattleReceipt.page_id(run))))     # P07-L1-15：离开战利品 / 战果页 = 这一笔展示结束（存退不经过这里）
-	if screen == Screen.CART and s != Screen.CART and run != null and run.cart != null:
+	if screen in [Screen.CART, Screen.WAGON] and s != screen and run != null and run.cart != null:
 		last_cart_dropped = run.cart.unload()     # HIDDEN-04：同火堆，没推走的退回去
 		run.cart = null
 	screen = s

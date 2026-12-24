@@ -39,13 +39,18 @@ const ROWS := {
 		"texts": {"zh": "同一局带出两种能种的食材", "en": "In one run, bring out two kinds of ingredients that can be grown"}},
 	"lit_way_home": {"factions": ["cartographers", "greylamp"], "weight": 11, "funds": 20,
 		"maps": ["free_mode", "clockwork_hourglass", "thunder_ridge", "sunken_mine", "frozen_ford"],
-		"parts": [{"visit": "rest", "count": 1}],
+		"parts": [{"visit": "rest", "count": 1}], "exit": true,
 		"names": {"zh": "归途亮灯", "en": "A Light on the Way Home"},
 		"texts": {"zh": "到过一处休息点，再从任一撤离点离开", "en": "Reach a rest point, then leave by any extraction point"}},
 }
 
 
 #region 查
+## EXTRACT-01：这张写明了要从撤离点离开（搭货车、等信号烟走的不算）
+static func needs_exit(note: Dictionary) -> bool:
+	return bool((ROWS.get(String(note.get("joint", "")), {}) as Dictionary).get("exit", false))
+
+
 static func is_joint(note: Dictionary) -> bool:
 	return String(note.get("partner", "")) != ""
 

@@ -158,6 +158,8 @@ var current_search: SearchSession = null
 var chest_skin: StringName = &"ruins"
 var _default_chest_rules: ChestRules = null
 var current_shop: ShopSession = null
+## EXTRACT-01：这一局的商店会不会卖信号烟
+var smoke_shop := false
 ## 最近一场的双方战斗单位：{"player": CombatantSpec, "enemy": CombatantSpec, "node": id}。
 ## 回放要把日志里的 uid 写成名字（4.8：名字是表现层的事，不进日志），从这里查
 var race_cargo := {}
@@ -1633,7 +1635,7 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 		return
 	var private := depth >= 0.0
 	var session := ShopSession.new(node, economy, items, wallet, depth if private else _depth_of(node), hooks.run_context().shop_price_mult, bag_pool,
-		hooks.run_context().scrap_stall and not private, picker)
+		hooks.run_context().scrap_stall and not private, picker, smoke_shop and not private)
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.private = private
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
