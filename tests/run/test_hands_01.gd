@@ -326,6 +326,13 @@ static func run_place(t: TestCase) -> void:
 		t.check(hits > 0, "%s：12 局里 %d 则" % [ch, hits])
 		total += hits
 	t.check(total < 36 * 3, "不是满地都是（%d）" % total)
+	var off := f.chapter_of(&"free_mode").duplicate() as ChapterDef
+	off.hands_share = 0.0
+	for s in range(1, 13):
+		NodeTrial.leave(f)
+		f.meta.board = null
+		if f.begin(off, f.loadout_of(&"standard"), s) != null and f.run.map.node_ids().any(func(id: int) -> bool: return H.kind_at(f.run.map.get_node(id)) != &""):
+			t.check(false, "份额 0 还是出了：种子 %d" % s)
 	NodeTrial.leave(f)
 	NodeTrial.remove_saves(f)
 

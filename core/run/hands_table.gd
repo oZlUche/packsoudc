@@ -13,10 +13,6 @@ const PICNIC := &"event_hands_picnic"
 const EVENTS: Array[StringName] = [BRIDGE, SCALE, WINDOW, PICNIC]
 const SIZES := {BRIDGE: Vector2i(5, 2), SCALE: Vector2i(3, 3), PICNIC: Vector2i(3, 3)}
 
-## 一则普通事件换成其中一则的机会；同一则一局最多一次
-const SHARE := 0.2
-const CHAPTERS: Array[StringName] = [&"free_mode", &"clockwork_hourglass", &"thunder_ridge", &"sunken_mine", &"frozen_ford", &"tangled_wood", &"stranded_hulk"]
-
 const BRIDGE_MIN_WEIGHT := 2
 const SCALE_RANGE := Vector2i(15, 30)
 const SCALE_SLACK := 1
@@ -43,16 +39,16 @@ var holes: Array = []
 
 
 #region 投放
-## 新开的一局，别的事件都放好以后调。用自己的随机数，没换到的点一概不动。返回换了几则
+## 新开的一局，别的事件都放好以后调。份额写在章节上（[member ChapterDef.hands_share]），用自己的随机数，没换到的点一概不动。返回换了几则
 static func place(run: RunState) -> int:
-	if run == null or run.map == null or run.chapter == null or run.node_rules == null or not CHAPTERS.has(run.chapter.id):
+	if run == null or run.map == null or run.chapter == null or run.node_rules == null or run.chapter.hands_share <= 0.0 or PuzzleSpot._fixed_map(run.chapter):
 		return 0
 	var left := EVENTS.duplicate()
 	for id in run.map.node_ids():
 		var n := run.map.get_node(id)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("hands_on:%d:%d" % [run.run_seed, id])
-		if left.is_empty() or rng.randf() >= SHARE or not EventChain._plain_event(run, n):
+		if left.is_empty() or rng.randf() >= run.chapter.hands_share or not EventChain._plain_event(run, n):
 			continue
 		var eid: StringName = left.pop_at(rng.randi_range(0, left.size() - 1))
 		n.content["event"] = String(eid)
