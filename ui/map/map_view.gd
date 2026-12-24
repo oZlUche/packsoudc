@@ -170,6 +170,12 @@ var mended := {}:
 		if mended != v:
 			mended = v
 			queue_redraw()
+## BOSS-STAY-01：打赢首领没走，那一格画成撤离点（-1 = 没有）
+var boss_exit := -1:
+	set(v):
+		if boss_exit != v:
+			boss_exit = v
+			queue_redraw()
 var store_labels := {}:
 	set(v):
 		if store_labels != v:
@@ -1385,6 +1391,8 @@ func _draw_node(n: MapNode, p: Vector2) -> void:
 	var key := MapNodeStyle.kind_key(n)     # 267：材料节点换图标与色
 	if key == &"":
 		key = n.type
+	if n.id == boss_exit:
+		key = &"extract"
 	var blind := fogged.has(n.id)     # WEATHER-01
 	if blind and night:     # NIGHT-01
 		var dot := _ink(UiPalette.DIM).get_luminance()

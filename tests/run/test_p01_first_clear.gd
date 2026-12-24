@@ -178,6 +178,7 @@ static func run_recovery(t: TestCase) -> void:
 	t.check(f.continue_run() and f.pending_map() == null, "已读不再弹")
 	var stale := RunSave.to_text(f.run)
 	f.hide_overlay()
+	f.leave_after_boss()     # BOSS-STAY-01：问的那一句选撤离
 	t.eq(f.meta.boss_kills, 1, "击杀照计")
 	t.eq(f.meta.ticket_count(&"ticket_standard"), 1, "券进券夹")
 	AtomicFile.write(f.save_path, stale)
@@ -189,6 +190,7 @@ static func run_recovery(t: TestCase) -> void:
 	_win(f, n)
 	t.check(f.pending_map() == null, "再胜不重发")
 	f.hide_overlay()
+	S.settle(f)
 	t.eq([f.meta.boss_kills, f.meta.ticket_count(&"ticket_standard")], [2, 2], "两局独立计数")
 	f.run.dispose()
 	S.cleanup(SLOT)

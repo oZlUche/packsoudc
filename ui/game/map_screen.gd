@@ -3623,6 +3623,8 @@ func _refresh_kit_marks() -> void:
 		for id: int in add:
 			out[id] = "%s%s%s" % [out[id], UiText.t("tip.gap"), add[id]] if out.has(id) else String(add[id])
 	_view.kit_marks = out
+	var exits := _run.map.node_ids().filter(func(id: int) -> bool: return NodeTooltip.boss_exit(_run, _run.map.get_node(id))) if _run.boss_stay != RunState.BossStay.ASK else []
+	_view.boss_exit = exits[0] if not exits.is_empty() else -1
 	_view.night = Night.dark(_run)     # NIGHT-01
 	_view.fogged = Weather.hidden_ids(_run)     # WEATHER-01
 

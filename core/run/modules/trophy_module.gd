@@ -138,11 +138,9 @@ func haul() -> bool:
 	if stage != OFFERED or held() == null:
 		return false
 	stage = HAUL
-	for e: MapEdge in _run.map.edges:
-		e.directed = false     # 雷鸣山径：上来的路都能往下走了
+	_run.open_way_down()
 	_haul_on()
 	if _run.hunters != null:
-		_run.hunters.setup(_run, _run.hunters.config, _run.hunters.defs)     # 路变了，距离重算
 		_run.hunters.see_player()
 	return true
 
