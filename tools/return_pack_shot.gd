@@ -54,7 +54,7 @@ func _go() -> void:
 			rs.travel.step_to(steps[i])
 		S.settle(f)
 		f._flush()
-		print("STEP %d 预览 %d 真走 %d 剩 %d" % [i, said, rs.travel.last_cost, HaulRelief.backs_left(rs)])
+		print("STEP %d 预览 %d 真走 %d 剩 %d" % [i, said, rs.travel.last_cost, rs.return_backs_left()])
 		for c in root.find_children("*", "LevelPickPanel", true, false):
 			c.queue_free()
 		if i != 1:
