@@ -153,8 +153,9 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Visit {n} different search spots"
 },
-"u": 15
+"u": 7
 }, {
+"bands": [[1, 1], [2, 3], [4, 5]],
 "cap": 2,
 "goal": "hand_in",
 "name": "收草药",
@@ -168,7 +169,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in herbs: {n}"
 },
-"u": 8
+"u": 10
 }, {
 "fresh": true,
 "goal": "carry_kinds",
@@ -184,5 +185,5 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Bring back {n} elemental crystals"
 },
-"u": 20
+"u": 33
 }])

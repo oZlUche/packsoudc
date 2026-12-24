@@ -132,6 +132,7 @@ facilities = {
 }
 permit = &"growers_permit"
 regular = Array[Dictionary]([{
+"bands": [[1, 1], [2, 3], [4, 5]],
 "cap": 2,
 "goal": "hand_in",
 "name": "收草药",
@@ -145,7 +146,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in herbs: {n}"
 },
-"u": 8
+"u": 10
 }, {
 "cap": 2,
 "goal": "hand_in",
@@ -160,7 +161,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in wood materials: {n}"
 },
-"u": 8
+"u": 13
 }, {
 "goal": "defeat_enemies",
 "name": "护田",

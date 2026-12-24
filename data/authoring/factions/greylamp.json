@@ -215,7 +215,7 @@
         "material": "cloth"
       },
       "cap": 3,
-      "u": 8,
+      "u": 13,
       "name": "收布料",
       "names": {
         "en": "Cloth Wanted"
@@ -248,7 +248,7 @@
         ],
         "one_run": true
       },
-      "u": 12,
+      "u": 15,
       "name": "添碗汤",
       "names": {
         "en": "Another Bowl"

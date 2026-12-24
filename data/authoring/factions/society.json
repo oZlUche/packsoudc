@@ -213,7 +213,7 @@
       "params": {
         "type": "search"
       },
-      "u": 15,
+      "u": 7,
       "name": "勘察",
       "names": {
         "en": "Survey"
@@ -229,7 +229,7 @@
         "material": "herb"
       },
       "cap": 2,
-      "u": 8,
+      "u": 10,
       "name": "收草药",
       "names": {
         "en": "Herbs Wanted"
@@ -237,7 +237,21 @@
       "text": "交 {n} 件草药",
       "texts": {
         "en": "Hand in herbs: {n}"
-      }
+      },
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
     },
     {
       "goal": "carry_kinds",
@@ -255,7 +269,7 @@
         ],
         "per": "item"
       },
-      "u": 20,
+      "u": 33,
       "name": "辨色",
       "names": {
         "en": "Reading Hues"

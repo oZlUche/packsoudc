@@ -28,5 +28,6 @@
   "client": "军需员",
   "clients": {
     "en": "Quartermaster"
-  }
+  },
+  "funds": 25
 }

@@ -134,7 +134,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Visit {n} different search spots"
 },
-"u": 15
+"u": 7
 }, {
 "cap": 1,
 "goal": "hand_in",

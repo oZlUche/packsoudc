@@ -99,5 +99,6 @@
   "client": "使团书记",
   "clients": {
     "en": "Envoy clerk"
-  }
+  },
+  "funds": 15
 }

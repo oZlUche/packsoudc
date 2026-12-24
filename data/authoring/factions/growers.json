@@ -191,7 +191,7 @@
         "material": "herb"
       },
       "cap": 2,
-      "u": 8,
+      "u": 10,
       "name": "收草药",
       "names": {
         "en": "Herbs Wanted"
@@ -199,7 +199,21 @@
       "text": "交 {n} 件草药",
       "texts": {
         "en": "Hand in herbs: {n}"
-      }
+      },
+      "bands": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
     },
     {
       "goal": "hand_in",
@@ -207,7 +221,7 @@
         "material": "wood"
       },
       "cap": 2,
-      "u": 8,
+      "u": 13,
       "name": "收篱木",
       "names": {
         "en": "Fence Timber"

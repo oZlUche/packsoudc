@@ -169,7 +169,7 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Hand in cloth materials: {n}"
 },
-"u": 8
+"u": 13
 }, {
 "goal": "defeat_enemies",
 "name": "护送",
@@ -199,5 +199,5 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Bring back {n} kinds of ingredients in one run"
 },
-"u": 12
+"u": 15
 }])

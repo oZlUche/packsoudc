@@ -135,19 +135,20 @@ regular = Array[Dictionary]([{
 "texts": {
 "en": "Sell {n} items found on the run at shops"
 },
-"u": 12
+"u": 7
 }, {
+"bands": [[1, 1], [2, 2], [3, 4]],
 "goal": "hand_in",
-"name": "收小像",
+"name": "收陶器",
 "names": {
-"en": "Figures Wanted"
+"en": "Pottery Wanted"
 },
 "params": {
-"ids": ["clay_figure", "stone_figurine", "wooden_idol"]
+"ids": ["clay_bowls", "clay_pot"]
 },
-"text": "交 {n} 件陶俑、石雕小像或木雕神像",
+"text": "交 {n} 件陶碗或陶罐",
 "texts": {
-"en": "Hand in clay figures, stone figurines or wooden idols: {n}"
+"en": "Hand in {n} clay bowls or clay pots"
 },
-"u": 50
+"u": 24
 }])

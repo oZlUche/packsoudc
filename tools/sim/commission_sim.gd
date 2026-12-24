@@ -1,18 +1,21 @@
 ## COMM-EVEN-01：一趟出征平均遇得到什么 —— 各种点、各种仗、翻出来的每一种东西。委托和纸条要几趟办得成，照这份算：
 ##   godot --headless --path . --script res://tools/sim/commission_sim.gd -- <每张图几局> <输出 jsonl> [章节，逗号隔开] [从第几局起]
 ## 机器人和 [code]encumbrance_sim.gd[/code] 一样走；仗当打赢了，不看输赢。每局一行，
-## 接着用 [code]tools/sim/commission_table.py[/code] 出大表
+## 接着用 [code]tools/sim/commission_table.gd[/code] 出大表
 extends "res://tools/sim/encumbrance_sim.gd"
 
 var _seen := {}
 var _run_now: RunState = null
 var _foes := {}
 var _fought := {}
+## 资源点按那一种分开记：{矿点…: {"n": 搜过几个, "items": {道具: 件数}}}；"" = 别处来的
+var _by := {}
+var _searched := {}
 
 
 func _main() -> void:
 	var args := OS.get_cmdline_user_args()
-	var want: Array = String(args[2]).split(",", false) if args.size() > 2 else []
+	var want := String(args[2]).split(",", false) if args.size() > 2 else PackedStringArray()
 	var from := int(args[3]) if args.size() > 3 else 0
 	c = TestSupport.load_content("free_mode", ["buffs", "events", "faiths", "recipes", "loadouts", "characters", "hunter_defs", "difficulties", "meta_rules"])
 	difficulty = c.difficulties[0]
@@ -29,10 +32,12 @@ func _main() -> void:
 			_seen = {}
 			_foes = {}
 			_fought = {}
+			_by = {}
+			_searched = {}
 			_run_now = null
 			var rec := _one_run(StringName(String(ch.map_source.scale_options()[0]["id"])), who[i % who.size()], kit, seed_)
 			var row := {"chapter": String(ch.id), "seed": seed_, "steps": rec.get("steps", 0), "out": rec.get("extracted", false), "why": "%s %s" % [rec.get("error", rec.get("why", "")), rec.get("reason", "")], "nodes": rec.get("nodes", {}),
-				"seen": _seen, "home": (rec.get("items", []) as Array).map(func(x: Array) -> String: return x[0]), "foes": _foes, "map": _census()}
+				"seen": _seen, "home": (rec.get("items", []) as Array).map(func(x: Array) -> String: return x[0]), "foes": _foes, "by": _by, "map": _census()}
 			out_file.store_line(JSON.stringify(row))
 			out_file.flush()
 			print("[sim] ", ch.id, " ", i, " ", row["steps"], " ", row["nodes"])
@@ -57,8 +62,16 @@ func _settle_one(f: GameFlow) -> void:
 
 
 func _pick(run: RunState, src: ItemContainer) -> void:
+	var node := run.current_node()
+	var kind := ResourceNodes.kind_of(node)
+	var row: Dictionary = _by.get_or_add(kind, {"n": 0, "items": {}})
+	if not _searched.has([node.id, kind]):
+		_searched[[node.id, kind]] = true
+		row["n"] += 1
 	for it: ItemInstance in src.items() if src != null else []:
-		_seen[String(it.def.id)] = int(_seen.get(String(it.def.id), 0)) + 1
+		var id := String(it.def.id)
+		_seen[id] = int(_seen.get(id, 0)) + 1
+		row["items"][id] = int(row["items"].get(id, 0)) + 1
 	super(run, src)
 
 
@@ -70,7 +83,7 @@ func _census() -> Dictionary:
 		return out
 	var all: Array = run.map.nodes.values()
 	for n: MapNode in all:
-		var t := String(NodeEvents.effective_type(n))
+		var t := "resource" if ResourceNodes.is_resource(n) else String(NodeEvents.effective_type(n))
 		var row: Dictionary = out.get_or_add(t, {"all": 0, "been": 0, "near": -1})
 		row["all"] += 1
 		var near := 999
