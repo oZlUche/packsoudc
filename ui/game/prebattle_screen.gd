@@ -437,6 +437,7 @@ func open(payload: Dictionary) -> void:
 		col.add_child(_ten_peek)
 	_four = P07FourSecondPanel.for_page(flow.run, flow.run.events.pending_battle_node(), _inv.drag_layer())     # P07-L1-22 A2：前 4 秒估算（只读）
 	if _four != null:
+		_four.foe_item = func(uid: int) -> ItemInstance: return _enemy_view.inventory.get_item(uid)     # SMALL-READ-01
 		# 放进对手那列，不把整块面板撑高：平时在棋盘下面、属性签上面（两排属性签仍在一条线上）；对手棋盘高的时候挪到名牌右边，只留开关
 		if _enemy_view.inventory.size.y >= TALL_ENEMY:
 			_four.make_compact()
@@ -885,7 +886,7 @@ func _show_wealth() -> void:
 func _show_remedy() -> void:
 	var zh := UiText.lang == "zh"
 	var value := ("默认" if zh else "Auto") if _threshold == 0 else "≤%d%%" % _threshold
-	_remedy.text = ("用药 " if zh else "Heal ") + value
+	_remedy.text = ("用药 " if zh else "Healing: ") + value
 	_remedy.tooltip_text = ("本场自用治疗药的生命触发线。点击切换默认、60%、25%。药效和次数不变。" if zh
 			else "This fight only. Cycle self-healing remedies between default, 60% and 25% HP. Same strength and uses.")
 
@@ -1214,7 +1215,11 @@ func steal_try() -> Dictionary:
 	_steal_btn.disabled = true     # 一页只按一次（结果出来前不再发）
 	var res := flow.steal(_steal_view)
 	if bool(res.get("ok", false)) and bool(res.get("hit", false)):
+		_save_box.visible = false
 		open_steal_pick(res["offer"])
+	elif String(res.get("why", "")) == P07TheftSettlement.X_SAVE:
+		_steal_btn.disabled = false     # 没写成档、已放回原样：同趁乱脱身，原样可再按
+		_say_save_failed(_steal_btn)
 	elif not bool(res.get("ok", false)) and not bool(res.get("empty", false)):
 		_steal_btn.disabled = false
 		_steal_btn.tooltip_text = P07TheftSettlement.tx("no")

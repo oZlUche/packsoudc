@@ -259,6 +259,13 @@ const FUSE_ART := "bag/fuse_badge"
 const FUSE_SIDE := 0.66
 const FUSE_MIN := 32.0
 const FUSE_HOT_SCALE := 1.12
+## GARDENER-04：停在菌灵悬浮窗里写着某一件的那一行时，把给它的那一件描一圈（uid；-1 = 不画）
+const SPORE_HOT_COLOR := Color("f4d47c")
+var spore_hot := -1:
+	set(v):
+		if spore_hot != v:
+			spore_hot = v
+			queue_redraw()
 
 
 ## 314：在 [param box]（那件的外框，本地像素）正中画一枚小锤
@@ -1004,8 +1011,10 @@ func _draw() -> void:
 		CharmMarks.over(self)     # CHARM-01
 	_draw_straps()
 	_draw_star_turns()
+	_draw_star_hints()
 	_draw_garden()
 	_draw_fungus()
+	_draw_spore_hot()
 	_draw_ghosts()
 
 	# 落点预览：整片染色。合法绿、会顶人黄、放不下红
@@ -1141,6 +1150,44 @@ func _draw_star_turns() -> void:
 		draw_polyline(points, Color("2a1a10"), cell_px * 0.09, true)
 		draw_polyline(points, Color("e8c67a"), cell_px * 0.045, true)
 		draw_circle(b, cell_px * 0.055, Color("e8c67a"), true, -1, true)
+
+
+## STAR-READ-01：这一局的 [StarHint]（`func() -> StarHint`，[GameDirector] 接）
+static var star_probe: Callable = Callable()
+## 这块不是背包、但东西能拿进背包（打开的箱子、战利品）：补得上的那几件也标出来
+var marks_stars := false
+## 只能看不能摆的（战斗里的两块棋盘）不画
+var hides_stars := false
+
+
+static func star_hint() -> StarHint:
+	return star_probe.call() as StarHint if star_probe.is_valid() else null
+
+
+## 差一枚就成的那格画一颗空心的星，颜色是缺的元素；手里（点中）的这件补得上，那颗就亮起来。补得上的东西角上一颗小的实心星
+func _draw_star_hints() -> void:
+	var hint := star_hint()
+	if hint == null or inventory == null or select_mode or hides_stars or hint.board() != inventory and not marks_stars:
+		return
+	if hint.board() == inventory:
+		var hand := hint.fits(focused)     # 没有点中的 = 空
+		var stars := hint.stars()
+		for i in stars.size():
+			var c := cell_origin_px(stars[i]["cell"]) + Vector2.ONE * cell_px * 0.5
+			ItemPainter.draw_star(self, c, cell_px * (0.36 if hand.has(i) else 0.3), UiPalette.star_color(stars[i]["letter"]), hand.has(i))
+	for raw in inventory.items():
+		draw_star_mark(self, raw as ItemInstance, item_rect((raw as ItemInstance).uid), cell_px)
+
+
+## 补得上哪一颗，就在这件的左下角画那种颜色的小星
+static func draw_star_mark(ci: CanvasItem, it: ItemInstance, box: Rect2, cell: float) -> void:
+	var hint := star_hint()
+	if hint == null or hint.fits(it).is_empty():
+		return
+	var r := maxf(7.0, cell * 0.15)
+	var c := Vector2(box.position.x + r + 2.0, box.end.y - r - 2.0)
+	ci.draw_circle(c, r, Color("1d1712", 0.85), true, -1, true)
+	ItemPainter.draw_star(ci, c, r * 0.86, UiPalette.star_color(hint.stars()[hint.fits(it)[0]]["letter"]), true)
 
 
 func _draw_bag_marks() -> void:
@@ -1303,6 +1350,19 @@ func _draw_fungus() -> void:
 					if inventory.bag_at(cell + d) == int(p["uid"]):
 						var a := cell_origin_px(cell) + Vector2(maxi(d.x, 0), maxi(d.y, 0)) * cell_px
 						draw_line(a, a + Vector2(absi(d.y), absi(d.x)) * cell_px, Color(COLOR_BAD, 1.0), 4.0)
+
+
+## GARDENER-04：给菌灵某种效果的那一件描一圈（[member spore_hot]）
+func _draw_spore_hot() -> void:
+	if select_mode or inventory == null or spore_hot < 0:
+		return
+	var it := inventory.get_item(spore_hot)
+	if it == null:
+		return
+	var cells: Dictionary = {}
+	for c in it.cells():
+		cells[it.origin + c] = true
+	_draw_rim(cells, SPORE_HOT_COLOR, 0.0)
 
 
 #region BOOK-01 摆法册的影子

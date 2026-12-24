@@ -439,4 +439,14 @@ static func card_name(cid: String) -> String:
 
 static func card_rules(cid: String) -> String:
 	return P07AndreusTen.card_rules(cid)
+
+
+## 牌名下那一行：一直生效，还是要自己按
+static func card_kind(cid: String) -> String:
+	return UiText.t("level.own_active" if cid.begins_with("01S") else "level.own_passive")
+
+
+## 圆章里的图
+static func card_icon(cid: String) -> String:
+	return "level/faithless_" + cid
 #endregion

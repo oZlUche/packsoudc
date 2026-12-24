@@ -53,6 +53,10 @@ static var boots_probe: Callable = Callable()
 static var new_place_probe: Callable = Callable()
 ## STAR-ELEM-01：这一局的棋盘（`func() -> GridInventory`）—— 带着星轨仪时，悬停哪里的道具都写它在星轨上算哪一种
 static var star_probe: Callable = Callable()
+## STAR-READ-01：星轨仪、经尺说明里的三段（`func() -> [[{id, name, text}…], [{id, at}…], [id…]]`，不会读 = 空）
+static var star_page_probe: Callable = Callable()
+## 压暗的那一段，一行放几条：次序几枚 → 几条
+const STAR_ROW := {2: 4, 3: 3, 4: 2, 5: 2}
 const StarItems := preload("res://core/inventory/star_items.gd")
 ## 星轨四种元素的行首图标：和晶石的火、冰、雷用同一张，地用石头
 const STAR_ICONS := {"A": "stone", "B": "ice", "C": "fire", "D": "lightning"}
@@ -257,14 +261,52 @@ static func bag_effect_line(def: ItemDef) -> String:
 	return UiText.t("tip.bag_target") % [UiText.t("tip.and_sep").join(_names(def.bag_target_tags)), what]
 
 
-## STAR-ELEM-01：这件在星轨上算哪一种（图标 + 一个词）；没带能读星轨的盘、或者不算 = 空
+## STAR-ELEM-01：这件在星轨上算哪一种（一颗星 + 元素的图标，不写字）；没带能读星轨的盘、不会读、或者不算 = 空
 static func star_line(inst: ItemInstance, board: GridInventory) -> String:
-	if not StarItems.carried(board) and not (star_probe.is_valid() and StarItems.carried(star_probe.call() as GridInventory)):
+	if star_probe.is_valid():
+		board = star_probe.call() as GridInventory
+	if not StarItems.carried(board):
 		return ""
 	var letter := StarItems.letter_of(inst.def, inst.rotation)
 	if letter == "":
 		return ""
-	return "[img=%d]%s[/img] %s" % [TAG_ICON_SIZE, TagRegistry.icon_path(StringName(String(STAR_ICONS[letter]))), UiText.t("tip.star") % UiText.t("kit.star_" + letter)]
+	return "[color=#%s]★[/color] %s" % [UiPalette.star_color(letter).to_html(false), star_icon(letter, TAG_ICON_SIZE)]
+
+
+static func star_icon(letter: String, side: int, dim: bool = false) -> String:
+	return "[img width=%d%s]%s[/img]" % [side, " color=#ffffff59" if dim else "", TagRegistry.icon_path(StringName(String(STAR_ICONS[letter])))]
+
+
+## STAR-READ-01：停在星轨仪、经尺上 —— 已经成的写效果，差一枚的画次序（缺的那枚是空心星），别的次序压暗
+static func star_page(inst: ItemInstance) -> Array[String]:
+	var out: Array[String] = []
+	if inst == null or not StarItems.READERS.has(inst.def.id) or not star_page_probe.is_valid():
+		return out
+	var page: Array = star_page_probe.call()
+	if page.is_empty():
+		return out
+	for row: Dictionary in page[0]:
+		out.append("%s 【%s】" % [star_order(row["id"]), row["name"]])
+		if row["text"] != "":
+			out.append("[color=@grant]%s[/color]" % row["text"])
+	for row: Dictionary in page[1]:
+		out.append(star_order(row["id"], row["at"]))
+	var by_length := {}
+	for id: String in page[2]:
+		(by_length.get_or_add(id.length(), []) as Array).append(star_order(id, -1, true))
+	for n: int in by_length:
+		var rows: Array = by_length[n]
+		for from in range(0, rows.size(), STAR_ROW[n]):
+			out.append("   ".join(rows.slice(from, from + STAR_ROW[n])))
+	return out
+
+
+## 一条次序画成一排元素图标；[param miss] = 缺的是第几枚，画空心星
+static func star_order(id: String, miss: int = -1, dim: bool = false) -> String:
+	var out := ""
+	for i in id.length():
+		out += "[color=#%s]☆[/color]" % UiPalette.star_color(id[i]).to_html(false) if i == miss else star_icon(id[i], TAG_ICON_SIZE, dim)
+	return out
 
 
 ## 410：倍率写成「+25」这两段（符号、百分数）
@@ -588,6 +630,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 		var star := star_line(inst, board)
 		if star != "":
 			lines.append(star)
+		lines.append_array(star_page(inst))
 	if not wild:     # GEAR-01：摆法条件 —— 在棋盘上、现在没满足的灰着
 		for pb in def.placement_bonuses:
 			if pb != null:

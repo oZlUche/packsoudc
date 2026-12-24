@@ -3,7 +3,7 @@ extends RefCounted
 
 const U1 := preload("res://tests/battle/test_unique_01.gd")
 const WH := preload("res://tests/battle/test_weapon_habits.gd")
-const NEW := {&"ring_shield": [8, 3, 7, 9.0], &"wax_shield": [4, 2, 3, 12.0], &"spiked_board": [3, 1, 4, 3.0],
+const NEW := {&"ring_shield": [8, 3, 7, 10.0], &"wax_shield": [4, 2, 3, 12.0], &"spiked_board": [3, 1, 4, 3.0],
 	&"spring_buckler": [4, 2, 4, 5.0], &"oilskin_umbrella": [3, 2, 2, 2.0]}
 
 
@@ -53,7 +53,7 @@ static func run_catalog(t: TestCase) -> void:
 
 
 static func run_ring(t: TestCase) -> void:
-	t.begin("SHIELD-01 · 回字盾：正中那件急速 +30%，摆外面不加；占八格；转四个方向都一样；拿得出来")
+	t.begin("SHIELD-01 · 回字盾：正中那件急速 +60%，摆外面不加；占八格；转四个方向都一样；拿得出来")
 	var db := U1._db()
 	for rot in 4:
 		var board := U1._board()
@@ -63,7 +63,7 @@ static func run_ring(t: TestCase) -> void:
 		t.check(inside != null and outside != null, "正中和外面都放得进")
 		var spec := U1._spec(board)
 		if inside != null and outside != null:
-			_near(t, _haste(spec, inside.uid) - _haste(spec, outside.uid), 0.3, 0.001, "正中那件多 30%")
+			_near(t, _haste(spec, inside.uid) - _haste(spec, outside.uid), 0.6, 0.001, "正中那件多 60%")
 			t.check(board.remove(inside.uid) != null and board.cell_uid(Vector2i(2, 2)) == GridInventory.EMPTY_UID, "拿得出来")
 	var full := U1._board()
 	U1._put(full, db, &"ring_shield", Vector2i(1, 1))
@@ -82,7 +82,7 @@ static func run_ring_bags(t: TestCase) -> void:
 	var gear := U1._put(board, db, &"brass_gear", Vector2i(1, 1))
 	t.check(gear != null, "垫了包：放得进")
 	if gear != null:
-		_near(t, _haste(U1._spec(board), gear.uid), 1.3, 0.001, "照样加")
+		_near(t, _haste(U1._spec(board), gear.uid), 1.6, 0.001, "照样加")
 
 
 static func _cell_bag() -> ItemDef:

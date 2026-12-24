@@ -1,13 +1,13 @@
 ## TROPHY-01 打赢首领以后问的一屏（[method GameFlow.offer_trophy]）：左边是地上那件大件、搬着它有什么麻烦，右边是背包。
-## 拖进背包才能「搬着走」；没拿就「直接离开」。拿起、放回同 [CartScreen]
+## 拖进背包才能「搬着走」；没拿就「不搬」。拿起、放回同 [CartScreen]
 class_name TrophyScreen
 extends CartScreen
 
 const TEXT := {
 	"take": {"zh": "搬着走", "en": "Haul it out"},
 	"take_tip": {"zh": "走到一个还开着的撤离点才算带走", "en": "Reach an open extraction point to bring it home"},
-	"leave": {"zh": "直接离开", "en": "Leave now"},
-	"leave_tip": {"zh": "大件留在这儿，带着身上的东西撤离", "en": "Leave it here and extract with everything you carry"},
+	"leave": {"zh": "不搬", "en": "Leave it"},
+	"leave_tip": {"zh": "大件留在这儿", "en": "Leave it here"},
 	"road": {"zh": "搬着它不能从这儿离开，得走到撤离点。猎手会知道你在哪，倒计时多给 %d 步。", "en": "You can't leave from here with it. Walk to an extraction point. Hunters will know where you are. You get %d extra steps on the countdown."},
 	"down": {"zh": "上来的路都能往下走了。", "en": " You can now walk back down the paths you climbed."},
 	"pay_first": {"zh": "带回去：%d 金，在陈列室占一块地方", "en": "Bring it home: %d Gold and a place in the Gallery"},

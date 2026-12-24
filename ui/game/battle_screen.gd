@@ -92,6 +92,7 @@ func open(payload: Dictionary) -> void:
 	col.add_child(_view)
 	_view.set_header_visible(false)
 	_view.finished.connect(_on_finished)
+	notice_layer().hold_while(self)     # NOTICE-01：战斗里只出战斗自己的字，别的等打完
 	_view.fact_pressed.connect(open_fact)     # P04-4（A9）
 	# 109（作者定）：倍速跨局继承 —— 开场按设置里的，切了就写回去
 	if flow.settings != null:
@@ -124,6 +125,9 @@ func open(payload: Dictionary) -> void:
 	if bool(payload.get("earth_found", false)):     # P07-1E
 		_view.earth_facts.append(P07EarthEvents.fact_of({"found": true}))
 	if result != null:
+		for hit in StarHint.formed(flow.run) if flow.run != null and flow.run.star_core != null else [] as Array[Dictionary]:
+			if hit["id"] in ["AA", "ABA"]:
+				_view.opening_stars.append_array(hit["uids"])
 		_view.play(result, [_my_name(), enemy_name])     # 272：战记里我方写角色名
 		# 157：名牌和战前准备屏同一份控件、同一个位置（面板顶上）
 		_view.set_nameplate(0, _player_plate())

@@ -85,7 +85,13 @@ func _open_options() -> void:
 		var b := _option_button(label, func(): choose(idx), str(_option_btns.size() + 1))     # 433：圈里的数 = 按哪个数字键选它
 		b.disabled = not ok
 		EventCostIcons.attach(b, opt)     # 157：选项前一排代价图标（只画会花掉什么）
+		_foe_chest(b, opt)
 		_option_btns.append(b)
+		if not is_briefing():     # SEEN-01
+			b.stepped = SeenEvents.last(flow.meta, _def.id) == i
+			var was := _last_time(i)
+			if was != "":
+				b.tooltip_text = was if b.tooltip_text == "" else b.tooltip_text + "\n" + was
 		col.add_child(b)     # 先挂进界面再量字号：挂进去之前读不到主题字号，只拿到默认 16 号并被锁死（首次进游戏「出发」看着像小标题）
 		_fit_option(b)
 		if not ok:
@@ -98,6 +104,12 @@ func _open_options() -> void:
 		col.add_child(bell)
 		if bell.disabled:
 			col.add_child(_label("　" + BellKey.why(flow), 13, UiPalette.DIM))
+	if not is_briefing() and Night.can_snuff(flow.run):     # NIGHT-02：不用开背包也能吹灭
+		var snuff := InkOption.make(UiText.t("night.snuff"), _snuff)
+		snuff.name = "SnuffKey"
+		snuff.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		col.add_child(snuff)
+		col.add_child(_wrapped(Night.snuff_tip(flow.run), 13, UiPalette.DIM, 420))
 	# 083：事件屏上也能整理背包（教程的「先整理再开打」要在这里做；15 节第 7 项的尾巴）
 	if flow.run != null and not is_briefing():     # 218 补充一：交代时局还没开
 		var sort := InkOption.make(UiText.t("event.sort_pack"), toggle_bag)     # 433：和选项同一种墨线条目（不编号，画小菱形）
@@ -111,6 +123,56 @@ func _open_options() -> void:
 			toss.name = "EscapeBagKey"
 			toss.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			col.add_child(toss)
+
+
+## 一次结果里的得失，每样一行（东西另写）
+static func facts(p_flow: GameFlow, detail: Dictionary) -> Array[String]:
+	var lines: Array[String] = []
+	if int(detail.get("restored", 0)) != 0:
+		lines.append(UiText.t("event.vitality_up") % int(detail["restored"]))
+	if int(detail.get("spent", 0)) != 0:
+		lines.append(UiText.t("event.vitality_down") % int(detail["spent"]))
+	if int(detail.get("xp", 0)) > 0:
+		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：神坛祷告
+	if int(detail.get("money", 0)) != 0:
+		lines.append(UiText.t("event.money") % int(detail["money"]))
+	for fid in detail.get("rep", {}):     # EVENT-MORE-02
+		var fac := Commissions.faction(StringName(String(fid)))
+		lines.append(UiText.t("event.rep") % [Names.of(fac) if fac != null else String(fid), int(detail["rep"][fid])])
+	for id in detail.get("buffs", []):
+		var bd: RunBuffDef = p_flow.buff_defs.get(StringName(String(id)), null)
+		lines.append(UiText.t("event.buff_gained") % (Names.of(bd) if bd != null else String(id)))
+	for id in detail.get("buffs_removed", []):
+		var bd2: RunBuffDef = p_flow.buff_defs.get(StringName(String(id)), null)
+		lines.append(UiText.t("event.buff_lost") % (Names.of(bd2) if bd2 != null else String(id)))
+	for got in detail.get("belt", []):
+		lines.append(UiText.t("event.belt_got") % String(got))     # 160 补一
+	var lost: Array[String] = []
+	for name_ in detail.get("items_lost", []):
+		lost.append(String(name_))
+	if not lost.is_empty():
+		lines.append(UiText.t("event.items_lost") % UiText.t("setup.list_sep").join(lost))
+	var dropped: Array[String] = []
+	for name_ in detail.get("items_dropped", []):
+		dropped.append(String(name_))
+	if not dropped.is_empty():
+		lines.append(UiText.t("event.items_dropped") % UiText.t("setup.list_sep").join(dropped))
+	return lines
+
+
+## SEEN-01：第 [param i] 项上回得到了什么，一行；没选过、没有得失是空的
+func _last_time(i: int) -> String:
+	var got := SeenEvents.got(flow.meta, _def.id, i)
+	var parts: Array[String] = []
+	var names: Array[String] = []
+	for id: Variant in got.get("items", []):
+		var d := flow.items.get_def(StringName(String(id)))
+		if d != null:
+			names.append(Names.of(d))
+	if not names.is_empty():
+		parts.append(UiText.t("setup.list_sep").join(names))
+	parts.append_array(facts(flow, got))
+	return UiText.t("event.last_time") % UiText.t("setup.list_sep").join(parts) if not parts.is_empty() else ""
 
 
 func _open_result(payload: Dictionary) -> void:
@@ -128,35 +190,7 @@ func _open_result(payload: Dictionary) -> void:
 		names.append(Names.of(d) if d != null else String(id))
 	if not names.is_empty() and harvest.is_empty():
 		lines.append(UiText.t("event.got_items") % UiText.t("setup.list_sep").join(names))
-	if int(detail.get("restored", 0)) != 0:
-		lines.append(UiText.t("event.vitality_up") % int(detail["restored"]))
-	if int(detail.get("spent", 0)) != 0:
-		lines.append(UiText.t("event.vitality_down") % int(detail["spent"]))
-	if int(detail.get("xp", 0)) > 0:
-		lines.append(UiText.t("event.xp_up") % int(detail["xp"]))     # 372：神坛祷告
-	if int(detail.get("money", 0)) != 0:
-		lines.append(UiText.t("event.money") % int(detail["money"]))
-	for fid in detail.get("rep", {}):     # EVENT-MORE-02
-		var fac := Commissions.faction(StringName(String(fid)))
-		lines.append(UiText.t("event.rep") % [Names.of(fac) if fac != null else String(fid), int(detail["rep"][fid])])
-	for id in detail.get("buffs", []):
-		var bd: RunBuffDef = flow.buff_defs.get(StringName(String(id)), null)
-		lines.append(UiText.t("event.buff_gained") % (Names.of(bd) if bd != null else String(id)))
-	for id in detail.get("buffs_removed", []):
-		var bd2: RunBuffDef = flow.buff_defs.get(StringName(String(id)), null)
-		lines.append(UiText.t("event.buff_lost") % (Names.of(bd2) if bd2 != null else String(id)))
-	for got in detail.get("belt", []):
-		lines.append(UiText.t("event.belt_got") % String(got))     # 160 补一
-	var lost: Array[String] = []
-	for name_ in detail.get("items_lost", []):
-		lost.append(String(name_))
-	if not lost.is_empty():
-		lines.append(UiText.t("event.items_lost") % UiText.t("setup.list_sep").join(lost))
-	var dropped: Array[String] = []
-	for name_ in detail.get("items_dropped", []):
-		dropped.append(String(name_))
-	if not dropped.is_empty():
-		lines.append(UiText.t("event.items_dropped") % UiText.t("setup.list_sep").join(dropped))
+	lines.append_array(facts(flow, detail))
 	if int(detail.get("waited", 0)) > 0:
 		lines.append(UiText.t("event.waited") % int(detail["waited"]))
 	if int(detail.get("owed", 0)) > 0:
@@ -355,7 +389,7 @@ func intro_heading() -> String:
 
 
 ## 一个选项：整行宽、左对齐。433（作者 12-05 选 C1）：羊皮纸上的墨线条目（[InkOption]），[param mark] 是圈里的编号（空 = 小菱形）
-func _option_button(text: String, handler: Callable, mark: String = "") -> Button:
+func _option_button(text: String, handler: Callable, mark: String = "") -> InkOption:
 	var b := InkOption.make(text, handler, mark)
 	if mark == "1":
 		KeyWalk.home(b, 1)
@@ -371,7 +405,10 @@ func _fit_option(b: Button) -> void:
 	var box := b.get_theme_stylebox("normal")
 	var room := _page_w - (box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT) if box != null else 0.0)
 	if b.icon != null:
-		room -= float(b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
+		var most := b.get_theme_constant("icon_max_width")
+		room -= float(mini(b.icon.get_width(), most) if most > 0 else b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
+	if (b as InkOption).stepped:
+		room -= InkOption.STEP_W
 	TextFit.shrink_button_to(b, room)
 	b.clip_text = true
 
@@ -473,6 +510,12 @@ func is_briefing() -> bool:
 	return bool(_payload.get("briefing", false))
 
 
+## NIGHT-02：吹灭提灯；按过就灰着，这一屏的别的选项不动
+func _snuff() -> void:
+	if Night.snuff(flow.run):
+		(find_child("SnuffKey", true, false) as InkOption).disabled = true
+
+
 ## 背包整理面板叠在事件上；收起时重画选项（条件可能因为整理过了而满足）
 func toggle_bag() -> void:
 	if _bag != null:
@@ -487,6 +530,23 @@ func toggle_bag() -> void:
 	if shared != null:
 		move_child(shared, -1)
 	_open_local_note()
+
+
+const FOE_CHEST_W := 44
+const ChestLook := preload("res://ui/game/chest_screen.gd")
+
+
+## HUNTER-BAG-01：迎战那一项右头画出打赢他能得的那只箱子
+func _foe_chest(b: Button, opt: EventOption) -> void:
+	if flow.run == null or is_briefing() or flow.run.hunters == null or not opt.outcomes.any(func(o: EventOutcome) -> bool: return o is HunterFight):
+		return
+	var rarity := flow.run.hunters.chest_of(flow.run.hunters.by_uid(int(flow.run.events.pending.get("hunter", -1))))
+	if rarity < 0:
+		return
+	b.icon = EventImage.load_texture(ChestLook.load_skin(flow.run.events.chest_skin).closed_for(rarity))
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.expand_icon = true
+	UiTheme.icon_width(b, FOE_CHEST_W)
 
 
 ## HUNTER-02：追上来的是本地猎手时那一段敌情（不是 / 不是猎手这一屏 = 空）

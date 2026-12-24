@@ -1,5 +1,5 @@
-## AGAIN-01：【照上回】那张小石板，酿桶、食堂、铁匠铺、集市共用。
-## 酿桶和食堂点一下就照样摆好，花料的还是原来那颗【封桶】【开饭】；铁匠铺和集市点一下先列要什么、多少钱，再点一次才做。
+## AGAIN-01：【照上回】那张小石板，酿桶、食堂、铁匠铺、集市、小摊共用。
+## 酿桶、食堂和小摊点一下就照样摆好，花料的还是原来那颗【封桶】【开饭】；铁匠铺和集市点一下先列要什么、多少钱，再点一次才做。
 ## 差的料写差几份，集市里有卖的旁边多一颗【补齐】，写着价钱
 extends VBoxContainer
 
@@ -66,9 +66,9 @@ func setup(p_flow: GameFlow, p_place: StringName) -> void:
 	refresh()
 
 
-## 摆好就算数的两处
+## 摆好就算数的三处
 func lays() -> bool:
-	return place == SameAgain.BREW or place == SameAgain.POT
+	return place in [SameAgain.BREW, SameAgain.POT, SameAgain.STALL]
 
 
 func refresh() -> void:
@@ -90,7 +90,8 @@ func refresh() -> void:
 	key.text = UiText.t("same.key")
 	if armed and not lays():
 		key.text = UiText.t("same.buy") if place == SameAgain.MARKET else UiText.t("same.forge") % shown["count"]
-	key.disabled = why != "" or place == SameAgain.BREW and flow.meta.canteen.barrel.is_sealed()
+	key.disabled = why != "" or place == SameAgain.BREW and flow.meta.canteen.barrel.is_sealed() \
+		or place == SameAgain.STALL and visible and flow.meta.stall.gaps_of(AgainDesk.cells(flow, place)).is_empty()
 	_cost.visible = armed and not lays() and int(shown["cost"]) > 0
 	_cost.amount = int(shown.get("cost", 0))
 	_cost.short = flow.meta.funds < _cost.amount
@@ -139,6 +140,9 @@ func fill() -> void:
 func _lay() -> void:
 	if place == SameAgain.POT:
 		flow.canteen_again()
+	elif place == SameAgain.STALL:
+		if not flow.stall_again():
+			NoticeLayer.post(self, UiText.t("brew.why_save"))
 	else:
 		flow.brew(&"again")
 	_after()

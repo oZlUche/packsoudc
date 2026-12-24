@@ -1565,6 +1565,7 @@ func _draw() -> void:
 				for k in line.size():
 					line[k] += at
 				draw_polyline(line, edge, 2.0)
+		InventoryView.draw_star_mark(self, inst, Rect2(at, Vector2(inst.def.shape.size_rotated(rot)) * InventoryView.CELL), InventoryView.CELL)     # STAR-READ-01
 		if fuse_marks.has(inst.uid):
 			InventoryView.draw_fuse_mark(self, Rect2(at, Vector2(inst.def.shape.size_rotated(rot)) * InventoryView.CELL), InventoryView.CELL, inst.uid == fuse_hot)     # 314
 		if landing or tilt != 0.0:

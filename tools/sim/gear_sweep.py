@@ -75,14 +75,14 @@ def pick(items, new):
     return fresh, old, idle
 
 
-def measure(raw, ids, jobs):
+def measure(raw, ids, jobs, inside=None):
     os.makedirs(raw, exist_ok=True)
 
     def one(n):
         home = tempfile.mkdtemp(prefix="sweep")
         env = dict(os.environ, HOME=home, TMPDIR=home)
         got = subprocess.run([os.environ.get("GODOT", "godot"), "--headless", "--path", ROOT, "--script", "res://tools/sim/gear_sweep.gd", "--",
-                              "--shard=%d/%d" % (n, len(BUILDS)), "--items=" + ",".join(ids)], env=env, capture_output=True, text=True)
+                              "--shard=%d/%d" % (n, len(BUILDS)), "--items=" + ",".join(ids)] + (["--inside=" + inside] if inside else []), env=env, capture_output=True, text=True)
         text = got.stdout + got.stderr
         if "SCRIPT ERROR" in text or got.returncode:
             raise SystemExit("第 %d 套没跑完：\n%s" % (n, text[-3000:]))
@@ -192,6 +192,7 @@ def main():
     ap.add_argument("--raw", required=True, help="读数放哪个目录，重跑时接着用")
     ap.add_argument("--out", help="表写到哪；不给就打出来")
     ap.add_argument("--only", help="只重量这几件（逗号分开）")
+    ap.add_argument("--inside", help="每套都多带这件一格的东西，量回字盾这种给邻格加成的用；读数另放一个目录")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--report-only", action="store_true")
     a = ap.parse_args()
@@ -201,7 +202,7 @@ def main():
     ids = a.only.split(",") if a.only else fresh + old
     if not a.report_only:
         print("量 %d 件（新 %d、对照 %d），%d 套" % (len(ids), len(fresh), len(old), len(BUILDS)), flush=True)
-        measure(a.raw, ids, a.jobs)
+        measure(a.raw, ids, a.jobs, a.inside)
     size, got = read(a.raw)
     text = table(items, judge(items, new, size, got))
     if idle:

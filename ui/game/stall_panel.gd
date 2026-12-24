@@ -11,12 +11,16 @@ const PANTRY_CELL := 38.0
 const ART := Vector2(44, 44)
 const SHAKE := Vector2(44, 36)
 const TALK := 15
+const AgainCard := preload("res://ui/widgets/again_card.gd")
 
 var flow: GameFlow = null
 var drag: DragLayer = null
 var view: InventoryView = null
 ## 食堂开了，食材都在食堂那边：桌子下面把食材仓库也露出来
 var pantry: InventoryView = null
+## AGAIN-01【照上回】和缺着的浅影
+var again: AgainCard = null
+var _ghosts: GhostCells = null
 var _body: VBoxContainer
 var _board: VBoxContainer
 var _notes: VBoxContainer
@@ -43,6 +47,10 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, font: Font) -> void:
 	pad.add_child(_body)
 	_board = UiTheme.vbox(0)
 	_body.add_child(_board)
+	again = AgainCard.new()
+	again.setup(flow, SameAgain.STALL)
+	again.acted.connect(refresh)
+	_body.add_child(again)
 	_notes = UiTheme.vbox(12)
 	_body.add_child(_notes)
 	_pantry_box = UiTheme.vbox(8)
@@ -55,6 +63,7 @@ func setup(p_flow: GameFlow, p_drag: DragLayer, font: Font) -> void:
 	view.item_double_clicked.connect(func(_v: ContainerView, uid: int) -> void: take_back(uid))
 	_board.add_child(view)
 	BoardFrame.wrap(view)     # 所有棋盘都画外框和格线
+	_ghosts = GhostCells.over(view)
 	grid().changed.connect(_on_changed)
 	if drag != null:
 		drag.register_view(view)
@@ -158,6 +167,8 @@ func refresh() -> void:
 	if flow == null or flow.meta == null:
 		return
 	var stall := flow.meta.stall
+	again.refresh()
+	_ghosts.show_cells(stall.gaps_of(AgainDesk.cells(flow, SameAgain.STALL)) if again.armed else [], flow.items)
 	UiTheme.clear_children(_notes)
 	if stall.grid.items().any(func(i: ItemInstance) -> bool: return stall.fresh.has(i.uid)):
 		var l := UiTheme.make_wrapped(UiText.t("stall.fresh"), TALK, StoneKit.DIM, WIDE)

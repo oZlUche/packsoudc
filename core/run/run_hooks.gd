@@ -73,6 +73,7 @@ const NAMES := {
 	&"skill_ready": "RunState：局内技能现在能不能用（136：空串 = 能，否则是原因）",
 	&"red_hold": "RunState：核心 BOSS 开战前掷红武劣化版持有（281，[RedSources]）",
 	&"cursed": "RunState：首领、精英、最深一层的宝箱会不会多出一件有毛病的东西（CURSE-01）",
+	&"night_more": "RunState：夜里打赢精英多给的那一件（NIGHT-02）",
 	&"red_drop": "RunState：打赢了掷持有的劣化版掉不掉（281）",
 	&"won_corpse": "RunState：打赢了交出的尸体（P07-L1-17：偷过的敌人给锁定的原批次去掉偷走的）",
 	&"commission_can": "CommissionModule：这个撤离点能不能查验 / 交信（336）",
@@ -387,6 +388,11 @@ func cursed(node: MapNode, source: StringName) -> StringName:
 func red_drop(node: MapNode, content: Dictionary, rolled: Dictionary) -> void:
 	if has(&"red_drop"):
 		_at(&"red_drop").call(node, content, rolled)
+
+
+## NIGHT-02：没人接 = 不多给
+func night_more(node: MapNode, content: Dictionary, dropped: Array) -> StringName:
+	return StringName(_at(&"night_more").call(node, content, dropped)) if has(&"night_more") else &""
 
 
 ## P07-L1-17：打赢后交出的尸体（没接 = 原样）

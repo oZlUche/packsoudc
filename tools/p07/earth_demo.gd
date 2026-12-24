@@ -103,7 +103,7 @@ func tick(_delta: float) -> bool:
 			_do(_steps[_i])
 		if _shot == "" or _steps[_i] == "close":
 			_i += 1
-	elif _shot != "" and _frames % gap == 8:
+	elif _shot != "" and _frames % gap == 8 and _i < _steps.size():     # close 那一步没有图，序号已经走到头
 		var path := "%s/p07_%s_%s_%s_%02d_%s.png" % [_shot, "1g" if _steps == HINT_STEPS else "1c", _lang, _tier, _i + 1, _steps[_i]]
 		root.get_texture().get_image().save_png(path)
 		print("SHOT ", path)

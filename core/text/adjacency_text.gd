@@ -7,7 +7,7 @@
 class_name AdjacencyText
 extends RefCounted
 
-const NEIGHBOUR := {"zh": "邻居", "en": "neighbours"}
+const NEIGHBOUR := {"zh": "邻居", "en": "neighbors"}
 
 
 ## 条件那一段

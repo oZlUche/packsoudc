@@ -4,7 +4,8 @@
   "entries": [
     {
       "enemy": "raider",
-      "weight": 2.0
+      "weight": 2.0,
+      "hunter_hp": 1.4
     },
     {
       "enemy": "marksman",
@@ -16,7 +17,8 @@
     },
     {
       "enemy": "brute",
-      "weight": 0.7
+      "weight": 0.7,
+      "hunter_hp": 0.6
     },
     {
       "enemy": "warden",

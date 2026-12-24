@@ -683,7 +683,7 @@ func _sync_fair() -> void:
 	if _fair_key.visible and not bool(flow.meta.fair.get("told", false)):
 		flow.meta.fair["told"] = true
 		flow.save_meta()
-		say(UiText.t("fair.here"))
+		tell(UiText.t("fair.here"))
 
 
 func _build_canteen_page() -> void:     # 355：食堂页 —— 食材仓库与锅两块盘，整屏那一层拖拽
@@ -716,7 +716,7 @@ func stall_panel():
 ## 出征一趟回来，小摊卖了东西就说一句
 func _tell_stall() -> void:
 	if flow.stall_sold.x > 0:
-		say(UiText.t("stall.sold") % [flow.stall_sold.x, flow.stall_sold.y])
+		tell(UiText.t("stall.sold") % [flow.stall_sold.x, flow.stall_sold.y])
 	flow.stall_sold = Vector2i.ZERO
 
 
@@ -1844,7 +1844,7 @@ func locked_page() -> PanelContainer:
 func _on_reported(got: Dictionary) -> void:
 	var fac := StringName(String((got.get("got", {}) as Dictionary).get("opens", "")))
 	if fac != &"" and flow.meta.commissions.gated:
-		say(UiText.t("commission.opened") % UiText.t(String(CommissionPanelScript.FACILITY_TEXT.get(fac, String(fac)))))
+		tell(UiText.t("commission.opened") % UiText.t(String(CommissionPanelScript.FACILITY_TEXT.get(fac, String(fac)))))
 #endregion
 
 
@@ -3030,7 +3030,7 @@ func show_tab(p_name: String) -> void:
 	if _tab != "" and shown != was:
 		KeyWalk.anew()
 		close_guide()
-		notice_layer().clear()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
+		notice_layer().clear_replies()     # 游戏测试 v4.34：上一页的告示（「买不了：钱不够」）不跟到下一页
 	_expanded_group = p_name if SUB_TABS.has(p_name) else "logistics"     # CAMP-TIDY-01：没有子键的页上，后勤三处一直露着，去哪页都不过两下
 	_tab = p_name
 	_swap_backdrop(backdrop_of(shown))
@@ -3182,7 +3182,7 @@ func toggle_system_menu() -> void:
 		_sys_menu = null
 		_sync_primary_action()
 		return
-	notice_layer().clear()
+	notice_layer().clear_replies()
 	_sys_menu = _shade(0.72, true)
 	_sys_menu.name = "SystemMenu"
 	_sys_menu.z_index = 10

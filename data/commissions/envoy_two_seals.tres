@@ -9,7 +9,7 @@ goal = &"compare"
 params = {
 "ask": "两份证词有一处对不上。盾匠的记录写着：盾背补过鹿皮。点出那一条。",
 "asks": {
-"en": "The two accounts disagree once. The armourer's record says the back was patched with deerskin. Point to that line."
+"en": "The two accounts disagree once. The armorer's record says the back was patched with deerskin. Point to that line."
 },
 "left": {
 "lines": [{

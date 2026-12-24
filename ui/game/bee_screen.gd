@@ -36,7 +36,7 @@ func open(_payload: Dictionary) -> void:
 
 ## HINT-01
 func first_things() -> Array:
-	return [[CodexMet.BEE, FirstMetNote.rect_of.bind(_fire)]] if _fire != null else []
+	return [[CodexMet.BEE, FirstMetNote.rect_of.bind(_degree)]] if _fire != null else []
 
 
 #region 一只箱
