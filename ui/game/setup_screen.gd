@@ -339,7 +339,7 @@ func open(_payload: Dictionary) -> void:
 	_restore_last()
 	_pick_wanted()
 	_restore_specialty()
-	joint_service = JointServices.last(flow.meta.commissions)     # JOINT-02
+	joint_service = JointServices.IMPRINT if ImprintSample.used(flow.meta) else JointServices.last(flow.meta.commissions)     # JOINT-02
 	_sync_bars()
 	_refresh()
 	show_page(0)
@@ -1355,6 +1355,10 @@ func joint_why(service: StringName) -> String:
 	var c := chapter()
 	if c == null or not flow.joint_open(c) or JointServices.tier(flow.meta.commissions, service) == 0:
 		return UiText.t("joint.no_use")
+	if service == JointServices.IMPRINT:     # JOINT-05：在试阵台上打过一场才算选了它
+		return "" if ImprintSample.used(flow.meta) else UiText.t("joint.in_bench" if flow.bench_listed() else "joint.need_bench")
+	if ImprintSample.used(flow.meta):
+		return UiText.t("joint.spent_bench")
 	var g := preview_graph(c, scale_id)
 	return UiText.t("joint.no_use") if JointServices.hidden(service, g) else JointServices.why(service, g, flow.faith_defs.get(Pantheon.choice(flow.meta)), bool(Pantheon.access(flow.meta)["bless"]))
 

@@ -1974,6 +1974,10 @@ func _adopt() -> void:
 	if comm != null:
 		comm.marked.connect(_refresh_kit_marks)
 		comm.said.connect(say)
+	if JointModule.of(_run) != null:
+		JointModule.of(_run).noticed.connect(func(text: String):     # JOINT-05：见到缺件
+			say(text)
+			_hud_host.notice(text, false))
 	var spec := SpecialtyModule.of(_run)     # FACTION-01
 	if spec != null:
 		spec.updated.connect(func():

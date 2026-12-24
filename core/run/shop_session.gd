@@ -488,6 +488,22 @@ func set_aside(uid: int, paid: int) -> ItemInstance:
 	return inst
 
 
+## JOINT-05 晶货鉴样：[param uid] 从货架上换走（0 = 货架上没有），[param mine] 摆到它的位置，差价 [param paid] 进钱袋。桌上得是空的。返回换走的那件
+func barter(uid: int, mine: ItemInstance, paid: int) -> ItemInstance:
+	var got := board.get_item(uid)
+	if got != null:
+		board.remove(uid)
+		got.state.erase(SOLD_IN_KEY)
+	mine.state[SOLD_IN_KEY] = true
+	if got == null or not board.place(mine, got.origin, got.rotation):
+		board.try_add(mine, true)     # 摆不下就收进里屋
+	purse += paid
+	_commit_owned()
+	_persist()
+	table_changed.emit()
+	return got
+
+
 ## 补的余款进这家的钱袋
 func receive(paid: int) -> void:
 	purse += paid

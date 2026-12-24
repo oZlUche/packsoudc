@@ -144,6 +144,7 @@ func open(payload: Dictionary) -> void:
 		_collect_btn.tooltip_text = UiText.t("order.tip") % Names.of(order.goods.def)
 		_collect_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 		rsec.add_child(_collect_btn)
+	_add_joint_key(rsec)
 	if _session != null and _session.refreshes > 0:     # 319
 		_refresh_btn = ScrollKey.make(UiText.t("shop.refresh"), restock, true, _session.refresh_price())
 		_refresh_btn.name = "RefreshKey"
@@ -275,6 +276,79 @@ func collect_order() -> String:
 	return said
 
 
+#region JOINT-05 晶货鉴样
+var _joint_key: Button = null
+var _joint_panel: JointPanel = null
+
+
+## 这一趟带的是晶货鉴样、还没用过时在；随行商人那儿没有
+func _add_joint_key(row: Control) -> void:
+	var mod := JointModule.of(flow.run) if flow != null and flow.run != null else null
+	if mod == null or not mod.alive() or mod.service != JointServices.ASSAY or _session == null or _session.private:
+		return
+	_joint_key = ScrollKey.make(JointServices.name_of(mod.service), use_joint)
+	_joint_key.name = "JointKey"
+	_joint_key.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(_joint_key)
+	_session.table_changed.connect(_sync_joint)
+	flow.run.board.changed.connect(_sync_joint)
+	_sync_joint()
+
+
+func _sync_joint() -> void:
+	if _joint_key == null or _session == null or not _session.active:
+		return
+	_close_joint()     # 桌上、背包动过了，报价可能变了
+	var mod := JointModule.of(flow.run)
+	var why := mod.why_not()
+	_joint_key.visible = mod.alive()
+	_joint_key.disabled = why != ""
+	_joint_key.tooltip_text = why if why != "" else JointServices.text_of(mod.service, mod.tier)
+
+
+## 翻开小纸片（再点合上）
+func use_joint() -> void:
+	if _joint_panel != null:
+		_close_joint()
+		return
+	var mod := JointModule.of(flow.run)
+	if mod.why_not() != "":
+		return
+	_joint_panel = JointPanel.new(mod)
+	_joint_panel.done.connect(_joint_done)
+	add_child(_joint_panel)
+	_joint_panel.resized.connect(_place_joint)
+	_place_joint()
+
+
+## 盖在货架上，右边不压背包（英文长，就往左让）
+func _place_joint() -> void:
+	if _joint_panel == null:
+		return
+	var at := _view.global_position - Vector2(24, 28)
+	at.x = maxf(0.0, minf(at.x, _inv.board_view.global_position.x - 28.0 - _joint_panel.size.x))
+	_joint_panel.global_position = at
+
+
+func joint_panel() -> JointPanel:
+	return _joint_panel
+
+
+func _close_joint() -> void:
+	if _joint_panel != null:
+		_joint_panel.queue_free()
+		_joint_panel = null
+
+
+func _joint_done(said: String) -> void:
+	_close_joint()
+	if said != "":
+		_sync_joint()
+		say(said)
+		flow.save()
+#endregion
+
+
 ## 251：第一次在局内卖东西说一次（记在局外的 coach_seen，每个存档位一次）
 const SELL_HINT_SEEN := "shop_sell_hint"
 
@@ -395,6 +469,9 @@ func to_map() -> bool:
 
 ## 090：Esc = 离开
 func escape() -> bool:
+	if _joint_panel != null:
+		_close_joint()     # JOINT-05
+		return true
 	return to_map()
 
 
