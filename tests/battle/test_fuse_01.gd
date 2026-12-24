@@ -107,7 +107,7 @@ static func run_anchor(t: TestCase) -> void:
 
 
 static func run_lamp(t: TestCase) -> void:
-	t.begin("灯钩 · 上方空着才有矿灯的护甲和去毒；上方每空一格伤害 +8%，最多三格；头顶压着东西只剩长钩")
+	t.begin("灯钩 · 指着的那格空着才有矿灯的护甲和去毒；每空一格伤害 +8%，最多三格；指着东西只剩长钩")
 	var db := U._db()
 	for row: Array in [[0, 0], [1, 1], [2, 2]]:     # 竖着放，原点在第几行 = 头顶空几格
 		var b := U._board()
@@ -116,10 +116,10 @@ static func run_lamp(t: TestCase) -> void:
 		t.eq([st.stats.total_of(BattleStats.DAMAGE), StatMath.to_float(st.stats.total_of(BattleStats.MAX_ARMOR)), st.rules.size()],
 			[StatMath.mul(StatMath.from_float(18.0), StatMath.from_float(1.0 + 0.08 * row[1])), 12.0 if row[1] > 0 else 0.0, 2 if row[1] > 0 else 1], "头顶空 %d 格" % row[1])
 	var flat := U._board()
-	var lying := U._put(flat, db, &"lamp_hook", Vector2i(2, 3), 1)
-	t.eq(_spec(flat).item_of(lying.uid).stats.total_of(BattleStats.DAMAGE), StatMath.mul(StatMath.from_float(18.0), StatMath.from_float(1.24)), "横着放头顶更宽，也只算三格")
-	U._put(flat, db, &"knife", Vector2i(3, 1))
-	t.eq(_spec(flat).item_of(lying.uid).rules.size(), 1, "头顶有一格被占：灯不亮")
+	var lying := U._put(flat, db, &"lamp_hook", Vector2i(0, 3), 1)
+	t.eq(_spec(flat).item_of(lying.uid).stats.total_of(BattleStats.DAMAGE), StatMath.mul(StatMath.from_float(18.0), StatMath.from_float(1.24)), "转一下朝右：右边空着，也只算三格")
+	U._put(flat, db, &"knife", Vector2i(4, 2))
+	t.eq(_spec(flat).item_of(lying.uid).rules.size(), 1, "朝右的那格被占：灯不亮")
 	var foe := U._board()
 	U._put(foe, db, &"poisoned_knife", Vector2i(0, 0))
 	var b2 := U._board()

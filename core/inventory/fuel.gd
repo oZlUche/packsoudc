@@ -1,7 +1,7 @@
-## MAP05 冰封渡口：什么能给手炉当燃料，以及「头顶放着能烧的东西才热」。
+## MAP05 冰封渡口：什么能给手炉当燃料，以及「指着能烧的东西才热」。
 ## 能烧的：木材料、布材料，加上名单里的几件成品。武器、背包、任务物、随身之物不能烧。
 ## 渡口火堆的名单写在章节配置里（[ChillRule]），手炉离了渡口也能用，所以这里另有一份；两份一致由用例盯着
-## 「头顶」和矿灯同一套算法（[method ClearAbove.cells_above]）：按屏幕算，不跟着物品转；横放占两列时，有一列头顶是燃料就热
+## 指着哪一格看 [ItemSide]：没转时朝上，跟着手炉转
 class_name Fuel
 extends RefCounted
 
@@ -28,10 +28,10 @@ static func hot(board: GridInventory, inst: ItemInstance) -> bool:
 	return not above(board, inst).is_empty()
 
 
-## 手炉头顶能烧的东西，从左到右，不重复。只看是什么东西；自动添火烧不烧得动另有一道（[HandWarmer]）
+## 手炉指着的能烧的东西，不重复。只看是什么东西；自动添火烧不烧得动另有一道（[HandWarmer]）
 static func above(board: GridInventory, inst: ItemInstance) -> Array[ItemInstance]:
 	var out: Array[ItemInstance] = []
-	for c in ClearAbove.cells_above(inst):
+	for c in ItemSide.of(inst):
 		var uid := board.cell_uid(c)
 		if uid == GridInventory.EMPTY_UID or uid == inst.uid:
 			continue

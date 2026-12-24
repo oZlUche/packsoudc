@@ -211,8 +211,8 @@ const TEXT := {
 	"curse.wandering_ring": {"zh": "每走一步，自己挪到随机一个空格；没有空格就不动", "en": "Moves to a random empty cell with every step you take, if there is one"},
 	"curse.heavy_heart": {"zh": "重量等于你的等级，最低 %d", "en": "Weighs as much as your level, at least %d"},
 	"curse.heavy_heart_good": {"zh": "【护甲】等于自身重量的 %d 倍", "en": "Armor equals %d times its own weight"},
-	"curse.upside_lamp": {"zh": "上方整列都得空着，不然不亮", "en": "Stays dark unless the whole column above it is empty"},
-	"curse.upside_lamp_good": {"zh": "上方每空一格，都多回一份生命", "en": "Heals once more for every empty cell above it"},
+	"curse.upside_lamp": {"zh": "指着的一整条都得空着，不然不亮", "en": "Stays dark unless the whole line it points along is empty"},
+	"curse.upside_lamp_good": {"zh": "那一条上每空一格，都多回一份生命", "en": "Heals once more for every empty cell on that line"},
 	"curse.last_page": {"zh": "背包空格超过 %d 格就不算数", "en": "Does nothing while your pack has more than %d empty cells"},
 	"curse.last_page_good": {"zh": "每局一次：生命归零时留 1 点，再恢复 %d%% 生命", "en": "Once per run: at zero health, keep 1 and recover %d%% health"},
 	"curse.now_blade": {"zh": "现在挨着：%s", "en": "Touching now: %s"},
@@ -1733,10 +1733,10 @@ const TEXT := {
 	"log.snapped_string": {"zh": "%s靠【断弦】出手，付了 %d 点生命", "en": "%s acted through Snapped String, paying %d HP"},
 	"log.drowned_note": {"zh": "%s照【泡过水的谱子】出手，消耗耐力和伤害减半", "en": "%s followed the Drowned Score: half the Stamina, half the damage"},
 	# FLASK-01 瓶罐
-	"trig.above_fired": {"zh": "上方挨着的%s出手时", "en": "When the %s directly above activates"},
+	"trig.above_fired": {"zh": "它指着的%s出手时", "en": "When the %s it points at activates"},
 	"fx.strip_armor": {"zh": "打掉对手现有护甲的 %d%%，至少 %s 点", "en": "strip %d%% of the foe's current armor, at least %s"},
 	"tip.flask_with": {"zh": "跟着%s扔出去", "en": "Thrown along with %s"},
-	"tip.flask_idle": {"zh": "上方没有武器，不会扔出去", "en": "No weapon above; it will not be thrown"},
+	"tip.flask_idle": {"zh": "没指着武器，不会扔出去", "en": "Not pointing at a weapon; it will not be thrown"},
 	"log.flask_void": {"zh": "%s无效，%s免疫%s", "en": "%s has no effect: %s is immune to %s"},
 	"log.flask_no_armor": {"zh": "%s无效，%s没有护甲", "en": "%s has no effect: %s has no armor"},
 	"log.flask_strip": {"zh": "%s打掉%s %s 点护甲", "en": "%s strips %s of %s armor"},
@@ -1941,7 +1941,7 @@ const TEXT := {
 	"tip.honor_remaining": {"zh": "再获 %d 军功升至%s", "en": "Earn %d more Honor to reach %s"},
 	"tip.honor_next": {"zh": " / %d", "en": " / %d"},
 	"tip.merit_keep": {"zh": "留勋：%s +%s%%", "en": "Merit kept: %s +%s%%"},
-	"tip.merit_owed": {"zh": "待领留勋：%s（正上方有合格装备时，每胜领一笔）", "en": "Merit owed: %s (one per win with eligible gear directly above)"},
+	"tip.merit_owed": {"zh": "待领留勋：%s（指着合格装备时，每胜领一笔）", "en": "Merit owed: %s (one per win while it points at eligible gear)"},
 	"tip.honor_done": {"zh": "（满阶）", "en": " (top rank)"},
 	"tip.ability_node_tooltips": {"zh": "鼠标停在地图的点上，能看到那个点的情报", "en": "Hover a map node to see its intel"},
 	"badge.honor": {"zh": "军功 %d", "en": "Honor %d"},
@@ -2044,7 +2044,7 @@ const TEXT := {
 	"spare_hour.used": {"zh": "这一趟已经用过一次了", "en": "Already used once this expedition"},
 	"spare_hour.no_clock": {"zh": "这里没有行动钟", "en": "There is no action clock here"},
 	"tip.spare_hour": {"zh": "每趟一次：在地图上用掉它，行动钟 +%d", "en": "Once per expedition: use it up on the map for +%d action clock"},
-	"trick.catalog": {"zh": "编目：每 %d 秒登记你背包里件数最多、没登记过的一类，它的伤害、格挡、庇护、恢复和给出的加成 −%d%%。登记第 %d 次后，他伤害 +%d%%。空白铭牌和它正上方那件不登记", "en": "Catalog: every %d s he lists your most numerous unlisted kind of item: its damage, block, aegis, healing and bonuses to others −%d%% for the fight. After entry %d, his damage +%d%%. A Blank Tag and the item right above it are never listed"},
+	"trick.catalog": {"zh": "编目：每 %d 秒登记你背包里件数最多、没登记过的一类，它的伤害、格挡、庇护、恢复和给出的加成 −%d%%。登记第 %d 次后，他伤害 +%d%%。空白铭牌和它指着的那件不登记", "en": "Catalog: every %d s he lists your most numerous unlisted kind of item: its damage, block, aegis, healing and bonuses to others −%d%% for the fight. After entry %d, his damage +%d%%. A Blank Tag and the item it points at are never listed"},
 	"trick.catalog_now": {"zh": "。先后：%s", "en": ". Order: %s"},
 	"trick.catalog_in": {"zh": "%s登记在册，效果 −%d%%", "en": "%s entered in the book: effects −%d%%"},
 	"trick.catalog_shut": {"zh": "册子合上了，伤害 +%d%%", "en": "The book is shut: +%d%% damage"},
@@ -4285,8 +4285,8 @@ const TEXT := {
 	"cost.status_opp_min": {"zh": "若对手%s至少 %d 层", "en": "if the opponent's %s stacks are at least %d"},
 	"place.right_clear": {"zh": "右侧到棋盘边都空着时", "en": "With nothing to its right"},
 	"place.top_row": {"zh": "占着棋盘最上一行时", "en": "On the top row"},
-	"place.above_clear": {"zh": "上方空着时", "en": "With nothing above it"},     # FUSE-01
-	"place.each_above": {"zh": "上方每空一格", "en": "For each empty cell above it"},
+	"place.above_clear": {"zh": "指着的那格空着时", "en": "While the cell it points at is empty"},     # FUSE-01
+	"place.each_above": {"zh": "指着的方向每空一格", "en": "For each empty cell in the direction it points"},
 	"place.most": {"zh": "，最多 %d 格", "en": " (up to %d cells)"},
 	"fx.sip_remedy": {"zh": "紧挨着的那瓶药剂起一次作用，药剂不消耗", "en": "the remedy touching it takes effect once without being used up"},
 	"fx.heal_missing": {"zh": "恢复已损生命的 %d%%", "en": "restore %d%% of lost health"},
@@ -4441,13 +4441,13 @@ const TEXT := {
 	"tip.charm_silence": {"zh": "贴上的那件前 5 秒不动，之后伤害 +70%", "en": "The item it sticks to does nothing for 5s, then deals 70% more damage"},
 	"tip.charm_borrow": {"zh": "贴上的那件这一场的伤害算成你身上伤害最高的那件武器的，冷却不变，最多翻三倍", "en": "The item it sticks to uses the damage of your hardest-hitting weapon this battle, up to triple its own; its cooldown stays the same"},
 	"tip.charm_guard": {"zh": "贴上的那件这一场每次发动给 5 点护甲", "en": "The item it sticks to grants 5 Armor on each activation this battle"},
-	"tip.charm_seal": {"zh": "贴上的那件整场不动，紧挨着它的东西效果 +35%", "en": "The item it sticks to does nothing this battle; items touching it have 35% stronger effects"},
+	"tip.charm_seal": {"zh": "贴上的那件整场不动，紧挨着那件的东西效果 +35%", "en": "The item it sticks to does nothing this battle; items touching that item have 35% stronger effects"},
 	"tip.charm_blank": {"zh": "照抄背包里最靠左的另一张纸符，被抄的那张不会烧掉", "en": "Copies the leftmost other paper charm in your bag; the copied one does not burn"},
-	"tip.charm_how": {"zh": "开战时贴给正下方那件东西，然后烧掉", "en": "At battle start, sticks to the item directly below, then burns up"},
+	"tip.charm_how": {"zh": "开战时贴给它指着的那件东西，然后烧掉", "en": "At battle start, sticks to the item it points at, then burns up"},
 	"tip.charm_on": {"zh": "这一场贴给%s，然后烧掉", "en": "Will stick to %s this battle, then burn up"},
 	"tip.charm_copy": {"zh": "这一场照抄%s，贴给%s，然后烧掉", "en": "Will copy %s and stick to %s this battle, then burn up"},
-	"tip.charm_empty": {"zh": "正下方没有东西可贴，留着不烧", "en": "Nothing below to stick to; it will not burn"},
-	"tip.charm_taken": {"zh": "正下方那件已经贴了一张，留着不烧", "en": "The item below already has a charm; it will not burn"},
+	"tip.charm_empty": {"zh": "没指着能贴的东西，留着不烧", "en": "Not pointing at anything to stick to; it will not burn"},
+	"tip.charm_taken": {"zh": "指着的那件已经贴了一张，留着不烧", "en": "The item it points at already has a charm; it will not burn"},
 	"tip.charm_no_word": {"zh": "没有别的纸符可抄，留着不烧", "en": "No other paper charm to copy; it will not burn"},
 	"charm.word_haste": {"zh": "快", "en": "Swift"},
 	"charm.word_double": {"zh": "重", "en": "Twice"},
@@ -4604,9 +4604,9 @@ const TEXT := {
 	"tip.slide_beside": {"zh": "船歪着开战时，它和挨着它的东西不滑", "en": "When a tilted ship slides your pack, this and anything touching its sides stay put"},     # MAP07-E
 	"tip.slide_inside": {"zh": "船歪着开战时，里面的东西不滑，外面的也滑不进来", "en": "When a tilted ship slides your pack, items inside stay put and nothing slides in"},
 	"tip.slide_damage": {"zh": "船歪着开战时，每滑过 1 格，这一场伤害 +%d，最多 +%d", "en": "When a tilted ship slides your pack, +%d damage this fight per cell slid, up to +%d"},
-	"tip.clear_above": {"zh": "头顶一格空着才亮", "en": "Lit only while the cell above is empty"},     # MAP04-D 矿灯
+	"tip.clear_above": {"zh": "指着的一格空着才亮", "en": "Lit only while the cell it points at is empty"},     # MAP04-D 矿灯
 	"tip.clear_above_off": {"zh": "（现在熄着）", "en": " (unlit now)"},
-	"tip.fuel_above": {"zh": "头顶放着能烧的东西才热", "en": "Hot only while something burnable sits above it"},     # MAP05-E 手炉
+	"tip.fuel_above": {"zh": "指着能烧的东西才热", "en": "Hot only while it points at something burnable"},     # MAP05-E 手炉
 	"tip.fuel_above_off": {"zh": "（现在凉着）", "en": " (cold now)"},
 	"tip.pruning_knife": {"zh": "拔根须不花倒计时；一片里有 3 格老根就自动收成根结", "en": "Pulling roots costs no countdown; a patch with 3 old roots is gathered into a Root Knot by itself"},     # MAP06-E 修枝刀
 	"tip.living_band": {"zh": "每打赢一场，往旁边的空格长一格（%d/%d），撤离后缩回一格", "en": "Grows into an empty cell beside it after each win (%d/%d); shrinks back to one cell when you extract"},     # MAP06-E 活根环
