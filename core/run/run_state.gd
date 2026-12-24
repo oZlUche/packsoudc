@@ -439,7 +439,11 @@ static func start(
 	s._read_switches(p_module_inputs.get(SWITCH_INPUT))
 	s._read_faith_access(p_module_inputs.get(FAITH_INPUT, {}))
 	s._resolve_rules()
-	s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
+	if p_module_inputs.has(MapRubbing.INPUT):
+		s.map = MapRubbing.build(p_module_inputs[MapRubbing.INPUT], p_chapter.map_source, p_seed)     # RUBBING-01：照拓本铺
+		s.module_inputs.erase(MapRubbing.INPUT)
+	else:
+		s.map = p_chapter.map_source.resolve(int(p_module_inputs.get(AtlasPerks.MAP_SEED, p_seed)), p_scale)     # FACTION-04：选了第二份底图，只换图的种子
 	if s.map == null:
 		return null
 	RareNodes.roll(s.map, s.node_rules, p_difficulty.level if p_difficulty != null else 0, p_seed)     # 414：符文堆按难度掷名额

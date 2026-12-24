@@ -1163,6 +1163,7 @@ func choose_specialty(faction: StringName, pick: StringName = &"") -> bool:
 			return false
 	spec_faction = faction
 	spec_pick = pick
+	_sync_rubbing()
 	_refresh()
 	_sync_bar_heads()
 	return true
@@ -1174,6 +1175,8 @@ func specialty_why(faction: StringName, pick: StringName) -> String:
 	var c := chapter()
 	if eff == null or c == null:
 		return ""
+	if faction == MapRubbing.FACTION and rub_now():
+		return UiText.t("rub.surveyor")     # RUBBING-01
 	return eff.why(_spec_ctx(c), pick)
 
 
@@ -1949,6 +1952,8 @@ func _rebuild_map_list() -> void:
 		_map_list.add_child(b)
 		if i != chapter_index:
 			continue
+		if not MapRubbing.of(flow.meta, c).is_empty():     # RUBBING-01
+			_map_list.add_child(_rub_row())
 		if AtlasPerks.can_choose(flow.meta, c):     # FACTION-04
 			_map_list.add_child(_atlas_row())
 		var opts := scale_options_of(c)
@@ -1988,6 +1993,7 @@ func choose_scale(id: StringName) -> void:
 	for k in _scale_btns:
 		(_scale_btns[k] as Button).set_pressed_no_signal(k == scale_id)
 		(_scale_btns[k] as Button).queue_redraw()
+	_sync_rubbing()
 	_sync_preview()
 	_refresh()
 
@@ -2010,6 +2016,7 @@ static func kinds_line(kinds: Dictionary) -> String:
 
 func choose_atlas(second: bool) -> void:
 	second_map = second and AtlasPerks.can_choose(flow.meta, chapter())
+	rubbing_on = false     # RUBBING-01：改用底图 = 不用拓本
 	_sync_preview()
 	_rebuild_map_list()
 	_refresh()
@@ -2038,13 +2045,63 @@ func _atlas_row() -> Control:
 		var second := i == 1
 		var key := StoneChip.make(UiText.t("atlas.second" if second else "atlas.first"), func(): choose_atlas(second))
 		key.name = "Atlas_%d" % (i + 1)
-		key.set_pressed_no_signal(second == second_map)
-		key.mouse_entered.connect(func(): _show_side_tip(row, atlas_note(second)))
-		key.focus_entered.connect(func(): _show_side_tip(row, atlas_note(second)))
+		key.set_pressed_no_signal(second == second_map and (second or not rub_now()))
+		key.disabled = second and rub_now()
+		key.mouse_entered.connect(func(): _show_side_tip(row, UiText.t("rub.second") if key.disabled else atlas_note(second)))
+		key.focus_entered.connect(func(): _show_side_tip(row, UiText.t("rub.second") if key.disabled else atlas_note(second)))
 		key.mouse_exited.connect(hide_bias_tip)
 		key.focus_exited.connect(hide_bias_tip)
 		row.add_child(key)
 	return row
+#endregion
+
+
+#region RUBBING-01 旧地图册
+var rubbing_on := false
+
+
+## 真用得上：点了，规模、难度、专精都对得上
+func rub_now() -> bool:
+	return rubbing_on and rub_why() == ""
+
+
+func rub_why() -> String:
+	return MapRubbing.why(MapRubbing.of(flow.meta, chapter()), scale_id, difficulty(), spec_faction if _spec_effect() != null else &"")
+
+
+func choose_rubbing(on: bool) -> void:
+	rubbing_on = on and rub_why() == ""
+	if rubbing_on:
+		second_map = false
+	_sync_preview()
+	_rebuild_map_list()
+	_refresh()
+
+
+func _rub_row() -> Control:
+	var row := _hbox(8)
+	row.name = "RubRow"
+	var why := rub_why()
+	var key := StoneChip.make(UiText.t("rub.use"), func(): choose_rubbing(not rubbing_on))
+	key.name = "Rubbing"
+	key.set_pressed_no_signal(rub_now())
+	key.disabled = why != ""
+	var tip := UiText.t("rub.use_tip") if why == "" else why
+	key.mouse_entered.connect(func(): _show_side_tip(row, tip))
+	key.focus_entered.connect(func(): _show_side_tip(row, tip))
+	key.mouse_exited.connect(hide_bias_tip)
+	key.focus_exited.connect(hide_bias_tip)
+	row.add_child(key)
+	return row
+
+
+## 换了规模、难度、专精：能不能用跟着变，图也跟着换
+func _sync_rubbing() -> void:
+	if _map_list == null or MapRubbing.of(flow.meta, chapter()).is_empty():
+		return
+	rubbing_on = rub_now()
+	_sync_preview()
+	_rebuild_map_list.call_deferred()
 #endregion
 
 
@@ -2073,12 +2130,12 @@ func preview_graph(c: ChapterDef, sid: StringName) -> MapGraph:
 		return null
 	var key := _graph_key(c, sid)
 	if not _graph_cache.has(key):
-		_graph_cache[key] = c.map_source.resolve(AtlasPerks.seed_of(run_seed, second_map and AtlasPerks.can_choose(flow.meta, c)), sid)
+		_graph_cache[key] = MapRubbing.build(MapRubbing.of(flow.meta, c), c.map_source, run_seed) if rub_now() and c == chapter() and sid == scale_id else c.map_source.resolve(AtlasPerks.seed_of(run_seed, second_map and AtlasPerks.can_choose(flow.meta, c)), sid)
 	return _graph_cache[key]
 
 
 func _graph_key(c: ChapterDef, sid: StringName) -> String:
-	return "%s|%s|%d%s" % [c.id, sid, run_seed, "|2" if second_map else ""]
+	return "%s|%s|%d%s" % [c.id, sid, run_seed, "|2" if second_map else ("|r" if rub_now() and c == chapter() and sid == scale_id else "")]
 
 
 ## 180：预览跟着现在挑的图与规模（只在第三页算：别的页不生成）
@@ -2415,6 +2472,7 @@ func choose_difficulty(i: int) -> void:
 		return
 	difficulty_index = clampi(i, 0, avail.size() - 1)
 	_sync_difficulty()
+	_sync_rubbing()
 	_refresh()
 
 
@@ -2975,6 +3033,7 @@ func _go_now() -> bool:
 	var ch := _departure_character()
 	flow.map_reveal = reveal_payload()
 	flow.second_map = second_map
+	flow.use_rubbing = rub_now()
 	var before := [flow.meta.last_carry, flow.meta.last_carry_funds, flow.meal_cells, flow.meal_mode, flow.meal_menu]
 	_record_carry()
 	_hand_meal()     # 383
@@ -3000,6 +3059,7 @@ func _go_now() -> bool:
 			flow.preset_price(preset()), preset().ticket if preset() != null and preset().is_advanced() else &"", preset(), chosen_faith())
 	flow.map_reveal = {}
 	flow.second_map = false
+	flow.use_rubbing = false
 	if run == null:
 		_starting = false
 		if _quick_start:

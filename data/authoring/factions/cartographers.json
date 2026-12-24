@@ -43,6 +43,12 @@
       "effect": "terrain_legend"
     },
     {
+      "id": "map_rubbing",
+      "rep": 50,
+      "kind": "open",
+      "effect": "map_rubbing"
+    },
+    {
       "id": "road_sketch",
       "rep": 75,
       "kind": "open",
