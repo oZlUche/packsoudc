@@ -569,7 +569,7 @@ static func describe_full(inst: ItemInstance, board: GridInventory = null, role:
 	if inst.is_pinned():     # 255（作者 11:00）：先说功效，「拿不下、丢不掉」只作最后一行灰小字
 		lines.append("[font_size=%d][color=#%s]%s[/color][/font_size]" % [FOOT_SIZE, DIM_HEX, UiText.t("tip.pinned" if inst.is_anchored() else "tip.pin_moves")])     # 256：可以挪的写「能挪、丢不掉」
 	# --- 脚注：金币、秤砣（170：不写格数），右边套装名
-	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), ItemValue.of_in(inst, board), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
+	var foot := "[font_size=%d][color=@tip_meta]%s[/color][/font_size]" % [FOOT_SIZE, UiText.t("tip.foot") % [icon("coin"), "？" if inst.state.has(OddShop.UNPRICED) else str(ItemValue.of_in(inst, board)), icon("weight"), maxi(0, GardenerCards.shown_weight(inst, board, weight_probe.call() if weight_probe.is_valid() else []) - _frame_cut(inst.uid))]]     # 129：重（256：操练打折后）
 	var set_name := set_name_of(def.set_id)
 	# --- 词条：这件道具会施加的 buff（id → 按定义生成的说明）+ 固定词条 + 弹词条的标签
 	var extra := Glossary.tag_terms(text_tags)     # 096：登记了说明的标签也是词条（193 补充三：只剩没图、还写成字的那些）

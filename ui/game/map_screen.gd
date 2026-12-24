@@ -547,6 +547,9 @@ func _sync_station() -> void:
 		var wants := MerchantMarket.labels(_run)     # TRADE-01：看见过的店想要什么
 		for id in wants:
 			tags[id] = wants[id] if not tags.has(id) else "%s · %s" % [tags[id], wants[id]]
+		var odd := OddShop.labels(_run)     # SHOP-KIND-01：走到隔壁就看得出是哪种店
+		for id in odd:
+			tags[id] = odd[id] if not tags.has(id) else "%s · %s" % [odd[id], tags[id]]
 		tags.merge(PrivateServices.tip_labels(_run))     # COLLECTOR-04：打听到的那一件
 		tags.merge(RescueParcel.labels(_run))     # SCENE-01
 		tags.merge(ShrineFire.labels(_run))
@@ -3142,6 +3145,9 @@ func node_tip_text(id: int) -> String:
 	if tip_def != null:
 		var heard := UiText.t("shop.intel_node") % Names.of(tip_def)
 		stash = heard if stash == "" else stash + "\n" + heard
+	if OddShop.seen(_run.map, node, _run.travel.current_id):     # SHOP-KIND-01
+		var odd := UiText.t("oddshop.%s_tip" % OddShop.of(node))
+		stash = odd if stash == "" else stash + "\n" + odd
 	var wants := String(MerchantMarket.labels(_run).get(id, ""))     # TRADE-01
 	if wants != "":
 		stash = wants if stash == "" else stash + "\n" + wants

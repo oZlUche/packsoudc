@@ -29,6 +29,7 @@ const DEFAULTS := {
 	"difficulty": "",    # 进阶难度 id；空 = 不加
 	"faith": "",
 	"weather": "",       # 天候（[constant Weather.ALL]，通用的 fog / rain / fair / herds 和各图专属的）；空 = 晴天
+	"shop": "",          # 商店是哪种怪店：weigh / slab / guess；空 = 普通商店
 	"temper": "",        # 宝箱点是哪种箱子：bell_chest / twin_chest / scale_chest；空 = 普通箱子
 	"rarity": -1,        # 宝箱的稀有度 0～5；-1 = 按规则掷
 	"hunters": false,    # 猎手会不会来
@@ -114,6 +115,8 @@ static func refusal(f: GameFlow, spec: Dictionary) -> String:
 		return "没有天候 %s" % s["weather"]
 	if String(s["temper"]) != "" and not ChestTemper.ALL.has(StringName(String(s["temper"]))):
 		return "没有 %s 这种箱子" % s["temper"]
+	if String(s["shop"]) != "" and (kind != "shop" or not OddShop.ALL.has(StringName(String(s["shop"])))):
+		return "没有 %s 这种店" % s["shop"]
 	for word in _words(s["items"]):
 		if item_id(f, word) == &"" and f.loadout_of(word) == null:
 			return "没有道具或行装 %s" % word
@@ -166,6 +169,8 @@ static func map_of(f: GameFlow, spec: Dictionary) -> MapGraph:
 		at["event" if String(s["kind"]) == "event" else "enemy"] = String(s["id"])
 	if int(s["strength"]) >= 0:
 		at["strength"] = int(s["strength"])
+	if String(s["shop"]) != "":
+		at[OddShop.KEY] = String(s["shop"])
 	if String(s["spot"]) != "":
 		PuzzleSpot.put(g.get_node(TARGET), String(s["spot"]))
 	if String(s["finds"]) != "":
@@ -329,6 +334,8 @@ static func _play_one(f: GameFlow, picks: Array[int]) -> Dictionary:
 			var goods := []
 			for inst in shop.board.items():
 				goods.append({"id": String(inst.def.id), "price": shop.price_of(inst.def)})
+			for offer in shop.offers:     # 怪店：一板一个价；猜价的写底价
+				goods.append({"id": "+".join((offer["board"] as GridInventory).items().map(func(i: ItemInstance) -> String: return String(i.def.id))), "price": int(offer.get("price", offer.get("floor", 0)))})
 			shop.leave()
 			if f.screen == GameFlow.Screen.SHOP:
 				f.resume()

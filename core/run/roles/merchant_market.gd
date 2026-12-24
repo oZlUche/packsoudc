@@ -38,7 +38,7 @@ static func applies(run: RunState) -> bool:
 
 
 static func _is_shop(run: RunState, id: int) -> bool:
-	return run.map.has_node(id) and NodeEvents.effective_type(run.map.get_node(id)) == &"shop"
+	return run.map.has_node(id) and NodeEvents.effective_type(run.map.get_node(id)) == &"shop" and OddShop.of(run.map.get_node(id)) != OddShop.WEIGH     # SHOP-KIND-01：论斤的只看重量
 
 
 ## 这家店的一行账 {"wants": [类, 类], "used": 已按行情收了几件, "bought": [在这儿买过的 id], "seen": 看见过}；第一次问时开出来

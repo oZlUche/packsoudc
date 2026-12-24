@@ -2003,6 +2003,9 @@ func _open_shop(node: MapNode, caravan: bool = false, depth: float = -1.0, picke
 	session.refreshes = 1 << 30 if private else hooks.run_context().shop_refreshes     # 319；COLLECTOR-03 随行商人不限次数
 	session.first_mult = hooks.run_context().shop_first_mult     # TECH-TREE-01【大单】
 	session.private = private
+	if session.odd != &"":     # SHOP-KIND-01：怪店不参加打折；只有论斤的换得了货
+		session.first_mult = 1.0
+		session.refreshes = session.refreshes if session.odd == OddShop.WEIGH else 0
 	session.bundle_rank = hooks.run_context().bundle_rank     # 07A06：按捆卖
 	session.restocked.connect(func(price: int) -> void:
 		counted.emit("shop_refresh", 1)

@@ -145,6 +145,8 @@ func _input(event: InputEvent) -> void:
 
 ## 300 §2.2：进屏自动问候一句（局内商店开）。只在第一次进树时说
 var greet_on_enter := false
+## SHOP-KIND-01：进店说的是这一句（空 = 从问候句里挑）
+var greet_text := ""
 var _greeted := false
 ## 进店问候的纸条自己收（UI设计 复核 11-11）：停 [constant GREET_SEC] 秒，或指针进了这些块（`func() -> Array`，元素是 Control，比如两块棋盘），先到为准
 const GREET_SEC := 4.0
@@ -162,6 +164,10 @@ func _ready() -> void:
 func greet() -> bool:
 	_greeted = true
 	_remark_up = false
+	if greet_text != "":
+		_show_line(greet_text)
+		greet_left = GREET_SEC
+		return true
 	var said := flow.recall_regular(npc) if flow != null else ""     # NPC-01：做过的事，见面就说
 	if said != "":
 		last = {"text": said, "special": &"", "given": &"", "recall": true}

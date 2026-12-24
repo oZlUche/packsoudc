@@ -79,7 +79,10 @@ func stock_kind(shop: MapNode) -> int:
 	var copy := MapNode.from_dict(shop.to_dict())
 	var session := ShopSession.new(copy, ev.economy, ev.items, Wallet.new(0), ev.depth_at(shop), ctx.shop_price_mult, ev.bag_pool, ctx.scrap_stall, Callable(), Sides.FORD_STOCK if Sides.helped(_run, Sides.STONE, &"envoy") else 0, false, ctx.shop_remedy)
 	var count := {}
-	for inst: ItemInstance in session.board.items():
+	var goods := session.board.items()
+	for offer in session.offers:     # SHOP-KIND-01
+		goods.append_array((offer["board"] as GridInventory).items())
+	for inst: ItemInstance in goods:
 		var k := GridTidy.kind_of(inst.def)
 		count[k] = int(count.get(k, 0)) + 1
 	ItemInstance._next_uid = uid

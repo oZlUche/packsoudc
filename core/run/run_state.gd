@@ -71,6 +71,8 @@ var wagon := {}
 var smoke := {}
 ## 这一局有没有这两种离开的办法。开局时由 [GameFlow] 打开
 var ways_out := false
+## SHOP-KIND-01：这一局的商店会不会抽到怪店（正式局开，由 [GameFlow] 定）
+var odd_shops := false
 var _new_departure := false
 ## LINK-01：接着走的第二张图（[LinkedTrip]）；空 = 平常的一局
 var link: Dictionary = {}
@@ -646,6 +648,8 @@ func pick_spawn(id: int) -> bool:
 			bunkhouse = Bunkhouse.offer(self, bunkhouse_learned)     # HIDDEN-04
 			cloud = CloudStation.offer(self, cloud_learned)     # HIDDEN-05
 		PuzzleSpot.place(self)     # SEARCH-01：最后换，避开前面占了的点
+		if odd_shops:
+			OddShop.place(self)     # SHOP-KIND-01：最后掷，避开前面占了的商店
 		guardian_original = {}
 		Sides.look_across(self)     # DISPUTE-01：最后看，前面占了的点已经定了
 		_new_departure = false
@@ -2984,6 +2988,8 @@ func to_dict() -> Dictionary:
 		out["smoke"] = smoke.duplicate(true)
 	if ways_out:
 		out["ways_out"] = true
+	if odd_shops:
+		out["odd_shops"] = true
 	if not race.is_empty():
 		var payload := race.duplicate(true)
 		payload["destination"] = library_destination
@@ -3535,6 +3541,7 @@ static func from_dict(
 	if d.has("smoke"):
 		s.smoke = SignalSmoke.read(s, d.smoke)
 	s.ways_out = d.get("ways_out") is bool and d.ways_out
+	s.odd_shops = d.get("odd_shops") is bool and d.odd_shops
 	LinkedTrip.resume(s)
 	s.events.smoke_shop = s.ways_out
 	EarthHeavenPerk.free_misplaced_stones(s)     # 419（作者 11-30）：旧版分层算错时误选的基石，读档解锁
